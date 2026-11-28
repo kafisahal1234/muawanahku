@@ -64,19 +64,31 @@ export async function matikan() {
   tulis(null);
 }
 // saat keluar akun: lepas notifikasi HP ini agar tidak terkirim ke akun berikutnya
-sebelumKeluar.add(async () => { if (baca()) await matikan(); });
+sebelumKeluar.add(async () => { const x = baca(); if (!x || !x.uid) return; await hapusLangsung("pushToken", x.id); tulis({ ...x, uid: null }); });
 export async function cobaNotif() {
   const reg = await daftarSW();
   await reg.showNotification("MuawanahQu", { body: "Notifikasi sudah aktif di HP ini. Pengingat akan muncul sesuai jadwal.", icon: "icon-192.png", badge: "icon-192.png", tag: "uji", data: { buka: { s: "notifikasi" } } });
 }
-// segarkan pendaftaran sesekali (alamat notifikasi bisa berganti) — dipanggil saat aplikasi dibuka
-export async function segarkanPush() {
-  try { const x = baca(); if (!x || !nav.user || x.uid !== nav.user.id || Notification.permission !== "granted" || !vapid() || !firebaseApp()) return;
-    if (Date.now() - (x.segar || 0) < 3 * 864e5) return;
-    const reg = await daftarSW(), { m, msg } = await messaging(), token = await m.getToken(msg, { vapidKey: vapid(), serviceWorkerRegistration: reg });
-    if (token && token !== x.token) { await hapusLangsung("pushToken", x.id); tulis(null); await aktifkan(x.kat); } else tulis({ ...x, segar: Date.now() });
-  } catch (e) { }
+// Otomatis: bila izin notifikasi HP sudah diberikan, HP langsung tersambung ke akun yang sedang masuk
+// (setelah ganti akun, setelah pasang ulang, atau bila alamat notifikasi berganti) — tanpa perlu menekan tombol lagi.
+let _otomatis = null;
+export function otomatisPush() {
+  if (_otomatis) return _otomatis;
+  _otomatis = (async () => {
+    try {
+      if (!nav.user || !("Notification" in window) || Notification.permission !== "granted" || !vapid() || !firebaseApp() || !window.isSecureContext) return;
+      const x = baca();
+      if (x && x.uid === nav.user.id && Date.now() - (x.segar || 0) < 864e5) return;
+      const reg = await daftarSW(), { m, msg } = await messaging(), token = await m.getToken(msg, { vapidKey: vapid(), serviceWorkerRegistration: reg });
+      if (!token) return;
+      if (x && x.token !== token) await hapusLangsung("pushToken", x.id);
+      if (!x || x.token !== token || x.uid !== nav.user.id) await aktifkan();
+      const y = baca(); if (y) tulis({ ...y, segar: Date.now() });
+    } catch (e) { console.warn("notifikasi otomatis", e); } finally { _otomatis = null; }
+  })();
+  return _otomatis;
 }
+export const segarkanPush = otomatisPush;
 
 // ---------- buka layar dari notifikasi ----------
 export function bukaDariNotif(b) {
@@ -92,17 +104,19 @@ export function pasangBukaNotif(SCREENS) {
 export function AjakNotif() {
   useApp();
   const [tutup, setTutup] = useState(() => { try { return Number(localStorage.getItem(LS_TUTUP) || 0) > Date.now(); } catch (e) { return false; } });
-  const st = statusPush();
-  if (tutup || !["mati", "ios-pasang"].includes(st) || !nav.user) return null;
+  const [sibuk, setSibuk] = useState(false), [, segar] = useState(0), st = statusPush();
+  useEffect(() => { if (st === "mati" && Notification.permission === "granted") otomatisPush().then(() => segar(n => n + 1)); }, [st, nav.user && nav.user.id]);
+  if (tutup || !["mati", "ios-pasang"].includes(st) || !nav.user || (st === "mati" && Notification.permission === "granted")) return null;
   const sembunyi = e => { e.stopPropagation(); try { localStorage.setItem(LS_TUTUP, String(Date.now() + 14 * 864e5)); } catch (x) { } setTutup(true); };
-  return html`<div class="ajak-notif" role="button" tabIndex="0" onClick=${() => nav.go("notifikasi")}>
+  const ketuk = async () => { if (st !== "mati") return nav.go("notifikasi"); setSibuk(true); try { await aktifkan(); toast("Notifikasi aktif di HP ini"); } catch (e) { toast(e.message || "Gagal mengaktifkan.", "err"); } setSibuk(false); segar(n => n + 1); };
+  return html`<div class="ajak-notif" role="button" tabIndex="0" onClick=${ketuk}>
     <span class="an-ic"><${Icon} n="bell" s=${21} /></span>
-    <span class="an-t"><b>${st === "ios-pasang" ? "Pasang aplikasi untuk notifikasi" : "Aktifkan notifikasi"}</b><small>${wali() ? "Kabar harian ananda, pengumuman, dan laporan langsung ke HP." : "Pengingat absen, jurnal, mutaba'ah, dan info terbaru langsung ke HP."}</small></span>
+    <span class="an-t"><b>${st === "ios-pasang" ? "Pasang aplikasi untuk notifikasi" : sibuk ? "Mengaktifkan…" : "Ketuk untuk aktifkan notifikasi"}</b><small>${st === "ios-pasang" ? "Safari → Bagikan → Tambah ke Layar Utama, lalu buka dari ikon itu." : "Cukup sekali. Setelah diizinkan, notifikasi tetap aktif walau ganti akun."}</small></span>
     <button type="button" class="an-x" aria-label="Nanti saja" onClick=${sembunyi}><${Icon} n="x" s=${16} /></button></div>`;
 }
 
 // ---------- layar Notifikasi (Akun → Notifikasi) ----------
-const JUDUL = { aktif: ["Notifikasi aktif", "HP ini akan menerima pengingat dan info sesuai pilihan di bawah."], mati: ["Notifikasi belum aktif", "Aktifkan agar pengingat input dan info terbaru muncul di HP walau aplikasi ditutup."],
+const JUDUL = { aktif: ["Notifikasi aktif", "HP ini menerima semua pengingat dan info untuk akun yang sedang masuk. Ganti akun pun tetap aktif."], mati: ["Notifikasi belum aktif", "Izinkan sekali saja. Setelah itu HP ini otomatis tersambung ke akun mana pun yang sedang masuk, selama izin di pengaturan HP tidak dimatikan."],
   diblokir: ["Notifikasi diblokir", "Izin notifikasi untuk aplikasi ini ditolak. Buka pengaturan browser/HP → Notifikasi → izinkan MuawanahQu, lalu kembali ke sini."],
   "ios-pasang": ["Pasang aplikasi dulu", "Di iPhone/iPad, notifikasi hanya bisa diterima bila aplikasi dipasang: buka di Safari → tombol Bagikan → \"Tambah ke Layar Utama\", lalu buka dari ikon itu (minimal iOS 16.4)."],
   "tidak-didukung": ["Belum didukung di sini", "Browser ini tidak bisa menerima notifikasi. Pakai Chrome di Android, atau pasang aplikasi di iPhone lewat Safari."],
