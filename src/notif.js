@@ -75,6 +75,9 @@ export async function matikan() {
   try { const { m, msg } = await messaging(); await m.deleteToken(msg); } catch (e) { }
   tulis(null);
 }
+export async function ujiServer() {
+  const u = nav.user; await tulisLangsung("ujiNotif", `${u.id}_${Date.now()}`, { uid: u.id, jenis: u.kind === "wali" ? "wali" : "staff", ts: Date.now() });
+}
 export async function cobaNotif() {
   const reg = await daftarSW();
   await reg.showNotification("MuawanahQu", { body: "Notifikasi sudah aktif di HP ini. Pengingat akan muncul sesuai jadwal.", icon: "icon-192.png", badge: "badge-96.png", tag: "uji", data: { buka: { s: "notifikasi" } } });
@@ -142,7 +145,8 @@ export function Notifikasi() {
     <div class="wrap nt-wrap">
       <div class=${"nt-status " + st}><span class="nt-ic"><${Icon} n="bell" s=${24} /></span><div><b>${j}</b><p>${k}</p></div></div>
       ${st === "mati" ? html`<${Btn} icon="bell" disabled=${sibuk} onClick=${() => jalan(async () => { await aktifkan(); toast("Notifikasi aktif"); })}>${sibuk ? "Mengaktifkan…" : "Aktifkan notifikasi di HP ini"}</${Btn}>` : null}
-      ${st === "aktif" ? html`<div class="btn-row"><${Btn} kind="ghost" icon="bell" onClick=${() => jalan(cobaNotif)}>Coba notifikasi</${Btn}><${Btn} kind="ghost" disabled=${sibuk} onClick=${() => jalan(async () => { await matikan(); toast("Notifikasi dimatikan di HP ini"); })}>Matikan semua</${Btn}></div>` : null}
+      ${st === "aktif" ? html`<${Btn} icon="send" disabled=${sibuk} onClick=${() => jalan(async () => { await ujiServer(); toast("Permintaan uji terkirim. Notifikasi dari server muncul dalam ±5 menit, walau aplikasi ditutup."); })}>Kirim uji dari server</${Btn}>
+      <div class="btn-row"><${Btn} kind="ghost" icon="bell" onClick=${() => jalan(cobaNotif)}>Coba tampilan</${Btn}><${Btn} kind="ghost" disabled=${sibuk} onClick=${() => jalan(async () => { await matikan(); toast("Notifikasi dimatikan di HP ini"); })}>Matikan semua</${Btn}></div>` : null}
       ${akun.length ? html`<${Card} title="Akun yang menerima notifikasi di HP ini">
         <div class="nt-akun">${akun.map(a => html`<div class="nt-ak"><span class="nt-cek"><${Icon} n="check" s=${14} w=${3} /></span><span><b>${a.nama || a.uid}</b><small>${a.uid === (nav.user || {}).id ? "Akun yang sedang dibuka" : "Tetap menerima walau sedang membuka akun lain"}</small></span>
           <button type="button" class="link" onClick=${() => jalan(async () => { await lepasAkun(a.uid); toast("Akun dilepas dari HP ini"); })}>Lepas</button></div>`)}</div>
@@ -170,10 +174,10 @@ const kunciKotak = () => (nav.user ? (nav.user.kind === "wali" ? "w_" + nav.user
 const LS_BACA = () => "mk_kotak_baca_" + kunciKotak();
 export function mulaiKotak() {
   const u = kunciKotak();
-  if (_kotak.uid === u) return; if (_kotak.lepas) _kotak.lepas();
+  if (_kotak.uid === u) { if (_kotak.siap) segarkanLencana(); return; } if (_kotak.lepas) _kotak.lepas();
   _kotak = { uid: u, item: [], lepas: null };
   if (!u || !firebaseApp()) return;
-  _kotak.lepas = dengarDoc("kotak", u, d => { _kotak.item = (d && d.item) || []; segarkanLencana(); try { S.ver++; window.dispatchEvent(new Event("mk-kotak")); } catch (e) { } });
+  _kotak.lepas = dengarDoc("kotak", u, d => { _kotak.item = (d && d.item) || []; _kotak.siap = true; segarkanLencana(); try { S.ver++; window.dispatchEvent(new Event("mk-kotak")); } catch (e) { } });
 }
 export const kotakItem = () => (!firebaseApp() && typeof window !== "undefined" && window.__KOTAK_UJI ? window.__KOTAK_UJI : _kotak.uid === kunciKotak() ? _kotak.item : []); // __KOTAK_UJI: hanya uji lokal
 const terakhirBaca = () => { try { return Number(localStorage.getItem(LS_BACA()) || 0); } catch (e) { return 0; } };

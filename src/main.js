@@ -177,7 +177,7 @@ try {
     sp.className = "rpl"; sp.style.cssText = `width:${d}px;height:${d}px;left:${e.clientX - r.left - d / 2}px;top:${e.clientY - r.top - d / 2}px`;
     el.classList.add("rpl-host"); el.appendChild(sp); setTimeout(() => sp.remove(), 600);
   }, { passive: true });
-  NT.pasangBukaNotif(SCREENS); setTimeout(() => { NT.otomatisPush(); NT.mulaiKotak(); NT.segarkanLencana(); }, 4000); document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { NT.otomatisPush(); NT.mulaiKotak(); NT.segarkanLencana(); } });
+  NT.pasangBukaNotif(SCREENS); setTimeout(() => { NT.otomatisPush(); NT.mulaiKotak(); }, 4000); document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { NT.otomatisPush(); NT.mulaiKotak(); } });
   if ("serviceWorker" in navigator && location.protocol === "https:" && window.top === window && !/claude|anthropic/.test(location.hostname)) navigator.serviceWorker.register("sw.js").catch(() => {});
 } catch (e) { }
 terapkanTema(); terapkanBahasa(); try { pasangTarik(); } catch (e) { } try { pasangZoom(); } catch (e) { } try { pasangHitung(); } catch (e) { }

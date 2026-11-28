@@ -38,7 +38,7 @@ _d.polygon([(48, 30), (14, 20), (14, 72), (48, 82)], fill=(255, 255, 255, 255));
 _d.line([(48, 30), (48, 82)], fill=(0, 0, 0, 0), width=4); _d.ellipse((41, 6, 55, 20), fill=(255, 255, 255, 255))
 _b.save("dist/badge-96.png")
 open("dist/sw.js", "w").write("""// Service worker: utamakan jaringan (selalu versi terbaru), cadangan cache saat offline
-const C = "mk-v8", FB = "mk-firebase-v1";
+const C = "mk-v9", FB = "mk-firebase-v1";
 self.addEventListener("install", e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(["./", "./index.html", "./icon-192.png"]))); });
 self.addEventListener("activate", e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C && k !== FB).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener("fetch", e => {
@@ -57,13 +57,17 @@ async function tambahLencana() {
   try { const c = await caches.open("mk-lencana"), r = await c.match("/lencana"), n = (r ? Number(await r.text()) || 0 : 0) + 1; await c.put("/lencana", new Response(String(n))); if (self.navigator.setAppBadge) await self.navigator.setAppBadge(n); } catch (x) { }
 }
 self.addEventListener("push", e => {
-  let d = {}; try { d = e.data ? e.data.json() : {}; } catch (x) { d = { data: { isi: e.data && e.data.text() } }; }
-  const x = Object.assign({}, d.notification || {}, d.data || {}), ingat = x.c === "kbm";
-  const judul = x.judul || x.title || "MuawanahQu", opsi = { body: x.isi || x.body || "", icon: "icon-192.png", badge: "badge-96.png", tag: x.tag || undefined, renotify: true,
-    data: { buka: x.buka || "" }, timestamp: Date.now(), vibrate: ingat ? [180, 80, 180] : [120], requireInteraction: ingat,
-    actions: x.buka ? [{ action: "buka", title: ingat ? "Isi sekarang" : "Lihat" }, { action: "tutup", title: "Nanti" }] : [] };
-  e.waitUntil(Promise.all([self.registration.showNotification(judul, opsi), tambahLencana(),
-    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(ws => ws.forEach(w => w.postMessage({ kotak: true })))]));
+  e.waitUntil((async () => {
+    let d = {}; try { d = e.data ? e.data.json() : {}; } catch (x) { try { d = { data: { isi: e.data.text() } }; } catch (y) { } }
+    const x = Object.assign({}, d.notification || {}, d.data || {}), ingat = x.c === "kbm", ua = (self.navigator && self.navigator.userAgent) || "";
+    const apple = /iPhone|iPad|Macintosh/.test(ua) && !/Chrome|CriOS|Android|Edg/.test(ua); // Safari: opsi tambahan bisa ditolak
+    const judul = x.judul || x.title || "MuawanahQu", dasar = { body: x.isi || x.body || "", icon: "icon-192.png", tag: x.tag || undefined, data: { buka: x.buka || "" } };
+    const opsi = apple ? dasar : Object.assign({}, dasar, { badge: "badge-96.png", renotify: !!x.tag, timestamp: Date.now(), vibrate: ingat ? [180, 80, 180] : [120], requireInteraction: ingat,
+      actions: x.buka ? [{ action: "buka", title: ingat ? "Isi sekarang" : "Lihat" }, { action: "tutup", title: "Nanti" }] : [] });
+    try { await self.registration.showNotification(judul, opsi); } catch (err) { await self.registration.showNotification(judul, { body: dasar.body, data: dasar.data }); }
+    try { await tambahLencana(); } catch (y) { }
+    try { (await self.clients.matchAll({ type: "window", includeUncontrolled: true })).forEach(w => w.postMessage({ kotak: true })); } catch (y) { }
+  })());
 });
 self.addEventListener("notificationclick", e => {
   e.notification.close(); if (e.action === "tutup") return;
