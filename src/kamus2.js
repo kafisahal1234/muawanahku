@@ -7011,5 +7011,101 @@ export const KAMUS2 = {
 "Ustadz/staf": [
 "Teacher/staff",
 "أستاذ/موظف"
+],
+"Rincian notifikasi": [
+"Notification details",
+"تفاصيل الإشعار"
+],
+"Pengingat tugas": [
+"Task reminder",
+"تذكير بالمهام"
+],
+"Izin & kesantrian": [
+"Leave & discipline",
+"الإذن والانضباط"
+],
+"Kabar harian": [
+"Daily update",
+"أخبار يومية"
+],
+"Milad": [
+"Birthday",
+"عيد الميلاد"
+],
+"Santri yang milad": [
+"Student's birthday",
+"عيد ميلاد الطالب"
+],
+"Ustadz yang milad": [
+"Teacher's birthday",
+"عيد ميلاد الأستاذ"
+],
+"Milad 5 hari lagi": [
+"Birthday in 5 days",
+"عيد ميلاد بعد ٥ أيام"
+],
+"Lihat profil santri": [
+"View student profile",
+"عرض ملف الطالب"
+],
+"Lihat profil": [
+"View profile",
+"عرض الملف"
+],
+"Buka surat izin": [
+"Open leave letter",
+"فتح خطاب الإذن"
+],
+"Buka halaman terkait": [
+"Open related page",
+"فتح الصفحة المرتبطة"
+],
+"Isi sekarang": [
+"Fill in now",
+"املأ الآن"
+],
+"Buka kalender": [
+"Open calendar",
+"فتح التقويم"
+],
+"Pelanggaran (BAP)": [
+"Violation report",
+"المخالفة"
+],
+"Izin ustadz": [
+"Teacher leave",
+"إذن الأستاذ"
+],
+"Libur besok": [
+"Holiday tomorrow",
+"عطلة غدًا"
+],
+"Ringkasan hari ini": [
+"Today's summary",
+"ملخص اليوم"
+],
+"Wali asrama": [
+"Dorm supervisor",
+"مشرف السكن"
+],
+"Milad ke-": [
+"Turning",
+"العمر"
+],
+"Hafalan": [
+"Memorization",
+"الحفظ"
+],
+"Jabatan": [
+"Position",
+"المنصب"
+],
+"Hari milad": [
+"Birthday",
+"يوم الميلاد"
+],
+"Riwayat notifikasi belum bisa dimuat.": [
+"Notification history can't be loaded yet.",
+"تعذّر تحميل سجل الإشعارات."
 ]
 };

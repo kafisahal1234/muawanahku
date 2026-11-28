@@ -107,10 +107,16 @@ export const segarkanPush = otomatisPush;
 export function bukaDariNotif(b) {
   try { const o = typeof b === "string" ? JSON.parse(decodeURIComponent(b)) : b; if (o && o.s) nav.go(o.s, o.p || {}); } catch (e) { }
 }
+// buka rincian notifikasi (x = { k kunci, j judul, i isi, c kategori, t waktu, b buka })
+export const bukaRinci = x => { if (x && nav.user) nav.go("notifRinci", { x }); };
 export function pasangBukaNotif(SCREENS) {
-  const cek = () => { const m = location.hash.match(/^#buka=(.+)$/); if (!m || !nav.user) return; history.replaceState(null, "", location.pathname + location.search); try { const o = JSON.parse(decodeURIComponent(m[1])); if (o && SCREENS[o.s]) nav.go(o.s, o.p || {}); } catch (e) { } };
+  let tunda = null; // dibuka dari notifikasi sebelum akun siap → buka setelah masuk
+  const jalan = o => { if (!o) return; if (!nav.user) { tunda = o; return; } if (o.rinci) bukaRinci(o.rinci); else if (o.s === "cari" && nav.user.kind !== "wali") nav.setTab("cari"); else if (o.s && SCREENS[o.s]) nav.go(o.s, o.p || {}); };
+  const cek = () => { const m = location.hash.match(/^#(buka|notif)=(.+)$/); if (!m) return; history.replaceState(null, "", location.pathname + location.search);
+    try { const o = JSON.parse(decodeURIComponent(m[2])); jalan(m[1] === "notif" ? { rinci: o } : o); } catch (e) { } };
   setTimeout(cek, 600); window.addEventListener("hashchange", cek);
-  if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", e => { if (e.data && e.data.kotak) { mulaiKotak(); return; } const o = e.data && e.data.buka; if (o && SCREENS[o.s] && nav.user) nav.go(o.s, o.p || {}); });
+  setInterval(() => { if (tunda && nav.user) { const o = tunda; tunda = null; setTimeout(() => jalan(o), 300); } }, 700);
+  if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", e => { const d = e.data || {}; if (d.kotak) { mulaiKotak(); return; } if (d.rinci) jalan({ rinci: d.rinci }); else if (d.buka) jalan(d.buka); });
 }
 
 // ---------- ajakan di Beranda ----------
@@ -177,7 +183,7 @@ export function mulaiKotak() {
   if (_kotak.uid === u) { if (_kotak.siap) segarkanLencana(); return; } if (_kotak.lepas) _kotak.lepas();
   _kotak = { uid: u, item: [], lepas: null };
   if (!u || !firebaseApp()) return;
-  _kotak.lepas = dengarDoc("kotak", u, d => { _kotak.item = (d && d.item) || []; _kotak.siap = true; segarkanLencana(); try { S.ver++; window.dispatchEvent(new Event("mk-kotak")); } catch (e) { } });
+  _kotak.lepas = dengarDoc("kotak", u, (d, galat) => { _kotak.item = (d && d.item) || []; _kotak.siap = true; _kotak.galat = !!galat; segarkanLencana(); try { S.ver++; window.dispatchEvent(new Event("mk-kotak")); } catch (e) { } });
 }
 export const kotakItem = () => (!firebaseApp() && typeof window !== "undefined" && window.__KOTAK_UJI ? window.__KOTAK_UJI : _kotak.uid === kunciKotak() ? _kotak.item : []); // __KOTAK_UJI: hanya uji lokal
 const terakhirBaca = () => { try { return Number(localStorage.getItem(LS_BACA()) || 0); } catch (e) { return 0; } };
@@ -203,9 +209,10 @@ export function KotakNotif() {
     <div class="wrap kt-wrap">
       ${st !== "aktif" ? html`<button type="button" class="kt-ajak" onClick=${() => nav.go("notifikasi")}><${Icon} n="bell" s=${18} /><span>${st === "ios-pasang" ? "Pasang aplikasi agar notifikasi muncul di HP" : "Aktifkan agar notifikasi juga muncul di layar HP"}</span><${Icon} n="right" s=${16} /></button>` : null}
       <button type="button" class="kt-peng" onClick=${() => nav.go("pengumuman")}><${Icon} n="megaphone" s=${18} /><span>Pengumuman pondok</span><${Icon} n="right" s=${16} /></button>
+      ${_kotak.galat ? html`<div class="kt-galat"><${Icon} n="alert" s=${18} /><span>Riwayat notifikasi belum bisa dimuat. ${nav.user && nav.user.kind !== "wali" ? "Admin perlu menekan Publish aturan database terbaru di Firebase Console." : "Coba buka lagi nanti."}</span></div>` : null}
       ${!item.length ? html`<div class="kt-kosong"><span><${Icon} n="bell" s=${30} /></span><b>Belum ada notifikasi</b><p>Pengingat input, pengumuman, izin, milad, dan laporan akan muncul di sini.</p></div>` : null}
-      ${grup.map(o => html`<section class="kt-grp"><h3>${o.g}</h3><div class="kt-list">${o.l.map(x => { const [ic, w] = IKON_KAT[x.c] || ["bell", "hijau"], baru = x.t > batas;
-        return html`<button type="button" class=${"kt-row" + (baru ? " baru" : "")} onClick=${() => x.b && bukaDariNotif(x.b)}>
+      ${grup.map(o => html`<section class="kt-grp"><h3>${o.g}</h3><div class="kt-list">${o.l.map(x => { const [ic, w] = /^m[lg]5?:/.test(x.k || "") ? ["heart", "emas"] : IKON_KAT[x.c] || ["bell", "hijau"], baru = x.t > batas;
+        return html`<button type="button" class=${"kt-row" + (baru ? " baru" : "")} onClick=${() => bukaRinci(x)}>
           <span class=${"kt-ic " + w}><${Icon} n=${ic} s=${19} /></span>
           <span class="kt-t"><b>${x.j}</b>${x.i ? html`<small>${x.i}</small>` : null}<em>${lalu(x.t)}</em></span>${baru ? html`<i class="kt-dot"></i>` : null}</button>`; })}</div></section>`)}
     </div>`;

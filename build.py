@@ -29,6 +29,9 @@ for n in (180, 192, 512): ikon(n, 0, f"icon-{n}.png")
 ikon(512, 0.11, "icon-maskable-512.png")  # Android memotong ikon jadi lingkaran: logo diberi ruang aman
 json.dump({"name": "MuawanahQu", "short_name": "MuawanahQu", "description": "Aplikasi Pondok Tahfidz Modern Kampung Qur'an Al Muawanah", "lang": "id",
     "start_url": "./", "scope": "./", "display": "standalone", "orientation": "portrait", "background_color": "#0B5D3B", "theme_color": "#0B5D3B",
+    "display_override": ["standalone"], "launch_handler": {"client_mode": ["navigate-existing", "auto"]}, "categories": ["education", "productivity"],
+    "shortcuts": [{"name": n, "short_name": n, "url": "./#buka=" + __import__("urllib.parse").parse.quote(json.dumps({"s": s})), "icons": [{"src": "icon-192.png?v=3", "sizes": "192x192"}]}
+                  for n, s in [("Notifikasi", "kotakNotif"), ("Asisten AI", "asisten"), ("Cari santri", "cari"), ("Laporan", "laporan")]],
     "icons": [{"src": "icon-192.png?v=3", "sizes": "192x192", "type": "image/png", "purpose": "any"}, {"src": "icon-512.png?v=3", "sizes": "512x512", "type": "image/png", "purpose": "any"},
               {"src": "icon-maskable-512.png?v=3", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}], "id": "./"},
     open("dist/manifest.webmanifest", "w"))
@@ -38,7 +41,7 @@ _d.polygon([(48, 30), (14, 20), (14, 72), (48, 82)], fill=(255, 255, 255, 255));
 _d.line([(48, 30), (48, 82)], fill=(0, 0, 0, 0), width=4); _d.ellipse((41, 6, 55, 20), fill=(255, 255, 255, 255))
 _b.save("dist/badge-96.png")
 open("dist/sw.js", "w").write("""// Service worker: utamakan jaringan (selalu versi terbaru), cadangan cache saat offline
-const C = "mk-v9", FB = "mk-firebase-v1";
+const C = "mk-v10", FB = "mk-firebase-v1";
 self.addEventListener("install", e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(["./", "./index.html", "./icon-192.png"]))); });
 self.addEventListener("activate", e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C && k !== FB).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener("fetch", e => {
@@ -61,9 +64,9 @@ self.addEventListener("push", e => {
     let d = {}; try { d = e.data ? e.data.json() : {}; } catch (x) { try { d = { data: { isi: e.data.text() } }; } catch (y) { } }
     const x = Object.assign({}, d.notification || {}, d.data || {}), ingat = x.c === "kbm", ua = (self.navigator && self.navigator.userAgent) || "";
     const apple = /iPhone|iPad|Macintosh/.test(ua) && !/Chrome|CriOS|Android|Edg/.test(ua); // Safari: opsi tambahan bisa ditolak
-    const judul = x.judul || x.title || "MuawanahQu", dasar = { body: x.isi || x.body || "", icon: "icon-192.png", tag: x.tag || undefined, data: { buka: x.buka || "" } };
+    const judul = x.judul || x.title || "MuawanahQu", dasar = { body: x.isi || x.body || "", icon: "icon-192.png", tag: x.tag || undefined, data: { buka: x.buka || "", rinci: { k: x.tag || "", j: judul, i: x.isi || x.body || "", c: x.c || "", t: Date.now(), b: x.buka || "" } } };
     const opsi = apple ? dasar : Object.assign({}, dasar, { badge: "badge-96.png", renotify: !!x.tag, timestamp: Date.now(), vibrate: ingat ? [180, 80, 180] : [120], requireInteraction: ingat,
-      actions: x.buka ? [{ action: "buka", title: ingat ? "Isi sekarang" : "Lihat" }, { action: "tutup", title: "Nanti" }] : [] });
+      actions: x.buka && ingat ? [{ action: "buka", title: "Isi sekarang" }, { action: "tutup", title: "Nanti" }] : [{ action: "rinci", title: "Lihat rincian" }, { action: "tutup", title: "Tutup" }] });
     try { await self.registration.showNotification(judul, opsi); } catch (err) { await self.registration.showNotification(judul, { body: dasar.body, data: dasar.data }); }
     try { await tambahLencana(); } catch (y) { }
     try { (await self.clients.matchAll({ type: "window", includeUncontrolled: true })).forEach(w => w.postMessage({ kotak: true })); } catch (y) { }
@@ -71,10 +74,13 @@ self.addEventListener("push", e => {
 });
 self.addEventListener("notificationclick", e => {
   e.notification.close(); if (e.action === "tutup") return;
-  let b = e.notification.data && e.notification.data.buka; if (typeof b === "string" && b) { try { b = JSON.parse(b); } catch (x) { b = null; } }
-  const url = self.registration.scope + (b && b.s ? "#buka=" + encodeURIComponent(JSON.stringify(b)) : "");
+  const dt = e.notification.data || {}; let b = dt.buka; if (typeof b === "string" && b) { try { b = JSON.parse(b); } catch (x) { b = null; } }
+  // tombol "Isi sekarang" → langsung ke layar isian; ketuk notifikasi / "Lihat rincian" → layar rincian notifikasi
+  const langsung = e.action === "buka" && b && b.s, ri = dt.rinci && dt.rinci.k ? dt.rinci : null;
+  const pesan = langsung ? { buka: b } : ri ? { rinci: ri } : b && b.s ? { buka: b } : null;
+  const url = self.registration.scope + (pesan ? (pesan.rinci ? "#notif=" + encodeURIComponent(JSON.stringify(pesan.rinci)) : "#buka=" + encodeURIComponent(JSON.stringify(pesan.buka))) : "");
   e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(ws => { const w = ws.find(c => c.url.startsWith(self.registration.scope));
-    if (w) { if (b && b.s) w.postMessage({ buka: b }); return w.focus(); } return self.clients.openWindow(url); }));
+    if (w) { if (pesan) w.postMessage(pesan); return w.focus(); } return self.clients.openWindow(url); }));
 });
 """)
 html = f"""<!DOCTYPE html>
