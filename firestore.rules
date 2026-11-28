@@ -77,6 +77,12 @@ service cloud.firestore {
         || (wali() && request.resource.data.jenis == 'wali' && request.resource.data.uid == santriWali()));
       allow delete: if masuk();
     }
+    // Kotak notifikasi per akun (riwayat): hanya pemilik yang membaca, hanya server yang menulis
+    match /mk_kotak/{id} {
+      allow read: if (staf() && get(/databases/$(database)/documents/mk_staffEdit/$(id)).data.username == sesi().u)
+        || (wali() && id == 'w_' + santriWali());
+      allow write: if false;
+    }
     // Catatan notifikasi terkirim: hanya server
     match /mk_notifLog/{id} {
       allow read, write: if false;
@@ -84,8 +90,8 @@ service cloud.firestore {
     // Semua data pondok lainnya: dibaca yang sudah masuk, diubah hanya oleh staf
     // (koleksi khusus di atas dikecualikan agar aturannya tidak dilonggarkan oleh blok umum ini)
     match /{col}/{id} {
-      allow read: if !(col in ['mk_sesi', 'mk_akun', 'mk_kodeWali', 'mk_hapusAkun', 'mk_pushToken', 'mk_notifLog']) && masuk();
-      allow write: if !(col in ['mk_sesi', 'mk_akun', 'mk_kodeWali', 'mk_hapusAkun', 'mk_staffEdit', 'mk_santriEdit', 'mk_profil', 'mk_log', 'mk_pushToken', 'mk_notifLog']) && staf();
+      allow read: if !(col in ['mk_sesi', 'mk_akun', 'mk_kodeWali', 'mk_hapusAkun', 'mk_pushToken', 'mk_notifLog', 'mk_kotak']) && masuk();
+      allow write: if !(col in ['mk_sesi', 'mk_akun', 'mk_kodeWali', 'mk_hapusAkun', 'mk_staffEdit', 'mk_santriEdit', 'mk_profil', 'mk_log', 'mk_pushToken', 'mk_notifLog', 'mk_kotak']) && staf();
     }
   }
 }

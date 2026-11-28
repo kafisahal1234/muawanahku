@@ -32,8 +32,13 @@ json.dump({"name": "MuawanahQu", "short_name": "MuawanahQu", "description": "Apl
     "icons": [{"src": "icon-192.png?v=3", "sizes": "192x192", "type": "image/png", "purpose": "any"}, {"src": "icon-512.png?v=3", "sizes": "512x512", "type": "image/png", "purpose": "any"},
               {"src": "icon-maskable-512.png?v=3", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}], "id": "./"},
     open("dist/manifest.webmanifest", "w"))
+from PIL import ImageDraw
+_b = Image.new("RGBA", (96, 96), (0, 0, 0, 0)); _d = ImageDraw.Draw(_b)
+_d.polygon([(48, 30), (14, 20), (14, 72), (48, 82)], fill=(255, 255, 255, 255)); _d.polygon([(48, 30), (82, 20), (82, 72), (48, 82)], fill=(255, 255, 255, 255))
+_d.line([(48, 30), (48, 82)], fill=(0, 0, 0, 0), width=4); _d.ellipse((41, 6, 55, 20), fill=(255, 255, 255, 255))
+_b.save("dist/badge-96.png")
 open("dist/sw.js", "w").write("""// Service worker: utamakan jaringan (selalu versi terbaru), cadangan cache saat offline
-const C = "mk-v7", FB = "mk-firebase-v1";
+const C = "mk-v8", FB = "mk-firebase-v1";
 self.addEventListener("install", e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(["./", "./index.html", "./icon-192.png"]))); });
 self.addEventListener("activate", e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C && k !== FB).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener("fetch", e => {
@@ -47,14 +52,21 @@ self.addEventListener("fetch", e => {
   e.respondWith(fetch(nav ? new Request(e.request, { cache: "no-store" }) : e.request).then(r => { const k = r.clone(); caches.open(C).then(c => c.put(e.request, k)); return r; }).catch(() => caches.match(e.request).then(r => r || caches.match("./index.html"))));
 });
 // Notifikasi (FCM web push): tampilkan, lalu buka layar yang dituju saat diketuk
+// lencana angka di ikon aplikasi: dihitung di sini saat notifikasi datang, disetel ulang oleh aplikasi saat dibuka
+async function tambahLencana() {
+  try { const c = await caches.open("mk-lencana"), r = await c.match("/lencana"), n = (r ? Number(await r.text()) || 0 : 0) + 1; await c.put("/lencana", new Response(String(n))); if (self.navigator.setAppBadge) await self.navigator.setAppBadge(n); } catch (x) { }
+}
 self.addEventListener("push", e => {
   let d = {}; try { d = e.data ? e.data.json() : {}; } catch (x) { d = { data: { isi: e.data && e.data.text() } }; }
-  const x = Object.assign({}, d.notification || {}, d.data || {});
-  const judul = x.judul || x.title || "MuawanahQu", opsi = { body: x.isi || x.body || "", icon: "icon-192.png", badge: "icon-192.png", tag: x.tag || undefined, renotify: !!x.tag, data: { buka: x.buka || "" }, timestamp: Date.now() };
-  e.waitUntil(self.registration.showNotification(judul, opsi));
+  const x = Object.assign({}, d.notification || {}, d.data || {}), ingat = x.c === "kbm";
+  const judul = x.judul || x.title || "MuawanahQu", opsi = { body: x.isi || x.body || "", icon: "icon-192.png", badge: "badge-96.png", tag: x.tag || undefined, renotify: true,
+    data: { buka: x.buka || "" }, timestamp: Date.now(), vibrate: ingat ? [180, 80, 180] : [120], requireInteraction: ingat,
+    actions: x.buka ? [{ action: "buka", title: ingat ? "Isi sekarang" : "Lihat" }, { action: "tutup", title: "Nanti" }] : [] };
+  e.waitUntil(Promise.all([self.registration.showNotification(judul, opsi), tambahLencana(),
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(ws => ws.forEach(w => w.postMessage({ kotak: true })))]));
 });
 self.addEventListener("notificationclick", e => {
-  e.notification.close();
+  e.notification.close(); if (e.action === "tutup") return;
   let b = e.notification.data && e.notification.data.buka; if (typeof b === "string" && b) { try { b = JSON.parse(b); } catch (x) { b = null; } }
   const url = self.registration.scope + (b && b.s ? "#buka=" + encodeURIComponent(JSON.stringify(b)) : "");
   e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(ws => { const w = ws.find(c => c.url.startsWith(self.registration.scope));

@@ -83,7 +83,7 @@ async def main():
 
         # 4) Tombol AI lain: pengumuman (admin), rapor (kaafi), rekap, santri, BAP, wali
         pg = await page(); await login(pg, "khanza")
-        await pg.click(".ab-btn"); await pg.wait_for_timeout(300)
+        await pg.click(".ab-btn"); await pg.wait_for_timeout(300); await pg.click(".kt-peng"); await pg.wait_for_timeout(300)
         await pg.fill(".card input.in", "pulang"); await pg.fill(".card textarea", "tgl 20 des jemput jam 8")
         await pg.click(".ai-btn"); await pg.wait_for_timeout(500); print("pengumuman AI:", await pg.locator(".card input.in").first.input_value(), "|", (await pg.locator(".card textarea").first.input_value())[:40])
         await pg.close()
