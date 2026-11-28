@@ -5,8 +5,9 @@
 import { S } from "./store.js";
 import { firebaseApp, V, imp } from "./cloud.js";
 
-const MODELS = ["gemini-3.6-flash", "gemini-3.5-flash", "gemini-3.8-flash", "gemini-2.5-flash"];
-const LS = "mk_ai_model";
+// Urutan: cepat dulu. 3.6 Flash (pikir minimal) → 3.5 Flash-Lite (tercepat) → 3.8 Flash → 2.5 Flash
+const MODELS = ["gemini-3.6-flash", "gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-2.5-flash"];
+const LS = "mk_ai_model_v2";
 let sampleP = null, aiMod = null;
 // Kecepatan: model Gemini Flash bawaannya "berpikir" tingkat MEDIUM sebelum menjawab (bisa belasan detik).
 // Tanya-jawab & ringkasan cukup tingkat LOW; Gemini 2.5 Flash berpikirnya dimatikan. Impor data (JSON) tetap bawaan agar teliti.
@@ -17,7 +18,7 @@ function cfgPikir(ai, m) {
   if (ditolak(m)) return null;
   const TL = ai.ThinkingLevel || {};
   if (m === "gemini-2.5-flash") return { thinkingBudget: 0 };
-  if (/^gemini-3\.\d+-flash$/.test(m)) return { thinkingLevel: TL.LOW || "LOW" };
+  if (/^gemini-3\.\d+-flash(-lite)?$/.test(m)) return { thinkingLevel: TL.MINIMAL || "MINIMAL" }; // pikir minimal = jawaban jauh lebih cepat
   return null;
 }
 const galatPikir = e => /think/i.test(String(e && e.message)) && /\b400\b|INVALID_ARGUMENT|not supported|invalid/i.test(String(e && e.message));
