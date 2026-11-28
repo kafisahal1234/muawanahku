@@ -1,15 +1,16 @@
 name: Notifikasi HP
 
-# Tiap 5 menit pukul 04.00–21.59 WIB (jadwal GitHub memakai UTC; bisa terlambat beberapa menit)
+# Satu tugas berjalan ±5,5 jam dan memeriksa notifikasi tepat tiap 5 menit (04.00–21.59 WIB),
+# lalu menyambung dirinya sendiri. Jadwal per jam di bawah hanya cadangan bila sambungan terputus.
 on:
   schedule:
-    - cron: "*/5 21-23 * * *"
-    - cron: "*/5 0-14 * * *"
+    - cron: "17 * * * *"
   workflow_dispatch:
 
 permissions:
   contents: read
-  id-token: write   # untuk masuk ke Google tanpa kunci (Workload Identity Federation)
+  id-token: write   # masuk ke Google tanpa kunci (Workload Identity Federation)
+  actions: write    # menyambung putaran berikutnya
 
 concurrency:
   group: notif
@@ -18,7 +19,7 @@ concurrency:
 jobs:
   kirim:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 355
     steps:
       - uses: actions/checkout@v4
       - id: auth
@@ -34,8 +35,14 @@ jobs:
           cache: npm
       - run: npm ci --no-audit --no-fund
       - run: npm install --no-save --no-audit --no-fund firebase-admin@13
-      - name: Kirim notifikasi yang jatuh tempo
+      - name: Periksa & kirim notifikasi tiap 5 menit
         env:
           FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
           TZ: Asia/Jakarta
-        run: node tools/notif/kirim.mjs
+          MENIT: "335"
+        run: node tools/notif/putaran.mjs
+      - name: Sambung putaran berikutnya
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/actions/workflows/notif.yml/dispatches" -f ref=main || true

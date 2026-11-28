@@ -83,7 +83,7 @@ const gagalHapus = new Set();
 for (let i = 0; i < pesan.length; i += 400) {
   const potong = pesan.slice(i, i + 400);
   const r = await fcm.sendEach(potong.map(({ e, t }) => ({ token: t.token,
-    data: { judul: e.judul, isi: e.isi, tag: e.kunci.split(":").slice(0, 2).join(":"), buka: e.buka ? JSON.stringify(e.buka) : "" },
+    data: { judul: e.judul, isi: e.isi, tag: e.kunci, buka: e.buka ? JSON.stringify(e.buka) : "" },
     webpush: { headers: { Urgency: "high", TTL: String(e.kat === "kbm" ? 3 * 3600 : 24 * 3600) } } })));
   r.responses.forEach((x, j) => { if (!x.success) { const kode = (x.error && x.error.code) || ""; console.log("gagal:", kode); if (/registration-token-not-registered|invalid-registration-token|invalid-argument/.test(kode)) gagalHapus.add(potong[j].t.id); } });
 }
