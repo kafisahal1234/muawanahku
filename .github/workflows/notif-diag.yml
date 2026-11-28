@@ -1,0 +1,21 @@
+name: Diagnosa Notifikasi
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/520791575014/locations/global/workloadIdentityPools/github/providers/muawanahku
+          service_account: firebase-adminsdk-fbsvc@muawanahku-15687.iam.gserviceaccount.com
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install --no-save --no-audit --no-fund firebase-admin@13
+      - run: node tools/notif/diag.mjs
