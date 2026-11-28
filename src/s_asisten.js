@@ -7,7 +7,7 @@ import { toast, uid } from "./store.js";
 import * as L from "./logic.js";
 import { me, compressImage, FotoBesar } from "./common.js";
 import { deklarasiAlat, jalankanAlat, TAHAP_ALAT, ATURAN_ALAT } from "./ai_alat.js";
-import { ngobrolAI, aiAda, aiNama, siapkanAI } from "./ai.js";
+import { ngobrolAI, aiAda, aiNama, siapkanAI, aiMesin } from "./ai.js";
 import { TeksAI, teksPolos } from "./s_ai.js";
 import { bacaBerkas, TERIMA } from "./berkas.js";
 import { konteksAkun, PANDUAN } from "./ai_konteks.js";
@@ -146,7 +146,7 @@ export function Asisten({ tanya, lampiran: lampAwal } = {}) {
     let hasil;
     try {
       setTahap("Membaca data akun…"); await new Promise(r => setTimeout(r, 30));
-      const k = konteksAkun(); setTahap("Menyusun jawaban…");
+      const k = konteksAkun(aiMesin() === "gemini"); setTahap("Menyusun jawaban…");
       const sistem = `Kamu "Asisten MuawanahQu", asisten AI (seperti Gemini) di aplikasi Pondok Tahfidz Modern Kampung Qur'an Al Muawanah, Kota Metro, Lampung. Jawab dalam Bahasa Indonesia yang santun dan hangat. Jawaban jelas dan langsung ke inti; rapikan dengan **tebal**, butir "- ", daftar bernomor, dan tabel Markdown bila membandingkan beberapa orang/angka. Pengguna: ${k.nama} (${k.peran}). ${k.aturan} Jangan mengarang data. Bila pengguna melampirkan foto atau berkas, baca isinya dengan teliti (misalnya jadwal, daftar nilai, surat, tulisan tangan) lalu kerjakan permintaannya. ${ATURAN_ALAT} Untuk pertanyaan agama, jawab secara umum dan sarankan bertanya kepada ustadz untuk fatwa. Jangan meminta kata sandi.\n\n${PANDUAN}\n\n=== DATA YANG BISA DILIHAT AKUN INI (dibaca langsung dari aplikasi, ${L.fmtTgl(L.today())} pukul ${jamPendek(Date.now())}) ===\n${k.data}`;
       const riwayat = riwayatMsgs.filter(m => !m.err && (m.t || m.img || m.file)).slice(-16).map(m => ({ r: m.r, t: (m.t || "") + (m.img && m.img.length ? `\n[melampirkan ${m.img.length} foto]` : "") + (m.ctx ? `\n\n[Isi lampiran]\n${m.ctx}` : "") + (m.file && m.file.length ? `\n[melampirkan berkas: ${m.file.map(f => f.nama).join(", ")}]` : "") }));
       const teksBerkas = lampiran.filter(x => x.teks).map(x => `\n\n[Isi berkas "${x.nama}"]\n${x.teks.slice(0, 40000)}`).join("");

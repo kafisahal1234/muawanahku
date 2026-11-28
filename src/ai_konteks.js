@@ -110,10 +110,17 @@ function santriLingkup(m) {
 
 // Disimpan sementara: dibangun ulang bila ada data berubah, berganti akun, atau sudah lewat 2 menit (status "hari ini" ikut segar)
 let _ktx = { kunci: "", val: null };
-export function konteksAkun() {
-  const k = `${nav.user && nav.user.kind}:${nav.user && nav.user.id}:${S.ver}:${Math.floor(Date.now() / 12e4)}`;
-  if (_ktx.kunci !== k) _ktx = { kunci: k, val: bangunKonteks() };
+// ringkas = true: hanya ringkasan akun (AI mencari rincian sendiri lewat alat database) → permintaan jauh lebih kecil & cepat
+export function konteksAkun(ringkas = false) {
+  const k = `${ringkas}:${nav.user && nav.user.kind}:${nav.user && nav.user.id}:${S.ver}:${Math.floor(Date.now() / 12e4)}`;
+  if (_ktx.kunci !== k) { const v = bangunKonteks(); _ktx = { kunci: k, val: ringkas ? ringkaskan(v) : v }; }
   return _ktx.val;
+}
+function ringkaskan(v) {
+  // ambil bagian umum + identitas akun; blok data panjang diganti petunjuk memakai alat
+  if (v.wali) return v; // data wali sudah kecil (satu santri)
+  const d = String(v.data || ""), awal = d.split("\n\n")[0].slice(0, 3000);
+  return { ...v, data: awal + "\n\n(Rincian santri, halaqah, kelas, asrama, izin, nilai, kinerja, dan laporan TIDAK dimuat di sini supaya cepat: ambil lewat ALAT sesuai pertanyaan.)" };
 }
 function bangunKonteks() {
   const r = RG(), peng = all("pengumuman").sort((a, b) => b.ts - a.ts).slice(0, 3).map(p => `- ${p.judul}: ${(p.isi || "").slice(0, 200)}`).join("\n") || "-";
