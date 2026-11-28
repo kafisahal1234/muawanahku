@@ -57,6 +57,7 @@ cols.izinGuru = { ...cols.izinGuru, ...(await ambil("izinGuru", r => r.where("ts
 cols.setoran = await ambil("setoran", r => r.where("ts", ">=", sejak));
 const adaBaru = Object.keys(baruIzin).length + Object.keys(kembali).length + Object.keys(cols.bap).length + Object.keys(cols.setoran).length > 0;
 cols.pengumuman = await ambil("pengumuman", r => r.orderBy("ts", "desc").limit(5));
+const uji = await ambil("ujiNotif");
 I.isiData(cols);
 if (adaBaru || I.perluSantri(now)) { cols.santriEdit = await ambil("santriEdit"); cols.mutabaah = await ambil("mutabaah", r => r.where("tanggal", "==", T)); }
 if (I.perluProfil(now)) { cols.profil = {}; (await db.collection("mk_profil").select("tglLahir").get()).forEach(d => (cols.profil[d.id] = d.data())); if (!cols.santriEdit) cols.santriEdit = await ambil("santriEdit"); }
@@ -65,6 +66,9 @@ I.isiData(cols);
 
 // 2) notifikasi yang seharusnya terkirim, dikurangi yang sudah pernah terkirim
 let ev = I.acara(now);
+// permintaan uji dari layar Notifikasi: kirim langsung ke akun peminta, lalu hapus permintaannya
+Object.entries(uji).forEach(([id, u]) => ev.push({ kunci: `uji:${id}`, kat: "info", penerima: [{ jenis: u.jenis, uid: u.uid }], judul: "Uji dari server berhasil ✓", isi: `Notifikasi MuawanahQu sampai ke HP ini (${now.toLocaleTimeString("id-ID", { timeZone: "Asia/Jakarta", hour: "2-digit", minute: "2-digit" })}). Pengingat & info akan muncul seperti ini.`, buka: { s: "kotakNotif" } }));
+if (Object.keys(uji).length) { const bu = db.batch(); Object.keys(uji).forEach(id => bu.delete(db.collection("mk_ujiNotif").doc(id))); await bu.commit(); }
 if (!ev.length) { console.log("Tidak ada notifikasi saat ini."); process.exit(0); }
 const idLog = k => k.replace(/[\/]/g, "_");
 const sudah = await db.getAll(...ev.map(e => db.collection("mk_notifLog").doc(idLog(e.kunci))));

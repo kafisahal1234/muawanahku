@@ -81,6 +81,8 @@ await cek("staf baca kotak akun lain ditolak", assertFails(getDoc(doc(st9, "mk_k
 await cek("staf tulis kotak ditolak", assertFails(setDoc(doc(st9, "mk_kotak/kaafi"), { item: [] })));
 await cek("wali baca kotak anaknya", assertSucceeds(getDoc(doc(wl, "mk_kotak/w_s001"))));
 await cek("wali baca kotak santri lain ditolak", assertFails(getDoc(doc(wl, "mk_kotak/w_s002"))));
+await cek("staf minta uji notifikasi untuk dirinya", assertSucceeds(setDoc(doc(st9, "mk_ujiNotif/u1"), { uid: "kaafi", jenis: "staff", ts: 1 })));
+await cek("staf minta uji untuk akun lain ditolak", assertFails(setDoc(doc(st9, "mk_ujiNotif/u2"), { uid: "admin", jenis: "staff", ts: 1 })));
 await cek("wali daftar notifikasi untuk anaknya", assertSucceeds(setDoc(doc(wl, "mk_pushToken/w1"), { token: "def", jenis: "wali", uid: "s001", kat: {} })));
 await cek("wali daftar notifikasi anak lain ditolak", assertFails(setDoc(doc(wl, "mk_pushToken/w2"), { token: "def", jenis: "wali", uid: "s002" })));
 await cek("wali baca alamat notifikasi ditolak", assertFails(getDocs(collection(wl, "mk_pushToken"))));
