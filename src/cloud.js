@@ -91,6 +91,11 @@ export async function connectFirestore(cfg) {
   };
 }
 
+// Dengarkan satu dokumen (mis. kotak notifikasi akun ini) tanpa ikut data aplikasi
+export function dengarDoc(col, id, cb) {
+  if (!FS || !DB) return () => {};
+  try { return FS.onSnapshot(FS.doc(DB, "mk_" + col, id), s => cb(s.exists() ? dec(s.data()) : null), () => cb(null)); } catch (e) { return () => {}; }
+}
 // ---- Email pemulihan (Firebase Authentication email/sandi) ----
 // Dipakai di instans terpisah agar sesi anonim database tidak terganggu.
 let AUTH2 = null;

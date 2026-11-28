@@ -59,6 +59,7 @@ const adaBaru = Object.keys(baruIzin).length + Object.keys(kembali).length + Obj
 cols.pengumuman = await ambil("pengumuman", r => r.orderBy("ts", "desc").limit(5));
 I.isiData(cols);
 if (adaBaru || I.perluSantri(now)) { cols.santriEdit = await ambil("santriEdit"); cols.mutabaah = await ambil("mutabaah", r => r.where("tanggal", "==", T)); }
+if (I.perluProfil(now)) { cols.profil = {}; (await db.collection("mk_profil").select("tglLahir").get()).forEach(d => (cols.profil[d.id] = d.data())); if (!cols.santriEdit) cols.santriEdit = await ambil("santriEdit"); }
 if (I.perluSetoran(now)) cols.setoran = { ...cols.setoran, ...(await ambil("setoran", r => r.where("tanggal", "==", T))) };
 I.isiData(cols);
 
@@ -74,8 +75,13 @@ if (!ev.length) { console.log("Semua sudah terkirim sebelumnya."); process.exit(
 const tok = []; (await db.collection("mk_pushToken").get()).forEach(d => tok.push({ id: d.id, ...d.data() }));
 const cocok = (t, p) => (p.semua ? t.jenis === p.semua : t.jenis === p.jenis && t.uid === p.uid);
 const pesan = [];
-// semua notifikasi dikirim (tanpa pilihan kategori)
-ev.forEach(e => tok.filter(t => e.penerima.some(p => cocok(t, p))).forEach(t => pesan.push({ e, t })));
+// semua notifikasi dikirim (tanpa pilihan kategori). Satu HP bisa terdaftar untuk beberapa akun:
+// tiap notifikasi dikirim SEKALI per HP; bila HP memegang >1 akun, judul diberi nama akun tujuannya.
+const akunPerToken = new Map(); tok.forEach(t => { if (!akunPerToken.has(t.token)) akunPerToken.set(t.token, new Set()); akunPerToken.get(t.token).add(t.jenis + ":" + t.uid); });
+ev.forEach(e => { const per = new Map(); tok.filter(t => e.penerima.some(p => cocok(t, p))).forEach(t => { if (!per.has(t.token)) per.set(t.token, []); per.get(t.token).push(t); });
+  per.forEach((ts, token) => { const banyak = akunPerToken.get(token).size > 1, umum = e.penerima.some(p => p.semua);
+    const label = banyak && !umum ? ts.map(t => I.namaAkun(t.jenis, t.uid)).join(", ") : "";
+    pesan.push({ e: label ? { ...e, judul: `${e.judul} · ${label}` } : e, t: ts[0] }); }); });
 console.log(`${ev.length} notifikasi baru, ${pesan.length} kiriman ke HP.`);
 
 // 4) kirim (data saja: tampilan diatur service worker aplikasi)
@@ -83,10 +89,25 @@ const gagalHapus = new Set();
 for (let i = 0; i < pesan.length; i += 400) {
   const potong = pesan.slice(i, i + 400);
   const r = await fcm.sendEach(potong.map(({ e, t }) => ({ token: t.token,
-    data: { judul: e.judul, isi: e.isi, tag: e.kunci, buka: e.buka ? JSON.stringify(e.buka) : "" },
+    data: { judul: e.judul, isi: e.isi, tag: e.kunci, c: e.kat, buka: e.buka ? JSON.stringify(e.buka) : "" },
     webpush: { headers: { Urgency: "high", TTL: String(e.kat === "kbm" ? 3 * 3600 : 24 * 3600) } } })));
-  r.responses.forEach((x, j) => { if (!x.success) { const kode = (x.error && x.error.code) || ""; console.log("gagal:", kode); if (/registration-token-not-registered|invalid-registration-token|invalid-argument/.test(kode)) gagalHapus.add(potong[j].t.id); } });
+  r.responses.forEach((x, j) => { if (!x.success) { const kode = (x.error && x.error.code) || ""; console.log("gagal:", kode); if (/registration-token-not-registered|invalid-registration-token|invalid-argument/.test(kode)) tok.filter(x => x.token === potong[j].t.token).forEach(x => gagalHapus.add(x.id)); } });
 }
+// 5a) kotak notifikasi di aplikasi (riwayat seperti aplikasi asli): satu dokumen per akun, 60 terbaru
+try {
+  if (!cols.santriEdit) { cols.santriEdit = await ambil("santriEdit"); I.isiData(cols); }
+  const akun = I.semuaAkun(), perUid = new Map();
+  ev.forEach(e => { const item = { k: e.kunci, j: e.judul, i: e.isi, b: e.buka ? JSON.stringify(e.buka) : "", c: e.kat, t: now.getTime() };
+    const uids = new Set(); e.penerima.forEach(p => { if (p.semua === "staff") akun.staff.forEach(u => uids.add(u)); else if (p.semua === "wali") akun.wali.forEach(u => uids.add(u)); else if (p.jenis === "staff") uids.add(p.uid); else if (p.jenis === "wali") uids.add("w_" + p.uid); });
+    uids.forEach(u => { if (!perUid.has(u)) perUid.set(u, []); perUid.get(u).push(item); }); });
+  const uids = [...perUid.keys()];
+  for (let i = 0; i < uids.length; i += 300) {
+    const pot = uids.slice(i, i + 300), refs = pot.map(u => db.collection("mk_kotak").doc(u)), snaps = await db.getAll(...refs), bt = db.batch();
+    snaps.forEach((s, j) => { const lama = (s.exists && s.data().item) || [], baru = perUid.get(pot[j]); bt.set(refs[j], { item: [...baru.reverse(), ...lama.filter(x => !baru.some(y => y.k === x.k))].slice(0, 60), ts: now.getTime() }); });
+    await bt.commit();
+  }
+  console.log(`Kotak notifikasi diperbarui untuk ${uids.length} akun.`);
+} catch (e) { console.log("Kotak notifikasi gagal:", e.message); }
 // 5) catat terkirim (anti dobel) + bersihkan alamat HP yang sudah tidak berlaku
 const b = db.batch(); ev.forEach(e => b.set(db.collection("mk_notifLog").doc(idLog(e.kunci)), { ts: now.getTime(), kat: e.kat }));
 gagalHapus.forEach(id => b.delete(db.collection("mk_pushToken").doc(id)));

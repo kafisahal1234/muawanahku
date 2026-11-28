@@ -34,7 +34,7 @@ export function statusPush() {
   if (typeof window === "undefined" || !("Notification" in window) || !("serviceWorker" in navigator) || !("PushManager" in window)) return ios() && !terpasang() ? "ios-pasang" : "tidak-didukung";
   if (!window.isSecureContext) return "tidak-didukung";
   if (Notification.permission === "denied") return "diblokir";
-  const x = baca(); if (x && x.uid === (nav.user || {}).id && Notification.permission === "granted") return "aktif";
+  const x = dataHP(); if (x && nav.user && x.akun[nav.user.id] && Notification.permission === "granted") return "aktif";
   if (!vapid()) return "belum-siap";
   return "mati";
 }
@@ -43,47 +43,57 @@ async function daftarSW() { let r = await navigator.serviceWorker.getRegistratio
 async function messaging() { const m = await imp(`https://www.gstatic.com/firebasejs/${V}/firebase-messaging.js`); return { m, msg: m.getMessaging(firebaseApp()) }; }
 const perangkat = () => { const u = navigator.userAgent; return /Android/.test(u) ? "Android" : ios() ? "iPhone/iPad" : /Windows/.test(u) ? "Windows" : /Mac/.test(u) ? "Mac" : "Perangkat lain"; };
 
-export async function aktifkan(kat) {
+// Satu HP bisa menerima notifikasi untuk BEBERAPA akun (seperti IG): setiap akun yang pernah masuk & mengaktifkan
+// tetap terdaftar walau keluar/ganti akun. Data di HP: { token, akun: { <uid>: { id, nama } }, segar }.
+const dataHP = () => { const x = baca(); if (!x) return null; if (!x.akun && x.uid) return { token: x.token, akun: { [x.uid]: { id: x.id } }, segar: x.segar }; return x.akun ? x : null; };
+const namaAkun = u => (u.kind === "wali" ? "Wali " + ((L.santriById(u.id) || {}).nama || "") : (me() || {}).nama || u.id);
+async function ambilToken() {
+  const reg = await daftarSW(), { m, msg } = await messaging();
+  return m.getToken(msg, { vapidKey: vapid(), serviceWorkerRegistration: reg });
+}
+async function daftarkanAkun(token) {
+  const u = nav.user, id = (await sha(token)) + "_" + String(u.id).replace(/[^\w-]/g, "");
+  await tulisLangsung("pushToken", id, { token, jenis: u.kind === "wali" ? "wali" : "staff", uid: u.id, perangkat: perangkat(), ts: Date.now() });
+  const x = dataHP() || { akun: {} };
+  tulis({ token, akun: { ...(x.token === token ? x.akun : {}), [u.id]: { id, nama: namaAkun(u) } }, segar: Date.now() });
+}
+export async function aktifkan() {
   if (!firebaseApp()) throw new Error("Notifikasi hanya bisa diaktifkan di versi online.");
   if (!vapid()) throw new Error("Notifikasi belum disiapkan Admin (kunci Web Push belum diisi).");
   const izin = await Notification.requestPermission();
   if (izin !== "granted") throw new Error(izin === "denied" ? "Izin notifikasi ditolak. Buka pengaturan browser/HP untuk mengizinkan." : "Izin notifikasi belum diberikan.");
-  const reg = await daftarSW(), { m, msg } = await messaging();
-  const token = await m.getToken(msg, { vapidKey: vapid(), serviceWorkerRegistration: reg });
+  const token = await ambilToken();
   if (!token) throw new Error("HP ini belum bisa menerima notifikasi. Coba lagi.");
-  const id = await sha(token), u = nav.user, k = kat || (baca() || {}).kat || katBawaan();
-  await tulisLangsung("pushToken", id, { token, jenis: u.kind === "wali" ? "wali" : "staff", uid: u.id, kat: k, perangkat: perangkat(), ts: Date.now() });
-  tulis({ id, token, uid: u.id, kat: k });
+  await daftarkanAkun(token);
   return true;
 }
-export async function simpanKategori(kat) { const x = baca(); if (!x) return; await tulisLangsung("pushToken", x.id, { token: x.token, jenis: wali() ? "wali" : "staff", uid: x.uid, kat, perangkat: perangkat(), ts: Date.now() }); tulis({ ...x, kat }); }
+export const akunTerdaftar = () => { const x = dataHP(); return x ? Object.entries(x.akun).map(([uid, v]) => ({ uid, ...v })) : []; };
+export async function lepasAkun(uid) { const x = dataHP(); if (!x || !x.akun[uid]) return; await hapusLangsung("pushToken", x.akun[uid].id); const akun = { ...x.akun }; delete akun[uid]; tulis({ ...x, akun }); }
 export async function matikan() {
-  const x = baca(); if (!x) return;
-  await hapusLangsung("pushToken", x.id);
+  const x = dataHP(); if (!x) return;
+  for (const v of Object.values(x.akun)) await hapusLangsung("pushToken", v.id);
   try { const { m, msg } = await messaging(); await m.deleteToken(msg); } catch (e) { }
   tulis(null);
 }
-// saat keluar akun: lepas notifikasi HP ini agar tidak terkirim ke akun berikutnya
-sebelumKeluar.add(async () => { const x = baca(); if (!x || !x.uid) return; await hapusLangsung("pushToken", x.id); tulis({ ...x, uid: null }); });
 export async function cobaNotif() {
   const reg = await daftarSW();
-  await reg.showNotification("MuawanahQu", { body: "Notifikasi sudah aktif di HP ini. Pengingat akan muncul sesuai jadwal.", icon: "icon-192.png", badge: "icon-192.png", tag: "uji", data: { buka: { s: "notifikasi" } } });
+  await reg.showNotification("MuawanahQu", { body: "Notifikasi sudah aktif di HP ini. Pengingat akan muncul sesuai jadwal.", icon: "icon-192.png", badge: "badge-96.png", tag: "uji", data: { buka: { s: "notifikasi" } } });
 }
-// Otomatis: bila izin notifikasi HP sudah diberikan, HP langsung tersambung ke akun yang sedang masuk
-// (setelah ganti akun, setelah pasang ulang, atau bila alamat notifikasi berganti) — tanpa perlu menekan tombol lagi.
-let _otomatis = null;
+// Otomatis: bila izin notifikasi HP sudah ada, akun yang sedang masuk langsung didaftarkan (tanpa menekan tombol);
+// juga memperbarui bila alamat notifikasi HP berganti. Dicoba ulang bila data pondok belum termuat.
+let _otomatis = null, _ulang = 0;
 export function otomatisPush() {
   if (_otomatis) return _otomatis;
   _otomatis = (async () => {
     try {
-      if (!nav.user || !("Notification" in window) || Notification.permission !== "granted" || !vapid() || !firebaseApp() || !window.isSecureContext) return;
-      const x = baca();
-      if (x && x.uid === nav.user.id && Date.now() - (x.segar || 0) < 864e5) return;
-      const reg = await daftarSW(), { m, msg } = await messaging(), token = await m.getToken(msg, { vapidKey: vapid(), serviceWorkerRegistration: reg });
-      if (!token) return;
-      if (x && x.token !== token) await hapusLangsung("pushToken", x.id);
-      if (!x || x.token !== token || x.uid !== nav.user.id) await aktifkan();
-      const y = baca(); if (y) tulis({ ...y, segar: Date.now() });
+      if (!nav.user || !("Notification" in window) || Notification.permission !== "granted" || !window.isSecureContext) return;
+      if (!vapid() || !firebaseApp()) { if (_ulang++ < 10) setTimeout(otomatisPush, 3000); return; }
+      _ulang = 0;
+      const x = dataHP();
+      if (x && x.akun[nav.user.id] && Date.now() - (x.segar || 0) < 864e5) return;
+      const token = await ambilToken(); if (!token) return;
+      if (x && x.token && x.token !== token) { for (const v of Object.values(x.akun)) await hapusLangsung("pushToken", v.id); tulis(null); }
+      await daftarkanAkun(token);
     } catch (e) { console.warn("notifikasi otomatis", e); } finally { _otomatis = null; }
   })();
   return _otomatis;
@@ -97,7 +107,7 @@ export function bukaDariNotif(b) {
 export function pasangBukaNotif(SCREENS) {
   const cek = () => { const m = location.hash.match(/^#buka=(.+)$/); if (!m || !nav.user) return; history.replaceState(null, "", location.pathname + location.search); try { const o = JSON.parse(decodeURIComponent(m[1])); if (o && SCREENS[o.s]) nav.go(o.s, o.p || {}); } catch (e) { } };
   setTimeout(cek, 600); window.addEventListener("hashchange", cek);
-  if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", e => { const o = e.data && e.data.buka; if (o && SCREENS[o.s] && nav.user) nav.go(o.s, o.p || {}); });
+  if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", e => { if (e.data && e.data.kotak) { mulaiKotak(); return; } const o = e.data && e.data.buka; if (o && SCREENS[o.s] && nav.user) nav.go(o.s, o.p || {}); });
 }
 
 // ---------- ajakan di Beranda ----------
@@ -123,7 +133,7 @@ const JUDUL = { aktif: ["Notifikasi aktif", "HP ini menerima semua pengingat dan
   "belum-siap": ["Menunggu Admin", "Notifikasi belum disiapkan. Admin perlu mengisi kunci Web Push sekali di halaman ini."] };
 export function Notifikasi() {
   useApp();
-  const [st, setSt] = useState(statusPush()), [sibuk, setSibuk] = useState(false), kat = katBawaan(), [kunci, setKunci] = useState(vapid());
+  const [st, setSt] = useState(statusPush()), [sibuk, setSibuk] = useState(false), [kunci, setKunci] = useState(vapid()), akun = akunTerdaftar();
   useEffect(() => setSt(statusPush()), [S.ver]);
   const admin = !wali() && ((me() || {}).roles || []).includes("admin"), [j, k] = JUDUL[st] || JUDUL.mati, s0 = L.setelan();
   const jalan = async f => { setSibuk(true); try { await f(); } catch (e) { toast(e.message || "Gagal.", "err"); } setSibuk(false); setSt(statusPush()); };
@@ -131,8 +141,12 @@ export function Notifikasi() {
   return html`<${SubHeader} title="Notifikasi" sub="Pengingat & info terbaru di HP" />
     <div class="wrap nt-wrap">
       <div class=${"nt-status " + st}><span class="nt-ic"><${Icon} n="bell" s=${24} /></span><div><b>${j}</b><p>${k}</p></div></div>
-      ${st === "mati" ? html`<${Btn} icon="bell" disabled=${sibuk} onClick=${() => jalan(async () => { await aktifkan(kat); toast("Notifikasi aktif"); })}>${sibuk ? "Mengaktifkan…" : "Aktifkan notifikasi di HP ini"}</${Btn}>` : null}
-      ${st === "aktif" ? html`<div class="btn-row"><${Btn} kind="ghost" icon="bell" onClick=${() => jalan(cobaNotif)}>Coba notifikasi</${Btn}><${Btn} kind="ghost" disabled=${sibuk} onClick=${() => jalan(async () => { await matikan(); toast("Notifikasi dimatikan di HP ini"); })}>Matikan</${Btn}></div>` : null}
+      ${st === "mati" ? html`<${Btn} icon="bell" disabled=${sibuk} onClick=${() => jalan(async () => { await aktifkan(); toast("Notifikasi aktif"); })}>${sibuk ? "Mengaktifkan…" : "Aktifkan notifikasi di HP ini"}</${Btn}>` : null}
+      ${st === "aktif" ? html`<div class="btn-row"><${Btn} kind="ghost" icon="bell" onClick=${() => jalan(cobaNotif)}>Coba notifikasi</${Btn}><${Btn} kind="ghost" disabled=${sibuk} onClick=${() => jalan(async () => { await matikan(); toast("Notifikasi dimatikan di HP ini"); })}>Matikan semua</${Btn}></div>` : null}
+      ${akun.length ? html`<${Card} title="Akun yang menerima notifikasi di HP ini">
+        <div class="nt-akun">${akun.map(a => html`<div class="nt-ak"><span class="nt-cek"><${Icon} n="check" s=${14} w=${3} /></span><span><b>${a.nama || a.uid}</b><small>${a.uid === (nav.user || {}).id ? "Akun yang sedang dibuka" : "Tetap menerima walau sedang membuka akun lain"}</small></span>
+          <button type="button" class="link" onClick=${() => jalan(async () => { await lepasAkun(a.uid); toast("Akun dilepas dari HP ini"); })}>Lepas</button></div>`)}</div>
+        <p class="small" style="margin:10px 0 0">Seperti aplikasi lain: ganti akun tidak mematikan notifikasi. Akun yang pernah masuk di HP ini tetap menerima notifikasinya sampai dilepas.</p></${Card}>` : null}
       <${Card} title="Yang akan Anda terima">
         <ul class="nt-daftar">${kategori().map(([key, tt, d]) => html`<li><span class="nt-cek"><${Icon} n="check" s=${14} w=${3} /></span><span><b>${tt}</b><small>${d}</small></span></li>`)}</ul>
         <p class="small" style="margin:10px 0 0">Semua jenis notifikasi dikirim otomatis. Sabtu setelah pukul 10.00 dan Ahad tidak ada pengingat tugas.</p></${Card}>
@@ -146,5 +160,49 @@ export function Notifikasi() {
         <${Field} label="Kunci Web Push (VAPID)" hint="Firebase Console → Project settings → Cloud Messaging → Web Push certificates → Key pair. Kunci ini publik, aman disimpan.">
           <input class="in" value=${kunci} placeholder="B…" onInput=${e => setKunci(e.target.value)} /></${Field}>
         <${Btn} kind="ghost" disabled=${sibuk || kunci.trim() === vapid()} onClick=${simpanKunci}>Simpan kunci</${Btn}></${Card}>` : null}
+    </div>`;
+}
+
+// ================= Kotak notifikasi (riwayat seperti aplikasi asli) =================
+import { dengarDoc } from "./cloud.js";
+let _kotak = { uid: null, item: [], lepas: null };
+const kunciKotak = () => (nav.user ? (nav.user.kind === "wali" ? "w_" + nav.user.id : nav.user.id) : null);
+const LS_BACA = () => "mk_kotak_baca_" + kunciKotak();
+export function mulaiKotak() {
+  const u = kunciKotak();
+  if (_kotak.uid === u) return; if (_kotak.lepas) _kotak.lepas();
+  _kotak = { uid: u, item: [], lepas: null };
+  if (!u || !firebaseApp()) return;
+  _kotak.lepas = dengarDoc("kotak", u, d => { _kotak.item = (d && d.item) || []; segarkanLencana(); try { S.ver++; window.dispatchEvent(new Event("mk-kotak")); } catch (e) { } });
+}
+export const kotakItem = () => (!firebaseApp() && typeof window !== "undefined" && window.__KOTAK_UJI ? window.__KOTAK_UJI : _kotak.uid === kunciKotak() ? _kotak.item : []); // __KOTAK_UJI: hanya uji lokal
+const terakhirBaca = () => { try { return Number(localStorage.getItem(LS_BACA()) || 0); } catch (e) { return 0; } };
+export const kotakBelum = () => kotakItem().filter(x => x.t > terakhirBaca()).length;
+export function tandaiKotakDibaca() { try { localStorage.setItem(LS_BACA(), String(Date.now())); } catch (e) { } segarkanLencana(); }
+// lencana angka di ikon aplikasi (seperti aplikasi asli)
+export async function segarkanLencana() {
+  const n = kotakBelum();
+  try { if (navigator.setAppBadge) n ? await navigator.setAppBadge(n) : await navigator.clearAppBadge(); } catch (e) { }
+  try { const c = await caches.open("mk-lencana"); await c.put("/lencana", new Response(String(n))); } catch (e) { }
+}
+const IKON_KAT = { kbm: ["clock", "hijau"], izin: ["shield", "merah"], info: ["megaphone", "emas"], laporan: ["chart", "biru"], harian: ["heart", "ungu"] };
+const lalu = t => { const d = (Date.now() - t) / 60e3; if (d < 1) return "baru saja"; if (d < 60) return Math.round(d) + " mnt"; if (d < 1440) return Math.round(d / 60) + " jam"; const h = Math.round(d / 1440); return h === 1 ? "kemarin" : h + " hari"; };
+const kelompokWaktu = t => { const a = new Date(t), b = new Date(); a.setHours(0, 0, 0, 0); b.setHours(0, 0, 0, 0); const h = Math.round((b - a) / 864e5); return h <= 0 ? "Hari ini" : h === 1 ? "Kemarin" : h < 7 ? "Pekan ini" : "Sebelumnya"; };
+export function KotakNotif() {
+  useApp();
+  const [, segar] = useState(0);
+  useEffect(() => { mulaiKotak(); const f = () => segar(n => n + 1); window.addEventListener("mk-kotak", f); const t0 = terakhirBaca(); setTimeout(() => tandaiKotakDibaca(), 1200); return () => { window.removeEventListener("mk-kotak", f); }; }, []);
+  const item = kotakItem(), batas = terakhirBaca(), grup = [];
+  item.forEach(x => { const g = kelompokWaktu(x.t); let o = grup.find(y => y.g === g); if (!o) grup.push((o = { g, l: [] })); o.l.push(x); });
+  const st = statusPush();
+  return html`<${SubHeader} title="Notifikasi" sub=${item.length ? `${kotakBelum()} belum dibaca` : "Pengingat & info terbaru"} right=${html`<button type="button" class="hdr-btn" aria-label="Pengaturan notifikasi" onClick=${() => nav.go("notifikasi")}><${Icon} n="settings" s=${21} /></button>`} />
+    <div class="wrap kt-wrap">
+      ${st !== "aktif" ? html`<button type="button" class="kt-ajak" onClick=${() => nav.go("notifikasi")}><${Icon} n="bell" s=${18} /><span>${st === "ios-pasang" ? "Pasang aplikasi agar notifikasi muncul di HP" : "Aktifkan agar notifikasi juga muncul di layar HP"}</span><${Icon} n="right" s=${16} /></button>` : null}
+      <button type="button" class="kt-peng" onClick=${() => nav.go("pengumuman")}><${Icon} n="megaphone" s=${18} /><span>Pengumuman pondok</span><${Icon} n="right" s=${16} /></button>
+      ${!item.length ? html`<div class="kt-kosong"><span><${Icon} n="bell" s=${30} /></span><b>Belum ada notifikasi</b><p>Pengingat input, pengumuman, izin, milad, dan laporan akan muncul di sini.</p></div>` : null}
+      ${grup.map(o => html`<section class="kt-grp"><h3>${o.g}</h3><div class="kt-list">${o.l.map(x => { const [ic, w] = IKON_KAT[x.c] || ["bell", "hijau"], baru = x.t > batas;
+        return html`<button type="button" class=${"kt-row" + (baru ? " baru" : "")} onClick=${() => x.b && bukaDariNotif(x.b)}>
+          <span class=${"kt-ic " + w}><${Icon} n=${ic} s=${19} /></span>
+          <span class="kt-t"><b>${x.j}</b>${x.i ? html`<small>${x.i}</small>` : null}<em>${lalu(x.t)}</em></span>${baru ? html`<i class="kt-dot"></i>` : null}</button>`; })}</div></section>`)}
     </div>`;
 }

@@ -56,7 +56,7 @@ const SCREENS = {
   dataMaster: AD.DataMaster, santriAdmin: AD.SantriAdmin, akunAdmin: AD.AkunAdmin, asramaAdmin: AD.AsramaAdmin, kelasAdmin: AD.KelasAdmin, impor: AI.ImporSantri, imporAwal: AI.ImporAwal, asisten: AS.Asisten, imporJadwal: AI.ImporJadwal, pengumuman: AD.Pengumuman,
   ubahSandi: SY.UbahSandi, privasi: SY.Privasi, bantuan: SY.Bantuan, tentang: SY.Tentang,
   pantauan: PT.PantauanSantri, gabung: GB.Gabung, riwayatSaya: HM.RiwayatSaya, yyTahfidz: YY.YyTahfidz, yyKurikulum: YY.YyKurikulum, yyKesantrian: YY.YyKesantrian, yySdm: YY.YySdm, santri: SA.SantriDetail, raporList: SA.RaporList, raporView: SA.RaporView, kinerjaAll: SA.KinerjaAll,
-  profil: PF.Profil, keamanan: PF.Keamanan, waliProfil: PF.WaliProfil, laporan: LP.Laporan, laporanBaca: LP.LaporanBaca, laporanBagian: LP.LaporanBagian, notifikasi: NT.Notifikasi,
+  profil: PF.Profil, keamanan: PF.Keamanan, waliProfil: PF.WaliProfil, laporan: LP.Laporan, laporanBaca: LP.LaporanBaca, laporanBagian: LP.LaporanBagian, notifikasi: NT.Notifikasi, kotakNotif: NT.KotakNotif,
   halaqahAdmin: HQ.HalaqahAdmin, halaqahEdit: HQ.HalaqahEdit,
   rekap: RM.RekapPintu, waliRekap: RK.WaliRekap, rekapDetail: RM.RekapDetailPintu, rekapTahfidz: RM.RekapTahfidz, rekapMapel: RM.RekapMapel, rekapAsrama: RM.RekapAsrama, rekapKesantrian: RM.RekapKesantrian, kalender: RK.Kalender, logUbah: KO.LogPerubahan, riwayatModul: KO.RiwayatModul,
 };
@@ -84,13 +84,13 @@ function SideNav({ wali }) {
   const peran = wali ? "Wali santri" : L.staffAman(u.id).roles.map(r => L.ROLE_LABEL[r]).join(" · ");
   const items = wali ? [["home", "Beranda", "home"], ["hafalan", "Hafalan", "bookopen"], ["ananda", "Ananda", "heart"], ["izin", "Izin", "door"], ["akun", "Akun", "user"]]
     : tabStaf(L.staffAman(u.id)).map(x => (x[0] === "cari" ? ["cari", "Cari santri", "search"] : x));
-  const baru = all("pengumuman").filter(p => Date.now() - p.ts < 7 * 864e5).length, aktif = !nav.top;
+  const baru = NT.kotakBelum() || all("pengumuman").filter(p => Date.now() - p.ts < 7 * 864e5).length, aktif = !nav.top;
   return html`<aside class="side" aria-label="Navigasi">
     <div class="side-brand"><span class="ht-logo applogo"><img src=${APP_LOGO} alt="" /></span><div><b>Muawanah<i>Qu</i></b><small>Kampung Qur'an Al Muawanah</small></div></div>
     <button class="side-user" onClick=${() => nav.setTab("akun")}><${FotoAv} src=${fotoUser(u)} nama=${nama} size=${44} /><span><b>${nama}</b><small>${peran}</small></span></button>
     <nav class="side-nav">${items.map(([k, lab, ic]) => html`<button class=${aktif && nav.tab === k ? "on" : ""} onClick=${() => nav.setTab(k)}><${Icon} n=${ic} s=${21} w=${2.2} /><span>${lab}</span></button>`)}
       <hr />
-      <button class=${nav.top && nav.top.screen === "pengumuman" ? "on" : ""} onClick=${() => nav.go("pengumuman")}><${Icon} n="bell" s=${21} w=${2.2} /><span>Pengumuman</span>${baru ? html`<b class="side-badge">${baru}</b>` : null}</button>
+      <button class=${nav.top && nav.top.screen === "kotakNotif" ? "on" : ""} onClick=${() => nav.go("kotakNotif")}><${Icon} n="bell" s=${21} w=${2.2} /><span>Notifikasi</span>${baru ? html`<b class="side-badge">${baru}</b>` : null}</button>
       ${aiAda() ? html`<button class=${nav.top && nav.top.screen === "asisten" ? "on" : ""} onClick=${() => nav.go("asisten")}><${Icon} n="chat" s=${21} w=${2.2} /><span>Asisten AI</span></button>` : null}</nav>
     <small class="side-foot">MuawanahQu ${"1.0.0"}</small></aside>`;
 }
@@ -177,7 +177,7 @@ try {
     sp.className = "rpl"; sp.style.cssText = `width:${d}px;height:${d}px;left:${e.clientX - r.left - d / 2}px;top:${e.clientY - r.top - d / 2}px`;
     el.classList.add("rpl-host"); el.appendChild(sp); setTimeout(() => sp.remove(), 600);
   }, { passive: true });
-  NT.pasangBukaNotif(SCREENS); setTimeout(() => NT.otomatisPush(), 6000); document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") NT.otomatisPush(); });
+  NT.pasangBukaNotif(SCREENS); setTimeout(() => { NT.otomatisPush(); NT.mulaiKotak(); NT.segarkanLencana(); }, 4000); document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { NT.otomatisPush(); NT.mulaiKotak(); NT.segarkanLencana(); } });
   if ("serviceWorker" in navigator && location.protocol === "https:" && window.top === window && !/claude|anthropic/.test(location.hostname)) navigator.serviceWorker.register("sw.js").catch(() => {});
 } catch (e) { }
 terapkanTema(); terapkanBahasa(); try { pasangTarik(); } catch (e) { } try { pasangZoom(); } catch (e) { } try { pasangHitung(); } catch (e) { }

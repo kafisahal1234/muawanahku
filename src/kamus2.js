@@ -6835,5 +6835,25 @@ export const KAMUS2 = {
 "Simpan & beri tahu": [
 "Save & notify",
 "حفظ وإشعار"
+],
+"Belum ada notifikasi": [
+"No notifications yet",
+"لا توجد إشعارات بعد"
+],
+"Semua pengumuman pondok": [
+"All school announcements",
+"كل إعلانات المعهد"
+],
+"Pekan ini": [
+"This week",
+"هذا الأسبوع"
+],
+"baru saja": [
+"just now",
+"الآن"
+],
+"Ketuk untuk aktifkan notifikasi": [
+"Tap to turn on notifications",
+"اضغط لتفعيل الإشعارات"
 ]
 };
