@@ -18,6 +18,8 @@ function cfgPikir(ai, m) {
   if (ditolak(m)) return null;
   const TL = ai.ThinkingLevel || {};
   if (m === "gemini-2.5-flash") return { thinkingBudget: 0 };
+  // 3.7/3.8 Flash menolak MINIMAL (galat) → pakai LOW; 3.5/3.6 Flash & Flash-Lite mendukung MINIMAL
+  if (/^gemini-3\.[78]-flash$/.test(m)) return { thinkingLevel: TL.LOW || "LOW" };
   if (/^gemini-3\.\d+-flash(-lite)?$/.test(m)) return { thinkingLevel: TL.MINIMAL || "MINIMAL" }; // pikir minimal = jawaban jauh lebih cepat
   return null;
 }
