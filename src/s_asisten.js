@@ -11,6 +11,7 @@ import { ngobrolAI, aiAda, aiNama, siapkanAI, aiMesin } from "./ai.js";
 import { TeksAI, teksPolos } from "./s_ai.js";
 import { bacaBerkas, TERIMA } from "./berkas.js";
 import { konteksAkun, PANDUAN } from "./ai_konteks.js";
+import { kirimUmpan, UmpanTurun, bolehKelolaAI } from "./s_pengetahuan.js";
 
 // ---------- penyimpanan riwayat percakapan (localStorage, per akun) ----------
 const kunci = () => "mk_ai_chat_" + (nav.user ? (nav.user.kind === "wali" ? "s_" : "") + nav.user.id : "x");
@@ -65,7 +66,7 @@ function tglRiwayat(ts) {
   return L.fmtShort(y) + " " + jamPendek(ts);
 }
 
-function Pesan({ m, akhirAI, akhirUser, onUlang, onUbah }) {
+function Pesan({ m, akhirAI, akhirUser, onUlang, onUbah, onUmpan }) {
   const [besar, setBesar] = useState(null);
   if (m.r === "u") return html`<div class="cm cm-u">
       ${m.img && m.img.length ? html`<div class="cm-img">${m.img.map(src => html`<button type="button" onClick=${() => setBesar(src)}><img src=${src} alt="Foto terlampir" /></button>`)}</div>` : null}
@@ -81,6 +82,8 @@ function Pesan({ m, akhirAI, akhirUser, onUlang, onUbah }) {
         ${m.err ? null : html`<button type="button" onClick=${() => salin(m.t)}><${Icon} n="copy" s=${16} /><span>Salin</span></button>`}
         ${!m.err && bisaBagikan() ? html`<button type="button" onClick=${() => navigator.share({ text: teksPolos(m.t) }).catch(() => { })}><${Icon} n="share" s=${16} /><span>Bagikan</span></button>` : null}
         ${akhirAI && onUlang ? html`<button type="button" onClick=${onUlang}><${Icon} n="repeat" s=${16} /><span>${m.err ? "Coba lagi" : "Ulangi"}</span></button>` : null}
+        ${!m.err && onUmpan ? html`<button type="button" class=${"um" + (m.umpan === "naik" ? " on" : "")} aria-label="Jawaban membantu" aria-pressed=${m.umpan === "naik"} disabled=${!!m.umpan} onClick=${() => onUmpan("naik")}><${Icon} n="jempol" s=${16} /></button>
+          <button type="button" class=${"um" + (m.umpan === "turun" ? " on" : "")} aria-label="Jawaban kurang tepat" aria-pressed=${m.umpan === "turun"} disabled=${!!m.umpan} onClick=${() => onUmpan("turun")}><${Icon} n="jempolTurun" s=${16} /></button>` : null}
         ${m.berhenti ? html`<small class="cm-note">Dihentikan</small>` : null}</div>`}</div></div>`;
 }
 
@@ -182,10 +185,22 @@ export function Asisten({ tanya, lampiran: lampAwal } = {}) {
     try { r.start(); setDengar(true); } catch (e) { toast("Mikrofon tidak bisa dipakai.", "err"); }
   };
 
+  const [umpanTurun, setUmpanTurun] = useState(null);
+  const tandai = (i, n) => { const baru = msgs.map((x, j) => (j === i ? { ...x, umpan: n } : x)); setMsgs(baru); if (cid) simpanPercakapan(cid, baru); };
+  const tanyaSebelum = i => { for (let j = i - 1; j >= 0; j--) if (msgs[j].r === "u") return msgs[j].t || "(lampiran)"; return ""; };
+  const beriUmpan = (i, n) => {
+    if (n === "turun") return setUmpanTurun(i);
+    tandai(i, "naik"); kirimUmpan({ nilai: "naik", tanya: tanyaSebelum(i), jawab: msgs[i].t }); toast("Terima kasih atas masukannya");
+  };
+  const kirimTurun = async (alasan, catatan) => {
+    const i = umpanTurun; setUmpanTurun(null); if (i == null || !msgs[i]) return;
+    tandai(i, "turun"); await kirimUmpan({ nilai: "turun", tanya: tanyaSebelum(i), jawab: msgs[i].t, alasan, catatan }); toast("Terima kasih, masukan dikirim ke pengelola");
+  };
   const m0 = me(), sapa = wali ? "Bapak/Ibu" : (m0 ? m0.pendek : "");
   const iU = msgs.map(m => m.r).lastIndexOf("u"), iA = msgs.map(m => m.r).lastIndexOf("a"), adaIsi = q.trim() || lamp.length;
   return html`<${SubHeader} title="Asisten AI" sub=${ada ? `${aiNama()} · membaca data sesuai akun Anda` : "Tersedia di versi online"}
       right=${html`<div class="ch-act"><button type="button" class="hdr-btn" aria-label="Riwayat percakapan" onClick=${() => setRiw(true)}><${Icon} n="clock" s=${21} /></button>
+        ${bolehKelolaAI() ? html`<button type="button" class="hdr-btn" aria-label="Pengetahuan AI" onClick=${() => nav.go("pengetahuanAI")}><${Icon} n="bookopen" s=${21} /></button>` : null}
         <button type="button" class="hdr-btn" aria-label="Percakapan baru" onClick=${baru} disabled=${!msgs.length && !busy}><${Icon} n="newchat" s=${21} /></button></div>`} />
     <div class="wrap chat">
       ${!msgs.length ? html`<div class="chat-hero"><span class="ai-ic big"><${Icon} n="sparkle" s=${26} /></span>
@@ -193,7 +208,7 @@ export function Asisten({ tanya, lampiran: lampAwal } = {}) {
           <p>${wali ? "Tanyakan perkembangan ananda, cara memakai aplikasi, atau kirim foto untuk dibaca." : "Saya bisa mencari sendiri ke database aplikasi: semua santri (hafalan, setoran, absen, mutaba'ah, nilai, izin), jadwal, ustadz, dan laporan berkala, untuk periode apa pun. Bisa juga membaca foto dan dokumen."}</p>
           <div class="chat-saran">${saranPeran().map(s => html`<button type="button" disabled=${!ada} onClick=${() => kirim(s)}><${Icon} n="sparkle" s=${16} /><span>${s}</span></button>`)}</div>
           ${muatChat().length ? html`<button type="button" class="link" style="margin-top:6px" onClick=${() => setRiw(true)}>Lihat riwayat percakapan (${muatChat().length})</button>` : null}</div>` : null}
-      ${msgs.map((m, i) => html`<${Pesan} key=${m.id || i} m=${m} akhirAI=${i === iA && i === msgs.length - 1 && !busy} akhirUser=${i === iU && !busy} onUlang=${ulangi} onUbah=${ubah} />`)}
+      ${msgs.map((m, i) => html`<${Pesan} key=${m.id || i} m=${m} akhirAI=${i === iA && i === msgs.length - 1 && !busy} akhirUser=${i === iU && !busy} onUlang=${ulangi} onUbah=${ubah} onUmpan=${m.r === "a" && !m.stream && ada ? n => beriUmpan(i, n) : null} />`)}
       ${busy && msgs[msgs.length - 1] && msgs[msgs.length - 1].stream && !msgs[msgs.length - 1].t ? html`<div class="cm cm-a"><span class="cm-av muter"><${Icon} n="sparkle" s=${18} /></span><div class="tunggu"><div class="bubble ai typing"><i></i><i></i><i></i></div>${tahap ? html`<small>${tahap}</small>` : null}</div></div>` : null}
       <div ref=${akhir} style="height:4px"></div>
       ${msgs.length ? html`<p class="ai-catat" style="text-align:center">Jawaban AI bisa keliru. Periksa kembali hal penting.</p>` : null}</div>
@@ -217,7 +232,8 @@ export function Asisten({ tanya, lampiran: lampAwal } = {}) {
       <input ref=${fGal} type="file" accept="image/*" multiple hidden onChange=${e => { tambahBerkas(e.target.files); e.target.value = ""; }} />
       <input ref=${fDok} type="file" accept=${TERIMA} multiple hidden onChange=${e => { tambahBerkas(e.target.files); e.target.value = ""; }} />
     </div>
-    <${RiwayatChat} open=${riw} aktif=${cid} onClose=${() => setRiw(false)} onBuka=${buka} />`;
+    <${RiwayatChat} open=${riw} aktif=${cid} onClose=${() => setRiw(false)} onBuka=${buka} />
+    <${UmpanTurun} open=${umpanTurun != null} onClose=${() => setUmpanTurun(null)} onKirim=${kirimTurun} />`;
 }
 export function KartuAsisten() {
   if (!aiAda()) return null;

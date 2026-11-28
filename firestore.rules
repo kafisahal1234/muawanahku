@@ -91,6 +91,11 @@ service cloud.firestore {
         || (wali() && request.resource.data.jenis == 'wali' && request.resource.data.uid == santriWali()));
       allow delete: if false;
     }
+    // Umpan balik jawaban Asisten AI (👍/👎): semua akun boleh mengirim, hanya staf yang membaca & mengelola
+    match /mk_umpanAI/{id} {
+      allow read, update, delete: if staf();
+      allow create: if masuk() && request.resource.data.nilai in ['naik', 'turun'] && request.resource.data.size() <= 12;
+    }
     // Catatan notifikasi terkirim: hanya server
     match /mk_notifLog/{id} {
       allow read, write: if false;
@@ -98,8 +103,8 @@ service cloud.firestore {
     // Semua data pondok lainnya: dibaca yang sudah masuk, diubah hanya oleh staf
     // (koleksi khusus di atas dikecualikan agar aturannya tidak dilonggarkan oleh blok umum ini)
     match /{col}/{id} {
-      allow read: if !(col in ['mk_sesi', 'mk_akun', 'mk_kodeWali', 'mk_hapusAkun', 'mk_pushToken', 'mk_notifLog', 'mk_kotak', 'mk_ujiNotif']) && masuk();
-      allow write: if !(col in ['mk_sesi', 'mk_akun', 'mk_kodeWali', 'mk_hapusAkun', 'mk_staffEdit', 'mk_santriEdit', 'mk_profil', 'mk_log', 'mk_pushToken', 'mk_notifLog', 'mk_kotak', 'mk_ujiNotif']) && staf();
+      allow read: if !(col in ['mk_sesi', 'mk_akun', 'mk_kodeWali', 'mk_hapusAkun', 'mk_pushToken', 'mk_notifLog', 'mk_kotak', 'mk_ujiNotif', 'mk_umpanAI']) && masuk();
+      allow write: if !(col in ['mk_sesi', 'mk_akun', 'mk_kodeWali', 'mk_hapusAkun', 'mk_staffEdit', 'mk_santriEdit', 'mk_profil', 'mk_log', 'mk_pushToken', 'mk_notifLog', 'mk_kotak', 'mk_ujiNotif', 'mk_umpanAI']) && staf();
     }
   }
 }
