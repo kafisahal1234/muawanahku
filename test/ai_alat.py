@@ -7,7 +7,7 @@ from _demo import masuk, SEED_KEGIATAN
 MOCK = """window.__AI_MOCK = async ({ teks, alat }) => { window.__hasil = {};
   const uji = [["cari_santri",{kelas:"8"}],["rincian_santri",{santri:"Hasan"}],["evaluasi",{bidang:"tahfidz",periode:"pekan_ini"}],["evaluasi",{bidang:"kinerja_guru",periode:"bulan_ini"}],
     ["evaluasi",{bidang:"kesantrian",periode:"bulan_ini",pondok:"29"}],["riwayat_setoran",{periode:"pekan_lalu",kelas:"7"}],["absensi",{jenis:"halaqah",periode:"pekan_ini",santri:"Hasan"}],
-    ["data_guru",{}],["jadwal",{hari:"Senin"}],["nilai",{kelas:"7"}],["izin_pelanggaran",{periode:"bulan_ini"}],["laporan_berkala",{jenis:"pekanan"}]];
+    ["data_guru",{}],["jadwal",{hari:"Senin"}],["nilai",{kelas:"7"}],["izin_pelanggaran",{periode:"bulan_ini"}],["laporan_berkala",{jenis:"pekanan"}],["ulang_tahun",{hari:60}]];
   for (const [n,a] of uji) window.__hasil[n + (n==="evaluasi" ? "_"+a.bidang : "")] = alat ? alat.jalankan(n, a) : "tanpa alat";
   return "ok"; };"""
 async def main():

@@ -74,6 +74,15 @@ const bapBoleh = s => { if (pimpinan()) return true; const m = me(); return !!m 
 
 // ---------- pelaksana ----------
 const ALAT = {
+  ulang_tahun(a) {
+    const n = Math.min(Math.max(Number(a.hari) || 30, 1), 366), T = L.today(), hasil = [];
+    const jarak = tgl => { if (!tgl || !/^\d{4}-\d{2}-\d{2}/.test(tgl)) return null; for (let i = 0; i <= n; i++) { const d = L.addDays(T, i); if (d.slice(5, 10) === String(tgl).slice(5, 10)) return { i, d }; } return null; };
+    const umurPada = (tgl, d) => Number(d.slice(0, 4)) - Number(String(tgl).slice(0, 4));
+    if (a.siapa !== "guru") L.santriList().forEach(s => { const lh = L.lahirSantri(s); if (lh.contoh) return; const j = jarak(lh.tgl); if (j) hasil.push({ nama: s.nama, status: `santri kelas ${s.kelas}`, tanggal: L.fmtTgl(j.d, false), hari_lagi: j.i, usia_ke: umurPada(lh.tgl, j.d) }); });
+    if (a.siapa !== "santri") L.STAFF.forEach(st => { const lh = (get("profil", st.id) || {}).tglLahir || st.tglLahir || st.lahir; const j = jarak(lh); if (j) hasil.push({ nama: st.nama, status: "ustadz/staf", tanggal: L.fmtTgl(j.d, false), hari_lagi: j.i, usia_ke: umurPada(lh, j.d) }); });
+    hasil.sort((x, y) => x.hari_lagi - y.hari_lagi);
+    return { rentang: `hari ini s.d. ${n} hari ke depan`, jumlah: hasil.length, milad: hasil.slice(0, 80), catatan: "hari_lagi 0 = hari ini. Ustadz yang belum mengisi tanggal lahir di Profil tidak ikut terhitung." };
+  },
   cari_santri(a) {
     if (wali()) return { santri: [ringkasSantri(L.santriById(nav.user.id))] };
     const ok = new Set(lingkupSantri(a).map(s => s.id)); let l = (a.kata ? cariSantriNama(a.kata) : L.santriList()).filter(s => ok.has(s.id));
@@ -176,12 +185,13 @@ export function deklarasiAlat(ai) {
     ["jadwal", "Jadwal mengajar (KBM) per hari/kelas/guru.", ob({ hari: str("Senin..Jumat"), kelas: str("7, 8, 9A, 9B"), guru: str("nama guru") })],
     ["nilai", "Nilai mapel per santri (UTS, UAS, PAS, rata aspek, kehadiran, nilai akhir).", ob({ kelas: str("7, 8, 9A, 9B"), mapel: str("nama mapel") })],
     ["izin_pelanggaran", "Daftar izin keluar dan pelanggaran (BAP) dalam periode.", ob({ santri: str("nama santri"), periode: str(PERIODE_KET), ...saring })],
+    ["ulang_tahun", "Siapa yang milad/ulang tahun hari ini dan dalam beberapa hari ke depan (santri dan ustadz/staf), urut dari yang terdekat. Satu kali panggil sudah lengkap.", ob({ hari: num("berapa hari ke depan, bawaan 30"), siapa: str("santri, guru, atau semua (bawaan)") })],
     ["laporan_berkala", "Isi Laporan Berkala yang sudah terbit untuk akun ini (pekanan tiap Sabtu 10.00, bulanan tgl 29, mid, semester, tahunan).", ob({ jenis: str("pekanan, bulanan, mid, semester, atau tahunan"), ke: num("0 = terbaru, 1 = sebelumnya, dst.") })],
   ];
   const boleh = wali() ? ["rincian_santri", "evaluasi", "riwayat_setoran", "absensi", "nilai", "izin_pelanggaran", "laporan_berkala"] : d.map(x => x[0]);
   return [{ functionDeclarations: d.filter(x => boleh.includes(x[0])).map(([name, description, parameters]) => ({ name, description, parameters })) }];
 }
-export const TAHAP_ALAT = { cari_santri: "Mencari santri…", rincian_santri: "Membaca catatan santri…", evaluasi: "Menghitung evaluasi…", riwayat_setoran: "Membaca riwayat setoran…", absensi: "Membaca absensi…", data_guru: "Membaca data ustadz…", jadwal: "Membaca jadwal…", nilai: "Membaca nilai…", izin_pelanggaran: "Membaca izin & pelanggaran…", laporan_berkala: "Membuka laporan berkala…" };
+export const TAHAP_ALAT = { ulang_tahun: "Membaca tanggal milad…", cari_santri: "Mencari santri…", rincian_santri: "Membaca catatan santri…", evaluasi: "Menghitung evaluasi…", riwayat_setoran: "Membaca riwayat setoran…", absensi: "Membaca absensi…", data_guru: "Membaca data ustadz…", jadwal: "Membaca jadwal…", nilai: "Membaca nilai…", izin_pelanggaran: "Membaca izin & pelanggaran…", laporan_berkala: "Membuka laporan berkala…" };
 export function jalankanAlat(nama, args) {
   const f = ALAT[nama]; if (!f) return { galat: "Alat tidak dikenal." };
   try { const r = f(args || {}); return JSON.parse(JSON.stringify(r)); } catch (e) { console.warn("alat AI", nama, e); return { galat: "Gagal membaca data: " + (e && e.message ? e.message : e) }; }

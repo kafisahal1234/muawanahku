@@ -45,12 +45,13 @@ function bersihJSON(t) {
   throw new Error("Jawaban AI tidak terbaca. Coba ulangi.");
 }
 
+const kuotaPenuh = e => /\b429\b|quota|RESOURCE_EXHAUSTED/i.test(String((e && (e.message || e.code)) || e || ""));
 function pesanGalat(e) {
   const m = String((e && (e.message || e.code)) || e || ""), st = (m.match(/\[(\d{3})/) || [])[1] || "";
   const kode = st ? ` (kode ${st})` : "";
   if (/app ?check|appcheck|UNAUTHENTICATED/i.test(m) || st === "401") return "AI ditolak App Check" + kode + ". Tutup aplikasi lalu buka lagi; bila masih, tunggu 10 menit (kunci reCAPTCHA baru perlu waktu).";
   if (/api-not-enabled|SERVICE_DISABLED|has not been used|is disabled/i.test(m)) return "AI belum diaktifkan di Firebase" + kode + ". Admin perlu membuka Firebase → AI Logic → Get started (pilih Gemini Developer API).";
-  if (/429|quota|RESOURCE_EXHAUSTED/i.test(m)) return "Kuota AI gratis sedang penuh. Tunggu 1–2 menit lalu coba lagi.";
+  if (/429|quota|RESOURCE_EXHAUSTED/i.test(m)) return "Batas pemakaian AI sedang tercapai. Tunggu 1 menit lalu coba lagi. Bila terus muncul, Admin cek Google AI Studio → Billing (prabayar/batas belanja) proyek Firebase.";
   if (/not_granted/i.test(m)) return "Izin memakai AI belum diberikan.";
   if (st === "403") return "AI ditolak server" + kode + ": " + m.replace(/^.*\]\s*/, "").slice(0, 160);
   if (/Failed to fetch|NetworkError|network|offline/i.test(m)) return "Tidak tersambung ke internet. Periksa koneksi lalu coba lagi.";
@@ -91,6 +92,7 @@ async function viaGemini({ teks, sistem, berkas, json }) {
         akhir = e;
         if (pakai && galatPikir(e)) { catatTolak(m); continue; } // model menolak pengaturan berpikir → ulangi tanpa pengaturan
         if (/\b404\b|not found|is not supported|NOT_FOUND|unknown model|deprecated|retired/i.test(String(e && e.message))) break;
+        if (kuotaPenuh(e)) break; // batas per model → coba model berikutnya (kuotanya terpisah)
         throw e;
       }
     }
@@ -156,6 +158,7 @@ async function chatGemini({ sistem, riwayat, teks, berkas, onTeks, berhenti, ala
         if (out) return out.trim();
         if (pakai && galatPikir(e)) { catatTolak(m); continue; }
         if (/\b404\b|not found|is not supported|NOT_FOUND|unknown model|deprecated|retired/i.test(String(e && e.message))) break;
+        if (kuotaPenuh(e)) break; // batas per model → coba model berikutnya (kuotanya terpisah)
         throw e;
       }
     }
@@ -170,7 +173,7 @@ export async function ngobrolAI({ sistem = "", riwayat = [], teks, berkas = [], 
       const LS_ALAT = "mk_ai_alat_tolak", tolak = (() => { try { return Number(localStorage.getItem(LS_ALAT) || 0) > Date.now(); } catch (e) { return false; } })();
       if (alat && !tolak) {
         try { return await chatGemini({ sistem, riwayat, teks, berkas, onTeks, berhenti, alat, onTahap }); }
-        catch (e) { if (/\b400\b|INVALID_ARGUMENT|function|tool|thought/i.test(String(e && e.message))) try { localStorage.setItem(LS_ALAT, String(Date.now() + 864e5)); } catch (x) { } console.warn("AI dengan alat gagal, ulang tanpa alat", e); }
+        catch (e) { if (kuotaPenuh(e)) throw e; if (/\b400\b|INVALID_ARGUMENT|function|tool|thought/i.test(String(e && e.message))) try { localStorage.setItem(LS_ALAT, String(Date.now() + 864e5)); } catch (x) { } console.warn("AI dengan alat gagal, ulang tanpa alat", e); }
       }
       return await chatGemini({ sistem, riwayat, teks, berkas, onTeks, berhenti });
     }
