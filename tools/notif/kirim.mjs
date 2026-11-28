@@ -60,7 +60,9 @@ cols.pengumuman = await ambil("pengumuman", r => r.orderBy("ts", "desc").limit(5
 const uji = await ambil("ujiNotif");
 I.isiData(cols);
 if (adaBaru || I.perluSantri(now)) { cols.santriEdit = await ambil("santriEdit"); cols.mutabaah = await ambil("mutabaah", r => r.where("tanggal", "==", T)); }
-if (I.perluProfil(now)) { cols.profil = {}; (await db.collection("mk_profil").select("tglLahir").get()).forEach(d => (cols.profil[d.id] = d.data())); if (!cols.santriEdit) cols.santriEdit = await ambil("santriEdit"); }
+// milad: sekali sehari begitu jendela 06.00–21.59 terbuka; penanda mk_notifLog/milad_<T> mencegah membaca profil tiap 5 menit
+const miladRef = db.collection("mk_notifLog").doc("milad_" + T), cekMilad = I.perluProfil(now) && !(await miladRef.get()).exists;
+if (cekMilad) { cols.profil = {}; (await db.collection("mk_profil").select("tglLahir").get()).forEach(d => (cols.profil[d.id] = d.data())); if (!cols.santriEdit) cols.santriEdit = await ambil("santriEdit"); }
 if (I.perluSetoran(now)) cols.setoran = { ...cols.setoran, ...(await ambil("setoran", r => r.where("tanggal", "==", T))) };
 I.isiData(cols);
 
@@ -69,11 +71,12 @@ let ev = I.acara(now);
 // permintaan uji dari layar Notifikasi: kirim langsung ke akun peminta, lalu hapus permintaannya
 Object.entries(uji).forEach(([id, u]) => ev.push({ kunci: `uji:${id}`, kat: "info", penerima: [{ jenis: u.jenis, uid: u.uid }], judul: "Uji dari server berhasil ✓", isi: `Notifikasi MuawanahQu sampai ke HP ini (${now.toLocaleTimeString("id-ID", { timeZone: "Asia/Jakarta", hour: "2-digit", minute: "2-digit" })}). Pengingat & info akan muncul seperti ini.`, buka: { s: "kotakNotif" } }));
 if (Object.keys(uji).length) { const bu = db.batch(); Object.keys(uji).forEach(id => bu.delete(db.collection("mk_ujiNotif").doc(id))); await bu.commit(); }
-if (!ev.length) { console.log("Tidak ada notifikasi saat ini."); process.exit(0); }
+const tandaiMilad = async () => { if (cekMilad) await miladRef.set({ ts: now.getTime(), kat: "milad" }); };
+if (!ev.length) { await tandaiMilad(); console.log("Tidak ada notifikasi saat ini."); process.exit(0); }
 const idLog = k => k.replace(/[\/]/g, "_");
 const sudah = await db.getAll(...ev.map(e => db.collection("mk_notifLog").doc(idLog(e.kunci))));
 ev = ev.filter((e, i) => !sudah[i].exists);
-if (!ev.length) { console.log("Semua sudah terkirim sebelumnya."); process.exit(0); }
+if (!ev.length) { await tandaiMilad(); console.log("Semua sudah terkirim sebelumnya."); process.exit(0); }
 
 // 3) alamat HP + pilihan kategori
 const tok = []; (await db.collection("mk_pushToken").get()).forEach(d => tok.push({ id: d.id, ...d.data() }));
@@ -113,7 +116,7 @@ try {
   console.log(`Kotak notifikasi diperbarui untuk ${uids.length} akun.`);
 } catch (e) { console.log("Kotak notifikasi gagal:", e.message); }
 // 5) catat terkirim (anti dobel) + bersihkan alamat HP yang sudah tidak berlaku
-const b = db.batch(); ev.forEach(e => b.set(db.collection("mk_notifLog").doc(idLog(e.kunci)), { ts: now.getTime(), kat: e.kat }));
+const b = db.batch(); if (cekMilad) b.set(miladRef, { ts: now.getTime(), kat: "milad" }); ev.forEach(e => b.set(db.collection("mk_notifLog").doc(idLog(e.kunci)), { ts: now.getTime(), kat: e.kat }));
 gagalHapus.forEach(id => b.delete(db.collection("mk_pushToken").doc(id)));
 await b.commit();
 // bersihkan catatan lama (> 3 hari) sesekali

@@ -6999,5 +6999,17 @@ export const KAMUS2 = {
 "Sudah ditangani ": [
 "Handled",
 "تمت المعالجة"
+],
+"Hari ini milad": [
+"Birthday today",
+"عيد ميلاد اليوم"
+],
+"Santri kelas 7": [
+"Student, grade 7",
+"طالب الصف ٧"
+],
+"Ustadz/staf": [
+"Teacher/staff",
+"أستاذ/موظف"
 ]
 };
