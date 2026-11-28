@@ -682,3 +682,24 @@ html[data-tema=gelap] .um-lihat{color:#7FE0A8}
 .im-lagi{font-size:12px;font-weight:700;color:#9A6A12;padding-left:44px}
 html[data-tema=gelap] .info-milad{background:#2A2112;border-color:#4A3A1C}html[data-tema=gelap] .info-milad .il-ic{background:#3A2E17;color:#F2BE4E}
 html[data-tema=gelap] .info-milad .il-t b{color:#FBE7BE}html[data-tema=gelap] .info-milad .il-t small,html[data-tema=gelap] .im-lagi{color:#D9B66E}
+
+/* v5.16 Rincian notifikasi */
+.nr-wrap{padding-top:14px}
+.nr-kepala{display:flex;gap:14px;align-items:flex-start;margin:0 0 16px;padding:16px;border-radius:20px;background:#fff;border:1px solid #E2ECE6}
+.nr-kepala .kt-ic{width:46px;height:46px;border-radius:15px}
+.nr-kepala h2{margin:0 0 4px;font-size:18px;line-height:1.3;font-weight:800;color:#13261C}
+.nr-kepala p{margin:0 0 6px;font-size:14.5px;line-height:1.5;color:#3E4F46}
+.nr-kepala small{font-size:12.5px;font-weight:600;color:#6B7C73}
+.nr-dl{margin:0;display:flex;flex-direction:column}
+.nr-dl>div{display:flex;gap:12px;justify-content:space-between;padding:11px 0;border-bottom:1px solid #EDF2EF}
+.nr-dl>div:last-child{border-bottom:0}
+.nr-dl dt{font-size:13.5px;font-weight:600;color:#6B7C73;flex:none}
+.nr-dl dd{margin:0;font-size:14.5px;font-weight:700;color:#13261C;text-align:right;min-width:0;overflow-wrap:anywhere}
+.nr-dl>div.panjang{flex-direction:column;gap:4px}.nr-dl>div.panjang dd{text-align:left;font-weight:500;line-height:1.55;white-space:pre-wrap}
+.nr-aksi{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+html[data-tema=gelap] .nr-kepala{background:#1A2420;border-color:#2A3832}
+html[data-tema=gelap] .nr-kepala h2,html[data-tema=gelap] .nr-dl dd{color:#E6F1EA}
+html[data-tema=gelap] .nr-kepala p{color:#B9CBC1}html[data-tema=gelap] .nr-kepala small,html[data-tema=gelap] .nr-dl dt{color:#8FA399}
+html[data-tema=gelap] .nr-dl>div{border-color:#26332D}
+.kt-galat{display:flex;gap:10px;align-items:flex-start;margin:0 0 12px;padding:12px 14px;border-radius:16px;background:#FFF4E5;color:#8A5300;font-size:13.5px;font-weight:600;line-height:1.45}
+html[data-tema=gelap] .kt-galat{background:#2E2414;color:#F2C77A}
