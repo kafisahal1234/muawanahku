@@ -675,3 +675,10 @@ html[data-tema=gelap] .kt-t small{color:#A9BDB2}html[data-tema=gelap] .kt-ajak{b
 html[data-tema=gelap] .cm-act button.um.on,html[data-tema=gelap] .cm-act button.um.on:disabled{color:#7FE0A8;background:rgba(34,181,115,.16)}
 .um-lihat{cursor:pointer;color:#0B7A45;font-weight:700}
 html[data-tema=gelap] .um-lihat{color:#7FE0A8}
+
+/* v5.15 Kartu milad di Beranda */
+.info-milad{background:linear-gradient(135deg,#FFF6E5,#FDEBCB);border-color:#F3D69A}
+.info-milad .il-ic{color:#C3860D}.info-milad .il-t small{color:#9A6A12}.info-milad .il-t b{color:#4A3308}
+.im-lagi{font-size:12px;font-weight:700;color:#9A6A12;padding-left:44px}
+html[data-tema=gelap] .info-milad{background:#2A2112;border-color:#4A3A1C}html[data-tema=gelap] .info-milad .il-ic{background:#3A2E17;color:#F2BE4E}
+html[data-tema=gelap] .info-milad .il-t b{color:#FBE7BE}html[data-tema=gelap] .info-milad .il-t small,html[data-tema=gelap] .im-lagi{color:#D9B66E}

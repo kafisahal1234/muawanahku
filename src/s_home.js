@@ -221,6 +221,16 @@ function chipsFor(st) {
 
 
 // Info libur hari ini & besok (termasuk libur sebagian, mis. UAS: halaqah Dhuha libur)
+// Milad hari ini (santri & ustadz) + ustadz yang milad 5 hari lagi — tampil di Beranda semua akun
+function InfoMilad() {
+  const T = L.today(), md = T.slice(5), md5 = L.addDays(T, 5).slice(5), o = [];
+  L.santriList().forEach(s => { const lh = L.lahirSantri(s); if (!lh.contoh && String(lh.tgl).slice(5, 10) === md) o.push(["Hari ini milad", s.nama, `Santri kelas ${s.kelas}`]); });
+  L.staffAktif().filter(g => g.id !== "admin").forEach(g => { const lh = String((get("profil", g.id) || {}).tglLahir || g.tglLahir || g.lahir || "").slice(5, 10); if (!lh) return;
+    if (lh === md) o.push(["Hari ini milad", g.nama, "Ustadz/staf"]); else if (lh === md5) o.push([`5 hari lagi milad · ${L.fmtShort(L.addDays(T, 5))}`, g.nama, "Ustadz/staf"]); });
+  if (!o.length) return null;
+  return html`<div class="info-libur info-milad">${o.slice(0, 4).map(([k, n, ket]) => html`<div class="il-row"><span class="il-ic"><${Icon} n="heart" s=${17} /></span><span class="il-t"><small>${k} · ${ket}</small><b>🎉 ${n}</b></span></div>`)}
+    ${o.length > 4 ? html`<small class="im-lagi">dan ${o.length - 4} lainnya</small>` : null}</div>`;
+}
 function InfoLibur() {
   const T = L.today(), B = L.addDays(T, 1), teks = l => (l.jenis === "atur" ? L.teksLiburSebagian(l) : l.jenis === "kbm" ? "KBM mapel libur" : l.jenis === "nasional" || l.jenis === "cuti" ? "Libur nasional" : "Semua kegiatan libur");
   const baris = [...L.liburPada(T).map(l => ["Hari ini", l]), ...L.liburPada(B).map(l => ["Besok", l])];
@@ -236,7 +246,7 @@ export function Beranda() {
       <div class="sum"><${Summary} st=${st} /></div></${HomeTop}>
     <div class="wrap">
     ${strip ? html`<button class="strip" onClick=${strip.go}><span class="strip-ic" style=${`background:${WARNA[strip.w][2]}`}><${Ikon} n=${strip.ic} warna=${strip.w} s=${28} /></span><span class="strip-t"><b>${strip.t}</b><small>${strip.s}</small></span><span class="strip-go">Lihat <${Icon} n="right" s=${16} w=${2.4} /></span></button>` : null}
-    <${InfoLibur} />
+    <${InfoLibur} /><${InfoMilad} />
     <${AjakNotif} />
     <${KartuLaporan} />
     <${Card} title="Menu"><div class="tiles">${tiles.map(t => html`<${Tile} icon=${t.icon} label=${t.label} color=${t.color} badge=${t.badge} onClick=${t.go} />`)}</div></${Card}>
@@ -357,7 +367,7 @@ export function WaliBeranda() {
       <${KartuHafalan} h=${h} c=${c} t=${L.tahsinStatus(s)} /></${HomeTop}>
     <div class="wrap wl-wrap">
       <${WL.KabarHariIni} s=${s} />
-      <${InfoLibur} />
+      <${InfoLibur} /><${InfoMilad} />
       <${AjakNotif} />
       <${KartuLaporan} />
       ${peng ? html`<button type="button" class="wl-peng" onClick=${() => nav.go("pengumuman")}><span class="wl-ic emas"><${Icon} n="megaphone" s=${18} /></span><span class="wl-kt"><small>Pengumuman pondok · ${L.fmtTgl(L.ymd(new Date(peng.ts)))}</small><b>${peng.judul || "Pengumuman"}</b></span><${Icon} n="right" s=${18} /></button>` : null}

@@ -18,7 +18,7 @@ export function perluSantri(now) {
   const zy = menit(st.jamHalaqah.Dhuha) + 75;
   return (mt != null && dalam(n, mt - 5, mt + 130)) || dalam(n, menit("20.45"), menit("22.00")) || dalam(n, menit("06.00"), menit("06.45")) || dalam(n, zy, zy + 40) || L.izinAktif().some(L.terlambat);
 }
-export const perluProfil = now => dalam(sekarang(now), menit("06.00"), menit("06.40"));
+export const perluProfil = now => dalam(sekarang(now), menit("06.00"), menit("21.59"));
 // daftar akun untuk kotak notifikasi: staf (id) dan wali (w_<id santri>)
 export const semuaAkun = () => ({ staff: L.STAFF.filter(g => !g.hapus && !g.nonaktif).map(g => g.id), wali: L.santriList().map(s => "w_" + s.id) });
 export const namaAkun = (jenis, uid) => { if (jenis === "wali") { const s = L.santriById(uid); return s ? "Wali " + (s.panggilan || s.nama.split(" ")[0]) : "Wali"; } const g = L.staffById(uid); return g ? g.pendek || g.nama : uid; };
@@ -123,8 +123,9 @@ export function acara(now = new Date()) {
     const luar = L.izinAktif().filter(i => { const s = L.santriById(i.santri); return s && pk.includes(L.pondokOfSantri(s)); }).length; if (luar) bag.push(`${luar} santri sedang izin`);
     if (bag.length) tambah(`rh:${g.id}:${T}`, "laporan", [{ jenis: "staff", uid: g.id }], `Ringkasan hari ini${pk.length === 1 ? " · Pondok " + pk[0] : ""}`, bag.join(" · ") + ".", { s: "laporan" });
   });
-  // 12) Milad (06.00) — diumumkan ke SEMUA akun. Santri: pada harinya. Ustadz/guru/admin: 5 hari sebelumnya dan pada harinya.
-  if (dalam(n, menit("06.00"), menit("06.40"))) {
+  // 12) Milad (mulai 06.00; bila putaran 06.00 terlewat, menyusul di pemeriksaan berikutnya sampai 21.59 — anti dobel lewat notifLog)
+  //     diumumkan ke SEMUA akun. Santri: pada harinya. Ustadz/guru/admin: 5 hari sebelumnya dan pada harinya.
+  if (dalam(n, menit("06.00"), menit("21.59"))) {
     const semua = [{ semua: "staff" }, { semua: "wali" }], md = T.slice(5), md5 = L.addDays(T, 5).slice(5);
     L.santriList().forEach(s => { const lh = s.lahir; if (!lh || String(lh).slice(5, 10) !== md) return;
       tambah(`ml:${s.id}:${T}`, "info", semua, `🎉 Hari ini milad ${s.nama}`, `Kelas ${s.kelas}${L.asramaById(s.asrama) ? ", Asrama " + L.asramaById(s.asrama).nama : ""}. Barakallahu fii umrik, semoga menjadi hafidz yang shalih dan bermanfaat.`, null); });
