@@ -6855,5 +6855,149 @@ export const KAMUS2 = {
 "Ketuk untuk aktifkan notifikasi": [
 "Tap to turn on notifications",
 "اضغط لتفعيل الإشعارات"
+],
+"Pengetahuan AI": [
+"AI Knowledge",
+"معرفة الذكاء الاصطناعي"
+],
+"Bekal Asisten AI agar makin paham pondok": [
+"Help the AI Assistant understand the pesantren",
+"زوّد المساعد بمعرفة المعهد"
+],
+"Pengetahuan pondok": [
+"Pesantren knowledge",
+"معرفة المعهد"
+],
+"Umpan balik": [
+"Feedback",
+"الملاحظات"
+],
+"Untuk semua akun (termasuk wali santri)": [
+"For all accounts (including parents)",
+"لجميع الحسابات (بما فيها أولياء الأمور)"
+],
+"Khusus ustadz & staf": [
+"Teachers & staff only",
+"للأساتذة والموظفين فقط"
+],
+"Simpan pengetahuan": [
+"Save knowledge",
+"حفظ المعرفة"
+],
+"Perlu ditangani": [
+"Needs attention",
+"يحتاج إلى معالجة"
+],
+"Semua": [
+"All",
+"الكل"
+],
+"Sudah ditangani": [
+"Handled",
+"تمت المعالجة"
+],
+"Hapus": [
+"Delete",
+"حذف"
+],
+"Lihat jawaban AI": [
+"View AI answer",
+"عرض إجابة الذكاء الاصطناعي"
+],
+"Pertanyaan:": [
+"Question:",
+"السؤال:"
+],
+"Kurang:": [
+"Issue:",
+"المشكلة:"
+],
+"Keterangan:": [
+"Note:",
+"ملاحظة:"
+],
+"Apa yang kurang dari jawaban ini?": [
+"What was wrong with this answer?",
+"ما المشكلة في هذه الإجابة؟"
+],
+"Datanya salah": [
+"Wrong data",
+"البيانات خاطئة"
+],
+"Tidak menjawab pertanyaan": [
+"Did not answer the question",
+"لم تُجب عن السؤال"
+],
+"Data tidak ditemukan": [
+"Data not found",
+"لم يتم العثور على البيانات"
+],
+"Terlalu panjang": [
+"Too long",
+"طويلة جدًا"
+],
+"Bahasanya kurang pas": [
+"Wording not appropriate",
+"الصياغة غير مناسبة"
+],
+"Jawaban yang benar / keterangan (boleh kosong)": [
+"Correct answer / notes (optional)",
+"الإجابة الصحيحة / ملاحظات (اختياري)"
+],
+"Kirim ke tim pengelola": [
+"Send to the admin team",
+"إرسال إلى فريق الإدارة"
+],
+"Masukan ini dibaca pimpinan/Admin untuk memperbaiki Asisten AI.": [
+"Leaders/Admin read this feedback to improve the AI Assistant.",
+"تقرأ القيادة/الإدارة هذه الملاحظات لتحسين المساعد."
+],
+"Terima kasih atas masukannya": [
+"Thank you for your feedback",
+"شكرًا على ملاحظتك"
+],
+"Terima kasih, masukan dikirim ke pengelola": [
+"Thank you, feedback sent to the admin team",
+"شكرًا، أُرسلت الملاحظة إلى الإدارة"
+],
+"Jawaban membantu": [
+"Helpful answer",
+"إجابة مفيدة"
+],
+"Jawaban kurang tepat": [
+"Answer not accurate",
+"إجابة غير دقيقة"
+],
+"Pengetahuan disimpan. Asisten AI langsung memakainya.": [
+"Knowledge saved. The AI Assistant uses it right away.",
+"تم حفظ المعرفة، ويستخدمها المساعد فورًا."
+],
+"Ditandai sudah ditangani": [
+"Marked as handled",
+"تم وضع علامة المعالجة"
+],
+"Hapus umpan balik ini?": [
+"Delete this feedback?",
+"حذف هذه الملاحظة؟"
+],
+"Catatan ini akan hilang dari daftar.": [
+"This note will be removed from the list.",
+"ستُحذف هذه الملاحظة من القائمة."
+],
+"Belum ada jawaban yang dilaporkan kurang tepat.": [
+"No answers have been reported as inaccurate yet.",
+"لا توجد إجابات مُبلّغ عنها بعد."
+],
+"Belum ada umpan balik.": [
+"No feedback yet.",
+"لا توجد ملاحظات بعد."
+],
+"Halaman ini khusus pimpinan dan Admin.": [
+"This page is for leaders and Admin only.",
+"هذه الصفحة للقيادة والإدارة فقط."
+],
+"Sudah ditangani ": [
+"Handled",
+"تمت المعالجة"
 ]
 };

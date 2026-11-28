@@ -77,6 +77,11 @@ await cek("staf daftar notifikasi lewat celah 'wali' ditolak", assertFails(setDo
 await cek("staf tulis log notifikasi ditolak", assertFails(setDoc(doc(st9, "mk_notifLog/x"), { a: 1 })));
 await env.withSecurityRulesDisabled(async c => { await setDoc(doc(c.firestore(), "mk_kotak/kaafi"), { item: [] }); await setDoc(doc(c.firestore(), "mk_kotak/admin"), { item: [] }); await setDoc(doc(c.firestore(), "mk_kotak/w_s001"), { item: [] }); await setDoc(doc(c.firestore(), "mk_kotak/w_s002"), { item: [] }); });
 await cek("staf baca kotak notifikasinya", assertSucceeds(getDoc(doc(st9, "mk_kotak/kaafi"))));
+await cek("staf kirim umpan balik AI", assertSucceeds(setDoc(doc(st9, "mk_umpanAI/u1"), { nilai: "turun", tanya: "q", jawab: "a", oleh: "kaafi", ts: 1 })));
+await cek("staf baca umpan balik AI", assertSucceeds(getDoc(doc(st9, "mk_umpanAI/u1"))));
+await cek("wali kirim umpan balik AI", assertSucceeds(setDoc(doc(wl, "mk_umpanAI/u2"), { nilai: "naik", tanya: "q", jawab: "a", oleh: "w:s001", ts: 1 })));
+await cek("wali baca umpan balik AI ditolak", assertFails(getDoc(doc(wl, "mk_umpanAI/u1"))));
+await cek("umpan balik nilai ngawur ditolak", assertFails(setDoc(doc(wl, "mk_umpanAI/u3"), { nilai: "x" })));
 await cek("staf baca kotak akun lain ditolak", assertFails(getDoc(doc(st9, "mk_kotak/admin"))));
 await cek("staf tulis kotak ditolak", assertFails(setDoc(doc(st9, "mk_kotak/kaafi"), { item: [] })));
 await cek("wali baca kotak anaknya", assertSucceeds(getDoc(doc(wl, "mk_kotak/w_s001"))));

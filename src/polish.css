@@ -667,3 +667,11 @@ html[data-tema=gelap] .kt-list,html[data-tema=gelap] .kt-row,html[data-tema=gela
 html[data-tema=gelap] .kt-t small{color:#A9BDB2}html[data-tema=gelap] .kt-ajak{background:#2A2414;border-color:#4A3D1C;color:#F5D58A}html[data-tema=gelap] .kt-kosong>span{background:#16352A;color:#8FE0B5}
 .nt-akun{display:flex;flex-direction:column;gap:12px}.nt-ak{display:flex;align-items:center;gap:10px}.nt-ak>span:nth-child(2){flex:1;min-width:0;display:flex;flex-direction:column}
 .nt-ak b{font-size:14.5px;font-weight:800;color:var(--ink)}.nt-ak small{font-size:12.5px;color:var(--mut)}
+
+/* v5.14 Umpan balik jawaban AI (👍/👎) */
+.cm-act button.um{min-width:36px;padding:0 9px;justify-content:center}
+.cm-act button.um:disabled{opacity:.38}
+.cm-act button.um.on,.cm-act button.um.on:disabled{opacity:1;color:#0B7A45;background:#E3F4EA}
+html[data-tema=gelap] .cm-act button.um.on,html[data-tema=gelap] .cm-act button.um.on:disabled{color:#7FE0A8;background:rgba(34,181,115,.16)}
+.um-lihat{cursor:pointer;color:#0B7A45;font-weight:700}
+html[data-tema=gelap] .um-lihat{color:#7FE0A8}
