@@ -238,10 +238,20 @@ function InfoLibur() {
   return html`<div class="info-libur">${baris.slice(0, 3).map(([k, l]) => html`<div class="il-row"><span class="il-ic"><${Icon} n="calendar" s=${17} /></span><span class="il-t"><small>${k} · ${l.nama}</small><b>${teks(l)}</b></span></div>`)}</div>`;
 }
 // Aktivitas terbaru di Beranda: hanya menampilkan catatan yang benar-benar tersimpan dan lulus.
-function KabarAktivitas() {
-  const santri = L.santriList();
+function KabarAktivitas({ santriId } = {}) {
+  const st = me(), roles = st.roles || [];
+  const semuaAkses = roles.some(r => ["admin", "yayasan", "wadir_tahfidz", "wadir_kurikulum", "wadir_kesantrian"].includes(r));
+  const mudir = L.mudirPondok(st);
+  const hq = L.halaqahOf(st.id), asr = L.asramaOf(st.id);
+  const terlihat = santriId ? [L.santriById(santriId)].filter(Boolean)
+    : semuaAkses ? L.santriList()
+    : mudir ? L.santriList().filter(s => mudir.includes(L.pondokOfSantri(s)))
+    : hq ? L.santriHalaqah(hq.id)
+    : asr ? L.santriAsrama(asr.id) : [];
+  const santri = terlihat;
+  const idTerlihat = new Set(santri.map(s => s.id));
   const namaSantri = id => (santri.find(s => s.id === id) || {}).nama || "Santri";
-  const setoran = all("setoran").filter(r => r.lulus === true && ["ziyadah", "murojaah", "tasmi", "manzil"].includes(r.jenis))
+  const setoran = all("setoran").filter(r => idTerlihat.has(r.santri) && r.lulus === true && ["ziyadah", "murojaah", "tasmi", "manzil"].includes(r.jenis))
     .map(r => {
       const nama = namaSantri(r.santri), waktu = Number(r.ts) || new Date((r.tanggal || L.today()) + "T12:00:00").getTime();
       const jenis = r.jenis;
@@ -395,6 +405,7 @@ export function WaliBeranda() {
     <div class="wrap wl-wrap">
       <${WL.KabarHariIni} s=${s} />
       <${InfoLibur} /><${InfoMilad} />
+      <${KabarAktivitas} santriId=${s.id} />
       <${AjakNotif} />
       <${KartuLaporan} />
       ${peng ? html`<button type="button" class="wl-peng" onClick=${() => nav.go("pengumuman")}><span class="wl-ic emas"><${Icon} n="megaphone" s=${18} /></span><span class="wl-kt"><small>Pengumuman pondok · ${L.fmtTgl(L.ymd(new Date(peng.ts)))}</small><b>${peng.judul || "Pengumuman"}</b></span><${Icon} n="right" s=${18} /></button>` : null}
