@@ -939,3 +939,9 @@ html[data-tema=gelap] .kp-more{background:#173A2B;border-color:#315B46;color:#D9
 
 .kp-art-poster.tasmi .kp-art-avatar{display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
 .kp-art-poster.tasmi .kp-art-avatar img{display:block;width:100%;height:100%;object-fit:contain;object-position:center bottom;border-radius:0}
+
+
+/* Kontrol ringkas menu Beranda — mempertahankan warna dan gaya tema aplikasi. */
+.home-menu-more{display:inline-flex;align-items:center;gap:5px;padding:7px 10px;border:1px solid #D8E8DE;border-radius:999px;background:#F2F8F4;color:#286746;font:600 12px/1.2 inherit;cursor:pointer;white-space:nowrap}
+.home-menu-more:active{transform:scale(.98)}
+html[data-tema=gelap] .home-menu-more{border-color:#315B46;background:#173A2B;color:#D9EEE2}
