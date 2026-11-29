@@ -4,9 +4,8 @@ import { S, all, get, put, del, toast, uid } from "./store.js";
 import { DATA } from "./data.js";
 import * as L from "./logic.js";
 import { logUbah } from "./s_koreksi.js";
-import { me, has } from "./common.js";
+import { me, has, FotoAv, fotoPersegi, fotoSantri } from "./common.js";
 import { AiBtn, useAIRun } from "./s_ai.js";
-import { FotoAv, fotoPersegi, fotoSantri } from "./common.js";
 import { tanyaAI, SISTEM_DASAR } from "./ai.js";
 
 export function DataMaster() {
