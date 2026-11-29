@@ -915,10 +915,10 @@ html[data-tema=gelap] .kp-more{background:#173A2B;border-color:#315B46;color:#D9
 .kp-art-poster.tasmi .kp-art-brand-row{flex:none;gap:clamp(12px,4vw,28px);margin:0 auto 8px;color:#075B50;order:0}
 .kp-art-poster.tasmi .kp-art-arabic{flex:none;margin:2px 0 0;color:#07535B;font-size:clamp(16px,4vw,25px);line-height:1.7;order:1}
 .kp-art-poster.tasmi .kp-art-ribbon{top:clamp(95px,23%,150px);left:4%;padding:6px 12px;border-radius:9px;background:#EACB72;color:#174A4C;font-size:clamp(8px,2vw,12px)}
-.kp-art-poster.tasmi>strong{flex:none;order:2;margin:4px 0 0;color:#07536B;font-size:clamp(22px,6vw,40px);font-weight:950;line-height:1.03;letter-spacing:.4px;text-shadow:0 2px 0 rgba(255,255,255,.85),0 4px 4px rgba(0,65,69,.22)}
-.kp-art-poster.tasmi .kp-art-avatar{order:3;flex:1 1 auto;width:auto!important;height:36%!important;max-width:76%;min-height:110px;border:0;border-radius:0;background:transparent;box-shadow:none;object-fit:contain;object-position:center bottom}
-.kp-art-poster.tasmi .kp-art-name{order:4;flex:none;max-width:92%;margin:0;padding:7px 16px;background:#087F91;color:#fff;font-family:Georgia,serif;font-size:clamp(13px,3.6vw,21px);font-weight:600;line-height:1.15}
-.kp-art-poster.tasmi .kp-art-sub{order:5;max-width:88%;margin:8px auto 3px;color:#064C52;font-size:clamp(9px,2.2vw,13px);font-weight:600;line-height:1.35}
+.kp-art-poster.tasmi>strong{flex:none;order:3;margin:4px 0 0;color:#07536B;font-size:clamp(22px,6vw,40px);font-weight:950;line-height:1.03;letter-spacing:.4px;text-shadow:0 2px 0 rgba(255,255,255,.85),0 4px 4px rgba(0,65,69,.22)}
+.kp-art-poster.tasmi .kp-art-avatar{order:4;flex:1 1 auto;width:auto!important;height:36%!important;max-width:76%;min-height:110px;border:0;border-radius:0;background:transparent;box-shadow:none;object-fit:contain;object-position:center bottom}
+.kp-art-poster.tasmi .kp-art-name{order:5;flex:none;max-width:92%;margin:0;padding:7px 16px;background:#087F91;color:#fff;font-family:Georgia,serif;font-size:clamp(13px,3.6vw,21px);font-weight:600;line-height:1.15}
+.kp-art-poster.tasmi .kp-art-sub{order:2;max-width:92%;margin:3px auto 2px;color:#07536B;font-size:clamp(21px,5.5vw,36px);font-weight:950;line-height:1.02;letter-spacing:.5px;text-shadow:0 2px 0 rgba(255,255,255,.85),0 4px 4px rgba(0,65,69,.2)}
 .kp-art-poster.tasmi .kp-art-date{order:6;flex:none;margin-top:4px;color:#07535B;font-size:8px}
 .kp-art-poster.compact.tasmi{padding:8px 7px 6px}
 .kp-art-poster.compact.tasmi .kp-art-brand-row{gap:5px;margin-bottom:2px}
@@ -926,6 +926,7 @@ html[data-tema=gelap] .kp-more{background:#173A2B;border-color:#315B46;color:#D9
 .kp-art-poster.compact.tasmi .kp-art-arabic{font-size:10px;margin:0}
 .kp-art-poster.compact.tasmi .kp-art-ribbon{top:22%;left:4%;padding:4px 6px;font-size:6px}
 .kp-art-poster.compact.tasmi>strong{font-size:17px;margin:2px 0 4px}
+.kp-art-poster.compact.tasmi .kp-art-sub{font-size:17px;margin:1px auto}
 .kp-art-poster.compact.tasmi .kp-art-avatar{min-height:45px;max-width:80%;height:34%!important}
 .kp-art-poster.compact.tasmi .kp-art-name{padding:4px 7px;font-size:9px}
 .kp-art-poster.compact.tasmi .kp-art-sub{font-size:6px;margin:4px auto 1px}
