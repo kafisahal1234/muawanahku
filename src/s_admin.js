@@ -6,6 +6,7 @@ import * as L from "./logic.js";
 import { logUbah } from "./s_koreksi.js";
 import { me, has } from "./common.js";
 import { AiBtn, useAIRun } from "./s_ai.js";
+import { FotoAv, fotoPersegi, fotoSantri } from "./common.js";
 import { tanyaAI, SISTEM_DASAR } from "./ai.js";
 
 export function DataMaster() {
@@ -42,9 +43,26 @@ export function SantriAdmin({ asrama, kelas }) {
 }
 function EditSantri({ e, onClose }) {
   const [f, setF] = useState({ ...e, panggilan: e.panggilan || L.tebakPanggilan(e.nama)}); const [ask, setAsk] = useState(false);
+  const [teksOrtu, setTeksOrtu] = useState(""); const [aiBusy, aiRun] = useAIRun();
+  const [fotoBaru, setFotoBaru] = useState(null), [fotoBusy, setFotoBusy] = useState(false);
+  const fotoLama = fotoSantri(e.id);
   const [pgTulis, setPgTulis] = useState(!!e.panggilan);
   const set = (k, v) => setF({ ...f, [k]: v });
   const setNama = v => setF({ ...f, nama: v, ...(pgTulis ? {} : { panggilan: L.tebakPanggilan(v) }) });
+  const bacaOrtu = () => aiRun(async () => {
+    if (!teksOrtu.trim()) return toast("Tempelkan teks biodata orang tua terlebih dahulu.", "err");
+    const hasil = await tanyaAI({ sistem: SISTEM_DASAR, json: true, teks: `Ekstrak hanya nama ayah dan nama ibu dari teks biodata berikut. Jangan menebak. Jika tidak tertulis, isi string kosong. Kembalikan JSON persis dengan kunci ayah dan ibu.\n\n${teksOrtu}` });
+    const ayah = String(hasil?.ayah || hasil?.nama_ayah || "").trim(), ibu = String(hasil?.ibu || hasil?.nama_ibu || "").trim();
+    if (!ayah && !ibu) return toast("Nama Ayah/Ibu tidak ditemukan. Silakan isi manual.", "err");
+    setF(v => ({ ...v, ...(ayah ? { ayah } : {}), ...(ibu ? { ibu } : {}) }));
+    toast("Nama orang tua berhasil dikenali. Periksa kembali sebelum disimpan.");
+  });
+  const pilihFoto = async ev => {
+    const file = ev.currentTarget.files && ev.currentTarget.files[0]; if (!file) return;
+    if (!/^image\\/(jpeg|png|webp)$/i.test(file.type)) { toast("Pilih foto JPG, PNG, atau WebP.", "err"); ev.currentTarget.value = ""; return; }
+    if (file.size > 8 * 1024 * 1024) { toast("Ukuran foto maksimal 8 MB.", "err"); ev.currentTarget.value = ""; return; }
+    setFotoBusy(true); try { setFotoBaru(await fotoPersegi(file, 640)); } catch (_) { toast("Foto gagal diproses. Coba foto lain.", "err"); } finally { setFotoBusy(false); }
+  };
   const panggilan = String(f.panggilan || "").trim() || L.tebakPanggilan(f.nama);
   const kode = L.kodeHitung({ ...e, ...f, panggilan, kode: undefined });
   const kembar = f.lahir && L.santriList().find(s => s.id !== e.id && L.kodeAkses(s) === kode);
@@ -53,14 +71,17 @@ function EditSantri({ e, onClose }) {
     const id = e.baru ? uid("s") : e.id;
     const asalLama = e.baru ? null : L.HALAQAH.find(h => h.guru === (L.asramaById(e.asrama) || {}).musyrif), asalBaru = L.HALAQAH.find(h => h.guru === (L.asramaById(f.asrama) || {}).musyrif);
     const hq = f.halaqah && !(asalLama && f.halaqah === asalLama.id && f.asrama !== e.asrama) ? f.halaqah : asalBaru ? asalBaru.id : null;
-    const bio = { hpWali: String(f.hpWali || "").replace(/[^\d]/g, "") }; // biodata lain diisi wali sendiri → tidak disentuh di sini
+    const bio = { hpWali: String(f.hpWali || "").replace(/[^\\d]/g, ""), ayah: String(f.ayah || "").trim(), ibu: String(f.ibu || "").trim() };
     const base = { nama: f.nama.trim(), kelas: f.kelas || e.kelas || "", asrama: f.asrama || e.asrama || "", halaqah: hq || undefined, nis: (f.nis || "").trim(), ...bio, ...(f.lahir ? { lahir: f.lahir } : {}) };
     base.panggilan = panggilan;
     if (e.baru) base.wali = (L.hurufKode(panggilan) || "santri") + Math.floor(10 + Math.random() * 89);
     // kode akses dibuat otomatis: panggilan + tanggal lahir (DDMMYY), huruf kecil
     if (f.lahir) base.kode = kode; else delete base.kode;
     const lama = { ...((S.data.santriEdit || {})[id] || {}) }; if (!f.lahir) delete lama.kode;
-    if (await put("santriEdit", id, { ...lama, ...base })) { toast(e.baru ? `Santri ditambahkan. Kode akses wali: ${kode}` : `Data santri disimpan. Kode akses wali: ${kode}`); onClose(); }
+    if (await put("santriEdit", id, { ...lama, ...base })) {
+      if (fotoBaru) { const profilLama = get("profil", "s_" + id) || {}; const fotoOk = await put("profil", "s_" + id, { ...profilLama, foto: fotoBaru, ts: Date.now() }); if (!fotoOk) return toast("Data santri tersimpan, tetapi foto gagal disimpan. Silakan unggah ulang.", "err"); }
+      toast(e.baru ? `Santri ditambahkan. Kode akses wali: ${kode}` : "Data santri dan profil diperbarui."); onClose();
+    }
   };
   const hapus = async () => { setAsk(false); if (await put("santriEdit", e.id, { ...((S.data.santriEdit || {})[e.id] || {}), hapus: true })) { logUbah("hapus", "santriEdit", e.id, `Santri ${e.nama} dan akun walinya dihapus`); toast("Santri dan akun walinya dihapus"); onClose(); } };
   return html`<${Sheet} open=${true} title=${e.baru ? "Tambah santri" : "Ubah data santri"} onClose=${onClose}>
@@ -69,6 +90,15 @@ function EditSantri({ e, onClose }) {
     <div class="btn-row"><${Field} label="NIS" hint="Tampil di rapor"><input class="in" inputmode="numeric" value=${f.nis || ""} onInput=${x => set("nis", x.target.value)} /></${Field}>
     <${Field} label="Tanggal lahir" hint=${f.lahir ? "Untuk kode akses wali" : "Belum diisi · sementara pakai tanggal contoh"}><input class="in" type="date" value=${f.lahir || ""} onInput=${x => set("lahir", x.target.value)} /></${Field}></div>
     <${Field} label="No. WA wali" hint="Nomor aktif Bunda/Wali · biodata lainnya diisi wali di akunnya"><input class="in" type="tel" inputmode="tel" placeholder="0812 3456 7890" value=${f.hpWali ? (String(f.hpWali).startsWith("62") ? "0" + String(f.hpWali).slice(2) : f.hpWali) : ""} onInput=${x => set("hpWali", x.target.value)} /></${Field}>
+    <${Section} t="Profil santri & orang tua" /><${Card}>
+      <div class="admin-student-photo"><${FotoAv} src=${fotoBaru || fotoLama} nama=${f.nama} size=${112} /><div><b>Foto profil santri</b><small>Dipakai di profil dan kabar pondok. Foto dipotong persegi otomatis.</small></div></div>
+      <${Field} label="Unggah / ganti foto profil"><input class="in" type="file" accept="image/jpeg,image/png,image/webp" onChange=${pilihFoto} disabled=${fotoBusy} /></${Field}>
+      ${fotoBusy ? html`<p class="small">Memproses foto…</p>` : null}
+      <${Field} label="Nama Ayah"><input class="in" value=${f.ayah || ""} placeholder="Nama lengkap ayah" onInput=${x => set("ayah", x.target.value)} /></${Field}>
+      <${Field} label="Nama Ibu"><input class="in" value=${f.ibu || ""} placeholder="Nama lengkap ibu" onInput=${x => set("ibu", x.target.value)} /></${Field}>
+      <${Field} label="Tempel teks biodata / kartu keluarga" hint="AI mengambil nama Ayah dan Ibu yang tertulis. Hasilnya tetap bisa diperiksa dan diedit."><textarea class="in" rows="3" value=${teksOrtu} placeholder="Contoh: Ayah: Ahmad Fulan · Ibu: Siti Fulanah" onInput=${x => setTeksOrtu(x.target.value)}></textarea></${Field}>
+      <${AiBtn} kecil label="Kenali nama Ayah & Ibu dengan AI" busy=${aiBusy} onClick=${bacaOrtu} />
+    </${Card}>
     ${f.nama.trim() ? html`<div class="pos" style="margin:0 0 12px"><span>Kode akses wali${f.lahir ? "" : " (tanggal lahir belum diisi)"}</span><b>${f.lahir ? kode : "—"}</b></div>` : null}
     ${kembar ? html`<div class="note red"><${Icon} n="alert" s=${18} />Kode ${kode} sudah dipakai ${kembar.nama}. Bedakan nama panggilannya.</div>` : null}
     <div class="btn-row"><${Field} label="Kelas"><select class="in" value=${f.kelas} onChange=${x => set("kelas", x.target.value)}>${L.KELAS.map(k => html`<option value=${k.id}>${k.nama}</option>`)}</select></${Field}>
