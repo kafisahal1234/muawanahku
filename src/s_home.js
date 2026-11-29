@@ -267,7 +267,7 @@ function KabarAktivitas({ santriId } = {}) {
 
 /* Kabar Pondok: kabar resmi dan momen positif untuk seluruh akun terdaftar. */
 function KabarPondok() {
-  const [pilih, setPilih] = useState(null), [semua, setSemua] = useState(false), [kategoriAktif, setKategoriAktif] = useState("semua");
+  const [pilih, setPilih] = useState(null), [semua, setSemua] = useState(false), [kategoriAktif, setKategoriAktif] = useState("semua"), [batasArsip, setBatasArsip] = useState(20);
   const T = L.today(), sekarang = Date.now();
   const fotoAnggota = (kind, id) => kind === "santri" ? fotoSantri(id) : fotoUser({ kind: "staff", id });
   const amanUrl = v => { const u = String(v || "").trim(); return u.startsWith("https://") || u.startsWith("http://") ? u : ""; };
@@ -337,18 +337,18 @@ function KabarPondok() {
     <header class="kp-heading"><div><small>KELUARGA BESAR AL MUAWANAH</small><h2>Kabar Pondok</h2></div>
       <button type="button" class="kp-all-btn" onClick=${() => setSemua(true)}>Lihat semua <${Icon} n="right" s=${15} /></button></header>
     <div class="kp-filter-track" role="group" aria-label="Filter kategori kabar">
-      ${kategoriBerita.map(k => html`<button type="button" class=${"kp-filter" + (kategoriAktif === k.id ? " active" : "")} aria-pressed=${kategoriAktif === k.id} onClick=${() => setKategoriAktif(k.id)}>${k.label}<span>${k.jumlah}</span></button>`)}
+      ${kategoriBerita.map(k => html`<button type="button" class=${"kp-filter" + (kategoriAktif === k.id ? " active" : "")} aria-pressed=${kategoriAktif === k.id} onClick=${() => { setKategoriAktif(k.id); setBatasArsip(20); }}>${k.label}<span>${k.jumlah}</span></button>`)}
     </div>
     ${hasil.length ? html`<div class="kp-track" aria-label="Geser untuk melihat kabar lainnya">${tampil.map(x => kartu(x))}</div>` :
       html`<div class="kp-empty"><span><${Icon} n="megaphone" s=${24} /></span><b>Belum ada kabar pada kategori ini</b><small>Pilih kategori lain untuk melihat kabar pondok.</small></div>`}
-    ${semua ? html`<${Sheet} open=${true} title="Semua Kabar Pondok" onClose=${() => setSemua(false)}><div class="kp-filter-track kp-filter-archive" role="group" aria-label="Filter arsip kabar">${kategoriBerita.map(k => html`<button type="button" class=${"kp-filter" + (kategoriAktif === k.id ? " active" : "")} aria-pressed=${kategoriAktif === k.id} onClick=${() => setKategoriAktif(k.id)}>${k.label}<span>${k.jumlah}</span></button>`)}</div><div class="kp-all-list">${hasil.length ? hasil.map(x => html`<button type="button" class="kp-all-row" onClick=${() => buka(x)}><span class="kp-all-ic"><${Icon} n=${x.tipe === "tasmi" ? "award" : x.tipe === "milad" ? "gift" : "megaphone"} s=${20} /></span><span><b>${x.judul}</b><small>${x.nama || "Informasi pondok"} · ${x.waktu ? L.fmtTgl(L.ymd(new Date(x.waktu))) : ""}</small></span><${Icon} n="right" s=${17} /></button>`) : html`<div class="kp-empty">Belum ada kabar pada kategori ini.</div>`}</div></${Sheet}>` : null}
+    ${semua ? html`<${Sheet} open=${true} title="Semua Kabar Pondok" onClose=${() => setSemua(false)}><div class="kp-filter-track kp-filter-archive" role="group" aria-label="Filter arsip kabar">${kategoriBerita.map(k => html`<button type="button" class=${"kp-filter" + (kategoriAktif === k.id ? " active" : "")} aria-pressed=${kategoriAktif === k.id} onClick=${() => { setKategoriAktif(k.id); setBatasArsip(20); }}>${k.label}<span>${k.jumlah}</span></button>`)}</div><div class="kp-all-list">${hasil.length ? hasil.slice(0, batasArsip).map(x => html`<button type="button" class="kp-all-row" onClick=${() => buka(x)}><span class="kp-all-ic"><${Icon} n=${x.tipe === "tasmi" ? "award" : x.tipe === "milad" ? "gift" : "megaphone"} s=${20} /></span><span><b>${x.judul}</b><small>${x.nama || "Informasi pondok"} · ${x.waktu ? L.fmtTgl(L.ymd(new Date(x.waktu))) : ""}</small></span><${Icon} n="right" s=${17} /></button>`) : html`<div class="kp-empty">Belum ada kabar pada kategori ini.</div>`}${hasil.length > batasArsip ? html`<button type="button" class="kp-more" onClick=${() => setBatasArsip(n => n + 20)}>Muat 20 kabar berikutnya</button>` : null}</div></${Sheet}>` : null}
     ${pilih ? html`<article class="kp-article" role="dialog" aria-modal="true" aria-label=${pilih.judul}>
       <header class="kp-article-top"><button type="button" class="kp-back" onClick=${() => setPilih(null)} aria-label="Kembali ke Kabar Pondok"><${Icon} n="left" s=${23} /></button><b>MUAWANAHKU <span>· KABAR PONDOK</span></b><span class="kp-article-mark"><${Icon} n="bookmark" s=${20} /></span></header>
       <div class="kp-article-scroll">
         <div class="kp-article-meta"><b>${pilih.tipe === "tasmi" ? "PRESTASI TAHFIDZ" : pilih.tipe === "milad" ? "KELUARGA BESAR" : "INFORMASI PONDOK"}</b><span>${tanggal}${pilih.waktu ? " · " + L.fmtJam(pilih.waktu) + " WIB" : ""}</span></div>
         <h1>${pilih.judul}</h1>
         <div class="kp-article-source"><span class="kp-source-mark">م</span><b>Kampung Qur'an Al Muawanah</b><span class="kp-verified">✓</span></div>
-        <div class="kp-article-hero">${poster(pilih)}</div>
+        <div class=${"kp-article-hero " + pilih.tipe}>${poster(pilih)}</div>
         <div class="kp-article-caption">${pilih.tipe === "tasmi" ? "Prestasi Tahfidz · " + pilih.nama : pilih.tipe === "milad" ? "Keluarga besar Al Muawanah · " + pilih.nama : "Informasi resmi Kampung Qur'an Al Muawanah"}</div>
         <div class="kp-article-body">
           <p class="kp-lead">${pilih.isi}</p>
