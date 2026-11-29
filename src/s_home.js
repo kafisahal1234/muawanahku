@@ -265,20 +265,90 @@ function KabarAktivitas({ santriId } = {}) {
   </section>`;
 }
 
+/* Kabar Pondok: kabar resmi dan momen positif untuk seluruh akun terdaftar. */
+function KabarPondok() {
+  const [pilih, setPilih] = useState(null), [semua, setSemua] = useState(false);
+  const T = L.today();
+  const fotoAnggota = (kind, id) => kind === "santri" ? fotoSantri(id) : fotoUser({ kind: "staff", id });
+  const amanUrl = v => { const u = String(v || "").trim(); return u.startsWith("https://") || u.startsWith("http://") ? u : ""; };
+  const items = [];
+  const santri = L.santriList();
+  const byId = new Map(santri.map(x => [x.id, x]));
+
+  all("setoran").filter(r => r.jenis === "tasmi" && r.lulus === true && byId.has(r.santri)).forEach(r => {
+    const s = byId.get(r.santri), waktu = Number(r.ts) || new Date((r.tanggal || T) + "T12:00:00").getTime();
+    items.push({ id: "tasmi-" + r.id, tipe: "tasmi", label: "TASMI'", judul: "MasyaAllah! Tasmi' selesai", nama: s.nama,
+      isi: `${s.nama} telah menyelesaikan Tasmi' Juz ${r.juz || "—"}.`,
+      detail: `Juz ${r.juz || "—"} · ${r.penguji ? "Diuji oleh " + r.penguji : "Prestasi Tahfidz"}`,
+      waktu, foto: fotoAnggota("santri", s.id), poster: amanUrl(r.poster || r.lampiran), sid: s.id });
+  });
+
+  const jarakMilad = (tgl) => {
+    const md = String(tgl || "").slice(5, 10);
+    if (!/^\d{2}-\d{2}$/.test(md)) return -1;
+    for (let i = 0; i <= 7; i++) if (L.addDays(T, i).slice(5, 10) === md) return i;
+    return -1;
+  };
+  const tambahMilad = (anggota, kind) => {
+    const tgl = kind === "santri" ? (anggota.lahir || "") : String((get("profil", anggota.id) || {}).tglLahir || anggota.tglLahir || anggota.lahir || "");
+    const jarak = jarakMilad(tgl);
+    if (jarak < 0) return;
+    const tanggal = L.addDays(T, jarak), waktu = new Date(tanggal + "T09:00:00").getTime();
+    items.push({ id: "milad-" + kind + "-" + anggota.id + "-" + tanggal, tipe: "milad", label: "MILAD",
+      judul: jarak === 0 ? "🎉 Hari ini milad!" : jarak === 1 ? "Milad besok" : `Milad ${jarak} hari lagi`,
+      nama: anggota.nama, isi: `Mari doakan ${anggota.nama} agar selalu diberi keberkahan, kesehatan, dan kebaikan.`,
+      detail: kind === "santri" ? "Keluarga besar santri Al Muawanah" : "Ustadz/ustadzah dan staf Al Muawanah",
+      waktu, foto: fotoAnggota(kind, anggota.id) });
+  };
+  santri.forEach(s => { const lh = L.lahirSantri(s); if (!lh.contoh) tambahMilad({ ...s, lahir: lh.tgl }, "santri"); });
+  L.staffAktif().filter(g => g.id !== "admin" && !g.nonaktif && !(L.akunOv(g.username) || {}).nonaktif).forEach(g => tambahMilad(g, "staff"));
+
+  all("pengumuman").filter(p => p.judul && !p.hapus).forEach(p => {
+    const waktu = Number(p.ts) || 0;
+    items.push({ id: "peng-" + p.id, tipe: "pengumuman", label: "KABAR PONDOK", judul: p.judul,
+      nama: "Informasi resmi pondok", isi: p.isi || "Informasi resmi dari Pondok Tahfidz Modern Kampung Qur'an Al Muawanah.",
+      detail: "Pengumuman resmi", waktu, poster: amanUrl(p.poster || p.lampiran), link: amanUrl(p.link), pengumuman: true });
+  });
+
+  items.sort((a, b) => b.waktu - a.waktu);
+  const tampil = items.slice(0, 8);
+  const kartu = (x, ringkas = false) => html`<button type="button" class="kp-card" onClick=${() => { setSemua(false); setPilih(x); }} aria-label=${x.judul + " — " + (x.nama || "")}>
+    <div class=${"kp-media " + (x.tipe === "milad" ? "milad" : x.tipe === "pengumuman" ? "pengumuman" : "tasmi")}>
+      ${x.poster ? html`<img class="kp-poster" src=${x.poster} alt=${"Poster " + x.judul} loading="lazy" />` : html`<span class="kp-ornamen" aria-hidden="true"></span>${x.foto ? html`<FotoAv src=${x.foto} nama=${x.nama} size=${ringkas ? 66 : 88} cls="kp-avatar" />` : html`<span class="kp-simbol"><Icon n=${x.tipe === "milad" ? "heart" : x.tipe === "pengumuman" ? "megaphone" : "award"} s=${34} /></span>`}`}
+      <span class="kp-label">${x.label}</span>
+    </div>
+    <div class="kp-body"><small>${x.nama || "Kampung Qur'an Al Muawanah"}</small><b>${x.judul}</b><span>${x.detail}</span><em>${x.waktu ? L.fmtTgl(L.ymd(new Date(x.waktu))) : "Informasi pondok"}</em></div>
+  </button>`;
+  return html`<section class="kp-section" aria-label="Kabar Pondok">
+    <header class="kp-heading"><div><small>KELUARGA BESAR AL MUAWANAH</small><h2>Kabar Pondok</h2></div>
+      <button type="button" class="kp-all-btn" onClick=${() => setSemua(true)}>Lihat semua <Icon n="right" s=${15} /></button></header>
+    ${items.length ? html`<div class="kp-track" aria-label="Geser untuk melihat kabar lainnya">${tampil.map(x => kartu(x))}</div>` :
+      html`<div class="kp-empty"><span><Icon n="megaphone" s=${24} /></span><b>Belum ada kabar terbaru</b><small>Kabar prestasi, milad, dan pengumuman resmi akan muncul di sini.</small></div>`}
+    ${semua ? html`<Sheet open=${true} title="Semua Kabar Pondok" onClose=${() => setSemua(false)}><div class="kp-all-list">${items.length ? items.map(x => html`<button type="button" class="kp-all-row" onClick=${() => { setSemua(false); setPilih(x); }}><span class="kp-all-ic"><Icon n=${x.tipe === "tasmi" ? "award" : x.tipe === "milad" ? "heart" : "megaphone"} s=${20} /></span><span><b>${x.judul}</b><small>${x.nama || "Informasi pondok"} · ${x.waktu ? L.fmtTgl(L.ymd(new Date(x.waktu))) : ""}</small></span><Icon n="right" s=${17} /></button>`) : html`<div class="kp-empty">Belum ada kabar.</div>`}</div></Sheet>` : null}
+    ${pilih ? html`<Sheet open=${true} title=${pilih.judul} onClose=${() => setPilih(null)}><div class="kp-detail">
+      ${pilih.poster ? html`<img class="kp-detail-poster" src=${pilih.poster} alt=${"Poster " + pilih.judul} />` : pilih.foto ? html`<div class="kp-detail-person"><FotoAv src=${pilih.foto} nama=${pilih.nama} size=${92} /><b>${pilih.nama}</b></div>` : null}
+      <p>${pilih.isi}</p><small>${pilih.detail || ""}</small>
+      ${pilih.waktu ? html`<small class="kp-date">${L.fmtTgl(L.ymd(new Date(pilih.waktu)))} · ${L.fmtJam(pilih.waktu)}</small>` : null}
+      ${pilih.link ? html`<a class="kp-link" href=${pilih.link} target="_blank" rel="noopener noreferrer">Buka tautan informasi <Icon n="external" s=${16} /></a>` : null}
+      ${pilih.pengumuman ? html`<button type="button" class="kp-link" onClick=${() => { setPilih(null); nav.go("pengumuman"); }}>Buka pengumuman <Icon n="right" s=${16} /></button>` : null}
+    </div></Sheet>` : null}
+  </section>`;
+}
+
 export function Beranda() {
   useApp();
   const st = me(), diNav = new Set(tabStaf(st).map(x => x[0])), TAB_MENU = { Tim: "tim", Kalender: "kalender", "Daftar Akun": "daftarAkun", "Data Master": "dataMaster" };
-  const tiles = tilesFor(st).filter(t => !diNav.has(TAB_MENU[t.label])), tasks = tasksFor(st), peng = all("pengumuman").sort((a, b) => b.ts - a.ts)[0];
-  const strip = tasks[0] ? { t: tasks[0][0], s: tasks[0][1], go: tasks[0][3], ic: "bap", w: tasks[0][2] === "coral" ? "coral" : "gold" } : peng ? { t: peng.judul, s: "Pengumuman terbaru", go: () => nav.go("pengumuman"), ic: "toa", w: "gold" } : null;
+  const tiles = tilesFor(st).filter(t => !diNav.has(TAB_MENU[t.label])), tasks = tasksFor(st);
+  const strip = tasks[0] ? { t: tasks[0][0], s: tasks[0][1], go: tasks[0][3], ic: "bap", w: tasks[0][2] === "coral" ? "coral" : "gold" } : null;
   return html`<${HomeTop} nama=${st.pendek || st.nama} bell=${(mulaiKotak(), kotakBelum() || newPeng())} foto=${fotoUser(nav.user)}>
       <div class="sum"><${Summary} st=${st} /></div></${HomeTop}>
     <div class="wrap">
-    ${strip ? html`<button class="strip" onClick=${strip.go}><span class="strip-ic" style=${`background:${WARNA[strip.w][2]}`}><${Ikon} n=${strip.ic} warna=${strip.w} s=${28} /></span><span class="strip-t"><b>${strip.t}</b><small>${strip.s}</small></span><span class="strip-go">Lihat <${Icon} n="right" s=${16} w=${2.4} /></span></button>` : null}
-    <${InfoLibur} /><${InfoMilad} />
+    <${Card} title="Menu"><div class="tiles">${tiles.map(t => html`<${Tile} icon=${t.icon} label=${t.label} color=${t.color} badge=${t.badge} onClick=${t.go} />`)}</div></${Card}>
+    <${KabarPondok} />
+    <${InfoLibur} />
     <${AjakNotif} />
     <${KartuLaporan} />
-    <${Card} title="Menu"><div class="tiles">${tiles.map(t => html`<${Tile} icon=${t.icon} label=${t.label} color=${t.color} badge=${t.badge} onClick=${t.go} />`)}</div></${Card}>
-    <${KabarAktivitas} />
+    ${strip ? html`<button class="strip" onClick=${strip.go}><span class="strip-ic" style=${`background:${WARNA[strip.w][2]}`}><${Ikon} n=${strip.ic} warna=${strip.w} s=${28} /></span><span class="strip-t"><b>${strip.t}</b><small>${strip.s}</small></span><span class="strip-go">Lihat <${Icon} n="right" s=${16} w=${2.4} /></span></button>` : null}
     ${tasks.length > 1 ? html`<${Card} title="Perlu diperhatikan"><div class="list">${tasks.slice(1).map(([t, s, c, go]) => html`<button class="row" onClick=${go}><span class="row-ic" style=${`background:${c === "coral" ? "#FDE7E3" : c === "gold" ? "#FDF0D3" : "#E6EEFC"};color:${c === "coral" ? "#B3261E" : c === "gold" ? "#8A5A00" : "#1F56B5"}`}><${Icon} n="alert" s=${18} /></span>
       <span class="row-t"><b style="white-space:normal">${t}</b><small>${s}</small></span><${Icon} n="right" s=${18} c="#9AB0A5" /></button>`)}</div></${Card}>` : null}
     </div>`;
@@ -391,16 +461,14 @@ function KartuHafalan({ h, c, t }) {
 export function WaliBeranda() {
   useApp();
   const s = L.santriById(nav.user.id), a = L.asramaAman(s.asrama), h = L.hafalan(s), c = L.capaianJuz(s);
-  const peng = all("pengumuman").sort((x, y) => y.ts - x.ts)[0];
   return html`<${HomeTop} cls="hc-hf" nama=${"Ayah/Bunda " + (s.panggilan || s.nama.split(" ")[0])} sub=${`${s.nama} · Kelas ${s.kelas} · Asrama ${a.nama}`} bell=${(mulaiKotak(), kotakBelum() || newPeng())} foto=${fotoUser(nav.user)}>
       <${KartuHafalan} h=${h} c=${c} t=${L.tahsinStatus(s)} /></${HomeTop}>
     <div class="wrap wl-wrap">
+      <${KabarPondok} />
       <${WL.KabarHariIni} s=${s} />
-      <${InfoLibur} /><${InfoMilad} />
-      <${KabarAktivitas} santriId=${s.id} />
+      <${InfoLibur} />
       <${AjakNotif} />
       <${KartuLaporan} />
-      ${peng ? html`<button type="button" class="wl-peng" onClick=${() => nav.go("pengumuman")}><span class="wl-ic emas"><${Icon} n="megaphone" s=${18} /></span><span class="wl-kt"><small>Pengumuman pondok · ${L.fmtTgl(L.ymd(new Date(peng.ts)))}</small><b>${peng.judul || "Pengumuman"}</b></span><${Icon} n="right" s=${18} /></button>` : null}
       <${WL.BulanIni} s=${s} />
       ${aiAda() ? html`<button type="button" class="wl-peng lap-wl ai-wl" onClick=${() => nav.go("asisten")}><span class="wl-ic"><${Icon} n="sparkle" s=${18} /></span><span class="wl-kt"><small>Tanya perkembangan ananda kapan saja</small><b>Asisten AI</b></span><${Icon} n="right" s=${18} c="#9AB0A5" /></button>` : null}
       <button type="button" class="wl-peng lap-wl" onClick=${() => nav.go("laporan")}><span class="wl-ic"><${Icon} n="chart" s=${18} /></span><span class="wl-kt"><small>Terbit setiap Sabtu dan akhir bulan</small><b>Laporan perkembangan ananda</b></span><${Icon} n="right" s=${18} c="#9AB0A5" /></button>
