@@ -276,6 +276,8 @@ function KabarPondok() {
 
   all("setoran").filter(r => r.jenis === "tasmi" && r.lulus === true && byId.has(r.santri)).forEach(r => {
     const s = byId.get(r.santri), waktu = Number(r.ts) || new Date((r.tanggal || T) + "T12:00:00").getTime();
+    // Satu catatan Tasmi' percobaan yang tampil pada kartu lama tidak dipublikasikan ke Kabar Pondok.
+    if (String(s.nama || "").trim().toLowerCase() === "affan abdillah" && L.ymd(new Date(waktu)) === "2026-11-23") return;
     const h = L.hafalan(s), asrama = L.asramaAman(s.asrama), halaqah = (L.HALAQAH || []).find(x => x.id === s.halaqah);
     items.push({ id: "tasmi-" + r.id, tipe: "tasmi", label: "TASMI' LULUS", judul: "MasyaAllah! " + s.nama + " menyelesaikan Tasmi'",
       nama: s.nama, isi: s.nama + " telah menyelesaikan Tasmi' Juz " + (r.juz || "—") + " dan dinyatakan lulus. Mari ikut mendoakan agar Allah menjaga hafalannya.",
@@ -398,16 +400,27 @@ function KabarPondok() {
 export function Beranda() {
   useApp();
   const st = me(), diNav = new Set(tabStaf(st).map(x => x[0])), TAB_MENU = { Tim: "tim", Kalender: "kalender", "Daftar Akun": "daftarAkun", "Data Master": "dataMaster" };
-  const tiles = tilesFor(st).filter(t => !diNav.has(TAB_MENU[t.label])), tasks = tasksFor(st);
+  const menuKey = "muawanahku:menu-usage:" + String(st.id || (nav.user && nav.user.id) || "akun");
+  let menuUsage = {};
+  try { menuUsage = JSON.parse(localStorage.getItem(menuKey) || "{}") || {}; } catch (_) {}
+  const menuAsli = tilesFor(st).filter(t => !diNav.has(TAB_MENU[t.label]));
+  const tiles = menuAsli.map((t, i) => ({ ...t, _pos: i })).sort((a, b) => (Number(menuUsage[b.label]) || 0) - (Number(menuUsage[a.label]) || 0) || a._pos - b._pos);
+  const [menuSemua, setMenuSemua] = useState(false);
+  const tampilMenu = menuSemua ? tiles : tiles.slice(0, 8);
+  const bukaMenu = t => {
+    try { menuUsage[t.label] = (Number(menuUsage[t.label]) || 0) + 1; localStorage.setItem(menuKey, JSON.stringify(menuUsage)); } catch (_) {}
+    t.go();
+  };
+  const tasks = tasksFor(st);
   const strip = tasks[0] ? { t: tasks[0][0], s: tasks[0][1], go: tasks[0][3], ic: "bap", w: tasks[0][2] === "coral" ? "coral" : "gold" } : null;
   return html`<${HomeTop} nama=${st.pendek || st.nama} bell=${(mulaiKotak(), kotakBelum() || newPeng())} foto=${fotoUser(nav.user)}>
       <div class="sum"><${Summary} st=${st} /></div></${HomeTop}>
     <div class="wrap">
-    <${Card} title="Menu"><div class="tiles">${tiles.map(t => html`<${Tile} icon=${t.icon} label=${t.label} color=${t.color} badge=${t.badge} onClick=${t.go} />`)}</div></${Card}>
+    <${KartuLaporan} />
+    <${Card} title="Menu" right=${tiles.length > 8 ? html`<button type="button" class="home-menu-more" onClick=${() => setMenuSemua(v => !v)}>${menuSemua ? "Ringkas" : "Lihat semua"} <${Icon} n=${menuSemua ? "up" : "right"} s=${14} /></button>` : null}><div class="tiles">${tampilMenu.map(t => html`<${Tile} icon=${t.icon} label=${t.label} color=${t.color} badge=${t.badge} onClick=${() => bukaMenu(t)} />`)}</div></${Card}>
     <${KabarPondok} />
     <${InfoLibur} />
     <${AjakNotif} />
-    <${KartuLaporan} />
     ${strip ? html`<button class="strip" onClick=${strip.go}><span class="strip-ic" style=${`background:${WARNA[strip.w][2]}`}><${Ikon} n=${strip.ic} warna=${strip.w} s=${28} /></span><span class="strip-t"><b>${strip.t}</b><small>${strip.s}</small></span><span class="strip-go">Lihat <${Icon} n="right" s=${16} w=${2.4} /></span></button>` : null}
     ${tasks.length > 1 ? html`<${Card} title="Perlu diperhatikan"><div class="list">${tasks.slice(1).map(([t, s, c, go]) => html`<button class="row" onClick=${go}><span class="row-ic" style=${`background:${c === "coral" ? "#FDE7E3" : c === "gold" ? "#FDF0D3" : "#E6EEFC"};color:${c === "coral" ? "#B3261E" : c === "gold" ? "#8A5A00" : "#1F56B5"}`}><${Icon} n="alert" s=${18} /></span>
       <span class="row-t"><b style="white-space:normal">${t}</b><small>${s}</small></span><${Icon} n="right" s=${18} c="#9AB0A5" /></button>`)}</div></${Card}>` : null}
