@@ -298,7 +298,7 @@ function KabarPondok() {
       halaqah: kind === "santri" ? (((L.HALAQAH || []).find(x => x.id === anggota.halaqah) || {}).nama || "—") : "—" });
   };
   santri.forEach(s => { const lh = L.lahirSantri(s); if (!lh.contoh) tambahMilad({ ...s, lahir: lh.tgl }, "santri"); });
-  L.STAFF.filter(g => g.id !== "admin" && !g.nonaktif && !(L.akunOv(g.username) || {}).nonaktif).forEach(g => tambahMilad(g, "staff"));
+  L.staffAktif().filter(g => g.id !== "admin" && !g.nonaktif && !(L.akunOv(g.username) || {}).nonaktif).forEach(g => tambahMilad(g, "staff"));
 
   all("pengumuman").filter(p => p.judul && !p.hapus).forEach(p => {
     const waktu = Number(p.ts) || 0, durasi = Math.min(7, Math.max(1, Number(p.durasiHari) || 3));
@@ -352,7 +352,7 @@ function KabarPondok() {
           </div>${pilih.catatan ? html`<h2>Catatan penguji</h2><p>${pilih.catatan}</p>` : null}
           <p class="kp-prayer">بارك الله في حفظه وزاده علماً وعملاً</p><p>Semoga Allah memberkahi hafalannya, menguatkan penjagaannya, dan menjadikannya ilmu yang bermanfaat.</p>` : null}
           ${pilih.tipe === "milad" ? html`<h2>Doa dan harapan</h2><p>Semoga Allah memberikan umur yang berkah, kesehatan, kelapangan rezeki, dan kekuatan untuk terus berkhidmah dalam kebaikan.</p><div class="kp-facts"><div><small>Nama</small><b>${pilih.nama}</b></div><div><small>Keterangan</small><b>${pilih.detail}</b></div>${pilih.kelas ? html`<div><small>Kelas</small><b>${pilih.kelas}</b></div>` : null}${pilih.asrama ? html`<div><small>Asrama/Jabatan</small><b>${pilih.asrama}</b></div>` : null}</div>` : null}
-          ${pilih.tipe === "pengumuman" ? html`<h2>Informasi selengkapnya</h2><p>${pilih.isi}</p>` : null}
+          
           ${pilih.link ? html`<a class="kp-link" href=${pilih.link} target="_blank" rel="noopener noreferrer">Buka tautan informasi <${Icon} n="external" s=${16} /></a>` : null}
           ${pilih.pengumuman ? html`<button type="button" class="kp-link" onClick=${() => { setPilih(null); nav.go("pengumuman"); }}>Buka menu pengumuman <${Icon} n="right" s=${16} /></button>` : null}
         </div>
