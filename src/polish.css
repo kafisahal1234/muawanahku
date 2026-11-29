@@ -732,3 +732,61 @@ html[data-tema=gelap] .ak-copy small,html[data-tema=gelap] .ak-empty small{color
 html[data-tema=gelap] .ak-copy em{color:#81978B}
 html[data-tema=gelap] .ak-live{background:#183A2A;color:#8FE0B5}
 @media(prefers-reduced-motion:no-preference){.ak-item{transition:background-color .16s ease}.ak-item:active{background:rgba(24,122,73,.06)}}
+
+
+/* ===== Kabar Pondok · kartu kabar bersama ===== */
+.kp-section{margin:18px 0 20px;min-width:0}
+.kp-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:0 2px 11px}
+.kp-heading>div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.kp-heading>div>small{font-size:10px;letter-spacing:1.15px;font-weight:900;color:#A47A28}
+.kp-heading h2{margin:0;color:#174B35;font-size:19px;line-height:1.2;font-weight:850}
+.kp-all-btn{display:inline-flex;align-items:center;gap:4px;min-height:38px;padding:5px 2px 5px 10px;border:0;background:transparent;color:#176B49;font:inherit;font-size:12.5px;font-weight:800;white-space:nowrap;cursor:pointer}
+.kp-track{display:flex;gap:13px;overflow-x:auto;overflow-y:hidden;padding:0 1px 12px;scroll-snap-type:x mandatory;scroll-padding:2px;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.kp-card{display:flex;flex:0 0 min(82vw,340px);min-width:260px;max-width:340px;flex-direction:column;overflow:hidden;scroll-snap-align:start;border:1px solid #DCE9E1;border-radius:21px;background:#fff;box-shadow:0 5px 16px -13px rgba(11,93,59,.55);padding:0;text-align:left;color:inherit;font:inherit;cursor:pointer;transition:transform .16s ease,box-shadow .16s ease}
+.kp-card:active{transform:scale(.985)}
+.kp-media{height:186px;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;background:linear-gradient(145deg,#0A5A3B,#267A53 62%,#3C8A61);color:#F5D78D}
+.kp-media.milad{background:linear-gradient(145deg,#0B6041,#287D58 60%,#A77B32)}
+.kp-media.pengumuman{background:linear-gradient(145deg,#164D3A,#3B7857)}
+.kp-ornamen{position:absolute;width:220px;height:220px;border:1px solid rgba(231,194,105,.25);transform:rotate(45deg);border-radius:38px}
+.kp-ornamen:before,.kp-ornamen:after{content:"";position:absolute;inset:22px;border:1px solid rgba(231,194,105,.22);border-radius:34px}
+.kp-ornamen:after{inset:48px;border-radius:28px}
+.kp-avatar{position:relative;z-index:1;width:88px!important;height:88px!important;border:4px solid #E7C36D;box-shadow:0 4px 18px rgba(0,0,0,.16);background:#F5F4E9;color:#14563B}
+.kp-avatar img{border-radius:50%;object-fit:cover}
+.kp-simbol{position:relative;z-index:1;width:76px;height:76px;border:3px solid #E7C36D;border-radius:50%;display:grid;place-items:center;background:#F7F5E9;color:#176343}
+.kp-label{position:absolute;top:12px;left:12px;z-index:2;padding:6px 10px;border:1px solid rgba(255,255,255,.22);border-radius:9px;background:#E7C36D;color:#25452F;font-size:10px;font-weight:900;letter-spacing:.45px}
+.kp-poster{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#164D3A}
+.kp-body{display:flex;flex:1;min-height:132px;flex-direction:column;gap:4px;padding:13px 15px 15px}
+.kp-body>small{color:#718176;font-size:11.5px;font-weight:700;line-height:1.35}
+.kp-body>b{color:#183A2A;font-size:15px;font-weight:850;line-height:1.32}
+.kp-body>span{color:#65766B;font-size:12px;line-height:1.4}
+.kp-body>em{margin-top:auto;padding-top:7px;color:#91A096;font-size:10.5px;font-style:normal;font-weight:700}
+.kp-empty{display:flex;min-height:155px;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:22px 16px;border:1px dashed #C9DCCF;border-radius:19px;background:#F7FBF8;text-align:center}
+.kp-empty>span{display:grid;width:46px;height:46px;place-items:center;border-radius:15px;background:#E3F4EA;color:#176B49}
+.kp-empty>b{color:#234A35;font-size:14px}.kp-empty>small{max-width:270px;color:#718278;font-size:12px;line-height:1.45}
+.kp-all-list{display:flex;flex-direction:column;gap:2px}
+.kp-all-row{display:flex;align-items:center;gap:11px;width:100%;min-height:62px;padding:9px 2px;border:0;border-bottom:1px solid #EAF0EC;background:transparent;color:inherit;text-align:left;font:inherit;cursor:pointer}
+.kp-all-ic{display:grid;width:40px;height:40px;flex:none;place-items:center;border-radius:13px;background:#E3F4EA;color:#176B49}
+.kp-all-row>span:nth-child(2){display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
+.kp-all-row b{color:#203D2D;font-size:13.5px;line-height:1.3}.kp-all-row small{color:#718176;font-size:11.5px}
+.kp-detail{display:flex;flex-direction:column;gap:10px}
+.kp-detail-poster{display:block;width:100%;max-height:440px;object-fit:contain;border-radius:16px;background:#164D3A}
+.kp-detail-person{display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px;border-radius:17px;background:linear-gradient(145deg,#0A5A3B,#267A53);color:#fff}
+.kp-detail-person .foto-av{border:4px solid #E7C36D;background:#F5F4E9;color:#14563B}
+.kp-detail p{margin:0;color:var(--ink);font-size:14.5px;line-height:1.6;white-space:pre-wrap}
+.kp-detail>small{color:var(--mut);font-size:12px;line-height:1.45}
+.kp-detail .kp-date{font-weight:700}
+.kp-link{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:9px 13px;border:1px solid #CFE1D5;border-radius:12px;background:#F2F8F4;color:#176B49;font:inherit;font-size:13px;font-weight:800;text-decoration:none;cursor:pointer}
+html[data-tema=gelap] .kp-heading h2{color:#D9EDE0}
+html[data-tema=gelap] .kp-heading>div>small{color:#E2BE70}
+html[data-tema=gelap] .kp-all-btn{color:#8FE0B5}
+html[data-tema=gelap] .kp-card{background:#17251E;border-color:#2A4034}
+html[data-tema=gelap] .kp-body>b,html[data-tema=gelap] .kp-all-row b{color:#E1F0E6}
+html[data-tema=gelap] .kp-body>small,html[data-tema=gelap] .kp-body>span,html[data-tema=gelap] .kp-body>em,html[data-tema=gelap] .kp-all-row small{color:#A9BDB2}
+html[data-tema=gelap] .kp-empty{background:#17251E;border-color:#365343}
+html[data-tema=gelap] .kp-empty>b{color:#E1F0E6}
+html[data-tema=gelap] .kp-empty>small{color:#A9BDB2}
+html[data-tema=gelap] .kp-all-row{border-color:#263A30}
+html[data-tema=gelap] .kp-link{background:#1A3024;border-color:#355744;color:#8FE0B5}
+@media(hover:hover){.kp-card:hover{transform:translateY(-2px);box-shadow:0 8px 20px -13px rgba(11,93,59,.7)}.kp-all-btn:hover{color:#0B5D3B;text-decoration:underline}}
+@media(prefers-reduced-motion:reduce){.kp-card{transition:none}.kp-card:active{transform:none}}
+@media(min-width:760px){.kp-card{flex-basis:310px}.kp-media{height:196px}}
