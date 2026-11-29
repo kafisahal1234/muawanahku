@@ -239,10 +239,10 @@ function InfoLibur() {
 }
 // Aktivitas terbaru di Beranda: hanya menampilkan catatan yang benar-benar tersimpan dan lulus.
 function KabarAktivitas({ santriId } = {}) {
-  const st = me(), roles = st.roles || [];
+  const st = santriId ? null : me(), roles = st ? st.roles || [] : [];
   const semuaAkses = roles.some(r => ["admin", "yayasan", "wadir_tahfidz", "wadir_kurikulum", "wadir_kesantrian"].includes(r));
-  const mudir = L.mudirPondok(st);
-  const hq = L.halaqahOf(st.id), asr = L.asramaOf(st.id);
+  const mudir = st ? L.mudirPondok(st) : null;
+  const hq = st ? L.halaqahOf(st.id) : null, asr = st ? L.asramaOf(st.id) : null;
   const terlihat = santriId ? [L.santriById(santriId)].filter(Boolean)
     : semuaAkses ? L.santriList()
     : mudir ? L.santriList().filter(s => mudir.includes(L.pondokOfSantri(s)))
