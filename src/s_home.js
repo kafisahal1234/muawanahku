@@ -257,7 +257,7 @@ function KabarAktivitas({ santriId } = {}) {
   const items = [...setoran, ...pengumuman].sort((a, b) => b.waktu - a.waktu).slice(0, 5);
   return html`<section class="ak-card" aria-label="Kabar dan aktivitas terbaru">
     <header class="ak-head"><span><small>KABAR PESANTREN</small><b>Aktivitas terbaru</b></span><span class="ak-live"><i></i>Terbarui</span></header>
-    ${items.length ? html`<div class="ak-list">${items.map(x => html`<button type="button" class="ak-item" onClick=${() => x.pengumuman ? nav.go("pengumuman") : nav.go("santri", { sid: x.sid })}>
+    ${items.length ? html`<div class="ak-list">${items.map(x => html`<button type="button" class="ak-item" onClick=${() => x.pengumuman ? nav.go("pengumuman") : santriId ? nav.go("waliAnanda") : nav.go("santri", { sid: x.sid })}>
       <span class=${"ak-ic " + x.warna}><${Icon} n=${x.ikon} s=${19} /></span>
       <span class="ak-copy"><b>${x.judul}</b><small>${x.nama} · ${x.detail}</small><em>${L.fmtTgl(L.ymd(new Date(x.waktu))) + " · " + L.fmtJam(x.waktu)}</em></span>
       <${Icon} n="right" s=${17} c="#9AB0A5" />
