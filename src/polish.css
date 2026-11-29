@@ -892,3 +892,11 @@ html[data-tema=gelap] .kp-facts,html[data-tema=gelap] .kp-facts>div,html[data-te
 html[data-tema=gelap] .kp-filter{background:#173A2B;border-color:#315B46;color:#D9E9DE}
 html[data-tema=gelap] .kp-filter span{background:#244A37;color:#D9E9DE}
 html[data-tema=gelap] .kp-filter.active{background:#0B5D3B;border-color:#4D9870;color:#fff}
+
+
+.kp-more{display:flex;width:100%;min-height:44px;align-items:center;justify-content:center;margin:12px 0 4px;padding:10px 14px;border:1px solid #C9DCCF;border-radius:12px;background:#F5FAF6;color:#176B49;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.kp-more:focus-visible{outline:3px solid #DDB34C;outline-offset:2px}
+.kp-article-hero.tasmi{aspect-ratio:4/5;max-height:620px;margin-inline:auto}
+.kp-article-hero.tasmi>.kp-art-poster{min-height:100%}
+@media(max-width:360px){.kp-article-hero.tasmi{max-height:520px}}
+html[data-tema=gelap] .kp-more{background:#173A2B;border-color:#315B46;color:#D9E9DE}
