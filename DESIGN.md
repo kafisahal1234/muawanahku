@@ -105,6 +105,16 @@ Motion is short and functional: pressed feedback and navigation transitions only
 
 Use natural Indonesian and the pondok's terminology (santri, ustadz/ustadzah, tasmi', ziyadah, murojaah, milad). Kabar bersama must represent verified milestones or official information—not every routine database write. Dates and times use the existing helpers in `src/logic.js`.
 
+### Kabar Pondok and editorial posters
+
+- Kabar Pondok is an in-app editorial feed below the Beranda Menu, with horizontally scrollable category filters and story cards.
+- The article view is a full-screen reading surface: category and publication date, strong headline, source identity, large hero artwork, caption, readable body, structured achievement facts, and optional external link.
+- Tasmi' artwork may use the pondok's supplied turquoise/cyan poster language (#078D9A, #63C6CF, #BCE9E8) with gold framing, Arabic praise line, the two foundation/pondok identities, a prominent student portrait, and a name ribbon. This is a campaign-specific poster palette, not a replacement for the app's emerald-and-gold navigation system.
+- Generated poster artwork must use the subject's existing profile photo and verified event fields. Never hard-code a sample student's name, photo, juz, or achievement into the reusable template.
+- Category filters currently represent real sources only: Milad (today only), Tasmi'/completed juz (passed Tasmi' records), and official pondok announcements. Do not show empty or invented categories as populated content.
+- Public news is retained in its original source records and browsed in an archive; the Beranda carousel stays limited to the latest eight items and archive rows are paginated to avoid excessive DOM rendering.
+- Routine ziyadah, murojaah, manzil, attendance, and individual coaching records are not public Kabar Pondok stories.
+
 ## Do's and Don'ts
 
 - **Do:** Preserve the emerald-and-gold identity, existing colorful icons, and familiar navigation.

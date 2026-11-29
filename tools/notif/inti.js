@@ -103,8 +103,8 @@ export function acara(now = new Date()) {
     tambah(`izg:${i.id}`, "info", ke, `${g.nama} izin`, `${i.jenis || "Izin"} · ${L.fmtTgl(i.tanggal)}${i.alasan ? ` · ${i.alasan}` : ""}.`, { s: "rekapIzinGuru" });
   });
   all("setoran").filter(x => baru(x) && x.jenis === "tasmi" && x.lulus).forEach(x => { const s = L.santriById(x.santri); if (!s) return;
-    tambah(`tsm:${x.id}`, "info", [{ jenis: "wali", uid: s.id }], "Alhamdulillah, lulus tasmi'", `${panggil(s)} lulus tasmi' Juz ${x.juz}${x.nilai != null ? ` dengan nilai ${x.nilai}` : ""}. Barakallahu fiik.`, null);
-    tambah(`tsms:${x.id}`, "info", L.STAFF.filter(g => (g.roles || []).includes("wadir_tahfidz") || (L.mudirPondok(g) || []).includes(L.pondokOfSantri(s))).filter(g => g.id !== x.guru).map(g => ({ jenis: "staff", uid: g.id })), `Lulus tasmi': ${s.nama}`, `Juz ${x.juz}${x.nilai != null ? `, nilai ${x.nilai}` : ""} · ${L.namaHalaqah(s)}.`, null);
+    // Tasmi' yang lulus adalah kabar prestasi publik: satu notifikasi untuk seluruh akun, tanpa membuka setoran rutin.
+    tambah(`kabar-tasmi:${x.id}`, "info", [{ semua: "staff" }, { semua: "wali" }], `MasyaAllah! ${s.nama} lulus Tasmi' Juz ${x.juz}`, `Kabar gembira dari Kampung Qur'an Al Mu'awanah. ${s.nama} dinyatakan lulus Tasmi' Juz ${x.juz}${x.nilai != null ? ` dengan nilai ${x.nilai}` : ""}. Barakallahu fiik.`, { s: "kotakNotif" });
   });
   // 10) Pemberitahuan libur baru/diubah (segera) + pengingat libur besok (19.00)
   const rentangT = (a, b) => (a === b ? L.fmtTgl(a) : `${L.fmtTgl(a, false)} – ${L.fmtTgl(b, false)}`);
@@ -123,16 +123,14 @@ export function acara(now = new Date()) {
     const luar = L.izinAktif().filter(i => { const s = L.santriById(i.santri); return s && pk.includes(L.pondokOfSantri(s)); }).length; if (luar) bag.push(`${luar} santri sedang izin`);
     if (bag.length) tambah(`rh:${g.id}:${T}`, "laporan", [{ jenis: "staff", uid: g.id }], `Ringkasan hari ini${pk.length === 1 ? " · Pondok " + pk[0] : ""}`, bag.join(" · ") + ".", { s: "laporan" });
   });
-  // 12) Milad (mulai 06.00; bila putaran 06.00 terlewat, menyusul di pemeriksaan berikutnya sampai 21.59 — anti dobel lewat notifLog)
-  //     diumumkan ke SEMUA akun. Santri: pada harinya. Ustadz/guru/admin: 5 hari sebelumnya dan pada harinya.
+  // 12) Milad: hanya diumumkan pada tanggal hari H, sekali per akun dan tanggal.
   if (dalam(n, menit("06.00"), menit("21.59"))) {
-    const semua = [{ semua: "staff" }, { semua: "wali" }], md = T.slice(5), md5 = L.addDays(T, 5).slice(5);
+    const semua = [{ semua: "staff" }, { semua: "wali" }], md = T.slice(5);
     L.santriList().forEach(s => { const lh = s.lahir; if (!lh || String(lh).slice(5, 10) !== md) return;
       tambah(`ml:${s.id}:${T}`, "info", semua, `🎉 Hari ini milad ${s.nama}`, `Kelas ${s.kelas}${L.asramaById(s.asrama) ? ", Asrama " + L.asramaById(s.asrama).nama : ""}. Barakallahu fii umrik, semoga menjadi hafidz yang shalih dan bermanfaat.`, null); });
     const prof = S.data.profil || {};
     L.STAFF.forEach(g => { const lh = (prof[g.id] || {}).tglLahir || g.tglLahir || g.lahir; if (!lh) return; const m = String(lh).slice(5, 10), nm = g.nama;
-      if (m === md) tambah(`mg:${g.id}:${T}`, "info", semua, `🎉 Hari ini milad ${nm}`, `Barakallahu fii umrik, semoga senantiasa diberi kesehatan, keberkahan ilmu, dan keistiqamahan dalam mendidik.`, { s: "profilAkun", p: { jenis: "guru", id: g.id } });
-      else if (m === md5) tambah(`mg5:${g.id}:${T}`, "info", semua, `5 hari lagi milad ${nm}`, `Tanggal ${L.fmtTgl(L.addDays(T, 5), false)}. Siapkan doa dan ucapan terbaik.`, { s: "profilAkun", p: { jenis: "guru", id: g.id } }); });
+      if (m === md) tambah(`mg:${g.id}:${T}`, "info", semua, `🎉 Hari ini milad ${nm}`, `Barakallahu fii umrik, semoga senantiasa diberi kesehatan, keberkahan ilmu, dan keistiqamahan dalam mendidik.`, { s: "profilAkun", p: { jenis: "guru", id: g.id } }); });
   }
   return out;
 }
