@@ -858,3 +858,52 @@ html[data-tema=gelap] .kp-article-source,html[data-tema=gelap] .kp-article-body{
 html[data-tema=gelap] .kp-facts,html[data-tema=gelap] .kp-facts>div,html[data-tema=gelap] .kp-article-footer{border-color:#304338}
 @media(min-width:760px){.kp-article{left:50%;right:auto;width:min(100%,760px);transform:translateX(-50%);box-shadow:0 0 0 100vmax rgba(5,25,14,.42)}.kp-article-scroll{padding-left:42px;padding-right:42px}}
 @media(prefers-reduced-motion:reduce){.kp-article-scroll{scroll-behavior:auto}}
+
+
+/* Kabar Pondok — filter kategori dan poster Tasmi' mengikuti materi resmi Al Mu'awanah */
+.kp-filter-track{display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;padding:1px 1px 10px;margin:0 0 3px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:thin}
+.kp-filter{display:inline-flex;flex:none;align-items:center;gap:7px;min-height:38px;padding:7px 12px;border:1px solid #D8E6DD;border-radius:999px;background:#fff;color:#315443;font:inherit;font-size:12px;font-weight:750;white-space:nowrap;cursor:pointer;scroll-snap-align:start}
+.kp-filter span{display:inline-grid;min-width:19px;height:19px;place-items:center;padding:0 4px;border-radius:999px;background:#EDF4EF;color:#567261;font-size:10px;font-weight:850}
+.kp-filter.active{border-color:#0B5D3B;background:#0B5D3B;color:#fff;box-shadow:0 3px 9px rgba(11,93,59,.16)}
+.kp-filter.active span{background:rgba(255,255,255,.18);color:#fff}
+.kp-filter:focus-visible{outline:3px solid #DDB34C;outline-offset:2px}
+.kp-filter-archive{margin:0 0 14px}
+.kp-art-poster.tasmi{gap:5px;background:radial-gradient(ellipse at 50% 45%,#BCE9E8 0,#63C6CF 46%,#078D9A 100%);color:#073E50}
+.kp-art-poster.tasmi:before{width:88%;border-color:rgba(255,255,255,.38);border-radius:46% 46% 12px 12px;transform:rotate(0deg) scaleY(1.08)}
+.kp-art-poster.tasmi:after{width:66%;border-color:rgba(8,94,111,.24);border-radius:46% 46% 10px 10px;transform:rotate(0deg) scaleY(1.08)}
+.kp-art-poster.tasmi .kp-art-brand{font-size:8px;letter-spacing:.75px;color:#075B50;text-shadow:0 1px 0 rgba(255,255,255,.45)}
+.kp-art-poster.tasmi .kp-art-brand b{font-size:11px;letter-spacing:1.1px}
+.kp-art-arabic{position:relative;z-index:1;color:#064A51;font-family:"Noto Sans Arabic",serif;font-size:clamp(14px,3.8vw,22px);line-height:1.35}
+.kp-art-poster.tasmi>strong{color:#07566D;font-size:clamp(18px,5vw,29px);font-weight:950;letter-spacing:.35px;text-shadow:0 1px 0 rgba(255,255,255,.75),0 2px 0 rgba(255,255,255,.35)}
+.kp-art-poster.tasmi .kp-art-sub{color:#07566D;font-size:clamp(15px,4.2vw,23px);font-weight:950;letter-spacing:1px}
+.kp-art-poster.tasmi .kp-art-name{max-width:94%;padding:7px 15px;border:1px solid rgba(255,255,255,.6);background:#087C8A;color:#fff;font-family:Georgia,serif;font-size:clamp(13px,3.7vw,20px);font-weight:700;line-height:1.18;box-shadow:0 3px 8px rgba(0,65,79,.18)}
+.kp-art-poster.tasmi .kp-art-avatar{border-color:#E8C46D;box-shadow:0 4px 18px rgba(0,66,80,.22)}
+.kp-art-poster.tasmi .kp-art-date{color:#07566D;font-weight:800}
+.kp-art-poster.compact.tasmi{gap:3px;padding:8px 7px}
+.kp-art-poster.compact.tasmi .kp-art-brand{font-size:6px}
+.kp-art-poster.compact.tasmi .kp-art-brand b{font-size:8px}
+.kp-art-poster.compact.tasmi .kp-art-arabic{font-size:11px}
+.kp-art-poster.compact.tasmi .kp-art-avatar{width:48px!important;height:48px!important}
+.kp-art-poster.compact.tasmi>strong{font-size:13px}
+.kp-art-poster.compact.tasmi .kp-art-sub{font-size:11px}
+.kp-art-poster.compact.tasmi .kp-art-name{padding:4px 8px;font-size:10px}
+.kp-article-hero .kp-art-poster.tasmi{aspect-ratio:4/5}
+@media(prefers-reduced-motion:reduce){.kp-filter{scroll-behavior:auto}.kp-card{transition:none}}
+html[data-tema=gelap] .kp-filter{background:#173A2B;border-color:#315B46;color:#D9E9DE}
+html[data-tema=gelap] .kp-filter span{background:#244A37;color:#D9E9DE}
+html[data-tema=gelap] .kp-filter.active{background:#0B5D3B;border-color:#4D9870;color:#fff}
+
+
+.kp-more{display:flex;width:100%;min-height:44px;align-items:center;justify-content:center;margin:12px 0 4px;padding:10px 14px;border:1px solid #C9DCCF;border-radius:12px;background:#F5FAF6;color:#176B49;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.kp-more:focus-visible{outline:3px solid #DDB34C;outline-offset:2px}
+.kp-article-hero.tasmi{aspect-ratio:4/5;max-height:620px;margin-inline:auto}
+.kp-article-hero.tasmi>.kp-art-poster{min-height:100%}
+@media(max-width:360px){.kp-article-hero.tasmi{max-height:520px}}
+html[data-tema=gelap] .kp-more{background:#173A2B;border-color:#315B46;color:#D9E9DE}
+
+
+.kp-art-brand-row{position:relative;z-index:1;display:flex;width:100%;align-items:center;justify-content:center;gap:clamp(8px,3vw,20px);color:#075B50;font-size:clamp(6px,1.8vw,9px);font-weight:800;line-height:1.15;text-align:center}
+.kp-art-brand-row>span{display:flex;flex-direction:column;gap:2px;max-width:48%}
+.kp-art-brand-row b{font-size:clamp(8px,2.3vw,12px);letter-spacing:.35px}
+.kp-art-poster.compact .kp-art-brand-row{gap:5px;font-size:6px}
+.kp-art-poster.compact .kp-art-brand-row b{font-size:7px}

@@ -1,0 +1,54 @@
+# UX Contract — MuawanahKu / MuawanahQu
+
+## Scope
+
+This contract records the behavior introduced for Kabar Pondok and its connection to the existing notification and installable-web-app systems. It does not redefine unrelated operational modules.
+
+## Beranda placement
+
+- Staff Beranda: keep the existing summary/header first, then Menu, then Kabar Pondok. Never place Kabar Pondok above Menu.
+- Wali Beranda: preserve the existing child summary/header and place Kabar Pondok in the established content flow without replacing child-specific information.
+- Kabar cards scroll horizontally by touch and keyboard. Keep a visible partial next card and a separate "Lihat semua" archive action.
+
+## Public editorial categories
+
+- "Semua" includes all public Kabar Pondok items.
+- "Milad" includes santri and active staff only on the exact birthday date. Never publish a five-day-ahead birthday teaser.
+- "Tasmi' & Selesai Juz" includes only Tasmi' records with `jenis === "tasmi"` and `lulus === true`.
+- "Pengumuman Pondok" includes published, non-deleted announcements.
+- Only categories backed by real source records are shown as populated filters. Do not synthesize routine setoran, murojaah, ziyadah, manzil, attendance, or coaching activity as public news.
+- Cards open a full-screen article reading surface, not a small tooltip. The article includes a source, publication date, hero poster, content, and structured verified details where available.
+- Tasmi' detail may display the student name/photo, class, dormitory, halaqah, juz, examiner, current total memorization, score, and examiner note. Missing fields must be labeled as unavailable rather than fabricated.
+- Admin-authored announcements may include an HTTPS poster URL and an HTTPS destination URL. Unsafe schemes (javascript:, data:, file:) are rejected at display time.
+
+## Retention and performance
+
+- Public Tasmi' records and official announcements remain in their original source collections and are not copied into a second news collection.
+- Historical public items remain accessible in the archive; only Milad is generated for the current day because the birthday is a date-specific event.
+- The Beranda carousel renders at most eight latest items. The archive renders twenty rows at a time and offers a deliberate "Muat 20 kabar berikutnya" action.
+- No automatic deletion is performed as part of news expiry. Existing source records remain under their current retention policy.
+- Posters are referenced by URL when supplied. Do not duplicate image bytes into Firestore documents.
+
+## Privacy boundary
+
+- Kabar Pondok is for public, positive milestones and official information only.
+- Individual routine setoran, murojaah, ziyadah, manzil, attendance, and coaching records stay in their existing role-specific screens and notifications.
+- A public Tasmi' success is a verified milestone; its notification can be broadcast to registered staff and wali accounts. Do not broadcast routine activity.
+- This feature does not loosen Firestore rules or grant new access to source collections. Existing database authorization remains authoritative.
+
+## Push notifications and installability
+
+- Reuse the existing Firebase Cloud Messaging, push-token registration, service worker, VAPID setting, scheduled GitHub Actions sender, manifest, and app icons. Do not introduce a parallel push stack.
+- Public Tasmi' success is sent once to all staff and wali recipients, deduplicated by the existing notification log.
+- Birthday push notices are sent only on the exact day.
+- Routine and role-specific reminders retain their existing recipient rules.
+- Browser/OS permission is required. On iOS, the web app must be installed from Safari using Share → Add to Home Screen (iOS/iPadOS 16.4+ for web push). On Android, use Chrome's install/add-to-home-screen flow. The user must enable notifications on each device/account as needed.
+- The app icon and badge continue to use the existing PWA manifest and service worker assets. Do not claim push delivery until a real device test confirms it.
+
+## Accessibility and interaction
+
+- Category controls are real buttons with `aria-pressed`, visible focus, and touch-friendly height.
+- Horizontal scrolling uses native overflow and scroll snapping; it must not create page-wide horizontal overflow.
+- Respect `prefers-reduced-motion`.
+- Article reading surfaces must remain scrollable on narrow screens and respect safe-area insets.
+- Archive pagination must preserve the active category and avoid duplicate rows.

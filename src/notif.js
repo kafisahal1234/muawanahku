@@ -16,7 +16,7 @@ export const vapid = () => String(L.setelan().vapid || "").trim();
 
 export function kategori() {
   if (wali()) return [["harian", "Kabar harian ananda", "Setiap malam: kehadiran halaqah, setoran hafalan, murojaah"], ["izin", "Izin & kepulangan", "Saat ananda izin keluar dan saat sudah kembali ke pondok"],
-    ["tasmi", "Kabar gembira", "Lulus tasmi' dan milad ananda"], ["info", "Info pondok", "Pengumuman, libur, dan catatan penting dari pondok"], ["laporan", "Laporan perkembangan", "Laporan pekanan (Sabtu 10.00) dan bulanan"]];
+    ["tasmi", "Kabar Pondok", "Prestasi Tasmi' yang lulus, milad hari ini, dan berita resmi pondok"], ["info", "Info pondok", "Pengumuman, libur, dan catatan penting dari pondok"], ["laporan", "Laporan perkembangan", "Laporan pekanan (Sabtu 10.00) dan bulanan"]];
   const m = me() || { roles: [] }, r = m.roles || [], out = [];
   const hq = L.HALAQAH.some(h => h.guru === m.id), asr = L.ASRAMA.some(a => a.musyrif === m.id), mp = (m.ajar || []).length || L.jadwalAll().some(j => j.guru === m.id);
   if (hq) out.push(["hq", "Halaqah", "Absen saat sesi mulai, pengingat bila belum diabsen, santri yang belum setor ziyadah"]);
@@ -24,7 +24,7 @@ export function kategori() {
   if (asr) out.push(["mut", "Mutaba'ah", "Pengingat 20.30 dan sisa santri yang belum diisi (Senin–Jumat)"]);
   if (asr || r.some(x => ["wadir_kesantrian", "mudir"].includes(x))) out.push(["izin", "Kesantrian", "Izin baru, santri melewati batas izin, BAP baru"]);
   if (r.some(x => ["mudir", "wadir_tahfidz", "wadir_kurikulum", "wadir_kesantrian", "yayasan"].includes(x))) out.push(["rh", "Pantauan pimpinan", "Ringkasan harian 21.30, izin guru, santri lulus tasmi'"]);
-  out.push(["info", "Info terbaru", "Pengumuman pondok, libur besok, milad santri"], ["laporan", "Laporan terbit", "Laporan pekanan (Sabtu 10.00), bulanan, mid, semester"]);
+  out.push(["info", "Kabar Pondok", "Tasmi yang lulus, milad santri dan staf pada hari H, pengumuman resmi, dan libur pondok"], ["laporan", "Laporan terbit", "Laporan pekanan (Sabtu 10.00), bulanan, mid, semester"]);
   return out;
 }
 const katBawaan = () => Object.fromEntries(kategori().map(([k]) => [k, true]));
