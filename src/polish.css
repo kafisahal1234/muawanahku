@@ -945,3 +945,17 @@ html[data-tema=gelap] .kp-more{background:#173A2B;border-color:#315B46;color:#D9
 .home-menu-more{display:inline-flex;align-items:center;gap:5px;padding:7px 10px;border:1px solid #D8E8DE;border-radius:999px;background:#F2F8F4;color:#286746;font:inherit;font-size:12px;line-height:1.2;font-weight:600;cursor:pointer;white-space:nowrap}
 .home-menu-more:active{transform:scale(.98)}
 html[data-tema=gelap] .home-menu-more{border-color:#315B46;background:#173A2B;color:#D9EEE2}
+
+
+/* Foto santri pada editor Admin dan artikel Kabar Pondok. */
+.admin-student-photo{display:flex;align-items:center;gap:16px;padding:12px 0 16px}
+.admin-student-photo .foto-av{flex:none;border:3px solid #D7B65D;box-shadow:0 5px 16px rgba(15,76,48,.14)}
+.admin-student-photo>div{display:flex;min-width:0;flex-direction:column;gap:5px}
+.admin-student-photo b{color:var(--ink);font-size:14px}
+.admin-student-photo small{color:var(--mut);font-size:12px;line-height:1.5}
+.kp-article-hero{aspect-ratio:4/5;max-height:min(78vh,680px);border-radius:16px}
+.kp-article-hero>.kp-poster{object-fit:contain;background:#0B5D3B}
+.kp-article-hero .kp-art-avatar{width:clamp(148px,42vw,230px)!important;height:clamp(148px,42vw,230px)!important;border-width:5px}
+.kp-article-hero .kp-art-name{font-size:clamp(19px,5vw,30px)}
+.kp-media .kp-art-avatar{width:76px!important;height:76px!important}
+@media(min-width:760px){.kp-article-hero{max-width:640px;margin-inline:auto}}
