@@ -417,7 +417,7 @@ export function Beranda() {
       <div class="sum"><${Summary} st=${st} /></div></${HomeTop}>
     <div class="wrap">
     <${KartuLaporan} />
-    <${Card} title="Menu" right=${tiles.length > 8 ? html`<button type="button" class="home-menu-more" onClick=${() => setMenuSemua(v => !v)}>${menuSemua ? "Ringkas" : "Lihat semua"} <${Icon} n=${menuSemua ? "up" : "right"} s=${14} /></button>` : null}><div class="tiles">${tampilMenu.map(t => html`<${Tile} icon=${t.icon} label=${t.label} color=${t.color} badge=${t.badge} onClick=${() => bukaMenu(t)} />`)}</div></${Card}>
+    <${Card} title="Menu" right=${tiles.length > 8 ? html`<button type="button" class="home-menu-more" onClick=${() => setMenuSemua(v => !v)}>${menuSemua ? "Ringkas" : "Lihat semua"}</button>` : null}><div class="tiles">${tampilMenu.map(t => html`<${Tile} icon=${t.icon} label=${t.label} color=${t.color} badge=${t.badge} onClick=${() => bukaMenu(t)} />`)}</div></${Card}>
     <${KabarPondok} />
     <${InfoLibur} />
     <${AjakNotif} />
