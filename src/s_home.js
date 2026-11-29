@@ -239,37 +239,29 @@ function InfoLibur() {
 }
 // Aktivitas terbaru di Beranda: hanya menampilkan catatan yang benar-benar tersimpan dan lulus.
 function KabarAktivitas({ santriId } = {}) {
-  const st = santriId ? null : me(), roles = st ? st.roles || [] : [];
-  const semuaAkses = roles.some(r => ["admin", "yayasan", "wadir_tahfidz", "wadir_kurikulum", "wadir_kesantrian"].includes(r));
-  const mudir = st ? L.mudirPondok(st) : null;
-  const hq = st ? L.halaqahOf(st.id) : null, asr = st ? L.asramaOf(st.id) : null;
-  const terlihat = santriId ? [L.santriById(santriId)].filter(Boolean)
-    : semuaAkses ? L.santriList()
-    : mudir ? L.santriList().filter(s => mudir.includes(L.pondokOfSantri(s)))
-    : hq ? L.santriHalaqah(hq.id)
-    : asr ? L.santriAsrama(asr.id) : [];
-  const santri = terlihat;
+  const st = santriId ? null : me();
+  // Gunakan satu sumber otorisasi yang sama dengan modul lain; jangan menyusun ulang hak akses di Beranda.
+  const santri = santriId ? [L.santriById(santriId)].filter(Boolean) : (st ? L.santriScope(st) : []);
   const idTerlihat = new Set(santri.map(s => s.id));
   const namaSantri = id => (santri.find(s => s.id === id) || {}).nama || "Santri";
   const setoran = all("setoran").filter(r => idTerlihat.has(r.santri) && r.lulus === true && ["ziyadah", "murojaah", "tasmi", "manzil"].includes(r.jenis))
     .map(r => {
-      const nama = namaSantri(r.santri), waktu = Number(r.ts) || new Date((r.tanggal || L.today()) + "T12:00:00").getTime();
-      const jenis = r.jenis;
-      const judul = jenis === "tasmi" ? `Lulus tasmi' Juz ${r.juz}` : jenis === "ziyadah" ? "Setoran ziyadah berhasil" : jenis === "murojaah" ? "Murojaah selesai" : "Manzil dinyatakan lulus";
-      const detail = jenis === "ziyadah" ? `${r.baris || 0} baris · Juz ${r.juz}` : jenis === "murojaah" ? `Juz ${r.juz} · halaman ${r.halDari || 1}–${r.halSampai || "?"}` : `Juz ${r.juz} · ${r.penguji ? "Penguji " + r.penguji : "Tahfidz"}`;
-      return { id: r.id, nama, judul, detail, waktu, ikon: jenis === "tasmi" ? "award" : "bookopen", warna: jenis === "tasmi" ? "emas" : "hijau", sid: r.santri };
+      const waktu = Number(r.ts) || new Date((r.tanggal || L.today()) + "T12:00:00").getTime();
+      const judul = r.jenis === "tasmi" ? `Lulus tasmi' Juz ${r.juz}` : r.jenis === "ziyadah" ? "Setoran ziyadah berhasil" : r.jenis === "murojaah" ? "Murojaah selesai" : "Manzil dinyatakan lulus";
+      const detail = r.jenis === "ziyadah" ? `${r.baris || 0} baris · Juz ${r.juz}` : r.jenis === "murojaah" ? `Juz ${r.juz} · halaman ${r.halDari || 1}–${r.halSampai || "?"}` : `Juz ${r.juz} · ${r.penguji ? "Penguji " + r.penguji : "Tahfidz"}`;
+      return { id: r.id, nama: namaSantri(r.santri), judul, detail, waktu, ikon: r.jenis === "tasmi" ? "award" : "bookopen", warna: r.jenis === "tasmi" ? "emas" : "hijau", sid: r.santri };
     });
-  const pengumuman = all("pengumuman").filter(p => p.judul).map(p => ({
-    id: "p-" + p.id, nama: "Informasi pondok", judul: p.judul, detail: "Pengumuman resmi", waktu: Number(p.ts) || 0, ikon: "megaphone", warna: "biru", pengumuman: true
+  const pengumuman = all("pengumuman").filter(p => p.judul && p.ts && Date.now() - Number(p.ts) < 30 * 864e5).map(p => ({
+    id: "p-" + p.id, nama: "Informasi pondok", judul: p.judul, detail: "Pengumuman resmi", waktu: Number(p.ts), ikon: "megaphone", warna: "biru", pengumuman: true
   }));
   const items = [...setoran, ...pengumuman].sort((a, b) => b.waktu - a.waktu).slice(0, 5);
   return html`<section class="ak-card" aria-label="Kabar dan aktivitas terbaru">
     <header class="ak-head"><span><small>KABAR PESANTREN</small><b>Aktivitas terbaru</b></span><span class="ak-live"><i></i>Terbarui</span></header>
     ${items.length ? html`<div class="ak-list">${items.map(x => html`<button type="button" class="ak-item" onClick=${() => x.pengumuman ? nav.go("pengumuman") : nav.go("santri", { sid: x.sid })}>
       <span class=${"ak-ic " + x.warna}><${Icon} n=${x.ikon} s=${19} /></span>
-      <span class="ak-copy"><b>${x.judul}</b><small>${x.nama} · ${x.detail}</small><em>${x.waktu ? L.fmtTgl(L.ymd(new Date(x.waktu))) + " · " + L.fmtJam(x.waktu) : "Informasi pondok"}</em></span>
+      <span class="ak-copy"><b>${x.judul}</b><small>${x.nama} · ${x.detail}</small><em>${L.fmtTgl(L.ymd(new Date(x.waktu))) + " · " + L.fmtJam(x.waktu)}</em></span>
       <${Icon} n="right" s=${17} c="#9AB0A5" />
-    </button>` )}</div>` : html`<div class="ak-empty"><${Icon} n="activity" s=${22} /><span><b>Aktivitas pesantren akan tampil di sini</b><small>Kabar muncul otomatis setelah setoran lulus atau pengumuman diterbitkan.</small></span></div>`}
+    </button>` )}</div>` : html`<div class="ak-empty"><${Icon} n="bookopen" s=${22} /><span><b>Aktivitas pesantren akan tampil di sini</b><small>Kabar muncul otomatis setelah setoran dinyatakan lulus atau pengumuman diterbitkan.</small></span></div>`}
   </section>`;
 }
 
