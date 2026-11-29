@@ -237,6 +237,34 @@ function InfoLibur() {
   if (!baris.length) return null;
   return html`<div class="info-libur">${baris.slice(0, 3).map(([k, l]) => html`<div class="il-row"><span class="il-ic"><${Icon} n="calendar" s=${17} /></span><span class="il-t"><small>${k} · ${l.nama}</small><b>${teks(l)}</b></span></div>`)}</div>`;
 }
+// Aktivitas terbaru di Beranda: hanya menampilkan catatan yang benar-benar tersimpan dan lulus.
+function KabarAktivitas({ santriId } = {}) {
+  const st = santriId ? null : me();
+  // Gunakan satu sumber otorisasi yang sama dengan modul lain; jangan menyusun ulang hak akses di Beranda.
+  const santri = santriId ? [L.santriById(santriId)].filter(Boolean) : (st ? L.santriScope(st) : []);
+  const idTerlihat = new Set(santri.map(s => s.id));
+  const namaSantri = id => (santri.find(s => s.id === id) || {}).nama || "Santri";
+  const setoran = all("setoran").filter(r => idTerlihat.has(r.santri) && r.lulus === true && ["ziyadah", "murojaah", "tasmi", "manzil"].includes(r.jenis))
+    .map(r => {
+      const waktu = Number(r.ts) || new Date((r.tanggal || L.today()) + "T12:00:00").getTime();
+      const judul = r.jenis === "tasmi" ? `Lulus tasmi' Juz ${r.juz}` : r.jenis === "ziyadah" ? "Setoran ziyadah berhasil" : r.jenis === "murojaah" ? "Murojaah selesai" : "Manzil dinyatakan lulus";
+      const detail = r.jenis === "ziyadah" ? `${r.baris || 0} baris · Juz ${r.juz}` : r.jenis === "murojaah" ? `Juz ${r.juz} · halaman ${r.halDari || 1}–${r.halSampai || "?"}` : `Juz ${r.juz} · ${r.penguji ? "Penguji " + r.penguji : "Tahfidz"}`;
+      return { id: r.id, nama: namaSantri(r.santri), judul, detail, waktu, ikon: r.jenis === "tasmi" ? "award" : "bookopen", warna: r.jenis === "tasmi" ? "emas" : "hijau", sid: r.santri };
+    });
+  const pengumuman = all("pengumuman").filter(p => p.judul && p.ts && Date.now() - Number(p.ts) < 30 * 864e5).map(p => ({
+    id: "p-" + p.id, nama: "Informasi pondok", judul: p.judul, detail: "Pengumuman resmi", waktu: Number(p.ts), ikon: "megaphone", warna: "biru", pengumuman: true
+  }));
+  const items = [...setoran, ...pengumuman].sort((a, b) => b.waktu - a.waktu).slice(0, 5);
+  return html`<section class="ak-card" aria-label="Kabar dan aktivitas terbaru">
+    <header class="ak-head"><span><small>KABAR PESANTREN</small><b>Aktivitas terbaru</b></span><span class="ak-live"><i></i>Terbarui</span></header>
+    ${items.length ? html`<div class="ak-list">${items.map(x => html`<button type="button" class="ak-item" onClick=${() => x.pengumuman ? nav.go("pengumuman") : santriId ? nav.go("waliAnanda") : nav.go("santri", { sid: x.sid })}>
+      <span class=${"ak-ic " + x.warna}><${Icon} n=${x.ikon} s=${19} /></span>
+      <span class="ak-copy"><b>${x.judul}</b><small>${x.nama} · ${x.detail}</small><em>${L.fmtTgl(L.ymd(new Date(x.waktu))) + " · " + L.fmtJam(x.waktu)}</em></span>
+      <${Icon} n="right" s=${17} c="#9AB0A5" />
+    </button>` )}</div>` : html`<div class="ak-empty"><${Icon} n="bookopen" s=${22} /><span><b>Aktivitas pesantren akan tampil di sini</b><small>Kabar muncul otomatis setelah setoran dinyatakan lulus atau pengumuman diterbitkan.</small></span></div>`}
+  </section>`;
+}
+
 export function Beranda() {
   useApp();
   const st = me(), diNav = new Set(tabStaf(st).map(x => x[0])), TAB_MENU = { Tim: "tim", Kalender: "kalender", "Daftar Akun": "daftarAkun", "Data Master": "dataMaster" };
@@ -247,6 +275,7 @@ export function Beranda() {
     <div class="wrap">
     ${strip ? html`<button class="strip" onClick=${strip.go}><span class="strip-ic" style=${`background:${WARNA[strip.w][2]}`}><${Ikon} n=${strip.ic} warna=${strip.w} s=${28} /></span><span class="strip-t"><b>${strip.t}</b><small>${strip.s}</small></span><span class="strip-go">Lihat <${Icon} n="right" s=${16} w=${2.4} /></span></button>` : null}
     <${InfoLibur} /><${InfoMilad} />
+    <${KabarAktivitas} />
     <${AjakNotif} />
     <${KartuLaporan} />
     <${Card} title="Menu"><div class="tiles">${tiles.map(t => html`<${Tile} icon=${t.icon} label=${t.label} color=${t.color} badge=${t.badge} onClick=${t.go} />`)}</div></${Card}>
@@ -368,6 +397,7 @@ export function WaliBeranda() {
     <div class="wrap wl-wrap">
       <${WL.KabarHariIni} s=${s} />
       <${InfoLibur} /><${InfoMilad} />
+      <${KabarAktivitas} santriId=${s.id} />
       <${AjakNotif} />
       <${KartuLaporan} />
       ${peng ? html`<button type="button" class="wl-peng" onClick=${() => nav.go("pengumuman")}><span class="wl-ic emas"><${Icon} n="megaphone" s=${18} /></span><span class="wl-kt"><small>Pengumuman pondok · ${L.fmtTgl(L.ymd(new Date(peng.ts)))}</small><b>${peng.judul || "Pengumuman"}</b></span><${Icon} n="right" s=${18} /></button>` : null}
