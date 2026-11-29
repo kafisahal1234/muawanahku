@@ -907,3 +907,35 @@ html[data-tema=gelap] .kp-more{background:#173A2B;border-color:#315B46;color:#D9
 .kp-art-brand-row b{font-size:clamp(8px,2.3vw,12px);letter-spacing:.35px}
 .kp-art-poster.compact .kp-art-brand-row{gap:5px;font-size:6px}
 .kp-art-poster.compact .kp-art-brand-row b{font-size:7px}
+
+/* Tasmi' — poster digital mengikuti komposisi poster resmi pondok */
+.kp-art-poster.tasmi{justify-content:flex-start;gap:0;padding:clamp(12px,3vw,24px) clamp(12px,4vw,26px) 14px;background:radial-gradient(ellipse at 50% 76%,rgba(239,240,169,.75),transparent 39%),linear-gradient(160deg,#C9EFF0 0%,#69C8D0 35%,#159EAE 72%,#07858E 100%);color:#064B54}
+.kp-art-poster.tasmi:before{z-index:0;top:31%;width:88%;height:52%;aspect-ratio:auto;border:2px solid rgba(255,255,255,.32);border-bottom:0;border-radius:48% 48% 0 0;transform:none}
+.kp-art-poster.tasmi:after{z-index:0;top:36%;width:70%;height:47%;aspect-ratio:auto;border:1px solid rgba(7,102,111,.2);border-bottom:0;border-radius:48% 48% 0 0;transform:none}
+.kp-art-poster.tasmi .kp-art-brand-row{flex:none;gap:clamp(12px,4vw,28px);margin:0 auto 8px;color:#075B50;order:0}
+.kp-art-poster.tasmi .kp-art-arabic{flex:none;margin:2px 0 0;color:#07535B;font-size:clamp(16px,4vw,25px);line-height:1.7;order:1}
+.kp-art-poster.tasmi .kp-art-ribbon{top:clamp(95px,23%,150px);left:4%;padding:6px 12px;border-radius:9px;background:#EACB72;color:#174A4C;font-size:clamp(8px,2vw,12px)}
+.kp-art-poster.tasmi>strong{flex:none;order:3;margin:4px 0 0;color:#07536B;font-size:clamp(22px,6vw,40px);font-weight:950;line-height:1.03;letter-spacing:.4px;text-shadow:0 2px 0 rgba(255,255,255,.85),0 4px 4px rgba(0,65,69,.22)}
+.kp-art-poster.tasmi .kp-art-avatar{order:4;flex:1 1 auto;width:auto!important;height:36%!important;max-width:76%;min-height:110px;border:0;border-radius:0;background:transparent;box-shadow:none;object-fit:contain;object-position:center bottom}
+.kp-art-poster.tasmi .kp-art-name{order:5;flex:none;max-width:92%;margin:0;padding:7px 16px;background:#087F91;color:#fff;font-family:Georgia,serif;font-size:clamp(13px,3.6vw,21px);font-weight:600;line-height:1.15}
+.kp-art-poster.tasmi .kp-art-sub{order:2;max-width:92%;margin:3px auto 2px;color:#07536B;font-size:clamp(21px,5.5vw,36px);font-weight:950;line-height:1.02;letter-spacing:.5px;text-shadow:0 2px 0 rgba(255,255,255,.85),0 4px 4px rgba(0,65,69,.2)}
+.kp-art-poster.tasmi .kp-art-date{order:6;flex:none;margin-top:4px;color:#07535B;font-size:8px}
+.kp-art-poster.compact.tasmi{padding:8px 7px 6px}
+.kp-art-poster.compact.tasmi .kp-art-brand-row{gap:5px;margin-bottom:2px}
+.kp-art-poster.compact.tasmi .kp-art-brand-row b{font-size:6px}
+.kp-art-poster.compact.tasmi .kp-art-arabic{font-size:10px;margin:0}
+.kp-art-poster.compact.tasmi .kp-art-ribbon{top:22%;left:4%;padding:4px 6px;font-size:6px}
+.kp-art-poster.compact.tasmi>strong{font-size:17px;margin:2px 0 4px}
+.kp-art-poster.compact.tasmi .kp-art-sub{font-size:17px;margin:1px auto}
+.kp-art-poster.compact.tasmi .kp-art-avatar{min-height:45px;max-width:80%;height:34%!important}
+.kp-art-poster.compact.tasmi .kp-art-name{padding:4px 7px;font-size:9px}
+.kp-art-poster.compact.tasmi .kp-art-sub{font-size:6px;margin:4px auto 1px}
+.kp-article{left:0;right:0;top:0;bottom:0;width:100vw;height:100dvh;min-height:100vh;max-height:none;transform:none;border-radius:0;box-shadow:none}
+.kp-article-top{padding-top:env(safe-area-inset-top)}
+.kp-article-scroll{padding-bottom:calc(34px + env(safe-area-inset-bottom))}
+.kp-article-hero.tasmi{width:min(100%,560px);height:auto;aspect-ratio:4/5;max-height:none;border-radius:16px}
+.kp-article-hero.tasmi>.kp-art-poster{height:100%;min-height:0}
+@media(min-width:760px){.kp-article{left:0;right:0;width:100vw;max-width:none;transform:none;box-shadow:none}.kp-article-scroll{padding-left:max(24px,calc((100vw - 760px)/2));padding-right:max(24px,calc((100vw - 760px)/2))}}
+
+.kp-art-poster.tasmi .kp-art-avatar{display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
+.kp-art-poster.tasmi .kp-art-avatar img{display:block;width:100%;height:100%;object-fit:contain;object-position:center bottom;border-radius:0}
