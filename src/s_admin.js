@@ -58,7 +58,7 @@ function EditSantri({ e, onClose }) {
   });
   const pilihFoto = async ev => {
     const file = ev.currentTarget.files && ev.currentTarget.files[0]; if (!file) return;
-    if (!/^image\\/(jpeg|png|webp)$/i.test(file.type)) { toast("Pilih foto JPG, PNG, atau WebP.", "err"); ev.currentTarget.value = ""; return; }
+    if (!/^image\/(jpeg|png|webp)$/i.test(file.type)) { toast("Pilih foto JPG, PNG, atau WebP.", "err"); ev.currentTarget.value = ""; return; }
     if (file.size > 8 * 1024 * 1024) { toast("Ukuran foto maksimal 8 MB.", "err"); ev.currentTarget.value = ""; return; }
     setFotoBusy(true); try { setFotoBaru(await fotoPersegi(file, 640)); } catch (_) { toast("Foto gagal diproses. Coba foto lain.", "err"); } finally { setFotoBusy(false); }
   };
@@ -70,7 +70,7 @@ function EditSantri({ e, onClose }) {
     const id = e.baru ? uid("s") : e.id;
     const asalLama = e.baru ? null : L.HALAQAH.find(h => h.guru === (L.asramaById(e.asrama) || {}).musyrif), asalBaru = L.HALAQAH.find(h => h.guru === (L.asramaById(f.asrama) || {}).musyrif);
     const hq = f.halaqah && !(asalLama && f.halaqah === asalLama.id && f.asrama !== e.asrama) ? f.halaqah : asalBaru ? asalBaru.id : null;
-    const bio = { hpWali: String(f.hpWali || "").replace(/[^\\d]/g, ""), ayah: String(f.ayah || "").trim(), ibu: String(f.ibu || "").trim() };
+    const bio = { hpWali: String(f.hpWali || "").replace(/[^\d]/g, ""), ayah: String(f.ayah || "").trim(), ibu: String(f.ibu || "").trim() };
     const base = { nama: f.nama.trim(), kelas: f.kelas || e.kelas || "", asrama: f.asrama || e.asrama || "", halaqah: hq || undefined, nis: (f.nis || "").trim(), ...bio, ...(f.lahir ? { lahir: f.lahir } : {}) };
     base.panggilan = panggilan;
     if (e.baru) base.wali = (L.hurufKode(panggilan) || "santri") + Math.floor(10 + Math.random() * 89);
