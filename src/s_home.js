@@ -270,7 +270,7 @@ function KabarPondok() {
   const [pilih, setPilih] = useState(null), [semua, setSemua] = useState(false), [kategoriAktif, setKategoriAktif] = useState("semua"), [batasArsip, setBatasArsip] = useState(20);
   const T = L.today();
   const fotoAnggota = (kind, id) => kind === "santri" ? fotoSantri(id) : fotoUser({ kind: "staff", id });
-  const amanUrl = v => { const u = String(v || "").trim(); return u.startsWith("https://") || u.startsWith("http://") ? u : ""; };
+  const amanUrl = v => { const u = String(v || "").trim(); return u.startsWith("https://") ? u : ""; };
   const items = [], santri = L.santriList(), byId = new Map(santri.map(x => [x.id, x]));
 
   all("setoran").filter(r => r.jenis === "tasmi" && r.lulus === true && byId.has(r.santri)).forEach(r => {
