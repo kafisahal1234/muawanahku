@@ -24,7 +24,7 @@ export function kategori() {
   if (asr) out.push(["mut", "Mutaba'ah", "Pengingat 20.30 dan sisa santri yang belum diisi (Senin–Jumat)"]);
   if (asr || r.some(x => ["wadir_kesantrian", "mudir"].includes(x))) out.push(["izin", "Kesantrian", "Izin baru, santri melewati batas izin, BAP baru"]);
   if (r.some(x => ["mudir", "wadir_tahfidz", "wadir_kurikulum", "wadir_kesantrian", "yayasan"].includes(x))) out.push(["rh", "Pantauan pimpinan", "Ringkasan harian 21.30, izin guru, santri lulus tasmi'"]);
-  out.push(["info", "Info terbaru", "Pengumuman pondok, libur besok, milad santri"], ["laporan", "Laporan terbit", "Laporan pekanan (Sabtu 10.00), bulanan, mid, semester"]);
+  out.push(["info", "Kabar Pondok", "Tasmi yang lulus, milad santri dan staf pada hari H, pengumuman resmi, dan libur pondok"], ["laporan", "Laporan terbit", "Laporan pekanan (Sabtu 10.00), bulanan, mid, semester"]);
   return out;
 }
 const katBawaan = () => Object.fromEntries(kategori().map(([k]) => [k, true]));
