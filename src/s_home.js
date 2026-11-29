@@ -311,7 +311,7 @@ function KabarPondok() {
     { id: "milad", label: "Milad", jumlah: items.filter(x => x.tipe === "milad").length },
     { id: "tasmi", label: "Tasmi' & Selesai Juz", jumlah: items.filter(x => x.tipe === "tasmi").length },
     { id: "pengumuman", label: "Pengumuman Pondok", jumlah: items.filter(x => x.tipe === "pengumuman").length }
-  ].filter((x, i) => i === 0 || x.jumlah > 0);
+  ];
   const hasil = kategoriAktif === "semua" ? items : items.filter(x => x.tipe === kategoriAktif);
   const tampil = hasil.slice(0, 8);
   const poster = (x, kecil = false) => x.poster
