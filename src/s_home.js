@@ -318,7 +318,7 @@ function KabarPondok() {
     ? html`<img class="kp-poster" src=${x.poster} alt=${"Poster " + x.judul} loading="lazy" />`
     : html`<div class=${"kp-art-poster " + x.tipe + (kecil ? " compact" : "")}>
         <span class="kp-art-orn" aria-hidden="true"></span>
-        <span class="kp-art-brand">${x.tipe === "tasmi" ? "YAYASAN WAKAF HARTATI SUYOKO" : "KAMPUNG QUR'AN"} <b>AL MU'AWANAH</b></span>
+        ${x.tipe === "tasmi" ? html`<span class="kp-art-brand-row"><span>YAYASAN WAKAF<b>HARTATI SUYOKO</b></span><span>KAMPUNG QUR'AN<b>AL MU'AWANAH</b></span></span>` : html`<span class="kp-art-brand">KAMPUNG QUR'AN <b>AL MU'AWANAH</b></span>`}
         ${x.tipe === "tasmi" ? html`<span class="kp-art-arabic">الحمد لله رب العالمين</span>` : null}
         <span class="kp-art-ribbon">${x.label}</span>
         ${x.foto ? html`<${FotoAv} src=${x.foto} nama=${x.nama} size=${kecil ? 58 : 100} cls="kp-art-avatar" />` : html`<span class="kp-art-mark"><${Icon} n=${x.tipe === "milad" ? "gift" : x.tipe === "pengumuman" ? "megaphone" : "award"} s=${kecil ? 25 : 42} /></span>`}
