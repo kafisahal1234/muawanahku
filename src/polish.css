@@ -900,3 +900,10 @@ html[data-tema=gelap] .kp-filter.active{background:#0B5D3B;border-color:#4D9870;
 .kp-article-hero.tasmi>.kp-art-poster{min-height:100%}
 @media(max-width:360px){.kp-article-hero.tasmi{max-height:520px}}
 html[data-tema=gelap] .kp-more{background:#173A2B;border-color:#315B46;color:#D9E9DE}
+
+
+.kp-art-brand-row{position:relative;z-index:1;display:flex;width:100%;align-items:center;justify-content:center;gap:clamp(8px,3vw,20px);color:#075B50;font-size:clamp(6px,1.8vw,9px);font-weight:800;line-height:1.15;text-align:center}
+.kp-art-brand-row>span{display:flex;flex-direction:column;gap:2px;max-width:48%}
+.kp-art-brand-row b{font-size:clamp(8px,2.3vw,12px);letter-spacing:.35px}
+.kp-art-poster.compact .kp-art-brand-row{gap:5px;font-size:6px}
+.kp-art-poster.compact .kp-art-brand-row b{font-size:7px}
