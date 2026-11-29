@@ -162,18 +162,20 @@ export function KelasAdmin() {
 export function Pengumuman() {
   useApp();
   const can = has("admin") || has("mudir");
-  const [f, setF] = useState({ judul: "", isi: "", lampiran: "" }); const [ask, setAsk] = useState(null);
+  const [f, setF] = useState({ judul: "", isi: "", lampiran: "", link: "", poster: "" }); const [ask, setAsk] = useState(null);
   const l = all("pengumuman").sort((a, b) => b.ts - a.ts);
   const [aiBusy, aiRun] = useAIRun();
   const rapikan = () => aiRun(async () => {
     const j = await tanyaAI({ sistem: SISTEM_DASAR, json: true, teks: `Rapikan pengumuman pondok berikut agar jelas, sopan, dan mudah dibaca ustadz serta wali santri. Pertahankan semua fakta (tanggal, jam, tempat, nama) persis; jangan menambah fakta baru. Boleh memakai butir "- " untuk rincian. Awali isi dengan salam bila cocok. Judul maksimal 70 karakter.\nJudul: ${f.judul}\nIsi/poin: ${f.isi}\nJawab JSON: {"judul":"","isi":""}` });
     setF({ ...f, judul: (j.judul || f.judul).slice(0, 90), isi: j.isi || f.isi }); toast("Pengumuman dirapikan. Periksa sebelum dikirim.");
   });
-  const save = async () => { if (await put("pengumuman", uid("p"), { ...f, oleh: me() ? me().id : "", ts: Date.now() })) { toast("Pengumuman terkirim ke semua akun"); setF({ judul: "", isi: "", lampiran: "" }); } };
+  const save = async () => { if (await put("pengumuman", uid("p"), { ...f, oleh: me() ? me().id : "", ts: Date.now() })) { toast("Pengumuman terkirim ke semua akun"); setF({ judul: "", isi: "", lampiran: "", link: "", poster: "" }); } };
   return html`<${SubHeader} title="Pengumuman" sub=${can ? "Tampil di semua akun" : "Dari Admin dan Mudir"} />
     <div class="wrap">${can ? html`<${Card} title="Buat pengumuman"><${Field} label="Judul"><input class="in" value=${f.judul} onInput=${e => setF({ ...f, judul: e.target.value })} placeholder="Misal: Jadwal perpulangan akhir semester" /></${Field}>
       <${Field} label="Isi"><textarea class="in" style="min-height:110px" value=${f.isi} placeholder="Boleh tulis poin-poinnya saja, lalu rapikan dengan AI" onInput=${e => setF({ ...f, isi: e.target.value })}></textarea></${Field}>
       <${AiBtn} kecil label="Rapikan dengan AI" busy=${aiBusy} onClick=${() => (f.judul.trim() || f.isi.trim() ? rapikan() : toast("Tulis judul atau poin isinya dulu", "err"))} />
+      <${Field} label="Tautan informasi (opsional)" hint="Tempel tautan pendaftaran, dokumen, atau halaman resmi."><input class="in" type="url" value=${f.link} placeholder="https://..." onInput=${e => setF({ ...f, link: e.target.value })} /></${Field}>
+      <${Field} label="URL poster/gambar (opsional)" hint="Gunakan tautan gambar HTTPS yang dapat dibuka publik."><input class="in" type="url" value=${f.poster} placeholder="https://..." onInput=${e => setF({ ...f, poster: e.target.value })} /></${Field}>
       <${Field} label="Lampiran PDF (nama file saja di demo)"><input type="file" accept="application/pdf" class="in" onChange=${e => setF({ ...f, lampiran: e.target.files[0] ? e.target.files[0].name : "" })} /></${Field}>
       <${Btn} disabled=${!f.judul.trim()} onClick=${save} icon="megaphone">Kirim pengumuman</${Btn}></${Card}>` : null}
     <${Section} t="Semua pengumuman" /><${Card}>${l.length ? html`<div class="list">${l.map(p => html`<div class="row" style="align-items:flex-start"><span class="row-ic"><${Icon} n="megaphone" s=${18} /></span><span class="row-t"><b style="white-space:normal">${p.judul}</b>
