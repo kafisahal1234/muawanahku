@@ -321,6 +321,11 @@ function KabarPondok() {
   });
 
   if (new Date(T + "T12:00:00").getDay() === 5) items.push({ id: "kahfi-" + T, tipe: "pengingat", label: "PENGINGAT JUMAT", judul: "Jangan lupa membaca Surah Al-Kahfi", nama: "Pengingat ibadah", isi: "Hari Jumat adalah kesempatan memperbanyak amal saleh. Luangkan waktu membaca Surah Al-Kahfi dan memperbanyak shalawat kepada Nabi Muhammad ﷺ.", detail: "Pengingat setiap hari Jumat", waktu: new Date(T + "T06:00:00").getTime() });
+  // Mulai feed bersih: kabar percobaan yang sudah ada sebelum tanggal ini tidak ditampilkan.
+  // Data sumber (setoran, profil, dan pengumuman) tidak dihapus.
+  const mulaiKabarBersih = new Date("2026-11-29T13:00:00+07:00").getTime();
+  const kabarBaru = items.filter(x => Number(x.waktu) >= mulaiKabarBersih);
+  items.splice(0, items.length, ...kabarBaru);
   items.sort((a, b) => b.waktu - a.waktu);
   const kategoriBerita = [
     { id: "semua", label: "Semua", jumlah: items.length },
@@ -344,7 +349,7 @@ function KabarPondok() {
         ${x.tipe === "tasmi" ? html`<span class="kp-art-brand-row"><span>YAYASAN WAKAF<b>HARTATI SUYOKO</b></span><span>KAMPUNG QUR'AN<b>AL MU'AWANAH</b></span></span>` : html`<span class="kp-art-brand">KAMPUNG QUR'AN <b>AL MU'AWANAH</b></span>`}
         ${x.tipe === "tasmi" ? html`<span class="kp-art-arabic">الحمد لله رب العالمين</span>` : null}
         <span class="kp-art-ribbon">${x.label}</span>
-        ${x.foto ? html`<${FotoAv} src=${x.foto} nama=${x.nama} size=${kecil ? 58 : 100} cls="kp-art-avatar" />` : html`<span class="kp-art-mark"><${Icon} n=${x.tipe === "milad" ? "gift" : x.tipe === "pengumuman" ? "megaphone" : "award"} s=${kecil ? 25 : 42} /></span>`}
+        ${x.foto ? html`<${FotoAv} src=${x.foto} nama=${x.nama} size=${kecil ? 76 : 184} cls="kp-art-avatar" />` : html`<span class="kp-art-mark"><${Icon} n=${x.tipe === "milad" ? "gift" : x.tipe === "pengumuman" ? "megaphone" : "award"} s=${kecil ? 25 : 42} /></span>`}
         <b class="kp-art-name">${x.nama || "Keluarga Besar Al Muawanah"}</b>
         <strong>${x.tipe === "tasmi" ? "SELAMAT TASMI" : x.tipe === "khatam" ? "JUZ SELESAI" : x.tipe === "milad" ? "SELAMAT MILAD" : x.tipe === "pengingat" ? "PENGINGAT" : "KABAR PONDOK"}</strong>
         <span class="kp-art-sub">${x.tipe === "tasmi" || x.tipe === "khatam" ? "JUZ " + x.juz : x.tipe === "milad" ? "Barakallah fii umrik" : x.judul}</span>
