@@ -209,6 +209,8 @@ function tglHijriah() {
         day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Jakarta"
       }).format(d);
     }
+    // Beberapa browser sudah menyertakan penanda era H; pastikan hanya satu.
+    h = h.replace(/(?:\s*H)+$/i, "").trim();
     const hari = L.HARI_ID[L.parseYmd(tgl).getDay()];
     return hari + ", " + h + " H";
   } catch (e) { return ""; }
