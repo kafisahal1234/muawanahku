@@ -197,23 +197,31 @@ function tasksFor(st) {
 
 // tanggal hari ini + Hijriah (kalender Ummul Qura bawaan HP), mis. "Jumat, 17 Jumadilakhir 1448 H"
 function tglHijriah() {
-  // Seluruh akun memakai tanggal kalender Indonesia (WIB), bukan zona waktu perangkat.
-  const tgl = L.today(), d = new Date();
-  try {
-    const fmt = new Intl.DateTimeFormat("id-ID-u-ca-islamic-umalqura", {
-      day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Jakarta"
-    });
-    let h = fmt.format(d);
-    if (fmt.resolvedOptions().calendar !== "islamic-umalqura") {
-      h = new Intl.DateTimeFormat("id-ID-u-ca-islamic", {
+  // Kalender Hijriah Umm al-Qura untuk semua akun, selalu memakai tanggal WIB.
+  const now = new Date();
+  const hari = L.HARI_ID[L.parseYmd(L.today()).getDay()];
+  const locales = [
+    "id-ID-u-ca-islamic-umalqura",
+    "ar-SA-u-ca-islamic-umalqura-nu-latn",
+    "en-US-u-ca-islamic-umalqura"
+  ];
+  for (const locale of locales) {
+    try {
+      const fmt = new Intl.DateTimeFormat(locale, {
         day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Jakarta"
-      }).format(d);
-    }
-    // Beberapa browser sudah menyertakan penanda era H; pastikan hanya satu.
-    h = h.replace(/(?:\s*H)+$/i, "").trim();
-    const hari = L.HARI_ID[L.parseYmd(tgl).getDay()];
-    return hari + ", " + h + " H";
-  } catch (e) { return ""; }
+      });
+      // Jangan pernah menerima kalender Gregorian sebagai fallback.
+      if (fmt.resolvedOptions().calendar !== "islamic-umalqura") continue;
+      const parts = fmt.formatToParts(now);
+      const day = parts.find(p => p.type === "day")?.value;
+      const month = parts.find(p => p.type === "month")?.value;
+      const year = parts.find(p => p.type === "year")?.value;
+      if (day && month && year) return hari + ", " + day + " " + month + " " + year + " H";
+    } catch (e) {}
+  }
+  // Jika perangkat tidak menyediakan kalender Umm al-Qura, tampilkan pesan jujur
+  // daripada menampilkan bulan Masehi dengan tahun Hijriah.
+  return hari + ", Tanggal Hijriah tidak tersedia";
 }
 // ---------- kepala beranda (gaya aplikasi: header solid, kartu ringkasan menimpa header) ----------
 function HomeTop({ nama, sub, bell, foto, children, cls }) {
