@@ -1,5 +1,5 @@
 import { TIM_IT } from "./libur.js";
-import { useState } from "preact/hooks";
+import { useState, useEffect } from "preact/hooks";
 import { createPortal } from "preact/compat";
 import { html, nav, useApp, Icon, Tile, Card, Stat, Row, Pill, Btn, Empty, Field, Seg, Section, Sheet, SearchBox, Logo, Confirm, PassInput } from "./ui.js";
 import { fbSiap, fbLupa, pesanAuth } from "./cloud.js";
@@ -170,7 +170,7 @@ function Summary({ st }) {
     if (r.includes("admin")) return html`<${Card} title="Data pondok" right=${html`<small>2026/2027 · Ganjil</small>`}><div class="stats"><${Stat} label="Santri" value=${L.santriList().length} /><${Stat} label="Asrama" value=${L.ASRAMA.length} /><${Stat} label="Akun guru" value=${L.STAFF.length} /></div></${Card}>`;
     if (r.includes("guru_tahfidz") && L.halaqahOf(st.id)) {
       const a = L.halaqahOf(st.id), list = L.santriHalaqah(a.id), ab = get("absenHalaqah", L.halaqahKey(a.id, tgl, sesi));
-      return html`<${Card} title="Halaqah hari ini" right=${html`<small>${a.nama}</small>`}><div class="stats"><${Stat} label=${"Absen " + sesi} value=${ab ? "✓" : "Belum"} tone=${ab ? "" : "gold"} /><${Stat} label="Ziyadah" value=${`${list.filter(s => L.ziyadahHari(s.id, tgl).some(x => x.lulus)).length}/${list.length}`} /><${Stat} label="Siap tasmi'" value=${list.filter(s => L.hafalan(s).siapTasmi).length} /></div></${Card}>`;
+      return html`<${Card} title="Halaqah hari ini" right=${html`<small class="sum-date">${L.hariIni()}, ${L.fmtShort(tgl)}</small>`}><div class="stats"><${Stat} label=${"Absen " + sesi} value=${ab ? "✓" : "Belum"} tone=${ab ? "" : "gold"} /><${Stat} label="Ziyadah" value=${`${list.filter(s => L.ziyadahHari(s.id, tgl).some(x => x.lulus)).length}/${list.length}`} /><${Stat} label="Siap tasmi'" value=${list.filter(s => L.hafalan(s).siapTasmi).length} /></div></${Card}>`;
     }
     const sl = L.jadwalAll().filter(j => j.guru === st.id && j.hari === hari);
     return html`<${Card} title="Hari ini" right=${html`<small>${hari}, ${L.fmtShort(tgl)}</small>`}><div class="stats"><${Stat} label="Jadwal" value=${sl.length} /><${Stat} label="Absen kelas" value=${`${sl.filter(j => get("absenKelas", L.absenKelasKey(j.id, tgl))).length}/${sl.length}`} /><${Stat} label="Jurnal" value=${`${sl.filter(j => (get("absenKelas", L.absenKelasKey(j.id, tgl)) || {}).materi).length}/${sl.length}`} /></div></${Card}>`;
@@ -197,12 +197,31 @@ function tasksFor(st) {
 
 // tanggal hari ini + Hijriah (kalender Ummul Qura bawaan HP), mis. "Jumat, 17 Jumadilakhir 1448 H"
 function tglHijriah() {
-  const d = new Date();
-  try { const h = new Intl.DateTimeFormat("id-u-ca-islamic-umalqura", { day: "numeric", month: "long", year: "numeric" }).format(d);
-    return L.HARI_ID[d.getDay()] + ", " + h; } catch (e) { return ""; }
+  // Seluruh akun memakai tanggal kalender Indonesia (WIB), bukan zona waktu perangkat.
+  const tgl = L.today(), d = new Date();
+  try {
+    const fmt = new Intl.DateTimeFormat("id-ID-u-ca-islamic-umalqura", {
+      day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Jakarta"
+    });
+    let h = fmt.format(d);
+    if (fmt.resolvedOptions().calendar !== "islamic-umalqura") {
+      h = new Intl.DateTimeFormat("id-ID-u-ca-islamic", {
+        day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Jakarta"
+      }).format(d);
+    }
+    const hari = L.HARI_ID[L.parseYmd(tgl).getDay()];
+    return hari + ", " + h + " H";
+  } catch (e) { return ""; }
 }
 // ---------- kepala beranda (gaya aplikasi: header solid, kartu ringkasan menimpa header) ----------
 function HomeTop({ nama, sub, bell, foto, children, cls }) {
+  const [, setClock] = useState(0);
+  useEffect(() => {
+    const tick = () => setClock(Date.now());
+    const timer = setInterval(tick, 60000);
+    document.addEventListener("visibilitychange", tick);
+    return () => { clearInterval(timer); document.removeEventListener("visibilitychange", tick); };
+  }, []);
   return html`<header class="ht"><div class="ht-row"><span class="ht-logo applogo"><img src=${APP_LOGO} alt="Logo MuawanahQu" /></span>
       <div class="ht-hi"><small>Assalamu'alaikum,</small><b>${nama}</b></div>
       <button class="ht-btn ab-btn" aria-label=${bell ? `Notifikasi, ${bell} baru` : "Notifikasi"} onClick=${() => nav.go("kotakNotif")}><${Icon} n="bell" s=${23} w=${2.2} />${bell ? html`<b>${bell}</b>` : null}</button>
