@@ -6,7 +6,13 @@ import { fbSiap, fbMasuk, salahSandi } from "./cloud.js";
 // ---------------- tanggal ----------------
 export const pad = n => String(n).padStart(2, "0");
 export const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-export const today = () => ymd(new Date());
+// Tanggal operasional pondok selalu memakai zona waktu Indonesia Barat (Asia/Jakarta).
+export const today = () => {
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Jakarta", year: "numeric", month: "2-digit", day: "2-digit"
+  }).formatToParts(new Date()).map(x => [x.type, x.value]));
+  return `${p.year}-${p.month}-${p.day}`;
+};
 export const HARI_ID = ["Ahad", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
 export const BULAN = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
 export function parseYmd(s) { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); }
@@ -16,7 +22,7 @@ export function fmtJam(ts) { const d = new Date(ts); return pad(d.getHours()) + 
 export function fmtDT(iso) { if (!iso) return "—"; const d = new Date(iso); return d.getDate() + " " + BULAN[d.getMonth()] + " · " + pad(d.getHours()) + "." + pad(d.getMinutes()); }
 export function weekStart(s) { const d = parseYmd(s); const k = (d.getDay() + 6) % 7; d.setDate(d.getDate() - k); return ymd(d); }
 export function addDays(s, n) { const d = parseYmd(s); d.setDate(d.getDate() + n); return ymd(d); }
-export const hariIni = () => HARI_ID[new Date().getDay()];
+export const hariIni = () => HARI_ID[parseYmd(today()).getDay()];
 
 // ---------------- master ----------------
 // Data guru & asrama bisa diubah Admin (staffEdit, asramaEdit); array diperbarui di tempat setiap data berubah
