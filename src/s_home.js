@@ -143,7 +143,7 @@ function tilesFor(st) {
 function Summary({ st }) {
   const r = st.roles, tgl = L.today(), sesi = L.sesiNow(), hari = L.hariIni();
   // Satu format tanggal untuk seluruh jenis akun dan seluruh cabang ringkasan.
-  const tanggalRingkasan = `${tanggalRingkasan}`;
+  const tanggalRingkasan = `${L.hariIni()}, ${L.fmtShort(tgl)}`;
   if (yayasanSaja(st)) {
     const ss = L.santriList(); let h = 0, n = 0; all("absenHalaqah").filter(d => d.tanggal === tgl).forEach(d => Object.values(d.status || {}).forEach(v => { n++; if (v === "H") h++; }));
     const luar = L.izinAktif().length;
