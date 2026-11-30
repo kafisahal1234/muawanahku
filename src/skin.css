@@ -380,12 +380,14 @@ h1,h2,h3,b,strong{letter-spacing:0}
 .ht-btn:active{background:#063F25}.ht-btn b{position:absolute;top:-3px;right:-3px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:#F2653A;color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;border:2px solid var(--g)}
 .ht-foto{flex:none;border-radius:50%;padding:2px;background:#F2C14E;line-height:0}
 .ht-sub{position:relative;z-index:1;margin:10px 2px 0;font-size:12.5px;font-weight:600;color:#CFE6D9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ht-tgl{position:relative;z-index:1;display:flex;align-items:center;gap:8px;margin:16px 2px 0;font-size:14px;line-height:1.35;font-weight:700;color:#F4D77A;letter-spacing:.1px}
 .hc{position:relative;z-index:2;margin:-86px 16px 14px;background:#fff;border-radius:24px;padding:10px;box-shadow:0 10px 28px -14px rgba(8,60,35,.45),0 1px 3px rgba(8,60,35,.06)}
 /* kartu ringkasan gelap (seperti kartu saldo) */
 .sum{background:#0A4A2E;border-radius:18px;color:#fff;overflow:hidden;position:relative}
 .sum:before{content:"";position:absolute;right:-30px;top:-30px;width:150px;height:150px;background:var(--orn) no-repeat center/contain;opacity:1;pointer-events:none}
 .sum .card{background:transparent!important;border:none;box-shadow:none;margin:0;padding:16px 16px 12px;color:#fff;position:relative}
 .sum .card-h h3{color:#fff;font-size:15px}.sum .card-h h3:before{display:none}.sum .card-h small{color:#F2C14E}
+.sum .card-h .sum-date{position:relative;top:4px;white-space:nowrap}
 .sum .stat{background:rgba(255,255,255,.08)!important;border:none!important;border-radius:12px}.sum .stat span,.sum .stat small{color:#BFDCCB!important}.sum .stat b{color:#fff!important;font-size:21px;font-weight:700}
 .sum .stat.red b{color:#FFB3A8!important}.sum .stat.gold b{color:#F7CF6E!important}
 .sum-go{position:relative;display:flex;align-items:center;justify-content:space-between;width:100%;min-height:50px;padding:0 16px;border-top:1px solid rgba(255,255,255,.14);color:#fff;font-weight:700;font-size:15px}
