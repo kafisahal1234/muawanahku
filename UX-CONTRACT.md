@@ -52,3 +52,11 @@ This contract records the behavior introduced for Kabar Pondok and its connectio
 - Respect `prefers-reduced-motion`.
 - Article reading surfaces must remain scrollable on narrow screens and respect safe-area insets.
 - Archive pagination must preserve the active category and avoid duplicate rows.
+
+
+## Jadwal Sholat
+
+- Dibuka dari menu staf, baris menu wali, atau navigasi desktop; Beranda tidak menampilkan kartu waktu sholat.
+- Jadwal dihitung di perangkat berdasarkan koordinat lokasi. Pengguna dapat memakai lokasi perangkat atau memilih kota secara manual.
+- Pilihan lokasi disimpan hanya di penyimpanan lokal perangkat dan tidak ditulis ke Firestore.
+- Aplikasi menampilkan catatan perhitungan lokal; pengumuman masjid atau pondok tetap menjadi acuan.
