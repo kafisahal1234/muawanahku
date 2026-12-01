@@ -104,6 +104,7 @@ const yayasanSaja = st => st.roles.includes("yayasan") && st.roles.every(r => r 
 function tilesFor(st) {
   const r = st.roles, t = [], add = (icon, label, color, go, badge) => { if (!t.find(x => x.label === label)) t.push({ icon, label, color, go, badge }); };
   const a = L.asramaOf(st.id), hq = L.halaqahOf(st.id);
+  add("clock", "Jadwal Sholat", "teal", () => nav.go("sholat"));
   if (r.includes("yayasan") && !r.includes("mudir")) {
     add("bookopen", "Tahfidz", "emerald", () => nav.go("yyTahfidz")); add("calendar", "Kurikulum", "orange", () => nav.go("yyKurikulum"));
     add("shield", "Kesantrian", "coral", () => nav.go("yyKesantrian")); add("users", "Ustadz & Guru", "blue", () => nav.go("yySdm"));
@@ -574,6 +575,7 @@ export function WaliBeranda() {
   return html`<${HomeTop} cls="hc-hf" nama=${"Ayah/Bunda " + (s.panggilan || s.nama.split(" ")[0])} sub=${`${s.nama} · Kelas ${s.kelas} · Asrama ${a.nama}`} bell=${(mulaiKotak(), kotakBelum() || newPeng())} foto=${fotoUser(nav.user)}>
       <${KartuHafalan} h=${h} c=${c} t=${L.tahsinStatus(s)} /></${HomeTop}>
     <div class="wrap wl-wrap">
+      <button type="button" class="wl-peng sh-menu-link" onClick=${() => nav.go("sholat")}><span class="wl-ic"><${Icon} n="clock" s=${18} /></span><span class="wl-kt"><small>Waktu sholat sesuai lokasi</small><b>Jadwal Sholat</b></span><${Icon} n="right" s=${18} c="#9AB0A5" /></button>
       <${KabarPondok} />
       <${WL.KabarHariIni} s=${s} />
       <${InfoLibur} />
