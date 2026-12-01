@@ -88,14 +88,14 @@ function LokasiSheet({ open, onClose, lokasi, onPilih }) {
   const pakaiPerangkat = () => {
     if (!navigator.geolocation) { toast("Lokasi perangkat belum didukung.", "err"); return; }
     navigator.geolocation.getCurrentPosition(
-      p => { onPilih({ id: "perangkat", nama: "Lokasi perangkat", lat: p.coords.latitude, lng: p.coords.longitude, zona: 7 }); onClose(); toast("Lokasi perangkat digunakan."); },
+      p => { onPilih({ id: "perangkat", nama: "Lokasi perangkat", lat: p.coords.latitude, lng: p.coords.longitude, zona: Math.max(7, Math.min(9, Math.round(p.coords.longitude / 15))) }); onClose(); toast("Lokasi perangkat digunakan."); },
       () => toast("Lokasi belum dapat diakses. Pilih kota secara manual.", "err"),
       { enableHighAccuracy: false, timeout: 10000, maximumAge: 3600000 }
     );
   };
   return html`<${Sheet} open=${open} onClose=${onClose} title="Pilih lokasi">
     <p class="sh-sheet-copy">Jadwal dihitung di perangkat Anda. Lokasi ini tidak dikirim ke server.</p>
-    <${Btn} kind="secondary" onClick=${pakaiPerangkat}><${Icon} n="pin" s=${18} /> Gunakan lokasi perangkat</${Btn}>
+    <${Btn} kind="secondary" onClick=${pakaiPerangkat}><${Icon} n="globe" s=${18} /> Gunakan lokasi perangkat</${Btn}>
     <div class="sh-pilih-kota"><label for="sh-kota">Atau pilih kota</label><select id="sh-kota" value=${pilihan} onChange=${e => setPilihan(e.target.value)}>${KOTA.map(k => html`<option value=${k.id}>${k.nama}</option>`)}</select></div>
     <${Btn} kind="primary" onClick=${pilihKota}>Simpan lokasi</${Btn}>
   </${Sheet}>`;
@@ -110,7 +110,7 @@ export function JadwalSholat() {
   return html`<div class="sholat-screen">
     <${SubHeader} title="Jadwal Sholat" sub=${formatTanggal(tanggal, lokasi)} right=${html`<button class="sh-ganti" type="button" onClick=${() => setPilihLokasi(true)}>Ganti lokasi</button>`} />
     <main class="wrap sh-wrap">
-      <button class="sh-lokasi" type="button" onClick=${() => setPilihLokasi(true)}><span><${Icon} n="pin" s=${18} /></span><div><small>Lokasi perhitungan</small><b>${lokasi.nama}</b></div><${Icon} n="right" s=${18} c="#759085" /></button>
+      <button class="sh-lokasi" type="button" onClick=${() => setPilihLokasi(true)}><span><${Icon} n="globe" s=${18} /></span><div><small>Lokasi perhitungan</small><b>${lokasi.nama}</b></div><${Icon} n="right" s=${18} c="#759085" /></button>
       <section class="sh-hero">
         <span class="sh-hero-mark"><${Icon} n="moon" s=${26} /></span>
         <p>${sesudah ? "Sholat berikutnya" : "Jadwal sholat"}</p>
