@@ -2,6 +2,8 @@
 import { FIREBASE_CONFIG, connectFirestore, bacaSesi, tulisSesi, hapusSesi } from "./cloud.js";
 export const COLS = ["setoran", "absenHalaqah", "motd", "mutabaah", "izin", "bap", "absenKelas", "nilaiMapel", "nilaiTahfidz",
   "jadwal", "izinGuru", "pengumuman", "dataAwal", "santriEdit", "target", "akun", "hapusAkun", "raporCatatan", "kalender", "log", "staffEdit", "asramaEdit", "halaqahEdit", "profil", "ttd", "tahsin", "tahsinAwal", "mutLibur", "khidmah", "umpanAI", "kabarReaksi", "kabarKomen", "story", "storyLihat", "komenSuka"];
+// fitur pelengkap: bila server menolak (rules belum di-Publish), fitur itu saja yang kosong — akun tidak dikeluarkan
+const PELENGKAP = ["kabarReaksi", "kabarKomen", "story", "storyLihat", "komenSuka"];
 const LSKEY = "muawanahku_demo_v1"; // nama lama sengaja dipertahankan (aplikasi kini MuawanahQu) agar data lokal & antrean tidak hilang
 export const S = { ready: false, mode: "local", note: "", data: {}, ver: 0, readonly: false };
 COLS.forEach(c => (S.data[c] = {}));
@@ -15,9 +17,9 @@ export function onToast(fn) { toastFns.add(fn); return () => toastFns.delete(fn)
 export function toast(msg, kind = "ok") { toastFns.forEach(f => f(msg, kind)); }
 
 function loadLocal() {
-  try { const raw = localStorage.getItem(LSKEY); if (raw) { const d = JSON.parse(raw); COLS.forEach(c => (S.data[c] = d[c] || {})); } } catch (e) { }
+  try { const raw = localStorage.getItem(LSKEY); if (raw) { const d = JSON.parse(raw); COLS.forEach(c => (S.data[c] = d[c] || {})); S.data.dm = d.dm || {}; } } catch (e) { }
 }
-const TANPA_CACHE = ["story"]; // foto story besar & hanya 24 jam: tidak disimpan di memori lokal saat memakai database bersama
+const TANPA_CACHE = ["story", "dm"]; // "dm": isi pesan pribadi tidak disimpan di memori HP saat memakai database bersama // foto story besar & hanya 24 jam: tidak disimpan di memori lokal saat memakai database bersama
 function saveLocal() { const tulis = buang => { const d = { ...S.data }; if (buang) TANPA_CACHE.forEach(c => delete d[c]); localStorage.setItem(LSKEY, JSON.stringify(d)); };
   try { tulis(!!S.cloud); } catch (e) { try { tulis(true); } catch (e2) { } } }
 
@@ -75,7 +77,18 @@ function mulaiDb(got, cloud) {
 // koleksi yang hanya boleh dibaca staf (sidik kata sandi, permintaan hapus akun)
 const KHUSUS_STAF = ["akun", "hapusAkun", "umpanAI"];
 let unsubs = [];
-function berhentiDengar() { unsubs.forEach(f => { try { f(); } catch (e) { } }); unsubs = []; }
+// Pesan (DM): kueri tersaring per akun (rules hanya mengizinkan pesan yang memuat akun ini di `anggota`)
+let pesanUnsub = null, pesanUntuk = "";
+export function dengarPesan(p) {
+  if (!S.data.dm) S.data.dm = {};
+  if (S.mode !== "db" || !db || !p) return;
+  const kol = db.collection("mk_dm"); if (S.cloud && typeof kol.where !== "function") return;
+  if (pesanUntuk === p && pesanUnsub) return;
+  try { pesanUnsub && pesanUnsub(); } catch (e) { } pesanUntuk = p; S.data.dm = {};
+  pesanUnsub = (S.cloud ? kol.where("anggota", "array-contains", p) : kol).onSnapshot(snap => { const o = {}; snap.docs.forEach(d => { o[d.id] = d.data(); }); S.data.dm = o; emit(); },
+    err => { console.warn("Pesan belum bisa dibaca:", err && (err.code || err.message)); S.data.dm = {}; pesanUnsub = null; pesanUntuk = ""; emit(); });
+}
+function berhentiDengar() { try { pesanUnsub && pesanUnsub(); } catch (e) { } pesanUnsub = null; pesanUntuk = ""; unsubs.forEach(f => { try { f(); } catch (e) { } }); unsubs = []; }
 function dengar(jenis) {
   berhentiDengar();
   const cols = jenis === "wali" ? COLS.filter(c => !KHUSUS_STAF.includes(c)) : COLS;
@@ -97,6 +110,8 @@ function dengar(jenis) {
     }, err => {
       pending.delete(c);
       if (pending.size === 0) { S.ready = true; clearTimeout(timer); }
+      // koleksi pelengkap (fitur Kabar/Story) yang ditolak server — mis. rules terbaru belum di-Publish — cukup dikosongkan, JANGAN dianggap sesi habis
+      if (err && err.code === "permission-denied" && PELENGKAP.includes(c)) { S.data[c] = {}; console.warn("Akses ditolak untuk mk_" + c + " (rules belum diperbarui?)"); emit(); return; }
       if (err && err.code === "revoked") S.readonly = true;
       if (err) S.cloudErr = String(err.code || err.message || err).slice(0, 160);
       if (err && err.code === "permission-denied") { if (S.cloud && S.sesi && Date.now() - (S.jedaSesi || 0) < 30000) S.dengarUlang = true; else if (S.cloud && S.sesi) S.sesiHabis = true; else S.note = "Database menolak akses. Periksa aturan Firestore."; }
@@ -122,7 +137,7 @@ export async function keluarSesi() {
   if (!S.cloud) return;
   for (const f of sebelumKeluar) { try { await Promise.race([f(), new Promise(r => setTimeout(r, 4000))]); } catch (e) { } }
   berhentiDengar(); await hapusSesi();
-  S.sesi = null; S.perluMasuk = true; S.sesiHabis = false; COLS.forEach(c => (S.data[c] = {})); S.ready = true; emit();
+  S.sesi = null; S.perluMasuk = true; S.sesiHabis = false; COLS.forEach(c => (S.data[c] = {})); try { pesanUnsub && pesanUnsub(); } catch (e) { } pesanUnsub = null; pesanUntuk = ""; S.data.dm = {}; S.ready = true; emit();
 }
 export const pakaiSesi = () => S.mode === "db" && !!S.cloud;
 
