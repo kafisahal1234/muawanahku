@@ -15,6 +15,12 @@ service cloud.firestore {
     function wali() { return adaSesi() && sesi().jenis == 'wali' && exists(/databases/$(database)/documents/mk_kodeWali/$(sesi().kode)); }
     function masuk() { return staf() || wali(); }
     function santriWali() { return get(/databases/$(database)/documents/mk_kodeWali/$(sesi().kode)).data.santri; }
+    // identitas pelaku di Kabar Pondok: staf = id staf, wali = "w_<idSantri>"
+    function pelaku() { return sesi().jenis == 'staff' ? sesi().sid : 'w_' + santriWali(); }
+    function pemoderasi() {
+      let p = get(/databases/$(database)/documents/mk_staffEdit/$(sesi().sid)).data;
+      return staf() && p.username == sesi().u && (('admin' in p.roles) || ('mudir' in p.roles));
+    }
     function admin() {
       let p = get(/databases/$(database)/documents/mk_staffEdit/$(sesi().sid)).data;
       return staf() && p.username == sesi().u && ('admin' in p.roles);
@@ -96,6 +102,23 @@ service cloud.firestore {
       allow read, update, delete: if staf();
       allow create: if masuk() && request.resource.data.nilai in ['naik', 'turun'] && request.resource.data.size() <= 12;
     }
+    // Kabar Pondok: Barakallah (satu per akun per kabar) & komentar. Semua akun yang masuk boleh membaca & menulis atas nama sendiri;
+    // komentar maks. 300 huruf; Admin/Mudir boleh menyematkan & menghapus komentar siapa pun, pemilik boleh menghapus komentarnya.
+    match /mk_kabarReaksi/{id} {
+      allow read: if masuk();
+      allow create: if masuk() && request.resource.data.oleh == pelaku() && id == request.resource.data.kabar + '__' + pelaku()
+        && request.resource.data.kabar is string && request.resource.data.keys().hasOnly(['kabar', 'oleh', 'ts']);
+      allow update: if false;
+      allow delete: if masuk() && resource.data.oleh == pelaku();
+    }
+    match /mk_kabarKomen/{id} {
+      allow read: if masuk();
+      allow create: if masuk() && request.resource.data.oleh == pelaku() && request.resource.data.kabar is string
+        && request.resource.data.teks is string && request.resource.data.teks.size() > 0 && request.resource.data.teks.size() <= 300
+        && request.resource.data.keys().hasOnly(['kabar', 'oleh', 'teks', 'ts']);
+      allow update: if pemoderasi() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['sematkan']);
+      allow delete: if masuk() && (resource.data.oleh == pelaku() || pemoderasi());
+    }
     // Catatan notifikasi terkirim: hanya server
     match /mk_notifLog/{id} {
       allow read, write: if false;
@@ -103,8 +126,8 @@ service cloud.firestore {
     // Semua data pondok lainnya: dibaca yang sudah masuk, diubah hanya oleh staf
     // (koleksi khusus di atas dikecualikan agar aturannya tidak dilonggarkan oleh blok umum ini)
     match /{col}/{id} {
-      allow read: if !(col in ['mk_sesi', 'mk_akun', 'mk_kodeWali', 'mk_hapusAkun', 'mk_pushToken', 'mk_notifLog', 'mk_kotak', 'mk_ujiNotif', 'mk_umpanAI']) && masuk();
-      allow write: if !(col in ['mk_sesi', 'mk_akun', 'mk_kodeWali', 'mk_hapusAkun', 'mk_staffEdit', 'mk_santriEdit', 'mk_profil', 'mk_log', 'mk_pushToken', 'mk_notifLog', 'mk_kotak', 'mk_ujiNotif', 'mk_umpanAI']) && staf();
+      allow read: if !(col in ['mk_sesi', 'mk_akun', 'mk_kodeWali', 'mk_hapusAkun', 'mk_pushToken', 'mk_notifLog', 'mk_kotak', 'mk_ujiNotif', 'mk_umpanAI', 'mk_kabarReaksi', 'mk_kabarKomen']) && masuk();
+      allow write: if !(col in ['mk_sesi', 'mk_akun', 'mk_kodeWali', 'mk_hapusAkun', 'mk_staffEdit', 'mk_santriEdit', 'mk_profil', 'mk_log', 'mk_pushToken', 'mk_notifLog', 'mk_kotak', 'mk_ujiNotif', 'mk_umpanAI', 'mk_kabarReaksi', 'mk_kabarKomen']) && staf();
     }
   }
 }
