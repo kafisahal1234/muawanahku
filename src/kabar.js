@@ -16,6 +16,8 @@ import * as PS from "./pesan.js";
 const amanUrl = v => { const u = String(v || "").trim(); return u.startsWith("https://") ? u : ""; };
 const tglKabar = ms => ymdWib(ms);
 const fotoAnggota = (kind, id) => (kind === "santri" ? fotoSantri(id) : fotoUser({ kind: "staff", id }));
+// foto poster setengah badan tanpa latar (dibuat saat unggah, src/potong.js)
+const badanAnggota = (kind, id) => { const p = get("profil", kind === "santri" ? "s_" + id : id) || {}; return p.fotoBadan && p.fotoMasker ? { fotoBadan: p.fotoBadan, fotoMasker: p.fotoMasker } : {}; };
 // Kabar percobaan sebelum tanggal ini tidak ditampilkan (data sumber tidak dihapus)
 const MULAI = new Date("2026-11-29T13:00:00+07:00").getTime();
 // Masa simpan: kabar tampil 2 bulan, terbaru paling atas; setelah itu tidak tampil lagi (Barakallah & komentarnya dihapus server)
@@ -30,7 +32,7 @@ export function kabarItems() {
   const waktuDari = r => Number(r.ts) || new Date((r.tanggal || T) + "T12:00:00+07:00").getTime();
   all("setoran").forEach(r => {
     const s = byId.get(r.santri); if (!s || r.lulus !== true) return;
-    const dasar = { foto: fotoAnggota("santri", s.id), sid: s.id, nama: s.nama, ayah: s.ayah || "", kelas: s.kelas || "—", asrama: L.asramaAman(s.asrama).nama, halaqah: halaqah(s.halaqah), totalHafalan: L.fmtJumlah(L.hafalan(s)), waktu: waktuDari(r) };
+    const dasar = { foto: fotoAnggota("santri", s.id), ...badanAnggota("santri", s.id), sid: s.id, nama: s.nama, ayah: s.ayah || "", kelas: s.kelas || "—", asrama: L.asramaAman(s.asrama).nama, halaqah: halaqah(s.halaqah), totalHafalan: L.fmtJumlah(L.hafalan(s)), waktu: waktuDari(r) };
     if (r.jenis === "tasmi") items.push({ ...dasar, id: "tasmi-" + r.id, tipe: "tasmi", label: "Tasmi' lulus", rubrik: "Prestasi Tahfidz",
       judul: `MasyaAllah! ${s.nama} lulus Tasmi' Juz ${r.juz || "—"}`,
       isi: `${s.nama} (kelas ${s.kelas}, Asrama ${dasar.asrama}) telah menyelesaikan Tasmi' Juz ${r.juz || "—"} dan dinyatakan lulus${r.nilai != null ? ` dengan nilai ${r.nilai}` : ""}. Mari ikut mendoakan agar Allah menjaga hafalannya dan memudahkan langkah berikutnya.`,
@@ -41,7 +43,7 @@ export function kabarItems() {
   });
   const milad = (a, kind, tgl) => {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(tgl) || tgl.slice(5, 10) !== T.slice(5, 10)) return;
-    items.push({ id: `milad-${kind}-${a.id}-${T}`, tipe: "milad", label: "Milad hari ini", rubrik: "Keluarga Besar", nama: a.nama, ayah: kind === "santri" ? a.ayah || "" : "", foto: fotoAnggota(kind, a.id), sid: kind === "santri" ? a.id : null,
+    items.push({ id: `milad-${kind}-${a.id}-${T}`, tipe: "milad", label: "Milad hari ini", rubrik: "Keluarga Besar", nama: a.nama, ayah: kind === "santri" ? a.ayah || "" : "", foto: fotoAnggota(kind, a.id), ...badanAnggota(kind, a.id), sid: kind === "santri" ? a.id : null,
       judul: `Hari ini milad ${a.nama}`, isi: `Keluarga besar Al Muawanah bersyukur atas bertambahnya usia ${a.nama}. Semoga Allah memberi umur yang berkah, kesehatan, dan istiqamah dalam kebaikan.`,
       detail: kind === "santri" ? `Santri kelas ${a.kelas}` : "Ustadz/staf Al Muawanah", kelas: kind === "santri" ? a.kelas : "", asrama: kind === "santri" ? L.asramaAman(a.asrama).nama : "", waktu: new Date(T + "T06:00:00+07:00").getTime() });
   };
