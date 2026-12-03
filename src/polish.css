@@ -1531,3 +1531,44 @@ html[data-tema=gelap] .ks-tgl b{color:#E9F5EE}html[data-tema=gelap] .ks-tgl em{c
 html[data-tema=gelap] .ks-garis{background:linear-gradient(90deg,transparent,#2E4338 15%,#2E4338 85%,transparent)}
 .ht.ht-setengah{padding-bottom:190px!important}
 .hc.hc-setengah{margin-top:-176px!important}
+/* v5.25: tombol tengah tidak bergeser lagi — dipusatkan tanpa transform, animasi hanya skala */
+.bnav .fab{left:0!important;right:0!important;margin:0 auto!important;transform:none!important;will-change:transform}
+.bnav .fab-tab:active .fab{transform:scale(.92)!important}
+.bnav .fab-tab.on .fab{animation:fabPop .35s cubic-bezier(.2,.9,.3,1.3)!important}
+@keyframes fabPop{0%{transform:scale(.9)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.bnav .fab-tab.on .fab{animation:none!important}}
+/* v5.25: Kabar benar-benar seperti IG */
+.ig-post{content-visibility:auto;contain-intrinsic-size:auto 720px}
+.ig-media{cursor:default;-webkit-tap-highlight-color:transparent;user-select:none}
+.ig-cap{display:block;-webkit-line-clamp:unset;overflow:visible;cursor:default}
+.ig-ringkas{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ig-cap:not(.buka){display:block}
+.ig-cap:not(.buka) .ig-ringkas{display:inline}
+.ig-cap:not(.buka){display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;position:relative;padding-right:0}
+.ig-more{border:0;background:none;padding:0;font:inherit;font-size:14px;color:#737373;cursor:pointer}
+.ig-cap.buka .ig-isi{display:block;margin-top:4px}
+.ig-fakta{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px;font-size:13px;color:#555}
+.ig-di-beranda .ig-feed{margin:0 -16px;background:var(--card,#fff);border-radius:0}
+.ig-ks-bg{position:fixed;inset:0;z-index:85;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;animation:qrMuncul .18s ease}
+.ig-ks{width:100%;max-width:560px;height:min(78vh,720px);background:#fff;color:#111;border-radius:18px 18px 0 0;display:flex;flex-direction:column;animation:igNaik .28s cubic-bezier(.2,.9,.3,1)}
+@keyframes igNaik{from{transform:translateY(40%)}}
+.ig-ks-h{display:flex;flex-direction:column;align-items:center;gap:8px;padding:8px 0 10px;border-bottom:1px solid #EFEFEF}
+.ig-ks-pegang{width:40px;height:4px;border-radius:2px;background:#D0D0D0}.ig-ks-h b{font-size:15.5px}
+.ig-ks-list{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:10px 14px}
+.ig-km{display:flex;gap:10px;padding:8px 0}.ig-km.pin{background:#FFF8E5;margin:0 -14px;padding:8px 14px}
+.ig-km-t{flex:1;min-width:0}.ig-km-t p{margin:0;font-size:14px;line-height:1.4}.ig-km-w{font-weight:400;color:#737373;font-size:12.5px}
+.ig-km-isi{white-space:pre-wrap;word-break:break-word}
+.ig-km-a{display:flex;gap:14px;margin-top:2px}.ig-km-a button{border:0;background:none;padding:4px 0;font:inherit;font-size:12.5px;font-weight:600;color:#737373;cursor:pointer}
+.ig-ks-kosong{display:flex;flex-direction:column;align-items:center;gap:4px;padding:40px 10px;text-align:center}.ig-ks-kosong b{font-size:18px}.ig-ks-kosong span{color:#737373}
+.ig-ks-emoji{display:flex;justify-content:space-around;padding:6px 8px;border-top:1px solid #EFEFEF}
+.ig-ks-emoji button{border:0;background:none;font-size:24px;width:44px;height:40px;cursor:pointer}
+.ig-ks-in{display:flex;align-items:center;gap:10px;padding:8px 12px calc(env(safe-area-inset-bottom) + 10px)}
+.ig-ks-in input{flex:1;height:42px;border:1px solid #DBDBDB;border-radius:21px;padding:0 16px;font:inherit;font-size:16px;background:#fff;color:#111;outline:none}
+.ig-ks-kirim{border:0;background:none;color:#0095F6;font:inherit;font-weight:700;font-size:15px;cursor:pointer;padding:0 4px}.ig-ks-kirim:disabled{opacity:.4}
+body.ig-kunci{overflow:hidden}
+.sv-audiens{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:10px 12px;border-radius:12px;background:#F2F5F3;font-size:13.5px;color:#41564B}
+html[data-tema=gelap] .ig-ks{background:#262626;color:#F5F5F5}html[data-tema=gelap] .ig-ks-h,html[data-tema=gelap] .ig-ks-emoji{border-color:#363636}
+html[data-tema=gelap] .ig-ks-in input{background:#121212;border-color:#363636;color:#F5F5F5}html[data-tema=gelap] .ig-km.pin{background:#3A3220}
+html[data-tema=gelap] .ig-fakta{color:#BDBDBD}html[data-tema=gelap] .sv-audiens{background:#22302A;color:#BFD6C8}
+html[data-tema=gelap] .ig-di-beranda .ig-feed{background:#000}
+.ig-cap,.ig-cap:not(.buka){display:block!important;-webkit-line-clamp:unset!important;overflow:visible!important}
