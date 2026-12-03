@@ -342,18 +342,20 @@ export function hafalan(s, kecuali) {
 function hitungHafalan(s, kecuali) {
   const aw = dataAwal(s);
   let selesai = [...(aw.selesai || [])], aktif = aw.aktif, baris = aw.baris || 0, khatam = false;
+  // v5.24: tasmi' boleh dilewati (jenis "lewatiTasmi") → juz tetap dihitung hafal, tercatat di belumTasmi sampai tasmi'-nya lulus
+  const belumTasmi = [];
+  const maju = () => { const nx = DATA.urutanJuz.find(j => !selesai.includes(j)); if (nx) { aktif = nx; baris = 0; } else { khatam = true; } };
   for (const r of setoranSantri(s.id, kecuali)) {
     if (aw.ts && r.ts && r.ts < aw.ts) continue; // data awal yang diisi belakangan sudah mencakup setoran sebelumnya
     if (r.jenis === "ziyadah" && r.lulus && r.juz === aktif) baris = Math.min(juzLines(aktif), r.sesudah);
-    if (r.jenis === "tasmi" && r.lulus && r.juz === aktif) {
-      if (!selesai.includes(aktif)) selesai.push(aktif);
-      const nx = DATA.urutanJuz.find(j => !selesai.includes(j));
-      if (nx) { aktif = nx; baris = 0; } else { khatam = true; }
-    }
+    if (r.jenis === "tasmi" && r.lulus && belumTasmi.includes(r.juz)) { belumTasmi.splice(belumTasmi.indexOf(r.juz), 1); continue; }
+    if (r.jenis === "tasmi" && r.lulus && r.juz === aktif) { if (!selesai.includes(aktif)) selesai.push(aktif); maju(); }
+    if (r.jenis === "lewatiTasmi" && r.juz === aktif && !khatam && baris >= juzLines(aktif)) { if (!selesai.includes(aktif)) selesai.push(aktif); belumTasmi.push(aktif); maju(); }
   }
   const total = juzLines(aktif), siapTasmi = !khatam && baris >= total;
-  return { selesai, aktif, baris, total, siapTasmi, khatam, jumlah: selesai.length + (khatam ? 0 : baris / total) };
+  return { selesai, aktif, baris, total, siapTasmi, khatam, belumTasmi, jumlah: selesai.length + (khatam ? 0 : baris / total) };
 }
+export const juzTasmiLulus = h => h.selesai.filter(j => !(h.belumTasmi || []).includes(j));
 export const barisTotal = h => h.selesai.reduce((a, j) => a + juzLines(j), 0) + (h.khatam ? 0 : h.baris || 0);
 // Halaman hafalan dari sebuah posisi (juz selesai × 20 + halaman di juz yang sedang dihafal)
 export const halPosisi = h => (h.selesai || []).length * 20 + (h.khatam ? 0 : (h.baris || 0) / 15);

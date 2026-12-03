@@ -1,6 +1,6 @@
 import { TIM_IT } from "./libur.js";
-import { useState, useEffect } from "preact/hooks";
-import { html, nav, useApp, Icon, Tile, Card, Stat, Row, Pill, Btn, Empty, Field, Seg, Section, Sheet, SearchBox, Logo, Confirm, PassInput, SubHeader } from "./ui.js";
+import { useRef, useState, useEffect } from "preact/hooks";
+import { html, nav, useApp, Icon, Tile, Card, Stat, Row, Pill, Btn, Empty, Field, Seg, Section, Sheet, SearchBox, Logo, Confirm, PassInput, SubHeader, TILE } from "./ui.js";
 import { fbSiap, fbLupa, pesanAuth } from "./cloud.js";
 import { S, all, get, resetAll, toast, ONLINE } from "./store.js";
 import { DATA } from "./data.js";
@@ -18,7 +18,7 @@ import { VERSI } from "./s_system.js";
 import { tabStaf } from "./tab_peran.js";
 import { KartuAI, ringkasWali } from "./s_ai.js";
 import { KartuAsisten } from "./s_asisten.js";
-import { Ikon, WARNA } from "./ikon.js";
+import { Ikon, WARNA, adaIkon } from "./ikon.js";
 import { LOGO } from "./data.js";
 import { APP_LOGO } from "./logo_app.js";
 import { temaSaatIni, setTema, BAHASA, bahasa, setBahasa } from "./i18n.js";
@@ -105,7 +105,7 @@ const yayasanSaja = st => st.roles.includes("yayasan") && st.roles.every(r => r 
 function tilesFor(st) {
   const r = st.roles, t = [], add = (icon, label, color, go, badge) => { if (!t.find(x => x.label === label)) t.push({ icon, label, color, go, badge }); };
   const a = L.asramaOf(st.id), hq = L.halaqahOf(st.id);
-  add("quran", "Al-Qur'an", "emerald", () => nav.go("quran"));
+  add("mushaf", "Al-Qur'an", "teal", () => nav.go("quran"));
   add("clock", "Jadwal Sholat", "teal", () => nav.go("sholat"));
   if (hq || (st.ajar || []).length) add("calendar", "Jadwal Mengajar", "blue", () => nav.go("jadwalSaya"));
   if (r.includes("yayasan") && !r.includes("mudir")) {
@@ -210,16 +210,17 @@ function TglHariIni() {
 }
 // ---------- kepala beranda (gaya aplikasi: header solid, kartu ringkasan menimpa header) ----------
 function TglHeader() { const T = L.today(), h = L.fmtHijriah(T); return html`<p class="ht-tgl2">${L.fmtMasehi(T)}${h ? html`<i>•</i><b>${h}</b>` : null}</p>`; }
-function HomeTop({ nama, sub, bell, foto, children, cls }) {
+function HomeTop({ nama, sub, bell, foto, children, cls, tglDiKartu }) {
   // tanggal & sesi diperbarui otomatis oleh jam global di main.js (ganti hari/jam → seluruh tampilan disegarkan)
-  return html`<header class="ht"><div class="ht-row"><span class="ht-logo applogo"><img src=${APP_LOGO} alt="Logo MuawanahQu" /></span>
+  return html`<header class=${"ht" + (tglDiKartu ? " ht-setengah" : "")}><div class="ht-row"><span class="ht-logo applogo"><img src=${APP_LOGO} alt="Logo MuawanahQu" /></span>
       <div class="ht-hi"><small>Assalamu'alaikum,</small><b>${nama}</b></div>
       <button class="ht-btn ab-btn" aria-label=${bell ? `Notifikasi, ${bell} baru` : "Notifikasi"} onClick=${() => nav.go("kotakNotif")}><${Icon} n="bell" s=${23} w=${2.2} />${bell ? html`<b>${bell}</b>` : null}</button>
 
       <button class="ht-foto" aria-label="Akun saya" onClick=${() => nav.setTab("akun")}><${FotoAv} src=${foto} nama=${nama} size=${42} /></button></div>
       ${sub ? html`<div class="ht-sub">${sub}</div>` : null}
-      <${TglHeader} />
-      <section class=${"hc hc-dalam" + (cls ? " " + cls : "")}>${children}</section></header>`;
+      ${tglDiKartu ? null : html`<${TglHeader} />`}
+      ${tglDiKartu ? null : html`<section class=${"hc hc-dalam" + (cls ? " " + cls : "")}>${children}</section>`}</header>
+    ${tglDiKartu ? html`<section class=${"hc hc-setengah" + (cls ? " " + cls : "")}>${children}</section>` : null}`;
 }
 const newPeng = () => all("pengumuman").filter(p => Date.now() - p.ts < 7 * 864e5).length;
 
@@ -250,16 +251,16 @@ function InfoLibur() {
   if (!baris.length) return null;
   return html`<div class="info-libur">${baris.slice(0, 3).map(([k, l]) => html`<div class="il-row"><span class="il-ic"><${Icon} n="calendar" s=${17} /></span><span class="il-t"><small>${k} · ${l.nama}</small><b>${teks(l)}</b></span></div>`)}</div>`;
 }
-// ---------- menu Beranda: urutan TETAP (tidak berubah sendiri); pengguna memilih maks. 7 menu utama, sisanya di "Lainnya" ----------
-const MENU_UTAMA_MAKS = 7, kunciMenu = () => "mq:menu-utama:" + ((nav.user && nav.user.id) || "akun");
+// ---------- menu Beranda (v5.24): 8 menu pilihan pengguna dengan urutan yang ia atur sendiri (tidak berubah otomatis) ----------
+// Semua menu lain dibuka lewat tombol "Atur" (layar Semua Menu). Disimpan di HP per akun.
+const MENU_UTAMA_MAKS = 8, kunciMenu = () => "mq:menu-utama:" + ((nav.user && nav.user.id) || "akun");
 const bacaMenuUtama = () => { try { const v = JSON.parse(localStorage.getItem(kunciMenu()) || "null"); return Array.isArray(v) ? v : null; } catch (e) { return null; } };
 const simpanMenuUtama = l => { try { localStorage.setItem(kunciMenu(), JSON.stringify(l)); } catch (e) { } };
 const TAB_MENU = { "Jadwal Mengajar": "jadwal", Tim: "tim", Kalender: "kalender", "Daftar Akun": "daftarAkun", "Data Master": "dataMaster" };
 export function menuBeranda(st) {
   const diNav = new Set(tabStaf(st).map(x => x[0])), semua = tilesFor(st).filter(t => !diNav.has(TAB_MENU[t.label]));
-  if (semua.length <= MENU_UTAMA_MAKS + 1) return { semua, utama: semua, lain: [] };
-  const pilih = bacaMenuUtama(), ada = pilih && pilih.filter(l => semua.some(t => t.label === l)).length ? new Set(pilih) : null;
-  const utama = ada ? semua.filter(t => ada.has(t.label)).slice(0, MENU_UTAMA_MAKS) : semua.slice(0, MENU_UTAMA_MAKS);
+  const pilih = (bacaMenuUtama() || []).map(l => semua.find(t => t.label === l)).filter(Boolean);
+  const utama = (pilih.length ? pilih : semua).slice(0, MENU_UTAMA_MAKS);
   return { semua, utama, lain: semua.filter(t => !utama.includes(t)) };
 }
 export function Beranda() {
@@ -267,13 +268,12 @@ export function Beranda() {
   const st = me(), m = menuBeranda(st), badgeLain = m.lain.reduce((a, t) => a + (Number(t.badge) || 0), 0);
   const tasks = tasksFor(st);
   const strip = tasks[0] ? { t: tasks[0][0], s: tasks[0][1], go: tasks[0][3], ic: "bap", w: tasks[0][2] === "coral" ? "coral" : "gold" } : null;
-  return html`<${HomeTop} nama=${st.pendek || st.nama} bell=${(mulaiKotak(), kotakBelum() || newPeng())} foto=${fotoUser(nav.user)}>
+  return html`<${HomeTop} nama=${st.pendek || st.nama} bell=${(mulaiKotak(), kotakBelum() || newPeng())} foto=${fotoUser(nav.user)} tglDiKartu=${true}>
       <${KartuSholat} /></${HomeTop}>
     <div class="wrap">
     <${KartuLaporan} />
-    <${Card} title="Menu" right=${m.lain.length ? html`<button type="button" class="home-menu-more" onClick=${() => nav.go("semuaMenu", { atur: true })}><${Icon} n="sliders" s=${14} /> Atur</button>` : null}><div class="tiles">
-      ${m.utama.map(t => html`<${Tile} icon=${t.icon} label=${t.label} color=${t.color} badge=${t.badge} onClick=${t.go} />`)}
-      ${m.lain.length ? html`<${Tile} icon="dots" label="Lainnya" color="slate" badge=${badgeLain || null} onClick=${() => nav.go("semuaMenu")} />` : null}</div></${Card}>
+    <${Card} title="Menu" right=${html`<button type="button" class="home-menu-more" onClick=${() => nav.go("semuaMenu")}><${Icon} n="sliders" s=${14} /> Atur${badgeLain ? html`<b class="hm-badge">${badgeLain}</b>` : null}</button>`}><div class="tiles">
+      ${m.utama.map(t => html`<${Tile} icon=${t.icon} label=${t.label} color=${t.color} badge=${t.badge} onClick=${t.go} />`)}</div></${Card}>
     <${InfoLibur} />
     <${AjakNotif} />
     ${strip ? html`<button class="strip" onClick=${strip.go}><span class="strip-ic" style=${`background:${WARNA[strip.w][2]}`}><${Ikon} n=${strip.ic} warna=${strip.w} s=${28} /></span><span class="strip-t"><b>${strip.t}</b><small>${strip.s}</small></span><span class="strip-go">Lihat <${Icon} n="right" s=${16} w=${2.4} /></span></button>` : null}
@@ -281,20 +281,45 @@ export function Beranda() {
       <span class="row-t"><b style="white-space:normal">${t}</b><small>${s}</small></span><${Icon} n="right" s=${18} c="#9AB0A5" /></button>`)}</div></${Card}>` : null}
     </div>`;
 }
-// Layar Semua Menu + Atur menu utama (maks. 7). Urutan menu selalu sama; yang dipilih hanya mana yang tampil di Beranda.
+// Layar Semua Menu + Atur: pilih 8 menu Beranda dan geser urutannya (seret pegangan ⋮⋮ atau tombol naik/turun).
 export function SemuaMenu({ atur: awal }) {
   useApp();
-  const st = me(), m = menuBeranda(st), [atur, setAtur] = useState(!!awal), [pilih, setPilih] = useState(() => new Set(m.utama.map(t => t.label)));
-  const tog = l => { const n = new Set(pilih); if (n.has(l)) n.delete(l); else { if (n.size >= MENU_UTAMA_MAKS) return toast(`Maksimal ${MENU_UTAMA_MAKS} menu utama. Lepas satu dulu.`, "err"); n.add(l); } setPilih(n); };
-  const simpan = () => { if (!pilih.size) return toast("Pilih minimal satu menu.", "err"); simpanMenuUtama(m.semua.filter(t => pilih.has(t.label)).map(t => t.label)); toast("Menu Beranda disimpan"); setAtur(false); nav.back(); };
-  return html`<${SubHeader} title="Semua Menu" sub=${atur ? `${pilih.size} dari ${MENU_UTAMA_MAKS} menu utama dipilih` : "Ketuk menu untuk membuka"}
-      right=${m.lain.length ? html`<button type="button" class=${"menu-atur-btn" + (atur ? " on" : "")} onClick=${() => (atur ? simpan() : setAtur(true))}>${atur ? "Simpan" : html`<${Icon} n="sliders" s=${15} /> Atur`}</button>` : null} />
+  const st = me(), m = menuBeranda(st), [atur, setAtur] = useState(!!awal), [urut, setUrut] = useState(() => m.utama.map(t => t.label));
+  const [seret, setSeret] = useState(null), daftar = useRef(null);
+  const byL = l => m.semua.find(t => t.label === l), lain = m.semua.filter(t => !urut.includes(t.label));
+  const tambah = l => { if (urut.length >= MENU_UTAMA_MAKS) return toast(`Beranda memuat ${MENU_UTAMA_MAKS} menu. Lepas satu dulu.`, "err"); setUrut([...urut, l]); };
+  const lepas = l => setUrut(urut.filter(x => x !== l));
+  const geser = (i, d) => { const j = i + d; if (j < 0 || j >= urut.length) return; const n = [...urut]; [n[i], n[j]] = [n[j], n[i]]; setUrut(n); };
+  const simpan = () => { if (!urut.length) return toast("Pilih minimal satu menu.", "err"); simpanMenuUtama(urut); toast("Menu Beranda disimpan"); setAtur(false); };
+  // seret dengan jari: baris mengikuti jari, urutan berganti saat melewati baris lain
+  const mulai = (e, i) => {
+    e.preventDefault(); const el = daftar.current; if (!el) return;
+    const tinggi = el.children[0] ? el.children[0].getBoundingClientRect().height + 8 : 64, y0 = e.clientY; let cur = i, n = [...urut];
+    setSeret({ i, dy: 0 });
+    const gerak = ev => { const dy = ev.clientY - y0, tgt = Math.max(0, Math.min(n.length - 1, i + Math.round(dy / tinggi)));
+      if (tgt !== cur) { const x = n.splice(cur, 1)[0]; n.splice(tgt, 0, x); cur = tgt; setUrut([...n]); }
+      setSeret({ i: cur, dy: dy - (cur - i) * tinggi }); };
+    const selesai = () => { setSeret(null); window.removeEventListener("pointermove", gerak); window.removeEventListener("pointerup", selesai); window.removeEventListener("pointercancel", selesai); };
+    window.addEventListener("pointermove", gerak); window.addEventListener("pointerup", selesai); window.addEventListener("pointercancel", selesai);
+  };
+  if (!atur) return html`<${SubHeader} title="Semua Menu" sub="Ketuk menu untuk membuka"
+      right=${html`<button type="button" class="menu-atur-btn" onClick=${() => { setUrut(m.utama.map(t => t.label)); setAtur(true); }}><${Icon} n="sliders" s=${15} /> Atur</button>`} />
+    <div class="wrap"><${Section} t="Di Beranda" /><div class="card"><div class="tiles">${m.utama.map(t => html`<${Tile} icon=${t.icon} label=${t.label} color=${t.color} badge=${t.badge} onClick=${t.go} />`)}</div></div>
+      ${m.lain.length ? html`<${Section} t="Menu lainnya" /><div class="card"><div class="tiles">${m.lain.map(t => html`<${Tile} icon=${t.icon} label=${t.label} color=${t.color} badge=${t.badge} onClick=${t.go} />`)}</div></div>` : null}</div>`;
+  return html`<${SubHeader} title="Atur Menu Beranda" sub=${`${urut.length} dari ${MENU_UTAMA_MAKS} menu · seret untuk mengubah urutan`}
+      right=${html`<button type="button" class="menu-atur-btn on" onClick=${simpan}>Simpan</button>`} />
     <div class="wrap">
-      ${atur ? html`<p class="menu-atur-ket">Pilih menu yang tampil di Beranda (maksimal ${MENU_UTAMA_MAKS}). Urutannya tetap; menu lain ada di <b>Lainnya</b>.</p>` : null}
-      <div class="card"><div class=${"tiles" + (atur ? " tiles-atur" : "")}>${m.semua.map(t => html`<div class=${"tile-wrap" + (atur ? (pilih.has(t.label) ? " dipilih" : " tidak") : "")}>
-        <${Tile} icon=${t.icon} label=${t.label} color=${t.color} badge=${atur ? null : t.badge} onClick=${() => (atur ? tog(t.label) : t.go())} />
-        ${atur ? html`<span class="tile-cek" aria-hidden="true">${pilih.has(t.label) ? html`<${Icon} n="check" s=${13} w=${3.2} />` : null}</span>` : null}</div>`)}</div></div>
-      ${atur ? html`<button type="button" class="btn primary full" onClick=${simpan}>Simpan menu Beranda</button>` : null}
+      <${Section} t="Tampil di Beranda (urutan dari kiri atas)" />
+      <div class="ma-list" ref=${daftar}>${urut.map((l, i) => { const t = byL(l); if (!t) return null; const aktif = seret && seret.i === i;
+        return html`<div key=${l} class=${"ma-row" + (aktif ? " seret" : "")} style=${aktif ? `transform:translateY(${seret.dy}px)` : ""}>
+          <span class="ma-no">${i + 1}</span><span class="ma-ic" style=${`background:${(WARNA[t.color] || WARNA.emerald)[2]}`}>${adaIkon(t.icon) ? html`<${Ikon} n=${t.icon} warna=${t.color} s=${26} />` : html`<${Icon} n=${t.icon} s=${20} c=${(WARNA[t.color] || WARNA.emerald)[1]} />`}</span><b>${t.label}</b>
+          <button type="button" class="ma-ib" aria-label=${"Naikkan " + l} disabled=${i === 0} onClick=${() => geser(i, -1)}><${Icon} n="up" s=${18} /></button>
+          <button type="button" class="ma-ib" aria-label=${"Turunkan " + l} disabled=${i === urut.length - 1} onClick=${() => geser(i, 1)}><${Icon} n="down" s=${18} /></button>
+          <button type="button" class="ma-ib merah" aria-label=${"Lepas " + l + " dari Beranda"} onClick=${() => lepas(l)}><${Icon} n="x" s=${18} /></button>
+          <span class="ma-pegang" aria-hidden="true" onPointerDown=${e => mulai(e, i)}>⋮⋮</span></div>`; })}</div>
+      ${lain.length ? html`<${Section} t="Menu lain · ketuk + untuk menambah ke Beranda" /><div class="ma-list">${lain.map(t => html`<div class="ma-row redup"><span class="ma-ic" style=${`background:${(WARNA[t.color] || WARNA.emerald)[2]}`}>${adaIkon(t.icon) ? html`<${Ikon} n=${t.icon} warna=${t.color} s=${26} />` : html`<${Icon} n=${t.icon} s=${20} c=${(WARNA[t.color] || WARNA.emerald)[1]} />`}</span><b>${t.label}</b>
+        <button type="button" class="ma-ib hijau" aria-label=${"Tambah " + t.label} onClick=${() => tambah(t.label)}><${Icon} n="plus" s=${20} /></button></div>`)}</div>` : null}
+      <div class="sticky-act"><${Btn} icon="check" onClick=${simpan}>Simpan menu Beranda</${Btn}></div>
     </div>`;
 }
 

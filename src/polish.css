@@ -1495,3 +1495,39 @@ html[data-tema=gelap] .qr-row:active{background:#262626}
 .shj-adz{display:flex;align-items:center;gap:12px;margin:12px 16px;padding:14px 16px;border-radius:16px;background:var(--card,#fff);border:1px solid var(--line,#E3EAE5)}
 .shj-adz span{flex:1;display:flex;flex-direction:column;gap:2px}.shj-adz small{font-size:12.5px;color:#6A8175}
 .shj-adz input{width:46px;height:26px;accent-color:#0E8A55}
+.lockbox.lockbox-info{background:#E8F1FD;color:#1F4E8C;border-left-color:#4B8DF0}
+html[data-tema=gelap] .lockbox.lockbox-info{background:#1B2A3F;color:#BFD6F6}
+/* v5.24: ceklis musyrif — pilih hari rapel + tanda tersimpan */
+.kh-hari{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;margin:0 0 12px}
+.kh-hari button{display:flex;flex-direction:column;align-items:center;gap:1px;padding:9px 4px;border-radius:14px;border:1.5px solid var(--line,#E3EAE5);background:var(--card,#fff);font:inherit;color:inherit;cursor:pointer}
+.kh-hari small{font-size:11.5px;color:#6A8175;font-weight:600}.kh-hari b{font-size:17px;font-weight:800}.kh-hari i{font-style:normal;font-size:10.5px;font-weight:700;color:#8A9A90}
+.kh-hari .penuh i{color:#0E8A55}.kh-hari .isi i{color:#B7791F}.kh-hari .kosong i{color:#C0392B}
+.kh-hari button.on{border-color:#0E8A55;background:#EAF6EF;box-shadow:0 0 0 2px rgba(14,138,85,.15)}
+.kh-ok{display:inline-flex;align-items:center;gap:6px;margin:0 0 10px;padding:6px 12px;border-radius:999px;background:#E6F5EC;color:#0B6B43;font-size:13px;font-weight:700}
+html[data-tema=gelap] .kh-hari button.on{background:#1C3A2B}html[data-tema=gelap] .kh-ok{background:#1C3A2B;color:#9FE3BF}
+/* v5.24: atur menu Beranda (pilih + urutkan) */
+.hm-badge{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;margin-left:4px;border-radius:9px;background:#D93025;color:#fff;font-size:11px;font-weight:800}
+.ma-list{display:flex;flex-direction:column;gap:8px;margin-bottom:8px}
+.ma-row{display:flex;align-items:center;gap:10px;padding:8px 6px 8px 12px;border-radius:16px;background:var(--card,#fff);border:1px solid var(--line,#E3EAE5);position:relative;transition:box-shadow .15s}
+.ma-row.seret{z-index:3;box-shadow:0 14px 30px -12px rgba(0,0,0,.35);border-color:#0E8A55;transition:none}
+.ma-row b{flex:1;font-size:15px;font-weight:700;min-width:0}
+.ma-row.redup{background:transparent;border-style:dashed}
+.ma-no{width:22px;font-size:13px;font-weight:800;color:#8A9A90;text-align:center}
+.ma-ic{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.ma-ib{width:40px;height:40px;border:0;border-radius:20px;background:none;color:#5E7A6B;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.ma-ib:disabled{opacity:.25}.ma-ib.merah{color:#C0392B}.ma-ib.hijau{color:#fff;background:#0E8A55;width:36px;height:36px}
+.ma-pegang{width:36px;height:44px;display:flex;align-items:center;justify-content:center;color:#8A9A90;font-size:18px;letter-spacing:-3px;cursor:grab;touch-action:none;user-select:none}
+html[data-tema=gelap] .ma-row{background:#17251E;border-color:#2A4034}html[data-tema=gelap] .ma-row.redup{background:transparent}
+/* v5.24: kepala hijau sampai setengah kartu sholat, tanggal di dalam kartu */
+.ht.ht-setengah{padding-bottom:132px!important;border-radius:0 0 50% 50% / 0 0 44px 44px!important}
+.hc.hc-setengah{position:relative;z-index:2;margin:-118px 16px 14px!important;background:transparent!important;box-shadow:none!important;padding:0!important}
+.ks2{padding-top:14px}
+.ks-tgl{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 10px}
+.ks-tgl b{font-size:14.5px;font-weight:800;color:#14261C}
+.ks-tgl em{font-style:normal;font-size:13.5px;font-weight:700;color:#B7791F}
+.ks-garis{display:block;height:1px;background:linear-gradient(90deg,transparent,#DCE8E1 15%,#DCE8E1 85%,transparent);margin:-2px 0}
+.ks2 .ks-cd{top:120px}
+html[data-tema=gelap] .ks-tgl b{color:#E9F5EE}html[data-tema=gelap] .ks-tgl em{color:#F2C14E}
+html[data-tema=gelap] .ks-garis{background:linear-gradient(90deg,transparent,#2E4338 15%,#2E4338 85%,transparent)}
+.ht.ht-setengah{padding-bottom:190px!important}
+.hc.hc-setengah{margin-top:-176px!important}

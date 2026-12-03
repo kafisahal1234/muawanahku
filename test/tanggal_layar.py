@@ -26,7 +26,7 @@ async def main():
         await pg.evaluate("document.documentElement.dataset.tema='gelap'"); await pg.wait_for_timeout(200); await pg.screenshot(path=str(O / "9b_jadwal_gelap.png"))
         await pg.evaluate("document.documentElement.dataset.tema='terang'"); await pg.go_back(); await pg.wait_for_timeout(500)
         # Kalender → kartu Tanggal Hijriah (Wadir Kurikulum boleh mengoreksi)
-        await pg.evaluate("[...document.querySelectorAll('.tile')].find(x=>x.querySelector('.tile-lb')?.textContent==='Lainnya')?.click()"); await pg.wait_for_timeout(300)
+        await pg.evaluate("document.querySelector('.home-menu-more')?.click()"); await pg.wait_for_timeout(300)
         await pg.evaluate("[...document.querySelectorAll('.tile')].find(t=>t.textContent.includes('Kalender'))?.click()"); await pg.wait_for_timeout(800)
         kartu = pg.locator(".card:has(h3:text-is('Tanggal Hijriah'))"); await kartu.scroll_into_view_if_needed(); await kartu.screenshot(path=str(O / "4_kalender_hijriah.png"))
         await kartu.locator("button:text-is('Maju 1 hari')").first.click(); await pg.wait_for_timeout(500)
