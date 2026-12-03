@@ -1,0 +1,42 @@
+# Uji menu Dzikir (v5.38): buka daftar, Al-Ma'tsurat, baca + hitung, Asmaul Husna, Tasbih, mode gelap.
+# Mode demo (data fiktif), tidak menulis ke Firebase. Perlu server http di dist (fetch dzikir.json): python3 -m http.server 8765 -d dist
+import asyncio, sys; sys.path.insert(0, "test")
+from playwright.async_api import async_playwright
+import _demo
+_demo.URL_DIST = "http://localhost:8765/index.html"
+from _jalur import OUT
+async def main():
+    async with async_playwright() as p:
+        br = await p.chromium.launch(); pg = await br.new_page(viewport={"width": 390, "height": 844}, has_touch=True); errs = []
+        pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
+        await pg.goto(_demo.URL_DIST); await pg.wait_for_timeout(400); await _demo.masuk(pg, "syamsul")
+        await pg.evaluate("window.__go && 0"); 
+        await pg.locator(".home-menu-more").click(); await pg.wait_for_timeout(600)
+        await pg.locator('.tile:has(.tile-lb:text-is("Dzikir"))').first.click(); await pg.wait_for_timeout(1200)
+        await pg.screenshot(path=f"{OUT}/dz1_menu.png")
+        await pg.locator('.dz-row:has-text("Al-Ma\'tsurat")').click(); await pg.wait_for_timeout(600)
+        await pg.screenshot(path=f"{OUT}/dz2_matsurat.png")
+        await pg.locator('.dz-row:has-text("Sugro · Pagi")').click(); await pg.wait_for_timeout(1500)
+        await pg.screenshot(path=f"{OUT}/dz3_baca.png")
+        await pg.locator(".dz-hitung").first.click(); await pg.wait_for_timeout(200)
+        b = pg.locator(".dz-item").nth(6); await b.scroll_into_view_if_needed()
+        for _ in range(2): await b.locator(".dz-hitung").click(); await pg.wait_for_timeout(120)
+        await pg.screenshot(path=f"{OUT}/dz4_hitung.png")
+        print("prog:", await pg.locator(".dz-prog small").inner_text())
+        await pg.locator("[aria-label='Pengaturan tampilan']").click(); await pg.wait_for_timeout(400); await pg.screenshot(path=f"{OUT}/dz5_atur.png")
+        await pg.locator(".sheet [aria-label=Tutup]").click(); await pg.wait_for_timeout(300)
+        await pg.locator(".dz-selesai").click(); await pg.wait_for_timeout(500)
+        await pg.locator("[aria-label=Kembali]").first.click(); await pg.wait_for_timeout(500); await pg.screenshot(path=f"{OUT}/dz6_cek.png")
+        await pg.locator("[aria-label=Kembali]").first.click(); await pg.wait_for_timeout(500)
+        await pg.locator('.dz-row:has-text("Asmaul Husna")').click(); await pg.wait_for_timeout(800); await pg.screenshot(path=f"{OUT}/dz7_asmaul.png")
+        print("asmaul:", await pg.locator(".dz-ah").count())
+        await pg.locator("[aria-label=Kembali]").first.click(); await pg.wait_for_timeout(500)
+        await pg.locator('.dz-row:has-text("Dzikir Setelah Sholat")').click(); await pg.wait_for_timeout(800); await pg.screenshot(path=f"{OUT}/dz8_sholat.png")
+        await pg.locator("[aria-label=Kembali]").first.click(); await pg.wait_for_timeout(500)
+        await pg.locator('.dz-row:has-text("Tasbih Digital")').click(); await pg.wait_for_timeout(600)
+        for _ in range(5): await pg.locator(".tb-bulat").click(); await pg.wait_for_timeout(60)
+        await pg.screenshot(path=f"{OUT}/dz9_tasbih.png"); print("tasbih:", await pg.locator(".tb-bulat b").inner_text())
+        await pg.evaluate("document.documentElement.dataset.tema='gelap'"); await pg.locator("[aria-label=Kembali]").first.click(); await pg.wait_for_timeout(500)
+        await pg.locator('.dz-row:has-text("Doa Harian")').click(); await pg.wait_for_timeout(800); await pg.screenshot(path=f"{OUT}/dz10_gelap.png")
+        print("galat:", errs); await br.close()
+asyncio.run(main())
