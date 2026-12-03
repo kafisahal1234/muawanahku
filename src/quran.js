@@ -63,6 +63,17 @@ function buka(s, a = 1, setTanya) {
   setTanya({ s, a });
 }
 
+// ---------- tema khusus Al-Qur'an (v5.28): "terang" / "gelap" / kosong = ikut aplikasi ----------
+function useTemaQuran() {
+  const t = baca().tema;
+  useEffect(() => {
+    const r = document.documentElement; if (!t) return;
+    const asli = r.dataset.tema; r.dataset.tema = t;
+    return () => { if (asli == null) delete r.dataset.tema; else r.dataset.tema = asli; };
+  }, [t]);
+}
+const gantiTema = () => { const r = document.documentElement, kini = baca().tema || (r.dataset.tema === "gelap" ? "gelap" : "terang"); tulis({ tema: kini === "gelap" ? "terang" : "gelap" }); window.dispatchEvent(new Event("mq-quran")); };
+
 // ---------- komponen kecil ----------
 const Nomor = ({ n }) => html`<span class="qr-no" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M20 2l4.6 4.4 6.3-.6.9 6.3 5.2 3.7-2.8 5.7 2.8 5.7-5.2 3.7-.9 6.3-6.3-.6L20 38l-4.6-4.4-6.3.6-.9-6.3L3 24.2l2.8-5.7L3 12.8l5.2-3.7.9-6.3 6.3.6z" /><circle cx="20" cy="20" r="11.5" /></svg><b>${n}</b></span>`;
 const AkhirAyat = ({ n }) => html`<span class="qr-aa">${angkaArab(n)}</span>`;
@@ -88,7 +99,7 @@ function BarisSurah({ s, onClick, sub }) {
 
 // ---------- layar utama Al-Qur'an ----------
 export function Quran() {
-  useApp(); pasangHuruf();
+  useApp(); useTemaQuran(); useSegar(); pasangHuruf();
   const [tab, setTab] = useState(() => sessionStorage.getItem("mq:quran-tab") || "surah"), [q, setQ] = useState(""), [tanya, setTanya] = useState(null), [cari, setCari] = useState(false);
   useEffect(() => { try { sessionStorage.setItem("mq:quran-tab", tab); } catch (e) { } }, [tab]);
   useEffect(() => { muatArab().catch(() => { }); }, []);
@@ -161,7 +172,7 @@ const setUkuran = () => document.documentElement.style.setProperty("--qr-uk", (b
 
 // Pengaturan Al-Qur'an (seperti NU Online): tampilan bawaan, penanda otomatis, terjemah, ukuran huruf, hapus riwayat
 export function QuranAtur() {
-  useApp(); pasangHuruf(); useSegar();
+  useApp(); useTemaQuran(); pasangHuruf(); useSegar();
   const d = baca(), uk = d.ukuran || 28;
   const set = o => { tulis(o); window.dispatchEvent(new Event("mq-quran")); if (o.ukuran) { document.documentElement.style.setProperty("--qr-uk", o.ukuran + "px"); dispatchEvent(new Event("mq-quran-uk")); } };
   const Tog = ({ on, onClick, label }) => html`<button type="button" role="switch" aria-checked=${on} aria-label=${label} class=${"qr-tog" + (on ? " on" : "")} onClick=${onClick}><i></i></button>`;
@@ -169,6 +180,7 @@ export function QuranAtur() {
     <header class="qr-top"><button type="button" class="qr-ib" aria-label="Kembali" onClick=${() => nav.back()}><${Icon} n="left" s=${24} /></button><b>Pengaturan Al-Qur'an</b></header>
     <div class="qr-atur">
       <h4>Tampilan</h4>
+      <div class="qr-atur-r"><span>Warna layar Al-Qur'an<small>Tidak mengubah tema aplikasi di luar Al-Qur'an</small></span><select value=${d.tema || ""} onChange=${e => set({ tema: e.target.value || null })}><option value="">Ikuti aplikasi</option><option value="terang">Terang</option><option value="gelap">Gelap</option></select></div>
       <div class="qr-atur-r"><span>Tampilan saat membuka surah</span><select value=${d.mode || ""} onChange=${e => set({ mode: e.target.value || null })}><option value="">Selalu tanya</option><option value="halaman">Per Halaman</option><option value="ayat">Baris Per Ayat</option></select></div>
       <div class="qr-atur-r"><span>Terjemah Kemenag di tampilan per ayat</span><${Tog} label="Terjemah" on=${d.terjemah !== false} onClick=${() => set({ terjemah: d.terjemah === false })} /></div>
       <div class="qr-atur-r kolom"><span>Ukuran huruf Arab <b>${uk}px</b><small>Di tampilan per halaman, huruf otomatis menyesuaikan agar satu halaman pas satu layar.</small></span>
@@ -204,13 +216,17 @@ function HalamanPas({ p, onAyat }) {
     const pas = () => {
       if (batal || !el.isConnected) return;
       const maks = baca().ukuran || 28, cocok = u => { el.style.setProperty("--qr-fs", u + "px"); return el.scrollHeight <= el.clientHeight + 1; };
-      let lo = 14, hi = Math.max(maks, 15), best = lo;
+      let lo = 12, hi = Math.max(maks, 15), best = lo;
       if (cocok(hi)) best = hi; else { for (let i = 0; i < 9; i++) { const m = (lo + hi) / 2; if (cocok(m)) { best = m; lo = m; } else hi = m; } }
-      el.style.setProperty("--qr-fs", best.toFixed(2) + "px"); el.classList.add("siap");
+      // pembulatan bisa mengubah pemenggalan baris → pastikan benar-benar muat, turunkan sedikit bila perlu
+      let u = Math.floor(best * 4) / 4; while (u > 10 && !cocok(u)) u -= 0.25;
+      el.style.setProperty("--qr-fs", u + "px"); el.classList.add("siap");
     };
     pas(); (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => requestAnimationFrame(pas));
     addEventListener("resize", pas); addEventListener("mq-quran-uk", pas);
-    return () => { batal = true; removeEventListener("resize", pas); removeEventListener("mq-quran-uk", pas); };
+    let lebar = 0; const ro = window.ResizeObserver ? new ResizeObserver(() => { const w = el.clientWidth + "x" + el.clientHeight; if (w !== lebar) { lebar = w; pas(); } }) : null; ro && ro.observe(el);
+    const t = setTimeout(pas, 600);
+    return () => { batal = true; clearTimeout(t); ro && ro.disconnect(); removeEventListener("resize", pas); removeEventListener("mq-quran-uk", pas); };
   }, [p]);
   return html`<div class=${"qr-hal-isi" + (p <= 2 ? " tengah" : "")} dir="rtl" ref=${ref}><${IsiHalaman} p=${p} onAyat=${onAyat} /></div>`;
 }
@@ -231,21 +247,23 @@ function IsiHalaman({ p, onAyat }) {
   return html`${blok}<p class="qr-nohal"><span>${angkaArab(p)}</span></p>`;
 }
 export function QuranHalaman({ s = 1, a = 1, p: pAwal }) {
-  useApp(); useSegar(); pasangHuruf(); setUkuran();
+  useApp(); useSegar(); useTemaQuran(); pasangHuruf(); setUkuran();
   const { siap, err } = useQuran(false);
   const [p, setP] = useState(pAwal || 0), [pergi, setPergi] = useState(false), [uk, setUk] = useState(false), [aksi, setAksi] = useState(null), rel = useRef(null), awal = useRef(true);
   const hal = p || (siap ? halDari(s, a) : 1);
+  useEffect(() => { document.documentElement.classList.add("qr-kunci"); return () => document.documentElement.classList.remove("qr-kunci"); }, []);
   // gulir mendatar RTL: halaman 1 paling kanan, geser ke kiri = halaman berikutnya
   useEffect(() => { if (!siap || !rel.current) return; const el = rel.current, w = el.clientWidth; el.scrollLeft = -(hal - 1) * w; awal.current = false; }, [siap]);
   useEffect(() => { if (!siap) return; const x = _data.hal[hal][0]; if (x) catatBaca(...(hal === halDari(s, a) ? [s, a] : x)); }, [hal, siap]);
   const onScroll = e => { const el = e.currentTarget, n = Math.round(Math.abs(el.scrollLeft) / el.clientWidth) + 1; if (n !== hal && n >= 1 && n <= 604) setP(n); };
   const keHal = n => { const el = rel.current; setP(n); if (el) el.scrollTo({ left: -(n - 1) * el.clientWidth, behavior: "instant" }); };
   const x0 = siap ? _data.hal[hal][0] : [s, a];
-  return html`<div class="qr qr-baca">
+  return html`<div class="qr qr-baca qr-mode-hal">
     <header class="qr-top qr-top-b"><button type="button" class="qr-ib" aria-label="Kembali" onClick=${() => nav.back()}><${Icon} n="left" s=${24} /></button>
-      <button type="button" class="qr-pos" onClick=${() => setPergi(true)}><small>Halaman ${hal}, Juz ${juzDari(...x0)}</small><b>${nama(x0[0])}</b><${Icon} n="down" s=${16} /></button>
+      <button type="button" class="qr-pos" onClick=${() => setPergi(true)}><small>Hal ${hal} · Juz ${juzDari(...x0)}</small><b>${nama(x0[0])}</b><${Icon} n="down" s=${16} /></button>
       <button type="button" class="qr-ib qr-aA" aria-label="Ukuran huruf" onClick=${() => setUk(true)}>aA</button>
       <button type="button" class="qr-ib" aria-label="Tampilan per ayat" onClick=${() => nav.replace("quranAyat", { s: x0[0], a: x0[1] })}><${Icon} n="list" s=${22} /></button>
+      <button type="button" class="qr-ib" aria-label="Ganti terang/gelap" onClick=${gantiTema}><${Icon} n="moon" s=${21} /></button>
       <button type="button" class="qr-ib" aria-label="Pengaturan" onClick=${() => nav.go("quranAtur")}><${Icon} n="settings" s=${21} /></button></header>
     ${err ? html`<p class="qr-kosong">${err}</p>` : !siap ? html`<p class="qr-kosong">Memuat mushaf…</p>` : html`
       <div class="qr-pager" dir="rtl" ref=${rel} onScroll=${onScroll}>
@@ -259,7 +277,7 @@ export function QuranHalaman({ s = 1, a = 1, p: pAwal }) {
 
 // ---------- baca per ayat (+ terjemah) ----------
 export function QuranAyat({ s = 1, a = 1 }) {
-  useApp(); useSegar(); pasangHuruf(); setUkuran();
+  useApp(); useSegar(); useTemaQuran(); pasangHuruf(); setUkuran();
   const { siap, err } = useQuran(true);
   const [aksi, setAksi] = useState(null), [pergi, setPergi] = useState(false), [uk, setUk] = useState(false), [cur, setCur] = useState(a);
   useEffect(() => { if (!siap) return; const el = document.getElementById(`qa-${s}-${a}`); if (el && a > 1) el.scrollIntoView({ block: "start" }); catatBaca(s, a); }, [siap, s, a]);
@@ -275,6 +293,7 @@ export function QuranAyat({ s = 1, a = 1 }) {
       <button type="button" class="qr-pos" onClick=${() => setPergi(true)}><small>Juz ${juzDari(s, cur)}${siap ? `, Halaman ${halDari(s, cur)}` : ""}</small><b>${n}</b><${Icon} n="down" s=${16} /></button>
       <button type="button" class="qr-ib qr-aA" aria-label="Ukuran huruf" onClick=${() => setUk(true)}>aA</button>
       <button type="button" class="qr-ib" aria-label="Tampilan per halaman" onClick=${() => nav.replace("quranHalaman", { s, a: cur })}><${Icon} n="bookopen" s=${22} /></button>
+      <button type="button" class="qr-ib" aria-label="Ganti terang/gelap" onClick=${gantiTema}><${Icon} n="moon" s=${21} /></button>
       <button type="button" class="qr-ib" aria-label="Pengaturan" onClick=${() => nav.go("quranAtur")}><${Icon} n="settings" s=${21} /></button></header>
     ${err ? html`<p class="qr-kosong">${err}</p>` : !siap ? html`<p class="qr-kosong">Memuat ayat…</p>` : html`<div class="qr-ayatlist">
       <div class="qr-banner" dir="ltr"><span>${jenis}</span><b>${"سُورَةُ " + ar}</b><span>${jml} Ayat</span></div>
@@ -296,7 +315,7 @@ export function QuranAyat({ s = 1, a = 1 }) {
 
 // ---------- ayat tersimpan ----------
 export function QuranSimpan() {
-  useApp(); useSegar(); pasangHuruf();
+  useApp(); useSegar(); useTemaQuran(); pasangHuruf();
   const { siap } = useQuran(true), l = tersimpan();
   return html`<div class="qr">
     <header class="qr-top"><button type="button" class="qr-ib" aria-label="Kembali" onClick=${() => nav.back()}><${Icon} n="left" s=${24} /></button><b>Ayat Tersimpan</b></header>
@@ -310,7 +329,7 @@ export function QuranSimpan() {
 // ---------- cari ayat / terjemah ----------
 const tanpaHarakat = t => t.replace(/[ؐ-ًؚ-ٰٟۖ-ۭ࣓-ࣿ]/g, "").replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه");
 export function QuranCari({ jenis = "terjemah" }) {
-  useApp(); pasangHuruf();
+  useApp(); useTemaQuran(); pasangHuruf();
   const { siap, err } = useQuran(true), [q, setQ] = useState(""), [qq, setQq] = useState("");
   useEffect(() => { const t = setTimeout(() => setQq(q.trim()), 250); return () => clearTimeout(t); }, [q]);
   const hasil = useMemo(() => {

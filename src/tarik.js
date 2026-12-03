@@ -2,6 +2,7 @@
 // geser jari ke bawah → muncul putaran di bagian atas → lepas → data disegarkan.
 import { S, sambungUlang, toast, segarkanTampilan } from "./store.js";
 import { gulirEl } from "./gulir.js";
+import { nav } from "./ui.js";
 
 const BATAS = 70, TAHAN = 58, MAKS = 120;
 const BUILD = typeof __BUILD__ !== "undefined" ? __BUILD__ : "";
@@ -70,7 +71,8 @@ export function pasangTarik() {
   document.addEventListener("touchstart", e => {
     if (sibuk || e.touches.length !== 1) return;
     const g = gulirEl(), t = e.target;
-    aktif = !!g && g.scrollTop <= 0 && !document.querySelector(".app.nonav") && !!isi() && !(t.closest && t.closest(DILEWATI));
+    // keputusan pengguna (v5.28): tarik-untuk-segarkan HANYA di Beranda
+    aktif = nav.tab === "home" && !nav.top && !!g && g.scrollTop <= 0 && !document.querySelector(".app.nonav") && !!isi() && !(t.closest && t.closest(DILEWATI));
     if (aktif) { siapkan(); document.addEventListener("touchmove", gerak, { passive: false }); }
     terkunci = false; tarik = 0; y0 = e.touches[0].clientY; x0 = e.touches[0].clientX;
   }, { passive: true });

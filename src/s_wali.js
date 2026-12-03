@@ -57,6 +57,50 @@ export function KabarHariIni({ s }) {
     <div class="wl-kabar">${baris.map(b => html`<div class="wl-k"><span class=${"wl-ic " + b.warna}><${Icon} n=${b.ic} s=${18} /></span><span class="wl-kt"><b>${b.judul}</b>${b.ket ? html`<small>${b.ket}</small>` : null}</span></div>`)}</div></section>`;
 }
 
+// ---------- ANANDA HARI INI (v5.28): kondisi, halaqah, setoran, kelas, ibadah — sekali lihat ----------
+export function AnandaHariIni({ s }) {
+  const tgl = L.today(), hq = L.halaqahSantri(s), sesi = L.adaHalaqah(tgl) ? L.sesiHari(tgl) : [], nm = namaS(s);
+  const iz = L.izinAktif(s.id)[0];
+  const stH = sesi.map(se => { const d = hq ? get("absenHalaqah", L.halaqahKey(hq.id, tgl, se)) : null; return [se, d && d.status ? d.status[s.id] : null]; });
+  const kls = L.hariAktif(tgl, "kbm") ? L.jadwalHari(tgl).filter(j => j.kelas === s.kelas) : [];
+  const stK = kls.map(j => { const d = get("absenKelas", L.absenKelasKey(j.id, tgl)); return d && d.status ? d.status[s.id] : null; });
+  const semua = [...stH.map(x => x[1]), ...stK].filter(Boolean), sakit = semua.includes("S");
+  // 1) kondisi
+  const kondisi = iz ? { w: "emas", ic: "door", t: `Sedang ${iz.jenis === "Skorsing" ? "skorsing" : "izin " + String(iz.jenis || "").toLowerCase()}`, k: `Kembali ${L.fmtDT(iz.kembali)}` }
+    : sakit ? { w: "emas", ic: "heart", t: `${nm} tercatat sakit hari ini`, k: "Ustadz mencatat sakit di absen hari ini" }
+    : semua.length ? { w: "hijau", ic: "check", t: `${nm} di pondok dan mengikuti kegiatan`, k: "Berdasarkan absen hari ini" }
+    : { w: "mut", ic: "clock", t: "Belum ada absen hari ini", k: "Kondisi tampil begitu ustadz mengabsen" };
+  // 2) halaqah
+  const hadirH = stH.filter(([, v]) => v === "H" || v === "M").length, isiH = stH.filter(([, v]) => v).length;
+  const halaqah = !sesi.length ? { w: "mut", n: "Libur", k: "Tidak ada halaqah" } : !isiH ? { w: "mut", n: "Belum", k: "Belum diabsen" }
+    : { w: hadirH === isiH ? "hijau" : stH.some(([, v]) => v === "A") ? "merah" : "emas", n: `${hadirH}/${sesi.length}`, k: stH.map(([se, v]) => `${se} ${v ? STATUS_KATA[v][0].toLowerCase() : "–"}`).join(" · ") };
+  // 3) setoran
+  const zi = L.setoranSantri(s.id).filter(r => r.tanggal === tgl && r.jenis === "ziyadah" && r.lulus !== false), mj = L.setoranSantri(s.id).filter(r => r.tanggal === tgl && r.jenis === "murojaah");
+  const th = all("tahsin").filter(r => r.santri === s.id && r.tanggal === tgl && r.jenis === "baca");
+  const brs = zi.reduce((n, r) => n + Math.max(0, (r.sesudah || 0) - (r.sebelum || 0)), 0);
+  const setoran = zi.length ? { w: "hijau", n: L.fmtBaris(brs), k: mj.length ? "Ziyadah + murojaah" : "Ziyadah hafalan baru" }
+    : th.length ? { w: "hijau", n: "Tahsin", k: `Iqro' ${th[0].jilid || ""} hal. ${th[0].dari || ""}–${th[0].sampai || ""}` }
+    : mj.length ? { w: "hijau", n: "Murojaah", k: `${mj.length} kali mengulang` }
+    : !sesi.length ? { w: "mut", n: "Libur", k: "Tidak ada setoran" } : { w: "mut", n: "Belum", k: "Belum setor hari ini" };
+  // 4) kelas
+  const isiK = stK.filter(Boolean).length, hadirK = stK.filter(v => v === "H" || v === "M").length;
+  const kelas = !kls.length ? { w: "mut", n: "Libur", k: "Tidak ada KBM" } : !isiK ? { w: "mut", n: "Belum", k: `${kls.length} jam pelajaran hari ini` }
+    : { w: hadirK === isiK ? "hijau" : stK.includes("A") ? "merah" : "emas", n: `${hadirK}/${kls.length}`, k: `jam pelajaran dihadiri${isiK < kls.length ? ` · ${kls.length - isiK} belum diabsen` : ""}` };
+  // 5) ibadah & adab
+  const m = L.hariAktif(tgl, "asrama") ? get("mutabaah", L.mutKey(s.id, tgl)) : null;
+  const ibadah = !L.hariAktif(tgl, "asrama") ? { w: "mut", n: "Libur", k: "Tidak dinilai hari ini" } : m ? { w: "hijau", n: "Dinilai", k: "Lihat rincian di Ananda" } : { w: "mut", n: "Belum", k: "Dinilai sore/malam" };
+  const Kotak = ({ ic, lab, x, go }) => html`<button type="button" class=${"aht-k " + x.w} onClick=${go}><span class="aht-ic"><${Icon} n=${ic} s=${17} /></span><small>${lab}</small><b>${x.n}</b><em>${x.k}</em></button>`;
+  return html`<section class="aht" aria-label="Ananda hari ini">
+    <header class="aht-h"><b>${nm} hari ini</b><small>${hariIni()}</small></header>
+    <div class=${"aht-kondisi " + kondisi.w}><span class="aht-ic"><${Icon} n=${kondisi.ic} s=${20} /></span><span><b>${kondisi.t}</b><small>${kondisi.k}</small></span></div>
+    <div class="aht-grid">
+      <${Kotak} ic="users" lab="Halaqah" x=${halaqah} go=${() => nav.setTab("ananda")} />
+      <${Kotak} ic="bookopen" lab="Setoran" x=${setoran} go=${() => nav.setTab("hafalan")} />
+      <${Kotak} ic="layers" lab="Masuk kelas" x=${kelas} go=${() => nav.setTab("ananda")} />
+      <${Kotak} ic="moon" lab="Ibadah & adab" x=${ibadah} go=${() => nav.setTab("ananda")} />
+    </div></section>`;
+}
+
 // ---------- RINGKAS BULAN INI (beranda) ----------
 export function BulanIni({ s }) {
   const rg = L.periodeRange("bulanan"), kh = L.kehadiranHalaqah(s.id, rg).pct, mp = L.mutPersen(s.id, rg), mut = mp.ibadah == null ? null : Math.round((mp.ibadah + mp.adab) / 2);
