@@ -19,7 +19,7 @@ async def main():
     err, h = [], {}
     async with async_playwright() as p:
         b = await p.chromium.launch(); pg = await b.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=2); pg.on("pageerror", lambda e: err.append(str(e)))
-        await pg.clock.install(time="2026-12-04T10:00:00+07:00"); await pg.goto(URL_DIST); await pg.wait_for_timeout(2500); await pg.evaluate(SEED)
+        await pg.clock.install(time="2026-12-04T10:00:00+07:00"); await pg.goto(URL_DIST); await pg.wait_for_function("(JSON.parse(localStorage.getItem('muawanahku_demo_v1')||'{}').santriEdit)", timeout=20000); await pg.evaluate(SEED)
         await masuk(pg, "kaafi"); fab = pg.locator(".bnav .fab"); b0 = await fab.bounding_box()
         await pg.locator(".fab-tab").click(); await pg.wait_for_timeout(120); b1 = await fab.bounding_box(); await pg.wait_for_timeout(600); b2 = await fab.bounding_box()
         h["jml_post"] = await pg.locator(".ig-post").count(); h["judul"] = await pg.evaluate("[...document.querySelectorAll('.ig-cap')].map(x=>x.textContent.slice(18,50))"); print(h, flush=True)

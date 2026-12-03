@@ -1,4 +1,4 @@
-# Uji: ke-604 halaman mushaf pas satu layar (tanpa gulir) di HP 390×844 dan 360×740; laporkan ukuran huruf terkecil
+# Uji: ke-604 halaman mushaf (15 baris) pas satu layar, tidak ada baris luber (tanpa gulir) di HP 390×844 dan 360×740; laporkan ukuran huruf terkecil
 import asyncio, sys, subprocess, time; sys.path.insert(0, "test")
 from playwright.async_api import async_playwright
 from _jalur import DIST, OUT
@@ -20,7 +20,8 @@ async def main():
                 const sec = el.children[n - 1], h = sec && sec.querySelector('.qr-hal-isi');
                 if (!h || !h.classList.contains('siap')) { await tunggu(250); }
                 const h2 = sec && sec.querySelector('.qr-hal-isi'); if (!h2) { out.push([n, 'kosong', 0]); continue; }
-                let ok = h2.scrollHeight <= h2.clientHeight + 1; if (!ok) { await tunggu(500); ok = h2.scrollHeight <= h2.clientHeight + 1; }
+                const luber = () => h2.scrollHeight > h2.clientHeight + 1 || [...h2.querySelectorAll('.qr-br')].some(b => b.scrollWidth > b.clientWidth + 1);
+                let ok = !luber(); if (!ok) { await tunggu(500); ok = !luber(); }
                 out.push([n, ok, parseFloat(getComputedStyle(h2).getPropertyValue('--qr-fs'))]); }
               return out; }""")
             gagal = [x for x in hasil if x[1] is not True]; uk = sorted(hasil, key=lambda x: x[2])[:5]
