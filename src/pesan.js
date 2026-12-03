@@ -1,4 +1,4 @@
-// Pesan (DM) gaya Instagram — hanya tulisan (tanpa foto/video). Semua akun boleh mengirim ke semua akun (keputusan pengguna),
+// Pesan (DM) gaya Instagram — hanya tulisan (tanpa foto/video). Ustadz/staf ke semua akun; wali hanya ke ustadz/staf, tidak ke sesama wali (keputusan pengguna); pesan > 60 hari dihapus server;
 // isi pesan PRIBADI: hanya pengirim & penerima yang bisa membaca (rules: pelaku ada di `anggota`).
 // Data: mk_dm/<id> {anggota:[a,b], obrolan:"a__b" (urut), dari, ke, teks ≤ 1000, ts, dibaca?, story?, storyFoto?}
 // "Balas cerita": pesan dengan `story` + `storyFoto` (gambar kecil ≤ 25 KB) seperti Instagram.
@@ -22,9 +22,11 @@ export function daftarObrolan() {
   return [...per.values()].sort((a, b) => (b.akhir.ts || 0) - (a.akhir.ts || 0));
 }
 export const isiObrolan = dengan => { const p = pelaku(), k = kunciObrolan(p, dengan); return pesanSaya().filter(m => m.obrolan === k).sort((a, b) => (a.ts || 0) - (b.ts || 0)); };
+export const bolehKirim = (p, ke) => !(String(p).startsWith("w_") && String(ke).startsWith("w_"));
 export async function kirimPesan(ke, teks, extra) {
   const p = pelaku(), t = String(teks || "").replace(/[ \t]+/g, " ").trim();
   if (!p || !ke || ke === p || !t) return false;
+  if (!bolehKirim(p, ke)) { toast("Wali santri hanya bisa mengirim pesan ke ustadz/staf.", "err"); return false; }
   if (t.length > MAKS_PESAN) { toast(`Pesan maksimal ${MAKS_PESAN} huruf.`, "err"); return false; }
   return put("dm", uid("dm"), { anggota: [p, ke].sort(), obrolan: kunciObrolan(p, ke), dari: p, ke, teks: t, ts: Date.now(), ...(extra || {}) });
 }
@@ -35,7 +37,8 @@ export function usePendengarPesan() {
 }
 // semua akun untuk "Pesan baru": ustadz/staf aktif + wali santri yang terbaca di HP ini
 function semuaKontak() {
-  const p = pelaku(), staf = L.STAFF.filter(g => !g.hapus && !g.nonaktif).map(g => g.id), wali = L.santriList().map(s => "w_" + s.id);
+  // wali hanya bisa mengirim ke ustadz/staf (keputusan pengguna); ustadz/staf bisa ke semua akun
+  const p = pelaku(), staf = L.STAFF.filter(g => !g.hapus && !g.nonaktif).map(g => g.id), wali = p.startsWith("w_") ? [] : L.santriList().map(s => "w_" + s.id);
   return [...staf, ...wali].filter(x => x !== p).map(x => ({ id: x, ...infoPelaku(x) }));
 }
 const ringkas = (m, saya) => (m.story ? (m.dari === saya ? "Anda membalas story" : "Membalas story Anda") + " · " : (m.dari === saya ? "Anda: " : "")) + String(m.teks || "").replace(/\s+/g, " ");
@@ -56,7 +59,7 @@ export function DaftarPesan() {
     ${obF.length ? obF.map(o => { const i = infoPelaku(o.dengan), m = o.akhir;
         return html`<button type="button" key=${o.dengan} class=${"dm-row" + (o.baru ? " baru" : "")} onClick=${() => nav.go("pesanObrolan", { dengan: o.dengan })}><${FotoAv} src=${i.foto} nama=${i.nama} size=${56} />
           <span class="dm-t"><b>${i.nama}</b><small><span class="dm-cuplik">${ringkas(m, saya)}</span><span class="dm-wkt">· ${waktuRelatif(m.ts)}</span></small></span>${o.baru ? html`<i class="dm-titik" aria-label=${o.baru + " pesan baru"}></i>` : null}</button>`; })
-      : !q ? html`<div class="igp-kosong"><span><${Icon} n="send" s=${32} /></span><b>Pesan Anda</b><small>Kirim pesan tulisan ke ustadz, staf, atau wali santri. Pesan hanya bisa dibaca Anda dan penerima.</small>
+      : !q ? html`<div class="igp-kosong"><span><${Icon} n="send" s=${32} /></span><b>Pesan Anda</b><small>${nav.user && nav.user.kind === "wali" ? "Kirim pesan tulisan ke ustadz atau staf pondok." : "Kirim pesan tulisan ke ustadz, staf, atau wali santri."} Pesan hanya bisa dibaca Anda dan penerima.</small>
           <button type="button" class="dm-mulai" onClick=${() => nav.go("pesanBaru")}>Kirim pesan</button></div>` : null}
   </div>`;
 }
@@ -106,10 +109,10 @@ export function PesanObrolan({ dengan }) {
             </div></div>`; })}
       <i ref=${bawah}></i>
     </div>
-    <div class="dm-in"><textarea ref=${inRef} rows="1" maxlength=${MAKS_PESAN} placeholder="Kirim pesan…" value=${teks}
+    ${!bolehKirim(saya, dengan) ? html`<p class="dm-tutup">Pesan antar wali santri tidak tersedia. Silakan hubungi ustadz/staf.</p>` : html`<div class="dm-in"><textarea ref=${inRef} rows="1" maxlength=${MAKS_PESAN} placeholder="Kirim pesan…" value=${teks}
         onInput=${e => { setTeks(e.target.value); e.target.style.height = "auto"; e.target.style.height = Math.min(120, e.target.scrollHeight) + "px"; }}
         onKeyDown=${e => { if (e.key === "Enter" && !e.shiftKey && !("ontouchstart" in window)) { e.preventDefault(); kirimKu(); } }}></textarea>
-      ${teks.trim() ? html`<button type="button" class="dm-kirim" disabled=${kirim} onMouseDown=${e => e.preventDefault()} onClick=${kirimKu}>Kirim</button>` : null}</div>
+      ${teks.trim() ? html`<button type="button" class="dm-kirim" disabled=${kirim} onMouseDown=${e => e.preventDefault()} onClick=${kirimKu}>Kirim</button>` : null}</div>`}
     <${Confirm} open=${!!batal} danger title="Batalkan kirim?" text="Pesan ini akan dihapus untuk Anda dan penerima." yes="Batalkan kirim" onYes=${async () => { const m = batal; setBatal(null); await del("dm", m.id); toast("Pesan dibatalkan"); }} onNo=${() => setBatal(null)} />
   </div>`;
 }

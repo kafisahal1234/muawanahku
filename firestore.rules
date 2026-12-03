@@ -120,10 +120,11 @@ service cloud.firestore {
       allow update: if pemoderasi() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['sematkan']);
       allow delete: if masuk() && (resource.data.oleh == pelaku() || pemoderasi());
     }
-    // Pesan (DM) hanya tulisan: semua akun boleh kirim ke semua akun; isi PRIBADI — hanya pengirim & penerima (anggota)
+    // Pesan (DM) hanya tulisan: semua akun boleh kirim ke ustadz/staf; wali TIDAK bisa ke sesama wali; isi PRIBADI — hanya pengirim & penerima (anggota)
     match /mk_dm/{id} {
       allow read: if masuk() && pelaku() in resource.data.anggota;
       allow create: if masuk() && request.resource.data.dari == pelaku()
+        && !(wali() && request.resource.data.ke.matches('w_.*'))
         && request.resource.data.keys().hasOnly(['anggota', 'obrolan', 'dari', 'ke', 'teks', 'ts', 'story', 'storyFoto'])
         && request.resource.data.ke is string && request.resource.data.ke != pelaku() && request.resource.data.ke.size() > 0 && request.resource.data.ke.size() < 80
         && request.resource.data.anggota is list && request.resource.data.anggota.size() == 2 && request.resource.data.anggota.hasAll([pelaku(), request.resource.data.ke])

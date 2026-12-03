@@ -118,6 +118,8 @@ await cek("anggota tidak cocok ditolak", assertFails(setDoc(doc(st9, "mk_dm/d3")
 await cek("pesan > 1000 huruf ditolak", assertFails(setDoc(doc(st9, "mk_dm/d4"), { ...dm1, teks: "a".repeat(1001) })));
 await cek("balas story dengan gambar kecil", assertSucceeds(setDoc(doc(wl, "mk_dm/d5"), { anggota: ["kaafi", "w_s001"], obrolan: "kaafi__w_s001", dari: "w_s001", ke: "kaafi", teks: "MasyaAllah", ts: 6, story: "st1", storyFoto: "data:image/jpeg;base64,AAAA" })));
 await cek("pesan berfoto (bukan gambar story) ditolak", assertFails(setDoc(doc(wl, "mk_dm/d6"), { anggota: ["kaafi", "w_s001"], obrolan: "kaafi__w_s001", dari: "w_s001", ke: "kaafi", teks: "x", ts: 6, foto: "data:image/png;base64,AA" })));
+await cek("wali kirim pesan ke wali lain ditolak", assertFails(setDoc(doc(wl, "mk_dm/d7"), { anggota: ["w_s001", "w_s002"], obrolan: "w_s001__w_s002", dari: "w_s001", ke: "w_s002", teks: "halo", ts: 8 })));
+await cek("staf kirim pesan ke wali lain tetap boleh", assertSucceeds(setDoc(doc(st9, "mk_dm/d8"), { anggota: ["kaafi", "w_s002"], obrolan: "kaafi__w_s002", dari: "kaafi", ke: "w_s002", teks: "halo", ts: 8 })));
 await cek("penerima tandai dibaca", assertSucceeds(updateDoc(doc(wl, "mk_dm/d1"), { dibaca: 7 })));
 await cek("pengirim tandai dibaca ditolak", assertFails(updateDoc(doc(st9, "mk_dm/d5"), { teks: "ubah" })));
 await cek("penerima ubah isi ditolak", assertFails(updateDoc(doc(wl, "mk_dm/d1"), { teks: "ubah" })));
