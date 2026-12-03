@@ -9,6 +9,7 @@ export function pasangFontPoster() { if (fontPasang || typeof document === "unde
 
 const W = 1080, H = 1350, C = W / 2;
 import { ARAB } from "./poster_arab.js";
+import { IKON_IG, IKON_TIKTOK } from "./ikon_sosmed.js";
 // kalimat Arab digambar sebagai path (sudah tersambung benar di semua HP, termasuk iPhone)
 const ArabPath = ({ t, x, y, size, fill }) => { const a = ARAB[t]; if (!a) return html`<text x=${x} y=${y} text-anchor="middle" font-family=${AR} font-size=${size} fill=${fill}>${t}</text>`; const s = size / a.upm;
   return html`<path transform=${`translate(${(x - (a.w * s) / 2).toFixed(1)} ${y}) scale(${s.toFixed(5)})`} d=${a.d} fill=${fill} stroke=${fill} stroke-width=${Math.round(a.upm * 0.012)} stroke-linejoin="round" />`; };
@@ -47,28 +48,31 @@ const Logo = ({ y = 46, plat }) => {
 const Kertas = ({ k, titik }) => html`<g>${titik.map(([x, y, r, w = 46]) => html`<rect x=${x - w / 2} y=${y - 11} width=${w} height="22" rx="3" fill=${`url(#${k}kertas)`} transform=${`rotate(${r} ${x} ${y})`} opacity=".95" />`)}</g>`;
 // kertas emas berpasangan kiri-kanan (simetris)
 const KERTAS = [[150, 640, -24], [930, 640, 24], [108, 905, 16, 54], [972, 905, -16, 54], [92, 1100, -20], [988, 1100, 20]];
+// kaki: situs web, Instagram, TikTok (ikon merek asli dari Simple Icons, CC0) — tanpa nomor WA (keputusan pengguna)
+const IkonWeb = ({ x, y, s }) => html`<g transform=${`translate(${x} ${y})`} fill="none" stroke="#111" stroke-width="2.4"><circle cx=${s / 2} cy=${s / 2} r=${s / 2 - 1.5} /><ellipse cx=${s / 2} cy=${s / 2} rx=${s * 0.2} ry=${s / 2 - 1.5} /><path d=${`M1.5 ${s / 2}H${s - 1.5}M${s * 0.12} ${s * 0.28}H${s * 0.88}M${s * 0.12} ${s * 0.72}H${s * 0.88}`} /></g>`;
+const IkonIG = ({ x, y, s }) => html`<path d=${IKON_IG} fill="#111" transform=${`translate(${x} ${y}) scale(${s / 24})`} />`;
+const IkonTT = ({ x, y, s }) => html`<g><circle cx=${x + s / 2} cy=${y + s / 2} r=${s / 2} fill="#111" /><path d=${IKON_TIKTOK} fill="#fff" transform=${`translate(${x + s * 0.22} ${y + s * 0.2}) scale(${s * 0.58 / 24})`} /></g>`;
 const Kaki = ({ gelap }) => {
-  const isi = [["#1877F2", "f", "Kampung Qur'an Al Mu'awanah"], ["#D6249F", "ig", "muawanah.official"], ["#111", "♪", "muawanah.id"]];
-  const ls = isi.map(([, , t]) => 34 + 12 + t.length * 12.6), gap = 64, tot = ls.reduce((a, b) => a + b, 0) + gap * 2; let x = (W - tot) / 2;
+  const isi = [[IkonWeb, "www.muawanahqu.com"], [IkonIG, "muawanah.official"], [IkonTT, "muawanah.id"]], s = 34;
+  const ls = isi.map(([, t]) => s + 12 + t.length * 12.6), gap = 70, tot = ls.reduce((a, b) => a + b, 0) + gap * 2; let x = (W - tot) / 2;
   return html`<g><path d=${`M0 ${H - 54} Q0 ${H - 84} 34 ${H - 84} H${W - 34} Q${W} ${H - 84} ${W} ${H - 54} V${H} H0Z`} fill="#fff" opacity=${gelap ? ".96" : ".94"} />
-    ${isi.map(([c, h, t], i) => { const x0 = x; x += ls[i] + gap; return html`<g><circle cx=${x0 + 17} cy=${H - 42} r="17" fill=${c} /><text x=${x0 + 17} y=${H - 35} text-anchor="middle" font-family=${ISI} font-weight="700" font-size=${h.length > 1 ? 15 : 22} fill="#fff">${h}</text>
-      <text x=${x0 + 46} y=${H - 33} font-family=${ISI} font-weight="700" font-size="23" fill="#1E3B33">${t}</text></g>`; })}</g>`;
+    ${isi.map(([Ik, t], i) => { const x0 = x; x += ls[i] + gap; return html`<g><${Ik} x=${x0} y=${H - 42 - s / 2} s=${s} />
+      <text x=${x0 + s + 12} y=${H - 33} font-family=${ISI} font-weight="700" font-size="23" fill="#1E3B33">${t}</text></g>`; })}</g>`;
 };
-const Foto = ({ k, src, bentuk, y, cincin }) => {
-  if (bentuk === "lengkung") {
-    const w = 420, x = C - w / 2, h = 470, r = w / 2, d = `M${x} ${y + h} V${y + r} A${r} ${r} 0 0 1 ${x + w} ${y + r} V${y + h} Z`;
-    return html`<g><defs><clipPath id=${k + "klip"}><path d=${d} /></clipPath></defs>
-      <path d=${d} fill="#fff" stroke="#fff" stroke-width="28" stroke-linejoin="round" filter=${`url(#${k}bayang)`} />
-      <g clip-path=${`url(#${k}klip)`}>${src ? html`<image href=${src} x=${x} y=${y} width=${w} height=${h} preserveAspectRatio="xMidYMin slice" />` : html`<${Siluet} x=${x} y=${y} w=${w} h=${h} />`}</g></g>`;
-  }
-  const r = 205, cy = y + r;
-  return html`<g><defs><clipPath id=${k + "klip"}><circle cx=${C} cy=${cy} r=${r} /></clipPath></defs>
-    <circle cx=${C} cy=${cy} r=${r + 34} fill="#fff" opacity=".35" /><circle cx=${C} cy=${cy} r=${r + 14} fill=${cincin} filter=${`url(#${k}bayang)`} />
-    <g clip-path=${`url(#${k}klip)`}>${src ? html`<image href=${src} x=${C - r} y=${cy - r} width=${r * 2} height=${r * 2} preserveAspectRatio="xMidYMin slice" />` : html`<${Siluet} x=${C - r} y=${cy - r} w=${r * 2} h=${r * 2} />`}</g></g>`;
+// Foto tanpa bingkai: santri setengah badan, latar dihapus (fotoBadan + fotoMasker dari src/potong.js), berdiri di depan gedung.
+// Foto lama (persegi, tanpa potongan): lingkaran memudar lembut tanpa bingkai; tanpa foto: siluet.
+const Foto = ({ k, x: it, y0, y1 }) => {
+  const h = y1 - y0, w = Math.round(h * 0.8), x = C - w / 2;
+  if (it.fotoBadan && it.fotoMasker) return html`<g><defs><mask id=${k + "mb"} maskUnits="userSpaceOnUse" x=${x} y=${y0} width=${w} height=${h}><image href=${it.fotoMasker} x=${x} y=${y0} width=${w} height=${h} preserveAspectRatio="none" /></mask></defs>
+    <g filter=${`url(#${k}bayang)`}><image href=${it.fotoBadan} x=${x} y=${y0} width=${w} height=${h} preserveAspectRatio="none" mask=${`url(#${k}mb)`} /></g></g>`;
+  const r = Math.min(w, h) * 0.44, cy = y0 + h * 0.46;
+  if (it.foto) return html`<g><defs><radialGradient id=${k + "pd"}><stop offset=".72" stop-color="#fff" /><stop offset="1" stop-color="#000" /></radialGradient>
+      <mask id=${k + "mf"} maskUnits="userSpaceOnUse" x=${C - r} y=${cy - r} width=${r * 2} height=${r * 2}><circle cx=${C} cy=${cy} r=${r} fill=${`url(#${k}pd)`} /></mask></defs>
+    <image href=${it.foto} x=${C - r} y=${cy - r} width=${r * 2} height=${r * 2} preserveAspectRatio="xMidYMin slice" mask=${`url(#${k}mf)`} /></g>`;
+  return html`<${Siluet} x=${x} y=${y0} w=${w} h=${h} />`;
 };
-const Siluet = ({ x, y, w, h }) => html`<g><rect x=${x} y=${y} width=${w} height=${h} fill="#DCEAE6" />
-  <circle cx=${x + w / 2} cy=${y + h * 0.4} r=${w * 0.19} fill="#A7C3BD" /><rect x=${x + w * 0.31} y=${y + h * 0.17} width=${w * 0.38} height=${h * 0.1} rx="10" fill="#38524C" />
-  <path d=${`M${x + w * 0.1} ${y + h} C${x + w * 0.14} ${y + h * 0.7} ${x + w * 0.32} ${y + h * 0.6} ${x + w / 2} ${y + h * 0.6} S${x + w * 0.86} ${y + h * 0.7} ${x + w * 0.9} ${y + h}Z`} fill="#A7C3BD" /></g>`;
+const Siluet = ({ x, y, w, h }) => html`<g opacity=".9"><circle cx=${x + w / 2} cy=${y + h * 0.3} r=${w * 0.17} fill="#fff" opacity=".85" /><rect x=${x + w * 0.35} y=${y + h * 0.11} width=${w * 0.3} height=${h * 0.07} rx="10" fill="#2F4A43" />
+  <path d=${`M${x + w * 0.06} ${y + h} C${x + w * 0.1} ${y + h * 0.62} ${x + w * 0.3} ${y + h * 0.52} ${x + w / 2} ${y + h * 0.52} S${x + w * 0.9} ${y + h * 0.62} ${x + w * 0.94} ${y + h}Z`} fill="#fff" opacity=".85" /></g>`;
 const Pita = ({ nama, bin, y, warna }) => {
   const n = singkatNama(nama), ss = ukuranNama(n), x1 = 150, x2 = W - 150, h = 116, m = 36;
   return html`<g><path d=${`M${x1} ${y} H${x2} L${x2 - m} ${y + h / 2} L${x2} ${y + h} H${x1} L${x1 + m} ${y + h / 2}Z`} fill=${warna} />
@@ -84,35 +88,35 @@ const Baris = ({ y, l, ukuran = 31, warna, jarak = 44, tebal = 700 }) => html`<g
 function Tasmi({ x, k }) {
   const teal = "#0C5A6B";
   return html`<${Defs} k=${k} /><${Latar} k=${k} warna=${[[0, "#ECF8FA", .97], [.3, "#AAE2E4", .8], [.62, "#5ABABE", .55], [.92, "#B0E8AA", .88], [1, "#C6F0BE", .95]]} />
-    <${Logo} /><${ArabPath} t="الْحَمْدُ لِلّٰهِ رَبِّ الْعَالَمِيْنَ" x=${C} y="298" size="92" fill="#0E5A4A" />
-    <${Judul} y=${440} ukuran=${108} bagian=${[["SELAMAT ", teal], ["TASMI'", `url(#${k}emas)`]]} />
-    <${Judul} y=${574} ukuran=${132} lebar=${Math.min(560, 150 + String(x.juz).length * 100)} bagian=${[["JUZ " + x.juz, teal]]} />
+    <${Logo} /><${ArabPath} t="الْحَمْدُ لِلّٰهِ رَبِّ الْعَالَمِيْنَ" x=${C} y="262" size="84" fill="#0E5A4A" />
+    <${Judul} y=${390} ukuran=${100} bagian=${[["SELAMAT ", teal], ["TASMI'", `url(#${k}emas)`]]} lebar=${880} />
+    <${Judul} y=${500} ukuran=${112} lebar=${Math.min(460, 130 + String(x.juz).length * 84)} bagian=${[["JUZ " + x.juz, teal]]} />
     <${Kertas} k=${k} titik=${KERTAS} />
-    <${Foto} k=${k} src=${x.foto} bentuk="lengkung" y=${612} />
-    <${Pita} nama=${x.nama} bin=${x.ayah} y=${1040} warna="#11778A" />
-    <${Baris} y=${1204} ukuran=${29} jarak=${38} l=${["Semoga senantiasa istiqomah dalam menjaga dan", "mengamalkan nilai-nilai Al-Qur'an di setiap langkah."]} warna="#0C4F47" />
+    <${Foto} k=${k} x=${x} y0=${468} y1=${1122} />
+    <${Pita} nama=${x.nama} bin=${x.ayah} y=${1010} warna="#11778A" />
+    <${Baris} y=${1170} ukuran=${28} jarak=${36} l=${["Semoga senantiasa istiqomah dalam menjaga dan", "mengamalkan nilai-nilai Al-Qur'an di setiap langkah."]} warna="#0C4F47" />
     <${Kaki} />`;
 }
 function Khatam({ x, k }) {
   const hijau = "#0B5D3B";
   return html`<${Defs} k=${k} /><${Latar} k=${k} warna=${[[0, "#FCF8E8", .97], [.3, "#EDD89A", .8], [.62, "#2E8054", .62], [1, "#0A5034", .95]]} />
-    <${Logo} /><${ArabPath} t="بَارَكَ اللّٰهُ فِيْكَ" x=${C} y="294" size="96" fill="#7A5210" />
-    <${Judul} y=${430} ukuran=${96} bagian=${[["SELESAI ", hijau], ["HAFALAN", `url(#${k}emas)`]]} />
-    <${Judul} y=${572} ukuran=${138} lebar=${Math.min(600, 150 + String(x.juz).length * 105)} bagian=${[["JUZ " + x.juz, hijau]]} />
+    <${Logo} /><${ArabPath} t="بَارَكَ اللّٰهُ فِيْكَ" x=${C} y="262" size="88" fill="#7A5210" />
+    <${Judul} y=${386} ukuran=${92} bagian=${[["SELESAI ", hijau], ["HAFALAN", `url(#${k}emas)`]]} />
+    <${Judul} y=${500} ukuran=${112} lebar=${Math.min(460, 130 + String(x.juz).length * 84)} bagian=${[["JUZ " + x.juz, hijau]]} />
     <${Kertas} k=${k} titik=${KERTAS} />
-    <${Foto} k=${k} src=${x.foto} bentuk="bulat" y=${622} cincin="#F2C14E" />
-    <${Pita} nama=${x.nama} bin=${x.ayah} y=${1040} warna="#B58322" />
-    <${Baris} y=${1204} ukuran=${29} jarak=${38} l=${["Satu juz telah terjaga di dada. Semoga Allah", "mudahkan menuju Tasmi' dan juz berikutnya."]} warna="#F2F8F3" />
+    <${Foto} k=${k} x=${x} y0=${468} y1=${1122} />
+    <${Pita} nama=${x.nama} bin=${x.ayah} y=${1010} warna="#B58322" />
+    <${Baris} y=${1170} ukuran=${28} jarak=${36} l=${["Satu juz telah terjaga di dada. Semoga Allah", "mudahkan menuju Tasmi' dan juz berikutnya."]} warna="#F2F8F3" />
     <${Kaki} />`;
 }
 function Milad({ x, k }) {
   return html`<${Defs} k=${k} /><${Latar} k=${k} warna=${[[0, "#FBF3F6", .97], [.3, "#F3D6C2", .78], [.62, "#3E8E73", .6], [1, "#0B5D3B", .95]]} />
-    <${Logo} /><${ArabPath} t="بَارَكَ اللّٰهُ فِيْ عُمُرِكَ" x=${C} y="294" size="88" fill="#7A3E28" />
-    <${Judul} y=${440} ukuran=${112} bagian=${[["SELAMAT ", "#0B5D3B"], ["MILAD", `url(#${k}emas)`]]} lebar=${880} />
+    <${Logo} /><${ArabPath} t="بَارَكَ اللّٰهُ فِيْ عُمُرِكَ" x=${C} y="262" size="84" fill="#7A3E28" />
+    <${Judul} y=${392} ukuran=${108} bagian=${[["SELAMAT ", "#0B5D3B"], ["MILAD", `url(#${k}emas)`]]} lebar=${820} />
     <${Kertas} k=${k} titik=${KERTAS} />
-    <${Foto} k=${k} src=${x.foto} bentuk="bulat" y=${520} cincin="#F2C14E" />
-    <${Pita} nama=${x.nama} bin=${x.ayah} y=${1000} warna="#0F7A55" />
-    <${Baris} y=${1180} l=${["Semoga Allah memberkahi umurnya, menjaga", "kesehatannya, dan menguatkan langkah kebaikannya."]} warna="#F2F8F3" />
+    <${Foto} k=${k} x=${x} y0=${410} y1=${1122} />
+    <${Pita} nama=${x.nama} bin=${x.ayah} y=${1010} warna="#0F7A55" />
+    <${Baris} y=${1170} ukuran=${28} jarak=${36} l=${["Semoga Allah memberkahi umurnya, menjaga", "kesehatannya, dan menguatkan langkah kebaikannya."]} warna="#F2F8F3" />
     <${Kaki} />`;
 }
 const INFO = {

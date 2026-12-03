@@ -5,6 +5,7 @@ import { DATA } from "./data.js";
 import * as L from "./logic.js";
 import { logUbah } from "./s_koreksi.js";
 import { me, has, FotoAv, fotoPersegi, fotoSantri } from "./common.js";
+import { siapkanFoto } from "./potong.js";
 import { AiBtn, useAIRun } from "./s_ai.js";
 import { tanyaAI, SISTEM_DASAR } from "./ai.js";
 
@@ -60,7 +61,7 @@ function EditSantri({ e, onClose }) {
     const file = ev.currentTarget.files && ev.currentTarget.files[0]; if (!file) return;
     if (!/^image\/(jpeg|png|webp)$/i.test(file.type)) { toast("Pilih foto JPG, PNG, atau WebP.", "err"); ev.currentTarget.value = ""; return; }
     if (file.size > 8 * 1024 * 1024) { toast("Ukuran foto maksimal 8 MB.", "err"); ev.currentTarget.value = ""; return; }
-    setFotoBusy(true); try { setFotoBaru(await fotoPersegi(file, 640)); } catch (_) { toast("Foto gagal diproses. Coba foto lain.", "err"); } finally { setFotoBusy(false); }
+    setFotoBusy(true); try { const h = await siapkanFoto(file, 640); setFotoBaru(h); if (h.gagalPoster) toast("Foto tersimpan sebagai profil. " + h.gagalPoster, "err"); } catch (_) { toast("Foto gagal diproses. Coba foto lain.", "err"); } finally { setFotoBusy(false); }
   };
   const panggilan = String(f.panggilan || "").trim() || L.tebakPanggilan(f.nama);
   const kode = L.kodeHitung({ ...e, ...f, panggilan, kode: undefined });
@@ -78,7 +79,7 @@ function EditSantri({ e, onClose }) {
     if (f.lahir) base.kode = kode; else delete base.kode;
     const lama = { ...((S.data.santriEdit || {})[id] || {}) }; if (!f.lahir) delete lama.kode;
     if (await put("santriEdit", id, { ...lama, ...base })) {
-      if (fotoBaru) { const profilLama = get("profil", "s_" + id) || {}; const fotoOk = await put("profil", "s_" + id, { ...profilLama, foto: fotoBaru, ts: Date.now() }); if (!fotoOk) return toast("Data santri tersimpan, tetapi foto gagal disimpan. Silakan unggah ulang.", "err"); }
+      if (fotoBaru) { const profilLama = get("profil", "s_" + id) || {}; const fotoOk = await put("profil", "s_" + id, { ...profilLama, foto: fotoBaru.foto, ...(fotoBaru.fotoBadan ? { fotoBadan: fotoBaru.fotoBadan, fotoMasker: fotoBaru.fotoMasker } : {}), ts: Date.now() }); if (!fotoOk) return toast("Data santri tersimpan, tetapi foto gagal disimpan. Silakan unggah ulang.", "err"); }
       toast(e.baru ? `Santri ditambahkan. Kode akses wali: ${kode}` : "Data santri dan profil diperbarui."); onClose();
     }
   };
@@ -90,9 +91,9 @@ function EditSantri({ e, onClose }) {
     <${Field} label="Tanggal lahir" hint=${f.lahir ? "Untuk kode akses wali" : "Belum diisi · sementara pakai tanggal contoh"}><input class="in" type="date" value=${f.lahir || ""} onInput=${x => set("lahir", x.target.value)} /></${Field}></div>
     <${Field} label="No. WA wali" hint="Nomor aktif Bunda/Wali · biodata lainnya diisi wali di akunnya"><input class="in" type="tel" inputmode="tel" placeholder="0812 3456 7890" value=${f.hpWali ? (String(f.hpWali).startsWith("62") ? "0" + String(f.hpWali).slice(2) : f.hpWali) : ""} onInput=${x => set("hpWali", x.target.value)} /></${Field}>
     <${Section} t="Profil santri & orang tua" /><${Card}>
-      <div class="admin-student-photo"><${FotoAv} src=${fotoBaru || fotoLama} nama=${f.nama} size=${112} /><div><b>Foto profil santri</b><small>Dipakai di profil dan kabar pondok. Foto dipotong persegi otomatis.</small></div></div>
+      <div class="admin-student-photo"><${FotoAv} src=${(fotoBaru && fotoBaru.foto) || fotoLama} nama=${f.nama} size=${112} /><div><b>Foto profil santri</b><small>Pakai foto setengah badan yang jelas. Untuk poster kabar, latar foto dihapus otomatis.</small>${fotoBaru && fotoBaru.fotoBadan ? html`<small class="ok-txt">✓ Foto poster siap (latar dihapus)</small>` : null}</div></div>
       <${Field} label="Unggah / ganti foto profil"><input class="in" type="file" accept="image/jpeg,image/png,image/webp" onChange=${pilihFoto} disabled=${fotoBusy} /></${Field}>
-      ${fotoBusy ? html`<p class="small">Memproses foto…</p>` : null}
+      ${fotoBusy ? html`<p class="small">Memproses foto & menghapus latar… (beberapa detik)</p>` : null}
       <${Field} label="Nama Ayah"><input class="in" value=${f.ayah || ""} placeholder="Nama lengkap ayah" onInput=${x => set("ayah", x.target.value)} /></${Field}>
       <${Field} label="Nama Ibu"><input class="in" value=${f.ibu || ""} placeholder="Nama lengkap ibu" onInput=${x => set("ibu", x.target.value)} /></${Field}>
       <${Field} label="Tempel teks biodata / kartu keluarga" hint="AI mengambil nama Ayah dan Ibu yang tertulis. Hasilnya tetap bisa diperiksa dan diedit."><textarea class="in" rows="3" value=${teksOrtu} placeholder="Contoh: Ayah: Ahmad Fulan · Ibu: Siti Fulanah" onInput=${x => setTeksOrtu(x.target.value)}></textarea></${Field}>
