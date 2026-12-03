@@ -61,3 +61,9 @@ This contract records the behavior introduced for Kabar Pondok and its connectio
 - Jadwal dihitung di perangkat berdasarkan koordinat lokasi. Pengguna dapat memakai lokasi perangkat atau memilih kota secara manual.
 - Pilihan lokasi disimpan hanya di penyimpanan lokal perangkat dan tidak ditulis ke Firestore.
 - Hitungan `src/sholat.js` = standar Kemenag RI (Subuh −20°, Isya −18°, Asar bayangan 1×, ihtiyath +2 menit dibulatkan ke atas, Zuhur +3, Terbit −2, Maghrib + kerendahan ufuk sesuai ketinggian), cocok ke menit dengan jadwal resmi Bimas Islam (Metro & Jakarta). Pengumuman masjid tetap menjadi acuan.
+
+## Barakallah, komentar, bagikan (v5.19)
+
+- Setiap kabar punya tombol Barakallah (suka, satu per akun), Komentar, dan Bagikan. Ketuk dua kali poster di halaman berita = Barakallah.
+- Semua akun (ustadz, staf, wali) boleh berkomentar; komentar langsung tampil, maks. 300 huruf, tanpa tautan. Admin & Mudir dapat menyematkan dan menghapus komentar siapa pun; pemilik dapat menghapus komentarnya sendiri.
+- Bagikan mengirim judul, isi, dan tautan aplikasi; tautan hanya terbuka untuk akun yang sudah masuk.

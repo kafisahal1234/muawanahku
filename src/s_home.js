@@ -1,6 +1,5 @@
 import { TIM_IT } from "./libur.js";
 import { useState, useEffect } from "preact/hooks";
-import { createPortal } from "preact/compat";
 import { html, nav, useApp, Icon, Tile, Card, Stat, Row, Pill, Btn, Empty, Field, Seg, Section, Sheet, SearchBox, Logo, Confirm, PassInput } from "./ui.js";
 import { fbSiap, fbLupa, pesanAuth } from "./cloud.js";
 import { S, all, get, resetAll, toast, ONLINE } from "./store.js";
@@ -27,6 +26,7 @@ import { aiAda } from "./ai.js";
 import { TahsinCard, JalurIqra } from "./s_tahsin.js";
 import { KartuLaporan } from "./s_laporan.js";
 import { SholatHeader } from "./s_sholat.js";
+import { KabarPondok } from "./kabar.js";
 import { AjakNotif, statusPush, kotakBelum, mulaiKotak } from "./notif.js";
 import { bolehLaporan, belumDibaca } from "./laporan.js";
 const PrivasiIsi = () => html`<div class="prose"><p>Data dipakai hanya untuk administrasi pendidikan pondok: hafalan, absensi, nilai, perizinan, dan pembinaan santri. Data tidak dijual, tidak untuk iklan, dan tidak dibagikan ke pihak luar. Setiap pengguna hanya melihat data sesuai perannya; wali hanya melihat anaknya sendiri. Kebijakan lengkap ada di menu Akun setelah masuk.</p></div>`;
@@ -245,140 +245,6 @@ function InfoLibur() {
   if (!baris.length) return null;
   return html`<div class="info-libur">${baris.slice(0, 3).map(([k, l]) => html`<div class="il-row"><span class="il-ic"><${Icon} n="calendar" s=${17} /></span><span class="il-t"><small>${k} · ${l.nama}</small><b>${teks(l)}</b></span></div>`)}</div>`;
 }
-/* Kabar Pondok: kabar resmi dan momen positif untuk seluruh akun terdaftar. */
-function KabarPondok() {
-  const [pilih, setPilih] = useState(null), [semua, setSemua] = useState(false), [kategoriAktif, setKategoriAktif] = useState("semua"), [batasArsip, setBatasArsip] = useState(20);
-  const T = L.today();
-  const fotoAnggota = (kind, id) => kind === "santri" ? fotoSantri(id) : fotoUser({ kind: "staff", id });
-  const amanUrl = v => { const u = String(v || "").trim(); return u.startsWith("https://") ? u : ""; };
-  const items = [], santri = L.santriList(), byId = new Map(santri.map(x => [x.id, x]));
-
-  all("setoran").filter(r => r.jenis === "tasmi" && r.lulus === true && byId.has(r.santri)).forEach(r => {
-    const s = byId.get(r.santri), waktu = Number(r.ts) || new Date((r.tanggal || T) + "T12:00:00").getTime();
-    const h = L.hafalan(s), asrama = L.asramaAman(s.asrama), halaqah = (L.HALAQAH || []).find(x => x.id === s.halaqah);
-    items.push({ id: "tasmi-" + r.id, tipe: "tasmi", label: "TASMI' LULUS", judul: "MasyaAllah! " + s.nama + " menyelesaikan Tasmi'",
-      nama: s.nama, isi: s.nama + " telah menyelesaikan Tasmi' Juz " + (r.juz || "—") + " dan dinyatakan lulus. Mari ikut mendoakan agar Allah menjaga hafalannya.",
-      detail: "Tasmi' Juz " + (r.juz || "—") + " · " + (r.penguji ? "Penguji " + r.penguji : "Prestasi Tahfidz"),
-      waktu, foto: fotoAnggota("santri", s.id), poster: amanUrl(r.poster || r.lampiran), sid: s.id,
-      kelas: s.kelas || "—", asrama: asrama.nama, halaqah: halaqah ? halaqah.nama : "Belum tercatat",
-      juz: r.juz || "—", penguji: r.penguji || "Belum tercatat", totalHafalan: L.fmtJumlah(h), nilai: r.nilai, catatan: r.catatan || "" });
-  });
-
-  // Pencapaian selesai satu juz: hanya saat ziyadah lulus mencapai seluruh halaman juz.
-  all("setoran").filter(r => r.jenis === "ziyadah" && r.lulus === true && r.juz && Number(r.sesudah) >= L.juzLines(r.juz) && Number(r.sebelum) < L.juzLines(r.juz) && byId.has(r.santri)).forEach(r => {
-    const s = byId.get(r.santri), waktu = Number(r.ts) || new Date((r.tanggal || T) + "T12:00:00").getTime(), h = L.hafalan(s);
-    const a = L.asramaAman(s.asrama), q = (L.HALAQAH || []).find(x => x.id === s.halaqah);
-    items.push({ id: "khatam-" + r.id, tipe: "khatam", label: "SELESAI JUZ", judul: "Alhamdulillah! " + s.nama + " menyelesaikan hafalan Juz " + r.juz,
-      nama: s.nama, isi: s.nama + " telah menyelesaikan seluruh target hafalan Juz " + r.juz + ". Semoga Allah memudahkan untuk menjaga hafalannya dan melanjutkan Tasmi'.",
-      detail: "Hafalan Juz " + r.juz + " selesai - siap melanjutkan Tasmi'", waktu, foto: fotoAnggota("santri", s.id), sid: s.id,
-      kelas: s.kelas || "-", asrama: a.nama, halaqah: q ? q.nama : "Belum tercatat", juz: r.juz, totalHafalan: L.fmtJumlah(h) });
-  });
-
-  const tambahMilad = (anggota, kind) => {
-    const tgl = kind === "santri" ? (anggota.lahir || "") : String((get("profil", anggota.id) || {}).tglLahir || anggota.tglLahir || anggota.lahir || "");
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(tgl) || tgl.slice(5, 10) !== T.slice(5, 10)) return;
-    const waktu = new Date(T + "T09:00:00").getTime();
-    items.push({ id: "milad-" + kind + "-" + anggota.id + "-" + T, tipe: "milad", label: "MILAD HARI INI",
-      judul: "Hari ini milad " + anggota.nama + "!", nama: anggota.nama,
-      isi: "Hari ini keluarga besar Al Muawanah bersyukur atas bertambahnya usia " + anggota.nama + ". Mari kita panjatkan doa agar senantiasa diberi kesehatan, keberkahan umur, dan istiqamah dalam kebaikan.",
-      detail: kind === "santri" ? "Keluarga besar santri Al Muawanah" : "Ustadz/ustadzah dan staf Al Muawanah",
-      waktu, foto: fotoAnggota(kind, anggota.id), kelas: anggota.kelas || "", asrama: kind === "santri" ? L.asramaAman(anggota.asrama).nama : (anggota.jabatan || "Pendidik Al Muawanah"),
-      halaqah: kind === "santri" ? (((L.HALAQAH || []).find(x => x.id === anggota.halaqah) || {}).nama || "—") : "—" });
-  };
-  santri.forEach(s => { const lh = L.lahirSantri(s); if (!lh.contoh) tambahMilad({ ...s, lahir: lh.tgl }, "santri"); });
-  L.staffAktif().filter(g => !g.nonaktif && !(L.akunOv(g.username) || {}).nonaktif).forEach(g => tambahMilad(g, "staff"));
-
-  all("pengumuman").filter(p => p.judul && !p.hapus).forEach(p => {
-    const tipe = ["resmi", "kegiatan", "pengingat"].includes(p.kategori) ? p.kategori : "pengumuman";
-    const label = { resmi: "INFORMASI RESMI", pengumuman: "PENGUMUMAN PONDOK", kegiatan: "KEGIATAN PONDOK", pengingat: "PENGINGAT" }[tipe];
-    const waktu = Number(p.ts) || 0;
-    items.push({ id: "peng-" + p.id, tipe, label, judul: p.judul,
-      nama: "Kampung Qur'an Al Muawanah", isi: p.isi || "Informasi resmi dari Pondok Tahfidz Modern Kampung Qur'an Al Muawanah.",
-      detail: tipe === "kegiatan" ? "Kegiatan pondok" : tipe === "pengingat" ? "Pengingat ibadah dan kegiatan" : "Informasi resmi pondok", waktu, poster: amanUrl(p.poster || p.lampiran), link: amanUrl(p.link), pengumuman: true });
-  });
-
-  if (new Date(T + "T12:00:00").getDay() === 5) items.push({ id: "kahfi-" + T, tipe: "pengingat", label: "PENGINGAT JUMAT", judul: "Jangan lupa membaca Surah Al-Kahfi", nama: "Pengingat ibadah", isi: "Hari Jumat adalah kesempatan memperbanyak amal saleh. Luangkan waktu membaca Surah Al-Kahfi dan memperbanyak shalawat kepada Nabi Muhammad ﷺ.", detail: "Pengingat setiap hari Jumat", waktu: new Date(T + "T06:00:00").getTime() });
-  // Mulai feed bersih: kabar percobaan yang sudah ada sebelum tanggal ini tidak ditampilkan.
-  // Data sumber (setoran, profil, dan pengumuman) tidak dihapus.
-  const mulaiKabarBersih = new Date("2026-11-29T13:00:00+07:00").getTime();
-  const kabarBaru = items.filter(x => Number(x.waktu) >= mulaiKabarBersih);
-  items.splice(0, items.length, ...kabarBaru);
-  items.sort((a, b) => b.waktu - a.waktu);
-  const kategoriBerita = [
-    { id: "semua", label: "Semua", jumlah: items.length },
-    { id: "milad", label: "Milad", jumlah: items.filter(x => x.tipe === "milad").length },
-    { id: "tasmi", label: "Tasmi'", jumlah: items.filter(x => x.tipe === "tasmi").length },
-    { id: "khatam", label: "Selesai Juz", jumlah: items.filter(x => x.tipe === "khatam").length },
-    { id: "resmi", label: "Resmi", jumlah: items.filter(x => x.tipe === "resmi").length },
-    { id: "pengumuman", label: "Pengumuman Pondok", jumlah: items.filter(x => x.tipe === "pengumuman").length },
-    { id: "kegiatan", label: "Kegiatan", jumlah: items.filter(x => x.tipe === "kegiatan").length },
-    { id: "pengingat", label: "Pengingat", jumlah: items.filter(x => x.tipe === "pengingat").length }
-  ];
-
-  // Kabar prestasi tetap tersimpan di arsip, tetapi hanya tujuh hari tampil di beranda.
-  const batasBeranda = Date.now() - 7 * 24 * 60 * 60 * 1000;
-  const hasil = kategoriAktif === "semua" ? items : items.filter(x => x.tipe === kategoriAktif);
-  const tampil = hasil.filter(x => !["tasmi", "khatam"].includes(x.tipe) || x.waktu >= batasBeranda);
-  const poster = (x, kecil = false) => x.poster
-    ? html`<img class="kp-poster" src=${x.poster} alt=${"Poster " + x.judul} loading="lazy" />`
-    : html`<div class=${"kp-art-poster " + x.tipe + (kecil ? " compact" : "")}>
-        <span class="kp-art-orn" aria-hidden="true"></span>
-        ${x.tipe === "tasmi" ? html`<span class="kp-art-brand-row"><span>YAYASAN WAKAF<b>HARTATI SUYOKO</b></span><span>KAMPUNG QUR'AN<b>AL MU'AWANAH</b></span></span>` : html`<span class="kp-art-brand">KAMPUNG QUR'AN <b>AL MU'AWANAH</b></span>`}
-        ${x.tipe === "tasmi" ? html`<span class="kp-art-arabic">الحمد لله رب العالمين</span>` : null}
-        <span class="kp-art-ribbon">${x.label}</span>
-        ${x.foto ? html`<${FotoAv} src=${x.foto} nama=${x.nama} size=${kecil ? 76 : 184} cls="kp-art-avatar" />` : html`<span class="kp-art-mark"><${Icon} n=${x.tipe === "milad" ? "gift" : x.tipe === "pengumuman" ? "megaphone" : "award"} s=${kecil ? 25 : 42} /></span>`}
-        <b class="kp-art-name">${x.nama || "Keluarga Besar Al Muawanah"}</b>
-        <strong>${x.tipe === "tasmi" ? "SELAMAT TASMI" : x.tipe === "khatam" ? "JUZ SELESAI" : x.tipe === "milad" ? "SELAMAT MILAD" : x.tipe === "pengingat" ? "PENGINGAT" : "KABAR PONDOK"}</strong>
-        <span class="kp-art-sub">${x.tipe === "tasmi" || x.tipe === "khatam" ? "JUZ " + x.juz : x.tipe === "milad" ? "Barakallah fii umrik" : x.judul}</span>
-        <span class="kp-art-date">${x.waktu ? L.fmtShort(L.ymd(new Date(x.waktu))) : "Kampung Qur'an Al Muawanah"}</span>
-      </div>`;
-  const buka = x => { setSemua(false); setPilih(x); };
-  const kartu = x => html`<button type="button" class="kp-card" onClick=${() => buka(x)} aria-label=${x.judul + " — " + (x.nama || "")}>
-    <div class=${"kp-media " + x.tipe}>${poster(x, true)}<span class="kp-label">${x.label}</span></div>
-    <div class="kp-body"><small>${x.nama || "Kampung Qur'an Al Muawanah"}</small><b>${x.judul}</b><span>${x.detail}</span><em>${x.waktu ? L.fmtTgl(L.ymd(new Date(x.waktu))) : "Informasi pondok"} · Baca berita <${Icon} n="right" s=${12} /></em></div>
-  </button>`;
-  const tanggal = pilih && pilih.waktu ? L.fmtTgl(L.ymd(new Date(pilih.waktu))) : "";
-  return html`<section class="kp-section" aria-label="Kabar Pondok">
-    <header class="kp-heading"><div><small>KELUARGA BESAR AL MUAWANAH</small><h2>Kabar Pondok</h2></div>
-      <button type="button" class="kp-all-btn" onClick=${() => setSemua(true)}>Lihat semua <${Icon} n="right" s=${15} /></button></header>
-    <div class="kp-filter-track" role="group" aria-label="Filter kategori kabar">
-      ${kategoriBerita.map(k => html`<button type="button" class=${"kp-filter" + (kategoriAktif === k.id ? " active" : "")} aria-pressed=${kategoriAktif === k.id} onClick=${() => { setKategoriAktif(k.id); setBatasArsip(20); }}>${k.label}<span>${k.jumlah}</span></button>`)}
-    </div>
-    ${tampil.length ? html`<div class="kp-track" aria-label="Geser untuk melihat kabar lainnya">${tampil.map(x => kartu(x))}</div>` :
-      html`<div class="kp-empty"><span><${Icon} n="megaphone" s=${24} /></span><b>Belum ada kabar pada kategori ini</b><small>Pilih kategori lain untuk melihat kabar pondok.</small></div>`}
-    ${semua ? html`<${Sheet} open=${true} title="Semua Kabar Pondok" onClose=${() => setSemua(false)}><div class="kp-filter-track kp-filter-archive" role="group" aria-label="Filter arsip kabar">${kategoriBerita.map(k => html`<button type="button" class=${"kp-filter" + (kategoriAktif === k.id ? " active" : "")} aria-pressed=${kategoriAktif === k.id} onClick=${() => { setKategoriAktif(k.id); setBatasArsip(20); }}>${k.label}<span>${k.jumlah}</span></button>`)}</div><div class="kp-all-list">${hasil.length ? hasil.slice(0, batasArsip).map(x => html`<button type="button" class="kp-all-row" onClick=${() => buka(x)}><span class="kp-all-ic"><${Icon} n=${x.tipe === "tasmi" ? "award" : x.tipe === "milad" ? "gift" : "megaphone"} s=${20} /></span><span><b>${x.judul}</b><small>${x.nama || "Informasi pondok"} · ${x.waktu ? L.fmtTgl(L.ymd(new Date(x.waktu))) : ""}</small></span><${Icon} n="right" s=${17} /></button>`) : html`<div class="kp-empty">Belum ada kabar pada kategori ini.</div>`}${hasil.length > batasArsip ? html`<button type="button" class="kp-more" onClick=${() => setBatasArsip(n => n + 20)}>Muat 20 kabar berikutnya</button>` : null}</div></${Sheet}>` : null}
-    ${pilih ? createPortal(html`<article class="kp-article" role="dialog" aria-modal="true" aria-label=${pilih.judul}>
-      <header class="kp-article-top"><button type="button" class="kp-back" onClick=${() => setPilih(null)} aria-label="Kembali ke Kabar Pondok"><${Icon} n="left" s=${23} /></button><b>MUAWANAHQU <span>· KABAR PONDOK</span></b><span class="kp-article-mark"><${Icon} n="bookmark" s=${20} /></span></header>
-      <div class="kp-article-scroll">
-        <div class="kp-article-meta"><b>${pilih.tipe === "tasmi" || pilih.tipe === "khatam" ? "PRESTASI TAHFIDZ" : pilih.tipe === "milad" ? "KELUARGA BESAR" : pilih.tipe === "pengingat" ? "PENGINGAT IBADAH" : "INFORMASI PONDOK"}</b><span>${tanggal}${pilih.waktu ? " · " + L.fmtJam(pilih.waktu) + " WIB" : ""}</span></div>
-        <h1>${pilih.judul}</h1>
-        <div class="kp-article-source"><span class="kp-source-mark">م</span><b>Kampung Qur'an Al Muawanah</b><span class="kp-verified">✓</span></div>
-        <div class=${"kp-article-hero " + pilih.tipe}>${poster(pilih)}</div>
-        <div class="kp-article-caption">${pilih.tipe === "tasmi" ? "Prestasi Tahfidz · " + pilih.nama : pilih.tipe === "milad" ? "Keluarga besar Al Muawanah · " + pilih.nama : "Informasi resmi Kampung Qur'an Al Muawanah"}</div>
-        <div class="kp-article-body">
-          <p class="kp-lead">${pilih.isi}</p>
-          ${pilih.tipe === "tasmi" ? html`<h2>Rincian capaian</h2><div class="kp-facts">
-            <div><small>Nama santri</small><b>${pilih.nama}</b></div><div><small>Kelas</small><b>${pilih.kelas}</b></div>
-            <div><small>Asrama</small><b>${pilih.asrama}</b></div><div><small>Halaqah</small><b>${pilih.halaqah}</b></div>
-            <div><small>Tasmi' yang diselesaikan</small><b>Juz ${pilih.juz}</b></div><div><small>Total hafalan saat ini</small><b>${pilih.totalHafalan}</b></div>
-            <div><small>Ustadz penguji</small><b>${pilih.penguji}</b></div>${pilih.nilai != null ? html`<div><small>Nilai Tasmi'</small><b>${pilih.nilai}</b></div>` : null}
-          </div>${pilih.catatan ? html`<h2>Catatan penguji</h2><p>${pilih.catatan}</p>` : null}
-          <p class="kp-prayer">بارك الله في حفظه وزاده علماً وعملاً</p><p>Semoga Allah memberkahi hafalannya, menguatkan penjagaannya, dan menjadikannya ilmu yang bermanfaat.</p>` : null}
-          ${pilih.tipe === "khatam" ? html`<h2>Rincian hafalan</h2><div class="kp-facts">
-            <div><small>Nama santri</small><b>${pilih.nama}</b></div><div><small>Kelas</small><b>${pilih.kelas}</b></div>
-            <div><small>Asrama</small><b>${pilih.asrama}</b></div><div><small>Halaqah</small><b>${pilih.halaqah}</b></div>
-            <div><small>Juz yang diselesaikan</small><b>Juz ${pilih.juz}</b></div><div><small>Total hafalan saat ini</small><b>${pilih.totalHafalan}</b></div>
-          </div><p class="kp-prayer">بارك الله في حفظه وزاده علماً وعملاً</p><p>Semoga Allah memberkahi hafalannya dan memudahkan untuk melanjutkan Tasmi'.</p>` : null}          ${pilih.tipe === "milad" ? html`<h2>Doa dan harapan</h2><p>Semoga Allah memberikan umur yang berkah, kesehatan, kelapangan rezeki, dan kekuatan untuk terus berkhidmah dalam kebaikan.</p><div class="kp-facts"><div><small>Nama</small><b>${pilih.nama}</b></div><div><small>Keterangan</small><b>${pilih.detail}</b></div>${pilih.kelas ? html`<div><small>Kelas</small><b>${pilih.kelas}</b></div>` : null}${pilih.asrama ? html`<div><small>Asrama/Jabatan</small><b>${pilih.asrama}</b></div>` : null}</div>` : null}
-          
-          ${pilih.link ? html`<a class="kp-link" href=${pilih.link} target="_blank" rel="noopener noreferrer">Buka tautan informasi <${Icon} n="external" s=${16} /></a>` : null}
-          ${pilih.pengumuman ? html`<button type="button" class="kp-link" onClick=${() => { setPilih(null); nav.go("pengumuman"); }}>Buka menu pengumuman <${Icon} n="right" s=${16} /></button>` : null}
-        </div>
-        <footer class="kp-article-footer">Kampung Qur'an Al Muawanah · Metro, Lampung</footer>
-      </div>
-    </article>`, document.body) : null}
-  </section>`;
-}
-
 export function Beranda() {
   useApp();
   const st = me(), diNav = new Set(tabStaf(st).map(x => x[0])), TAB_MENU = { Tim: "tim", Kalender: "kalender", "Daftar Akun": "daftarAkun", "Data Master": "dataMaster" };
