@@ -26,6 +26,7 @@ import { temaSaatIni, setTema, BAHASA, bahasa, setBahasa } from "./i18n.js";
 import { aiAda } from "./ai.js";
 import { TahsinCard, JalurIqra } from "./s_tahsin.js";
 import { KartuLaporan } from "./s_laporan.js";
+import { SholatHeader } from "./s_sholat.js";
 import { AjakNotif, statusPush, kotakBelum, mulaiKotak } from "./notif.js";
 import { bolehLaporan, belumDibaca } from "./laporan.js";
 const PrivasiIsi = () => html`<div class="prose"><p>Data dipakai hanya untuk administrasi pendidikan pondok: hafalan, absensi, nilai, perizinan, dan pembinaan santri. Data tidak dijual, tidak untuk iklan, dan tidak dibagikan ke pihak luar. Setiap pengguna hanya melihat data sesuai perannya; wali hanya melihat anaknya sendiri. Kebijakan lengkap ada di menu Akun setelah masuk.</p></div>`;
@@ -214,7 +215,7 @@ function HomeTop({ nama, sub, bell, foto, children, cls }) {
 
       <button class="ht-foto" aria-label="Akun saya" onClick=${() => nav.setTab("akun")}><${FotoAv} src=${foto} nama=${nama} size=${42} /></button></div>
       ${sub ? html`<div class="ht-sub">${sub}</div>` : null}
-      <${TglHariIni} /></header>
+      <${SholatHeader} /></header>
     <section class=${"hc" + (cls ? " " + cls : "")}>${children}</section>`;
 }
 const newPeng = () => all("pengumuman").filter(p => Date.now() - p.ts < 7 * 864e5).length;

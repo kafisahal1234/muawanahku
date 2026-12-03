@@ -56,7 +56,8 @@ This contract records the behavior introduced for Kabar Pondok and its connectio
 
 ## Jadwal Sholat
 
-- Dibuka dari menu staf, baris menu wali, atau navigasi desktop; Beranda tidak menampilkan kartu waktu sholat.
+- Kepala Beranda semua akun (staf & wali) menampilkan lokasi, sholat wajib berikutnya + hitung mundur per detik, tanggal Masehi • Hijriah, dan pita 5 waktu; ketuk → layar Jadwal Sholat. Kotak ringkasan (mis. Kurikulum hari ini) tetap di bawahnya.
+- Juga dibuka dari menu staf, baris menu wali, atau navigasi desktop.
 - Jadwal dihitung di perangkat berdasarkan koordinat lokasi. Pengguna dapat memakai lokasi perangkat atau memilih kota secara manual.
 - Pilihan lokasi disimpan hanya di penyimpanan lokal perangkat dan tidak ditulis ke Firestore.
-- Aplikasi menampilkan catatan perhitungan lokal; pengumuman masjid atau pondok tetap menjadi acuan.
+- Hitungan `src/sholat.js` = standar Kemenag RI (Subuh −20°, Isya −18°, Asar bayangan 1×, ihtiyath +2 menit dibulatkan ke atas, Zuhur +3, Terbit −2, Maghrib + kerendahan ufuk sesuai ketinggian), cocok ke menit dengan jadwal resmi Bimas Islam (Metro & Jakarta). Pengumuman masjid tetap menjadi acuan.
