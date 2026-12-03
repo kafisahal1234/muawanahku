@@ -85,7 +85,7 @@ function dengar(jenis) {
   const timer = setTimeout(() => { if (!S.ready) { S.ready = true; S.note = "Data bersama belum terjangkau, mungkin belum terbaru."; emit(); } }, 10000);
   cols.forEach(c => {
     // wali hanya boleh membaca story untuk "semua" (aturan Firestore menolak kueri tanpa saringan ini)
-    const q = jenis === "wali" && c === "story" ? db.collection("mk_story").where("untuk", "==", "semua") : db.collection("mk_" + c);
+    const kol = db.collection("mk_" + c), q = jenis === "wali" && c === "story" && typeof kol.where === "function" ? kol.where("untuk", "==", "semua") : kol;
     const u = q.onSnapshot(snap => {
       const o = {};
       snap.docs.forEach(d => { o[d.id] = d.data(); });
