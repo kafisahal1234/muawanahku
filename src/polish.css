@@ -1128,3 +1128,59 @@ html[data-tema=gelap] .kb-tulis-row textarea{background:#24302A;border-color:#33
 html[data-tema=gelap] .kb-more{background:#17251E;border-color:#2A4034;color:#7FD3A8}
 html[data-tema=gelap] .kb-chip{background:rgba(20,30,25,.92);color:#7FD3A8}
 @media(prefers-reduced-motion:reduce){.kb-hati,.kb-btn.pop svg{animation:none}}
+
+/* ===== v5.20 Poster baru + Kabar Pondok lebih lega ===== */
+.poster-svg{display:block;width:100%;height:auto;aspect-ratio:1080/1350;background:#E6F0EC}
+.poster-img{display:block;width:100%;aspect-ratio:1080/1350;object-fit:cover}
+/* Beranda: judul ringkas + kartu poster */
+.kb-sec{margin:22px 0 8px}
+.kb-head{display:flex;align-items:center;justify-content:space-between;margin:0 2px 12px}
+.kb-head h2{margin:0;font-size:20px;font-weight:800;color:#16261D;letter-spacing:-.2px}
+.kb-head-all{display:inline-flex;align-items:center;gap:2px;font-size:14px;font-weight:800;color:#0B5D3B;min-height:40px}
+.kb-track{display:flex;gap:14px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;margin:0 -16px;padding:2px 16px 14px;scroll-padding:0 16px;scrollbar-width:none}
+.kb-track::-webkit-scrollbar{display:none}
+.kb-card{flex:0 0 min(70vw,292px);min-width:0;max-width:none;display:flex;flex-direction:column;text-align:left;background:#fff;border:1px solid #E3EAE5;border-radius:20px;overflow:hidden;scroll-snap-align:start;box-shadow:0 8px 22px -16px rgba(8,60,35,.45);padding:0}
+.kb-card-poster{line-height:0}
+.kb-card-body{padding:10px 12px 12px;gap:6px}
+.kb-card-body b{font-size:14.5px;line-height:1.35}
+.kb-card-foot{margin-top:0;gap:10px;font-size:12.5px}
+.kb-card-foot small{flex:1;font-size:12px;font-weight:600;color:#6B7C73}
+.kb-ct{display:inline-flex;align-items:center;gap:3px;color:#5E7266}.kb-ct:first-of-type svg{color:#E0245E}
+.kb-kosong-sec{display:flex;align-items:center;gap:12px;background:#fff;border:1px dashed #CFE0D6;border-radius:18px;padding:16px;color:#0B5D3B}
+.kb-kosong-sec b{display:block;color:#16261D;font-size:15px}.kb-kosong-sec small{color:#6B7C73;font-size:13px}
+/* Semua kabar */
+.kb-tabs{display:flex;gap:6px;margin:12px 16px 0;background:#E6EEE9;border-radius:14px;padding:4px}
+.kb-tabs button{flex:1;min-height:40px;border-radius:11px;font-weight:800;font-size:14px;color:#4E6157}
+.kb-tabs button.on{background:#fff;color:#0B5D3B;box-shadow:0 1px 4px rgba(8,60,35,.12)}
+.kb-tabs button span{font-size:11.5px;background:#0B5D3B;color:#fff;border-radius:999px;padding:1px 7px;margin-left:4px}
+.kb-feed-filter{padding:10px 0 2px}
+.kb-chips{display:flex;gap:8px;overflow-x:auto;padding:2px 16px 4px;scrollbar-width:none}.kb-chips::-webkit-scrollbar{display:none}
+.kb-chips button{flex:none;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid #D6E2DA;background:#fff;font-size:13.5px;font-weight:700;color:#3E4F46}
+.kb-chips button.on{background:#0B5D3B;border-color:#0B5D3B;color:#fff}
+.kb-ket{margin:8px 16px 0;font-size:12.5px;color:#6B7C73}
+.kb-feed{padding:10px 12px;gap:16px}
+.kb-post{padding:12px 0 12px;cursor:default;overflow:hidden}
+.kb-post .kb-src{padding:0 14px}
+.kb-post-poster{display:block;width:100%;margin:12px 0 0;line-height:0;padding:0}
+.kb-post .kb-aksi,.kb-post .kb-suka{margin-left:12px;margin-right:12px}
+.kb-post-t{display:block;text-align:left;padding:8px 14px 0;width:100%}
+.kb-post-t b{display:block;font-size:16.5px;line-height:1.35;font-weight:800;color:#16261D}
+.kb-post-t span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:4px;font-size:14.5px;line-height:1.5;color:#4E6157}
+.kb-post-t em{display:inline-block;margin-top:6px;font-style:normal;font-size:13.5px;font-weight:800;color:#0B5D3B}
+/* Halaman berita: lebar penuh, simetris */
+.kb-art{padding:16px 16px 18px}
+.kb-hero{margin:14px 0 0;aspect-ratio:auto;max-height:none;border-radius:18px;overflow:hidden;line-height:0;box-shadow:0 10px 26px -18px rgba(8,60,35,.55)}
+.kb-hero .poster-svg,.kb-hero .poster-img{width:100%;height:auto}
+.kb-aksi{margin-top:12px}
+.kb-tip{display:none}
+.kb-page.kb-baca{padding-bottom:0}
+.kb-komen{padding-bottom:16px}
+.kb-tulis{background:#fff;box-shadow:0 -6px 18px -12px rgba(8,60,35,.35)}
+.kb-tulis .kb-emoji{padding:2px 4px 8px}
+html[data-tema=gelap] .kb-tulis{background:#181818}
+html[data-tema=gelap] .kb-head h2,html[data-tema=gelap] .kb-post-t b,html[data-tema=gelap] .kb-kosong-sec b{color:#EEF5F0}
+html[data-tema=gelap] .kb-head-all,html[data-tema=gelap] .kb-post-t em{color:#7FD3A8}
+html[data-tema=gelap] .kb-post-t span{color:#B9CCC1}
+html[data-tema=gelap] .kb-tabs{background:#1F2A24}html[data-tema=gelap] .kb-tabs button{color:#A9BDB2}html[data-tema=gelap] .kb-tabs button.on{background:#2C3A33;color:#EEF5F0}
+html[data-tema=gelap] .kb-chips button{background:#1A1A1A;border-color:#2C3A33;color:#D5E2DA}html[data-tema=gelap] .kb-chips button.on{background:#0E8F52;border-color:#0E8F52;color:#fff}
+html[data-tema=gelap] .kb-kosong-sec{background:#17251E;border-color:#2A4034}

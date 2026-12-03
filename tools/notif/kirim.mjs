@@ -70,6 +70,14 @@ I.isiData(cols);
 let ev = I.acara(now);
 // permintaan uji dari layar Notifikasi: kirim langsung ke akun peminta, lalu hapus permintaannya
 Object.entries(uji).forEach(([id, u]) => ev.push({ kunci: `uji:${id}`, kat: "info", penerima: [{ jenis: u.jenis, uid: u.uid }], judul: "Uji dari server berhasil ✓", isi: `Notifikasi MuawanahQu sampai ke HP ini (${now.toLocaleTimeString("id-ID", { timeZone: "Asia/Jakarta", hour: "2-digit", minute: "2-digit" })}). Pengingat & info akan muncul seperti ini.`, buka: { s: "kotakNotif" } }));
+// Kabar Pondok: Barakallah & komentar berumur > 2 bulan dihapus (sekali sehari, pukul 03.00–03.04 WIB)
+if (now.getHours() === 3 && now.getMinutes() < 5) {
+  for (const col of ["mk_kabarReaksi", "mk_kabarKomen"]) {
+    try { const lama = await db.collection(col).where("ts", "<", now.getTime() - 60 * 864e5).limit(450).get();
+      if (!lama.empty) { const bk = db.batch(); lama.forEach(d => bk.delete(d.ref)); await bk.commit(); console.log(`Kabar lama dihapus dari ${col}: ${lama.size}`); } }
+    catch (e) { console.log("Gagal membersihkan " + col + ":", String(e.message || e).slice(0, 160)); }
+  }
+}
 if (Object.keys(uji).length) { const bu = db.batch(); Object.keys(uji).forEach(id => bu.delete(db.collection("mk_ujiNotif").doc(id))); await bu.commit(); }
 const tandaiMilad = async () => { if (cekMilad) await miladRef.set({ ts: now.getTime(), kat: "milad" }); };
 if (!ev.length) { await tandaiMilad(); console.log("Tidak ada notifikasi saat ini."); process.exit(0); }

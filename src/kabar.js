@@ -9,12 +9,17 @@ import * as L from "./logic.js";
 import { me, FotoAv, fotoUser, fotoSantri } from "./common.js";
 import { ymdWib } from "./waktu.js";
 import { APP_LOGO } from "./logo_app.js";
+import { PosterSvg, posterPNG } from "./poster.js";
+import { jadwalMenit, LOKASI_PONDOK } from "./sholat.js";
 
 const amanUrl = v => { const u = String(v || "").trim(); return u.startsWith("https://") ? u : ""; };
 const tglKabar = ms => ymdWib(ms);
 const fotoAnggota = (kind, id) => (kind === "santri" ? fotoSantri(id) : fotoUser({ kind: "staff", id }));
 // Kabar percobaan sebelum tanggal ini tidak ditampilkan (data sumber tidak dihapus)
 const MULAI = new Date("2026-11-29T13:00:00+07:00").getTime();
+// Masa simpan: ≤ 30 hari = Terbaru, 30–60 hari = Arsip, > 60 hari tidak tampil lagi (Barakallah & komentarnya dihapus server)
+export const HARI_TERBARU = 30, HARI_SIMPAN = 60;
+export const arsip = x => L.kini() - x.waktu > HARI_TERBARU * 864e5;
 
 // ---------------- daftar kabar (dihitung dari data, disimpan sementara per versi data) ----------------
 let _cache = { v: -1, t: "", l: [] };
@@ -36,20 +41,24 @@ export function kabarItems() {
   });
   const milad = (a, kind, tgl) => {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(tgl) || tgl.slice(5, 10) !== T.slice(5, 10)) return;
-    items.push({ id: `milad-${kind}-${a.id}-${T}`, tipe: "milad", label: "Milad hari ini", rubrik: "Keluarga Besar", nama: a.nama, foto: fotoAnggota(kind, a.id), sid: kind === "santri" ? a.id : null,
+    items.push({ id: `milad-${kind}-${a.id}-${T}`, tipe: "milad", label: "Milad hari ini", rubrik: "Keluarga Besar", nama: a.nama, ayah: kind === "santri" ? a.ayah || "" : "", foto: fotoAnggota(kind, a.id), sid: kind === "santri" ? a.id : null,
       judul: `Hari ini milad ${a.nama}`, isi: `Keluarga besar Al Muawanah bersyukur atas bertambahnya usia ${a.nama}. Semoga Allah memberi umur yang berkah, kesehatan, dan istiqamah dalam kebaikan.`,
       detail: kind === "santri" ? `Santri kelas ${a.kelas}` : "Ustadz/staf Al Muawanah", kelas: kind === "santri" ? a.kelas : "", asrama: kind === "santri" ? L.asramaAman(a.asrama).nama : "", waktu: new Date(T + "T06:00:00+07:00").getTime() });
   };
-  santri.forEach(s => { const lh = L.lahirSantri(s); if (!lh.contoh) milad(s, "santri", lh.tgl); });
+  santri.forEach(s => { const lh = L.lahirSantri(s); if (!lh.contoh) milad({ ...s }, "santri", lh.tgl); });
   L.staffAktif().filter(g => g.id !== "admin" && !(L.akunOv(g.username) || {}).nonaktif).forEach(g => milad(g, "staff", String((get("profil", g.id) || {}).tglLahir || g.tglLahir || g.lahir || "")));
   all("pengumuman").filter(p => p.judul && !p.hapus).forEach(p => {
     const tipe = ["resmi", "kegiatan", "pengingat"].includes(p.kategori) ? p.kategori : "pengumuman";
     items.push({ id: "peng-" + p.id, tipe, label: { resmi: "Informasi resmi", pengumuman: "Pengumuman", kegiatan: "Kegiatan", pengingat: "Pengingat" }[tipe], rubrik: "Informasi Pondok",
       judul: p.judul, nama: "Kampung Qur'an Al Muawanah", isi: p.isi || "", waktu: Number(p.ts) || 0, poster: amanUrl(p.poster || p.lampiran), link: amanUrl(p.link), pengumuman: true });
   });
-  if (L.parseYmd(T).getDay() === 5) items.push({ id: "kahfi-" + T, tipe: "pengingat", label: "Pengingat Jumat", rubrik: "Pengingat Ibadah", nama: "Pengingat ibadah",
-    judul: "Jumat berkah: jangan lupa membaca Surah Al-Kahfi", isi: "Hari Jumat adalah kesempatan memperbanyak amal saleh. Luangkan waktu membaca Surah Al-Kahfi dan perbanyak shalawat kepada Nabi Muhammad ﷺ.", waktu: new Date(T + "T05:00:00+07:00").getTime() });
-  const l = items.filter(x => Number(x.waktu) >= MULAI).sort((a, b) => b.waktu - a.waktu);
+  const tglLabel = L.fmtMasehi(T) + " • " + L.fmtHijriah(T), jm = jadwalMenit(T, LOKASI_PONDOK), w = L.wib(), mnt = w.j * 60 + w.mn, jamKe = m => new Date(T + "T" + String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0") + ":00+07:00").getTime();
+  const ingat = (jenis, judul, isi, waktu) => items.push({ id: jenis + "-" + T, tipe: "pengingat", jenisPengingat: jenis, label: "Pengingat", rubrik: "Pengingat Ibadah", nama: "Pengingat ibadah", judul, isi, waktu, tglLabel });
+  if (L.parseYmd(T).getDay() === 5) ingat("kahfi", "Jumat berkah: jangan lupa membaca Surah Al-Kahfi", "Luangkan waktu membaca Surah Al-Kahfi dan perbanyak shalawat kepada Rasulullah.", jamKe(jm.Subuh));
+  if (mnt >= jm.Subuh && mnt < 9 * 60) ingat("dzpagi", "Waktunya dzikir pagi", "Awali hari dengan dzikir pagi Al-Ma'tsurat, dari selepas Subuh hingga waktu Dhuha.", jamKe(jm.Subuh) + 1);
+  if (mnt >= jm.Ashar && mnt < jm.Maghrib) ingat("dzpetang", "Waktunya dzikir petang", "Tutup hari dengan dzikir petang Al-Ma'tsurat, dari selepas Ashar hingga Maghrib.", jamKe(jm.Ashar));
+  items.forEach(x => { if (x.pengumuman && !x.tglLabel) x.tglLabel = L.fmtMasehi(tglKabar(x.waktu)) + " • " + L.fmtHijriah(tglKabar(x.waktu)); });
+  const batas = Math.max(MULAI, L.kini() - HARI_SIMPAN * 864e5), l = items.filter(x => Number(x.waktu) >= batas).sort((a, b) => b.waktu - a.waktu);
   _cache = { v: S.ver, t: T, l }; return l;
 }
 export const KATEGORI = [["semua", "Semua"], ["tasmi", "Tasmi'"], ["khatam", "Selesai Juz"], ["milad", "Milad"], ["resmi", "Resmi"], ["pengumuman", "Pengumuman"], ["kegiatan", "Kegiatan"], ["pengingat", "Pengingat"]];
@@ -80,36 +89,40 @@ export async function kirimKomen(id, teks) {
   return put("kabarKomen", uid("k"), { kabar: id, oleh: pelaku(), teks: t, ts: Date.now() });
 }
 
-// ---------------- poster (sementara; desain poster baru menyusul) ----------------
-export function Poster({ x, kecil }) {
-  if (x.poster) return html`<img class="kp-poster" src=${x.poster} alt=${"Poster " + x.judul} loading="lazy" />`;
-  return html`<div class=${"kp-art-poster " + x.tipe + (kecil ? " compact" : "")}>
-    <span class="kp-art-orn" aria-hidden="true"></span>
-    ${x.tipe === "tasmi" && !kecil ? html`<span class="kp-art-brand-row"><span>YAYASAN WAKAF<b>HARTATI SUYOKO</b></span><span>KAMPUNG QUR'AN<b>AL MU'AWANAH</b></span></span>` : !kecil ? html`<span class="kp-art-brand">KAMPUNG QUR'AN <b>AL MU'AWANAH</b></span>` : null}
-    ${x.tipe === "tasmi" ? html`<span class="kp-art-arabic">الحمد لله رب العالمين</span>` : null}
-    ${x.foto ? html`<${FotoAv} src=${x.foto} nama=${x.nama} size=${kecil ? 76 : 184} cls="kp-art-avatar" />` : html`<span class="kp-art-mark"><${Icon} n=${x.tipe === "milad" ? "gift" : x.tipe === "pengingat" ? "moon" : x.pengumuman ? "megaphone" : "award"} s=${kecil ? 25 : 42} /></span>`}
-    <b class="kp-art-name">${x.tipe === "pengingat" ? "Kampung Qur'an Al Muawanah" : x.nama || "Keluarga Besar Al Muawanah"}</b>
-    <strong>${x.tipe === "tasmi" ? "SELAMAT TASMI'" : x.tipe === "khatam" ? "JUZ SELESAI" : x.tipe === "milad" ? "SELAMAT MILAD" : x.tipe === "pengingat" ? "JUMAT BERKAH" : "KABAR PONDOK"}</strong>
-    <span class="kp-art-sub">${x.tipe === "tasmi" || x.tipe === "khatam" ? "JUZ " + x.juz : x.tipe === "milad" ? "Barakallah fii umrik" : x.tipe === "pengingat" ? "Surah Al-Kahfi" : x.judul}</span>
-  </div>`;
-}
+// ---------------- poster ----------------
+// Poster unggahan Admin (tautan https) dipakai bila ada; selain itu poster otomatis (src/poster.js)
+export const Poster = ({ x }) => (x.poster ? html`<img class="kp-poster poster-img" src=${x.poster} alt=${"Poster " + x.judul} loading="lazy" />` : html`<${PosterSvg} x=${x} />`);
 
 // ---------------- bagikan ----------------
 const tautanKabar = id => location.origin + location.pathname + "#buka=" + encodeURIComponent(JSON.stringify({ s: "kabar", p: { id } }));
 const teksBagi = x => `${x.judul}\n\n${x.isi}\n\n— Kabar Pondok · Kampung Qur'an Al Muawanah\n${tautanKabar(x.id)}`;
+const namaFile = x => ("poster-" + x.judul.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 50) || "kabar-pondok") + ".png";
 export function BagikanSheet({ x, onClose }) {
+  const [sibuk, setSibuk] = useState("");
   if (!x) return null;
+  const berkas = async () => new File([await posterPNG(x.id)], namaFile(x), { type: "image/png" });
+  const kirimPoster = async () => {
+    setSibuk("kirim");
+    try { const f = await berkas();
+      if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: x.judul, text: x.judul + "\n\n— Kabar Pondok · Kampung Qur'an Al Muawanah" }); onClose(); }
+      else { unduh(f); toast("Poster disimpan. Kirim lewat WhatsApp dari galeri/unduhan."); onClose(); }
+    } catch (e) { if (e && e.name !== "AbortError") toast(e.message || "Poster gagal dibuat.", "err"); }
+    setSibuk("");
+  };
+  const simpan = async () => { setSibuk("simpan"); try { unduh(await berkas()); toast("Poster disimpan ke HP"); onClose(); } catch (e) { toast(e.message || "Poster gagal dibuat.", "err"); } setSibuk(""); };
   const wa = () => { window.open("https://wa.me/?text=" + encodeURIComponent(teksBagi(x)), "_blank", "noopener"); onClose(); };
   const salin = async () => { try { await navigator.clipboard.writeText(teksBagi(x)); toast("Teks kabar disalin"); } catch (e) { toast("Tidak bisa menyalin di HP ini.", "err"); } onClose(); };
-  const lain = async () => { try { await navigator.share({ title: x.judul, text: teksBagi(x) }); } catch (e) { } onClose(); };
+  const B = (fn, warna, ic, t, k) => html`<button type="button" disabled=${!!sibuk} onClick=${fn}><span style=${"background:" + warna}><${Icon} n=${ic} s=${24} /></span>${sibuk === k ? "Menyiapkan…" : t}</button>`;
   return html`<${Sheet} open=${true} title="Bagikan kabar" onClose=${onClose}>
     <div class="kb-share">
-      <button type="button" onClick=${wa}><span style="background:#25D366"><${Icon} n="chat" s=${24} /></span>WhatsApp</button>
-      ${navigator.share ? html`<button type="button" onClick=${lain}><span style="background:linear-gradient(45deg,#F58529,#DD2A7B,#8134AF)"><${Icon} n="share" s=${24} /></span>Aplikasi lain</button>` : null}
-      <button type="button" onClick=${salin}><span style="background:#5E7266"><${Icon} n="copy" s=${24} /></span>Salin teks</button>
+      ${B(kirimPoster, "#0B5D3B", "share", "Kirim poster", "kirim")}
+      ${B(simpan, "#B58322", "download", "Simpan poster", "simpan")}
+      ${B(wa, "#25D366", "chat", "Teks ke WA", "wa")}
+      ${B(salin, "#5E7266", "copy", "Salin teks", "salin")}
     </div>
-    <p class="small" style="margin:6px 4px 0">Tautan hanya bisa dibuka oleh akun MuawanahQu yang sudah masuk.</p></${Sheet}>`;
+    <p class="small" style="margin:6px 4px 0">"Kirim poster" membuka WhatsApp, Instagram, atau aplikasi lain di HP dengan gambar poster. Tautan di teks hanya terbuka untuk akun MuawanahQu.</p></${Sheet}>`;
 }
+function unduh(f) { const u = URL.createObjectURL(f), a = document.createElement("a"); a.href = u; a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); }
 
 // ---------------- baris aksi (Barakallah · Komentar · Bagikan) ----------------
 function Aksi({ x, onKomen, onBagi, besar }) {
@@ -126,58 +139,57 @@ function TeksSuka({ id, onLihat }) {
   const r = reaksiKabar(id); if (!r.length) return null;
   const saya = r.find(y => y.oleh === pelaku()), lain = r.filter(y => y !== saya), nama = [saya ? "Anda" : null, ...lain.slice(0, saya ? 1 : 2).map(y => infoPelaku(y.oleh).nama)].filter(Boolean);
   const sisa = r.length - nama.length;
-  return html`<button type="button" class="kb-suka" onClick=${onLihat}><span class="kb-suka-ic"><${Icon} n="heart" s=${12} w=${3} /></span>Barakallah dari <b>${nama.join(", ")}</b>${sisa > 0 ? html` dan <b>${sisa} lainnya</b>` : null}</button>`;
+  return html`<button type="button" class="kb-suka" onClick=${e => { e.stopPropagation(); onLihat(); }}><span class="kb-suka-ic"><${Icon} n="heart" s=${12} w=${3} /></span><span>Barakallah dari <b>${nama.join(", ")}</b>${sisa > 0 ? html` dan <b>${sisa} lainnya</b>` : null}</span></button>`;
 }
 function DaftarSuka({ id, onClose }) {
   const r = reaksiKabar(id);
   return html`<${Sheet} open=${true} title=${`Barakallah · ${r.length}`} onClose=${onClose}>
     <div class="kb-likers">${r.map(y => { const p = infoPelaku(y.oleh); return html`<div class="kb-liker"><${FotoAv} src=${p.foto} nama=${p.nama} size=${40} /><span><b>${p.nama}</b><small>${p.peran}</small></span><${Icon} n="heart" s=${16} c="#E0245E" /></div>`; })}</div></${Sheet}>`;
 }
-
-// ---------------- kartu di Beranda (lebar, geser ke samping) ----------------
-function KartuBeranda({ x }) {
-  const r = reaksiKabar(x.id).length, k = komenKabar(x.id).length;
-  return html`<button type="button" class="kb-card" onClick=${() => nav.go("kabar", { id: x.id })} aria-label=${x.judul}>
-    <div class=${"kb-card-media kp-media " + x.tipe}><${Poster} x=${x} kecil=${true} /><span class="kb-chip">${x.label}</span></div>
-    <div class="kb-card-body"><small>${x.rubrik} · ${waktuRelatif(x.waktu)}</small><b>${x.judul}</b>
-      <span class="kb-card-foot"><span><${Icon} n="heart" s=${15} w=${2.4} /> ${r}</span><span><${Icon} n="chat" s=${15} w=${2.4} /> ${k}</span><em>Baca <${Icon} n="right" s=${13} w=${2.6} /></em></span></div>
-  </button>`;
-}
 export function waktuRelatif(ms) {
   const d = (L.kini() - ms) / 60e3; if (d < 1) return "baru saja"; if (d < 60) return Math.floor(d) + " menit lalu"; if (d < 1440) return Math.floor(d / 60) + " jam lalu";
   const h = Math.round((L.parseYmd(L.today()) - L.parseYmd(tglKabar(ms))) / 864e5); return h === 1 ? "kemarin" : h < 7 ? h + " hari lalu" : L.fmtTgl(tglKabar(ms));
 }
-const Kategori = ({ items, aktif, onPilih }) => html`<div class="kp-filter-track" role="group" aria-label="Pilih kategori kabar">
-  ${KATEGORI.map(([k, lab]) => { const n = k === "semua" ? items.length : items.filter(x => x.tipe === k).length; return k === "semua" || n ? html`<button type="button" class=${"kp-filter" + (aktif === k ? " active" : "")} aria-pressed=${aktif === k} onClick=${() => onPilih(k)}>${lab}<span>${n}</span></button>` : null; })}</div>`;
+
+// ---------------- Beranda: kartu poster, geser ke samping (terbaru paling kiri) ----------------
+function KartuBeranda({ x }) {
+  const r = reaksiKabar(x.id).length, k = komenKabar(x.id).length;
+  return html`<button type="button" class="kb-card" onClick=${() => nav.go("kabar", { id: x.id })} aria-label=${x.judul}>
+    <div class="kb-card-poster"><${Poster} x=${x} /></div>
+    <div class="kb-card-body"><b>${x.judul}</b>
+      <span class="kb-card-foot"><small>${waktuRelatif(x.waktu)}</small><span class="kb-ct"><${Icon} n="heart" s=${14} w=${2.4} />${r}</span><span class="kb-ct"><${Icon} n="chat" s=${14} w=${2.4} />${k}</span></span></div>
+  </button>`;
+}
 export function KabarPondok() {
-  const [kat, setKat] = useState("semua"), semua = kabarItems(), batas = L.kini() - 7 * 864e5;
-  const tampil = (kat === "semua" ? semua : semua.filter(x => x.tipe === kat)).filter(x => !["tasmi", "khatam"].includes(x.tipe) || x.waktu >= batas).slice(0, 8);
-  return html`<section class="kp-section kb-sec" aria-label="Kabar Pondok">
-    <header class="kp-heading"><div><small>KELUARGA BESAR AL MUAWANAH</small><h2>Kabar Pondok</h2></div>
-      <button type="button" class="kp-all-btn" onClick=${() => nav.go("kabarSemua", { kat })}>Lihat semua <${Icon} n="right" s=${15} /></button></header>
-    <${Kategori} items=${semua} aktif=${kat} onPilih=${setKat} />
-    ${tampil.length ? html`<div class="kp-track kb-track" aria-label="Geser untuk kabar lainnya">${tampil.map(x => html`<${KartuBeranda} key=${x.id} x=${x} />`)}</div>`
-      : html`<div class="kp-empty"><span><${Icon} n="megaphone" s=${24} /></span><b>Belum ada kabar terbaru</b><small>Kabar tasmi', selesai juz, milad, dan pengumuman tampil di sini.</small></div>`}
+  const tampil = kabarItems().filter(x => !arsip(x)).slice(0, 10);
+  return html`<section class="kb-sec" aria-label="Kabar Pondok">
+    <header class="kb-head"><h2>Kabar Pondok</h2><button type="button" class="kb-head-all" onClick=${() => nav.go("kabarSemua")}>Lihat semua <${Icon} n="right" s=${15} w=${2.4} /></button></header>
+    ${tampil.length ? html`<div class="kb-track" aria-label="Geser untuk kabar lainnya">${tampil.map(x => html`<${KartuBeranda} key=${x.id} x=${x} />`)}</div>`
+      : html`<div class="kb-kosong-sec"><${Icon} n="megaphone" s=${22} /><span><b>Belum ada kabar terbaru</b><small>Tasmi', selesai juz, milad, dan pengumuman tampil di sini.</small></span></div>`}
   </section>`;
 }
 
-// ---------------- daftar semua kabar (gulir ke bawah) ----------------
-export function KabarSemua({ kat: awal = "semua" }) {
+// ---------------- semua kabar: Terbaru / Arsip, gulir ke bawah ----------------
+export function KabarSemua({ kat: awal = "semua", tab: tabAwal = "baru" }) {
   useApp();
-  const [kat, setKat] = useState(awal), [n, setN] = useState(15), [bagi, setBagi] = useState(null), semua = kabarItems();
-  const l = kat === "semua" ? semua : semua.filter(x => x.tipe === kat);
+  const [kat, setKat] = useState(awal), [tab, setTab] = useState(tabAwal), [n, setN] = useState(10), [bagi, setBagi] = useState(null);
+  const semua = kabarItems().filter(x => (tab === "arsip" ? arsip(x) : !arsip(x))), l = kat === "semua" ? semua : semua.filter(x => x.tipe === kat);
+  const nArsip = kabarItems().filter(arsip).length;
   return html`<div class="kb-page">
     <header class="kb-top"><button type="button" class="kb-ib" aria-label="Kembali" onClick=${() => nav.back()}><${Icon} n="left" s=${24} /></button><b>Kabar Pondok</b><span class="kb-ib"></span></header>
-    <div class="kb-feed-filter"><${Kategori} items=${semua} aktif=${kat} onPilih=${k => { setKat(k); setN(15); }} /></div>
-    <div class="kb-feed">${l.length ? l.slice(0, n).map(x => html`<article key=${x.id} class="kb-post" onClick=${() => nav.go("kabar", { id: x.id })}>
+    <div class="kb-tabs" role="tablist"><button role="tab" aria-selected=${tab === "baru"} class=${tab === "baru" ? "on" : ""} onClick=${() => { setTab("baru"); setKat("semua"); setN(10); }}>Terbaru</button>
+      <button role="tab" aria-selected=${tab === "arsip"} class=${tab === "arsip" ? "on" : ""} onClick=${() => { setTab("arsip"); setKat("semua"); setN(10); }}>Arsip${nArsip ? html` <span>${nArsip}</span>` : null}</button></div>
+    <div class="kb-feed-filter"><div class="kb-chips" role="group" aria-label="Pilih kategori">${KATEGORI.map(([k, lab]) => { const j = k === "semua" ? semua.length : semua.filter(x => x.tipe === k).length;
+      return k === "semua" || j ? html`<button type="button" class=${kat === k ? "on" : ""} aria-pressed=${kat === k} onClick=${() => { setKat(k); setN(10); }}>${lab}</button>` : null; })}</div></div>
+    ${tab === "arsip" ? html`<p class="kb-ket">Kabar berumur 1–2 bulan. Setelah 2 bulan kabar tidak ditampilkan lagi.</p>` : null}
+    <div class="kb-feed">${l.length ? l.slice(0, n).map(x => html`<article key=${x.id} class="kb-post">
         <header class="kb-src"><span class="kb-logo"><img src=${APP_LOGO} alt="" /></span><span><b>Kampung Qur'an Al Muawanah <i class="kb-cek">✓</i></b><small>${x.rubrik} · ${waktuRelatif(x.waktu)}</small></span></header>
-        <h3>${x.judul}</h3>
-        <div class=${"kb-post-media kp-media " + x.tipe}><${Poster} x=${x} /></div>
-        <p class="kb-ringkas">${x.isi}</p>
-        <${TeksSuka} id=${x.id} onLihat=${e => { e && e.stopPropagation && e.stopPropagation(); nav.go("kabar", { id: x.id }); }} />
+        <button type="button" class="kb-post-poster" onClick=${() => nav.go("kabar", { id: x.id })} aria-label=${"Baca: " + x.judul}><${Poster} x=${x} /></button>
         <${Aksi} x=${x} onKomen=${() => nav.go("kabar", { id: x.id, komen: true })} onBagi=${() => setBagi(x)} />
-      </article>`) : html`<${Empty} t="Belum ada kabar pada kategori ini." icon="megaphone" />`}
-      ${l.length > n ? html`<button type="button" class="kb-more" onClick=${() => setN(n + 15)}>Muat kabar sebelumnya</button>` : null}</div>
+        <${TeksSuka} id=${x.id} onLihat=${() => nav.go("kabar", { id: x.id })} />
+        <button type="button" class="kb-post-t" onClick=${() => nav.go("kabar", { id: x.id })}><b>${x.judul}</b><span>${x.isi}</span><em>Baca selengkapnya</em></button>
+      </article>`) : html`<div class="kb-kosong-sec"><${Icon} n="megaphone" s=${22} /><span><b>${tab === "arsip" ? "Arsip masih kosong" : "Belum ada kabar pada kategori ini"}</b></span></div>`}
+      ${l.length > n ? html`<button type="button" class="kb-more" onClick=${() => setN(n + 10)}>Muat kabar sebelumnya</button>` : null}</div>
     <${BagikanSheet} x=${bagi} onClose=${() => setBagi(null)} />
   </div>`;
 }
@@ -187,32 +199,31 @@ const EMOJI = ["🤲", "💚", "🌟", "👏", "📖", "🎉"];
 export function KabarBaca({ id, komen }) {
   useApp();
   const x = kabarItems().find(k => k.id === id);
-  const [teks, setTeks] = useState(""), [kirim, setKirim] = useState(false), [bagi, setBagi] = useState(false), [suka, setSuka] = useState(false), [hapus, setHapus] = useState(null), [hati, setHati] = useState(false);
+  const [teks, setTeks] = useState(""), [kirim, setKirim] = useState(false), [bagi, setBagi] = useState(false), [suka, setSuka] = useState(false), [hapus, setHapus] = useState(null), [hati, setHati] = useState(false), [fokus, setFokus] = useState(false);
   const komRef = useRef(null), inRef = useRef(null), ketuk = useRef(0);
   useEffect(() => { if (komen && komRef.current) setTimeout(() => { komRef.current.scrollIntoView({ behavior: "smooth", block: "start" }); inRef.current && inRef.current.focus(); }, 350); }, []);
   if (!x) return html`<div class="kb-page"><header class="kb-top"><button type="button" class="kb-ib" aria-label="Kembali" onClick=${() => nav.back()}><${Icon} n="left" s=${24} /></button><b>Kabar Pondok</b><span class="kb-ib"></span></header>
-    <div class="wrap"><${Empty} t="Kabar ini sudah tidak tersedia." icon="megaphone" /></div></div>`;
+    <div class="wrap"><${Empty} t="Kabar ini sudah tidak tersedia (lebih dari 2 bulan)." icon="megaphone" /></div></div>`;
   const km = komenKabar(id), mod = moderator(), saya = pelaku(), sayaInfo = infoPelaku(saya);
   const ketukPoster = () => { const t = Date.now(); if (t - ketuk.current < 320) { setHati(true); setTimeout(() => setHati(false), 800); toggleBarakallah(id, true); ketuk.current = 0; } else ketuk.current = t; };
-  const kirimKu = async () => { if (kirim) return; setKirim(true); if (await kirimKomen(id, teks)) setTeks(""); setKirim(false); };
+  const kirimKu = async () => { if (kirim) return; setKirim(true); if (await kirimKomen(id, teks)) { setTeks(""); if (inRef.current) inRef.current.style.height = ""; } setKirim(false); };
   const sematkan = c => put("kabarKomen", c.id, { ...c, sematkan: !c.sematkan, id: undefined });
-  const fakta = [["Nama santri", x.nama], ["Bin", x.ayah], ["Kelas", x.kelas], ["Asrama", x.asrama], ["Halaqah", x.halaqah], [x.tipe === "tasmi" ? "Tasmi' juz" : "Juz yang diselesaikan", x.juz ? "Juz " + x.juz : ""], ["Total hafalan", x.totalHafalan], ["Penguji", x.penguji], ["Nilai", x.nilai != null ? String(x.nilai) : ""]].filter(([, v]) => v && v !== "—");
+  const fakta = [["Nama santri", x.nama], ["Bin", x.ayah], ["Kelas", x.kelas], ["Asrama", x.asrama], ["Halaqah", x.halaqah], [x.tipe === "tasmi" ? "Tasmi' juz" : "Juz yang diselesaikan", x.juz ? "Juz " + x.juz : ""], ["Total hafalan", x.totalHafalan], ["Penguji", x.penguji], ["Nilai", x.nilai != null ? String(x.nilai) : ""]].filter(([, v]) => v && v !== "—" && v !== "Belum tercatat");
+  const keKomen = () => { komRef.current && komRef.current.scrollIntoView({ behavior: "smooth" }); setTimeout(() => inRef.current && inRef.current.focus(), 400); };
   return html`<div class="kb-page kb-baca">
     <header class="kb-top"><button type="button" class="kb-ib" aria-label="Kembali" onClick=${() => nav.back()}><${Icon} n="left" s=${24} /></button><b>Kabar Pondok</b>
       <button type="button" class="kb-ib" aria-label="Bagikan" onClick=${() => setBagi(true)}><${Icon} n="share" s=${22} /></button></header>
     <article class="kb-art">
-      <p class="kb-meta"><b>${x.rubrik}</b> · ${L.fmtMasehi(tglKabar(x.waktu))}${x.tipe !== "milad" && x.tipe !== "pengingat" ? " · " + L.fmtJam(x.waktu) + " WIB" : ""}</p>
+      <p class="kb-meta"><b>${x.rubrik}</b> · ${L.fmtMasehi(tglKabar(x.waktu))}${x.tipe !== "milad" && x.tipe !== "pengingat" ? " · " + L.fmtJam(x.waktu) + " WIB" : ""}${arsip(x) ? " · Arsip" : ""}</p>
       <h1>${x.judul}</h1>
       <div class="kb-src"><span class="kb-logo"><img src=${APP_LOGO} alt="" /></span><span><b>Kampung Qur'an Al Muawanah <i class="kb-cek">✓</i></b><small>${waktuRelatif(x.waktu)}</small></span></div>
-      <div class=${"kb-hero kp-article-hero " + x.tipe} onClick=${ketukPoster}><${Poster} x=${x} />${hati ? html`<span class="kb-hati" aria-hidden="true"><${Icon} n="heart" s=${96} w=${1.5} /></span>` : null}</div>
-      <p class="kb-tip">Ketuk dua kali poster untuk memberi Barakallah</p>
-      <${Aksi} x=${x} besar=${true} onKomen=${() => { komRef.current && komRef.current.scrollIntoView({ behavior: "smooth" }); setTimeout(() => inRef.current && inRef.current.focus(), 400); }} onBagi=${() => setBagi(true)} />
+      <div class="kb-hero" onClick=${ketukPoster}><${Poster} x=${x} />${hati ? html`<span class="kb-hati" aria-hidden="true"><${Icon} n="heart" s=${110} w=${1.5} /></span>` : null}</div>
+      <${Aksi} x=${x} besar=${true} onKomen=${keKomen} onBagi=${() => setBagi(true)} />
       <${TeksSuka} id=${id} onLihat=${() => setSuka(true)} />
       <div class="kb-isi">
         ${String(x.isi || "").split(/\n+/).filter(Boolean).map(p => html`<p>${p}</p>`)}
         ${(x.tipe === "tasmi" || x.tipe === "khatam") && fakta.length ? html`<h2>Rincian capaian</h2><dl class="kb-fakta">${fakta.map(([k, v]) => html`<div><dt>${k}</dt><dd>${v}</dd></div>`)}</dl>` : null}
         ${x.catatan ? html`<h2>Catatan penguji</h2><p>${x.catatan}</p>` : null}
-        ${x.tipe === "tasmi" || x.tipe === "khatam" ? html`<p class="kp-prayer">بَارَكَ اللّٰهُ فِيْ حِفْظِهِ وَزَادَهُ عِلْمًا وَعَمَلًا</p>` : x.tipe === "milad" ? html`<p class="kp-prayer">بَارَكَ اللّٰهُ فِيْ عُمُرِكَ</p>` : null}
         ${x.link ? html`<a class="kp-link" href=${x.link} target="_blank" rel="noopener noreferrer">Buka tautan informasi <${Icon} n="external" s=${16} /></a>` : null}
         ${x.sid && nav.user && nav.user.kind === "staff" ? html`<button type="button" class="kp-link" onClick=${() => nav.go("profilAkun", { jenis: "santri", id: x.sid })}>Lihat profil santri <${Icon} n="right" s=${16} /></button>` : null}
       </div>
@@ -227,11 +238,12 @@ export function KabarBaca({ id, komen }) {
               ${milik || mod ? html`<button type="button" class="hapus" onClick=${() => setHapus(c)}>Hapus</button>` : null}</small></div></div>`; })
         : html`<p class="kb-kosong">Belum ada komentar. Jadilah yang pertama mendoakan 🤲</p>`}
     </section>
-    <div class="kb-tulis">
-      <div class="kb-emoji">${EMOJI.map(e => html`<button type="button" aria-label=${"Tambah " + e} onClick=${() => { setTeks((teks + " " + e).trim()); inRef.current && inRef.current.focus(); }}>${e}</button>`)}</div>
+    <div class=${"kb-tulis" + (fokus || teks ? " aktif" : "")}>
+      ${fokus || teks ? html`<div class="kb-emoji">${EMOJI.map(e => html`<button type="button" aria-label=${"Tambah " + e} onMouseDown=${ev => ev.preventDefault()} onClick=${() => { setTeks((teks + " " + e).trim()); inRef.current && inRef.current.focus(); }}>${e}</button>`)}</div>` : null}
       <div class="kb-tulis-row"><${FotoAv} src=${sayaInfo.foto} nama=${sayaInfo.nama} size=${34} />
-        <textarea ref=${inRef} rows="1" maxlength="300" placeholder="Tulis ucapan atau doa…" value=${teks} onInput=${e => { setTeks(e.target.value); e.target.style.height = "auto"; e.target.style.height = Math.min(110, e.target.scrollHeight) + "px"; }}></textarea>
-        <button type="button" class="kb-kirim" disabled=${!teks.trim() || kirim} onClick=${kirimKu}>Kirim</button></div>
+        <textarea ref=${inRef} rows="1" maxlength="300" placeholder="Tulis ucapan atau doa…" value=${teks} onFocus=${() => setFokus(true)} onBlur=${() => setTimeout(() => setFokus(false), 150)}
+          onInput=${e => { setTeks(e.target.value); e.target.style.height = "auto"; e.target.style.height = Math.min(110, e.target.scrollHeight) + "px"; }}></textarea>
+        <button type="button" class="kb-kirim" disabled=${!teks.trim() || kirim} onMouseDown=${ev => ev.preventDefault()} onClick=${kirimKu}>Kirim</button></div>
       ${teks.length > 240 ? html`<small class="kb-sisa">${300 - teks.length} huruf lagi</small>` : null}
     </div>
     ${bagi ? html`<${BagikanSheet} x=${x} onClose=${() => setBagi(false)} />` : null}

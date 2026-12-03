@@ -24,10 +24,10 @@ This contract records the behavior introduced for Kabar Pondok and its connectio
 ## Retention and performance
 
 - Public Tasmi' records and official announcements remain in their original source collections and are not copied into a second news collection.
-- Historical public items remain accessible in the archive; only Milad is generated for the current day because the birthday is a date-specific event.
-- The Beranda carousel renders at most eight latest items. The archive renders twenty rows at a time and offers a deliberate "Muat 20 kabar berikutnya" action.
+- Masa simpan (v5.20, keputusan pengguna): terbaru paling atas; ≤ 30 hari tampil di Terbaru/Beranda, 30–60 hari di tab Arsip, > 60 hari tidak tampil. Barakallah & komentar > 60 hari dihapus server setiap hari. Data sumber tidak dihapus.
+- Beranda: judul "Kabar Pondok" + kartu poster geser ke samping (maks. 10), tanpa deretan kategori agar lega; kategori ada di halaman Lihat semua (Terbaru / Arsip), 10 kabar per muat.
 - No automatic deletion is performed as part of news expiry. Existing source records remain under their current retention policy.
-- Posters are referenced by URL when supplied. Do not duplicate image bytes into Firestore documents.
+- Poster otomatis = gambar vektor 1080×1350 dari `src/poster.js` (aset tertanam di aplikasi, bukan di Firestore); poster unggahan Admin (tautan https) tetap didukung. Kaki poster tanpa nomor WA.
 
 ## Privacy boundary
 
