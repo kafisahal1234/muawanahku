@@ -959,3 +959,25 @@ html[data-tema=gelap] .home-menu-more{border-color:#315B46;background:#173A2B;co
 .kp-article-hero .kp-art-name{font-size:clamp(19px,5vw,30px)}
 .kp-media .kp-art-avatar{width:76px!important;height:76px!important}
 @media(min-width:760px){.kp-article-hero{max-width:640px;margin-inline:auto}}
+
+/* ===== v5.17 Tanggal Masehi + Hijriah (sama di semua akun) & koreksi Hijriah di Kalender ===== */
+.ht-tgl{flex-wrap:wrap;row-gap:2px}
+.ht-tgl .ht-masehi{white-space:nowrap}
+.ht-tgl .ht-hijri{white-space:nowrap;position:relative;padding-left:12px}
+.ht-tgl .ht-hijri:before{content:"";position:absolute;left:2px;top:50%;width:4px;height:4px;margin-top:-2px;border-radius:2px;background:currentColor;opacity:.7}
+.hj-row{border-top:1px solid var(--line,#E3EAE5);padding-top:8px;margin-top:6px}
+.hj-btn{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:4px 0 4px}
+.hj-btn .btn{min-height:40px;font-size:13px;padding:6px 4px;width:auto}
+.hj-btn .btn:disabled{opacity:.45}
+html[data-tema=gelap] .hj-row{border-top-color:rgba(255,255,255,.1)}
+.hj-hari{display:flex;flex-direction:column;gap:2px;padding-bottom:4px}
+.hj-hari small,.hj-row small{font-size:13px;color:var(--mut,#5E7266);font-weight:600}
+.hj-hari b{font-size:16px}.hj-hari .hj-h{color:var(--g,#0B5D3B);font-size:15px}
+.hj-row{display:flex;flex-direction:column;gap:3px}
+.hj-row>b{font-size:15px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+html[data-tema=gelap] .hj-hari .hj-h{color:#7FD3A8}
+html[data-tema=gelap] .hj-hari small,html[data-tema=gelap] .hj-row small{color:#A9BDB2}
+/* kartu kecil Kabar Pondok: label kategori di pojok tidak menimpa nama pondok (nama sudah tertulis di bawah kartu) */
+.kp-card .kp-art-poster.compact{padding-top:40px}
+.kp-card .kp-art-poster.compact .kp-art-brand,.kp-card .kp-art-poster.compact .kp-art-brand-row{display:none}
+.kp-card .kp-art-poster.compact .kp-art-ribbon{display:none}

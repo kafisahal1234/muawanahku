@@ -15,7 +15,7 @@ async def main():
             await masuk(pg, u); await pg.wait_for_timeout(800)
             await pg.screenshot(path=f"{OUT}{u}_0_beranda.png")
             await pg.evaluate("document.querySelector('.tile:has(.tile-ic) ')") 
-            await pg.evaluate("[...document.querySelectorAll('.tile')].find(t=>t.textContent.includes('Laporan')).click()"); await pg.wait_for_timeout(900)
+            await pg.evaluate("document.querySelector('.home-menu-more')?.textContent.includes('Lihat semua')&&document.querySelector('.home-menu-more').click()"); await pg.wait_for_timeout(300); await pg.evaluate("[...document.querySelectorAll('.tile')].find(t=>t.textContent.includes('Laporan')).click()"); await pg.wait_for_timeout(900)
             await pg.screenshot(path=f"{OUT}{u}_1_daftar.png")
             await pg.click(".lap-hero"); await pg.wait_for_timeout(1800)
             await pg.screenshot(path=f"{OUT}{u}_2_blok.png", full_page=True)

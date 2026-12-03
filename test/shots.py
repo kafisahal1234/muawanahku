@@ -5,7 +5,12 @@ URL = URL_DIST
 async def login(pg, u):
     await pg.evaluate("sessionStorage.clear(); localStorage.removeItem('mk_user')"); await pg.goto(URL); await pg.wait_for_timeout(300)
     await pg.fill("input[autocomplete=username]", u); await pg.fill("input[autocomplete=current-password]", u + "123"); await pg.click("button[type=submit]"); await pg.wait_for_timeout(400)
-async def tile(pg, label): await pg.locator(f".tile:has(.tile-lb:text-is(\"{label}\"))").first.click(); await pg.wait_for_timeout(300)
+async def tile(pg, label):
+    t = pg.locator(f".tile:has(.tile-lb:text-is(\"{label}\"))").first
+    if not await t.count():
+        m = pg.locator(".home-menu-more:has-text(\"Lihat semua\")")
+        if await m.count(): await m.first.click(); await pg.wait_for_timeout(200)
+    await t.click(); await pg.wait_for_timeout(300)
 
 async def keUtama(pg):
     # navigasi bawah hanya tampil di layar utama; kembali dulu bila sedang di layar lanjutan

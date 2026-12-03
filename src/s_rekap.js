@@ -1,5 +1,6 @@
 // Rekap berbasis hari aktif (harian, pekanan, bulanan, mid, semester, tahunan) + kalender akademik
 import { useState } from "preact/hooks";
+import { hijriah, awalBulanHijri, koreksiHijri, BULAN_H } from "./waktu.js";
 import { unduhPdf, tabelKePdf } from "./pdf.js";
 import { html, nav, useApp, Icon, Card, SubHeader, Row, Pill, Btn, Empty, Seg, Section, Sheet, Field, Confirm, Bar, Hint, Stat } from "./ui.js";
 import { S, all, get, put, del, toast, uid } from "./store.js";
@@ -212,6 +213,24 @@ function JamPengingat({ st, bisa }) {
         <div class="kv"><span>KBM (bila belum diabsen)</span><b>${st.kbmTunda} menit setelah jam masuk</b></div><div class="kv"><span>Mutaba'ah</span><b>${st.jamMutabaah}</b></div>
         <p class="small" style="margin:8px 0 0">Notifikasi dikirim ke HP ustadz yang mengaktifkan notifikasi, hanya bila input belum diisi.</p>`}</${Card}>`;
 }
+// Tanggal Hijriah: dihitung aplikasi dari tabel Ummul Qura; awal bulan bisa disesuaikan dengan keputusan Kemenag (sidang isbat).
+// Koreksi disimpan di kalender/setelan.hijriAwal dan langsung berlaku di semua akun.
+function TanggalHijriah({ bisa }) {
+  const T = L.today(), h = hijriah(T); if (!h) return null;
+  const bln = [[h.y, h.m, "Bulan ini"], h.m === 12 ? [h.y + 1, 1, "Bulan depan"] : [h.y, h.m + 1, "Bulan depan"]];
+  const geser = async (y, m, n) => {
+    const a = awalBulanHijri(y, m); if (!a) return;
+    const kor = { ...koreksiHijri() }, k = y + "-" + m, baru = n === 0 ? a.dasar : L.addDays(a.tgl, n);
+    if (baru === a.dasar) delete kor[k]; else kor[k] = baru;
+    if (Math.abs((L.parseYmd(baru) - L.parseYmd(a.dasar)) / 864e5) > 2) return toast("Koreksi paling banyak 2 hari dari tabel.", "err");
+    if (await put("kalender", "setelan", { ...((S_KAL() || {}).setelan || {}), hijriAwal: kor })) { logUbah("ubah", "kalender", "setelan", `Awal ${BULAN_H[m - 1]} ${y} H: ${L.fmtTgl(baru)}`); toast("Tanggal Hijriah diperbarui di semua akun"); }
+  };
+  return html`<${Card} title="Tanggal Hijriah">
+    <div class="hj-hari"><small>Hari ini</small><b>${L.fmtMasehi(T)}</b><b class="hj-h">${L.fmtHijriah(T)}</b></div>
+    ${bln.map(([y, m, lab]) => { const a = awalBulanHijri(y, m); if (!a) return null; return html`<div class="hj-row"><small>${lab} · 1 ${BULAN_H[m - 1]} ${y} H jatuh pada</small><b>${L.fmtTgl(a.tgl)}${a.koreksi ? html` <span class="pill gold">dikoreksi</span>` : null}</b>
+      ${bisa ? html`<div class="hj-btn"><button type="button" class="btn ghost" onClick=${() => geser(y, m, -1)}>Mundur 1 hari</button><button type="button" class="btn ghost" disabled=${!a.koreksi} onClick=${() => geser(y, m, 0)}>Sesuai tabel</button><button type="button" class="btn ghost" onClick=${() => geser(y, m, 1)}>Maju 1 hari</button></div>` : null}</div>`; })}
+    <p class="small" style="margin:8px 0 0">Dihitung dengan kalender Ummul Qura dan berganti tengah malam WIB, sama di semua akun. Bila keputusan sidang isbat Kemenag berbeda (biasanya awal Ramadhan, Syawal, Dzulhijjah), geser awal bulannya di sini.</p></${Card}>`;
+}
 export function Kalender() {
   useApp();
   const st = L.setelan(), lp = L.liburPondok(); const [ed, setEd] = useState(null); const [f, setF] = useState(null); const [th, setTh] = useState(L.today().slice(0, 4));
@@ -233,6 +252,7 @@ export function Kalender() {
         : html`<div class="kv"><span>Semester ganjil</span><b>${L.fmtTgl(st.ganjilMulai, false)} – ${L.fmtTgl(st.ganjilSelesai, false)}</b></div><div class="kv"><span>Mid ganjil sampai</span><b>${L.fmtTgl(st.ganjilMid, false)}</b></div>
           <div class="kv"><span>Semester genap</span><b>${L.fmtTgl(st.genapMulai, false)} – ${L.fmtTgl(st.genapSelesai, false)}</b></div><div class="kv"><span>Mid genap sampai</span><b>${L.fmtTgl(st.genapMid, false)}</b></div>
           <div class="kv"><span>Mulai pakai aplikasi</span><b>${L.fmtTgl(st.mulaiPakai, false)}</b></div>`}</${Card}>
+    <${TanggalHijriah} bisa=${bisa} />
     <${JamPengingat} st=${st} bisa=${bisa || me().roles.includes("wadir_tahfidz")} />
     <${Card} title="Libur & jadwal khusus" right=${bisa ? html`<button class="link" onClick=${() => setEd({ baru: true, nama: "", mulai: L.today(), selesai: L.today(), jenis: "atur" })}>+ Tambah</button>` : null}>
       ${lp.length ? html`<div class="list">${lp.map(l => html`<${Row} name=${l.nama} sub=${`${L.fmtTgl(l.mulai, false)} – ${L.fmtTgl(l.selesai, false)} · ${L.hariRentang(l.mulai, l.selesai).length} hari · ${l.jenis === "kbm" ? "libur KBM saja" : l.jenis === "atur" ? L.teksLiburSebagian(l) + ((l.hari || []).length ? " (" + l.hari.map(d => HARI_PIL.find(x => x[0] === d)[1]).join(", ") + ")" : "") : "semua kegiatan libur"}`}

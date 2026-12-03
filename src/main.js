@@ -8,7 +8,8 @@ import { pasangZoom } from "./zoom.js";
 import { pasangHitung } from "./hitung.js";
 import { useEffect, useState } from "preact/hooks";
 import { html, nav, useApp, Icon, ToastHost } from "./ui.js";
-import { S, initStore, sambungUlang, toast } from "./store.js";
+import { S, initStore, sambungUlang, toast, segarkanTampilan } from "./store.js";
+import { selaraskanJam } from "./waktu.js";
 import { selaraskanKodeWali } from "./cloud.js";
 import * as L from "./logic.js";
 import * as T from "./s_tahfidz.js";
@@ -115,7 +116,7 @@ class Boundary extends Component {
 }
 
 function Splash({ nama }) {
-  const kb = nav.kembali, dur = kb ? 1500 : 2200, j = new Date().getHours();
+  const kb = nav.kembali, dur = kb ? 1500 : 2200, j = L.wib().j;
   const salam = j < 11 ? "Selamat pagi" : j < 15 ? "Selamat siang" : j < 18 ? "Selamat sore" : "Selamat malam";
   useEffect(() => { const t = setTimeout(() => nav.endSplash(), dur); return () => clearTimeout(t); }, []);
   return html`<div class=${"splash sp2" + (kb ? " kb" : "")} style=${`--dur:${dur}ms`} role="status" aria-live="polite">
@@ -131,6 +132,11 @@ function App() {
   useEffect(() => { if (!(S.ready && S.cloud && S.sesi && S.sesi.jenis === "staff")) return; const tm = setTimeout(() => {
     const peta = L.petaKodeWali(), sig = JSON.stringify(peta); if (sig === App._kw) return; App._kw = sig;
     selaraskanKodeWali(peta).catch(e => { App._kw = ""; console.warn("Kode wali belum terdaftar", e); }); }, 2500); return () => clearTimeout(tm); }, [S.ver]);
+  // Jam pondok: selaraskan dengan server, lalu segarkan seluruh tampilan saat tanggal atau jam (WIB) berganti
+  useEffect(() => { let kunci = ""; const cek = () => { const k = L.today() + "-" + L.wib().j; if (kunci && k !== kunci) segarkanTampilan(); kunci = k; };
+    cek(); selaraskanJam().then(cek); const t = setInterval(cek, 15000);
+    const lihat = () => { if (document.visibilityState === "visible") { cek(); selaraskanJam().then(cek); } }; document.addEventListener("visibilitychange", lihat);
+    return () => { clearInterval(t); document.removeEventListener("visibilitychange", lihat); }; }, []);
   useEffect(() => { initStore(); try { const u = JSON.parse(localStorage.getItem("mk_user") || sessionStorage.getItem("mk_user") || "null"); if (u) nav.setUser(u, { splash: true, kembali: true }); } catch (e) { } }, []);
   const u = nav.user;
   // Database terkunci per sesi: pengguna lama tanpa sesi / sesi yang tidak lagi sah diminta masuk ulang

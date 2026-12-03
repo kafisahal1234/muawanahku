@@ -2,24 +2,21 @@ import { DATA } from "./data.js";
 import { LIBUR_NASIONAL, SETELAN_DEFAULT } from "./libur.js";
 import { S, all, get, put, subscribe, ONLINE, masukSesi, keluarSesi, perbaruiSesi, dengarUlang } from "./store.js";
 import { fbSiap, fbMasuk, salahSandi } from "./cloud.js";
+import { kini, wib, ymdWib, sekarangWib, hijriah, fmtHijriah, fmtMasehi } from "./waktu.js";
+export { kini, wib, sekarangWib, hijriah, fmtHijriah, fmtMasehi };
 
 // ---------------- tanggal ----------------
 export const pad = n => String(n).padStart(2, "0");
 export const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-// Tanggal operasional pondok selalu memakai zona waktu Indonesia Barat (Asia/Jakarta).
-export const today = () => {
-  const p = Object.fromEntries(new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Asia/Jakarta", year: "numeric", month: "2-digit", day: "2-digit"
-  }).formatToParts(new Date()).map(x => [x.type, x.value]));
-  return `${p.year}-${p.month}-${p.day}`;
-};
+// Tanggal operasional pondok selalu memakai jam server dalam zona WIB (Asia/Jakarta) — sama di semua akun (lihat waktu.js).
+export const today = () => ymdWib();
 export const HARI_ID = ["Ahad", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
 export const BULAN = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
 export function parseYmd(s) { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); }
 export function fmtTgl(s, withDay = true) { const d = parseYmd(s); return (withDay ? HARI_ID[d.getDay()] + ", " : "") + d.getDate() + " " + BULAN[d.getMonth()] + " " + d.getFullYear(); }
 export function fmtShort(s) { const d = parseYmd(s); return d.getDate() + " " + BULAN[d.getMonth()]; }
-export function fmtJam(ts) { const d = new Date(ts); return pad(d.getHours()) + "." + pad(d.getMinutes()); }
-export function fmtDT(iso) { if (!iso) return "—"; const d = new Date(iso); return d.getDate() + " " + BULAN[d.getMonth()] + " · " + pad(d.getHours()) + "." + pad(d.getMinutes()); }
+export function fmtJam(ts) { const w = wib(new Date(ts).getTime()); return pad(w.j) + "." + pad(w.mn); }
+export function fmtDT(iso) { if (!iso) return "—"; const t = new Date(iso).getTime(); if (!Number.isFinite(t)) return "—"; const w = wib(t); return w.d + " " + BULAN[w.m - 1] + " · " + pad(w.j) + "." + pad(w.mn); }
 export function weekStart(s) { const d = parseYmd(s); const k = (d.getDay() + 6) % 7; d.setDate(d.getDate() - k); return ymd(d); }
 export function addDays(s, n) { const d = parseYmd(s); d.setDate(d.getDate() + n); return ymd(d); }
 export const hariIni = () => HARI_ID[parseYmd(today()).getDay()];
@@ -444,7 +441,7 @@ export function izinAktif(sid) {
   return all("izin").filter(i => (!sid || i.santri === sid) && i.status === "aktif");
 }
 export function sedangIzin(sid) { return izinAktif(sid).length > 0; }
-export function terlambat(i) { return i.status === "aktif" && i.kembali && new Date(i.kembali).getTime() < Date.now(); }
+export function terlambat(i) { return i.status === "aktif" && i.kembali && new Date(i.kembali).getTime() < kini(); }
 
 // ---------------- absen ----------------
 export const SESI = ["Shubuh", "Dhuha", "Malam"];
@@ -452,7 +449,7 @@ export const SESI = ["Shubuh", "Dhuha", "Malam"];
 export function sesiHari(tgl = today()) { const d = parseYmd(tgl).getDay(), dasar = d === 0 ? [] : d === 6 ? ["Shubuh"] : SESI; if (!dasar.length) return dasar; const lb = liburSebagian(tgl).sesi; return lb.size ? dasar.filter(se => !lb.has(se)) : dasar; }
 export const adaHalaqah = (tgl = today()) => sesiHari(tgl).length > 0;
 export const sesiHariNama = hari => (hari === "Sabtu" ? ["Shubuh"] : hari === "Minggu" || hari === "Ahad" ? [] : SESI);
-export const sesiNow = () => { const ss = sesiHari(); if (ss.length <= 1) return "Shubuh"; const h = new Date().getHours(); return h < 7 ? "Shubuh" : h < 15 ? "Dhuha" : "Malam"; };
+export const sesiNow = () => { const ss = sesiHari(); if (ss.length <= 1) return "Shubuh"; const h = wib().j; return h < 7 ? "Shubuh" : h < 15 ? "Dhuha" : "Malam"; };
 export const halaqahKey = (hid, tgl, sesi) => `${hid}_${tgl}_${sesi}`;
 export function kehadiranHalaqah(sid, rg = rgSemester()) {
   const s = santriById(sid), c = { H: 0, S: 0, I: 0, A: 0 }, hari = hariAktifDalam(rg, "halaqah");
@@ -567,8 +564,8 @@ export function mutTidakDinilai(aid, tgl) {
 }
 let _idxIzin = { v: -1, map: null };
 function indeksIzin() {
-  if (_idxIzin.v !== S.ver || !_idxIzin.map) { const m = new Map(), kini = new Date();
-    all("izin").forEach(i => { if (!i.keluar) return; const sampai = i.kembaliAktual ? new Date(i.kembaliAktual) : i.status === "aktif" ? new Date(Math.max(new Date(i.kembali || i.keluar).getTime(), kini.getTime())) : new Date(i.kembali || i.keluar);
+  if (_idxIzin.v !== S.ver || !_idxIzin.map) { const m = new Map(), kiniD = new Date(kini());
+    all("izin").forEach(i => { if (!i.keluar) return; const sampai = i.kembaliAktual ? new Date(i.kembaliAktual) : i.status === "aktif" ? new Date(Math.max(new Date(i.kembali || i.keluar).getTime(), kiniD.getTime())) : new Date(i.kembali || i.keluar);
       let l = m.get(i.santri); if (!l) m.set(i.santri, (l = [])); l.push([ymd(new Date(i.keluar)), ymd(sampai)]); });
     _idxIzin = { v: S.ver, map: m }; }
   return _idxIzin.map;

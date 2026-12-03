@@ -6,7 +6,7 @@ const jamTerbit = tgl => { const d = L.parseYmd(tgl); d.setHours(JAM, 0, 0, 0); 
 export const pad = n => String(n).padStart(2, "0");
 const akhirBulan = (y, m) => new Date(y, m + 1, 0).getDate();
 // Semua laporan yang sudah terbit sampai saat ini (terbaru di atas)
-export function daftarTerbit(now = new Date()) {
+export function daftarTerbit(now = L.sekarangWib()) {
   const st = L.setelan(), awal = st.mulaiPakai || st.ganjilMulai, hasil = [];
   const tambah = (jenis, ref, tglTerbit) => { const t = jamTerbit(tglTerbit); if (t > now || tglTerbit < awal) return;
     const rg = L.periodeRange(jenis, ref); if (L.rentangHitung(rg).kosong) return;
@@ -23,7 +23,7 @@ export function daftarTerbit(now = new Date()) {
   if (st.genapSelesai) tambah("tahunan", st.ganjilMulai, st.genapSelesai);
   return hasil.sort((a, b) => b.terbit - a.terbit || a.jenis.localeCompare(b.jenis));
 }
-export function jadwalBerikut(now = new Date()) {
+export function jadwalBerikut(now = L.sekarangWib()) {
   const t = L.ymd(now), w = L.weekStart(t), sab = L.addDays(w, 5), dSab = jamTerbit(sab);
   return dSab > now ? dSab : jamTerbit(L.addDays(sab, 7));
 }

@@ -197,7 +197,7 @@ export async function segarkanLencana() {
 }
 const IKON_KAT = { kbm: ["clock", "hijau"], izin: ["shield", "merah"], info: ["megaphone", "emas"], laporan: ["chart", "biru"], harian: ["heart", "ungu"] };
 const lalu = t => { const d = (Date.now() - t) / 60e3; if (d < 1) return "baru saja"; if (d < 60) return Math.round(d) + " mnt"; if (d < 1440) return Math.round(d / 60) + " jam"; const h = Math.round(d / 1440); return h === 1 ? "kemarin" : h + " hari"; };
-const kelompokWaktu = t => { const a = new Date(t), b = new Date(); a.setHours(0, 0, 0, 0); b.setHours(0, 0, 0, 0); const h = Math.round((b - a) / 864e5); return h <= 0 ? "Hari ini" : h === 1 ? "Kemarin" : h < 7 ? "Pekan ini" : "Sebelumnya"; };
+const kelompokWaktu = t => { const a = new Date(t), b = new Date(L.kini()); a.setHours(0, 0, 0, 0); b.setHours(0, 0, 0, 0); const h = Math.round((b - a) / 864e5); return h <= 0 ? "Hari ini" : h === 1 ? "Kemarin" : h < 7 ? "Pekan ini" : "Sebelumnya"; };
 export function KotakNotif() {
   useApp();
   const [, segar] = useState(0);

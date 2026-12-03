@@ -172,7 +172,7 @@ const ALAT = {
 };
 
 // ---------- alat tambahan (v5.14): pencarian bebas, peringkat, biodata, struktur, kalender, dll. ----------
-const umurTh = t => { if (!t || !/^\d{4}-\d{2}-\d{2}/.test(t)) return null; const [y, m, d] = String(t).split("-").map(Number), n = new Date(); let u = n.getFullYear() - y; if (n.getMonth() + 1 < m || (n.getMonth() + 1 === m && n.getDate() < d)) u--; return u; };
+const umurTh = t => { if (!t || !/^\d{4}-\d{2}-\d{2}/.test(t)) return null; const [y, m, d] = String(t).split("-").map(Number), n = L.sekarangWib(); let u = n.getFullYear() - y; if (n.getMonth() + 1 < m || (n.getMonth() + 1 === m && n.getDate() < d)) u--; return u; };
 const anak = () => L.santriById(nav.user.id);
 const BIO_KUNCI = ["panggilan", "nis", "nisn", "jk", "tempatLahir", "lahir", "anakKe", "asalSekolah", "ayah", "pekerjaanAyah", "hpAyah", "ibu", "pekerjaanIbu", "hpIbu", "namaWali", "hpWali", "alamat", "hobi", "cita"];
 const bioSantri = s => { const o = {}; BIO_KUNCI.forEach(k => { if (s[k]) o[k] = s[k]; }); Object.entries(s.tambahan || {}).forEach(([k, v]) => { if (v) o[k] = v; }); return o; };

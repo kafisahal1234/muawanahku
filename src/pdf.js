@@ -1,3 +1,4 @@
+import { sekarangWib } from "./waktu.js";
 // Semua unduhan dokumen berbentuk PDF.
 // - Surat & rapor: tiap halaman A4 dirender tajam (2x) lalu disusun jadi PDF, tampilan sama persis dengan pratinjau.
 // - Rekap: tabel PDF asli (teks bisa dicari/disalin), kop pondok di tiap halaman, nomor halaman.
@@ -105,7 +106,7 @@ export async function tabelKePdf({ judul, sub, catatan, bagian, oleh, ttd }) {
   if (ttd && ttd.img) {
     // Metro, tanggal · jabatan · tanda tangan · nama (rata kanan)
     if (y > H - 54) { pdf.addPage(); kepala(); y = kopH + 10; } else y -= 2;
-    const bw = 70, cx = W - M - bw / 2, d = new Date(), BLN = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+    const bw = 70, cx = W - M - bw / 2, d = sekarangWib(), BLN = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
     pdf.setFont("helvetica", "normal"); pdf.setFontSize(9); pdf.setTextColor(...NAVY);
     pdf.text(`Metro, ${d.getDate()} ${BLN[d.getMonth()]} ${d.getFullYear()}`, cx, y + 2, { align: "center" });
     pdf.text(ttd.jabatan || "", cx, y + 6.5, { align: "center" });

@@ -52,7 +52,7 @@ export function PantauanSantri() {
 
       <${Kotak} ic="door" warna="emas" judul="Sedang di luar pondok" ket="Pulang, izin keluar, sakit, atau skorsing — saat ini" jumlah=${luar.length}>
         ${luar.length ? html`<div class="pt-list">${luar.map(i => { const s = L.santriAman(i.santri), t = L.terlambat(i);
-          return html`<div class=${"pt-row" + (t ? " telat" : "")}><div class="pt-top"><b>${s.nama}</b><span class=${"pill " + (t ? "red" : i.jenis === "Skorsing" ? "red" : "gold")}>${t ? `Terlambat ${lamaHari(i.kembali, new Date())} hari` : i.jenis}</span></div>
+          return html`<div class=${"pt-row" + (t ? " telat" : "")}><div class="pt-top"><b>${s.nama}</b><span class=${"pill " + (t ? "red" : i.jenis === "Skorsing" ? "red" : "gold")}>${t ? `Terlambat ${lamaHari(i.kembali, new Date(L.kini()))} hari` : i.jenis}</span></div>
             <small>${identitas(s)}</small>
             <div class="pt-det"><span><em>Keluar</em>${L.fmtDT(i.keluar)}</span><span><em>Batas kembali</em>${L.fmtDT(i.kembali)}</span></div>
             ${i.alasan ? html`<p class="pt-ket">${i.jenis !== "Skorsing" && t ? i.jenis + " · " : ""}${i.alasan}</p>` : null}</div>`; })}</div>`

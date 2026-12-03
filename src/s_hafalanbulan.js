@@ -26,7 +26,7 @@ function kelompok() {
 }
 export function RekapHafalanBulan() {
   useApp();
-  const now = new Date(), bulanList = Array.from({ length: 12 }, (_, i) => { const d = new Date(now.getFullYear(), now.getMonth() - i, 1); return `${d.getFullYear()}-${L.pad(d.getMonth() + 1)}`; });
+  const now = L.sekarangWib(), bulanList = Array.from({ length: 12 }, (_, i) => { const d = new Date(now.getFullYear(), now.getMonth() - i, 1); return `${d.getFullYear()}-${L.pad(d.getMonth() + 1)}`; });
   const [bulan, setBulan] = useState(bulanList[0]);
   const grup = kelompok();
   if (!grup.length) return html`<${SubHeader} title="Perolehan Hafalan" /><div class="wrap"><${Card}><${Empty} t="Akun ini belum memegang halaqah atau asrama." icon="bookopen" /></${Card}></div>`;
