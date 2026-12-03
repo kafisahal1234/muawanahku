@@ -3,7 +3,7 @@ import asyncio, sys
 from playwright.async_api import async_playwright
 from _jalur import URL_DIST as URL, OUT
 async def login(pg,u):
-    await pg.evaluate("sessionStorage.clear(); localStorage.removeItem('mk_user')"); await pg.goto(URL); await pg.wait_for_timeout(500)
+    await pg.evaluate("sessionStorage.clear(); localStorage.removeItem('mk_user'); localStorage.setItem('mq:adzan','0')"); await pg.goto(URL); await pg.wait_for_timeout(500)
     await pg.fill("input[autocomplete=username]",u); await pg.fill("input[type=password]",u+"123"); await pg.click("button[type=submit]"); await pg.wait_for_timeout(4000)
 async def main():
   async with async_playwright() as P:

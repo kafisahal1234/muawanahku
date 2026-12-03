@@ -75,6 +75,11 @@ function LokasiSheet({ open, onClose, lokasi, onPilih }) {
       <span class="mr-ic teal"><${Icon} n=${k.id === "pondok" ? "home" : "pin"} s=${18} /></span><span class="mr-t">${k.nama}<small>${zonaNama(k.zona)}</small></span>${lokasi.id === k.id ? html`<${Icon} n="check" s=${20} c="#0E8F52" />` : null}</button>`)}</div>
   </${Sheet}>`;
 }
+function TogAdzan() {
+  const [on, setOn] = useState(adzanAktif());
+  return html`<label class="shj-adz"><span><b>Pengingat masuk waktu</b><small>Bunyi + tampilan saat aplikasi terbuka. Notifikasi HP tetap dikirim.</small></span>
+    <input type="checkbox" role="switch" checked=${on} onChange=${e => { setOn(e.target.checked); setAdzan(e.target.checked); }} /></label>`;
+}
 export function JadwalSholat() {
   const [lok, setLok] = useState(bacaLokasi), [geser, setGeser] = useState(0), [pilih, setPilih] = useState(false), [, setT] = useState(0);
   useEffect(() => { const t = setInterval(() => setT(Date.now()), 30000); return () => clearInterval(t); }, []);
@@ -94,6 +99,7 @@ export function JadwalSholat() {
       <button type="button" class="shj-tgl-t" onClick=${() => setGeser(0)}><b>${L.fmtMasehi(tgl)}</b><small>${h}${hariIni ? "" : " · ketuk untuk hari ini"}</small></button>
       <button type="button" aria-label="Hari berikutnya" onClick=${() => setGeser(geser + 1)}><${Icon} n="right" s=${22} /></button></div>
     <ul class="shj-list">${URUTAN.map(k => html`<li class=${hariIni && s.kini === k ? "on" : ""}><span class="shj-ic"><${Icon} n=${IKON[k]} s=${20} /></span><b>${k}</b>${hariIni && s.kini === k ? html`<em>sedang berlangsung</em>` : hariIni && s.nx === k && !s.besok ? html`<em class="nx">berikutnya</em>` : null}<time>${fmtMenit(j[k])}</time></li>`)}</ul>
+    <${TogAdzan} />
     <p class="shj-cat"><${Icon} n="check" s=${16} /> Dihitung dengan standar Kemenag RI (Bimas Islam): Subuh −20°, Isya −18°, ihtiyath 2 menit. Hasilnya sama dengan jadwal resmi Kemenag. Bila berbeda dengan masjid setempat, ikuti pengumuman masjid.</p>
     <${LokasiSheet} open=${pilih} onClose=${() => setPilih(false)} lokasi=${lok} onPilih=${ganti} />
   </div>`;
@@ -117,4 +123,34 @@ export function KartuSholat() {
     <${Jejak} lok=${lok} />
     <span class="ks-bawah"><span>${sebelum} ${fmtMenit(s.jadwal[sebelum]).replace(":", ".")}</span><span>${s.nx} ${s.jamNx.replace(":", ".")}</span></span>
   </button>`;
+}
+
+// ---------- Saat aplikasi terbuka dan masuk waktu sholat: tampilan "Waktu … telah tiba" + bunyi (v5.23) ----------
+// Bunyi = berkas adzan.mp3 bila tersedia di hosting, selain itu nada pengingat lembut (WebAudio).
+// Bisa dimatikan di layar Jadwal Sholat (disimpan di HP).
+export const adzanAktif = () => { try { return localStorage.getItem("mq:adzan") !== "0"; } catch (e) { return true; } };
+export const setAdzan = v => { try { localStorage.setItem("mq:adzan", v ? "1" : "0"); } catch (e) { } };
+function nada() {
+  try { const C = new (window.AudioContext || window.webkitAudioContext)(), t = C.currentTime;
+    [[523.25, 0], [659.25, .35], [783.99, .7], [1046.5, 1.05]].forEach(([f, d]) => { const o = C.createOscillator(), g = C.createGain(); o.type = "sine"; o.frequency.value = f; g.gain.setValueAtTime(0, t + d); g.gain.linearRampToValueAtTime(.22, t + d + .05); g.gain.exponentialRampToValueAtTime(.001, t + d + 1.6); o.connect(g).connect(C.destination); o.start(t + d); o.stop(t + d + 1.7); });
+  } catch (e) { }
+}
+let _audio = null;
+function bunyikan() { if (!adzanAktif()) return; try { _audio = new Audio("adzan.mp3"); _audio.play().catch(() => { _audio = null; nada(); }); } catch (e) { nada(); } }
+export function PengingatSholat() {
+  const [tiba, setTiba] = useState(null);
+  useEffect(() => {
+    const sudah = new Set();
+    const cek = () => {
+      const lok = bacaLokasi(), n = dinding(lok.zona), j = jadwalMenit(n.ymd, lok);
+      const k = WAJIB.find(x => n.menit >= j[x] && n.menit < j[x] + 2), kunci = k && n.ymd + k;
+      if (k && !sudah.has(kunci) && adzanAktif()) { sudah.add(kunci); setTiba({ k, jam: fmtMenit(j[k]).replace(":", ".") }); bunyikan(); }
+    };
+    cek(); const t = setInterval(cek, 15000); return () => clearInterval(t);
+  }, []);
+  if (!tiba) return null;
+  const tutup = () => { try { _audio && _audio.pause(); } catch (e) { } setTiba(null); };
+  return html`<div class="adz" role="alertdialog" aria-label=${"Waktu " + tiba.k + " telah tiba"} onClick=${tutup}>
+    <div class="adz-k"><span class="adz-ic"><${Icon} n="moon" s=${30} /></span><small>Telah masuk waktu</small><b>${tiba.k}</b><em>${tiba.jam} WIB</em>
+      <p>Mari tunaikan sholat tepat waktu.</p><button type="button" class="adz-b">Tutup</button></div></div>`;
 }

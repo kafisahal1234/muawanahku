@@ -13,5 +13,5 @@ SEED_KEGIATAN = """()=>{const K='muawanahku_demo_v1';const d=JSON.parse(localSto
  }
  localStorage.setItem(K,JSON.stringify(d)); return Object.keys(d.absenHalaqah).length;}"""
 async def masuk(pg, u, p=None):
-    await pg.evaluate("sessionStorage.clear(); localStorage.removeItem('mk_user')"); await pg.goto(URL_DIST); await pg.wait_for_timeout(500)
+    await pg.evaluate("sessionStorage.clear(); localStorage.removeItem('mk_user'); localStorage.setItem('mq:adzan','0')"); await pg.goto(URL_DIST); await pg.wait_for_timeout(500)
     await pg.fill("input[autocomplete=username]", u); await pg.fill("input[type=password]", p or u + "123"); await pg.click("button[type=submit]"); await pg.wait_for_timeout(4000)

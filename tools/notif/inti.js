@@ -3,6 +3,7 @@
 import { S, segarkanTampilan, all, get } from "../../src/store.js";
 import * as L from "../../src/logic.js";
 import { daftarTerbit } from "../../src/terbit.js";
+import { jadwalMenit, LOKASI_PONDOK, WAJIB, fmtMenit } from "../../src/sholat.js";
 
 export function isiData(cols) { Object.entries(cols).forEach(([c, v]) => (S.data[c] = v || {})); S.mode = "db"; segarkanTampilan(); }
 export const setelan = () => L.setelan();
@@ -69,6 +70,9 @@ export function acara(now = new Date()) {
   // 6) Laporan terbit (3 jam setelah jam terbit)
   daftarTerbit(now).filter(x => now - x.terbit < 3 * 3600e3).forEach(x =>
     tambah(`lp:${x.id}`, "laporan", [{ semua: "staff" }, { semua: "wali" }], `${x.judul} sudah terbit`, `${x.label}. Ketuk untuk melihat hasil evaluasi.`, { s: "laporanBaca", p: { id: x.id } }));
+  // 6b) Masuk waktu sholat (v5.23, jadwal Kemenag lokasi pondok): ke semua akun, dikirim di putaran 5 menit pertama sejak masuk waktu
+  { const T2 = L.today(), j = jadwalMenit(T2, LOKASI_PONDOK), n = sekarang(now);
+    WAJIB.forEach(k => { if (n >= j[k] && n < j[k] + 15) tambah(`sholat:${T2}:${k}`, "sholat", [{ semua: "staff" }, { semua: "wali" }], `Waktu ${k} telah tiba`, `${k} ${fmtMenit(j[k]).replace(":", ".")} WIB · Metro dan sekitarnya. Mari tunaikan sholat tepat waktu.`, { s: "sholat" }); }); }
   // 7) Kabar harian untuk wali (20.45–21.45)
   if (dalam(n, menit("20.45"), menit("21.45")) && (L.hariAktif(T, "halaqah") || L.hariAktif(T, "kbm"))) L.santriList().forEach(s => {
     const k = kabarHarian(s, T); if (k) tambah(`kw:${s.id}:${T}`, "harian", [{ jenis: "wali", uid: s.id }], `Kabar ${s.panggilan || s.nama.split(" ")[0]} hari ini`, k, null);
