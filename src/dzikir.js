@@ -130,12 +130,24 @@ export function DzikirBaca({ k, s }) {
 
 // ---------- tasbih digital (polos: hanya penghitung) ----------
 const TKUNCI = "mq:tasbih";
-const bacaT = () => { try { return Object.assign({ n: 0, t: 33, total: 0 }, JSON.parse(localStorage.getItem(TKUNCI) || "{}")); } catch (e) { return { n: 0, t: 33, total: 0 }; } };
+const bacaT = () => { const d = { n: 0, t: 33, total: 0, suara: true, getar: true }; try { return Object.assign(d, JSON.parse(localStorage.getItem(TKUNCI) || "{}")); } catch (e) { return d; } };
+// bunyi "tik" pendek dibuat langsung oleh HP (tanpa berkas suara); bunyi lebih panjang saat target tercapai
+let _ac = null;
+function bunyi(capai) {
+  try {
+    _ac = _ac || new (window.AudioContext || window.webkitAudioContext)(); if (_ac.state === "suspended") _ac.resume();
+    const t0 = _ac.currentTime, nada = (f, mulai, lama, kuat) => { const o = _ac.createOscillator(), g = _ac.createGain(); o.type = "sine"; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t0 + mulai); g.gain.exponentialRampToValueAtTime(kuat, t0 + mulai + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t0 + mulai + lama);
+      o.connect(g).connect(_ac.destination); o.start(t0 + mulai); o.stop(t0 + mulai + lama + 0.02); };
+    if (capai) { nada(880, 0, 0.18, 0.25); nada(1320, 0.16, 0.32, 0.22); } else nada(1500, 0, 0.05, 0.18);
+  } catch (e) { }
+}
 export function Tasbih() {
   useApp();
   const [t, setT] = useState(bacaT), [pop, setPop] = useState(0);
   const simpan = p => { const n = Object.assign({}, t, p); setT(n); try { localStorage.setItem(TKUNCI, JSON.stringify(n)); } catch (e) { } };
-  const ketuk = () => { const n = t.n + 1, capai = t.t && n % t.t === 0; getar(capai ? [40, 60, 40] : 10); setPop(v => v + 1); simpan({ n, total: t.total + 1 }); };
+  const ketuk = () => { const n = t.n + 1, capai = t.t && n % t.t === 0; if (t.getar) getar(capai ? [40, 60, 40] : 12); if (t.suara) bunyi(capai); setPop(v => v + 1); simpan({ n, total: t.total + 1 }); };
+  const bisaGetar = typeof navigator !== "undefined" && "vibrate" in navigator;
   const putaran = t.t ? Math.floor(t.n / t.t) : 0, sisa = t.t ? t.n % t.t : t.n;
   return html`<div class="qr dz tb">
     <${Kepala} judul="Tasbih Digital" kanan=${html`<button type="button" class="qr-ib" aria-label="Ulang dari nol" onClick=${() => simpan({ n: 0 })}><${Icon} n="repeat" s=${22} /></button>`} />
@@ -143,6 +155,11 @@ export function Tasbih() {
       <button type="button" class="tb-bulat" key=${pop} onClick=${ketuk} aria-label="Hitung"><b>${t.t ? sisa : t.n}</b><small>${t.t ? `dari ${t.t}` : "ketuk untuk menghitung"}</small></button>
       <p class="tb-put">${t.t && putaran ? `Putaran ke-${putaran + 1} · ${t.n} kali` : t.n ? `${t.n} kali` : "Ketuk lingkaran untuk menghitung"}</p>
       <div class="tb-target" role="group" aria-label="Target">${[33, 99, 100, 0].map(v => html`<button type="button" class=${t.t === v ? "on" : ""} onClick=${() => simpan({ t: v, n: 0 })}>${v || "Bebas"}</button>`)}</div>
+      <div class="tb-opsi" role="group" aria-label="Suara dan getar">
+        <button type="button" class=${t.suara ? "on" : ""} aria-pressed=${t.suara} onClick=${() => simpan({ suara: !t.suara })}><span aria-hidden="true">${t.suara ? "🔊" : "🔇"}</span> Suara ${t.suara ? "hidup" : "mati"}</button>
+        <button type="button" class=${t.getar ? "on" : ""} aria-pressed=${t.getar} onClick=${() => { simpan({ getar: !t.getar }); if (!t.getar) getar(30); }}><span aria-hidden="true">📳</span> Getar ${t.getar ? "hidup" : "mati"}</button>
+      </div>
+      ${t.getar && !bisaGetar ? html`<p class="tb-catat">HP ini tidak mendukung getar dari aplikasi web (iPhone). Suara tetap bisa dipakai.</p>` : null}
       <p class="tb-total">Total semua hitungan: ${t.total}</p>
     </div>
   </div>`;

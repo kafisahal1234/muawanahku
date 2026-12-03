@@ -1981,3 +1981,10 @@ html[data-tema=gelap] .dz-ah-list{background:#1E1E1E}
 html[data-tema=gelap] .tb-put{color:#5FD39A}
 html[data-tema=gelap] .dz-kini{box-shadow:none}
 .dz .qr-top>b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* v5.40 tasbih: suara & getar */
+.tb-opsi{display:flex;gap:10px;margin:14px 0 4px}
+.tb-opsi button{display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border:1px solid #DCE4DF;border-radius:20px;background:#fff;color:#7D8A83;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
+.tb-opsi button.on{background:#EAF5EF;border-color:#9BD3B4;color:#0E7A4C}
+.tb-catat{max-width:300px;margin:4px 16px 0;text-align:center;font-size:12px;color:#8A978F}
+html[data-tema=gelap] .tb-opsi button{background:#262B28;border-color:#333;color:#AAA}
+html[data-tema=gelap] .tb-opsi button.on{background:#1C3328;border-color:#2C6B48;color:#5FD39A}
