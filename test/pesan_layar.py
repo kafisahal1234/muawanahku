@@ -20,6 +20,7 @@ async def main():
         await pg.locator(".dm-in textarea").fill("Assalamu'alaikum ustadz, jadwal halaqah besok tetap?"); await pg.locator(".dm-kirim").click(); await pg.wait_for_timeout(400)
         await pg.locator(".dm-in textarea").fill("Jazakallah khairan"); await pg.locator(".dm-kirim").click(); await pg.wait_for_timeout(400)
         h["status_kirim"] = await pg.locator(".dm-status").inner_text(); await pg.screenshot(path=str(O / "2_obrolan_kaafi.png"))
+        await pg.wait_for_timeout(1500)
         # 2) syamsul: lencana, buka, balas, lalu balas story kaafi
         await masuk(pg, "syamsul"); await pg.locator(".fab-tab").click(); await pg.wait_for_timeout(700)
         h["lencana"] = await pg.locator(".ig-dm-n").inner_text() if await pg.locator(".ig-dm-n").count() else "-"
@@ -32,6 +33,7 @@ async def main():
         await pg.locator(".sv-balas input").fill("MasyaAllah, semangat ustadz"); await pg.wait_for_timeout(200); await pg.screenshot(path=str(O / "5_balas_story.png"))
         await pg.locator(".sv-balas button").click(); await pg.wait_for_timeout(900)
         h["toast"] = await pg.locator(".toast").first.inner_text() if await pg.locator(".toast").count() else "-"
+        await pg.wait_for_timeout(1500)
         # 3) kaafi: Dilihat + balasan story, batalkan kirim
         await masuk(pg, "kaafi"); await pg.locator(".fab-tab").click(); await pg.wait_for_timeout(700)
         h["lencana_kaafi"] = await pg.locator(".ig-dm-n").inner_text() if await pg.locator(".ig-dm-n").count() else "-"

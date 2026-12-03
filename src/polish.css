@@ -1867,3 +1867,4 @@ html[data-tema=gelap] .dm{background:#000}html[data-tema=gelap] .dm-cari,html[da
 html[data-tema=gelap] .dm-cari input,html[data-tema=gelap] .dm-in textarea{color:#F5F5F5}html[data-tema=gelap] .dm-ke span,html[data-tema=gelap] .dm-row.baru .dm-t b,html[data-tema=gelap] .dm-row.baru .dm-t small{color:#F5F5F5}
 html[data-tema=gelap] .dm-privat{background:#1A1A1A;color:#C8C8C8}html[data-tema=gelap] .ig-dm-n{border-color:#000}
 .dm-wkt{flex:0 0 auto;margin-left:5px}
+.dm-tutup{flex:0 0 auto;margin:6px 12px calc(env(safe-area-inset-bottom) + 12px);padding:12px 14px;border-radius:14px;background:#F2F2F2;color:#555;font-size:13.5px;text-align:center}html[data-tema=gelap] .dm-tutup{background:#1A1A1A;color:#C8C8C8}

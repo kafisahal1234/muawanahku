@@ -60,7 +60,8 @@ export function kabarItems() {
   if (mnt >= jm.Subuh && mnt < 9 * 60) ingat("dzpagi", "Waktunya dzikir pagi", "Awali hari dengan dzikir pagi Al-Ma'tsurat, dari selepas Subuh hingga waktu Dhuha.", jamKe(jm.Subuh) + 1);
   if (mnt >= jm.Ashar && mnt < jm.Maghrib) ingat("dzpetang", "Waktunya dzikir petang", "Tutup hari dengan dzikir petang Al-Ma'tsurat, dari selepas Ashar hingga Maghrib.", jamKe(jm.Ashar));
   items.forEach(x => { if (x.pengumuman && !x.tglLabel) x.tglLabel = L.fmtMasehi(tglKabar(x.waktu)) + " • " + L.fmtHijriah(tglKabar(x.waktu)); });
-  const batas = Math.max(MULAI, L.kini() - HARI_SIMPAN * 864e5), l = items.filter(x => Number(x.waktu) >= batas).sort((a, b) => b.waktu - a.waktu);
+  // masa tampil: Tasmi' selamanya; lainnya (selesai juz, milad, pengumuman) 2 bulan; pengingat Jumat/dzikir hanya pada harinya
+  const batas = Math.max(MULAI, L.kini() - HARI_SIMPAN * 864e5), l = items.filter(x => Number(x.waktu) >= (x.tipe === "tasmi" ? MULAI : batas)).sort((a, b) => b.waktu - a.waktu);
   _cache = { v: S.ver, t: T, l }; return l;
 }
 
