@@ -430,13 +430,12 @@ function KartuHafalan({ h, c, t }) {
 }
 // v5.27: Beranda wali — satu kartu hafalan putih yang menyatu dengan kepala hijau (tanggal di dalam kartu),
 // pintasan bulat, pita waktu sholat ringkas, lalu kabar hari ini & bulan ini. Kabar Pondok & Story pindah ke tab Kabar.
-function KartuHafalanWali({ s, h, c, t }) {
+function KartuHafalanWali({ s, h, c, t, tanpaTgl }) {
   if (t && !t.quran && h.jumlah === 0) return html`<${KartuTahsinUtama} h=${h} c=${c} t=${t} />`;
   const T = L.today(), hj = L.fmtHijriah(T), R = 44, K = 2 * Math.PI * R, persen = Math.min(1, h.jumlah / 30), hal = Math.floor(h.baris / 15);
   const halTotal = Math.max(1, Math.round(h.total / 15)), pAktif = h.khatam ? 100 : Math.min(100, Math.round((h.baris / h.total) * 100)), pTarget = Math.min(100, Math.round((c.pct || 0)));
   return html`<button type="button" class="khw" onClick=${() => nav.setTab("hafalan")} aria-label="Buka rincian hafalan ananda">
-    <span class="ks-tgl"><b>${L.fmtMasehi(T)}</b>${hj ? html`<em>${hj}</em>` : null}</span>
-    <span class="ks-garis"></span>
+    ${tanpaTgl ? null : html`<span class="ks-tgl"><b>${L.fmtMasehi(T)}</b>${hj ? html`<em>${hj}</em>` : null}</span><span class="ks-garis"></span>`}
     <span class="khw-atas">
       <span class="khw-ring" aria-hidden="true"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r=${R} class="khw-trk" /><circle cx="50" cy="50" r=${R} class="khw-val" stroke-dasharray=${`${K * persen} ${K}`} transform="rotate(-90 50 50)" /></svg><b>${angka(h.jumlah)}</b><small>/30 juz</small></span>
       <span class="khw-t"><small>Total hafalan ${s.panggilan || s.nama.split(" ")[0]}</small>
@@ -455,18 +454,19 @@ function PitaSholat() {
     <span class="pita-t"><small>Menuju ${st.nx}${st.besok ? " · besok" : ""}</small><b>${st.jamNx.replace(":", ".")} ${st.zona}</b></span>
     <span class="pita-cd">${String(j).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(dt).padStart(2, "0")}</span><${Icon} n="right" s=${18} c="#9AB0A5" /></button>`;
 }
-const PINTAS_WALI = () => [["mushaf", "Al-Qur'an", "teal", () => nav.go("quran")], ["jam", "Jadwal Sholat", "emerald", () => nav.go("sholat")], ["pintu", "Izin", "orange", () => nav.go("waliIzin")], ["grafik", "Laporan", "indigo", () => nav.go("laporan")]];
+const PINTAS_WALI = () => [["mushaf", "Al-Qur'an", "teal", () => nav.go("quran")], ["jam", "Jadwal Sholat", "emerald", () => nav.go("sholat")], ["pintu", "Izin", "orange", () => nav.go("waliIzin")], ["grafik", "Rekap", "indigo", () => nav.setTab("ananda")]];
 export function WaliBeranda() {
   useApp();
   const s = L.santriById(nav.user.id), a = L.asramaAman(s.asrama), h = L.hafalan(s), c = L.capaianJuz(s);
-  return html`<${HomeTop} cls="hc-hf" tglDiKartu=${true} nama=${"Ayah/Bunda " + (s.panggilan || s.nama.split(" ")[0])} sub=${`${s.nama} · Kelas ${s.kelas} · Asrama ${a.nama}`} bell=${(mulaiKotak(), kotakBelum() || newPeng())} foto=${fotoUser(nav.user)}>
-      <${KartuHafalanWali} s=${s} h=${h} c=${c} t=${L.tahsinStatus(s)} /></${HomeTop}>
+  // v5.28: waktu sholat jadi kartu utama (menyatu dengan kepala hijau), lalu "Ananda hari ini", kartu hafalan, bulan ini.
+  // Laporan berkala tidak ditampilkan untuk wali (keputusan pengguna); wali melihat rekap di Ananda.
+  return html`<${HomeTop} tglDiKartu=${true} nama=${"Ayah/Bunda " + (s.panggilan || s.nama.split(" ")[0])} sub=${`${s.nama} · Kelas ${s.kelas} · Asrama ${a.nama}`} bell=${(mulaiKotak(), kotakBelum() || newPeng())} foto=${fotoUser(nav.user)}>
+      <${KartuSholat} /></${HomeTop}>
     <div class="wrap wl-wrap">
       <div class="pintas" role="group" aria-label="Pintasan">${PINTAS_WALI().map(([ic, lb, w, go]) => html`<button type="button" class="pintas-b" onClick=${go}><span class="pintas-ic" style=${`background:${WARNA[w][2]}`}><${Ikon} n=${ic} warna=${w} s=${30} /></span><span>${lb}</span></button>`)}</div>
-      <${PitaSholat} />
       <${InfoLibur} />
-      <${KartuLaporan} />
-      <${WL.KabarHariIni} s=${s} />
+      <${WL.AnandaHariIni} s=${s} />
+      <div class="khw-luar"><${KartuHafalanWali} s=${s} h=${h} c=${c} t=${L.tahsinStatus(s)} tanpaTgl=${true} /></div>
       <${AjakNotif} />
       <${WL.BulanIni} s=${s} />
       ${aiAda() ? html`<button type="button" class="wl-peng lap-wl ai-wl" onClick=${() => nav.go("asisten")}><span class="wl-ic"><${Icon} n="sparkle" s=${18} /></span><span class="wl-kt"><small>Tanya perkembangan ananda kapan saja</small><b>Asisten AI</b></span><${Icon} n="right" s=${18} c="#9AB0A5" /></button>` : null}

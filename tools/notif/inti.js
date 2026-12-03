@@ -69,7 +69,7 @@ export function acara(now = new Date()) {
     tambah(`pg:${x.id}`, "info", [{ semua: "staff" }, { semua: "wali" }], `Pengumuman: ${x.judul || "Info pondok"}`, String(x.isi || "").replace(/\s+/g, " ").slice(0, 160), { s: "pengumuman" }));
   // 6) Laporan terbit (3 jam setelah jam terbit)
   daftarTerbit(now).filter(x => now - x.terbit < 3 * 3600e3).forEach(x =>
-    tambah(`lp:${x.id}`, "laporan", [{ semua: "staff" }, { semua: "wali" }], `${x.judul} sudah terbit`, `${x.label}. Ketuk untuk melihat hasil evaluasi.`, { s: "laporanBaca", p: { id: x.id } }));
+    tambah(`lp:${x.id}`, "laporan", [{ semua: "staff" }], `${x.judul} sudah terbit`, `${x.label}. Ketuk untuk melihat hasil evaluasi.`, { s: "laporanBaca", p: { id: x.id } }));
   // 6b) Masuk waktu sholat (v5.23, jadwal Kemenag lokasi pondok): ke semua akun, dikirim di putaran 5 menit pertama sejak masuk waktu
   { const T2 = L.today(), j = jadwalMenit(T2, LOKASI_PONDOK), n = sekarang(now);
     WAJIB.forEach(k => { if (n >= j[k] && n < j[k] + 15) tambah(`sholat:${T2}:${k}`, "sholat", [{ semua: "staff" }, { semua: "wali" }], `Waktu ${k} telah tiba`, `${k} ${fmtMenit(j[k]).replace(":", ".")} WIB · Metro dan sekitarnya. Mari tunaikan sholat tepat waktu.`, { s: "sholat" }); }); }
