@@ -1714,3 +1714,44 @@ html.qr-kunci,html.qr-kunci body{overflow:hidden!important;height:100%;overscrol
 .qr-mode-hal .qr-top .qr-ib{min-width:40px}
 .qr-pos small,.qr-pos b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .qr-pos{min-width:0}
+
+/* v5.30 — mushaf 15 baris per halaman (seperti NU Online), penanda ayat berhias, ukuran khusus */
+.qr-15{height:100%;padding:6px 10px calc(env(safe-area-inset-bottom) + 2px);display:flex;flex-direction:column;justify-content:flex-start;opacity:0;transition:opacity .1s}
+.qr-15.siap{opacity:1}
+.qr-15-isi{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;justify-content:center}
+.qr-br{height:var(--qr-lh,40px);flex:0 0 auto;display:flex;align-items:center;font-family:"LPMQ","Amiri",serif;font-size:var(--qr-fs);color:var(--qr-tinta);-webkit-text-stroke:.2px currentColor;line-height:1;white-space:nowrap}
+.qr-br.teks{justify-content:space-between}
+.qr-br.teks.pendek{justify-content:center;gap:.32em}
+.qr-15.ukur .qr-br.teks{display:inline-flex;width:max-content;justify-content:flex-start;gap:.32em}
+.qr-k{display:inline-block;padding:.5em 0;cursor:pointer;-webkit-tap-highlight-color:transparent;border-radius:6px}
+.qr-k:active{background:rgba(176,138,87,.16)}
+.qr-br.basmalah{justify-content:center;font-size:calc(var(--qr-fs) * .98)}
+.qr-br.kepala{justify-content:stretch}
+.qr-br.kepala .qr-banner{flex:1;margin:0;padding:0 12px;height:calc(var(--qr-lh,40px) * .8);font-size:12px;-webkit-text-stroke:0}
+.qr-br.kepala .qr-banner b{font-size:calc(var(--qr-fs) * .78);padding:0 14px;line-height:1.5}
+.qr-15.tengah .qr-15-isi{justify-content:center}
+.qr-nohal15{flex:0 0 auto;margin:2px 0 0;text-align:center;font-size:12px;color:#8A968F;font-family:inherit;direction:ltr}
+.qr-aa,.qr-15 .qr-aa{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:1.32em;height:1.32em;min-width:0;margin:0 .06em;padding:0;border:0;border-radius:0;box-shadow:none;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2040%2040%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23B08A57%22%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2220%22%20r%3D%2218.2%22%20stroke-width%3D%221.3%22/%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2220%22%20r%3D%2213%22%20stroke-width%3D%221.1%22/%3E%3C/g%3E%3Cg%20fill%3D%22%23B08A57%22%3E%3Ccircle%20cx%3D%2235.60%22%20cy%3D%2220.00%22%20r%3D%221.25%22/%3E%3Ccircle%20cx%3D%2234.41%22%20cy%3D%2225.97%22%20r%3D%221.25%22/%3E%3Ccircle%20cx%3D%2231.03%22%20cy%3D%2231.03%22%20r%3D%221.25%22/%3E%3Ccircle%20cx%3D%2225.97%22%20cy%3D%2234.41%22%20r%3D%221.25%22/%3E%3Ccircle%20cx%3D%2220.00%22%20cy%3D%2235.60%22%20r%3D%221.25%22/%3E%3Ccircle%20cx%3D%2214.03%22%20cy%3D%2234.41%22%20r%3D%221.25%22/%3E%3Ccircle%20cx%3D%228.97%22%20cy%3D%2231.03%22%20r%3D%221.25%22/%3E%3Ccircle%20cx%3D%225.59%22%20cy%3D%2225.97%22%20r%3D%221.25%22/%3E%3Ccircle%20cx%3D%224.40%22%20cy%3D%2220.00%22%20r%3D%221.25%22/%3E%3Ccircle%20cx%3D%225.59%22%20cy%3D%2214.03%22%20r%3D%221.25%22/%3E%3Ccircle%20cx%3D%228.97%22%20cy%3D%228.97%22%20r%3D%221.25%22/%3E%3Ccircle%20cx%3D%2214.03%22%20cy%3D%225.59%22%20r%3D%221.25%22/%3E%3Ccircle%20cx%3D%2220.00%22%20cy%3D%224.40%22%20r%3D%221.25%22/%3E%3Ccircle%20cx%3D%2225.97%22%20cy%3D%225.59%22%20r%3D%221.25%22/%3E%3Ccircle%20cx%3D%2231.03%22%20cy%3D%228.97%22%20r%3D%221.25%22/%3E%3Ccircle%20cx%3D%2234.41%22%20cy%3D%2214.03%22%20r%3D%221.25%22/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;font-family:"LPMQ","Amiri",serif;font-size:.78em;line-height:1;color:#6E5636;-webkit-text-stroke:0;vertical-align:-.12em}
+.qr-15 .qr-aa{font-size:.8em}
+html[data-tema=gelap] .qr-aa{color:#E2CDA2;box-shadow:none}
+html[data-tema=gelap] .qr-nohal15{color:#9AA39E}
+.qr-mode-hal .qr-hal-isi.khusus{height:100%;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-x pan-y;justify-content:flex-start;-webkit-overflow-scrolling:touch}
+.qr-mode-hal .qr-hal:has(.khusus){touch-action:pan-x pan-y}
+.qr-opsi-g h5,.qr-ukb h5{margin:4px 0 8px;font-size:15px}
+.qr-opsi{display:flex;align-items:center;gap:12px;width:100%;padding:12px 2px;border:0;border-bottom:1px solid var(--line,#E3E8E5);background:none;text-align:left;color:inherit;font:inherit;cursor:pointer}
+.qr-opsi:last-child{border-bottom:0}
+.qr-opsi span{flex:1}.qr-opsi b{display:block;font-size:15px}.qr-opsi small{display:block;margin-top:3px;font-size:12.5px;color:var(--muted,#6B7570);line-height:1.4}
+.qr-opsi i{flex:0 0 auto;width:22px;height:22px;border-radius:50%;border:2px solid #9AA39E;position:relative}
+.qr-opsi.on i{border-color:var(--hijau,#1E7A55)}.qr-opsi.on i::after{content:"";position:absolute;inset:4px;border-radius:50%;background:var(--hijau,#1E7A55)}
+.qr-ukb{margin-top:10px}.qr-ukb .qr-ib{font-size:22px;width:36px;height:36px}
+.qr-uk .qr-uk-a,.qr-atur .qr-uk-a{text-align:center;line-height:1.9;margin:10px 0 4px}
+.qr-pos small{font-size:11.5px}
+
+/* v5.30 — pindah layar ringan: tanpa transform (transform membuat kepala sticky/fixed bergeser & berkedip), cukup pudar singkat */
+.scr.dir-fwd,.scr.dir-back,.scr.dir-tab,.vt .scr.dir-fwd,.vt .scr.dir-back,.vt .scr.dir-tab{animation:scrPudar .16s ease-out!important;transform:none!important}
+@keyframes scrPudar{from{opacity:.55}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.scr.dir-fwd,.scr.dir-back,.scr.dir-tab{animation:none!important}}
+.qr-opsi,.sheet .qr-opsi{background:transparent!important;box-shadow:none!important;border-radius:0!important;color:inherit!important}
+html[data-tema=gelap] .qr-opsi{border-bottom-color:rgba(255,255,255,.1)}
+html[data-tema=gelap] .qr-opsi small{color:#A9B2AD}
+.qr-ukb{text-align:left}

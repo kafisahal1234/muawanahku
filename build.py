@@ -8,7 +8,7 @@ import os, shutil
 os.makedirs("dist/vendor", exist_ok=True)
 # Al-Qur'an (teks Kemenag + terjemah + huruf LPMQ): berkas terpisah, dimuat saat menu Al-Qur'an dibuka
 os.makedirs("dist/quran", exist_ok=True)
-for _q in ["arab.json", "terjemah.json", "lpmq.woff2"]: shutil.copy("aset_quran/" + _q, "dist/quran/" + _q)
+for _q in ["arab.json", "terjemah.json", "lpmq.woff2", "baris.json"]: shutil.copy("aset_quran/" + _q, "dist/quran/" + _q)
 r2 = subprocess.run(["npx", "esbuild", "src/pdfkit_entry.js", "--bundle", "--format=iife", "--minify", "--target=es2019", "--external:canvg", "--external:dompurify", "--external:html2canvas", "--outfile=dist/vendor/pdfkit.js"], capture_output=True, text=True)
 if r2.returncode: print(r2.stderr); raise SystemExit(1)
 r3 = subprocess.run(["npx", "esbuild", "src/docx_entry.js", "--bundle", "--format=iife", "--minify", "--target=es2019", "--outfile=dist/vendor/docxkit.js"], capture_output=True, text=True)

@@ -16,7 +16,9 @@ let live = 0, ignore = false;
 function nemit() { N.ver++; nsubs.forEach(f => f(N.ver)); }
 // Transisi antar layar: View Transitions API (Chrome/Edge, Safari 18+) — layar baru menggeser masuk, tombol kembali menggeser keluar.
 // Browser lama tetap memakai animasi CSS sederhana (.scr.dir-*). Mengikuti pengaturan "kurangi gerakan" perangkat.
-const VT = (() => { try { return typeof document !== "undefined" && !!document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; } })();
+// v5.30: View Transitions dimatikan — memotret seluruh layar itu berat di HP dan membuat kepala/tombol kembali kadang berkedip hilang.
+// Pindah layar sekarang langsung + pudar singkat (.scr, hanya opacity, tanpa transform) agar ringan dan elemen menempel tetap di tempat.
+const VT = false;
 try { if (VT) document.documentElement.classList.add("vt"); } catch (e) { }
 function pindah(dir, ubah) {
   if (!VT || !N.user || N.splash) { ubah(); return; }
