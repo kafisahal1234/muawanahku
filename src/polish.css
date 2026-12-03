@@ -1645,3 +1645,34 @@ html[data-tema=gelap] .qr-kepala{color:#CDB98F;border-color:rgba(176,138,87,.3)}
 html[data-tema=gelap] .qr-nohal span{color:#D9C39A;border-color:rgba(176,138,87,.4)}
 html[data-tema=gelap] .qr-ayat{border-color:#2E2E2E}html[data-tema=gelap] .qr-ayat-h{background:#262626}
 html[data-tema=gelap] .qr-tr{color:#CFCFCF}html[data-tema=gelap] .qr-tr b{color:#D9C39A}
+/* ===== v5.28: mushaf satu halaman pas satu layar (seperti NU Online), tulisan lebih tegas ===== */
+.qr-pager{height:calc(100dvh - 63px - env(safe-area-inset-top))}
+.qr-hal{overflow:hidden}
+.qr-hal-isi{--qr-fs:24px;max-width:640px;height:100%;min-height:0;margin:0 auto;padding:10px 14px 8px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;opacity:0;transition:opacity .12s}
+.qr-hal-isi.siap{opacity:1}
+.qr-hal-isi .qr-mushaf{font-size:var(--qr-fs);line-height:2.02;margin:0;text-align:justify;text-align-last:justify;word-spacing:0;-webkit-text-stroke:.35px currentColor;color:var(--qr-tinta)}
+.qr-hal-isi .qr-mushaf:last-of-type{text-align-last:center}
+.qr-hal-isi .qr-basmalah{font-size:calc(var(--qr-fs) * .95);margin:2px 0;line-height:1.9;-webkit-text-stroke:.3px currentColor}
+.qr-hal-isi .qr-banner{margin:4px 0 2px;padding:5px 12px;font-size:12.5px}
+.qr-hal-isi .qr-banner b{font-size:calc(var(--qr-fs) * .8);padding:0 14px}
+.qr-hal-isi .qr-nohal{margin:4px 0 0;flex:0 0 auto}.qr-hal-isi .qr-nohal span{height:22px;font-size:14px;min-width:38px}
+.qr-hal-isi .qr-aa{font-size:.6em;-webkit-text-stroke:0}
+.qr-ar{-webkit-text-stroke:.35px currentColor}
+/* pengaturan */
+.qr-atur{padding:4px 16px 40px;max-width:640px;margin:0 auto}
+.qr-atur h4{margin:20px 0 6px;font-size:15px;color:#0B6B43}
+.qr-atur-r{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 0;border-bottom:1px solid #EDF0EE;font-size:15.5px;font-weight:600}
+.qr-atur-r.kolom{flex-direction:column;align-items:stretch}
+.qr-atur-r span{display:flex;flex-direction:column;gap:2px}.qr-atur-r small{font-size:12.5px;font-weight:500;color:#6B7A72}
+.qr-atur-r select{height:42px;border:1.5px solid #CDD6D1;border-radius:10px;padding:0 10px;font:inherit;font-size:14.5px;background:#fff;color:inherit;max-width:48%}
+.qr-atur-p{font-size:13.5px;line-height:1.6;color:#5E6B65}
+.qr-b2.kecil{height:38px;font-size:14px}
+.qr-tog{width:52px;height:30px;border-radius:15px;border:0;background:#CDD6D1;position:relative;cursor:pointer;flex:0 0 auto;transition:background .2s}
+.qr-tog i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:12px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
+.qr-tog.on{background:#2BA56F}.qr-tog.on i{transform:translateX(22px)}
+html[data-tema=gelap] .qr-atur-r{border-color:#333}html[data-tema=gelap] .qr-atur-r select{background:#2C2C2C;border-color:#555}
+html[data-tema=gelap] .qr-atur h4{color:#7FD3A8}html[data-tema=gelap] .qr-atur-p,html[data-tema=gelap] .qr-atur-r small{color:#B5B5B5}
+.qr-hal-isi .qr-mushaf,.qr-hal-isi .qr-mushaf:last-of-type{text-align-last:justify}
+.qr-hal-isi .qr-mushaf.tutup-surah{text-align-last:center}
+.qr-hal-isi.tengah{justify-content:center;gap:10px}
+.qr-hal-isi.tengah .qr-mushaf,.qr-hal-isi.tengah .qr-mushaf.tutup-surah{text-align:center;text-align-last:center;line-height:2.3}
