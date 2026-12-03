@@ -24,6 +24,10 @@ async def main():
         h["posisi_setelah_geser"] = await pg.locator(".qr-pos small").text_content(); await pg.screenshot(path=str(O / "5_hal2.png"))
         await pg.locator(".qr-pos").click(); await pg.locator(".qr-tab3 button:has-text('Halaman')").click(); await pg.locator(".qr-lb input").fill("582"); await pg.locator(".qr-b1:has-text('Oke')").click(); await pg.wait_for_timeout(1200)
         h["pergi_582"] = await pg.locator(".qr-pos").text_content(); await pg.screenshot(path=str(O / "6_hal582.png"))
+        # halaman panjang (Al-Baqarah hal. 22) harus pas satu layar tanpa gulir
+        await pg.locator(".qr-pos").click(); await pg.locator(".qr-tab3 button:has-text('Halaman')").click(); await pg.locator(".qr-lb input").fill("22"); await pg.locator(".qr-b1:has-text('Oke')").click(); await pg.wait_for_timeout(1500)
+        h["hal22_muat"] = await pg.evaluate("[...document.querySelectorAll('.qr-hal-isi.siap')].map(e=>e.scrollHeight<=e.clientHeight+1)"); await pg.screenshot(path=str(O / "6b_hal22.png"))
+        await pg.evaluate("document.documentElement.dataset.tema='gelap'"); await pg.wait_for_timeout(300); await pg.screenshot(path=str(O / "6c_hal22_gelap.png")); await pg.evaluate("document.documentElement.dataset.tema='terang'")
         await pg.locator(".qr-ib[aria-label='Tampilan per ayat']").click(); await pg.wait_for_timeout(2000); await pg.screenshot(path=str(O / "7_ayat.png"))
         await pg.locator(".qr-ayat").first.locator(".qr-ib[aria-label='Simpan ayat']").click(); await pg.wait_for_timeout(300)
         await pg.evaluate("document.documentElement.dataset.tema='gelap'"); await pg.wait_for_timeout(300); await pg.screenshot(path=str(O / "8_ayat_gelap.png")); await pg.evaluate("document.documentElement.dataset.tema='terang'")
@@ -32,6 +36,7 @@ async def main():
         h["lanjut"] = await pg.locator(".qr-lanjut small").text_content()
         await pg.locator(".qr-ib[aria-label='Ayat tersimpan']").click(); await pg.wait_for_timeout(800); await pg.screenshot(path=str(O / "10_simpan.png"))
         h["tersimpan"] = await pg.locator(".qr-simpan").count(); await pg.go_back(); await pg.wait_for_timeout(300)
+        await pg.locator(".qr-ib[aria-label=\"Pengaturan Al-Qur'an\"]").click(); await pg.wait_for_timeout(400); await pg.screenshot(path=str(O / "12_atur.png"), full_page=True); await pg.go_back(); await pg.wait_for_timeout(300)
         await pg.locator(".qr-cari").click(); await pg.locator("button:has-text('Cari Terjemah')").click(); await pg.wait_for_timeout(400)
         await pg.locator(".qr-q input").fill("orang yang sabar"); await pg.wait_for_timeout(900); h["hasil_cari"] = await pg.locator(".qr-hasil").count(); await pg.screenshot(path=str(O / "11_cari.png"))
         await b.close()

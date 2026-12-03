@@ -41,7 +41,8 @@ const nama = s => SURAH[s - 1][0];
 const KUNCI = "mq:quran";
 const baca = () => { try { return JSON.parse(localStorage.getItem(KUNCI) || "{}") || {}; } catch (e) { return {}; } };
 const tulis = o => { try { localStorage.setItem(KUNCI, JSON.stringify({ ...baca(), ...o })); } catch (e) { } };
-function catatBaca(s, a) {
+function catatBaca(s, a, paksa) {
+  if (!paksa && baca().otomatis === false) return;
   const d = baca(), r = (d.riwayat || []).filter(x => !(x.s === s)); // satu baris per surah, terbaru di atas
   tulis({ akhir: { s, a, t: Date.now() }, riwayat: [{ s, a, t: Date.now() }, ...r].slice(0, 5) });
 }
@@ -99,6 +100,7 @@ export function Quran() {
   return html`<div class="qr">
     <header class="qr-top"><button type="button" class="qr-ib" aria-label="Kembali" onClick=${() => nav.back()}><${Icon} n="left" s=${24} /></button><b>Al-Qur'an</b>
       <button type="button" class="qr-ib" aria-label="Ayat tersimpan" onClick=${() => nav.go("quranSimpan")}><${Icon} n="bookmark2" s=${22} /></button>
+      <button type="button" class="qr-ib" aria-label="Pengaturan Al-Qur'an" onClick=${() => nav.go("quranAtur")}><${Icon} n="settings" s=${22} /></button>
       <button type="button" class="qr-cari" onClick=${() => setCari(true)}><${Icon} n="search" s=${18} /> Cari</button></header>
     <div class="qr-seg" role="tablist">${[["surah", "Surah"], ["juz", "Juz"], ["riwayat", "Riwayat"]].map(([k, l]) => html`<button role="tab" aria-selected=${tab === k} class=${tab === k ? "on" : ""} onClick=${() => { setTab(k); setQ(""); }}>${l}</button>`)}</div>
     ${tab !== "riwayat" ? html`<label class="qr-q"><${Icon} n="search" s=${18} /><input type="search" placeholder=${tab === "surah" ? "Cari Nama Surah" : "Cari Juz"} value=${q} onInput=${e => setQ(e.target.value)} /></label>` : null}
@@ -150,13 +152,35 @@ function PergiKe({ open, onClose, onPergi }) {
 function UkuranHuruf({ open, onClose }) {
   const [u, setU] = useState(baca().ukuran || 28);
   if (!open) return null;
-  const ubah = v => { setU(v); tulis({ ukuran: v }); document.documentElement.style.setProperty("--qr-uk", v + "px"); };
+  const ubah = v => { setU(v); tulis({ ukuran: v }); document.documentElement.style.setProperty("--qr-uk", v + "px"); dispatchEvent(new Event("mq-quran-uk")); };
   return html`<${Sheet} open=${true} title="Ukuran huruf Arab" onClose=${onClose}><div class="qr-uk">
     <span class="qr-uk-a" style=${`font-size:${u}px`}>بِسْمِ اللّٰهِ</span>
     <div class="qr-uk-r"><button type="button" class="qr-b2" onClick=${() => ubah(Math.max(18, u - 2))}>A−</button><input type="range" min="18" max="44" step="2" value=${u} onInput=${e => ubah(Number(e.target.value))} aria-label="Ukuran huruf" /><button type="button" class="qr-b2" onClick=${() => ubah(Math.min(44, u + 2))}>A+</button></div></div></${Sheet}>`;
 }
 const setUkuran = () => document.documentElement.style.setProperty("--qr-uk", (baca().ukuran || 28) + "px");
 
+// Pengaturan Al-Qur'an (seperti NU Online): tampilan bawaan, penanda otomatis, terjemah, ukuran huruf, hapus riwayat
+export function QuranAtur() {
+  useApp(); pasangHuruf(); useSegar();
+  const d = baca(), uk = d.ukuran || 28;
+  const set = o => { tulis(o); window.dispatchEvent(new Event("mq-quran")); if (o.ukuran) { document.documentElement.style.setProperty("--qr-uk", o.ukuran + "px"); dispatchEvent(new Event("mq-quran-uk")); } };
+  const Tog = ({ on, onClick, label }) => html`<button type="button" role="switch" aria-checked=${on} aria-label=${label} class=${"qr-tog" + (on ? " on" : "")} onClick=${onClick}><i></i></button>`;
+  return html`<div class="qr">
+    <header class="qr-top"><button type="button" class="qr-ib" aria-label="Kembali" onClick=${() => nav.back()}><${Icon} n="left" s=${24} /></button><b>Pengaturan Al-Qur'an</b></header>
+    <div class="qr-atur">
+      <h4>Tampilan</h4>
+      <div class="qr-atur-r"><span>Tampilan saat membuka surah</span><select value=${d.mode || ""} onChange=${e => set({ mode: e.target.value || null })}><option value="">Selalu tanya</option><option value="halaman">Per Halaman</option><option value="ayat">Baris Per Ayat</option></select></div>
+      <div class="qr-atur-r"><span>Terjemah Kemenag di tampilan per ayat</span><${Tog} label="Terjemah" on=${d.terjemah !== false} onClick=${() => set({ terjemah: d.terjemah === false })} /></div>
+      <div class="qr-atur-r kolom"><span>Ukuran huruf Arab <b>${uk}px</b><small>Di tampilan per halaman, huruf otomatis menyesuaikan agar satu halaman pas satu layar.</small></span>
+        <div class="qr-uk-r"><button type="button" class="qr-b2" onClick=${() => set({ ukuran: Math.max(18, uk - 2) })}>A−</button><input type="range" min="18" max="44" step="2" value=${uk} onInput=${e => set({ ukuran: Number(e.target.value) })} aria-label="Ukuran huruf" /><button type="button" class="qr-b2" onClick=${() => set({ ukuran: Math.min(44, uk + 2) })}>A+</button></div>
+        <p class="qr-uk-a" style=${`font-size:${uk}px`}>${BASMALAH}</p></div>
+      <h4>Ayat Terakhir Dibaca</h4>
+      <div class="qr-atur-r"><span>Penanda otomatis<small>Simpan posisi terakhir setiap kali membaca</small></span><${Tog} label="Penanda otomatis" on=${d.otomatis !== false} onClick=${() => set({ otomatis: d.otomatis === false })} /></div>
+      <div class="qr-atur-r"><span>Riwayat membaca<small>${(d.riwayat || []).length} catatan tersimpan di HP ini</small></span><button type="button" class="qr-b2 kecil" onClick=${() => { set({ riwayat: [], akhir: null }); toast("Riwayat membaca dihapus"); }}>Hapus</button></div>
+      <h4>Tentang mushaf</h4>
+      <p class="qr-atur-p">Teks: Mushaf Al-Qur'an Standar Indonesia (Kemenag RI, 604 halaman). Huruf: LPMQ Isep Misbah (Lajnah Pentashihan Mushaf Al-Qur'an). Terjemah: Kementerian Agama RI.</p>
+    </div></div>`;
+}
 // lembar aksi ayat (ketuk ayat)
 function AksiAyat({ x, onClose, terjemahkan }) {
   if (!x) return null;
@@ -164,30 +188,50 @@ function AksiAyat({ x, onClose, terjemahkan }) {
   const salin = async () => { try { await navigator.clipboard.writeText(`${teks}\n\n${_terj ? _terj[s - 1][a - 1] + "\n" : ""}(QS. ${nama(s)}: ${a})`); toast("Ayat disalin"); } catch (e) { toast("Tidak bisa menyalin", "err"); } onClose(); };
   return html`<${Sheet} open=${true} title=${`QS. ${nama(s)}: ${a}`} onClose=${onClose}><div class="qr-aksi">
     <button type="button" onClick=${() => { togSimpan(s, a); onClose(); }}><${Icon} n="bookmark2" s=${22} />${simpan ? "Hapus dari tersimpan" : "Simpan ayat"}</button>
-    <button type="button" onClick=${() => { catatBaca(s, a); toast("Ditandai sebagai terakhir dibaca"); onClose(); }}><${Icon} n="check" s=${22} />Tandai terakhir dibaca</button>
+    <button type="button" onClick=${() => { catatBaca(s, a, true); toast("Ditandai sebagai terakhir dibaca"); onClose(); }}><${Icon} n="check" s=${22} />Tandai terakhir dibaca</button>
     <button type="button" onClick=${salin}><${Icon} n="file" s=${22} />Salin ayat</button>
     ${terjemahkan ? html`<button type="button" onClick=${() => { onClose(); nav.replace("quranAyat", { s, a }); }}><${Icon} n="list" s=${22} />Lihat terjemah</button>` : null}</div></${Sheet}>`;
 }
 
 // ---------- baca per halaman (mushaf) ----------
+// Satu halaman mushaf selalu pas satu layar (seperti NU Online): ukuran huruf dicari otomatis (pencarian biner)
+// dari ukuran pilihan pengguna ke bawah sampai seluruh isi halaman muat tanpa digulir.
+function HalamanPas({ p, onAyat }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const el = ref.current; if (!el) return;
+    let batal = false;
+    const pas = () => {
+      if (batal || !el.isConnected) return;
+      const maks = baca().ukuran || 28, cocok = u => { el.style.setProperty("--qr-fs", u + "px"); return el.scrollHeight <= el.clientHeight + 1; };
+      let lo = 14, hi = Math.max(maks, 15), best = lo;
+      if (cocok(hi)) best = hi; else { for (let i = 0; i < 9; i++) { const m = (lo + hi) / 2; if (cocok(m)) { best = m; lo = m; } else hi = m; } }
+      el.style.setProperty("--qr-fs", best.toFixed(2) + "px"); el.classList.add("siap");
+    };
+    pas(); (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => requestAnimationFrame(pas));
+    addEventListener("resize", pas); addEventListener("mq-quran-uk", pas);
+    return () => { batal = true; removeEventListener("resize", pas); removeEventListener("mq-quran-uk", pas); };
+  }, [p]);
+  return html`<div class=${"qr-hal-isi" + (p <= 2 ? " tengah" : "")} dir="rtl" ref=${ref}><${IsiHalaman} p=${p} onAyat=${onAyat} /></div>`;
+}
 function IsiHalaman({ p, onAyat }) {
   const l = _data.hal[p], blok = [];
-  let isi = [];
-  const tutup = () => { if (isi.length) blok.push(html`<p class="qr-mushaf">${isi}</p>`); isi = []; };
+  let isi = [], akhir = null;
+  // blok yang berakhir di ayat terakhir surah: baris terakhirnya rata tengah; selain itu rata kanan-kiri penuh
+  const tutup = () => { if (isi.length) blok.push(html`<p class=${"qr-mushaf" + (akhir && akhir[1] === SURAH[akhir[0] - 1][3] ? " tutup-surah" : "")}>${isi}</p>`); isi = []; };
   l.forEach(([s, a]) => {
     if (a === 1) {
       tutup();
       blok.push(html`<div class="qr-banner" dir="ltr"><span>${SURAH[s - 1][4]}</span><b>${"سُورَةُ " + SURAH[s - 1][1]}</b><span>${SURAH[s - 1][3]} Ayat</span></div>`);
       if (s !== 1 && s !== 9) blok.push(html`<p class="qr-basmalah">${BASMALAH}</p>`);
     }
-    isi.push(html`<span class="qr-ay" onClick=${() => onAyat([s, a])}>${_data.a[s - 1][a - 1]} </span>`, html`<${AkhirAyat} n=${a} /> `);
+    isi.push(html`<span class="qr-ay" onClick=${() => onAyat([s, a])}>${_data.a[s - 1][a - 1]} </span>`, html`<${AkhirAyat} n=${a} /> `); akhir = [s, a];
   });
   tutup();
-  const [s0, a0] = l[0] || [1, 1];
-  return html`<div class="qr-kertas"><div class="qr-kepala" dir="ltr"><span>Juz ${juzDari(s0, a0)}</span><span>${SURAH[s0 - 1][0]}</span></div>${blok}<p class="qr-nohal"><span>${angkaArab(p)}</span></p></div>`;
+  return html`${blok}<p class="qr-nohal"><span>${angkaArab(p)}</span></p>`;
 }
 export function QuranHalaman({ s = 1, a = 1, p: pAwal }) {
-  useApp(); pasangHuruf(); setUkuran();
+  useApp(); useSegar(); pasangHuruf(); setUkuran();
   const { siap, err } = useQuran(false);
   const [p, setP] = useState(pAwal || 0), [pergi, setPergi] = useState(false), [uk, setUk] = useState(false), [aksi, setAksi] = useState(null), rel = useRef(null), awal = useRef(true);
   const hal = p || (siap ? halDari(s, a) : 1);
@@ -201,10 +245,11 @@ export function QuranHalaman({ s = 1, a = 1, p: pAwal }) {
     <header class="qr-top qr-top-b"><button type="button" class="qr-ib" aria-label="Kembali" onClick=${() => nav.back()}><${Icon} n="left" s=${24} /></button>
       <button type="button" class="qr-pos" onClick=${() => setPergi(true)}><small>Halaman ${hal}, Juz ${juzDari(...x0)}</small><b>${nama(x0[0])}</b><${Icon} n="down" s=${16} /></button>
       <button type="button" class="qr-ib qr-aA" aria-label="Ukuran huruf" onClick=${() => setUk(true)}>aA</button>
-      <button type="button" class="qr-ib" aria-label="Tampilan per ayat" onClick=${() => nav.replace("quranAyat", { s: x0[0], a: x0[1] })}><${Icon} n="list" s=${22} /></button></header>
+      <button type="button" class="qr-ib" aria-label="Tampilan per ayat" onClick=${() => nav.replace("quranAyat", { s: x0[0], a: x0[1] })}><${Icon} n="list" s=${22} /></button>
+      <button type="button" class="qr-ib" aria-label="Pengaturan" onClick=${() => nav.go("quranAtur")}><${Icon} n="settings" s=${21} /></button></header>
     ${err ? html`<p class="qr-kosong">${err}</p>` : !siap ? html`<p class="qr-kosong">Memuat mushaf…</p>` : html`
       <div class="qr-pager" dir="rtl" ref=${rel} onScroll=${onScroll}>
-        ${Array.from({ length: 604 }, (_, i) => i + 1).map(n => html`<section class="qr-hal" key=${n} aria-label=${"Halaman " + n}>${Math.abs(n - hal) <= 1 ? html`<div class="qr-hal-isi" dir="rtl"><${IsiHalaman} p=${n} onAyat=${setAksi} /></div>` : null}</section>`)}
+        ${Array.from({ length: 604 }, (_, i) => i + 1).map(n => html`<section class="qr-hal" key=${n} aria-label=${"Halaman " + n}>${Math.abs(n - hal) <= 1 ? html`<${HalamanPas} p=${n} onAyat=${setAksi} />` : null}</section>`)}
       </div>`}
     <${PergiKe} open=${pergi} onClose=${() => setPergi(false)} onPergi=${(s2, a2, h2) => keHal(h2 || halDari(s2, a2))} />
     <${UkuranHuruf} open=${uk} onClose=${() => setUk(false)} />
@@ -229,7 +274,8 @@ export function QuranAyat({ s = 1, a = 1 }) {
     <header class="qr-top qr-top-b"><button type="button" class="qr-ib" aria-label="Kembali" onClick=${() => nav.back()}><${Icon} n="left" s=${24} /></button>
       <button type="button" class="qr-pos" onClick=${() => setPergi(true)}><small>Juz ${juzDari(s, cur)}${siap ? `, Halaman ${halDari(s, cur)}` : ""}</small><b>${n}</b><${Icon} n="down" s=${16} /></button>
       <button type="button" class="qr-ib qr-aA" aria-label="Ukuran huruf" onClick=${() => setUk(true)}>aA</button>
-      <button type="button" class="qr-ib" aria-label="Tampilan per halaman" onClick=${() => nav.replace("quranHalaman", { s, a: cur })}><${Icon} n="bookopen" s=${22} /></button></header>
+      <button type="button" class="qr-ib" aria-label="Tampilan per halaman" onClick=${() => nav.replace("quranHalaman", { s, a: cur })}><${Icon} n="bookopen" s=${22} /></button>
+      <button type="button" class="qr-ib" aria-label="Pengaturan" onClick=${() => nav.go("quranAtur")}><${Icon} n="settings" s=${21} /></button></header>
     ${err ? html`<p class="qr-kosong">${err}</p>` : !siap ? html`<p class="qr-kosong">Memuat ayat…</p>` : html`<div class="qr-ayatlist">
       <div class="qr-banner" dir="ltr"><span>${jenis}</span><b>${"سُورَةُ " + ar}</b><span>${jml} Ayat</span></div>
       <p class="qr-arti">${n} · ${arti}</p>
@@ -239,7 +285,7 @@ export function QuranAyat({ s = 1, a = 1 }) {
           <button type="button" class="qr-ib" aria-label="Simpan ayat" onClick=${() => togSimpan(s, i + 1)}><${Icon} n="bookmark2" s=${19} /></button>
           <button type="button" class="qr-ib" aria-label="Lainnya" onClick=${() => setAksi([s, i + 1])}><${Icon} n="dots" s=${19} /></button></span></div>
         <p class="qr-ar" dir="rtl">${t} <${AkhirAyat} n=${i + 1} /></p>
-        <p class="qr-tr"><b>${i + 1}.</b> ${_terj[s - 1][i]}</p></article>`)}
+        ${baca().terjemah !== false ? html`<p class="qr-tr"><b>${i + 1}.</b> ${_terj[s - 1][i]}</p>` : null}</article>`)}
       <div class="qr-nav">${s > 1 ? html`<button type="button" class="qr-b2" onClick=${() => nav.replace("quranAyat", { s: s - 1, a: 1 })}>‹ ${nama(s - 1)}</button>` : html`<span></span>`}
         ${s < 114 ? html`<button type="button" class="qr-b1" onClick=${() => nav.replace("quranAyat", { s: s + 1, a: 1 })}>${nama(s + 1)} ›</button>` : null}</div></div>`}
     <${PergiKe} open=${pergi} onClose=${() => setPergi(false)} onPergi=${(s2, a2) => nav.replace("quranAyat", { s: s2, a: a2 })} />
