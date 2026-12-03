@@ -5,7 +5,7 @@ from playwright.async_api import async_playwright
 from _jalur import URL_DIST, OUT
 from _demo import masuk
 O = OUT / "tanggal"; O.mkdir(parents=True, exist_ok=True)
-TGL = "document.querySelector('.hs-tg')?.textContent"
+TGL = "document.querySelector('.hs2-tg')?.textContent"
 async def main():
     err, hasil = [], {}
     async with async_playwright() as p:
@@ -20,13 +20,13 @@ async def main():
         await pg.evaluate("document.documentElement.dataset.tema='gelap'"); await pg.wait_for_timeout(200); await pg.screenshot(path=str(O / "3_gelap.png"))
         await pg.evaluate("document.documentElement.dataset.tema='terang'")
         # jam sholat → layar Jadwal Sholat
-        hasil["sholat_kepala"] = await pg.evaluate("document.querySelector('.hs-nx')?.textContent + ' ' + document.querySelector('.hs-cd b')?.textContent")
-        await pg.locator(".hs-main").click(); await pg.wait_for_timeout(700); await pg.screenshot(path=str(O / "9_jadwal_sholat.png"), full_page=True)
+        hasil["sholat_kepala"] = await pg.evaluate("document.querySelector('.hs2-a b')?.textContent + ' ' + document.querySelector('.hs2-cd')?.textContent")
+        await pg.locator(".hs2").click(); await pg.wait_for_timeout(700); await pg.screenshot(path=str(O / "9_jadwal_sholat.png"), full_page=True)
         hasil["sholat_layar"] = await pg.evaluate("[...document.querySelectorAll('.shj-list li')].map(x=>x.querySelector('b').textContent+' '+x.querySelector('time').textContent).join(', ')")
         await pg.evaluate("document.documentElement.dataset.tema='gelap'"); await pg.wait_for_timeout(200); await pg.screenshot(path=str(O / "9b_jadwal_gelap.png"))
         await pg.evaluate("document.documentElement.dataset.tema='terang'"); await pg.go_back(); await pg.wait_for_timeout(500)
         # Kalender → kartu Tanggal Hijriah (Wadir Kurikulum boleh mengoreksi)
-        await pg.evaluate("document.querySelector('.home-menu-more')?.textContent.includes('Lihat semua')&&document.querySelector('.home-menu-more').click()"); await pg.wait_for_timeout(300)
+        await pg.evaluate("[...document.querySelectorAll('.tile')].find(x=>x.querySelector('.tile-lb')?.textContent==='Lainnya')?.click()"); await pg.wait_for_timeout(300)
         await pg.evaluate("[...document.querySelectorAll('.tile')].find(t=>t.textContent.includes('Kalender'))?.click()"); await pg.wait_for_timeout(800)
         kartu = pg.locator(".card:has(h3:text-is('Tanggal Hijriah'))"); await kartu.scroll_into_view_if_needed(); await kartu.screenshot(path=str(O / "4_kalender_hijriah.png"))
         await kartu.locator("button:text-is('Maju 1 hari')").first.click(); await pg.wait_for_timeout(500)

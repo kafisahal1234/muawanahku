@@ -78,6 +78,12 @@ if (now.getHours() === 3 && now.getMinutes() < 5) {
     catch (e) { console.log("Gagal membersihkan " + col + ":", String(e.message || e).slice(0, 160)); }
   }
 }
+// Story Pondok kedaluwarsa (24 jam) dihapus setiap putaran, beserta catatan "dilihat"-nya (umur > 2 hari)
+try {
+  const habis = await db.collection("mk_story").where("exp", "<", now.getTime()).limit(200).get();
+  const lihat = await db.collection("mk_storyLihat").where("ts", "<", now.getTime() - 2 * 864e5).limit(400).get();
+  if (!habis.empty || !lihat.empty) { const bk = db.batch(); habis.forEach(d => bk.delete(d.ref)); lihat.forEach(d => bk.delete(d.ref)); await bk.commit(); console.log(`Story kedaluwarsa dihapus: ${habis.size}, catatan dilihat: ${lihat.size}`); }
+} catch (e) { console.log("Gagal membersihkan story:", String(e.message || e).slice(0, 160)); }
 if (Object.keys(uji).length) { const bu = db.batch(); Object.keys(uji).forEach(id => bu.delete(db.collection("mk_ujiNotif").doc(id))); await bu.commit(); }
 const tandaiMilad = async () => { if (cekMilad) await miladRef.set({ ts: now.getTime(), kat: "milad" }); };
 if (!ev.length) { await tandaiMilad(); console.log("Tidak ada notifikasi saat ini."); process.exit(0); }

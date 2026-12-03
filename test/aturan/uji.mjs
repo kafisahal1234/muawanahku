@@ -1,7 +1,7 @@
 import { initializeTestEnvironment, assertFails, assertSucceeds } from "@firebase/rules-unit-testing";
 import { readFileSync } from "fs";
 import { createHash } from "crypto";
-import { doc, getDoc, setDoc, updateDoc, getDocs, collection, deleteDoc } from "firebase/firestore";
+import { doc, getDoc, setDoc, updateDoc, getDocs, collection, deleteDoc, query, where } from "firebase/firestore";
 const H = (u, p) => createHash("sha256").update(u + ":" + p).digest("hex");
 const env = await initializeTestEnvironment({ projectId: "demo-mq", firestore: { rules: readFileSync(new URL("../../firestore.rules", import.meta.url), "utf8"), host: "127.0.0.1", port: 8085 } });
 await env.clearFirestore();
@@ -108,6 +108,26 @@ await cek("admin sematkan komentar", assertSucceeds(updateDoc(doc(ad, "mk_kabarK
 await cek("admin ubah isi komentar ditolak", assertFails(updateDoc(doc(ad, "mk_kabarKomen/k1"), { teks: "diubah" })));
 await cek("admin hapus komentar", assertSucceeds(deleteDoc(doc(ad, "mk_kabarKomen/k1"))));
 await cek("wali hapus komentar sendiri", assertSucceeds((async () => { await setDoc(doc(wl, "mk_kabarKomen/k4"), { kabar: "x", oleh: "w_s001", teks: "ok", ts: 1 }); await deleteDoc(doc(wl, "mk_kabarKomen/k4")); })()));
+// Story Pondok
+const fotoUji = "data:image/jpeg;base64," + "A".repeat(2000), skr = Date.now();
+const storyBaru = (oleh, untuk = "semua", ex = {}) => ({ oleh, foto: fotoUji, teks: "Halaqah pagi", untuk, ts: skr, exp: skr + 86400000, ...ex });
+await cek("staf unggah story", assertSucceeds(setDoc(doc(st9, "mk_story/sA"), storyBaru("kaafi"))));
+await cek("staf unggah story hanya ustadz", assertSucceeds(setDoc(doc(st9, "mk_story/sB"), storyBaru("kaafi", "staf"))));
+await cek("wali unggah story ditolak", assertFails(setDoc(doc(wl, "mk_story/sC"), storyBaru("w_s001"))));
+await cek("story atas nama staf lain ditolak", assertFails(setDoc(doc(st9, "mk_story/sD"), storyBaru("syamsul"))));
+await cek("story tanpa foto JPEG ditolak", assertFails(setDoc(doc(st9, "mk_story/sE"), storyBaru("kaafi", "semua", { foto: "https://contoh.com/a.jpg" }))));
+await cek("story > 24 jam ditolak", assertFails(setDoc(doc(st9, "mk_story/sF"), storyBaru("kaafi", "semua", { exp: skr + 9e9 }))));
+await cek("wali baca story semua", assertSucceeds(getDoc(doc(wl, "mk_story/sA"))));
+await cek("wali baca story hanya ustadz ditolak", assertFails(getDoc(doc(wl, "mk_story/sB"))));
+await cek("wali kueri story semua", assertSucceeds(getDocs(query(collection(wl, "mk_story"), where("untuk", "==", "semua")))));
+await cek("wali kueri semua story ditolak", assertFails(getDocs(collection(wl, "mk_story"))));
+await cek("wali catat lihat story", assertSucceeds(setDoc(doc(wl, "mk_storyLihat/sA__w_s001"), { story: "sA", oleh: "w_s001", ts: 1, suka: false })));
+await cek("wali beri suka story", assertSucceeds(updateDoc(doc(wl, "mk_storyLihat/sA__w_s001"), { suka: true })));
+await cek("lihat atas nama orang lain ditolak", assertFails(setDoc(doc(wl, "mk_storyLihat/sA__kaafi"), { story: "sA", oleh: "kaafi", ts: 1, suka: false })));
+await cek("staf ubah story ditolak", assertFails(updateDoc(doc(st9, "mk_story/sA"), { teks: "x" })));
+await cek("wali hapus story ditolak", assertFails(deleteDoc(doc(wl, "mk_story/sA"))));
+await cek("admin hapus story", assertSucceeds(deleteDoc(doc(ad, "mk_story/sB"))));
+await cek("pemilik hapus story", assertSucceeds(deleteDoc(doc(st9, "mk_story/sA"))));
 await cek("keluar: hapus sesi sendiri", assertSucceeds(deleteDoc(doc(wl, "mk_sesi/wali1"))));
 await cek("setelah keluar, baca ditolak", assertFails(getDocs(collection(wl, "mk_setoran"))));
 console.log(`lulus ${lulus}, gagal ${gagal}`);
