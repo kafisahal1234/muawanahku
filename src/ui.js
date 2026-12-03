@@ -127,6 +127,7 @@ const P = {
   kabar: "M8 3h8a5 5 0 0 1 5 5v8a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5V8a5 5 0 0 1 5-5zM12 8a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM17.2 6.8h.01",
   send: "M21 3 3 10.5l7 2.5 2.5 7zM10 13l11-10",
   bookmark2: "M6 3h12v18l-6-5-6 5z",
+  igGrid: "M3 3h18v18H3zM9 3v18M15 3v18M3 9h18M3 15h18",
   camera: "M4 7h4l2-3h4l2 3h4v13H4zM12 10a4 4 0 1 1 0 8 4 4 0 0 1 0-8z",
 };
 export function Icon({ n, s = 22, w = 2, c = "currentColor" }) {

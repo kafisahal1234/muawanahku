@@ -43,8 +43,8 @@ async def main():
         # 3) pemilik melihat jumlah dilihat
         await masuk(pg, "kaafi"); await pg.wait_for_timeout(800); await pg.locator(".fab-tab").click(); await pg.wait_for_timeout(500)
         await pg.locator(".sb-it:has-text('Story Anda')").first.click(); await pg.wait_for_timeout(500)
-        h["dilihat"] = await pg.locator(".sv-lihat").text_content()
-        await pg.locator(".sv-lihat").click(); await pg.wait_for_timeout(400); await pg.screenshot(path=str(O / "8_penonton.png"))
+        h["dilihat"] = await pg.locator(".sv-aktivitas").text_content()
+        await pg.locator(".sv-aktivitas").click(); await pg.wait_for_timeout(400); await pg.screenshot(path=str(O / "8_penonton.png"))
         await pg.keyboard.press("Escape"); await pg.wait_for_timeout(200)
         # 4) wali: hanya story "semua"
         await pg.evaluate("sessionStorage.clear(); localStorage.removeItem('mk_user'); localStorage.setItem('mq:adzan','0')"); await pg.goto(URL_DIST); await pg.wait_for_timeout(600)

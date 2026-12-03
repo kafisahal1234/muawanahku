@@ -106,6 +106,15 @@ await cek("staf biasa sematkan ditolak", assertFails(updateDoc(doc(st9, "mk_kaba
 await cek("staf biasa hapus komentar wali ditolak", assertFails(deleteDoc(doc(st9, "mk_kabarKomen/k1"))));
 await cek("admin sematkan komentar", assertSucceeds(updateDoc(doc(ad, "mk_kabarKomen/k1"), { sematkan: true })));
 await cek("admin ubah isi komentar ditolak", assertFails(updateDoc(doc(ad, "mk_kabarKomen/k1"), { teks: "diubah" })));
+// v5.32: balasan komentar & ❤ komentar
+await cek("wali balas komentar", assertSucceeds(setDoc(doc(wl, "mk_kabarKomen/kb1"), { kabar: "tasmi-t1", oleh: "w_s001", teks: "Aamiin", ts: 2, balas: "k1" })));
+await cek("balas bukan teks ditolak", assertFails(setDoc(doc(wl, "mk_kabarKomen/k5"), { kabar: "tasmi-t1", oleh: "w_s001", teks: "x", ts: 2, balas: 5 })));
+await cek("wali suka komentar", assertSucceeds(setDoc(doc(wl, "mk_komenSuka/k1__w_s001"), { komen: "k1", oleh: "w_s001", ts: 3 })));
+await cek("staf baca suka komentar", assertSucceeds(getDoc(doc(st9, "mk_komenSuka/k1__w_s001"))));
+await cek("suka komentar atas nama orang lain ditolak", assertFails(setDoc(doc(wl, "mk_komenSuka/k1__kaafi"), { komen: "k1", oleh: "kaafi", ts: 3 })));
+await cek("suka komentar id tidak cocok ditolak", assertFails(setDoc(doc(wl, "mk_komenSuka/lain"), { komen: "k1", oleh: "w_s001", ts: 3 })));
+await cek("staf biasa hapus suka wali ditolak", assertFails(deleteDoc(doc(st9, "mk_komenSuka/k1__w_s001"))));
+await cek("wali batal suka komentar sendiri", assertSucceeds(deleteDoc(doc(wl, "mk_komenSuka/k1__w_s001"))));
 await cek("admin hapus komentar", assertSucceeds(deleteDoc(doc(ad, "mk_kabarKomen/k1"))));
 await cek("wali hapus komentar sendiri", assertSucceeds((async () => { await setDoc(doc(wl, "mk_kabarKomen/k4"), { kabar: "x", oleh: "w_s001", teks: "ok", ts: 1 }); await deleteDoc(doc(wl, "mk_kabarKomen/k4")); })()));
 // Story Pondok
