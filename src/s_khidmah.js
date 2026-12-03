@@ -100,23 +100,30 @@ const nada = v => (v == null ? "muted" : v >= 90 ? "green" : v >= 75 ? "blue" : 
 export function Khidmah({ tgl: t0, gid: g0 }) {
   useApp();
   const tgl = t0 || L.today(), gid = g0 || me().id, milik = gid === me().id, g = L.staffAman(gid), a = L.asramaOf(gid);
-  const boleh = milik && (tgl === L.today() || tgl === L.addDays(L.today(), -1));
-  const h = hasilKhidmah(gid, tgl);
+  // v5.24: ceklis yang terlupa boleh dirapel paling lambat 3 hari (hari aktif) setelahnya
+  const hariIsi = [L.today(), ...[1, 2, 3].map(i => L.addDays(L.today(), -i)).filter(t => t >= L.setelan().mulaiPakai && L.hariAktif(t, "mutabaah"))];
+  const boleh = milik && hariIsi.includes(tgl);
+  const h = hasilKhidmah(gid, tgl), doc = get("khidmah", khKey(gid, tgl));
+  const [simpanOk, setSimpanOk] = useState(0);
   const [cek, setCek] = useState(() => new Set(h.cek));
   if (!L.hariAktif(tgl, "mutabaah")) return html`<${SubHeader} title="Ceklis Musyrif" sub=${L.fmtTgl(tgl)} /><div class="wrap"><${Card}><${Empty} t=${[0, 6].includes(L.parseYmd(tgl).getDay()) ? "Sabtu & Ahad libur. Tidak ada ceklis musyrif." : "Hari ini libur pondok. Tidak ada ceklis musyrif."} icon="calendar" /></${Card}></div>`;
   const selesai = new Set(h.units.filter(u => h.au[u.id] === true || (!u.b.wajibAuto && cek.has(u.id))).map(u => u.id));
   const pct = h.units.length ? Math.round((selesai.size / h.units.length) * 100) : 0;
   const simpan = async n => {
     const ex = get("khidmah", khKey(gid, tgl));
-    await put("khidmah", khKey(gid, tgl), { musyrif: gid, asrama: a ? a.id : null, tanggal: tgl, cek: [...n], ts: ex ? ex.ts : Date.now(), ubah: Date.now(), ...(tgl < L.today() ? { menyusul: true } : {}) });
+    if (await put("khidmah", khKey(gid, tgl), { musyrif: gid, asrama: a ? a.id : null, tanggal: tgl, cek: [...n], ts: ex ? ex.ts : Date.now(), ubah: Date.now(), ...(tgl < L.today() ? { menyusul: true } : {}) })) setSimpanOk(Date.now());
   };
   const tog = id => { if (!boleh) return; const n = new Set(cek); n.has(id) ? n.delete(id) : n.add(id); setCek(n); simpan(n); };
   const semuaButir = (b, ids) => { if (!boleh) return; const n = new Set(cek), on = ids.every(i => selesai.has(i)); ids.forEach(i => { if (h.au[i] !== true) on ? n.delete(i) : n.add(i); }); setCek(n); simpan(n); };
   const grup = KHIDMAH.map(gr => ({ gr, units: h.units.filter(u => u.g.id === gr.id) })).filter(x => x.units.length);
   return html`<${SubHeader} title="Ceklis Musyrif" sub=${`${milik ? "" : g.pendek + " · "}${a ? "Asrama " + a.nama + " · " : ""}${L.fmtTgl(tgl)}`} />
     <div class="wrap">
+      ${milik ? html`<div class="kh-hari" role="tablist" aria-label="Pilih hari">${hariIsi.slice().reverse().map(t => { const x = hasilKhidmah(gid, t), d = get("khidmah", khKey(gid, t));
+        return html`<button type="button" role="tab" aria-selected=${t === tgl} class=${(t === tgl ? "on " : "") + (x.pct >= 100 ? "penuh" : d ? "isi" : "kosong")} onClick=${() => t !== tgl && nav.replace("khidmah", { tgl: t, gid })}>
+          <small>${t === L.today() ? "Hari ini" : L.fmtShort(t)}</small><b>${x.pct == null ? "—" : x.pct + "%"}</b><i>${x.pct >= 100 ? "Lengkap" : d ? "Tersimpan" : t === L.today() ? "Belum diisi" : "Belum diisi"}</i></button>`; })}</div>` : null}
+      ${boleh && (simpanOk || (doc && doc.ubah)) ? html`<div class="kh-ok" role="status"><${Icon} n="check" s=${15} w=${3} />Tersimpan${(simpanOk || doc.ubah) ? " · pukul " + L.fmtJam(simpanOk || doc.ubah) : ""}${tgl < L.today() ? " · menyusul" : ""}</div>` : null}
       <div class="kh-hero"><div class="kh-ring" style=${`--p:${pct}`}><b><${Angka} v=${pct + "%"} /></b></div>${pct >= 100 ? html`<${Konfeti} />` : null}<div><b>${selesai.size} dari ${h.units.length} terlaksana</b>
-        <small>${pct >= 100 ? "MasyaAllah, ceklis hari ini lengkap." : boleh ? "Centang setiap tugas begitu selesai. Tersimpan otomatis." : milik ? "Hanya hari ini dan kemarin yang bisa diisi." : "Hanya melihat."}</small></div></div>
+        <small>${pct >= 100 ? "MasyaAllah, ceklis hari ini lengkap." : boleh ? tgl < L.today() ? "Isi menyusul (rapel). Tersimpan otomatis setiap dicentang." : "Centang setiap tugas begitu selesai. Tersimpan otomatis." : milik ? "Ceklis hanya bisa dirapel paling lambat 3 hari." : "Hanya melihat."}</small></div></div>
       ${grup.map(({ gr, units }) => { const ok = units.filter(u => selesai.has(u.id)).length;
         const butir = [...new Set(units.map(u => u.b))];
         return html`<${Card} title=${gr.judul} right=${html`<small>${ok}/${units.length}</small>`}>${butir.map(b => {

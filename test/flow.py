@@ -11,7 +11,7 @@ async def loginWali(pg, nama):
 async def tile(pg, label):
     t = pg.locator(f".tile:has(.tile-lb:text-is(\"{label}\"))").first
     if not await t.count():
-        m = pg.locator(".tile:has(.tile-lb:text-is(\"Lainnya\"))")
+        m = pg.locator(".home-menu-more")
         if await m.count(): await m.first.click(); await pg.wait_for_timeout(200)
     await t.click(); await pg.wait_for_timeout(250)
 

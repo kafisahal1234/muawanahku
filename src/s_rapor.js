@@ -67,12 +67,12 @@ export function raporHTML(sid, periode) {
   let g = ""; for (let r = 0; r < 4; r++) { g += "<tr>"; for (let c = 0; c < 7; c++) { const j = r * 7 + c + 1; g += `<td class="qc qs qjx">Juz ${j}</td><td class="qc qv">${d(nt["j" + j])}</td>`; } g += "</tr>"; }
   const tLain = `<table class="qtight"><tr>${"<th>Juz</th><th>Nilai</th>".repeat(7)}</tr>${g}</table>`;
   const all = Object.values(nt).filter(x => x !== "" && x != null).map(Number), jml = all.reduce((x, y) => x + y, 0), rata = all.length ? Math.round(jml / all.length) : null;
-  const tasmi = DATA.urutanJuz.filter(j => h.selesai.includes(j));
+  const tasmi = DATA.urutanJuz.filter(j => L.juzTasmiLulus(h).includes(j)), blmT = DATA.urutanJuz.filter(j => (h.belumTasmi || []).includes(j));
   const tSum = `<table><colgroup><col style="width:150px"><col style="width:150px"><col style="width:150px"><col></colgroup>
     <tr><td class="qtot">Jumlah nilai</td><td class="qc qb">${all.length ? jml : ""}</td><td class="qtot">Rata-rata</td><td class="qc qb">${rata ?? ""}</td></tr>
     <tr><td class="qtot">Predikat</td><td class="qc qb">${rata == null ? "" : L.predikat(rata).h + " · " + L.predikat(rata).t}</td><td class="qtot">Total hafalan</td><td class="qc qb">${esc(L.fmtJumlah(h))}</td></tr>
     <tr><td class="qtot">Kehadiran halaqah</td><td class="qc qb">${kh.pct == null ? "—" : kh.pct + "%"}</td><td class="qtot">Predikat kehadiran</td><td class="qc qb">${kh.pct == null ? "—" : L.predikatMut(kh.pct).h + " · " + L.predikatMut(kh.pct).t}</td></tr>
-    <tr><td class="qtot">Tasmi' yang telah lulus</td><td colspan="3">${tasmi.length ? "Juz " + tasmi.join(", ") : "—"}</td></tr></table>`;
+    <tr><td class="qtot">Tasmi' yang telah lulus</td><td colspan="3">${tasmi.length ? "Juz " + tasmi.join(", ") : "—"}${blmT.length ? ` <i>(belum tasmi': Juz ${blmT.join(", ")})</i>` : ""}</td></tr></table>`;
   const namaHal = `<div class="qnama-hal"><span>Nama: <b>${esc(s.nama)}</b></span><span>NIS: <b>${esc(s.nis || "—")}</b></span></div>`;
   const p1 = `<div class="rp-page">${head}<h1>LAPORAN HASIL BELAJAR SANTRI</h1><p class="qsub">PONDOK TAHFIDZ MODERN KAMPUNG QUR'AN AL MUAWANAH</p><div class="qgaris"></div>${ident}
     <div class="qsec">A. PERKEMBANGAN TAHFIDZ AL-QUR'AN</div>

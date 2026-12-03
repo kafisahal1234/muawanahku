@@ -20,16 +20,6 @@ async def main():
         tiles = lambda: pg.evaluate("[...document.querySelectorAll('.home .tiles .tile-lb, .wrap > .card .tiles .tile-lb')].map(x=>x.textContent)")
         awal = await pg.evaluate("[...document.querySelectorAll('.tiles .tile-lb')].map(x=>x.textContent)"); h["menu_awal"] = awal
         await pg.screenshot(path=str(O / "1_beranda.png"))
-        # Atur menu
-        await pg.locator(".home-menu-more").click(); await pg.wait_for_timeout(500); await pg.screenshot(path=str(O / "2_atur.png"))
-        await pg.locator(".tile-wrap.dipilih .tile").first.click(); await pg.locator(".tile-wrap.tidak .tile").last.click(); await pg.wait_for_timeout(150)
-        await pg.locator(".tile-wrap.tidak .tile").first.click(); await pg.wait_for_timeout(300)
-        h["toast_maks"] = await pg.locator("text=Maksimal 7").count()
-        await pg.screenshot(path=str(O / "3_atur_pilih.png"))
-        await pg.locator("button:has-text('Simpan menu Beranda')").click(); await pg.wait_for_timeout(600)
-        baru = await pg.evaluate("[...document.querySelectorAll('.tiles .tile-lb')].map(x=>x.textContent)"); h["menu_baru"] = baru
-        await masuk(pg, "syamsul"); await masuk(pg, "kaafi"); await pg.wait_for_timeout(800)
-        h["menu_tetap_setelah_muat_ulang"] = (await pg.evaluate("[...document.querySelectorAll('.tiles .tile-lb')].map(x=>x.textContent)")) == baru
         # Story: unggah 2 foto (satu "Hanya ustadz")
         for path, tk, staf in [(f1, "Halaqah pagi di masjid pondok", False), (f2, "Rapat asatidz", True)]:
             await pg.locator(".fab-tab").click(); await pg.wait_for_timeout(500); await pg.locator(".sb-tambah input[type=file]").set_input_files(path, timeout=5000); await pg.wait_for_timeout(900)
@@ -43,7 +33,7 @@ async def main():
         # 2) Mudir melihat & ❤
         h["ls_sebelum"] = await pg.evaluate("[Object.keys(JSON.parse(localStorage.getItem('muawanahku_demo_v1')).story||{}).length, Object.keys(localStorage).map(k=>k+':'+localStorage.getItem(k).length).join(' ')]")
         await masuk(pg, "syamsul"); await pg.wait_for_timeout(800); await pg.locator(".fab-tab").click(); await pg.wait_for_timeout(500)
-        h["sb_mudir"] = await pg.locator(".sb-it").count(); await pg.screenshot(path=str(O / "dbg_mudir.png")); print(h, flush=True)
+        h["dbg"] = await pg.evaluate("(()=>{const d=JSON.parse(localStorage.getItem('muawanahku_demo_v1'));return [Date.now(), Object.values(d.story||{}).map(x=>[x.oleh,x.exp,x.untuk])]})()"); h["sb_mudir"] = await pg.locator(".sb-it").count(); await pg.screenshot(path=str(O / "dbg_mudir.png")); print(h, flush=True)
         await pg.locator(".sb-it:not(.sb-tambah)").last.click(); await pg.wait_for_timeout(600)
         await pg.screenshot(path=str(O / "6_lihat.png"))
         await pg.locator(".sv-suka").click(); await pg.wait_for_timeout(300); await pg.screenshot(path=str(O / "7_suka.png"))

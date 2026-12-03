@@ -19,7 +19,7 @@ function loadLocal() {
 }
 const TANPA_CACHE = ["story"]; // foto story besar & hanya 24 jam: tidak disimpan di memori lokal saat memakai database bersama
 function saveLocal() { const tulis = buang => { const d = { ...S.data }; if (buang) TANPA_CACHE.forEach(c => delete d[c]); localStorage.setItem(LSKEY, JSON.stringify(d)); };
-  try { tulis(S.mode !== "local"); } catch (e) { try { tulis(true); } catch (e2) { } } }
+  try { tulis(!!S.cloud); } catch (e) { try { tulis(true); } catch (e2) { } } }
 
 // Versi online (situs pondok): data hanya dari database. Bila belum tersambung, input disimpan sementara
 // di HP (antrean) dan dikirim otomatis begitu tersambung — tidak pernah diam-diam memakai data lokal/bawaan.

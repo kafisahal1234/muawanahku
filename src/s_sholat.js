@@ -117,11 +117,14 @@ function Jejak({ lok }) {
 }
 export function KartuSholat() {
   const lok = bacaLokasi(), s = statusSholat(lok), sebelum = s.besok || s.nx === "Subuh" ? "Isya" : WAJIB[WAJIB.indexOf(s.nx) - 1];
-  return html`<button type="button" class="ks" onClick=${() => nav.go("sholat")} aria-label=${`Sholat berikutnya ${s.nx} pukul ${s.jamNx}. Buka jadwal sholat`}>
+  const T = L.today(), hj = L.fmtHijriah(T), j = s.jadwal;
+  return html`<button type="button" class="ks ks2" onClick=${() => nav.go("sholat")} aria-label=${`Sholat berikutnya ${s.nx} pukul ${s.jamNx}. Buka jadwal sholat`}>
+    <span class="ks-tgl"><b>${L.fmtMasehi(T)}</b>${hj ? html`<em>${hj}</em>` : null}</span>
+    <span class="ks-garis"></span>
     <span class="ks-atas"><span class="ks-lok"><${Icon} n="pin" s=${13} /> ${namaPendek(lok).split(",")[0]}</span><span class="ks-ket">Jadwal lengkap <${Icon} n="right" s=${14} w=${2.4} /></span></span>
     <span class="ks-utama"><small>Menuju ${s.nx}${s.besok ? " · besok" : ""}</small><b>${s.jamNx.replace(":", ".")}<em>${s.zona}</em></b></span>
     <${Jejak} lok=${lok} />
-    <span class="ks-bawah"><span>${sebelum} ${fmtMenit(s.jadwal[sebelum]).replace(":", ".")}</span><span>${s.nx} ${s.jamNx.replace(":", ".")}</span></span>
+    <span class="ks-bawah"><span>${sebelum} ${fmtMenit(j[sebelum]).replace(":", ".")}</span><span>${s.nx} ${s.jamNx.replace(":", ".")}</span></span>
   </button>`;
 }
 
