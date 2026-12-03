@@ -171,12 +171,17 @@ try {
     let tm = 0;
     const isian = () => { const e = document.activeElement; return !!e && (/^(INPUT|TEXTAREA|SELECT)$/.test(e.tagName) || e.isContentEditable); };
     const rapikan = () => { clearTimeout(tm); tm = setTimeout(() => { if (isian()) return; const y = window.scrollY; window.scrollTo(window.scrollX, y + 1); window.scrollTo(window.scrollX, y);
-      document.documentElement.style.height = "100.1%"; requestAnimationFrame(() => { document.documentElement.style.height = ""; }); }, 250); };
+      document.documentElement.style.height = "100.1%"; requestAnimationFrame(() => { document.documentElement.style.height = ""; });
+      const bn = document.querySelector(".bnav"); if (bn) { bn.style.display = "none"; void bn.offsetHeight; bn.style.display = ""; } }, 250); };
     document.addEventListener("focusout", rapikan, true);
     if (window.visualViewport) window.visualViewport.addEventListener("resize", rapikan);
     window.addEventListener("orientationchange", rapikan); window.addEventListener("pageshow", rapikan);
     document.addEventListener("visibilitychange", () => { if (!document.hidden) rapikan(); });
     document.addEventListener("click", e => { if (e.target && e.target.closest && e.target.closest(".bnav")) rapikan(); }, true);
+    window.addEventListener("mq-rapikan", () => { rapikan(); setTimeout(rapikan, 700); });
+    // pengaman: bila tab bawah terlihat tidak menempel di dasar layar (tanpa papan ketik), rapikan lagi
+    let tc = 0; window.addEventListener("scroll", () => { if (tc || isian()) return; tc = setTimeout(() => { tc = 0; const bn = document.querySelector(".bnav"); if (!bn || isian()) return;
+      const vv = window.visualViewport, H = vv ? vv.height + vv.offsetTop : window.innerHeight; if (H - bn.getBoundingClientRect().bottom > 8) rapikan(); }, 400); }, { passive: true });
   }
 } catch (e) { }
 // Rasa aplikasi asli: tanpa zoom cubit/ketuk-ganda, efek sentuh (ripple), service worker di hosting sendiri

@@ -358,7 +358,8 @@ export function StoryLihat({ oleh }) {
 // Lembar bawah yang bisa ditarik: ke bawah = tutup, ke atas = layar penuh (seperti Instagram)
 function useTarikLembar(onClose, gulirRef) {
   const lembar = useRef(null), latar = useRef(null), seret = useRef(null), [penuh, setPenuh] = useState(false), [tutup, setTutup] = useState(false);
-  const tutupHalus = () => { if (tutup) return; setTutup(true); const el = lembar.current; if (el) { el.style.transition = "transform .22s cubic-bezier(.4,0,1,1)"; el.style.transform = "translateY(105%)"; } setTimeout(onClose, 210); };
+  // tutup papan ketik dulu: di iPhone, kolom yang masih aktif saat lembar hilang membuat tinggi layar tidak kembali (tab bawah melayang)
+  const tutupHalus = () => { if (tutup) return; const a = document.activeElement; if (a && a.blur && lembar.current && lembar.current.contains(a)) a.blur(); setTutup(true); const el = lembar.current; if (el) { el.style.transition = "transform .22s cubic-bezier(.4,0,1,1)"; el.style.transform = "translateY(105%)"; } setTimeout(onClose, 210); };
   const mulai = e => { const g = gulirRef && gulirRef.current, dariList = g && g.contains(e.target); if (dariList && g.scrollTop > 2) return;
     seret.current = { y: e.touches[0].clientY, dy: 0, t: Date.now(), dariList }; };
   const gerak = e => { const s = seret.current; if (!s) return; const dy = e.touches[0].clientY - s.y;
@@ -380,7 +381,7 @@ function KomenSheet({ id, onClose }) {
   const anak = cid => semua.filter(c => c.balas === cid).sort((a, b) => (a.ts || 0) - (b.ts || 0));
   const mod = moderator(), saya = pelaku(), sayaInfo = infoPelaku(saya);
   useEffect(() => { const esc = e => e.key === "Escape" && tl.tutupHalus(); addEventListener("keydown", esc); document.body.classList.add("ig-kunci");
-    return () => { removeEventListener("keydown", esc); document.body.classList.remove("ig-kunci"); }; }, []);
+    return () => { removeEventListener("keydown", esc); document.body.classList.remove("ig-kunci"); const a = document.activeElement; if (a && a.blur && a.closest && a.closest(".ig-ks")) a.blur(); window.dispatchEvent(new Event("mq-rapikan")); }; }, []);
   const kirimKu = async () => { if (kirim || !teks.trim()) return; setKirim(true); const b = balas;
     if (await kirimKomen(id, teks, b ? b.induk : null)) { setTeks(""); setBalas(null); if (b) setBukaBalas(o => ({ ...o, [b.induk]: true })); else setTimeout(() => listRef.current && (listRef.current.scrollTop = listRef.current.scrollHeight), 80); }
     setKirim(false); };
