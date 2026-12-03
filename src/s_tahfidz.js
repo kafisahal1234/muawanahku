@@ -280,6 +280,13 @@ export function Tasmi({ sid, edit, juz: juzPilih }) {
     <${Confirm} open=${lewati} title=${`Lewati tasmi' Juz ${h.aktif}?`} text=${`Santri bisa lanjut ziyadah Juz ${nx || "berikutnya"}. Juz ${h.aktif} tetap tercatat "belum tasmi'" dan bisa ditasmi' kapan saja dari menu Tasmi'.`} yes="Ya, lewati dulu" onYes=${simpanLewati} onNo=${() => setLewati(false)} />`}</div>`;
 }
 
+// "Juz 30, 29, 1–6" (Juz 29/30 yang belum utuh: "Juz 30 (12 surah)")
+function ringkasMateri(mt) {
+  const lb = [], lain = [];
+  for (const m of mt) { if (m.juz >= 29) lb.push(m.items.length === Object.keys(L.SURAH_AKHIR_BARIS[m.juz]).length ? String(m.juz) : `${m.juz} (${m.items.length} surah)`); else lain.push(m.juz); }
+  let i = 0; while (i < lain.length) { let k = i; while (k + 1 < lain.length && lain[k + 1] === lain[k] + 1) k++; lb.push(k > i ? `${lain[i]}–${lain[k]}` : String(lain[i])); i = k + 1; }
+  return "Juz " + lb.join(", ");
+}
 export function UjianList() {
   useApp();
   const a = myHalaqah(), list = L.santriHalaqah(a.id); const [jenis, setJenis] = useState("mid");
@@ -287,22 +294,23 @@ export function UjianList() {
     <div class="wrap"><${Hint}>Juz 29–30 dinilai per surah, juz lain per juz. Nilai masuk rapor otomatis.</${Hint}>
     <${Card}><div class="list">${list.map(s => { const d = get("nilaiTahfidz", s.id), v = d && d[jenis] ? Object.values(d[jenis]).filter(x => x !== "" && x != null) : [];
       const avg = v.length ? Math.round(v.reduce((x, y) => x + Number(y), 0) / v.length) : null;
-      return html`<${Row} name=${s.nama} sub=${`Hafal ${L.fmtJumlah(L.hafalan(s))}`} right=${avg == null ? html`<${Pill} t="Belum" tone="muted" />` : html`<${Pill} t=${"Rata " + avg} tone=${avg >= 70 ? "green" : "red"} />`} onClick=${() => nav.go("ujian", { sid: s.id, jenis })} />`; })}</div></${Card}></div>`;
+      const mt = L.materiUjian(s, jenis), ket = mt.length ? "Dinilai: " + ringkasMateri(mt) : "Belum ada hafalan untuk dinilai";
+      return html`<${Row} name=${s.nama} sub=${ket} right=${avg == null ? html`<${Pill} t="Belum" tone="muted" />` : html`<${Pill} t=${"Rata " + avg} tone=${avg >= 70 ? "green" : "red"} />`} onClick=${() => nav.go("ujian", { sid: s.id, jenis })} />`; })}</div></${Card}></div>`;
 }
 
 export function Ujian({ sid, jenis }) {
   useApp();
   const s = L.santriById(sid), h = L.hafalan(s), d = get("nilaiTahfidz", sid) || {};
   const [v, setV] = useState(() => ({ ...(d[jenis] || {}) }));
-  const juzList = DATA.urutanJuz.filter(j => h.selesai.includes(j));
+  const materi = L.materiUjian(s, jenis);
   const inp = (k, lab) => html`<tr><td>${lab}</td><td class="c"><input type="number" min="0" max="100" inputmode="numeric" value=${v[k] ?? ""} aria-label=${"Nilai " + lab}
     onInput=${e => setV({ ...v, [k]: e.target.value === "" ? "" : Math.max(0, Math.min(100, Number(e.target.value))) })} /></td><td class="c">${v[k] === "" || v[k] == null ? "—" : L.predikat(Number(v[k])).h}</td></tr>`;
   const save = async () => { if (await put("nilaiTahfidz", sid, { ...d, [jenis]: v, santri: sid, ts: Date.now() })) { toast("Nilai ujian tersimpan"); nav.back(); } };
   return html`<${SubHeader} title=${jenis === "mid" ? "Nilai Mid Semester" : "Nilai Akhir Semester"} sub=${s.nama} />
-    <div class="wrap">${juzList.length ? juzList.map(j => html`<${Card} title=${"Juz " + j}><table class="tbl"><thead><tr><th>${j >= 29 ? "Surah" : "Materi"}</th><th class="c">Nilai</th><th class="c">Pred.</th></tr></thead><tbody>
-        ${j === 30 ? L.JUZ30.map(i => inp(`30:${i}`, L.surahName(i))) : j === 29 ? L.JUZ29.map(i => inp(`29:${i}`, L.surahName(i))) : inp(`j${j}`, `Juz ${j} (1 juz penuh)`)}</tbody></table></${Card}>`)
-      : html`<${Card}><${Empty} t="Santri belum menyelesaikan satu juz pun." /></${Card}>`}
-      ${juzList.length ? html`<${Btn} onClick=${save} icon="check">Simpan nilai</${Btn}>` : null}</div>`;
+    <div class="wrap">${materi.length ? materi.map(m => html`<${Card} title=${"Juz " + m.juz}><table class="tbl"><thead><tr><th>${m.juz >= 29 ? "Surah" : "Materi"}</th><th class="c">Nilai</th><th class="c">Pred.</th></tr></thead><tbody>
+        ${m.items.map(([k, lab]) => inp(k, lab))}</tbody></table></${Card}>`)
+      : html`<${Card}><${Empty} t=${jenis === "mid" ? "Belum ada hafalan sampai tanggal mid semester." : "Belum ada hafalan semester ini."} /></${Card}>`}
+      ${materi.length ? html`<${Btn} onClick=${save} icon="check">Simpan nilai</${Btn}>` : null}</div>`;
 }
 
 export function Progres({ hid, aid }) {

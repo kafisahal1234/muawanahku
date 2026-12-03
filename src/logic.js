@@ -339,7 +339,7 @@ export function hafalan(s, kecuali) {
   let r = c.map.get(s.id); if (!r) { r = hitungHafalan(s); c.map.set(s.id, r); }
   return r;
 }
-function hitungHafalan(s, kecuali) {
+function hitungHafalan(s, kecuali, sampai) {
   const aw = dataAwal(s);
   let selesai = [...(aw.selesai || [])], aktif = aw.aktif, baris = aw.baris || 0, khatam = false;
   // v5.24: tasmi' boleh dilewati (jenis "lewatiTasmi") → juz tetap dihitung hafal, tercatat di belumTasmi sampai tasmi'-nya lulus
@@ -347,6 +347,7 @@ function hitungHafalan(s, kecuali) {
   const maju = () => { const nx = DATA.urutanJuz.find(j => !selesai.includes(j)); if (nx) { aktif = nx; baris = 0; } else { khatam = true; } };
   for (const r of setoranSantri(s.id, kecuali)) {
     if (aw.ts && r.ts && r.ts < aw.ts) continue; // data awal yang diisi belakangan sudah mencakup setoran sebelumnya
+    if (sampai && r.tanggal && r.tanggal > sampai) continue; // hafalan per tanggal tertentu (nilai mid: sampai tanggal mid)
     if (r.jenis === "ziyadah" && r.lulus && r.juz === aktif) baris = Math.min(juzLines(aktif), r.sesudah);
     if (r.jenis === "tasmi" && r.lulus && belumTasmi.includes(r.juz)) { belumTasmi.splice(belumTasmi.indexOf(r.juz), 1); continue; }
     if (r.jenis === "tasmi" && r.lulus && r.juz === aktif) { if (!selesai.includes(aktif)) selesai.push(aktif); maju(); }
@@ -354,6 +355,26 @@ function hitungHafalan(s, kecuali) {
   }
   const total = juzLines(aktif), siapTasmi = !khatam && baris >= total;
   return { selesai, aktif, baris, total, siapTasmi, khatam, belumTasmi, jumlah: selesai.length + (khatam ? 0 : baris / total) };
+}
+// Baris ke berapa (dihitung dari awal juz, mushaf 15 baris, termasuk kepala surah & basmalah) tiap surah Juz 29–30 selesai.
+// Dihitung dari aset_quran/baris.json (jumlah = juzLines: 300 & 345). Hafalan Juz 29/30 urut mushaf (Al-Mulk→, An-Naba'→).
+export const SURAH_AKHIR_BARIS = {
+  29: { 67: 35, 68: 68, 69: 98, 70: 124, 71: 150, 72: 180, 73: 202, 74: 230, 75: 248, 76: 276, 77: 300 },
+  30: { 78: 22, 79: 44, 80: 60, 81: 74, 82: 85, 83: 106, 84: 120, 85: 134, 86: 142, 87: 152, 88: 165, 89: 183, 90: 194, 91: 203, 92: 213, 93: 220, 94: 225, 95: 231, 96: 240, 97: 245, 98: 257, 99: 264, 100: 271, 101: 279, 102: 285, 103: 289, 104: 295, 105: 300, 106: 305, 107: 311, 108: 315, 109: 320, 110: 325, 111: 330, 112: 334, 113: 339, 114: 345 } };
+// Surah Juz 29/30 yang sudah utuh dihafal pada posisi `baris`
+export const surahUtuh = (j, baris) => Object.entries(SURAH_AKHIR_BARIS[j] || {}).filter(([, b]) => b <= baris).map(([n]) => Number(n));
+// Materi nilai Mid/Semester: semua hafalan sampai tanggal mid (mid) / akhir semester (smt), sudah tasmi' atau belum.
+// Juz 29–30 per surah yang sudah utuh; juz lain per juz (juz yang sedang dihafal ikut, dengan jumlah halamannya).
+export function materiUjian(s, jenis) {
+  const sem = semesterKini(), batas = jenis === "mid" ? sem.mid : sem.selesai, t = today();
+  const h = hitungHafalan(s, null, batas && batas < t ? batas : null), out = [];
+  for (const j of DATA.urutanJuz) {
+    const penuh = h.selesai.includes(j), b = penuh ? juzLines(j) : (!h.khatam && j === h.aktif ? h.baris : 0);
+    if (!b) continue;
+    if (j >= 29) { const su = surahUtuh(j, b); if (su.length) out.push({ juz: j, items: su.map(n => [`${j}:${n}`, surahName(n)]) }); }
+    else out.push({ juz: j, items: [[`j${j}`, penuh ? `Juz ${j} (1 juz penuh)` : `Juz ${j} (${fmtHal(b / 15)})`]] });
+  }
+  return out;
 }
 export const juzTasmiLulus = h => h.selesai.filter(j => !(h.belumTasmi || []).includes(j));
 export const barisTotal = h => h.selesai.reduce((a, j) => a + juzLines(j), 0) + (h.khatam ? 0 : h.baris || 0);
