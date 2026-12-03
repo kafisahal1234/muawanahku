@@ -57,7 +57,7 @@ async def main():
         await pg.locator(".sv-lihat").click(); await pg.wait_for_timeout(400); await pg.screenshot(path=str(O / "8_penonton.png"))
         await pg.keyboard.press("Escape"); await pg.wait_for_timeout(200)
         # 4) wali: hanya story "semua"
-        await pg.evaluate("sessionStorage.clear(); localStorage.removeItem('mk_user')"); await pg.goto(URL_DIST); await pg.wait_for_timeout(600)
+        await pg.evaluate("sessionStorage.clear(); localStorage.removeItem('mk_user'); localStorage.setItem('mq:adzan','0')"); await pg.goto(URL_DIST); await pg.wait_for_timeout(600)
         await pg.locator("text=Wali Santri").first.click(); await pg.locator("text=Lihat semua akun demo").click(); await pg.wait_for_timeout(300)
         await pg.locator(".demo-acc").nth(2).click(); await pg.wait_for_timeout(4000)
         h["wali_tombol_tambah"] = await pg.locator(".sb-tambah").count(); h["ls_story"] = await pg.evaluate("(()=>{const d=JSON.parse(localStorage.getItem('muawanahku_demo_v1')||'{}');return [Object.keys(d.story||{}).length, localStorage.getItem('muawanahku_demo_v1').length]})()")
