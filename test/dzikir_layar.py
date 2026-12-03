@@ -37,6 +37,8 @@ async def main():
         for _ in range(5): await pg.locator(".tb-bulat").click(); await pg.wait_for_timeout(60)
         await pg.locator("[aria-label='Ganti terang / gelap']").click(); await pg.wait_for_timeout(300); await pg.screenshot(path=f"{OUT}/dz11_tasbih_gelap.png")
         await pg.locator("[aria-label='Ganti terang / gelap']").click(); await pg.wait_for_timeout(300)
+        await pg.locator(".tb-opsi button").first.click(); await pg.wait_for_timeout(200)
+        print("opsi:", await pg.locator(".tb-opsi").inner_text())
         await pg.screenshot(path=f"{OUT}/dz9_tasbih.png"); print("tasbih:", await pg.locator(".tb-bulat b").inner_text())
         await pg.evaluate("document.documentElement.dataset.tema='gelap'"); await pg.locator("[aria-label=Kembali]").first.click(); await pg.wait_for_timeout(500)
         await pg.locator('.dz-row:has-text("Doa Harian")').click(); await pg.wait_for_timeout(800); await pg.screenshot(path=f"{OUT}/dz10_gelap.png")
