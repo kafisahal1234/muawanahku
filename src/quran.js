@@ -148,14 +148,14 @@ function PergiKe({ open, onClose, onPergi }) {
       <div class="qr-dlg-b"><button type="button" class="qr-b2" onClick=${onClose}>Batal</button><button type="button" class="qr-b1" onClick=${oke}>Oke</button></div></div></div>`;
 }
 function UkuranHuruf({ open, onClose }) {
-  const [u, setU] = useState(baca().ukuran || 26);
+  const [u, setU] = useState(baca().ukuran || 28);
   if (!open) return null;
   const ubah = v => { setU(v); tulis({ ukuran: v }); document.documentElement.style.setProperty("--qr-uk", v + "px"); };
   return html`<${Sheet} open=${true} title="Ukuran huruf Arab" onClose=${onClose}><div class="qr-uk">
     <span class="qr-uk-a" style=${`font-size:${u}px`}>بِسْمِ اللّٰهِ</span>
     <div class="qr-uk-r"><button type="button" class="qr-b2" onClick=${() => ubah(Math.max(18, u - 2))}>A−</button><input type="range" min="18" max="44" step="2" value=${u} onInput=${e => ubah(Number(e.target.value))} aria-label="Ukuran huruf" /><button type="button" class="qr-b2" onClick=${() => ubah(Math.min(44, u + 2))}>A+</button></div></div></${Sheet}>`;
 }
-const setUkuran = () => document.documentElement.style.setProperty("--qr-uk", (baca().ukuran || 26) + "px");
+const setUkuran = () => document.documentElement.style.setProperty("--qr-uk", (baca().ukuran || 28) + "px");
 
 // lembar aksi ayat (ketuk ayat)
 function AksiAyat({ x, onClose, terjemahkan }) {
@@ -183,7 +183,8 @@ function IsiHalaman({ p, onAyat }) {
     isi.push(html`<span class="qr-ay" onClick=${() => onAyat([s, a])}>${_data.a[s - 1][a - 1]} </span>`, html`<${AkhirAyat} n=${a} /> `);
   });
   tutup();
-  return html`${blok}<p class="qr-nohal">${p}</p>`;
+  const [s0, a0] = l[0] || [1, 1];
+  return html`<div class="qr-kertas"><div class="qr-kepala" dir="ltr"><span>Juz ${juzDari(s0, a0)}</span><span>${SURAH[s0 - 1][0]}</span></div>${blok}<p class="qr-nohal"><span>${angkaArab(p)}</span></p></div>`;
 }
 export function QuranHalaman({ s = 1, a = 1, p: pAwal }) {
   useApp(); pasangHuruf(); setUkuran();
@@ -238,7 +239,7 @@ export function QuranAyat({ s = 1, a = 1 }) {
           <button type="button" class="qr-ib" aria-label="Simpan ayat" onClick=${() => togSimpan(s, i + 1)}><${Icon} n="bookmark2" s=${19} /></button>
           <button type="button" class="qr-ib" aria-label="Lainnya" onClick=${() => setAksi([s, i + 1])}><${Icon} n="dots" s=${19} /></button></span></div>
         <p class="qr-ar" dir="rtl">${t} <${AkhirAyat} n=${i + 1} /></p>
-        <p class="qr-tr">${_terj[s - 1][i]}</p></article>`)}
+        <p class="qr-tr"><b>${i + 1}.</b> ${_terj[s - 1][i]}</p></article>`)}
       <div class="qr-nav">${s > 1 ? html`<button type="button" class="qr-b2" onClick=${() => nav.replace("quranAyat", { s: s - 1, a: 1 })}>‹ ${nama(s - 1)}</button>` : html`<span></span>`}
         ${s < 114 ? html`<button type="button" class="qr-b1" onClick=${() => nav.replace("quranAyat", { s: s + 1, a: 1 })}>${nama(s + 1)} ›</button>` : null}</div></div>`}
     <${PergiKe} open=${pergi} onClose=${() => setPergi(false)} onPergi=${(s2, a2) => nav.replace("quranAyat", { s: s2, a: a2 })} />

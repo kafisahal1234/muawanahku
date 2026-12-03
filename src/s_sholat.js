@@ -38,10 +38,11 @@ export function statusSholat(lok = bacaLokasi()) {
 }
 const fmtSisa = s => { s = Math.max(0, Math.round(s)); return "−" + [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60].map(x => String(x).padStart(2, "0")).join(":"); };
 // hitung mundur per detik — hanya komponen kecil ini yang digambar ulang tiap detik
-function Mundur({ lok }) {
+function Mundur({ lok, polos }) {
   const [, setT] = useState(0);
   useEffect(() => { const t = setInterval(() => setT(Date.now()), 1000); return () => clearInterval(t); }, []);
-  return html`${fmtSisa(statusSholat(lok).sisa)}`;
+  const t = fmtSisa(statusSholat(lok).sisa);
+  return html`${polos ? t.replace("−", "") : t}`;
 }
 
 // ---------- kepala Beranda (staf & wali): ramping — sholat berikutnya, hitung mundur, tanggal ----------
@@ -115,16 +116,17 @@ function Jejak({ lok }) {
   return html`<span class="ks-bar" aria-hidden="true"><i style=${`transform:scaleX(${p.toFixed(4)})`}></i></span>
     <span class="ks-cd"><b>${fmtSisa(s.sisa).replace("−", "")}</b> lagi</span>`;
 }
+// v5.27: kartu sholat lebih lega — tanggal, lalu satu baris utama (sholat berikutnya + hitung mundur), bilah perjalanan
 export function KartuSholat() {
   const lok = bacaLokasi(), s = statusSholat(lok), sebelum = s.besok || s.nx === "Subuh" ? "Isya" : WAJIB[WAJIB.indexOf(s.nx) - 1];
   const T = L.today(), hj = L.fmtHijriah(T), j = s.jadwal;
-  return html`<button type="button" class="ks ks2" onClick=${() => nav.go("sholat")} aria-label=${`Sholat berikutnya ${s.nx} pukul ${s.jamNx}. Buka jadwal sholat`}>
+  return html`<button type="button" class="ks ks3" onClick=${() => nav.go("sholat")} aria-label=${`Sholat berikutnya ${s.nx} pukul ${s.jamNx}. Buka jadwal sholat`}>
     <span class="ks-tgl"><b>${L.fmtMasehi(T)}</b>${hj ? html`<em>${hj}</em>` : null}</span>
     <span class="ks-garis"></span>
-    <span class="ks-atas"><span class="ks-lok"><${Icon} n="pin" s=${13} /> ${namaPendek(lok).split(",")[0]}</span><span class="ks-ket">Jadwal lengkap <${Icon} n="right" s=${14} w=${2.4} /></span></span>
-    <span class="ks-utama"><small>Menuju ${s.nx}${s.besok ? " · besok" : ""}</small><b>${s.jamNx.replace(":", ".")}<em>${s.zona}</em></b></span>
+    <span class="ks3-utama"><span class="ks3-kiri"><small>Menuju ${s.nx}${s.besok ? " · besok" : ""} · ${namaPendek(lok).split(",")[0]}</small><b>${s.jamNx.replace(":", ".")}<em>${s.zona}</em></b></span>
+      <span class="ks3-cd"><small>lagi</small><b><${Mundur} lok=${lok} polos=${true} /></b></span></span>
     <${Jejak} lok=${lok} />
-    <span class="ks-bawah"><span>${sebelum} ${fmtMenit(j[sebelum]).replace(":", ".")}</span><span>${s.nx} ${s.jamNx.replace(":", ".")}</span></span>
+    <span class="ks-bawah"><span>${sebelum} ${fmtMenit(j[sebelum]).replace(":", ".")}</span><span>Jadwal lengkap ›</span></span>
   </button>`;
 }
 
