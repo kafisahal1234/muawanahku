@@ -8,6 +8,13 @@ let fontPasang = false;
 export function pasangFontPoster() { if (fontPasang || typeof document === "undefined") return; const s = document.createElement("style"); s.textContent = FONT_CSS; document.head.appendChild(s); fontPasang = true; }
 
 const W = 1080, H = 1350, C = W / 2;
+import { ARAB } from "./poster_arab.js";
+// kalimat Arab digambar sebagai path (sudah tersambung benar di semua HP, termasuk iPhone)
+const ArabPath = ({ t, x, y, size, fill }) => { const a = ARAB[t]; if (!a) return html`<text x=${x} y=${y} text-anchor="middle" font-family=${AR} font-size=${size} fill=${fill}>${t}</text>`; const s = size / a.upm;
+  return html`<path transform=${`translate(${(x - (a.w * s) / 2).toFixed(1)} ${y}) scale(${s.toFixed(5)})`} d=${a.d} fill=${fill} stroke=${fill} stroke-width=${Math.round(a.upm * 0.012)} stroke-linejoin="round" />`; };
+// gambar latar & logo memakai alamat blob (pendek) agar linimasa ringan; diganti kembali ke data URL saat ekspor PNG
+const BLOB = {};
+const aset = k => { if (BLOB[k]) return BLOB[k]; try { const [h, b] = ASET[k].split(","), bin = atob(b), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); BLOB[k] = URL.createObjectURL(new Blob([u], { type: h.slice(5).split(";")[0] })); } catch (e) { BLOB[k] = ASET[k]; } return BLOB[k]; };
 const AR = "'MQ Amiri', 'Amiri', 'Noto Naskh Arabic', serif", JUDUL = "'MQ Poppins', 'Poppins', 'Arial Black', sans-serif", NAMA = "'MQ Cinzel', 'Cinzel', Georgia, serif", ISI = "'MQ Sans', 'Plus Jakarta Sans', 'Inter', sans-serif";
 // pecah teks menjadi baris (perkiraan lebar dengan jumlah huruf)
 export function pecah(t, maks, baris = 9) {
@@ -28,14 +35,14 @@ const Defs = ({ k, warnaAtas }) => html`<defs>
   <filter id=${k + "pudar"}><feColorMatrix type="saturate" values=${warnaAtas ? "0.55" : "0.28"} /></filter>
   <filter id=${k + "bayang"} x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#00302A" flood-opacity=".28" /></filter>
 </defs>`;
-const Latar = ({ k, warna, gelap }) => html`<image href=${ASET.gedung} x="0" y="0" width=${W} height=${H} preserveAspectRatio="xMidYMid slice" filter=${`url(#${k}pudar)`} />
+const Latar = ({ k, warna, gelap }) => html`<image href=${aset("gedung")} x="0" y="0" width=${W} height=${H} preserveAspectRatio="xMidYMid slice" filter=${`url(#${k}pudar)`} />
   <rect width=${W} height=${H} fill=${`url(#${k}tint)`} />
   <defs><linearGradient id=${k + "tint"} x1="0" y1="0" x2="0" y2="1">${warna.map(([o, c, a]) => html`<stop offset=${o} stop-color=${c} stop-opacity=${a} />`)}</linearGradient></defs>
   ${gelap ? null : html`<path d=${`M0 ${H * 0.2} L${W} ${H * 0.06} L${W} ${H * 0.09} L0 ${H * 0.235}Z`} fill="#fff" opacity=".18" />`}`;
 const Logo = ({ y = 46, plat }) => {
   const hy = 124, wy = Math.round(283 * hy / 170), wp = Math.round(256 * hy / 170), gap = 44, x0 = (W - wy - gap - wp) / 2;
   return html`<g>${plat ? html`<rect x=${x0 - 30} y=${y - 16} width=${wy + gap + wp + 60} height=${hy + 32} rx="30" fill="#fff" />` : null}
-    <image href=${ASET.yayasan} x=${x0} y=${y} width=${wy} height=${hy} /><image href=${ASET.pondok} x=${x0 + wy + gap} y=${y} width=${wp} height=${hy} /></g>`;
+    <image href=${aset("yayasan")} x=${x0} y=${y} width=${wy} height=${hy} /><image href=${aset("pondok")} x=${x0 + wy + gap} y=${y} width=${wp} height=${hy} /></g>`;
 };
 const Kertas = ({ k, titik }) => html`<g>${titik.map(([x, y, r, w = 46]) => html`<rect x=${x - w / 2} y=${y - 11} width=${w} height="22" rx="3" fill=${`url(#${k}kertas)`} transform=${`rotate(${r} ${x} ${y})`} opacity=".95" />`)}</g>`;
 // kertas emas berpasangan kiri-kanan (simetris)
@@ -77,7 +84,7 @@ const Baris = ({ y, l, ukuran = 31, warna, jarak = 44, tebal = 700 }) => html`<g
 function Tasmi({ x, k }) {
   const teal = "#0C5A6B";
   return html`<${Defs} k=${k} /><${Latar} k=${k} warna=${[[0, "#ECF8FA", .97], [.3, "#AAE2E4", .8], [.62, "#5ABABE", .55], [.92, "#B0E8AA", .88], [1, "#C6F0BE", .95]]} />
-    <${Logo} /><text x=${C} y="298" text-anchor="middle" font-family=${AR} font-weight="700" font-size="92" fill="#0E5A4A" direction="rtl">الْحَمْدُ لِلّٰهِ رَبِّ الْعَالَمِيْنَ</text>
+    <${Logo} /><${ArabPath} t="الْحَمْدُ لِلّٰهِ رَبِّ الْعَالَمِيْنَ" x=${C} y="298" size="92" fill="#0E5A4A" />
     <${Judul} y=${440} ukuran=${108} bagian=${[["SELAMAT ", teal], ["TASMI'", `url(#${k}emas)`]]} />
     <${Judul} y=${574} ukuran=${132} lebar=${Math.min(560, 150 + String(x.juz).length * 100)} bagian=${[["JUZ " + x.juz, teal]]} />
     <${Kertas} k=${k} titik=${KERTAS} />
@@ -89,7 +96,7 @@ function Tasmi({ x, k }) {
 function Khatam({ x, k }) {
   const hijau = "#0B5D3B";
   return html`<${Defs} k=${k} /><${Latar} k=${k} warna=${[[0, "#FCF8E8", .97], [.3, "#EDD89A", .8], [.62, "#2E8054", .62], [1, "#0A5034", .95]]} />
-    <${Logo} /><text x=${C} y="294" text-anchor="middle" font-family=${AR} font-weight="700" font-size="96" fill="#7A5210" direction="rtl">بَارَكَ اللّٰهُ فِيْكَ</text>
+    <${Logo} /><${ArabPath} t="بَارَكَ اللّٰهُ فِيْكَ" x=${C} y="294" size="96" fill="#7A5210" />
     <${Judul} y=${430} ukuran=${96} bagian=${[["SELESAI ", hijau], ["HAFALAN", `url(#${k}emas)`]]} />
     <${Judul} y=${572} ukuran=${138} lebar=${Math.min(600, 150 + String(x.juz).length * 105)} bagian=${[["JUZ " + x.juz, hijau]]} />
     <${Kertas} k=${k} titik=${KERTAS} />
@@ -100,7 +107,7 @@ function Khatam({ x, k }) {
 }
 function Milad({ x, k }) {
   return html`<${Defs} k=${k} /><${Latar} k=${k} warna=${[[0, "#FBF3F6", .97], [.3, "#F3D6C2", .78], [.62, "#3E8E73", .6], [1, "#0B5D3B", .95]]} />
-    <${Logo} /><text x=${C} y="294" text-anchor="middle" font-family=${AR} font-weight="700" font-size="88" fill="#7A3E28" direction="rtl">بَارَكَ اللّٰهُ فِيْ عُمُرِكَ</text>
+    <${Logo} /><${ArabPath} t="بَارَكَ اللّٰهُ فِيْ عُمُرِكَ" x=${C} y="294" size="88" fill="#7A3E28" />
     <${Judul} y=${440} ukuran=${112} bagian=${[["SELAMAT ", "#0B5D3B"], ["MILAD", `url(#${k}emas)`]]} lebar=${880} />
     <${Kertas} k=${k} titik=${KERTAS} />
     <${Foto} k=${k} src=${x.foto} bentuk="bulat" y=${520} cincin="#F2C14E" />
@@ -131,7 +138,7 @@ function Info({ x, k }) {
     <${Logo} plat=${true} y=${54} />
     <text x=${C} y=${yKicker} text-anchor="middle" font-family=${ISI} font-weight="700" font-size="30" letter-spacing="9" fill="#F2C14E">${kicker}</text>
     ${judulL.map((t, i) => html`<${Judul} y=${yJudul + i * jarakJ} ukuran=${uk} lebar=${lebarJ(t)} stroke=${false} bagian=${[[t, i === judulL.length - 1 && judulL.length > 1 ? `url(#${k}emas)` : "#fff"]]} />`)}
-    ${p ? html`<text x=${C} y=${yAr} text-anchor="middle" font-family=${AR} font-weight="700" font-size="100" fill="#F6DA92" direction="rtl">${p.ar}</text>` : html`<path d=${`M${C - 60} ${yAr} H${C + 60}`} stroke="#F2C14E" stroke-width="5" stroke-linecap="round" />`}
+    ${p ? html`<${ArabPath} t=${p.ar} x=${C} y=${yAr} size="100" fill="#F6DA92" />` : html`<path d=${`M${C - 60} ${yAr} H${C + 60}`} stroke="#F2C14E" stroke-width="5" stroke-linecap="round" />`}
     <${Baris} y=${yIsi} l=${isiL} ukuran=${36} jarak=${52} warna="#F2F8F3" />
     ${p && p.kotak ? html`<g><rect x="130" y=${yKotak} width="820" height=${tKotak} rx="28" fill="#000" fill-opacity=".22" stroke="#F2C14E" stroke-opacity=".55" stroke-width="2" />
       <${Baris} y=${yKotak + 58} l=${p.kotak} ukuran=${28} jarak=${42} warna="#E6F2EA" /></g>` : null}
@@ -150,6 +157,7 @@ export function PosterSvg({ x, cls = "" }) {
 export async function posterPNG(id) {
   const el = document.querySelector(`svg[data-poster="${CSS.escape(id)}"]`); if (!el) throw new Error("Poster belum tampil.");
   let s = new XMLSerializer().serializeToString(el);
+  Object.keys(BLOB).forEach(k => { if (BLOB[k] !== ASET[k]) s = s.split(BLOB[k]).join(ASET[k]); });
   s = s.replace(/^<svg([^>]*)>/, (m, a) => `<svg${a} width="${W}" height="${H}"><style>${FONT_CSS}</style>`);
   const img = new Image(); img.decoding = "async";
   await new Promise((ok, no) => { img.onload = ok; img.onerror = () => no(new Error("Poster gagal dibuat.")); img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(s); });
