@@ -1868,3 +1868,9 @@ html[data-tema=gelap] .dm-cari input,html[data-tema=gelap] .dm-in textarea{color
 html[data-tema=gelap] .dm-privat{background:#1A1A1A;color:#C8C8C8}html[data-tema=gelap] .ig-dm-n{border-color:#000}
 .dm-wkt{flex:0 0 auto;margin-left:5px}
 .dm-tutup{flex:0 0 auto;margin:6px 12px calc(env(safe-area-inset-bottom) + 12px);padding:12px 14px;border-radius:14px;background:#F2F2F2;color:#555;font-size:13.5px;text-align:center}html[data-tema=gelap] .dm-tutup{background:#1A1A1A;color:#C8C8C8}
+/* v5.37 — Biodata santri untuk musyrif */
+.bio-row{display:flex;align-items:center;gap:12px;width:100%;padding:10px 2px;border:0;border-bottom:1px solid var(--line,#E3E8E5);background:none;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.bio-row:last-child{border-bottom:0}.bio-row > .foto-av{flex:0 0 auto}
+.bio-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.bio-t b{font-size:15px}.bio-t small{font-size:12.5px;color:var(--muted,#6B7570)}
+.bio-kode b{font-size:12.5px;color:var(--hijau,#1E7A55);letter-spacing:.3px}
+html[data-tema=gelap] .bio-row{border-bottom-color:rgba(255,255,255,.08)}
