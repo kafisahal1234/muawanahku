@@ -7,6 +7,10 @@ from _demo import masuk
 O = OUT / "kabar"; O.mkdir(parents=True, exist_ok=True)
 SEED = """(() => { const k='muawanahku_demo_v1', d=JSON.parse(localStorage.getItem(k)||'{}'), s=Object.keys(d.santriEdit||{});
  const t=Date.parse('2026-12-04T09:00:00+07:00'); d.setoran=d.setoran||{}; d.pengumuman=d.pengumuman||{};
+ const c=document.createElement('canvas'); c.width=400; c.height=500; const g=c.getContext('2d'); const gr=g.createLinearGradient(0,0,0,500); gr.addColorStop(0,'#cfe3ec'); gr.addColorStop(1,'#9cc3cf'); g.fillStyle=gr; g.fillRect(0,0,400,500);
+ g.fillStyle='#e9c8a8'; g.beginPath(); g.arc(200,190,82,0,7); g.fill(); g.fillStyle='#222'; g.fillRect(118,92,164,58); g.fillStyle='#f4f1e6'; g.beginPath(); g.moveTo(40,500); g.quadraticCurveTo(60,300,200,290); g.quadraticCurveTo(340,300,360,500); g.fill();
+ d.profil=d.profil||{}; d.profil['s_'+s[0]]={foto:c.toDataURL('image/jpeg',.8)}; d.profil['s_'+s[1]]={foto:c.toDataURL('image/jpeg',.8)};
+ d.santriEdit[s[0]]={...d.santriEdit[s[0]],ayah:'Ahmad Fauzi Contoh'};
  d.setoran.tUji={santri:s[0],jenis:'tasmi',tanggal:'2026-12-04',juz:30,salah:1,nilai:95,lulus:true,penguji:'Ust. Contoh',catatan:'Bacaan lancar dan tartil',guru:'kaafi',ts:t};
  d.setoran.zUji={santri:s[1],jenis:'ziyadah',tanggal:'2026-12-04',juz:29,sebelum:290,sesudah:300,baris:10,salah:0,nilai:100,lulus:true,guru:'kaafi',ts:t+60e3};
  d.pengumuman.pUji={judul:'Libur akhir semester mulai 20 Desember',isi:'Santri dijemput wali pada 20 Desember pukul 08.00.',kategori:'resmi',ts:t+120e3,oleh:'syamsul'};
@@ -32,9 +36,18 @@ async def main():
         await pg.screenshot(path=str(O / "4_komentar.png"))
         await pg.locator(".kb-top .kb-ib[aria-label='Bagikan']").click(); await pg.wait_for_timeout(400); await pg.screenshot(path=str(O / "5_bagikan.png"))
         await pg.keyboard.press("Escape"); await pg.go_back(); await pg.wait_for_timeout(400)
-        await pg.locator(".kb-sec .kp-all-btn").click(); await pg.wait_for_timeout(700); await pg.screenshot(path=str(O / "6_semua.png"))
+        await pg.locator(".kb-head-all").click(); await pg.wait_for_timeout(700); await pg.screenshot(path=str(O / "6_semua.png"))
         h["semua_post"] = await pg.locator(".kb-post").count()
         await pg.evaluate("document.documentElement.dataset.tema='gelap'"); await pg.wait_for_timeout(200); await pg.screenshot(path=str(O / "7_semua_gelap.png")); await pg.evaluate("document.documentElement.dataset.tema='terang'")
+        # poster tiap jenis + unduh poster sebagai gambar
+        for i in range(await pg.locator(".kb-post .poster-svg").count()):
+            await pg.locator(".kb-post .poster-svg").nth(i).screenshot(path=str(O / f"poster_{i}.png"))
+        await pg.locator(".kb-post-poster").first.click(); await pg.wait_for_timeout(600)
+        await pg.locator(".kb-top .kb-ib[aria-label='Bagikan']").click(); await pg.wait_for_timeout(300)
+        async with pg.expect_download(timeout=30000) as dl:
+            await pg.locator(".kb-share button:has-text('Simpan poster')").click()
+        d = await dl.value; await d.save_as(str(O / "unduhan_poster.png")); h["unduh_poster"] = d.suggested_filename
+        await pg.go_back(); await pg.wait_for_timeout(300)
         # 2) wali
         await pg.evaluate("sessionStorage.clear(); localStorage.removeItem('mk_user')"); await pg.goto(URL_DIST); await pg.wait_for_timeout(600)
         await pg.locator("text=Wali Santri").first.click(); await pg.locator("text=Lihat semua akun demo").click(); await pg.wait_for_timeout(300)
