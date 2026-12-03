@@ -26,12 +26,21 @@ function useSimpan() { const [, setV] = useState(0); useEffect(() => { const f =
 const getar = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) { } };
 const angkaArab = n => String(n).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]);
 
-const cariSet = (d, k, s) => { const ko = d.koleksi.find(x => x.id === k); if (!ko) return null; const sub = s && ko.sub ? ko.sub.find(x => x.id === s) : null; return { ko, sub, isi: sub ? sub.isi : ko.isi || [], kunci: k + (sub ? "/" + sub.id : ""), judul: sub ? `${ko.judul} ${sub.judul.replace(" · ", " ")}` : ko.judul }; };
+const cariSet = (d, k, s) => { const ko = d.koleksi.find(x => x.id === k); if (!ko) return null; const sub = s && ko.sub ? ko.sub.find(x => x.id === s) : null; return { ko, sub, isi: sub ? sub.isi : ko.isi || [], kunci: k + (sub ? "/" + sub.id : ""), judul: sub ? `${ko.id === "matsurat" ? "Ma'tsurat" : ko.judul} ${sub.judul.replace(" · ", " ")}` : ko.judul }; };
 const IKON = { sun: ["bintang", "gold"], moon: ["masjid", "indigo"], clock: ["jam", "teal"], hands: ["hati", "coral"], book: ["quran", "emerald"], star: ["bintang", "orange"], sparkle: ["obrolan", "purple"], heart: ["hati", "pink"] };
 // saran waktu: Al-Ma'tsurat pagi (setelah Subuh) / petang (setelah Ashar)
 const saran = () => { const j = new Date().getHours(); return j >= 3 && j < 11 ? ["sugro-pagi", "Pagi"] : j >= 15 && j < 19 ? ["sugro-petang", "Petang"] : null; };
 
-const Kepala = ({ judul, kanan }) => html`<header class="qr-top"><button type="button" class="qr-ib" aria-label="Kembali" onClick=${() => nav.back()}><${Icon} n="left" s=${24} /></button><b>${judul}</b>${kanan || null}</header>`;
+// terang / gelap khusus menu Dzikir (seperti Al-Qur'an): kosong = ikut aplikasi
+const TEMA = "mq:dzikir.tema";
+function useTema() {
+  const [t, setT] = useState(() => { try { return localStorage.getItem(TEMA) || ""; } catch (e) { return ""; } });
+  useEffect(() => { const f = () => { try { setT(localStorage.getItem(TEMA) || ""); } catch (e) { } }; window.addEventListener("mq-dzikir-tema", f); return () => window.removeEventListener("mq-dzikir-tema", f); }, []);
+  useEffect(() => { const r = document.documentElement; if (!t) return; const asli = r.dataset.tema; r.dataset.tema = t; return () => { if (asli == null) delete r.dataset.tema; else r.dataset.tema = asli; }; }, [t]);
+}
+const gantiTema = () => { const r = document.documentElement, kini = r.dataset.tema === "gelap" ? "gelap" : "terang"; try { localStorage.setItem(TEMA, kini === "gelap" ? "terang" : "gelap"); } catch (e) { } window.dispatchEvent(new Event("mq-dzikir-tema")); };
+const TombolTema = () => html`<button type="button" class="qr-ib" aria-label="Ganti terang / gelap" onClick=${gantiTema}><${Icon} n=${document.documentElement.dataset.tema === "gelap" ? "sun" : "moon"} s=${22} /></button>`;
+const Kepala = ({ judul, kanan }) => { useTema(); return html`<header class="qr-top"><button type="button" class="qr-ib" aria-label="Kembali" onClick=${() => nav.back()}><${Icon} n="left" s=${24} /></button><b>${judul}</b><${TombolTema} />${kanan || null}</header>`; };
 const Tunggu = ({ err }) => html`<p class="qr-kosong" style="padding:40px 20px;text-align:center">${err || "Memuat…"}</p>`;
 
 // ---------- layar utama ----------
@@ -69,19 +78,18 @@ export function DzikirKoleksi({ k }) {
 const ATUR = "mq:dzikir.atur";
 const bacaAtur = () => { try { return Object.assign({ uk: 28, latin: true, arti: true }, JSON.parse(localStorage.getItem(ATUR) || "{}")); } catch (e) { return { uk: 28, latin: true, arti: true }; } };
 
-function Bacaan({ it, i, kunci, atur, hit, onHitung, asmaul }) {
+function Bacaan({ it, i, atur, hit, onHitung, asmaul }) {
   const n = hit || 0, ulang = it.ulang || 1, beres = n >= ulang;
   if (asmaul) return html`<div class="dz-ah"><span class="dz-ah-no">${i + 1}</span><span class="dz-ah-t"><b>${it.latin}</b>${atur.arti ? html`<small>${it.arti}</small>` : null}</span><span class="dz-ar dz-ah-ar">${it.arab}</span></div>`;
   return html`<article class=${"dz-item" + (beres ? " beres" : "")}>
-    <div class="dz-item-h"><b>${it.judul}</b>${ulang > 1 ? html`<span class="dz-x">${ulang}×</span>` : null}</div>
+    <div class="dz-item-h"><span class="dz-no">${i + 1}</span><b>${it.judul}</b>${ulang > 1 ? html`<span class="dz-x">${ulang}×</span>` : null}</div>
     ${it.ayat ? html`<p class="dz-ar">${it.ayat.map(a => html`${a.arab} <span class="dz-aa">${angkaArab(a.no)}</span> `)}</p>
-      ${atur.latin ? html`<p class="dz-lt">${it.ayat.filter(a => a.latin).map(a => html`${a.latin} (${a.no}) `)}</p>` : null}
-      ${atur.arti ? html`<p class="dz-ti">${it.ayat.map(a => html`${a.arti} (${a.no}) `)}</p>` : null}`
+      ${atur.arti ? html`<p class="dz-ti">${it.ayat.map(a => html`<sup>${a.no}</sup>${a.arti} `)}</p>` : null}`
     : html`<p class="dz-ar">${it.arab}</p>${atur.latin && it.latin ? html`<p class="dz-lt">${it.latin}</p>` : null}${atur.arti && it.arti ? html`<p class="dz-ti">${it.arti}</p>` : null}`}
-    ${it.ket ? html`<p class="dz-src">${it.ket}</p>` : null}
-    ${it.sumber ? html`<p class="dz-src">Sumber: ${it.sumber}</p>` : null}
-    <button type="button" class="dz-hitung" onClick=${() => onHitung(i, ulang)} aria-label=${`Hitung ${it.judul}`}>
-      ${beres ? html`<span>✓ Selesai</span>` : html`<span>${ulang > 1 ? `Ketuk untuk menghitung · ${n}/${ulang}` : "Tandai sudah dibaca"}</span>`}</button>
+    ${it.ket ? html`<p class="dz-ket2">${it.ket}</p>` : null}
+    <div class="dz-item-k"><span class="dz-src">${it.sumber || (it.quran ? "Al-Qur'an Kemenag" : "")}</span>
+      <button type="button" class="dz-hitung" onClick=${() => onHitung(i, ulang)} aria-label=${`Hitung ${it.judul}`}>
+        ${beres ? "✓ Selesai" : ulang > 1 ? html`<b>${n}</b>/${ulang}` : "Sudah dibaca"}</button></div>
   </article>`;
 }
 
@@ -106,7 +114,7 @@ export function DzikirBaca({ k, s }) {
     <${Kepala} judul=${set.judul} kanan=${html`<button type="button" class="qr-ib" aria-label="Pengaturan tampilan" onClick=${() => setBuka(true)}><${Icon} n="settings" s=${22} /></button>`} />
     ${!asmaul ? html`<div class="dz-prog"><span><i style=${`width:${isi.length ? (semua ? 100 : selesai / isi.length * 100) : 0}%`}></i></span><small>${semua ? "Sudah dibaca hari ini" : `${selesai} dari ${isi.length} bacaan`}</small></div>` : null}
     ${set.sub ? html`<p class="dz-ket">${set.sub.ket}</p>` : null}
-    <div class=${asmaul ? "dz-ah-list" : "dz-list"}>${isi.map((it, i) => html`<${Bacaan} key=${i} it=${it} i=${i} kunci=${set.kunci} atur=${atur} hit=${hit[i]} onHitung=${hitung} asmaul=${asmaul} />`)}</div>
+    <div class=${asmaul ? "dz-ah-list" : "dz-list"}>${isi.map((it, i) => html`<${Bacaan} key=${i} it=${it} i=${i} atur=${atur} hit=${hit[i]} onHitung=${hitung} asmaul=${asmaul} />`)}</div>
     <div class="dz-kaki">
       ${!semua ? html`<button type="button" class="dz-selesai" onClick=${tandaiSemua}>Tandai semua sudah dibaca</button>` : html`<p class="dz-oke">✓ ${set.judul} sudah dibaca hari ini</p>`}
       ${k === "matsurat" ? html`<p class="dz-rujuk">Al-Ma'tsurat susunan Imam Hasan Al-Banna. Rujukan: <a href="https://almatsurat.com/" target="_blank" rel="noopener">almatsurat.com</a>. Ayat & terjemah: Al-Qur'an Kemenag.</p>` : null}
@@ -120,22 +128,22 @@ export function DzikirBaca({ k, s }) {
   </div>`;
 }
 
-// ---------- tasbih digital ----------
-const LAFAZ = [["سُبْحَانَ اللّٰهِ", "Subhānallāh"], ["اَلْحَمْدُ لِلّٰهِ", "Alhamdulillāh"], ["اَللّٰهُ أَكْبَرُ", "Allāhu Akbar"], ["لَا إِلٰهَ إِلَّا اللّٰهُ", "Lā ilāha illallāh"], ["أَسْتَغْفِرُ اللّٰهَ", "Astaghfirullāh"], ["اَللّٰهُمَّ صَلِّ عَلٰى مُحَمَّدٍ", "Shalawat"]];
+// ---------- tasbih digital (polos: hanya penghitung) ----------
 const TKUNCI = "mq:tasbih";
-const bacaT = () => { try { return Object.assign({ n: 0, l: 0, t: 33, total: 0 }, JSON.parse(localStorage.getItem(TKUNCI) || "{}")); } catch (e) { return { n: 0, l: 0, t: 33, total: 0 }; } };
+const bacaT = () => { try { return Object.assign({ n: 0, t: 33, total: 0 }, JSON.parse(localStorage.getItem(TKUNCI) || "{}")); } catch (e) { return { n: 0, t: 33, total: 0 }; } };
 export function Tasbih() {
-  useApp(); pasangHuruf();
+  useApp();
   const [t, setT] = useState(bacaT), [pop, setPop] = useState(0);
   const simpan = p => { const n = Object.assign({}, t, p); setT(n); try { localStorage.setItem(TKUNCI, JSON.stringify(n)); } catch (e) { } };
-  const ketuk = () => { const n = t.n + 1, capai = t.t && n % t.t === 0; getar(capai ? [40, 60, 40] : 10); setPop(v => v + 1); simpan({ n, total: t.total + 1 }); if (capai) toast(`${n} kali · ${LAFAZ[t.l][1]}`); };
-  const [ar, lt] = LAFAZ[t.l], putaran = t.t ? Math.floor(t.n / t.t) : 0, sisa = t.t ? t.n % t.t : t.n;
+  const ketuk = () => { const n = t.n + 1, capai = t.t && n % t.t === 0; getar(capai ? [40, 60, 40] : 10); setPop(v => v + 1); simpan({ n, total: t.total + 1 }); };
+  const putaran = t.t ? Math.floor(t.n / t.t) : 0, sisa = t.t ? t.n % t.t : t.n;
   return html`<div class="qr dz tb">
     <${Kepala} judul="Tasbih Digital" kanan=${html`<button type="button" class="qr-ib" aria-label="Ulang dari nol" onClick=${() => simpan({ n: 0 })}><${Icon} n="repeat" s=${22} /></button>`} />
-    <div class="tb-lafaz" role="group" aria-label="Pilih bacaan">${LAFAZ.map(([, l], i) => html`<button type="button" class=${i === t.l ? "on" : ""} onClick=${() => simpan({ l: i, n: 0 })}>${l}</button>`)}</div>
-    <p class="dz-ar tb-ar">${ar}</p><p class="tb-lt">${lt}</p>
-    <button type="button" class="tb-bulat" key=${pop} onClick=${ketuk} aria-label="Hitung"><b>${t.t ? sisa : t.n}</b><small>${t.t ? `dari ${t.t}${putaran ? ` · putaran ${putaran + 1}` : ""}` : "ketuk untuk menghitung"}</small></button>
-    <div class="tb-target" role="group" aria-label="Target">${[33, 99, 100, 0].map(v => html`<button type="button" class=${t.t === v ? "on" : ""} onClick=${() => simpan({ t: v, n: 0 })}>${v || "Bebas"}</button>`)}</div>
-    <p class="tb-total">Hitungan sekarang: ${t.n} · Total semua: ${t.total}</p>
+    <div class="tb-isi">
+      <button type="button" class="tb-bulat" key=${pop} onClick=${ketuk} aria-label="Hitung"><b>${t.t ? sisa : t.n}</b><small>${t.t ? `dari ${t.t}` : "ketuk untuk menghitung"}</small></button>
+      <p class="tb-put">${t.t && putaran ? `Putaran ke-${putaran + 1} · ${t.n} kali` : t.n ? `${t.n} kali` : "Ketuk lingkaran untuk menghitung"}</p>
+      <div class="tb-target" role="group" aria-label="Target">${[33, 99, 100, 0].map(v => html`<button type="button" class=${t.t === v ? "on" : ""} onClick=${() => simpan({ t: v, n: 0 })}>${v || "Bebas"}</button>`)}</div>
+      <p class="tb-total">Total semua hitungan: ${t.total}</p>
+    </div>
   </div>`;
 }
