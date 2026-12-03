@@ -1949,3 +1949,35 @@ html[data-tema=gelap] .dz-aa,html[data-tema=gelap] .dz-ah-no{color:#D9B98A}
 html[data-tema=gelap] .dz-prog span{background:#333}
 html[data-tema=gelap] .tb-lafaz button,html[data-tema=gelap] .tb-target button{background:#262B28;border-color:#333;color:#DDD}
 html[data-tema=gelap] .tb-lafaz button.on,html[data-tema=gelap] .tb-target button.on{background:#1F8A57;border-color:#1F8A57;color:#fff}
+
+/* ---- v5.39 Dzikir dirapikan ---- */
+.dz-baca{background:#F4F7F5}
+.dz-baca .qr-top,.dz-baca .dz-prog{background:#F4F7F5}
+.dz-item{border:0;border-radius:18px;padding:16px 16px 12px;box-shadow:0 1px 2px rgba(16,40,28,.06),0 6px 18px -12px rgba(16,40,28,.18)}
+.dz-item.beres{background:#F1FAF5;box-shadow:inset 0 0 0 1.5px #BFE6CF}
+.dz-item-h{align-items:center;gap:10px}
+.dz-no{width:28px;height:28px;flex:none;border-radius:50%;background:#EAF5EF;color:#0E7A4C;font-size:12.5px;font-weight:800;display:inline-flex;align-items:center;justify-content:center}
+.dz-item-h b{font-size:14.5px;font-weight:700}
+.dz-ar{margin:14px 0 8px;line-height:2.15}
+.dz-ti sup{font-size:10px;font-weight:700;color:var(--qr-emas);margin-right:2px}
+.dz-ket2{margin:8px 0 0;padding:8px 10px;border-radius:10px;background:#FFF8E8;color:#8A6410;font-size:12.5px;line-height:1.5}
+.dz-item-k{display:flex;align-items:center;gap:10px;margin-top:12px;padding-top:10px;border-top:1px dashed #E3EAE6}
+.dz-item-k .dz-src{flex:1;margin:0;font-size:12px}
+.dz-hitung{width:auto;min-width:118px;min-height:40px;margin:0;padding:0 16px;border-radius:20px;font-size:14px;gap:2px}
+.dz-hitung b{font-size:16px}
+.dz-ah-list{background:#fff;margin:0 14px;padding:0 14px;border-radius:18px}
+.dz-ah:last-child{border-bottom:0}
+.tb-isi{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;min-height:calc(100dvh - 160px)}
+.tb-bulat{width:min(74vw,290px);height:min(74vw,290px)}
+.tb-bulat b{font-size:76px}
+.tb-put{margin:18px 0 0;font-size:14.5px;font-weight:600;color:#0E7A4C}
+html[data-tema=gelap] .dz-baca,html[data-tema=gelap] .dz-baca .qr-top,html[data-tema=gelap] .dz-baca .dz-prog{background:#121212}
+html[data-tema=gelap] .dz-item{background:#1E1E1E;box-shadow:none}
+html[data-tema=gelap] .dz-item.beres{background:#16261D;box-shadow:inset 0 0 0 1.5px #24543A}
+html[data-tema=gelap] .dz-no{background:#20352A;color:#5FD39A}
+html[data-tema=gelap] .dz-ket2{background:#2A2416;color:#E2C27A}
+html[data-tema=gelap] .dz-item-k{border-color:#333}
+html[data-tema=gelap] .dz-ah-list{background:#1E1E1E}
+html[data-tema=gelap] .tb-put{color:#5FD39A}
+html[data-tema=gelap] .dz-kini{box-shadow:none}
+.dz .qr-top>b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
