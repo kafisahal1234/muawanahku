@@ -1529,8 +1529,9 @@ html[data-tema=gelap] .ma-row{background:#17251E;border-color:#2A4034}html[data-
 .ks2 .ks-cd{top:120px}
 html[data-tema=gelap] .ks-tgl b{color:#E9F5EE}html[data-tema=gelap] .ks-tgl em{color:#F2C14E}
 html[data-tema=gelap] .ks-garis{background:linear-gradient(90deg,transparent,#2E4338 15%,#2E4338 85%,transparent)}
-.ht.ht-setengah{padding-bottom:190px!important}
-.hc.hc-setengah{margin-top:-176px!important}
+/* v5.33: kartu sholat diturunkan — hijau hanya sampai ±setengah kartu (permintaan pengguna) */
+.ht.ht-setengah{padding-bottom:132px!important;border-radius:0 0 50% 50% / 0 0 30px 30px!important}
+.hc.hc-setengah{margin-top:-100px!important}
 /* v5.25: tombol tengah tidak bergeser lagi — dipusatkan tanpa transform, animasi hanya skala */
 .bnav .fab{left:0!important;right:0!important;margin:0 auto!important;transform:none!important;will-change:transform}
 .bnav .fab-tab:active .fab{transform:scale(.92)!important}
