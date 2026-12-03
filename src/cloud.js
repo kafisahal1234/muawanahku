@@ -87,6 +87,8 @@ export async function connectFirestore(cfg) {
       doc: id => ({ set: obj => Promise.race([fs.setDoc(fs.doc(d, name, id), enc(obj)), new Promise(r => setTimeout(r, 2500))]),
         delete: () => Promise.race([fs.deleteDoc(fs.doc(d, name, id)), new Promise(r => setTimeout(r, 2500))]) }),
       onSnapshot: (cb, err) => fs.onSnapshot(fs.collection(d, name), { includeMetadataChanges: true }, snap => cb({ docs: snap.docs.map(x => ({ id: x.id, data: () => dec(x.data()) })), metadata: { fromCache: snap.metadata.fromCache } }), err),
+      // kueri tersaring (mis. wali hanya story untuk "semua")
+      where: (f, op, v) => ({ onSnapshot: (cb, err) => fs.onSnapshot(fs.query(fs.collection(d, name), fs.where(f, op, v)), { includeMetadataChanges: true }, snap => cb({ docs: snap.docs.map(x => ({ id: x.id, data: () => dec(x.data()) })), metadata: { fromCache: snap.metadata.fromCache } }), err) }),
     }),
   };
 }
