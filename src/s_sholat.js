@@ -98,3 +98,23 @@ export function JadwalSholat() {
     <${LokasiSheet} open=${pilih} onClose=${() => setPilih(false)} lokasi=${lok} onPilih=${ganti} />
   </div>`;
 }
+
+// ---------- Kartu waktu sholat Beranda (pengganti kotak ringkasan, v5.22) ----------
+// sholat berikutnya besar + hitung mundur + bilah perjalanan dari sholat sebelumnya; ketuk → layar Jadwal Sholat
+function Jejak({ lok }) {
+  const [, setT] = useState(0);
+  useEffect(() => { const t = setInterval(() => setT(Date.now()), 1000); return () => clearInterval(t); }, []);
+  const s = statusSholat(lok), j = s.jadwal, mulai = s.besok || s.nx === "Subuh" ? j.Isya : j[WAJIB[WAJIB.indexOf(s.nx) - 1]];
+  const total = ((s.besok ? jadwalMenit(L.addDays(s.ymd, 1), lok).Subuh + 1440 : j[s.nx]) - mulai) * 60, p = Math.min(1, Math.max(0, 1 - s.sisa / Math.max(1, total)));
+  return html`<span class="ks-bar" aria-hidden="true"><i style=${`transform:scaleX(${p.toFixed(4)})`}></i></span>
+    <span class="ks-cd"><b>${fmtSisa(s.sisa).replace("−", "")}</b> lagi</span>`;
+}
+export function KartuSholat() {
+  const lok = bacaLokasi(), s = statusSholat(lok), sebelum = s.besok || s.nx === "Subuh" ? "Isya" : WAJIB[WAJIB.indexOf(s.nx) - 1];
+  return html`<button type="button" class="ks" onClick=${() => nav.go("sholat")} aria-label=${`Sholat berikutnya ${s.nx} pukul ${s.jamNx}. Buka jadwal sholat`}>
+    <span class="ks-atas"><span class="ks-lok"><${Icon} n="pin" s=${13} /> ${namaPendek(lok).split(",")[0]}</span><span class="ks-ket">Jadwal lengkap <${Icon} n="right" s=${14} w=${2.4} /></span></span>
+    <span class="ks-utama"><small>Menuju ${s.nx}${s.besok ? " · besok" : ""}</small><b>${s.jamNx.replace(":", ".")}<em>${s.zona}</em></b></span>
+    <${Jejak} lok=${lok} />
+    <span class="ks-bawah"><span>${sebelum} ${fmtMenit(s.jadwal[sebelum]).replace(":", ".")}</span><span>${s.nx} ${s.jamNx.replace(":", ".")}</span></span>
+  </button>`;
+}

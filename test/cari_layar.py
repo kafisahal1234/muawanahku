@@ -16,7 +16,7 @@ async def main():
             c = await b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, reduced_motion="reduce"); pg = await c.new_page(); pg.on("pageerror", lambda e: errs.append(str(e)))
             await pg.goto(URL_DIST); await pg.wait_for_timeout(800); print("santri", await pg.evaluate(FOTO)); await pg.goto(URL_DIST); await pg.wait_for_timeout(800)
             await masuk(pg, u)
-            await pg.screenshot(path=str(D / f"{u}_awal.png")); await pg.click(".fab-tab"); await pg.wait_for_timeout(800)
+            await pg.screenshot(path=str(D / f"{u}_awal.png")); await pg.locator(".bnav button:has-text(\"Cari\")").click(); await pg.wait_for_timeout(800)
             await pg.screenshot(path=str(D / f"{u}_daftar.png"))
             await pg.locator(".akun-row").nth(1).click(); await pg.wait_for_timeout(900)
             await pg.screenshot(path=str(D / f"{u}_rincian1.png"))

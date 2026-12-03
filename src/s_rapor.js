@@ -18,6 +18,7 @@ const J29 = ["Al Mursalaat", "Al Insaan", "Al Qiyaamah", "Al Muddatstsir", "Al M
 const MAPEL_RAPOR = [["fiqih", "FIQIH"], ["it", "IT (TEKNOLOGI INFORMASI)"], ["karakter", "PENDIDIKAN KARAKTER"], ["bing", "BAHASA INGGRIS"]];
 
 export const RP_CSS = `.rp{font-family:Montserrat,Arial,sans-serif;color:#2E2F30}
+.qnama-hal{display:flex;justify-content:space-between;gap:12px;margin:0 0 10px;padding:6px 10px;border:1px solid #9AA9A0;border-radius:4px;font-size:11.5px}.qnama-hal b{font-weight:700}
 .rp-page{width:794px;height:1123px;background:#fff;position:relative;overflow:hidden;box-sizing:border-box;padding:183px 85px 133px 96px;margin:0 auto 16px;box-shadow:0 1px 6px rgba(0,0,0,.15)}
 .rp-head{position:absolute;left:35px;top:11px;width:763px;height:auto}.rp-foot{position:absolute;left:14px;bottom:10px;width:785px;height:auto}
 .rp h1{margin:0;text-align:center;font-size:18px;font-weight:800;color:#3D5F78;letter-spacing:.8px}.rp .qsub{text-align:center;font-size:12.5px;font-weight:700;color:#0C9954;letter-spacing:.3px;margin:3px 0 0}
@@ -72,6 +73,7 @@ export function raporHTML(sid, periode) {
     <tr><td class="qtot">Predikat</td><td class="qc qb">${rata == null ? "" : L.predikat(rata).h + " · " + L.predikat(rata).t}</td><td class="qtot">Total hafalan</td><td class="qc qb">${esc(L.fmtJumlah(h))}</td></tr>
     <tr><td class="qtot">Kehadiran halaqah</td><td class="qc qb">${kh.pct == null ? "—" : kh.pct + "%"}</td><td class="qtot">Predikat kehadiran</td><td class="qc qb">${kh.pct == null ? "—" : L.predikatMut(kh.pct).h + " · " + L.predikatMut(kh.pct).t}</td></tr>
     <tr><td class="qtot">Tasmi' yang telah lulus</td><td colspan="3">${tasmi.length ? "Juz " + tasmi.join(", ") : "—"}</td></tr></table>`;
+  const namaHal = `<div class="qnama-hal"><span>Nama: <b>${esc(s.nama)}</b></span><span>NIS: <b>${esc(s.nis || "—")}</b></span></div>`;
   const p1 = `<div class="rp-page">${head}<h1>LAPORAN HASIL BELAJAR SANTRI</h1><p class="qsub">PONDOK TAHFIDZ MODERN KAMPUNG QUR'AN AL MUAWANAH</p><div class="qgaris"></div>${ident}
     <div class="qsec">A. PERKEMBANGAN TAHFIDZ AL-QUR'AN</div>
     ${tJuz}<div class="qlbl">Juz lainnya (dinilai per juz)</div>${tLain}<p class="qnote">Nilai ujian tahfidz ${periode === "mid" ? "tengah semester" : "semester"}. Juz 30 dan Juz 29 dinilai per surah, juz lainnya dinilai per juz.</p><div style="height:6px"></div>${tSum}${foot}</div>`;
@@ -94,7 +96,7 @@ export function raporHTML(sid, periode) {
       <tr>${ids.map(id => `<th colspan="3">${MAPEL_RAPOR.find(x => x[0] === id)[1]}</th>`).join("")}</tr><tr class="qh2">${P.map(p => `<th>${p.lab[0]}</th><th>${p.lab[1]}</th><th>${p.lab[2]}</th>`).join("")}</tr>${body}
       <tr>${P.map(p => `<td class="qtot">${p.lab[3]}</td><td class="qtot qc">${p.ak ?? ""}</td><td class="qtot qc">${p.ak == null ? "" : L.predikat(p.ak).h}</td>`).join("")}</tr></table>`; };
   const aks = MAPEL_RAPOR.map(([id]) => (L.nilaiAkhir(sid, id) || {}).akhir).filter(x => x != null), jak = aks.reduce((x, y) => x + y, 0);
-  const p2 = `<div class="rp-page">${head}<div class="qsec" style="margin-top:0">B. PENILAIAN MATA PELAJARAN</div>
+  const p2 = `<div class="rp-page">${head}${namaHal}<div class="qsec" style="margin-top:0">B. PENILAIAN MATA PELAJARAN</div>
     ${pair(["fiqih", "it"])}<div style="height:16px"></div>${pair(["karakter", "bing"])}<div style="height:16px"></div>
     <table><colgroup><col style="width:173px"><col style="width:67px"><col style="width:66px"><col style="width:173px"><col></colgroup><tr><td class="qtot">Jumlah nilai akhir</td><td class="qc qb">${aks.length ? jak : ""}</td><td></td><td class="qtot">Rata-rata</td><td class="qc qb">${aks.length ? Math.round(jak / aks.length) : ""}</td></tr></table>
     <p class="qnote">PAS = 30% projek + 30% UTS + 40% UAS. Nilai akhir = 50% PAS + 35% rata-rata aspek + 15% kehadiran. KKM 70.</p>${foot}</div>`;
@@ -102,13 +104,13 @@ export function raporHTML(sid, periode) {
   const mt = (items, pcts) => { const half = Math.ceil(items.length / 2); let b = "";
     for (let r = 0; r < half; r++) b += `<tr class="${r % 2 ? "qz" : ""}">` + [r, r + half].map(i => items[i] ? `<td class="qc qs">${i + 1}</td><td class="qs">${esc(items[i])}</td><td class="qc qv">${pcts[i] == null ? "" : L.predikatMut(pcts[i]).h}</td>` : "<td></td><td></td><td></td>").join("") + "</tr>";
     return `<table><colgroup>${"<col style='width:27px'><col style='width:240px'><col style='width:39px'>".repeat(2)}</colgroup><tr>${"<th>No</th><th>Poin</th><th>Nilai</th>".repeat(2)}</tr>${b}</table>`; };
-  const p3 = `<div class="rp-page">${head}<div class="qsec" style="margin-top:0">C. MUTABA'AH IBADAH DAN ADAB</div>
+  const p3 = `<div class="rp-page">${head}${namaHal}<div class="qsec" style="margin-top:0">C. MUTABA'AH IBADAH DAN ADAB</div>
     <div class="qlbl" style="margin-top:2px">Ibadah</div>${mt(DATA.ibadah.map(x => x.replace(/ atau /, " & ")), mb.ibadah)}<div class="qlbl" style="margin-top:14px">Adab</div>${mt(DATA.adab, mb.adab)}
     <p class="qnote">Nilai (A–D) dihitung otomatis dari persentase pelaksanaan pada hari yang mutaba'ahnya terisi${mb.isi ? ` (${mb.isi} hari terisi)` : ""}. Puasa sunnah hanya dinilai pada hari Senin dan Kamis.</p>${foot}</div>`;
   // ---------- halaman 4: catatan & tanda tangan ----------
   const tgl = L.sekarangWib(), tg = `${tgl.getDate()} ${["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"][tgl.getMonth()]} ${tgl.getFullYear()}`;
   const ket = [["A", "Istimewa", "90 – 100", "90 – 100%"], ["B", "Baik", "80 – 89", "75 – 89%"], ["C", "Cukup", "70 – 79", "60 – 74%"], ["D", "Perlu bimbingan", "di bawah 70", "di bawah 60%"]];
-  const p4 = `<div class="rp-page">${head}<div class="qsec" style="margin-top:0">D. CATATAN WALI ASRAMA / WALI HALAQAH</div><div class="qbox">${esc(cat)}</div>
+  const p4 = `<div class="rp-page">${head}${namaHal}<div class="qsec" style="margin-top:0">D. CATATAN WALI ASRAMA / WALI HALAQAH</div><div class="qbox">${esc(cat)}</div>
     <div class="qsec">E. TANGGAPAN ORANG TUA / WALI</div><div class="qbox" style="min-height:62px"></div>
     <div class="qlbl" style="margin-top:16px">Keterangan predikat</div><table class="qket"><colgroup><col style="width:73px"><col style="width:166px"><col style="width:187px"><col></colgroup><tr><th>Predikat</th><th>Arti</th><th>Nilai (Tahfidz dan Mapel)</th><th>Capaian Mutaba'ah dan Adab</th></tr>
     ${ket.map((r, i) => `<tr>${r.map((v, j) => `<td class="qc ${j === 0 ? "qb" : ""} ${i === 3 && j === 0 ? "qred" : ""}">${v}</td>`).join("")}</tr>`).join("")}</table>
