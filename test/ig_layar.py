@@ -19,9 +19,10 @@ async def main():
     err, h = [], {}
     async with async_playwright() as p:
         b = await p.chromium.launch(); pg = await b.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=2); pg.on("pageerror", lambda e: err.append(str(e)))
-        await pg.clock.install(time="2026-12-04T10:00:00+07:00"); await pg.goto(URL_DIST); await pg.wait_for_timeout(800); await pg.evaluate(SEED)
+        await pg.clock.install(time="2026-12-04T10:00:00+07:00"); await pg.goto(URL_DIST); await pg.wait_for_timeout(2500); await pg.evaluate(SEED)
         await masuk(pg, "kaafi"); fab = pg.locator(".bnav .fab"); b0 = await fab.bounding_box()
         await pg.locator(".fab-tab").click(); await pg.wait_for_timeout(120); b1 = await fab.bounding_box(); await pg.wait_for_timeout(600); b2 = await fab.bounding_box()
+        h["jml_post"] = await pg.locator(".ig-post").count(); h["judul"] = await pg.evaluate("[...document.querySelectorAll('.ig-cap')].map(x=>x.textContent.slice(18,50))"); print(h, flush=True)
         h["fab_x"] = [round(b0["x"]), round(b1["x"]), round(b2["x"])]
         for i in range(3):
             el = pg.locator(".ig-post").nth(i); await el.scroll_into_view_if_needed(); await pg.wait_for_timeout(200); await el.screenshot(path=str(O / f"post_{i}.png"))
@@ -38,7 +39,8 @@ async def main():
         await pg.evaluate("sessionStorage.clear(); localStorage.removeItem('mk_user'); localStorage.setItem('mq:adzan','0')"); await pg.goto(URL_DIST); await pg.wait_for_timeout(600)
         await pg.locator("text=Wali Santri").first.click(); await pg.locator("text=Lihat semua akun demo").click(); await pg.wait_for_timeout(300)
         await pg.locator(".demo-acc").nth(2).click(); await pg.wait_for_timeout(4000)
-        await pg.locator(".ig-di-beranda .ig-post").first.locator(".ig-ib[aria-label=Komentar]").click(); await pg.wait_for_timeout(400)
+        await pg.locator(".fab-tab").click(); await pg.wait_for_timeout(600)
+        await pg.locator(".ig-post").first.locator(".ig-ib[aria-label=Komentar]").click(); await pg.wait_for_timeout(400)
         await pg.locator(".ig-ks-in input").fill("MasyaAllah, semoga istiqomah"); await pg.locator(".ig-ks-kirim").click(); await pg.wait_for_timeout(400)
         h["wali_hapus_btn"] = await pg.locator(".ig-km-a button:has-text('Hapus')").count(); await pg.screenshot(path=str(O / "wali_komen.png"))
         # Mudir: sematkan komentar wali

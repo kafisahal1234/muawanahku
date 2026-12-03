@@ -5,7 +5,7 @@ import { gulirEl } from "./gulir.js";
 
 const BATAS = 70, TAHAN = 58, MAKS = 120;
 const BUILD = typeof __BUILD__ !== "undefined" ? __BUILD__ : "";
-const DILEWATI = "input,textarea,select,[contenteditable],.foto-lb,.pad-box,.sheet,.modal,[role=dialog],.no-tarik,.bnav,.hscroll,.chips,.tbl-wrap";
+const DILEWATI = "input,textarea,select,[contenteditable],.foto-lb,.pad-box,.sheet,.modal,[role=dialog],.no-tarik,.bnav,.hscroll,.chips,.tbl-wrap,.sv,.sn,.qr-pager,.ig-ks-bg,.sb-track";
 
 let ind, y0 = 0, x0 = 0, tarik = 0, aktif = false, terkunci = false, sibuk = false;
 
@@ -23,7 +23,7 @@ let kepala = null, padAsli = 0, celahAsli = 0;
 function siapkan() {
   const s = isi(); kepala = null;
   if (!s) return;
-  const k = s.querySelector(".ht, .sub-h, .appbar");
+  const k = s.querySelector(".ht, .sub-h, .appbar, .ig-top, .qr-top, .kb-top");
   if (k && k.getBoundingClientRect().top < 40) {
     kepala = k; padAsli = parseFloat(getComputedStyle(k).paddingBottom) || 0;
     const isiAkhir = k.querySelector(".ht-sub") || k.querySelector(".ht-row") || k.lastElementChild;
