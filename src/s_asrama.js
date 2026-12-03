@@ -8,7 +8,7 @@ import { AbsenSelesai } from "./common.js";
 import { me } from "./common.js";
 import * as KH from "./s_khidmah.js";
 
-const waktuNow = () => { const h = new Date().getHours(); return h < 5 ? "tahajud" : h < 7 ? "subuh" : h < 8 ? "apel" : h < 11 ? "dhuha" : h < 15 ? "dzuhur" : h < 17 ? "ashar" : h < 19 ? "maghrib" : "isya"; };
+const waktuNow = () => { const h = L.wib().j; return h < 5 ? "tahajud" : h < 7 ? "subuh" : h < 8 ? "apel" : h < 11 ? "dhuha" : h < 15 ? "dzuhur" : h < 17 ? "ashar" : h < 19 ? "maghrib" : "isya"; };
 
 export function Motd({ tgl: t0, waktu: w0, ubah }) {
   useApp();

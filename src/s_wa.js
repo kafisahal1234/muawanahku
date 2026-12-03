@@ -77,7 +77,7 @@ export function KontakWali({ s }) {
 export function TombolKabarIzin({ i }) {
   const s = L.santriById(i.santri); if (!s || !me()) return null;
   if (!adaWa(s)) return html`<p class="small mt8">Nomor WA Bunda/Wali belum diisi, jadi kabar izin belum bisa dikirim lewat WhatsApp.</p>`;
-  const telat = i.status === "aktif" && new Date(i.kembali) < new Date();
+  const telat = L.terlambat(i);
   const teks = i.status !== "aktif" ? pesan.kembali(s, i) : telat ? pesan.telat(s, i) : pesan.izin(s, i);
   return html`<div class="mt12"><${Btn} kind=${telat ? "danger" : "outline"} icon="chat" onClick=${() => bukaWaWali(s.hpWali, teks)}>${i.status !== "aktif" ? "Kabari wali: sudah kembali" : telat ? "Tanyakan wali: belum kembali" : "Kabari wali tentang izin ini"}</${Btn}></div>`;
 }

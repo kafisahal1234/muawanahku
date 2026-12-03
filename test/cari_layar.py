@@ -27,7 +27,7 @@ async def main():
             await pg.screenshot(path=str(D / f"{u}_rincian3.png"))
             print(u, await pg.locator(".rs-pk").all_inner_texts())
             await pg.mouse.wheel(0, -4000); await pg.wait_for_timeout(300)
-            await pg.locator(".rs-hero .foto-btn").click(); await pg.wait_for_timeout(500)
+            await pg.locator(".pf-id .foto-btn").first.click(); await pg.wait_for_timeout(500)
             await pg.screenshot(path=str(D / f"{u}_fotobesar.png"))
             await c.close()
         print("ERR", errs); await b.close()

@@ -198,50 +198,23 @@ function tasksFor(st) {
   return out.slice(0, 3);
 }
 
-// tanggal hari ini + Hijriah (kalender Ummul Qura bawaan HP), mis. "Jumat, 17 Jumadilakhir 1448 H"
-function tglHijriah() {
-  // Kalender Hijriah Umm al-Qura untuk semua akun, selalu memakai tanggal WIB.
-  const now = new Date();
-  const hari = L.HARI_ID[L.parseYmd(L.today()).getDay()];
-  const locales = [
-    "id-ID-u-ca-islamic-umalqura",
-    "ar-SA-u-ca-islamic-umalqura-nu-latn",
-    "en-US-u-ca-islamic-umalqura"
-  ];
-  for (const locale of locales) {
-    try {
-      const fmt = new Intl.DateTimeFormat(locale, {
-        day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Jakarta"
-      });
-      // Jangan pernah menerima kalender Gregorian sebagai fallback.
-      if (fmt.resolvedOptions().calendar !== "islamic-umalqura") continue;
-      const parts = fmt.formatToParts(now);
-      const day = parts.find(p => p.type === "day")?.value;
-      const month = parts.find(p => p.type === "month")?.value;
-      const year = parts.find(p => p.type === "year")?.value;
-      if (day && month && year) return hari + ", " + day + " " + month + " " + year + " H";
-    } catch (e) {}
-  }
-  // Jika perangkat tidak menyediakan kalender Umm al-Qura, tampilkan pesan jujur
-  // daripada menampilkan bulan Masehi dengan tahun Hijriah.
-  return hari + ", Tanggal Hijriah tidak tersedia";
+// Tanggal Masehi + Hijriah hari ini — dihitung aplikasi sendiri (waktu.js) dari jam server WIB,
+// jadi semua akun & semua HP menampilkan tanggal yang sama. Awal bulan Hijriah dapat dikoreksi di Kalender.
+function TglHariIni() {
+  const T = L.today(), h = L.fmtHijriah(T);
+  return html`<div class="ht-tgl" aria-label=${L.fmtMasehi(T) + (h ? ", " + h : "")}><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="#F2C14E"/></svg>
+    <span class="ht-masehi">${L.fmtMasehi(T)}</span>${h ? html`<span class="ht-hijri">${h}</span>` : null}</div>`;
 }
 // ---------- kepala beranda (gaya aplikasi: header solid, kartu ringkasan menimpa header) ----------
 function HomeTop({ nama, sub, bell, foto, children, cls }) {
-  const [, setClock] = useState(0);
-  useEffect(() => {
-    const tick = () => setClock(Date.now());
-    const timer = setInterval(tick, 60000);
-    document.addEventListener("visibilitychange", tick);
-    return () => { clearInterval(timer); document.removeEventListener("visibilitychange", tick); };
-  }, []);
+  // tanggal & sesi diperbarui otomatis oleh jam global di main.js (ganti hari/jam → seluruh tampilan disegarkan)
   return html`<header class="ht"><div class="ht-row"><span class="ht-logo applogo"><img src=${APP_LOGO} alt="Logo MuawanahQu" /></span>
       <div class="ht-hi"><small>Assalamu'alaikum,</small><b>${nama}</b></div>
       <button class="ht-btn ab-btn" aria-label=${bell ? `Notifikasi, ${bell} baru` : "Notifikasi"} onClick=${() => nav.go("kotakNotif")}><${Icon} n="bell" s=${23} w=${2.2} />${bell ? html`<b>${bell}</b>` : null}</button>
 
       <button class="ht-foto" aria-label="Akun saya" onClick=${() => nav.setTab("akun")}><${FotoAv} src=${foto} nama=${nama} size=${42} /></button></div>
       ${sub ? html`<div class="ht-sub">${sub}</div>` : null}
-      <div class="ht-tgl"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="#F2C14E"/></svg>${tglHijriah()}</div></header>
+      <${TglHariIni} /></header>
     <section class=${"hc" + (cls ? " " + cls : "")}>${children}</section>`;
 }
 const newPeng = () => all("pengumuman").filter(p => Date.now() - p.ts < 7 * 864e5).length;
@@ -271,34 +244,6 @@ function InfoLibur() {
   if (!baris.length) return null;
   return html`<div class="info-libur">${baris.slice(0, 3).map(([k, l]) => html`<div class="il-row"><span class="il-ic"><${Icon} n="calendar" s=${17} /></span><span class="il-t"><small>${k} · ${l.nama}</small><b>${teks(l)}</b></span></div>`)}</div>`;
 }
-// Aktivitas terbaru di Beranda: hanya menampilkan catatan yang benar-benar tersimpan dan lulus.
-function KabarAktivitas({ santriId } = {}) {
-  const st = santriId ? null : me();
-  // Gunakan satu sumber otorisasi yang sama dengan modul lain; jangan menyusun ulang hak akses di Beranda.
-  const santri = santriId ? [L.santriById(santriId)].filter(Boolean) : (st ? L.santriScope(st) : []);
-  const idTerlihat = new Set(santri.map(s => s.id));
-  const namaSantri = id => (santri.find(s => s.id === id) || {}).nama || "Santri";
-  const setoran = all("setoran").filter(r => idTerlihat.has(r.santri) && r.lulus === true && ["ziyadah", "murojaah", "tasmi", "manzil"].includes(r.jenis))
-    .map(r => {
-      const waktu = Number(r.ts) || new Date((r.tanggal || L.today()) + "T12:00:00").getTime();
-      const judul = r.jenis === "tasmi" ? `Lulus tasmi' Juz ${r.juz}` : r.jenis === "ziyadah" ? "Setoran ziyadah berhasil" : r.jenis === "murojaah" ? "Murojaah selesai" : "Manzil dinyatakan lulus";
-      const detail = r.jenis === "ziyadah" ? `${r.baris || 0} baris · Juz ${r.juz}` : r.jenis === "murojaah" ? `Juz ${r.juz} · halaman ${r.halDari || 1}–${r.halSampai || "?"}` : `Juz ${r.juz} · ${r.penguji ? "Penguji " + r.penguji : "Tahfidz"}`;
-      return { id: r.id, nama: namaSantri(r.santri), judul, detail, waktu, ikon: r.jenis === "tasmi" ? "award" : "bookopen", warna: r.jenis === "tasmi" ? "emas" : "hijau", sid: r.santri };
-    });
-  const pengumuman = all("pengumuman").filter(p => p.judul && p.ts && Date.now() - Number(p.ts) < 30 * 864e5).map(p => ({
-    id: "p-" + p.id, nama: "Informasi pondok", judul: p.judul, detail: "Pengumuman resmi", waktu: Number(p.ts), ikon: "megaphone", warna: "biru", pengumuman: true
-  }));
-  const items = [...setoran, ...pengumuman].sort((a, b) => b.waktu - a.waktu).slice(0, 5);
-  return html`<section class="ak-card" aria-label="Kabar dan aktivitas terbaru">
-    <header class="ak-head"><span><small>KABAR PESANTREN</small><b>Aktivitas terbaru</b></span><span class="ak-live"><i></i>Terbarui</span></header>
-    ${items.length ? html`<div class="ak-list">${items.map(x => html`<button type="button" class="ak-item" onClick=${() => x.pengumuman ? nav.go("pengumuman") : santriId ? nav.go("waliAnanda") : nav.go("santri", { sid: x.sid })}>
-      <span class=${"ak-ic " + x.warna}><${Icon} n=${x.ikon} s=${19} /></span>
-      <span class="ak-copy"><b>${x.judul}</b><small>${x.nama} · ${x.detail}</small><em>${L.fmtTgl(L.ymd(new Date(x.waktu))) + " · " + L.fmtJam(x.waktu)}</em></span>
-      <${Icon} n="right" s=${17} c="#9AB0A5" />
-    </button>` )}</div>` : html`<div class="ak-empty"><${Icon} n="bookopen" s=${22} /><span><b>Aktivitas pesantren akan tampil di sini</b><small>Kabar muncul otomatis setelah setoran dinyatakan lulus atau pengumuman diterbitkan.</small></span></div>`}
-  </section>`;
-}
-
 /* Kabar Pondok: kabar resmi dan momen positif untuk seluruh akun terdaftar. */
 function KabarPondok() {
   const [pilih, setPilih] = useState(null), [semua, setSemua] = useState(false), [kategoriAktif, setKategoriAktif] = useState("semua"), [batasArsip, setBatasArsip] = useState(20);
@@ -309,8 +254,6 @@ function KabarPondok() {
 
   all("setoran").filter(r => r.jenis === "tasmi" && r.lulus === true && byId.has(r.santri)).forEach(r => {
     const s = byId.get(r.santri), waktu = Number(r.ts) || new Date((r.tanggal || T) + "T12:00:00").getTime();
-    // Satu catatan Tasmi' percobaan yang tampil pada kartu lama tidak dipublikasikan ke Kabar Pondok.
-    if (String(s.nama || "").trim().toLowerCase() === "affan abdillah" && L.ymd(new Date(waktu)) === "2026-11-23") return;
     const h = L.hafalan(s), asrama = L.asramaAman(s.asrama), halaqah = (L.HALAQAH || []).find(x => x.id === s.halaqah);
     items.push({ id: "tasmi-" + r.id, tipe: "tasmi", label: "TASMI' LULUS", judul: "MasyaAllah! " + s.nama + " menyelesaikan Tasmi'",
       nama: s.nama, isi: s.nama + " telah menyelesaikan Tasmi' Juz " + (r.juz || "—") + " dan dinyatakan lulus. Mari ikut mendoakan agar Allah menjaga hafalannya.",
@@ -321,11 +264,11 @@ function KabarPondok() {
   });
 
   // Pencapaian selesai satu juz: hanya saat ziyadah lulus mencapai seluruh halaman juz.
-  all("setoran").filter(r => r.jenis === "ziyadah" && r.lulus === true && r.juz && Number(r.sesudah) >= L.juzPages(r.juz) && Number(r.sebelum) < L.juzPages(r.juz) && byId.has(r.santri)).forEach(r => {
+  all("setoran").filter(r => r.jenis === "ziyadah" && r.lulus === true && r.juz && Number(r.sesudah) >= L.juzLines(r.juz) && Number(r.sebelum) < L.juzLines(r.juz) && byId.has(r.santri)).forEach(r => {
     const s = byId.get(r.santri), waktu = Number(r.ts) || new Date((r.tanggal || T) + "T12:00:00").getTime(), h = L.hafalan(s);
     const a = L.asramaAman(s.asrama), q = (L.HALAQAH || []).find(x => x.id === s.halaqah);
-    items.push({ id: "khatam-" + r.id, tipe: "khatam", label: "SELESAI JUZ", judul: "Alhamdulillah! " + s.nama + " menyelesakan hafalan Juz " + r.juz,
-      nama: s.nama, isi: s.nama + " telah menyelesakan seluruh target hafalan Juz " + r.juz + ". Semoga Allah memudahkan untuk menjaga hafalannya dan melanjutkan Tasmi'.",
+    items.push({ id: "khatam-" + r.id, tipe: "khatam", label: "SELESAI JUZ", judul: "Alhamdulillah! " + s.nama + " menyelesaikan hafalan Juz " + r.juz,
+      nama: s.nama, isi: s.nama + " telah menyelesaikan seluruh target hafalan Juz " + r.juz + ". Semoga Allah memudahkan untuk menjaga hafalannya dan melanjutkan Tasmi'.",
       detail: "Hafalan Juz " + r.juz + " selesai - siap melanjutkan Tasmi'", waktu, foto: fotoAnggota("santri", s.id), sid: s.id,
       kelas: s.kelas || "-", asrama: a.nama, halaqah: q ? q.nama : "Belum tercatat", juz: r.juz, totalHafalan: L.fmtJumlah(h) });
   });
@@ -404,7 +347,7 @@ function KabarPondok() {
       html`<div class="kp-empty"><span><${Icon} n="megaphone" s=${24} /></span><b>Belum ada kabar pada kategori ini</b><small>Pilih kategori lain untuk melihat kabar pondok.</small></div>`}
     ${semua ? html`<${Sheet} open=${true} title="Semua Kabar Pondok" onClose=${() => setSemua(false)}><div class="kp-filter-track kp-filter-archive" role="group" aria-label="Filter arsip kabar">${kategoriBerita.map(k => html`<button type="button" class=${"kp-filter" + (kategoriAktif === k.id ? " active" : "")} aria-pressed=${kategoriAktif === k.id} onClick=${() => { setKategoriAktif(k.id); setBatasArsip(20); }}>${k.label}<span>${k.jumlah}</span></button>`)}</div><div class="kp-all-list">${hasil.length ? hasil.slice(0, batasArsip).map(x => html`<button type="button" class="kp-all-row" onClick=${() => buka(x)}><span class="kp-all-ic"><${Icon} n=${x.tipe === "tasmi" ? "award" : x.tipe === "milad" ? "gift" : "megaphone"} s=${20} /></span><span><b>${x.judul}</b><small>${x.nama || "Informasi pondok"} · ${x.waktu ? L.fmtTgl(L.ymd(new Date(x.waktu))) : ""}</small></span><${Icon} n="right" s=${17} /></button>`) : html`<div class="kp-empty">Belum ada kabar pada kategori ini.</div>`}${hasil.length > batasArsip ? html`<button type="button" class="kp-more" onClick=${() => setBatasArsip(n => n + 20)}>Muat 20 kabar berikutnya</button>` : null}</div></${Sheet}>` : null}
     ${pilih ? createPortal(html`<article class="kp-article" role="dialog" aria-modal="true" aria-label=${pilih.judul}>
-      <header class="kp-article-top"><button type="button" class="kp-back" onClick=${() => setPilih(null)} aria-label="Kembali ke Kabar Pondok"><${Icon} n="left" s=${23} /></button><b>MUAWANAHKU <span>· KABAR PONDOK</span></b><span class="kp-article-mark"><${Icon} n="bookmark" s=${20} /></span></header>
+      <header class="kp-article-top"><button type="button" class="kp-back" onClick=${() => setPilih(null)} aria-label="Kembali ke Kabar Pondok"><${Icon} n="left" s=${23} /></button><b>MUAWANAHQU <span>· KABAR PONDOK</span></b><span class="kp-article-mark"><${Icon} n="bookmark" s=${20} /></span></header>
       <div class="kp-article-scroll">
         <div class="kp-article-meta"><b>${pilih.tipe === "tasmi" || pilih.tipe === "khatam" ? "PRESTASI TAHFIDZ" : pilih.tipe === "milad" ? "KELUARGA BESAR" : pilih.tipe === "pengingat" ? "PENGINGAT IBADAH" : "INFORMASI PONDOK"}</b><span>${tanggal}${pilih.waktu ? " · " + L.fmtJam(pilih.waktu) + " WIB" : ""}</span></div>
         <h1>${pilih.judul}</h1>
@@ -424,7 +367,7 @@ function KabarPondok() {
             <div><small>Nama santri</small><b>${pilih.nama}</b></div><div><small>Kelas</small><b>${pilih.kelas}</b></div>
             <div><small>Asrama</small><b>${pilih.asrama}</b></div><div><small>Halaqah</small><b>${pilih.halaqah}</b></div>
             <div><small>Juz yang diselesaikan</small><b>Juz ${pilih.juz}</b></div><div><small>Total hafalan saat ini</small><b>${pilih.totalHafalan}</b></div>
-          </div><p class="kp-prayer">Ø¨Ø§Ø±Ù Ø§ÙÙÙ ÙÙ Ø­ÙØ¸Ù ÙØ²Ø§Ø¯Ù Ø¹ÙÙØ§Ù ÙØ¹ÙÙØ§Ù</p><p>Semoga Allah memberkahi hafalannya dan memudahkan untuk melanjukan Tasmi. </p>` : null}          ${pilih.tipe === "milad" ? html`<h2>Doa dan harapan</h2><p>Semoga Allah memberikan umur yang berkah, kesehatan, kelapangan rezeki, dan kekuatan untuk terus berkhidmah dalam kebaikan.</p><div class="kp-facts"><div><small>Nama</small><b>${pilih.nama}</b></div><div><small>Keterangan</small><b>${pilih.detail}</b></div>${pilih.kelas ? html`<div><small>Kelas</small><b>${pilih.kelas}</b></div>` : null}${pilih.asrama ? html`<div><small>Asrama/Jabatan</small><b>${pilih.asrama}</b></div>` : null}</div>` : null}
+          </div><p class="kp-prayer">بارك الله في حفظه وزاده علماً وعملاً</p><p>Semoga Allah memberkahi hafalannya dan memudahkan untuk melanjutkan Tasmi'.</p>` : null}          ${pilih.tipe === "milad" ? html`<h2>Doa dan harapan</h2><p>Semoga Allah memberikan umur yang berkah, kesehatan, kelapangan rezeki, dan kekuatan untuk terus berkhidmah dalam kebaikan.</p><div class="kp-facts"><div><small>Nama</small><b>${pilih.nama}</b></div><div><small>Keterangan</small><b>${pilih.detail}</b></div>${pilih.kelas ? html`<div><small>Kelas</small><b>${pilih.kelas}</b></div>` : null}${pilih.asrama ? html`<div><small>Asrama/Jabatan</small><b>${pilih.asrama}</b></div>` : null}</div>` : null}
           
           ${pilih.link ? html`<a class="kp-link" href=${pilih.link} target="_blank" rel="noopener noreferrer">Buka tautan informasi <${Icon} n="external" s=${16} /></a>` : null}
           ${pilih.pengumuman ? html`<button type="button" class="kp-link" onClick=${() => { setPilih(null); nav.go("pengumuman"); }}>Buka menu pengumuman <${Icon} n="right" s=${16} /></button>` : null}

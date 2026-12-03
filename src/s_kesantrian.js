@@ -53,13 +53,13 @@ export function SuratIzin({ edit }) {
   useApp();
   const ed = edit ? get("izin", edit) : null;
   const p = ed ? L.pondokOfSantri(L.santriAman(ed.santri)) : pondokSaya(), list = L.santriList().filter(s => L.pondokOfSantri(s) === p);
-  const now = new Date(), back = new Date(now.getTime() + 2 * 864e5); back.setHours(17, 0, 0, 0);
+  const now = L.sekarangWib(), back = new Date(now.getTime() + 2 * 864e5); back.setHours(17, 0, 0, 0);
   const [f, setF] = useState(() => ed ? { santri: ed.santri, jenis: ed.jenis, alasan: ed.alasan || "", keluar: local(new Date(ed.keluar)), kembali: local(new Date(ed.kembali)), penjemput: ed.penjemput || "" }
     : { santri: "", jenis: "Perpulangan", alasan: "", keluar: local(now), kembali: local(back), penjemput: "" });
   const set = (k, v) => setF(x => {
     const n = { ...x, [k]: v };
     if (k === "santri" && !x.penjemput && v) { const s = L.santriById(v); if (s && s.ayah && n.jenis !== "Keluar") n.penjemput = `Bapak ${s.ayah} (ayah)`; }
-    if (k === "jenis" && v === "Keluar") { const t = new Date(); t.setHours(t.getHours() + 3, 0, 0, 0); n.kembali = local(t); if (/\((ayah|ibu)\)$/.test(x.penjemput)) n.penjemput = ""; }
+    if (k === "jenis" && v === "Keluar") { const t = L.sekarangWib(); t.setHours(t.getHours() + 3, 0, 0, 0); n.kembali = local(t); if (/\((ayah|ibu)\)$/.test(x.penjemput)) n.penjemput = ""; }
     return n; });
   const sw = f.santri ? L.santriAman(f.santri) : null;
   const [ask, setAsk] = useState(false);
@@ -105,12 +105,12 @@ export function CatatKembali() {
   useApp();
   const p = pondokSaya(), iz = L.izinAktif().filter(i => inPondok(p, i.santri)).sort((a, b) => new Date(a.kembali) - new Date(b.kembali));
   const [sel, setSel] = useState(null);
-  const done = async () => { const i = sel; setSel(null); const telat = L.terlambat(i); if (await put("izin", i.id, { ...i, status: "kembali", kembaliAktual: new Date().toISOString(), telat })) toast(telat ? "Tercatat kembali, terlambat" : "Tercatat sudah kembali", telat ? "err" : "ok"); };
+  const done = async () => { const i = sel; setSel(null); const telat = L.terlambat(i); if (await put("izin", i.id, { ...i, status: "kembali", kembaliAktual: new Date(L.kini()).toISOString(), telat })) toast(telat ? "Tercatat kembali, terlambat" : "Tercatat sudah kembali", telat ? "err" : "ok"); };
   return html`<${SubHeader} title="Catat Kembali" sub=${`Pondok ${p} · ${iz.length} santri sedang izin`} />
     <div class="wrap"><${Card}>${iz.length ? html`<div class="list">${iz.map(i => { const s = L.santriAman(i.santri); return html`<div class="row"><span class=${"av " + (L.terlambat(i) ? "red" : "gold")}>${L.initials(s.nama)}</span>
       <span class="row-t"><b>${s.nama}</b><small>${i.jenis} · kembali ${L.fmtDT(i.kembali)}${L.terlambat(i) ? " · terlambat" : ""}</small></span><${Btn} kind="ghost" full=${false} onClick=${() => setSel(i)}>Sudah kembali</${Btn}></div>`; })}</div>`
       : html`<${Empty} t="Tidak ada santri yang sedang izin." icon="check" />`}</${Card}>
-    <${Confirm} open=${!!sel} title="Catat sudah kembali?" text=${sel ? `${L.santriAman(sel.santri).nama} kembali sekarang (${L.fmtDT(new Date().toISOString())}).` : ""} yes="Catat" onYes=${done} onNo=${() => setSel(null)} /></div>`;
+    <${Confirm} open=${!!sel} title="Catat sudah kembali?" text=${sel ? `${L.santriAman(sel.santri).nama} kembali sekarang (${L.fmtDT(new Date(L.kini()).toISOString())}).` : ""} yes="Catat" onYes=${done} onNo=${() => setSel(null)} /></div>`;
 }
 
 function SigPad({ value, onChange, label }) {
@@ -162,7 +162,7 @@ Jawab JSON: {"kronologi":"","pelanggaran_id":null}` });
       // status skorsing otomatis (muncul di daftar izin, Catat Kembali, dan akun wali); ikut diperbarui/dihapus saat BAP dikoreksi
       const lama = all("izin").filter(i => i.bap === id);
       if (jt === "skorsing") {
-        const s0 = L.santriAman(f.santri), mulai = L.parseYmd(tindakan.mulai); const jamNow = new Date(); mulai.setHours(jamNow.getHours(), jamNow.getMinutes(), 0, 0);
+        const s0 = L.santriAman(f.santri), mulai = L.parseYmd(tindakan.mulai); const jamNow = L.sekarangWib(); mulai.setHours(jamNow.getHours(), jamNow.getMinutes(), 0, 0);
         const iz = { santri: f.santri, jenis: "Skorsing", alasan: `Skorsing ${hari} hari · ${pel.nama}`, keluar: mulai.toISOString(), kembali: selesaiSkorsing({ ...rec, id }).toISOString(), penjemput: s0.ayah ? `Bapak ${s0.ayah} (ayah)` : "Wali santri", bap: id };
         if (lama.length) await put("izin", lama[0].id, { ...lama[0], ...iz });
         else await put("izin", uid("i"), { ...iz, status: "aktif", oleh: me().id, ts: now + 1 });
