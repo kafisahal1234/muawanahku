@@ -275,12 +275,12 @@ async function kecilkanFoto(file) {
 }
 const PilihFoto = ({ onPilih, children, cls }) => html`<label class=${cls}>${children}<input type="file" accept="image/*" hidden onChange=${async e => { const f = e.target.files && e.target.files[0]; e.target.value = ""; if (!f) return;
   if (!/^image\//.test(f.type)) return toast("Untuk sekarang story hanya foto.", "err"); try { onPilih(await kecilkanFoto(f)); } catch (er) { toast(er.message, "err"); } }} /></label>`;
-export function StoryBar() {
+export function StoryBar({ ig } = {}) {
   const staf = nav.user && nav.user.kind === "staff", g = grupStory(), saya = pelaku(), punyaSaya = g.find(x => x.oleh === saya);
   if (!staf && !g.length) return null;
   const mulai = oleh => nav.go("story", { oleh });
-  return html`<section class="sb" aria-label="Story Pondok">
-    <header class="sb-h"><b>Story Pondok</b><small>${g.length ? "24 jam terakhir" : "Bagikan foto kegiatan hari ini"}</small></header>
+  return html`<section class=${"sb" + (ig ? " sb-ig" : "")} aria-label="Story Pondok">
+    ${ig ? null : html`<header class="sb-h"><b>Story Pondok</b><small>${g.length ? "24 jam terakhir" : "Bagikan foto kegiatan hari ini"}</small></header>`}
     <div class="sb-track">
       ${staf ? (punyaSaya ? html`<button type="button" class="sb-it" onClick=${() => mulai(saya)}><span class="sb-ring"><${FotoAv} src=${infoPelaku(saya).foto} nama=${infoPelaku(saya).nama} size=${60} /></span><small>Story Anda</small></button>
           <${PilihFoto} cls="sb-it sb-tambah" onPilih=${d => { draftFoto = d; nav.go("storyBaru"); }}><span class="sb-ring kosong"><${Icon} n="plus" s=${26} w=${2.6} /></span><small>Tambah</small></${PilihFoto}>`
@@ -336,5 +336,43 @@ export function StoryLihat({ oleh }) {
       : html`<span class="sv-ajak">Beri Barakallah untuk ${p.nama}</span><button type="button" class=${"sv-suka" + (lk && lk.suka ? " on" : "")} aria-pressed=${!!(lk && lk.suka)} aria-label="Barakallah" onClick=${suka}><${Icon} n="heart" s=${28} w=${2} /></button>`}</footer>
     ${penonton ? html`<${Sheet} open=${true} title=${`Dilihat ${lihat.length} orang`} onClose=${() => setPenonton(false)}><div class="kb-likers">${lihat.sort((a, b) => (b.suka ? 1 : 0) - (a.suka ? 1 : 0) || b.ts - a.ts).map(v => { const q = infoPelaku(v.oleh); return html`<div class="kb-liker"><${FotoAv} src=${q.foto} nama=${q.nama} size=${40} /><span><b>${q.nama}</b><small>${q.peran} · ${waktuRelatif(v.ts)}</small></span>${v.suka ? html`<${Icon} n="heart" s=${16} c="#E0245E" />` : null}</div>`; })}${!lihat.length ? html`<p class="small">Belum ada yang melihat.</p>` : null}</div></${Sheet}>` : null}
     <${Confirm} open=${hapus} danger title="Hapus story ini?" text="Story akan hilang dari semua akun." yes="Hapus" onYes=${async () => { setHapus(false); await del("story", x.id); toast("Story dihapus"); if (grup.l.length > 1) setI(Math.max(0, i - 1)); }} onNo=${() => setHapus(false)} />
+  </div>`;
+}
+
+
+// ======================= TAB KABAR — gaya Instagram (v5.22) =======================
+// Kepala (judul + tombol unggah story untuk ustadz), baris Story, lalu linimasa posting penuh lebar.
+function PostIG({ x, onBagi, onSuka }) {
+  const r = reaksiKabar(x.id), saya = r.some(y => y.oleh === pelaku()), k = komenKabar(x.id), [hati, setHati] = useState(false), ketuk = useRef(0);
+  const buka = () => nav.go("kabar", { id: x.id }), komen = () => nav.go("kabar", { id: x.id, komen: true });
+  const sukai = async () => { if (!saya) { setHati(true); setTimeout(() => setHati(false), 750); } await toggleBarakallah(x.id); };
+  const dua = () => { const n = Date.now(); if (n - ketuk.current < 320) { ketuk.current = 0; if (!saya) sukai(); else { setHati(true); setTimeout(() => setHati(false), 750); } } else { ketuk.current = n; setTimeout(() => { if (ketuk.current === n) buka(); }, 330); } };
+  const nama = saya ? "Anda" : r[0] ? infoPelaku(r[0].oleh).nama : "";
+  return html`<article class="ig-post">
+    <header class="ig-h"><span class="ig-av"><img src=${APP_LOGO} alt="" /></span><span class="ig-nm"><b>muawanah.official</b><small>${x.rubrik}</small></span><span class="ig-wkt">${waktuRelatif(x.waktu)}</span></header>
+    <div class="ig-media" onClick=${dua} role="button" aria-label=${"Buka: " + x.judul}><${Poster} x=${x} />${hati ? html`<span class="ig-hati" aria-hidden="true"><${Icon} n="heart" s=${96} w=${1.5} /></span>` : null}</div>
+    <div class="ig-aksi">
+      <button type="button" class=${"ig-ib" + (saya ? " on" : "")} aria-pressed=${saya} aria-label="Barakallah" onClick=${sukai}><${Icon} n="heart" s=${26} w=${2} /></button>
+      <button type="button" class="ig-ib" aria-label="Komentar" onClick=${komen}><${Icon} n="chat" s=${25} w=${2} /></button>
+      <button type="button" class="ig-ib" aria-label="Bagikan" onClick=${() => onBagi(x)}><${Icon} n="send" s=${24} w=${2} /></button>
+    </div>
+    ${r.length ? html`<button type="button" class="ig-likes" onClick=${() => onSuka(x.id)}>${r.length > 1 ? html`Disukai <b>${nama}</b> dan <b>${r.length - 1} lainnya</b>` : html`Disukai <b>${nama}</b>`}</button>` : null}
+    <p class="ig-cap" onClick=${buka}><b>muawanah.official</b> ${x.judul}. <span class="ig-isi">${x.isi}</span></p>
+    ${k.length ? html`<button type="button" class="ig-komen" onClick=${komen}>Lihat semua ${k.length} komentar</button>` : html`<button type="button" class="ig-komen" onClick=${komen}>Tambahkan komentar…</button>`}
+  </article>`;
+}
+export function KabarTab() {
+  useApp();
+  const l = kabarItems(), [n, setN] = useState(8), [bagi, setBagi] = useState(null), [suka, setSuka] = useState(null), ujung = useRef(null);
+  useEffect(() => { const el = ujung.current; if (!el || !("IntersectionObserver" in window)) return; const o = new IntersectionObserver(e => { if (e[0].isIntersecting) setN(v => v + 6); }, { rootMargin: "600px" }); o.observe(el); return () => o.disconnect(); }, [l.length]);
+  return html`<div class="ig">
+    <header class="ig-top"><b>Kabar Pondok</b><span class="ig-top-r">${nav.user && nav.user.kind === "staff" ? html`<button type="button" class="ig-ib" aria-label="Buat story" onClick=${() => { const i = document.querySelector(".sb-tambah input"); i ? i.click() : null; }}><${Icon} n="plus" s=${26} w=${2.2} /></button>` : null}
+      <button type="button" class="ig-ib" aria-label="Notifikasi" onClick=${() => nav.go("kotakNotif")}><${Icon} n="heart" s=${25} w=${2} /></button></span></header>
+    <${StoryBar} ig=${true} />
+    <div class="ig-feed">${l.length ? l.slice(0, n).map(x => html`<${PostIG} key=${x.id} x=${x} onBagi=${setBagi} onSuka=${setSuka} />`)
+      : html`<div class="kb-kosong-sec"><${Icon} n="kabar" s=${22} /><span><b>Belum ada kabar</b><small>Tasmi', selesai juz, milad, dan pengumuman tampil di sini.</small></span></div>`}
+      ${l.length > n ? html`<div ref=${ujung} class="ig-muat">Memuat…</div>` : l.length ? html`<p class="ig-habis">Anda sudah melihat semua kabar 2 bulan terakhir</p>` : null}</div>
+    <${BagikanSheet} x=${bagi} onClose=${() => setBagi(null)} />
+    ${suka ? html`<${DaftarSuka} id=${suka} onClose=${() => setSuka(null)} />` : null}
   </div>`;
 }

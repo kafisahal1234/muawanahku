@@ -25,7 +25,7 @@ import { temaSaatIni, setTema, BAHASA, bahasa, setBahasa } from "./i18n.js";
 import { aiAda } from "./ai.js";
 import { TahsinCard, JalurIqra } from "./s_tahsin.js";
 import { KartuLaporan } from "./s_laporan.js";
-import { SholatHeader } from "./s_sholat.js";
+import { SholatHeader, KartuSholat } from "./s_sholat.js";
 import { KabarPondok, StoryBar } from "./kabar.js";
 import { AjakNotif, statusPush, kotakBelum, mulaiKotak } from "./notif.js";
 import { bolehLaporan, belumDibaca } from "./laporan.js";
@@ -106,6 +106,7 @@ function tilesFor(st) {
   const r = st.roles, t = [], add = (icon, label, color, go, badge) => { if (!t.find(x => x.label === label)) t.push({ icon, label, color, go, badge }); };
   const a = L.asramaOf(st.id), hq = L.halaqahOf(st.id);
   add("clock", "Jadwal Sholat", "teal", () => nav.go("sholat"));
+  if (hq || (st.ajar || []).length) add("calendar", "Jadwal Mengajar", "blue", () => nav.go("jadwalSaya"));
   if (r.includes("yayasan") && !r.includes("mudir")) {
     add("bookopen", "Tahfidz", "emerald", () => nav.go("yyTahfidz")); add("calendar", "Kurikulum", "orange", () => nav.go("yyKurikulum"));
     add("shield", "Kesantrian", "coral", () => nav.go("yyKesantrian")); add("users", "Ustadz & Guru", "blue", () => nav.go("yySdm"));
@@ -207,6 +208,7 @@ function TglHariIni() {
     <span class="ht-masehi">${L.fmtMasehi(T)}</span>${h ? html`<span class="ht-hijri">${h}</span>` : null}</div>`;
 }
 // ---------- kepala beranda (gaya aplikasi: header solid, kartu ringkasan menimpa header) ----------
+function TglHeader() { const T = L.today(), h = L.fmtHijriah(T); return html`<p class="ht-tgl2">${L.fmtMasehi(T)}${h ? html`<i>•</i><b>${h}</b>` : null}</p>`; }
 function HomeTop({ nama, sub, bell, foto, children, cls }) {
   // tanggal & sesi diperbarui otomatis oleh jam global di main.js (ganti hari/jam → seluruh tampilan disegarkan)
   return html`<header class="ht"><div class="ht-row"><span class="ht-logo applogo"><img src=${APP_LOGO} alt="Logo MuawanahQu" /></span>
@@ -215,9 +217,8 @@ function HomeTop({ nama, sub, bell, foto, children, cls }) {
 
       <button class="ht-foto" aria-label="Akun saya" onClick=${() => nav.setTab("akun")}><${FotoAv} src=${foto} nama=${nama} size=${42} /></button></div>
       ${sub ? html`<div class="ht-sub">${sub}</div>` : null}
-      <${SholatHeader} />
-      <svg class="ht-kubah" viewBox="0 0 400 58" preserveAspectRatio="none" aria-hidden="true"><path d="M0 58V48H62C62 38 76 33 90 27C104 33 118 38 118 48H123V24L126 15L129 24V48H140V40C140 21 171 11 200 4C229 11 260 21 260 40V48H271V24L274 15L277 24V48H282C282 38 296 33 310 27C324 33 338 38 338 48H400V58Z"/></svg></header>
-    <section class=${"hc" + (cls ? " " + cls : "")}>${children}</section>`;
+      <${TglHeader} />
+      <section class=${"hc hc-dalam" + (cls ? " " + cls : "")}>${children}</section></header>`;
 }
 const newPeng = () => all("pengumuman").filter(p => Date.now() - p.ts < 7 * 864e5).length;
 
@@ -242,7 +243,9 @@ function InfoMilad() {
 }
 function InfoLibur() {
   const T = L.today(), B = L.addDays(T, 1), teks = l => (l.jenis === "atur" ? L.teksLiburSebagian(l) : l.jenis === "kbm" ? "KBM mapel libur" : l.jenis === "nasional" || l.jenis === "cuti" ? "Libur nasional" : "Semua kegiatan libur");
-  const baris = [...L.liburPada(T).map(l => ["Hari ini", l]), ...L.liburPada(B).map(l => ["Besok", l])];
+  // libur yang sama (rentang beberapa hari) cukup satu baris: "Hari ini & besok"
+  const hi = L.liburPada(T), be = L.liburPada(B), kunci = l => l.id || (l.nama + "|" + teks(l)), kHi = new Set(hi.map(kunci));
+  const baris = [...hi.map(l => [be.some(b => kunci(b) === kunci(l)) ? "Hari ini & besok" : "Hari ini", l]), ...be.filter(l => !kHi.has(kunci(l))).map(l => ["Besok", l])];
   if (!baris.length) return null;
   return html`<div class="info-libur">${baris.slice(0, 3).map(([k, l]) => html`<div class="il-row"><span class="il-ic"><${Icon} n="calendar" s=${17} /></span><span class="il-t"><small>${k} · ${l.nama}</small><b>${teks(l)}</b></span></div>`)}</div>`;
 }
@@ -250,7 +253,7 @@ function InfoLibur() {
 const MENU_UTAMA_MAKS = 7, kunciMenu = () => "mq:menu-utama:" + ((nav.user && nav.user.id) || "akun");
 const bacaMenuUtama = () => { try { const v = JSON.parse(localStorage.getItem(kunciMenu()) || "null"); return Array.isArray(v) ? v : null; } catch (e) { return null; } };
 const simpanMenuUtama = l => { try { localStorage.setItem(kunciMenu(), JSON.stringify(l)); } catch (e) { } };
-const TAB_MENU = { Tim: "tim", Kalender: "kalender", "Daftar Akun": "daftarAkun", "Data Master": "dataMaster" };
+const TAB_MENU = { "Jadwal Mengajar": "jadwal", Tim: "tim", Kalender: "kalender", "Daftar Akun": "daftarAkun", "Data Master": "dataMaster" };
 export function menuBeranda(st) {
   const diNav = new Set(tabStaf(st).map(x => x[0])), semua = tilesFor(st).filter(t => !diNav.has(TAB_MENU[t.label]));
   if (semua.length <= MENU_UTAMA_MAKS + 1) return { semua, utama: semua, lain: [] };
@@ -264,19 +267,17 @@ export function Beranda() {
   const tasks = tasksFor(st);
   const strip = tasks[0] ? { t: tasks[0][0], s: tasks[0][1], go: tasks[0][3], ic: "bap", w: tasks[0][2] === "coral" ? "coral" : "gold" } : null;
   return html`<${HomeTop} nama=${st.pendek || st.nama} bell=${(mulaiKotak(), kotakBelum() || newPeng())} foto=${fotoUser(nav.user)}>
-      <div class="sum"><${Summary} st=${st} /></div></${HomeTop}>
+      <${KartuSholat} /></${HomeTop}>
     <div class="wrap">
     <${KartuLaporan} />
     <${Card} title="Menu" right=${m.lain.length ? html`<button type="button" class="home-menu-more" onClick=${() => nav.go("semuaMenu", { atur: true })}><${Icon} n="sliders" s=${14} /> Atur</button>` : null}><div class="tiles">
       ${m.utama.map(t => html`<${Tile} icon=${t.icon} label=${t.label} color=${t.color} badge=${t.badge} onClick=${t.go} />`)}
       ${m.lain.length ? html`<${Tile} icon="dots" label="Lainnya" color="slate" badge=${badgeLain || null} onClick=${() => nav.go("semuaMenu")} />` : null}</div></${Card}>
-    <${StoryBar} />
     <${InfoLibur} />
     <${AjakNotif} />
     ${strip ? html`<button class="strip" onClick=${strip.go}><span class="strip-ic" style=${`background:${WARNA[strip.w][2]}`}><${Ikon} n=${strip.ic} warna=${strip.w} s=${28} /></span><span class="strip-t"><b>${strip.t}</b><small>${strip.s}</small></span><span class="strip-go">Lihat <${Icon} n="right" s=${16} w=${2.4} /></span></button>` : null}
     ${tasks.length > 1 ? html`<${Card} title="Perlu diperhatikan"><div class="list">${tasks.slice(1).map(([t, s, c, go]) => html`<button class="row" onClick=${go}><span class="row-ic" style=${`background:${c === "coral" ? "#FDE7E3" : c === "gold" ? "#FDF0D3" : "#E6EEFC"};color:${c === "coral" ? "#B3261E" : c === "gold" ? "#8A5A00" : "#1F56B5"}`}><${Icon} n="alert" s=${18} /></span>
       <span class="row-t"><b style="white-space:normal">${t}</b><small>${s}</small></span><${Icon} n="right" s=${18} c="#9AB0A5" /></button>`)}</div></${Card}>` : null}
-    <${KabarPondok} />
     </div>`;
 }
 // Layar Semua Menu + Atur menu utama (maks. 7). Urutan menu selalu sama; yang dipilih hanya mana yang tampil di Beranda.

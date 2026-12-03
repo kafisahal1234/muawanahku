@@ -1305,3 +1305,72 @@ html[data-tema=gelap] .sn-ganti{color:#7FD3A8}
 .kb-post-komen{display:block;margin:2px 14px 0;padding:4px 0;border:0;background:none;color:#6A8175;font:inherit;font-size:13.5px;cursor:pointer;text-align:left}
 .kb-sec-feed .kb-more{margin-top:14px}
 html[data-tema=gelap] .kb-post-komen{color:#93A99C}
+/* ===== v5.22: kepala Beranda lonjong + kartu waktu sholat ===== */
+.ht-kubah,.hs2{display:none}
+.ht{padding-bottom:86px!important;border-radius:0 0 50% 50% / 0 0 46px 46px!important;overflow:hidden}
+.ht-tgl2{position:relative;z-index:1;margin:14px 2px 0;font-size:13.5px;font-weight:600;color:rgba(255,255,255,.86);display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.ht-tgl2 i{font-style:normal;opacity:.5}.ht-tgl2 b{color:#F2C14E;font-weight:700}
+.hc{margin-top:-66px!important;background:transparent!important;box-shadow:none!important;padding:0!important}
+.ks{display:grid;gap:10px;width:100%;text-align:left;border:0;cursor:pointer;font:inherit;color:#14261C;background:linear-gradient(160deg,#FFFFFF 0%,#F4FAF6 100%);border-radius:24px;padding:16px 18px 15px;box-shadow:0 14px 34px -18px rgba(8,64,42,.45),0 2px 6px rgba(8,64,42,.06)}
+.ks:active{transform:scale(.99)}
+.ks-atas{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.ks-lok{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:999px;background:#E8F3EC;color:#0B6B43;font-size:12.5px;font-weight:700}
+.ks-ket{display:inline-flex;align-items:center;gap:2px;font-size:12.5px;font-weight:700;color:#5E7A6B}
+.ks-utama{display:flex;flex-direction:column;gap:1px}
+.ks-utama small{font-size:13.5px;font-weight:700;color:#5E7A6B}
+.ks-utama b{font-size:40px;line-height:1.05;font-weight:800;letter-spacing:-.02em;color:#0A4F33;font-variant-numeric:tabular-nums}
+.ks-utama em{font-style:normal;font-size:14px;font-weight:700;margin-left:6px;color:#8AA597;letter-spacing:0}
+.ks-bar{display:block;height:8px;border-radius:8px;background:#E3EEE7;overflow:hidden}
+.ks-bar i{display:block;height:100%;width:100%;transform-origin:left;border-radius:8px;background:linear-gradient(90deg,#0E8A55,#F2C14E);transition:transform 1s linear}
+.ks-cd{position:absolute;right:18px;top:62px;font-size:13px;color:#5E7A6B;font-weight:600}
+.ks{position:relative}
+.ks-cd b{display:inline-block;padding:6px 11px;margin-right:4px;border-radius:999px;background:#F2C14E;color:#3E2703;font-size:17px;font-weight:800;font-variant-numeric:tabular-nums}
+.ks-bawah{display:flex;justify-content:space-between;font-size:12.5px;font-weight:600;color:#7C9488}
+html[data-tema=gelap] .ks{background:linear-gradient(160deg,#1B2C23,#16241D);color:#E3EDE7;box-shadow:0 14px 34px -18px #000}
+html[data-tema=gelap] .ks-lok{background:#22392D;color:#8FDDB3}
+html[data-tema=gelap] .ks-utama b{color:#E9F5EE}
+html[data-tema=gelap] .ks-utama small,html[data-tema=gelap] .ks-ket,html[data-tema=gelap] .ks-cd,html[data-tema=gelap] .ks-bawah{color:#93A99C}
+html[data-tema=gelap] .ks-bar{background:#2A3C32}
+.ht{padding-bottom:44px!important;border-radius:0 0 50% 50% / 0 0 40px 40px!important}
+.hc.hc-dalam{position:relative;z-index:2;margin:16px 0 0!important}
+.ht-tgl2{margin-top:12px}
+/* ===== v5.22: tab Kabar gaya Instagram ===== */
+.ig{min-height:100vh;background:#fff;color:#111;padding-bottom:96px}
+.ig-top{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 8px) 8px 6px 16px;background:rgba(255,255,255,.94);backdrop-filter:blur(10px)}
+.ig-top>b{font-size:24px;font-weight:800;letter-spacing:-.02em;font-family:Georgia,"Times New Roman",serif;font-style:italic}
+.ig-top-r{display:flex}
+.ig-ib{width:44px;height:44px;border:0;background:none;color:inherit;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;border-radius:22px}
+.ig-ib:active{transform:scale(.88)}
+.ig-ib.on{color:#ED4956}.ig-ib.on svg{fill:currentColor}
+.sb-ig{margin:0;padding:4px 0 10px;border-bottom:1px solid #EFEFEF}
+.sb-ig .sb-track{padding:2px 12px 2px}
+.sb-ig .sb-ring{background:conic-gradient(from 200deg,#FEDA75,#FA7E1E,#D62976,#962FBF,#4F5BD5,#FEDA75)}
+.sb-ig .sb-ring.lihat{background:#DBDBDB}.sb-ig .sb-ring.kosong{background:#F2F2F2;color:#111}
+.sb-ig .sb-ring em{background:#0095F6}
+.ig-feed{max-width:560px;margin:0 auto}
+.ig-post{padding:0 0 14px}
+.ig-h{display:flex;align-items:center;gap:10px;padding:10px 12px}
+.ig-av{width:34px;height:34px;border-radius:50%;padding:2px;background:conic-gradient(#FEDA75,#FA7E1E,#D62976,#962FBF,#FEDA75);flex:0 0 auto}
+.ig-av img{width:100%;height:100%;border-radius:50%;background:#fff;border:2px solid #fff;object-fit:contain}
+.ig-nm{flex:1;display:flex;flex-direction:column;line-height:1.2;min-width:0}
+.ig-nm b{font-size:14px;font-weight:700}.ig-nm small{font-size:12px;color:#737373;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ig-wkt{font-size:12px;color:#737373}
+.ig-media{position:relative;cursor:pointer;line-height:0;background:#000}
+.ig-media>*:first-child{width:100%;display:block}
+.ig-hati{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;pointer-events:none;animation:igHati .75s ease both}
+.ig-hati svg{fill:#fff;filter:drop-shadow(0 4px 18px rgba(0,0,0,.35))}
+@keyframes igHati{0%{opacity:0;transform:scale(.3)}25%{opacity:1;transform:scale(1.12)}40%{transform:scale(.95)}70%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1)}}
+.ig-aksi{display:flex;padding:4px 4px 0}
+.ig-likes{display:block;border:0;background:none;padding:2px 14px;font:inherit;font-size:14px;color:inherit;text-align:left;cursor:pointer}
+.ig-cap{margin:4px 14px 0;font-size:14px;line-height:1.45;cursor:pointer;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.ig-cap b{font-weight:700}.ig-isi{color:#262626}
+.ig-komen{display:block;border:0;background:none;padding:6px 14px 0;font:inherit;font-size:14px;color:#737373;cursor:pointer;text-align:left}
+.ig-muat,.ig-habis{text-align:center;color:#737373;font-size:13px;padding:22px 0}
+html[data-tema=gelap] .ig{background:#000;color:#F5F5F5}
+html[data-tema=gelap] .ig-top{background:rgba(0,0,0,.92)}
+html[data-tema=gelap] .sb-ig{border-color:#262626}
+html[data-tema=gelap] .sb-ig .sb-ring>*:first-child,html[data-tema=gelap] .sb-ig .sb-ring em{border-color:#000}
+html[data-tema=gelap] .sb-ig .sb-ring.lihat{background:#363636}html[data-tema=gelap] .sb-ig .sb-ring.kosong{background:#1A1A1A;color:#F5F5F5}
+html[data-tema=gelap] .ig-av img{border-color:#000}
+html[data-tema=gelap] .ig-isi{color:#E0E0E0}
+html[data-tema=gelap] .sb-it small{color:#F5F5F5}
