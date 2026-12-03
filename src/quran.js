@@ -26,7 +26,7 @@ function useQuran(terjemah) {
   useEffect(() => { let hidup = true; Promise.all([muatArab(), terjemah ? muatTerjemah() : 0]).then(() => hidup && setV(v => v + 1)).catch(e => hidup && setErr(e.message)); return () => { hidup = false; }; }, [terjemah]);
   return { siap: !!_data && (!terjemah || !!_terj), err };
 }
-function pasangHuruf() {
+export function pasangHuruf() {
   if (document.getElementById("mq-lpmq")) return;
   const st = document.createElement("style"); st.id = "mq-lpmq";
   st.textContent = '@font-face{font-family:"LPMQ";src:url("quran/lpmq.woff2") format("woff2");font-display:swap}';

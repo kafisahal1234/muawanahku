@@ -1,0 +1,141 @@
+// Dzikir (v5.38) — menu dzikir & doa, tampilan mengikuti gaya menu Al-Qur'an (NU Online).
+// Isi: Al-Ma'tsurat (sugro/kubro, pagi/petang), dzikir pagi-petang, setelah sholat, doa harian, doa santri, doa pilihan,
+// Asmaul Husna, sholawat, dan Tasbih Digital. Data dari dist/dzikir/dzikir.json (disusun tools/dzikir/siapkan.mjs);
+// ayat Al-Qur'an memakai teks & terjemah Kemenag yang sama dengan menu Al-Qur'an. Hitungan & tanda "sudah dibaca" disimpan di HP.
+import { useEffect, useState } from "preact/hooks";
+import { html, nav, useApp, Icon, Sheet } from "./ui.js";
+import { Ikon } from "./ikon.js";
+import { toast } from "./store.js";
+import { pasangHuruf } from "./quran.js";
+
+let _d = null, _j = null;
+const GAGAL = "Data dzikir belum bisa dimuat. Periksa internet lalu buka lagi (setelah sekali terbuka, bisa dibaca tanpa internet).";
+const muat = () => (_d ? Promise.resolve(_d) : (_j = _j || fetch("dzikir/dzikir.json").then(r => { if (!r.ok) throw 0; return r.json(); }).then(d => (_d = d)).catch(() => { _j = null; throw new Error(GAGAL); })));
+function useDzikir() {
+  const [, setV] = useState(0), [err, setErr] = useState("");
+  useEffect(() => { let h = true; muat().then(() => h && setV(1)).catch(e => h && setErr(e.message)); return () => { h = false; }; }, []);
+  return { d: _d, err };
+}
+
+// ---------- penyimpanan di HP ----------
+const KUNCI = "mq:dzikir";
+const hariIni = () => { const t = new Date(); return `${t.getFullYear()}-${t.getMonth() + 1}-${t.getDate()}`; };
+function baca() { let x = {}; try { x = JSON.parse(localStorage.getItem(KUNCI) || "{}"); } catch (e) { } if (x.tgl !== hariIni()) { x.tgl = hariIni(); x.selesai = []; x.hit = {}; } x.selesai = x.selesai || []; x.hit = x.hit || {}; return x; }
+function tulis(p) { const x = Object.assign(baca(), p); try { localStorage.setItem(KUNCI, JSON.stringify(x)); } catch (e) { } window.dispatchEvent(new Event("mq-dzikir")); return x; }
+function useSimpan() { const [, setV] = useState(0); useEffect(() => { const f = () => setV(v => v + 1); window.addEventListener("mq-dzikir", f); return () => window.removeEventListener("mq-dzikir", f); }, []); return baca(); }
+const getar = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) { } };
+const angkaArab = n => String(n).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]);
+
+const cariSet = (d, k, s) => { const ko = d.koleksi.find(x => x.id === k); if (!ko) return null; const sub = s && ko.sub ? ko.sub.find(x => x.id === s) : null; return { ko, sub, isi: sub ? sub.isi : ko.isi || [], kunci: k + (sub ? "/" + sub.id : ""), judul: sub ? `${ko.judul} ${sub.judul.replace(" · ", " ")}` : ko.judul }; };
+const IKON = { sun: ["bintang", "gold"], moon: ["masjid", "indigo"], clock: ["jam", "teal"], hands: ["hati", "coral"], book: ["quran", "emerald"], star: ["bintang", "orange"], sparkle: ["obrolan", "purple"], heart: ["hati", "pink"] };
+// saran waktu: Al-Ma'tsurat pagi (setelah Subuh) / petang (setelah Ashar)
+const saran = () => { const j = new Date().getHours(); return j >= 3 && j < 11 ? ["sugro-pagi", "Pagi"] : j >= 15 && j < 19 ? ["sugro-petang", "Petang"] : null; };
+
+const Kepala = ({ judul, kanan }) => html`<header class="qr-top"><button type="button" class="qr-ib" aria-label="Kembali" onClick=${() => nav.back()}><${Icon} n="left" s=${24} /></button><b>${judul}</b>${kanan || null}</header>`;
+const Tunggu = ({ err }) => html`<p class="qr-kosong" style="padding:40px 20px;text-align:center">${err || "Memuat…"}</p>`;
+
+// ---------- layar utama ----------
+export function Dzikir() {
+  useApp(); const x = useSimpan(), { d, err } = useDzikir(), w = saran();
+  const bukaKoleksi = ko => ko.sub ? nav.go("dzikirKoleksi", { k: ko.id }) : nav.go("dzikirBaca", { k: ko.id });
+  const jumlah = ko => ko.sub ? ko.sub.reduce((a, s) => a + s.isi.length, 0) : ko.isi.length;
+  return html`<div class="qr dz">
+    <${Kepala} judul="Dzikir" />
+    ${!d ? html`<${Tunggu} err=${err} />` : html`
+      ${w ? html`<button type="button" class="dz-kini" onClick=${() => nav.go("dzikirBaca", { k: "matsurat", s: w[0] })}>
+        <span class="dz-kini-t"><small>Waktunya dzikir ${w[1].toLowerCase()}</small><b>Al-Ma'tsurat ${w[1]}</b>
+        <em>${x.selesai.includes("matsurat/" + w[0]) ? "✓ Sudah dibaca hari ini" : "Ketuk untuk mulai membaca"}</em></span><${Icon} n="right" s=${22} /></button>` : null}
+      <div class="qr-list">
+        ${d.koleksi.map(ko => { const [ic, wr] = IKON[ko.ikon] || ["bintang", "emerald"], sudah = ko.sub ? ko.sub.filter(s => x.selesai.includes(ko.id + "/" + s.id)).length : x.selesai.includes(ko.id) ? 1 : 0;
+          return html`<button type="button" class="qr-row dz-row" key=${ko.id} onClick=${() => bukaKoleksi(ko)}><span class="dz-ic"><${Ikon} n=${ic} warna=${wr} s=${28} /></span>
+            <span class="qr-row-t"><b>${ko.judul}</b><small>${ko.ket}</small></span>${sudah ? html`<span class="dz-cek" aria-label="Sudah dibaca hari ini">✓</span>` : html`<span class="dz-n">${jumlah(ko)}</span>`}</button>`; })}
+        <button type="button" class="qr-row dz-row" onClick=${() => nav.go("tasbih")}><span class="dz-ic"><${Ikon} n="target" warna="teal" s=${28} /></span><span class="qr-row-t"><b>Tasbih Digital</b><small>Penghitung dzikir dengan getar</small></span><${Icon} n="right" s=${20} /></button>
+      </div>
+      <p class="dz-rujuk">Rujukan Al-Ma'tsurat: <a href="https://almatsurat.com/" target="_blank" rel="noopener">almatsurat.com</a> · Ayat & terjemah: Al-Qur'an Kemenag</p>`}
+  </div>`;
+}
+
+export function DzikirKoleksi({ k }) {
+  useApp(); const x = useSimpan(), { d, err } = useDzikir(), ko = d && d.koleksi.find(y => y.id === k);
+  return html`<div class="qr dz"><${Kepala} judul=${ko ? ko.judul : "Dzikir"} />
+    ${!ko ? html`<${Tunggu} err=${err} />` : html`${ko.ket ? html`<p class="dz-ket">${ko.ket}</p>` : null}<div class="qr-list">
+      ${ko.sub.map(s => html`<button type="button" class="qr-row dz-row" key=${s.id} onClick=${() => nav.go("dzikirBaca", { k, s: s.id })}>
+        <span class="dz-ic dz-ic2">${/pagi/.test(s.id) ? "☀" : "☾"}</span><span class="qr-row-t"><b>${s.judul}</b><small>${s.ket} · ${s.isi.length} bacaan</small></span>
+        ${x.selesai.includes(k + "/" + s.id) ? html`<span class="dz-cek">✓</span>` : html`<${Icon} n="right" s=${20} />`}</button>`)}</div>`}
+  </div>`;
+}
+
+// ---------- membaca ----------
+const ATUR = "mq:dzikir.atur";
+const bacaAtur = () => { try { return Object.assign({ uk: 28, latin: true, arti: true }, JSON.parse(localStorage.getItem(ATUR) || "{}")); } catch (e) { return { uk: 28, latin: true, arti: true }; } };
+
+function Bacaan({ it, i, kunci, atur, hit, onHitung, asmaul }) {
+  const n = hit || 0, ulang = it.ulang || 1, beres = n >= ulang;
+  if (asmaul) return html`<div class="dz-ah"><span class="dz-ah-no">${i + 1}</span><span class="dz-ah-t"><b>${it.latin}</b>${atur.arti ? html`<small>${it.arti}</small>` : null}</span><span class="dz-ar dz-ah-ar">${it.arab}</span></div>`;
+  return html`<article class=${"dz-item" + (beres ? " beres" : "")}>
+    <div class="dz-item-h"><b>${it.judul}</b>${ulang > 1 ? html`<span class="dz-x">${ulang}×</span>` : null}</div>
+    ${it.ayat ? html`<p class="dz-ar">${it.ayat.map(a => html`${a.arab} <span class="dz-aa">${angkaArab(a.no)}</span> `)}</p>
+      ${atur.latin ? html`<p class="dz-lt">${it.ayat.filter(a => a.latin).map(a => html`${a.latin} (${a.no}) `)}</p>` : null}
+      ${atur.arti ? html`<p class="dz-ti">${it.ayat.map(a => html`${a.arti} (${a.no}) `)}</p>` : null}`
+    : html`<p class="dz-ar">${it.arab}</p>${atur.latin && it.latin ? html`<p class="dz-lt">${it.latin}</p>` : null}${atur.arti && it.arti ? html`<p class="dz-ti">${it.arti}</p>` : null}`}
+    ${it.ket ? html`<p class="dz-src">${it.ket}</p>` : null}
+    ${it.sumber ? html`<p class="dz-src">Sumber: ${it.sumber}</p>` : null}
+    <button type="button" class="dz-hitung" onClick=${() => onHitung(i, ulang)} aria-label=${`Hitung ${it.judul}`}>
+      ${beres ? html`<span>✓ Selesai</span>` : html`<span>${ulang > 1 ? `Ketuk untuk menghitung · ${n}/${ulang}` : "Tandai sudah dibaca"}</span>`}</button>
+  </article>`;
+}
+
+export function DzikirBaca({ k, s }) {
+  useApp(); pasangHuruf();
+  const x = useSimpan(), { d, err } = useDzikir(), [atur, setAtur] = useState(bacaAtur), [buka, setBuka] = useState(false);
+  const set = d && cariSet(d, k, s);
+  const ubahAtur = p => { const n = Object.assign({}, atur, p); setAtur(n); try { localStorage.setItem(ATUR, JSON.stringify(n)); } catch (e) { } };
+  if (!set) return html`<div class="qr dz"><${Kepala} judul="Dzikir" /><${Tunggu} err=${err} /></div>`;
+  const asmaul = k === "asmaul-husna", hit = x.hit[set.kunci] || {}, isi = set.isi;
+  const selesai = isi.filter((it, i) => (hit[i] || 0) >= (it.ulang || 1)).length, semua = x.selesai.includes(set.kunci);
+  const tandaiSemua = () => { tulis({ selesai: [...new Set([...x.selesai, set.kunci])] }); getar([30, 40, 30]); toast(`Alhamdulillah, ${set.judul} sudah dibaca hari ini`); };
+  const hitung = (i, ulang) => {
+    const h = Object.assign({}, hit), n = h[i] || 0;
+    if (n >= ulang) { h[i] = 0; tulis({ hit: Object.assign({}, x.hit, { [set.kunci]: h }) }); return; } // ketuk lagi = ulang dari awal
+    h[i] = n + 1; const beres = h[i] >= ulang; getar(beres ? [25, 40, 25] : 12);
+    const p = { hit: Object.assign({}, x.hit, { [set.kunci]: h }) };
+    if (beres && isi.every((it, j) => (h[j] || 0) >= (it.ulang || 1)) && !x.selesai.includes(set.kunci)) { p.selesai = [...x.selesai, set.kunci]; toast(`Alhamdulillah, ${set.judul} selesai`); }
+    tulis(p);
+  };
+  return html`<div class="qr dz dz-baca" style=${`--dz-uk:${atur.uk}px`}>
+    <${Kepala} judul=${set.judul} kanan=${html`<button type="button" class="qr-ib" aria-label="Pengaturan tampilan" onClick=${() => setBuka(true)}><${Icon} n="settings" s=${22} /></button>`} />
+    ${!asmaul ? html`<div class="dz-prog"><span><i style=${`width:${isi.length ? (semua ? 100 : selesai / isi.length * 100) : 0}%`}></i></span><small>${semua ? "Sudah dibaca hari ini" : `${selesai} dari ${isi.length} bacaan`}</small></div>` : null}
+    ${set.sub ? html`<p class="dz-ket">${set.sub.ket}</p>` : null}
+    <div class=${asmaul ? "dz-ah-list" : "dz-list"}>${isi.map((it, i) => html`<${Bacaan} key=${i} it=${it} i=${i} kunci=${set.kunci} atur=${atur} hit=${hit[i]} onHitung=${hitung} asmaul=${asmaul} />`)}</div>
+    <div class="dz-kaki">
+      ${!semua ? html`<button type="button" class="dz-selesai" onClick=${tandaiSemua}>Tandai semua sudah dibaca</button>` : html`<p class="dz-oke">✓ ${set.judul} sudah dibaca hari ini</p>`}
+      ${k === "matsurat" ? html`<p class="dz-rujuk">Al-Ma'tsurat susunan Imam Hasan Al-Banna. Rujukan: <a href="https://almatsurat.com/" target="_blank" rel="noopener">almatsurat.com</a>. Ayat & terjemah: Al-Qur'an Kemenag.</p>` : null}
+    </div>
+    <${Sheet} open=${buka} title="Tampilan" onClose=${() => setBuka(false)}>
+      <label class="dz-atur"><span>Ukuran huruf Arab <b>${atur.uk}</b></span><input type="range" min="20" max="44" step="1" value=${atur.uk} onInput=${e => ubahAtur({ uk: Number(e.target.value) })} /></label>
+      <p class="dz-ar" style=${`font-size:${atur.uk}px;margin:4px 0 14px`}>سُبْحَانَ اللّٰهِ وَبِحَمْدِهٖ</p>
+      ${!asmaul ? html`<label class="dz-sw"><span>Tampilkan latin</span><input type="checkbox" checked=${atur.latin} onChange=${e => ubahAtur({ latin: e.target.checked })} /></label>` : null}
+      <label class="dz-sw"><span>Tampilkan arti</span><input type="checkbox" checked=${atur.arti} onChange=${e => ubahAtur({ arti: e.target.checked })} /></label>
+    </${Sheet}>
+  </div>`;
+}
+
+// ---------- tasbih digital ----------
+const LAFAZ = [["سُبْحَانَ اللّٰهِ", "Subhānallāh"], ["اَلْحَمْدُ لِلّٰهِ", "Alhamdulillāh"], ["اَللّٰهُ أَكْبَرُ", "Allāhu Akbar"], ["لَا إِلٰهَ إِلَّا اللّٰهُ", "Lā ilāha illallāh"], ["أَسْتَغْفِرُ اللّٰهَ", "Astaghfirullāh"], ["اَللّٰهُمَّ صَلِّ عَلٰى مُحَمَّدٍ", "Shalawat"]];
+const TKUNCI = "mq:tasbih";
+const bacaT = () => { try { return Object.assign({ n: 0, l: 0, t: 33, total: 0 }, JSON.parse(localStorage.getItem(TKUNCI) || "{}")); } catch (e) { return { n: 0, l: 0, t: 33, total: 0 }; } };
+export function Tasbih() {
+  useApp(); pasangHuruf();
+  const [t, setT] = useState(bacaT), [pop, setPop] = useState(0);
+  const simpan = p => { const n = Object.assign({}, t, p); setT(n); try { localStorage.setItem(TKUNCI, JSON.stringify(n)); } catch (e) { } };
+  const ketuk = () => { const n = t.n + 1, capai = t.t && n % t.t === 0; getar(capai ? [40, 60, 40] : 10); setPop(v => v + 1); simpan({ n, total: t.total + 1 }); if (capai) toast(`${n} kali · ${LAFAZ[t.l][1]}`); };
+  const [ar, lt] = LAFAZ[t.l], putaran = t.t ? Math.floor(t.n / t.t) : 0, sisa = t.t ? t.n % t.t : t.n;
+  return html`<div class="qr dz tb">
+    <${Kepala} judul="Tasbih Digital" kanan=${html`<button type="button" class="qr-ib" aria-label="Ulang dari nol" onClick=${() => simpan({ n: 0 })}><${Icon} n="repeat" s=${22} /></button>`} />
+    <div class="tb-lafaz" role="group" aria-label="Pilih bacaan">${LAFAZ.map(([, l], i) => html`<button type="button" class=${i === t.l ? "on" : ""} onClick=${() => simpan({ l: i, n: 0 })}>${l}</button>`)}</div>
+    <p class="dz-ar tb-ar">${ar}</p><p class="tb-lt">${lt}</p>
+    <button type="button" class="tb-bulat" key=${pop} onClick=${ketuk} aria-label="Hitung"><b>${t.t ? sisa : t.n}</b><small>${t.t ? `dari ${t.t}${putaran ? ` · putaran ${putaran + 1}` : ""}` : "ketuk untuk menghitung"}</small></button>
+    <div class="tb-target" role="group" aria-label="Target">${[33, 99, 100, 0].map(v => html`<button type="button" class=${t.t === v ? "on" : ""} onClick=${() => simpan({ t: v, n: 0 })}>${v || "Bebas"}</button>`)}</div>
+    <p class="tb-total">Hitungan sekarang: ${t.n} · Total semua: ${t.total}</p>
+  </div>`;
+}

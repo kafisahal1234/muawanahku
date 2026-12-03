@@ -107,6 +107,7 @@ function tilesFor(st) {
   const r = st.roles, t = [], add = (icon, label, color, go, badge) => { if (!t.find(x => x.label === label)) t.push({ icon, label, color, go, badge }); };
   const a = L.asramaOf(st.id), hq = L.halaqahOf(st.id);
   add("mushaf", "Al-Qur'an", "teal", () => nav.go("quran"));
+  add("hati", "Dzikir", "pink", () => nav.go("dzikir"));
   add("clock", "Jadwal Sholat", "teal", () => nav.go("sholat"));
   if (hq || (st.ajar || []).length) add("calendar", "Jadwal Mengajar", "blue", () => nav.go("jadwalSaya"));
   if (r.includes("yayasan") && !r.includes("mudir")) {
@@ -454,7 +455,7 @@ function PitaSholat() {
     <span class="pita-t"><small>Menuju ${st.nx}${st.besok ? " · besok" : ""}</small><b>${st.jamNx.replace(":", ".")} ${st.zona}</b></span>
     <span class="pita-cd">${String(j).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(dt).padStart(2, "0")}</span><${Icon} n="right" s=${18} c="#9AB0A5" /></button>`;
 }
-const PINTAS_WALI = () => [["mushaf", "Al-Qur'an", "teal", () => nav.go("quran")], ["jam", "Jadwal Sholat", "emerald", () => nav.go("sholat")], ["pintu", "Izin", "orange", () => nav.go("waliIzin")], ["grafik", "Rekap", "indigo", () => nav.setTab("ananda")]];
+const PINTAS_WALI = () => [["mushaf", "Al-Qur'an", "teal", () => nav.go("quran")], ["jam", "Jadwal Sholat", "emerald", () => nav.go("sholat")], ["pintu", "Izin", "orange", () => nav.go("waliIzin")], ["hati", "Dzikir", "pink", () => nav.go("dzikir")]];
 export function WaliBeranda() {
   useApp();
   const s = L.santriById(nav.user.id), a = L.asramaAman(s.asrama), h = L.hafalan(s), c = L.capaianJuz(s);
