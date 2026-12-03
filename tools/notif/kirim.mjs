@@ -55,7 +55,8 @@ cols.izin = { ...cols.izin, ...baruIzin, ...kembali };
 cols.bap = await ambil("bap", r => r.where("ts", ">=", sejak));
 cols.izinGuru = { ...cols.izinGuru, ...(await ambil("izinGuru", r => r.where("ts", ">=", sejak))) };
 cols.setoran = await ambil("setoran", r => r.where("ts", ">=", sejak));
-const adaBaru = Object.keys(baruIzin).length + Object.keys(kembali).length + Object.keys(cols.bap).length + Object.keys(cols.setoran).length > 0;
+try { cols.dm = await ambil("dm", r => r.where("ts", ">=", sejak)); } catch (e) { cols.dm = {}; }
+const adaBaru = Object.keys(baruIzin).length + Object.keys(kembali).length + Object.keys(cols.bap).length + Object.keys(cols.setoran).length + Object.keys(cols.dm).length > 0;
 cols.pengumuman = await ambil("pengumuman", r => r.orderBy("ts", "desc").limit(5));
 const uji = await ambil("ujiNotif");
 I.isiData(cols);

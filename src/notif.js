@@ -16,8 +16,8 @@ export const vapid = () => String(L.setelan().vapid || "").trim();
 
 export function kategori() {
   if (wali()) return [["harian", "Kabar harian ananda", "Setiap malam: kehadiran halaqah, setoran hafalan, murojaah"], ["izin", "Izin & kepulangan", "Saat ananda izin keluar dan saat sudah kembali ke pondok"],
-    ["tasmi", "Kabar Pondok", "Prestasi Tasmi' yang lulus, milad hari ini, dan berita resmi pondok"], ["info", "Info pondok", "Pengumuman, libur, dan catatan penting dari pondok"], ["sholat", "Waktu sholat", "Saat masuk waktu Subuh, Zuhur, Ashar, Maghrib, dan Isya (jadwal Kemenag, Metro)"]];
-  const m = me() || { roles: [] }, r = m.roles || [], out = [["sholat", "Waktu sholat", "Saat masuk waktu Subuh, Zuhur, Ashar, Maghrib, dan Isya (jadwal Kemenag, Metro)"]];
+    ["tasmi", "Kabar Pondok", "Prestasi Tasmi' yang lulus, milad hari ini, dan berita resmi pondok"], ["info", "Info pondok", "Pengumuman, libur, dan catatan penting dari pondok"], ["sholat", "Waktu sholat", "Saat masuk waktu Subuh, Zuhur, Ashar, Maghrib, dan Isya (jadwal Kemenag, Metro)"], ["pesan", "Pesan", "Saat ada pesan baru untuk Anda di Kabar"]];
+  const m = me() || { roles: [] }, r = m.roles || [], out = [["sholat", "Waktu sholat", "Saat masuk waktu Subuh, Zuhur, Ashar, Maghrib, dan Isya (jadwal Kemenag, Metro)"], ["pesan", "Pesan", "Saat ada pesan baru untuk Anda di Kabar"]];
   const hq = L.HALAQAH.some(h => h.guru === m.id), asr = L.ASRAMA.some(a => a.musyrif === m.id), mp = (m.ajar || []).length || L.jadwalAll().some(j => j.guru === m.id);
   if (hq) out.push(["hq", "Halaqah", "Absen saat sesi mulai, pengingat bila belum diabsen, santri yang belum setor ziyadah"]);
   if (mp) out.push(["kbm", "KBM mapel", "Absen kelas 15 menit setelah jam masuk, jurnal setelah jam selesai"]);
@@ -108,7 +108,8 @@ export function bukaDariNotif(b) {
   try { const o = typeof b === "string" ? JSON.parse(decodeURIComponent(b)) : b; if (o && o.s) nav.go(o.s, o.p || {}); } catch (e) { }
 }
 // buka rincian notifikasi (x = { k kunci, j judul, i isi, c kategori, t waktu, b buka })
-export const bukaRinci = x => { if (x && nav.user) nav.go("notifRinci", { x }); };
+// pesan (DM) langsung membuka ruang obrolan, seperti Instagram
+export const bukaRinci = x => { if (!x || !nav.user) return; if (String(x.k || "").startsWith("dm:") && x.b && x.b.s === "pesanObrolan") return nav.go("pesanObrolan", x.b.p || {}); nav.go("notifRinci", { x }); };
 export function pasangBukaNotif(SCREENS) {
   let tunda = null; // dibuka dari notifikasi sebelum akun siap → buka setelah masuk
   const jalan = o => { if (!o) return; if (!nav.user) { tunda = o; return; } if (o.rinci) bukaRinci(o.rinci); else if (o.s === "cari" && nav.user.kind !== "wali") nav.setTab("cari"); else if (o.s && SCREENS[o.s]) nav.go(o.s, o.p || {}); };

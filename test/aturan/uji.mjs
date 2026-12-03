@@ -106,6 +106,23 @@ await cek("staf biasa sematkan ditolak", assertFails(updateDoc(doc(st9, "mk_kaba
 await cek("staf biasa hapus komentar wali ditolak", assertFails(deleteDoc(doc(st9, "mk_kabarKomen/k1"))));
 await cek("admin sematkan komentar", assertSucceeds(updateDoc(doc(ad, "mk_kabarKomen/k1"), { sematkan: true })));
 await cek("admin ubah isi komentar ditolak", assertFails(updateDoc(doc(ad, "mk_kabarKomen/k1"), { teks: "diubah" })));
+// v5.34: Pesan (DM) — pribadi antara dua akun
+const dm1 = { anggota: ["kaafi", "w_s001"], obrolan: "kaafi__w_s001", dari: "kaafi", ke: "w_s001", teks: "Assalamu'alaikum", ts: 5 };
+await cek("staf kirim pesan ke wali", assertSucceeds(setDoc(doc(st9, "mk_dm/d1"), dm1)));
+await cek("wali baca pesannya (kueri tersaring)", assertSucceeds(getDocs(query(collection(wl, "mk_dm"), where("anggota", "array-contains", "w_s001")))));
+await cek("wali baca satu pesannya", assertSucceeds(getDoc(doc(wl, "mk_dm/d1"))));
+await cek("orang ketiga (admin) baca pesan ditolak", assertFails(getDoc(doc(ad, "mk_dm/d1"))));
+await cek("baca semua pesan tanpa saringan ditolak", assertFails(getDocs(collection(st9, "mk_dm"))));
+await cek("kirim atas nama orang lain ditolak", assertFails(setDoc(doc(wl, "mk_dm/d2"), { ...dm1, dari: "kaafi" })));
+await cek("anggota tidak cocok ditolak", assertFails(setDoc(doc(st9, "mk_dm/d3"), { ...dm1, anggota: ["kaafi", "admin"] })));
+await cek("pesan > 1000 huruf ditolak", assertFails(setDoc(doc(st9, "mk_dm/d4"), { ...dm1, teks: "a".repeat(1001) })));
+await cek("balas story dengan gambar kecil", assertSucceeds(setDoc(doc(wl, "mk_dm/d5"), { anggota: ["kaafi", "w_s001"], obrolan: "kaafi__w_s001", dari: "w_s001", ke: "kaafi", teks: "MasyaAllah", ts: 6, story: "st1", storyFoto: "data:image/jpeg;base64,AAAA" })));
+await cek("pesan berfoto (bukan gambar story) ditolak", assertFails(setDoc(doc(wl, "mk_dm/d6"), { anggota: ["kaafi", "w_s001"], obrolan: "kaafi__w_s001", dari: "w_s001", ke: "kaafi", teks: "x", ts: 6, foto: "data:image/png;base64,AA" })));
+await cek("penerima tandai dibaca", assertSucceeds(updateDoc(doc(wl, "mk_dm/d1"), { dibaca: 7 })));
+await cek("pengirim tandai dibaca ditolak", assertFails(updateDoc(doc(st9, "mk_dm/d5"), { teks: "ubah" })));
+await cek("penerima ubah isi ditolak", assertFails(updateDoc(doc(wl, "mk_dm/d1"), { teks: "ubah" })));
+await cek("penerima hapus pesan orang ditolak", assertFails(deleteDoc(doc(wl, "mk_dm/d1"))));
+await cek("pengirim batalkan kirim", assertSucceeds(deleteDoc(doc(st9, "mk_dm/d1"))));
 // v5.32: balasan komentar & ❤ komentar
 await cek("wali balas komentar", assertSucceeds(setDoc(doc(wl, "mk_kabarKomen/kb1"), { kabar: "tasmi-t1", oleh: "w_s001", teks: "Aamiin", ts: 2, balas: "k1" })));
 await cek("balas bukan teks ditolak", assertFails(setDoc(doc(wl, "mk_kabarKomen/k5"), { kabar: "tasmi-t1", oleh: "w_s001", teks: "x", ts: 2, balas: 5 })));
