@@ -1,6 +1,6 @@
 import { TIM_IT } from "./libur.js";
 import { useState, useEffect } from "preact/hooks";
-import { html, nav, useApp, Icon, Tile, Card, Stat, Row, Pill, Btn, Empty, Field, Seg, Section, Sheet, SearchBox, Logo, Confirm, PassInput } from "./ui.js";
+import { html, nav, useApp, Icon, Tile, Card, Stat, Row, Pill, Btn, Empty, Field, Seg, Section, Sheet, SearchBox, Logo, Confirm, PassInput, SubHeader } from "./ui.js";
 import { fbSiap, fbLupa, pesanAuth } from "./cloud.js";
 import { S, all, get, resetAll, toast, ONLINE } from "./store.js";
 import { DATA } from "./data.js";
@@ -26,7 +26,7 @@ import { aiAda } from "./ai.js";
 import { TahsinCard, JalurIqra } from "./s_tahsin.js";
 import { KartuLaporan } from "./s_laporan.js";
 import { SholatHeader } from "./s_sholat.js";
-import { KabarPondok } from "./kabar.js";
+import { KabarPondok, StoryBar } from "./kabar.js";
 import { AjakNotif, statusPush, kotakBelum, mulaiKotak } from "./notif.js";
 import { bolehLaporan, belumDibaca } from "./laporan.js";
 const PrivasiIsi = () => html`<div class="prose"><p>Data dipakai hanya untuk administrasi pendidikan pondok: hafalan, absensi, nilai, perizinan, dan pembinaan santri. Data tidak dijual, tidak untuk iklan, dan tidak dibagikan ke pihak luar. Setiap pengguna hanya melihat data sesuai perannya; wali hanya melihat anaknya sendiri. Kebijakan lengkap ada di menu Akun setelah masuk.</p></div>`;
@@ -215,7 +215,8 @@ function HomeTop({ nama, sub, bell, foto, children, cls }) {
 
       <button class="ht-foto" aria-label="Akun saya" onClick=${() => nav.setTab("akun")}><${FotoAv} src=${foto} nama=${nama} size=${42} /></button></div>
       ${sub ? html`<div class="ht-sub">${sub}</div>` : null}
-      <${SholatHeader} /></header>
+      <${SholatHeader} />
+      <svg class="ht-kubah" viewBox="0 0 400 58" preserveAspectRatio="none" aria-hidden="true"><path d="M0 58V48H62C62 38 76 33 90 27C104 33 118 38 118 48H123V24L126 15L129 24V48H140V40C140 21 171 11 200 4C229 11 260 21 260 40V48H271V24L274 15L277 24V48H282C282 38 296 33 310 27C324 33 338 38 338 48H400V58Z"/></svg></header>
     <section class=${"hc" + (cls ? " " + cls : "")}>${children}</section>`;
 }
 const newPeng = () => all("pengumuman").filter(p => Date.now() - p.ts < 7 * 864e5).length;
@@ -245,33 +246,53 @@ function InfoLibur() {
   if (!baris.length) return null;
   return html`<div class="info-libur">${baris.slice(0, 3).map(([k, l]) => html`<div class="il-row"><span class="il-ic"><${Icon} n="calendar" s=${17} /></span><span class="il-t"><small>${k} · ${l.nama}</small><b>${teks(l)}</b></span></div>`)}</div>`;
 }
+// ---------- menu Beranda: urutan TETAP (tidak berubah sendiri); pengguna memilih maks. 7 menu utama, sisanya di "Lainnya" ----------
+const MENU_UTAMA_MAKS = 7, kunciMenu = () => "mq:menu-utama:" + ((nav.user && nav.user.id) || "akun");
+const bacaMenuUtama = () => { try { const v = JSON.parse(localStorage.getItem(kunciMenu()) || "null"); return Array.isArray(v) ? v : null; } catch (e) { return null; } };
+const simpanMenuUtama = l => { try { localStorage.setItem(kunciMenu(), JSON.stringify(l)); } catch (e) { } };
+const TAB_MENU = { Tim: "tim", Kalender: "kalender", "Daftar Akun": "daftarAkun", "Data Master": "dataMaster" };
+export function menuBeranda(st) {
+  const diNav = new Set(tabStaf(st).map(x => x[0])), semua = tilesFor(st).filter(t => !diNav.has(TAB_MENU[t.label]));
+  if (semua.length <= MENU_UTAMA_MAKS + 1) return { semua, utama: semua, lain: [] };
+  const pilih = bacaMenuUtama(), ada = pilih && pilih.filter(l => semua.some(t => t.label === l)).length ? new Set(pilih) : null;
+  const utama = ada ? semua.filter(t => ada.has(t.label)).slice(0, MENU_UTAMA_MAKS) : semua.slice(0, MENU_UTAMA_MAKS);
+  return { semua, utama, lain: semua.filter(t => !utama.includes(t)) };
+}
 export function Beranda() {
   useApp();
-  const st = me(), diNav = new Set(tabStaf(st).map(x => x[0])), TAB_MENU = { Tim: "tim", Kalender: "kalender", "Daftar Akun": "daftarAkun", "Data Master": "dataMaster" };
-  const menuKey = "muawanahku:menu-usage:" + String(st.id || (nav.user && nav.user.id) || "akun");
-  let menuUsage = {};
-  try { menuUsage = JSON.parse(localStorage.getItem(menuKey) || "{}") || {}; } catch (_) {}
-  const menuAsli = tilesFor(st).filter(t => !diNav.has(TAB_MENU[t.label]));
-  const tiles = menuAsli.map((t, i) => ({ ...t, _pos: i })).sort((a, b) => (Number(menuUsage[b.label]) || 0) - (Number(menuUsage[a.label]) || 0) || a._pos - b._pos);
-  const [menuSemua, setMenuSemua] = useState(false);
-  const tampilMenu = menuSemua ? tiles : tiles.slice(0, 8);
-  const bukaMenu = t => {
-    try { menuUsage[t.label] = (Number(menuUsage[t.label]) || 0) + 1; localStorage.setItem(menuKey, JSON.stringify(menuUsage)); } catch (_) {}
-    t.go();
-  };
+  const st = me(), m = menuBeranda(st), badgeLain = m.lain.reduce((a, t) => a + (Number(t.badge) || 0), 0);
   const tasks = tasksFor(st);
   const strip = tasks[0] ? { t: tasks[0][0], s: tasks[0][1], go: tasks[0][3], ic: "bap", w: tasks[0][2] === "coral" ? "coral" : "gold" } : null;
   return html`<${HomeTop} nama=${st.pendek || st.nama} bell=${(mulaiKotak(), kotakBelum() || newPeng())} foto=${fotoUser(nav.user)}>
       <div class="sum"><${Summary} st=${st} /></div></${HomeTop}>
     <div class="wrap">
     <${KartuLaporan} />
-    <${Card} title="Menu" right=${tiles.length > 8 ? html`<button type="button" class="home-menu-more" onClick=${() => setMenuSemua(v => !v)}>${menuSemua ? "Ringkas" : "Lihat semua"}</button>` : null}><div class="tiles">${tampilMenu.map(t => html`<${Tile} icon=${t.icon} label=${t.label} color=${t.color} badge=${t.badge} onClick=${() => bukaMenu(t)} />`)}</div></${Card}>
-    <${KabarPondok} />
+    <${Card} title="Menu" right=${m.lain.length ? html`<button type="button" class="home-menu-more" onClick=${() => nav.go("semuaMenu", { atur: true })}><${Icon} n="sliders" s=${14} /> Atur</button>` : null}><div class="tiles">
+      ${m.utama.map(t => html`<${Tile} icon=${t.icon} label=${t.label} color=${t.color} badge=${t.badge} onClick=${t.go} />`)}
+      ${m.lain.length ? html`<${Tile} icon="dots" label="Lainnya" color="slate" badge=${badgeLain || null} onClick=${() => nav.go("semuaMenu")} />` : null}</div></${Card}>
+    <${StoryBar} />
     <${InfoLibur} />
     <${AjakNotif} />
     ${strip ? html`<button class="strip" onClick=${strip.go}><span class="strip-ic" style=${`background:${WARNA[strip.w][2]}`}><${Ikon} n=${strip.ic} warna=${strip.w} s=${28} /></span><span class="strip-t"><b>${strip.t}</b><small>${strip.s}</small></span><span class="strip-go">Lihat <${Icon} n="right" s=${16} w=${2.4} /></span></button>` : null}
     ${tasks.length > 1 ? html`<${Card} title="Perlu diperhatikan"><div class="list">${tasks.slice(1).map(([t, s, c, go]) => html`<button class="row" onClick=${go}><span class="row-ic" style=${`background:${c === "coral" ? "#FDE7E3" : c === "gold" ? "#FDF0D3" : "#E6EEFC"};color:${c === "coral" ? "#B3261E" : c === "gold" ? "#8A5A00" : "#1F56B5"}`}><${Icon} n="alert" s=${18} /></span>
       <span class="row-t"><b style="white-space:normal">${t}</b><small>${s}</small></span><${Icon} n="right" s=${18} c="#9AB0A5" /></button>`)}</div></${Card}>` : null}
+    <${KabarPondok} />
+    </div>`;
+}
+// Layar Semua Menu + Atur menu utama (maks. 7). Urutan menu selalu sama; yang dipilih hanya mana yang tampil di Beranda.
+export function SemuaMenu({ atur: awal }) {
+  useApp();
+  const st = me(), m = menuBeranda(st), [atur, setAtur] = useState(!!awal), [pilih, setPilih] = useState(() => new Set(m.utama.map(t => t.label)));
+  const tog = l => { const n = new Set(pilih); if (n.has(l)) n.delete(l); else { if (n.size >= MENU_UTAMA_MAKS) return toast(`Maksimal ${MENU_UTAMA_MAKS} menu utama. Lepas satu dulu.`, "err"); n.add(l); } setPilih(n); };
+  const simpan = () => { if (!pilih.size) return toast("Pilih minimal satu menu.", "err"); simpanMenuUtama(m.semua.filter(t => pilih.has(t.label)).map(t => t.label)); toast("Menu Beranda disimpan"); setAtur(false); nav.back(); };
+  return html`<${SubHeader} title="Semua Menu" sub=${atur ? `${pilih.size} dari ${MENU_UTAMA_MAKS} menu utama dipilih` : "Ketuk menu untuk membuka"}
+      right=${m.lain.length ? html`<button type="button" class=${"menu-atur-btn" + (atur ? " on" : "")} onClick=${() => (atur ? simpan() : setAtur(true))}>${atur ? "Simpan" : html`<${Icon} n="sliders" s=${15} /> Atur`}</button>` : null} />
+    <div class="wrap">
+      ${atur ? html`<p class="menu-atur-ket">Pilih menu yang tampil di Beranda (maksimal ${MENU_UTAMA_MAKS}). Urutannya tetap; menu lain ada di <b>Lainnya</b>.</p>` : null}
+      <div class="card"><div class=${"tiles" + (atur ? " tiles-atur" : "")}>${m.semua.map(t => html`<div class=${"tile-wrap" + (atur ? (pilih.has(t.label) ? " dipilih" : " tidak") : "")}>
+        <${Tile} icon=${t.icon} label=${t.label} color=${t.color} badge=${atur ? null : t.badge} onClick=${() => (atur ? tog(t.label) : t.go())} />
+        ${atur ? html`<span class="tile-cek" aria-hidden="true">${pilih.has(t.label) ? html`<${Icon} n="check" s=${13} w=${3.2} />` : null}</span>` : null}</div>`)}</div></div>
+      ${atur ? html`<button type="button" class="btn primary full" onClick=${simpan}>Simpan menu Beranda</button>` : null}
     </div>`;
 }
 
@@ -386,7 +407,7 @@ export function WaliBeranda() {
       <${KartuHafalan} h=${h} c=${c} t=${L.tahsinStatus(s)} /></${HomeTop}>
     <div class="wrap wl-wrap">
       <button type="button" class="wl-peng sh-menu-link" onClick=${() => nav.go("sholat")}><span class="wl-ic"><${Icon} n="clock" s=${18} /></span><span class="wl-kt"><small>Waktu sholat sesuai lokasi</small><b>Jadwal Sholat</b></span><${Icon} n="right" s=${18} c="#9AB0A5" /></button>
-      <${KabarPondok} />
+      <${StoryBar} />
       <${WL.KabarHariIni} s=${s} />
       <${InfoLibur} />
       <${AjakNotif} />
@@ -395,6 +416,7 @@ export function WaliBeranda() {
       ${aiAda() ? html`<button type="button" class="wl-peng lap-wl ai-wl" onClick=${() => nav.go("asisten")}><span class="wl-ic"><${Icon} n="sparkle" s=${18} /></span><span class="wl-kt"><small>Tanya perkembangan ananda kapan saja</small><b>Asisten AI</b></span><${Icon} n="right" s=${18} c="#9AB0A5" /></button>` : null}
       <button type="button" class="wl-peng lap-wl" onClick=${() => nav.go("laporan")}><span class="wl-ic"><${Icon} n="chart" s=${18} /></span><span class="wl-kt"><small>Terbit setiap Sabtu dan akhir bulan</small><b>Laporan perkembangan ananda</b></span><${Icon} n="right" s=${18} c="#9AB0A5" /></button>
       <${KartuAI} judul="Ringkasan untuk Ayah/Bunda" tombol="Buat ringkasan perkembangan" ket="AI merangkum perkembangan ananda dari data pondok dalam bahasa yang mudah dipahami." buat=${() => ringkasWali(s)} />
+      <${KabarPondok} />
     </div>`;
 }
 export function WaliHafalan() {

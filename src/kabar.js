@@ -17,9 +17,8 @@ const tglKabar = ms => ymdWib(ms);
 const fotoAnggota = (kind, id) => (kind === "santri" ? fotoSantri(id) : fotoUser({ kind: "staff", id }));
 // Kabar percobaan sebelum tanggal ini tidak ditampilkan (data sumber tidak dihapus)
 const MULAI = new Date("2026-11-29T13:00:00+07:00").getTime();
-// Masa simpan: ≤ 30 hari = Terbaru, 30–60 hari = Arsip, > 60 hari tidak tampil lagi (Barakallah & komentarnya dihapus server)
-export const HARI_TERBARU = 30, HARI_SIMPAN = 60;
-export const arsip = x => L.kini() - x.waktu > HARI_TERBARU * 864e5;
+// Masa simpan: kabar tampil 2 bulan, terbaru paling atas; setelah itu tidak tampil lagi (Barakallah & komentarnya dihapus server)
+export const HARI_SIMPAN = 60;
 
 // ---------------- daftar kabar (dihitung dari data, disimpan sementara per versi data) ----------------
 let _cache = { v: -1, t: "", l: [] };
@@ -61,7 +60,6 @@ export function kabarItems() {
   const batas = Math.max(MULAI, L.kini() - HARI_SIMPAN * 864e5), l = items.filter(x => Number(x.waktu) >= batas).sort((a, b) => b.waktu - a.waktu);
   _cache = { v: S.ver, t: T, l }; return l;
 }
-export const KATEGORI = [["semua", "Semua"], ["tasmi", "Tasmi'"], ["khatam", "Selesai Juz"], ["milad", "Milad"], ["resmi", "Resmi"], ["pengumuman", "Pengumuman"], ["kegiatan", "Kegiatan"], ["pengingat", "Pengingat"]];
 
 // ---------------- pelaku, reaksi, komentar ----------------
 export const pelaku = () => { const u = nav.user; return !u ? "" : u.kind === "wali" ? "w_" + u.id : u.id; };
@@ -152,43 +150,39 @@ export function waktuRelatif(ms) {
 }
 
 // ---------------- Beranda: kartu poster, geser ke samping (terbaru paling kiri) ----------------
-function KartuBeranda({ x }) {
-  const r = reaksiKabar(x.id).length, k = komenKabar(x.id).length;
-  return html`<button type="button" class="kb-card" onClick=${() => nav.go("kabar", { id: x.id })} aria-label=${x.judul}>
-    <div class="kb-card-poster"><${Poster} x=${x} /></div>
-    <div class="kb-card-body"><b>${x.judul}</b>
-      <span class="kb-card-foot"><small>${waktuRelatif(x.waktu)}</small><span class="kb-ct"><${Icon} n="heart" s=${14} w=${2.4} />${r}</span><span class="kb-ct"><${Icon} n="chat" s=${14} w=${2.4} />${k}</span></span></div>
-  </button>`;
+// Satu posting gaya Instagram: kepala akun pondok, poster, aksi, jumlah Barakallah, keterangan singkat.
+function Postingan({ x, onBagi }) {
+  const buka = () => nav.go("kabar", { id: x.id });
+  return html`<article class="kb-post">
+    <header class="kb-src"><span class="kb-logo"><img src=${APP_LOGO} alt="" /></span><span><b>Kampung Qur'an Al Muawanah <i class="kb-cek">✓</i></b><small>${waktuRelatif(x.waktu)}</small></span></header>
+    <button type="button" class="kb-post-poster" onClick=${buka} aria-label=${"Baca: " + x.judul}><${Poster} x=${x} /></button>
+    <${Aksi} x=${x} onKomen=${() => nav.go("kabar", { id: x.id, komen: true })} onBagi=${() => onBagi(x)} />
+    <${TeksSuka} id=${x.id} onLihat=${buka} />
+    <button type="button" class="kb-post-t" onClick=${buka}><b>${x.judul}</b><span>${x.isi}</span><em>Baca selengkapnya</em></button>
+    ${(() => { const k = komenKabar(x.id).length; return k ? html`<button type="button" class="kb-post-komen" onClick=${() => nav.go("kabar", { id: x.id, komen: true })}>Lihat ${k} komentar</button>` : null; })()}
+  </article>`;
 }
+// Beranda: kabar terbaru di paling atas, digulir ke bawah seperti Instagram
+const DI_BERANDA = 5;
 export function KabarPondok() {
-  const tampil = kabarItems().filter(x => !arsip(x)).slice(0, 10);
-  return html`<section class="kb-sec" aria-label="Kabar Pondok">
-    <header class="kb-head"><h2>Kabar Pondok</h2><button type="button" class="kb-head-all" onClick=${() => nav.go("kabarSemua")}>Lihat semua <${Icon} n="right" s=${15} w=${2.4} /></button></header>
-    ${tampil.length ? html`<div class="kb-track" aria-label="Geser untuk kabar lainnya">${tampil.map(x => html`<${KartuBeranda} key=${x.id} x=${x} />`)}</div>`
-      : html`<div class="kb-kosong-sec"><${Icon} n="megaphone" s=${22} /><span><b>Belum ada kabar terbaru</b><small>Tasmi', selesai juz, milad, dan pengumuman tampil di sini.</small></span></div>`}
+  const l = kabarItems(), [bagi, setBagi] = useState(null);
+  return html`<section class="kb-sec kb-sec-feed" aria-label="Kabar Pondok">
+    <header class="kb-head"><h2>Kabar Pondok</h2></header>
+    ${l.length ? html`<div class="kb-feed">${l.slice(0, DI_BERANDA).map(x => html`<${Postingan} key=${x.id} x=${x} onBagi=${setBagi} />`)}</div>
+      ${l.length > DI_BERANDA ? html`<button type="button" class="kb-more kb-head-all" onClick=${() => nav.go("kabarSemua")}>Lihat kabar sebelumnya</button>` : null}`
+      : html`<div class="kb-kosong-sec"><${Icon} n="megaphone" s=${22} /><span><b>Belum ada kabar</b><small>Tasmi', selesai juz, milad, dan pengumuman tampil di sini.</small></span></div>`}
+    <${BagikanSheet} x=${bagi} onClose=${() => setBagi(null)} />
   </section>`;
 }
 
-// ---------------- semua kabar: Terbaru / Arsip, gulir ke bawah ----------------
-export function KabarSemua({ kat: awal = "semua", tab: tabAwal = "baru" }) {
+// ---------------- semua kabar: satu linimasa, terbaru di atas (≤ 2 bulan) ----------------
+export function KabarSemua() {
   useApp();
-  const [kat, setKat] = useState(awal), [tab, setTab] = useState(tabAwal), [n, setN] = useState(10), [bagi, setBagi] = useState(null);
-  const semua = kabarItems().filter(x => (tab === "arsip" ? arsip(x) : !arsip(x))), l = kat === "semua" ? semua : semua.filter(x => x.tipe === kat);
-  const nArsip = kabarItems().filter(arsip).length;
+  const [n, setN] = useState(10), [bagi, setBagi] = useState(null), l = kabarItems();
   return html`<div class="kb-page">
     <header class="kb-top"><button type="button" class="kb-ib" aria-label="Kembali" onClick=${() => nav.back()}><${Icon} n="left" s=${24} /></button><b>Kabar Pondok</b><span class="kb-ib"></span></header>
-    <div class="kb-tabs" role="tablist"><button role="tab" aria-selected=${tab === "baru"} class=${tab === "baru" ? "on" : ""} onClick=${() => { setTab("baru"); setKat("semua"); setN(10); }}>Terbaru</button>
-      <button role="tab" aria-selected=${tab === "arsip"} class=${tab === "arsip" ? "on" : ""} onClick=${() => { setTab("arsip"); setKat("semua"); setN(10); }}>Arsip${nArsip ? html` <span>${nArsip}</span>` : null}</button></div>
-    <div class="kb-feed-filter"><div class="kb-chips" role="group" aria-label="Pilih kategori">${KATEGORI.map(([k, lab]) => { const j = k === "semua" ? semua.length : semua.filter(x => x.tipe === k).length;
-      return k === "semua" || j ? html`<button type="button" class=${kat === k ? "on" : ""} aria-pressed=${kat === k} onClick=${() => { setKat(k); setN(10); }}>${lab}</button>` : null; })}</div></div>
-    ${tab === "arsip" ? html`<p class="kb-ket">Kabar berumur 1–2 bulan. Setelah 2 bulan kabar tidak ditampilkan lagi.</p>` : null}
-    <div class="kb-feed">${l.length ? l.slice(0, n).map(x => html`<article key=${x.id} class="kb-post">
-        <header class="kb-src"><span class="kb-logo"><img src=${APP_LOGO} alt="" /></span><span><b>Kampung Qur'an Al Muawanah <i class="kb-cek">✓</i></b><small>${x.rubrik} · ${waktuRelatif(x.waktu)}</small></span></header>
-        <button type="button" class="kb-post-poster" onClick=${() => nav.go("kabar", { id: x.id })} aria-label=${"Baca: " + x.judul}><${Poster} x=${x} /></button>
-        <${Aksi} x=${x} onKomen=${() => nav.go("kabar", { id: x.id, komen: true })} onBagi=${() => setBagi(x)} />
-        <${TeksSuka} id=${x.id} onLihat=${() => nav.go("kabar", { id: x.id })} />
-        <button type="button" class="kb-post-t" onClick=${() => nav.go("kabar", { id: x.id })}><b>${x.judul}</b><span>${x.isi}</span><em>Baca selengkapnya</em></button>
-      </article>`) : html`<div class="kb-kosong-sec"><${Icon} n="megaphone" s=${22} /><span><b>${tab === "arsip" ? "Arsip masih kosong" : "Belum ada kabar pada kategori ini"}</b></span></div>`}
+    <div class="kb-feed">${l.length ? l.slice(0, n).map(x => html`<${Postingan} key=${x.id} x=${x} onBagi=${setBagi} />`)
+      : html`<div class="kb-kosong-sec"><${Icon} n="megaphone" s=${22} /><span><b>Belum ada kabar</b></span></div>`}
       ${l.length > n ? html`<button type="button" class="kb-more" onClick=${() => setN(n + 10)}>Muat kabar sebelumnya</button>` : null}</div>
     <${BagikanSheet} x=${bagi} onClose=${() => setBagi(null)} />
   </div>`;
@@ -214,7 +208,7 @@ export function KabarBaca({ id, komen }) {
     <header class="kb-top"><button type="button" class="kb-ib" aria-label="Kembali" onClick=${() => nav.back()}><${Icon} n="left" s=${24} /></button><b>Kabar Pondok</b>
       <button type="button" class="kb-ib" aria-label="Bagikan" onClick=${() => setBagi(true)}><${Icon} n="share" s=${22} /></button></header>
     <article class="kb-art">
-      <p class="kb-meta"><b>${x.rubrik}</b> · ${L.fmtMasehi(tglKabar(x.waktu))}${x.tipe !== "milad" && x.tipe !== "pengingat" ? " · " + L.fmtJam(x.waktu) + " WIB" : ""}${arsip(x) ? " · Arsip" : ""}</p>
+      <p class="kb-meta"><b>${x.rubrik}</b> · ${L.fmtMasehi(tglKabar(x.waktu))}${x.tipe !== "milad" && x.tipe !== "pengingat" ? " · " + L.fmtJam(x.waktu) + " WIB" : ""}</p>
       <h1>${x.judul}</h1>
       <div class="kb-src"><span class="kb-logo"><img src=${APP_LOGO} alt="" /></span><span><b>Kampung Qur'an Al Muawanah <i class="kb-cek">✓</i></b><small>${waktuRelatif(x.waktu)}</small></span></div>
       <div class="kb-hero" onClick=${ketukPoster}><${Poster} x=${x} />${hati ? html`<span class="kb-hati" aria-hidden="true"><${Icon} n="heart" s=${110} w=${1.5} /></span>` : null}</div>
@@ -249,5 +243,98 @@ export function KabarBaca({ id, komen }) {
     ${bagi ? html`<${BagikanSheet} x=${x} onClose=${() => setBagi(false)} />` : null}
     ${suka ? html`<${DaftarSuka} id=${id} onClose=${() => setSuka(false)} />` : null}
     <${Confirm} open=${!!hapus} danger title="Hapus komentar ini?" text=${hapus ? `"${hapus.teks.slice(0, 80)}"` : ""} yes="Hapus" onYes=${async () => { const c = hapus; setHapus(null); await del("kabarKomen", c.id); toast("Komentar dihapus"); }} onNo=${() => setHapus(null)} />
+  </div>`;
+}
+
+// ======================= STORY PONDOK (foto, 24 jam) =======================
+// mk_story {oleh: idStaf, foto: dataURL JPEG ≤ ±450 KB, teks ≤ 200, untuk: "semua"|"staf", ts, exp}; hanya ustadz/staf yang mengunggah.
+// mk_storyLihat/<idStory>__<pelaku> {story, oleh, ts, suka} — siapa melihat & memberi ❤ (dibaca pemilik story).
+// Wali hanya mendengar story untuk "semua" (store.js). Server menghapus story kedaluwarsa (tools/notif/kirim.mjs).
+export const STORY_JAM = 24;
+const storyAktif = () => { const n = L.kini(), wali = !nav.user || nav.user.kind !== "staff"; return all("story").filter(x => x.foto && (x.exp || 0) > n && (!wali || x.untuk === "semua")).sort((a, b) => a.ts - b.ts); };
+const sudahLihat = id => !!get("storyLihat", id + "__" + pelaku());
+export function grupStory() {
+  const g = new Map(); storyAktif().forEach(x => { if (!g.has(x.oleh)) g.set(x.oleh, []); g.get(x.oleh).push(x); });
+  const saya = pelaku();
+  return [...g.entries()].map(([oleh, l]) => ({ oleh, l, baru: l.some(x => !sudahLihat(x.id)) || oleh === saya, ts: l[l.length - 1].ts }))
+    .sort((a, b) => (a.oleh === saya ? -1 : b.oleh === saya ? 1 : 0) || (b.baru - a.baru) || b.ts - a.ts);
+}
+let draftFoto = null;
+async function kecilkanFoto(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error("Foto tidak bisa dibaca.")); i.src = url; });
+    let maks = 1080, q = .76, hasil = "";
+    for (let k = 0; k < 6; k++) {
+      const s = Math.min(1, maks / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement("canvas");
+      c.width = Math.round(img.naturalWidth * s); c.height = Math.round(img.naturalHeight * s); c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      hasil = c.toDataURL("image/jpeg", q); if (hasil.length < 460000) break; q -= .08; maks -= 120;
+    }
+    return hasil;
+  } finally { URL.revokeObjectURL(url); }
+}
+const PilihFoto = ({ onPilih, children, cls }) => html`<label class=${cls}>${children}<input type="file" accept="image/*" hidden onChange=${async e => { const f = e.target.files && e.target.files[0]; e.target.value = ""; if (!f) return;
+  if (!/^image\//.test(f.type)) return toast("Untuk sekarang story hanya foto.", "err"); try { onPilih(await kecilkanFoto(f)); } catch (er) { toast(er.message, "err"); } }} /></label>`;
+export function StoryBar() {
+  const staf = nav.user && nav.user.kind === "staff", g = grupStory(), saya = pelaku(), punyaSaya = g.find(x => x.oleh === saya);
+  if (!staf && !g.length) return null;
+  const mulai = oleh => nav.go("story", { oleh });
+  return html`<section class="sb" aria-label="Story Pondok">
+    <header class="sb-h"><b>Story Pondok</b><small>${g.length ? "24 jam terakhir" : "Bagikan foto kegiatan hari ini"}</small></header>
+    <div class="sb-track">
+      ${staf ? (punyaSaya ? html`<button type="button" class="sb-it" onClick=${() => mulai(saya)}><span class="sb-ring"><${FotoAv} src=${infoPelaku(saya).foto} nama=${infoPelaku(saya).nama} size=${60} /></span><small>Story Anda</small></button>
+          <${PilihFoto} cls="sb-it sb-tambah" onPilih=${d => { draftFoto = d; nav.go("storyBaru"); }}><span class="sb-ring kosong"><${Icon} n="plus" s=${26} w=${2.6} /></span><small>Tambah</small></${PilihFoto}>`
+        : html`<${PilihFoto} cls="sb-it sb-tambah" onPilih=${d => { draftFoto = d; nav.go("storyBaru"); }}><span class="sb-ring kosong"><${FotoAv} src=${infoPelaku(saya).foto} nama=${infoPelaku(saya).nama} size=${60} /><em><${Icon} n="plus" s=${14} w=${3} /></em></span><small>Story Anda</small></${PilihFoto}>`) : null}
+      ${g.filter(x => x.oleh !== saya).map(x => { const p = infoPelaku(x.oleh); return html`<button type="button" class="sb-it" onClick=${() => mulai(x.oleh)}><span class=${"sb-ring" + (x.baru ? "" : " lihat")}><${FotoAv} src=${p.foto} nama=${p.nama} size=${60} /></span><small>${p.nama}</small></button>`; })}
+    </div></section>`;
+}
+export function StoryBaru() {
+  useApp();
+  const [foto, setFoto] = useState(draftFoto), [teks, setTeks] = useState(""), [untuk, setUntuk] = useState("semua"), [sibuk, setSibuk] = useState(false);
+  if (!nav.user || nav.user.kind !== "staff") return html`<div class="wrap"><${Empty} t="Story hanya bisa diunggah oleh akun ustadz/staf." icon="lock" /></div>`;
+  const bagikan = async () => {
+    if (!foto || sibuk) return; setSibuk(true);
+    const ts = L.kini();
+    if (await put("story", uid("st"), { oleh: pelaku(), foto, teks: teks.trim().slice(0, 200), untuk, ts, exp: ts + STORY_JAM * 3600e3 })) { draftFoto = null; toast("Story dibagikan"); nav.back(); }
+    setSibuk(false);
+  };
+  return html`<div class="sn">
+    <header class="sn-top"><button type="button" class="kb-ib" aria-label="Batal" onClick=${() => { draftFoto = null; nav.back(); }}><${Icon} n="x" s=${24} /></button><b>Story baru</b>
+      <${PilihFoto} cls="sn-ganti" onPilih=${setFoto}>Ganti</${PilihFoto}></header>
+    <div class="sn-foto">${foto ? html`<img src=${foto} alt="Pratinjau story" />` : html`<${PilihFoto} cls="sn-kosong" onPilih=${setFoto}><${Icon} n="camera" s=${34} /><b>Pilih foto kegiatan</b><small>dari kamera atau galeri</small></${PilihFoto}>`}<span class="sn-cap">Foto · tampil 24 jam</span></div>
+    <textarea class="sn-teks" rows="2" maxlength="200" placeholder="Tulis keterangan kegiatan…" value=${teks} onInput=${e => setTeks(e.target.value)}></textarea>
+    <div class="sn-untuk" role="radiogroup" aria-label="Siapa yang bisa melihat">
+      <button type="button" role="radio" aria-checked=${untuk === "semua"} class=${untuk === "semua" ? "on" : ""} onClick=${() => setUntuk("semua")}>Semua akun<small>ustadz & wali</small></button>
+      <button type="button" role="radio" aria-checked=${untuk === "staf"} class=${untuk === "staf" ? "on" : ""} onClick=${() => setUntuk("staf")}>Hanya ustadz<small>wali tidak melihat</small></button></div>
+    <button type="button" class="sn-kirim" disabled=${!foto || sibuk} onClick=${bagikan}>${sibuk ? "Mengunggah…" : "Bagikan ke Story"}</button>
+  </div>`;
+}
+export function StoryLihat({ oleh }) {
+  useApp();
+  const daftar = grupStory(), gi = daftar.findIndex(x => x.oleh === oleh), grup = daftar[gi];
+  const [i, setI] = useState(() => { const l = grup ? grup.l : []; const k = l.findIndex(x => !sudahLihat(x.id)); return k < 0 ? 0 : k; });
+  const [jeda, setJeda] = useState(false), [penonton, setPenonton] = useState(false), [hapus, setHapus] = useState(false), tekan = useRef(0), keluar = useRef(false);
+  const x = grup && grup.l[Math.min(i, grup.l.length - 1)], saya = pelaku(), milik = x && x.oleh === saya;
+  useEffect(() => { if (x && !milik && !sudahLihat(x.id)) put("storyLihat", x.id + "__" + saya, { story: x.id, oleh: saya, ts: Date.now(), suka: false }); }, [x && x.id]);
+  if (!grup || !x) { if (!keluar.current) { keluar.current = true; setTimeout(() => nav.back(), 0); } return null; }
+  const p = infoPelaku(x.oleh), lihat = all("storyLihat").filter(v => v.story === x.id), lk = get("storyLihat", x.id + "__" + saya);
+  const maju = () => { if (i < grup.l.length - 1) setI(i + 1); else { const nx = daftar[gi + 1]; if (nx && nx.oleh !== saya) nav.replace("story", { oleh: nx.oleh }); else nav.back(); } };
+  const mundur = () => { if (i > 0) setI(i - 1); else { const pv = daftar[gi - 1]; if (pv && gi > 0) nav.replace("story", { oleh: pv.oleh }); } };
+  const ketuk = e => { if (Date.now() - tekan.current > 350) return; const r = e.currentTarget.getBoundingClientRect(); (e.clientX - r.left < r.width * 0.3 ? mundur : maju)(); };
+  const suka = () => put("storyLihat", x.id + "__" + saya, { story: x.id, oleh: saya, ts: lk ? lk.ts : Date.now(), suka: !(lk && lk.suka) });
+  const henti = jeda || penonton || hapus;
+  return html`<div class="sv">
+    <img class="sv-foto" src=${x.foto} alt=${x.teks || "Story " + p.nama} />
+    <div class="sv-gelap"></div>
+    <div class="sv-bar">${grup.l.map((s, k) => html`<i key=${s.id + k}>${k < i ? html`<b class="penuh"></b>` : k === i ? html`<b key=${x.id} class=${"jalan" + (henti ? " jeda" : "")} onAnimationEnd=${maju}></b>` : null}</i>`)}</div>
+    <header class="sv-h"><${FotoAv} src=${p.foto} nama=${p.nama} size=${36} /><b>${p.nama}<small>${waktuRelatif(x.ts)}${x.untuk === "staf" ? " · hanya ustadz" : ""}</small></b>
+      ${milik || moderator() ? html`<button type="button" class="sv-ib" aria-label="Hapus story" onClick=${() => setHapus(true)}><${Icon} n="trash" s=${20} /></button>` : null}
+      <button type="button" class="sv-ib" aria-label="Tutup" onClick=${() => nav.back()}><${Icon} n="x" s=${26} /></button></header>
+    <div class="sv-ketuk" onPointerDown=${() => { tekan.current = Date.now(); setJeda(true); }} onPointerUp=${() => setJeda(false)} onPointerLeave=${() => setJeda(false)} onClick=${ketuk}></div>
+    ${x.teks ? html`<p class="sv-teks">${x.teks}</p>` : null}
+    <footer class="sv-f">${milik ? html`<button type="button" class="sv-lihat" onClick=${() => setPenonton(true)}><${Icon} n="eye" s=${18} /> ${lihat.length} dilihat${lihat.some(v => v.suka) ? html` · <${Icon} n="heart" s=${14} /> ${lihat.filter(v => v.suka).length}` : null}</button>`
+      : html`<span class="sv-ajak">Beri Barakallah untuk ${p.nama}</span><button type="button" class=${"sv-suka" + (lk && lk.suka ? " on" : "")} aria-pressed=${!!(lk && lk.suka)} aria-label="Barakallah" onClick=${suka}><${Icon} n="heart" s=${28} w=${2} /></button>`}</footer>
+    ${penonton ? html`<${Sheet} open=${true} title=${`Dilihat ${lihat.length} orang`} onClose=${() => setPenonton(false)}><div class="kb-likers">${lihat.sort((a, b) => (b.suka ? 1 : 0) - (a.suka ? 1 : 0) || b.ts - a.ts).map(v => { const q = infoPelaku(v.oleh); return html`<div class="kb-liker"><${FotoAv} src=${q.foto} nama=${q.nama} size=${40} /><span><b>${q.nama}</b><small>${q.peran} · ${waktuRelatif(v.ts)}</small></span>${v.suka ? html`<${Icon} n="heart" s=${16} c="#E0245E" />` : null}</div>`; })}${!lihat.length ? html`<p class="small">Belum ada yang melihat.</p>` : null}</div></${Sheet}>` : null}
+    <${Confirm} open=${hapus} danger title="Hapus story ini?" text="Story akan hilang dari semua akun." yes="Hapus" onYes=${async () => { setHapus(false); await del("story", x.id); toast("Story dihapus"); if (grup.l.length > 1) setI(Math.max(0, i - 1)); }} onNo=${() => setHapus(false)} />
   </div>`;
 }

@@ -44,18 +44,14 @@ function Mundur({ lok }) {
   return html`${fmtSisa(statusSholat(lok).sisa)}`;
 }
 
-// ---------- kepala Beranda (staf & wali) ----------
+// ---------- kepala Beranda (staf & wali): ramping — sholat berikutnya, hitung mundur, tanggal ----------
 export function SholatHeader() {
   const lok = bacaLokasi(), s = statusSholat(lok), T = L.today(), h = L.fmtHijriah(T);
-  return html`<div class="hs" role="group" aria-label="Waktu sholat">
-    <button type="button" class="hs-main" onClick=${() => nav.go("sholat")} aria-label=${`${s.nx} pukul ${s.jamNx} ${s.zona}. Buka jadwal sholat`}>
-      <span class="hs-lok"><${Icon} n="pin" s=${14} />${namaPendek(lok)}</span>
-      <span class="hs-nx"><b>${s.nx} ${s.jamNx}</b> <small>${s.zona}${s.besok ? " · besok" : ""}</small></span>
-      <span class="hs-cd"><small>menuju ${s.nx}</small><b><${Mundur} lok=${lok} /></b></span>
-      <span class="hs-tg">${L.fmtMasehi(T)}${h ? html`<i>•</i>${h}` : null}</span>
-    </button>
-    <div class="hs-pita">${WAJIB.map(k => html`<span class=${s.nx === k && !s.besok ? "on" : s.kini === k ? "kini" : ""}>${k}<b>${fmtMenit(s.jadwal[k]).replace(":", ".")}</b></span>`)}</div>
-  </div>`;
+  return html`<button type="button" class="hs2" onClick=${() => nav.go("sholat")} aria-label=${`${s.nx} pukul ${s.jamNx} ${s.zona}. Buka jadwal sholat`}>
+    <span class="hs2-a"><small><${Icon} n="moon" s=${13} /> Sholat berikutnya${s.besok ? " (besok)" : ""} · ${namaPendek(lok).split(",")[0]}</small><b>${s.nx} ${s.jamNx.replace(":", ".")}<em>${s.zona}</em></b></span>
+    <span class="hs2-cd"><${Mundur} lok=${lok} /></span>
+    <span class="hs2-tg">${L.fmtMasehi(T)}${h ? html`<i>•</i><b>${h}</b>` : null}</span>
+  </button>`;
 }
 
 // ---------- layar Jadwal Sholat ----------

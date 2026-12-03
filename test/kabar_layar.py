@@ -13,6 +13,7 @@ SEED = """(() => { const k='muawanahku_demo_v1', d=JSON.parse(localStorage.getIt
  d.santriEdit[s[0]]={...d.santriEdit[s[0]],ayah:'Ahmad Fauzi Contoh'};
  d.setoran.tUji={santri:s[0],jenis:'tasmi',tanggal:'2026-12-04',juz:30,salah:1,nilai:95,lulus:true,penguji:'Ust. Contoh',catatan:'Bacaan lancar dan tartil',guru:'kaafi',ts:t};
  d.setoran.zUji={santri:s[1],jenis:'ziyadah',tanggal:'2026-12-04',juz:29,sebelum:290,sesudah:300,baris:10,salah:0,nilai:100,lulus:true,guru:'kaafi',ts:t+60e3};
+ for(let i=1;i<=4;i++) d.pengumuman['pLama'+i]={judul:'Pengumuman contoh '+i,isi:'Isi pengumuman contoh.',kategori:'kegiatan',ts:t-i*20*3600e3,oleh:'syamsul'};
  d.pengumuman.pUji={judul:'Libur akhir semester mulai 20 Desember',isi:'Santri dijemput wali pada 20 Desember pukul 08.00.',kategori:'resmi',ts:t+120e3,oleh:'syamsul'};
  localStorage.setItem(k,JSON.stringify(d)); })()"""
 async def main():
@@ -22,9 +23,9 @@ async def main():
         await pg.clock.install(time="2026-12-04T10:00:00+07:00"); await pg.goto(URL_DIST); await pg.wait_for_timeout(800); await pg.evaluate(SEED)
         # 1) ustadz
         await masuk(pg, "kaafi"); await pg.wait_for_timeout(800)
-        sec = pg.locator(".kb-sec"); await sec.scroll_into_view_if_needed(); await pg.wait_for_timeout(300); await sec.screenshot(path=str(O / "1_beranda.png"))
-        h["kartu"] = await pg.locator(".kb-card").count()
-        await pg.locator(".kb-card:has-text('Tasmi')").first.click(); await pg.wait_for_timeout(700)
+        sec = pg.locator(".kb-sec .kb-post").first; await sec.scroll_into_view_if_needed(); await pg.wait_for_timeout(300); await pg.screenshot(path=str(O / "1_beranda.png"))
+        h["post_beranda"] = await pg.locator(".kb-sec .kb-post").count()
+        await pg.locator(".kb-sec .kb-post:has-text('Tasmi') .kb-post-poster").first.click(); await pg.wait_for_timeout(700)
         await pg.screenshot(path=str(O / "2_artikel_atas.png"))
         hero = pg.locator(".kb-hero"); await hero.dblclick(); await pg.wait_for_timeout(120); await hero.screenshot(path=str(O / "3_ketuk_dua_kali.png")); await pg.wait_for_timeout(900)
         h["barakallah_setelah_ketuk2"] = await pg.locator(".kb-aksi .kb-btn").first.text_content()
@@ -36,7 +37,7 @@ async def main():
         await pg.screenshot(path=str(O / "4_komentar.png"))
         await pg.locator(".kb-top .kb-ib[aria-label='Bagikan']").click(); await pg.wait_for_timeout(400); await pg.screenshot(path=str(O / "5_bagikan.png"))
         await pg.keyboard.press("Escape"); await pg.go_back(); await pg.wait_for_timeout(400)
-        await pg.locator(".kb-head-all").click(); await pg.wait_for_timeout(700); await pg.screenshot(path=str(O / "6_semua.png"))
+        await pg.locator(".kb-head-all").scroll_into_view_if_needed(); await pg.locator(".kb-head-all").click(); await pg.wait_for_timeout(700); await pg.screenshot(path=str(O / "6_semua.png"))
         h["semua_post"] = await pg.locator(".kb-post").count()
         await pg.evaluate("document.documentElement.dataset.tema='gelap'"); await pg.wait_for_timeout(200); await pg.screenshot(path=str(O / "7_semua_gelap.png")); await pg.evaluate("document.documentElement.dataset.tema='terang'")
         # poster tiap jenis + unduh poster sebagai gambar
@@ -52,7 +53,7 @@ async def main():
         await pg.evaluate("sessionStorage.clear(); localStorage.removeItem('mk_user')"); await pg.goto(URL_DIST); await pg.wait_for_timeout(600)
         await pg.locator("text=Wali Santri").first.click(); await pg.locator("text=Lihat semua akun demo").click(); await pg.wait_for_timeout(300)
         await pg.locator(".demo-acc").nth(2).click(); await pg.wait_for_timeout(4000)
-        await pg.locator(".kb-sec").scroll_into_view_if_needed(); await pg.locator(".kb-card:has-text('Tasmi')").first.click(); await pg.wait_for_timeout(700)
+        await pg.locator(".kb-sec .kb-post:has-text('Tasmi') .kb-post-poster").first.click(); await pg.wait_for_timeout(700)
         await pg.locator(".kb-aksi .kb-btn").first.click(); await pg.wait_for_timeout(300)
         await pg.locator(".kb-tulis textarea").fill("MasyaAllah tabarakallah, semoga anak kami bisa menyusul 💚"); await pg.locator(".kb-kirim").click(); await pg.wait_for_timeout(500)
         h["wali_lihat"] = await pg.locator(".kb-suka").text_content()
@@ -60,7 +61,7 @@ async def main():
         await pg.locator(".kb-komen").scroll_into_view_if_needed(); await pg.screenshot(path=str(O / "8_wali.png"))
         # 3) Mudir sematkan
         await masuk(pg, "syamsul"); await pg.wait_for_timeout(600)
-        await pg.locator(".kb-sec").scroll_into_view_if_needed(); await pg.locator(".kb-card:has-text('Tasmi')").first.click(); await pg.wait_for_timeout(700)
+        await pg.locator(".kb-sec .kb-post:has-text('Tasmi') .kb-post-poster").first.click(); await pg.wait_for_timeout(700)
         await pg.locator(".kb-c").nth(1).locator("button:has-text('Sematkan')").click(); await pg.wait_for_timeout(400)
         h["tersemat_pertama"] = await pg.locator(".kb-c").first.locator(".kb-c-bubble b").text_content()
         h["mudir_hapus_btn"] = await pg.locator(".kb-c small button.hapus").count()

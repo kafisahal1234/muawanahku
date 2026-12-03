@@ -1,7 +1,7 @@
 // Penyimpanan: db bersama Claude (artifact) → Firebase (bila dikonfigurasi) → localStorage browser.
 import { FIREBASE_CONFIG, connectFirestore, bacaSesi, tulisSesi, hapusSesi } from "./cloud.js";
 export const COLS = ["setoran", "absenHalaqah", "motd", "mutabaah", "izin", "bap", "absenKelas", "nilaiMapel", "nilaiTahfidz",
-  "jadwal", "izinGuru", "pengumuman", "dataAwal", "santriEdit", "target", "akun", "hapusAkun", "raporCatatan", "kalender", "log", "staffEdit", "asramaEdit", "halaqahEdit", "profil", "ttd", "tahsin", "tahsinAwal", "mutLibur", "khidmah", "umpanAI", "kabarReaksi", "kabarKomen"];
+  "jadwal", "izinGuru", "pengumuman", "dataAwal", "santriEdit", "target", "akun", "hapusAkun", "raporCatatan", "kalender", "log", "staffEdit", "asramaEdit", "halaqahEdit", "profil", "ttd", "tahsin", "tahsinAwal", "mutLibur", "khidmah", "umpanAI", "kabarReaksi", "kabarKomen", "story", "storyLihat"];
 const LSKEY = "muawanahku_demo_v1"; // nama lama sengaja dipertahankan (aplikasi kini MuawanahQu) agar data lokal & antrean tidak hilang
 export const S = { ready: false, mode: "local", note: "", data: {}, ver: 0, readonly: false };
 COLS.forEach(c => (S.data[c] = {}));
@@ -17,7 +17,9 @@ export function toast(msg, kind = "ok") { toastFns.forEach(f => f(msg, kind)); }
 function loadLocal() {
   try { const raw = localStorage.getItem(LSKEY); if (raw) { const d = JSON.parse(raw); COLS.forEach(c => (S.data[c] = d[c] || {})); } } catch (e) { }
 }
-function saveLocal() { try { localStorage.setItem(LSKEY, JSON.stringify(S.data)); } catch (e) { } }
+const TANPA_CACHE = ["story"]; // foto story besar & hanya 24 jam: tidak disimpan di memori lokal saat memakai database bersama
+function saveLocal() { const tulis = buang => { const d = { ...S.data }; if (buang) TANPA_CACHE.forEach(c => delete d[c]); localStorage.setItem(LSKEY, JSON.stringify(d)); };
+  try { tulis(S.mode !== "local"); } catch (e) { try { tulis(true); } catch (e2) { } } }
 
 // Versi online (situs pondok): data hanya dari database. Bila belum tersambung, input disimpan sementara
 // di HP (antrean) dan dikirim otomatis begitu tersambung — tidak pernah diam-diam memakai data lokal/bawaan.
@@ -82,7 +84,9 @@ function dengar(jenis) {
   let pending = new Set(cols);
   const timer = setTimeout(() => { if (!S.ready) { S.ready = true; S.note = "Data bersama belum terjangkau, mungkin belum terbaru."; emit(); } }, 10000);
   cols.forEach(c => {
-    const u = db.collection("mk_" + c).onSnapshot(snap => {
+    // wali hanya boleh membaca story untuk "semua" (aturan Firestore menolak kueri tanpa saringan ini)
+    const q = jenis === "wali" && c === "story" ? db.collection("mk_story").where("untuk", "==", "semua") : db.collection("mk_" + c);
+    const u = q.onSnapshot(snap => {
       const o = {};
       snap.docs.forEach(d => { o[d.id] = d.data(); });
       S.data[c] = o;

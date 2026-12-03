@@ -6,17 +6,18 @@ This contract records the behavior introduced for Kabar Pondok and its connectio
 
 ## Beranda placement
 
-- Staff Beranda: keep the existing summary/header first, then Menu, then Kabar Pondok. Never place Kabar Pondok above Menu.
-- Wali Beranda: preserve the existing child summary/header and place Kabar Pondok in the established content flow without replacing child-specific information.
-- Kabar cards scroll horizontally by touch and keyboard. Keep a visible partial next card and a separate "Lihat semua" archive action.
+- Staff Beranda (v5.21): header (sholat ramping + siluet kubah) → ringkasan → Laporan → Menu → **Story Pondok** → info/tugas → **Kabar Pondok** (linimasa vertikal gaya Instagram, 5 posting terbaru, lalu "Lihat kabar sebelumnya"). Never place Kabar Pondok above Menu.
+- Wali Beranda: preserve the existing child summary/header; Story Pondok near the top, Kabar Pondok linimasa at the end of the page.
+- Menu Beranda (v5.21, keputusan pengguna): **urutan tetap** (tidak berubah menurut pemakaian). Pengguna memilih maks. **7 menu utama** (tombol "Atur" → layar `semuaMenu`, disimpan di HP per akun); sisanya di tile **Lainnya** (lencananya = jumlah lencana menu tersembunyi).
+- Story Pondok (v5.21): hanya akun ustadz/staf mengunggah **foto** (video menunggu Firebase Blaze), tampil 24 jam, pilihan "Semua akun" / "Hanya ustadz"; semua akun boleh melihat & memberi ❤; pemilik melihat jumlah dilihat; pemilik + Admin/Mudir boleh menghapus. `mk_story` + `mk_storyLihat`; server menghapus story kedaluwarsa.
 
-## Public editorial categories
+## Public editorial content
 
-- "Semua" includes all public Kabar Pondok items.
+- v5.21: **tanpa kategori dan tanpa arsip** — satu linimasa, terbaru paling atas (keputusan pengguna: "seperti Instagram").
 - "Milad" includes santri and active staff only on the exact birthday date. Never publish a five-day-ahead birthday teaser.
 - "Tasmi' & Selesai Juz" includes only Tasmi' records with `jenis === "tasmi"` and `lulus === true`.
 - "Pengumuman Pondok" includes published, non-deleted announcements.
-- Only categories backed by real source records are shown as populated filters. Do not synthesize routine setoran, murojaah, ziyadah, manzil, attendance, or coaching activity as public news.
+- Do not synthesize routine setoran, murojaah, ziyadah, manzil, attendance, or coaching activity as public news.
 - Cards open a full-screen article reading surface, not a small tooltip. The article includes a source, publication date, hero poster, content, and structured verified details where available.
 - Tasmi' detail may display the student name/photo, class, dormitory, halaqah, juz, examiner, current total memorization, score, and examiner note. Missing fields must be labeled as unavailable rather than fabricated.
 - Admin-authored announcements may include an HTTPS poster URL and an HTTPS destination URL. Unsafe schemes (javascript:, data:, file:) are rejected at display time.
@@ -24,8 +25,8 @@ This contract records the behavior introduced for Kabar Pondok and its connectio
 ## Retention and performance
 
 - Public Tasmi' records and official announcements remain in their original source collections and are not copied into a second news collection.
-- Masa simpan (v5.20, keputusan pengguna): terbaru paling atas; ≤ 30 hari tampil di Terbaru/Beranda, 30–60 hari di tab Arsip, > 60 hari tidak tampil. Barakallah & komentar > 60 hari dihapus server setiap hari. Data sumber tidak dihapus.
-- Beranda: judul "Kabar Pondok" + kartu poster geser ke samping (maks. 10), tanpa deretan kategori agar lega; kategori ada di halaman Lihat semua (Terbaru / Arsip), 10 kabar per muat.
+- Masa simpan: terbaru paling atas; kabar tampil 2 bulan, setelah itu tidak tampil. Barakallah & komentar > 60 hari dihapus server setiap hari. Data sumber tidak dihapus.
+- Beranda: 5 posting terbaru; halaman `kabarSemua` memuat 10 per muat.
 - No automatic deletion is performed as part of news expiry. Existing source records remain under their current retention policy.
 - Poster otomatis = gambar vektor 1080×1350 dari `src/poster.js` (aset tertanam di aplikasi, bukan di Firestore); poster unggahan Admin (tautan https) tetap didukung. Kaki poster tanpa nomor WA.
 

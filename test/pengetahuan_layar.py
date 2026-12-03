@@ -11,7 +11,7 @@ async def main():
         b = await p.chromium.launch(); pg = await b.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=2); pg.on("pageerror", lambda e: err.append(str(e)))
         await pg.add_init_script(MOCK); await pg.goto(URL_DIST)
         await masuk(pg, "syamsul")
-        await pg.evaluate("document.querySelector('.home-menu-more')?.textContent.includes('Lihat semua')&&document.querySelector('.home-menu-more').click()"); await pg.wait_for_timeout(300); await pg.evaluate("[...document.querySelectorAll('.tile, .ai-wl')].find(x=>x.textContent.includes('Asisten AI')).click()"); await pg.wait_for_timeout(800)
+        await pg.evaluate("[...document.querySelectorAll('.tile')].find(x=>x.querySelector('.tile-lb')?.textContent==='Lainnya')?.click()"); await pg.wait_for_timeout(300); await pg.evaluate("[...document.querySelectorAll('.tile, .ai-wl')].find(x=>x.textContent.includes('Asisten AI')).click()"); await pg.wait_for_timeout(800)
         await pg.fill("textarea", "siapa hafalan tertinggi?"); await pg.click(".chat-send"); await pg.wait_for_timeout(1500)
         await pg.screenshot(path=str(O / "1_jawaban.png"))
         await pg.click("button[aria-label='Jawaban kurang tepat']"); await pg.wait_for_timeout(500)
