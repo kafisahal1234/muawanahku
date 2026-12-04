@@ -106,6 +106,11 @@ await cek("jenis aksi aneh ditolak", assertFails(setDoc(doc(wl, "mk_kabarAksi/ta
 await cek("aksi dibaca wali", assertSucceeds(getDoc(doc(wl, "mk_kabarAksi/tasmi-t1__kaafi__simpan"))));
 await cek("wali hapus aksi staf ditolak", assertFails(deleteDoc(doc(wl, "mk_kabarAksi/tasmi-t1__kaafi__simpan"))));
 await cek("staf batal simpan sendiri", assertSucceeds(deleteDoc(doc(st9, "mk_kabarAksi/tasmi-t1__kaafi__simpan"))));
+// v5.52 data alumni
+await cek("admin tambah alumni", assertSucceeds(setDoc(doc(ad, "mk_alumni/al1"), { nama: "Fulan", lulus: "2026", ts: 1 })));
+await cek("ustadz baca alumni", assertSucceeds(getDoc(doc(st9, "mk_alumni/al1"))));
+await cek("ustadz ubah alumni ditolak", assertFails(setDoc(doc(st9, "mk_alumni/al2"), { nama: "X", lulus: "2026", ts: 1 })));
+await cek("wali baca alumni ditolak", assertFails(getDoc(doc(wl, "mk_alumni/al1"))));
 // v5.48 sorotan story
 await cek("admin buat sorotan", assertSucceeds(setDoc(doc(ad, "mk_sorotan/so1"), { foto: "data:image/jpeg;base64,AAAA", teks: "", judul: "Kegiatan", oleh: "admin", ts: 1 })));
 await cek("ustadz buat sorotan ditolak", assertFails(setDoc(doc(st9, "mk_sorotan/so2"), { foto: "data:image/jpeg;base64,AAAA", teks: "", judul: "Kegiatan", oleh: "kaafi", ts: 1 })));

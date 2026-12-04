@@ -20,40 +20,34 @@ export function bolehPutus(s, st = me()) {
 const bolehLihat = (s, st = me()) => bolehPutus(s, st) || (L.asramaById(s.asrama) || {}).musyrif === (st && st.id);
 export const ajuanMenunggu = (st = me()) => all("izinAju").filter(a => a.status === "menunggu" && bolehLihat(L.santriAman(a.santri), st));
 
-// ---------- WALI: tombol + formulir + daftar ----------
-export function AjuanWali({ s }) {
-  useApp();
-  const [buka, setBuka] = useState(false), [hapus, setHapus] = useState(null), l = ajuanUntuk(s.id);
-  return html`<section class="wl-card"><header class="wl-h"><div><small>Mengajukan izin</small><b>Ajukan dari aplikasi</b></div><span class="wl-hic biru"><${Icon} n="door" s=${18} /></span></header>
-    <p class="wl-note" style="margin:0 0 10px">Ajukan izin pulang, keluar sebentar, atau jenguk. Wadir Kesantrian akan memeriksa dan memberi jawaban di sini.</p>
-    <${Btn} icon="plus" onClick=${() => setBuka(true)}>Ajukan izin</${Btn}>
-    ${l.length ? html`<div class="wl-list mt8">${l.slice(0, 6).map(a => { const [t, w] = STATUS[a.status] || STATUS.menunggu;
-      return html`<div class="wl-row aju-row"><span class=${"wl-ic " + (w === "green" ? "hijau" : w === "red" ? "merah" : "emas")}><${Icon} n="door" s=${18} /></span>
-        <span class="wl-kt"><b>${labelJenis(a.jenis)}</b><small>${L.fmtDT(a.keluar)}${a.jenis === "Jenguk" ? "" : ` sampai ${L.fmtDT(a.kembali)}`}</small>
-          ${a.putusan && a.putusan.catatan ? html`<small class="aju-cat">Catatan ustadz: ${a.putusan.catatan}</small>` : null}</span>
-        <span class="aju-ka"><${Pill} t=${t} tone=${w} />${a.status === "menunggu" ? html`<button type="button" class="link" onClick=${() => setHapus(a)}>Batalkan</button>` : null}</span></div>`; })}</div>` : null}
-    ${buka ? html`<${FormAju} s=${s} onClose=${() => setBuka(false)} />` : null}
-    <${Confirm} open=${!!hapus} danger title="Batalkan pengajuan?" text="Pengajuan yang belum diperiksa akan dihapus." yes="Batalkan pengajuan" onYes=${async () => { const a = hapus; setHapus(null); if (await del("izinAju", a.id)) toast("Pengajuan dibatalkan"); }} onNo=${() => setHapus(null)} /></section>`;
+// ---------- WALI (v5.52, keputusan pengguna): formulir izin → dikirim lewat WhatsApp ke Wadir Kesantrian ----------
+// Pengurus lebih sering membuka WA daripada aplikasi, jadi pengajuan TIDAK disimpan di aplikasi; aplikasi hanya menyusun pesan berformat.
+const tglWa = v => { if (!v) return "-"; const d = new Date(v); return `${["Ahad", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"][d.getDay()]}, ${d.getDate()} ${["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"][d.getMonth()]} ${d.getFullYear()} pukul ${String(d.getHours()).padStart(2, "0")}.${String(d.getMinutes()).padStart(2, "0")}`; };
+export function AjuanWali({ s, kes, kirimWa }) {
+  const [buka, setBuka] = useState(false);
+  return html`<section class="wl-card"><header class="wl-h"><div><small>Mengajukan izin</small><b>Kirim lewat WhatsApp</b></div><span class="wl-hic hijau"><${Icon} n="chat" s=${18} /></span></header>
+    <p class="wl-note" style="margin:0 0 10px">Isi formulir singkat, lalu pesan izin berformat langsung terbuka di WhatsApp ${kes ? (kes.pendek || kes.nama) + " (Wadir Kesantrian)" : "Wadir Kesantrian"}.</p>
+    <${Btn} icon="chat" onClick=${() => setBuka(true)}>Ajukan izin via WhatsApp</${Btn}>
+    ${buka ? html`<${FormAju} s=${s} kes=${kes} kirimWa=${kirimWa} onClose=${() => setBuka(false)} />` : null}</section>`;
 }
-function FormAju({ s, onClose }) {
+function FormAju({ s, kes, kirimWa, onClose }) {
   const now = L.sekarangWib(), b = new Date(now.getTime() + 864e5); b.setHours(8, 0, 0, 0); const k = new Date(b.getTime() + 2 * 864e5); k.setHours(17, 0, 0, 0);
-  const [f, setF] = useState({ jenis: "Perpulangan", keluar: lokal(b), kembali: lokal(k), alasan: "", penjemput: s.ayah ? `Bapak ${s.ayah} (ayah)` : "" }), [sibuk, setSibuk] = useState(false);
+  const [f, setF] = useState({ jenis: "Perpulangan", keluar: lokal(b), kembali: lokal(k), alasan: "", penjemput: s.ayah ? `Bapak ${s.ayah} (ayah)` : "" });
   const set = (x, v) => setF(o => ({ ...o, [x]: v })), jenguk = f.jenis === "Jenguk";
   const ok = f.alasan.trim() && f.keluar && (jenguk || f.kembali > f.keluar);
-  const kirim = async () => {
-    if (!ok || sibuk) return; setSibuk(true);
-    const kel = new Date(f.keluar).toISOString(), kem = jenguk ? kel : new Date(f.kembali).toISOString();
-    const r = await put("izinAju", uid("aj"), { santri: s.id, oleh: "w_" + s.id, jenis: f.jenis, keluar: kel, kembali: kem, alasan: f.alasan.trim().slice(0, 300), penjemput: (f.penjemput || "").trim().slice(0, 80), status: "menunggu", ts: Date.now() });
-    setSibuk(false); if (r) { toast("Pengajuan terkirim. Jawaban akan muncul di halaman ini."); onClose(); }
-  };
+  const pesan = () => [`Assalamu'alaikum warahmatullahi wabarakatuh${kes ? ", " + (kes.pendek || kes.nama) : ""}.`, "", `*PENGAJUAN IZIN ${jenguk ? "JENGUK" : f.jenis === "Keluar" ? "KELUAR" : "PULANG"} SANTRI*`,
+    `Nama santri : ${s.nama}`, `NIS : ${s.nis || "-"}`, `Kelas : ${s.kelas}`, `Asrama : ${L.asramaAman(s.asrama).nama}`, `Jenis izin : ${labelJenis(f.jenis)}`,
+    jenguk ? `Waktu jenguk : ${tglWa(f.keluar)}` : `Tanggal pulang/keluar : ${tglWa(f.keluar)}`, ...(jenguk ? [] : [`Tanggal kembali : ${tglWa(f.kembali)}`]),
+    `Keterangan : ${f.alasan.trim()}`, ...(!jenguk && f.penjemput.trim() ? [`Penjemput : ${f.penjemput.trim()}`] : []), "", "Mohon izinnya, Ustadz. Jazakumullahu khairan."].join("\n");
   return html`<${Sheet} open=${true} title="Ajukan izin" onClose=${onClose}>
-    <${Field} label="Jenis"><${Seg} items=${JENIS_AJU} value=${f.jenis} onChange=${v => set("jenis", v)} /></${Field}>
-    <div class="aju-wkt"><${Field} label=${jenguk ? "Waktu jenguk" : "Keluar"}><input type="datetime-local" class="in" value=${f.keluar} onInput=${e => set("keluar", e.target.value)} /></${Field}>
-      ${jenguk ? null : html`<${Field} label="Kembali"><input type="datetime-local" class="in" value=${f.kembali} onInput=${e => set("kembali", e.target.value)} /></${Field}>`}</div>
-    <${Field} label="Keperluan"><textarea class="in" maxlength="300" placeholder=${jenguk ? "Misal: menjenguk dan mengantar kebutuhan ananda" : "Misal: acara keluarga"} value=${f.alasan} onInput=${e => set("alasan", e.target.value)}></textarea></${Field}>
+    <${Field} label="Jenis izin"><${Seg} items=${JENIS_AJU} value=${f.jenis} onChange=${v => set("jenis", v)} /></${Field}>
+    <div class="aju-wkt"><${Field} label=${jenguk ? "Waktu jenguk" : "Tanggal pulang / keluar"}><input type="datetime-local" class="in" value=${f.keluar} onInput=${e => set("keluar", e.target.value)} /></${Field}>
+      ${jenguk ? null : html`<${Field} label="Tanggal kembali"><input type="datetime-local" class="in" value=${f.kembali} onInput=${e => set("kembali", e.target.value)} /></${Field}>`}</div>
+    <${Field} label="Keterangan"><textarea class="in" maxlength="300" placeholder=${jenguk ? "Misal: menjenguk dan mengantar kebutuhan ananda" : "Misal: acara keluarga"} value=${f.alasan} onInput=${e => set("alasan", e.target.value)}></textarea></${Field}>
     ${jenguk ? null : html`<${Field} label="Penjemput"><input class="in" maxlength="80" value=${f.penjemput} placeholder="Nama dan hubungan, misal Bapak Hasan (ayah)" onInput=${e => set("penjemput", e.target.value)} /></${Field}>`}
-    ${!jenguk && f.kembali <= f.keluar ? html`<p class="small" style="color:#B8322A;margin:0 0 8px">Waktu kembali harus setelah waktu keluar.</p>` : null}
-    <${Btn} icon="send" disabled=${!ok || sibuk} onClick=${kirim}>${sibuk ? "Mengirim…" : "Kirim pengajuan"}</${Btn}></${Sheet}>`;
+    ${!jenguk && f.kembali <= f.keluar ? html`<p class="small" style="color:#B8322A;margin:0 0 8px">Tanggal kembali harus setelah tanggal pulang.</p>` : null}
+    ${kes ? null : html`<p class="small" style="margin:0 0 8px">Nomor WhatsApp Wadir Kesantrian belum diisi Admin. Silakan hubungi pondok.</p>`}
+    <${Btn} icon="chat" disabled=${!ok || !kes} onClick=${() => { kirimWa(kes.hp, pesan()); onClose(); }}>Kirim ke WhatsApp</${Btn}></${Sheet}>`;
 }
 
 // ---------- STAF: daftar pengajuan ----------

@@ -2208,3 +2208,8 @@ html[data-tema=gelap] .so-ring{border-color:#555}
 .so-pilih button{border:1px solid #D5E2DA;background:#fff;border-radius:999px;padding:8px 14px;font:inherit;font-weight:700;font-size:14px;cursor:pointer;color:var(--ink)}
 .so-pilih button.on{background:#0B6B43;border-color:#0B6B43;color:#fff}
 html[data-tema=gelap] .so-pilih button{background:#14201A;border-color:#2C4237}
+/* v5.52 data alumni */
+.alm-h{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.alm-h>div{flex:1;min-width:0;display:flex;flex-direction:column}.alm-h b{font-size:16px}.alm-h small{color:var(--mut);font-size:12.5px}
+.alm-av{width:42px;height:42px;flex:none;border-radius:50%;background:#E8F5EE;color:#0B6B43;display:grid;place-items:center;font-weight:800;font-size:17px}
+html[data-tema=gelap] .alm-av{background:#12352A;color:#7EE2B0}

@@ -81,10 +81,8 @@ export function acara(now = new Date()) {
     WAJIB.forEach(k => { if (n >= j[k] && n < j[k] + 15) tambah(`sholat:${T2}:${k}`, "sholat", [{ semua: "staff" }, { semua: "wali" }], `Waktu ${k} telah tiba`, `${k} ${fmtMenit(j[k]).replace(":", ".")} WIB · Metro dan sekitarnya. Mari tunaikan sholat tepat waktu.`, { s: "sholat" }); }); }
   // 7) Kabar harian untuk wali (20.45–21.45)
   if (dalam(n, menit("20.45"), menit("21.45")) && (L.hariAktif(T, "halaqah") || L.hariAktif(T, "kbm"))) L.santriList().forEach(s => {
-    const k = kabarHarian(s, T), jumat = L.parseYmd(T).getDay() === 5, pk = jumat ? ringkasPekan(s, T) : null;
-    // v5.48: hari Jumat = ringkasan pekan (satu notifikasi, tidak rinci) → membuka rekap sederhana ananda
-    if (pk) tambah(`kw:${s.id}:${T}`, "harian", [{ jenis: "wali", uid: s.id }], `Ringkasan pekan ini · ${s.panggilan || s.nama.split(" ")[0]}`, pk, { s: "waliRekap" });
-    else if (k) tambah(`kw:${s.id}:${T}`, "harian", [{ jenis: "wali", uid: s.id }], `Kabar ${s.panggilan || s.nama.split(" ")[0]} hari ini`, k, null);
+    const k = kabarHarian(s, T); // v5.52: ringkasan pekanan hanya untuk guru/musyrif (Laporan Pekanan), tidak untuk wali
+    if (k) tambah(`kw:${s.id}:${T}`, "harian", [{ jenis: "wali", uid: s.id }], `Kabar ${s.panggilan || s.nama.split(" ")[0]} hari ini`, k, null);
   });
   // 8) Ziyadah: setelah halaqah Dhuha, santri yang belum setor hafalan baru hari ini (Senin–Jumat)
   const zy = menit(st.jamHalaqah.Dhuha) + 75;
@@ -105,12 +103,6 @@ export function acara(now = new Date()) {
     }
     if (i.status === "kembali" && i.kembaliAktual && new Date(i.kembaliAktual).getTime() >= sejak)
       tambah(`izk:${i.id}`, "info", [{ jenis: "wali", uid: s.id }], "Ananda sudah kembali", `Alhamdulillah, ${panggil(s)} sudah kembali ke pondok ${L.fmtDT(i.kembaliAktual)}${i.telat ? " (melewati batas waktu)" : ""}.`, null);
-  });
-  // v5.48 pengajuan izin dari wali → pemutus (Wadir Kesantrian pondok / Mudir) + wali asrama; jawaban → wali
-  all("izinAju").forEach(a => { const s = L.santriById(a.santri); if (!s) return;
-    if (baru(a) && a.status === "menunggu") tambah(`aju:${a.id}`, "izin", pengurusSantri(s), "Pengajuan izin dari wali", `Wali ${s.nama} (Kelas ${s.kelas}) mengajukan izin ${a.jenis === "Jenguk" ? "jenguk" : a.jenis === "Keluar" ? "keluar" : "pulang"}: ${String(a.alasan || "").slice(0, 80)}.`, { s: "izinAjuan" });
-    if (a.putusan && a.putusan.ts >= sejak && a.status !== "menunggu") tambah(`ajuw:${a.id}:${a.status}`, "info", [{ jenis: "wali", uid: s.id }], a.status === "disetujui" ? "Pengajuan izin disetujui" : "Pengajuan izin belum disetujui",
-      a.status === "disetujui" ? `Pengajuan izin untuk ${panggil(s)} sudah disetujui pondok.${a.jenis === "Jenguk" ? "" : " Surat izin dibuat saat ananda keluar."}` : `Pengajuan izin untuk ${panggil(s)} belum disetujui.${a.putusan.catatan ? " Catatan: " + a.putusan.catatan : ""}`, { s: "waliIzin" });
   });
   all("bap").filter(baru).forEach(b => { const s = L.santriById(b.santri); if (!s) return;
     tambah(`bap:${b.id}`, "izin", pengurusSantri(s).filter(x => x.uid !== b.oleh), `BAP: ${s.nama}`, `${b.pelanggaranNama || b.pelanggaran || "Pelanggaran"}${b.tingkat ? ` (${String(b.tingkat).toLowerCase()})` : ""} · Kelas ${s.kelas}, Asrama ${L.asramaAman(s.asrama).nama}.`, { s: "bapView", p: { id: b.id } });
