@@ -1,5 +1,5 @@
 import { useState } from "preact/hooks";
-import { html, nav, useApp, Icon, Tile, Card, SubHeader, Stat, Row, Pill, Btn, Empty, Bar, Field, Seg, Stepper, StatusPick, Section, Confirm, AbsenItem, Counts, Hint } from "./ui.js";
+import { html, nav, useApp, Icon, Tile, Card, SubHeader, Stat, Row, Pill, Btn, Empty, Bar, Field, Seg, Stepper, StatusPick, Section, Confirm, AbsenItem, Counts, Hint, AbsenPetunjuk, labelSimpanAbsen } from "./ui.js";
 import { S, all, get, put, toast, uid } from "./store.js";
 import { DATA } from "./data.js";
 import * as L from "./logic.js";
@@ -72,10 +72,10 @@ function AbsenList({ sesi, a, tgl, ubah }) {
   if (ex && !ubah) return html`<${AbsenSelesai} judul=${`Absen ${sesi} sudah diisi`} oleh=${ex.guru} ts=${ex.ts} st=${ex.status} grup=${[{ nama: a.nama, list }]} modul="tahfidz" />`;
   return html`<div class="wrap">
     <${Card} title=${`${list.length} santri`} right=${html`<button class="link" onClick=${() => { const o = {}; list.forEach(s => (o[s.id] = L.sedangIzin(s.id) ? "I" : "H")); setSt(o); }}>Semua hadir</button>`}>
-      <${Counts} st=${st} />
+      ${ex ? null : html`<${AbsenPetunjuk} />`}<${Counts} st=${st} />
       ${list.map(s => html`<${AbsenItem} s=${s} sub=${L.sedangIzin(s.id) ? "Sedang izin · otomatis" : null} value=${st[s.id]} onChange=${v => setSt({ ...st, [s.id]: v })} />`)}
     </${Card}>
-    <div class="sticky-act"><${Btn} onClick=${save} icon="check">Simpan absen ${sesi}</${Btn}></div></div>`;
+    <div class="sticky-act"><${Btn} onClick=${save} icon="check">${labelSimpanAbsen(st, "Simpan absen " + sesi)}</${Btn}></div></div>`;
 }
 
 function TidakAdaSetor({ title, tgl }) {

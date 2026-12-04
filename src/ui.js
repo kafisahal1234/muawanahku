@@ -1,3 +1,4 @@
+import { BANTUAN_LAYAR } from "./bantuan_layar.js";
 import { h } from "preact";
 import { keAtas } from "./gulir.js";
 import { createPortal } from "preact/compat";
@@ -147,7 +148,9 @@ export function Card({ title, right, children, cls = "" }) {
   return html`<section class=${"card " + cls}>${title ? html`<div class="card-h"><h3>${title}</h3>${right || null}</div>` : null}${children}</section>`;
 }
 export function SubHeader({ title, sub, right, children }) {
-  return html`<header class=${"sub-h" + (nav.top ? "" : " akar")}><div class="sub-row">${nav.top ? html`<button class="back" aria-label="Kembali" onClick=${() => nav.back()}><${Icon} n="left" s=${24} /></button>` : null}<div class="sub-t"><h1>${title}</h1>${sub ? html`<p>${sub}</p>` : null}</div>${right || null}</div>${children || null}</header>`;
+  const b = nav.top ? BANTUAN_LAYAR[nav.top.screen] : null, [tanya, setTanya] = useState(false);
+  return html`<header class=${"sub-h" + (nav.top ? "" : " akar")}><div class="sub-row">${nav.top ? html`<button class="back" aria-label="Kembali" onClick=${() => nav.back()}><${Icon} n="left" s=${24} /></button>` : null}<div class="sub-t"><h1>${title}</h1>${sub ? html`<p>${sub}</p>` : null}</div>${right || null}${b ? html`<button type="button" class="sub-tanya" aria-label="Bantuan layar ini" onClick=${() => setTanya(true)}>?</button>` : null}</div>${children || null}</header>
+    ${b ? html`<${Sheet} open=${tanya} title=${b[0]} onClose=${() => setTanya(false)}><ul class="bl-list">${b[1].map(t => html`<li>${t}</li>`)}</ul><p class="small" style="margin:10px 2px 0">Masih bingung? Buka Akun → Bantuan untuk menghubungi Tim IT.</p></${Sheet}>` : null}`;
 }
 // Angka yang "menghitung naik" saat pertama tampil (mengikuti pengaturan kurangi gerakan)
 const KURANGI = (() => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return true; } })();
@@ -167,8 +170,11 @@ export const Pill = ({ t, tone = "green" }) => html`<span class=${"pill " + tone
 export function Btn({ children, onClick, kind = "primary", disabled, full = true, type = "button", icon }) {
   return html`<button type=${type} class=${`btn ${kind} ${full ? "full" : ""}`} disabled=${disabled} onClick=${onClick}>${icon ? html`<${Icon} n=${icon} s=${19} />` : null}${children}</button>`;
 }
+// v5.48 absen sekali ketuk: semua otomatis Hadir; baris yang diubah ditandai agar mudah dicek
+export const AbsenPetunjuk = () => html`<p class="absen-pet"><${Icon} n="check" s=${16} /><span>Semua santri sudah ditandai <b>Hadir</b>. Cukup ubah yang tidak hadir, lalu simpan.</span></p>`;
+export const labelSimpanAbsen = (st, awal = "Simpan absen") => { const v = Object.values(st), h = v.filter(x => x === "H").length, t = v.length - h; return `${awal} · ${h} hadir${t ? `, ${t} tidak` : ""}`; };
 export function AbsenItem({ s, sub, value, onChange, opts = ["H", "S", "I", "A"] }) {
-  return html`<div class="absen-row stack"><div class="nm"><b>${s.nama}</b>${sub ? html`<small>${sub}</small>` : null}</div><${StatusPick} name=${s.nama} opts=${opts} value=${value} onChange=${onChange} /></div>`;
+  return html`<div class=${"absen-row stack" + (value && value !== "H" ? " ubah" : "")}><div class="nm"><b>${s.nama}</b>${sub ? html`<small>${sub}</small>` : null}</div><${StatusPick} name=${s.nama} opts=${opts} value=${value} onChange=${onChange} /></div>`;
 }
 export function Counts({ st, opts = ["H", "S", "I", "A"] }) {
   const tone = { H: "green", S: "blue", I: "gold", A: "red", M: "purple" };

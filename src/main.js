@@ -26,6 +26,7 @@ import * as HM from "./s_home.js";
 import * as SH from "./s_sholat.js";
 import * as KB from "./kabar.js";
 import * as SE from "./story_edit.js";
+import { Panduan } from "./panduan.js";
 import * as PS from "./pesan.js";
 import * as QR from "./quran.js";
 import * as DZ from "./dzikir.js";
@@ -52,7 +53,7 @@ import { FotoAv, fotoUser } from "./common.js";
 import { aiAda } from "./ai.js";
 import { LOGO as LOGO2 } from "./data.js";
 import { all } from "./store.js";
-import { terapkanTema, terapkanBahasa } from "./i18n.js";
+import { terapkanTema, terapkanBahasa, terapkanUkuran } from "./i18n.js";
 
 const SCREENS = {
   tahfidz: T.Tahfidz, absenHalaqah: T.AbsenHalaqah, setorList: T.SetorList, ziyadah: T.Ziyadah, murojaah: T.Murojaah, manzilList: T.ManzilList, manzil: T.Manzil,
@@ -164,7 +165,7 @@ function App() {
     ${S.terputus ? html`<div class="sync-bar" role="alert"><span><b>Belum tersambung ke database pondok.</b> ${S.antrean ? `${S.antrean} input tersimpan sementara di HP, dikirim otomatis saat tersambung.` : "Data yang tampil mungkin belum terbaru."}</span><button type="button" onClick=${() => sambungUlang()} disabled=${S.menyambung}>${S.menyambung ? "Menyambung…" : "Coba lagi"}</button></div>`
       : !online ? html`<div class="loadpill luring" role="status"><b>Tanpa sinyal</b> · ${S.antrean ? `${S.antrean} input tersimpan di HP, terkirim otomatis saat ada sinyal` : "aplikasi tetap bisa dipakai; input tersimpan di HP"}</div>`
       : !S.ready ? html`<div class="loadpill" role="status">Menyambungkan data…</div>`
-      : S.antrean ? html`<div class="loadpill" role="status">Mengirim ${S.antrean} input tertunda…</div>` : null}${top ? null : html`<${BottomNav} wali=${wali} />`}<${SH.PengingatSholat} /><${ToastHost} /></div>`;
+      : S.antrean ? html`<div class="loadpill" role="status">Mengirim ${S.antrean} input tertunda…</div>` : null}${top ? null : html`<${BottomNav} wali=${wali} />`}<${SH.PengingatSholat} /><${Panduan} /><${ToastHost} /></div>`;
 }
 // iOS (mode aplikasi/PWA): setelah keyboard ditutup, tinggi layar kadang tidak kembali sehingga navigasi bawah
 // (position:fixed) ikut terangkat ke tengah layar. Paksa browser menghitung ulang tata letak setelah keyboard tertutup.
@@ -200,5 +201,5 @@ try {
   NT.pasangBukaNotif(SCREENS); setTimeout(() => { NT.otomatisPush(); NT.mulaiKotak(); }, 4000); document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { NT.otomatisPush(); NT.mulaiKotak(); } });
   if ("serviceWorker" in navigator && location.protocol === "https:" && window.top === window && !/claude|anthropic/.test(location.hostname)) navigator.serviceWorker.register("sw.js").catch(() => {});
 } catch (e) { }
-terapkanTema(); terapkanBahasa(); try { pasangTarik(); } catch (e) { } try { pasangZoom(); } catch (e) { } try { pasangHitung(); } catch (e) { }
+terapkanTema(); terapkanUkuran(); terapkanBahasa(); try { pasangTarik(); } catch (e) { } try { pasangZoom(); } catch (e) { } try { pasangHitung(); } catch (e) { }
 render(html`<${App} />`, document.getElementById("root"));

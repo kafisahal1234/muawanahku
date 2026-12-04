@@ -66,6 +66,8 @@ function buka(s, a = 1, setTanya) {
 // ---------- tema khusus Al-Qur'an (v5.28): "terang" / "gelap" / kosong = ikut aplikasi ----------
 function useTemaQuran() {
   const t = baca().tema;
+  // v5.48: ukuran huruf aplikasi (zoom) tidak berlaku di mushaf — mushaf punya pengatur ukuran sendiri (aA)
+  useEffect(() => { const r = document.documentElement, z = r.style.zoom; if (!z) return; r.style.zoom = ""; return () => { r.style.zoom = z; }; }, []);
   useEffect(() => {
     const r = document.documentElement; if (!t) return;
     const asli = r.dataset.tema; r.dataset.tema = t;
