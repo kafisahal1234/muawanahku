@@ -112,6 +112,8 @@ export async function htmlKePdfVektor(docHtml, pilihHalaman) {
         while ((m = re.exec(t))) { rg.setStart(n, m.index); rg.setEnd(n, m.index + m[0].length); const rs = rg.getClientRects(); if (!rs.length) continue; const q = rs[0]; kata.push({ s: m[0], x: q.left, top: q.top, h: q.height, r: q.right }); }
         const baris = []; kata.forEach(k => { const b = baris[baris.length - 1]; if (b && Math.abs(b.top - k.top) < fs * 0.4) { b.s += " " + k.s; b.r = k.r; } else baris.push({ ...k }); });
         pdf.setFont("Mont", bold ? "bold" : "normal"); pdf.setFontSize(fs * K / 0.3528); pdf.setTextColor(...col);
+        // rata kanan-kiri: tiap kata digambar di posisinya sendiri (jarak antarkata sama seperti di layar)
+        if (cs.textAlign === "justify") { kata.forEach(k => { pdf.text(up ? k.s.toUpperCase() : k.s, X(k.x), Y(k.top + k.h * (0.968 / 1.219))); }); continue; }
         baris.forEach(b => {
           const teks = up ? b.s.toUpperCase() : b.s, base = b.top + b.h * (0.968 / 1.219);
           const opsi = ls ? { charSpace: ls * K } : {};
