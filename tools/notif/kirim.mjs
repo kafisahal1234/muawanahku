@@ -81,11 +81,13 @@ I.isiData(cols);
 let ev = I.acara(now);
 // permintaan uji dari layar Notifikasi: kirim langsung ke akun peminta, lalu hapus permintaannya
 Object.entries(uji).forEach(([id, u]) => ev.push({ kunci: `uji:${id}`, kat: "info", penerima: [{ jenis: u.jenis, uid: u.uid }], judul: "Uji dari server berhasil ✓", isi: `Notifikasi MuawanahQu sampai ke HP ini (${now.toLocaleTimeString("id-ID", { timeZone: "Asia/Jakarta", hour: "2-digit", minute: "2-digit" })}). Pengingat & info akan muncul seperti ini.`, buka: { s: "kotakNotif" } }));
-// Kabar Pondok: Barakallah & komentar berumur > 2 bulan dihapus — KECUALI milik posting Tasmi' (posting Tasmi' tidak pernah hilang);
-// Pesan (DM) & posting foto/album Admin berumur > 60 hari dihapus. Sekali sehari, pukul 03.00–03.04 WIB.
+// v5.75 (keputusan pengguna): SEMUA posting Kabar (album foto, Barakallah, komentar, ❤ komentar, bagikan/simpan) dihapus setelah 2,5 tahun (913 hari);
+// Pesan (DM) & pengajuan izin lama tetap 60 hari. Sekali sehari, pukul 03.00–03.04 WIB.
+const SIMPAN_KABAR = 913;
 if (now.getHours() === 3 && now.getMinutes() < 5) {
-  for (const col of ["mk_kabarReaksi", "mk_kabarKomen", "mk_kabarAksi", "mk_album", "mk_albumFoto", "mk_izinAju", "mk_dm"]) { // sorotan TIDAK dihapus (permanen)
-    try { const lama = (await db.collection(col).where("ts", "<", now.getTime() - 60 * 864e5).limit(450).get()).docs.filter(d => col === "mk_dm" || !String(d.data().kabar || "").startsWith("tasmi-"));
+  for (const col of ["mk_kabarReaksi", "mk_kabarKomen", "mk_komenSuka", "mk_kabarAksi", "mk_album", "mk_albumFoto", "mk_izinAju", "mk_dm"]) { // sorotan TIDAK dihapus (permanen)
+    const hari = ["mk_izinAju", "mk_dm"].includes(col) ? 60 : SIMPAN_KABAR;
+    try { const lama = (await db.collection(col).where("ts", "<", now.getTime() - hari * 864e5).limit(450).get()).docs;
       if (lama.length) { const bk = db.batch(); lama.forEach(d => bk.delete(d.ref)); await bk.commit(); console.log(`Data lama dihapus dari ${col}: ${lama.length}`); } }
     catch (e) { console.log("Gagal membersihkan " + col + ":", String(e.message || e).slice(0, 160)); }
   }
