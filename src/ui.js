@@ -42,7 +42,7 @@ try {
 } catch (e) { }
 export const nav = {
   get user() { return N.user; }, get tab() { return N.tab; }, get dir() { return N.dir; }, get splash() { return N.splash; }, get kembali() { return N.kembali; }, endSplash() { N.splash = false; nemit(); }, get top() { return N.stack[N.stack.length - 1]; }, get depth() { return N.stack.length; },
-  setUser(u, opt = {}) { unwind(); N.user = u; N.stack = []; N.tab = "home"; N.dir = "tab"; N.splash = !!(u && opt.splash); N.kembali = !!opt.kembali; try { if (u) localStorage.setItem("mk_user", JSON.stringify(u)); else { localStorage.removeItem("mk_user"); sessionStorage.removeItem("mk_user"); } } catch (e) { } nemit(); },
+  setUser(u, opt = {}) { unwind(); N.user = u; N.stack = []; N.tab = "home"; N.dir = "tab"; N.splash = !!(u && opt.splash); N.kembali = !!opt.kembali; try { if (u) localStorage.setItem("mk_user", JSON.stringify(u)); else { localStorage.removeItem("mk_user"); localStorage.removeItem("mk_kerangka_v1"); sessionStorage.removeItem("mk_user"); } } catch (e) { } nemit(); },
   go(screen, params = {}) { pindah("fwd", () => { N.dir = "fwd"; N.stack.push({ screen, params }); try { history.pushState({ mk: N.stack.length }, ""); live++; } catch (e) { } nemit(); keAtas(); }); },
   replace(screen, params = {}) { pindah("fwd", () => { N.dir = "fwd"; N.stack[N.stack.length - 1] = { screen, params }; nemit(); keAtas(); }); },
   back() { if (live > 0) { try { history.back(); return; } catch (e) { } } pindah("back", () => { N.dir = "back"; N.stack.pop(); nemit(); keAtas(); }); },

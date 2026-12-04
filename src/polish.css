@@ -2221,3 +2221,7 @@ html[data-tema=gelap] .alm-av{background:#12352A;color:#7EE2B0}
 html[data-tema=gelap] .tanda-luring{background:rgba(255,120,100,.85);color:#1a0b08}
 /* v5.63 mushaf: tiap halaman diisolasi agar menyiapkan halaman tetangga tidak menghitung ulang seluruh layar */
 .qr-mode-hal .qr-hal{contain:layout paint style}
+
+/* v5.66 tulisan "Menyambungkan data…" hanya muncul bila benar-benar lama (> 4 detik) */
+.loadpill.tunda{animation:munculTunda .25s 4s both}
+@keyframes munculTunda{from{opacity:0;visibility:hidden}to{opacity:.9;visibility:visible}}
