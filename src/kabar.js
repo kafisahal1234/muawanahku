@@ -21,8 +21,8 @@ const fotoAnggota = (kind, id) => (kind === "santri" ? fotoSantri(id) : fotoUser
 const badanAnggota = (kind, id) => { const p = get("profil", kind === "santri" ? "s_" + id : id) || {}; return p.fotoBadan && p.fotoMasker ? { fotoBadan: p.fotoBadan, fotoMasker: p.fotoMasker } : {}; };
 // Kabar percobaan sebelum tanggal ini tidak ditampilkan (data sumber tidak dihapus)
 const MULAI = new Date("2026-11-29T13:00:00+07:00").getTime();
-// Masa simpan: kabar tampil 2 bulan, terbaru paling atas; setelah itu tidak tampil lagi (Barakallah & komentarnya dihapus server)
-export const HARI_SIMPAN = 60;
+// Masa simpan (v5.75, keputusan pengguna): SEMUA posting kabar tampil 2,5 tahun (913 hari), terbaru paling atas; setelah itu tidak tampil lagi (Barakallah, komentar & album dihapus server)
+export const HARI_SIMPAN = 913;
 
 // ---------------- daftar kabar (dihitung dari data, disimpan sementara per versi data) ----------------
 let _cache = { v: -1, t: "", l: [] };
@@ -76,8 +76,8 @@ export function kabarItems() {
   if (dzPagi) ingat("dzpagi", "Waktunya dzikir pagi", "Awali hari dengan dzikir pagi Al-Ma'tsurat, dari selepas Subuh hingga waktu Dhuha.", jamKe(jm.Subuh - 10) + 1);
   if (dzPetang) ingat("dzpetang", "Waktunya dzikir petang", "Tutup hari dengan dzikir petang Al-Ma'tsurat, dari selepas Ashar hingga Maghrib.", jamKe(jm.Ashar - 10));
   items.forEach(x => { if (x.pengumuman && !x.tglLabel) x.tglLabel = L.fmtMasehi(tglKabar(x.waktu)) + " • " + L.fmtHijriah(tglKabar(x.waktu)); });
-  // masa tampil: Tasmi' selamanya; lainnya (selesai juz, milad, pengumuman) 2 bulan; pengingat Jum'at (Kamis 18.00–Jum'at 23.59) & dzikir (10 menit sebelum Shubuh/Ashar)
-  const batas = Math.max(MULAI, L.kini() - HARI_SIMPAN * 864e5), l = items.filter(x => Number(x.waktu) >= (x.tipe === "tasmi" ? MULAI : batas)).sort((a, b) => b.waktu - a.waktu);
+  // masa tampil: semua posting 2,5 tahun; pengingat Jum'at (Kamis 18.00–Jum'at 23.59) & dzikir (10 menit sebelum Shubuh/Ashar)
+  const batas = Math.max(MULAI, L.kini() - HARI_SIMPAN * 864e5), l = items.filter(x => Number(x.waktu) >= batas).sort((a, b) => b.waktu - a.waktu);
   _cache = { v: S.ver, t: slot, l }; return l;
 }
 
@@ -196,7 +196,7 @@ export function KabarPondok() {
   </section>`;
 }
 
-// ---------------- semua kabar: satu linimasa, terbaru di atas (≤ 2 bulan) ----------------
+// ---------------- semua kabar: satu linimasa, terbaru di atas (≤ 2,5 tahun) ----------------
 export function KabarSemua() {
   useApp();
   const [n, setN] = useState(10), [bagi, setBagi] = useState(null), [suka, setSuka] = useState(null), [komen, setKomen] = useState(null), l = kabarItems();
@@ -220,7 +220,7 @@ export function KabarBaca({ id, komen }) {
   const komRef = useRef(null), inRef = useRef(null), ketuk = useRef(0);
   useEffect(() => { if (komen && komRef.current) setTimeout(() => { komRef.current.scrollIntoView({ behavior: "smooth", block: "start" }); inRef.current && inRef.current.focus(); }, 350); }, []);
   if (!x) return html`<div class="kb-page"><header class="kb-top"><button type="button" class="kb-ib" aria-label="Kembali" onClick=${() => nav.back()}><${Icon} n="left" s=${24} /></button><b>Kabar Pondok</b><span class="kb-ib"></span></header>
-    <div class="wrap"><${Empty} t="Kabar ini sudah tidak tersedia (lebih dari 2 bulan)." icon="megaphone" /></div></div>`;
+    <div class="wrap"><${Empty} t="Kabar ini sudah tidak tersedia (lebih dari 2,5 tahun)." icon="megaphone" /></div></div>`;
   const km = komenKabar(id), mod = moderator(), saya = pelaku(), sayaInfo = infoPelaku(saya);
   const ketukPoster = () => { const t = Date.now(); if (t - ketuk.current < 320) { setHati(true); setTimeout(() => setHati(false), 800); toggleBarakallah(id, true); ketuk.current = 0; } else ketuk.current = t; };
   const kirimKu = async () => { if (kirim) return; setKirim(true); if (await kirimKomen(id, teks)) { setTeks(""); if (inRef.current) inRef.current.style.height = ""; } setKirim(false); };
@@ -542,7 +542,7 @@ export function KabarTab() {
     <${StoryBar} ig=${true} />
     <div class="ig-feed">${l.length ? l.slice(0, n).map(x => html`<${PostIG} key=${x.id} x=${x} onBagi=${setBagi} onSuka=${setSuka} onKomen=${setKomen} />`)
       : html`<div class="kb-kosong-sec"><${Icon} n="kabar" s=${22} /><span><b>Belum ada kabar</b><small>Tasmi', selesai juz, milad, dan pengumuman tampil di sini.</small></span></div>`}
-      ${l.length > n ? html`<div ref=${ujung} class="ig-muat">Memuat…</div>` : l.length ? html`<p class="ig-habis">Anda sudah melihat semua kabar 2 bulan terakhir</p>` : null}</div>
+      ${l.length > n ? html`<div ref=${ujung} class="ig-muat">Memuat…</div>` : l.length ? html`<p class="ig-habis">Anda sudah melihat semua kabar</p>` : null}</div>
     <${BagikanSheet} x=${bagi} onClose=${() => setBagi(null)} />
     ${suka ? html`<${DaftarSuka} id=${suka} onClose=${() => setSuka(null)} />` : null}
     ${komen ? html`<${KomenSheet} id=${komen} onClose=${() => setKomen(null)} />` : null}

@@ -31,7 +31,7 @@ export const PRIVASI_HTML = `
 <p>Aplikasi tidak mengakses kontak, SMS, atau riwayat panggilan.</p>
 <h4>Penyimpanan dan masa simpan</h4><ul>
 <li>Catatan pendidikan disimpan selama santri belajar di pondok dan sesuai ketentuan arsip pondok.</li>
-<li>Pesan, Barakallah, dan komentar dihapus otomatis setelah 60 hari (kecuali kabar Tasmi'); Story hilang setelah 24 jam.</li>
+<li>Posting Kabar beserta Barakallah dan komentarnya dihapus otomatis setelah 2,5 tahun; pesan dihapus setelah 60 hari; Story hilang setelah 24 jam.</li>
 <li>Penanda bacaan Al-Qur'an, hitungan dzikir, dan pengaturan tampilan hanya disimpan di HP Anda.</li></ul>
 <h4>Keamanan</h4><p>Setiap akun dilindungi kata sandi (wali memakai kode akses) dan dibatasi sesuai perannya oleh aturan keamanan database. Kata sandi disimpan dalam bentuk acak (hash), bukan teks asli. Koneksi ke server selalu terenkripsi (HTTPS).</p>
 <h4 id="hapus-akun">Hak Anda dan penghapusan akun/data</h4><ul>
