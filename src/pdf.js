@@ -52,6 +52,81 @@ export async function htmlKePdf(docHtml, pilihHalaman) {
   } finally { fr.remove(); }
 }
 
+
+// v5.51 Dokumen HTML → PDF VEKTOR (teks asli, tajam di layar & cetak, ringan untuk HP).
+// Halaman dirender di iframe tersembunyi seperti pratinjau, lalu setiap teks, garis tabel, latar sel, dan gambar
+// digambar ulang di PDF pada posisi yang sama (1 px CSS = 210/794 mm). Huruf Montserrat TTF disematkan.
+const rgb = c => { const m = String(c).match(/rgba?\(([^)]+)\)/); if (!m) return null; const v = m[1].split(/[ ,/]+/).filter(Boolean).map(Number); return v.length > 3 && v[3] === 0 ? null : v.slice(0, 3); };
+export async function htmlKePdfVektor(docHtml, pilihHalaman) {
+  const { jsPDF, FONT_CSS, TTF } = await muatPdf();
+  if (!TTF) throw new Error("Huruf PDF belum termuat.");
+  const fr = document.createElement("iframe");
+  fr.setAttribute("aria-hidden", "true"); fr.setAttribute("tabindex", "-1");
+  fr.style.cssText = "position:fixed;left:-12000px;top:0;width:820px;height:1200px;border:0;pointer-events:none;zoom:1";
+  document.body.appendChild(fr);
+  try {
+    const html = docHtml.replace(/<link[^>]+fonts\.googleapis[^>]+>/g, "").replace("</head>", `<style>${FONT_CSS}</style></head>`);
+    await new Promise(r => { fr.onload = r; fr.srcdoc = html; });
+    const d = fr.contentDocument, w = fr.contentWindow;
+    try { await Promise.all(["400", "700"].map(x => d.fonts.load(`${x} 12px Montserrat`))); await d.fonts.ready; } catch (e) { }
+    await Promise.all([...d.images].map(im => (im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; }))));
+    await tunggu(120);
+    const pages = [...d.querySelectorAll(pilihHalaman)];
+    if (!pages.length) throw new Error("Halaman dokumen tidak ditemukan.");
+    const pdf = new jsPDF({ unit: "mm", format: "a4", compress: true });
+    pdf.addFileToVFS("M-R.ttf", TTF.r); pdf.addFont("M-R.ttf", "Mont", "normal");
+    pdf.addFileToVFS("M-B.ttf", TTF.b); pdf.addFont("M-B.ttf", "Mont", "bold");
+    const gambarKe = {};
+    pages.forEach((pg, pi) => {
+      if (pi) pdf.addPage();
+      const R = pg.getBoundingClientRect(), K = 210 / R.width, X = x => (x - R.left) * K, Y = y => (y - R.top) * K;
+      // 1) gambar (latar kop/kaki, tanda tangan)
+      pg.querySelectorAll("img").forEach(im => {
+        const r = im.getBoundingClientRect(), src = im.currentSrc || im.src; if (!r.width || !src) return;
+        const jenis = /^data:image\/png/.test(src) ? "PNG" : "JPEG";
+        try { pdf.addImage(src, jenis, X(r.left), Y(r.top), r.width * K, r.height * K, gambarKe[src] || (gambarKe[src] = "g" + Object.keys(gambarKe).length), "FAST"); } catch (e) { }
+      });
+      // 2) latar & garis elemen (sel tabel, kotak, garis judul)
+      pg.querySelectorAll("*").forEach(el => {
+        if (el.tagName === "IMG") return;
+        const cs = w.getComputedStyle(el); if (cs.display === "none" || cs.visibility === "hidden") return;
+        const r = el.getBoundingClientRect(); if (!r.width || !r.height) return;
+        const bg = el === pg ? null : rgb(cs.backgroundColor);
+        if (bg) { pdf.setFillColor(...bg); const rad = parseFloat(cs.borderTopLeftRadius) || 0; rad ? pdf.roundedRect(X(r.left), Y(r.top), r.width * K, r.height * K, rad * K, rad * K, "F") : pdf.rect(X(r.left), Y(r.top), r.width * K, r.height * K, "F"); }
+        [["Top", r.left, r.top, r.right, r.top], ["Bottom", r.left, r.bottom, r.right, r.bottom], ["Left", r.left, r.top, r.left, r.bottom], ["Right", r.right, r.top, r.right, r.bottom]].forEach(([sisi, x1, y1, x2, y2]) => {
+          const bw = parseFloat(cs["border" + sisi + "Width"]) || 0, st = cs["border" + sisi + "Style"]; if (!bw || st === "none" || st === "hidden") return;
+          const c = rgb(cs["border" + sisi + "Color"]); if (!c) return;
+          const o = sisi === "Top" || sisi === "Left" ? bw / 2 : -bw / 2;
+          pdf.setDrawColor(...c); pdf.setLineWidth(bw * K);
+          if (sisi === "Top" || sisi === "Bottom") pdf.line(X(x1), Y(y1 + o), X(x2), Y(y2 + o)); else pdf.line(X(x1 + o), Y(y1), X(x2 + o), Y(y2));
+        });
+      });
+      // 3) teks: per kata diukur, dikelompokkan per baris, lalu ditulis di posisi yang sama
+      const tw = d.createTreeWalker(pg, 4); let n;
+      while ((n = tw.nextNode())) {
+        const t = n.textContent; if (!t.trim()) continue;
+        const el = n.parentElement, cs = w.getComputedStyle(el); if (cs.visibility === "hidden" || cs.display === "none") continue;
+        const fs = parseFloat(cs.fontSize), bold = (parseInt(cs.fontWeight) || 400) >= 600, col = rgb(cs.color) || [20, 21, 23], ls = parseFloat(cs.letterSpacing) || 0;
+        const up = cs.textTransform === "uppercase", deco = /underline/.test(cs.textDecorationLine || cs.textDecoration);
+        const kata = [], rg = d.createRange(), re = /\S+/g; let m;
+        while ((m = re.exec(t))) { rg.setStart(n, m.index); rg.setEnd(n, m.index + m[0].length); const rs = rg.getClientRects(); if (!rs.length) continue; const q = rs[0]; kata.push({ s: m[0], x: q.left, top: q.top, h: q.height, r: q.right }); }
+        const baris = []; kata.forEach(k => { const b = baris[baris.length - 1]; if (b && Math.abs(b.top - k.top) < fs * 0.4) { b.s += " " + k.s; b.r = k.r; } else baris.push({ ...k }); });
+        pdf.setFont("Mont", bold ? "bold" : "normal"); pdf.setFontSize(fs * K / 0.3528); pdf.setTextColor(...col);
+        baris.forEach(b => {
+          const teks = up ? b.s.toUpperCase() : b.s, base = b.top + b.h * (0.968 / 1.219);
+          const opsi = ls ? { charSpace: ls * K } : {};
+          // regangkan sedikit bila lebar PDF berbeda dari lebar layar (menjaga rata kanan/tengah)
+          const lebarPdf = pdf.getTextWidth(teks) + (ls ? ls * K * teks.length : 0), lebarHtml = (b.r - b.x) * K;
+          if (!ls && teks.length > 1 && Math.abs(lebarPdf - lebarHtml) > 0.3 && Math.abs(lebarPdf - lebarHtml) / lebarHtml < 0.08) opsi.charSpace = (lebarHtml - lebarPdf) / (teks.length - 1);
+          pdf.text(teks, X(b.x), Y(base), opsi);
+          if (deco) { pdf.setDrawColor(...col); pdf.setLineWidth(fs * K * 0.06); pdf.line(X(b.x), Y(base + fs * 0.12), X(b.r), Y(base + fs * 0.12)); }
+        });
+      }
+    });
+    return pdf.output("blob");
+  } finally { fr.remove(); }
+}
+
 // Gambar kop (webp) → JPEG berlatar putih untuk jsPDF; versi utuh (tegak) dan potongan logo + ornamen (mendatar)
 let kopP = null;
 function kopJpeg() {

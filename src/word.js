@@ -176,13 +176,14 @@ export async function htmlKeDocx(docHtml, pilihHalaman = ".rp-page") {
   };
   const contoh = pages[0], head = contoh.querySelector("img.rp-head"), foot = contoh.querySelector("img.rp-foot");
   const { Header, Footer } = D;
-  const header = head ? new Header({ children: [gambarMengambang(head, 35, 11, 763)] }) : undefined;
+  const penuh = head && head.classList.contains("rp-bg"); // v5.51 latar rapor satu gambar A4 penuh
+  const header = head ? new Header({ children: [penuh ? gambarMengambang(head, 0, 0, 794) : gambarMengambang(head, 35, 11, 763)] }) : undefined;
   const footer = foot ? new Footer({ children: [gambarMengambang(foot, 14, null, 785)] }) : undefined;
 
   const doc = new Document({
     creator: "MuawanahQu", title: "Rapor", styles: { default: { document: { run: { font: FONT, size: 17 } } } },
     sections: pages.map((pg, i) => ({
-      properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: 183 * PX, bottom: 120 * PX, left: 96 * PX, right: 85 * PX, header: 0, footer: 0 } } },
+      properties: { page: { size: { width: 11906, height: 16838 }, margin: penuh ? { top: 166 * PX, bottom: 150 * PX, left: 76 * PX, right: 68 * PX, header: 0, footer: 0 } : { top: 183 * PX, bottom: 120 * PX, left: 96 * PX, right: 85 * PX, header: 0, footer: 0 } } },
       headers: header ? { default: header } : undefined, footers: footer ? { default: footer } : undefined,
       children: [...isiHalaman(pg), mungil()],
     })),
