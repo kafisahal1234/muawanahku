@@ -2283,3 +2283,14 @@ html[data-tema=gelap] .strip-v2 .strip-go{background:rgba(111,211,160,.14);color
 .rs-pk-bar i{display:block;height:100%;border-radius:4px;background:#CFE9DA;transform-origin:left;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
 .rs-pk.emas .rs-pk-bar i{background:#F2C14E}.rs-pk.perak .rs-pk-bar i{background:#DDE6EA}.rs-pk.perunggu .rs-pk-bar i{background:#D9915A}
 .rs-pk b{font-family:Montserrat,Inter,sans-serif}
+
+/* v5.74 profil ringkas akun (Kabar) */
+.kpf-tap{cursor:pointer}
+.kpf{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:4px 0 14px}
+.kpf b{font-size:18px;font-weight:800;line-height:1.25;color:var(--ink,#13261C)}
+.kpf-peran{font-size:12.5px;font-weight:700;color:#0B5D3B;background:#E6F0EA;padding:4px 12px;border-radius:99px}
+.kpf-rows{border-top:1px solid rgba(0,0,0,.07);padding-top:4px}
+.kpf-btn{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+html[data-tema=gelap] .kpf b{color:#EAF3EE}
+html[data-tema=gelap] .kpf-peran{background:rgba(120,200,160,.14);color:#9FDDBA}
+.ig-km > .kpf-tap,.kb-c > .kpf-tap{flex:0 0 auto;display:block}

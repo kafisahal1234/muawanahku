@@ -26,9 +26,16 @@ export const HARI_SIMPAN = 60;
 
 // ---------------- daftar kabar (dihitung dari data, disimpan sementara per versi data) ----------------
 let _cache = { v: -1, t: "", l: [] };
+// v5.74: Al-Kahfi tampil Kamis 18.00 – Jum'at 23.59; dzikir pagi 10 menit sebelum Shubuh – 09.00, petang 10 menit sebelum Ashar – Maghrib
+function waktuPengingat() {
+  const T = L.today(), jm = jadwalMenit(T, LOKASI_PONDOK), w = L.wib(), mnt = w.j * 60 + w.mn, hr = L.parseYmd(T).getDay();
+  const kahfi = hr === 5 || (hr === 4 && mnt >= 18 * 60), dzPagi = mnt >= jm.Subuh - 10 && mnt < 9 * 60, dzPetang = mnt >= jm.Ashar - 10 && mnt < jm.Maghrib;
+  return { T, jm, mnt, hr, kahfi, dzPagi, dzPetang, slot: T + (kahfi ? "k" : "") + (dzPagi ? "p" : "") + (dzPetang ? "s" : "") };
+}
+export const slotPengingat = () => waktuPengingat().slot;
 export function kabarItems() {
-  const T = L.today();
-  if (_cache.v === S.ver && _cache.t === T) return _cache.l;
+  const { T, jm, hr, kahfi, dzPagi, dzPetang, slot } = waktuPengingat();
+  if (_cache.v === S.ver && _cache.t === slot) return _cache.l;
   const items = [], santri = L.santriList(), byId = new Map(santri.map(x => [x.id, x])), halaqah = id => ((L.HALAQAH || []).find(x => x.id === id) || {}).nama || "Belum tercatat";
   const waktuDari = r => Number(r.ts) || new Date((r.tanggal || T) + "T12:00:00+07:00").getTime();
   all("setoran").forEach(r => {
@@ -61,24 +68,27 @@ export function kabarItems() {
     const t = String(a.teks || "").trim(), baris1 = t.split("\n")[0].slice(0, 90);
     items.push({ id: "album-" + a.id, tipe: "album", albumId: a.id, label: "Album", rubrik: fs.length > 1 ? `Album kegiatan · ${fs.length} foto` : "Foto kegiatan", nama: "Kampung Qur'an Al Muawanah",
       judul: baris1 || "Kegiatan pondok", isi: t.slice(baris1.length).trim(), waktu: Number(a.ts) || 0, fotos: fs }); });
-  const tglLabel = L.fmtMasehi(T) + " • " + L.fmtHijriah(T), jm = jadwalMenit(T, LOKASI_PONDOK), w = L.wib(), mnt = w.j * 60 + w.mn, jamKe = m => new Date(T + "T" + String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0") + ":00+07:00").getTime();
+  const tglLabel = L.fmtMasehi(T) + " • " + L.fmtHijriah(T), jamKe = m => new Date(T + "T" + String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0") + ":00+07:00").getTime();
   const ingat = (jenis, judul, isi, waktu) => items.push({ id: jenis + "-" + T, tipe: "pengingat", jenisPengingat: jenis, label: "Pengingat", rubrik: "Pengingat Ibadah", nama: "Pengingat ibadah", judul, isi, waktu, tglLabel });
-  if (L.parseYmd(T).getDay() === 5) ingat("kahfi", "Jumat berkah: jangan lupa membaca Surah Al-Kahfi", "Luangkan waktu membaca Surah Al-Kahfi dan perbanyak shalawat kepada Rasulullah.", jamKe(jm.Subuh));
-  if (mnt >= jm.Subuh && mnt < 9 * 60) ingat("dzpagi", "Waktunya dzikir pagi", "Awali hari dengan dzikir pagi Al-Ma'tsurat, dari selepas Subuh hingga waktu Dhuha.", jamKe(jm.Subuh) + 1);
-  if (mnt >= jm.Ashar && mnt < jm.Maghrib) ingat("dzpetang", "Waktunya dzikir petang", "Tutup hari dengan dzikir petang Al-Ma'tsurat, dari selepas Ashar hingga Maghrib.", jamKe(jm.Ashar));
+  if (kahfi) { const J = hr === 5 ? T : L.addDays(T, 1), K = L.addDays(J, -1);
+    items.push({ id: "kahfi-" + J, tipe: "pengingat", jenisPengingat: "kahfi", label: "Pengingat", rubrik: "Pengingat Ibadah", nama: "Pengingat ibadah", judul: "Jum'at berkah: jangan lupa membaca Surah Al-Kahfi",
+      isi: "Luangkan waktu membaca Surah Al-Kahfi dan perbanyak shalawat kepada Rasulullah.", waktu: hr === 5 ? jamKe(jm.Subuh) : new Date(K + "T18:00:00+07:00").getTime(), tglLabel: L.fmtMasehi(J) + " • " + L.fmtHijriah(J) }); }
+  if (dzPagi) ingat("dzpagi", "Waktunya dzikir pagi", "Awali hari dengan dzikir pagi Al-Ma'tsurat, dari selepas Subuh hingga waktu Dhuha.", jamKe(jm.Subuh - 10) + 1);
+  if (dzPetang) ingat("dzpetang", "Waktunya dzikir petang", "Tutup hari dengan dzikir petang Al-Ma'tsurat, dari selepas Ashar hingga Maghrib.", jamKe(jm.Ashar - 10));
   items.forEach(x => { if (x.pengumuman && !x.tglLabel) x.tglLabel = L.fmtMasehi(tglKabar(x.waktu)) + " • " + L.fmtHijriah(tglKabar(x.waktu)); });
-  // masa tampil: Tasmi' selamanya; lainnya (selesai juz, milad, pengumuman) 2 bulan; pengingat Jumat/dzikir hanya pada harinya
+  // masa tampil: Tasmi' selamanya; lainnya (selesai juz, milad, pengumuman) 2 bulan; pengingat Jum'at (Kamis 18.00–Jum'at 23.59) & dzikir (10 menit sebelum Shubuh/Ashar)
   const batas = Math.max(MULAI, L.kini() - HARI_SIMPAN * 864e5), l = items.filter(x => Number(x.waktu) >= (x.tipe === "tasmi" ? MULAI : batas)).sort((a, b) => b.waktu - a.waktu);
-  _cache = { v: S.ver, t: T, l }; return l;
+  _cache = { v: S.ver, t: slot, l }; return l;
 }
 
 // ---------------- pelaku, reaksi, komentar ----------------
 export const pelaku = () => { const u = nav.user; return !u ? "" : u.kind === "wali" ? "w_" + u.id : u.id; };
 const PERAN = [["yayasan", "Yayasan"], ["mudir", "Mudir"], ["wadir_tahfidz", "Wadir"], ["wadir_kurikulum", "Wadir"], ["wadir_kesantrian", "Wadir"], ["admin", "Admin"]];
 export function infoPelaku(o) {
-  if (String(o).startsWith("w_")) { const s = L.santriById(o.slice(2)); return { nama: "Wali " + (s ? s.panggilan || s.nama.split(" ")[0] : "santri"), peran: "Wali", foto: s ? fotoSantri(s.id) : null, wali: true }; }
+  // v5.74: wali memakai NAMA LENGKAP santri (panggilan bisa kembar) + kelas; ketuk nama/foto → lembar profil ringkas
+  if (String(o).startsWith("w_")) { const s = L.santriById(o.slice(2)); return { nama: "Wali " + (s ? s.nama : "santri"), peran: s ? `Wali santri · Kelas ${s.kelas}` : "Wali santri", foto: s ? fotoSantri(s.id) : null, wali: true, santri: s || null }; }
   const st = L.staffById(o); const r = st ? (PERAN.find(([k]) => st.roles.includes(k)) || [0, "Ustadz"])[1] : "Ustadz";
-  return { nama: st ? st.pendek || st.nama : "Pengguna", peran: r, foto: fotoUser({ kind: "staff", id: o }) };
+  return { nama: st ? st.pendek || st.nama : "Pengguna", peran: r, foto: fotoUser({ kind: "staff", id: o }), staf: st || null };
 }
 export const adminKabar = () => { const m = nav.user && nav.user.kind === "staff" && me(); return !!m && m.roles.includes("admin"); };
 async function hapusAlbum(id) { const fs = all("albumFoto").filter(f => f.album === id); for (const f of fs) await del("albumFoto", f.id); await del("album", id); toast("Posting dihapus"); }
@@ -163,7 +173,7 @@ function TeksSuka({ id, onLihat }) {
 function DaftarSuka({ id, onClose }) {
   const r = reaksiKabar(id);
   return html`<${Sheet} open=${true} title=${`Barakallah · ${r.length}`} onClose=${onClose}>
-    <div class="kb-likers">${r.map(y => { const p = infoPelaku(y.oleh); return html`<div class="kb-liker"><${FotoAv} src=${p.foto} nama=${p.nama} size=${40} /><span><b>${p.nama}</b><small>${p.peran}</small></span><${Icon} n="heart" s=${16} c="#E0245E" /></div>`; })}</div></${Sheet}>`;
+    <div class="kb-likers">${r.map(y => { const p = infoPelaku(y.oleh); return html`<div class="kb-liker kpf-tap" role="button" tabindex="0" onClick=${e => bukaProfil(y.oleh, e)}><${FotoAv} src=${p.foto} nama=${p.nama} size=${40} /><span><b>${p.nama}</b><small>${p.peran}</small></span><${Icon} n="heart" s=${16} c="#E0245E" /></div>`; })}</div></${Sheet}>`;
 }
 export function waktuRelatif(ms) {
   const d = (L.kini() - ms) / 60e3; if (d < 1) return "baru saja"; if (d < 60) return Math.floor(d) + " menit lalu"; if (d < 1440) return Math.floor(d / 60) + " jam lalu";
@@ -238,8 +248,8 @@ export function KabarBaca({ id, komen }) {
     <section class="kb-komen" ref=${komRef} aria-label="Komentar">
       <h2>Komentar <span>${km.length}</span></h2>
       ${km.length ? km.map(c => { const p = infoPelaku(c.oleh), milik = c.oleh === saya; return html`<div key=${c.id} class=${"kb-c" + (c.sematkan ? " pin" : "")}>
-          <${FotoAv} src=${p.foto} nama=${p.nama} size=${38} />
-          <div class="kb-c-isi"><div class="kb-c-bubble"><b>${p.nama}</b><span class=${"kb-peran " + (p.wali ? "wali" : p.peran === "Ustadz" ? "" : "pim")}>${p.peran}</span><p>${c.teks}</p></div>
+          <span class="kpf-tap" onClick=${e => bukaProfil(c.oleh, e)}><${FotoAv} src=${p.foto} nama=${p.nama} size=${38} /></span>
+          <div class="kb-c-isi"><div class="kb-c-bubble"><b class="kpf-tap" onClick=${e => bukaProfil(c.oleh, e)}>${p.nama}</b><span class=${"kb-peran " + (p.wali ? "wali" : p.peran === "Ustadz" ? "" : "pim")}>${p.peran}</span><p>${c.teks}</p></div>
             <small>${waktuRelatif(c.ts)}${c.sematkan ? " · disematkan" : ""}
               ${mod ? html`<button type="button" onClick=${() => sematkan(c)}>${c.sematkan ? "Lepas sematan" : "Sematkan"}</button>` : null}
               ${milik || mod ? html`<button type="button" class="hapus" onClick=${() => setHapus(c)}>Hapus</button>` : null}</small></div></div>`; })
@@ -405,8 +415,8 @@ function KomenSheet({ id, onClose }) {
     setTimeout(() => { const el = inRef.current; if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } }, 30); };
   const sematkan = c => put("kabarKomen", c.id, { ...c, sematkan: !c.sematkan, id: undefined });
   const Komen = ({ c, indukId, kecil }) => { const p = infoPelaku(c.oleh), milik = c.oleh === saya, sk = sukaKomen(c.id), aku = sk.some(x => x.oleh === saya);
-    return html`<div key=${c.id} class=${"ig-km" + (c.sematkan ? " pin" : "") + (kecil ? " balasan" : "")}><${FotoAv} src=${p.foto} nama=${p.nama} size=${kecil ? 26 : 34} />
-      <div class="ig-km-t"><p><b>${p.nama}</b> <span class="ig-km-w">${waktuRelatif(c.ts)}${c.sematkan ? " · disematkan" : ""}</span></p><p class="ig-km-isi">${c.teks}</p>
+    return html`<div key=${c.id} class=${"ig-km" + (c.sematkan ? " pin" : "") + (kecil ? " balasan" : "")}><span class="kpf-tap" onClick=${e => bukaProfil(c.oleh, e)}><${FotoAv} src=${p.foto} nama=${p.nama} size=${kecil ? 26 : 34} /></span>
+      <div class="ig-km-t"><p><b class="kpf-tap" onClick=${e => bukaProfil(c.oleh, e)}>${p.nama}</b> <span class="ig-km-w">${waktuRelatif(c.ts)}${c.sematkan ? " · disematkan" : ""}</span></p><p class="ig-km-isi">${c.teks}</p>
         <span class="ig-km-a">${sk.length ? html`<span>${sk.length} suka</span>` : null}<button type="button" onClick=${() => mulaiBalas(c, indukId)}>Balas</button>${mod && !kecil ? html`<button type="button" onClick=${() => sematkan(c)}>${c.sematkan ? "Lepas sematan" : "Sematkan"}</button>` : null}${milik || mod ? html`<button type="button" onClick=${() => setHapus(c)}>Hapus</button>` : null}</span></div>
       <button type="button" class=${"ig-km-suka" + (aku ? " on" : "")} aria-pressed=${aku} aria-label="Suka komentar" onClick=${() => toggleSukaKomen(c.id)}><${Icon} n="heart" s=${14} w=${2.2} /></button></div>`; };
   return html`<div class=${"ig-ks-bg" + (tl.tutup ? " tutup" : "")} ref=${tl.latar} onClick=${e => e.target === e.currentTarget && tl.tutupHalus()}>
@@ -604,4 +614,24 @@ export function KabarJelajah() {
         ${l.length > n ? html`<div ref=${ujung} class="ig-muat">Memuat…</div>` : null}`
       : html`<div class="igp-kosong"><span><${Icon} n="search" s=${34} /></span><b>Tidak ada kabar yang cocok</b><small>Coba kata lain, misalnya nama santri atau "juz 30".</small></div>`}
   </div>`;
+}
+
+// ---------------- v5.74 profil ringkas akun (ketuk nama/foto di Kabar, komentar, story, pesan) ----------------
+let _bukaProf = null;
+export const bukaProfil = (o, e) => { if (e) e.stopPropagation(); if (_bukaProf && o) _bukaProf(o); };
+export function ProfilKabarHost() {
+  const [o, setO] = useState(null); _bukaProf = setO;
+  if (!o) return null;
+  const p = infoPelaku(o), saya = pelaku(), staf = nav.user && nav.user.kind === "staff", tutup = () => setO(null);
+  const boleh = o !== saya && !(String(saya).startsWith("w_") && String(o).startsWith("w_"));
+  const s = p.santri, st = p.staf, baris = [];
+  if (s) { const a = L.asramaAman(s.asrama); baris.push(["Wali dari", s.nama], ["Kelas", s.kelas], ["Asrama", a.nama], ["Pondok", "Pondok " + L.pondokOfSantri(s)]); }
+  if (st) { baris.push(["Nama lengkap", st.nama]); const j = (st.roles || []).map(r => L.ROLE_LABEL[r]).filter(Boolean); if (j.length) baris.push(["Jabatan", [...new Set(j)].join(", ")]); }
+  const pergi = (scr, prm) => { tutup(); nav.go(scr, prm); };
+  return html`<${Sheet} open=${true} title="Profil" onClose=${tutup}>
+    <div class="kpf"><${FotoAv} src=${p.foto} nama=${p.nama} size=${72} /><b>${p.nama}</b><span class="kpf-peran">${p.peran}</span></div>
+    ${baris.length ? html`<div class="kpf-rows">${baris.map(([k, v]) => html`<div class="kv"><span>${k}</span><b>${v}</b></div>`)}</div>` : null}
+    <div class="kpf-btn">${boleh ? html`<button type="button" class="btn full primary" onClick=${() => pergi("pesanObrolan", { dengan: o })}><${Icon} n="send" s=${18} /> Kirim pesan</button>` : null}
+      ${staf && s ? html`<button type="button" class="btn full ghost" onClick=${() => pergi("profilAkun", { jenis: "santri", id: s.id })}>Lihat profil santri</button>` : null}
+      ${staf && st ? html`<button type="button" class="btn full ghost" onClick=${() => pergi("profilAkun", { jenis: "guru", id: st.id })}>Lihat profil lengkap</button>` : null}</div></${Sheet}>`;
 }

@@ -120,7 +120,7 @@ function Milad({ x, k }) {
     <${Kaki} />`;
 }
 const INFO = {
-  kahfi: { kicker: "PENGINGAT JUMAT", judul: ["JUMAT", "BERKAH"], ar: "سُوْرَةُ الْكَهْفِ", kotak: ["Siapa membaca Surah Al-Kahfi pada hari Jumat,", "ia diterangi cahaya di antara dua Jumat.", "(HR. Al-Hakim)"] },
+  kahfi: { kicker: "PENGINGAT JUM'AT", judul: ["JUM'AT", "BERKAH"], ar: "سُوْرَةُ الْكَهْفِ", kotak: ["Siapa membaca Surah Al-Kahfi pada hari Jum'at,", "ia diterangi cahaya di antara dua Jum'at.", "(HR. Al-Hakim)"] },
   dzpagi: { kicker: "PENGINGAT PAGI", judul: ["DZIKIR", "PAGI"], ar: "أَذْكَارُ الصَّبَاحِ" },
   dzpetang: { kicker: "PENGINGAT PETANG", judul: ["DZIKIR", "PETANG"], ar: "أَذْكَارُ الْمَسَاءِ" },
 };
@@ -146,7 +146,7 @@ function Info({ x, k }) {
     <${Baris} y=${yIsi} l=${isiL} ukuran=${36} jarak=${52} warna="#F2F8F3" />
     ${p && p.kotak ? html`<g><rect x="130" y=${yKotak} width="820" height=${tKotak} rx="28" fill="#000" fill-opacity=".22" stroke="#F2C14E" stroke-opacity=".55" stroke-width="2" />
       <${Baris} y=${yKotak + 58} l=${p.kotak} ukuran=${28} jarak=${42} warna="#E6F2EA" /></g>` : null}
-    <text x=${C} y=${H - 124} text-anchor="middle" font-family=${ISI} font-weight="700" font-size="28" fill="#F2C14E">${x.tglLabel || ""}</text>
+    <text x=${C} y=${H - 124} text-anchor="middle" font-family=${ISI} font-weight="700" font-size="28" fill="#F2C14E">${String(x.tglLabel || "").replace(/\bJumat\b/g, "Jum'at")}</text>
     <${Kaki} gelap=${true} />`;
 }
 
