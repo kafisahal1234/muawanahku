@@ -297,27 +297,34 @@ function EditLibur({ e, onClose }) {
 }
 
 // ---------------- Rekap untuk wali santri (hanya data ananda sendiri) ----------------
+// v5.47 (keputusan pengguna): rekap wali TIDAK rinci — cukup kesimpulan + beberapa angka sederhana dalam bahasa orang tua.
+// Rincian (kronologi BAP, H/S/I/A, poin) dijelaskan langsung oleh ustadz agar tidak salah paham.
 export function WaliRekap() {
-  useApp();
-  const s = L.santriById(nav.user.id), p = usePeriode("bulanan"), rg = p.rg;
+  useApp(); const s = L.santriById(nav.user.id);
+  return html`<${SubHeader} title="Rekap Ananda" sub=${s.nama} /><${RekapWaliIsi} s=${s} />`;
+}
+export function RekapWaliIsi({ s }) {
+  const p = usePeriode("bulanan"), rg = p.rg;
   const kh = L.kehadiranHalaqah(s.id, rg), hf = L.hafalanDalam(s.id, rg), h = L.hafalan(s), c = L.capaianJuz(s), mp = L.mutPersen(s.id, rg), pl = L.pelanggaranDalam(s.id, rg);
-  const kk = rata(DATA.mapel.map(m => L.kehadiranKelas(s.id, m.id, rg).pct)), r = L.rentangHitung(rg);
-  const iz = r.kosong ? [] : all("izin").filter(i => i.santri === s.id && i.keluar && i.keluar.slice(0, 10) >= r.dari && i.keluar.slice(0, 10) <= r.sampai).sort((a, b) => b.ts - a.ts);
-  const motd = r.kosong ? [] : L.motdCatatan(s.id).filter(x => x.tanggal >= r.dari && x.tanggal <= r.sampai);
-  return html`<${SubHeader} title="Rekap Ananda" sub=${s.nama} />
-    <div class="wrap">${p.bar}
-      <${Card} title="Tahfidz"><div class="rk-g">
-        <div><span>Kehadiran halaqah</span><b class=${"t-" + tone(kh.pct)}>${P(kh.pct)}</b><${Bar} v=${kh.pct || 0} tone=${tone(kh.pct) === "muted" ? "green" : tone(kh.pct)} /><small>H ${kh.H} · S ${kh.S} · I ${kh.I} · A ${kh.A}</small></div>
-        <div><span>Hafalan baru</span><b class="t-green" style="font-size:17px">${L.fmtBaris(hf.baris)}</b><small>${hf.hari} hari setor${hf.tasmi.length ? " · tasmi' Juz " + hf.tasmi.join(", ") : ""}</small></div>
-        <div><span>Total hafalan</span><b class="t-green" style="font-size:17px">${L.fmtJumlah(h)}</b><small>semester ${c.juz.toLocaleString("id-ID")}/${c.target} juz</small></div></div></${Card}>
-      <${Card} title="Kehadiran kelas & mutaba'ah"><div class="rk-g">
-        <div><span>Kehadiran kelas</span><b class=${"t-" + tone(kk)}>${P(kk)}</b><${Bar} v=${kk || 0} tone=${tone(kk) === "muted" ? "green" : tone(kk)} /></div>
-        <div><span>Ibadah</span><b class=${"t-" + tone(mp.ibadah)}>${P(mp.ibadah)}</b><${Bar} v=${mp.ibadah || 0} tone=${tone(mp.ibadah) === "muted" ? "green" : tone(mp.ibadah)} /></div>
-        <div><span>Adab</span><b class=${"t-" + tone(mp.adab)}>${P(mp.adab)}</b><${Bar} v=${mp.adab || 0} tone=${tone(mp.adab) === "muted" ? "green" : tone(mp.adab)} /></div></div></${Card}>
-      <${Card} title="Izin" right=${html`<small>${iz.length} kali</small>`}>${iz.length ? html`<div class="list">${iz.map(i => html`<${Row} name=${i.jenis === "Skorsing" ? "Skorsing" : `Izin ${i.jenis}`} sub=${`${L.fmtDT(i.keluar)} → ${L.fmtDT(i.kembali)} · ${i.alasan}`} icon=${html`<${Icon} n="door" s=${18} />`} right=${html`<${Pill} t=${i.status === "aktif" ? "Aktif" : i.telat ? "Terlambat" : "Kembali"} tone=${i.status === "aktif" || i.telat ? "gold" : "green"} />`} onClick=${() => nav.go("izinView", { id: i.id })} />`)}</div>` : html`<${Empty} t="Tidak ada izin pada periode ini." icon="door" />`}</${Card}>
-      <${Card} title="Pelanggaran" right=${html`<${Pill} t=${pl.poinRingan + pl.poinSB + " poin"} tone=${pl.poinRingan + pl.poinSB ? "red" : "green"} />`}>
-        <div class="rk-g mb8"><div><span>Ringan (teguran)</span><b class="t-gold">${pl.ringan}</b></div><div><span>Sedang</span><b class="t-orange">${pl.sedang}</b></div><div><span>Berat</span><b class="t-red">${pl.berat}</b></div></div>
-        ${pl.bap.length || motd.length ? html`<div class="list">${pl.bap.map(b => html`<${Row} name=${b.pelanggaranNama} sub=${`${L.fmtTgl(b.tanggal)} · ${b.tingkat} · ketuk untuk kronologi & bukti`} icon=${html`<${Icon} n="clipboard" s=${18} />`} right=${html`<${Pill} t=${b.poin + " poin"} tone="red" />`} onClick=${() => nav.go("bapView", { id: b.id })} />`)}
-          ${motd.map(x => html`<${Row} name=${`${x.st === "A" ? "Alpa" : "Masbuq"} sholat ${(L.WAKTU.find(w => w[0] === x.waktu) || [, x.waktu])[1]}`} sub=${L.fmtTgl(x.tanggal) + " · ringan, teguran dari wali asrama"} icon=${html`<${Icon} n="moon" s=${18} />`} right=${html`<${Pill} t=${x.poin + " poin"} tone="gold" />`} />`)}</div>` : html`<${Empty} t="Alhamdulillah, tidak ada pelanggaran pada periode ini." icon="check" />`}</${Card}>
-      <p class="fab-note">Rekap hanya berisi data ananda. Nilai UTS, UAS, dan rapor dibagikan saat pembagian rapor.</p></div>`;
+  const kk = rata(DATA.mapel.map(m => L.kehadiranKelas(s.id, m.id, rg).pct)), r = L.rentangHitung(rg), nama = s.panggilan || s.nama.split(" ")[0];
+  const iz = r.kosong ? 0 : all("izin").filter(i => i.santri === s.id && i.keluar && i.keluar.slice(0, 10) >= r.dari && i.keluar.slice(0, 10) <= r.sampai).length;
+  const catatan = pl.bap.length + pl.ringan + pl.sedang + pl.berat > 0;
+  const kata = v => (v == null ? null : v >= 90 ? "Sangat baik" : v >= 75 ? "Baik" : v >= 60 ? "Cukup" : "Perlu bimbingan");
+  const ibadah = rata([mp.ibadah, mp.adab]), hadir = rata([kh.pct, kk]);
+  const nilai = [hadir, ibadah].filter(x => x != null), min = nilai.length ? Math.min(...nilai) : null;
+  const kosong = kh.pct == null && kk == null && !hf.baris && ibadah == null;
+  const v = kosong ? { nada: "mut", t: "Belum ada catatan pada periode ini." } : catatan || (min != null && min < 60) ? { nada: "emas", t: `Ada hal yang perlu dibicarakan bersama ustadz tentang ${nama}.` }
+    : min != null && min < 75 ? { nada: "biru", t: `Perkembangan ${nama} cukup baik, masih bisa ditingkatkan.` } : { nada: "hijau", t: `Alhamdulillah, perkembangan ${nama} baik.` };
+  const baris = [
+    ["book", "Hafalan", hf.baris ? `Bertambah ${(hf.baris / 15).toLocaleString("id-ID", { maximumFractionDigits: 1 })} halaman` : "Belum ada hafalan baru", `Total ${L.fmtJumlah(h)} · target semester ${c.juz.toLocaleString("id-ID")}/${c.target} juz`],
+    ["users", "Kehadiran", kata(hadir) || "Belum ada data", hadir == null ? "" : "Halaqah & kelas"],
+    ["moon", "Ibadah & adab", kata(ibadah) || "Belum ada data", ""],
+    ["door", "Izin keluar", iz ? `${iz} kali` : "Tidak ada", ""],
+  ];
+  return html`<div class="wrap wl-wrap wr-wrap">${p.bar}
+      <p class=${"evx-vonis " + v.nada}><${Icon} n=${v.nada === "hijau" ? "check" : "chat"} s=${18} /><span>${v.t}</span></p>
+      <div class="wr-list">${baris.map(([ic, t, isi, ket]) => html`<div class="wr-row"><span class="wr-ic"><${Icon} n=${ic} s=${20} /></span><span class="wr-t"><small>${t}</small><b>${isi}</b>${ket ? html`<em>${ket}</em>` : null}</span></div>`)}</div>
+      ${catatan ? html`<p class="wr-cat"><${Icon} n="chat" s=${16} /> Ada catatan dari pengasuhan pada periode ini. Silakan tanyakan langsung kepada wali asrama agar penjelasannya lengkap.</p>` : null}
+      <button type="button" class="wr-tanya" onClick=${() => nav.go("kontakUstadz")}><${Icon} n="chat" s=${20} /><span><b>Tanya ustadz</b><small>Penjelasan lengkap perkembangan ${nama}</small></span><${Icon} n="right" s=${18} /></button>
+      <p class="fab-note">Rekap ini ringkasan. Nilai UTS, UAS, dan rapor dibagikan saat pembagian rapor.</p></div>`;
 }

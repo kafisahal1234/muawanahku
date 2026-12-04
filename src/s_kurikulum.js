@@ -6,7 +6,7 @@ import * as L from "./logic.js";
 import { me, MenuEvaluasi } from "./common.js";
 import { Panel } from "./s_rekapmodul.js";
 import { usePeriode } from "./s_rekap.js";
-import { Evaluasi } from "./s_laporan.js";
+import { Evaluasi, SekatRinci } from "./s_laporan.js";
 import { evKinerja, evMapel, denganLalu } from "./evaluasi.js";
 
 export function slotStatus(j, tgl) {
@@ -97,7 +97,7 @@ export function KinerjaGuru() {
   const rows = guru.map(g => { const k = L.kinerjaMapel(g.id, p.rg), iz = all("izinGuru").filter(i => i.guru === g.id && i.tanggal >= p.rg.dari && i.tanggal <= p.rg.sampai).length; return { g, k, iz }; });
   return html`<${SubHeader} title="Kinerja Guru Mapel" sub=${`${guru.length} guru · absen & jurnal per pertemuan`} />
     <div class="wrap rp-wrap">${p.bar}
-      <${Evaluasi} judulLuar=${false} ev=${denganLalu(x => evKinerja(guru, x, { judul: "Kinerja guru mapel" }), p.jenis, p.rg)} /><p class="rp-sekat">Rincian per guru</p>
+      <${Evaluasi} judulLuar=${false} ev=${denganLalu(x => evKinerja(guru, x, { judul: "Kinerja guru mapel" }), p.jenis, p.rg)} /><${SekatRinci} t="Rincian per guru" />
       <${Panel} ic="checksq" warna="biru" judul="Pertemuan terlaksana" ket="Pertemuan yang sudah diabsen dibanding jadwal" persen besar=${(v => (v == null ? null : v + "%"))(rataP(rows.map(r => r.k.pct)))}
         rows=${rows.map(r => ({ nama: r.g.nama, sub: `${r.k.absen}/${r.k.sesi} pertemuan · jurnal ${r.k.jurnal}${r.iz ? ` · izin ${r.iz}×` : ""}`, nilai: r.k.pct, v: r.k.pct == null ? "—" : r.k.pct + "%" }))} />
       <${Panel} ic="edit" warna="ungu" judul="Jurnal mengajar terisi" ket="Pertemuan yang ada materinya" persen besar=${(v => (v == null ? null : v + "%"))(rataP(rows.map(r => r.k.pctJ)))}
@@ -117,7 +117,7 @@ export function RekapNilai() {
   const nd = v => (v == null ? "" : v >= 90 ? "hijau" : v >= 75 ? "biru" : v >= 60 ? "emas" : "merah");
   const pasang = [...new Map(L.jadwalAll().map(j => [`${j.mapel}|${j.kelas}`, [j.mapel, j.kelas]])).values()];
   return html`<${SubHeader} title="Rekap Nilai" sub="Rata-rata nilai akhir per kelas · KKM 70" /><div class="wrap rp-wrap">
-    <${Evaluasi} judulLuar=${false} ev=${evMapel(pasang, L.periodeRange("semester"), { nilai: true })} /><p class="rp-sekat">Rincian per kelas</p>${["7", "8", "9A", "9B"].map(k => {
+    <${Evaluasi} judulLuar=${false} ev=${evMapel(pasang, L.periodeRange("semester"), { nilai: true })} /><${SekatRinci} t="Rincian per kelas" />${["7", "8", "9A", "9B"].map(k => {
     const per = DATA.mapel.map(m => { const v = L.santriKelas(k).map(s => (L.nilaiAkhir(s.id, m.id) || {}).akhir).filter(x => x != null); return { m, v, a: avg(v), low: v.filter(x => x < 70).length }; });
     const semua = avg(per.filter(x => x.a != null).map(x => x.a)), low = per.reduce((n, x) => n + x.low, 0);
     return html`<${Panel} ic="award" warna="emas" judul=${"Kelas " + k} ket=${`${L.santriKelas(k).length} santri${semua != null ? ` · ${low} nilai di bawah KKM` : ""}`} besar=${semua} besarNada=${nd(semua)} persen

@@ -33,17 +33,30 @@ function Daftar({ judul, nada, items, isi, link, awal = 4 }) {
     ${items.length > awal ? html`<button type="button" class="evx-more" onClick=${() => setSemua(!semua)}>${semua ? "Ringkas" : `Lihat semua ${items.length}`}</button>` : null}</div>`;
 }
 // Blok evaluasi: angka → kesimpulan → perlu tindak lanjut → kabar baik → rincian
+// v5.47 vonis satu kalimat di paling atas: baik / cukup / perlu perhatian (dari warna angka utama)
+export function vonis(ev) {
+  if (!ev || ev.banding) return null;
+  if (ev.kosong) return { nada: "mut", t: "Belum ada data pada periode ini." };
+  const r = ev.ringkas || [], lb = n => r.filter(x => x.nada === n).map(x => x.label.toLowerCase()), m = lb("merah"), e = lb("emas"), n = (ev.perhatian || []).length;
+  const tindak = n ? ` ${n} hal perlu ditindak.` : "";
+  if (m.length) return { nada: "merah", t: `Perlu perhatian: ${m.join(", ")}.${tindak}` };
+  if (e.length) return { nada: "emas", t: `Cukup baik. Perlu ditingkatkan: ${e.join(", ")}.${tindak}` };
+  return { nada: "hijau", t: `Alhamdulillah, secara umum baik.${tindak}` };
+}
 export function Evaluasi({ ev, link = false, buka = true, judulLuar, tanpaRinci }) {
-  const [rinci, setRinci] = useState(false);
+  const [rinci, setRinci] = useState(false), [kesAll, setKesAll] = useState(false);
   if (!ev) return null;
+  const v = vonis(ev), kes = kesAll ? ev.kesimpulan : ev.kesimpulan.slice(0, 2);
   return html`<section class="evx" id=${"evx-" + ev.kunci}>
     ${judulLuar === false ? null : html`<header class="evx-h"><span class="evx-ic"><${Icon} n=${ev.ikon || "chart"} s=${19} /></span><div><h3>${ev.judul}</h3>${ev.lingkup ? html`<small>${ev.lingkup}</small>` : null}</div></header>`}
+    ${v ? html`<p class=${"evx-vonis " + v.nada}><${Icon} n=${v.nada === "hijau" ? "check" : "alert"} s=${18} /><span>${v.t}</span></p>` : null}
     ${ev.banding ? html`<div class="evx-bd">${ev.banding.map(b => html`<${Banding} t=${b.t} v=${[b.v["29"], b.v["21"]]} fmt=${b.f} rendahBaik=${b.rendahBaik} maks=${/%|capaian|Kehadiran|Ibadah|Adab|terisi|terlaksana/i.test(b.t) ? 100 : undefined} />`)}</div>`
       : ev.ringkas.length ? html`<div class=${"evx-ang n" + Math.min(4, ev.ringkas.length)}>${ev.ringkas.map(r => html`<${Angka} r=${r} laluLabel=${ev.laluLabel} />`)}</div>` : null}
-    ${ev.kesimpulan.length ? html`<div class="evx-kes"><p class="evx-lb">Kesimpulan</p><ul>${ev.kesimpulan.map(k => html`<li>${k}</li>`)}</ul></div>` : null}
+    ${ev.kesimpulan.length ? html`<div class="evx-kes"><p class="evx-lb">Kesimpulan</p><ul>${kes.map(k => html`<li>${k}</li>`)}</ul>
+      ${ev.kesimpulan.length > 2 ? html`<button type="button" class="evx-kes-more" onClick=${() => setKesAll(!kesAll)}>${kesAll ? "Ringkas" : `Selengkapnya (${ev.kesimpulan.length - 2} lagi)`}</button>` : null}</div>` : null}
     ${buka !== false ? html`
-      <${Daftar} judul=${ev.labelPerhatian || "Perlu tindak lanjut"} nada="merah" items=${ev.perhatian} link=${link} isi=${p => html`<span class="evx-isu">${p.isu.map(t => html`<span>${t}</span>`)}</span>`} />
-      <${Daftar} judul=${ev.labelBaik || "Kabar baik"} nada="hijau" items=${ev.baik} link=${link} awal=${3} isi=${p => html`<span class="evx-isu baik"><span>${p.t}</span></span>`} />
+      <${Daftar} judul=${ev.labelPerhatian || "Perlu ditindak"} nada="merah" items=${ev.perhatian} link=${link} awal=${3} isi=${p => html`<span class="evx-isu">${p.isu.map(t => html`<span>${t}</span>`)}</span>`} />
+      <${Daftar} judul=${ev.labelBaik || "Kabar baik"} nada="hijau" items=${ev.baik} link=${link} awal=${2} isi=${p => html`<span class="evx-isu baik"><span>${p.t}</span></span>`} />
       ${!ev.perhatian.length && !ev.kosong && !ev.banding && !ev.tanpaAman ? html`<p class="evx-aman"><${Icon} n="check" s=${16} /> Tidak ada yang perlu ditindaklanjuti.</p>` : null}` : null}
     ${!tanpaRinci && ev.rinci && ev.rinci.rows.length ? html`<button type="button" class=${"evx-rb" + (rinci ? " on" : "")} aria-expanded=${rinci} onClick=${() => setRinci(!rinci)}>
         <${Icon} n="grid" s=${16} /><span>${rinci ? "Tutup rincian" : `Rincian lengkap (${ev.rinci.rows.length} baris)`}</span><${Icon} n="down" s=${16} /></button>
@@ -53,10 +66,21 @@ export function Evaluasi({ ev, link = false, buka = true, judulLuar, tanpaRinci 
 }
 
 // Evaluasi yang dihitung sesaat setelah layar tampil (layar rekap terbuka tanpa jeda)
+// v5.47 hasil disimpan sementara (kunci + versi data) → membuka rekap yang sama lagi langsung tampil tanpa hitung ulang
+const SIMPAN_EV = new Map();
 export function EvaluasiTunda({ buat, kunci, ...rest }) {
-  const [ev, setEv] = useState(null);
-  useEffect(() => { let batal = false; const r = requestAnimationFrame(() => setTimeout(() => { if (!batal) { try { setEv(buat()); } catch (e) { console.warn(e); } } }, 0)); return () => { batal = true; cancelAnimationFrame(r); }; }, [kunci, S.ver]);
+  const kk = (nav.user ? nav.user.id : "") + "|" + kunci, c = SIMPAN_EV.get(kk), [ev, setEv] = useState(c && c.ver === S.ver ? c.ev : null);
+  useEffect(() => { const c = SIMPAN_EV.get(kk); if (c && c.ver === S.ver) { setEv(c.ev); return; }
+    let batal = false; const r = requestAnimationFrame(() => setTimeout(() => { if (!batal) { try { const e = buat(); SIMPAN_EV.set(kk, { ver: S.ver, ev: e }); if (SIMPAN_EV.size > 40) SIMPAN_EV.delete(SIMPAN_EV.keys().next().value); setEv(e); } catch (e) { console.warn(e); } } }, 0)); return () => { batal = true; cancelAnimationFrame(r); }; }, [kunci, S.ver]);
   return ev ? html`<${Evaluasi} ev=${ev} ...${rest} />` : html`<div class="evx evx-skel" aria-hidden="true"><i></i><i></i><i></i></div>`;
+}
+
+// v5.47 pembatas "Rincian per …": rincian (kartu per aspek) tertutup, dibuka bila perlu; pilihan diingat di HP
+export function SekatRinci({ t = "Rincian per aspek" }) {
+  const baca = () => { try { return localStorage.getItem("mq:rinciBuka") === "1"; } catch (e) { return false; } };
+  const [b, setB] = useState(baca);
+  const ubah = () => { const n = !b; setB(n); try { localStorage.setItem("mq:rinciBuka", n ? "1" : "0"); } catch (e) { } };
+  return html`<button type="button" class=${"rp-sekat rp-sekat-b" + (b ? "" : " tutup")} aria-expanded=${b} onClick=${ubah}><span>${t}</span><em>${b ? "Tutup" : "Buka rincian"}</em><${Icon} n="down" s=${16} /></button>`;
 }
 
 // ---------- PDF ----------
