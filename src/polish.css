@@ -2215,8 +2215,7 @@ html[data-tema=gelap] .so-pilih button{background:#14201A;border-color:#2C4237}
 html[data-tema=gelap] .alm-av{background:#12352A;color:#7EE2B0}
 
 /* v5.61 tanda tanpa sinyal: ikon kecil di pojok kiri bawah (di atas menu bawah), tidak menutupi isi */
-.app.sub .tanda-luring{bottom:calc(var(--safe, 0px) + 84px)}
-.tanda-luring{position:fixed;bottom:calc(var(--nav, 64px) + var(--safe, 0px) + 10px);left:10px;z-index:61;display:flex;align-items:center;gap:3px;height:26px;min-width:26px;padding:0 7px;border:0;border-radius:13px;background:rgba(138,42,30,.88);color:#fff;font-size:11px;font-weight:800;box-shadow:0 2px 8px rgba(0,0,0,.18);opacity:.92}
+.tanda-luring{position:fixed;top:calc(env(safe-area-inset-top,0px) + 2px);left:50%;transform:translateX(-50%);z-index:61;display:flex;align-items:center;gap:3px;height:22px;min-width:22px;padding:0 8px;border:0;border-radius:11px;background:rgba(138,42,30,.88);color:#fff;font-size:11px;font-weight:800;box-shadow:0 2px 8px rgba(0,0,0,.18);opacity:.92}
 .tanda-luring b{font-weight:800}
 .loadpill.kecil{font-size:11px;padding:4px 10px;opacity:.9}
 html[data-tema=gelap] .tanda-luring{background:rgba(255,120,100,.85);color:#1a0b08}
