@@ -256,9 +256,24 @@ function HalamanKhusus({ p, onAyat }) {
   return html`<div class=${"qr-hal-isi khusus siap" + (p <= 2 ? " tengah" : "")} dir="rtl" style=${`--qr-fs:${baca().ukuran || 28}px`}><${IsiHalaman} p=${p} onAyat=${onAyat} /></div>`;
 }
 const modeHal = () => baca().tampilHal === "khusus" ? "khusus" : "15";
-function Halaman({ p, onAyat }) {
+function Halaman({ p, onAyat, aktif }) {
   if (modeHal() === "khusus") return html`<${HalamanKhusus} p=${p} onAyat=${onAyat} />`;
-  return _data.baris ? html`<${Halaman15} p=${p} onAyat=${onAyat} />` : html`<${HalamanPas} p=${p} onAyat=${onAyat} />`;
+  return _data.baris ? html`<${Halaman15} p=${p} onAyat=${onAyat} aktif=${aktif} />` : html`<${HalamanPas} p=${p} onAyat=${onAyat} />`;
+}
+// v5.63 simpanan tata letak per halaman+ukuran layar: ukuran huruf, ukuran per baris, baris pendek, sisipan kasyidah
+const _tata = new Map();
+function simpanTata(el, kc) {
+  const bs = [...el.querySelectorAll(".qr-br.teks")], kas = [];
+  bs.forEach((b, i) => [...b.querySelectorAll(".qr-k")].forEach((k, j) => { if (k.dataset.asli) kas.push([i, j, k.textContent]); }));
+  if (_tata.size > 80) _tata.delete(_tata.keys().next().value);
+  _tata.set(kc, { fs: el.style.getPropertyValue("--qr-fs"), lh: el.style.getPropertyValue("--qr-lh"), fz: bs.map(b => b.style.fontSize), pd: bs.map(b => b.classList.contains("pendek")), kas });
+}
+function terapkanTata(el, c) {
+  const bs = [...el.querySelectorAll(".qr-br.teks")]; kembalikanKasyidah(el);
+  el.style.setProperty("--qr-fs", c.fs); el.style.setProperty("--qr-lh", c.lh);
+  bs.forEach((b, i) => { b.style.fontSize = c.fz[i] || ""; b.classList.toggle("pendek", !!c.pd[i]); });
+  c.kas.forEach(([i, j, t]) => { const k = bs[i] && bs[i].querySelectorAll(".qr-k")[j]; if (k) { k.dataset.asli = k.textContent; k.textContent = t; } });
+  el.classList.add("siap");
 }
 const _lebar = new Map(); // p -> lebar alami tiap baris pada 20px (diukur sekali, setelah huruf LPMQ termuat)
 const hurufSiap = () => { try { return !document.fonts || document.fonts.check('20px "LPMQ"'); } catch (e) { return true; } };
@@ -276,36 +291,50 @@ function titikKasyidah(t) { // posisi sisip: setelah huruf penyambung (+harakatn
   return out;
 }
 function kembalikanKasyidah(el) { el.querySelectorAll(".qr-k[data-asli]").forEach(k => { k.textContent = k.dataset.asli; delete k.dataset.asli; }); }
-function ratakanKasyidah(b) {
-  const ks = [...b.querySelectorAll(".qr-k")]; if (ks.length < 2) return;
-  const fs = parseFloat(getComputedStyle(b).fontSize), W = b.clientWidth, anak = [...b.children];
-  const isi = anak.reduce((x, c) => x + c.getBoundingClientRect().width, 0), longgar = W - isi - (anak.length - 1) * fs * .3;
-  if (longgar < fs * .35) return;
-  const uji = document.createElement("span"); uji.textContent = TATWIL.repeat(10); uji.style.cssText = "position:absolute;visibility:hidden"; b.appendChild(uji);
-  const tw = uji.getBoundingClientRect().width / 10; uji.remove(); if (!(tw > 0)) return;
-  let sisa = Math.floor(longgar * .85 / tw); if (sisa <= 0) return;
-  // kata terpanjang lebih dulu, maks. 3 tatwil per kata, disebar bergiliran
-  // lafaz Allah (الله / لله) tidak dipanjangkan
-  const cal = ks.map(k => ({ k, t: k.textContent, p: titikKasyidah(k.textContent), n: 0 })).filter(c => c.p.length && !/لله/.test(c.t.replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g, ""))).sort((a, b2) => b2.t.length - a.t.length);
-  if (!cal.length) return;
-  for (let putar = 0; putar < 3 && sisa > 0; putar++) for (const c of cal) { if (sisa <= 0) break; c.n++; sisa--; }
-  cal.forEach(c => { if (!c.n) return; const ch = [...c.t], pos = c.p[c.p.length - 1]; // sambungan terakhir dalam kata
-    c.k.dataset.asli = c.t; ch.splice(pos, 0, TATWIL.repeat(c.n)); c.k.textContent = ch.join(""); });
-  if (b.scrollWidth > b.clientWidth + 1) kembalikanKasyidah(b); // jaga-jaga: jangan sampai luber
+// v5.63: dikerjakan per halaman secara berkelompok (baca semua → tulis semua → periksa semua) agar layar hanya dihitung ulang
+// 2–3 kali per halaman (dulu ±3 kali per baris) → halaman berikutnya siap jauh lebih cepat saat digeser.
+let _tw20 = 0; // lebar satu tatwil pada huruf 20px (diukur sekali)
+function lebarTatwil(el) {
+  if (_tw20 > 0) return _tw20;
+  const uji = document.createElement("span"); uji.textContent = TATWIL.repeat(10); uji.style.cssText = "position:absolute;visibility:hidden;font-size:20px"; el.appendChild(uji);
+  const w = uji.getBoundingClientRect().width / 10; uji.remove(); if (w > 0 && hurufSiap()) _tw20 = w; return w;
+}
+function ratakanSemua(el, bs) {
+  if (!bs.length) return; const tw20 = lebarTatwil(el); if (!(tw20 > 0)) return;
+  // 1) baca
+  const rencana = bs.map(b => {
+    const ks = [...b.querySelectorAll(".qr-k")]; if (ks.length < 2) return null;
+    const fs = parseFloat(getComputedStyle(b).fontSize), W = b.clientWidth, anak = [...b.children];
+    const isi = anak.reduce((x, c) => x + c.getBoundingClientRect().width, 0), longgar = W - isi - (anak.length - 1) * fs * .3;
+    if (longgar < fs * .35) return null;
+    let sisa = Math.floor(longgar * .85 / (tw20 * fs / 20)); if (sisa <= 0) return null;
+    // kata terpanjang lebih dulu, maks. 3 tatwil per kata, disebar bergiliran; lafaz Allah (الله / لله) tidak dipanjangkan
+    const cal = ks.map(k => ({ k, t: k.textContent, p: titikKasyidah(k.textContent), n: 0 })).filter(c => c.p.length && !/لله/.test(c.t.replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g, ""))).sort((a, b2) => b2.t.length - a.t.length);
+    if (!cal.length) return null;
+    for (let putar = 0; putar < 3 && sisa > 0; putar++) for (const c of cal) { if (sisa <= 0) break; c.n++; sisa--; }
+    return cal;
+  });
+  // 2) tulis
+  rencana.forEach(cal => cal && cal.forEach(c => { if (!c.n) return; const ch = [...c.t], pos = c.p[c.p.length - 1]; // sambungan terakhir dalam kata
+    c.k.dataset.asli = c.t; ch.splice(pos, 0, TATWIL.repeat(c.n)); c.k.textContent = ch.join(""); }));
+  // 3) periksa: jangan sampai luber
+  const luber = bs.filter((b, i) => rencana[i] && b.scrollWidth > b.clientWidth + 1); luber.forEach(kembalikanKasyidah);
 }
 // baris terakhir sebuah surah (diikuti kepala surah berikutnya, atau berakhir di ayat terakhir surah) → rata tengah
 const tutupSurah = (B, i) => { const l = B[i], n = B[i + 1]; if (n && n[0] === "s") return true; const [s, a, , g1] = l[l.length - 1] || []; return !!s && a === SURAH[s - 1][3] && g1 >= kelompok(s, a).length; };
-function Halaman15({ p, onAyat }) {
-  const ref = useRef(null), B = _data.baris[p], tengah = p <= 2;
+function Halaman15({ p, onAyat, aktif }) {
+  const ref = useRef(null), jalankan = useRef(null), B = _data.baris[p], tengah = p <= 2;
   useEffect(() => {
-    const el = ref.current; if (!el) return; let batal = false, uk = "";
+    const el = ref.current; if (!el) return; let batal = false, uk = "", idle = 0;
     const baris = () => el.querySelectorAll(".qr-br.teks");
-    const ukurLebar = () => { kembalikanKasyidah(el); el.style.setProperty("--qr-fs", "20px"); el.classList.add("ukur"); const w = [...baris()].map(b => { b.style.fontSize = ""; return b.scrollWidth; }); el.classList.remove("ukur"); if (hurufSiap()) _lebar.set(p, w); return w; };
+    const ukurLebar = () => { kembalikanKasyidah(el); el.style.setProperty("--qr-fs", "20px"); el.classList.add("ukur"); const bs = [...baris()]; bs.forEach(b => { b.style.fontSize = ""; }); const w = bs.map(b => b.scrollWidth); el.classList.remove("ukur"); if (hurufSiap()) _lebar.set(p, w); return w; };
     let lebar = _lebar.get(p);
     const pas = paksa => {
       if (batal || !el.isConnected) return;
       const isi = el.firstElementChild, W = isi.clientWidth - 2, H = isi.clientHeight; if (W <= 0 || H <= 0) return;
       const k = W + "x" + H; if (k === uk && !paksa) return; uk = k;
+      // v5.63: tata letak halaman yang pernah dihitung disimpan → saat digeser kembali / tampil lagi langsung jadi tanpa mengukur ulang
+      const kc = p + "|" + k + "|" + (baca().ukuran || 28), c = !paksa && _tata.get(kc); if (c) { terapkanTata(el, c); return; }
       if (!lebar) lebar = ukurLebar();
       const urut = [...lebar].sort((x, y) => x - y), maks = Math.max(1, urut[urut.length - 1] || 1), acuan = Math.max(urut[Math.floor((urut.length - 1) * .8)] || maks, maks * .86);
       const tinggi = H / (tengah ? 11 : B.length), f = Math.min(20 * W / acuan, tinggi / 1.62, 40);
@@ -318,14 +347,18 @@ function Halaman15({ p, onAyat }) {
       el.style.setProperty("--qr-fs", fh.toFixed(2) + "px");
       bs.forEach((b, i) => { b.classList.toggle("pendek", tutup[i]); // baris longgar boleh sedikit membesar (≤5%, tak terlihat beda) agar jarak antarkata tidak bolong
         const si = sk[i] < S ? sk[i] : tutup[i] ? S : Math.min(sk[i], S * 1.02, fMaksV / f); b.style.fontSize = Math.abs(si - S) > .002 ? (f * si).toFixed(2) + "px" : ""; });
-      kembalikanKasyidah(el); bs.forEach((b, i) => { if (!tutup[i]) ratakanKasyidah(b); });
+      kembalikanKasyidah(el); ratakanSemua(el, bs.filter((b, i) => !tutup[i]));
       el.classList.add("siap");
+      if (hurufSiap()) simpanTata(el, kc);
     };
-    pas();
+    jalankan.current = () => { if (idle) { (window.cancelIdleCallback || clearTimeout)(idle); idle = 0; } if (!el.classList.contains("siap")) pas(); };
+    // halaman yang sedang dibaca digambar langsung; halaman tetangga disiapkan saat HP luang (tidak mengganggu geseran)
+    if (aktif || _tata.size === 0) pas(); else idle = (window.requestIdleCallback || ((f) => setTimeout(f, 30)))(() => { idle = 0; pas(); }, { timeout: 450 });
     if (!hurufSiap() && document.fonts && document.fonts.load) document.fonts.load('20px "LPMQ"').catch(() => { }).then(() => { if (batal) return; lebar = null; _lebar.delete(p); requestAnimationFrame(() => pas(true)); });
     const ro = window.ResizeObserver ? new ResizeObserver(() => pas()) : null; ro && ro.observe(el);
-    return () => { batal = true; ro && ro.disconnect(); };
+    return () => { batal = true; if (idle) (window.cancelIdleCallback || clearTimeout)(idle); ro && ro.disconnect(); };
   }, [p]);
+  useEffect(() => { if (aktif && jalankan.current) jalankan.current(); }, [aktif]);
   return html`<div class=${"qr-hal-isi qr-15" + (tengah ? " tengah" : "")} dir="rtl" ref=${ref}>
     <div class="qr-15-isi">${B.map((l, i) => l[0] === "s" ? html`<div class="qr-br kepala" key=${i}><div class="qr-banner" dir="ltr"><span>${SURAH[l[1] - 1][4]}</span><b>${"سُورَةُ " + SURAH[l[1] - 1][1]}</b><span>${SURAH[l[1] - 1][3]} Ayat</span></div></div>`
       : l[0] === "b" ? html`<div class="qr-br basmalah" key=${i}>${BASMALAH}</div>`
@@ -358,11 +391,8 @@ export function QuranHalaman({ s = 1, a = 1, p: pAwal }) {
   // gulir mendatar RTL: halaman 1 paling kanan, geser ke kiri = halaman berikutnya
   useEffect(() => { if (!siap || !rel.current) return; const el = rel.current, w = el.clientWidth; el.scrollLeft = -(hal - 1) * w; awal.current = false; }, [siap]);
   useEffect(() => { if (!siap) return; const x = _data.hal[hal][0]; if (x) catatBaca(...(hal === halDari(s, a) ? [s, a] : x)); }, [hal, siap]);
-  const tGeser = useRef(0), [tetangga, setTetangga] = useState(false), pSiap = useRef({});
-  // halaman yang sudah tergambar tetap dipertahankan saat berpindah agar tidak kedip
-  if (tetangga) { pSiap.current = { [hal - 1]: hal - 1, [hal]: hal, [hal + 1]: hal + 1 }; }
+  const tGeser = useRef(0);
   const onScroll = e => { const el = e.currentTarget; clearTimeout(tGeser.current); tGeser.current = setTimeout(() => { const n = Math.round(Math.abs(el.scrollLeft) / el.clientWidth) + 1; if (n !== hal && n >= 1 && n <= 604) setP(n); }, 70); };
-  useEffect(() => { setTetangga(false); const t = setTimeout(() => setTetangga(true), 220); return () => clearTimeout(t); }, [hal]);
   const keHal = n => { const el = rel.current; setP(n); if (el) el.scrollTo({ left: -(n - 1) * el.clientWidth, behavior: "instant" }); };
   const x0 = siap ? _data.hal[hal][0] : [s, a];
   return html`<div class="qr qr-baca qr-mode-hal">
@@ -374,7 +404,7 @@ export function QuranHalaman({ s = 1, a = 1, p: pAwal }) {
       <button type="button" class="qr-ib" aria-label="Pengaturan" onClick=${() => nav.go("quranAtur")}><${Icon} n="settings" s=${21} /></button></header>
     ${err ? html`<p class="qr-kosong">${err}</p>` : !siap ? html`<p class="qr-kosong">Memuat mushaf…</p>` : html`
       <div class="qr-pager" dir="rtl" ref=${rel} onScroll=${onScroll}>
-        ${Array.from({ length: 604 }, (_, i) => i + 1).map(n => html`<section class="qr-hal" key=${n} aria-label=${"Halaman " + n}>${n === hal || (Math.abs(n - hal) === 1 && (tetangga || n === pSiap.current[n])) ? html`<${Halaman} key=${modeHal()} p=${n} onAyat=${setAksi} />` : null}</section>`)}
+        ${Array.from({ length: 604 }, (_, i) => i + 1).map(n => html`<section class="qr-hal" key=${n} aria-label=${"Halaman " + n}>${Math.abs(n - hal) <= 2 ? html`<${Halaman} key=${modeHal()} p=${n} aktif=${n === hal} onAyat=${setAksi} />` : null}</section>`)}
       </div>`}
     <${PergiKe} open=${pergi} onClose=${() => setPergi(false)} onPergi=${(s2, a2, h2) => keHal(h2 || halDari(s2, a2))} />
     <${UkuranHuruf} perHal=${true} open=${uk} onClose=${() => setUk(false)} />

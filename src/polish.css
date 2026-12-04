@@ -2219,3 +2219,5 @@ html[data-tema=gelap] .alm-av{background:#12352A;color:#7EE2B0}
 .tanda-luring b{font-weight:800}
 .loadpill.kecil{font-size:11px;padding:4px 10px;opacity:.9}
 html[data-tema=gelap] .tanda-luring{background:rgba(255,120,100,.85);color:#1a0b08}
+/* v5.63 mushaf: tiap halaman diisolasi agar menyiapkan halaman tetangga tidak menghitung ulang seluruh layar */
+.qr-mode-hal .qr-hal{contain:layout paint style}
