@@ -171,9 +171,10 @@ export const juzLines = j => (j === 30 ? 345 : 300);
 export const juzPages = j => (j === 30 ? 23 : 20);
 export function pageOf(juz, hal) { return juz === 30 ? 581 + hal : 20 * (juz - 1) + 1 + hal; }
 export function posLabel(juz, baris) {
+  // v5.76 (keputusan pengguna): satu halaman penuh (15 baris) = pindah ke halaman berikutnya baris 0 (mis. 150 baris → hal. 11 · baris 0)
   if (!baris) return `Juz ${juz} · belum mulai`;
-  const hal = Math.ceil(baris / 15), b = ((baris - 1) % 15) + 1;
-  return `Juz ${juz} · hal. ${hal} · baris ${b}`;
+  if (baris >= juzLines(juz)) return `Juz ${juz} · selesai`;
+  return `Juz ${juz} · hal. ${Math.floor(baris / 15) + 1} · baris ${baris % 15}`;
 }
 function ayahAt(page, line) {
   const p = DATA.pages[Math.max(0, Math.min(603, page - 1))];
