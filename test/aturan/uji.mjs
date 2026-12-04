@@ -106,6 +106,20 @@ await cek("jenis aksi aneh ditolak", assertFails(setDoc(doc(wl, "mk_kabarAksi/ta
 await cek("aksi dibaca wali", assertSucceeds(getDoc(doc(wl, "mk_kabarAksi/tasmi-t1__kaafi__simpan"))));
 await cek("wali hapus aksi staf ditolak", assertFails(deleteDoc(doc(wl, "mk_kabarAksi/tasmi-t1__kaafi__simpan"))));
 await cek("staf batal simpan sendiri", assertSucceeds(deleteDoc(doc(st9, "mk_kabarAksi/tasmi-t1__kaafi__simpan"))));
+// v5.48 pengajuan izin dari wali
+const aju = { santri: "s001", oleh: "w_s001", jenis: "Perpulangan", keluar: "2026-12-05T01:00:00Z", kembali: "2026-12-07T10:00:00Z", alasan: "Acara keluarga", penjemput: "Bapak Fulan", status: "menunggu", ts: 1 };
+await cek("wali ajukan izin ananda", assertSucceeds(setDoc(doc(wl, "mk_izinAju/aj1"), aju)));
+await cek("wali ajukan izin santri lain ditolak", assertFails(setDoc(doc(wl, "mk_izinAju/aj2"), { ...aju, santri: "s002", oleh: "w_s002" })));
+await cek("wali ajukan langsung disetujui ditolak", assertFails(setDoc(doc(wl, "mk_izinAju/aj3"), { ...aju, status: "disetujui" })));
+await cek("wali ajukan jenis aneh ditolak", assertFails(setDoc(doc(wl, "mk_izinAju/aj4"), { ...aju, jenis: "Libur" })));
+await cek("wali kueri pengajuannya", assertSucceeds(getDocs(query(collection(wl, "mk_izinAju"), where("santri", "==", "s001")))));
+await cek("wali kueri semua pengajuan ditolak", assertFails(getDocs(collection(wl, "mk_izinAju"))));
+await cek("wali setujui sendiri ditolak", assertFails(updateDoc(doc(wl, "mk_izinAju/aj1"), { status: "disetujui" })));
+await cek("staf setujui pengajuan", assertSucceeds(updateDoc(doc(ad, "mk_izinAju/aj1"), { status: "disetujui", putusan: { oleh: "kaafi", ts: 2 } })));
+await cek("staf ubah alasan ditolak", assertFails(updateDoc(doc(ad, "mk_izinAju/aj1"), { alasan: "lain" })));
+await cek("wali batalkan yang sudah disetujui ditolak", assertFails(deleteDoc(doc(wl, "mk_izinAju/aj1"))));
+await cek("wali ajukan lagi", assertSucceeds(setDoc(doc(wl, "mk_izinAju/aj5"), { ...aju, jenis: "Jenguk" })));
+await cek("wali batalkan yang menunggu", assertSucceeds(deleteDoc(doc(wl, "mk_izinAju/aj5"))));
 // v5.46 posting foto/album: hanya Admin
 const fotoJ = "data:image/jpeg;base64,AAAA";
 await cek("admin posting album", assertSucceeds(setDoc(doc(ad, "mk_album/al1"), { oleh: "admin", teks: "Kegiatan pagi", n: 1, ts: 1 })));

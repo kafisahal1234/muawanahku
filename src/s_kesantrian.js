@@ -1,3 +1,4 @@
+import { ajuanMenunggu } from "./izin_aju.js";
 import { useState, useRef, useEffect } from "preact/hooks";
 import { unduhPdf, htmlKePdf } from "./pdf.js";
 import { html, nav, useApp, Icon, Tile, Card, SubHeader, Stat, Row, Pill, Btn, Empty, Field, Seg, Section, Sheet, Confirm, SearchBox } from "./ui.js";
@@ -28,12 +29,14 @@ export function Kesantrian({ pondok }) {
   return html`<${SubHeader} title=${p ? "Kesantrian · Pondok " + p : "Kesantrian · Semua pondok"} sub=${ro ? "Pemantauan" : "Wadir Kesantrian · " + me().pendek} />
     <div class="wrap"><${Card}><div class="stats"><${Stat} label="Izin aktif" value=${iz.length} sub="santri" /><${Stat} label="Belum kembali" value=${lambat.length} sub="terlambat" tone=${lambat.length ? "red" : ""} /><${Stat} label="BAP bulan ini" value=${bap.length} tone="gold" /></div></${Card}>
     ${ro ? html`<${MenuEvaluasi} ket="Pilih yang ingin dievaluasi" items=${[
+      { ic: "door", w: "gold", t: "Pengajuan Izin Wali", d: "Izin pulang, keluar, dan jenguk yang diajukan wali dari aplikasi.", n: ajuanMenunggu().length, nl: "menunggu", tone: ajuanMenunggu().length ? "gold" : "", go: () => nav.go("izinAjuan") },
       { ic: "chart", w: "purple", t: "Rekap Kesantrian", d: "Ringkasan izin, pelanggaran, mutaba'ah, dan MOTD. Bulanan, tengah semester, semester.", go: () => nav.go("rekapKesantrian", { pondok: p }) },
       { ic: "door", w: "coral", t: "Izin & Pelanggaran", d: "Daftar izin / pulang santri (aktif & selesai), poin pelanggaran, dan BAP terbaru.", n: iz.length, nl: "sedang izin", tone: lambat.length ? "red" : iz.length ? "gold" : "", go: () => nav.go("gabung", { jenis: "izinPelanggaran", pondok: p }) },
       { ic: "moon", w: "indigo", t: "Asrama & Mutaba'ah", d: "Ibadah, adab, dan ceklis musyrif per asrama.", go: () => nav.go("rekapAsrama") },
       { ic: "user", w: "blue", t: "Histori Santri", d: "Cari satu santri: poin, riwayat izin, BAP, dan catatannya.", go: () => nav.go("histori", { pondok: p }) }]} />`
     : html`<${Card} title="Menu Kesantrian"><div class="tiles">
-      ${!ro ? html`<${Tile} icon="file" label="Surat Izin" color="coral" onClick=${() => nav.go("suratIzin")} />
+      ${!ro ? html`<${Tile} icon="door" label="Pengajuan Wali" color="gold" badge=${ajuanMenunggu().length || null} onClick=${() => nav.go("izinAjuan")} />
+      <${Tile} icon="file" label="Surat Izin" color="coral" onClick=${() => nav.go("suratIzin")} />
       <${Tile} icon="door" label="Catat Kembali" color="emerald" badge=${iz.length || null} onClick=${() => nav.go("catatKembali")} />
       <${Tile} icon="clipboard" label="Form BAP" color="orange" onClick=${() => nav.go("formBap")} />` : null}
       <${Tile} icon="edit" label="Riwayat & Koreksi" color="slate" onClick=${() => nav.go("riwayatModul", { modul: "kesantrian" })} />
@@ -49,12 +52,13 @@ export function Kesantrian({ pondok }) {
 }
 
 const local = d => { const z = new Date(d.getTime() - d.getTimezoneOffset() * 60000); return z.toISOString().slice(0, 16); };
-export function SuratIzin({ edit }) {
+export function SuratIzin({ edit, aju: ajuId }) {
   useApp();
-  const ed = edit ? get("izin", edit) : null;
+  const ed = edit ? get("izin", edit) : null, aju = ajuId ? get("izinAju", ajuId) : null;
   const p = ed ? L.pondokOfSantri(L.santriAman(ed.santri)) : pondokSaya(), list = L.santriList().filter(s => L.pondokOfSantri(s) === p);
   const now = L.sekarangWib(), back = new Date(now.getTime() + 2 * 864e5); back.setHours(17, 0, 0, 0);
   const [f, setF] = useState(() => ed ? { santri: ed.santri, jenis: ed.jenis, alasan: ed.alasan || "", keluar: local(new Date(ed.keluar)), kembali: local(new Date(ed.kembali)), penjemput: ed.penjemput || "" }
+    : aju ? { santri: aju.santri, jenis: aju.jenis === "Keluar" ? "Keluar" : "Perpulangan", alasan: aju.alasan || "", keluar: local(now), kembali: local(new Date(aju.kembali)), penjemput: aju.penjemput || "" }
     : { santri: "", jenis: "Perpulangan", alasan: "", keluar: local(now), kembali: local(back), penjemput: "" });
   const set = (k, v) => setF(x => {
     const n = { ...x, [k]: v };
@@ -71,7 +75,7 @@ export function SuratIzin({ edit }) {
       return;
     }
     const id = uid("i");
-    if (await put("izin", id, { ...f, keluar: new Date(f.keluar).toISOString(), kembali: new Date(f.kembali).toISOString(), status: "aktif", oleh: me().id, ts: Date.now() })) { toast("Izin tersimpan, langsung tampil di akun wali"); nav.replace("izinView", { id }); }
+    if (await put("izin", id, { ...f, keluar: new Date(f.keluar).toISOString(), kembali: new Date(f.kembali).toISOString(), status: "aktif", oleh: me().id, ts: Date.now() })) { if (aju) { const x = { ...aju, izin: id }; delete x.id; await put("izinAju", ajuId, x); } toast("Izin tersimpan, langsung tampil di akun wali"); nav.replace("izinView", { id }); }
   };
   const ok = f.santri && f.alasan && f.keluar && f.kembali && f.kembali > f.keluar;
   return html`<${SubHeader} title=${ed ? "Ubah Surat Izin" : "Surat Izin"} sub=${`Kesantrian Pondok ${p} · ${me().pendek}`} />

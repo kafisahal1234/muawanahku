@@ -1,9 +1,9 @@
 // Penyimpanan: db bersama Claude (artifact) → Firebase (bila dikonfigurasi) → localStorage browser.
 import { FIREBASE_CONFIG, connectFirestore, bacaSesi, tulisSesi, hapusSesi } from "./cloud.js";
 export const COLS = ["setoran", "absenHalaqah", "motd", "mutabaah", "izin", "bap", "absenKelas", "nilaiMapel", "nilaiTahfidz",
-  "jadwal", "izinGuru", "pengumuman", "dataAwal", "santriEdit", "target", "akun", "hapusAkun", "raporCatatan", "kalender", "log", "staffEdit", "asramaEdit", "halaqahEdit", "profil", "ttd", "tahsin", "tahsinAwal", "mutLibur", "khidmah", "umpanAI", "kabarReaksi", "kabarKomen", "kabarAksi", "album", "albumFoto", "story", "storyLihat", "komenSuka"];
+  "jadwal", "izinGuru", "pengumuman", "dataAwal", "santriEdit", "target", "akun", "hapusAkun", "raporCatatan", "kalender", "log", "staffEdit", "asramaEdit", "halaqahEdit", "profil", "ttd", "tahsin", "tahsinAwal", "mutLibur", "khidmah", "umpanAI", "kabarReaksi", "kabarKomen", "kabarAksi", "album", "albumFoto", "izinAju", "story", "storyLihat", "komenSuka"];
 // fitur pelengkap: bila server menolak (rules belum di-Publish), fitur itu saja yang kosong — akun tidak dikeluarkan
-const PELENGKAP = ["kabarReaksi", "kabarKomen", "kabarAksi", "album", "albumFoto", "story", "storyLihat", "komenSuka"];
+const PELENGKAP = ["kabarReaksi", "kabarKomen", "kabarAksi", "album", "albumFoto", "izinAju", "story", "storyLihat", "komenSuka"];
 const LSKEY = "muawanahku_demo_v1"; // nama lama sengaja dipertahankan (aplikasi kini MuawanahQu) agar data lokal & antrean tidak hilang
 export const S = { ready: false, mode: "local", note: "", data: {}, ver: 0, readonly: false };
 COLS.forEach(c => (S.data[c] = {}));
@@ -75,7 +75,7 @@ function mulaiDb(got, cloud) {
   });
 }
 // koleksi yang hanya boleh dibaca staf (sidik kata sandi, permintaan hapus akun)
-const KHUSUS_STAF = ["akun", "hapusAkun", "umpanAI"];
+const KHUSUS_STAF = ["akun", "hapusAkun", "umpanAI", "izinAju"]; // izinAju: wali memakai kueri tersaring (dengarAju)
 let unsubs = [];
 // Pesan (DM): kueri tersaring per akun (rules hanya mengizinkan pesan yang memuat akun ini di `anggota`)
 let pesanUnsub = null, pesanUntuk = "";
@@ -88,7 +88,15 @@ export function dengarPesan(p) {
   pesanUnsub = (S.cloud ? kol.where("anggota", "array-contains", p) : kol).onSnapshot(snap => { const o = {}; snap.docs.forEach(d => { o[d.id] = d.data(); }); S.data.dm = o; emit(); },
     err => { console.warn("Pesan belum bisa dibaca:", err && (err.code || err.message)); S.data.dm = {}; pesanUnsub = null; pesanUntuk = ""; emit(); });
 }
-function berhentiDengar() { try { pesanUnsub && pesanUnsub(); } catch (e) { } pesanUnsub = null; pesanUntuk = ""; unsubs.forEach(f => { try { f(); } catch (e) { } }); unsubs = []; }
+// v5.48 pengajuan izin milik ananda (wali): kueri tersaring santri — rules menolak kueri tanpa saringan
+let ajuUnsub = null, ajuUntuk = "";
+export function dengarAju(sid) {
+  if (S.mode !== "db" || !db || !sid) return; const kol = db.collection("mk_izinAju"); if (S.cloud && typeof kol.where !== "function") return;
+  if (ajuUntuk === sid && ajuUnsub) return; try { ajuUnsub && ajuUnsub(); } catch (e) { } ajuUntuk = sid;
+  ajuUnsub = (S.cloud ? kol.where("santri", "==", sid) : kol).onSnapshot(snap => { const o = {}; snap.docs.forEach(d => { o[d.id] = d.data(); }); S.data.izinAju = o; emit(); },
+    err => { console.warn("Pengajuan izin belum bisa dibaca:", err && (err.code || err.message)); ajuUnsub = null; ajuUntuk = ""; });
+}
+function berhentiDengar() { try { ajuUnsub && ajuUnsub(); } catch (e) { } ajuUnsub = null; ajuUntuk = ""; try { pesanUnsub && pesanUnsub(); } catch (e) { } pesanUnsub = null; pesanUntuk = ""; unsubs.forEach(f => { try { f(); } catch (e) { } }); unsubs = []; }
 function dengar(jenis) {
   berhentiDengar();
   const cols = jenis === "wali" ? COLS.filter(c => !KHUSUS_STAF.includes(c)) : COLS;

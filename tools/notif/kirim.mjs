@@ -53,10 +53,11 @@ const sejak = now.getTime() - 20 * 60e3, sejakIso = new Date(sejak).toISOString(
 const baruIzin = await ambil("izin", r => r.where("ts", ">=", sejak)), kembali = await ambil("izin", r => r.where("kembaliAktual", ">=", sejakIso));
 cols.izin = { ...cols.izin, ...baruIzin, ...kembali };
 cols.bap = await ambil("bap", r => r.where("ts", ">=", sejak));
+try { cols.izinAju = { ...(await ambil("izinAju", r => r.where("ts", ">=", sejak))), ...(await ambil("izinAju", r => r.where("putusan.ts", ">=", sejak))) }; } catch (e) { cols.izinAju = {}; }
 cols.izinGuru = { ...cols.izinGuru, ...(await ambil("izinGuru", r => r.where("ts", ">=", sejak))) };
 cols.setoran = await ambil("setoran", r => r.where("ts", ">=", sejak));
 try { cols.dm = await ambil("dm", r => r.where("ts", ">=", sejak)); } catch (e) { cols.dm = {}; }
-const adaBaru = Object.keys(baruIzin).length + Object.keys(kembali).length + Object.keys(cols.bap).length + Object.keys(cols.setoran).length + Object.keys(cols.dm).length > 0;
+const adaBaru = Object.keys(baruIzin).length + Object.keys(kembali).length + Object.keys(cols.bap).length + Object.keys(cols.setoran).length + Object.keys(cols.dm).length + Object.keys(cols.izinAju).length > 0;
 cols.pengumuman = await ambil("pengumuman", r => r.orderBy("ts", "desc").limit(5));
 const uji = await ambil("ujiNotif");
 I.isiData(cols);
@@ -74,7 +75,7 @@ Object.entries(uji).forEach(([id, u]) => ev.push({ kunci: `uji:${id}`, kat: "inf
 // Kabar Pondok: Barakallah & komentar berumur > 2 bulan dihapus — KECUALI milik posting Tasmi' (posting Tasmi' tidak pernah hilang);
 // Pesan (DM) & posting foto/album Admin berumur > 60 hari dihapus. Sekali sehari, pukul 03.00–03.04 WIB.
 if (now.getHours() === 3 && now.getMinutes() < 5) {
-  for (const col of ["mk_kabarReaksi", "mk_kabarKomen", "mk_kabarAksi", "mk_album", "mk_albumFoto", "mk_dm"]) {
+  for (const col of ["mk_kabarReaksi", "mk_kabarKomen", "mk_kabarAksi", "mk_album", "mk_albumFoto", "mk_izinAju", "mk_dm"]) {
     try { const lama = (await db.collection(col).where("ts", "<", now.getTime() - 60 * 864e5).limit(450).get()).docs.filter(d => col === "mk_dm" || !String(d.data().kabar || "").startsWith("tasmi-"));
       if (lama.length) { const bk = db.batch(); lama.forEach(d => bk.delete(d.ref)); await bk.commit(); console.log(`Data lama dihapus dari ${col}: ${lama.length}`); } }
     catch (e) { console.log("Gagal membersihkan " + col + ":", String(e.message || e).slice(0, 160)); }
