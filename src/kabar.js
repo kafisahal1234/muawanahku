@@ -3,7 +3,7 @@
 // reaksi di mk_kabarReaksi (id = <idKabar>__<pelaku>), komentar di mk_kabarKomen.
 // Pelaku: staf = id staf, wali = "w_<idSantri>". Admin & Mudir boleh menyematkan / menghapus komentar siapa pun.
 import { useEffect, useRef, useState } from "preact/hooks";
-import { html, nav, useApp, Icon, Sheet, Confirm, Empty } from "./ui.js";
+import { html, nav, useApp, Icon, Sheet, Confirm, Empty, Field, Btn } from "./ui.js";
 import { S, all, get, put, del, toast, uid } from "./store.js";
 import * as L from "./logic.js";
 import { me, FotoAv, fotoUser, fotoSantri } from "./common.js";
@@ -313,11 +313,13 @@ function gambarKecil(src) {
   return new Promise(res => { try { const im = new Image(); im.onload = () => { try { const w = 120, h = Math.round(w * im.height / im.width), c = document.createElement("canvas"); c.width = w; c.height = Math.min(h, 220);
     c.getContext("2d").drawImage(im, 0, 0, w, h); const d = c.toDataURL("image/jpeg", .6); res(d.length < 25000 ? d : null); } catch (e) { res(null); } }; im.onerror = () => res(null); im.src = src; } catch (e) { res(null); } });
 }
+// v5.48 ucapan cepat di Story (dikirim sebagai pesan balasan story)
+const UCAPAN_CEPAT = ["Barakallah 🤲", "MasyaAllah ✨", "Aamiin", "Jazakallah khairan", "Semangat! 💪"];
 export function StoryLihat({ oleh }) {
   useApp();
   const daftar = grupStory(), gi = daftar.findIndex(x => x.oleh === oleh), grup = daftar[gi];
   const [i, setI] = useState(() => { const l = grup ? grup.l : []; const k = l.findIndex(x => !sudahLihat(x.id)); return k < 0 ? 0 : k; });
-  const [jeda, setJeda] = useState(false), [penonton, setPenonton] = useState(false), [hapus, setHapus] = useState(false), [balasT, setBalasT] = useState(""), [ketik, setKetik] = useState(false), tekan = useRef(0), keluar = useRef(false), geser = useRef({ pindah: false }), akar = useRef(null);
+  const [jeda, setJeda] = useState(false), [penonton, setPenonton] = useState(false), [hapus, setHapus] = useState(false), [balasT, setBalasT] = useState(""), [ketik, setKetik] = useState(false), [soro, setSoro] = useState(null), tekan = useRef(0), keluar = useRef(false), geser = useRef({ pindah: false }), akar = useRef(null);
   const x = grup && grup.l[Math.min(i, grup.l.length - 1)], saya = pelaku(), milik = x && x.oleh === saya;
   useEffect(() => { document.body.classList.add("sv-buka"); return () => document.body.classList.remove("sv-buka"); }, []);
   useEffect(() => { if (x && !milik && !sudahLihat(x.id)) put("storyLihat", x.id + "__" + saya, { story: x.id, oleh: saya, ts: Date.now(), suka: false }); }, [x && x.id]);
@@ -340,24 +342,26 @@ export function StoryLihat({ oleh }) {
       else if (g.dy < -70 && milik) setPenonton(true); }
     setTimeout(() => { geser.current = { pindah: false }; }, 30); };
   const suka = () => put("storyLihat", x.id + "__" + saya, { story: x.id, oleh: saya, ts: lk ? lk.ts : Date.now(), suka: !(lk && lk.suka) });
-  const henti = jeda || penonton || hapus || ketik || !!balasT;
+  const henti = jeda || penonton || hapus || ketik || !!balasT || !!soro;
   // "Balas cerita" seperti Instagram: pesan pribadi ke pemilik story + gambar kecil story-nya
-  const kirimBalas = async () => { const t = balasT.trim(); if (!t || !x) return; const kecil = await gambarKecil(x.foto);
+  const kirimBalas = async (cepat) => { const t = (cepat || balasT).trim(); if (!t || !x) return; const kecil = await gambarKecil(x.foto);
     if (await PS.kirimPesan(x.oleh, t, { story: x.id, ...(kecil ? { storyFoto: kecil } : {}) })) { setBalasT(""); toast("Terkirim"); const a = document.activeElement; a && a.blur && a.blur(); setKetik(false); window.dispatchEvent(new Event("mq-rapikan")); } };
   return html`<div class="sv" ref=${akar}>
     <img class="sv-foto" src=${x.foto} alt=${x.teks || "Story " + p.nama} />
     <div class="sv-gelap"></div>
     <div class="sv-bar">${grup.l.map((s, k) => html`<i key=${s.id + k}>${k < i ? html`<b class="penuh"></b>` : k === i ? html`<b key=${x.id} class=${"jalan" + (henti ? " jeda" : "")} onAnimationEnd=${maju}></b>` : null}</i>`)}</div>
     <header class="sv-h"><${FotoAv} src=${p.foto} nama=${p.nama} size=${36} /><b>${p.nama}<small>${waktuRelatif(x.ts)}${x.untuk === "staf" ? " · hanya ustadz" : ""}</small></b>
+      ${adminKabar() ? html`<button type="button" class="sv-ib" aria-label="Jadikan sorotan" onClick=${e => { e.stopPropagation(); setSoro(x); }}><${Icon} n="bookmark2" s=${21} /></button>` : null}
       ${milik || moderator() ? html`<button type="button" class="sv-ib" aria-label="Hapus story" onClick=${() => setHapus(true)}><${Icon} n="trash" s=${20} /></button>` : null}
       <button type="button" class="sv-ib" aria-label="Tutup" onClick=${() => nav.back()}><${Icon} n="x" s=${26} /></button></header>
     <div class="sv-ketuk" onPointerDown=${() => { tekan.current = Date.now(); setJeda(true); }} onPointerUp=${() => setJeda(false)} onPointerLeave=${() => setJeda(false)} onClick=${ketuk}
       onTouchStart=${sentuhMulai} onTouchMove=${sentuhGerak} onTouchEnd=${sentuhLepas} onTouchCancel=${sentuhLepas}></div>
     ${x.teks ? html`<p class="sv-teks">${x.teks}</p>` : null}
+    ${soro ? html`<${SorotanSheet} x=${soro} onClose=${() => setSoro(null)} />` : null}
     <footer class="sv-f">${milik ? html`<button type="button" class="sv-aktivitas" onClick=${() => setPenonton(true)}><${Icon} n="up" s=${16} w=${2.4} />
         ${lihat.length ? html`<span class="sv-tumpuk">${[...lihat].sort((a, b) => b.ts - a.ts).slice(0, 3).map(v => { const q = infoPelaku(v.oleh); return html`<${FotoAv} key=${v.oleh} src=${q.foto} nama=${q.nama} size=${26} />`; })}</span>` : null}
         <span><b>Aktivitas</b><small>${lihat.length ? `Dilihat ${lihat.length} orang` : "Belum ada yang melihat"}${lihat.some(v => v.suka) ? ` · ${lihat.filter(v => v.suka).length} ❤` : ""}</small></span></button>`
-      : html`<form class="sv-balas" onSubmit=${e => { e.preventDefault(); kirimBalas(); }}><input maxlength=${PS.MAKS_PESAN} placeholder=${"Kirim pesan ke " + p.nama + "…"} value=${balasT} onFocus=${() => setKetik(true)} onBlur=${() => { setKetik(false); window.dispatchEvent(new Event("mq-rapikan")); }} onInput=${e => setBalasT(e.target.value)} enterkeyhint="send" />${balasT.trim() ? html`<button type="submit" onMouseDown=${e => e.preventDefault()}>Kirim</button>` : null}</form>${balasT.trim() ? null : html`<button type="button" class=${"sv-suka" + (lk && lk.suka ? " on" : "")} aria-pressed=${!!(lk && lk.suka)} aria-label="Barakallah" onClick=${suka}><${Icon} n="heart" s=${28} w=${2} /></button>`}`}</footer>
+      : html`${!balasT.trim() ? html`<div class="sv-cepat" role="group" aria-label="Ucapan cepat">${UCAPAN_CEPAT.map(u => html`<button type="button" onPointerDown=${e => e.stopPropagation()} onClick=${e => { e.stopPropagation(); kirimBalas(u); }}>${u}</button>`)}</div>` : null}<form class="sv-balas" onSubmit=${e => { e.preventDefault(); kirimBalas(); }}><input maxlength=${PS.MAKS_PESAN} placeholder=${"Kirim pesan ke " + p.nama + "…"} value=${balasT} onFocus=${() => setKetik(true)} onBlur=${() => { setKetik(false); window.dispatchEvent(new Event("mq-rapikan")); }} onInput=${e => setBalasT(e.target.value)} enterkeyhint="send" />${balasT.trim() ? html`<button type="submit" onMouseDown=${e => e.preventDefault()}>Kirim</button>` : null}</form>${balasT.trim() ? null : html`<button type="button" class=${"sv-suka" + (lk && lk.suka ? " on" : "")} aria-pressed=${!!(lk && lk.suka)} aria-label="Barakallah" onClick=${suka}><${Icon} n="heart" s=${28} w=${2} /></button>`}`}</footer>
     ${penonton ? html`<${Sheet} open=${true} title=${`Aktivitas · dilihat ${lihat.length} orang`} onClose=${() => setPenonton(false)}><p class="sv-audiens"><${Icon} n=${x.untuk === "staf" ? "lock" : "users"} s=${16} /> ${x.untuk === "staf" ? "Hanya bisa dilihat akun ustadz/staf" : "Bisa dilihat semua akun: ustadz, staf, dan wali santri"}</p><div class="kb-likers">${lihat.sort((a, b) => (b.suka ? 1 : 0) - (a.suka ? 1 : 0) || b.ts - a.ts).map(v => { const q = infoPelaku(v.oleh); return html`<div class="kb-liker"><${FotoAv} src=${q.foto} nama=${q.nama} size=${40} /><span><b>${q.nama}</b><small>${q.peran} · ${waktuRelatif(v.ts)}</small></span>${v.suka ? html`<${Icon} n="heart" s=${16} c="#E0245E" />` : null}</div>`; })}${!lihat.length ? html`<p class="small">Belum ada yang melihat.</p>` : null}</div></${Sheet}>` : null}
     <${Confirm} open=${hapus} danger title="Hapus story ini?" text="Story akan hilang dari semua akun." yes="Hapus" onYes=${async () => { setHapus(false); await del("story", x.id); toast("Story dihapus"); if (grup.l.length > 1) setI(Math.max(0, i - 1)); }} onNo=${() => setHapus(false)} />
   </div>`;
@@ -464,6 +468,7 @@ export function KabarProfil() {
     <section class="igp-atas"><span class=${"igp-av" + (story ? " ada-story" : "")} onClick=${() => { const g = grupStory()[0]; g && nav.go("story", { oleh: g.oleh }); }}><img src=${APP_LOGO} alt="" /></span>
       <div class="igp-angka"><span><b>${angka(l.length)}</b>postingan</span><span><b>${angka(story)}</b>story aktif</span><span><b>${angka(totalSuka)}</b>Barakallah</span></div></section>
     <div class="igp-bio"><b>Pondok Tahfidz Modern Kampung Qur'an Al Muawanah</b><span>Kabar resmi pondok: tasmi', khatam juz, milad santri, dan pengumuman. Ketuk ❤ untuk Barakallah 🤲</span></div>
+    <${SorotanBaris} />
     <nav class="igp-tab" role="tablist"><button type="button" role="tab" aria-selected=${tab === "post"} class=${tab === "post" ? "on" : ""} aria-label="Postingan" onClick=${() => { setTab("post"); setN(24); }}><${Icon} n="igGrid" s=${22} /></button>
       <button type="button" role="tab" aria-selected=${tab === "simpan"} class=${tab === "simpan" ? "on" : ""} aria-label="Tersimpan" onClick=${() => { setTab("simpan"); setN(24); }}><${Icon} n="bookmark2" s=${22} /></button></nav>
     ${daftar.length ? html`<div class="igp-grid">${daftar.slice(0, n).map(x => { const k = komenKabar(x.id).length, r = reaksiKabar(x.id).length;
@@ -472,6 +477,36 @@ export function KabarProfil() {
       : html`<div class="igp-kosong"><span><${Icon} n=${tab === "post" ? "igGrid" : "bookmark2"} s=${34} /></span><b>${tab === "post" ? "Belum ada postingan" : "Belum ada yang disimpan"}</b><small>${tab === "post" ? "Kabar pondok tampil di sini." : "Ketuk ikon simpan di bawah postingan untuk menyimpannya di sini."}</small></div>`}
   </div>`;
 }
+// ---------- v5.48 SOROTAN STORY (seperti highlight IG; dipilih Admin, tampil permanen di profil pondok) ----------
+// mk_sorotan/<id> { foto (JPEG ≤600 KB), teks ≤200, judul ≤24, oleh, ts }
+async function jadikanSorotan(x, judul) {
+  judul = String(judul || "").trim().slice(0, 24); if (!judul) return false;
+  const ok = await put("sorotan", uid("so"), { foto: x.foto, teks: String(x.teks || "").slice(0, 200), judul, oleh: nav.user.id, ts: Date.now() }); if (ok) toast("Disimpan ke Sorotan profil pondok"); return ok;
+}
+function SorotanSheet({ x, onClose }) {
+  const ada = [...new Set(all("sorotan").map(y => y.judul))], pilihan = [...new Set([...ada, "Kegiatan", "Tasmi'", "Khataman", "Prestasi", "Ramadhan"])].slice(0, 8);
+  const [j, setJ] = useState(ada[0] || "Kegiatan");
+  return html`<${Sheet} open=${true} title="Simpan ke Sorotan" onClose=${onClose}>
+    <p class="small" style="margin:0 0 10px">Foto story ini tampil permanen di profil pondok, dikelompokkan per judul.</p>
+    <div class="so-pilih">${pilihan.map(t => html`<button type="button" class=${t === j ? "on" : ""} onClick=${() => setJ(t)}>${t}</button>`)}</div>
+    <${Field} label="Judul sorotan"><input class="in" maxlength="24" value=${j} onInput=${e => setJ(e.target.value)} /></${Field}>
+    <${Btn} icon="check" disabled=${!j.trim()} onClick=${async () => { if (await jadikanSorotan(x, j)) onClose(); }}>Simpan ke Sorotan</${Btn}></${Sheet}>`;
+}
+function SorotanBaris() {
+  useApp(); const [buka, setBuka] = useState(null), [hapus, setHapus] = useState(null);
+  const l = all("sorotan").sort((a, b) => b.ts - a.ts), grup = []; l.forEach(x => { const g = grup.find(y => y.judul === x.judul); if (g) g.l.push(x); else grup.push({ judul: x.judul, l: [x] }); });
+  if (!grup.length) return adminKabar() ? html`<p class="so-info">Sorotan: buka story lalu ketuk ikon simpan di atasnya agar tampil permanen di sini.</p>` : null;
+  const g = buka && grup.find(y => y.judul === buka.judul), x = g ? g.l[Math.min(buka.i, g.l.length - 1)] : null;
+  return html`<div class="so-baris">${grup.map(y => html`<button type="button" class="so-it" onClick=${() => setBuka({ judul: y.judul, i: 0 })}><span class="so-ring"><img src=${y.l[0].foto} alt="" loading="lazy" /></span><small>${y.judul}</small></button>`)}</div>
+    ${x ? html`<div class="so-lihat" onClick=${() => (buka.i < g.l.length - 1 ? setBuka({ ...buka, i: buka.i + 1 }) : setBuka(null))}>
+      <div class="sv-bar">${g.l.map((_, k) => html`<i key=${k}>${k <= buka.i ? html`<b class="penuh"></b>` : null}</i>`)}</div>
+      <header class="sv-h"><b>${g.judul}<small>Sorotan · ${L.fmtTgl(L.ymd(new Date(x.ts)))}</small></b>
+        ${adminKabar() ? html`<button type="button" class="sv-ib" aria-label="Hapus dari sorotan" onClick=${e => { e.stopPropagation(); setHapus(x); }}><${Icon} n="trash" s=${20} /></button>` : null}
+        <button type="button" class="sv-ib" aria-label="Tutup" onClick=${e => { e.stopPropagation(); setBuka(null); }}><${Icon} n="x" s=${26} /></button></header>
+      <img class="so-foto" src=${x.foto} alt=${x.teks || g.judul} />${x.teks ? html`<p class="sv-teks">${x.teks}</p>` : null}</div>` : null}
+    <${Confirm} open=${!!hapus} danger title="Hapus dari sorotan?" text="Foto ini tidak lagi tampil di profil pondok." yes="Hapus" onYes=${async () => { const h = hapus; setHapus(null); setBuka(null); if (await del("sorotan", h.id)) toast("Dihapus dari sorotan"); }} onNo=${() => setHapus(null)} />`;
+}
+
 // Satu postingan (dibuka dari grid profil)
 export function KabarPost({ id }) {
   useApp();

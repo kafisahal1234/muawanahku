@@ -106,6 +106,11 @@ await cek("jenis aksi aneh ditolak", assertFails(setDoc(doc(wl, "mk_kabarAksi/ta
 await cek("aksi dibaca wali", assertSucceeds(getDoc(doc(wl, "mk_kabarAksi/tasmi-t1__kaafi__simpan"))));
 await cek("wali hapus aksi staf ditolak", assertFails(deleteDoc(doc(wl, "mk_kabarAksi/tasmi-t1__kaafi__simpan"))));
 await cek("staf batal simpan sendiri", assertSucceeds(deleteDoc(doc(st9, "mk_kabarAksi/tasmi-t1__kaafi__simpan"))));
+// v5.48 sorotan story
+await cek("admin buat sorotan", assertSucceeds(setDoc(doc(ad, "mk_sorotan/so1"), { foto: "data:image/jpeg;base64,AAAA", teks: "", judul: "Kegiatan", oleh: "admin", ts: 1 })));
+await cek("ustadz buat sorotan ditolak", assertFails(setDoc(doc(st9, "mk_sorotan/so2"), { foto: "data:image/jpeg;base64,AAAA", teks: "", judul: "Kegiatan", oleh: "kaafi", ts: 1 })));
+await cek("wali baca sorotan", assertSucceeds(getDoc(doc(wl, "mk_sorotan/so1"))));
+await cek("admin hapus sorotan", assertSucceeds(deleteDoc(doc(ad, "mk_sorotan/so1"))));
 // v5.48 pengajuan izin dari wali
 const aju = { santri: "s001", oleh: "w_s001", jenis: "Perpulangan", keluar: "2026-12-05T01:00:00Z", kembali: "2026-12-07T10:00:00Z", alasan: "Acara keluarga", penjemput: "Bapak Fulan", status: "menunggu", ts: 1 };
 await cek("wali ajukan izin ananda", assertSucceeds(setDoc(doc(wl, "mk_izinAju/aj1"), aju)));
