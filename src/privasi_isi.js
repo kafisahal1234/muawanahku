@@ -1,0 +1,42 @@
+// Kebijakan Privasi MuawanahQu (v5.41) — SATU sumber teks: dipakai layar Kebijakan Privasi di aplikasi,
+// lembar "Kebijakan Privasi" di layar masuk, dan halaman publik dist/privasi.html (dibuat build.py) yang
+// alamatnya dicantumkan di Google Play Console & App Store Connect. Ubah teks di sini saja.
+export const PRIVASI_TGL = "4 Desember 2026";
+export const PRIVASI_HTML = `
+<p>MuawanahQu adalah aplikasi internal Pondok Tahfidz Modern Kampung Qur'an Al Muawanah (Metro, Lampung) untuk mencatat kegiatan belajar santri. Aplikasi hanya dipakai pengurus, ustadz/guru, dan wali santri yang diberi akun oleh pondok. Tidak ada pendaftaran akun dari dalam aplikasi.</p>
+<h4>Data yang dikumpulkan</h4><ul>
+<li><b>Data akun</b>: nama, username, peran, dan (bila dipasang sendiri) email pemulihan kata sandi serta foto profil.</li>
+<li><b>Data santri</b>: nama, NIS, kelas, asrama, halaqah, tanggal lahir, nomor WhatsApp wali, dan biodata pelengkap yang diisi wali atau wali asrama.</li>
+<li><b>Catatan pendidikan</b>: hafalan, absensi, nilai, mutaba'ah, perizinan, dan pelanggaran, termasuk foto bukti dan tanda tangan pada BAP.</li>
+<li><b>Tanda tangan</b> Mudir, Wadir, dan wali asrama yang mereka simpan sendiri, khusus untuk dicetak pada surat, rapor, dan rekap resmi pondok.</li>
+<li><b>Kabar, Story, komentar, dan Pesan</b> yang Anda tulis di aplikasi.</li>
+<li><b>Alamat notifikasi HP</b> (token push) bila Anda mengaktifkan notifikasi.</li></ul>
+<h4>Tujuan</h4><p>Data dipakai hanya untuk administrasi pendidikan dan pembinaan santri: rekap, rapor, notifikasi, dan informasi kepada wali. Data <b>tidak dipakai untuk iklan, tidak dijual, dan tidak dibagikan</b> kepada pihak luar. Aplikasi tidak memuat iklan dan tidak memakai pelacak pihak ketiga.</p>
+<h4>Data anak</h4><p>Sebagian besar santri berusia di bawah 18 tahun. Datanya dikelola pondok sebagai lembaga pendidikan, dengan sepengetahuan wali. Santri tidak memiliki akun sendiri; aplikasi dipakai oleh orang dewasa (pengurus, ustadz, dan wali).</p>
+<h4>Siapa yang bisa melihat</h4><ul>
+<li>Wali santri hanya melihat data anaknya sendiri.</li>
+<li>Guru tahfidz dan wali asrama melihat santri halaqah dan asramanya; guru mapel melihat kelas yang diajar.</li>
+<li>Wadir melihat bidangnya, Mudir dan Pengurus Yayasan melihat ringkasan pondok.</li>
+<li>Admin mengelola data master.</li>
+<li>Isi <b>Pesan</b> hanya bisa dibaca pengirim dan penerimanya.</li></ul>
+<h4>Layanan pihak ketiga</h4><ul>
+<li><b>Google Firebase</b> (penyimpanan data, masuk akun, dan notifikasi) — data disimpan di server Google atas nama pondok.</li>
+<li><b>Google Gemini</b> (Asisten AI) — pertanyaan yang Anda ketik beserta data yang dibutuhkan untuk menjawabnya dikirim ke Google untuk diproses. Asisten hanya membaca data sesuai hak akses akun Anda.</li>
+<li><b>Google Fonts</b> (huruf tampilan).</li></ul>
+<h4>Izin perangkat</h4><ul>
+<li><b>Kamera / galeri</b>: hanya saat Anda mengunggah foto (bukti, profil, tanda tangan, Story, atau lampiran Asisten AI). Penghapusan latar foto dilakukan di HP Anda sendiri.</li>
+<li><b>Mikrofon</b>: hanya saat Anda menekan tombol bicara di Asisten AI.</li>
+<li><b>Lokasi</b>: hanya bila Anda menekan "Pakai lokasi HP (GPS)" di Jadwal Sholat. Lokasi disimpan di HP Anda saja dan tidak dikirim ke server.</li>
+<li><b>Notifikasi</b>: hanya bila Anda mengizinkannya.</li></ul>
+<p>Aplikasi tidak mengakses kontak, SMS, atau riwayat panggilan.</p>
+<h4>Penyimpanan dan masa simpan</h4><ul>
+<li>Catatan pendidikan disimpan selama santri belajar di pondok dan sesuai ketentuan arsip pondok.</li>
+<li>Pesan, Barakallah, dan komentar dihapus otomatis setelah 60 hari (kecuali kabar Tasmi'); Story hilang setelah 24 jam.</li>
+<li>Penanda bacaan Al-Qur'an, hitungan dzikir, dan pengaturan tampilan hanya disimpan di HP Anda.</li></ul>
+<h4>Keamanan</h4><p>Setiap akun dilindungi kata sandi (wali memakai kode akses) dan dibatasi sesuai perannya oleh aturan keamanan database. Kata sandi disimpan dalam bentuk acak (hash), bukan teks asli. Koneksi ke server selalu terenkripsi (HTTPS).</p>
+<h4 id="hapus-akun">Hak Anda dan penghapusan akun/data</h4><ul>
+<li>Melihat data sesuai peran Anda dan meminta perbaikan data melalui Admin pondok.</li>
+<li>Akun dibuat dan dihapus oleh Admin pondok. Untuk <b>menghapus akun beserta datanya</b>, kirim permintaan ke Admin pondok atau Tim IT Pondok (lihat Kontak). Permintaan diproses paling lambat 30 hari. Akun wali otomatis terhapus saat data santri dihapus.</li>
+<li>Pesan, komentar, dan Story yang Anda tulis bisa Anda hapus sendiri kapan saja.</li></ul>
+<h4>Kontak</h4><p>Pondok Tahfidz Modern Kampung Qur'an Al Muawanah, Jl. Dewi Sartika, Banjar Sari 29, Metro Utara, Kota Metro, Lampung. Situs: <a href="https://www.muawanahqu.com">www.muawanahqu.com</a>. Di aplikasi: menu Akun → Bantuan (WhatsApp Tim IT Pondok).</p>
+<h4>Perubahan kebijakan</h4><p>Bila kebijakan ini berubah, versi terbaru ditampilkan di aplikasi dan di halaman ini beserta tanggal berlakunya.</p>`;

@@ -23,6 +23,7 @@ import { LOGO } from "./data.js";
 import { APP_LOGO } from "./logo_app.js";
 import { temaSaatIni, setTema, BAHASA, bahasa, setBahasa } from "./i18n.js";
 import { aiAda } from "./ai.js";
+import { PRIVASI_HTML } from "./privasi_isi.js";
 import { TahsinCard, JalurIqra } from "./s_tahsin.js";
 import { KartuLaporan } from "./s_laporan.js";
 import { SholatHeader, KartuSholat } from "./s_sholat.js";
@@ -30,7 +31,7 @@ import * as SH from "./s_sholat.js";
 import { KabarPondok, StoryBar } from "./kabar.js";
 import { AjakNotif, statusPush, kotakBelum, mulaiKotak } from "./notif.js";
 import { bolehLaporan, belumDibaca } from "./laporan.js";
-const PrivasiIsi = () => html`<div class="prose"><p>Data dipakai hanya untuk administrasi pendidikan pondok: hafalan, absensi, nilai, perizinan, dan pembinaan santri. Data tidak dijual, tidak untuk iklan, dan tidak dibagikan ke pihak luar. Setiap pengguna hanya melihat data sesuai perannya; wali hanya melihat anaknya sendiri. Kebijakan lengkap ada di menu Akun setelah masuk.</p></div>`;
+const PrivasiIsi = () => html`<div class="prose" dangerouslySetInnerHTML=${{ __html: PRIVASI_HTML }}></div>`;
 
 // ---------------- lupa kata sandi (lewat email pemulihan) ----------------
 const samarkan = e => e.replace(/^(.{2})[^@]*(@.*)$/, (m, a, b) => a + "•••" + b);
@@ -107,7 +108,7 @@ function tilesFor(st) {
   const r = st.roles, t = [], add = (icon, label, color, go, badge) => { if (!t.find(x => x.label === label)) t.push({ icon, label, color, go, badge }); };
   const a = L.asramaOf(st.id), hq = L.halaqahOf(st.id);
   add("mushaf", "Al-Qur'an", "teal", () => nav.go("quran"));
-  add("hati", "Dzikir", "pink", () => nav.go("dzikir"));
+  add("doa", "Dzikir & Doa", "pink", () => nav.go("dzikir"));
   add("clock", "Jadwal Sholat", "teal", () => nav.go("sholat"));
   if (hq || (st.ajar || []).length) add("calendar", "Jadwal Mengajar", "blue", () => nav.go("jadwalSaya"));
   if (r.includes("yayasan") && !r.includes("mudir")) {
@@ -256,7 +257,8 @@ function InfoLibur() {
 // ---------- menu Beranda (v5.24): 8 menu pilihan pengguna dengan urutan yang ia atur sendiri (tidak berubah otomatis) ----------
 // Semua menu lain dibuka lewat tombol "Atur" (layar Semua Menu). Disimpan di HP per akun.
 const MENU_UTAMA_MAKS = 8, kunciMenu = () => "mq:menu-utama:" + ((nav.user && nav.user.id) || "akun");
-const bacaMenuUtama = () => { try { const v = JSON.parse(localStorage.getItem(kunciMenu()) || "null"); return Array.isArray(v) ? v : null; } catch (e) { return null; } };
+const GANTI_NAMA = { Dzikir: "Dzikir & Doa" }; // nama menu lama yang sudah tersimpan di HP → nama baru
+const bacaMenuUtama = () => { try { const v = JSON.parse(localStorage.getItem(kunciMenu()) || "null"); return Array.isArray(v) ? v.map(l => GANTI_NAMA[l] || l) : null; } catch (e) { return null; } };
 const simpanMenuUtama = l => { try { localStorage.setItem(kunciMenu(), JSON.stringify(l)); } catch (e) { } };
 const TAB_MENU = { "Jadwal Mengajar": "jadwal", Tim: "tim", Kalender: "kalender", "Daftar Akun": "daftarAkun", "Data Master": "dataMaster" };
 export function menuBeranda(st) {
@@ -455,7 +457,7 @@ function PitaSholat() {
     <span class="pita-t"><small>Menuju ${st.nx}${st.besok ? " · besok" : ""}</small><b>${st.jamNx.replace(":", ".")} ${st.zona}</b></span>
     <span class="pita-cd">${String(j).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(dt).padStart(2, "0")}</span><${Icon} n="right" s=${18} c="#9AB0A5" /></button>`;
 }
-const PINTAS_WALI = () => [["mushaf", "Al-Qur'an", "teal", () => nav.go("quran")], ["jam", "Jadwal Sholat", "emerald", () => nav.go("sholat")], ["pintu", "Izin", "orange", () => nav.go("waliIzin")], ["hati", "Dzikir", "pink", () => nav.go("dzikir")]];
+const PINTAS_WALI = () => [["mushaf", "Al-Qur'an", "teal", () => nav.go("quran")], ["jam", "Jadwal Sholat", "emerald", () => nav.go("sholat")], ["pintu", "Izin", "orange", () => nav.go("waliIzin")], ["doa", "Dzikir & Doa", "pink", () => nav.go("dzikir")]];
 export function WaliBeranda() {
   useApp();
   const s = L.santriById(nav.user.id), a = L.asramaAman(s.asrama), h = L.hafalan(s), c = L.capaianJuz(s);

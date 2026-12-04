@@ -109,7 +109,7 @@ function ProfilStaf({ id }) {
         ${a ? html`<${Kv} k="Asrama dibina" v=${a.nama} />` : null}${h ? html`<${Kv} k="Halaqah" v=${h.nama} />` : null}
         ${Object.entries(ajarMap).map(([n, ks]) => html`<${Kv} k=${"Mengajar " + n} v=${"Kelas " + ks.join(", ")} />`)}</${Bagian}>` : null}
       <${Bagian} ic="chat" t="Kontak"><${Kv} k="No. WhatsApp" v=${hp} /></${Bagian}>
-      ${adm ? html`<${Bagian} ic="lock" t="Akun (hanya Admin)"><${Kv} k="Username" v=${st.username} /><div class="kv"><span>Status</span><b><span class=${"pill " + tone}>${stt}</span></b></div>
+      ${adm ? html`<${Bagian} ic="lock" t="Akun (hanya Admin)"><${Kv} k="Username" v=${st.username} /><div class="kv"><span>Status</span><b class="kv-pill"><span class=${"pill " + tone}>${stt}</span></b></div>
         ${hp ? html`<${Kv} k="Nomor tampil di akun wali" v=${st.tampilWali === false ? "Tidak" : "Ya"} />` : null}</${Bagian}>` : null}
       ${hp && !saya ? html`<button class="btn full pf-btn" onClick=${() => bukaWaWali(st.hp, `Assalamu'alaikum ${st.pendek || st.nama}, `)}><${Icon} n="chat" s=${19} /> Chat WhatsApp</button>` : null}
     </div>`;

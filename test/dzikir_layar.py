@@ -12,7 +12,7 @@ async def main():
         await pg.goto(_demo.URL_DIST); await pg.wait_for_timeout(400); await _demo.masuk(pg, "syamsul")
         await pg.evaluate("window.__go && 0"); 
         await pg.locator(".home-menu-more").click(); await pg.wait_for_timeout(600)
-        await pg.locator('.tile:has(.tile-lb:text-is("Dzikir"))').first.click(); await pg.wait_for_timeout(1200)
+        await pg.locator('.tile:has(.tile-lb:text-is("Dzikir & Doa"))').first.click(); await pg.wait_for_timeout(1200)
         await pg.screenshot(path=f"{OUT}/dz1_menu.png")
         await pg.locator('.dz-row:has-text("Al-Ma\'tsurat")').click(); await pg.wait_for_timeout(600)
         await pg.screenshot(path=f"{OUT}/dz2_matsurat.png")
