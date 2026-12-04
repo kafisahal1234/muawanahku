@@ -9,7 +9,7 @@ import * as L from "./logic.js";
 import { me, FotoAv, fotoUser, fotoSantri } from "./common.js";
 import { ymdWib } from "./waktu.js";
 import { APP_LOGO } from "./logo_app.js";
-import { PosterSvg, posterPNG } from "./poster.js";
+import { PosterSvg, posterJPG } from "./poster.js";
 import { jadwalMenit, LOKASI_PONDOK } from "./sholat.js";
 import * as PS from "./pesan.js";
 
@@ -101,22 +101,27 @@ export const Poster = ({ x }) => (x.poster ? html`<img class="kp-poster poster-i
 // ---------------- bagikan ----------------
 const tautanKabar = id => location.origin + location.pathname + "#buka=" + encodeURIComponent(JSON.stringify({ s: "kabar", p: { id } }));
 const teksBagi = x => `${x.judul}\n\n${x.isi}\n\n— Kabar Pondok · Kampung Qur'an Al Muawanah\n${tautanKabar(x.id)}`;
-const namaFile = x => ("poster-" + x.judul.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 50) || "kabar-pondok") + ".png";
+const namaFile = x => ("poster-" + x.judul.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 50) || "kabar-pondok") + ".jpg";
+// v5.45 jumlah Bagikan & Simpan: satu catatan per akun per kabar per jenis (mk_kabarAksi, id <kabar>__<pelaku>__<jenis>)
+export const aksiKabar = (id, jenis) => all("kabarAksi").filter(a => a.kabar === id && a.jenis === jenis);
+function catatAksi(id, jenis) { const p = pelaku(), k = id + "__" + p + "__" + jenis; if (!p || get("kabarAksi", k)) return; put("kabarAksi", k, { kabar: id, oleh: p, jenis, ts: Date.now() }); }
+function hapusAksi(id, jenis) { const k = id + "__" + pelaku() + "__" + jenis; if (get("kabarAksi", k)) del("kabarAksi", k); }
+const angkaPendek = v => (v >= 1000 ? (v / 1000).toLocaleString("id-ID", { maximumFractionDigits: 1 }) + " rb" : String(v));
 export function BagikanSheet({ x, onClose }) {
   const [sibuk, setSibuk] = useState("");
   if (!x) return null;
-  const berkas = async () => new File([await posterPNG(x.id)], namaFile(x), { type: "image/png" });
+  const berkas = async () => new File([await posterJPG(x.id)], namaFile(x), { type: "image/jpeg" });
   const kirimPoster = async () => {
     setSibuk("kirim");
     try { const f = await berkas();
-      if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: x.judul, text: x.judul + "\n\n— Kabar Pondok · Kampung Qur'an Al Muawanah" }); onClose(); }
-      else { unduh(f); toast("Poster disimpan. Kirim lewat WhatsApp dari galeri/unduhan."); onClose(); }
+      if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: x.judul, text: x.judul + "\n\n— Kabar Pondok · Kampung Qur'an Al Muawanah" }); catatAksi(x.id, "bagi"); onClose(); }
+      else { unduh(f); catatAksi(x.id, "bagi"); toast("Poster disimpan. Kirim lewat WhatsApp dari galeri/unduhan."); onClose(); }
     } catch (e) { if (e && e.name !== "AbortError") toast(e.message || "Poster gagal dibuat.", "err"); }
     setSibuk("");
   };
-  const simpan = async () => { setSibuk("simpan"); try { unduh(await berkas()); toast("Poster disimpan ke HP"); onClose(); } catch (e) { toast(e.message || "Poster gagal dibuat.", "err"); } setSibuk(""); };
-  const wa = () => { window.open("https://wa.me/?text=" + encodeURIComponent(teksBagi(x)), "_blank", "noopener"); onClose(); };
-  const salin = async () => { try { await navigator.clipboard.writeText(teksBagi(x)); toast("Teks kabar disalin"); } catch (e) { toast("Tidak bisa menyalin di HP ini.", "err"); } onClose(); };
+  const simpan = async () => { setSibuk("simpan"); try { unduh(await berkas()); catatAksi(x.id, "bagi"); toast("Poster disimpan ke HP (foto JPG)"); onClose(); } catch (e) { toast(e.message || "Poster gagal dibuat.", "err"); } setSibuk(""); };
+  const wa = () => { catatAksi(x.id, "bagi"); window.open("https://wa.me/?text=" + encodeURIComponent(teksBagi(x)), "_blank", "noopener"); onClose(); };
+  const salin = async () => { try { await navigator.clipboard.writeText(teksBagi(x)); catatAksi(x.id, "bagi"); toast("Teks kabar disalin"); } catch (e) { toast("Tidak bisa menyalin di HP ini.", "err"); } onClose(); };
   const B = (fn, warna, ic, t, k) => html`<button type="button" disabled=${!!sibuk} onClick=${fn}><span style=${"background:" + warna}><${Icon} n=${ic} s=${24} /></span>${sibuk === k ? "Menyiapkan…" : t}</button>`;
   return html`<${Sheet} open=${true} title="Bagikan kabar" onClose=${onClose}>
     <div class="kb-share">
@@ -425,12 +430,12 @@ function KomenSheet({ id, onClose }) {
 // Postingan tersimpan (bookmark) — disimpan di perangkat ini saja
 const SIMPAN = "mq:kabarSimpan";
 export const daftarSimpan = () => { try { return JSON.parse(localStorage.getItem(SIMPAN) || "[]"); } catch (e) { return []; } };
-function toggleSimpan(id) { const l = daftarSimpan(), ada = l.includes(id); try { localStorage.setItem(SIMPAN, JSON.stringify(ada ? l.filter(x => x !== id) : [id, ...l].slice(0, 200))); } catch (e) { }
+function toggleSimpan(id) { const l = daftarSimpan(), ada = l.includes(id); if (ada) hapusAksi(id, "simpan"); else catatAksi(id, "simpan"); try { localStorage.setItem(SIMPAN, JSON.stringify(ada ? l.filter(x => x !== id) : [id, ...l].slice(0, 200))); } catch (e) { }
   toast(ada ? "Dihapus dari Tersimpan" : "Disimpan · lihat di profil muawanah.official"); window.dispatchEvent(new Event("mq-simpan")); }
 function useSimpan() { const [, set] = useState(0); useEffect(() => { const f = () => set(v => v + 1); addEventListener("mq-simpan", f); return () => removeEventListener("mq-simpan", f); }, []); return daftarSimpan(); }
 // Satu posting gaya Instagram: ketuk dua kali = Barakallah; keterangan "selengkapnya" terbuka di tempat; komentar lewat lembar bawah
 function PostIG({ x, onBagi, onSuka, onKomen }) {
-  const r = reaksiKabar(x.id), saya = r.some(y => y.oleh === pelaku()), k = komenKabar(x.id), [hati, setHati] = useState(false), [buka, setBuka] = useState(false), [pop, setPop] = useState(false), ketuk = useRef(0), tersimpan = useSimpan().includes(x.id);
+  const r = reaksiKabar(x.id), saya = r.some(y => y.oleh === pelaku()), k = komenKabar(x.id), [hati, setHati] = useState(false), [buka, setBuka] = useState(false), [pop, setPop] = useState(false), ketuk = useRef(0), tersimpan = useSimpan().includes(x.id), nBagi = aksiKabar(x.id, "bagi").length, nSimpan = aksiKabar(x.id, "simpan").length;
   const sukai = async () => { setPop(true); setTimeout(() => setPop(false), 360); if (!saya) { setHati(true); setTimeout(() => setHati(false), 750); } await toggleBarakallah(x.id); };
   const dua = () => { const n = Date.now(); if (n - ketuk.current < 320) { ketuk.current = 0; setHati(true); setTimeout(() => setHati(false), 750); if (!saya) toggleBarakallah(x.id, true); } else ketuk.current = n; };
   const nama = saya ? "Anda" : r[0] ? infoPelaku(r[0].oleh).nama : "";
@@ -439,10 +444,10 @@ function PostIG({ x, onBagi, onSuka, onKomen }) {
     <header class="ig-h"><button type="button" class="ig-h-prof" aria-label="Lihat profil muawanah.official" onClick=${() => nav.go("kabarProfil")}><span class="ig-av"><img src=${APP_LOGO} alt="" /></span><span class="ig-nm"><b>muawanah.official</b><small>${x.rubrik}</small></span></button><span class="ig-wkt">${waktuRelatif(x.waktu)}</span></header>
     <div class="ig-media" onClick=${dua}><${Poster} x=${x} />${hati ? html`<span class="ig-hati" aria-hidden="true"><${Icon} n="heart" s=${96} w=${1.5} /></span>` : null}</div>
     <div class="ig-aksi">
-      <button type="button" class=${"ig-ib" + (saya ? " on" : "") + (pop ? " pop" : "")} aria-pressed=${saya} aria-label="Barakallah" onClick=${sukai}><${Icon} n="heart" s=${26} w=${2} /></button>
-      <button type="button" class="ig-ib" aria-label="Komentar" onClick=${() => onKomen(x.id)}><${Icon} n="chat" s=${25} w=${2} /></button>
-      <button type="button" class="ig-ib" aria-label="Bagikan" onClick=${() => onBagi(x)}><${Icon} n="send" s=${24} w=${2} /></button>
-      <button type="button" class=${"ig-ib ig-simpan" + (tersimpan ? " on" : "")} aria-pressed=${tersimpan} aria-label=${tersimpan ? "Hapus dari Tersimpan" : "Simpan"} onClick=${() => toggleSimpan(x.id)}><${Icon} n="bookmark2" s=${24} w=${2} /></button>
+      <button type="button" class=${"ig-ib" + (saya ? " on" : "") + (pop ? " pop" : "")} aria-pressed=${saya} aria-label=${"Barakallah · " + r.length} onClick=${sukai}><${Icon} n="heart" s=${26} w=${2} />${r.length ? html`<b class="ig-n">${angkaPendek(r.length)}</b>` : null}</button>
+      <button type="button" class="ig-ib" aria-label=${"Komentar · " + k.length} onClick=${() => onKomen(x.id)}><${Icon} n="chat" s=${25} w=${2} />${k.length ? html`<b class="ig-n">${angkaPendek(k.length)}</b>` : null}</button>
+      <button type="button" class="ig-ib" aria-label=${"Bagikan · " + nBagi} onClick=${() => onBagi(x)}><${Icon} n="send" s=${24} w=${2} />${nBagi ? html`<b class="ig-n">${angkaPendek(nBagi)}</b>` : null}</button>
+      <button type="button" class=${"ig-ib ig-simpan" + (tersimpan ? " on" : "")} aria-pressed=${tersimpan} aria-label=${(tersimpan ? "Hapus dari Tersimpan" : "Simpan") + " · " + nSimpan} onClick=${() => toggleSimpan(x.id)}>${nSimpan ? html`<b class="ig-n">${angkaPendek(nSimpan)}</b>` : null}<${Icon} n="bookmark2" s=${24} w=${2} /></button>
     </div>
     ${r.length ? html`<button type="button" class="ig-likes" onClick=${() => onSuka(x.id)}>${r.length > 1 ? html`Disukai <b>${nama}</b> dan <b>${r.length - 1} lainnya</b>` : html`Disukai <b>${nama}</b>`}</button>` : null}
     <div class=${"ig-cap" + (buka ? " buka" : "")}><b>muawanah.official</b> ${x.judul}. ${buka ? html`<span class="ig-isi">${x.isi}</span>${fakta.length ? html`<span class="ig-fakta">${fakta.map(([a, v]) => html`<span>${a}: <b>${v}</b></span>`)}</span>` : null}${x.catatan ? html`<span class="ig-isi">Catatan penguji: ${x.catatan}</span>` : null}`
@@ -484,11 +489,13 @@ export function KabarPost({ id }) {
   </div>`;
 }
 export function KabarTab() {
-  useApp();
+  useApp(); useEffect(() => { tandaiKabarDilihat(); return tandaiKabarDilihat; }, []);
   const l = kabarItems(), [n, setN] = useState(5), [bagi, setBagi] = useState(null), [suka, setSuka] = useState(null), [komen, setKomen] = useState(null), ujung = useRef(null);
   useEffect(() => { const el = ujung.current; if (!el || !("IntersectionObserver" in window)) return; const o = new IntersectionObserver(e => { if (e[0].isIntersecting) setN(v => v + 4); }, { rootMargin: "600px" }); o.observe(el); return () => o.disconnect(); }, [l.length]);
   return html`<div class="ig">
     <header class="ig-top"><b>Kabar Pondok</b><span class="ig-top-r">${nav.user && nav.user.kind === "staff" ? html`<button type="button" class="ig-ib" aria-label="Buat story" onClick=${() => { const i = document.querySelector(".sb-tambah input"); i ? i.click() : null; }}><${Icon} n="plus" s=${26} w=${2.2} /></button>` : null}
+      <button type="button" class="ig-ib" aria-label="Jelajah" onClick=${() => nav.go("kabarJelajah")}><${Icon} n="search" s=${24} w=${2.1} /></button>
+      ${(() => { const b = aktivitasBaru(); return html`<button type="button" class="ig-ib ig-dm" aria-label=${"Aktivitas" + (b ? ` (${b} baru)` : "")} onClick=${() => nav.go("kabarAktivitas")}><${Icon} n="heart" s=${25} w=${2} />${b ? html`<i class="ig-titik"></i>` : null}</button>`; })()}
       ${(() => { const b = PS.belumDibaca(); return html`<button type="button" class="ig-ib ig-dm" aria-label=${"Pesan" + (b ? ` (${b} belum dibaca)` : "")} onClick=${() => nav.go("pesan")}><${Icon} n="send" s=${25} w=${2} />${b ? html`<i class="ig-dm-n">${b > 9 ? "9+" : b}</i>` : null}</button>`; })()}</span></header>
     <${StoryBar} ig=${true} />
     <div class="ig-feed">${l.length ? l.slice(0, n).map(x => html`<${PostIG} key=${x.id} x=${x} onBagi=${setBagi} onSuka=${setSuka} onKomen=${setKomen} />`)
@@ -497,5 +504,69 @@ export function KabarTab() {
     <${BagikanSheet} x=${bagi} onClose=${() => setBagi(null)} />
     ${suka ? html`<${DaftarSuka} id=${suka} onClose=${() => setSuka(null)} />` : null}
     ${komen ? html`<${KomenSheet} id=${komen} onClose=${() => setKomen(null)} />` : null}
+  </div>`;
+}
+
+// ---------------- v5.45: Jelajah, Aktivitas, tanda kabar baru ----------------
+const kunciAkun = k => k + ":" + pelaku();
+const bacaWaktu = k => { try { return +localStorage.getItem(kunciAkun(k)) || 0; } catch (e) { return 0; } };
+const tulisWaktu = k => { try { localStorage.setItem(kunciAkun(k), String(Date.now())); } catch (e) { } window.dispatchEvent(new Event("mq-kabar-lihat")); };
+export const tandaiKabarDilihat = () => tulisWaktu("mq:kabarLihat");
+let _kb = { v: -1, l: [] };
+const kabarCepat = () => { if (_kb.v !== S.ver) _kb = { v: S.ver, l: kabarItems() }; return _kb.l; };
+// titik merah di tab Kabar: ada story orang lain yang belum dilihat, atau posting yang lebih baru dari kunjungan terakhir
+export function kabarAdaBaru() {
+  if (!nav.user) return false;
+  const saya = pelaku(); if (grupStory().some(g => g.oleh !== saya && g.baru)) return true;
+  const l = kabarCepat(), t = bacaWaktu("mq:kabarLihat"); return !!l[0] && (l[0].waktu || 0) > t;
+}
+// Aktivitas untuk saya: balasan & ❤ pada komentar saya, ❤ pada story saya
+function aktivitasSaya() {
+  const saya = pelaku(), batas = Date.now() - 30 * 864e5, out = [];
+  const milikku = new Set(all("kabarKomen").filter(c => c.oleh === saya).map(c => c.id));
+  all("kabarKomen").forEach(c => { if (c.balas && milikku.has(c.balas) && c.oleh !== saya && (c.ts || 0) > batas) out.push({ ts: c.ts, oleh: c.oleh, teks: "membalas komentar Anda: " + c.teks, kabar: c.kabar }); });
+  all("komenSuka").forEach(x => { if (milikku.has(x.komen) && x.oleh !== saya && (x.ts || 0) > batas) { const c = get("kabarKomen", x.komen); out.push({ ts: x.ts, oleh: x.oleh, teks: "menyukai komentar Anda" + (c ? ": " + c.teks : ""), kabar: c && c.kabar }); } });
+  all("storyLihat").forEach(v => { const st = get("story", v.story); if (st && st.oleh === saya && v.suka && v.oleh !== saya) out.push({ ts: v.ts, oleh: v.oleh, teks: "menyukai story Anda", story: saya }); });
+  return out.sort((a, b) => (b.ts || 0) - (a.ts || 0)).slice(0, 60);
+}
+function aktivitasSemua() {
+  const batas = Date.now() - 14 * 864e5;
+  const r = all("kabarReaksi").filter(x => (x.ts || 0) > batas).map(x => ({ ts: x.ts, oleh: x.oleh, teks: "memberi Barakallah", kabar: x.kabar }));
+  const k = all("kabarKomen").filter(x => (x.ts || 0) > batas).map(x => ({ ts: x.ts, oleh: x.oleh, teks: (x.balas ? "membalas: " : "berkomentar: ") + x.teks, kabar: x.kabar }));
+  return [...r, ...k].sort((a, b) => (b.ts || 0) - (a.ts || 0)).slice(0, 80);
+}
+export const aktivitasBaru = () => { const t = bacaWaktu("mq:aktLihat"); return aktivitasSaya().filter(a => (a.ts || 0) > t).length; };
+
+export function KabarAktivitas() {
+  useApp();
+  const [tab, setTab] = useState("saya"), t0 = useRef(bacaWaktu("mq:aktLihat"));
+  useEffect(() => { tulisWaktu("mq:aktLihat"); }, []);
+  const l = tab === "saya" ? aktivitasSaya() : aktivitasSemua(), judulKabar = {}; kabarCepat().forEach(x => { judulKabar[x.id] = x; });
+  const baru = l.filter(a => tab === "saya" && (a.ts || 0) > t0.current), lama = l.filter(a => !baru.includes(a));
+  const Baris = a => { const p = infoPelaku(a.oleh), kb = a.kabar && judulKabar[a.kabar];
+    return html`<button type="button" class="ia-row" onClick=${() => (a.story ? nav.go("story", { oleh: a.story }) : kb ? nav.go("kabarPost", { id: a.kabar }) : null)}>
+      <${FotoAv} src=${p.foto} nama=${p.nama} size=${44} /><span class="ia-t"><b>${p.nama}</b> ${a.teks} <small>${waktuRelatif(a.ts)}</small></span>
+      ${kb ? html`<span class="ia-thumb"><${Poster} x=${kb} /></span>` : null}</button>`; };
+  return html`<div class="ig">
+    <header class="ig-top"><button type="button" class="ig-ib" aria-label="Kembali" onClick=${() => nav.back()}><${Icon} n="left" s=${26} w=${2.2} /></button><b>Aktivitas</b><span class="ig-top-r"></span></header>
+    <nav class="ia-tab" role="tablist"><button type="button" role="tab" aria-selected=${tab === "saya"} class=${tab === "saya" ? "on" : ""} onClick=${() => setTab("saya")}>Untuk Anda</button>
+      <button type="button" role="tab" aria-selected=${tab === "semua"} class=${tab === "semua" ? "on" : ""} onClick=${() => setTab("semua")}>Semua kabar</button></nav>
+    ${l.length ? html`${baru.length ? html`<p class="ia-sek">Baru</p>${baru.map(Baris)}` : null}${lama.length ? html`<p class="ia-sek">${tab === "saya" ? "Sebelumnya" : "14 hari terakhir"}</p>${lama.map(Baris)}` : null}`
+      : html`<div class="igp-kosong"><span><${Icon} n="heart" s=${34} /></span><b>${tab === "saya" ? "Belum ada aktivitas untuk Anda" : "Belum ada aktivitas"}</b><small>${tab === "saya" ? "Balasan & ❤ pada komentar atau story Anda tampil di sini." : "Barakallah & komentar 14 hari terakhir tampil di sini."}</small></div>`}
+  </div>`;
+}
+
+export function KabarJelajah() {
+  useApp();
+  const [q, setQ] = useState(""), [n, setN] = useState(30), ujung = useRef(null), kata = q.trim().toLowerCase();
+  const l = kabarCepat().filter(x => !kata || (x.judul + " " + (x.isi || "") + " " + (x.rubrik || "")).toLowerCase().includes(kata));
+  useEffect(() => { const el = ujung.current; if (!el || !("IntersectionObserver" in window)) return; const o = new IntersectionObserver(e => { if (e[0].isIntersecting) setN(v => v + 24); }, { rootMargin: "500px" }); o.observe(el); return () => o.disconnect(); }, [l.length]);
+  return html`<div class="ig ig-prof">
+    <header class="ig-top"><button type="button" class="ig-ib" aria-label="Kembali" onClick=${() => nav.back()}><${Icon} n="left" s=${26} w=${2.2} /></button>
+      <label class="ij-cari"><${Icon} n="search" s=${18} /><input type="search" placeholder="Cari kabar, nama santri, juz…" value=${q} onInput=${e => { setQ(e.target.value); setN(30); }} /></label></header>
+    ${l.length ? html`<div class="igp-grid">${l.slice(0, n).map(x => { const k = komenKabar(x.id).length, r = reaksiKabar(x.id).length;
+        return html`<button type="button" key=${x.id} class="igp-sel" aria-label=${x.judul} onClick=${() => nav.go("kabarPost", { id: x.id })}><${Poster} x=${x} /><span class="igp-info"><${Icon} n="heart" s=${14} /> ${r} <${Icon} n="chat" s=${14} /> ${k}</span></button>`; })}</div>
+        ${l.length > n ? html`<div ref=${ujung} class="ig-muat">Memuat…</div>` : null}`
+      : html`<div class="igp-kosong"><span><${Icon} n="search" s=${34} /></span><b>Tidak ada kabar yang cocok</b><small>Coba kata lain, misalnya nama santri atau "juz 30".</small></div>`}
   </div>`;
 }

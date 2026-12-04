@@ -157,8 +157,9 @@ export function PosterSvg({ x, cls = "" }) {
   const k = kunci(x.id), J = x.tipe === "tasmi" ? Tasmi : x.tipe === "khatam" ? Khatam : x.tipe === "milad" ? Milad : Info;
   return html`<svg class=${"poster-svg " + cls} data-poster=${x.id} xmlns="http://www.w3.org/2000/svg" viewBox=${`0 0 ${W} ${H}`} role="img" aria-label=${"Poster: " + x.judul}><${J} x=${x} k=${k} /></svg>`;
 }
-// Simpan poster yang sedang tampil menjadi gambar PNG 1080×1350
-export async function posterPNG(id) {
+// Simpan poster yang sedang tampil menjadi gambar 1080×1350 — v5.45: JPG (tersimpan sebagai FOTO di galeri, bukan berkas)
+export const posterJPG = id => posterPNG(id, "image/jpeg", 0.93);
+export async function posterPNG(id, jenis = "image/png", mutu) {
   const el = document.querySelector(`svg[data-poster="${CSS.escape(id)}"]`); if (!el) throw new Error("Poster belum tampil.");
   let s = new XMLSerializer().serializeToString(el);
   Object.keys(BLOB).forEach(k => { if (BLOB[k] !== ASET[k]) s = s.split(BLOB[k]).join(ASET[k]); });
@@ -167,5 +168,5 @@ export async function posterPNG(id) {
   await new Promise((ok, no) => { img.onload = ok; img.onerror = () => no(new Error("Poster gagal dibuat.")); img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(s); });
   await new Promise(r => setTimeout(r, 120));
   const c = document.createElement("canvas"); c.width = W; c.height = H; const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, W, H); g.drawImage(img, 0, 0, W, H);
-  return new Promise((ok, no) => c.toBlob(b => (b ? ok(b) : no(new Error("Poster gagal dibuat."))), "image/png"));
+  return new Promise((ok, no) => c.toBlob(b => (b ? ok(b) : no(new Error("Poster gagal dibuat."))), jenis, mutu));
 }

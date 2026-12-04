@@ -98,6 +98,14 @@ await cek("wali beri Barakallah", assertSucceeds(setDoc(doc(wl, "mk_kabarReaksi/
 await cek("Barakallah atas nama orang lain ditolak", assertFails(setDoc(doc(wl, "mk_kabarReaksi/tasmi-t1__kaafi"), { kabar: "tasmi-t1", oleh: "kaafi", ts: 1 })));
 await cek("wali hapus Barakallah staf ditolak", assertFails(deleteDoc(doc(wl, "mk_kabarReaksi/tasmi-t1__kaafi"))));
 await cek("wali tarik Barakallah sendiri", assertSucceeds(deleteDoc(doc(wl, "mk_kabarReaksi/tasmi-t1__w_s001"))));
+// v5.45 jumlah Bagikan & Simpan
+await cek("wali catat bagikan", assertSucceeds(setDoc(doc(wl, "mk_kabarAksi/tasmi-t1__w_s001__bagi"), { kabar: "tasmi-t1", oleh: "w_s001", jenis: "bagi", ts: 1 })));
+await cek("staf catat simpan", assertSucceeds(setDoc(doc(st9, "mk_kabarAksi/tasmi-t1__kaafi__simpan"), { kabar: "tasmi-t1", oleh: "kaafi", jenis: "simpan", ts: 1 })));
+await cek("aksi atas nama orang lain ditolak", assertFails(setDoc(doc(wl, "mk_kabarAksi/tasmi-t1__kaafi__bagi"), { kabar: "tasmi-t1", oleh: "kaafi", jenis: "bagi", ts: 1 })));
+await cek("jenis aksi aneh ditolak", assertFails(setDoc(doc(wl, "mk_kabarAksi/tasmi-t1__w_s001__x"), { kabar: "tasmi-t1", oleh: "w_s001", jenis: "x", ts: 1 })));
+await cek("aksi dibaca wali", assertSucceeds(getDoc(doc(wl, "mk_kabarAksi/tasmi-t1__kaafi__simpan"))));
+await cek("wali hapus aksi staf ditolak", assertFails(deleteDoc(doc(wl, "mk_kabarAksi/tasmi-t1__kaafi__simpan"))));
+await cek("staf batal simpan sendiri", assertSucceeds(deleteDoc(doc(st9, "mk_kabarAksi/tasmi-t1__kaafi__simpan"))));
 await cek("wali komentar", assertSucceeds(setDoc(doc(wl, "mk_kabarKomen/k1"), { kabar: "tasmi-t1", oleh: "w_s001", teks: "MasyaAllah", ts: 1 })));
 await cek("staf baca komentar", assertSucceeds(getDoc(doc(st9, "mk_kabarKomen/k1"))));
 await cek("komentar atas nama orang lain ditolak", assertFails(setDoc(doc(wl, "mk_kabarKomen/k2"), { kabar: "tasmi-t1", oleh: "kaafi", teks: "x", ts: 1 })));
