@@ -23,10 +23,9 @@ async def main():
         # Story: unggah 2 foto (satu "Hanya ustadz")
         for path, tk, staf in [(f1, "Halaqah pagi di masjid pondok", False), (f2, "Rapat asatidz", True)]:
             await pg.locator(".fab-tab").click(); await pg.wait_for_timeout(500); await pg.locator(".sb-tambah input[type=file]").set_input_files(path, timeout=5000); await pg.wait_for_timeout(900)
-            await pg.locator(".sn-teks").fill(tk)
-            if staf: await pg.locator(".sn-untuk button:has-text('Hanya ustadz')").click()
+            await pg.locator("[aria-label='Tambah teks']").click(); await pg.locator(".se-edit textarea").fill(tk); await pg.locator(".se-selesai").click()
             if not staf: await pg.screenshot(path=str(O / "4_story_baru.png"))
-            await pg.locator(".sn-kirim").click(); await pg.wait_for_timeout(700)
+            await pg.locator(".se-tujuan:has-text('Hanya Ustadz')" if staf else ".se-tujuan:has-text('Cerita Anda')").click(); await pg.wait_for_timeout(1500)
         h["ukuran_foto"] = await pg.evaluate("Object.values(JSON.parse(JSON.stringify(window.__S?.data?.story||{}))).map(x=>x.foto.length)") if await pg.evaluate("!!window.__S") else "?"
         await pg.wait_for_timeout(3500); await pg.locator(".fab-tab").click(); await pg.wait_for_timeout(600); await pg.screenshot(path=str(O / "5_kabar_ig.png")); await pg.evaluate("scrollTo(0,700)"); await pg.wait_for_timeout(300); await pg.screenshot(path=str(O / "5b_kabar_ig.png")); await pg.evaluate("document.documentElement.dataset.tema='gelap'"); await pg.evaluate("scrollTo(0,0)"); await pg.wait_for_timeout(300); await pg.screenshot(path=str(O / "5c_kabar_gelap.png")); await pg.evaluate("document.documentElement.dataset.tema='terang'")
         h["bulatan_story"] = await pg.locator(".sb-it").count()

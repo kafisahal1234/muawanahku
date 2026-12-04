@@ -106,6 +106,17 @@ await cek("jenis aksi aneh ditolak", assertFails(setDoc(doc(wl, "mk_kabarAksi/ta
 await cek("aksi dibaca wali", assertSucceeds(getDoc(doc(wl, "mk_kabarAksi/tasmi-t1__kaafi__simpan"))));
 await cek("wali hapus aksi staf ditolak", assertFails(deleteDoc(doc(wl, "mk_kabarAksi/tasmi-t1__kaafi__simpan"))));
 await cek("staf batal simpan sendiri", assertSucceeds(deleteDoc(doc(st9, "mk_kabarAksi/tasmi-t1__kaafi__simpan"))));
+// v5.46 posting foto/album: hanya Admin
+const fotoJ = "data:image/jpeg;base64,AAAA";
+await cek("admin posting album", assertSucceeds(setDoc(doc(ad, "mk_album/al1"), { oleh: "admin", teks: "Kegiatan pagi", n: 1, ts: 1 })));
+await cek("admin unggah foto album", assertSucceeds(setDoc(doc(ad, "mk_albumFoto/al1_0"), { album: "al1", i: 0, foto: fotoJ, ts: 1 })));
+await cek("ustadz posting album ditolak", assertFails(setDoc(doc(st9, "mk_album/al2"), { oleh: "kaafi", teks: "x", n: 1, ts: 1 })));
+await cek("ustadz unggah foto album ditolak", assertFails(setDoc(doc(st9, "mk_albumFoto/al2_0"), { album: "al2", i: 0, foto: fotoJ, ts: 1 })));
+await cek("wali baca album", assertSucceeds(getDoc(doc(wl, "mk_album/al1"))));
+await cek("wali baca foto album", assertSucceeds(getDoc(doc(wl, "mk_albumFoto/al1_0"))));
+await cek("wali hapus album ditolak", assertFails(deleteDoc(doc(wl, "mk_album/al1"))));
+await cek("admin hapus foto album", assertSucceeds(deleteDoc(doc(ad, "mk_albumFoto/al1_0"))));
+await cek("admin hapus album", assertSucceeds(deleteDoc(doc(ad, "mk_album/al1"))));
 await cek("wali komentar", assertSucceeds(setDoc(doc(wl, "mk_kabarKomen/k1"), { kabar: "tasmi-t1", oleh: "w_s001", teks: "MasyaAllah", ts: 1 })));
 await cek("staf baca komentar", assertSucceeds(getDoc(doc(st9, "mk_kabarKomen/k1"))));
 await cek("komentar atas nama orang lain ditolak", assertFails(setDoc(doc(wl, "mk_kabarKomen/k2"), { kabar: "tasmi-t1", oleh: "kaafi", teks: "x", ts: 1 })));
