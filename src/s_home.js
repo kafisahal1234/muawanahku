@@ -21,7 +21,6 @@ import { KartuAI, ringkasWali } from "./s_ai.js";
 import { KartuAsisten } from "./s_asisten.js";
 import { Ikon, WARNA, adaIkon } from "./ikon.js";
 import { SURAH } from "./quran_meta.js";
-import * as IA from "./izin_aju.js";
 import { pasangHuruf } from "./quran.js";
 import { LOGO } from "./data.js";
 import { APP_LOGO } from "./logo_app.js";
@@ -147,6 +146,7 @@ function tilesFor(st) {
   if (r.some(x => x !== "admin")) add("grafik", "Laporan", "indigo", () => nav.go("laporan"), belumDibaca().length || null);
   if (aiAda()) add("obrolan", "Asisten AI", "purple", () => nav.go("asisten"));
   add("users", "Tim", "teal", () => nav.go("tim"));
+  add("award", "Data Alumni", "indigo", () => nav.go("alumni"));
   if (r.includes("guru_mapel")) [...new Set(st.ajar.map(([m]) => m))].forEach(m => add("layers", "Mapel " + L.mapelById(m).nama.replace("Pendidikan ", "").replace("Bahasa ", "B. "), MAPEL_COLOR[m], () => nav.go("mapel", { mapel: m })));
   return t;
 }
@@ -193,7 +193,6 @@ function Summary({ st }) {
 
 function tasksFor(st) {
   const r = st.roles, tgl = L.today(), out = [];
-  { const aj = IA.ajuanMenunggu(st).filter(a => IA.bolehPutus(L.santriAman(a.santri), st)); if (aj.length) out.push([`${aj.length} pengajuan izin dari wali`, "Menunggu jawaban Anda", "gold", () => nav.go("izinAjuan")]); }
   if (r.includes("guru_tahfidz") && L.halaqahOf(st.id)) { const a = L.halaqahOf(st.id), l = L.santriHalaqah(a.id); const b = L.adaHalaqah() && !L.khususManzil() ? l.filter(s => !L.kunci(s).sudah).length : 0; const ts = l.filter(s => L.hafalan(s).siapTasmi).length;
     if (b) out.push([`${b} santri belum setor ziyadah`, `Halaqah ${st.pendek} · hari ini`, "coral", () => nav.go("setorList", { jenis: "ziyadah" })]);
     if (ts) out.push([`${ts} santri siap tasmi'`, "Selesai satu juz", "gold", () => nav.go("tasmiList")]); }
@@ -494,7 +493,7 @@ export function WaliBeranda() {
 export function WaliHafalan() {
   useApp(); const s = L.santriById(nav.user.id);
   return html`<div class="sub-h bigt"><div class="sub-row">${nav.top ? html`<button class="back" aria-label="Kembali" onClick=${() => nav.back()}><${Icon} n="left" s=${24} /></button>` : null}<div class="sub-t"><h1>Hafalan Ananda</h1><p>${s.nama}</p></div></div></div>
-    <div class="wrap wl-wrap">${L.tahsinStatus(s) ? html`<${TahsinCard} s=${s} />` : null}<${WL.PetaJuz} s=${s} /><${WL.GrafikHafalan} s=${s} /><${WL.LinimasaSetoran} s=${s} /></div>`;
+    <div class="wrap wl-wrap">${L.tahsinStatus(s) ? html`<${TahsinCard} s=${s} />` : null}<${WL.PetaJuz} s=${s} /><${WL.LinimasaSetoran} s=${s} /></div>`;
 }
 export function WaliAnanda() {
   useApp(); const s = L.santriById(nav.user.id);

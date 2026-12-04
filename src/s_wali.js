@@ -193,7 +193,7 @@ export function IzinWali({ s }) {
     <section class=${"wl-status " + (aktif ? (L.terlambat(aktif) ? "merah" : "emas") : "hijau")}><span class="wl-s-ic"><${Icon} n=${aktif ? "door" : "home"} s=${24} /></span>
       <div><small>Status ananda</small><b>${aktif ? (aktif.jenis === "Skorsing" ? "Sedang skorsing" : `Sedang izin ${String(aktif.jenis).toLowerCase()}`) : "Ada di pondok"}</b>
         <em>${aktif ? (L.terlambat(aktif) ? `Seharusnya kembali ${L.fmtDT(aktif.kembali)}` : `Kembali ${L.fmtDT(aktif.kembali)}`) : `${namaS(s)} sedang mengikuti kegiatan pondok`}</em></div></section>
-    <${AjuanWali} s=${s} />${kes ? html`<p class="wl-note aju-wa">Perlu bicara langsung? <button type="button" class="link" onClick=${() => bukaWaWali(kes.hp, `Assalamu'alaikum ${kes.pendek || kes.nama}, saya Ayah/Bunda dari ananda *${s.nama}* (Kelas ${s.kelas}). `)}>Chat Wadir Kesantrian</button></p>` : null}
+    <${AjuanWali} s=${s} kes=${kes} kirimWa=${bukaWaWali} />
     <section class="wl-card"><header class="wl-h"><div><small>Riwayat</small><b>Izin ananda</b></div></header>
       ${iz.length ? html`<div class="wl-list">${iz.map(i => html`<button type="button" class="wl-row" onClick=${() => nav.go("izinView", { id: i.id })}><span class=${"wl-ic " + (i.status === "aktif" ? "emas" : "hijau")}><${Icon} n="door" s=${18} /></span>
           <span class="wl-kt"><b>${i.jenis === "Skorsing" ? "Skorsing" : `Izin ${String(i.jenis).toLowerCase()}`}</b><small>${L.fmtDT(i.keluar)} sampai ${L.fmtDT(i.kembali)}${i.alasan ? " · " + i.alasan : ""}</small></span>
