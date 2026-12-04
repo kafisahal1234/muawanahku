@@ -1988,3 +1988,9 @@ html[data-tema=gelap] .dz-kini{box-shadow:none}
 .tb-catat{max-width:300px;margin:4px 16px 0;text-align:center;font-size:12px;color:#8A978F}
 html[data-tema=gelap] .tb-opsi button{background:#262B28;border-color:#333;color:#AAA}
 html[data-tema=gelap] .tb-opsi button.on{background:#1C3328;border-color:#2C6B48;color:#5FD39A}
+/* v5.41: status akun (pill) tidak lagi meluber 3px di layar profil (Admin) */
+.kv b.kv-pill{flex:none}.kv-card .kv b span{max-width:none} /* aturan '.kv-card .kv span' (label) ikut mengenai span di dalam nilai */
+.row-t .chips .pill{white-space:normal;max-width:100%;text-align:left}
+/* v5.41 keterbacaan: teks kecil di menu Dzikir & Doa lebih kontras (WCAG AA) */
+.dz .qr-row-t small{color:#7A5A2E}.dz-n{color:#5F6E66}.dz-src{color:#6B7A72}.dz-rujuk{color:#66736C}
+html[data-tema=gelap] .dz .qr-row-t small{color:#D9B98A}html[data-tema=gelap] .dz-n,html[data-tema=gelap] .dz-src,html[data-tema=gelap] .dz-rujuk{color:#A9B5AE}

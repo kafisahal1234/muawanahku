@@ -1,5 +1,15 @@
 // Kamus tambahan (v5.0): teks antarmuka hasil pindai kode. "Indonesia": ["English", "العربية" atau "" = tetap Indonesia]
 export const KAMUS2 = {
+"Dzikir & Doa": ["Dhikr & Du'a", "الأذكار والأدعية"],
+"Tasbih Digital": ["Digital Tasbih", "المسبحة الرقمية"],
+"Doa Harian": ["Daily Du'a", "الأدعية اليومية"],
+"Doa Santri": ["Student Du'a", "أدعية الطلاب"],
+"Wirid Setelah Sholat": ["Dhikr after prayer", "الأذكار بعد الصلاة"],
+"Sholawat": ["Salawat", "الصلوات"],
+"Asmaul Husna": ["Asma'ul Husna", "الأسماء الحسنى"],
+"Tandai semua sudah dibaca": ["Mark all as read", "تحديد الكل كمقروء"],
+"Sudah dibaca": ["Read", "تمت القراءة"],
+"Total semua hitungan": ["Total count", "إجمالي العدد"],
 "Story Pondok": ["Pondok Stories", "قصص المعهد"],
 "24 jam terakhir": ["Last 24 hours", "آخر 24 ساعة"],
 "Bagikan foto kegiatan hari ini": ["Share today's activity photo", "شارك صورة نشاط اليوم"],

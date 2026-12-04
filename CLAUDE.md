@@ -30,6 +30,9 @@ PYTHONPATH=test/pwseed python3 test/ig_layar.py        # Kabar gaya IG: komentar
 PYTHONPATH=test/pwseed python3 test/story_layar.py      # Story Pondok di tab Kabar → test/out/story/
 PYTHONPATH=test/pwseed python3 test/v524_layar.py       # Atur menu, lewati tasmi', ceklis rapel → test/out/v524/
 PYTHONPATH=test/pwseed python3 test/quran_layar.py      # menu Al-Qur'an (daftar, mushaf, per ayat, cari) → test/out/quran/
+PYTHONPATH=test/pwseed python3 test/jelajah.py [akun,..] [lebar]  # buka SEMUA menu tiap akun + ketuk tombol di dalamnya: galat JS/konsol, layar meluber (harus "MASALAH 0"; perlu server http dist :8765)
+python3 test/sw_luring.py                               # service worker: app.<hash>.js dari simpanan HP, aplikasi tampil tanpa internet (server :8765)
+PYTHONPATH=test/pwseed python3 tools/toko/tangkap_layar.py   # tangkapan layar toko aplikasi (data contoh) → assets/toko/play & ios
 cd test/aturan && npm install && npm test             # uji firestore.rules di emulator (harus "gagal 0")
 ```
 
@@ -60,6 +63,7 @@ Preact + htm, dibundel esbuild; CSS = `theme.css + skin.css + dark.css + dark_ma
 | `src/biodata.js` | kamus kolom biodata + pembaca impor (tabel/teks berlabel) |
 | `src/pdf.js`, `src/word.js` | PDF (jsPDF) & Word (docx) — rapor, laporan |
 | `firestore.rules` | aturan keamanan (sesi wajib; wali hanya data anaknya) |
+| `src/privasi_isi.js` | teks Kebijakan Privasi (aplikasi + `dist/privasi.html`) |
 
 ## Keputusan yang sudah tetap (jangan diubah tanpa diminta)
 
@@ -141,6 +145,15 @@ Preact + htm, dibundel esbuild; CSS = `theme.css + skin.css + dark.css + dark_ma
 **v5.39 Dzikir diperbaiki** (keputusan pengguna: data v5.38 dari paket npm banyak salah tulis → **dibuang**): isi kini disusun & diperiksa sendiri di `tools/dzikir/doa.py` (lafaz hadits + rujukan per bacaan; Al-Ma'tsurat susunan Hasan Al-Banna, wirid ba'da sholat ala pesantren NU, doa harian, doa santri, sholawat) → `python3 tools/dzikir/siapkan.py` → `aset_dzikir/dzikir.json`. Ayat Al-Qur'an hanya rujukan → teks & terjemah Kemenag, **tanpa latin**. Koleksi: Al-Ma'tsurat (Sugro/Kubro × Pagi/Petang), Wirid Setelah Sholat, Doa Harian, Doa Santri, Asmaul Husna, Sholawat, Tasbih Digital. **Tasbih polos** (tanpa pilihan lafaz, hanya penghitung + target 33/99/100/Bebas). Tombol **terang/gelap** khusus Dzikir di kepala tiap layar (`mq:dzikir.tema`). Kartu bacaan: nomor, judul, ×ulang, Arab, latin, arti, catatan, sumber + tombol hitung.
 
 **v5.40**: Tasbih — tombol **Suara** (bunyi "tik" dibuat langsung lewat Web Audio, nada dua tingkat saat target tercapai) dan **Getar** bisa dihidupkan/dimatikan (`mq:tasbih` {suara, getar}). iPhone tidak mendukung getar dari aplikasi web (muncul catatan kecil).
+
+**v5.41 Dzikir & Doa + aplikasi lebih ringan & siap toko aplikasi**:
+- Menu **"Dzikir & Doa"** (sebelumnya "Dzikir") dengan ikon DUO `doa` (dua telapak tangan menengadah, `src/ikon.js`); menu Beranda yang tersimpan di HP dengan nama lama otomatis diganti (`GANTI_NAMA` di `s_home.js`).
+- **Build**: aplikasi & CSS jadi berkas berhash `dist/app.<hash>.js` / `app.<hash>.css`; `index.html` kecil (±5 KB) dengan `<meta name="mq-build">` (dipakai cek versi baru di `tarik.js`). Aset Al-Qur'an & dzikir dimuat dengan `?v=__ASETV__` (hash isi `aset_quran/` + `aset_dzikir/`). Google Fonts tidak menahan tampilan pertama (`media=print onload`).
+- **Service worker `mk-v11`**: berkas berhash & `?v=` → dari simpanan HP dulu (instan, hemat kuota; versi lama dibuang otomatis); halaman → jaringan dulu, bila > 3,5 detik pakai simpanan; aplikasi terbuka tanpa internet (`test/sw_luring.py`). Manifest `?v=4` — naikkan bila manifest berubah.
+- **Kebijakan Privasi** satu sumber `src/privasi_isi.js` (layar Privasi, lembar di layar masuk, dan halaman publik **`/privasi.html`** untuk Play Console & App Store Connect): data, tujuan, data anak, hak akses, Firebase/Gemini/Fonts, izin kamera/mikrofon/lokasi/notifikasi, masa simpan, hapus akun lewat Admin (#hapus-akun).
+- **Manifest**: deskripsi lengkap, `dir`, `prefer_related_applications:false`, 6 `screenshots` (`assets/toko/play/*.jpg` → `dist/layar/`, data contoh). Berkas verifikasi toko (mis. `assetlinks.json` Google Play) taruh di `aset_toko/.well-known/` → ikut disalin build.
+- **Tanpa akun/mode demo untuk peninjau** (keputusan pengguna: uji coba 2 pekan sudah selesai, akun asli siap; **jangan menaruh data akun di kode**). Akun peninjau toko dibuat Admin di aplikasi, kredensialnya hanya diisi di Play Console/App Store Connect.
+- Perbaikan dari jelajah semua layar: status akun (pil) meluber 3 px di profil (`.kv-card .kv span` ikut mengenai span nilai), pil mapel guru di Data Master dikelompokkan per mapel ("Karakter 7, 8, 9A") dan boleh turun baris; kontras teks kecil menu Dzikir & Doa (WCAG AA). Uji `ig_layar.py` tidak lagi bergantung urutan posting (Jumat).
 
 **Gerak & kinerja (v5.2, target 120 Hz)**: animasi hanya `transform`/`opacity` (jangan animasikan width, background-position, box-shadow terus-menerus); lapis gerak ada di blok "v5.2 Gerak halus" di `polish.css` (tekan membal, lembar naik, bilah isi dengan scaleX, `content-visibility` di daftar panjang, hormati `prefers-reduced-motion`). Listener sentuh di dokumen harus pasif; yang perlu `preventDefault` dipasang hanya saat gestur berlangsung (lihat `tarik.js`, `zoom.js`). Hitungan berat disimpan sementara dengan kunci identitas objek data (`L.hafalan`, indeks di `s_khidmah.js`) — `put()` mengganti objek koleksi sehingga cache otomatis basi. Cek dengan CPU diperlambat 4x: tiap pindah layar < 200 ms.
 

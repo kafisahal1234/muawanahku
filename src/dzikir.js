@@ -1,6 +1,6 @@
 // Dzikir (v5.38) — menu dzikir & doa, tampilan mengikuti gaya menu Al-Qur'an (NU Online).
 // Isi: Al-Ma'tsurat (sugro/kubro, pagi/petang), dzikir pagi-petang, setelah sholat, doa harian, doa santri, doa pilihan,
-// Asmaul Husna, sholawat, dan Tasbih Digital. Data dari dist/dzikir/dzikir.json (disusun tools/dzikir/siapkan.mjs);
+// Asmaul Husna, sholawat, dan Tasbih Digital. Data dari dist/dzikir/dzikir.json (disusun tools/dzikir/siapkan.py);
 // ayat Al-Qur'an memakai teks & terjemah Kemenag yang sama dengan menu Al-Qur'an. Hitungan & tanda "sudah dibaca" disimpan di HP.
 import { useEffect, useState } from "preact/hooks";
 import { html, nav, useApp, Icon, Sheet } from "./ui.js";
@@ -10,7 +10,7 @@ import { pasangHuruf } from "./quran.js";
 
 let _d = null, _j = null;
 const GAGAL = "Data dzikir belum bisa dimuat. Periksa internet lalu buka lagi (setelah sekali terbuka, bisa dibaca tanpa internet).";
-const muat = () => (_d ? Promise.resolve(_d) : (_j = _j || fetch("dzikir/dzikir.json").then(r => { if (!r.ok) throw 0; return r.json(); }).then(d => (_d = d)).catch(() => { _j = null; throw new Error(GAGAL); })));
+const muat = () => (_d ? Promise.resolve(_d) : (_j = _j || fetch("dzikir/dzikir.json?v=" + __ASETV__).then(r => { if (!r.ok) throw 0; return r.json(); }).then(d => (_d = d)).catch(() => { _j = null; throw new Error(GAGAL); })));
 function useDzikir() {
   const [, setV] = useState(0), [err, setErr] = useState("");
   useEffect(() => { let h = true; muat().then(() => h && setV(1)).catch(e => h && setErr(e.message)); return () => { h = false; }; }, []);
@@ -27,7 +27,7 @@ const getar = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e
 const angkaArab = n => String(n).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]);
 
 const cariSet = (d, k, s) => { const ko = d.koleksi.find(x => x.id === k); if (!ko) return null; const sub = s && ko.sub ? ko.sub.find(x => x.id === s) : null; return { ko, sub, isi: sub ? sub.isi : ko.isi || [], kunci: k + (sub ? "/" + sub.id : ""), judul: sub ? `${ko.id === "matsurat" ? "Ma'tsurat" : ko.judul} ${sub.judul.replace(" · ", " ")}` : ko.judul }; };
-const IKON = { sun: ["bintang", "gold"], moon: ["masjid", "indigo"], clock: ["jam", "teal"], hands: ["hati", "coral"], book: ["quran", "emerald"], star: ["bintang", "orange"], sparkle: ["obrolan", "purple"], heart: ["hati", "pink"] };
+const IKON = { sun: ["bintang", "gold"], moon: ["masjid", "indigo"], clock: ["jam", "teal"], hands: ["doa", "coral"], book: ["quran", "emerald"], star: ["bintang", "orange"], sparkle: ["obrolan", "purple"], heart: ["hati", "pink"] };
 // saran waktu: Al-Ma'tsurat pagi (setelah Subuh) / petang (setelah Ashar)
 const saran = () => { const j = new Date().getHours(); return j >= 3 && j < 11 ? ["sugro-pagi", "Pagi"] : j >= 15 && j < 19 ? ["sugro-petang", "Petang"] : null; };
 
@@ -49,7 +49,7 @@ export function Dzikir() {
   const bukaKoleksi = ko => ko.sub ? nav.go("dzikirKoleksi", { k: ko.id }) : nav.go("dzikirBaca", { k: ko.id });
   const jumlah = ko => ko.sub ? ko.sub.reduce((a, s) => a + s.isi.length, 0) : ko.isi.length;
   return html`<div class="qr dz">
-    <${Kepala} judul="Dzikir" />
+    <${Kepala} judul="Dzikir & Doa" />
     ${!d ? html`<${Tunggu} err=${err} />` : html`
       ${w ? html`<button type="button" class="dz-kini" onClick=${() => nav.go("dzikirBaca", { k: "matsurat", s: w[0] })}>
         <span class="dz-kini-t"><small>Waktunya dzikir ${w[1].toLowerCase()}</small><b>Al-Ma'tsurat ${w[1]}</b>

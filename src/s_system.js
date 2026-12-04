@@ -1,3 +1,4 @@
+import { PRIVASI_HTML, PRIVASI_TGL } from "./privasi_isi.js";
 import { TIM_IT } from "./libur.js";
 // Fitur sistem standar Google Play & App Store: kata sandi, hapus akun, privasi, bantuan, tentang, unduhan
 import { useState, useEffect } from "preact/hooks";
@@ -10,7 +11,7 @@ import * as L from "./logic.js";
 import { me, has } from "./common.js";
 
 // Versi aplikasi: naikkan angka belakang untuk pembaruan biasa (v1.5 → v1.6), angka depan untuk perubahan besar (v2.0)
-export const VERSI = "v5.40";
+export const VERSI = "v5.41";
 const BUILD = typeof __BUILD__ !== "undefined" ? __BUILD__ : "";
 // tanggal pembaruan dari kode build (DDMMYY.HHMM) → "27 Nov 2026"; dipakai untuk memastikan aplikasi sudah versi terbaru
 export const TGL_PEMBARUAN = (() => { const m = /^(\d{2})(\d{2})(\d{2})\.(\d{2})(\d{2})$/.exec(BUILD); if (!m) return ""; const bl = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"][+m[2] - 1]; return `${+m[1]} ${bl} 20${m[3]}, ${m[4]}.${m[5]}`; })();
@@ -112,20 +113,8 @@ export function AdminHapusAkun() {
 
 // ---------- informasi ----------
 export function Privasi() {
-  return html`<${SubHeader} title="Kebijakan Privasi" sub="Berlaku sejak 20 November 2026" />
-    <div class="wrap"><${Card}><div class="prose">
-      <p>MuawanahQu adalah aplikasi internal Pondok Tahfidz Modern Kampung Qur'an Al Muawanah untuk mencatat kegiatan belajar santri. Aplikasi ini hanya dipakai pengurus, guru, dan wali santri yang diberi akun oleh pondok.</p>
-      <h4>Data yang dikumpulkan</h4><ul><li>Data akun: nama, username, dan peran.</li><li>Data santri: nama, kelas, asrama, dan halaqah.</li>
-      <li>Catatan pendidikan: hafalan, absensi, nilai, mutaba'ah, perizinan, dan pelanggaran, termasuk foto bukti dan tanda tangan pada BAP.</li><li>Tanda tangan Mudir, Wadir, dan wali asrama yang mereka simpan sendiri, khusus untuk dicetak pada surat, rapor, dan rekap resmi pondok.</li></ul>
-      <h4>Tujuan</h4><p>Data dipakai hanya untuk administrasi pendidikan dan pembinaan santri: rekap, rapor, dan informasi kepada wali. Data tidak dipakai untuk iklan, tidak dijual, dan tidak dibagikan kepada pihak luar.</p>
-      <h4>Data anak</h4><p>Sebagian besar santri berusia di bawah 18 tahun. Datanya dikelola pondok sebagai lembaga pendidikan, dengan sepengetahuan wali. Santri tidak memiliki akun sendiri.</p>
-      <h4>Siapa yang bisa melihat</h4><ul><li>Wali santri hanya melihat data anaknya sendiri.</li><li>Guru tahfidz dan wali asrama hanya melihat santri halaqah dan asramanya. Guru mapel hanya melihat kelas yang diajar.</li>
-      <li>Wadir melihat bidangnya, Wadir Kesantrian hanya pondoknya. Mudir melihat semua.</li><li>Admin mengelola data master tanpa melihat rekap dan nilai.</li></ul>
-      <h4>Izin perangkat</h4><p>Aplikasi hanya meminta akses kamera atau galeri saat Anda mengunggah foto (bukti, profil, tanda tangan, atau lampiran Asisten AI), dan mikrofon hanya saat Anda menekan tombol bicara di Asisten AI. Tidak ada akses lokasi atau kontak.</p>
-      <h4>Keamanan dan penyimpanan</h4><p>Setiap akun dilindungi kata sandi dan dibatasi sesuai perannya. Kata sandi yang diubah disimpan dalam bentuk acak (hash), bukan teks asli. Data disimpan selama santri belajar di pondok dan sesuai ketentuan arsip pondok.</p>
-      <h4>Hak Anda</h4><ul><li>Melihat data sesuai peran Anda.</li><li>Meminta perbaikan data melalui Admin pondok.</li><li>Akun dibuat dan dihapus oleh Admin pondok. Akun wali otomatis terhapus saat data santri dihapus. Untuk penghapusan akun atau data, hubungi Admin pondok.</li></ul>
-      <h4>Kontak</h4><p>Pertanyaan tentang privasi dapat disampaikan kepada Tim IT Pondok melalui WhatsApp di menu Akun → Bantuan, atau langsung ke kantor pondok.</p>
-      <p class="small">Draf kebijakan ini perlu ditinjau pondok sebelum aplikasi diterbitkan.</p></div></${Card}></div>`;
+  return html`<${SubHeader} title="Kebijakan Privasi" sub=${"Berlaku sejak " + PRIVASI_TGL} />
+    <div class="wrap"><${Card}><div class="prose" dangerouslySetInnerHTML=${{ __html: PRIVASI_HTML }}></div></${Card}></div>`;
 }
 
 const FAQ = [

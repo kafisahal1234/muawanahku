@@ -14,13 +14,13 @@ const GAGAL = "Data Al-Qur'an belum bisa dimuat. Periksa internet lalu buka lagi
 const ambil = u => fetch(u).catch(() => { throw new Error(GAGAL); }).then(r => { if (!r.ok) throw new Error(GAGAL); return r.json(); });
 function muatArab() {
   if (_data) return Promise.resolve(_data);
-  return (_janji = _janji || ambil("quran/arab.json").then(d => {
+  return (_janji = _janji || ambil("quran/arab.json?v=" + __ASETV__).then(d => {
     const hal = Array.from({ length: 605 }, () => []); // hal[p] = [[surah, ayat], ...]
     d.h.forEach((l, s) => l.forEach((p, a) => hal[p].push([s + 1, a + 1])));
-    _data = { a: d.a, h: d.h, hal, baris: null }; return ambil("quran/baris.json").then(b => { _data.baris = b; }, () => { }).then(() => _data);
+    _data = { a: d.a, h: d.h, hal, baris: null }; return ambil("quran/baris.json?v=" + __ASETV__).then(b => { _data.baris = b; }, () => { }).then(() => _data);
   }).catch(e => { _janji = null; throw e; }));
 }
-const muatTerjemah = () => (_terj ? Promise.resolve(_terj) : (_janjiT = _janjiT || ambil("quran/terjemah.json").then(t => (_terj = t)).catch(e => { _janjiT = null; throw e; })));
+const muatTerjemah = () => (_terj ? Promise.resolve(_terj) : (_janjiT = _janjiT || ambil("quran/terjemah.json?v=" + __ASETV__).then(t => (_terj = t)).catch(e => { _janjiT = null; throw e; })));
 function useQuran(terjemah) {
   const [, setV] = useState(0), [err, setErr] = useState("");
   useEffect(() => { let hidup = true; Promise.all([muatArab(), terjemah ? muatTerjemah() : 0]).then(() => hidup && setV(v => v + 1)).catch(e => hidup && setErr(e.message)); return () => { hidup = false; }; }, [terjemah]);
@@ -29,7 +29,7 @@ function useQuran(terjemah) {
 export function pasangHuruf() {
   if (document.getElementById("mq-lpmq")) return;
   const st = document.createElement("style"); st.id = "mq-lpmq";
-  st.textContent = '@font-face{font-family:"LPMQ";src:url("quran/lpmq.woff2") format("woff2");font-display:swap}';
+  st.textContent = '@font-face{font-family:"LPMQ";src:url("quran/lpmq.woff2?v=' + __ASETV__ + '") format("woff2");font-display:swap}';
   document.head.appendChild(st);
 }
 export const juzDari = (s, a) => { let j = 1; JUZ.forEach(([js, ja], i) => { if (s > js || (s === js && a >= ja)) j = i + 1; }); return j; };

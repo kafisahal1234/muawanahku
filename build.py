@@ -1,6 +1,10 @@
-import subprocess, sys, datetime
+import subprocess, sys, datetime, hashlib, glob
 BUILD = (datetime.datetime.utcnow() + datetime.timedelta(hours=7)).strftime("%d%m%y.%H%M")
-r = subprocess.run(["npx", "esbuild", "src/main.js", "--bundle", "--format=iife", "--minify", "--target=es2019", "--define:__BUILD__=\"" + BUILD + "\"", "--outfile=dist/app.js"], capture_output=True, text=True)
+# versi aset (Al-Qur'an, dzikir): berubah hanya bila isi berkasnya berubah → HP cukup mengunduh sekali
+_hv = hashlib.sha1()
+for _f in sorted(glob.glob("aset_quran/*") + glob.glob("aset_dzikir/*")): _hv.update(open(_f, "rb").read())
+ASETV = _hv.hexdigest()[:10]
+r = subprocess.run(["npx", "esbuild", "src/main.js", "--bundle", "--format=iife", "--minify", "--target=es2019", "--define:__BUILD__=\"" + BUILD + "\"", "--define:__ASETV__=\"" + ASETV + "\"", "--outfile=dist/app.js"], capture_output=True, text=True)
 print(r.stdout, r.stderr)
 if r.returncode: sys.exit(1)
 # pustaka pembaca dokumen (dimuat hanya saat dibutuhkan)
@@ -24,7 +28,14 @@ try:  # Mode Gelap: dibuat ulang otomatis bila tinycss2 tersedia; bila tidak, pa
     import subprocess, sys; subprocess.run([sys.executable, "tools/buat_gelap.py"], check=True, capture_output=True)
 except Exception: pass
 css = open("src/theme.css").read() + open("src/skin.css").read() + open("src/dark.css").read() + open("src/dark_manual.css").read() + open("src/polish.css").read() + open("src/sholat.css").read() + open("src/poles.css").read()
-js = open("dist/app.js").read().replace("</script", "<\\/script")
+# v5.41: aplikasi & tampilan jadi berkas terpisah bernama hash (app.<hash>.js / app.<hash>.css). index.html jadi kecil (±5 KB),
+# berkas berhash disimpan permanen di HP oleh service worker → buka aplikasi tidak mengunduh ulang 2 MB setiap kali.
+for _old in glob.glob("dist/app.*.js") + glob.glob("dist/app.*.css"): os.remove(_old)
+_js = open("dist/app.js", "rb").read(); JSH = hashlib.sha1(_js).hexdigest()[:10]
+open(f"dist/app.{JSH}.js", "wb").write(_js)
+_css = css.encode(); CSSH = hashlib.sha1(_css).hexdigest()[:10]
+open(f"dist/app.{CSSH}.css", "wb").write(_css)
+os.remove("dist/app.js")
 # ikon aplikasi (PWA) dari logo
 import base64, io, json, re
 from PIL import Image
@@ -35,7 +46,13 @@ def ikon(n, pad, nama):
     bg.convert("RGB").save(f"dist/{nama}")
 for n in (180, 192, 512): ikon(n, 0, f"icon-{n}.png")
 ikon(512, 0.11, "icon-maskable-512.png")  # Android memotong ikon jadi lingkaran: logo diberi ruang aman
-json.dump({"name": "MuawanahQu", "short_name": "MuawanahQu", "description": "Aplikasi Pondok Tahfidz Modern Kampung Qur'an Al Muawanah", "lang": "id",
+# tangkapan layar (data contoh fiktif) untuk tampilan pasang aplikasi & toko aplikasi — dibuat tools/toko/tangkap_layar.py
+os.makedirs("dist/layar", exist_ok=True)
+LAYAR = sorted(f for f in os.listdir("assets/toko/play") if f.endswith(".jpg")) if os.path.isdir("assets/toko/play") else []
+for _f in LAYAR: shutil.copy("assets/toko/play/" + _f, "dist/layar/" + _f)
+NAMA_LAYAR = {"1_beranda": "Beranda ustadz: jadwal sholat & menu", "2_quran": "Al-Qur'an Mushaf Standar Indonesia", "3_dzikir": "Dzikir & Doa", "4_matsurat": "Al-Ma'tsurat dengan penghitung", "5_kabar": "Kabar Pondok", "6_wali": "Beranda wali santri"}
+json.dump({"name": "MuawanahQu", "short_name": "MuawanahQu", "description": "Aplikasi resmi Pondok Tahfidz Modern Kampung Qur'an Al Muawanah: hafalan & tahfidz, absensi, mutaba'ah, rapor, kabar pondok, Al-Qur'an, dzikir & doa, untuk ustadz dan wali santri.", "lang": "id", "dir": "ltr",
+    "prefer_related_applications": False, "screenshots": [{"src": "layar/" + f, "sizes": "1080x1920", "type": "image/jpeg", "form_factor": "narrow", "label": NAMA_LAYAR.get(f[:-4], "MuawanahQu")} for f in LAYAR],
     "start_url": "./", "scope": "./", "display": "standalone", "orientation": "portrait", "background_color": "#0B5D3B", "theme_color": "#0B5D3B",
     "display_override": ["standalone"], "launch_handler": {"client_mode": ["navigate-existing", "auto"]}, "categories": ["education", "productivity"],
     "shortcuts": [{"name": n, "short_name": n, "url": "./#buka=" + __import__("urllib.parse").parse.quote(json.dumps({"s": s})), "icons": [{"src": "icon-192.png?v=3", "sizes": "192x192"}]}
@@ -49,9 +66,16 @@ _d.polygon([(48, 30), (14, 20), (14, 72), (48, 82)], fill=(255, 255, 255, 255));
 _d.line([(48, 30), (48, 82)], fill=(0, 0, 0, 0), width=4); _d.ellipse((41, 6, 55, 20), fill=(255, 255, 255, 255))
 _b.save("dist/badge-96.png")
 open("dist/sw.js", "w").write("""// Service worker: utamakan jaringan (selalu versi terbaru), cadangan cache saat offline
-const C = "mk-v10", FB = "mk-firebase-v1";
+const C = "mk-v11", FB = "mk-firebase-v1";
 self.addEventListener("install", e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(["./", "./index.html", "./icon-192.png"]))); });
-self.addEventListener("activate", e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C && k !== FB).map(k => caches.delete(k)))).then(() => self.clients.claim())));
+self.addEventListener("activate", e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C && k !== FB && k !== "mk-lencana").map(k => caches.delete(k)))).then(() => self.clients.claim())));
+// v5.41: berkas berhash (app.<hash>.js/css) & aset bertanda ?v= tidak pernah berubah isinya → ambil dari HP dulu (instan, hemat kuota).
+// Halaman (index.html, ±5 KB) tetap dari jaringan dulu agar selalu versi terbaru, tapi bila sinyal lambat (> 3,5 detik) pakai simpanan HP.
+const TETAP = /\/app\.[0-9a-f]{10}\.(js|css)$/;
+function simpan(req, res) { if (!res || !res.ok || res.type === "opaque") return res; const k = res.clone(); caches.open(C).then(async c => {
+  await c.put(req, k);
+  const u = new URL(req.url); if (TETAP.test(u.pathname)) { const ext = u.pathname.split(".").pop(); (await c.keys()).forEach(r => { const p = new URL(r.url).pathname; if (TETAP.test(p) && p.endsWith("." + ext) && p !== u.pathname) c.delete(r); }); }
+}); return res; }
 self.addEventListener("fetch", e => {
   const u = new URL(e.request.url);
   // pustaka Firebase versi tetap (berkas tidak pernah berubah): ambil dari HP dulu, jaringan bila belum ada
@@ -59,8 +83,20 @@ self.addEventListener("fetch", e => {
     e.respondWith(caches.open(FB).then(c => c.match(e.request).then(hit => hit || fetch(e.request).then(r => { if (r.ok) c.put(e.request, r.clone()); return r; })))); return;
   }
   if (e.request.method !== "GET" || u.origin !== location.origin) return;
-  const nav = e.request.mode === "navigate" || /\/(index\.html)?$/.test(new URL(e.request.url).pathname);
-  e.respondWith(fetch(nav ? new Request(e.request, { cache: "no-store" }) : e.request).then(r => { const k = r.clone(); caches.open(C).then(c => c.put(e.request, k)); return r; }).catch(() => caches.match(e.request).then(r => r || caches.match("./index.html"))));
+  if (u.searchParams.has("cek") || u.searchParams.has("jam")) return; // cek versi & jam server: selalu jaringan
+  if (TETAP.test(u.pathname) || u.searchParams.has("v")) {
+    e.respondWith(caches.match(e.request).then(hit => hit || fetch(e.request).then(r => simpan(e.request, r)))); return;
+  }
+  const nav = e.request.mode === "navigate" || /\/(index\.html)?$/.test(u.pathname);
+  if (nav) {
+    e.respondWith(new Promise(selesai => {
+      let beres = false; const pakai = r => { if (!beres && r) { beres = true; selesai(r); } };
+      const jaringan = fetch(new Request(e.request, { cache: "no-store" })).then(r => simpan(e.request, r));
+      jaringan.then(pakai, () => caches.match(e.request).then(r => r || caches.match("./index.html")).then(r => pakai(r || Response.error())));
+      setTimeout(() => caches.match(e.request).then(r => r || caches.match("./index.html")).then(pakai), 3500);
+    })); return;
+  }
+  e.respondWith(fetch(e.request).then(r => simpan(e.request, r)).catch(() => caches.match(e.request).then(r => r || caches.match("./index.html"))));
 });
 // Notifikasi (FCM web push): tampilkan, lalu buka layar yang dituju saat diketuk
 // lencana angka di ikon aplikasi: dihitung di sini saat notifikasi datang, disetel ulang oleh aplikasi saat dibuka
@@ -97,10 +133,24 @@ html = f"""<!DOCTYPE html>
 <meta name="color-scheme" content="light"><meta name="theme-color" content="#0B5D3B">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="MuawanahQu">
 <meta name="format-detection" content="telephone=no"><meta name="description" content="Aplikasi Pondok Tahfidz Modern Kampung Qur'an Al Muawanah">
-<link rel="manifest" href="manifest.webmanifest?v=3"><link rel="icon" type="image/png" href="icon-192.png?v=3"><link rel="apple-touch-icon" sizes="180x180" href="icon-180.png?v=3"><link rel="apple-touch-icon-precomposed" href="icon-180.png?v=3"><link rel="shortcut icon" href="icon-192.png?v=3">
-<title>MuawanahQu</title>
+<link rel="manifest" href="manifest.webmanifest?v=4"><link rel="icon" type="image/png" href="icon-192.png?v=3"><link rel="apple-touch-icon" sizes="180x180" href="icon-180.png?v=3"><link rel="apple-touch-icon-precomposed" href="icon-180.png?v=3"><link rel="shortcut icon" href="icon-192.png?v=3">
+<title>MuawanahQu</title><meta name="mq-build" content="{BUILD}">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&family=Noto+Sans+Arabic:wght@400;500;600;700&family=Montserrat:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
-<style>{css}</style></head><body><div id="root"></div><script>{js}</script></body></html>"""
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&family=Noto+Sans+Arabic:wght@400;500;600;700&family=Montserrat:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="app.{CSSH}.css"></head><body><div id="root"></div><script src="app.{JSH}.js"></script></body></html>"""
 open("dist/index.html", "w").write(html)
+# Halaman publik Kebijakan Privasi (alamat ini diisi di Google Play Console & App Store Connect): https://<domain>/privasi.html
+_pv = json.loads(subprocess.run(["node", "--input-type=module", "-e", "import('./src/privasi_isi.js').then(m => console.log(JSON.stringify([m.PRIVASI_HTML, m.PRIVASI_TGL])))"], capture_output=True, text=True, check=True).stdout)
+open("dist/privasi.html", "w").write(f"""<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kebijakan Privasi — MuawanahQu</title><meta name="description" content="Kebijakan Privasi aplikasi MuawanahQu, Pondok Tahfidz Modern Kampung Qur'an Al Muawanah">
+<link rel="icon" href="icon-192.png?v=3"><style>body{{margin:0;background:#F3F6F4;color:#1B2620;font:16px/1.65 -apple-system,Segoe UI,Roboto,Inter,sans-serif}}
+header{{background:#0B5D3B;color:#fff;padding:28px 20px 22px}}header div,main{{max-width:760px;margin:0 auto}}header img{{width:56px;height:56px;border-radius:14px;background:#fff;vertical-align:middle;margin-right:12px}}
+header h1{{display:inline-block;vertical-align:middle;margin:0;font-size:24px}}header p{{margin:10px 0 0;opacity:.85;font-size:14px}}
+main{{background:#fff;padding:8px 22px 28px;border-radius:0 0 18px 18px;box-shadow:0 8px 24px -16px rgba(0,0,0,.25)}}h4{{margin:26px 0 6px;font-size:17px;color:#0B5D3B}}ul{{padding-left:20px}}li{{margin:4px 0}}a{{color:#0B5D3B}}
+footer{{max-width:760px;margin:18px auto 40px;padding:0 20px;font-size:13px;color:#66736C}}</style></head>
+<body><header><div><img src="icon-192.png?v=3" alt=""><h1>Kebijakan Privasi MuawanahQu</h1><p>Pondok Tahfidz Modern Kampung Qur'an Al Muawanah · berlaku sejak {_pv[1]}</p></div></header>
+<main>{_pv[0]}</main><footer>© Pondok Tahfidz Modern Kampung Qur'an Al Muawanah · <a href="./">Buka aplikasi MuawanahQu</a></footer></body></html>""")
+# berkas verifikasi toko aplikasi (Digital Asset Links untuk Google Play / TWA, dsb.): taruh di aset_toko/.well-known/
+if os.path.isdir("aset_toko/.well-known"): shutil.copytree("aset_toko/.well-known", "dist/.well-known", dirs_exist_ok=True)
+
 print("ok", len(html) // 1024, "KB")

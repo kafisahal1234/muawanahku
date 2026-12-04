@@ -9,6 +9,8 @@ import { siapkanFoto } from "./potong.js";
 import { AiBtn, useAIRun } from "./s_ai.js";
 import { tanyaAI, SISTEM_DASAR } from "./ai.js";
 
+// "Karakter 7, Karakter 8, Karakter 9A" → ["Karakter 7, 8, 9A"] (satu pil per mapel, tidak memanjang ke samping)
+const ringkasAjar = ajar => { const g = {}; ajar.forEach(([m, k]) => { const n = L.mapelById(m).nama.replace("Pendidikan ", "").replace("Bahasa ", "B. "); (g[n] = g[n] || []).push(k); }); return Object.entries(g).map(([n, k]) => `${n} ${k.join(", ")}`); };
 export function DataMaster() {
   useApp();
   const ss = L.santriList();
@@ -121,7 +123,7 @@ export function AkunAdmin() {
       return html`<div class="row" style="align-items:flex-start;${del0 ? "opacity:.55" : ""}"><button class="row-t" style="text-align:left;display:flex;gap:12px;align-items:flex-start;min-height:44px" onClick=${() => !del0 && setEd({ ...s, asrama: a ? a.id : "" })}>
         <span class="av">${L.initials((s.pendek || s.nama).replace(/^Ust(dzh)?\.\s*/, ""))}</span><span style="min-width:0;flex:1"><b style="display:block;font-size:15px">${s.nama}</b>
         <small style="display:block;font-size:13px;color:var(--mut)">username <b style="display:inline">${s.username}</b>${del0 ? " · akun dihapus" : ""}${a ? ` · asrama ${a.nama}` : ""}</small>
-        <span class="chips" style="margin-top:6px">${s.roles.map(r => html`<${Pill} t=${L.ROLE_LABEL[r] + (r === "wadir_kesantrian" ? " " + s.pondok : r === "mudir" ? (s.mudirPondok ? " Pondok " + s.mudirPondok : " (umum)") : "")} tone="blue" />`)}${s.ajar.length ? html`<${Pill} t=${s.ajar.map(([m, k]) => `${L.mapelById(m).nama.replace("Pendidikan ", "").replace("Bahasa ", "B. ")} ${k}`).join(", ")} tone="muted" />` : null}</span></span></button>
+        <span class="chips" style="margin-top:6px">${s.roles.map(r => html`<${Pill} t=${L.ROLE_LABEL[r] + (r === "wadir_kesantrian" ? " " + s.pondok : r === "mudir" ? (s.mudirPondok ? " Pondok " + s.mudirPondok : " (umum)") : "")} tone="blue" />`)}${s.ajar.length ? ringkasAjar(s.ajar).map(t => html`<${Pill} t=${t} tone="muted" />`) : null}</span></span></button>
       ${saya ? null : del0 ? html`<button class="link" onClick=${() => pulihkan(s)}>Pulihkan</button>` : html`<button class="icon-btn" aria-label=${"Hapus akun " + s.username} onClick=${() => setAsk(s)}><${Icon} n="trash" s=${20} c="#B3261E" /></button>`}</div>`; })}</div></${Card}>`)}</div>
     <${Card} title="Akun wali santri"><p class="small" style="margin:0">Setiap santri punya satu akun wali. Wali masuk dengan satu kotak <b>kode akses</b>: nama panggilan santri + tanggal lahir (tanggal, bulan, tahun), contoh <b>fulan010112</b> (Fulan, lahir 1 Januari 2012). Kode dibuat otomatis, huruf kecil semua. Tanggal lahir diisi di Data Santri. Akun wali otomatis terhapus saat santri dihapus dari Data Santri.</p>
       <div class="mt8"><${Btn} kind="ghost" icon="users" onClick=${() => nav.go("santriAdmin")}>Buka Data Santri</${Btn}></div></${Card}>

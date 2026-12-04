@@ -56,7 +56,7 @@ async function segarkan() {
   try {
     if (navigator.onLine && /^https?:$/.test(location.protocol) && BUILD) {
       const r = await fetch("./index.html?cek=" + Date.now(), { cache: "no-store" });
-      if (r.ok && !(await r.text()).includes(BUILD)) { location.reload(); return; }   // ada versi aplikasi baru
+      if (r.ok && !(await r.text()).includes(BUILD)) { location.reload(); return; }   // ada versi aplikasi baru (index.html memuat <meta name="mq-build">)
     }
   } catch (e) { }
   try { if (S.terputus) await sambungUlang(); } catch (e) { }
