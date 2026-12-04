@@ -150,7 +150,7 @@ export function Tasbih() {
   const bisaGetar = typeof navigator !== "undefined" && "vibrate" in navigator;
   const putaran = t.t ? Math.floor(t.n / t.t) : 0, sisa = t.t ? t.n % t.t : t.n;
   return html`<div class="qr dz tb">
-    <${Kepala} judul="Tasbih Digital" kanan=${html`<button type="button" class="qr-ib" aria-label="Ulang dari nol" onClick=${() => simpan({ n: 0 })}><${Icon} n="repeat" s=${22} /></button>`} />
+    <${Kepala} judul="Tasbih Digital" kanan=${html`<button type="button" class="qr-ib" aria-label="Ulang dari nol" onClick=${() => simpan({ n: 0, total: 0 })}><${Icon} n="repeat" s=${22} /></button>`} />
     <div class="tb-isi">
       <button type="button" class="tb-bulat" key=${pop} onClick=${ketuk} aria-label="Hitung"><b>${t.t ? sisa : t.n}</b><small>${t.t ? `dari ${t.t}` : "ketuk untuk menghitung"}</small></button>
       <p class="tb-put">${t.t && putaran ? `Putaran ke-${putaran + 1} · ${t.n} kali` : t.n ? `${t.n} kali` : "Ketuk lingkaran untuk menghitung"}</p>

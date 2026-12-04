@@ -44,6 +44,16 @@ export const DUO = {
   doa: [["a", "M12 19.5V9A.875.875 0 0 0 10.25 9V7a.95.95 0 0 0-1.9 0v-.8a.975.975 0 0 0-1.95 0V7a.95.95 0 0 0-1.9 0v5.4c-.7-1.1-1.7-2.1-2.4-1.6-.6.5.1 2.6 1.3 4.4 1 1.4 2 2.6 2.6 4.3zM12 19.5V9a.875.875 0 0 1 1.75 0V7a.95.95 0 0 1 1.9 0v-.8a.975.975 0 0 1 1.95 0V7a.95.95 0 0 1 1.9 0v5.4c.7-1.1 1.7-2.1 2.4-1.6.6.5-.1 2.6-1.3 4.4-1 1.4-2 2.6-2.6 4.3z"],
     ["b", "M6 19.3h6V23H6.6zM18 19.3h-6V23h5.4z"], ["w", "M12 11.6v7.2"],
     ["g", "M12 .9l.6 1.2 1.3.2-1 .9.25 1.3-1.15-.65-1.15.65.25-1.3-1-.9 1.3-.2z"]],
+  // v5.43 ikon ilustrasi berwarna tetap (gaya NU Online): kunci "#warna" = isi, "~#warna" = garis (lebar = elemen ke-3)
+  quranI: [["~#8B5E3C", "M7.2 23l9.6-6.2M16.8 23l-9.6-6.2", 1.7], ["#3E9C8A", "M2 8.6c0-.8.5-1.1 1.2-1L12 9l8.8-1.4c.7-.1 1.2.2 1.2 1v9.6L12 19.8l-10-1.6z"],
+    ["#F7E6C4", "M3.2 6.6C6 6 9.5 6.6 11.6 8.2V18C9.5 16.6 6 16.2 3.2 16.7zM20.8 6.6C18 6 14.5 6.6 12.4 8.2V18c2.1-1.4 5.6-1.8 8.4-1.3z"],
+    ["~#9A8F7E", "M5 9.3c1.7-.3 3.5 0 5 .8M5 11.5c1.7-.3 3.5 0 5 .8M5 13.7c1.7-.3 3.5 0 5 .8M19 9.3c-1.7-.3-3.5 0-5 .8M19 11.5c-1.7-.3-3.5 0-5 .8M19 13.7c-1.7-.3-3.5 0-5 .8", .9],
+    ["#E05252", "M11.6 8.2h.8V19.6h-.8z"]],
+  doaI: [["#F6D7B0", "M12 19.5V9A.875.875 0 0 0 10.25 9V7a.95.95 0 0 0-1.9 0v-.8a.975.975 0 0 0-1.95 0V7a.95.95 0 0 0-1.9 0v5.4c-.7-1.1-1.7-2.1-2.4-1.6-.6.5.1 2.6 1.3 4.4 1 1.4 2 2.6 2.6 4.3zM12 19.5V9a.875.875 0 0 1 1.75 0V7a.95.95 0 0 1 1.9 0v-.8a.975.975 0 0 1 1.95 0V7a.95.95 0 0 1 1.9 0v5.4c.7-1.1 1.7-2.1 2.4-1.6.6.5-.1 2.6-1.3 4.4-1 1.4-2 2.6-2.6 4.3z"],
+    ["~#D9A473", "M10.25 9v2.6M8.35 7v3.4M6.45 7v3.4M13.75 9v2.6M15.65 7v3.4M17.55 7v3.4M12 11.2v7.8", .75], ["#3E9C8A", "M5.8 19.2H12V22.6H6.5zM18.2 19.2H12v3.4h5.5z"], ["#2F7E6F", "M5.9 19.2H12v1H6.1zM18.1 19.2H12v1h5.9z"]],
+  jamI: [["#3E9C8A", C(12, 12, 10.6)], ["#FFFFFF", C(12, 12, 8.4)], ["~#2E3A44", "M12 4.7v1.7M19.3 12h-1.7M12 19.3v-1.7M4.7 12h1.7", 1.3],
+    ["~#9AA5AE", "M15.6 5.7l-.4.7M18.3 8.4l-.7.4M18.3 15.6l-.7-.4M15.6 18.3l-.4-.7M8.4 18.3l.4-.7M5.7 15.6l.7-.4M5.7 8.4l.7.4M8.4 5.7l.4.7", .8],
+    ["~#24344D", "M12 12V7.6M12 12h3.4", 1.6], ["~#E05252", "M12 12l-3.2 2.4", .9], ["#24344D", C(12, 12, 1.05)]],
   hati: [["a", "M12 20.5s-8.5-5.2-8.5-11A4.8 4.8 0 0 1 12 6.6a4.8 4.8 0 0 1 8.5 2.9c0 5.8-8.5 11-8.5 11z"], ["w", "M7.3 9.6a2.2 2.2 0 0 1 2-1.8"]],
   rumah: [["a", "M3.5 10.6L12 3.5l8.5 7.1V20a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 20z"], ["b", "M9.5 21.5v-6a2.5 2.5 0 0 1 5 0v6z"]],
   tas: [["a", "M3 8.5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"], ["s", "M9 6.5V5a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 5v1.5"], ["b", "M3 12.5h18v1.6H3z"], ["g", "M10.5 12h3v3h-3z"]],
@@ -62,9 +72,11 @@ export const WARNA = { emerald: ["#2DB673", "#0C7547", "#E5F5EC"], green: ["#36B
 export function Ikon({ n, warna = "emerald", s = 32 }) {
   const [a, b] = WARNA[warna] || WARNA.emerald, L = DUO[PETA[n] || n];
   if (!L) return null;
-  return html`<svg width=${s} height=${s} viewBox="0 0 24 24" aria-hidden="true">${L.map(([k, d]) => k === "w" ? html`<path d=${d} fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />`
+  return html`<svg width=${s} height=${s} viewBox="0 0 24 24" aria-hidden="true">${L.map(([k, d, w]) => k === "w" ? html`<path d=${d} fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />`
     : k === "s" ? html`<path d=${d} fill="none" stroke=${b} stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />`
     : k === "gs" ? html`<path d=${d} fill="none" stroke="#F2B12B" stroke-width="1.9" stroke-linecap="round" />`
+    : k[0] === "~" ? html`<path d=${d} fill="none" stroke=${k.slice(1)} stroke-width=${w || 1} stroke-linecap="round" stroke-linejoin="round" />`
+    : k[0] === "#" ? html`<path d=${d} fill=${k} />`
     : html`<path d=${d} fill=${k === "a" ? a : k === "b" ? b : "#F6B92E"} />`)}</svg>`;
 }
 export const adaIkon = n => !!DUO[PETA[n] || n];

@@ -260,6 +260,8 @@ function Halaman({ p, onAyat }) {
 }
 const _lebar = new Map(); // p -> lebar alami tiap baris pada 20px (diukur sekali, setelah huruf LPMQ termuat)
 const hurufSiap = () => { try { return !document.fonts || document.fonts.check('20px "LPMQ"'); } catch (e) { return true; } };
+// baris terakhir sebuah surah (diikuti kepala surah berikutnya, atau berakhir di ayat terakhir surah) → rata tengah
+const tutupSurah = (B, i) => { const l = B[i], n = B[i + 1]; if (n && n[0] === "s") return true; const [s, a, , g1] = l[l.length - 1] || []; return !!s && a === SURAH[s - 1][3] && g1 >= kelompok(s, a).length; };
 function Halaman15({ p, onAyat }) {
   const ref = useRef(null), B = _data.baris[p], tengah = p <= 2;
   useEffect(() => {
@@ -275,8 +277,13 @@ function Halaman15({ p, onAyat }) {
       const urut = [...lebar].sort((x, y) => x - y), maks = Math.max(1, urut[urut.length - 1] || 1), acuan = Math.max(urut[Math.floor((urut.length - 1) * .8)] || maks, maks * .86);
       const tinggi = H / (tengah ? 11 : B.length), f = Math.min(20 * W / acuan, tinggi / 1.62, 40);
       el.style.setProperty("--qr-fs", f.toFixed(2) + "px"); el.style.setProperty("--qr-lh", tinggi.toFixed(2) + "px");
-      // baris pendek (penutup surah / halaman 1-2) rata tengah, bukan direnggangkan; baris terlalu panjang diperkecil sendiri
-      baris().forEach((b, i) => { const w = lebar[i] * f / 20; b.classList.toggle("pendek", tengah || w < W * .78); b.style.fontSize = w > W ? (f * W / w).toFixed(2) + "px" : ""; });
+      // v5.43 (seperti NU Online): SEMUA baris rata kanan-kiri penuh; hanya baris penutup surah & halaman 1–2 yang rata tengah.
+      // Tiap baris disetel ukurannya sendiri agar mengisi lebar (naik ≤8%, turun seperlunya) → jarak antarkata rata, tidak bolong/menumpuk.
+      const fMaks = Math.min(f * 1.08, tinggi / 1.55);
+      baris().forEach((b, i) => { const w = lebar[i] * f / 20, tutup = tengah || b.classList.contains("tutup");
+        b.classList.toggle("pendek", tutup);
+        const fi = w > W ? f * W / w : tutup ? f : Math.min(fMaks, f * W / w);
+        b.style.fontSize = Math.abs(fi - f) > .05 ? fi.toFixed(2) + "px" : ""; });
       el.classList.add("siap");
     };
     pas();
@@ -287,7 +294,7 @@ function Halaman15({ p, onAyat }) {
   return html`<div class=${"qr-hal-isi qr-15" + (tengah ? " tengah" : "")} dir="rtl" ref=${ref}>
     <div class="qr-15-isi">${B.map((l, i) => l[0] === "s" ? html`<div class="qr-br kepala" key=${i}><div class="qr-banner" dir="ltr"><span>${SURAH[l[1] - 1][4]}</span><b>${"سُورَةُ " + SURAH[l[1] - 1][1]}</b><span>${SURAH[l[1] - 1][3]} Ayat</span></div></div>`
       : l[0] === "b" ? html`<div class="qr-br basmalah" key=${i}>${BASMALAH}</div>`
-      : html`<div class="qr-br teks" key=${i}>${l.map(([s, a, g0, g1]) => { const g = kelompok(s, a), on = () => onAyat([s, a]);
+      : html`<div class=${"qr-br teks" + (tutupSurah(B, i) ? " tutup" : "")} key=${i}>${l.map(([s, a, g0, g1]) => { const g = kelompok(s, a), on = () => onAyat([s, a]);
           return [g.slice(g0, g1).map((w, j) => html`<span class="qr-k" key=${s + ":" + a + ":" + (g0 + j)} onClick=${on}>${w}</span>`), g1 >= g.length ? html`<${AkhirAyat} n=${a} />` : null]; })}</div>`)}</div>
     <p class="qr-nohal15">${p}</p></div>`;
 }
