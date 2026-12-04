@@ -1,4 +1,4 @@
-import subprocess, sys, datetime, hashlib, glob
+import subprocess, sys, datetime, hashlib, glob, re
 BUILD = (datetime.datetime.utcnow() + datetime.timedelta(hours=7)).strftime("%d%m%y.%H%M")
 # versi aset (Al-Qur'an, dzikir): berubah hanya bila isi berkasnya berubah → HP cukup mengunduh sekali
 _hv = hashlib.sha1()
@@ -31,7 +31,13 @@ css = open("src/theme.css").read() + open("src/skin.css").read() + open("src/dar
 # v5.41: aplikasi & tampilan jadi berkas terpisah bernama hash (app.<hash>.js / app.<hash>.css). index.html jadi kecil (±5 KB),
 # berkas berhash disimpan permanen di HP oleh service worker → buka aplikasi tidak mengunduh ulang 2 MB setiap kali.
 for _old in glob.glob("dist/app.*.js") + glob.glob("dist/app.*.css"): os.remove(_old)
-_js = open("dist/app.js", "rb").read(); JSH = hashlib.sha1(_js).hexdigest()[:10]
+_js = open("dist/app.js", "rb").read()
+# v5.60: alamat pustaka vendor diberi tanda versi (?v=hash isi) → service worker menyimpannya permanen di HP (cepat & bisa luring), ganti otomatis bila isinya berubah
+def _vv(m):
+    f = "dist/vendor/" + m.group(1).decode()
+    return m.group(0) if not os.path.exists(f) else m.group(0) + b"?v=" + hashlib.sha1(open(f, "rb").read()).hexdigest()[:8].encode()
+_js = re.sub(rb"vendor/([A-Za-z0-9_.]+\.m?js)(?=[\"'`])", _vv, _js)
+JSH = hashlib.sha1(_js).hexdigest()[:10]
 open(f"dist/app.{JSH}.js", "wb").write(_js)
 _css = css.encode(); CSSH = hashlib.sha1(_css).hexdigest()[:10]
 open(f"dist/app.{CSSH}.css", "wb").write(_css)
@@ -66,9 +72,9 @@ _d.polygon([(48, 30), (14, 20), (14, 72), (48, 82)], fill=(255, 255, 255, 255));
 _d.line([(48, 30), (48, 82)], fill=(0, 0, 0, 0), width=4); _d.ellipse((41, 6, 55, 20), fill=(255, 255, 255, 255))
 _b.save("dist/badge-96.png")
 open("dist/sw.js", "w").write("""// Service worker: utamakan jaringan (selalu versi terbaru), cadangan cache saat offline
-const C = "mk-v11", FB = "mk-firebase-v1";
+const C = "mk-v12", FB = "mk-firebase-v1", HURUF = "mk-huruf-v1";
 self.addEventListener("install", e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(["./", "./index.html", "./icon-192.png"]))); });
-self.addEventListener("activate", e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C && k !== FB && k !== "mk-lencana").map(k => caches.delete(k)))).then(() => self.clients.claim())));
+self.addEventListener("activate", e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C && k !== FB && k !== HURUF && k !== "mk-lencana").map(k => caches.delete(k)))).then(() => self.clients.claim())));
 // v5.41: berkas berhash (app.<hash>.js/css) & aset bertanda ?v= tidak pernah berubah isinya → ambil dari HP dulu (instan, hemat kuota).
 // Halaman (index.html, ±5 KB) tetap dari jaringan dulu agar selalu versi terbaru, tapi bila sinyal lambat (> 3,5 detik) pakai simpanan HP.
 const TETAP = /\/app\.[0-9a-f]{10}\.(js|css)$/;
@@ -81,6 +87,13 @@ self.addEventListener("fetch", e => {
   // pustaka Firebase versi tetap (berkas tidak pernah berubah): ambil dari HP dulu, jaringan bila belum ada
   if (e.request.method === "GET" && u.hostname === "www.gstatic.com" && u.pathname.startsWith("/firebasejs/")) {
     e.respondWith(caches.open(FB).then(c => c.match(e.request).then(hit => hit || fetch(e.request).then(r => { if (r.ok) c.put(e.request, r.clone()); return r; })))); return;
+  }
+  // v5.60 huruf Google (Inter, Montserrat, Arab): berkas huruf tetap → dari HP; daftar huruf (CSS) → dari HP dulu lalu diperbarui diam-diam
+  if (e.request.method === "GET" && u.hostname === "fonts.gstatic.com") {
+    e.respondWith(caches.open(HURUF).then(c => c.match(e.request).then(hit => hit || fetch(e.request).then(r => { if (r.ok || r.type === "opaque") c.put(e.request, r.clone()); return r; })))); return;
+  }
+  if (e.request.method === "GET" && u.hostname === "fonts.googleapis.com") {
+    e.respondWith(caches.open(HURUF).then(c => c.match(e.request).then(hit => { const baru = fetch(e.request).then(r => { if (r.ok) c.put(e.request, r.clone()); return r; }).catch(() => hit); return hit || baru; }))); return;
   }
   if (e.request.method !== "GET" || u.origin !== location.origin) return;
   if (u.searchParams.has("cek") || u.searchParams.has("jam")) return; // cek versi & jam server: selalu jaringan
