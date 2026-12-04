@@ -23,7 +23,7 @@ export const RP_CSS = `.rp{font-family:Montserrat,Arial,sans-serif;color:#17181A
 .rp-bg{position:absolute;left:0;top:0;width:794px;height:1123px;z-index:0}.rp-page>*:not(.rp-bg){position:relative;z-index:1}
 .rp h1{margin:0;text-align:center;font-size:21px;font-weight:800;color:#3D5F78;letter-spacing:.8px}.rp .qsub{text-align:center;font-size:13px;font-weight:700;color:#087A43;letter-spacing:.3px;margin:3px 0 0}
 .rp .qgaris{border-top:2px solid #3D5F78;border-bottom:1px solid #E5AC4C;height:2px;margin:6px 0 7px}.rp .qid td b{font-weight:700}.rp .qnote{margin-top:4px!important}
-.rp .qsec{font-size:16px;font-weight:700;color:#087A43;border-bottom:1.5px solid #E5AC4C;padding-bottom:3px;margin:10px 0 6px}
+.rp .qsec{font-size:14px;font-weight:700;color:#087A43;border-bottom:1.5px solid #E5AC4C;padding-bottom:3px;margin:10px 0 6px}
 .rp .qnote{font-size:12.5px;font-style:italic;margin:0 0 5px}.rp .qlbl{font-size:13.3px;font-weight:700;color:#3D5F78;margin:8px 0 4px}
 .rp table{border-collapse:collapse;width:100%;table-layout:fixed}.rp td,.rp th{border:1px solid #000;padding:2px 5px;font-size:12.5px;line-height:1.25;vertical-align:middle;height:25px}.rp th{height:22px}
 .rp th{background:#3D5F78;color:#fff;font-weight:700;text-align:center}.rp .qh2 th{background:#DCE8F0;color:#3D5F78}.rp .qh2 th.qj29{background:#FBEFD9}
