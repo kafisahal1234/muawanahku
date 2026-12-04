@@ -202,6 +202,11 @@ try {
   }, { passive: true });
   NT.pasangBukaNotif(SCREENS); setTimeout(() => { NT.otomatisPush(); NT.mulaiKotak(); }, 4000); document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { NT.otomatisPush(); NT.mulaiKotak(); } });
   if ("serviceWorker" in navigator && location.protocol === "https:" && window.top === window && !/claude|anthropic/.test(location.hostname)) navigator.serviceWorker.register("sw.js").catch(() => {});
+  // v5.60: siapkan pembuat PDF & Word di HP saat sinyal ada & HP sedang luang → unduh rapor/surat tetap bisa tanpa internet
+  if ("serviceWorker" in navigator && location.protocol === "https:") setTimeout(() => { const c = navigator.connection || {};
+    if (navigator.onLine === false || c.saveData || /(^|-)2g$/.test(c.effectiveType || "")) return;
+    const jalan = () => ["vendor/pdfkit.js", "vendor/docxkit.js"].forEach(u => fetch(u).catch(() => {}));
+    (window.requestIdleCallback || (f => setTimeout(f, 0)))(jalan); }, 25000);
 } catch (e) { }
 terapkanTema(); terapkanUkuran(); terapkanBahasa(); try { pasangTarik(); } catch (e) { } try { pasangZoom(); } catch (e) { } try { pasangHitung(); } catch (e) { }
 render(html`<${App} />`, document.getElementById("root"));

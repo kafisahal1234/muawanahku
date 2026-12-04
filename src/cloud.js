@@ -29,8 +29,11 @@ async function pastikanAuth() {
 export async function bacaSesi() {
   if (!DB) return null; await pastikanAuth();
   const ref = FS.doc(DB, "mk_sesi", uidKu());
-  try { const s = await batasWaktu(FS.getDocFromServer(ref), 9000, "timeout"); return s.exists() ? s.data() : null; }
-  catch (e) { if (/permission/i.test(String(e && e.code))) return null; try { const s = await FS.getDocFromCache(ref); return s.exists() ? s.data() : null; } catch (e2) { return null; } }
+  const dariHP = async () => { try { const s = await FS.getDocFromCache(ref); return s.exists() ? s.data() : null; } catch (e2) { return null; } };
+  // v5.60: tanpa sinyal → langsung pakai sesi yang tersimpan di HP (tidak menunggu 9 detik)
+  if (typeof navigator !== "undefined" && navigator.onLine === false) { const s = await dariHP(); if (s) return s; }
+  try { const s = await batasWaktu(FS.getDocFromServer(ref), 6000, "timeout"); return s.exists() ? s.data() : null; }
+  catch (e) { if (/permission/i.test(String(e && e.code))) return null; return dariHP(); }
 }
 export async function tulisSesi(data) {
   if (!DB) throw Object.assign(new Error("Belum tersambung ke database pondok."), { code: "offline" });
@@ -78,7 +81,9 @@ export async function connectFirestore(cfg) {
       addEventListener("online", ulang); setTimeout(ulang, 8000);
     }
   }
-  const d = fs.initializeFirestore(app, EMU ? {} : { localCache: fs.persistentLocalCache() });
+  // v5.60: simpanan data di HP dipakai bersama bila aplikasi terbuka di beberapa tab (sebelumnya tab kedua kehilangan mode luring)
+  let d; try { d = fs.initializeFirestore(app, EMU ? {} : { localCache: fs.persistentLocalCache({ tabManager: fs.persistentMultipleTabManager() }) }); }
+  catch (e) { d = fs.initializeFirestore(app, EMU ? {} : { localCache: fs.persistentLocalCache() }); }
   if (EMU) fs.connectFirestoreEmulator(d, EMU.fsHost, EMU.fsPort);
   APP = app; FS = fs; DB = d; AUTH = auth;
   return {

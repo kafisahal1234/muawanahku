@@ -102,8 +102,10 @@ function dengar(jenis) {
   const cols = jenis === "wali" ? COLS.filter(c => !KHUSUS_STAF.includes(c)) : COLS;
   COLS.forEach(c => (S.data[c] = {}));
   S.ready = false;
-  let pending = new Set(cols);
+  let pending = new Set(cols), belumAda = new Set(cols), siapCepat = null, adaIsi = false;
   const timer = setTimeout(() => { if (!S.ready) { S.ready = true; S.note = "Data bersama belum terjangkau, mungkin belum terbaru."; emit(); } }, 10000);
+  // v5.60: semua koleksi sudah terbaca dari simpanan HP → tampilkan segera (tanpa sinyal: langsung; bersinyal: tunggu server paling lama 1,2 detik)
+  const cekCepat = () => { if (S.ready || belumAda.size || siapCepat || !(adaIsi || navigator.onLine === false)) return; siapCepat = setTimeout(() => { if (!S.ready) { S.ready = true; clearTimeout(timer); emit(); } }, navigator.onLine === false ? 0 : 1200); };
   cols.forEach(c => {
     // wali hanya boleh membaca story untuk "semua" (aturan Firestore menolak kueri tanpa saringan ini)
     const kol = db.collection("mk_" + c), q = jenis === "wali" && c === "story" && typeof kol.where === "function" ? kol.where("untuk", "==", "semua") : kol;
@@ -112,11 +114,12 @@ function dengar(jenis) {
       snap.docs.forEach(d => { o[d.id] = d.data(); });
       S.data[c] = o;
       if (!snap.metadata.fromCache) pending.delete(c);
+      if (snap.docs.length) adaIsi = true; belumAda.delete(c); cekCepat();
       bacaAntrean().filter(x => x.col === c).forEach(x => { if (x.hapus) { const o2 = { ...S.data[c] }; delete o2[x.id]; S.data[c] = o2; } else S.data[c] = { ...S.data[c], [x.id]: x.obj }; });
       if (pending.size === 0 && !S.ready) { S.ready = true; clearTimeout(timer); }
       emit();
     }, err => {
-      pending.delete(c);
+      pending.delete(c); belumAda.delete(c); cekCepat();
       if (pending.size === 0) { S.ready = true; clearTimeout(timer); }
       // koleksi pelengkap (fitur Kabar/Story) yang ditolak server — mis. rules terbaru belum di-Publish — cukup dikosongkan, JANGAN dianggap sesi habis
       if (err && err.code === "permission-denied" && PELENGKAP.includes(c)) { S.data[c] = {}; console.warn("Akses ditolak untuk mk_" + c + " (rules belum diperbarui?)"); emit(); return; }

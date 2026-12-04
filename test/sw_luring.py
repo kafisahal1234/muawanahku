@@ -14,7 +14,13 @@ async def main():
         await pg.reload(timeout=15000); await pg.wait_for_timeout(2000); print("reload ok", flush=True)
         sw_app = await pg.evaluate("performance.getEntriesByType('resource').filter(e => /app\\.[0-9a-f]+\\.js/.test(e.name)).map(e => [e.transferSize, e.deliveryType || ''])")
         print("app.js dimuat ulang:", sw_app)
+        # v5.60: pustaka PDF/Word berversi (?v=) disimpan di HP → tetap bisa dipakai tanpa internet
+        vurl = await pg.evaluate("fetch(document.querySelector('script[src^=app]').src).then(r => r.text()).then(t => (t.match(/vendor\\/pdfkit\\.js\\?v=[0-9a-f]+/) || [''])[0])")
+        print("alamat pdfkit:", vurl); await pg.evaluate(f"fetch('{vurl}').then(r => r.ok)"); await pg.wait_for_timeout(800)
         await ctx.set_offline(True); await pg.reload(timeout=15000); await pg.wait_for_timeout(2500)
+        luring = await pg.evaluate(f"fetch('{vurl}').then(r => r.ok && r.headers.get('content-length') !== '0').catch(() => false)")
+        print("pdfkit tanpa internet:", luring)
+        if not (vurl and luring): sys.exit(1)
         ok = await pg.locator("input[autocomplete=username], .bnav").count()
         print("tampil tanpa internet:", ok > 0)
         await pg.screenshot(path="test/out/sw_luring.png"); await br.close()
