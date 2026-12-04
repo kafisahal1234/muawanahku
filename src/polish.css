@@ -1994,3 +1994,28 @@ html[data-tema=gelap] .tb-opsi button.on{background:#1C3328;border-color:#2C6B48
 /* v5.41 keterbacaan: teks kecil di menu Dzikir & Doa lebih kontras (WCAG AA) */
 .dz .qr-row-t small{color:#7A5A2E}.dz-n{color:#5F6E66}.dz-src{color:#6B7A72}.dz-rujuk{color:#66736C}
 html[data-tema=gelap] .dz .qr-row-t small{color:#D9B98A}html[data-tema=gelap] .dz-n,html[data-tema=gelap] .dz-src,html[data-tema=gelap] .dz-rujuk{color:#A9B5AE}
+
+/* ---- v5.45 Kabar: angka di samping ikon, Jelajah, Aktivitas, titik merah ---- */
+.ig-aksi .ig-ib{width:auto;min-width:44px;padding:0 8px;gap:5px}
+.ig-aksi .ig-ib:first-child{padding-left:6px}
+.ig-n{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;color:inherit}
+.ig-aksi .ig-ib.on .ig-n{color:#1B1B1B}
+.ig-titik{position:absolute;top:9px;right:9px;width:9px;height:9px;border-radius:50%;background:#FF3040;border:2px solid #fff;box-sizing:content-box}
+.fab{position:relative}
+.fab-titik{position:absolute;top:2px;right:2px;width:11px;height:11px;border-radius:50%;background:#FF3040;border:2px solid #fff;box-sizing:content-box}
+.ij-cari{flex:1;display:flex;align-items:center;gap:8px;height:38px;margin:0 8px 0 2px;padding:0 12px;border-radius:12px;background:#EFEFEF;color:#737373}
+.ij-cari input{flex:1;min-width:0;border:0;background:none;outline:0;font:inherit;font-size:15px;color:#1B1B1B}
+.ia-tab{display:flex;gap:8px;padding:4px 14px 8px}
+.ia-tab button{padding:8px 14px;border:1px solid #DBDBDB;border-radius:10px;background:#fff;font:inherit;font-size:14px;font-weight:600;color:#1B1B1B;cursor:pointer}
+.ia-tab button.on{background:#1B1B1B;border-color:#1B1B1B;color:#fff}
+.ia-sek{margin:10px 16px 4px;font-size:15px;font-weight:700}
+.ia-row{display:flex;align-items:center;gap:12px;width:100%;padding:9px 16px;border:0;background:none;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.ia-t{flex:1;min-width:0;font-size:14px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.ia-t small{color:#737373;font-size:13px;margin-left:4px}
+.ia-thumb{width:44px;height:55px;flex:none;border-radius:4px;overflow:hidden;background:#EFEFEF}
+.ia-thumb img,.ia-thumb svg{width:100%;height:100%;object-fit:cover;display:block}
+html[data-tema=gelap] .ig-aksi .ig-ib.on .ig-n{color:#F5F5F5}
+html[data-tema=gelap] .ig-titik,html[data-tema=gelap] .fab-titik{border-color:#000}
+html[data-tema=gelap] .ij-cari{background:#262626;color:#A8A8A8}html[data-tema=gelap] .ij-cari input{color:#F5F5F5}
+html[data-tema=gelap] .ia-tab button{background:#000;border-color:#363636;color:#F5F5F5}html[data-tema=gelap] .ia-tab button.on{background:#F5F5F5;border-color:#F5F5F5;color:#000}
+html[data-tema=gelap] .ia-t small{color:#A8A8A8}html[data-tema=gelap] .ia-thumb{background:#262626}

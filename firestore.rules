@@ -111,6 +111,15 @@ service cloud.firestore {
       allow update: if false;
       allow delete: if masuk() && resource.data.oleh == pelaku();
     }
+    // v5.45 jumlah Bagikan & Simpan (satu per akun per kabar per jenis): dibaca semua akun, ditulis/dihapus atas nama sendiri
+    match /mk_kabarAksi/{id} {
+      allow read: if masuk();
+      allow create: if masuk() && request.resource.data.oleh == pelaku() && request.resource.data.jenis in ['bagi', 'simpan']
+        && id == request.resource.data.kabar + '__' + pelaku() + '__' + request.resource.data.jenis
+        && request.resource.data.kabar is string && request.resource.data.keys().hasOnly(['kabar', 'oleh', 'jenis', 'ts']);
+      allow update: if false;
+      allow delete: if masuk() && resource.data.oleh == pelaku();
+    }
     match /mk_kabarKomen/{id} {
       allow read: if masuk();
       allow create: if masuk() && request.resource.data.oleh == pelaku() && request.resource.data.kabar is string
@@ -175,8 +184,8 @@ service cloud.firestore {
     // Semua data pondok lainnya: dibaca yang sudah masuk, diubah hanya oleh staf
     // (koleksi khusus di atas dikecualikan agar aturannya tidak dilonggarkan oleh blok umum ini)
     match /{col}/{id} {
-      allow read: if !(col in ['mk_sesi', 'mk_akun', 'mk_kodeWali', 'mk_hapusAkun', 'mk_pushToken', 'mk_notifLog', 'mk_kotak', 'mk_ujiNotif', 'mk_umpanAI', 'mk_kabarReaksi', 'mk_kabarKomen', 'mk_story', 'mk_storyLihat', 'mk_komenSuka', 'mk_dm']) && masuk();
-      allow write: if !(col in ['mk_sesi', 'mk_akun', 'mk_kodeWali', 'mk_hapusAkun', 'mk_staffEdit', 'mk_santriEdit', 'mk_profil', 'mk_log', 'mk_pushToken', 'mk_notifLog', 'mk_kotak', 'mk_ujiNotif', 'mk_umpanAI', 'mk_kabarReaksi', 'mk_kabarKomen', 'mk_story', 'mk_storyLihat', 'mk_komenSuka', 'mk_dm']) && staf();
+      allow read: if !(col in ['mk_sesi', 'mk_akun', 'mk_kodeWali', 'mk_hapusAkun', 'mk_pushToken', 'mk_notifLog', 'mk_kotak', 'mk_ujiNotif', 'mk_umpanAI', 'mk_kabarReaksi', 'mk_kabarKomen', 'mk_kabarAksi', 'mk_story', 'mk_storyLihat', 'mk_komenSuka', 'mk_dm']) && masuk();
+      allow write: if !(col in ['mk_sesi', 'mk_akun', 'mk_kodeWali', 'mk_hapusAkun', 'mk_staffEdit', 'mk_santriEdit', 'mk_profil', 'mk_log', 'mk_pushToken', 'mk_notifLog', 'mk_kotak', 'mk_ujiNotif', 'mk_umpanAI', 'mk_kabarReaksi', 'mk_kabarKomen', 'mk_kabarAksi', 'mk_story', 'mk_storyLihat', 'mk_komenSuka', 'mk_dm']) && staf();
     }
   }
 }
