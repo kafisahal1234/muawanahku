@@ -17,24 +17,24 @@ const J30 = ["An Naas", "Al Falaq", "Al Ikhlas", "Al Lahab", "An Nashr", "Al Kaa
 const J29 = ["Al Mursalaat", "Al Insaan", "Al Qiyaamah", "Al Muddatstsir", "Al Muzzammil", "Al Jinn", "Nuh", "Al Ma'aarij", "Al Haaqqah", "Al Qalam", "Al Mulk"];
 const MAPEL_RAPOR = [["fiqih", "FIQIH"], ["it", "IT (TEKNOLOGI INFORMASI)"], ["karakter", "PENDIDIKAN KARAKTER"], ["bing", "BAHASA INGGRIS"]];
 
-export const RP_CSS = `.rp{font-family:Montserrat,Arial,sans-serif;color:#2E2F30}
-.qnama-hal{display:flex;flex-direction:column;gap:2px;margin:0 0 10px;padding:6px 10px;border:1px solid #9AA9A0;border-radius:4px;font-size:11.5px}.qnama-hal b{font-weight:700}.qnama-hal i{display:inline-block;width:42px;font-style:normal}.rp .qid td.qv1{white-space:nowrap}
+export const RP_CSS = `.rp{font-family:Montserrat,Arial,sans-serif;color:#17181A}
+.qnama-hal{display:flex;flex-direction:column;gap:2px;margin:0 0 10px;padding:6px 10px;border:1px solid #6F7E76;border-radius:4px;font-size:11.5px}.qnama-hal b{font-weight:700}.qnama-hal i{display:inline-block;width:42px;font-style:normal}.rp .qid td.qv1{white-space:nowrap}
 .rp-page{width:794px;height:1123px;background:#fff;position:relative;overflow:hidden;box-sizing:border-box;padding:183px 85px 133px 96px;margin:0 auto 16px;box-shadow:0 1px 6px rgba(0,0,0,.15)}
 .rp-head{position:absolute;left:35px;top:11px;width:763px;height:auto}.rp-foot{position:absolute;left:14px;bottom:10px;width:785px;height:auto}
-.rp h1{margin:0;text-align:center;font-size:18px;font-weight:800;color:#3D5F78;letter-spacing:.8px}.rp .qsub{text-align:center;font-size:12.5px;font-weight:700;color:#0C9954;letter-spacing:.3px;margin:3px 0 0}
+.rp h1{margin:0;text-align:center;font-size:18px;font-weight:800;color:#3D5F78;letter-spacing:.8px}.rp .qsub{text-align:center;font-size:12.5px;font-weight:700;color:#087A43;letter-spacing:.3px;margin:3px 0 0}
 .rp .qgaris{border-top:2px solid #3D5F78;border-bottom:1px solid #E5AC4C;height:2px;margin:6px 0 7px}.rp .qid td b{font-weight:700}.rp .qnote{margin-top:4px!important}
-.rp .qsec{font-size:14px;font-weight:700;color:#0C9954;border-bottom:1px solid #E5AC4C;padding-bottom:2px;margin:12px 0 5px}
+.rp .qsec{font-size:14px;font-weight:700;color:#087A43;border-bottom:1px solid #E5AC4C;padding-bottom:2px;margin:12px 0 5px}
 .rp .qnote{font-size:10.6px;font-style:italic;margin:0 0 5px}.rp .qlbl{font-size:12px;font-weight:700;color:#3D5F78;margin:8px 0 4px}
-.rp table{border-collapse:collapse;width:100%;table-layout:fixed}.rp td,.rp th{border:1px solid #BFC8D0;padding:1.7px 4.7px;font-size:11.3px;line-height:1.2;vertical-align:middle;height:21px}.rp th{height:18px}
+.rp table{border-collapse:collapse;width:100%;table-layout:fixed}.rp td,.rp th{border:1px solid #7E8C98;padding:1.7px 4.7px;font-size:11.3px;line-height:1.2;vertical-align:middle;height:21px}.rp th{height:18px}
 .rp th{background:#3D5F78;color:#fff;font-weight:700;text-align:center}.rp .qh2 th{background:#DCE8F0;color:#3D5F78}.rp .qh2 th.qj29{background:#FBEFD9}
 .rp .qc{text-align:center}.rp .qb{font-weight:700}.rp .qs{font-size:10px}.rp .qtight td{height:18px}.rp .qket td,.rp .qket th{font-size:10px;height:15px}.rp .qn30{background:#DCE8F0}.rp .qn29{background:#FBEFD9}.rp .qjx{background:#E3F2EA}.rp .qtot{background:#EEF2F5;font-weight:700}
 .rp .qz{background:#F4F7F9}.rp .qv{font-weight:700;color:#0B5D3B}.rp .qred{color:#E2564E}
 .rp .qid td{border:none;font-size:12px;padding:1px 3px;height:auto}.rp .qid td.qk{font-weight:700}
-.rp .qbox{border:1px solid #BFC8D0;min-height:93px;padding:6px 8px;font-size:12px;white-space:pre-wrap}
+.rp .qbox{border:1px solid #7E8C98;min-height:93px;padding:6px 8px;font-size:12px;white-space:pre-wrap}
 .rp .qg{display:flex;align-items:center;justify-content:center}.rp .qttd-img{max-height:92%;max-width:88%;object-fit:contain}.rp .qttd{display:flex;justify-content:space-around;text-align:center;font-size:12px;margin-top:6px}.rp .qttd>div{width:45%}.rp .qttd .qg{height:84px;width:100%}.rp .qttd3 .qg{width:100%}
-.rp .qstats{display:flex;gap:8px;margin:2px 0 8px}.rp .qstat{flex:1;border:1px solid #BFC8D0;border-top:3px solid #0C9954;border-radius:6px;padding:7px 10px;background:#F4F7F9}
+.rp .qstats{display:flex;gap:8px;margin:2px 0 8px}.rp .qstat{flex:1;border:1px solid #7E8C98;border-top:3px solid #087A43;border-radius:6px;padding:7px 10px;background:#F4F7F9}
 .rp .qstat:nth-child(2){border-top-color:#3D5F78}.rp .qstat:nth-child(3){border-top-color:#E5AC4C}
-.rp .qstat span{display:block;font-size:10.5px;color:#3D5F78;font-weight:700}.rp .qstat b{display:block;font-size:17px;color:#2E2F30;margin:2px 0 1px}.rp .qstat small{font-size:10px;color:#5B6B75}
+.rp .qstat span{display:block;font-size:10.5px;color:#3D5F78;font-weight:700}.rp .qstat b{display:block;font-size:17px;color:#17181A;margin:2px 0 1px}.rp .qstat small{font-size:10px;color:#2F3D46}
 .rp .qttd3{display:flex;justify-content:space-between;text-align:center;font-size:12px;margin-top:6px}.rp .qttd3>div{width:32%}.rp .qttd3 .qg{height:54px}.rp .qttd3 b{font-size:11px;white-space:nowrap}.rp .rp-mid .qsec{margin-top:9px}`;
 
 // tanda tangan tersimpan (Akun → Tanda Tangan) ditempel otomatis di atas nama
