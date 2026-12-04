@@ -151,7 +151,8 @@ function Splash() {
         hs.forEach((h, i) => { const w = lebar[i], x = cx + (akhir[i] - cx) * tt; h.style.opacity = tt; h.style.filter = tt < 1 ? `blur(${((1 - tt) * 3).toFixed(1)}px)` : "none"; h.style.transform = `translate(${(x - w / 2).toFixed(1)}px,${(yT - 16).toFixed(1)}px) scale(${(.4 + .6 * tt).toFixed(3)})`; }); }
       if (e >= T * .88 + 380 && !gel.classList.contains("go")) gel.classList.add("go");
       if (e < T * .88 + 560) raf = requestAnimationFrame(langkah);
-      else { L.classList.add("keluar"); selesai = setTimeout(() => nav.endSplash(), 650); }
+      // tulisan MuawanahQu dibiarkan tampil sebentar (0,8 dtk) agar terbaca, lalu memudar ke aplikasi
+      else selesai = setTimeout(() => { L.classList.add("keluar"); selesai = setTimeout(() => nav.endSplash(), 350); }, 800);
     };
     raf = requestAnimationFrame(langkah);
     return () => { cancelAnimationFrame(raf); clearTimeout(selesai); };
