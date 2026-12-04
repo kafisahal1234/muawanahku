@@ -16,6 +16,10 @@ async def main():
         await pg.locator(".list .row").first.click(); await pg.wait_for_timeout(1200)
         for nama, seg in [("akhir", "Akhir semester"), ("tengah", "Tengah semester")]:
             await pg.click(f".seg >> text={seg}"); await pg.wait_for_timeout(800)
+            ta = pg.locator("textarea.in")
+            if await ta.count():
+                await ta.fill("Maa syaa Allah, ananda menunjukkan kedisiplinan dan semangat luar biasa dengan pencapaian hafalan yang melampaui target serta kehadiran halaqah yang sempurna. Semoga ananda terus istiqomah dalam menjaga adab dan ibadah, serta lebih teliti lagi dalam memperlancar murajaah hafalan lamanya. Barakallahu fiik.")
+                await pg.click("text=Simpan catatan"); await pg.wait_for_timeout(500)
             await pg.click("text=Perbesar"); await pg.wait_for_timeout(500)
             hal = pg.locator(".rp .rp-page")
             for i in range(await hal.count()): await hal.nth(i).screenshot(path=str(D / f"{nama}_{i+1}.png"))
