@@ -28,7 +28,7 @@ async def main():
         await pg.screenshot(path=str(O / "0_tab.png")); print("posts", await pg.locator(".ig-post").count(), "fab", await pg.locator(".fab-tab").count(), err)
         post = pg.locator(".ig-post").first
         # komentar → balas → ❤
-        await post.locator(".ig-ib[aria-label=Komentar]").click(); await pg.wait_for_timeout(500)
+        await post.locator(".ig-ib[aria-label^=Komentar]").click(); await pg.wait_for_timeout(500)
         await pg.locator(".ig-ks-in input").fill("Barakallahu fiik"); await pg.locator(".ig-ks-kirim").click(); await pg.wait_for_timeout(400)
         await pg.locator(".ig-km .ig-km-a button:text-is('Balas')").last.click(); await pg.wait_for_timeout(200)
         h["isi_balas"] = await pg.locator(".ig-ks-in input").input_value()
