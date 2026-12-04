@@ -75,7 +75,7 @@ Object.entries(uji).forEach(([id, u]) => ev.push({ kunci: `uji:${id}`, kat: "inf
 // Kabar Pondok: Barakallah & komentar berumur > 2 bulan dihapus — KECUALI milik posting Tasmi' (posting Tasmi' tidak pernah hilang);
 // Pesan (DM) & posting foto/album Admin berumur > 60 hari dihapus. Sekali sehari, pukul 03.00–03.04 WIB.
 if (now.getHours() === 3 && now.getMinutes() < 5) {
-  for (const col of ["mk_kabarReaksi", "mk_kabarKomen", "mk_kabarAksi", "mk_album", "mk_albumFoto", "mk_izinAju", "mk_dm"]) {
+  for (const col of ["mk_kabarReaksi", "mk_kabarKomen", "mk_kabarAksi", "mk_album", "mk_albumFoto", "mk_izinAju", "mk_dm"]) { // sorotan TIDAK dihapus (permanen)
     try { const lama = (await db.collection(col).where("ts", "<", now.getTime() - 60 * 864e5).limit(450).get()).docs.filter(d => col === "mk_dm" || !String(d.data().kabar || "").startsWith("tasmi-"));
       if (lama.length) { const bk = db.batch(); lama.forEach(d => bk.delete(d.ref)); await bk.commit(); console.log(`Data lama dihapus dari ${col}: ${lama.length}`); } }
     catch (e) { console.log("Gagal membersihkan " + col + ":", String(e.message || e).slice(0, 160)); }
