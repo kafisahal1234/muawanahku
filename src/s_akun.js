@@ -76,8 +76,9 @@ const Bagian = ({ ic, t, children }) => html`<section class="akun-bag"><h4><${Ic
 // Foto + nama, kartu hijau hafalan (total, juz selesai, peringkat kelas & umum), data ananda, orang tua, WA wali paling bawah.
 export function peringkatHafalan(s) {
   const semua = L.santriList().map(x => ({ x, j: L.hafalan(x).jumlah })), saya = (semua.find(o => o.x.id === s.id) || { j: 0 }).j;
-  const kls = semua.filter(o => o.x.kelas === s.kelas), urut = l => 1 + l.filter(o => o.j > saya + 1e-9).length;
-  return { kelas: urut(kls), nKelas: kls.length, umum: urut(semua), nUmum: semua.length };
+  // v5.73: kelas paralel (9A & 9B) dihitung satu tingkat → peringkat Kelas 9
+  const tk = t => (String(t || "").match(/\d+/) || [""])[0], kls = semua.filter(o => tk(o.x.kelas) === tk(s.kelas)), urut = l => 1 + l.filter(o => o.j > saya + 1e-9).length;
+  return { kelas: urut(kls), nKelas: kls.length, umum: urut(semua), nUmum: semua.length, tingkat: tk(s.kelas) || s.kelas };
 }
 const medali = n => (n === 1 ? "emas" : n === 2 ? "perak" : n === 3 ? "perunggu" : "");
 
@@ -122,7 +123,8 @@ function ProfilSantri({ id }) {
   const TAMPIL = ["panggilan", "nis", "tempatLahir", "lahir", "ayah", "ibu", "namaWali", "hpWali", "hpAyah", "hpIbu"];
   const lain = BIODATA.filter(([k]) => !TAMPIL.includes(k) && s[k]), tambahan = Object.entries(s.tambahan || {}).filter(([, v]) => v);
   const p = persenBiodata(s), kode = L.kodeAkses(s);
-  const Pk = ({ t, n, dari }) => html`<div class=${"rs-pk " + medali(n)}><span class="rs-pk-ic"><${Icon} n="star" s=${15} /></span><small>${t}</small><b>#${n}</b><em>dari ${dari} santri</em></div>`;
+  const Pk = ({ t, n, dari, ket }) => html`<div class=${"rs-pk " + medali(n)}><span class="rs-pk-ic"><${Icon} n="star" s=${15} /></span><small>${t}</small><b>#${n}</b><em>dari ${dari} santri${ket ? html`<i>${ket}</i>` : null}</em><span class="rs-pk-bar" aria-hidden="true"><i style=${`transform:scaleX(${dari > 1 ? Math.max(.06, 1 - (n - 1) / (dari - 1)) : 1})`}></i></span></div>`;
+  const paralel = [...new Set(L.santriList().filter(x => (String(x.kelas || "").match(/\d+/) || [""])[0] === r.tingkat).map(x => x.kelas))].sort();
   return html`<${SubHeader} title="Profil santri" />
     <div class="wrap pf-wrap">
       <${KartuAtas} foto=${fotoSantri(s.id)} nama=${s.nama} sub=${[s.panggilan && `Panggilan ${s.panggilan}`, s.nis && `NIS ${s.nis}`].filter(Boolean).join(" · ")} chips=${[`Kelas ${s.kelas}`, `Pondok ${L.pondokOfSantri(s)}`]}>
@@ -136,7 +138,7 @@ function ProfilSantri({ id }) {
             ${h.khatam ? html`<span class="hf-pill">Khatam 30 juz</span>` : html`<div class="hf-pos"><b>Juz ${h.aktif}</b><span>sedang dihafal</span></div>`}</div></div>
         <div class="hf-sec"><div class="hf-row"><span>Juz yang sudah dihafal</span><b>${juz.length} juz</b></div>
           ${juz.length ? html`<div class="hf-chips">${juz.map(j => html`<span>${j}</span>`)}</div>` : html`<p class="hf-kosong">Belum ada juz yang selesai.</p>`}</div>
-        <div class="rs-pks"><${Pk} t=${"Peringkat kelas " + s.kelas} n=${r.kelas} dari=${r.nKelas} /><${Pk} t="Peringkat umum" n=${r.umum} dari=${r.nUmum} /></div>
+        <div class="rs-pks"><${Pk} t=${"Peringkat kelas " + r.tingkat} n=${r.kelas} dari=${r.nKelas} ket=${paralel.length > 1 ? paralel.join(" & ") : ""} /><${Pk} t="Peringkat umum" n=${r.umum} dari=${r.nUmum} /></div>
       </${KartuAtas}>
       ${adm ? html`<${Bagian} ic="lock" t="Akun wali (hanya Admin)">
         <${KodeAkses} kode=${kode} />

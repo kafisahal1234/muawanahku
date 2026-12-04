@@ -2275,3 +2275,11 @@ header.ht:after{display:none!important;animation:none!important}
 .strip-v2 .strip-go{gap:1px;font-size:12px;padding:6px 8px 6px 11px;border-radius:99px;background:#E8F3EC;color:#0B6B43}
 html[data-tema=gelap] .strip.strip-v2{border-color:rgba(255,255,255,.08)}
 html[data-tema=gelap] .strip-v2 .strip-go{background:rgba(111,211,160,.14);color:#6FD3A0}
+
+/* v5.73 kartu santri: bilah posisi peringkat + keterangan kelas paralel */
+.rs-pk em i{display:block;font-style:normal;font-size:11px;font-weight:600;color:rgba(214,237,224,.75);margin-top:1px}
+.rs-pk-bar{display:block;width:100%;height:4px;border-radius:4px;background:rgba(255,255,255,.14);margin-top:auto;overflow:hidden}
+.rs-pk em{margin-bottom:9px}
+.rs-pk-bar i{display:block;height:100%;border-radius:4px;background:#CFE9DA;transform-origin:left;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.rs-pk.emas .rs-pk-bar i{background:#F2C14E}.rs-pk.perak .rs-pk-bar i{background:#DDE6EA}.rs-pk.perunggu .rs-pk-bar i{background:#D9915A}
+.rs-pk b{font-family:Montserrat,Inter,sans-serif}
