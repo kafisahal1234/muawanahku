@@ -195,5 +195,6 @@ Preact + htm, dibundel esbuild; CSS = `theme.css + skin.css + dark.css + dark_ma
 ## Cara kerja dengan pengguna
 - Permintaan revisi teks/format = ubah teks saja, bukan sistem.
 - Kerjakan permintaan berurutan dari atas.
+- **Setiap perubahan tampilan/fitur berlaku untuk SEMUA akun** (staf semua peran DAN wali), kecuali pengguna menyebut khusus satu akun. Cek juga tampilan wali (mis. Beranda wali punya kepala & kartu sendiri) sebelum melapor.
 - Bila ragu soal tampilan besar, tunjukkan dulu gambaran/mockup singkat.
 - Setelah selesai: laporkan singkat apa yang berubah + versi, tanpa jargon teknis.
