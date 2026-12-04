@@ -170,7 +170,7 @@ function App() {
     const peta = L.petaKodeWali(), sig = JSON.stringify(peta); if (sig === App._kw) return; App._kw = sig;
     selaraskanKodeWali(peta).catch(e => { App._kw = ""; console.warn("Kode wali belum terdaftar", e); }); }, 2500); return () => clearTimeout(tm); }, [S.ver]);
   // Jam pondok: selaraskan dengan server, lalu segarkan seluruh tampilan saat tanggal atau jam (WIB) berganti
-  useEffect(() => { let kunci = ""; const cek = () => { const k = L.today() + "-" + L.wib().j; if (kunci && k !== kunci) segarkanTampilan(); kunci = k; };
+  useEffect(() => { let kunci = ""; const cek = () => { const k = L.today() + "-" + L.wib().j + "-" + KB.slotPengingat(); if (kunci && k !== kunci) segarkanTampilan(); kunci = k; };
     cek(); selaraskanJam().then(cek); const t = setInterval(cek, 15000);
     const lihat = () => { if (document.visibilityState === "visible") { cek(); selaraskanJam().then(cek); } }; document.addEventListener("visibilitychange", lihat);
     return () => { clearInterval(t); document.removeEventListener("visibilitychange", lihat); }; }, []);
@@ -197,7 +197,7 @@ function App() {
     ${S.terputus && !online ? html`<${TandaLuring} n=${S.antrean} />` : S.terputus ? html`<div class="sync-bar" role="alert"><span><b>Belum tersambung ke database pondok.</b> ${S.antrean ? `${S.antrean} input tersimpan sementara di HP, dikirim otomatis saat tersambung.` : "Data yang tampil mungkin belum terbaru."}</span><button type="button" onClick=${() => sambungUlang()} disabled=${S.menyambung}>${S.menyambung ? "Menyambung…" : "Coba lagi"}</button></div>`
       : !online ? html`<${TandaLuring} n=${S.antrean} />`
       : !S.ready ? html`<div class="loadpill kecil tunda" role="status">Menyambungkan data…</div>`
-      : S.antrean ? html`<div class="loadpill kecil" role="status">Mengirim ${S.antrean} input…</div>` : null}${top ? null : html`<${BottomNav} wali=${wali} />`}<${SH.PengingatSholat} /><${Panduan} /><${ToastHost} /></div>`;
+      : S.antrean ? html`<div class="loadpill kecil" role="status">Mengirim ${S.antrean} input…</div>` : null}${top ? null : html`<${BottomNav} wali=${wali} />`}<${SH.PengingatSholat} /><${KB.ProfilKabarHost} /><${Panduan} /><${ToastHost} /></div>`;
 }
 // iOS (mode aplikasi/PWA): setelah keyboard ditutup, tinggi layar kadang tidak kembali sehingga navigasi bawah
 // (position:fixed) ikut terangkat ke tengah layar. Paksa browser menghitung ulang tata letak setelah keyboard tertutup.
