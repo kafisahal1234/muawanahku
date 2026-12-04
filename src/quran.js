@@ -260,6 +260,37 @@ function Halaman({ p, onAyat }) {
 }
 const _lebar = new Map(); // p -> lebar alami tiap baris pada 20px (diukur sekali, setelah huruf LPMQ termuat)
 const hurufSiap = () => { try { return !document.fonts || document.fonts.check('20px "LPMQ"'); } catch (e) { return true; } };
+// v5.44 KASYIDAH (tatwil "ـ"): seperti mushaf cetak/NU Online, baris yang longgar diratakan dengan memanjangkan sambungan huruf,
+// bukan dengan jarak antarkata yang bolong. Hanya tampilan (teks asli disimpan di data-asli & dikembalikan sebelum mengukur ulang).
+const TATWIL = "\u0640", HARAKAT = /[\u064B-\u065F\u0670\u06D6-\u06ED]/;
+const SAMBUNG = new Set("بتثجحخسشصضطظعغفقكلمنهيئىـ".split("")), ALIF = new Set("اأإآٱ".split(""));
+function titikKasyidah(t) { // posisi sisip: setelah huruf penyambung (+harakatnya), sebelum huruf berikutnya (bukan lam-alif)
+  const out = []; let i = 0; const ch = [...t];
+  for (let k = 0; k < ch.length; k++) { if (HARAKAT.test(ch[k]) || !SAMBUNG.has(ch[k])) continue;
+    let j = k + 1; while (j < ch.length && HARAKAT.test(ch[j])) j++;
+    if (j >= ch.length || HARAKAT.test(ch[j]) || /\s/.test(ch[j]) || !/[\u0620-\u064A\u0671-\u06D3]/.test(ch[j])) continue;
+    if (ch[k] === "ل" && ALIF.has(ch[j])) continue;
+    out.push(j); }
+  return out;
+}
+function kembalikanKasyidah(el) { el.querySelectorAll(".qr-k[data-asli]").forEach(k => { k.textContent = k.dataset.asli; delete k.dataset.asli; }); }
+function ratakanKasyidah(b) {
+  const ks = [...b.querySelectorAll(".qr-k")]; if (ks.length < 2) return;
+  const fs = parseFloat(getComputedStyle(b).fontSize), W = b.clientWidth, anak = [...b.children];
+  const isi = anak.reduce((x, c) => x + c.getBoundingClientRect().width, 0), longgar = W - isi - (anak.length - 1) * fs * .3;
+  if (longgar < fs * .35) return;
+  const uji = document.createElement("span"); uji.textContent = TATWIL.repeat(10); uji.style.cssText = "position:absolute;visibility:hidden"; b.appendChild(uji);
+  const tw = uji.getBoundingClientRect().width / 10; uji.remove(); if (!(tw > 0)) return;
+  let sisa = Math.floor(longgar * .85 / tw); if (sisa <= 0) return;
+  // kata terpanjang lebih dulu, maks. 3 tatwil per kata, disebar bergiliran
+  // lafaz Allah (الله / لله) tidak dipanjangkan
+  const cal = ks.map(k => ({ k, t: k.textContent, p: titikKasyidah(k.textContent), n: 0 })).filter(c => c.p.length && !/لله/.test(c.t.replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g, ""))).sort((a, b2) => b2.t.length - a.t.length);
+  if (!cal.length) return;
+  for (let putar = 0; putar < 3 && sisa > 0; putar++) for (const c of cal) { if (sisa <= 0) break; c.n++; sisa--; }
+  cal.forEach(c => { if (!c.n) return; const ch = [...c.t], pos = c.p[c.p.length - 1]; // sambungan terakhir dalam kata
+    c.k.dataset.asli = c.t; ch.splice(pos, 0, TATWIL.repeat(c.n)); c.k.textContent = ch.join(""); });
+  if (b.scrollWidth > b.clientWidth + 1) kembalikanKasyidah(b); // jaga-jaga: jangan sampai luber
+}
 // baris terakhir sebuah surah (diikuti kepala surah berikutnya, atau berakhir di ayat terakhir surah) → rata tengah
 const tutupSurah = (B, i) => { const l = B[i], n = B[i + 1]; if (n && n[0] === "s") return true; const [s, a, , g1] = l[l.length - 1] || []; return !!s && a === SURAH[s - 1][3] && g1 >= kelompok(s, a).length; };
 function Halaman15({ p, onAyat }) {
@@ -267,7 +298,7 @@ function Halaman15({ p, onAyat }) {
   useEffect(() => {
     const el = ref.current; if (!el) return; let batal = false, uk = "";
     const baris = () => el.querySelectorAll(".qr-br.teks");
-    const ukurLebar = () => { el.style.setProperty("--qr-fs", "20px"); el.classList.add("ukur"); const w = [...baris()].map(b => { b.style.fontSize = ""; return b.scrollWidth; }); el.classList.remove("ukur"); if (hurufSiap()) _lebar.set(p, w); return w; };
+    const ukurLebar = () => { kembalikanKasyidah(el); el.style.setProperty("--qr-fs", "20px"); el.classList.add("ukur"); const w = [...baris()].map(b => { b.style.fontSize = ""; return b.scrollWidth; }); el.classList.remove("ukur"); if (hurufSiap()) _lebar.set(p, w); return w; };
     let lebar = _lebar.get(p);
     const pas = paksa => {
       if (batal || !el.isConnected) return;
@@ -277,13 +308,15 @@ function Halaman15({ p, onAyat }) {
       const urut = [...lebar].sort((x, y) => x - y), maks = Math.max(1, urut[urut.length - 1] || 1), acuan = Math.max(urut[Math.floor((urut.length - 1) * .8)] || maks, maks * .86);
       const tinggi = H / (tengah ? 11 : B.length), f = Math.min(20 * W / acuan, tinggi / 1.62, 40);
       el.style.setProperty("--qr-fs", f.toFixed(2) + "px"); el.style.setProperty("--qr-lh", tinggi.toFixed(2) + "px");
-      // v5.43 (seperti NU Online): SEMUA baris rata kanan-kiri penuh; hanya baris penutup surah & halaman 1–2 yang rata tengah.
-      // Tiap baris disetel ukurannya sendiri agar mengisi lebar (naik ≤8%, turun seperlunya) → jarak antarkata rata, tidak bolong/menumpuk.
-      const fMaks = Math.min(f * 1.08, tinggi / 1.55);
-      baris().forEach((b, i) => { const w = lebar[i] * f / 20, tutup = tengah || b.classList.contains("tutup");
-        b.classList.toggle("pendek", tutup);
-        const fi = w > W ? f * W / w : tutup ? f : Math.min(fMaks, f * W / w);
-        b.style.fontSize = Math.abs(fi - f) > .05 ? fi.toFixed(2) + "px" : ""; });
+      // v5.44 (seperti NU Online): SATU ukuran huruf untuk seluruh halaman — ukuran terbesar yang membuat baris terpanjang muat
+      // (hanya satu baris terketat boleh dikecilkan sendiri ≤6%); semua baris rata kanan-kiri penuh, kecuali penutup surah & halaman 1–2.
+      const bs = [...baris()], tutup = bs.map(b => tengah || b.classList.contains("tutup"));
+      const sk = bs.map((b, i) => W / (lebar[i] * f / 20)), urutSk = sk.filter((x, i) => !tutup[i] || x < 1).sort((x, y) => x - y);
+      const fMaksV = tinggi / 1.55, S = Math.min(urutSk.length > 1 ? Math.min(urutSk[1], urutSk[0] * 1.06) : (urutSk[0] || 1), 1), fh = f * S;
+      el.style.setProperty("--qr-fs", fh.toFixed(2) + "px");
+      bs.forEach((b, i) => { b.classList.toggle("pendek", tutup[i]); // baris longgar boleh sedikit membesar (≤5%, tak terlihat beda) agar jarak antarkata tidak bolong
+        const si = sk[i] < S ? sk[i] : tutup[i] ? S : Math.min(sk[i], S * 1.02, fMaksV / f); b.style.fontSize = Math.abs(si - S) > .002 ? (f * si).toFixed(2) + "px" : ""; });
+      kembalikanKasyidah(el); bs.forEach((b, i) => { if (!tutup[i]) ratakanKasyidah(b); });
       el.classList.add("siap");
     };
     pas();
