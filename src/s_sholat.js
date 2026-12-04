@@ -124,7 +124,7 @@ export function KartuSholat() {
     <span class="ks-tgl"><b>${L.fmtMasehi(T)}</b>${hj ? html`<em>${hj}</em>` : null}</span>
     <span class="ks-garis"></span>
     <span class="ks3-utama"><span class="ks3-kiri"><small>Menuju ${s.nx}${s.besok ? " · besok" : ""} · ${namaPendek(lok).split(",")[0]}</small><b>${s.jamNx.replace(":", ".")}<em>${s.zona}</em></b></span>
-      <span class="ks3-cd"><small>lagi</small><b><${Mundur} lok=${lok} polos=${true} /></b></span></span>
+      <span class="ks3-cd"><small>lagi</small><b><${Mundur} lok=${lok} /></b></span></span>
     <${Jejak} lok=${lok} />
     <span class="ks-bawah"><span>${sebelum} ${fmtMenit(j[sebelum]).replace(":", ".")}</span><span>Jadwal lengkap ›</span></span>
   </button>`;
