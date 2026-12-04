@@ -1,5 +1,6 @@
 // ================= TAMPILAN WALI SANTRI (ramah orang tua) =================
 // Bahasa sehari-hari, tanpa istilah teknis (baris, sesi, H/S/I/A). Kabar hari ini, perkembangan, hafalan, izin.
+import { AjuanWali } from "./izin_aju.js";
 import { useState } from "preact/hooks";
 import { html, nav, Icon, Card, Empty } from "./ui.js";
 import { all, get } from "./store.js";
@@ -125,6 +126,19 @@ export function PetaJuz({ s }) {
     <p class="wl-note">Urutan hafalan di pondok: Juz 30, Juz 29, lalu Juz 1 dan seterusnya.</p></section>`;
 }
 
+// ---------- v5.48 GRAFIK HAFALAN BARU PER BULAN (6 bulan terakhir) ----------
+const BLN = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+export function GrafikHafalan({ s }) {
+  const T = L.parseYmd(L.today()), bulan = [];
+  for (let i = 5; i >= 0; i--) { const d = new Date(T.getFullYear(), T.getMonth() - i, 1); bulan.push({ k: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`, t: BLN[d.getMonth()], b: 0 }); }
+  L.setoranSantri(s.id).forEach(x => { if (x.jenis !== "ziyadah" || !x.lulus) return; const m = bulan.find(b => String(x.tanggal || "").startsWith(b.k)); if (m) m.b += Math.max(0, (x.sesudah || 0) - (x.sebelum || 0)); });
+  const hal = b => Math.round((b / 15) * 10) / 10, maks = Math.max(1, ...bulan.map(b => hal(b.b))), total = hal(bulan.reduce((a, b) => a + b.b, 0));
+  return html`<section class="wl-card"><header class="wl-h"><div><small>Hafalan baru per bulan</small><b>${total ? `${total.toLocaleString("id-ID")} halaman dalam 6 bulan` : "Belum ada hafalan baru"}</b></div></header>
+    <div class="gh" role="img" aria-label=${bulan.map(b => `${b.t}: ${hal(b.b)} halaman`).join(", ")}>${bulan.map((b, i) => { const v = hal(b.b);
+      return html`<div class=${"gh-k" + (i === 5 ? " kini" : "")}><span class="gh-v">${v ? v.toLocaleString("id-ID") : ""}</span><span class="gh-bar"><i style=${`height:${Math.max(v ? 6 : 0, (v / maks) * 100)}%`}></i></span><span class="gh-t">${b.t}</span></div>`; })}</div>
+    <p class="wl-note">Angka = halaman hafalan baru yang lulus disetor. Bulan berjalan ditandai hijau tua.</p></section>`;
+}
+
 // ---------- RIWAYAT SETORAN (dikelompokkan per hari) ----------
 export function LinimasaSetoran({ s }) {
   const [n, setN] = useState(25);
@@ -179,9 +193,7 @@ export function IzinWali({ s }) {
     <section class=${"wl-status " + (aktif ? (L.terlambat(aktif) ? "merah" : "emas") : "hijau")}><span class="wl-s-ic"><${Icon} n=${aktif ? "door" : "home"} s=${24} /></span>
       <div><small>Status ananda</small><b>${aktif ? (aktif.jenis === "Skorsing" ? "Sedang skorsing" : `Sedang izin ${String(aktif.jenis).toLowerCase()}`) : "Ada di pondok"}</b>
         <em>${aktif ? (L.terlambat(aktif) ? `Seharusnya kembali ${L.fmtDT(aktif.kembali)}` : `Kembali ${L.fmtDT(aktif.kembali)}`) : `${namaS(s)} sedang mengikuti kegiatan pondok`}</em></div></section>
-    <section class="wl-card"><header class="wl-h"><div><small>Mengajukan izin</small><b>Caranya mudah</b></div><span class="wl-hic biru"><${Icon} n="door" s=${18} /></span></header>
-      <ol class="wl-step"><li>Hubungi Wadir Kesantrian Pondok ${pd}${kes ? ` (${kes.pendek || kes.nama})` : ""}.</li><li>Sampaikan keperluan, tanggal keluar, dan perkiraan kembali.</li><li>Setelah disetujui, surat izin tampil otomatis di halaman ini.</li></ol>
-      ${kes ? html`<button type="button" class="btn primary full" onClick=${() => bukaWaWali(kes.hp, `Assalamu'alaikum ${kes.pendek || kes.nama}, saya Ayah/Bunda dari ananda *${s.nama}* (Kelas ${s.kelas}). Mohon izin untuk ananda: `)}><${Icon} n="chat" s=${19} /> Ajukan izin lewat WhatsApp</button>` : null}</section>
+    <${AjuanWali} s=${s} />${kes ? html`<p class="wl-note aju-wa">Perlu bicara langsung? <button type="button" class="link" onClick=${() => bukaWaWali(kes.hp, `Assalamu'alaikum ${kes.pendek || kes.nama}, saya Ayah/Bunda dari ananda *${s.nama}* (Kelas ${s.kelas}). `)}>Chat Wadir Kesantrian</button></p>` : null}
     <section class="wl-card"><header class="wl-h"><div><small>Riwayat</small><b>Izin ananda</b></div></header>
       ${iz.length ? html`<div class="wl-list">${iz.map(i => html`<button type="button" class="wl-row" onClick=${() => nav.go("izinView", { id: i.id })}><span class=${"wl-ic " + (i.status === "aktif" ? "emas" : "hijau")}><${Icon} n="door" s=${18} /></span>
           <span class="wl-kt"><b>${i.jenis === "Skorsing" ? "Skorsing" : `Izin ${String(i.jenis).toLowerCase()}`}</b><small>${L.fmtDT(i.keluar)} sampai ${L.fmtDT(i.kembali)}${i.alasan ? " · " + i.alasan : ""}</small></span>

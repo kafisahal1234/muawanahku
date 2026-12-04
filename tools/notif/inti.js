@@ -81,7 +81,10 @@ export function acara(now = new Date()) {
     WAJIB.forEach(k => { if (n >= j[k] && n < j[k] + 15) tambah(`sholat:${T2}:${k}`, "sholat", [{ semua: "staff" }, { semua: "wali" }], `Waktu ${k} telah tiba`, `${k} ${fmtMenit(j[k]).replace(":", ".")} WIB · Metro dan sekitarnya. Mari tunaikan sholat tepat waktu.`, { s: "sholat" }); }); }
   // 7) Kabar harian untuk wali (20.45–21.45)
   if (dalam(n, menit("20.45"), menit("21.45")) && (L.hariAktif(T, "halaqah") || L.hariAktif(T, "kbm"))) L.santriList().forEach(s => {
-    const k = kabarHarian(s, T); if (k) tambah(`kw:${s.id}:${T}`, "harian", [{ jenis: "wali", uid: s.id }], `Kabar ${s.panggilan || s.nama.split(" ")[0]} hari ini`, k, null);
+    const k = kabarHarian(s, T), jumat = L.parseYmd(T).getDay() === 5, pk = jumat ? ringkasPekan(s, T) : null;
+    // v5.48: hari Jumat = ringkasan pekan (satu notifikasi, tidak rinci) → membuka rekap sederhana ananda
+    if (pk) tambah(`kw:${s.id}:${T}`, "harian", [{ jenis: "wali", uid: s.id }], `Ringkasan pekan ini · ${s.panggilan || s.nama.split(" ")[0]}`, pk, { s: "waliRekap" });
+    else if (k) tambah(`kw:${s.id}:${T}`, "harian", [{ jenis: "wali", uid: s.id }], `Kabar ${s.panggilan || s.nama.split(" ")[0]} hari ini`, k, null);
   });
   // 8) Ziyadah: setelah halaqah Dhuha, santri yang belum setor hafalan baru hari ini (Senin–Jumat)
   const zy = menit(st.jamHalaqah.Dhuha) + 75;
@@ -102,6 +105,12 @@ export function acara(now = new Date()) {
     }
     if (i.status === "kembali" && i.kembaliAktual && new Date(i.kembaliAktual).getTime() >= sejak)
       tambah(`izk:${i.id}`, "info", [{ jenis: "wali", uid: s.id }], "Ananda sudah kembali", `Alhamdulillah, ${panggil(s)} sudah kembali ke pondok ${L.fmtDT(i.kembaliAktual)}${i.telat ? " (melewati batas waktu)" : ""}.`, null);
+  });
+  // v5.48 pengajuan izin dari wali → pemutus (Wadir Kesantrian pondok / Mudir) + wali asrama; jawaban → wali
+  all("izinAju").forEach(a => { const s = L.santriById(a.santri); if (!s) return;
+    if (baru(a) && a.status === "menunggu") tambah(`aju:${a.id}`, "izin", pengurusSantri(s), "Pengajuan izin dari wali", `Wali ${s.nama} (Kelas ${s.kelas}) mengajukan izin ${a.jenis === "Jenguk" ? "jenguk" : a.jenis === "Keluar" ? "keluar" : "pulang"}: ${String(a.alasan || "").slice(0, 80)}.`, { s: "izinAjuan" });
+    if (a.putusan && a.putusan.ts >= sejak && a.status !== "menunggu") tambah(`ajuw:${a.id}:${a.status}`, "info", [{ jenis: "wali", uid: s.id }], a.status === "disetujui" ? "Pengajuan izin disetujui" : "Pengajuan izin belum disetujui",
+      a.status === "disetujui" ? `Pengajuan izin untuk ${panggil(s)} sudah disetujui pondok.${a.jenis === "Jenguk" ? "" : " Surat izin dibuat saat ananda keluar."}` : `Pengajuan izin untuk ${panggil(s)} belum disetujui.${a.putusan.catatan ? " Catatan: " + a.putusan.catatan : ""}`, { s: "waliIzin" });
   });
   all("bap").filter(baru).forEach(b => { const s = L.santriById(b.santri); if (!s) return;
     tambah(`bap:${b.id}`, "izin", pengurusSantri(s).filter(x => x.uid !== b.oleh), `BAP: ${s.nama}`, `${b.pelanggaranNama || b.pelanggaran || "Pelanggaran"}${b.tingkat ? ` (${String(b.tingkat).toLowerCase()})` : ""} · Kelas ${s.kelas}, Asrama ${L.asramaAman(s.asrama).nama}.`, { s: "bapView", p: { id: b.id } });
@@ -145,6 +154,15 @@ export function acara(now = new Date()) {
   return out;
 }
 const halTeks = baris => { const h = Math.round((baris / 15) * 10) / 10; return h >= 1 ? `${h.toLocaleString("id-ID")} halaman` : `${baris} baris`; };
+// v5.48 ringkasan pekanan wali (Jumat malam): hafalan baru Senin–Jumat + ajakan melihat rekap; tanpa rincian absen/poin
+export function ringkasPekan(s, T) {
+  const d = L.parseYmd(T), senin = L.ymd(new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7)));
+  const set = L.setoranSantri(s.id).filter(x => x.tanggal >= senin && x.tanggal <= T);
+  if (!set.length && !L.sesiHari(T).some(se => get("absenHalaqah", L.halaqahKey(s.halaqah, T, se)))) return null;
+  const baris = set.filter(x => x.jenis === "ziyadah" && x.lulus).reduce((a, x) => a + Math.max(0, (x.sesudah || 0) - (x.sebelum || 0)), 0);
+  return baris ? `Alhamdulillah, pekan ini hafalan ananda bertambah ${halTeks(baris)}. Ketuk untuk melihat perkembangan ananda.`
+    : "Pekan ini belum ada tambahan hafalan baru yang tercatat. Ketuk untuk melihat perkembangan ananda, atau tanyakan kepada ustadz.";
+}
 export function kabarHarian(s, T) {
   const hadir = L.sesiHari(T).map(se => { const d = get("absenHalaqah", L.halaqahKey(s.halaqah, T, se)); return [se, d && d.status ? d.status[s.id] : null]; }).filter(([, v]) => v);
   const set = L.setoranSantri(s.id).filter(x => x.tanggal === T), z = set.filter(x => x.jenis === "ziyadah" && x.lulus), m = set.filter(x => x.jenis === "murojaah");
