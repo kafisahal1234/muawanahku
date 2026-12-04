@@ -18,6 +18,14 @@ export function terapkanTema(t = temaSaatIni()) {
 }
 export function setTema(t) { try { localStorage.setItem("mk_tema", t); } catch (e) { } terapkanTema(t); }
 
+// ---------- ukuran huruf (v5.48): seluruh tampilan diperbesar, disimpan di HP ini ----------
+export const UKURAN = [["normal", "Normal", 1], ["besar", "Besar", 1.1], ["sangat", "Sangat besar", 1.2]];
+export const ukuranSaatIni = () => LS("mq:ukuran", "normal");
+export function terapkanUkuran(u = ukuranSaatIni()) {
+  try { const z = (UKURAN.find(x => x[0] === u) || UKURAN[0])[2]; akar().style.zoom = z === 1 ? "" : String(z); akar().dataset.ukuran = u; } catch (e) { }
+}
+export function setUkuran(u) { try { localStorage.setItem("mq:ukuran", u); } catch (e) { } terapkanUkuran(u); }
+
 // ---------- bahasa ----------
 export const BAHASA = [["id", "Bahasa Indonesia"], ["en", "English"], ["ar", "العربية"]];
 export const bahasa = () => LS("mk_bahasa", "id");

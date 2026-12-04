@@ -1,3 +1,4 @@
+import { bukaPanduan } from "./panduan.js";
 import { PRIVASI_HTML, PRIVASI_TGL } from "./privasi_isi.js";
 import { TIM_IT } from "./libur.js";
 // Fitur sistem standar Google Play & App Store: kata sandi, hapus akun, privasi, bantuan, tentang, unduhan
@@ -11,7 +12,7 @@ import * as L from "./logic.js";
 import { me, has } from "./common.js";
 
 // Versi aplikasi: naikkan angka belakang untuk pembaruan biasa (v1.5 → v1.6), angka depan untuk perubahan besar (v2.0)
-export const VERSI = "v5.47";
+export const VERSI = "v5.48";
 const BUILD = typeof __BUILD__ !== "undefined" ? __BUILD__ : "";
 // tanggal pembaruan dari kode build (DDMMYY.HHMM) → "27 Nov 2026"; dipakai untuk memastikan aplikasi sudah versi terbaru
 export const TGL_PEMBARUAN = (() => { const m = /^(\d{2})(\d{2})(\d{2})\.(\d{2})(\d{2})$/.exec(BUILD); if (!m) return ""; const bl = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"][+m[2] - 1]; return `${+m[1]} ${bl} 20${m[3]}, ${m[4]}.${m[5]}`; })();
@@ -183,7 +184,7 @@ function KontakAdmin() {
 export function Bantuan() {
   const [o, setO] = useState(-1);
   return html`<${SubHeader} title="Bantuan" sub="Kontak Tim IT & pertanyaan yang sering diajukan" />
-    <div class="wrap"><${KontakAdmin} /><${Section} t="Pertanyaan yang sering diajukan" /><${Card}>${FAQ.map(([q, a], i) => html`<button class="menu-row" aria-expanded=${o === i} onClick=${() => setO(o === i ? -1 : i)}><span><b style="font-weight:600">${q}</b>${o === i ? html`<p class="small" style="margin:6px 0 4px;line-height:1.5">${a}</p>` : null}</span><${Icon} n=${o === i ? "down" : "right"} s=${18} /></button>`)}</${Card}>
+    <div class="wrap"><${KontakAdmin} /><button type="button" class="menu-row pd-ulang" onClick=${bukaPanduan}><${Icon} n="bookopen" s=${20} /><span><b style="font-weight:600">Lihat panduan singkat lagi</b><br /><small class="small">3 layar pengenalan aplikasi</small></span><${Icon} n="right" s=${18} /></button><${Section} t="Pertanyaan yang sering diajukan" /><${Card}>${FAQ.map(([q, a], i) => html`<button class="menu-row" aria-expanded=${o === i} onClick=${() => setO(o === i ? -1 : i)}><span><b style="font-weight:600">${q}</b>${o === i ? html`<p class="small" style="margin:6px 0 4px;line-height:1.5">${a}</p>` : null}</span><${Icon} n=${o === i ? "down" : "right"} s=${18} /></button>`)}</${Card}>
     <${Card} title="Butuh bantuan lain?"><p class="small" style="margin:0">Chat Tim IT Pondok lewat tombol WhatsApp di atas untuk kendala aplikasi. Urusan akun (reset sandi, data santri) ditangani Admin pondok.</p></${Card}></div>`;
 }
 

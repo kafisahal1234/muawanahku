@@ -1,0 +1,20 @@
+// v5.48 Bantuan singkat per layar (tombol "?" di kepala layar). Bahasa sederhana, 2–4 poin.
+export const BANTUAN_LAYAR = {
+  absenHalaqah: ["Absen halaqah", ["Semua santri otomatis Hadir. Ketuk S (sakit), I (izin), atau A (alpa) hanya untuk yang tidak hadir.", "Santri yang sedang izin keluar otomatis bertanda I.", "Pilih sesi (Shubuh/Dhuha/Malam) di atas, lalu tekan Simpan.", "Salah isi? Koreksi lewat menu Riwayat."]],
+  absenKelas: ["Absen kelas", ["Semua santri otomatis Hadir. Ubah hanya yang tidak hadir, lalu Simpan.", "Jurnal mengajar diisi terpisah di menu Jurnal Mengajar.", "Tanpa sinyal tetap bisa disimpan; terkirim otomatis saat ada sinyal."]],
+  setorList: ["Setoran", ["Ketuk nama santri untuk mencatat setoran hari ini.", "Santri yang sudah setor pindah ke bagian Sudah setor.", "Salah isi? Koreksi lewat menu Riwayat."]],
+  ziyadah: ["Ziyadah (hafalan baru)", ["Isi sampai ayat/baris berapa santri menyetor hari ini; jumlah baris dihitung otomatis.", "Tandai Belum lulus bila setoran perlu diulang.", "15 baris = 1 halaman, 20 halaman = 1 juz."]],
+  murojaah: ["Murojaah", ["Isi halaman yang diulang santri hari ini beserta nilainya.", "Murojaah tidak menambah total hafalan, tetapi dihitung di rekap."]],
+  tasmiList: ["Tasmi'", ["Santri yang sudah selesai satu juz muncul di sini untuk diuji.", "Lulus tasmi' otomatis tampil sebagai poster di Kabar dan dikabarkan ke wali."]],
+  mutabaah: ["Mutaba'ah", ["Isi ibadah & adab santri asrama hari ini (Senin–Jumat).", "Ketuk kotak untuk mengubah; tekan Simpan di bawah."]],
+  formBap: ["Berita acara pelanggaran", ["Isi kronologi singkat dan jelas; foto bukti boleh ditambahkan.", "Pimpinan & wali santri mendapat notifikasi."]],
+  rekapTahfidz: ["Membaca rekap", ["Kalimat berwarna paling atas adalah kesimpulan: hijau baik, kuning perlu ditingkatkan, merah perlu perhatian.", "Perlu ditindak = santri yang perlu dibimbing; ketuk Lihat semua untuk daftar lengkap.", "Rincian per aspek dibuka dengan tombol Buka rincian."]],
+  rekapMapel: ["Membaca rekap", ["Kalimat berwarna paling atas adalah kesimpulan.", "Rincian per aspek dibuka dengan tombol Buka rincian."]],
+  rekapAsrama: ["Membaca rekap", ["Kalimat berwarna paling atas adalah kesimpulan.", "Rincian per aspek dibuka dengan tombol Buka rincian."]],
+  rekapKesantrian: ["Membaca rekap", ["Kalimat berwarna paling atas adalah kesimpulan.", "Rincian per aspek dibuka dengan tombol Buka rincian."]],
+  raporList: ["Rapor", ["Pilih santri untuk melihat pratinjau rapor.", "Rapor bisa diunduh sebagai PDF atau Word; tanda tangan diambil dari menu Tanda Tangan."]],
+  kalender: ["Kalender", ["Tambah libur: pilih Semua libur, KBM saja, atau Sebagian (sesi/jam tertentu).", "Libur langsung berlaku untuk absen, rekap, dan pengingat semua akun."]],
+  waliIzin: ["Izin & kedisiplinan", ["Berisi izin keluar/pulang ananda dan statusnya.", "Untuk penjelasan lebih lanjut, gunakan Akun → Hubungi ustadz."]],
+  laporan: ["Laporan berkala", ["Laporan terbit otomatis (pekanan, bulanan, semester).", "Ketuk satu bidang untuk membaca ringkasan, tindak lanjut, dan rinciannya; bisa diunduh PDF."]],
+  kabarAktivitas: ["Aktivitas", ["Untuk Anda: balasan dan ❤ pada komentar atau story Anda.", "Semua kabar: Barakallah dan komentar terbaru di Kabar."]],
+};
