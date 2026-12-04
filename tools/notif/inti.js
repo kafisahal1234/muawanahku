@@ -115,8 +115,35 @@ export function acara(now = new Date()) {
   });
   all("setoran").filter(x => baru(x) && x.jenis === "tasmi" && x.lulus).forEach(x => { const s = L.santriById(x.santri); if (!s) return;
     // Tasmi' yang lulus adalah kabar prestasi publik: satu notifikasi untuk seluruh akun, tanpa membuka setoran rutin.
-    tambah(`kabar-tasmi:${x.id}`, "info", [{ semua: "staff" }, { semua: "wali" }], `MasyaAllah! ${s.nama} lulus Tasmi' Juz ${x.juz}`, `Kabar gembira dari Kampung Qur'an Al Mu'awanah. ${s.nama} dinyatakan lulus Tasmi' Juz ${x.juz}${x.nilai != null ? ` dengan nilai ${x.nilai}` : ""}. Barakallahu fiik.`, { s: "kotakNotif" });
+    tambah(`kabar-tasmi:${x.id}`, "kabar", [{ semua: "staff" }, { semua: "wali" }], `MasyaAllah! ${s.nama} lulus Tasmi' Juz ${x.juz}`, `Kabar gembira dari Kampung Qur'an Al Mu'awanah. ${s.nama} dinyatakan lulus Tasmi' Juz ${x.juz}${x.nilai != null ? ` dengan nilai ${x.nilai}` : ""}. Barakallahu fiik.`, { s: "kabar", p: { id: "tasmi-" + x.id } });
   });
+  // 9b) v5.63 Kabar Pondok hidup: selesai juz, posting album, story baru, balasan & ❤ komentar, Barakallah/komentar untuk kabar ananda
+  const SEMUA = [{ semua: "staff" }, { semua: "wali" }], akunDari = p => (String(p || "").startsWith("w_") ? { jenis: "wali", uid: String(p).slice(2) } : p ? { jenis: "staff", uid: p } : null);
+  const namaPelaku = p => { const a = akunDari(p); return !a ? "Seseorang" : a.jenis === "wali" ? (() => { const s = L.santriById(a.uid); return "Wali " + (s ? panggil(s) : "santri"); })() : ((L.staffById(a.uid) || {}).pendek || "Ustadz"); };
+  const jam3 = Math.floor(now.getTime() / (3 * 3600e3)), jam1 = Math.floor(now.getTime() / 3600e3);
+  all("setoran").filter(x => baru(x) && x.jenis === "ziyadah" && x.juz && Number(x.sesudah) >= L.juzLines(x.juz) && Number(x.sebelum) < L.juzLines(x.juz)).forEach(x => { const s = L.santriById(x.santri); if (!s) return;
+    tambah(`kabar-juz:${x.id}`, "kabar", SEMUA, `Alhamdulillah! ${s.nama} selesai menghafal Juz ${x.juz}`, `Kelas ${s.kelas}. Ikut doakan dan beri Barakallah di Kabar Pondok.`, { s: "kabar", p: { id: "khatam-" + x.id } }); });
+  all("album").filter(baru).forEach(a => { const t = String(a.teks || "").trim(), b1 = t.split("\n")[0].slice(0, 80);
+    tambah(`kabar-album:${a.id}`, "kabar", SEMUA, `Kabar Pondok: ${b1 || "Foto kegiatan baru"}`, `${a.n > 1 ? a.n + " foto kegiatan" : "Foto kegiatan"} baru dari Kampung Qur'an Al Mu'awanah. Ketuk untuk melihat.`, { s: "kabar", p: { id: "album-" + a.id } }); });
+  // story: paling banyak satu notifikasi per pengunggah tiap 3 jam (tidak membanjiri)
+  const storyPer = {}; all("story").filter(x => baru(x) && x.oleh && (x.exp || 0) > now.getTime()).forEach(x => { const k = x.oleh + "|" + (x.untuk === "staf" ? "staf" : "semua"); storyPer[k] = (storyPer[k] || 0) + 1; });
+  Object.entries(storyPer).forEach(([k, n]) => { const [oleh, untuk] = k.split("|"), nama = namaPelaku(oleh);
+    tambah(`kabar-story:${oleh}:${untuk}:${jam3}`, "kabar", (untuk === "staf" ? [{ semua: "staff" }] : SEMUA), `${nama} membagikan story baru`, n > 1 ? `${n} story baru. Lihat sebelum hilang dalam 24 jam.` : "Lihat sebelum hilang dalam 24 jam.", { s: "story", p: { oleh } }); });
+  // balasan komentar → pemilik komentar yang dibalas
+  all("kabarKomen").filter(c => baru(c) && c.balas).forEach(c => { const induk = get("kabarKomen", c.balas); if (!induk || induk.oleh === c.oleh) return; const ke = akunDari(induk.oleh); if (!ke) return;
+    tambah(`kabar-balas:${c.id}`, "kabar", [ke], `${namaPelaku(c.oleh)} membalas komentar Anda`, String(c.teks || "").replace(/\s+/g, " ").slice(0, 140), { s: "kabar", p: { id: c.kabar, komen: true } }); });
+  // ❤ pada komentar → pemilik komentar (digabung per jam)
+  const sukaPer = {}; all("komenSuka").filter(baru).forEach(x => { const k = get("kabarKomen", x.komen); if (!k || k.oleh === x.oleh) return; (sukaPer[x.komen] = sukaPer[x.komen] || { k, oleh: [] }).oleh.push(x.oleh); });
+  Object.entries(sukaPer).forEach(([id, { k, oleh }]) => { const ke = akunDari(k.oleh); if (!ke) return;
+    tambah(`kabar-sukakomen:${id}:${jam1}`, "kabar", [ke], oleh.length > 1 ? `${namaPelaku(oleh[0])} dan ${oleh.length - 1} lainnya menyukai komentar Anda` : `${namaPelaku(oleh[0])} menyukai komentar Anda`, `"${String(k.teks || "").replace(/\s+/g, " ").slice(0, 100)}"`, { s: "kabar", p: { id: k.kabar, komen: true } }); });
+  // Barakallah & komentar pada kabar tentang ananda (tasmi'/selesai juz) → wali santri itu (digabung per jam)
+  const santriKabar = id => { const m = String(id || "").match(/^(tasmi|khatam)-(.+)$/); const r = m && get("setoran", m[2]); return r ? L.santriById(r.santri) : null; };
+  const untukWali = {}; const catat = (kabar, oleh, jenis) => { const s = santriKabar(kabar); if (!s || oleh === "w_" + s.id) return; const o = (untukWali[kabar] = untukWali[kabar] || { s, suka: [], komen: [] }); o[jenis].push(oleh); };
+  all("kabarReaksi").filter(baru).forEach(x => catat(x.kabar, x.oleh, "suka"));
+  all("kabarKomen").filter(c => baru(c) && !c.balas).forEach(c => catat(c.kabar, c.oleh, "komen"));
+  Object.entries(untukWali).forEach(([kabar, { s, suka, komen }]) => { const bag = [];
+    if (suka.length) bag.push(`${suka.length} orang memberi Barakallah`); if (komen.length) bag.push(`${komen.length} komentar baru`);
+    tambah(`kabar-ananda:${kabar}:${jam1}`, "kabar", [{ jenis: "wali", uid: s.id }], `Kabar ${panggil(s)} mendapat doa & ucapan`, `${bag.join(" dan ")} untuk kabar prestasi ${panggil(s)}. MasyaAllah, ketuk untuk melihat.`, { s: "kabar", p: { id: kabar, komen: komen.length > 0 } }); });
   // 10) Pemberitahuan libur baru/diubah (segera) + pengingat libur besok (19.00)
   const rentangT = (a, b) => (a === b ? L.fmtTgl(a) : `${L.fmtTgl(a, false)} – ${L.fmtTgl(b, false)}`);
   const isiLibur = l => (l.jenis === "atur" ? L.teksLiburSebagian(l) : l.jenis === "kbm" ? "KBM mapel libur; halaqah & asrama tetap berjalan" : "Semua kegiatan libur");
