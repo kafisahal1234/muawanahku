@@ -27,7 +27,7 @@ async def main():
         for i in range(3):
             el = pg.locator(".ig-post").nth(i); await el.scroll_into_view_if_needed(); await pg.wait_for_timeout(200); await el.screenshot(path=str(O / f"post_{i}.png"))
         await pg.locator(".ig-post").first.locator(".ig-more").click(); await pg.wait_for_timeout(200); await pg.locator(".ig-post").first.screenshot(path=str(O / "selengkapnya.png"))
-        await pg.locator(".ig-post").first.locator(".ig-ib[aria-label=Komentar]").click(); await pg.wait_for_timeout(500)
+        await pg.locator(".ig-post").first.locator(".ig-ib[aria-label^=Komentar]").click(); await pg.wait_for_timeout(500)
         await pg.locator(".ig-ks-in input").fill("Barakallahu fiik"); await pg.locator(".ig-ks-kirim").click(); await pg.wait_for_timeout(500)
         await pg.locator(".ig-ks-in input").fill("lihat www.contoh.com"); await pg.locator(".ig-ks-kirim").click(); await pg.wait_for_timeout(400)
         h["komen"] = await pg.locator(".ig-km").count(); await pg.screenshot(path=str(O / "komen.png"))
@@ -42,12 +42,12 @@ async def main():
         await pg.locator(".fab-tab").click(); await pg.wait_for_timeout(600)
         # pakai posting pengumuman uji (urutan posting bisa bergeser: mis. pengingat Al-Kahfi pada hari Jumat)
         pid = await pg.locator(".ig-post[data-id^='peng-']").first.get_attribute("data-id")
-        await pg.locator(f".ig-post[data-id='{pid}']").locator(".ig-ib[aria-label=Komentar]").click(); await pg.wait_for_timeout(400)
+        await pg.locator(f".ig-post[data-id='{pid}']").locator(".ig-ib[aria-label^=Komentar]").click(); await pg.wait_for_timeout(400)
         await pg.locator(".ig-ks-in input").fill("MasyaAllah, semoga istiqomah"); await pg.locator(".ig-ks-kirim").click(); await pg.wait_for_timeout(400)
         h["wali_hapus_btn"] = await pg.locator(".ig-km-a button:has-text('Hapus')").count(); await pg.screenshot(path=str(O / "wali_komen.png")); await pg.wait_for_timeout(1500)
         # Mudir: sematkan komentar wali
         await masuk(pg, "syamsul"); await pg.locator(".fab-tab").click(); await pg.wait_for_timeout(500)
-        await pg.locator(f".ig-post[data-id='{pid}']").locator(".ig-ib[aria-label=Komentar]").click(); await pg.wait_for_timeout(400)
+        await pg.locator(f".ig-post[data-id='{pid}']").locator(".ig-ib[aria-label^=Komentar]").click(); await pg.wait_for_timeout(400)
         await pg.locator(".ig-km:has-text('MasyaAllah, semoga istiqomah')").first.locator("button:has-text('Sematkan')").click(); await pg.wait_for_timeout(400)
         h["tersemat"] = await pg.locator(".ig-km").first.locator("b").text_content(); h["mudir_hapus"] = await pg.locator(".ig-km-a button:has-text('Hapus')").count()
         await b.close()
