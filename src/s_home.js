@@ -282,7 +282,7 @@ export function Beranda() {
   return html`<${HomeTop} nama=${st.pendek || st.nama} bell=${(mulaiKotak(), kotakBelum() || newPeng())} foto=${fotoUser(nav.user)} tglDiKartu=${true}>
       <${KartuSholat} /></${HomeTop}>
     <div class="wrap">
-    ${/* v5.71: info tugas terpenting tepat di bawah kartu sholat */ strip ? html`<button class="strip" onClick=${strip.go}><span class="strip-ic" style=${`background:${WARNA[strip.w][2]}`}><${Ikon} n=${strip.ic} warna=${strip.w} s=${28} /></span><span class="strip-t"><b>${strip.t}</b><small>${strip.s}</small></span><span class="strip-go">Lihat <${Icon} n="right" s=${16} w=${2.4} /></span></button>` : null}
+    ${/* v5.71: info tugas terpenting tepat di bawah kartu sholat */ strip ? html`<button class=${"strip strip-v2 " + strip.w} onClick=${strip.go}><span class="strip-ic" style=${`background:${WARNA[strip.w][2]}`}><${Ikon} n=${strip.ic} warna=${strip.w} s=${24} /></span><span class="strip-t"><b>${strip.t}</b><small>${strip.s}</small></span><span class="strip-go">Lihat<${Icon} n="right" s=${15} w=${2.6} /></span></button>` : null}
     <${KartuLaporan} />
     <${Card} title="Menu" right=${html`<button type="button" class="home-menu-more" onClick=${() => nav.go("semuaMenu")}><${Icon} n="sliders" s=${14} /> Atur${badgeLain ? html`<b class="hm-badge">${badgeLain}</b>` : null}</button>`}><div class="tiles">
       ${m.utama.map(t => html`<${Tile} icon=${t.icon} label=${t.label} color=${t.color} badge=${t.badge} onClick=${t.go} />`)}</div></${Card}>

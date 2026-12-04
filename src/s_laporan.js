@@ -109,10 +109,12 @@ export function KartuLaporan() {
   if (!bolehLaporan()) return null;
   const baru = belumDibaca(), lap = baru[0];
   if (!lap) return null;
-  return html`<button type="button" class="lap-kartu" onClick=${() => nav.go("laporanBaca", { id: lap.id })}>
-    <span class="lap-k-ic"><${Icon} n=${JENIS_IKON[lap.jenis] || "chart"} s=${22} /></span>
-    <span class="lap-k-t"><small>${lap.judul} sudah terbit</small><b>${lap.label}</b><em>${baru.length > 1 ? `${baru.length} laporan belum dibaca` : "Ketuk untuk membaca hasil evaluasi"}</em></span>
-    <span class="lap-k-go"><${Icon} n="right" s=${20} /></span></button>`;
+  // v5.72: kartu ringkas & proporsional (satu baris judul + periode, jumlah belum dibaca di lencana)
+  return html`<button type="button" class="lap-kartu lap-v2" onClick=${() => nav.go("laporanBaca", { id: lap.id })} aria-label=${`${lap.judul} ${lap.label} sudah terbit${baru.length > 1 ? `, ${baru.length} laporan belum dibaca` : ""}`}>
+    <span class="lap-k-ic"><${Icon} n=${JENIS_IKON[lap.jenis] || "chart"} s=${19} /></span>
+    <span class="lap-k-t"><small>${lap.judul} · terbit</small><b>${lap.label}</b></span>
+    ${baru.length > 1 ? html`<span class="lap-k-n">${baru.length} baru</span>` : null}
+    <span class="lap-k-go"><${Icon} n="right" s=${17} w=${2.4} /></span></button>`;
 }
 
 // ---------- daftar laporan ----------
