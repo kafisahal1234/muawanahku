@@ -2252,3 +2252,7 @@ html[data-tema=gelap] .ht .ht-row.ht-tetap.lekat{background:#0D3B27}
 /* v5.69 kartu sholat diberi lis tipis keemasan */
 .ks.ks3{border:3px solid rgba(226,169,59,.75)}
 html[data-tema=gelap] .ks.ks3{border-color:rgba(242,197,94,.6)}
+
+/* v5.71 ornamen bintang berputar di pojok kanan atas kepala Beranda dihapus (permintaan pengguna) */
+header.ht:after{display:none!important;animation:none!important}
+.hc-setengah + .wrap > .strip:first-child{margin-top:-14px}
