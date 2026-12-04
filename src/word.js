@@ -35,7 +35,7 @@ function ukuranGambar(u) { return new Promise(r => { const im = new Image(); im.
 export async function htmlKeDocx(docHtml, pilihHalaman = ".rp-page") {
   const D = await muatDocx();
   const { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType, AlignmentType, BorderStyle, ShadingType, ImageRun, VerticalAlign,
-    HorizontalPositionRelativeFrom, VerticalPositionRelativeFrom, TextWrappingType, TableLayoutType, HeightRule, LineRuleType } = D;
+    HorizontalPositionRelativeFrom, VerticalPositionRelativeFrom, TextWrappingType, TableLayoutType, HeightRule, LineRuleType, TabStopType } = D;
   const dok = new DOMParser().parseFromString(docHtml, "text/html");
   const pages = [...dok.querySelectorAll(pilihHalaman)];
   if (!pages.length) throw new Error("Halaman dokumen tidak ditemukan.");
@@ -84,7 +84,7 @@ export async function htmlKeDocx(docHtml, pilihHalaman = ".rp-page") {
     const trs = [...tb.querySelectorAll(":scope > tbody > tr, :scope > tr, :scope > thead > tr")];
     const nKol = Math.max(1, ...trs.map(tr => [...tr.children].reduce((a, c) => a + (Number(c.getAttribute("colspan")) || 1), 0)));
     const lebar = lebarKolom(tb, nKol, lebarTotal), tanpaGaris = tb.classList.contains("qid");
-    const fs = tb.classList.contains("qket") ? 10 : 11.3;
+    const fs = tb.classList.contains("qket") || tanpaGaris ? 12.5 : 13.3; // sama dengan ukuran di PDF (13,3px = 10 pt)
     const rows = trs.map(tr => {
       let ci = 0; const h2 = tr.classList.contains("qh2"), zebra = tr.classList.contains("qz");
       const cells = [...tr.children].map(c => {
@@ -92,10 +92,10 @@ export async function htmlKeDocx(docHtml, pilihHalaman = ".rp-page") {
         const th = c.tagName === "TH", kls = [...c.classList];
         let fill = th ? (h2 ? (c.classList.contains("qj29") ? "FBEFD9" : "DCE8F0") : "3D5F78") : null;
         if (!th) { const k = kls.find(x => WARNA_TD[x]); if (k) fill = WARNA_TD[k]; else if (zebra) fill = WARNA_TD.qz; }
-        const isi = runs(c, { size: hp(kls.includes("qs") ? 10 : fs), bold: th, color: th ? (h2 ? "3D5F78" : "FFFFFF") : undefined });
+        const isi = runs(c, { size: hp(th ? Math.min(fs, 12.5) : kls.includes("qnw") ? 11.5 : kls.includes("qs") ? 12 : fs), bold: th, color: th ? (h2 ? "3D5F78" : "FFFFFF") : undefined });
         return new TableCell({ columnSpan: span > 1 ? span : undefined, width: { size: w, type: WidthType.DXA }, verticalAlign: VerticalAlign.CENTER,
           shading: fill ? { type: ShadingType.CLEAR, color: "auto", fill } : undefined, borders: tanpaGaris ? NOB : BATAS,
-          margins: { top: 20, bottom: 20, left: 70, right: 70 },
+          margins: { top: 20, bottom: 20, left: w < 45 * PX ? 15 : 70, right: w < 45 * PX ? 15 : 70 },
           children: [new Paragraph({ alignment: th || kls.includes("qc") ? AlignmentType.CENTER : AlignmentType.LEFT, spacing: { before: 0, after: 0 }, children: isi })] });
       });
       return new TableRow({ cantSplit: true, children: cells });
@@ -152,6 +152,7 @@ export async function htmlKeDocx(docHtml, pilihHalaman = ".rp-page") {
       if (c.contains("qgaris")) return out.push(new Paragraph({ spacing: { before: 60, after: 140 }, border: { top: { style: BorderStyle.SINGLE, size: 12, color: "3D5F78", space: 1 }, bottom: { style: BorderStyle.SINGLE, size: 6, color: "E5AC4C", space: 1 } }, children: [new TextRun({ text: "", size: 2 })] }));
       if (c.contains("qsec")) return out.push(par(el, { before: 160, after: 60, border: { bottom: { style: BorderStyle.SINGLE, size: 6, color: "E5AC4C", space: 1 } }, gaya: { size: hp(14), bold: true, color: "087A43" } }));
       if (c.contains("qnote")) return out.push(par(el, { before: 40, after: 60, gaya: { size: hp(10.6), italic: true } }));
+      if (c.contains("qnama-hal")) { [...el.children].forEach(sp => { const lab = (sp.querySelector("i") || {}).textContent || "", val = (sp.querySelector("b") || {}).textContent || ""; out.push(new Paragraph({ spacing: { before: 0, after: 20 }, tabStops: [{ type: TabStopType.LEFT, position: 50 * PX }], children: [new TextRun({ text: lab, font: FONT, size: hp(13.3), bold: true }), new TextRun({ text: "\t: ", font: FONT, size: hp(13.3) }), new TextRun({ text: val, font: FONT, size: hp(13.3), bold: true })] })); }); out.push(kosong(8)); return; }
       if (c.contains("qtgl")) return out.push(par(el, { align: AlignmentType.RIGHT, before: 120, after: 20, gaya: { size: hp(11) } }));
       if (c.contains("qlbl")) return out.push(par(el, { before: 100, after: 40, gaya: { size: hp(12), bold: true, color: "3D5F78" } }));
       if (c.contains("qbox")) { out.push(kotak(el, lebarTotal)); out.push(kosong(4)); return; }
@@ -184,7 +185,7 @@ export async function htmlKeDocx(docHtml, pilihHalaman = ".rp-page") {
   const doc = new Document({
     creator: "MuawanahQu", title: "Rapor", styles: { default: { document: { run: { font: FONT, size: 17 } } } },
     sections: pages.map((pg, i) => ({
-      properties: { page: { size: { width: 11906, height: 16838 }, margin: penuh ? { top: 166 * PX, bottom: 150 * PX, left: 76 * PX, right: 68 * PX, header: 0, footer: 0 } : { top: 183 * PX, bottom: 120 * PX, left: 96 * PX, right: 85 * PX, header: 0, footer: 0 } } },
+      properties: { page: { size: { width: 11906, height: 16838 }, margin: penuh ? { top: 166 * PX, bottom: 150 * PX, left: 76 * PX, right: 76 * PX, header: 0, footer: 0 } : { top: 183 * PX, bottom: 120 * PX, left: 96 * PX, right: 85 * PX, header: 0, footer: 0 } } },
       headers: header ? { default: header } : undefined, footers: footer ? { default: footer } : undefined,
       children: [...isiHalaman(pg), mungil()],
     })),
