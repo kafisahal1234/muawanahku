@@ -18,7 +18,7 @@ const J29 = ["Al Mursalaat", "Al Insaan", "Al Qiyaamah", "Al Muddatstsir", "Al M
 const MAPEL_RAPOR = [["fiqih", "FIQIH"], ["it", "IT (TEKNOLOGI INFORMASI)"], ["karakter", "PENDIDIKAN KARAKTER"], ["bing", "BAHASA INGGRIS"]];
 
 export const RP_CSS = `.rp{font-family:Montserrat,Arial,sans-serif;color:#17181A}
-.qnama-hal{display:flex;flex-direction:column;gap:3px;margin:0 0 12px;padding:8px 12px;border:1px solid #5F6E7A;border-radius:4px;font-size:14px}.qnama-hal b{font-weight:700}.qnama-hal i{display:inline-block;width:50px;font-style:normal}.rp .qid td.qv1{white-space:nowrap}
+.qnama-hal{display:flex;flex-direction:column;gap:3px;margin:0 0 12px;padding:8px 12px;border:1px solid #5F6E7A;border-radius:4px;font-size:14px}.qnama-hal b,.qnama-hal i{font-weight:700}.qnama-hal i{display:inline-block;width:50px;font-style:normal}.rp .qid td.qv1{white-space:nowrap}
 .rp-page{width:794px;height:1123px;background:#fff;position:relative;overflow:hidden;box-sizing:border-box;padding:166px 68px 160px 76px;margin:0 auto 16px;box-shadow:0 1px 6px rgba(0,0,0,.15)}
 .rp-bg{position:absolute;left:0;top:0;width:794px;height:1123px;z-index:0}.rp-page>*:not(.rp-bg){position:relative;z-index:1}
 .rp h1{margin:0;text-align:center;font-size:21px;font-weight:800;color:#3D5F78;letter-spacing:.8px}.rp .qsub{text-align:center;font-size:14px;font-weight:700;color:#087A43;letter-spacing:.3px;margin:3px 0 0}
@@ -27,7 +27,7 @@ export const RP_CSS = `.rp{font-family:Montserrat,Arial,sans-serif;color:#17181A
 .rp .qnote{font-size:12.5px;font-style:italic;margin:0 0 5px}.rp .qlbl{font-size:14px;font-weight:700;color:#3D5F78;margin:8px 0 4px}
 .rp table{border-collapse:collapse;width:100%;table-layout:fixed}.rp td,.rp th{border:1px solid #5F6E7A;padding:2px 5px;font-size:13.3px;line-height:1.25;vertical-align:middle;height:25px}.rp th{height:22px}
 .rp th{background:#3D5F78;color:#fff;font-weight:700;text-align:center}.rp .qh2 th{background:#DCE8F0;color:#3D5F78}.rp .qh2 th.qj29{background:#FBEFD9}
-.rp .qc{text-align:center}.rp .qb{font-weight:700}.rp .qs{font-size:12px}.rp .qnw{white-space:nowrap;overflow:hidden;font-size:11.5px}.rp .qtight td{height:18.5px}.rp .rp-p1 .qsec{margin:8px 0 5px}.rp .rp-p1 .qnote{margin:3px 0 4px!important}.rp .rp-p2 td{height:34px}.rp .rp-p2 th{height:28px}.rp .rp-p3 td{height:31px}.rp .rp-p4 .qbox{min-height:135px}.rp .rp-p4 .qbox.qe{min-height:80px}.rp .rp-p4 .qket td{height:24px}.rp .qh2 th{font-size:12px;padding:1px 2px}.rp .qket td,.rp .qket th{font-size:12.5px;height:22px}.rp .qn30{background:#DCE8F0}.rp .qn29{background:#FBEFD9}.rp .qjx{background:#E3F2EA}.rp .qtot{background:#EEF2F5;font-weight:700}
+.rp .qc{text-align:center}.rp .qb{font-weight:700}.rp .qs{font-size:12px}.rp .qnw{white-space:nowrap;overflow:hidden;font-size:11.5px}.rp .qtight td{height:18.5px}.rp .rp-p1{padding-top:182px}.rp .rp-p4{padding-top:200px}.rp .rp-p2,.rp .rp-p3{padding-top:182px}.rp .rp-p1 .qsec{margin:8px 0 5px}.rp .rp-p1 .qnote{margin:3px 0 4px!important}.rp .rp-p2 td{height:34px}.rp .rp-p2 th{height:28px}.rp .rp-p3 td{height:31px}.rp .rp-p4 .qbox{min-height:135px}.rp .rp-p4 .qbox.qe{min-height:80px}.rp .rp-p4 .qket td{height:24px}.rp .qh2 th{font-size:12px;padding:1px 2px}.rp .qket td,.rp .qket th{font-size:12.5px;height:22px}.rp .qn30{background:#DCE8F0}.rp .qn29{background:#FBEFD9}.rp .qjx{background:#E3F2EA}.rp .qtot{background:#EEF2F5;font-weight:700}
 .rp .qz{background:#F4F7F9}.rp .qv{font-weight:700;color:#0B5D3B}.rp .qred{color:#E2564E}
 .rp .qid td{border:none;font-size:14px;padding:1px 3px;height:auto}.rp .qid td.qk{font-weight:700}
 .rp .qbox{border:1px solid #5F6E7A;min-height:150px;padding:8px 10px;font-size:14px;line-height:1.5;white-space:pre-wrap}
@@ -113,8 +113,7 @@ export function raporHTML(sid, periode) {
     <div class="qsec">E. TANGGAPAN ORANG TUA / WALI</div><div class="qbox qe"></div>
     <div class="qlbl" style="margin-top:16px">Keterangan predikat</div><table class="qket"><colgroup><col style="width:80px"><col style="width:170px"><col style="width:200px"><col></colgroup><tr><th>Predikat</th><th>Arti</th><th>Nilai (Tahfidz dan Mapel)</th><th>Capaian Mutaba'ah dan Adab</th></tr>
     ${ket.map((r, i) => `<tr>${r.map((v, j) => `<td class="qc ${j === 0 ? "qb" : ""} ${i === 3 && j === 0 ? "qred" : ""}">${v}</td>`).join("")}</tr>`).join("")}</table>
-    <div class="qttd" style="margin-top:18px"><div></div><div>Metro, ${tg}</div></div>
-    <div class="qttd"><div>Orang Tua / Wali<div class="qg"></div><b>______________________________</b></div><div>Wali Asrama / Wali Halaqah<div class="qg">${ttdImg(mus && mus.id)}</div><b style="text-decoration:underline">${esc(namaTtd(mus.nama))}</b></div></div>
+    <div class="qttd" style="margin-top:22px"><div><br>Orang Tua / Wali<div class="qg"></div><b>______________________________</b></div><div>Metro, ${tg}<br>Wali Asrama / Wali Halaqah<div class="qg">${ttdImg(mus && mus.id)}</div><b style="text-decoration:underline">${esc(namaTtd(mus.nama))}</b></div></div>
     <div class="qttd" style="margin-top:14px"><div>Mengetahui,<br>Mudir<div class="qg">${ttdImg(mdr(s).id)}</div><b style="text-decoration:underline">${esc(namaTtd(mdr(s).nama))}</b></div></div>${foot}</div>`;
   return p1 + p2 + p3 + p4;
 }
