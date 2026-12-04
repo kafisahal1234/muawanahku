@@ -150,7 +150,7 @@ html = f"""<!DOCTYPE html>
 <link rel="manifest" href="manifest.webmanifest?v=4"><link rel="icon" type="image/png" href="icon-192.png?v=3"><link rel="apple-touch-icon" sizes="180x180" href="icon-180.png?v=3"><link rel="apple-touch-icon-precomposed" href="icon-180.png?v=3"><link rel="shortcut icon" href="icon-192.png?v=3">
 <title>MuawanahQu</title><meta name="mq-build" content="{BUILD}">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&family=Noto+Sans+Arabic:wght@400;500;600;700&family=Montserrat:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&family=Noto+Sans+Arabic:wght@400;500;600;700&family=Montserrat:ital,wght@0,400;0,700;0,800;1,400&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="app.{CSSH}.css">
 <style>.mq-muat{{position:fixed;inset:0;z-index:89;background:radial-gradient(90% 60% at 50% 35%,rgba(242,197,94,.28),transparent 60%),linear-gradient(160deg,#12804F,#0B5D3B 55%,#063D27)}}</style></head>
 <body><div id="mq-muat" class="mq-muat"></div><div id="root"></div><script src="app.{JSH}.js"></script></body></html>"""

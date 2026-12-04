@@ -6,7 +6,7 @@ import * as PT from "./s_pantauan.js";
 import { pasangTarik } from "./tarik.js";
 import { pasangZoom } from "./zoom.js";
 import { pasangHitung } from "./hitung.js";
-import { useEffect, useState } from "preact/hooks";
+import { useEffect, useRef, useState } from "preact/hooks";
 import { html, nav, useApp, Icon, ToastHost } from "./ui.js";
 import { S, initStore, sambungUlang, toast, segarkanTampilan, dengarAju } from "./store.js";
 import { selaraskanJam } from "./waktu.js";
@@ -128,16 +128,39 @@ class Boundary extends Component {
   }
 }
 
-function Splash({ nama }) {
-  const kb = nav.kembali, dur = kb ? 900 : 1800, j = L.wib().j;
-  const salam = j < 11 ? "Selamat pagi" : j < 15 ? "Selamat siang" : j < 18 ? "Selamat sore" : "Selamat malam";
-  useEffect(() => { const t = setTimeout(() => nav.endSplash(), dur); return () => clearTimeout(t); }, []);
-  return html`<div class=${"splash sp2" + (kb ? " kb" : "")} style=${`--dur:${dur}ms`} role="status" aria-live="polite">
-    <div class="sp-stage"><svg class="sp-svg" viewBox="0 0 200 200" aria-hidden="true"><circle class="sp-c0" cx="100" cy="100" r="92" /><circle class="sp-c1" cx="100" cy="100" r="92" /><circle class="sp-c2" cx="100" cy="100" r="80" /></svg>
-      <span class="sp-glow"></span>${Array.from({ length: 8 }, (_, i) => html`<i class="sp-star" style=${`--i:${i}`}></i>`)}
-      <span class="sp-logo applogo"><img src=${APP_LOGO} alt="" /><i class="sp-shine"></i></span></div>
-    <b class="sp-t">${"Assalamu'alaikum".split("").map((c, i) => html`<span style=${`--k:${i}`}>${c}</span>`)}</b><small>${nama}</small>
-    <em class="sp-waktu">${kb ? "Selamat datang kembali" : salam} · ${L.fmtTgl(L.today())}</em><i class="sp-bar"><em></em></i></div>`;
+// v5.67 animasi masuk (keputusan pengguna): tali emas berpilin (3 helai) mengelilingi logo rapat 2 kali, menyusut ke titik
+// tepat di bawah logo, lalu tulisan MuawanahQu mekar dari titik itu + gelombang emas tergores saat tulisan sampai di tempatnya.
+function Splash() {
+  const ref = useRef(null), kb = nav.kembali;
+  useEffect(() => {
+    const L = ref.current; if (!L) return;
+    if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) { nav.endSplash(); return; }
+    const T = kb ? 1500 : 2100, R = 64, PUTAR = 2, ease = t => 1 - Math.pow(1 - t, 3), halus = t => t * t * (3 - 2 * t);
+    const [p1, p2, p3] = [...L.querySelectorAll(".sp3-tali path")], hs = [...L.querySelectorAll(".sp3-h")], gel = L.querySelector(".sp3-gel");
+    let cx = 0, cy = 0, lebar = null, akhir = null, yT = 0, raf = 0, t0 = 0, selesai = 0;
+    const ukur = () => { const r = L.getBoundingClientRect(), lg = L.querySelector(".sp3-logo").getBoundingClientRect(); cx = lg.left - r.left + lg.width / 2; cy = lg.top - r.top + lg.height / 2; yT = cy + R + 26; gel.style.top = (yT + 20) + "px"; };
+    const helai = (mid, span, amp, fase) => { let d = ""; const n = 48; for (let k = 0; k <= n; k++) { const u = k / n, a = mid - span / 2 + span * u, r = R + amp * Math.sin(Math.PI * u) * Math.sin(14 * a + fase); d += (k ? "L" : "M") + (cx + Math.cos(a) * r).toFixed(1) + " " + (cy + Math.sin(a) * r).toFixed(1); } return d; };
+    const langkah = now => {
+      if (!t0) { t0 = now; ukur(); }
+      const e = now - t0, t = Math.min(1, e / T), phi = Math.PI / 2 - (1 - ease(t)) * PUTAR * 2 * Math.PI;
+      const span = Math.PI * 1.35 * halus(Math.min(1, e / 450)) * (1 - halus(Math.min(1, Math.max(0, (t - .7) / .3)))) + .02, fase = e / 90;
+      p1.setAttribute("d", helai(phi, span, 5, fase)); p2.setAttribute("d", helai(phi, span, -5, fase)); p3.setAttribute("d", helai(phi, span, 2.5, fase + 1.5));
+      L.style.setProperty("--sp3-tali", t < 1 ? 1 : Math.max(0, 1 - (e - T) / 180));
+      const tt = halus(Math.min(1, Math.max(0, (e - T * .88) / 520)));
+      if (tt > 0) { if (!lebar) { lebar = hs.map(h => h.getBoundingClientRect().width); const tot = lebar.reduce((a, b) => a + b, 0); let x = cx - tot / 2; akhir = lebar.map(w => { const p = x + w / 2; x += w; return p; }); }
+        hs.forEach((h, i) => { const w = lebar[i], x = cx + (akhir[i] - cx) * tt; h.style.opacity = tt; h.style.filter = tt < 1 ? `blur(${((1 - tt) * 3).toFixed(1)}px)` : "none"; h.style.transform = `translate(${(x - w / 2).toFixed(1)}px,${(yT - 16).toFixed(1)}px) scale(${(.4 + .6 * tt).toFixed(3)})`; }); }
+      if (e >= T * .88 + 380 && !gel.classList.contains("go")) gel.classList.add("go");
+      if (e < T * .88 + 560) raf = requestAnimationFrame(langkah);
+      else { L.classList.add("keluar"); selesai = setTimeout(() => nav.endSplash(), 650); }
+    };
+    raf = requestAnimationFrame(langkah);
+    return () => { cancelAnimationFrame(raf); clearTimeout(selesai); };
+  }, []);
+  return html`<div class="splash sp3" ref=${ref} role="status" aria-label="MuawanahQu">
+    <span class="sp3-logo applogo"><img src=${APP_LOGO} alt="" /></span>
+    <svg class="sp3-tali" aria-hidden="true"><path stroke="#F2C55E" stroke-width="3.2" /><path stroke="#FFE7A6" stroke-width="2" /><path stroke="#fff" stroke-width="1" opacity=".7" /></svg>
+    ${[..."MuawanahQu"].map((c, i) => html`<span class=${"sp3-h" + (i >= 8 ? " q" : "")} aria-hidden="true">${c}</span>`)}
+    <svg class="sp3-gel" viewBox="0 0 200 24" aria-hidden="true"><path d="M8 15 C52 2 92 25 136 11 S186 6 194 9" /><path d="M28 20 C66 12 104 25 144 17" /></svg></div>`;
 }
 function App() {
   useApp(); const online = useOnline(); PS.usePendengarPesan();
@@ -163,7 +186,7 @@ function App() {
   const hilang = (u.kind === "staff" && (!L.staffById(u.id) || (L.akunOv(L.staffAman(u.id).username) || {}).hapus)) || (u.kind === "wali" && !L.santriById(u.id));
   if (hilang && S.ready) { nav.setUser(null); L.keluarAkun(); return null; }
   // v5.65: hanya animasi sambutan asli (Splash) — tetap komponen yang sama saat data selesai dimuat (tidak diputar dua kali)
-  const sp = nav.splash ? html`<${Splash} nama=${hilang ? (u.pendek || u.nama || "") : u.kind === "wali" ? "Wali " + L.santriAman(u.id).nama : L.staffAman(u.id).pendek} />` : null;
+  const sp = nav.splash ? html`<${Splash} />` : null;
   if (hilang) return html`<div class="app nonav">${sp}<div class="mq-muat"></div></div>`;
   const wali = u.kind === "wali", top = nav.top;
   const tabOk = wali || tabStaf(L.staffAman(u.id)).some(x => x[0] === nav.tab);
