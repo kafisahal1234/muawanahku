@@ -128,8 +128,6 @@ class Boundary extends Component {
   }
 }
 
-// v5.64 layar memuat: logo + cincin emas berputar (sama dengan yang tampil di index.html sebelum aplikasi termuat), tanpa tulisan
-const Memuat = () => html`<div class="mq-muat" role="status" aria-label="Memuat"><i></i><img src=${APP_LOGO} alt="" /></div>`;
 function Splash({ nama }) {
   const kb = nav.kembali, dur = kb ? 900 : 1800, j = L.wib().j;
   const salam = j < 11 ? "Selamat pagi" : j < 15 ? "Selamat siang" : j < 18 ? "Selamat sore" : "Selamat malam";
@@ -164,13 +162,14 @@ function App() {
   if (!u) return html`<div class="app nonav"><${HM.Login} /><${ToastHost} /></div>`;
   const hilang = (u.kind === "staff" && (!L.staffById(u.id) || (L.akunOv(L.staffAman(u.id).username) || {}).hapus)) || (u.kind === "wali" && !L.santriById(u.id));
   if (hilang && S.ready) { nav.setUser(null); L.keluarAkun(); return null; }
-  if (hilang) return html`<div class="app nonav"><${Memuat} /></div>`;
+  // v5.65: hanya animasi sambutan asli (Splash) — tetap komponen yang sama saat data selesai dimuat (tidak diputar dua kali)
+  const sp = nav.splash ? html`<${Splash} nama=${hilang ? (u.pendek || u.nama || "") : u.kind === "wali" ? "Wali " + L.santriAman(u.id).nama : L.staffAman(u.id).pendek} />` : null;
+  if (hilang) return html`<div class="app nonav">${sp}<div class="mq-muat"></div></div>`;
   const wali = u.kind === "wali", top = nav.top;
   const tabOk = wali || tabStaf(L.staffAman(u.id)).some(x => x[0] === nav.tab);
   const Screen = top ? SCREENS[top.screen] : (wali ? WALI_TABS : STAFF_TABS)[tabOk ? nav.tab : "home"];
   const key = top ? top.screen + JSON.stringify(top.params) + nav.depth : "tab-" + nav.tab;
-  return html`<div class=${"app" + (top ? " sub" : "")}><${SideNav} wali=${wali} /><div class=${"scr dir-" + nav.dir} key=${key}><${Boundary}>${Screen ? html`<${Screen} ...${top ? top.params : {}} />` : null}</${Boundary}></div>
-    ${nav.splash ? html`<${Splash} nama=${wali ? "Wali " + L.santriAman(u.id).nama : L.staffAman(u.id).pendek} />` : null}
+  return html`<div class=${"app" + (top ? " sub" : "")}>${sp}<${SideNav} wali=${wali} /><div class=${"scr dir-" + nav.dir} key=${key}><${Boundary}>${Screen ? html`<${Screen} ...${top ? top.params : {}} />` : null}</${Boundary}></div>
     ${S.terputus && !online ? html`<${TandaLuring} n=${S.antrean} />` : S.terputus ? html`<div class="sync-bar" role="alert"><span><b>Belum tersambung ke database pondok.</b> ${S.antrean ? `${S.antrean} input tersimpan sementara di HP, dikirim otomatis saat tersambung.` : "Data yang tampil mungkin belum terbaru."}</span><button type="button" onClick=${() => sambungUlang()} disabled=${S.menyambung}>${S.menyambung ? "Menyambung…" : "Coba lagi"}</button></div>`
       : !online ? html`<${TandaLuring} n=${S.antrean} />`
       : !S.ready ? html`<div class="loadpill" role="status">Menyambungkan data…</div>`
@@ -219,5 +218,5 @@ try {
 } catch (e) { }
 terapkanTema(); terapkanUkuran(); terapkanBahasa(); try { pasangTarik(); } catch (e) { } try { pasangZoom(); } catch (e) { } try { pasangHitung(); } catch (e) { }
 render(html`<${App} />`, document.getElementById("root"));
-// layar memuat bawaan index.html dilepas setelah tampilan aplikasi pertama tergambar
+// latar hijau bawaan index.html dilepas setelah tampilan aplikasi pertama tergambar
 requestAnimationFrame(() => { const m = document.getElementById("mq-muat"); if (m) m.remove(); });

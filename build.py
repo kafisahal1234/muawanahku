@@ -28,7 +28,7 @@ try:  # Mode Gelap: dibuat ulang otomatis bila tinycss2 tersedia; bila tidak, pa
     import subprocess, sys; subprocess.run([sys.executable, "tools/buat_gelap.py"], check=True, capture_output=True)
 except Exception: pass
 css = open("src/theme.css").read() + open("src/skin.css").read() + open("src/dark.css").read() + open("src/dark_manual.css").read() + open("src/polish.css").read() + open("src/sholat.css").read() + open("src/poles.css").read()
-# v5.64: layar memuat (logo + cincin berputar) langsung tampil di index.html sebelum aplikasi termuat
+# v5.65: latar hijau polos (sama dengan latar animasi sambutan) tampil di index.html sebelum aplikasi termuat — tanpa animasi tambahan
 # v5.41: aplikasi & tampilan jadi berkas terpisah bernama hash (app.<hash>.js / app.<hash>.css). index.html jadi kecil (±5 KB),
 # berkas berhash disimpan permanen di HP oleh service worker → buka aplikasi tidak mengunduh ulang 2 MB setiap kali.
 for _old in glob.glob("dist/app.*.js") + glob.glob("dist/app.*.css"): os.remove(_old)
@@ -152,11 +152,8 @@ html = f"""<!DOCTYPE html>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&family=Noto+Sans+Arabic:wght@400;500;600;700&family=Montserrat:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="app.{CSSH}.css">
-<style>.mq-muat{{position:fixed;inset:0;z-index:95;display:flex;align-items:center;justify-content:center;background:radial-gradient(90% 60% at 50% 40%,rgba(242,197,94,.22),transparent 60%),linear-gradient(160deg,#12804F,#0B5D3B 55%,#063D27)}}
-.mq-muat i{{position:absolute;width:132px;height:132px;border-radius:50%;border:4px solid rgba(255,255,255,.16);border-top-color:#F2C55E;border-right-color:#F2C55E;animation:mqPutar .8s linear infinite}}
-.mq-muat img{{width:84px;height:84px;border-radius:22px;box-shadow:0 8px 24px rgba(0,0,0,.25)}}
-@keyframes mqPutar{{to{{transform:rotate(360deg)}}}}</style></head>
-<body><div id="mq-muat" class="mq-muat" role="status" aria-label="Memuat"><i></i><img src="icon-192.png?v=3" alt=""></div><div id="root"></div><script src="app.{JSH}.js"></script></body></html>"""
+<style>.mq-muat{{position:fixed;inset:0;z-index:89;background:radial-gradient(90% 60% at 50% 35%,rgba(242,197,94,.28),transparent 60%),linear-gradient(160deg,#12804F,#0B5D3B 55%,#063D27)}}</style></head>
+<body><div id="mq-muat" class="mq-muat"></div><div id="root"></div><script src="app.{JSH}.js"></script></body></html>"""
 open("dist/index.html", "w").write(html)
 # Halaman publik Kebijakan Privasi (alamat ini diisi di Google Play Console & App Store Connect): https://<domain>/privasi.html
 _pv = json.loads(subprocess.run(["node", "--input-type=module", "-e", "import('./src/privasi_isi.js').then(m => console.log(JSON.stringify([m.PRIVASI_HTML, m.PRIVASI_TGL])))"], capture_output=True, text=True, check=True).stdout)
