@@ -1,3 +1,4 @@
+import * as RK from "./s_rekap.js";
 import { TIM_IT } from "./libur.js";
 import { useRef, useState, useEffect } from "preact/hooks";
 import { html, nav, useApp, Icon, Tile, Card, Stat, Row, Pill, Btn, Empty, Field, Seg, Section, Sheet, SearchBox, Logo, Confirm, PassInput, SubHeader, TILE } from "./ui.js";
@@ -484,7 +485,7 @@ export function WaliHafalan() {
 export function WaliAnanda() {
   useApp(); const s = L.santriById(nav.user.id);
   return html`<div class="sub-h bigt"><div class="sub-row">${nav.top ? html`<button class="back" aria-label="Kembali" onClick=${() => nav.back()}><${Icon} n="left" s=${24} /></button>` : null}<div class="sub-t"><h1>Perkembangan Ananda</h1><p>${s.nama} · Kelas ${s.kelas}</p></div></div></div>
-    <div class="wrap wl-wrap"><${WL.Perkembangan} s=${s} /></div>`;
+    <${RK.RekapWaliIsi} s=${s} />`;
 }
 export function WaliIzin() {
   useApp(); const s = L.santriById(nav.user.id);

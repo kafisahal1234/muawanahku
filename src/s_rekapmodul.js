@@ -8,10 +8,10 @@ import { unduh } from "./s_system.js";
 import { ttdUntukPdf } from "./s_ttd.js";
 import { usePeriode, lingkup } from "./s_rekap.js";
 import { unduhLaporanZiyadah } from "./s_hafalanbulan.js";
-import { EvaluasiTunda } from "./s_laporan.js";
+import { EvaluasiTunda, SekatRinci } from "./s_laporan.js";
 import { evTahfidz, evMapel, evAsrama, evKesantrian, denganLalu } from "./evaluasi.js";
 // Rekap = evaluasi dulu (angka + perbandingan, kesimpulan, perlu tindak lanjut, kabar baik), lalu rincian per aspek
-const EvalRekap = ({ buat, kunci }) => html`<${EvaluasiTunda} buat=${buat} kunci=${kunci} judulLuar=${false} /><p class="rp-sekat">Rincian per aspek</p>`;
+const EvalRekap = ({ buat, kunci }) => html`<${EvaluasiTunda} buat=${buat} kunci=${kunci} judulLuar=${false} /><${SekatRinci} />`;
 
 const P = v => (v == null ? "—" : v + "%");
 const nada = v => (v == null ? "mut" : v >= 90 ? "hijau" : v >= 75 ? "biru" : v >= 60 ? "emas" : "merah");

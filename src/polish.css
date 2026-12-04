@@ -2102,3 +2102,39 @@ html[data-tema=gelap] .kb-buat span{background:#12352A;color:#7EE2B0}
 @keyframes seNaik{from{transform:translateY(40%);opacity:.4}to{transform:none;opacity:1}}
 .se-edit{z-index:6}
 .ig-media .al-hit,.ab-media .al-hit{display:block;width:auto;height:auto;line-height:1.3;inset:12px 12px auto auto;position:absolute;z-index:2}
+
+/* ===== v5.47 Rekap ringkas: vonis satu kalimat, rincian tertutup, rekap wali sederhana ===== */
+.evx-vonis{display:flex;gap:10px;align-items:flex-start;margin:0 0 12px;padding:12px 14px;border-radius:16px;font-size:15px;font-weight:700;line-height:1.45}
+.evx-vonis svg{flex:none;margin-top:1px}
+.evx-vonis.hijau{background:#E3F5EB;color:#0B6B3E}.evx-vonis.biru{background:#E6EFFC;color:#1F4FA3}.evx-vonis.emas{background:#FFF3D9;color:#8A5A00}.evx-vonis.merah{background:#FDE7E3;color:#A72A1E}.evx-vonis.mut{background:#EEF2F0;color:#56685E}
+.evx-t small{display:flex;align-items:center;gap:6px}
+.evx-t small:before{content:"";width:8px;height:8px;border-radius:50%;background:#C9D6CE;flex:none}
+.evx-t.hijau small:before{background:#1BA46A}.evx-t.biru small:before{background:#2E7BD8}.evx-t.emas small:before{background:#E09A1F}.evx-t.merah small:before{background:#D9483B}
+.evx-kes-more{margin-top:8px;background:none;border:0;padding:0;font:inherit;font-size:13px;font-weight:800;color:#8A5A00;cursor:pointer}
+.rp-sekat-b{width:100%;border:1px solid #DCE7E0;background:#fff;border-radius:14px;padding:11px 14px;margin:10px 0 4px;cursor:pointer;font-family:inherit}
+.rp-sekat-b:after{display:none}
+.rp-sekat-b span{flex:1;text-align:left;color:var(--ink)}
+.rp-sekat-b em{font-style:normal;font-size:12.5px;color:#0B6B43}
+.rp-sekat-b svg{transition:transform .2s;color:#0B6B43}
+.rp-sekat-b:not(.tutup) svg{transform:rotate(180deg)}
+.rp-sekat-b.tutup~.rp-card{display:none}
+.wr-wrap .evx-vonis{margin-top:4px}
+.wr-list{display:flex;flex-direction:column;background:#fff;border:1px solid #E7EFEA;border-radius:18px;overflow:hidden}
+.wr-row{display:flex;gap:12px;align-items:center;padding:14px}
+.wr-row+.wr-row{border-top:1px solid #EEF3F0}
+.wr-ic{width:40px;height:40px;border-radius:12px;background:#E8F5EE;color:#0B6B43;display:grid;place-items:center;flex:none}
+.wr-t{display:flex;flex-direction:column;min-width:0}
+.wr-t small{font-size:12.5px;color:var(--mut);font-weight:700}
+.wr-t b{font-size:16px;color:var(--ink)}
+.wr-t em{font-style:normal;font-size:12.5px;color:var(--mut)}
+.wr-cat{display:flex;gap:8px;align-items:flex-start;margin:12px 0 0;padding:12px 14px;border-radius:14px;background:#FFF8E6;color:#6B4A00;font-size:13.5px;line-height:1.5}
+.wr-cat svg{flex:none;margin-top:2px}
+.wr-tanya{display:flex;align-items:center;gap:12px;width:100%;margin-top:12px;padding:14px;border-radius:16px;border:0;background:#0B6B43;color:#fff;text-align:left;cursor:pointer;font-family:inherit}
+.wr-tanya span{flex:1;display:flex;flex-direction:column}.wr-tanya b{font-size:15.5px}.wr-tanya small{font-size:12.5px;opacity:.85}
+.loadpill.luring{color:#8A2A1E;background:#FFF1EE}
+html[data-tema=gelap] .evx-vonis.hijau{background:#123524;color:#7EE2B0}html[data-tema=gelap] .evx-vonis.biru{background:#16263F;color:#9DBDFF}html[data-tema=gelap] .evx-vonis.emas{background:#33280F;color:#F5C24E}html[data-tema=gelap] .evx-vonis.merah{background:#3A1A16;color:#FF9C8F}html[data-tema=gelap] .evx-vonis.mut{background:#1E2924;color:#A9BCB2}
+html[data-tema=gelap] .rp-sekat-b,html[data-tema=gelap] .wr-list{background:#14201A;border-color:#26392F}html[data-tema=gelap] .rp-sekat-b em,html[data-tema=gelap] .rp-sekat-b svg{color:#7EE2B0}
+html[data-tema=gelap] .wr-row+.wr-row{border-color:#22332A}html[data-tema=gelap] .wr-ic{background:#12352A;color:#7EE2B0}
+html[data-tema=gelap] .wr-cat{background:#33280F;color:#F2DDA8}html[data-tema=gelap] .evx-kes-more{color:#F5C24E}
+html[data-tema=gelap] .loadpill.luring{background:#3A1A16;color:#FFB2A6}
+.bnav button .fab-titik{width:11px!important;height:11px!important;border-radius:50%!important;background:#FF3040!important;box-shadow:none!important;transform:none!important;animation:none!important}

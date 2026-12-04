@@ -162,7 +162,7 @@ function App() {
   return html`<div class=${"app" + (top ? " sub" : "")}><${SideNav} wali=${wali} /><div class=${"scr dir-" + nav.dir} key=${key}><${Boundary}>${Screen ? html`<${Screen} ...${top ? top.params : {}} />` : null}</${Boundary}></div>
     ${nav.splash ? html`<${Splash} nama=${wali ? "Wali " + L.santriAman(u.id).nama : L.staffAman(u.id).pendek} />` : null}
     ${S.terputus ? html`<div class="sync-bar" role="alert"><span><b>Belum tersambung ke database pondok.</b> ${S.antrean ? `${S.antrean} input tersimpan sementara di HP, dikirim otomatis saat tersambung.` : "Data yang tampil mungkin belum terbaru."}</span><button type="button" onClick=${() => sambungUlang()} disabled=${S.menyambung}>${S.menyambung ? "Menyambung…" : "Coba lagi"}</button></div>`
-      : !online ? html`<div class="loadpill" role="status" style="color:#A8261C">Tidak ada sinyal. Data yang tampil dari HP; input dikirim saat online lagi.</div>`
+      : !online ? html`<div class="loadpill luring" role="status"><b>Tanpa sinyal</b> · ${S.antrean ? `${S.antrean} input tersimpan di HP, terkirim otomatis saat ada sinyal` : "aplikasi tetap bisa dipakai; input tersimpan di HP"}</div>`
       : !S.ready ? html`<div class="loadpill" role="status">Menyambungkan data…</div>`
       : S.antrean ? html`<div class="loadpill" role="status">Mengirim ${S.antrean} input tertunda…</div>` : null}${top ? null : html`<${BottomNav} wali=${wali} />`}<${SH.PengingatSholat} /><${ToastHost} /></div>`;
 }
