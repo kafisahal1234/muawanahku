@@ -19,6 +19,13 @@ export function toast(msg, kind = "ok") { toastFns.forEach(f => f(msg, kind)); }
 function loadLocal() {
   try { const raw = localStorage.getItem(LSKEY); if (raw) { const d = JSON.parse(raw); COLS.forEach(c => (S.data[c] = d[c] || {})); S.data.dm = d.dm || {}; } } catch (e) { }
 }
+// v5.66 "kerangka": data induk kecil (ustadz, santri, asrama, halaqah, kalender, jadwal) disimpan di HP akun yang sedang masuk,
+// sehingga saat aplikasi dibuka lagi tampilan langsung jadi tepat setelah animasi sambutan (tanpa layar kosong menunggu database).
+const KERANGKA = "mk_kerangka_v1", KOL_KERANGKA = ["staffEdit", "asramaEdit", "halaqahEdit", "santriEdit", "kalender", "jadwal", "target"];
+let tKerangka = 0;
+function simpanKerangka() { clearTimeout(tKerangka); tKerangka = setTimeout(() => { try { const d = {}; KOL_KERANGKA.forEach(c => { d[c] = S.data[c] || {}; }); localStorage.setItem(KERANGKA, JSON.stringify(d)); } catch (e) { } }, 1500); }
+export function hapusKerangka() { try { localStorage.removeItem(KERANGKA); } catch (e) { } }
+function muatKerangka() { try { if (!localStorage.getItem("mk_user")) return; const d = JSON.parse(localStorage.getItem(KERANGKA) || "null"); if (d) KOL_KERANGKA.forEach(c => { if (d[c]) S.data[c] = d[c]; }); } catch (e) { } }
 const TANPA_CACHE = ["story", "dm"]; // "dm": isi pesan pribadi tidak disimpan di memori HP saat memakai database bersama // foto story besar & hanya 24 jam: tidak disimpan di memori lokal saat memakai database bersama
 function saveLocal() { const tulis = buang => { const d = { ...S.data }; if (buang) TANPA_CACHE.forEach(c => delete d[c]); localStorage.setItem(LSKEY, JSON.stringify(d)); };
   try { tulis(!!S.cloud); } catch (e) { try { tulis(true); } catch (e2) { } } }
@@ -47,12 +54,14 @@ export async function sambungUlang() {
 }
 export async function initStore() {
   if (!ONLINE()) loadLocal();
-  else bacaAntrean().forEach(x => { if (x.hapus) { const o = { ...S.data[x.col] }; delete o[x.id]; S.data[x.col] = o; } else S.data[x.col] = { ...S.data[x.col], [x.id]: x.obj }; });
+  else { muatKerangka(); bacaAntrean().forEach(x => { if (x.hapus) { const o = { ...S.data[x.col] }; delete o[x.id]; S.data[x.col] = o; } else S.data[x.col] = { ...S.data[x.col], [x.id]: x.obj }; }); }
   S.antrean = bacaAntrean().length; emit();
   S.mode = "local"; S.note = "Data tersimpan di browser ini saja.";
   let got = null;
   try {
-    for (let i = 0; i < 20 && !(window.claude && typeof window.claude.use === "function"); i++) await new Promise(r => setTimeout(r, 100));
+    // v5.66: menunggu penghubung artefak Claude hanya bila aplikasi tampil di dalam bingkai (bukan di situs pondok) — dulu selalu menunggu 2 detik
+    const dalamBingkai = (() => { try { return window.self !== window.top; } catch (e) { return true; } })();
+    for (let i = 0; i < 20 && (dalamBingkai || !ONLINE()) && !(window.claude && typeof window.claude.use === "function"); i++) await new Promise(r => setTimeout(r, 100));
     if (window.claude && typeof window.claude.use === "function") got = await window.claude.use("db");
   } catch (e) { got = null; }
   let cloud = false;
@@ -115,6 +124,7 @@ function dengar(jenis) {
       S.data[c] = o;
       if (!snap.metadata.fromCache) pending.delete(c);
       if (snap.docs.length) adaIsi = true; belumAda.delete(c); cekCepat();
+      if (S.cloud && KOL_KERANGKA.includes(c) && !snap.metadata.fromCache) simpanKerangka();
       bacaAntrean().filter(x => x.col === c).forEach(x => { if (x.hapus) { const o2 = { ...S.data[c] }; delete o2[x.id]; S.data[c] = o2; } else S.data[c] = { ...S.data[c], [x.id]: x.obj }; });
       if (pending.size === 0 && !S.ready) { S.ready = true; clearTimeout(timer); }
       emit();
