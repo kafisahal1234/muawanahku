@@ -27,7 +27,9 @@ export async function htmlKePdf(docHtml, pilihHalaman) {
   fr.style.cssText = "position:fixed;left:-12000px;top:0;width:820px;height:1200px;border:0;pointer-events:none";
   document.body.appendChild(fr);
   try {
-    const html = docHtml.replace(/<link[^>]+fonts\.googleapis[^>]+>/g, "").replace("</head>", `<style>${FONT_CSS}</style></head>`);
+    // TINTA: huruf sedikit lebih tebal & hitam pekat agar hasil print/fotokopi tidak buram (warna tabel & kop tetap)
+    const TINTA = `body,.rp{color:#141517 !important;font-weight:500;-webkit-font-smoothing:antialiased;text-rendering:geometricPrecision}`;
+    const html = docHtml.replace(/<link[^>]+fonts\.googleapis[^>]+>/g, "").replace("</head>", `<style>${FONT_CSS}${TINTA}</style></head>`);
     await new Promise(r => { fr.onload = r; fr.srcdoc = html; });
     const d = fr.contentDocument;
     try { await Promise.all(["400", "500", "600", "700", "800"].map(w => d.fonts.load(`${w} 12px Montserrat`))); await d.fonts.ready; } catch (e) { }
@@ -37,9 +39,14 @@ export async function htmlKePdf(docHtml, pilihHalaman) {
     if (!pages.length) throw new Error("Halaman dokumen tidak ditemukan.");
     const pdf = new jsPDF({ unit: "mm", format: "a4", compress: true });
     for (let i = 0; i < pages.length; i++) {
-      const c = await html2canvas(pages[i], { scale: 2, backgroundColor: "#ffffff", logging: false, useCORS: true, windowWidth: 820 });
+      // v5.42: skala 3 ≈ 300 dpi (standar cetak; sebelumnya 2 ≈ 190 dpi + JPEG → huruf buram saat dicetak).
+      // HP dengan batas kanvas kecil (iPhone ±16 juta piksel) turun otomatis ke skala 2,5.
+      const r = pages[i].getBoundingClientRect(), sk = r.width * r.height * 9 > 15.5e6 ? 2.5 : 3;
+      const c = await html2canvas(pages[i], { scale: sk, backgroundColor: "#ffffff", logging: false, useCORS: true, windowWidth: 820 });
       if (i) pdf.addPage();
-      pdf.addImage(c.toDataURL("image/jpeg", 0.92), "JPEG", 0, 0, 210, 297, undefined, "FAST");
+      // PNG = tanpa noda kompresi di sekitar huruf; jsPDF memampatkan tanpa mengurangi ketajaman
+      pdf.addImage(c, "PNG", 0, 0, 210, 297, "hal" + i, "MEDIUM");
+      c.width = c.height = 0; // lepaskan memori kanvas segera (HP)
     }
     return pdf.output("blob");
   } finally { fr.remove(); }
@@ -66,7 +73,7 @@ export async function tabelKePdf({ judul, sub, catatan, bagian, oleh, ttd }) {
   const lebar = Math.max(...bagian.map(b => b.kol.length)) > 8;
   const pdf = new jsPDF({ unit: "mm", format: "a4", orientation: lebar ? "landscape" : "portrait", compress: true });
   const W = pdf.internal.pageSize.getWidth(), H = pdf.internal.pageSize.getHeight(), M = 14;
-  const NAVY = [51, 52, 63], SLATE = [61, 97, 120], GOLD = [229, 168, 72];
+  const NAVY = [24, 25, 31], SLATE = [61, 97, 120], GOLD = [229, 168, 72];
   const kopH = kop ? (lebar ? 27 : Math.min(30, (W - 8) * kop.utuh.r)) : 0;
   const kepala = () => {
     if (kop && !lebar) pdf.addImage(kop.utuh.src, "JPEG", 4.5, 0, kopH / kop.utuh.r, kopH, "kop", "FAST");
@@ -77,7 +84,7 @@ export async function tabelKePdf({ judul, sub, catatan, bagian, oleh, ttd }) {
     const n = pdf.internal.getNumberOfPages();
     for (let i = 1; i <= n; i++) {
       pdf.setPage(i); pdf.setDrawColor(...GOLD); pdf.setLineWidth(0.8); pdf.line(M, H - 11, W - M, H - 11);
-      pdf.setFont("helvetica", "normal"); pdf.setFontSize(7.5); pdf.setTextColor(110, 120, 135);
+      pdf.setFont("helvetica", "normal"); pdf.setFontSize(7.5); pdf.setTextColor(70, 78, 90);
       pdf.text(`Kampung Qur'an Al Muawanah · ${judul}${sub ? " · " + sub : ""}`, M, H - 6.5);
       pdf.text(`Halaman ${i} dari ${n}`, W - M, H - 6.5, { align: "right" });
     }
@@ -88,13 +95,13 @@ export async function tabelKePdf({ judul, sub, catatan, bagian, oleh, ttd }) {
   pdf.setFillColor(...GOLD); pdf.roundedRect(W / 2 - 13, y + 2.2, 26, 1.3, 0.6, 0.6, "F"); y += 8;
   if (sub) { pdf.setFont("helvetica", "bold"); pdf.setFontSize(9.5); pdf.setTextColor(...SLATE); pdf.text(sub, W / 2, y, { align: "center" }); y += 5.5; }
   if (catatan) { pdf.setFont("helvetica", "normal"); pdf.setFontSize(8.3); pdf.setTextColor(80, 90, 100); const ls = pdf.splitTextToSize(catatan, W - 2 * M); pdf.text(ls, M, y + 1); y += ls.length * 3.8 + 2; }
-  if (oleh) { pdf.setFontSize(8); pdf.setTextColor(120, 128, 140); pdf.text(oleh, M, y + 1); y += 4.5; }
+  if (oleh) { pdf.setFontSize(8); pdf.setTextColor(70, 78, 90); pdf.text(oleh, M, y + 1); y += 4.5; }
   for (const b of bagian) {
     pdf.setFont("helvetica", "bold"); pdf.setFontSize(10.5); pdf.setTextColor(...NAVY); pdf.text(b.judul, M, y + 4); y += 6;
     autoTable(pdf, {
       startY: y, head: [b.kol], body: b.rows.length ? b.rows.map(r => r.map(v => (v == null ? "" : String(v)))) : [[{ content: "Tidak ada data pada periode ini.", colSpan: b.kol.length, styles: { halign: "center", textColor: [120, 128, 140] } }]],
       margin: { left: M, right: M, top: kopH + 6, bottom: 16 }, theme: "grid",
-      styles: { font: "helvetica", fontSize: lebar ? 7.6 : 8.3, cellPadding: 1.6, lineColor: [214, 220, 226], lineWidth: 0.15, textColor: NAVY, valign: "middle", overflow: "linebreak" },
+      styles: { font: "helvetica", fontSize: lebar ? 7.6 : 8.3, cellPadding: 1.6, lineColor: [140, 150, 162], lineWidth: 0.2, textColor: NAVY, valign: "middle", overflow: "linebreak" },
       headStyles: { fillColor: NAVY, textColor: 255, fontStyle: "bold", fontSize: lebar ? 7.4 : 8 },
       alternateRowStyles: { fillColor: [245, 247, 249] },
       columnStyles: b.kol[0] === "No" ? { 0: { cellWidth: 9, halign: "center" }, 1: { fontStyle: "bold" } } : { 0: { fontStyle: "bold", cellWidth: lebar ? 42 : "auto" } },
@@ -153,7 +160,7 @@ export async function laporanZiyadahPdf({ judul, lembar, tempatTgl }) {
   const kop = await kopJpeg();
   const pdf = new jsPDF({ unit: "mm", format: "a4", orientation: "portrait", compress: true });
   const W = pdf.internal.pageSize.getWidth(), H = pdf.internal.pageSize.getHeight(), M = 14;
-  const NAVY = [51, 52, 63], TEAL = [11, 107, 67], GOLD = [229, 168, 72];
+  const NAVY = [24, 25, 31], TEAL = [11, 107, 67], GOLD = [229, 168, 72];
   const kopH = kop ? Math.min(30, (W - 8) * kop.utuh.r) : 0;
   const kepala = () => { if (kop) pdf.addImage(kop.utuh.src, "JPEG", 4.5, 0, kopH / kop.utuh.r, kopH, "kop", "FAST"); else { pdf.setFont("helvetica", "bold"); pdf.setFontSize(12); pdf.setTextColor(...NAVY); pdf.text("Kampung Qur'an Al Muawanah", M, 14); } };
   const blok = (t, cx, y) => {
@@ -184,7 +191,7 @@ export async function laporanZiyadahPdf({ judul, lembar, tempatTgl }) {
       startY: y, head: [["No", "Nama Santri", "Juz Ziyadah", "Jumlah Ziyadah", "Dari", "Sampai", "Keterangan"]],
       body: lb.rows.length ? lb.rows.map(r => r.map(v => (v == null ? "" : String(v)))) : [[{ content: "Belum ada santri di halaqah ini.", colSpan: 7, styles: { halign: "center" } }]],
       margin: { left: M, right: M, top: kopH + 6, bottom: 18 }, theme: "grid",
-      styles: { font: "helvetica", fontSize: 8.4, cellPadding: { top: 2.4, bottom: 2.4, left: 1.8, right: 1.8 }, lineColor: [214, 224, 219], lineWidth: 0.15, textColor: NAVY, valign: "middle", overflow: "linebreak" },
+      styles: { font: "helvetica", fontSize: 8.4, cellPadding: { top: 2.4, bottom: 2.4, left: 1.8, right: 1.8 }, lineColor: [135, 152, 143], lineWidth: 0.2, textColor: NAVY, valign: "middle", overflow: "linebreak" },
       headStyles: { fillColor: TEAL, textColor: 255, fontStyle: "bold", fontSize: 8.4, valign: "middle" },
       alternateRowStyles: { fillColor: [244, 249, 246] },
       columnStyles: { 0: { cellWidth: 9, halign: "center" }, 1: { cellWidth: 37, fontStyle: "bold" }, 2: { cellWidth: 16 }, 3: { cellWidth: 27 }, 4: { cellWidth: 28 }, 5: { cellWidth: 28 } },
@@ -203,7 +210,7 @@ export async function laporanZiyadahPdf({ judul, lembar, tempatTgl }) {
   const n = pdf.internal.getNumberOfPages();
   for (let i = 1; i <= n; i++) {
     pdf.setPage(i); pdf.setDrawColor(...GOLD); pdf.setLineWidth(0.8); pdf.line(M, H - 11, W - M, H - 11);
-    pdf.setFont("helvetica", "normal"); pdf.setFontSize(7.5); pdf.setTextColor(110, 120, 135);
+    pdf.setFont("helvetica", "normal"); pdf.setFontSize(7.5); pdf.setTextColor(70, 78, 90);
     pdf.text(`Kampung Qur'an Al Muawanah · ${judul}`, M, H - 6.5); pdf.text(`Halaman ${i} dari ${n}`, W - M, H - 6.5, { align: "right" });
   }
   return pdf.output("blob");

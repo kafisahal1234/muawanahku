@@ -42,7 +42,7 @@ export async function htmlKeDocx(docHtml, pilihHalaman = ".rp-page") {
   const ukur = {};
   for (const im of dok.querySelectorAll("img")) { const s = im.getAttribute("src") || ""; if (s.startsWith("data:") && !ukur[s]) ukur[s] = await ukuranGambar(s); }
 
-  const garis = { style: BorderStyle.SINGLE, size: 4, color: "BFC8D0" }, tanpa = { style: BorderStyle.NONE, size: 0, color: "FFFFFF" };
+  const garis = { style: BorderStyle.SINGLE, size: 4, color: "7E8C98" }, tanpa = { style: BorderStyle.NONE, size: 0, color: "FFFFFF" };
   const BATAS = { top: garis, bottom: garis, left: garis, right: garis }, NOB = { top: tanpa, bottom: tanpa, left: tanpa, right: tanpa, insideHorizontal: tanpa, insideVertical: tanpa };
 
   // teks sebaris dari sebuah elemen (b/strong → tebal, i → miring, br → baris baru)
@@ -148,9 +148,9 @@ export async function htmlKeDocx(docHtml, pilihHalaman = ".rp-page") {
       if (tag === "img" || tag === "style" || tag === "script") return;
       if (tag === "h1") return out.push(par(el, { align: AlignmentType.CENTER, after: 20, gaya: { size: hp(18), bold: true, color: "3D5F78" } }));
       if (tag === "table") { out.push(tabel(el, lebarTotal)); out.push(kosong(4)); return; }
-      if (c.contains("qsub")) return out.push(par(el, { align: AlignmentType.CENTER, after: 40, gaya: { size: hp(12.5), bold: true, color: "0C9954" } }));
+      if (c.contains("qsub")) return out.push(par(el, { align: AlignmentType.CENTER, after: 40, gaya: { size: hp(12.5), bold: true, color: "087A43" } }));
       if (c.contains("qgaris")) return out.push(new Paragraph({ spacing: { before: 60, after: 140 }, border: { top: { style: BorderStyle.SINGLE, size: 12, color: "3D5F78", space: 1 }, bottom: { style: BorderStyle.SINGLE, size: 6, color: "E5AC4C", space: 1 } }, children: [new TextRun({ text: "", size: 2 })] }));
-      if (c.contains("qsec")) return out.push(par(el, { before: 160, after: 60, border: { bottom: { style: BorderStyle.SINGLE, size: 6, color: "E5AC4C", space: 1 } }, gaya: { size: hp(14), bold: true, color: "0C9954" } }));
+      if (c.contains("qsec")) return out.push(par(el, { before: 160, after: 60, border: { bottom: { style: BorderStyle.SINGLE, size: 6, color: "E5AC4C", space: 1 } }, gaya: { size: hp(14), bold: true, color: "087A43" } }));
       if (c.contains("qnote")) return out.push(par(el, { before: 40, after: 60, gaya: { size: hp(10.6), italic: true } }));
       if (c.contains("qlbl")) return out.push(par(el, { before: 100, after: 40, gaya: { size: hp(12), bold: true, color: "3D5F78" } }));
       if (c.contains("qbox")) { out.push(kotak(el, lebarTotal)); out.push(kosong(4)); return; }
