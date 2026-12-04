@@ -28,6 +28,7 @@ try:  # Mode Gelap: dibuat ulang otomatis bila tinycss2 tersedia; bila tidak, pa
     import subprocess, sys; subprocess.run([sys.executable, "tools/buat_gelap.py"], check=True, capture_output=True)
 except Exception: pass
 css = open("src/theme.css").read() + open("src/skin.css").read() + open("src/dark.css").read() + open("src/dark_manual.css").read() + open("src/polish.css").read() + open("src/sholat.css").read() + open("src/poles.css").read()
+# v5.64: layar memuat (logo + cincin berputar) langsung tampil di index.html sebelum aplikasi termuat
 # v5.41: aplikasi & tampilan jadi berkas terpisah bernama hash (app.<hash>.js / app.<hash>.css). index.html jadi kecil (±5 KB),
 # berkas berhash disimpan permanen di HP oleh service worker → buka aplikasi tidak mengunduh ulang 2 MB setiap kali.
 for _old in glob.glob("dist/app.*.js") + glob.glob("dist/app.*.css"): os.remove(_old)
@@ -72,7 +73,7 @@ _d.polygon([(48, 30), (14, 20), (14, 72), (48, 82)], fill=(255, 255, 255, 255));
 _d.line([(48, 30), (48, 82)], fill=(0, 0, 0, 0), width=4); _d.ellipse((41, 6, 55, 20), fill=(255, 255, 255, 255))
 _b.save("dist/badge-96.png")
 open("dist/sw.js", "w").write("""// Service worker: utamakan jaringan (selalu versi terbaru), cadangan cache saat offline
-const C = "mk-v13", FB = "mk-firebase-v1", HURUF = "mk-huruf-v1";
+const C = "mk-v14", FB = "mk-firebase-v1", HURUF = "mk-huruf-v1";
 self.addEventListener("install", e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(["./", "./index.html", "./icon-192.png"]))); });
 self.addEventListener("activate", e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C && k !== FB && k !== HURUF && k !== "mk-lencana").map(k => caches.delete(k)))).then(() => self.clients.claim())));
 // v5.41: berkas berhash (app.<hash>.js/css) & aset bertanda ?v= tidak pernah berubah isinya → ambil dari HP dulu (instan, hemat kuota).
@@ -106,7 +107,7 @@ self.addEventListener("fetch", e => {
       let beres = false; const pakai = r => { if (!beres && r) { beres = true; selesai(r); } };
       const jaringan = fetch(new Request(e.request, { cache: "no-store" })).then(r => simpan(e.request, r));
       jaringan.then(pakai, () => caches.match(e.request).then(r => r || caches.match("./index.html")).then(r => pakai(r || Response.error())));
-      setTimeout(() => caches.match(e.request).then(r => r || caches.match("./index.html")).then(pakai), 3500);
+      setTimeout(() => caches.match(e.request).then(r => r || caches.match("./index.html")).then(pakai), navigator.onLine === false ? 0 : 1500);
     })); return;
   }
   e.respondWith(fetch(e.request).then(r => simpan(e.request, r)).catch(() => caches.match(e.request).then(r => r || caches.match("./index.html"))));
@@ -150,7 +151,12 @@ html = f"""<!DOCTYPE html>
 <title>MuawanahQu</title><meta name="mq-build" content="{BUILD}">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&family=Noto+Sans+Arabic:wght@400;500;600;700&family=Montserrat:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="app.{CSSH}.css"></head><body><div id="root"></div><script src="app.{JSH}.js"></script></body></html>"""
+<link rel="stylesheet" href="app.{CSSH}.css">
+<style>.mq-muat{{position:fixed;inset:0;z-index:95;display:flex;align-items:center;justify-content:center;background:radial-gradient(90% 60% at 50% 40%,rgba(242,197,94,.22),transparent 60%),linear-gradient(160deg,#12804F,#0B5D3B 55%,#063D27)}}
+.mq-muat i{{position:absolute;width:132px;height:132px;border-radius:50%;border:4px solid rgba(255,255,255,.16);border-top-color:#F2C55E;border-right-color:#F2C55E;animation:mqPutar .8s linear infinite}}
+.mq-muat img{{width:84px;height:84px;border-radius:22px;box-shadow:0 8px 24px rgba(0,0,0,.25)}}
+@keyframes mqPutar{{to{{transform:rotate(360deg)}}}}</style></head>
+<body><div id="mq-muat" class="mq-muat" role="status" aria-label="Memuat"><i></i><img src="icon-192.png?v=3" alt=""></div><div id="root"></div><script src="app.{JSH}.js"></script></body></html>"""
 open("dist/index.html", "w").write(html)
 # Halaman publik Kebijakan Privasi (alamat ini diisi di Google Play Console & App Store Connect): https://<domain>/privasi.html
 _pv = json.loads(subprocess.run(["node", "--input-type=module", "-e", "import('./src/privasi_isi.js').then(m => console.log(JSON.stringify([m.PRIVASI_HTML, m.PRIVASI_TGL])))"], capture_output=True, text=True, check=True).stdout)

@@ -128,8 +128,10 @@ class Boundary extends Component {
   }
 }
 
+// v5.64 layar memuat: logo + cincin emas berputar (sama dengan yang tampil di index.html sebelum aplikasi termuat), tanpa tulisan
+const Memuat = () => html`<div class="mq-muat" role="status" aria-label="Memuat"><i></i><img src=${APP_LOGO} alt="" /></div>`;
 function Splash({ nama }) {
-  const kb = nav.kembali, dur = kb ? 1500 : 2200, j = L.wib().j;
+  const kb = nav.kembali, dur = kb ? 900 : 1800, j = L.wib().j;
   const salam = j < 11 ? "Selamat pagi" : j < 15 ? "Selamat siang" : j < 18 ? "Selamat sore" : "Selamat malam";
   useEffect(() => { const t = setTimeout(() => nav.endSplash(), dur); return () => clearTimeout(t); }, []);
   return html`<div class=${"splash sp2" + (kb ? " kb" : "")} style=${`--dur:${dur}ms`} role="status" aria-live="polite">
@@ -162,7 +164,7 @@ function App() {
   if (!u) return html`<div class="app nonav"><${HM.Login} /><${ToastHost} /></div>`;
   const hilang = (u.kind === "staff" && (!L.staffById(u.id) || (L.akunOv(L.staffAman(u.id).username) || {}).hapus)) || (u.kind === "wali" && !L.santriById(u.id));
   if (hilang && S.ready) { nav.setUser(null); L.keluarAkun(); return null; }
-  if (hilang) return html`<div class="app nonav"><div class="loadpill" role="status">Memuat data…</div></div>`;
+  if (hilang) return html`<div class="app nonav"><${Memuat} /></div>`;
   const wali = u.kind === "wali", top = nav.top;
   const tabOk = wali || tabStaf(L.staffAman(u.id)).some(x => x[0] === nav.tab);
   const Screen = top ? SCREENS[top.screen] : (wali ? WALI_TABS : STAFF_TABS)[tabOk ? nav.tab : "home"];
@@ -217,3 +219,5 @@ try {
 } catch (e) { }
 terapkanTema(); terapkanUkuran(); terapkanBahasa(); try { pasangTarik(); } catch (e) { } try { pasangZoom(); } catch (e) { } try { pasangHitung(); } catch (e) { }
 render(html`<${App} />`, document.getElementById("root"));
+// layar memuat bawaan index.html dilepas setelah tampilan aplikasi pertama tergambar
+requestAnimationFrame(() => { const m = document.getElementById("mq-muat"); if (m) m.remove(); });
