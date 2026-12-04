@@ -96,8 +96,9 @@ export async function htmlKePdfVektor(docHtml, pilihHalaman) {
         [["Top", r.left, r.top, r.right, r.top], ["Bottom", r.left, r.bottom, r.right, r.bottom], ["Left", r.left, r.top, r.left, r.bottom], ["Right", r.right, r.top, r.right, r.bottom]].forEach(([sisi, x1, y1, x2, y2]) => {
           const bw = parseFloat(cs["border" + sisi + "Width"]) || 0, st = cs["border" + sisi + "Style"]; if (!bw || st === "none" || st === "hidden") return;
           const c = rgb(cs["border" + sisi + "Color"]); if (!c) return;
-          const o = sisi === "Top" || sisi === "Left" ? bw / 2 : -bw / 2;
-          pdf.setDrawColor(...c); pdf.setLineWidth(bw * K);
+          // sel tabel: garis tipis tepat di tepi (garis sel bersebelahan saling menimpa, bukan menumpuk jadi tebal)
+          const sel = el.tagName === "TD" || el.tagName === "TH", o = sel ? 0 : sisi === "Top" || sisi === "Left" ? bw / 2 : -bw / 2;
+          pdf.setDrawColor(...c); pdf.setLineWidth((sel ? Math.min(bw, 0.75) : bw) * K);
           if (sisi === "Top" || sisi === "Bottom") pdf.line(X(x1), Y(y1 + o), X(x2), Y(y2 + o)); else pdf.line(X(x1 + o), Y(y1), X(x2 + o), Y(y2));
         });
       });
