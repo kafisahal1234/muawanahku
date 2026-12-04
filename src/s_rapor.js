@@ -18,18 +18,18 @@ const J29 = ["Al Mursalaat", "Al Insaan", "Al Qiyaamah", "Al Muddatstsir", "Al M
 const MAPEL_RAPOR = [["fiqih", "FIQIH"], ["it", "IT (TEKNOLOGI INFORMASI)"], ["karakter", "PENDIDIKAN KARAKTER"], ["bing", "BAHASA INGGRIS"]];
 
 export const RP_CSS = `.rp{font-family:Montserrat,Arial,sans-serif;color:#17181A}
-.qnama-hal{display:flex;flex-direction:column;gap:3px;margin:0 0 12px;padding:0;font-size:14px}.qnama-hal b,.qnama-hal i{font-weight:700}.qnama-hal i{display:inline-block;width:50px;font-style:normal}.rp .qid td.qv1{white-space:nowrap}
-.rp-page{width:794px;height:1123px;background:#fff;position:relative;overflow:hidden;box-sizing:border-box;padding:166px 68px 160px 76px;margin:0 auto 16px;box-shadow:0 1px 6px rgba(0,0,0,.15)}
+.qnama-hal{display:flex;flex-direction:column;gap:3px;margin:0 0 12px;padding:0;font-size:13.3px}.qnama-hal b,.qnama-hal i{font-weight:700}.qnama-hal i{display:inline-block;width:50px;font-style:normal}.rp .qid td.qv1{white-space:nowrap;overflow:hidden;text-overflow:clip}
+.rp-page{width:794px;height:1123px;background:#fff;position:relative;overflow:hidden;box-sizing:border-box;padding:166px 76px 160px 76px;margin:0 auto 16px;box-shadow:0 1px 6px rgba(0,0,0,.15)}
 .rp-bg{position:absolute;left:0;top:0;width:794px;height:1123px;z-index:0}.rp-page>*:not(.rp-bg){position:relative;z-index:1}
-.rp h1{margin:0;text-align:center;font-size:21px;font-weight:800;color:#3D5F78;letter-spacing:.8px}.rp .qsub{text-align:center;font-size:14px;font-weight:700;color:#087A43;letter-spacing:.3px;margin:3px 0 0}
+.rp h1{margin:0;text-align:center;font-size:21px;font-weight:800;color:#3D5F78;letter-spacing:.8px}.rp .qsub{text-align:center;font-size:13px;font-weight:700;color:#087A43;letter-spacing:.3px;margin:3px 0 0}
 .rp .qgaris{border-top:2px solid #3D5F78;border-bottom:1px solid #E5AC4C;height:2px;margin:6px 0 7px}.rp .qid td b{font-weight:700}.rp .qnote{margin-top:4px!important}
 .rp .qsec{font-size:16px;font-weight:700;color:#087A43;border-bottom:1.5px solid #E5AC4C;padding-bottom:3px;margin:10px 0 6px}
-.rp .qnote{font-size:12.5px;font-style:italic;margin:0 0 5px}.rp .qlbl{font-size:14px;font-weight:700;color:#3D5F78;margin:8px 0 4px}
-.rp table{border-collapse:collapse;width:100%;table-layout:fixed}.rp td,.rp th{border:1px solid #5F6E7A;padding:2px 5px;font-size:13.3px;line-height:1.25;vertical-align:middle;height:25px}.rp th{height:22px}
+.rp .qnote{font-size:12.5px;font-style:italic;margin:0 0 5px}.rp .qlbl{font-size:13.3px;font-weight:700;color:#3D5F78;margin:8px 0 4px}
+.rp table{border-collapse:collapse;width:100%;table-layout:fixed}.rp td,.rp th{border:1px solid #5F6E7A;padding:2px 5px;font-size:12.5px;line-height:1.25;vertical-align:middle;height:25px}.rp th{height:22px}
 .rp th{background:#3D5F78;color:#fff;font-weight:700;text-align:center}.rp .qh2 th{background:#DCE8F0;color:#3D5F78}.rp .qh2 th.qj29{background:#FBEFD9}
-.rp .qc{text-align:center}.rp .qb{font-weight:700}.rp .qs{font-size:12px}.rp .qnw{white-space:nowrap;overflow:hidden;font-size:11.5px}.rp .qtight td{height:18.5px}.rp .rp-p1{padding-top:182px}.rp .rp-p4{padding-top:200px}.rp .rp-p2,.rp .rp-p3{padding-top:182px}.rp .rp-p1 .qsec{margin:8px 0 5px}.rp .rp-p1 .qnote{margin:3px 0 4px!important}.rp .rp-p2 td{height:34px}.rp .rp-p2 th{height:28px}.rp .rp-p3 td{height:31px}.rp .rp-p4 .qbox{min-height:135px}.rp .rp-p4 .qbox.qe{min-height:80px}.rp .rp-p4 .qket td{height:24px}.rp .qh2 th{font-size:12px;padding:1px 2px}.rp .qket td,.rp .qket th{font-size:12.5px;height:22px}.rp .qn30{background:#DCE8F0}.rp .qn29{background:#FBEFD9}.rp .qjx{background:#E3F2EA}.rp .qtot{background:#EEF2F5;font-weight:700}
+.rp .qc{text-align:center}.rp .qb{font-weight:700}.rp .qs{font-size:12px}.rp .qnw{white-space:nowrap;overflow:hidden;font-size:11.5px}.rp .qtight td{height:18.5px}.rp .rp-p1{padding-top:182px}.rp .rp-p4{padding-top:200px}.rp .rp-p2,.rp .rp-p3{padding-top:182px}.rp .rp-p1 .qsec{margin:8px 0 5px}.rp .rp-p1 .qnote{margin:3px 0 4px!important}.rp .rp-p2 td{height:34px}.rp .rp-p2 th{height:28px}.rp .rp-p3 td{height:28px}.rp .rp-p4 .qbox{min-height:122px}.rp .rp-p4 .qbox.qe{min-height:80px}.rp .rp-p4 .qket td{height:24px}.rp .qh2 th{font-size:12px;padding:1px 2px}.rp .qket td,.rp .qket th{font-size:12.5px;height:22px}.rp .qn30{background:#DCE8F0}.rp .qn29{background:#FBEFD9}.rp .qjx{background:#E3F2EA}.rp .qtot{background:#EEF2F5;font-weight:700}
 .rp .qz{background:#F4F7F9}.rp .qv{font-weight:700;color:#0B5D3B}.rp .qred{color:#E2564E}
-.rp .qid td{border:none;font-size:14px;padding:1px 3px;height:auto}.rp .qid td.qk{font-weight:700}
+.rp .qid td{border:none;font-size:12.5px;padding:1px 3px;height:auto}.rp .qid td.qk{font-weight:700}
 .rp .qbox{border:1px solid #5F6E7A;min-height:150px;padding:8px 12px;font-size:14px;line-height:1.5;white-space:pre-line;text-align:justify;text-align-last:left;hyphens:manual}
 .rp .qg{display:flex;align-items:center;justify-content:center}.rp .qttd-img{max-height:92%;max-width:88%;object-fit:contain}.rp .qttd{display:flex;justify-content:space-around;text-align:center;font-size:14px;margin-top:6px}.rp .qttd>div{width:45%}.rp .qttd .qg{height:84px;width:100%}.rp .qttd3 .qg{width:100%}
 .rp .qstats{display:flex;gap:8px;margin:2px 0 8px}.rp .qstat{flex:1;border:1px solid #7E8C98;border-top:3px solid #087A43;border-radius:6px;padding:7px 10px;background:#F4F7F9}
@@ -50,7 +50,7 @@ function nilaiJuz(d, j) {
 const d = x => (x == null || x === "" ? "" : esc(x));
 
 // tabel identitas: nilai satu baris (tidak turun ke bawah); nama panjang dikecilkan sedikit agar tetap muat
-const identTabel = idr => `<table class="qid"><colgroup><col style="width:112px"><col style="width:262px"><col style="width:132px"><col></colgroup>${idr.map(r => `<tr><td class="qk">${r[0]}</td><td class="qv1"${String(r[1]).length > 28 ? ' style="font-size:12.5px"' : ""}>: <b>${esc(r[1])}</b></td><td class="qk">${r[2]}</td><td class="qv1">: <b>${esc(r[3])}</b></td></tr>`).join("")}</table>`;
+const identTabel = idr => `<table class="qid"><colgroup><col style="width:96px"><col style="width:244px"><col style="width:120px"><col></colgroup>${idr.map(r => `<tr><td class="qk">${r[0]}</td><td class="qv1"${String(r[1]).length > 30 ? ' style="font-size:11.5px"' : ""}>: <b>${esc(r[1])}</b></td><td class="qk">${r[2]}</td><td class="qv1">: <b>${esc(r[3])}</b></td></tr>`).join("")}</table>`;
 export function raporHTML(sid, periode) {
   const s = L.santriById(sid), a = L.asramaById(s.asrama), mus = L.staffById(a.musyrif), h = L.hafalan(s);
   const rgS = L.periodeRange("semester"), nt = (get("nilaiTahfidz", sid) || {})[periode] || {}, kh = L.kehadiranHalaqah(sid, rgS), mb = L.mutPerButir(sid, rgS);
@@ -64,7 +64,7 @@ export function raporHTML(sid, periode) {
   const blocks = [left.slice(0, 13), left.slice(13, 25), left.slice(25), right];
   let rows = "";
   for (let r = 0; r < 13; r++) rows += "<tr>" + blocks.map((b, bi) => b[r] ? `<td class="qc qs ${bi === 3 ? "qn29" : "qn30"}">${b[r][0]}</td><td class="qnw">${b[r][1]}</td><td class="qc qv">${bi === 3 ? v29(b[r][0]) : v30(b[r][0])}</td>` : `<td></td><td></td><td></td>`).join("") + "</tr>";
-  const cg = `<colgroup>${"<col style='width:27px'><col style='width:97px'><col style='width:38px'>".repeat(4)}</colgroup>`;
+  const cg = `<colgroup>${"<col style='width:27px'><col style='width:95px'><col style='width:38px'>".repeat(4)}</colgroup>`;
   const tJuz = `<table class="qtight">${cg}<tr><th colspan="9">JUZ 30</th><th colspan="3">JUZ 29</th></tr><tr class="qh2">${[0, 1, 2, 3].map(i => `<th class="${i === 3 ? "qj29" : ""}">No</th><th class="${i === 3 ? "qj29" : ""}">Nama Surat</th><th class="${i === 3 ? "qj29" : ""}">Nilai</th>`).join("")}</tr>${rows}</table>`;
   let g = ""; for (let r = 0; r < 4; r++) { g += "<tr>"; for (let c = 0; c < 7; c++) { const j = r * 7 + c + 1; g += `<td class="qc qnw qjx">Juz ${j}</td><td class="qc qv">${d(nt["j" + j])}</td>`; } g += "</tr>"; }
   const tLain = `<table class="qtight"><colgroup>${"<col style='width:52px'><col>".repeat(7)}</colgroup><tr>${"<th>Juz</th><th>Nilai</th>".repeat(7)}</tr>${g}</table>`;
@@ -92,18 +92,18 @@ export function raporHTML(sid, periode) {
       `<td class="qk">${p.pas[0]}</td>${isiNilai(p.pas[1])}`]);
     const n = Math.max(...isi.map(x => x.length));
     let body = ""; for (let i = 0; i < n; i++) body += `<tr class="${i % 2 ? "qz" : ""}">` + isi.map(x => x[i] || "<td></td><td></td><td></td>").join("") + "</tr>";
-    return `<table><colgroup>${"<col style='width:185px'><col style='width:70px'><col style='width:70px'>".repeat(2)}</colgroup>
+    return `<table><colgroup>${"<col style='width:181px'><col style='width:70px'><col style='width:70px'>".repeat(2)}</colgroup>
       <tr>${ids.map(id => `<th colspan="3">${MAPEL_RAPOR.find(x => x[0] === id)[1]}</th>`).join("")}</tr><tr class="qh2">${P.map(p => `<th>${p.lab[0]}</th><th>${p.lab[1]}</th><th>${p.lab[2]}</th>`).join("")}</tr>${body}
       <tr>${P.map(p => `<td class="qtot">${p.lab[3]}</td><td class="qtot qc">${p.ak ?? ""}</td><td class="qtot qc">${p.ak == null ? "" : L.predikat(p.ak).h}</td>`).join("")}</tr></table>`; };
   const aks = MAPEL_RAPOR.map(([id]) => (L.nilaiAkhir(sid, id) || {}).akhir).filter(x => x != null), jak = aks.reduce((x, y) => x + y, 0);
   const p2 = `<div class="rp-page rp-p2">${head}${namaHal}<div class="qsec" style="margin-top:0">B. PENILAIAN MATA PELAJARAN</div>
     ${pair(["fiqih", "it"])}<div style="height:16px"></div>${pair(["karakter", "bing"])}<div style="height:16px"></div>
-    <table><colgroup><col style="width:185px"><col style="width:70px"><col style="width:70px"><col style="width:185px"><col></colgroup><tr><td class="qtot">Jumlah nilai akhir</td><td class="qc qb">${aks.length ? jak : ""}</td><td></td><td class="qtot">Rata-rata</td><td class="qc qb">${aks.length ? Math.round(jak / aks.length) : ""}</td></tr></table>
+    <table><colgroup><col style="width:181px"><col style="width:70px"><col style="width:70px"><col style="width:181px"><col></colgroup><tr><td class="qtot">Jumlah nilai akhir</td><td class="qc qb">${aks.length ? jak : ""}</td><td></td><td class="qtot">Rata-rata</td><td class="qc qb">${aks.length ? Math.round(jak / aks.length) : ""}</td></tr></table>
     <p class="qnote">PAS = 30% projek + 30% UTS + 40% UAS. Nilai akhir = 50% PAS + 35% rata-rata aspek + 15% kehadiran. KKM 70.</p>${foot}</div>`;
   // ---------- halaman 3: mutaba'ah ----------
   const mt = (items, pcts) => { const half = Math.ceil(items.length / 2); let b = "";
     for (let r = 0; r < half; r++) b += `<tr class="${r % 2 ? "qz" : ""}">` + [r, r + half].map(i => items[i] ? `<td class="qc qs">${i + 1}</td><td class="qs">${esc(items[i])}</td><td class="qc qv">${pcts[i] == null ? "" : L.predikatMut(pcts[i]).h}</td>` : "<td></td><td></td><td></td>").join("") + "</tr>";
-    return `<table><colgroup>${"<col style='width:28px'><col style='width:251px'><col style='width:46px'>".repeat(2)}</colgroup><tr>${"<th>No</th><th>Poin</th><th>Nilai</th>".repeat(2)}</tr>${b}</table>`; };
+    return `<table><colgroup>${"<col style='width:28px'><col style='width:247px'><col style='width:46px'>".repeat(2)}</colgroup><tr>${"<th>No</th><th>Poin</th><th>Nilai</th>".repeat(2)}</tr>${b}</table>`; };
   const p3 = `<div class="rp-page rp-p3">${head}${namaHal}<div class="qsec" style="margin-top:0">C. MUTABA'AH IBADAH DAN ADAB</div>
     <div class="qlbl" style="margin-top:2px">Ibadah</div>${mt(DATA.ibadah.map(x => x.replace(/ atau /, " & ")), mb.ibadah)}<div class="qlbl" style="margin-top:14px">Adab</div>${mt(DATA.adab, mb.adab)}${foot}</div>`;
   // ---------- halaman 4: catatan & tanda tangan ----------
