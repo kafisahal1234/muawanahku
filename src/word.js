@@ -42,7 +42,7 @@ export async function htmlKeDocx(docHtml, pilihHalaman = ".rp-page") {
   const ukur = {};
   for (const im of dok.querySelectorAll("img")) { const s = im.getAttribute("src") || ""; if (s.startsWith("data:") && !ukur[s]) ukur[s] = await ukuranGambar(s); }
 
-  const garis = { style: BorderStyle.SINGLE, size: 4, color: "7E8C98" }, tanpa = { style: BorderStyle.NONE, size: 0, color: "FFFFFF" };
+  const garis = { style: BorderStyle.SINGLE, size: 4, color: "000000" }, tanpa = { style: BorderStyle.NONE, size: 0, color: "FFFFFF" };
   const BATAS = { top: garis, bottom: garis, left: garis, right: garis }, NOB = { top: tanpa, bottom: tanpa, left: tanpa, right: tanpa, insideHorizontal: tanpa, insideVertical: tanpa };
 
   // teks sebaris dari sebuah elemen (b/strong → tebal, i → miring, br → baris baru)
@@ -81,6 +81,7 @@ export async function htmlKeDocx(docHtml, pilihHalaman = ".rp-page") {
   }
 
   function tabel(tb, lebarTotal) {
+    lebarTotal = Math.min(lebarTotal, parseFloat(tb.style.width) || lebarTotal);
     const trs = [...tb.querySelectorAll(":scope > tbody > tr, :scope > tr, :scope > thead > tr")];
     const nKol = Math.max(1, ...trs.map(tr => [...tr.children].reduce((a, c) => a + (Number(c.getAttribute("colspan")) || 1), 0)));
     const lebar = lebarKolom(tb, nKol, lebarTotal), tanpaGaris = tb.classList.contains("qid");
@@ -140,7 +141,7 @@ export async function htmlKeDocx(docHtml, pilihHalaman = ".rp-page") {
   }
 
   function isiHalaman(page) {
-    const lebarTotal = 794 - 96 - 85, out = [];
+    const lebarTotal = page.querySelector(".rp-bg") ? 794 - 66 - 88 : 794 - 96 - 85, out = [];
     const olah = el => {
       if (el.nodeType === 3) { if (el.textContent.trim()) out.push(new Paragraph({ children: [new TextRun({ text: el.textContent.trim(), font: FONT, size: hp(12) })] })); return; }
       if (el.nodeType !== 1) return;
@@ -185,7 +186,7 @@ export async function htmlKeDocx(docHtml, pilihHalaman = ".rp-page") {
   const doc = new Document({
     creator: "MuawanahQu", title: "Rapor", styles: { default: { document: { run: { font: FONT, size: 17 } } } },
     sections: pages.map((pg, i) => ({
-      properties: { page: { size: { width: 11906, height: 16838 }, margin: penuh ? { top: 166 * PX, bottom: 150 * PX, left: 76 * PX, right: 76 * PX, header: 0, footer: 0 } : { top: 183 * PX, bottom: 120 * PX, left: 96 * PX, right: 85 * PX, header: 0, footer: 0 } } },
+      properties: { page: { size: { width: 11906, height: 16838 }, margin: penuh ? { top: 166 * PX, bottom: 150 * PX, left: 66 * PX, right: 88 * PX, header: 0, footer: 0 } : { top: 183 * PX, bottom: 120 * PX, left: 96 * PX, right: 85 * PX, header: 0, footer: 0 } } },
       headers: header ? { default: header } : undefined, footers: footer ? { default: footer } : undefined,
       children: [...isiHalaman(pg), mungil()],
     })),
