@@ -35,7 +35,7 @@ export const RP_CSS = `.rp{font-family:Montserrat,Arial,sans-serif;color:#17181A
 .rp .qstats{display:flex;gap:8px;margin:2px 0 8px}.rp .qstat{flex:1;border:1px solid #7E8C98;border-top:3px solid #087A43;border-radius:6px;padding:7px 10px;background:#F4F7F9}
 .rp .qstat:nth-child(2){border-top-color:#3D5F78}.rp .qstat:nth-child(3){border-top-color:#E5AC4C}
 .rp .qstat span{display:block;font-size:12.5px;color:#3D5F78;font-weight:700}.rp .qstat b{display:block;font-size:19px;color:#17181A;margin:2px 0 1px}.rp .qstat small{font-size:12px;color:#2F3D46}
-.rp .qttd3{display:flex;justify-content:space-between;text-align:center;font-size:13.5px;margin-top:6px}.rp .qttd3>div{width:32%}.rp .qttd3 .qg{height:54px}.rp .qttd3 b{font-size:13px;white-space:nowrap}.rp .rp-mid .qsec{margin:6px 0 4px}.rp-mid .qstats{margin:2px 0 5px}.rp-mid .qstat{padding:4px 10px}.rp-mid .qstat b{font-size:18px;margin:0}.rp-mid .qstat small{display:block;font-size:12px;line-height:1.3}.rp-mid td{height:23px;padding-top:1px;padding-bottom:1px}.rp-mid th{height:23px}.rp-mid .qbox{min-height:0;padding:5px 12px;line-height:1.42}.rp-mid .qttd3{padding-left:40px}.rp-mid .qttd3>div{width:31%}.rp-mid .qttd3 .qg{height:36px}.rp-mid .qnote{margin:2px 0 3px!important}`;
+.rp .qttd3{display:flex;justify-content:space-between;text-align:center;font-size:13.5px;margin-top:6px}.rp .qttd3>div{width:32%}.rp .qttd3 .qg{height:54px}.rp .qttd3 b{font-size:13px;white-space:nowrap}.rp .rp .qtgl{text-align:right;font-size:13.5px}.rp-mid .qsec{margin:6px 0 4px}.rp-mid .qstats{margin:2px 0 5px}.rp-mid .qstat{padding:4px 10px}.rp-mid .qstat b{font-size:18px;margin:0}.rp-mid .qstat small{display:block;font-size:12px;line-height:1.3}.rp-mid td{height:23px;padding-top:1px;padding-bottom:1px}.rp-mid th{height:23px}.rp-mid .qbox{min-height:0;padding:5px 12px;line-height:1.42}.rp-mid .qttd3{padding-left:40px}.rp-mid .qttd3>div{width:31%}.rp-mid .qttd3 .qg{height:36px}.rp-mid .qnote{margin:2px 0 3px!important}`;
 
 // tanda tangan tersimpan (Akun → Tanda Tangan) ditempel otomatis di atas nama
 const mdr = s => (s && L.mudirUntuk(L.pondokOfSantri(s))) || L.mudirStaff() || L.staffAman("syamsul");
@@ -113,7 +113,7 @@ export function raporHTML(sid, periode) {
     <div class="qsec">E. TANGGAPAN ORANG TUA / WALI</div><div class="qbox qe"></div>
     <div class="qlbl" style="margin-top:16px">Keterangan predikat</div><table class="qket"><colgroup><col style="width:80px"><col style="width:170px"><col style="width:200px"><col></colgroup><tr><th>Predikat</th><th>Arti</th><th>Nilai (Tahfidz dan Mapel)</th><th>Capaian Mutaba'ah dan Adab</th></tr>
     ${ket.map((r, i) => `<tr>${r.map((v, j) => `<td class="qc ${j === 0 ? "qb" : ""} ${i === 3 && j === 0 ? "qred" : ""}">${v}</td>`).join("")}</tr>`).join("")}</table>
-    <div class="qttd" style="margin-top:22px"><div><br>Orang Tua / Wali<div class="qg"></div><b>______________________________</b></div><div>Metro, ${tg}<br>Wali Asrama / Wali Halaqah<div class="qg">${ttdImg(mus && mus.id)}</div><b style="text-decoration:underline">${esc(namaTtd(mus.nama))}</b></div></div>
+    <div class="qtgl" style="margin-top:18px;text-align:right;font-size:13.5px">Metro, ${tg}</div><div class="qttd" style="margin-top:6px"><div>Orang Tua / Wali<div class="qg"></div><b>______________________________</b></div><div>Wali Asrama / Wali Halaqah<div class="qg">${ttdImg(mus && mus.id)}</div><b style="text-decoration:underline">${esc(namaTtd(mus.nama))}</b></div></div>
     <div class="qttd" style="margin-top:14px"><div>Mengetahui,<br>Mudir<div class="qg">${ttdImg(mdr(s).id)}</div><b style="text-decoration:underline">${esc(namaTtd(mdr(s).nama))}</b></div></div>${foot}</div>`;
   return p1 + p2 + p3 + p4;
 }
@@ -144,7 +144,7 @@ export function raporMidHTML(sid) {
     <div class="qsec">B. MATA PELAJARAN</div>${B}<p class="qnote">Nilai Ujian Tengah Semester (UTS). Nilai akhir disampaikan pada rapor akhir semester. KKM 70.</p>
     <div class="qsec">C. MUTABA'AH IBADAH DAN ADAB</div>${C}<p class="qnote">Dari ${mp.isi || 0} hari mutaba'ah terisi. A 90–100% · B 75–89% · C 60–74% · D di bawah 60%.</p>
     <div class="qsec">D. CATATAN WALI ASRAMA</div><div class="qbox" style="min-height:50px">${esc(cat)}</div>
-    <div class="qttd3" style="margin-top:10px"><div><br>Orang Tua / Wali<div class="qg"></div><b>_________________________</b></div><div><br>Wali Asrama<div class="qg">${ttdImg(mus && mus.id)}</div><b style="text-decoration:underline">${esc(namaTtd(mus.nama))}</b></div><div>Metro, ${tg}<br>Mengetahui, Mudir<div class="qg">${ttdImg(mdr(s).id)}</div><b style="text-decoration:underline">${esc(namaTtd(mdr(s).nama))}</b></div></div>${foot}</div>`;
+    <div class="qtgl" style="margin-top:8px;text-align:right;font-size:13.5px">Metro, ${tg}</div><div class="qttd3" style="margin-top:3px"><div>Orang Tua / Wali<div class="qg"></div><b>_________________________</b></div><div>Wali Asrama<div class="qg">${ttdImg(mus && mus.id)}</div><b style="text-decoration:underline">${esc(namaTtd(mus.nama))}</b></div><div>Mengetahui, Mudir<div class="qg">${ttdImg(mdr(s).id)}</div><b style="text-decoration:underline">${esc(namaTtd(mdr(s).nama))}</b></div></div>${foot}</div>`;
 }
 
 export function raporDoc(sid, periode) {

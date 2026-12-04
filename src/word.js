@@ -152,6 +152,7 @@ export async function htmlKeDocx(docHtml, pilihHalaman = ".rp-page") {
       if (c.contains("qgaris")) return out.push(new Paragraph({ spacing: { before: 60, after: 140 }, border: { top: { style: BorderStyle.SINGLE, size: 12, color: "3D5F78", space: 1 }, bottom: { style: BorderStyle.SINGLE, size: 6, color: "E5AC4C", space: 1 } }, children: [new TextRun({ text: "", size: 2 })] }));
       if (c.contains("qsec")) return out.push(par(el, { before: 160, after: 60, border: { bottom: { style: BorderStyle.SINGLE, size: 6, color: "E5AC4C", space: 1 } }, gaya: { size: hp(14), bold: true, color: "087A43" } }));
       if (c.contains("qnote")) return out.push(par(el, { before: 40, after: 60, gaya: { size: hp(10.6), italic: true } }));
+      if (c.contains("qtgl")) return out.push(par(el, { align: AlignmentType.RIGHT, before: 120, after: 20, gaya: { size: hp(11) } }));
       if (c.contains("qlbl")) return out.push(par(el, { before: 100, after: 40, gaya: { size: hp(12), bold: true, color: "3D5F78" } }));
       if (c.contains("qbox")) { out.push(kotak(el, lebarTotal)); out.push(kosong(4)); return; }
       if (c.contains("qstats")) { out.push(statistik(el, lebarTotal)); out.push(kosong(6)); return; }
