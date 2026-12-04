@@ -107,6 +107,11 @@ function SideNav({ wali }) {
       ${aiAda() ? html`<button class=${nav.top && nav.top.screen === "asisten" ? "on" : ""} onClick=${() => nav.go("asisten")}><${Icon} n="chat" s=${21} w=${2.2} /><span>Asisten AI</span></button>` : null}</nav>
     <small class="side-foot">MuawanahQu ${"1.0.0"}</small></aside>`;
 }
+// v5.61 tanda tanpa sinyal: hanya ikon kecil di pojok (tidak menutupi layar); ketuk = penjelasan singkat
+function TandaLuring({ n }) {
+  const jelas = () => toast(n ? `Tanpa sinyal. ${n} input tersimpan di HP, terkirim otomatis saat ada sinyal.` : "Tanpa sinyal. Aplikasi tetap bisa dipakai; input tersimpan di HP dan terkirim otomatis.", "info");
+  return html`<button type="button" class="tanda-luring" aria-label="Tanpa sinyal" onClick=${jelas}><${Icon} n="wifioff" s=${15} w=${2.4} />${n ? html`<b>${n}</b>` : null}</button>`;
+}
 function useOnline() {
   const [on, setOn] = useState(typeof navigator === "undefined" || navigator.onLine !== false);
   useEffect(() => { const a = () => setOn(true), b = () => setOn(false); window.addEventListener("online", a); window.addEventListener("offline", b); return () => { window.removeEventListener("online", a); window.removeEventListener("offline", b); }; }, []);
@@ -164,10 +169,10 @@ function App() {
   const key = top ? top.screen + JSON.stringify(top.params) + nav.depth : "tab-" + nav.tab;
   return html`<div class=${"app" + (top ? " sub" : "")}><${SideNav} wali=${wali} /><div class=${"scr dir-" + nav.dir} key=${key}><${Boundary}>${Screen ? html`<${Screen} ...${top ? top.params : {}} />` : null}</${Boundary}></div>
     ${nav.splash ? html`<${Splash} nama=${wali ? "Wali " + L.santriAman(u.id).nama : L.staffAman(u.id).pendek} />` : null}
-    ${S.terputus ? html`<div class="sync-bar" role="alert"><span><b>Belum tersambung ke database pondok.</b> ${S.antrean ? `${S.antrean} input tersimpan sementara di HP, dikirim otomatis saat tersambung.` : "Data yang tampil mungkin belum terbaru."}</span><button type="button" onClick=${() => sambungUlang()} disabled=${S.menyambung}>${S.menyambung ? "Menyambung…" : "Coba lagi"}</button></div>`
-      : !online ? html`<div class="loadpill luring" role="status"><b>Tanpa sinyal</b> · ${S.antrean ? `${S.antrean} input tersimpan di HP, terkirim otomatis saat ada sinyal` : "aplikasi tetap bisa dipakai; input tersimpan di HP"}</div>`
+    ${S.terputus && !online ? html`<${TandaLuring} n=${S.antrean} />` : S.terputus ? html`<div class="sync-bar" role="alert"><span><b>Belum tersambung ke database pondok.</b> ${S.antrean ? `${S.antrean} input tersimpan sementara di HP, dikirim otomatis saat tersambung.` : "Data yang tampil mungkin belum terbaru."}</span><button type="button" onClick=${() => sambungUlang()} disabled=${S.menyambung}>${S.menyambung ? "Menyambung…" : "Coba lagi"}</button></div>`
+      : !online ? html`<${TandaLuring} n=${S.antrean} />`
       : !S.ready ? html`<div class="loadpill" role="status">Menyambungkan data…</div>`
-      : S.antrean ? html`<div class="loadpill" role="status">Mengirim ${S.antrean} input tertunda…</div>` : null}${top ? null : html`<${BottomNav} wali=${wali} />`}<${SH.PengingatSholat} /><${Panduan} /><${ToastHost} /></div>`;
+      : S.antrean ? html`<div class="loadpill kecil" role="status">Mengirim ${S.antrean} input…</div>` : null}${top ? null : html`<${BottomNav} wali=${wali} />`}<${SH.PengingatSholat} /><${Panduan} /><${ToastHost} /></div>`;
 }
 // iOS (mode aplikasi/PWA): setelah keyboard ditutup, tinggi layar kadang tidak kembali sehingga navigasi bawah
 // (position:fixed) ikut terangkat ke tengah layar. Paksa browser menghitung ulang tata letak setelah keyboard tertutup.
