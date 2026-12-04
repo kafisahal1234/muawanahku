@@ -2250,5 +2250,5 @@ html[data-tema=gelap] .tanda-luring{background:rgba(255,120,100,.85);color:#1a0b
 @media (min-width:1024px) and (hover:hover) and (pointer:fine){.ht .ht-row.ht-tetap{left:272px;right:0;width:auto;max-width:none;transform:none}}
 html[data-tema=gelap] .ht .ht-row.ht-tetap.lekat{background:#0D3B27}
 /* v5.69 kartu sholat diberi lis tipis keemasan */
-.ks.ks3{border:1.5px solid rgba(226,169,59,.45)}
-html[data-tema=gelap] .ks.ks3{border-color:rgba(242,197,94,.35)}
+.ks.ks3{border:3px solid rgba(226,169,59,.75)}
+html[data-tema=gelap] .ks.ks3{border-color:rgba(242,197,94,.6)}
