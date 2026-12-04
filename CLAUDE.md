@@ -196,6 +196,8 @@ Preact + htm, dibundel esbuild; CSS = `theme.css + skin.css + dark.css + dark_ma
 
 **v5.75 Masa simpan Kabar** (keputusan pengguna, menggantikan aturan 60 hari & "Tasmi' selamanya"): **semua posting Kabar tampil 2,5 tahun** (`HARI_SIMPAN = 913` di kabar.js), lalu server (`kirim.mjs`, 03.00 WIB, `SIMPAN_KABAR = 913`) menghapus album foto, Barakallah, komentar, ❤ komentar, bagikan/simpan yang lebih tua dari itu. Pesan (DM) tetap 60 hari, Story 24 jam, Sorotan permanen. Kebijakan Privasi diperbarui.
 
+**v5.76 Posisi hafalan** (keputusan pengguna): `L.posLabel` — halaman penuh (15 baris) langsung pindah ke **halaman berikutnya baris 0** (mis. 150 baris = "hal. 11 · baris 0", dulu "hal. 10 · baris 15"); juz penuh = "Juz X · selesai". Berlaku di semua layar (ziyadah, rincian santri, rapor, AI).
+
 **Gerak & kinerja (v5.2, target 120 Hz)**: animasi hanya `transform`/`opacity` (jangan animasikan width, background-position, box-shadow terus-menerus); lapis gerak ada di blok "v5.2 Gerak halus" di `polish.css` (tekan membal, lembar naik, bilah isi dengan scaleX, `content-visibility` di daftar panjang, hormati `prefers-reduced-motion`). Listener sentuh di dokumen harus pasif; yang perlu `preventDefault` dipasang hanya saat gestur berlangsung (lihat `tarik.js`, `zoom.js`). Hitungan berat disimpan sementara dengan kunci identitas objek data (`L.hafalan`, indeks di `s_khidmah.js`) — `put()` mengganti objek koleksi sehingga cache otomatis basi. Cek dengan CPU diperlambat 4x: tiap pindah layar < 200 ms.
 
 ## Cara kerja dengan pengguna
