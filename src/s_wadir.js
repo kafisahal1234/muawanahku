@@ -105,12 +105,17 @@ export function RekapHalaqah() {
       <div class="stats"><${Stat} label="Santri" value=${st.n} /><${Stat} label="Rata hafalan" value=${st.avg.toFixed(1)} sub="juz" /><${Stat} label="Hadir" value=${st.hadir == null ? "—" : st.hadir + "%"} /></div></${Card}>`; })}</div>`;
 }
 
+// tingkat kelas: "9A"/"9B" → "9" (kelas paralel dihitung satu tingkat)
+export const tingkat = k => (String(k || "").match(/\d+/) || [""])[0];
 export function Peringkat({ gabung: g }) {
   useApp();
   const [k, setK] = useState("all");
-  const list = L.santriList().filter(s => k === "all" || s.kelas === k).map(s => ({ s, h: L.hafalan(s) })).sort((a, b) => b.h.jumlah - a.h.jumlah).slice(0, 30);
-  return html`<${SubHeader} title=${g ? g.t : "Peringkat Santri"} sub="Berdasarkan total hafalan">${g ? g.seg : null}<${Seg} small items=${[["all", "Semua"], ["7", "Kls 7"], ["8", "Kls 8"], ["9A", "9A"], ["9B", "9B"]]} value=${k} onChange=${setK} /></${SubHeader}>
-    <div class="wrap"><${Card}><div class="list">${list.map(({ s, h }, i) => html`<button class="row" onClick=${() => nav.go("santri", { sid: s.id })}><span class=${"av " + (i < 3 ? "gold" : "")}>${i + 1}</span>
+  // v5.73: SEMUA santri tampil (dulu hanya 30 teratas); kelas paralel (9A & 9B) dihitung satu tingkat (Kelas 9); nilai sama = peringkat sama
+  const list0 = L.santriList().filter(s => k === "all" || tingkat(s.kelas) === k).map(s => ({ s, h: L.hafalan(s) })).sort((a, b) => b.h.jumlah - a.h.jumlah || String(a.s.nama).localeCompare(String(b.s.nama)));
+  const list = list0.map((o, i) => ({ ...o, no: 1 + list0.filter(x => x.h.jumlah > o.h.jumlah + 1e-9).length }));
+  const tk = [...new Set(L.santriList().map(s => tingkat(s.kelas)).filter(Boolean))].sort((a, b) => Number(a) - Number(b));
+  return html`<${SubHeader} title=${g ? g.t : "Peringkat Santri"} sub=${`Berdasarkan total hafalan · ${list.length} santri`}>${g ? g.seg : null}<${Seg} small items=${[["all", "Semua"], ...tk.map(t => [t, "Kelas " + t])]} value=${k} onChange=${setK} /></${SubHeader}>
+    <div class="wrap"><${Card}><div class="list">${list.map(({ s, h, no }) => html`<button class="row" onClick=${() => nav.go("santri", { sid: s.id })}><span class=${"av " + (no <= 3 ? "gold" : "")}>${no}</span>
       <span class="row-t"><b>${s.nama}</b><small>Kelas ${s.kelas} · sedang Juz ${h.aktif}</small></span><b style="color:#0B5D3B">${L.fmtJumlah(h)}</b></button>`)}</div></${Card}></div>`;
 }
 
