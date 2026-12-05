@@ -2390,8 +2390,17 @@ html[data-tema=gelap] .ht-pin:after{background:linear-gradient(var(--bg),transpa
 .ht-pin .hc.hc-setengah{margin-bottom:0}
 @media (max-height:720px){.ht-pin .ht.ht-geser.ht-setengah{padding-bottom:222px!important}.ht-pin .hg-tx{bottom:126px}.ht-pin .hg-dots{bottom:106px}}
 
-/* v5.80 poster "Pas lebar": utuh di ruang di atas kartu sholat (HP pendek/lebar tidak terpotong); tombol tautan di pojok kiri bawah poster */
+/* v5.81 poster "Pas lebar": tampil sebagai bingkai poster utuh DI BAWAH baris salam (tidak tertimpa salam/status bar) dan DI ATAS kartu sholat.
+   Hanya bila ada poster Pas lebar (:has) — kepala sedikit lebih tinggi, kartu sholat turun; tinggi kepala tetap sama untuk semua geseran (tidak melompat). */
+.ht-pin{--ph:min(calc((min(100vw,480px) - 24px) * .5625), 26vh)}
 .hg-poster.pas{background-image:none}
-.hg-pas{position:absolute;left:0;right:0;top:0;bottom:100px;background:center top/contain no-repeat}
-.hg-go.sendiri{bottom:110px;left:16px}
-.ba-prev .hg-pas{bottom:40px}.ba-prev .hg-go.sendiri{bottom:48px}
+.hg-pas{position:absolute;top:calc(env(safe-area-inset-top,0px) + 70px);left:50%;width:calc(var(--ph) * 16 / 9);height:var(--ph);transform:translateX(-50%);border-radius:16px;background:#0B5A3A center/cover no-repeat;box-shadow:0 8px 24px rgba(0,0,0,.28),0 0 0 1px rgba(255,255,255,.14)}
+.hg-poster.pas .hg-ov{display:none}
+.ht-pin header.ht.ht-geser.ht-setengah:has(.hg-pas){padding-bottom:calc(var(--ph) + 122px)!important}
+.ht-pin:has(.hg-pas) .hc.hc-setengah{margin-top:-70px!important}
+.ht-pin header.ht-geser:has(.hg-pas) .hg-dots{bottom:82px}
+.ht-pin header.ht-geser:has(.hg-pas) .hg-tx{bottom:118px}
+.ht-pin header.ht-geser:has(.hg-pas) .hg-ov{background:linear-gradient(180deg,rgba(4,40,26,.62) 0%,rgba(4,40,26,.22) 22%,rgba(4,40,26,0) 40%,rgba(4,40,26,.35) 60%,rgba(4,40,26,.82) 100%)}
+.hg-go.sendiri{bottom:76px;left:16px;height:26px;font-size:12px}
+.ba-prev .hg-pas{top:68px;width:auto;left:12px;right:12px;height:auto;bottom:74px;transform:none;background-size:contain}
+.ba-prev .hg-go.sendiri{bottom:42px}
