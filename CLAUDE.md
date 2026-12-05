@@ -206,6 +206,8 @@ Preact + htm, dibundel esbuild; CSS = `theme.css + skin.css + dark.css + dark_ma
 
 **v5.80** Poster "Pas lebar" di kepala Beranda digambar di `.hg-pas` (ruang di atas kartu sholat, `contain`, rata atas) → poster 16:9 selalu utuh di HP pendek/lebar (sisi diisi hijau); tombol tautan poster tanpa tulisan (`.hg-go.sendiri`) di pojok kiri bawah poster. Saran desain poster: seperempat atas kosong (salam), pojok kiri bawah kosong (tombol tautan).
 
+**v5.81 Poster di kepala Beranda** (keputusan pengguna: v5.80 poster tertimpa salam/status bar iPhone): poster "Pas lebar" tampil sebagai **bingkai poster utuh** (sudut 16px, bayangan) **di bawah baris salam** dan di atas kartu sholat; ukuran `--ph = min((lebar−24)×9/16, 26vh)`. Bila ada poster Pas lebar (`:has(.hg-pas)`), kepala lebih tinggi (padding-bottom `--ph + 122px`), kartu sholat turun (margin −70px), titik & tombol "Selengkapnya" sebaris di antara poster dan kartu. Tanpa poster: kepala seperti v5.79. Poster tidak perlu lagi menyisakan ruang kosong di atas.
+
 **Gerak & kinerja (v5.2, target 120 Hz)**: animasi hanya `transform`/`opacity` (jangan animasikan width, background-position, box-shadow terus-menerus); lapis gerak ada di blok "v5.2 Gerak halus" di `polish.css` (tekan membal, lembar naik, bilah isi dengan scaleX, `content-visibility` di daftar panjang, hormati `prefers-reduced-motion`). Listener sentuh di dokumen harus pasif; yang perlu `preventDefault` dipasang hanya saat gestur berlangsung (lihat `tarik.js`, `zoom.js`). Hitungan berat disimpan sementara dengan kunci identitas objek data (`L.hafalan`, indeks di `s_khidmah.js`) — `put()` mengganti objek koleksi sehingga cache otomatis basi. Cek dengan CPU diperlambat 4x: tiap pindah layar < 200 ms.
 
 ## Cara kerja dengan pengguna
