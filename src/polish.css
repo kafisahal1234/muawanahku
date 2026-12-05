@@ -2395,3 +2395,4 @@ html[data-tema=gelap] .ht-pin:after{background:linear-gradient(var(--bg),transpa
 .hg-pas{position:absolute;left:0;right:0;top:0;bottom:100px;background:center top/contain no-repeat}
 .hg-go.sendiri{bottom:110px;left:16px}
 .ba-prev .hg-pas{bottom:40px}.ba-prev .hg-go.sendiri{bottom:48px}
+.hg-link{cursor:pointer}

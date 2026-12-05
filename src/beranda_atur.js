@@ -100,8 +100,7 @@ function FormSlide({ f0, sid, onClose, onHapus }) {
     <${Field} label="Teks Arab (opsional)" hint="Tampil di atas judul. Kosongkan bila tidak perlu."><textarea class="in ba-ar" dir="rtl" lang="ar" rows="2" maxlength="300" value=${f.arab || ""} onInput=${e => set("arab", e.target.value)}></textarea></${Field}>
     ${inp("judul", "Judul / arti (opsional)", "Tulisan utama", 120)}
     ${inp("ket", "Keterangan (opsional)", "Tulisan pendek di bawah judul", 120)}
-    <${Field} label="Tautan (opsional)" hint="Misal formulir pendaftaran. Muncul tombol kecil di bawah tulisan."><input class="in" type="url" inputmode="url" value=${f.link || ""} placeholder="https://…" maxlength="300" onInput=${e => set("link", e.target.value)} /></${Field}>
-    ${(f.link || "").trim() ? inp("tombol", "Tulisan tombol", "Selengkapnya", 24) : null}
+    <${Field} label="Tautan (opsional)" hint="Misal formulir pendaftaran. Poster/geseran ini bisa diketuk untuk membuka tautan."><input class="in" type="url" inputmode="url" value=${f.link || ""} placeholder="https://…" maxlength="300" onInput=${e => set("link", e.target.value)} /></${Field}>
     <div class="btn-row"><${Field} label="Mulai tayang"><input class="in" type="date" value=${f.mulai || ""} onInput=${e => set("mulai", e.target.value)} /></${Field}><${Field} label="Berakhir"><input class="in" type="date" value=${f.akhir || ""} onInput=${e => set("akhir", e.target.value)} /></${Field}></div>
     <p class="small" style="margin:0 2px 10px">Tanggal boleh dikosongkan: tayang terus sampai dimatikan.</p>
     <${Btn} icon="check" onClick=${simpan} disabled=${sibuk}>Simpan</${Btn}>${baru ? null : html`<div class="mt8"><${Btn} kind="ghost" icon="trash" onClick=${() => onHapus(f0)}>Hapus geseran</${Btn}></div>`}</${Sheet}>`;
