@@ -1,5 +1,9 @@
 // Kamus tambahan (v5.0): teks antarmuka hasil pindai kode. "Indonesia": ["English", "العربية" atau "" = tetap Indonesia]
 export const KAMUS2 = {
+"Teks Arab (opsional)": ["Arabic text (optional)", "النص العربي (اختياري)"],
+"Judul / arti (opsional)": ["Title / meaning (optional)", "العنوان / المعنى (اختياري)"],
+"Tautan (opsional)": ["Link (optional)", "رابط (اختياري)"],
+"Tulisan tombol": ["Button text", "نص الزر"],
 "Tampilan Beranda": ["Home Display", "عرض الرئيسية"],
 "Tampilan bawaan": ["Default display", "العرض الافتراضي"],
 "Mulai atur sendiri": ["Start customizing", "ابدأ التخصيص"],
