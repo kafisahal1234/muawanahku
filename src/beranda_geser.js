@@ -38,14 +38,13 @@ export function SlideView({ s }) {
   const foto = fotoSlide(s.foto), ada = !!(s.kecil || s.arab || s.judul || s.ket), link = linkAman(s.link) ? s.link.trim() : "";
   if (s.arab) pasangHuruf();
   const kls = "hg-s hg-" + s.tipe + (s.tipe === "poster" && s.mode === "pas" ? " pas" : "") + (ada ? " ada" : "");
-  const buka = e => { e.stopPropagation(); window.open(link, "_blank", "noopener"); };
-  const tombol = cls => link ? html`<button type="button" class=${cls} onClick=${buka}>${(s.tombol || "").trim() || "Selengkapnya"}<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>` : null;
+  const buka = () => { if (link) window.open(link, "_blank", "noopener"); };
   const pas = s.tipe === "poster" && s.mode === "pas"; // poster utuh: selalu tampil penuh di atas kartu sholat (tidak tertutup), sisi kiri-kanan diisi hijau
-  return html`<div class=${kls} style=${foto && !pas ? `background-image:url(${foto})` : ""}>
+  return html`<div class=${kls + (link ? " hg-link" : "")} role=${link ? "link" : null} aria-label=${link ? (s.judul || "Buka tautan") : null} onClick=${link ? buka : null} style=${foto && !pas ? `background-image:url(${foto})` : ""}>
     ${pas && foto ? html`<i class="hg-pas" style=${`background-image:url(${foto})`}></i>` : null}
     ${s.tipe === "polos" ? html`<i class="hg-ring a"></i><i class="hg-ring b"></i>` : null}
     <div class="hg-ov"></div>
-    ${ada ? html`<div class="hg-tx">${s.kecil ? html`<small>${s.kecil}</small>` : null}${s.arab ? html`<p class="hg-ar" dir="rtl" lang="ar" style=${`font-size:${ukuranArab(s.arab)}px`}>${s.arab}</p>` : null}${s.judul ? html`<b style=${`font-size:${ukuranJudul(s.judul, !!s.arab)}px`}>${String(s.judul).replace(/Al-/g, "Al\u2011")}</b>` : null}${s.ket ? html`<em>${s.ket}</em>` : null}${tombol("hg-go")}</div>` : tombol("hg-go sendiri")}
+    ${ada ? html`<div class="hg-tx">${s.kecil ? html`<small>${s.kecil}</small>` : null}${s.arab ? html`<p class="hg-ar" dir="rtl" lang="ar" style=${`font-size:${ukuranArab(s.arab)}px`}>${s.arab}</p>` : null}${s.judul ? html`<b style=${`font-size:${ukuranJudul(s.judul, !!s.arab)}px`}>${String(s.judul).replace(/Al-/g, "Al\u2011")}</b>` : null}${s.ket ? html`<em>${s.ket}</em>` : null}</div>` : null}
   </div>`;
 }
 
