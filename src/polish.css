@@ -2381,3 +2381,11 @@ html[data-tema=gelap] .ba-kartu{background:#1c2420}
 .hg-tx .hg-go{position:static;align-self:flex-start;margin-top:8px;text-shadow:none}
 .hg-go.sendiri{bottom:136px}
 .ba-prev .hg-tx{bottom:60px}.ba-prev .hg-go.sendiri{bottom:60px}
+
+/* v5.79 kepala Beranda diam (latar geser + salam + kartu sholat); isi menggulir di baliknya, tanpa berkedip */
+.ht-pin{position:sticky;top:0;z-index:30;background:var(--bg);padding-bottom:12px;isolation:isolate}
+.ht-pin:after{content:"";position:absolute;left:0;right:0;top:100%;height:16px;background:linear-gradient(var(--bg),rgba(243,246,244,0));pointer-events:none}
+html[data-tema=gelap] .ht-pin:after{background:linear-gradient(var(--bg),transparent)}
+.ht-pin .ht .ht-row.ht-tetap{position:absolute;top:0;left:0;right:0;width:auto;max-width:none;transform:none;background:transparent!important;box-shadow:none!important;transition:none}
+.ht-pin .hc.hc-setengah{margin-bottom:0}
+@media (max-height:720px){.ht-pin .ht.ht-geser.ht-setengah{padding-bottom:222px!important}.ht-pin .hg-tx{bottom:126px}.ht-pin .hg-dots{bottom:106px}}
