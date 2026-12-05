@@ -2389,3 +2389,9 @@ html[data-tema=gelap] .ht-pin:after{background:linear-gradient(var(--bg),transpa
 .ht-pin .ht .ht-row.ht-tetap{position:absolute;top:0;left:0;right:0;width:auto;max-width:none;transform:none;background:transparent!important;box-shadow:none!important;transition:none}
 .ht-pin .hc.hc-setengah{margin-bottom:0}
 @media (max-height:720px){.ht-pin .ht.ht-geser.ht-setengah{padding-bottom:222px!important}.ht-pin .hg-tx{bottom:126px}.ht-pin .hg-dots{bottom:106px}}
+
+/* v5.80 poster "Pas lebar": utuh di ruang di atas kartu sholat (HP pendek/lebar tidak terpotong); tombol tautan di pojok kiri bawah poster */
+.hg-poster.pas{background-image:none}
+.hg-pas{position:absolute;left:0;right:0;top:0;bottom:100px;background:center top/contain no-repeat}
+.hg-go.sendiri{bottom:110px;left:16px}
+.ba-prev .hg-pas{bottom:40px}.ba-prev .hg-go.sendiri{bottom:48px}
