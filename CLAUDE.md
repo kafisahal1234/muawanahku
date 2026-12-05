@@ -206,6 +206,8 @@ Preact + htm, dibundel esbuild; CSS = `theme.css + skin.css + dark.css + dark_ma
 
 **v5.80** Poster "Pas lebar" di kepala Beranda digambar di `.hg-pas` (ruang di atas kartu sholat, `contain`, rata atas) → poster 16:9 selalu utuh di HP pendek/lebar (sisi diisi hijau); tombol tautan poster tanpa tulisan (`.hg-go.sendiri`) di pojok kiri bawah poster. Saran desain poster: seperempat atas kosong (salam), pojok kiri bawah kosong (tombol tautan).
 
+**v5.82–5.83** (keputusan pengguna): v5.81 (poster berbingkai di bawah salam, kartu sholat turun) DITOLAK & dibatalkan — posisi kartu sholat tetap seperti v5.80. **Tanpa tombol "Selengkapnya"**: geseran bertautan diketuk langsung untuk membuka tautan. Poster Pas lebar **tanpa bingkai, menyatu**: mulai di bawah status bar (`env(safe-area-inset-top)`), muat di atas kartu sholat (`contain`), tepi kiri-kanan memudar (mask) dan atas/bawah memudar ke hijau. Poster untuk Beranda sebaiknya berlatar hijau di ±30% atas (tertutup salam).
+
 **Gerak & kinerja (v5.2, target 120 Hz)**: animasi hanya `transform`/`opacity` (jangan animasikan width, background-position, box-shadow terus-menerus); lapis gerak ada di blok "v5.2 Gerak halus" di `polish.css` (tekan membal, lembar naik, bilah isi dengan scaleX, `content-visibility` di daftar panjang, hormati `prefers-reduced-motion`). Listener sentuh di dokumen harus pasif; yang perlu `preventDefault` dipasang hanya saat gestur berlangsung (lihat `tarik.js`, `zoom.js`). Hitungan berat disimpan sementara dengan kunci identitas objek data (`L.hafalan`, indeks di `s_khidmah.js`) — `put()` mengganti objek koleksi sehingga cache otomatis basi. Cek dengan CPU diperlambat 4x: tiap pindah layar < 200 ms.
 
 ## Cara kerja dengan pengguna
