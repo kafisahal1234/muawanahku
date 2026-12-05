@@ -24,6 +24,7 @@ import { SURAH } from "./quran_meta.js";
 import { pasangHuruf } from "./quran.js";
 import { LOGO } from "./data.js";
 import { APP_LOGO } from "./logo_app.js";
+import { HeroGeser } from "./beranda_geser.js";
 import { temaSaatIni, setTema, BAHASA, bahasa, setBahasa, UKURAN, ukuranSaatIni, setUkuran } from "./i18n.js";
 import { aiAda } from "./ai.js";
 import { PRIVASI_HTML } from "./privasi_isi.js";
@@ -130,7 +131,7 @@ function tilesFor(st) {
   if (r.includes("wadir_tahfidz")) { add("sliders", "Pengelolaan Tahfidz", "emerald", () => nav.go("pengelolaan")); add("award", "Rapor", "gold", () => nav.go("raporList")); }
   if (r.includes("wadir_kurikulum")) add("calendar", "Kurikulum", "orange", () => nav.go("kurikulum"));
   if (r.includes("wadir_kesantrian")) add("shield", "Kesantrian", "coral", () => nav.go("kesantrian"), L.izinAktif().filter(i => L.pondokOfSantri(L.santriById(i.santri)) === st.pondok).length || null);
-  if (r.includes("admin")) { add("grid", "Data Master", "slate", () => nav.go("dataMaster")); add("users", "Daftar Akun", "teal", () => nav.go("daftarAkun")); }
+  if (r.includes("admin")) { add("grid", "Data Master", "slate", () => nav.go("dataMaster")); add("users", "Daftar Akun", "teal", () => nav.go("daftarAkun")); add("image", "Tampilan Beranda", "purple", () => nav.go("berandaAtur")); }
   if (r.includes("guru_tahfidz") && hq) {
     const belum = L.adaHalaqah() && !L.khususManzil() ? L.santriHalaqah(hq.id).filter(s => !L.kunci(s).sudah).length : 0;
     add("bookopen", r.includes("mudir") || r.includes("wadir_tahfidz") ? "Halaqah Saya" : "Tahfidz", "emerald", () => nav.go("tahfidz"), belum || null);
@@ -222,11 +223,10 @@ function HomeTop({ nama, sub, bell, foto, children, cls, tglDiKartu }) {
   const [lekat, setLekat] = useState(false);
   useEffect(() => { const f = () => setLekat(window.scrollY > 6); f(); addEventListener("scroll", f, { passive: true }); return () => removeEventListener("scroll", f); }, []);
   // tanggal & sesi diperbarui otomatis oleh jam global di main.js (ganti hari/jam → seluruh tampilan disegarkan)
-  return html`<header class=${"ht" + (tglDiKartu ? " ht-setengah" : "")}><div class="ht-ruang" aria-hidden="true"></div><div class=${"ht-row ht-tetap" + (lekat ? " lekat" : "")}><span class="ht-logo applogo"><img src=${APP_LOGO} alt="Logo MuawanahQu" /></span>
-      <div class="ht-hi"><small>Assalamu'alaikum,</small><b>${nama}</b></div>
-      <button class="ht-btn ab-btn" aria-label=${bell ? `Notifikasi, ${bell} baru` : "Notifikasi"} onClick=${() => nav.go("kotakNotif")}><${Icon} n="bell" s=${23} w=${2.2} />${bell ? html`<b>${bell}</b>` : null}</button>
-
-      <button class="ht-foto" aria-label="Akun saya" onClick=${() => nav.setTab("akun")}><${FotoAv} src=${foto} nama=${nama} size=${42} /></button></div>
+  // v5.77: latar kepala = geseran foto pondok / poster / hadits (Admin → Tampilan Beranda); foto profil dihapus dari baris atas (ada di tab Akun)
+  return html`<header class=${"ht ht-geser" + (tglDiKartu ? " ht-setengah" : "")}><${HeroGeser} /><div class="ht-ruang" aria-hidden="true"></div><div class=${"ht-row ht-tetap" + (lekat ? " lekat" : "")}><span class="ht-logo applogo"><img src=${APP_LOGO} alt="Logo MuawanahQu" /></span>
+      <div class="ht-hi"><small>Assalamu'alaikum</small><b>${nama}</b></div>
+      <button class="ht-btn ab-btn" aria-label=${bell ? `Notifikasi, ${bell} baru` : "Notifikasi"} onClick=${() => nav.go("kotakNotif")}><${Icon} n="bell" s=${23} w=${2.2} />${bell ? html`<b>${bell}</b>` : null}</button></div>
       ${sub ? html`<div class="ht-sub">${sub}</div>` : null}
       ${tglDiKartu ? null : html`<${TglHeader} />`}
       ${tglDiKartu ? null : html`<section class=${"hc hc-dalam" + (cls ? " " + cls : "")}>${children}</section>`}</header>

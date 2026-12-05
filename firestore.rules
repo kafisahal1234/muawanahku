@@ -149,6 +149,21 @@ service cloud.firestore {
       allow update: if false;
       allow delete: if admin();
     }
+    // v5.77 slide kepala Beranda (foto pondok / poster / hadits): dibaca semua akun masuk, diatur Admin
+    match /mk_slide/{id} {
+      allow read: if masuk();
+      allow create, update: if admin() && request.resource.data.keys().hasOnly(['urut', 'tipe', 'kecil', 'judul', 'ket', 'foto', 'mode', 'mulai', 'akhir', 'aktif', 'oleh', 'ts'])
+        && request.resource.data.oleh == sesi().sid && request.resource.data.urut is int && request.resource.data.aktif is bool
+        && request.resource.data.tipe in ['foto', 'poster', 'polos']
+        && request.resource.data.kecil is string && request.resource.data.kecil.size() <= 60
+        && request.resource.data.judul is string && request.resource.data.judul.size() <= 120
+        && request.resource.data.ket is string && request.resource.data.ket.size() <= 120
+        && request.resource.data.mode in ['pas', 'potong'] && request.resource.data.mulai is string && request.resource.data.mulai.size() <= 10
+        && request.resource.data.akhir is string && request.resource.data.akhir.size() <= 10
+        && request.resource.data.foto is string && (request.resource.data.foto == '' || request.resource.data.foto == 'bawaan:gedung'
+          || (request.resource.data.foto.matches('data:image/jpeg;base64,.*') && request.resource.data.foto.size() <= 600000));
+      allow delete: if admin();
+    }
     // v5.48 pengajuan izin dari wali: wali membuat/membatalkan (saat menunggu) untuk ananda sendiri; staf menjawab
     match /mk_izinAju/{id} {
       allow read: if staf() || (wali() && resource.data.santri == santriWali());
@@ -226,8 +241,8 @@ service cloud.firestore {
     // Semua data pondok lainnya: dibaca yang sudah masuk, diubah hanya oleh staf
     // (koleksi khusus di atas dikecualikan agar aturannya tidak dilonggarkan oleh blok umum ini)
     match /{col}/{id} {
-      allow read: if !(col in ['mk_sesi', 'mk_akun', 'mk_kodeWali', 'mk_hapusAkun', 'mk_pushToken', 'mk_notifLog', 'mk_kotak', 'mk_ujiNotif', 'mk_umpanAI', 'mk_kabarReaksi', 'mk_kabarKomen', 'mk_kabarAksi', 'mk_album', 'mk_albumFoto', 'mk_izinAju', 'mk_sorotan', 'mk_alumni', 'mk_story', 'mk_storyLihat', 'mk_komenSuka', 'mk_dm']) && masuk();
-      allow write: if !(col in ['mk_sesi', 'mk_akun', 'mk_kodeWali', 'mk_hapusAkun', 'mk_staffEdit', 'mk_santriEdit', 'mk_profil', 'mk_log', 'mk_pushToken', 'mk_notifLog', 'mk_kotak', 'mk_ujiNotif', 'mk_umpanAI', 'mk_kabarReaksi', 'mk_kabarKomen', 'mk_kabarAksi', 'mk_album', 'mk_albumFoto', 'mk_izinAju', 'mk_sorotan', 'mk_alumni', 'mk_story', 'mk_storyLihat', 'mk_komenSuka', 'mk_dm']) && staf();
+      allow read: if !(col in ['mk_sesi', 'mk_akun', 'mk_kodeWali', 'mk_hapusAkun', 'mk_pushToken', 'mk_notifLog', 'mk_kotak', 'mk_ujiNotif', 'mk_umpanAI', 'mk_kabarReaksi', 'mk_kabarKomen', 'mk_kabarAksi', 'mk_album', 'mk_albumFoto', 'mk_izinAju', 'mk_sorotan', 'mk_slide', 'mk_alumni', 'mk_story', 'mk_storyLihat', 'mk_komenSuka', 'mk_dm']) && masuk();
+      allow write: if !(col in ['mk_sesi', 'mk_akun', 'mk_kodeWali', 'mk_hapusAkun', 'mk_staffEdit', 'mk_santriEdit', 'mk_profil', 'mk_log', 'mk_pushToken', 'mk_notifLog', 'mk_kotak', 'mk_ujiNotif', 'mk_umpanAI', 'mk_kabarReaksi', 'mk_kabarKomen', 'mk_kabarAksi', 'mk_album', 'mk_albumFoto', 'mk_izinAju', 'mk_sorotan', 'mk_slide', 'mk_alumni', 'mk_story', 'mk_storyLihat', 'mk_komenSuka', 'mk_dm']) && staf();
     }
   }
 }
