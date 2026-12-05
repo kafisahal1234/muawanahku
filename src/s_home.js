@@ -480,7 +480,7 @@ export function WaliBeranda() {
   const s = L.santriById(nav.user.id), a = L.asramaAman(s.asrama), h = L.hafalan(s), c = L.capaianJuz(s);
   // v5.28: waktu sholat jadi kartu utama (menyatu dengan kepala hijau), lalu "Ananda hari ini", kartu hafalan, bulan ini.
   // Laporan berkala tidak ditampilkan untuk wali (keputusan pengguna); wali melihat rekap di Ananda.
-  return html`<${HomeTop} tglDiKartu=${true} nama=${"Ayah/Bunda " + (s.panggilan || s.nama.split(" ")[0])} sub=${`${s.nama} · Kelas ${s.kelas} · Asrama ${a.nama}`} bell=${(mulaiKotak(), kotakBelum() || newPeng())} foto=${fotoUser(nav.user)}>
+  return html`<${HomeTop} tglDiKartu=${true} nama=${"Ayah/Bunda " + (s.panggilan || s.nama.split(" ")[0])} bell=${(mulaiKotak(), kotakBelum() || newPeng())} foto=${fotoUser(nav.user)}>
       <${KartuSholat} /></${HomeTop}>
     <div class="wrap wl-wrap">
       <div class="pintas" role="group" aria-label="Pintasan">${PINTAS_WALI().map(([ic, lb, w, go]) => html`<button type="button" class="pintas-b" onClick=${go}><span class="pintas-ic" style=${`background:${WARNA[w][2]}`}><${Ikon} n=${ic} warna=${w} s=${30} /></span><span>${lb}</span></button>`)}</div>

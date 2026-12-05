@@ -136,6 +136,9 @@ await cek("admin buat slide", assertSucceeds(setDoc(doc(ad, "mk_slide/sl1"), sli
 await cek("admin ubah slide", assertSucceeds(setDoc(doc(ad, "mk_slide/sl1"), { ...slide, judul: "Baru", foto: "data:image/jpeg;base64,AAAA" })));
 await cek("slide foto bukan jpeg ditolak", assertFails(setDoc(doc(ad, "mk_slide/sl3"), { ...slide, foto: "data:text/html;base64,AAAA" })));
 await cek("slide judul terlalu panjang ditolak", assertFails(setDoc(doc(ad, "mk_slide/sl4"), { ...slide, judul: "x".repeat(121) })));
+await cek("slide arab + tautan https", assertSucceeds(setDoc(doc(ad, "mk_slide/sl7"), { ...slide, arab: "خَيْرُكُمْ", link: "https://muawanahqu.com/daftar", tombol: "Daftar sekarang" })));
+await cek("slide tautan bukan https ditolak", assertFails(setDoc(doc(ad, "mk_slide/sl8"), { ...slide, link: "javascript:alert(1)" })));
+await cek("slide tombol terlalu panjang ditolak", assertFails(setDoc(doc(ad, "mk_slide/sl9"), { ...slide, link: "https://a.b", tombol: "x".repeat(25) })));
 await cek("slide kolom asing ditolak", assertFails(setDoc(doc(ad, "mk_slide/sl5"), { ...slide, jahat: 1 })));
 await cek("ustadz buat slide ditolak", assertFails(setDoc(doc(st9, "mk_slide/sl2"), { ...slide, oleh: "kaafi" })));
 await cek("ustadz hapus slide ditolak", assertFails(deleteDoc(doc(st9, "mk_slide/sl1"))));

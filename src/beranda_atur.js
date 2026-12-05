@@ -4,7 +4,7 @@ import { html, nav, useApp, Icon, SubHeader, Card, Empty, Btn, Sheet, Field, Seg
 import { put, del, toast, uid } from "./store.js";
 import * as L from "./logic.js";
 import { me } from "./common.js";
-import { SLIDE_BAWAAN, SlideView, slideDb, statusSlide, fotoSlide } from "./beranda_geser.js";
+import { SLIDE_BAWAAN, SlideView, slideDb, statusSlide, fotoSlide, MAKS_SLIDE, linkAman } from "./beranda_geser.js";
 import { APP_LOGO } from "./logo_app.js";
 
 const TIPE = [["foto", "Foto pondok"], ["poster", "Poster"], ["polos", "Tulisan saja"]];
@@ -46,11 +46,11 @@ export function BerandaAtur() {
   return html`<${SubHeader} title="Tampilan Beranda" sub=${kosong ? "Tampilan bawaan" : `${db.length} geseran`} />
     <div class="wrap">
       <${Card}><p class="small" style="margin:0">Latar hijau di Beranda semua akun bisa digeser kiri-kanan. Geseran pertama biasanya foto pondok, berikutnya poster pengumuman atau hadits. Poster dibuat di luar aplikasi lalu diunggah di sini.</p></${Card}>
-      ${adm ? html`<div class="btn-row mt8 mb8">${kosong ? html`<${Btn} icon="edit" onClick=${mulai}>Mulai atur sendiri</${Btn}>` : html`<${Btn} icon="plus" onClick=${() => setForm({ tipe: "poster", kecil: "", judul: "", ket: "", foto: "", mode: "pas", mulai: "", akhir: "", aktif: true, urut: (db.length ? db[db.length - 1].urut : 0) + 1 })}>Tambah geseran</${Btn}>`}</div>` : html`<p class="small">Hanya Admin yang bisa mengubah.</p>`}
+      ${adm ? html`<div class="btn-row mt8 mb8">${kosong ? html`<${Btn} icon="edit" onClick=${mulai}>Mulai atur sendiri</${Btn}>` : db.length >= MAKS_SLIDE ? html`<p class="small" style="margin:0 2px">Sudah ${MAKS_SLIDE} geseran (batas). Hapus atau ubah salah satu untuk menggantinya.</p>` : html`<${Btn} icon="plus" onClick=${() => setForm({ tipe: "poster", kecil: "", arab: "", judul: "", ket: "", link: "", tombol: "", foto: "", mode: "pas", mulai: "", akhir: "", aktif: true, urut: (db.length ? db[db.length - 1].urut : 0) + 1 })}>Tambah geseran (${db.length}/${MAKS_SLIDE})</${Btn}>`}</div>` : html`<p class="small">Hanya Admin yang bisa mengubah.</p>`}
       ${kosong ? html`<p class="small" style="margin:4px 2px 8px">Saat ini memakai tampilan bawaan (foto pondok dan hadits). Tekan Mulai atur sendiri untuk mengubahnya.</p>` : null}
       <div class="ba-list">${daftar.map((s, n) => { const st = statusSlide(s), foto = fotoSlide(s.foto); return html`<${Card} key=${s.id}>
         <div class="ba-row"><span class="ba-th" style=${foto ? `background-image:url(${foto})` : ""}>${foto ? "" : html`<b style="font-size:20px">Aa</b>`}</span>
-          <div class="ba-tx"><b>${s.judul || s.kecil || NAMA_TIPE[s.tipe]}</b><small>${NAMA_TIPE[s.tipe]}${s.mulai || s.akhir ? ` · ${s.mulai ? L.fmtTgl(s.mulai, false) : "…"} – ${s.akhir ? L.fmtTgl(s.akhir, false) : "…"}` : ""}</small>
+          <div class="ba-tx"><b>${s.judul || s.kecil || NAMA_TIPE[s.tipe]}</b><small>${NAMA_TIPE[s.tipe]}${linkAman(s.link) ? " · ada tautan" : ""}${s.mulai || s.akhir ? ` · ${s.mulai ? L.fmtTgl(s.mulai, false) : "…"} – ${s.akhir ? L.fmtTgl(s.akhir, false) : "…"}` : ""}</small>
             <i class=${"ba-st " + st}>${KET_STATUS[st]}</i></div></div>
         ${adm && !kosong ? html`<div class="ba-aksi"><button type="button" class="icon-btn" aria-label="Naikkan" disabled=${n === 0} onClick=${() => geser(s, -1)}><${Icon} n="up" s=${18} /></button>
           <button type="button" class="icon-btn" aria-label="Turunkan" disabled=${n === daftar.length - 1} onClick=${() => geser(s, 1)}><${Icon} n="down" s=${18} /></button>
@@ -80,9 +80,10 @@ function FormSlide({ f0, sid, onClose, onHapus }) {
   };
   const simpan = async () => {
     if (f.tipe !== "polos" && !f.foto) return toast("Pilih gambar dulu.", "err");
-    if (f.tipe === "polos" && !(f.kecil || f.judul || f.ket)) return toast("Isi tulisan dulu.", "err");
+    if (f.tipe === "polos" && !(f.kecil || f.arab || f.judul || f.ket)) return toast("Isi tulisan dulu.", "err");
+    if ((f.link || "").trim() && !linkAman(f.link)) return toast("Tautan harus diawali https://", "err");
     if (f.mulai && f.akhir && f.akhir < f.mulai) return toast("Tanggal akhir sebelum tanggal mulai.", "err");
-    const d = { urut: f.urut || 1, tipe: f.tipe, kecil: (f.kecil || "").trim(), judul: (f.judul || "").trim(), ket: (f.ket || "").trim(), foto: f.tipe === "polos" ? "" : f.foto, mode: f.mode === "potong" ? "potong" : "pas", mulai: f.mulai || "", akhir: f.akhir || "", aktif: !!f.aktif, oleh: sid, ts: Date.now() };
+    const d = { urut: f.urut || 1, tipe: f.tipe, kecil: (f.kecil || "").trim(), arab: (f.arab || "").trim(), link: (f.link || "").trim(), tombol: (f.tombol || "").trim(), judul: (f.judul || "").trim(), ket: (f.ket || "").trim(), foto: f.tipe === "polos" ? "" : f.foto, mode: f.mode === "potong" ? "potong" : "pas", mulai: f.mulai || "", akhir: f.akhir || "", aktif: !!f.aktif, oleh: sid, ts: Date.now() };
     if (await put("slide", f.id || uid("sl"), d)) { toast(baru ? "Ditambahkan" : "Disimpan"); onClose(); }
   };
   const ganti = k => { set("tipe", k); if (k === "polos") set("foto", ""); else if (k === "foto" && f.foto === "") set("foto", ""); };
@@ -96,8 +97,11 @@ function FormSlide({ f0, sid, onClose, onHapus }) {
       <label class="btn outline ba-up"><${Icon} n="image" s=${18} /> ${sibuk ? "Memproses…" : f.foto ? "Ganti gambar" : "Pilih gambar"}<input type="file" accept="image/*" hidden onChange=${pilihFoto} /></label></${Field}>`}
     ${f.tipe === "poster" ? html`<${Field} label="Cara menampilkan" hint=${lebarBeda ? "Ukuran poster bukan 16:9. Pilih cara yang paling baik di pratinjau." : ""}><${Seg} items=${[["pas", "Pas lebar"], ["potong", "Potong tengah"]]} value=${f.mode} onChange=${v => set("mode", v)} small /></${Field}>` : null}
     ${inp("kecil", "Baris kecil (opsional)", "Contoh: HR. Bukhari", 60)}
-    ${inp("judul", "Judul (opsional)", "Tulisan utama", 120)}
+    <${Field} label="Teks Arab (opsional)" hint="Tampil di atas judul. Kosongkan bila tidak perlu."><textarea class="in ba-ar" dir="rtl" lang="ar" rows="2" maxlength="300" value=${f.arab || ""} onInput=${e => set("arab", e.target.value)}></textarea></${Field}>
+    ${inp("judul", "Judul / arti (opsional)", "Tulisan utama", 120)}
     ${inp("ket", "Keterangan (opsional)", "Tulisan pendek di bawah judul", 120)}
+    <${Field} label="Tautan (opsional)" hint="Misal formulir pendaftaran. Muncul tombol kecil di bawah tulisan."><input class="in" type="url" inputmode="url" value=${f.link || ""} placeholder="https://…" maxlength="300" onInput=${e => set("link", e.target.value)} /></${Field}>
+    ${(f.link || "").trim() ? inp("tombol", "Tulisan tombol", "Selengkapnya", 24) : null}
     <div class="btn-row"><${Field} label="Mulai tayang"><input class="in" type="date" value=${f.mulai || ""} onInput=${e => set("mulai", e.target.value)} /></${Field}><${Field} label="Berakhir"><input class="in" type="date" value=${f.akhir || ""} onInput=${e => set("akhir", e.target.value)} /></${Field}></div>
     <p class="small" style="margin:0 2px 10px">Tanggal boleh dikosongkan: tayang terus sampai dimatikan.</p>
     <${Btn} icon="check" onClick=${simpan} disabled=${sibuk}>Simpan</${Btn}>${baru ? null : html`<div class="mt8"><${Btn} kind="ghost" icon="trash" onClick=${() => onHapus(f0)}>Hapus geseran</${Btn}></div>`}</${Sheet}>`;

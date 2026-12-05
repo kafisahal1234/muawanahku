@@ -6,11 +6,14 @@ import { html, useApp } from "./ui.js";
 import { all } from "./store.js";
 import * as L from "./logic.js";
 import { HERO_GEDUNG } from "./hero_aset.js";
+import { pasangHuruf } from "./quran.js";
 
 export const SLIDE_BAWAAN = [
-  { id: "bawaan1", urut: 1, tipe: "foto", kecil: "Kampung Qur'an Al Muawanah", judul: "Mencetak Generasi Qur'ani yang Berilmu dan Berakhlak", ket: "", foto: "bawaan:gedung", mode: "potong", mulai: "", akhir: "", aktif: true },
-  { id: "bawaan2", urut: 2, tipe: "polos", kecil: "HR. Bukhari", judul: "Sebaik-baik kalian adalah yang belajar Al-Qur'an dan mengajarkannya", ket: "", foto: "", mode: "potong", mulai: "", akhir: "", aktif: true },
+  { id: "bawaan1", urut: 1, tipe: "foto", kecil: "Kampung Qur'an Al Muawanah", arab: "", judul: "Mencetak Generasi Qur'ani yang Berilmu dan Berakhlak", ket: "", link: "", tombol: "", foto: "bawaan:gedung", mode: "potong", mulai: "", akhir: "", aktif: true },
+  { id: "bawaan2", urut: 2, tipe: "polos", kecil: "", arab: "خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ", judul: "Sebaik-baik kalian adalah yang belajar Al-Qur'an dan mengajarkannya", ket: "HR. Bukhari", link: "", tombol: "", foto: "", mode: "potong", mulai: "", akhir: "", aktif: true },
 ];
+export const MAKS_SLIDE = 5;
+export const linkAman = u => /^https:\/\/[^\s]+$/i.test(String(u || "").trim());
 export const fotoSlide = f => (f === "bawaan:gedung" ? HERO_GEDUNG : f || "");
 
 // status tayang satu slide pada tanggal T: "aktif" | "nonaktif" | "terjadwal" | "berakhir"
@@ -24,19 +27,23 @@ export const slideDb = () => all("slide").slice().sort((a, b) => (a.urut || 0) -
 export function slideTayang() {
   const db = slideDb();
   if (!db.length) return SLIDE_BAWAAN;
-  const l = db.filter(s => statusSlide(s) === "aktif");
+  const l = db.filter(s => statusSlide(s) === "aktif").slice(0, MAKS_SLIDE);
   return l.length ? l : [SLIDE_BAWAAN[0]]; // semua dimatikan/habis masa → tetap foto pondok (kepala tidak kosong)
 }
-const ukuranJudul = t => { const n = String(t || "").length; return n <= 45 ? 19 : n <= 85 ? 17 : 15.5; };
+const ukuranJudul = (t, arab) => { const n = String(t || "").length; return arab ? (n <= 60 ? 15.5 : 14) : n <= 45 ? 19 : n <= 85 ? 17 : 15.5; };
+const ukuranArab = t => { const n = String(t || "").length; return n <= 40 ? 25 : n <= 80 ? 21 : 18; };
 
 // satu slide (dipakai Beranda dan pratinjau Admin)
 export function SlideView({ s }) {
-  const foto = fotoSlide(s.foto), ada = !!(s.kecil || s.judul || s.ket);
+  const foto = fotoSlide(s.foto), ada = !!(s.kecil || s.arab || s.judul || s.ket), link = linkAman(s.link) ? s.link.trim() : "";
+  if (s.arab) pasangHuruf();
   const kls = "hg-s hg-" + s.tipe + (s.tipe === "poster" && s.mode === "pas" ? " pas" : "") + (ada ? " ada" : "");
+  const buka = e => { e.stopPropagation(); window.open(link, "_blank", "noopener"); };
+  const tombol = cls => link ? html`<button type="button" class=${cls} onClick=${buka}>${(s.tombol || "").trim() || "Selengkapnya"}<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>` : null;
   return html`<div class=${kls} style=${foto ? `background-image:url(${foto})` : ""}>
     ${s.tipe === "polos" ? html`<i class="hg-ring a"></i><i class="hg-ring b"></i>` : null}
     <div class="hg-ov"></div>
-    ${ada ? html`<div class="hg-tx">${s.kecil ? html`<small>${s.kecil}</small>` : null}${s.judul ? html`<b style=${`font-size:${ukuranJudul(s.judul)}px`}>${String(s.judul).replace(/Al-/g, "Al\u2011")}</b>` : null}${s.ket ? html`<em>${s.ket}</em>` : null}</div>` : null}
+    ${ada ? html`<div class="hg-tx">${s.kecil ? html`<small>${s.kecil}</small>` : null}${s.arab ? html`<p class="hg-ar" dir="rtl" lang="ar" style=${`font-size:${ukuranArab(s.arab)}px`}>${s.arab}</p>` : null}${s.judul ? html`<b style=${`font-size:${ukuranJudul(s.judul, !!s.arab)}px`}>${String(s.judul).replace(/Al-/g, "Al\u2011")}</b>` : null}${s.ket ? html`<em>${s.ket}</em>` : null}${tombol("hg-go")}</div>` : tombol("hg-go sendiri")}
   </div>`;
 }
 
