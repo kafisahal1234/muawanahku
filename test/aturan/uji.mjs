@@ -130,6 +130,19 @@ await cek("staf ubah alasan ditolak", assertFails(updateDoc(doc(ad, "mk_izinAju/
 await cek("wali batalkan yang sudah disetujui ditolak", assertFails(deleteDoc(doc(wl, "mk_izinAju/aj1"))));
 await cek("wali ajukan lagi", assertSucceeds(setDoc(doc(wl, "mk_izinAju/aj5"), { ...aju, jenis: "Jenguk" })));
 await cek("wali batalkan yang menunggu", assertSucceeds(deleteDoc(doc(wl, "mk_izinAju/aj5"))));
+// v5.77 slide kepala Beranda: hanya Admin mengatur, semua akun masuk membaca
+const slide = { urut: 1, tipe: "foto", kecil: "Kampung Qur'an Al Muawanah", judul: "Mencetak Generasi Qur'ani", ket: "", foto: "bawaan:gedung", mode: "potong", mulai: "", akhir: "", aktif: true, oleh: "admin", ts: 1 };
+await cek("admin buat slide", assertSucceeds(setDoc(doc(ad, "mk_slide/sl1"), slide)));
+await cek("admin ubah slide", assertSucceeds(setDoc(doc(ad, "mk_slide/sl1"), { ...slide, judul: "Baru", foto: "data:image/jpeg;base64,AAAA" })));
+await cek("slide foto bukan jpeg ditolak", assertFails(setDoc(doc(ad, "mk_slide/sl3"), { ...slide, foto: "data:text/html;base64,AAAA" })));
+await cek("slide judul terlalu panjang ditolak", assertFails(setDoc(doc(ad, "mk_slide/sl4"), { ...slide, judul: "x".repeat(121) })));
+await cek("slide kolom asing ditolak", assertFails(setDoc(doc(ad, "mk_slide/sl5"), { ...slide, jahat: 1 })));
+await cek("ustadz buat slide ditolak", assertFails(setDoc(doc(st9, "mk_slide/sl2"), { ...slide, oleh: "kaafi" })));
+await cek("ustadz hapus slide ditolak", assertFails(deleteDoc(doc(st9, "mk_slide/sl1"))));
+await cek("ustadz baca slide", assertSucceeds(getDoc(doc(st9, "mk_slide/sl1"))));
+await cek("wali baca slide", assertSucceeds(getDoc(doc(wl, "mk_slide/sl1"))));
+await cek("wali buat slide ditolak", assertFails(setDoc(doc(wl, "mk_slide/sl6"), { ...slide, oleh: "w_s001" })));
+await cek("admin hapus slide", assertSucceeds(deleteDoc(doc(ad, "mk_slide/sl1"))));
 // v5.46 posting foto/album: hanya Admin
 const fotoJ = "data:image/jpeg;base64,AAAA";
 await cek("admin posting album", assertSucceeds(setDoc(doc(ad, "mk_album/al1"), { oleh: "admin", teks: "Kegiatan pagi", n: 1, ts: 1 })));

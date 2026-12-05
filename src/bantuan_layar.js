@@ -1,5 +1,6 @@
 // v5.48 Bantuan singkat per layar (tombol "?" di kepala layar). Bahasa sederhana, 2–4 poin.
 export const BANTUAN_LAYAR = {
+  berandaAtur: ["Tampilan Beranda", ["Geseran pertama biasanya foto pondok, berikutnya poster atau hadits. Semua akun melihat yang sama.", "Poster dibuat di luar aplikasi (ukuran 16:9, 1080×608), lalu diunggah di sini.", "Isi tanggal mulai dan berakhir bila poster hanya tayang sebentar. Saklar mematikan tanpa menghapus."]],
   absenHalaqah: ["Absen halaqah", ["Semua santri otomatis Hadir. Ketuk S (sakit), I (izin), atau A (alpa) hanya untuk yang tidak hadir.", "Santri yang sedang izin keluar otomatis bertanda I.", "Pilih sesi (Shubuh/Dhuha/Malam) di atas, lalu tekan Simpan.", "Salah isi? Koreksi lewat menu Riwayat."]],
   absenKelas: ["Absen kelas", ["Semua santri otomatis Hadir. Ubah hanya yang tidak hadir, lalu Simpan.", "Jurnal mengajar diisi terpisah di menu Jurnal Mengajar.", "Tanpa sinyal tetap bisa disimpan; terkirim otomatis saat ada sinyal."]],
   setorList: ["Setoran", ["Ketuk nama santri untuk mencatat setoran hari ini.", "Santri yang sudah setor pindah ke bagian Sudah setor.", "Salah isi? Koreksi lewat menu Riwayat."]],
