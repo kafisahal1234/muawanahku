@@ -52,13 +52,14 @@ import * as LP from "./s_laporan.js";
 import * as NT from "./notif.js";
 import { me } from "./common.js";
 import { LOGO } from "./data.js";
-import { APP_LOGO } from "./logo_app.js";
+import { APP_LOGO } from "./aset_url.js";
 import { FotoAv, fotoUser, LEBAR_MQ } from "./common.js";
 import { Ikon, adaIkon, WARNA } from "./ikon.js";
 import { aiAda } from "./ai.js";
 import { LOGO as LOGO2 } from "./data.js";
 import { all } from "./store.js";
-import { terapkanTema, terapkanBahasa, terapkanUkuran } from "./i18n.js";
+import { terapkanTema, terapkanBahasa, terapkanUkuran, bahasa } from "./i18n.js";
+import { ASET_LUAR, urlAset } from "./aset_luar.js";
 
 const SCREENS = {
   tahfidz: T.Tahfidz, absenHalaqah: T.AbsenHalaqah, setorList: T.SetorList, ziyadah: T.Ziyadah, murojaah: T.Murojaah, manzilList: T.ManzilList, manzil: T.Manzil,
@@ -252,7 +253,9 @@ try {
     if (navigator.onLine === false || c.saveData || /(^|-)2g$/.test(c.effectiveType || "")) return;
     // v5.63: juga mushaf Al-Qur'an (teks, letak baris, huruf, terjemah) & Dzikir → bisa dibuka pertama kali walau tanpa sinyal
     const quran = !c.effectiveType || c.effectiveType === "4g" ? ["arab.json", "baris.json", "lpmq.woff2", "terjemah.json"].map(f => "quran/" + f + "?v=" + __ASETV__).concat("dzikir/dzikir.json?v=" + __ASETV__) : [];
-    const jalan = () => ["vendor/pdfkit.js", "vendor/docxkit.js", ...quran].forEach((u, i) => setTimeout(() => fetch(u).catch(() => {}), i * 1500));
+    // v5.93: data poster Kabar, latar rapor & kop surat juga disiapkan (bahasa: hanya bila bukan Indonesia)
+    const luar = ASET_LUAR.filter(n => n !== "kamus" || bahasa() !== "id").map(urlAset);
+    const jalan = () => [...luar, "vendor/pdfkit.js", "vendor/docxkit.js", ...quran].forEach((u, i) => setTimeout(() => fetch(u).catch(() => {}), i * 1500));
     (window.requestIdleCallback || (f => setTimeout(f, 0)))(jalan); }, 25000);
 } catch (e) { }
 terapkanTema(); terapkanUkuran(); terapkanBahasa(); try { pasangTarik(); } catch (e) { } try { pasangZoom(); } catch (e) { } try { pasangHitung(); } catch (e) { }

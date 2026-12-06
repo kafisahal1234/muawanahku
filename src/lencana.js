@@ -3,7 +3,7 @@ import { useState } from "preact/hooks";
 import { html, Icon, Sheet, Btn } from "./ui.js";
 import { all, toast } from "./store.js";
 import * as L from "./logic.js";
-import { APP_LOGO } from "./logo_app.js";
+import { APP_LOGO } from "./aset_url.js";
 
 const JUZ = [[1, "Juz Pertama"], [3, "3 Juz"], [5, "5 Juz"], [10, "10 Juz"], [15, "15 Juz"], [20, "20 Juz"], [30, "Hafidz 30 Juz"]];
 // hari setor berturut-turut (Sabtu & Ahad tidak memutus)

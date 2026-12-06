@@ -6,7 +6,7 @@ import { useState, useEffect, useRef } from "preact/hooks";
 import htm from "htm";
 import { subscribe, onToast } from "./store.js";
 import { LOGO } from "./data.js";
-import { APP_LOGO } from "./logo_app.js";
+import { APP_LOGO } from "./aset_url.js";
 import { Ikon, adaIkon, WARNA } from "./ikon.js";
 export const html = htm.bind(h);
 
