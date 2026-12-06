@@ -2419,3 +2419,64 @@ html[data-tema=gelap] .sapa b{color:#E8F0EA}
 .se-privat{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;height:48px;border-radius:99px;background:rgba(255,255,255,.1);color:rgba(255,255,255,.88);font-size:13px;font-weight:600}
 html[data-tema=gelap] .kpf-privat{background:#1C2A23;color:#B9CCC2}
 .foto-kunci{display:inline-flex;align-items:center;gap:5px;color:var(--mut)}
+
+/* =================== v5.88 Tab bawah gaya WhatsApp (HP & tablet) ===================
+   Kapsul melayang tembus pandang (kaca), 5 tab rata, tab aktif = kapsul hijau lembut.
+   Tidak ada animasi saat pindah tab (tidak berkedip/bergeser); hanya mengecil sedikit saat ditekan (transform). */
+html .bnav.bnav-wa{
+  --wa-h:62px;
+  left:50%!important;right:auto!important;bottom:max(10px,env(safe-area-inset-bottom,0px))!important;transform:translateX(-50%)!important;
+  width:calc(100% - 24px)!important;max-width:456px!important;height:var(--wa-h)!important;min-height:0!important;padding:5px!important;
+  display:grid!important;grid-template-columns:repeat(5,1fr)!important;gap:2px!important;align-items:stretch!important;
+  border-radius:31px!important;border:1px solid rgba(16,60,40,.08)!important;
+  background:rgba(250,252,251,.74)!important;-webkit-backdrop-filter:saturate(180%) blur(22px)!important;backdrop-filter:saturate(180%) blur(22px)!important;
+  box-shadow:0 12px 32px -14px rgba(8,40,25,.35),0 1px 0 rgba(255,255,255,.7) inset!important;overflow:visible!important;contain:layout style;
+}
+html .bnav.bnav-wa:before,html .bnav.bnav-wa:after{display:none!important}
+html .bnav.bnav-wa button,html .bnav.bnav-wa .fab-tab{
+  position:relative!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:2px!important;
+  min-height:0!important;height:100%!important;padding:0!important;margin:0!important;border-radius:26px!important;
+  color:#3F5047!important;font-size:11px!important;font-weight:600!important;letter-spacing:0!important;background:transparent!important;
+  transition:transform .12s ease!important;-webkit-tap-highlight-color:transparent;
+}
+html .bnav.bnav-wa button:active{transform:scale(.95)!important}
+html .bnav.bnav-wa button.on{background:rgba(14,138,82,.13)!important;color:#0B5D3B!important;font-weight:700!important}
+html .bnav.bnav-wa button i,html .bnav.bnav-wa .fab{
+  position:static!important;width:auto!important;height:26px!important;border-radius:0!important;border:0!important;margin:0!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;background:none!important;box-shadow:none!important;
+  color:inherit!important;transform:none!important;animation:none!important;transition:none!important;
+}
+html .bnav.bnav-wa button em{font-style:normal!important;line-height:1.1!important;color:inherit!important;white-space:nowrap}
+html .bnav.bnav-wa .fab{position:relative!important;top:auto!important;left:auto!important;right:auto!important;bottom:auto!important;width:auto!important;height:26px!important;will-change:auto!important}
+html .bnav.bnav-wa .fab-titik{position:absolute!important;top:-1px!important;right:-5px!important;width:9px!important;height:9px!important;border:2px solid rgba(250,252,251,.95)!important;box-sizing:content-box}
+html .bnav.bnav-wa button:focus-visible{outline:2px solid #0E8A52!important;outline-offset:1px!important}
+.app:not(.sub){padding-bottom:calc(62px + max(10px,env(safe-area-inset-bottom,0px)) + 20px)!important}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){html .bnav.bnav-wa{background:rgba(250,252,251,.97)!important}}
+html[data-tema=gelap] .bnav.bnav-wa{background:rgba(22,30,26,.76)!important;border-color:rgba(255,255,255,.08)!important;box-shadow:0 12px 32px -14px rgba(0,0,0,.7),0 1px 0 rgba(255,255,255,.05) inset!important}
+html[data-tema=gelap] .bnav.bnav-wa button{color:#B7C3BC!important}
+html[data-tema=gelap] .bnav.bnav-wa button.on{background:rgba(120,220,170,.14)!important;color:#A8EDCB!important}
+html[data-tema=gelap] .bnav.bnav-wa .fab-titik{border-color:rgba(22,30,26,.95)!important}
+
+/* =================== v5.88 Tampilan laptop/PC lebih lega & ramah mouse ===================
+   Isi dibatasi ±1180px di tengah (tidak melar di monitor besar); kepala Beranda tidak menempel (ruang isi lebih luas);
+   panel samping memuat SEMUA menu akun; menu Beranda tampil semua dalam grid otomatis. */
+@media (min-width:1024px) and (hover:hover) and (pointer:fine){
+  html .bnav.bnav-wa{display:none!important}
+  .app:not(.sub){padding-bottom:32px!important}
+  .app>.scr{max-width:1180px;margin-left:auto!important;margin-right:auto!important}
+  .ht-pin{position:relative!important;top:auto!important}
+  .ht-pin:after{display:none!important}
+  .tiles{grid-template-columns:repeat(auto-fill,minmax(112px,1fr))!important;gap:20px 8px!important}
+  .tile{cursor:pointer;border-radius:16px;padding:6px 2px;transition:background-color .15s}
+  .tile:hover{background:rgba(14,138,82,.06)}
+  .side-menu{display:flex;flex-direction:column;gap:2px;margin-top:6px;padding-top:12px;border-top:1px solid rgba(255,255,255,.15)}
+  .side-judul{display:block;padding:0 14px 6px;color:#BFDCCB;font-size:12px;font-weight:700}
+  .side-menu button{display:flex;align-items:center;gap:11px;min-height:40px;padding:0 12px;border-radius:11px;color:#E3F2E9;font-weight:600;font-size:14px;text-align:left;width:100%}
+  .side-menu button:hover{background:rgba(255,255,255,.08)}
+  .side-menu button:focus-visible,.side-nav button:focus-visible{outline:2px solid #F2C14E;outline-offset:-2px}
+  .side-ic{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;flex:none}
+  .side-ic svg{width:20px;height:20px}
+  .side-lb{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .side{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.25) transparent}
+}
+@media (min-width:1600px) and (hover:hover) and (pointer:fine){.app>.scr{max-width:1260px}}

@@ -11,7 +11,7 @@ import * as TSH from "./s_tahsin.js";
 import * as WA from "./s_wa.js";
 import * as WL from "./s_wali.js";
 import { kumpulRiwayat, entriRiwayat, KoreksiSheet } from "./s_koreksi.js";
-import { me, FotoAv, FotoLihat, fotoUser, fotoSantri } from "./common.js";
+import { me, FotoAv, FotoLihat, fotoUser, fotoSantri, layarLebar } from "./common.js";
 import { Baris } from "./s_akun.js";
 import { HafalanCard, RiwayatSetoran, KehadiranCard, CatatanCard } from "./s_santri.js";
 import { slotStatus } from "./s_kurikulum.js";
@@ -108,7 +108,7 @@ export function Login() {
 // ---------------- beranda guru ----------------
 const MAPEL_COLOR = { fiqih: "green", it: "blue", bing: "orange", karakter: "purple" };
 const yayasanSaja = st => st.roles.includes("yayasan") && st.roles.every(r => r === "yayasan");
-function tilesFor(st) {
+export function tilesFor(st) {
   const r = st.roles, t = [], add = (icon, label, color, go, badge) => { if (!t.find(x => x.label === label)) t.push({ icon, label, color, go, badge }); };
   const a = L.asramaOf(st.id), hq = L.halaqahOf(st.id);
   add("quranI", "Al-Qur'an", "teal", () => nav.go("quran"));
@@ -148,6 +148,7 @@ function tilesFor(st) {
   if (aiAda()) add("obrolan", "Asisten AI", "purple", () => nav.go("asisten"));
   add("users", "Tim", "teal", () => nav.go("tim"));
   add("award", "Data Alumni", "indigo", () => nav.go("alumni"));
+  if (r.includes("guru_mapel") && (st.ajar || []).length) add("award", "Rapor", "gold", () => nav.go("raporList")); // v5.88: rapor santri kelas yang diajar
   if (r.includes("guru_mapel")) [...new Set(st.ajar.map(([m]) => m))].forEach(m => add("layers", "Mapel " + L.mapelById(m).nama.replace("Pendidikan ", "").replace("Bahasa ", "B. "), MAPEL_COLOR[m], () => nav.go("mapel", { mapel: m })));
   return t;
 }
@@ -293,8 +294,8 @@ export function Beranda() {
     <div class="wrap">
     ${/* v5.71: info tugas terpenting tepat di bawah kartu sholat */ strip ? html`<button class=${"strip strip-v2 " + strip.w} onClick=${strip.go}><span class="strip-ic" style=${`background:${WARNA[strip.w][2]}`}><${Ikon} n=${strip.ic} warna=${strip.w} s=${24} /></span><span class="strip-t"><b>${strip.t}</b><small>${strip.s}</small></span><span class="strip-go">Lihat<${Icon} n="right" s=${15} w=${2.6} /></span></button>` : null}
     <${KartuLaporan} />
-    <${Card} title="Menu" right=${html`<button type="button" class="home-menu-more" onClick=${() => nav.go("semuaMenu")}><${Icon} n="sliders" s=${14} /> Atur${badgeLain ? html`<b class="hm-badge">${badgeLain}</b>` : null}</button>`}><div class="tiles">
-      ${m.utama.map(t => html`<${Tile} icon=${t.icon} label=${t.label} color=${t.color} badge=${t.badge} onClick=${t.go} />`)}</div></${Card}>
+    <${Card} title="Menu" right=${html`<button type="button" class="home-menu-more" onClick=${() => nav.go("semuaMenu")}><${Icon} n="sliders" s=${14} /> Atur${badgeLain && !layarLebar() ? html`<b class="hm-badge">${badgeLain}</b>` : null}</button>`}><div class="tiles">
+      ${(layarLebar() ? m.semua : m.utama).map(t => html`<${Tile} icon=${t.icon} label=${t.label} color=${t.color} badge=${t.badge} onClick=${t.go} />`)}</div></${Card}>
     <${InfoLibur} />
     <${AjakNotif} />
     ${tasks.length > 1 ? html`<${Card} title="Perlu diperhatikan"><div class="list">${tasks.slice(1).map(([t, s, c, go]) => html`<button class="row" onClick=${go}><span class="row-ic" style=${`background:${c === "coral" ? "#FDE7E3" : c === "gold" ? "#FDF0D3" : "#E6EEFC"};color:${c === "coral" ? "#B3261E" : c === "gold" ? "#8A5A00" : "#1F56B5"}`}><${Icon} n="alert" s=${18} /></span>
