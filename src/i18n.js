@@ -1,7 +1,7 @@
 // Tema (terang/gelap) & bahasa (Indonesia/English/العربية) — disimpan di HP ini
 import { HARI, BULAN } from "./kamus.js";
 import { muatAset } from "./aset_luar.js";
-// v5.93: kamus (±290 KB) hanya dimuat bila bahasa bukan Indonesia
+// v5.96: kamus (±290 KB) hanya dimuat bila bahasa bukan Indonesia
 let KAMUS = {};
 const LS = (k, d) => { try { return localStorage.getItem(k) || d; } catch (e) { return d; } };
 const akar = () => document.documentElement;

@@ -1,21 +1,20 @@
-# Security Policy
+# Kebijakan Keamanan
 
-## Supported Versions
+MuawanahQu adalah aplikasi internal Pondok Tahfidz Modern Kampung Qur'an Al Muawanah (Metro, Lampung).
 
-Use this section to tell people about which versions of your project are
-currently being supported with security updates.
+## Melaporkan celah keamanan
 
-| Version | Supported          |
-| ------- | ------------------ |
-| 5.1.x   | :white_check_mark: |
-| 5.0.x   | :x:                |
-| 4.0.x   | :white_check_mark: |
-| < 4.0   | :x:                |
+Mohon **jangan** membuka *issue* publik untuk celah keamanan. Laporkan secara pribadi lewat
+[GitHub Security Advisories](https://github.com/kafisahal1234/muawanahku/security/advisories/new)
+di repositori ini. Laporan akan ditanggapi Tim IT Pondok secepatnya (biasanya dalam 7 hari).
 
-## Reporting a Vulnerability
+## Yang tidak boleh ada di repositori ini
 
-Use this section to tell people how to report a vulnerability.
+Repositori ini **publik**. Jangan pernah menaruh:
 
-Tell them where to go, how often they can expect to get an update on a
-reported vulnerability, what to expect if the vulnerability is accepted or
-declined, etc.
+- data santri, wali, atau ustadz asli (nama, tanggal lahir, alamat, nomor HP, foto, nilai, catatan pelanggaran);
+- kata sandi, sidik sandi (hash) akun asli, kode akses wali, atau berkas ekspor dari database;
+- kunci rahasia (kunci akun layanan Google/Firebase, token GitHub, kunci VAPID privat).
+
+Pengujian memakai data contoh fiktif di `test/contoh/seed.json`. Konfigurasi web Firebase di `src/cloud.js`
+memang publik menurut desain Firebase; keamanan data dijaga oleh `firestore.rules`.

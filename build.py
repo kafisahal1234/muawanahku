@@ -4,7 +4,7 @@ BUILD = (datetime.datetime.utcnow() + datetime.timedelta(hours=7)).strftime("%d%
 _hv = hashlib.sha1()
 for _f in sorted(glob.glob("aset_quran/*") + glob.glob("aset_dzikir/*")): _hv.update(open(_f, "rb").read())
 ASETV = _hv.hexdigest()[:10]
-# v5.93: data besar (kamus, poster, latar rapor & surat) + logo/foto gedung → berkas terpisah bertanda versi (tools/aset/luar.mjs)
+# v5.96: data besar (kamus, poster, latar rapor & surat) + logo/foto gedung → berkas terpisah bertanda versi (tools/aset/luar.mjs)
 import json as _json
 _l = subprocess.run(["node", "tools/aset/luar.mjs"], capture_output=True, text=True)
 if _l.returncode: print(_l.stderr); sys.exit(1)

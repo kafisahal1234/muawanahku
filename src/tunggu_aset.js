@@ -1,4 +1,4 @@
-// v5.93: pembungkus layar yang butuh data besar (latar rapor, kop surat): tunggu data siap, baru tampilkan layar.
+// v5.96: pembungkus layar yang butuh data besar (latar rapor, kop surat): tunggu data siap, baru tampilkan layar.
 import { html, SubHeader, Btn } from "./ui.js";
 import { useAset } from "./aset_luar.js";
 export function TungguAset({ n, judul, Isi, p }) {

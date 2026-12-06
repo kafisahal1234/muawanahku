@@ -3,7 +3,7 @@
 // Poster yang tampil di layar juga bisa disimpan / dibagikan sebagai gambar PNG (posterPNG).
 import { html } from "./ui.js";
 import { asetSiap, muatAset, useAset } from "./aset_luar.js";
-// v5.93: gambar, huruf & kalimat Arab poster (±290 KB) dimuat saat poster pertama kali tampil (dist/aset/poster.json)
+// v5.96: gambar, huruf & kalimat Arab poster (±290 KB) dimuat saat poster pertama kali tampil (dist/aset/poster.json)
 const PA = () => asetSiap("poster") || { ASET: {}, FONT_CSS: "", ARAB: {} };
 
 let fontPasang = false;

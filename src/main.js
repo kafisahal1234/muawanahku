@@ -253,7 +253,7 @@ try {
     if (navigator.onLine === false || c.saveData || /(^|-)2g$/.test(c.effectiveType || "")) return;
     // v5.63: juga mushaf Al-Qur'an (teks, letak baris, huruf, terjemah) & Dzikir → bisa dibuka pertama kali walau tanpa sinyal
     const quran = !c.effectiveType || c.effectiveType === "4g" ? ["arab.json", "baris.json", "lpmq.woff2", "terjemah.json"].map(f => "quran/" + f + "?v=" + __ASETV__).concat("dzikir/dzikir.json?v=" + __ASETV__) : [];
-    // v5.93: data poster Kabar, latar rapor & kop surat juga disiapkan (bahasa: hanya bila bukan Indonesia)
+    // v5.96: data poster Kabar, latar rapor & kop surat juga disiapkan (bahasa: hanya bila bukan Indonesia)
     const luar = ASET_LUAR.filter(n => n !== "kamus" || bahasa() !== "id").map(urlAset);
     const jalan = () => [...luar, "vendor/pdfkit.js", "vendor/docxkit.js", ...quran].forEach((u, i) => setTimeout(() => fetch(u).catch(() => {}), i * 1500));
     (window.requestIdleCallback || (f => setTimeout(f, 0)))(jalan); }, 25000);

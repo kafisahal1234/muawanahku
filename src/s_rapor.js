@@ -162,7 +162,7 @@ function useWidth() {
   return w;
 }
 
-// v5.93: latar rapor (±150 KB) dimuat saat layar Rapor dibuka
+// v5.96: latar rapor (±150 KB) dimuat saat layar Rapor dibuka
 export const RaporView = p => html`<${TungguAset} n="rapor" judul="Rapor" Isi=${RaporIsi} p=${p} />`;
 function RaporIsi({ sid }) {
   useApp();
