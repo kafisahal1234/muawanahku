@@ -318,7 +318,7 @@ export function StoryBaru() {
   if (!draftFoto) return html`<div class="wrap"><${Empty} t="Pilih foto dulu dari tombol Story Anda." icon="camera" /></div>`;
   return html`<${SE.StoryEditor} awal=${draftFoto} onBatal=${() => { draftFoto = null; nav.back(); }} onSelesai=${async (foto, teks, untuk, santri) => {
     // Blaze: foto diunggah ke Storage (dokumen hanya memuat alamat); gagal/belum aktif → tetap data URL seperti dulu
-    const id = uid("st"), url = await unggahBerkas(`story/${id}.jpg`, foto, "image/jpeg", { oleh: pelaku() });
+    const id = uid("st"), url = await unggahBerkas(`story/${id}.jpg`, foto, "image/jpeg", { oleh: pelaku(), untuk: untuk === "staf" ? "staf" : "semua" });
     const ts = L.kini(), exp = ts + STORY_JAM * 3600e3; if (await put("story", id, { oleh: pelaku(), foto: url || foto, teks, untuk, ts, exp, hapusPada: exp + 3600e3, ...(santri && santri.length ? { santri } : {}) })) { draftFoto = null; toast(untuk === "staf" ? "Story dibagikan untuk ustadz" : "Story dibagikan"); nav.back(); } }} />`;
 }
 // gambar kecil story (± 120 px, JPEG) untuk balasan pesan — story sendiri hilang setelah 24 jam
