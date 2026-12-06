@@ -14,5 +14,5 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 21 }
       - run: pip install -r requirements.txt && npm ci && python3 build.py
-      - run: (cd functions && npm install --no-audit --no-fund) && cd test/aturan && npm install --no-audit --no-fund && npx playwright install --with-deps chromium && npm test && npm run test:storage && npm run test:fungsi && npm run hemat
+      - run: (cd functions && npm install --no-audit --no-fund) && cd test/aturan && npm install --no-audit --no-fund && npm install --no-save --legacy-peer-deps playwright && npx playwright install --with-deps chromium && npm test && npm run test:storage && npm run test:fungsi && npm run hemat
       - run: TZ=Asia/Jakarta node test/titik_hafalan.mjs
