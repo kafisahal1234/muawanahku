@@ -160,7 +160,7 @@ export function dengarSimak(sid) {
   simakUnsub = (S.cloud ? kol.where("santri", "==", sid) : kol).onSnapshot(snap => { const o = {}; snap.docs.forEach(d => { o[d.id] = d.data(); }); S.data.simakRumah = o; emit(); },
     err => { console.warn("Simak di rumah belum bisa dibaca:", err && (err.code || err.message)); simakUnsub = null; simakUntuk = ""; });
 }
-function berhentiDengar() { waliAktif = ""; batasAktif = ""; batasMuat = ""; lamaWaliSetoran = false; S.lama = {}; S.batasSetoran = ""; S.batasData = ""; Object.keys(kolBatas).forEach(c => delete kolBatas[c]); try { simakUnsub && simakUnsub(); } catch (e) { } simakUnsub = null; simakUntuk = ""; try { ajuUnsub && ajuUnsub(); } catch (e) { } ajuUnsub = null; ajuUntuk = ""; try { pesanUnsub && pesanUnsub(); } catch (e) { } pesanUnsub = null; pesanUntuk = ""; unsubs.forEach(f => { try { f(); } catch (e) { } }); unsubs = []; Object.keys(unsubKol).forEach(c => { try { unsubKol[c](); } catch (e) { } delete unsubKol[c]; }); }
+function berhentiDengar() { waliAktif = ""; S.santriKuSiap = ""; batasAktif = ""; batasMuat = ""; lamaWaliSetoran = false; S.lama = {}; S.batasSetoran = ""; S.batasData = ""; Object.keys(kolBatas).forEach(c => delete kolBatas[c]); try { simakUnsub && simakUnsub(); } catch (e) { } simakUnsub = null; simakUntuk = ""; try { ajuUnsub && ajuUnsub(); } catch (e) { } ajuUnsub = null; ajuUntuk = ""; try { pesanUnsub && pesanUnsub(); } catch (e) { } pesanUnsub = null; pesanUntuk = ""; unsubs.forEach(f => { try { f(); } catch (e) { } }); unsubs = []; Object.keys(unsubKol).forEach(c => { try { unsubKol[c](); } catch (e) { } delete unsubKol[c]; }); }
 const TITIK_OK = "mk_titik_ok"; // batas yang titik awal hafalannya sudah ada (diingat agar setoran langsung diunduh terbatas saat dibuka lagi)
 function dengar(jenis) {
   berhentiDengar();
@@ -192,6 +192,7 @@ function dengar(jenis) {
       const o = {};
       snap.docs.forEach(d => { o[d.id] = d.data(); });
       S.data[c] = gabungLama(c, o);
+      if (c === "santriEdit" && sidW) S.santriKuSiap = sidW; // biodata ananda sudah terbaca (sebelum ini akun wali jangan dianggap hilang)
       if (!snap.metadata.fromCache) pending.delete(c);
       if (snap.docs.length) adaIsi = true; belumAda.delete(c); cekCepat();
       if (S.cloud && KOL_KERANGKA.includes(c) && !snap.metadata.fromCache) simpanKerangka();
@@ -240,7 +241,7 @@ export function dengarWali(sid) {
   if (waliAktif) { dengar("wali"); return; } // ganti ananda (jarang): pasang ulang semuanya
   waliAktif = sid;
   // biodata ananda saja (aturan menolak membaca biodata santri lain)
-  { const k = db.collection("mk_santriEdit").doc(sid); if (typeof k.onSnapshot === "function") { const u = k.onSnapshot(snap => { const o = {}; snap.docs.forEach(d => { o[d.id] = d.data(); }); S.data.santriEdit = o; emit(); },
+  { const k = db.collection("mk_santriEdit").doc(sid); if (typeof k.onSnapshot === "function") { const u = k.onSnapshot(snap => { const o = {}; snap.docs.forEach(d => { o[d.id] = d.data(); }); S.data.santriEdit = o; S.santriKuSiap = sid; emit(); },
       err => { console.warn("Biodata ananda belum bisa dibaca:", err && (err.code || err.message)); }); if (typeof u === "function") unsubs.push(u); } }
   Object.keys(SARING_WALI).forEach(c => { const kol = db.collection("mk_" + c); if (typeof kol.where !== "function") return;
     const u = kueriWali(kol, c, sid).onSnapshot(snap => { const o = {}; snap.docs.forEach(d => { o[d.id] = d.data(); }); S.data[c] = o;
