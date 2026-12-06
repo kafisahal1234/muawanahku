@@ -59,12 +59,13 @@ const sejak = now.getTime() - 20 * 60e3, sejakIso = new Date(sejak).toISOString(
 const baruIzin = await ambil("izin", r => r.where("ts", ">=", sejak)), kembali = await ambil("izin", r => r.where("kembaliAktual", ">=", sejakIso));
 cols.izin = { ...cols.izin, ...baruIzin, ...kembali };
 cols.bap = await ambil("bap", r => r.where("ts", ">=", sejak));
-try { cols.izinAju = { ...(await ambil("izinAju", r => r.where("ts", ">=", sejak))), ...(await ambil("izinAju", r => r.where("putusan.ts", ">=", sejak))) }; } catch (e) { cols.izinAju = {}; }
+try { cols.izinAju = { ...(await ambil("izinAju", r => r.where("ts", ">=", sejak))), ...(await ambil("izinAju", r => r.where("putusan.ts", ">=", sejak))) }; } catch (e) { console.warn("Lewati izinAju:", e.code || e.message); cols.izinAju = {}; }
 cols.izinGuru = { ...cols.izinGuru, ...(await ambil("izinGuru", r => r.where("ts", ">=", sejak))) };
 cols.setoran = await ambil("setoran", r => r.where("ts", ">=", sejak));
-try { cols.dm = await ambil("dm", r => r.where("ts", ">=", sejak)); } catch (e) { cols.dm = {}; }
+try { cols.dm = await ambil("dm", r => r.where("ts", ">=", sejak)); } catch (e) { console.warn("Lewati pesan (dm):", e.code || e.message); cols.dm = {}; }
 // v5.63 Kabar Pondok: album, story, komentar, ❤ komentar, Barakallah baru (+ dokumen rujukannya: komentar induk, setoran kabar)
-const coba = async (c, q) => { try { return await ambil(c, q); } catch (e) { return {}; } };
+// galat tetap dicatat di log Actions agar notifikasi yang terlewat bisa ditelusuri (indeks belum dibuat, izin, dll.)
+const coba = async (c, q) => { try { return await ambil(c, q); } catch (e) { console.warn("Lewati " + c + ":", e.code || e.message); return {}; } };
 cols.simakRumah = await coba("simakRumah", r => r.where("ts", ">=", sejak)); cols.album = await coba("album", r => r.where("ts", ">=", sejak)); cols.story = await coba("story", r => r.where("ts", ">=", sejak));
 cols.kabarKomen = await coba("kabarKomen", r => r.where("ts", ">=", sejak)); cols.komenSuka = await coba("komenSuka", r => r.where("ts", ">=", sejak)); cols.kabarReaksi = await coba("kabarReaksi", r => r.where("ts", ">=", sejak));
 { const perlu = new Set([...Object.values(cols.kabarKomen).map(c => c.balas), ...Object.values(cols.komenSuka).map(x => x.komen)].filter(id => id && !cols.kabarKomen[id]));
