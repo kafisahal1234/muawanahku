@@ -5,6 +5,9 @@
   "type": "module",
   "scripts": {
     "test": "firebase emulators:exec --only firestore --project demo-mq \"node uji.mjs\"",
+    "hemat": "firebase emulators:exec --only firestore,auth --project muawanahku-15687 \"node hemat_emu.mjs\"",
+    "test:storage": "cp ../../storage.rules storage.rules.uji && firebase emulators:exec --only firestore,storage --project demo-mq \"node uji_storage.mjs\"",
+    "test:fungsi": "firebase emulators:exec --only firestore --project demo-mq \"node ../../functions/uji_fungsi.mjs\""
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^5.0.2",
