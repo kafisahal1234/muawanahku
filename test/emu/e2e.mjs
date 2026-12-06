@@ -29,7 +29,7 @@ async function buka(akun) {
   const ctx = await br.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" });
   await ctx.addInitScript(() => { self.__MQ_EMU = { auth: "127.0.0.1:9099", fsHost: "127.0.0.1", fsPort: 8085 }; try { localStorage.setItem("mq:panduan-lewati", "1"); } catch (e) { } });
   const pg = await ctx.newPage(), log = []; pg.on("console", m => log.push(m.text())); pg.on("pageerror", e => log.push("PAGEERROR " + e.message));
-  await pg.goto("http://mq.uji:8080/"); await pg.waitForTimeout(6000);
+  await pg.goto("http://localhost:8080/"); await pg.waitForTimeout(6000);
   if (akun === "wali") { await pg.getByText("Wali Santri").first().click(); await pg.fill("input[placeholder=namatanggallahir]", "fulan010112"); }
   else { await pg.fill("input[autocomplete=username]", "kafi"); await pg.fill("input[type=password]", "kafi123"); }
   await pg.locator("button[type=submit]").click(); await pg.waitForTimeout(9000);
