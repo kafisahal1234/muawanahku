@@ -214,11 +214,13 @@ function App() {
     return null;
   }
   if (!u) return html`<div class="app nonav"><${HM.Login} /><${ToastHost} /></div>`;
-  const hilang = (u.kind === "staff" && (!L.staffById(u.id) || L.akunDihapus(L.staffAman(u.id)))) || (u.kind === "wali" && !L.santriById(u.id));
+  // wali (database): biodata ananda baru terbaca sesaat setelah masuk — tunggu dulu, jangan langsung dianggap akun hilang
+  const tungguAnanda = u.kind === "wali" && S.cloud && !L.santriById(u.id) && S.santriKuSiap !== u.id;
+  const hilang = (u.kind === "staff" && (!L.staffById(u.id) || L.akunDihapus(L.staffAman(u.id)))) || (u.kind === "wali" && !L.santriById(u.id) && !tungguAnanda);
   if (hilang && S.ready) { nav.setUser(null); L.keluarAkun(); return null; }
   // v5.65: hanya animasi sambutan asli (Splash) — tetap komponen yang sama saat data selesai dimuat (tidak diputar dua kali)
   const sp = nav.splash ? html`<${Splash} />` : null;
-  if (hilang) return html`<div class="app nonav">${sp}<div class="mq-muat"></div></div>`;
+  if (hilang || tungguAnanda) return html`<div class="app nonav">${sp}<div class="mq-muat"></div></div>`;
   const wali = u.kind === "wali", top = nav.top;
   const tabOk = wali || tabStaf(L.staffAman(u.id)).some(x => x[0] === nav.tab);
   const Screen = top ? SCREENS[top.screen] : (wali ? WALI_TABS : STAFF_TABS)[tabOk ? nav.tab : "home"];
