@@ -9,6 +9,7 @@ import * as L from "./logic.js";
 import { usePeriode } from "./s_rekap.js";
 import { kontakUntukSantri, bukaWaWali } from "./s_wa.js";
 import { FotoAv } from "./common.js";
+import { TombolDataLama } from "./s_santri.js";
 
 // ---------- kata yang mudah dipahami ----------
 export const kata = p => (p == null ? ["Belum ada data", "mut"] : p >= 90 ? ["Sangat baik", "hijau"] : p >= 75 ? ["Baik", "biru"] : p >= 60 ? ["Cukup", "emas"] : ["Perlu perhatian", "merah"]);
@@ -159,7 +160,7 @@ export function LinimasaSetoran({ s }) {
   return html`<section class="wl-card"><header class="wl-h"><div><small>Catatan setoran</small><b>Dari ustadz halaqah</b></div></header>
     ${grup.length ? html`<div class="wl-lini">${grup.map(g => html`<div class="wl-hari"><p>${L.fmtTgl(g.t)}</p>${g.l.map(r => { const t = teksSetoran(r);
         return html`<div class="wl-k"><span class=${"wl-ic " + t.warna}><${Icon} n=${t.ic} s=${18} /></span><span class="wl-kt"><b>${t.judul}</b><small>${t.ket}</small></span></div>`; })}</div>`)}</div>
-      ${rec.length > n ? html`<button type="button" class="wl-more" onClick=${() => setN(n + 25)}>Tampilkan lebih banyak</button>` : null}`
+      ${rec.length > n ? html`<button type="button" class="wl-more" onClick=${() => setN(n + 25)}>Tampilkan lebih banyak</button>` : html`<${TombolDataLama} cls="wl-more" />`}`
       : html`<div class="wl-kosong"><${Empty} t="Belum ada catatan setoran." icon="bookopen" /></div>`}</section>`;
 }
 

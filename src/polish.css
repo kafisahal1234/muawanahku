@@ -2583,3 +2583,9 @@ html{scroll-padding-top:var(--pin-h,0px)}
 .bnav.bnav-wa{contain:layout paint}
 /* v5.92 mode gelap: kotak ikon menu sedikit diredupkan agar tidak menyilaukan di latar gelap */
 html[data-tema=gelap] .tile-ic,html[data-tema=gelap] .pintas-ic{filter:brightness(.84) saturate(.92)}
+
+/* v5.93 hemat kuota tahap 2: tombol "Tampilkan catatan sebelum …" di riwayat setoran */
+.data-lama-w{display:flex;justify-content:center;padding:12px 0 4px}
+.data-lama-w .data-lama{font-size:13px;color:var(--g)}
+.data-lama:disabled{opacity:.6}
+html[data-tema=gelap] .data-lama-w .data-lama{color:#7fd6a6}

@@ -1,5 +1,8 @@
 // Kamus tambahan (v5.0): teks antarmuka hasil pindai kode. "Indonesia": ["English", "العربية" atau "" = tetap Indonesia]
 export const KAMUS2 = {
+"Memuat catatan lama…": ["Loading older records…", "جارٍ تحميل السجلات القديمة…"],
+"Catatan lama belum bisa dimuat. Periksa internet lalu coba lagi.": ["Older records could not be loaded. Check your internet and try again.", "تعذّر تحميل السجلات القديمة. تحقّق من الإنترنت ثم حاول مرة أخرى."],
+"Catatan lama perlu internet untuk dimuat.": ["Older records need internet to load.", "تحميل السجلات القديمة يحتاج إلى الإنترنت."],
 "Teks Arab (opsional)": ["Arabic text (optional)", "النص العربي (اختياري)"],
 "Judul / arti (opsional)": ["Title / meaning (optional)", "العنوان / المعنى (اختياري)"],
 "Tautan (opsional)": ["Link (optional)", "رابط (اختياري)"],
