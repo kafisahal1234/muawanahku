@@ -7,6 +7,16 @@ import { jadwalMenit, LOKASI_PONDOK, WAJIB, fmtMenit } from "../../src/sholat.js
 
 export function isiData(cols) { Object.entries(cols).forEach(([c, v]) => (S.data[c] = v || {})); S.mode = "db"; segarkanTampilan(); }
 export const setelan = () => L.setelan();
+// v5.92 ringkasan umum santri untuk akun wali (mk_santriUmum): tanpa tanggal lahir, HP, alamat, NIS, kode.
+// milad/miladKe hanya diisi pada hari milad (untuk kabar "Milad hari ini").
+const UMUM = ["nama", "panggilan", "kelas", "asrama", "halaqah", "hapus", "awal", "ayah", "jk", "tahsin"];
+export function santriUmum(ed, T) {
+  const out = {};
+  Object.entries(ed || {}).forEach(([id, s]) => { const o = {}; UMUM.forEach(k => { if (s[k] != null && s[k] !== "") o[k] = s[k]; });
+    const lh = s.lahir ? String(s.lahir) : ""; if (lh.length >= 10 && lh.slice(5, 10) === T.slice(5, 10)) { o.milad = T; o.miladKe = Number(T.slice(0, 4)) - Number(lh.slice(0, 4)); }
+    out[id] = o; });
+  return out;
+}
 export const hariIni = () => L.today();
 const menit = j => { const m = String(j || "").match(/(\d{1,2})[.:](\d{2})/); return m ? Number(m[1]) * 60 + Number(m[2]) : null; };
 const sekarang = d => d.getHours() * 60 + d.getMinutes();

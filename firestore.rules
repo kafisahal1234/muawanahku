@@ -60,10 +60,13 @@ service cloud.firestore {
     // Daftar kode akses wali: diisi aplikasi dari akun staf
     match /mk_kodeWali/{kode} {
       allow read, write: if staf();
+      // v5.92 wali hanya boleh membaca kode miliknya sendiri (untuk mengetahui id santrinya)
+      allow get: if wali() && kode == sesi().kode;
     }
     // Biodata & foto: wali hanya untuk santrinya sendiri
     match /mk_santriEdit/{id} {
-      allow read: if masuk();
+      // v5.92: wali hanya membaca data santrinya sendiri (tanggal lahir, HP, alamat santri lain tidak terbuka); santri lain lewat mk_santriUmum
+      allow read: if staf() || (wali() && id == santriWali());
       allow write: if staf();
       // wali: hanya biodata pelengkap; nama, panggilan, NIS, tanggal lahir, No. WA wali, kode & penempatan hanya oleh Admin/staf
       allow update: if wali() && id == santriWali()
@@ -267,17 +270,22 @@ service cloud.firestore {
     match /mk_notifLog/{id} {
       allow read, write: if false;
     }
+    // v5.92 ringkasan santri untuk akun wali (nama, kelas, asrama, halaqah, ayah; tanpa data pribadi) — ditulis server pengirim notifikasi
+    match /mk_santriUmum/{id} {
+      allow read: if masuk();
+      allow write: if false;
+    }
     // Semua data pondok lainnya: dibaca yang sudah masuk, diubah hanya oleh staf
     // (koleksi khusus di atas dikecualikan agar aturannya tidak dilonggarkan oleh blok umum ini)
     match /{col}/{id} {
       // Wali: catatan per santri hanya milik ananda (aplikasi wali memakai kueri tersaring sejak v5.91);
       // catatan kerja staf (log, ceklis musyrif, tanda tangan) tidak untuk wali.
-      allow read: if !(col in ['mk_sesi', 'mk_akun', 'mk_kodeWali', 'mk_hapusAkun', 'mk_pushToken', 'mk_notifLog', 'mk_kotak', 'mk_ujiNotif', 'mk_umpanAI', 'mk_kabarReaksi', 'mk_kabarKomen', 'mk_kabarAksi', 'mk_album', 'mk_albumFoto', 'mk_izinAju', 'mk_sorotan', 'mk_slide', 'mk_alumni', 'mk_story', 'mk_storyLihat', 'mk_komenSuka', 'mk_dm', 'mk_simakRumah', 'mk_log']) && (
+      allow read: if !(col in ['mk_sesi', 'mk_akun', 'mk_kodeWali', 'mk_hapusAkun', 'mk_pushToken', 'mk_notifLog', 'mk_kotak', 'mk_ujiNotif', 'mk_umpanAI', 'mk_kabarReaksi', 'mk_kabarKomen', 'mk_kabarAksi', 'mk_album', 'mk_albumFoto', 'mk_izinAju', 'mk_sorotan', 'mk_slide', 'mk_alumni', 'mk_story', 'mk_storyLihat', 'mk_komenSuka', 'mk_dm', 'mk_simakRumah', 'mk_log', 'mk_santriUmum', 'mk_santriEdit']) && (
         staf()
         || (wali() && !(col in ['mk_mutabaah', 'mk_izin', 'mk_bap', 'mk_raporCatatan', 'mk_nilaiTahfidz', 'mk_tahsin', 'mk_absenHalaqah', 'mk_absenKelas', 'mk_motd', 'mk_khidmah', 'mk_ttd']))
         || (wali() && col in ['mk_mutabaah', 'mk_izin', 'mk_bap', 'mk_raporCatatan', 'mk_nilaiTahfidz', 'mk_tahsin'] && resource.data.santri == santriWali())
         || (wali() && col in ['mk_absenHalaqah', 'mk_absenKelas', 'mk_motd'] && resource.data.status[santriWali()] != null));
-      allow write: if !(col in ['mk_sesi', 'mk_akun', 'mk_kodeWali', 'mk_hapusAkun', 'mk_staffEdit', 'mk_santriEdit', 'mk_profil', 'mk_log', 'mk_pushToken', 'mk_notifLog', 'mk_kotak', 'mk_ujiNotif', 'mk_umpanAI', 'mk_kabarReaksi', 'mk_kabarKomen', 'mk_kabarAksi', 'mk_album', 'mk_albumFoto', 'mk_izinAju', 'mk_sorotan', 'mk_slide', 'mk_alumni', 'mk_story', 'mk_storyLihat', 'mk_komenSuka', 'mk_dm', 'mk_simakRumah']) && staf();
+      allow write: if !(col in ['mk_sesi', 'mk_akun', 'mk_kodeWali', 'mk_hapusAkun', 'mk_staffEdit', 'mk_santriEdit', 'mk_profil', 'mk_log', 'mk_pushToken', 'mk_notifLog', 'mk_kotak', 'mk_ujiNotif', 'mk_umpanAI', 'mk_kabarReaksi', 'mk_kabarKomen', 'mk_kabarAksi', 'mk_album', 'mk_albumFoto', 'mk_izinAju', 'mk_sorotan', 'mk_slide', 'mk_alumni', 'mk_story', 'mk_storyLihat', 'mk_komenSuka', 'mk_dm', 'mk_simakRumah', 'mk_santriUmum']) && staf();
     }
   }
 }
