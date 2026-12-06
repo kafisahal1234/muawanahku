@@ -1,9 +1,9 @@
 // Penyimpanan: db bersama Claude (artifact) → Firebase (bila dikonfigurasi) → localStorage browser.
 import { FIREBASE_CONFIG, connectFirestore, bacaSesi, tulisSesi, hapusSesi } from "./cloud.js";
 export const COLS = ["setoran", "absenHalaqah", "motd", "mutabaah", "izin", "bap", "absenKelas", "nilaiMapel", "nilaiTahfidz",
-  "jadwal", "izinGuru", "pengumuman", "dataAwal", "santriEdit", "target", "akun", "hapusAkun", "raporCatatan", "kalender", "log", "staffEdit", "asramaEdit", "halaqahEdit", "profil", "ttd", "tahsin", "tahsinAwal", "mutLibur", "khidmah", "umpanAI", "kabarReaksi", "kabarKomen", "kabarAksi", "album", "albumFoto", "izinAju", "sorotan", "alumni", "sorotan", "story", "storyLihat", "komenSuka", "slide"];
+  "jadwal", "izinGuru", "pengumuman", "dataAwal", "santriEdit", "target", "akun", "hapusAkun", "raporCatatan", "kalender", "log", "staffEdit", "asramaEdit", "halaqahEdit", "profil", "ttd", "tahsin", "tahsinAwal", "mutLibur", "khidmah", "umpanAI", "kabarReaksi", "kabarKomen", "kabarAksi", "album", "albumFoto", "izinAju", "sorotan", "alumni", "sorotan", "story", "storyLihat", "komenSuka", "slide", "simakRumah"];
 // fitur pelengkap: bila server menolak (rules belum di-Publish), fitur itu saja yang kosong — akun tidak dikeluarkan
-const PELENGKAP = ["slide", "kabarReaksi", "kabarKomen", "kabarAksi", "album", "albumFoto", "izinAju", "sorotan", "alumni", "story", "storyLihat", "komenSuka"];
+const PELENGKAP = ["simakRumah", "slide", "kabarReaksi", "kabarKomen", "kabarAksi", "album", "albumFoto", "izinAju", "sorotan", "alumni", "story", "storyLihat", "komenSuka"];
 const LSKEY = "muawanahku_demo_v1"; // nama lama sengaja dipertahankan (aplikasi kini MuawanahQu) agar data lokal & antrean tidak hilang
 export const S = { ready: false, mode: "local", note: "", data: {}, ver: 0, readonly: false };
 COLS.forEach(c => (S.data[c] = {}));
@@ -84,7 +84,7 @@ function mulaiDb(got, cloud) {
   });
 }
 // koleksi yang hanya boleh dibaca staf (sidik kata sandi, permintaan hapus akun)
-const KHUSUS_STAF = ["akun", "hapusAkun", "umpanAI", "izinAju", "alumni"]; // izinAju: wali memakai kueri tersaring (dengarAju)
+const KHUSUS_STAF = ["akun", "hapusAkun", "umpanAI", "izinAju", "alumni", "simakRumah"]; // izinAju: wali memakai kueri tersaring (dengarAju)
 let unsubs = [];
 // Pesan (DM): kueri tersaring per akun (rules hanya mengizinkan pesan yang memuat akun ini di `anggota`)
 let pesanUnsub = null, pesanUntuk = "";
@@ -105,7 +105,15 @@ export function dengarAju(sid) {
   ajuUnsub = (S.cloud ? kol.where("santri", "==", sid) : kol).onSnapshot(snap => { const o = {}; snap.docs.forEach(d => { o[d.id] = d.data(); }); S.data.izinAju = o; emit(); },
     err => { console.warn("Pengajuan izin belum bisa dibaca:", err && (err.code || err.message)); ajuUnsub = null; ajuUntuk = ""; });
 }
-function berhentiDengar() { try { ajuUnsub && ajuUnsub(); } catch (e) { } ajuUnsub = null; ajuUntuk = ""; try { pesanUnsub && pesanUnsub(); } catch (e) { } pesanUnsub = null; pesanUntuk = ""; unsubs.forEach(f => { try { f(); } catch (e) { } }); unsubs = []; }
+// v5.90 simak hafalan di rumah (wali): kueri tersaring santri — rules menolak kueri tanpa saringan
+let simakUnsub = null, simakUntuk = "";
+export function dengarSimak(sid) {
+  if (S.mode !== "db" || !db || !sid) return; const kol = db.collection("mk_simakRumah"); if (S.cloud && typeof kol.where !== "function") return;
+  if (simakUntuk === sid && simakUnsub) return; try { simakUnsub && simakUnsub(); } catch (e) { } simakUntuk = sid;
+  simakUnsub = (S.cloud ? kol.where("santri", "==", sid) : kol).onSnapshot(snap => { const o = {}; snap.docs.forEach(d => { o[d.id] = d.data(); }); S.data.simakRumah = o; emit(); },
+    err => { console.warn("Simak di rumah belum bisa dibaca:", err && (err.code || err.message)); simakUnsub = null; simakUntuk = ""; });
+}
+function berhentiDengar() { try { simakUnsub && simakUnsub(); } catch (e) { } simakUnsub = null; simakUntuk = ""; try { ajuUnsub && ajuUnsub(); } catch (e) { } ajuUnsub = null; ajuUntuk = ""; try { pesanUnsub && pesanUnsub(); } catch (e) { } pesanUnsub = null; pesanUntuk = ""; unsubs.forEach(f => { try { f(); } catch (e) { } }); unsubs = []; }
 function dengar(jenis) {
   berhentiDengar();
   const cols = jenis === "wali" ? COLS.filter(c => !KHUSUS_STAF.includes(c)) : COLS;

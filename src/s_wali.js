@@ -28,6 +28,7 @@ export function teksSetoran(r) {
     return { ic: "bookopen", warna: "hijau", judul: r.lulus ? "Setor hafalan baru" : "Setor hafalan baru · diulang besok", ket: (b ? `${L.rangeLabel(r.juz, (r.sebelum || 0) + 1, r.sesudah)} · ${L.fmtBaris(b)}` : `Juz ${r.juz}`) + n }; }
   if (r.jenis === "murojaah") return { ic: "repeat", warna: "biru", judul: "Mengulang hafalan (murojaah)", ket: `Juz ${r.juz} · halaman ${r.halDari}${r.halSampai && r.halSampai !== r.halDari ? "–" + r.halSampai : ""}${n}` };
   if (r.jenis === "manzil") return { ic: "layers", warna: "ungu", judul: "Ulangan pekanan (manzil)", ket: `Juz ${r.juz}${n}` };
+  if (r.jenis === "lewatiTasmi") return { ic: "award", warna: "emas", judul: `Juz ${r.juz} selesai dihafal`, ket: "Ujian tasmi' juz ini menyusul; hafalan lanjut ke juz berikutnya" }; // v5.90: dulu tampil kode mentah "lewatiTasmi"
   if (r.jenis === "tasmi") return { ic: "award", warna: "emas", judul: `Ujian tasmi' Juz ${r.juz}`, ket: (r.lulus ? "Alhamdulillah lulus" : "Belum lulus, akan diulang") + n };
   return { ic: "bookopen", warna: "hijau", judul: r.jenis, ket: n };
 }
@@ -53,7 +54,7 @@ export function KabarHariIni({ s }) {
   all("tahsin").filter(r => r.santri === s.id && r.tanggal === tgl && r.jenis === "baca").forEach(r => baris.push({ ic: "bookopen", warna: "hijau", judul: "Belajar membaca (tahsin)", ket: `Iqro' ${r.jilid || ""}${r.dari != null ? ` · halaman ${r.dari}${r.sampai !== r.dari ? "–" + r.sampai : ""}` : ""}` }));
   if (sesi.length && !setor.length && !L.santriIqra(s)) baris.push({ ic: "bookopen", warna: "mut", judul: "Belum ada setoran hafalan hari ini", ket: "Akan tampil di sini begitu ustadz mencatat" });
   // mutaba'ah
-  if (L.hariAktif(tgl, "asrama", L.pondokOfSantri(s))) { const m = get("mutabaah", L.mutKey(s.id, tgl)); baris.push({ ic: "moon", warna: m ? "hijau" : "mut", judul: m ? "Ibadah & adab hari ini sudah dinilai" : "Ibadah & adab hari ini belum dinilai", ket: m ? "Lihat ringkasannya di menu Ananda" : "Wali asrama menilai setiap sore/malam" }); }
+  if (!L.liburMutabaah(tgl, L.pondokOfSantri(s))) { const m = get("mutabaah", L.mutKey(s.id, tgl)); baris.push({ ic: "moon", warna: m ? "hijau" : "mut", judul: m ? "Ibadah & adab hari ini sudah dinilai" : "Ibadah & adab hari ini belum dinilai", ket: m ? "Lihat ringkasannya di menu Ananda" : "Wali asrama menilai setiap sore/malam" }); }
   return html`<section class="wl-card"><header class="wl-h"><div><small>Kabar hari ini</small><b>${hariIni()}</b></div><span class="wl-dot"></span></header>
     <div class="wl-kabar">${baris.map(b => html`<div class="wl-k"><span class=${"wl-ic " + b.warna}><${Icon} n=${b.ic} s=${18} /></span><span class="wl-kt"><b>${b.judul}</b>${b.ket ? html`<small>${b.ket}</small>` : null}</span></div>`)}</div></section>`;
 }
@@ -89,7 +90,7 @@ export function AnandaHariIni({ s }) {
     : { w: hadirK === isiK ? "hijau" : stK.includes("A") ? "merah" : "emas", n: `${hadirK}/${kls.length}`, k: `jam pelajaran dihadiri${isiK < kls.length ? ` · ${kls.length - isiK} belum diabsen` : ""}` };
   // 5) ibadah & adab
   const m = L.hariAktif(tgl, "asrama", L.pondokOfSantri(s)) ? get("mutabaah", L.mutKey(s.id, tgl)) : null;
-  const ibadah = !L.hariAktif(tgl, "asrama", L.pondokOfSantri(s)) ? { w: "mut", n: "Libur", k: "Tidak dinilai hari ini" } : m ? { w: "hijau", n: "Dinilai", k: "Lihat rincian di Ananda" } : { w: "mut", n: "Belum", k: "Dinilai sore/malam" };
+  const ibadah = L.liburMutabaah(tgl, L.pondokOfSantri(s)) ? { w: "mut", n: "Libur", k: "Tidak dinilai hari ini" } : m ? { w: "hijau", n: "Dinilai", k: "Lihat rincian di Ananda" } : { w: "mut", n: "Belum", k: "Dinilai sore/malam" };
   const Kotak = ({ ic, lab, x, go }) => html`<button type="button" class=${"aht-k " + x.w} onClick=${go}><span class="aht-ic"><${Icon} n=${ic} s=${17} /></span><small>${lab}</small><b>${x.n}</b><em>${x.k}</em></button>`;
   return html`<section class="aht" aria-label="Ananda hari ini">
     <header class="aht-h"><b>${nm} hari ini</b><small>${hariIni()}</small></header>
@@ -140,6 +141,15 @@ export function GrafikHafalan({ s }) {
 }
 
 // ---------- RIWAYAT SETORAN (dikelompokkan per hari) ----------
+// v5.90 arti istilah pondok untuk orang tua (dapat dibuka-tutup)
+const ISTILAH = [["Ziyadah", "Setoran hafalan baru kepada ustadz."], ["Murojaah", "Mengulang hafalan lama agar tetap kuat."], ["Manzil", "Mengulang hafalan dalam jumlah besar (mis. satu juz) setiap pekan."],
+  ["Tasmi'", "Ujian membaca satu juz penuh tanpa melihat mushaf di depan penguji."], ["Tahsin", "Belajar memperbaiki bacaan (tajwid & makhraj) sebelum/selama menghafal."],
+  ["Halaqah", "Kelompok kecil santri yang menyetor hafalan kepada satu ustadz."], ["Mutaba'ah", "Catatan ibadah & adab harian santri di asrama."], ["Wali asrama", "Ustadz pengasuh (musyrif) yang mendampingi santri di asrama."],
+  ["Juz & halaman", "1 juz = 20 halaman mushaf. Target hafalan 2 juz tiap semester."]];
+export function Istilah() {
+  return html`<details class="istl"><summary><span class="istl-ic"><${Icon} n="book" s=${18} /></span><span><b>Arti istilah pondok</b><small>Ziyadah, murojaah, tasmi', dan lainnya</small></span><${Icon} n="chev" s=${18} /></summary>
+    <dl>${ISTILAH.map(([k, v]) => html`<div><dt>${k}</dt><dd>${v}</dd></div>`)}</dl></details>`;
+}
 export function LinimasaSetoran({ s }) {
   const [n, setN] = useState(25);
   const rec = [...L.setoranSantri(s.id)].sort((a, b) => (b.tanggal + String(b.ts || 0)).localeCompare(a.tanggal + String(a.ts || 0)));

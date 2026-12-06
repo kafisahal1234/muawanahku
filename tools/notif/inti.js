@@ -126,12 +126,35 @@ export function acara(now = new Date()) {
   const jam3 = Math.floor(now.getTime() / (3 * 3600e3)), jam1 = Math.floor(now.getTime() / 3600e3);
   all("setoran").filter(x => baru(x) && x.jenis === "ziyadah" && x.juz && Number(x.sesudah) >= L.juzLines(x.juz) && Number(x.sebelum) < L.juzLines(x.juz)).forEach(x => { const s = L.santriById(x.santri); if (!s) return;
     tambah(`kabar-juz:${x.id}`, "kabar", SEMUA, `Alhamdulillah! ${s.nama} selesai menghafal Juz ${x.juz}`, `Kelas ${s.kelas}. Ikut doakan dan beri Barakallah di Kabar Pondok.`, { s: "kabar", p: { id: "khatam-" + x.id } }); });
+  // v5.90 Kabar setoran langsung: begitu ustadz mencatat setoran (ziyadah/murojaah/manzil), wali ananda langsung diberi kabar.
+  // Beberapa setoran santri yang sama dalam satu putaran digabung jadi satu notifikasi.
+  { const per = new Map();
+    all("setoran").filter(x => baru(x) && ["ziyadah", "murojaah", "manzil"].includes(x.jenis)).sort((a, b) => (a.ts || 0) - (b.ts || 0)).forEach(x => { const l = per.get(x.santri) || []; l.push(x); per.set(x.santri, l); });
+    per.forEach((l, sid) => { const s = L.santriById(sid); if (!s) return;
+      const teks = l.map(x => { const b = Math.max(0, (Number(x.sesudah) || 0) - (Number(x.sebelum) || 0));
+        if (x.jenis === "ziyadah") return `menyetor hafalan baru ${b ? L.rangeLabel(x.juz, (Number(x.sebelum) || 0) + 1, Number(x.sesudah)) + " (" + L.fmtBaris(b) + ")" : "Juz " + x.juz}${x.lulus ? "" : ", diulang besok"}`;
+        if (x.jenis === "murojaah") return `murojaah Juz ${x.juz} hal. ${x.halDari}${x.halSampai && x.halSampai !== x.halDari ? "–" + x.halSampai : ""}`;
+        return `manzil Juz ${x.juz}`; });
+      const z = l.some(x => x.jenis === "ziyadah" && x.lulus);
+      tambah(`setor:${sid}:${l.map(x => x.id).join(",").slice(0, 120)}`, "harian", [{ jenis: "wali", uid: sid }], z ? `Alhamdulillah, ${panggil(s)} setor hafalan baru` : `${panggil(s)} baru saja setoran`,
+        `Hari ini ${panggil(s)} ${teks.join("; ")}. Ketuk untuk melihat catatan setoran.`, { s: "tab", p: { tab: "hafalan" } }); }); }
   all("album").filter(baru).forEach(a => { const t = String(a.teks || "").trim(), b1 = t.split("\n")[0].slice(0, 80);
     tambah(`kabar-album:${a.id}`, "kabar", SEMUA, `Kabar Pondok: ${b1 || "Foto kegiatan baru"}`, `${a.n > 1 ? a.n + " foto kegiatan" : "Foto kegiatan"} baru dari Kampung Qur'an Al Mu'awanah. Ketuk untuk melihat.`, { s: "kabar", p: { id: "album-" + a.id } }); });
   // story: paling banyak satu notifikasi per pengunggah tiap 3 jam (tidak membanjiri)
   const storyPer = {}; all("story").filter(x => baru(x) && x.oleh && (x.exp || 0) > now.getTime()).forEach(x => { const k = x.oleh + "|" + (x.untuk === "staf" ? "staf" : "semua"); storyPer[k] = (storyPer[k] || 0) + 1; });
   Object.entries(storyPer).forEach(([k, n]) => { const [oleh, untuk] = k.split("|"), nama = namaPelaku(oleh);
     tambah(`kabar-story:${oleh}:${untuk}:${jam3}`, "kabar", (untuk === "staf" ? [{ semua: "staff" }] : SEMUA), `${nama} membagikan story baru`, n > 1 ? `${n} story baru. Lihat sebelum hilang dalam 24 jam.` : "Lihat sebelum hilang dalam 24 jam.", { s: "story", p: { oleh } }); });
+  // v5.90 Momen Ananda: santri ditandai di story (untuk semua) / posting album → wali santri itu diberi kabar
+  [...all("story").filter(x => baru(x) && x.untuk === "semua" && (x.exp || 0) > now.getTime()).map(x => ["story", x]), ...all("album").filter(baru).map(x => ["album", x])].forEach(([j, x]) => {
+    (Array.isArray(x.santri) ? x.santri : []).slice(0, 10).forEach(sid => { const s = L.santriById(sid); if (!s) return;
+      tambah(`momen:${j}:${x.id}:${sid}`, "kabar", [{ jenis: "wali", uid: sid }], `Ada foto ${panggil(s)} hari ini 📸`,
+        j === "story" ? `${namaPelaku(x.oleh)} menandai ${panggil(s)} di story. Lihat sebelum hilang dalam 24 jam.` : `${panggil(s)} ada di foto kegiatan Kabar Pondok. Ketuk untuk melihat.`,
+        j === "story" ? { s: "story", p: { oleh: x.oleh } } : { s: "kabar", p: { id: "album-" + x.id } }); }); });
+  // v5.90 simak hafalan di rumah → guru halaqah & wali asrama santri itu
+  all("simakRumah").filter(baru).forEach(x => { const s = L.santriById(x.santri); if (!s) return;
+    const pen = [...new Set([(L.guruHalaqah(s) || {}).id, (L.asramaAman ? (L.asramaAman(s.asrama) || {}).musyrif : null)].filter(Boolean))].map(uid => ({ jenis: "staff", uid })); if (!pen.length) return;
+    const hs = { lancar: "lancar", ragu: "masih ragu", ulang: "perlu diulang" }[x.hasil] || "";
+    tambah(`simak:${x.id}`, "harian", pen, `Wali ${s.nama} menyimak hafalan di rumah`, `Juz ${x.juz} hal. ${x.dari}${x.sampai !== x.dari ? "–" + x.sampai : ""} · ${hs}${x.catatan ? " · “" + String(x.catatan).slice(0, 80) + "”" : ""}`, { s: "santri", p: { sid: s.id } }); });
   // balasan komentar → pemilik komentar yang dibalas
   all("kabarKomen").filter(c => baru(c) && c.balas).forEach(c => { const induk = get("kabarKomen", c.balas); if (!induk || induk.oleh === c.oleh) return; const ke = akunDari(induk.oleh); if (!ke) return;
     tambah(`kabar-balas:${c.id}`, "kabar", [ke], `${namaPelaku(c.oleh)} membalas komentar Anda`, String(c.teks || "").replace(/\s+/g, " ").slice(0, 140), { s: "kabar", p: { id: c.kabar, komen: true } }); });

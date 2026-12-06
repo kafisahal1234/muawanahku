@@ -116,7 +116,7 @@ function SideNav({ wali }) {
         : HM.tilesFor(L.staffAman(u.id)).filter(t => !ada.has(t.label));
       return menu.length ? html`<div class="side-menu"><small class="side-judul">Semua menu</small>${menu.map(t => { const w = WARNA[t.color] || WARNA.emerald;
         return html`<button type="button" onClick=${t.go}><span class="side-ic" style=${`background:${w[2]}`}>${adaIkon(t.icon) ? html`<${Ikon} n=${t.icon} warna=${t.color} s=${20} />` : html`<${Icon} n=${t.icon} s=${17} c=${w[1]} w=${2.3} />`}</span><span class="side-lb">${t.label}</span>${t.badge ? html`<b class="side-badge">${t.badge > 99 ? "99+" : t.badge}</b>` : null}</button>`; })}</div>` : null; })()}
-    <small class="side-foot">MuawanahQu ${"1.0.0"}</small></aside>`;
+    <small class="side-foot">MuawanahQu ${SY.VERSI}</small></aside>`;
 }
 // v5.61 tanda tanpa sinyal: hanya ikon kecil di pojok (tidak menutupi layar); ketuk = penjelasan singkat
 function TandaLuring({ n }) {

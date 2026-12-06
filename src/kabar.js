@@ -315,8 +315,8 @@ export function StoryBaru() {
   useApp();
   if (!nav.user || nav.user.kind !== "staff") return html`<div class="wrap"><${Empty} t="Story hanya bisa diunggah oleh akun ustadz/staf." icon="lock" /></div>`;
   if (!draftFoto) return html`<div class="wrap"><${Empty} t="Pilih foto dulu dari tombol Story Anda." icon="camera" /></div>`;
-  return html`<${SE.StoryEditor} awal=${draftFoto} onBatal=${() => { draftFoto = null; nav.back(); }} onSelesai=${async (foto, teks, untuk) => {
-    const ts = L.kini(); if (await put("story", uid("st"), { oleh: pelaku(), foto, teks, untuk, ts, exp: ts + STORY_JAM * 3600e3 })) { draftFoto = null; toast(untuk === "staf" ? "Story dibagikan untuk ustadz" : "Story dibagikan"); nav.back(); } }} />`;
+  return html`<${SE.StoryEditor} awal=${draftFoto} onBatal=${() => { draftFoto = null; nav.back(); }} onSelesai=${async (foto, teks, untuk, santri) => {
+    const ts = L.kini(); if (await put("story", uid("st"), { oleh: pelaku(), foto, teks, untuk, ts, exp: ts + STORY_JAM * 3600e3, ...(santri && santri.length ? { santri } : {}) })) { draftFoto = null; toast(untuk === "staf" ? "Story dibagikan untuk ustadz" : "Story dibagikan"); nav.back(); } }} />`;
 }
 // gambar kecil story (± 120 px, JPEG) untuk balasan pesan — story sendiri hilang setelah 24 jam
 function gambarKecil(src) {

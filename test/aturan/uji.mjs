@@ -228,6 +228,17 @@ await cek("staf ubah story ditolak", assertFails(updateDoc(doc(st9, "mk_story/sA
 await cek("wali hapus story ditolak", assertFails(deleteDoc(doc(wl, "mk_story/sA"))));
 await cek("admin hapus story", assertSucceeds(deleteDoc(doc(ad, "mk_story/sB"))));
 await cek("pemilik hapus story", assertSucceeds(deleteDoc(doc(st9, "mk_story/sA"))));
+// v5.90 tandai santri di story & simak hafalan di rumah
+await cek("staf story tandai santri", assertSucceeds(setDoc(doc(st9, "mk_story/sT"), storyBaru("kaafi", "semua", { santri: ["s001"] }))));
+await cek("story tandai >10 santri ditolak", assertFails(setDoc(doc(st9, "mk_story/sT2"), storyBaru("kaafi", "semua", { santri: Array.from({ length: 11 }, (_, i) => "s" + i) }))));
+const simak = { santri: "s001", oleh: "w_s001", tanggal: "2026-12-07", juz: 30, dari: 1, sampai: 3, hasil: "lancar", penyimak: "Ayah", catatan: "", ts: 1 };
+await cek("wali catat simak ananda", assertSucceeds(setDoc(doc(wl, "mk_simakRumah/sr1"), simak)));
+await cek("wali catat simak santri lain ditolak", assertFails(setDoc(doc(wl, "mk_simakRumah/sr2"), { ...simak, santri: "s002", oleh: "w_s002" })));
+await cek("wali kueri simak ananda", assertSucceeds(getDocs(query(collection(wl, "mk_simakRumah"), where("santri", "==", "s001")))));
+await cek("wali kueri semua simak ditolak", assertFails(getDocs(collection(wl, "mk_simakRumah"))));
+await cek("staf tandai simak dilihat", assertSucceeds(updateDoc(doc(st9, "mk_simakRumah/sr1"), { dilihat: { oleh: "kaafi", ts: 2 } })));
+await cek("staf ubah isi simak ditolak", assertFails(updateDoc(doc(st9, "mk_simakRumah/sr1"), { hasil: "ulang" })));
+await cek("staf buat simak ditolak", assertFails(setDoc(doc(st9, "mk_simakRumah/sr3"), simak)));
 await cek("keluar: hapus sesi sendiri", assertSucceeds(deleteDoc(doc(wl, "mk_sesi/wali1"))));
 await cek("setelah keluar, baca ditolak", assertFails(getDocs(collection(wl, "mk_setoran"))));
 console.log(`lulus ${lulus}, gagal ${gagal}`);

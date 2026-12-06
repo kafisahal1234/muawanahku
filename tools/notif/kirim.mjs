@@ -59,14 +59,14 @@ cols.setoran = await ambil("setoran", r => r.where("ts", ">=", sejak));
 try { cols.dm = await ambil("dm", r => r.where("ts", ">=", sejak)); } catch (e) { cols.dm = {}; }
 // v5.63 Kabar Pondok: album, story, komentar, ❤ komentar, Barakallah baru (+ dokumen rujukannya: komentar induk, setoran kabar)
 const coba = async (c, q) => { try { return await ambil(c, q); } catch (e) { return {}; } };
-cols.album = await coba("album", r => r.where("ts", ">=", sejak)); cols.story = await coba("story", r => r.where("ts", ">=", sejak));
+cols.simakRumah = await coba("simakRumah", r => r.where("ts", ">=", sejak)); cols.album = await coba("album", r => r.where("ts", ">=", sejak)); cols.story = await coba("story", r => r.where("ts", ">=", sejak));
 cols.kabarKomen = await coba("kabarKomen", r => r.where("ts", ">=", sejak)); cols.komenSuka = await coba("komenSuka", r => r.where("ts", ">=", sejak)); cols.kabarReaksi = await coba("kabarReaksi", r => r.where("ts", ">=", sejak));
 { const perlu = new Set([...Object.values(cols.kabarKomen).map(c => c.balas), ...Object.values(cols.komenSuka).map(x => x.komen)].filter(id => id && !cols.kabarKomen[id]));
   if (perlu.size) (await db.getAll(...[...perlu].slice(0, 200).map(id => db.collection("mk_kabarKomen").doc(id)))).forEach(d => { if (d.exists) cols.kabarKomen[d.id] = dec(d.data()); });
   const rujuk = new Set([...Object.values(cols.kabarReaksi).map(x => x.kabar), ...Object.values(cols.kabarKomen).map(x => x.kabar)].map(k => (String(k || "").match(/^(?:tasmi|khatam)-(.+)$/) || [])[1]).filter(id => id && !cols.setoran[id]));
   if (rujuk.size) (await db.getAll(...[...rujuk].slice(0, 200).map(id => db.collection("mk_setoran").doc(id)))).forEach(d => { if (d.exists) cols.setoran[d.id] = dec(d.data()); }); }
 const adaKabar = ["album", "story", "kabarKomen", "komenSuka", "kabarReaksi"].some(c => Object.keys(cols[c]).length);
-const adaBaru = Object.keys(baruIzin).length + Object.keys(kembali).length + Object.keys(cols.bap).length + Object.keys(cols.setoran).length + Object.keys(cols.dm).length + Object.keys(cols.izinAju).length > 0 || adaKabar;
+const adaBaru = Object.keys(baruIzin).length + Object.keys(kembali).length + Object.keys(cols.bap).length + Object.keys(cols.setoran).length + Object.keys(cols.dm).length + Object.keys(cols.izinAju).length + Object.keys(cols.simakRumah || {}).length > 0 || adaKabar;
 cols.pengumuman = await ambil("pengumuman", r => r.orderBy("ts", "desc").limit(5));
 const uji = await ambil("ujiNotif");
 I.isiData(cols);
