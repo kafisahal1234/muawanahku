@@ -1,6 +1,6 @@
 import { DATA } from "./data.js";
 import { LIBUR_NASIONAL, SETELAN_DEFAULT } from "./libur.js";
-import { S, all, get, put, subscribe, ONLINE, masukSesi, keluarSesi, perbaruiSesi, dengarUlang } from "./store.js";
+import { S, all, get, put, subscribe, ONLINE, masukSesi, keluarSesi, perbaruiSesi, dengarUlang, sidWaliAktif } from "./store.js";
 import { fbSiap, fbMasuk, salahSandi } from "./cloud.js";
 import { kini, wib, ymdWib, sekarangWib, hijriah, fmtHijriah, fmtMasehi } from "./waktu.js";
 export { kini, wib, sekarangWib, hijriah, fmtHijriah, fmtMasehi };
@@ -157,7 +157,8 @@ export async function loginWali(kode) {
   if (ONLINE()) {
     try { await masukSesi({ jenis: "wali", kode: k }); }
     catch (e) { const m = pesanMasuk(e); return { err: m || "Kode akses tidak dikenal. Periksa nama panggilan dan tanggal lahir santri." }; }
-    const sa = santriList().find(s => kodeAkses(s) === k) || santriList().find(s => normKode(kodeLama(s)) === k);
+    // v5.92 santri ditentukan dari kode yang diverifikasi server (wali hanya bisa membaca data santrinya sendiri)
+    const sw = sidWaliAktif(), sa = (sw && santriList().find(s => s.id === sw)) || santriList().find(s => kodeAkses(s) === k) || santriList().find(s => normKode(kodeLama(s)) === k);
     if (!sa) { await keluarSesi(); return { err: "Kode akses tidak dikenal. Periksa nama panggilan dan tanggal lahir santri." }; }
     return { kind: "wali", id: sa.id };
   }

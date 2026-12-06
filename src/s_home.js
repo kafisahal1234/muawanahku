@@ -255,7 +255,7 @@ function chipsFor(st) {
 // Milad hari ini (santri & ustadz) + ustadz yang milad 5 hari lagi — tampil di Beranda semua akun
 function InfoMilad() {
   const T = L.today(), md = T.slice(5), md5 = L.addDays(T, 5).slice(5), o = [];
-  L.santriList().forEach(s => { const lh = L.lahirSantri(s); if (!lh.contoh && String(lh.tgl).slice(5, 10) === md) o.push(["Hari ini milad", s.nama, `Santri kelas ${s.kelas}`]); });
+  L.santriList().forEach(s => { const lh = L.lahirSantri(s); if ((!lh.contoh && String(lh.tgl).slice(5, 10) === md) || (lh.contoh && s.milad && String(s.milad).slice(5, 10) === md)) o.push(["Hari ini milad", s.nama, `Santri kelas ${s.kelas}`]); });
   L.staffAktif().filter(g => g.id !== "admin").forEach(g => { const lh = String((get("profil", g.id) || {}).tglLahir || g.tglLahir || g.lahir || "").slice(5, 10); if (!lh) return;
     if (lh === md) o.push(["Hari ini milad", g.nama, "Ustadz/staf"]); else if (lh === md5) o.push([`5 hari lagi milad · ${L.fmtShort(L.addDays(T, 5))}`, g.nama, "Ustadz/staf"]); });
   if (!o.length) return null;

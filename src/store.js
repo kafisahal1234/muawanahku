@@ -1,7 +1,7 @@
 // Penyimpanan: db bersama Claude (artifact) → Firebase (bila dikonfigurasi) → localStorage browser.
-import { FIREBASE_CONFIG, connectFirestore, bacaSesi, tulisSesi, hapusSesi } from "./cloud.js";
+import { FIREBASE_CONFIG, connectFirestore, bacaSesi, tulisSesi, hapusSesi, sidDariKode } from "./cloud.js";
 export const COLS = ["setoran", "absenHalaqah", "motd", "mutabaah", "izin", "bap", "absenKelas", "nilaiMapel", "nilaiTahfidz",
-  "jadwal", "izinGuru", "pengumuman", "dataAwal", "santriEdit", "target", "akun", "hapusAkun", "raporCatatan", "kalender", "log", "staffEdit", "asramaEdit", "halaqahEdit", "profil", "ttd", "tahsin", "tahsinAwal", "mutLibur", "khidmah", "umpanAI", "kabarReaksi", "kabarKomen", "kabarAksi", "album", "albumFoto", "izinAju", "sorotan", "alumni", "sorotan", "story", "storyLihat", "komenSuka", "slide", "simakRumah"];
+  "jadwal", "izinGuru", "pengumuman", "dataAwal", "santriEdit", "target", "akun", "hapusAkun", "raporCatatan", "kalender", "log", "staffEdit", "asramaEdit", "halaqahEdit", "profil", "ttd", "tahsin", "tahsinAwal", "mutLibur", "khidmah", "umpanAI", "kabarReaksi", "kabarKomen", "kabarAksi", "album", "albumFoto", "izinAju", "sorotan", "alumni", "sorotan", "story", "storyLihat", "komenSuka", "slide", "simakRumah", "santriUmum"];
 // fitur pelengkap: bila server menolak (rules belum di-Publish), fitur itu saja yang kosong — akun tidak dikeluarkan
 const PELENGKAP = ["ttd", "simakRumah", "slide", "kabarReaksi", "kabarKomen", "kabarAksi", "album", "albumFoto", "izinAju", "sorotan", "alumni", "story", "storyLihat", "komenSuka"];
 const LSKEY = "muawanahku_demo_v1"; // nama lama sengaja dipertahankan (aplikasi kini MuawanahQu) agar data lokal & antrean tidak hilang
@@ -77,9 +77,9 @@ function mulaiDb(got, cloud) {
   if (!cloud) { dengar(null); return; }
   // Database pondok hanya terbuka untuk perangkat yang punya sesi masuk sah (lihat firestore.rules)
   S.ready = false; emit();
-  bacaSesi().then(s => {
+  bacaSesi().then(async s => {
     S.sesi = s;
-    if (s) dengar(s.jenis);
+    if (s) { await siapkanSidWali(s); dengar(s.jenis); }
     else { COLS.forEach(c => (S.data[c] = {})); S.perluMasuk = true; S.ready = true; emit(); }
   });
 }
@@ -91,7 +91,15 @@ let unsubs = [];
 const TANPA_WALI = ["log", "khidmah", "ttd"]; // ttd = gambar tanda tangan pimpinan: wali tidak memerlukannya (rapor & surat dibuat staf)
 const SARING_WALI = { mutabaah: "santri", izin: "santri", bap: "santri", raporCatatan: "santri", nilaiTahfidz: "santri", tahsin: "santri", absenHalaqah: "status", absenKelas: "status", motd: "status" };
 const kueriWali = (kol, c, sid) => (SARING_WALI[c] === "status" ? kol.where("status." + sid, "!=", null) : kol.where(SARING_WALI[c], "==", sid));
-const sidWaliTersimpan = () => { try { const u = JSON.parse(localStorage.getItem("mk_user") || "null"); return u && u.kind === "wali" ? u.id : ""; } catch (e) { return ""; } };
+// v5.92 id santri milik sesi wali: dari kode akses yang diverifikasi server (bukan dari data santri lain)
+const LS_SID = "mk_waliSid";
+const sidWaliTersimpan = () => { try { const o = JSON.parse(localStorage.getItem(LS_SID) || "null"); if (o && S.sesi && o.kode === S.sesi.kode) return o.sid || ""; } catch (e) { } return ""; };
+const simpanSidWali = (kode, sid) => { try { if (sid) localStorage.setItem(LS_SID, JSON.stringify({ kode, sid })); else localStorage.removeItem(LS_SID); } catch (e) { } };
+export const sidWaliAktif = () => sidWaliTersimpan();
+async function siapkanSidWali(s) { if (!s || s.jenis !== "wali" || !S.cloud || sidWaliTersimpan()) return; const sid = await sidDariKode(s.kode); simpanSidWali(s.kode, sid); }
+// v5.92 akun wali melihat santri lain hanya lewat ringkasan umum (mk_santriUmum: nama, kelas, asrama, halaqah, ayah …), tanpa tanggal lahir, HP, alamat
+let santriKu = {}, santriUmumIsi = {};
+const gabungSantri = () => { S.data.santriEdit = { ...santriUmumIsi, ...santriKu }; };
 let waliAktif = "";
 // Pesan (DM): kueri tersaring per akun (rules hanya mengizinkan pesan yang memuat akun ini di `anggota`)
 let pesanUnsub = null, pesanUntuk = "";
@@ -124,7 +132,9 @@ function berhentiDengar() { waliAktif = ""; try { simakUnsub && simakUnsub(); } 
 function dengar(jenis) {
   berhentiDengar();
   const sidW = jenis === "wali" && S.cloud ? sidWaliTersimpan() : ""; waliAktif = sidW;
-  const cols = jenis === "wali" ? COLS.filter(c => !KHUSUS_STAF.includes(c) && !(S.cloud && TANPA_WALI.includes(c)) && !(S.cloud && SARING_WALI[c] && !sidW)) : COLS;
+  const cols = jenis === "wali" ? COLS.filter(c => !KHUSUS_STAF.includes(c) && !(S.cloud && TANPA_WALI.includes(c)) && !(S.cloud && (SARING_WALI[c] || c === "santriEdit") && !sidW) && !(c === "santriUmum" && !S.cloud))
+    : COLS.filter(c => c !== "santriUmum");
+  santriKu = {}; santriUmumIsi = {};
   COLS.forEach(c => (S.data[c] = {}));
   S.ready = false;
   let pending = new Set(cols), belumAda = new Set(cols), siapCepat = null, adaIsi = false;
@@ -133,11 +143,13 @@ function dengar(jenis) {
   const cekCepat = () => { if (S.ready || belumAda.size || siapCepat || !(adaIsi || navigator.onLine === false)) return; siapCepat = setTimeout(() => { if (!S.ready) { S.ready = true; clearTimeout(timer); emit(); } }, navigator.onLine === false ? 0 : 1200); };
   cols.forEach(c => {
     // wali hanya boleh membaca story untuk "semua" (aturan Firestore menolak kueri tanpa saringan ini)
-    const kol = db.collection("mk_" + c), q = jenis === "wali" && c === "story" && typeof kol.where === "function" ? kol.where("untuk", "==", "semua") : sidW && SARING_WALI[c] && typeof kol.where === "function" ? kueriWali(kol, c, sidW) : kol;
+    const kol = db.collection("mk_" + c), q = jenis === "wali" && c === "story" && typeof kol.where === "function" ? kol.where("untuk", "==", "semua") : sidW && c === "santriEdit" && typeof kol.where === "function" ? kol.where("__name__", "==", sidW) : sidW && SARING_WALI[c] && typeof kol.where === "function" ? kueriWali(kol, c, sidW) : kol;
     const u = q.onSnapshot(snap => {
       const o = {};
       snap.docs.forEach(d => { o[d.id] = d.data(); });
-      S.data[c] = o;
+      if (sidW && c === "santriEdit") { santriKu = o; gabungSantri(); }
+      else if (c === "santriUmum") { S.data[c] = o; santriUmumIsi = o; gabungSantri(); }
+      else S.data[c] = o;
       if (!snap.metadata.fromCache) pending.delete(c);
       if (snap.docs.length) adaIsi = true; belumAda.delete(c); cekCepat();
       if (S.cloud && KOL_KERANGKA.includes(c) && !snap.metadata.fromCache) simpanKerangka();
@@ -159,9 +171,10 @@ function dengar(jenis) {
 }
 // v5.91 dipanggil saat akun wali dikenali (masuk pertama kali): pasang kueri tersaring ananda untuk koleksi yang belum didengar
 export function dengarWali(sid) {
-  if (!S.cloud || S.mode !== "db" || !db || !sid || !S.sesi || S.sesi.jenis !== "wali" || waliAktif === sid) return;
-  if (waliAktif) { dengar("wali"); return; } // ganti ananda (jarang): pasang ulang semuanya
+  // cadangan bila id santri belum bisa dibaca dari kode saat masuk (sudah dipasang di dengar() bila tersedia)
+  if (!S.cloud || S.mode !== "db" || !db || !sid || !S.sesi || S.sesi.jenis !== "wali" || waliAktif) return;
   waliAktif = sid;
+  { const kol = db.collection("mk_santriEdit"); if (typeof kol.where === "function") { const u = kol.where("__name__", "==", sid).onSnapshot(snap => { const o = {}; snap.docs.forEach(d => { o[d.id] = d.data(); }); santriKu = o; gabungSantri(); emit(); }, () => { }); if (typeof u === "function") unsubs.push(u); } }
   Object.keys(SARING_WALI).forEach(c => { const kol = db.collection("mk_" + c); if (typeof kol.where !== "function") return;
     const u = kueriWali(kol, c, sid).onSnapshot(snap => { const o = {}; snap.docs.forEach(d => { o[d.id] = d.data(); }); S.data[c] = o;
       bacaAntrean().filter(x => x.col === c).forEach(x => { if (x.hapus) { const o2 = { ...S.data[c] }; delete o2[x.id]; S.data[c] = o2; } else S.data[c] = { ...S.data[c], [x.id]: x.obj }; }); emit(); },
@@ -174,7 +187,9 @@ const tungguDb = async (ms = 20000) => { for (let i = 0; i < ms / 250 && !(S.mod
 export async function masukSesi(data) {
   if (!(await tungguDb())) throw Object.assign(new Error("Belum tersambung ke database pondok. Periksa internet lalu coba lagi."), { code: "offline" });
   await tulisSesi(data);
-  S.sesi = data; S.perluMasuk = false; S.sesiHabis = false; dengar(data.jenis); emit();
+  S.sesi = data; S.perluMasuk = false; S.sesiHabis = false;
+  if (data.jenis === "wali") { simpanSidWali(data.kode, ""); await siapkanSidWali(data); }
+  dengar(data.jenis); emit();
   await tungguSiap();
 }
 // sesudah sandi sendiri diganti: sesi diperbarui lalu data didengar ulang (pendengar lama sempat ditolak server)
@@ -184,7 +199,7 @@ export const sebelumKeluar = new Set(); // dijalankan selagi sesi masih sah (mis
 export async function keluarSesi() {
   if (!S.cloud) return;
   for (const f of sebelumKeluar) { try { await Promise.race([f(), new Promise(r => setTimeout(r, 4000))]); } catch (e) { } }
-  berhentiDengar(); await hapusSesi();
+  berhentiDengar(); await hapusSesi(); simpanSidWali("", "");
   S.sesi = null; S.perluMasuk = true; S.sesiHabis = false; COLS.forEach(c => (S.data[c] = {})); try { pesanUnsub && pesanUnsub(); } catch (e) { } pesanUnsub = null; pesanUntuk = ""; S.data.dm = {}; S.ready = true; emit();
 }
 export const pakaiSesi = () => S.mode === "db" && !!S.cloud;
