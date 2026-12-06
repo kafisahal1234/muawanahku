@@ -1,6 +1,9 @@
 // Penyimpanan: db bersama Claude (artifact) → Firebase (bila dikonfigurasi) → localStorage browser.
 import { FIREBASE_CONFIG, connectFirestore, bacaSesi, tulisSesi, hapusSesi } from "./cloud.js";
-export const COLS = ["setoran", "absenHalaqah", "motd", "mutabaah", "izin", "bap", "absenKelas", "nilaiMapel", "nilaiTahfidz",                 
+export const COLS = ["setoran", "absenHalaqah", "motd", "mutabaah", "izin", "bap", "absenKelas", "nilaiMapel", "nilaiTahfidz",
+  "jadwal", "izinGuru", "pengumuman", "dataAwal", "santriEdit", "target", "akun", "hapusAkun", "raporCatatan", "kalender", "log", "staffEdit", "asramaEdit", "halaqahEdit", "profil", "ttd", "tahsin", "tahsinAwal", "mutLibur", "khidmah", "umpanAI", "kabarReaksi", "kabarKomen", "kabarAksi", "album", "albumFoto", "izinAju", "sorotan", "alumni", "sorotan", "story", "storyLihat", "komenSuka", "slide", "simakRumah", "santriRingkas", "hafalanTitik"];
+// fitur pelengkap: bila server menolak (rules belum di-Publish), fitur itu saja yang kosong — akun tidak dikeluarkan
+const PELENGKAP = ["santriRingkas", "hafalanTitik", "ttd", "simakRumah", "slide", "kabarReaksi", "kabarKomen", "kabarAksi", "album", "albumFoto", "izinAju", "sorotan", "alumni", "story", "storyLihat", "komenSuka"];
 const LSKEY = "muawanahku_demo_v1"; // nama lama sengaja dipertahankan (aplikasi kini MuawanahQu) agar data lokal & antrean tidak hilang
 export const S = { ready: false, mode: "local", note: "", data: {}, ver: 0, readonly: false };
 COLS.forEach(c => (S.data[c] = {}));
@@ -175,6 +178,16 @@ function dengar(jenis) {
   const timer = setTimeout(() => { if (!S.ready) { S.ready = true; S.note = "Data bersama belum terjangkau, mungkin belum terbaru."; emit(); } }, 10000);
   // v5.60: semua koleksi sudah terbaca dari simpanan HP → tampilkan segera (tanpa sinyal: langsung; bersinyal: tunggu server paling lama 1,2 detik)
   const cekCepat = () => { if (S.ready || belumAda.size || siapCepat || !(adaIsi || navigator.onLine === false)) return; siapCepat = setTimeout(() => { if (!S.ready) { S.ready = true; clearTimeout(timer); emit(); } }, navigator.onLine === false ? 0 : 1200); };
+  // gabungan v5.93 (wali: biodata hanya dokumen ananda) + v5.97 (hemat kuota: koleksi bertanggal dibatasi semester)
+  const pasang = (c, qPakai) => {
+    try { unsubKol[c] && unsubKol[c](); } catch (e) { } delete unsubKol[c];
+    // wali hanya boleh membaca story untuk "semua" (aturan Firestore menolak kueri tanpa saringan ini)
+    const kol = db.collection("mk_" + c), bisaSaring = typeof kol.where === "function";
+    const b = !qPakai && bisaSaring && kenaBatas(c) && (c !== "setoran" || titikOkTersimpan()) ? B : ""; kolBatas[c] = b;
+    if (c === "setoran") S.batasSetoran = b;
+    const q = qPakai || (jenis === "wali" && c === "story" && bisaSaring ? kol.where("untuk", "==", "semua")
+      : sidW && c === "santriEdit" && S.cloud && kol.doc(sidW).onSnapshot ? kol.doc(sidW)
+      : sidW && SARING_WALI[c] && bisaSaring ? kueriWali(kol, c, sidW) : b ? kol.where(SARING_TGL[c], ">=", nilaiBatas(c, b)) : kol);
     const u = q.onSnapshot(snap => {
       const o = {};
       snap.docs.forEach(d => { o[d.id] = d.data(); });
@@ -200,6 +213,19 @@ function dengar(jenis) {
       if (err && err.code === "permission-denied") { if (S.cloud && S.sesi && Date.now() - (S.jedaSesi || 0) < 30000) S.dengarUlang = true; else if (S.cloud && S.sesi) S.sesiHabis = true; else S.note = "Database menolak akses. Periksa aturan Firestore."; }
       emit();
     });
+    if (typeof u === "function") unsubKol[c] = u;
+  };
+  // titik awal hafalan: ada → diingat untuk pembukaan berikutnya; tidak ada padahal setoran sudah dibatasi → unduh setoran penuh (hitungan hafalan harus benar)
+  const cekTitik = () => {
+    const ok = titikSiap(B);
+    try { ok ? localStorage.setItem(TITIK_OK, B) : localStorage.removeItem(TITIK_OK); } catch (e) { }
+    if (!ok && kolBatas.setoran && cols.includes("setoran")) pasang("setoran");
+  };
+  // tanggal semester di Kalender berubah (atau masuk pertama kali tanpa kerangka: batas awal dihitung dari setelan bawaan)
+  // → hanya pendengar koleksi bertanggal yang dipasang ulang; data lain tidak dikosongkan (akun tetap dikenali)
+  const gantiBatas = () => { const nb = hitungBatas(); if (nb === batasAktif) return; S.lama = {}; B = nb; batasAktif = nb; batasMuat = nb; S.batasData = nb;
+    cols.filter(c => SARING_TGL[c]).forEach(c => pasang(c)); if (B && titikDariServer) cekTitik(); };
+  cols.forEach(c => pasang(c));
 }
 // v5.93 Admin: sesi awal belum memuat sid sehingga daftar akun sempat ditolak; setelah sid tercatat, pasang pendengar semua akun
 export function dengarAkunPenuh() {

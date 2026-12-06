@@ -37,6 +37,10 @@ PYTHONPATH=test/pwseed python3 test/jelajah.py [akun,..] [lebar]  # buka SEMUA m
 python3 test/sw_luring.py                               # service worker: app.<hash>.js dari simpanan HP, aplikasi tampil tanpa internet (server :8765)
 PYTHONPATH=test/pwseed python3 tools/toko/tangkap_layar.py   # tangkapan layar toko aplikasi (data contoh) → assets/toko/play & ios
 cd test/aturan && npm install && npm test             # uji firestore.rules di emulator (harus "gagal 0")
+cd test/aturan && npm run hemat                         # v5.93 hemat kuota tahap 2 ujung ke ujung di emulator (aplikasi di mq.localhost): batas unduh, titik hafalan, data lama, wali (harus "gagal 0")
+TZ=Asia/Jakarta node test/titik_hafalan.mjs             # hitungan hafalan dari titik awal = hitungan penuh (harus "BEDA 0")
+cd test/aturan && npm run test:storage && npm run test:fungsi   # storage.rules + mesin notifikasi Cloud Functions (emulator)
+# (di lingkungan berproksi: jalankan emulator tanpa HTTPS_PROXY/GLOBAL_AGENT_HTTPS_PROXY)
 ```
 
 - Akun uji lokal: guru `<username>` / `<username>123` (mis. `syamsul` / `syamsul123`), admin `admin123` / `contoh123`, wali lewat "Lihat semua akun demo" di layar masuk.
