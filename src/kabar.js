@@ -318,8 +318,8 @@ export function StoryBaru() {
   if (!draftFoto) return html`<div class="wrap"><${Empty} t="Pilih foto dulu dari tombol Story Anda." icon="camera" /></div>`;
   return html`<${SE.StoryEditor} awal=${draftFoto} onBatal=${() => { draftFoto = null; nav.back(); }} onSelesai=${async (foto, teks, untuk, santri) => {
     // Blaze: foto diunggah ke Storage (dokumen hanya memuat alamat); gagal/belum aktif → tetap data URL seperti dulu
-    const id = uid("st"), url = await unggahBerkas(`story/${id}.jpg`, foto, "image/jpeg", { oleh: pelaku(), untuk: untuk === "staf" ? "staf" : "semua" });
-    const ts = L.kini(), exp = ts + STORY_JAM * 3600e3; if (await put("story", id, { oleh: pelaku(), foto: url || foto, teks, untuk, ts, exp, hapusPada: exp + 3600e3, ...(santri && santri.length ? { santri } : {}) })) { draftFoto = null; toast(untuk === "staf" ? "Story dibagikan untuk ustadz" : "Story dibagikan"); nav.back(); } }} />`;
+    const id = uid("st"), url = L.blazeAktif() && await unggahBerkas(`story/${id}.jpg`, foto, "image/jpeg", { oleh: pelaku(), untuk: untuk === "staf" ? "staf" : "semua" });
+    const ts = L.kini(), exp = ts + STORY_JAM * 3600e3; if (await put("story", id, { oleh: pelaku(), foto: url || foto, teks, untuk, ts, exp, ...(L.blazeAktif() ? { hapusPada: exp + 3600e3 } : {}), ...(santri && santri.length ? { santri } : {}) })) { draftFoto = null; toast(untuk === "staf" ? "Story dibagikan untuk ustadz" : "Story dibagikan"); nav.back(); } }} />`;
 }
 // gambar kecil story (± 120 px, JPEG) untuk balasan pesan — story sendiri hilang setelah 24 jam
 function gambarKecil(src) {
@@ -335,7 +335,7 @@ export function StoryLihat({ oleh }) {
   const [jeda, setJeda] = useState(false), [penonton, setPenonton] = useState(false), [hapus, setHapus] = useState(false), [balasT, setBalasT] = useState(""), [ketik, setKetik] = useState(false), [soro, setSoro] = useState(null), tekan = useRef(0), keluar = useRef(false), geser = useRef({ pindah: false }), akar = useRef(null);
   const x = grup && grup.l[Math.min(i, grup.l.length - 1)], saya = pelaku(), milik = x && x.oleh === saya;
   useEffect(() => { document.body.classList.add("sv-buka"); return () => document.body.classList.remove("sv-buka"); }, []);
-  useEffect(() => { if (x && !milik && !sudahLihat(x.id)) { const ts = Date.now(); put("storyLihat", x.id + "__" + saya, { story: x.id, oleh: saya, ts, suka: false, hapusPada: ts + 2 * 864e5 }); } }, [x && x.id]);
+  useEffect(() => { if (x && !milik && !sudahLihat(x.id)) { const ts = Date.now(); put("storyLihat", x.id + "__" + saya, { story: x.id, oleh: saya, ts, suka: false, ...(L.blazeAktif() ? { hapusPada: ts + 2 * 864e5 } : {}) }); } }, [x && x.id]);
   if (!grup || !x) { if (!keluar.current) { keluar.current = true; setTimeout(() => nav.back(), 0); } return null; }
   const p = infoPelaku(x.oleh), lihat = all("storyLihat").filter(v => v.story === x.id), lk = get("storyLihat", x.id + "__" + saya);
   const maju = () => { if (i < grup.l.length - 1) setI(i + 1); else { const nx = daftar[gi + 1]; if (nx && nx.oleh !== saya) nav.replace("story", { oleh: nx.oleh }); else nav.back(); } };
@@ -354,7 +354,7 @@ export function StoryLihat({ oleh }) {
       if (Math.abs(g.dx) > 70 && Math.abs(g.dx) > Math.abs(g.dy)) lompat(g.dx < 0 ? 1 : -1);
       else if (g.dy < -70 && milik) setPenonton(true); }
     setTimeout(() => { geser.current = { pindah: false }; }, 30); };
-  const suka = () => { const ts = lk ? lk.ts : Date.now(); return put("storyLihat", x.id + "__" + saya, { story: x.id, oleh: saya, ts, suka: !(lk && lk.suka), hapusPada: ts + 2 * 864e5 }); };
+  const suka = () => { const ts = lk ? lk.ts : Date.now(); return put("storyLihat", x.id + "__" + saya, { story: x.id, oleh: saya, ts, suka: !(lk && lk.suka), ...(L.blazeAktif() || (lk && lk.hapusPada) ? { hapusPada: ts + 2 * 864e5 } : {}) }); };
   const henti = jeda || penonton || hapus || ketik || !!balasT || !!soro;
   // "Balas cerita" seperti Instagram: pesan pribadi ke pemilik story + gambar kecil story-nya
   const kirimBalas = async (cepat) => { const t = (cepat || balasT).trim(); if (!t || !x) return; const kecil = await gambarKecil(x.foto);
