@@ -1,6 +1,6 @@
 import { useState } from "preact/hooks";
 import { html, nav, useApp, Icon, Tile, Card, SubHeader, Stat, Row, Pill, Btn, Empty, Seg, Section, Bar, SearchBox, Logo } from "./ui.js";
-import { S, all, get } from "./store.js";
+import { S, all, get, mintaLama } from "./store.js";
 import { DATA } from "./data.js";
 import * as L from "./logic.js";
 import { KoreksiSheet } from "./s_koreksi.js";
@@ -25,12 +25,17 @@ export function HafalanCard({ s }) {
 }
 
 const JENIS = { ziyadah: "Ziyadah", murojaah: "Murojaah", manzil: "Manzil", tasmi: "Tasmi'" };
+// v5.93 catatan yang lebih tua dari batas unduh (awal semester lalu) dimuat hanya bila diminta
+export function TombolDataLama({ cls = "btn ghost sm" }) {
+  if (!S.batasData || S.batasData === "0000-00-00") return null;
+  return html`<button type="button" class=${cls + " data-lama"} disabled=${!!S.memuatLama} onClick=${() => mintaLama(L.setelan().mulaiPakai)}>${S.memuatLama ? "Memuat catatan lama…" : `Tampilkan catatan sebelum ${L.fmtTgl(S.batasData).replace(/^[^,]+, /, "")}`}</button>`;
+}
 export function RiwayatSetoran({ sid, n = 12, koreksi }) {
   const [sel, setSel] = useState(null);
-  const l = L.setoranSantri(sid).reverse().slice(0, n);
+  const semua = L.setoranSantri(sid), l = semua.slice().reverse().slice(0, n), lama = semua.length < n ? html`<div class="data-lama-w"><${TombolDataLama} /></div>` : null;
   return l.length ? html`${sel ? html`<${KoreksiSheet} item=${sel} onClose=${() => setSel(null)} />` : null}<div class="list">${l.map(r => html`<${Row} onClick=${koreksi ? () => setSel({ col: "setoran", list: [r] }) : null} name=${`${JENIS[r.jenis]} · ${r.jenis === "ziyadah" ? r.baris + " baris" : r.jenis === "murojaah" ? `hal. ${r.halDari}–${r.halSampai}` : "Juz " + r.juz}`}
     sub=${`${L.fmtTgl(r.tanggal)}${r.jenis === "ziyadah" ? " · " + L.posLabel(r.juz, r.sesudah) : r.jenis === "murojaah" ? " · Juz " + r.juz : ""}`} icon=${html`<${Icon} n=${r.jenis === "tasmi" ? "mic" : r.jenis === "manzil" ? "layers" : r.jenis === "murojaah" ? "repeat" : "bookopen"} s=${18} />`}
-    right=${html`<${Pill} t=${(r.lulus ? "" : "Ulang · ") + r.nilai} tone=${r.lulus ? "green" : "red"} />`} />`)}</div>` : html`<${Empty} t="Belum ada setoran." icon="bookopen" />`;
+    right=${html`<${Pill} t=${(r.lulus ? "" : "Ulang · ") + r.nilai} tone=${r.lulus ? "green" : "red"} />`} />`)}</div>${lama}` : html`<${Empty} t="Belum ada setoran." icon="bookopen" />${lama}`;
 }
 
 export function KehadiranCard({ s }) {
