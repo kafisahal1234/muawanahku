@@ -9,6 +9,11 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v6.4", tgl: "7 Desember 2026", penting: true,
+    staf: ["Asisten AI lebih cepat: pertanyaan umum dijawab model ringan tanpa membaca database, beberapa data dibaca sekaligus, dan AI disiapkan sejak aplikasi dibuka.",
+      "Di bawah jawaban AI ada tombol untuk langsung membuka profil santri atau menu yang disebut.",
+      "Layar Asisten menampilkan 3 percakapan terakhir untuk dilanjutkan."],
+    wali: ["Asisten AI lebih cepat menjawab, dan ada tombol langsung ke Izin, Rekap, atau Hubungi ustadz.", "Percakapan terakhir bisa dilanjutkan dari layar Asisten."] },
   { v: "v6.3", tgl: "7 Desember 2026", penting: true,
     staf: ["Kartu profil santri baru: peta 30 juz (sudah hafal, sedang dihafal, belum) dan peringkat yang lebih ringkas.",
       "Rapor: tabel nilai juz diurutkan ke bawah dulu (Juz 1–4, lalu 5–8, …); Word lebih rapi, tinggi baris sama dengan PDF.",
