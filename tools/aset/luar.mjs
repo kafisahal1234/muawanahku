@@ -1,4 +1,4 @@
-// v5.93: data besar yang jarang dipakai (kamus bahasa, gambar poster, latar rapor & surat) dikeluarkan dari bundel utama
+// v5.96: data besar yang jarang dipakai (kamus bahasa, gambar poster, latar rapor & surat) dikeluarkan dari bundel utama
 // menjadi berkas JSON terpisah bernama versi (dist/aset/<nama>.json?v=<hash isi>) → dimuat hanya saat dibutuhkan,
 // disimpan permanen di HP oleh service worker, dan TIDAK ikut diunduh ulang setiap rilis (isinya jarang berubah).
 // Dipanggil build.py; mencetak {nama: hash} untuk --define:__ASET_LUAR__.

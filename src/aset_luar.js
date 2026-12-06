@@ -1,4 +1,4 @@
-// v5.93: data besar dimuat hanya saat dibutuhkan (lihat tools/aset/luar.mjs). Berkas bertanda ?v=<hash> → disimpan permanen di HP.
+// v5.96: data besar dimuat hanya saat dibutuhkan (lihat tools/aset/luar.mjs). Berkas bertanda ?v=<hash> → disimpan permanen di HP.
 import { useEffect, useState } from "preact/hooks";
 /* global __ASET_LUAR__ */
 const V = typeof __ASET_LUAR__ === "object" && __ASET_LUAR__ ? __ASET_LUAR__ : {};

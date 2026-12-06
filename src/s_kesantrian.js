@@ -260,7 +260,7 @@ function useLebar() {
   useEffect(() => { const f = () => setW(Math.min(window.innerWidth || 390, 840)); window.addEventListener("resize", f); return () => window.removeEventListener("resize", f); }, []);
   return w;
 }
-// v5.93: kop surat (±110 KB) dimuat saat layar Surat dibuka
+// v5.96: kop surat (±110 KB) dimuat saat layar Surat dibuka
 export const SuratView = p => html`<${TungguAset} n="surat" judul="Surat" Isi=${SuratIsi} p=${p} />`;
 function SuratIsi({ jenis, id }) {
   useApp();
