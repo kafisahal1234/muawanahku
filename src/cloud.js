@@ -86,11 +86,15 @@ export async function connectFirestore(cfg) {
   catch (e) { d = fs.initializeFirestore(app, EMU ? {} : { localCache: fs.persistentLocalCache() }); }
   if (EMU) fs.connectFirestoreEmulator(d, EMU.fsHost, EMU.fsPort);
   APP = app; FS = fs; DB = d; AUTH = auth;
+  const tulisCepat = p => { let lewat = false;
+    p.catch(e => { if (lewat && e && e.code !== "unavailable") try { window.dispatchEvent(new CustomEvent("mq-gagal-tulis", { detail: e.code || "" })); } catch (x) { } });
+    return Promise.race([p, new Promise(r => setTimeout(() => { lewat = true; r(); }, typeof navigator !== "undefined" && navigator.onLine === false ? 0 : 700))]); };
   return {
     collection: name => ({
       // saat offline, tulisan diantre di perangkat dan dikirim otomatis begitu online; jangan menunggu server terlalu lama
-      doc: id => ({ set: obj => Promise.race([fs.setDoc(fs.doc(d, name, id), enc(obj)), new Promise(r => setTimeout(r, 2500))]),
-        delete: () => Promise.race([fs.deleteDoc(fs.doc(d, name, id)), new Promise(r => setTimeout(r, 2500))]) }),
+      // v5.92 tombol simpan terasa ringan: tanpa sinyal langsung lanjut (tulisan sudah tersimpan di HP & dikirim otomatis saat online);
+      // bersinyal tunggu konfirmasi server maks. 0,7 dtk (dulu 2,5 dtk). Penolakan server yang datang belakangan tetap diberitahukan.
+      doc: id => ({ set: obj => tulisCepat(fs.setDoc(fs.doc(d, name, id), enc(obj))), delete: () => tulisCepat(fs.deleteDoc(fs.doc(d, name, id))) }),
       onSnapshot: (cb, err) => fs.onSnapshot(fs.collection(d, name), { includeMetadataChanges: true }, snap => cb({ docs: snap.docs.map(x => ({ id: x.id, data: () => dec(x.data()) })), metadata: { fromCache: snap.metadata.fromCache } }), err),
       // kueri tersaring (mis. wali hanya story untuk "semua")
       where: (f, op, v) => ({ onSnapshot: (cb, err) => fs.onSnapshot(fs.query(fs.collection(d, name), fs.where(f, op, v)), { includeMetadataChanges: true }, snap => cb({ docs: snap.docs.map(x => ({ id: x.id, data: () => dec(x.data()) })), metadata: { fromCache: snap.metadata.fromCache } }), err) }),

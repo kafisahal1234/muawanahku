@@ -49,6 +49,7 @@ const kuotaPenuh = e => /\b429\b|quota|RESOURCE_EXHAUSTED/i.test(String((e && (e
 function pesanGalat(e) {
   const m = String((e && (e.message || e.code)) || e || ""), st = (m.match(/\[(\d{3})/) || [])[1] || "";
   const kode = st ? ` (kode ${st})` : "";
+  if (typeof navigator !== "undefined" && navigator.onLine === false || /Failed to fetch|NetworkError|network/i.test(m)) return "Asisten AI butuh internet. Sambungkan HP ke internet lalu coba lagi — menu lain tetap bisa dipakai tanpa sinyal.";
   if (/app ?check|appcheck|UNAUTHENTICATED/i.test(m) || st === "401") return "AI ditolak App Check" + kode + ". Tutup aplikasi lalu buka lagi; bila masih, tunggu 10 menit (kunci reCAPTCHA baru perlu waktu).";
   if (/api-not-enabled|SERVICE_DISABLED|has not been used|is disabled/i.test(m)) return "AI belum diaktifkan di Firebase" + kode + ". Admin perlu membuka Firebase → AI Logic → Get started (pilih Gemini Developer API).";
   if (/429|quota|RESOURCE_EXHAUSTED/i.test(m)) return "Batas pemakaian AI sedang tercapai. Tunggu 1 menit lalu coba lagi. Bila terus muncul, Admin cek Google AI Studio → Billing (prabayar/batas belanja) proyek Firebase.";

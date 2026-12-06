@@ -71,6 +71,7 @@ export function AnandaHariIni({ s }) {
   const kondisi = iz ? { w: "emas", ic: "door", t: `Sedang ${iz.jenis === "Skorsing" ? "skorsing" : "izin " + String(iz.jenis || "").toLowerCase()}`, k: `Kembali ${L.fmtDT(iz.kembali)}` }
     : sakit ? { w: "emas", ic: "heart", t: `${nm} tercatat sakit hari ini`, k: "Ustadz mencatat sakit di absen hari ini" }
     : semua.length ? { w: "hijau", ic: "check", t: `${nm} di pondok dan mengikuti kegiatan`, k: "Berdasarkan absen hari ini" }
+    : !sesi.length && !kls.length ? { w: "mut", ic: "calendar", t: `Hari ini tidak ada kegiatan belajar`, k: `${L.HARI_ID[new Date(tgl + "T12:00:00").getDay()].replace("Jumat", "Jum'at")} · halaqah & kelas libur` }
     : { w: "mut", ic: "clock", t: "Belum ada absen hari ini", k: "Kondisi tampil begitu ustadz mengabsen" };
   // 2) halaqah
   const hadirH = stH.filter(([, v]) => v === "H" || v === "M").length, isiH = stH.filter(([, v]) => v).length;

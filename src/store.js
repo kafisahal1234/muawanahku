@@ -192,6 +192,8 @@ export const pakaiSesi = () => S.mode === "db" && !!S.cloud;
 export function all(col) { return Object.entries(S.data[col] || {}).map(([id, v]) => ({ id, ...v })); }
 export function get(col, id) { const v = (S.data[col] || {})[id]; return v ? { id, ...v } : null; }
 
+// v5.92 penolakan server yang datang setelah tombol simpan selesai (lihat tulisCepat di cloud.js)
+try { window.addEventListener("mq-gagal-tulis", e => toast(e.detail === "permission-denied" ? "Ada data yang ditolak server (hak akses). Muat ulang aplikasi lalu coba lagi." : "Ada data yang gagal tersimpan ke server. Coba simpan lagi.", "err")); } catch (e) { }
 export async function put(col, id, obj) {
   const clean = JSON.parse(JSON.stringify(obj)); delete clean.id;
   S.data[col] = { ...S.data[col], [id]: clean }; emit();
