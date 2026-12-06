@@ -15,4 +15,4 @@ jobs:
         with: { distribution: temurin, java-version: 21 }
       - run: pip install -r requirements.txt && npm ci && python3 build.py
       - run: cd test/aturan && npm install --no-audit --no-fund && npm test
-      - run: cd test/emu && npm install --no-audit --no-fund && npx playwright install --with-deps chromium && npm test
+      - run: cd test/emu && npm install --no-audit --no-fund --legacy-peer-deps && npx playwright install --with-deps chromium && npm test
