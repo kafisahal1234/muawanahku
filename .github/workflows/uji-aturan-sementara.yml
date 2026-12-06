@@ -14,5 +14,5 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 21 }
       - run: pip install -r requirements.txt && npm ci && python3 build.py
-      - run: cd test/aturan && npm install --no-audit --no-fund && npm test && npm run test:storage && npm run test:fungsi
+      - run: (cd functions && npm install --no-audit --no-fund) && cd test/aturan && npm install --no-audit --no-fund && npm test && npm run test:storage && npm run test:fungsi
       - run: cd test/emu && npm install --no-audit --no-fund --legacy-peer-deps && npx playwright install --with-deps chromium && npm test
