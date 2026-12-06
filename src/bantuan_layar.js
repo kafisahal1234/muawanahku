@@ -42,7 +42,7 @@ export const BANTUAN_LAYAR = {
   jadwalSaya: ["Jadwal mengajar", ["Jadwal halaqah dan mapel Anda per hari.", "Jadwal yang diliburkan di Kalender tidak dihitung."]],
   tandaTangan: ["Tanda tangan", ["Tulis tanda tangan di layar atau unggah foto dari kertas.", "Dipakai otomatis di rapor dan surat."]],
   pengumuman: ["Pengumuman", ["Pengumuman tampil di Kabar dan dikirim ke HP semua akun.", "Tulis singkat dan jelas."]],
-  santriAdmin: ["Data santri", ["Admin mengisi data utama: nama, panggilan, NIS, tanggal lahir, No. WA wali, kelas/asrama/halaqah.", "Kode akses wali = panggilan + tanggal lahir (DDMMYY).", "Biodata lain diisi wali asrama atau wali santri."]],
+  santriAdmin: ["Data santri", ["Admin mengisi data utama: nama, panggilan, NIS, tanggal lahir, No. WA wali, kelas/asrama/halaqah.", "Kode akses wali = panggilan + tanggal lahir (DDMMYY) + 3 angka acak, dibuat otomatis.", "Biodata lain diisi wali asrama atau wali santri."]],
   impor: ["Impor santri", ["Tempel tabel dari Excel/Google Sheets; kolom dikenali otomatis.", "Periksa pratinjau sebelum menyimpan."]],
   targetHafalan: ["Target hafalan", ["Target bawaan 2 juz hafalan baru per semester.", "Target dipakai di kartu hafalan, rekap, dan laporan."]],
   kabarAktivitas: ["Aktivitas", ["Untuk Anda: balasan dan ❤ pada komentar atau story Anda.", "Semua kabar: Barakallah dan komentar terbaru di Kabar."]],

@@ -66,7 +66,9 @@ function EditSantri({ e, onClose }) {
     setFotoBusy(true); try { const h = await siapkanFoto(file, 640); setFotoBaru(h); if (h.gagalPoster) toast("Foto tersimpan sebagai profil. " + h.gagalPoster, "err"); } catch (_) { toast("Foto gagal diproses. Coba foto lain.", "err"); } finally { setFotoBusy(false); }
   };
   const panggilan = String(f.panggilan || "").trim() || L.tebakPanggilan(f.nama);
-  const kode = L.kodeHitung({ ...e, ...f, panggilan, kode: undefined });
+  // v5.93 kode = panggilan + tanggal lahir (DDMMYY) + 3 angka acak; 3 angka akhir tetap sama selama santri ini tidak dihapus
+  const [akhir] = useState(() => (L.kodeFormatBaru(e.kode) ? String(e.kode).slice(-3) : L.acak3()));
+  const kode = L.kodeHitung({ ...e, ...f, panggilan, kode: undefined }) + akhir;
   const kembar = f.lahir && L.santriList().find(s => s.id !== e.id && L.kodeAkses(s) === kode);
   const save = async () => {
     if (f.hpWali && String(f.hpWali).trim() && !L.waNomor(f.hpWali)) return toast("No. WA wali belum benar. Contoh: 0812 3456 7890", "err");
@@ -77,7 +79,7 @@ function EditSantri({ e, onClose }) {
     const base = { nama: f.nama.trim(), kelas: f.kelas || e.kelas || "", asrama: f.asrama || e.asrama || "", halaqah: hq || undefined, nis: (f.nis || "").trim(), ...bio, ...(f.lahir ? { lahir: f.lahir } : {}) };
     base.panggilan = panggilan;
     if (e.baru) base.wali = (L.hurufKode(panggilan) || "santri") + Math.floor(10 + Math.random() * 89);
-    // kode akses dibuat otomatis: panggilan + tanggal lahir (DDMMYY), huruf kecil
+    // kode akses dibuat otomatis: panggilan + tanggal lahir (DDMMYY) + 3 angka acak, huruf kecil
     if (f.lahir) base.kode = kode; else delete base.kode;
     const lama = { ...((S.data.santriEdit || {})[id] || {}) }; if (!f.lahir) delete lama.kode;
     if (await put("santriEdit", id, { ...lama, ...base })) {
@@ -125,7 +127,7 @@ export function AkunAdmin() {
         <small style="display:block;font-size:13px;color:var(--mut)">username <b style="display:inline">${s.username}</b>${del0 ? " · akun dihapus" : ""}${a ? ` · asrama ${a.nama}` : ""}</small>
         <span class="chips" style="margin-top:6px">${s.roles.map(r => html`<${Pill} t=${L.ROLE_LABEL[r] + (r === "wadir_kesantrian" ? " " + s.pondok : r === "mudir" ? (s.mudirPondok ? " Pondok " + s.mudirPondok : " (umum)") : "")} tone="blue" />`)}${s.ajar.length ? ringkasAjar(s.ajar).map(t => html`<${Pill} t=${t} tone="muted" />`) : null}</span></span></button>
       ${saya ? null : del0 ? html`<button class="link" onClick=${() => pulihkan(s)}>Pulihkan</button>` : html`<button class="icon-btn" aria-label=${"Hapus akun " + s.username} onClick=${() => setAsk(s)}><${Icon} n="trash" s=${20} c="#B3261E" /></button>`}</div>`; })}</div></${Card}>`)}</div>
-    <${Card} title="Akun wali santri"><p class="small" style="margin:0">Setiap santri punya satu akun wali. Wali masuk dengan satu kotak <b>kode akses</b>: nama panggilan santri + tanggal lahir (tanggal, bulan, tahun), contoh <b>fulan010112</b> (Fulan, lahir 1 Januari 2012). Kode dibuat otomatis, huruf kecil semua. Tanggal lahir diisi di Data Santri. Akun wali otomatis terhapus saat santri dihapus dari Data Santri.</p>
+    <${Card} title="Akun wali santri"><p class="small" style="margin:0">Setiap santri punya satu akun wali. Wali masuk dengan satu kotak <b>kode akses</b>: nama panggilan santri + tanggal lahir (tanggal, bulan, tahun) + 3 angka acak, contoh <b>fulan010112384</b> (Fulan, lahir 1 Januari 2012). Angka acak membuat kode tidak bisa ditebak orang lain. Kode dibuat otomatis, huruf kecil semua. Tanggal lahir diisi di Data Santri. Akun wali otomatis terhapus saat santri dihapus dari Data Santri.</p>
       <div class="mt8"><${Btn} kind="ghost" icon="users" onClick=${() => nav.go("santriAdmin")}>Buka Data Santri</${Btn}></div></${Card}>
     ${ed ? html`<${EditStaff} e=${ed} onClose=${() => setEd(null)} onSandi=${(u, pw) => setBaruSandi({ u, pw })} />` : null}
     <${Confirm} open=${!!baruSandi} title="Kata sandi awal" text=${baruSandi ? `Username ${baruSandi.u}, kata sandi awal ${baruSandi.pw}. Catat dan sampaikan langsung ke pemilik akun, lalu minta ia menggantinya lewat Akun → Ubah kata sandi. Sandi ini tidak bisa dilihat lagi setelah jendela ditutup.` : ""} yes="Sudah dicatat" onYes=${() => setBaruSandi(null)} onNo=${() => setBaruSandi(null)} />
