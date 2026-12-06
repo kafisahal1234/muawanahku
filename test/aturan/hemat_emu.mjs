@@ -102,6 +102,7 @@ const hafalBenar = x => JSON.stringify(x.h) === JSON.stringify({ selesai: [30, 2
   try { await pg.getByText("Hafalan", { exact: true }).last().click(); await pg.waitForTimeout(1200); await pg.evaluate(() => { const b = document.querySelector(".data-lama"); b && b.scrollIntoView({ block: "center" }); }); await pg.waitForTimeout(400);
     cek("wali: tombol catatan lama tampil di tab Hafalan", await pg.evaluate(() => !!document.querySelector(".data-lama")), "tidak ada .data-lama");
     await pg.screenshot({ path: join(ROOT, "test/out/hemat_wali_hafalan.png") }); } catch (e) { cek("wali: tab Hafalan", false, String(e)); }
+  console.log("DEBUG wali:", JSON.stringify(await pg.evaluate(() => ({ user: localStorage.getItem("mk_user"), sesi: self.__mqUji.S.sesi, ed: Object.keys(self.__mqUji.S.data.santriEdit || {}), ready: self.__mqUji.S.ready, err: self.__mqUji.S.cloudErr, habis: self.__mqUji.S.sesiHabis, body: document.body.innerText.slice(0, 300) }))), pg._err.slice(0, 5));
   let x = await st(pg);
   cek("wali buka lagi: setoran lama tidak diunduh", !x.setoran.includes("L1") && x.setoran.includes("N1"), x.setoran);
   cek("wali: hafalan ananda benar dari titik awal", hafalBenar(x), JSON.stringify(x.h));
