@@ -7267,5 +7267,10 @@ export const KAMUS2 = {
 "Riwayat notifikasi belum bisa dimuat.": [
 "Notification history can't be loaded yet.",
 "تعذّر تحميل سجل الإشعارات."
-]
+],
+"Yang baru di aplikasi": ["What's new", "ما الجديد"],
+"Ringkasan setiap pembaruan": ["Summary of each update", "ملخص كل تحديث"],
+"Lihat semua pembaruan": ["See all updates", "عرض كل التحديثات"],
+"Mengerti": ["Got it", "حسنًا"],
+"Belum ada catatan pembaruan.": ["No update notes yet.", "لا توجد ملاحظات تحديث بعد."]
 };
