@@ -62,7 +62,8 @@ service cloud.firestore {
     }
     match /mk_profil/{id} {
       allow read: if masuk();
-      allow write: if staf() || (wali() && id == 's_' + santriWali());
+      // v5.87: foto santri hanya diatur Admin & wali asrama (staf); wali tidak lagi menulis profil
+      allow write: if staf();
     }
     // Catatan perubahan & permintaan hapus akun
     match /mk_log/{id} {
@@ -196,6 +197,8 @@ service cloud.firestore {
       allow read: if masuk() && pelaku() in resource.data.anggota;
       allow create: if masuk() && request.resource.data.dari == pelaku()
         && !(wali() && request.resource.data.ke.matches('w_.*'))
+        // v5.87: ustadz yang menyembunyikan akunnya dari wali di Kabar tidak menerima pesan dari wali sama sekali
+        && !(wali() && exists(/databases/$(database)/documents/mk_profil/$(request.resource.data.ke)) && get(/databases/$(database)/documents/mk_profil/$(request.resource.data.ke)).data.get('privatKabar', false) == true)
         && request.resource.data.keys().hasOnly(['anggota', 'obrolan', 'dari', 'ke', 'teks', 'ts', 'story', 'storyFoto'])
         && request.resource.data.ke is string && request.resource.data.ke != pelaku() && request.resource.data.ke.size() > 0 && request.resource.data.ke.size() < 80
         && request.resource.data.anggota is list && request.resource.data.anggota.size() == 2 && request.resource.data.anggota.hasAll([pelaku(), request.resource.data.ke])

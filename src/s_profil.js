@@ -100,7 +100,8 @@ function PasangEmail({ st, ov, onClose }) {
 }
 
 // Foto profil: bisa ditambah/diganti oleh pemilik akun (guru maupun wali)
-export function FotoEdit({ nama, size = 96, kunci }) {
+// v5.87: terkunci = hanya lihat (foto santri diatur Admin & wali asrama, bukan wali)
+export function FotoEdit({ nama, size = 96, kunci, terkunci }) {
   useApp();
   const k = kunci || kunciFoto(nav.user), pr = get("profil", k) || {}, [busy, setBusy] = useState(false), [ask, setAsk] = useState(false);
   const pilih = async e => { const f = e.target.files && e.target.files[0]; e.target.value = ""; if (!f) return;
@@ -109,6 +110,9 @@ export function FotoEdit({ nama, size = 96, kunci }) {
       if (await put("profil", k, o)) toast((pr.foto ? "Foto profil diganti" : "Foto profil ditambahkan") + (h.fotoBadan ? " · latar dihapus untuk poster" : "")); } catch (x) { toast("Foto tidak bisa dibaca. Coba foto lain.", "err"); } setBusy(false); };
   const hapus = async () => { setAsk(false); const o = { ...pr }; delete o.foto; delete o.fotoBadan; delete o.fotoMasker; if (await put("profil", k, o)) toast("Foto profil dihapus"); };
   const [lihat, setLihat] = useState(false);
+  if (terkunci) return html`<div class="foto-blk"><div class="foto-edit">${pr.foto ? html`<button type="button" class="foto-btn" aria-label="Lihat foto profil" onClick=${() => setLihat(true)}><${FotoAv} src=${pr.foto} nama=${nama} size=${size} /></button>` : html`<span class="foto-btn"><${FotoAv} nama=${nama} size=${size} /></span>`}</div>
+    <small class="small foto-kunci"><${Icon} n="lock" s=${12} /> Foto diatur wali asrama</small>
+    ${lihat && pr.foto ? html`<${FotoBesar} src=${pr.foto} nama=${nama} onClose=${() => setLihat(false)} />` : null}</div>`;
   return html`<div class="foto-blk"><div class="foto-edit">
       ${pr.foto ? html`<button type="button" class="foto-btn" aria-label="Lihat foto profil" onClick=${() => setLihat(true)}><${FotoAv} src=${pr.foto} nama=${nama} size=${size} /></button>`
         : html`<label class="foto-btn" aria-label="Tambah foto profil"><${FotoAv} nama=${nama} size=${size} /><input type="file" accept="image/*" onChange=${pilih} /></label>`}
@@ -151,7 +155,7 @@ export function WaliProfil({ sid }) {
       <div class="sticky-act btn-stack"><${Btn} icon="check" onClick=${simpan}>Simpan biodata</${Btn}><${Btn} kind="text" onClick=${() => setEd(false)}>Batal</${Btn}></div></div>`;
   const isi = BIO_S.filter(([k]) => s[k]).length;
   return html`<${SubHeader} title=${staf ? "Biodata Santri" : "Profil Ananda"} sub=${staf ? `Asrama ${a.nama} · diurus musyrif & wali` : "Data utama oleh pondok · pelengkap oleh wali"} />
-    <div class="wrap"><div class="prof-head"><${FotoEdit} nama=${s.nama} kunci=${"s_" + s.id} /><b>${s.nama}</b><small>Kelas ${s.kelas} · Asrama ${a.nama} · ${L.namaHalaqah(s)}</small>
+    <div class="wrap"><div class="prof-head"><${FotoEdit} nama=${s.nama} kunci=${"s_" + s.id} terkunci=${!staf} /><b>${s.nama}</b><small>Kelas ${s.kelas} · Asrama ${a.nama} · ${L.namaHalaqah(s)}</small>
       <div class="prof-bar"><i style=${`width:${Math.round((isi / BIO_S.length) * 100)}%`}></i></div><small>Biodata terisi ${isi} dari ${BIO_S.length}</small></div>
       <${Section} t="Kode akses" /><${Card} cls="kv-card"><div class="kv"><span>Kode akses wali</span><b>${L.kodeAkses(s)}</b></div><p class="small" style="margin:6px 0 0">${staf ? "Untuk masuk akun wali. Berikan hanya kepada wali santri ini." : "Terkunci, tidak bisa diubah. Simpan baik-baik untuk masuk ke aplikasi."}</p></${Card}>
       <${Section} t="Biodata" /><${Card} cls="kv-card"><div class="kv"><span>Nama lengkap <${Icon} n="lock" s=${12} /></span><b>${s.nama}</b></div>
