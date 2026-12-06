@@ -20,7 +20,9 @@ Perkiraan biaya untuk ±200 akun: **Rp0 – ±Rp15 ribu per bulan** (sebagian be
 5. **App Check**: Firebase Console → App Check → Apps → hapus token debug lama (pernah tertulis di repo publik),
    pastikan kunci reCAPTCHA v3 mengizinkan domain `muawanahku.santripay.com`; setelah AI dicoba berjalan, **Enforce** untuk
    Firebase AI Logic (dan Firestore/Storage bila metriknya sudah ±100% permintaan sah).
-6. **AI Logic** (opsional): Firebase Console → AI Logic → Settings → batas permintaan per pengguna.
+6. **Nyalakan sakelar**: di aplikasi (akun Admin) → Akun → Notifikasi → Pengaturan Admin → centang **Fitur paket Blaze**.
+   Sebelum dicentang, aplikasi menyimpan foto seperti dulu (aman walau rules belum di-Publish).
+7. **AI Logic** (opsional): Firebase Console → AI Logic → Settings → batas permintaan per pengguna.
 
 ## Rem darurat (opsional, mati bawaan)
 Fungsi `remAnggaran` mematikan penagihan bila biaya melewati anggaran. Akibatnya Functions/Storage berhenti sampai
