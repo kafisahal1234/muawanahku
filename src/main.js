@@ -34,6 +34,7 @@ import * as PS from "./pesan.js";
 import * as QR from "./quran.js";
 import * as DZ from "./dzikir.js";
 import * as SY from "./s_system.js";
+import { pasangPembaruan, PilPembaruan } from "./pembaruan.js";
 import * as RK from "./s_rekap.js";
 import * as RM from "./s_rekapmodul.js";
 import * as HQ from "./s_halaqah.js";
@@ -207,7 +208,7 @@ function App() {
     ${S.terputus && !online ? html`<${TandaLuring} n=${S.antrean} />` : S.terputus ? html`<div class="sync-bar" role="alert"><span><b>Belum tersambung ke database pondok.</b> ${S.antrean ? `${S.antrean} input tersimpan sementara di HP, dikirim otomatis saat tersambung.` : "Data yang tampil mungkin belum terbaru."}</span><button type="button" onClick=${() => sambungUlang()} disabled=${S.menyambung}>${S.menyambung ? "Menyambung…" : "Coba lagi"}</button></div>`
       : !online ? html`<${TandaLuring} n=${S.antrean} />`
       : !S.ready ? html`<div class="loadpill kecil tunda" role="status">Menyambungkan data…</div>`
-      : S.antrean ? html`<div class="loadpill kecil" role="status">Mengirim ${S.antrean} input…</div>` : null}${top ? null : html`<${BottomNav} wali=${wali} />`}<${SH.PengingatSholat} /><${KB.ProfilKabarHost} /><${Panduan} /><${ToastHost} /></div>`;
+      : S.antrean ? html`<div class="loadpill kecil" role="status">Mengirim ${S.antrean} input…</div>` : null}<${PilPembaruan} />${top ? null : html`<${BottomNav} wali=${wali} />`}<${SH.PengingatSholat} /><${KB.ProfilKabarHost} /><${Panduan} /><${ToastHost} /></div>`;
 }
 // iOS (mode aplikasi/PWA): setelah keyboard ditutup, tinggi layar kadang tidak kembali sehingga navigasi bawah
 // (position:fixed) ikut terangkat ke tengah layar. Paksa browser menghitung ulang tata letak setelah keyboard tertutup.
@@ -227,7 +228,7 @@ try {
     window.addEventListener("mq-rapikan", () => { rapikan(); setTimeout(rapikan, 700); });
     // pengaman: bila tab bawah terlihat tidak menempel di dasar layar (tanpa papan ketik), rapikan lagi
     let tc = 0; window.addEventListener("scroll", () => { if (tc || isian()) return; tc = setTimeout(() => { tc = 0; const bn = document.querySelector(".bnav"); if (!bn || isian()) return;
-      const vv = window.visualViewport, H = vv ? vv.height + vv.offsetTop : window.innerHeight; if (H - bn.getBoundingClientRect().bottom > 8) rapikan(); }, 400); }, { passive: true });
+      const vv = window.visualViewport, H = vv ? vv.height + vv.offsetTop : window.innerHeight; const jarak = parseFloat(getComputedStyle(bn).bottom) || 0; if (H - bn.getBoundingClientRect().bottom > jarak + 8) rapikan(); /* v5.89: tab bawah gaya WA memang melayang ≥10px */ }, 400); }, { passive: true });
   }
 } catch (e) { }
 // Rasa aplikasi asli: tanpa zoom cubit/ketuk-ganda, efek sentuh (ripple), service worker di hosting sendiri
@@ -242,6 +243,7 @@ try {
   }, { passive: true });
   NT.pasangBukaNotif(SCREENS); setTimeout(() => { NT.otomatisPush(); NT.mulaiKotak(); }, 4000); document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { NT.otomatisPush(); NT.mulaiKotak(); } });
   if ("serviceWorker" in navigator && location.protocol === "https:" && window.top === window && !/claude|anthropic/.test(location.hostname)) navigator.serviceWorker.register("sw.js").catch(() => {});
+  pasangPembaruan(); // v5.89: cek versi baru berkala → perbarui sendiri saat aman + pemberitahuan
   // v5.60: siapkan pembuat PDF & Word di HP saat sinyal ada & HP sedang luang → unduh rapor/surat tetap bisa tanpa internet
   if ("serviceWorker" in navigator && location.protocol === "https:") setTimeout(() => { const c = navigator.connection || {};
     if (navigator.onLine === false || c.saveData || /(^|-)2g$/.test(c.effectiveType || "")) return;
