@@ -86,6 +86,13 @@ function mulaiDb(got, cloud) {
 // koleksi yang hanya boleh dibaca staf (sidik kata sandi, permintaan hapus akun)
 const KHUSUS_STAF = ["akun", "hapusAkun", "umpanAI", "izinAju", "alumni", "simakRumah"]; // izinAju: wali memakai kueri tersaring (dengarAju)
 let unsubs = [];
+// v5.91 hemat kuota: akun wali hanya mengunduh catatan milik ananda (bukan seluruh pondok); catatan kerja staf tidak diunduh sama sekali.
+// Data di database tidak berubah/terhapus — hanya kueri pembacaannya yang disaring. Koleksi lain (master, Kabar, setoran untuk Kabar & peringkat) tetap penuh.
+const TANPA_WALI = ["log", "khidmah"];
+const SARING_WALI = { mutabaah: "santri", izin: "santri", bap: "santri", raporCatatan: "santri", nilaiTahfidz: "santri", tahsin: "santri", absenHalaqah: "status", absenKelas: "status", motd: "status" };
+const kueriWali = (kol, c, sid) => (SARING_WALI[c] === "status" ? kol.where("status." + sid, "!=", null) : kol.where(SARING_WALI[c], "==", sid));
+const sidWaliTersimpan = () => { try { const u = JSON.parse(localStorage.getItem("mk_user") || "null"); return u && u.kind === "wali" ? u.id : ""; } catch (e) { return ""; } };
+let waliAktif = "";
 // Pesan (DM): kueri tersaring per akun (rules hanya mengizinkan pesan yang memuat akun ini di `anggota`)
 let pesanUnsub = null, pesanUntuk = "";
 export function dengarPesan(p) {
@@ -113,10 +120,11 @@ export function dengarSimak(sid) {
   simakUnsub = (S.cloud ? kol.where("santri", "==", sid) : kol).onSnapshot(snap => { const o = {}; snap.docs.forEach(d => { o[d.id] = d.data(); }); S.data.simakRumah = o; emit(); },
     err => { console.warn("Simak di rumah belum bisa dibaca:", err && (err.code || err.message)); simakUnsub = null; simakUntuk = ""; });
 }
-function berhentiDengar() { try { simakUnsub && simakUnsub(); } catch (e) { } simakUnsub = null; simakUntuk = ""; try { ajuUnsub && ajuUnsub(); } catch (e) { } ajuUnsub = null; ajuUntuk = ""; try { pesanUnsub && pesanUnsub(); } catch (e) { } pesanUnsub = null; pesanUntuk = ""; unsubs.forEach(f => { try { f(); } catch (e) { } }); unsubs = []; }
+function berhentiDengar() { waliAktif = ""; try { simakUnsub && simakUnsub(); } catch (e) { } simakUnsub = null; simakUntuk = ""; try { ajuUnsub && ajuUnsub(); } catch (e) { } ajuUnsub = null; ajuUntuk = ""; try { pesanUnsub && pesanUnsub(); } catch (e) { } pesanUnsub = null; pesanUntuk = ""; unsubs.forEach(f => { try { f(); } catch (e) { } }); unsubs = []; }
 function dengar(jenis) {
   berhentiDengar();
-  const cols = jenis === "wali" ? COLS.filter(c => !KHUSUS_STAF.includes(c)) : COLS;
+  const sidW = jenis === "wali" && S.cloud ? sidWaliTersimpan() : ""; waliAktif = sidW;
+  const cols = jenis === "wali" ? COLS.filter(c => !KHUSUS_STAF.includes(c) && !(S.cloud && TANPA_WALI.includes(c)) && !(S.cloud && SARING_WALI[c] && !sidW)) : COLS;
   COLS.forEach(c => (S.data[c] = {}));
   S.ready = false;
   let pending = new Set(cols), belumAda = new Set(cols), siapCepat = null, adaIsi = false;
@@ -125,7 +133,7 @@ function dengar(jenis) {
   const cekCepat = () => { if (S.ready || belumAda.size || siapCepat || !(adaIsi || navigator.onLine === false)) return; siapCepat = setTimeout(() => { if (!S.ready) { S.ready = true; clearTimeout(timer); emit(); } }, navigator.onLine === false ? 0 : 1200); };
   cols.forEach(c => {
     // wali hanya boleh membaca story untuk "semua" (aturan Firestore menolak kueri tanpa saringan ini)
-    const kol = db.collection("mk_" + c), q = jenis === "wali" && c === "story" && typeof kol.where === "function" ? kol.where("untuk", "==", "semua") : kol;
+    const kol = db.collection("mk_" + c), q = jenis === "wali" && c === "story" && typeof kol.where === "function" ? kol.where("untuk", "==", "semua") : sidW && SARING_WALI[c] && typeof kol.where === "function" ? kueriWali(kol, c, sidW) : kol;
     const u = q.onSnapshot(snap => {
       const o = {};
       snap.docs.forEach(d => { o[d.id] = d.data(); });
@@ -148,6 +156,17 @@ function dengar(jenis) {
     });
     if (typeof u === "function") unsubs.push(u);
   });
+}
+// v5.91 dipanggil saat akun wali dikenali (masuk pertama kali): pasang kueri tersaring ananda untuk koleksi yang belum didengar
+export function dengarWali(sid) {
+  if (!S.cloud || S.mode !== "db" || !db || !sid || !S.sesi || S.sesi.jenis !== "wali" || waliAktif === sid) return;
+  if (waliAktif) { dengar("wali"); return; } // ganti ananda (jarang): pasang ulang semuanya
+  waliAktif = sid;
+  Object.keys(SARING_WALI).forEach(c => { const kol = db.collection("mk_" + c); if (typeof kol.where !== "function") return;
+    const u = kueriWali(kol, c, sid).onSnapshot(snap => { const o = {}; snap.docs.forEach(d => { o[d.id] = d.data(); }); S.data[c] = o;
+      bacaAntrean().filter(x => x.col === c).forEach(x => { if (x.hapus) { const o2 = { ...S.data[c] }; delete o2[x.id]; S.data[c] = o2; } else S.data[c] = { ...S.data[c], [x.id]: x.obj }; }); emit(); },
+      err => { console.warn("Catatan ananda belum bisa dibaca (" + c + "):", err && (err.code || err.message)); });
+    if (typeof u === "function") unsubs.push(u); });
 }
 const tungguSiap = async (ms = 25000) => { for (let i = 0; i < ms / 250 && !S.ready; i++) await new Promise(r => setTimeout(r, 250)); };
 const tungguDb = async (ms = 20000) => { for (let i = 0; i < ms / 250 && !(S.mode === "db" && db); i++) await new Promise(r => setTimeout(r, 250)); return S.mode === "db" && !!db; };
