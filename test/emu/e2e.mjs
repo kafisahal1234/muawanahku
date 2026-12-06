@@ -46,7 +46,7 @@ async function buka(akun) {
   await ctx.close(); }
 { const { ctx, pg, log } = await buka("staf");
   const teks = await pg.locator("body").innerText();
-  cek("staf masuk & Beranda tampil", /Assalamu/.test(teks), teks.slice(0, 120).replace(/\s+/g, " "));
+  cek("staf masuk & Beranda tampil", /Assalamu/.test(teks), (await pg.locator(".note").allInnerTexts().catch(() => [])).join(" | ") + " || " + log.slice(-6).join(" | "));
   await pg.locator(".bnav button").filter({ hasText: "Cari" }).first().click().catch(() => { }); await pg.waitForTimeout(1500);
   const cari = await pg.locator("body").innerText(); cek("staf melihat semua santri", /Fulan Uji/.test(cari) && /Budi Uji/.test(cari));
   const ditolak = log.filter(x => /permission|insufficient/i.test(x)); cek("staf tanpa penolakan izin baca", !ditolak.length, ditolak.slice(0, 3).join(" | "));
