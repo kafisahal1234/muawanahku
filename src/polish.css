@@ -2625,3 +2625,6 @@ html body .evx .evx-ls>li+li{border-top:1px solid var(--garis-lembut)!important}
 html[data-tema=gelap] body .sub-h .seg button.on{background:rgba(255,255,255,.92)!important;color:#0B5D3B!important}
 /* nilai "Belum" di kartu wali: tetap redup tapi terbaca (kontras ≥ 4,5 di atas --isi) */
 html:not([data-tema=gelap]) body .aht-k.mut b{color:#5F7268!important}
+/* kartu yang isinya hanya "Belum ada …": cukup satu wadah — kotak kosong di dalamnya tanpa bidang */
+html body .card>.empty:only-child{background:transparent!important;padding-top:18px!important;padding-bottom:18px!important}
+html body .card>.empty:only-child>svg{background:var(--isi)!important;box-shadow:none!important}
