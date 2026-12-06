@@ -233,7 +233,9 @@ service cloud.firestore {
         && !(wali() && request.resource.data.ke.matches('w_.*'))
         // v5.87: ustadz yang menyembunyikan akunnya dari wali di Kabar tidak menerima pesan dari wali sama sekali
         && !(wali() && exists(/databases/$(database)/documents/mk_profil/$(request.resource.data.ke)) && get(/databases/$(database)/documents/mk_profil/$(request.resource.data.ke)).data.get('privatKabar', false) == true)
-        && request.resource.data.keys().hasOnly(['anggota', 'obrolan', 'dari', 'ke', 'teks', 'ts', 'story', 'storyFoto', 'hapusPada']) && ttlSah(request.resource.data)
+        && request.resource.data.keys().hasOnly(['anggota', 'obrolan', 'dari', 'ke', 'teks', 'ts', 'story', 'storyFoto', 'hapusPada', 'balas']) && ttlSah(request.resource.data)
+        // v6.2 balas pesan tertentu: kutipan pendek
+        && (!('balas' in request.resource.data) || (request.resource.data.balas is map && request.resource.data.balas.keys().hasOnly(['id', 'dari', 'teks']) && request.resource.data.balas.teks is string && request.resource.data.balas.teks.size() <= 140))
         && request.resource.data.ke is string && request.resource.data.ke != pelaku() && request.resource.data.ke.size() > 0 && request.resource.data.ke.size() < 80
         && request.resource.data.anggota is list && request.resource.data.anggota.size() == 2 && request.resource.data.anggota.hasAll([pelaku(), request.resource.data.ke])
         && request.resource.data.obrolan is string
@@ -243,6 +245,11 @@ service cloud.firestore {
         && (!('storyFoto' in request.resource.data) || (request.resource.data.storyFoto is string && request.resource.data.storyFoto.size() <= 30000 && request.resource.data.storyFoto.matches('data:image/jpeg;base64,.*')));
       // penerima hanya boleh menandai "dibaca"
       allow update: if masuk() && resource.data.ke == pelaku() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['dibaca']) && request.resource.data.dibaca is number;
+      // v6.2 reaksi (❤ dll.): kedua anggota hanya boleh mengubah reaksinya sendiri di `suka` {<pelaku>: emoji}
+      allow update: if masuk() && pelaku() in resource.data.anggota && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['suka'])
+        && request.resource.data.suka is map && request.resource.data.suka.size() <= 2
+        && request.resource.data.suka.diff(resource.data.get('suka', {})).affectedKeys().hasOnly([pelaku()])
+        && (!(pelaku() in request.resource.data.suka) || (request.resource.data.suka[pelaku()] is string && request.resource.data.suka[pelaku()].size() <= 16));
       // batalkan kirim: hanya pengirim
       allow delete: if masuk() && resource.data.dari == pelaku();
     }

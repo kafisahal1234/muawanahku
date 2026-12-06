@@ -1,6 +1,6 @@
 // Pesan (DM) gaya Instagram — hanya tulisan (tanpa foto/video). Ustadz/staf ke semua akun; wali hanya ke ustadz/staf, tidak ke sesama wali (keputusan pengguna); pesan > 60 hari dihapus server;
 // isi pesan PRIBADI: hanya pengirim & penerima yang bisa membaca (rules: pelaku ada di `anggota`).
-// Data: mk_dm/<id> {anggota:[a,b], obrolan:"a__b" (urut), dari, ke, teks ≤ 1000, ts, dibaca?, story?, storyFoto?}
+// Data: mk_dm/<id> {anggota:[a,b], obrolan:"a__b" (urut), dari, ke, teks ≤ 1000, ts, dibaca?, story?, storyFoto?, balas?{id,dari,teks≤120}, suka?{<pelaku>: emoji}}
 // "Balas cerita": pesan dengan `story` + `storyFoto` (gambar kecil ≤ 25 KB) seperti Instagram.
 import { useEffect, useRef, useState } from "preact/hooks";
 import { html, nav, useApp, Icon, Confirm, Empty } from "./ui.js";
@@ -8,6 +8,7 @@ import { S, all, get, put, del, toast, uid, dengarPesan } from "./store.js";
 import * as L from "./logic.js";
 import { FotoAv } from "./common.js";
 import { pelaku, infoPelaku, waktuRelatif } from "./kabar.js";
+import * as KB from "./kabar.js";
 import { ymdWib } from "./waktu.js";
 
 export const MAKS_PESAN = 1000;
@@ -81,40 +82,91 @@ export function PesanBaru() {
   </div>`;
 }
 
-// ======== Ruang obrolan ========
+// ======== Ruang obrolan (v6.2 gaya Instagram) ========
+// ketuk dua kali = ❤ · tekan lama = reaksi + Balas/Salin/Batalkan kirim · geser kanan = balas · emoji saja = besar tanpa gelembung
+export const REAKSI = ["❤️", "😂", "😮", "😢", "🙏", "👍"];
+const EMOJI_CEPAT = ["😊", "🤲", "🙏", "❤️", "👍", "😂", "🥰", "MasyaAllah", "Barakallah", "Aamiin", "Alhamdulillah", "Jazakallah khairan"];
 const tglPisah = ms => { const t = ymdWib(ms), T = L.today(); return t === T ? "Hari ini" : t === L.addDays(T, -1) ? "Kemarin" : L.fmtTgl ? L.fmtTgl(t) : t; };
 const jam = ms => new Date(ms).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" }).replace(":", ".");
+const emojiSaja = t => { const s = String(t || "").trim(); if (!s || s.length > 16) return false; try { return /^(\p{Extended_Pictographic}|\p{Emoji_Component}|‍|️|\s)+$/u.test(s) && /\p{Extended_Pictographic}/u.test(s); } catch (e) { return false; } };
+export async function reaksiPesan(m, emo) {
+  const p = pelaku(); if (!p || !m || !m.anggota || !m.anggota.includes(p)) return;
+  const suka = { ...(m.suka || {}) }; if (suka[p] === emo || !emo) delete suka[p]; else suka[p] = emo;
+  const { id, ...isi } = m; await put("dm", id, { ...isi, suka });
+}
+function MsgBaris({ m, k, l, saya, i, onAksi, onBalas, onSuka }) {
+  const milik = m.dari === saya, sblm = l[k - 1], ssdh = l[k + 1], dekat = (a, b) => a && b && a.dari === b.dari && Math.abs((b.ts || 0) - (a.ts || 0)) < 60 * 60e3 && ymdWib(a.ts) === ymdWib(b.ts);
+  const awal = !dekat(sblm, m), akhir = !dekat(m, ssdh), besar = !m.story && !m.balas && emojiSaja(m.teks), reaksi = Object.entries(m.suka || {});
+  const ref = useRef(null), g = useRef(null), [dx, setDx] = useState(0), [hati, setHati] = useState(0);
+  const turun = e => { g.current = { x: e.clientX, y: e.clientY, t: Date.now(), lama: setTimeout(() => { if (g.current && !g.current.geser) { g.current.batal = true; if (navigator.vibrate) try { navigator.vibrate(8); } catch (x) { } onAksi(m, ref.current); } }, 430) }; };
+  const gerak = e => { const s = g.current; if (!s) return; const x = e.clientX - s.x, y = e.clientY - s.y; if (!s.geser && Math.abs(x) > 10 && Math.abs(x) > Math.abs(y) * 1.5 && x > 0) { s.geser = true; clearTimeout(s.lama); }
+    if (Math.abs(y) > 12 && !s.geser) clearTimeout(s.lama); if (s.geser) setDx(Math.min(72, Math.max(0, x))); };
+  const naik = () => { const s = g.current; g.current = null; if (!s) return; clearTimeout(s.lama); if (s.geser) { if (dx > 48) { onBalas(m); if (navigator.vibrate) try { navigator.vibrate(8); } catch (x) { } } setDx(0); return; }
+    if (s.batal) return; const kini = Date.now(); if (ref.current && kini - (ref.current._ketuk || 0) < 300) { ref.current._ketuk = 0; onSuka(m); setHati(kini); } else if (ref.current) ref.current._ketuk = kini; };
+  const kls = "dm-msg" + (milik ? " saya" : "") + (awal ? " awal" : "") + (akhir ? " akhir" : "") + (reaksi.length ? " berreaksi" : "");
+  return html`<div class=${kls}>
+    ${!milik ? html`<span class="dm-av">${akhir ? html`<${FotoAv} src=${i.foto} nama=${i.nama} size=${28} />` : null}</span>` : null}
+    <div class="dm-gel-w" style=${dx ? `transform:translateX(${dx}px)` : ""}>
+      ${dx ? html`<span class="dm-balas-ic" style=${`opacity:${Math.min(1, dx / 48)}`}><${Icon} n="reply" s=${18} w=${2.2} /></span>` : null}
+      ${m.balas ? html`<div class="dm-kutip"><small>${milik ? (m.balas.dari === saya ? "Anda membalas diri sendiri" : `Anda membalas ${i.nama}`) : (m.balas.dari === saya ? "Membalas Anda" : `${i.nama} membalas`)}</small><span>${m.balas.teks}</span></div>` : null}
+      ${m.story ? html`<div class="dm-story"><small>${milik ? `Anda membalas story ${i.nama}` : "Membalas story Anda"}</small>${m.storyFoto ? html`<img src=${m.storyFoto} alt="Story" />` : html`<span class="dm-story-hilang">Story tidak tersedia lagi</span>`}</div>` : null}
+      <p ref=${ref} class=${"dm-gel" + (besar ? " besar" : "")} title=${jam(m.ts)} onPointerDown=${turun} onPointerMove=${gerak} onPointerUp=${naik} onPointerCancel=${() => { if (g.current) clearTimeout(g.current.lama); g.current = null; setDx(0); }}
+        onContextMenu=${e => { e.preventDefault(); onAksi(m, ref.current); }}>${m.teks}${hati ? html`<i key=${hati} class="dm-hati-anim" aria-hidden="true">❤️</i>` : null}</p>
+      ${reaksi.length ? html`<button type="button" class="dm-reaksi" aria-label="Reaksi" onClick=${() => onAksi(m, ref.current)}>${[...new Set(reaksi.map(r => r[1]))].join("")}${reaksi.length > 1 ? html`<b>${reaksi.length}</b>` : null}</button>` : null}
+    </div></div>`;
+}
 export function PesanObrolan({ dengan }) {
   useApp(); usePendengarPesan();
-  const saya = pelaku(), i = infoPelaku(dengan), l = isiObrolan(dengan), [teks, setTeks] = useState(""), [kirim, setKirim] = useState(false), [batal, setBatal] = useState(null), bawah = useRef(null), inRef = useRef(null), tekan = useRef(0);
+  const saya = pelaku(), i = infoPelaku(dengan), l = isiObrolan(dengan), [teks, setTeks] = useState(""), [kirim, setKirim] = useState(false), [batal, setBatal] = useState(null);
+  const [aksi, setAksi] = useState(null), [balas, setBalas] = useState(null), [emo, setEmo] = useState(false), bawah = useRef(null), isiRef = useRef(null), inRef = useRef(null), ruang = useRef(null);
   // tandai dibaca (pesan masuk yang belum dibaca)
   const belum = l.filter(m => m.ke === saya && !m.dibaca).map(m => m.id).join(",");
   useEffect(() => { if (!belum) return; l.filter(m => m.ke === saya && !m.dibaca).forEach(m => put("dm", m.id, { ...m, dibaca: Date.now(), id: undefined })); }, [belum]);
   useEffect(() => { const el = bawah.current; el && el.scrollIntoView({ block: "end" }); }, [l.length]);
+  // papan ketik HP: tinggi ruang obrolan mengikuti layar yang terlihat → kotak ketik selalu tepat di atas papan ketik
+  useEffect(() => { const vv = window.visualViewport; if (!vv) return; const f = () => { const r = ruang.current; if (!r) return; r.style.height = vv.height + "px"; r.style.transform = `translateY(${vv.offsetTop}px)`; const el = bawah.current; el && el.scrollIntoView({ block: "end" }); };
+    vv.addEventListener("resize", f); vv.addEventListener("scroll", f); f(); return () => { vv.removeEventListener("resize", f); vv.removeEventListener("scroll", f); }; }, []);
   useEffect(() => () => { const a = document.activeElement; if (a && a.blur && a.closest && a.closest(".dm-in")) a.blur(); window.dispatchEvent(new Event("mq-rapikan")); }, []);
-  const kirimKu = async () => { if (kirim || !teks.trim()) return; setKirim(true); if (await kirimPesan(dengan, teks)) setTeks(""); setKirim(false); };
-  const akhirSaya = [...l].reverse().find(m => m.dari === saya);
-  let hariLalu = "";
-  return html`<div class="ig dm dm-ruang">
+  const tinggi = el => { if (!el) return; el.style.height = "auto"; el.style.height = Math.min(120, el.scrollHeight) + "px"; };
+  const kirimKu = async t => { const isi = t != null ? t : teks; if (kirim || !String(isi).trim()) return; setKirim(true);
+    const ex = balas ? { balas: { id: balas.id, dari: balas.dari, teks: String(balas.teks || "").slice(0, 120) } } : null;
+    if (await kirimPesan(dengan, isi, ex)) { if (t == null) { setTeks(""); setTimeout(() => tinggi(inRef.current), 0); } setBalas(null); }
+    setKirim(false); };
+  const akhirSaya = [...l].reverse().find(m => m.dari === saya), boleh = bolehKirim(saya, dengan);
+  const keBalas = m => { setBalas(m); setAksi(null); setTimeout(() => inRef.current && inRef.current.focus(), 30); };
+  let hariLalu = "", tsLalu = 0;
+  return html`<div class="ig dm dm-ruang" ref=${ruang}>
     <header class="ig-top dm-kepala"><button type="button" class="ig-ib" aria-label="Kembali" onClick=${() => nav.back()}><${Icon} n="left" s=${26} w=${2.2} /></button>
-      <span class="dm-siapa"><${FotoAv} src=${i.foto} nama=${i.nama} size=${34} /><span><b>${i.nama}</b><small>${i.peran}</small></span></span></header>
-    <div class="dm-isi">
-      <div class="dm-profil"><${FotoAv} src=${i.foto} nama=${i.nama} size=${84} /><b>${i.nama}</b><small>${i.peran} · MuawanahQu</small><span class="dm-privat"><${Icon} n="lock" s=${13} /> Pesan hanya bisa dibaca Anda dan ${i.nama}</span></div>
-      ${l.map((m, k) => { const milik = m.dari === saya, h = ymdWib(m.ts), pisah = h !== hariLalu; hariLalu = h; const lanjut = l[k + 1] && l[k + 1].dari === m.dari && ymdWib(l[k + 1].ts) === h;
-        return html`${pisah ? html`<p class="dm-hari">${tglPisah(m.ts)}</p>` : null}
-          <div key=${m.id} class=${"dm-msg" + (milik ? " saya" : "") + (lanjut ? " lanjut" : "")}>
-            ${!milik ? html`<span class="dm-av">${lanjut ? null : html`<${FotoAv} src=${i.foto} nama=${i.nama} size=${26} />`}</span>` : null}
-            <div class="dm-gel-w">
-              ${m.story ? html`<div class="dm-story"><small>${milik ? `Anda membalas story ${i.nama}` : "Membalas story Anda"}</small>${m.storyFoto ? html`<img src=${m.storyFoto} alt="Story" />` : html`<span class="dm-story-hilang">Story tidak tersedia lagi</span>`}</div>` : null}
-              <p class="dm-gel" title=${jam(m.ts)} onPointerDown=${() => { tekan.current = Date.now(); }} onPointerUp=${() => { if (milik && Date.now() - tekan.current > 450) setBatal(m); }} onContextMenu=${e => { if (milik) { e.preventDefault(); setBatal(m); } }}>${m.teks}<time>${jam(m.ts)}</time></p>
-              ${milik && akhirSaya && akhirSaya.id === m.id ? html`<small class="dm-status">${m.dibaca ? "Dilihat" : "Terkirim"}</small>` : null}
-            </div></div>`; })}
+      <button type="button" class="dm-siapa" onClick=${e => KB.bukaProfil(dengan, e)}><${FotoAv} src=${i.foto} nama=${i.nama} size=${36} /><span><b>${i.nama}</b><small>${i.peran}</small></span></button></header>
+    <div class="dm-isi" ref=${isiRef}>
+      <div class="dm-profil"><${FotoAv} src=${i.foto} nama=${i.nama} size=${88} /><b>${i.nama}</b><small>${i.peran} · MuawanahQu</small>
+        <button type="button" class="dm-lihat-profil" onClick=${e => KB.bukaProfil(dengan, e)}>Lihat profil</button>
+        <span class="dm-privat"><${Icon} n="lock" s=${13} /> Pesan hanya bisa dibaca Anda dan ${i.nama}</span></div>
+      ${l.map((m, k) => { const h = ymdWib(m.ts), pisah = h !== hariLalu || (m.ts || 0) - tsLalu > 60 * 60e3; hariLalu = h; tsLalu = m.ts || 0;
+        return html`${pisah ? html`<p class="dm-hari">${tglPisah(m.ts)} ${jam(m.ts)}</p>` : null}
+          <${MsgBaris} key=${m.id} m=${m} k=${k} l=${l} saya=${saya} i=${i} onAksi=${(x, el) => setAksi({ m: x, el })} onBalas=${keBalas} onSuka=${x => { if ((x.suka || {})[saya] !== "❤️") reaksiPesan(x, "❤️"); }} />
+          ${m.dari === saya && akhirSaya && akhirSaya.id === m.id ? html`<small class="dm-status">${m.dibaca ? "Dilihat" : "Terkirim"}</small>` : null}`; })}
       <i ref=${bawah}></i>
     </div>
-    ${!bolehKirim(saya, dengan) ? html`<p class="dm-tutup">${privatKabar(dengan) ? "Ustadz ini tidak menerima pesan dari wali di Kabar. Hubungi lewat Akun → Hubungi ustadz." : "Pesan antar wali santri tidak tersedia. Silakan hubungi ustadz/staf."}</p>` : html`<div class="dm-in"><textarea ref=${inRef} rows="1" maxlength=${MAKS_PESAN} placeholder="Kirim pesan…" value=${teks}
-        onInput=${e => { setTeks(e.target.value); e.target.style.height = "auto"; e.target.style.height = Math.min(120, e.target.scrollHeight) + "px"; }}
-        onKeyDown=${e => { if (e.key === "Enter" && !e.shiftKey && !("ontouchstart" in window)) { e.preventDefault(); kirimKu(); } }}></textarea>
-      ${teks.trim() ? html`<button type="button" class="dm-kirim" disabled=${kirim} onMouseDown=${e => e.preventDefault()} onClick=${kirimKu}>Kirim</button>` : null}</div>`}
+    ${!boleh ? html`<p class="dm-tutup">${privatKabar(dengan) ? "Ustadz ini tidak menerima pesan dari wali di Kabar. Hubungi lewat Akun → Hubungi ustadz." : "Pesan antar wali santri tidak tersedia. Silakan hubungi ustadz/staf."}</p>`
+      : html`<div class="dm-bawah">
+        ${balas ? html`<div class="dm-balas-pra"><span><b>Membalas ${balas.dari === saya ? "diri sendiri" : i.nama}</b><small>${balas.teks}</small></span><button type="button" class="ig-ib" aria-label="Batal membalas" onClick=${() => setBalas(null)}><${Icon} n="x" s=${18} w=${2.2} /></button></div>` : null}
+        ${emo ? html`<div class="dm-emo">${EMOJI_CEPAT.map(x => html`<button type="button" class=${x.length > 3 ? "kata" : ""} onMouseDown=${e => e.preventDefault()} onClick=${() => { const t = (teks ? teks + (x.length > 3 ? " " : "") : "") + x; setTeks(t); setTimeout(() => { tinggi(inRef.current); inRef.current && inRef.current.focus(); }, 0); }}>${x}</button>`)}</div>` : null}
+        <div class="dm-in"><button type="button" class=${"dm-in-emo" + (emo ? " on" : "")} aria-label="Emoji & ucapan cepat" onMouseDown=${e => e.preventDefault()} onClick=${() => setEmo(v => !v)}><${Icon} n="smile" s=${22} w=${2} /></button>
+          <textarea ref=${inRef} rows="1" maxlength=${MAKS_PESAN} placeholder="Kirim pesan…" value=${teks} onInput=${e => { setTeks(e.target.value); tinggi(e.target); }}
+            onKeyDown=${e => { if (e.key === "Enter" && !e.shiftKey && !("ontouchstart" in window)) { e.preventDefault(); kirimKu(); } }}></textarea>
+          ${teks.trim() ? html`<button type="button" class="dm-kirim" aria-label="Kirim" disabled=${kirim} onMouseDown=${e => e.preventDefault()} onClick=${() => kirimKu()}><${Icon} n="send" s=${19} w=${2.3} /></button>`
+            : html`<button type="button" class="dm-in-hati" aria-label="Kirim ❤️" disabled=${kirim} onClick=${() => kirimKu("❤️")}><${Icon} n="heart" s=${24} w=${2} /></button>`}</div></div>`}
+    ${aksi ? html`<div class="dm-aksi-bg" onClick=${e => { if (e.target === e.currentTarget) setAksi(null); }}>
+      <div class="dm-aksi" role="dialog" aria-label="Pilihan pesan">
+        <div class="dm-aksi-reaksi">${REAKSI.map(x => html`<button type="button" class=${(aksi.m.suka || {})[saya] === x ? "on" : ""} onClick=${() => { reaksiPesan(aksi.m, x); setAksi(null); }}>${x}</button>`)}</div>
+        <p class="dm-aksi-isi">${aksi.m.teks}</p>
+        ${Object.keys(aksi.m.suka || {}).length ? html`<div class="dm-aksi-siapa">${Object.entries(aksi.m.suka).map(([p, e]) => html`<span>${e} ${p === saya ? "Anda" : infoPelaku(p).nama}</span>`)}</div>` : null}
+        <div class="dm-aksi-menu">
+          ${boleh ? html`<button type="button" onClick=${() => keBalas(aksi.m)}><${Icon} n="reply" s=${19} />Balas</button>` : null}
+          <button type="button" onClick=${() => { try { navigator.clipboard.writeText(aksi.m.teks); toast("Pesan disalin"); } catch (e) { } setAksi(null); }}><${Icon} n="copy" s=${19} />Salin</button>
+          ${aksi.m.dari === saya ? html`<button type="button" class="merah" onClick=${() => { setBatal(aksi.m); setAksi(null); }}><${Icon} n="trash" s=${19} />Batalkan kirim</button>` : null}
+        </div></div></div>` : null}
     <${Confirm} open=${!!batal} danger title="Batalkan kirim?" text="Pesan ini akan dihapus untuk Anda dan penerima." yes="Batalkan kirim" onYes=${async () => { const m = batal; setBatal(null); await del("dm", m.id); toast("Pesan dibatalkan"); }} onNo=${() => setBatal(null)} />
   </div>`;
 }

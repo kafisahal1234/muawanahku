@@ -9,6 +9,11 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v6.2", tgl: "7 Desember 2026", penting: true,
+    staf: ["Story makin seperti Instagram: cubit dua jari untuk memperbesar & memutar stiker/teks, seret ke tempat sampah untuk membuang, pena untuk menggambar, gaya huruf, dan stiker jauh lebih banyak.",
+      "Pesan (DM): ketuk dua kali untuk ❤, tekan lama untuk reaksi, balas, atau salin; geser pesan ke kanan untuk membalas; tombol emoji & ucapan cepat.",
+      "Kabar milad tidak hilang lagi setelah harinya."],
+    wali: ["Pesan ke ustadz lebih nyaman: ketuk dua kali untuk ❤, tekan lama untuk membalas atau menyalin, dan ada emoji & ucapan cepat.", "Kabar milad tetap bisa dilihat setelah harinya."] },
   { v: "v6.1", tgl: "7 Desember 2026", penting: true,
     staf: ["Setiap aplikasi diperbarui, ringkasan seperti ini muncul sekali. Riwayatnya ada di Akun → Yang baru di aplikasi."],
     wali: ["Setiap aplikasi diperbarui, ringkasan seperti ini muncul sekali. Riwayatnya ada di Akun → Yang baru di aplikasi."] },
