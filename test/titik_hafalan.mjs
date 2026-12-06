@@ -1,4 +1,4 @@
-// v5.93 hemat kuota tahap 2: hitungan hafalan dari TITIK AWAL + setoran sejak batas harus SAMA dengan hitungan dari seluruh setoran.
+// v5.97 hemat kuota tahap 2: hitungan hafalan dari TITIK AWAL + setoran sejak batas harus SAMA dengan hitungan dari seluruh setoran.
 // Data contoh fiktif (test/contoh/seed.json) + setoran acak (ziyadah, tasmi' lulus/ulang, lewati tasmi', tasmi' susulan) Nov 2026 – Jul 2027.
 // Jalankan: node test/titik_hafalan.mjs   (harus "BEDA 0")
 import { build } from "esbuild";

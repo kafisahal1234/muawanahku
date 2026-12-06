@@ -96,7 +96,7 @@ export async function connectFirestore(cfg) {
       // bersinyal tunggu konfirmasi server maks. 0,7 dtk (dulu 2,5 dtk). Penolakan server yang datang belakangan tetap diberitahukan.
       doc: id => ({ set: obj => tulisCepat(fs.setDoc(fs.doc(d, name, id), enc(obj))), delete: () => tulisCepat(fs.deleteDoc(fs.doc(d, name, id))) }),
       onSnapshot: (cb, err) => fs.onSnapshot(fs.collection(d, name), { includeMetadataChanges: true }, snap => cb({ docs: snap.docs.map(x => ({ id: x.id, data: () => dec(x.data()) })), metadata: { fromCache: snap.metadata.fromCache } }), err),
-      // v5.93 baca sekali (data lama): conds = [[field, op, nilai], …]. Hanya dari server: simpanan HP bisa tidak lengkap
+      // v5.97 baca sekali (data lama): conds = [[field, op, nilai], …]. Hanya dari server: simpanan HP bisa tidak lengkap
       // (dulu hanya kueri terbatas yang tersimpan), jadi bila gagal dilempar agar bisa dicoba lagi — jangan dianggap sudah termuat.
       cari: async conds => { const q = fs.query(fs.collection(d, name), ...conds.map(([f, op, v]) => fs.where(f, op, v)));
         const snap = await fs.getDocsFromServer(q);

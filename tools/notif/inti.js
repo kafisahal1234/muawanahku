@@ -226,7 +226,7 @@ export function kabarHarian(s, T) {
   return bag.length ? `Alhamdulillah, hari ini ananda ${bag.join("; ")}.` : null;
 }
 
-// v5.93 hemat kuota tahap 2: titik awal hafalan per santri (posisi hafalan dari seluruh setoran sebelum tanggal titik).
+// v5.97 hemat kuota tahap 2: titik awal hafalan per santri (posisi hafalan dari seluruh setoran sebelum tanggal titik).
 // Aplikasi mengunduh setoran sejak awal semester lalu saja lalu melanjutkan hitungan dari titik ini (hasil sama dengan hitungan penuh).
 export const tanggalTitik = () => L.tanggalTitik();
 export const idSantri = () => L.santriList().map(s => s.id);
