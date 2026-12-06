@@ -31,9 +31,11 @@ export function acara(now = new Date()) {
   const T = L.today(), n = sekarang(now), st = L.setelan(), out = [];
   const tambah = (kunci, kat, penerima, judul, isi, buka) => out.push({ kunci, kat, penerima, judul, isi, buka: buka || null });
   // 1) Halaqah: saat mulai (bila belum diabsen) dan pengingat kedua 75 menit kemudian
-  if (L.hariAktif(T, "halaqah")) L.sesiHari(T).forEach(se => {
+  // v5.86: libur boleh khusus satu pondok → sesi dihitung per pondok halaqah
+  L.SESI.forEach(se => {
     const t0 = menit(st.jamHalaqah[se]); if (t0 == null) return;
     L.HALAQAH.forEach(h => {
+      const ph = L.pondokHalaqah(h) || undefined; if (!L.hariAktif(T, "halaqah", ph) || !L.sesiHari(T, ph).includes(se)) return;
       if (!h.guru || guruIzin(h.guru, T) || get("absenHalaqah", L.halaqahKey(h.id, T, se))) return;
       const ke = [{ jenis: "staff", uid: h.guru }], buka = { s: "absenHalaqah", p: { sesi: se } };
       if (dalam(n, t0 - 5, t0 + 30)) tambah(`hq:${h.id}:${T}:${se}`, "kbm", ke, `Halaqah ${se} · ${st.jamHalaqah[se]}`, `Bismillah, saatnya halaqah ${se}. Jangan lupa absen dan catat setoran santri.`, buka);
@@ -52,7 +54,7 @@ export function acara(now = new Date()) {
   // 3) Mutaba'ah asrama (Senin–Jumat)
   const mt = menit(st.jamMutabaah);
   if (mt != null && L.hariAktif(T, "mutabaah") && (dalam(n, mt - 5, mt + 40) || dalam(n, mt + 90, mt + 130))) L.ASRAMA.forEach(a => {
-    if (!a.musyrif || guruIzin(a.musyrif, T) || L.mutTidakDinilai(a.id, T)) return;
+    if (!a.musyrif || guruIzin(a.musyrif, T) || !L.hariAktif(T, "mutabaah", a.pondok) || L.mutTidakDinilai(a.id, T)) return;
     const belum = L.santriAsrama(a.id).filter(s => !get("mutabaah", L.mutKey(s.id, T)) && !L.alasanTidakDinilai(s.id, T)).length; if (!belum) return;
     const kedua = n > mt + 60;
     tambah(`${kedua ? "mt2" : "mt"}:${a.id}:${T}`, "kbm", [{ jenis: "staff", uid: a.musyrif }], kedua ? `Mutaba'ah masih ${belum} santri` : `Mutaba'ah Asrama ${a.nama}`,
@@ -81,13 +83,14 @@ export function acara(now = new Date()) {
     WAJIB.forEach(k => { if (n >= j[k] && n < j[k] + 15) tambah(`sholat:${T2}:${k}`, "sholat", [{ semua: "staff" }, { semua: "wali" }], `Waktu ${k} telah tiba`, `${k} ${fmtMenit(j[k]).replace(":", ".")} WIB · Metro dan sekitarnya. Mari tunaikan sholat tepat waktu.`, { s: "sholat" }); }); }
   // 7) Kabar harian untuk wali (20.45–21.45)
   if (dalam(n, menit("20.45"), menit("21.45")) && (L.hariAktif(T, "halaqah") || L.hariAktif(T, "kbm"))) L.santriList().forEach(s => {
+    const ps = L.pondokOfSantri(s); if (!L.hariAktif(T, "halaqah", ps) && !L.hariAktif(T, "kbm", ps)) return;
     const k = kabarHarian(s, T); // v5.52: ringkasan pekanan hanya untuk guru/musyrif (Laporan Pekanan), tidak untuk wali
     if (k) tambah(`kw:${s.id}:${T}`, "harian", [{ jenis: "wali", uid: s.id }], `Kabar ${s.panggilan || s.nama.split(" ")[0]} hari ini`, k, null);
   });
   // 8) Ziyadah: setelah halaqah Dhuha, santri yang belum setor hafalan baru hari ini (Senin–Jumat)
   const zy = menit(st.jamHalaqah.Dhuha) + 75;
   if (L.hariAktif(T, "halaqah") && L.parseYmd(T).getDay() !== 6 && dalam(n, zy, zy + 40)) L.HALAQAH.forEach(h => {
-    if (!h.guru || guruIzin(h.guru, T)) return;
+    if (!h.guru || guruIzin(h.guru, T) || !L.hariAktif(T, "halaqah", L.pondokHalaqah(h) || undefined)) return;
     const ss = L.santriHalaqah(h.id).filter(s => !L.santriIqra(s) && !L.izinPadaTgl(s.id, T)), belum = ss.filter(s => !L.setoranSantri(s.id).some(x => x.tanggal === T && x.jenis === "ziyadah"));
     if (belum.length) tambah(`zy:${h.id}:${T}`, "kbm", [{ jenis: "staff", uid: h.guru }], `${belum.length} santri belum setor ziyadah`, `${belum.slice(0, 4).map(s => s.nama.split(" ").slice(0, 2).join(" ")).join(", ")}${belum.length > 4 ? `, dan ${belum.length - 4} lainnya` : ""} belum setor hafalan baru hari ini.`, { s: "setorList", p: { jenis: "ziyadah" } });
   });
@@ -147,10 +150,14 @@ export function acara(now = new Date()) {
   // 10) Pemberitahuan libur baru/diubah (segera) + pengingat libur besok (19.00)
   const rentangT = (a, b) => (a === b ? L.fmtTgl(a) : `${L.fmtTgl(a, false)} – ${L.fmtTgl(b, false)}`);
   const isiLibur = l => (l.jenis === "atur" ? L.teksLiburSebagian(l) : l.jenis === "kbm" ? "KBM mapel libur; halaqah & asrama tetap berjalan" : "Semua kegiatan libur");
+  // v5.86: libur khusus satu pondok → wali pondok itu saja (+ semua ustadz), judul menyebut pondoknya
+  const keLibur = q => (q ? [{ semua: "staff" }, ...L.santriList().filter(s => L.pondokOfSantri(s) === q).map(s => ({ jenis: "wali", uid: s.id }))] : [{ semua: "staff" }, { semua: "wali" }]);
   L.liburPondok().filter(l => l.ts && l.ts >= sejak && l.selesai >= T).forEach(l =>
-    tambah(`lbr:${l.id}:${l.ts}`, "info", [{ semua: "staff" }, { semua: "wali" }], `Pemberitahuan: ${l.nama}`, `${rentangT(l.mulai, l.selesai)}${(l.hari || []).length ? ` (${l.hari.map(d => ["Ahad", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"][d]).join(", ")})` : ""}. ${isiLibur(l)}.`, { s: "kalender" }));
+    tambah(`lbr:${l.id}:${l.ts}`, "info", keLibur(l.pondok), `Pemberitahuan${l.pondok ? ` Pondok ${l.pondok}` : ""}: ${l.nama}`, `${rentangT(l.mulai, l.selesai)}${(l.hari || []).length ? ` (${l.hari.map(d => ["Ahad", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"][d]).join(", ")})` : ""}. ${isiLibur(l)}.`, { s: "kalender" }));
   const besok = L.addDays(T, 1), lb = L.liburPada(besok);
   if (dalam(n, menit("19.00"), menit("19.40")) && lb.length) tambah(`lb:${besok}`, "info", [{ semua: "staff" }, { semua: "wali" }], `Besok: ${lb.map(l => l.nama).join(", ")}`, lb.map(l => (l.jenis === "nasional" || l.jenis === "cuti" ? "Libur nasional" : isiLibur(l))).join(". ") + ".", { s: "kalender" });
+  if (dalam(n, menit("19.00"), menit("19.40"))) ["29", "21"].forEach(q => { const lq = L.liburPada(besok, q).filter(l => l.pondok === q);
+    if (lq.length) tambah(`lb${q}:${besok}`, "info", keLibur(q), `Besok Pondok ${q}: ${lq.map(l => l.nama).join(", ")}`, lq.map(isiLibur).join(". ") + ".", { s: "kalender" }); });
   // 11) Ringkasan harian untuk pimpinan (21.30, Senin–Jumat)
   // Sabtu setelah 10.00 & Ahad bebas tugas: ringkasan hanya Senin–Jumat
   if (dalam(n, menit("21.30"), menit("21.59")) && L.parseYmd(T).getDay() >= 1 && L.parseYmd(T).getDay() <= 5 && (L.hariAktif(T, "halaqah") || L.hariAktif(T, "kbm"))) L.STAFF.filter(g => (g.roles || []).some(r => ["mudir", "wadir_tahfidz", "wadir_kurikulum", "wadir_kesantrian", "yayasan"].includes(r))).forEach(g => {
@@ -177,13 +184,13 @@ const halTeks = baris => { const h = Math.round((baris / 15) * 10) / 10; return 
 export function ringkasPekan(s, T) {
   const d = L.parseYmd(T), senin = L.ymd(new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7)));
   const set = L.setoranSantri(s.id).filter(x => x.tanggal >= senin && x.tanggal <= T);
-  if (!set.length && !L.sesiHari(T).some(se => get("absenHalaqah", L.halaqahKey(s.halaqah, T, se)))) return null;
+  if (!set.length && !L.sesiHari(T, L.pondokOfSantri(s)).some(se => get("absenHalaqah", L.halaqahKey(s.halaqah, T, se)))) return null;
   const baris = set.filter(x => x.jenis === "ziyadah" && x.lulus).reduce((a, x) => a + Math.max(0, (x.sesudah || 0) - (x.sebelum || 0)), 0);
   return baris ? `Alhamdulillah, pekan ini hafalan ananda bertambah ${halTeks(baris)}. Ketuk untuk melihat perkembangan ananda.`
     : "Pekan ini belum ada tambahan hafalan baru yang tercatat. Ketuk untuk melihat perkembangan ananda, atau tanyakan kepada ustadz.";
 }
 export function kabarHarian(s, T) {
-  const hadir = L.sesiHari(T).map(se => { const d = get("absenHalaqah", L.halaqahKey(s.halaqah, T, se)); return [se, d && d.status ? d.status[s.id] : null]; }).filter(([, v]) => v);
+  const ps = L.pondokOfSantri(s), hadir = L.sesiHari(T, ps).map(se => { const d = get("absenHalaqah", L.halaqahKey(s.halaqah, T, se)); return [se, d && d.status ? d.status[s.id] : null]; }).filter(([, v]) => v);
   const set = L.setoranSantri(s.id).filter(x => x.tanggal === T), z = set.filter(x => x.jenis === "ziyadah" && x.lulus), m = set.filter(x => x.jenis === "murojaah");
   if (!hadir.length && !set.length) return null;
   const bag = [], H = hadir.filter(([, v]) => v === "H").map(([se]) => se), tidak = hadir.filter(([, v]) => v !== "H");
@@ -191,7 +198,7 @@ export function kabarHarian(s, T) {
   if (tidak.length) bag.push(`tidak hadir halaqah ${tidak.map(([se, v]) => `${se} (${{ S: "sakit", I: "izin", A: "tanpa keterangan" }[v] || v})`).join(", ")}`);
   const baris = z.reduce((a, x) => a + Math.max(0, (x.sesudah || 0) - (x.sebelum || 0)), 0);
   if (z.length) bag.push(`setor hafalan baru ${halTeks(baris)}${z[0].juz ? ` (Juz ${z[0].juz})` : ""}`);
-  else if (H.length && L.hariAktif(T, "halaqah") && L.parseYmd(T).getDay() !== 6) bag.push("belum setor hafalan baru");
+  else if (H.length && L.hariAktif(T, "halaqah", ps) && L.parseYmd(T).getDay() !== 6) bag.push("belum setor hafalan baru");
   if (m.length) bag.push(`murojaah ${m.reduce((a, x) => a + Math.max(1, (Number(x.halSampai) || 0) - (Number(x.halDari) || 0) + 1), 0)} halaman`);
   return bag.length ? `Alhamdulillah, hari ini ananda ${bag.join("; ")}.` : null;
 }

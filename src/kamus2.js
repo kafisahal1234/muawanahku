@@ -4745,6 +4745,10 @@ export const KAMUS2 = {
 "All announcements",
 "جميع الإعلانات"
 ],
+"Berlaku untuk": [
+"Applies to",
+"ينطبق على"
+],
 "Semua pondok": [
 "All campuses",
 "جميع المعاهد"

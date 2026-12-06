@@ -1696,7 +1696,7 @@ html,body{overscroll-behavior-y:none}
 .aht-k.emas b{color:#B7791F}.aht-k.emas .aht-ic{background:#FFF4DC;color:#B7791F}
 .aht-k.merah b{color:#C0392B}.aht-k.merah .aht-ic{background:#FDE7E3;color:#C0392B}
 .aht-k.mut b{color:#8A9A90}
-.khw-luar{margin:0 0 14px}.khw-luar .khw{box-shadow:none;border:1px solid var(--line,#E3EAE5);background:var(--card,#fff)}
+.khw-luar{margin:0 0 14px}.khw-luar div.khw{cursor:default}.khw-luar .khw{box-shadow:none;border:1px solid var(--line,#E3EAE5);background:var(--card,#fff)}
 html[data-tema=gelap] .aht,html[data-tema=gelap] .aht-k,html[data-tema=gelap] .khw-luar .khw{background:#17251E;border-color:#2A4034}
 html[data-tema=gelap] .aht-kondisi.hijau{background:#1C3A2B;color:#BFEBD2}html[data-tema=gelap] .aht-kondisi.emas{background:#3A3220;color:#F2D59A}
 html[data-tema=gelap] .aht-kondisi.mut{background:#22302A;color:#B5C7BC}html[data-tema=gelap] .aht-kondisi.merah{background:#3F2420;color:#F5B5AC}

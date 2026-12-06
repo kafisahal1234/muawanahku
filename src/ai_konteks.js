@@ -67,7 +67,7 @@ function blokHalaqah(hqs, r) {
     const g = L.staffAman(h.guru), list = L.santriHalaqah(h.id), a = L.kinerjaHalaqah(h.id, r.pk), b = L.kinerjaHalaqah(h.id, r.bl), c = L.kinerjaHalaqah(h.id, r.sm);
     const per = list.map(s => perolehanBulan(s.id, bulan)), tot = per.reduce((n, p) => n + p.baris, 0);
     const setorHariIni = list.filter(s => L.setoranSantri(s.id).some(x => x.tanggal === r.t)).length;
-    const sesi = L.sesiHari(r.t).map(se => `${se} ${get("absenHalaqah", L.halaqahKey(h.id, r.t, se)) ? "sudah" : "belum"}`).join(", ");
+    const sesi = L.sesiAktif(r.t, L.pondokHalaqah(h) || undefined).map(se => `${se} ${get("absenHalaqah", L.halaqahKey(h.id, r.t, se)) ? "sudah" : "belum"}`).join(", ");
     return `${h.nama} (guru ${g.nama}) | ${list.length} santri | absen sesi pekan ini ${a.isi}/${a.sesi} (${pct(a.pct)}) | bulan ini ${b.isi}/${b.sesi} (${pct(b.pct)}) | semester ${pct(c.pct)} | ziyadah bulan ini ${tot} baris (${L.fmtBaris(tot)}), ${per.filter(p => p.baris > 0).length}/${list.length} santri setor | setor hari ini ${setorHariIni}/${list.length} | absen hari ini: ${sesi || "tidak ada halaqah"}`;
   });
   return `KINERJA HALAQAH & GURU TAHFIDZ (${r.pk.label}; ${r.bl.label}; ${r.sm.label}):\n${baris.join("\n")}`;

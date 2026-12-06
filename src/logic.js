@@ -225,17 +225,20 @@ export const liburPondok = () => Object.entries(S.data.kalender || {}).filter(([
 // Libur per tanggal (disimpan sementara selama data kalender tidak berubah).
 // jenis: nasional | cuti | pondok (semua libur) | kbm (KBM saja) | atur (libur sebagian: hari tertentu, sesi halaqah, jam KBM, mutaba'ah)
 let _lbr = { kal: undefined, map: new Map() };
-export function liburPada(tgl) {
+// v5.86: libur boleh khusus satu pondok (field pondok "29"/"21"; kosong = semua pondok).
+// p = pondok yang ditanya; tanpa p hanya libur yang berlaku untuk semua pondok (+ libur nasional). p = "*" = semua libur apa pun pondoknya.
+export const liburKena = (l, p) => !l.pondok || p === "*" || (!!p && l.pondok === p);
+export function liburPada(tgl, p) {
   if (_lbr.kal !== S.data.kalender) _lbr = { kal: S.data.kalender, map: new Map() };
-  let r = _lbr.map.get(tgl); if (r) return r;
+  const kk = tgl + "|" + (p || ""); let r = _lbr.map.get(kk); if (r) return r;
   const st = setelan(), out = [], dw = parseYmd(tgl).getDay();
   LIBUR_NASIONAL.forEach(l => { if (l.tgl === tgl && !(st.abaikan || []).includes(tgl)) out.push({ nama: l.nama, jenis: l.jenis }); });
-  liburPondok().forEach(l => { if (tgl >= l.mulai && tgl <= l.selesai && (l.jenis !== "atur" || !(l.hari || []).length || l.hari.includes(dw))) out.push({ id: l.id, nama: l.nama, jenis: l.jenis || "pondok", ...(l.jenis === "atur" ? { halaqah: l.halaqah || [], jam: l.jam || [], mutabaah: !!l.mutabaah } : {}) }); });
-  _lbr.map.set(tgl, out); return out;
+  liburPondok().forEach(l => { if (liburKena(l, p) && tgl >= l.mulai && tgl <= l.selesai && (l.jenis !== "atur" || !(l.hari || []).length || l.hari.includes(dw))) out.push({ id: l.id, nama: l.nama, jenis: l.jenis || "pondok", ...(l.pondok ? { pondok: l.pondok } : {}), ...(l.jenis === "atur" ? { halaqah: l.halaqah || [], jam: l.jam || [], mutabaah: !!l.mutabaah } : {}) }); });
+  _lbr.map.set(kk, out); return out;
 }
 // Ringkasan libur sebagian pada satu tanggal: sesi halaqah, jam KBM, mutaba'ah
-export function liburSebagian(tgl) {
-  const a = liburPada(tgl).filter(l => l.jenis === "atur");
+export function liburSebagian(tgl, p) {
+  const a = liburPada(tgl, p).filter(l => l.jenis === "atur");
   return { sesi: new Set(a.flatMap(l => l.halaqah)), jam: new Set(a.flatMap(l => l.jam)), mutabaah: a.some(l => l.mutabaah), nama: a.map(l => l.nama) };
 }
 export function teksLiburSebagian(l) {
@@ -246,8 +249,8 @@ export function teksLiburSebagian(l) {
   return b.length ? "Libur " + b.join(", ") : "Belum dipilih";
 }
 // jenis: "kbm" (Sen–Jum), "halaqah" (Sen–Sab, Sabtu hanya Shubuh), "asrama" (MOTD & mutaba'ah, setiap hari)
-export function hariAktif(tgl, jenis) {
-  const d = parseYmd(tgl).getDay(), lb = liburPada(tgl);
+export function hariAktif(tgl, jenis, p) {
+  const d = parseYmd(tgl).getDay(), lb = liburPada(tgl, p);
   if (lb.some(l => l.jenis === "pondok")) return false;
   if (jenis === "asrama") return true;
   if (jenis === "mutabaah") return d >= 1 && d <= 5 && !lb.some(l => l.jenis === "atur" && l.mutabaah); // Sabtu & Ahad libur mutaba'ah
@@ -258,11 +261,11 @@ export function hariAktif(tgl, jenis) {
 }
 // Sabtu: halaqah Shubuh khusus manzil (tanpa ziyadah & murojaah); Ahad libur
 export const khususManzil = (tgl = today()) => parseYmd(tgl).getDay() === 6;
-export const liburMutabaah = (tgl = today()) => !hariAktif(tgl, "mutabaah");
+export const liburMutabaah = (tgl = today(), p) => !hariAktif(tgl, "mutabaah", p);
 export function hariRentang(dari, sampai) { const o = []; for (let t = dari; t <= sampai; t = addDays(t, 1)) o.push(t); return o; }
 // rentang hitung: dipotong ke tanggal mulai pakai aplikasi dan hari ini
 export function rentangHitung(rg) { const st = setelan(), t = today(); const dari = rg.dari < st.mulaiPakai ? st.mulaiPakai : rg.dari, sampai = rg.sampai > t ? t : rg.sampai; return { dari, sampai, kosong: dari > sampai }; }
-export function hariAktifDalam(rg, jenis) { const r = rentangHitung(rg); return r.kosong ? [] : hariRentang(r.dari, r.sampai).filter(t => hariAktif(t, jenis)); }
+export function hariAktifDalam(rg, jenis, p) { const r = rentangHitung(rg); return r.kosong ? [] : hariRentang(r.dari, r.sampai).filter(t => hariAktif(t, jenis, p)); }
 export function semesterKini(tgl = today()) { const s = setelan(); return tgl >= s.genapMulai ? { nama: "Genap", mulai: s.genapMulai, mid: s.genapMid, selesai: s.genapSelesai } : { nama: "Ganjil", mulai: s.ganjilMulai, mid: s.ganjilMid, selesai: s.ganjilSelesai }; }
 const BLN = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
 export const PERIODE = [["harian", "Hari ini"], ["pekanan", "Pekanan"], ["bulanan", "Bulanan"], ["mid", "Mid"], ["semester", "Semester"], ["tahunan", "Tahunan"]];
@@ -470,20 +473,23 @@ export function terlambat(i) { return i.status === "aktif" && i.kembali && new D
 // ---------------- absen ----------------
 export const SESI = ["Shubuh", "Dhuha", "Malam"];
 // Halaqah Senin–Sabtu; hari Sabtu hanya Halaqah Shubuh; Ahad libur
-export function sesiHari(tgl = today()) { const d = parseYmd(tgl).getDay(), dasar = d === 0 ? [] : d === 6 ? ["Shubuh"] : SESI; if (!dasar.length) return dasar; const lb = liburSebagian(tgl).sesi; return lb.size ? dasar.filter(se => !lb.has(se)) : dasar; }
-export const adaHalaqah = (tgl = today()) => sesiHari(tgl).length > 0;
+export function sesiHari(tgl = today(), p) { const d = parseYmd(tgl).getDay(), dasar = d === 0 ? [] : d === 6 ? ["Shubuh"] : SESI; if (!dasar.length) return dasar; const lb = liburSebagian(tgl, p).sesi; return lb.size ? dasar.filter(se => !lb.has(se)) : dasar; }
+export const adaHalaqah = (tgl = today(), p) => sesiHari(tgl, p).length > 0;
+// sesi halaqah yang benar-benar berjalan untuk satu pondok (libur penuh/nasional ikut dihitung)
+export const sesiAktif = (tgl, p) => (hariAktif(tgl, "halaqah", p) ? sesiHari(tgl, p) : []);
 export const sesiHariNama = hari => (hari === "Sabtu" ? ["Shubuh"] : hari === "Minggu" || hari === "Ahad" ? [] : SESI);
 export const sesiNow = () => { const ss = sesiHari(); if (ss.length <= 1) return "Shubuh"; const h = wib().j; return h < 7 ? "Shubuh" : h < 15 ? "Dhuha" : "Malam"; };
 export const halaqahKey = (hid, tgl, sesi) => `${hid}_${tgl}_${sesi}`;
 export function kehadiranHalaqah(sid, rg = rgSemester()) {
-  const s = santriById(sid), c = { H: 0, S: 0, I: 0, A: 0 }, hari = hariAktifDalam(rg, "halaqah");
+  const s = santriById(sid), c = { H: 0, S: 0, I: 0, A: 0 }, ps = s ? pondokOfSantri(s) : undefined, hari = hariAktifDalam(rg, "halaqah", ps);
   let sesi = 0, terisi = 0;
-  hari.forEach(t => sesiHari(t).forEach(se => { sesi++; const d = s && get("absenHalaqah", halaqahKey(s.halaqah, t, se)); const v = d && d.status && d.status[sid]; if (v && c[v] != null) { c[v]++; terisi++; } }));
+  hari.forEach(t => sesiHari(t, ps).forEach(se => { sesi++; const d = s && get("absenHalaqah", halaqahKey(s.halaqah, t, se)); const v = d && d.status && d.status[sid]; if (v && c[v] != null) { c[v]++; terisi++; } }));
   return { ...c, tot: terisi, sesi, kosong: sesi - terisi, hari: hari.length, pct: terisi ? pct(c.H, terisi) : null };
 }
 // kinerja input guru tahfidz: sesi halaqah yang diabsen / sesi aktif
 export function kinerjaHalaqah(hid, rg) {
-  let sesi = 0, isi = 0; hariAktifDalam(rg, "halaqah").forEach(t => sesiHari(t).forEach(se => { sesi++; if (get("absenHalaqah", halaqahKey(hid, t, se))) isi++; }));
+  const ph = pondokHalaqah(halaqahById(hid)) || undefined;
+  let sesi = 0, isi = 0; hariAktifDalam(rg, "halaqah", ph).forEach(t => sesiHari(t, ph).forEach(se => { sesi++; if (get("absenHalaqah", halaqahKey(hid, t, se))) isi++; }));
   return { sesi, isi, pct: pct(isi, sesi) };
 }
 // ---------------- jadwal & mapel ----------------
@@ -522,7 +528,11 @@ export function bentrok(slot, exceptId) {
 }
 export const pengampu = (mapel, kelas) => STAFF.find(s => s.ajar.some(([m, k]) => m === mapel && k === kelas));
 export const absenKelasKey = (jid, tgl) => `${jid}_${tgl}`;
-export function jadwalHari(tgl) { const h = HARI_ID[parseYmd(tgl).getDay()], l = jadwalAll(); let r = _jdw.hari.get(h); if (!r) { r = l.filter(j => j.hari === h); _jdw.hari.set(h, r); } const lj = liburSebagian(tgl).jam; return lj.size ? r.filter(j => !lj.has(j.jam)) : r.slice(); }
+export function jadwalHari(tgl) { const h = HARI_ID[parseYmd(tgl).getDay()], l = jadwalAll(); let r = _jdw.hari.get(h); if (!r) { r = l.filter(j => j.hari === h); _jdw.hari.set(h, r); } // v5.86: libur khusus satu pondok hanya menghapus jadwal kelas pondok itu
+  const lj = liburSebagian(tgl).jam, kh = liburPada(tgl, "*").some(l => l.pondok);
+  if (!kh) return lj.size ? r.filter(j => !lj.has(j.jam)) : r.slice();
+  const umum = hariAktif(tgl, "kbm"), cek = {}; ["29", "21"].forEach(q => { cek[q] = { off: umum && !hariAktif(tgl, "kbm", q), jam: liburSebagian(tgl, q).jam }; });
+  return r.filter(j => { const c = cek[pondokKelas(j.kelas)]; return !lj.has(j.jam) && !(c && (c.off || c.jam.has(j.jam))); }); }
 export function kehadiranKelas(sid, mapel, rg = rgSemester()) {
   const s = santriById(sid); if (!s) return { pct: null, tot: 0, sesi: 0 };
   const c = { H: 0, S: 0, I: 0, A: 0 }; let sesi = 0, terisi = 0;
@@ -601,12 +611,12 @@ export function alasanTidakDinilai(sid, tgl) {
   return izinPadaTgl(sid, tgl) ? "Santri sedang izin" : null;
 }
 export function hariMutSantri(sid, rg) {
-  const semua = hariAktifDalam(rg, "mutabaah"), dinilai = semua.filter(t => get("mutabaah", mutKey(sid, t)) || !alasanTidakDinilai(sid, t));
+  const sn = santriById(sid), semua = hariAktifDalam(rg, "mutabaah", sn ? pondokOfSantri(sn) : undefined), dinilai = semua.filter(t => get("mutabaah", mutKey(sid, t)) || !alasanTidakDinilai(sid, t));
   return { semua, dinilai };
 }
 // tanggal yang masih boleh diisi menyusul (hari aktif mutaba'ah, sebelum hari ini, dalam batas rapel)
-export function tglRapel(tgl = today()) { const o = []; for (let i = 1; i <= RAPEL_HARI; i++) { const t = addDays(tgl, -i); if (t >= setelan().mulaiPakai && hariAktif(t, "mutabaah")) o.push(t); } return o; }
-export const bisaRapel = tgl => tglRapel().includes(tgl);
+export function tglRapel(tgl = today(), p) { const o = []; for (let i = 1; i <= RAPEL_HARI; i++) { const t = addDays(tgl, -i); if (t >= setelan().mulaiPakai && hariAktif(t, "mutabaah", p)) o.push(t); } return o; }
+export const bisaRapel = (tgl, p) => tglRapel(today(), p).includes(tgl);
 // Butir ibadah yang berlaku pada tanggal itu. "Puasa sunnah" hanya muncul hari Senin (Puasa sunnah Senin)
 // dan Kamis (Puasa sunnah Kamis); hari lain tidak dinilai. Indeks butir tetap sama dengan DATA.ibadah.
 export const IB_PUASA = DATA.ibadah.findIndex(t => /^puasa sunnah/i.test(t));
@@ -640,7 +650,7 @@ export function mutPerButir(sid, rg = rgSemester()) {
 }
 // MOTD: waktu yang diabsen / (hari aktif × 8 waktu)
 export function kinerjaMotd(aid, rg) {
-  const hari = hariAktifDalam(rg, "asrama"); let isi = 0, al = 0, mb = 0;
+  const hari = hariAktifDalam(rg, "asrama", pondokAsrama(aid) || undefined); let isi = 0, al = 0, mb = 0;
   const ids = new Set(santriAsrama(aid).map(s => s.id));
   hari.forEach(t => WAKTU.forEach(([w]) => { const d = get("motd", motdKey(aid, t, w)); if (d) { isi++; Object.entries(d.status || {}).forEach(([id, v]) => { if (ids.has(id)) { if (v === "A") al++; if (v === "M") mb++; } }); } }));
   return { slot: hari.length * WAKTU.length, isi, al, mb, pct: pct(isi, hari.length * WAKTU.length) };
@@ -649,7 +659,7 @@ export function kinerjaMut(aid, rg) {
   const list = santriAsrama(aid); let isi = 0, target = 0, menyusul = 0, dikecualikan = 0;
   list.forEach(s => { const { semua, dinilai } = hariMutSantri(s.id, rg); target += dinilai.length; dikecualikan += semua.length - dinilai.length;
     dinilai.forEach(t => { const d = get("mutabaah", mutKey(s.id, t)); if (d) { isi++; if (d.menyusul) menyusul++; } }); });
-  const hariLibur = hariAktifDalam(rg, "mutabaah").filter(t => mutTidakDinilai(aid, t)).length;
+  const hariLibur = hariAktifDalam(rg, "mutabaah", pondokAsrama(aid) || undefined).filter(t => mutTidakDinilai(aid, t)).length;
   return { target, isi, pct: pct(isi, target), menyusul, dikecualikan, hariLibur };
 }
 
@@ -709,7 +719,7 @@ export function tahfidzDalam(sid, rg) {
 export function shalatDalam(sid, rg) {
   const s = santriById(sid), c = { H: 0, M: 0, S: 0, I: 0, A: 0 }; let isi = 0;
   if (!s) return { ...c, isi, pct: null };
-  hariAktifDalam(rg, "asrama").forEach(t => WAKTU.forEach(([w]) => { const d = get("motd", motdKey(s.asrama, t, w)), v = d && d.status && d.status[sid]; if (v && c[v] != null) { c[v]++; isi++; } }));
+  hariAktifDalam(rg, "asrama", pondokOfSantri(s)).forEach(t => WAKTU.forEach(([w]) => { const d = get("motd", motdKey(s.asrama, t, w)), v = d && d.status && d.status[sid]; if (v && c[v] != null) { c[v]++; isi++; } }));
   return { ...c, isi, pct: isi ? Math.round(((c.H + c.M) / isi) * 100) : null };
 }
 export function izinDalam(sid, rg) {

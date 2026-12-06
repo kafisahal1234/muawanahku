@@ -56,13 +56,13 @@ export const selisihBaik = r => (r.lalu == null || r.v == null || r.v === r.lalu
 function indeksTahsin() { const m = new Map(); all("tahsin").forEach(x => { if (x.jenis !== "baca") return; let s = m.get(x.santri); if (!s) m.set(x.santri, (s = new Set())); s.add(x.tanggal); }); return m; }
 export function tahfidzSantri(s, rg, jenis, ctx = {}) {
   const x = L.tahfidzDalam(s.id, rg), iq = L.santriIqra(s), kh = x.kh;
-  const hari = L.hariAktifDalam(rg, "halaqah").filter(t => dowJS(t) !== 6);
+  const ps = L.pondokOfSantri(s), hari = L.hariAktifDalam(rg, "halaqah", ps).filter(t => dowJS(t) !== 6);
   const set = L.setoranSantri(s.id), perHari = new Map();
   set.forEach(r => { if (r.tanggal < (hari[0] || "9") || r.tanggal > (hari[hari.length - 1] || "0")) return; let o = perHari.get(r.tanggal); if (!o) perHari.set(r.tanggal, (o = { z: 0, m: 0, ulang: 0 })); if (r.jenis === "ziyadah") { o.z++; if (!r.lulus) o.ulang++; } if (r.jenis === "murojaah") o.m++; });
   const th = (ctx.tahsin || indeksTahsin()).get(s.id) || new Set();
   let hadir = 0, tanpaZ = 0, tanpaM = 0, tanpaT = 0, ulang = 0; const tglTanpaZ = [];
   hari.forEach(t => {
-    const st = L.sesiHari(t).map(se => { const d = get("absenHalaqah", L.halaqahKey(s.halaqah, t, se)); return d && d.status ? d.status[s.id] : null; });
+    const st = L.sesiHari(t, ps).map(se => { const d = get("absenHalaqah", L.halaqahKey(s.halaqah, t, se)); return d && d.status ? d.status[s.id] : null; });
     const o = perHari.get(t), adaSetor = o && (o.z || o.m);
     if (!st.includes("H") && !adaSetor) return; // tidak hadir / izin / belum diabsen tanpa setoran
     hadir++; if (o) ulang += o.ulang;
