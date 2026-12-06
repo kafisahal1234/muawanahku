@@ -80,6 +80,19 @@ if (adaBaru || I.perluSantri(now)) { cols.santriEdit = await ambil("santriEdit")
 // milad: sekali sehari begitu jendela 06.00–21.59 terbuka; penanda mk_notifLog/milad_<T> mencegah membaca profil tiap 5 menit
 const miladRef = db.collection("mk_notifLog").doc("milad_" + T), cekMilad = I.perluProfil(now) && !(await miladRef.get()).exists;
 if (cekMilad) { cols.profil = {}; (await db.collection("mk_profil").select("tglLahir").get()).forEach(d => (cols.profil[d.id] = d.data())); if (!cols.santriEdit) cols.santriEdit = await ambil("santriEdit"); }
+// v5.92 sinkron mk_santriUmum (ringkasan santri untuk akun wali) tiap 30 menit + saat milad; hanya dokumen yang berubah yang ditulis
+{ const SIMPAN_UMUM = "/tmp/mq_umum.json"; let jejak = null; try { jejak = JSON.parse(readFileSync(SIMPAN_UMUM, "utf8")); } catch (e) { }
+  const segar = !jejak || Date.now() - jejak.ts > JEDA_KECIL || jejak.T !== T;
+  if (segar || cekMilad) try {
+    if (!cols.santriEdit) cols.santriEdit = await ambil("santriEdit");
+    let lama = jejak && jejak.isi; if (!lama) { lama = {}; (await db.collection("mk_santriUmum").get()).forEach(d => (lama[d.id] = d.data())); }
+    const baru = I.santriUmum(cols.santriEdit, T), sama = (a, b) => JSON.stringify(a || null) === JSON.stringify(b || null);
+    let batch = db.batch(), n = 0, total = 0; const kirimBatch = async () => { if (n) { await batch.commit(); batch = db.batch(); total += n; n = 0; } };
+    for (const [id, o] of Object.entries(baru)) if (!sama(o, lama[id])) { batch.set(db.collection("mk_santriUmum").doc(id), o); n++; if (n >= 400) await kirimBatch(); }
+    for (const id of Object.keys(lama)) if (!baru[id]) { batch.delete(db.collection("mk_santriUmum").doc(id)); n++; if (n >= 400) await kirimBatch(); }
+    await kirimBatch(); if (total) console.log("santriUmum diperbarui:", total);
+    writeFileSync(SIMPAN_UMUM, JSON.stringify({ ts: Date.now(), T, isi: baru }));
+  } catch (e) { console.warn("Sinkron santriUmum gagal:", e.message); } }
 if (I.perluSetoran(now)) cols.setoran = { ...cols.setoran, ...(await ambil("setoran", r => r.where("tanggal", "==", T))) };
 I.isiData(cols);
 
