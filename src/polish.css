@@ -2596,3 +2596,11 @@ html[data-tema=gelap] .tile-ic,html[data-tema=gelap] .pintas-ic{filter:brightnes
   .hc.hc-setengah .ks3-utama{gap:8px}
   .hc.hc-setengah .ks-bawah{font-size:11.5px}
 }
+/* v5.94 Jadwal & Pengampu di HP sangat kecil: kolom kelas boleh menyempit, sel tidak keluar kartu */
+.grid-j{grid-template-columns:56px repeat(4,minmax(0,1fr))}
+.grid-j .cell{min-width:0;overflow-wrap:anywhere}
+@media (max-width:349px){
+  .grid-j{grid-template-columns:42px repeat(4,minmax(0,1fr));gap:3px;font-size:10.5px}
+  .grid-j .cell{padding:4px 2px;letter-spacing:-.01em}
+  .grid-j .cell small{font-size:9.5px}
+}
