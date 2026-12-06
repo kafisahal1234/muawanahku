@@ -6,6 +6,7 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import { html, nav, useApp, Icon, Empty, Sheet, Btn } from "./ui.js";
 import { get, put, toast, uid } from "./store.js";
+import { unggahBerkas } from "./cloud.js";
 import * as L from "./logic.js";
 import { FotoAv, me, fotoUser } from "./common.js";
 import { APP_LOGO } from "./logo_app.js";
@@ -162,7 +163,9 @@ export function AlbumBaru({ awal = [] }) {
   const bagikan = async () => {
     if (!foto.length || sibuk) return; setSibuk(true);
     const id = uid("al"), ts = L.kini();
-    let ok = true; for (let i = 0; i < foto.length && ok; i++) ok = !!(await put("albumFoto", id + "_" + i, { album: id, i, foto: foto[i], ts }));
+    // Blaze: foto diunggah bersamaan ke Storage; yang gagal tetap disimpan sebagai data URL (cara lama)
+    const url = await Promise.all(foto.map((f, i) => unggahBerkas(`album/${id}_${i}.jpg`, f, "image/jpeg")));
+    let ok = true; for (let i = 0; i < foto.length && ok; i++) ok = !!(await put("albumFoto", id + "_" + i, { album: id, i, foto: url[i] || foto[i], ts }));
     if (ok) ok = !!(await put("album", id, { oleh: nav.user.id, teks: teks.trim().slice(0, 2200), n: foto.length, ts, ...(tandai.length ? { santri: tandai } : {}) }));
     setSibuk(false); if (ok) { toast("Posting dibagikan ke Kabar"); nav.back(); }
   };

@@ -73,9 +73,9 @@ _d.polygon([(48, 30), (14, 20), (14, 72), (48, 82)], fill=(255, 255, 255, 255));
 _d.line([(48, 30), (48, 82)], fill=(0, 0, 0, 0), width=4); _d.ellipse((41, 6, 55, 20), fill=(255, 255, 255, 255))
 _b.save("dist/badge-96.png")
 open("dist/sw.js", "w").write("""// Service worker: utamakan jaringan (selalu versi terbaru), cadangan cache saat offline
-const C = "mk-v14", FB = "mk-firebase-v1", HURUF = "mk-huruf-v1";
+const C = "mk-v15", FB = "mk-firebase-v1", HURUF = "mk-huruf-v1", BERKAS = "mk-berkas-v1";
 self.addEventListener("install", e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(["./", "./index.html", "./icon-192.png"]))); });
-self.addEventListener("activate", e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C && k !== FB && k !== HURUF && k !== "mk-lencana").map(k => caches.delete(k)))).then(() => self.clients.claim())));
+self.addEventListener("activate", e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C && k !== FB && k !== HURUF && k !== BERKAS && k !== "mk-lencana").map(k => caches.delete(k)))).then(() => self.clients.claim())));
 // v5.41: berkas berhash (app.<hash>.js/css) & aset bertanda ?v= tidak pernah berubah isinya → ambil dari HP dulu (instan, hemat kuota).
 // Halaman (index.html, ±5 KB) tetap dari jaringan dulu agar selalu versi terbaru, tapi bila sinyal lambat (> 3,5 detik) pakai simpanan HP.
 const TETAP = /\/app\.[0-9a-f]{10}\.(js|css)$/;
@@ -92,6 +92,12 @@ self.addEventListener("fetch", e => {
   // v5.60 huruf Google (Inter, Montserrat, Arab): berkas huruf tetap → dari HP; daftar huruf (CSS) → dari HP dulu lalu diperbarui diam-diam
   if (e.request.method === "GET" && u.hostname === "fonts.gstatic.com") {
     e.respondWith(caches.open(HURUF).then(c => c.match(e.request).then(hit => hit || fetch(e.request).then(r => { if (r.ok || r.type === "opaque") c.put(e.request, r.clone()); return r; })))); return;
+  }
+  // Blaze: foto story/album/sorotan/poster di Cloud Storage (alamat bertoken, isi tidak pernah berubah) → dari HP dulu, hemat kuota.
+  // Video (permintaan Range) tidak disimpan. Simpanan dibatasi 200 berkas terbaru. Diambil
+  // dengan mode CORS (bucket diberi aturan CORS) agar bisa disimpan & dipakai kanvas (poster, gambar kecil balasan story).
+  if (e.request.method === "GET" && u.hostname === "firebasestorage.googleapis.com" && !e.request.headers.has("range") && !/\.mp4(\?|$)/i.test(decodeURIComponent(u.pathname))) {
+    e.respondWith(caches.open(BERKAS).then(c => c.match(u.href, { ignoreVary: true }).then(hit => hit || fetch(u.href, { mode: "cors", credentials: "omit" }).catch(() => fetch(e.request)).then(r => { if (r.ok) { c.put(u.href, r.clone()).then(() => c.keys()).then(ks => { if (ks.length > 200) ks.slice(0, ks.length - 200).forEach(k => c.delete(k)); }); } return r; })))); return;
   }
   if (e.request.method === "GET" && u.hostname === "fonts.googleapis.com") {
     e.respondWith(caches.open(HURUF).then(c => c.match(e.request).then(hit => { const baru = fetch(e.request).then(r => { if (r.ok) c.put(e.request, r.clone()); return r; }).catch(() => hit); return hit || baru; }))); return;
