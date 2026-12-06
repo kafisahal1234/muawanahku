@@ -236,6 +236,9 @@ export const pondokKelas = k => { const x = DATA.kelas.find(c => c.id === k); re
 export const waNomor = n => { let d = String(n || "").replace(/\D/g, ""); if (d.startsWith("0")) d = "62" + d.slice(1); else if (d.startsWith("8")) d = "62" + d; return d.length >= 10 ? d : ""; };
 export const waLink = (n, teks) => { const d = waNomor(n); return d ? `https://wa.me/${d}${teks ? "?text=" + encodeURIComponent(teks) : ""}` : ""; };
 export const setelan = () => { const st = (S.data.kalender || {}).setelan || {}; return { ...SETELAN_DEFAULT, ...st, waPondok: st.waPondok || SETELAN_DEFAULT.waPondok, jamHalaqah: { ...SETELAN_DEFAULT.jamHalaqah, ...(st.jamHalaqah || {}) } }; };
+// v5.95 Paket Blaze: foto ke Cloud Storage & field hapusPada (TTL) baru dipakai setelah Admin menyalakan sakelar di
+// Notifikasi → Pengaturan Admin (sesudah firestore.rules terbaru di-Publish). Sebelum itu aplikasi bekerja seperti dulu.
+export const blazeAktif = () => !!((S.data.kalender || {}).setelan || {}).blaze;
 export const liburPondok = () => Object.entries(S.data.kalender || {}).filter(([id]) => id !== "setelan").map(([id, v]) => ({ id, ...v })).sort((a, b) => a.mulai.localeCompare(b.mulai));
 // Libur per tanggal (disimpan sementara selama data kalender tidak berubah).
 // jenis: nasional | cuti | pondok (semua libur) | kbm (KBM saja) | atur (libur sebagian: hari tertentu, sesi halaqah, jam KBM, mutaba'ah)

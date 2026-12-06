@@ -49,6 +49,8 @@ const kuotaPenuh = e => /\b429\b|quota|RESOURCE_EXHAUSTED/i.test(String((e && (e
 function pesanGalat(e) {
   const m = String((e && (e.message || e.code)) || e || ""), st = (m.match(/\[(\d{3})/) || [])[1] || "";
   const kode = st ? ` (kode ${st})` : "";
+  if (e && e.batas) return m;
+  if (/app-check|appCheck|APP_CHECK/i.test(m)) return "AI menolak permintaan karena pemeriksaan keamanan aplikasi (App Check). Muat ulang aplikasi lalu coba lagi.";
   if (typeof navigator !== "undefined" && navigator.onLine === false || /Failed to fetch|NetworkError|network/i.test(m)) return "Asisten AI butuh internet. Sambungkan HP ke internet lalu coba lagi — menu lain tetap bisa dipakai tanpa sinyal.";
   if (/app ?check|appcheck|UNAUTHENTICATED/i.test(m) || st === "401") return "AI ditolak App Check" + kode + ". Tutup aplikasi lalu buka lagi; bila masih, tunggu 10 menit (kunci reCAPTCHA baru perlu waktu).";
   if (/api-not-enabled|SERVICE_DISABLED|has not been used|is disabled/i.test(m)) return "AI belum diaktifkan di Firebase" + kode + ". Admin perlu membuka Firebase → AI Logic → Get started (pilih Gemini Developer API).";
@@ -101,13 +103,26 @@ async function viaGemini({ teks, sistem, berkas, json }) {
   throw akhir || new Error("Model AI tidak ditemukan.");
 }
 
+// Batas pertanyaan AI per akun per hari (paket Blaze: pemakaian Gemini bisa ditagih). Disimpan di HP; batas keras
+// tetap diatur di Firebase Console (AI Logic → batas per pengguna) + App Check.
+export const BATAS_AI = { staff: 100, wali: 30 };
+const LS_HARI = "mq:ai-hari";
+function hitungAI() {
+  const jenis = S.sesi && S.sesi.jenis === "wali" ? "wali" : "staff", akun = (S.sesi && (S.sesi.sid || S.sesi.kode || S.sesi.u)) || "-";
+  const hari = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
+  let d = {}; try { d = JSON.parse(localStorage.getItem(LS_HARI) || "{}"); } catch (e) { }
+  if (d.t !== hari) d = { t: hari };
+  const n = d[akun] || 0;
+  if (n >= BATAS_AI[jenis]) throw Object.assign(new Error(`Batas ${BATAS_AI[jenis]} pertanyaan AI hari ini sudah tercapai. Silakan lanjutkan besok.`), { batas: true });
+  d[akun] = n + 1; try { localStorage.setItem(LS_HARI, JSON.stringify(d)); } catch (e) { }
+}
 // berkas: [{ mime, b64, blob? }] — dokumen/gambar yang ikut dibaca AI
 export async function tanyaAI({ teks, sistem = "", berkas = [], json = false }) {
   const mesin = aiMesin();
   try {
     if (mesin === "mock") { const v = await window.__AI_MOCK({ teks, sistem, berkas, json }); return json && typeof v === "string" ? bersihJSON(v) : v; }
     if (mesin === "claude") return await viaClaude({ teks, sistem, gambar: berkas.filter(b => /^image\//.test(b.mime)), json });
-    if (mesin === "gemini") return await viaGemini({ teks, sistem, berkas, json });
+    if (mesin === "gemini") { hitungAI(); return await viaGemini({ teks, sistem, berkas, json }); }
     throw new Error("AI hanya tersedia saat aplikasi tersambung ke database (versi online).");
   } catch (e) { console.warn("AI gagal", e); const err = new Error(pesanGalat(e)); err.asli = e; throw err; }
 }
@@ -170,6 +185,7 @@ export async function ngobrolAI({ sistem = "", riwayat = [], teks, berkas = [], 
   const mesin = aiMesin();
   try {
     if (mesin === "gemini") {
+      hitungAI();
       // Alat database dipakai bila tidak pernah ditolak server; bila gagal, ulangi tanpa alat (konteks data tetap ada)
       const LS_ALAT = "mk_ai_alat_tolak", tolak = (() => { try { return Number(localStorage.getItem(LS_ALAT) || 0) > Date.now(); } catch (e) { return false; } })();
       if (alat && !tolak) {

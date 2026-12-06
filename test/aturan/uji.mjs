@@ -137,6 +137,8 @@ await cek("wali batalkan yang menunggu", assertSucceeds(deleteDoc(doc(wl, "mk_iz
 const slide = { urut: 1, tipe: "foto", kecil: "Kampung Qur'an Al Muawanah", judul: "Mencetak Generasi Qur'ani", ket: "", foto: "bawaan:gedung", mode: "potong", mulai: "", akhir: "", aktif: true, oleh: "admin", ts: 1 };
 await cek("admin buat slide", assertSucceeds(setDoc(doc(ad, "mk_slide/sl1"), slide)));
 await cek("admin ubah slide", assertSucceeds(setDoc(doc(ad, "mk_slide/sl1"), { ...slide, judul: "Baru", foto: "data:image/jpeg;base64,AAAA" })));
+await cek("slide video di Storage diterima", assertSucceeds(setDoc(doc(ad, "mk_slide/sl1"), { ...slide, tipe: "video", foto: "https://firebasestorage.googleapis.com/v0/b/muawanahku-15687.firebasestorage.app/o/slide%2Fsl1_1.mp4?alt=media&token=0b5d6a0e-1c2d-4e5f-8a9b-0c1d2e3f4a5b" })));
+await cek("slide alamat asing ditolak", assertFails(setDoc(doc(ad, "mk_slide/sl1"), { ...slide, foto: "https://contoh.com/x.jpg" })));
 await cek("slide foto bukan jpeg ditolak", assertFails(setDoc(doc(ad, "mk_slide/sl3"), { ...slide, foto: "data:text/html;base64,AAAA" })));
 await cek("slide judul terlalu panjang ditolak", assertFails(setDoc(doc(ad, "mk_slide/sl4"), { ...slide, judul: "x".repeat(121) })));
 await cek("slide arab + tautan https", assertSucceeds(setDoc(doc(ad, "mk_slide/sl7"), { ...slide, arab: "خَيْرُكُمْ", link: "https://muawanahqu.com/daftar", tombol: "Daftar sekarang" })));
@@ -231,6 +233,19 @@ await cek("staf ubah story ditolak", assertFails(updateDoc(doc(st9, "mk_story/sA
 await cek("wali hapus story ditolak", assertFails(deleteDoc(doc(wl, "mk_story/sA"))));
 await cek("admin hapus story", assertSucceeds(deleteDoc(doc(ad, "mk_story/sB"))));
 await cek("pemilik hapus story", assertSucceeds(deleteDoc(doc(st9, "mk_story/sA"))));
+// Blaze: foto di Cloud Storage (alamat berkas proyek sendiri) + hapusPada (TTL)
+const urlSt = (folder, f = "x1.jpg") => `https://firebasestorage.googleapis.com/v0/b/muawanahku-15687.firebasestorage.app/o/${folder}%2F${f}?alt=media&token=0b5d6a0e-1c2d-4e5f-8a9b-0c1d2e3f4a5b`;
+const { Timestamp } = await import("firebase/firestore");
+await cek("story berfoto Storage diterima", assertSucceeds(setDoc(doc(st9, "mk_story/sG"), storyBaru("kaafi", "semua", { foto: urlSt("story"), hapusPada: Timestamp.fromMillis(skr + 9e7) }))));
+await cek("story alamat bucket lain ditolak", assertFails(setDoc(doc(st9, "mk_story/sH"), storyBaru("kaafi", "semua", { foto: urlSt("story").replace("muawanahku-15687", "orang-lain") }))));
+await cek("story alamat folder lain ditolak", assertFails(setDoc(doc(st9, "mk_story/sI"), storyBaru("kaafi", "semua", { foto: urlSt("album") }))));
+await cek("story hapusPada bukan waktu ditolak", assertFails(setDoc(doc(st9, "mk_story/sJ"), storyBaru("kaafi", "semua", { hapusPada: 123 }))));
+await cek("lihat story dengan hapusPada", assertSucceeds(setDoc(doc(wl, "mk_storyLihat/sG__w_s001"), { story: "sG", oleh: "w_s001", ts: 1, suka: false, hapusPada: Timestamp.fromMillis(skr) })));
+await cek("suka story (catatan lama tanpa hapusPada)", assertSucceeds(setDoc(doc(wl, "mk_storyLihat/sA__w_s001"), { story: "sA", oleh: "w_s001", ts: 1, suka: false, hapusPada: Timestamp.fromMillis(skr) })));
+await cek("album foto Storage diterima", assertSucceeds(setDoc(doc(ad, "mk_albumFoto/alS_0"), { album: "alS", i: 0, foto: urlSt("album", "alS_0.jpg"), ts: 1 })));
+await cek("album foto alamat asing ditolak", assertFails(setDoc(doc(ad, "mk_albumFoto/alS_1"), { album: "alS", i: 1, foto: "https://contoh.com/a.jpg", ts: 1 })));
+await cek("sorotan foto Storage diterima", assertSucceeds(setDoc(doc(ad, "mk_sorotan/soS"), { foto: urlSt("sorotan"), teks: "", judul: "Kegiatan", oleh: "admin", ts: 1 })));
+await cek("pesan dengan hapusPada", assertSucceeds(setDoc(doc(wl, "mk_dm/dT"), { anggota: ["kaafi", "w_s001"], obrolan: "kaafi__w_s001", dari: "w_s001", ke: "kaafi", teks: "Assalamu'alaikum", ts: 7, hapusPada: Timestamp.fromMillis(skr) })));
 // v5.90 tandai santri di story & simak hafalan di rumah
 await cek("staf story tandai santri", assertSucceeds(setDoc(doc(st9, "mk_story/sT"), storyBaru("kaafi", "semua", { santri: ["s001"] }))));
 await cek("story tandai >10 santri ditolak", assertFails(setDoc(doc(st9, "mk_story/sT2"), storyBaru("kaafi", "semua", { santri: Array.from({ length: 11 }, (_, i) => "s" + i) }))));

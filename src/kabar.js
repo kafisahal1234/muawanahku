@@ -13,6 +13,7 @@ import { PosterSvg, posterJPG } from "./poster.js";
 import { jadwalMenit, LOKASI_PONDOK } from "./sholat.js";
 import * as PS from "./pesan.js";
 import * as SE from "./story_edit.js";
+import { unggahBerkas, hapusBerkas, diStorage } from "./cloud.js";
 
 const amanUrl = v => { const u = String(v || "").trim(); return u.startsWith("https://") ? u : ""; };
 const tglKabar = ms => ymdWib(ms);
@@ -91,7 +92,7 @@ export function infoPelaku(o) {
   return { nama: st ? st.pendek || st.nama : "Pengguna", peran: r, foto: fotoUser({ kind: "staff", id: o }), staf: st || null };
 }
 export const adminKabar = () => { const m = nav.user && nav.user.kind === "staff" && me(); return !!m && m.roles.includes("admin"); };
-async function hapusAlbum(id) { const fs = all("albumFoto").filter(f => f.album === id); for (const f of fs) await del("albumFoto", f.id); await del("album", id); toast("Posting dihapus"); }
+async function hapusAlbum(id) { const fs = all("albumFoto").filter(f => f.album === id); for (const f of fs) { await del("albumFoto", f.id); hapusBerkas(f.foto); } await del("album", id); toast("Posting dihapus"); }
 const moderator = () => { const m = me(); return !!m && m.roles.some(r => r === "admin" || r === "mudir"); };
 export const reaksiKabar = id => all("kabarReaksi").filter(r => r.kabar === id).sort((a, b) => (b.ts || 0) - (a.ts || 0));
 export const komenKabar = id => all("kabarKomen").filter(c => c.kabar === id).sort((a, b) => (b.sematkan ? 1 : 0) - (a.sematkan ? 1 : 0) || (a.ts || 0) - (b.ts || 0));
@@ -316,11 +317,13 @@ export function StoryBaru() {
   if (!nav.user || nav.user.kind !== "staff") return html`<div class="wrap"><${Empty} t="Story hanya bisa diunggah oleh akun ustadz/staf." icon="lock" /></div>`;
   if (!draftFoto) return html`<div class="wrap"><${Empty} t="Pilih foto dulu dari tombol Story Anda." icon="camera" /></div>`;
   return html`<${SE.StoryEditor} awal=${draftFoto} onBatal=${() => { draftFoto = null; nav.back(); }} onSelesai=${async (foto, teks, untuk, santri) => {
-    const ts = L.kini(); if (await put("story", uid("st"), { oleh: pelaku(), foto, teks, untuk, ts, exp: ts + STORY_JAM * 3600e3, ...(santri && santri.length ? { santri } : {}) })) { draftFoto = null; toast(untuk === "staf" ? "Story dibagikan untuk ustadz" : "Story dibagikan"); nav.back(); } }} />`;
+    // Blaze: foto diunggah ke Storage (dokumen hanya memuat alamat); gagal/belum aktif → tetap data URL seperti dulu
+    const id = uid("st"), url = L.blazeAktif() && await unggahBerkas(`story/${id}.jpg`, foto, "image/jpeg", { oleh: pelaku(), untuk: untuk === "staf" ? "staf" : "semua" });
+    const ts = L.kini(), exp = ts + STORY_JAM * 3600e3; if (await put("story", id, { oleh: pelaku(), foto: url || foto, teks, untuk, ts, exp, ...(L.blazeAktif() ? { hapusPada: exp + 3600e3 } : {}), ...(santri && santri.length ? { santri } : {}) })) { draftFoto = null; toast(untuk === "staf" ? "Story dibagikan untuk ustadz" : "Story dibagikan"); nav.back(); } }} />`;
 }
 // gambar kecil story (± 120 px, JPEG) untuk balasan pesan — story sendiri hilang setelah 24 jam
 function gambarKecil(src) {
-  return new Promise(res => { try { const im = new Image(); im.onload = () => { try { const w = 120, h = Math.round(w * im.height / im.width), c = document.createElement("canvas"); c.width = w; c.height = Math.min(h, 220);
+  return new Promise(res => { try { const im = new Image(); if (/^https?:/.test(src)) im.crossOrigin = "anonymous"; im.onload = () => { try { const w = 120, h = Math.round(w * im.height / im.width), c = document.createElement("canvas"); c.width = w; c.height = Math.min(h, 220);
     c.getContext("2d").drawImage(im, 0, 0, w, h); const d = c.toDataURL("image/jpeg", .6); res(d.length < 25000 ? d : null); } catch (e) { res(null); } }; im.onerror = () => res(null); im.src = src; } catch (e) { res(null); } });
 }
 // v5.48 ucapan cepat di Story (dikirim sebagai pesan balasan story)
@@ -332,7 +335,7 @@ export function StoryLihat({ oleh }) {
   const [jeda, setJeda] = useState(false), [penonton, setPenonton] = useState(false), [hapus, setHapus] = useState(false), [balasT, setBalasT] = useState(""), [ketik, setKetik] = useState(false), [soro, setSoro] = useState(null), tekan = useRef(0), keluar = useRef(false), geser = useRef({ pindah: false }), akar = useRef(null);
   const x = grup && grup.l[Math.min(i, grup.l.length - 1)], saya = pelaku(), milik = x && x.oleh === saya;
   useEffect(() => { document.body.classList.add("sv-buka"); return () => document.body.classList.remove("sv-buka"); }, []);
-  useEffect(() => { if (x && !milik && !sudahLihat(x.id)) put("storyLihat", x.id + "__" + saya, { story: x.id, oleh: saya, ts: Date.now(), suka: false }); }, [x && x.id]);
+  useEffect(() => { if (x && !milik && !sudahLihat(x.id)) { const ts = Date.now(); put("storyLihat", x.id + "__" + saya, { story: x.id, oleh: saya, ts, suka: false, ...(L.blazeAktif() ? { hapusPada: ts + 2 * 864e5 } : {}) }); } }, [x && x.id]);
   if (!grup || !x) { if (!keluar.current) { keluar.current = true; setTimeout(() => nav.back(), 0); } return null; }
   const p = infoPelaku(x.oleh), lihat = all("storyLihat").filter(v => v.story === x.id), lk = get("storyLihat", x.id + "__" + saya);
   const maju = () => { if (i < grup.l.length - 1) setI(i + 1); else { const nx = daftar[gi + 1]; if (nx && nx.oleh !== saya) nav.replace("story", { oleh: nx.oleh }); else nav.back(); } };
@@ -351,7 +354,7 @@ export function StoryLihat({ oleh }) {
       if (Math.abs(g.dx) > 70 && Math.abs(g.dx) > Math.abs(g.dy)) lompat(g.dx < 0 ? 1 : -1);
       else if (g.dy < -70 && milik) setPenonton(true); }
     setTimeout(() => { geser.current = { pindah: false }; }, 30); };
-  const suka = () => put("storyLihat", x.id + "__" + saya, { story: x.id, oleh: saya, ts: lk ? lk.ts : Date.now(), suka: !(lk && lk.suka) });
+  const suka = () => { const ts = lk ? lk.ts : Date.now(); return put("storyLihat", x.id + "__" + saya, { story: x.id, oleh: saya, ts, suka: !(lk && lk.suka), ...(L.blazeAktif() || (lk && lk.hapusPada) ? { hapusPada: ts + 2 * 864e5 } : {}) }); };
   const henti = jeda || penonton || hapus || ketik || !!balasT || !!soro;
   // "Balas cerita" seperti Instagram: pesan pribadi ke pemilik story + gambar kecil story-nya
   const kirimBalas = async (cepat) => { const t = (cepat || balasT).trim(); if (!t || !x) return; const kecil = await gambarKecil(x.foto);
@@ -373,7 +376,7 @@ export function StoryLihat({ oleh }) {
         <span><b>Aktivitas</b><small>${lihat.length ? `Dilihat ${lihat.length} orang` : "Belum ada yang melihat"}${lihat.some(v => v.suka) ? ` · ${lihat.filter(v => v.suka).length} ❤` : ""}</small></span></button>`
       : html`${ketik && !balasT.trim() ? html`<div class="sv-cepat" role="group" aria-label="Ucapan cepat">${UCAPAN_CEPAT.map(u => html`<button type="button" onPointerDown=${e => { e.stopPropagation(); e.preventDefault(); }} onMouseDown=${e => e.preventDefault()} onClick=${e => { e.stopPropagation(); kirimBalas(u); }}>${u}</button>`)}</div>` : null}<form class="sv-balas" onSubmit=${e => { e.preventDefault(); kirimBalas(); }}><input maxlength=${PS.MAKS_PESAN} placeholder=${"Kirim pesan ke " + p.nama + "…"} value=${balasT} onFocus=${() => setKetik(true)} onBlur=${() => { setKetik(false); window.dispatchEvent(new Event("mq-rapikan")); }} onInput=${e => setBalasT(e.target.value)} enterkeyhint="send" />${balasT.trim() ? html`<button type="submit" onMouseDown=${e => e.preventDefault()}>Kirim</button>` : null}</form>${balasT.trim() ? null : html`<button type="button" class=${"sv-suka" + (lk && lk.suka ? " on" : "")} aria-pressed=${!!(lk && lk.suka)} aria-label="Barakallah" onClick=${suka}><${Icon} n="heart" s=${28} w=${2} /></button>`}`}</footer>
     ${penonton ? html`<${Sheet} open=${true} title=${`Aktivitas · dilihat ${lihat.length} orang`} onClose=${() => setPenonton(false)}><p class="sv-audiens"><${Icon} n=${x.untuk === "staf" ? "lock" : "users"} s=${16} /> ${x.untuk === "staf" ? "Hanya bisa dilihat akun ustadz/staf" : "Bisa dilihat semua akun: ustadz, staf, dan wali santri"}</p><div class="kb-likers">${lihat.sort((a, b) => (b.suka ? 1 : 0) - (a.suka ? 1 : 0) || b.ts - a.ts).map(v => { const q = infoPelaku(v.oleh); return html`<div class="kb-liker"><${FotoAv} src=${q.foto} nama=${q.nama} size=${40} /><span><b>${q.nama}</b><small>${q.peran} · ${waktuRelatif(v.ts)}</small></span>${v.suka ? html`<${Icon} n="heart" s=${16} c="#E0245E" />` : null}</div>`; })}${!lihat.length ? html`<p class="small">Belum ada yang melihat.</p>` : null}</div></${Sheet}>` : null}
-    <${Confirm} open=${hapus} danger title="Hapus story ini?" text="Story akan hilang dari semua akun." yes="Hapus" onYes=${async () => { setHapus(false); await del("story", x.id); toast("Story dihapus"); if (grup.l.length > 1) setI(Math.max(0, i - 1)); }} onNo=${() => setHapus(false)} />
+    <${Confirm} open=${hapus} danger title="Hapus story ini?" text="Story akan hilang dari semua akun." yes="Hapus" onYes=${async () => { setHapus(false); await del("story", x.id); hapusBerkas(x.foto); toast("Story dihapus"); if (grup.l.length > 1) setI(Math.max(0, i - 1)); }} onNo=${() => setHapus(false)} />
   </div>`;
 }
 
@@ -491,7 +494,10 @@ export function KabarProfil() {
 // mk_sorotan/<id> { foto (JPEG ≤600 KB), teks ≤200, judul ≤24, oleh, ts }
 async function jadikanSorotan(x, judul) {
   judul = String(judul || "").trim().slice(0, 24); if (!judul) return false;
-  const ok = await put("sorotan", uid("so"), { foto: x.foto, teks: String(x.teks || "").slice(0, 200), judul, oleh: nav.user.id, ts: Date.now() }); if (ok) toast("Disimpan ke Sorotan profil pondok"); return ok;
+  // story di Storage dihapus otomatis setelah 2 hari → sorotan memakai salinan berkasnya sendiri
+  const id = uid("so"); let foto = x.foto;
+  if (diStorage(foto)) { foto = await unggahBerkas(`sorotan/${id}.jpg`, x.foto, "image/jpeg"); if (!foto) { toast("Gagal menyalin foto story. Periksa internet lalu coba lagi.", "err"); return false; } }
+  const ok = await put("sorotan", id, { foto, teks: String(x.teks || "").slice(0, 200), judul, oleh: nav.user.id, ts: Date.now() }); if (ok) toast("Disimpan ke Sorotan profil pondok"); return ok;
 }
 function SorotanSheet({ x, onClose }) {
   const ada = [...new Set(all("sorotan").map(y => y.judul))], pilihan = [...new Set([...ada, "Kegiatan", "Tasmi'", "Khataman", "Prestasi", "Ramadhan"])].slice(0, 8);
@@ -514,7 +520,7 @@ function SorotanBaris() {
         ${adminKabar() ? html`<button type="button" class="sv-ib" aria-label="Hapus dari sorotan" onClick=${e => { e.stopPropagation(); setHapus(x); }}><${Icon} n="trash" s=${20} /></button>` : null}
         <button type="button" class="sv-ib" aria-label="Tutup" onClick=${e => { e.stopPropagation(); setBuka(null); }}><${Icon} n="x" s=${26} /></button></header>
       <img class="so-foto" src=${x.foto} alt=${x.teks || g.judul} />${x.teks ? html`<p class="sv-teks">${x.teks}</p>` : null}</div>` : null}
-    <${Confirm} open=${!!hapus} danger title="Hapus dari sorotan?" text="Foto ini tidak lagi tampil di profil pondok." yes="Hapus" onYes=${async () => { const h = hapus; setHapus(null); setBuka(null); if (await del("sorotan", h.id)) toast("Dihapus dari sorotan"); }} onNo=${() => setHapus(null)} />`;
+    <${Confirm} open=${!!hapus} danger title="Hapus dari sorotan?" text="Foto ini tidak lagi tampil di profil pondok." yes="Hapus" onYes=${async () => { const h = hapus; setHapus(null); setBuka(null); if (await del("sorotan", h.id)) { hapusBerkas(h.foto); toast("Dihapus dari sorotan"); } }} onNo=${() => setHapus(null)} />`;
 }
 
 // Satu postingan (dibuka dari grid profil)
