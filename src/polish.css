@@ -2795,3 +2795,22 @@ html[data-tema=gelap] .tbl td.nm-sel{background:#17211C;box-shadow:1px 0 0 #2A3A
 html[data-tema=gelap] .tbl td.nm-sel b{color:#E6EFE9}
 html[data-tema=gelap] .sub-h .seg button.on{color:#fff!important}
 .kp-angka>div,.kp-rank>div{display:flex;flex-direction:column;justify-content:space-between}
+
+/* v6.4 Asisten AI: tombol aksi di bawah jawaban + lanjutkan percakapan */
+.cm-aksi{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}
+.cm-aksi button{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 12px;border-radius:99px;border:1px solid #CFE0D6;background:#F1F8F4;color:#0B5D3B;font:600 13px Inter,sans-serif;cursor:pointer;max-width:100%}
+.cm-aksi button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat-lanjut{width:100%;margin-top:14px;display:flex;flex-direction:column;gap:6px;text-align:left}
+.chat-lanjut>b{font-size:13px;color:#5B6B62;font-weight:600;margin:0 2px 2px}
+.chat-lanjut>button:not(.link){display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border-radius:14px;border:1px solid var(--line,#E1EAE4);background:#fff;color:#16261D;text-align:left;cursor:pointer}
+.chat-lanjut>button span{flex:1;min-width:0;display:flex;flex-direction:column}
+.chat-lanjut em{font-style:normal;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat-lanjut small{font-size:12px;color:#6A7B71}
+.chat-lanjut .link{align-self:flex-start;margin-top:2px}
+html[data-tema=gelap] .cm-aksi button{background:#16302A;border-color:#26453A;color:#A8DCBD}
+html[data-tema=gelap] .chat-lanjut>button:not(.link){background:#1A1F1C;border-color:#2A332E;color:#E6EFE9}
+html[data-tema=gelap] .chat-lanjut>b,html[data-tema=gelap] .chat-lanjut small{color:#9DB0A5}
+.chat-hero h2{font-size:24px;color:#6A7B71}
+.chat-hero h2 span{background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;color:#0B5D3B!important}
+html[data-tema=gelap] .chat-hero h2{color:#9DB0A5}
+html[data-tema=gelap] .chat-hero h2 span{color:#EEF5F0!important}

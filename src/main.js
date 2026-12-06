@@ -56,7 +56,8 @@ import { LOGO } from "./data.js";
 import { APP_LOGO } from "./logo_app.js";
 import { FotoAv, fotoUser, LEBAR_MQ } from "./common.js";
 import { Ikon, adaIkon, WARNA } from "./ikon.js";
-import { aiAda } from "./ai.js";
+import { aiAda, panaskanAI } from "./ai.js";
+let _aiPanas = false;
 import { LOGO as LOGO2 } from "./data.js";
 import { all } from "./store.js";
 import { terapkanTema, terapkanBahasa, terapkanUkuran } from "./i18n.js";
@@ -223,6 +224,7 @@ function App() {
   const sp = nav.splash ? html`<${Splash} />` : null;
   if (hilang || tungguAnanda) return html`<div class="app nonav">${sp}<div class="mq-muat"></div></div>`;
   const wali = u.kind === "wali", top = nav.top;
+  if (!_aiPanas && S.ready && S.cloud) { _aiPanas = true; setTimeout(() => { try { if (aiAda()) panaskanAI(); } catch (e) { } }, 5000); } // v6.4: SDK AI disiapkan saat HP luang
   const tabOk = wali || tabStaf(L.staffAman(u.id)).some(x => x[0] === nav.tab);
   const Screen = top ? SCREENS[top.screen] : (wali ? WALI_TABS : STAFF_TABS)[tabOk ? nav.tab : "home"];
   const key = top ? top.screen + JSON.stringify(top.params) + nav.depth : "tab-" + nav.tab;

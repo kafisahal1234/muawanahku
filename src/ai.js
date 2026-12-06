@@ -7,6 +7,7 @@ import { firebaseApp, V, imp } from "./cloud.js";
 
 // Urutan: cepat dulu. 3.6 Flash (pikir minimal) → 3.5 Flash-Lite (tercepat) → 3.8 Flash → 2.5 Flash
 const MODELS = ["gemini-3.6-flash", "gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-2.5-flash"];
+const MODEL_RINGAN = "gemini-3.5-flash-lite";
 const LS = "mk_ai_model_v2";
 let sampleP = null, aiMod = null;
 // Kecepatan: model Gemini Flash bawaannya "berpikir" tingkat MEDIUM sebelum menjawab (bisa belasan detik).
@@ -25,6 +26,14 @@ function cfgPikir(ai, m) {
 }
 const galatPikir = e => /think/i.test(String(e && e.message)) && /\b400\b|INVALID_ARGUMENT|not supported|invalid/i.test(String(e && e.message));
 // Muat SDK AI lebih awal (saat layar Asisten dibuka) supaya pertanyaan pertama tidak menunggu unduhan
+// v6.4: dipanggil sekali beberapa detik setelah aplikasi siap (HP luang, bersinyal, bukan hemat data) → pertanyaan pertama tidak menunggu unduhan SDK
+export function panaskanAI() {
+  try { const c = navigator.connection; if (navigator.onLine === false || (c && (c.saveData || /2g/.test(c.effectiveType || "")))) return; } catch (e) { }
+  const jalan = () => { siapkanAI(); if (aiMod) aiMod.then(ai => { try { const app = firebaseApp(); if (app && !_inst) _inst = ai.getAI(app, { backend: new ai.GoogleAIBackend() }); } catch (e) { } }).catch(() => { }); };
+  if (typeof requestIdleCallback === "function") requestIdleCallback(jalan, { timeout: 8000 }); else setTimeout(jalan, 3000);
+}
+let _inst = null;
+const instansi = (ai, app) => _inst || (_inst = ai.getAI(app, { backend: new ai.GoogleAIBackend() }));
 export function siapkanAI() { try { if (!aiMod && firebaseApp() && !(typeof window !== "undefined" && window.__AI_MOCK)) aiMod = imp(`https://www.gstatic.com/firebasejs/${V}/firebase-ai.js`); } catch (e) { } }
 
 export function aiMesin() {
@@ -77,7 +86,7 @@ async function viaClaude({ teks, sistem, gambar, json }) {
 async function viaGemini({ teks, sistem, berkas, json }) {
   const app = firebaseApp(); if (!app) throw new Error("Database belum tersambung, AI belum bisa dipakai.");
   if (!aiMod) aiMod = imp(`https://www.gstatic.com/firebasejs/${V}/firebase-ai.js`);
-  const ai = await aiMod, inst = ai.getAI(app, { backend: new ai.GoogleAIBackend() });
+  const ai = await aiMod, inst = instansi(ai, app);
   const suka = localStorage.getItem(LS), urut = suka ? [suka, ...MODELS.filter(m => m !== suka)] : MODELS;
   const parts = [{ text: teks }, ...(berkas || []).map(b => ({ inlineData: { mimeType: b.mime, data: b.b64 } }))];
   let akhir = null;
@@ -129,16 +138,18 @@ export async function tanyaAI({ teks, sistem = "", berkas = [], json = false }) 
 
 // ---------- Percakapan bergaya Gemini: multi-giliran, jawaban mengalir (streaming), bisa dihentikan ----------
 // riwayat: [{ r: "u" | "a", t }] (tanpa pesan galat); berkas: lampiran giliran ini; onTeks(teksSejauhIni); berhenti() → true untuk menghentikan
-async function chatGemini({ sistem, riwayat, teks, berkas, onTeks, berhenti, alat, onTahap }) {
+async function chatGemini({ sistem, riwayat, teks, berkas, onTeks, berhenti, alat, onTahap, cepat }) {
   const app = firebaseApp(); if (!app) throw new Error("Database belum tersambung, AI belum bisa dipakai.");
   if (!aiMod) aiMod = imp(`https://www.gstatic.com/firebasejs/${V}/firebase-ai.js`);
-  const ai = await aiMod, inst = ai.getAI(app, { backend: new ai.GoogleAIBackend() });
+  const ai = await aiMod, inst = instansi(ai, app);
   const contents = [];
   riwayat.forEach(x => { const role = x.r === "u" ? "user" : "model", last = contents[contents.length - 1]; if (last && last.role === role) last.parts[0].text += "\n\n" + x.t; else contents.push({ role, parts: [{ text: x.t }] }); });
   while (contents.length && contents[0].role !== "user") contents.shift();
   const parts = [{ text: teks }, ...(berkas || []).map(b => ({ inlineData: { mimeType: b.mime, data: b.b64 } }))], last = contents[contents.length - 1];
   if (last && last.role === "user") last.parts.push(...parts); else contents.push({ role: "user", parts });
-  const suka = localStorage.getItem(LS), urut = suka ? [suka, ...MODELS.filter(m => m !== suka)] : MODELS;
+  const suka = localStorage.getItem(LS), urutBiasa = suka ? [suka, ...MODELS.filter(m => m !== suka)] : MODELS;
+  // v6.4: pertanyaan umum (menulis, cara pakai, sapaan) → model teringan dulu tanpa alat database = jawaban mulai jauh lebih cepat
+  const urut = cepat ? [MODEL_RINGAN, ...urutBiasa.filter(m => m !== MODEL_RINGAN)] : urutBiasa;
   let akhir = null;
   for (const m of urut) {
     const pk = cfgPikir(ai, m);
@@ -151,14 +162,16 @@ async function chatGemini({ sistem, riwayat, teks, berkas, onTeks, berhenti, ala
           const model = ai.getGenerativeModel(inst, { model: m, ...(sistem ? { systemInstruction: sistem } : {}), generationConfig: gc, tools: alat.deklarasi(ai) });
           const chat = model.startChat({ history: contents.slice(0, -1) });
           let kirim = contents[contents.length - 1].parts;
-          for (let putaran = 0; putaran < 7; putaran++) {
+          for (let putaran = 0; putaran < 5; putaran++) {
             const r = await chat.sendMessageStream(kirim);
             for await (const ch of r.stream) { if (berhenti && berhenti()) break; let d = ""; try { d = ch.text(); } catch (e) { } if (d) { out += d; onTeks && onTeks(out); } }
             if (berhenti && berhenti()) break;
             const resp = await r.response, calls = (resp.functionCalls && resp.functionCalls()) || [];
             if (!calls.length) break;
             kirim = [];
-            for (const c of calls) { onTahap && onTahap(alat.tahap[c.name] || "Membaca data…"); await new Promise(z => setTimeout(z, 0)); kirim.push({ functionResponse: { ...(c.id ? { id: c.id } : {}), name: c.name, response: { hasil: await alat.jalankan(c.name, c.args) } } }); }
+            onTahap && onTahap(alat.tahap[calls[0].name] || "Membaca data…"); await new Promise(z => setTimeout(z, 0));
+            const hasilAlat = await Promise.all(calls.map(c => alat.jalankan(c.name, c.args))); // v6.4: beberapa alat dijalankan bersamaan
+            calls.forEach((c, k) => kirim.push({ functionResponse: { ...(c.id ? { id: c.id } : {}), name: c.name, response: { hasil: hasilAlat[k] } } }));
             onTahap && onTahap("Menyusun jawaban…");
           }
           try { localStorage.setItem(LS, m); } catch (e) { }
@@ -167,7 +180,7 @@ async function chatGemini({ sistem, riwayat, teks, berkas, onTeks, berhenti, ala
         const model = ai.getGenerativeModel(inst, { model: m, ...(sistem ? { systemInstruction: sistem } : {}), generationConfig: gc });
         const r = await model.generateContentStream({ contents });
         for await (const ch of r.stream) { if (berhenti && berhenti()) break; let d = ""; try { d = ch.text(); } catch (e) { } if (d) { out += d; onTeks && onTeks(out); } }
-        try { localStorage.setItem(LS, m); } catch (e) { }
+        if (!cepat) try { localStorage.setItem(LS, m); } catch (e) { }
         return out.trim();
       } catch (e) {
         akhir = e;
@@ -181,7 +194,7 @@ async function chatGemini({ sistem, riwayat, teks, berkas, onTeks, berhenti, ala
   }
   throw akhir || new Error("Model AI tidak ditemukan.");
 }
-export async function ngobrolAI({ sistem = "", riwayat = [], teks, berkas = [], onTeks, berhenti, alat, onTahap }) {
+export async function ngobrolAI({ sistem = "", riwayat = [], teks, berkas = [], onTeks, berhenti, alat, onTahap, cepat }) {
   const mesin = aiMesin();
   try {
     if (mesin === "gemini") {
@@ -192,7 +205,7 @@ export async function ngobrolAI({ sistem = "", riwayat = [], teks, berkas = [], 
         try { return await chatGemini({ sistem, riwayat, teks, berkas, onTeks, berhenti, alat, onTahap }); }
         catch (e) { if (kuotaPenuh(e)) throw e; if (/\b400\b|INVALID_ARGUMENT|function|tool|thought/i.test(String(e && e.message))) try { localStorage.setItem(LS_ALAT, String(Date.now() + 864e5)); } catch (x) { } console.warn("AI dengan alat gagal, ulang tanpa alat", e); }
       }
-      return await chatGemini({ sistem, riwayat, teks, berkas, onTeks, berhenti });
+      return await chatGemini({ sistem, riwayat, teks, berkas, onTeks, berhenti, cepat: cepat || !alat });
     }
     const datar = riwayat.length ? `Percakapan sebelumnya:\n${riwayat.map(x => `${x.r === "u" ? "Pengguna" : "Asisten"}: ${x.t}`).join("\n")}\n\n` : "";
     let t;
