@@ -1,7 +1,10 @@
 import { DATA } from "./data.js";
 import { LIBUR_NASIONAL, SETELAN_DEFAULT } from "./libur.js";
+import { S, all, get, put, subscribe, ONLINE, masukSesi, keluarSesi, perbaruiSesi, dengarUlang, mintaLama, dengarAkunPenuh } from "./store.js";
+import { fbSiap, fbMasuk, salahSandi, santriDariKode } from "./cloud.js";
 import { kini, wib, ymdWib, sekarangWib, hijriah, fmtHijriah, fmtMasehi } from "./waktu.js";
 export { kini, wib, sekarangWib, hijriah, fmtHijriah, fmtMasehi };
+
 // ---------------- tanggal ----------------
 export const pad = n => String(n).padStart(2, "0");
 export const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -368,6 +371,7 @@ let _hafCache = { set: null, awal: null, santri: null, map: new Map() };
 export function hafalan(s, kecuali) {
   if (kecuali) return hitungHafalan(s, kecuali);
   const c = _hafCache;
+  if (c.set !== S.data.setoran || c.awal !== S.data.dataAwal || c.santri !== santriEditGabung() || c.titik !== S.data.hafalanTitik || c.b !== S.batasSetoran) { c.set = S.data.setoran; c.awal = S.data.dataAwal; c.santri = santriEditGabung(); c.titik = S.data.hafalanTitik; c.b = S.batasSetoran; c.map = new Map(); }
   let r = c.map.get(s.id); if (!r) { r = hitungHafalan(s); c.map.set(s.id, r); }
   return r;
 }
