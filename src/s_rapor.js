@@ -66,7 +66,7 @@ export function raporHTML(sid, periode) {
   for (let r = 0; r < 13; r++) rows += "<tr>" + blocks.map((b, bi) => b[r] ? `<td class="qc qs ${bi === 3 ? "qn29" : "qn30"}">${b[r][0]}</td><td class="qnw">${b[r][1]}</td><td class="qc qv">${bi === 3 ? v29(b[r][0]) : v30(b[r][0])}</td>` : `<td></td><td></td><td></td>`).join("") + "</tr>";
   const cg = `<colgroup>${"<col style='width:27px'><col style='width:94px'><col style='width:38px'>".repeat(4)}</colgroup>`;
   const tJuz = `<table class="qtight">${cg}<tr><th colspan="9">JUZ 30</th><th colspan="3">JUZ 29</th></tr><tr class="qh2">${[0, 1, 2, 3].map(i => `<th class="${i === 3 ? "qj29" : ""}">No</th><th class="${i === 3 ? "qj29" : ""}">Nama Surat</th><th class="${i === 3 ? "qj29" : ""}">Nilai</th>`).join("")}</tr>${rows}</table>`;
-  let g = ""; for (let r = 0; r < 4; r++) { g += "<tr>"; for (let c = 0; c < 7; c++) { const j = r * 7 + c + 1; g += `<td class="qc qnw qjx">Juz ${j}</td><td class="qc qv">${d(nt["j" + j])}</td>`; } g += "</tr>"; }
+  let g = ""; for (let r = 0; r < 4; r++) { g += "<tr>"; for (let c = 0; c < 7; c++) { const j = c * 4 + r + 1; /* v6.3: urut ke bawah dulu (kolom 1 = Juz 1–4), baru ke samping */ g += `<td class="qc qnw qjx">Juz ${j}</td><td class="qc qv">${d(nt["j" + j])}</td>`; } g += "</tr>"; }
   const tLain = `<table class="qtight"><colgroup>${"<col style='width:52px'><col>".repeat(7)}</colgroup><tr>${"<th>Juz</th><th>Nilai</th>".repeat(7)}</tr>${g}</table>`;
   const all = Object.values(nt).filter(x => x !== "" && x != null).map(Number), jml = all.reduce((x, y) => x + y, 0), rata = all.length ? Math.round(jml / all.length) : null;
   const tasmi = DATA.urutanJuz.filter(j => L.juzTasmiLulus(h).includes(j)), blmT = DATA.urutanJuz.filter(j => (h.belumTasmi || []).includes(j));

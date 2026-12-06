@@ -86,12 +86,13 @@ const medali = n => (n === 1 ? "emas" : n === 2 ? "perak" : n === 3 ? "perunggu"
 // Dipakai menu Tim, menu Cari, dan Daftar Akun (Admin). Paling atas kartu hijau berisi foto & identitas;
 // informasi yang sudah ada di kartu tidak diulang di bagian bawah.
 const lihatAdmin = () => { const m = me(); return !!m && (m.roles || []).includes("admin"); };
-function KartuAtas({ foto, nama, sub, chips, children, cls = "" }) {
-  return html`<div class=${"pf-kartu hf " + cls}>
-    <div class="pf-id"><${FotoLihat} src=${foto} nama=${nama} size=${92} cls="pf-av" />
-      <h2>${nama}</h2>${sub ? html`<p>${sub}</p>` : null}
-      ${chips && chips.length ? html`<div class="pf-chips">${chips.map(c => html`<span>${c}</span>`)}</div>` : null}</div>
-    ${children || null}</div>`;
+// v6.3 kartu profil: rata kiri, tanpa ornamen; isi khusus (peta juz santri / angka tugas ustadz) di bawah identitas
+function KartuAtas({ foto, nama, sub, ket, chips, children, cls = "" }) {
+  return html`<section class=${"kp " + cls}>
+    <header class="kp-id"><${FotoLihat} src=${foto} nama=${nama} size=${64} cls="kp-av" />
+      <div class="kp-t"><h2>${nama}</h2>${sub ? html`<p>${sub}</p>` : null}${ket ? html`<p class="kp-ket">${ket}</p>` : null}</div></header>
+    ${chips && chips.length ? html`<div class="kp-tag">${chips.map(c => html`<span>${c}</span>`)}</div>` : null}
+    ${children || null}</section>`;
 }
 function ProfilStaf({ id }) {
   const st = L.staffById(id); if (!st) return html`<${SubHeader} title="Profil" /><div class="wrap"><${Empty} t="Akun tidak ditemukan." /></div>`;
@@ -104,7 +105,7 @@ function ProfilStaf({ id }) {
   return html`<${SubHeader} title="Profil ustadz" />
     <div class="wrap pf-wrap">
       <${KartuAtas} foto=${fotoStaf(st)} nama=${st.nama} sub=${sub} chips=${jabatanStaf(st).map(j => j.replace(/^Wali Asrama .+/, "Wali Asrama"))}>
-        ${angka.length ? html`<div class="pf-angka">${angka.map(([n, l]) => html`<span><b>${n}</b><em>${l}</em></span>`)}</div>` : null}</${KartuAtas}>
+        ${angka.length ? html`<dl class="kp-angka">${angka.map(([n, l]) => html`<div><dt>${l[0].toUpperCase() + l.slice(1)}</dt><dd>${n}</dd></div>`)}</dl>` : null}</${KartuAtas}>
       ${pd.length || a || h || Object.keys(ajarMap).length ? html`<${Bagian} ic="home2" t="Tugas">
         ${pd.length ? html`<${Kv} k="Pondok" v=${pd.map(p => "Pondok " + p).join(" & ")} />` : null}
         ${a ? html`<${Kv} k="Asrama dibina" v=${a.nama} />` : null}${h ? html`<${Kv} k="Halaqah" v=${h.nama} />` : null}
@@ -118,27 +119,25 @@ function ProfilStaf({ id }) {
 function ProfilSantri({ id }) {
   const s = L.santriById(id); if (!s) return html`<${SubHeader} title="Profil santri" /><div class="wrap"><${Empty} t="Santri tidak ditemukan." /></div>`;
   const a = L.asramaAman(s.asrama), hq = L.halaqahSantri(s), mus = a.musyrif && L.staffById(a.musyrif), gh = hq && L.staffById(hq.guru), hp = hpTampil(s.hpWali), adm = lihatAdmin();
-  const h = L.hafalan(s), r = peringkatHafalan(s), R = 44, K = 2 * Math.PI * R, persen = Math.min(1, h.jumlah / 30), hal = Math.floor(h.baris / 15);
-  const juz = [...h.selesai].sort((x, y) => x - y), jml = (Math.round(h.jumlah * 10) / 10).toLocaleString("id-ID");
+  const h = L.hafalan(s), r = peringkatHafalan(s), hal = Math.floor(h.baris / 15), selesai = new Set(h.selesai);
   const TAMPIL = ["panggilan", "nis", "tempatLahir", "lahir", "ayah", "ibu", "namaWali", "hpWali", "hpAyah", "hpIbu"];
   const lain = BIODATA.filter(([k]) => !TAMPIL.includes(k) && s[k]), tambahan = Object.entries(s.tambahan || {}).filter(([, v]) => v);
   const p = persenBiodata(s), kode = L.kodeAkses(s);
-  const Pk = ({ t, n, dari, ket }) => html`<div class=${"rs-pk " + medali(n)}><span class="rs-pk-ic"><${Icon} n="star" s=${15} /></span><small>${t}</small><b>#${n}</b><em>dari ${dari} santri${ket ? html`<i>${ket}</i>` : null}</em><span class="rs-pk-bar" aria-hidden="true"><i style=${`transform:scaleX(${dari > 1 ? Math.max(.06, 1 - (n - 1) / (dari - 1)) : 1})`}></i></span></div>`;
   const paralel = [...new Set(L.santriList().filter(x => (String(x.kelas || "").match(/\d+/) || [""])[0] === r.tingkat).map(x => x.kelas))].sort();
+  // peta 30 juz urut hafalan pondok: Juz 30, 29, lalu 1, 2, …
+  const URUT = [30, 29, ...Array.from({ length: 28 }, (_, i) => i + 1)], kini = h.khatam ? 0 : h.aktif, pKini = kini ? Math.min(1, h.baris / L.juzLines(kini)) : 0;
+  const Rank = ({ t, n, dari, ket }) => html`<div class=${"kp-rk " + medali(n)}><dt>${t}${ket ? html` <i>(${ket})</i>` : null}</dt><dd><b>${n}</b> dari ${dari}</dd></div>`;
   return html`<${SubHeader} title="Profil santri" />
     <div class="wrap pf-wrap">
-      <${KartuAtas} foto=${fotoSantri(s.id)} nama=${s.nama} sub=${[s.panggilan && `Panggilan ${s.panggilan}`, s.nis && `NIS ${s.nis}`].filter(Boolean).join(" · ")} chips=${[`Kelas ${s.kelas}`, `Pondok ${L.pondokOfSantri(s)}`]}>
-        <div class="pf-hf">
-          <div class="hf-ring pf-ring" role="img" aria-label=${`${jml} dari 30 juz`}>
-            <svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="pfg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE08A" /><stop offset="1" stop-color="#E0A52A" /></linearGradient></defs>
-              <circle cx="50" cy="50" r=${R} class="hf-trk" /><circle cx="50" cy="50" r=${R} class="hf-val" style="stroke:url(#pfg)" stroke-dasharray=${`${K * persen} ${K}`} transform="rotate(-90 50 50)" /></svg>
-            <span><b>${jml}</b><small>dari 30</small></span></div>
-          <div class="hf-main"><small class="hf-lbl">Total hafalan</small>
-            <div class="hf-big">${h.khatam ? html`30 <em>juz</em>` : html`${h.selesai.length} <em>juz</em>${hal ? html` ${hal} <em>hal.</em>` : null}`}</div>
-            ${h.khatam ? html`<span class="hf-pill">Khatam 30 juz</span>` : html`<div class="hf-pos"><b>Juz ${h.aktif}</b><span>sedang dihafal</span></div>`}</div></div>
-        <div class="hf-sec"><div class="hf-row"><span>Juz yang sudah dihafal</span><b>${juz.length} juz</b></div>
-          ${juz.length ? html`<div class="hf-chips">${juz.map(j => html`<span>${j}</span>`)}</div>` : html`<p class="hf-kosong">Belum ada juz yang selesai.</p>`}</div>
-        <div class="rs-pks"><${Pk} t=${"Peringkat kelas " + r.tingkat} n=${r.kelas} dari=${r.nKelas} ket=${paralel.length > 1 ? paralel.join(" & ") : ""} /><${Pk} t="Peringkat umum" n=${r.umum} dari=${r.nUmum} /></div>
+      <${KartuAtas} cls="kp-santri" foto=${fotoSantri(s.id)} nama=${s.nama} sub=${`Kelas ${s.kelas}, Pondok ${L.pondokOfSantri(s)}`} ket=${[s.nis && `NIS ${s.nis}`, s.panggilan && `dipanggil ${s.panggilan}`].filter(Boolean).join(", ")}>
+        <div class="kp-hf">
+          <div class="kp-hf-atas">
+            <div><span class="kp-lbl">Total hafalan</span><b class="kp-angka-besar">${h.khatam ? html`30<small> juz</small>` : html`${h.selesai.length}<small> juz</small>${hal ? html` ${hal}<small> hal.</small>` : null}`}</b></div>
+            <p class="kp-kini">${h.khatam ? html`<b>Khatam 30 juz</b>` : html`Sedang menghafal<b>Juz ${kini}${hal ? `, hal. ${hal + 1}` : ""}</b>`}</p></div>
+          <ol class="kp-juz" aria-label=${`Peta hafalan: ${h.selesai.length} juz selesai`}>${URUT.map(j => html`<li class=${selesai.has(j) ? "hafal" : j === kini ? "kini" : ""} style=${j === kini ? `--p:${Math.round(pKini * 100)}%` : ""} title=${`Juz ${j}`}>${j}</li>`)}</ol>
+          <p class="kp-lgd"><span><i class="hafal"></i>Sudah hafal</span><span><i class="kini"></i>Sedang dihafal</span><span><i></i>Belum</span></p>
+        </div>
+        <dl class="kp-rank"><${Rank} t=${"Peringkat kelas " + r.tingkat} n=${r.kelas} dari=${r.nKelas} ket=${paralel.length > 1 ? paralel.join(" & ") : ""} /><${Rank} t="Peringkat semua santri" n=${r.umum} dari=${r.nUmum} /></dl>
       </${KartuAtas}>
       ${adm ? html`<${Bagian} ic="lock" t="Akun wali (hanya Admin)">
         <${KodeAkses} kode=${kode} />

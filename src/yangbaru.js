@@ -9,6 +9,11 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v6.3", tgl: "7 Desember 2026", penting: true,
+    staf: ["Kartu profil santri baru: peta 30 juz (sudah hafal, sedang dihafal, belum) dan peringkat yang lebih ringkas.",
+      "Rapor: tabel nilai juz diurutkan ke bawah dulu (Juz 1–4, lalu 5–8, …); Word lebih rapi, tinggi baris sama dengan PDF.",
+      "Perbaikan: nama santri di isian nilai mapel kini terlihat di mode gelap; kartu Tahsin (Iqro') tidak memanjang lagi."],
+    wali: [] },
   { v: "v6.2", tgl: "7 Desember 2026", penting: true,
     staf: ["Story makin seperti Instagram: cubit dua jari untuk memperbesar & memutar stiker/teks, seret ke tempat sampah untuk membuang, pena untuk menggambar, gaya huruf, dan stiker jauh lebih banyak.",
       "Pesan (DM): ketuk dua kali untuk ❤, tekan lama untuk reaksi, balas, atau salin; geser pesan ke kanan untuk membalas; tombol emoji & ucapan cepat.",
