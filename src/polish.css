@@ -2401,7 +2401,9 @@ html[data-tema=gelap] .ht-pin:after{background:linear-gradient(var(--bg),transpa
 .hg-poster.pas .hg-ov{background:linear-gradient(180deg,rgba(11,90,58,.75) 0,rgba(11,90,58,.25) calc(env(safe-area-inset-top,0px) + 40px),rgba(11,90,58,0) calc(env(safe-area-inset-top,0px) + 90px),rgba(11,90,58,0) calc(100% - 140px),#0B5A3A calc(100% - 96px))}
 
 /* v5.84 kepala Beranda polos: hanya lonceng melayang; sapaan = baris tipis di bawah kartu sholat (ikut menggulir). Video slide. */
-.ht-geser .ht-row.ht-bel{justify-content:flex-end;padding-left:12px}
+/* v5.85 logo kembali di kiri; sapaan di samping logo, nama panggilan di bawahnya lebih kecil */
+.ht-geser .ht-hi b{font-size:13.5px;font-weight:700}
+.ht-geser .ht-hi small{font-size:12px}
 .sapa{margin:12px 20px 0;font-size:14px;line-height:1.3;color:var(--mut)}
 .sapa b{color:var(--ink);font-weight:700;margin-left:2px}
 .sapa+.wrap{padding-top:8px}
