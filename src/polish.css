@@ -2589,3 +2589,13 @@ html[data-tema=gelap] .tile-ic,html[data-tema=gelap] .pintas-ic{filter:brightnes
 .data-lama-w .data-lama{font-size:13px;color:var(--g)}
 .data-lama:disabled{opacity:.6}
 html[data-tema=gelap] .data-lama-w .data-lama{color:#7fd6a6}
+
+/* v6.0 Rapi tampilan (review UI) */
+.hg-tx small{color:#FFD873;text-shadow:0 1px 2px rgba(0,0,0,.85),0 0 10px rgba(0,0,0,.55)}
+.hm-badge{background:#E7F2EC;color:#0B5D3B;font-weight:700;min-width:16px;height:16px;font-size:10.5px}
+html[data-tema=gelap] .hm-badge{background:#22362B;color:#BFE3CD}
+.card .empty,.card-b .empty{border:0!important;background:none!important;padding:14px 6px}
+html[data-tema=gelap] .card .empty,html[data-tema=gelap] .card-b .empty{background:none!important}
+html[data-tema=gelap] .kb-kosong-sec small{color:#A9BDB1}
+html[data-tema=gelap] .kb-kosong-sec svg{color:#7FD1A3}
+.wl-wrap>.pintas:first-child{margin-top:-6px}
