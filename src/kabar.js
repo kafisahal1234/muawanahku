@@ -277,7 +277,7 @@ export const STORY_JAM = 24;
 const storyAktif = () => { const n = L.kini(), wali = !nav.user || nav.user.kind !== "staff"; return all("story").filter(x => x.foto && (x.exp || 0) > n && (!wali || x.untuk === "semua")).sort((a, b) => a.ts - b.ts); };
 const sudahLihat = id => !!get("storyLihat", id + "__" + pelaku());
 export function grupStory() {
-  const g = new Map(); storyAktif().forEach(x => { if (!g.has(x.oleh)) g.set(x.oleh, []); g.get(x.oleh).push(x); });
+  const w = String(pelaku()).startsWith("w_"), g = new Map(); storyAktif().forEach(x => { if (w && PS.privatKabar(x.oleh)) return; if (!g.has(x.oleh)) g.set(x.oleh, []); g.get(x.oleh).push(x); });
   const saya = pelaku();
   return [...g.entries()].map(([oleh, l]) => ({ oleh, l, baru: l.some(x => !sudahLihat(x.id)) || oleh === saya, ts: l[l.length - 1].ts }))
     .sort((a, b) => (a.oleh === saya ? -1 : b.oleh === saya ? 1 : 0) || (b.baru - a.baru) || b.ts - a.ts);
@@ -623,13 +623,14 @@ export function ProfilKabarHost() {
   const [o, setO] = useState(null); _bukaProf = setO;
   if (!o) return null;
   const p = infoPelaku(o), saya = pelaku(), staf = nav.user && nav.user.kind === "staff", tutup = () => setO(null);
-  const boleh = o !== saya && !(String(saya).startsWith("w_") && String(o).startsWith("w_"));
+  const boleh = o !== saya && PS.bolehKirim(saya, o), tertutup = String(saya).startsWith("w_") && PS.privatKabar(o);
   const s = p.santri, st = p.staf, baris = [];
   if (s) { const a = L.asramaAman(s.asrama); baris.push(["Wali dari", s.nama], ["Kelas", s.kelas], ["Asrama", a.nama], ["Pondok", "Pondok " + L.pondokOfSantri(s)]); }
-  if (st) { baris.push(["Nama lengkap", st.nama]); const j = (st.roles || []).map(r => L.ROLE_LABEL[r]).filter(Boolean); if (j.length) baris.push(["Jabatan", [...new Set(j)].join(", ")]); }
+  if (st && !tertutup) { baris.push(["Nama lengkap", st.nama]); const j = (st.roles || []).map(r => L.ROLE_LABEL[r]).filter(Boolean); if (j.length) baris.push(["Jabatan", [...new Set(j)].join(", ")]); }
   const pergi = (scr, prm) => { tutup(); nav.go(scr, prm); };
   return html`<${Sheet} open=${true} title="Profil" onClose=${tutup}>
     <div class="kpf"><${FotoAv} src=${p.foto} nama=${p.nama} size=${72} /><b>${p.nama}</b><span class="kpf-peran">${p.peran}</span></div>
+    ${tertutup ? html`<p class="kpf-privat"><${Icon} n="lock" s=${15} /> Akun ini tidak menerima pesan dari wali di Kabar.</p>` : null}
     ${baris.length ? html`<div class="kpf-rows">${baris.map(([k, v]) => html`<div class="kv"><span>${k}</span><b>${v}</b></div>`)}</div>` : null}
     <div class="kpf-btn">${boleh ? html`<button type="button" class="btn full primary" onClick=${() => pergi("pesanObrolan", { dengan: o })}><${Icon} n="send" s=${18} /> Kirim pesan</button>` : null}
       ${staf && s ? html`<button type="button" class="btn full ghost" onClick=${() => pergi("profilAkun", { jenis: "santri", id: s.id })}>Lihat profil santri</button>` : null}

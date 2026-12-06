@@ -11,7 +11,9 @@ import { ttdUntukPdf } from "./s_ttd.js";
 import { Evaluasi, SekatRinci } from "./s_laporan.js";
 import { evKinerja, denganLalu } from "./evaluasi.js";
 
-const sesiAda = (tgl, se) => L.sesiHari(tgl).includes(se);
+// v5.87: sesi halaqah yang benar-benar berjalan untuk pondok asrama musyrif (libur per pondok ikut)
+const sesiAda = (tgl, se, p) => L.sesiAktif(tgl, p).includes(se);
+const pondokGuru = gid => (L.asramaOf(gid) || {}).pondok || undefined;
 const kerja = tgl => L.parseYmd(tgl).getDay() >= 1 && L.parseYmd(tgl).getDay() <= 5;
 // butir: id, teks, sub (pilihan per waktu), hari (berlaku pada tanggal itu?), auto (dari data aplikasi), wajibAuto (hanya bisa dari data)
 export const KHIDMAH = [
@@ -21,19 +23,19 @@ export const KHIDMAH = [
     { id: "dzikir", t: "Memimpin / mengawasi dzikir pagi" },
     { id: "bersih1", t: "Kebersihan & piket pagi dikontrol, laporan dikirim ke grup" },
     { id: "apel", t: "Santri diarahkan mandi, sarapan & apel pagi" }] },
-  { id: "halaqah", judul: "Halaqah", ic: "bookopen", hari: t => L.adaHalaqah(t), butir: [
-    { id: "hadir", t: "Hadir halaqah tepat waktu", sub: t => L.sesiHari(t), auto: "halaqah" },
+  { id: "halaqah", judul: "Halaqah", ic: "bookopen", hari: (t, p) => L.sesiAktif(t, p).length > 0, butir: [
+    { id: "hadir", t: "Hadir halaqah tepat waktu", sub: (t, p) => L.sesiAktif(t, p), auto: "halaqah" },
     { id: "simak", t: "Menyimak setoran, koreksi tajwid & makhraj, memotivasi santri" },
     { id: "catat", t: "Progres hafalan dicatat di aplikasi", auto: "setoran", wajibAuto: true, hari: t => !L.khususManzil(t) },
-    { id: "literasi", t: "Mendampingi program literasi", ket: "Musyrif membaca buku atau murajaah pribadi", hari: t => sesiAda(t, "Dhuha") || sesiAda(t, "Malam") },
-    { id: "malam", t: "Wirid Al-Mulk & sharing session bersama santri", ket: "Bercerita, ngobrol, mendengar keluh kesah santri", hari: t => sesiAda(t, "Malam") }] },
+    { id: "literasi", t: "Mendampingi program literasi", ket: "Musyrif membaca buku atau murajaah pribadi", hari: (t, p) => sesiAda(t, "Dhuha", p) || sesiAda(t, "Malam", p) },
+    { id: "malam", t: "Wirid Al-Mulk & sharing session bersama santri", ket: "Bercerita, ngobrol, mendengar keluh kesah santri", hari: (t, p) => sesiAda(t, "Malam", p) }] },
   { id: "shalat", judul: "Shalat berjamaah", ic: "moon", butir: [
     { id: "santri", t: "Santri hadir shalat berjamaah dengan tertib", sub: () => ["Shubuh", "Dhuhur", "Ashar", "Maghrib", "Isya"] },
     { id: "takbir", t: "Takbiratul ihram bersama imam", sub: () => ["Dhuhur", "Ashar", "Maghrib", "Isya"] }] },
   { id: "malam", judul: "Sore & malam", ic: "home", butir: [
     { id: "bersih2", t: "Kebersihan & piket sore dikontrol" },
     { id: "kamar", t: "Kamar dikontrol, santri tidur tepat waktu, keamanan & ketertiban terjaga" },
-    { id: "mut", t: "Mutaba'ah ibadah & adab santri diisi", auto: "mutabaah", wajibAuto: true, hari: t => !L.liburMutabaah(t) },
+    { id: "mut", t: "Mutaba'ah ibadah & adab santri diisi", auto: "mutabaah", wajibAuto: true, hari: (t, p) => !L.liburMutabaah(t, p) },
     { id: "rehat", t: "Istirahat tidak larut malam" }] },
   { id: "pribadi", judul: "Amal pribadi", ic: "star", butir: [
     { id: "amal", t: "Produktivitas spiritual musyrif", sub: () => ["Qiyamul lail", "Tilawah 1 juz", "Istighfar 100×", "Murajaah pribadi", "Shalat Dhuha"] }] },
@@ -42,10 +44,10 @@ const WAKTU_MOTD = { Shubuh: "subuh", Dhuhur: "dzuhur", Ashar: "ashar", Maghrib:
 export const khKey = (gid, tgl) => `${gid}_${tgl}`;
 
 // daftar unit yang berlaku pada tanggal itu: [{ id: "hadir:Shubuh", butir, label }]
-export function unitKhidmah(tgl) {
+export function unitKhidmah(tgl, p) {
   const out = [];
-  KHIDMAH.forEach(g => { if (g.hari && !g.hari(tgl)) return; g.butir.forEach(b => { if (b.hari && !b.hari(tgl)) return;
-    if (b.sub) b.sub(tgl).forEach(x => out.push({ id: `${b.id}:${x}`, b, g, label: x })); else out.push({ id: b.id, b, g }); }); });
+  KHIDMAH.forEach(g => { if (g.hari && !g.hari(tgl, p)) return; g.butir.forEach(b => { if (b.hari && !b.hari(tgl, p)) return;
+    if (b.sub) b.sub(tgl, p).forEach(x => out.push({ id: `${b.id}:${x}`, b, g, label: x })); else out.push({ id: b.id, b, g }); }); });
   return out;
 }
 // nilai otomatis dari data aplikasi: true (tercatat), false (belum), null (tidak bisa dicek → manual)
@@ -61,7 +63,7 @@ function indeks() {
 }
 export function autoKhidmah(gid, tgl) {
   const a = L.asramaOf(gid), hq = L.halaqahOf(gid), res = {};
-  unitKhidmah(tgl).forEach(u => {
+  unitKhidmah(tgl, pondokGuru(gid)).forEach(u => {
     const k = u.b.auto; if (!k) return;
     if (k === "halaqah") res[u.id] = hq ? (get("absenHalaqah", L.halaqahKey(hq.id, tgl, u.label)) ? true : false) : null;
     if (k === "setoran") { const o = indeks().perTgl.get(tgl); res[u.id] = hq ? !!o && (o.guru.has(gid) || L.santriHalaqah(hq.id).some(s => o.santri.has(s.id))) : null; }
@@ -72,7 +74,7 @@ export function autoKhidmah(gid, tgl) {
 }
 // unit yang dianggap terlaksana = centang manual ∪ otomatis-true (otomatis-false mengunci butir wajib-otomatis)
 export function hasilKhidmah(gid, tgl) {
-  const units = unitKhidmah(tgl), doc = get("khidmah", khKey(gid, tgl)), cek = new Set((doc && doc.cek) || []), au = autoKhidmah(gid, tgl);
+  const units = unitKhidmah(tgl, pondokGuru(gid)), doc = get("khidmah", khKey(gid, tgl)), cek = new Set((doc && doc.cek) || []), au = autoKhidmah(gid, tgl);
   const selesai = new Set(units.filter(u => au[u.id] === true || (!u.b.wajibAuto && cek.has(u.id))).map(u => u.id));
   return { units, doc, cek, au, selesai, pct: units.length ? Math.round((selesai.size / units.length) * 100) : null };
 }

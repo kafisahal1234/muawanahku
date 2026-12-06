@@ -63,7 +63,7 @@ await cek("wali ubah tanggal lahir ditolak", assertFails(updateDoc(doc(wl, "mk_s
 await cek("wali ubah No. WA wali ditolak", assertFails(updateDoc(doc(wl, "mk_santriEdit/s001"), { hpWali: "0811" })));
 await cek("wali buat dok santri baru ditolak", assertFails(setDoc(doc(wl, "mk_santriEdit/s001x"), { nama: "x" })));
 await cek("wali ubah biodata santri lain ditolak", assertFails(setDoc(doc(wl, "mk_santriEdit/s002"), { nama: "x" })));
-await cek("wali foto profil anaknya", assertSucceeds(setDoc(doc(wl, "mk_profil/s_s001"), { foto: "x" })));
+await cek("wali ubah foto profil anaknya ditolak (v5.87: diatur Admin & wali asrama)", assertFails(setDoc(doc(wl, "mk_profil/s_s001"), { foto: "x" })));
 await cek("wali tulis log", assertSucceeds(setDoc(doc(wl, "mk_log/l1"), { aksi: "ubah" })));
 await cek("wali ubah akun guru ditolak", assertFails(updateDoc(doc(wl, "mk_staffEdit/kaafi"), { nama: "x" })));
 await cek("wali tulis sesi palsu staf ditolak", assertFails(setDoc(doc(wl, "mk_sesi/wali1"), { jenis: "staff", u: "kafi", h: "x" })));
@@ -186,6 +186,12 @@ await cek("balas story dengan gambar kecil", assertSucceeds(setDoc(doc(wl, "mk_d
 await cek("pesan berfoto (bukan gambar story) ditolak", assertFails(setDoc(doc(wl, "mk_dm/d6"), { anggota: ["kaafi", "w_s001"], obrolan: "kaafi__w_s001", dari: "w_s001", ke: "kaafi", teks: "x", ts: 6, foto: "data:image/png;base64,AA" })));
 await cek("wali kirim pesan ke wali lain ditolak", assertFails(setDoc(doc(wl, "mk_dm/d7"), { anggota: ["w_s001", "w_s002"], obrolan: "w_s001__w_s002", dari: "w_s001", ke: "w_s002", teks: "halo", ts: 8 })));
 await cek("staf kirim pesan ke wali lain tetap boleh", assertSucceeds(setDoc(doc(st9, "mk_dm/d8"), { anggota: ["kaafi", "w_s002"], obrolan: "kaafi__w_s002", dari: "kaafi", ke: "w_s002", teks: "halo", ts: 8 })));
+// v5.87: ustadz yang menyembunyikan akunnya dari wali di Kabar tidak menerima pesan dari wali
+await env.withSecurityRulesDisabled(async c => { await setDoc(doc(c.firestore(), "mk_profil/ustPrivat"), { privatKabar: true }); await setDoc(doc(c.firestore(), "mk_profil/ustBuka"), { privatKabar: false }); });
+await cek("wali kirim pesan ke ustadz privat ditolak", assertFails(setDoc(doc(wl, "mk_dm/dp1"), { anggota: ["ustPrivat", "w_s001"].sort(), obrolan: "ustPrivat__w_s001", dari: "w_s001", ke: "ustPrivat", teks: "halo", ts: 9 })));
+await cek("wali kirim pesan ke ustadz tidak privat boleh", assertSucceeds(setDoc(doc(wl, "mk_dm/dp2"), { anggota: ["ustBuka", "w_s001"].sort(), obrolan: "ustBuka__w_s001", dari: "w_s001", ke: "ustBuka", teks: "halo", ts: 9 })));
+await cek("wali kirim pesan ke ustadz tanpa profil boleh", assertSucceeds(setDoc(doc(wl, "mk_dm/dp3"), { anggota: ["ustBaru", "w_s001"].sort(), obrolan: "ustBaru__w_s001", dari: "w_s001", ke: "ustBaru", teks: "halo", ts: 9 })));
+await cek("wali ubah profil ustadz (buka privat) ditolak", assertFails(setDoc(doc(wl, "mk_profil/ustPrivat"), { privatKabar: false })));
 await cek("penerima tandai dibaca", assertSucceeds(updateDoc(doc(wl, "mk_dm/d1"), { dibaca: 7 })));
 await cek("pengirim tandai dibaca ditolak", assertFails(updateDoc(doc(st9, "mk_dm/d5"), { teks: "ubah" })));
 await cek("penerima ubah isi ditolak", assertFails(updateDoc(doc(wl, "mk_dm/d1"), { teks: "ubah" })));

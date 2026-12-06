@@ -241,7 +241,7 @@ Object.assign(ALAT, {
     const { semua } = L.hariMutSantri(s.id, rg);
     return { santri: s.nama, periode: labelRg(rg), hari: semua.slice(-31).map(tg => { const d = get("mutabaah", L.mutKey(s.id, tg)); if (!d) return { tanggal: tg, status: "belum diisi" };
       const ib = new Set(d.ibadah || []), ad = new Set(d.adab || []);
-      return { tanggal: tg, ibadah_terlewat: L.ibadahHari(tg).filter(([, i]) => !ib.has(i)).map(([n]) => n), adab_terlewat: DATA.adab.filter((_, i) => !ad.has(i)), menyusul: !!d.menyusul }; }) };
+      return { tanggal: tg, ibadah_terlewat: L.ibadahHari(tg, L.pondokOfSantri(s)).filter(([, i]) => !ib.has(i)).map(([n]) => n), adab_terlewat: DATA.adab.filter((_, i) => !ad.has(i)), menyusul: !!d.menyusul }; }) };
   },
   tahsin(a) {
     const ss = wali() ? [anak()] : a.santri ? cariSantriNama(a.santri) : lingkupSantri(a);

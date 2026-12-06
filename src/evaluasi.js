@@ -133,7 +133,7 @@ export function evTahfidz(list, rg, { jenis = "bulanan", judul = "Tahfidz", lalu
 export function mutSantri(s, rg) {
   const m = L.mutPersen(s.id, rg), { dinilai } = L.hariMutSantri(s.id, rg), luput = {};
   dinilai.forEach(t => { const doc = get("mutabaah", L.mutKey(s.id, t)); if (!doc) return; const ada = new Set(doc.ibadah || []);
-    L.ibadahHari(t).forEach(([nama, i]) => { if (!ada.has(i)) luput[nama] = (luput[nama] || 0) + 1; }); });
+    L.ibadahHari(t, L.pondokOfSantri(s)).forEach(([nama, i]) => { if (!ada.has(i)) luput[nama] = (luput[nama] || 0) + 1; }); });
   const sering = Object.entries(luput).sort((a, b) => b[1] - a[1]);
   return { s, m, sering, nilai: m.ibadah == null ? null : Math.round((m.ibadah + m.adab) / 2) };
 }

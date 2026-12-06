@@ -4,7 +4,7 @@
 // "Balas cerita": pesan dengan `story` + `storyFoto` (gambar kecil ≤ 25 KB) seperti Instagram.
 import { useEffect, useRef, useState } from "preact/hooks";
 import { html, nav, useApp, Icon, Confirm, Empty } from "./ui.js";
-import { S, all, put, del, toast, uid, dengarPesan } from "./store.js";
+import { S, all, get, put, del, toast, uid, dengarPesan } from "./store.js";
 import * as L from "./logic.js";
 import { FotoAv } from "./common.js";
 import { pelaku, infoPelaku, waktuRelatif } from "./kabar.js";
@@ -22,11 +22,13 @@ export function daftarObrolan() {
   return [...per.values()].sort((a, b) => (b.akhir.ts || 0) - (a.akhir.ts || 0));
 }
 export const isiObrolan = dengan => { const p = pelaku(), k = kunciObrolan(p, dengan); return pesanSaya().filter(m => m.obrolan === k).sort((a, b) => (a.ts || 0) - (b.ts || 0)); };
-export const bolehKirim = (p, ke) => !(String(p).startsWith("w_") && String(ke).startsWith("w_"));
+// v5.87: ustadz boleh menyembunyikan akunnya dari wali di Kabar (profil.privatKabar) — wali tidak melihat & tidak bisa mengirim pesan
+export const privatKabar = id => !!id && !String(id).startsWith("w_") && !!(get("profil", id) || {}).privatKabar;
+export const bolehKirim = (p, ke) => !(String(p).startsWith("w_") && (String(ke).startsWith("w_") || privatKabar(ke)));
 export async function kirimPesan(ke, teks, extra) {
   const p = pelaku(), t = String(teks || "").replace(/[ \t]+/g, " ").trim();
   if (!p || !ke || ke === p || !t) return false;
-  if (!bolehKirim(p, ke)) { toast("Wali santri hanya bisa mengirim pesan ke ustadz/staf.", "err"); return false; }
+  if (!bolehKirim(p, ke)) { toast(privatKabar(ke) ? "Ustadz ini tidak menerima pesan dari wali di Kabar." : "Wali santri hanya bisa mengirim pesan ke ustadz/staf.", "err"); return false; }
   if (t.length > MAKS_PESAN) { toast(`Pesan maksimal ${MAKS_PESAN} huruf.`, "err"); return false; }
   return put("dm", uid("dm"), { anggota: [p, ke].sort(), obrolan: kunciObrolan(p, ke), dari: p, ke, teks: t, ts: Date.now(), ...(extra || {}) });
 }
@@ -38,7 +40,7 @@ export function usePendengarPesan() {
 // semua akun untuk "Pesan baru": ustadz/staf aktif + wali santri yang terbaca di HP ini
 function semuaKontak() {
   // wali hanya bisa mengirim ke ustadz/staf (keputusan pengguna); ustadz/staf bisa ke semua akun
-  const p = pelaku(), staf = L.STAFF.filter(g => !g.hapus && !g.nonaktif).map(g => g.id), wali = p.startsWith("w_") ? [] : L.santriList().map(s => "w_" + s.id);
+  const p = pelaku(), staf = L.STAFF.filter(g => !g.hapus && !g.nonaktif && !(p.startsWith("w_") && privatKabar(g.id))).map(g => g.id), wali = p.startsWith("w_") ? [] : L.santriList().map(s => "w_" + s.id);
   return [...staf, ...wali].filter(x => x !== p).map(x => ({ id: x, ...infoPelaku(x) }));
 }
 const ringkas = (m, saya) => (m.story ? (m.dari === saya ? "Anda membalas story" : "Membalas story Anda") + " · " : (m.dari === saya ? "Anda: " : "")) + String(m.teks || "").replace(/\s+/g, " ");
@@ -109,7 +111,7 @@ export function PesanObrolan({ dengan }) {
             </div></div>`; })}
       <i ref=${bawah}></i>
     </div>
-    ${!bolehKirim(saya, dengan) ? html`<p class="dm-tutup">Pesan antar wali santri tidak tersedia. Silakan hubungi ustadz/staf.</p>` : html`<div class="dm-in"><textarea ref=${inRef} rows="1" maxlength=${MAKS_PESAN} placeholder="Kirim pesan…" value=${teks}
+    ${!bolehKirim(saya, dengan) ? html`<p class="dm-tutup">${privatKabar(dengan) ? "Ustadz ini tidak menerima pesan dari wali di Kabar. Hubungi lewat Akun → Hubungi ustadz." : "Pesan antar wali santri tidak tersedia. Silakan hubungi ustadz/staf."}</p>` : html`<div class="dm-in"><textarea ref=${inRef} rows="1" maxlength=${MAKS_PESAN} placeholder="Kirim pesan…" value=${teks}
         onInput=${e => { setTeks(e.target.value); e.target.style.height = "auto"; e.target.style.height = Math.min(120, e.target.scrollHeight) + "px"; }}
         onKeyDown=${e => { if (e.key === "Enter" && !e.shiftKey && !("ontouchstart" in window)) { e.preventDefault(); kirimKu(); } }}></textarea>
       ${teks.trim() ? html`<button type="button" class="dm-kirim" disabled=${kirim} onMouseDown=${e => e.preventDefault()} onClick=${kirimKu}>Kirim</button>` : null}</div>`}

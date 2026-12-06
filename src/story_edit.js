@@ -5,7 +5,7 @@
 // Tanpa musik/fitur berbayar (keputusan pengguna).
 import { useEffect, useRef, useState } from "preact/hooks";
 import { html, nav, useApp, Icon, Empty } from "./ui.js";
-import { put, toast, uid } from "./store.js";
+import { get, put, toast, uid } from "./store.js";
 import * as L from "./logic.js";
 import { FotoAv, me, fotoUser } from "./common.js";
 import { APP_LOGO } from "./logo_app.js";
@@ -111,11 +111,12 @@ export function StoryEditor({ awal, onBatal, onSelesai }) {
       <label class="se-ib" aria-label="Ganti foto"><${Icon} n="camera" s=${24} w=${2} /><input type="file" accept="image/*" hidden onChange=${async e => { const f = e.target.files && e.target.files[0]; e.target.value = ""; if (f) try { setFoto(await kecilkan(f)); } catch (er) { toast(er.message, "err"); } }} /></label>
     </div>
     ${fi ? html`<span class="se-filter">${FILTER[fi][0]}</span>` : null}
-    <div class="se-bawah" onPointerDown=${e => e.stopPropagation()}>
-      <button type="button" class="se-tujuan" disabled=${!!sibuk} onClick=${() => kirim("semua")}><${FotoAv} src=${nav.user ? fotoUser({ kind: "staff", id: nav.user.id }) : ""} nama=${(me() || {}).nama || ""} size=${28} /><b>${sibuk === "semua" ? "Mengunggah…" : "Cerita Anda"}</b></button>
+    ${/* v5.87: akun privat di Kabar → story hanya untuk ustadz (wali tidak menerima datanya sama sekali) */ ""}
+    ${(() => { const priv = !!(nav.user && (get("profil", nav.user.id) || {}).privatKabar); return html`<div class=${"se-bawah" + (priv ? " privat" : "")} onPointerDown=${e => e.stopPropagation()}>
+      ${priv ? html`<span class="se-privat"><${Icon} n="lock" s=${14} w=${2.4} />Akun Anda disembunyikan dari wali</span>` : html`<button type="button" class="se-tujuan" disabled=${!!sibuk} onClick=${() => kirim("semua")}><${FotoAv} src=${nav.user ? fotoUser({ kind: "staff", id: nav.user.id }) : ""} nama=${(me() || {}).nama || ""} size=${28} /><b>${sibuk === "semua" ? "Mengunggah…" : "Cerita Anda"}</b></button>`}
       <button type="button" class="se-tujuan" disabled=${!!sibuk} onClick=${() => kirim("staf")}><span class="se-bintang"><${Icon} n="star" s=${15} w=${2.6} /></span><b>${sibuk === "staf" ? "Mengunggah…" : "Hanya Ustadz"}</b></button>
-      <button type="button" class="se-kirim" aria-label="Bagikan ke semua akun" disabled=${!!sibuk} onClick=${() => kirim("semua")}><${Icon} n="right" s=${26} w=${2.6} /></button>
-    </div>
+      <button type="button" class="se-kirim" aria-label=${priv ? "Bagikan ke ustadz" : "Bagikan ke semua akun"} disabled=${!!sibuk} onClick=${() => kirim(priv ? "staf" : "semua")}><${Icon} n="right" s=${26} w=${2.6} /></button>
+    </div>`; })()}
     ${edit ? html`<div class="se-edit" onPointerDown=${e => e.stopPropagation()}>
       <header><button type="button" class=${"se-ib" + (edit.latar ? " on" : "")} aria-label="Latar teks" onClick=${() => setEdit({ ...edit, latar: !edit.latar })}><span class="se-aa kotak">A</span></button><button type="button" class="se-selesai" onClick=${simpanTeks}>Selesai</button></header>
       <input type="range" class="se-uk" min="0.04" max="0.16" step="0.005" value=${edit.uk} aria-label="Ukuran huruf" onInput=${e => setEdit({ ...edit, uk: +e.target.value })} />
