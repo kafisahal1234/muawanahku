@@ -15,26 +15,32 @@ service firebase.storage {
     function pemoderasi() { return staf() && peran().username == sesi().u && (('admin' in peran().roles) || ('mudir' in peran().roles)); }
     function gambar(maks) { return request.resource.contentType == 'image/jpeg' && request.resource.size <= maks; }
 
+    // Story "Hanya Ustadz" (untuk = staf) tidak boleh terbaca wali: sasaran disimpan di metadata berkas saat unggah.
+    // Daftar isi folder (list) hanya untuk staf agar wali tidak bisa menelusuri berkas.
     match /story/{f} {
-      allow read: if staf() || wali();
-      allow create: if staf() && gambar(3 * 1024 * 1024) && request.resource.metadata.oleh == sesi().sid;
+      allow get: if staf() || (wali() && resource.metadata.untuk == 'semua');
+      allow list: if staf();
+      allow create: if staf() && gambar(3 * 1024 * 1024) && request.resource.metadata.oleh == sesi().sid && request.resource.metadata.untuk in ['semua', 'staf'];
       allow update: if false;
       allow delete: if staf() && (resource.metadata.oleh == sesi().sid || pemoderasi());
     }
     match /album/{f} {
-      allow read: if staf() || wali();
+      allow get: if staf() || wali();
+      allow list: if staf();
       allow create: if admin() && gambar(3 * 1024 * 1024);
       allow update: if false;
       allow delete: if admin();
     }
     match /sorotan/{f} {
-      allow read: if staf() || wali();
+      allow get: if staf() || wali();
+      allow list: if staf();
       allow create: if admin() && gambar(3 * 1024 * 1024);
       allow update: if false;
       allow delete: if admin();
     }
     match /slide/{f} {
-      allow read: if staf() || wali();
+      allow get: if staf() || wali();
+      allow list: if staf();
       allow create: if admin() && (gambar(3 * 1024 * 1024) || (request.resource.contentType == 'video/mp4' && request.resource.size <= 8 * 1024 * 1024));
       allow update: if false;
       allow delete: if admin();
