@@ -40,6 +40,12 @@ export async function tulisSesi(data) {
   await pastikanAuth();
   await batasWaktu(FS.setDoc(FS.doc(DB, "mk_sesi", uidKu()), { ...data, ts: Date.now() }), 15000, "Koneksi lambat. Coba lagi saat sinyal lebih baik.");
 }
+// v5.92 wali: id santri dibaca dari kode akses yang sudah diverifikasi server (mk_kodeWali/<kode>; rules: hanya kode milik sesi ini)
+export async function sidDariKode(kode) {
+  if (!DB || !kode) return ""; const ref = FS.doc(DB, "mk_kodeWali", kode);
+  try { const s = await batasWaktu(FS.getDoc(ref), 6000, "timeout"); return s.exists() ? String(s.data().santri || "") : ""; }
+  catch (e) { try { const s = await FS.getDocFromCache(ref); return s.exists() ? String(s.data().santri || "") : ""; } catch (e2) { return ""; } }
+}
 export async function hapusSesi() { try { if (DB && uidKu()) await batasWaktu(FS.deleteDoc(FS.doc(DB, "mk_sesi", uidKu())), 6000, "timeout"); } catch (e) { } }
 // Daftar kode akses wali di server (mk_kodeWali/{kode} = {santri}); diselaraskan dari akun staf
 export async function selaraskanKodeWali(peta) {
