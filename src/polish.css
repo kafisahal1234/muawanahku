@@ -2588,3 +2588,40 @@ html[data-tema=gelap] .tile-ic,html[data-tema=gelap] .pintas-ic{filter:brightnes
 .aset-kerangka{height:62vh;border-radius:16px;background:linear-gradient(#fff,#fff) padding-box;border:1px solid var(--line,#E3EAE5);opacity:.7}
 html[data-tema=gelap] .aset-kerangka{background:#16231c;border-color:#24352b}
 .poster-muat{display:block}
+
+/* ==========================================================================
+   v5.96 Sistem desain — lapisan terakhir (token + aturan komponen)
+   Prinsip: satu tingkat kotak. Kartu (.card dan sejenisnya) boleh bergaris + bayangan lembut;
+   kotak DI DALAM kartu hanya berupa bidang warna lembut — tanpa garis, tanpa bayangan.
+   Pil = label, bukan tombol: tanpa garis. Teks sekunder 500 (tidak tebal), teks utama 600–700.
+   ========================================================================== */
+:root{
+  --r-kartu:20px; --r-isi:14px; --r-kendali:12px; --r-pil:999px;
+  --isi:#F3F7F4; --isi-2:#EDF3EF;            /* bidang lembut di dalam kartu */
+  --garis:#DCE6E0; --garis-lembut:#E8EEEA;
+  --bayang-1:0 1px 2px rgba(14,40,26,.04),0 2px 8px rgba(14,40,26,.05);
+  --teks-2:#4A5D52;                          /* teks sekunder: kontras AA di atas putih & --isi */
+  --fs-mikro:12px; --fs-kecil:13px; --fs-isi:15px; --fs-judul:17px; --fs-besar:22px;
+}
+html[data-tema=gelap]{--isi:#1F2E26;--isi-2:#23332A;--garis:#2A3A31;--garis-lembut:#24332B;--teks-2:#A9BAB0;--bayang-1:none}
+
+/* 1. kotak di dalam kartu: bidang lembut tanpa garis */
+html body .card .stat,html body .card .empty,html body .wl-card .empty,html body .aht .aht-k,html body .wl-card .wl-t,html body .evx .evx-t,html body .evx .evx-kes{border-color:transparent!important;box-shadow:none!important}
+html body .card .stat:not(.red):not(.gold):not(.blue),html body .card .empty,html body .wl-card .empty,html body .aht .aht-k,html body .wl-card .wl-t,html body .evx .evx-t{background:var(--isi)!important}
+html body .card .empty{border-radius:var(--r-isi)!important}
+
+/* 2. pil = label: tanpa garis */
+html body .pill{border-color:transparent!important}
+html body .pill.muted,html body .pill:not(.green):not(.gold):not(.red):not(.blue):not(.purple){background:var(--isi-2)!important;color:var(--teks-2)!important}
+
+/* 3. hierarki teks: sekunder tidak tebal */
+html body .row-t small,html body .stat small,html body .wl-t small,html body .evx-t small{font-weight:500!important}
+html body .row-t small,html body .stat span,html body .stat small{color:var(--teks-2)!important}
+html body .evx .evx-ls,html body .lcn .lcn-b{border-color:transparent!important;box-shadow:none!important;background:var(--isi)!important}
+html body .evx .evx-ls>li{background:transparent!important}
+html body .evx .evx-ls>li+li{border-top:1px solid var(--garis-lembut)!important}
+
+/* tab santri di kepala layar (mis. Mutaba'ah) mode gelap: pilihan aktif terbaca */
+html[data-tema=gelap] body .sub-h .seg button.on{background:rgba(255,255,255,.92)!important;color:#0B5D3B!important}
+/* nilai "Belum" di kartu wali: tetap redup tapi terbaca (kontras ≥ 4,5 di atas --isi) */
+html:not([data-tema=gelap]) body .aht-k.mut b{color:#5F7268!important}
