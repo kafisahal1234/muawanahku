@@ -170,7 +170,10 @@ export function Notifikasi() {
       ${admin ? html`<${Card} title="Pengaturan Admin">
         <${Field} label="Kunci Web Push (VAPID)" hint="Firebase Console → Project settings → Cloud Messaging → Web Push certificates → Key pair. Kunci ini publik, aman disimpan.">
           <input class="in" value=${kunci} placeholder="B…" onInput=${e => setKunci(e.target.value)} /></${Field}>
-        <${Btn} kind="ghost" disabled=${sibuk || kunci.trim() === vapid()} onClick=${simpanKunci}>Simpan kunci</${Btn}></${Card}>` : null}
+        <${Btn} kind="ghost" disabled=${sibuk || kunci.trim() === vapid()} onClick=${simpanKunci}>Simpan kunci</${Btn}>
+        <label class="row" style="gap:10px;align-items:flex-start;margin-top:16px;cursor:pointer">
+          <input type="checkbox" checked=${L.blazeAktif()} disabled=${sibuk} style="margin-top:3px;width:20px;height:20px" onChange=${e => { const v = e.target.checked; jalan(async () => { if (await put("kalender", "setelan", { ...((S.data.kalender || {}).setelan || {}), blaze: v })) toast(v ? "Fitur paket Blaze dinyalakan" : "Fitur paket Blaze dimatikan"); }); }} />
+          <span><b>Fitur paket Blaze</b><br /><small class="muted">Foto story, album & video Beranda disimpan di Cloud Storage, dan story/pesan lama dihapus otomatis. Nyalakan hanya setelah aturan database terbaru di-Publish.</small></span></label></${Card}>` : null}
     </div>`;
 }
 

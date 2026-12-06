@@ -1,7 +1,8 @@
 name: Notifikasi HP
 
-# Satu tugas berjalan ±5,5 jam dan memeriksa notifikasi tepat tiap 5 menit (04.00–21.59 WIB),
-# lalu menyambung dirinya sendiri. Jadwal per jam di bawah hanya cadangan bila sambungan terputus.
+# CADANGAN (paket Blaze: pengirim utama = Cloud Functions, lihat functions/). Satu tugas berjalan ±5,5 jam dan memeriksa
+# notifikasi tepat tiap 5 menit, lalu menyambung dirinya sendiri. Bila Cloud Functions aktif, tugas langsung berhenti
+# tanpa menyambung; jadwal per jam di bawah memeriksa lagi dan mengambil alih otomatis bila fungsi server berhenti.
 on:
   schedule:
     - cron: "17 * * * *"
@@ -36,13 +37,14 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npm install --no-save --no-audit --no-fund firebase-admin@13
       - name: Periksa & kirim notifikasi tiap 5 menit
+        id: putar
         env:
           FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
           TZ: Asia/Jakarta
           MENIT: "335"
         run: node tools/notif/putaran.mjs
       - name: Sambung putaran berikutnya
-        if: always()
+        if: always() && steps.putar.outputs.sambung != 'tidak'
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh api -X POST "repos/${{ github.repository }}/actions/workflows/notif.yml/dispatches" -f ref=main || true

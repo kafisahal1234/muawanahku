@@ -37,8 +37,6 @@ PYTHONPATH=test/pwseed python3 test/jelajah.py [akun,..] [lebar]  # buka SEMUA m
 python3 test/sw_luring.py                               # service worker: app.<hash>.js dari simpanan HP, aplikasi tampil tanpa internet (server :8765)
 PYTHONPATH=test/pwseed python3 tools/toko/tangkap_layar.py   # tangkapan layar toko aplikasi (data contoh) → assets/toko/play & ios
 cd test/aturan && npm install && npm test             # uji firestore.rules di emulator (harus "gagal 0")
-cd test/aturan && npm run hemat                         # v5.93 hemat kuota tahap 2 ujung ke ujung di emulator (aplikasi di mq.localhost): batas unduh, titik hafalan, data lama, wali (harus "gagal 0")
-TZ=Asia/Jakarta node test/titik_hafalan.mjs             # hitungan hafalan dari titik awal = hitungan penuh (harus "BEDA 0")
 ```
 
 - Akun uji lokal: guru `<username>` / `<username>123` (mis. `syamsul` / `syamsul123`), admin `admin123` / `contoh123`, wali lewat "Lihat semua akun demo" di layar masuk.
@@ -74,7 +72,7 @@ Preact + htm, dibundel esbuild; CSS = `theme.css + skin.css + dark.css + dark_ma
 
 **Akun & keamanan**
 - Login guru: username + sandi (hash `sha256("u:p")`). Reset Admin = nama panggilan + `123`.
-- Kode akses wali = nama panggilan + tanggal lahir `DDMMYY`, huruf kecil (mis. `fulan010112`). Contoh di aplikasi harus **nama fiktif**.
+- Kode akses wali = nama panggilan + tanggal lahir `DDMMYY` + **3 angka acak** (v5.94, keputusan pengguna 6 Des 2026), huruf kecil (mis. `fulan010112384`), disimpan di `santriEdit.kode` (dibuat otomatis oleh akun staf lewat `L.kodeBaruPerlu`, ditulis per kolom). Kode lama tanpa angka acak masih diterima sampai `BATAS_KODE_LAMA` (31 Des 2026); sesi wali yang masih memakai kode lama dipindah otomatis ke kode baru. Contoh di aplikasi harus **nama fiktif**.
 - Form santri di Admin hanya: nama lengkap, panggilan, NIS, tanggal lahir, No. WA wali, kelas/asrama/halaqah. Data ini **terkunci** untuk wali (juga di rules). Biodata lain diisi wali sendiri.
 - Jangan pernah menaruh data santri/guru asli, sandi, atau nomor HP pribadi di kode/repo (repo **publik**). Uji memakai `test/contoh/seed.json` (fiktif).
 - Jangan menulis ke Firebase produksi saat menguji.
