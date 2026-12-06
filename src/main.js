@@ -91,7 +91,10 @@ function BottomNav({ wali }) {
     : tabStaf(L.staffAman(nav.user.id));
   // v5.88 (keputusan pengguna): gaya WhatsApp — kapsul melayang tembus pandang, semua tab rata (tab tengah tidak menonjol),
   // tab aktif = kapsul lembut; tanpa animasi saat berpindah agar tidak berkedip & tidak bergeser. Kelas fab-tab/fab tetap (dipakai uji).
-  return html`<nav class="bnav bnav-wa" aria-label="Navigasi utama">${items.map(([k, lab, ic], i) => i === 2
+  // v5.92 sorotan tab langsung berpindah saat jari menyentuh (sebelum layar baru selesai digambar) → terasa ringan
+  const sentuh = e => { const b = e.target.closest && e.target.closest("button"), n = b && b.parentNode; if (!n) return; n.querySelectorAll("button.on").forEach(x => x !== b && x.classList.remove("on")); b.classList.add("on");
+    setTimeout(() => n.querySelectorAll("button").forEach(x => x.classList.toggle("on", x.getAttribute("aria-current") === "page")), 900); }; // batal ketuk → sorotan kembali
+  return html`<nav class="bnav bnav-wa" aria-label="Navigasi utama" onPointerDown=${sentuh}>${items.map(([k, lab, ic], i) => i === 2
     ? html`<button class=${"fab-tab " + (nav.tab === k ? "on" : "")} aria-current=${nav.tab === k ? "page" : null} onClick=${() => nav.setTab(k)}><span class="fab"><${Icon} n=${ic} s=${24} w=${2.1} />${k === "kabarTab" && nav.tab !== k && KB.kabarAdaBaru() ? html`<i class="fab-titik" aria-label="Ada kabar baru"></i>` : null}</span><em>${lab}</em></button>`
     : html`<button class=${nav.tab === k ? "on" : ""} aria-current=${nav.tab === k ? "page" : null} onClick=${() => nav.setTab(k)}><i><${Icon} n=${ic} s=${24} w=${2.1} /></i><em>${lab}</em></button>`)}</nav>`;
 }

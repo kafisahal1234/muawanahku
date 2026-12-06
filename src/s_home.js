@@ -368,7 +368,11 @@ function bukaSurah(i) { let m = ""; try { m = (JSON.parse(localStorage.getItem("
 export function CariSantri() {
   useApp();
   const [q, setQ] = useState(""), k = q.trim().toLowerCase(), kp = polos(k), st = me();
-  const list = L.santriList().filter(s => !k || `${s.nama} ${s.panggilan || ""} ${s.nis || ""}`.toLowerCase().includes(k));
+  // v5.92 bertahap: 40 baris pertama langsung, sisanya setelah layar tampil → tab Cari terbuka seketika walau santri ratusan
+  const [batas, setBatas] = useState(40);
+  useEffect(() => { if (batas >= 200) return; const id = requestAnimationFrame(() => setTimeout(() => setBatas(200), 30)); return () => cancelAnimationFrame(id); }, [batas]);
+  const list = L.santriList().filter(s => !k || `${s.nama} ${s.panggilan || ""} ${s.nis || ""}`.toLowerCase().includes(k))
+    .sort((a, b) => String(a.kelas).localeCompare(String(b.kelas)) || a.nama.localeCompare(b.nama)); // urut dulu agar tampilan bertahap tidak melompat
   const menu = kp.length >= 2 && st ? menuBeranda(st).semua.filter(t => polos(t.label).includes(kp)).slice(0, 8) : [];
   const surah = kp.length >= 2 ? SURAH.map((x, i) => ({ x, i })).filter(({ x }) => polos(x[0]).includes(kp) || polos(x[2]).includes(kp)).slice(0, 5) : [];
   if (surah.length) pasangHuruf();
@@ -377,7 +381,7 @@ export function CariSantri() {
       ${menu.length ? html`<p class="akun-sec">Menu</p><div class="card cari-menu"><div class="tiles">${menu.map(t => html`<${Tile} icon=${t.icon} label=${t.label} color=${t.color} badge=${t.badge} onClick=${t.go} />`)}</div></div>` : null}
       ${surah.length ? html`<p class="akun-sec">Surah Al-Qur'an</p><div class="akun-list">${surah.map(({ x, i }) => html`<button type="button" class="cari-s" onClick=${() => bukaSurah(i)}><em>${i + 1}</em><span><b>${x[0]}</b><small>${x[2]} · ${x[3]} ayat</small></span><span class="cari-s-ar" dir="rtl">${x[1]}</span></button>`)}</div>` : null}
       ${k && (menu.length || surah.length) && list.length ? html`<p class="akun-sec">Santri</p>` : null}
-      ${list.length ? L.kelompokPondok(list.slice(0, 200), s => L.pondokOfSantri(s)).filter(g => g.isi.length).map(g => html`<p class="akun-sec">${g.nama}${g.ket ? html` <span>· ${g.ket} (${g.isi.length})</span>` : null}</p>
+      ${list.length ? L.kelompokPondok(list.slice(0, k ? 200 : batas), s => L.pondokOfSantri(s)).filter(g => g.isi.length).map(g => html`<p class="akun-sec">${g.nama}${g.ket ? html` <span>· ${g.ket} (${g.isi.length})</span>` : null}</p>
         <div class="akun-list">${[...g.isi].sort((a, b) => String(a.kelas).localeCompare(String(b.kelas)) || a.nama.localeCompare(b.nama)).map(s => { const h = L.hafalan(s);
           return html`<${Baris} foto=${fotoSantri(s.id)} nama=${s.nama} jabatan=${`Kelas ${s.kelas} · ${L.asramaAman(s.asrama).nama}`}
             kanan=${html`<span class="akun-pct ok rs-juz" title="Total hafalan">${L.fmtJumlah(h).replace(" (khatam)", "")}</span>`} onClick=${() => nav.go("profilAkun", { jenis: "santri", id: s.id })} />`; })}</div>`)
