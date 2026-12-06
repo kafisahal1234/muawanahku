@@ -1,7 +1,7 @@
 import { DATA } from "./data.js";
 import { LIBUR_NASIONAL, SETELAN_DEFAULT } from "./libur.js";
-import { S, all, get, put, subscribe, ONLINE, masukSesi, keluarSesi, perbaruiSesi, dengarUlang } from "./store.js";
-import { fbSiap, fbMasuk, salahSandi } from "./cloud.js";
+import { S, all, get, put, subscribe, ONLINE, masukSesi, keluarSesi, perbaruiSesi, dengarUlang, dengarAkunPenuh } from "./store.js";
+import { fbSiap, fbMasuk, salahSandi, santriDariKode } from "./cloud.js";
 import { kini, wib, ymdWib, sekarangWib, hijriah, fmtHijriah, fmtMasehi } from "./waktu.js";
 export { kini, wib, sekarangWib, hijriah, fmtHijriah, fmtMasehi };
 
@@ -62,8 +62,17 @@ export const guruHalaqah = s => { const h = halaqahSantri(s); return h ? staffBy
 export const ROLE_LABEL = { yayasan: "Yayasan", mudir: "Mudir", wadir_tahfidz: "Wadir Tahfidz", wadir_kurikulum: "Wadir Kurikulum", wadir_kesantrian: "Wadir Kesantrian",
   guru_tahfidz: "Guru Tahfidz", musyrif: "Wali Asrama", guru_mapel: "Guru Mapel", admin: "Admin", wali: "Wali Santri" };
 
+// v5.93 akun wali hanya membaca biodata ananda; santri lain dari data ringkas (mk_santriRingkas: nama, kelas, asrama, halaqah, ayah, milad)
+let _rk = { src: null, ed: null, out: null };
+function santriEditGabung() {
+  const ed = S.data.santriEdit || {}, rk = S.data.santriRingkas || {};
+  if (!Object.keys(rk).length) return ed;
+  if (_rk.src === rk && _rk.ed === ed) return _rk.out;
+  const out = {}; Object.entries(rk).forEach(([id, r]) => { const { ts, ...v } = r || {}; out[id] = v; }); Object.assign(out, ed);
+  _rk = { src: rk, ed, out }; return out;
+}
 export function santriList() {
-  const ed = S.data.santriEdit || {};
+  const ed = santriEditGabung();
   const isi = o => Object.fromEntries(Object.entries(o || {}).filter(([k, v]) => !(["kelas", "asrama", "halaqah", "nama", "wali"].includes(k) && (v == null || v === ""))));
   const base = DATA.santri.map(s => (ed[s.id] ? { ...s, ...isi(ed[s.id]) } : s));
   const extra = Object.entries(ed).filter(([id]) => !DATA.santri.find(s => s.id === id)).map(([id, v]) => ({ id, awal: { selesai: [], aktif: 30, baris: 0 }, ...v }));
@@ -91,7 +100,7 @@ export const sandiReset = st => { const w = String((st && (st.pendek || st.nama)
 export const sandiAcak = () => { const a = "abcdefghjkmnpqrstuvwxyz", b = new Uint32Array(8); crypto.getRandomValues(b); return [...b].map((x, i) => (i < 4 ? a[x % a.length] : String(x % 10))).join(""); };
 // hasil: {kind,id} | {err}
 // Akun guru/pengurus: username + kata sandi. Akun yang dihapus Admin tidak bisa masuk.
-export const staffAktif = () => STAFF.filter(s => !(akunOv(s.username) || {}).hapus);
+export const staffAktif = () => STAFF.filter(s => !akunDihapus(s));
 // Bisa masuk dengan username atau email pemulihan. Bila akun memasang email, sandi diperiksa ke Firebase (agar reset lewat email berlaku);
 // saat tidak tersambung internet, dipakai salinan sandi di perangkat.
 export const staffDariEmail = e => { const x = String(e || "").trim().toLowerCase(); return x.includes("@") ? STAFF.find(s => ((akunOv(s.username) || {}).email || "") === x) : null; };
@@ -105,7 +114,7 @@ async function loginOnline(masuk, p) {
   // pemeriksaan kedua di perangkat (juga melindungi selama aturan database lama masih terbuka)
   const st = STAFF.find(s => s.username === masuk), ov = akunOv(masuk) || {};
   if (!st || ov.hapus || ov.nonaktif || !(await cekSandi(masuk, p, st))) { await keluarSesi(); return { err: "Username atau kata sandi salah." }; }
-  try { await perbaruiSesi({ sid: st.id }); } catch (e) { }
+  try { await perbaruiSesi({ sid: st.id }); if ((st.roles || []).includes("admin")) dengarAkunPenuh(); } catch (e) { }
   // akun bawaan (admin) perlu sidik sandi & profil di database agar dikenali aturan server
   if (!(ov.hash) && st.sandiHash === h) { await put("akun", masuk, { ...ov, hash: h }); }
   if (st.id === "admin" && !(get("staffEdit", "admin"))) await put("staffEdit", "admin", { nama: st.nama, pendek: st.pendek, roles: st.roles, ajar: [], username: st.username });
@@ -134,8 +143,9 @@ export async function login(username, password) {
   if (!(await cekSandi(u, p, st))) return { err: "Username atau kata sandi salah." };
   return { kind: "staff", id: st.id };
 }
-// Wali santri: satu kotak kode akses = nama panggilan santri + tanggal lahir (DDMMYY), huruf kecil semua.
-// Contoh: panggilan Fulan, lahir 1 Januari 2012 → fulan010112.
+// Wali santri: satu kotak kode akses = nama panggilan santri + tanggal lahir (DDMMYY) + 3 angka acak, huruf kecil semua.
+// Contoh: panggilan Fulan, lahir 1 Januari 2012 → fulan010112384. (v5.93: 3 angka acak agar kode tidak bisa ditebak dari
+// nama & tanggal lahir; kode lama tanpa angka acak masih diterima sampai BATAS_KODE_LAMA.)
 // Akun wali melekat pada data santri: santri dihapus → kode akses otomatis tidak berlaku.
 export function lahirSantri(s) {
   if (s.lahir) return { tgl: s.lahir, contoh: false };
@@ -148,21 +158,26 @@ export const tebakPanggilan = nama => String(nama || "").trim().split(/\s+/).fin
 export const dasarKode = s => hurufKode(s.panggilan) || hurufKode(tebakPanggilan(s.nama)) || hurufKode(s.wali) || "santri";
 export const kodeHitung = s => { const [y, m, d] = lahirSantri(s).tgl.split("-"); return `${dasarKode(s)}${d}${m}${y.slice(-2)}`; };
 // kode terkunci format lama (tahun 4 digit) diganti format baru; kode lama tetap diterima saat masuk agar wali tidak terkunci
-const kodeFormatLama = k => /\d{8}$/.test(k || "");
-export const kodeAkses = s => (s.kode && !kodeFormatLama(s.kode) ? s.kode : kodeHitung(s));
-const kodeLama = s => { if (kodeFormatLama(s.kode)) return s.kode; const [y, m, d] = lahirSantri(s).tgl.split("-"); return `${s.wali}${d}${m}${y}`; };
+const kodeFormatLama = k => /(^|\D)\d{8}$/.test(k || "");
+export const kodeFormatBaru = k => /[a-z]\d{9}$/.test(k || "");
+export const acak3 = () => { const b = new Uint32Array(1); crypto.getRandomValues(b); return String(b[0] % 1000).padStart(3, "0"); };
+export const BATAS_KODE_LAMA = "2026-12-31"; // setelah tanggal ini kode tanpa 3 angka acak tidak berlaku lagi
+export const kodeAkses = s => (kodeFormatBaru(s.kode) ? s.kode : s.kode && !kodeFormatLama(s.kode) ? s.kode : kodeHitung(s));
+const kodeLama = s => { if (kodeFormatLama(s.kode)) return s.kode; if (kodeFormatBaru(s.kode)) return ""; const [y, m, d] = lahirSantri(s).tgl.split("-"); return `${s.wali}${d}${m}${y}`; };
 const normKode = k => (k || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+const PESAN_KODE = "Kode akses tidak dikenal. Periksa kembali kode dari wali asrama atau Admin pondok.";
 export async function loginWali(kode) {
   const k = normKode(kode); if (!k) return { err: "Isi kode akses." };
   if (ONLINE()) {
     try { await masukSesi({ jenis: "wali", kode: k }); }
-    catch (e) { const m = pesanMasuk(e); return { err: m || "Kode akses tidak dikenal. Periksa nama panggilan dan tanggal lahir santri." }; }
-    const sa = santriList().find(s => kodeAkses(s) === k) || santriList().find(s => normKode(kodeLama(s)) === k);
-    if (!sa) { await keluarSesi(); return { err: "Kode akses tidak dikenal. Periksa nama panggilan dan tanggal lahir santri." }; }
-    return { kind: "wali", id: sa.id };
+    catch (e) { const m = pesanMasuk(e); return { err: m || PESAN_KODE }; }
+    let sid = ""; try { sid = await santriDariKode(k); } catch (e) { }
+    if (!sid) { const sa = santriList().find(s => kodeAkses(s) === k) || santriList().find(s => normKode(kodeLama(s)) === k); sid = sa ? sa.id : ""; }
+    if (!sid) { await keluarSesi(); return { err: PESAN_KODE }; }
+    return { kind: "wali", id: sid };
   }
   const sa = santriList().find(s => kodeAkses(s) === k) || santriList().find(s => normKode(kodeLama(s)) === k);
-  return sa ? { kind: "wali", id: sa.id } : { err: "Kode akses tidak dikenal. Periksa nama panggilan dan tanggal lahir santri." };
+  return sa ? { kind: "wali", id: sa.id } : { err: PESAN_KODE };
 }
 export const usernameOf = user => (user.kind === "staff" ? staffAman(user.id).username : santriAman(user.id).wali);
 
@@ -339,7 +354,7 @@ let _hafCache = { set: null, awal: null, santri: null, map: new Map() };
 export function hafalan(s, kecuali) {
   if (kecuali) return hitungHafalan(s, kecuali);
   const c = _hafCache;
-  if (c.set !== S.data.setoran || c.awal !== S.data.dataAwal || c.santri !== S.data.santriEdit) { c.set = S.data.setoran; c.awal = S.data.dataAwal; c.santri = S.data.santriEdit; c.map = new Map(); }
+  if (c.set !== S.data.setoran || c.awal !== S.data.dataAwal || c.santri !== santriEditGabung()) { c.set = S.data.setoran; c.awal = S.data.dataAwal; c.santri = santriEditGabung(); c.map = new Map(); }
   let r = c.map.get(s.id); if (!r) { r = hitungHafalan(s); c.map.set(s.id, r); }
   return r;
 }
@@ -739,7 +754,22 @@ export function mulaiGantiSandi(u) { if (S.sesi && S.sesi.u === u) S.jedaSesi = 
 export async function sesiSandiBaru(u, h) { if (!(S.sesi && S.sesi.u === u)) return; S.jedaSesi = Date.now(); for (let i = 0; i < 6; i++) { try { await perbaruiSesi({ h }); dengarUlang(); return; } catch (e) { await new Promise(r => setTimeout(r, 1200)); } } }
 export async function keluarAkun() { try { await keluarSesi(); } catch (e) { } }
 // Peta kode akses wali → id santri (kode baru + kode lama yang masih diterima), untuk didaftarkan ke server
-export function petaKodeWali() { const o = {}; santriList().forEach(s => { const a = kodeAkses(s), b = normKode(kodeLama(s)); if (a) o[a] = s.id; if (b && !(b in o)) o[b] = s.id; }); return o; }
+// v5.93: kode lama (tanpa 3 angka acak) hanya ikut didaftarkan sampai BATAS_KODE_LAMA, agar wali sempat menerima kode baru
+export function petaKodeWali() { const lama = today() <= BATAS_KODE_LAMA, o = {}; santriList().forEach(s => { const a = kodeAkses(s); if (a) o[a] = s.id;
+  if (!lama) return; [kodeHitung(s), normKode(kodeLama(s))].forEach(b => { if (b && !(b in o)) o[b] = s.id; }); }); return o; }
+// Santri yang belum punya kode baru (3 angka acak): {id: kode} untuk dipasang oleh akun staf
+export function kodeBaruPerlu() { const o = {}, pakai = new Set(santriList().map(kodeAkses)); santriList().forEach(s => { if (kodeFormatBaru(s.kode) || !s.lahir) return;
+  let k; for (let i = 0; i < 20 && (!k || pakai.has(k)); i++) k = kodeHitung(s) + acak3(); pakai.add(k); o[s.id] = k; }); return o; }
+export const hashTeks = t => { let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36) + t.length.toString(36); };
+// Data ringkas santri yang boleh dilihat semua akun (Kabar, Pesan, peringkat) — tanpa tanggal lahir lengkap, alamat, No. HP
+export const RINGKAS_KOLOM = ["nama", "panggilan", "kelas", "asrama", "halaqah", "ayah"];
+export function petaRingkas() { const o = {}; santriList().forEach(s => { const r = {}; RINGKAS_KOLOM.forEach(k => { if (s[k] != null && s[k] !== "") r[k] = String(s[k]); });
+  const lh = lahirSantri(s); if (!lh.contoh) r.milad = String(lh.tgl).slice(5, 10); o[s.id] = r; }); return o; }
+// Bulan-tanggal lahir santri ("MM-DD") untuk milad: dari tanggal lahir (staf/ananda) atau data ringkas (wali melihat santri lain)
+export const miladSantri = s => { const lh = lahirSantri(s); return !lh.contoh ? String(lh.tgl).slice(5, 10) : /^\d{2}-\d{2}$/.test(s.milad || "") ? s.milad : ""; };
+// Status akun ustadz: dari mk_akun (Admin & pemilik) atau salinannya di profil staf (dibaca semua akun, v5.93)
+export const akunDihapus = s => !!(s && ((akunOv(s.username) || {}).hapus || s.hapus));
+export const akunNonaktif = s => !!(s && ((akunOv(s.username) || {}).nonaktif || s.nonaktif));
 
 // ---------- Dua pondok: 29 (kelas 7–8) & 21 (kelas 9) — dipakai untuk mengelompokkan tampilan ----------
 export const PONDOK = (() => { const ids = [...new Set(DATA.kelas.map(k => k.pondok))]; return ids.map(id => { const ks = DATA.kelas.filter(k => k.pondok === id).map(k => k.id); return { id, nama: `Pondok ${id}`, ket: `Kelas ${ks.join(", ")}` }; }); })();

@@ -23,7 +23,7 @@ export function HalaqahAdmin() {
 }
 
 function BaruHalaqah({ onClose }) {
-  const kandidat = L.STAFF.filter(s => !L.halaqahOf(s.id) && !(L.akunOv(s.username) || {}).hapus);
+  const kandidat = L.STAFF.filter(s => !L.halaqahOf(s.id) && !L.akunDihapus(s));
   const [g, setG] = useState(kandidat[0] ? kandidat[0].id : "");
   const simpan = async () => {
     const st = L.staffById(g), id = uid("hq");

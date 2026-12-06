@@ -2829,8 +2829,8 @@ export const KAMUS2 = {
 "Permanent access code",
 "رمز دخول ثابت"
 ],
-"Kode akses tidak dikenal. Periksa nama panggilan dan tanggal lahir santri.": [
-"Unknown access code. Check the student's nickname and date of birth.",
+"Kode akses tidak dikenal. Periksa kembali kode dari wali asrama atau Admin pondok.": [
+"Unknown access code. Please check the code from the dorm supervisor or the school Admin.",
 ""
 ],
 "Kode wali belum terdaftar": [
@@ -3513,8 +3513,8 @@ export const KAMUS2 = {
 "Holiday name",
 "اسم العطلة"
 ],
-"Nama panggilan santri + tanggal lahir (tanggal, bulan, tahun). Contoh: fulan010112": [
-"Student's nickname + date of birth (day, month, year). Example: fulan010112",
+"Kode dari wali asrama atau Admin pondok. Contoh: fulan010112384": [
+"Code from the dorm supervisor or the school Admin. Example: fulan010112384",
 ""
 ],
 "Nama santri": [

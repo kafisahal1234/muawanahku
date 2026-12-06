@@ -30,7 +30,7 @@ export function jabatanStaf(st) {
   if (!r.includes("guru_mapel") && (st.ajar || []).length) { const m = [...new Set(st.ajar.map(([id]) => (L.mapelById(id) || {}).nama).filter(Boolean))]; if (m.length) out.push(`Guru ${m.join(", ")}`); }
   return out.length ? out : ["Pengurus"];
 }
-const statusAkun = st => { const o = L.akunOv(st.username) || {}; return o.hapus ? ["Dihapus", "red"] : o.nonaktif ? ["Nonaktif", "gold"] : ["Akun aktif", "green"]; };
+const statusAkun = st => (L.akunDihapus(st) ? ["Dihapus", "red"] : L.akunNonaktif(st) ? ["Nonaktif", "gold"] : ["Akun aktif", "green"]);
 
 // kelengkapan biodata wali (kolom dasar profil ananda)
 const DASAR = ["panggilan", "nis", "tempatLahir", "lahir", "hobi", "cita", "alamat", "ayah", "ibu", "hpWali"];
