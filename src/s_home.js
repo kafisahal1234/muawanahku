@@ -225,13 +225,13 @@ function HomeTop({ nama, sub, bell, foto, children, cls, tglDiKartu }) {
   const lekat = false;
   // tanggal & sesi diperbarui otomatis oleh jam global di main.js (ganti hari/jam → seluruh tampilan disegarkan)
   // v5.77: latar kepala = geseran foto pondok / poster / hadits (Admin → Tampilan Beranda); foto profil dihapus dari baris atas (ada di tab Akun)
-  return html`<div class="ht-pin"><header class=${"ht ht-geser" + (tglDiKartu ? " ht-setengah" : "")}><${HeroGeser} /><div class="ht-ruang" aria-hidden="true"></div><div class=${"ht-row ht-tetap" + (lekat ? " lekat" : "")}><span class="ht-logo applogo"><img src=${APP_LOGO} alt="Logo MuawanahQu" /></span>
-      <div class="ht-hi"><small>Assalamu'alaikum</small><b>${nama}</b></div>
+  return html`<div class="ht-pin"><header class=${"ht ht-geser" + (tglDiKartu ? " ht-setengah" : "")}><${HeroGeser} /><div class="ht-ruang" aria-hidden="true"></div><div class=${"ht-row ht-tetap ht-bel" + (lekat ? " lekat" : "")}>
       <button class="ht-btn ab-btn" aria-label=${bell ? `Notifikasi, ${bell} baru` : "Notifikasi"} onClick=${() => nav.go("kotakNotif")}><${Icon} n="bell" s=${23} w=${2.2} />${bell ? html`<b>${bell}</b>` : null}</button></div>
       ${sub ? html`<div class="ht-sub">${sub}</div>` : null}
       ${tglDiKartu ? null : html`<${TglHeader} />`}
       ${tglDiKartu ? null : html`<section class=${"hc hc-dalam" + (cls ? " " + cls : "")}>${children}</section>`}</header>
-    ${tglDiKartu ? html`<section class=${"hc hc-setengah" + (cls ? " " + cls : "")}>${children}</section>` : null}</div>`;
+    ${tglDiKartu ? html`<section class=${"hc hc-setengah" + (cls ? " " + cls : "")}>${children}</section>` : null}</div>
+    ${/* v5.84: kepala polos (hanya lonceng) agar poster/video tidak terganggu; sapaan jadi baris tipis di bawah kartu sholat, ikut menggulir */ nama ? html`<p class="sapa"><small>Assalamu'alaikum</small> <b>${nama}</b></p>` : null}`;
 }
 const newPeng = () => all("pengumuman").filter(p => Date.now() - p.ts < 7 * 864e5).length;
 

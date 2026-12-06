@@ -1,5 +1,5 @@
 // v5.77 Kepala Beranda bergeser: foto pondok, poster, hadits/motto (diatur Admin lewat menu "Tampilan Beranda").
-// Data: mk_slide/<id> { urut, tipe: foto|poster|polos, kecil, judul, ket, foto (JPEG ≤600 KB | "bawaan:gedung" | ""), mode: pas|potong, mulai, akhir, aktif, oleh, ts }.
+// Data: mk_slide/<id> { urut, tipe: foto|poster|video|polos, kecil, judul, ket, foto (JPEG ≤600 KB | MP4 ≤ ±650 KB | "bawaan:gedung" | ""), mode: pas|potong, mulai, akhir, aktif, oleh, ts }.
 // Tanpa data di database → memakai SLIDE_BAWAAN (foto pondok + hadits). Dipakai sama oleh akun staf dan wali.
 import { useEffect, useRef, useState } from "preact/hooks";
 import { html, useApp } from "./ui.js";
@@ -33,15 +33,31 @@ export function slideTayang() {
 const ukuranJudul = (t, arab) => { const n = String(t || "").length; return arab ? (n <= 60 ? 15.5 : 14) : n <= 45 ? 19 : n <= 85 ? 17 : 15.5; };
 const ukuranArab = t => { const n = String(t || "").length; return n <= 40 ? 25 : n <= 80 ? 21 : 18; };
 
+// v5.84 video pendek tanpa suara (MP4 ≤ ±650 KB, disimpan di dokumen slide): berputar hanya saat terlihat; bila hemat gerak, berhenti di bingkai pertama.
+function Pemutar({ src, cls }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const v = ref.current; if (!v) return; v.muted = true; v.defaultMuted = true;
+    const diam = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const main = () => { if (diam || document.hidden) return; const p = v.play(); if (p && p.catch) p.catch(() => {}); };
+    let lihat = true; const io = typeof IntersectionObserver === "function" ? new IntersectionObserver(e => { lihat = e[0].isIntersecting; lihat ? main() : v.pause(); }, { threshold: .5 }) : null;
+    if (io) io.observe(v); else main();
+    const vis = () => { document.hidden ? v.pause() : lihat && main(); }; document.addEventListener("visibilitychange", vis);
+    return () => { io && io.disconnect(); document.removeEventListener("visibilitychange", vis); };
+  }, [src]);
+  return html`<video ref=${ref} class=${cls} src=${src} muted loop playsinline preload="auto" disablePictureInPicture aria-hidden="true"></video>`;
+}
+
 // satu slide (dipakai Beranda dan pratinjau Admin)
 export function SlideView({ s }) {
-  const foto = fotoSlide(s.foto), ada = !!(s.kecil || s.arab || s.judul || s.ket), link = linkAman(s.link) ? s.link.trim() : "";
+  const video = s.tipe === "video", foto = fotoSlide(s.foto), ada = !!(s.kecil || s.arab || s.judul || s.ket), link = linkAman(s.link) ? s.link.trim() : "";
   if (s.arab) pasangHuruf();
-  const kls = "hg-s hg-" + s.tipe + (s.tipe === "poster" && s.mode === "pas" ? " pas" : "") + (ada ? " ada" : "");
+  const pas = (s.tipe === "poster" || video) && s.mode === "pas"; // poster/video utuh: tampil penuh di atas kartu sholat (tidak tertutup), sisi kiri-kanan memudar ke hijau
+  const kls = "hg-s hg-" + (video ? "poster" : s.tipe) + (pas ? " pas" : "") + (ada ? " ada" : "");
   const buka = () => { if (link) window.open(link, "_blank", "noopener"); };
-  const pas = s.tipe === "poster" && s.mode === "pas"; // poster utuh: selalu tampil penuh di atas kartu sholat (tidak tertutup), sisi kiri-kanan diisi hijau
-  return html`<div class=${kls + (link ? " hg-link" : "")} role=${link ? "link" : null} aria-label=${link ? (s.judul || "Buka tautan") : null} onClick=${link ? buka : null} style=${foto && !pas ? `background-image:url(${foto})` : ""}>
-    ${pas && foto ? html`<i class="hg-pas" style=${`background-image:url(${foto})`}></i>` : null}
+  return html`<div class=${kls + (link ? " hg-link" : "")} role=${link ? "link" : null} aria-label=${link ? (s.judul || "Buka tautan") : null} onClick=${link ? buka : null} style=${foto && !pas && !video ? `background-image:url(${foto})` : ""}>
+    ${video && foto ? html`<${Pemutar} src=${foto} cls=${pas ? "hg-pas hg-vid" : "hg-vf"} />` : null}
+    ${pas && !video && foto ? html`<i class="hg-pas" style=${`background-image:url(${foto})`}></i>` : null}
     ${s.tipe === "polos" ? html`<i class="hg-ring a"></i><i class="hg-ring b"></i>` : null}
     <div class="hg-ov"></div>
     ${ada ? html`<div class="hg-tx">${s.kecil ? html`<small>${s.kecil}</small>` : null}${s.arab ? html`<p class="hg-ar" dir="rtl" lang="ar" style=${`font-size:${ukuranArab(s.arab)}px`}>${s.arab}</p>` : null}${s.judul ? html`<b style=${`font-size:${ukuranJudul(s.judul, !!s.arab)}px`}>${String(s.judul).replace(/Al-/g, "Al\u2011")}</b>` : null}${s.ket ? html`<em>${s.ket}</em>` : null}</div>` : null}
