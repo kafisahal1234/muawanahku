@@ -44,6 +44,9 @@ export async function compressImage(file, max = 900, q = 0.72) {
 
 // ---------- foto profil ----------
 export const kunciFoto = user => (user.kind === "wali" ? "s_" + user.id : user.id);
+// v5.88: tampilan laptop/PC (layar lebar + mouse) — sama dengan media query CSS desktop
+export const LEBAR_MQ = "(min-width:1024px) and (hover:hover) and (pointer:fine)";
+export const layarLebar = () => { try { return matchMedia(LEBAR_MQ).matches; } catch (e) { return false; } };
 export const fotoUser = user => ((user && get("profil", kunciFoto(user))) || {}).foto || null;
 export const fotoSantri = sid => (get("profil", "s_" + sid) || {}).foto || null;
 export function FotoAv({ src, nama, size = 48, cls = "" }) {

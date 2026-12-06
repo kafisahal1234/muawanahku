@@ -52,7 +52,8 @@ import * as NT from "./notif.js";
 import { me } from "./common.js";
 import { LOGO } from "./data.js";
 import { APP_LOGO } from "./logo_app.js";
-import { FotoAv, fotoUser } from "./common.js";
+import { FotoAv, fotoUser, LEBAR_MQ } from "./common.js";
+import { Ikon, adaIkon, WARNA } from "./ikon.js";
 import { aiAda } from "./ai.js";
 import { LOGO as LOGO2 } from "./data.js";
 import { all } from "./store.js";
@@ -87,9 +88,11 @@ function BottomNav({ wali }) {
   // 5 tab; tab tengah tampil sebagai tombol bulat menonjol (pola aplikasi dompet/santri)
   const items = wali ? [["home", "Beranda", "home"], ["hafalan", "Hafalan", "bookopen"], ["kabarTab", "Kabar", "kabar"], ["ananda", "Ananda", "heart"], ["akun", "Akun", "user"]]
     : tabStaf(L.staffAman(nav.user.id));
-  return html`<nav class="bnav" aria-label="Navigasi utama">${items.map(([k, lab, ic], i) => i === 2
-    ? html`<button class=${"fab-tab " + (nav.tab === k ? "on" : "")} aria-current=${nav.tab === k ? "page" : null} onClick=${() => nav.setTab(k)}><span class="fab"><${Icon} n=${ic} s=${28} w=${2.4} />${k === "kabarTab" && nav.tab !== k && KB.kabarAdaBaru() ? html`<i class="fab-titik" aria-label="Ada kabar baru"></i>` : null}</span><em>${lab}</em></button>`
-    : html`<button class=${nav.tab === k ? "on" : ""} aria-current=${nav.tab === k ? "page" : null} onClick=${() => nav.setTab(k)}><i><${Icon} n=${ic} s=${26} /></i><em>${lab}</em></button>`)}</nav>`;
+  // v5.88 (keputusan pengguna): gaya WhatsApp — kapsul melayang tembus pandang, semua tab rata (tab tengah tidak menonjol),
+  // tab aktif = kapsul lembut; tanpa animasi saat berpindah agar tidak berkedip & tidak bergeser. Kelas fab-tab/fab tetap (dipakai uji).
+  return html`<nav class="bnav bnav-wa" aria-label="Navigasi utama">${items.map(([k, lab, ic], i) => i === 2
+    ? html`<button class=${"fab-tab " + (nav.tab === k ? "on" : "")} aria-current=${nav.tab === k ? "page" : null} onClick=${() => nav.setTab(k)}><span class="fab"><${Icon} n=${ic} s=${24} w=${2.1} />${k === "kabarTab" && nav.tab !== k && KB.kabarAdaBaru() ? html`<i class="fab-titik" aria-label="Ada kabar baru"></i>` : null}</span><em>${lab}</em></button>`
+    : html`<button class=${nav.tab === k ? "on" : ""} aria-current=${nav.tab === k ? "page" : null} onClick=${() => nav.setTab(k)}><i><${Icon} n=${ic} s=${24} w=${2.1} /></i><em>${lab}</em></button>`)}</nav>`;
 }
 // Navigasi samping khusus layar laptop/PC (di HP/tablet disembunyikan lewat CSS)
 function SideNav({ wali }) {
@@ -106,6 +109,12 @@ function SideNav({ wali }) {
       <button class=${nav.top && nav.top.screen === "sholat" ? "on" : ""} onClick=${() => nav.go("sholat")}><${Icon} n="clock" s=${21} w=${2.2} /><span>Jadwal Sholat</span></button>
       <button class=${nav.top && nav.top.screen === "kotakNotif" ? "on" : ""} onClick=${() => nav.go("kotakNotif")}><${Icon} n="bell" s=${21} w=${2.2} /><span>Notifikasi</span>${baru ? html`<b class="side-badge">${baru}</b>` : null}</button>
       ${aiAda() ? html`<button class=${nav.top && nav.top.screen === "asisten" ? "on" : ""} onClick=${() => nav.go("asisten")}><${Icon} n="chat" s=${21} w=${2.2} /><span>Asisten AI</span></button>` : null}</nav>
+    ${/* v5.88: di PC semua menu akun tampil di panel samping — tanpa batas 8 menu, tanpa harus lewat Atur */ ""}
+    ${(() => { const ada = new Set([...items.map(x => x[1]), "Jadwal Sholat", "Asisten AI", "Cari santri", "Kabar Pondok"]);
+      const menu = wali ? [["quranI", "Al-Qur'an", "teal", () => nav.go("quran")], ["doaI", "Dzikir & Doa", "teal", () => nav.go("dzikir")], ["pintu", "Izin & Kedisiplinan", "orange", () => nav.go("waliIzin")], ["award", "Rekap Ananda", "gold", () => nav.go("waliRekap")]].map(([icon, label, color, go]) => ({ icon, label, color, go }))
+        : HM.tilesFor(L.staffAman(u.id)).filter(t => !ada.has(t.label));
+      return menu.length ? html`<div class="side-menu"><small class="side-judul">Semua menu</small>${menu.map(t => { const w = WARNA[t.color] || WARNA.emerald;
+        return html`<button type="button" onClick=${t.go}><span class="side-ic" style=${`background:${w[2]}`}>${adaIkon(t.icon) ? html`<${Ikon} n=${t.icon} warna=${t.color} s=${20} />` : html`<${Icon} n=${t.icon} s=${17} c=${w[1]} w=${2.3} />`}</span><span class="side-lb">${t.label}</span>${t.badge ? html`<b class="side-badge">${t.badge > 99 ? "99+" : t.badge}</b>` : null}</button>`; })}</div>` : null; })()}
     <small class="side-foot">MuawanahQu ${"1.0.0"}</small></aside>`;
 }
 // v5.61 tanda tanpa sinyal: hanya ikon kecil di pojok (tidak menutupi layar); ketuk = penjelasan singkat
@@ -242,6 +251,8 @@ try {
     (window.requestIdleCallback || (f => setTimeout(f, 0)))(jalan); }, 25000);
 } catch (e) { }
 terapkanTema(); terapkanUkuran(); terapkanBahasa(); try { pasangTarik(); } catch (e) { } try { pasangZoom(); } catch (e) { } try { pasangHitung(); } catch (e) { }
+// v5.88: pindah otomatis tampilan HP ⇄ PC saat ukuran jendela/perangkat berubah (menu Beranda & panel samping ikut)
+try { const mq = matchMedia(LEBAR_MQ), ubah = () => segarkanTampilan(); mq.addEventListener ? mq.addEventListener("change", ubah) : mq.addListener(ubah); } catch (e) { }
 render(html`<${App} />`, document.getElementById("root"));
 // latar hijau bawaan index.html dilepas setelah tampilan aplikasi pertama tergambar
 requestAnimationFrame(() => { const m = document.getElementById("mq-muat"); if (m) m.remove(); });
