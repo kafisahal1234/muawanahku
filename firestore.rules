@@ -21,6 +21,11 @@ service cloud.firestore {
       let p = get(/databases/$(database)/documents/mk_staffEdit/$(sesi().sid)).data;
       return staf() && p.username == sesi().u && (('admin' in p.roles) || ('mudir' in p.roles));
     }
+    // Blaze: alamat berkas di Cloud Storage proyek ini (foto story/album/sorotan, gambar/video Beranda)
+    function berkasStorage(f, folder) { return f is string && f.size() <= 600 && f.matches('https://firebasestorage[.]googleapis[.]com/v0/b/muawanahku-15687[.]firebasestorage[.]app/o/' + folder + '%2F[^/?#]+[?]alt=media&token=[-0-9a-f]+'); }
+    function fotoSah(f, folder) { return (f is string && f.matches('data:image/jpeg;base64,.*') && f.size() <= 600000) || berkasStorage(f, folder); }
+    // "hapusPada" = Timestamp untuk kebijakan TTL (dihapus otomatis oleh Firestore); boleh tidak ada (data lama)
+    function ttlSah(d) { return !('hapusPada' in d) || d.hapusPada is timestamp; }
     function admin() {
       let p = get(/databases/$(database)/documents/mk_staffEdit/$(sesi().sid)).data;
       return staf() && p.username == sesi().u && ('admin' in p.roles);
@@ -136,7 +141,7 @@ service cloud.firestore {
     match /mk_albumFoto/{id} {
       allow read: if masuk();
       allow create: if admin() && request.resource.data.keys().hasOnly(['album', 'i', 'foto', 'ts']) && id == request.resource.data.album + '_' + string(request.resource.data.i)
-        && request.resource.data.foto is string && request.resource.data.foto.matches('data:image/jpeg;base64,.*') && request.resource.data.foto.size() <= 600000;
+        && fotoSah(request.resource.data.foto, 'album');
       allow update: if false;
       allow delete: if admin();
     }
@@ -149,7 +154,7 @@ service cloud.firestore {
     match /mk_sorotan/{id} {
       allow read: if masuk();
       allow create: if admin() && request.resource.data.keys().hasOnly(['foto', 'teks', 'judul', 'oleh', 'ts']) && request.resource.data.oleh == sesi().sid
-        && request.resource.data.foto is string && request.resource.data.foto.matches('data:image/jpeg;base64,.*') && request.resource.data.foto.size() <= 600000
+        && fotoSah(request.resource.data.foto, 'sorotan')
         && request.resource.data.judul is string && request.resource.data.judul.size() > 0 && request.resource.data.judul.size() <= 24 && request.resource.data.teks is string && request.resource.data.teks.size() <= 200;
       allow update: if false;
       allow delete: if admin();
@@ -171,7 +176,8 @@ service cloud.firestore {
         && request.resource.data.akhir is string && request.resource.data.akhir.size() <= 10
         && request.resource.data.foto is string && (request.resource.data.foto == '' || request.resource.data.foto == 'bawaan:gedung'
           || (request.resource.data.foto.matches('data:image/jpeg;base64,.*') && request.resource.data.foto.size() <= 600000)
-          || (request.resource.data.tipe == 'video' && request.resource.data.foto.matches('data:video/mp4;base64,.*') && request.resource.data.foto.size() <= 900000));
+          || (request.resource.data.tipe == 'video' && request.resource.data.foto.matches('data:video/mp4;base64,.*') && request.resource.data.foto.size() <= 900000)
+          || berkasStorage(request.resource.data.foto, 'slide'));
       allow delete: if admin();
     }
     // v5.48 pengajuan izin dari wali: wali membuat/membatalkan (saat menunggu) untuk ananda sendiri; staf menjawab
@@ -214,7 +220,7 @@ service cloud.firestore {
         && !(wali() && request.resource.data.ke.matches('w_.*'))
         // v5.87: ustadz yang menyembunyikan akunnya dari wali di Kabar tidak menerima pesan dari wali sama sekali
         && !(wali() && exists(/databases/$(database)/documents/mk_profil/$(request.resource.data.ke)) && get(/databases/$(database)/documents/mk_profil/$(request.resource.data.ke)).data.get('privatKabar', false) == true)
-        && request.resource.data.keys().hasOnly(['anggota', 'obrolan', 'dari', 'ke', 'teks', 'ts', 'story', 'storyFoto'])
+        && request.resource.data.keys().hasOnly(['anggota', 'obrolan', 'dari', 'ke', 'teks', 'ts', 'story', 'storyFoto', 'hapusPada']) && ttlSah(request.resource.data)
         && request.resource.data.ke is string && request.resource.data.ke != pelaku() && request.resource.data.ke.size() > 0 && request.resource.data.ke.size() < 80
         && request.resource.data.anggota is list && request.resource.data.anggota.size() == 2 && request.resource.data.anggota.hasAll([pelaku(), request.resource.data.ke])
         && request.resource.data.obrolan is string
@@ -240,9 +246,9 @@ service cloud.firestore {
     match /mk_story/{id} {
       allow read: if staf() || (wali() && resource.data.untuk == 'semua');
       allow create: if staf() && request.resource.data.oleh == sesi().sid
-        && request.resource.data.keys().hasOnly(['oleh', 'foto', 'teks', 'untuk', 'ts', 'exp', 'santri']) && (!('santri' in request.resource.data) || (request.resource.data.santri is list && request.resource.data.santri.size() <= 10))
+        && request.resource.data.keys().hasOnly(['oleh', 'foto', 'teks', 'untuk', 'ts', 'exp', 'santri', 'hapusPada']) && ttlSah(request.resource.data) && (!('santri' in request.resource.data) || (request.resource.data.santri is list && request.resource.data.santri.size() <= 10))
         && request.resource.data.untuk in ['semua', 'staf']
-        && request.resource.data.foto is string && request.resource.data.foto.matches('data:image/jpeg;base64,.*') && request.resource.data.foto.size() <= 600000
+        && fotoSah(request.resource.data.foto, 'story')
         && request.resource.data.teks is string && request.resource.data.teks.size() <= 200
         && request.resource.data.ts is number && request.resource.data.exp == request.resource.data.ts + 86400000
         && request.resource.data.ts > request.time.toMillis() - 600000 && request.resource.data.ts < request.time.toMillis() + 600000;
@@ -253,8 +259,8 @@ service cloud.firestore {
     match /mk_storyLihat/{id} {
       allow read: if masuk();
       allow create: if masuk() && request.resource.data.oleh == pelaku() && id == request.resource.data.story + '__' + pelaku()
-        && request.resource.data.story is string && request.resource.data.suka is bool && request.resource.data.keys().hasOnly(['story', 'oleh', 'ts', 'suka']);
-      allow update: if masuk() && resource.data.oleh == pelaku() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['suka']) && request.resource.data.suka is bool;
+        && request.resource.data.story is string && request.resource.data.suka is bool && request.resource.data.keys().hasOnly(['story', 'oleh', 'ts', 'suka', 'hapusPada']) && ttlSah(request.resource.data);
+      allow update: if masuk() && resource.data.oleh == pelaku() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['suka', 'hapusPada']) && request.resource.data.suka is bool && ttlSah(request.resource.data);
       allow delete: if pemoderasi();
     }
     // Catatan notifikasi terkirim: hanya server
