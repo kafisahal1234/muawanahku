@@ -69,7 +69,7 @@ export async function kirimEv({ db, fcm, I, ev, cols, now, log = console.log, ta
 }
 
 // Satu putaran pemeriksaan (dipanggil tiap 5 menit).
-export async function putaran({ db, fcm, I, now = new Date(), log = console.log, segar = false }) {
+export async function putaran({ db, fcm, I, now = new Date(), log = console.log, segar = false, titik = false }) {
   const ambil = pembaca(db);
   // 1) data: koleksi kecil penuh + data hari ini saja
   const cols = {};
@@ -130,6 +130,27 @@ export async function putaran({ db, fcm, I, now = new Date(), log = console.log,
         if (lama.length) { const bk = db.batch(); lama.forEach(d => bk.delete(d.ref)); await bk.commit(); log(`Data lama dihapus dari ${col}: ${lama.length}`); } }
       catch (e) { log("Gagal membersihkan " + col + ":", String(e.message || e).slice(0, 160)); }
     }
+  }
+  // v5.97 hemat kuota tahap 2: titik awal hafalan per santri (mk_hafalanTitik) — dibaca aplikasi agar cukup mengunduh setoran sejak awal semester lalu.
+  // Sekali sehari 03.00 WIB: dihitung penuh (membaca setoran lama) hanya bila ada santri/tanggal titik yang belum punya titik, atau tiap Ahad (menangkap koreksi data lama).
+  if ((now.getHours() === 3 && now.getMinutes() < 5) || titik) {
+    try {
+      const tg = I.tanggalTitik();
+      if (tg.length) {
+        const ada = await ambil("hafalanTitik"), santri = cols.santriEdit || (await ambil("santriEdit"));
+        I.isiData({ santriEdit: santri });
+        const ids = I.idSantri(), kurang = ids.some(id => !ada[id] || !ada[id].titik || tg.some(b => !ada[id].titik[b]));
+        if (kurang || now.getDay() === 0 || titik) {
+          I.isiData({ setoran: await ambil("setoran", r => r.where("tanggal", "<", tg[tg.length - 1])), dataAwal: await ambil("dataAwal") });
+          const hasil = I.titikSemua(tg), daftar = Object.entries(hasil), buang = Object.keys(ada).filter(id => !hasil[id]);
+          for (let i = 0; i < daftar.length; i += 400) { const bt = db.batch(); daftar.slice(i, i + 400).forEach(([id, t]) => bt.set(db.collection("mk_hafalanTitik").doc(id), { titik: t, ts: now.getTime() })); await bt.commit(); }
+          if (buang.length) { const bt = db.batch(); buang.slice(0, 400).forEach(id => bt.delete(db.collection("mk_hafalanTitik").doc(id))); await bt.commit(); }
+          log(`Titik awal hafalan diperbarui: ${daftar.length} santri, tanggal ${tg.join(", ")}${buang.length ? `, dihapus ${buang.length}` : ""}.`);
+          I.isiData({ setoran: cols.setoran || {}, dataAwal: cols.dataAwal || {} });
+        }
+        I.isiData({ santriEdit: cols.santriEdit || {} });
+      }
+    } catch (e) { log("Gagal menyiapkan titik awal hafalan:", String(e.message || e).slice(0, 200)); }
   }
   // Story Pondok kedaluwarsa (24 jam) dihapus setiap putaran, beserta catatan "dilihat"-nya (umur > 2 hari)
   try {

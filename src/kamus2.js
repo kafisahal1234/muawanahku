@@ -1,5 +1,12 @@
 // Kamus tambahan (v5.0): teks antarmuka hasil pindai kode. "Indonesia": ["English", "العربية" atau "" = tetap Indonesia]
 export const KAMUS2 = {
+"Memuat catatan lama…": ["Loading older records…", "جارٍ تحميل السجلات القديمة…"],
+"Catatan lama belum bisa dimuat. Periksa internet lalu coba lagi.": ["Older records could not be loaded. Check your internet and try again.", "تعذّر تحميل السجلات القديمة. تحقّق من الإنترنت ثم حاول مرة أخرى."],
+"Catatan lama perlu internet untuk dimuat.": ["Older records need internet to load.", "تحميل السجلات القديمة يحتاج إلى الإنترنت."],
+"Fitur paket Blaze": ["Blaze plan features", "ميزات خطة Blaze"],
+"Foto story, album & video Beranda disimpan di Cloud Storage, dan story/pesan lama dihapus otomatis. Nyalakan hanya setelah aturan database terbaru di-Publish.": ["Story, album photos & Home videos are stored in Cloud Storage, and old stories/messages are deleted automatically. Turn on only after the latest database rules are published.", ""],
+"Fitur paket Blaze dinyalakan": ["Blaze plan features turned on", "تم تشغيل ميزات خطة Blaze"],
+"Fitur paket Blaze dimatikan": ["Blaze plan features turned off", "تم إيقاف ميزات خطة Blaze"],
 "Teks Arab (opsional)": ["Arabic text (optional)", "النص العربي (اختياري)"],
 "Judul / arti (opsional)": ["Title / meaning (optional)", "العنوان / المعنى (اختياري)"],
 "Tautan (opsional)": ["Link (optional)", "رابط (اختياري)"],

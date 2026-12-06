@@ -27,6 +27,8 @@ await env.withSecurityRulesDisabled(async c => { const d = c.firestore();
   for (const [id, v] of Object.entries(seed.santriEdit)) await setDoc(doc(d, "mk_santriEdit/" + id), v);
   await setDoc(doc(d, "mk_kalender/setelan"), { mulaiPakai: "2025-01-01", tp: "2026/2027", ganjilMulai: "2026-07-13", ganjilMid: "2026-09-26", ganjilSelesai: "2026-12-19", genapMulai: "2027-01-04", genapMid: "2027-03-27", genapSelesai: "2027-06-19" });
   await setDoc(doc(d, "mk_kodeWali/ibrahim040911"), { santri: "t001" });
+  // v5.94: akun wali mengenali santri lain (dan ananda saat baru masuk) dari data ringkas
+  for (const [id, v] of Object.entries(seed.santriEdit)) await setDoc(doc(d, "mk_santriRingkas/" + id), { nama: v.nama || "", kelas: v.kelas || "", asrama: v.asrama || "", halaqah: v.halaqah || "", ts: Date.now() });
   await setDoc(doc(d, "mk_setoran/L1"), TITIK.t001.titik[B].prestasi[0]);
   await setDoc(doc(d, "mk_setoran/L2"), TITIK.t001.titik[B].prestasi[1]);
   await setDoc(doc(d, "mk_setoran/N1"), { santri: "t001", jenis: "ziyadah", juz: 2, tanggal: "2026-11-20", ts: Date.parse("2026-11-20T08:00:00+07:00"), sebelum: 0, sesudah: 30, lulus: true, nilai: 85 });
