@@ -104,7 +104,7 @@ button.card.rk{display:block;width:100%;text-align:left}button.card.rk:active{tr
 .pchip.on{background:var(--g);border-color:var(--g);color:#fff;box-shadow:0 4px 10px -6px rgba(11,93,59,.8)}
 .pchip.add{border-style:dashed;color:var(--g);background:#F1F8F4}
 /* ===== kontras & keterbacaan ===== */
-:root{color-scheme:light;--mut:#4E6358;--ink:#122219}
+:root{color-scheme:light;--mut:#45594E;--ink:#122219}
 body{font-feature-settings:"tnum" 1,"cv11" 1;text-rendering:optimizeLegibility}
 h1,h2,h3,.card-h h3,.sub-t h1{letter-spacing:-.01em}
 .sub-t h1{font-size:19px;font-weight:700}.card-h h3{font-size:15.5px}.row-t b{font-weight:700}

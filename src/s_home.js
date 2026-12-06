@@ -27,6 +27,9 @@ import { APP_LOGO } from "./logo_app.js";
 import { HeroGeser } from "./beranda_geser.js";
 import { temaSaatIni, setTema, BAHASA, bahasa, setBahasa, UKURAN, ukuranSaatIni, setUkuran } from "./i18n.js";
 import { aiAda } from "./ai.js";
+import * as TD from "./tandai.js";
+import { LencanaAnanda } from "./lencana.js";
+import { SimakRumah } from "./simak.js";
 import { PRIVASI_HTML } from "./privasi_isi.js";
 import { TahsinCard, JalurIqra } from "./s_tahsin.js";
 import { KartuLaporan } from "./s_laporan.js";
@@ -223,10 +226,14 @@ function HomeTop({ nama, sub, bell, foto, children, cls, tglDiKartu }) {
   // v5.69 (seperti BRImo): baris atas (logo, salam, lonceng, foto) tetap di atas saat digulir; latar hijau muncul begitu isi lewat di bawahnya
   // v5.79: kepala (latar geser + salam + kartu sholat) diam di atas; isi di bawahnya menggulir "tenggelam" di baliknya.
   // Tanpa pendengar gulir (tidak ada render ulang saat menggulir → tidak berkedip).
-  const lekat = false;
+  const lekat = false, pinRef = useRef(null);
+  // v5.90: tinggi kepala diam → scroll-padding-top, agar elemen yang difokus/digulir otomatis tidak tertutup kepala
+  useEffect(() => { const el = pinRef.current, root = document.documentElement; if (!el || typeof ResizeObserver === "undefined") return;
+    const set = () => root.style.setProperty("--pin-h", (getComputedStyle(el).position === "sticky" ? el.offsetHeight : 0) + "px");
+    const ro = new ResizeObserver(set); ro.observe(el); set(); return () => { ro.disconnect(); root.style.removeProperty("--pin-h"); }; }, []);
   // tanggal & sesi diperbarui otomatis oleh jam global di main.js (ganti hari/jam → seluruh tampilan disegarkan)
   // v5.77: latar kepala = geseran foto pondok / poster / hadits (Admin → Tampilan Beranda); foto profil dihapus dari baris atas (ada di tab Akun)
-  return html`<div class="ht-pin"><header class=${"ht ht-geser" + (tglDiKartu ? " ht-setengah" : "")}><${HeroGeser} /><div class="ht-ruang" aria-hidden="true"></div><div class=${"ht-row ht-tetap" + (lekat ? " lekat" : "")}><span class="ht-logo applogo"><img src=${APP_LOGO} alt="Logo MuawanahQu" /></span>
+  return html`<div class="ht-pin" ref=${pinRef}><header class=${"ht ht-geser" + (tglDiKartu ? " ht-setengah" : "")}><${HeroGeser} /><div class="ht-ruang" aria-hidden="true"></div><div class=${"ht-row ht-tetap" + (lekat ? " lekat" : "")}><span class="ht-logo applogo"><img src=${APP_LOGO} alt="Logo MuawanahQu" /></span>
       <div class="ht-hi"><small>Assalamu'alaikum</small><b>${nama}</b></div>
       <button class="ht-btn ab-btn" aria-label=${bell ? `Notifikasi, ${bell} baru` : "Notifikasi"} onClick=${() => nav.go("kotakNotif")}><${Icon} n="bell" s=${23} w=${2.2} />${bell ? html`<b>${bell}</b>` : null}</button></div>
       ${sub ? html`<div class="ht-sub">${sub}</div>` : null}
@@ -509,6 +516,7 @@ export function WaliBeranda() {
       <div class="pintas" role="group" aria-label="Pintasan">${PINTAS_WALI().map(([ic, lb, w, go]) => html`<button type="button" class="pintas-b" onClick=${go}><span class="pintas-ic" style=${`background:${WARNA[w][2]}`}><${Ikon} n=${ic} warna=${w} s=${30} /></span><span>${lb}</span></button>`)}</div>
       <${InfoLibur} />
       <${WL.AnandaHariIni} s=${s} />
+      <${TD.MomenAnanda} s=${s} />
       <${AjakNotif} />
       <${WL.BulanIni} s=${s} />
       ${aiAda() ? html`<button type="button" class="wl-peng lap-wl ai-wl" onClick=${() => nav.go("asisten")}><span class="wl-ic"><${Icon} n="sparkle" s=${18} /></span><span class="wl-kt"><small>Tanya perkembangan ananda kapan saja</small><b>Asisten AI</b></span><${Icon} n="right" s=${18} c="#9AB0A5" /></button>` : null}
@@ -520,7 +528,7 @@ export function WaliHafalan() {
   return html`<div class="sub-h bigt"><div class="sub-row">${nav.top ? html`<button class="back" aria-label="Kembali" onClick=${() => nav.back()}><${Icon} n="left" s=${24} /></button>` : null}<div class="sub-t"><h1>Hafalan Ananda</h1><p>${s.nama}</p></div></div></div>
     <div class="wrap wl-wrap">${(() => { const t = L.tahsinStatus(s), h = L.hafalan(s);
       // v5.86 (keputusan pengguna): kartu hafalan pindah dari Beranda ke sini, menggantikan Peta Hafalan
-      return html`${t && !t.quran && h.jumlah === 0 ? null : html`<div class="khw-luar khw-tab"><${KartuHafalanWali} s=${s} h=${h} c=${L.capaianJuz(s)} t=${null} tanpaTgl=${true} diam=${true} /></div>`}${t ? html`<${TahsinCard} s=${s} />` : null}`; })()}<${WL.LinimasaSetoran} s=${s} /></div>`;
+      return html`${t && !t.quran && h.jumlah === 0 ? null : html`<div class="khw-luar khw-tab"><${KartuHafalanWali} s=${s} h=${h} c=${L.capaianJuz(s)} t=${null} tanpaTgl=${true} diam=${true} /></div>`}${t ? html`<${TahsinCard} s=${s} />` : null}<${SimakRumah} s=${s} /><${LencanaAnanda} s=${s} />`; })()}<${WL.Istilah} /><${WL.LinimasaSetoran} s=${s} /></div>`;
 }
 export function WaliAnanda() {
   useApp(); const s = L.santriById(nav.user.id);

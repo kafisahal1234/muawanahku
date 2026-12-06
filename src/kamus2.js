@@ -4745,6 +4745,82 @@ export const KAMUS2 = {
 "All announcements",
 "جميع الإعلانات"
 ],
+"Tandai santri": [
+"Tag students",
+"وسم الطلاب"
+],
+"Lencana pencapaian": [
+"Achievement badges",
+"أوسمة الإنجاز"
+],
+"Simak hafalan di rumah": [
+"Listen to memorization at home",
+"الاستماع إلى الحفظ في البيت"
+],
+"Catat simakan hari ini": [
+"Log today's session",
+"سجّل جلسة اليوم"
+],
+"Catat simakan di rumah": [
+"Log home session",
+"سجّل جلسة البيت"
+],
+"Simpan catatan simak": [
+"Save session note",
+"حفظ ملاحظة الجلسة"
+],
+"Juz yang disimak": [
+"Juz recited",
+"الجزء المسموع"
+],
+"Dari halaman": [
+"From page",
+"من صفحة"
+],
+"Sampai halaman": [
+"To page",
+"إلى صفحة"
+],
+"Bagaimana bacaannya?": [
+"How was the recitation?",
+"كيف كانت القراءة؟"
+],
+"Yang menyimak": [
+"Listened by",
+"المستمع"
+],
+"Masih ragu": [
+"Still unsure",
+"غير متأكد"
+],
+"Belum dilihat ustadz": [
+"Not yet seen by teacher",
+"لم يطّلع عليه الأستاذ بعد"
+],
+"Arti istilah pondok": [
+"Pesantren terms explained",
+"معاني مصطلحات المعهد"
+],
+"Bagikan ke WhatsApp": [
+"Share to WhatsApp",
+"مشاركة عبر واتساب"
+],
+"Diraih": [
+"Earned",
+"تم الحصول عليه"
+],
+"Lihat semua": [
+"See all",
+"عرض الكل"
+],
+"Tampilkan lebih sedikit": [
+"Show less",
+"عرض أقل"
+],
+"Foto kegiatan yang menandai ananda": [
+"Activity photos tagging your child",
+"صور الأنشطة التي تظهر فيها ابنكم"
+],
 "Kelas ajar": [
 "My classes",
 "فصولي"

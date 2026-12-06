@@ -4,11 +4,12 @@
 // (kanvas) saat dibagikan → bentuk data story tidak berubah (mk_story {oleh, foto, teks, untuk, ts, exp}).
 // Tanpa musik/fitur berbayar (keputusan pengguna).
 import { useEffect, useRef, useState } from "preact/hooks";
-import { html, nav, useApp, Icon, Empty } from "./ui.js";
+import { html, nav, useApp, Icon, Empty, Sheet, Btn } from "./ui.js";
 import { get, put, toast, uid } from "./store.js";
 import * as L from "./logic.js";
 import { FotoAv, me, fotoUser } from "./common.js";
 import { APP_LOGO } from "./logo_app.js";
+import * as TD from "./tandai.js";
 
 // ---------- filter (diolah per piksel agar sama di semua HP, termasuk iPhone lama) ----------
 export const FILTER = [["Asli", null], ["Hangat", { r: 1.07, g: 1.01, b: .9, c: 1.05, s: 1.1 }], ["Sejuk", { r: .93, g: 1, b: 1.09, c: 1.03 }], ["Cerah", { br: 1.1, c: 1.08, s: 1.15 }],
@@ -79,6 +80,7 @@ function Lapis({ o, aktif, onPilih, onGeser, onUbah, onHapus, wadah }) {
 
 export function StoryEditor({ awal, onBatal, onSelesai }) {
   const [foto, setFoto] = useState(awal), [lapis, setLapis] = useState([]), [pilih, setPilih] = useState(-1), [edit, setEdit] = useState(null), [stiker, setStiker] = useState(false);
+  const [tandai, setTandai] = useState([]), [panelTd, setPanelTd] = useState(false);
   const [fi, setFi] = useState(0), [pratinjau, setPratinjau] = useState(awal), [rasio, setRasio] = useState(9 / 16), [sibuk, setSibuk] = useState(""), wadah = useRef(null), [, segar] = useState(0);
   useEffect(() => { const f = () => segar(v => v + 1); addEventListener("resize", f); return () => removeEventListener("resize", f); }, []);
   // pratinjau filter (diperkecil agar cepat)
@@ -92,7 +94,7 @@ export function StoryEditor({ awal, onBatal, onSelesai }) {
     if (t) setLapis(l => [...l, { jenis: "teks", isi: t, warna: e.warna, latar: e.latar, uk: e.uk, x: .5, y: .4 }]); };
   const kirim = async untuk => {
     if (sibuk) return; setSibuk(untuk);
-    try { const hasil = await susunFoto(foto, fi, lapis), ringkas = lapis.map(o => o.isi).join(" · ").slice(0, 200); await onSelesai(hasil, ringkas, untuk); }
+    try { const hasil = await susunFoto(foto, fi, lapis), ringkas = lapis.map(o => o.isi).join(" · ").slice(0, 200); await onSelesai(hasil, ringkas, untuk, tandai); }
     catch (e) { toast(e.message || "Story gagal dibuat.", "err"); }
     setSibuk("");
   };
@@ -108,8 +110,12 @@ export function StoryEditor({ awal, onBatal, onSelesai }) {
       <button type="button" class="se-ib" aria-label="Tambah teks" onClick=${tambahTeks}><span class="se-aa">Aa</span></button>
       <button type="button" class="se-ib" aria-label="Stiker" onClick=${() => setStiker(true)}><${Icon} n="stiker" s=${25} w=${2} /></button>
       <button type="button" class=${"se-ib" + (fi ? " on" : "")} aria-label=${"Filter: " + FILTER[fi][0]} onClick=${() => setFi(v => (v + 1) % FILTER.length)}><${Icon} n="sparkle" s=${24} w=${2} /></button>
+      <button type="button" class=${"se-ib" + (tandai.length ? " on" : "")} aria-label="Tandai santri" onClick=${() => setPanelTd(true)}><${Icon} n="user" s=${24} w=${2} />${tandai.length ? html`<i class="se-n">${tandai.length}</i>` : null}</button>
       <label class="se-ib" aria-label="Ganti foto"><${Icon} n="camera" s=${24} w=${2} /><input type="file" accept="image/*" hidden onChange=${async e => { const f = e.target.files && e.target.files[0]; e.target.value = ""; if (f) try { setFoto(await kecilkan(f)); } catch (er) { toast(er.message, "err"); } }} /></label>
     </div>
+    ${tandai.length ? html`<span class="se-tandai" onPointerDown=${e => e.stopPropagation()} onClick=${() => setPanelTd(true)}><${Icon} n="user" s=${13} w=${2.6} />${TD.ringkasTandai(tandai)}</span>` : null}
+    ${panelTd ? html`<div class="se-panel" onPointerDown=${e => { e.stopPropagation(); if (e.target === e.currentTarget) setPanelTd(false); }}><div class="se-panel-isi se-panel-td"><i class="se-pegangan"></i><b>Tandai santri</b>
+      <${TD.PilihSantri} pilih=${tandai} onUbah=${setTandai} gelap=${true} /><button type="button" class="se-selesai tdn-ok" onClick=${() => setPanelTd(false)}>Selesai</button></div></div>` : null}
     ${fi ? html`<span class="se-filter">${FILTER[fi][0]}</span>` : null}
     ${/* v5.87: akun privat di Kabar → story hanya untuk ustadz (wali tidak menerima datanya sama sekali) */ ""}
     ${(() => { const priv = !!(nav.user && (get("profil", nav.user.id) || {}).privatKabar); return html`<div class=${"se-bawah" + (priv ? " privat" : "")} onPointerDown=${e => e.stopPropagation()}>
@@ -147,6 +153,7 @@ export async function kecilkan(file, batas = 460000) {
 export const MAKS_FOTO = 10;
 export function AlbumBaru({ awal = [] }) {
   useApp();
+  const [tandai, setTandai] = useState([]), [panelTd, setPanelTd] = useState(false);
   const [foto, setFoto] = useState(awal), [teks, setTeks] = useState(""), [ke, setKe] = useState(0), [sibuk, setSibuk] = useState(false), geser = useRef(null);
   const m = nav.user && nav.user.kind === "staff" && me(), admin = !!m && m.roles.includes("admin");
   if (!admin) return html`<div class="wrap"><${Empty} t="Posting kabar hanya bisa dibuat oleh Admin." icon="lock" /></div>`;
@@ -156,7 +163,7 @@ export function AlbumBaru({ awal = [] }) {
     if (!foto.length || sibuk) return; setSibuk(true);
     const id = uid("al"), ts = L.kini();
     let ok = true; for (let i = 0; i < foto.length && ok; i++) ok = !!(await put("albumFoto", id + "_" + i, { album: id, i, foto: foto[i], ts }));
-    if (ok) ok = !!(await put("album", id, { oleh: nav.user.id, teks: teks.trim().slice(0, 2200), n: foto.length, ts }));
+    if (ok) ok = !!(await put("album", id, { oleh: nav.user.id, teks: teks.trim().slice(0, 2200), n: foto.length, ts, ...(tandai.length ? { santri: tandai } : {}) }));
     setSibuk(false); if (ok) { toast("Posting dibagikan ke Kabar"); nav.back(); }
   };
   return html`<div class="ab">
@@ -169,6 +176,8 @@ export function AlbumBaru({ awal = [] }) {
         ${foto.length < MAKS_FOTO ? html`<label class="ab-t ab-tambah" aria-label="Tambah foto"><${Icon} n="plus" s=${24} /><input type="file" accept="image/*" multiple hidden onChange=${e => { const f = e.target.files; tambah(f); e.target.value = ""; }} /></label>` : null}</div>`
       : html`<label class="ab-kosong"><${Icon} n="camera" s=${40} /><b>Pilih foto kegiatan</b><small>Bisa beberapa foto sekaligus (maks. ${MAKS_FOTO})</small><input type="file" accept="image/*" multiple hidden onChange=${e => { const f = e.target.files; tambah(f); e.target.value = ""; }} /></label>`}
     <div class="ab-cap"><${FotoAv} src=${APP_LOGO} nama="muawanah.official" size=${36} /><textarea rows="4" maxlength="2200" placeholder="Tulis keterangan…" value=${teks} onInput=${e => setTeks(e.target.value)}></textarea></div>
+    <button type="button" class="ab-tandai" onClick=${() => setPanelTd(true)}><${Icon} n="user" s=${19} /><span><b>Tandai santri</b><small>${tandai.length ? TD.ringkasTandai(tandai) : "Wali santri yang ditandai mendapat kabar"}</small></span><${Icon} n="chev" s=${18} /></button>
+    <${Sheet} open=${panelTd} onClose=${() => setPanelTd(false)} title="Tandai santri"><${TD.PilihSantri} pilih=${tandai} onUbah=${setTandai} /><div style="margin-top:12px"><${Btn} onClick=${() => setPanelTd(false)}>Selesai</${Btn}></div></${Sheet}>
     <p class="ab-info"><${Icon} n="users" s=${16} /> Tampil di Kabar untuk semua akun MuawanahQu (ustadz & wali), atas nama muawanah.official.</p>
   </div>`;
 }
