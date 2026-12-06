@@ -20,6 +20,7 @@ function rinciSantri(s, tgl, { milad } = {}) {
   r.push(["Kelas", `Kelas ${s.kelas}`], ["Pondok", `Pondok ${L.pondokOfSantri(s)}`]);
   if (a) r.push(["Asrama", a.nama], ["Wali asrama", L.staffAman(a.musyrif).nama]);
   if (hq) r.push(["Halaqah", hq.nama]);
+  if (lh.contoh && s.miladKe && milad) r.push(["Milad ke-", String(s.miladKe)]);
   if (!lh.contoh) { r.push(["Tanggal lahir", `${s.tempatLahir ? s.tempatLahir + ", " : ""}${L.fmtTgl(lh.tgl, false)}`]); const u = usiaPada(lh.tgl, tgl); if (u != null) r.push([milad ? "Milad ke-" : "Usia", milad ? String(u) : `${u} tahun`]); }
   if (!wali() || nav.user.id === s.id) r.push(["Hafalan", L.fmtJumlah(L.hafalan(s))]);
   return r;
