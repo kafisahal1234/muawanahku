@@ -58,9 +58,9 @@ export function Mutabaah({ tgl: t0, sid: s0, ubah }) {
   const sudah = s => !!get("mutabaah", L.mutKey(s.id, tgl)), belum = perluIsi(list, tgl);
   const [sid, setSid] = useState(s0 || (belum[0] || list[0] || {}).id);
   const rapelBar = !ubah ? html`<${RapelBar} aid=${a.id} list=${list} tgl=${tgl} open=${rapel} setOpen=${setRapel} />` : null;
-  if (!ubah && L.liburMutabaah(tgl)) return html`<${SubHeader} title="Mutaba'ah" sub=${`Asrama ${a.nama} · ${L.fmtTgl(tgl)}`} />
+  if (!ubah && L.liburMutabaah(tgl, a.pondok)) return html`<${SubHeader} title="Mutaba'ah" sub=${`Asrama ${a.nama} · ${L.fmtTgl(tgl)}`} />
     <div class="wrap">${rapelBar}<${Card}><${Empty} t="Hari Sabtu dan Ahad libur mutaba'ah. Pengisian berjalan Senin–Jumat, dan hari libur tidak mengurangi nilai santri." icon="calendar" /></${Card}></div>`;
-  if (!ubah && lampau && !L.bisaRapel(tgl)) return html`<${SubHeader} title="Mutaba'ah" sub=${`Asrama ${a.nama} · ${L.fmtTgl(tgl)}`} />
+  if (!ubah && lampau && !L.bisaRapel(tgl, a.pondok)) return html`<${SubHeader} title="Mutaba'ah" sub=${`Asrama ${a.nama} · ${L.fmtTgl(tgl)}`} />
     <div class="wrap"><${Card}><${Empty} t=${`Batas isi menyusul sudah lewat. Mutaba'ah hanya bisa dirapel paling lambat ${L.RAPEL_HARI} hari.`} icon="calendar" /></${Card}></div>`;
   const td = L.mutTidakDinilai(a.id, tgl);
   return html`<${SubHeader} title=${ubah ? "Koreksi Mutaba'ah" : lampau ? "Mutaba'ah · Menyusul" : "Mutaba'ah"} sub=${`Asrama ${a.nama} · ${L.fmtTgl(tgl)} · ${list.filter(sudah).length}/${list.length} sudah diisi`}>
@@ -74,7 +74,7 @@ export function Mutabaah({ tgl: t0, sid: s0, ubah }) {
 // Rapel (isi menyusul) & tandai hari tidak dinilai
 function RapelBar({ aid, list, tgl, open, setOpen }) {
   const [tandai, setTandai] = useState(null), [alasan, setAlasan] = useState(L.ALASAN_TIDAK_DINILAI[0]), [ket, setKet] = useState("");
-  const hari = [L.today(), ...L.tglRapel()].filter(t => L.hariAktif(t, "mutabaah"));
+  const pa = L.pondokAsrama(aid) || undefined, hari = [L.today(), ...L.tglRapel(L.today(), pa)].filter(t => L.hariAktif(t, "mutabaah", pa));
   const info = hari.map(t => ({ t, belum: perluIsi(list, t).length, td: L.mutTidakDinilai(aid, t) }));
   const kurang = info.filter(x => x.t !== L.today() && x.belum && !x.td);
   const simpanTanda = async () => {
@@ -160,7 +160,7 @@ export function AsramaSaya() {
     <div class="wrap"><${Card}><div class="stats"><${Stat} label="Ceklis hari ini" value=${(() => { const k = KH.hasilKhidmah(m.id, tgl); return k.pct == null ? "—" : k.pct + "%"; })()} /><${Stat} label="Mutaba'ah" value=${`${mut}/${list.length}`} tone=${mut < list.length ? "gold" : ""} /><${Stat} label="Sedang izin" value=${izin} tone=${izin ? "blue" : ""} /></div></${Card}>
       <${Card} title="Menu Asrama"><div class="tiles">
         <${Tile} icon="checksq" label="Mutaba'ah" color="teal" onClick=${() => nav.go("mutabaah")} />
-        <${Tile} icon="clipboard" label="Ceklis Musyrif" color="emerald" badge=${(() => { const k = KH.hasilKhidmah(m.id, tgl); return L.hariAktif(tgl, "mutabaah") && k.pct < 100 ? k.units.length - k.selesai.size : null; })() || null} onClick=${() => nav.go("khidmah")} />
+        <${Tile} icon="clipboard" label="Ceklis Musyrif" color="emerald" badge=${(() => { const k = KH.hasilKhidmah(m.id, tgl); return L.hariAktif(tgl, "mutabaah", a.pondok) && k.pct < 100 ? k.units.length - k.selesai.size : null; })() || null} onClick=${() => nav.go("khidmah")} />
         ${!m.roles.includes("wadir_kesantrian") ? html`<${Tile} icon="door" label="Izin & Catatan" color="coral" badge=${izin || null} onClick=${() => nav.go("izinCatatan")} />` : null}
         <${Tile} icon="user" label="Biodata Santri" color="blue" onClick=${() => nav.go("biodataAsrama")} />
         <${Tile} icon="chart" label="Rekap Asrama" color="purple" onClick=${() => nav.go("rekapAsrama")} />

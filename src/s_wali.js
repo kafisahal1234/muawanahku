@@ -34,7 +34,7 @@ export function teksSetoran(r) {
 
 // ---------- KABAR HARI INI ----------
 export function KabarHariIni({ s }) {
-  const tgl = L.today(), hq = L.halaqahSantri(s), sesi = L.adaHalaqah(tgl) ? L.sesiHari(tgl) : [];
+  const tgl = L.today(), hq = L.halaqahSantri(s), sesi = L.adaHalaqah(tgl, L.pondokOfSantri(s)) ? L.sesiHari(tgl, L.pondokOfSantri(s)) : [];
   const baris = [];
   // izin
   const iz = L.izinAktif(s.id)[0];
@@ -53,14 +53,14 @@ export function KabarHariIni({ s }) {
   all("tahsin").filter(r => r.santri === s.id && r.tanggal === tgl && r.jenis === "baca").forEach(r => baris.push({ ic: "bookopen", warna: "hijau", judul: "Belajar membaca (tahsin)", ket: `Iqro' ${r.jilid || ""}${r.dari != null ? ` · halaman ${r.dari}${r.sampai !== r.dari ? "–" + r.sampai : ""}` : ""}` }));
   if (sesi.length && !setor.length && !L.santriIqra(s)) baris.push({ ic: "bookopen", warna: "mut", judul: "Belum ada setoran hafalan hari ini", ket: "Akan tampil di sini begitu ustadz mencatat" });
   // mutaba'ah
-  if (L.hariAktif(tgl, "asrama")) { const m = get("mutabaah", L.mutKey(s.id, tgl)); baris.push({ ic: "moon", warna: m ? "hijau" : "mut", judul: m ? "Ibadah & adab hari ini sudah dinilai" : "Ibadah & adab hari ini belum dinilai", ket: m ? "Lihat ringkasannya di menu Ananda" : "Wali asrama menilai setiap sore/malam" }); }
+  if (L.hariAktif(tgl, "asrama", L.pondokOfSantri(s))) { const m = get("mutabaah", L.mutKey(s.id, tgl)); baris.push({ ic: "moon", warna: m ? "hijau" : "mut", judul: m ? "Ibadah & adab hari ini sudah dinilai" : "Ibadah & adab hari ini belum dinilai", ket: m ? "Lihat ringkasannya di menu Ananda" : "Wali asrama menilai setiap sore/malam" }); }
   return html`<section class="wl-card"><header class="wl-h"><div><small>Kabar hari ini</small><b>${hariIni()}</b></div><span class="wl-dot"></span></header>
     <div class="wl-kabar">${baris.map(b => html`<div class="wl-k"><span class=${"wl-ic " + b.warna}><${Icon} n=${b.ic} s=${18} /></span><span class="wl-kt"><b>${b.judul}</b>${b.ket ? html`<small>${b.ket}</small>` : null}</span></div>`)}</div></section>`;
 }
 
 // ---------- ANANDA HARI INI (v5.28): kondisi, halaqah, setoran, kelas, ibadah — sekali lihat ----------
 export function AnandaHariIni({ s }) {
-  const tgl = L.today(), hq = L.halaqahSantri(s), sesi = L.adaHalaqah(tgl) ? L.sesiHari(tgl) : [], nm = namaS(s);
+  const tgl = L.today(), hq = L.halaqahSantri(s), sesi = L.adaHalaqah(tgl, L.pondokOfSantri(s)) ? L.sesiHari(tgl, L.pondokOfSantri(s)) : [], nm = namaS(s);
   const iz = L.izinAktif(s.id)[0];
   const stH = sesi.map(se => { const d = hq ? get("absenHalaqah", L.halaqahKey(hq.id, tgl, se)) : null; return [se, d && d.status ? d.status[s.id] : null]; });
   const kls = L.hariAktif(tgl, "kbm") ? L.jadwalHari(tgl).filter(j => j.kelas === s.kelas) : [];
@@ -88,8 +88,8 @@ export function AnandaHariIni({ s }) {
   const kelas = !kls.length ? { w: "mut", n: "Libur", k: "Tidak ada KBM" } : !isiK ? { w: "mut", n: "Belum", k: `${kls.length} jam pelajaran hari ini` }
     : { w: hadirK === isiK ? "hijau" : stK.includes("A") ? "merah" : "emas", n: `${hadirK}/${kls.length}`, k: `jam pelajaran dihadiri${isiK < kls.length ? ` · ${kls.length - isiK} belum diabsen` : ""}` };
   // 5) ibadah & adab
-  const m = L.hariAktif(tgl, "asrama") ? get("mutabaah", L.mutKey(s.id, tgl)) : null;
-  const ibadah = !L.hariAktif(tgl, "asrama") ? { w: "mut", n: "Libur", k: "Tidak dinilai hari ini" } : m ? { w: "hijau", n: "Dinilai", k: "Lihat rincian di Ananda" } : { w: "mut", n: "Belum", k: "Dinilai sore/malam" };
+  const m = L.hariAktif(tgl, "asrama", L.pondokOfSantri(s)) ? get("mutabaah", L.mutKey(s.id, tgl)) : null;
+  const ibadah = !L.hariAktif(tgl, "asrama", L.pondokOfSantri(s)) ? { w: "mut", n: "Libur", k: "Tidak dinilai hari ini" } : m ? { w: "hijau", n: "Dinilai", k: "Lihat rincian di Ananda" } : { w: "mut", n: "Belum", k: "Dinilai sore/malam" };
   const Kotak = ({ ic, lab, x, go }) => html`<button type="button" class=${"aht-k " + x.w} onClick=${go}><span class="aht-ic"><${Icon} n=${ic} s=${17} /></span><small>${lab}</small><b>${x.n}</b><em>${x.k}</em></button>`;
   return html`<section class="aht" aria-label="Ananda hari ini">
     <header class="aht-h"><b>${nm} hari ini</b><small>${hariIni()}</small></header>

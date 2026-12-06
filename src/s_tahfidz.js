@@ -8,6 +8,7 @@ import { AbsenSelesai } from "./common.js";
 import { me, StatusPill } from "./common.js";
 
 const myHalaqah = () => L.halaqahOf(me().id);
+const pH = () => L.pondokHalaqah(myHalaqah()) || undefined; // v5.86: libur khusus pondok halaqah ini
 
 export function Tahfidz() {
   useApp();
@@ -27,10 +28,10 @@ export function Tahfidz() {
         <${Stat} label="Ziyadah" value=${`${zDone}/${hafal.length}`} />
         <${Stat} label="Murojaah" value=${`${mDone}/${list.length}`} />
         <${Stat} label="Siap tasmi'" value=${siap} /></div>
-        <div class="minis mt8">${L.adaHalaqah() ? L.sesiHari().map(x => html`<${Pill} t=${(sudah(x) ? "✓ " : "") + "Absen " + x} tone=${sudah(x) ? "green" : "muted"} />`) : html`<${Pill} t="Ahad · tidak ada halaqah" tone="muted" />`}${L.khususManzil() ? html`<${Pill} t="Sabtu: Shubuh, khusus manzil" tone="gold" />` : null}</div></${Card}>
+        <div class="minis mt8">${L.adaHalaqah(L.today(), pH()) ? L.sesiHari(L.today(), pH()).map(x => html`<${Pill} t=${(sudah(x) ? "✓ " : "") + "Absen " + x} tone=${sudah(x) ? "green" : "muted"} />`) : html`<${Pill} t=${L.parseYmd(tgl).getDay() === 0 ? "Ahad · tidak ada halaqah" : "Halaqah libur hari ini"} tone="muted" />`}${L.khususManzil() ? html`<${Pill} t="Sabtu: Shubuh, khusus manzil" tone="gold" />` : null}</div></${Card}>
       <${Card} title="Menu Tahfidz"><div class="tiles">
         <${Tile} icon="checksq" label="Absen Halaqah" color="emerald" onClick=${() => nav.go("absenHalaqah", { sesi: L.sesiNow() })} />
-        <${Tile} icon="bookopen" label="Ziyadah" color="blue" badge=${(!L.khususManzil() && L.adaHalaqah() && belum.length) || null} onClick=${() => nav.go("setorList", { jenis: "ziyadah" })} />
+        <${Tile} icon="bookopen" label="Ziyadah" color="blue" badge=${(!L.khususManzil() && L.adaHalaqah(L.today(), pH()) && belum.length) || null} onClick=${() => nav.go("setorList", { jenis: "ziyadah" })} />
         <${Tile} icon="repeat" label="Murojaah" color="teal" onClick=${() => nav.go("setorList", { jenis: "murojaah" })} />
         ${tahsin.length ? html`<${Tile} icon="iqro" label="Tahsin (Iqro')" color="emerald" badge=${tBelum || null} onClick=${() => nav.go("tahsinList")} />` : null}
         <${Tile} icon="layers" label="Manzil" color="indigo" badge=${manzil || null} onClick=${() => nav.go("manzilList")} />
@@ -40,7 +41,7 @@ export function Tahfidz() {
         <${Tile} icon="briefcase" label="Izin Guru" color="slate" onClick=${() => nav.go("izinGuru")} />
         <${Tile} icon="edit" label="Riwayat & Koreksi" color="coral" onClick=${() => nav.go("riwayatModul", { modul: "tahfidz" })} />
 </div></${Card}>
-      ${L.khususManzil() ? html`<${Card} title="Sabtu · khusus manzil"><p class="small" style="margin:0 0 10px">Hari Sabtu halaqah hanya Shubuh dan khusus setoran manzil. Tidak ada ziyadah dan murojaah.</p><${Btn} icon="layers" onClick=${() => nav.go("manzilList")}>Buka Manzil</${Btn}></${Card}>` : !L.adaHalaqah() ? null : html`<${Card} title=${`Belum setor ziyadah · ${belum.length}`} right=${belum.length > 4 ? html`<button class="link" onClick=${() => nav.go("setorList", { jenis: "ziyadah" })}>Lihat semua</button>` : null}>
+      ${L.khususManzil() ? html`<${Card} title="Sabtu · khusus manzil"><p class="small" style="margin:0 0 10px">Hari Sabtu halaqah hanya Shubuh dan khusus setoran manzil. Tidak ada ziyadah dan murojaah.</p><${Btn} icon="layers" onClick=${() => nav.go("manzilList")}>Buka Manzil</${Btn}></${Card}>` : !L.adaHalaqah(L.today(), pH()) ? null : html`<${Card} title=${`Belum setor ziyadah · ${belum.length}`} right=${belum.length > 4 ? html`<button class="link" onClick=${() => nav.go("setorList", { jenis: "ziyadah" })}>Lihat semua</button>` : null}>
         ${belum.length ? html`<div class="list">${belum.slice(0, 4).map(s => { const h = L.hafalan(s), k = L.kunci(s);
           return html`<${Row} name=${s.nama} sub=${L.posLabel(h.aktif, h.baris)} right=${k.kunci ? html`<${Pill} t="Terkunci" tone="gold" />` : html`<${Pill} t="Input" tone="green" />`} onClick=${() => nav.go("ziyadah", { sid: s.id })} />`; })}</div>`
           : html`<${Empty} t="Alhamdulillah, semua santri sudah setor ziyadah hari ini." icon="check" />`}
@@ -49,11 +50,11 @@ export function Tahfidz() {
 
 export function AbsenHalaqah({ sesi: s0, tgl: t0, ubah }) {
   useApp();
-  const tgl = t0 || L.today(), ss = L.sesiHari(tgl);
+  const tgl = t0 || L.today(), ss = L.sesiHari(tgl, pH());
   const [sesi, setSesi] = useState(ss.includes(s0) ? s0 : ss.includes(L.sesiNow()) ? L.sesiNow() : ss[0]);
   const a = myHalaqah();
   if (!ss.length) return html`<${SubHeader} title="Absen Halaqah" sub=${`${me().pendek} · ${L.fmtTgl(tgl)}`} />
-    <div class="wrap"><${Card}><${Empty} t="Hari Ahad tidak ada halaqah. Halaqah berjalan Senin–Sabtu (Sabtu hanya Shubuh)." icon="calendar" /></${Card}></div>`;
+    <div class="wrap"><${Card}><${Empty} t=${L.parseYmd(tgl).getDay() === 0 ? "Hari Ahad tidak ada halaqah. Halaqah berjalan Senin–Sabtu (Sabtu hanya Shubuh)." : `Halaqah libur hari ini${(L.liburPada(tgl, pH())[0] || {}).nama ? ` (${L.liburPada(tgl, pH())[0].nama})` : ""}.`} icon="calendar" /></${Card}></div>`;
   const isi = x => !!get("absenHalaqah", L.halaqahKey(a.id, tgl, x));
   return html`<${SubHeader} title=${ubah ? "Koreksi Absen Halaqah" : "Absen Halaqah"} sub=${`${me().pendek} · ${L.fmtTgl(tgl)}${ss.length === 1 ? " · Sabtu hanya Shubuh" : ""}`}>
     ${ss.length > 1 ? html`<${Seg} items=${ss.map(x => [x, (isi(x) ? "✓ " : "") + x])} value=${sesi} onChange=${setSesi} />` : null}</${SubHeader}>
@@ -81,14 +82,14 @@ function AbsenList({ sesi, a, tgl, ubah }) {
 function TidakAdaSetor({ title, tgl }) {
   const sabtu = L.khususManzil(tgl);
   return html`<${SubHeader} title=${title} sub=${L.fmtTgl(tgl)} />
-    <div class="wrap"><${Card}><${Empty} t=${sabtu ? `Hari Sabtu tidak ada ${title.toLowerCase()}. Halaqah Sabtu hanya Shubuh dan khusus setoran manzil.` : `Hari Ahad libur halaqah, tidak ada ${title.toLowerCase()}.`} icon="calendar" />
+    <div class="wrap"><${Card}><${Empty} t=${sabtu ? `Hari Sabtu tidak ada ${title.toLowerCase()}. Halaqah Sabtu hanya Shubuh dan khusus setoran manzil.` : L.parseYmd(tgl).getDay() === 0 ? `Hari Ahad libur halaqah, tidak ada ${title.toLowerCase()}.` : `Halaqah libur hari ini${(L.liburPada(tgl, pH())[0] || {}).nama ? ` (${L.liburPada(tgl, pH())[0].nama})` : ""}, tidak ada ${title.toLowerCase()}.`} icon="calendar" />
       ${sabtu ? html`<${Btn} icon="layers" onClick=${() => nav.go("manzilList")}>Buka Manzil</${Btn}>` : null}</${Card}></div>`;
 }
 export function SetorList({ jenis }) {
   useApp();
   const a = myHalaqah(), list = L.santriHalaqah(a.id), tgl = L.today();
   const title = jenis === "ziyadah" ? "Ziyadah" : "Murojaah";
-  if (L.khususManzil(tgl) || !L.adaHalaqah()) return html`<${TidakAdaSetor} title=${title} tgl=${tgl} />`;
+  if (L.khususManzil(tgl) || !L.adaHalaqah(L.today(), pH())) return html`<${TidakAdaSetor} title=${title} tgl=${tgl} />`;
   // santri yang sudah setor (lulus) hari ini pindah ke bagian "Sudah setor" dan tidak bisa diinput ulang; koreksi lewat Riwayat
   // santri Iqro' yang sudah punya hafalan (pernah setor / ada data awal) ikut daftar ziyadah biasa; yang belum, tampil di kartu Iqro'
   const punyaHafalan = s => L.hafalan(s).jumlah > 0 || all("setoran").some(r => r.santri === s.id && r.jenis === "ziyadah");
@@ -120,7 +121,7 @@ export function Ziyadah({ sid, edit }) {
   useApp();
   const [kor, setKor] = useState(null);
   const ed = edit ? get("setoran", edit) : null;
-  if (!ed && (L.khususManzil() || !L.adaHalaqah())) return html`<${TidakAdaSetor} title="Ziyadah" tgl=${L.today()} />`;
+  if (!ed && (L.khususManzil() || !L.adaHalaqah(L.today(), pH()))) return html`<${TidakAdaSetor} title="Ziyadah" tgl=${L.today()} />`;
   const s = L.santriById(sid), h = L.hafalan(s, ed && ed.id), k = ed ? { kunci: false } : L.kunci(s);
   const sisa = h.total - h.baris;
   const [baris, setBaris] = useState(ed ? ed.baris : ""); const [salah, setSalah] = useState(ed ? ed.salah : 0);
@@ -166,7 +167,7 @@ export function Murojaah({ sid, edit }) {
   useApp();
   const [kor, setKor] = useState(null);
   const ed = edit ? get("setoran", edit) : null;
-  if (!ed && (L.khususManzil() || !L.adaHalaqah())) return html`<${TidakAdaSetor} title="Murojaah" tgl=${L.today()} />`;
+  if (!ed && (L.khususManzil() || !L.adaHalaqah(L.today(), pH()))) return html`<${TidakAdaSetor} title="Murojaah" tgl=${L.today()} />`;
   const s = L.santriById(sid), h = L.hafalan(s);
   const opsi = [...h.selesai, ...(h.baris > 0 ? [h.aktif] : [])];
   const [juz, setJuz] = useState(ed ? ed.juz : opsi[0] || h.aktif); const [dari, setDari] = useState(ed ? ed.halDari : 1); const [sampai, setSampai] = useState(ed ? ed.halSampai : 5); const [salah, setSalah] = useState(ed ? ed.salah : 0);

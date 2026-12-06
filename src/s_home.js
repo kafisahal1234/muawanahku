@@ -139,7 +139,7 @@ function tilesFor(st) {
   if (r.includes("musyrif") && a) {
     const ids = new Set(L.santriAsrama(a.id).map(s => s.id));
     // Mutaba'ah & Ceklis Musyrif ada di dalam Asrama Saya; lencana = tugas ceklis yang belum + izin aktif
-    const kh = KH.hasilKhidmah(st.id, L.today()), sisaCeklis = L.hariAktif(L.today(), "mutabaah") && kh.pct < 100 ? kh.units.length - kh.selesai.size : 0;
+    const kh = KH.hasilKhidmah(st.id, L.today()), sisaCeklis = L.hariAktif(L.today(), "mutabaah", a.pondok) && kh.pct < 100 ? kh.units.length - kh.selesai.size : 0;
     add("home", "Asrama Saya", "coral", () => nav.go("asramaSaya"), (sisaCeklis + (!r.includes("wadir_kesantrian") ? L.izinAktif().filter(i => ids.has(i.santri)).length : 0)) || null);
     add("award", "Rapor", "gold", () => nav.go("raporList"));
   }
@@ -254,13 +254,21 @@ function InfoMilad() {
   return html`<div class="info-libur info-milad">${o.slice(0, 4).map(([k, n, ket]) => html`<div class="il-row"><span class="il-ic"><${Icon} n="heart" s=${17} /></span><span class="il-t"><small>${k} · ${ket}</small><b>🎉 ${n}</b></span></div>`)}
     ${o.length > 4 ? html`<small class="im-lagi">dan ${o.length - 4} lainnya</small>` : null}</div>`;
 }
+// v5.86: libur khusus satu pondok hanya tampil untuk akun pondok itu (wali: pondok ananda; staf: pondok tempat bertugas;
+// Admin/Mudir umum/Yayasan/staf tanpa pondok: semua). Label "Pondok 21" bila liburnya khusus.
+function pondokSaya() {
+  if (nav.user && nav.user.kind === "wali") { const s = L.santriById(nav.user.id); return s ? [L.pondokOfSantri(s)] : ["29", "21"]; }
+  const st = me(), r = (st && st.roles) || [], umum = r.includes("admin") || r.includes("yayasan") || (r.includes("mudir") && !st.mudirPondok) || r.some(x => ["wadir_tahfidz", "wadir_kurikulum"].includes(x));
+  const p = umum ? [] : L.pondokStaff(st); return p.length ? p : ["29", "21"];
+}
 function InfoLibur() {
   const T = L.today(), B = L.addDays(T, 1), teks = l => (l.jenis === "atur" ? L.teksLiburSebagian(l) : l.jenis === "kbm" ? "KBM mapel libur" : l.jenis === "nasional" || l.jenis === "cuti" ? "Libur nasional" : "Semua kegiatan libur");
+  const ps = pondokSaya(), saring = d => L.liburPada(d, "*").filter(l => !l.pondok || ps.includes(l.pondok));
   // libur yang sama (rentang beberapa hari) cukup satu baris: "Hari ini & besok"
-  const hi = L.liburPada(T), be = L.liburPada(B), kunci = l => l.id || (l.nama + "|" + teks(l)), kHi = new Set(hi.map(kunci));
+  const hi = saring(T), be = saring(B), kunci = l => l.id || (l.nama + "|" + teks(l)), kHi = new Set(hi.map(kunci));
   const baris = [...hi.map(l => [be.some(b => kunci(b) === kunci(l)) ? "Hari ini & besok" : "Hari ini", l]), ...be.filter(l => !kHi.has(kunci(l))).map(l => ["Besok", l])];
   if (!baris.length) return null;
-  return html`<div class="info-libur">${baris.slice(0, 3).map(([k, l]) => html`<div class="il-row"><span class="il-ic"><${Icon} n="calendar" s=${17} /></span><span class="il-t"><small>${k} · ${l.nama}</small><b>${teks(l)}</b></span></div>`)}</div>`;
+  return html`<div class="info-libur">${baris.slice(0, 3).map(([k, l]) => html`<div class="il-row"><span class="il-ic"><${Icon} n="calendar" s=${17} /></span><span class="il-t"><small>${k}${l.pondok ? ` · Pondok ${l.pondok}` : ""} · ${l.nama}</small><b>${teks(l)}</b></span></div>`)}</div>`;
 }
 // ---------- menu Beranda (v5.24): 8 menu pilihan pengguna dengan urutan yang ia atur sendiri (tidak berubah otomatis) ----------
 // Semua menu lain dibuka lewat tombol "Atur" (layar Semua Menu). Disimpan di HP per akun.
@@ -451,11 +459,13 @@ function KartuHafalan({ h, c, t }) {
 }
 // v5.27: Beranda wali — satu kartu hafalan putih yang menyatu dengan kepala hijau (tanggal di dalam kartu),
 // pintasan bulat, pita waktu sholat ringkas, lalu kabar hari ini & bulan ini. Kabar Pondok & Story pindah ke tab Kabar.
-function KartuHafalanWali({ s, h, c, t, tanpaTgl }) {
+function KartuHafalanWali({ s, h, c, t, tanpaTgl, diam }) {
   if (t && !t.quran && h.jumlah === 0) return html`<${KartuTahsinUtama} h=${h} c=${c} t=${t} />`;
   const T = L.today(), hj = L.fmtHijriah(T), R = 44, K = 2 * Math.PI * R, persen = Math.min(1, h.jumlah / 30), hal = Math.floor(h.baris / 15);
   const halTotal = Math.max(1, Math.round(h.total / 15)), pAktif = h.khatam ? 100 : Math.min(100, Math.round((h.baris / h.total) * 100)), pTarget = Math.min(100, Math.round((c.pct || 0)));
-  return html`<button type="button" class="khw" onClick=${() => nav.setTab("hafalan")} aria-label="Buka rincian hafalan ananda">
+  // v5.86: kartu ini tampil di tab Hafalan (diam = tidak bisa diketuk)
+  const Tag = diam ? "div" : "button", aksi = diam ? {} : { type: "button", onClick: () => nav.setTab("hafalan"), "aria-label": "Buka rincian hafalan ananda" };
+  return html`<${Tag} class="khw" ...${aksi}>
     ${tanpaTgl ? null : html`<span class="ks-tgl"><b>${L.fmtMasehi(T)}</b>${hj ? html`<em>${hj}</em>` : null}</span><span class="ks-garis"></span>`}
     <span class="khw-atas">
       <span class="khw-ring" aria-hidden="true"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r=${R} class="khw-trk" /><circle cx="50" cy="50" r=${R} class="khw-val" stroke-dasharray=${`${K * persen} ${K}`} transform="rotate(-90 50 50)" /></svg><b>${angka(h.jumlah)}</b><small>/30 juz</small></span>
@@ -465,7 +475,7 @@ function KartuHafalanWali({ s, h, c, t, tanpaTgl }) {
     ${h.khatam ? null : html`<span class="khw-bar"><span><small>Juz ${h.aktif}</small><b>${hal}/${halTotal} hal.</b></span><i><u style=${`transform:scaleX(${pAktif / 100})`}></u></i></span>`}
     <span class="khw-bar emas"><span><small>Target semester</small><b>${angka(c.juz || 0)}/${c.target || 2} juz</b></span><i><u style=${`transform:scaleX(${pTarget / 100})`}></u></i></span>
     ${t ? html`<span class="khw-tahsin">Tahsin: <b>${t.quran ? (t.ket || "Al-Qur'an") : t.jilid ? `Iqro' ${t.jilid} · hal. ${t.hal || 0}` : "belum diatur"}</b></span>` : null}
-  </button>`;
+  </${Tag}>`;
 }
 function PitaSholat() {
   const [, setT] = useState(0);
@@ -481,13 +491,12 @@ export function WaliBeranda() {
   const s = L.santriById(nav.user.id), a = L.asramaAman(s.asrama), h = L.hafalan(s), c = L.capaianJuz(s);
   // v5.28: waktu sholat jadi kartu utama (menyatu dengan kepala hijau), lalu "Ananda hari ini", kartu hafalan, bulan ini.
   // Laporan berkala tidak ditampilkan untuk wali (keputusan pengguna); wali melihat rekap di Ananda.
-  return html`<${HomeTop} tglDiKartu=${true} nama=${"Ayah/Bunda " + (s.panggilan || s.nama.split(" ")[0])} bell=${(mulaiKotak(), kotakBelum() || newPeng())} foto=${fotoUser(nav.user)}>
+  return html`<${HomeTop} tglDiKartu=${true} nama=${s.panggilan || s.nama.split(" ")[0]} bell=${(mulaiKotak(), kotakBelum() || newPeng())} foto=${fotoUser(nav.user)}>
       <${KartuSholat} /></${HomeTop}>
     <div class="wrap wl-wrap">
       <div class="pintas" role="group" aria-label="Pintasan">${PINTAS_WALI().map(([ic, lb, w, go]) => html`<button type="button" class="pintas-b" onClick=${go}><span class="pintas-ic" style=${`background:${WARNA[w][2]}`}><${Ikon} n=${ic} warna=${w} s=${30} /></span><span>${lb}</span></button>`)}</div>
       <${InfoLibur} />
       <${WL.AnandaHariIni} s=${s} />
-      <div class="khw-luar"><${KartuHafalanWali} s=${s} h=${h} c=${c} t=${L.tahsinStatus(s)} tanpaTgl=${true} /></div>
       <${AjakNotif} />
       <${WL.BulanIni} s=${s} />
       ${aiAda() ? html`<button type="button" class="wl-peng lap-wl ai-wl" onClick=${() => nav.go("asisten")}><span class="wl-ic"><${Icon} n="sparkle" s=${18} /></span><span class="wl-kt"><small>Tanya perkembangan ananda kapan saja</small><b>Asisten AI</b></span><${Icon} n="right" s=${18} c="#9AB0A5" /></button>` : null}
@@ -497,7 +506,9 @@ export function WaliBeranda() {
 export function WaliHafalan() {
   useApp(); const s = L.santriById(nav.user.id);
   return html`<div class="sub-h bigt"><div class="sub-row">${nav.top ? html`<button class="back" aria-label="Kembali" onClick=${() => nav.back()}><${Icon} n="left" s=${24} /></button>` : null}<div class="sub-t"><h1>Hafalan Ananda</h1><p>${s.nama}</p></div></div></div>
-    <div class="wrap wl-wrap">${L.tahsinStatus(s) ? html`<${TahsinCard} s=${s} />` : null}<${WL.PetaJuz} s=${s} /><${WL.LinimasaSetoran} s=${s} /></div>`;
+    <div class="wrap wl-wrap">${(() => { const t = L.tahsinStatus(s), h = L.hafalan(s);
+      // v5.86 (keputusan pengguna): kartu hafalan pindah dari Beranda ke sini, menggantikan Peta Hafalan
+      return html`${t && !t.quran && h.jumlah === 0 ? null : html`<div class="khw-luar khw-tab"><${KartuHafalanWali} s=${s} h=${h} c=${L.capaianJuz(s)} t=${null} tanpaTgl=${true} diam=${true} /></div>`}${t ? html`<${TahsinCard} s=${s} />` : null}`; })()}<${WL.LinimasaSetoran} s=${s} /></div>`;
 }
 export function WaliAnanda() {
   useApp(); const s = L.santriById(nav.user.id);

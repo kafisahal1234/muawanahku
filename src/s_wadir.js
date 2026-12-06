@@ -90,9 +90,9 @@ export function KinerjaTahfidz() {
   return html`<${SubHeader} title="Kinerja Guru Tahfidz" sub=${`${L.HALAQAH.length} halaqah · absen per sesi`} />
     <div class="wrap rp-wrap">
       ${L.adaHalaqah(tgl) ? html`<${Card} title="Hari ini" right=${html`<small>${L.fmtShort(tgl)}</small>`}><div class="list">
-        ${L.HALAQAH.map(h => { const g = L.staffAman(h.guru), ss = L.sesiHari(tgl).map(s => !!get("absenHalaqah", L.halaqahKey(h.id, tgl, s))), set = all("setoran").filter(r => r.tanggal === tgl && L.santriHalaqah(h.id).some(s => s.id === r.santri)).length;
+        ${L.HALAQAH.map(h => { const g = L.staffAman(h.guru), ss = L.sesiAktif(tgl, L.pondokHalaqah(h) || undefined).map(s => !!get("absenHalaqah", L.halaqahKey(h.id, tgl, s))), set = all("setoran").filter(r => r.tanggal === tgl && L.santriHalaqah(h.id).some(s => s.id === r.santri)).length;
           return html`<div class="row"><span class="av">${L.initials(String(g.pendek || g.nama).replace(/^Ust(dzh)?\.\s*/, ""))}</span><span class="row-t"><b>${h.nama}</b><small>${g.nama} · ${set} setoran hari ini</small>
-            <span style="display:flex;gap:4px;margin-top:6px;flex-wrap:wrap">${L.sesiHari(tgl).map((s, i) => html`<${Pill} t=${(ss[i] ? "✓ " : "") + s} tone=${ss[i] ? "green" : "muted"} />`)}</span></span></div>`; })}</div></${Card}>` : null}
+            <span style="display:flex;gap:4px;margin-top:6px;flex-wrap:wrap">${L.sesiAktif(tgl, L.pondokHalaqah(h) || undefined).map((s, i) => html`<${Pill} t=${(ss[i] ? "✓ " : "") + s} tone=${ss[i] ? "green" : "muted"} />`)}</span></span></div>`; })}</div></${Card}>` : null}
       ${p.bar}
       <${Evaluasi} judulLuar=${false} ev=${denganLalu(x => evKinerja(guru, x, { judul: "Kinerja guru halaqah" }), p.jenis, p.rg)} /></div>`;
 }

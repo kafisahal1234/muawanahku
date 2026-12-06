@@ -138,7 +138,7 @@ const ALAT = {
     let ss = wali() ? [L.santriById(nav.user.id)] : a.santri ? cariSantriNama(a.santri) : lingkupSantri(a); ss = ss.slice(0, 40);
     const jenis = a.jenis || "halaqah", hari = L.hariRentang(rh.dari, rh.sampai);
     if (jenis === "kelas") return { periode: labelRg(rg), absen: ss.map(s => ({ santri: s.nama, kelas: s.kelas, catatan: hari.flatMap(t => L.jadwalHari(t).filter(j => j.kelas === s.kelas).map(j => { const d = get("absenKelas", L.absenKelasKey(j.id, t)); const v = d && d.status && d.status[s.id]; return v && v !== "H" ? `${t} ${(L.mapelById(j.mapel) || {}).nama}: ${v}` : null; })).filter(Boolean) })), kode: "S=sakit, I=izin, A=alpa (hanya yang tidak hadir ditampilkan)" };
-    return { periode: labelRg(rg), absen: ss.map(s => ({ santri: s.nama, halaqah: L.namaHalaqah(s), catatan: hari.flatMap(t => L.sesiHari(t).map(se => { const d = get("absenHalaqah", L.halaqahKey(s.halaqah, t, se)); const v = d && d.status ? d.status[s.id] : null; return d ? (v && v !== "H" ? `${t} ${se}: ${v}` : null) : `${t} ${se}: belum diabsen guru`; })).filter(Boolean) })), kode: "S=sakit, I=izin, A=alpa (hanya sesi tidak hadir / belum diabsen yang ditampilkan)" };
+    return { periode: labelRg(rg), absen: ss.map(s => ({ santri: s.nama, halaqah: L.namaHalaqah(s), catatan: hari.flatMap(t => L.sesiAktif(t, L.pondokOfSantri(s)).map(se => { const d = get("absenHalaqah", L.halaqahKey(s.halaqah, t, se)); const v = d && d.status ? d.status[s.id] : null; return d ? (v && v !== "H" ? `${t} ${se}: ${v}` : null) : `${t} ${se}: belum diabsen guru`; })).filter(Boolean) })), kode: "S=sakit, I=izin, A=alpa (hanya sesi tidak hadir / belum diabsen yang ditampilkan)" };
   },
   data_guru(a) {
     if (wali()) return { galat: "Tidak tersedia untuk akun wali." };

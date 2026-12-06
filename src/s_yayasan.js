@@ -60,7 +60,7 @@ export function angkaSdm(p, jenis) {
   const st = L.staffAktif().filter(x => x.id !== "admin" && L.pondokStaff(x).includes(p));
   const hit = r => st.filter(x => (x.roles || []).includes(r)).length;
   const HQ = L.HALAQAH.filter(h => h.pondok === p); let harus = 0, ada = 0;
-  L.hariAktifDalam(rg, "halaqah").forEach(t => { const ses = L.sesiHari(t); HQ.forEach(h => ses.forEach(se => { harus++; if (get("absenHalaqah", L.halaqahKey(h.id, t, se))) ada++; })); });
+  L.hariAktifDalam(rg, "halaqah").forEach(t => { HQ.forEach(h => L.sesiAktif(t, L.pondokHalaqah(h) || undefined).forEach(se => { harus++; if (get("absenHalaqah", L.halaqahKey(h.id, t, se))) ada++; })); });
   const ids = new Set(st.map(x => x.id));
   return { total: st.length, musyrif: hit("musyrif"), halaqah: hit("guru_tahfidz"), mapel: st.filter(x => (x.ajar || []).length).length,
     absenHalaqah: pct(ada, harus), izinGuru: all("izinGuru").filter(i => dalam(i.tanggal) && ids.has(i.guru)).length };
