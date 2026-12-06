@@ -2,20 +2,21 @@
 // Tasmi' (tosca), Selesai Juz (emas-hijau), Milad, dan Informasi/Pengingat (hijau tua) — semua berlatar gedung pondok.
 // Poster yang tampil di layar juga bisa disimpan / dibagikan sebagai gambar PNG (posterPNG).
 import { html } from "./ui.js";
-import { ASET, FONT_CSS } from "./poster_aset.js";
+import { asetSiap, muatAset, useAset } from "./aset_luar.js";
+// v5.96: gambar, huruf & kalimat Arab poster (±290 KB) dimuat saat poster pertama kali tampil (dist/aset/poster.json)
+const PA = () => asetSiap("poster") || { ASET: {}, FONT_CSS: "", ARAB: {} };
 
 let fontPasang = false;
-export function pasangFontPoster() { if (fontPasang || typeof document === "undefined") return; const s = document.createElement("style"); s.textContent = FONT_CSS; document.head.appendChild(s); fontPasang = true; }
+export function pasangFontPoster() { if (fontPasang || typeof document === "undefined" || !asetSiap("poster")) return; const s = document.createElement("style"); s.textContent = PA().FONT_CSS; document.head.appendChild(s); fontPasang = true; }
 
 const W = 1080, H = 1350, C = W / 2;
-import { ARAB } from "./poster_arab.js";
 import { IKON_IG, IKON_TIKTOK } from "./ikon_sosmed.js";
 // kalimat Arab digambar sebagai path (sudah tersambung benar di semua HP, termasuk iPhone)
-const ArabPath = ({ t, x, y, size, fill }) => { const a = ARAB[t]; if (!a) return html`<text x=${x} y=${y} text-anchor="middle" font-family=${AR} font-size=${size} fill=${fill}>${t}</text>`; const s = size / a.upm;
+const ArabPath = ({ t, x, y, size, fill }) => { const a = PA().ARAB[t]; if (!a) return html`<text x=${x} y=${y} text-anchor="middle" font-family=${AR} font-size=${size} fill=${fill}>${t}</text>`; const s = size / a.upm;
   return html`<path transform=${`translate(${(x - (a.w * s) / 2).toFixed(1)} ${y}) scale(${s.toFixed(5)})`} d=${a.d} fill=${fill} stroke=${fill} stroke-width=${Math.round(a.upm * 0.012)} stroke-linejoin="round" />`; };
 // gambar latar & logo memakai alamat blob (pendek) agar linimasa ringan; diganti kembali ke data URL saat ekspor PNG
 const BLOB = {};
-const aset = k => { if (BLOB[k]) return BLOB[k]; try { const [h, b] = ASET[k].split(","), bin = atob(b), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); BLOB[k] = URL.createObjectURL(new Blob([u], { type: h.slice(5).split(";")[0] })); } catch (e) { BLOB[k] = ASET[k]; } return BLOB[k]; };
+const aset = k => { if (BLOB[k]) return BLOB[k]; const ASET = PA().ASET; try { const [h, b] = ASET[k].split(","), bin = atob(b), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); BLOB[k] = URL.createObjectURL(new Blob([u], { type: h.slice(5).split(";")[0] })); } catch (e) { BLOB[k] = ASET[k]; } return BLOB[k]; };
 const AR = "'MQ Amiri', 'Amiri', 'Noto Naskh Arabic', serif", JUDUL = "'MQ Poppins', 'Poppins', 'Arial Black', sans-serif", NAMA = "'MQ Cinzel', 'Cinzel', Georgia, serif", ISI = "'MQ Sans', 'Plus Jakarta Sans', 'Inter', sans-serif";
 // pecah teks menjadi baris (perkiraan lebar dengan jumlah huruf)
 export function pecah(t, maks, baris = 9) {
@@ -153,6 +154,8 @@ function Info({ x, k }) {
 // ---------- komponen ----------
 const kunci = id => "p" + String(id).replace(/[^a-z0-9]/gi, "").slice(-24);
 export function PosterSvg({ x, cls = "" }) {
+  const A = useAset("poster");
+  if (!A || A.galat) return html`<svg class=${"poster-svg poster-muat " + cls} xmlns="http://www.w3.org/2000/svg" viewBox=${`0 0 ${W} ${H}`} role="img" aria-label=${"Poster: " + x.judul}><rect width=${W} height=${H} fill=${x.tipe === "tasmi" ? "#0f6b63" : x.tipe === "khatam" ? "#6d5a1e" : "#0B5D3B"} /></svg>`;
   pasangFontPoster();
   const k = kunci(x.id), J = x.tipe === "tasmi" ? Tasmi : x.tipe === "khatam" ? Khatam : x.tipe === "milad" ? Milad : Info;
   return html`<svg class=${"poster-svg " + cls} data-poster=${x.id} xmlns="http://www.w3.org/2000/svg" viewBox=${`0 0 ${W} ${H}`} role="img" aria-label=${"Poster: " + x.judul}><${J} x=${x} k=${k} /></svg>`;
@@ -161,6 +164,7 @@ export function PosterSvg({ x, cls = "" }) {
 export const posterJPG = id => posterPNG(id, "image/jpeg", 0.93);
 export async function posterPNG(id, jenis = "image/png", mutu) {
   const el = document.querySelector(`svg[data-poster="${CSS.escape(id)}"]`); if (!el) throw new Error("Poster belum tampil.");
+  const { ASET, FONT_CSS } = await muatAset("poster");
   let s = new XMLSerializer().serializeToString(el);
   Object.keys(BLOB).forEach(k => { if (BLOB[k] !== ASET[k]) s = s.split(BLOB[k]).join(ASET[k]); });
   s = s.replace(/^<svg([^>]*)>/, (m, a) => `<svg${a} width="${W}" height="${H}"><style>${FONT_CSS}</style>`);

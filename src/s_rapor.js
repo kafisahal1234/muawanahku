@@ -5,7 +5,8 @@ import { unduhWord, htmlKeDocx } from "./word.js";
 import { html, nav, useApp, Icon, Card, SubHeader, Btn, Field, Seg, Hint } from "./ui.js";
 import { get, put, toast } from "./store.js";
 import { DATA } from "./data.js";
-import { RP_BG } from "./rapor_assets.js";
+import { asetSiap } from "./aset_luar.js";
+import { TungguAset } from "./tunggu_aset.js";
 import * as L from "./logic.js";
 import { me } from "./common.js";
 import { useDownloads, unduh, esc } from "./s_system.js";
@@ -55,7 +56,7 @@ export function raporHTML(sid, periode) {
   const s = L.santriById(sid), a = L.asramaById(s.asrama), mus = L.staffById(a.musyrif), h = L.hafalan(s);
   const rgS = L.periodeRange("semester"), nt = (get("nilaiTahfidz", sid) || {})[periode] || {}, kh = L.kehadiranHalaqah(sid, rgS), mb = L.mutPerButir(sid, rgS);
   const cat = (get("raporCatatan", `${sid}_${periode}`) || {}).teks || "";
-  const head = `<img class="rp-head rp-bg" src="${RP_BG}" alt="">`, foot = "";
+  const head = `<img class="rp-head rp-bg" src="${asetSiap("rapor").RP_BG}" alt="">`, foot = "";
   // ---------- halaman 1: identitas & tahfidz ----------
   const idr = [["Nama Santri", s.nama, "Halaqah", (L.guruHalaqah(s) || mus).pendek], ["NIS", s.nis || "—", "Asrama", a.nama], ["Kelas", s.kelas, "Semester", periode === "mid" ? "Ganjil (Tengah Semester)" : "Ganjil"], ["Wali Asrama", mus.nama, "Tahun Pelajaran", "2026/2027"]];
   const ident = identTabel(idr);
@@ -124,7 +125,7 @@ export function raporMidHTML(sid) {
   const s = L.santriById(sid), a = L.asramaById(s.asrama), mus = L.staffById(a.musyrif), cp = L.capaianSemester(s), h = cp.h;
   const rgM = L.periodeRange("mid"), nt = (get("nilaiTahfidz", sid) || {}).mid || {}, kh = L.kehadiranHalaqah(sid, rgM), mp = L.mutPersen(sid, rgM);
   const cat = (get("raporCatatan", `${sid}_mid`) || {}).teks || "";
-  const head = `<img class="rp-head rp-bg" src="${RP_BG}" alt="">`, foot = "";
+  const head = `<img class="rp-head rp-bg" src="${asetSiap("rapor").RP_BG}" alt="">`, foot = "";
   const idr = [["Nama Santri", s.nama, "Halaqah", (L.guruHalaqah(s) || mus).pendek], ["NIS", s.nis || "—", "Asrama", a.nama], ["Kelas", s.kelas, "Semester", "Ganjil (Tengah Semester)"], ["Wali Asrama", mus.nama, "Tahun Pelajaran", "2026/2027"]];
   const ident = identTabel(idr);
   const uj = Object.values(nt).filter(x => x !== "" && x != null).map(Number), ujR = uj.length ? Math.round(uj.reduce((x, y) => x + y, 0) / uj.length) : null;
@@ -161,7 +162,9 @@ function useWidth() {
   return w;
 }
 
-export function RaporView({ sid }) {
+// v5.96: latar rapor (±150 KB) dimuat saat layar Rapor dibuka
+export const RaporView = p => html`<${TungguAset} n="rapor" judul="Rapor" Isi=${RaporIsi} p=${p} />`;
+function RaporIsi({ sid }) {
   useApp();
   const s = L.santriById(sid), a = L.asramaById(s.asrama), m = me();
   const [periode, setPeriode] = useState("smt"); const [zoom, setZoom] = useState(false);

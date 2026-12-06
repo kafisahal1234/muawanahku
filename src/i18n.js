@@ -1,7 +1,8 @@
 // Tema (terang/gelap) & bahasa (Indonesia/English/العربية) — disimpan di HP ini
-import { KAMUS as K1, HARI, BULAN } from "./kamus.js";
-import { KAMUS2 } from "./kamus2.js";
-const KAMUS = { ...KAMUS2, ...K1 };
+import { HARI, BULAN } from "./kamus.js";
+import { muatAset } from "./aset_luar.js";
+// v5.96: kamus (±290 KB) hanya dimuat bila bahasa bukan Indonesia
+let KAMUS = {};
 const LS = (k, d) => { try { return localStorage.getItem(k) || d; } catch (e) { return d; } };
 const akar = () => document.documentElement;
 
@@ -140,7 +141,8 @@ export function terapkanBahasa() {
   const b = bahasa(); try { akar().lang = b; akar().dir = "ltr"; /* tata letak tidak dibalik untuk bahasa Arab */ } catch (e) { }
   if (b === "id" || typeof MutationObserver === "undefined") return;
   const i = IX[b];
-  const mulai = () => {
+  const mulai = () => muatAset("kamus").then(d => { KAMUS = { ...d.KAMUS2, ...d.KAMUS }; jalan(); }, () => jalan());
+  const jalan = () => {
     prosesNode(document.body, i);
     new MutationObserver(ms => { for (const m of ms) { if (m.type === "childList") m.addedNodes.forEach(n => prosesNode(n, i)); else prosesNode(m.target, i); } })
       .observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATR });

@@ -8,7 +8,7 @@ import { S, all, get, put, del, toast, uid } from "./store.js";
 import * as L from "./logic.js";
 import { me, FotoAv, fotoUser, fotoSantri } from "./common.js";
 import { ymdWib } from "./waktu.js";
-import { APP_LOGO } from "./logo_app.js";
+import { APP_LOGO } from "./aset_url.js";
 import { PosterSvg, posterJPG } from "./poster.js";
 import { jadwalMenit, LOKASI_PONDOK } from "./sholat.js";
 import * as PS from "./pesan.js";

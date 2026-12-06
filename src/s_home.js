@@ -23,7 +23,7 @@ import { Ikon, WARNA, adaIkon } from "./ikon.js";
 import { SURAH } from "./quran_meta.js";
 import { pasangHuruf } from "./quran.js";
 import { LOGO } from "./data.js";
-import { APP_LOGO } from "./logo_app.js";
+import { APP_LOGO } from "./aset_url.js";
 import { HeroGeser } from "./beranda_geser.js";
 import { temaSaatIni, setTema, BAHASA, bahasa, setBahasa, UKURAN, ukuranSaatIni, setUkuran } from "./i18n.js";
 import { aiAda } from "./ai.js";

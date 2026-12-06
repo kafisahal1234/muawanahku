@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from "preact/hooks";
 import { unduhPdf, htmlKePdf } from "./pdf.js";
+import { TungguAset } from "./tunggu_aset.js";
 import { html, nav, useApp, Icon, Tile, Card, SubHeader, Stat, Row, Pill, Btn, Empty, Field, Seg, Section, Sheet, Confirm, SearchBox } from "./ui.js";
 import { all, get, put, toast, uid } from "./store.js";
 import { DATA } from "./data.js";
@@ -259,7 +260,9 @@ function useLebar() {
   useEffect(() => { const f = () => setW(Math.min(window.innerWidth || 390, 840)); window.addEventListener("resize", f); return () => window.removeEventListener("resize", f); }, []);
   return w;
 }
-export function SuratView({ jenis, id }) {
+// v5.96: kop surat (±110 KB) dimuat saat layar Surat dibuka
+export const SuratView = p => html`<${TungguAset} n="surat" judul="Surat" Isi=${SuratIsi} p=${p} />`;
+function SuratIsi({ jenis, id }) {
   useApp();
   const rec = jenis === "izin" ? get("izin", id) : get("bap", id), wali = nav.user && nav.user.kind === "wali";
   const w = useLebar(), ref = useRef(null), dlOk = useDownloads();

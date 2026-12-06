@@ -2583,3 +2583,8 @@ html{scroll-padding-top:var(--pin-h,0px)}
 .bnav.bnav-wa{contain:layout paint}
 /* v5.92 mode gelap: kotak ikon menu sedikit diredupkan agar tidak menyilaukan di latar gelap */
 html[data-tema=gelap] .tile-ic,html[data-tema=gelap] .pintas-ic{filter:brightness(.84) saturate(.92)}
+
+/* v5.96 layar yang menunggu data besar (rapor, surat): kerangka tenang tanpa animasi */
+.aset-kerangka{height:62vh;border-radius:16px;background:linear-gradient(#fff,#fff) padding-box;border:1px solid var(--line,#E3EAE5);opacity:.7}
+html[data-tema=gelap] .aset-kerangka{background:#16231c;border-color:#24352b}
+.poster-muat{display:block}
