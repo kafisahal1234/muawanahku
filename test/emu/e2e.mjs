@@ -23,7 +23,7 @@ await env.withSecurityRulesDisabled(async c => { const d = c.firestore();
 const MIME = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json", ".png": "image/png", ".webmanifest": "application/manifest+json", ".svg": "image/svg+xml", ".woff2": "font/woff2" };
 const srv = createServer((q, r) => { let p = decodeURIComponent(q.url.split("?")[0]); if (p.endsWith("/")) p += "index.html"; const f = join(DIST, p);
   if (!existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { "content-type": MIME[extname(f)] || "application/octet-stream" }); r.end(readFileSync(f)); }).listen(8080);
-const br = await chromium.launch({ args: ["--host-resolver-rules=MAP mq.uji 127.0.0.1"] });
+const br = await chromium.launch({ args: ["--host-resolver-rules=MAP mq.uji 127.0.0.1", "--unsafely-treat-insecure-origin-as-secure=http://mq.uji:8080"] });
 let gagal = 0; const cek = (nama, ok, info = "") => { console.log((ok ? "LULUS " : "GAGAL ") + nama + (info ? " — " + info : "")); if (!ok) gagal++; };
 async function buka(akun) {
   const ctx = await br.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" });
