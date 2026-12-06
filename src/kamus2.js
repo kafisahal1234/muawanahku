@@ -1,8 +1,5 @@
 // Kamus tambahan (v5.0): teks antarmuka hasil pindai kode. "Indonesia": ["English", "العربية" atau "" = tetap Indonesia]
 export const KAMUS2 = {
-"Memuat catatan lama…": ["Loading older records…", "جارٍ تحميل السجلات القديمة…"],
-"Catatan lama belum bisa dimuat. Periksa internet lalu coba lagi.": ["Older records could not be loaded. Check your internet and try again.", "تعذّر تحميل السجلات القديمة. تحقّق من الإنترنت ثم حاول مرة أخرى."],
-"Catatan lama perlu internet untuk dimuat.": ["Older records need internet to load.", "تحميل السجلات القديمة يحتاج إلى الإنترنت."],
 "Teks Arab (opsional)": ["Arabic text (optional)", "النص العربي (اختياري)"],
 "Judul / arti (opsional)": ["Title / meaning (optional)", "العنوان / المعنى (اختياري)"],
 "Tautan (opsional)": ["Link (optional)", "رابط (اختياري)"],
@@ -2832,8 +2829,8 @@ export const KAMUS2 = {
 "Permanent access code",
 "رمز دخول ثابت"
 ],
-"Kode akses tidak dikenal. Periksa nama panggilan dan tanggal lahir santri.": [
-"Unknown access code. Check the student's nickname and date of birth.",
+"Kode akses tidak dikenal. Periksa kembali kode dari wali asrama atau Admin pondok.": [
+"Unknown access code. Please check the code from the dorm supervisor or the school Admin.",
 ""
 ],
 "Kode wali belum terdaftar": [
@@ -3516,8 +3513,8 @@ export const KAMUS2 = {
 "Holiday name",
 "اسم العطلة"
 ],
-"Nama panggilan santri + tanggal lahir (tanggal, bulan, tahun). Contoh: fulan010112": [
-"Student's nickname + date of birth (day, month, year). Example: fulan010112",
+"Kode dari wali asrama atau Admin pondok. Contoh: fulan010112384": [
+"Code from the dorm supervisor or the school Admin. Example: fulan010112384",
 ""
 ],
 "Nama santri": [

@@ -5,7 +5,6 @@
   "type": "module",
   "scripts": {
     "test": "firebase emulators:exec --only firestore --project demo-mq \"node uji.mjs\"",
-    "hemat": "firebase emulators:exec --only firestore,auth --project muawanahku-15687 \"node hemat_emu.mjs\""
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^5.0.2",

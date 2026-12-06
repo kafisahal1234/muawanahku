@@ -2,6 +2,7 @@
 import { useState, useRef, useEffect } from "preact/hooks";
 import { html, nav, useApp, Icon, SubHeader, Card, Empty, Btn, Sheet, Field, Seg, Confirm } from "./ui.js";
 import { put, del, toast, uid } from "./store.js";
+import { unggahBerkas, hapusBerkas } from "./cloud.js";
 import * as L from "./logic.js";
 import { me } from "./common.js";
 import { SLIDE_BAWAAN, SlideView, slideDb, statusSlide, fotoSlide, MAKS_SLIDE, linkAman } from "./beranda_geser.js";
@@ -71,7 +72,7 @@ export function BerandaAtur() {
           <button type="button" class="icon-btn" aria-label="Ubah" onClick=${() => setForm({ ...s })}><${Icon} n="edit" s=${18} /></button></div>` : null}</${Card}>`; })}</div>
     </div>
     ${form ? html`<${FormSlide} f0=${form} sid=${sid} onClose=${() => setForm(null)} onHapus=${s => { setForm(null); setHapus(s); }} />` : null}
-    <${Confirm} open=${!!hapus} danger title="Hapus geseran?" text="Geseran ini hilang dari Beranda semua akun." yes="Hapus" onYes=${async () => { const s = hapus; setHapus(null); await del("slide", s.id); toast("Dihapus"); }} onNo=${() => setHapus(null)} />`;
+    <${Confirm} open=${!!hapus} danger title="Hapus geseran?" text="Geseran ini hilang dari Beranda semua akun." yes="Hapus" onYes=${async () => { const s = hapus; setHapus(null); await del("slide", s.id); hapusBerkas(s.foto); toast("Dihapus"); }} onNo=${() => setHapus(null)} />`;
 }
 const strip = s => { const { id, ...d } = s; return d; };
 
@@ -97,7 +98,11 @@ function FormSlide({ f0, sid, onClose, onHapus }) {
     if ((f.link || "").trim() && !linkAman(f.link)) return toast("Tautan harus diawali https://", "err");
     if (f.mulai && f.akhir && f.akhir < f.mulai) return toast("Tanggal akhir sebelum tanggal mulai.", "err");
     const d = { urut: f.urut || 1, tipe: f.tipe, kecil: (f.kecil || "").trim(), arab: (f.arab || "").trim(), link: (f.link || "").trim(), tombol: (f.tombol || "").trim(), judul: (f.judul || "").trim(), ket: (f.ket || "").trim(), foto: f.tipe === "polos" ? "" : f.foto, mode: f.mode === "potong" ? "potong" : "pas", mulai: f.mulai || "", akhir: f.akhir || "", aktif: !!f.aktif, oleh: sid, ts: Date.now() };
-    if (await put("slide", f.id || uid("sl"), d)) { toast(baru ? "Ditambahkan" : "Disimpan"); onClose(); }
+    setSibuk(true); const id = f.id || uid("sl");
+    // Blaze: gambar/video baru diunggah ke Storage (dokumen hanya memuat alamat); gagal → tetap data URL seperti dulu
+    if (L.blazeAktif() && d.foto && d.foto.startsWith("data:")) { const vid = d.tipe === "video", url = await unggahBerkas(`slide/${id}_${Date.now()}.${vid ? "mp4" : "jpg"}`, d.foto, vid ? "video/mp4" : "image/jpeg"); if (url) d.foto = url; }
+    const ok = await put("slide", id, d); setSibuk(false);
+    if (ok) { if (f0.foto && f0.foto !== d.foto) hapusBerkas(f0.foto); toast(baru ? "Ditambahkan" : "Disimpan"); onClose(); }
   };
   const ganti = k => { set("tipe", k); if (k === "polos" || (k === "video") !== (f.tipe === "video")) { set("foto", ""); setRasio(null); } };
   const inp = (k, label, ph, mx) => html`<${Field} label=${label}><input class="in" value=${f[k] || ""} placeholder=${ph} maxlength=${mx} onInput=${e => set(k, e.target.value)} /></${Field}>`;

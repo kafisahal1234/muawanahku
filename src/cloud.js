@@ -14,7 +14,10 @@ export const FIREBASE_CONFIG = { apiKey: "…", authDomain: "muawanahku.firebase
 */
 // Kunci situs reCAPTCHA v3 untuk App Check (kunci publik, aman ditaruh di kode). Kosong = App Check tidak dipakai.
 export const RECAPTCHA_SITE_KEY = "6Lf_niouAAAAAKFfLbbhqqlEmbb_8rvdO5eSYM4K";
-export const APPCHECK_TOKEN = "72009629-81FB-43D2-A284-B1A3E565E378";
+// Token debug App Check HANYA untuk uji di komputer sendiri (localhost). Jangan pernah dipakai di situs pondok:
+// repo ini publik, jadi token debug yang dipakai di produksi = siapa pun bisa melewati App Check.
+const LOKAL = typeof location !== "undefined" && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+export const APPCHECK_TOKEN = LOKAL ? (typeof localStorage !== "undefined" && localStorage.getItem("mq:appcheck-debug")) || "" : "";
 export const V = "13.4.0", imp = new Function("u", "return import(u)");
 let APP = null, FS = null, DB = null, AUTH = null;
 // ---- Sesi masuk (mk_sesi/{uid}) ----
@@ -51,17 +54,62 @@ export async function selaraskanKodeWali(peta) {
   for (const k of Object.keys(ada)) if (!(k in peta)) { await FS.deleteDoc(FS.doc(DB, "mk_kodeWali", k)); n++; }
   return n;
 }
+// v5.93 wali: id santri dibaca dari dokumen kode akses sendiri (aturan hanya membuka dokumen kode sesi ini)
+export async function santriDariKode(k) {
+  if (!DB || !k) return "";
+  const x = await batasWaktu(FS.getDoc(FS.doc(DB, "mk_kodeWali", k)), 8000, "timeout");
+  return x && x.exists() ? String((x.data() || {}).santri || "") : "";
+}
+// v5.93 data ringkas santri (mk_santriRingkas) untuk akun wali: diselaraskan dari akun staf, hanya dokumen yang berubah
+export async function selaraskanRingkas(peta) {
+  if (!DB) return 0;
+  const snap = await FS.getDocsFromServer(FS.collection(DB, "mk_santriRingkas")), ada = {};
+  snap.docs.forEach(x => { const { ts, ...r } = x.data() || {}; ada[x.id] = JSON.stringify(Object.keys(r).sort().map(k => [k, r[k]])); });
+  let n = 0;
+  for (const [id, r] of Object.entries(peta)) if (ada[id] !== JSON.stringify(Object.keys(r).sort().map(k => [k, r[k]]))) { await FS.setDoc(FS.doc(DB, "mk_santriRingkas", id), { ...r, ts: Date.now() }); n++; }
+  for (const id of Object.keys(ada)) if (!(id in peta)) { await FS.deleteDoc(FS.doc(DB, "mk_santriRingkas", id)); n++; }
+  return n;
+}
+// v5.93 salinan status akun (dihapus/nonaktif) di profil staf agar akun lain tahu tanpa membaca mk_akun (sidik sandi)
+export async function tandaiStatusStaf(id, st) { if (!DB) return; await FS.setDoc(FS.doc(DB, "mk_staffEdit", id), { hapus: st.hapus ? true : FS.deleteField(), nonaktif: st.nonaktif ? true : FS.deleteField() }, { merge: true }); }
+// v5.93 pasang kode akses baru (3 angka acak) tanpa menimpa kolom lain dokumen santri
+export async function pasangKodeSantri(id, kode) { if (!DB) return; await FS.setDoc(FS.doc(DB, "mk_santriEdit", id), { kode }, { merge: true }); }
 export const firebaseApp = () => APP;
+// ---- Cloud Storage (paket Blaze): foto story/album/sorotan & video Beranda disimpan sebagai berkas, dokumen hanya memuat alamatnya ----
+// Bila Storage belum aktif / gagal (mis. masih paket Spark), kembalikan null → pemanggil memakai cara lama (data URL di dokumen).
+export const ALAMAT_STORAGE = "https://firebasestorage.googleapis.com/v0/b/";
+let ST = null;
+async function storage() {
+  if (!APP || !FIREBASE_CONFIG.storageBucket || (typeof self !== "undefined" && self.__MQ_EMU)) return null;
+  if (!ST) ST = imp(`https://www.gstatic.com/firebasejs/${V}/firebase-storage.js`).then(m => ({ m, s: m.getStorage(APP) })).catch(e => { ST = null; throw e; });
+  return ST;
+}
+const keBlob = async src => (src instanceof Blob ? src : await (await fetch(src)).blob());
+export async function unggahBerkas(jalur, src, jenis, meta) {
+  try {
+    if (typeof navigator !== "undefined" && navigator.onLine === false) return null;
+    const st = await storage(); if (!st || !uidKu()) return null;
+    const blob = await keBlob(src), ref = st.m.ref(st.s, jalur);
+    await batasWaktu(st.m.uploadBytes(ref, blob, { contentType: jenis || blob.type || "image/jpeg", cacheControl: "public, max-age=31536000, immutable", ...(meta ? { customMetadata: meta } : {}) }), 60000, "timeout");
+    return await st.m.getDownloadURL(ref);
+  } catch (e) { console.warn("Unggah ke Storage gagal, memakai cara lama", e && (e.code || e.message)); return null; }
+}
+export async function hapusBerkas(url) {
+  try { if (!url || !String(url).startsWith(ALAMAT_STORAGE)) return; const st = await storage(); if (st) await st.m.deleteObject(st.m.ref(st.s, url)); } catch (e) { }
+}
+export const diStorage = url => typeof url === "string" && url.startsWith(ALAMAT_STORAGE);
 // Firestore tidak menerima array di dalam array (misal ajar: [["it","9A"]]): dibungkus saat simpan, dibuka saat baca
-const enc = v => (Array.isArray(v) ? v.map(x => (Array.isArray(x) ? { _arr: enc(x) } : enc(x))) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, enc(x)])) : v);
-const dec = v => (Array.isArray(v) ? v.map(dec) : v && typeof v === "object" ? (Object.keys(v).length === 1 && Array.isArray(v._arr) ? dec(v._arr) : Object.fromEntries(Object.entries(v).map(([k, x]) => [k, dec(x)]))) : v);
+const enc = v => (v instanceof Date ? v : Array.isArray(v) ? v.map(x => (Array.isArray(x) ? { _arr: enc(x) } : enc(x))) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, k === "hapusPada" && typeof x === "number" ? new Date(x) : enc(x)])) : v);
+// "hapusPada" (angka ms di aplikasi) disimpan sebagai Timestamp agar dihapus otomatis oleh kebijakan TTL Firestore
+const dec = v => (Array.isArray(v) ? v.map(dec) : v && typeof v === "object" ? (typeof v.toMillis === "function" ? v.toMillis() : Object.keys(v).length === 1 && Array.isArray(v._arr) ? dec(v._arr) : Object.fromEntries(Object.entries(v).map(([k, x]) => [k, dec(x)]))) : v);
 // Adaptor berbentuk sama dengan db Claude: collection(n).doc(id).set/delete, collection(n).onSnapshot(cb, err)
 export async function connectFirestore(cfg) {
   const [{ initializeApp }, fs, au] = await Promise.all([
     imp(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`), imp(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`), imp(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`)]);
-  const app = initializeApp(cfg);
+  // uji otomatis dengan Firebase Emulator: proyek "demo-…" agar tidak pernah menyentuh data asli
+  const app = initializeApp(typeof self !== "undefined" && self.__MQ_EMU && self.__MQ_EMU.project ? { ...cfg, projectId: self.__MQ_EMU.project } : cfg);
   if (RECAPTCHA_SITE_KEY && !(typeof self !== "undefined" && self.__MQ_EMU)) {
-    // Token debug App Check (didaftarkan di Firebase → App Check → Apps → Kelola token debug) agar AI Logic menerima permintaan
+    // Token debug hanya di localhost (lihat APPCHECK_TOKEN); situs pondok memakai reCAPTCHA v3
     if (APPCHECK_TOKEN) self.FIREBASE_APPCHECK_DEBUG_TOKEN = APPCHECK_TOKEN;
     try { const ac = await imp(`https://www.gstatic.com/firebasejs/${V}/firebase-app-check.js`);
       ac.initializeAppCheck(app, { provider: new ac.ReCaptchaV3Provider(RECAPTCHA_SITE_KEY), isTokenAutoRefreshEnabled: true }); }
@@ -82,8 +130,8 @@ export async function connectFirestore(cfg) {
     }
   }
   // v5.60: simpanan data di HP dipakai bersama bila aplikasi terbuka di beberapa tab (sebelumnya tab kedua kehilangan mode luring)
-  let d; try { d = fs.initializeFirestore(app, EMU ? {} : { localCache: fs.persistentLocalCache({ tabManager: fs.persistentMultipleTabManager() }) }); }
-  catch (e) { d = fs.initializeFirestore(app, EMU ? {} : { localCache: fs.persistentLocalCache() }); }
+  let d; try { d = fs.initializeFirestore(app, EMU ? { experimentalForceLongPolling: true } : { localCache: fs.persistentLocalCache({ tabManager: fs.persistentMultipleTabManager() }) }); }
+  catch (e) { d = fs.initializeFirestore(app, EMU ? { experimentalForceLongPolling: true } : { localCache: fs.persistentLocalCache() }); }
   if (EMU) fs.connectFirestoreEmulator(d, EMU.fsHost, EMU.fsPort);
   APP = app; FS = fs; DB = d; AUTH = auth;
   const tulisCepat = p => { let lewat = false;
@@ -94,7 +142,9 @@ export async function connectFirestore(cfg) {
       // saat offline, tulisan diantre di perangkat dan dikirim otomatis begitu online; jangan menunggu server terlalu lama
       // v5.92 tombol simpan terasa ringan: tanpa sinyal langsung lanjut (tulisan sudah tersimpan di HP & dikirim otomatis saat online);
       // bersinyal tunggu konfirmasi server maks. 0,7 dtk (dulu 2,5 dtk). Penolakan server yang datang belakangan tetap diberitahukan.
-      doc: id => ({ set: obj => tulisCepat(fs.setDoc(fs.doc(d, name, id), enc(obj))), delete: () => tulisCepat(fs.deleteDoc(fs.doc(d, name, id))) }),
+      doc: id => ({ set: obj => tulisCepat(fs.setDoc(fs.doc(d, name, id), enc(obj))), delete: () => tulisCepat(fs.deleteDoc(fs.doc(d, name, id))),
+        // satu dokumen (v5.93: akun sendiri, biodata ananda) — bentuk hasil sama dengan kueri: {docs, metadata}
+        onSnapshot: (cb, err) => fs.onSnapshot(fs.doc(d, name, id), { includeMetadataChanges: true }, x => cb({ docs: x.exists() ? [{ id: x.id, data: () => dec(x.data()) }] : [], metadata: { fromCache: x.metadata.fromCache } }), err) }),
       onSnapshot: (cb, err) => fs.onSnapshot(fs.collection(d, name), { includeMetadataChanges: true }, snap => cb({ docs: snap.docs.map(x => ({ id: x.id, data: () => dec(x.data()) })), metadata: { fromCache: snap.metadata.fromCache } }), err),
       // v5.97 baca sekali (data lama): conds = [[field, op, nilai], …]. Hanya dari server: simpanan HP bisa tidak lengkap
       // (dulu hanya kueri terbatas yang tersimpan), jadi bila gagal dilempar agar bisa dicoba lagi — jangan dianggap sudah termuat.
