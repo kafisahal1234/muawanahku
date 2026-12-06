@@ -1,9 +1,6 @@
 // Penyimpanan: db bersama Claude (artifact) → Firebase (bila dikonfigurasi) → localStorage browser.
 import { FIREBASE_CONFIG, connectFirestore, bacaSesi, tulisSesi, hapusSesi } from "./cloud.js";
-export const COLS = ["setoran", "absenHalaqah", "motd", "mutabaah", "izin", "bap", "absenKelas", "nilaiMapel", "nilaiTahfidz",
-  "jadwal", "izinGuru", "pengumuman", "dataAwal", "santriEdit", "target", "akun", "hapusAkun", "raporCatatan", "kalender", "log", "staffEdit", "asramaEdit", "halaqahEdit", "profil", "ttd", "tahsin", "tahsinAwal", "mutLibur", "khidmah", "umpanAI", "kabarReaksi", "kabarKomen", "kabarAksi", "album", "albumFoto", "izinAju", "sorotan", "alumni", "sorotan", "story", "storyLihat", "komenSuka", "slide", "simakRumah", "santriRingkas"];
-// fitur pelengkap: bila server menolak (rules belum di-Publish), fitur itu saja yang kosong — akun tidak dikeluarkan
-const PELENGKAP = ["santriRingkas", "ttd", "simakRumah", "slide", "kabarReaksi", "kabarKomen", "kabarAksi", "album", "albumFoto", "izinAju", "sorotan", "alumni", "story", "storyLihat", "komenSuka"];
+export const COLS = ["setoran", "absenHalaqah", "motd", "mutabaah", "izin", "bap", "absenKelas", "nilaiMapel", "nilaiTahfidz",                 
 const LSKEY = "muawanahku_demo_v1"; // nama lama sengaja dipertahankan (aplikasi kini MuawanahQu) agar data lokal & antrean tidak hilang
 export const S = { ready: false, mode: "local", note: "", data: {}, ver: 0, readonly: false };
 COLS.forEach(c => (S.data[c] = {}));
@@ -86,6 +83,7 @@ function mulaiDb(got, cloud) {
 // koleksi yang hanya boleh dibaca staf (sidik kata sandi, permintaan hapus akun)
 const KHUSUS_STAF = ["akun", "hapusAkun", "umpanAI", "izinAju", "alumni", "simakRumah"]; // izinAju: wali memakai kueri tersaring (dengarAju)
 let unsubs = [];
+const unsubKol = {}; // pendengar per koleksi (bisa dipasang ulang satu per satu)
 // v5.91 hemat kuota: akun wali hanya mengunduh catatan milik ananda (bukan seluruh pondok); catatan kerja staf tidak diunduh sama sekali.
 // Data di database tidak berubah/terhapus — hanya kueri pembacaannya yang disaring. Koleksi lain (master, Kabar, setoran untuk Kabar & peringkat) tetap penuh.
 const TANPA_WALI = ["log", "khidmah", "ttd"];
@@ -95,6 +93,43 @@ const SARING_WALI = { mutabaah: "santri", izin: "santri", bap: "santri", raporCa
 const kueriWali = (kol, c, sid) => (SARING_WALI[c] === "status" ? kol.where("status." + sid, "!=", null) : kol.where(SARING_WALI[c], "==", sid));
 const sidWaliTersimpan = () => { try { const u = JSON.parse(localStorage.getItem("mk_user") || "null"); return u && u.kind === "wali" ? u.id : ""; } catch (e) { return ""; } };
 let waliAktif = "";
+// v5.97 hemat kuota tahap 2: catatan harian hanya diunduh sejak awal semester lalu (batas dari logic.js lewat S.hitungBatas;
+// "" = tanpa batas, mis. sampai Juli 2027 karena aplikasi baru dipakai Nov 2026). Data lama tetap di database dan dimuat saat dibuka (mintaLama).
+// Setoran hanya dibatasi bila titik awal hafalan dari server (mk_hafalanTitik) sudah ada — tanpa itu hitungan hafalan tidak lengkap.
+const SARING_TGL = { setoran: "tanggal", absenHalaqah: "tanggal", absenKelas: "tanggal", motd: "tanggal", mutabaah: "tanggal", khidmah: "tanggal", izinGuru: "tanggal", bap: "tanggal", mutLibur: "tanggal", izin: "ts", log: "ts" };
+const nilaiBatas = (c, b) => (SARING_TGL[c] === "ts" ? new Date(b + "T00:00:00+07:00").getTime() : b);
+let batasAktif = "", batasMuat = "", lamaJanji = null, lamaWaliSetoran = false;
+const kolBatas = {}; // koleksi → batas yang dipakai pendengarnya ("" = penuh)
+S.lama = {}; S.batasSetoran = ""; S.batasData = "";
+const hitungBatas = () => { try { return S.cloud && typeof S.hitungBatas === "function" ? S.hitungBatas() || "" : ""; } catch (e) { return ""; } };
+const titikSiap = b => !!b && Object.values(S.data.hafalanTitik || {}).some(d => d && d.titik && Object.keys(d.titik).some(k => k >= b));
+const gabungLama = (c, o) => (S.lama[c] ? { ...S.lama[c], ...o } : o);
+export const tungguLama = () => lamaJanji;
+try { if (typeof self !== "undefined" && self.__MQ_EMU) self.__mqUjiMinta = d => mintaLama(d); } catch (e) { } // uji emulator saja
+// Muat sekali catatan yang lebih tua dari batas unduh (rekap/laporan/riwayat periode lama, Asisten AI). Tidak membuat pendengar baru.
+export function mintaLama(dari) {
+  if (!db || !S.cloud || !batasMuat || !dari || dari >= batasMuat) return lamaJanji;
+  if (lamaJanji) return lamaJanji;
+  if (Date.now() - (S._gagalLama || 0) < 30000) return null; // baru saja gagal: jangan dicoba di setiap gambar ulang layar
+  if (typeof navigator !== "undefined" && navigator.onLine === false) { S._gagalLama = Date.now(); if (!S._tLama || Date.now() - S._tLama > 60000) { S._tLama = Date.now(); toast("Catatan lama perlu internet untuk dimuat.", "err"); } return null; }
+  const sampai = batasMuat, wali = S.sesi && S.sesi.jenis === "wali";
+  lamaJanji = (async () => {
+    S.memuatLama = true; emit();
+    try {
+      for (const c of Object.keys(SARING_TGL)) {
+        if (!kolBatas[c]) continue; const kol = db.collection("mk_" + c); if (typeof kol.cari !== "function") continue;
+        let docs;
+        if (wali) { if (c !== "setoran" || lamaWaliSetoran) continue; docs = await kol.cari([["santri", "==", waliAktif || sidWaliTersimpan()]]); lamaWaliSetoran = true; } // wali: seluruh setoran ananda saja
+        else docs = await kol.cari([[SARING_TGL[c], ">=", nilaiBatas(c, dari)], [SARING_TGL[c], "<", nilaiBatas(c, sampai)]]);
+        S.lama[c] = { ...(S.lama[c] || {}), ...docs }; S.data[c] = { ...docs, ...S.data[c] };
+      }
+      batasMuat = wali ? "0000-00-00" : dari; S.batasData = batasMuat;
+    } catch (e) { S.lamaGalat = String((e && (e.code || e.message)) || e); console.warn("Data lama belum bisa dimuat:", S.lamaGalat); S._gagalLama = Date.now();
+      if (!S._tLama || Date.now() - S._tLama > 60000) { S._tLama = Date.now(); toast("Catatan lama belum bisa dimuat. Periksa internet lalu coba lagi.", "err"); } }
+    S.memuatLama = false; lamaJanji = null; emit();
+  })();
+  return lamaJanji;
+}
 // Pesan (DM): kueri tersaring per akun (rules hanya mengizinkan pesan yang memuat akun ini di `anggota`)
 let pesanUnsub = null, pesanUntuk = "";
 export function dengarPesan(p) {
@@ -122,7 +157,8 @@ export function dengarSimak(sid) {
   simakUnsub = (S.cloud ? kol.where("santri", "==", sid) : kol).onSnapshot(snap => { const o = {}; snap.docs.forEach(d => { o[d.id] = d.data(); }); S.data.simakRumah = o; emit(); },
     err => { console.warn("Simak di rumah belum bisa dibaca:", err && (err.code || err.message)); simakUnsub = null; simakUntuk = ""; });
 }
-function berhentiDengar() { waliAktif = ""; try { simakUnsub && simakUnsub(); } catch (e) { } simakUnsub = null; simakUntuk = ""; try { ajuUnsub && ajuUnsub(); } catch (e) { } ajuUnsub = null; ajuUntuk = ""; try { pesanUnsub && pesanUnsub(); } catch (e) { } pesanUnsub = null; pesanUntuk = ""; unsubs.forEach(f => { try { f(); } catch (e) { } }); unsubs = []; }
+function berhentiDengar() { waliAktif = ""; batasAktif = ""; batasMuat = ""; lamaWaliSetoran = false; S.lama = {}; S.batasSetoran = ""; S.batasData = ""; Object.keys(kolBatas).forEach(c => delete kolBatas[c]); try { simakUnsub && simakUnsub(); } catch (e) { } simakUnsub = null; simakUntuk = ""; try { ajuUnsub && ajuUnsub(); } catch (e) { } ajuUnsub = null; ajuUntuk = ""; try { pesanUnsub && pesanUnsub(); } catch (e) { } pesanUnsub = null; pesanUntuk = ""; unsubs.forEach(f => { try { f(); } catch (e) { } }); unsubs = []; Object.keys(unsubKol).forEach(c => { try { unsubKol[c](); } catch (e) { } delete unsubKol[c]; }); }
+const TITIK_OK = "mk_titik_ok"; // batas yang titik awal hafalannya sudah ada (diingat agar setoran langsung diunduh terbatas saat dibuka lagi)
 function dengar(jenis) {
   berhentiDengar();
   const sidW = jenis === "wali" && S.cloud ? sidWaliTersimpan() : ""; waliAktif = sidW;
@@ -131,26 +167,32 @@ function dengar(jenis) {
     : COLS.filter(c => !(S.cloud && KHUSUS_WALI.includes(c)));
   COLS.forEach(c => (S.data[c] = {}));
   S.ready = false;
-  let pending = new Set(cols), belumAda = new Set(cols), siapCepat = null, adaIsi = false;
+  let B = hitungBatas(); batasAktif = B; batasMuat = B; S.batasData = B;
+  // wali: hanya setoran yang dibatasi tanggal (catatan lain sudah tersaring per ananda / berukuran kecil)
+  const kenaBatas = c => !!B && !!SARING_TGL[c] && (jenis !== "wali" || c === "setoran");
+  const titikOkTersimpan = () => { try { return localStorage.getItem(TITIK_OK) === B; } catch (e) { return false; } };
+  let pending = new Set(cols), belumAda = new Set(cols), siapCepat = null, adaIsi = false, titikDariServer = false;
   const timer = setTimeout(() => { if (!S.ready) { S.ready = true; S.note = "Data bersama belum terjangkau, mungkin belum terbaru."; emit(); } }, 10000);
   // v5.60: semua koleksi sudah terbaca dari simpanan HP → tampilkan segera (tanpa sinyal: langsung; bersinyal: tunggu server paling lama 1,2 detik)
   const cekCepat = () => { if (S.ready || belumAda.size || siapCepat || !(adaIsi || navigator.onLine === false)) return; siapCepat = setTimeout(() => { if (!S.ready) { S.ready = true; clearTimeout(timer); emit(); } }, navigator.onLine === false ? 0 : 1200); };
-  const pasang = (c, q) => {
     const u = q.onSnapshot(snap => {
       const o = {};
       snap.docs.forEach(d => { o[d.id] = d.data(); });
-      S.data[c] = o;
+      S.data[c] = gabungLama(c, o);
       if (!snap.metadata.fromCache) pending.delete(c);
       if (snap.docs.length) adaIsi = true; belumAda.delete(c); cekCepat();
       if (S.cloud && KOL_KERANGKA.includes(c) && !snap.metadata.fromCache) simpanKerangka();
       bacaAntrean().filter(x => x.col === c).forEach(x => { if (x.hapus) { const o2 = { ...S.data[c] }; delete o2[x.id]; S.data[c] = o2; } else S.data[c] = { ...S.data[c], [x.id]: x.obj }; });
       if (pending.size === 0 && !S.ready) { S.ready = true; clearTimeout(timer); }
+      if (c === "hafalanTitik" && !snap.metadata.fromCache) { titikDariServer = true; if (B) cekTitik(); }
+      if (c === "kalender" && !snap.metadata.fromCache && hitungBatas() !== batasAktif) gantiBatas();
       emit();
     }, err => {
       // v5.93: sidik sandi hanya untuk Admin & pemiliknya — akun staf biasa cukup mendengarkan dokumen akunnya sendiri
       if (err && err.code === "permission-denied" && c === "akun" && jenis === "staff" && S.sesi && S.sesi.u && !q._satu) { const k = db.collection("mk_akun").doc(S.sesi.u); if (typeof k.onSnapshot === "function") { k._satu = true; pasang(c, k); return; } }
       pending.delete(c); belumAda.delete(c); cekCepat();
       if (pending.size === 0) { S.ready = true; clearTimeout(timer); }
+      if (c === "hafalanTitik" && B) cekTitik();
       // koleksi pelengkap (fitur Kabar/Story) yang ditolak server — mis. rules terbaru belum di-Publish — cukup dikosongkan, JANGAN dianggap sesi habis
       if (err && err.code === "permission-denied" && PELENGKAP.includes(c)) { S.data[c] = {}; console.warn("Akses ditolak untuk mk_" + c + " (rules belum diperbarui?)"); emit(); return; }
       if (err && err.code === "revoked") S.readonly = true;
@@ -158,16 +200,6 @@ function dengar(jenis) {
       if (err && err.code === "permission-denied") { if (S.cloud && S.sesi && Date.now() - (S.jedaSesi || 0) < 30000) S.dengarUlang = true; else if (S.cloud && S.sesi) S.sesiHabis = true; else S.note = "Database menolak akses. Periksa aturan Firestore."; }
       emit();
     });
-    if (typeof u === "function") unsubs.push(u);
-  };
-  cols.forEach(c => {
-    // wali hanya boleh membaca story untuk "semua" (aturan Firestore menolak kueri tanpa saringan ini)
-    const kol = db.collection("mk_" + c);
-    const q = jenis === "wali" && c === "story" && typeof kol.where === "function" ? kol.where("untuk", "==", "semua")
-      : sidW && c === "santriEdit" && S.cloud && kol.doc(sidW).onSnapshot ? kol.doc(sidW)
-      : sidW && SARING_WALI[c] && typeof kol.where === "function" ? kueriWali(kol, c, sidW) : kol;
-    pasang(c, q);
-  });
 }
 // v5.93 Admin: sesi awal belum memuat sid sehingga daftar akun sempat ditolak; setelah sid tercatat, pasang pendengar semua akun
 export function dengarAkunPenuh() {
@@ -218,7 +250,7 @@ export function get(col, id) { const v = (S.data[col] || {})[id]; return v ? { i
 try { window.addEventListener("mq-gagal-tulis", e => toast(e.detail === "permission-denied" ? "Ada data yang ditolak server (hak akses). Muat ulang aplikasi lalu coba lagi." : "Ada data yang gagal tersimpan ke server. Coba simpan lagi.", "err")); } catch (e) { }
 export async function put(col, id, obj) {
   const clean = JSON.parse(JSON.stringify(obj)); delete clean.id;
-  S.data[col] = { ...S.data[col], [id]: clean }; emit();
+  S.data[col] = { ...S.data[col], [id]: clean }; if (S.lama[col] && S.lama[col][id]) S.lama[col] = { ...S.lama[col], [id]: clean }; emit();
   if (S.mode !== "db" && ONLINE()) { antre({ col, id, obj: clean, ts: Date.now() }); emit(); if (!S._peringatan) { S._peringatan = true; toast("Belum tersambung ke database. Data disimpan sementara di HP dan dikirim otomatis saat tersambung.", "err"); } sambungUlang(); return true; }
   if (S.mode === "db" && db) {
     try { await db.collection("mk_" + col).doc(id).set(clean); }
@@ -233,7 +265,7 @@ export async function put(col, id, obj) {
   return true;
 }
 export async function del(col, id) {
-  const o = { ...S.data[col] }; delete o[id]; S.data[col] = o; emit();
+  const o = { ...S.data[col] }; delete o[id]; S.data[col] = o; if (S.lama[col] && S.lama[col][id]) { const l = { ...S.lama[col] }; delete l[id]; S.lama[col] = l; } emit();
   if (S.mode !== "db" && ONLINE()) { antre({ col, id, hapus: true, ts: Date.now() }); emit(); sambungUlang(); return; }
   if (S.mode === "db" && db) { try { await db.collection("mk_" + col).doc(id).delete(); } catch (e) { toast("Gagal menghapus.", "err"); } }
   else saveLocal();

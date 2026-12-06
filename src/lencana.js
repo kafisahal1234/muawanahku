@@ -6,18 +6,10 @@ import * as L from "./logic.js";
 import { APP_LOGO } from "./logo_app.js";
 
 const JUZ = [[1, "Juz Pertama"], [3, "3 Juz"], [5, "5 Juz"], [10, "10 Juz"], [15, "15 Juz"], [20, "20 Juz"], [30, "Hafidz 30 Juz"]];
-// hari setor berturut-turut (Sabtu & Ahad tidak memutus)
-function istiqamah(sid) {
-  const tg = [...new Set(all("setoran").filter(x => x.santri === sid && x.jenis === "ziyadah" && x.lulus && x.tanggal).map(x => x.tanggal))].sort();
-  let best = 0, cur = 0, prev = null;
-  tg.forEach(t => { if (prev) { let ok = true; const d = new Date(prev + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + 1);
-      while (d.toISOString().slice(0, 10) < t) { const w = d.getUTCDay(); if (w !== 0 && w !== 6) { ok = false; break; } d.setUTCDate(d.getUTCDate() + 1); }
-      cur = ok ? cur + 1 : 1; } else cur = 1; best = Math.max(best, cur); prev = t; });
-  return best;
-}
+// hari setor berturut-turut (Sabtu & Ahad tidak memutus) & jumlah setoran: v5.97 lanjut dari titik awal hafalan (L.istiqamahSantri, L.jumlahZiyadahLulus)
 export function lencanaSantri(s) {
-  const h = L.hafalan(s), juz = (h.selesai || []).length, tasmi = L.juzTasmiLulus(h).length, c = L.capaianJuz(s), ist = istiqamah(s.id);
-  const setor = all("setoran").filter(x => x.santri === s.id && x.jenis === "ziyadah" && x.lulus).length, out = [];
+  const h = L.hafalan(s), juz = (h.selesai || []).length, tasmi = L.juzTasmiLulus(h).length, c = L.capaianJuz(s), ist = L.istiqamahSantri(s);
+  const setor = L.jumlahZiyadahLulus(s), out = [];
   const iJuz = JUZ.findIndex(([n]) => juz < n);
   JUZ.forEach(([n, t], i) => { if (juz >= n) out.push({ id: "juz" + n, judul: t, ket: `Hafal ${n} juz Al-Qur'an`, ic: "award", warna: n >= 30 ? "emas" : "hijau", dapat: true });
     else if (i === iJuz) out.push({ id: "juz" + n, judul: t, ket: `Hafal ${n} juz Al-Qur'an`, ic: "award", warna: "hijau", dapat: false, prog: `${juz}/${n} juz` }); });

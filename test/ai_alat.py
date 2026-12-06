@@ -8,7 +8,7 @@ MOCK = """window.__AI_MOCK = async ({ teks, alat }) => { window.__hasil = {};
   const uji = [["cari_santri",{kelas:"8"}],["rincian_santri",{santri:"Hasan"}],["evaluasi",{bidang:"tahfidz",periode:"pekan_ini"}],["evaluasi",{bidang:"kinerja_guru",periode:"bulan_ini"}],
     ["evaluasi",{bidang:"kesantrian",periode:"bulan_ini",pondok:"29"}],["riwayat_setoran",{periode:"pekan_lalu",kelas:"7"}],["absensi",{jenis:"halaqah",periode:"pekan_ini",santri:"Hasan"}],
     ["data_guru",{}],["jadwal",{hari:"Senin"}],["nilai",{kelas:"7"}],["izin_pelanggaran",{periode:"bulan_ini"}],["laporan_berkala",{jenis:"pekanan"}],["ulang_tahun",{hari:60}],["cari_data",{hafalan_min:2,urut:"hafalan",kolom:"alamat,tahsin",maks:5}],["peringkat",{ukuran:"ziyadah",periode:"bulan_ini",maks:5}],["biodata_santri",{santri:"Hasan"}],["mutabaah_harian",{santri:"Hasan",periode:"pekan_ini"}],["tahsin",{kelas:"7"}],["ringkasan_pondok",{}],["struktur_pondok",{}],["kalender",{periode:"bulan_ini",tambah_hari:30}],["pengumuman",{}],["izin_ustadz",{periode:"bulan_ini"}],["ceklis_musyrif",{periode:"pekan_ini"}],["riwayat_perubahan",{periode:"bulan_ini"}],["pengetahuan_pondok",{}],["jadwal",{hari:"Senin"}]];
-  for (const [n,a] of uji) window.__hasil[n + (n==="evaluasi" ? "_"+a.bidang : "")] = alat ? alat.jalankan(n, a) : "tanpa alat";
+  for (const [n,a] of uji) window.__hasil[n + (n==="evaluasi" ? "_"+a.bidang : "")] = alat ? await alat.jalankan(n, a) : "tanpa alat";
   return "ok"; };"""
 async def main():
     err = []

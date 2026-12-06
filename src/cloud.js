@@ -146,6 +146,11 @@ export async function connectFirestore(cfg) {
         // satu dokumen (v5.93: akun sendiri, biodata ananda) — bentuk hasil sama dengan kueri: {docs, metadata}
         onSnapshot: (cb, err) => fs.onSnapshot(fs.doc(d, name, id), { includeMetadataChanges: true }, x => cb({ docs: x.exists() ? [{ id: x.id, data: () => dec(x.data()) }] : [], metadata: { fromCache: x.metadata.fromCache } }), err) }),
       onSnapshot: (cb, err) => fs.onSnapshot(fs.collection(d, name), { includeMetadataChanges: true }, snap => cb({ docs: snap.docs.map(x => ({ id: x.id, data: () => dec(x.data()) })), metadata: { fromCache: snap.metadata.fromCache } }), err),
+      // v5.97 baca sekali (data lama): conds = [[field, op, nilai], …]. Hanya dari server: simpanan HP bisa tidak lengkap
+      // (dulu hanya kueri terbatas yang tersimpan), jadi bila gagal dilempar agar bisa dicoba lagi — jangan dianggap sudah termuat.
+      cari: async conds => { const q = fs.query(fs.collection(d, name), ...conds.map(([f, op, v]) => fs.where(f, op, v)));
+        const snap = await fs.getDocsFromServer(q);
+        const o = {}; snap.docs.forEach(x => { o[x.id] = dec(x.data()); }); return o; },
       // kueri tersaring (mis. wali hanya story untuk "semua")
       where: (f, op, v) => ({ onSnapshot: (cb, err) => fs.onSnapshot(fs.query(fs.collection(d, name), fs.where(f, op, v)), { includeMetadataChanges: true }, snap => cb({ docs: snap.docs.map(x => ({ id: x.id, data: () => dec(x.data()) })), metadata: { fromCache: snap.metadata.fromCache } }), err) }),
     }),

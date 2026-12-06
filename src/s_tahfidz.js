@@ -233,7 +233,7 @@ export function TasmiList() {
   const [kor, setKor] = useState(null);
   const a = myHalaqah(), list = L.santriHalaqah(a.id);
   const siap = list.filter(s => L.hafalan(s).siapTasmi), tunda = list.filter(s => (L.hafalan(s).belumTasmi || []).length);
-  const hist = all("setoran").filter(r => r.jenis === "tasmi" && list.some(s => s.id === r.santri)).sort((x, y) => y.ts - x.ts).slice(0, 15);
+  const hist = [...all("setoran"), ...L.prestasiLama()].filter(r => r.jenis === "tasmi" && list.some(s => s.id === r.santri)).sort((x, y) => y.ts - x.ts).slice(0, 15);
   return html`<${SubHeader} title="Tasmi'" sub=${`Halaqah ${me().pendek} · ${siap.length} santri siap tasmi'`} />
     <div class="wrap">
     <${Card} title="Siap tasmi'">${siap.length ? html`<div class="list">${siap.map(s => { const h = L.hafalan(s); return html`<${Row} name=${s.nama} sub=${`Selesai Juz ${h.aktif} · ${h.total} dari ${h.total} baris`} right=${html`<${Pill} t="Siap" tone="gold" />`} onClick=${() => nav.go("tasmi", { sid: s.id })} />`; })}</div>`
