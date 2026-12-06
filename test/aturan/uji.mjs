@@ -249,6 +249,28 @@ await env.withSecurityRulesDisabled(async c => { const d = c.firestore();
   await cek("wali kueri absen ananda: hanya halaqah ananda", r.size === 1 && r.docs[0].id === "h1" ? Promise.resolve() : Promise.reject(new Error("hasil " + r.size)));
   const m = await getDocs(query(collection(wl, "mk_mutabaah"), where("santri", "==", "s001")));
   await cek("wali kueri mutaba'ah ananda saja", m.size === 1 ? Promise.resolve() : Promise.reject(new Error("hasil " + m.size))); }
+// v5.92 data pribadi santri lain tertutup untuk wali
+await env.withSecurityRulesDisabled(async c => { const d = c.firestore();
+  await setDoc(doc(d, "mk_santriEdit/s002"), { nama: "Budi", panggilan: "budi", lahir: "2012-02-02", hpWali: "0800" });
+  await setDoc(doc(d, "mk_santriUmum/s002"), { nama: "Budi", kelas: "7" });
+  await setDoc(doc(d, "mk_bap/b1"), { santri: "s002", tanggal: "2026-12-01" });
+  await setDoc(doc(d, "mk_log/lx"), { aksi: "ubah" }); });
+await cek("wali baca biodata santri lain ditolak", assertFails(getDoc(doc(wl, "mk_santriEdit/s002"))));
+await cek("wali kueri semua biodata santri ditolak", assertFails(getDocs(collection(wl, "mk_santriEdit"))));
+await cek("wali baca biodata ananda", assertSucceeds(getDoc(doc(wl, "mk_santriEdit/s001"))));
+await cek("wali kueri biodata ananda (id)", assertSucceeds(getDocs(query(collection(wl, "mk_santriEdit"), where("__name__", "==", "s001")))));
+await cek("wali baca ringkasan santri umum", assertSucceeds(getDocs(collection(wl, "mk_santriUmum"))));
+await cek("wali tulis ringkasan umum ditolak", assertFails(setDoc(doc(wl, "mk_santriUmum/s001"), { nama: "x" })));
+await cek("staf tulis ringkasan umum ditolak", assertFails(setDoc(doc(st9, "mk_santriUmum/s001"), { nama: "x" })));
+await cek("wali baca kode akses sendiri", assertSucceeds(getDoc(doc(wl, "mk_kodeWali/fulan010112"))));
+await cek("wali baca kode akses lain ditolak", assertFails(getDoc(doc(wl, "mk_kodeWali/budi020212"))));
+await cek("wali baca BAP santri lain ditolak", assertFails(getDoc(doc(wl, "mk_bap/b1"))));
+await cek("wali kueri semua BAP ditolak", assertFails(getDocs(collection(wl, "mk_bap"))));
+await cek("wali kueri BAP ananda", assertSucceeds(getDocs(query(collection(wl, "mk_bap"), where("santri", "==", "s001")))));
+await cek("wali kueri semua mutaba'ah ditolak", assertFails(getDocs(collection(wl, "mk_mutabaah"))));
+await cek("wali kueri semua absen ditolak", assertFails(getDocs(collection(wl, "mk_absenHalaqah"))));
+await cek("wali baca log ditolak", assertFails(getDocs(collection(wl, "mk_log"))));
+await cek("staf baca BAP & log", assertSucceeds(Promise.all([getDocs(collection(st9, "mk_bap")), getDocs(collection(st9, "mk_log"))])));
 await cek("keluar: hapus sesi sendiri", assertSucceeds(deleteDoc(doc(wl, "mk_sesi/wali1"))));
 await cek("setelah keluar, baca ditolak", assertFails(getDocs(collection(wl, "mk_setoran"))));
 console.log(`lulus ${lulus}, gagal ${gagal}`);
