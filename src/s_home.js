@@ -60,7 +60,7 @@ function LupaSandi({ awal, onClose }) {
       <${Field} label="Username atau email"><input class="in" autocapitalize="none" value=${v} placeholder="username" onInput=${e => setV(e.target.value)} /></${Field}>
       ${err ? html`<div class="note red"><${Icon} n="alert" s=${18} />${err}</div>` : null}
       <${Btn} disabled=${busy} onClick=${kirim}>${busy ? "Mengirim…" : "Kirim tautan atur ulang"}</${Btn}>
-      <p class="small mt8">Wali santri tidak memakai kata sandi: kode akses = nama panggilan + tanggal lahir santri.</p>`}</${Sheet}>`;
+      <p class="small mt8">Wali santri tidak memakai kata sandi: masuk dengan kode akses dari wali asrama atau Admin pondok.</p>`}</${Sheet}>`;
 }
 
 // ---------------- login ----------------
@@ -88,7 +88,7 @@ export function Login() {
   return html`<div class="login"><div class="lg">${Array.from({ length: 7 }, (_, i) => html`<i class="lg-dot" style=${`--i:${i}`}></i>`)}<${Logo} s=${150} /><h1 class="sr-only">MuawanahQu</h1><p>Pondok Tahfidz Modern Kampung Qur'an Al Muawanah</p></div>
     <form class="card" onSubmit=${e => { e.preventDefault(); mode === "wali" ? masukWali() : masuk(); }}>
       <${Seg} items=${[["staff", "Ustadz / Staf"], ["wali", "Wali Santri"]]} value=${mode} onChange=${m => { setMode(m); setErr(""); setU(""); setP(""); }} />
-      ${mode === "wali" ? html`<div class="mt12"><${Field} label="Kode akses" hint="Nama panggilan santri + tanggal lahir (tanggal, bulan, tahun). Contoh: fulan010112">
+      ${mode === "wali" ? html`<div class="mt12"><${Field} label="Kode akses" hint="Kode dari wali asrama atau Admin pondok. Contoh: fulan010112384">
         <input class="in" autocomplete="off" autocapitalize="none" spellcheck="false" value=${u} placeholder="namatanggallahir" onInput=${e => setU(e.target.value)} /></${Field}></div>` : html`
       <div class="mt12"><${Field} label=${ONLINE() ? "Username" : "Username atau email"}>
         <input class="in" autocomplete="username" autocapitalize="none" value=${u} placeholder="username" onInput=${e => setU(e.target.value)} /></${Field}>
@@ -255,7 +255,7 @@ function chipsFor(st) {
 // Milad hari ini (santri & ustadz) + ustadz yang milad 5 hari lagi — tampil di Beranda semua akun
 function InfoMilad() {
   const T = L.today(), md = T.slice(5), md5 = L.addDays(T, 5).slice(5), o = [];
-  L.santriList().forEach(s => { const lh = L.lahirSantri(s); if (!lh.contoh && String(lh.tgl).slice(5, 10) === md) o.push(["Hari ini milad", s.nama, `Santri kelas ${s.kelas}`]); });
+  L.santriList().forEach(s => { if (L.miladSantri(s) === md) o.push(["Hari ini milad", s.nama, `Santri kelas ${s.kelas}`]); });
   L.staffAktif().filter(g => g.id !== "admin").forEach(g => { const lh = String((get("profil", g.id) || {}).tglLahir || g.tglLahir || g.lahir || "").slice(5, 10); if (!lh) return;
     if (lh === md) o.push(["Hari ini milad", g.nama, "Ustadz/staf"]); else if (lh === md5) o.push([`5 hari lagi milad · ${L.fmtShort(L.addDays(T, 5))}`, g.nama, "Ustadz/staf"]); });
   if (!o.length) return null;

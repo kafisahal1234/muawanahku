@@ -55,8 +55,8 @@ export function kabarItems() {
       judul: `Hari ini milad ${a.nama}`, isi: `Keluarga besar Al Muawanah bersyukur atas bertambahnya usia ${a.nama}. Semoga Allah memberi umur yang berkah, kesehatan, dan istiqamah dalam kebaikan.`,
       detail: kind === "santri" ? `Santri kelas ${a.kelas}` : "Ustadz/staf Al Muawanah", kelas: kind === "santri" ? a.kelas : "", asrama: kind === "santri" ? L.asramaAman(a.asrama).nama : "", waktu: new Date(T + "T06:00:00+07:00").getTime() });
   };
-  santri.forEach(s => { const lh = L.lahirSantri(s); if (!lh.contoh) milad({ ...s }, "santri", lh.tgl); });
-  L.staffAktif().filter(g => g.id !== "admin" && !(L.akunOv(g.username) || {}).nonaktif).forEach(g => milad(g, "staff", String((get("profil", g.id) || {}).tglLahir || g.tglLahir || g.lahir || "")));
+  santri.forEach(s => { const md = L.miladSantri(s); if (md) milad({ ...s }, "santri", "2000-" + md); }); // hanya bulan-tanggal yang dipakai (wali tidak menerima tahun lahir santri lain)
+  L.staffAktif().filter(g => g.id !== "admin" && !L.akunNonaktif(g)).forEach(g => milad(g, "staff", String((get("profil", g.id) || {}).tglLahir || g.tglLahir || g.lahir || "")));
   all("pengumuman").filter(p => p.judul && !p.hapus).forEach(p => {
     const tipe = ["resmi", "kegiatan", "pengingat"].includes(p.kategori) ? p.kategori : "pengumuman";
     items.push({ id: "peng-" + p.id, tipe, label: { resmi: "Informasi resmi", pengumuman: "Pengumuman", kegiatan: "Kegiatan", pengingat: "Pengingat" }[tipe], rubrik: "Informasi Pondok",
