@@ -164,7 +164,7 @@ export function AlbumBaru({ awal = [] }) {
     if (!foto.length || sibuk) return; setSibuk(true);
     const id = uid("al"), ts = L.kini();
     // Blaze: foto diunggah bersamaan ke Storage; yang gagal tetap disimpan sebagai data URL (cara lama)
-    const url = await Promise.all(foto.map((f, i) => unggahBerkas(`album/${id}_${i}.jpg`, f, "image/jpeg")));
+    const url = await Promise.all(foto.map((f, i) => L.blazeAktif() && unggahBerkas(`album/${id}_${i}.jpg`, f, "image/jpeg")));
     let ok = true; for (let i = 0; i < foto.length && ok; i++) ok = !!(await put("albumFoto", id + "_" + i, { album: id, i, foto: url[i] || foto[i], ts }));
     if (ok) ok = !!(await put("album", id, { oleh: nav.user.id, teks: teks.trim().slice(0, 2200), n: foto.length, ts, ...(tandai.length ? { santri: tandai } : {}) }));
     setSibuk(false); if (ok) { toast("Posting dibagikan ke Kabar"); nav.back(); }
