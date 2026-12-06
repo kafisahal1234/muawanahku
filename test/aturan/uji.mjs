@@ -140,6 +140,13 @@ await cek("slide arab + tautan https", assertSucceeds(setDoc(doc(ad, "mk_slide/s
 await cek("slide tautan bukan https ditolak", assertFails(setDoc(doc(ad, "mk_slide/sl8"), { ...slide, link: "javascript:alert(1)" })));
 await cek("slide tombol terlalu panjang ditolak", assertFails(setDoc(doc(ad, "mk_slide/sl9"), { ...slide, link: "https://a.b", tombol: "x".repeat(25) })));
 await cek("slide kolom asing ditolak", assertFails(setDoc(doc(ad, "mk_slide/sl5"), { ...slide, jahat: 1 })));
+const vid = "data:video/mp4;base64," + "A".repeat(850000);
+await cek("slide video mp4 ≤ batas", assertSucceeds(setDoc(doc(ad, "mk_slide/sv1"), { ...slide, tipe: "video", foto: vid })));
+await cek("slide video terlalu besar ditolak", assertFails(setDoc(doc(ad, "mk_slide/sv2"), { ...slide, tipe: "video", foto: "data:video/mp4;base64," + "A".repeat(900000) })));
+await cek("video pada tipe poster ditolak", assertFails(setDoc(doc(ad, "mk_slide/sv3"), { ...slide, tipe: "poster", foto: "data:video/mp4;base64,AAAA" })));
+await cek("video bukan mp4 ditolak", assertFails(setDoc(doc(ad, "mk_slide/sv4"), { ...slide, tipe: "video", foto: "data:video/webm;base64,AAAA" })));
+await cek("ustadz buat slide video ditolak", assertFails(setDoc(doc(st9, "mk_slide/sv5"), { ...slide, tipe: "video", foto: "data:video/mp4;base64,AAAA", oleh: "kaafi" })));
+await cek("admin hapus slide video", assertSucceeds(deleteDoc(doc(ad, "mk_slide/sv1"))));
 await cek("ustadz buat slide ditolak", assertFails(setDoc(doc(st9, "mk_slide/sl2"), { ...slide, oleh: "kaafi" })));
 await cek("ustadz hapus slide ditolak", assertFails(deleteDoc(doc(st9, "mk_slide/sl1"))));
 await cek("ustadz baca slide", assertSucceeds(getDoc(doc(st9, "mk_slide/sl1"))));

@@ -154,7 +154,7 @@ service cloud.firestore {
       allow read: if masuk();
       allow create, update: if admin() && request.resource.data.keys().hasOnly(['urut', 'tipe', 'kecil', 'arab', 'judul', 'ket', 'link', 'tombol', 'foto', 'mode', 'mulai', 'akhir', 'aktif', 'oleh', 'ts'])
         && request.resource.data.oleh == sesi().sid && request.resource.data.urut is int && request.resource.data.aktif is bool
-        && request.resource.data.tipe in ['foto', 'poster', 'polos']
+        && request.resource.data.tipe in ['foto', 'poster', 'video', 'polos']
         && request.resource.data.kecil is string && request.resource.data.kecil.size() <= 60
         && request.resource.data.judul is string && request.resource.data.judul.size() <= 120
         && request.resource.data.ket is string && request.resource.data.ket.size() <= 120
@@ -165,7 +165,8 @@ service cloud.firestore {
         && request.resource.data.mode in ['pas', 'potong'] && request.resource.data.mulai is string && request.resource.data.mulai.size() <= 10
         && request.resource.data.akhir is string && request.resource.data.akhir.size() <= 10
         && request.resource.data.foto is string && (request.resource.data.foto == '' || request.resource.data.foto == 'bawaan:gedung'
-          || (request.resource.data.foto.matches('data:image/jpeg;base64,.*') && request.resource.data.foto.size() <= 600000));
+          || (request.resource.data.foto.matches('data:image/jpeg;base64,.*') && request.resource.data.foto.size() <= 600000)
+          || (request.resource.data.tipe == 'video' && request.resource.data.foto.matches('data:video/mp4;base64,.*') && request.resource.data.foto.size() <= 900000));
       allow delete: if admin();
     }
     // v5.48 pengajuan izin dari wali: wali membuat/membatalkan (saat menunggu) untuk ananda sendiri; staf menjawab
