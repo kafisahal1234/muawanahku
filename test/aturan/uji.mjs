@@ -239,6 +239,16 @@ await cek("wali kueri semua simak ditolak", assertFails(getDocs(collection(wl, "
 await cek("staf tandai simak dilihat", assertSucceeds(updateDoc(doc(st9, "mk_simakRumah/sr1"), { dilihat: { oleh: "kaafi", ts: 2 } })));
 await cek("staf ubah isi simak ditolak", assertFails(updateDoc(doc(st9, "mk_simakRumah/sr1"), { hasil: "ulang" })));
 await cek("staf buat simak ditolak", assertFails(setDoc(doc(st9, "mk_simakRumah/sr3"), simak)));
+// v5.91 wali hanya mengunduh catatan ananda: kueri tersaring harus diizinkan & hasilnya hanya catatan ananda
+await env.withSecurityRulesDisabled(async c => { const d = c.firestore();
+  await setDoc(doc(d, "mk_absenHalaqah/h1"), { halaqah: "q1", tanggal: "2026-12-07", status: { s001: "H", s002: "A" } });
+  await setDoc(doc(d, "mk_absenHalaqah/h2"), { halaqah: "q2", tanggal: "2026-12-07", status: { s003: "H" } });
+  await setDoc(doc(d, "mk_mutabaah/s001_2026-12-07"), { santri: "s001", tanggal: "2026-12-07", ibadah: [] });
+  await setDoc(doc(d, "mk_mutabaah/s002_2026-12-07"), { santri: "s002", tanggal: "2026-12-07", ibadah: [] }); });
+{ const r = await getDocs(query(collection(wl, "mk_absenHalaqah"), where("status.s001", "!=", null)));
+  await cek("wali kueri absen ananda: hanya halaqah ananda", r.size === 1 && r.docs[0].id === "h1" ? Promise.resolve() : Promise.reject(new Error("hasil " + r.size)));
+  const m = await getDocs(query(collection(wl, "mk_mutabaah"), where("santri", "==", "s001")));
+  await cek("wali kueri mutaba'ah ananda saja", m.size === 1 ? Promise.resolve() : Promise.reject(new Error("hasil " + m.size))); }
 await cek("keluar: hapus sesi sendiri", assertSucceeds(deleteDoc(doc(wl, "mk_sesi/wali1"))));
 await cek("setelah keluar, baca ditolak", assertFails(getDocs(collection(wl, "mk_setoran"))));
 console.log(`lulus ${lulus}, gagal ${gagal}`);

@@ -2,7 +2,7 @@
 // Rahasia: FIREBASE_SA (isi JSON service account Firebase) di GitHub → Settings → Secrets → Actions.
 // Mode uji (tanpa Firebase): node tools/notif/kirim.mjs --uji data.json "2026-11-30T05:16:00"
 import { build } from "esbuild";
-import { readFileSync, existsSync } from "fs";
+import { readFileSync, existsSync, writeFileSync } from "fs";
 import { fileURLToPath, pathToFileURL } from "url";
 import { dirname, join } from "path";
 
@@ -41,7 +41,13 @@ const ambil = async (col, q) => { const snap = await (q ? q(db.collection("mk_" 
 
 // 1) data: koleksi kecil penuh + data hari ini saja
 const cols = {};
-try { for (const c of KECIL) cols[c] = await ambil(c); }
+// v5.91 hemat kuota: data master yang jarang berubah (ustadz, asrama, halaqah, jadwal) dibaca ulang paling cepat tiap 30 menit
+// (disimpan sementara di mesin pengirim selama satu putaran); kalender & libur tetap dibaca setiap 5 menit.
+const SIMPAN_KECIL = "/tmp/mq_kecil.json", JEDA_KECIL = 30 * 60e3;
+try { let lama = null; try { lama = JSON.parse(readFileSync(SIMPAN_KECIL, "utf8")); } catch (e) { }
+  const pakaiLama = lama && Date.now() - lama.ts < JEDA_KECIL && !process.argv.includes("--segar");
+  for (const c of KECIL) cols[c] = pakaiLama && c !== "kalender" && c !== "mutLibur" && lama.cols[c] ? lama.cols[c] : await ambil(c);
+  if (!pakaiLama) try { writeFileSync(SIMPAN_KECIL, JSON.stringify({ ts: Date.now(), cols })); } catch (e) { } }
 catch (e) { console.log("Belum bisa membaca database:", String(e.message || e).slice(0, 300)); process.exit(0); }
 I.isiData(cols);
 const T = I.hariIni();

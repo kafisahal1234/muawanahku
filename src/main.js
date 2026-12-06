@@ -8,7 +8,7 @@ import { pasangZoom } from "./zoom.js";
 import { pasangHitung } from "./hitung.js";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { html, nav, useApp, Icon, ToastHost } from "./ui.js";
-import { S, initStore, sambungUlang, toast, segarkanTampilan, dengarAju } from "./store.js";
+import { S, initStore, sambungUlang, toast, segarkanTampilan, dengarAju, dengarWali } from "./store.js";
 import { selaraskanJam } from "./waktu.js";
 import { selaraskanKodeWali } from "./cloud.js";
 import * as L from "./logic.js";
@@ -175,7 +175,7 @@ function Splash() {
     <svg class="sp3-gel" viewBox="0 0 200 24" aria-hidden="true"><path d="M8 15 C52 2 92 25 136 11 S186 6 194 9" /><path d="M28 20 C66 12 104 25 144 17" /></svg></div>`;
 }
 function App() {
-  useApp(); const online = useOnline(); PS.usePendengarPesan();
+  useApp(); const online = useOnline(); PS.usePendengarPesan(); if (nav.user && nav.user.kind === "wali" && S.sesi) dengarWali(nav.user.id); // v5.91 wali: unduh catatan ananda saja
   // Daftarkan kode akses wali ke server (dipakai aturan database untuk sesi wali); hanya dari akun staf, saat data santri berubah
   useEffect(() => { if (!(S.ready && S.cloud && S.sesi && S.sesi.jenis === "staff")) return; const tm = setTimeout(() => {
     const peta = L.petaKodeWali(), sig = JSON.stringify(peta); if (sig === App._kw) return; App._kw = sig;
