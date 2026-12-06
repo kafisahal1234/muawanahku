@@ -25,7 +25,7 @@ export function JalurIqra({ t, kecil }) {
   const j = t.quran ? 7 : t.jilid || 0;
   return html`<div class=${"iq-jalur" + (kecil ? " kecil" : "")} role="img" aria-label=${t.label}>
     ${[1, 2, 3, 4, 5, 6].map(n => html`<span class=${n < j ? "ok" : n === j ? "kini" : ""}><i style=${n === j && !t.quran ? `width:${Math.min(100, (t.hal / L.IQRA_HAL) * 100)}%` : ""}></i><b>${n}</b></span>`)}
-    <span class=${"qr" + (t.quran ? " ok" : "")}><b>Al-Qur'an</b></span></div>`;
+    <span class=${"iq-qr" + (t.quran ? " ok" : "")}><b>Al-Qur'an</b></span></div>`;
 }
 
 export function TahsinCard({ s, aksi }) {
@@ -53,7 +53,7 @@ export function TahsinList({ hid }) {
     onClick=${bisaInput ? () => nav.go("tahsin", { sid: s.id }) : () => nav.go("santri", { sid: s.id })} />`;
   return html`<${SubHeader} title="Tahsin (Iqro')" sub=${`${hq.nama} · ${L.fmtTgl(tgl)} · ${sudah.length}/${data.length} sudah membaca`} />
     <div class="wrap">
-      <${Card}><div class="iq-ringkas">${per.map((n, i) => html`<span class=${n ? "ada" : ""}><b>${n}</b><small>Iqro' ${i + 1}</small></span>`)}<span class=${"qr" + (lulus ? " ada" : "")}><b>${lulus}</b><small>Al-Qur'an</small></span></div>
+      <${Card}><div class="iq-ringkas">${per.map((n, i) => html`<span class=${n ? "ada" : ""}><b>${n}</b><small>Iqro' ${i + 1}</small></span>`)}<span class=${"iq-qr" + (lulus ? " ada" : "")}><b>${lulus}</b><small>Al-Qur'an</small></span></div>
         ${siap ? html`<p class="small" style="margin:10px 0 0"><b style="color:#8A5A00">${siap} santri menunggu ujian kenaikan jilid.</b> ${bolehUji() ? "Buka namanya untuk mencatat hasil ujian." : `Diuji oleh Wadir Tahfidz (${namaPenguji()}).`}</p>` : null}</${Card}>
       ${data.length ? null : html`<${Card}><${Empty} t="Belum ada santri tahsin di halaqah ini." icon="bookopen" /></${Card}>`}
       ${belum.length ? html`<${Card} title=${`Belum membaca hari ini (${belum.length})`}><div class="list">${belum.map(baris)}</div></${Card}>` : data.length ? html`<div class="selesai-card"><span class="sc-ic"><${Icon} n="check" s=${24} c="#fff" w=${3} /></span><div><b>Semua santri tahsin sudah membaca hari ini</b><small>Alhamdulillah</small></div></div>` : null}
@@ -162,7 +162,7 @@ export function RekapTahsin() {
       rows: g.rows.map(({ s, t, n }, i) => [i + 1, s.nama, t.quran ? "Al-Qur'an" : t.jilid ? `Iqro' ${t.jilid}` : "-", t.quran ? t.ket || "-" : `${t.hal || 0}/${L.IQRA_HAL}`, t.siapUjian ? "Siap ujian" : t.gagal ? "Mengulang" : t.quran ? "Lulus Iqro'" : "Belajar", n.length + "x", n.length ? L.fmtTgl(n[n.length - 1].tanggal) : "-"]) })) }));
   return html`<${SubHeader} title="Rekap Tahsin" sub=${semua ? "Semua halaqah" : hq ? hq.nama : ""} />
     <div class="wrap">${rows.length ? html`
-      <${Card}><div class="iq-ringkas">${per.map((n, i) => html`<span class=${n ? "ada" : ""}><b>${n}</b><small>Iqro' ${i + 1}</small></span>`)}<span class=${"qr" + (lulus ? " ada" : "")}><b>${lulus}</b><small>Al-Qur'an</small></span></div>
+      <${Card}><div class="iq-ringkas">${per.map((n, i) => html`<span class=${n ? "ada" : ""}><b>${n}</b><small>Iqro' ${i + 1}</small></span>`)}<span class=${"iq-qr" + (lulus ? " ada" : "")}><b>${lulus}</b><small>Al-Qur'an</small></span></div>
         <div class="stats mt8"><${Stat} label="Santri tahsin" value=${rows.length} /><${Stat} label="Siap ujian" value=${siap} tone=${siap ? "gold" : ""} /><${Stat} label="Lulus Iqro'" value=${lulus} tone="green" /></div></${Card}>
       ${grup.map(g => html`<${Card} title=${g.h.nama} right=${html`<small>${g.rows.length} santri</small>`}><div class="list">${g.rows.map(({ s, t, n }) => html`<${Row} name=${s.nama} sub=${`${t.label} · ${n.length}x membaca bulan ini`}
         right=${t.siapUjian ? html`<${Pill} t="Menunggu ujian" tone="gold" />` : t.quran ? html`<${Pill} t="Al-Qur'an" tone="green" />` : html`<span class="iq-mini"><b>${t.jilid || "?"}</b><small>${t.hal || 0}/${L.IQRA_HAL}</small></span>`} />`)}</div></${Card}>`)}

@@ -136,7 +136,7 @@ export function NilaiMapel({ mapel, kelas }) {
   const simpanP = () => { if (!ed.nama.trim()) return; const tgl = ed.tgl || L.today(); if (ed.baru) { setPl([...pl, { id: ed.id, nama: ed.nama.trim(), tgl }]); setPa(ed.id); } else setPl(pl.map(p => (p.id === ed.id ? { ...p, nama: ed.nama.trim(), tgl } : p))); setEd(null); };
   const hapusP = () => { const np = pl.filter(p => p.id !== ed.id), nn = { ...pn }; delete nn[ed.id]; setPl(np); setPn(nn); setPa(np[0] ? np[0].id : null); setEd(null); };
   const num = (val, lab, on) => html`<input type="number" min="0" max="100" inputmode="numeric" value=${val ?? ""} aria-label=${lab} onInput=${e => on(e.target.value)} />`;
-  const nm = s => html`<td style="min-width:120px;position:sticky;left:0;background:#fff;z-index:1"><b style="font-size:12.5px">${s.nama}</b></td>`;
+  const nm = s => html`<td class="nm-sel"><b>${s.nama}</b></td>`;
   const cur = pl.find(p => p.id === pa);
   const [imp, setImp] = useState(false);
   const pakaiImpor = (h, info) => {

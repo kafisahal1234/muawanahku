@@ -86,6 +86,9 @@ export async function htmlKeDocx(docHtml, pilihHalaman = ".rp-page") {
     const nKol = Math.max(1, ...trs.map(tr => [...tr.children].reduce((a, c) => a + (Number(c.getAttribute("colspan")) || 1), 0)));
     const lebar = lebarKolom(tb, nKol, lebarTotal), tanpaGaris = tb.classList.contains("qid");
     const fs = tb.classList.contains("qket") || tanpaGaris ? 12.5 : 13.3; // sama dengan ukuran di PDF (13,3px = 10 pt)
+    // v6.3: tinggi baris minimum sama dengan pratinjau/PDF (dulu baris Word rapat sehingga halaman tampak setengah kosong)
+    const pg = tb.closest ? tb.closest(".rp-page") : null, di = c => !!(pg && pg.classList.contains(c));
+    const hTd = tanpaGaris ? 0 : tb.classList.contains("qtight") ? 18.5 : di("rp-p2") ? 28 : di("rp-p3") ? 27 : tb.classList.contains("qket") ? 24 : 21, hTh = di("rp-p2") ? 25 : hTd;
     const rows = trs.map(tr => {
       let ci = 0; const h2 = tr.classList.contains("qh2"), zebra = tr.classList.contains("qz");
       const cells = [...tr.children].map(c => {
@@ -99,7 +102,8 @@ export async function htmlKeDocx(docHtml, pilihHalaman = ".rp-page") {
           margins: { top: 20, bottom: 20, left: w < 45 * PX ? 15 : 70, right: w < 45 * PX ? 15 : 70 },
           children: [new Paragraph({ alignment: th || kls.includes("qc") ? AlignmentType.CENTER : AlignmentType.LEFT, spacing: { before: 0, after: 0 }, children: isi })] });
       });
-      return new TableRow({ cantSplit: true, children: cells });
+      const tg = [...tr.children].some(c => c.tagName === "TH") ? hTh : hTd;
+      return new TableRow({ cantSplit: true, height: tg ? { value: Math.round(tg * PX), rule: HeightRule && HeightRule.ATLEAST ? HeightRule.ATLEAST : "atLeast" } : undefined, children: cells });
     });
     return new Table({ width: { size: lebar.reduce((a, b) => a + b, 0), type: WidthType.DXA }, columnWidths: lebar, layout: TableLayoutType.FIXED, borders: tanpaGaris ? NOB : undefined, rows });
   }

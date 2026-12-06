@@ -25,8 +25,8 @@ async def main():
         await pg.click(".fab-tab"); await pg.wait_for_timeout(600)
         await pg.locator(".akun-row").nth(1).click(); await pg.wait_for_timeout(700)
         await pg.screenshot(path=str(D / "profil_santri.png"), full_page=True)
-        if await pg.locator(".pf-id .foto-btn").count():
-            await pg.locator(".pf-id .foto-btn").click(); await pg.wait_for_timeout(400); await pg.screenshot(path=str(D / "foto_besar.png")); await pg.keyboard.press("Escape")
+        if await pg.locator(".kp-id .foto-btn").count():
+            await pg.locator(".kp-id .foto-btn").click(); await pg.wait_for_timeout(400); await pg.screenshot(path=str(D / "foto_besar.png")); await pg.keyboard.press("Escape")
         await masuk(pg, "admin123", "contoh123")
         await pg.click(".bnav >> text=Daftar Akun"); await pg.wait_for_timeout(600)
         await pg.locator(".akun-row").nth(0).click(); await pg.wait_for_timeout(700)
