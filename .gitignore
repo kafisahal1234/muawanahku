@@ -8,3 +8,7 @@ test/aturan/node_modules/
 test/aturan/*.log
 __pycache__/
 tools/notif/.inti.mjs
+functions/lib/
+functions/node_modules/
+functions/.env
+test/aturan/storage.rules.uji

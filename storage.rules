@@ -1,0 +1,53 @@
+rules_version = '2';
+// Aturan Cloud Storage MuawanahQu (paket Blaze).
+// Berkas: story/<id>.jpg (24 jam, dihapus otomatis 2 hari), album/<id>_<i>.jpg, sorotan/<id>.jpg, slide/<id>_<ts>.(jpg|mp4).
+// Prinsip sama dengan firestore.rules: hanya perangkat dengan sesi sah (mk_sesi) yang boleh membaca/mengunggah.
+// Alamat unduhan (berisi token acak) hanya tersimpan di dokumen Firestore yang sudah dijaga aturan database.
+service firebase.storage {
+  match /b/{bucket}/o {
+    function sesi() { return firestore.get(/databases/(default)/documents/mk_sesi/$(request.auth.uid)).data; }
+    function adaSesi() { return request.auth != null && firestore.exists(/databases/(default)/documents/mk_sesi/$(request.auth.uid)); }
+    function akunSah(u, h) { let a = firestore.get(/databases/(default)/documents/mk_akun/$(u)).data; return a.hash == h && a.get('hapus', false) != true && a.get('nonaktif', false) != true; }
+    function staf() { return adaSesi() && sesi().jenis == 'staff' && akunSah(sesi().u, sesi().h); }
+    function wali() { return adaSesi() && sesi().jenis == 'wali' && firestore.exists(/databases/(default)/documents/mk_kodeWali/$(sesi().kode)); }
+    function peran() { return firestore.get(/databases/(default)/documents/mk_staffEdit/$(sesi().sid)).data; }
+    function admin() { return staf() && peran().username == sesi().u && ('admin' in peran().roles); }
+    function pemoderasi() { return staf() && peran().username == sesi().u && (('admin' in peran().roles) || ('mudir' in peran().roles)); }
+    function gambar(maks) { return request.resource.contentType == 'image/jpeg' && request.resource.size <= maks; }
+
+    // Story "Hanya Ustadz" (untuk = staf) tidak boleh terbaca wali: sasaran disimpan di metadata berkas saat unggah.
+    // Daftar isi folder (list) hanya untuk staf agar wali tidak bisa menelusuri berkas.
+    match /story/{f} {
+      allow get: if staf() || (wali() && resource.metadata.untuk == 'semua');
+      allow list: if staf();
+      allow create: if staf() && gambar(3 * 1024 * 1024) && request.resource.metadata.oleh == sesi().sid && request.resource.metadata.untuk in ['semua', 'staf'];
+      allow update: if false;
+      allow delete: if staf() && (resource.metadata.oleh == sesi().sid || pemoderasi());
+    }
+    match /album/{f} {
+      allow get: if staf() || wali();
+      allow list: if staf();
+      allow create: if admin() && gambar(3 * 1024 * 1024);
+      allow update: if false;
+      allow delete: if admin();
+    }
+    match /sorotan/{f} {
+      allow get: if staf() || wali();
+      allow list: if staf();
+      allow create: if admin() && gambar(3 * 1024 * 1024);
+      allow update: if false;
+      allow delete: if admin();
+    }
+    match /slide/{f} {
+      allow get: if staf() || wali();
+      allow list: if staf();
+      allow create: if admin() && (gambar(3 * 1024 * 1024) || (request.resource.contentType == 'video/mp4' && request.resource.size <= 8 * 1024 * 1024));
+      allow update: if false;
+      allow delete: if admin();
+    }
+    // selain folder di atas: tertutup
+    match /{semua=**} {
+      allow read, write: if false;
+    }
+  }
+}
