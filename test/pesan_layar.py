@@ -14,7 +14,7 @@ async def main():
           const t=Date.now(); d.story={stA:{oleh:'kaafi',foto:c.toDataURL('image/jpeg',.7),teks:'Murojaah pagi',untuk:'semua',ts:t-3600e3,exp:t+20*3600e3}}; d.storyLihat={}; d.dm={}; localStorage.setItem(k, JSON.stringify(d)); })()""")
         # 1) kaafi → syamsul lewat Pesan baru
         await masuk(pg, "kaafi"); await pg.locator(".fab-tab").click(); await pg.wait_for_timeout(700)
-        await pg.locator(".ig-dm").click(); await pg.wait_for_timeout(500); await pg.screenshot(path=str(O / "1_kosong.png"))
+        await pg.locator(".ig-top [aria-label='Pesan']").click(); await pg.wait_for_timeout(500); await pg.screenshot(path=str(O / "1_kosong.png"))
         await pg.locator("[aria-label='Pesan baru']").click(); await pg.wait_for_timeout(400)
         await pg.locator(".dm-ke input").fill("syam"); await pg.wait_for_timeout(300); await pg.locator(".dm-row").first.click(); await pg.wait_for_timeout(500)
         await pg.locator(".dm-in textarea").fill("Assalamu'alaikum ustadz, jadwal halaqah besok tetap?"); await pg.locator(".dm-kirim").click(); await pg.wait_for_timeout(400)
@@ -24,7 +24,7 @@ async def main():
         # 2) syamsul: lencana, buka, balas, lalu balas story kaafi
         await masuk(pg, "syamsul"); await pg.locator(".fab-tab").click(); await pg.wait_for_timeout(700)
         h["lencana"] = await pg.locator(".ig-dm-n").inner_text() if await pg.locator(".ig-dm-n").count() else "-"
-        await pg.locator(".ig-dm").click(); await pg.wait_for_timeout(500); h["daftar_baru"] = await pg.locator(".dm-row.baru").count(); await pg.screenshot(path=str(O / "3_daftar_syamsul.png"))
+        await pg.locator(".ig-top [aria-label='Pesan']").click(); await pg.wait_for_timeout(500); h["daftar_baru"] = await pg.locator(".dm-row.baru").count(); await pg.screenshot(path=str(O / "3_daftar_syamsul.png"))
         await pg.locator(".dm-row").first.click(); await pg.wait_for_timeout(600)
         await pg.locator(".dm-in textarea").fill("Wa'alaikumussalam, tetap insyaAllah."); await pg.locator(".dm-kirim").click(); await pg.wait_for_timeout(400)
         await pg.screenshot(path=str(O / "4_obrolan_syamsul.png"))
@@ -37,11 +37,12 @@ async def main():
         # 3) kaafi: Dilihat + balasan story, batalkan kirim
         await masuk(pg, "kaafi"); await pg.locator(".fab-tab").click(); await pg.wait_for_timeout(700)
         h["lencana_kaafi"] = await pg.locator(".ig-dm-n").inner_text() if await pg.locator(".ig-dm-n").count() else "-"
-        await pg.locator(".ig-dm").click(); await pg.wait_for_timeout(500); h["cuplikan"] = await pg.locator(".dm-row .dm-cuplik").first.inner_text()
+        await pg.locator(".ig-top [aria-label='Pesan']").click(); await pg.wait_for_timeout(500); h["cuplikan"] = await pg.locator(".dm-row .dm-cuplik").first.inner_text()
         await pg.locator(".dm-row").first.click(); await pg.wait_for_timeout(700)
         h["ada_story"] = await pg.locator(".dm-story img").count(); h["jml_pesan"] = await pg.locator(".dm-gel").count()
         await pg.screenshot(path=str(O / "6_obrolan_kaafi_story.png"))
         await pg.locator(".dm-msg.saya .dm-gel").first.click(button="right"); await pg.wait_for_timeout(300)
+        await pg.locator(".dm-aksi-menu button:has-text('Batalkan kirim')").click(); await pg.wait_for_timeout(300)
         await pg.locator(".dialog button:has-text('Batalkan kirim')").click(); await pg.wait_for_timeout(500); h["setelah_batal"] = await pg.locator(".dm-gel").count()
         for k, v in h.items(): print(f"{k:16} {v}")
         print("ERR", err); await b.close()

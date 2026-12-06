@@ -50,11 +50,18 @@ export function kabarItems() {
       judul: `Alhamdulillah! ${s.nama} menyelesaikan hafalan Juz ${r.juz}`,
       isi: `${s.nama} telah menuntaskan seluruh hafalan Juz ${r.juz}. Semoga Allah memudahkan untuk menjaga hafalannya dan melanjutkan ke Tasmi'.`, juz: r.juz });
   });
+  // v6.2 (keputusan pengguna): posting milad TIDAK hilang setelah harinya — setiap milad sejak Kabar dimulai tetap tampil (masa simpan 2,5 tahun)
+  // selama masih santri/ustadz aktif (santri lulus/dihapus → postingnya ikut tidak tampil). id tetap per tanggal milad agar Barakallah & komentar tidak hilang.
+  const mulaiYmd = ymdWib(MULAI), batasYmd = L.addDays(T, -HARI_SIMPAN);
   const milad = (a, kind, tgl) => {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(tgl) || tgl.slice(5, 10) !== T.slice(5, 10)) return;
-    items.push({ id: `milad-${kind}-${a.id}-${T}`, tipe: "milad", label: "Milad hari ini", rubrik: "Keluarga Besar", nama: a.nama, ayah: kind === "santri" ? a.ayah || "" : "", foto: fotoAnggota(kind, a.id), ...badanAnggota(kind, a.id), sid: kind === "santri" ? a.id : null,
-      judul: `Hari ini milad ${a.nama}`, isi: `Keluarga besar Al Muawanah bersyukur atas bertambahnya usia ${a.nama}. Semoga Allah memberi umur yang berkah, kesehatan, dan istiqamah dalam kebaikan.`,
-      detail: kind === "santri" ? `Santri kelas ${a.kelas}` : "Ustadz/staf Al Muawanah", kelas: kind === "santri" ? a.kelas : "", asrama: kind === "santri" ? L.asramaAman(a.asrama).nama : "", waktu: new Date(T + "T06:00:00+07:00").getTime() });
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(tgl)) return; const md = tgl.slice(5, 10);
+    for (let y = Number(mulaiYmd.slice(0, 4)); y <= Number(T.slice(0, 4)); y++) {
+      const D = `${y}-${md}`, dt = new Date(D + "T06:00:00+07:00"); if (isNaN(dt) || ymdWib(dt.getTime()) !== D || D < mulaiYmd || D > T || D < batasYmd) continue;
+      const kini = D === T;
+      items.push({ id: `milad-${kind}-${a.id}-${D}`, tipe: "milad", label: kini ? "Milad hari ini" : "Milad", rubrik: "Keluarga Besar", nama: a.nama, ayah: kind === "santri" ? a.ayah || "" : "", foto: fotoAnggota(kind, a.id), ...badanAnggota(kind, a.id), sid: kind === "santri" ? a.id : null,
+        judul: kini ? `Hari ini milad ${a.nama}` : `Milad ${a.nama}`, isi: `Keluarga besar Al Muawanah bersyukur atas bertambahnya usia ${a.nama}. Semoga Allah memberi umur yang berkah, kesehatan, dan istiqamah dalam kebaikan.`,
+        detail: kind === "santri" ? `Santri kelas ${a.kelas}` : "Ustadz/staf Al Muawanah", kelas: kind === "santri" ? a.kelas : "", asrama: kind === "santri" ? L.asramaAman(a.asrama).nama : "", waktu: dt.getTime(), tglMilad: D });
+    }
   };
   santri.forEach(s => { const md = L.miladSantri(s); if (md) milad({ ...s }, "santri", "2000-" + md); }); // hanya bulan-tanggal yang dipakai (wali tidak menerima tahun lahir santri lain)
   L.staffAktif().filter(g => g.id !== "admin" && !L.akunNonaktif(g)).forEach(g => milad(g, "staff", String((get("profil", g.id) || {}).tglLahir || g.tglLahir || g.lahir || "")));

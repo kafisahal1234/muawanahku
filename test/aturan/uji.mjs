@@ -201,6 +201,13 @@ await cek("penerima tandai dibaca", assertSucceeds(updateDoc(doc(wl, "mk_dm/d1")
 await cek("pengirim tandai dibaca ditolak", assertFails(updateDoc(doc(st9, "mk_dm/d5"), { teks: "ubah" })));
 await cek("penerima ubah isi ditolak", assertFails(updateDoc(doc(wl, "mk_dm/d1"), { teks: "ubah" })));
 await cek("penerima hapus pesan orang ditolak", assertFails(deleteDoc(doc(wl, "mk_dm/d1"))));
+await cek("v6.2 penerima beri reaksi ❤", assertSucceeds(updateDoc(doc(wl, "mk_dm/d1"), { suka: { "w_s001": "❤️" } })));
+await cek("v6.2 pengirim beri reaksi pada pesannya", assertSucceeds(updateDoc(doc(st9, "mk_dm/d1"), { suka: { "w_s001": "❤️", "kaafi": "👍" } })));
+await cek("v6.2 ubah reaksi orang lain ditolak", assertFails(updateDoc(doc(wl, "mk_dm/d1"), { suka: { "w_s001": "❤️", "kaafi": "😂" } })));
+await cek("v6.2 orang ketiga beri reaksi ditolak", assertFails(updateDoc(doc(ad, "mk_dm/d1"), { suka: { admin: "❤️" } })));
+await cek("v6.2 reaksi sambil ubah isi ditolak", assertFails(updateDoc(doc(wl, "mk_dm/d1"), { suka: { "w_s001": "😮" }, teks: "ubah" })));
+await cek("v6.2 balas pesan dengan kutipan", assertSucceeds(setDoc(doc(wl, "mk_dm/d9"), { anggota: ["kaafi", "w_s001"], obrolan: "kaafi__w_s001", dari: "w_s001", ke: "kaafi", teks: "Baik ustadz", ts: 9, balas: { id: "d1", dari: "kaafi", teks: "Assalamu'alaikum" } })));
+await cek("v6.2 kutipan terlalu panjang ditolak", assertFails(setDoc(doc(wl, "mk_dm/d10"), { anggota: ["kaafi", "w_s001"], obrolan: "kaafi__w_s001", dari: "w_s001", ke: "kaafi", teks: "x", ts: 9, balas: { id: "d1", dari: "kaafi", teks: "a".repeat(141) } })));
 await cek("pengirim batalkan kirim", assertSucceeds(deleteDoc(doc(st9, "mk_dm/d1"))));
 // v5.32: balasan komentar & ❤ komentar
 await cek("wali balas komentar", assertSucceeds(setDoc(doc(wl, "mk_kabarKomen/kb1"), { kabar: "tasmi-t1", oleh: "w_s001", teks: "Aamiin", ts: 2, balas: "k1" })));
