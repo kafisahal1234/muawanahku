@@ -96,7 +96,7 @@ const hafalBenar = x => JSON.stringify(x.h) === JSON.stringify({ selesai: [30, 2
   await pg.goto(URL_APP); await pg.waitForSelector("input[autocomplete=username]", { timeout: 30000 }); await tunggu(pg, () => self.__mqUji && self.__mqUji.S.mode === "db" && self.__mqUji.S.perluMasuk); await pg.waitForTimeout(800);
   await pg.getByText("Wali Santri", { exact: true }).click(); await pg.waitForTimeout(300);
   await pg.fill("form input.in", "ibrahim040911"); await pg.click("button[type=submit]");
-  await tunggu(pg, () => self.__mqUji && self.__mqUji.S.ready && self.__mqUji.S.sesi && localStorage.getItem("mk_titik_ok"));
+  await tunggu(pg, () => self.__mqUji && self.__mqUji.S.ready && self.__mqUji.S.sesi && localStorage.getItem("mk_titik_ok") && localStorage.getItem("mk_user")); // tunggu masuk selesai sebelum muat ulang
   await pg.reload(); await tunggu(pg, () => self.__mqUji && self.__mqUji.S.ready && self.__mqUji.S.data.setoran && self.__mqUji.S.data.setoran.N1 && self.__mqUji.S.data.hafalanTitik.t001);
   // tangkapan layar: tab Hafalan wali dengan tombol "Tampilkan catatan sebelum …"
   try { await pg.getByText("Hafalan", { exact: true }).last().click(); await pg.waitForTimeout(1200); await pg.evaluate(() => { const b = document.querySelector(".data-lama"); b && b.scrollIntoView({ block: "center" }); }); await pg.waitForTimeout(400);
