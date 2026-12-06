@@ -8,6 +8,7 @@ import { useEffect, useState } from "preact/hooks";
 import { html, nav, Icon } from "./ui.js";
 import { S, toast } from "./store.js";
 import { VERSI } from "./s_system.js";
+import { adaRingkasan } from "./yangbaru.js";
 
 const BUILD = typeof __BUILD__ !== "undefined" ? __BUILD__ : "";
 const KUNCI_VERSI = "mq:versi-terpasang", KUNCI_PULIH = "mq:pembaruan-dari";
@@ -54,7 +55,7 @@ export function pasangPembaruan() {
   try {
     const dari = localStorage.getItem(KUNCI_PULIH), lama = localStorage.getItem(KUNCI_VERSI);
     localStorage.setItem(KUNCI_VERSI, VERSI); localStorage.removeItem(KUNCI_PULIH);
-    if (dari || (lama && lama !== VERSI)) setTimeout(() => toast(`Aplikasi diperbarui ke ${VERSI}`, "ok"), 1800);
+    if ((dari || (lama && lama !== VERSI)) && !adaRingkasan()) setTimeout(() => toast(`Aplikasi diperbarui ke ${VERSI}`, "ok"), 1800);
   } catch (e) { }
   if (!bisaCek()) return;
   setInterval(() => { if (document.visibilityState === "visible") cekVersi(); }, CEK_MS);

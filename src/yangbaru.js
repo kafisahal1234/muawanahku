@@ -1,0 +1,83 @@
+// v6.1 "Yang baru di aplikasi": ringkasan tiap pembaruan.
+// - Lembar muncul SEKALI setelah aplikasi diperbarui, hanya bila ada pembaruan `penting` untuk akun ini.
+// - Riwayat lengkap: Akun → Yang baru di aplikasi (layar `yangBaru`).
+// Setiap rilis yang terasa bagi pengguna: tambahkan entri PALING ATAS di RIWAYAT.
+//   staf = poin untuk akun ustadz/staf, wali = poin untuk wali (bahasa orang tua; kosongkan bila tidak terasa bagi wali).
+//   penting: true = lembar muncul; false = hanya dicatat di riwayat.
+import { useState, useEffect } from "preact/hooks";
+import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
+import { VERSI } from "./s_system.js";
+
+export const RIWAYAT = [
+  { v: "v6.1", tgl: "7 Desember 2026", penting: true,
+    staf: ["Setiap aplikasi diperbarui, ringkasan seperti ini muncul sekali. Riwayatnya ada di Akun → Yang baru di aplikasi."],
+    wali: ["Setiap aplikasi diperbarui, ringkasan seperti ini muncul sekali. Riwayatnya ada di Akun → Yang baru di aplikasi."] },
+  { v: "v6.0", tgl: "7 Desember 2026", penting: false,
+    staf: ["Tampilan dirapikan: tulisan di foto Beranda lebih jelas, angka di tombol Atur tidak merah lagi, mode gelap lebih nyaman dibaca."],
+    wali: ["Tampilan Beranda dan mode gelap dirapikan agar lebih nyaman dibaca."] },
+  { v: "v5.99", tgl: "6 Desember 2026", penting: false,
+    staf: ["Data lebih aman: wali hanya bisa membuka catatan anaknya sendiri, pesan pribadi tidak bisa dibaca orang lain."],
+    wali: ["Akun wali tidak lagi keluar sendiri saat baru masuk."] },
+  { v: "v5.92", tgl: "6 Desember 2026", penting: false,
+    staf: ["Tombol simpan dan tab bawah lebih cepat, juga saat tanpa sinyal.", "Poster/video di Beranda tampil utuh di laptop."],
+    wali: ["Aplikasi lebih ringan dan cepat, juga saat sinyal lemah."] },
+  { v: "v5.90", tgl: "5 Desember 2026", penting: false,
+    staf: ["Tandai santri di story atau album: walinya mendapat kabar \"Ada foto ananda hari ini\".", "Lencana pencapaian hafalan tampil di rincian santri.", "Catatan simak hafalan di rumah dari wali bisa dibaca di rincian santri."],
+    wali: ["Kabar langsung setiap ananda setor hafalan.", "Momen ananda: foto kegiatan ananda tampil di Beranda.", "Lencana pencapaian hafalan, bisa dibagikan.", "Catat simak hafalan ananda di rumah saat libur."] },
+];
+
+const KUNCI = "mq:baru-lihat";
+const angka = v => String(v || "").replace(/^v/, "").split(".").map(n => parseInt(n, 10) || 0);
+const lebihBaru = (a, b) => { const x = angka(a), y = angka(b); for (let i = 0; i < Math.max(x.length, y.length); i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
+const poin = (r, wali) => (wali ? r.wali : r.staf) || [];
+let lihatAwal = null;
+function bacaLihat() {
+  if (lihatAwal !== null) return lihatAwal;
+  try {
+    lihatAwal = localStorage.getItem(KUNCI);
+    // pemasangan baru di HP ini: tidak perlu ringkasan (sudah ada panduan pertama kali)
+    if (!lihatAwal) { localStorage.setItem(KUNCI, VERSI); lihatAwal = VERSI; }
+  } catch (e) { lihatAwal = VERSI; }
+  return lihatAwal;
+}
+// pembaruan penting yang belum dilihat untuk akun ini
+export function belumDilihat(wali) {
+  const lihat = bacaLihat();
+  return RIWAYAT.filter(r => r.penting && lebihBaru(r.v, lihat) && !lebihBaru(r.v, VERSI) && poin(r, wali).length);
+}
+// dipakai pembaruan.js: lembar akan muncul → tidak perlu pemberitahuan kecil
+export const adaRingkasan = () => belumDilihat(false).length > 0 || belumDilihat(true).length > 0;
+const tandaiDilihat = () => { try { localStorage.setItem(KUNCI, VERSI); } catch (e) { } lihatAwal = VERSI; };
+
+export function LembarBaru() {
+  useApp();
+  const u = nav.user, wali = u && u.kind === "wali";
+  const [buka, setBuka] = useState(false);
+  const daftar = u ? belumDilihat(wali) : [];
+  useEffect(() => {
+    if (!u || !daftar.length) return;
+    const t = setTimeout(() => { if (!document.querySelector(".sheet-bg,.pd-bg")) setBuka(true); }, 2500);
+    return () => clearTimeout(t);
+  }, [u && u.id, daftar.length]);
+  if (!buka) return null;
+  const tutup = () => { tandaiDilihat(); setBuka(false); };
+  const isi = daftar.flatMap(r => poin(r, wali)).slice(0, 5);
+  return html`<${Sheet} open=${true} title=${`Yang baru di ${VERSI}`} onClose=${tutup}>
+    <div class="yb-lembar"><span class="yb-ic"><${Icon} n="sparkle" s=${22} /></span>
+      <ul class="yb-ul">${isi.map(t => html`<li>${t}</li>`)}</ul>
+      <${Btn} onClick=${tutup}>Mengerti</${Btn}>
+      <button type="button" class="yb-link" onClick=${() => { tutup(); nav.go("yangBaru"); }}>Lihat semua pembaruan</button></div>
+  </${Sheet}>`;
+}
+
+export function YangBaru() {
+  useApp();
+  const wali = nav.user && nav.user.kind === "wali";
+  useEffect(() => { tandaiDilihat(); }, []);
+  const daftar = RIWAYAT.filter(r => poin(r, wali).length && !lebihBaru(r.v, VERSI));
+  return html`<${SubHeader} title="Yang baru di aplikasi" sub=${`Versi terpasang ${VERSI}`} />
+    <div class="wrap">${daftar.length ? daftar.map((r, i) => html`<section class="card yb-kartu">
+      <div class="yb-h"><b class=${"yb-v" + (i === 0 ? " kini" : "")}>${r.v}</b><small>${r.tgl}${i === 0 ? " · terbaru" : ""}</small></div>
+      <ul class="yb-ul">${poin(r, wali).map(t => html`<li>${t}</li>`)}</ul></section>`)
+      : html`<section class="card"><${Empty} t="Belum ada catatan pembaruan." icon="sparkle" /></section>`}</div>`;
+}

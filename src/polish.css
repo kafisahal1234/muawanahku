@@ -2599,3 +2599,22 @@ html[data-tema=gelap] .card .empty,html[data-tema=gelap] .card-b .empty{backgrou
 html[data-tema=gelap] .kb-kosong-sec small{color:#A9BDB1}
 html[data-tema=gelap] .kb-kosong-sec svg{color:#7FD1A3}
 .wl-wrap>.pintas:first-child{margin-top:-6px}
+
+/* v6.1 Yang baru di aplikasi */
+.yb-lembar{display:flex;flex-direction:column;gap:12px;padding:2px 2px 6px}
+.yb-ic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:#E7F2EC;color:#0B5D3B}
+.yb-ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px;color:#1D2B23;font-size:14.5px;line-height:1.5}
+.yb-ul li::marker{color:#0F7A4D}
+.yb-link{background:none;border:0;color:#0B5D3B;font-weight:700;font-size:14px;padding:8px;min-height:44px;cursor:pointer}
+.yb-kartu{padding:14px 16px}
+.yb-h{display:flex;align-items:baseline;gap:10px;margin-bottom:10px}
+.yb-v{font-size:13px;font-weight:800;padding:3px 10px;border-radius:999px;background:#EEF3F0;color:#3C4E44}
+.yb-v.kini{background:#0F7A4D;color:#fff}
+.yb-h small{color:#5B6B62;font-size:13px}
+html[data-tema=gelap] .yb-ic{background:#22362B;color:#9FDDBA}
+html[data-tema=gelap] .yb-ul{color:#E3ECE6}
+html[data-tema=gelap] .yb-ul li::marker{color:#7FD1A3}
+html[data-tema=gelap] .yb-link{color:#9FDDBA}
+html[data-tema=gelap] .yb-v{background:#22362B;color:#C9DCD0}
+html[data-tema=gelap] .yb-v.kini{background:#1E8A58;color:#fff}
+html[data-tema=gelap] .yb-h small{color:#A9BDB1}
