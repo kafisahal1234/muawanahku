@@ -267,6 +267,18 @@ await env.withSecurityRulesDisabled(async c => { const d = c.firestore();
   await cek("wali kueri absen ananda: hanya halaqah ananda", r.size === 1 && r.docs[0].id === "h1" ? Promise.resolve() : Promise.reject(new Error("hasil " + r.size)));
   const m = await getDocs(query(collection(wl, "mk_mutabaah"), where("santri", "==", "s001")));
   await cek("wali kueri mutaba'ah ananda saja", m.size === 1 ? Promise.resolve() : Promise.reject(new Error("hasil " + m.size))); }
+// v5.93 hemat kuota tahap 2: kueri setoran per tanggal (staf & wali) + titik awal hafalan (baca semua yang masuk, tulis hanya server)
+await env.withSecurityRulesDisabled(async c => { const d = c.firestore();
+  await setDoc(doc(d, "mk_setoran/lama1"), { santri: "s001", jenis: "ziyadah", tanggal: "2026-11-20" });
+  await setDoc(doc(d, "mk_setoran/baru1"), { santri: "s001", jenis: "ziyadah", tanggal: "2027-02-01" });
+  await setDoc(doc(d, "mk_hafalanTitik/s001"), { titik: { "2027-01-04": { selesai: [30], aktif: 29, baris: 10 } }, ts: 1 }); });
+{ const r = await getDocs(query(collection(wl, "mk_setoran"), where("tanggal", ">=", "2027-01-01")));
+  await cek("wali kueri setoran sejak batas", r.docs.some(x => x.id === "baru1") && !r.docs.some(x => x.id === "lama1") ? Promise.resolve() : Promise.reject(new Error("hasil " + r.size))); }
+await cek("wali baca titik hafalan", assertSucceeds(getDoc(doc(wl, "mk_hafalanTitik/s001"))));
+await cek("wali tulis titik hafalan ditolak", assertFails(setDoc(doc(wl, "mk_hafalanTitik/s001"), { titik: {} })));
+await cek("staf baca titik hafalan", assertSucceeds(getDocs(collection(st9, "mk_hafalanTitik"))));
+await cek("staf tulis titik hafalan ditolak", assertFails(setDoc(doc(st9, "mk_hafalanTitik/s001"), { titik: {} })));
+await cek("staf kueri setoran rentang lama", assertSucceeds(getDocs(query(collection(st9, "mk_setoran"), where("tanggal", ">=", "2026-11-16"), where("tanggal", "<", "2027-01-01")))));
 // audit 6 Des 2026: wali hanya catatan ananda (aturan, bukan hanya kueri aplikasi) + sid staf tidak bisa dipalsukan
 await env.withSecurityRulesDisabled(async c => { const d = c.firestore();
   await setDoc(doc(d, "mk_bap/b1"), { santri: "s001", poin: 5 });

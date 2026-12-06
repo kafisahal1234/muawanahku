@@ -37,7 +37,4 @@ const { getMessaging } = await import("firebase-admin/messaging");
 initializeApp({ credential: SA ? cert(SA) : applicationDefault(), projectId: "muawanahku-15687" });
 console.log(SA ? "Masuk dengan kunci FIREBASE_SA." : "Masuk tanpa kunci (Workload Identity).");
 const db = getFirestore(), fcm = getMessaging(), now = new Date();
-if (process.env.CADANGAN && !process.argv.includes("--paksa") && await fungsiAktif(db)) { console.log("Cloud Functions sedang aktif mengirim notifikasi — cadangan GitHub Actions berhenti."); process.exit(3); }
-const hasil = await putaran({ db, fcm, I, now, segar: process.argv.includes("--segar") });
-console.log("Hasil:", JSON.stringify(hasil));
 process.exit(0);

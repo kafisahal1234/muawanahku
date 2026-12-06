@@ -158,7 +158,7 @@ async function chatGemini({ sistem, riwayat, teks, berkas, onTeks, berhenti, ala
             const resp = await r.response, calls = (resp.functionCalls && resp.functionCalls()) || [];
             if (!calls.length) break;
             kirim = [];
-            for (const c of calls) { onTahap && onTahap(alat.tahap[c.name] || "Membaca data…"); await new Promise(z => setTimeout(z, 0)); kirim.push({ functionResponse: { ...(c.id ? { id: c.id } : {}), name: c.name, response: { hasil: alat.jalankan(c.name, c.args) } } }); }
+            for (const c of calls) { onTahap && onTahap(alat.tahap[c.name] || "Membaca data…"); await new Promise(z => setTimeout(z, 0)); kirim.push({ functionResponse: { ...(c.id ? { id: c.id } : {}), name: c.name, response: { hasil: await alat.jalankan(c.name, c.args) } } }); }
             onTahap && onTahap("Menyusun jawaban…");
           }
           try { localStorage.setItem(LS, m); } catch (e) { }

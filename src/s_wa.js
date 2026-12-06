@@ -39,9 +39,8 @@ export const pesan = {
 
 // info setoran ziyadah terakhir untuk pesan "setoran tertinggal"
 export function infoSetoran(s) {
-  const z = all("setoran").filter(r => r.santri === s.id && r.jenis === "ziyadah").map(r => r.tanggal).sort();
   const h = L.hafalan(s);
-  return { terakhir: z.length ? z[z.length - 1] : null, posisi: h ? `${h.selesai.length} juz selesai${h.aktif && !h.khatam ? `, sedang Juz ${h.aktif}` : ""}` : "—" };
+  return { terakhir: L.ziyadahTerakhir(s), posisi: h ? `${h.selesai.length} juz selesai${h.aktif && !h.khatam ? `, sedang Juz ${h.aktif}` : ""}` : "—" };
 }
 
 // ---------- Kartu kontak wali (halaman santri) ----------

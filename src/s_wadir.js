@@ -32,7 +32,7 @@ export function Pengelolaan({ ro }) {
     <div class="wrap"><${Card}><div class="stats">${L.adaHalaqah(tgl) ? html`<${Stat} label=${"Absen " + sesi} value=${`${sudah}/${HQ.length}`} sub="halaqah" tone=${sudah < HQ.length ? "gold" : ""} />` : html`<${Stat} label="Halaqah" value="Libur" sub="Ahad" />`}<${Stat} label="Rata hafalan" value=${avg.toFixed(1)} sub="juz" /><${Stat} label="Siap tasmi'" value=${siap} tone="gold" /></div></${Card}>
     ${ro ? html`<${MenuEvaluasi} ket="Pilih yang ingin dievaluasi" items=${[
       { ic: "chart", w: "teal", t: "Rekap Tahfidz", d: "Kehadiran halaqah, ziyadah, murojaah per halaqah & per santri. Bulanan, tengah semester, semester.", go: () => nav.go("rekapTahfidz") },
-      { ic: "star", w: "gold", t: "Peringkat & Tasmi'", d: "Urutan hafalan santri per kelas, dan hasil ujian tasmi' (lulus / ulang).", n: all("setoran").filter(r => r.jenis === "tasmi" && r.lulus && dipP(r.santri)).length, nl: "lulus tasmi'", go: () => nav.go("gabung", { jenis: "peringkatTasmi" }) },
+      { ic: "star", w: "gold", t: "Peringkat & Tasmi'", d: "Urutan hafalan santri per kelas, dan hasil ujian tasmi' (lulus / ulang).", n: [...all("setoran"), ...L.prestasiLama()].filter(r => r.jenis === "tasmi" && r.lulus && dipP(r.santri)).length, nl: "lulus tasmi'", go: () => nav.go("gabung", { jenis: "peringkatTasmi" }) },
       { ic: "iqro", w: "emerald", t: "Tahsin (Iqro')", d: "Santri yang masih belajar Iqro': jilid, halaman, dan yang siap ujian kenaikan.", n: L.santriList().filter(x => L.santriIqra(x) && dipP(x.id)).length, nl: "santri", go: () => nav.go("rekapTahsin") },
       { ic: "alert", w: "coral", t: "Perlu perhatian", d: "Setoran hari ini yang nilainya di bawah KKM.", n: gagal, nl: "hari ini", tone: gagal ? "red" : "", go: () => nav.go("bawahKkm") }]} />`
     : html`<${Card} title="Menu Pengelolaan"><div class="tiles">
@@ -121,7 +121,7 @@ export function Peringkat({ gabung: g }) {
 
 export function RekapTasmi({ gabung: g }) {
   useApp();
-  const l = all("setoran").filter(r => r.jenis === "tasmi").sort((a, b) => b.ts - a.ts);
+  const l = [...all("setoran"), ...L.prestasiLama()].filter(r => r.jenis === "tasmi").sort((a, b) => b.ts - a.ts);
   return html`<${SubHeader} title=${g ? g.t : "Rekap Tasmi'"} sub=${`${l.filter(r => r.lulus).length} lulus · ${l.filter(r => !r.lulus).length} ulang`}>${g ? g.seg : null}</${SubHeader}><div class="wrap"><${Card}>
     ${l.length ? html`<div class="list">${l.map(r => html`<${Row} name=${L.santriAman(r.santri).nama} sub=${`Juz ${r.juz} · ${L.fmtTgl(r.tanggal)} · penguji ${r.penguji || "—"}`} right=${html`<${Pill} t=${(r.lulus ? "Lulus " : "Ulang ") + r.nilai} tone=${r.lulus ? "green" : "red"} />`} />`)}</div>` : html`<${Empty} t="Belum ada tasmi'." icon="mic" />`}</${Card}></div>`;
 }

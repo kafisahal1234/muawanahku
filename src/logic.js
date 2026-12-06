@@ -1,10 +1,7 @@
 import { DATA } from "./data.js";
 import { LIBUR_NASIONAL, SETELAN_DEFAULT } from "./libur.js";
-import { S, all, get, put, subscribe, ONLINE, masukSesi, keluarSesi, perbaruiSesi, dengarUlang, dengarAkunPenuh } from "./store.js";
-import { fbSiap, fbMasuk, salahSandi, santriDariKode } from "./cloud.js";
 import { kini, wib, ymdWib, sekarangWib, hijriah, fmtHijriah, fmtMasehi } from "./waktu.js";
 export { kini, wib, sekarangWib, hijriah, fmtHijriah, fmtMasehi };
-
 // ---------------- tanggal ----------------
 export const pad = n => String(n).padStart(2, "0");
 export const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -282,7 +279,21 @@ export const khususManzil = (tgl = today()) => parseYmd(tgl).getDay() === 6;
 export const liburMutabaah = (tgl = today(), p) => !hariAktif(tgl, "mutabaah", p);
 export function hariRentang(dari, sampai) { const o = []; for (let t = dari; t <= sampai; t = addDays(t, 1)) o.push(t); return o; }
 // rentang hitung: dipotong ke tanggal mulai pakai aplikasi dan hari ini
-export function rentangHitung(rg) { const st = setelan(), t = today(); const dari = rg.dari < st.mulaiPakai ? st.mulaiPakai : rg.dari, sampai = rg.sampai > t ? t : rg.sampai; return { dari, sampai, kosong: dari > sampai }; }
+export function rentangHitung(rg) { const st = setelan(), t = today(); const dari = rg.dari < st.mulaiPakai ? st.mulaiPakai : rg.dari, sampai = rg.sampai > t ? t : rg.sampai;
+  if (dari <= sampai) mintaLama(dari); // v5.97: periode lebih tua dari data yang diunduh → dimuat sekali di latar (tampilan menyegar sendiri)
+  return { dari, sampai, kosong: dari > sampai }; }
+// ---------------- v5.97 hemat kuota tahap 2 ----------------
+// Akun di situs pondok hanya mengunduh catatan harian sejak awal SEMESTER LALU. "" = tanpa batas (belum ada data setua itu).
+// Semester genap → batas = awal semester ganjil; semester ganjil → 1 Januari tahun itu (awal semester genap tahun pelajaran lalu).
+export function batasUnduh(t = today()) {
+  const s = setelan(); if (!s.ganjilMulai) return "";
+  let b = s.genapMulai && t >= s.genapMulai ? s.ganjilMulai : s.ganjilMulai.slice(0, 4) + "-01-01";
+  const aman = addDays(t, -183); if (b > aman) b = aman; // pengaman bila tanggal semester salah isi: minimal ±6 bulan terakhir selalu diunduh
+  return b > (s.mulaiPakai || "") ? b : "";
+}
+S.hitungBatas = batasUnduh; // dipakai store.js (store tidak mengimpor logic.js)
+// Tanggal titik awal hafalan yang disiapkan server: batas sekarang + awal semester berjalan (= batas semester depan)
+export function tanggalTitik(t = today()) { const s = setelan(); return [...new Set([batasUnduh(t), semesterKini(t).mulai])].filter(b => b && b > (s.mulaiPakai || "") && b <= t).sort(); }
 export function hariAktifDalam(rg, jenis, p) { const r = rentangHitung(rg); return r.kosong ? [] : hariRentang(r.dari, r.sampai).filter(t => hariAktif(t, jenis, p)); }
 export function semesterKini(tgl = today()) { const s = setelan(); return tgl >= s.genapMulai ? { nama: "Genap", mulai: s.genapMulai, mid: s.genapMid, selesai: s.genapSelesai } : { nama: "Ganjil", mulai: s.ganjilMulai, mid: s.ganjilMid, selesai: s.ganjilSelesai }; }
 const BLN = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
@@ -357,17 +368,28 @@ let _hafCache = { set: null, awal: null, santri: null, map: new Map() };
 export function hafalan(s, kecuali) {
   if (kecuali) return hitungHafalan(s, kecuali);
   const c = _hafCache;
-  if (c.set !== S.data.setoran || c.awal !== S.data.dataAwal || c.santri !== santriEditGabung()) { c.set = S.data.setoran; c.awal = S.data.dataAwal; c.santri = santriEditGabung(); c.map = new Map(); }
   let r = c.map.get(s.id); if (!r) { r = hitungHafalan(s); c.map.set(s.id, r); }
   return r;
 }
+// v5.97 titik awal hafalan (ditulis server tiap hari di mk_hafalanTitik/<santri>): posisi hafalan dari seluruh setoran
+// SEBELUM tanggal titik. Dipakai hanya bila setoran yang diunduh dibatasi tanggal (S.batasSetoran); titik dipilih yang ≥ batas itu.
+export function titikHafalan(s, sampai) {
+  const B = S.batasSetoran; if (!B || !s) return null;
+  const d = (S.data.hafalanTitik || {})[s.id]; if (!d || !d.titik) return null;
+  const k = Object.keys(d.titik).filter(x => x >= B).sort()[0]; if (!k) return null;
+  const t = { batas: k, ...d.titik[k] }, aw = dataAwal(s);
+  if (aw && aw.ts && t.dibuat && aw.ts > t.dibuat) return null; // data awal diisi ulang setelah titik dibuat → data awal yang berlaku
+  if (sampai && sampai < k) return null;
+  return t;
+}
 function hitungHafalan(s, kecuali, sampai) {
-  const aw = dataAwal(s);
-  let selesai = [...(aw.selesai || [])], aktif = aw.aktif, baris = aw.baris || 0, khatam = false;
+  const aw = dataAwal(s), tt = titikHafalan(s, sampai);
+  let selesai = [...((tt || aw).selesai || [])], aktif = tt ? tt.aktif : aw.aktif, baris = (tt || aw).baris || 0, khatam = !!(tt && tt.khatam);
   // v5.24: tasmi' boleh dilewati (jenis "lewatiTasmi") → juz tetap dihitung hafal, tercatat di belumTasmi sampai tasmi'-nya lulus
-  const belumTasmi = [];
+  const belumTasmi = tt ? [...(tt.belumTasmi || [])] : [];
   const maju = () => { const nx = DATA.urutanJuz.find(j => !selesai.includes(j)); if (nx) { aktif = nx; baris = 0; } else { khatam = true; } };
   for (const r of setoranSantri(s.id, kecuali)) {
+    if (tt && r.tanggal && r.tanggal < tt.batas) continue; // sudah tercakup titik awal
     if (aw.ts && r.ts && r.ts < aw.ts) continue; // data awal yang diisi belakangan sudah mencakup setoran sebelumnya
     if (sampai && r.tanggal && r.tanggal > sampai) continue; // hafalan per tanggal tertentu (nilai mid: sampai tanggal mid)
     if (r.jenis === "ziyadah" && r.lulus && r.juz === aktif) baris = Math.min(juzLines(aktif), r.sesudah);
@@ -377,6 +399,36 @@ function hitungHafalan(s, kecuali, sampai) {
   }
   const total = juzLines(aktif), siapTasmi = !khatam && baris >= total;
   return { selesai, aktif, baris, total, siapTasmi, khatam, belumTasmi, jumlah: selesai.length + (khatam ? 0 : baris / total) };
+}
+// v5.97 ringkasan hafalan sebelum tanggal `batas` untuk mk_hafalanTitik (dihitung server dari SELURUH setoran)
+const selesaiJuzRec = r => r.jenis === "ziyadah" && r.juz && Number(r.sesudah) >= juzLines(r.juz) && Number(r.sebelum) < juzLines(r.juz);
+export function hitungTitik(s, batas, simpanHari = 913) {
+  const h = hitungHafalan(s, null, addDays(batas, -1)), l = setoranSantri(s.id).filter(r => r.tanggal && r.tanggal < batas);
+  const zAll = l.filter(r => r.jenis === "ziyadah"), zl = zAll.filter(r => r.lulus), tsMin = Date.now() - simpanHari * 864e5;
+  const ambil = r => { const o = {}; ["id", "santri", "jenis", "juz", "tanggal", "ts", "nilai", "penguji", "catatan", "sebelum", "sesudah"].forEach(k => { if (r[k] != null && r[k] !== "") o[k] = r[k]; }); o.lulus = true; return o; };
+  const prestasi = l.filter(r => r.lulus === true && (r.jenis === "tasmi" || selesaiJuzRec(r)) && (Number(r.ts) || 0) >= tsMin).map(ambil);
+  return { selesai: h.selesai, aktif: h.aktif ?? null, baris: h.baris || 0, khatam: !!h.khatam, belumTasmi: h.belumTasmi || [], nZiyadah: zl.length,
+    zAkhir: zAll.map(r => r.tanggal).sort().pop() || null, ist: istiqamahDari([...new Set(zl.map(r => r.tanggal))].sort()), prestasi, dibuat: Date.now() };
+}
+// hari setor ziyadah berturut-turut (Sabtu & Ahad tidak memutus); `awal` = lanjutan dari titik awal hafalan
+export function istiqamahDari(tg, awal) {
+  let best = (awal && awal.best) || 0, cur = (awal && awal.cur) || 0, prev = (awal && awal.akhir) || null;
+  tg.forEach(t => { if (prev) { let ok = true; const d = new Date(prev + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + 1);
+      while (d.toISOString().slice(0, 10) < t) { const w = d.getUTCDay(); if (w !== 0 && w !== 6) { ok = false; break; } d.setUTCDate(d.getUTCDate() + 1); }
+      cur = ok ? cur + 1 : 1; } else cur = 1; best = Math.max(best, cur); prev = t; });
+  return { best, cur, akhir: prev };
+}
+// setoran milik santri yang belum tercakup titik awal (dipakai hitungan sepanjang masa: lencana, jumlah setoran)
+const setoranSesudahTitik = (s, tt) => setoranSantri(s.id).filter(r => !(tt && r.tanggal && r.tanggal < tt.batas));
+export function jumlahZiyadahLulus(s) { const tt = titikHafalan(s); return setoranSesudahTitik(s, tt).filter(r => r.jenis === "ziyadah" && r.lulus).length + ((tt && tt.nZiyadah) || 0); }
+export function istiqamahSantri(s) { const tt = titikHafalan(s); return istiqamahDari([...new Set(setoranSesudahTitik(s, tt).filter(r => r.jenis === "ziyadah" && r.lulus && r.tanggal).map(r => r.tanggal))].sort(), tt && tt.ist).best; }
+export function ziyadahTerakhir(s) { const z = setoranSantri(s.id).filter(r => r.jenis === "ziyadah" && r.tanggal).map(r => r.tanggal).sort(); if (z.length) return z[z.length - 1]; const tt = titikHafalan(s); return (tt && tt.zAkhir) || null; }
+// Tasmi' lulus & selesai juz yang lebih tua dari setoran yang diunduh (dari titik awal) — untuk Kabar & daftar tasmi'
+export function prestasiLama() {
+  if (!S.batasSetoran) return [];
+  const ada = S.data.setoran || {}, out = [];
+  santriList().forEach(s => { const tt = titikHafalan(s); if (tt && tt.prestasi) tt.prestasi.forEach(r => { if (r.id && !ada[r.id]) out.push({ ...r, santri: s.id }); }); });
+  return out;
 }
 // Baris ke berapa (dihitung dari awal juz, mushaf 15 baris, termasuk kepala surah & basmalah) tiap surah Juz 29–30 selesai.
 // Dihitung dari aset_quran/baris.json (jumlah = juzLines: 300 & 345). Hafalan Juz 29/30 urut mushaf (Al-Mulk→, An-Naba'→).
@@ -794,3 +846,5 @@ export function kelompokPondok(list, pondokDari) {
   const lain = list.filter(x => !PONDOK.some(p => p.id === pondokDari(x)));
   return lain.length ? [...g, { id: "lain", nama: "Pimpinan & lintas pondok", ket: "", isi: lain }] : g;
 }
+// uji otomatis dengan Firebase Emulator saja (test/hemat_emu.mjs): baca hitungan dari luar
+try { if (typeof self !== "undefined" && self.__MQ_EMU) self.__mqUji = { S, hafalan, santriById, prestasiLama, batasUnduh, jumlahZiyadahLulus, rentangHitung }; } catch (e) { }
