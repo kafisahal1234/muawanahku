@@ -14,7 +14,10 @@ export const FIREBASE_CONFIG = { apiKey: "…", authDomain: "muawanahku.firebase
 */
 // Kunci situs reCAPTCHA v3 untuk App Check (kunci publik, aman ditaruh di kode). Kosong = App Check tidak dipakai.
 export const RECAPTCHA_SITE_KEY = "6Lf_niouAAAAAKFfLbbhqqlEmbb_8rvdO5eSYM4K";
-export const APPCHECK_TOKEN = "72009629-81FB-43D2-A284-B1A3E565E378";
+// Token debug App Check HANYA untuk uji di komputer sendiri (localhost). Jangan pernah dipakai di situs pondok:
+// repo ini publik, jadi token debug yang dipakai di produksi = siapa pun bisa melewati App Check.
+const LOKAL = typeof location !== "undefined" && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+export const APPCHECK_TOKEN = LOKAL ? (typeof localStorage !== "undefined" && localStorage.getItem("mq:appcheck-debug")) || "" : "";
 export const V = "13.4.0", imp = new Function("u", "return import(u)");
 let APP = null, FS = null, DB = null, AUTH = null;
 // ---- Sesi masuk (mk_sesi/{uid}) ----
@@ -52,16 +55,40 @@ export async function selaraskanKodeWali(peta) {
   return n;
 }
 export const firebaseApp = () => APP;
+// ---- Cloud Storage (paket Blaze): foto story/album/sorotan & video Beranda disimpan sebagai berkas, dokumen hanya memuat alamatnya ----
+// Bila Storage belum aktif / gagal (mis. masih paket Spark), kembalikan null → pemanggil memakai cara lama (data URL di dokumen).
+export const ALAMAT_STORAGE = "https://firebasestorage.googleapis.com/v0/b/";
+let ST = null;
+async function storage() {
+  if (!APP || !FIREBASE_CONFIG.storageBucket || (typeof self !== "undefined" && self.__MQ_EMU)) return null;
+  if (!ST) ST = imp(`https://www.gstatic.com/firebasejs/${V}/firebase-storage.js`).then(m => ({ m, s: m.getStorage(APP) })).catch(e => { ST = null; throw e; });
+  return ST;
+}
+const keBlob = async src => (src instanceof Blob ? src : await (await fetch(src)).blob());
+export async function unggahBerkas(jalur, src, jenis, meta) {
+  try {
+    if (typeof navigator !== "undefined" && navigator.onLine === false) return null;
+    const st = await storage(); if (!st || !uidKu()) return null;
+    const blob = await keBlob(src), ref = st.m.ref(st.s, jalur);
+    await batasWaktu(st.m.uploadBytes(ref, blob, { contentType: jenis || blob.type || "image/jpeg", cacheControl: "public, max-age=31536000, immutable", ...(meta ? { customMetadata: meta } : {}) }), 60000, "timeout");
+    return await st.m.getDownloadURL(ref);
+  } catch (e) { console.warn("Unggah ke Storage gagal, memakai cara lama", e && (e.code || e.message)); return null; }
+}
+export async function hapusBerkas(url) {
+  try { if (!url || !String(url).startsWith(ALAMAT_STORAGE)) return; const st = await storage(); if (st) await st.m.deleteObject(st.m.ref(st.s, url)); } catch (e) { }
+}
+export const diStorage = url => typeof url === "string" && url.startsWith(ALAMAT_STORAGE);
 // Firestore tidak menerima array di dalam array (misal ajar: [["it","9A"]]): dibungkus saat simpan, dibuka saat baca
-const enc = v => (Array.isArray(v) ? v.map(x => (Array.isArray(x) ? { _arr: enc(x) } : enc(x))) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, enc(x)])) : v);
-const dec = v => (Array.isArray(v) ? v.map(dec) : v && typeof v === "object" ? (Object.keys(v).length === 1 && Array.isArray(v._arr) ? dec(v._arr) : Object.fromEntries(Object.entries(v).map(([k, x]) => [k, dec(x)]))) : v);
+const enc = v => (v instanceof Date ? v : Array.isArray(v) ? v.map(x => (Array.isArray(x) ? { _arr: enc(x) } : enc(x))) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, k === "hapusPada" && typeof x === "number" ? new Date(x) : enc(x)])) : v);
+// "hapusPada" (angka ms di aplikasi) disimpan sebagai Timestamp agar dihapus otomatis oleh kebijakan TTL Firestore
+const dec = v => (Array.isArray(v) ? v.map(dec) : v && typeof v === "object" ? (typeof v.toMillis === "function" ? v.toMillis() : Object.keys(v).length === 1 && Array.isArray(v._arr) ? dec(v._arr) : Object.fromEntries(Object.entries(v).map(([k, x]) => [k, dec(x)]))) : v);
 // Adaptor berbentuk sama dengan db Claude: collection(n).doc(id).set/delete, collection(n).onSnapshot(cb, err)
 export async function connectFirestore(cfg) {
   const [{ initializeApp }, fs, au] = await Promise.all([
     imp(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`), imp(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`), imp(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`)]);
   const app = initializeApp(cfg);
   if (RECAPTCHA_SITE_KEY && !(typeof self !== "undefined" && self.__MQ_EMU)) {
-    // Token debug App Check (didaftarkan di Firebase → App Check → Apps → Kelola token debug) agar AI Logic menerima permintaan
+    // Token debug hanya di localhost (lihat APPCHECK_TOKEN); situs pondok memakai reCAPTCHA v3
     if (APPCHECK_TOKEN) self.FIREBASE_APPCHECK_DEBUG_TOKEN = APPCHECK_TOKEN;
     try { const ac = await imp(`https://www.gstatic.com/firebasejs/${V}/firebase-app-check.js`);
       ac.initializeAppCheck(app, { provider: new ac.ReCaptchaV3Provider(RECAPTCHA_SITE_KEY), isTokenAutoRefreshEnabled: true }); }

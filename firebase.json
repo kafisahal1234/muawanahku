@@ -1,0 +1,11 @@
+{
+  "functions": [
+    {
+      "source": "functions",
+      "codebase": "muawanahqu",
+      "ignore": ["node_modules", "src", "bangun.mjs", ".env.example"],
+      "predeploy": ["node \"$RESOURCE_DIR/bangun.mjs\""]
+    }
+  ],
+  "storage": { "rules": "storage.rules" }
+}
