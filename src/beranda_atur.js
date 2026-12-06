@@ -100,7 +100,7 @@ function FormSlide({ f0, sid, onClose, onHapus }) {
     const d = { urut: f.urut || 1, tipe: f.tipe, kecil: (f.kecil || "").trim(), arab: (f.arab || "").trim(), link: (f.link || "").trim(), tombol: (f.tombol || "").trim(), judul: (f.judul || "").trim(), ket: (f.ket || "").trim(), foto: f.tipe === "polos" ? "" : f.foto, mode: f.mode === "potong" ? "potong" : "pas", mulai: f.mulai || "", akhir: f.akhir || "", aktif: !!f.aktif, oleh: sid, ts: Date.now() };
     setSibuk(true); const id = f.id || uid("sl");
     // Blaze: gambar/video baru diunggah ke Storage (dokumen hanya memuat alamat); gagal → tetap data URL seperti dulu
-    if (d.foto && d.foto.startsWith("data:")) { const vid = d.tipe === "video", url = await unggahBerkas(`slide/${id}_${Date.now()}.${vid ? "mp4" : "jpg"}`, d.foto, vid ? "video/mp4" : "image/jpeg"); if (url) d.foto = url; }
+    if (L.blazeAktif() && d.foto && d.foto.startsWith("data:")) { const vid = d.tipe === "video", url = await unggahBerkas(`slide/${id}_${Date.now()}.${vid ? "mp4" : "jpg"}`, d.foto, vid ? "video/mp4" : "image/jpeg"); if (url) d.foto = url; }
     const ok = await put("slide", id, d); setSibuk(false);
     if (ok) { if (f0.foto && f0.foto !== d.foto) hapusBerkas(f0.foto); toast(baru ? "Ditambahkan" : "Disimpan"); onClose(); }
   };

@@ -30,7 +30,7 @@ export async function kirimPesan(ke, teks, extra) {
   if (!p || !ke || ke === p || !t) return false;
   if (!bolehKirim(p, ke)) { toast(privatKabar(ke) ? "Ustadz ini tidak menerima pesan dari wali di Kabar." : "Wali santri hanya bisa mengirim pesan ke ustadz/staf.", "err"); return false; }
   if (t.length > MAKS_PESAN) { toast(`Pesan maksimal ${MAKS_PESAN} huruf.`, "err"); return false; }
-  return put("dm", uid("dm"), { anggota: [p, ke].sort(), obrolan: kunciObrolan(p, ke), dari: p, ke, teks: t, ts: Date.now(), hapusPada: Date.now() + 60 * 864e5, ...(extra || {}) }); // hapusPada: dihapus otomatis (TTL) setelah 60 hari
+  return put("dm", uid("dm"), { anggota: [p, ke].sort(), obrolan: kunciObrolan(p, ke), dari: p, ke, teks: t, ts: Date.now(), ...(L.blazeAktif() ? { hapusPada: Date.now() + 60 * 864e5 } : {}), ...(extra || {}) }); // hapusPada: dihapus otomatis (TTL) setelah 60 hari
 }
 // Pendengar pesan khusus akun yang masuk (kueri tersaring `anggota` — rules menolak kueri tanpa saringan)
 export function usePendengarPesan() {
