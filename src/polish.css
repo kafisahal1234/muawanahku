@@ -2583,3 +2583,16 @@ html{scroll-padding-top:var(--pin-h,0px)}
 .bnav.bnav-wa{contain:layout paint}
 /* v5.92 mode gelap: kotak ikon menu sedikit diredupkan agar tidak menyilaukan di latar gelap */
 html[data-tema=gelap] .tile-ic,html[data-tema=gelap] .pintas-ic{filter:brightness(.84) saturate(.92)}
+
+/* v5.94 Kartu Sholat di HP sangat kecil (lebar 320): kolom grid boleh menyempit agar isi tidak keluar kartu */
+.ks{grid-template-columns:minmax(0,1fr)}
+.ks3-utama{min-width:0}
+@media (max-width:349px){
+  .hc.hc-setengah .ks3{padding:12px 13px 11px}
+  .hc.hc-setengah .ks3-kiri small{font-size:11.5px}
+  .hc.hc-setengah .ks3-kiri b{font-size:30px}
+  .hc.hc-setengah .ks3-kiri em{font-size:11.5px;margin-left:4px}
+  .hc.hc-setengah .ks3-cd b{font-size:16px}
+  .hc.hc-setengah .ks3-utama{gap:8px}
+  .hc.hc-setengah .ks-bawah{font-size:11.5px}
+}
