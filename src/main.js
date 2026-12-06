@@ -8,9 +8,9 @@ import { pasangZoom } from "./zoom.js";
 import { pasangHitung } from "./hitung.js";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { html, nav, useApp, Icon, ToastHost } from "./ui.js";
-import { S, initStore, sambungUlang, toast, segarkanTampilan, dengarAju, dengarWali } from "./store.js";
+import { S, initStore, sambungUlang, toast, segarkanTampilan, dengarAju, dengarWali, perbaruiSesi } from "./store.js";
 import { selaraskanJam } from "./waktu.js";
-import { selaraskanKodeWali } from "./cloud.js";
+import { selaraskanKodeWali, selaraskanRingkas, pasangKodeSantri, tandaiStatusStaf } from "./cloud.js";
 import * as L from "./logic.js";
 import * as T from "./s_tahfidz.js";
 import * as A from "./s_asrama.js";
@@ -177,12 +177,28 @@ function Splash() {
     ${[..."MuawanahQu"].map((c, i) => html`<span class=${"sp3-h" + (i >= 8 ? " q" : "")} aria-hidden="true">${c}</span>`)}
     <svg class="sp3-gel" viewBox="0 0 200 24" aria-hidden="true"><path d="M8 15 C52 2 92 25 136 11 S186 6 194 9" /><path d="M28 20 C66 12 104 25 144 17" /></svg></div>`;
 }
+try { if (self.__MQ_EMU) { window.__mqS = S; window.__mqL = L; } } catch (e) { } // hanya uji emulator
 function App() {
   useApp(); const online = useOnline(); PS.usePendengarPesan(); if (nav.user && nav.user.kind === "wali" && S.sesi) dengarWali(nav.user.id); // v5.91 wali: unduh catatan ananda saja
   // Daftarkan kode akses wali ke server (dipakai aturan database untuk sesi wali); hanya dari akun staf, saat data santri berubah
   useEffect(() => { if (!(S.ready && S.cloud && S.sesi && S.sesi.jenis === "staff")) return; const tm = setTimeout(() => {
     const peta = L.petaKodeWali(), sig = JSON.stringify(peta); if (sig === App._kw) return; App._kw = sig;
-    selaraskanKodeWali(peta).catch(e => { App._kw = ""; console.warn("Kode wali belum terdaftar", e); }); }, 2500); return () => clearTimeout(tm); }, [S.ver]);
+    selaraskanKodeWali(peta).catch(e => { App._kw = ""; console.warn("Kode wali belum terdaftar", e); });
+    // v5.93: kode akses baru (3 angka acak) untuk santri yang belum punya; ditulis per kolom agar data lain tidak tertimpa
+    const perlu = L.kodeBaruPerlu(), sigK = JSON.stringify(perlu); if (Object.keys(perlu).length && sigK !== App._kb) { App._kb = sigK;
+      Promise.all(Object.entries(perlu).map(([id, k]) => pasangKodeSantri(id, k))).catch(e => { App._kb = ""; console.warn("Kode baru belum terpasang", e); }); }
+    // v5.93: data ringkas santri untuk akun wali (tanpa tanggal lahir lengkap, alamat, No. HP)
+    // (tanda tangan isi terakhir disimpan di HP agar tidak membaca ulang ringkasan setiap kali aplikasi dibuka)
+    const rk = L.petaRingkas(), sigR = L.hashTeks(JSON.stringify(rk)); let sigLama = App._rk; try { sigLama = sigLama || localStorage.getItem("mq:rk-sig"); } catch (e) { }
+    if (sigR !== sigLama) { App._rk = sigR; selaraskanRingkas(rk).then(() => { try { localStorage.setItem("mq:rk-sig", sigR); } catch (e) { } }).catch(e => { App._rk = ""; console.warn("Data ringkas santri belum terkirim", e && (e.code || e.message)); }); }
+    // v5.93 (Admin): salin status akun dihapus/nonaktif ke profil staf (mk_akun kini hanya dibaca Admin & pemiliknya)
+    const me0 = nav.user && L.staffById(nav.user.id); if (me0 && (me0.roles || []).includes("admin")) L.STAFF.forEach(g => { if (g.id === "admin" || !g.username) return; const o = L.akunOv(g.username) || {};
+      if (!!o.hapus !== !!g.hapus || !!o.nonaktif !== !!g.nonaktif) tandaiStatusStaf(g.id, { hapus: !!o.hapus, nonaktif: !!o.nonaktif }).catch(e => console.warn("Status akun belum tersalin", e)); });
+  }, 2500); return () => clearTimeout(tm); }, [S.ver]);
+  // v5.93 wali yang masih memakai kode lama: sesi dipindah otomatis ke kode baru (3 angka acak) agar tetap masuk setelah kode lama berakhir
+  useEffect(() => { if (!(S.cloud && S.sesi && S.sesi.jenis === "wali" && nav.user && nav.user.kind === "wali")) return; const s = L.santriById(nav.user.id);
+    if (!s || !L.kodeFormatBaru(s.kode) || S.sesi.kode === s.kode || (App._sk === s.kode && Date.now() - (App._skT || 0) < 60000)) return; App._sk = s.kode; App._skT = Date.now();
+    perbaruiSesi({ kode: s.kode }).catch(() => { }); }, [S.ver]);
   // Jam pondok: selaraskan dengan server, lalu segarkan seluruh tampilan saat tanggal atau jam (WIB) berganti
   useEffect(() => { let kunci = ""; const cek = () => { const k = L.today() + "-" + L.wib().j + "-" + KB.slotPengingat(); if (kunci && k !== kunci) segarkanTampilan(); kunci = k; };
     cek(); selaraskanJam().then(cek); const t = setInterval(cek, 15000);
@@ -198,7 +214,7 @@ function App() {
     return null;
   }
   if (!u) return html`<div class="app nonav"><${HM.Login} /><${ToastHost} /></div>`;
-  const hilang = (u.kind === "staff" && (!L.staffById(u.id) || (L.akunOv(L.staffAman(u.id).username) || {}).hapus)) || (u.kind === "wali" && !L.santriById(u.id));
+  const hilang = (u.kind === "staff" && (!L.staffById(u.id) || L.akunDihapus(L.staffAman(u.id)))) || (u.kind === "wali" && !L.santriById(u.id));
   if (hilang && S.ready) { nav.setUser(null); L.keluarAkun(); return null; }
   // v5.65: hanya animasi sambutan asli (Splash) — tetap komponen yang sama saat data selesai dimuat (tidak diputar dua kali)
   const sp = nav.splash ? html`<${Splash} />` : null;
