@@ -4,7 +4,13 @@ BUILD = (datetime.datetime.utcnow() + datetime.timedelta(hours=7)).strftime("%d%
 _hv = hashlib.sha1()
 for _f in sorted(glob.glob("aset_quran/*") + glob.glob("aset_dzikir/*")): _hv.update(open(_f, "rb").read())
 ASETV = _hv.hexdigest()[:10]
-r = subprocess.run(["npx", "esbuild", "src/main.js", "--bundle", "--format=iife", "--minify", "--target=es2019", "--define:__BUILD__=\"" + BUILD + "\"", "--define:__ASETV__=\"" + ASETV + "\"", "--outfile=dist/app.js"], capture_output=True, text=True)
+# v5.93: data besar (kamus, poster, latar rapor & surat) + logo/foto gedung → berkas terpisah bertanda versi (tools/aset/luar.mjs)
+import json as _json
+_l = subprocess.run(["node", "tools/aset/luar.mjs"], capture_output=True, text=True)
+if _l.returncode: print(_l.stderr); sys.exit(1)
+_LUAR = _json.loads(_l.stdout); LOGO_URL = _LUAR["url"]["logo"]
+r = subprocess.run(["npx", "esbuild", "src/main.js", "--bundle", "--format=iife", "--minify", "--target=es2019", "--define:__BUILD__=\"" + BUILD + "\"", "--define:__ASETV__=\"" + ASETV + "\"",
+    "--define:__ASET_LUAR__=" + _json.dumps(_LUAR["luar"]), "--define:__ASET_URL__=" + _json.dumps(_LUAR["url"]), "--outfile=dist/app.js"], capture_output=True, text=True)
 print(r.stdout, r.stderr)
 if r.returncode: sys.exit(1)
 # pustaka pembaca dokumen (dimuat hanya saat dibutuhkan)
@@ -149,7 +155,7 @@ html = f"""<!DOCTYPE html>
 <meta name="format-detection" content="telephone=no"><meta name="description" content="Aplikasi Pondok Tahfidz Modern Kampung Qur'an Al Muawanah">
 <link rel="manifest" href="manifest.webmanifest?v=4"><link rel="icon" type="image/png" href="icon-192.png?v=3"><link rel="apple-touch-icon" sizes="180x180" href="icon-180.png?v=3"><link rel="apple-touch-icon-precomposed" href="icon-180.png?v=3"><link rel="shortcut icon" href="icon-192.png?v=3">
 <title>MuawanahQu</title><meta name="mq-build" content="{BUILD}">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="image" href="{LOGO_URL}"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&family=Noto+Sans+Arabic:wght@400;500;600;700&family=Montserrat:ital,wght@0,400;0,700;0,800;1,400&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="app.{CSSH}.css">
 <style>.mq-muat{{position:fixed;inset:0;z-index:89;background:radial-gradient(90% 60% at 50% 35%,rgba(242,197,94,.28),transparent 60%),linear-gradient(160deg,#12804F,#0B5D3B 55%,#063D27)}}</style></head>

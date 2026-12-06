@@ -8,7 +8,7 @@ import { html, nav, useApp, Icon, Empty, Sheet, Btn } from "./ui.js";
 import { get, put, toast, uid } from "./store.js";
 import * as L from "./logic.js";
 import { FotoAv, me, fotoUser } from "./common.js";
-import { APP_LOGO } from "./logo_app.js";
+import { APP_LOGO } from "./aset_url.js";
 import * as TD from "./tandai.js";
 
 // ---------- filter (diolah per piksel agar sama di semua HP, termasuk iPhone lama) ----------

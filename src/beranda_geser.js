@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import { html, useApp } from "./ui.js";
 import { all } from "./store.js";
 import * as L from "./logic.js";
-import { HERO_GEDUNG } from "./hero_aset.js";
+import { HERO_GEDUNG } from "./aset_url.js";
 import { pasangHuruf } from "./quran.js";
 
 export const SLIDE_BAWAAN = [

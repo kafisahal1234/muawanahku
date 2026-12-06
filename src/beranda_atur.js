@@ -5,7 +5,7 @@ import { put, del, toast, uid } from "./store.js";
 import * as L from "./logic.js";
 import { me } from "./common.js";
 import { SLIDE_BAWAAN, SlideView, slideDb, statusSlide, fotoSlide, MAKS_SLIDE, linkAman } from "./beranda_geser.js";
-import { APP_LOGO } from "./logo_app.js";
+import { APP_LOGO } from "./aset_url.js";
 
 const TIPE = [["foto", "Foto pondok"], ["poster", "Poster"], ["video", "Video"], ["polos", "Tulisan saja"]];
 const NAMA_TIPE = { foto: "Foto pondok", poster: "Poster", video: "Video", polos: "Tulisan saja" };
