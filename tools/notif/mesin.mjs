@@ -1,0 +1,171 @@
+// Mesin pengirim notifikasi MuawanahQu — satu sumber untuk dua cara menjalankan:
+//   (1) GitHub Actions (tools/notif/kirim.mjs, cadangan) dan (2) Cloud Functions paket Blaze (functions/src/index.js).
+// Tidak memanggil process.exit; mengembalikan { status } agar bisa dipakai di fungsi server.
+import { readFileSync, writeFileSync } from "fs";
+
+// dekode format penyimpanan aplikasi (array bersarang disimpan sebagai { _arr: [...] }; Timestamp → angka ms)
+export const dec = v => (Array.isArray(v) ? v.map(dec) : v && typeof v === "object" ? (typeof v.toMillis === "function" ? v.toMillis() : Object.keys(v).length === 1 && Array.isArray(v._arr) ? dec(v._arr) : Object.fromEntries(Object.entries(v).map(([k, x]) => [k, dec(x)]))) : v);
+export const KECIL = ["staffEdit", "asramaEdit", "halaqahEdit", "jadwal", "kalender", "mutLibur"];
+export const idLog = k => k.replace(/[\/]/g, "_");
+export const pembaca = db => async (col, q) => { const snap = await (q ? q(db.collection("mk_" + col)) : db.collection("mk_" + col)).get(); const o = {}; snap.forEach(d => (o[d.id] = dec(d.data()))); return o; };
+
+// Penanda hidup: Cloud Functions menulis mk_notifLog/detak_fungsi tiap putaran; GitHub Actions (cadangan) berhenti sendiri
+// bila penanda ini masih segar (< 12 menit), dan aktif lagi otomatis bila fungsi berhenti.
+export const DETAK = "detak_fungsi", DETAK_SEGAR = 12 * 60e3;
+export async function fungsiAktif(db, now = Date.now()) {
+  try { const d = await db.collection("mk_notifLog").doc(DETAK).get(); return d.exists && now - (d.data().ts || 0) < DETAK_SEGAR; } catch (e) { return false; }
+}
+
+// Kirim daftar notifikasi (ev) ke HP + kotak notifikasi + catat anti dobel. Notifikasi yang sudah tercatat dilewati.
+export async function kirimEv({ db, fcm, I, ev, cols, now, log = console.log, tambahan = [] }) {
+  const ambil = pembaca(db);
+  if (ev.length) { const sudah = await db.getAll(...ev.map(e => db.collection("mk_notifLog").doc(idLog(e.kunci)))); ev = ev.filter((e, i) => !sudah[i].exists); }
+  if (!ev.length) { if (tambahan.length) { const bt = db.batch(); tambahan.forEach(([ref, isi]) => bt.set(ref, isi)); await bt.commit(); } log("Semua sudah terkirim sebelumnya."); return 0; }
+  // 3) alamat HP + pilihan kategori
+  const tok = []; (await db.collection("mk_pushToken").get()).forEach(d => tok.push({ id: d.id, ...d.data() }));
+  const cocok = (t, p) => (p.semua ? t.jenis === p.semua : t.jenis === p.jenis && t.uid === p.uid);
+  const pesan = [];
+  // semua notifikasi dikirim (tanpa pilihan kategori). Satu HP bisa terdaftar untuk beberapa akun:
+  // tiap notifikasi dikirim SEKALI per HP; bila HP memegang >1 akun, judul diberi nama akun tujuannya.
+  const akunPerToken = new Map(); tok.forEach(t => { if (!akunPerToken.has(t.token)) akunPerToken.set(t.token, new Set()); akunPerToken.get(t.token).add(t.jenis + ":" + t.uid); });
+  ev.forEach(e => { const per = new Map(); tok.filter(t => e.penerima.some(p => cocok(t, p))).forEach(t => { if (!per.has(t.token)) per.set(t.token, []); per.get(t.token).push(t); });
+    per.forEach((ts, token) => { const banyak = akunPerToken.get(token).size > 1, umum = e.penerima.some(p => p.semua);
+      const label = banyak && !umum ? ts.map(t => I.namaAkun(t.jenis, t.uid)).join(", ") : "";
+      pesan.push({ e: label ? { ...e, judul: `${e.judul} · ${label}` } : e, t: ts[0] }); }); });
+  log(`${ev.length} notifikasi baru, ${pesan.length} kiriman ke HP.`);
+
+  // 4) kirim (data saja: tampilan diatur service worker aplikasi)
+  const gagalHapus = new Set();
+  for (let i = 0; i < pesan.length; i += 400) {
+    const potong = pesan.slice(i, i + 400);
+    const r = await fcm.sendEach(potong.map(({ e, t }) => ({ token: t.token,
+      data: { judul: e.judul, isi: e.isi, tag: e.kunci, c: e.kat, buka: e.buka ? JSON.stringify(e.buka) : "" },
+      webpush: { headers: { Urgency: "high", TTL: String(e.kat === "sholat" ? 1800 : e.kat === "kbm" ? 3 * 3600 : 24 * 3600) } } })));
+    r.responses.forEach((x, j) => { if (!x.success) { const kode = (x.error && x.error.code) || ""; log("gagal:", kode); if (/registration-token-not-registered|invalid-registration-token|invalid-argument/.test(kode)) tok.filter(x => x.token === potong[j].t.token).forEach(x => gagalHapus.add(x.id)); } });
+  }
+  // 5a) kotak notifikasi di aplikasi (riwayat seperti aplikasi asli): satu dokumen per akun, 60 terbaru
+  try {
+    if (!cols.santriEdit) { cols.santriEdit = await ambil("santriEdit"); I.isiData(cols); }
+    const akun = I.semuaAkun(), perUid = new Map();
+    ev.forEach(e => { const item = { k: e.kunci, j: e.judul, i: e.isi, b: e.buka ? JSON.stringify(e.buka) : "", c: e.kat, t: now.getTime() };
+      const uids = new Set(); e.penerima.forEach(p => { if (p.semua === "staff") akun.staff.forEach(u => uids.add(u)); else if (p.semua === "wali") akun.wali.forEach(u => uids.add(u)); else if (p.jenis === "staff") uids.add(p.uid); else if (p.jenis === "wali") uids.add("w_" + p.uid); });
+      uids.forEach(u => { if (!perUid.has(u)) perUid.set(u, []); perUid.get(u).push(item); }); });
+    const uids = [...perUid.keys()];
+    for (let i = 0; i < uids.length; i += 300) {
+      const pot = uids.slice(i, i + 300), refs = pot.map(u => db.collection("mk_kotak").doc(u)), snaps = await db.getAll(...refs), bt = db.batch();
+      snaps.forEach((s, j) => { const lama = (s.exists && s.data().item) || [], baru = perUid.get(pot[j]); bt.set(refs[j], { item: [...baru.reverse(), ...lama.filter(x => !baru.some(y => y.k === x.k))].slice(0, 60), ts: now.getTime() }); });
+      await bt.commit();
+    }
+    log(`Kotak notifikasi diperbarui untuk ${uids.length} akun.`);
+  } catch (e) { log("Kotak notifikasi gagal:", e.message); }
+  // 5) catat terkirim (anti dobel) + bersihkan alamat HP yang sudah tidak berlaku
+  const b = db.batch(); tambahan.forEach(([ref, isi]) => b.set(ref, isi)); ev.forEach(e => b.set(db.collection("mk_notifLog").doc(idLog(e.kunci)), { ts: now.getTime(), kat: e.kat, hapusPada: new Date(now.getTime() + 3 * 864e5) }));
+  gagalHapus.forEach(id => b.delete(db.collection("mk_pushToken").doc(id)));
+  await b.commit();
+  // bersihkan catatan lama (> 3 hari) sesekali
+  if (now.getMinutes() < 5 && now.getHours() === 4) { const lama = await db.collection("mk_notifLog").where("ts", "<", now.getTime() - 3 * 864e5).limit(400).get(); const bb = db.batch(); lama.forEach(d => bb.delete(d.ref)); if (!lama.empty) await bb.commit(); }
+  log("Selesai.", gagalHapus.size ? `${gagalHapus.size} alamat HP lama dihapus.` : "");
+  return ev.length;
+}
+
+// Satu putaran pemeriksaan (dipanggil tiap 5 menit).
+export async function putaran({ db, fcm, I, now = new Date(), log = console.log, segar = false }) {
+  const ambil = pembaca(db);
+  // 1) data: koleksi kecil penuh + data hari ini saja
+  const cols = {};
+  // v5.91 hemat kuota: data master yang jarang berubah (ustadz, asrama, halaqah, jadwal) dibaca ulang paling cepat tiap 30 menit
+  // (disimpan sementara di mesin pengirim selama satu putaran); kalender & libur tetap dibaca setiap 5 menit.
+  const SIMPAN_KECIL = "/tmp/mq_kecil.json", JEDA_KECIL = 30 * 60e3;
+  try { let lama = null; try { lama = JSON.parse(readFileSync(SIMPAN_KECIL, "utf8")); } catch (e) { }
+    const pakaiLama = lama && Date.now() - lama.ts < JEDA_KECIL && !segar;
+    for (const c of KECIL) cols[c] = pakaiLama && c !== "kalender" && c !== "mutLibur" && lama.cols[c] ? lama.cols[c] : await ambil(c);
+    if (!pakaiLama) try { writeFileSync(SIMPAN_KECIL, JSON.stringify({ ts: Date.now(), cols })); } catch (e) { } }
+  catch (e) { log("Belum bisa membaca database:", String(e.message || e).slice(0, 300)); return { status: "gagal-baca" }; }
+  I.isiData(cols);
+  const T = I.hariIni();
+  try { const jml = (await db.collection("mk_pushToken").count().get()).data().count; log(`Terhubung ke database. HP terdaftar: ${jml}. Kunci Web Push: ${(cols.kalender.setelan || {}).vapid ? "sudah diisi" : "BELUM diisi"}. Hari ${T}.`); } catch (e) { log("Cek pendaftaran HP gagal:", e.message); }
+  for (const c of ["absenHalaqah", "absenKelas", "izinGuru"]) cols[c] = await ambil(c, r => r.where("tanggal", "==", T));
+  cols.izin = await ambil("izin", r => r.where("status", "==", "aktif"));
+  // kejadian baru 20 menit terakhir (izin, santri kembali, BAP, izin guru, setoran tasmi')
+  const sejak = now.getTime() - 20 * 60e3, sejakIso = new Date(sejak).toISOString();
+  const baruIzin = await ambil("izin", r => r.where("ts", ">=", sejak)), kembali = await ambil("izin", r => r.where("kembaliAktual", ">=", sejakIso));
+  cols.izin = { ...cols.izin, ...baruIzin, ...kembali };
+  cols.bap = await ambil("bap", r => r.where("ts", ">=", sejak));
+  try { cols.izinAju = { ...(await ambil("izinAju", r => r.where("ts", ">=", sejak))), ...(await ambil("izinAju", r => r.where("putusan.ts", ">=", sejak))) }; } catch (e) { cols.izinAju = {}; }
+  cols.izinGuru = { ...cols.izinGuru, ...(await ambil("izinGuru", r => r.where("ts", ">=", sejak))) };
+  cols.setoran = await ambil("setoran", r => r.where("ts", ">=", sejak));
+  try { cols.dm = await ambil("dm", r => r.where("ts", ">=", sejak)); } catch (e) { cols.dm = {}; }
+  // v5.63 Kabar Pondok: album, story, komentar, ❤ komentar, Barakallah baru (+ dokumen rujukannya: komentar induk, setoran kabar)
+  const coba = async (c, q) => { try { return await ambil(c, q); } catch (e) { return {}; } };
+  cols.simakRumah = await coba("simakRumah", r => r.where("ts", ">=", sejak)); cols.album = await coba("album", r => r.where("ts", ">=", sejak)); cols.story = await coba("story", r => r.where("ts", ">=", sejak));
+  cols.kabarKomen = await coba("kabarKomen", r => r.where("ts", ">=", sejak)); cols.komenSuka = await coba("komenSuka", r => r.where("ts", ">=", sejak)); cols.kabarReaksi = await coba("kabarReaksi", r => r.where("ts", ">=", sejak));
+  { const perlu = new Set([...Object.values(cols.kabarKomen).map(c => c.balas), ...Object.values(cols.komenSuka).map(x => x.komen)].filter(id => id && !cols.kabarKomen[id]));
+    if (perlu.size) (await db.getAll(...[...perlu].slice(0, 200).map(id => db.collection("mk_kabarKomen").doc(id)))).forEach(d => { if (d.exists) cols.kabarKomen[d.id] = dec(d.data()); });
+    const rujuk = new Set([...Object.values(cols.kabarReaksi).map(x => x.kabar), ...Object.values(cols.kabarKomen).map(x => x.kabar)].map(k => (String(k || "").match(/^(?:tasmi|khatam)-(.+)$/) || [])[1]).filter(id => id && !cols.setoran[id]));
+    if (rujuk.size) (await db.getAll(...[...rujuk].slice(0, 200).map(id => db.collection("mk_setoran").doc(id)))).forEach(d => { if (d.exists) cols.setoran[d.id] = dec(d.data()); }); }
+  const adaKabar = ["album", "story", "kabarKomen", "komenSuka", "kabarReaksi"].some(c => Object.keys(cols[c]).length);
+  const adaBaru = Object.keys(baruIzin).length + Object.keys(kembali).length + Object.keys(cols.bap).length + Object.keys(cols.setoran).length + Object.keys(cols.dm).length + Object.keys(cols.izinAju).length + Object.keys(cols.simakRumah || {}).length > 0 || adaKabar;
+  cols.pengumuman = await ambil("pengumuman", r => r.orderBy("ts", "desc").limit(5));
+  const uji = await ambil("ujiNotif");
+  I.isiData(cols);
+  if (adaBaru || I.perluSantri(now)) { cols.santriEdit = await ambil("santriEdit"); cols.mutabaah = await ambil("mutabaah", r => r.where("tanggal", "==", T)); }
+  // milad: sekali sehari begitu jendela 06.00–21.59 terbuka; penanda mk_notifLog/milad_<T> mencegah membaca profil tiap 5 menit
+  const miladRef = db.collection("mk_notifLog").doc("milad_" + T), cekMilad = I.perluProfil(now) && !(await miladRef.get()).exists;
+  if (cekMilad) { cols.profil = {}; (await db.collection("mk_profil").select("tglLahir").get()).forEach(d => (cols.profil[d.id] = d.data())); if (!cols.santriEdit) cols.santriEdit = await ambil("santriEdit"); }
+  if (I.perluSetoran(now)) cols.setoran = { ...cols.setoran, ...(await ambil("setoran", r => r.where("tanggal", "==", T))) };
+  I.isiData(cols);
+
+  // 2) notifikasi yang seharusnya terkirim, dikurangi yang sudah pernah terkirim
+  let ev = I.acara(now);
+  // permintaan uji dari layar Notifikasi: kirim langsung ke akun peminta, lalu hapus permintaannya
+  Object.entries(uji).forEach(([id, u]) => ev.push({ kunci: `uji:${id}`, kat: "info", penerima: [{ jenis: u.jenis, uid: u.uid }], judul: "Uji dari server berhasil ✓", isi: `Notifikasi MuawanahQu sampai ke HP ini (${now.toLocaleTimeString("id-ID", { timeZone: "Asia/Jakarta", hour: "2-digit", minute: "2-digit" })}). Pengingat & info akan muncul seperti ini.`, buka: { s: "kotakNotif" } }));
+  // v5.75 (keputusan pengguna): SEMUA posting Kabar (album foto, Barakallah, komentar, ❤ komentar, bagikan/simpan) dihapus setelah 2,5 tahun (913 hari);
+  // Pesan (DM) & pengajuan izin lama tetap 60 hari. Sekali sehari, pukul 03.00–03.04 WIB.
+  const SIMPAN_KABAR = 913;
+  if (now.getHours() === 3 && now.getMinutes() < 5) {
+    for (const col of ["mk_kabarReaksi", "mk_kabarKomen", "mk_komenSuka", "mk_kabarAksi", "mk_album", "mk_albumFoto", "mk_izinAju", "mk_dm"]) { // sorotan TIDAK dihapus (permanen)
+      const hari = ["mk_izinAju", "mk_dm"].includes(col) ? 60 : SIMPAN_KABAR;
+      try { const lama = (await db.collection(col).where("ts", "<", now.getTime() - hari * 864e5).limit(450).get()).docs;
+        if (lama.length) { const bk = db.batch(); lama.forEach(d => bk.delete(d.ref)); await bk.commit(); log(`Data lama dihapus dari ${col}: ${lama.length}`); } }
+      catch (e) { log("Gagal membersihkan " + col + ":", String(e.message || e).slice(0, 160)); }
+    }
+  }
+  // Story Pondok kedaluwarsa (24 jam) dihapus setiap putaran, beserta catatan "dilihat"-nya (umur > 2 hari)
+  try {
+    const habis = await db.collection("mk_story").where("exp", "<", now.getTime()).limit(200).get();
+    const lihat = await db.collection("mk_storyLihat").where("ts", "<", now.getTime() - 2 * 864e5).limit(400).get();
+    if (!habis.empty || !lihat.empty) { const bk = db.batch(); habis.forEach(d => bk.delete(d.ref)); lihat.forEach(d => bk.delete(d.ref)); await bk.commit(); log(`Story kedaluwarsa dihapus: ${habis.size}, catatan dilihat: ${lihat.size}`); }
+  } catch (e) { log("Gagal membersihkan story:", String(e.message || e).slice(0, 160)); }
+  if (Object.keys(uji).length) { const bu = db.batch(); Object.keys(uji).forEach(id => bu.delete(db.collection("mk_ujiNotif").doc(id))); await bu.commit(); }
+  const tandaiMilad = async () => { if (cekMilad) await miladRef.set({ ts: now.getTime(), kat: "milad" }); };
+  if (!ev.length) { await tandaiMilad(); log("Tidak ada notifikasi saat ini."); return { status: "kosong" }; }
+  const n = await kirimEv({ db, fcm, I, ev, cols, now, log, tambahan: cekMilad ? [[miladRef, { ts: now.getTime(), kat: "milad" }]] : [] });
+  return { status: n ? "terkirim" : "sudah", n };
+}
+
+// Paket Blaze: foto lama yang masih tersimpan sebagai data URL di dokumen (album, sorotan, geseran Beranda) dipindah ke
+// Cloud Storage sedikit demi sedikit (maks. `maks` per putaran). Aman diulang: dokumen baru diubah SETELAH berkas
+// berhasil tersimpan; bila gagal, dokumen tetap seperti semula dan dicoba lagi besok.
+const PINDAH = [["albumFoto", "album"], ["sorotan", "sorotan"], ["slide", "slide"]];
+export async function pindahkanFoto({ db, bucket, log = console.log, maks = 25 }) {
+  const { randomUUID } = await import("crypto");
+  let n = 0;
+  for (const [col, folder] of PINDAH) {
+    if (n >= maks) break;
+    let snap; try { snap = await db.collection("mk_" + col).where("foto", ">=", "data:").where("foto", "<", "data;").limit(maks - n).get(); }
+    catch (e) { log(`Lewati ${col}:`, String(e.message || e).slice(0, 160)); continue; }
+    for (const d of snap.docs) {
+      const foto = d.get("foto"), m = /^data:([a-z0-9]+\/[a-z0-9.+-]+);base64,(.+)$/i.exec(foto || "");
+      if (!m) continue;
+      const jenis = m[1].toLowerCase(), ext = jenis === "video/mp4" ? "mp4" : "jpg", jalur = `${folder}/${d.id}_pindah.${ext}`, token = randomUUID();
+      try {
+        await bucket.file(jalur).save(Buffer.from(m[2], "base64"), { resumable: false, contentType: jenis, metadata: { cacheControl: "public, max-age=31536000, immutable", metadata: { firebaseStorageDownloadTokens: token, dipindah: "server" } } });
+        const url = `https://firebasestorage.googleapis.com/v0/b/${bucket.name}/o/${encodeURIComponent(jalur)}?alt=media&token=${token}`;
+        await d.ref.update({ foto: url });
+        n++;
+      } catch (e) { log(`Gagal memindah ${col}/${d.id}:`, String(e.message || e).slice(0, 160)); }
+    }
+  }
+  log(`Foto dipindah ke Storage: ${n}`);
+  return n;
+}
