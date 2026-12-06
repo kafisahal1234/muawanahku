@@ -25,7 +25,7 @@ export function HafalanCard({ s }) {
 }
 
 const JENIS = { ziyadah: "Ziyadah", murojaah: "Murojaah", manzil: "Manzil", tasmi: "Tasmi'" };
-// v5.93 catatan yang lebih tua dari batas unduh (awal semester lalu) dimuat hanya bila diminta
+// v5.97 catatan yang lebih tua dari batas unduh (awal semester lalu) dimuat hanya bila diminta
 export function TombolDataLama({ cls = "btn ghost sm" }) {
   if (!S.batasData || S.batasData === "0000-00-00") return null;
   return html`<button type="button" class=${cls + " data-lama"} disabled=${!!S.memuatLama} onClick=${() => mintaLama(L.setelan().mulaiPakai)}>${S.memuatLama ? "Memuat catatan lama…" : `Tampilkan catatan sebelum ${L.fmtTgl(S.batasData).replace(/^[^,]+, /, "")}`}</button>`;

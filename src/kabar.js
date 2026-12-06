@@ -38,7 +38,7 @@ export function kabarItems() {
   if (_cache.v === S.ver && _cache.t === slot) return _cache.l;
   const items = [], santri = L.santriList(), byId = new Map(santri.map(x => [x.id, x])), halaqah = id => ((L.HALAQAH || []).find(x => x.id === id) || {}).nama || "Belum tercatat";
   const waktuDari = r => Number(r.ts) || new Date((r.tanggal || T) + "T12:00:00+07:00").getTime();
-  [...all("setoran"), ...L.prestasiLama()].forEach(r => { // v5.93: + tasmi'/selesai juz lama dari titik awal hafalan
+  [...all("setoran"), ...L.prestasiLama()].forEach(r => { // v5.97: + tasmi'/selesai juz lama dari titik awal hafalan
     const s = byId.get(r.santri); if (!s || r.lulus !== true) return;
     const dasar = { foto: fotoAnggota("santri", s.id), ...badanAnggota("santri", s.id), sid: s.id, nama: s.nama, ayah: s.ayah || "", kelas: s.kelas || "—", asrama: L.asramaAman(s.asrama).nama, halaqah: halaqah(s.halaqah), totalHafalan: L.fmtJumlah(L.hafalan(s)), waktu: waktuDari(r) };
     if (r.jenis === "tasmi") items.push({ ...dasar, id: "tasmi-" + r.id, tipe: "tasmi", label: "Tasmi' lulus", rubrik: "Prestasi Tahfidz",

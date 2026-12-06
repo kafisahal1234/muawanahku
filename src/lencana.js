@@ -6,7 +6,7 @@ import * as L from "./logic.js";
 import { APP_LOGO } from "./logo_app.js";
 
 const JUZ = [[1, "Juz Pertama"], [3, "3 Juz"], [5, "5 Juz"], [10, "10 Juz"], [15, "15 Juz"], [20, "20 Juz"], [30, "Hafidz 30 Juz"]];
-// hari setor berturut-turut (Sabtu & Ahad tidak memutus) & jumlah setoran: v5.93 lanjut dari titik awal hafalan (L.istiqamahSantri, L.jumlahZiyadahLulus)
+// hari setor berturut-turut (Sabtu & Ahad tidak memutus) & jumlah setoran: v5.97 lanjut dari titik awal hafalan (L.istiqamahSantri, L.jumlahZiyadahLulus)
 export function lencanaSantri(s) {
   const h = L.hafalan(s), juz = (h.selesai || []).length, tasmi = L.juzTasmiLulus(h).length, c = L.capaianJuz(s), ist = L.istiqamahSantri(s);
   const setor = L.jumlahZiyadahLulus(s), out = [];

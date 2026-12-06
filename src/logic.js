@@ -265,9 +265,9 @@ export const liburMutabaah = (tgl = today(), p) => !hariAktif(tgl, "mutabaah", p
 export function hariRentang(dari, sampai) { const o = []; for (let t = dari; t <= sampai; t = addDays(t, 1)) o.push(t); return o; }
 // rentang hitung: dipotong ke tanggal mulai pakai aplikasi dan hari ini
 export function rentangHitung(rg) { const st = setelan(), t = today(); const dari = rg.dari < st.mulaiPakai ? st.mulaiPakai : rg.dari, sampai = rg.sampai > t ? t : rg.sampai;
-  if (dari <= sampai) mintaLama(dari); // v5.93: periode lebih tua dari data yang diunduh → dimuat sekali di latar (tampilan menyegar sendiri)
+  if (dari <= sampai) mintaLama(dari); // v5.97: periode lebih tua dari data yang diunduh → dimuat sekali di latar (tampilan menyegar sendiri)
   return { dari, sampai, kosong: dari > sampai }; }
-// ---------------- v5.93 hemat kuota tahap 2 ----------------
+// ---------------- v5.97 hemat kuota tahap 2 ----------------
 // Akun di situs pondok hanya mengunduh catatan harian sejak awal SEMESTER LALU. "" = tanpa batas (belum ada data setua itu).
 // Semester genap → batas = awal semester ganjil; semester ganjil → 1 Januari tahun itu (awal semester genap tahun pelajaran lalu).
 export function batasUnduh(t = today()) {
@@ -357,7 +357,7 @@ export function hafalan(s, kecuali) {
   let r = c.map.get(s.id); if (!r) { r = hitungHafalan(s); c.map.set(s.id, r); }
   return r;
 }
-// v5.93 titik awal hafalan (ditulis server tiap hari di mk_hafalanTitik/<santri>): posisi hafalan dari seluruh setoran
+// v5.97 titik awal hafalan (ditulis server tiap hari di mk_hafalanTitik/<santri>): posisi hafalan dari seluruh setoran
 // SEBELUM tanggal titik. Dipakai hanya bila setoran yang diunduh dibatasi tanggal (S.batasSetoran); titik dipilih yang ≥ batas itu.
 export function titikHafalan(s, sampai) {
   const B = S.batasSetoran; if (!B || !s) return null;
@@ -386,7 +386,7 @@ function hitungHafalan(s, kecuali, sampai) {
   const total = juzLines(aktif), siapTasmi = !khatam && baris >= total;
   return { selesai, aktif, baris, total, siapTasmi, khatam, belumTasmi, jumlah: selesai.length + (khatam ? 0 : baris / total) };
 }
-// v5.93 ringkasan hafalan sebelum tanggal `batas` untuk mk_hafalanTitik (dihitung server dari SELURUH setoran)
+// v5.97 ringkasan hafalan sebelum tanggal `batas` untuk mk_hafalanTitik (dihitung server dari SELURUH setoran)
 const selesaiJuzRec = r => r.jenis === "ziyadah" && r.juz && Number(r.sesudah) >= juzLines(r.juz) && Number(r.sebelum) < juzLines(r.juz);
 export function hitungTitik(s, batas, simpanHari = 913) {
   const h = hitungHafalan(s, null, addDays(batas, -1)), l = setoranSantri(s.id).filter(r => r.tanggal && r.tanggal < batas);

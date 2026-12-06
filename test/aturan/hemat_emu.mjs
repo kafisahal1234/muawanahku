@@ -1,4 +1,4 @@
-// v5.93 hemat kuota tahap 2 — uji UJUNG KE UJUNG di Firebase Emulator (BUKAN database pondok):
+// v5.97 hemat kuota tahap 2 — uji UJUNG KE UJUNG di Firebase Emulator (BUKAN database pondok):
 // aplikasi (dist) dibuka di alamat bukan-localhost (mq.localhost: konteks aman, bukan "localhost") agar memakai jalur database sungguhan, lalu diperiksa:
 // setoran & catatan harian hanya diunduh sejak batas, hafalan tetap benar dari titik awal, data lama bisa dimuat, wali juga, tanpa titik → unduh penuh.
 // Jalankan (perlu internet untuk pustaka Firebase dari gstatic):  cd test/aturan && npm run hemat   (harus "gagal 0")
