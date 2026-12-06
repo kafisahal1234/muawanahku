@@ -27,9 +27,17 @@ const br = await chromium.launch({ args: ["--host-resolver-rules=MAP mq.uji 127.
 let gagal = 0; const cek = (nama, ok, info = "") => { console.log((ok ? "LULUS " : "GAGAL ") + nama + (info ? " — " + info : "")); if (!ok) gagal++; };
 async function buka(akun) {
   const ctx = await br.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" });
+  // situs uji http://mq.uji bukan "konteks aman" → crypto.subtle tidak ada; pasang SHA-256 sederhana khusus uji
+  await ctx.addInitScript(() => { if (!(self.crypto && self.crypto.subtle)) { const K = [1116352408,1899447441,3049323471,3921009573,961987163,1508970993,2453635748,2870763221,3624381080,310598401,607225278,1426881987,1925078388,2162078206,2614888103,3248222580,3835390401,4022224774,264347078,604807628,770255983,1249150122,1555081692,1996064986,2554220882,2821834349,2952996808,3210313671,3336571891,3584528711,113926993,338241895,666307205,773529912,1294757372,1396182291,1695183700,1986661051,2177026350,2456956037,2730485921,2820302411,3259730800,3345764771,3516065817,3600352804,4094571909,275423344,430227734,506948616,659060556,883997877,958139571,1322822218,1537002063,1747873779,1955562222,2024104815,2227730452,2361852424,2428436474,2756734187,3204031479,3329325298];
+    const sha = b => { const m = new Uint8Array(b), l = m.length, n = ((l + 9 + 63) >> 6) << 6, p = new Uint8Array(n); p.set(m); p[l] = 128; const dv = new DataView(p.buffer); dv.setUint32(n - 4, l * 8); let h = [1779033703,3144134277,1013904242,2773480762,1359893119,2600822924,528734635,1541459225]; const w = new Uint32Array(64), r = (x, y) => (x >>> y) | (x << (32 - y));
+      for (let o = 0; o < n; o += 64) { for (let i = 0; i < 16; i++) w[i] = dv.getUint32(o + i * 4); for (let i = 16; i < 64; i++) { const s0 = r(w[i-15],7) ^ r(w[i-15],18) ^ (w[i-15] >>> 3), s1 = r(w[i-2],17) ^ r(w[i-2],19) ^ (w[i-2] >>> 10); w[i] = (w[i-16] + s0 + w[i-7] + s1) | 0; }
+        let [a, bb, c, d, e, f, g, hh] = h; for (let i = 0; i < 64; i++) { const t1 = (hh + (r(e,6) ^ r(e,11) ^ r(e,25)) + ((e & f) ^ (~e & g)) + K[i] + w[i]) | 0, t2 = ((r(a,2) ^ r(a,13) ^ r(a,22)) + ((a & bb) ^ (a & c) ^ (bb & c))) | 0; hh = g; g = f; f = e; e = (d + t1) | 0; d = c; c = bb; bb = a; a = (t1 + t2) | 0; }
+        h = [h[0]+a, h[1]+bb, h[2]+c, h[3]+d, h[4]+e, h[5]+f, h[6]+g, h[7]+hh].map(x => x | 0); }
+      const out = new DataView(new ArrayBuffer(32)); h.forEach((x, i) => out.setUint32(i * 4, x >>> 0)); return out.buffer; };
+    Object.defineProperty(self.crypto, "subtle", { value: { digest: async (alg, data) => sha(data instanceof ArrayBuffer ? data : data.buffer) } }); } });
   await ctx.addInitScript(() => { self.__MQ_EMU = { auth: "127.0.0.1:9099", fsHost: "127.0.0.1", fsPort: 8085 }; try { localStorage.setItem("mq:panduan-lewati", "1"); } catch (e) { } });
   const pg = await ctx.newPage(), log = []; pg.on("console", m => log.push(m.text())); pg.on("pageerror", e => log.push("PAGEERROR " + e.message));
-  await pg.goto("http://localhost:8080/"); await pg.waitForTimeout(6000);
+  await pg.goto("http://mq.uji:8080/"); await pg.waitForTimeout(6000);
   if (akun === "wali") { await pg.getByText("Wali Santri").first().click(); await pg.fill("input[placeholder=namatanggallahir]", "fulan010112"); }
   else { await pg.fill("input[autocomplete=username]", "kafi"); await pg.fill("input[type=password]", "kafi123"); }
   await pg.locator("button[type=submit]").click(); await pg.waitForTimeout(9000);

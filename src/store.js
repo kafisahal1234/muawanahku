@@ -66,7 +66,7 @@ export async function initStore() {
   } catch (e) { got = null; }
   let cloud = false;
   // Uji lokal (localhost) tidak pernah tersambung ke data asli pondok
-  if (!got && FIREBASE_CONFIG && /^https?:$/.test(location.protocol) && (!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || self.__MQ_EMU)) { /* __MQ_EMU: uji otomatis dengan Firebase Emulator */ try { got = await connectFirestore(FIREBASE_CONFIG); cloud = true; } catch (e) { got = null; S.cloudErr = String((e && (e.code || e.message)) || e).slice(0, 160); } }
+  if (!got && FIREBASE_CONFIG && /^https?:$/.test(location.protocol) && !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) { try { got = await connectFirestore(FIREBASE_CONFIG); cloud = true; } catch (e) { got = null; S.cloudErr = String((e && (e.code || e.message)) || e).slice(0, 160); } }
   if (!got && ONLINE()) { S.terputus = true; S.ready = true; emit(); addEventListener("online", () => sambungUlang()); setTimeout(sambungUlang, 5000); return; }
   if (!got) { S.ready = true; emit(); return; }
   mulaiDb(got, cloud);
