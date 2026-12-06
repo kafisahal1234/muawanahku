@@ -1,0 +1,73 @@
+// v5.89 Pembaruan otomatis (keputusan pengguna: aplikasi memperbarui & menyegarkan sendiri, ada pemberitahuan).
+// - Mengecek index.html (<meta name="mq-build">) tiap 2 menit saat aplikasi terbuka, saat kembali dibuka, dan saat sinyal kembali.
+// - Versi baru ditemukan → pil kecil "Memperbarui aplikasi…" lalu muat ulang SENDIRI, hanya pada saat aman:
+//   tidak sedang mengetik, tidak ada lembar/dialog terbuka, tidak ada input yang belum terkirim, tidak di tengah layar isian.
+//   Bila belum aman: pil "Versi baru siap · Perbarui" (bisa diketuk), lalu tetap diperbarui otomatis begitu aman.
+// - Setelah dimuat ulang: pemberitahuan "Aplikasi diperbarui ke vX".
+import { useEffect, useState } from "preact/hooks";
+import { html, nav, Icon } from "./ui.js";
+import { S, toast } from "./store.js";
+import { VERSI } from "./s_system.js";
+
+const BUILD = typeof __BUILD__ !== "undefined" ? __BUILD__ : "";
+const KUNCI_VERSI = "mq:versi-terpasang", KUNCI_PULIH = "mq:pembaruan-dari";
+const CEK_MS = 2 * 60e3, TUNGGU_AMAN_MS = 4e3;
+const bisaCek = () => !!BUILD && /^https?:$/.test(location.protocol) && window.top === window && !/claude|anthropic/.test(location.hostname);
+
+let status = "", dengar = new Set(), sedangCek = false, terakhir = 0;
+const set = s => { status = s; dengar.forEach(f => f(s)); };
+
+// layar isian: jangan dimuat ulang saat guru sedang di tengah mengisi (absen, setoran, nilai, mutaba'ah, dll.)
+const LAYAR_ISIAN = /^(absen|ziyadah|murojaah|tasmi|manzil|nilai|mutabaah|khidmah|jurnal|formBap|suratIzin|izin|biodata|story|album|pesanObrolan|tahsin|editSantri|formAkun|berandaAtur|kalender)/i;
+export function aman() {
+  if (document.visibilityState === "hidden") return true; // tidak sedang dilihat → aman, saat dibuka sudah versi baru
+  if (S.antrean) return false;
+  const a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return false;
+  if (document.querySelector(".sheet-bg, .sv-buka, .se-wrap, .story-ed, dialog[open]")) return false;
+  if (nav.top && LAYAR_ISIAN.test(nav.top.screen || "")) return false;
+  return true;
+}
+function muatUlang() {
+  try { localStorage.setItem(KUNCI_PULIH, VERSI); } catch (e) { }
+  set("memuat");
+  setTimeout(() => location.reload(), 900);
+}
+export async function cekVersi(paksa) {
+  if (!bisaCek() || sedangCek || navigator.onLine === false) return;
+  if (!paksa && Date.now() - terakhir < 30e3) return;
+  sedangCek = true; terakhir = Date.now();
+  try {
+    const r = await fetch("./index.html?cek=" + Date.now(), { cache: "no-store" });
+    if (r.ok) { const t = await r.text(); if (t.includes('name="mq-build"') && !t.includes(BUILD)) { if (status !== "memuat") set("siap"); coba(); } }
+  } catch (e) { }
+  sedangCek = false;
+}
+let tAman = 0;
+function coba() {
+  clearTimeout(tAman);
+  if (status !== "siap") return;
+  if (aman()) muatUlang(); else tAman = setTimeout(coba, TUNGGU_AMAN_MS);
+}
+// dipanggil sekali saat aplikasi mulai
+export function pasangPembaruan() {
+  // pemberitahuan setelah diperbarui
+  try {
+    const dari = localStorage.getItem(KUNCI_PULIH), lama = localStorage.getItem(KUNCI_VERSI);
+    localStorage.setItem(KUNCI_VERSI, VERSI); localStorage.removeItem(KUNCI_PULIH);
+    if (dari || (lama && lama !== VERSI)) setTimeout(() => toast(`Aplikasi diperbarui ke ${VERSI}`, "ok"), 1800);
+  } catch (e) { }
+  if (!bisaCek()) return;
+  setInterval(() => { if (document.visibilityState === "visible") cekVersi(); }, CEK_MS);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") cekVersi(true); else if (status === "siap") muatUlang(); });
+  window.addEventListener("online", () => cekVersi(true));
+  window.addEventListener("focus", () => cekVersi());
+  setTimeout(() => cekVersi(true), 15e3);
+}
+// pil kecil di atas layar (di bawah area status HP)
+export function PilPembaruan() {
+  const [s, setS] = useState(status);
+  useEffect(() => { dengar.add(setS); return () => dengar.delete(setS); }, []);
+  if (!s) return null;
+  if (s === "memuat") return html`<div class="pil-baru" role="status"><span class="pb-putar" aria-hidden="true"></span>Memperbarui aplikasi…</div>`;
+  return html`<button type="button" class="pil-baru siap" onClick=${muatUlang} aria-label="Versi baru siap. Ketuk untuk memperbarui"><${Icon} n="repeat" s=${14} w=${2.6} />Versi baru siap<b>Perbarui</b></button>`;
+}
