@@ -95,17 +95,13 @@ const hafalBenar = x => JSON.stringify(x.h) === JSON.stringify({ selesai: [30, 2
 { const { cx, pg } = await konteks();
   await pg.goto(URL_APP); await pg.waitForSelector("input[autocomplete=username]", { timeout: 30000 }); await tunggu(pg, () => self.__mqUji && self.__mqUji.S.mode === "db" && self.__mqUji.S.perluMasuk); await pg.waitForTimeout(800);
   await pg.getByText("Wali Santri", { exact: true }).click(); await pg.waitForTimeout(300);
-  const LOGW = []; pg.on("console", m => LOGW.push(m.type() + ": " + m.text().slice(0, 200)));
   await pg.fill("form input.in", "ibrahim040911"); await pg.click("button[type=submit]");
-  await pg.waitForTimeout(8000);
-  console.log("DEBUG login wali:", JSON.stringify(await pg.evaluate(() => ({ user: localStorage.getItem("mk_user"), habis: self.__mqUji.S.sesiHabis, err: self.__mqUji.S.cloudErr, siap: self.__mqUji.S.santriKuSiap, ed: Object.keys(self.__mqUji.S.data.santriEdit || {}), note: [...document.querySelectorAll(".note")].map(x => x.innerText).join("|"), body: document.body.innerText.slice(0, 160) }))), LOGW.slice(-15).join(" ## "));
-  await tunggu(pg, () => self.__mqUji && self.__mqUji.S.ready && self.__mqUji.S.sesi && localStorage.getItem("mk_titik_ok"));
+  await tunggu(pg, () => self.__mqUji && self.__mqUji.S.ready && self.__mqUji.S.sesi && localStorage.getItem("mk_titik_ok") && localStorage.getItem("mk_user")); // tunggu masuk selesai sebelum muat ulang
   await pg.reload(); await tunggu(pg, () => self.__mqUji && self.__mqUji.S.ready && self.__mqUji.S.data.setoran && self.__mqUji.S.data.setoran.N1 && self.__mqUji.S.data.hafalanTitik.t001);
   // tangkapan layar: tab Hafalan wali dengan tombol "Tampilkan catatan sebelum …"
   try { await pg.getByText("Hafalan", { exact: true }).last().click(); await pg.waitForTimeout(1200); await pg.evaluate(() => { const b = document.querySelector(".data-lama"); b && b.scrollIntoView({ block: "center" }); }); await pg.waitForTimeout(400);
     cek("wali: tombol catatan lama tampil di tab Hafalan", await pg.evaluate(() => !!document.querySelector(".data-lama")), "tidak ada .data-lama");
     await pg.screenshot({ path: join(ROOT, "test/out/hemat_wali_hafalan.png") }); } catch (e) { cek("wali: tab Hafalan", false, String(e)); }
-  console.log("DEBUG wali:", JSON.stringify(await pg.evaluate(() => ({ user: localStorage.getItem("mk_user"), sesi: self.__mqUji.S.sesi, ed: Object.keys(self.__mqUji.S.data.santriEdit || {}), ready: self.__mqUji.S.ready, err: self.__mqUji.S.cloudErr, habis: self.__mqUji.S.sesiHabis, body: document.body.innerText.slice(0, 300) }))), pg._err.slice(0, 5));
   let x = await st(pg);
   cek("wali buka lagi: setoran lama tidak diunduh", !x.setoran.includes("L1") && x.setoran.includes("N1"), x.setoran);
   cek("wali: hafalan ananda benar dari titik awal", hafalBenar(x), JSON.stringify(x.h));
