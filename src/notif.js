@@ -189,7 +189,9 @@ export function mulaiKotak() {
   if (!u || !firebaseApp()) return;
   _kotak.lepas = dengarDoc("kotak", u, (d, galat) => { _kotak.item = (d && d.item) || []; _kotak.siap = true; _kotak.galat = !!galat; segarkanLencana(); try { S.ver++; window.dispatchEvent(new Event("mk-kotak")); } catch (e) { } });
 }
-export const kotakItem = () => (!firebaseApp() && typeof window !== "undefined" && window.__KOTAK_UJI ? window.__KOTAK_UJI : _kotak.uid === kunciKotak() ? _kotak.item : []); // __KOTAK_UJI: hanya uji lokal
+// v6.11 hemat kuota: kotak hanya 7 hari terakhir; waktu sholat & story baru tidak disimpan di kotak (hanya muncul di HP)
+const KOTAK_HARI = 7, diKotak = x => x && x.c !== "sholat" && !String(x.k || "").startsWith("kabar-story:") && (x.t || 0) > Date.now() - KOTAK_HARI * 864e5;
+export const kotakItem = () => (!firebaseApp() && typeof window !== "undefined" && window.__KOTAK_UJI ? window.__KOTAK_UJI : _kotak.uid === kunciKotak() ? _kotak.item : []).filter(diKotak); // __KOTAK_UJI: hanya uji lokal
 const terakhirBaca = () => { try { return Number(localStorage.getItem(LS_BACA()) || 0); } catch (e) { return 0; } };
 export const kotakBelum = () => kotakItem().filter(x => x.t > terakhirBaca()).length;
 export function tandaiKotakDibaca() { try { localStorage.setItem(LS_BACA(), String(Date.now())); } catch (e) { } segarkanLencana(); }

@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v6.11", tgl: "7 Desember 2026", penting: false,
+    staf: ["Lonceng notifikasi lebih rapi: hanya 7 hari terakhir. Notifikasi waktu sholat dan story baru tetap muncul di HP, tapi tidak menumpuk di lonceng."],
+    wali: ["Lonceng notifikasi lebih rapi: hanya 7 hari terakhir. Notifikasi waktu sholat tetap muncul di HP, tapi tidak menumpuk di lonceng."] },
   { v: "v6.9", tgl: "7 Desember 2026", penting: true,
     staf: ["Beranda: kartu \"Tugas hari ini\" berisi daftar centang (absen halaqah, setoran, jurnal kelas, mutaba'ah, ceklis). Tercentang otomatis setelah diisi, jam yang terlewat ditandai merah.",
       "Absen lebih cepat: ketuk nama santri yang tidak hadir (atau geser ke kiri) untuk Alpa, geser ke kanan untuk Hadir lagi. Tombol status lebih besar.",

@@ -6,6 +6,7 @@ import { readFileSync, writeFileSync } from "fs";
 // dekode format penyimpanan aplikasi (array bersarang disimpan sebagai { _arr: [...] }; Timestamp → angka ms)
 export const dec = v => (Array.isArray(v) ? v.map(dec) : v && typeof v === "object" ? (typeof v.toMillis === "function" ? v.toMillis() : Object.keys(v).length === 1 && Array.isArray(v._arr) ? dec(v._arr) : Object.fromEntries(Object.entries(v).map(([k, x]) => [k, dec(x)]))) : v);
 export const KECIL = ["staffEdit", "asramaEdit", "halaqahEdit", "jadwal", "kalender", "mutLibur", "kunjungan"];
+export const KOTAK_HARI = 7; // v6.11: isi kotak notifikasi hanya 7 hari terakhir
 export const idLog = k => k.replace(/[\/]/g, "_");
 export const pembaca = db => async (col, q) => { const snap = await (q ? q(db.collection("mk_" + col)) : db.collection("mk_" + col)).get(); const o = {}; snap.forEach(d => (o[d.id] = dec(d.data()))); return o; };
 
@@ -47,13 +48,15 @@ export async function kirimEv({ db, fcm, I, ev, cols, now, log = console.log, ta
   try {
     if (!cols.santriEdit) { cols.santriEdit = await ambil("santriEdit"); I.isiData(cols); }
     const akun = I.semuaAkun(), perUid = new Map();
-    ev.forEach(e => { const item = { k: e.kunci, j: e.judul, i: e.isi, b: e.buka ? JSON.stringify(e.buka) : "", c: e.kat, t: now.getTime() };
+    // v6.11 hemat kuota: waktu sholat & story baru hanya dikirim ke HP, tidak ditulis ke kotak (tidak menulis ulang kotak semua akun 5× sehari)
+    const keKotak = e => e.kat !== "sholat" && !String(e.kunci).startsWith("kabar-story:");
+    ev.filter(keKotak).forEach(e => { const item = { k: e.kunci, j: e.judul, i: e.isi, b: e.buka ? JSON.stringify(e.buka) : "", c: e.kat, t: now.getTime() };
       const uids = new Set(); e.penerima.forEach(p => { if (p.semua === "staff") akun.staff.forEach(u => uids.add(u)); else if (p.semua === "wali") akun.wali.forEach(u => uids.add(u)); else if (p.jenis === "staff") uids.add(p.uid); else if (p.jenis === "wali") uids.add("w_" + p.uid); });
       uids.forEach(u => { if (!perUid.has(u)) perUid.set(u, []); perUid.get(u).push(item); }); });
     const uids = [...perUid.keys()];
     for (let i = 0; i < uids.length; i += 300) {
       const pot = uids.slice(i, i + 300), refs = pot.map(u => db.collection("mk_kotak").doc(u)), snaps = await db.getAll(...refs), bt = db.batch();
-      snaps.forEach((s, j) => { const lama = (s.exists && s.data().item) || [], baru = perUid.get(pot[j]); bt.set(refs[j], { item: [...baru.reverse(), ...lama.filter(x => !baru.some(y => y.k === x.k))].slice(0, 60), ts: now.getTime() }); });
+      snaps.forEach((s, j) => { const lama = (s.exists && s.data().item) || [], baru = perUid.get(pot[j]); bt.set(refs[j], { item: [...baru.reverse(), ...lama.filter(x => !baru.some(y => y.k === x.k) && (x.t || 0) > now.getTime() - KOTAK_HARI * 864e5 && x.c !== "sholat")].slice(0, 60), ts: now.getTime() }); });
       await bt.commit();
     }
     log(`Kotak notifikasi diperbarui untuk ${uids.length} akun.`);
@@ -124,12 +127,19 @@ export async function putaran({ db, fcm, I, now = new Date(), log = console.log,
   // Pesan (DM) & pengajuan izin lama tetap 60 hari. Sekali sehari, pukul 03.00–03.04 WIB.
   const SIMPAN_KABAR = 913;
   if (now.getHours() === 3 && now.getMinutes() < 5) {
-    for (const col of ["mk_kabarReaksi", "mk_kabarKomen", "mk_komenSuka", "mk_kabarAksi", "mk_album", "mk_albumFoto", "mk_izinAju", "mk_dm"]) { // sorotan TIDAK dihapus (permanen)
-      const hari = ["mk_izinAju", "mk_dm"].includes(col) ? 60 : SIMPAN_KABAR;
+    // v6.11: umpan balik 👍/👎 Asisten AI > 90 hari ikut dibersihkan
+    for (const col of ["mk_kabarReaksi", "mk_kabarKomen", "mk_komenSuka", "mk_kabarAksi", "mk_album", "mk_albumFoto", "mk_izinAju", "mk_dm", "mk_umpanAI"]) { // sorotan TIDAK dihapus (permanen)
+      const hari = ["mk_izinAju", "mk_dm"].includes(col) ? 60 : col === "mk_umpanAI" ? 90 : SIMPAN_KABAR;
       try { const lama = (await db.collection(col).where("ts", "<", now.getTime() - hari * 864e5).limit(450).get()).docs;
         if (lama.length) { const bk = db.batch(); lama.forEach(d => bk.delete(d.ref)); await bk.commit(); log(`Data lama dihapus dari ${col}: ${lama.length}`); } }
       catch (e) { log("Gagal membersihkan " + col + ":", String(e.message || e).slice(0, 160)); }
     }
+  }
+  // v6.11: kotak notifikasi yang tidak tersentuh > 7 hari (akun tanpa notifikasi baru) dirapikan sekali sehari 03.00 WIB
+  if (now.getHours() === 3 && now.getMinutes() < 5) {
+    try { const batas = now.getTime() - KOTAK_HARI * 864e5, basi = (await db.collection("mk_kotak").where("ts", "<", batas).limit(400).get()).docs;
+      if (basi.length) { const bk = db.batch(); basi.forEach(d => { const sisa = (d.data().item || []).filter(x => (x.t || 0) > batas && x.c !== "sholat"); sisa.length ? bk.set(d.ref, { item: sisa, ts: now.getTime() }) : bk.delete(d.ref); }); await bk.commit(); log(`Kotak notifikasi lama dirapikan: ${basi.length}`); } }
+    catch (e) { log("Gagal merapikan kotak:", String(e.message || e).slice(0, 160)); }
   }
   // v5.97 hemat kuota tahap 2: titik awal hafalan per santri (mk_hafalanTitik) — dibaca aplikasi agar cukup mengunduh setoran sejak awal semester lalu.
   // Sekali sehari 03.00 WIB: dihitung penuh (membaca setoran lama) hanya bila ada santri/tanggal titik yang belum punya titik, atau tiap Ahad (menangkap koreksi data lama).
