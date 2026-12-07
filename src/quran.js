@@ -4,10 +4,11 @@
 // Teks: Mushaf Al-Qur'an Standar Indonesia (Kemenag) dengan huruf LPMQ Isep Misbah; dimuat dari dist/quran/*.json
 // sekali lalu tersimpan di HP (service worker) sehingga bisa dibaca tanpa internet. Penanda & riwayat disimpan di HP.
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
-import { html, nav, useApp, Icon, Sheet, Kerangka } from "./ui.js";
+import { html, nav, useApp, Icon, Sheet, Kerangka, Confirm } from "./ui.js";
 import { toast } from "./store.js";
 import { SURAH, JUZ } from "./quran_meta.js";
-import { BarMurottal, PilihQori, useMurottal, putar, bukaBar, berhenti, masukLayarQuran, qoriKini, status as statusMurottal } from "./murottal.js";
+import { BarMurottal, PilihQori, useMurottal, putar, bukaBar, berhenti, masukLayarQuran, qoriKini, status as statusMurottal, QORI } from "./murottal.js";
+import * as UN from "./murottal_unduh.js";
 
 // ---------- data ----------
 let _data = null, _janji = null, _terj = null, _janjiT = null;
@@ -206,6 +207,7 @@ export function QuranAtur() {
       <div class="qr-atur-r"><span>Terjemah Kemenag di tampilan per ayat</span><${Tog} label="Terjemah" on=${d.terjemah !== false} onClick=${() => set({ terjemah: d.terjemah === false })} /></div>
       <h4>Murottal (suara qori)</h4>
       <div class="qr-atur-r"><span>Suara qori<small>${qoriKini().nama}</small></span><button type="button" class="qr-b2 kecil" onClick=${() => setQori(true)}>Ganti</button></div>
+      <button type="button" class="qr-atur-r qr-atur-tap" onClick=${() => nav.go("quranUnduh")}><span>Unduh suara (offline)<small>Dengar murottal tanpa internet, lanjut antar-surah walau HP terkunci</small></span><${Icon} n="right" s=${18} /></button>
       <div class="qr-atur-r"><span>Pemutar di bawah layar baca<small>Tombol Putar surah saat membaca</small></span><${Tog} label="Pemutar murottal" on=${d.pemutar !== false} onClick=${() => set({ pemutar: d.pemutar === false })} /></div>
       <h4>Tampilan Per Halaman</h4>
       <div class="qr-atur-r kolom"><${PilihUkuran} perHal=${true} /></div>
@@ -215,9 +217,61 @@ export function QuranAtur() {
       <div class="qr-atur-r"><span>Penanda otomatis<small>Simpan posisi terakhir setiap kali membaca</small></span><${Tog} label="Penanda otomatis" on=${d.otomatis !== false} onClick=${() => set({ otomatis: d.otomatis === false })} /></div>
       <div class="qr-atur-r"><span>Riwayat membaca<small>${(d.riwayat || []).length} catatan tersimpan di HP ini</small></span><button type="button" class="qr-b2 kecil" onClick=${() => { set({ riwayat: [], akhir: null }); toast("Riwayat membaca dihapus"); }}>Hapus</button></div>
       <h4>Tentang mushaf</h4>
-      <p class="qr-atur-p">Murottal per ayat: everyayah.com (Mishary Rasyid Alafasy, Sa'ad Al-Ghamidi, Mahmoud Khalil Al-Husary), diputar langsung dari internet.</p>
+      <p class="qr-atur-p">Murottal (Mishary Rasyid Alafasy, Sa'ad Al-Ghamidi, Mahmoud Khalil Al-Husary): Quran.com/quranicaudio.com dan everyayah.com. Suara yang diunduh disimpan di HP ini saja.</p>
       <p class="qr-atur-p">Teks: Mushaf Al-Qur'an Standar Indonesia (Kemenag RI, 604 halaman). Susunan 15 baris per halaman mengikuti mushaf pojok 604 halaman (data letak baris: quran-madina-html, lisensi Waqf GPL). Huruf: LPMQ Isep Misbah (Lajnah Pentashihan Mushaf Al-Qur'an). Terjemah: Kementerian Agama RI.</p>
     </div><${PilihQori} open=${qori} onClose=${() => setQori(false)} /></div>`;
+}
+// v6.14 Suara Offline: unduh murottal per qori (semua / per juz), lihat ruang HP, hapus. Teks mushaf & terjemah juga dicek.
+const TEKS = ["arab.json", "baris.json", "lpmq.woff2", "terjemah.json"].map(f => "quran/" + f + "?v=" + __ASETV__).concat("dzikir/dzikir.json?v=" + __ASETV__);
+async function cekTeks() { try { if (!window.caches) return null; for (const u of TEKS) if (!(await caches.match(u))) return false; return true; } catch (e) { return null; } }
+const namaRentang = (n1, n2) => { const [s1, a1] = UN.sa(n1), [s2, a2] = UN.sa(n2); return `${nama(s1)}${a1 > 1 ? " " + a1 : ""} – ${nama(s2)}${a2 < SURAH[s2 - 1][3] ? " " + a2 : ""}`; };
+export function QuranUnduh() {
+  useApp(); useTemaQuran(); const U = UN.useUnduh();
+  const [q, setQ] = useState(() => (U.jalan ? U.q : qoriKini().id)), [ruang, setRuang] = useState(null), [teks, setTeks] = useState(null), [tanya, setTanya] = useState(null);
+  const tahap = U.jalan ? Math.floor(U.selesai / 150) : -1;
+  useEffect(() => { UN.ruang().then(setRuang); }, [U.jalan, tahap, q]);
+  useEffect(() => { cekTeks().then(setTeks); }, []);
+  const qr = QORI.find(x => x.id === q), est = UN.PERKIRAAN_MB[q], siap = UN.metaSiap(q), semua = UN.hitung(q), nSurah = UN.surahLengkap(q);
+  const sini = U.jalan && U.q === q, lain = U.jalan && U.q !== q, lengkap = semua.n === semua.total;
+  const juz = Array.from({ length: 30 }, (_, i) => { const [a, b] = UN.rentangJuz(i + 1), h = UN.hitung(q, a, b), h2 = a === 1 ? UN.hitung(q, 2, b) : h; return { j: i + 1, a, b, h, ada: h2.n > 0, persen: Math.round((h2.n / h2.total) * 100), sisa: (est / 30) * (1 - h2.n / h2.total) }; });
+  const sisaMb = Math.round(juz.reduce((t, x) => t + x.sisa, 0)), persen = U.total ? Math.round((U.selesai / U.total) * 100) : 0;
+  const mulai = (a, b) => { if (navigator.onLine === false) return toast("Tidak ada internet. Sambungkan internet (sebaiknya Wi-Fi) lalu coba lagi.", "err"); UN.unduh(q, a, b).then(ok => { if (ok && UN.statusUnduh().total) toast("Suara tersimpan di HP"); }); };
+  const seluler = (navigator.connection || {}).type === "cellular";
+  const unduhSemua = () => setTanya({ judul: "Unduh seluruh Al-Qur'an?", isi: `Suara ${qr.nama}, sisa ±${UN.mb(sisaMb * 1e6)}. ${seluler ? "Anda memakai data seluler — sebaiknya pakai Wi-Fi. " : "Sebaiknya pakai Wi-Fi. "}Biarkan aplikasi tetap terbuka sampai selesai.`, ya: "Unduh", aksi: () => mulai(1, UN.TOTAL) });
+  const hapusSemua = () => setTanya({ judul: "Hapus suara tersimpan?", isi: `Semua suara ${qr.nama} (${UN.mb(semua.b)}) dihapus dari HP ini. Bisa diunduh lagi kapan saja.`, ya: "Hapus", bahaya: true, aksi: () => UN.hapus(q).then(() => toast("Suara dihapus dari HP")) });
+  const kapasitas = ruang && ruang.kuota ? Math.max(0, ruang.kuota - ruang.pakai) : 0;
+  return html`<div class="qr">
+    <header class="qr-top"><button type="button" class="qr-ib" aria-label="Kembali" onClick=${() => nav.back()}><${Icon} n="left" s=${24} /></button><b>Suara Offline</b></header>
+    <div class="qr-atur qu">
+      <div class="qu-qori" role="tablist" aria-label="Pilih qori">${QORI.map(x => { const n = UN.surahLengkap(x.id); return html`<button type="button" role="tab" aria-selected=${q === x.id} class=${q === x.id ? "on" : ""} onClick=${() => setQ(x.id)}><b>${x.nama.split(" ").slice(-1)[0]}</b><small>${n === 114 ? "Tersimpan" : n ? n + " surah" : "Belum"}</small></button>`; })}</div>
+      <section class=${"qu-kartu" + (lengkap ? " beres" : "")}>
+        <div class="qu-kp"><span><b>${qr.nama}</b><small>${!siap ? "Memeriksa…" : lengkap ? "Seluruh Al-Qur'an tersimpan di HP" : semua.n ? `${nSurah} dari 114 surah tersimpan` : "Belum ada yang diunduh"}${semua.b ? " · " + UN.mb(semua.b) : ""}</small></span>
+          ${lengkap ? html`<i class="qu-cek"><${Icon} n="check" s=${18} w=${3} /></i>` : null}</div>
+        <span class="qu-bar" aria-hidden="true"><i style=${`transform:scaleX(${sini ? persen / 100 : semua.n / semua.total})`}></i></span>
+        ${sini ? html`<p class="qu-jalan" aria-live="polite">${U.pesan || `Mengunduh ${persen}% · ${UN.mb(U.byte)}${U.dari === 1 && U.sampai === UN.TOTAL ? "" : " · " + namaRentang(U.dari, U.sampai)}`}</p>
+            <button type="button" class="qr-b2 qu-b" onClick=${UN.jedaUnduh}>Jeda</button>`
+          : lengkap ? html`<p class="qu-jalan">Murottal ${qr.nama} bisa diputar tanpa internet dan lanjut antar-surah walau HP terkunci.</p>`
+            : html`${U.q === q && U.galat && U.pesan ? html`<p class="qu-galat" role="alert">${U.pesan}</p>` : null}
+              <button type="button" class="qr-b1 qu-b" disabled=${!siap || lain} onClick=${unduhSemua}><${Icon} n="download" s=${19} w=${2.4} />${semua.n > 1 ? "Lanjutkan unduh" : "Unduh semua"} · ±${UN.mb(sisaMb * 1e6)}</button>
+              ${lain ? html`<small class="qu-ket">Tunggu unduhan ${QORI.find(x => x.id === U.q).nama} selesai.</small>` : null}`}
+        ${semua.n && !sini ? html`<button type="button" class="qu-hapus" onClick=${hapusSemua}><${Icon} n="trash" s=${16} />Hapus suara ${qr.nama.split(" ").slice(-1)[0]}</button>` : null}
+      </section>
+      <div class="qu-info">
+        <p><${Icon} n=${teks ? "check" : "bookopen"} s=${16} w=${teks ? 3 : 2} /><span>${teks ? "Teks Al-Qur'an, terjemah & Dzikir sudah tersimpan di HP" : teks === false ? "Teks Al-Qur'an tersimpan otomatis setelah dibuka sekali dengan internet" : "Teks Al-Qur'an, terjemah & Dzikir bisa dibaca tanpa internet"}</span></p>
+        ${ruang ? html`<p><${Icon} n="layers" s=${16} /><span>Terpakai ${UN.mb(ruang.pakai)}${kapasitas ? ` · ruang tersedia ±${UN.mb(kapasitas)}` : ""}</span></p>` : null}
+        <p><${Icon} n="wifioff" s=${16} /><span>Pakai Wi-Fi & biarkan aplikasi terbuka saat mengunduh. Bila terputus, tekan Lanjutkan — yang sudah tersimpan tidak diulang.</span></p>
+      </div>
+      <h4>Per juz</h4>
+      <div class="qu-juz">${juz.map(x => { const ok = x.h.n === x.h.total, ada = x.ada, jalan = sini && x.a <= U.sampai && x.b >= U.dari && !(U.dari === 1 && U.sampai === UN.TOTAL);
+        return html`<div class=${"qu-j" + (ok ? " ok" : "")}><i class="qu-jn">${x.j}</i>
+          <span><b>Juz ${x.j}</b><small>${namaRentang(x.a, x.b)}</small></span>
+          <em>${ok ? UN.mb(x.h.b) : ada ? Math.max(1, x.persen) + "%" : "±" + Math.round(est / 30) + " MB"}</em>
+          ${jalan ? html`<span class="mr-spin qu-spin" aria-label="Sedang mengunduh"></span>`
+            : ok ? html`<button type="button" class="qu-ib" aria-label=${"Hapus suara Juz " + x.j} onClick=${() => setTanya({ judul: `Hapus suara Juz ${x.j}?`, isi: `${UN.mb(x.h.b)} dihapus dari HP ini.`, ya: "Hapus", bahaya: true, aksi: () => UN.hapus(q, x.a, x.b) })}><${Icon} n="trash" s=${18} /></button>`
+              : html`<button type="button" class="qu-ib unduh" disabled=${U.jalan || !siap} aria-label=${"Unduh suara Juz " + x.j} onClick=${() => mulai(x.a, x.b)}><${Icon} n="download" s=${19} w=${2.4} /></button>`}</div>`; })}</div>
+      <p class="qr-atur-p">Suara disimpan di HP ini saja, tidak di database pondok. Sumber: everyayah.com / islamic.network / quran.com (dipilih otomatis).</p>
+    </div>
+    <${Confirm} open=${!!tanya} title=${tanya && tanya.judul} text=${tanya && tanya.isi} yes=${tanya && tanya.ya} danger=${tanya && tanya.bahaya} onYes=${() => { const t = tanya; setTanya(null); t && t.aksi(); }} onNo=${() => setTanya(null)} /></div>`;
 }
 // lembar aksi ayat (ketuk ayat)
 function AksiAyat({ x, onClose, terjemahkan }) {

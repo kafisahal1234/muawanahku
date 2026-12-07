@@ -4,7 +4,6 @@
 // ayat Al-Qur'an memakai teks & terjemah Kemenag yang sama dengan menu Al-Qur'an. Hitungan & tanda "sudah dibaca" disimpan di HP.
 import { useEffect, useState } from "preact/hooks";
 import { html, nav, useApp, Icon, Sheet, Kerangka } from "./ui.js";
-import { Ikon } from "./ikon.js";
 import { toast } from "./store.js";
 import { pasangHuruf } from "./quran.js";
 
@@ -27,7 +26,6 @@ const getar = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e
 const angkaArab = n => String(n).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]);
 
 const cariSet = (d, k, s) => { const ko = d.koleksi.find(x => x.id === k); if (!ko) return null; const sub = s && ko.sub ? ko.sub.find(x => x.id === s) : null; return { ko, sub, isi: sub ? sub.isi : ko.isi || [], kunci: k + (sub ? "/" + sub.id : ""), judul: sub ? (ko.id === "matsurat" ? `Ma'tsurat ${sub.judul.replace(" · ", " ")}` : ko.id === "arbain" ? `Arba'in · ${sub.judul}` : sub.judul) : ko.judul }; };
-const IKON = { sun: ["bintang", "gold"], moon: ["masjid", "indigo"], clock: ["jam", "teal"], hands: ["doa", "coral"], book: ["quran", "emerald"], star: ["bintang", "orange"], sparkle: ["obrolan", "purple"], heart: ["hati", "pink"], kitab: ["dokumen", "indigo"] };
 // saran waktu: Al-Ma'tsurat pagi (setelah Subuh) / petang (setelah Ashar)
 const saran = () => { const j = new Date().getHours(); return j >= 3 && j < 11 ? ["sugro-pagi", "Pagi"] : j >= 15 && j < 19 ? ["sugro-petang", "Petang"] : null; };
 
@@ -40,49 +38,100 @@ function useTema() {
 }
 const gantiTema = () => { const r = document.documentElement, kini = r.dataset.tema === "gelap" ? "gelap" : "terang"; try { localStorage.setItem(TEMA, kini === "gelap" ? "terang" : "gelap"); } catch (e) { } window.dispatchEvent(new Event("mq-dzikir-tema")); };
 const TombolTema = () => html`<button type="button" class="qr-ib" aria-label="Ganti terang / gelap" onClick=${gantiTema}><${Icon} n=${document.documentElement.dataset.tema === "gelap" ? "sun" : "moon"} s=${22} /></button>`;
+const TemaSaja = () => { useTema(); return html`<${TombolTema} />`; };
 const Kepala = ({ judul, kanan }) => { useTema(); return html`<header class="qr-top"><button type="button" class="qr-ib" aria-label="Kembali" onClick=${() => nav.back()}><${Icon} n="left" s=${24} /></button><b>${judul}</b><${TombolTema} />${kanan || null}</header>`; };
 const Tunggu = ({ err }) => (err ? html`<p class="qr-kosong" style="padding:40px 20px;text-align:center">${err}</p>` : html`<div style="padding:16px"><${Kerangka} n=${3} jenis="teks" /></div>`);
 
 // ---------- layar utama ----------
-export function Dzikir() {
+// v6.14 (keputusan pengguna, contoh NU Online "Wirid & Doa"): tab Wirid · Doa · Hadits di kepala, kotak cari,
+// kartu bernomor (kolom nomor hijau di kiri) + "N Bacaan"; kategori → daftar bernomor + panah → satu bacaan (Sebelumnya/Berikutnya).
+const TAB = "mq:dzikir.tab";
+const norm = t => String(t || "").toLowerCase().replace(/['’`ʼ\-]/g, "").replace(/\s+/g, " ");
+const jmlTeks = (n, k) => `${n} ${k === "arbain" ? "Hadits" : k === "asmaul-husna" ? "Nama" : "Bacaan"}`;
+// daftar kartu per tab: {judul, ket, n, k, s, buka}
+function kartuTab(d, tab) {
+  const ko = id => d.koleksi.find(x => x.id === id), out = [];
+  if (tab === "wirid") {
+    const m = ko("matsurat"); if (m) m.sub.forEach(s => out.push({ id: "matsurat/" + s.id, judul: `Al-Ma'tsurat ${s.judul.split(" · ")[0]} ${s.judul.split(" · ")[1] || ""}`.trim(), ket: s.ket.split(" · ")[1] || s.ket, n: jmlTeks(s.isi.length), go: () => nav.go("dzikirBaca", { k: "matsurat", s: s.id }) }));
+    ["setelah-sholat", "asmaul-husna", "sholawat"].forEach(id => { const x = ko(id); if (x) out.push({ id, judul: x.judul, ket: "", n: jmlTeks(x.isi.length, id), go: () => nav.go("dzikirBaca", { k: id }) }); });
+    out.push({ id: "tasbih", judul: "Tasbih Digital", ket: "", n: "Penghitung dzikir", go: () => nav.go("tasbih") });
+  } else if (tab === "doa") {
+    const dc = ko("doa"); if (dc) dc.sub.forEach(s => out.push({ id: "doa/" + s.id, judul: s.judul, n: jmlTeks(s.isi.length), go: () => nav.go("dzikirKoleksi", { k: "doa", s: s.id }) }));
+    const st = ko("santri"); if (st) out.push({ id: "santri", judul: st.judul, n: jmlTeks(st.isi.length), go: () => nav.go("dzikirKoleksi", { k: "santri" }) });
+  }
+  return out;
+}
+// semua bacaan (untuk cari & Sebelumnya/Berikutnya lintas bagian Hadits Arba'in)
+function semuaBacaan(d) {
+  const out = [];
+  d.koleksi.forEach(ko => (ko.sub ? ko.sub.map(s => [s.id, s.isi, s.judul]) : [[undefined, ko.isi || [], ko.judul]]).forEach(([s, isi, jd]) => isi.forEach((it, i) => out.push({ k: ko.id, s, i, it, grup: ko.id === "matsurat" ? `Al-Ma'tsurat ${jd.replace(" · ", " ")}` : ko.id === "arbain" ? "Hadits Arba'in" : ko.sub ? jd : ko.judul }))));
+  return out;
+}
+const judulBacaan = (it, k) => (k === "asmaul-husna" ? `${it.latin}${it.arti ? " · " + it.arti : ""}` : it.judul || "");
+const KartuN = ({ no, judul, n, ket, kini, onClick }) => html`<button type="button" class=${"dz-kartu" + (kini ? " kini" : "")} onClick=${onClick}>
+  <span class="dz-kartu-no">${no}</span><span class="dz-kartu-t"><b>${judul}</b><small>${n}${ket ? html` <i>·</i> ${ket}` : null}</small></span>${kini ? html`<em class="dz-kartu-kini">${kini}</em>` : null}</button>`;
+const BarisN = ({ no, judul, sub, onClick, cek }) => html`<button type="button" class="dz-baris" onClick=${onClick}><span class="dz-baris-no">${no}</span>
+  <span class="dz-baris-t"><b>${judul}</b>${sub ? html`<small>${sub}</small>` : null}</span>${cek ? html`<span class="dz-cek" aria-label="Sudah dibaca hari ini">✓</span>` : html`<${Icon} n="right" s=${20} />`}</button>`;
+const KotakCari = ({ v, set, ph }) => html`<label class="dz-cari"><${Icon} n="search" s=${19} /><input type="search" value=${v} placeholder=${ph} aria-label=${ph} onInput=${e => set(e.target.value)} />${v ? html`<button type="button" aria-label="Hapus pencarian" onClick=${() => set("")}><${Icon} n="x" s=${16} /></button>` : null}</label>`;
+function HasilCari({ d, q }) {
+  const k = norm(q), hasil = semuaBacaan(d).filter(x => norm(judulBacaan(x.it, x.k) + " " + (x.it.latin || "") + " " + x.grup).includes(k)).slice(0, 60);
+  if (!hasil.length) return html`<p class="dz-kosong">Tidak ada bacaan yang cocok dengan “${q}”.</p>`;
+  return html`<div class="dz-daftar">${hasil.map((x, j) => html`<${BarisN} key=${x.k + x.s + x.i} no=${j + 1} judul=${judulBacaan(x.it, x.k)} sub=${x.grup} onClick=${() => nav.go("dzikirBaca", { k: x.k, s: x.s, i: x.i })} />`)}</div>`;
+}
+export function Dzikir({ tab: tab0 }) {
   useApp(); const x = useSimpan(), { d, err } = useDzikir(), w = saran();
-  const bukaKoleksi = ko => ko.sub ? nav.go("dzikirKoleksi", { k: ko.id }) : nav.go("dzikirBaca", { k: ko.id });
-  const jumlah = ko => ko.sub ? ko.sub.reduce((a, s) => a + s.isi.length, 0) : ko.isi.length;
+  const [tab, setTab0] = useState(() => tab0 || (() => { try { return sessionStorage.getItem(TAB) || "wirid"; } catch (e) { return "wirid"; } })());
+  const [q, setQ] = useState("");
+  const setTab = t => { setTab0(t); try { sessionStorage.setItem(TAB, t); } catch (e) { } };
+  const TABS = [["wirid", "Wirid"], ["doa", "Doa"], ["hadits", "Hadits"]];
+  const hadits = d && d.koleksi.find(k => k.id === "arbain");
   return html`<div class="qr dz">
-    <${Kepala} judul="Dzikir & Doa" />
+    <header class="qr-top dz-top"><button type="button" class="qr-ib" aria-label="Kembali" onClick=${() => nav.back()}><${Icon} n="left" s=${24} /></button>
+      <div class="dz-seg" role="tablist" aria-label="Jenis bacaan">${TABS.map(([id, t]) => html`<button type="button" role="tab" aria-selected=${tab === id} class=${tab === id ? "on" : ""} onClick=${() => { setTab(id); setQ(""); }}>${t}</button>`)}</div>
+      <${TemaSaja} /></header>
     ${!d ? html`<${Tunggu} err=${err} />` : html`
-      ${w ? html`<button type="button" class="dz-kini" onClick=${() => nav.go("dzikirBaca", { k: "matsurat", s: w[0] })}>
-        <span class="dz-kini-t"><small>Waktunya dzikir ${w[1].toLowerCase()}</small><b>Al-Ma'tsurat ${w[1]}</b>
-        <em>${x.selesai.includes("matsurat/" + w[0]) ? "✓ Sudah dibaca hari ini" : "Ketuk untuk mulai membaca"}</em></span><${Icon} n="right" s=${22} /></button>` : null}
-      <div class="qr-list">
-        ${d.koleksi.map(ko => { const [ic, wr] = IKON[ko.ikon] || ["bintang", "emerald"], sudah = ko.sub ? ko.sub.filter(s => x.selesai.includes(ko.id + "/" + s.id)).length : x.selesai.includes(ko.id) ? 1 : 0;
-          return html`<button type="button" class="qr-row dz-row" key=${ko.id} onClick=${() => bukaKoleksi(ko)}><span class="dz-ic"><${Ikon} n=${ic} warna=${wr} s=${28} /></span>
-            <span class="qr-row-t"><b>${ko.judul}</b><small>${ko.ket}</small></span>${sudah ? html`<span class="dz-cek" aria-label="Sudah dibaca hari ini">✓</span>` : html`<span class="dz-n">${jumlah(ko)}</span>`}</button>`; })}
-        <button type="button" class="qr-row dz-row" onClick=${() => nav.go("tasbih")}><span class="dz-ic"><${Ikon} n="target" warna="teal" s=${28} /></span><span class="qr-row-t"><b>Tasbih Digital</b><small>Penghitung dzikir dengan getar</small></span><${Icon} n="right" s=${20} /></button>
-      </div>
-      <p class="dz-rujuk">Rujukan Al-Ma'tsurat: <a href="https://almatsurat.com/" target="_blank" rel="noopener">almatsurat.com</a> · Ayat & terjemah: Al-Qur'an Kemenag</p>`}
+      <div class="dz-isi">
+        <${KotakCari} v=${q} set=${setQ} ph=${tab === "hadits" ? "Cari hadits" : tab === "doa" ? "Cari doa" : "Cari wirid / doa"} />
+        ${q.trim() ? html`<${HasilCari} d=${d} q=${q.trim()} />`
+          : tab === "hadits" ? html`<p class="dz-ket">Hadits Arba'in Nawawi · 42 hadits pilihan Imam An-Nawawi</p><div class="dz-daftar">${semuaBacaan({ koleksi: hadits ? [hadits] : [] }).map(y => html`<${BarisN} key=${y.s + y.i} no=${y.it.no || y.i + 1} judul=${y.it.judul} onClick=${() => nav.go("dzikirBaca", { k: "arbain", s: y.s, i: y.i })} />`)}</div>
+              ${hadits && hadits.rujuk ? html`<p class="dz-rujuk">${hadits.rujuk}</p>` : null}`
+          : html`<div class="dz-kartu-list">${kartuTab(d, tab).map((c, j) => html`<${KartuN} key=${c.id} no=${j + 1} judul=${c.judul} n=${c.n} ket=${c.ket}
+              kini=${x.selesai.includes(c.id) ? "✓ Sudah dibaca" : w && c.id === "matsurat/" + w[0] ? "Waktunya" : ""} onClick=${c.go} />`)}</div>
+            ${tab === "wirid" ? html`<p class="dz-rujuk">Al-Ma'tsurat susunan Imam Hasan Al-Banna. Rujukan: <a href="https://almatsurat.com/" target="_blank" rel="noopener">almatsurat.com</a> · Ayat & terjemah: Al-Qur'an Kemenag</p>` : null}`}
+      </div>`}
   </div>`;
 }
 
-export function DzikirKoleksi({ k }) {
-  useApp(); const x = useSimpan(), { d, err } = useDzikir(), ko = d && d.koleksi.find(y => y.id === k);
-  return html`<div class="qr dz"><${Kepala} judul=${ko ? ko.judul : "Dzikir"} />
-    ${!ko ? html`<${Tunggu} err=${err} />` : html`${ko.ket ? html`<p class="dz-ket">${ko.ket}</p>` : null}<div class="qr-list">
-      ${ko.sub.map(s => html`<button type="button" class="qr-row dz-row" key=${s.id} onClick=${() => nav.go("dzikirBaca", { k, s: s.id })}>
-        <span class="dz-ic dz-ic2">${/pagi/.test(s.id) ? "☀" : /petang/.test(s.id) ? "☾" : html`<b class="dz-ic-n">${ko.sub.indexOf(s) + 1}</b>`}</span><span class="qr-row-t"><b>${s.judul}</b><small>${s.ket} · ${s.isi.length} ${k === "arbain" ? "hadits" : "bacaan"}</small></span>
-        ${x.selesai.includes(k + "/" + s.id) ? html`<span class="dz-cek">✓</span>` : html`<${Icon} n="right" s=${20} />`}</button>`)}</div>`}
-  </div>`;
+// daftar bacaan satu kategori (bernomor + panah) → satu bacaan
+export function DzikirKoleksi({ k, s }) {
+  useApp(); const x = useSimpan(), { d, err } = useDzikir(), [q, setQ] = useState("");
+  const ko = d && d.koleksi.find(y => y.id === k);
+  if (ko && ko.sub && !s) { // tautan lama: daftar bagian
+    return html`<div class="qr dz"><${Kepala} judul=${ko.judul} /><div class="dz-isi"><div class="dz-kartu-list">${ko.sub.map((b, j) => html`<${KartuN} key=${b.id} no=${j + 1} judul=${b.judul} n=${jmlTeks(b.isi.length, k)} onClick=${() => (k === "doa" ? nav.go("dzikirKoleksi", { k, s: b.id }) : nav.go("dzikirBaca", { k, s: b.id }))} />`)}</div></div></div>`;
+  }
+  const set = d && cariSet(d, k, s);
+  if (!set) return html`<div class="qr dz"><${Kepala} judul="Doa" /><${Tunggu} err=${err} /></div>`;
+  const kq = norm(q), daftar = set.isi.map((it, i) => ({ it, i })).filter(y => !kq || norm(judulBacaan(y.it, k) + " " + (y.it.latin || "")).includes(kq));
+  const hit = x.hit[set.kunci] || {};
+  return html`<div class="qr dz"><${Kepala} judul=${set.judul} />
+    <div class="dz-isi">
+      <${KotakCari} v=${q} set=${setQ} ph="Cari" />
+      ${daftar.length ? html`<div class="dz-daftar">${daftar.map(y => html`<${BarisN} key=${y.i} no=${y.i + 1} judul=${judulBacaan(y.it, k)} cek=${(hit[y.i] || 0) >= (y.it.ulang || 1)} onClick=${() => nav.go("dzikirBaca", { k, s, i: y.i })} />`)}</div>`
+        : html`<p class="dz-kosong">Tidak ada doa yang cocok dengan “${q}”.</p>`}
+      ${set.ko.rujuk ? html`<p class="dz-rujuk">${set.ko.rujuk}</p>` : null}
+    </div></div>`;
 }
 
 // ---------- membaca ----------
 const ATUR = "mq:dzikir.atur";
 const bacaAtur = () => { try { return Object.assign({ uk: 28, latin: true, arti: true }, JSON.parse(localStorage.getItem(ATUR) || "{}")); } catch (e) { return { uk: 28, latin: true, arti: true }; } };
 
-function Bacaan({ it, i, atur, hit, onHitung, asmaul }) {
+function Bacaan({ it, i, atur, hit, onHitung, asmaul, tunggal }) {
   const n = hit || 0, ulang = it.ulang || 1, beres = n >= ulang;
-  if (asmaul) return html`<div class="dz-ah"><span class="dz-ah-no">${i + 1}</span><span class="dz-ah-t"><b>${it.latin}</b>${atur.arti ? html`<small>${it.arti}</small>` : null}</span><span class="dz-ar dz-ah-ar">${it.arab}</span></div>`;
-  return html`<article class=${"dz-item" + (beres ? " beres" : "") + (it.hadits ? " hadits" : "")}>
-    <div class="dz-item-h"><span class="dz-no">${it.no || i + 1}</span><b>${it.judul}</b>${ulang > 1 ? html`<span class="dz-x">${ulang}×</span>` : null}</div>
+  if (asmaul && !tunggal) return html`<div class="dz-ah"><span class="dz-ah-no">${i + 1}</span><span class="dz-ah-t"><b>${it.latin}</b>${atur.arti ? html`<small>${it.arti}</small>` : null}</span><span class="dz-ar dz-ah-ar">${it.arab}</span></div>`;
+  return html`<article class=${"dz-item" + (beres ? " beres" : "") + (it.hadits ? " hadits" : "") + (tunggal ? " tunggal" : "")}>
+    ${tunggal ? (ulang > 1 ? html`<div class="dz-item-h"><span class="dz-x">Dibaca ${ulang}×</span></div>` : null)
+      : html`<div class="dz-item-h"><span class="dz-no">${it.no || i + 1}</span><b>${it.judul}</b>${ulang > 1 ? html`<span class="dz-x">${ulang}×</span>` : null}</div>`}
     ${it.ayat ? html`<p class="dz-ar">${it.ayat.map(a => html`${a.arab} <span class="dz-aa">${angkaArab(a.no)}</span> `)}</p>
       ${atur.arti ? html`<p class="dz-ti">${it.ayat.map(a => html`<sup>${a.no}</sup>${a.arti} `)}</p>` : null}`
     : html`<p class="dz-ar">${it.arab}</p>${atur.latin && it.latin ? html`<p class="dz-lt">${it.latin}</p>` : null}${atur.arti && it.arti ? html`<p class="dz-ti">${it.arti}</p>` : null}`}
@@ -93,13 +142,37 @@ function Bacaan({ it, i, atur, hit, onHitung, asmaul }) {
   </article>`;
 }
 
-export function DzikirBaca({ k, s }) {
+export function DzikirBaca({ k, s, i: iTunggal }) {
   useApp(); pasangHuruf();
   const x = useSimpan(), { d, err } = useDzikir(), [atur, setAtur] = useState(bacaAtur), [buka, setBuka] = useState(false);
   const set = d && cariSet(d, k, s);
   const ubahAtur = p => { const n = Object.assign({}, atur, p); setAtur(n); try { localStorage.setItem(ATUR, JSON.stringify(n)); } catch (e) { } };
   if (!set) return html`<div class="qr dz"><${Kepala} judul="Dzikir" /><${Tunggu} err=${err} /></div>`;
   const asmaul = k === "asmaul-husna", hit = x.hit[set.kunci] || {}, isi = set.isi;
+  const tombolAtur = html`<button type="button" class="qr-ib" aria-label="Pengaturan tampilan" onClick=${() => setBuka(true)}><${Icon} n="settings" s=${22} /></button>`;
+  const lembarAtur = html`<${Sheet} open=${buka} title="Tampilan" onClose=${() => setBuka(false)}>
+      <label class="dz-atur"><span>Ukuran huruf Arab <b>${atur.uk}</b></span><input type="range" min="20" max="44" step="1" value=${atur.uk} onInput=${e => ubahAtur({ uk: Number(e.target.value) })} /></label>
+      <p class="dz-ar" style=${`font-size:${atur.uk}px;margin:4px 0 14px`}>سُبْحَانَ اللّٰهِ وَبِحَمْدِهٖ</p>
+      <label class="dz-sw"><span>Tampilkan latin</span><input type="checkbox" checked=${atur.latin} onChange=${e => ubahAtur({ latin: e.target.checked })} /></label>
+      <label class="dz-sw"><span>Tampilkan arti</span><input type="checkbox" checked=${atur.arti} onChange=${e => ubahAtur({ arti: e.target.checked })} /></label>
+    </${Sheet}>`;
+  if (iTunggal != null) { // satu bacaan (dari daftar doa / hadits / pencarian) + Sebelumnya · Berikutnya
+    const urut = k === "arbain" ? semuaBacaan(d).filter(y => y.k === "arbain") : isi.map((it, j) => ({ k, s, i: j, it }));
+    const pos = Math.max(0, urut.findIndex(y => y.s === s && y.i === Number(iTunggal))), y = urut[pos], kunciY = k + (y.s ? "/" + y.s : ""), hitY = (x.hit[kunciY] || {})[y.i];
+    const ke = z => z && nav.replace("dzikirBaca", { k, s: z.s, i: z.i });
+    const hitungY = (j, ulang) => { const h = Object.assign({}, x.hit[kunciY] || {}), n = h[j] || 0; h[j] = n >= ulang ? 0 : n + 1; if (h[j]) getar(h[j] >= ulang ? [25, 40, 25] : 12); tulis({ hit: Object.assign({}, x.hit, { [kunciY]: h }) }); };
+    const grup = k === "arbain" ? "Hadits Arba'in" : set.judul;
+    return html`<div class="qr dz dz-baca dz-satu" style=${`--dz-uk:${atur.uk}px`}>
+      <${Kepala} judul=${grup} kanan=${tombolAtur} />
+      <div class="dz-satu-h"><span class="dz-satu-no">${y.it.no || y.i + 1}</span><h2>${judulBacaan(y.it, k)}</h2></div>
+      <div class="dz-list"><${Bacaan} key=${kunciY + y.i} it=${y.it} i=${y.i} atur=${atur} hit=${hitY} onHitung=${hitungY} asmaul=${asmaul} tunggal=${true} /></div>
+      <nav class="dz-pager" aria-label="Pindah bacaan">
+        <button type="button" disabled=${pos === 0} onClick=${() => ke(urut[pos - 1])}><${Icon} n="left" s=${18} />Sebelumnya</button>
+        <span>${pos + 1} / ${urut.length}</span>
+        <button type="button" disabled=${pos >= urut.length - 1} onClick=${() => ke(urut[pos + 1])}>Berikutnya<${Icon} n="right" s=${18} /></button></nav>
+      ${set.ko.rujuk && pos === urut.length - 1 ? html`<p class="dz-rujuk" style="margin:0 16px 24px">${set.ko.rujuk}</p>` : null}
+      ${lembarAtur}</div>`;
+  }
   const selesai = isi.filter((it, i) => (hit[i] || 0) >= (it.ulang || 1)).length, semua = x.selesai.includes(set.kunci);
   const tandaiSemua = () => { tulis({ selesai: [...new Set([...x.selesai, set.kunci])] }); getar([30, 40, 30]); toast(`Alhamdulillah, ${set.judul} sudah dibaca hari ini`); };
   const hitung = (i, ulang) => {
@@ -111,7 +184,7 @@ export function DzikirBaca({ k, s }) {
     tulis(p);
   };
   return html`<div class="qr dz dz-baca" style=${`--dz-uk:${atur.uk}px`}>
-    <${Kepala} judul=${set.judul} kanan=${html`<button type="button" class="qr-ib" aria-label="Pengaturan tampilan" onClick=${() => setBuka(true)}><${Icon} n="settings" s=${22} /></button>`} />
+    <${Kepala} judul=${set.judul} kanan=${tombolAtur} />
     ${!asmaul ? html`<div class="dz-prog"><span><i style=${`width:${isi.length ? (semua ? 100 : selesai / isi.length * 100) : 0}%`}></i></span><small>${semua ? "Sudah dibaca hari ini" : `${selesai} dari ${isi.length} bacaan`}</small></div>` : null}
     ${set.sub ? html`<p class="dz-ket">${set.sub.ket}</p>` : null}
     <div class=${asmaul ? "dz-ah-list" : "dz-list"}>${isi.map((it, i) => html`<${Bacaan} key=${i} it=${it} i=${i} atur=${atur} hit=${hit[i]} onHitung=${hitung} asmaul=${asmaul} />`)}</div>
@@ -120,12 +193,7 @@ export function DzikirBaca({ k, s }) {
       ${set.ko.rujuk ? html`<p class="dz-rujuk">${set.ko.rujuk}</p>` : null}
       ${k === "matsurat" ? html`<p class="dz-rujuk">Al-Ma'tsurat susunan Imam Hasan Al-Banna. Rujukan: <a href="https://almatsurat.com/" target="_blank" rel="noopener">almatsurat.com</a>. Ayat & terjemah: Al-Qur'an Kemenag.</p>` : null}
     </div>
-    <${Sheet} open=${buka} title="Tampilan" onClose=${() => setBuka(false)}>
-      <label class="dz-atur"><span>Ukuran huruf Arab <b>${atur.uk}</b></span><input type="range" min="20" max="44" step="1" value=${atur.uk} onInput=${e => ubahAtur({ uk: Number(e.target.value) })} /></label>
-      <p class="dz-ar" style=${`font-size:${atur.uk}px;margin:4px 0 14px`}>سُبْحَانَ اللّٰهِ وَبِحَمْدِهٖ</p>
-      ${!asmaul ? html`<label class="dz-sw"><span>Tampilkan latin</span><input type="checkbox" checked=${atur.latin} onChange=${e => ubahAtur({ latin: e.target.checked })} /></label>` : null}
-      <label class="dz-sw"><span>Tampilkan arti</span><input type="checkbox" checked=${atur.arti} onChange=${e => ubahAtur({ arti: e.target.checked })} /></label>
-    </${Sheet}>
+    ${lembarAtur}
   </div>`;
 }
 
