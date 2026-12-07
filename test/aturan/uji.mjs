@@ -137,6 +137,21 @@ await cek("wali baca berkas khusus staf ditolak", assertFails(getDoc(doc(wl, "mk
 await cek("wali daftar dokumen tersaring 'semua'", assertSucceeds(getDocs(query(collection(wl, "mk_dokumen"), where("untuk", "==", "semua")))));
 await cek("wali daftar semua dokumen tanpa saring ditolak", assertFails(getDocs(collection(wl, "mk_dokumen"))));
 await cek("wali tambah dokumen ditolak", assertFails(setDoc(doc(wl, "mk_dokumen/d6"), { ...DK, untuk: "semua", oleh: "w_s001" })));
+// v6.16 Kabar untuk tamu (mk_publik): dibaca tanpa sesi, ditulis staf
+const PB = { id: "tasmi-r1", waktu: 1, tipe: "tasmi", judul: "Lulus Tasmi'", nSuka: 2 };
+await cek("staf tulis kabar publik", assertSucceeds(setDoc(doc(st9, "mk_publik/tasmi-r1"), PB)));
+await cek("kabar publik dengan NIS ditolak", assertFails(setDoc(doc(st9, "mk_publik/tasmi-r2"), { ...PB, id: "tasmi-r2", nis: "2600001" })));
+await cek("kabar publik id tidak cocok ditolak", assertFails(setDoc(doc(st9, "mk_publik/tasmi-r3"), PB)));
+await cek("staf tulis foto publik", assertSucceeds(setDoc(doc(st9, "mk_publikFoto/f1"), { foto: "data:image/jpeg;base64,AA" })));
+await cek("foto publik kolom lain ditolak", assertFails(setDoc(doc(st9, "mk_publikFoto/f2"), { foto: "x", nis: "1" })));
+await cek("tamu (anon tanpa sesi) baca kabar publik", assertSucceeds(getDocs(collection(anon, "mk_publik"))));
+await cek("tanpa login baca kabar publik", assertSucceeds(getDoc(doc(env.unauthenticatedContext().firestore(), "mk_publik/tasmi-r1"))));
+await cek("tamu baca foto publik", assertSucceeds(getDoc(doc(anon, "mk_publikFoto/f1"))));
+await cek("tamu tulis kabar publik ditolak", assertFails(setDoc(doc(anon, "mk_publik/x9"), { ...PB, id: "x9" })));
+await cek("wali tulis kabar publik ditolak", assertFails(setDoc(doc(wl, "mk_publik/x9"), { ...PB, id: "x9" })));
+await cek("tamu baca indeks publik ditolak", assertFails(getDoc(doc(anon, "mk_publikIndeks/indeks"))));
+await cek("staf tulis indeks publik", assertSucceeds(setDoc(doc(st9, "mk_publikIndeks/indeks"), { h: {}, f: {}, ts: 1 })));
+await cek("staf hapus kabar publik", assertSucceeds(deleteDoc(doc(st9, "mk_publik/tasmi-r1"))));
 // v5.48 sorotan story
 await cek("admin buat sorotan", assertSucceeds(setDoc(doc(ad, "mk_sorotan/so1"), { foto: "data:image/jpeg;base64,AAAA", teks: "", judul: "Kegiatan", oleh: "admin", ts: 1 })));
 await cek("ustadz buat sorotan ditolak", assertFails(setDoc(doc(st9, "mk_sorotan/so2"), { foto: "data:image/jpeg;base64,AAAA", teks: "", judul: "Kegiatan", oleh: "kaafi", ts: 1 })));

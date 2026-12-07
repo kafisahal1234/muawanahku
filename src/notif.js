@@ -89,7 +89,7 @@ export function otomatisPush() {
   if (_otomatis) return _otomatis;
   _otomatis = (async () => {
     try {
-      if (!nav.user || !("Notification" in window) || Notification.permission !== "granted" || !window.isSecureContext) return;
+      if (!nav.user || nav.user.kind === "tamu" || !("Notification" in window) || Notification.permission !== "granted" || !window.isSecureContext) return;
       if (!vapid() || !firebaseApp()) { if (_ulang++ < 10) setTimeout(otomatisPush, 3000); return; }
       _ulang = 0;
       const x = dataHP();
@@ -112,7 +112,7 @@ export function bukaDariNotif(b) {
 export const bukaRinci = x => { if (!x || !nav.user) return; if (String(x.k || "").startsWith("dm:") && x.b && x.b.s === "pesanObrolan") return nav.go("pesanObrolan", x.b.p || {}); nav.go("notifRinci", { x }); };
 export function pasangBukaNotif(SCREENS) {
   let tunda = null; // dibuka dari notifikasi sebelum akun siap → buka setelah masuk
-  const jalan = o => { if (!o) return; if (!nav.user) { tunda = o; return; } if (o.rinci) bukaRinci(o.rinci); else if (o.s === "cari" && nav.user.kind !== "wali") nav.setTab("cari"); else if (o.s === "tab" && o.p && o.p.tab) nav.setTab(o.p.tab); else if (o.s && SCREENS[o.s]) nav.go(o.s, o.p || {}); };
+  const jalan = o => { if (!o) return; if (!nav.user) { tunda = o; return; } if (nav.user.kind === "tamu") return; if (o.rinci) bukaRinci(o.rinci); else if (o.s === "cari" && nav.user.kind !== "wali") nav.setTab("cari"); else if (o.s === "tab" && o.p && o.p.tab) nav.setTab(o.p.tab); else if (o.s && SCREENS[o.s]) nav.go(o.s, o.p || {}); };
   const cek = () => { const m = location.hash.match(/^#(buka|notif)=(.+)$/); if (!m) return; history.replaceState(null, "", location.pathname + location.search);
     try { const o = JSON.parse(decodeURIComponent(m[2])); jalan(m[1] === "notif" ? { rinci: o } : o); } catch (e) { } };
   setTimeout(cek, 600); window.addEventListener("hashchange", cek);
@@ -180,7 +180,7 @@ export function Notifikasi() {
 // ================= Kotak notifikasi (riwayat seperti aplikasi asli) =================
 import { dengarDoc } from "./cloud.js";
 let _kotak = { uid: null, item: [], lepas: null };
-const kunciKotak = () => (nav.user ? (nav.user.kind === "wali" ? "w_" + nav.user.id : nav.user.id) : null);
+const kunciKotak = () => (nav.user && nav.user.kind !== "tamu" ? (nav.user.kind === "wali" ? "w_" + nav.user.id : nav.user.id) : null);
 const LS_BACA = () => "mk_kotak_baca_" + kunciKotak();
 export function mulaiKotak() {
   const u = kunciKotak();
