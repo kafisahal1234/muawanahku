@@ -87,6 +87,11 @@ export function acara(now = new Date()) {
     const k = kabarHarian(s, T); // v5.52: ringkasan pekanan hanya untuk guru/musyrif (Laporan Pekanan), tidak untuk wali
     if (k) tambah(`kw:${s.id}:${T}`, "harian", [{ jenis: "wali", uid: s.id }], `Kabar ${s.panggilan || s.nama.split(" ")[0]} hari ini`, k, null);
   });
+  // 7b) v6.5 Ringkasan bulanan wali: tanggal 1 pukul 07.00 (dihitung di HP wali saat dibuka)
+  if (T.slice(8, 10) === "01" && dalam(n, menit("07.00"), menit("08.30"))) {
+    const d = L.parseYmd(T), lalu = new Date(d.getFullYear(), d.getMonth() - 1, 1), bln = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"][lalu.getMonth()] + " " + lalu.getFullYear();
+    tambah(`rb:${T.slice(0, 7)}`, "harian", [{ semua: "wali" }], `Ringkasan ${bln} sudah siap`, `Lihat perkembangan ananda selama ${bln}: hafalan, kehadiran, ibadah & adab. Bisa dibagikan ke keluarga.`, { s: "ringkasBulan" });
+  }
   // 8) Ziyadah: setelah halaqah Dhuha, santri yang belum setor hafalan baru hari ini (Senin–Jumat)
   const zy = menit(st.jamHalaqah.Dhuha) + 75;
   if (L.hariAktif(T, "halaqah") && L.parseYmd(T).getDay() !== 6 && dalam(n, zy, zy + 40)) L.HALAQAH.forEach(h => {
@@ -181,6 +186,11 @@ export function acara(now = new Date()) {
   if (dalam(n, menit("19.00"), menit("19.40")) && lb.length) tambah(`lb:${besok}`, "info", [{ semua: "staff" }, { semua: "wali" }], `Besok: ${lb.map(l => l.nama).join(", ")}`, lb.map(l => (l.jenis === "nasional" || l.jenis === "cuti" ? "Libur nasional" : isiLibur(l))).join(". ") + ".", { s: "kalender" });
   if (dalam(n, menit("19.00"), menit("19.40"))) ["29", "21"].forEach(q => { const lq = L.liburPada(besok, q).filter(l => l.pondok === q);
     if (lq.length) tambah(`lb${q}:${besok}`, "info", keLibur(q), `Besok Pondok ${q}: ${lq.map(l => l.nama).join(", ")}`, lq.map(isiLibur).join(". ") + ".", { s: "kalender" }); });
+  // 10b) v6.5 Jadwal kunjungan wali: pengingat H-1 pukul 19.00 ke wali pondok itu (kosong = semua pondok)
+  if (dalam(n, menit("19.00"), menit("19.40"))) all("kunjungan").filter(k => k.tanggal === besok).forEach(k => {
+    const ke = k.pondok ? L.santriList().filter(s => L.pondokOfSantri(s) === k.pondok).map(s => ({ jenis: "wali", uid: s.id })) : [{ semua: "wali" }];
+    if (ke.length) tambah(`kj:${k.id}:${besok}`, "info", ke, `Besok jadwal kunjungan${k.pondok ? " Pondok " + k.pondok : ""}`, `${L.fmtTgl(besok)}, ${k.mulai || ""}${k.selesai ? "–" + k.selesai : ""} WIB.${k.catatan ? " " + k.catatan : ""}`.replace(/\s+/g, " ").slice(0, 180), { s: "kunjungan" });
+  });
   // 11) Ringkasan harian untuk pimpinan (21.30, Senin–Jumat)
   // Sabtu setelah 10.00 & Ahad bebas tugas: ringkasan hanya Senin–Jumat
   if (dalam(n, menit("21.30"), menit("21.59")) && L.parseYmd(T).getDay() >= 1 && L.parseYmd(T).getDay() <= 5 && (L.hariAktif(T, "halaqah") || L.hariAktif(T, "kbm"))) L.STAFF.filter(g => (g.roles || []).some(r => ["mudir", "wadir_tahfidz", "wadir_kurikulum", "wadir_kesantrian", "yayasan"].includes(r))).forEach(g => {

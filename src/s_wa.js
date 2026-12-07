@@ -34,6 +34,8 @@ export const pesan = {
   izin: (s, i) => `${salam(s)}\n\nIzin ${String(i.jenis || "").toLowerCase()} ananda ${panggil(s)} sudah dicatat pondok:\n• Alasan: ${i.alasan || "—"}\n• Keluar: ${L.fmtDT(i.keluar)}\n• Kembali paling lambat: *${L.fmtDT(i.kembali)}*\n• ${i.jenis === "Keluar" ? "Pendamping" : "Penjemput"}: ${i.penjemput || "—"}\n\nMohon ananda diantar kembali ke pondok tepat waktu.${penutup}`,
   telat: (s, i) => `${salam(s)}\n\nIzin ananda ${panggil(s)} berakhir pada *${L.fmtDT(i.kembali)}*, namun sampai saat ini ananda belum tercatat kembali di pondok.\nMohon kabar dari Ayah/Bunda mengenai keberadaan ananda dan perkiraan waktu kembali.${penutup}`,
   kembali: (s, i) => `${salam(s)}\n\nAlhamdulillah, ananda ${panggil(s)} sudah kembali ke pondok pada ${L.fmtDT(i.kembaliAktual)}${i.telat ? " (melewati batas waktu izin)" : ""}.${penutup}`,
+  // v6.5 ringkasan bulanan (musyrif → wali): sederhana, tanpa rincian
+  ringkasBulan: (s, bulan, r) => `${salam(s)}\n\nBerikut ringkasan perkembangan ananda ${panggil(s)} bulan *${bulan}*:\n\n${r.baris.map(([, t, isi]) => `• ${t}: *${isi}*`).join("\n")}\n\n${r.v.t}${r.catatan ? "\nAda hal yang ingin kami sampaikan langsung. Silakan hubungi kami bila Ayah/Bunda berkenan." : ""}\n\nPerkembangan harian ananda bisa dilihat di aplikasi MuawanahQu (${SITUS}).${penutup}`,
   bap: (s, b) => `${salam(s)}\n\nKami sampaikan bahwa ananda ${panggil(s)} tercatat melakukan pelanggaran *${b.pelanggaranNama || "tata tertib pondok"}* pada ${L.fmtTgl(b.tanggal)}. Pondok sudah melakukan pembinaan sesuai ketentuan.\nMohon Ayah/Bunda ikut menasihati ananda dari rumah. Bila berkenan, Ayah/Bunda dapat menghubungi kami untuk berdiskusi.${penutup}`,
 };
 

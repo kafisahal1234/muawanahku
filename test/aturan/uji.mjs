@@ -114,6 +114,29 @@ await cek("admin tambah alumni", assertSucceeds(setDoc(doc(ad, "mk_alumni/al1"),
 await cek("ustadz baca alumni", assertSucceeds(getDoc(doc(st9, "mk_alumni/al1"))));
 await cek("ustadz ubah alumni ditolak", assertFails(setDoc(doc(st9, "mk_alumni/al2"), { nama: "X", lulus: "2026", ts: 1 })));
 await cek("wali baca alumni ditolak", assertFails(getDoc(doc(wl, "mk_alumni/al1"))));
+// v6.5 jadwal kunjungan & dokumen pondok
+const KJ = { pondok: "29", tanggal: "2026-12-10", mulai: "08.00", selesai: "11.00", catatan: "", ts: 1 };
+await cek("admin tambah jadwal kunjungan", assertSucceeds(setDoc(doc(ad, "mk_kunjungan/k1"), { ...KJ, oleh: "admin" })));
+await cek("kunjungan atas nama orang lain ditolak", assertFails(setDoc(doc(ad, "mk_kunjungan/k2"), { ...KJ, oleh: "kaafi" })));
+await cek("kunjungan pondok ngawur ditolak", assertFails(setDoc(doc(ad, "mk_kunjungan/k3"), { ...KJ, pondok: "99", oleh: "admin" })));
+await cek("ustadz biasa tambah kunjungan ditolak", assertFails(setDoc(doc(st9, "mk_kunjungan/k4"), { ...KJ, oleh: "kaafi" })));
+await cek("wali baca jadwal kunjungan", assertSucceeds(getDoc(doc(wl, "mk_kunjungan/k1"))));
+await cek("wali tambah kunjungan ditolak", assertFails(setDoc(doc(wl, "mk_kunjungan/k5"), { ...KJ, oleh: "w_s001" })));
+const DK = { judul: "Tata tertib", kategori: "Aturan santri", isi: "Pasal 1", oleh: "admin", ts: 1 };
+await cek("admin tambah dokumen untuk santri", assertSucceeds(setDoc(doc(ad, "mk_dokumen/d1"), { ...DK, untuk: "semua" })));
+await cek("admin tambah dokumen khusus staf", assertSucceeds(setDoc(doc(ad, "mk_dokumen/d2"), { ...DK, untuk: "staf" })));
+await cek("dokumen untuk ngawur ditolak", assertFails(setDoc(doc(ad, "mk_dokumen/d3"), { ...DK, untuk: "publik" })));
+await cek("admin unggah berkas PDF dokumen", assertSucceeds(setDoc(doc(ad, "mk_dokumenFile/d2"), { file: "data:application/pdf;base64,JVBERi0=", untuk: "staf" })));
+await cek("berkas bukan PDF ditolak", assertFails(setDoc(doc(ad, "mk_dokumenFile/d4"), { file: "data:text/html;base64,PGI+", untuk: "staf" })));
+await cek("ustadz biasa tambah dokumen ditolak", assertFails(setDoc(doc(st9, "mk_dokumen/d5"), { ...DK, untuk: "staf", oleh: "kaafi" })));
+await cek("ustadz baca dokumen khusus staf", assertSucceeds(getDoc(doc(st9, "mk_dokumen/d2"))));
+await cek("ustadz baca berkas dokumen", assertSucceeds(getDoc(doc(st9, "mk_dokumenFile/d2"))));
+await cek("wali baca dokumen untuk santri", assertSucceeds(getDoc(doc(wl, "mk_dokumen/d1"))));
+await cek("wali baca dokumen khusus staf ditolak", assertFails(getDoc(doc(wl, "mk_dokumen/d2"))));
+await cek("wali baca berkas khusus staf ditolak", assertFails(getDoc(doc(wl, "mk_dokumenFile/d2"))));
+await cek("wali daftar dokumen tersaring 'semua'", assertSucceeds(getDocs(query(collection(wl, "mk_dokumen"), where("untuk", "==", "semua")))));
+await cek("wali daftar semua dokumen tanpa saring ditolak", assertFails(getDocs(collection(wl, "mk_dokumen"))));
+await cek("wali tambah dokumen ditolak", assertFails(setDoc(doc(wl, "mk_dokumen/d6"), { ...DK, untuk: "semua", oleh: "w_s001" })));
 // v5.48 sorotan story
 await cek("admin buat sorotan", assertSucceeds(setDoc(doc(ad, "mk_sorotan/so1"), { foto: "data:image/jpeg;base64,AAAA", teks: "", judul: "Kegiatan", oleh: "admin", ts: 1 })));
 await cek("ustadz buat sorotan ditolak", assertFails(setDoc(doc(st9, "mk_sorotan/so2"), { foto: "data:image/jpeg;base64,AAAA", teks: "", judul: "Kegiatan", oleh: "kaafi", ts: 1 })));

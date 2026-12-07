@@ -11,6 +11,7 @@ import { nav } from "./ui.js";
 import { me } from "./common.js";
 import { evTahfidz, evAsrama, evKesantrian, evMapel, evKinerja, evAnanda, denganLalu, mutSantri, tahfidzSantri } from "./evaluasi.js";
 import { daftarTerbit, susunLaporan, teksLaporan } from "./laporan.js";
+import { dokumenUntukAI } from "./dokumen.js";
 
 const PIMPINAN = ["wadir_tahfidz", "wadir_kurikulum", "wadir_kesantrian", "mudir", "yayasan", "admin"];
 const wali = () => nav.user && nav.user.kind === "wali";
@@ -302,9 +303,11 @@ Object.assign(ALAT, {
     const l = all("log").filter(x => { const t = x.ts ? L.ymd(new Date(x.ts)) : ""; return t >= rg.dari && t <= rg.sampai && (!n || norm(`${x.ket || ""} ${x.col || ""}`).includes(n)); }).sort((x, y) => (y.ts || 0) - (x.ts || 0));
     return { periode: labelRg(rg), jumlah: l.length, perubahan: l.slice(0, 80).map(x => ({ waktu: L.fmtDT(new Date(x.ts).toISOString()), oleh: L.staffAman(x.oleh).nama, aksi: x.aksi || null, keterangan: x.ket || null })) };
   },
-  pengetahuan_pondok() {
-    const p = pengetahuan(), teks = [p.umum, wali() ? "" : p.staf].filter(Boolean).join("\n\n");
-    return teks ? { isi: teks.slice(0, 30000), terakhir_diubah: p.diubah } : { galat: "Admin belum mengisi Pengetahuan Pondok (menu Asisten AI → Pengetahuan Pondok)." };
+  pengetahuan_pondok(a = {}) {
+    // v6.5: ikut membaca Dokumen Pondok (wali hanya dokumen "Untuk santri & wali")
+    const p = pengetahuan(), teks = [p.umum, wali() ? "" : p.staf].filter(Boolean).join("\n\n"), dk = dokumenUntukAI(wali() ? "wali" : "staff", a.cari);
+    if (!teks && !dk.daftar.length) return { galat: "Belum ada Pengetahuan Pondok maupun Dokumen Pondok yang diisi." };
+    return { isi: teks ? teks.slice(0, 20000) : null, terakhir_diubah: teks ? p.diubah : null, daftar_dokumen: dk.daftar.slice(0, 40), dokumen: dk.dokumen };
   },
 });
 
@@ -337,7 +340,7 @@ export function deklarasiAlat(ai) {
     ["izin_ustadz", "Izin/ketidakhadiran ustadz (sakit, izin, dinas) dalam periode.", ob({ guru: str("nama ustadz (opsional)"), periode: str(PERIODE_KET) })],
     ["ceklis_musyrif", "Kelengkapan ceklis harian wali asrama (khidmah) per asrama dalam periode: hari terisi dan tanggal yang kosong.", ob({ periode: str(PERIODE_KET) })],
     ["riwayat_perubahan", "Catatan siapa mengubah/menghapus data apa (log aplikasi) dalam periode.", ob({ periode: str(PERIODE_KET), kata: str("kata kunci (opsional)") })],
-    ["pengetahuan_pondok", "Pengetahuan pondok yang ditulis Admin: tata tertib, SOP, profil & sejarah pondok, kontak, kebijakan, informasi umum. WAJIB dipanggil untuk pertanyaan tentang aturan, prosedur, biaya, profil pondok, atau hal yang tidak ada di data santri.", ob({})],
+    ["pengetahuan_pondok", "Pengetahuan pondok yang ditulis Admin + Dokumen Pondok (tata tertib santri, SOP, surat keputusan, kurikulum, formulir): profil & sejarah pondok, kontak, kebijakan, informasi umum. WAJIB dipanggil untuk pertanyaan tentang aturan, prosedur, biaya, profil pondok, isi dokumen, atau hal yang tidak ada di data santri.", ob({ cari: str("Kata kunci topik/judul dokumen yang dicari, mis. 'tata tertib HP' (boleh kosong)") })],
     ["laporan_berkala", "Isi Laporan Berkala yang sudah terbit untuk akun ini (pekanan tiap Sabtu 10.00, bulanan tgl 29, mid, semester, tahunan).", ob({ jenis: str("pekanan, bulanan, mid, semester, atau tahunan"), ke: num("0 = terbaru, 1 = sebelumnya, dst.") })],
   ];
   const boleh = wali() ? ["rincian_santri", "evaluasi", "riwayat_setoran", "absensi", "nilai", "izin_pelanggaran", "laporan_berkala", "biodata_santri", "mutabaah_harian", "tahsin", "jadwal", "kalender", "pengumuman", "pengetahuan_pondok"] : d.map(x => x[0]);
