@@ -151,13 +151,13 @@ export function WaliProfil({ sid }) {
       <${Card} title=${staf ? "Bisa diubah musyrif & wali" : "Bisa diubah wali"}>
       ${BISA.map(([k, lab, t]) => html`<${Field} label=${lab}>${t === "area" ? html`<textarea class="in" rows="2" value=${f[k]} onInput=${e => setF({ ...f, [k]: e.target.value })}></textarea>`
         : html`<input class="in" type=${t === "tel" ? "tel" : t} inputmode=${t === "tel" ? "tel" : null} value=${f[k]} onInput=${e => setF({ ...f, [k]: e.target.value })} />`}</${Field}>`)}</${Card}>
-      <${Hint}>Kode akses masuk tetap <b>${L.kodeAkses(s)}</b>.</${Hint}>
+      <${Hint}>Masuk aplikasi: NIS <b>${L.nisBersih(s.nis) || "—"}</b>, kata sandi <b>${L.sandiWali(s)}</b>.</${Hint}>
       <div class="sticky-act btn-stack"><${Btn} icon="check" onClick=${simpan}>Simpan biodata</${Btn}><${Btn} kind="text" onClick=${() => setEd(false)}>Batal</${Btn}></div></div>`;
   const isi = BIO_S.filter(([k]) => s[k]).length;
   return html`<${SubHeader} title=${staf ? "Biodata Santri" : "Profil Ananda"} sub=${staf ? `Asrama ${a.nama} · diurus musyrif & wali` : "Data utama oleh pondok · pelengkap oleh wali"} />
     <div class="wrap"><div class="prof-head"><${FotoEdit} nama=${s.nama} kunci=${"s_" + s.id} terkunci=${!staf} /><b>${s.nama}</b><small>Kelas ${s.kelas} · Asrama ${a.nama} · ${L.namaHalaqah(s)}</small>
       <div class="prof-bar"><i style=${`width:${Math.round((isi / BIO_S.length) * 100)}%`}></i></div><small>Biodata terisi ${isi} dari ${BIO_S.length}</small></div>
-      <${Section} t="Kode akses" /><${Card} cls="kv-card"><div class="kv"><span>Kode akses wali</span><b>${L.kodeAkses(s)}</b></div><p class="small" style="margin:6px 0 0">${staf ? "Untuk masuk akun wali. Berikan hanya kepada wali santri ini." : "Terkunci, tidak bisa diubah. Simpan baik-baik untuk masuk ke aplikasi."}</p></${Card}>
+      <${Section} t="Cara masuk aplikasi" /><${Card} cls="kv-card"><div class="kv"><span>Username (NIS)</span><b>${L.nisBersih(s.nis) || "NIS belum diisi Admin"}</b></div><div class="kv"><span>Kata sandi</span><b>${L.sandiWali(s)}</b></div><p class="small" style="margin:6px 0 0">${staf ? "Kata sandi = nama panggilan + tanggal lahir. Berikan hanya kepada wali santri ini." : "Kata sandi = nama panggilan + tanggal lahir ananda."}</p></${Card}>
       <${Section} t="Biodata" /><${Card} cls="kv-card"><div class="kv"><span>Nama lengkap <${Icon} n="lock" s=${12} /></span><b>${s.nama}</b></div>
         ${SEMUA.map(([k, lab]) => html`<div class="kv"><span>${lab}${KUNCI.includes(k) ? html` <${Icon} n="lock" s=${12} />` : null}</span><b class=${val(k) ? "" : "kosong"}>${val(k) || "Belum diisi"}</b></div>`)}</${Card}>
       ${tambahan.length ? html`<${Section} t="Data tambahan dari pondok" /><${Card} cls="kv-card">${tambahan.map(([l, v]) => html`<div class="kv"><span>${l}</span><b>${v}</b></div>`)}</${Card}>` : null}
@@ -177,6 +177,6 @@ export function BiodataAsrama() {
       <input class="in" type="search" placeholder="Cari nama / NIS…" value=${cari} onInput=${e => setCari(e.target.value)} style="margin:4px 0 10px" />
       <${Card}>${l.map(s => { const n = lengkap(s), pr = get("profil", "s_" + s.id) || {};
         return html`<button type="button" key=${s.id} class="row-btn bio-row" onClick=${() => nav.go("biodataSantri", { sid: s.id })}><${FotoAv} src=${pr.foto} nama=${s.nama} size=${44} />
-          <span class="bio-t"><b>${s.nama}</b><small>Kelas ${s.kelas || "—"} · biodata ${n}/${BIO_S.length}${pr.fotoBadan ? " · foto poster ✓" : pr.foto ? "" : " · belum ada foto"}</small><small class="bio-kode">Kode akses: <b>${L.kodeAkses(s)}</b></small></span>
+          <span class="bio-t"><b>${s.nama}</b><small>Kelas ${s.kelas || "—"} · biodata ${n}/${BIO_S.length}${pr.fotoBadan ? " · foto poster ✓" : pr.foto ? "" : " · belum ada foto"}</small><small class="bio-kode">Masuk: NIS <b>${L.nisBersih(s.nis) || "—"}</b> · sandi <b>${L.sandiWali(s)}</b></small></span>
           <${Icon} n="right" s=${18} /></button>`; })}${!l.length ? html`<${Empty} t="Tidak ada santri yang cocok." />` : null}</${Card}></div>`;
 }

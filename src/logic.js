@@ -165,19 +165,32 @@ export const BATAS_KODE_LAMA = "2026-12-31"; // setelah tanggal ini kode tanpa 3
 export const kodeAkses = s => (kodeFormatBaru(s.kode) ? s.kode : s.kode && !kodeFormatLama(s.kode) ? s.kode : kodeHitung(s));
 const kodeLama = s => { if (kodeFormatLama(s.kode)) return s.kode; if (kodeFormatBaru(s.kode)) return ""; const [y, m, d] = lahirSantri(s).tgl.split("-"); return `${s.wali}${d}${m}${y}`; };
 const normKode = k => (k || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+// v6.7 (keputusan pengguna): masuk wali/santri = NIS + kata sandi (nama panggilan + tanggal lahir DDMMYY, mis. fulan010112)
+// Di server terdaftar sebagai kunci mk_kodeWali "<nis><sandi>". Kode akses lama (dengan 3 angka acak) tetap berlaku.
+export const sandiWali = s => kodeHitung(s);
+export const nisBersih = n => String(n || "").replace(/\D/g, "");
+export const kodeNis = s => (nisBersih(s.nis) ? nisBersih(s.nis) + kodeHitung(s) : "");
+// sandi yang diketik: huruf kecil, tanpa spasi/tanda; tahun 4 angka (DDMMYYYY) diterima → DDMMYY
+export const normSandi = p => { const k = normKode(p), m = k.match(/^(.*[a-z])(\d{2})(\d{2})(\d{4})$/); return m ? m[1] + m[2] + m[3] + m[4].slice(2) : k; };
+export const cocokNis = (s, nis, p) => !!nisBersih(s.nis) && nisBersih(s.nis) === nisBersih(nis) && kodeHitung(s) === normSandi(p);
 const PESAN_KODE = "Kode akses tidak dikenal. Periksa kembali kode dari wali asrama atau Admin pondok.";
-export async function loginWali(kode) {
+export async function loginNis(nis, sandi) {
+  const n = nisBersih(nis), p = normSandi(sandi); if (!n || !p) return { err: "Isi NIS dan kata sandi." };
+  return loginWali(n + p, "NIS atau kata sandi salah. Kata sandi = nama panggilan + tanggal lahir (contoh: fulan010112).");
+}
+export async function loginWali(kode, pesanSalah = PESAN_KODE) {
+  const PESAN_KODE_ = pesanSalah;
   const k = normKode(kode); if (!k) return { err: "Isi kode akses." };
   if (ONLINE()) {
     try { await masukSesi({ jenis: "wali", kode: k }); }
-    catch (e) { const m = pesanMasuk(e); return { err: m || PESAN_KODE }; }
+    catch (e) { const m = pesanMasuk(e); return { err: m || PESAN_KODE_ }; }
     let sid = ""; try { sid = await santriDariKode(k); } catch (e) { }
-    if (!sid) { const sa = santriList().find(s => kodeAkses(s) === k) || santriList().find(s => normKode(kodeLama(s)) === k); sid = sa ? sa.id : ""; }
-    if (!sid) { await keluarSesi(); return { err: PESAN_KODE }; }
+    if (!sid) { const sa = santriList().find(s => kodeAkses(s) === k || kodeNis(s) === k) || santriList().find(s => normKode(kodeLama(s)) === k); sid = sa ? sa.id : ""; }
+    if (!sid) { await keluarSesi(); return { err: PESAN_KODE_ }; }
     return { kind: "wali", id: sid };
   }
-  const sa = santriList().find(s => kodeAkses(s) === k) || santriList().find(s => normKode(kodeLama(s)) === k);
-  return sa ? { kind: "wali", id: sa.id } : { err: PESAN_KODE };
+  const sa = santriList().find(s => kodeAkses(s) === k || kodeNis(s) === k) || santriList().find(s => normKode(kodeLama(s)) === k);
+  return sa ? { kind: "wali", id: sa.id } : { err: PESAN_KODE_ };
 }
 export const usernameOf = user => (user.kind === "staff" ? staffAman(user.id).username : santriAman(user.id).wali);
 
@@ -814,7 +827,7 @@ export async function sesiSandiBaru(u, h) { if (!(S.sesi && S.sesi.u === u)) ret
 export async function keluarAkun() { try { await keluarSesi(); } catch (e) { } }
 // Peta kode akses wali → id santri (kode baru + kode lama yang masih diterima), untuk didaftarkan ke server
 // v5.93: kode lama (tanpa 3 angka acak) hanya ikut didaftarkan sampai BATAS_KODE_LAMA, agar wali sempat menerima kode baru
-export function petaKodeWali() { const lama = today() <= BATAS_KODE_LAMA, o = {}; santriList().forEach(s => { const a = kodeAkses(s); if (a) o[a] = s.id;
+export function petaKodeWali() { const lama = today() <= BATAS_KODE_LAMA, o = {}; santriList().forEach(s => { const a = kodeAkses(s); if (a) o[a] = s.id; const n = kodeNis(s); if (n && !(n in o)) o[n] = s.id;
   if (!lama) return; [kodeHitung(s), normKode(kodeLama(s))].forEach(b => { if (b && !(b in o)) o[b] = s.id; }); }); return o; }
 // Santri yang belum punya kode baru (3 angka acak): {id: kode} untuk dipasang oleh akun staf
 export function kodeBaruPerlu() { const o = {}, pakai = new Set(santriList().map(kodeAkses)); santriList().forEach(s => { if (kodeFormatBaru(s.kode) || !s.lahir) return;

@@ -17,7 +17,7 @@ async def main():
                 if not wali: await masuk(pg, u)
                 else:
                     await pg.evaluate("sessionStorage.clear(); localStorage.removeItem('mk_user'); localStorage.setItem('mq:adzan','0')"); await pg.goto(URL); await pg.wait_for_timeout(500)
-                    await pg.locator("text=Wali Santri").first.click(); await pg.locator("text=Lihat semua akun demo").click(); await pg.wait_for_timeout(300)
+                    await pg.locator("text=Lihat semua akun demo").click(); await pg.wait_for_timeout(300)
                     await pg.locator(".demo-acc").nth(3).click()
                     await pg.wait_for_timeout(3500)
                 if tema == "gelap": await pg.evaluate("document.documentElement.dataset.tema='gelap'")

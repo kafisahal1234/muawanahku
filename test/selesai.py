@@ -90,7 +90,7 @@ async def main():
         notes.append(("log own", await pg.locator(".row").all_inner_texts())); await pg.screenshot(path=f"{O}/d6_log.png")
         # ---- Wali: isi biodata sendiri, kode akses tetap
         pg = await baru()
-        await pg.locator(".seg button:has-text('Wali Santri')").click(); await pg.fill(".login input.in", "faeyzamasril08062012"); await pg.click("button[type=submit]"); await pg.wait_for_timeout(1200)
+        await pg.fill(".login input.in", "faeyzamasril08062012"); await pg.click("button[type=submit]"); await pg.wait_for_timeout(1200)
         await tab(pg, "Akun"); await pg.locator(".menu-row:has-text('Profil Ananda')").click(); await pg.wait_for_timeout(500)
         notes.append(("wali kode", await pg.locator(".kv:has-text('Kode akses') b").inner_text()))
         await pg.click("text=Ubah biodata ananda"); await pg.wait_for_timeout(400)
@@ -100,7 +100,7 @@ async def main():
         await pg.screenshot(path=f"{O}/d7_wali_bio.png")
         await pg.go_back(); await pg.wait_for_timeout(400); await pg.locator(".menu-row.out").click(); await pg.wait_for_timeout(300)
         await pg.locator(".dialog .btn.danger").click(); await pg.wait_for_timeout(600)
-        await pg.locator(".seg button:has-text('Wali Santri')").click(); await pg.fill(".login input.in", "faeyzamasril08062012"); await pg.click("button[type=submit]"); await pg.wait_for_timeout(1200)
+        await pg.fill(".login input.in", "faeyzamasril08062012"); await pg.click("button[type=submit]"); await pg.wait_for_timeout(1200)
         notes.append(("relogin old code", await pg.locator(".bnav").count(), await pg.locator(".note.red, .err").all_inner_texts()))
         await b.close()
     [print(json.dumps(n, ensure_ascii=False)[:320]) for n in notes]; print("ERRORS:", errs)

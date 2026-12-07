@@ -11,7 +11,7 @@ async def main():
         b = await p.chromium.launch(); pg = await b.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=2); err = []
         pg.on("pageerror", lambda e: err.append(str(e)[:200]))
         await pg.goto(URL_DIST); await pg.wait_for_function("(JSON.parse(localStorage.getItem('muawanahku_demo_v1')||'{}').santriEdit)", timeout=20000)
-        await pg.locator("text=Wali Santri").first.click(); await pg.locator("text=Lihat semua akun demo").click(); await pg.wait_for_timeout(300)
+        await pg.locator("text=Lihat semua akun demo").click(); await pg.wait_for_timeout(300)
         await pg.locator(".demo-acc").nth(2).click(); await pg.wait_for_timeout(3500); await tutupAdzan(pg)
         await pg.locator(".pintas-b:has-text('Izin')").click(); await pg.wait_for_timeout(800)
         await pg.locator("button:has-text('Ajukan izin')").click(); await pg.wait_for_timeout(400)

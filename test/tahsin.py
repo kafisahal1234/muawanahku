@@ -72,12 +72,12 @@ async def main():
         # 4) Wali Aska: kartu hafalan + tahsin
         await pg.goto(U); await pg.wait_for_timeout(400)
         await keUtama(pg); await pg.locator(".bnav button").nth(4).click(); await pg.wait_for_timeout(300); await pg.locator(".menu-row.out").click(); await pg.locator(".dialog .btn.danger").click(); await pg.wait_for_timeout(500)
-        await pg.locator(".seg button:has-text('Wali Santri')").click(); await pg.fill(".login input.in", "aska15032013"); await pg.click("button[type=submit]"); await pg.wait_for_timeout(2500)
+        await pg.fill(".login input.in", "aska15032013"); await pg.click("button[type=submit]"); await pg.wait_for_timeout(2500)
         notes.append(("wali hero", (await pg.locator(".hf").inner_text()).replace("\n", " | ")[:220]))
         await pg.screenshot(path=f"{O}/q6_wali.png")
         # 5) Wali Affan: hafalan baru 9 juz
         await keUtama(pg); await pg.locator(".bnav button").nth(4).click(); await pg.wait_for_timeout(300); await pg.locator(".menu-row.out").click(); await pg.locator(".dialog .btn.danger").click(); await pg.wait_for_timeout(500)
-        await pg.locator(".seg button:has-text('Wali Santri')").click(); await pg.fill(".login input.in", "affanabdillah08102011"); await pg.click("button[type=submit]"); await pg.wait_for_timeout(2500)
+        await pg.fill(".login input.in", "affanabdillah08102011"); await pg.click("button[type=submit]"); await pg.wait_for_timeout(2500)
         notes.append(("affan", (await pg.locator(".hf-big").inner_text()).replace("\n", " ")))
         await b.close()
     for n in notes: print(json.dumps(n, ensure_ascii=False)[:400])

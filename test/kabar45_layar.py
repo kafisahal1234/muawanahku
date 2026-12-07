@@ -11,7 +11,7 @@ async def main():
         pg.on("pageerror", lambda e: err.append(str(e)[:200]))
         await pg.goto(URL_DIST); await pg.wait_for_function("(JSON.parse(localStorage.getItem('muawanahku_demo_v1')||'{}').santriEdit)", timeout=20000)
         # wali: komentar + Barakallah + simpan + bagikan (salin teks) pada posting pengumuman uji
-        await pg.locator("text=Wali Santri").first.click(); await pg.locator("text=Lihat semua akun demo").click(); await pg.wait_for_timeout(300)
+        await pg.locator("text=Lihat semua akun demo").click(); await pg.wait_for_timeout(300)
         await pg.locator(".demo-acc").nth(2).click(); await pg.wait_for_timeout(4000)
         await pg.locator(".fab-tab").click(); await pg.wait_for_timeout(800)
         pid = await pg.locator(".ig-post").first.get_attribute("data-id"); post = pg.locator(f".ig-post[data-id='{pid}']")
@@ -40,7 +40,7 @@ async def main():
         await pg.screenshot(path=str(O / "3_jelajah_cari.png")); await pg.wait_for_timeout(1500)
         # wali lagi: titik di ❤ Aktivitas
         await pg.evaluate("localStorage.removeItem('mk_user'); sessionStorage.clear()"); await pg.goto(URL_DIST); await pg.wait_for_timeout(600)
-        await pg.locator("text=Wali Santri").first.click(); await pg.locator("text=Lihat semua akun demo").click(); await pg.wait_for_timeout(300)
+        await pg.locator("text=Lihat semua akun demo").click(); await pg.wait_for_timeout(300)
         await pg.locator(".demo-acc").nth(2).click(); await pg.wait_for_timeout(4000)
         await pg.locator(".fab-tab").click(); await pg.wait_for_timeout(800)
         print("titik aktivitas (wali):", await pg.locator("[aria-label^='Aktivitas'] .ig-titik").count()); await pg.screenshot(path=str(O / "4_kepala.png"))

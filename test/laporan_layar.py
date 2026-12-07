@@ -30,7 +30,7 @@ async def main():
             await pg.screenshot(path=f"{OUT}{u}_5_unduh.png")
         # wali (akun demo)
         await pg.evaluate("sessionStorage.clear(); localStorage.removeItem('mk_user'); localStorage.setItem('mq:adzan','0')"); await pg.goto(URL_DIST); await pg.wait_for_timeout(600)
-        await pg.locator("text=Wali Santri").first.click(); await pg.locator("text=Lihat semua akun demo").click(); await pg.wait_for_timeout(300)
+        await pg.locator("text=Lihat semua akun demo").click(); await pg.wait_for_timeout(300)
         await pg.locator(".demo-acc").nth(3).click(); await pg.wait_for_timeout(4500)
         await pg.screenshot(path=f"{OUT}wali_0_beranda.png", full_page=True)
         await pg.evaluate("document.querySelector('.lap-kartu')?.click()"); await pg.wait_for_timeout(1200)

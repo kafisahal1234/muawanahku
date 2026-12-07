@@ -202,7 +202,7 @@ function App() {
   }, 2500); return () => clearTimeout(tm); }, [S.ver]);
   // v5.93 wali yang masih memakai kode lama: sesi dipindah otomatis ke kode baru (3 angka acak) agar tetap masuk setelah kode lama berakhir
   useEffect(() => { if (!(S.cloud && S.sesi && S.sesi.jenis === "wali" && nav.user && nav.user.kind === "wali")) return; const s = L.santriById(nav.user.id);
-    if (!s || !L.kodeFormatBaru(s.kode) || S.sesi.kode === s.kode || (App._sk === s.kode && Date.now() - (App._skT || 0) < 60000)) return; App._sk = s.kode; App._skT = Date.now();
+    if (!s || !L.kodeFormatBaru(s.kode) || S.sesi.kode === s.kode || S.sesi.kode === L.kodeNis(s) || (App._sk === s.kode && Date.now() - (App._skT || 0) < 60000)) return; App._sk = s.kode; App._skT = Date.now();
     perbaruiSesi({ kode: s.kode }).catch(() => { }); }, [S.ver]);
   // Jam pondok: selaraskan dengan server, lalu segarkan seluruh tampilan saat tanggal atau jam (WIB) berganti
   useEffect(() => { let kunci = ""; const cek = () => { const k = L.today() + "-" + L.wib().j + "-" + KB.slotPengingat(); if (kunci && k !== kunci) segarkanTampilan(); kunci = k; };

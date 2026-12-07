@@ -9,7 +9,7 @@ async def main():
     b=await P.chromium.launch(); pg=await b.new_page(viewport={"width":390,"height":844},device_scale_factor=2); errs=[]; pg.on("pageerror",lambda e:errs.append(str(e)[:200]))
     await pg.goto(URL); await pg.evaluate("localStorage.clear()"); await pg.goto(URL); await pg.wait_for_timeout(600); await pg.evaluate(SEED)
     await pg.goto(URL); await pg.wait_for_timeout(500)
-    await pg.locator("text=Wali Santri").first.click(); await pg.locator("text=Lihat semua akun demo").click(); await pg.wait_for_timeout(300)
+    await pg.locator("text=Lihat semua akun demo").click(); await pg.wait_for_timeout(300)
     await pg.locator(".demo-acc").nth(3).click(); await pg.wait_for_timeout(4500)
     await pg.screenshot(path=f"{OUT}/1_beranda.png", full_page=True)
     labs=await pg.locator(".bnav button").all_inner_texts(); print(labs)

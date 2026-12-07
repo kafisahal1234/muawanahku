@@ -9,6 +9,11 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v6.7", tgl: "7 Desember 2026", penting: true,
+    staf: ["Layar masuk baru: satu pintu untuk semua akun, berlatar foto pondok. Ustadz tetap memakai username & kata sandi.",
+      "Wali santri kini masuk dengan NIS ananda + kata sandi (nama panggilan + tanggal lahir, contoh: fulan010112). Kode akses lama tetap bisa dipakai.",
+      "Cara masuk wali tampil di Biodata Santri (Asrama Saya) dan bisa dikirim lewat WhatsApp."],
+    wali: ["Cara masuk baru: isi NIS ananda dan kata sandi (nama panggilan + tanggal lahir, contoh: fulan010112). Kode akses lama tetap bisa dipakai."] },
   { v: "v6.6", tgl: "7 Desember 2026", penting: false,
     staf: ["Asisten AI lebih hemat kuota: bila antrean AI penuh, aplikasi menunggu sebentar lalu mencoba lagi sendiri."],
     wali: ["Asisten AI lebih hemat kuota dan mencoba lagi sendiri saat antrean penuh."] },

@@ -33,6 +33,7 @@ import * as TD from "./tandai.js";
 import { LencanaAnanda } from "./lencana.js";
 import { SimakRumah } from "./simak.js";
 import { PRIVASI_HTML } from "./privasi_isi.js";
+import { HERO_GEDUNG } from "./hero_aset.js";
 import { TahsinCard, JalurIqra } from "./s_tahsin.js";
 import { KartuLaporan } from "./s_laporan.js";
 import { SholatHeader, KartuSholat } from "./s_sholat.js";
@@ -62,45 +63,55 @@ function LupaSandi({ awal, onClose }) {
       <${Field} label="Username atau email"><input class="in" autocapitalize="none" value=${v} placeholder="username" onInput=${e => setV(e.target.value)} /></${Field}>
       ${err ? html`<div class="note red"><${Icon} n="alert" s=${18} />${err}</div>` : null}
       <${Btn} disabled=${busy} onClick=${kirim}>${busy ? "Mengirim…" : "Kirim tautan atur ulang"}</${Btn}>
-      <p class="small mt8">Wali santri tidak memakai kata sandi: masuk dengan kode akses dari wali asrama atau Admin pondok.</p>`}</${Sheet}>`;
+      <p class="small mt8">Wali santri: masuk dengan NIS ananda, kata sandinya nama panggilan + tanggal lahir (contoh: fulan010112). Bila lupa, tanyakan ke wali asrama.</p>`}</${Sheet}>`;
 }
 
 // ---------------- login ----------------
+// v6.7 (keputusan pengguna): SATU portal masuk. Kolom pertama = username (ustadz/staf) atau NIS (wali santri, angka saja).
+// Wali/santri: kata sandi = nama panggilan + tanggal lahir (DDMMYY). Kode akses lama tanpa kata sandi tetap diterima.
+// Tampilan: foto gedung pondok + cahaya pagi + burung terbang (tanpa ornamen berputar), layar terkunci (tidak bisa digeser).
 const LOCK = { fails: 0, until: 0 };
+const BURUNG = [[0, 18, 1], [5, 30, .8], [9, 12, .65]]; // [jeda dtk, posisi atas %, skala]
+const jenisMasuk = (u, p) => { const x = u.trim(); if (!x) return ""; if (/^\d+$/.test(x)) return "nis"; if (!p && /[a-z]\d{6}/i.test(x)) return "kode"; return "staf"; };
 export function Login() {
   useApp();
-  const [mode, setMode] = useState("staff"); const [u, setU] = useState(""); const [p, setP] = useState(""); const [err, setErr] = useState(""); const [demo, setDemo] = useState(false); const [q, setQ] = useState("");
-  const [busy, setBusy] = useState(false); const [lupa, setLupa] = useState(false); const [priv, setPriv] = useState(false);
+  const [u, setU] = useState(""); const [p, setP] = useState(""); const [err, setErr] = useState(""); const [demo, setDemo] = useState(false); const [q, setQ] = useState("");
+  const [busy, setBusy] = useState(false); const [lupa, setLupa] = useState(false); const [priv, setPriv] = useState(false); const [ketik, setKetik] = useState(false); const [goyang, setGoyang] = useState(0);
+  useEffect(() => { document.documentElement.classList.add("lg3-kunci"); return () => document.documentElement.classList.remove("lg3-kunci"); }, []);
+  const jenis = jenisMasuk(u, p);
   const kunciCek = () => { if (LOCK.until > Date.now()) { setErr(`Terlalu banyak percobaan. Coba lagi dalam ${Math.ceil((LOCK.until - Date.now()) / 1000)} detik.`); return true; } return false; };
-  const gagal = e => { LOCK.fails++; if (LOCK.fails >= 5) { LOCK.fails = 0; LOCK.until = Date.now() + 60000; setErr("5 kali salah. Demi keamanan, coba lagi 60 detik lagi."); } else setErr(e); };
-  const masuk = async (uu = u, pp = p) => {
-    if (!uu.trim() || !pp) { setErr("Isi username dan kata sandi."); return; }
+  const gagal = e => { setGoyang(g => g + 1); LOCK.fails++; if (LOCK.fails >= 5) { LOCK.fails = 0; LOCK.until = Date.now() + 60000; setErr("5 kali salah. Demi keamanan, coba lagi 60 detik lagi."); } else setErr(e); };
+  const selesai = r => { LOCK.fails = 0; setErr(""); nav.setUser(r, { splash: true }); };
+  const masukWali = async kk => { if (kunciCek()) return; setBusy(true); const r = await L.loginWali(kk); setBusy(false); if (r.err) return gagal(r.err); selesai(r); };
+  const masuk = async () => {
+    const j = jenisMasuk(u, p);
+    if (j === "kode") return masukWali(u);
+    if (!u.trim() || !p) { gagal(j === "nis" ? "Isi NIS dan kata sandi." : "Isi username dan kata sandi."); return; }
     if (kunciCek()) return;
-    setBusy(true); const r = await L.login(uu, pp); setBusy(false);
-    if (r.err) return gagal(r.err);
-    LOCK.fails = 0; setErr(""); nav.setUser(r, { splash: true });
-  };
-  const masukWali = async (kk = u) => {
-    if (!kk.trim()) { setErr("Isi kode akses."); return; }
-    if (kunciCek()) return;
-    setBusy(true); const r = await L.loginWali(kk); setBusy(false); if (r.err) return gagal(r.err);
-    LOCK.fails = 0; setErr(""); nav.setUser(r, { splash: true });
+    setBusy(true); const r = j === "nis" ? await L.loginNis(u, p) : await L.login(u, p); setBusy(false);
+    if (r.err) return gagal(r.err); selesai(r);
   };
   const walis = L.santriList().filter(s => s.nama.toLowerCase().includes(q.toLowerCase()) || String(s.wali || L.kodeAkses(s) || "").includes(q.toLowerCase())).slice(0, 40);
-  return html`<div class="login"><div class="lg">${Array.from({ length: 7 }, (_, i) => html`<i class="lg-dot" style=${`--i:${i}`}></i>`)}<${Logo} s=${150} /><h1 class="sr-only">MuawanahQu</h1><p>Pondok Tahfidz Modern Kampung Qur'an Al Muawanah</p></div>
-    <form class="card" onSubmit=${e => { e.preventDefault(); mode === "wali" ? masukWali() : masuk(); }}>
-      <${Seg} items=${[["staff", "Ustadz / Staf"], ["wali", "Wali Santri"]]} value=${mode} onChange=${m => { setMode(m); setErr(""); setU(""); setP(""); }} />
-      ${mode === "wali" ? html`<div class="mt12"><${Field} label="Kode akses" hint="Kode dari wali asrama atau Admin pondok. Contoh: fulan010112384">
-        <input class="in" autocomplete="off" autocapitalize="none" spellcheck="false" value=${u} placeholder="namatanggallahir" onInput=${e => setU(e.target.value)} /></${Field}></div>` : html`
-      <div class="mt12"><${Field} label=${ONLINE() ? "Username" : "Username atau email"}>
-        <input class="in" autocomplete="username" autocapitalize="none" value=${u} placeholder="username" onInput=${e => setU(e.target.value)} /></${Field}>
-      <${Field} label="Kata sandi"><${PassInput} value=${p} placeholder="kata sandi" onInput=${e => setP(e.target.value)} /></${Field}>
-      <div class="lupa-row"><button type="button" class="link" onClick=${() => setLupa(true)}>Lupa kata sandi?</button></div></div>`}
+  const chip = jenis === "nis" ? ["users", "Masuk sebagai wali santri", "Kata sandi: nama panggilan + tanggal lahir"] : jenis === "kode" ? ["lock", "Masuk dengan kode akses", "Kata sandi tidak perlu diisi"] : jenis === "staf" ? ["user", "Masuk sebagai ustadz / staf", ""] : null;
+  return html`<div class=${"login lg3" + (ketik ? " ketik" : "")}>
+    <div class="l3-hero" aria-hidden="true">
+      <img class="l3-foto" src=${HERO_GEDUNG} alt="" />
+      <i class="l3-pagi"></i><i class="l3-tirai"></i>
+      ${BURUNG.map(([d, y, k], i) => html`<svg class="l3-burung" key=${i} viewBox="0 0 40 16" style=${`--d:${d}s;--y:${y}%;--k:${k}`}><path d="M1 9 Q 10 1 20 9 Q 30 1 39 9" /></svg>`)}
+    </div>
+    <div class="l3-merek"><${Logo} s=${84} /><h1 class="sr-only">MuawanahQu</h1><p><b>Pondok Tahfidz Modern</b>Kampung Qur'an Al Muawanah</p></div>
+    <form class=${"l3-form" + (goyang ? (goyang % 2 ? " goyang1" : " goyang2") : "")} onSubmit=${e => { e.preventDefault(); masuk(); }} onFocusIn=${() => setKetik(true)} onFocusOut=${e => { if (!e.currentTarget.contains(e.relatedTarget)) setKetik(false); }}>
+      <h2>Assalamu'alaikum</h2>
+      <p class="l3-sub">Ustadz memakai username, wali santri memakai NIS ananda.</p>
+      <${Field} label="Username atau NIS"><input class="in" autocomplete="username" autocapitalize="none" spellcheck="false" value=${u} placeholder="username / NIS" onInput=${e => { setU(e.target.value); setErr(""); }} /></${Field}>
+      <div class="l3-chip-wrap">${chip ? html`<span class=${"l3-chip " + jenis} key=${jenis}><${Icon} n=${chip[0]} s=${15} /><b>${chip[1]}</b>${chip[2] ? html`<small>${chip[2]}</small>` : null}</span>` : null}</div>
+      <${Field} label="Kata sandi"><${PassInput} value=${p} placeholder=${jenis === "nis" ? "panggilan + tgl lahir, mis. fulan010112" : "kata sandi"} onInput=${e => { setP(e.target.value); setErr(""); }} /></${Field}>
       ${err ? html`<div class="note red"><${Icon} n="alert" s=${18} />${err}</div>` : null}
-      <${Btn} type="submit" disabled=${busy}>${busy ? "Memeriksa…" : "Masuk"}</${Btn}>
-      ${!ONLINE() ? html`<div class="mt8"><${Btn} kind="ghost" icon="users" onClick=${() => setDemo(true)}>Lihat semua akun demo</${Btn}></div>` : null}</form>
-    <p class="mode">MuawanahQu ${VERSI} ${S.mode === "db" ? (S.ready ? "· data tersinkron" : "· menyambungkan database…") : "· data tersimpan di perangkat ini"}${S.cloudErr ? html`<br /><small style="color:#B3261E">Database: ${S.cloudErr}</small>` : null}<br /><span class="mode-it">${TIM_IT.label} · ${TIM_IT.nama}</span><br /><button class="link" style="min-height:44px" onClick=${() => setPriv(true)}>Kebijakan Privasi</button></p>
-    ${lupa ? html`<${LupaSandi} awal=${u} onClose=${() => setLupa(false)} />` : null}
+      <button type="submit" class="l3-masuk" disabled=${busy}><span>${busy ? "Memeriksa…" : "Masuk"}</span>${busy ? html`<i class="l3-putar"></i>` : html`<${Icon} n="right" s=${20} w=${2.4} />`}</button>
+      <div class="l3-bawah"><button type="button" class="link" onClick=${() => setLupa(true)}>Lupa kata sandi?</button>
+        ${!ONLINE() ? html`<button type="button" class="link" onClick=${() => setDemo(true)}>Lihat semua akun demo</button>` : null}</div></form>
+    <p class="l3-kaki">MuawanahQu ${VERSI} · ${TIM_IT.label}${S.mode !== "db" ? " · mode uji" : ""} · <button type="button" class="link" onClick=${() => setPriv(true)}>Kebijakan Privasi</button>${S.cloudErr ? html`<br /><small style="color:#B3261E">Database: ${S.cloudErr}</small>` : null}</p>
+    ${lupa ? html`<${LupaSandi} awal=${jenis === "staf" ? u : ""} onClose=${() => setLupa(false)} />` : null}
     <${Sheet} open=${priv} title="Kebijakan Privasi" onClose=${() => setPriv(false)}><${PrivasiIsi} /></${Sheet}>
     <${Sheet} open=${demo} title="Akun demo" onClose=${() => setDemo(false)}>
       <p class="small" style="margin-top:0">Mode uji di perangkat ini. Ketuk wali untuk langsung masuk; guru masuk dengan username dan kata sandinya.</p>

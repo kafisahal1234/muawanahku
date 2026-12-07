@@ -30,7 +30,7 @@ async def main():
         await pg.go_back(); await pg.wait_for_timeout(500)
         # wali: rekap sederhana
         await pg.evaluate("localStorage.removeItem('mk_user'); sessionStorage.clear()"); await pg.goto(URL_DIST); await pg.wait_for_timeout(600)
-        await pg.locator("text=Wali Santri").first.click(); await pg.locator("text=Lihat semua akun demo").click(); await pg.wait_for_timeout(300)
+        await pg.locator("text=Lihat semua akun demo").click(); await pg.wait_for_timeout(300)
         await pg.locator(".demo-acc").nth(2).click(); await pg.wait_for_timeout(4000)
         await pg.locator(".bnav >> text=Ananda").first.click(); await pg.wait_for_timeout(800)
         await pg.screenshot(path=str(O / "2_wali_des.png"))

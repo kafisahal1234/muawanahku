@@ -15,7 +15,7 @@ async def masuk(pg, u):
     await pg.goto(URL); await pg.wait_for_timeout(300)
     await pg.evaluate("sessionStorage.clear(); localStorage.removeItem('mk_user'); localStorage.setItem('mq:adzan','0')"); await pg.goto(URL); await pg.wait_for_timeout(500)
     if u == "wali":
-        await pg.locator("text=Wali Santri").first.click(); await pg.locator("text=Lihat semua akun demo").click(); await pg.wait_for_timeout(300)
+        await pg.locator("text=Lihat semua akun demo").click(); await pg.wait_for_timeout(300)
         await pg.locator(".demo-acc").nth(3).click(); await pg.wait_for_timeout(4000); return
     await pg.fill("input[autocomplete=username]", u); await pg.fill("input[type=password]", "contoh123" if u == "admin123" else u + "123")
     await pg.click("button[type=submit]"); await pg.wait_for_timeout(3500)
