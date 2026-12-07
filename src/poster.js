@@ -111,7 +111,7 @@ function Khatam({ x, k }) {
 }
 function Milad({ x, k }) {
   return html`<${Defs} k=${k} /><${Latar} k=${k} warna=${[[0, "#FBF3F6", .97], [.3, "#F3D6C2", .78], [.62, "#3E8E73", .6], [1, "#0B5D3B", .95]]} />
-    <${ArabPath} t="بَارَكَ اللّٰهُ فِيْ عُمُرِكَ" x=${C} y="200" size="96" fill="#7A3E28" />
+    <${ArabPath} t="بَارَكَ اللّٰهُ فِيْ عُمْرِكَ" x=${C} y="200" size="96" fill="#7A3E28" />
     <${Judul} y=${352} ukuran=${112} bagian=${[["SELAMAT ", "#0B5D3B"], ["MILAD", `url(#${k}emas)`]]} lebar=${820} />
     <${Kertas} k=${k} titik=${KERTAS} />
     <${Foto} k=${k} x=${x} y0=${380} y1=${1122} />
