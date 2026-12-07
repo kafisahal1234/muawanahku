@@ -3,7 +3,7 @@
 // reaksi di mk_kabarReaksi (id = <idKabar>__<pelaku>), komentar di mk_kabarKomen.
 // Pelaku: staf = id staf, wali = "w_<idSantri>". Admin & Mudir boleh menyematkan / menghapus komentar siapa pun.
 import { useEffect, useRef, useState } from "preact/hooks";
-import { html, nav, useApp, Icon, Sheet, Confirm, Empty, Field, Btn } from "./ui.js";
+import { html, nav, useApp, Icon, Sheet, Confirm, Empty, Field, Btn, Kerangka } from "./ui.js";
 import { S, all, get, put, del, toast, uid } from "./store.js";
 import * as L from "./logic.js";
 import { me, FotoAv, fotoUser, fotoSantri } from "./common.js";
@@ -493,7 +493,7 @@ export function KabarProfil() {
       <button type="button" role="tab" aria-selected=${tab === "simpan"} class=${tab === "simpan" ? "on" : ""} aria-label="Tersimpan" onClick=${() => { setTab("simpan"); setN(24); }}><${Icon} n="bookmark2" s=${22} /></button></nav>
     ${daftar.length ? html`<div class="igp-grid">${daftar.slice(0, n).map(x => { const k = komenKabar(x.id).length, r = reaksiKabar(x.id).length;
         return html`<button type="button" key=${x.id} class="igp-sel" aria-label=${x.judul} onClick=${() => nav.go("kabarPost", { id: x.id })}><${Poster} x=${x} /><span class="igp-info"><${Icon} n="heart" s=${14} /> ${r} <${Icon} n="chat" s=${14} /> ${k}</span></button>`; })}</div>
-        ${daftar.length > n ? html`<div ref=${ujung} class="ig-muat">Memuat…</div>` : null}`
+        ${daftar.length > n ? html`<div ref=${ujung} class="ig-muat"><${Kerangka} n=${1} jenis="post" /></div>` : null}`
       : html`<div class="igp-kosong"><span><${Icon} n=${tab === "post" ? "igGrid" : "bookmark2"} s=${34} /></span><b>${tab === "post" ? "Belum ada postingan" : "Belum ada yang disimpan"}</b><small>${tab === "post" ? "Kabar pondok tampil di sini." : "Ketuk ikon simpan di bawah postingan untuk menyimpannya di sini."}</small></div>`}
   </div>`;
 }
@@ -555,7 +555,7 @@ export function KabarTab() {
     <${StoryBar} ig=${true} />
     <div class="ig-feed">${l.length ? l.slice(0, n).map(x => html`<${PostIG} key=${x.id} x=${x} onBagi=${setBagi} onSuka=${setSuka} onKomen=${setKomen} />`)
       : html`<div class="kb-kosong-sec"><${Icon} n="kabar" s=${22} /><span><b>Belum ada kabar</b><small>Tasmi', selesai juz, milad, dan pengumuman tampil di sini.</small></span></div>`}
-      ${l.length > n ? html`<div ref=${ujung} class="ig-muat">Memuat…</div>` : l.length ? html`<p class="ig-habis">Anda sudah melihat semua kabar</p>` : null}</div>
+      ${l.length > n ? html`<div ref=${ujung} class="ig-muat"><${Kerangka} n=${1} jenis="post" /></div>` : l.length ? html`<p class="ig-habis">Anda sudah melihat semua kabar</p>` : null}</div>
     <${BagikanSheet} x=${bagi} onClose=${() => setBagi(null)} />
     ${suka ? html`<${DaftarSuka} id=${suka} onClose=${() => setSuka(null)} />` : null}
     ${komen ? html`<${KomenSheet} id=${komen} onClose=${() => setKomen(null)} />` : null}
@@ -624,7 +624,7 @@ export function KabarJelajah() {
       <label class="ij-cari"><${Icon} n="search" s=${18} /><input type="search" placeholder="Cari kabar, nama santri, juz…" value=${q} onInput=${e => { setQ(e.target.value); setN(30); }} /></label></header>
     ${l.length ? html`<div class="igp-grid">${l.slice(0, n).map(x => { const k = komenKabar(x.id).length, r = reaksiKabar(x.id).length;
         return html`<button type="button" key=${x.id} class="igp-sel" aria-label=${x.judul} onClick=${() => nav.go("kabarPost", { id: x.id })}><${Poster} x=${x} /><span class="igp-info"><${Icon} n="heart" s=${14} /> ${r} <${Icon} n="chat" s=${14} /> ${k}</span></button>`; })}</div>
-        ${l.length > n ? html`<div ref=${ujung} class="ig-muat">Memuat…</div>` : null}`
+        ${l.length > n ? html`<div ref=${ujung} class="ig-muat"><${Kerangka} n=${1} jenis="post" /></div>` : null}`
       : html`<div class="igp-kosong"><span><${Icon} n="search" s=${34} /></span><b>Tidak ada kabar yang cocok</b><small>Coba kata lain, misalnya nama santri atau "juz 30".</small></div>`}
   </div>`;
 }

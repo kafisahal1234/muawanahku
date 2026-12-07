@@ -2978,3 +2978,81 @@ html[data-tema=gelap] .l3-kaki{color:#8FA89A}
 html[data-tema=gelap] .l3-isi{background:#15201B;border-color:#2B3B32}html[data-tema=gelap] .l3-isi:focus-within{background:#1A2620;border-color:#2FA36B}
 html[data-tema=gelap] .l3-isi>svg{color:#8FA89A}html[data-tema=gelap] .l3-tanda{background:#3A2C0E;color:#F2C55E}html[data-tema=gelap] .l3-tanda.staf{background:#163528;color:#7EE2B0}
 @media (prefers-reduced-motion:reduce){.l3-sapa span{animation:none!important}.l3-sapa span:first-child{opacity:1;transform:none}.l3-masuk:before{animation:none!important;display:none}}
+
+/* ===== v6.9 Kerangka memuat · Absen ramah jempol · Tugas hari ini ===== */
+/* kerangka: blok abu-abu + kilau pelan bergerak (transform) */
+.kr{display:flex;flex-direction:column;gap:14px;padding:4px 0}
+.kr-i{position:relative;overflow:hidden;border-radius:12px;opacity:0;animation:krMuncul .3s var(--d,0ms) ease-out forwards}
+.kr-i:after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 20%,rgba(255,255,255,.55) 50%,transparent 80%);transform:translateX(-100%);animation:krKilau 1.25s var(--d,0ms) ease-in-out infinite}
+@keyframes krKilau{to{transform:translateX(100%)}}
+@keyframes krMuncul{to{opacity:1}}
+.kr i{display:block;background:#E6EEE9;border-radius:7px}
+.kr-l{height:11px;margin:7px 0}.kr-l.w25{width:25%}.kr-l.w35{width:35%}.kr-l.w40{width:40%}.kr-l.w45{width:45%}.kr-l.w60{width:60%}.kr-l.w70{width:70%}.kr-l.w80{width:80%}.kr-l.w90{width:90%}.kr-l.w100{width:100%}
+.kr-baris,.kr-h{display:flex;align-items:center;gap:12px}.kr-baris>span,.kr-h>span{flex:1}
+.kr .kr-av{flex:none;width:40px;height:40px;border-radius:50%}
+.kr-post{padding:4px 0}.kr .kr-foto{width:100%;aspect-ratio:4/5;max-height:420px;border-radius:14px;margin:10px 0 6px}
+.kr-teks{padding:6px 0}.kr-teks .kr-l{height:13px;margin:9px 0}
+.ig-muat{padding:12px 16px}
+.evx-kr{min-height:200px}
+html[data-tema=gelap] .kr i{background:#1F2C25}html[data-tema=gelap] .kr-i:after{background:linear-gradient(100deg,transparent 20%,rgba(255,255,255,.07) 50%,transparent 80%)}
+/* absen: ketuk nama ⇄ Alpa, geser kanan Hadir / kiri Alpa */
+.absen-row.ab9{position:relative;padding:0;border-bottom:1px solid #EEF3EF;overflow:hidden;touch-action:pan-y;border-radius:0}
+.absen-row.ab9:last-child{border-bottom:0}
+.absen-row.ab9.ubah{background:transparent;box-shadow:none;border-radius:0}
+.ab9-bg{position:absolute;top:0;bottom:0;display:flex;align-items:center;padding:0 18px;font:700 14px/1 inherit;color:#fff;opacity:.85;transition:opacity .15s}
+.ab9-bg.kanan{left:0;right:50%;background:#1E9E62}.ab9-bg.kiri{right:0;left:50%;justify-content:flex-end;background:#C8382E}
+.ab9-bg.siap{opacity:1}
+.ab9-isi{position:relative;display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;padding:10px 4px;background:var(--card,#fff);transition:transform .22s cubic-bezier(.2,.8,.2,1),background .15s}
+.ab9.ubah .ab9-isi{background:#FFF8E6;box-shadow:inset 3px 0 0 #E09A1F}
+.ab9.v-A .ab9-isi{background:#FDF0EE;box-shadow:inset 3px 0 0 #C8382E}
+.ab9-nm{flex:1 1 150px;min-width:0;display:flex;align-items:center;gap:11px;padding:2px 0;border:0;background:none;text-align:left;font:inherit;color:inherit;cursor:pointer;min-height:44px}
+.ab9-av{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#E3F2EA;color:#0B6B3E;font:700 13px/1 inherit;transition:background .15s,color .15s}
+.ab9.v-A .ab9-av{background:#C8382E;color:#fff}.ab9.v-S .ab9-av{background:#2F6FD1;color:#fff}.ab9.v-I .ab9-av{background:#D99A0B;color:#fff}.ab9.v-M .ab9-av{background:#7C4DCC;color:#fff}
+.ab9-nm .nm{min-width:0;display:flex;flex-direction:column;gap:1px}.ab9-nm .nm b{font-size:15px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ab9-nm .nm small{font-size:12.5px;color:#5B6F64}.ab9-nm em{font-style:normal;font-weight:700;color:#1E9E62}
+.ab9.v-A .ab9-nm em{color:#C8382E}.ab9.v-S .ab9-nm em{color:#2F6FD1}.ab9.v-I .ab9-nm em{color:#A26F00}.ab9.v-M .ab9-nm em{color:#7C4DCC}
+.ab9 .stpick{gap:5px;flex-wrap:nowrap;margin-left:auto}
+.ab9 .stpick button{width:44px;height:44px;border-radius:13px;font-size:14px}
+@media (max-width:360px){.ab9 .stpick button{width:40px;height:42px}}
+html[data-tema=gelap] .absen-row.ab9{border-color:#26332C}
+html[data-tema=gelap] .ab9-isi{background:#1A221E}html[data-tema=gelap] .ab9.ubah .ab9-isi{background:#2C2410}html[data-tema=gelap] .ab9.v-A .ab9-isi{background:#33191A}
+html[data-tema=gelap] .ab9-av{background:#163528;color:#7EE2B0}html[data-tema=gelap] .ab9-nm .nm small{color:#9DB8A9}html[data-tema=gelap] .ab9-nm em{color:#5FD69B}
+/* Tugas hari ini */
+.tg-kartu{margin:12px 0 4px;padding:14px 14px 6px;border-radius:20px;background:#fff;border:1px solid #E1EAE4;box-shadow:0 10px 24px -20px rgba(7,64,42,.6)}
+.tg-kepala{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 2px 10px}
+.tg-kepala b{font-size:16px;font-weight:800;color:#0B3B26}.tg-kepala span{font-size:13px;font-weight:600;color:#5B6F64}
+.tg-bilah{display:flex;gap:4px;margin:0 2px 6px}.tg-bilah i{flex:1;height:5px;border-radius:3px;background:#E3ECE7;position:relative;overflow:hidden}
+.tg-bilah i.ok:after{content:"";position:absolute;inset:0;background:#16A063;transform-origin:left;animation:tgIsi .5s ease-out both}
+@keyframes tgIsi{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.tg-list{list-style:none;margin:0;padding:0}
+.tg-row{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 2px;border:0;background:none;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.tg-list li+li .tg-row{border-top:1px solid #EEF3F0}
+.tg-cek{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid #B9CCC1;display:grid;place-items:center;color:#fff;transition:background .2s,border-color .2s}
+.tg-row.ok .tg-cek{background:#16A063;border-color:#16A063}
+.tg-row.info .tg-cek{border-color:#E2B04A;background:#FFF4DA;color:#B07A0A}
+.tg-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.tg-t b{font-size:15px;line-height:1.3;color:#10291D}.tg-t small{font-size:12.5px;color:#5B6F64}
+.tg-row.ok .tg-t b{color:#6B7F74;font-weight:600}
+.tg-jam{flex:none;font-size:12.5px;font-weight:700;color:#5B6F64;font-variant-numeric:tabular-nums;padding:3px 8px;border-radius:8px;background:#F1F5F2}
+.tg-jam.lewat{color:#B3261E;background:#FDECEA}
+.tg-row.ok .tg-jam{opacity:.6}
+.tg-kartu.beres{border-color:#BFE3CF;background:linear-gradient(180deg,#F1FAF5,#fff 60%)}
+html[data-tema=gelap] .tg-kartu{background:#1A221E;border-color:#26332C;box-shadow:none}
+html[data-tema=gelap] .tg-kepala b,html[data-tema=gelap] .tg-t b{color:#E4F1EA}html[data-tema=gelap] .tg-kepala span,html[data-tema=gelap] .tg-t small{color:#9DB8A9}
+html[data-tema=gelap] .tg-bilah i{background:#26332C}html[data-tema=gelap] .tg-list li+li .tg-row{border-color:#26332C}html[data-tema=gelap] .tg-cek{border-color:#4A5E53}
+html[data-tema=gelap] .tg-row.ok .tg-t b{color:#8FA89A}html[data-tema=gelap] .tg-jam{background:#22302A;color:#9DB8A9}html[data-tema=gelap] .tg-jam.lewat{background:#3A1E1B;color:#F2A49B}
+html[data-tema=gelap] .tg-kartu.beres{border-color:#245038;background:linear-gradient(180deg,#14281D,#1A221E 60%)}
+@media (prefers-reduced-motion:reduce){.kr-i,.kr-i:after,.tg-bilah i.ok:after{animation:none!important}.kr-i{opacity:1}}
+.ab9-isi{flex-wrap:nowrap}.ab9.o5 .ab9-isi{flex-wrap:wrap}
+.ab9-nm{flex:1 1 0}.ab9 .ab9-av{width:34px;height:34px;font-size:12px}
+.ab9 .stpick button{width:42px}
+.tg-lagi{display:flex;align-items:center;justify-content:center;gap:4px;width:100%;min-height:44px;border:0;border-top:1px solid #EEF3F0;background:none;font:600 13.5px inherit;color:#0B6B3E;cursor:pointer}
+html[data-tema=gelap] .tg-lagi{border-color:#26332C;color:#7EE2B0}
+.ab9-nm{overflow:hidden}.ab9-nm .nm{flex:1;overflow:hidden}.ab9 .stpick{flex:none;display:flex}
+.absen-row.ab9{display:block}.ab9-isi{width:100%;box-sizing:border-box}.ab9 .stpick button{flex:none}
+.ab9 .stpick{gap:4px}.ab9 .stpick button{width:38px;height:42px;border-radius:12px}
+.ab9-nm{gap:9px}.ab9 .ab9-av{width:30px;height:30px;font-size:11px}
+.ab9-nm .nm b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14.5px;line-height:1.22}
+@media (min-width:420px){.ab9 .stpick button{width:44px;height:44px}.ab9 .ab9-av{width:36px;height:36px;font-size:12px}}
+@media (max-width:419px){.ab9 .ab9-av{display:none}.ab9 .stpick button{min-width:40px;width:40px}}
+.ab9-isi{padding:10px 4px 10px 10px}
+@media (min-width:900px){.login.lg3.ketik .l3-sapa,.login.lg3.ketik .l3-nama{display:grid!important}.login.lg3.ketik .l3-nama{display:block!important}.login.lg3.ketik .l3-merek .applogo{width:84px!important;height:84px!important}}

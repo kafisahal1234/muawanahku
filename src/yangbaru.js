@@ -9,6 +9,11 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v6.9", tgl: "7 Desember 2026", penting: true,
+    staf: ["Beranda: kartu \"Tugas hari ini\" berisi daftar centang (absen halaqah, setoran, jurnal kelas, mutaba'ah, ceklis). Tercentang otomatis setelah diisi, jam yang terlewat ditandai merah.",
+      "Absen lebih cepat: ketuk nama santri yang tidak hadir (atau geser ke kiri) untuk Alpa, geser ke kanan untuk Hadir lagi. Tombol status lebih besar.",
+      "Saat data masih dimuat, tampil kerangka berkilau, bukan layar kosong atau \"Belum ada data\"."],
+    wali: ["Saat data masih dimuat, tampil kerangka berkilau, bukan layar kosong."] },
   { v: "v6.8", tgl: "7 Desember 2026", penting: false,
     staf: ["Layar masuk lebih ringkas: kotak isian lebih kecil dengan ikon, tanpa keterangan panjang, dan sapaan bergantian."],
     wali: ["Layar masuk lebih ringkas dan rapi."] },

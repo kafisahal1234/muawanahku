@@ -4,7 +4,7 @@ import { keAtas } from "./gulir.js";
 import { createPortal } from "preact/compat";
 import { useState, useEffect, useRef } from "preact/hooks";
 import htm from "htm";
-import { subscribe, onToast } from "./store.js";
+import { S, subscribe, onToast } from "./store.js";
 import { LOGO } from "./data.js";
 import { APP_LOGO } from "./logo_app.js";
 import { Ikon, adaIkon, WARNA } from "./ikon.js";
@@ -177,17 +177,40 @@ export function Btn({ children, onClick, kind = "primary", disabled, full = true
   return html`<button type=${type} class=${`btn ${kind} ${full ? "full" : ""}`} disabled=${disabled} onClick=${onClick}>${icon ? html`<${Icon} n=${icon} s=${19} />` : null}${children}</button>`;
 }
 // v5.48 absen sekali ketuk: semua otomatis Hadir; baris yang diubah ditandai agar mudah dicek
-export const AbsenPetunjuk = () => html`<p class="absen-pet"><${Icon} n="check" s=${16} /><span>Semua santri sudah ditandai <b>Hadir</b>. Cukup ubah yang tidak hadir, lalu simpan.</span></p>`;
+export const AbsenPetunjuk = () => html`<p class="absen-pet"><${Icon} n="check" s=${16} /><span>Semua sudah <b>Hadir</b>. Ketuk nama santri yang tidak hadir (atau geser ke kiri), pilih S / I bila sakit atau izin.</span></p>`;
 export const labelSimpanAbsen = (st, awal = "Simpan absen") => { const v = Object.values(st), h = v.filter(x => x === "H").length, t = v.length - h; return `${awal} · ${h} hadir${t ? `, ${t} tidak` : ""}`; };
+// v6.9 absen ramah jempol: ketuk nama = Hadir ⇄ Alpa, geser kanan = Hadir, geser kiri = Alpa, tombol status 44px
+const inisial = n => String(n || "?").trim().split(/\s+/).slice(0, 2).map(x => x[0]).join("").toUpperCase();
 export function AbsenItem({ s, sub, value, onChange, opts = ["H", "S", "I", "A"] }) {
-  return html`<div class=${"absen-row stack" + (value && value !== "H" ? " ubah" : "")}><div class="nm"><b>${s.nama}</b>${sub ? html`<small>${sub}</small>` : null}</div><${StatusPick} name=${s.nama} opts=${opts} value=${value} onChange=${onChange} /></div>`;
+  const isi = useRef(null), g = useRef(null), [geser, setGeser] = useState(0);
+  const tidak = opts.includes("A") ? "A" : opts[opts.length - 1], hadir = opts[0];
+  const pilih = v => { if (v === value) return; try { navigator.vibrate && navigator.vibrate(8); } catch (e) { } onChange(v); };
+  const turun = e => { if (e.button > 0) return; g.current = { x: e.clientX, y: e.clientY, dx: 0, aktif: false, id: e.pointerId }; };
+  const gerak = e => { const d = g.current; if (!d || d.id !== e.pointerId) return; const dx = e.clientX - d.x, dy = e.clientY - d.y;
+    if (!d.aktif) { if (Math.abs(dx) < 12 || Math.abs(dx) < Math.abs(dy) * 1.3) { if (Math.abs(dy) > 14) g.current = null; return; } d.aktif = true; try { e.currentTarget.setPointerCapture(e.pointerId); } catch (x) { } }
+    d.dx = Math.max(-110, Math.min(110, dx)); setGeser(d.dx); };
+  const naik = () => { const d = g.current; g.current = null; if (!d || !d.aktif) return; if (d.dx > 70) pilih(hadir); else if (d.dx < -70) pilih(tidak); setGeser(0); isi.current && (isi.current.dataset.lepas = "1"); };
+  const st = STATUS[value] || STATUS.H;
+  return html`<div class=${"absen-row ab9 " + (opts.length > 4 ? "o5 " : "") + (value && value !== "H" ? "ubah " : "") + "v-" + (value || "H")} onPointerDown=${turun} onPointerMove=${gerak} onPointerUp=${naik} onPointerCancel=${naik}>
+    <span class=${"ab9-bg kanan" + (geser > 70 ? " siap" : "")} aria-hidden="true">${STATUS[hadir][0]}</span><span class=${"ab9-bg kiri" + (geser < -70 ? " siap" : "")} aria-hidden="true">${STATUS[tidak][0]}</span>
+    <div class="ab9-isi" ref=${isi} style=${geser ? `transform:translateX(${geser}px);transition:none` : ""}>
+      <button type="button" class="ab9-nm" aria-label=${`${s.nama}, ${st[0]}. Ketuk untuk ${value === hadir ? STATUS[tidak][0] : STATUS[hadir][0]}`} onClick=${() => { if (Math.abs(geser) > 4) return; pilih(value === hadir ? tidak : hadir); }}>
+        <span class="ab9-av" aria-hidden="true">${inisial(s.nama)}</span><span class="nm"><b>${s.nama}</b><small><em>${st[0]}</em>${sub ? " · " + sub : ""}</small></span></button>
+      <${StatusPick} name=${s.nama} opts=${opts} value=${value} onChange=${pilih} /></div></div>`;
 }
 export function Counts({ st, opts = ["H", "S", "I", "A"] }) {
   const tone = { H: "green", S: "blue", I: "gold", A: "red", M: "purple" };
   return html`<div class="minis">${opts.map(k => html`<${Pill} t=${STATUS[k][0] + " " + Object.values(st).filter(v => v === k).length} tone=${tone[k]} />`)}</div>`;
 }
 export const Hint = ({ children }) => html`<p class="hint">${children}</p>`;
-export function Empty({ t, icon = "clipboard" }) { return html`<div class="empty"><${Icon} n=${icon} s=${30} c="#9AB0A5" /><p>${t}</p></div>`; }
+export function Empty({ t, icon = "clipboard" }) { if (!S.ready) return html`<${Kerangka} n=${2} />`; return html`<div class="empty"><${Icon} n=${icon} s=${30} c="#9AB0A5" /><p>${t}</p></div>`; }
+// v6.9 kerangka memuat: bentuk isi yang akan tampil, berkilau pelan (hanya transform), sebelum data siap
+export function Kerangka({ n = 3, jenis = "baris" }) {
+  const isi = jenis === "post" ? html`<div class="kr-post"><div class="kr-h"><i class="kr-av"></i><span><i class="kr-l w40"></i><i class="kr-l w25"></i></span></div><i class="kr-foto"></i><i class="kr-l w70"></i><i class="kr-l w45"></i></div>`
+    : jenis === "teks" ? html`<div class="kr-teks"><i class="kr-l w90"></i><i class="kr-l w100"></i><i class="kr-l w80"></i><i class="kr-l w60"></i></div>`
+    : html`<div class="kr-baris"><i class="kr-av"></i><span><i class="kr-l w60"></i><i class="kr-l w35"></i></span></div>`;
+  return html`<div class=${"kr kr-" + jenis} role="status" aria-label="Memuat">${Array.from({ length: n }, (_, i) => html`<div class="kr-i" key=${i} style=${`--d:${i * 90}ms`}>${isi}</div>`)}</div>`;
+}
 export function Bar({ v, tone = "green" }) { return html`<span class="bar"><i class=${tone} style=${`width:${Math.max(0, Math.min(100, v || 0))}%`}></i></span>`; }
 export function Field({ label, hint, children }) { return html`<label class="field"><span>${label}</span>${children}${hint ? html`<small>${hint}</small>` : null}</label>`; }
 // Kotak kata sandi dengan tombol mata (tampilkan/sembunyikan)

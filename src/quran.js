@@ -4,7 +4,7 @@
 // Teks: Mushaf Al-Qur'an Standar Indonesia (Kemenag) dengan huruf LPMQ Isep Misbah; dimuat dari dist/quran/*.json
 // sekali lalu tersimpan di HP (service worker) sehingga bisa dibaca tanpa internet. Penanda & riwayat disimpan di HP.
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
-import { html, nav, useApp, Icon, Sheet } from "./ui.js";
+import { html, nav, useApp, Icon, Sheet, Kerangka } from "./ui.js";
 import { toast } from "./store.js";
 import { SURAH, JUZ } from "./quran_meta.js";
 
@@ -432,7 +432,7 @@ export function QuranAyat({ s = 1, a = 1 }) {
       <button type="button" class="qr-ib" aria-label="Tampilan per halaman" onClick=${() => nav.replace("quranHalaman", { s, a: cur })}><${Icon} n="bookopen" s=${22} /></button>
       <button type="button" class="qr-ib" aria-label="Ganti terang/gelap" onClick=${gantiTema}><${Icon} n="moon" s=${21} /></button>
       <button type="button" class="qr-ib" aria-label="Pengaturan" onClick=${() => nav.go("quranAtur")}><${Icon} n="settings" s=${21} /></button></header>
-    ${err ? html`<p class="qr-kosong">${err}</p>` : !siap ? html`<p class="qr-kosong">Memuat ayat…</p>` : html`<div class="qr-ayatlist">
+    ${err ? html`<p class="qr-kosong">${err}</p>` : !siap ? html`<div style="padding:16px"><${Kerangka} n=${4} jenis="teks" /></div>` : html`<div class="qr-ayatlist">
       <div class="qr-banner" dir="ltr"><span>${jenis}</span><b>${"سُورَةُ " + ar}</b><span>${jml} Ayat</span></div>
       <p class="qr-arti">${n} · ${arti}</p>
       ${s !== 1 && s !== 9 ? html`<p class="qr-basmalah">${BASMALAH}</p>` : null}

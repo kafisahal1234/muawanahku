@@ -3,7 +3,7 @@
 // Asmaul Husna, sholawat, dan Tasbih Digital. Data dari dist/dzikir/dzikir.json (disusun tools/dzikir/siapkan.py);
 // ayat Al-Qur'an memakai teks & terjemah Kemenag yang sama dengan menu Al-Qur'an. Hitungan & tanda "sudah dibaca" disimpan di HP.
 import { useEffect, useState } from "preact/hooks";
-import { html, nav, useApp, Icon, Sheet } from "./ui.js";
+import { html, nav, useApp, Icon, Sheet, Kerangka } from "./ui.js";
 import { Ikon } from "./ikon.js";
 import { toast } from "./store.js";
 import { pasangHuruf } from "./quran.js";
@@ -41,7 +41,7 @@ function useTema() {
 const gantiTema = () => { const r = document.documentElement, kini = r.dataset.tema === "gelap" ? "gelap" : "terang"; try { localStorage.setItem(TEMA, kini === "gelap" ? "terang" : "gelap"); } catch (e) { } window.dispatchEvent(new Event("mq-dzikir-tema")); };
 const TombolTema = () => html`<button type="button" class="qr-ib" aria-label="Ganti terang / gelap" onClick=${gantiTema}><${Icon} n=${document.documentElement.dataset.tema === "gelap" ? "sun" : "moon"} s=${22} /></button>`;
 const Kepala = ({ judul, kanan }) => { useTema(); return html`<header class="qr-top"><button type="button" class="qr-ib" aria-label="Kembali" onClick=${() => nav.back()}><${Icon} n="left" s=${24} /></button><b>${judul}</b><${TombolTema} />${kanan || null}</header>`; };
-const Tunggu = ({ err }) => html`<p class="qr-kosong" style="padding:40px 20px;text-align:center">${err || "Memuat…"}</p>`;
+const Tunggu = ({ err }) => (err ? html`<p class="qr-kosong" style="padding:40px 20px;text-align:center">${err}</p>` : html`<div style="padding:16px"><${Kerangka} n=${3} jenis="teks" /></div>`);
 
 // ---------- layar utama ----------
 export function Dzikir() {
