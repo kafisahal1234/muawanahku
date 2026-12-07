@@ -24,6 +24,7 @@ export const PRIVASI_HTML = `
 <li><b>Google Firebase</b> (penyimpanan data, masuk akun, dan notifikasi) — data disimpan di server Google atas nama pondok.</li>
 <li><b>Google Gemini</b> (Asisten AI) — pertanyaan yang Anda ketik beserta data yang dibutuhkan untuk menjawabnya dikirim ke Google untuk diproses. Asisten hanya membaca data sesuai hak akses akun Anda.</li>
 <li><b>Google Fonts</b> (huruf tampilan).</li>
+<li><b>Laporan galat</b>: bila aplikasi mengalami kesalahan, HP mengirim catatan teknis (pesan kesalahan, layar, versi aplikasi, jenis HP, dan id akun) ke database pondok agar bisa diperbaiki. Tanpa isi data santri; hanya Admin yang membaca; dihapus otomatis setelah 30 hari.</li>
 <li><b>Quran.com / quranicaudio.com</b>, <b>everyayah.com</b>, dan <b>islamic.network</b> (suara murottal di menu Al-Qur'an) — hanya saat Anda menekan Putar atau Unduh suara; HP mengambil rekaman surah/ayat dan data waktu ayat, tanpa data akun atau santri. Suara yang diunduh untuk offline disimpan di HP ini saja (bisa dihapus di Al-Qur'an → Pengaturan → Unduh suara), tidak di database pondok.</li></ul>
 <h4>Izin perangkat</h4><ul>
 <li><b>Kamera / galeri</b>: hanya saat Anda mengunggah foto (bukti, profil, tanda tangan, Story, atau lampiran Asisten AI). Penghapusan latar foto dilakukan di HP Anda sendiri.</li>
