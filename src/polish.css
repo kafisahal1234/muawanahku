@@ -3100,3 +3100,6 @@ html[data-tema=gelap] .mr-x{background:#3A3A3C;color:#E5E5E5}
 html[data-tema=gelap] .mr-qori-b{border-bottom-color:#333}html[data-tema=gelap] .mr-qori-b.on i{border-color:#5ED3A4}html[data-tema=gelap] .mr-qori-b.on i:after{background:#5ED3A4}
 @media (prefers-reduced-motion:reduce){.mr-spin{animation-duration:2s}.mr-prog{transition:none}}
 @media (min-width:1024px) and (hover:hover) and (pointer:fine){.qr-mode-ayat .mr-bar{left:272px;padding-left:24px;padding-right:24px}}
+.dz-ic-n{font-size:15px;font-weight:800;color:var(--qr-emas,#B8893A);font-family:inherit}
+.dz-item.hadits .dz-ar{font-size:calc(var(--dz-uk,28px) * .82);line-height:2.05}
+.dz-item.hadits .dz-ti{font-size:14.5px;line-height:1.65}

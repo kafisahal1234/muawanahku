@@ -9,6 +9,11 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v6.13", tgl: "7 Desember 2026", penting: true,
+    staf: ["Dzikir & Doa: ada Kumpulan Doa 16 kategori (keseharian, rezeki, tolak bala, kesehatan, perjalanan, ilmu, sholat, haji, dan lainnya) serta Hadits Arba'in Nawawi 42 hadits lengkap dengan terjemah.",
+      "Murottal Al-Qur'an tetap berbunyi walau HP dikunci atau layar mati, sampai surah selesai."],
+    wali: ["Dzikir & Doa: ada Kumpulan Doa 16 kategori dan Hadits Arba'in Nawawi 42 hadits lengkap dengan terjemah.",
+      "Murottal Al-Qur'an tetap berbunyi walau HP dikunci atau layar mati, sampai surah selesai."] },
   { v: "v6.12", tgl: "7 Desember 2026", penting: true,
     staf: ["Al-Qur'an kini bisa diputar suaranya: tekan Putar di bawah layar baca. Pilih qori Mishary Alafasy, Sa'ad Al-Ghamidi, atau Al-Husary (pelan, cocok untuk menghafal). Ayat yang dibaca ikut menyala dan halaman berpindah sendiri.",
       "Tampilan mushaf lebih rapi seperti mushaf cetak: jarak baris lebih rapat, huruf lebih tegas, tanda nomor ayat lebih besar."],
