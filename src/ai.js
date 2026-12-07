@@ -54,6 +54,11 @@ function bersihJSON(t) {
   throw new Error("Jawaban AI tidak terbaca. Coba ulangi.");
 }
 
+// v6.6 model yang kena batas (429) didinginkan sebentar → tidak dicoba lagi (hemat kuota & lebih cepat)
+const LS_DINGIN = "mq:ai-dingin";
+const bacaDingin = () => { try { return JSON.parse(localStorage.getItem(LS_DINGIN) || "{}"); } catch (e) { return {}; } };
+const jedaDari = e => { const m = String((e && e.message) || e || ""), a = m.match(/retry(?:Delay)?["\s:]*(?:in\s*)?"?([\d.]+)\s*s/i); return a ? Math.min(90, Math.ceil(Number(a[1]))) : 60; };
+function dinginkan(m, e) { const d = bacaDingin(); d[m] = Date.now() + jedaDari(e) * 1e3; try { localStorage.setItem(LS_DINGIN, JSON.stringify(d)); } catch (x) { } }
 const kuotaPenuh = e => /\b429\b|quota|RESOURCE_EXHAUSTED/i.test(String((e && (e.message || e.code)) || e || ""));
 function pesanGalat(e) {
   const m = String((e && (e.message || e.code)) || e || ""), st = (m.match(/\[(\d{3})/) || [])[1] || "";
@@ -63,7 +68,7 @@ function pesanGalat(e) {
   if (typeof navigator !== "undefined" && navigator.onLine === false || /Failed to fetch|NetworkError|network/i.test(m)) return "Asisten AI butuh internet. Sambungkan HP ke internet lalu coba lagi — menu lain tetap bisa dipakai tanpa sinyal.";
   if (/app ?check|appcheck|UNAUTHENTICATED/i.test(m) || st === "401") return "AI ditolak App Check" + kode + ". Tutup aplikasi lalu buka lagi; bila masih, tunggu 10 menit (kunci reCAPTCHA baru perlu waktu).";
   if (/api-not-enabled|SERVICE_DISABLED|has not been used|is disabled/i.test(m)) return "AI belum diaktifkan di Firebase" + kode + ". Admin perlu membuka Firebase → AI Logic → Get started (pilih Gemini Developer API).";
-  if (/429|quota|RESOURCE_EXHAUSTED/i.test(m)) return "Batas pemakaian AI sedang tercapai. Tunggu 1 menit lalu coba lagi. Bila terus muncul, Admin cek Google AI Studio → Billing (prabayar/batas belanja) proyek Firebase.";
+  if (/429|quota|RESOURCE_EXHAUSTED/i.test(m)) return "Kuota AI gratis pondok sedang habis (dipakai bersama semua akun). Coba lagi 1 menit lagi. Bila sering terjadi, Admin bisa mengaktifkan paket berbayar di Firebase (biaya sangat kecil).";
   if (/not_granted/i.test(m)) return "Izin memakai AI belum diberikan.";
   if (st === "403") return "AI ditolak server" + kode + ": " + m.replace(/^.*\]\s*/, "").slice(0, 160);
   if (/Failed to fetch|NetworkError|network|offline/i.test(m)) return "Tidak tersambung ke internet. Periksa koneksi lalu coba lagi.";
@@ -104,7 +109,7 @@ async function viaGemini({ teks, sistem, berkas, json }) {
         akhir = e;
         if (pakai && galatPikir(e)) { catatTolak(m); continue; } // model menolak pengaturan berpikir → ulangi tanpa pengaturan
         if (/\b404\b|not found|is not supported|NOT_FOUND|unknown model|deprecated|retired/i.test(String(e && e.message))) break;
-        if (kuotaPenuh(e)) break; // batas per model → coba model berikutnya (kuotanya terpisah)
+        if (kuotaPenuh(e)) { dinginkan(m, e); break; } // batas per model → coba model berikutnya (kuotanya terpisah)
         throw e;
       }
     }
@@ -149,7 +154,16 @@ async function chatGemini({ sistem, riwayat, teks, berkas, onTeks, berhenti, ala
   if (last && last.role === "user") last.parts.push(...parts); else contents.push({ role: "user", parts });
   const suka = localStorage.getItem(LS), urutBiasa = suka ? [suka, ...MODELS.filter(m => m !== suka)] : MODELS;
   // v6.4: pertanyaan umum (menulis, cara pakai, sapaan) → model teringan dulu tanpa alat database = jawaban mulai jauh lebih cepat
-  const urut = cepat ? [MODEL_RINGAN, ...urutBiasa.filter(m => m !== MODEL_RINGAN)] : urutBiasa;
+  const urutAwal = cepat ? [MODEL_RINGAN, ...urutBiasa.filter(m => m !== MODEL_RINGAN)] : urutBiasa;
+  // v6.6: lewati model yang baru kena batas; bila semua sedang dingin, tunggu yang paling cepat pulih (maks. 25 dtk) lalu coba sekali
+  const dg = bacaDingin(), kini = Date.now();
+  let urut = urutAwal.filter(m => !(dg[m] > kini));
+  if (!urut.length) {
+    const m0 = urutAwal.reduce((a, b) => (dg[a] <= dg[b] ? a : b)), tunggu = Math.ceil((dg[m0] - kini) / 1e3);
+    if (tunggu > 25) throw Object.assign(new Error(`Antrean AI pondok sedang penuh. Coba lagi sekitar ${tunggu} detik lagi.`), { batas: true });
+    for (let t = tunggu; t > 0; t--) { onTahap && onTahap(`Antrean AI penuh, mencoba lagi dalam ${t} detik…`); if (berhenti && berhenti()) return ""; await new Promise(z => setTimeout(z, 1000)); }
+    urut = [m0];
+  }
   let akhir = null;
   for (const m of urut) {
     const pk = cfgPikir(ai, m);
@@ -162,7 +176,7 @@ async function chatGemini({ sistem, riwayat, teks, berkas, onTeks, berhenti, ala
           const model = ai.getGenerativeModel(inst, { model: m, ...(sistem ? { systemInstruction: sistem } : {}), generationConfig: gc, tools: alat.deklarasi(ai) });
           const chat = model.startChat({ history: contents.slice(0, -1) });
           let kirim = contents[contents.length - 1].parts;
-          for (let putaran = 0; putaran < 5; putaran++) {
+          for (let putaran = 0; putaran < 4; putaran++) {
             const r = await chat.sendMessageStream(kirim);
             for await (const ch of r.stream) { if (berhenti && berhenti()) break; let d = ""; try { d = ch.text(); } catch (e) { } if (d) { out += d; onTeks && onTeks(out); } }
             if (berhenti && berhenti()) break;

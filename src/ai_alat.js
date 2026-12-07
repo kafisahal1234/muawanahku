@@ -350,10 +350,10 @@ export const TAHAP_ALAT = { cari_data: "Mencari di database…", peringkat: "Men
 // v6.4: hasil alat yang sangat panjang dipangkas (daftar maks. 60 → 30 baris) agar jawaban AI tidak lambat; AI diberi tahu jumlah aslinya
 function pangkas(o) {
   const ukur = x => { try { return JSON.stringify(x).length; } catch (e) { return 0; } };
-  if (ukur(o) <= 14000) return o;
+  if (ukur(o) <= 8000) return o; /* v6.6: lebih ringkas = hemat kuota token */
   const potong = (x, n) => Array.isArray(x) ? (x.length > n ? [...x.slice(0, n).map(y => potong(y, n)), { _catatan: `${x.length - n} baris lainnya tidak ditampilkan; persempit pertanyaan (kelas/halaqah/periode) bila perlu` }] : x.map(y => potong(y, n)))
     : x && typeof x === "object" ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, potong(v, n)])) : x;
-  let r = potong(o, 60); if (ukur(r) > 14000) r = potong(o, 30);
+  let r = potong(o, 40); if (ukur(r) > 8000) r = potong(o, 20);
   return r;
 }
 export async function jalankanAlat(nama, args) {

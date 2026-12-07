@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v6.6", tgl: "7 Desember 2026", penting: false,
+    staf: ["Asisten AI lebih hemat kuota: bila antrean AI penuh, aplikasi menunggu sebentar lalu mencoba lagi sendiri."],
+    wali: ["Asisten AI lebih hemat kuota dan mencoba lagi sendiri saat antrean penuh."] },
   { v: "v6.5", tgl: "7 Desember 2026", penting: true,
     staf: ["Ringkasan bulanan untuk wali: wali asrama membuka Asrama Saya → Ringkasan ke Wali, lalu ketuk Kirim untuk membuka WhatsApp wali dengan pesan ringkasan yang sudah tersusun.",
       "Jadwal Kunjungan: Kesantrian (Wadir Kesantrian, Mudir, Admin) menambah jadwal jenguk; wali melihatnya di Beranda dan diingatkan sehari sebelumnya.",
