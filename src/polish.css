@@ -3388,3 +3388,22 @@ html[data-tema=gelap] .tm-ajak-ic{background:#3A1A24;color:#FF7FA3}
 html[data-tema=gelap] .tm-masuk-kecil{background:#127A4A}
 .tm-tautan-ic{flex:none;align-self:center;overflow:hidden}.tm-tautan-ic svg{display:block;width:19px!important;height:19px!important;flex:none}
 @media (min-width:1024px) and (hover:hover) and (pointer:fine){.app.tamu .tm-nav{display:flex!important;left:50%;right:auto;width:440px;transform:translateX(-50%)}}
+
+/* ===== v6.18 Laporan galat (Admin) ===== */
+.gl{display:flex;flex-direction:column;gap:10px;padding-bottom:110px}
+.gl-info{display:flex;gap:8px;align-items:flex-start;margin:0 0 4px;padding:12px 14px;border-radius:14px;background:#EEF6F1;color:#2D4A3C;font-size:13px;line-height:1.5}.gl-info svg{flex:none;margin-top:2px;color:#0B5D3B}
+.gl-item{display:flex;gap:12px;align-items:flex-start;width:100%;padding:12px 14px;border:1px solid #E3ECE7;border-radius:16px;background:#fff;color:#14281E;text-align:left;cursor:pointer}
+.gl-item.baru{border-left:4px solid #D9534F}
+.gl-n{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:48px;height:48px;border-radius:12px;background:#FDECEC;color:#B3261E;font:800 17px/1 inherit}.gl-n small{font:600 10.5px/1.2 inherit;color:#B85A55}
+.gl-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.gl-t>b{font-size:14px;line-height:1.4;word-break:break-word}.gl-t>small{font-size:12.5px;color:#5B6F64}
+.gl-rinci{display:flex;flex-direction:column;gap:6px;margin-top:8px;padding-top:8px;border-top:1px dashed #DCE6E0;font-size:12.5px;color:#33493D;cursor:default}
+.gl-rinci>span{display:flex;gap:8px}.gl-rinci i{flex:none;width:44px;font-style:normal;color:#7A8C82}.gl-rinci code{font-size:11.5px;word-break:break-all}
+.gl-rinci details summary{cursor:pointer;color:#0B5D3B;font-weight:600}.gl-rinci pre{max-height:220px;overflow:auto;margin:6px 0 0;padding:8px;border-radius:8px;background:#F4F7F5;font-size:11px;white-space:pre-wrap;word-break:break-all}
+.gl-aksi{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}.gl-aksi .btn{margin:0}
+.gl-kosong{display:flex;flex-direction:column;align-items:center;gap:6px;padding:40px 16px;text-align:center}.gl-kosong span{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:#E3F3EA;color:#0B5D3B}.gl-kosong small{color:#5B6F64}
+html[data-tema=gelap] .gl-info{background:#17261E;color:#C9DAD0}html[data-tema=gelap] .gl-item{background:#1C2621;border-color:#2A3A31;color:#E6F2EB}
+html[data-tema=gelap] .gl-n{background:#3A1E1E;color:#FF9C95}html[data-tema=gelap] .gl-n small{color:#E08C86}html[data-tema=gelap] .gl-t>small,html[data-tema=gelap] .gl-rinci i,html[data-tema=gelap] .gl-kosong small{color:#9DB8A9}
+html[data-tema=gelap] .gl-rinci{color:#C9DAD0;border-color:#2A3A31}html[data-tema=gelap] .gl-rinci pre{background:#131C17}html[data-tema=gelap] .gl-kosong span{background:#163528;color:#7EE2B0}
+html[data-tema=gelap] .gl-item.baru{border-left-color:#D9534F}
+.gl-aksi .btn{flex:1;min-width:150px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+html[data-tema=gelap] .gl-rinci details summary{color:#7EE2B0}
