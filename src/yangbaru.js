@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v6.8", tgl: "7 Desember 2026", penting: false,
+    staf: ["Layar masuk lebih ringkas: kotak isian lebih kecil dengan ikon, tanpa keterangan panjang, dan sapaan bergantian."],
+    wali: ["Layar masuk lebih ringkas dan rapi."] },
   { v: "v6.7", tgl: "7 Desember 2026", penting: true,
     staf: ["Layar masuk baru: satu pintu untuk semua akun, berlatar foto pondok. Ustadz tetap memakai username & kata sandi.",
       "Wali santri kini masuk dengan NIS ananda + kata sandi (nama panggilan + tanggal lahir, contoh: fulan010112). Kode akses lama tetap bisa dipakai.",

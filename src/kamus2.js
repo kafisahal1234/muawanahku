@@ -7338,5 +7338,11 @@ export const KAMUS2 = {
 "Masuk dengan kode akses": ["Sign in with access code", "الدخول برمز الوصول"],
 "Kata sandi tidak perlu diisi": ["No password needed", "لا حاجة لكلمة المرور"],
 "Kata sandi: nama panggilan + tanggal lahir": ["Password: nickname + date of birth", "كلمة المرور: اسم الشهرة + تاريخ الميلاد"],
-"Cara masuk aplikasi": ["How to sign in", "طريقة الدخول"]
+"Cara masuk aplikasi": ["How to sign in", "طريقة الدخول"],
+"Panggilan + tgl lahir": ["Nickname + birth date", "اسم الشهرة + تاريخ الميلاد"],
+"Tidak perlu diisi": ["Not needed", "غير مطلوب"],
+"Wali santri": ["Parent", "ولي الأمر"],
+"Ahlan wa sahlan": ["Ahlan wa sahlan", ""],
+"Selamat datang": ["Welcome", "مرحبًا"],
+"NIS atau kata sandi salah.": ["Wrong student ID or password.", "رقم الطالب أو كلمة المرور خاطئة."]
 };

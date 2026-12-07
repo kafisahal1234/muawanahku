@@ -71,7 +71,8 @@ function LupaSandi({ awal, onClose }) {
 // Wali/santri: kata sandi = nama panggilan + tanggal lahir (DDMMYY). Kode akses lama tanpa kata sandi tetap diterima.
 // Tampilan: foto gedung pondok + cahaya pagi + burung terbang (tanpa ornamen berputar), layar terkunci (tidak bisa digeser).
 const LOCK = { fails: 0, until: 0 };
-const BURUNG = [[0, 18, 1], [5, 30, .8], [9, 12, .65]]; // [jeda dtk, posisi atas %, skala]
+const BURUNG = [[0, 16, 1, 26], [3.5, 26, .8, 30], [7, 11, .65, 34], [12, 21, .9, 28], [15.5, 31, .7, 32]]; // [jeda dtk, posisi atas %, skala, lama terbang dtk]
+const SAPA = ["Assalamu'alaikum", "Ahlan wa sahlan", "Selamat datang"];
 const jenisMasuk = (u, p) => { const x = u.trim(); if (!x) return ""; if (/^\d+$/.test(x)) return "nis"; if (!p && /[a-z]\d{6}/i.test(x)) return "kode"; return "staf"; };
 export function Login() {
   useApp();
@@ -92,20 +93,19 @@ export function Login() {
     if (r.err) return gagal(r.err); selesai(r);
   };
   const walis = L.santriList().filter(s => s.nama.toLowerCase().includes(q.toLowerCase()) || String(s.wali || L.kodeAkses(s) || "").includes(q.toLowerCase())).slice(0, 40);
-  const chip = jenis === "nis" ? ["users", "Masuk sebagai wali santri", "Kata sandi: nama panggilan + tanggal lahir"] : jenis === "kode" ? ["lock", "Masuk dengan kode akses", "Kata sandi tidak perlu diisi"] : jenis === "staf" ? ["user", "Masuk sebagai ustadz / staf", ""] : null;
   return html`<div class=${"login lg3" + (ketik ? " ketik" : "")}>
     <div class="l3-hero" aria-hidden="true">
       <img class="l3-foto" src=${HERO_GEDUNG} alt="" />
       <i class="l3-pagi"></i><i class="l3-tirai"></i>
-      ${BURUNG.map(([d, y, k], i) => html`<svg class="l3-burung" key=${i} viewBox="0 0 40 16" style=${`--d:${d}s;--y:${y}%;--k:${k}`}><path d="M1 9 Q 10 1 20 9 Q 30 1 39 9" /></svg>`)}
+      ${BURUNG.map(([d, y, k], i) => html`<svg class="l3-burung" key=${i} viewBox="0 0 40 16" style=${`--d:${d}s;--y:${y}%;--k:${k};--t:${BURUNG[i][3]}s`}><path d="M1 9 Q 10 1 20 9 Q 30 1 39 9" /></svg>`)}
     </div>
-    <div class="l3-merek"><${Logo} s=${84} /><h1 class="sr-only">MuawanahQu</h1><p><b>Pondok Tahfidz Modern</b>Kampung Qur'an Al Muawanah</p></div>
+    <div class="l3-merek"><${Logo} s=${84} /><h1 class="sr-only">MuawanahQu</h1>
+      <p class="l3-sapa" aria-hidden="true">${SAPA.map((t, i) => html`<span key=${i} style=${`--i:${i}`}>${t}</span>`)}</p>
+      <p class="l3-nama">Kampung Qur'an Al Muawanah</p></div>
     <form class=${"l3-form" + (goyang ? (goyang % 2 ? " goyang1" : " goyang2") : "")} onSubmit=${e => { e.preventDefault(); masuk(); }} onFocusIn=${() => setKetik(true)} onFocusOut=${e => { if (!e.currentTarget.contains(e.relatedTarget)) setKetik(false); }}>
-      <h2>Assalamu'alaikum</h2>
-      <p class="l3-sub">Ustadz memakai username, wali santri memakai NIS ananda.</p>
-      <${Field} label="Username atau NIS"><input class="in" autocomplete="username" autocapitalize="none" spellcheck="false" value=${u} placeholder="username / NIS" onInput=${e => { setU(e.target.value); setErr(""); }} /></${Field}>
-      <div class="l3-chip-wrap">${chip ? html`<span class=${"l3-chip " + jenis} key=${jenis}><${Icon} n=${chip[0]} s=${15} /><b>${chip[1]}</b>${chip[2] ? html`<small>${chip[2]}</small>` : null}</span>` : null}</div>
-      <${Field} label="Kata sandi"><${PassInput} value=${p} placeholder=${jenis === "nis" ? "panggilan + tgl lahir, mis. fulan010112" : "kata sandi"} onInput=${e => { setP(e.target.value); setErr(""); }} /></${Field}>
+      <label class="l3-isi"><${Icon} n="user" s=${19} /><input class="in" aria-label="Username atau NIS" autocomplete="username" autocapitalize="none" spellcheck="false" value=${u} placeholder="Username atau NIS" onInput=${e => { setU(e.target.value); setErr(""); }} />
+        ${jenis === "nis" || jenis === "kode" ? html`<em class="l3-tanda" key=${jenis}>Wali santri</em>` : jenis === "staf" ? html`<em class="l3-tanda staf" key=${jenis}>Ustadz</em>` : null}</label>
+      <div class="l3-isi sandi"><${Icon} n="lock" s=${19} /><${PassInput} value=${p} placeholder=${jenis === "nis" ? "Panggilan + tgl lahir" : jenis === "kode" ? "Tidak perlu diisi" : "Kata sandi"} onInput=${e => { setP(e.target.value); setErr(""); }} /></div>
       ${err ? html`<div class="note red"><${Icon} n="alert" s=${18} />${err}</div>` : null}
       <button type="submit" class="l3-masuk" disabled=${busy}><span>${busy ? "Memeriksa…" : "Masuk"}</span>${busy ? html`<i class="l3-putar"></i>` : html`<${Icon} n="right" s=${20} w=${2.4} />`}</button>
       <div class="l3-bawah"><button type="button" class="link" onClick=${() => setLupa(true)}>Lupa kata sandi?</button>
