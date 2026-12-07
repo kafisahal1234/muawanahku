@@ -19,12 +19,12 @@ ok "Firestore di $LOK → lokasi fungsi $WIL"
 judul "2. Menyalakan layanan Google Cloud yang dibutuhkan"
 gcloud services enable cloudfunctions.googleapis.com run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com \
   cloudscheduler.googleapis.com eventarc.googleapis.com pubsub.googleapis.com firebasestorage.googleapis.com \
-  cloudbilling.googleapis.com billingbudgets.googleapis.com firebaserules.googleapis.com -q && ok "layanan aktif"
+  cloudbilling.googleapis.com billingbudgets.googleapis.com firebaserules.googleapis.com firebaseextensions.googleapis.com -q && ok "layanan aktif"
 
 judul "3. Izin akun layanan (deploy dari GitHub tanpa kunci + menjalankan fungsi)"
 for R in roles/cloudfunctions.admin roles/run.admin roles/iam.serviceAccountUser roles/artifactregistry.admin roles/cloudscheduler.admin \
          roles/eventarc.admin roles/eventarc.eventReceiver roles/run.invoker roles/pubsub.admin roles/cloudbuild.builds.editor \
-         roles/firebaserules.admin roles/storage.objectAdmin roles/serviceusage.serviceUsageConsumer roles/firebasestorage.admin; do
+         roles/firebaserules.admin roles/storage.objectAdmin roles/serviceusage.serviceUsageConsumer roles/firebasestorage.admin roles/firebaseextensions.viewer roles/serviceusage.serviceUsageAdmin; do
   gcloud projects add-iam-policy-binding "$P" --member="serviceAccount:$SA" --role="$R" --condition=None -q >/dev/null && ok "$R"
 done
 # agen layanan Google (biasanya diatur otomatis; dipasang di sini karena kebijakan organisasi bisa mematikan pemberian otomatis)
