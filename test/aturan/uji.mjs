@@ -152,6 +152,18 @@ await cek("wali tulis kabar publik ditolak", assertFails(setDoc(doc(wl, "mk_publ
 await cek("tamu baca indeks publik ditolak", assertFails(getDoc(doc(anon, "mk_publikIndeks/indeks"))));
 await cek("staf tulis indeks publik", assertSucceeds(setDoc(doc(st9, "mk_publikIndeks/indeks"), { h: {}, f: {}, ts: 1 })));
 await cek("staf hapus kabar publik", assertSucceeds(deleteDoc(doc(st9, "mk_publik/tasmi-r1"))));
+// v6.18 laporan galat
+const GL = { pesan: "Cannot read properties of null", lokasi: "app.js:1:2", stack: "x", layar: "tab:home", versi: "v6.18", jenis: "tamu", akun: "", hp: "iOS 18 · Safari", n: 1, ts: 1 };
+await cek("tamu kirim galat", assertSucceeds(setDoc(doc(anon, "mk_galat/abc_hp1"), GL)));
+await cek("tamu perbarui hitungan galat", assertSucceeds(setDoc(doc(anon, "mk_galat/abc_hp1"), { ...GL, n: 2 })));
+await cek("galat kolom asing ditolak", assertFails(setDoc(doc(anon, "mk_galat/abc_hp2"), { ...GL, nis: "1" })));
+await cek("galat pesan terlalu panjang ditolak", assertFails(setDoc(doc(anon, "mk_galat/abc_hp3"), { ...GL, pesan: "x".repeat(301) })));
+await cek("tanpa login kirim galat ditolak", assertFails(setDoc(doc(env.unauthenticatedContext().firestore(), "mk_galat/abc_hp4"), GL)));
+await cek("tamu baca galat ditolak", assertFails(getDoc(doc(anon, "mk_galat/abc_hp1"))));
+await cek("ustadz baca galat ditolak", assertFails(getDoc(doc(st9, "mk_galat/abc_hp1"))));
+await cek("admin baca galat", assertSucceeds(getDocs(collection(ad, "mk_galat"))));
+await cek("ustadz hapus galat ditolak", assertFails(deleteDoc(doc(st9, "mk_galat/abc_hp1"))));
+await cek("admin hapus galat", assertSucceeds(deleteDoc(doc(ad, "mk_galat/abc_hp1"))));
 // v5.48 sorotan story
 await cek("admin buat sorotan", assertSucceeds(setDoc(doc(ad, "mk_sorotan/so1"), { foto: "data:image/jpeg;base64,AAAA", teks: "", judul: "Kegiatan", oleh: "admin", ts: 1 })));
 await cek("ustadz buat sorotan ditolak", assertFails(setDoc(doc(st9, "mk_sorotan/so2"), { foto: "data:image/jpeg;base64,AAAA", teks: "", judul: "Kegiatan", oleh: "kaafi", ts: 1 })));
