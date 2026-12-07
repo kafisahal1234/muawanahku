@@ -9,6 +9,13 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v6.14", tgl: "7 Desember 2026", penting: true,
+    staf: ["Murottal bisa diunduh untuk offline: Al-Qur'an → Pengaturan → Unduh suara. Pilih qori, lalu unduh semua atau per juz. Setelah tersimpan, murottal bisa didengar tanpa internet dan lanjut ke surah berikutnya walau HP terkunci.",
+      "Murottal tetap berbunyi saat kembali ke Beranda, membuka menu lain, atau berpindah ke aplikasi lain. Di luar layar Al-Qur'an ada pemutar kecil untuk jeda, lanjut, atau kembali ke ayat yang dibaca.",
+      "Dzikir & Doa ditata ulang: tab Wirid · Doa · Hadits, kotak cari, kartu bernomor. Ketuk kategori doa → daftar doa → satu doa dengan tombol Sebelumnya / Berikutnya."],
+    wali: ["Murottal bisa diunduh untuk offline: Al-Qur'an → Pengaturan → Unduh suara. Setelah tersimpan, bisa didengar tanpa internet dan lanjut ke surah berikutnya walau HP terkunci.",
+      "Murottal tetap berbunyi saat kembali ke Beranda atau membuka aplikasi lain, dengan pemutar kecil untuk jeda atau lanjut.",
+      "Dzikir & Doa lebih rapi: tab Wirid · Doa · Hadits, kotak cari, dan doa bisa dibaca satu per satu."] },
   { v: "v6.13", tgl: "7 Desember 2026", penting: true,
     staf: ["Dzikir & Doa: ada Kumpulan Doa 16 kategori (keseharian, rezeki, tolak bala, kesehatan, perjalanan, ilmu, sholat, haji, dan lainnya) serta Hadits Arba'in Nawawi 42 hadits lengkap dengan terjemah.",
       "Murottal Al-Qur'an tetap berbunyi walau HP dikunci atau layar mati, sampai surah selesai."],
