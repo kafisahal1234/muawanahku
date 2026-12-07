@@ -7,6 +7,7 @@ import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { html, nav, useApp, Icon, Sheet, Kerangka } from "./ui.js";
 import { toast } from "./store.js";
 import { SURAH, JUZ } from "./quran_meta.js";
+import { BarMurottal, PilihQori, useMurottal, putar, bukaBar, berhenti, masukLayarQuran, qoriKini, status as statusMurottal } from "./murottal.js";
 
 // ---------- data ----------
 let _data = null, _janji = null, _terj = null, _janjiT = null;
@@ -66,6 +67,7 @@ function buka(s, a = 1, setTanya) {
 // ---------- tema khusus Al-Qur'an (v5.28): "terang" / "gelap" / kosong = ikut aplikasi ----------
 function useTemaQuran() {
   const t = baca().tema;
+  useEffect(() => masukLayarQuran(), []); // v6.12: suara qori berhenti sendiri bila semua layar Al-Qur'an ditutup
   // v5.48: ukuran huruf aplikasi (zoom) tidak berlaku di mushaf — mushaf punya pengatur ukuran sendiri (aA)
   useEffect(() => { const r = document.documentElement, z = r.style.zoom; if (!z) return; r.style.zoom = ""; return () => { r.style.zoom = z; }; }, []);
   useEffect(() => {
@@ -192,7 +194,7 @@ const setUkuran = () => document.documentElement.style.setProperty("--qr-uk", (b
 // Pengaturan Al-Qur'an (seperti NU Online): tampilan bawaan, penanda otomatis, terjemah, ukuran huruf, hapus riwayat
 export function QuranAtur() {
   useApp(); useTemaQuran(); pasangHuruf(); useSegar();
-  const d = baca(), uk = d.ukuran || 28;
+  const d = baca(), uk = d.ukuran || 28, [qori, setQori] = useState(false);
   const set = o => { tulis(o); window.dispatchEvent(new Event("mq-quran")); if (o.ukuran) { document.documentElement.style.setProperty("--qr-uk", o.ukuran + "px"); dispatchEvent(new Event("mq-quran-uk")); } };
   const Tog = ({ on, onClick, label }) => html`<button type="button" role="switch" aria-checked=${on} aria-label=${label} class=${"qr-tog" + (on ? " on" : "")} onClick=${onClick}><i></i></button>`;
   return html`<div class="qr">
@@ -202,6 +204,9 @@ export function QuranAtur() {
       <div class="qr-atur-r"><span>Warna layar Al-Qur'an<small>Tidak mengubah tema aplikasi di luar Al-Qur'an</small></span><select value=${d.tema || ""} onChange=${e => set({ tema: e.target.value || null })}><option value="">Ikuti aplikasi</option><option value="terang">Terang</option><option value="gelap">Gelap</option></select></div>
       <div class="qr-atur-r"><span>Tampilan saat membuka surah</span><select value=${d.mode || ""} onChange=${e => set({ mode: e.target.value || null })}><option value="">Selalu tanya</option><option value="halaman">Per Halaman</option><option value="ayat">Baris Per Ayat</option></select></div>
       <div class="qr-atur-r"><span>Terjemah Kemenag di tampilan per ayat</span><${Tog} label="Terjemah" on=${d.terjemah !== false} onClick=${() => set({ terjemah: d.terjemah === false })} /></div>
+      <h4>Murottal (suara qori)</h4>
+      <div class="qr-atur-r"><span>Suara qori<small>${qoriKini().nama}</small></span><button type="button" class="qr-b2 kecil" onClick=${() => setQori(true)}>Ganti</button></div>
+      <div class="qr-atur-r"><span>Pemutar di bawah layar baca<small>Tombol Putar surah saat membaca</small></span><${Tog} label="Pemutar murottal" on=${d.pemutar !== false} onClick=${() => set({ pemutar: d.pemutar === false })} /></div>
       <h4>Tampilan Per Halaman</h4>
       <div class="qr-atur-r kolom"><${PilihUkuran} perHal=${true} /></div>
       <h4>Tampilan Per Ayat</h4>
@@ -210,8 +215,9 @@ export function QuranAtur() {
       <div class="qr-atur-r"><span>Penanda otomatis<small>Simpan posisi terakhir setiap kali membaca</small></span><${Tog} label="Penanda otomatis" on=${d.otomatis !== false} onClick=${() => set({ otomatis: d.otomatis === false })} /></div>
       <div class="qr-atur-r"><span>Riwayat membaca<small>${(d.riwayat || []).length} catatan tersimpan di HP ini</small></span><button type="button" class="qr-b2 kecil" onClick=${() => { set({ riwayat: [], akhir: null }); toast("Riwayat membaca dihapus"); }}>Hapus</button></div>
       <h4>Tentang mushaf</h4>
+      <p class="qr-atur-p">Murottal per ayat: everyayah.com (Mishary Rasyid Alafasy, Sa'ad Al-Ghamidi, Mahmoud Khalil Al-Husary), diputar langsung dari internet.</p>
       <p class="qr-atur-p">Teks: Mushaf Al-Qur'an Standar Indonesia (Kemenag RI, 604 halaman). Susunan 15 baris per halaman mengikuti mushaf pojok 604 halaman (data letak baris: quran-madina-html, lisensi Waqf GPL). Huruf: LPMQ Isep Misbah (Lajnah Pentashihan Mushaf Al-Qur'an). Terjemah: Kementerian Agama RI.</p>
-    </div></div>`;
+    </div><${PilihQori} open=${qori} onClose=${() => setQori(false)} /></div>`;
 }
 // lembar aksi ayat (ketuk ayat)
 function AksiAyat({ x, onClose, terjemahkan }) {
@@ -219,6 +225,7 @@ function AksiAyat({ x, onClose, terjemahkan }) {
   const [s, a] = x, teks = _data.a[s - 1][a - 1], simpan = adaSimpan(s, a);
   const salin = async () => { try { await navigator.clipboard.writeText(`${teks}\n\n${_terj ? _terj[s - 1][a - 1] + "\n" : ""}(QS. ${nama(s)}: ${a})`); toast("Ayat disalin"); } catch (e) { toast("Tidak bisa menyalin", "err"); } onClose(); };
   return html`<${Sheet} open=${true} title=${`QS. ${nama(s)}: ${a}`} onClose=${onClose}><div class="qr-aksi">
+    <button type="button" onClick=${() => { bukaBar(); putar(s, a); onClose(); }}><${Icon} n="mic" s=${22} />Putar murottal dari ayat ini</button>
     <button type="button" onClick=${() => { togSimpan(s, a); onClose(); }}><${Icon} n="bookmark2" s=${22} />${simpan ? "Hapus dari tersimpan" : "Simpan ayat"}</button>
     <button type="button" onClick=${() => { catatBaca(s, a, true); toast("Ditandai sebagai terakhir dibaca"); onClose(); }}><${Icon} n="check" s=${22} />Tandai terakhir dibaca</button>
     <button type="button" onClick=${salin}><${Icon} n="file" s=${22} />Salin ayat</button>
@@ -281,13 +288,21 @@ const hurufSiap = () => { try { return !document.fonts || document.fonts.check('
 // bukan dengan jarak antarkata yang bolong. Hanya tampilan (teks asli disimpan di data-asli & dikembalikan sebelum mengukur ulang).
 const TATWIL = "\u0640", HARAKAT = /[\u064B-\u065F\u0670\u06D6-\u06ED]/;
 const SAMBUNG = new Set("بتثجحخسشصضطظعغفقكلمنهيئىـ".split("")), ALIF = new Set("اأإآٱ".split(""));
-function titikKasyidah(t) { // posisi sisip: setelah huruf penyambung (+harakatnya), sebelum huruf berikutnya (bukan lam-alif)
-  const out = []; let i = 0; const ch = [...t];
-  for (let k = 0; k < ch.length; k++) { if (HARAKAT.test(ch[k]) || !SAMBUNG.has(ch[k])) continue;
+// v6.12 seperti NU Online/mushaf cetak: tarikan hanya di tempat yang lazim dalam khat — setelah س ش ص ض (nilai 5),
+// setelah ك (4), sebelum huruf akhir ا ل ك د ه ة ط (3) — dan cadangan di sambungan lain (1). Hasil: [{j, n}] (j = indeks sisip).
+const SIN = new Set("سشصض".split("")), AKHIR_TARIK = new Set("الكدهةطأإآ".split(""));
+function titikKasyidah(t) {
+  const out = [], ch = [...t], hurufIdx = [];
+  for (let k = 0; k < ch.length; k++) if (/[\u0620-\u064A\u0671-\u06D3\u0640]/.test(ch[k])) hurufIdx.push(k);
+  for (let h = 0; h < hurufIdx.length - 1; h++) {
+    const k = hurufIdx[h], c = ch[k]; if (!SAMBUNG.has(c)) continue;
     let j = k + 1; while (j < ch.length && HARAKAT.test(ch[j])) j++;
-    if (j >= ch.length || HARAKAT.test(ch[j]) || /\s/.test(ch[j]) || !/[\u0620-\u064A\u0671-\u06D3]/.test(ch[j])) continue;
-    if (ch[k] === "ل" && ALIF.has(ch[j])) continue;
-    out.push(j); }
+    if (j >= ch.length || /\s/.test(ch[j]) || !/[\u0620-\u064A\u0671-\u06D3]/.test(ch[j])) continue;
+    if (c === "ل" && ALIF.has(ch[j])) continue;
+    const akhir = hurufIdx[h + 1] === j && h + 1 === hurufIdx.length - 1;
+    const n = SIN.has(c) ? 5 : c === "ك" ? 4 : akhir && AKHIR_TARIK.has(ch[j]) ? 3 : h === 0 ? 0 : 1;
+    if (n) out.push({ j, n });
+  }
   return out;
 }
 function kembalikanKasyidah(el) { el.querySelectorAll(".qr-k[data-asli]").forEach(k => { k.textContent = k.dataset.asli; delete k.dataset.asli; }); }
@@ -305,18 +320,24 @@ function ratakanSemua(el, bs) {
   const rencana = bs.map(b => {
     const ks = [...b.querySelectorAll(".qr-k")]; if (ks.length < 2) return null;
     const fs = parseFloat(getComputedStyle(b).fontSize), W = b.clientWidth, anak = [...b.children];
-    const isi = anak.reduce((x, c) => x + c.getBoundingClientRect().width, 0), longgar = W - isi - (anak.length - 1) * fs * .3;
-    if (longgar < fs * .35) return null;
+    const isi = anak.reduce((x, c) => x + c.getBoundingClientRect().width, 0), longgar = W - isi - (anak.length - 1) * fs * .5;
+    if (longgar < fs * .45) return null;
     let sisa = Math.floor(longgar * .85 / (tw20 * fs / 20)); if (sisa <= 0) return null;
-    // kata terpanjang lebih dulu, maks. 3 tatwil per kata, disebar bergiliran; lafaz Allah (الله / لله) tidak dipanjangkan
-    const cal = ks.map(k => ({ k, t: k.textContent, p: titikKasyidah(k.textContent), n: 0 })).filter(c => c.p.length && !/لله/.test(c.t.replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g, ""))).sort((a, b2) => b2.t.length - a.t.length);
+    // v6.12: sisa ruang dibagi dulu ke jarak antarkata (≤ .5 huruf), baru sisanya jadi tarikan di sesedikit mungkin kata (tempat terbaik,
+    // kata terpanjang), maks. 4 tatwil per kata → satu tarikan panjang yang wajar seperti mushaf cetak, bukan banyak tarikan kecil.
+    const cal = ks.map(k => { const t = k.textContent, ps = titikKasyidah(t); if (!ps.length || /لله/.test(t.replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g, ""))) return null;
+      const terbaik = ps.reduce((x, y) => (y.n > x.n || (y.n === x.n && y.j > x.j) ? y : x)); return { k, t, pos: terbaik.j, nilai: terbaik.n, n: 0 }; })
+      .filter(Boolean).sort((a, b2) => b2.nilai - a.nilai || b2.t.length - a.t.length);
     if (!cal.length) return null;
-    for (let putar = 0; putar < 3 && sisa > 0; putar++) for (const c of cal) { if (sisa <= 0) break; c.n++; sisa--; }
-    return cal;
+    // tempat terbaik dulu (maks. 4 tatwil per kata, tempat cadangan maks. 2); kata berikutnya dipakai hanya bila baris masih longgar
+    const daftar = [];
+    for (const c of cal) { if (sisa <= 0) break; const m = Math.min(c.nilai >= 3 ? 4 : 2, sisa); c.n = m; sisa -= m; daftar.push(c); }
+    for (const c of daftar) { if (sisa <= 0) break; const m = Math.min((c.nilai >= 3 ? 7 : 3) - c.n, sisa); c.n += m; sisa -= m; } // baris pendek & sangat longgar
+    return daftar;
   });
   // 2) tulis
-  rencana.forEach(cal => cal && cal.forEach(c => { if (!c.n) return; const ch = [...c.t], pos = c.p[c.p.length - 1]; // sambungan terakhir dalam kata
-    c.k.dataset.asli = c.t; ch.splice(pos, 0, TATWIL.repeat(c.n)); c.k.textContent = ch.join(""); }));
+  rencana.forEach(cal => cal && cal.forEach(c => { if (!c.n) return; const ch = [...c.t];
+    c.k.dataset.asli = c.t; ch.splice(c.pos, 0, TATWIL.repeat(c.n)); c.k.textContent = ch.join(""); }));
   // 3) periksa: jangan sampai luber
   const luber = bs.filter((b, i) => rencana[i] && b.scrollWidth > b.clientWidth + 1); luber.forEach(kembalikanKasyidah);
 }
@@ -331,7 +352,7 @@ function Halaman15({ p, onAyat, aktif }) {
     let lebar = _lebar.get(p);
     const pas = paksa => {
       if (batal || !el.isConnected) return;
-      const isi = el.firstElementChild, W = isi.clientWidth - 2, H = isi.clientHeight; if (W <= 0 || H <= 0) return;
+      const isi = el.firstElementChild, W = isi.clientWidth - 2, H = isi.clientHeight - 22; if (W <= 0 || H <= 0) return; // 22 = nomor halaman (di dalam blok, tepat di bawah baris terakhir)
       const k = W + "x" + H; if (k === uk && !paksa) return; uk = k;
       // v5.63: tata letak halaman yang pernah dihitung disimpan → saat digeser kembali / tampil lagi langsung jadi tanpa mengukur ulang
       const kc = p + "|" + k + "|" + (baca().ukuran || 28), c = !paksa && _tata.get(kc); if (c) { terapkanTata(el, c); return; }
@@ -345,6 +366,8 @@ function Halaman15({ p, onAyat, aktif }) {
       const sk = bs.map((b, i) => W / (lebar[i] * f / 20)), urutSk = sk.filter((x, i) => !tutup[i] || x < 1).sort((x, y) => x - y);
       const fMaksV = tinggi / 1.55, S = Math.min(urutSk.length > 1 ? Math.min(urutSk[1], urutSk[0] * 1.06) : (urutSk[0] || 1), 1), fh = f * S;
       el.style.setProperty("--qr-fs", fh.toFixed(2) + "px");
+      // v6.12 seperti NU Online: jarak baris ±2,3× ukuran huruf (dulu seluruh tinggi layar dibagi 15 → renggang), blok di tengah
+      if (!tengah) el.style.setProperty("--qr-lh", Math.min(tinggi, fh * 2.3).toFixed(2) + "px");
       bs.forEach((b, i) => { b.classList.toggle("pendek", tutup[i]); // baris longgar boleh sedikit membesar (≤5%, tak terlihat beda) agar jarak antarkata tidak bolong
         const si = sk[i] < S ? sk[i] : tutup[i] ? S : Math.min(sk[i], S * 1.02, fMaksV / f); b.style.fontSize = Math.abs(si - S) > .002 ? (f * si).toFixed(2) + "px" : ""; });
       kembalikanKasyidah(el); ratakanSemua(el, bs.filter((b, i) => !tutup[i]));
@@ -363,8 +386,8 @@ function Halaman15({ p, onAyat, aktif }) {
     <div class="qr-15-isi">${B.map((l, i) => l[0] === "s" ? html`<div class="qr-br kepala" key=${i}><div class="qr-banner" dir="ltr"><span>${SURAH[l[1] - 1][4]}</span><b>${"سُورَةُ " + SURAH[l[1] - 1][1]}</b><span>${SURAH[l[1] - 1][3]} Ayat</span></div></div>`
       : l[0] === "b" ? html`<div class="qr-br basmalah" key=${i}>${BASMALAH}</div>`
       : html`<div class=${"qr-br teks" + (tutupSurah(B, i) ? " tutup" : "")} key=${i}>${l.map(([s, a, g0, g1]) => { const g = kelompok(s, a), on = () => onAyat([s, a]);
-          return [g.slice(g0, g1).map((w, j) => html`<span class="qr-k" key=${s + ":" + a + ":" + (g0 + j)} onClick=${on}>${w}</span>`), g1 >= g.length ? html`<${AkhirAyat} n=${a} />` : null]; })}</div>`)}</div>
-    <p class="qr-nohal15">${p}</p></div>`;
+          return [g.slice(g0, g1).map((w, j) => html`<span class="qr-k" data-sa=${s + ":" + a} key=${s + ":" + a + ":" + (g0 + j)} onClick=${on}>${w}</span>`), g1 >= g.length ? html`<${AkhirAyat} n=${a} />` : null]; })}</div>`)}
+    <p class="qr-nohal15">${p}</p></div></div>`;
 }
 function IsiHalaman({ p, onAyat }) {
   const l = _data.hal[p], blok = [];
@@ -377,10 +400,16 @@ function IsiHalaman({ p, onAyat }) {
       blok.push(html`<div class="qr-banner" dir="ltr"><span>${SURAH[s - 1][4]}</span><b>${"سُورَةُ " + SURAH[s - 1][1]}</b><span>${SURAH[s - 1][3]} Ayat</span></div>`);
       if (s !== 1 && s !== 9) blok.push(html`<p class="qr-basmalah">${BASMALAH}</p>`);
     }
-    isi.push(html`<span class="qr-ay" onClick=${() => onAyat([s, a])}>${_data.a[s - 1][a - 1]} </span>`, html`<${AkhirAyat} n=${a} /> `); akhir = [s, a];
+    isi.push(html`<span class="qr-ay" data-sa=${s + ":" + a} onClick=${() => onAyat([s, a])}>${_data.a[s - 1][a - 1]} </span>`, html`<${AkhirAyat} n=${a} /> `); akhir = [s, a];
   });
   tutup();
   return html`${blok}<p class="qr-nohal"><span>${angkaArab(p)}</span></p>`;
+}
+// v6.12: saat murottal berjalan, halaman mushaf ikut berpindah ke ayat yang sedang dibaca
+function IkutiMurottal({ hal, keHal }) {
+  const m = useMurottal();
+  useEffect(() => { if (!m.s || !(m.main || m.muat)) return; const h = halDari(m.s, m.a); if (h !== hal) keHal(h); }, [m.s, m.a]);
+  return null;
 }
 export function QuranHalaman({ s = 1, a = 1, p: pAwal }) {
   useApp(); useSegar(); useTemaQuran(); pasangHuruf(); setUkuran();
@@ -395,6 +424,8 @@ export function QuranHalaman({ s = 1, a = 1, p: pAwal }) {
   const onScroll = e => { const el = e.currentTarget; clearTimeout(tGeser.current); tGeser.current = setTimeout(() => { const n = Math.round(Math.abs(el.scrollLeft) / el.clientWidth) + 1; if (n !== hal && n >= 1 && n <= 604) setP(n); }, 70); };
   const keHal = n => { const el = rel.current; setP(n); if (el) el.scrollTo({ left: -(n - 1) * el.clientWidth, behavior: "instant" }); };
   const x0 = siap ? _data.hal[hal][0] : [s, a];
+  // pindah halaman saat murottal diam & ayatnya tidak di halaman ini → bar mengikuti halaman yang dibuka
+  useEffect(() => { const m = statusMurottal(); if (siap && m.s && !m.main && !m.muat && halDari(m.s, m.a) !== hal) berhenti(); }, [hal, siap]);
   return html`<div class="qr qr-baca qr-mode-hal">
     <header class="qr-top qr-top-b"><button type="button" class="qr-ib" aria-label="Kembali" onClick=${() => nav.back()}><${Icon} n="left" s=${24} /></button>
       <button type="button" class="qr-pos" onClick=${() => setPergi(true)}><small>Halaman ${hal}, Juz ${juzDari(...x0)}</small><b>${nama(x0[0])}</b><${Icon} n="down" s=${16} /></button>
@@ -406,6 +437,7 @@ export function QuranHalaman({ s = 1, a = 1, p: pAwal }) {
       <div class="qr-pager" dir="rtl" ref=${rel} onScroll=${onScroll}>
         ${Array.from({ length: 604 }, (_, i) => i + 1).map(n => html`<section class="qr-hal" key=${n} aria-label=${"Halaman " + n}>${Math.abs(n - hal) <= 2 ? html`<${Halaman} key=${modeHal()} p=${n} aktif=${n === hal} onAyat=${setAksi} />` : null}</section>`)}
       </div>`}
+    ${siap ? html`<${IkutiMurottal} hal=${hal} keHal=${keHal} /><${BarMurottal} mulai=${hal === halDari(s, a) ? [s, a] : x0} />` : null}
     <${PergiKe} open=${pergi} onClose=${() => setPergi(false)} onPergi=${(s2, a2, h2) => keHal(h2 || halDari(s2, a2))} />
     <${UkuranHuruf} perHal=${true} open=${uk} onClose=${() => setUk(false)} />
     <${AksiAyat} x=${aksi} onClose=${() => setAksi(null)} terjemahkan=${true} />
@@ -413,6 +445,13 @@ export function QuranHalaman({ s = 1, a = 1, p: pAwal }) {
 }
 
 // ---------- baca per ayat (+ terjemah) ----------
+// v6.12: ikuti murottal — gulir ke ayat yang sedang dibaca; lanjut ke surah berikutnya → buka surah itu
+function IkutiAyat({ s }) {
+  const m = useMurottal();
+  useEffect(() => { if (!m.s || !(m.main || m.muat)) return; if (m.s !== s) { nav.replace("quranAyat", { s: m.s, a: m.a }); return; }
+    const el = document.getElementById(`qa-${m.s}-${m.a}`); if (el) el.scrollIntoView({ block: "center", behavior: "smooth" }); }, [m.s, m.a]);
+  return null;
+}
 export function QuranAyat({ s = 1, a = 1 }) {
   useApp(); useSegar(); useTemaQuran(); pasangHuruf(); setUkuran();
   const { siap, err } = useQuran(true);
@@ -425,9 +464,10 @@ export function QuranAyat({ s = 1, a = 1 }) {
     document.querySelectorAll(".qr-ayat").forEach(el => o.observe(el)); return () => o.disconnect();
   }, [siap, s]);
   const [n, ar, arti, jml, jenis] = SURAH[s - 1];
-  return html`<div class="qr qr-baca">
+  useEffect(() => { const m = statusMurottal(); if (m.s && !m.main && !m.muat && m.s !== s) berhenti(); }, [s]);
+  return html`<div class="qr qr-baca qr-mode-ayat">
     <header class="qr-top qr-top-b"><button type="button" class="qr-ib" aria-label="Kembali" onClick=${() => nav.back()}><${Icon} n="left" s=${24} /></button>
-      <button type="button" class="qr-pos" onClick=${() => setPergi(true)}><small>Juz ${juzDari(s, cur)}${siap ? `, Halaman ${halDari(s, cur)}` : ""}</small><b>${n}</b><${Icon} n="down" s=${16} /></button>
+      <button type="button" class="qr-pos" onClick=${() => setPergi(true)}><small>${siap ? `Halaman ${halDari(s, cur)}, ` : ""}Juz ${juzDari(s, cur)}</small><b>${n}</b><${Icon} n="down" s=${16} /></button>
       <button type="button" class="qr-ib qr-aA" aria-label="Ukuran huruf" onClick=${() => setUk(true)}>aA</button>
       <button type="button" class="qr-ib" aria-label="Tampilan per halaman" onClick=${() => nav.replace("quranHalaman", { s, a: cur })}><${Icon} n="bookopen" s=${22} /></button>
       <button type="button" class="qr-ib" aria-label="Ganti terang/gelap" onClick=${gantiTema}><${Icon} n="moon" s=${21} /></button>
@@ -438,12 +478,14 @@ export function QuranAyat({ s = 1, a = 1 }) {
       ${s !== 1 && s !== 9 ? html`<p class="qr-basmalah">${BASMALAH}</p>` : null}
       ${_data.a[s - 1].map((t, i) => html`<article class=${"qr-ayat" + (adaSimpan(s, i + 1) ? " disimpan" : "")} id=${`qa-${s}-${i + 1}`} data-a=${i + 1} key=${i}>
         <div class="qr-ayat-h"><${Nomor} n=${i + 1} /><span class="qr-ayat-ib">
+          <button type="button" class="qr-ib" aria-label=${"Putar ayat " + (i + 1)} onClick=${() => { bukaBar(); putar(s, i + 1); }}><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" fill="currentColor" /></svg></button>
           <button type="button" class="qr-ib" aria-label="Simpan ayat" onClick=${() => togSimpan(s, i + 1)}><${Icon} n="bookmark2" s=${19} /></button>
           <button type="button" class="qr-ib" aria-label="Lainnya" onClick=${() => setAksi([s, i + 1])}><${Icon} n="dots" s=${19} /></button></span></div>
         <p class="qr-ar" dir="rtl">${t} <${AkhirAyat} n=${i + 1} /></p>
         ${baca().terjemah !== false ? html`<p class="qr-tr"><b>${i + 1}.</b> ${_terj[s - 1][i]}</p>` : null}</article>`)}
       <div class="qr-nav">${s > 1 ? html`<button type="button" class="qr-b2" onClick=${() => nav.replace("quranAyat", { s: s - 1, a: 1 })}>‹ ${nama(s - 1)}</button>` : html`<span></span>`}
         ${s < 114 ? html`<button type="button" class="qr-b1" onClick=${() => nav.replace("quranAyat", { s: s + 1, a: 1 })}>${nama(s + 1)} ›</button>` : null}</div></div>`}
+    ${siap ? html`<${IkutiAyat} s=${s} /><${BarMurottal} mulai=${[s, cur]} />` : null}
     <${PergiKe} open=${pergi} onClose=${() => setPergi(false)} onPergi=${(s2, a2) => nav.replace("quranAyat", { s: s2, a: a2 })} />
     <${UkuranHuruf} open=${uk} onClose=${() => setUk(false)} />
     <${AksiAyat} x=${aksi} onClose=${() => setAksi(null)} />

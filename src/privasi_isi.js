@@ -22,7 +22,8 @@ export const PRIVASI_HTML = `
 <h4>Layanan pihak ketiga</h4><ul>
 <li><b>Google Firebase</b> (penyimpanan data, masuk akun, dan notifikasi) — data disimpan di server Google atas nama pondok.</li>
 <li><b>Google Gemini</b> (Asisten AI) — pertanyaan yang Anda ketik beserta data yang dibutuhkan untuk menjawabnya dikirim ke Google untuk diproses. Asisten hanya membaca data sesuai hak akses akun Anda.</li>
-<li><b>Google Fonts</b> (huruf tampilan).</li></ul>
+<li><b>Google Fonts</b> (huruf tampilan).</li>
+<li><b>everyayah.com</b> (suara murottal di menu Al-Qur'an) — hanya saat Anda menekan Putar; HP mengunduh rekaman ayat, tanpa data akun atau santri.</li></ul>
 <h4>Izin perangkat</h4><ul>
 <li><b>Kamera / galeri</b>: hanya saat Anda mengunggah foto (bukti, profil, tanda tangan, Story, atau lampiran Asisten AI). Penghapusan latar foto dilakukan di HP Anda sendiri.</li>
 <li><b>Mikrofon</b>: hanya saat Anda menekan tombol bicara di Asisten AI.</li>

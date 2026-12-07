@@ -9,6 +9,11 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v6.12", tgl: "7 Desember 2026", penting: true,
+    staf: ["Al-Qur'an kini bisa diputar suaranya: tekan Putar di bawah layar baca. Pilih qori Mishary Alafasy, Sa'ad Al-Ghamidi, atau Al-Husary (pelan, cocok untuk menghafal). Ayat yang dibaca ikut menyala dan halaman berpindah sendiri.",
+      "Tampilan mushaf lebih rapi seperti mushaf cetak: jarak baris lebih rapat, huruf lebih tegas, tanda nomor ayat lebih besar."],
+    wali: ["Al-Qur'an kini bisa diputar suaranya: tekan Putar di bawah layar baca. Pilih qori Mishary Alafasy, Sa'ad Al-Ghamidi, atau Al-Husary. Ayat yang dibaca ikut menyala, cocok untuk menemani Ananda murojaah di rumah.",
+      "Tampilan mushaf lebih rapi dan mudah dibaca."] },
   { v: "v6.11", tgl: "7 Desember 2026", penting: false,
     staf: ["Lonceng notifikasi lebih rapi: hanya 7 hari terakhir. Notifikasi waktu sholat dan story baru tetap muncul di HP, tapi tidak menumpuk di lonceng."],
     wali: ["Lonceng notifikasi lebih rapi: hanya 7 hari terakhir. Notifikasi waktu sholat tetap muncul di HP, tapi tidak menumpuk di lonceng."] },
