@@ -40,8 +40,8 @@ const Latar = ({ k, warna, gelap }) => html`<image href=${aset("gedung")} x="0" 
   <rect width=${W} height=${H} fill=${`url(#${k}tint)`} />
   <defs><linearGradient id=${k + "tint"} x1="0" y1="0" x2="0" y2="1">${warna.map(([o, c, a]) => html`<stop offset=${o} stop-color=${c} stop-opacity=${a} />`)}</linearGradient></defs>
   ${gelap ? null : html`<path d=${`M0 ${H * 0.2} L${W} ${H * 0.06} L${W} ${H * 0.09} L0 ${H * 0.235}Z`} fill="#fff" opacity=".18" />`}`;
-const Logo = ({ y = 46, plat }) => {
-  const hy = 124, wy = Math.round(283 * hy / 170), wp = Math.round(256 * hy / 170), gap = 44, x0 = (W - wy - gap - wp) / 2;
+const Logo = ({ y = 40, plat, hy = 108 }) => {
+  const wy = Math.round(283 * hy / 170), wp = Math.round(256 * hy / 170), gap = 44, x0 = (W - wy - gap - wp) / 2;
   return html`<g>${plat ? html`<rect x=${x0 - 30} y=${y - 16} width=${wy + gap + wp + 60} height=${hy + 32} rx="30" fill="#fff" />` : null}
     <image href=${aset("yayasan")} x=${x0} y=${y} width=${wy} height=${hy} /><image href=${aset("pondok")} x=${x0 + wy + gap} y=${y} width=${wp} height=${hy} /></g>`;
 };
@@ -88,7 +88,7 @@ const Baris = ({ y, l, ukuran = 31, warna, jarak = 44, tebal = 700 }) => html`<g
 function Tasmi({ x, k }) {
   const teal = "#0C5A6B";
   return html`<${Defs} k=${k} /><${Latar} k=${k} warna=${[[0, "#ECF8FA", .97], [.3, "#AAE2E4", .8], [.62, "#5ABABE", .55], [.92, "#B0E8AA", .88], [1, "#C6F0BE", .95]]} />
-    <${Logo} /><${ArabPath} t="الْحَمْدُ لِلّٰهِ رَبِّ الْعَالَمِيْنَ" x=${C} y="262" size="84" fill="#0E5A4A" />
+    <${Logo} /><${ArabPath} t="الْحَمْدُ لِلّٰهِ رَبِّ الْعَالَمِيْنَ" x=${C} y="268" size="74" fill="#0E5A4A" />
     <${Judul} y=${390} ukuran=${100} bagian=${[["SELAMAT ", teal], ["TASMI'", `url(#${k}emas)`]]} lebar=${880} />
     <${Judul} y=${500} ukuran=${112} lebar=${Math.min(460, 130 + String(x.juz).length * 84)} bagian=${[["JUZ " + x.juz, teal]]} />
     <${Kertas} k=${k} titik=${KERTAS} />
@@ -100,7 +100,7 @@ function Tasmi({ x, k }) {
 function Khatam({ x, k }) {
   const hijau = "#0B5D3B";
   return html`<${Defs} k=${k} /><${Latar} k=${k} warna=${[[0, "#FCF8E8", .97], [.3, "#EDD89A", .8], [.62, "#2E8054", .62], [1, "#0A5034", .95]]} />
-    <${Logo} /><${ArabPath} t="بَارَكَ اللّٰهُ فِيْكَ" x=${C} y="262" size="88" fill="#7A5210" />
+    <${Logo} /><${ArabPath} t="بَارَكَ اللّٰهُ فِيْكَ" x=${C} y="268" size="78" fill="#7A5210" />
     <${Judul} y=${386} ukuran=${92} bagian=${[["SELESAI ", hijau], ["HAFALAN", `url(#${k}emas)`]]} />
     <${Judul} y=${500} ukuran=${112} lebar=${Math.min(460, 130 + String(x.juz).length * 84)} bagian=${[["JUZ " + x.juz, hijau]]} />
     <${Kertas} k=${k} titik=${KERTAS} />
@@ -111,10 +111,10 @@ function Khatam({ x, k }) {
 }
 function Milad({ x, k }) {
   return html`<${Defs} k=${k} /><${Latar} k=${k} warna=${[[0, "#FBF3F6", .97], [.3, "#F3D6C2", .78], [.62, "#3E8E73", .6], [1, "#0B5D3B", .95]]} />
-    <${Logo} /><${ArabPath} t="بَارَكَ اللّٰهُ فِيْ عُمُرِكَ" x=${C} y="262" size="84" fill="#7A3E28" />
-    <${Judul} y=${392} ukuran=${108} bagian=${[["SELAMAT ", "#0B5D3B"], ["MILAD", `url(#${k}emas)`]]} lebar=${820} />
+    <${ArabPath} t="بَارَكَ اللّٰهُ فِيْ عُمُرِكَ" x=${C} y="200" size="96" fill="#7A3E28" />
+    <${Judul} y=${352} ukuran=${112} bagian=${[["SELAMAT ", "#0B5D3B"], ["MILAD", `url(#${k}emas)`]]} lebar=${820} />
     <${Kertas} k=${k} titik=${KERTAS} />
-    <${Foto} k=${k} x=${x} y0=${410} y1=${1122} />
+    <${Foto} k=${k} x=${x} y0=${380} y1=${1122} />
     <${Pita} nama=${x.nama} bin=${x.ayah} y=${1010} warna="#0F7A55" />
     <${Baris} y=${1170} ukuran=${28} jarak=${36} l=${["Semoga Allah memberkahi umurnya, menjaga", "kesehatannya, dan menguatkan langkah kebaikannya."]} warna="#F2F8F3" />
     <${Kaki} />`;

@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v6.19", tgl: "8 Desember 2026", penting: false,
+    staf: ["Poster Kabar dirapikan: tulisan Arab tidak lagi menempel ke logo, dan poster Milad kini tanpa logo pondok & yayasan."],
+    wali: ["Poster Kabar dirapikan: tulisan Arab tidak lagi menempel ke logo, poster Milad lebih lapang."] },
   { v: "v6.18", tgl: "7 Desember 2026", penting: false,
     staf: ["Kesalahan aplikasi di HP pengguna kini tercatat otomatis. Admin bisa melihatnya di menu Laporan Galat, menyalinnya untuk Tim IT, lalu menandai selesai setelah diperbaiki."],
     wali: [] },
