@@ -3407,3 +3407,12 @@ html[data-tema=gelap] .gl-rinci{color:#C9DAD0;border-color:#2A3A31}html[data-tem
 html[data-tema=gelap] .gl-item.baru{border-left-color:#D9534F}
 .gl-aksi .btn{flex:1;min-width:150px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 html[data-tema=gelap] .gl-rinci details summary{color:#7EE2B0}
+
+/* ===== v6.21 Tablet & HP lebar: aplikasi memenuhi layar (dulu dibatasi 480px di tengah) ===== */
+@media (min-width:481px) and (max-width:1023.98px), (min-width:1024px) and (hover:none), (min-width:1024px) and (pointer:coarse){
+  .app{max-width:none}
+  .bnav,.ptr,.chat-bar,.chat-dock,.ht .ht-row.ht-tetap{max-width:none}
+  .sheet{max-width:640px}
+}
+@media (min-width:1024px) and (hover:none), (min-width:1024px) and (pointer:coarse){ .app{max-width:1000px} .ht .ht-row.ht-tetap{max-width:1000px} }
+.tm-wrap .ajak-pasang{margin-top:14px}

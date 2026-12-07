@@ -7412,5 +7412,10 @@ export const KAMUS2 = {
 "Laporan Galat": ["Error reports", "تقارير الأخطاء"],
 "Tandai selesai": ["Mark as resolved", "وضع علامة تم الحل"],
 "Salin untuk Tim IT": ["Copy for IT team", "نسخ لفريق التقنية"],
-"Tidak ada galat": ["No errors", "لا توجد أخطاء"]
+"Tidak ada galat": ["No errors", "لا توجد أخطاء"],
+"Pasang MuawanahQu di layar utama": ["Install MuawanahQu on your home screen", "ثبّت MuawanahQu على الشاشة الرئيسية"],
+"Sekali ketuk. Terbuka layar penuh seperti aplikasi biasa, lebih cepat, dan notifikasi lebih lancar.": ["One tap. Opens full screen like a regular app, faster, with smoother notifications.", "بنقرة واحدة. يفتح بملء الشاشة كتطبيق عادي، أسرع، وإشعارات أفضل."],
+"Pasang di layar utama": ["Install on home screen", "التثبيت على الشاشة الرئيسية"],
+"Buka seperti aplikasi, layar penuh": ["Open like an app, full screen", "افتحه كتطبيق بملء الشاشة"],
+"Aplikasi dipasang di layar utama": ["App installed on home screen", "تم تثبيت التطبيق على الشاشة الرئيسية"]
 };
