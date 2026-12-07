@@ -7408,5 +7408,9 @@ export const KAMUS2 = {
 "Tentang pondok": ["About the school", "عن المعهد"],
 "Ikuti kami": ["Follow us", "تابعنا"],
 "Situs resmi": ["Official website", "الموقع الرسمي"],
-"Belum ada komentar": ["No comments yet", "لا توجد تعليقات بعد"]
+"Belum ada komentar": ["No comments yet", "لا توجد تعليقات بعد"],
+"Laporan Galat": ["Error reports", "تقارير الأخطاء"],
+"Tandai selesai": ["Mark as resolved", "وضع علامة تم الحل"],
+"Salin untuk Tim IT": ["Copy for IT team", "نسخ لفريق التقنية"],
+"Tidak ada galat": ["No errors", "لا توجد أخطاء"]
 };

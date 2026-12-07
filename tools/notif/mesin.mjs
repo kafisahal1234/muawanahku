@@ -128,8 +128,8 @@ export async function putaran({ db, fcm, I, now = new Date(), log = console.log,
   const SIMPAN_KABAR = 913;
   if (now.getHours() === 3 && now.getMinutes() < 5) {
     // v6.11: umpan balik 👍/👎 Asisten AI > 90 hari ikut dibersihkan
-    for (const col of ["mk_kabarReaksi", "mk_kabarKomen", "mk_komenSuka", "mk_kabarAksi", "mk_album", "mk_albumFoto", "mk_izinAju", "mk_dm", "mk_umpanAI"]) { // sorotan TIDAK dihapus (permanen)
-      const hari = ["mk_izinAju", "mk_dm"].includes(col) ? 60 : col === "mk_umpanAI" ? 90 : SIMPAN_KABAR;
+    for (const col of ["mk_kabarReaksi", "mk_kabarKomen", "mk_komenSuka", "mk_kabarAksi", "mk_album", "mk_albumFoto", "mk_izinAju", "mk_dm", "mk_umpanAI", "mk_galat"]) { // v6.18 galat > 30 hari; sorotan TIDAK dihapus (permanen)
+      const hari = ["mk_izinAju", "mk_dm"].includes(col) ? 60 : col === "mk_umpanAI" ? 90 : col === "mk_galat" ? 30 : SIMPAN_KABAR;
       try { const lama = (await db.collection(col).where("ts", "<", now.getTime() - hari * 864e5).limit(450).get()).docs;
         if (lama.length) { const bk = db.batch(); lama.forEach(d => bk.delete(d.ref)); await bk.commit(); log(`Data lama dihapus dari ${col}: ${lama.length}`); } }
       catch (e) { log("Gagal membersihkan " + col + ":", String(e.message || e).slice(0, 160)); }

@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v6.18", tgl: "7 Desember 2026", penting: false,
+    staf: ["Kesalahan aplikasi di HP pengguna kini tercatat otomatis. Admin bisa melihatnya di menu Laporan Galat, menyalinnya untuk Tim IT, lalu menandai selesai setelah diperbaiki."],
+    wali: [] },
   { v: "v6.17", tgl: "7 Desember 2026", penting: false,
     staf: ["Perbaikan murottal: tombol Putar/Jeda di layar kunci dan Pusat Kontrol kini selalu bekerja, termasuk tanpa internet (suara yang sudah diunduh). Aplikasi tidak lagi memperbarui diri saat murottal sedang diputar atau dijeda."],
     wali: ["Perbaikan murottal: tombol Putar/Jeda di layar kunci kini selalu bekerja, juga tanpa internet untuk suara yang sudah diunduh."] },
