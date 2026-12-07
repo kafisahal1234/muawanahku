@@ -176,7 +176,7 @@ export const cocokNis = (s, nis, p) => !!nisBersih(s.nis) && nisBersih(s.nis) ==
 const PESAN_KODE = "Kode akses tidak dikenal. Periksa kembali kode dari wali asrama atau Admin pondok.";
 export async function loginNis(nis, sandi) {
   const n = nisBersih(nis), p = normSandi(sandi); if (!n || !p) return { err: "Isi NIS dan kata sandi." };
-  return loginWali(n + p, "NIS atau kata sandi salah. Kata sandi = nama panggilan + tanggal lahir (contoh: fulan010112).");
+  return loginWali(n + p, "NIS atau kata sandi salah.");
 }
 export async function loginWali(kode, pesanSalah = PESAN_KODE) {
   const PESAN_KODE_ = pesanSalah;

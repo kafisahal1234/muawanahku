@@ -18,7 +18,7 @@ async def main():
             sc = await pg.evaluate("getComputedStyle(document.documentElement).overflow+'/'+getComputedStyle(document.body).overflow"); print(n, "gulir dikunci:", sc)
             ov = await pg.evaluate("document.documentElement.scrollWidth-innerWidth"); print(n, "meluber:", ov)
             await pg.fill(".login input.in", "2600001"); await pg.wait_for_timeout(500); await pg.screenshot(path=str(O / f"{n}_2_nis.png"))
-            print(n, "chip:", await pg.locator(".l3-chip").inner_text())
+            print(n, "chip:", await pg.locator(".l3-tanda").inner_text())
             await pg.fill(".login input[type=password]", "salah"); await pg.click(".l3-masuk"); await pg.wait_for_timeout(700); await pg.screenshot(path=str(O / f"{n}_3_salah.png"))
             await ctx.close()
         # fungsi masuk
