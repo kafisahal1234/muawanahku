@@ -3,7 +3,7 @@ import * as RB from "./ringkas_bulan.js";
 import * as KJ from "./kunjungan.js";
 import { TIM_IT } from "./libur.js";
 import { useRef, useState, useEffect } from "preact/hooks";
-import { html, nav, useApp, Icon, Tile, Card, Stat, Row, Pill, Btn, Empty, Field, Seg, Section, Sheet, SearchBox, Logo, Confirm, PassInput, SubHeader, TILE } from "./ui.js";
+import { html, nav, useApp, Icon, Kerangka, Tile, Card, Stat, Row, Pill, Btn, Empty, Field, Seg, Section, Sheet, SearchBox, Logo, Confirm, PassInput, SubHeader, TILE } from "./ui.js";
 import { fbSiap, fbLupa, pesanAuth } from "./cloud.js";
 import { S, all, get, put, resetAll, toast, ONLINE } from "./store.js";
 import { DATA } from "./data.js";
@@ -102,7 +102,7 @@ export function Login() {
     <div class="l3-merek"><${Logo} s=${84} /><h1 class="sr-only">MuawanahQu</h1>
       <p class="l3-sapa" aria-hidden="true">${SAPA.map((t, i) => html`<span key=${i} style=${`--i:${i}`}>${t}</span>`)}</p>
       <p class="l3-nama">Kampung Qur'an Al Muawanah</p></div>
-    <form class=${"l3-form" + (goyang ? (goyang % 2 ? " goyang1" : " goyang2") : "")} onSubmit=${e => { e.preventDefault(); masuk(); }} onFocusIn=${() => setKetik(true)} onFocusOut=${e => { if (!e.currentTarget.contains(e.relatedTarget)) setKetik(false); }}>
+    <form class=${"l3-form" + (goyang ? (goyang % 2 ? " goyang1" : " goyang2") : "")} onSubmit=${e => { e.preventDefault(); masuk(); }} onFocusIn=${e => { if (e.target.tagName === "INPUT") setKetik(true); }} onFocusOut=${e => { if (!(e.relatedTarget && e.relatedTarget.tagName === "INPUT")) setKetik(false); }}>
       <label class="l3-isi"><${Icon} n="user" s=${19} /><input class="in" aria-label="Username atau NIS" autocomplete="username" autocapitalize="none" spellcheck="false" value=${u} placeholder="Username atau NIS" onInput=${e => { setU(e.target.value); setErr(""); }} />
         ${jenis === "nis" || jenis === "kode" ? html`<em class="l3-tanda" key=${jenis}>Wali santri</em>` : jenis === "staf" ? html`<em class="l3-tanda staf" key=${jenis}>Ustadz</em>` : null}</label>
       <div class="l3-isi sandi"><${Icon} n="lock" s=${19} /><${PassInput} value=${p} placeholder=${jenis === "nis" ? "Panggilan + tgl lahir" : jenis === "kode" ? "Tidak perlu diisi" : "Kata sandi"} onInput=${e => { setP(e.target.value); setErr(""); }} /></div>
@@ -211,21 +211,62 @@ function Summary({ st }) {
   return null;
 }
 
-function tasksFor(st) {
+function tasksFor(st, pimpinan) {
   const r = st.roles, tgl = L.today(), out = [];
-  if (r.includes("guru_tahfidz") && L.halaqahOf(st.id)) { const a = L.halaqahOf(st.id), l = L.santriHalaqah(a.id); const b = L.adaHalaqah() && !L.khususManzil() ? l.filter(s => !L.kunci(s).sudah).length : 0; const ts = l.filter(s => L.hafalan(s).siapTasmi).length;
+  if (!pimpinan && r.includes("guru_tahfidz") && L.halaqahOf(st.id)) { const a = L.halaqahOf(st.id), l = L.santriHalaqah(a.id); const b = L.adaHalaqah() && !L.khususManzil() ? l.filter(s => !L.kunci(s).sudah).length : 0; const ts = l.filter(s => L.hafalan(s).siapTasmi).length;
     if (b) out.push([`${b} santri belum setor ziyadah`, `Halaqah ${st.pendek} · hari ini`, "coral", () => nav.go("setorList", { jenis: "ziyadah" })]);
     if (ts) out.push([`${ts} santri siap tasmi'`, "Selesai satu juz", "gold", () => nav.go("tasmiList")]); }
-  if (r.includes("guru_mapel")) { const sl = L.jadwalAll().filter(j => j.guru === st.id && j.hari === L.hariIni() && !(get("absenKelas", L.absenKelasKey(j.id, tgl)) || {}).materi);
+  if (!pimpinan && r.includes("guru_mapel")) { const sl = L.jadwalAll().filter(j => j.guru === st.id && j.hari === L.hariIni() && !(get("absenKelas", L.absenKelasKey(j.id, tgl)) || {}).materi);
     if (sl.length) out.push([`${sl.length} jurnal belum diisi hari ini`, sl.map(j => `${L.mapelById(j.mapel).nama} ${j.kelas}`).join(" · "), "blue", () => nav.go("jurnalPilih", { mapel: sl[0].mapel })]); }
   if (r.includes("wadir_kurikulum") || r.includes("mudir")) { const sl = L.jadwalAll().filter(j => j.hari === L.hariIni() && slotStatus(j, tgl)[0] !== "Lengkap");
-    if (sl.length) out.push([`${sl.length} jadwal belum lengkap`, "Absen atau jurnal kelas", "gold", () => nav.go("kurikulum", { ro: !r.includes("wadir_kurikulum") })]); }
+    if (sl.length || pimpinan) out.push([sl.length ? `${sl.length} jadwal belum lengkap` : "Jadwal kelas hari ini", sl.length ? "Absen atau jurnal kelas" : "Semua absen & jurnal lengkap", "gold", () => nav.go("kurikulum", { ro: !r.includes("wadir_kurikulum") }), !sl.length]); }
   if (r.includes("wadir_kesantrian") || r.includes("mudir")) { const mp = L.mudirPondok(st) || [], pk = new Set([...mp, ...(r.includes("wadir_kesantrian") ? [st.pondok] : [])]);
     const l = L.izinAktif().filter(i => { const s = L.santriById(i.santri); return L.terlambat(i) && s && pk.has(L.pondokOfSantri(s)); });
-    if (l.length) out.push([`${l.length} santri belum kembali`, "Izin melewati batas waktu", "coral", () => (r.includes("mudir") ? nav.go("pantauan") : nav.go("kesantrian", { pondok: st.pondok }))]); }
+    if (l.length || pimpinan) out.push([l.length ? `${l.length} santri belum kembali` : "Izin santri", l.length ? "Izin melewati batas waktu" : "Tidak ada yang terlambat kembali", "coral", () => (r.includes("mudir") ? nav.go("pantauan") : nav.go("kesantrian", { pondok: st.pondok })), !l.length]); }
   if ((r.includes("wadir_tahfidz") || r.includes("mudir")) && L.adaHalaqah(tgl)) { const sesi = L.sesiNow(); const bl = L.HALAQAH.filter(h => !get("absenHalaqah", L.halaqahKey(h.id, tgl, sesi)));
-    if (bl.length) out.push([`${bl.length} guru tahfidz belum absen ${sesi}`, bl.slice(0, 3).map(h => (L.staffById(h.guru) || {}).pendek).join(" · ") + (bl.length > 3 ? " …" : ""), "coral", () => nav.go("kinerjaTahfidz")]); }
-  return out.slice(0, 3);
+    if (bl.length || pimpinan) out.push([bl.length ? `${bl.length} guru tahfidz belum absen ${sesi}` : `Absen halaqah ${sesi}`, bl.slice(0, 3).map(h => (L.staffById(h.guru) || {}).pendek).join(" · ") + (bl.length > 3 ? " …" : "") || "Semua guru sudah absen", "coral", () => nav.go("kinerjaTahfidz"), !bl.length]); }
+  return pimpinan ? out : out.slice(0, 3);
+}
+
+// v6.9 Tugas hari ini (keputusan pengguna): daftar centang per akun — selesai otomatis dari data yang sudah diisi.
+// Item: { t, s, jam ("05.15"), ok (selesai), go, info (bukan tugas wajib, tanpa centang) }
+const keMenit = j => { const m = String(j || "").match(/(\d{1,2})[.:](\d{2})/); return m ? +m[1] * 60 + +m[2] : 9999; };
+export function daftarTugas(st) {
+  const r = st.roles || [], tgl = L.today(), out = [], jamH = L.setelan().jamHalaqah || {};
+  const hq = r.includes("guru_tahfidz") && L.halaqahOf(st.id);
+  if (hq) {
+    const l = L.santriHalaqah(hq.id), sesi = L.sesiAktif(tgl, hq.pondok);
+    sesi.forEach(se => out.push({ t: `Absen halaqah ${se}`, s: `${l.length} santri`, jam: jamH[se], ok: !!get("absenHalaqah", L.halaqahKey(hq.id, tgl, se)), go: () => nav.go("absenHalaqah", { sesi: se }) }));
+    if (sesi.length && !L.khususManzil()) { const b = l.filter(x => !L.kunci(x).sudah).length;
+      out.push({ t: "Setoran ziyadah", s: b ? `${l.length - b} dari ${l.length} santri sudah setor` : `Semua ${l.length} santri sudah setor`, jam: jamH.Dhuha, ok: !b, go: () => nav.go("setorList", { jenis: "ziyadah" }) }); }
+    const ts = l.filter(x => L.hafalan(x).siapTasmi).length;
+    if (ts) out.push({ t: `${ts} santri siap tasmi'`, s: "Selesai satu juz", info: true, jam: "99.99", go: () => nav.go("tasmiList") });
+  }
+  if (r.includes("guru_mapel")) L.jadwalHari(tgl).filter(j => j.guru === st.id).forEach(j => { const jm = L.jamById(j.jam) || {}, stt = slotStatus(j, tgl)[0];
+    out.push({ t: `${L.mapelById(j.mapel).nama} ${j.kelas}`, s: stt === "Lengkap" ? "Absen & jurnal terisi" : stt, jam: jm.mulai, ok: stt === "Lengkap", go: () => nav.go("absenKelas", { jid: j.id, kelas: j.kelas, mapel: j.mapel }) }); });
+  const a = L.asramaOf(st.id);
+  if (a && !L.liburMutabaah(tgl, a.pondok)) { const l = L.santriAsrama(a.id), belum = l.filter(x => !get("mutabaah", L.mutKey(x.id, tgl)) && !L.alasanTidakDinilai(x.id, tgl)).length;
+    out.push({ t: "Mutaba'ah santri", s: belum ? `${l.length - belum} dari ${l.length} santri terisi` : `Semua ${l.length} santri terisi`, jam: L.setelan().jamMutabaah, ok: !belum, go: () => nav.go("mutabaah", { tgl }) });
+    out.push({ t: "Ceklis musyrif", s: `Asrama ${a.nama}`, jam: "21.00", ok: !!get("khidmah", KH.khKey(st.id, tgl)), go: () => nav.go("khidmah") }); }
+  // pimpinan: yang perlu dipantau (tetap seperti kartu lama), selesai bila tidak ada lagi
+  tasksFor(st, true).forEach(([t, sub, , go, ok]) => out.push({ t, s: sub, ok, go, jam: "98.00" }));
+  return out.sort((x, y) => keMenit(x.jam) - keMenit(y.jam));
+}
+function KartuTugas({ st }) {
+  if (!S.ready) return html`<section class="tg-kartu"><div class="tg-kepala"><b>Tugas hari ini</b></div><${Kerangka} n=${3} /></section>`;
+  const l = daftarTugas(st), wajib = l.filter(x => !x.info), n = wajib.filter(x => x.ok).length, [buka, setBuka] = useState(false);
+  if (!l.length) return null;
+  // yang belum selesai didahulukan agar 4 baris pertama selalu berisi pekerjaan yang tersisa
+  const urut = [...l.filter(x => !x.ok), ...l.filter(x => x.ok)], tampil = buka ? urut : urut.slice(0, 4);
+  const semua = wajib.length && n === wajib.length, w = L.sekarangWib(), kini = w.getHours() * 60 + w.getMinutes();
+  return html`<section class=${"tg-kartu" + (semua ? " beres" : "")} aria-label="Tugas hari ini">
+    <div class="tg-kepala"><b>${semua ? "Tugas hari ini beres" : "Tugas hari ini"}</b><span>${n} dari ${wajib.length} selesai</span></div>
+    <div class="tg-bilah" aria-hidden="true">${wajib.map(x => html`<i class=${x.ok ? "ok" : ""}></i>`)}</div>
+    <ul class="tg-list">${tampil.map(x => html`<li><button type="button" class=${"tg-row" + (x.ok ? " ok" : "") + (x.info ? " info" : "")} onClick=${x.go}>
+      <span class="tg-cek" aria-hidden="true">${x.info ? html`<${Icon} n="star" s=${14} w=${2.4} />` : x.ok ? html`<${Icon} n="check" s=${15} w=${3} />` : null}</span>
+      <span class="tg-t"><b>${x.t}</b><small>${x.s}</small></span>
+      ${x.jam && keMenit(x.jam) < 1440 ? html`<span class=${"tg-jam" + (!x.ok && !x.info && keMenit(x.jam) <= kini ? " lewat" : "")}>${x.jam}</span>` : null}<span class="sr-only">${x.info ? "" : x.ok ? "Selesai" : "Belum"}</span></button></li>`)}</ul>
+    ${urut.length > 4 ? html`<button type="button" class="tg-lagi" aria-expanded=${buka} onClick=${() => setBuka(!buka)}>${buka ? "Ringkas" : `Lihat semua (${urut.length})`}<${Icon} n=${buka ? "up" : "down"} s=${15} /></button>` : null}</section>`;
 }
 
 // Tanggal Masehi + Hijriah hari ini — dihitung aplikasi sendiri (waktu.js) dari jam server WIB,
@@ -309,19 +350,15 @@ export function menuBeranda(st) {
 export function Beranda() {
   useApp();
   const st = me(), m = menuBeranda(st), badgeLain = m.lain.reduce((a, t) => a + (Number(t.badge) || 0), 0);
-  const tasks = tasksFor(st);
-  const strip = tasks[0] ? { t: tasks[0][0], s: tasks[0][1], go: tasks[0][3], ic: "bap", w: tasks[0][2] === "coral" ? "coral" : "gold" } : null;
   return html`<${HomeTop} nama=${st.pendek || st.nama} bell=${(mulaiKotak(), kotakBelum() || newPeng())} foto=${fotoUser(nav.user)} tglDiKartu=${true}>
       <${KartuSholat} /></${HomeTop}>
     <div class="wrap">
-    ${/* v5.71: info tugas terpenting tepat di bawah kartu sholat */ strip ? html`<button class=${"strip strip-v2 " + strip.w} onClick=${strip.go}><span class="strip-ic" style=${`background:${WARNA[strip.w][2]}`}><${Ikon} n=${strip.ic} warna=${strip.w} s=${24} /></span><span class="strip-t"><b>${strip.t}</b><small>${strip.s}</small></span><span class="strip-go">Lihat<${Icon} n="right" s=${15} w=${2.6} /></span></button>` : null}
+    ${/* v6.9: daftar tugas hari ini (menggantikan kartu satu tugas v5.71) */ html`<${KartuTugas} st=${st} />`}
     <${KartuLaporan} />
     <${Card} title="Menu" right=${html`<button type="button" class="home-menu-more" onClick=${() => nav.go("semuaMenu")}><${Icon} n="sliders" s=${14} /> Atur${badgeLain && !layarLebar() ? html`<b class="hm-badge">${badgeLain}</b>` : null}</button>`}><div class="tiles">
       ${(layarLebar() ? m.semua : m.utama).map(t => html`<${Tile} icon=${t.icon} label=${t.label} color=${t.color} badge=${t.badge} onClick=${t.go} />`)}</div></${Card}>
     <${InfoLibur} />
     <${AjakNotif} />
-    ${tasks.length > 1 ? html`<${Card} title="Perlu diperhatikan"><div class="list">${tasks.slice(1).map(([t, s, c, go]) => html`<button class="row" onClick=${go}><span class="row-ic" style=${`background:${c === "coral" ? "#FDE7E3" : c === "gold" ? "#FDF0D3" : "#E6EEFC"};color:${c === "coral" ? "#B3261E" : c === "gold" ? "#8A5A00" : "#1F56B5"}`}><${Icon} n="alert" s=${18} /></span>
-      <span class="row-t"><b style="white-space:normal">${t}</b><small>${s}</small></span><${Icon} n="right" s=${18} c="#9AB0A5" /></button>`)}</div></${Card}>` : null}
     </div>`;
 }
 // Layar Semua Menu + Atur: pilih 8 menu Beranda dan geser urutannya (seret pegangan ⋮⋮ atau tombol naik/turun).
@@ -536,7 +573,7 @@ export function WaliBeranda() {
       <${InfoLibur} />
       <${KJ.KartuKunjungan} s=${s} />
       <${RB.KartuRingkasWali} s=${s} />
-      <${WL.AnandaHariIni} s=${s} />
+      ${S.ready ? html`<${WL.AnandaHariIni} s=${s} />` : html`<div class="card"><${Kerangka} n=${3} /></div>`}
       <${TD.MomenAnanda} s=${s} />
       <${AjakNotif} />
       <${WL.BulanIni} s=${s} />

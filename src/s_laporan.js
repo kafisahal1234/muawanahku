@@ -1,6 +1,6 @@
 // Layar Laporan Berkala + komponen Evaluasi (dipakai juga di semua layar Rekap)
 import { useState, useEffect, useMemo } from "preact/hooks";
-import { html, nav, useApp, Icon, SubHeader, Btn, Empty, Sheet } from "./ui.js";
+import { html, nav, useApp, Icon, SubHeader, Btn, Empty, Sheet, Kerangka } from "./ui.js";
 import { S } from "./store.js";
 import * as L from "./logic.js";
 import { me } from "./common.js";
@@ -72,7 +72,7 @@ export function EvaluasiTunda({ buat, kunci, ...rest }) {
   const kk = (nav.user ? nav.user.id : "") + "|" + kunci, c = SIMPAN_EV.get(kk), [ev, setEv] = useState(c && c.ver === S.ver ? c.ev : null);
   useEffect(() => { const c = SIMPAN_EV.get(kk); if (c && c.ver === S.ver) { setEv(c.ev); return; }
     let batal = false; const r = requestAnimationFrame(() => setTimeout(() => { if (!batal) { try { const e = buat(); SIMPAN_EV.set(kk, { ver: S.ver, ev: e }); if (SIMPAN_EV.size > 40) SIMPAN_EV.delete(SIMPAN_EV.keys().next().value); setEv(e); } catch (e) { console.warn(e); } } }, 0)); return () => { batal = true; cancelAnimationFrame(r); }; }, [kunci, S.ver]);
-  return ev ? html`<${Evaluasi} ev=${ev} ...${rest} />` : html`<div class="evx evx-skel" aria-hidden="true"><i></i><i></i><i></i></div>`;
+  return ev ? html`<${Evaluasi} ev=${ev} ...${rest} />` : html`<div class="evx evx-kr"><${Kerangka} n=${3} jenis="teks" /></div>`;
 }
 
 // v5.47 pembatas "Rincian per …": rincian (kartu per aspek) tertutup, dibuka bila perlu; pilihan diingat di HP

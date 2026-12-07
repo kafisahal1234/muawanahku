@@ -7338,5 +7338,10 @@ export const KAMUS2 = {
 "Tidak perlu diisi": ["Not needed", "غير مطلوب"],
 "Ahlan wa sahlan": ["Ahlan wa sahlan", ""],
 "Selamat datang": ["Welcome", "مرحبًا"],
-"NIS atau kata sandi salah.": ["Wrong student ID or password.", "رقم الطالب أو كلمة المرور خاطئة."]
+"NIS atau kata sandi salah.": ["Wrong student ID or password.", "رقم الطالب أو كلمة المرور خاطئة."],
+"Tugas hari ini": ["Today's tasks", "مهام اليوم"],
+"Tugas hari ini beres": ["All of today's tasks done", "اكتملت مهام اليوم"],
+"Setoran ziyadah": ["New memorization", "التسميع الجديد"],
+"Mutaba'ah santri": ["Student daily log", "متابعة الطلاب"],
+"Ceklis musyrif": ["Supervisor checklist", "قائمة المشرف"]
 };
