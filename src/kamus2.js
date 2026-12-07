@@ -7385,5 +7385,15 @@ export const KAMUS2 = {
 "Cari": ["Search", "بحث"],
 "Waktunya": ["Now", "حان وقته"],
 "Penghitung dzikir": ["Dhikr counter", "عداد الذكر"],
-"✓ Sudah dibaca": ["✓ Read", "✓ تمت القراءة"]
+"✓ Sudah dibaca": ["✓ Read", "✓ تمت القراءة"],
+"Tajwid": ["Tajweed", "التجويد"],
+"Tampilkan warna tajwid": ["Show tajweed colors", "إظهار ألوان التجويد"],
+"Panduan tajwid": ["Tajweed guide", "دليل التجويد"],
+"Panduan Tajwid": ["Tajweed Guide", "دليل التجويد"],
+"Putar surah": ["Play surah", "تشغيل السورة"],
+"Ayat sebelumnya": ["Previous verse", "الآية السابقة"],
+"Ayat berikutnya": ["Next verse", "الآية التالية"],
+"Dasar": ["Basics", "الأساسيات"],
+"Mad": ["Madd", "المد"],
+"Waqaf": ["Waqf", "الوقف"]
 };
