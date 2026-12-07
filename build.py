@@ -4,7 +4,7 @@ BUILD = (datetime.datetime.utcnow() + datetime.timedelta(hours=7)).strftime("%d%
 _hv = hashlib.sha1()
 for _f in sorted(glob.glob("aset_quran/*") + glob.glob("aset_dzikir/*")): _hv.update(open(_f, "rb").read())
 ASETV = _hv.hexdigest()[:10]
-r = subprocess.run(["npx", "esbuild", "src/main.js", "--bundle", "--format=iife", "--minify", "--target=es2019", "--define:__BUILD__=\"" + BUILD + "\"", "--define:__ASETV__=\"" + ASETV + "\"", "--outfile=dist/app.js"], capture_output=True, text=True)
+r = subprocess.run(["npx", "esbuild", "src/main.js", "--bundle", "--format=iife", "--minify", "--target=es2019", "--define:__BUILD__=\"" + BUILD + "\"", "--define:__ASETV__=\"" + ASETV + "\"", "--outfile=dist/app.js"], capture_output=True, text=True, encoding="utf-8", errors="replace")
 print(r.stdout, r.stderr)
 if r.returncode: sys.exit(1)
 # pustaka pembaca dokumen (dimuat hanya saat dibutuhkan)
