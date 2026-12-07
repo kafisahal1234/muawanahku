@@ -9,6 +9,7 @@ import { html, nav, Icon } from "./ui.js";
 import { S, toast } from "./store.js";
 import { VERSI } from "./s_system.js";
 import { adaRingkasan } from "./yangbaru.js";
+import { sesiAktif as murottalAktif } from "./murottal.js";
 
 const BUILD = typeof __BUILD__ !== "undefined" ? __BUILD__ : "";
 const KUNCI_VERSI = "mq:versi-terpasang", KUNCI_PULIH = "mq:pembaruan-dari";
@@ -21,6 +22,8 @@ const set = s => { status = s; dengar.forEach(f => f(s)); };
 // layar isian: jangan dimuat ulang saat guru sedang di tengah mengisi (absen, setoran, nilai, mutaba'ah, dll.)
 const LAYAR_ISIAN = /^(absen|ziyadah|murojaah|tasmi|manzil|nilai|mutabaah|khidmah|jurnal|formBap|suratIzin|izin|biodata|story|album|pesanObrolan|tahsin|editSantri|formAkun|berandaAtur|kalender)/i;
 export function aman() {
+  // v6.17: murottal sedang diputar/dijeda (termasuk saat HP terkunci) → JANGAN dimuat ulang (dulu pemutar mati & layar kunci "Tidak Diputar")
+  try { if (murottalAktif()) return false; } catch (e) { }
   if (document.visibilityState === "hidden") return true; // tidak sedang dilihat → aman, saat dibuka sudah versi baru
   if (S.antrean) return false;
   const a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return false;
