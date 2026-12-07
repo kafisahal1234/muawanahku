@@ -353,10 +353,10 @@ export function Beranda() {
   return html`<${HomeTop} nama=${st.pendek || st.nama} bell=${(mulaiKotak(), kotakBelum() || newPeng())} foto=${fotoUser(nav.user)} tglDiKartu=${true}>
       <${KartuSholat} /></${HomeTop}>
     <div class="wrap">
-    ${/* v6.9: daftar tugas hari ini (menggantikan kartu satu tugas v5.71) */ html`<${KartuTugas} st=${st} />`}
     <${KartuLaporan} />
     <${Card} title="Menu" right=${html`<button type="button" class="home-menu-more" onClick=${() => nav.go("semuaMenu")}><${Icon} n="sliders" s=${14} /> Atur${badgeLain && !layarLebar() ? html`<b class="hm-badge">${badgeLain}</b>` : null}</button>`}><div class="tiles">
       ${(layarLebar() ? m.semua : m.utama).map(t => html`<${Tile} icon=${t.icon} label=${t.label} color=${t.color} badge=${t.badge} onClick=${t.go} />`)}</div></${Card}>
+    ${/* v6.9: tugas hari ini — di bawah menu (keputusan pengguna) */ html`<${KartuTugas} st=${st} />`}
     <${InfoLibur} />
     <${AjakNotif} />
     </div>`;
