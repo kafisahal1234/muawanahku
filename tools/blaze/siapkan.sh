@@ -24,12 +24,12 @@ gcloud services enable cloudfunctions.googleapis.com run.googleapis.com cloudbui
 judul "3. Izin akun layanan (deploy dari GitHub tanpa kunci + menjalankan fungsi)"
 for R in roles/cloudfunctions.admin roles/run.admin roles/iam.serviceAccountUser roles/artifactregistry.admin roles/cloudscheduler.admin \
          roles/eventarc.admin roles/eventarc.eventReceiver roles/run.invoker roles/pubsub.admin roles/cloudbuild.builds.editor \
-         roles/firebaserules.admin roles/storage.objectAdmin roles/serviceusage.serviceUsageConsumer roles/firebasestorage.admin roles/firebaseextensions.viewer roles/serviceusage.serviceUsageAdmin; do
+         roles/firebaserules.admin roles/storage.objectAdmin roles/serviceusage.serviceUsageConsumer roles/firebasestorage.admin roles/firebaseextensions.viewer roles/serviceusage.serviceUsageAdmin roles/iam.securityReviewer; do
   gcloud projects add-iam-policy-binding "$P" --member="serviceAccount:$SA" --role="$R" --condition=None -q >/dev/null && ok "$R"
 done
 # agen layanan Google (biasanya diatur otomatis; dipasang di sini karena kebijakan organisasi bisa mematikan pemberian otomatis)
 gcloud projects add-iam-policy-binding "$P" --member="serviceAccount:service-$NUM@gcp-sa-pubsub.iam.gserviceaccount.com" --role=roles/iam.serviceAccountTokenCreator --condition=None -q >/dev/null && ok "Pub/Sub"
-for R in roles/cloudbuild.builds.builder roles/artifactregistry.writer roles/logging.logWriter; do
+for R in roles/cloudbuild.builds.builder roles/artifactregistry.writer roles/logging.logWriter roles/run.invoker roles/eventarc.eventReceiver; do
   gcloud projects add-iam-policy-binding "$P" --member="serviceAccount:$NUM-compute@developer.gserviceaccount.com" --role="$R" --condition=None -q >/dev/null && ok "build: $R"
 done
 
