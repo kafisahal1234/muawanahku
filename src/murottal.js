@@ -58,10 +58,16 @@ async function ambilWaktu(q, s) {
 // ---------- status (satu untuk seluruh aplikasi) ----------
 const M = { s: 0, a: 0, main: false, muat: false, basmalah: false, tutup: false, mode: "" };
 let _audio = null, _pra = null, _sorot = null, _wk = null, _wkq = "", _minta = 0, _tunggu = null, _lok = null, _lokUrl = "";
-const kabari = () => { tandai(); try { window.dispatchEvent(new Event("mq-murottal")); } catch (e) { } };
+const KUNCI_POS = "mq:murottal-pos";
+const simpanPos = () => { try { if (M.s) localStorage.setItem(KUNCI_POS, JSON.stringify({ s: M.s, a: M.a, q: qoriKini().id, t: Date.now() })); } catch (e) { } };
+const kabari = () => { tandai(); simpanPos(); keadaanMedia(); try { window.dispatchEvent(new Event("mq-murottal")); } catch (e) { } };
+// v6.17 sesi murottal masih hidup (diputar / dijeda dengan posisi) → aplikasi tidak boleh dimuat ulang otomatis
+export const sesiAktif = () => !!(M.s && _audio && (M.main || M.muat || (_audio.getAttribute("src") && _audio.src !== SENYAP)));
+// adakah berkas suara asli yang siap dilanjutkan (bukan senyap, belum rusak)
+const adaBerkas = () => !!(_audio && _audio.getAttribute("src") && _audio.src !== SENYAP && !_audio.error);
 export function useMurottal() { const [, setV] = useState(0); useEffect(() => { const f = () => setV(v => v + 1); addEventListener("mq-murottal", f); return () => removeEventListener("mq-murottal", f); }, []); return M; }
 export const status = () => M;
-if (typeof location !== "undefined" && /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) window.__murottal = { M, audio: () => _audio, lok: () => _lok }; // hanya untuk uji lokal
+if (typeof location !== "undefined" && /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) window.__murottal = { M, audio: () => _audio, lok: () => _lok, putar: (s, a) => putar(s, a), jeda: () => jeda(), berhenti: () => berhenti() }; // hanya untuk uji lokal
 function tandai() { // sorot kata-kata ayat yang sedang dibaca (mushaf per halaman) & kartu ayat (per ayat)
   if (!_sorot) { _sorot = document.createElement("style"); _sorot.id = "mq-murottal"; document.head.appendChild(_sorot); }
   const k = M.s + ":" + M.a;
@@ -104,7 +110,7 @@ function cariLokal(s, a, basmalah) { // posisi (ms) ayat s:a di garis waktu; aya
   const i = g.findIndex(x => x[0] === s && x[1] === a); return i >= 0 ? g[i][2] : -1;
 }
 function setelLokal(g, s, a, basmalah) {
-  const el = audio(), lama = _lokUrl; M.mode = "lokal"; _lok = g; _lokUrl = g.url; _wk = null; _wkq = qoriKini().id;
+  const el = audio(), lama = _lokUrl; el.loop = false; M.mode = "lokal"; _lok = g; _lokUrl = g.url; _wk = null; _wkq = qoriKini().id;
   const ms = Math.max(0, cariLokal(s, a, basmalah)), detik = ms / 1000; _tunggu = detik > 0.2 ? detik : null;
   el.src = g.url + (detik > 0.2 ? "#t=" + detik.toFixed(2) : "");
   const geser = () => { el.removeEventListener("loadedmetadata", geser); if (detik > 0.2 && Math.abs(el.currentTime - detik) > 1) { try { el.currentTime = detik; } catch (e) { } } };
@@ -122,14 +128,14 @@ let _tundaLanjut = false;
 const mainkan = el => { const p = el.play(); if (p && p.catch) p.catch(e => { if (e && e.name === "NotAllowedError") { if (document.hidden && M.s) _tundaLanjut = true; M.main = M.muat = false; kabari(); } }); };
 document.addEventListener("visibilitychange", () => { if (!document.hidden && _tundaLanjut && _audio && M.s) { _tundaLanjut = false; M.main = true; kabari(); mainkan(_audio); } });
 function setelAyat() { // cara lama: satu file per ayat
-  const el = audio(), q = qoriKini(), bas = M.basmalah; M.mode = "ayat"; _wk = null;
+  const el = audio(), q = qoriKini(), bas = M.basmalah; el.loop = false; M.mode = "ayat"; _wk = null;
   el.src = bas ? alamat(q, 1, 1) : alamat(q, M.s, M.a);
   M.muat = true; kabari(); mainkan(el);
   if (!bas) praMuat(M.s, M.a); else { try { if (!_pra) { _pra = new Audio(); _pra.preload = "auto"; _pra.muted = true; } _pra.src = alamat(q, M.s, M.a); _pra.load(); } catch (e) { } }
   mediaSession();
 }
 function setelSurah(d, mulaiMs) { // satu file surah; mulai di posisi ayat (fragmen #t= + currentTime setelah metadata)
-  const el = audio(); M.mode = "surah"; _wk = d; _wkq = qoriKini().id;
+  const el = audio(); el.loop = false; M.mode = "surah"; _wk = d; _wkq = qoriKini().id;
   const detik = Math.max(0, mulaiMs) / 1000; _tunggu = detik > 0.2 ? detik : null;
   el.src = d.url + (detik > 0.2 ? "#t=" + detik.toFixed(2) : "");
   const geser = () => { el.removeEventListener("loadedmetadata", geser); if (detik > 0.2 && Math.abs(el.currentTime - detik) > 1) { try { el.currentTime = detik; } catch (e) { } } };
@@ -139,7 +145,7 @@ function setelSurah(d, mulaiMs) { // satu file surah; mulai di posisi ayat (frag
 async function mulai(s, a) {
   const q = qoriKini(), no = ++_minta, el = audio(), bas = M.basmalah;
   const d0 = waktuTersimpan(q, s);
-  if (el.paused) { el.src = SENYAP; const p = el.play(); if (p && p.catch) p.catch(() => { }); } // buka izin putar iPhone (ketukan langsung)
+  if (el.paused || el.src === SENYAP) { el.loop = true; el.src = SENYAP; const p = el.play(); if (p && p.catch) p.catch(() => { }); } // buka izin putar iPhone & jaga sesi suara tetap hidup selama menyiapkan (senyap berulang)
   M.muat = true; kabari();
   await UN.siapkan();
   if (UN.punyaLokal(q.id, s, a)) { // sudah diunduh → putar dari HP (tanpa internet, lanjut antar-surah)
@@ -147,7 +153,7 @@ async function mulai(s, a) {
     if (no !== _minta) { if (g) URL.revokeObjectURL(g.url); return; }
     if (g) return setelLokal(g, s, a, bas);
   }
-  if (navigator.onLine === false && !d0) { M.main = M.muat = false; if (el.src === SENYAP) el.pause(); kabari(); return toast(`Suara ${q.nama} untuk surah ini belum diunduh. Unduh di Pengaturan Al-Qur'an → Unduh suara (offline).`, "err"); }
+  if (navigator.onLine === false && !d0) { M.main = M.muat = false; if (el.src === SENYAP) { el.loop = false; el.pause(); } kabari(); return toast(`Suara ${q.nama} untuk surah ini belum diunduh. Unduh di Pengaturan Al-Qur'an → Unduh suara (offline).`, "err"); }
   const d = d0 || (await ambilWaktu(q, s));
   if (no !== _minta) return; // sudah diganti permintaan lain
   if (d) setelSurah(d, a === 1 ? 0 : d.w[a - 1][0]); else setelAyat();
@@ -157,7 +163,7 @@ export function putar(s, a = 1) {
   if (_wkq === qoriKini().id && _audio && _audio.src !== SENYAP && keSA(s, a, a === 1 && adaBasmalah(s))) { M.tutup = false; return; }
   M.s = s; M.a = a; M.tutup = false; M.basmalah = a === 1 && adaBasmalah(s); M.main = true;
   try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) { } // Safari: tetap bunyi saat terkunci/mode senyap
-  mulai(s, a);
+  mulai(s, a).catch(e => { console.warn("murottal", e); if (_audio && _audio.src === SENYAP) { _audio.loop = false; _audio.pause(); } M.main = M.muat = false; kabari(); gagal(); });
 }
 // lompat ke ayat lain di berkas yang sedang diputar (geser posisi saja → tetap jalan walau layar terkunci):
 // mode surah = ayat di surah yang sama; mode lokal (dari HP) = ayat mana pun di garis waktu, termasuk surah berikutnya
@@ -173,20 +179,32 @@ function keSA(s, a, basmalah) {
 function lanjut() {
   if (M.mode === "lokal") { // garis waktu habis (ayat berikutnya belum diunduh / akhir mushaf) → lanjut dari internet bila bisa
     const g = _lok && _lok.seg[_lok.seg.length - 1], n = g && berikut(g[0], g[1] || 1); if (!n) { M.main = false; kabari(); return; }
-    M.s = n[0]; M.a = n[1]; M.basmalah = n[1] === 1 && adaBasmalah(n[0]); mulai(n[0], n[1]); return;
+    M.s = n[0]; M.a = n[1]; M.basmalah = n[1] === 1 && adaBasmalah(n[0]); mulai(n[0], n[1]).catch(() => { M.main = M.muat = false; kabari(); }); return;
   }
-  if (M.mode === "surah") { const n = M.s < 114 ? M.s + 1 : 0; if (!n) { M.main = false; kabari(); return; } M.s = n; M.a = 1; M.basmalah = adaBasmalah(n); mulai(n, 1); return; }
+  if (M.mode === "surah") { const n = M.s < 114 ? M.s + 1 : 0; if (!n) { M.main = false; kabari(); return; } M.s = n; M.a = 1; M.basmalah = adaBasmalah(n); mulai(n, 1).catch(() => { M.main = M.muat = false; kabari(); }); return; }
   if (M.basmalah) { M.basmalah = false; setelAyat(); return; }
   const n = berikut(M.s, M.a); if (!n) { M.main = false; kabari(); return; }
   M.s = n[0]; M.a = n[1]; M.basmalah = n[1] === 1 && adaBasmalah(n[0]);
   setelAyat();
 }
 export function jeda() { _minta++; _tundaLanjut = false; if (_audio) _audio.pause(); M.main = false; M.muat = false; kabari(); }
-export function lanjutkan() { if (!_audio || !_audio.getAttribute("src") || _audio.src === SENYAP) return putar(M.s || 1, M.a || 1); M.main = true; const p = _audio.play(); if (p && p.catch) p.catch(() => { }); kabari(); }
+export function lanjutkan() {
+  // berkas masih ada → putar LANGSUNG (sinkron, tanpa menunggu apa pun) agar tombol layar kunci/Pusat Kontrol selalu bekerja
+  if (adaBerkas()) {
+    // tanpa internet & sedang memutar dari internet padahal surah ini sudah diunduh → pindah ke suara di HP
+    if (navigator.onLine === false && M.mode !== "lokal" && UN.punyaLokal(qoriKini().id, M.s, M.a)) { _wkq = ""; return putar(M.s, M.a); }
+    M.main = true; const p = _audio.play(); if (p && p.catch) p.catch(() => { const pos = M; _wkq = ""; putar(pos.s || 1, pos.a || 1); }); kabari(); return;
+  }
+  const t = posTersimpan(); if (!M.s && t) { M.s = t.s; M.a = t.a; }
+  _wkq = ""; putar(M.s || 1, M.a || 1);
+}
+const posTersimpan = () => { try { const o = JSON.parse(localStorage.getItem(KUNCI_POS) || "null"); return o && o.s >= 1 && o.s <= 114 ? o : null; } catch (e) { return null; } };
 export function berhenti() {
   _minta++; if (_audio) { _audio.pause(); _audio.removeAttribute("src"); try { _audio.load(); } catch (e) { } }
   if (_lokUrl) { try { URL.revokeObjectURL(_lokUrl); } catch (e) { } _lokUrl = ""; }
-  M.main = M.muat = false; M.s = 0; M.a = 0; M.basmalah = false; M.mode = ""; _wk = null; _lok = null; kabari();
+  M.main = M.muat = false; M.s = 0; M.a = 0; M.basmalah = false; M.mode = ""; _wk = null; _lok = null;
+  try { localStorage.removeItem(KUNCI_POS); const ms = navigator.mediaSession; if (ms) { ms.metadata = null; ms.playbackState = "none"; } } catch (e) { }
+  kabari();
 }
 export function tutupBar() { berhenti(); M.tutup = true; kabari(); }
 export function bukaBar() { M.tutup = false; kabari(); }
@@ -195,11 +213,24 @@ export function gantiQori(id) {
   if (M.s && jalan) { _wkq = ""; putar(M.s, M.a); } else if (_audio) { _audio.removeAttribute("src"); M.main = false; M.mode = ""; }
   kabari();
 }
+// v6.17 tombol layar kunci / Pusat Kontrol dipasang SEKALI saat aplikasi dibuka (juga setelah aplikasi dimuat ulang),
+// sehingga "Putar" selalu ada yang menangani; posisi terakhir dipulihkan dari HP bila pemutar belum ada.
+let _tombol = false;
+function pasangTombolMedia() {
+  const ms = typeof navigator !== "undefined" && navigator.mediaSession; if (!ms || _tombol) return; _tombol = true;
+  const coba = (k, f) => { try { ms.setActionHandler(k, f); } catch (e) { } };
+  coba("play", () => lanjutkan()); coba("pause", () => jeda());
+  coba("stop", () => berhenti());
+  coba("nexttrack", () => { if (!M.s) return lanjutkan(); const n = berikut(M.s, M.a); if (n) putar(n[0], n[1]); });
+  coba("previoustrack", () => { if (!M.s) return lanjutkan(); if (M.a > 1) putar(M.s, M.a - 1); });
+}
+function keadaanMedia() { try { const ms = navigator.mediaSession; if (ms && M.s) ms.playbackState = M.main || M.muat ? "playing" : "paused"; } catch (e) { } }
+try { if (typeof navigator !== "undefined" && navigator.mediaSession && localStorage.getItem(KUNCI_POS)) pasangTombolMedia(); } catch (e) { }
 function mediaSession() {
   const ms = navigator.mediaSession; if (!ms || !M.s) return;
   try {
     ms.metadata = new MediaMetadata({ title: `${SURAH[M.s - 1][0]} · ${M.basmalah ? "Basmalah" : "ayat " + M.a}`, artist: qoriKini().nama, album: "Al-Qur'an · MuawanahQu", artwork: [{ src: "icon-192.png", sizes: "192x192", type: "image/png" }] });
-    ms.setActionHandler("play", lanjutkan); ms.setActionHandler("pause", jeda);
+    pasangTombolMedia();
     ms.setActionHandler("nexttrack", () => { const n = berikut(M.s, M.a); if (n) putar(n[0], n[1]); });
     ms.setActionHandler("previoustrack", () => { if (M.a > 1) putar(M.s, M.a - 1); });
   } catch (e) { }

@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v6.17", tgl: "7 Desember 2026", penting: false,
+    staf: ["Perbaikan murottal: tombol Putar/Jeda di layar kunci dan Pusat Kontrol kini selalu bekerja, termasuk tanpa internet (suara yang sudah diunduh). Aplikasi tidak lagi memperbarui diri saat murottal sedang diputar atau dijeda."],
+    wali: ["Perbaikan murottal: tombol Putar/Jeda di layar kunci kini selalu bekerja, juga tanpa internet untuk suara yang sudah diunduh."] },
   { v: "v6.16", tgl: "7 Desember 2026", penting: true,
     staf: ["Mode tamu: di layar masuk ada tombol \"Masuk sebagai tamu\". Keluarga besar, alumni, dan masyarakat bisa membuka Al-Qur'an, Dzikir & Doa, Jadwal Sholat, Info Pondok, dan Kabar Pondok tanpa akun.",
       "Tamu hanya bisa melihat Kabar (Barakallah, komentar, dan pesan tetap khusus akun pondok). NIS dan data santri lain tidak pernah tampil untuk tamu."],
