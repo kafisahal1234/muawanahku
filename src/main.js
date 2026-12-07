@@ -54,6 +54,7 @@ import * as TS from "./s_tahsin.js";
 import * as KH from "./s_khidmah.js";
 import * as LP from "./s_laporan.js";
 import * as NT from "./notif.js";
+import * as PB from "./publik.js";
 import { me } from "./common.js";
 import { LOGO } from "./data.js";
 import { APP_LOGO } from "./logo_app.js";
@@ -184,7 +185,9 @@ function Splash() {
 }
 try { if (self.__MQ_EMU) { window.__mqS = S; window.__mqL = L; } } catch (e) { } // hanya uji emulator
 function App() {
-  useApp(); const online = useOnline(); PS.usePendengarPesan(); if (nav.user && nav.user.kind === "wali" && S.sesi) dengarWali(nav.user.id); // v5.91 wali: unduh catatan ananda saja
+  useApp(); const online = useOnline(); PS.usePendengarPesan();
+  // v6.16 akun staf menyusun salinan Kabar untuk tamu (mk_publik) — hanya yang berubah, paling sering 1 menit sekali
+  useEffect(() => { if (!(S.ready && S.cloud && S.sesi && S.sesi.jenis === "staff")) return; const tm = setTimeout(() => PB.selaraskanPublik(), 8000); return () => clearTimeout(tm); }, [S.ver]); if (nav.user && nav.user.kind === "wali" && S.sesi) dengarWali(nav.user.id); // v5.91 wali: unduh catatan ananda saja
   // Daftarkan kode akses wali ke server (dipakai aturan database untuk sesi wali); hanya dari akun staf, saat data santri berubah
   useEffect(() => { if (!(S.ready && S.cloud && S.sesi && S.sesi.jenis === "staff")) return; const tm = setTimeout(() => {
     const peta = L.petaKodeWali(), sig = JSON.stringify(peta); if (sig === App._kw) return; App._kw = sig;
@@ -212,6 +215,13 @@ function App() {
   useEffect(() => { initStore(); try { const u = JSON.parse(localStorage.getItem("mk_user") || sessionStorage.getItem("mk_user") || "null"); if (u) nav.setUser(u, { splash: true, kembali: true }); } catch (e) { } }, []);
   const u = nav.user;
   // Database terkunci per sesi: pengguna lama tanpa sesi / sesi yang tidak lagi sah diminta masuk ulang
+  // v6.16 tamu (tanpa akun): hanya fitur umum, tidak membaca database pondok
+  if (u && u.kind === "tamu") {
+    const top = nav.top, bolehTop = top && PB.LAYAR_TAMU.has(top.screen), Screen = bolehTop ? SCREENS[top.screen] : PB.TAMU_TABS[PB.TAMU_TABS[nav.tab] ? nav.tab : "home"];
+    const key = bolehTop ? top.screen + JSON.stringify(top.params) + nav.depth : "tab-" + nav.tab;
+    return html`<div class=${"app tamu" + (bolehTop ? " sub" : "")}>${nav.splash ? html`<${Splash} />` : null}<div class=${"scr dir-" + nav.dir} key=${key}><${Boundary}>${Screen ? html`<${Screen} ...${bolehTop ? top.params : {}} />` : null}</${Boundary}></div>
+      ${!online ? html`<${TandaLuring} n=${0} />` : null}<${PilPembaruan} />${bolehTop ? null : html`<${PB.TamuNav} />`}<${SH.PengingatSholat} /><${ToastHost} /></div>`;
+  }
   const sesiBeda = u && S.sesi && ((u.kind === "staff") !== (S.sesi.jenis === "staff") || (S.sesi.sid && u.kind === "staff" && S.sesi.sid !== u.id));
   if (u && (S.perluMasuk || S.sesiHabis || sesiBeda)) {
     const habis = S.sesiHabis; nav.setUser(null); L.keluarAkun();

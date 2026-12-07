@@ -7395,5 +7395,18 @@ export const KAMUS2 = {
 "Ayat berikutnya": ["Next verse", "الآية التالية"],
 "Dasar": ["Basics", "الأساسيات"],
 "Mad": ["Madd", "المد"],
-"Waqaf": ["Waqf", "الوقف"]
+"Waqaf": ["Waqf", "الوقف"],
+"Masuk sebagai tamu": ["Continue as guest", "الدخول كضيف"],
+"Sahabat Qur'an": ["Friend of the Qur'an", "صديق القرآن"],
+"Info Pondok": ["About the school", "عن المعهد"],
+"Punya akun pondok?": ["Have a school account?", "هل لديك حساب؟"],
+"Kabar terbaru": ["Latest news", "آخر الأخبار"],
+"Khusus akun pondok": ["For school accounts only", "لحسابات المعهد فقط"],
+"Masuk ke akun": ["Sign in", "تسجيل الدخول"],
+"Nanti saja": ["Maybe later", "لاحقًا"],
+"Masuk untuk berkomentar": ["Sign in to comment", "سجّل الدخول للتعليق"],
+"Tentang pondok": ["About the school", "عن المعهد"],
+"Ikuti kami": ["Follow us", "تابعنا"],
+"Situs resmi": ["Official website", "الموقع الرسمي"],
+"Belum ada komentar": ["No comments yet", "لا توجد تعليقات بعد"]
 };

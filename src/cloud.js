@@ -157,6 +157,19 @@ export async function connectFirestore(cfg) {
   };
 }
 
+// v6.16 Kabar untuk tamu (tanpa akun): mk_publik = salinan kabar siap tampil (disusun akun staf), dibaca tanpa sesi.
+// Kueri terbaru (urut waktu, dibatasi n) + baca/tulis satu dokumen langsung (tidak ikut data aplikasi).
+export function dengarTerbaru(col, field, n, cb) {
+  if (!FS || !DB) return () => {};
+  try { return FS.onSnapshot(FS.query(FS.collection(DB, "mk_" + col), FS.orderBy(field, "desc"), FS.limit(n)), snap => cb(snap.docs.map(x => ({ id: x.id, ...dec(x.data()) })), null), e => cb(null, e || true)); }
+  catch (e) { return () => {}; }
+}
+export async function bacaDoc(col, id, server) {
+  if (!FS || !DB) return null; const ref = FS.doc(DB, "mk_" + col, id);
+  const x = await batasWaktu(server ? FS.getDocFromServer(ref) : FS.getDoc(ref), 15000, "timeout"); return x.exists() ? dec(x.data()) : null;
+}
+export async function tulisDoc(col, id, obj) { if (!FS || !DB) return; await batasWaktu(FS.setDoc(FS.doc(DB, "mk_" + col, id), enc(obj)), 20000, "timeout"); }
+export async function hapusDoc(col, id) { if (!FS || !DB) return; await batasWaktu(FS.deleteDoc(FS.doc(DB, "mk_" + col, id)), 20000, "timeout"); }
 // Dengarkan satu dokumen (mis. kotak notifikasi akun ini) tanpa ikut data aplikasi
 export function dengarDoc(col, id, cb) {
   if (!FS || !DB) return () => {};

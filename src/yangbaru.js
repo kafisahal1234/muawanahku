@@ -9,6 +9,10 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v6.16", tgl: "7 Desember 2026", penting: true,
+    staf: ["Mode tamu: di layar masuk ada tombol \"Masuk sebagai tamu\". Keluarga besar, alumni, dan masyarakat bisa membuka Al-Qur'an, Dzikir & Doa, Jadwal Sholat, Info Pondok, dan Kabar Pondok tanpa akun.",
+      "Tamu hanya bisa melihat Kabar (Barakallah, komentar, dan pesan tetap khusus akun pondok). NIS dan data santri lain tidak pernah tampil untuk tamu."],
+    wali: ["Keluarga besar kini bisa ikut membaca Kabar Pondok, Al-Qur'an, dan Dzikir & Doa lewat tombol \"Masuk sebagai tamu\" di layar masuk, tanpa akun."] },
   { v: "v6.15", tgl: "7 Desember 2026", penting: true,
     staf: ["Warna tajwid di mushaf: Al-Qur'an → Pengaturan → Tampilkan warna tajwid. Ada juga Panduan Tajwid (Dasar · Mad · Waqaf) dengan contoh ayat dan suaranya.",
       "Pemutar murottal lebih ringkas seperti NU Online: saat diputar ada tombol mundur, jeda, maju, berhenti, dan tombol mik untuk ganti qori.",

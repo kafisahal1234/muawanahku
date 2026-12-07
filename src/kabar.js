@@ -90,7 +90,7 @@ export function kabarItems() {
 }
 
 // ---------------- pelaku, reaksi, komentar ----------------
-export const pelaku = () => { const u = nav.user; return !u ? "" : u.kind === "wali" ? "w_" + u.id : u.id; };
+export const pelaku = () => { const u = nav.user; return !u || u.kind === "tamu" ? "" : u.kind === "wali" ? "w_" + u.id : u.id; };
 const PERAN = [["yayasan", "Yayasan"], ["mudir", "Mudir"], ["wadir_tahfidz", "Wadir"], ["wadir_kurikulum", "Wadir"], ["wadir_kesantrian", "Wadir"], ["admin", "Admin"]];
 export function infoPelaku(o) {
   // v5.74: wali memakai NAMA LENGKAP santri (panggilan bisa kembar) + kelas; ketuk nama/foto → lembar profil ringkas
