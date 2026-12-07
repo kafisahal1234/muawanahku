@@ -41,6 +41,6 @@ async def main():
         print("opsi:", await pg.locator(".tb-opsi").inner_text())
         await pg.screenshot(path=f"{OUT}/dz9_tasbih.png"); print("tasbih:", await pg.locator(".tb-bulat b").inner_text())
         await pg.evaluate("document.documentElement.dataset.tema='gelap'"); await pg.locator("[aria-label=Kembali]").first.click(); await pg.wait_for_timeout(500)
-        await pg.locator('.dz-row:has-text("Doa Harian")').click(); await pg.wait_for_timeout(800); await pg.screenshot(path=f"{OUT}/dz10_gelap.png")
+        await pg.locator('.dz-row:has-text("Kumpulan Doa")').click(); await pg.wait_for_timeout(600); await pg.locator('.dz-row:has-text("Doa Keseharian")').click(); await pg.wait_for_timeout(800); await pg.screenshot(path=f"{OUT}/dz10_gelap.png")
         print("galat:", errs); await br.close()
 asyncio.run(main())
