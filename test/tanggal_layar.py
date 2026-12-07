@@ -44,7 +44,7 @@ async def main():
         pg = await b.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=2, timezone_id="Asia/Jakarta"); pg.on("pageerror", lambda e: err.append(str(e)))
         await pg.clock.install(time="2026-12-04T00:30:00+07:00")
         await pg.goto(URL_DIST); await pg.wait_for_timeout(500)
-        await pg.locator("text=Wali Santri").first.click(); await pg.locator("text=Lihat semua akun demo").click(); await pg.wait_for_timeout(300)
+        await pg.locator("text=Lihat semua akun demo").click(); await pg.wait_for_timeout(300)
         await pg.locator(".demo-acc").nth(2).click(); await pg.wait_for_timeout(4000)
         hasil["wali"] = await pg.evaluate(TGL); await pg.screenshot(path=str(O / "6_wali.png"))
         await b.close()

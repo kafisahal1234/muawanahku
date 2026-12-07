@@ -122,7 +122,7 @@ function ProfilSantri({ id }) {
   const h = L.hafalan(s), r = peringkatHafalan(s), hal = Math.floor(h.baris / 15), selesai = new Set(h.selesai);
   const TAMPIL = ["panggilan", "nis", "tempatLahir", "lahir", "ayah", "ibu", "namaWali", "hpWali", "hpAyah", "hpIbu"];
   const lain = BIODATA.filter(([k]) => !TAMPIL.includes(k) && s[k]), tambahan = Object.entries(s.tambahan || {}).filter(([, v]) => v);
-  const p = persenBiodata(s), kode = L.kodeAkses(s);
+  const p = persenBiodata(s), kode = `NIS ${L.nisBersih(s.nis) || "—"} · sandi ${L.sandiWali(s)}`;
   const paralel = [...new Set(L.santriList().filter(x => (String(x.kelas || "").match(/\d+/) || [""])[0] === r.tingkat).map(x => x.kelas))].sort();
   // peta 30 juz urut hafalan pondok: Juz 30, 29, lalu 1, 2, …
   const URUT = [30, 29, ...Array.from({ length: 28 }, (_, i) => i + 1)], kini = h.khatam ? 0 : h.aktif, pKini = kini ? Math.min(1, h.baris / L.juzLines(kini)) : 0;
@@ -154,7 +154,7 @@ function ProfilSantri({ id }) {
 }
 function KodeAkses({ kode }) {
   const [lihat, setLihat] = useState(false);
-  return html`<div class="kv"><span>Kode akses</span><b class="akun-kode">${lihat ? kode : "••••••••••"} <button class="icon-btn" aria-label=${lihat ? "Sembunyikan kode" : "Tampilkan kode"} onClick=${() => setLihat(!lihat)}><${Icon} n=${lihat ? "eyeoff" : "eye"} s=${17} /></button></b></div>`;
+  return html`<div class="kv"><span>Masuk aplikasi</span><b class="akun-kode">${lihat ? kode : "••••••••••"} <button class="icon-btn" aria-label=${lihat ? "Sembunyikan kode" : "Tampilkan kode"} onClick=${() => setLihat(!lihat)}><${Icon} n=${lihat ? "eyeoff" : "eye"} s=${17} /></button></b></div>`;
 }
 export function ProfilAkun({ jenis, id }) {
   useApp();

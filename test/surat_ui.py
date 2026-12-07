@@ -44,7 +44,7 @@ async def main():
         data = await pg.evaluate("localStorage.getItem('muawanahku_demo_v1')")
         ctx2 = await b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2); pg = await ctx2.new_page(); pg.on("pageerror", lambda e: errs.append(str(e)))
         await pg.goto(U); await pg.evaluate("d=>{localStorage.clear();localStorage.setItem('muawanahku_demo_v1',d)}", data); await pg.goto(U); await pg.wait_for_timeout(700)
-        await pg.click("button:text-is('Wali Santri')"); await pg.locator("form input").first.fill("fadoli22082012"); await pg.click("button[type=submit]"); await pg.wait_for_timeout(900)
+        await pg.locator("form input").first.fill("fadoli22082012"); await pg.click("button[type=submit]"); await pg.wait_for_timeout(900)
         await pg.screenshot(path=f"{O}/7_wali_home.png")
         await pg.locator("text=Skorsing").first.click(); await pg.wait_for_timeout(500); await pg.screenshot(path=f"{O}/8_wali_izin.png")
         await b.close()

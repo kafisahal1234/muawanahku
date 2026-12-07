@@ -7330,5 +7330,13 @@ export const KAMUS2 = {
 "Ustadz, staf, santri & wali": ["Teachers, staff, students & parents", "الأساتذة والموظفون والطلاب وأولياء الأمور"],
 "Isi teks": ["Text content", "نص المحتوى"],
 "Kategori": ["Category", "الفئة"],
-"Judul": ["Title", "العنوان"]
+"Judul": ["Title", "العنوان"],
+"Username atau NIS": ["Username or student ID", "اسم المستخدم أو رقم الطالب"],
+"Ustadz memakai username, wali santri memakai NIS ananda.": ["Teachers use their username, parents use the student ID.", "الأساتذة باسم المستخدم، وأولياء الأمور برقم الطالب."],
+"Masuk sebagai wali santri": ["Sign in as parent", "الدخول كولي أمر"],
+"Masuk sebagai ustadz / staf": ["Sign in as teacher / staff", "الدخول كأستاذ / موظف"],
+"Masuk dengan kode akses": ["Sign in with access code", "الدخول برمز الوصول"],
+"Kata sandi tidak perlu diisi": ["No password needed", "لا حاجة لكلمة المرور"],
+"Kata sandi: nama panggilan + tanggal lahir": ["Password: nickname + date of birth", "كلمة المرور: اسم الشهرة + تاريخ الميلاد"],
+"Cara masuk aplikasi": ["How to sign in", "طريقة الدخول"]
 };

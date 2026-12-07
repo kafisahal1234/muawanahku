@@ -28,7 +28,7 @@ async def main():
             print(u, "kinerja: jumlah perlu", kin.get("jumlah_perlu_tindak_lanjut"), "| akses:", kin.get("catatan_akses"))
         # wali: hanya ananda sendiri
         await pg.evaluate("sessionStorage.clear(); localStorage.removeItem('mk_user'); localStorage.setItem('mq:adzan','0')"); await pg.goto(URL_DIST); await pg.wait_for_timeout(600)
-        await pg.locator("text=Wali Santri").first.click(); await pg.locator("text=Lihat semua akun demo").click(); await pg.wait_for_timeout(300)
+        await pg.locator("text=Lihat semua akun demo").click(); await pg.wait_for_timeout(300)
         await pg.locator(".demo-acc").nth(3).click(); await pg.wait_for_timeout(4000)
         await pg.evaluate("document.querySelector('.home-menu-more')?.click()"); await pg.wait_for_timeout(300); await pg.evaluate("[...document.querySelectorAll('.tile, .ai-wl')].find(x=>x.textContent.includes('Asisten AI')).click()"); await pg.wait_for_timeout(900)
         await pg.fill("textarea", "uji alat data santri"); await pg.click(".chat-send"); await pg.wait_for_timeout(3000)

@@ -37,7 +37,7 @@ async def main():
         h["suka"] = await pg.locator(".ig-post").first.locator(".ig-likes").count()
         # wali: komentar dari Beranda (linimasa IG)
         await pg.evaluate("sessionStorage.clear(); localStorage.removeItem('mk_user'); localStorage.setItem('mq:adzan','0')"); await pg.goto(URL_DIST); await pg.wait_for_timeout(600)
-        await pg.locator("text=Wali Santri").first.click(); await pg.locator("text=Lihat semua akun demo").click(); await pg.wait_for_timeout(300)
+        await pg.locator("text=Lihat semua akun demo").click(); await pg.wait_for_timeout(300)
         await pg.locator(".demo-acc").nth(2).click(); await pg.wait_for_timeout(4000)
         await pg.locator(".fab-tab").click(); await pg.wait_for_timeout(600)
         # pakai posting pengumuman uji (urutan posting bisa bergeser: mis. pengingat Al-Kahfi pada hari Jumat)

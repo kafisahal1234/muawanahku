@@ -29,7 +29,7 @@ export function bukaWaWali(no, teks) {
 // ---------- Template pesan ----------
 export const pesan = {
   sapa: s => `${salam(s)}\n\n`,
-  kode: s => `${salam(s)}\n\nBerikut kode akses aplikasi *MuawanahQu* untuk memantau hafalan, kehadiran, dan kabar ananda ${panggil(s)} di pondok:\n\nKode akses: *${L.kodeAkses(s)}*\n\nCara masuk:\n1. Buka ${SITUS}\n2. Pilih *Wali Santri*\n3. Masukkan kode akses di atas, lalu *Masuk*\n\nAgar mudah dibuka lagi, tambahkan ke layar utama HP (Chrome: menu ⋮ → Tambahkan ke layar utama · iPhone: tombol Bagikan → Tambah ke Layar Utama).\nMohon kode ini tidak dibagikan ke orang lain.${penutup}`,
+  kode: s => `${salam(s)}\n\nBerikut cara masuk aplikasi *MuawanahQu* untuk memantau hafalan, kehadiran, dan kabar ananda ${panggil(s)} di pondok:\n\nUsername (NIS): *${L.nisBersih(s.nis) || "-"}*\nKata sandi: *${L.sandiWali(s)}* (nama panggilan + tanggal lahir)\n\nCara masuk:\n1. Buka ${SITUS}\n2. Isi NIS dan kata sandi di atas, lalu *Masuk*\n\nAgar mudah dibuka lagi, tambahkan ke layar utama HP (Chrome: menu ⋮ → Tambahkan ke layar utama · iPhone: tombol Bagikan → Tambah ke Layar Utama).\nMohon tidak dibagikan ke orang lain.${penutup}`,
   setoran: (s, info) => `${salam(s)}\n\nKami ingin mengabarkan bahwa ananda ${panggil(s)} ${info.terakhir ? `belum menyetorkan hafalan baru sejak ${L.fmtTgl(info.terakhir)}` : "belum menyetorkan hafalan baru"}. Hafalan saat ini: ${info.posisi}.\nMohon doa dan dukungan Ayah/Bunda agar ananda kembali semangat menambah dan menjaga hafalannya.${penutup}`,
   izin: (s, i) => `${salam(s)}\n\nIzin ${String(i.jenis || "").toLowerCase()} ananda ${panggil(s)} sudah dicatat pondok:\n• Alasan: ${i.alasan || "—"}\n• Keluar: ${L.fmtDT(i.keluar)}\n• Kembali paling lambat: *${L.fmtDT(i.kembali)}*\n• ${i.jenis === "Keluar" ? "Pendamping" : "Penjemput"}: ${i.penjemput || "—"}\n\nMohon ananda diantar kembali ke pondok tepat waktu.${penutup}`,
   telat: (s, i) => `${salam(s)}\n\nIzin ananda ${panggil(s)} berakhir pada *${L.fmtDT(i.kembali)}*, namun sampai saat ini ananda belum tercatat kembali di pondok.\nMohon kabar dari Ayah/Bunda mengenai keberadaan ananda dan perkiraan waktu kembali.${penutup}`,
@@ -68,7 +68,7 @@ export function KontakWali({ s }) {
     <${Sheet} open=${pilih && bolehKabar} title="Kirim kabar ke wali" onClose=${() => setPilih(false)}>
       <p class="small" style="margin:0 0 10px">Pilih pesan. WhatsApp terbuka dengan teks siap kirim; bisa diubah dulu sebelum dikirim.</p>
       <div class="list">
-        ${bolehKodeWali(s) ? html`<${Row} name="Kode akses aplikasi" sub=${`Kode: ${L.kodeAkses(s)} · beserta cara masuk`} icon=${html`<${Icon} n="lock" s=${18} />`} onClick=${() => kirim(pesan.kode(s))} />` : null}
+        ${bolehKodeWali(s) ? html`<${Row} name="Cara masuk aplikasi" sub=${`NIS ${L.nisBersih(s.nis) || "—"} · sandi ${L.sandiWali(s)}`} icon=${html`<${Icon} n="lock" s=${18} />`} onClick=${() => kirim(pesan.kode(s))} />` : null}
         <${Row} name="Setoran hafalan tertinggal" sub="Kabar belum setor hafalan baru" icon=${html`<${Icon} n="book" s=${18} />`} onClick=${() => kirim(pesan.setoran(s, infoSetoran(s)))} />
         <${Row} name="Pesan bebas" sub="Hanya salam pembuka" icon=${html`<${Icon} n="chat" s=${18} />`} onClick=${() => kirim(pesan.sapa(s))} />
       </div></${Sheet}></${Card}>`;

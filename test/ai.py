@@ -100,7 +100,7 @@ async def main():
         print("tiles yudistira:", await pg.locator(".tile-lb").all_inner_texts())
         await pg.close()
         pg = await page()
-        await pg.click("button:text-is('Wali Santri')"); await pg.wait_for_timeout(200)
+        await pg.wait_for_timeout(200)
         await pg.fill("input.in", await pg.evaluate("1") and "faeyzamasril"); await pg.wait_for_timeout(100)
         await pg.close()
         # 5) Asisten AI (staf & wali), impor nilai, impor jadwal
@@ -130,7 +130,7 @@ async def main():
         await pg.screenshot(path="test/ai6_jadwal.png", full_page=True)
         await pg.close()
         pg = await page()
-        await pg.click("button:text-is('Wali Santri')"); await pg.wait_for_timeout(200)
+        await pg.wait_for_timeout(200)
         kode = await pg.evaluate("1") and None
         await pg.close()
         print("ERRORS:", errs)

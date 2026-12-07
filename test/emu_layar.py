@@ -42,7 +42,7 @@ async def masukStaf(pg, u, p):
     await pg.wait_for_function("window.__mqS && window.__mqS.ready && window.__mqS.sesi", timeout=30000); await pg.wait_for_timeout(5000)
 
 async def masukWali(pg, kode):
-    await pg.locator(".seg button", has_text="Wali Santri").click(); await pg.wait_for_timeout(300)
+    await pg.wait_for_timeout(300)
     await pg.locator("form input").first.fill(kode); await pg.click("button[type=submit]")
     await pg.wait_for_timeout(9000)
 
