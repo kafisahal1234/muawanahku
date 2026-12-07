@@ -24,7 +24,7 @@ gcloud services enable cloudfunctions.googleapis.com run.googleapis.com cloudbui
 judul "3. Izin akun layanan (deploy dari GitHub tanpa kunci + menjalankan fungsi)"
 for R in roles/cloudfunctions.admin roles/run.admin roles/iam.serviceAccountUser roles/artifactregistry.admin roles/cloudscheduler.admin \
          roles/eventarc.admin roles/eventarc.eventReceiver roles/run.invoker roles/pubsub.admin roles/cloudbuild.builds.editor \
-         roles/firebaserules.admin roles/storage.objectAdmin roles/serviceusage.serviceUsageConsumer; do
+         roles/firebaserules.admin roles/storage.objectAdmin roles/serviceusage.serviceUsageConsumer roles/firebasestorage.admin; do
   gcloud projects add-iam-policy-binding "$P" --member="serviceAccount:$SA" --role="$R" --condition=None -q >/dev/null && ok "$R"
 done
 # agen layanan Google (biasanya diatur otomatis; dipasang di sini karena kebijakan organisasi bisa mematikan pemberian otomatis)
