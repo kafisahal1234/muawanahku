@@ -238,19 +238,32 @@ export function PilihQori({ open, onClose }) {
 }
 
 // bar di bawah layar baca. mulai = [surah, ayat] yang diputar bila menekan Putar (ayat pertama halaman / ayat yang terlihat)
+// v6.15 (contoh NU Online): bar rendah di dasar layar — kiri "Putar surah" + Surah a/jml; kanan saat diam: [▶ Putar] · 🎙 (ganti qori) · ×,
+// saat diputar: ⏪ ⏸ ⏩ ■ (hentikan) · 🎙. Tidak ada pemutar mengambang di luar Al-Qur'an: suara tetap berbunyi, kendali lewat layar kunci.
+const Mundur = () => html`<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M11.5 6v12L3 12zM21 6v12l-8.5-6z" fill="currentColor" /></svg>`;
+const Maju = () => html`<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12.5 6v12L21 12zM3 6v12l8.5-6z" fill="currentColor" /></svg>`;
+const Kotak = () => html`<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="4.5" y="4.5" width="15" height="15" rx="2.5" fill="currentColor" /></svg>`;
 export function BarMurottal({ mulai }) {
   const m = useMurottal(), [pilih, setPilih] = useState(false);
   if (m.tutup || setelan().pemutar === false) return null;
-  const ada = m.s > 0, [s, a] = ada ? [m.s, m.a] : mulai || [1, 1], aktif = m.main || m.muat;
+  const ada = m.s > 0, [s, a] = ada ? [m.s, m.a] : mulai || [1, 1], aktif = m.main || m.muat, jalan = ada && (aktif || (_audio && _audio.getAttribute("src")));
   const tekan = () => { if (aktif) return jeda(); if (ada) return _audio && _audio.getAttribute("src") ? lanjutkan() : putar(m.s, m.a); putar(...(mulai || [s, a])); };
+  const geser = d => { if (!ada) return; const n = d > 0 ? berikut(m.s, m.a) : m.a > 1 ? [m.s, m.a - 1] : m.s > 1 ? [m.s - 1, SURAH[m.s - 2][3]] : null; if (n) putar(n[0], n[1]); };
   const jml = SURAH[s - 1][3], persen = ada ? Math.min(100, (a / jml) * 100) : 0;
-  return html`<div class=${"mr-bar" + (aktif ? " main" : "")} role="region" aria-label="Pemutar murottal">
-    <i class="mr-prog" style=${`transform:scaleX(${persen / 100})`}></i>
-    <button type="button" class="mr-info" onClick=${() => setPilih(true)} aria-label=${"Pilih qori, sekarang " + qoriKini().nama}>
-      <small>${qoriKini().nama}${m.mode === "lokal" && aktif ? html`<em class="mr-hp">dari HP</em>` : null}<${Icon} n="down" s=${13} w=${2.4} /></small>
-      <b>${SURAH[s - 1][0]} ${m.basmalah && aktif ? "· Basmalah" : `${a}/${jml}`}</b></button>
-    <button type="button" class="mr-putar" onClick=${tekan} aria-label=${aktif ? "Jeda" : "Putar"}>${m.muat ? html`<span class="mr-spin" aria-hidden="true"></span>` : aktif ? html`<${Jeda} />` : html`<${Segi3} />`}<span>${aktif ? "Jeda" : "Putar"}</span></button>
-    <button type="button" class="mr-x" onClick=${tutupBar} aria-label="Tutup pemutar"><${Icon} n="x" s=${18} w=${2.4} /></button>
+  return html`<div class=${"mr-bar mr-nu" + (jalan ? " main" : "")} role="region" aria-label="Pemutar murottal">
+    ${ada ? html`<i class="mr-prog" style=${`transform:scaleX(${persen / 100})`}></i>` : null}
+    <div class="mr-info"><small>${m.mode === "lokal" && aktif ? "Putar surah · dari HP" : "Putar surah"}</small>
+      <b>${SURAH[s - 1][0]} ${m.basmalah && aktif ? "· Basmalah" : `${a}/${jml}`}</b></div>
+    <div class="mr-tombol">
+      ${jalan ? html`
+        <button type="button" class="mr-ib" onClick=${() => geser(-1)} aria-label="Ayat sebelumnya"><${Mundur} /></button>
+        <button type="button" class="mr-ib besar" onClick=${tekan} aria-label=${aktif ? "Jeda" : "Lanjutkan"}>${m.muat ? html`<span class="mr-spin" aria-hidden="true"></span>` : aktif ? html`<${Jeda} />` : html`<${Segi3} />`}</button>
+        <button type="button" class="mr-ib" onClick=${() => geser(1)} aria-label="Ayat berikutnya"><${Maju} /></button>
+        <button type="button" class="mr-ib stop" onClick=${berhenti} aria-label="Hentikan murottal"><${Kotak} /></button>`
+      : html`<button type="button" class="mr-putar" onClick=${tekan} aria-label="Putar murottal"><${Segi3} /><span>Putar</span></button>`}
+      <button type="button" class="mr-bulat mr-mic" onClick=${() => setPilih(true)} aria-label=${"Ganti qori, sekarang " + qoriKini().nama} title=${qoriKini().nama}><${Icon} n="mic" s=${19} w=${2.2} /></button>
+      ${jalan ? null : html`<button type="button" class="mr-bulat mr-x" onClick=${tutupBar} aria-label="Tutup pemutar"><${Icon} n="x" s=${18} w=${2.4} /></button>`}
+    </div>
     <${PilihQori} open=${pilih} onClose=${() => setPilih(false)} />
   </div>`;
 }

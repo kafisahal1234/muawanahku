@@ -9,6 +9,13 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v6.15", tgl: "7 Desember 2026", penting: true,
+    staf: ["Warna tajwid di mushaf: Al-Qur'an → Pengaturan → Tampilkan warna tajwid. Ada juga Panduan Tajwid (Dasar · Mad · Waqaf) dengan contoh ayat dan suaranya.",
+      "Pemutar murottal lebih ringkas seperti NU Online: saat diputar ada tombol mundur, jeda, maju, berhenti, dan tombol mik untuk ganti qori.",
+      "Murottal tetap berbunyi saat pindah menu atau aplikasi, tanpa jendela kecil yang mengganggu.",
+      "Nama surah di daftar Al-Qur'an kini berharakat, dan jarak antarbaris mushaf lebih lega."],
+    wali: ["Warna tajwid di mushaf bisa dinyalakan di Pengaturan Al-Qur'an, lengkap dengan panduan tajwid.",
+      "Pemutar murottal lebih ringkas dan tetap berbunyi saat membuka menu atau aplikasi lain."] },
   { v: "v6.14", tgl: "7 Desember 2026", penting: true,
     staf: ["Murottal bisa diunduh untuk offline: Al-Qur'an → Pengaturan → Unduh suara. Pilih qori, lalu unduh semua atau per juz. Setelah tersimpan, murottal bisa didengar tanpa internet dan lanjut ke surah berikutnya walau HP terkunci.",
       "Murottal tetap berbunyi saat kembali ke Beranda, membuka menu lain, atau berpindah ke aplikasi lain. Di luar layar Al-Qur'an ada pemutar kecil untuk jeda, lanjut, atau kembali ke ayat yang dibaca.",
