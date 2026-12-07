@@ -40,6 +40,7 @@ import { SholatHeader, KartuSholat } from "./s_sholat.js";
 import * as SH from "./s_sholat.js";
 import { KabarPondok, StoryBar } from "./kabar.js";
 import { AjakNotif, statusPush, kotakBelum, mulaiKotak } from "./notif.js";
+import { KartuPasang, bisaPasang, pasang } from "./pasang.js";
 import { bolehLaporan, belumDibaca } from "./laporan.js";
 const PrivasiIsi = () => html`<div class="prose" dangerouslySetInnerHTML=${{ __html: PRIVASI_HTML }}></div>`;
 
@@ -359,7 +360,7 @@ export function Beranda() {
       ${(layarLebar() ? m.semua : m.utama).map(t => html`<${Tile} icon=${t.icon} label=${t.label} color=${t.color} badge=${t.badge} onClick=${t.go} />`)}</div></${Card}>
     ${/* v6.9: tugas hari ini — di bawah menu (keputusan pengguna) */ html`<${KartuTugas} st=${st} />`}
     <${InfoLibur} />
-    <${AjakNotif} />
+    <${KartuPasang} /><${AjakNotif} />
     </div>`;
 }
 // Layar Semua Menu + Atur: pilih 8 menu Beranda dan geser urutannya (seret pegangan ⋮⋮ atau tombol naik/turun).
@@ -478,7 +479,7 @@ export function Akun() {
       ${st ? html`<${PrivatKabar} st=${st} pr=${pr} />` : null}
       <div class="group mt8">${item("clipboard", "Log perubahan data", st ? "Koreksi & penghapusan oleh akun ini" : "Perubahan biodata ananda", () => nav.go("logUbah"), "gold")}</div>
       <${Section} t="Tampilan & bahasa" /><div class="group">${item(tema === "gelap" ? "moon" : "sun", "Tema", { terang: "Mode terang", gelap: "Mode gelap", sistem: "Ikuti pengaturan HP" }[tema], () => setPilih("tema"), "indigo")}${item("eye", "Ukuran huruf", (UKURAN.find(x => x[0] === uk) || UKURAN[0])[1], () => setPilih("ukuran"), "green")}${item("globe", "Bahasa", (BAHASA.find(x => x[0] === bahasa()) || BAHASA[0])[1], () => setPilih("bahasa"), "teal")}</div>
-      <${Section} t="Informasi" /><div class="group">${sa ? item("calendar", "Jadwal kunjungan", "Jadwal jenguk ananda", () => nav.go("kunjungan"), "gold") : null}${sa ? item("file", "Dokumen pondok", "Aturan & informasi untuk santri", () => nav.go("dokumen"), "slate") : null}${item("sparkle", "Yang baru di aplikasi", "Ringkasan setiap pembaruan", () => nav.go("yangBaru"), "green")}${item("bookopen", "Bantuan", null, () => nav.go("bantuan"), "teal")}${item("shield", "Kebijakan Privasi", null, () => nav.go("privasi"), "purple")}${item("settings", "Tentang aplikasi", VERSI, () => nav.go("tentang"), "slate")}</div>
+      <${Section} t="Informasi" /><div class="group">${sa ? item("calendar", "Jadwal kunjungan", "Jadwal jenguk ananda", () => nav.go("kunjungan"), "gold") : null}${sa ? item("file", "Dokumen pondok", "Aturan & informasi untuk santri", () => nav.go("dokumen"), "slate") : null}${bisaPasang() ? item("download", "Pasang di layar utama", "Buka seperti aplikasi, layar penuh", () => pasang(), "green") : null}${item("sparkle", "Yang baru di aplikasi", "Ringkasan setiap pembaruan", () => nav.go("yangBaru"), "green")}${item("bookopen", "Bantuan", null, () => nav.go("bantuan"), "teal")}${item("shield", "Kebijakan Privasi", null, () => nav.go("privasi"), "purple")}${item("settings", "Tentang aplikasi", VERSI, () => nav.go("tentang"), "slate")}</div>
       <div class="group mt12"><button class="menu-row out" onClick=${() => setAsk(true)}><span class="mr-ic red"><${Icon} n="logout" s=${20} /></span><span class="mr-t">Keluar</span></button></div>
       <p class="fab-note">Muawanah<b style="color:#E2A93B">Qu</b> ${VERSI} · Pondok Tahfidz Modern Kampung Qur'an Al Muawanah</p>
     <${Sheet} open=${!!pilih} title=${pilih === "tema" ? "Tema" : pilih === "ukuran" ? "Ukuran huruf" : "Bahasa"} onClose=${() => setPilih(null)}>
@@ -576,7 +577,7 @@ export function WaliBeranda() {
       <${RB.KartuRingkasWali} s=${s} />
       ${S.ready ? html`<${WL.AnandaHariIni} s=${s} />` : html`<div class="card"><${Kerangka} n=${3} /></div>`}
       <${TD.MomenAnanda} s=${s} />
-      <${AjakNotif} />
+      <${KartuPasang} /><${AjakNotif} />
       <${WL.BulanIni} s=${s} />
       ${aiAda() ? html`<button type="button" class="wl-peng lap-wl ai-wl" onClick=${() => nav.go("asisten")}><span class="wl-ic"><${Icon} n="sparkle" s=${18} /></span><span class="wl-kt"><small>Tanya perkembangan ananda kapan saja</small><b>Asisten AI</b></span><${Icon} n="right" s=${18} c="#9AB0A5" /></button>` : null}
       <${KartuAI} judul="Ringkasan untuk Ayah/Bunda" tombol="Buat ringkasan perkembangan" ket="AI merangkum perkembangan ananda dari data pondok dalam bahasa yang mudah dipahami." buat=${() => ringkasWali(s)} />
