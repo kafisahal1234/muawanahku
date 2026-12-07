@@ -1,9 +1,9 @@
 // Penyimpanan: db bersama Claude (artifact) → Firebase (bila dikonfigurasi) → localStorage browser.
-import { FIREBASE_CONFIG, connectFirestore, bacaSesi, tulisSesi, hapusSesi } from "./cloud.js";
+import { FIREBASE_CONFIG, connectFirestore, bacaSesi, tulisSesi, hapusSesi, dengarDoc } from "./cloud.js";
 export const COLS = ["setoran", "absenHalaqah", "motd", "mutabaah", "izin", "bap", "absenKelas", "nilaiMapel", "nilaiTahfidz",
-  "jadwal", "izinGuru", "pengumuman", "dataAwal", "santriEdit", "target", "akun", "hapusAkun", "raporCatatan", "kalender", "log", "staffEdit", "asramaEdit", "halaqahEdit", "profil", "ttd", "tahsin", "tahsinAwal", "mutLibur", "khidmah", "umpanAI", "kabarReaksi", "kabarKomen", "kabarAksi", "album", "albumFoto", "izinAju", "sorotan", "alumni", "sorotan", "story", "storyLihat", "komenSuka", "slide", "simakRumah", "santriRingkas", "hafalanTitik"];
+  "jadwal", "izinGuru", "pengumuman", "dataAwal", "santriEdit", "target", "akun", "hapusAkun", "raporCatatan", "kalender", "log", "staffEdit", "asramaEdit", "halaqahEdit", "profil", "ttd", "tahsin", "tahsinAwal", "mutLibur", "khidmah", "umpanAI", "kabarReaksi", "kabarKomen", "kabarAksi", "album", "albumFoto", "izinAju", "sorotan", "alumni", "sorotan", "story", "storyLihat", "komenSuka", "slide", "simakRumah", "santriRingkas", "hafalanTitik", "kunjungan", "dokumen"];
 // fitur pelengkap: bila server menolak (rules belum di-Publish), fitur itu saja yang kosong — akun tidak dikeluarkan
-const PELENGKAP = ["santriRingkas", "hafalanTitik", "ttd", "simakRumah", "slide", "kabarReaksi", "kabarKomen", "kabarAksi", "album", "albumFoto", "izinAju", "sorotan", "alumni", "story", "storyLihat", "komenSuka"];
+const PELENGKAP = ["kunjungan", "dokumen", "santriRingkas", "hafalanTitik", "ttd", "simakRumah", "slide", "kabarReaksi", "kabarKomen", "kabarAksi", "album", "albumFoto", "izinAju", "sorotan", "alumni", "story", "storyLihat", "komenSuka"];
 const LSKEY = "muawanahku_demo_v1"; // nama lama sengaja dipertahankan (aplikasi kini MuawanahQu) agar data lokal & antrean tidak hilang
 export const S = { ready: false, mode: "local", note: "", data: {}, ver: 0, readonly: false };
 COLS.forEach(c => (S.data[c] = {}));
@@ -185,7 +185,7 @@ function dengar(jenis) {
     const kol = db.collection("mk_" + c), bisaSaring = typeof kol.where === "function";
     const b = !qPakai && bisaSaring && kenaBatas(c) && (c !== "setoran" || titikOkTersimpan()) ? B : ""; kolBatas[c] = b;
     if (c === "setoran") S.batasSetoran = b;
-    const q = qPakai || (jenis === "wali" && c === "story" && bisaSaring ? kol.where("untuk", "==", "semua")
+    const q = qPakai || (jenis === "wali" && (c === "story" || c === "dokumen") && bisaSaring ? kol.where("untuk", "==", "semua")
       : sidW && c === "santriEdit" && S.cloud && kol.doc(sidW).onSnapshot ? kol.doc(sidW)
       : sidW && SARING_WALI[c] && bisaSaring ? kueriWali(kol, c, sidW) : b ? kol.where(SARING_TGL[c], ">=", nilaiBatas(c, b)) : kol);
     const u = q.onSnapshot(snap => {
@@ -310,4 +310,10 @@ export async function resetAll() {
 export function uid(p = "r") { return p + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
 // Tulis/hapus satu dokumen langsung ke server tanpa ikut disimpan di data aplikasi (mis. alamat notifikasi HP)
 export async function tulisLangsung(col, id, obj) { if (!(S.mode === "db" && db)) throw new Error("Notifikasi hanya bisa diaktifkan di versi online."); await db.collection("mk_" + col).doc(id).set(obj); }
+// v6.5 baca satu dokumen sekali (mis. berkas PDF dokumen pondok) tanpa disimpan di data aplikasi
+export function bacaSekali(col, id) {
+  if (!(S.mode === "db" && db)) return Promise.resolve(get(col, id));
+  return new Promise(res => { let lepas = null, selesai = false; const t = setTimeout(() => { if (!selesai) { selesai = true; lepas && lepas(); res(null); } }, 15000);
+    lepas = dengarDoc(col, id, (d, e) => { if (selesai) return; selesai = true; clearTimeout(t); setTimeout(() => lepas && lepas(), 0); res(e ? null : d); }); });
+}
 export async function hapusLangsung(col, id) { if (S.mode === "db" && db) { try { await db.collection("mk_" + col).doc(id).delete(); } catch (e) { } } }

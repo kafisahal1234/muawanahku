@@ -26,6 +26,11 @@ service cloud.firestore {
     function fotoSah(f, folder) { return (f is string && f.matches('data:image/jpeg;base64,.*') && f.size() <= 600000) || berkasStorage(f, folder); }
     // "hapusPada" = Timestamp untuk kebijakan TTL (dihapus otomatis oleh Firestore); boleh tidak ada (data lama)
     function ttlSah(d) { return !('hapusPada' in d) || d.hapusPada is timestamp; }
+    // v6.5 punya salah satu peran (dibaca dari akun staf sendiri)
+    function punyaPeran(d) {
+      let p = get(/databases/$(database)/documents/mk_staffEdit/$(sesi().sid)).data;
+      return staf() && p.username == sesi().u && p.roles.hasAny(d);
+    }
     function admin() {
       let p = get(/databases/$(database)/documents/mk_staffEdit/$(sesi().sid)).data;
       return staf() && p.username == sesi().u && ('admin' in p.roles);
@@ -157,6 +162,30 @@ service cloud.firestore {
         && fotoSah(request.resource.data.foto, 'album');
       allow update: if false;
       allow delete: if admin();
+    }
+    // v6.5 jadwal kunjungan wali: dibaca semua akun masuk, dikelola Kesantrian (Admin, Mudir, Wadir Kesantrian)
+    match /mk_kunjungan/{id} {
+      allow read: if masuk();
+      allow create, update: if punyaPeran(['admin', 'mudir', 'wadir_kesantrian']) && request.resource.data.keys().hasOnly(['pondok', 'tanggal', 'mulai', 'selesai', 'catatan', 'oleh', 'ts'])
+        && request.resource.data.pondok in ['', '29', '21'] && request.resource.data.tanggal is string && request.resource.data.tanggal.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+        && request.resource.data.catatan is string && request.resource.data.catatan.size() <= 300 && request.resource.data.oleh == sesi().sid;
+      allow delete: if punyaPeran(['admin', 'mudir', 'wadir_kesantrian']);
+    }
+    // v6.5 dokumen pondok: staf membaca semua, wali hanya untuk == 'semua'; dikelola Admin & pimpinan
+    match /mk_dokumen/{id} {
+      allow read: if staf() || (wali() && resource.data.untuk == 'semua');
+      allow create, update: if punyaPeran(['admin', 'mudir', 'wadir_tahfidz', 'wadir_kurikulum', 'wadir_kesantrian'])
+        && request.resource.data.keys().hasOnly(['judul', 'kategori', 'untuk', 'isi', 'namaFile', 'ukuran', 'oleh', 'ts'])
+        && request.resource.data.judul is string && request.resource.data.judul.size() > 0 && request.resource.data.judul.size() <= 150
+        && request.resource.data.untuk in ['staf', 'semua'] && request.resource.data.isi is string && request.resource.data.isi.size() <= 60000 && request.resource.data.oleh == sesi().sid;
+      allow delete: if punyaPeran(['admin', 'mudir', 'wadir_tahfidz', 'wadir_kurikulum', 'wadir_kesantrian']);
+    }
+    match /mk_dokumenFile/{id} {
+      allow read: if staf() || (wali() && resource.data.untuk == 'semua');
+      allow create, update: if punyaPeran(['admin', 'mudir', 'wadir_tahfidz', 'wadir_kurikulum', 'wadir_kesantrian'])
+        && request.resource.data.keys().hasOnly(['file', 'untuk']) && request.resource.data.untuk in ['staf', 'semua']
+        && request.resource.data.file is string && request.resource.data.file.matches('data:application/pdf;base64,.*') && request.resource.data.file.size() <= 950000;
+      allow delete: if punyaPeran(['admin', 'mudir', 'wadir_tahfidz', 'wadir_kurikulum', 'wadir_kesantrian']);
     }
     // v5.52 data alumni: dibaca staf, dikelola Admin
     match /mk_alumni/{id} {
@@ -297,12 +326,12 @@ service cloud.firestore {
     match /{col}/{id} {
       // Wali: catatan per santri hanya milik ananda (aplikasi wali memakai kueri tersaring sejak v5.91);
       // catatan kerja staf (log, ceklis musyrif, tanda tangan) tidak untuk wali.
-      allow read: if !(col in ['mk_sesi', 'mk_akun', 'mk_kodeWali', 'mk_hapusAkun', 'mk_pushToken', 'mk_notifLog', 'mk_kotak', 'mk_ujiNotif', 'mk_umpanAI', 'mk_kabarReaksi', 'mk_kabarKomen', 'mk_kabarAksi', 'mk_album', 'mk_albumFoto', 'mk_izinAju', 'mk_sorotan', 'mk_slide', 'mk_alumni', 'mk_story', 'mk_storyLihat', 'mk_komenSuka', 'mk_dm', 'mk_simakRumah', 'mk_log', 'mk_hafalanTitik', 'mk_santriEdit', 'mk_santriRingkas']) && (
+      allow read: if !(col in ['mk_sesi', 'mk_akun', 'mk_kodeWali', 'mk_hapusAkun', 'mk_pushToken', 'mk_notifLog', 'mk_kotak', 'mk_ujiNotif', 'mk_umpanAI', 'mk_kabarReaksi', 'mk_kabarKomen', 'mk_kabarAksi', 'mk_album', 'mk_albumFoto', 'mk_izinAju', 'mk_sorotan', 'mk_slide', 'mk_alumni', 'mk_story', 'mk_storyLihat', 'mk_komenSuka', 'mk_dm', 'mk_simakRumah', 'mk_log', 'mk_hafalanTitik', 'mk_santriEdit', 'mk_santriRingkas', 'mk_kunjungan', 'mk_dokumen', 'mk_dokumenFile']) && (
         staf()
         || (wali() && !(col in ['mk_mutabaah', 'mk_izin', 'mk_bap', 'mk_raporCatatan', 'mk_nilaiTahfidz', 'mk_tahsin', 'mk_absenHalaqah', 'mk_absenKelas', 'mk_motd', 'mk_khidmah', 'mk_ttd']))
         || (wali() && col in ['mk_mutabaah', 'mk_izin', 'mk_bap', 'mk_raporCatatan', 'mk_nilaiTahfidz', 'mk_tahsin'] && resource.data.santri == santriWali())
         || (wali() && col in ['mk_absenHalaqah', 'mk_absenKelas', 'mk_motd'] && resource.data.status[santriWali()] != null));
-      allow write: if !(col in ['mk_sesi', 'mk_akun', 'mk_kodeWali', 'mk_hapusAkun', 'mk_staffEdit', 'mk_santriEdit', 'mk_profil', 'mk_log', 'mk_pushToken', 'mk_notifLog', 'mk_kotak', 'mk_ujiNotif', 'mk_umpanAI', 'mk_kabarReaksi', 'mk_kabarKomen', 'mk_kabarAksi', 'mk_album', 'mk_albumFoto', 'mk_izinAju', 'mk_sorotan', 'mk_slide', 'mk_alumni', 'mk_story', 'mk_storyLihat', 'mk_komenSuka', 'mk_dm', 'mk_simakRumah', 'mk_hafalanTitik', 'mk_santriRingkas']) && staf();
+      allow write: if !(col in ['mk_sesi', 'mk_akun', 'mk_kodeWali', 'mk_hapusAkun', 'mk_staffEdit', 'mk_santriEdit', 'mk_profil', 'mk_log', 'mk_pushToken', 'mk_notifLog', 'mk_kotak', 'mk_ujiNotif', 'mk_umpanAI', 'mk_kabarReaksi', 'mk_kabarKomen', 'mk_kabarAksi', 'mk_album', 'mk_albumFoto', 'mk_izinAju', 'mk_sorotan', 'mk_slide', 'mk_alumni', 'mk_story', 'mk_storyLihat', 'mk_komenSuka', 'mk_dm', 'mk_simakRumah', 'mk_hafalanTitik', 'mk_santriRingkas', 'mk_kunjungan', 'mk_dokumen', 'mk_dokumenFile']) && staf();
     }
   }
 }

@@ -304,8 +304,8 @@ export function WaliRekap() {
   useApp(); const s = L.santriById(nav.user.id);
   return html`<${SubHeader} title="Rekap Ananda" sub=${s.nama} /><${RekapWaliIsi} s=${s} />`;
 }
-export function RekapWaliIsi({ s }) {
-  const p = usePeriode("bulanan"), rg = p.rg;
+// v6.5: hitungan rekap wali dipakai bersama (tab Ananda, ringkasan bulanan, pesan WA musyrif)
+export function ringkasRekapWali(s, rg) {
   const kh = L.kehadiranHalaqah(s.id, rg), hf = L.hafalanDalam(s.id, rg), h = L.hafalan(s), c = L.capaianJuz(s), mp = L.mutPersen(s.id, rg), pl = L.pelanggaranDalam(s.id, rg);
   const kk = rata(DATA.mapel.map(m => L.kehadiranKelas(s.id, m.id, rg).pct)), r = L.rentangHitung(rg), nama = s.panggilan || s.nama.split(" ")[0];
   const iz = r.kosong ? 0 : all("izin").filter(i => i.santri === s.id && i.keluar && i.keluar.slice(0, 10) >= r.dari && i.keluar.slice(0, 10) <= r.sampai).length;
@@ -322,6 +322,11 @@ export function RekapWaliIsi({ s }) {
     ["moon", "Ibadah & adab", kata(ibadah) || "Belum ada data", ""],
     ["door", "Izin keluar", iz ? `${iz} kali` : "Tidak ada", ""],
   ];
+  return { nama, v, baris, catatan, kosong };
+}
+export function RekapWaliIsi({ s }) {
+  const p = usePeriode("bulanan"), rg = p.rg;
+  const { nama, v, baris, catatan } = ringkasRekapWali(s, rg);
   return html`<div class="wrap wl-wrap wr-wrap">${p.bar}
       <p class=${"evx-vonis " + v.nada}><${Icon} n=${v.nada === "hijau" ? "check" : "chat"} s=${18} /><span>${v.t}</span></p>
       <div class="wr-list">${baris.map(([ic, t, isi, ket]) => html`<div class="wr-row"><span class="wr-ic"><${Icon} n=${ic} s=${20} /></span><span class="wr-t"><small>${t}</small><b>${isi}</b>${ket ? html`<em>${ket}</em>` : null}</span></div>`)}</div>

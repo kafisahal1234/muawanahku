@@ -15,8 +15,8 @@ const wali = () => nav.user && nav.user.kind === "wali";
 export const vapid = () => String(L.setelan().vapid || "").trim();
 
 export function kategori() {
-  if (wali()) return [["harian", "Kabar setoran & harian ananda", "Langsung saat ananda setor hafalan, plus ringkasan setiap malam"], ["izin", "Izin & kepulangan", "Saat ananda izin keluar dan saat sudah kembali ke pondok"],
-    ["tasmi", "Kabar Pondok", "Foto ananda yang ditandai ustadz, tasmi' lulus, selesai juz, foto kegiatan & story baru, Barakallah dan komentar untuk kabar ananda, balasan komentar Anda"], ["info", "Info pondok", "Pengumuman, libur, dan catatan penting dari pondok"], ["sholat", "Waktu sholat", "Saat masuk waktu Subuh, Zuhur, Ashar, Maghrib, dan Isya (jadwal Kemenag, Metro)"], ["pesan", "Pesan", "Saat ada pesan baru untuk Anda di Kabar"]];
+  if (wali()) return [["harian", "Kabar setoran & harian ananda", "Langsung saat ananda setor hafalan, ringkasan setiap malam, dan ringkasan bulanan tiap tanggal 1"], ["izin", "Izin & kepulangan", "Saat ananda izin keluar dan saat sudah kembali ke pondok"],
+    ["tasmi", "Kabar Pondok", "Foto ananda yang ditandai ustadz, tasmi' lulus, selesai juz, foto kegiatan & story baru, Barakallah dan komentar untuk kabar ananda, balasan komentar Anda"], ["info", "Info pondok", "Pengumuman, libur, jadwal kunjungan (sehari sebelumnya), dan catatan penting dari pondok"], ["sholat", "Waktu sholat", "Saat masuk waktu Subuh, Zuhur, Ashar, Maghrib, dan Isya (jadwal Kemenag, Metro)"], ["pesan", "Pesan", "Saat ada pesan baru untuk Anda di Kabar"]];
   const m = me() || { roles: [] }, r = m.roles || [], out = [["sholat", "Waktu sholat", "Saat masuk waktu Subuh, Zuhur, Ashar, Maghrib, dan Isya (jadwal Kemenag, Metro)"], ["pesan", "Pesan", "Saat ada pesan baru untuk Anda di Kabar"]];
   const hq = L.HALAQAH.some(h => h.guru === m.id), asr = L.ASRAMA.some(a => a.musyrif === m.id), mp = (m.ajar || []).length || L.jadwalAll().some(j => j.guru === m.id);
   if (hq) out.push(["hq", "Halaqah", "Absen saat sesi mulai, pengingat bila belum diabsen, santri yang belum setor ziyadah"]);

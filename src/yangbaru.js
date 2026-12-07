@@ -9,6 +9,13 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v6.5", tgl: "7 Desember 2026", penting: true,
+    staf: ["Ringkasan bulanan untuk wali: wali asrama membuka Asrama Saya → Ringkasan ke Wali, lalu ketuk Kirim untuk membuka WhatsApp wali dengan pesan ringkasan yang sudah tersusun.",
+      "Jadwal Kunjungan: Kesantrian (Wadir Kesantrian, Mudir, Admin) menambah jadwal jenguk; wali melihatnya di Beranda dan diingatkan sehari sebelumnya.",
+      "Dokumen Pondok: tata tertib, SOP, surat keputusan tersimpan rapi dan bisa dicari. Pilih \"Untuk santri & wali\" agar terlihat di akun wali. Asisten AI ikut membaca isinya."],
+    wali: ["Tiap tanggal 1 ada ringkasan perkembangan ananda bulan lalu (hafalan, kehadiran, ibadah & adab, izin) — bisa dibagikan ke keluarga lewat WhatsApp.",
+      "Jadwal kunjungan tampil di Beranda, dengan pengingat sehari sebelumnya.",
+      "Aturan pondok untuk santri bisa dibaca di Akun → Dokumen pondok."] },
   { v: "v6.4", tgl: "7 Desember 2026", penting: true,
     staf: ["Asisten AI lebih cepat: pertanyaan umum dijawab model ringan tanpa membaca database, beberapa data dibaca sekaligus, dan AI disiapkan sejak aplikasi dibuka.",
       "Di bawah jawaban AI ada tombol untuk langsung membuka profil santri atau menu yang disebut.",
