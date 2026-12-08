@@ -694,7 +694,9 @@ export const nilaiKey = (mapel, kelas) => `${mapel}_${kelas}`;
 export const BOBOT_PAS = { projek: 0.3, uts: 0.3, uas: 0.4 }, BOBOT_AKHIR = { pas: 0.5, aspek: 0.35, hadir: 0.15 };
 const adaNilai = x => x !== "" && x != null && !isNaN(Number(x));
 export function rumusNilai({ pj, uts, uas, aspek = [], hadir }) {
-  const pas = [pj, uts, uas].every(adaNilai) ? Math.round(Number(pj) * BOBOT_PAS.projek + Number(uts) * BOBOT_PAS.uts + Number(uas) * BOBOT_PAS.uas) : null;
+  // v6.36: komponen yang belum diisi (mis. belum ada projek) tidak membuat PAS kosong — bobot dibagi ulang dari komponen yang ada
+  const kp = [[pj, BOBOT_PAS.projek], [uts, BOBOT_PAS.uts], [uas, BOBOT_PAS.uas]].filter(([v]) => adaNilai(v)), bw = kp.reduce((a, [, w]) => a + w, 0);
+  const pas = kp.length ? Math.round(kp.reduce((a, [v, w]) => a + Number(v) * w, 0) / bw) : null;
   const as = aspek.filter(adaNilai).map(Number), rataAspek = as.length ? Math.round(as.reduce((a, b) => a + b, 0) / as.length) : null;
   const h = hadir == null ? 100 : hadir;
   const akhir = pas != null && rataAspek != null ? Math.round(pas * BOBOT_AKHIR.pas + rataAspek * BOBOT_AKHIR.aspek + h * BOBOT_AKHIR.hadir) : null;
