@@ -99,7 +99,7 @@ export function raporHTML(sid, periode) {
   const p2 = `<div class="rp-page rp-p2">${head}${namaHal}<div class="qsec" style="margin-top:0">B. PENILAIAN MATA PELAJARAN</div>
     ${pair(["fiqih", "it"])}<div style="height:16px"></div>${pair(["karakter", "bing"])}<div style="height:16px"></div>
     <table><colgroup><col style="width:179px"><col style="width:70px"><col style="width:70px"><col style="width:179px"><col></colgroup><tr><td class="qtot">Jumlah nilai akhir</td><td class="qc qb">${aks.length ? jak : ""}</td><td></td><td class="qtot">Rata-rata</td><td class="qc qb">${aks.length ? Math.round(jak / aks.length) : ""}</td></tr></table>
-    <p class="qnote">PAS = 30% projek + 30% UTS + 40% UAS. Nilai akhir = 50% PAS + 35% rata-rata aspek + 15% kehadiran. KKM 70.</p>${foot}</div>`;
+    <p class="qnote">PAS = 30% projek + 30% UTS + 40% UAS. Nilai akhir = 50% PAS + 35% rata-rata aspek + 15% kehadiran. KKM ${L.KKM}.</p>${foot}</div>`;
   // ---------- halaman 3: mutaba'ah ----------
   const mt = (items, pcts) => { const half = Math.ceil(items.length / 2); let b = "";
     for (let r = 0; r < half; r++) b += `<tr class="${r % 2 ? "qz" : ""}">` + [r, r + half].map(i => items[i] ? `<td class="qc qs">${i + 1}</td><td class="qs">${esc(items[i])}</td><td class="qc qv">${pcts[i] == null ? "" : L.predikatMut(pcts[i]).h}</td>` : "<td></td><td></td><td></td>").join("") + "</tr>";
@@ -108,7 +108,7 @@ export function raporHTML(sid, periode) {
     <div class="qlbl" style="margin-top:2px">Ibadah</div>${mt(DATA.ibadah.map(x => x.replace(/ atau /, " & ")), mb.ibadah)}<div class="qlbl" style="margin-top:14px">Adab</div>${mt(DATA.adab, mb.adab)}${foot}</div>`;
   // ---------- halaman 4: catatan & tanda tangan ----------
   const tgl = L.sekarangWib(), tg = `${tgl.getDate()} ${["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"][tgl.getMonth()]} ${tgl.getFullYear()}`;
-  const ket = [["A", "Istimewa", "90 – 100", "90 – 100%"], ["B", "Baik", "80 – 89", "75 – 89%"], ["C", "Cukup", "70 – 79", "60 – 74%"], ["D", "Perlu bimbingan", "di bawah 70", "di bawah 60%"]];
+  const ket = [["A", "Istimewa", "90 – 100", "90 – 100%"], ["B", "Baik", "80 – 89", "75 – 89%"], ["C", "Cukup", L.KKM + " – 79", "60 – 74%"], ["D", "Perlu bimbingan", "di bawah " + L.KKM, "di bawah 60%"]];
   const p4 = `<div class="rp-page rp-p4">${head}<div class="qsec" style="margin-top:0">D. CATATAN WALI ASRAMA / WALI HALAQAH</div><div class="qbox">${esc(cat)}</div>
     <div class="qsec">E. TANGGAPAN ORANG TUA / WALI</div><div class="qbox qe"></div>
     <div class="qlbl" style="margin-top:16px">Keterangan predikat</div><table class="qket"><colgroup><col style="width:80px"><col style="width:170px"><col style="width:200px"><col></colgroup><tr><th>Predikat</th><th>Arti</th><th>Nilai (Tahfidz dan Mapel)</th><th>Capaian Mutaba'ah dan Adab</th></tr>
@@ -141,7 +141,7 @@ export function raporMidHTML(sid) {
   const tgl = L.sekarangWib(), tg = `${tgl.getDate()} ${["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"][tgl.getMonth()]} ${tgl.getFullYear()}`;
   return `<div class="rp-page rp-mid">${head}<h1>LAPORAN TENGAH SEMESTER</h1><p class="qsub">PONDOK TAHFIDZ MODERN KAMPUNG QUR'AN AL MUAWANAH</p><div class="qgaris"></div>${ident}
     <div class="qsec">A. CAPAIAN TAHFIDZ AL-QUR'AN</div>${A}
-    <div class="qsec">B. MATA PELAJARAN</div>${B}<p class="qnote">Nilai Ujian Tengah Semester (UTS). Nilai akhir disampaikan pada rapor akhir semester. KKM 70.</p>
+    <div class="qsec">B. MATA PELAJARAN</div>${B}<p class="qnote">Nilai Ujian Tengah Semester (UTS). Nilai akhir disampaikan pada rapor akhir semester. KKM ${L.KKM}.</p>
     <div class="qsec">C. MUTABA'AH IBADAH DAN ADAB</div>${C}<p class="qnote">Dari ${mp.isi || 0} hari mutaba'ah terisi. A 90–100% · B 75–89% · C 60–74% · D di bawah 60%.</p>
     <div class="qsec">D. CATATAN WALI ASRAMA</div><div class="qbox" style="min-height:50px">${esc(cat)}</div>
     <div class="qtgl" style="margin-top:8px;text-align:right;font-size:13.5px">Metro, ${tg}</div><div class="qttd3" style="margin-top:3px"><div>Orang Tua / Wali<div class="qg"></div><b>_________________________</b></div><div>Wali Asrama<div class="qg">${ttdImg(mus && mus.id)}</div><b style="text-decoration:underline">${esc(namaTtd(mus.nama))}</b></div><div>Mengetahui, Mudir<div class="qg">${ttdImg(mdr(s).id)}</div><b style="text-decoration:underline">${esc(namaTtd(mdr(s).nama))}</b></div></div>${foot}</div>`;

@@ -223,13 +223,13 @@ export const JUZ29 = Array.from({ length: 11 }, (_, i) => 67 + i);
 export const JUZ30 = Array.from({ length: 37 }, (_, i) => 78 + i);
 
 // ---------------- nilai ----------------
-export const KKM = 70;
+export const KKM = 65; // v6.24 (keputusan pengguna): KKM 65 untuk semua bidang (mapel, setoran tahfidz, ujian)
 export const nilaiDari = salah => Math.max(0, 100 - 3 * (Number(salah) || 0));
 export function predikat(v) {
   if (v == null || isNaN(v)) return { h: "—", t: "Belum ada nilai", c: "muted" };
   if (v >= 90) return { h: "A", t: "Istimewa", c: "green" };
   if (v >= 80) return { h: "B", t: "Baik", c: "blue" };
-  if (v >= 70) return { h: "C", t: "Cukup", c: "gold" };
+  if (v >= KKM) return { h: "C", t: "Cukup", c: "gold" };
   return { h: "D", t: "Perlu bimbingan", c: "red" };
 }
 

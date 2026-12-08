@@ -278,6 +278,8 @@ Preact + htm, dibundel esbuild; CSS = `theme.css + skin.css + dark.css + dark_ma
 
 **v6.23 Jarak tepi kartu** (keputusan pengguna): di HP & tablet `.wrap` padding kiri-kanan 12px (dulu 16) + kartu sholat Beranda `.hc.hc-setengah` 12px; PC tidak berubah; layar tanpa kartu (Kabar, Al-Qur'an, Dzikir, chat) tidak diubah. Jangan kembalikan ke 16.
 
+**v6.24 KKM 65** (keputusan pengguna, 8 Des 2026): `L.KKM = 65` untuk **semua bidang** — nilai mapel, lulus setoran ziyadah/murojaah/manzil/tasmi' (`nilai >= L.KKM`), ujian tahfidz. Predikat (`L.predikat`): A 90–100, B 80–89, **C 65–79**, D < 65 (tabel Keterangan predikat rapor ikut `L.KKM`). Semua angka batas & tulisan "KKM …" memakai `L.KKM` (rapor, Rekap Nilai, isian nilai mapel, rekap, Nilai Mid/Smt, wali, Bantuan, AI) — jangan menulis angka KKM langsung. Predikat mutaba'ah (persen) tidak berubah.
+
 **Gerak & kinerja (v5.2, target 120 Hz)**: animasi hanya `transform`/`opacity` (jangan animasikan width, background-position, box-shadow terus-menerus); lapis gerak ada di blok "v5.2 Gerak halus" di `polish.css` (tekan membal, lembar naik, bilah isi dengan scaleX, `content-visibility` di daftar panjang, hormati `prefers-reduced-motion`). Listener sentuh di dokumen harus pasif; yang perlu `preventDefault` dipasang hanya saat gestur berlangsung (lihat `tarik.js`, `zoom.js`). Hitungan berat disimpan sementara dengan kunci identitas objek data (`L.hafalan`, indeks di `s_khidmah.js`) — `put()` mengganti objek koleksi sehingga cache otomatis basi. Cek dengan CPU diperlambat 4x: tiap pindah layar < 200 ms.
 
 ## Cara kerja dengan pengguna

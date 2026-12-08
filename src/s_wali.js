@@ -13,7 +13,7 @@ import { TombolDataLama } from "./s_santri.js";
 
 // ---------- kata yang mudah dipahami ----------
 export const kata = p => (p == null ? ["Belum ada data", "mut"] : p >= 90 ? ["Sangat baik", "hijau"] : p >= 75 ? ["Baik", "biru"] : p >= 60 ? ["Cukup", "emas"] : ["Perlu perhatian", "merah"]);
-const nilaiKata = n => (n == null || n === "" ? "" : n >= 90 ? "Sangat baik" : n >= 80 ? "Baik" : n >= 70 ? "Cukup" : "Perlu diulang");
+const nilaiKata = n => (n == null || n === "" ? "" : n >= 90 ? "Sangat baik" : n >= 80 ? "Baik" : n >= L.KKM ? "Cukup" : "Perlu diulang");
 const STATUS_KATA = { H: ["Hadir", "hijau"], S: ["Sakit", "emas"], I: ["Izin", "biru"], A: ["Tidak hadir", "merah"], M: ["Terlambat", "emas"] };
 const hariIni = () => L.fmtTgl(L.today());
 const namaS = s => s.panggilan || s.nama.split(" ")[0];
@@ -188,7 +188,7 @@ export function Perkembangan({ s }) {
       ${!iq ? html`<${Baris} lab="Mengulang hafalan (murojaah)" nilai=${`${x.muroHal} halaman`} k=${x.muroHal ? ["Rutin", "hijau"] : ["Belum ada", "mut"]} />` : null}
       ${x.tasmiLulus.length ? html`<${Baris} lab="Lulus ujian tasmi'" nilai=${x.tasmiLulus.map(j => "Juz " + j).join(", ")} k=${["Alhamdulillah", "hijau"]} />` : null}</section>
     <section class="wl-card"><header class="wl-h"><div><small>Sekolah</small><b>Nilai tugas projek</b></div><span class="wl-hic emas"><${Icon} n="award" s=${18} /></span></header>
-      ${nilai.some(x => x.v != null) ? nilai.map(x => html`<${Baris} lab=${x.m.nama} nilai=${x.v == null ? "–" : x.v} pct=${x.v} k=${x.v == null ? ["Belum dinilai", "mut"] : [nilaiKata(x.v), x.v >= 80 ? "hijau" : x.v >= 70 ? "emas" : "merah"]} />`)
+      ${nilai.some(x => x.v != null) ? nilai.map(x => html`<${Baris} lab=${x.m.nama} nilai=${x.v == null ? "–" : x.v} pct=${x.v} k=${x.v == null ? ["Belum dinilai", "mut"] : [nilaiKata(x.v), x.v >= 80 ? "hijau" : x.v >= L.KKM ? "emas" : "merah"]} />`)
         : html`<p class="wl-note" style="margin:2px 0 6px">Belum ada nilai projek pada periode ini.</p>`}
       <p class="wl-note">Nilai UTS, UAS, dan rapor dibagikan saat pembagian rapor.</p></section>
     <section class="wl-card"><header class="wl-h"><div><small>Kedisiplinan</small><b>${jmlPl ? `${jmlPl} catatan pelanggaran` : "Alhamdulillah, tidak ada catatan"}</b></div><span class=${"wl-hic " + (jmlPl ? "merah" : "hijau")}><${Icon} n="shield" s=${18} /></span></header>
