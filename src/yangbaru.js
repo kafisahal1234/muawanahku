@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v6.33", tgl: "8 Desember 2026", penting: true,
+    staf: ["Fitur pesan (chat) di Kabar dihapus, termasuk balasan pesan dari story. Kabar tetap bisa diberi Barakallah dan komentar, dan story tetap bisa diberi ❤."],
+    wali: ["Fitur pesan (chat) di Kabar dihapus. Untuk menghubungi ustadz, gunakan Akun → Hubungi ustadz."] },
   { v: "v6.32", tgl: "8 Desember 2026", penting: false,
     staf: ["Kartu waktu sholat dan menu Beranda naik sedikit dan lebih rapat, sehingga 3 baris menu terlihat utuh."],
     wali: ["Kartu waktu sholat dan pintasan di Beranda naik sedikit dan lebih rapat."] },

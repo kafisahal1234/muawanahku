@@ -11,7 +11,6 @@ import { ymdWib } from "./waktu.js";
 import { APP_LOGO } from "./logo_app.js";
 import { PosterSvg, posterJPG } from "./poster.js";
 import { jadwalMenit, LOKASI_PONDOK } from "./sholat.js";
-import * as PS from "./pesan.js";
 import * as SE from "./story_edit.js";
 import { unggahBerkas, hapusBerkas, diStorage } from "./cloud.js";
 
@@ -285,7 +284,7 @@ export const STORY_JAM = 24;
 const storyAktif = () => { const n = L.kini(), wali = !nav.user || nav.user.kind !== "staff"; return all("story").filter(x => x.foto && (x.exp || 0) > n && (!wali || x.untuk === "semua")).sort((a, b) => a.ts - b.ts); };
 const sudahLihat = id => !!get("storyLihat", id + "__" + pelaku());
 export function grupStory() {
-  const w = String(pelaku()).startsWith("w_"), g = new Map(); storyAktif().forEach(x => { if (w && PS.privatKabar(x.oleh)) return; if (!g.has(x.oleh)) g.set(x.oleh, []); g.get(x.oleh).push(x); });
+  const w = String(pelaku()).startsWith("w_"), g = new Map(); storyAktif().forEach(x => { if (w && privatKabar(x.oleh)) return; if (!g.has(x.oleh)) g.set(x.oleh, []); g.get(x.oleh).push(x); });
   const saya = pelaku();
   return [...g.entries()].map(([oleh, l]) => ({ oleh, l, baru: l.some(x => !sudahLihat(x.id)) || oleh === saya, ts: l[l.length - 1].ts }))
     .sort((a, b) => (a.oleh === saya ? -1 : b.oleh === saya ? 1 : 0) || (b.baru - a.baru) || b.ts - a.ts);
@@ -328,18 +327,14 @@ export function StoryBaru() {
     const id = uid("st"), url = L.blazeAktif() && await unggahBerkas(`story/${id}.jpg`, foto, "image/jpeg", { oleh: pelaku(), untuk: untuk === "staf" ? "staf" : "semua" });
     const ts = L.kini(), exp = ts + STORY_JAM * 3600e3; if (await put("story", id, { oleh: pelaku(), foto: url || foto, teks, untuk, ts, exp, ...(L.blazeAktif() ? { hapusPada: exp + 3600e3 } : {}), ...(santri && santri.length ? { santri } : {}) })) { draftFoto = null; toast(untuk === "staf" ? "Story dibagikan untuk ustadz" : "Story dibagikan"); nav.back(); } }} />`;
 }
-// gambar kecil story (± 120 px, JPEG) untuk balasan pesan — story sendiri hilang setelah 24 jam
-function gambarKecil(src) {
-  return new Promise(res => { try { const im = new Image(); if (/^https?:/.test(src)) im.crossOrigin = "anonymous"; im.onload = () => { try { const w = 120, h = Math.round(w * im.height / im.width), c = document.createElement("canvas"); c.width = w; c.height = Math.min(h, 220);
-    c.getContext("2d").drawImage(im, 0, 0, w, h); const d = c.toDataURL("image/jpeg", .6); res(d.length < 25000 ? d : null); } catch (e) { res(null); } }; im.onerror = () => res(null); im.src = src; } catch (e) { res(null); } });
-}
-// v5.48 ucapan cepat di Story (dikirim sebagai pesan balasan story)
-const UCAPAN_CEPAT = ["Barakallah 🤲", "MasyaAllah ✨", "Aamiin", "Jazakallah khairan", "Semangat! 💪"];
+// v5.87 akun ustadz privat di Kabar: story-nya & jabatannya tidak tampil untuk wali
+export const privatKabar = id => !!id && !String(id).startsWith("w_") && !!(get("profil", id) || {}).privatKabar;
+// v6.33 (keputusan pengguna): fitur pesan/chat di Kabar dihapus — story hanya bisa diberi ❤ (Barakallah), tanpa balasan pesan
 export function StoryLihat({ oleh }) {
   useApp();
   const daftar = grupStory(), gi = daftar.findIndex(x => x.oleh === oleh), grup = daftar[gi];
   const [i, setI] = useState(() => { const l = grup ? grup.l : []; const k = l.findIndex(x => !sudahLihat(x.id)); return k < 0 ? 0 : k; });
-  const [jeda, setJeda] = useState(false), [penonton, setPenonton] = useState(false), [hapus, setHapus] = useState(false), [balasT, setBalasT] = useState(""), [ketik, setKetik] = useState(false), [soro, setSoro] = useState(null), tekan = useRef(0), keluar = useRef(false), geser = useRef({ pindah: false }), akar = useRef(null);
+  const [jeda, setJeda] = useState(false), [penonton, setPenonton] = useState(false), [hapus, setHapus] = useState(false), [soro, setSoro] = useState(null), tekan = useRef(0), keluar = useRef(false), geser = useRef({ pindah: false }), akar = useRef(null);
   const x = grup && grup.l[Math.min(i, grup.l.length - 1)], saya = pelaku(), milik = x && x.oleh === saya;
   useEffect(() => { document.body.classList.add("sv-buka"); return () => document.body.classList.remove("sv-buka"); }, []);
   useEffect(() => { if (x && !milik && !sudahLihat(x.id)) { const ts = Date.now(); put("storyLihat", x.id + "__" + saya, { story: x.id, oleh: saya, ts, suka: false, ...(L.blazeAktif() ? { hapusPada: ts + 2 * 864e5 } : {}) }); } }, [x && x.id]);
@@ -362,10 +357,7 @@ export function StoryLihat({ oleh }) {
       else if (g.dy < -70 && milik) setPenonton(true); }
     setTimeout(() => { geser.current = { pindah: false }; }, 30); };
   const suka = () => { const ts = lk ? lk.ts : Date.now(); return put("storyLihat", x.id + "__" + saya, { story: x.id, oleh: saya, ts, suka: !(lk && lk.suka), ...(L.blazeAktif() || (lk && lk.hapusPada) ? { hapusPada: ts + 2 * 864e5 } : {}) }); };
-  const henti = jeda || penonton || hapus || ketik || !!balasT || !!soro;
-  // "Balas cerita" seperti Instagram: pesan pribadi ke pemilik story + gambar kecil story-nya
-  const kirimBalas = async (cepat) => { const t = (cepat || balasT).trim(); if (!t || !x) return; const kecil = await gambarKecil(x.foto);
-    if (await PS.kirimPesan(x.oleh, t, { story: x.id, ...(kecil ? { storyFoto: kecil } : {}) })) { setBalasT(""); toast("Terkirim"); const a = document.activeElement; a && a.blur && a.blur(); setKetik(false); window.dispatchEvent(new Event("mq-rapikan")); } };
+  const henti = jeda || penonton || hapus || !!soro;
   return html`<div class="sv" ref=${akar}>
     <img class="sv-foto" src=${x.foto} alt=${x.teks || "Story " + p.nama} />
     <div class="sv-gelap"></div>
@@ -378,10 +370,10 @@ export function StoryLihat({ oleh }) {
       onTouchStart=${sentuhMulai} onTouchMove=${sentuhGerak} onTouchEnd=${sentuhLepas} onTouchCancel=${sentuhLepas}></div>
     ${x.teks ? html`<p class="sv-teks">${x.teks}</p>` : null}
     ${soro ? html`<${SorotanSheet} x=${soro} onClose=${() => setSoro(null)} />` : null}
-    <footer class="sv-f">${milik ? html`<button type="button" class="sv-aktivitas" onClick=${() => setPenonton(true)}><${Icon} n="up" s=${16} w=${2.4} />
+    <footer class=${"sv-f" + (milik ? "" : " sv-f-suka")}>${milik ? html`<button type="button" class="sv-aktivitas" onClick=${() => setPenonton(true)}><${Icon} n="up" s=${16} w=${2.4} />
         ${lihat.length ? html`<span class="sv-tumpuk">${[...lihat].sort((a, b) => b.ts - a.ts).slice(0, 3).map(v => { const q = infoPelaku(v.oleh); return html`<${FotoAv} key=${v.oleh} src=${q.foto} nama=${q.nama} size=${26} />`; })}</span>` : null}
         <span><b>Aktivitas</b><small>${lihat.length ? `Dilihat ${lihat.length} orang` : "Belum ada yang melihat"}${lihat.some(v => v.suka) ? ` · ${lihat.filter(v => v.suka).length} ❤` : ""}</small></span></button>`
-      : html`${ketik && !balasT.trim() ? html`<div class="sv-cepat" role="group" aria-label="Ucapan cepat">${UCAPAN_CEPAT.map(u => html`<button type="button" onPointerDown=${e => { e.stopPropagation(); e.preventDefault(); }} onMouseDown=${e => e.preventDefault()} onClick=${e => { e.stopPropagation(); kirimBalas(u); }}>${u}</button>`)}</div>` : null}<form class="sv-balas" onSubmit=${e => { e.preventDefault(); kirimBalas(); }}><input maxlength=${PS.MAKS_PESAN} placeholder=${"Kirim pesan ke " + p.nama + "…"} value=${balasT} onFocus=${() => setKetik(true)} onBlur=${() => { setKetik(false); window.dispatchEvent(new Event("mq-rapikan")); }} onInput=${e => setBalasT(e.target.value)} enterkeyhint="send" />${balasT.trim() ? html`<button type="submit" onMouseDown=${e => e.preventDefault()}>Kirim</button>` : null}</form>${balasT.trim() ? null : html`<button type="button" class=${"sv-suka" + (lk && lk.suka ? " on" : "")} aria-pressed=${!!(lk && lk.suka)} aria-label="Barakallah" onClick=${suka}><${Icon} n="heart" s=${28} w=${2} /></button>`}`}</footer>
+      : html`<button type="button" class=${"sv-suka" + (lk && lk.suka ? " on" : "")} aria-pressed=${!!(lk && lk.suka)} aria-label="Barakallah" onClick=${suka}><${Icon} n="heart" s=${28} w=${2} /></button>`}</footer>
     ${penonton ? html`<${Sheet} open=${true} title=${`Aktivitas · dilihat ${lihat.length} orang`} onClose=${() => setPenonton(false)}><p class="sv-audiens"><${Icon} n=${x.untuk === "staf" ? "lock" : "users"} s=${16} /> ${x.untuk === "staf" ? "Hanya bisa dilihat akun ustadz/staf" : "Bisa dilihat semua akun: ustadz, staf, dan wali santri"}</p><div class="kb-likers">${lihat.sort((a, b) => (b.suka ? 1 : 0) - (a.suka ? 1 : 0) || b.ts - a.ts).map(v => { const q = infoPelaku(v.oleh); return html`<div class="kb-liker"><${FotoAv} src=${q.foto} nama=${q.nama} size=${40} /><span><b>${q.nama}</b><small>${q.peran} · ${waktuRelatif(v.ts)}</small></span>${v.suka ? html`<${Icon} n="heart" s=${16} c="#E0245E" />` : null}</div>`; })}${!lihat.length ? html`<p class="small">Belum ada yang melihat.</p>` : null}</div></${Sheet}>` : null}
     <${Confirm} open=${hapus} danger title="Hapus story ini?" text="Story akan hilang dari semua akun." yes="Hapus" onYes=${async () => { setHapus(false); await del("story", x.id); hapusBerkas(x.foto); toast("Story dihapus"); if (grup.l.length > 1) setI(Math.max(0, i - 1)); }} onNo=${() => setHapus(false)} />
   </div>`;
@@ -551,7 +543,7 @@ export function KabarTab() {
     <header class="ig-top"><b>Kabar Pondok</b><span class="ig-top-r">${nav.user && nav.user.kind === "staff" ? html`<button type="button" class="ig-ib" aria-label=${adminKabar() ? "Buat" : "Buat story"} onClick=${() => { if (adminKabar()) setBuat(true); else { const i = document.querySelector(".sb-tambah input"); i ? i.click() : null; } }}><${Icon} n="plus" s=${26} w=${2.2} /></button>` : null}
       <button type="button" class="ig-ib" aria-label="Jelajah" onClick=${() => nav.go("kabarJelajah")}><${Icon} n="search" s=${24} w=${2.1} /></button>
       ${(() => { const b = aktivitasBaru(); return html`<button type="button" class="ig-ib ig-dm" aria-label=${"Aktivitas" + (b ? ` (${b} baru)` : "")} onClick=${() => nav.go("kabarAktivitas")}><${Icon} n="heart" s=${25} w=${2} />${b ? html`<i class="ig-titik"></i>` : null}</button>`; })()}
-      ${(() => { const b = PS.belumDibaca(); return html`<button type="button" class="ig-ib ig-dm" aria-label=${"Pesan" + (b ? ` (${b} belum dibaca)` : "")} onClick=${() => nav.go("pesan")}><${Icon} n="send" s=${25} w=${2} />${b ? html`<i class="ig-dm-n">${b > 9 ? "9+" : b}</i>` : null}</button>`; })()}</span></header>
+</span></header>
     <${StoryBar} ig=${true} />
     <div class="ig-feed">${l.length ? l.slice(0, n).map(x => html`<${PostIG} key=${x.id} x=${x} onBagi=${setBagi} onSuka=${setSuka} onKomen=${setKomen} />`)
       : html`<div class="kb-kosong-sec"><${Icon} n="kabar" s=${22} /><span><b>Belum ada kabar</b><small>Tasmi', selesai juz, milad, dan pengumuman tampil di sini.</small></span></div>`}
@@ -636,16 +628,14 @@ export function ProfilKabarHost() {
   const [o, setO] = useState(null); _bukaProf = setO;
   if (!o) return null;
   const p = infoPelaku(o), saya = pelaku(), staf = nav.user && nav.user.kind === "staff", tutup = () => setO(null);
-  const boleh = o !== saya && PS.bolehKirim(saya, o), tertutup = String(saya).startsWith("w_") && PS.privatKabar(o);
+  const tertutup = String(saya).startsWith("w_") && privatKabar(o);
   const s = p.santri, st = p.staf, baris = [];
   if (s) { const a = L.asramaAman(s.asrama); baris.push(["Wali dari", s.nama], ["Kelas", s.kelas], ["Asrama", a.nama], ["Pondok", "Pondok " + L.pondokOfSantri(s)]); }
   if (st && !tertutup) { baris.push(["Nama lengkap", st.nama]); const j = (st.roles || []).map(r => L.ROLE_LABEL[r]).filter(Boolean); if (j.length) baris.push(["Jabatan", [...new Set(j)].join(", ")]); }
   const pergi = (scr, prm) => { tutup(); nav.go(scr, prm); };
   return html`<${Sheet} open=${true} title="Profil" onClose=${tutup}>
     <div class="kpf"><${FotoAv} src=${p.foto} nama=${p.nama} size=${72} /><b>${p.nama}</b><span class="kpf-peran">${p.peran}</span></div>
-    ${tertutup ? html`<p class="kpf-privat"><${Icon} n="lock" s=${15} /> Akun ini tidak menerima pesan dari wali di Kabar.</p>` : null}
     ${baris.length ? html`<div class="kpf-rows">${baris.map(([k, v]) => html`<div class="kv"><span>${k}</span><b>${v}</b></div>`)}</div>` : null}
-    <div class="kpf-btn">${boleh ? html`<button type="button" class="btn full primary" onClick=${() => pergi("pesanObrolan", { dengan: o })}><${Icon} n="send" s=${18} /> Kirim pesan</button>` : null}
-      ${staf && s ? html`<button type="button" class="btn full ghost" onClick=${() => pergi("profilAkun", { jenis: "santri", id: s.id })}>Lihat profil santri</button>` : null}
+    <div class="kpf-btn">      ${staf && s ? html`<button type="button" class="btn full ghost" onClick=${() => pergi("profilAkun", { jenis: "santri", id: s.id })}>Lihat profil santri</button>` : null}
       ${staf && st ? html`<button type="button" class="btn full ghost" onClick=${() => pergi("profilAkun", { jenis: "guru", id: st.id })}>Lihat profil lengkap</button>` : null}</div></${Sheet}>`;
 }

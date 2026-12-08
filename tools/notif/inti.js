@@ -67,12 +67,7 @@ export function acara(now = new Date()) {
     if (ke.length) tambah(`iz:${i.id}`, "izin", ke, "Santri belum kembali", `${s.nama} (Kelas ${s.kelas}${a ? ", Asrama " + a.nama : ""}) melewati batas izin ${L.fmtDT(i.kembali)}.`, { s: "izinView", p: { id: i.id } });
   });
   // 5) Pengumuman baru (6 jam terakhir)
-  // Pesan (DM) baru belum dibaca, 20 menit terakhir → penerima (isi dipotong; hanya penerima yang menerima)
-  all("dm").filter(m => m.ts && now.getTime() - m.ts < 20 * 60e3 && !m.dibaca && m.ke).forEach(m => {
-    const dari = String(m.dari || ""), nama = dari.startsWith("w_") ? (() => { const s = L.santriById(dari.slice(2)); return "Wali " + (s ? s.panggilan || s.nama.split(" ")[0] : "santri"); })() : ((L.staffById(dari) || {}).pendek || "Ustadz");
-    const ke = String(m.ke).startsWith("w_") ? { jenis: "wali", uid: String(m.ke).slice(2) } : { jenis: "staff", uid: m.ke };
-    tambah(`dm:${m.id}`, "pesan", [ke], m.story ? `${nama} membalas story Anda` : `Pesan dari ${nama}`, String(m.teks || "").replace(/\s+/g, " ").slice(0, 140), { s: "pesanObrolan", p: { dengan: dari } });
-  });
+  // v6.33: notifikasi pesan (DM) dihapus bersama fitur pesan di Kabar
   all("pengumuman").filter(x => x.ts && now.getTime() - x.ts < 6 * 3600e3 && now.getTime() >= x.ts).forEach(x =>
     tambah(`pg:${x.id}`, "info", [{ semua: "staff" }, { semua: "wali" }], `Pengumuman: ${x.judul || "Info pondok"}`, String(x.isi || "").replace(/\s+/g, " ").slice(0, 160), { s: "pengumuman" }));
   // 6) Laporan terbit (3 jam setelah jam terbit)

@@ -7,7 +7,7 @@
 import { nav, adaPopup, potretBawah } from "./ui.js";
 import * as TR from "./transisi.js";
 const TEPI = 26;
-const KECUALI = new Set(["quranHalaman", "pesanObrolan", "tandaTangan", "story", "storyBaru", "albumBaru"]);
+const KECUALI = new Set(["quranHalaman", "tandaTangan", "story", "storyBaru", "albumBaru"]);
 const POPUP = ".sheet-bg,.ig-ks-bg,.qr-modal,.foto-lb,.pad-lb,.dm-aksi-bg,.pd-bg,.se-wrap,.story-ed,.sv-buka";
 export function pasangGeserKembali() {
   const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
