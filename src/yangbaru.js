@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v6.22", tgl: "8 Desember 2026", penting: true,
+    staf: ["Asisten AI kini khusus akun ustadz, hanya chat (tanpa kirim foto/berkas), dengan jatah 15 pertanyaan per hari. Sisa jatah terlihat di layar Asisten.", "Jawaban AI bisa diunduh sebagai PDF: ketuk tombol PDF di bawah jawaban."],
+    wali: [] },
   { v: "v6.21", tgl: "8 Desember 2026", penting: false,
     staf: ["Di tablet, aplikasi kini tampil penuh selebar layar (dulu sempit di tengah).", "Ada tombol \"Pasang MuawanahQu di layar utama\" di Beranda dan Akun → Informasi, untuk HP/tablet Android yang belum memasang aplikasi."],
     wali: ["Di tablet, aplikasi kini tampil penuh selebar layar.", "Ada tombol \"Pasang MuawanahQu di layar utama\" di Beranda agar aplikasi terbuka seperti aplikasi biasa."] },

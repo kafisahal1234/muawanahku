@@ -3,6 +3,8 @@
 // - Di artifact Claude: Claude lewat kapabilitas "sample".
 // Semua fitur AI memanggil tanyaAI(); hasil AI selalu ditampilkan dulu untuk diperiksa sebelum disimpan.
 import { S } from "./store.js";
+import { nav } from "./ui.js";
+import { ymdWib as L_today } from "./waktu.js";
 import { firebaseApp, V, imp } from "./cloud.js";
 
 // Urutan: cepat dulu. 3.6 Flash (pikir minimal) → 3.5 Flash-Lite (tercepat) → 3.8 Flash → 2.5 Flash
@@ -42,7 +44,14 @@ export function aiMesin() {
   if (firebaseApp()) return "gemini";
   return null;
 }
-export const aiAda = () => !!aiMesin();
+// v6.22 (keputusan pengguna): Asisten AI hanya untuk akun ustadz/staf — wali & tamu tidak memakai AI (hemat kuota gratis)
+export const aiAda = () => !!aiMesin() && !!nav.user && nav.user.kind === "staff";
+// v6.22: jatah pertanyaan Asisten AI per akun per hari (disimpan di HP)
+export const JATAH_AI = 15;
+const kunciJatah = () => "mq:ai-jatah:" + (nav.user ? nav.user.id : "x");
+export function jatahTerpakai() { try { const o = JSON.parse(localStorage.getItem(kunciJatah()) || "{}"); return o.t === L_today() ? o.n || 0 : 0; } catch (e) { return 0; } }
+export const sisaJatah = () => Math.max(0, JATAH_AI - jatahTerpakai());
+export function pakaiJatah() { try { localStorage.setItem(kunciJatah(), JSON.stringify({ t: L_today(), n: jatahTerpakai() + 1 })); } catch (e) { } }
 export const aiNama = () => ({ claude: "Claude", gemini: "Gemini", mock: "AI" }[aiMesin()] || "AI");
 
 function bersihJSON(t) {

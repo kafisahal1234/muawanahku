@@ -30,11 +30,11 @@ async def main():
         await pg.evaluate("sessionStorage.clear(); localStorage.removeItem('mk_user'); localStorage.setItem('mq:adzan','0')"); await pg.goto(URL_DIST); await pg.wait_for_timeout(600)
         await pg.locator("text=Lihat semua akun demo").click(); await pg.wait_for_timeout(300)
         await pg.locator(".demo-acc").nth(3).click(); await pg.wait_for_timeout(4000)
-        await pg.evaluate("document.querySelector('.home-menu-more')?.click()"); await pg.wait_for_timeout(300); await pg.evaluate("[...document.querySelectorAll('.tile, .ai-wl')].find(x=>x.textContent.includes('Asisten AI')).click()"); await pg.wait_for_timeout(900)
-        await pg.fill("textarea", "uji alat data santri"); await pg.click(".chat-send"); await pg.wait_for_timeout(3000)
-        h = await pg.evaluate("window.__hasil") or {}
-        for k in ["cari_santri", "rincian_santri", "evaluasi_tahfidz", "data_guru", "izin_pelanggaran", "ulang_tahun", "cari_data", "peringkat", "biodata_santri", "mutabaah_harian", "tahsin", "ringkasan_pondok", "struktur_pondok", "izin_ustadz", "ceklis_musyrif", "riwayat_perubahan", "jadwal", "kalender"]:
-            print("wali    ", k, json.dumps(h.get(k), ensure_ascii=False)[:160])
+        # v6.22: Asisten AI khusus ustadz — wali tidak punya menu AI, layar asisten menolak
+        ada = await pg.evaluate("[...document.querySelectorAll('.tile, .ai-wl, .asisten-cta')].some(x=>x.textContent.includes('Asisten AI'))")
+        await pg.evaluate("window.location.hash=''"); 
+        print("wali     menu Asisten AI terlihat:", ada, "(harus False)")
+        if ada: err.append("wali melihat Asisten AI")
         await b.close()
     print("ERR", err)
 asyncio.run(main())

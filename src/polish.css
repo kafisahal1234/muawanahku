@@ -3416,3 +3416,11 @@ html[data-tema=gelap] .gl-rinci details summary{color:#7EE2B0}
 }
 @media (min-width:1024px) and (hover:none), (min-width:1024px) and (pointer:coarse){ .app{max-width:1000px} .ht .ht-row.ht-tetap{max-width:1000px} }
 .tm-wrap .ajak-pasang{margin-top:14px}
+/* v6.22 Asisten AI: jatah harian */
+.chat-hero .ai-jatah{display:inline-block;margin:2px auto 10px;padding:5px 12px;border-radius:999px;background:var(--g50,#E8F3EE);color:#1F6B4F;font-size:12.5px;font-weight:600}
+.chat-dock .ai-jatah.kecil{margin:4px 0 0;text-align:center;font-size:11.5px;color:var(--muted,#5F6B66)}
+.chat-dock .ai-jatah.kecil.habis{color:#B4572E;font-weight:600}
+html[data-tema=gelap] .chat-hero .ai-jatah{background:rgba(64,170,120,.16);color:#9FDDBE}
+html[data-tema=gelap] .chat-dock .ai-jatah.kecil.habis{color:#F2A27A}
+.chat-hero .ai-jatah.habis{background:#FBEDE6;color:#A4481F}
+html[data-tema=gelap] .chat-hero .ai-jatah.habis{background:rgba(242,162,122,.14);color:#F2A27A}

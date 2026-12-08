@@ -7417,5 +7417,9 @@ export const KAMUS2 = {
 "Sekali ketuk. Terbuka layar penuh seperti aplikasi biasa, lebih cepat, dan notifikasi lebih lancar.": ["One tap. Opens full screen like a regular app, faster, with smoother notifications.", "بنقرة واحدة. يفتح بملء الشاشة كتطبيق عادي، أسرع، وإشعارات أفضل."],
 "Pasang di layar utama": ["Install on home screen", "التثبيت على الشاشة الرئيسية"],
 "Buka seperti aplikasi, layar penuh": ["Open like an app, full screen", "افتحه كتطبيق بملء الشاشة"],
-"Aplikasi dipasang di layar utama": ["App installed on home screen", "تم تثبيت التطبيق على الشاشة الرئيسية"]
+"Aplikasi dipasang di layar utama": ["App installed on home screen", "تم تثبيت التطبيق على الشاشة الرئيسية"],
+"PDF": ["PDF", "PDF"],
+"Jatah hari ini habis": ["Today's limit reached", "انتهى رصيد اليوم"],
+"Jatah hari ini habis · besok bisa bertanya lagi": ["Today's limit reached · ask again tomorrow", "انتهى رصيد اليوم · يمكنك السؤال غدًا"],
+"Asisten AI khusus akun ustadz. Untuk pertanyaan tentang ananda, silakan hubungi wali asrama lewat menu Akun → Hubungi ustadz.": ["The AI Assistant is for teacher accounts only. For questions about your child, please contact the dorm guardian via Account → Contact teachers.", "المساعد الذكي خاص بحسابات الأساتذة. للاستفسار عن ابنكم تواصلوا مع مشرف السكن من الحساب ← التواصل مع الأساتذة."]
 };
