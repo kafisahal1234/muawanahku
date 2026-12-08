@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v6.38", tgl: "9 Desember 2026", penting: false,
+    staf: ["Ketuk notifikasi di HP langsung membuka halaman yang dimaksud (absen, ziyadah, izin, pengumuman, laporan, milad, dll.), seperti membuka chat di WhatsApp. Rincian tetap bisa dilihat lewat tombol \"Lihat rincian\" atau lonceng di Beranda."],
+    wali: ["Ketuk notifikasi di HP langsung membuka halaman yang dimaksud (hafalan, izin, kabar ananda, ringkasan bulanan)."] },
   { v: "v6.37", tgl: "8 Desember 2026", penting: true,
     staf: ["Input Nilai lebih jelas: tab Projek · Tengah Smt (UTS) · Akhir Smt (UAS & aspek), kotak yang belum diisi berwarna merah muda, angka merah = jumlah santri yang belum diisi, dan tombol \"Hanya yang belum\".", "Nilai yang tidak diisi dihitung 0. Nilai projek = rata-rata projek yang dikerjakan santri; belum ada nilai projek sama sekali = 0.", "Menu Rapor menandai santri yang nilainya belum lengkap, dan ada peringatan sebelum rapor diunduh."],
     wali: [] },
