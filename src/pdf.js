@@ -293,3 +293,64 @@ export async function laporanZiyadahPdf({ judul, lembar, tempatTgl }) {
   }
   return pdf.output("blob");
 }
+
+// ---------- v6.22 Jawaban Asisten AI → PDF polos (tanpa kop), dibuat di HP, tanpa kuota AI ----------
+// Markdown ringan: # judul, **tebal**, butir "- ", daftar bernomor, tabel |a|b|, garis ---
+const bersihPdf = s => String(s || "")
+  .replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/…/g, "...").replace(/[−–]/g, "-").replace(/—/g, " - ")
+  .replace(/[←-⇿]/g, "->").replace(/[•●▪]/g, "-").replace(/✓|✔|✅/g, "v").replace(/ /g, " ")
+  .replace(/[^\x09\x0A\x0D\x20-\x7E -ÿ]/g, "").replace(/[ \t]{2,}/g, " ");
+const tanpaTanda = s => bersihPdf(s).replace(/\*\*(.+?)\*\*/g, "$1").replace(/__(.+?)__/g, "$1").replace(/(^|[^*])\*(?!\s)(.+?)\*/g, "$1$2").replace(/`([^`]+)`/g, "$1").replace(/\[([^\]]+)\]\([^)]+\)/g, "$1");
+export async function jawabanKePdf(teks) {
+  const { jsPDF, autoTable } = await muatPdf();
+  const pdf = new jsPDF({ unit: "mm", format: "a4", compress: true });
+  const W = pdf.internal.pageSize.getWidth(), H = pdf.internal.pageSize.getHeight(), M = 18, LB = W - 2 * M, BAWAH = H - 18;
+  const HITAM = [20, 24, 28];
+  let y = M + 2;
+  const baru = need => { if (y + need > BAWAH) { pdf.addPage(); y = M; } };
+  const tulis = (s, { uk = 10.5, tebal = false, x = M, lebar = LB, jarak = 1.5 } = {}) => {
+    pdf.setFont("helvetica", tebal ? "bold" : "normal"); pdf.setFontSize(uk); pdf.setTextColor(...HITAM);
+    const lh = uk * 0.42;
+    for (const l of pdf.splitTextToSize(s, lebar)) { baru(lh); pdf.text(l, x, y + lh * 0.8); y += lh; }
+    y += jarak;
+  };
+  const baris = String(teks || "").replace(/\r/g, "").split("\n");
+  for (let i = 0; i < baris.length; i++) {
+    const raw = baris[i], t = raw.trim();
+    if (!t) { y += 2; continue; }
+    // tabel
+    if (/^\|.*\|\s*$/.test(t)) {
+      const blok = []; while (i < baris.length && /^\|.*\|\s*$/.test(baris[i].trim())) blok.push(baris[i++].trim()); i--;
+      const sel = r => r.replace(/^\||\|$/g, "").split("|").map(c => tanpaTanda(c.trim()));
+      const isi = blok.filter(r => !/^\|[\s:|-]+\|$/.test(r)).map(sel);
+      if (isi.length) {
+        const [head, ...body] = isi;
+        autoTable(pdf, { startY: y + 1, head: [head], body, margin: { left: M, right: M, top: M, bottom: 18 }, theme: "grid",
+          styles: { font: "helvetica", fontSize: 9, cellPadding: 1.6, textColor: HITAM, lineColor: [120, 120, 120], lineWidth: 0.2, overflow: "linebreak" },
+          headStyles: { fillColor: [235, 235, 235], textColor: HITAM, fontStyle: "bold" } });
+        y = pdf.lastAutoTable.finalY + 4;
+      }
+      continue;
+    }
+    if (/^(-{3,}|\*{3,}|_{3,})$/.test(t)) { baru(4); pdf.setDrawColor(150, 150, 150); pdf.setLineWidth(0.2); pdf.line(M, y + 1.5, W - M, y + 1.5); y += 4; continue; }
+    const hd = t.match(/^(#{1,6})\s+(.*)$/);
+    if (hd) { const uk = hd[1].length === 1 ? 15 : hd[1].length === 2 ? 13 : 11.5; y += 1.5; tulis(tanpaTanda(hd[2]), { uk, tebal: true, jarak: 2 }); continue; }
+    const bt = raw.match(/^(\s*)[-*+]\s+(.*)$/), nm = raw.match(/^(\s*)(\d+)[.)]\s+(.*)$/);
+    if (bt || nm) {
+      const ind = Math.min(2, Math.floor(((bt || nm)[1].length) / 2)), x0 = M + 2 + ind * 6, tanda = bt ? "-" : nm[2] + ".";
+      pdf.setFont("helvetica", "normal"); pdf.setFontSize(10.5); pdf.setTextColor(...HITAM);
+      baru(4.5); pdf.text(tanda, x0, y + 3.6);
+      const isi = tanpaTanda(bt ? bt[2] : nm[3]), tebal = /^\*\*[^*]+\*\*:?$/.test((bt ? bt[2] : nm[3]).trim());
+      tulis(isi, { x: x0 + (bt ? 4 : 6), lebar: LB - (x0 - M) - 6, tebal, jarak: 0.8 }); continue;
+    }
+    tulis(tanpaTanda(t), { tebal: /^\*\*[^*]+\*\*:?$/.test(t) });
+  }
+  // kaki halaman (polos)
+  const n = pdf.internal.getNumberOfPages(), d = sekarangWib(), BLN = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+  for (let p = 1; p <= n; p++) {
+    pdf.setPage(p); pdf.setFont("helvetica", "normal"); pdf.setFontSize(8); pdf.setTextColor(110, 110, 110);
+    pdf.text(`${d.getDate()} ${BLN[d.getMonth()]} ${d.getFullYear()}`, M, H - 9);
+    if (n > 1) pdf.text(`Halaman ${p} dari ${n}`, W - M, H - 9, { align: "right" });
+  }
+  return pdf.output("blob");
+}
