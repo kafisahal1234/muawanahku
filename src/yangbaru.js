@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v6.35", tgl: "8 Desember 2026", penting: false,
+    staf: ["Geser pindah tab lebih halus seperti Instagram: tab sebelah ikut terlihat sejak jari mulai menggeser, lalu meluncur mulus tanpa kedip."],
+    wali: ["Geser pindah tab lebih halus: tab sebelah ikut terlihat sejak jari mulai menggeser, lalu meluncur mulus tanpa kedip."] },
   { v: "v6.34", tgl: "8 Desember 2026", penting: true,
     staf: ["Geser ke kiri atau ke kanan di layar utama untuk pindah tab bawah (Beranda, Cari, Kabar, …), seperti Instagram.", "Perbaikan: setelah geser kembali, layar tidak lagi tertinggal bertumpuk/meredup (tampak seperti 3 layar)."],
     wali: ["Geser ke kiri atau ke kanan di layar utama untuk pindah tab bawah (Beranda, Hafalan, Kabar, Ananda, Akun).", "Perbaikan: setelah geser kembali, layar tidak lagi tertinggal bertumpuk/meredup."] },

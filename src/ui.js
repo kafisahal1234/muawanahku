@@ -80,12 +80,12 @@ try {
 } catch (e) { }
 export const nav = {
   get user() { return N.user; }, get tab() { return N.tab; }, get dir() { return N.dir; }, get splash() { return N.splash; }, get kembali() { return N.kembali; }, endSplash() { N.splash = false; nemit(); }, get top() { return N.stack[N.stack.length - 1]; }, get depth() { return N.stack.length; },
-  setUser(u, opt = {}) { unwind(); N.user = u; N.stack = []; N.tab = "home"; N.dir = "tab"; N.splash = !!(u && opt.splash); N.kembali = !!opt.kembali; try { if (u) localStorage.setItem("mk_user", JSON.stringify(u)); else { localStorage.removeItem("mk_user"); localStorage.removeItem("mk_kerangka_v1"); sessionStorage.removeItem("mk_user"); } } catch (e) { } nemit(); },
+  setUser(u, opt = {}) { unwind(); TR.lupakanTab(); N.user = u; N.stack = []; N.tab = "home"; N.dir = "tab"; N.splash = !!(u && opt.splash); N.kembali = !!opt.kembali; try { if (u) localStorage.setItem("mk_user", JSON.stringify(u)); else { localStorage.removeItem("mk_user"); localStorage.removeItem("mk_kerangka_v1"); sessionStorage.removeItem("mk_user"); } } catch (e) { } nemit(); },
   go(screen, params = {}) { pindah("fwd", () => { N.dir = "fwd"; const p = TR.potret(); simpanTempat(p); N.stack.push({ screen, params }); dorong(); nemit(); keAtas(); TR.maju(p); }); },
   replace(screen, params = {}) { pindah("fwd", () => { N.dir = "fwd"; N.stack[N.stack.length - 1] = { screen, params }; nemit(); keAtas(); }); },
   back() { const p = lepasPopup(); if (live > 0) { try { kembaliKode = true; history.go(-(p + 1)); return; } catch (e) { kembaliKode = false; } } else if (p) { try { abaikanSatu(); history.go(-p); } catch (e) { } } if (N.stack.length) popLayar(true); },
   home() { pindah("back", () => { unwind(); N.dir = "back"; N.stack = []; N.tab = "home"; nemit(); keAtas(); }); },
-  setTab(t, dir) { if (t === N.tab && !N.stack.length) { keAtas(true); return; } pindah("tab", () => { unwind(); N.dir = dir || "tab"; N.stack = []; N.tab = t; nemit(); keAtas(); }); },
+  setTab(t, dir) { if (t === N.tab && !N.stack.length) { keAtas(true); return; } if (!N.stack.length && dir !== "geser") TR.simpanTab(N.tab); pindah("tab", () => { unwind(); N.dir = dir || "tab"; N.stack = []; N.tab = t; nemit(); keAtas(); }); },
 };
 export function useApp() {
   const [, set] = useState(0);
