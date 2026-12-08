@@ -29,7 +29,8 @@ export function Kurikulum({ ro }) {
       { ic: "chart", w: "teal", t: "Rekap KBM & Jurnal", d: "Keterlaksanaan KBM, kehadiran santri di kelas, dan isi jurnal mengajar per guru & mapel.", go: () => nav.go("rekapMapel", { modul: "kurikulum" }) },
       { ic: "award", w: "gold", t: "Rekap Nilai", d: "Nilai projek, UTS, UAS, PAS, dan nilai akhir per mapel dan per kelas.", go: () => nav.go("rekapNilai") },
       { ic: "calendar", w: "orange", t: "Jadwal & Pengampu", d: "Jadwal mengajar tiap hari dan guru pengampu tiap mapel.", go: () => nav.go("gabung", { jenis: "jadwalPengampu" }) },
-      { ic: "briefcase", w: "slate", t: "Izin Guru", d: "Guru yang izin tidak mengajar beserta alasannya.", n: izin, nl: "hari ini", tone: izin ? "gold" : "", go: () => nav.go("rekapIzinGuru") }]} />`
+      { ic: "briefcase", w: "slate", t: "Izin Guru", d: "Guru yang izin tidak mengajar beserta alasannya.", n: izin, nl: "hari ini", tone: izin ? "gold" : "", go: () => nav.go("rekapIzinGuru") },
+      { ic: "cal2", w: "pink", t: "Kalender", d: "Hari libur, jadwal khusus, dan tanggal semester.", go: () => nav.go("kalender") }]} />`
     : html`<${Card} title="Menu Kurikulum"><div class="tiles">
       ${!ro ? html`<${Tile} icon="clock" label="Jam Pelajaran" color="teal" onClick=${() => nav.go("jamPelajaran")} />` : null}
       <${Tile} icon="calendar" label="Jadwal Mengajar" color="orange" onClick=${() => nav.go("jadwal", { ro })} />
@@ -37,6 +38,7 @@ export function Kurikulum({ ro }) {
       <${Tile} icon="chart" label="Rekap KBM" color="teal" onClick=${() => nav.go("rekapMapel", { modul: "kurikulum" })} />
       <${Tile} icon="award" label="Rekap Nilai" color="gold" onClick=${() => nav.go("rekapNilai")} />
       <${Tile} icon="briefcase" label="Izin Guru" color="slate" onClick=${() => nav.go("rekapIzinGuru")} />
+      <${Tile} icon="cal2" label="Kalender" color="pink" onClick=${() => nav.go("kalender")} />
       ${!ro ? html`<${Tile} icon="clock" label="Koreksi Input Mapel" color="coral" onClick=${() => nav.go("riwayatModul", { modul: "mapel" })} />` : null}</div></${Card}>`}
     <${Card} title="Keterlaksanaan hari ini" right=${html`<small>${hari}</small>`}>${slots.length ? html`<div class="list">${slots.map(j => { const [t, tone] = slotStatus(j, tgl), g = L.staffById(j.guru);
       return html`<${Row} name=${`${g.pendek} · ${L.mapelById(j.mapel).nama}`} sub=${`Kelas ${j.kelas} · ${L.jamById(j.jam).nama}`} right=${html`<${Pill} t=${t} tone=${tone} />`} />`; })}</div>` : html`<${Empty} t="Hari ini tidak ada jadwal pelajaran." icon="calendar" />`}</${Card}></div>`;

@@ -31,7 +31,8 @@ export function Kesantrian({ pondok }) {
       { ic: "chart", w: "purple", t: "Rekap Kesantrian", d: "Ringkasan izin, pelanggaran, mutaba'ah, dan MOTD. Bulanan, tengah semester, semester.", go: () => nav.go("rekapKesantrian", { pondok: p }) },
       { ic: "door", w: "coral", t: "Izin & Pelanggaran", d: "Daftar izin / pulang santri (aktif & selesai), poin pelanggaran, dan BAP terbaru.", n: iz.length, nl: "sedang izin", tone: lambat.length ? "red" : iz.length ? "gold" : "", go: () => nav.go("gabung", { jenis: "izinPelanggaran", pondok: p }) },
       { ic: "moon", w: "indigo", t: "Asrama & Mutaba'ah", d: "Ibadah, adab, dan ceklis musyrif per asrama.", go: () => nav.go("rekapAsrama") },
-      { ic: "user", w: "blue", t: "Histori Santri", d: "Cari satu santri: poin, riwayat izin, BAP, dan catatannya.", go: () => nav.go("histori", { pondok: p }) }]} />`
+      { ic: "user", w: "blue", t: "Histori Santri", d: "Cari satu santri: poin, riwayat izin, BAP, dan catatannya.", go: () => nav.go("histori", { pondok: p }) },
+      me().roles.includes("mudir") ? { ic: "clipboard", w: "emerald", t: "Ceklis Musyrif", d: "Tugas harian wali asrama: yang sudah dan belum dikerjakan.", go: () => nav.go("rekapKhidmah", { pondok: p || "all" }) } : null]} />`
     : html`<${Card} title="Menu Kesantrian"><div class="tiles">
       ${!ro ? html`<${Tile} icon="file" label="Surat Izin" color="coral" onClick=${() => nav.go("suratIzin")} />
       <${Tile} icon="door" label="Catat Kembali" color="emerald" badge=${iz.length || null} onClick=${() => nav.go("catatKembali")} />
@@ -42,6 +43,7 @@ export function Kesantrian({ pondok }) {
       <${Tile} icon="moon" label="Rekap Asrama" color="indigo" onClick=${() => nav.go("rekapAsrama")} />
       <${Tile} icon="calendar" label="Rekap Izin" color="teal" onClick=${() => nav.go("rekapIzin", { pondok: p })} />
       <${Tile} icon="alert" label="Rekap Pelanggaran" color="pink" onClick=${() => nav.go("rekapPelanggaran", { pondok: p })} />
+      ${me().roles.includes("mudir") ? html`<${Tile} icon="clipboard" label="Ceklis Musyrif" color="emerald" onClick=${() => nav.go("rekapKhidmah", { pondok: p || "all" })} />` : null}
 </div></${Card}>`}
     <${Card} title="Santri sedang izin" right=${html`<${Pill} t=${iz.length + " santri"} tone="gold" />`}>${iz.length ? html`<div class="list">${iz.map(i => { const s = L.santriAman(i.santri);
       return html`<${Row} name=${s.nama} sub=${`Kelas ${s.kelas} · ${i.jenis} · kembali ${L.fmtDT(i.kembali)}`} right=${html`<${Pill} t=${L.terlambat(i) ? "Terlambat" : i.jenis === "Keluar" ? "Keluar" : i.jenis === "Skorsing" ? "Skorsing" : "Di rumah"} tone=${L.terlambat(i) || i.jenis === "Skorsing" ? "red" : "gold"} />`} onClick=${() => nav.go("izinView", { id: i.id })} />`; })}</div>`

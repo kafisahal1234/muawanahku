@@ -59,6 +59,8 @@ export const DUO = {
   tas: [["a", "M3 8.5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"], ["s", "M9 6.5V5a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 5v1.5"], ["b", "M3 12.5h18v1.6H3z"], ["g", "M10.5 12h3v3h-3z"]],
   cetak: [["b", "M6.5 3h11v5h-11z"], ["a", "M3 10a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v7h-3.5v-3h-11v3H3z"], ["w", "M7.5 15.5h9V21h-9z"]],
   kunciBuku: [...KITAB],
+  // v6.31 tombol "Lainnya" di menu Beranda
+  lainnya: [["a", "M4 6.5A2.5 2.5 0 0 1 6.5 4h2A2.5 2.5 0 0 1 11 6.5v2A2.5 2.5 0 0 1 8.5 11h-2A2.5 2.5 0 0 1 4 8.5zM13 6.5A2.5 2.5 0 0 1 15.5 4h2A2.5 2.5 0 0 1 20 6.5v2a2.5 2.5 0 0 1-2.5 2.5h-2A2.5 2.5 0 0 1 13 8.5zM4 15.5A2.5 2.5 0 0 1 6.5 13h2a2.5 2.5 0 0 1 2.5 2.5v2A2.5 2.5 0 0 1 8.5 20h-2A2.5 2.5 0 0 1 4 17.5z"], ["b", C(16.5, 16.5, 3.6)]],
 };
 // nama ikon garis lama → ikon berwarna
 export const PETA = { bookopen: "quran", book: "quran", calendar: "kalender", cal2: "kalender2", moon: "masjid", checksq: "ceklis", door: "pintu", award: "medali", chart: "grafik", trend: "grafik",

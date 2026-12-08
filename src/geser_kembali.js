@@ -8,14 +8,18 @@ import { nav, adaPopup, potretBawah } from "./ui.js";
 import * as TR from "./transisi.js";
 const TEPI = 26;
 const KECUALI = new Set(["quranHalaman", "pesanObrolan", "tandaTangan", "story", "storyBaru", "albumBaru"]);
-const POPUP = ".sheet-bg,.ig-ks-bg,.qr-modal,.foto-lb,.pad-lb,.dm-aksi-bg,.pd-bg,.se-wrap,.story-ed,.sv-buka,.fdb";
+const POPUP = ".sheet-bg,.ig-ks-bg,.qr-modal,.foto-lb,.pad-lb,.dm-aksi-bg,.pd-bg,.se-wrap,.story-ed,.sv-buka";
 export function pasangGeserKembali() {
   const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   let mandiri = false; try { mandiri = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true; } catch (e) { }
   if (ios && !mandiri) return;
   let g = null;
   const lepasDengar = () => { document.removeEventListener("touchmove", gerak); document.removeEventListener("touchend", lepas); document.removeEventListener("touchcancel", lepas); };
-  const pulihkan = s => { s.el.classList.remove("gk-atas", "gk-seret"); s.el.style.transition = ""; s.el.style.transform = ""; s.el.style.removeProperty("animation"); TR.buangLapis(s.L); if (s.tir) s.tir.remove(); };
+  // potret layar sebelumnya di belakang (dibuat saat jari menyentuh tepi; bila menyentuh tombol, baru saat mulai menggeser)
+  const siapkanBawah = s => { if (s.L !== undefined) return; const p = potretBawah(), W = s.W; let L = null;
+    if (p) { L = TR.buatLapis(p, 1); L.style.visibility = "hidden"; L._redup.style.visibility = "hidden"; L.style.transform = `translate3d(${-W * TR.GESER_BAWAH}px,0,0)`; L._redup.style.opacity = "0.16"; }
+    s.L = L; };
+  const pulihkan = s => { if (s.raf) cancelAnimationFrame(s.raf); s.el.classList.remove("gk-atas", "gk-seret"); s.el.style.transition = ""; s.el.style.transform = ""; TR.buangLapis(s.L); if (s.tir) s.tir.remove(); };
   const posisi = (s, dx) => { const W = s.W, p = Math.min(1, dx / W);
     s.el.style.transform = `translate3d(${dx}px,0,0)`;
     if (s.L) { s.L.style.transform = `translate3d(${-W * TR.GESER_BAWAH * (1 - p)}px,0,0)`; s.L._redup.style.opacity = String(0.16 * (1 - p)); } };
@@ -24,15 +28,18 @@ export function pasangGeserKembali() {
     if (!g.jalan) {
       if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
       if (dx <= 0 || Math.abs(dy) > Math.abs(dx) * 0.8) { lepasDengar(); pulihkan(g); g = null; return; }
-      g.jalan = true; g.x0 = t.clientX - Math.min(dx, 8); g.el.classList.add("gk-atas", "gk-seret"); g.el.style.transition = "none"; g.el.style.setProperty("animation", "none", "important");
+      g.jalan = true; g.x0 = t.clientX - Math.min(dx, 8); siapkanBawah(g); g.el.classList.add("gk-atas", "gk-seret"); g.el.style.transition = "none";
       if (g.L) { g.L.style.visibility = ""; g.L._redup.style.visibility = ""; }
     }
     const d = Math.max(0, t.clientX - g.x0);
     g.v = (d - g.d) / Math.max(1, now - g.t); g.d = d; g.t = now; // kecepatan px/ms (dihaluskan sedikit)
-    posisi(g, d); if (e.cancelable) e.preventDefault();
+    // v6.31: posisi digambar sekali per bingkai (HP 120 Hz bisa mengirim beberapa sentuhan per bingkai)
+    if (!g.raf) { const s = g; s.raf = requestAnimationFrame(() => { s.raf = 0; if (g === s) posisi(s, s.d); }); }
+    if (e.cancelable) e.preventDefault();
   }
   function lepas() {
     if (!g) return; const s = g; g = null; lepasDengar(); if (!s.jalan) { pulihkan(s); return; }
+    if (s.raf) { cancelAnimationFrame(s.raf); s.raf = 0; } posisi(s, s.d);
     const W = s.W, v = s.v || 0, jadi = (s.d > Math.min(120, W * 0.32) || (v > 0.45 && s.d > 30)) && v > -0.2 && nav.depth === s.depth && nav.top;
     if (jadi) {
       // lanjutkan kecepatan jari: sisa jarak / kecepatan, dibatasi 140–320 ms
@@ -56,10 +63,10 @@ export function pasangGeserKembali() {
     const t = e.touches[0]; if (t.clientX > TEPI || KECUALI.has(nav.top.screen) || document.querySelector(POPUP)) return;
     if (e.target.closest && e.target.closest("input,textarea,select,canvas,[data-tanpa-tarik]")) return;
     const el = document.querySelector(".app > .scr"); if (!el) return;
-    // siapkan layar sebelumnya di belakang sejak jari menyentuh (belum terlihat sampai benar-benar menggeser)
-    const p = potretBawah(), W = window.innerWidth;
-    let L = null; if (p) { L = TR.buatLapis(p, 1); L.style.visibility = "hidden"; L._redup.style.visibility = "hidden"; L.style.transform = `translate3d(${-W * TR.GESER_BAWAH}px,0,0)`; L._redup.style.opacity = "0.16"; }
-    g = { x: t.clientX, y: t.clientY, x0: t.clientX, d: 0, v: 0, t: performance.now(), el, L, W, depth: nav.depth, jalan: false };
+    g = { x: t.clientX, y: t.clientY, x0: t.clientX, d: 0, v: 0, t: performance.now(), el, L: undefined, W: window.innerWidth, depth: nav.depth, jalan: false, raf: 0 };
+    // siapkan layar sebelumnya di belakang sejak jari menyentuh (belum terlihat sampai benar-benar menggeser);
+    // menyentuh tombol (mis. tombol kembali di kepala) → disiapkan nanti saja agar ketukan tombol tidak tertunda
+    if (!(e.target.closest && e.target.closest("button,a,[role=button]"))) siapkanBawah(g);
     document.addEventListener("touchmove", gerak, { passive: false }); document.addEventListener("touchend", lepas); document.addEventListener("touchcancel", lepas);
   }, { passive: true });
 }

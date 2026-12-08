@@ -14,7 +14,7 @@ async def main():
             await pg.evaluate("setTimeout(() => { null.isiBiodata(); }, 0); Promise.reject(new Error('Uji galat janji')); setTimeout(() => { throw new Error('Failed to fetch') }, 0)"); await pg.wait_for_timeout(800)
             await pg.evaluate("setTimeout(() => { null.isiBiodata(); }, 0)"); await pg.wait_for_timeout(500)
             n = await pg.evaluate("JSON.parse(localStorage.getItem('mq:galat-lokal')||'[]').length"); print(tema, "galat tercatat (harus 2):", n)
-            await pg.locator(".home-menu-more").first.click(); await pg.wait_for_timeout(800)
+            await pg.locator(".bnav button:has-text('Data Master'), .tile:has(.tile-lb:text-is('Data Master'))").first.click(); await pg.wait_for_timeout(800)  # v6.31: Laporan Galat di dalam Data Master
             await pg.locator("button:visible", has_text="Laporan Galat").first.click(); await pg.wait_for_timeout(1200)
             await pg.screenshot(path=str(O / f"{tema}_1_daftar.png"))
             await pg.locator(".gl-item").first.click(); await pg.wait_for_timeout(500); await pg.screenshot(path=str(O / f"{tema}_2_rinci.png"))

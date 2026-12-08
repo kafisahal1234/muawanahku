@@ -5,7 +5,7 @@ import { readFileSync, writeFileSync } from "fs";
 
 // dekode format penyimpanan aplikasi (array bersarang disimpan sebagai { _arr: [...] }; Timestamp → angka ms)
 export const dec = v => (Array.isArray(v) ? v.map(dec) : v && typeof v === "object" ? (typeof v.toMillis === "function" ? v.toMillis() : Object.keys(v).length === 1 && Array.isArray(v._arr) ? dec(v._arr) : Object.fromEntries(Object.entries(v).map(([k, x]) => [k, dec(x)]))) : v);
-export const KECIL = ["staffEdit", "asramaEdit", "halaqahEdit", "jadwal", "kalender", "mutLibur", "kunjungan"];
+export const KECIL = ["staffEdit", "asramaEdit", "halaqahEdit", "jadwal", "kalender", "mutLibur"];
 export const KOTAK_HARI = 7; // v6.11: isi kotak notifikasi hanya 7 hari terakhir
 export const idLog = k => k.replace(/[\/]/g, "_");
 export const pembaca = db => async (col, q) => { const snap = await (q ? q(db.collection("mk_" + col)) : db.collection("mk_" + col)).get(); const o = {}; snap.forEach(d => (o[d.id] = dec(d.data()))); return o; };
@@ -81,7 +81,7 @@ export async function putaran({ db, fcm, I, now = new Date(), log = console.log,
   const SIMPAN_KECIL = "/tmp/mq_kecil.json", JEDA_KECIL = 30 * 60e3;
   try { let lama = null; try { lama = JSON.parse(readFileSync(SIMPAN_KECIL, "utf8")); } catch (e) { }
     const pakaiLama = lama && Date.now() - lama.ts < JEDA_KECIL && !segar;
-    for (const c of KECIL) cols[c] = pakaiLama && c !== "kalender" && c !== "mutLibur" && c !== "kunjungan" && lama.cols[c] ? lama.cols[c] : await ambil(c);
+    for (const c of KECIL) cols[c] = pakaiLama && c !== "kalender" && c !== "mutLibur" && lama.cols[c] ? lama.cols[c] : await ambil(c);
     if (!pakaiLama) try { writeFileSync(SIMPAN_KECIL, JSON.stringify({ ts: Date.now(), cols })); } catch (e) { } }
   catch (e) { log("Belum bisa membaca database:", String(e.message || e).slice(0, 300)); return { status: "gagal-baca" }; }
   I.isiData(cols);

@@ -46,6 +46,6 @@ async def main():
         await pg.click(".periode .seg button:text-is('Hari ini')"); await pg.wait_for_timeout(200)
         print("harian:", (await pg.locator(".rx-hero").first.inner_text()).replace("\n", " | "))
         await pg.screenshot(path="test/k2_rekap.png")
-        await keUtama(pg); await pg.locator(".bnav button").first.click(); await pg.wait_for_timeout(200); await tile("Kalender"); await pg.wait_for_timeout(300); await pg.screenshot(path="test/k3_kal.png", full_page=True)
+        await keUtama(pg); await pg.locator(".bnav button").first.click(); await pg.wait_for_timeout(200); await tile("Kurikulum"); await pg.wait_for_timeout(300); await tile("Kalender"); await pg.wait_for_timeout(300); await pg.screenshot(path="test/k3_kal.png", full_page=True)
         print("errors:", errs); await b.close()
 asyncio.run(main())

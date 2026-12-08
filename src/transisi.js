@@ -9,6 +9,11 @@ export const GESER_BAWAH = 0.28; // layar bawah bergeser 28% lebar
 export const KURVA = "cubic-bezier(.22,.82,.24,1)";
 const REDUP = 0.16;
 export const bolehGerak = () => { try { return !matchMedia(LEBAR_PC).matches && !matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; } };
+// v6.31: selama transisi meluncur aktif (HP/tablet), layar yang masuk lewat maju/kembali TIDAK memakai animasi muncul CSS
+// (pudar .scr, kotak menu, kartu) — dulu animasi itu dimatikan lewat style lalu dinyalakan lagi di akhir transisi sehingga
+// diputar ulang dari awal = layar berkedip memudar setelah meluncur. Kini cukup satu kelas di <html>.
+function kelasGerak() { try { document.documentElement.classList.toggle("gk-on", bolehGerak()); } catch (e) { } }
+try { kelasGerak(); matchMedia(LEBAR_PC).addEventListener("change", kelasGerak); matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change", kelasGerak); } catch (e) { }
 const scrAktif = () => document.querySelector(".app > .scr");
 
 // salinan statis layar sekarang (+ tab bawah bila ada) beserta posisi gulirnya
@@ -54,13 +59,13 @@ export function maju(pLama) {
   requestAnimationFrame(() => {
     selesaikan(); const scr = scrAktif(); if (!scr) return;
     const W = window.innerWidth, L = buatLapis(pLama, 1);
-    scr.classList.add("gk-atas", "gk-masuk"); scr.style.setProperty("animation", "none", "important");
+    scr.classList.add("gk-atas", "gk-masuk");
     const dur = 340;
     const a1 = animasi(scr, { transform: `translate3d(${W}px,0,0)` }, { transform: "translate3d(0,0,0)" }, dur);
     const a2 = animasi(L, { transform: "translate3d(0,0,0)" }, { transform: `translate3d(${-W * GESER_BAWAH}px,0,0)` }, dur);
     const a3 = animasi(L._redup, { opacity: 0 }, { opacity: REDUP }, dur, "linear");
     kunciKetuk(true);
-    let beres = false; const bersih = () => { if (beres) return; beres = true; if (_jalan === bersih) _jalan = null; kunciKetuk(false); buangLapis(L); [a1, a2, a3].forEach(a => a && a.cancel()); scr.classList.remove("gk-atas"); scr.style.removeProperty("animation"); };
+    let beres = false; const bersih = () => { if (beres) return; beres = true; if (_jalan === bersih) _jalan = null; kunciKetuk(false); buangLapis(L); [a1, a2, a3].forEach(a => a && a.cancel()); scr.classList.remove("gk-atas"); };
     _jalan = bersih; tunggu([a1, a2, a3], dur).then(bersih);
   });
 }
@@ -78,14 +83,14 @@ export function mundur(pPergi, y) {
     selesaikan(); const scr = scrAktif(); if (!pPergi || !scr) return;
     const W = window.innerWidth, L = buatLapis(pPergi, 60);
     L._redup.remove(); L._redup = null; L.classList.add("gk-pergi");
-    scr.classList.add("gk-bawah", "gk-masuk"); scr.style.setProperty("animation", "none", "important");
+    scr.classList.add("gk-bawah", "gk-masuk");
     const tir = document.createElement("i"); tir.className = "gk-redup gk-redup-scr"; document.body.appendChild(tir);
     const dur = 300;
     const a1 = animasi(L, { transform: "translate3d(0,0,0)" }, { transform: `translate3d(${W}px,0,0)` }, dur);
     const a2 = animasi(scr, { transform: `translate3d(${-W * GESER_BAWAH}px,0,0)` }, { transform: "translate3d(0,0,0)" }, dur);
     const a3 = animasi(tir, { opacity: REDUP }, { opacity: 0 }, dur, "linear");
     kunciKetuk(true);
-    let beres = false; const bersih = () => { if (beres) return; beres = true; if (_jalan === bersih) _jalan = null; kunciKetuk(false); buangLapis(L); tir.remove(); [a1, a2, a3].forEach(a => a && a.cancel()); scr.classList.remove("gk-bawah"); scr.style.removeProperty("animation"); };
+    let beres = false; const bersih = () => { if (beres) return; beres = true; if (_jalan === bersih) _jalan = null; kunciKetuk(false); buangLapis(L); tir.remove(); [a1, a2, a3].forEach(a => a && a.cancel()); scr.classList.remove("gk-bawah"); };
     _jalan = bersih; tunggu([a1, a2, a3], dur).then(bersih);
   });
 }
