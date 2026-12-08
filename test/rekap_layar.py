@@ -2,6 +2,7 @@
 import asyncio, os
 from playwright.async_api import async_playwright
 from _jalur import URL_DIST as URL, OUT
+from _demo import buka_menu
 from _demo import SEED_KEGIATAN as SEED, masuk as login
 async def main():
   async with async_playwright() as P:
@@ -13,7 +14,7 @@ async def main():
     for u,m,lb,fn in [("syamsul","Tahfidz","Rekap Tahfidz","t"),("syamsul","Kurikulum","Rekap KBM","k"),("syamsul","Kesantrian","Rekap Kesantrian","s"),("syamsul","Kesantrian","Rekap Asrama","a"),("izzudin","Tahfidz","Rekap Halaqah","h"),("kaafi","Mapel IT","Rekap Kelas","m"),("syamsul","Ceklis Musyrif",None,"c")]:
       await login(pg,u)
       try:
-        await pg.locator(f".scr .tile:has(.tile-lb:text-is(\"{m}\"))").first.click(timeout=3000); await pg.wait_for_timeout(700)
+        await buka_menu(pg, m); await pg.wait_for_timeout(700)
         if lb: await pg.locator(f".tile:has(.tile-lb:text-is(\"{lb}\"))").first.click(timeout=3000); await pg.wait_for_timeout(1200)
         await pg.screenshot(path=f"{out}/{fn}.png",full_page=True); print(fn, await pg.evaluate("document.documentElement.scrollWidth - innerWidth"))
       except Exception as e: print("gagal",fn,str(e)[:80])

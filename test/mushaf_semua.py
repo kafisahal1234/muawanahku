@@ -2,6 +2,7 @@
 import asyncio, sys, subprocess, time; sys.path.insert(0, "test")
 from playwright.async_api import async_playwright
 from _jalur import DIST, OUT
+from _demo import buka_menu
 SRV = subprocess.Popen([sys.executable, "-m", "http.server", "8766", "-d", DIST], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
 URL = "http://localhost:8766/index.html"
 import _demo; _demo.URL_DIST = URL
@@ -13,7 +14,7 @@ async def main():
             pg = await b.new_page(viewport={"width": w, "height": hgt})
             await pg.goto(URL); await pg.wait_for_timeout(500); await masuk(pg, "kaafi")
             await pg.evaluate("localStorage.setItem('mq:quran', JSON.stringify({mode:'halaman'}))")
-            await pg.locator(".tile:has(.tile-lb:text-is(\"Al-Qur'an\"))").click(); await pg.wait_for_timeout(1500)
+            await buka_menu(pg, "Al-Qur'an"); await pg.wait_for_timeout(1500)
             await pg.locator(".qr-row").first.click(); await pg.wait_for_timeout(2500)
             hasil = await pg.evaluate("""async () => { const el = document.querySelector('.qr-pager'), out = [], tunggu = t => new Promise(r => setTimeout(r, t));
               for (let n = 1; n <= 604; n++) { el.scrollTo({ left: -(n - 1) * el.clientWidth, behavior: 'instant' }); await tunggu(70);

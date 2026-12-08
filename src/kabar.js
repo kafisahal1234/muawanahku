@@ -3,7 +3,7 @@
 // reaksi di mk_kabarReaksi (id = <idKabar>__<pelaku>), komentar di mk_kabarKomen.
 // Pelaku: staf = id staf, wali = "w_<idSantri>". Admin & Mudir boleh menyematkan / menghapus komentar siapa pun.
 import { useEffect, useRef, useState } from "preact/hooks";
-import { html, nav, useApp, Icon, Sheet, Confirm, Empty, Field, Btn, Kerangka } from "./ui.js";
+import { html, nav, useApp, Icon, Sheet, Confirm, Empty, Field, Btn, Kerangka, TahanKembali } from "./ui.js";
 import { S, all, get, put, del, toast, uid } from "./store.js";
 import * as L from "./logic.js";
 import { me, FotoAv, fotoUser, fotoSantri } from "./common.js";
@@ -430,7 +430,7 @@ function KomenSheet({ id, onClose }) {
         <span class="ig-km-a">${sk.length ? html`<span>${sk.length} suka</span>` : null}<button type="button" onClick=${() => mulaiBalas(c, indukId)}>Balas</button>${mod && !kecil ? html`<button type="button" onClick=${() => sematkan(c)}>${c.sematkan ? "Lepas sematan" : "Sematkan"}</button>` : null}${milik || mod ? html`<button type="button" onClick=${() => setHapus(c)}>Hapus</button>` : null}</span></div>
       <button type="button" class=${"ig-km-suka" + (aku ? " on" : "")} aria-pressed=${aku} aria-label="Suka komentar" onClick=${() => toggleSukaKomen(c.id)}><${Icon} n="heart" s=${14} w=${2.2} /></button></div>`; };
   return html`<div class=${"ig-ks-bg" + (tl.tutup ? " tutup" : "")} ref=${tl.latar} onClick=${e => e.target === e.currentTarget && tl.tutupHalus()}>
-    <section class=${"ig-ks" + (tl.penuh ? " penuh" : "")} ref=${tl.lembar} role="dialog" aria-modal="true" aria-label="Komentar" ...${tl.seret}>
+    <section class=${"ig-ks" + (tl.penuh ? " penuh" : "")} ref=${tl.lembar} role="dialog" aria-modal="true" aria-label="Komentar" ...${tl.seret}><${TahanKembali} onBack=${tl.tutupHalus} />
       <header class="ig-ks-h"><i class="ig-ks-pegang"></i><b>Komentar</b></header>
       <div class="ig-ks-list" ref=${listRef}>${induk.length ? induk.map(c => { const a = anak(c.id), buka = bukaBalas[c.id] ?? a.length <= 2;
         return html`<div key=${c.id} class="ig-kt">${Komen({ c, indukId: c.id })}

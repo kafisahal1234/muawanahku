@@ -1,6 +1,6 @@
 import { useState, useEffect } from "preact/hooks";
 import { createPortal } from "preact/compat";
-import { html, nav, Icon, Sheet, SearchBox, Row, Pill, Card, Counts, STATUS } from "./ui.js";
+import { html, nav, Icon, Sheet, SearchBox, Row, Pill, Card, Counts, STATUS, TahanKembali } from "./ui.js";
 import { staffById, santriById, initials } from "./logic.js";
 import * as L from "./logic.js";
 import { get } from "./store.js";
@@ -85,7 +85,7 @@ export function AbsenSelesai({ judul, oleh, ts, st, grup, opts = ["H", "S", "I",
 // Pratinjau foto ukuran besar (ketuk foto profil untuk memperbesar)
 export function FotoBesar({ src, nama, onClose }) {
   useEffect(() => { const k = e => e.key === "Escape" && onClose(); addEventListener("keydown", k); const o = document.body.style.overflow; document.body.style.overflow = "hidden"; return () => { removeEventListener("keydown", k); document.body.style.overflow = o; }; }, []);
-  return createPortal(html`<div class="foto-lb" role="dialog" aria-label=${"Foto " + (nama || "")} onClick=${onClose}>
+  return createPortal(html`<div class="foto-lb" role="dialog" aria-label=${"Foto " + (nama || "")} onClick=${onClose}><${TahanKembali} onBack=${onClose} />
     <button type="button" class="lb-x" aria-label="Tutup" onClick=${onClose}><${Icon} n="x" s=${24} c="#fff" /></button>
     <img src=${src} alt=${"Foto " + (nama || "")} onClick=${e => e.stopPropagation()} />${nama ? html`<p>${nama}</p>` : null}</div>`, document.body);
 }

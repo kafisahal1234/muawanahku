@@ -4,7 +4,7 @@
 // Hasilnya dipakai otomatis di surat kesantrian, rapor, dan rekap PDF sesuai jabatan.
 import { useState, useRef, useEffect } from "preact/hooks";
 import { createPortal } from "preact/compat";
-import { html, nav, useApp, Icon, Card, SubHeader, Btn, Confirm, Hint, Section } from "./ui.js";
+import { html, nav, useApp, Icon, Card, SubHeader, Btn, Confirm, Hint, Section, TahanKembali } from "./ui.js";
 import { get, put, del, toast } from "./store.js";
 import * as L from "./logic.js";
 import { me } from "./common.js";
@@ -88,7 +88,7 @@ function PadTtd({ onSimpan, onBatal }) {
   };
   // gaya kotak: saat diputar, ukurannya kebalikan layar lalu diputar 90°
   const gaya = putar ? `width:${vp.h}px;height:${vp.w}px` : "";
-  return createPortal(html`<div class="pad-lb" role="dialog" aria-label="Tulis tanda tangan">
+  return createPortal(html`<div class="pad-lb" role="dialog" aria-label="Tulis tanda tangan"><${TahanKembali} onBack=${onBatal} />
     <div class=${"pad-box" + (putar ? " putar" : "")} style=${gaya}>
       <div class="pad-top"><button type="button" class="pad-tx" onClick=${onBatal}>Batal</button><b>Tulis tanda tangan</b>
         <button type="button" class="pad-ok" disabled=${!n || busy} onClick=${simpan}>${busy ? "Menyimpan…" : "Simpan"}</button></div>
@@ -168,7 +168,7 @@ function FotoTtd({ file, onSimpan, onBatal, onGanti }) {
   useEffect(() => { kunciLayar(true); return () => kunciLayar(false); }, []);
   useEffect(() => { let hidup = true; setPre(null); setErr(""); setHasil(undefined); bacaFoto(file).then(d => hidup && setPre(siapkanFoto(d))).catch(e => hidup && setErr(e.message)); return () => (hidup = false); }, [file]);
   useEffect(() => { if (!pre) return; const t = setTimeout(() => setHasil(hasilFoto(pre, { peka })), 60); return () => clearTimeout(t); }, [pre, peka]);
-  return createPortal(html`<div class="pad-lb" role="dialog" aria-label="Atur tanda tangan dari foto"><div class="pad-box">
+  return createPortal(html`<div class="pad-lb" role="dialog" aria-label="Atur tanda tangan dari foto"><${TahanKembali} onBack=${onBatal} /><div class="pad-box">
     <div class="pad-top"><button type="button" class="pad-tx" onClick=${onBatal}>Batal</button><b>Tanda tangan dari foto</b>
       <button type="button" class="pad-ok" disabled=${!hasil || busy} onClick=${async () => { setBusy(true); await onSimpan(hasil, "foto"); setBusy(false); }}>${busy ? "Menyimpan…" : "Simpan"}</button></div>
     <div class="pad-area foto">${err ? html`<p class="pad-hint">${err}</p>` : !pre || hasil === undefined ? html`<p class="pad-hint"><i class="spin"></i>Memproses foto…</p>`

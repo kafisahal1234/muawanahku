@@ -3,7 +3,7 @@
 // Data: mk_dm/<id> {anggota:[a,b], obrolan:"a__b" (urut), dari, ke, teks ≤ 1000, ts, dibaca?, story?, storyFoto?, balas?{id,dari,teks≤120}, suka?{<pelaku>: emoji}}
 // "Balas cerita": pesan dengan `story` + `storyFoto` (gambar kecil ≤ 25 KB) seperti Instagram.
 import { useEffect, useRef, useState } from "preact/hooks";
-import { html, nav, useApp, Icon, Confirm, Empty } from "./ui.js";
+import { html, nav, useApp, Icon, Confirm, Empty, TahanKembali } from "./ui.js";
 import { S, all, get, put, del, toast, uid, dengarPesan } from "./store.js";
 import * as L from "./logic.js";
 import { FotoAv } from "./common.js";
@@ -158,7 +158,7 @@ export function PesanObrolan({ dengan }) {
           ${teks.trim() ? html`<button type="button" class="dm-kirim" aria-label="Kirim" disabled=${kirim} onMouseDown=${e => e.preventDefault()} onClick=${() => kirimKu()}><${Icon} n="send" s=${19} w=${2.3} /></button>`
             : html`<button type="button" class="dm-in-hati" aria-label="Kirim ❤️" disabled=${kirim} onClick=${() => kirimKu("❤️")}><${Icon} n="heart" s=${24} w=${2} /></button>`}</div></div>`}
     ${aksi ? html`<div class="dm-aksi-bg" onClick=${e => { if (e.target === e.currentTarget) setAksi(null); }}>
-      <div class="dm-aksi" role="dialog" aria-label="Pilihan pesan">
+      <div class="dm-aksi" role="dialog" aria-label="Pilihan pesan"><${TahanKembali} onBack=${() => setAksi(null)} />
         <div class="dm-aksi-reaksi">${REAKSI.map(x => html`<button type="button" class=${(aksi.m.suka || {})[saya] === x ? "on" : ""} onClick=${() => { reaksiPesan(aksi.m, x); setAksi(null); }}>${x}</button>`)}</div>
         <p class="dm-aksi-isi">${aksi.m.teks}</p>
         ${Object.keys(aksi.m.suka || {}).length ? html`<div class="dm-aksi-siapa">${Object.entries(aksi.m.suka).map(([p, e]) => html`<span>${e} ${p === saya ? "Anda" : infoPelaku(p).nama}</span>`)}</div>` : null}
