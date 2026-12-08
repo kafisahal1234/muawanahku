@@ -1,6 +1,6 @@
 import { DATA } from "./data.js";
 import { LIBUR_NASIONAL, SETELAN_DEFAULT } from "./libur.js";
-import { S, all, get, put, subscribe, ONLINE, masukSesi, keluarSesi, perbaruiSesi, dengarUlang, mintaLama, dengarAkunPenuh } from "./store.js";
+import { S, all, get, put, subscribe, segarkanTampilan, ONLINE, masukSesi, keluarSesi, perbaruiSesi, dengarUlang, mintaLama, dengarAkunPenuh } from "./store.js";
 import { fbSiap, fbMasuk, salahSandi, santriDariKode } from "./cloud.js";
 import { kini, wib, ymdWib, sekarangWib, hijriah, fmtHijriah, fmtMasehi } from "./waktu.js";
 export { kini, wib, sekarangWib, hijriah, fmtHijriah, fmtMasehi };
@@ -237,7 +237,22 @@ export function predikat(v) {
 // ---------------- kalender & hari aktif ----------------
 // Tanda tangan tersimpan (PNG transparan) milik pejabat/ustadz; dipakai otomatis di surat, rapor, dan rekap PDF
 export const TTD_ROLES = ["mudir", "wadir_tahfidz", "wadir_kurikulum", "wadir_kesantrian", "musyrif"];
-export const ttdOf = id => { const t = id && get("ttd", id); return t && t.img ? t.img : null; };
+// v6.25 (keputusan pengguna): tanda tangan selalu HITAM. Tanda tangan lama berwarna (biru/asli) dihitamkan di HP
+// (warna diganti hitam, tingkat transparan tetap) lalu disimpan sementara; pemiliknya menyimpan versi hitam ke database (migrasiTtd).
+const _ttdHitam = new Map(), _ttdProses = new Set();
+export function hitamkanGambar(img) {
+  return new Promise(res => {
+    if (typeof document === "undefined" || !img) return res(null);
+    const im = new Image(); im.onerror = () => res(null);
+    im.onload = () => { try { const c = document.createElement("canvas"); c.width = im.naturalWidth; c.height = im.naturalHeight; const g = c.getContext("2d"); g.drawImage(im, 0, 0);
+      const d = g.getImageData(0, 0, c.width, c.height), p = d.data; for (let i = 0; i < p.length; i += 4) { p[i] = p[i + 1] = p[i + 2] = 0; } g.putImageData(d, 0, 0); res(c.toDataURL("image/png")); } catch (e) { res(null); } };
+    im.src = img;
+  });
+}
+const siapkanHitam = img => { if (_ttdHitam.has(img) || _ttdProses.has(img)) return; _ttdProses.add(img); hitamkanGambar(img).then(h => { _ttdProses.delete(img); if (h) { _ttdHitam.set(img, h); segarkanTampilan(); } }); };
+export const ttdOf = id => { const t = id && get("ttd", id); if (!t || !t.img) return null; if (t.hitam) return t.img; const h = _ttdHitam.get(t.img); if (h) return h; siapkanHitam(t.img); return t.img; };
+export const ttdData = id => { const img = ttdOf(id), t = img && get("ttd", id); return img ? { img, w: t.w || 600, h: t.h || 220 } : null; };
+export const panaskanTtd = () => { (all("ttd") || []).forEach(t => t && t.id && ttdOf(t.id)); };
 export const mudirStaff = () => STAFF.find(s => (s.roles || []).includes("mudir") && !s.mudirPondok) || STAFF.find(s => (s.roles || []).includes("mudir")) || null;
 // Mudir bisa umum (semua pondok) atau khusus satu pondok (field mudirPondok diisi Admin, mis. "21").
 // Hasil: daftar pondok yang dipantau, atau null bila bukan mudir.

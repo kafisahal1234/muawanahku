@@ -118,7 +118,7 @@ function SigPad({ value, onChange, label }) {
   const ref = useRef(null), drawing = useRef(false);
   useEffect(() => {
     const c = ref.current, r = c.getBoundingClientRect(); c.width = r.width * 2; c.height = r.height * 2;
-    const g = c.getContext("2d"); g.lineWidth = 4; g.lineCap = "round"; g.strokeStyle = "#14281E";
+    const g = c.getContext("2d"); g.lineWidth = 4; g.lineCap = "round"; g.strokeStyle = "#000"; // v6.25 tanda tangan hitam
     if (value) { const im = new Image(); im.onload = () => g.drawImage(im, 0, 0, c.width, c.height); im.src = value; }
   }, []);
   const pos = e => { const r = ref.current.getBoundingClientRect(); return [(e.clientX - r.left) * 2, (e.clientY - r.top) * 2]; };

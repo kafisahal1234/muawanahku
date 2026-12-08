@@ -80,7 +80,7 @@ export function ziyadahLaporan(s, dari, sampai, tgBaris) {
 export async function unduhLaporanZiyadah(hqs, rg, jenis) {
   const rh = L.rentangHitung(rg), tg = Math.round(L.targetHal(jenis) * 15);
   const wadir = L.STAFF.find(st => (st.roles || []).includes("wadir_tahfidz"));
-  const ttdDari = st => { const t = st ? get("ttd", st.id) : null; return t && t.img ? { img: t.img, w: t.w, h: t.h } : {}; };
+  const ttdDari = st => (st && L.ttdData(st.id)) || {};
   const BL = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
   const akhir = rh.kosong ? L.today() : rh.sampai, d = L.parseYmd(akhir);
   const periode = jenis === "bulanan" ? rg.label : jenis === "mid" ? `Tengah Semester ${L.semesterKini(rg.dari).nama} ${L.setelan().tp}` : `Semester ${L.semesterKini(rg.dari).nama} ${L.setelan().tp}`;

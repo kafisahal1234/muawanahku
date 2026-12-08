@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v6.25", tgl: "8 Desember 2026", penting: false,
+    staf: ["Tanda tangan kini selalu tinta hitam (tulis di layar maupun dari foto). Tanda tangan lama yang biru otomatis menjadi hitam di rapor & surat."],
+    wali: [] },
   { v: "v6.24", tgl: "8 Desember 2026", penting: true,
     staf: ["KKM sekarang 65 untuk semua bidang: nilai mapel, setoran hafalan, dan ujian tahfidz. Setoran dengan nilai 65 ke atas dinyatakan lulus.", "Predikat C (Cukup) kini 65–79; di bawah 65 = D (Perlu bimbingan). Rapor ikut menyesuaikan."],
     wali: ["Batas tuntas nilai (KKM) sekarang 65 untuk semua bidang."] },
