@@ -314,3 +314,5 @@ Preact + htm, dibundel esbuild; CSS = `theme.css + skin.css + dark.css + dark_ma
 - **Setiap perubahan tampilan/fitur berlaku untuk SEMUA akun** (staf semua peran DAN wali), kecuali pengguna menyebut khusus satu akun. Cek juga tampilan wali (mis. Beranda wali punya kepala & kartu sendiri) sebelum melapor.
 - Bila ragu soal tampilan besar, tunjukkan dulu gambaran/mockup singkat.
 - Setelah selesai: laporkan singkat apa yang berubah + versi, tanpa jargon teknis.
+
+**v6.40** (keputusan pengguna): bila semua menu akun muat di 3 baris (≤ 11 menu), Beranda HP cukup **2 baris = 7 menu + Lainnya** agar Lainnya berisi (`maksMenu(n)` di s_home.js; Atur maks. 7 untuk akun itu, 11 untuk akun bermenu banyak).
