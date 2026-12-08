@@ -367,8 +367,12 @@ export function Beranda() {
   return html`<${HomeTop} nama=${st.pendek || st.nama} bell=${(mulaiKotak(), kotakBelum() || newPeng())} foto=${fotoUser(nav.user)} tglDiKartu=${true}>
       <${KartuSholat} /></${HomeTop}>
     <div class="wrap">
-    <${Card} title="Menu" cls="home-menu"><div class="tiles">
-      ${(pc ? m.semua : m.utama).map(t => html`<${Tile} icon=${t.icon} label=${t.label} color=${t.color} badge=${t.badge} onClick=${t.go} />`)}${pc ? null : html`<${TileLainnya} badge=${badgeLain} />`}</div></${Card}>
+    ${(() => { // v6.39 (keputusan pengguna, pilihan E): baris terakhir yang tidak penuh dibagi rata selebar kotak (tanpa celah)
+      const ts = (pc ? m.semua : m.utama).map(t => html`<${Tile} icon=${t.icon} label=${t.label} color=${t.color} badge=${t.badge} onClick=${t.go} />`);
+      if (pc) return html`<${Card} title="Menu" cls="home-menu"><div class="tiles">${ts}</div></${Card}>`;
+      const semua = [...ts, html`<${TileLainnya} badge=${badgeLain} />`], penuh = Math.floor(semua.length / 4) * 4, sisa = semua.slice(penuh);
+      return html`<${Card} title="Menu" cls="home-menu"><div class="tiles">${semua.slice(0, penuh)}</div>
+        ${sisa.length ? html`<div class=${"tiles tiles-sisa n" + sisa.length}>${sisa}</div>` : null}</${Card}>`; })()}
     <${KartuTugas} st=${st} />
     <${KartuLaporan} />
     <${InfoLibur} />
