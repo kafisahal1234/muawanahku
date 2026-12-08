@@ -3574,8 +3574,8 @@ export const KAMUS2 = {
 "PTS, PAS, and report card grades are shared at the report card distribution.",
 ""
 ],
-"Nilai dimulai dari 100 dan berkurang 3 untuk setiap kesalahan. KKM 70. Di bawah 70, setoran diulang hari itu juga.": [
-"The score starts at 100 and drops by 3 for each mistake. KKM is 70. Below 70, the deposit is repeated the same day.",
+"Nilai dimulai dari 100 dan berkurang 3 untuk setiap kesalahan. KKM 65. Di bawah 65, setoran diulang hari itu juga.": [
+"The score starts at 100 and drops by 3 for each mistake. KKM is 65. Below 65, the deposit is repeated the same day.",
 ""
 ],
 "Nilai kelas saya yang belum lengkap apa saja?": [
@@ -4290,8 +4290,8 @@ export const KAMUS2 = {
 "Class average",
 "متوسط الفصل"
 ],
-"Rata-rata nilai akhir per kelas · KKM 70": [
-"Average final grade per class · KKM 70",
+"Rata-rata nilai akhir per kelas · KKM 65": [
+"Average final grade per class · KKM 65",
 "متوسط الدرجة النهائية لكل فصل"
 ],
 "Rata-rata nilai mapel": [
@@ -6498,8 +6498,8 @@ export const KAMUS2 = {
 "Midterm, Final & PAS",
 "منتصف الفصل والنهائي وPAS"
 ],
-"PAS = 30% projek + 30% UTS + 40% UAS. Nilai akhir = 50% PAS + 35% rata-rata aspek + 15% kehadiran · KKM 70": [
-"PAS = 30% project + 30% midterm (UTS) + 40% final exam (UAS). Final score = 50% PAS + 35% average aspects + 15% attendance · KKM 70",
+"PAS = 30% projek + 30% UTS + 40% UAS. Nilai akhir = 50% PAS + 35% rata-rata aspek + 15% kehadiran · KKM 65": [
+"PAS = 30% project + 30% midterm (UTS) + 40% final exam (UAS). Final score = 50% PAS + 35% average aspects + 15% attendance · KKM 65",
 ""
 ],
 "Nilai projek, UTS, UAS, PAS, dan nilai akhir per mapel dan per kelas.": [

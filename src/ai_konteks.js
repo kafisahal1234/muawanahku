@@ -16,7 +16,7 @@ export const PANDUAN = `Panduan aplikasi MuawanahQu (pakai nama menu persis sepe
 - Tahsin (Iqro' KH. As'ad Humam, jilid 1–6 ±32 halaman, lalu Al-Qur'an): santri yang masih Iqro' dicatat bacaannya (halaman, Lancar/Kurang lancar/Ulang) dan ujian kenaikan jilid di menu Tahsin, bukan di Ziyadah hafalan. Rekap Tahsin bisa diunduh PDF.
 - Wadir Tahfidz → Pengelolaan Tahfidz: Data Awal Hafalan, Target Hafalan, Kelola Halaqah, Rekap Tahfidz, Perolehan Bulanan, Rekap Tahsin, Peringkat Santri, Rekap Tasmi', Koreksi Input Tahfidz.
 - Wadir Kurikulum → Kurikulum: Jam Pelajaran, Jadwal Mengajar, Mapel & Pengampu, Rekap KBM (kinerja guru: pertemuan terlaksana & jurnal, kehadiran kelas, unduh PDF), Rekap Nilai, Izin Guru, Koreksi Input Mapel. Juga Kalender di Beranda.
-- Guru mapel → Beranda → Mapel <nama>: Absen Kelas, Jurnal Mengajar (menu terpisah; jurnal diisi setelah absen pertemuan itu), Input Nilai (Projek bisa banyak, UTS, UAS, Aspek; PAS = 30% projek + 30% UTS + 40% UAS; nilai akhir = 50% PAS + 35% rata aspek + 15% hadir), Rekap Kelas, Izin Guru, Riwayat & Koreksi. KBM Senin–Jumat, Jam 1 10.15–11.45, Jam 2 13.00–14.30. Nilai akhir = 10% hadir + 30% projek + 25% PTS + 35% PAS, KKM 70.
+- Guru mapel → Beranda → Mapel <nama>: Absen Kelas, Jurnal Mengajar (menu terpisah; jurnal diisi setelah absen pertemuan itu), Input Nilai (Projek bisa banyak, UTS, UAS, Aspek; PAS = 30% projek + 30% UTS + 40% UAS; nilai akhir = 50% PAS + 35% rata aspek + 15% hadir), Rekap Kelas, Izin Guru, Riwayat & Koreksi. KBM Senin–Jumat, Jam 1 10.15–11.45, Jam 2 13.00–14.30. PAS = 30% projek + 30% UTS + 40% UAS; nilai akhir = 50% PAS + 35% rata-rata aspek + 15% kehadiran; KKM ${L.KKM} (berlaku juga untuk nilai setoran & ujian tahfidz).
 - Wali asrama (musyrif): Mutaba'ah dan Ceklis Musyrif di Beranda, serta menu Asrama Saya (Mutaba'ah, Ceklis Musyrif, Izin & Catatan, Rekap Asrama, Perolehan Hafalan, Riwayat & Koreksi).
 - Wadir Kesantrian → Kesantrian: Surat Izin, Catat Kembali, Form BAP (surat pemberitahuan/SP/skorsing dibuat otomatis), Rekap Kesantrian, Rekap Izin, Rekap Pelanggaran, Histori Santri, Riwayat & Koreksi.
 - Mudir: Tahfidz, Kurikulum, Kesantrian (lihat semua), Rapor, Rekap Ceklis Musyrif (hanya Mudir), Kalender. Admin: Data Master (santri, guru & akun, asrama, kelas, halaqah, Impor Data dengan AI), Pengumuman.
@@ -55,7 +55,7 @@ function blokGuruMapel(guru, r) {
 function blokKelas(kelas, mapelOk) {
   const out = kelas.map(k => {
     const list = L.santriKelas(k), hd = list.map(s => L.kehadiranKelas(s.id).pct).filter(x => x != null);
-    const mp = DATA.mapel.filter(m => !mapelOk || mapelOk(m.id, k)).map(m => { const v = list.map(s => (L.nilaiAkhir(s.id, m.id) || {}).akhir).filter(x => x != null); return v.length ? `${m.nama} rata ${Math.round(v.reduce((a, b) => a + b, 0) / v.length)} (${v.filter(x => x < 70).length} di bawah KKM, ${v.length}/${list.length} dinilai)` : `${m.nama} belum ada nilai akhir`; });
+    const mp = DATA.mapel.filter(m => !mapelOk || mapelOk(m.id, k)).map(m => { const v = list.map(s => (L.nilaiAkhir(s.id, m.id) || {}).akhir).filter(x => x != null); return v.length ? `${m.nama} rata ${Math.round(v.reduce((a, b) => a + b, 0) / v.length)} (${v.filter(x => x < L.KKM).length} di bawah KKM, ${v.length}/${list.length} dinilai)` : `${m.nama} belum ada nilai akhir`; });
     return `Kelas ${k} (${list.length} santri) | rata kehadiran kelas semester ${hd.length ? Math.round(hd.reduce((a, b) => a + b, 0) / hd.length) + "%" : "-"} | ${mp.join("; ")}`;
   });
   return out.length ? `REKAP KELAS:\n${out.join("\n")}` : "";

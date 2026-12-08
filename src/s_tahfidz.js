@@ -296,7 +296,7 @@ export function UjianList() {
     <${Card}><div class="list">${list.map(s => { const d = get("nilaiTahfidz", s.id), v = d && d[jenis] ? Object.values(d[jenis]).filter(x => x !== "" && x != null) : [];
       const avg = v.length ? Math.round(v.reduce((x, y) => x + Number(y), 0) / v.length) : null;
       const mt = L.materiUjian(s, jenis), ket = mt.length ? "Dinilai: " + ringkasMateri(mt) : "Belum ada hafalan untuk dinilai";
-      return html`<${Row} name=${s.nama} sub=${ket} right=${avg == null ? html`<${Pill} t="Belum" tone="muted" />` : html`<${Pill} t=${"Rata " + avg} tone=${avg >= 70 ? "green" : "red"} />`} onClick=${() => nav.go("ujian", { sid: s.id, jenis })} />`; })}</div></${Card}></div>`;
+      return html`<${Row} name=${s.nama} sub=${ket} right=${avg == null ? html`<${Pill} t="Belum" tone="muted" />` : html`<${Pill} t=${"Rata " + avg} tone=${avg >= L.KKM ? "green" : "red"} />`} onClick=${() => nav.go("ujian", { sid: s.id, jenis })} />`; })}</div></${Card}></div>`;
 }
 
 export function Ujian({ sid, jenis }) {

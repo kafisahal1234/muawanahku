@@ -12,7 +12,7 @@ import * as L from "./logic.js";
 import { me, has } from "./common.js";
 
 // Versi aplikasi: naikkan angka belakang untuk pembaruan biasa (v1.5 → v1.6), angka depan untuk perubahan besar (v2.0)
-export const VERSI = "v6.23";
+export const VERSI = "v6.24";
 const BUILD = typeof __BUILD__ !== "undefined" ? __BUILD__ : "";
 // tanggal pembaruan dari kode build (DDMMYY.HHMM) → "27 Nov 2026"; dipakai untuk memastikan aplikasi sudah versi terbaru
 export const TGL_PEMBARUAN = (() => { const m = /^(\d{2})(\d{2})(\d{2})\.(\d{2})(\d{2})$/.exec(BUILD); if (!m) return ""; const bl = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"][+m[2] - 1]; return `${+m[1]} ${bl} 20${m[3]}, ${m[4]}.${m[5]}`; })();
@@ -122,7 +122,7 @@ const FAQ = [
   ["Lupa kata sandi?", "Minta Admin pondok mengatur ulang kata sandi (kembali ke nama panggilan + 123), lalu ganti sendiri di Akun → Keamanan. Bila ada kendala, chat Tim IT Pondok lewat tombol WhatsApp di atas."],
   ["Bagaimana menyimpan tanda tangan?", "Mudir, Wadir, dan wali asrama: buka Akun → Tanda Tangan. Tulis langsung di layar (layar penuh, bisa dimiringkan) atau foto tanda tangan di kertas putih; latar kertas dihapus otomatis. Tanda tangan langsung terpasang di surat, rapor, dan rekap PDF."],
   ["Kenapa ziyadah santri terkunci?", "Ziyadah terkunci bila santri belum lulus tasmi' juz yang selesai, belum lulus manzil pekan lalu, atau sudah setor ziyadah hari ini."],
-  ["Bagaimana menghitung nilai setoran?", "Nilai dimulai dari 100 dan berkurang 3 untuk setiap kesalahan. KKM 70. Di bawah 70, setoran diulang hari itu juga."],
+  ["Bagaimana menghitung nilai setoran?", "Nilai dimulai dari 100 dan berkurang 3 untuk setiap kesalahan. KKM " + L.KKM + ". Di bawah " + L.KKM + ", setoran diulang hari itu juga."],
   ["Siapa yang mengisi surat izin dan BAP?", "Wadir Kesantrian di masing-masing pondok. Izin langsung tampil di akun wali asrama dan wali santri."],
   ["Kenapa wali tidak bisa melihat rapor?", "Rapor dibagikan langsung oleh pondok saat pembagian rapor. Di aplikasi, wali melihat hafalan, kehadiran, nilai projek, izin, dan catatan."],
   ["Data saya salah, bagaimana memperbaikinya?", "Sampaikan ke Admin pondok. Data master santri dan akun hanya bisa diubah Admin."],
