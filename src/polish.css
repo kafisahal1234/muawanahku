@@ -3487,3 +3487,13 @@ html.gk-on .app>.scr.dir-back .sum:after,html.gk-on .app>.scr.dir-fwd>.wrap>*,ht
 /* v6.34 geser antar-tab: layar tab yang masuk lewat geseran tanpa animasi muncul (geseran sudah cukup, tidak berkedip) */
 .app>.scr.dir-geser,.app>.scr.dir-geser>.wrap>*,html body .app>.scr.dir-geser .tiles .tile,.app>.scr.dir-geser .card{animation:none!important}
 .app>.scr.gk-seret{will-change:transform}
+/* v6.35 Geser antar-tab seperti Instagram: layar & pratinjau tab sebelah bergerak bersama, tanpa bayangan */
+html.gt-jalan .app>.bnav{z-index:40}
+.app>.scr.gt-seret{will-change:transform;background:var(--bg,#F1F6F3);box-shadow:none}
+html[data-tema=gelap] .app>.scr.gt-seret{background:var(--bg,#0F1A15)}
+.gk-lapis.gt-lapis{box-shadow:none}
+.gt-lapis .gt-kosong{min-height:100vh;min-height:100dvh}
+.gt-lapis .gt-k-top{height:calc(56px + env(safe-area-inset-top,0px));display:flex;align-items:flex-end;padding:0 18px 12px;font-weight:700;font-size:20px;color:var(--ink,#0E2A1E)}
+.gt-lapis .gt-kosong .wrap{padding-top:6px}
+.gt-lapis .gt-kosong .kr-i{opacity:1}
+html[data-tema=gelap] .gt-lapis .gt-k-top{color:#E8F0EC}

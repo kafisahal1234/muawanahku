@@ -54,9 +54,9 @@ export function sapu(semua) {
   if (!sibuk) {
     document.documentElement.classList.remove("tr-jalan");
     const sc = document.querySelector(".app > .scr");
-    if (sc && (sc.style.transform || sc.classList.contains("gk-seret") || sc.classList.contains("gk-atas") || sc.classList.contains("gk-bawah"))) {
+    if (sc && (sc.style.transform || sc.classList.contains("gk-seret") || sc.classList.contains("gk-atas") || sc.classList.contains("gk-bawah") || sc.classList.contains("gt-seret"))) {
       sc.getAnimations && sc.getAnimations().forEach(a => { try { a.cancel(); } catch (e) { } });
-      sc.classList.remove("gk-atas", "gk-seret", "gk-bawah"); sc.style.transform = ""; sc.style.transition = ""; }
+      sc.classList.remove("gk-atas", "gk-seret", "gk-bawah", "gt-seret"); document.documentElement.classList.remove("gt-jalan"); sc.style.transform = ""; sc.style.transition = ""; }
   }
 }
 try { setInterval(() => { if (!document.hidden) sapu(); }, 1200); document.addEventListener("visibilitychange", () => { if (!document.hidden) sapu(); }); } catch (e) { }
@@ -129,18 +129,94 @@ export function mundur(pPergi, y) {
 
 // v6.34 GESER ANTAR-TAB (seperti Instagram): layar tab lama (potret) bergeser keluar, tab baru masuk dari sisi seberang.
 // dx = posisi jari saat dilepas, arah = 1 (tab di kanan / berikutnya) atau -1 (tab di kiri), v = kecepatan jari (px/ms)
-export function geserTab(pLama, dx, arah, v) {
-  selesaikan();
-  requestAnimationFrame(() => {
-    selesaikan(); sapu(); const scr = scrAktif(); if (!scr || !pLama) return;
-    const bn = pLama.el.querySelector(".bnav"); if (bn) bn.remove(); // tab bawah tetap di tempat, tidak ikut bergeser
-    const W = window.innerWidth, L = buatLapis(pLama, 1); lepaskan(L._redup); L._redup = null;
-    const sisa = Math.max(40, W - Math.abs(dx)), dur = Math.round(Math.max(170, Math.min(300, sisa / Math.max(Math.abs(v || 0), 1.2))));
-    scr.classList.add("gk-atas");
-    const a1 = animasi(L, { transform: `translate3d(${dx}px,0,0)` }, { transform: `translate3d(${-arah * W}px,0,0)` }, dur);
-    const a2 = animasi(scr, { transform: `translate3d(${dx + arah * W}px,0,0)` }, { transform: "translate3d(0,0,0)" }, dur);
-    kunciKetuk(true);
-    let beres = false; const bersih = () => { if (beres) return; beres = true; if (_jalan === bersih) _jalan = null; kunciKetuk(false); buangLapis(L); [a1, a2].forEach(a => a && a.cancel()); scr.classList.remove("gk-atas"); };
-    _jalan = bersih; tunggu([a1, a2], dur).then(bersih);
+// ===== v6.35 Geser antar-tab seperti Instagram =====
+// Tiap tab yang ditinggalkan disimpan potretnya (posisi paling atas, karena tab selalu dibuka dari atas).
+// Saat menggeser, potret tab sebelah ikut masuk dari sisi layar (bukan layar kosong), keduanya bergerak
+// bersama jari. Setelah dilepas, keduanya meluncur sampai selesai DULU, baru tab baru digambar di balik
+// potret (tidak ada penggambaran berat di tengah animasi → tidak tersendat/berkedip).
+const _tab = new Map();
+const kunciTab = () => window.innerWidth + "x" + window.innerHeight + "|" + (document.documentElement.dataset.tema || "");
+const TETAP = /^(sticky|fixed)$/;
+function pangkas(a, c, top0, batas, H, d) { // buang isi salinan yang jauh di bawah layar (salinan ringan)
+  const ka = a.children, kc = c.children; if (ka.length !== kc.length) return;
+  for (let i = ka.length - 1; i >= 0; i--) {
+    const r = ka[i].getBoundingClientRect(); if (!r.height && !r.width) continue;
+    if (r.top - top0 > batas) {
+      if (r.top > -10 && r.top < H && TETAP.test(getComputedStyle(ka[i]).position)) continue; // kepala lengket/tombol melayang tetap
+      kc[i].remove();
+    } else if (d < 9 && r.bottom - top0 > batas && ka[i].children.length) pangkas(ka[i], kc[i], top0, batas, H, d + 1);
+  }
+}
+export function simpanTab(key) {
+  if (!key || !bolehGerak()) return;
+  const app = document.querySelector(".app"), scr = app && app.querySelector(":scope > .scr"); if (!scr) return;
+  try {
+    const H = window.innerHeight, bungkus = document.createElement("div"); bungkus.className = app.className.replace(/\bsub\b/, "");
+    const c = scr.cloneNode(true); c.className = "scr"; c.removeAttribute("style");
+    c.querySelectorAll("video").forEach(v => { v.removeAttribute("autoplay"); v.preload = "none"; try { v.pause(); } catch (e) { } });
+    const asli = scr.querySelectorAll("input,textarea,select"), sal = c.querySelectorAll("input,textarea,select");
+    asli.forEach((el, i) => { const s = sal[i]; if (!s) return; if (el.type === "checkbox" || el.type === "radio") s.checked = el.checked; else s.value = el.value; });
+    pangkas(scr, c, scr.getBoundingClientRect().top, H * 1.2, H, 0);
+    bungkus.appendChild(c); _tab.set(key, { el: bungkus, k: kunciTab() });
+    if (_tab.size > 6) _tab.delete(_tab.keys().next().value);
+  } catch (e) { }
+}
+export const lupakanTab = () => _tab.clear();
+// lapisan pratinjau tab tujuan: potret tersimpan, atau kerangka abu-abu bila tab itu belum pernah dibuka
+export function lapisTab(key, judul) {
+  const L = document.createElement("div"); L.className = "gk-lapis gt-lapis"; L.style.zIndex = "1";
+  const e = _tab.get(key);
+  if (e && e.k === kunciTab()) { L.appendChild(e.el); L._potret = true; }
+  else {
+    const kab = /kabar/i.test(key || "");
+    const satu = kab ? `<div class="kr-post"><div class="kr-h"><i class="kr-av"></i><span><i class="kr-l w40"></i><i class="kr-l w25"></i></span></div><i class="kr-foto"></i><i class="kr-l w70"></i></div>`
+      : `<div class="kr-baris"><i class="kr-av"></i><span><i class="kr-l w60"></i><i class="kr-l w35"></i></span></div>`;
+    L.innerHTML = `<div class="app"><div class="scr gt-kosong"><div class="gt-k-top"><b></b></div><div class="wrap"><div class="kr">${Array.from({ length: kab ? 2 : 7 }, () => `<div class="kr-i">${satu}</div>`).join("")}</div></div></div></div>`;
+    if (judul) L.querySelector(".gt-k-top b").textContent = judul;
+  }
+  document.body.appendChild(L); milik.add(L); L.scrollTop = 0; return L;
+}
+const KURVA_TAB = "cubic-bezier(.25,.9,.3,1)";
+const kenaTab = (i) => { const bs = document.querySelectorAll(".app > .bnav button"); if (!bs[i]) return; bs.forEach((b, j) => b.classList.toggle("on", j === i)); };
+// dilepas & jadi pindah: s = {el, lap, d, v, arah, iKe}, ganti = () => nav.setTab(...)
+export function geserTabJadi(s, ganti, simpanLama) {
+  selesaikan(); const W = window.innerWidth, el = s.el, L = s.lap;
+  const sisa = Math.max(1, W - Math.abs(s.d)), kec = Math.max(Math.abs(s.v || 0), 0.9);
+  const dur = Math.round(Math.max(170, Math.min(260, (3.4 * sisa) / kec)));
+  kunciKetuk(true); kenaTab(s.iKe);
+  const a1 = animasi(el, { transform: `translate3d(${s.d}px,0,0)` }, { transform: `translate3d(${-s.arah * W}px,0,0)` }, dur, KURVA_TAB);
+  const a2 = L ? animasi(L, { transform: `translate3d(${s.d + s.arah * W}px,0,0)` }, { transform: "translate3d(0,0,0)" }, dur, KURVA_TAB) : null;
+  let beres = false;
+  const bersih = () => { if (beres) return; beres = true; if (_jalan === bersih) _jalan = null; kunciKetuk(false);
+    document.documentElement.classList.remove("gt-jalan"); buangLapis(L); try { el.getAnimations().forEach(a => a.cancel()); } catch (e) { }
+    el.classList.remove("gt-seret"); el.style.transform = ""; };
+  _jalan = bersih;
+  tunggu([a1, a2], dur).then(() => {
+    if (beres) return;
+    if (L) { L.style.transform = "translate3d(0,0,0)"; try { a2 && a2.cancel(); } catch (e) { } }
+    try { simpanLama && simpanLama(); } catch (e) { }
+    ganti(); // tab baru digambar di balik pratinjau
+    let n = 0; const tunggu2 = () => {
+      if (beres) return;
+      if (document.querySelector(".app > .scr") === el && n++ < 40) return requestAnimationFrame(tunggu2);
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        if (beres) return; kunciKetuk(false); document.documentElement.classList.remove("gt-jalan");
+        if (!L) return bersih();
+        const f = animasi(L, { opacity: 1 }, { opacity: 0 }, L._potret ? 80 : 140, "ease-out");
+        tunggu([f], L._potret ? 80 : 140).then(bersih);
+      }));
+    };
+    requestAnimationFrame(tunggu2);
   });
+  setTimeout(bersih, dur + 1800); // pengaman
+}
+// dilepas tapi kurang jauh: keduanya memantul kembali
+export function geserTabBatal(s) {
+  const W = window.innerWidth, el = s.el, L = s.lap, dur = 230;
+  const a1 = el.isConnected ? animasi(el, { transform: `translate3d(${s.d}px,0,0)` }, { transform: "translate3d(0,0,0)" }, dur, KURVA_TAB) : null;
+  const a2 = L ? animasi(L, { transform: `translate3d(${s.d + s.arah * W}px,0,0)` }, { transform: `translate3d(${s.arah * W}px,0,0)` }, dur, KURVA_TAB) : null;
+  let beres = false; const bersih = () => { if (beres) return; beres = true; if (_jalan === bersih) _jalan = null; buangLapis(L);
+    document.documentElement.classList.remove("gt-jalan");
+    try { el.getAnimations().forEach(a => a.cancel()); } catch (e) { } el.classList.remove("gt-seret"); el.style.transform = ""; };
+  _jalan = bersih; tunggu([a1, a2], dur).then(bersih);
 }
