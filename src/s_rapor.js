@@ -179,7 +179,7 @@ export function RaporView({ sid }) {
         <${Btn} kind="ghost" onClick=${simpan}>Simpan catatan</${Btn}></${Card}>` : null}
       <div style="display:flex;justify-content:space-between;align-items:center;margin:0 2px 8px"><b style="font-size:14px">Pratinjau rapor · ${hal} halaman</b>
         <button class="link" onClick=${() => setZoom(!zoom)}>${zoom ? "Muat ke layar" : "Perbesar"}</button></div>
-      <div style=${`overflow:${zoom ? "auto" : "hidden"};margin:0 -16px;padding:0 16px`}>
+      <div style=${`overflow:${zoom ? "auto" : "hidden"};margin:0 calc(-1 * var(--tepi, 16px));padding:0 var(--tepi, 16px)`}>
         <div style=${`width:${794 * k}px;height:${(1123 + 16) * hal * k}px`}><div class="rp" data-asli="1" style=${`width:794px;transform:scale(${k});transform-origin:0 0`} dangerouslySetInnerHTML=${{ __html: periode === "mid" ? raporMidHTML(sid) : raporHTML(sid, periode) }}></div></div></div>
       <div class="sticky-act"><div class="btn-row"><${Btn} icon="download" onClick=${() => unduhPdf(`Rapor ${s.nama} ${periode === "mid" ? "Tengah Semester" : "Semester Ganjil"}`, async () => { try { return await htmlKePdfVektor(raporDoc(sid, periode), ".rp-page"); } catch (e) { console.warn("PDF vektor gagal, pakai gambar", e); return htmlKePdf(raporDoc(sid, periode), ".rp-page"); } })}>Unduh PDF</${Btn}>
         <${Btn} kind="outline" icon="file" onClick=${() => unduhWord(`Rapor ${s.nama} ${periode === "mid" ? "Tengah Semester" : "Semester Ganjil"}`, () => htmlKeDocx(raporDoc(sid, periode), ".rp-page"))}>Unduh Word</${Btn}></div></div>

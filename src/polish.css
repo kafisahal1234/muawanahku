@@ -3424,3 +3424,14 @@ html[data-tema=gelap] .chat-hero .ai-jatah{background:rgba(64,170,120,.16);color
 html[data-tema=gelap] .chat-dock .ai-jatah.kecil.habis{color:#F2A27A}
 .chat-hero .ai-jatah.habis{background:#FBEDE6;color:#A4481F}
 html[data-tema=gelap] .chat-hero .ai-jatah.habis{background:rgba(242,162,122,.14);color:#F2A27A}
+/* v6.23 (keputusan pengguna): jarak tepi kartu 16 → 12 titik di HP & tablet (PC tidak berubah). Layar tanpa kartu tidak diubah. */
+@media (max-width:1023.98px), (hover:none), (pointer:coarse){
+  :root{--tepi:12px}
+  .wrap{padding-left:12px;padding-right:12px}
+  .bn-wrap{margin-left:-12px;margin-right:-12px}
+  .lap-loncat{margin-left:-12px;margin-right:-12px;padding-left:12px;padding-right:12px}
+  .ig-di-beranda .ig-feed,.tm-sec .ig-feed{margin-left:-12px;margin-right:-12px}
+  .kb-track{margin-left:-12px;margin-right:-12px;padding-left:12px;padding-right:12px;scroll-padding:0 12px}
+  .sticky-act{margin-left:-12px;margin-right:-12px;padding-left:12px;padding-right:12px}
+  .hc.hc-setengah{margin-left:12px!important;margin-right:12px!important}
+}

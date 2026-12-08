@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v6.23", tgl: "8 Desember 2026", penting: false,
+    staf: ["Kartu di semua layar sedikit lebih lebar (jarak tepi kiri-kanan dipersempit)."],
+    wali: ["Kartu di semua layar sedikit lebih lebar (jarak tepi kiri-kanan dipersempit)."] },
   { v: "v6.22", tgl: "8 Desember 2026", penting: true,
     staf: ["Asisten AI kini khusus akun ustadz, hanya chat (tanpa kirim foto/berkas), dengan jatah 15 pertanyaan per hari. Sisa jatah terlihat di layar Asisten.", "Jawaban AI bisa diunduh sebagai PDF: ketuk tombol PDF di bawah jawaban."],
     wali: [] },
