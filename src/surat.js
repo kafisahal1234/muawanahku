@@ -1,5 +1,6 @@
 // Surat resmi Kesantrian yang dibuat otomatis oleh sistem: izin keluar/pulang, BAP, pemberitahuan pelanggaran,
 // surat peringatan (SP-1..3), skorsing, dan pengembalian santri. Kop & ornamen mengikuti surat edaran pondok.
+import { stempelImg } from "./stempel.js";
 import { all, get } from "./store.js";
 import * as L from "./logic.js";
 import { SURAT_HEAD, SURAT_FOOT } from "./surat_assets.js";
@@ -81,7 +82,7 @@ p{margin:0 0 2.4mm;text-align:justify}.salam{font-style:italic;margin-bottom:1.6
 .kr .ph img{width:100%;height:100%;object-fit:cover;display:block;max-height:58mm}.kr .ph span{position:absolute;left:0;top:0;background:#18191F;color:#fff;font-size:6.6pt;font-weight:800;letter-spacing:.14em;padding:.6mm 2mm;border-bottom-right-radius:2mm}
 .tnd{background:#FCEFD6;border:.35mm solid #EBC98B;border-radius:3mm;padding:2mm 4mm;margin-bottom:3mm}.tnd .bt{font-size:7pt;font-weight:800;letter-spacing:.2em;color:#9A6510}.tnd b{font-size:11pt}
 .tgl{text-align:right;font-weight:600;margin:1.4mm 0 1mm}
-.ttd{display:grid;gap:5mm;text-align:center;font-size:9.3pt}.ttd .r{height:9.8mm}.ttd .sp{height:15mm;display:flex;align-items:center;justify-content:center}.ttd .sp img{max-height:15mm;max-width:40mm}
+.ttd{display:grid;gap:5mm;text-align:center;font-size:9.3pt}.ttd .r{height:9.8mm}.ttd .sp{height:15mm;display:flex;align-items:center;justify-content:center;position:relative}.ttd .sp img.stempel{position:absolute;width:26mm;height:17.3mm;max-width:none;max-height:none;left:50%;top:50%;margin:-10mm 0 0 -25mm;z-index:2}.ttd .sp img{max-height:15mm;max-width:40mm}
 .ttd .n{font-weight:700;white-space:nowrap}.ttd .j{font-size:7.6pt;color:#3D6178}
 .cut{margin:2.6mm 0 1.4mm;border-top:.35mm dashed #5D6773;font-size:7.4pt;color:#3B4552;padding-top:.6mm;text-align:center}
 .slip{display:flex;border:.35mm solid #8A97A4;border-radius:2.6mm;overflow:hidden;font-size:8.8pt}
@@ -104,7 +105,7 @@ const row = (l, v, cls = "") => `<div class="rw ${cls}"><span class="l">${l}</sp
 const grp = t => `<div class="fh">${t}</div>`;
 const ket = items => `<ol class="ket">${items.map((t, i) => `<li><span>${i + 1}</span><div>${t}</div></li>`).join("")}</ol>`;
 const judul = (tag, t, no) => `<div class="tag">${tag}</div><h1>${t}</h1><div class="bar"></div><div class="no">Nomor: ${no}</div>`;
-const ttd = cols => `<div class="ttd" style="grid-template-columns:repeat(${cols.length},1fr)">${cols.map(c => `<div><div class="r">${c.r}</div><div class="sp">${c.img ? `<img src="${c.img}" alt="">` : ""}</div><div class="n">${c.n ? `( ${esc(String(c.n).replace(/\s*\([^)]*\)\s*$/, ""))} )` : "( ................................ )"}</div>${c.j ? `<div class="j">${c.j}</div>` : ""}</div>`).join("")}</div>`;
+const ttd = cols => `<div class="ttd" style="grid-template-columns:repeat(${cols.length},1fr)">${cols.map(c => `<div><div class="r">${c.r}</div><div class="sp">${c.img ? `<img src="${c.img}" alt="">${c.st ? stempelImg("stempel") : ""}` : ""}</div><div class="n">${c.n ? `( ${esc(String(c.n).replace(/\s*\([^)]*\)\s*$/, ""))} )` : "( ................................ )"}</div>${c.j ? `<div class="j">${c.j}</div>` : ""}</div>`).join("")}</div>`;
 const TELAT = siapa => `<div class="note"><div class="i">!</div><div><b>Terlambat datang?</b> Wajib <b>langsung lapor ke Kesantrian</b> sebelum masuk asrama, didampingi ${siapa}. Terlambat tanpa kabar dicatat sebagai pelanggaran.</div></div>`;
 const slip = (jenis, nama) => `<div class="cut">✂ potong di sini · diserahkan ke Kesantrian saat santri tiba</div>
 <div class="slip"><div class="st">BUKTI LAPOR KEMBALI<small>${jenis}</small></div><div class="sg"><div><i>Nama</i><b>${esc(nama)}</b><i class="gap">Tiba</i>Tgl ......... Jam ....... WIB</div>
@@ -134,8 +135,8 @@ ${row(keluar ? "Keluar" : "Pulang", waktu(i.keluar))}${row("Batas kembali", `<b>
       : ["Santri kembali ke pondok paling lambat pada batas waktu yang tertulis, diantar wali.", "Bila sakit atau ada halangan, wali mengabari wali asrama sebelum batas kembali.", "Santri menjaga sholat berjamaah dan murojaah minimal 1 halaman setiap hari di rumah."])}
 ${TELAT(keluar ? "pendamping" : "wali yang mengantar")}${keluar ? "" : `<div class="stmt"><b>Pernyataan wali:</b> saya bertanggung jawab atas ananda selama izin dan mengantarnya kembali tepat waktu.</div>`}
 <div class="tgl">${KOTA}, ${tglPanjang(i.ts || Date.now(), false)}</div>
-${ttd(keluar ? [{ r: "Santri", n: s.nama }, { r: "Pendamping", n: i.penjemput }, { r: "Wadir Kesantrian,<br>pemberi izin", n: wadir, img: L.ttdOf(i.oleh) }]
-      : [{ r: "Wali santri / penjemput", n: i.penjemput }, { r: "Mengetahui,<br>Wali Asrama", n: nm(a.musyrif), img: L.ttdOf(a.musyrif) }, { r: "Wadir Kesantrian,<br>pemberi izin", n: wadir, img: L.ttdOf(i.oleh) }])}
+${ttd(keluar ? [{ r: "Santri", n: s.nama }, { r: "Pendamping", n: i.penjemput }, { r: "Wadir Kesantrian,<br>pemberi izin", n: wadir, img: L.ttdOf(i.oleh), st: 1 }]
+      : [{ r: "Wali santri / penjemput", n: i.penjemput }, { r: "Mengetahui,<br>Wali Asrama", n: nm(a.musyrif), img: L.ttdOf(a.musyrif) }, { r: "Wadir Kesantrian,<br>pemberi izin", n: wadir, img: L.ttdOf(i.oleh), st: 1 }])}
 ${slip(`${keluar ? "Izin Keluar" : "Izin Pulang"} · ${no}`, s.nama)}`;
   return { judul: `${keluar ? "Surat Izin Keluar" : "Surat Izin Pulang"} ${s.nama}`, html: suratDoc(`Surat Izin ${s.nama}`, [body]) };
 }
@@ -173,7 +174,7 @@ ${row("Pelanggaran", `<b>${esc(b.pelanggaranNama)}</b> · ${esc(b.tingkat)} · $
 <p>Demikian pemberitahuan ini kami sampaikan. Atas perhatian dan kerja sama Bapak/Ibu, kami ucapkan jazakumullahu khairan.</p>
 <p class="salam">Wassalamu'alaikum warahmatullahi wabarakatuh</p>
 <div class="tgl">${KOTA}, ${tglPanjang(b.tanggal, false)}</div>
-${ttd([{ r: "Mengetahui,<br>Mudir", n: md ? md.nama : "", img: md ? L.ttdOf(md.id) : null }, { r: "<br>Wadir Kesantrian", n: nm(b.oleh), img: L.ttdOf(b.oleh) }])}`;
+${ttd([{ r: "Mengetahui,<br>Mudir", n: md ? md.nama : "", img: md ? L.ttdOf(md.id) : null, st: 1 }, { r: "<br>Wadir Kesantrian", n: nm(b.oleh), img: L.ttdOf(b.oleh) }])}`;
   return { judul: `Pemberitahuan Pelanggaran ${s.nama}`, html: suratDoc(`Pemberitahuan Pelanggaran ${s.nama}`, [body]) };
 }
 
@@ -192,7 +193,7 @@ ${row("Total poin", `${L.poinSantri(b.santri).total} poin`)}${row("Masa berlaku"
       `Apabila dalam masa berlaku peringatan santri kembali melakukan pelanggaran sedang atau berat, pondok akan memberikan <b>${lanjut}</b>.`,
       "Surat ini disampaikan kepada wali santri sebagai pemberitahuan dan bahan pembinaan di rumah."])}
 <div class="tgl">${KOTA}, ${tglPanjang(b.tanggal, false)}</div>
-${ttd([{ r: "Santri", n: s.nama }, { r: "Wali santri", n: s.ayah || "" }, { r: "Wadir Kesantrian", n: nm(b.oleh), img: L.ttdOf(b.oleh) }, { r: "Mengetahui,<br>Mudir", n: md ? md.nama : "", img: md ? L.ttdOf(md.id) : null }])}`;
+${ttd([{ r: "Santri", n: s.nama }, { r: "Wali santri", n: s.ayah || "" }, { r: "Wadir Kesantrian", n: nm(b.oleh), img: L.ttdOf(b.oleh) }, { r: "Mengetahui,<br>Mudir", n: md ? md.nama : "", img: md ? L.ttdOf(md.id) : null, st: 1 }])}`;
   return { judul: `SP-${k} ${s.nama}`, html: suratDoc(`Surat Peringatan ${k} ${s.nama}`, [body]) };
 }
 
@@ -210,7 +211,7 @@ ${row("Masa skorsing", `${tglPanjang(mulai)} s.d. ${tglPanjang(akhir)}`)}${row("
       `Wali mengantar santri kembali pada waktu yang ditentukan dan melapor kepada Kesantrian. Pelanggaran berat berikutnya dapat berujung pada pengembalian santri kepada orang tua.${b.sanksi ? " " + esc(b.sanksi) : ""}`])}
 ${TELAT("wali")}
 <div class="tgl">${KOTA}, ${tglPanjang(b.tanggal, false)}</div>
-${ttd([{ r: "Wali santri,<br>yang menerima", n: s.ayah || "" }, { r: "<br>Wadir Kesantrian", n: nm(b.oleh), img: L.ttdOf(b.oleh) }, { r: "Memutuskan,<br>Mudir", n: md ? md.nama : "", img: md ? L.ttdOf(md.id) : null }])}
+${ttd([{ r: "Wali santri,<br>yang menerima", n: s.ayah || "" }, { r: "<br>Wadir Kesantrian", n: nm(b.oleh), img: L.ttdOf(b.oleh) }, { r: "Memutuskan,<br>Mudir", n: md ? md.nama : "", img: md ? L.ttdOf(md.id) : null, st: 1 }])}
 ${slip(`Skorsing · ${no}`, s.nama)}`;
   return { judul: `Skorsing ${s.nama}`, html: suratDoc(`Surat Skorsing ${s.nama}`, [body]) };
 }
@@ -227,7 +228,7 @@ ${row("Berlaku sejak", `<b>${tglPanjang((b.tindakan && b.tindakan.mulai) || b.ta
       "Barang pribadi santri diambil bersama wali asrama dan dicatat serah terimanya.", "Urusan administrasi diselesaikan bersama bagian administrasi pondok.",
       "Pondok tetap mendoakan kebaikan ananda dan terbuka untuk silaturahim."])}
 <div class="tgl">${KOTA}, ${tglPanjang(b.tanggal, false)}</div>
-${ttd([{ r: "Orang tua / wali,<br>yang menerima", n: s.ayah || "" }, { r: "<br>Wadir Kesantrian", n: nm(b.oleh), img: L.ttdOf(b.oleh) }, { r: "Memutuskan,<br>Mudir", n: md ? md.nama : "", img: md ? L.ttdOf(md.id) : null }])}`;
+${ttd([{ r: "Orang tua / wali,<br>yang menerima", n: s.ayah || "" }, { r: "<br>Wadir Kesantrian", n: nm(b.oleh), img: L.ttdOf(b.oleh) }, { r: "Memutuskan,<br>Mudir", n: md ? md.nama : "", img: md ? L.ttdOf(md.id) : null, st: 1 }])}`;
   return { judul: `Pengembalian ${s.nama}`, html: suratDoc(`Surat Pengembalian Santri ${s.nama}`, [body]) };
 }
 

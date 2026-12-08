@@ -117,8 +117,12 @@ export async function htmlKeDocx(docHtml, pilihHalaman = ".rp-page") {
       const flush = () => { if (teks.length) { ps.push(new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 0, after: 0 }, children: teks })); teks = []; } };
       k.childNodes.forEach(n2 => {
         if (n2.nodeType === 1 && n2.classList.contains("qg")) {
-          flush(); const im = n2.querySelector("img"), g = im && gambarTtd(im, (lebarTotal / n) * 0.8, tinggi * 0.92);
-          ps.push(new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 0, after: 0 }, children: g ? [g] : [new TextRun({ text: "", size: 2 })] }));
+          flush(); const im = n2.querySelector("img:not(.qstempel)"), g = im && gambarTtd(im, (lebarTotal / n) * 0.8, tinggi * 0.92);
+          // v6.42 stempel pondok: gambar mengambang di atas tanda tangan (posisi & ukuran sama dengan PDF)
+          const sp = n2.querySelector("img.qstempel"), spS = sp && (sp.getAttribute("src") || "");
+          const uk = tinggi === 54 ? 86 : 132, ukT = Math.round(uk * 170 / 256), gs = spS && spS.startsWith("data:") ? new ImageRun({ type: "png", data: dataUrlBytes(spS), transformation: { width: uk, height: ukT },
+            floating: { horizontalPosition: { relative: HorizontalPositionRelativeFrom.COLUMN, offset: Math.round(((lebarTotal / n) / 2 - uk * 0.97) * EMU) }, verticalPosition: { relative: VerticalPositionRelativeFrom.PARAGRAPH, offset: Math.round(-ukT * 0.1 * EMU) }, behindDocument: false, allowOverlap: true, layoutInCell: true, wrap: { type: TextWrappingType.NONE } } }) : null;
+          ps.push(new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 0, after: 0 }, children: g ? (gs ? [g, gs] : [g]) : [new TextRun({ text: "", size: 2 })] }));
           if (!g) for (let i = 0; i < Math.round(tinggi / 18); i++) ps.push(kosong(12));
         } else if (n2.nodeType === 1 && n2.tagName === "BR") { flush(); }
         else if (n2.nodeType === 1 && n2.tagName === "B") { flush(); ps.push(new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 0, after: 0 }, children: runs(n2, { size: hp(12), bold: true }) })); }

@@ -1,4 +1,5 @@
 // Rapor persis mengikuti Format_Rapor_MuawanahQu (4 halaman A4: kop, A Tahfidz, B Mapel, C Mutaba'ah, D–E catatan, tanda tangan)
+import { stempelImg, siapkanStempel } from "./stempel.js";
 import { useState, useEffect, useRef } from "preact/hooks";
 import { unduhPdf, htmlKePdf, htmlKePdfVektor } from "./pdf.js";
 import { unduhWord, htmlKeDocx } from "./word.js";
@@ -31,7 +32,7 @@ export const RP_CSS = `.rp{font-family:Montserrat,Arial,sans-serif;color:#17181A
 .rp .qz{background:#F4F7F9}.rp .qv{font-weight:700;color:#0B5D3B}.rp .qred{color:#E2564E}
 .rp .qid td{border:none;font-size:12.5px;padding:1px 3px;height:auto}.rp .qid td.qk{font-weight:700}
 .rp .qbox{border:1px solid #000;min-height:150px;padding:8px 12px;font-size:14px;line-height:1.5;white-space:pre-line;text-align:justify;text-align-last:left;hyphens:manual}
-.rp .qg{display:flex;align-items:center;justify-content:center}.rp .qttd-img{max-height:92%;max-width:88%;object-fit:contain}.rp .qttd{display:flex;justify-content:space-around;text-align:center;font-size:14px;margin-top:6px}.rp .qttd>div{width:45%}.rp .qttd .qg{height:84px;width:100%}.rp .qttd3 .qg{width:100%}
+.rp .qg{display:flex;align-items:center;justify-content:center;position:relative}.rp .qstempel{position:absolute;width:132px;height:88px;max-width:none;max-height:none;left:50%;top:50%;margin:-47px 0 0 -128px;z-index:2;pointer-events:none}.rp .qttd3 .qstempel{width:86px;height:57px;margin:-33px 0 0 -84px}.rp .qttd-img{max-height:92%;max-width:88%;object-fit:contain}.rp .qttd{display:flex;justify-content:space-around;text-align:center;font-size:14px;margin-top:6px}.rp .qttd>div{width:45%}.rp .qttd .qg{height:84px;width:100%}.rp .qttd3 .qg{width:100%}
 .rp .qstats{display:flex;gap:8px;margin:2px 0 8px}.rp .qstat{flex:1;border:1px solid #000;border-top:3px solid #087A43;border-radius:6px;padding:7px 10px;background:#F4F7F9}
 .rp .qstat:nth-child(2){border-top-color:#3D5F78}.rp .qstat:nth-child(3){border-top-color:#E5AC4C}
 .rp .qstat span{display:block;font-size:12.5px;color:#3D5F78;font-weight:700}.rp .qstat b{display:block;font-size:19px;color:#17181A;margin:2px 0 1px}.rp .qstat small{font-size:12px;color:#2F3D46}
@@ -42,6 +43,8 @@ const mdr = s => (s && L.mudirUntuk(L.pondokOfSantri(s))) || L.mudirStaff() || L
 // nama di bawah tanda tangan: tanpa sapaan (Ust./Ustadz/Ustadzah), cukup nama + gelar
 const namaTtd = n => String(n || "").replace(/^\s*(ustadzah|ustadz|ustazah|ustaz|ustz?\.?|ust\.?)\s+/i, "").trim();
 const ttdImg = id => { const t = L.ttdOf(id); return t ? `<img class="qttd-img" src="${t}" alt="">` : ""; };
+// v6.42 tanda tangan Mudir + stempel pondok otomatis (hanya bila tanda tangan ada)
+const ttdStempel = id => { const t = ttdImg(id); return t ? t + stempelImg("qstempel") : ""; };
 function nilaiJuz(d, j) {
   if (!d) return null;
   const v = Object.entries(d).filter(([k]) => (j >= 29 ? k.startsWith(j + ":") : k === "j" + j)).map(([, x]) => x).filter(x => x !== "" && x != null);
@@ -114,7 +117,7 @@ export function raporHTML(sid, periode) {
     <div class="qlbl" style="margin-top:16px">Keterangan predikat</div><table class="qket"><colgroup><col style="width:80px"><col style="width:170px"><col style="width:200px"><col></colgroup><tr><th>Predikat</th><th>Arti</th><th>Nilai (Tahfidz dan Mapel)</th><th>Capaian Mutaba'ah dan Adab</th></tr>
     ${ket.map((r, i) => `<tr>${r.map((v, j) => `<td class="qc ${j === 0 ? "qb" : ""} ${i === 3 && j === 0 ? "qred" : ""}">${v}</td>`).join("")}</tr>`).join("")}</table>
     <div class="qtgl" style="margin-top:18px;text-align:right;font-size:13.5px">Metro, ${tg}</div><div class="qttd" style="margin-top:6px"><div>Orang Tua / Wali<div class="qg"></div><b>______________________________</b></div><div>Wali Asrama / Wali Halaqah<div class="qg">${ttdImg(mus && mus.id)}</div><b style="text-decoration:underline">${esc(namaTtd(mus.nama))}</b></div></div>
-    <div class="qttd" style="margin-top:14px"><div>Mengetahui,<br>Mudir<div class="qg">${ttdImg(mdr(s).id)}</div><b style="text-decoration:underline">${esc(namaTtd(mdr(s).nama))}</b></div></div>${foot}</div>`;
+    <div class="qttd" style="margin-top:14px"><div>Mengetahui,<br>Mudir<div class="qg">${ttdStempel(mdr(s).id)}</div><b style="text-decoration:underline">${esc(namaTtd(mdr(s).nama))}</b></div></div>${foot}</div>`;
   return p1 + p2 + p3 + p4;
 }
 
@@ -144,7 +147,7 @@ export function raporMidHTML(sid) {
     <div class="qsec">B. MATA PELAJARAN</div>${B}<p class="qnote">Nilai Ujian Tengah Semester (UTS). Nilai akhir disampaikan pada rapor akhir semester. KKM ${L.KKM}.</p>
     <div class="qsec">C. MUTABA'AH IBADAH DAN ADAB</div>${C}<p class="qnote">Dari ${mp.isi || 0} hari mutaba'ah terisi. A 90–100% · B 75–89% · C 60–74% · D di bawah 60%.</p>
     <div class="qsec">D. CATATAN WALI ASRAMA</div><div class="qbox" style="min-height:50px">${esc(cat)}</div>
-    <div class="qtgl" style="margin-top:8px;text-align:right;font-size:13.5px">Metro, ${tg}</div><div class="qttd3" style="margin-top:3px"><div>Orang Tua / Wali<div class="qg"></div><b>_________________________</b></div><div>Wali Asrama<div class="qg">${ttdImg(mus && mus.id)}</div><b style="text-decoration:underline">${esc(namaTtd(mus.nama))}</b></div><div>Mengetahui, Mudir<div class="qg">${ttdImg(mdr(s).id)}</div><b style="text-decoration:underline">${esc(namaTtd(mdr(s).nama))}</b></div></div>${foot}</div>`;
+    <div class="qtgl" style="margin-top:8px;text-align:right;font-size:13.5px">Metro, ${tg}</div><div class="qttd3" style="margin-top:3px"><div>Orang Tua / Wali<div class="qg"></div><b>_________________________</b></div><div>Wali Asrama<div class="qg">${ttdImg(mus && mus.id)}</div><b style="text-decoration:underline">${esc(namaTtd(mus.nama))}</b></div><div>Mengetahui, Mudir<div class="qg">${ttdStempel(mdr(s).id)}</div><b style="text-decoration:underline">${esc(namaTtd(mdr(s).nama))}</b></div></div>${foot}</div>`;
 }
 
 export function raporDoc(sid, periode) {
@@ -184,8 +187,8 @@ export function RaporView({ sid }) {
         <button class="link" onClick=${() => setZoom(!zoom)}>${zoom ? "Muat ke layar" : "Perbesar"}</button></div>
       <div style=${`overflow:${zoom ? "auto" : "hidden"};margin:0 calc(-1 * var(--tepi, 16px));padding:0 var(--tepi, 16px)`}>
         <div style=${`width:${794 * k}px;height:${(1123 + 16) * hal * k}px`}><div class="rp" data-asli="1" style=${`width:794px;transform:scale(${k});transform-origin:0 0`} dangerouslySetInnerHTML=${{ __html: periode === "mid" ? raporMidHTML(sid) : raporHTML(sid, periode) }}></div></div></div>
-      <div class="sticky-act"><div class="btn-row"><${Btn} icon="download" onClick=${() => cekDulu(() => unduhPdf(`Rapor ${s.nama} ${periode === "mid" ? "Tengah Semester" : "Semester Ganjil"}`, async () => { try { return await htmlKePdfVektor(raporDoc(sid, periode), ".rp-page"); } catch (e) { console.warn("PDF vektor gagal, pakai gambar", e); return htmlKePdf(raporDoc(sid, periode), ".rp-page"); } }))}>Unduh PDF</${Btn}>
-        <${Btn} kind="outline" icon="file" onClick=${() => cekDulu(() => unduhWord(`Rapor ${s.nama} ${periode === "mid" ? "Tengah Semester" : "Semester Ganjil"}`, () => htmlKeDocx(raporDoc(sid, periode), ".rp-page")))}>Unduh Word</${Btn}></div></div>
+      <div class="sticky-act"><div class="btn-row"><${Btn} icon="download" onClick=${() => cekDulu(() => unduhPdf(`Rapor ${s.nama} ${periode === "mid" ? "Tengah Semester" : "Semester Ganjil"}`, async () => { await siapkanStempel(); try { return await htmlKePdfVektor(raporDoc(sid, periode), ".rp-page"); } catch (e) { console.warn("PDF vektor gagal, pakai gambar", e); return htmlKePdf(raporDoc(sid, periode), ".rp-page"); } }))}>Unduh PDF</${Btn}>
+        <${Btn} kind="outline" icon="file" onClick=${() => cekDulu(() => unduhWord(`Rapor ${s.nama} ${periode === "mid" ? "Tengah Semester" : "Semester Ganjil"}`, async () => { await siapkanStempel(); return htmlKeDocx(raporDoc(sid, periode), ".rp-page"); }))}>Unduh Word</${Btn}></div></div>
       <p class="fab-note" style="margin-bottom:0">PDF untuk dicetak langsung. Word bisa diedit (misalnya memperbaiki nilai) sebelum dicetak.</p>
       <${Confirm} open=${!!tanya} title="Nilai belum lengkap" text=${`${kurang.map(x => x.nama).join(", ")} masih ada yang kosong dan dihitung 0. Tetap unduh rapor?`} yes="Tetap unduh" onYes=${() => { const f = tanya; setTanya(null); f && f(); }} onNo=${() => setTanya(null)} />
       <p class="fab-note">Rapor tidak tampil di akun wali santri.</p></div>`;

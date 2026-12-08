@@ -212,6 +212,7 @@ export function TandaTangan() {
       <input ref=${fRef} type="file" accept="image/*" hidden onChange=${pilih} />
       <${Hint}>Tips foto: tanda tangani kertas putih polos dengan pulpen, foto lurus dari atas di tempat terang tanpa bayangan. Latar kertas dihapus otomatis.</${Hint}>
       ${pakai.length ? html`<${Section} t="Otomatis dipakai di" /><${Card}><div class="list">${pakai.map(p => html`<div class="row"><span class="av green"><${Icon} n="check" s=${18} /></span><span class="row-t"><b style="font-weight:600">${p}</b></span></div>`)}</div></${Card}>` : null}
+      <p class="small center mt8"><b>Cukup coretan tanda tangan saja, tanpa stempel.</b> Stempel pondok dipasang otomatis oleh aplikasi pada rapor & surat resmi (bagian Mudir dan Wadir Kesantrian pemberi izin).</p>
       <p class="small center mt8">Tanda tangan hanya bisa diubah dari akun Anda sendiri. Setiap perubahan tercatat di Log perubahan.</p></div>
     ${mode === "tulis" ? html`<${PadTtd} onSimpan=${simpan} onBatal=${() => setMode(null)} />` : null}
     ${mode === "foto" && file ? html`<${FotoTtd} file=${file} onSimpan=${simpan} onBatal=${() => { setMode(null); setFile(null); }} onGanti=${() => kRef.current.click()} />` : null}
