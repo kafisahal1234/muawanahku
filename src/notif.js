@@ -110,14 +110,39 @@ export function bukaDariNotif(b) {
 // buka rincian notifikasi (x = { k kunci, j judul, i isi, c kategori, t waktu, b buka })
 // pesan (DM) langsung membuka ruang obrolan, seperti Instagram
 export const bukaRinci = x => { if (!x || !nav.user) return; if (String(x.k || "").startsWith("dm:")) return nav.setTab("kabarTab"); nav.go("notifRinci", { x }); };
+// v6.38 (keputusan pengguna, "seperti WA"): ketuk notifikasi HP → langsung ke layar yang dituju sesuai isinya.
+// Tujuan dari data notifikasi (x.b) bila ada; sebagian ditentukan dari kunci notifikasi. Tanpa tujuan → halaman rincian.
+const KABAR_TAB = { wali: "kabarTab", staff: "kabarTab" };
+export function tujuanNotif(x, SCREENS) {
+  if (!x || !nav.user) return null;
+  const k = String(x.k || ""), [jenis, a1, a2] = k.split(":"), wl = nav.user.kind === "wali";
+  const tab = t => () => nav.setTab(t), ke = (sc, p) => (SCREENS[sc] ? () => nav.go(sc, p || {}) : null);
+  if (jenis === "ml" && a1 && a2) return ke("kabar", { id: `milad-santri-${a1}-${a2}` });
+  if (jenis === "mg" && a1 && a2) return ke("kabar", { id: `milad-staff-${a1}-${a2}` });
+  if (wl) { // akun wali: tujuan khusus orang tua
+    if (/^(izb|izk|izs|iz|bapw)$/.test(jenis)) return ke("waliIzin");
+    if (/^(kw|momen|lb|lbr|lb\d+)$/.test(jenis)) return tab("home");
+    if (jenis === "setor" || jenis === "simak") return tab("hafalan");
+  }
+  let b = x.b; if (typeof b === "string" && b) { try { b = JSON.parse(b); } catch (e) { b = null; } }
+  if (b && b.s === "tab" && b.p && b.p.tab) return tab(b.p.tab);
+  if (b && b.s === "cari") return wl ? null : tab("cari");
+  const HQ = ["absenHalaqah", "setorList", "ziyadah", "murojaah"]; // layar milik guru halaqah: hanya bila akun ini memegang halaqah
+  if (b && HQ.includes(b.s) && !L.HALAQAH.some(h => h.guru === nav.user.id)) return null;
+  if (b && b.s && SCREENS[b.s]) return ke(b.s, b.p);
+  if (jenis === "rh") return ke("laporan");
+  if (jenis.startsWith("kabar") || jenis === "dm") return tab(KABAR_TAB[nav.user.kind] || "kabarTab");
+  return null;
+}
+
 export function pasangBukaNotif(SCREENS) {
   let tunda = null; // dibuka dari notifikasi sebelum akun siap → buka setelah masuk
-  const jalan = o => { if (!o) return; if (!nav.user) { tunda = o; return; } if (nav.user.kind === "tamu") return; if (o.rinci) bukaRinci(o.rinci); else if (o.s === "cari" && nav.user.kind !== "wali") nav.setTab("cari"); else if (o.s === "tab" && o.p && o.p.tab) nav.setTab(o.p.tab); else if (o.s && SCREENS[o.s]) nav.go(o.s, o.p || {}); };
-  const cek = () => { const m = location.hash.match(/^#(buka|notif)=(.+)$/); if (!m) return; history.replaceState(null, "", location.pathname + location.search);
-    try { const o = JSON.parse(decodeURIComponent(m[2])); jalan(m[1] === "notif" ? { rinci: o } : o); } catch (e) { } };
+  const jalan = o => { if (!o) return; if (!nav.user) { tunda = o; return; } if (nav.user.kind === "tamu") return; if (o.rinci) { const f = !o.rinciSaja && tujuanNotif(o.rinci, SCREENS); if (f) f(); else bukaRinci(o.rinci); } else if (o.s === "cari" && nav.user.kind !== "wali") nav.setTab("cari"); else if (o.s === "tab" && o.p && o.p.tab) nav.setTab(o.p.tab); else if (o.s && SCREENS[o.s]) nav.go(o.s, o.p || {}); };
+  const cek = () => { const m = location.hash.match(/^#(buka|notif|rinci)=(.+)$/); if (!m) return; history.replaceState(null, "", location.pathname + location.search);
+    try { const o = JSON.parse(decodeURIComponent(m[2])); jalan(m[1] === "buka" ? o : { rinci: o, rinciSaja: m[1] === "rinci" }); } catch (e) { } };
   setTimeout(cek, 600); window.addEventListener("hashchange", cek);
   setInterval(() => { if (tunda && nav.user) { const o = tunda; tunda = null; setTimeout(() => jalan(o), 300); } }, 700);
-  if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", e => { const d = e.data || {}; if (d.kotak) { mulaiKotak(); return; } if (d.rinci) jalan({ rinci: d.rinci }); else if (d.buka) jalan(d.buka); });
+  if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", e => { const d = e.data || {}; if (d.kotak) { mulaiKotak(); return; } if (d.rinci) jalan({ rinci: d.rinci, rinciSaja: !!d.rinciSaja }); else if (d.buka) jalan(d.buka); });
 }
 
 // ---------- ajakan di Beranda ----------
