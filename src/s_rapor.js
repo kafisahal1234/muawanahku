@@ -80,7 +80,7 @@ export function raporHTML(sid, periode) {
     ${tJuz}<div class="qlbl">Juz lainnya (dinilai per juz; Juz 30 &amp; 29 dinilai per surah)</div>${tLain}<div style="height:8px"></div>${tSum}${foot}</div>`;
   // ---------- halaman 2: mapel ----------
   // Bahasa Inggris memakai istilah Inggris; urutan tampil: Reading & Listening, Speaking, Writing, Attitude, Attendance, Final Score
-  const mp = id => { const m = L.mapelById(id), nm = get("nilaiMapel", L.nilaiKey(id, s.kelas)) || {}, asp = ((nm.aspek || {})[sid]) || {}, ak = (L.nilaiAkhir(sid, id) || {}).akhir;
+  const mp = id => { const m = L.mapelById(id), na = L.nilaiAkhir(sid, id) || {}, asp = na.aspek || {}, ak = na.akhir; // v6.30: aspek = sumber yang sama dengan nilai akhir (ikut nilai kelas lama)
     const en = id === "bing", urut = en ? [2, 0, 1, 3].filter(i => i < m.aspek.length) : m.aspek.map((_, i) => i), kh = L.kehadiranKelas(sid, id).pct;
     const pasN = (L.nilaiAkhir(sid, id) || {}).pas;
     return { m, en, rows: urut.map(i => [m.aspek[i], asp[i]]), hadir: [en ? "Attendance" : "Kehadiran", kh], pas: [en ? "Final Assessment (PAS)" : "PAS (Projek, UTS, UAS)", pasN], ak, lab: en ? ["Aspect", "Score", "Grade", "Final Score"] : ["Aspek", "Nilai", "Predikat", "Nilai Akhir"] }; };

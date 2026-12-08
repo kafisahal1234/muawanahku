@@ -603,7 +603,8 @@ function nilaiMapelLain(mapel, kelas) { const src = S.data.nilaiMapel; if (_inm.
 // nilai mapel santri dari kelas lama (dipakai bila di kelas sekarang belum ada): projek, UTS (pts), UAS (pas), aspek
 export function nilaiMapelLama(sid, mapel, kelasKini) { const o = {};
   nilaiMapelLain(mapel, kelasKini).forEach(d => { ["projek", "pts", "pas"].forEach(f => { const v = d[f] && d[f][sid]; if (o[f] == null && v !== "" && v != null) o[f] = v; });
-    const a = d.aspek && d.aspek[sid]; if (!o.aspek && a && Object.values(a).some(x => x !== "" && x != null)) o.aspek = a; });
+    // v6.30: aspek digabung per aspek (yang terbaru dulu), tidak semua-atau-tidak-sama-sekali
+    const a = d.aspek && d.aspek[sid]; if (a) Object.entries(a).forEach(([i, x]) => { if (x === "" || x == null) return; o.aspek = o.aspek || {}; if (o.aspek[i] == null) o.aspek[i] = x; }); });
   return o; }
 export function kehadiranHalaqah(sid, rg = rgSemester()) {
   const s = santriById(sid), c = { H: 0, S: 0, I: 0, A: 0 }, ps = s ? pondokOfSantri(s) : undefined, hari = hariAktifDalam(rg, "halaqah", ps);
@@ -692,13 +693,14 @@ export function rumusNilai({ pj, uts, uas, aspek = [], hadir }) {
 export function nilaiAkhir(sid, mapel) {
   const s = santriById(sid); if (!s) return null;
   const n = get("nilaiMapel", nilaiKey(mapel, s.kelas)) || {}, m = mapelById(mapel) || { aspek: [] }, ada = x => x !== "" && x != null;
-  let pj = n.projek && n.projek[sid], pts = n.pts && n.pts[sid], uas = n.pas && n.pas[sid], asp = (n.aspek || {})[sid] || {};
-  if (!ada(pj) || !ada(pts) || !ada(uas) || !Object.values(asp).some(ada)) { const o = nilaiMapelLama(sid, mapel, s.kelas); // v6.27: nilai dari kelas lama
-    if (!ada(pj) && ada(o.projek)) pj = o.projek; if (!ada(pts) && ada(o.pts)) pts = o.pts; if (!ada(uas) && ada(o.pas)) uas = o.pas; if (!Object.values(asp).some(ada) && o.aspek) asp = o.aspek; }
+  let pj = n.projek && n.projek[sid], pts = n.pts && n.pts[sid], uas = n.pas && n.pas[sid], asp = { ...((n.aspek || {})[sid] || {}) };
+  if (!ada(pj) || !ada(pts) || !ada(uas) || m.aspek.some((_, i) => !ada(asp[i]))) { const o = nilaiMapelLama(sid, mapel, s.kelas); // v6.27: nilai dari kelas lama
+    if (!ada(pj) && ada(o.projek)) pj = o.projek; if (!ada(pts) && ada(o.pts)) pts = o.pts; if (!ada(uas) && ada(o.pas)) uas = o.pas;
+    if (o.aspek) Object.entries(o.aspek).forEach(([i, x]) => { if (!ada(asp[i])) asp[i] = x; }); } // v6.30: per aspek
   const kh = kehadiranKelas(sid, mapel).pct;
   const r = rumusNilai({ pj, uts: pts, uas, aspek: m.aspek.map((_, i) => asp[i]), hadir: kh });
   // pas = nilai PAS gabungan; uas = nilai ujian akhir semester
-  return { pj, pts, uts: pts, uas, pas: r.pas, rataAspek: r.rataAspek, hadir: kh, akhir: r.akhir };
+  return { pj, pts, uts: pts, uas, pas: r.pas, rataAspek: r.rataAspek, hadir: kh, akhir: r.akhir, aspek: asp };
 }
 
 // ---------------- mutabaah ----------------

@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v6.30", tgl: "8 Desember 2026", penting: false,
+    staf: ["Santri yang pindah kelas: nilai mapel dari kelas lama dan kelas baru kini digabung per aspek, dan rapor menampilkan nilai yang sama dengan hitungan nilai akhir."],
+    wali: [] },
   { v: "v6.29", tgl: "8 Desember 2026", penting: true,
     staf: ["Folder menu kini seperti di iPhone: ketuk folder, isinya membesar di atas Beranda. Tutup dengan mengetuk area kosong, menarik ke bawah, atau tombol kembali.", "Pindah layar meluncur halus seperti iPhone. Geser dari tepi kiri layar untuk kembali: layar sebelumnya terlihat di belakang dan ikut bergeser, posisi gulirnya tetap seperti tadi.", "Lembar pilihan terasa benar-benar ditarik: mengikuti jari, memantul bila tarikan kurang, dan turun mengikuti kecepatan jari."],
     wali: ["Pindah layar meluncur halus seperti iPhone. Geser dari tepi kiri layar untuk kembali.", "Lembar pilihan terasa benar-benar ditarik: mengikuti jari dan memantul bila tarikan kurang."] },

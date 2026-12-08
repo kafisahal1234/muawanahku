@@ -36,3 +36,11 @@ const s1 = L.santriById(s0.id), sesudah = potret();
 let beda = 0; for (const k of Object.keys(sebelum)) { const a = JSON.stringify(sebelum[k]), b = JSON.stringify(sesudah[k]); console.log(k.padEnd(9), a, a === b ? "= sama" : "≠ " + b); if (a !== b) beda++; }
 console.log(`dipindah: kelas ${s0.kelas}→${s1.kelas}, halaqah ${s0.halaqah}→${s1.halaqah}, asrama ${s0.asrama}→${s1.asrama}`);
 console.log("BEDA", beda);
+// v6.30 kasus Kenzie: di kelas baru guru mengisi sebagian aspek (A1, A3); A2 & projek/UTS/UAS masih dari kelas lama → digabung per aspek
+const ap = (o) => Object.fromEntries(Object.entries(o).map(([i, v]) => [i, v]));
+S.data.nilaiMapel = { ...S.data.nilaiMapel, [L.nilaiKey(mapel, s1.kelas)]: { mapel, kelas: s1.kelas, aspek: { [s0.id]: ap({ 0: 85, 1: "", 2: 84 }) }, ts: 2 } }; segarkanTampilan();
+const g = L.nilaiAkhir(s0.id, mapel), harap = { 0: 85, 1: 81, 2: 84 };
+const okAsp = Object.entries(harap).every(([i, v]) => i >= m.aspek.length || Number(g.aspek[i]) === v), okPas = g.pas != null && g.akhir != null;
+console.log("gabung   aspek", JSON.stringify(g.aspek), "pas", g.pas, "akhir", g.akhir, okAsp && okPas ? "= benar" : "≠ SALAH");
+if (!(okAsp && okPas)) beda++;
+console.log("BEDA", beda);

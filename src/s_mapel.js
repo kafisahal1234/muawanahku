@@ -125,7 +125,7 @@ export function NilaiMapel({ mapel, kelas }) {
   const lama = useMemo(() => { const o = {}; list.forEach(s => { const x = L.nilaiMapelLama(s.id, mapel, kelas); if (Object.keys(x).length) o[s.id] = x; }); return o; }, []);
   const isi = (cur, f) => { const o = { ...(cur || {}) }; Object.entries(lama).forEach(([id, x]) => { if ((o[id] === "" || o[id] == null) && x[f] != null) o[id] = x[f]; }); return o; };
   const [v, setV] = useState(() => ({ pts: isi(ex.pts, "pts"), pas: isi(ex.pas, "pas") }));
-  const [asp, setAsp] = useState(() => { const o = JSON.parse(JSON.stringify(ex.aspek || {})); Object.entries(lama).forEach(([id, x]) => { if (x.aspek && !Object.values(o[id] || {}).some(y => y !== "" && y != null)) o[id] = { ...x.aspek }; }); return o; });
+  const [asp, setAsp] = useState(() => { const o = JSON.parse(JSON.stringify(ex.aspek || {})); Object.entries(lama).forEach(([id, x]) => { if (!x.aspek) return; const c = { ...(o[id] || {}) }; Object.entries(x.aspek).forEach(([i, y]) => { if (c[i] === "" || c[i] == null) c[i] = y; }); o[id] = c; }); return o; });
   const clamp = val => (val === "" ? "" : Math.max(0, Math.min(100, Number(val))));
   const set = (f, id, val) => setV({ ...v, [f]: { ...v[f], [id]: clamp(val) } });
   const setP = (pid, id, val) => setPn({ ...pn, [pid]: { ...(pn[pid] || {}), [id]: clamp(val) } });
