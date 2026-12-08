@@ -3,6 +3,7 @@ import asyncio, sys, os
 sys.path.insert(0, os.path.dirname(__file__))
 from playwright.async_api import async_playwright
 from _jalur import URL_DIST, OUT
+from _demo import buka_menu
 from _demo import masuk, SEED_KEGIATAN
 D = OUT / "modul"; D.mkdir(exist_ok=True)
 async def main():
@@ -15,7 +16,7 @@ async def main():
             print(u, await pg.locator(".tiles button").all_inner_texts())
             await pg.screenshot(path=str(D / f"{u}_beranda.png"))
             for t, sub in [("Tahfidz", "Peringkat & Tasmi'"), ("Kurikulum", "Jadwal & Pengampu"), ("Kesantrian", "Izin & Pelanggaran")]:
-                await pg.click(f".tiles >> text={t}"); await pg.wait_for_timeout(700)
+                await buka_menu(pg, t); await pg.wait_for_timeout(700)
                 await pg.screenshot(path=str(D / f"{u}_{t}.png"), full_page=True)
                 await pg.click(f".ev-row >> text={sub}"); await pg.wait_for_timeout(600)
                 await pg.screenshot(path=str(D / f"{u}_{t}_gabung1.png"))

@@ -13,7 +13,24 @@ export const html = htm.bind(h);
 // ---------------- navigasi (tombol/gesture kembali Android & iOS ikut bekerja) ----------------
 const N = { stack: [], tab: "home", user: null, ver: 0, dir: "tab", splash: false };
 const nsubs = new Set();
-let live = 0, ignore = false;
+let live = 0, ignore = 0, antriDorong = 0, jagaAbai = 0;
+// v6.29: popup yang terbuka (lembar bawah, dialog) didaftarkan di sini → tombol/gesture kembali HP menutup popup dulu, bukan layarnya.
+// Tiap popup menambah satu entri riwayat; ditutup lewat tombol/tarik → entri itu dikonsumsi diam-diam (history.back + abaikan).
+const tahan = [];
+function abaikanSatu() { ignore++; clearTimeout(jagaAbai); jagaAbai = setTimeout(() => { if (ignore) { ignore = 0; lepasAntri(); } }, 700); }
+function lepasAntri() { while (antriDorong > 0) { antriDorong--; try { history.pushState({ mk: 1 }, ""); live++; } catch (e) { } } }
+// entri riwayat layar baru; ditunda bila masih ada "kembali" yang sedang berjalan (urutan riwayat tetap benar)
+function dorong() { if (ignore > 0) { antriDorong++; return; } try { history.pushState({ mk: N.stack.length }, ""); live++; } catch (e) { } }
+export function useTahanKembali(tutup) {
+  const ref = useRef(tutup); ref.current = tutup;
+  useEffect(() => {
+    const h = { tutup: () => ref.current && ref.current(), entri: false, dariKembali: false };
+    tahan.push(h); try { history.pushState({ mk: N.stack.length, mkPopup: 1 }, ""); h.entri = true; } catch (e) { }
+    return () => { const i = tahan.indexOf(h); if (i >= 0) tahan.splice(i, 1); if (h.entri && !h.dariKembali) { abaikanSatu(); try { history.back(); } catch (e) { ignore = Math.max(0, ignore - 1); } } };
+  }, []);
+}
+export const adaPopup = () => tahan.length > 0;
+export function TahanKembali({ onBack }) { useTahanKembali(onBack); return null; }
 function nemit() { N.ver++; nsubs.forEach(f => f(N.ver)); }
 // Transisi antar layar: View Transitions API (Chrome/Edge, Safari 18+) — layar baru menggeser masuk, tombol kembali menggeser keluar.
 // Browser lama tetap memakai animasi CSS sederhana (.scr.dir-*). Mengikuti pengaturan "kurangi gerakan" perangkat.
@@ -31,10 +48,13 @@ function pindah(dir, ubah) {
     t.ready.catch(() => { }); t.updateCallbackDone.catch(() => { }); t.finished.then(beres, beres);
   } catch (e) { ubah(); }
 }
-function unwind() { if (live > 0) { try { ignore = true; history.go(-live); } catch (e) { ignore = false; } live = 0; } }
+// popup yang masih terbuka saat layar berganti lewat kode: entrinya ikut dilompati (tidak dikonsumsi satu-satu)
+function lepasPopup() { const n = tahan.filter(h => h.entri).length; tahan.forEach(h => { h.entri = false; }); tahan.length = 0; return n; }
+function unwind() { const n = live + lepasPopup(); if (n > 0) { try { abaikanSatu(); history.go(-n); } catch (e) { ignore = Math.max(0, ignore - 1); } } live = 0; }
 try {
   window.addEventListener("popstate", () => {
-    if (ignore) { ignore = false; return; }
+    if (ignore > 0) { ignore--; if (!ignore) { clearTimeout(jagaAbai); lepasAntri(); } return; }
+    if (tahan.length) { const h = tahan.pop(); h.dariKembali = true; h.tutup(); return; } // v6.29: tutup popup dulu
     if (live > 0) live--;
     if (N.stack.length) pindah("back", () => { N.dir = "back"; N.stack.pop(); nemit(); keAtas(); });
     else if (N.user && N.tab !== "home") pindah("tab", () => { N.dir = "back"; N.tab = "home"; nemit(); });
@@ -43,9 +63,9 @@ try {
 export const nav = {
   get user() { return N.user; }, get tab() { return N.tab; }, get dir() { return N.dir; }, get splash() { return N.splash; }, get kembali() { return N.kembali; }, endSplash() { N.splash = false; nemit(); }, get top() { return N.stack[N.stack.length - 1]; }, get depth() { return N.stack.length; },
   setUser(u, opt = {}) { unwind(); N.user = u; N.stack = []; N.tab = "home"; N.dir = "tab"; N.splash = !!(u && opt.splash); N.kembali = !!opt.kembali; try { if (u) localStorage.setItem("mk_user", JSON.stringify(u)); else { localStorage.removeItem("mk_user"); localStorage.removeItem("mk_kerangka_v1"); sessionStorage.removeItem("mk_user"); } } catch (e) { } nemit(); },
-  go(screen, params = {}) { pindah("fwd", () => { N.dir = "fwd"; N.stack.push({ screen, params }); try { history.pushState({ mk: N.stack.length }, ""); live++; } catch (e) { } nemit(); keAtas(); }); },
+  go(screen, params = {}) { pindah("fwd", () => { N.dir = "fwd"; N.stack.push({ screen, params }); dorong(); nemit(); keAtas(); }); },
   replace(screen, params = {}) { pindah("fwd", () => { N.dir = "fwd"; N.stack[N.stack.length - 1] = { screen, params }; nemit(); keAtas(); }); },
-  back() { if (live > 0) { try { history.back(); return; } catch (e) { } } pindah("back", () => { N.dir = "back"; N.stack.pop(); nemit(); keAtas(); }); },
+  back() { const p = lepasPopup(); if (live > 0) { try { history.go(-(p + 1)); return; } catch (e) { } } else if (p) { try { abaikanSatu(); history.go(-p); } catch (e) { } } pindah("back", () => { N.dir = "back"; N.stack.pop(); nemit(); keAtas(); }); },
   home() { pindah("back", () => { unwind(); N.dir = "back"; N.stack = []; N.tab = "home"; nemit(); keAtas(); }); },
   setTab(t) { if (t === N.tab && !N.stack.length) { keAtas(true); return; } pindah("tab", () => { unwind(); N.dir = "tab"; N.stack = []; N.tab = t; nemit(); keAtas(); }); },
 };
@@ -245,11 +265,44 @@ export function StatusPick({ value, opts = ["H", "S", "I", "A"], onChange, name,
 }
 export function Sheet({ open, onClose, title, children }) {
   if (!open) return null;
-  return createPortal(html`<div class="sheet-bg" onClick=${e => { if (e.target.classList.contains("sheet-bg")) onClose(); }}><div class="sheet" role="dialog" aria-label=${title}>
-    <div class="sheet-h"><h3>${title}</h3><button type="button" class="icon-btn" aria-label="Tutup" onClick=${onClose}><${Icon} n="x" /></button></div><div class="sheet-b">${children}</div></div></div>`, document.body);
+  return html`<${LembarBawah} onClose=${onClose} title=${title}>${children}</${LembarBawah}>`;
+}
+// v6.29 lembar bawah: tarik ke bawah untuk menutup (dari pegangan/judul, atau dari isi saat isi di posisi paling atas),
+// ketuk latar, tombol X, Esc, atau tombol kembali HP. Elemen isian (kolom, slider, kanvas tanda tangan) tidak memicu tarik.
+const TANPA_TARIK = "input,textarea,select,canvas,[contenteditable],[data-tanpa-tarik],.seg,.chips";
+function LembarBawah({ onClose, title, children }) {
+  const lembar = useRef(null), latar = useRef(null), isi = useRef(null), seret = useRef(null), sudah = useRef(false);
+  const tutup = () => { if (sudah.current) return; sudah.current = true; const el = lembar.current, a = document.activeElement;
+    if (a && a.blur && el && el.contains(a)) a.blur();
+    if (!el || matchMedia("(prefers-reduced-motion: reduce)").matches) { onClose(); return; }
+    el.style.animation = "none"; el.style.transition = "transform .2s cubic-bezier(.4,0,1,1)"; el.style.transform = "translate3d(0,105%,0)";
+    if (latar.current) { latar.current.style.transition = "opacity .2s"; latar.current.style.opacity = "0"; }
+    setTimeout(onClose, 190); };
+  useTahanKembali(tutup);
+  useEffect(() => { const esc = e => { if (e.key === "Escape") tutup(); }; addEventListener("keydown", esc); return () => removeEventListener("keydown", esc); }, []);
+  const mulai = e => { if (e.touches.length !== 1) return; const t = e.target, b = isi.current, dariIsi = b && b.contains(t);
+    if (dariIsi && (b.scrollTop > 1 || (t.closest && t.closest(TANPA_TARIK)))) return;
+    seret.current = { x: e.touches[0].clientX, y: e.touches[0].clientY, dy: 0, t: Date.now(), dariIsi }; };
+  const gerak = e => { const s = seret.current; if (!s) return; const dx = e.touches[0].clientX - s.x, dy = e.touches[0].clientY - s.y;
+    if (!s.jalan) { if (Math.abs(dy) < 7 && Math.abs(dx) < 7) return;
+      if (dy <= 0 || Math.abs(dx) > Math.abs(dy)) { seret.current = null; return; } // gulir ke atas / geser samping: biarkan
+      s.jalan = true; s.y0 = s.y + dy; }
+    const d = Math.max(0, dy), el = lembar.current; s.dy = d; el.style.animation = "none"; el.style.transition = "none"; el.style.transform = `translate3d(0,${d}px,0)`;
+    if (latar.current) latar.current.style.opacity = String(Math.max(.15, 1 - d / 450));
+    if (e.cancelable) e.preventDefault(); };
+  const lepas = () => { const s = seret.current; seret.current = null; if (!s || !s.jalan) return; const el = lembar.current, v = s.dy / Math.max(1, Date.now() - s.t);
+    if (s.dy > Math.min(130, el.offsetHeight * .3) || (v > .5 && s.dy > 30)) return tutup();
+    el.style.transition = "transform .26s cubic-bezier(.2,.9,.3,1)"; el.style.transform = "translate3d(0,0,0)"; if (latar.current) { latar.current.style.transition = "opacity .2s"; latar.current.style.opacity = ""; } };
+  return createPortal(html`<div class="sheet-bg" ref=${latar} onClick=${e => { if (e.target.classList.contains("sheet-bg")) tutup(); }}><div class="sheet" ref=${lembar} role="dialog" aria-modal="true" aria-label=${title}
+      onTouchStart=${mulai} onTouchMove=${gerak} onTouchEnd=${lepas} onTouchCancel=${lepas}>
+    <div class="sheet-h"><h3>${title}</h3><button type="button" class="icon-btn" aria-label="Tutup" onClick=${tutup}><${Icon} n="x" /></button></div><div class="sheet-b" ref=${isi}>${children}</div></div></div>`, document.body);
 }
 export function Confirm({ open, title, text, yes = "Ya", onYes, onNo, danger }) {
   if (!open) return null;
+  return html`<${Dialog} title=${title} text=${text} yes=${yes} onYes=${onYes} onNo=${onNo} danger=${danger} />`;
+}
+function Dialog({ title, text, yes, onYes, onNo, danger }) {
+  useTahanKembali(onNo);
   return createPortal(html`<div class="sheet-bg center" onClick=${e => { if (e.target.classList.contains("sheet-bg")) onNo(); }}><div class="dialog" role="alertdialog" aria-labelledby="dlg-t">
     ${danger ? html`<span class="dlg-ic"><${Icon} n="alert" s=${26} c="#B3261E" /></span>` : null}<h3 id="dlg-t">${title}</h3><p>${text}</p>
     <div class="dlg-stack"><${Btn} kind=${danger ? "danger" : "primary"} onClick=${onYes}>${yes}</${Btn}><${Btn} kind="text" onClick=${onNo}>Batal</${Btn}></div></div></div>`, document.body);

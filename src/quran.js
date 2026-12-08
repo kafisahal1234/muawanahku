@@ -4,7 +4,7 @@
 // Teks: Mushaf Al-Qur'an Standar Indonesia (Kemenag) dengan huruf LPMQ Isep Misbah; dimuat dari dist/quran/*.json
 // sekali lalu tersimpan di HP (service worker) sehingga bisa dibaca tanpa internet. Penanda & riwayat disimpan di HP.
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
-import { html, nav, useApp, Icon, Sheet, Kerangka, Confirm } from "./ui.js";
+import { html, nav, useApp, Icon, Sheet, Kerangka, Confirm, TahanKembali } from "./ui.js";
 import { toast } from "./store.js";
 import { SURAH, JUZ } from "./quran_meta.js";
 import { BarMurottal, PilihQori, useMurottal, putar, bukaBar, berhenti, masukLayarQuran, qoriKini, status as statusMurottal, QORI } from "./murottal.js";
@@ -96,7 +96,7 @@ const BASMALAH = "بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّ�
 function PilihTampilan({ x, onClose }) {
   const [m, setM] = useState("halaman"), [ingat, setIngat] = useState(false);
   if (!x) return null;
-  return html`<div class="qr-modal" role="dialog" aria-modal="true" aria-label="Pilih tampilan membaca" onClick=${e => e.target === e.currentTarget && onClose()}>
+  return html`<div class="qr-modal" role="dialog" aria-modal="true" aria-label="Pilih tampilan membaca" onClick=${e => e.target === e.currentTarget && onClose()}><${TahanKembali} onBack=${onClose} />
     <div class="qr-dlg"><h3>Pilih Tampilan Membaca</h3><p>Anda tetap dapat mengubah tampilannya saat sedang membaca.</p>
       ${[["halaman", "Per Halaman", "bookopen"], ["ayat", "Baris Per Ayat", "list"]].map(([k, l, ic]) => html`<button type="button" class=${"qr-opsi" + (m === k ? " on" : "")} role="radio" aria-checked=${m === k} onClick=${() => setM(k)}><${Icon} n=${ic} s=${22} /><span>${l}</span><i></i></button>`)}
       <label class="qr-cek"><input type="checkbox" checked=${ingat} onChange=${e => setIngat(e.target.checked)} /> Jangan tanya lagi</label>
@@ -166,7 +166,7 @@ function PergiKe({ open, onClose, onPergi }) {
     if (t === "surah") onPergi(s, v || 1); else if (t === "juz") onPergi(...JUZ[(v || 1) - 1]); else { const p = _data.hal[v || 1][0]; onPergi(p[0], p[1], v || 1); }
     onClose();
   };
-  return html`<div class="qr-modal" role="dialog" aria-modal="true" aria-label="Pergi ke" onClick=${e => e.target === e.currentTarget && onClose()}>
+  return html`<div class="qr-modal" role="dialog" aria-modal="true" aria-label="Pergi ke" onClick=${e => e.target === e.currentTarget && onClose()}><${TahanKembali} onBack=${onClose} />
     <div class="qr-dlg"><h3>Pergi ke</h3>
       <div class="qr-tab3">${[["surah", "Surah"], ["juz", "Juz"], ["hal", "Halaman"]].map(([k, l]) => html`<button type="button" class=${t === k ? "on" : ""} onClick=${() => { setT(k); setN(""); }}>${l}</button>`)}</div>
       ${t === "surah" ? html`<label class="qr-lb">Pilih Surah<select value=${s} onChange=${e => { setS(Number(e.target.value)); setN(""); }}>${SURAH.map((x, i) => html`<option value=${i + 1}>${i + 1}. ${x[0]}</option>`)}</select></label>` : null}

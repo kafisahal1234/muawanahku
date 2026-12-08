@@ -15,3 +15,9 @@ SEED_KEGIATAN = """()=>{const K='muawanahku_demo_v1';const d=JSON.parse(localSto
 async def masuk(pg, u, p=None):
     await pg.evaluate("sessionStorage.clear(); localStorage.removeItem('mk_user'); localStorage.setItem('mq:adzan','0')"); await pg.goto(URL_DIST); await pg.wait_for_timeout(500)
     await pg.fill("input[autocomplete=username]", u); await pg.fill("input[type=password]", p or u + "123"); await pg.click("button[type=submit]"); await pg.wait_for_timeout(4000)
+# v6.28: buka menu menurut namanya — kotak di Beranda bila ada, selain itu lewat Semua Menu (isi folder ada di sana)
+_CARI_TILE = """lb=>{const t=[...document.querySelectorAll('.scr .tile:not(.tile-folder)')].find(x=>(x.querySelector('.tile-lb')||{}).textContent?.trim()===lb); if(t){t.click();return true} return false}"""
+async def buka_menu(pg, lb):
+    if await pg.evaluate(_CARI_TILE, lb): return
+    await pg.locator(".home-menu-more").first.click(); await pg.wait_for_timeout(500)
+    if not await pg.evaluate(_CARI_TILE, lb): raise Exception("menu tidak ada: " + lb)

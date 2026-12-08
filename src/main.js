@@ -1,3 +1,4 @@
+import { pasangGeserKembali } from "./geser_kembali.js";
 import * as RB from "./ringkas_bulan.js";
 import * as KJ from "./kunjungan.js";
 import * as DK from "./dokumen.js";
@@ -293,7 +294,7 @@ try {
     const jalan = () => ["vendor/pdfkit.js", "vendor/docxkit.js", ...quran].forEach((u, i) => setTimeout(() => fetch(u).catch(() => {}), i * 1500));
     (window.requestIdleCallback || (f => setTimeout(f, 0)))(jalan); }, 25000);
 } catch (e) { }
-terapkanTema(); terapkanUkuran(); terapkanBahasa(); try { pasangTarik(); } catch (e) { } try { pasangZoom(); } catch (e) { } try { pasangHitung(); } catch (e) { }
+terapkanTema(); terapkanUkuran(); terapkanBahasa(); try { pasangTarik(); } catch (e) { } try { pasangGeserKembali(); } catch (e) { } try { pasangZoom(); } catch (e) { } try { pasangHitung(); } catch (e) { }
 // v5.88: pindah otomatis tampilan HP ⇄ PC saat ukuran jendela/perangkat berubah (menu Beranda & panel samping ikut)
 try { const mq = matchMedia(LEBAR_MQ), ubah = () => segarkanTampilan(); mq.addEventListener ? mq.addEventListener("change", ubah) : mq.addListener(ubah); } catch (e) { }
 render(html`<${App} />`, document.getElementById("root"));

@@ -2,6 +2,7 @@
 import asyncio, sys; sys.path.insert(0, "test")
 from playwright.async_api import async_playwright
 from _jalur import OUT, DIST
+from _demo import buka_menu
 import subprocess, time
 SRV = subprocess.Popen([sys.executable, '-m', 'http.server', '8765', '-d', DIST], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
 URL_DIST = 'http://localhost:8765/index.html'
@@ -13,7 +14,7 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(); pg = await b.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=2); pg.on("pageerror", lambda e: err.append(str(e)))
         await pg.goto(URL_DIST); await pg.wait_for_timeout(600); await masuk(pg, "kaafi")
-        await pg.locator(".tile:has(.tile-lb:text-is(\"Al-Qur'an\"))").click(); await pg.wait_for_timeout(1500)
+        await buka_menu(pg, "Al-Qur'an"); await pg.wait_for_timeout(1500)
         await pg.screenshot(path=str(O / "1_surah.png"))
         await pg.locator(".qr-seg button:has-text('Juz')").click(); await pg.wait_for_timeout(600); await pg.screenshot(path=str(O / "2_juz.png"))
         await pg.locator(".qr-seg button:has-text('Surah')").click()

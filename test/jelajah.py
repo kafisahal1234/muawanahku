@@ -56,14 +56,14 @@ async def jelajahAkun(br, akun, masalah, statistik):
         menu = [("pintas", t) for t in await pg.locator(".pintas-b span:last-child").all_inner_texts()] + [("tab", t) for t in await pg.locator(".bnav button, .bnav a").all_inner_texts()]
     else:
         await pg.locator(".home-menu-more").click(); await pg.wait_for_timeout(500)
-        menu = [("tile", t.strip()) for t in await pg.locator(".scr .tile .tile-lb").all_inner_texts()] + [("tab", t) for t in await pg.locator(".bnav button, .bnav a").all_inner_texts()]
+        menu = [("tile", t.strip()) for t in await pg.locator(".scr .tile:not(.tile-folder) .tile-lb").all_inner_texts()]  # v6.28: isi folder ada di bagian per folder + [("tab", t) for t in await pg.locator(".bnav button, .bnav a").all_inner_texts()]
     menu = [(k, t.strip()) for k, t in menu if t.strip()]
     for jenis, lb in menu:
         await pg.goto(URL); await pg.wait_for_timeout(900)
         try:
             if jenis == "tile":
                 await pg.locator(".home-menu-more").click(); await pg.wait_for_timeout(400)
-                await pg.locator(f".scr .tile:has(.tile-lb:text-is(\"{lb}\"))").first.click(timeout=3000)
+                await pg.locator(f".scr .tile:not(.tile-folder):has(.tile-lb:text-is(\"{lb}\"))").first.click(timeout=3000)
             elif jenis == "pintas": await pg.locator(f".pintas-b:has-text(\"{lb}\")").first.click(timeout=3000)
             else: await pg.locator(f".bnav >> text=\"{lb}\"").first.click(timeout=3000)
         except Exception as e:
