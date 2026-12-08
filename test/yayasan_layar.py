@@ -19,8 +19,8 @@ async def main():
             if u == "yayasan1":
                 await pg.screenshot(path=str(D / "beranda.png"))
                 for t, f in [("Tahfidz", "tahfidz"), ("Kurikulum", "kurikulum"), ("Kesantrian", "kesantrian"), ("Ustadz & Guru", "sdm")]:
-                    await pg.click(".tiles .tile-folder >> text=Rekap"); await pg.wait_for_timeout(400); await pg.click(f".fd-row >> text={t}"); await pg.wait_for_timeout(700); await pg.screenshot(path=str(D / f"{f}.png"), full_page=True)
-                    await pg.click("text=Semester ini"); await pg.wait_for_timeout(400); await pg.go_back(); await pg.wait_for_timeout(400)
+                    await pg.click(".tiles .tile-folder >> text=Rekap"); await pg.wait_for_timeout(400); await pg.click(f".fdb .tile >> text={t}"); await pg.wait_for_timeout(900); await pg.screenshot(path=str(D / f"{f}.png"), full_page=True)
+                    await pg.click("text=Semester ini"); await pg.wait_for_timeout(400); await pg.go_back(); await pg.wait_for_timeout(800)
                 await pg.locator(".bnav button").nth(3).click(); await pg.wait_for_timeout(500); await pg.screenshot(path=str(D / "tab_kalender.png"))
             if u == "admin123":
                 await pg.locator(".bnav button").nth(1).click(); await pg.wait_for_timeout(500); await pg.screenshot(path=str(D / "admin_tab2.png"))

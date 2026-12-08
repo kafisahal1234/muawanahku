@@ -26,7 +26,7 @@ async def main():
                 f = pg.locator(".tiles .tile-folder").first
                 if await f.count():
                     await f.click(); await pg.wait_for_timeout(500); await pg.screenshot(path=str(D / f"{u}_{tema}_lembar.png"))
-                    await pg.locator(".fd-row").first.click(); await pg.wait_for_timeout(700)
+                    await pg.locator(".fdb .tile").first.click(); await pg.wait_for_timeout(900)
                     judul = await pg.evaluate("()=>document.querySelector('.sub-h h1, .sub-t h1')?.innerText")
                     if tema == "terang": print("   buka isi folder →", judul)
                     await pg.go_back(); await pg.wait_for_timeout(400)

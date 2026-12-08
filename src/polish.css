@@ -1749,7 +1749,7 @@ html[data-tema=gelap] .qr-nohal15{color:#9AA39E}
 .qr-pos small{font-size:11.5px}
 
 /* v5.30 — pindah layar ringan: tanpa transform (transform membuat kepala sticky/fixed bergeser & berkedip), cukup pudar singkat */
-.scr.dir-fwd,.scr.dir-back,.scr.dir-tab,.vt .scr.dir-fwd,.vt .scr.dir-back,.vt .scr.dir-tab{animation:scrPudar .16s ease-out!important;transform:none!important}
+.scr.dir-fwd,.scr.dir-back,.scr.dir-tab,.vt .scr.dir-fwd,.vt .scr.dir-back,.vt .scr.dir-tab{animation:scrPudar .16s ease-out!important} /* v6.29: transform tidak dikunci (geser kembali & transisi meluncur) */
 @keyframes scrPudar{from{opacity:.55}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.scr.dir-fwd,.scr.dir-back,.scr.dir-tab{animation:none!important}}
 .qr-opsi,.sheet .qr-opsi{background:transparent!important;box-shadow:none!important;border-radius:0!important;color:inherit!important}
@@ -3478,3 +3478,30 @@ html[data-tema=gelap] .app>.scr.gk-seret{box-shadow:-14px 0 28px -6px rgba(0,0,0
 .sheet{touch-action:pan-y}
 .sheet:before{width:40px;height:5px;border-radius:3px;margin:9px auto 0;background:#C2CFC7}
 html[data-tema=gelap] .sheet:before{background:#3E5148}
+
+/* v6.29 Transisi layar seperti iPhone (transisi.js, geser_kembali.js) */
+.gk-lapis{position:fixed;inset:0;overflow-x:hidden;overflow-y:auto;background:var(--bg,#F1F6F3);scrollbar-width:none;pointer-events:none;will-change:transform;contain:strict}
+.gk-lapis::-webkit-scrollbar{display:none}
+.gk-lapis>.app{margin:0 auto;min-height:100%;box-shadow:none}
+.gk-lapis.gk-pergi{box-shadow:-12px 0 28px -8px rgba(0,0,0,.25)}
+.gk-redup{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;will-change:opacity}
+.gk-redup-scr{z-index:59}
+.app>.scr.gk-atas{position:relative;z-index:2;background:var(--bg,#F1F6F3);min-height:100vh;min-height:100dvh;box-shadow:-12px 0 28px -8px rgba(0,0,0,.22);will-change:transform}
+.app>.scr.gk-bawah{background:var(--bg,#F1F6F3);min-height:100vh;min-height:100dvh;will-change:transform}
+html.tr-jalan .app,html.tr-jalan .gk-lapis{pointer-events:none}
+html[data-tema=gelap] .app>.scr.gk-atas,html[data-tema=gelap] .gk-lapis.gk-pergi{box-shadow:-12px 0 28px -8px rgba(0,0,0,.6)}
+html[data-tema=gelap] .gk-lapis,html[data-tema=gelap] .app>.scr.gk-atas,html[data-tema=gelap] .app>.scr.gk-bawah{background:var(--bg,#0F1A15)}
+
+/* v6.29 Folder gaya iPhone: latar transparan digelapkan (tanpa buram), judul besar, kotak menu */
+.fdb{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;touch-action:none;-webkit-tap-highlight-color:transparent}
+.fdb-latar{position:absolute;inset:0;background:rgba(4,22,14,.74);will-change:opacity}
+.fdb-isi{position:relative;width:100%;max-width:520px;padding:0 22px;margin-top:-8vh;transform-origin:50% 50%;will-change:transform}
+.fdb-judul{margin:0 0 24px 4px;color:#fff;font-size:34px;line-height:1.1;font-weight:800;letter-spacing:-.02em;text-shadow:0 2px 14px rgba(0,0,0,.3)}
+.fdb-tiles{gap:22px 8px!important}
+.fdb .tile-lb{color:#fff!important;font-weight:600;text-shadow:0 1px 6px rgba(0,0,0,.5)}
+.fdb .tile:active .tile-ic{transform:scale(.9)}
+html[data-tema=gelap] .fdb-latar{background:rgba(0,0,0,.76)}
+/* salinan layar & layar yang masuk lewat transisi: tanpa animasi muncul (kotak menu tidak berkedip/memudar saat meluncur) */
+.gk-lapis *,.gk-lapis *::before,.gk-lapis *::after{animation:none!important;transition:none!important;content-visibility:visible!important}
+html .scr.gk-masuk .tiles .tile,html .scr.gk-masuk .tile,html .scr.gk-masuk .card{animation:none!important}
+html body .gk-lapis .scr .tiles .tile{animation:none!important}

@@ -2,8 +2,9 @@ import * as RK from "./s_rekap.js";
 import * as RB from "./ringkas_bulan.js";
 import * as KJ from "./kunjungan.js";
 import { TIM_IT } from "./libur.js";
-import { useRef, useState, useEffect } from "preact/hooks";
-import { html, nav, useApp, Icon, Kerangka, Tile, Card, Stat, Row, Pill, Btn, Empty, Field, Seg, Section, Sheet, SearchBox, Logo, Confirm, PassInput, SubHeader, TILE } from "./ui.js";
+import { useRef, useState, useEffect, useLayoutEffect } from "preact/hooks";
+import { createPortal } from "preact/compat";
+import { html, nav, useApp, Icon, Kerangka, Tile, Card, TahanKembali, Stat, Row, Pill, Btn, Empty, Field, Seg, Section, Sheet, SearchBox, Logo, Confirm, PassInput, SubHeader, TILE } from "./ui.js";
 import { fbSiap, fbLupa, pesanAuth } from "./cloud.js";
 import { S, all, get, put, resetAll, toast, ONLINE } from "./store.js";
 import { DATA } from "./data.js";
@@ -390,20 +391,64 @@ function IkonFolder({ f, s = 58 }) {
     return html`<i style=${`background:${w[2]}`}>${adaIkon(t.icon) ? html`<${Ikon} n=${t.icon} warna=${t.color} s=${mini} />` : html`<${Icon} n=${t.icon} s=${Math.round(mini * 0.78)} c=${w[1]} w=${2.4} />`}</i>`; })}</span>`;
 }
 function TileFolder({ f, onClick }) {
-  return html`<button type="button" class="tile tile-folder" aria-haspopup="dialog" aria-label=${`${f.label}, ${f.isi.length} menu`} onClick=${onClick}>
+  return html`<button type="button" class="tile tile-folder" aria-haspopup="dialog" aria-label=${`${f.label}, ${f.isi.length} menu`} onClick=${e => { const ic = e.currentTarget.querySelector(".tile-ic"); onClick(ic ? ic.getBoundingClientRect() : null); }}>
     <span class="tile-ic fd-ic"><${IkonFolder} f=${f} />${f.badge ? html`<b class="badge">${f.badge > 99 ? "99+" : f.badge}</b>` : null}</span><span class="tile-lb">${f.label}</span></button>`;
 }
-// satu kotak menu: folder → buka lembar, menu biasa → buka layarnya
+// satu kotak menu: folder → buka folder, menu biasa → buka layarnya. onFolder menerima { f, r } (r = letak kotak folder)
 export function TileMenu({ t, onFolder }) {
-  return t.folder ? html`<${TileFolder} f=${t} onClick=${() => onFolder(t)} />` : html`<${Tile} icon=${t.icon} label=${t.label} color=${t.color} badge=${t.badge} onClick=${t.go} />`;
+  return t.folder ? html`<${TileFolder} f=${t} onClick=${r => onFolder({ f: t, r })} />` : html`<${Tile} icon=${t.icon} label=${t.label} color=${t.color} badge=${t.badge} onClick=${t.go} />`;
 }
-export function LembarFolder({ f, onClose }) {
-  if (!f) return null;
-  const buka = t => { onClose(); setTimeout(() => t.go(), 60); };
-  return html`<${Sheet} open=${true} title=${f.label} onClose=${onClose}><div class="fd-list">${f.isi.map(t => { const w = WARNA[t.color] || WARNA.emerald;
-    return html`<button type="button" class="fd-row" onClick=${() => buka(t)}><span class="fd-row-ic" style=${`background:${w[2]}`}>${adaIkon(t.icon) ? html`<${Ikon} n=${t.icon} warna=${t.color} s=${28} />` : html`<${Icon} n=${t.icon} s=${21} c=${w[1]} w=${2.3} />`}</span>
-      <span class="fd-row-t"><b>${t.label}</b>${KET_MENU[t.label] ? html`<small>${KET_MENU[t.label]}</small>` : null}</span>
-      ${t.badge ? html`<b class="fd-row-badge">${t.badge > 99 ? "99+" : t.badge}</b>` : null}<${Icon} n="right" s=${18} /></button>`; })}</div></${Sheet}>`;
+// v6.29 folder gaya iPhone (keputusan pengguna): membesar dari kotaknya di atas Beranda yang tetap terlihat (latar transparan
+// digelapkan, TANPA buram), judul besar + kotak menu. Tutup: ketuk area kosong, tombol kembali HP, Esc, atau tarik ke bawah.
+const KURVA_FOLDER = "cubic-bezier(.2,.9,.25,1)";
+function keKotak(el, r) {
+  const b = el.getBoundingClientRect(); if (!r || !b.width) return null;
+  const s = Math.max(0.08, r.width / b.width);
+  return `translate3d(${(r.left + r.width / 2) - (b.left + b.width / 2)}px,${(r.top + r.height / 2) - (b.top + b.height / 2)}px,0) scale(${s})`;
+}
+export function FolderBuka({ buka, onClose }) {
+  if (!buka) return null;
+  return html`<${FolderIsi} key=${buka.f.id} f=${buka.f} r=${buka.r} onClose=${onClose} />`;
+}
+function FolderIsi({ f, r, onClose }) {
+  const latar = useRef(null), isi = useRef(null), seret = useRef(null), sudah = useRef(false);
+  const gerakOk = () => { try { return !matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return true; } };
+  useLayoutEffect(() => {
+    const el = isi.current, lt = latar.current; if (!el || !gerakOk()) return;
+    const dari = keKotak(el, r);
+    if (dari) el.animate([{ transform: dari, opacity: 0.35 }, { transform: "none", opacity: 1 }], { duration: 400, easing: KURVA_FOLDER });
+    lt.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: "linear" });
+  }, []);
+  const tutup = (lalu, cepat) => {
+    if (sudah.current) return; sudah.current = true; const el = isi.current, lt = latar.current;
+    const habis = () => { onClose(); if (lalu) setTimeout(lalu, 40); };
+    if (!el || !gerakOk()) return habis();
+    const kini = getComputedStyle(el).transform;
+    el.style.transition = "none"; el.style.transform = kini === "none" ? "" : kini;
+    const ke = cepat ? null : keKotak(el, r);
+    const a = el.animate([{ transform: kini === "none" ? "none" : kini, opacity: 1 }, { transform: ke || "scale(.96)", opacity: ke ? 0.2 : 0 }], { duration: cepat ? 140 : 300, easing: "cubic-bezier(.4,.1,.3,1)", fill: "forwards" });
+    lt.animate([{ opacity: getComputedStyle(lt).opacity }, { opacity: 0 }], { duration: cepat ? 140 : 280, easing: "linear", fill: "forwards" });
+    let s = false; const sekali = () => { if (!s) { s = true; habis(); } }; a.finished.then(sekali, sekali); setTimeout(sekali, 420);
+  };
+  useEffect(() => { const esc = e => { if (e.key === "Escape") tutup(); }; addEventListener("keydown", esc); return () => removeEventListener("keydown", esc); }, []);
+  // tarik ke bawah: isi folder ikut jari sambil mengecil, latar memudar; dilepas cukup jauh/cepat = tutup, kurang = kembali
+  const mulai = e => { if (e.touches.length !== 1) return; seret.current = { y: e.touches[0].clientY, x: e.touches[0].clientX, dy: 0, t: performance.now(), v: 0 }; };
+  const gerak = e => { const s = seret.current; if (!s) return; const t = e.touches[0], dy = t.clientY - s.y, dx = t.clientX - s.x, now = performance.now();
+    if (!s.jalan) { if (Math.abs(dy) < 8 && Math.abs(dx) < 8) return; if (Math.abs(dx) > Math.abs(dy)) { seret.current = null; return; } s.jalan = true; }
+    const d = dy > 0 ? dy : -Math.min(36, Math.pow(-dy, 0.72)); s.v = (d - s.dy) / Math.max(1, now - s.t); s.dy = d; s.t = now;
+    const el = isi.current; el.style.transition = "none"; el.style.transform = `translate3d(0,${d}px,0) scale(${Math.max(0.82, 1 - Math.max(0, d) / 1400)})`;
+    latar.current.style.transition = "none"; latar.current.style.opacity = String(Math.max(0.25, 1 - Math.max(0, d) / 420)); if (e.cancelable) e.preventDefault(); };
+  const lepas = () => { const s = seret.current; seret.current = null; if (!s || !s.jalan) return;
+    if (s.dy > 90 || (s.v > 0.5 && s.dy > 24)) return tutup();
+    const el = isi.current; el.style.transition = "transform .36s cubic-bezier(.3,1.3,.5,1)"; el.style.transform = "translate3d(0,0,0)";
+    latar.current.style.transition = "opacity .25s"; latar.current.style.opacity = "1"; };
+  const bukaMenu = t => tutup(() => t.go(), true);
+  return createPortal(html`<div class="fdb" role="dialog" aria-modal="true" aria-label=${f.label} onTouchStart=${mulai} onTouchMove=${gerak} onTouchEnd=${lepas} onTouchCancel=${lepas}
+      onClick=${e => { if (!e.target.closest(".tile")) tutup(); }}>
+    <${TahanKembali} onBack=${() => tutup()} />
+    <i class="fdb-latar" ref=${latar}></i>
+    <div class="fdb-isi" ref=${isi}><h2 class="fdb-judul">${f.label}</h2>
+      <div class="tiles fdb-tiles">${f.isi.map(t => html`<${Tile} icon=${t.icon} label=${t.label} color=${t.color} badge=${t.badge} onClick=${() => bukaMenu(t)} />`)}</div></div></div>`, document.body);
 }
 const IkonBaris = ({ t }) => { const w = WARNA[t.color] || WARNA.emerald;
   return t.folder ? html`<span class="ma-ic fd-ic kecil"><${IkonFolder} f=${t} s=${40} /></span>`
@@ -420,7 +465,7 @@ export function Beranda() {
     ${/* v6.9: tugas hari ini — di bawah menu (keputusan pengguna) */ html`<${KartuTugas} st=${st} />`}
     <${InfoLibur} />
     <${KartuPasang} /><${AjakNotif} />
-    </div><${LembarFolder} f=${folder} onClose=${() => setFolder(null)} />`;
+    </div><${FolderBuka} buka=${folder} onClose=${() => setFolder(null)} />`;
 }
 // Layar Semua Menu + Atur: pilih 8 menu Beranda dan geser urutannya (seret pegangan ⋮⋮ atau tombol naik/turun).
 export function SemuaMenu({ atur: awal }) {
@@ -452,7 +497,7 @@ export function SemuaMenu({ atur: awal }) {
     <div class="wrap"><${Section} t="Di Beranda" /><div class="card">${tiles(m.utama)}</div>
       ${m.lain.filter(t => !t.folder).length ? html`<${Section} t="Menu lainnya" /><div class="card">${tiles(m.lain.filter(t => !t.folder))}</div>` : null}
       ${m.folders.map(f => html`<${Section} t=${f.label} /><div class="card">${tiles(f.isi)}</div>`)}</div>
-    <${LembarFolder} f=${folder} onClose=${() => setFolder(null)} />`;
+    <${FolderBuka} buka=${folder} onClose=${() => setFolder(null)} />`;
   return html`<${SubHeader} title="Atur Menu Beranda" sub=${`${urut.length} dari ${MENU_UTAMA_MAKS} menu · seret untuk mengubah urutan`}
       right=${html`<button type="button" class="menu-atur-btn on" onClick=${simpan}>Simpan</button>`} />
     <div class="wrap">

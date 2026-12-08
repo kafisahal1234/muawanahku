@@ -1,6 +1,7 @@
 import { BANTUAN_LAYAR } from "./bantuan_layar.js";
 import { h } from "preact";
-import { keAtas } from "./gulir.js";
+import { keAtas, gulirEl } from "./gulir.js";
+import * as TR from "./transisi.js";
 import { createPortal } from "preact/compat";
 import { useState, useEffect, useRef } from "preact/hooks";
 import htm from "htm";
@@ -30,6 +31,22 @@ export function useTahanKembali(tutup) {
   }, []);
 }
 export const adaPopup = () => tahan.length > 0;
+// v6.29 transisi: simpan potret & posisi gulir layar yang ditinggalkan; kembali = posisi gulir semula
+let kembaliKode = false;
+const SAFARI_BIASA = (() => { try { const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  return ios && !(matchMedia("(display-mode: standalone)").matches || navigator.standalone === true); } catch (e) { return false; } })();
+function simpanTempat(p) {
+  const y = p ? p.y : (gulirEl().scrollTop || 0), t = N.stack[N.stack.length - 1];
+  if (t) { t.potret = p; t.y = y; } else { N.akarPotret = p; N.akarY = y; }
+  N.stack.slice(0, -2).forEach(e => { e.potret = null; }); // simpan potret 3 layar terakhir saja
+}
+function popLayar(dariKode) {
+  const tujuan = N.stack.length > 1 ? N.stack[N.stack.length - 2] : null, y = (tujuan ? tujuan.y : N.akarY) || 0;
+  // kembali dari luar aplikasi (gestur Safari biasa) sudah dianimasikan browser → tanpa animasi kedua
+  const pPergi = TR.adaGeser() || (!dariKode && SAFARI_BIASA) ? null : TR.potret();
+  pindah("back", () => { N.dir = "back"; N.stack.pop(); nemit(); TR.mundur(pPergi, y); });
+}
+export const potretBawah = () => (N.stack.length > 1 ? N.stack[N.stack.length - 2].potret : N.akarPotret) || null;
 export function TahanKembali({ onBack }) { useTahanKembali(onBack); return null; }
 function nemit() { N.ver++; nsubs.forEach(f => f(N.ver)); }
 // Transisi antar layar: View Transitions API (Chrome/Edge, Safari 18+) — layar baru menggeser masuk, tombol kembali menggeser keluar.
@@ -50,22 +67,23 @@ function pindah(dir, ubah) {
 }
 // popup yang masih terbuka saat layar berganti lewat kode: entrinya ikut dilompati (tidak dikonsumsi satu-satu)
 function lepasPopup() { const n = tahan.filter(h => h.entri).length; tahan.forEach(h => { h.entri = false; }); tahan.length = 0; return n; }
-function unwind() { const n = live + lepasPopup(); if (n > 0) { try { abaikanSatu(); history.go(-n); } catch (e) { ignore = Math.max(0, ignore - 1); } } live = 0; }
+function unwind() { N.akarPotret = null; N.akarY = 0; const n = live + lepasPopup(); if (n > 0) { try { abaikanSatu(); history.go(-n); } catch (e) { ignore = Math.max(0, ignore - 1); } } live = 0; }
 try {
   window.addEventListener("popstate", () => {
     if (ignore > 0) { ignore--; if (!ignore) { clearTimeout(jagaAbai); lepasAntri(); } return; }
     if (tahan.length) { const h = tahan.pop(); h.dariKembali = true; h.tutup(); return; } // v6.29: tutup popup dulu
     if (live > 0) live--;
-    if (N.stack.length) pindah("back", () => { N.dir = "back"; N.stack.pop(); nemit(); keAtas(); });
+    const k = kembaliKode; kembaliKode = false;
+    if (N.stack.length) popLayar(k);
     else if (N.user && N.tab !== "home") pindah("tab", () => { N.dir = "back"; N.tab = "home"; nemit(); });
   });
 } catch (e) { }
 export const nav = {
   get user() { return N.user; }, get tab() { return N.tab; }, get dir() { return N.dir; }, get splash() { return N.splash; }, get kembali() { return N.kembali; }, endSplash() { N.splash = false; nemit(); }, get top() { return N.stack[N.stack.length - 1]; }, get depth() { return N.stack.length; },
   setUser(u, opt = {}) { unwind(); N.user = u; N.stack = []; N.tab = "home"; N.dir = "tab"; N.splash = !!(u && opt.splash); N.kembali = !!opt.kembali; try { if (u) localStorage.setItem("mk_user", JSON.stringify(u)); else { localStorage.removeItem("mk_user"); localStorage.removeItem("mk_kerangka_v1"); sessionStorage.removeItem("mk_user"); } } catch (e) { } nemit(); },
-  go(screen, params = {}) { pindah("fwd", () => { N.dir = "fwd"; N.stack.push({ screen, params }); dorong(); nemit(); keAtas(); }); },
+  go(screen, params = {}) { pindah("fwd", () => { N.dir = "fwd"; const p = TR.potret(); simpanTempat(p); N.stack.push({ screen, params }); dorong(); nemit(); keAtas(); TR.maju(p); }); },
   replace(screen, params = {}) { pindah("fwd", () => { N.dir = "fwd"; N.stack[N.stack.length - 1] = { screen, params }; nemit(); keAtas(); }); },
-  back() { const p = lepasPopup(); if (live > 0) { try { history.go(-(p + 1)); return; } catch (e) { } } else if (p) { try { abaikanSatu(); history.go(-p); } catch (e) { } } pindah("back", () => { N.dir = "back"; N.stack.pop(); nemit(); keAtas(); }); },
+  back() { const p = lepasPopup(); if (live > 0) { try { kembaliKode = true; history.go(-(p + 1)); return; } catch (e) { kembaliKode = false; } } else if (p) { try { abaikanSatu(); history.go(-p); } catch (e) { } } if (N.stack.length) popLayar(true); },
   home() { pindah("back", () => { unwind(); N.dir = "back"; N.stack = []; N.tab = "home"; nemit(); keAtas(); }); },
   setTab(t) { if (t === N.tab && !N.stack.length) { keAtas(true); return; } pindah("tab", () => { unwind(); N.dir = "tab"; N.stack = []; N.tab = t; nemit(); keAtas(); }); },
 };
@@ -272,30 +290,43 @@ export function Sheet({ open, onClose, title, children }) {
 const TANPA_TARIK = "input,textarea,select,canvas,[contenteditable],[data-tanpa-tarik],.seg,.chips";
 function LembarBawah({ onClose, title, children }) {
   const lembar = useRef(null), latar = useRef(null), isi = useRef(null), seret = useRef(null), sudah = useRef(false);
-  const tutup = () => { if (sudah.current) return; sudah.current = true; const el = lembar.current, a = document.activeElement;
+  // tutup: lanjutkan kecepatan jari (v px/ms) — ditarik pelan turun pelan, dikibas cepat turun cepat
+  const tutup = (v = 0) => { if (sudah.current) return; sudah.current = true; const el = lembar.current, a = document.activeElement;
     if (a && a.blur && el && el.contains(a)) a.blur();
     if (!el || matchMedia("(prefers-reduced-motion: reduce)").matches) { onClose(); return; }
-    el.style.animation = "none"; el.style.transition = "transform .2s cubic-bezier(.4,0,1,1)"; el.style.transform = "translate3d(0,105%,0)";
-    if (latar.current) { latar.current.style.transition = "opacity .2s"; latar.current.style.opacity = "0"; }
-    setTimeout(onClose, 190); };
-  useTahanKembali(tutup);
+    const kini = new DOMMatrixReadOnly(getComputedStyle(el).transform).m42 || 0, sisa = Math.max(40, el.offsetHeight + 24 - kini);
+    const dur = Math.round(Math.max(160, Math.min(320, v > 0.2 ? sisa / v : 300))), awal = v > 0.2 ? Math.min(1, Math.max(.2, v * dur / sisa * .3)).toFixed(2) : ".05";
+    el.style.animation = "none"; el.style.transition = `transform ${dur}ms cubic-bezier(.3,${awal},.4,1)`; el.style.transform = `translate3d(0,${el.offsetHeight + 24}px,0)`;
+    if (latar.current) { latar.current.style.transition = `opacity ${dur}ms linear`; latar.current.style.opacity = "0"; }
+    setTimeout(onClose, dur - 10); };
+  useTahanKembali(() => tutup());
   useEffect(() => { const esc = e => { if (e.key === "Escape") tutup(); }; addEventListener("keydown", esc); return () => removeEventListener("keydown", esc); }, []);
   const mulai = e => { if (e.touches.length !== 1) return; const t = e.target, b = isi.current, dariIsi = b && b.contains(t);
-    if (dariIsi && (b.scrollTop > 1 || (t.closest && t.closest(TANPA_TARIK)))) return;
-    seret.current = { x: e.touches[0].clientX, y: e.touches[0].clientY, dy: 0, t: Date.now(), dariIsi }; };
-  const gerak = e => { const s = seret.current; if (!s) return; const dx = e.touches[0].clientX - s.x, dy = e.touches[0].clientY - s.y;
-    if (!s.jalan) { if (Math.abs(dy) < 7 && Math.abs(dx) < 7) return;
-      if (dy <= 0 || Math.abs(dx) > Math.abs(dy)) { seret.current = null; return; } // gulir ke atas / geser samping: biarkan
-      s.jalan = true; s.y0 = s.y + dy; }
-    const d = Math.max(0, dy), el = lembar.current; s.dy = d; el.style.animation = "none"; el.style.transition = "none"; el.style.transform = `translate3d(0,${d}px,0)`;
-    if (latar.current) latar.current.style.opacity = String(Math.max(.15, 1 - d / 450));
+    if (dariIsi && t.closest && t.closest(TANPA_TARIK)) return;
+    seret.current = { x: e.touches[0].clientX, y: e.touches[0].clientY, d: 0, v: 0, t: performance.now(), dariIsi }; };
+  const gerak = e => { const s = seret.current; if (!s) return; const tc = e.touches[0], dx = tc.clientX - s.x, dy = tc.clientY - s.y, now = performance.now();
+    if (!s.jalan) {
+      // dari isi yang sedang digulir: biarkan menggulir; begitu sampai paling atas dan jari terus turun → lembar ikut turun
+      if (s.dariIsi && isi.current.scrollTop > 0) { s.y = tc.clientY; s.x = tc.clientX; return; }
+      if (Math.abs(dy) < 6 && Math.abs(dx) < 6) return;
+      if (Math.abs(dx) > Math.abs(dy) || (s.dariIsi && dy < 0)) { seret.current = null; return; } // geser samping / gulir isi ke atas: biarkan
+      s.jalan = true; s.y = tc.clientY - Math.sign(dy) * Math.min(Math.abs(dy), 6);
+    }
+    const raw = tc.clientY - s.y;
+    // turun = ikut jari pas; naik = terasa kenyal (melar sedikit)
+    const d = raw >= 0 ? raw : -Math.min(42, Math.pow(-raw, 0.7) * 1.6), el = lembar.current;
+    s.v = s.v * 0.4 + ((d - s.d) / Math.max(1, now - s.t)) * 0.6; s.d = d; s.t = now;
+    el.style.animation = "none"; el.style.transition = "none"; el.style.transform = `translate3d(0,${d}px,0)`;
+    if (latar.current) { latar.current.style.transition = "none"; latar.current.style.opacity = String(Math.max(.1, 1 - Math.max(0, d) / Math.max(320, el.offsetHeight * 1.1))); }
     if (e.cancelable) e.preventDefault(); };
-  const lepas = () => { const s = seret.current; seret.current = null; if (!s || !s.jalan) return; const el = lembar.current, v = s.dy / Math.max(1, Date.now() - s.t);
-    if (s.dy > Math.min(130, el.offsetHeight * .3) || (v > .5 && s.dy > 30)) return tutup();
-    el.style.transition = "transform .26s cubic-bezier(.2,.9,.3,1)"; el.style.transform = "translate3d(0,0,0)"; if (latar.current) { latar.current.style.transition = "opacity .2s"; latar.current.style.opacity = ""; } };
+  const lepas = () => { const s = seret.current; seret.current = null; if (!s || !s.jalan) return; const el = lembar.current;
+    if ((s.d > Math.min(140, el.offsetHeight * .28) && s.v > -0.15) || (s.v > 0.45 && s.d > 20)) return tutup(Math.max(0, s.v));
+    // kurang jauh: memantul halus kembali ke tempatnya
+    el.style.transition = "transform .42s cubic-bezier(.25,1.3,.45,1)"; el.style.transform = "translate3d(0,0,0)";
+    if (latar.current) { latar.current.style.transition = "opacity .25s"; latar.current.style.opacity = ""; } };
   return createPortal(html`<div class="sheet-bg" ref=${latar} onClick=${e => { if (e.target.classList.contains("sheet-bg")) tutup(); }}><div class="sheet" ref=${lembar} role="dialog" aria-modal="true" aria-label=${title}
       onTouchStart=${mulai} onTouchMove=${gerak} onTouchEnd=${lepas} onTouchCancel=${lepas}>
-    <div class="sheet-h"><h3>${title}</h3><button type="button" class="icon-btn" aria-label="Tutup" onClick=${tutup}><${Icon} n="x" /></button></div><div class="sheet-b" ref=${isi}>${children}</div></div></div>`, document.body);
+    <div class="sheet-h"><h3>${title}</h3><button type="button" class="icon-btn" aria-label="Tutup" onClick=${() => tutup()}><${Icon} n="x" /></button></div><div class="sheet-b" ref=${isi}>${children}</div></div></div>`, document.body);
 }
 export function Confirm({ open, title, text, yes = "Ya", onYes, onNo, danger }) {
   if (!open) return null;
