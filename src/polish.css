@@ -942,9 +942,9 @@ html[data-tema=gelap] .kp-more{background:#173A2B;border-color:#315B46;color:#D9
 
 
 /* Kontrol ringkas menu Beranda — mempertahankan warna dan gaya tema aplikasi. */
-.home-menu-more{display:inline-flex;align-items:center;gap:5px;padding:7px 10px;border:1px solid #D8E8DE;border-radius:999px;background:#F2F8F4;color:#286746;font:inherit;font-size:12px;line-height:1.2;font-weight:600;cursor:pointer;white-space:nowrap}
-.home-menu-more:active{transform:scale(.98)}
-html[data-tema=gelap] .home-menu-more{border-color:#315B46;background:#173A2B;color:#D9EEE2}
+.home-menu-more:not(.tile){display:inline-flex;align-items:center;gap:5px;padding:7px 10px;border:1px solid #D8E8DE;border-radius:999px;background:#F2F8F4;color:#286746;font:inherit;font-size:12px;line-height:1.2;font-weight:600;cursor:pointer;white-space:nowrap}
+.home-menu-more:not(.tile):active{transform:scale(.98)}
+html[data-tema=gelap] .home-menu-more:not(.tile){border-color:#315B46;background:#173A2B;color:#D9EEE2}
 
 
 /* Foto santri pada editor Admin dan artikel Kabar Pondok. */
@@ -3443,35 +3443,6 @@ html[data-tema=gelap] .chat-hero .ai-jatah.habis{background:rgba(242,162,122,.14
 html[data-tema=gelap] .cs-btn{border-color:#5FC79A;color:#8EE0BC}
 html[data-tema=gelap] .cs-btn.on{background:#2E8F66;border-color:#2E8F66;color:#fff}
 
-/* v6.28 Folder menu di HP (Beranda + Semua Menu + Atur) */
-.tile-ic.fd-ic{background:#E3EFE8;box-shadow:inset 0 0 0 1px rgba(14,107,71,.13),0 6px 12px -8px rgba(0,0,0,.28)}
-.tile-ic.fd-ic:after,.tile-ic.fd-ic:before{display:none}
-.fd-grid{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:4px;width:100%;height:100%;padding:7px;box-sizing:border-box}
-.fd-grid i{border-radius:6px;display:flex;align-items:center;justify-content:center;overflow:hidden;min-width:0;min-height:0}
-.fd-grid i svg{width:84%;height:84%}
-.ma-ic.fd-ic.kecil{background:#EAF3EE;box-shadow:inset 0 0 0 1px rgba(14,107,71,.13)}
-.ma-ic.fd-ic.kecil .fd-grid{padding:4px;gap:2px}
-.ma-ic.fd-ic.kecil .fd-grid i{border-radius:4px}
-.ma-isi{display:block;font-size:12px;font-weight:500;color:var(--muted,#5F6B66);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
-.fd-list{display:flex;flex-direction:column;gap:2px;padding-bottom:4px}
-.fd-row{display:flex;align-items:center;gap:13px;padding:10px 6px;border-radius:14px;text-align:left;width:100%;color:var(--ink,#13261C);background:none;border:0;font:inherit;min-height:60px}
-.fd-row:active{background:rgba(14,107,71,.08)}
-.fd-row+.fd-row{box-shadow:0 -1px 0 rgba(14,107,71,.08)}
-.fd-row-ic{width:44px;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;flex:none}
-.fd-row-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.fd-row-t b{font-size:15px;font-weight:700;line-height:1.25}
-.fd-row-t small{font-size:12.5px;color:var(--muted,#5F6B66);line-height:1.3}
-.fd-row>svg{color:var(--muted,#8A968F);flex:none}
-.fd-row-badge{min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:#D93025;color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
-html[data-tema=gelap] .tile-ic.fd-ic,html[data-tema=gelap] .ma-ic.fd-ic.kecil{background:#1C2E25;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);filter:none}
-html[data-tema=gelap] .fd-grid i,html[data-tema=gelap] .fd-row-ic{filter:brightness(.84) saturate(.92)}
-html[data-tema=gelap] .fd-row{color:#E6EFE9}
-html[data-tema=gelap] .fd-row+.fd-row{box-shadow:0 -1px 0 rgba(255,255,255,.06)}
-html[data-tema=gelap] .fd-row:active{background:rgba(255,255,255,.06)}
-html[data-tema=gelap] .fd-row-t small,html[data-tema=gelap] .ma-isi{color:#9DB0A6}
-.ma-isi-btn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:44px;margin:14px 0 4px;border-radius:14px;border:1px dashed rgba(14,107,71,.35);background:transparent;color:var(--g,#0E6B47);font:inherit;font-size:13.5px;font-weight:700}
-html[data-tema=gelap] .ma-isi-btn{border-color:rgba(142,224,188,.35);color:#8EE0BC}
-
 /* v6.29 Geser kembali & tarik lembar */
 .app>.scr.gk-seret{will-change:transform;box-shadow:-14px 0 28px -6px rgba(0,0,0,.18);background:var(--bg,#F4F7F5);position:relative;z-index:2}
 html[data-tema=gelap] .app>.scr.gk-seret{box-shadow:-14px 0 28px -6px rgba(0,0,0,.5);background:var(--bg,#0F1A15)}
@@ -3492,16 +3463,15 @@ html.tr-jalan .app,html.tr-jalan .gk-lapis{pointer-events:none}
 html[data-tema=gelap] .app>.scr.gk-atas,html[data-tema=gelap] .gk-lapis.gk-pergi{box-shadow:-12px 0 28px -8px rgba(0,0,0,.6)}
 html[data-tema=gelap] .gk-lapis,html[data-tema=gelap] .app>.scr.gk-atas,html[data-tema=gelap] .app>.scr.gk-bawah{background:var(--bg,#0F1A15)}
 
-/* v6.29 Folder gaya iPhone: latar transparan digelapkan (tanpa buram), judul besar, kotak menu */
-.fdb{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;touch-action:none;-webkit-tap-highlight-color:transparent}
-.fdb-latar{position:absolute;inset:0;background:rgba(4,22,14,.74);will-change:opacity}
-.fdb-isi{position:relative;width:100%;max-width:520px;padding:0 22px;margin-top:-8vh;transform-origin:50% 50%;will-change:transform}
-.fdb-judul{margin:0 0 24px 4px;color:#fff;font-size:34px;line-height:1.1;font-weight:800;letter-spacing:-.02em;text-shadow:0 2px 14px rgba(0,0,0,.3)}
-.fdb-tiles{gap:22px 8px!important}
-.fdb .tile-lb{color:#fff!important;font-weight:600;text-shadow:0 1px 6px rgba(0,0,0,.5)}
-.fdb .tile:active .tile-ic{transform:scale(.9)}
-html[data-tema=gelap] .fdb-latar{background:rgba(0,0,0,.76)}
 /* salinan layar & layar yang masuk lewat transisi: tanpa animasi muncul (kotak menu tidak berkedip/memudar saat meluncur) */
 .gk-lapis *,.gk-lapis *::before,.gk-lapis *::after{animation:none!important;transition:none!important;content-visibility:visible!important}
 html .scr.gk-masuk .tiles .tile,html .scr.gk-masuk .tile,html .scr.gk-masuk .card{animation:none!important}
 html body .gk-lapis .scr .tiles .tile{animation:none!important}
+
+/* v6.31 Menu Beranda 4×3 + "Lainnya" selalu di kolom paling kanan (pojok kanan bawah) */
+.home-menu .tiles>.tile.home-menu-more{grid-column:-2/-1}
+/* v6.31 Transisi meluncur tanpa kedip: layar yang masuk lewat maju/kembali tidak memakai animasi muncul CSS
+   (pudar layar, kotak menu, kartu) — transisi meluncur sudah cukup. Pindah tab tetap memudar halus. */
+html.gk-on .app>.scr.dir-fwd,html.gk-on .app>.scr.dir-back{animation:none!important}
+html.gk-on .app>.scr.dir-fwd .tiles .tile,html.gk-on .app>.scr.dir-back .tiles .tile,html.gk-on .app>.scr.dir-fwd .card,html.gk-on .app>.scr.dir-back .card,
+html.gk-on .app>.scr.dir-back .sum:after,html.gk-on .app>.scr.dir-fwd>.wrap>*,html.gk-on .app>.scr.dir-back>.wrap>*{animation:none!important}

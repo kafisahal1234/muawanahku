@@ -26,7 +26,9 @@ export const hariIni = () => HARI_ID[parseYmd(today()).getDay()];
 export const STAFF = [...DATA.staff];
 export const ASRAMA = DATA.asrama.map(a => ({ ...a }));
 export const HALAQAH = DATA.halaqah.map(h => ({ ...h }));
+let _verMaster = 0;
 function segarkanMaster() {
+  _verMaster++;
   const ed = S.data.staffEdit || {}, ae = S.data.asramaEdit || {};
   const base = DATA.staff.map(s => (ed[s.id] ? { ...s, ...ed[s.id] } : s));
   const extra = Object.entries(ed).filter(([id]) => !DATA.staff.find(s => s.id === id)).map(([id, v]) => ({ id, ajar: [], roles: [], ...v }));
@@ -71,18 +73,26 @@ function santriEditGabung() {
   const out = {}; Object.entries(rk).forEach(([id, r]) => { const { ts, ...v } = r || {}; out[id] = v; }); Object.assign(out, ed);
   _rk = { src: rk, ed, out }; return out;
 }
-export function santriList() {
-  const ed = santriEditGabung();
+// v6.31 daftar santri disimpan sementara: dulu disusun ulang (gabung, saring, urut nama) SETIAP kali dipanggil —
+// santriById memanggilnya untuk tiap pencarian sehingga layar rekap berat. Kini disusun sekali per perubahan data.
+let _sl = { k: null, list: [], peta: new Map() };
+function daftarSantri() {
+  const ed = santriEditGabung(), k = [ed, DATA.santri, _verMaster];
+  if (_sl.k && k.every((x, i) => x === _sl.k[i])) return _sl;
+  const list = susunSantri(ed); _sl = { k, list, peta: new Map(list.map(s => [s.id, s])) }; return _sl;
+}
+export function santriList() { return daftarSantri().list.slice(); }
+function susunSantri(ed) {
   const isi = o => Object.fromEntries(Object.entries(o || {}).filter(([k, v]) => !(["kelas", "asrama", "halaqah", "nama", "wali"].includes(k) && (v == null || v === ""))));
   const base = DATA.santri.map(s => (ed[s.id] ? { ...s, ...isi(ed[s.id]) } : s));
   const extra = Object.entries(ed).filter(([id]) => !DATA.santri.find(s => s.id === id)).map(([id, v]) => ({ id, awal: { selesai: [], aktif: 30, baris: 0 }, ...v }));
   return base.concat(extra).filter(s => !s.hapus).map(s => (s.halaqah && HALAQAH.some(h => h.id === s.halaqah) ? s : { ...s, halaqah: halaqahAsramaId(s.asrama) })).map(s => (typeof s.nama === "string" ? s : { ...s, nama: String(s.nama || "(tanpa nama)") })).sort((a, b) => a.nama.localeCompare(b.nama));
 }
 function halaqahAsramaId(aid) { const a = ASRAMA.find(x => x.id === aid), h = a && HALAQAH.find(x => x.guru === a.musyrif); return h ? h.id : null; }
-export const santriById = id => santriList().find(s => s.id === id);
-export const santriAsrama = aid => santriList().filter(s => s.asrama === aid);
-export const santriHalaqah = hid => santriList().filter(s => s.halaqah === hid);
-export const santriKelas = k => santriList().filter(s => s.kelas === k);
+export const santriById = id => daftarSantri().peta.get(id);
+export const santriAsrama = aid => daftarSantri().list.filter(s => s.asrama === aid);
+export const santriHalaqah = hid => daftarSantri().list.filter(s => s.halaqah === hid);
+export const santriKelas = k => daftarSantri().list.filter(s => s.kelas === k);
 export const pondokOfSantri = s => (s && (s.kelas === "7" || s.kelas === "8") ? "29" : "21");
 export const initials = n => String(n || "?").replace(/^(M\.?|Muhammad|Muhamad)\s+/i, "").split(/\s+/).slice(0, 2).map(w => w[0]).join("").toUpperCase();
 

@@ -185,9 +185,9 @@ export const TILE = { emerald: ["#22B573", "#0B7A45"], blue: ["#4B8DF0", "#1D58C
 
 // ---------------- komponen ----------------
 export const Logo = ({ s = 44 }) => html`<span class="logo applogo" style=${`width:${s}px;height:${s}px`}><img src=${APP_LOGO} alt="Logo MuawanahQu" /></span>`;
-export function Tile({ icon, label, color = "emerald", badge, onClick }) {
+export function Tile({ icon, label, color = "emerald", badge, onClick, cls }) {
   const w = WARNA[color] || WARNA.emerald;
-  return html`<button class="tile" onClick=${onClick}><span class="tile-ic" style=${`background:${w[2]}`}>${adaIkon(icon) ? html`<${Ikon} n=${icon} warna=${color} s=${34} />` : html`<${Icon} n=${icon} s=${28} c=${w[1]} w=${2.2} />`}${badge ? html`<b class="badge">${badge > 99 ? "99+" : badge}</b>` : null}</span><span class="tile-lb">${label}</span></button>`;
+  return html`<button class=${"tile" + (cls ? " " + cls : "")} onClick=${onClick}><span class="tile-ic" style=${`background:${w[2]}`}>${adaIkon(icon) ? html`<${Ikon} n=${icon} warna=${color} s=${34} />` : html`<${Icon} n=${icon} s=${28} c=${w[1]} w=${2.2} />`}${badge ? html`<b class="badge">${badge > 99 ? "99+" : badge}</b>` : null}</span><span class="tile-lb">${label}</span></button>`;
 }
 // v6.26: tombol "Centang semua" di kepala kartu (Mutaba'ah: Ibadah & Adab; Ceklis Musyrif per kelompok)
 export function CentangSemua({ n, dari, semua, onClick, disabled }) {

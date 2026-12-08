@@ -1,10 +1,8 @@
 import * as RK from "./s_rekap.js";
 import * as RB from "./ringkas_bulan.js";
-import * as KJ from "./kunjungan.js";
 import { TIM_IT } from "./libur.js";
-import { useRef, useState, useEffect, useLayoutEffect } from "preact/hooks";
-import { createPortal } from "preact/compat";
-import { html, nav, useApp, Icon, Kerangka, Tile, Card, TahanKembali, Stat, Row, Pill, Btn, Empty, Field, Seg, Section, Sheet, SearchBox, Logo, Confirm, PassInput, SubHeader, TILE } from "./ui.js";
+import { useRef, useState, useEffect } from "preact/hooks";
+import { html, nav, useApp, Icon, Kerangka, Tile, Card, Stat, Row, Pill, Btn, Empty, Field, Seg, Section, Sheet, SearchBox, Logo, Confirm, PassInput, SubHeader, TILE } from "./ui.js";
 import { fbSiap, fbLupa, pesanAuth } from "./cloud.js";
 import { S, all, get, put, resetAll, toast, ONLINE } from "./store.js";
 import { DATA } from "./data.js";
@@ -133,7 +131,6 @@ export function tilesFor(st) {
   add("quranI", "Al-Qur'an", "teal", () => nav.go("quran"));
   add("doaI", "Dzikir & Doa", "teal", () => nav.go("dzikir"));
   add("jamI", "Jadwal Sholat", "teal", () => nav.go("sholat"));
-  if (hq || (st.ajar || []).length) add("calendar", "Jadwal Mengajar", "blue", () => nav.go("jadwalSaya"));
   if (r.includes("yayasan") && !r.includes("mudir")) {
     add("bookopen", "Tahfidz", "emerald", () => nav.go("yyTahfidz")); add("calendar", "Kurikulum", "orange", () => nav.go("yyKurikulum"));
     add("shield", "Kesantrian", "coral", () => nav.go("yyKesantrian")); add("users", "Ustadz & Guru", "blue", () => nav.go("yySdm"));
@@ -144,13 +141,13 @@ export function tilesFor(st) {
     add("users", "Pantauan Santri", "coral", () => nav.go("pantauan"), luar || null);
     add("bookopen", "Tahfidz", "emerald", () => nav.go("pengelolaan", { ro: true })); add("calendar", "Kurikulum", "orange", () => nav.go("kurikulum", { ro: true }));
     add("shield", "Kesantrian", "coral", () => nav.go("kesantrian", { pondok: pk })); add("award", "Rapor", "gold", () => nav.go("raporList"));
-    add("clipboard", "Ceklis Musyrif", "emerald", () => nav.go("rekapKhidmah", { pondok: pk }));
+    // v6.31: Ceklis Musyrif & Kalender Mudir ada di dalam menu Kesantrian & Kurikulum
   }
   if (r.includes("wadir_tahfidz")) add("award", "Ujian Iqro'", "gold", () => nav.go("ujianIqra"), TSH.siapUjianSemua().length || null);
   if (r.includes("wadir_tahfidz")) { add("sliders", "Pengelolaan Tahfidz", "emerald", () => nav.go("pengelolaan")); add("award", "Rapor", "gold", () => nav.go("raporList")); }
   if (r.includes("wadir_kurikulum")) add("calendar", "Kurikulum", "orange", () => nav.go("kurikulum"));
   if (r.includes("wadir_kesantrian")) add("shield", "Kesantrian", "coral", () => nav.go("kesantrian"), L.izinAktif().filter(i => L.pondokOfSantri(L.santriById(i.santri)) === st.pondok).length || null);
-  if (r.includes("admin")) { add("grid", "Data Master", "slate", () => nav.go("dataMaster")); add("users", "Daftar Akun", "teal", () => nav.go("daftarAkun")); add("image", "Tampilan Beranda", "purple", () => nav.go("berandaAtur")); add("alert", "Laporan Galat", "coral", () => nav.go("laporanGalat")); }
+  if (r.includes("admin")) { add("grid", "Data Master", "slate", () => nav.go("dataMaster")); add("users", "Daftar Akun", "teal", () => nav.go("daftarAkun")); } // v6.31: Tampilan Beranda & Laporan Galat di dalam Data Master
   if (r.includes("guru_tahfidz") && hq) {
     const belum = L.adaHalaqah() && !L.khususManzil() ? L.santriHalaqah(hq.id).filter(s => !L.kunci(s).sudah).length : 0;
     add("bookopen", r.includes("mudir") || r.includes("wadir_tahfidz") ? "Halaqah Saya" : "Tahfidz", "emerald", () => nav.go("tahfidz"), belum || null);
@@ -162,12 +159,12 @@ export function tilesFor(st) {
     add("home", "Asrama Saya", "coral", () => nav.go("asramaSaya"), (sisaCeklis + (!r.includes("wadir_kesantrian") ? L.izinAktif().filter(i => ids.has(i.santri)).length : 0)) || null);
     add("award", "Rapor", "gold", () => nav.go("raporList"));
   }
-  if (r.some(x => ["mudir", "admin", "wadir_kurikulum", "yayasan"].includes(x))) add("cal2", "Kalender", "pink", () => nav.go("kalender"));
+  // v6.31: Kalender Wadir Kurikulum & Mudir ada di dalam menu Kurikulum
+  if (r.some(x => ["admin", "yayasan"].includes(x))) add("cal2", "Kalender", "pink", () => nav.go("kalender"));
   if (r.some(x => x !== "admin")) add("grafik", "Laporan", "indigo", () => nav.go("laporan"), belumDibaca().length || null);
   if (aiAda()) add("obrolan", "Asisten AI", "purple", () => nav.go("asisten"));
   add("users", "Tim", "teal", () => nav.go("tim"));
   add("award", "Data Alumni", "indigo", () => nav.go("alumni"));
-  add("calendar", "Jadwal Kunjungan", "coral", () => nav.go("kunjungan"));
   add("file", "Dokumen Pondok", "slate", () => nav.go("dokumen"));
   if (r.includes("guru_mapel") && (st.ajar || []).length) add("award", "Rapor", "gold", () => nav.go("raporList")); // v5.88: rapor santri kelas yang diajar
   if (r.includes("guru_mapel")) [...new Set(st.ajar.map(([m]) => m))].forEach(m => add("layers", "Mapel " + L.mapelById(m).nama.replace("Pendidikan ", "").replace("Bahasa ", "B. "), MAPEL_COLOR[m], () => nav.go("mapel", { mapel: m })));
@@ -337,145 +334,54 @@ function InfoLibur() {
   if (!baris.length) return null;
   return html`<div class="info-libur">${baris.slice(0, 3).map(([k, l]) => html`<div class="il-row"><span class="il-ic"><${Icon} n="calendar" s=${17} /></span><span class="il-t"><small>${k}${l.pondok ? ` · Pondok ${l.pondok}` : ""} · ${l.nama}</small><b>${teks(l)}</b></span></div>`)}</div>`;
 }
-// ---------- menu Beranda (v5.24): 8 menu pilihan pengguna dengan urutan yang ia atur sendiri (tidak berubah otomatis) ----------
-// Semua menu lain dibuka lewat tombol "Atur" (layar Semua Menu). Disimpan di HP per akun.
-// v6.28 (keputusan pengguna): di HP menu pelengkap dikelompokkan jadi FOLDER (ketuk → lembar berisi menunya).
-// Akun pengisi: menu kerja harian tetap berdiri sendiri. Akun pemantau (Mudir, Yayasan): rekap bidang masuk folder "Rekap".
-// PC tidak memakai folder (semua menu terbuka). Folder berisi < 2 menu tidak dibuat.
-const MENU_UTAMA_MAKS = 8, kunciMenu = () => "mq:menu-utama:" + ((nav.user && nav.user.id) || "akun");
+// ---------- menu Beranda ----------
+// v6.31 (keputusan pengguna, menggantikan folder v6.28): seperti NU Online — 4 kolom × 3 baris = 11 menu + "Lainnya"
+// di pojok kanan bawah (→ Semua Menu, tempat "Atur"). Urutan bawaan: menu kerja dulu, lalu ibadah, lalu menu pondok.
+// Pilihan & urutan menu disimpan di HP per akun. PC menampilkan semua menu (tanpa "Lainnya").
+const MENU_UTAMA_MAKS = 11, kunciMenu = () => "mq:menu-utama:" + ((nav.user && nav.user.id) || "akun");
 const GANTI_NAMA = { Dzikir: "Dzikir & Doa" }; // nama menu lama yang sudah tersimpan di HP → nama baru
-// simpanan: v2 = { v: 2, l: [...] }; larik lama (sebelum folder) dipindah: menu yang kini di folder → folder-nya
-const bacaMenuUtama = () => { try { const v = JSON.parse(localStorage.getItem(kunciMenu()) || "null"); if (v && v.v === 2 && Array.isArray(v.l)) return { l: v.l, lama: false };
-  return Array.isArray(v) ? { l: v.map(l => GANTI_NAMA[l] || l), lama: true } : null; } catch (e) { return null; } };
-const simpanMenuUtama = l => { try { localStorage.setItem(kunciMenu(), JSON.stringify({ v: 2, l })); } catch (e) { } };
+const IBADAH = ["Al-Qur'an", "Dzikir & Doa", "Jadwal Sholat"], PONDOK = ["Tim", "Data Alumni", "Dokumen Pondok"];
+// simpanan folder v6.28 (label folder) → isinya
+const ISI_FOLDER_LAMA = { Rekap: ["Tahfidz", "Kurikulum", "Kesantrian", "Ustadz & Guru"], Ibadah: IBADAH, Pondok: PONDOK, "Jadwal & Agenda": ["Kalender"], Pengaturan: [] };
+// v3 = pilihan pengguna di versi ini (dihormati apa adanya); simpanan lama dipindah lalu sisa tempat diisi menu bawaan
+const bacaMenuUtama = () => { try { const v = JSON.parse(localStorage.getItem(kunciMenu()) || "null"); if (v && v.v === 3 && Array.isArray(v.l)) return { l: v.l, isi: false };
+  const l = v && v.v === 2 && Array.isArray(v.l) ? v.l : Array.isArray(v) ? v : null;
+  return l ? { l: l.flatMap(x => ISI_FOLDER_LAMA[x] || [GANTI_NAMA[x] || x]), isi: true } : null; } catch (e) { return null; } };
+const simpanMenuUtama = l => { try { localStorage.setItem(kunciMenu(), JSON.stringify({ v: 3, l })); } catch (e) { } };
 const TAB_MENU = { "Jadwal Mengajar": "jadwal", Tim: "tim", Kalender: "kalender", "Daftar Akun": "daftarAkun", "Data Master": "dataMaster" };
-export const KET_MENU = { "Al-Qur'an": "Mushaf, murottal, dan tajwid", "Dzikir & Doa": "Wirid, doa harian, dan hadits", "Jadwal Sholat": "Waktu sholat hari ini",
-  Kalender: "Libur dan jadwal khusus", "Jadwal Kunjungan": "Jadwal wali menjenguk santri", "Jadwal Mengajar": "Halaqah dan kelas Anda", Tim: "Daftar ustadz per jabatan",
-  "Data Alumni": "Lulusan pondok", "Dokumen Pondok": "Aturan, SOP, dan surat pondok", Tahfidz: "Evaluasi hafalan dan halaqah", Kurikulum: "KBM, jurnal, dan nilai",
-  Kesantrian: "Mutaba'ah, izin, dan pelanggaran", "Ceklis Musyrif": "Tugas harian wali asrama", "Ustadz & Guru": "Kinerja ustadz", "Tampilan Beranda": "Foto, poster, dan video Beranda",
-  "Laporan Galat": "Kendala aplikasi dari HP" };
-function defFolder(st, semua) {
-  const r = st.roles || [], ada = l => semua.some(t => t.label === l), punyaKal = ada("Kalender"), F = [];
-  if (r.includes("mudir")) F.push(["rekap", "Rekap", "grafik", "indigo", ["Tahfidz", ...(r.includes("wadir_kurikulum") ? [] : ["Kurikulum"]), ...(r.includes("wadir_kesantrian") ? [] : ["Kesantrian"]), "Ceklis Musyrif"]]);
-  else if (r.includes("yayasan")) F.push(["rekap", "Rekap", "grafik", "indigo", ["Tahfidz", "Kurikulum", "Kesantrian", "Ustadz & Guru"]]);
-  if (r.includes("admin")) F.push(["atur", "Pengaturan", "sliders", "slate", ["Tampilan Beranda", "Laporan Galat"]]);
-  F.push(["ibadah", "Ibadah", "quranI", "teal", ["Al-Qur'an", "Dzikir & Doa", "Jadwal Sholat"]]);
-  if (punyaKal) F.push(["agenda", "Jadwal & Agenda", "cal2", "pink", ["Jadwal Mengajar", "Kalender", "Jadwal Kunjungan"]]);
-  F.push(["pondok", "Pondok", "users", "teal", ["Tim", "Data Alumni", "Dokumen Pondok", ...(punyaKal ? [] : ["Jadwal Kunjungan"])]]);
-  return F;
-}
-// menu tingkat atas: menu berdiri sendiri + folder. Folder "Rekap" di tempat menu pertamanya; folder lain di belakang.
-function susunMenu(st, semua) {
-  const byL = new Map(semua.map(t => [t.label, t]));
-  const folders = defFolder(st, semua).map(([id, label, icon, color, isi]) => ({ id, label, icon, color, folder: true, isi: isi.map(l => byL.get(l)).filter(Boolean) })).filter(f => f.isi.length >= 2);
-  folders.forEach(f => { f.badge = f.isi.reduce((a, t) => a + (Number(t.badge) || 0), 0) || null; });
-  const dalam = new Map(); folders.forEach(f => f.isi.forEach(t => { if (!dalam.has(t.label)) dalam.set(t.label, f); }));
-  const atas = [], rekap = folders.find(f => f.id === "rekap");
-  semua.forEach(t => { const f = dalam.get(t.label); if (!f) atas.push(t); else if (f === rekap && !atas.includes(f)) atas.push(f); });
-  folders.forEach(f => { if (!atas.includes(f)) atas.push(f); });
-  return { atas, folders, dalam };
-}
 export function menuBeranda(st) {
-  const diNav = new Set(tabStaf(st).map(x => x[0])), semua = tilesFor(st).filter(t => !diNav.has(TAB_MENU[t.label]));
-  const { atas, folders, dalam } = susunMenu(st, semua), byL = l => atas.find(t => t.label === l) || semua.find(t => t.label === l);
-  const sim = bacaMenuUtama(); let lbl = sim ? sim.l : [];
-  if (sim && sim.lama) lbl = [...new Set(lbl.map(l => (dalam.get(l) || {}).label || l))]; // pilihan lama: menu di folder → folder-nya
-  const pilih = [...new Set(lbl)].map(byL).filter(Boolean);
-  const utama = (pilih.length ? pilih : atas).slice(0, MENU_UTAMA_MAKS);
-  return { semua, atas, folders, utama, lain: atas.filter(t => !utama.includes(t)) };
-}
-// ikon folder: kotak berisi 2×2 ikon kecil menu di dalamnya (seperti folder di layar HP)
-function IkonFolder({ f, s = 58 }) {
-  const mini = Math.round(s * 0.36);
-  return html`<span class="fd-grid" style=${`--fd:${s}px`}>${f.isi.slice(0, 4).map(t => { const w = WARNA[t.color] || WARNA.emerald;
-    return html`<i style=${`background:${w[2]}`}>${adaIkon(t.icon) ? html`<${Ikon} n=${t.icon} warna=${t.color} s=${mini} />` : html`<${Icon} n=${t.icon} s=${Math.round(mini * 0.78)} c=${w[1]} w=${2.4} />`}</i>`; })}</span>`;
-}
-function TileFolder({ f, onClick }) {
-  return html`<button type="button" class="tile tile-folder" aria-haspopup="dialog" aria-label=${`${f.label}, ${f.isi.length} menu`} onClick=${e => { const ic = e.currentTarget.querySelector(".tile-ic"); onClick(ic ? ic.getBoundingClientRect() : null); }}>
-    <span class="tile-ic fd-ic"><${IkonFolder} f=${f} />${f.badge ? html`<b class="badge">${f.badge > 99 ? "99+" : f.badge}</b>` : null}</span><span class="tile-lb">${f.label}</span></button>`;
-}
-// satu kotak menu: folder → buka folder, menu biasa → buka layarnya. onFolder menerima { f, r } (r = letak kotak folder)
-export function TileMenu({ t, onFolder }) {
-  return t.folder ? html`<${TileFolder} f=${t} onClick=${r => onFolder({ f: t, r })} />` : html`<${Tile} icon=${t.icon} label=${t.label} color=${t.color} badge=${t.badge} onClick=${t.go} />`;
-}
-// v6.29 folder gaya iPhone (keputusan pengguna): membesar dari kotaknya di atas Beranda yang tetap terlihat (latar transparan
-// digelapkan, TANPA buram), judul besar + kotak menu. Tutup: ketuk area kosong, tombol kembali HP, Esc, atau tarik ke bawah.
-const KURVA_FOLDER = "cubic-bezier(.2,.9,.25,1)";
-function keKotak(el, r) {
-  const b = el.getBoundingClientRect(); if (!r || !b.width) return null;
-  const s = Math.max(0.08, r.width / b.width);
-  return `translate3d(${(r.left + r.width / 2) - (b.left + b.width / 2)}px,${(r.top + r.height / 2) - (b.top + b.height / 2)}px,0) scale(${s})`;
-}
-export function FolderBuka({ buka, onClose }) {
-  if (!buka) return null;
-  return html`<${FolderIsi} key=${buka.f.id} f=${buka.f} r=${buka.r} onClose=${onClose} />`;
-}
-function FolderIsi({ f, r, onClose }) {
-  const latar = useRef(null), isi = useRef(null), seret = useRef(null), sudah = useRef(false);
-  const gerakOk = () => { try { return !matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return true; } };
-  useLayoutEffect(() => {
-    const el = isi.current, lt = latar.current; if (!el || !gerakOk()) return;
-    const dari = keKotak(el, r);
-    if (dari) el.animate([{ transform: dari, opacity: 0.35 }, { transform: "none", opacity: 1 }], { duration: 400, easing: KURVA_FOLDER });
-    lt.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: "linear" });
-  }, []);
-  const tutup = (lalu, cepat) => {
-    if (sudah.current) return; sudah.current = true; const el = isi.current, lt = latar.current;
-    const habis = () => { onClose(); if (lalu) setTimeout(lalu, 40); };
-    if (!el || !gerakOk()) return habis();
-    const kini = getComputedStyle(el).transform;
-    el.style.transition = "none"; el.style.transform = kini === "none" ? "" : kini;
-    const ke = cepat ? null : keKotak(el, r);
-    const a = el.animate([{ transform: kini === "none" ? "none" : kini, opacity: 1 }, { transform: ke || "scale(.96)", opacity: ke ? 0.2 : 0 }], { duration: cepat ? 140 : 300, easing: "cubic-bezier(.4,.1,.3,1)", fill: "forwards" });
-    lt.animate([{ opacity: getComputedStyle(lt).opacity }, { opacity: 0 }], { duration: cepat ? 140 : 280, easing: "linear", fill: "forwards" });
-    let s = false; const sekali = () => { if (!s) { s = true; habis(); } }; a.finished.then(sekali, sekali); setTimeout(sekali, 420);
-  };
-  useEffect(() => { const esc = e => { if (e.key === "Escape") tutup(); }; addEventListener("keydown", esc); return () => removeEventListener("keydown", esc); }, []);
-  // tarik ke bawah: isi folder ikut jari sambil mengecil, latar memudar; dilepas cukup jauh/cepat = tutup, kurang = kembali
-  const mulai = e => { if (e.touches.length !== 1) return; seret.current = { y: e.touches[0].clientY, x: e.touches[0].clientX, dy: 0, t: performance.now(), v: 0 }; };
-  const gerak = e => { const s = seret.current; if (!s) return; const t = e.touches[0], dy = t.clientY - s.y, dx = t.clientX - s.x, now = performance.now();
-    if (!s.jalan) { if (Math.abs(dy) < 8 && Math.abs(dx) < 8) return; if (Math.abs(dx) > Math.abs(dy)) { seret.current = null; return; } s.jalan = true; }
-    const d = dy > 0 ? dy : -Math.min(36, Math.pow(-dy, 0.72)); s.v = (d - s.dy) / Math.max(1, now - s.t); s.dy = d; s.t = now;
-    const el = isi.current; el.style.transition = "none"; el.style.transform = `translate3d(0,${d}px,0) scale(${Math.max(0.82, 1 - Math.max(0, d) / 1400)})`;
-    latar.current.style.transition = "none"; latar.current.style.opacity = String(Math.max(0.25, 1 - Math.max(0, d) / 420)); if (e.cancelable) e.preventDefault(); };
-  const lepas = () => { const s = seret.current; seret.current = null; if (!s || !s.jalan) return;
-    if (s.dy > 90 || (s.v > 0.5 && s.dy > 24)) return tutup();
-    const el = isi.current; el.style.transition = "transform .36s cubic-bezier(.3,1.3,.5,1)"; el.style.transform = "translate3d(0,0,0)";
-    latar.current.style.transition = "opacity .25s"; latar.current.style.opacity = "1"; };
-  const bukaMenu = t => tutup(() => t.go(), true);
-  return createPortal(html`<div class="fdb" role="dialog" aria-modal="true" aria-label=${f.label} onTouchStart=${mulai} onTouchMove=${gerak} onTouchEnd=${lepas} onTouchCancel=${lepas}
-      onClick=${e => { if (!e.target.closest(".tile")) tutup(); }}>
-    <${TahanKembali} onBack=${() => tutup()} />
-    <i class="fdb-latar" ref=${latar}></i>
-    <div class="fdb-isi" ref=${isi}><h2 class="fdb-judul">${f.label}</h2>
-      <div class="tiles fdb-tiles">${f.isi.map(t => html`<${Tile} icon=${t.icon} label=${t.label} color=${t.color} badge=${t.badge} onClick=${() => bukaMenu(t)} />`)}</div></div></div>`, document.body);
+  const diNav = new Set(tabStaf(st).map(x => x[0])), kel = l => IBADAH.includes(l) ? 1 : PONDOK.includes(l) ? 2 : 0;
+  const semua = tilesFor(st).filter(t => !diNav.has(TAB_MENU[t.label])).map((t, i) => [t, i]).sort((a, b) => kel(a[0].label) - kel(b[0].label) || a[1] - b[1]).map(x => x[0]);
+  const byL = new Map(semua.map(t => [t.label, t])), sim = bacaMenuUtama();
+  const pilih = sim ? [...new Set(sim.l)].map(l => byL.get(l)).filter(Boolean) : [];
+  const utama = (!sim || sim.isi || !pilih.length ? [...pilih, ...semua.filter(t => !pilih.includes(t))] : pilih).slice(0, MENU_UTAMA_MAKS);
+  return { semua, utama, lain: semua.filter(t => !utama.includes(t)) };
 }
 const IkonBaris = ({ t }) => { const w = WARNA[t.color] || WARNA.emerald;
-  return t.folder ? html`<span class="ma-ic fd-ic kecil"><${IkonFolder} f=${t} s=${40} /></span>`
-    : html`<span class="ma-ic" style=${`background:${w[2]}`}>${adaIkon(t.icon) ? html`<${Ikon} n=${t.icon} warna=${t.color} s=${26} />` : html`<${Icon} n=${t.icon} s=${20} c=${w[1]} />`}</span>`; };
+  return html`<span class="ma-ic" style=${`background:${w[2]}`}>${adaIkon(t.icon) ? html`<${Ikon} n=${t.icon} warna=${t.color} s=${26} />` : html`<${Icon} n=${t.icon} s=${20} c=${w[1]} />`}</span>`; };
+const TileLainnya = ({ badge }) => html`<${Tile} icon="lainnya" label="Lainnya" color="emerald" badge=${badge || null} cls="home-menu-more" onClick=${() => nav.go("semuaMenu")} />`;
 export function Beranda() {
   useApp();
-  const st = me(), m = menuBeranda(st), badgeLain = m.lain.reduce((a, t) => a + (Number(t.badge) || 0), 0), [folder, setFolder] = useState(null), pc = layarLebar();
+  const st = me(), m = menuBeranda(st), badgeLain = m.lain.reduce((a, t) => a + (Number(t.badge) || 0), 0), pc = layarLebar();
+  // v6.31: di bawah kartu sholat langsung Menu; kartu lain (tugas, laporan, libur, …) di bawah menu
   return html`<${HomeTop} nama=${st.pendek || st.nama} bell=${(mulaiKotak(), kotakBelum() || newPeng())} foto=${fotoUser(nav.user)} tglDiKartu=${true}>
       <${KartuSholat} /></${HomeTop}>
     <div class="wrap">
+    <${Card} title="Menu" cls="home-menu"><div class="tiles">
+      ${(pc ? m.semua : m.utama).map(t => html`<${Tile} icon=${t.icon} label=${t.label} color=${t.color} badge=${t.badge} onClick=${t.go} />`)}${pc ? null : html`<${TileLainnya} badge=${badgeLain} />`}</div></${Card}>
+    <${KartuTugas} st=${st} />
     <${KartuLaporan} />
-    <${Card} title="Menu" right=${html`<button type="button" class="home-menu-more" onClick=${() => nav.go("semuaMenu")}><${Icon} n="sliders" s=${14} /> Atur${badgeLain && !pc ? html`<b class="hm-badge">${badgeLain}</b>` : null}</button>`}><div class="tiles">
-      ${pc ? m.semua.map(t => html`<${Tile} icon=${t.icon} label=${t.label} color=${t.color} badge=${t.badge} onClick=${t.go} />`) : m.utama.map(t => html`<${TileMenu} t=${t} onFolder=${setFolder} />`)}</div></${Card}>
-    ${/* v6.9: tugas hari ini — di bawah menu (keputusan pengguna) */ html`<${KartuTugas} st=${st} />`}
     <${InfoLibur} />
     <${KartuPasang} /><${AjakNotif} />
-    </div><${FolderBuka} buka=${folder} onClose=${() => setFolder(null)} />`;
+    </div>`;
 }
-// Layar Semua Menu + Atur: pilih 8 menu Beranda dan geser urutannya (seret pegangan ⋮⋮ atau tombol naik/turun).
+// Layar Semua Menu + Atur: pilih 11 menu Beranda dan geser urutannya (seret pegangan ⋮⋮ atau tombol naik/turun).
 export function SemuaMenu({ atur: awal }) {
   useApp();
-  const st = me(), m = menuBeranda(st), [atur, setAtur] = useState(!!awal), [urut, setUrut] = useState(() => m.utama.map(t => t.label)), [folder, setFolder] = useState(null), [lihatIsi, setLihatIsi] = useState(false);
+  const st = me(), m = menuBeranda(st), [atur, setAtur] = useState(!!awal), [urut, setUrut] = useState(() => m.utama.map(t => t.label));
   const [seret, setSeret] = useState(null), daftar = useRef(null);
-  const byL = l => m.atas.find(t => t.label === l) || m.semua.find(t => t.label === l);
-  const lain = m.atas.filter(t => !urut.includes(t.label));
-  // menu di dalam folder juga boleh ditaruh sendiri di Beranda
-  const isiFolder = m.folders.flatMap(f => f.isi.map(t => [f, t])).filter(([, t]) => !urut.includes(t.label));
+  const byL = l => m.semua.find(t => t.label === l);
+  const lain = m.semua.filter(t => !urut.includes(t.label));
   const tambah = l => { if (urut.length >= MENU_UTAMA_MAKS) return toast(`Beranda memuat ${MENU_UTAMA_MAKS} menu. Lepas satu dulu.`, "err"); setUrut([...urut, l]); };
   const lepas = l => setUrut(urut.filter(x => x !== l));
   const geser = (i, d) => { const j = i + d; if (j < 0 || j >= urut.length) return; const n = [...urut]; [n[i], n[j]] = [n[j], n[i]]; setUrut(n); };
@@ -491,29 +397,25 @@ export function SemuaMenu({ atur: awal }) {
     const selesai = () => { setSeret(null); window.removeEventListener("pointermove", gerak); window.removeEventListener("pointerup", selesai); window.removeEventListener("pointercancel", selesai); };
     window.addEventListener("pointermove", gerak); window.addEventListener("pointerup", selesai); window.addEventListener("pointercancel", selesai);
   };
-  const tiles = l => html`<div class="tiles">${l.map(t => html`<${TileMenu} t=${t} onFolder=${setFolder} />`)}</div>`;
+  const tiles = l => html`<div class="tiles">${l.map(t => html`<${Tile} icon=${t.icon} label=${t.label} color=${t.color} badge=${t.badge} onClick=${t.go} />`)}</div>`;
   if (!atur) return html`<${SubHeader} title="Semua Menu" sub="Ketuk menu untuk membuka"
       right=${html`<button type="button" class="menu-atur-btn" onClick=${() => { setUrut(m.utama.map(t => t.label)); setAtur(true); }}><${Icon} n="sliders" s=${15} /> Atur</button>`} />
     <div class="wrap"><${Section} t="Di Beranda" /><div class="card">${tiles(m.utama)}</div>
-      ${m.lain.filter(t => !t.folder).length ? html`<${Section} t="Menu lainnya" /><div class="card">${tiles(m.lain.filter(t => !t.folder))}</div>` : null}
-      ${m.folders.map(f => html`<${Section} t=${f.label} /><div class="card">${tiles(f.isi)}</div>`)}</div>
-    <${FolderBuka} buka=${folder} onClose=${() => setFolder(null)} />`;
+      ${m.lain.length ? html`<${Section} t="Menu lainnya" /><div class="card">${tiles(m.lain)}</div>` : null}</div>`;
   return html`<${SubHeader} title="Atur Menu Beranda" sub=${`${urut.length} dari ${MENU_UTAMA_MAKS} menu · seret untuk mengubah urutan`}
       right=${html`<button type="button" class="menu-atur-btn on" onClick=${simpan}>Simpan</button>`} />
     <div class="wrap">
       <${Section} t="Tampil di Beranda (urutan dari kiri atas)" />
       <div class="ma-list" ref=${daftar}>${urut.map((l, i) => { const t = byL(l); if (!t) return null; const aktif = seret && seret.i === i;
         return html`<div key=${l} class=${"ma-row" + (aktif ? " seret" : "")} style=${aktif ? `transform:translateY(${seret.dy}px)` : ""}>
-          <span class="ma-no">${i + 1}</span><${IkonBaris} t=${t} /><b>${t.label}${t.folder ? html`<small class="ma-isi">${t.isi.map(x => x.label).join(", ")}</small>` : null}</b>
+          <span class="ma-no">${i + 1}</span><${IkonBaris} t=${t} /><b>${t.label}</b>
           <button type="button" class="ma-ib" aria-label=${"Naikkan " + l} disabled=${i === 0} onClick=${() => geser(i, -1)}><${Icon} n="up" s=${18} /></button>
           <button type="button" class="ma-ib" aria-label=${"Turunkan " + l} disabled=${i === urut.length - 1} onClick=${() => geser(i, 1)}><${Icon} n="down" s=${18} /></button>
           <button type="button" class="ma-ib merah" aria-label=${"Lepas " + l + " dari Beranda"} onClick=${() => lepas(l)}><${Icon} n="x" s=${18} /></button>
           <span class="ma-pegang" aria-hidden="true" onPointerDown=${e => mulai(e, i)}>⋮⋮</span></div>`; })}</div>
-      ${lain.length ? html`<${Section} t="Menu lain · ketuk + untuk menambah ke Beranda" /><div class="ma-list">${lain.map(t => html`<div class="ma-row redup"><${IkonBaris} t=${t} /><b>${t.label}${t.folder ? html`<small class="ma-isi">${t.isi.map(x => x.label).join(", ")}</small>` : null}</b>
+      ${lain.length ? html`<${Section} t="Menu lain · ketuk + untuk menambah ke Beranda" /><div class="ma-list">${lain.map(t => html`<div class="ma-row redup"><${IkonBaris} t=${t} /><b>${t.label}</b>
         <button type="button" class="ma-ib hijau" aria-label=${"Tambah " + t.label} onClick=${() => tambah(t.label)}><${Icon} n="plus" s=${20} /></button></div>`)}</div>` : null}
-      ${isiFolder.length && !lihatIsi ? html`<button type="button" class="ma-isi-btn" onClick=${() => setLihatIsi(true)}><${Icon} n="down" s=${16} /> Taruh menu dari dalam folder (${isiFolder.length})</button>` : null}
-      ${isiFolder.length && lihatIsi ? html`<${Section} t="Menu di dalam folder · bisa juga ditaruh sendiri" /><div class="ma-list">${isiFolder.map(([f, t]) => html`<div class="ma-row redup"><${IkonBaris} t=${t} /><b>${t.label}<small class="ma-isi">di folder ${f.label}</small></b>
-        <button type="button" class="ma-ib hijau" aria-label=${"Tambah " + t.label} onClick=${() => tambah(t.label)}><${Icon} n="plus" s=${20} /></button></div>`)}</div>` : null}
+      <p class="small" style="margin:10px 4px 0">Menu ke-12 di Beranda selalu "Lainnya" untuk membuka semua menu.</p>
       <div class="sticky-act"><${Btn} icon="check" onClick=${simpan}>Simpan menu Beranda</${Btn}></div>
     </div>`;
 }
@@ -592,7 +494,7 @@ export function Akun() {
       ${st ? html`<${PrivatKabar} st=${st} pr=${pr} />` : null}
       <div class="group mt8">${item("clipboard", "Log perubahan data", st ? "Koreksi & penghapusan oleh akun ini" : "Perubahan biodata ananda", () => nav.go("logUbah"), "gold")}</div>
       <${Section} t="Tampilan & bahasa" /><div class="group">${item(tema === "gelap" ? "moon" : "sun", "Tema", { terang: "Mode terang", gelap: "Mode gelap", sistem: "Ikuti pengaturan HP" }[tema], () => setPilih("tema"), "indigo")}${item("eye", "Ukuran huruf", (UKURAN.find(x => x[0] === uk) || UKURAN[0])[1], () => setPilih("ukuran"), "green")}${item("globe", "Bahasa", (BAHASA.find(x => x[0] === bahasa()) || BAHASA[0])[1], () => setPilih("bahasa"), "teal")}</div>
-      <${Section} t="Informasi" /><div class="group">${sa ? item("calendar", "Jadwal kunjungan", "Jadwal jenguk ananda", () => nav.go("kunjungan"), "gold") : null}${sa ? item("file", "Dokumen pondok", "Aturan & informasi untuk santri", () => nav.go("dokumen"), "slate") : null}${bisaPasang() ? item("download", "Pasang di layar utama", "Buka seperti aplikasi, layar penuh", () => pasang(), "green") : null}${item("sparkle", "Yang baru di aplikasi", "Ringkasan setiap pembaruan", () => nav.go("yangBaru"), "green")}${item("bookopen", "Bantuan", null, () => nav.go("bantuan"), "teal")}${item("shield", "Kebijakan Privasi", null, () => nav.go("privasi"), "purple")}${item("settings", "Tentang aplikasi", VERSI, () => nav.go("tentang"), "slate")}</div>
+      <${Section} t="Informasi" /><div class="group">${sa ? item("file", "Dokumen pondok", "Aturan & informasi untuk santri", () => nav.go("dokumen"), "slate") : null}${bisaPasang() ? item("download", "Pasang di layar utama", "Buka seperti aplikasi, layar penuh", () => pasang(), "green") : null}${item("sparkle", "Yang baru di aplikasi", "Ringkasan setiap pembaruan", () => nav.go("yangBaru"), "green")}${item("bookopen", "Bantuan", null, () => nav.go("bantuan"), "teal")}${item("shield", "Kebijakan Privasi", null, () => nav.go("privasi"), "purple")}${item("settings", "Tentang aplikasi", VERSI, () => nav.go("tentang"), "slate")}</div>
       <div class="group mt12"><button class="menu-row out" onClick=${() => setAsk(true)}><span class="mr-ic red"><${Icon} n="logout" s=${20} /></span><span class="mr-t">Keluar</span></button></div>
       <p class="fab-note">Muawanah<b style="color:#E2A93B">Qu</b> ${VERSI} · Pondok Tahfidz Modern Kampung Qur'an Al Muawanah</p>
     <${Sheet} open=${!!pilih} title=${pilih === "tema" ? "Tema" : pilih === "ukuran" ? "Ukuran huruf" : "Bahasa"} onClose=${() => setPilih(null)}>
@@ -686,7 +588,6 @@ export function WaliBeranda() {
     <div class="wrap wl-wrap">
       <div class="pintas" role="group" aria-label="Pintasan">${PINTAS_WALI().map(([ic, lb, w, go]) => html`<button type="button" class="pintas-b" onClick=${go}><span class="pintas-ic" style=${`background:${WARNA[w][2]}`}><${Ikon} n=${ic} warna=${w} s=${30} /></span><span>${lb}</span></button>`)}</div>
       <${InfoLibur} />
-      <${KJ.KartuKunjungan} s=${s} />
       <${RB.KartuRingkasWali} s=${s} />
       ${S.ready ? html`<${WL.AnandaHariIni} s=${s} />` : html`<div class="card"><${Kerangka} n=${3} /></div>`}
       <${TD.MomenAnanda} s=${s} />

@@ -1,4 +1,4 @@
-# v6.28–6.29 Gestur & transisi: folder gaya iPhone, lembar ditarik (kecepatan jari), tombol kembali HP menutup popup dulu,
+# v6.28–6.31 Gestur & transisi: menu 4×3 + Lainnya, lembar ditarik (kecepatan jari), tombol kembali HP menutup popup dulu,
 # geser dari tepi kiri memperlihatkan layar sebelumnya, layar baru meluncur, posisi gulir kembali seperti semula.
 import asyncio, sys, os
 sys.path.insert(0, os.path.dirname(__file__))
@@ -22,31 +22,17 @@ async def main():
         c = await b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, has_touch=True, is_mobile=True, reduced_motion="no-preference")
         pg = await c.new_page(); pg.on("pageerror", lambda e: errs.append(str(e))); cdp = await c.new_cdp_session(pg)
         await pg.goto(URL_DIST); await pg.wait_for_timeout(600); await masuk(pg, "syamsul")
-        folder = lambda: pg.locator(".fdb").count()
         lembar = lambda: pg.locator(".sheet-bg").count()
         di_beranda = lambda: pg.locator(".home-menu-more").count()
-        # 1. folder gaya iPhone: membesar dari kotaknya, latar transparan
-        await pg.locator(".tiles .tile-folder").first.click(); await pg.wait_for_timeout(150)
-        await pg.screenshot(path=str(D / "folder_buka_tengah.png"))
-        await pg.wait_for_timeout(400); await pg.screenshot(path=str(D / "folder.png"))
-        cek("folder terbuka", await folder() == 1)
-        await pg.go_back(); await pg.wait_for_timeout(500)
-        cek("kembali HP: folder tertutup, tetap di Beranda", await folder() == 0 and await di_beranda() == 1)
-        await pg.locator(".tiles .tile-folder").first.click(); await pg.wait_for_timeout(500)
-        await pg.mouse.click(195, 790); await pg.wait_for_timeout(500)
-        cek("ketuk area kosong: folder tertutup", await folder() == 0)
-        await pg.locator(".tiles .tile-folder").first.click(); await pg.wait_for_timeout(500)
-        await geser(cdp, 195, 700, 195, 740, n=8, jeda=40); await pg.wait_for_timeout(500)
-        cek("tarik sedikit: folder tetap", await folder() == 1)
-        await geser(cdp, 195, 600, 195, 820, n=10, jeda=16); await pg.wait_for_timeout(500)
-        cek("tarik ke bawah: folder tertutup", await folder() == 0)
-        await pg.wait_for_timeout(300)
-        cek("riwayat rapi: entri folder sudah dilepas", not await pg.evaluate("!!(history.state && history.state.mkPopup)"))
-        # 2. buka menu dari folder → layar baru meluncur masuk (layar lama di belakang)
+        # 1. (v6.31) menu Beranda 4×3 tanpa folder, "Lainnya" di pojok kanan bawah
+        lb = await pg.evaluate("[...document.querySelectorAll('.home-menu .tiles > .tile')].map(t=>t.textContent.trim())")
+        cek("menu Beranda 12 kotak, terakhir Lainnya", len(lb) == 12 and lb[-1] == "Lainnya" and await pg.locator(".tile-folder").count() == 0)
+        kol = await pg.evaluate("(()=>{const t=document.querySelector('.home-menu .home-menu-more'),g=t.parentElement.getBoundingClientRect(),r=t.getBoundingClientRect();return [Math.round(g.right-r.right),Math.round(r.top-g.top)]})()")
+        cek("Lainnya di kolom paling kanan, baris ketiga", kol[0] < 40 and kol[1] > 150)
+        # 2. buka menu → layar baru meluncur masuk (layar lama di belakang)
         await pg.evaluate("window.scrollTo(0, 260)"); await pg.wait_for_timeout(200)
         y0 = await pg.evaluate("Math.round(document.scrollingElement.scrollTop)")
-        await pg.evaluate("document.querySelector('.tiles .tile-folder').click()"); await pg.wait_for_timeout(500)  # tanpa menggulir halaman
-        await pg.locator(".fdb .tile").first.click(); await pg.wait_for_timeout(260)
+        await pg.evaluate("document.querySelector('.home-menu .tiles .tile').click()"); await pg.wait_for_timeout(260)  # tanpa menggulir halaman
         cek("layar baru meluncur (layar lama di belakang)", await pg.locator(".gk-lapis").count() == 1)
         await pg.screenshot(path=str(D / "maju_tengah.png")); await pg.wait_for_timeout(600)
         cek("layar baru terbuka, lapisan dibersihkan", await di_beranda() == 0 and await pg.locator(".gk-lapis").count() == 0)

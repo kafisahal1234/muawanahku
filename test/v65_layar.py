@@ -1,4 +1,4 @@
-# Uji v6.5: ringkasan bulanan wali (kartu + layar + kirim musyrif), jadwal kunjungan, dokumen pondok (wali hanya "semua").
+# Uji v6.5: ringkasan bulanan wali (kartu + layar + kirim musyrif), dokumen pondok (wali hanya "semua"). (Jadwal kunjungan dihapus v6.31)
 # Data fiktif → test/out/v65/   (perlu server http dist :8765)
 import asyncio, sys; sys.path.insert(0, "test")
 from playwright.async_api import async_playwright
@@ -30,11 +30,6 @@ async def main():
             await pg.goto(URL); await pg.wait_for_function("(JSON.parse(localStorage.getItem('muawanahku_demo_v1')||'{}').santriEdit)", timeout=20000)
             await pg.evaluate(SEED_KEGIATAN); await pg.evaluate(SIAP); await pg.evaluate(f"localStorage.setItem('mk_tema','{tema}')")
             # musyrif / Wadir Kesantrian
-            await masuk(pg, "yudistira"); await menu(pg, "Jadwal Kunjungan"); await pg.screenshot(path=str(O / f"{tema}_1_kunjungan_staf.png"))
-            await pg.locator("button:has-text('Tambah jadwal kunjungan')").click(); await pg.wait_for_timeout(400)
-            await pg.evaluate("()=>{const i=document.querySelector('.sheet input[type=date]');const t=new Date(Date.now()+10*864e5).toISOString().slice(0,10);const s=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set;s.call(i,t);i.dispatchEvent(new Event('input',{bubbles:true}))}")
-            await pg.screenshot(path=str(O / f"{tema}_2_kunjungan_form.png")); await pg.locator(".sheet button:has-text('Simpan')").click(); await pg.wait_for_timeout(600)
-            print(tema, "jadwal kunjungan:", await pg.locator(".kj-row").count(), "(harus 2)")
             await pg.goto(URL); await pg.wait_for_timeout(2500)
             await masuk(pg, "yudistira"); await menu(pg, "Asrama Saya"); await pg.evaluate("[...document.querySelectorAll('.tile')].find(x=>x.textContent.includes('Ringkasan ke Wali')).click()"); await pg.wait_for_timeout(800)
             await pg.screenshot(path=str(O / f"{tema}_3_kirim_ringkas.png")); print(tema, "baris kirim ringkasan:", await pg.locator(".rb-row").count())
@@ -45,14 +40,12 @@ async def main():
             await pg.go_back(); await pg.wait_for_timeout(300); await pg.locator("button:has-text('Tambah dokumen')").click(); await pg.wait_for_timeout(400); await pg.screenshot(path=str(O / f"{tema}_6_dokumen_form.png"))
             # wali
             await masuk(pg, "wali"); await pg.wait_for_timeout(1000); await pg.screenshot(path=str(O / f"{tema}_7_wali_beranda.png"), full_page=True)
-            print(tema, "wali kartu kunjungan:", await pg.locator(".kj-kartu").count(), "| kartu ringkasan:", await pg.locator(".rb-kartu").count())
+            print(tema, "kartu ringkasan:", await pg.locator(".rb-kartu").count())
             if await pg.locator(".rb-kartu").count():
                 await pg.locator(".rb-kartu").click(); await pg.wait_for_timeout(800); await pg.screenshot(path=str(O / f"{tema}_8_wali_ringkas.png"), full_page=True); await pg.go_back(); await pg.wait_for_timeout(400)
             await pg.evaluate("[...document.querySelectorAll('.bnav button')].pop().click()"); await pg.wait_for_timeout(600)
             await pg.locator(".menu-row:has-text('Dokumen pondok')").click(); await pg.wait_for_timeout(600); await pg.screenshot(path=str(O / f"{tema}_9_wali_dokumen.png"))
             print(tema, "dokumen wali:", await pg.locator(".dk-row").count(), "(harus 1)")
-            await pg.go_back(); await pg.wait_for_timeout(400); await pg.locator(".menu-row:has-text('Jadwal kunjungan')").click(); await pg.wait_for_timeout(600); await pg.screenshot(path=str(O / f"{tema}_10_wali_kunjungan.png"))
-            print(tema, "tombol tambah untuk wali:", await pg.locator("button:has-text('Tambah jadwal')").count(), "(harus 0)")
             ov = await pg.evaluate("document.documentElement.scrollWidth - innerWidth"); print(tema, "meluber:", ov)
             await ctx.close()
         await b.close(); print("ERR", err)
