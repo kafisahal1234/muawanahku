@@ -40,7 +40,7 @@ export const BANTUAN_LAYAR = {
   suratIzin: ["Surat izin", ["Isi jenis izin, tanggal keluar & kembali, dan penjemput.", "Surat bisa diunduh PDF; wali santri mendapat pemberitahuan."]],
   catatKembali: ["Catat kembali", ["Ketuk santri yang sudah kembali ke pondok.", "Lewat dari batas waktu = tercatat terlambat."]],
   jadwalSaya: ["Jadwal mengajar", ["Jadwal halaqah dan mapel Anda per hari.", "Jadwal yang diliburkan di Kalender tidak dihitung."]],
-  tandaTangan: ["Tanda tangan", ["Tulis tanda tangan di layar atau unggah foto dari kertas.", "Dipakai otomatis di rapor dan surat."]],
+  tandaTangan: ["Tanda tangan", ["Tulis tanda tangan di layar atau unggah foto dari kertas.", "Tinta selalu hitam, termasuk dari foto berwarna.", "Dipakai otomatis di rapor dan surat."]],
   pengumuman: ["Pengumuman", ["Pengumuman tampil di Kabar dan dikirim ke HP semua akun.", "Tulis singkat dan jelas."]],
   santriAdmin: ["Data santri", ["Admin mengisi data utama: nama, panggilan, NIS, tanggal lahir, No. WA wali, kelas/asrama/halaqah.", "Kode akses wali = panggilan + tanggal lahir (DDMMYY) + 3 angka acak, dibuat otomatis.", "Biodata lain diisi wali asrama atau wali santri."]],
   impor: ["Impor santri", ["Tempel tabel dari Excel/Google Sheets; kolom dikenali otomatis.", "Periksa pratinjau sebelum menyimpan."]],

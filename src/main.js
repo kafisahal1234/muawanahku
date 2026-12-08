@@ -63,6 +63,7 @@ import { APP_LOGO } from "./logo_app.js";
 import { FotoAv, fotoUser, LEBAR_MQ } from "./common.js";
 import { Ikon, adaIkon, WARNA } from "./ikon.js";
 import { aiAda, panaskanAI } from "./ai.js";
+let _ttdVer = -1;
 let _aiPanas = false;
 import { LOGO as LOGO2 } from "./data.js";
 import { all } from "./store.js";
@@ -239,6 +240,7 @@ function App() {
   const sp = nav.splash ? html`<${Splash} />` : null;
   if (hilang || tungguAnanda) return html`<div class="app nonav">${sp}<div class="mq-muat"></div></div>`;
   const wali = u.kind === "wali", top = nav.top;
+  if (S.ready && nav.user && nav.user.kind === "staff" && _ttdVer !== S.ver) { _ttdVer = S.ver; setTimeout(() => { try { L.panaskanTtd(); TT.migrasiTtd(); } catch (e) { } }, 1500); } // v6.25: tanda tangan selalu hitam
   if (!_aiPanas && S.ready && S.cloud) { _aiPanas = true; setTimeout(() => { try { if (aiAda()) panaskanAI(); } catch (e) { } }, 5000); } // v6.4: SDK AI disiapkan saat HP luang
   const tabOk = wali || tabStaf(L.staffAman(u.id)).some(x => x[0] === nav.tab);
   const Screen = top ? SCREENS[top.screen] : (wali ? WALI_TABS : STAFF_TABS)[tabOk ? nav.tab : "home"];
