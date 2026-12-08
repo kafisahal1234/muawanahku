@@ -62,7 +62,7 @@ export function tahfidzSantri(s, rg, jenis, ctx = {}) {
   const th = (ctx.tahsin || indeksTahsin()).get(s.id) || new Set();
   let hadir = 0, tanpaZ = 0, tanpaM = 0, tanpaT = 0, ulang = 0; const tglTanpaZ = [];
   hari.forEach(t => {
-    const st = L.sesiHari(t, ps).map(se => { const d = get("absenHalaqah", L.halaqahKey(s.halaqah, t, se)); return d && d.status ? d.status[s.id] : null; });
+    const st = L.sesiHari(t, ps).map(se => L.statusHalaqah(s, t, se));
     const o = perHari.get(t), adaSetor = o && (o.z || o.m);
     if (!st.includes("H") && !adaSetor) return; // tidak hadir / izin / belum diabsen tanpa setoran
     hadir++; if (o) ulang += o.ulang;

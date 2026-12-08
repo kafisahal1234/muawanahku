@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v6.27", tgl: "8 Desember 2026", penting: false,
+    staf: ["Santri yang dipindah kelas, halaqah, atau asrama oleh Admin: kehadiran, nilai mapel, mutaba'ah, dan hafalannya ikut pindah dan tetap terhitung di rapor."],
+    wali: [] },
   { v: "v6.26", tgl: "8 Desember 2026", penting: true,
     staf: ["Mutaba'ah & Ceklis Musyrif: tombol \"Centang semua\" di kepala tiap bagian (Ibadah, Adab, dan tiap kelompok ceklis). Ketuk lagi untuk menghapus centang."],
     wali: [] },
