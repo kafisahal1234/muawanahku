@@ -1,4 +1,5 @@
 import { pasangGeserKembali } from "./geser_kembali.js";
+import { pasangGeserTab, aturDaftarTab } from "./geser_tab.js";
 import * as RB from "./ringkas_bulan.js";
 import * as DK from "./dokumen.js";
 import { render, Component } from "preact";
@@ -97,6 +98,7 @@ function BottomNav({ wali }) {
   // 5 tab; tab tengah tampil sebagai tombol bulat menonjol (pola aplikasi dompet/santri)
   const items = wali ? [["home", "Beranda", "home"], ["hafalan", "Hafalan", "bookopen"], ["kabarTab", "Kabar", "kabar"], ["ananda", "Ananda", "heart"], ["akun", "Akun", "user"]]
     : tabStaf(L.staffAman(nav.user.id));
+  aturDaftarTab(items.map(x => x[0])); // v6.34 urutan tab untuk geser kiri/kanan
   // v5.88 (keputusan pengguna): gaya WhatsApp — kapsul melayang tembus pandang, semua tab rata (tab tengah tidak menonjol),
   // tab aktif = kapsul lembut; tanpa animasi saat berpindah agar tidak berkedip & tidak bergeser. Kelas fab-tab/fab tetap (dipakai uji).
   // v5.92 sorotan tab langsung berpindah saat jari menyentuh (sebelum layar baru selesai digambar) → terasa ringan
@@ -292,7 +294,7 @@ try {
     const jalan = () => ["vendor/pdfkit.js", "vendor/docxkit.js", ...quran].forEach((u, i) => setTimeout(() => fetch(u).catch(() => {}), i * 1500));
     (window.requestIdleCallback || (f => setTimeout(f, 0)))(jalan); }, 25000);
 } catch (e) { }
-terapkanTema(); terapkanUkuran(); terapkanBahasa(); try { pasangTarik(); } catch (e) { } try { pasangGeserKembali(); } catch (e) { } try { pasangZoom(); } catch (e) { } try { pasangHitung(); } catch (e) { }
+terapkanTema(); terapkanUkuran(); terapkanBahasa(); try { pasangTarik(); } catch (e) { } try { pasangGeserKembali(); } catch (e) { } try { pasangGeserTab(); } catch (e) { } try { pasangZoom(); } catch (e) { } try { pasangHitung(); } catch (e) { }
 // v5.88: pindah otomatis tampilan HP ⇄ PC saat ukuran jendela/perangkat berubah (menu Beranda & panel samping ikut)
 try { const mq = matchMedia(LEBAR_MQ), ubah = () => segarkanTampilan(); mq.addEventListener ? mq.addEventListener("change", ubah) : mq.addListener(ubah); } catch (e) { }
 render(html`<${App} />`, document.getElementById("root"));

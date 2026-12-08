@@ -41,6 +41,7 @@ async def main():
         await pg.locator(".demo-acc").nth(2).click(); await pg.wait_for_timeout(4000)
         await pg.locator(".fab-tab").click(); await pg.wait_for_timeout(600)
         # pakai posting pengumuman uji (urutan posting bisa bergeser: mis. pengingat Al-Kahfi pada hari Jumat)
+        await pg.wait_for_selector(".ig-post[data-id^='peng-']", timeout=20000)  # data wali bisa termuat lebih lambat (jam tiruan)
         pid = await pg.locator(".ig-post[data-id^='peng-']").first.get_attribute("data-id")
         await pg.locator(f".ig-post[data-id='{pid}']").locator(".ig-ib[aria-label^=Komentar]").click(); await pg.wait_for_timeout(400)
         await pg.locator(".ig-ks-in input").fill("MasyaAllah, semoga istiqomah"); await pg.locator(".ig-ks-kirim").click(); await pg.wait_for_timeout(400)

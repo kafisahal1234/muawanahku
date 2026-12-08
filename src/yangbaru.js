@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v6.34", tgl: "8 Desember 2026", penting: true,
+    staf: ["Geser ke kiri atau ke kanan di layar utama untuk pindah tab bawah (Beranda, Cari, Kabar, …), seperti Instagram.", "Perbaikan: setelah geser kembali, layar tidak lagi tertinggal bertumpuk/meredup (tampak seperti 3 layar)."],
+    wali: ["Geser ke kiri atau ke kanan di layar utama untuk pindah tab bawah (Beranda, Hafalan, Kabar, Ananda, Akun).", "Perbaikan: setelah geser kembali, layar tidak lagi tertinggal bertumpuk/meredup."] },
   { v: "v6.33", tgl: "8 Desember 2026", penting: true,
     staf: ["Fitur pesan (chat) di Kabar dihapus, termasuk balasan pesan dari story. Kabar tetap bisa diberi Barakallah dan komentar, dan story tetap bisa diberi ❤."],
     wali: ["Fitur pesan (chat) di Kabar dihapus. Untuk menghubungi ustadz, gunakan Akun → Hubungi ustadz."] },
