@@ -20,7 +20,7 @@ let status = "", dengar = new Set(), sedangCek = false, terakhir = 0;
 const set = s => { status = s; dengar.forEach(f => f(s)); };
 
 // layar isian: jangan dimuat ulang saat guru sedang di tengah mengisi (absen, setoran, nilai, mutaba'ah, dll.)
-const LAYAR_ISIAN = /^(absen|ziyadah|murojaah|tasmi|manzil|nilai|mutabaah|khidmah|jurnal|formBap|suratIzin|izin|biodata|story|album|pesanObrolan|tahsin|editSantri|formAkun|berandaAtur|kalender)/i;
+const LAYAR_ISIAN = /^(absen|ziyadah|murojaah|tasmi|manzil|nilai|mutabaah|khidmah|jurnal|formBap|suratIzin|izin|biodata|story|album|tahsin|editSantri|formAkun|berandaAtur|kalender)/i;
 export function aman() {
   // v6.17: murottal sedang diputar/dijeda (termasuk saat HP terkunci) → JANGAN dimuat ulang (dulu pemutar mati & layar kunci "Tidak Diputar")
   try { if (murottalAktif()) return false; } catch (e) { }

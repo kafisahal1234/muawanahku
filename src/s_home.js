@@ -469,14 +469,14 @@ export function RiwayatSaya() {
     ${sel ? html`<${KoreksiSheet} item=${sel} onClose=${() => setSel(null)} />` : null}`;
 }
 
-// v5.87: ustadz bisa menyembunyikan akunnya dari wali, khusus di menu Kabar (pesan, profil, story)
+// v5.87: ustadz bisa menyembunyikan akunnya dari wali, khusus di menu Kabar (profil, story)
 function PrivatKabar({ st, pr }) {
   const on = !!(pr && pr.privatKabar), [sibuk, setSibuk] = useState(false);
   const ubah = async e => { const v = e.target.checked; setSibuk(true);
     if (await put("profil", st.id, { ...(pr || {}), privatKabar: v })) toast(v ? "Akun Anda disembunyikan dari wali di Kabar" : "Akun Anda tampil lagi untuk wali di Kabar"); setSibuk(false); };
   return html`<${Section} t="Kabar" /><div class="group pk-grup"><label class="nt-row pk-row">
     <span class=${"mr-ic " + (on ? "slate" : "green")}><${Icon} n=${on ? "lock" : "eye"} s=${20} /></span>
-    <span><b>Sembunyikan dari wali</b><small>${on ? "Wali tidak melihat akun dan story Anda di Kabar, dan tidak bisa mengirim pesan ke Anda." : "Wali bisa melihat akun Anda di Kabar dan mengirim pesan ke Anda."}</small></span>
+    <span><b>Sembunyikan dari wali</b><small>${on ? "Wali tidak melihat jabatan dan story Anda di Kabar." : "Wali bisa melihat jabatan dan story Anda di Kabar."}</small></span>
     <input type="checkbox" class="sw" checked=${on} disabled=${sibuk} onChange=${ubah} aria-label="Sembunyikan akun dari wali di Kabar" /></label></div>`;
 }
 export function Akun() {

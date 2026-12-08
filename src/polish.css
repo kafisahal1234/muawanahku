@@ -3482,3 +3482,5 @@ html.gk-on .app>.scr.dir-back .sum:after,html.gk-on .app>.scr.dir-fwd>.wrap>*,ht
   .ht-pin{padding-bottom:6px}
 }
 @media ((max-width:1023px),(hover:none),(pointer:coarse)) and (max-height:720px){.ht-pin .ht.ht-geser.ht-setengah{padding-bottom:206px!important}}
+/* v6.33 fitur pesan dihapus: story orang lain hanya tombol ❤ di kanan bawah */
+.sv-f.sv-f-suka{justify-content:flex-end}

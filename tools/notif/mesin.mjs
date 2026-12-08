@@ -97,7 +97,7 @@ export async function putaran({ db, fcm, I, now = new Date(), log = console.log,
   try { cols.izinAju = { ...(await ambil("izinAju", r => r.where("ts", ">=", sejak))), ...(await ambil("izinAju", r => r.where("putusan.ts", ">=", sejak))) }; } catch (e) { log("Lewati izinAju:", e.code || e.message); cols.izinAju = {}; }
   cols.izinGuru = { ...cols.izinGuru, ...(await ambil("izinGuru", r => r.where("ts", ">=", sejak))) };
   cols.setoran = await ambil("setoran", r => r.where("ts", ">=", sejak));
-  try { cols.dm = await ambil("dm", r => r.where("ts", ">=", sejak)); } catch (e) { log("Lewati pesan (dm):", e.code || e.message); cols.dm = {}; }
+  cols.dm = {}; // v6.33: fitur pesan dihapus — mk_dm tidak dibaca lagi (pesan lama tetap dibersihkan setelah 60 hari)
   // v5.63 Kabar Pondok: album, story, komentar, ❤ komentar, Barakallah baru (+ dokumen rujukannya: komentar induk, setoran kabar)
   // galat tetap dicatat di log agar notifikasi yang terlewat bisa ditelusuri (indeks belum dibuat, izin, dll.)
   const coba = async (c, q) => { try { return await ambil(c, q); } catch (e) { log("Lewati " + c + ":", e.code || e.message); return {}; } };

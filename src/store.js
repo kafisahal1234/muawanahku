@@ -26,7 +26,7 @@ let tKerangka = 0;
 function simpanKerangka() { clearTimeout(tKerangka); tKerangka = setTimeout(() => { try { const d = {}; KOL_KERANGKA.forEach(c => { d[c] = S.data[c] || {}; }); localStorage.setItem(KERANGKA, JSON.stringify(d)); } catch (e) { } }, 1500); }
 export function hapusKerangka() { try { localStorage.removeItem(KERANGKA); } catch (e) { } }
 function muatKerangka() { try { if (!localStorage.getItem("mk_user")) return; const d = JSON.parse(localStorage.getItem(KERANGKA) || "null"); if (d) KOL_KERANGKA.forEach(c => { if (d[c]) S.data[c] = d[c]; }); } catch (e) { } }
-const TANPA_CACHE = ["story", "dm"]; // "dm": isi pesan pribadi tidak disimpan di memori HP saat memakai database bersama // foto story besar & hanya 24 jam: tidak disimpan di memori lokal saat memakai database bersama
+const TANPA_CACHE = ["story"]; // foto story besar & hanya 24 jam: tidak disimpan di memori lokal saat memakai database bersama
 function saveLocal() { const tulis = buang => { const d = { ...S.data }; if (buang) TANPA_CACHE.forEach(c => delete d[c]); localStorage.setItem(LSKEY, JSON.stringify(d)); };
   try { tulis(!!S.cloud); } catch (e) { try { tulis(true); } catch (e2) { } } }
 
@@ -133,17 +133,7 @@ export function mintaLama(dari) {
   })();
   return lamaJanji;
 }
-// Pesan (DM): kueri tersaring per akun (rules hanya mengizinkan pesan yang memuat akun ini di `anggota`)
-let pesanUnsub = null, pesanUntuk = "";
-export function dengarPesan(p) {
-  if (!S.data.dm) S.data.dm = {};
-  if (S.mode !== "db" || !db || !p) return;
-  const kol = db.collection("mk_dm"); if (S.cloud && typeof kol.where !== "function") return;
-  if (pesanUntuk === p && pesanUnsub) return;
-  try { pesanUnsub && pesanUnsub(); } catch (e) { } pesanUntuk = p; S.data.dm = {};
-  pesanUnsub = (S.cloud ? kol.where("anggota", "array-contains", p) : kol).onSnapshot(snap => { const o = {}; snap.docs.forEach(d => { o[d.id] = d.data(); }); S.data.dm = o; emit(); },
-    err => { console.warn("Pesan belum bisa dibaca:", err && (err.code || err.message)); S.data.dm = {}; pesanUnsub = null; pesanUntuk = ""; emit(); });
-}
+// v6.33: fitur pesan (DM) di Kabar dihapus — mk_dm tidak dibaca lagi (pesan lama dihapus server setelah 60 hari)
 // v5.48 pengajuan izin milik ananda (wali): kueri tersaring santri — rules menolak kueri tanpa saringan
 let ajuUnsub = null, ajuUntuk = "";
 export function dengarAju(sid) {
