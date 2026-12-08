@@ -7422,5 +7422,7 @@ export const KAMUS2 = {
 "Jatah hari ini habis": ["Today's limit reached", "انتهى رصيد اليوم"],
 "Jatah hari ini habis · besok bisa bertanya lagi": ["Today's limit reached · ask again tomorrow", "انتهى رصيد اليوم · يمكنك السؤال غدًا"],
 "Asisten AI khusus akun ustadz. Untuk pertanyaan tentang ananda, silakan hubungi wali asrama lewat menu Akun → Hubungi ustadz.": ["The AI Assistant is for teacher accounts only. For questions about your child, please contact the dorm guardian via Account → Contact teachers.", "المساعد الذكي خاص بحسابات الأساتذة. للاستفسار عن ابنكم تواصلوا مع مشرف السكن من الحساب ← التواصل مع الأساتذة."],
-"Tinta selalu hitam, termasuk dari foto berwarna.": ["Ink is always black, even from colored photos.", "الحبر أسود دائمًا حتى من الصور الملونة."]
+"Tinta selalu hitam, termasuk dari foto berwarna.": ["Ink is always black, even from colored photos.", "الحبر أسود دائمًا حتى من الصور الملونة."],
+"Centang semua": ["Check all", "تحديد الكل"],
+"Hapus centang": ["Uncheck all", "إلغاء التحديد"]
 };

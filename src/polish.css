@@ -3435,3 +3435,10 @@ html[data-tema=gelap] .chat-hero .ai-jatah.habis{background:rgba(242,162,122,.14
   .sticky-act{margin-left:-12px;margin-right:-12px;padding-left:12px;padding-right:12px}
   .hc.hc-setengah{margin-left:12px!important;margin-right:12px!important}
 }
+/* v6.26 Centang semua di kepala kartu (Mutaba'ah, Ceklis Musyrif) */
+.cs-wrap{display:inline-flex;align-items:center;gap:8px;flex-shrink:0}
+.cs-btn{min-height:34px;padding:0 12px;border-radius:999px;border:1.5px solid var(--g,#0E6B47);background:transparent;color:var(--g,#0E6B47);font:inherit;font-size:12.5px;font-weight:700;white-space:nowrap;cursor:pointer}
+.cs-btn.on{background:var(--g,#0E6B47);color:#fff}
+.cs-btn:active{transform:scale(.96)}
+html[data-tema=gelap] .cs-btn{border-color:#5FC79A;color:#8EE0BC}
+html[data-tema=gelap] .cs-btn.on{background:#2E8F66;border-color:#2E8F66;color:#fff}

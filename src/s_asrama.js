@@ -1,5 +1,5 @@
 import { useState } from "preact/hooks";
-import { html, nav, useApp, Icon, Tile, Card, SubHeader, Stat, Row, Pill, Btn, Empty, Seg, StatusPick, Section, AbsenItem, Counts, Hint, SearchBox, Sheet, Field } from "./ui.js";
+import { html, nav, useApp, Icon, Tile, Card, SubHeader, Stat, Row, Pill, Btn, Empty, Seg, StatusPick, Section, AbsenItem, Counts, Hint, SearchBox, Sheet, Field, CentangSemua } from "./ui.js";
 import { all, get, put, del, toast } from "./store.js";
 import { DATA } from "./data.js";
 import * as L from "./logic.js";
@@ -102,6 +102,10 @@ function MutForm({ sid, list, onNext, tgl, ubah }) {
   const ps = L.pondokOfSantri(s), ibHari = L.ibadahHari(tgl, ps), ibFinal = new Set(ib); Object.entries(auto).forEach(([i, v]) => { if (v === true) ibFinal.add(Number(i)); if (v === false) ibFinal.delete(Number(i)); });
   [...ibFinal].forEach(i => { if (!L.ibadahBerlaku(tgl, i, ps)) ibFinal.delete(i); });
   const tog = (set, setter, i) => { const n = new Set(set); n.has(i) ? n.delete(i) : n.add(i); setter(n); };
+  // v6.26: centang semua per bagian (butir otomatis dari absen halaqah tidak diubah)
+  const ibBebas = ibHari.map(([, i]) => i).filter(i => auto[i] !== true && auto[i] !== false), ibSemua = ibBebas.length > 0 && ibBebas.every(i => ibFinal.has(i)), adSemua = ad.size === DATA.adab.length;
+  const semuaIb = () => { const n = new Set(ib); ibBebas.forEach(i => (ibSemua ? n.delete(i) : n.add(i))); setIb(n); };
+  const semuaAd = () => setAd(adSemua ? new Set() : new Set(DATA.adab.map((_, i) => i)));
   const src = i => (DATA.auto[i] && DATA.auto[i][0] !== "motd" ? "Dari absen halaqah" : null);
   const belumLain = perluIsi(list, tgl).filter(x => x.id !== sid), lewat = !ex && L.alasanTidakDinilai(sid, tgl), lampau = tgl < L.today();
   const save = async () => {
@@ -126,11 +130,11 @@ function MutForm({ sid, list, onNext, tgl, ubah }) {
   return html`<div class="wrap">
     ${lewat ? html`<div class="mut-td"><b>${s.panggilan || s.nama.split(" ")[0]} boleh dilewati</b><small>${lewat}. Kalau tidak diisi, hari ini tidak mengurangi nilainya.</small>${belumLain.length ? html`<button type="button" class="link" onClick=${() => onNext(belumLain[0].id)}>Lewati</button>` : null}</div>` : null}
     <${Card}><div style="display:flex;justify-content:space-between;align-items:center"><div><b>${s.nama}</b><div class="small">Kelas ${s.kelas}</div></div><${Pill} t=${`${ibFinal.size + ad.size} dari ${ibHari.length + DATA.adab.length}`} tone="gold" /></div></${Card}>
-    <${Card} title="Ibadah" right=${html`<small>${ibFinal.size}/${ibHari.length}</small>`}>${ibHari.map(([t, i]) => {
+    <${Card} title="Ibadah" right=${html`<${CentangSemua} n=${ibFinal.size} dari=${ibHari.length} semua=${ibSemua} disabled=${!ibBebas.length} onClick=${semuaIb} />`}>${ibHari.map(([t, i]) => {
       const au = auto[i], isAuto = au === true || au === false, on = ibFinal.has(i);
       return html`<button class=${"check " + (on ? "on " : "") + (isAuto ? "auto" : "")} aria-pressed=${on} disabled=${isAuto} onClick=${() => tog(ib, setIb, i)}>
         <span class="box">${on ? html`<${Icon} n="check" s=${16} c="#fff" w=${3} />` : null}</span><span>${t}</span>${src(i) ? html`<em>${isAuto ? src(i) : "Belum diabsen"}</em>` : null}</button>`; })}</${Card}>
-    <${Card} title="Adab" right=${html`<small>${ad.size}/${DATA.adab.length}</small>`}>${DATA.adab.map((t, i) => html`<button class=${"check " + (ad.has(i) ? "on" : "")} aria-pressed=${ad.has(i)} onClick=${() => tog(ad, setAd, i)}>
+    <${Card} title="Adab" right=${html`<${CentangSemua} n=${ad.size} dari=${DATA.adab.length} semua=${adSemua} onClick=${semuaAd} />`}>${DATA.adab.map((t, i) => html`<button class=${"check " + (ad.has(i) ? "on" : "")} aria-pressed=${ad.has(i)} onClick=${() => tog(ad, setAd, i)}>
         <span class="box">${ad.has(i) ? html`<${Icon} n="check" s=${16} c="#fff" w=${3} />` : null}</span><span>${t}</span></button>`)}</${Card}>
     <div class="sticky-act"><${Btn} onClick=${save} icon="check">${ex ? "Simpan perubahan" : "Simpan · santri berikutnya"}</${Btn}></div></div>`;
 }

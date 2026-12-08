@@ -151,6 +151,10 @@ export function Tile({ icon, label, color = "emerald", badge, onClick }) {
   const w = WARNA[color] || WARNA.emerald;
   return html`<button class="tile" onClick=${onClick}><span class="tile-ic" style=${`background:${w[2]}`}>${adaIkon(icon) ? html`<${Ikon} n=${icon} warna=${color} s=${34} />` : html`<${Icon} n=${icon} s=${28} c=${w[1]} w=${2.2} />`}${badge ? html`<b class="badge">${badge > 99 ? "99+" : badge}</b>` : null}</span><span class="tile-lb">${label}</span></button>`;
 }
+// v6.26: tombol "Centang semua" di kepala kartu (Mutaba'ah: Ibadah & Adab; Ceklis Musyrif per kelompok)
+export function CentangSemua({ n, dari, semua, onClick, disabled }) {
+  return html`<span class="cs-wrap"><small>${n}/${dari}</small>${disabled ? null : html`<button type="button" class=${"cs-btn" + (semua ? " on" : "")} aria-pressed=${!!semua} onClick=${onClick}>${semua ? "Hapus centang" : "Centang semua"}</button>`}</span>`;
+}
 export function Card({ title, right, children, cls = "" }) {
   return html`<section class=${"card " + cls}>${title ? html`<div class="card-h"><h3>${title}</h3>${right || null}</div>` : null}${children}</section>`;
 }
