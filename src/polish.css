@@ -3530,3 +3530,9 @@ html[data-tema=gelap] .nm7 input.kosong{background:#3a2422!important;border-colo
 html[data-tema=gelap] .nm7-kartu{background:#212121;border-color:#3a423d}html[data-tema=gelap] .nm7-isian input{background:#1a1a1a;border-color:#525b55;color:#e6efe9}
 html[data-tema=gelap] .rp-kurang{background:#3a2e1a;border-color:#6b5328;color:#f1d39b}
 .row-t small .rp-tanda{display:table;margin-top:4px}
+/* v6.39 Menu Beranda: baris terakhir yang tidak penuh dibagi rata (pilihan E) */
+.home-menu .tiles.tiles-sisa{margin-top:12px}
+.home-menu .tiles-sisa.n3{grid-template-columns:repeat(3,1fr)!important}
+.home-menu .tiles-sisa.n2{grid-template-columns:repeat(2,1fr)!important;padding:0 14%}
+.home-menu .tiles-sisa.n1{grid-template-columns:1fr!important}
+.home-menu .tiles-sisa>.tile.home-menu-more{grid-column:auto!important}

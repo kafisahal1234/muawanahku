@@ -9,6 +9,7 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v6.39", tgl: "9 Desember 2026", penting: false, staf: ["Menu Beranda rapi tanpa celah: baris terakhir yang tidak penuh dibagi rata."], wali: [] },
   { v: "v6.38", tgl: "9 Desember 2026", penting: false,
     staf: ["Ketuk notifikasi di HP langsung membuka halaman yang dimaksud (absen, ziyadah, izin, pengumuman, laporan, milad, dll.), seperti membuka chat di WhatsApp. Rincian tetap bisa dilihat lewat tombol \"Lihat rincian\" atau lonceng di Beranda."],
     wali: ["Ketuk notifikasi di HP langsung membuka halaman yang dimaksud (hafalan, izin, kabar ananda, ringkasan bulanan)."] },
