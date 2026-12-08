@@ -3536,3 +3536,12 @@ html[data-tema=gelap] .rp-kurang{background:#3a2e1a;border-color:#6b5328;color:#
 .home-menu .tiles-sisa.n2{grid-template-columns:repeat(2,1fr)!important;padding:0 14%}
 .home-menu .tiles-sisa.n1{grid-template-columns:1fr!important}
 .home-menu .tiles-sisa>.tile.home-menu-more{grid-column:auto!important}
+
+/* v6.41 Cincin story seperti Instagram: belum dilihat = gradasi kuning–jingga–merah–ungu; sudah dilihat semua = abu-abu tipis */
+.sb-ring:not(.kosong):not(.lihat){padding:3.5px!important;background:linear-gradient(45deg,#FEDA75 0%,#FA7E1E 22%,#E1306C 52%,#C13584 76%,#833AB4 100%)!important}
+.sb-ring.lihat{padding:2px!important;width:66px!important;height:66px!important;background:#D3D9D5!important}
+html[data-tema=gelap] .sb-ring.lihat{background:#4A5650!important}
+.sb-ring>.foto-av,.sb-ring>*:first-child{box-shadow:0 0 0 2.5px #fff!important;border:0!important}
+html[data-tema=gelap] .sb-ring>.foto-av,html[data-tema=gelap] .sb-ring>*:first-child{box-shadow:0 0 0 2.5px #000!important}
+/* v6.41 titik merah tab Kabar sempat tak terlihat (latar tertimpa gaya tab bawah WA) */
+html .bnav.bnav-wa .fab-tab .fab i.fab-titik,html .bnav .fab-tab .fab i.fab-titik{display:block!important;background:#FF3040!important;background-color:#FF3040!important;opacity:1!important;width:9px!important;height:9px!important;border-radius:50%!important;top:-1px!important;right:-5px!important}

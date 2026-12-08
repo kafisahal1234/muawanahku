@@ -135,14 +135,22 @@ export function tujuanNotif(x, SCREENS) {
   return null;
 }
 
+// v6.41: aplikasi baru dibuka dari notifikasi → tujuan dijalankan SETELAH akun dipulihkan (dulu tujuan dibuka lalu
+// tertimpa pemulihan akun → hanya Beranda). SW juga menitip tujuan di simpanan HP (iPhone kadang tidak meneruskan alamat/pesan).
+let _siap = false, _cekTitip = null;
+export function aplikasiSiap() { _siap = true; if (_cekTitip) setTimeout(_cekTitip, 50); }
 export function pasangBukaNotif(SCREENS) {
   let tunda = null; // dibuka dari notifikasi sebelum akun siap → buka setelah masuk
-  const jalan = o => { if (!o) return; if (!nav.user) { tunda = o; return; } if (nav.user.kind === "tamu") return; if (o.rinci) { const f = !o.rinciSaja && tujuanNotif(o.rinci, SCREENS); if (f) f(); else bukaRinci(o.rinci); } else if (o.s === "cari" && nav.user.kind !== "wali") nav.setTab("cari"); else if (o.s === "tab" && o.p && o.p.tab) nav.setTab(o.p.tab); else if (o.s && SCREENS[o.s]) nav.go(o.s, o.p || {}); };
+  const jalan = o => { if (!o) return; if (!nav.user || !_siap) { tunda = o; return; } if (nav.user.kind === "tamu") return; if (o.rinci) { const f = !o.rinciSaja && tujuanNotif(o.rinci, SCREENS); if (f) f(); else bukaRinci(o.rinci); } else if (o.s === "cari" && nav.user.kind !== "wali") nav.setTab("cari"); else if (o.s === "tab" && o.p && o.p.tab) nav.setTab(o.p.tab); else if (o.s && SCREENS[o.s]) nav.go(o.s, o.p || {}); };
   const cek = () => { const m = location.hash.match(/^#(buka|notif|rinci)=(.+)$/); if (!m) return; history.replaceState(null, "", location.pathname + location.search);
     try { const o = JSON.parse(decodeURIComponent(m[2])); jalan(m[1] === "buka" ? o : { rinci: o, rinciSaja: m[1] === "rinci" }); } catch (e) { } };
-  setTimeout(cek, 600); window.addEventListener("hashchange", cek);
-  setInterval(() => { if (tunda && nav.user) { const o = tunda; tunda = null; setTimeout(() => jalan(o), 300); } }, 700);
-  if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", e => { const d = e.data || {}; if (d.kotak) { mulaiKotak(); return; } if (d.rinci) jalan({ rinci: d.rinci, rinciSaja: !!d.rinciSaja }); else if (d.buka) jalan(d.buka); });
+  const titip = async () => { try { if (!("caches" in window)) return; const c = await caches.open("mk-notif"), r = await c.match("/__notif"); if (!r) return; await c.delete("/__notif");
+      const d = await r.json(); if (!d || Date.now() - (d.t || 0) > 120000 || !d.pesan) return; const p = d.pesan; if (p.rinci) jalan({ rinci: p.rinci, rinciSaja: !!p.rinciSaja }); else if (p.buka) jalan(p.buka); } catch (e) { } };
+  _cekTitip = () => { cek(); titip(); };
+  setTimeout(cek, 600); window.addEventListener("hashchange", cek); setTimeout(titip, 700);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") setTimeout(titip, 250); });
+  setInterval(() => { if (tunda && nav.user && _siap) { const o = tunda; tunda = null; setTimeout(() => jalan(o), 300); } }, 700);
+  if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", e => { const d = e.data || {}; if (d.kotak) { mulaiKotak(); return; } if (d.rinci || d.buka) { caches && caches.open("mk-notif").then(c => c.delete("/__notif")).catch(() => { }); } if (d.rinci) jalan({ rinci: d.rinci, rinciSaja: !!d.rinciSaja }); else if (d.buka) jalan(d.buka); });
 }
 
 // ---------- ajakan di Beranda ----------

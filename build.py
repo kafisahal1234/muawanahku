@@ -73,7 +73,7 @@ _d.polygon([(48, 30), (14, 20), (14, 72), (48, 82)], fill=(255, 255, 255, 255));
 _d.line([(48, 30), (48, 82)], fill=(0, 0, 0, 0), width=4); _d.ellipse((41, 6, 55, 20), fill=(255, 255, 255, 255))
 _b.save("dist/badge-96.png")
 open("dist/sw.js", "w").write("""// Service worker: utamakan jaringan (selalu versi terbaru), cadangan cache saat offline
-const C = "mk-v16", FB = "mk-firebase-v1", HURUF = "mk-huruf-v1", BERKAS = "mk-berkas-v1";
+const C = "mk-v17", FB = "mk-firebase-v1", HURUF = "mk-huruf-v1", BERKAS = "mk-berkas-v1";
 self.addEventListener("install", e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(["./", "./index.html", "./icon-192.png"]))); });
 self.addEventListener("activate", e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C && k !== FB && k !== HURUF && k !== BERKAS && k !== "mk-lencana").map(k => caches.delete(k)))).then(() => self.clients.claim())));
 // v5.41: berkas berhash (app.<hash>.js/css) & aset bertanda ?v= tidak pernah berubah isinya → ambil dari HP dulu (instan, hemat kuota).
@@ -144,8 +144,9 @@ self.addEventListener("notificationclick", e => {
   const ri = dt.rinci && dt.rinci.k ? dt.rinci : null, saja = e.action === "rinci";
   const pesan = e.action === "buka" && b && b.s ? { buka: b } : ri ? { rinci: ri, rinciSaja: saja } : b && b.s ? { buka: b } : null;
   const url = self.registration.scope + (pesan ? (pesan.rinci ? (saja ? "#rinci=" : "#notif=") + encodeURIComponent(JSON.stringify(pesan.rinci)) : "#buka=" + encodeURIComponent(JSON.stringify(pesan.buka))) : "");
-  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(ws => { const w = ws.find(c => c.url.startsWith(self.registration.scope));
-    if (w) { if (pesan) w.postMessage(pesan); return w.focus(); } return self.clients.openWindow(url); }));
+  const titip = pesan ? caches.open("mk-notif").then(c => c.put("/__notif", new Response(JSON.stringify({ t: Date.now(), pesan }), { headers: { "content-type": "application/json" } }))).catch(() => { }) : Promise.resolve();
+  e.waitUntil(titip.then(() => self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(ws => { const w = ws.find(c => c.url.startsWith(self.registration.scope));
+    if (w) { if (pesan) w.postMessage(pesan); return w.focus(); } return self.clients.openWindow(url); })));
 });
 """)
 html = f"""<!DOCTYPE html>

@@ -54,6 +54,7 @@ import * as TS from "./s_tahsin.js";
 import * as KH from "./s_khidmah.js";
 import * as LP from "./s_laporan.js";
 import * as NT from "./notif.js";
+import { siapkanStempel } from "./stempel.js";
 import * as PB from "./publik.js";
 import * as GL from "./galat.js";
 GL.pasangPemantau();
@@ -216,7 +217,7 @@ function App() {
     cek(); selaraskanJam().then(cek); const t = setInterval(cek, 15000);
     const lihat = () => { if (document.visibilityState === "visible") { cek(); selaraskanJam().then(cek); } }; document.addEventListener("visibilitychange", lihat);
     return () => { clearInterval(t); document.removeEventListener("visibilitychange", lihat); }; }, []);
-  useEffect(() => { initStore(); try { const u = JSON.parse(localStorage.getItem("mk_user") || sessionStorage.getItem("mk_user") || "null"); if (u) nav.setUser(u, { splash: true, kembali: true }); } catch (e) { } }, []);
+  useEffect(() => { initStore(); try { const u = JSON.parse(localStorage.getItem("mk_user") || sessionStorage.getItem("mk_user") || "null"); if (u) nav.setUser(u, { splash: true, kembali: true }); } catch (e) { } NT.aplikasiSiap(); }, []);
   const u = nav.user;
   // Database terkunci per sesi: pengguna lama tanpa sesi / sesi yang tidak lagi sah diminta masuk ulang
   // v6.16 tamu (tanpa akun): hanya fitur umum, tidak membaca database pondok
@@ -241,7 +242,7 @@ function App() {
   const sp = nav.splash ? html`<${Splash} />` : null;
   if (hilang || tungguAnanda) return html`<div class="app nonav">${sp}<div class="mq-muat"></div></div>`;
   const wali = u.kind === "wali", top = nav.top;
-  if (S.ready && nav.user && nav.user.kind === "staff" && _ttdVer !== S.ver) { _ttdVer = S.ver; setTimeout(() => { try { L.panaskanTtd(); TT.migrasiTtd(); } catch (e) { } }, 1500); } // v6.25: tanda tangan selalu hitam
+  if (S.ready && nav.user && nav.user.kind === "staff" && _ttdVer !== S.ver) { _ttdVer = S.ver; setTimeout(() => { try { L.panaskanTtd(); TT.migrasiTtd(); siapkanStempel(segarkanTampilan); } catch (e) { } }, 1500); } // v6.25: tanda tangan selalu hitam
   if (!_aiPanas && S.ready && S.cloud) { _aiPanas = true; setTimeout(() => { try { if (aiAda()) panaskanAI(); } catch (e) { } }, 5000); } // v6.4: SDK AI disiapkan saat HP luang
   const tabOk = wali || tabStaf(L.staffAman(u.id)).some(x => x[0] === nav.tab);
   const Screen = top ? SCREENS[top.screen] : (wali ? WALI_TABS : STAFF_TABS)[tabOk ? nav.tab : "home"];
