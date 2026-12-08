@@ -338,7 +338,8 @@ function InfoLibur() {
 // v6.31 (keputusan pengguna, menggantikan folder v6.28): seperti NU Online — 4 kolom × 3 baris = 11 menu + "Lainnya"
 // di pojok kanan bawah (→ Semua Menu, tempat "Atur"). Urutan bawaan: menu kerja dulu, lalu ibadah, lalu menu pondok.
 // Pilihan & urutan menu disimpan di HP per akun. PC menampilkan semua menu (tanpa "Lainnya").
-const MENU_UTAMA_MAKS = 11, kunciMenu = () => "mq:menu-utama:" + ((nav.user && nav.user.id) || "akun");
+// v6.40 (keputusan pengguna): bila semua menu muat di 3 baris, "Lainnya" jadi kosong → Beranda cukup 2 baris (7 + Lainnya)
+const maksMenu = n => n <= 11 ? 7 : 11, kunciMenu = () => "mq:menu-utama:" + ((nav.user && nav.user.id) || "akun");
 const GANTI_NAMA = { Dzikir: "Dzikir & Doa" }; // nama menu lama yang sudah tersimpan di HP → nama baru
 const IBADAH = ["Al-Qur'an", "Dzikir & Doa", "Jadwal Sholat"], PONDOK = ["Tim", "Data Alumni", "Dokumen Pondok"];
 // simpanan folder v6.28 (label folder) → isinya
@@ -354,8 +355,8 @@ export function menuBeranda(st) {
   const semua = tilesFor(st).filter(t => !diNav.has(TAB_MENU[t.label])).map((t, i) => [t, i]).sort((a, b) => kel(a[0].label) - kel(b[0].label) || a[1] - b[1]).map(x => x[0]);
   const byL = new Map(semua.map(t => [t.label, t])), sim = bacaMenuUtama();
   const pilih = sim ? [...new Set(sim.l)].map(l => byL.get(l)).filter(Boolean) : [];
-  const utama = (!sim || sim.isi || !pilih.length ? [...pilih, ...semua.filter(t => !pilih.includes(t))] : pilih).slice(0, MENU_UTAMA_MAKS);
-  return { semua, utama, lain: semua.filter(t => !utama.includes(t)) };
+  const utama = (!sim || sim.isi || !pilih.length ? [...pilih, ...semua.filter(t => !pilih.includes(t))] : pilih).slice(0, maksMenu(semua.length));
+  return { maks: maksMenu(semua.length), semua, utama, lain: semua.filter(t => !utama.includes(t)) };
 }
 const IkonBaris = ({ t }) => { const w = WARNA[t.color] || WARNA.emerald;
   return html`<span class="ma-ic" style=${`background:${w[2]}`}>${adaIkon(t.icon) ? html`<${Ikon} n=${t.icon} warna=${t.color} s=${26} />` : html`<${Icon} n=${t.icon} s=${20} c=${w[1]} />`}</span>`; };
@@ -382,11 +383,11 @@ export function Beranda() {
 // Layar Semua Menu + Atur: pilih 11 menu Beranda dan geser urutannya (seret pegangan ⋮⋮ atau tombol naik/turun).
 export function SemuaMenu({ atur: awal }) {
   useApp();
-  const st = me(), m = menuBeranda(st), [atur, setAtur] = useState(!!awal), [urut, setUrut] = useState(() => m.utama.map(t => t.label));
+  const st = me(), m = menuBeranda(st), MAKS = m.maks, [atur, setAtur] = useState(!!awal), [urut, setUrut] = useState(() => m.utama.map(t => t.label));
   const [seret, setSeret] = useState(null), daftar = useRef(null);
   const byL = l => m.semua.find(t => t.label === l);
   const lain = m.semua.filter(t => !urut.includes(t.label));
-  const tambah = l => { if (urut.length >= MENU_UTAMA_MAKS) return toast(`Beranda memuat ${MENU_UTAMA_MAKS} menu. Lepas satu dulu.`, "err"); setUrut([...urut, l]); };
+  const tambah = l => { if (urut.length >= MAKS) return toast(`Beranda memuat ${MAKS} menu. Lepas satu dulu.`, "err"); setUrut([...urut, l]); };
   const lepas = l => setUrut(urut.filter(x => x !== l));
   const geser = (i, d) => { const j = i + d; if (j < 0 || j >= urut.length) return; const n = [...urut]; [n[i], n[j]] = [n[j], n[i]]; setUrut(n); };
   const simpan = () => { if (!urut.length) return toast("Pilih minimal satu menu.", "err"); simpanMenuUtama(urut); toast("Menu Beranda disimpan"); setAtur(false); };
@@ -406,7 +407,7 @@ export function SemuaMenu({ atur: awal }) {
       right=${html`<button type="button" class="menu-atur-btn" onClick=${() => { setUrut(m.utama.map(t => t.label)); setAtur(true); }}><${Icon} n="sliders" s=${15} /> Atur</button>`} />
     <div class="wrap"><${Section} t="Di Beranda" /><div class="card">${tiles(m.utama)}</div>
       ${m.lain.length ? html`<${Section} t="Menu lainnya" /><div class="card">${tiles(m.lain)}</div>` : null}</div>`;
-  return html`<${SubHeader} title="Atur Menu Beranda" sub=${`${urut.length} dari ${MENU_UTAMA_MAKS} menu · seret untuk mengubah urutan`}
+  return html`<${SubHeader} title="Atur Menu Beranda" sub=${`${urut.length} dari ${MAKS} menu · seret untuk mengubah urutan`}
       right=${html`<button type="button" class="menu-atur-btn on" onClick=${simpan}>Simpan</button>`} />
     <div class="wrap">
       <${Section} t="Tampil di Beranda (urutan dari kiri atas)" />
