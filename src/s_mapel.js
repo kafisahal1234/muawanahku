@@ -109,11 +109,13 @@ export function NilaiPilih({ mapel }) {
   useApp();
   const st = me(), m = L.mapelById(mapel);
   return html`<${SubHeader} title="Input Nilai" sub=${m.nama} /><div class="wrap"><${Card}><div class="list">
-    ${kelasAjar(st, mapel).map(k => { const d = get("nilaiMapel", L.nilaiKey(mapel, k)); const n = d ? Object.keys(d.pas || {}).length : 0;
-      return html`<${Row} name=${"Kelas " + k} sub=${`${L.santriKelas(k).length} santri`} icon=${html`<${Icon} n="edit" s=${18} />`} right=${html`<${Pill} t=${n ? n + " terisi" : "Belum"} tone=${n ? "green" : "muted"} />`} onClick=${() => nav.go("nilaiMapel", { mapel, kelas: k })} />`; })}</div></${Card}></div>`;
+    ${kelasAjar(st, mapel).map(k => { const ss = L.santriKelas(k), kr = ss.filter(x => L.kurangNilai(x.id, mapel).length).length, kosong = ss.length && ss.every(x => L.kurangNilai(x.id, mapel).length >= 3);
+      return html`<${Row} name=${"Kelas " + k} sub=${ss.length ? `${ss.length} santri` : "Belum ada santri"} icon=${html`<${Icon} n="edit" s=${18} />`}
+        right=${html`<${Pill} t=${!ss.length ? "—" : kosong ? "Belum diisi" : kr ? kr + " belum lengkap" : "Lengkap"} tone=${!kr ? "green" : kosong ? "muted" : "red"} />`} onClick=${() => nav.go("nilaiMapel", { mapel, kelas: k })} />`; })}</div></${Card}>
+    <p class="fab-note">Nilai yang tidak diisi dihitung 0 di rapor. Pastikan semua sudah lengkap sebelum rapor dicetak.</p></div>`;
 }
 
-// Nilai projek bisa lebih dari satu: guru menambah projek (nama), nilai projek di rapor = rata-rata semua projek yang sudah dinilai
+// Nilai projek bisa lebih dari satu: nilai projek di rapor = rata-rata projek yang dinilai untuk santri itu; tanpa nilai projek sama sekali = 0 (v6.37)
 export function NilaiMapel({ mapel, kelas }) {
   useApp();
   const m = L.mapelById(mapel), list = L.santriKelas(kelas), key = L.nilaiKey(mapel, kelas), ex = get("nilaiMapel", key) || {};
@@ -141,7 +143,7 @@ export function NilaiMapel({ mapel, kelas }) {
   const num = (val, lab, on) => html`<input type="number" min="0" max="100" inputmode="numeric" value=${val ?? ""} aria-label=${lab} onInput=${e => on(e.target.value)} />`;
   const nm = s => html`<td class="nm-sel"><b>${s.nama}</b></td>`;
   const cur = pl.find(p => p.id === pa);
-  const [imp, setImp] = useState(false);
+  const [imp, setImp] = useState(false); const [saring, setSaring] = useState(false);
   const pakaiImpor = (h, info) => {
     let npl = [...pl], npn = JSON.parse(JSON.stringify(pn));
     h.projekNama.forEach((nama, i) => { if (!h.projek[i]) return; let p = npl.find(x => x.nama.toLowerCase() === nama.toLowerCase());
@@ -153,23 +155,38 @@ export function NilaiMapel({ mapel, kelas }) {
     setImp(false);
     toast(`Nilai ${info.cocok} santri terisi dari ${info.dok}${info.lewat.length ? ` · ${info.lewat.length} nama tidak dikenali` : ""}. Periksa lalu Simpan nilai.`);
   };
-  return html`<${SubHeader} title=${`Nilai ${m.nama} · ${kelas}`} sub="Kehadiran dihitung otomatis dari absen kelas"><${Seg} items=${[["projek", `Projek (${pl.length})`], ["komponen", "UTS, UAS & PAS"], ["aspek", "Aspek rapor"]]} value=${tab} onChange=${setTab} /></${SubHeader}>
-    <div class="wrap"><button class="up-cta" onClick=${() => setImp(true)}><span class="up-ic"><${Icon} n="upload" s=${22} /></span><span><b>Isi nilai dari dokumen</b><small>Excel, foto daftar nilai, PDF · dibaca AI</small></span><${Icon} n="chev" s=${18} /></button>
+  // v6.37 tampilan baru (keputusan pengguna): tab menurut waktu, kotak kosong ditandai, ringkasan & saringan "belum diisi". Data yang tersimpan tidak diubah.
+  const ada = x => x !== "" && x != null, pend = L.namaAspekPendek;
+  const kProjek = id => rataProjek(id) == null && !ada(pjLama(id)), kUts = id => !ada(v.pts[id]);
+  const kAkhir = id => !ada(v.pas[id]) || m.aspek.some((_, i) => !ada((asp[id] || {})[i]));
+  const nP = list.filter(x => kProjek(x.id)).length, nT = list.filter(x => kUts(x.id)).length, nA = list.filter(x => kAkhir(x.id)).length;
+  const lbl = (t, n) => html`${t}${n ? html`<i class="nm7-n" aria-label=${n + " belum diisi"}>${n}</i>` : null}`;
+  const kurangIni = tab === "projek" ? (cur ? list.filter(x => !ada((pn[cur.id] || {})[x.id])).length : 0) : tab === "uts" ? nT : nA;
+  const tampil = !saring ? list : list.filter(x => (tab === "projek" ? cur && !ada((pn[cur.id] || {})[x.id]) : tab === "uts" ? kUts(x.id) : kAkhir(x.id)));
+  const inp = (val, lab, on) => html`<input type="number" min="0" max="100" inputmode="numeric" class=${ada(val) ? "" : "kosong"} value=${val ?? ""} aria-label=${lab} placeholder="–" onInput=${e => on(e.target.value)} />`;
+  const alat = html`<div class="nm7-alat"><span class=${"nm7-ring " + (kurangIni ? "ada" : "ok")}>${kurangIni ? `${kurangIni} santri belum diisi` : "Semua sudah diisi"}</span>
+    ${kurangIni || saring ? html`<button type="button" class=${"nm7-saring " + (saring ? "on" : "")} aria-pressed=${saring} onClick=${() => setSaring(!saring)}>${saring ? "Tampilkan semua" : "Hanya yang belum"}</button>` : null}</div>`;
+  const baris = s => { const hs = hitung(s.id), a = hs.akhir, r = rataProjek(s.id) ?? pjLama(s.id);
+    return html`<div class=${"nm7-kartu " + (kAkhir(s.id) ? "belum" : "")}>
+      <div class="nm7-nama"><b>${s.nama}</b><span class="nm7-hasil">Projek ${r ?? 0} · PAS ${hs.pas ?? "–"} · Nilai akhir <b class=${a == null ? "" : a < L.KKM ? "t-red" : "t-green"}>${a ?? "–"}</b></span></div>
+      <div class="nm7-isian">
+        <label><span>UAS</span>${inp(v.pas[s.id], "UAS " + s.nama, x => set("pas", s.id, x))}</label>
+        ${m.aspek.map((t, i) => html`<label><span title=${t}>${pend(t)}</span>${inp((asp[s.id] || {})[i], t + " " + s.nama, x => setA(s.id, i, x))}</label>`)}</div></div>`; };
+  return html`<${SubHeader} title=${`Nilai ${m.nama} · ${kelas}`} sub=${`${list.length} santri`}><${Seg} items=${[["projek", lbl("Projek", nP)], ["uts", lbl("Tengah Smt", nT)], ["akhir", lbl("Akhir Smt", nA)]]} value=${tab} onChange=${t => { setTab(t); setSaring(false); }} /></${SubHeader}>
+    <div class="wrap nm7"><button class="nm7-impor" onClick=${() => setImp(true)}><${Icon} n="upload" s=${17} /> Isi dari dokumen <small>Excel · foto · PDF</small></button>
     ${imp ? html`<${ImporNilai} mapel=${mapel} kelas=${kelas} onClose=${() => setImp(false)} onHasil=${pakaiImpor} />` : null}
-    ${tab === "projek" ? html`<${Hint}>Tambahkan setiap projek yang diberikan semester ini. Nilai projek di rapor = rata-rata semua projek yang sudah dinilai.</${Hint}>
+    ${tab === "projek" ? html`<p class="nm7-ket">Nilai projek = rata-rata projek yang dikerjakan santri. Belum ada nilai projek sama sekali = 0.</p>
       <div class="proj-chips">${pl.map(p => html`<button type="button" class=${"pchip " + (p.id === pa ? "on" : "")} aria-pressed=${p.id === pa} onClick=${() => (p.id === pa ? setEd({ ...p }) : setPa(p.id))}>${p.nama}${p.tgl ? html` <small style="opacity:.7">${L.fmtShort(p.tgl)}</small>` : null}${p.id === pa ? html` <${Icon} n="edit" s=${14} />` : null}</button>`)}
         <button type="button" class="pchip add" onClick=${tambah}><${Icon} n="plus" s=${16} /> Projek</button></div>
-      ${cur ? html`<${Card} title=${cur.nama} right=${html`<small>${Object.values(pn[cur.id] || {}).filter(x => x !== "" && x != null).length}/${list.length} dinilai</small>`}><div class="scroll-x"><table class="tbl"><thead><tr><th>Santri</th><th class="c">Nilai</th><th class="c">Rata projek</th></tr></thead><tbody>
-        ${list.map(s => { const r = rataProjek(s.id); return html`<tr>${nm(s)}<td class="c">${num((pn[cur.id] || {})[s.id], cur.nama + " " + s.nama, x => setP(cur.id, s.id, x))}</td><td class="c"><b class=${r == null ? "" : r < L.KKM ? "t-red" : "t-green"}>${r ?? "—"}</b></td></tr>`; })}</tbody></table></div></${Card}>`
+      ${cur ? html`${alat}<${Card} title=${cur.nama} right=${html`<small>${Object.values(pn[cur.id] || {}).filter(ada).length}/${list.length} dinilai</small>`}><table class="tbl nm7-tbl"><thead><tr><th>Santri</th><th class="c">Nilai</th><th class="c">Rata projek</th></tr></thead><tbody>
+        ${tampil.map(s => { const r = rataProjek(s.id) ?? pjLama(s.id); return html`<tr>${nm(s)}<td class="c">${inp((pn[cur.id] || {})[s.id], cur.nama + " " + s.nama, x => setP(cur.id, s.id, x))}</td><td class="c"><b class=${r == null ? "t-red" : r < L.KKM ? "t-red" : "t-green"}>${r ?? 0}</b></td></tr>`; })}</tbody></table></${Card}>`
         : html`<${Card}><${Empty} t="Belum ada projek. Ketuk + Projek." icon="layers" /></${Card}>`}`
-    : tab === "komponen" ? html`<${Hint}>PAS = 30% projek + 30% UTS + 40% UAS (bila projek/UTS belum ada, PAS dihitung dari nilai yang sudah diisi). Nilai akhir = 50% PAS + 35% rata-rata aspek + 15% kehadiran · KKM ${L.KKM}</${Hint}>
-    <${Card}><div class="scroll-x"><table class="tbl"><thead><tr><th>Santri</th><th class="c">Hadir</th><th class="c">Projek</th><th class="c">UTS</th><th class="c">UAS</th><th class="c">PAS</th><th class="c">Akhir</th></tr></thead><tbody>
-      ${list.map(s => { const hs = hitung(s.id), a = hs.akhir, kh = L.kehadiranKelas(s.id, mapel).pct, r = rataProjek(s.id) ?? pjLama(s.id);
-        return html`<tr>${nm(s)}<td class="c">${kh == null ? "—" : kh + "%"}</td><td class="c"><b>${r ?? "—"}</b></td><td class="c">${num(v.pts[s.id], "UTS " + s.nama, x => set("pts", s.id, x))}</td><td class="c">${num(v.pas[s.id], "UAS " + s.nama, x => set("pas", s.id, x))}</td><td class="c">${hs.pas ?? "—"}</td>
-          <td class="c"><b class=${a == null ? "" : a < L.KKM ? "t-red" : "t-green"}>${a ?? "—"}</b></td></tr>`; })}</tbody></table></div></${Card}>`
-    : html`<${Hint}>Nilai tiap aspek tampil di rapor bagian B beserta predikatnya. ${m.aspek.map((t, i) => `A${i + 1} = ${t}`).join(" · ")}</${Hint}>
-    <${Card}><div class="scroll-x"><table class="tbl"><thead><tr><th>Santri</th>${m.aspek.map((t, i) => html`<th class="c" title=${t}>A${i + 1}</th>`)}</tr></thead><tbody>
-      ${list.map(s => html`<tr>${nm(s)}${m.aspek.map((_, i) => html`<td class="c">${num((asp[s.id] || {})[i], m.aspek[i] + " " + s.nama, x => setA(s.id, i, x))}</td>`)}</tr>`)}</tbody></table></div></${Card}>`}
+    : tab === "uts" ? html`<p class="nm7-ket">Nilai UTS tampil di rapor tengah semester. Yang tidak diisi dihitung 0.</p>${alat}
+      <${Card}><table class="tbl nm7-tbl"><thead><tr><th>Santri</th><th class="c">Hadir</th><th class="c">UTS</th></tr></thead><tbody>
+      ${tampil.map(s => { const kh = L.kehadiranKelas(s.id, mapel).pct; return html`<tr>${nm(s)}<td class="c small">${kh == null ? "–" : kh + "%"}</td><td class="c">${inp(v.pts[s.id], "UTS " + s.nama, x => set("pts", s.id, x))}</td></tr>`; })}</tbody></table></${Card}>`
+    : html`<p class="nm7-ket">PAS & nilai akhir dihitung otomatis (rumus di tombol ?). Kosong = 0 · KKM ${L.KKM}.</p>${alat}
+      <div class="nm7-daftar">${tampil.map(baris)}</div>`}
+    ${saring && !tampil.length ? html`<${Card}><${Empty} t="Semua sudah diisi di tab ini." icon="check" /></${Card}>` : null}
     <div class="sticky-act"><${Btn} onClick=${save} icon="check">Simpan nilai</${Btn}></div></div>
     <${Sheet} open=${!!ed} title=${ed && ed.baru ? "Tambah projek" : "Ubah projek"} onClose=${() => setEd(null)}>${ed ? html`
       <${Field} label="Nama projek"><input class="in" value=${ed.nama} placeholder="Misal: Poster tata cara wudhu" onInput=${e => setEd({ ...ed, nama: e.target.value })} /></${Field}>

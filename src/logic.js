@@ -694,26 +694,43 @@ export const nilaiKey = (mapel, kelas) => `${mapel}_${kelas}`;
 export const BOBOT_PAS = { projek: 0.3, uts: 0.3, uas: 0.4 }, BOBOT_AKHIR = { pas: 0.5, aspek: 0.35, hadir: 0.15 };
 const adaNilai = x => x !== "" && x != null && !isNaN(Number(x));
 export function rumusNilai({ pj, uts, uas, aspek = [], hadir }) {
-  // v6.36: komponen yang belum diisi (mis. belum ada projek) tidak membuat PAS kosong — bobot dibagi ulang dari komponen yang ada
-  const kp = [[pj, BOBOT_PAS.projek], [uts, BOBOT_PAS.uts], [uas, BOBOT_PAS.uas]].filter(([v]) => adaNilai(v)), bw = kp.reduce((a, [, w]) => a + w, 0);
-  const pas = kp.length ? Math.round(kp.reduce((a, [v, w]) => a + Number(v) * w, 0) / bw) : null;
+  // v6.37 (keputusan pengguna): komponen PAS yang tidak diisi guru = 0 (tidak mengerjakan = 0). PAS kosong hanya bila ketiganya belum diisi sama sekali.
+  const pas = [pj, uts, uas].some(adaNilai) ? Math.round([pj, uts, uas].map(v => (adaNilai(v) ? Number(v) : 0)).reduce((a, v, i) => a + v * [BOBOT_PAS.projek, BOBOT_PAS.uts, BOBOT_PAS.uas][i], 0)) : null;
   const as = aspek.filter(adaNilai).map(Number), rataAspek = as.length ? Math.round(as.reduce((a, b) => a + b, 0) / as.length) : null;
   const h = hadir == null ? 100 : hadir;
   const akhir = pas != null && rataAspek != null ? Math.round(pas * BOBOT_AKHIR.pas + rataAspek * BOBOT_AKHIR.aspek + h * BOBOT_AKHIR.hadir) : null;
   return { pas, rataAspek, akhir };
 }
-export function nilaiAkhir(sid, mapel) {
+// nilai tersimpan santri di satu mapel (kelas sekarang, kosong → kelas lama), tanpa hitungan — hanya membaca
+export function nilaiMentah(sid, mapel) {
   const s = santriById(sid); if (!s) return null;
   const n = get("nilaiMapel", nilaiKey(mapel, s.kelas)) || {}, m = mapelById(mapel) || { aspek: [] }, ada = x => x !== "" && x != null;
   let pj = n.projek && n.projek[sid], pts = n.pts && n.pts[sid], uas = n.pas && n.pas[sid], asp = { ...((n.aspek || {})[sid] || {}) };
   if (!ada(pj) || !ada(pts) || !ada(uas) || m.aspek.some((_, i) => !ada(asp[i]))) { const o = nilaiMapelLama(sid, mapel, s.kelas); // v6.27: nilai dari kelas lama
     if (!ada(pj) && ada(o.projek)) pj = o.projek; if (!ada(pts) && ada(o.pts)) pts = o.pts; if (!ada(uas) && ada(o.pas)) uas = o.pas;
     if (o.aspek) Object.entries(o.aspek).forEach(([i, x]) => { if (!ada(asp[i])) asp[i] = x; }); } // v6.30: per aspek
+  return { m, pj, pts, uas, asp };
+}
+export function nilaiAkhir(sid, mapel) {
+  const x = nilaiMentah(sid, mapel); if (!x) return null; const { m, pj, pts, uas, asp } = x;
   const kh = kehadiranKelas(sid, mapel).pct;
   const r = rumusNilai({ pj, uts: pts, uas, aspek: m.aspek.map((_, i) => asp[i]), hadir: kh });
   // pas = nilai PAS gabungan; uas = nilai ujian akhir semester
   return { pj, pts, uts: pts, uas, pas: r.pas, rataAspek: r.rataAspek, hadir: kh, akhir: r.akhir, aspek: asp };
 }
+
+// v6.37 kelengkapan nilai mapel (untuk tanda "belum diisi" di Input Nilai & Rapor). Hanya MEMBACA data, tidak mengubah.
+export const namaAspekPendek = t => String(t || "").split(/ \(| \/ | dan /)[0].trim();
+export function mapelKelas(kelas) { const ids = [...new Set(jadwalAll().filter(j => j.kelas === kelas).map(j => j.mapel))]; return ids.filter(id => mapelById(id)); }
+export function kurangNilai(sid, mapel, periode = "smt") {
+  const x = nilaiMentah(sid, mapel); if (!x) return []; const m = x.m, n = { pj: x.pj, pts: x.pts, uas: x.uas, aspek: x.asp }, ada = v => v !== "" && v != null, out = [];
+  if (periode === "mid") return ada(n.pts) ? [] : ["UTS"];
+  if (!ada(n.pj)) out.push("projek"); if (!ada(n.pts)) out.push("UTS"); if (!ada(n.uas)) out.push("UAS");
+  const ka = m.aspek.filter((_, i) => !ada((n.aspek || {})[i])).map(namaAspekPendek); if (ka.length) out.push(ka.length === m.aspek.length ? "aspek" : ka.join(", "));
+  return out.length >= 4 ? ["belum dinilai sama sekali"] : out;
+}
+export function kurangRapor(sid, periode = "smt") { const s = santriById(sid); if (!s) return [];
+  return mapelKelas(s.kelas).map(id => ({ id, nama: mapelById(id).nama, kurang: kurangNilai(sid, id, periode) })).filter(x => x.kurang.length); }
 
 // ---------------- mutabaah ----------------
 export const mutKey = (sid, tgl) => `${sid}_${tgl}`;
