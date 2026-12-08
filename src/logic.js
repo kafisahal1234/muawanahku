@@ -582,10 +582,33 @@ export const sesiAktif = (tgl, p) => (hariAktif(tgl, "halaqah", p) ? sesiHari(tg
 export const sesiHariNama = hari => (hari === "Sabtu" ? ["Shubuh"] : hari === "Minggu" || hari === "Ahad" ? [] : SESI);
 export const sesiNow = () => { const ss = sesiHari(); if (ss.length <= 1) return "Shubuh"; const h = wib().j; return h < 7 ? "Shubuh" : h < 15 ? "Dhuha" : "Malam"; };
 export const halaqahKey = (hid, tgl, sesi) => `${hid}_${tgl}_${sesi}`;
+// v6.27 (keputusan pengguna): data santri IKUT PINDAH saat Admin memindah kelas/asrama/halaqah (sengaja atau salah input).
+// Catatan yang disimpan per halaqah/kelas (absen, nilai mapel) dicari juga di halaqah/kelas lama lewat id santri.
+let _ihq = { src: null, m: null };
+function indeksHalaqah() { const src = S.data.absenHalaqah; if (_ihq.src === src && _ihq.m) return _ihq.m; const m = new Map();
+  Object.entries(src || {}).forEach(([id, d]) => { if (!d || !d.status) return; const p = id.split("_"), se = d.sesi || p[p.length - 1], t = d.tanggal || p[p.length - 2], k = t + "|" + se; let a = m.get(k); if (!a) m.set(k, (a = [])); a.push(d); });
+  _ihq = { src, m }; return m; }
+// status absen halaqah santri pada tanggal & sesi: halaqah sekarang dulu, lalu halaqah lain (sebelum pindah)
+export function statusHalaqah(s, t, se) { if (!s) return null; const d = get("absenHalaqah", halaqahKey(s.halaqah, t, se)); if (d && d.status && d.status[s.id]) return d.status[s.id];
+  const a = indeksHalaqah().get(t + "|" + se); if (a) for (const x of a) if (x.status[s.id]) return x.status[s.id]; return null; }
+let _ikl = { src: null, m: null };
+function indeksKelas() { const src = S.data.absenKelas; if (_ikl.src === src && _ikl.m) return _ikl.m; const m = new Map();
+  Object.entries(src || {}).forEach(([id, d]) => { if (!d || !d.status) return; const t = d.tanggal || id.slice(-10), jid = d.jadwal || id.slice(0, -11); Object.entries(d.status).forEach(([sid, v]) => { let a = m.get(sid); if (!a) m.set(sid, (a = [])); a.push([jid, t, v]); }); });
+  _ikl = { src, m }; return m; }
+let _inm = { src: null, m: null };
+function nilaiMapelLain(mapel, kelas) { const src = S.data.nilaiMapel; if (_inm.src !== src || !_inm.m) { const m = new Map();
+    Object.entries(src || {}).forEach(([id, d]) => { if (!d) return; const mp = d.mapel || id.slice(0, id.lastIndexOf("_")), k = d.kelas || id.slice(id.lastIndexOf("_") + 1); let a = m.get(mp); if (!a) m.set(mp, (a = [])); a.push({ ...d, kelas: k }); });
+    m.forEach(a => a.sort((x, y) => (y.ts || 0) - (x.ts || 0))); _inm = { src, m }; }
+  return (_inm.m.get(mapel) || []).filter(d => d.kelas !== kelas); }
+// nilai mapel santri dari kelas lama (dipakai bila di kelas sekarang belum ada): projek, UTS (pts), UAS (pas), aspek
+export function nilaiMapelLama(sid, mapel, kelasKini) { const o = {};
+  nilaiMapelLain(mapel, kelasKini).forEach(d => { ["projek", "pts", "pas"].forEach(f => { const v = d[f] && d[f][sid]; if (o[f] == null && v !== "" && v != null) o[f] = v; });
+    const a = d.aspek && d.aspek[sid]; if (!o.aspek && a && Object.values(a).some(x => x !== "" && x != null)) o.aspek = a; });
+  return o; }
 export function kehadiranHalaqah(sid, rg = rgSemester()) {
   const s = santriById(sid), c = { H: 0, S: 0, I: 0, A: 0 }, ps = s ? pondokOfSantri(s) : undefined, hari = hariAktifDalam(rg, "halaqah", ps);
   let sesi = 0, terisi = 0;
-  hari.forEach(t => sesiHari(t, ps).forEach(se => { sesi++; const d = s && get("absenHalaqah", halaqahKey(s.halaqah, t, se)); const v = d && d.status && d.status[sid]; if (v && c[v] != null) { c[v]++; terisi++; } }));
+  hari.forEach(t => sesiHari(t, ps).forEach(se => { sesi++; const v = statusHalaqah(s, t, se); if (v && c[v] != null) { c[v]++; terisi++; } }));
   return { ...c, tot: terisi, sesi, kosong: sesi - terisi, hari: hari.length, pct: terisi ? pct(c.H, terisi) : null };
 }
 // kinerja input guru tahfidz: sesi halaqah yang diabsen / sesi aktif
@@ -640,6 +663,9 @@ export function kehadiranKelas(sid, mapel, rg = rgSemester()) {
   const c = { H: 0, S: 0, I: 0, A: 0 }; let sesi = 0, terisi = 0;
   hariAktifDalam(rg, "kbm").forEach(t => jadwalHari(t).filter(j => j.kelas === s.kelas && (!mapel || j.mapel === mapel)).forEach(j => {
     sesi++; const d = get("absenKelas", absenKelasKey(j.id, t)), v = d && d.status && d.status[sid]; if (v && c[v] != null) { c[v]++; terisi++; } }));
+  // v6.27: pertemuan di kelas lama (sebelum santri dipindah kelas) ikut dihitung
+  const lama = (indeksKelas().get(sid) || []); if (lama.length) { const r = rentangHitung(rg), jd = new Map(jadwalAll().map(j => [j.id, j]));
+    lama.forEach(([jid, t, v]) => { const j = jd.get(jid); if (!j || j.kelas === s.kelas || (mapel && j.mapel !== mapel) || r.kosong || t < r.dari || t > r.sampai || !hariAktif(t, "kbm")) return; sesi++; if (c[v] != null) { c[v]++; terisi++; } }); }
   // hanya pertemuan yang absennya terisi yang dihitung (absen kosong ≠ alpa)
   return { ...c, tot: terisi, sesi, kosong: sesi - terisi, pct: terisi ? pct(c.H, terisi) : null };
 }
@@ -665,8 +691,10 @@ export function rumusNilai({ pj, uts, uas, aspek = [], hadir }) {
 }
 export function nilaiAkhir(sid, mapel) {
   const s = santriById(sid); if (!s) return null;
-  const n = get("nilaiMapel", nilaiKey(mapel, s.kelas)) || {}, m = mapelById(mapel) || { aspek: [] };
-  const pj = n.projek && n.projek[sid], pts = n.pts && n.pts[sid], uas = n.pas && n.pas[sid], asp = (n.aspek || {})[sid] || {};
+  const n = get("nilaiMapel", nilaiKey(mapel, s.kelas)) || {}, m = mapelById(mapel) || { aspek: [] }, ada = x => x !== "" && x != null;
+  let pj = n.projek && n.projek[sid], pts = n.pts && n.pts[sid], uas = n.pas && n.pas[sid], asp = (n.aspek || {})[sid] || {};
+  if (!ada(pj) || !ada(pts) || !ada(uas) || !Object.values(asp).some(ada)) { const o = nilaiMapelLama(sid, mapel, s.kelas); // v6.27: nilai dari kelas lama
+    if (!ada(pj) && ada(o.projek)) pj = o.projek; if (!ada(pts) && ada(o.pts)) pts = o.pts; if (!ada(uas) && ada(o.pas)) uas = o.pas; if (!Object.values(asp).some(ada) && o.aspek) asp = o.aspek; }
   const kh = kehadiranKelas(sid, mapel).pct;
   const r = rumusNilai({ pj, uts: pts, uas, aspek: m.aspek.map((_, i) => asp[i]), hadir: kh });
   // pas = nilai PAS gabungan; uas = nilai ujian akhir semester
@@ -680,7 +708,7 @@ export function mutAuto(s, tgl) {
   const res = {};
   Object.entries(DATA.auto).forEach(([idx, [src, key]]) => {
     if (src === "motd") { if (!MOTD_AKTIF) return; const d = get("motd", motdKey(s.asrama, tgl, key)); res[idx] = d ? (d.status[s.id] === "H" || d.status[s.id] === "M") : null; }
-    else { const d = get("absenHalaqah", halaqahKey(s.halaqah, tgl, key)); res[idx] = d ? d.status[s.id] === "H" : null; }
+    else { const v = statusHalaqah(s, tgl, key); res[idx] = v ? v === "H" : (get("absenHalaqah", halaqahKey(s.halaqah, tgl, key)) ? false : null); }
   });
   return res;
 }

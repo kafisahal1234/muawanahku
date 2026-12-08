@@ -1,4 +1,4 @@
-import { useState } from "preact/hooks";
+import { useState, useMemo } from "preact/hooks";
 import { html, nav, useApp, Icon, Tile, Card, SubHeader, Stat, Row, Pill, Btn, Empty, Field, Seg, StatusPick, Section, Sheet, Bar, AbsenItem, Counts, Hint, AbsenPetunjuk, labelSimpanAbsen } from "./ui.js";
 import { S, all, get, put, toast } from "./store.js";
 import { DATA } from "./data.js";
@@ -121,16 +121,19 @@ export function NilaiMapel({ mapel, kelas }) {
   const [pl, setPl] = useState(() => ex.projekList ? ex.projekList.map(x => ({ ...x })) : ex.projek && Object.keys(ex.projek).length ? [{ id: "p1", nama: "Projek 1" }] : [{ id: "p1", nama: "Projek 1" }]);
   const [pn, setPn] = useState(() => JSON.parse(JSON.stringify(ex.projekNilai || (ex.projek ? { p1: ex.projek } : {}))));
   const [pa, setPa] = useState(pl[0] ? pl[0].id : null); const [ed, setEd] = useState(null);
-  const [v, setV] = useState(() => ({ pts: { ...(ex.pts || {}) }, pas: { ...(ex.pas || {}) } }));
-  const [asp, setAsp] = useState(() => JSON.parse(JSON.stringify(ex.aspek || {})));
+  // v6.27: santri pindahan → UTS, UAS & aspek dari kelas lama diisikan otomatis (nilai projek lama tetap dihitung di rapor)
+  const lama = useMemo(() => { const o = {}; list.forEach(s => { const x = L.nilaiMapelLama(s.id, mapel, kelas); if (Object.keys(x).length) o[s.id] = x; }); return o; }, []);
+  const isi = (cur, f) => { const o = { ...(cur || {}) }; Object.entries(lama).forEach(([id, x]) => { if ((o[id] === "" || o[id] == null) && x[f] != null) o[id] = x[f]; }); return o; };
+  const [v, setV] = useState(() => ({ pts: isi(ex.pts, "pts"), pas: isi(ex.pas, "pas") }));
+  const [asp, setAsp] = useState(() => { const o = JSON.parse(JSON.stringify(ex.aspek || {})); Object.entries(lama).forEach(([id, x]) => { if (x.aspek && !Object.values(o[id] || {}).some(y => y !== "" && y != null)) o[id] = { ...x.aspek }; }); return o; });
   const clamp = val => (val === "" ? "" : Math.max(0, Math.min(100, Number(val))));
   const set = (f, id, val) => setV({ ...v, [f]: { ...v[f], [id]: clamp(val) } });
   const setP = (pid, id, val) => setPn({ ...pn, [pid]: { ...(pn[pid] || {}), [id]: clamp(val) } });
   const setA = (id, i, val) => setAsp({ ...asp, [id]: { ...(asp[id] || {}), [i]: clamp(val) } });
   const rataProjek = id => { const xs = pl.map(p => (pn[p.id] || {})[id]).filter(x => x !== "" && x != null).map(Number); return xs.length ? Math.round(xs.reduce((a, b) => a + b, 0) / xs.length) : null; };
-  const hitung = id => L.rumusNilai({ pj: rataProjek(id), uts: v.pts[id], uas: v.pas[id], aspek: m.aspek.map((_, i) => (asp[id] || {})[i]), hadir: L.kehadiranKelas(id, mapel).pct });
+  const pjLama = id => (lama[id] || {}).projek, hitung = id => L.rumusNilai({ pj: rataProjek(id) ?? pjLama(id), uts: v.pts[id], uas: v.pas[id], aspek: m.aspek.map((_, i) => (asp[id] || {})[i]), hadir: L.kehadiranKelas(id, mapel).pct });
   const akhir = id => hitung(id).akhir;
-  const save = async () => { const projek = {}; list.forEach(s => { const r = rataProjek(s.id); if (r != null) projek[s.id] = r; });
+  const save = async () => { const projek = {}; list.forEach(s => { const r = rataProjek(s.id) ?? pjLama(s.id); if (r != null) projek[s.id] = r; });
     if (await put("nilaiMapel", key, { mapel, kelas, projekList: pl.map(x => (x.tgl ? x : { ...x, tgl: L.today() })), projekNilai: pn, projek, ...v, aspek: asp, guru: me().id, ts: Date.now() })) { toast("Nilai tersimpan"); nav.back(); } };
   const tambah = () => { const id = "p" + (Math.max(0, ...pl.map(p => Number(p.id.slice(1)) || 0)) + 1); setEd({ id, nama: `Projek ${pl.length + 1}`, tgl: L.today(), baru: true }); };
   const simpanP = () => { if (!ed.nama.trim()) return; const tgl = ed.tgl || L.today(); if (ed.baru) { setPl([...pl, { id: ed.id, nama: ed.nama.trim(), tgl }]); setPa(ed.id); } else setPl(pl.map(p => (p.id === ed.id ? { ...p, nama: ed.nama.trim(), tgl } : p))); setEd(null); };
@@ -161,7 +164,7 @@ export function NilaiMapel({ mapel, kelas }) {
         : html`<${Card}><${Empty} t="Belum ada projek. Ketuk + Projek." icon="layers" /></${Card}>`}`
     : tab === "komponen" ? html`<${Hint}>PAS = 30% projek + 30% UTS + 40% UAS. Nilai akhir = 50% PAS + 35% rata-rata aspek + 15% kehadiran · KKM ${L.KKM}</${Hint}>
     <${Card}><div class="scroll-x"><table class="tbl"><thead><tr><th>Santri</th><th class="c">Hadir</th><th class="c">Projek</th><th class="c">UTS</th><th class="c">UAS</th><th class="c">PAS</th><th class="c">Akhir</th></tr></thead><tbody>
-      ${list.map(s => { const hs = hitung(s.id), a = hs.akhir, kh = L.kehadiranKelas(s.id, mapel).pct, r = rataProjek(s.id);
+      ${list.map(s => { const hs = hitung(s.id), a = hs.akhir, kh = L.kehadiranKelas(s.id, mapel).pct, r = rataProjek(s.id) ?? pjLama(s.id);
         return html`<tr>${nm(s)}<td class="c">${kh == null ? "—" : kh + "%"}</td><td class="c"><b>${r ?? "—"}</b></td><td class="c">${num(v.pts[s.id], "UTS " + s.nama, x => set("pts", s.id, x))}</td><td class="c">${num(v.pas[s.id], "UAS " + s.nama, x => set("pas", s.id, x))}</td><td class="c">${hs.pas ?? "—"}</td>
           <td class="c"><b class=${a == null ? "" : a < L.KKM ? "t-red" : "t-green"}>${a ?? "—"}</b></td></tr>`; })}</tbody></table></div></${Card}>`
     : html`<${Hint}>Nilai tiap aspek tampil di rapor bagian B beserta predikatnya. ${m.aspek.map((t, i) => `A${i + 1} = ${t}`).join(" · ")}</${Hint}>
