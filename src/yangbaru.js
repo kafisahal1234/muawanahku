@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v6.29", tgl: "8 Desember 2026", penting: true,
+    staf: ["Folder menu kini seperti di iPhone: ketuk folder, isinya membesar di atas Beranda. Tutup dengan mengetuk area kosong, menarik ke bawah, atau tombol kembali.", "Pindah layar meluncur halus seperti iPhone. Geser dari tepi kiri layar untuk kembali: layar sebelumnya terlihat di belakang dan ikut bergeser, posisi gulirnya tetap seperti tadi.", "Lembar pilihan terasa benar-benar ditarik: mengikuti jari, memantul bila tarikan kurang, dan turun mengikuti kecepatan jari."],
+    wali: ["Pindah layar meluncur halus seperti iPhone. Geser dari tepi kiri layar untuk kembali.", "Lembar pilihan terasa benar-benar ditarik: mengikuti jari dan memantul bila tarikan kurang."] },
   { v: "v6.28", tgl: "8 Desember 2026", penting: true,
     staf: ["Menu Beranda di HP lebih rapi: menu yang sekelompok digabung jadi folder (Ibadah, Jadwal & Agenda, Pondok; Mudir & Yayasan: Rekap). Ketuk folder untuk melihat menunya.", "Menu kerja harian (Tahfidz, Asrama Saya, Mapel, Rapor, Laporan) tetap di luar folder. Semua menu tetap ada di Atur, dan menu di dalam folder bisa ditaruh sendiri di Beranda.", "Lebih mudah dengan satu tangan: geser dari tepi kiri layar ke kanan untuk kembali, tarik lembar pilihan ke bawah untuk menutup, dan tombol kembali HP kini menutup lembar/pilihan yang terbuka dulu."],
     wali: ["Lebih mudah dengan satu tangan: geser dari tepi kiri layar ke kanan untuk kembali, tarik lembar pilihan ke bawah untuk menutup, dan tombol kembali HP menutup lembar yang terbuka dulu."] },
