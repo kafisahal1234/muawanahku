@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v6.26", tgl: "8 Desember 2026", penting: true,
+    staf: ["Mutaba'ah & Ceklis Musyrif: tombol \"Centang semua\" di kepala tiap bagian (Ibadah, Adab, dan tiap kelompok ceklis). Ketuk lagi untuk menghapus centang."],
+    wali: [] },
   { v: "v6.25", tgl: "8 Desember 2026", penting: false,
     staf: ["Tanda tangan kini selalu tinta hitam (tulis di layar maupun dari foto). Tanda tangan lama yang biru otomatis menjadi hitam di rapor & surat."],
     wali: [] },

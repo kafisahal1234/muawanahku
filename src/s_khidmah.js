@@ -1,6 +1,6 @@
 // Ceklis Musyrif: ceklis harian musyrif / wali asrama (ringkasan dari "Ceklis Harian Musyrif", 58 poin → 16 butir)
 import { useState } from "preact/hooks";
-import { html, nav, useApp, Icon, Tile, Card, SubHeader, Stat, Row, Pill, Btn, Empty, Seg, Hint, Angka } from "./ui.js";
+import { html, nav, useApp, Icon, Tile, Card, SubHeader, Stat, Row, Pill, Btn, Empty, Seg, Hint, Angka, CentangSemua } from "./ui.js";
 import { S, all, get, put, toast } from "./store.js";
 import * as L from "./logic.js";
 import { usePeriode } from "./s_rekap.js";
@@ -117,6 +117,9 @@ export function Khidmah({ tgl: t0, gid: g0 }) {
   };
   const tog = id => { if (!boleh) return; const n = new Set(cek); n.has(id) ? n.delete(id) : n.add(id); setCek(n); simpan(n); };
   const semuaButir = (b, ids) => { if (!boleh) return; const n = new Set(cek), on = ids.every(i => selesai.has(i)); ids.forEach(i => { if (h.au[i] !== true) on ? n.delete(i) : n.add(i); }); setCek(n); simpan(n); };
+  // v6.26: centang semua per kelompok (tugas otomatis / wajib dari data tidak diubah)
+  const bebasDari = units => units.filter(u => h.au[u.id] !== true && !u.b.wajibAuto).map(u => u.id);
+  const semuaGrup = units => { if (!boleh) return; const ids = bebasDari(units), on = ids.length && ids.every(i => cek.has(i)), n = new Set(cek); ids.forEach(i => (on ? n.delete(i) : n.add(i))); setCek(n); simpan(n); };
   const grup = KHIDMAH.map(gr => ({ gr, units: h.units.filter(u => u.g.id === gr.id) })).filter(x => x.units.length);
   return html`<${SubHeader} title="Ceklis Musyrif" sub=${`${milik ? "" : g.pendek + " · "}${a ? "Asrama " + a.nama + " · " : ""}${L.fmtTgl(tgl)}`} />
     <div class="wrap">
@@ -128,7 +131,8 @@ export function Khidmah({ tgl: t0, gid: g0 }) {
         <small>${pct >= 100 ? "MasyaAllah, ceklis hari ini lengkap." : boleh ? tgl < L.today() ? "Isi menyusul (rapel). Tersimpan otomatis setiap dicentang." : "Centang setiap tugas begitu selesai. Tersimpan otomatis." : milik ? "Ceklis hanya bisa dirapel paling lambat 3 hari." : "Hanya melihat."}</small></div></div>
       ${grup.map(({ gr, units }) => { const ok = units.filter(u => selesai.has(u.id)).length;
         const butir = [...new Set(units.map(u => u.b))];
-        return html`<${Card} title=${gr.judul} right=${html`<small>${ok}/${units.length}</small>`}>${butir.map(b => {
+        const bebas = bebasDari(units);
+        return html`<${Card} title=${gr.judul} right=${html`<${CentangSemua} n=${ok} dari=${units.length} semua=${bebas.length > 0 && bebas.every(i => cek.has(i))} disabled=${!boleh || !bebas.length} onClick=${() => semuaGrup(units)} />`}>${butir.map(b => {
           const us = units.filter(u => u.b === b), single = !b.sub, u0 = us[0], src = b.auto ? { halaqah: "absen halaqah", setoran: "setoran ziyadah", motd: "absen MOTD", mutabaah: "mutaba'ah" }[b.auto] : null;
           if (single) { const on = selesai.has(u0.id), au = h.au[u0.id], kunci = au === true || b.wajibAuto;
             return html`<button class=${"check " + (on ? "on " : "") + (kunci ? "auto" : "")} aria-pressed=${on} disabled=${kunci || !boleh} onClick=${() => tog(u0.id)}>
