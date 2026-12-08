@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v6.36", tgl: "8 Desember 2026", penting: false,
+    staf: ["Rapor: nilai PAS dan Nilai Akhir mapel kini tetap muncul walau projek (atau UTS) belum diisi — PAS dihitung dari nilai yang sudah ada."],
+    wali: [] },
   { v: "v6.35", tgl: "8 Desember 2026", penting: false,
     staf: ["Geser pindah tab lebih halus seperti Instagram: tab sebelah ikut terlihat sejak jari mulai menggeser, lalu meluncur mulus tanpa kedip."],
     wali: ["Geser pindah tab lebih halus: tab sebelah ikut terlihat sejak jari mulai menggeser, lalu meluncur mulus tanpa kedip."] },
