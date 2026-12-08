@@ -84,7 +84,7 @@ export function RaporList() {
   const [scope, setScope] = useState(opsi[0][0]); const [q, setQ] = useState("");
   const list = (scope === "all" ? L.santriList().filter(s => !lingkupMudir || L.pondokOfSantri(s) === lingkupMudir) : scope === "kelas" ? L.santriList().filter(s => kelasAjar.includes(s.kelas)) : L.santriAsrama(scope)).filter(s => s.nama.toLowerCase().includes(q.toLowerCase()));
   return html`<${SubHeader} title="Rapor" sub="Semester ganjil 2026/2027 · tersusun otomatis">${opsi.length > 1 ? html`<${Seg} small items=${opsi} value=${scope} onChange=${setScope} />` : null}</${SubHeader}>
-    <div class="wrap"><${SearchBox} value=${q} onInput=${setQ} />${L.kelompokPondok(list, s => L.pondokOfSantri(s)).filter(g => g.isi.length).map(g => html`<${Card} title=${`${g.nama} · ${g.ket} (${g.isi.length})`}><div class="list">${g.isi.map(s => html`<${Row} name=${s.nama} sub=${`Kelas ${s.kelas} · ${L.asramaAman(s.asrama).nama}`} onClick=${() => nav.go("raporView", { sid: s.id })} />`)}</div></${Card}>`)}</div>`;
+    <div class="wrap"><${SearchBox} value=${q} onInput=${setQ} />${L.kelompokPondok(list, s => L.pondokOfSantri(s)).filter(g => g.isi.length).map(g => html`<${Card} title=${`${g.nama} · ${g.ket} (${g.isi.length})`}><div class="list">${g.isi.map(s => html`<${Row} name=${s.nama} sub=${L.kurangRapor(s.id).length ? html`Kelas ${s.kelas} · ${L.asramaAman(s.asrama).nama}<span class="rp-tanda">⚠ Nilai belum lengkap</span>` : `Kelas ${s.kelas} · ${L.asramaAman(s.asrama).nama}`} onClick=${() => nav.go("raporView", { sid: s.id })} />`)}</div></${Card}>`)}</div>`;
 }
 
 export { RaporView } from "./s_rapor.js";
