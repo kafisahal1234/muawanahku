@@ -21,6 +21,7 @@ import { IKON_IG, IKON_TIKTOK } from "./ikon_sosmed.js";
 import { dengarTerbaru, bacaDoc, tulisDoc, hapusDoc, diStorage } from "./cloud.js";
 import { VERSI } from "./s_system.js";
 import { KartuPasang } from "./pasang.js";
+import { aturDaftarTab } from "./geser_tab.js";
 
 export const TAMU = { kind: "tamu", id: "tamu" };
 export const tamu = () => !!nav.user && nav.user.kind === "tamu";
@@ -197,6 +198,7 @@ export function InfoPondok() {
 // tab bawah tamu (gaya sama dengan akun lain)
 const TAB_TAMU = [["home", "Beranda", "home"], ["kabarTab", "Kabar", "kabar"], ["info", "Info", "globe"], ["masuk", "Masuk", "user"]];
 export function TamuNav() {
+  aturDaftarTab(TAB_TAMU.filter(x => x[0] !== "masuk").map(x => x[0]));
   return html`<nav class="bnav bnav-wa tm-nav" aria-label="Navigasi tamu">${TAB_TAMU.map(([k, lab, ic]) => html`<button type="button" class=${nav.tab === k ? "on" : ""} aria-current=${nav.tab === k ? "page" : null}
     onClick=${() => (k === "masuk" ? keHalamanMasuk() : nav.setTab(k))}><i><${Icon} n=${ic} s=${24} w=${2.1} /></i><em>${lab}</em></button>`)}</nav>`;
 }
