@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v6.32", tgl: "8 Desember 2026", penting: false,
+    staf: ["Kartu waktu sholat dan menu Beranda naik sedikit dan lebih rapat, sehingga 3 baris menu terlihat utuh."],
+    wali: ["Kartu waktu sholat dan pintasan di Beranda naik sedikit dan lebih rapat."] },
   { v: "v6.31", tgl: "8 Desember 2026", penting: true,
     staf: ["Menu Beranda kembali sederhana tanpa folder: 11 menu dalam 3 baris, dan tombol Lainnya di pojok kanan bawah untuk membuka semua menu (urutan diatur lewat Lainnya → Atur).", "Menu langsung di bawah kartu waktu sholat; kartu tugas, laporan, dan info lain pindah ke bawah menu.", "Menu yang jarang dibuka masuk ke menu induknya: Kalender di menu Kurikulum, Ceklis Musyrif (Mudir) di menu Kesantrian, Tampilan Beranda & Laporan Galat (Admin) di Data Master. Menu Jadwal Kunjungan dihapus, dan Jadwal Mengajar hanya di menu Kurikulum.", "Pindah layar dan geser kembali lebih halus, tidak berkedip lagi, dan layar rekap terbuka lebih cepat."],
     wali: ["Pindah layar dan geser kembali lebih halus, tidak berkedip lagi.", "Jadwal kunjungan tidak lagi ditampilkan di aplikasi."] },

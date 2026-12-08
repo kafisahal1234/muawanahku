@@ -3475,3 +3475,10 @@ html body .gk-lapis .scr .tiles .tile{animation:none!important}
 html.gk-on .app>.scr.dir-fwd,html.gk-on .app>.scr.dir-back{animation:none!important}
 html.gk-on .app>.scr.dir-fwd .tiles .tile,html.gk-on .app>.scr.dir-back .tiles .tile,html.gk-on .app>.scr.dir-fwd .card,html.gk-on .app>.scr.dir-back .card,
 html.gk-on .app>.scr.dir-back .sum:after,html.gk-on .app>.scr.dir-fwd>.wrap>*,html.gk-on .app>.scr.dir-back>.wrap>*{animation:none!important}
+/* v6.31b (keputusan pengguna): kartu sholat & kartu menu naik sedikit — kepala 16px lebih pendek, jarak kartu sholat → menu dirapatkan */
+@media (max-width:1023px),(hover:none),(pointer:coarse){
+  .ht-pin .ht.ht-geser.ht-setengah{padding-bottom:246px!important}
+  .ht-pin .hc.hc-setengah{margin-bottom:0!important}
+  .ht-pin{padding-bottom:6px}
+}
+@media ((max-width:1023px),(hover:none),(pointer:coarse)) and (max-height:720px){.ht-pin .ht.ht-geser.ht-setengah{padding-bottom:206px!important}}
