@@ -20,7 +20,7 @@ const fotoAnggota = (kind, id) => (kind === "santri" ? fotoSantri(id) : fotoUser
 // foto poster setengah badan tanpa latar (dibuat saat unggah, src/potong.js)
 const badanAnggota = (kind, id) => { const p = get("profil", kind === "santri" ? "s_" + id : id) || {}; return p.fotoBadan && p.fotoMasker ? { fotoBadan: p.fotoBadan, fotoMasker: p.fotoMasker } : {}; };
 // Kabar percobaan sebelum tanggal ini tidak ditampilkan (data sumber tidak dihapus)
-const MULAI = new Date("2026-11-29T13:00:00+07:00").getTime();
+const MULAI = new Date("2026-10-01T00:00:00+07:00").getTime(); // v6.46 (keputusan pengguna): kabar mulai 1 Oktober 2026
 // Masa simpan (v5.75, keputusan pengguna): SEMUA posting kabar tampil 2,5 tahun (913 hari), terbaru paling atas; setelah itu tidak tampil lagi (Barakallah, komentar & album dihapus server)
 export const HARI_SIMPAN = 913;
 
