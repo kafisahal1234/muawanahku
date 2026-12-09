@@ -52,7 +52,9 @@ export function bangunPublik() {
 let _sibuk = false, _tAkhir = 0;
 export async function selaraskanPublik() {
   if (_sibuk || !S.ready || !S.cloud || !S.sesi || S.sesi.jenis !== "staff" || S.terputus || (typeof navigator !== "undefined" && navigator.onLine === false)) return;
-  if (!Object.keys(S.data.santriEdit || {}).length || Date.now() - _tAkhir < 60000) return; // data induk belum terbaca → jangan menyusun (bisa menghapus posting)
+  // v6.50 hemat HP: hanya HP Admin/Mudir yang menyusun salinan tamu, paling cepat tiap 10 menit (dulu semua HP staf tiap menit)
+  const st = nav.user && nav.user.kind === "staff" ? L.staffById(nav.user.id) : null; if (!st || !(st.roles || []).some(r => r === "admin" || r === "mudir")) return;
+  if (!Object.keys(S.data.santriEdit || {}).length || Date.now() - _tAkhir < 600000) return; // data induk belum terbaca → jangan menyusun (bisa menghapus posting)
   _sibuk = true; _tAkhir = Date.now();
   try {
     const { items, foto } = bangunPublik(), h = {}, f = {};

@@ -260,7 +260,10 @@ export async function keluarSesi() {
 }
 export const pakaiSesi = () => S.mode === "db" && !!S.cloud;
 
-export function all(col) { return Object.entries(S.data[col] || {}).map(([id, v]) => ({ id, ...v })); }
+// v6.50 (laporan pengguna: aplikasi berat): hasil all() disimpan sementara per isi koleksi (objek koleksi diganti setiap ada
+// perubahan, jadi simpanan otomatis basi). Dulu tiap panggilan menyalin ribuan setoran → Beranda/menu terasa berat.
+const _all = new Map();
+export function all(col) { const src = S.data[col] || {}; let c = _all.get(col); if (!c || c.src !== src) { c = { src, l: Object.entries(src).map(([id, v]) => ({ id, ...v })) }; _all.set(col, c); } return c.l.slice(); }
 export function get(col, id) { const v = (S.data[col] || {})[id]; return v ? { id, ...v } : null; }
 
 // v5.92 penolakan server yang datang setelah tombol simpan selesai (lihat tulisCepat di cloud.js)
