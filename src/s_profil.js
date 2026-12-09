@@ -106,8 +106,8 @@ export function FotoEdit({ nama, size = 96, kunci, terkunci }) {
   const k = kunci || kunciFoto(nav.user), pr = get("profil", k) || {}, [busy, setBusy] = useState(false), [ask, setAsk] = useState(false);
   const pilih = async e => { const f = e.target.files && e.target.files[0]; e.target.value = ""; if (!f) return;
     if (!/^image\//.test(f.type)) return toast("Pilih file gambar (JPG/PNG).", "err");
-    setBusy(true); try { const h = await siapkanFoto(f, 480), o = { ...pr, foto: h.foto, fotoTs: Date.now() }; if (h.fotoBadan) { o.fotoBadan = h.fotoBadan; o.fotoMasker = h.fotoMasker; }
-      if (await put("profil", k, o)) toast((pr.foto ? "Foto profil diganti" : "Foto profil ditambahkan") + (h.fotoBadan ? " · latar dihapus untuk poster" : "")); } catch (x) { toast("Foto tidak bisa dibaca. Coba foto lain.", "err"); } setBusy(false); };
+    setBusy(true); try { const h = await siapkanFoto(f, 480), o = { ...pr, foto: h.foto, fotoTs: Date.now() }; delete o.fotoBadan; delete o.fotoMasker; delete o.posterGagal; if (h.fotoBadan) { o.fotoBadan = h.fotoBadan; o.fotoMasker = h.fotoMasker; }
+      if (await put("profil", k, o)) toast((pr.foto ? "Foto profil diganti" : "Foto profil ditambahkan") + (h.fotoBadan ? " · latar dihapus untuk poster" : ""), h.fotoBadan ? "ok" : undefined); if (h.gagalPoster) setTimeout(() => toast("Latar foto belum bisa dihapus untuk poster: " + h.gagalPoster, "err"), 1600); } catch (x) { toast("Foto tidak bisa dibaca. Coba foto lain.", "err"); } setBusy(false); };
   const hapus = async () => { setAsk(false); const o = { ...pr }; delete o.foto; delete o.fotoBadan; delete o.fotoMasker; if (await put("profil", k, o)) toast("Foto profil dihapus"); };
   const [lihat, setLihat] = useState(false);
   if (terkunci) return html`<div class="foto-blk"><div class="foto-edit">${pr.foto ? html`<button type="button" class="foto-btn" aria-label="Lihat foto profil" onClick=${() => setLihat(true)}><${FotoAv} src=${pr.foto} nama=${nama} size=${size} /></button>` : html`<span class="foto-btn"><${FotoAv} nama=${nama} size=${size} /></span>`}</div>
