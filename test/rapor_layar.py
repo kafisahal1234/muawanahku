@@ -26,9 +26,11 @@ async def main():
             await pg.click("text=Muat ke layar"); await pg.wait_for_timeout(300)
             for tombol, ext in [("Unduh PDF", "pdf"), ("Unduh Word", "docx")]:
                 try:
-                    async with pg.expect_download(timeout=60000) as dl: await pg.click(f"text={tombol}")
+                    async with pg.expect_download(timeout=60000) as dl:
+                        await pg.click(f"text={tombol}"); await pg.wait_for_timeout(400)
+                        if await pg.locator("text=Tetap unduh").count(): await pg.locator("button:has-text('Tetap unduh')").click()
                     await (await dl.value).save_as(str(D / f"rapor_{nama}.{ext}"))
                 except Exception as e: errs.append(f"{tombol} {nama}: {e}")
-                await pg.wait_for_timeout(500)
+                await pg.wait_for_timeout(500); await pg.keyboard.press("Escape"); await pg.wait_for_timeout(300)
         print("ERR", errs); await b.close()
 asyncio.run(main())
