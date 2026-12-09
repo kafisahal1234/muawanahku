@@ -250,17 +250,37 @@ export const TTD_ROLES = ["mudir", "wadir_tahfidz", "wadir_kurikulum", "wadir_ke
 // v6.25 (keputusan pengguna): tanda tangan selalu HITAM. Tanda tangan lama berwarna (biru/asli) dihitamkan di HP
 // (warna diganti hitam, tingkat transparan tetap) lalu disimpan sementara; pemiliknya menyimpan versi hitam ke database (migrasiTtd).
 const _ttdHitam = new Map(), _ttdProses = new Set();
+// v6.48 (keputusan pengguna): semua tanda tangan TEBAL seragam (contoh = tanda tangan Mudir). Tinta dihitamkan lalu goresan
+// yang tipis ditebalkan sampai ±5% tinggi coretan (lebar goresan diperkirakan dari luas tinta ÷ keliling). Hanya tampilan —
+// gambar tersimpan tidak diubah.
+export const TTD_TEBAL = 0.05;
+export function tebalkanAlfa(a, W, H) {
+  let A = 0, E = 0, y0 = H, y1 = -1;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x; if (a[i] < 128) continue; A++; if (y < y0) y0 = y; if (y > y1) y1 = y;
+    if (x === 0 || y === 0 || x === W - 1 || y === H - 1 || a[i - 1] < 128 || a[i + 1] < 128 || a[i - W] < 128 || a[i + W] < 128) E++; }
+  if (!A || !E || y1 <= y0) return a;
+  const lebar = 2 * A / E, target = (y1 - y0 + 1) * TTD_TEBAL, r = Math.min(Math.round((target - lebar) / 2), Math.ceil((y1 - y0 + 1) * 0.03));
+  if (r < 1) return a;
+  const off = []; for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) if (dx * dx + dy * dy <= r * r + r) off.push([dx, dy]);
+  const b = new Uint8ClampedArray(a.length);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let m = a[y * W + x]; if (m < 255) for (const [dx, dy] of off) { const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= W || yy >= H) continue; const v = a[yy * W + xx]; if (v > m) { m = v; if (m === 255) break; } } b[y * W + x] = m; }
+  return b;
+}
 export function hitamkanGambar(img) {
   return new Promise(res => {
     if (typeof document === "undefined" || !img) return res(null);
     const im = new Image(); im.onerror = () => res(null);
     im.onload = () => { try { const c = document.createElement("canvas"); c.width = im.naturalWidth; c.height = im.naturalHeight; const g = c.getContext("2d"); g.drawImage(im, 0, 0);
-      const d = g.getImageData(0, 0, c.width, c.height), p = d.data; for (let i = 0; i < p.length; i += 4) { p[i] = p[i + 1] = p[i + 2] = 0; } g.putImageData(d, 0, 0); res(c.toDataURL("image/png")); } catch (e) { res(null); } };
+      const W = c.width, H = c.height, d = g.getImageData(0, 0, W, H), p = d.data, a = new Uint8ClampedArray(W * H);
+      for (let i = 0, j = 0; i < p.length; i += 4, j++) a[j] = p[i + 3];
+      const b = tebalkanAlfa(a, W, H);
+      for (let i = 0, j = 0; i < p.length; i += 4, j++) { p[i] = p[i + 1] = p[i + 2] = 0; p[i + 3] = b[j]; }
+      g.putImageData(d, 0, 0); res(c.toDataURL("image/png")); } catch (e) { res(null); } };
     im.src = img;
   });
 }
 const siapkanHitam = img => { if (_ttdHitam.has(img) || _ttdProses.has(img)) return; _ttdProses.add(img); hitamkanGambar(img).then(h => { _ttdProses.delete(img); if (h) { _ttdHitam.set(img, h); segarkanTampilan(); } }); };
-export const ttdOf = id => { const t = id && get("ttd", id); if (!t || !t.img) return null; if (t.hitam) return t.img; const h = _ttdHitam.get(t.img); if (h) return h; siapkanHitam(t.img); return t.img; };
+export const ttdOf = id => { const t = id && get("ttd", id); if (!t || !t.img) return null; const h = _ttdHitam.get(t.img); if (h) return h; siapkanHitam(t.img); return t.img; };
 export const ttdData = id => { const img = ttdOf(id), t = img && get("ttd", id); return img ? { img, w: t.w || 600, h: t.h || 220 } : null; };
 export const panaskanTtd = () => { (all("ttd") || []).forEach(t => t && t.id && ttdOf(t.id)); };
 export const mudirStaff = () => STAFF.find(s => (s.roles || []).includes("mudir") && !s.mudirPondok) || STAFF.find(s => (s.roles || []).includes("mudir")) || null;

@@ -53,7 +53,7 @@ function gambarGores(g, s) {
 
 function PadTtd({ onSimpan, onBatal }) {
   const [vp, setVp] = useState(() => ({ w: innerWidth, h: innerHeight })), [tegak, setTegak] = useState(false);
-  const [tebal, setTebal] = useState(1), [n, setN] = useState(0), [busy, setBusy] = useState(false);
+  const tebal = 2, [n, setN] = useState(0), [busy, setBusy] = useState(false);
   const cv = useRef(null), gores = useRef([]), cur = useRef(null), dim = useRef({ w: 0, h: 0, dpr: 1 });
   const putar = vp.h > vp.w && !tegak; // HP tegak → area tulis diputar mendatar (HP dimiringkan ke samping)
   useEffect(() => { kunciLayar(true); const f = () => setVp({ w: innerWidth, h: innerHeight }); addEventListener("resize", f); addEventListener("orientationchange", f); return () => { kunciLayar(false); removeEventListener("resize", f); removeEventListener("orientationchange", f); }; }, []);
@@ -95,7 +95,6 @@ function PadTtd({ onSimpan, onBatal }) {
       <div class="pad-area"><canvas ref=${cv} aria-label="Area tanda tangan" onPointerDown=${down} onPointerMove=${move} onPointerUp=${up} onPointerCancel=${up}></canvas>
         <div class="pad-garis"><span>×</span></div>${!n ? html`<p class="pad-hint">Tanda tangan di sini${putar ? html`<small>Miringkan HP ke samping agar lebih leluasa</small>` : null}</p>` : null}</div>
       <div class="pad-bawah">
-        <div class="pad-grp" role="group" aria-label="Ketebalan">${["Tipis", "Sedang", "Tebal"].map((t, i) => html`<button type="button" class=${"pad-chip" + (tebal === i ? " on" : "")} aria-pressed=${tebal === i} onClick=${() => setTebal(i)}>${t}</button>`)}</div>
         <div class="pad-grp"><button type="button" class="pad-chip" disabled=${!n} onClick=${urung}><${Icon} n="repeat" s=${16} />Urungkan</button><button type="button" class="pad-chip" disabled=${!n} onClick=${hapus}><${Icon} n="trash" s=${16} />Ulangi</button>
           ${vp.h > vp.w ? html`<button type="button" class="pad-chip" onClick=${() => setTegak(!tegak)}>${tegak ? "Mode mendatar" : "Mode tegak"}</button>` : null}</div></div>
     </div></div>`, document.body);
