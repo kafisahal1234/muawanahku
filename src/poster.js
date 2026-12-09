@@ -2,13 +2,18 @@
 // Tasmi' (tosca), Selesai Juz (emas-hijau), Milad, dan Informasi/Pengingat (hijau tua) — semua berlatar gedung pondok.
 // Poster yang tampil di layar juga bisa disimpan / dibagikan sebagai gambar PNG (posterPNG).
 import { html } from "./ui.js";
-import { ASET, FONT_CSS } from "./poster_aset.js";
+import { paket, muatPaket } from "./paket.js";
+import { segarkanTampilan } from "./store.js";
+// v6.43: gambar, huruf & kalimat Arab poster dimuat terpisah (paket "poster") saat poster pertama kali tampil
+let ASET = {}, FONT_CSS = "", ARAB = {};
+const pakai = p => { ASET = p.ASET; FONT_CSS = p.FONT_CSS; ARAB = p.ARAB; };
+export const siapPoster = () => muatPaket("poster").then(p => { pakai(p); return p; });
+const posterSiap = () => { if (FONT_CSS) return true; const p = paket("poster"); if (p) { pakai(p); return true; } siapPoster().then(() => segarkanTampilan(), () => { }); return false; };
 
 let fontPasang = false;
 export function pasangFontPoster() { if (fontPasang || typeof document === "undefined") return; const s = document.createElement("style"); s.textContent = FONT_CSS; document.head.appendChild(s); fontPasang = true; }
 
 const W = 1080, H = 1350, C = W / 2;
-import { ARAB } from "./poster_arab.js";
 import { IKON_IG, IKON_TIKTOK } from "./ikon_sosmed.js";
 // kalimat Arab digambar sebagai path (sudah tersambung benar di semua HP, termasuk iPhone)
 const ArabPath = ({ t, x, y, size, fill }) => { const a = ARAB[t]; if (!a) return html`<text x=${x} y=${y} text-anchor="middle" font-family=${AR} font-size=${size} fill=${fill}>${t}</text>`; const s = size / a.upm;
@@ -153,6 +158,7 @@ function Info({ x, k }) {
 // ---------- komponen ----------
 const kunci = id => "p" + String(id).replace(/[^a-z0-9]/gi, "").slice(-24);
 export function PosterSvg({ x, cls = "" }) {
+  if (!posterSiap()) return html`<svg class=${"poster-svg poster-muat " + cls} data-poster-muat=${x.id} xmlns="http://www.w3.org/2000/svg" viewBox=${`0 0 ${W} ${H}`} role="img" aria-label=${"Poster: " + x.judul}><rect width=${W} height=${H} fill="#0F5A3C" /></svg>`;
   pasangFontPoster();
   const k = kunci(x.id), J = x.tipe === "tasmi" ? Tasmi : x.tipe === "khatam" ? Khatam : x.tipe === "milad" ? Milad : Info;
   return html`<svg class=${"poster-svg " + cls} data-poster=${x.id} xmlns="http://www.w3.org/2000/svg" viewBox=${`0 0 ${W} ${H}`} role="img" aria-label=${"Poster: " + x.judul}><${J} x=${x} k=${k} /></svg>`;
@@ -160,6 +166,7 @@ export function PosterSvg({ x, cls = "" }) {
 // Simpan poster yang sedang tampil menjadi gambar 1080×1350 — v5.45: JPG (tersimpan sebagai FOTO di galeri, bukan berkas)
 export const posterJPG = id => posterPNG(id, "image/jpeg", 0.93);
 export async function posterPNG(id, jenis = "image/png", mutu) {
+  await siapPoster();
   const el = document.querySelector(`svg[data-poster="${CSS.escape(id)}"]`); if (!el) throw new Error("Poster belum tampil.");
   let s = new XMLSerializer().serializeToString(el);
   Object.keys(BLOB).forEach(k => { if (BLOB[k] !== ASET[k]) s = s.split(BLOB[k]).join(ASET[k]); });

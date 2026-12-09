@@ -3,7 +3,8 @@
 import { stempelImg } from "./stempel.js";
 import { all, get } from "./store.js";
 import * as L from "./logic.js";
-import { SURAT_HEAD, SURAT_FOOT } from "./surat_assets.js";
+import { paket, muatPaket } from "./paket.js";
+export const siapSurat = () => muatPaket("dok");
 
 const esc = t => String(t == null ? "" : t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const ROM = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
@@ -96,7 +97,7 @@ p{margin:0 0 2.4mm;text-align:justify}.salam{font-style:italic;margin-bottom:1.6
 export function suratDoc(judul, pages) {
   return `<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(judul)}</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet"><style>${CSS}</style></head>
-<body>${pages.map(b => `<section class="pg"><img class="hd" src="${SURAT_HEAD}" alt=""><img class="ft" src="${SURAT_FOOT}" alt=""><div class="bd">${b}</div><div class="auto">Dibuat otomatis oleh sistem MuawanahQu</div></section>`).join("")}
+<body>${pages.map(b => `<section class="pg"><img class="hd" src="${(paket("dok") || {}).SURAT_HEAD || ""}" alt=""><img class="ft" src="${(paket("dok") || {}).SURAT_FOOT || ""}" alt=""><div class="bd">${b}</div><div class="auto">Dibuat otomatis oleh sistem MuawanahQu</div></section>`).join("")}
 <script>(function(){function fit(){document.querySelectorAll(".pg").forEach(function(p){var b=p.querySelector(".bd"),max=p.getBoundingClientRect().top+251*96/25.4,z=1;
 b.style.transform="";b.style.left=b.style.right="20mm";while(b.getBoundingClientRect().bottom>max&&z>0.74){z-=0.02;b.style.transformOrigin="top center";b.style.transform="scale("+z+")";b.style.left=b.style.right=(20-85*(1/z-1))+"mm";}});}
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);addEventListener("load",fit);fit();})();</script></body></html>`;

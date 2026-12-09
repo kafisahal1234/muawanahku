@@ -18,10 +18,12 @@ const GAGAL = "Data Al-Qur'an belum bisa dimuat. Periksa internet lalu buka lagi
 const ambil = u => fetch(u).catch(() => { throw new Error(GAGAL); }).then(r => { if (!r.ok) throw new Error(GAGAL); return r.json(); });
 function muatArab() {
   if (_data) return Promise.resolve(_data);
+  // v6.43: arab.json & baris.json diunduh BERSAMAAN (dulu berurutan → menunggu dua kali)
+  const jb = ambil("quran/baris.json?v=" + __ASETV__).catch(() => null);
   return (_janji = _janji || ambil("quran/arab.json?v=" + __ASETV__).then(d => {
     const hal = Array.from({ length: 605 }, () => []); // hal[p] = [[surah, ayat], ...]
     d.h.forEach((l, s) => l.forEach((p, a) => hal[p].push([s + 1, a + 1])));
-    _data = { a: d.a, h: d.h, hal, baris: null }; return ambil("quran/baris.json?v=" + __ASETV__).then(b => { _data.baris = b; }, () => { }).then(() => _data);
+    _data = { a: d.a, h: d.h, hal, baris: null }; return jb.then(b => { _data.baris = b; return _data; });
   }).catch(e => { _janji = null; throw e; }));
 }
 const muatTerjemah = () => (_terj ? Promise.resolve(_terj) : (_janjiT = _janjiT || ambil("quran/terjemah.json?v=" + __ASETV__).then(t => (_terj = t)).catch(e => { _janjiT = null; throw e; })));

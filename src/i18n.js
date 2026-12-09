@@ -1,7 +1,8 @@
 // Tema (terang/gelap) & bahasa (Indonesia/English/العربية) — disimpan di HP ini
 import { KAMUS as K1, HARI, BULAN } from "./kamus.js";
-import { KAMUS2 } from "./kamus2.js";
-const KAMUS = { ...KAMUS2, ...K1 };
+import { muatPaket } from "./paket.js";
+// v6.43: kamus besar (kamus2) dimuat hanya bila bahasa bukan Indonesia
+const KAMUS = { ...K1 };
 const LS = (k, d) => { try { return localStorage.getItem(k) || d; } catch (e) { return d; } };
 const akar = () => document.documentElement;
 
@@ -142,6 +143,7 @@ export function terapkanBahasa() {
   if (b === "id" || typeof MutationObserver === "undefined") return;
   const i = IX[b];
   const mulai = () => {
+    muatPaket("kamus").then(K2 => { Object.keys(K2).forEach(k => { if (!K1[k]) KAMUS[k] = K2[k]; }); prosesNode(document.body, i); }).catch(() => { });
     prosesNode(document.body, i);
     new MutationObserver(ms => { for (const m of ms) { if (m.type === "childList") m.addedNodes.forEach(n => prosesNode(n, i)); else prosesNode(m.target, i); } })
       .observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATR });

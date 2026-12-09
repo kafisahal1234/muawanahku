@@ -184,7 +184,7 @@ export function Asisten({ tanya, lampiran: lampAwal } = {}) {
   const ulangi = () => { const i = msgs.map(m => m.r).lastIndexOf("u"); if (i < 0 || busy) return; jalankan(msgs.slice(0, i), msgs[i], []); };
   const ubah = () => { const i = msgs.map(m => m.r).lastIndexOf("u"); if (i < 0 || busy) return; setQ(msgs[i].t || ""); const sisa = msgs.slice(0, i); setMsgs(sisa); if (cid) simpanPercakapan(cid, sisa); setTimeout(() => inp.current && inp.current.focus(), 50); };
   const baru = () => { if (busy) stopRef.current = true; setCid(null); setMsgs([]); setQ(""); setRiw(false); };
-  const buka = id => { if (!id) return baru(); const c = muatChat().find(x => x.id === id); if (c) { setCid(id); setMsgs(c.msgs); setLamp([]); setRiw(false); ikuti.current = true; } };
+  const buka = id => { if (!id) return baru(); const c = muatChat().find(x => x.id === id); if (c) { setCid(id); setMsgs(c.msgs); setRiw(false); ikuti.current = true; } };
   const mic = () => {
     if (dengar && rec.current) { try { rec.current.stop(); } catch (e) { } return; }
     const r = new SR(); rec.current = r; r.lang = "id-ID"; r.interimResults = true; r.continuous = false;
