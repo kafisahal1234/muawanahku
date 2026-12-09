@@ -62,7 +62,10 @@ export async function siapkanFoto(file, n = 480) {
 import { S, all, get, put } from "./store.js";
 import * as L from "./logic.js";
 const sidikFoto = f => String(f || "").length + ":" + String(f || "").slice(-24);
-let _jalan = false;
+let _jalan = false, _sentuh = 0;
+try { addEventListener("pointerdown", () => { _sentuh = Date.now(); }, { passive: true, capture: true }); addEventListener("scroll", () => { _sentuh = Date.now(); }, { passive: true, capture: true }); } catch (e) { }
+// v6.49 (laporan pengguna: aplikasi nge-lag): hanya saat HP benar-benar diam (tidak disentuh/digulir ≥ 6 dtk), jeda 10 dtk antar-foto
+const tungguDiam = async () => { for (let i = 0; i < 60; i++) { if (!document.hidden && Date.now() - _sentuh > 6000) return true; await new Promise(r => setTimeout(r, 2000)); } return false; };
 export async function lengkapiFotoPoster(st) {
   if (_jalan || !st || navigator.onLine === false) return; const cn = navigator.connection; if (cn && (cn.saveData || /2g/.test(cn.effectiveType || ""))) return;
   _jalan = true;
@@ -70,10 +73,10 @@ export async function lengkapiFotoPoster(st) {
     const r = st.roles || [], semua = r.some(x => ["admin", "mudir", "wadir_kesantrian", "wadir_tahfidz", "wadir_kurikulum", "yayasan"].includes(x));
     const asr = new Set(L.ASRAMA.filter(a => a.musyrif === st.id).map(a => a.id)), santri = new Map(L.santriList().map(s => [s.id, s]));
     const boleh = id => id === st.id || semua || (id.startsWith("s_") && santri.has(id.slice(2)) && asr.has(santri.get(id.slice(2)).asrama));
-    const antre = all("profil").filter(p => p && p.id && p.foto && !(p.fotoBadan && p.fotoMasker) && p.posterGagal !== sidikFoto(p.foto) && boleh(p.id)).slice(0, 12);
+    const antre = all("profil").filter(p => p && p.id && p.foto && !(p.fotoBadan && p.fotoMasker) && p.posterGagal !== sidikFoto(p.foto) && boleh(p.id)).slice(0, 3);
     for (const p of antre) {
-      if (document.hidden || navigator.onLine === false) break;
-      await new Promise(r => (window.requestIdleCallback ? requestIdleCallback(r, { timeout: 3000 }) : setTimeout(r, 400)));
+      if (navigator.onLine === false || !(await tungguDiam())) break;
+      await new Promise(r => setTimeout(r, 10000)); if (Date.now() - _sentuh < 6000 || document.hidden) continue;
       const kini = get("profil", p.id); if (!kini || kini.foto !== p.foto || (kini.fotoBadan && kini.fotoMasker)) continue;
       let tambah;
       try { tambah = await fotoPoster(p.foto); } catch (e) { tambah = { posterGagal: sidikFoto(p.foto) }; if (/dimuat/.test((e && e.message) || "")) break; }

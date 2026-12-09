@@ -13,6 +13,7 @@ import { TombolKabarIzin, TombolKabarBap } from "./s_wa.js";
 import { Evaluasi } from "./s_laporan.js";
 import { evKesantrian, denganLalu } from "./evaluasi.js";
 import { logUbah, hapusData } from "./s_koreksi.js";
+import { siapkanStempel } from "./stempel.js";
 import { TINDAKAN, tindakanById, namaTindakan, saranTindakan, suratUntukBap, buatSurat, siapSurat, nomorIzin, nomorBap, selesaiSkorsing } from "./surat.js";
 
 const inPondok = (p, sid) => { const s = L.santriById(sid); return s && (!p || L.pondokOfSantri(s) === p); };
@@ -265,7 +266,7 @@ export function SuratView({ jenis, id }) {
   useApp();
   const rec = jenis === "izin" ? get("izin", id) : get("bap", id), wali = nav.user && nav.user.kind === "wali";
   const w = useLebar(), ref = useRef(null), dlOk = useDownloads();
-  const [, setDok] = useState(0); useEffect(() => { siapSurat().then(() => setDok(1), () => { }); }, []);
+  const [, setDok] = useState(0); useEffect(() => { Promise.all([siapSurat(), siapkanStempel()]).then(() => setDok(1), () => { }); }, []);
   if (!rec || (wali && (rec.santri !== nav.user.id || jenis === "bap"))) return html`<${SubHeader} title="Surat" /><div class="wrap"><${Empty} t="Surat tidak ditemukan." /></div>`;
   const sr = buatSurat(jenis, id), k = Math.min(1, (Math.min(w, 840) - 32) / 794);
   const cetak = () => { try { const fw = ref.current.contentWindow; fw.focus(); fw.print(); } catch (e) { toast("Cetak tidak tersedia di tampilan ini. Pakai tombol Unduh.", "err"); } };

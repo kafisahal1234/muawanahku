@@ -254,23 +254,29 @@ const _ttdHitam = new Map(), _ttdProses = new Set();
 // yang tipis ditebalkan sampai ±5% tinggi coretan (lebar goresan diperkirakan dari luas tinta ÷ keliling). Hanya tampilan —
 // gambar tersimpan tidak diubah.
 export const TTD_TEBAL = 0.05;
+// v6.49: cepat (jarak chamfer 2 lintasan, O(piksel)) — v6.48 memakai cakram per piksel sehingga HP nge-hang.
 export function tebalkanAlfa(a, W, H) {
   let A = 0, E = 0, y0 = H, y1 = -1;
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x; if (a[i] < 128) continue; A++; if (y < y0) y0 = y; if (y > y1) y1 = y;
     if (x === 0 || y === 0 || x === W - 1 || y === H - 1 || a[i - 1] < 128 || a[i + 1] < 128 || a[i - W] < 128 || a[i + W] < 128) E++; }
   if (!A || !E || y1 <= y0) return a;
-  const lebar = 2 * A / E, target = (y1 - y0 + 1) * TTD_TEBAL, r = Math.min(Math.round((target - lebar) / 2), Math.ceil((y1 - y0 + 1) * 0.03));
-  if (r < 1) return a;
-  const off = []; for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) if (dx * dx + dy * dy <= r * r + r) off.push([dx, dy]);
-  const b = new Uint8ClampedArray(a.length);
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let m = a[y * W + x]; if (m < 255) for (const [dx, dy] of off) { const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= W || yy >= H) continue; const v = a[yy * W + xx]; if (v > m) { m = v; if (m === 255) break; } } b[y * W + x] = m; }
+  const lebar = 2 * A / E, target = (y1 - y0 + 1) * TTD_TEBAL, r = Math.min((target - lebar) / 2, (y1 - y0 + 1) * 0.03);
+  if (r < 0.75) return a;
+  const N = W * H, d = new Float32Array(N), INF = 1e9, D1 = 1, D2 = 1.4142;
+  for (let i = 0; i < N; i++) d[i] = a[i] >= 128 ? 0 : INF;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x; let v = d[i]; if (!v) continue;
+    if (x > 0) v = Math.min(v, d[i - 1] + D1); if (y > 0) { v = Math.min(v, d[i - W] + D1); if (x > 0) v = Math.min(v, d[i - W - 1] + D2); if (x < W - 1) v = Math.min(v, d[i - W + 1] + D2); } d[i] = v; }
+  for (let y = H - 1; y >= 0; y--) for (let x = W - 1; x >= 0; x--) { const i = y * W + x; let v = d[i]; if (!v) continue;
+    if (x < W - 1) v = Math.min(v, d[i + 1] + D1); if (y < H - 1) { v = Math.min(v, d[i + W] + D1); if (x < W - 1) v = Math.min(v, d[i + W + 1] + D2); if (x > 0) v = Math.min(v, d[i + W - 1] + D2); } d[i] = v; }
+  const b = new Uint8ClampedArray(N);
+  for (let i = 0; i < N; i++) { const t = r + 0.5 - d[i]; b[i] = Math.max(a[i], t >= 1 ? 255 : t <= 0 ? 0 : Math.round(t * 255)); }
   return b;
 }
 export function hitamkanGambar(img) {
   return new Promise(res => {
     if (typeof document === "undefined" || !img) return res(null);
     const im = new Image(); im.onerror = () => res(null);
-    im.onload = () => { try { const c = document.createElement("canvas"); c.width = im.naturalWidth; c.height = im.naturalHeight; const g = c.getContext("2d"); g.drawImage(im, 0, 0);
+    im.onload = () => { try { const c = document.createElement("canvas"), k = Math.min(1, 900 / Math.max(1, im.naturalWidth)); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k); const g = c.getContext("2d"); g.drawImage(im, 0, 0, c.width, c.height);
       const W = c.width, H = c.height, d = g.getImageData(0, 0, W, H), p = d.data, a = new Uint8ClampedArray(W * H);
       for (let i = 0, j = 0; i < p.length; i += 4, j++) a[j] = p[i + 3];
       const b = tebalkanAlfa(a, W, H);
@@ -279,7 +285,9 @@ export function hitamkanGambar(img) {
     im.src = img;
   });
 }
-const siapkanHitam = img => { if (_ttdHitam.has(img) || _ttdProses.has(img)) return; _ttdProses.add(img); hitamkanGambar(img).then(h => { _ttdProses.delete(img); if (h) { _ttdHitam.set(img, h); segarkanTampilan(); } }); };
+let _ttdAntre = Promise.resolve();
+const luang = () => new Promise(r => (typeof requestIdleCallback === "function" ? requestIdleCallback(r, { timeout: 1500 }) : setTimeout(r, 60)));
+const siapkanHitam = img => { if (_ttdHitam.has(img) || _ttdProses.has(img)) return; _ttdProses.add(img); _ttdAntre = _ttdAntre.then(luang).then(() => hitamkanGambar(img)).then(h => { _ttdProses.delete(img); if (h) { _ttdHitam.set(img, h); segarkanTampilan(); } }, () => _ttdProses.delete(img)); };
 export const ttdOf = id => { const t = id && get("ttd", id); if (!t || !t.img) return null; const h = _ttdHitam.get(t.img); if (h) return h; siapkanHitam(t.img); return t.img; };
 export const ttdData = id => { const img = ttdOf(id), t = img && get("ttd", id); return img ? { img, w: t.w || 600, h: t.h || 220 } : null; };
 export const panaskanTtd = () => { (all("ttd") || []).forEach(t => t && t.id && ttdOf(t.id)); };
