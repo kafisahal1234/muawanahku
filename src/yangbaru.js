@@ -9,6 +9,7 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v6.45", tgl: "9 Desember 2026", penting: false, staf: ["Perbaikan layar bertumpuk & meredup saat pindah layar di iPhone.", "Bulatan story lebih besar dengan warna seperti Instagram."], wali: ["Perbaikan layar bertumpuk & meredup di iPhone.", "Bulatan story lebih besar seperti Instagram."] },
   { v: "v6.44", tgl: "9 Desember 2026", penting: false, staf: ["Geser kiri-kanan untuk pindah tab dihapus; pindah tab lewat tombol di bawah."], wali: [] },
   { v: "v6.43", tgl: "9 Desember 2026", penting: false, staf: ["Aplikasi lebih ringan dibuka (berkas utama ±40% lebih kecil), Al-Qur'an lebih cepat terbuka, dan perbaikan Asisten AI saat membuka riwayat percakapan."], wali: ["Aplikasi lebih ringan & Al-Qur'an lebih cepat terbuka."] },
   { v: "v6.42", tgl: "9 Desember 2026", penting: true, staf: ["Stempel (logo pondok berwarna) dipasang otomatis di tanda tangan Mudir pada rapor & surat resmi, serta Wadir Kesantrian pada surat izin. Tanda tangan cukup coretan saja, tanpa stempel."], wali: [] },
