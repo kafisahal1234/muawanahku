@@ -9,6 +9,7 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v6.51", tgl: "10 Desember 2026", penting: false, staf: ["Halaman Al-Qur'an (per halaman) bisa digeser lagi di HP Android."], wali: ["Halaman Al-Qur'an (per halaman) bisa digeser lagi di HP Android."] },
   { v: "v6.50", tgl: "9 Desember 2026", penting: false, staf: ["Aplikasi jauh lebih ringan: membuka menu & kembali ke Beranda lebih cepat.", "Di iPhone, geser dari tepi layar tidak lagi memundurkan layar."], wali: ["Aplikasi lebih ringan dan cepat."] },
   { v: "v6.49", tgl: "9 Desember 2026", penting: false, staf: ["Aplikasi tidak lagi nge-lag/nge-hang saat membuka rapor & tanda tangan.", "Geser dari tepi kiri untuk kembali dihapus; pakai tombol kembali.", "Stempel logo pondok selalu tampil di kolom Mudir (rapor & surat)."], wali: ["Aplikasi lebih ringan, tidak nge-lag."] },
   { v: "v6.48", tgl: "9 Desember 2026", penting: false, staf: ["Semua tanda tangan di rapor & surat kini tebal seragam; pilihan Tipis/Sedang/Tebal dihapus."], wali: [] },
