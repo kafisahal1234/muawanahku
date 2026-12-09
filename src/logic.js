@@ -589,7 +589,7 @@ export function manzilWeek(s, wk) {
   const juz = z[0].juz;
   const zj = z.filter(r => r.juz === juz);
   const dari = zj[0].sebelum + 1, sampai = zj[zj.length - 1].sesudah;
-  const done = all("setoran").filter(r => r.santri === s.id && r.jenis === "manzil" && r.pekan === wk).sort((a, b) => a.ts - b.ts);
+  const done = setoranSantri(s.id).filter(r => r.jenis === "manzil" && r.pekan === wk); // sudah urut ts
   const lulus = done.find(r => r.lulus);
   return { juz, dari, sampai, baris: sampai - dari + 1, hari: z.length, setor: done, lulus: !!lulus, nilai: done.length ? done[done.length - 1].nilai : null };
 }

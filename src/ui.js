@@ -15,18 +15,21 @@ export const html = htm.bind(h);
 const N = { stack: [], tab: "home", user: null, ver: 0, dir: "tab", splash: false };
 const nsubs = new Set();
 let live = 0, ignore = 0, antriDorong = 0, jagaAbai = 0;
+// v6.50 (keputusan pengguna: tidak boleh ada geser-kembali): iPhone/iPad tidak punya tombol kembali fisik — riwayat browser
+// TIDAK diisi, sehingga geser tepi Safari/iOS tidak memundurkan layar aplikasi. Android tetap memakai riwayat (tombol kembali HP).
+const IOS = (() => { try { return /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1); } catch (e) { return false; } })();
 // v6.29: popup yang terbuka (lembar bawah, dialog) didaftarkan di sini → tombol/gesture kembali HP menutup popup dulu, bukan layarnya.
 // Tiap popup menambah satu entri riwayat; ditutup lewat tombol/tarik → entri itu dikonsumsi diam-diam (history.back + abaikan).
 const tahan = [];
 function abaikanSatu() { ignore++; clearTimeout(jagaAbai); jagaAbai = setTimeout(() => { if (ignore) { ignore = 0; lepasAntri(); } }, 700); }
 function lepasAntri() { while (antriDorong > 0) { antriDorong--; try { history.pushState({ mk: 1 }, ""); live++; } catch (e) { } } }
 // entri riwayat layar baru; ditunda bila masih ada "kembali" yang sedang berjalan (urutan riwayat tetap benar)
-function dorong() { if (ignore > 0) { antriDorong++; return; } try { history.pushState({ mk: N.stack.length }, ""); live++; } catch (e) { } }
+function dorong() { if (IOS) return; if (ignore > 0) { antriDorong++; return; } try { history.pushState({ mk: N.stack.length }, ""); live++; } catch (e) { } }
 export function useTahanKembali(tutup) {
   const ref = useRef(tutup); ref.current = tutup;
   useEffect(() => {
     const h = { tutup: () => ref.current && ref.current(), entri: false, dariKembali: false };
-    tahan.push(h); try { history.pushState({ mk: N.stack.length, mkPopup: 1 }, ""); h.entri = true; } catch (e) { }
+    tahan.push(h); if (!IOS) try { history.pushState({ mk: N.stack.length, mkPopup: 1 }, ""); h.entri = true; } catch (e) { }
     return () => { const i = tahan.indexOf(h); if (i >= 0) tahan.splice(i, 1); if (h.entri && !h.dariKembali) { abaikanSatu(); try { history.back(); } catch (e) { ignore = Math.max(0, ignore - 1); } } };
   }, []);
 }
@@ -81,7 +84,7 @@ try {
 export const nav = {
   get user() { return N.user; }, get tab() { return N.tab; }, get dir() { return N.dir; }, get splash() { return N.splash; }, get kembali() { return N.kembali; }, endSplash() { N.splash = false; nemit(); }, get top() { return N.stack[N.stack.length - 1]; }, get depth() { return N.stack.length; },
   setUser(u, opt = {}) { unwind(); TR.lupakanTab(); N.user = u; N.stack = []; N.tab = "home"; N.dir = "tab"; N.splash = !!(u && opt.splash); N.kembali = !!opt.kembali; try { if (u) localStorage.setItem("mk_user", JSON.stringify(u)); else { localStorage.removeItem("mk_user"); localStorage.removeItem("mk_kerangka_v1"); sessionStorage.removeItem("mk_user"); } } catch (e) { } nemit(); },
-  go(screen, params = {}) { pindah("fwd", () => { N.dir = "fwd"; const p = TR.potret(); simpanTempat(p); N.stack.push({ screen, params }); dorong(); nemit(); keAtas(); TR.maju(p); }); },
+  go(screen, params = {}) { pindah("fwd", () => { N.dir = "fwd"; const p = TR.bolehGerak() ? true : null; simpanTempat(null); /* v6.50: tanpa salinan layar (berat) — geser kembali sudah dihapus */ N.stack.push({ screen, params }); dorong(); nemit(); keAtas(); TR.maju(p); }); },
   replace(screen, params = {}) { pindah("fwd", () => { N.dir = "fwd"; N.stack[N.stack.length - 1] = { screen, params }; nemit(); keAtas(); }); },
   back() { const p = lepasPopup(); if (live > 0) { try { kembaliKode = true; history.go(-(p + 1)); return; } catch (e) { kembaliKode = false; } } else if (p) { try { abaikanSatu(); history.go(-p); } catch (e) { } } if (N.stack.length) popLayar(true); },
   home() { pindah("back", () => { unwind(); N.dir = "back"; N.stack = []; N.tab = "home"; nemit(); keAtas(); }); },

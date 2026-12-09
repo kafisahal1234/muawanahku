@@ -62,7 +62,7 @@ GL.pasangPemantau();
 import { me } from "./common.js";
 import { LOGO } from "./data.js";
 import { APP_LOGO } from "./logo_app.js";
-import { FotoAv, fotoUser, LEBAR_MQ } from "./common.js";
+import { FotoAv, fotoUser, LEBAR_MQ, layarLebar } from "./common.js";
 import { Ikon, adaIkon, WARNA } from "./ikon.js";
 import { aiAda, panaskanAI } from "./ai.js";
 let _posterOto = false; let _ttdVer = -1;
@@ -189,7 +189,7 @@ function Splash() {
     ${[..."MuawanahQu"].map((c, i) => html`<span class=${"sp3-h" + (i >= 8 ? " q" : "")} aria-hidden="true">${c}</span>`)}
     <svg class="sp3-gel" viewBox="0 0 200 24" aria-hidden="true"><path d="M8 15 C52 2 92 25 136 11 S186 6 194 9" /><path d="M28 20 C66 12 104 25 144 17" /></svg></div>`;
 }
-try { if (self.__MQ_EMU) { window.__mqS = S; window.__mqL = L; window.__mqPotong = lengkapiFotoPoster; } } catch (e) { } // hanya uji emulator
+try { if (self.__MQ_EMU) { window.__mqS = S; window.__mqL = L; window.__mqPotong = lengkapiFotoPoster; window.__mqKB = KB; window.__mqPB = PB; } } catch (e) { } // hanya uji emulator
 function App() {
   useApp(); const online = useOnline();
   // v6.16 akun staf menyusun salinan Kabar untuk tamu (mk_publik) — hanya yang berubah, paling sering 1 menit sekali
@@ -249,7 +249,7 @@ function App() {
   const tabOk = wali || tabStaf(L.staffAman(u.id)).some(x => x[0] === nav.tab);
   const Screen = top ? SCREENS[top.screen] : (wali ? WALI_TABS : STAFF_TABS)[tabOk ? nav.tab : "home"];
   const key = top ? top.screen + JSON.stringify(top.params) + nav.depth : "tab-" + nav.tab;
-  return html`<div class=${"app" + (top ? " sub" : "")}>${sp}<${SideNav} wali=${wali} /><div class=${"scr dir-" + nav.dir} key=${key}><${Boundary}>${Screen ? html`<${Screen} ...${top ? top.params : {}} />` : null}</${Boundary}></div>
+  return html`<div class=${"app" + (top ? " sub" : "")}>${sp}${layarLebar() ? html`<${SideNav} wali=${wali} />` : null}<div class=${"scr dir-" + nav.dir} key=${key}><${Boundary}>${Screen ? html`<${Screen} ...${top ? top.params : {}} />` : null}</${Boundary}></div>
     ${S.terputus && !online ? html`<${TandaLuring} n=${S.antrean} />` : S.terputus ? html`<div class="sync-bar" role="alert"><span><b>Belum tersambung ke database pondok.</b> ${S.antrean ? `${S.antrean} input tersimpan sementara di HP, dikirim otomatis saat tersambung.` : "Data yang tampil mungkin belum terbaru."}</span><button type="button" onClick=${() => sambungUlang()} disabled=${S.menyambung}>${S.menyambung ? "Menyambung…" : "Coba lagi"}</button></div>`
       : !online ? html`<${TandaLuring} n=${S.antrean} />`
       : !S.ready ? html`<div class="loadpill kecil tunda" role="status">Menyambungkan data…</div>`
