@@ -21,7 +21,7 @@ const MAPEL_RAPOR = [["fiqih", "FIQIH"], ["it", "IT (TEKNOLOGI INFORMASI)"], ["k
 
 export const RP_CSS = `.rp{font-family:Montserrat,Arial,sans-serif;color:#17181A}
 .qnama-hal{display:flex;flex-direction:column;gap:3px;margin:0 0 12px;padding:0;font-size:13.3px}.qnama-hal b,.qnama-hal i{font-weight:700}.qnama-hal i{display:inline-block;width:50px;font-style:normal}.rp .qid td.qv1{white-space:nowrap;overflow:hidden;text-overflow:clip}
-.rp-page{width:794px;height:1123px;background:#fff;position:relative;overflow:hidden;box-sizing:border-box;padding:166px 88px 160px 66px;margin:0 auto 16px;box-shadow:0 1px 6px rgba(0,0,0,.15)}
+.rp-page{width:794px;height:1123px;background:#fff;position:relative;overflow:hidden;box-sizing:border-box;padding:166px 77px 160px 77px;margin:0 auto 16px;box-shadow:0 1px 6px rgba(0,0,0,.15)}
 .rp-bg{position:absolute;left:0;top:0;width:794px;height:1123px;z-index:0}.rp-page>*:not(.rp-bg){position:relative;z-index:1}
 .rp h1{margin:0;text-align:center;font-size:21px;font-weight:800;color:#3D5F78;letter-spacing:.8px}.rp .qsub{text-align:center;font-size:13px;font-weight:700;color:#087A43;letter-spacing:.3px;margin:3px 0 0}
 .rp .qgaris{border-top:2px solid #3D5F78;border-bottom:1px solid #E5AC4C;height:2px;margin:6px 0 7px}.rp .qid td b{font-weight:700}.rp .qnote{margin-top:4px!important}

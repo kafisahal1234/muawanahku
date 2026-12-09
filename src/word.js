@@ -20,7 +20,7 @@ export function muatDocx() {
 
 const PX = 15; // 1px CSS (96 dpi) = 15 twip
 const EMU = 9525; // 1px = 9525 EMU
-const FONT = "Arial";
+let FONT = "Montserrat"; // v6.53: sama dengan PDF (ditanam di dokumen); bila huruf tidak ada → Arial
 const hp = px => Math.max(12, Math.round(px * 0.75 * 2)); // ukuran huruf px → setengah-poin
 const WARNA_TD = { qn30: "DCE8F0", qn29: "FBEFD9", qjx: "E3F2EA", qtot: "EEF2F5", qz: "F4F7F9" };
 
@@ -36,7 +36,18 @@ export async function htmlKeDocx(docHtml, pilihHalaman = ".rp-page") {
   const D = await muatDocx();
   const { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType, AlignmentType, BorderStyle, ShadingType, ImageRun, VerticalAlign,
     HorizontalPositionRelativeFrom, VerticalPositionRelativeFrom, TextWrappingType, TableLayoutType, HeightRule, LineRuleType, TabStopType } = D;
-  const dok = new DOMParser().parseFromString(docHtml, "text/html");
+  // v6.53: dokumen digambar dulu di bingkai tersembunyi (sama seperti PDF) agar tinggi baris bisa diukur → Word = PDF
+  let bingkai = null, dok;
+  try {
+    bingkai = document.createElement("iframe");
+    bingkai.setAttribute("aria-hidden", "true");
+    bingkai.style.cssText = "position:fixed;left:-10000px;top:0;width:820px;height:1200px;border:0;opacity:0;pointer-events:none";
+    document.body.appendChild(bingkai);
+    const bd = bingkai.contentDocument; bd.open(); bd.write(docHtml); bd.close();
+    await new Promise(r => setTimeout(r, 60));
+    try { await Promise.race([bd.fonts ? bd.fonts.ready : null, new Promise(r => setTimeout(r, 2500))]); } catch (e) { }
+    dok = bd;
+  } catch (e) { if (bingkai) bingkai.remove(); bingkai = null; dok = new DOMParser().parseFromString(docHtml, "text/html"); }
   const pages = [...dok.querySelectorAll(pilihHalaman)];
   if (!pages.length) throw new Error("Halaman dokumen tidak ditemukan.");
   const ukur = {};
@@ -102,7 +113,7 @@ export async function htmlKeDocx(docHtml, pilihHalaman = ".rp-page") {
           margins: { top: 20, bottom: 20, left: w < 45 * PX ? 15 : 70, right: w < 45 * PX ? 15 : 70 },
           children: [new Paragraph({ alignment: th || kls.includes("qc") ? AlignmentType.CENTER : AlignmentType.LEFT, spacing: { before: 0, after: 0 }, children: isi })] });
       });
-      const tg = [...tr.children].some(c => c.tagName === "TH") ? hTh : hTd;
+      const uk = tr.offsetHeight || 0, tg = uk > 6 && !tanpaGaris ? uk - 1 : [...tr.children].some(c => c.tagName === "TH") ? hTh : hTd; // v6.53: tinggi baris = tinggi di pratinjau/PDF
       return new TableRow({ cantSplit: true, height: tg ? { value: Math.round(tg * PX), rule: HeightRule && HeightRule.ATLEAST ? HeightRule.ATLEAST : "atLeast" } : undefined, children: cells });
     });
     return new Table({ width: { size: lebar.reduce((a, b) => a + b, 0), type: WidthType.DXA }, columnWidths: lebar, layout: TableLayoutType.FIXED, borders: tanpaGaris ? NOB : undefined, rows });
@@ -122,7 +133,7 @@ export async function htmlKeDocx(docHtml, pilihHalaman = ".rp-page") {
           const sp = n2.querySelector("img.qstempel"), spS = sp && (sp.getAttribute("src") || "");
           const uk = tinggi === 54 ? 86 : 132, ukT = Math.round(uk * 170 / 256), gs = spS && spS.startsWith("data:") ? new ImageRun({ type: "png", data: dataUrlBytes(spS), transformation: { width: uk, height: ukT },
             floating: { horizontalPosition: { relative: HorizontalPositionRelativeFrom.COLUMN, offset: Math.round(((lebarTotal / n) / 2 - uk * 0.97) * EMU) }, verticalPosition: { relative: VerticalPositionRelativeFrom.PARAGRAPH, offset: Math.round(-ukT * 0.1 * EMU) }, behindDocument: false, allowOverlap: true, layoutInCell: true, wrap: { type: TextWrappingType.NONE } } }) : null;
-          ps.push(new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 0, after: 0 }, children: g ? (gs ? [g, gs] : [g]) : [new TextRun({ text: "", size: 2 })] }));
+          ps.push(new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 0, after: 0 }, children: [g, gs].filter(Boolean).length ? [g, gs].filter(Boolean) : [new TextRun({ text: "", size: 2 })] })); // v6.53: stempel tetap dipasang walau tanda tangan belum ada (sama dengan PDF)
           if (!g) for (let i = 0; i < Math.round(tinggi / 18); i++) ps.push(kosong(12));
         } else if (n2.nodeType === 1 && n2.tagName === "BR") { flush(); }
         else if (n2.nodeType === 1 && n2.tagName === "B") { flush(); ps.push(new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 0, after: 0 }, children: runs(n2, { size: hp(12), bold: true }) })); }
@@ -135,7 +146,7 @@ export async function htmlKeDocx(docHtml, pilihHalaman = ".rp-page") {
   }
 
   function kotak(div, lebarTotal) {
-    const tinggi = parseFloat((div.getAttribute("style") || "").replace(/.*min-height:\s*([\d.]+)px.*/, "$1")) || 93;
+    const tinggi = div.offsetHeight > 20 ? div.offsetHeight : parseFloat((div.getAttribute("style") || "").replace(/.*min-height:\s*([\d.]+)px.*/, "$1")) || 93;
     const baris = (div.textContent || "").split("\n");
     const ps = baris.map(b => new Paragraph({ spacing: { before: 0, after: 0 }, children: [new TextRun({ text: b, font: FONT, size: hp(12) })] }));
     return new Table({ width: { size: lebarTotal * PX, type: WidthType.DXA }, columnWidths: [lebarTotal * PX], rows: [new TableRow({ cantSplit: true, height: { value: Math.round(tinggi * PX), rule: "atLeast" }, children: [new TableCell({ borders: BATAS, margins: { top: 90, bottom: 90, left: 120, right: 120 }, children: ps })] })] });
@@ -149,7 +160,7 @@ export async function htmlKeDocx(docHtml, pilihHalaman = ".rp-page") {
   }
 
   function isiHalaman(page) {
-    const lebarTotal = page.querySelector(".rp-bg") ? 794 - 66 - 88 : 794 - 96 - 85, out = [];
+    const lebarTotal = page.querySelector(".rp-bg") ? 794 - 77 - 77 : 794 - 96 - 85, out = [];
     const olah = el => {
       if (el.nodeType === 3) { if (el.textContent.trim()) out.push(new Paragraph({ children: [new TextRun({ text: el.textContent.trim(), font: FONT, size: hp(12) })] })); return; }
       if (el.nodeType !== 1) return;
@@ -191,14 +202,16 @@ export async function htmlKeDocx(docHtml, pilihHalaman = ".rp-page") {
   const header = head ? new Header({ children: [penuh ? gambarMengambang(head, 0, 0, 794) : gambarMengambang(head, 35, 11, 763)] }) : undefined;
   const footer = foot ? new Footer({ children: [gambarMengambang(foot, 14, null, 785)] }) : undefined;
 
-  const doc = new Document({
-    creator: "MuawanahQu", title: "Rapor", styles: { default: { document: { run: { font: FONT, size: 17 } } } },
+  const H = window.MKDOCX_HURUF, fonts = H && H.r ? [{ name: "Montserrat", data: dataUrlBytes("x," + H.r), ...(H.b ? { bold: dataUrlBytes("x," + H.b) } : {}) }] : null;
+  FONT = fonts ? "Montserrat" : "Arial";
+  let doc; try { doc = new Document({
+    creator: "MuawanahQu", title: "Rapor", ...(fonts ? { fonts } : {}), styles: { default: { document: { run: { font: FONT, size: 17 } } } },
     sections: pages.map((pg, i) => ({
-      properties: { page: { size: { width: 11906, height: 16838 }, margin: penuh ? { top: 166 * PX, bottom: 150 * PX, left: 66 * PX, right: 88 * PX, header: 0, footer: 0 } : { top: 183 * PX, bottom: 120 * PX, left: 96 * PX, right: 85 * PX, header: 0, footer: 0 } } },
+      properties: { page: { size: { width: 11906, height: 16838 }, margin: penuh ? { top: Math.round((bingkai ? parseFloat(bingkai.contentWindow.getComputedStyle(pg).paddingTop) || 166 : 166) * PX), bottom: 110 * PX, left: 77 * PX, right: 77 * PX, header: 0, footer: 0 } : { top: 183 * PX, bottom: 120 * PX, left: 96 * PX, right: 85 * PX, header: 0, footer: 0 } } },
       headers: header ? { default: header } : undefined, footers: footer ? { default: footer } : undefined,
       children: [...isiHalaman(pg), mungil()],
     })),
-  });
+  }); } finally { if (bingkai) bingkai.remove(); }
   return Packer.toBlob(doc);
 }
 
