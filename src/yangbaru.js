@@ -9,6 +9,7 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v6.43", tgl: "9 Desember 2026", penting: false, staf: ["Aplikasi lebih ringan dibuka (berkas utama ±40% lebih kecil), Al-Qur'an lebih cepat terbuka, dan perbaikan Asisten AI saat membuka riwayat percakapan."], wali: ["Aplikasi lebih ringan & Al-Qur'an lebih cepat terbuka."] },
   { v: "v6.42", tgl: "9 Desember 2026", penting: true, staf: ["Stempel (logo pondok berwarna) dipasang otomatis di tanda tangan Mudir pada rapor & surat resmi, serta Wadir Kesantrian pada surat izin. Tanda tangan cukup coretan saja, tanpa stempel."], wali: [] },
   { v: "v6.41", tgl: "9 Desember 2026", penting: true, staf: ["Ketuk notifikasi langsung membuka kabar/layar yang dimaksud.", "Titik merah di tab Kabar saat ada kabar atau story baru.", "Story yang belum dilihat dilingkari warna merah-jingga seperti Instagram, jadi abu-abu setelah semua dilihat."], wali: ["Ketuk notifikasi langsung membuka kabar yang dimaksud.", "Titik merah di tab Kabar saat ada kabar atau story baru.", "Story yang belum dilihat dilingkari warna seperti Instagram."] },
   { v: "v6.40", tgl: "9 Desember 2026", penting: false, staf: ["Akun dengan sedikit menu: Beranda cukup 2 baris, menu lainnya di tombol Lainnya."], wali: [] },

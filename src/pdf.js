@@ -4,7 +4,7 @@ import { sekarangWib } from "./waktu.js";
 // - Rekap: tabel PDF asli (teks bisa dicari/disalin), kop pondok di tiap halaman, nomor halaman.
 import { toast } from "./store.js";
 import { getDownloads } from "./s_system.js";
-import { SURAT_HEAD } from "./surat_assets.js";
+import { muatPaket } from "./paket.js";
 
 let libP = null;
 export function muatPdf() {
@@ -140,7 +140,7 @@ function kopJpeg() {
       const potong = (x0, x1) => { const c = document.createElement("canvas"); c.width = Math.round((x1 - x0) * w); c.height = h; const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, -x0 * w, 0); return { src: c.toDataURL("image/jpeg", 0.92), r: h / c.width }; };
       res({ utuh: potong(0, 1), kiri: potong(0, 0.42), kanan: potong(0.6, 1) });
     };
-    im.onerror = () => res(null); im.src = SURAT_HEAD;
+    im.onerror = () => res(null); muatPaket("dok").then(d => { im.src = d.SURAT_HEAD; }, () => res(null));
   });
   return kopP;
 }

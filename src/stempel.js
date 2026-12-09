@@ -3,7 +3,7 @@
 // menerima webp), lalu dipakai rapor, surat, PDF & Word.
 // Dipasang hanya pada tanda tangan pejabat yang mengesahkan dokumen keluar: Mudir (rapor, surat pemberitahuan, SP,
 // skorsing, pengembalian) dan Wadir Kesantrian pemberi izin (surat izin keluar/pulang). BAP & laporan internal tanpa stempel.
-import { ASET } from "./poster_aset.js";
+import { muatPaket } from "./paket.js";
 
 let _url = null, _janji = null;
 const dengar = new Set();
@@ -11,7 +11,7 @@ const dengar = new Set();
 function muatGambar(src) { return new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = src; }); }
 
 async function buat() {
-  const im = await muatGambar(ASET.pondok), k = 2, c = document.createElement("canvas");
+  const im = await muatGambar((await muatPaket("poster")).ASET.pondok), k = 2, c = document.createElement("canvas");
   c.width = im.naturalWidth * k; c.height = im.naturalHeight * k; const g = c.getContext("2d");
   g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high"; g.drawImage(im, 0, 0, c.width, c.height);
   return c.toDataURL("image/png");
