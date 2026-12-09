@@ -9,6 +9,7 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v6.49", tgl: "9 Desember 2026", penting: false, staf: ["Aplikasi tidak lagi nge-lag/nge-hang saat membuka rapor & tanda tangan.", "Geser dari tepi kiri untuk kembali dihapus; pakai tombol kembali.", "Stempel logo pondok selalu tampil di kolom Mudir (rapor & surat)."], wali: ["Aplikasi lebih ringan, tidak nge-lag."] },
   { v: "v6.48", tgl: "9 Desember 2026", penting: false, staf: ["Semua tanda tangan di rapor & surat kini tebal seragam; pilihan Tipis/Sedang/Tebal dihapus."], wali: [] },
   { v: "v6.47", tgl: "9 Desember 2026", penting: false, staf: ["Poster Kabar: latar foto santri & ustadz yang lama kini dihapus otomatis, foto langsung menempel di poster."], wali: [] },
   { v: "v6.46", tgl: "9 Desember 2026", penting: false, staf: ["Kabar kini ditampilkan sejak 1 Oktober 2026, termasuk poster milad sejak tanggal itu."], wali: ["Kabar pondok kini ditampilkan sejak 1 Oktober 2026."] },

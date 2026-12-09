@@ -45,7 +45,7 @@ const mdr = s => (s && L.mudirUntuk(L.pondokOfSantri(s))) || L.mudirStaff() || L
 const namaTtd = n => String(n || "").replace(/^\s*(ustadzah|ustadz|ustazah|ustaz|ustz?\.?|ust\.?)\s+/i, "").trim();
 const ttdImg = id => { const t = L.ttdOf(id); return t ? `<img class="qttd-img" src="${t}" alt="">` : ""; };
 // v6.42 tanda tangan Mudir + stempel pondok otomatis (hanya bila tanda tangan ada)
-const ttdStempel = id => { const t = ttdImg(id); return t ? t + stempelImg("qstempel") : ""; };
+const ttdStempel = id => (ttdImg(id) || "") + stempelImg("qstempel"); // v6.49: stempel pondok selalu dipasang di kolom Mudir
 function nilaiJuz(d, j) {
   if (!d) return null;
   const v = Object.entries(d).filter(([k]) => (j >= 29 ? k.startsWith(j + ":") : k === "j" + j)).map(([, x]) => x).filter(x => x !== "" && x != null);
@@ -177,7 +177,7 @@ export function RaporView({ sid }) {
   const simpan = async () => { if (await put("raporCatatan", key, { santri: sid, periode, teks, oleh: m.id, ts: Date.now() })) toast("Catatan wali asrama tersimpan"); };
   const [aiBusy, aiRun] = useAIRun();
   const kurang = L.kurangRapor(sid, periode), [tanya, setTanya] = useState(null);
-  const [, setDok] = useState(!!paket("dok")); useEffect(() => { if (!paket("dok")) muatPaket("dok").then(() => setDok(true), () => { }); }, []);
+  const [, setDok] = useState(!!paket("dok")); const [, setSt] = useState(0); useEffect(() => { if (!paket("dok")) muatPaket("dok").then(() => setDok(true), () => { }); siapkanStempel(() => setSt(x => x + 1)); }, []);
   const cekDulu = f => (kurang.length ? setTanya(() => f) : f()); // v6.37: peringatan sebelum unduh bila nilai belum lengkap
   return html`<${SubHeader} title="Rapor" sub=${s.nama}><${Seg} items=${[["mid", "Tengah semester"], ["smt", "Akhir semester"]]} value=${periode} onChange=${setPeriode} /></${SubHeader}>
     <style>${RP_CSS}</style><div class="wrap">
