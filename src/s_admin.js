@@ -85,7 +85,7 @@ function EditSantri({ e, onClose }) {
     if (f.lahir) base.kode = kode; else delete base.kode;
     const lama = { ...((S.data.santriEdit || {})[id] || {}) }; if (!f.lahir) delete lama.kode;
     if (await put("santriEdit", id, { ...lama, ...base })) {
-      if (fotoBaru) { const profilLama = get("profil", "s_" + id) || {}; const fotoOk = await put("profil", "s_" + id, { ...profilLama, foto: fotoBaru.foto, ...(fotoBaru.fotoBadan ? { fotoBadan: fotoBaru.fotoBadan, fotoMasker: fotoBaru.fotoMasker } : {}), ts: Date.now() }); if (!fotoOk) return toast("Data santri tersimpan, tetapi foto gagal disimpan. Silakan unggah ulang.", "err"); }
+      if (fotoBaru) { const profilLama = { ...(get("profil", "s_" + id) || {}) }; delete profilLama.fotoBadan; delete profilLama.fotoMasker; delete profilLama.posterGagal; const fotoOk = await put("profil", "s_" + id, { ...profilLama, foto: fotoBaru.foto, ...(fotoBaru.fotoBadan ? { fotoBadan: fotoBaru.fotoBadan, fotoMasker: fotoBaru.fotoMasker } : {}), ts: Date.now() }); if (!fotoOk) return toast("Data santri tersimpan, tetapi foto gagal disimpan. Silakan unggah ulang.", "err"); }
       toast(e.baru ? `Santri ditambahkan. Kode akses wali: ${kode}` : "Data santri dan profil diperbarui."); onClose();
     }
   };

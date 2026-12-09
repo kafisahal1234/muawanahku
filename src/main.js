@@ -55,6 +55,7 @@ import * as KH from "./s_khidmah.js";
 import * as LP from "./s_laporan.js";
 import * as NT from "./notif.js";
 import { siapkanStempel } from "./stempel.js";
+import { lengkapiFotoPoster } from "./potong.js";
 import { daftarPaket } from "./paket.js";
 import * as PB from "./publik.js";
 import * as GL from "./galat.js";
@@ -65,7 +66,7 @@ import { APP_LOGO } from "./logo_app.js";
 import { FotoAv, fotoUser, LEBAR_MQ } from "./common.js";
 import { Ikon, adaIkon, WARNA } from "./ikon.js";
 import { aiAda, panaskanAI } from "./ai.js";
-let _ttdVer = -1;
+let _posterOto = false; let _ttdVer = -1;
 let _aiPanas = false;
 import { LOGO as LOGO2 } from "./data.js";
 import { all } from "./store.js";
@@ -189,7 +190,7 @@ function Splash() {
     ${[..."MuawanahQu"].map((c, i) => html`<span class=${"sp3-h" + (i >= 8 ? " q" : "")} aria-hidden="true">${c}</span>`)}
     <svg class="sp3-gel" viewBox="0 0 200 24" aria-hidden="true"><path d="M8 15 C52 2 92 25 136 11 S186 6 194 9" /><path d="M28 20 C66 12 104 25 144 17" /></svg></div>`;
 }
-try { if (self.__MQ_EMU) { window.__mqS = S; window.__mqL = L; } } catch (e) { } // hanya uji emulator
+try { if (self.__MQ_EMU) { window.__mqS = S; window.__mqL = L; window.__mqPotong = lengkapiFotoPoster; } } catch (e) { } // hanya uji emulator
 function App() {
   useApp(); const online = useOnline();
   // v6.16 akun staf menyusun salinan Kabar untuk tamu (mk_publik) — hanya yang berubah, paling sering 1 menit sekali
@@ -244,6 +245,7 @@ function App() {
   if (hilang || tungguAnanda) return html`<div class="app nonav">${sp}<div class="mq-muat"></div></div>`;
   const wali = u.kind === "wali", top = nav.top;
   if (S.ready && nav.user && nav.user.kind === "staff" && _ttdVer !== S.ver) { _ttdVer = S.ver; setTimeout(() => { try { L.panaskanTtd(); TT.migrasiTtd(); siapkanStempel(segarkanTampilan); } catch (e) { } }, 1500); } // v6.25: tanda tangan selalu hitam
+  if (!_posterOto && S.ready && S.cloud && nav.user && nav.user.kind === "staff") { _posterOto = true; setTimeout(() => { try { lengkapiFotoPoster(L.staffById(nav.user.id)); } catch (e) { } }, 20000); } // v6.47: foto poster tanpa latar dilengkapi otomatis
   if (!_aiPanas && S.ready && S.cloud) { _aiPanas = true; setTimeout(() => { try { if (aiAda()) panaskanAI(); } catch (e) { } }, 5000); } // v6.4: SDK AI disiapkan saat HP luang
   const tabOk = wali || tabStaf(L.staffAman(u.id)).some(x => x[0] === nav.tab);
   const Screen = top ? SCREENS[top.screen] : (wali ? WALI_TABS : STAFF_TABS)[tabOk ? nav.tab : "home"];

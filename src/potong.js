@@ -12,6 +12,7 @@ function muatSeg() {
 }
 const kanvas = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
 async function bacaGambar(file) {
+  if (typeof file === "string") file = await (await fetch(file)).blob(); // v6.47: juga dari foto profil tersimpan (data URL)
   const url = URL.createObjectURL(file);
   try { const im = new Image(); im.src = url; await im.decode(); return im; } finally { setTimeout(() => URL.revokeObjectURL(url), 1000); }
 }
@@ -52,4 +53,32 @@ import { fotoPersegi } from "./common.js";
 export async function siapkanFoto(file, n = 480) {
   const foto = await fotoPersegi(file, n);
   try { return { foto, ...(await fotoPoster(file)) }; } catch (e) { console.warn("Foto poster:", e && e.message); return { foto, gagalPoster: (e && e.message) || "Latar foto belum bisa dihapus." }; }
+}
+
+// v6.47 (laporan pengguna: poster masih memakai latar foto) — foto profil yang diunggah sebelum v5.35, atau saat penghapus latar
+// gagal, belum punya fotoBadan/fotoMasker sehingga poster memakai lingkaran memudar. HP akun staf melengkapinya sendiri dari
+// foto profil yang tersimpan (foto profil TIDAK diubah; hanya fotoBadan & fotoMasker ditambahkan). Satu foto sekali dicoba
+// (gagal → posterGagal = sidik foto, tidak diulang sampai foto diganti).
+import { S, all, get, put } from "./store.js";
+import * as L from "./logic.js";
+const sidikFoto = f => String(f || "").length + ":" + String(f || "").slice(-24);
+let _jalan = false;
+export async function lengkapiFotoPoster(st) {
+  if (_jalan || !st || navigator.onLine === false) return; const cn = navigator.connection; if (cn && (cn.saveData || /2g/.test(cn.effectiveType || ""))) return;
+  _jalan = true;
+  try {
+    const r = st.roles || [], semua = r.some(x => ["admin", "mudir", "wadir_kesantrian", "wadir_tahfidz", "wadir_kurikulum", "yayasan"].includes(x));
+    const asr = new Set(L.ASRAMA.filter(a => a.musyrif === st.id).map(a => a.id)), santri = new Map(L.santriList().map(s => [s.id, s]));
+    const boleh = id => id === st.id || semua || (id.startsWith("s_") && santri.has(id.slice(2)) && asr.has(santri.get(id.slice(2)).asrama));
+    const antre = all("profil").filter(p => p && p.id && p.foto && !(p.fotoBadan && p.fotoMasker) && p.posterGagal !== sidikFoto(p.foto) && boleh(p.id)).slice(0, 12);
+    for (const p of antre) {
+      if (document.hidden || navigator.onLine === false) break;
+      await new Promise(r => (window.requestIdleCallback ? requestIdleCallback(r, { timeout: 3000 }) : setTimeout(r, 400)));
+      const kini = get("profil", p.id); if (!kini || kini.foto !== p.foto || (kini.fotoBadan && kini.fotoMasker)) continue;
+      let tambah;
+      try { tambah = await fotoPoster(p.foto); } catch (e) { tambah = { posterGagal: sidikFoto(p.foto) }; if (/dimuat/.test((e && e.message) || "")) break; }
+      const baru = get("profil", p.id); if (!baru || baru.foto !== p.foto) continue;
+      await put("profil", p.id, { ...baru, ...tambah });
+    }
+  } catch (e) { console.warn("Foto poster otomatis:", e && e.message); } finally { _jalan = false; }
 }
