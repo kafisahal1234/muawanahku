@@ -43,7 +43,7 @@ function simpanTempat(p) {
 function popLayar(dariKode) {
   const tujuan = N.stack.length > 1 ? N.stack[N.stack.length - 2] : null, y = (tujuan ? tujuan.y : N.akarY) || 0;
   // kembali dari luar aplikasi (gestur Safari biasa) sudah dianimasikan browser → tanpa animasi kedua
-  const pPergi = TR.adaGeser() || (!dariKode && SAFARI_BIASA) ? null : TR.potret();
+  const pPergi = TR.adaGeser() || (!dariKode && SAFARI_BIASA) || !TR.bolehGerak() ? null : true; // v6.45 tanpa salinan layar
   pindah("back", () => { N.dir = "back"; N.stack.pop(); nemit(); TR.mundur(pPergi, y); });
 }
 export const potretBawah = () => (N.stack.length > 1 ? N.stack[N.stack.length - 2].potret : N.akarPotret) || null;
@@ -85,7 +85,7 @@ export const nav = {
   replace(screen, params = {}) { pindah("fwd", () => { N.dir = "fwd"; N.stack[N.stack.length - 1] = { screen, params }; nemit(); keAtas(); }); },
   back() { const p = lepasPopup(); if (live > 0) { try { kembaliKode = true; history.go(-(p + 1)); return; } catch (e) { kembaliKode = false; } } else if (p) { try { abaikanSatu(); history.go(-p); } catch (e) { } } if (N.stack.length) popLayar(true); },
   home() { pindah("back", () => { unwind(); N.dir = "back"; N.stack = []; N.tab = "home"; nemit(); keAtas(); }); },
-  setTab(t, dir) { if (t === N.tab && !N.stack.length) { keAtas(true); return; } if (!N.stack.length && dir !== "geser") TR.simpanTab(N.tab); pindah("tab", () => { unwind(); N.dir = dir || "tab"; N.stack = []; N.tab = t; nemit(); keAtas(); }); },
+  setTab(t, dir) { if (t === N.tab && !N.stack.length) { keAtas(true); return; } pindah("tab", () => { unwind(); N.dir = dir || "tab"; N.stack = []; N.tab = t; nemit(); keAtas(); }); },
 };
 export function useApp() {
   const [, set] = useState(0);

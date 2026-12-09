@@ -312,10 +312,10 @@ export function StoryBar({ ig } = {}) {
   return html`<section class=${"sb" + (ig ? " sb-ig" : "")} aria-label="Story Pondok">
     ${ig ? null : html`<header class="sb-h"><b>Story Pondok</b><small>${g.length ? "24 jam terakhir" : "Bagikan foto kegiatan hari ini"}</small></header>`}
     <div class="sb-track">
-      ${staf ? (punyaSaya ? html`<button type="button" class="sb-it" onClick=${() => mulai(saya)}><span class="sb-ring"><${FotoAv} src=${infoPelaku(saya).foto} nama=${infoPelaku(saya).nama} size=${60} /></span><small>Story Anda</small></button>
+      ${staf ? (punyaSaya ? html`<button type="button" class="sb-it" onClick=${() => mulai(saya)}><span class="sb-ring"><${FotoAv} src=${infoPelaku(saya).foto} nama=${infoPelaku(saya).nama} size=${80} /></span><small>Story Anda</small></button>
           <${PilihFoto} cls="sb-it sb-tambah" onPilih=${d => { draftFoto = d; nav.go("storyBaru"); }}><span class="sb-ring kosong"><${Icon} n="plus" s=${26} w=${2.6} /></span><small>Tambah</small></${PilihFoto}>`
-        : html`<${PilihFoto} cls="sb-it sb-tambah" onPilih=${d => { draftFoto = d; nav.go("storyBaru"); }}><span class="sb-ring kosong"><${FotoAv} src=${infoPelaku(saya).foto} nama=${infoPelaku(saya).nama} size=${60} /><em><${Icon} n="plus" s=${14} w=${3} /></em></span><small>Story Anda</small></${PilihFoto}>`) : null}
-      ${g.filter(x => x.oleh !== saya).map(x => { const p = infoPelaku(x.oleh); return html`<button type="button" class="sb-it" onClick=${() => mulai(x.oleh)}><span class=${"sb-ring" + (x.baru ? "" : " lihat")}><${FotoAv} src=${p.foto} nama=${p.nama} size=${60} /></span><small>${p.nama}</small></button>`; })}
+        : html`<${PilihFoto} cls="sb-it sb-tambah" onPilih=${d => { draftFoto = d; nav.go("storyBaru"); }}><span class="sb-ring kosong"><${FotoAv} src=${infoPelaku(saya).foto} nama=${infoPelaku(saya).nama} size=${80} /><em><${Icon} n="plus" s=${14} w=${3} /></em></span><small>Story Anda</small></${PilihFoto}>`) : null}
+      ${g.filter(x => x.oleh !== saya).map(x => { const p = infoPelaku(x.oleh); return html`<button type="button" class="sb-it" onClick=${() => mulai(x.oleh)}><span class=${"sb-ring" + (x.baru ? "" : " lihat")}><${FotoAv} src=${p.foto} nama=${p.nama} size=${80} /></span><small>${p.nama}</small></button>`; })}
     </div></section>`;
 }
 export function StoryBaru() {

@@ -26,7 +26,7 @@ export function potret() {
     // nilai isian yang sudah diketik tidak ikut tersalin oleh cloneNode
     const asli = scr.querySelectorAll("input,textarea,select"), sal = c.querySelectorAll("input,textarea,select");
     asli.forEach((el, i) => { const s = sal[i]; if (!s) return; if (el.type === "checkbox" || el.type === "radio") s.checked = el.checked; else s.value = el.value; });
-    c.querySelectorAll("video").forEach(v => { v.removeAttribute("autoplay"); v.preload = "none"; try { v.pause(); } catch (e) { } });
+    c.querySelectorAll("video").forEach(v => { const i = document.createElement("i"); i.className = v.className; i.style.cssText = v.style.cssText; v.replaceWith(i); }); // v6.45: video tidak ikut disalin (berat, iPhone memuatnya ulang)
     bungkus.appendChild(c);
     const bn = app.querySelector(":scope > .bnav"); if (bn) bungkus.appendChild(bn.cloneNode(true));
     return { el: bungkus, y: gulirEl().scrollTop || 0 };
@@ -40,17 +40,20 @@ export function buatLapis(p, z) {
   // peredup = elemen terpisah di atas lapisan (bukan anak lapisan: lapisan menggulir, peredup harus menutupi layar)
   const r = document.createElement("i"); r.className = "gk-redup"; r.style.zIndex = String(z);
   L.appendChild(p.el); document.body.appendChild(L); document.body.appendChild(r);
-  L.scrollTop = p.y || 0; L._redup = r; milik.add(L); milik.add(r); return L;
+  L.scrollTop = p.y || 0; L._redup = r; L._t = r._t = performance.now(); milik.add(L); milik.add(r); return L;
 }
 export function buangLapis(L) { if (!L || L === true) return; try { milik.delete(L); L.remove(); if (L._redup) { milik.delete(L._redup); L._redup.remove(); } } catch (e) { } }
-export const daftarkan = el => { milik.add(el); return el; };
+export const daftarkan = el => { el._t = performance.now(); milik.add(el); return el; };
 export const lepaskan = el => { if (el) { milik.delete(el); try { el.remove(); } catch (e) { } } };
 // v6.34 penyapu: lapisan yatim (gestur yang sentuhannya hilang di iPhone, transisi yang terputus) dibersihkan.
 // Dulu lapisan seperti itu tertinggal di layar → tampak "3 layar" bertumpuk & meredup.
 let _gestur = 0; export const gesturMulai = () => { _gestur++; }; export const gesturSelesai = () => { _gestur = Math.max(0, _gestur - 1); };
 export function sapu(semua) {
   const sibuk = !semua && (_jalan || _geser || _gestur > 0);
-  document.querySelectorAll(".gk-lapis,.gk-redup").forEach(el => { if (!sibuk || !milik.has(el)) { milik.delete(el); el.remove(); } });
+  // v6.45: lapisan apa pun yang umurnya lewat batas dibuang walau "sibuk" (transisi < 0,5 dtk; gestur jari maks. 6 dtk)
+  const kini = performance.now(), batas = _gestur > 0 ? 6000 : 900;
+  document.querySelectorAll(".gk-lapis,.gk-redup").forEach(el => { if (!sibuk || !milik.has(el) || !el._t || kini - el._t > batas) { milik.delete(el); el.remove(); } });
+  if (sibuk && _jalan && _jalanT && kini - _jalanT > 900) { const f = _jalan; _jalan = null; try { f(); } catch (e) { } }
   if (!sibuk) {
     document.documentElement.classList.remove("tr-jalan");
     const sc = document.querySelector(".app > .scr");
@@ -59,7 +62,7 @@ export function sapu(semua) {
       sc.classList.remove("gk-atas", "gk-seret", "gk-bawah", "gt-seret"); document.documentElement.classList.remove("gt-jalan"); sc.style.transform = ""; sc.style.transition = ""; }
   }
 }
-try { setInterval(() => { if (!document.hidden) sapu(); }, 1200); document.addEventListener("visibilitychange", () => { if (!document.hidden) sapu(); }); } catch (e) { }
+try { setInterval(() => { if (!document.hidden) sapu(); }, 500); document.addEventListener("visibilitychange", () => { if (!document.hidden) sapu(); }); } catch (e) { }
 // v6.34 pelacak sentuhan tahan-banting (iPhone): sentuhan didengar di elemen sasaran (tetap sampai walau elemen itu
 // dilepas dari halaman saat digambar ulang) DAN di window; bila sentuhan "hilang" tanpa touchend, penjaga waktu menutupnya.
 export function lacakSentuh(sasaran, { gerak, lepas }) {
@@ -73,7 +76,7 @@ export function lacakSentuh(sasaran, { gerak, lepas }) {
   return selesai;
 }
 
-let _jalan = null; // animasi yang sedang berjalan → diselesaikan bila ada perpindahan baru
+let _jalanT = 0; let _jalan = null; // animasi yang sedang berjalan → diselesaikan bila ada perpindahan baru
 function selesaikan() { if (_jalan) { const f = _jalan; _jalan = null; f(); } }
 const kunciKetuk = on => document.documentElement.classList.toggle("tr-jalan", !!on);
 
@@ -84,20 +87,18 @@ const tunggu = (anims, dur) => new Promise(res => { let s = false; const ok = ()
   anims.filter(Boolean).forEach(a => a.finished.then(ok, ok)); setTimeout(ok, dur + 120); });
 
 // MAJU: dipanggil tepat setelah layar baru dipasang (sebelum digambar)
+// v6.45 (laporan pengguna: layar bertumpuk, meredup, "jadi 3" di iPhone): perpindahan layar TIDAK lagi memakai salinan
+// layar lama di belakang. Layar baru cukup meluncur pendek dari kanan sambil muncul (hanya transform/opacity layar asli).
+// Potret tetap disimpan hanya untuk geser kembali dari tepi kiri.
+function luncur(scr, dari) {
+  scr.classList.add("gk-masuk");
+  const dur = 240, a = animasi(scr, { transform: `translate3d(${dari}px,0,0)`, opacity: 0.4 }, { transform: "translate3d(0,0,0)", opacity: 1 }, dur);
+  let beres = false; const bersih = () => { if (beres) return; beres = true; if (_jalan === bersih) _jalan = null; try { a && a.cancel(); } catch (e) { } scr.style.transform = ""; };
+  _jalan = bersih; _jalanT = performance.now(); tunggu([a], dur).then(bersih);
+}
 export function maju(pLama) {
   selesaikan(); if (!pLama) return;
-  requestAnimationFrame(() => {
-    selesaikan(); sapu(); const scr = scrAktif(); if (!scr) return;
-    const W = window.innerWidth, L = buatLapis(pLama, 1);
-    scr.classList.add("gk-atas", "gk-masuk");
-    const dur = 340;
-    const a1 = animasi(scr, { transform: `translate3d(${W}px,0,0)` }, { transform: "translate3d(0,0,0)" }, dur);
-    const a2 = animasi(L, { transform: "translate3d(0,0,0)" }, { transform: `translate3d(${-W * GESER_BAWAH}px,0,0)` }, dur);
-    const a3 = animasi(L._redup, { opacity: 0 }, { opacity: REDUP }, dur, "linear");
-    kunciKetuk(true);
-    let beres = false; const bersih = () => { if (beres) return; beres = true; if (_jalan === bersih) _jalan = null; kunciKetuk(false); buangLapis(L); [a1, a2, a3].forEach(a => a && a.cancel()); scr.classList.remove("gk-atas"); };
-    _jalan = bersih; tunggu([a1, a2, a3], dur).then(bersih);
-  });
+  requestAnimationFrame(() => { selesaikan(); sapu(); const scr = scrAktif(); if (scr) luncur(scr, Math.round(window.innerWidth * 0.3)); });
 }
 
 // MUNDUR: layar tujuan sudah dipasang; pPergi = potret layar yang ditinggalkan (meluncur keluar ke kanan)
@@ -113,17 +114,7 @@ export function mundur(pPergi, y) {
     const el = gulirEl(); try { el.scrollTop = y || 0; } catch (e) { }
     if (_geser) { const L = _geser; _geser = null; const sb = scrAktif(); if (sb) sb.classList.add("gk-masuk"); requestAnimationFrame(() => { try { el.scrollTop = y || 0; } catch (e) { } requestAnimationFrame(() => buangLapis(L)); }); return; }
     selesaikan(); sapu(); const scr = scrAktif(); if (!pPergi || !scr) return;
-    const W = window.innerWidth, L = buatLapis(pPergi, 60);
-    L._redup.remove(); L._redup = null; L.classList.add("gk-pergi");
-    scr.classList.add("gk-bawah", "gk-masuk");
-    const tir = daftarkan(document.createElement("i")); tir.className = "gk-redup gk-redup-scr"; document.body.appendChild(tir);
-    const dur = 300;
-    const a1 = animasi(L, { transform: "translate3d(0,0,0)" }, { transform: `translate3d(${W}px,0,0)` }, dur);
-    const a2 = animasi(scr, { transform: `translate3d(${-W * GESER_BAWAH}px,0,0)` }, { transform: "translate3d(0,0,0)" }, dur);
-    const a3 = animasi(tir, { opacity: REDUP }, { opacity: 0 }, dur, "linear");
-    kunciKetuk(true);
-    let beres = false; const bersih = () => { if (beres) return; beres = true; if (_jalan === bersih) _jalan = null; kunciKetuk(false); buangLapis(L); lepaskan(tir); [a1, a2, a3].forEach(a => a && a.cancel()); scr.classList.remove("gk-bawah"); };
-    _jalan = bersih; tunggu([a1, a2, a3], dur).then(bersih);
+    luncur(scr, -Math.round(window.innerWidth * GESER_BAWAH));
   });
 }
 
