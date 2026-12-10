@@ -1462,7 +1462,7 @@ export const KAMUS2 = {
 "Filled",
 "مُعبأ"
 ],
-"Diisi Wadir Tahfidz, jadi titik mulai hitungan": [
+"Diisi Wadir Tahfidz atau Admin, jadi titik mulai hitungan": [
 "Filled by the Tahfidz Vice Mudir, used as the starting point",
 ""
 ],

@@ -25,7 +25,7 @@ export function Kesantrian({ pondok }) {
   const iz = L.izinAktif().filter(i => inPondok(p, i.santri));
   const lambat = iz.filter(L.terlambat);
   const bln = L.today().slice(0, 7), bap = all("bap").filter(b => inPondok(p, b.santri) && (b.tanggal || "").startsWith(bln));
-  const ro = !p || !me().roles.includes("wadir_kesantrian");
+  const ro = !me().adminPenuh && (!p || !me().roles.includes("wadir_kesantrian"));
   return html`<${SubHeader} title=${p ? "Kesantrian · Pondok " + p : "Kesantrian · Semua pondok"} sub=${ro ? "Pemantauan" : "Wadir Kesantrian · " + me().pendek} />
     <div class="wrap"><${Card}><div class="stats"><${Stat} label="Izin aktif" value=${iz.length} sub="santri" /><${Stat} label="Belum kembali" value=${lambat.length} sub="terlambat" tone=${lambat.length ? "red" : ""} /><${Stat} label="BAP bulan ini" value=${bap.length} tone="gold" /></div></${Card}>
     ${ro ? html`<${MenuEvaluasi} ket="Pilih yang ingin dievaluasi" items=${[
