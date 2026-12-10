@@ -9,6 +9,7 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v6.54", tgl: "10 Desember 2026", penting: false, staf: ["Tanda tangan di rapor & surat tidak setebal sebelumnya (tetap lebih tegas dari coretan asli)."], wali: [] },
   { v: "v6.53", tgl: "10 Desember 2026", penting: false, staf: ["Rapor: isi halaman kini tepat di tengah kertas (kiri = kanan).", "Rapor Word kini memakai huruf, tinggi baris, dan kotak catatan yang sama dengan PDF; stempel pondok juga tampil di Word."], wali: [] },
   { v: "v6.52", tgl: "10 Desember 2026", penting: false, staf: ["Daftar Rapor menampilkan NIS tiap santri (memudahkan membedakan nama yang mirip) dan bisa dicari dengan NIS."], wali: [] },
   { v: "v6.51", tgl: "10 Desember 2026", penting: false, staf: ["Halaman Al-Qur'an (per halaman) bisa digeser lagi di HP Android."], wali: ["Halaman Al-Qur'an (per halaman) bisa digeser lagi di HP Android."] },

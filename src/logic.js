@@ -253,14 +253,14 @@ const _ttdHitam = new Map(), _ttdProses = new Set();
 // v6.48 (keputusan pengguna): semua tanda tangan TEBAL seragam (contoh = tanda tangan Mudir). Tinta dihitamkan lalu goresan
 // yang tipis ditebalkan sampai ±5% tinggi coretan (lebar goresan diperkirakan dari luas tinta ÷ keliling). Hanya tampilan —
 // gambar tersimpan tidak diubah.
-export const TTD_TEBAL = 0.05;
+export const TTD_TEBAL = 0.034; // v6.54: dikurangi (dulu 0.05), tetap lebih tebal dari aslinya
 // v6.49: cepat (jarak chamfer 2 lintasan, O(piksel)) — v6.48 memakai cakram per piksel sehingga HP nge-hang.
 export function tebalkanAlfa(a, W, H) {
   let A = 0, E = 0, y0 = H, y1 = -1;
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x; if (a[i] < 128) continue; A++; if (y < y0) y0 = y; if (y > y1) y1 = y;
     if (x === 0 || y === 0 || x === W - 1 || y === H - 1 || a[i - 1] < 128 || a[i + 1] < 128 || a[i - W] < 128 || a[i + W] < 128) E++; }
   if (!A || !E || y1 <= y0) return a;
-  const lebar = 2 * A / E, target = (y1 - y0 + 1) * TTD_TEBAL, r = Math.min((target - lebar) / 2, (y1 - y0 + 1) * 0.03);
+  const lebar = 2 * A / E, target = (y1 - y0 + 1) * TTD_TEBAL, r = Math.min((target - lebar) / 2, (y1 - y0 + 1) * 0.02);
   if (r < 0.75) return a;
   const N = W * H, d = new Float32Array(N), INF = 1e9, D1 = 1, D2 = 1.4142;
   for (let i = 0; i < N; i++) d[i] = a[i] >= 128 ? 0 : INF;
