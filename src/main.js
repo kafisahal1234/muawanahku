@@ -57,6 +57,7 @@ import { siapkanStempel } from "./stempel.js";
 import { lengkapiFotoPoster } from "./potong.js";
 import { daftarPaket } from "./paket.js";
 import * as PB from "./publik.js";
+import { selaraskanRaporPublik } from "./rapor_publik.js";
 import * as GL from "./galat.js";
 GL.pasangPemantau();
 import { me } from "./common.js";
@@ -193,7 +194,7 @@ try { if (self.__MQ_EMU) { window.__mqS = S; window.__mqL = L; window.__mqPotong
 function App() {
   useApp(); const online = useOnline();
   // v6.16 akun staf menyusun salinan Kabar untuk tamu (mk_publik) — hanya yang berubah, paling sering 1 menit sekali
-  useEffect(() => { if (!(S.ready && S.cloud && S.sesi && S.sesi.jenis === "staff")) return; const tm = setTimeout(() => PB.selaraskanPublik(), 8000); return () => clearTimeout(tm); }, [S.ver]); if (nav.user && nav.user.kind === "wali" && S.sesi) dengarWali(nav.user.id); // v5.91 wali: unduh catatan ananda saja
+  useEffect(() => { if (!(S.ready && S.cloud && S.sesi && S.sesi.jenis === "staff")) return; const tm = setTimeout(() => PB.selaraskanPublik(), 8000), tr = setTimeout(() => { const f = () => selaraskanRaporPublik(); typeof requestIdleCallback === "function" ? requestIdleCallback(f, { timeout: 8000 }) : f(); }, 15000); return () => { clearTimeout(tm); clearTimeout(tr); }; }, [S.ver]); if (nav.user && nav.user.kind === "wali" && S.sesi) dengarWali(nav.user.id); // v5.91 wali: unduh catatan ananda saja
   // Daftarkan kode akses wali ke server (dipakai aturan database untuk sesi wali); hanya dari akun staf, saat data santri berubah
   useEffect(() => { if (!(S.ready && S.cloud && S.sesi && S.sesi.jenis === "staff")) return; const tm = setTimeout(() => {
     const peta = L.petaKodeWali(), sig = JSON.stringify(peta); if (sig === App._kw) return; App._kw = sig;
