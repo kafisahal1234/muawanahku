@@ -149,6 +149,16 @@ await cek("tanpa login baca kabar publik", assertSucceeds(getDoc(doc(env.unauthe
 await cek("tamu baca foto publik", assertSucceeds(getDoc(doc(anon, "mk_publikFoto/f1"))));
 await cek("tamu tulis kabar publik ditolak", assertFails(setDoc(doc(anon, "mk_publik/x9"), { ...PB, id: "x9" })));
 await cek("wali tulis kabar publik ditolak", assertFails(setDoc(doc(wl, "mk_publik/x9"), { ...PB, id: "x9" })));
+// v6.55 ringkasan rapor untuk website panduan-rapor: dibaca tanpa login, ditulis staf, kolom dibatasi
+const RP = { k: "9A", d: JSON.stringify({ p: "Fulan", m: [["IT", 90, "A"]] }), ts: 1 };
+await cek("staf tulis ringkasan rapor", assertSucceeds(setDoc(doc(st9, "mk_raporPublik/r1"), RP)));
+await cek("tanpa login baca ringkasan rapor", assertSucceeds(getDocs(collection(env.unauthenticatedContext().firestore(), "mk_raporPublik"))));
+await cek("ringkasan rapor kolom lain ditolak", assertFails(setDoc(doc(st9, "mk_raporPublik/r2"), { ...RP, nis: "2600001" })));
+await cek("ringkasan rapor terlalu besar ditolak", assertFails(setDoc(doc(st9, "mk_raporPublik/r3"), { ...RP, d: "x".repeat(6001) })));
+await cek("tanpa login tulis ringkasan rapor ditolak", assertFails(setDoc(doc(env.unauthenticatedContext().firestore(), "mk_raporPublik/r4"), RP)));
+await cek("wali tulis ringkasan rapor ditolak", assertFails(setDoc(doc(wl, "mk_raporPublik/r5"), RP)));
+await cek("tamu baca indeks rapor ditolak", assertFails(getDoc(doc(anon, "mk_raporPublikIndeks/indeks"))));
+await cek("staf tulis indeks rapor", assertSucceeds(setDoc(doc(st9, "mk_raporPublikIndeks/indeks"), { h: {}, ts: 1 })));
 await cek("tamu baca indeks publik ditolak", assertFails(getDoc(doc(anon, "mk_publikIndeks/indeks"))));
 await cek("staf tulis indeks publik", assertSucceeds(setDoc(doc(st9, "mk_publikIndeks/indeks"), { h: {}, f: {}, ts: 1 })));
 await cek("staf hapus kabar publik", assertSucceeds(deleteDoc(doc(st9, "mk_publik/tasmi-r1"))));
