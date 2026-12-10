@@ -54,7 +54,7 @@ export function DataAwal() {
   useApp();
   const [q, setQ] = useState(""); const [sel, setSel] = useState(null);
   const list = L.santriList().filter(s => s.nama.toLowerCase().includes(q.toLowerCase()));
-  return html`<${SubHeader} title="Data Awal Hafalan" sub="Diisi Wadir Tahfidz, jadi titik mulai hitungan" />
+  return html`<${SubHeader} title="Data Awal Hafalan" sub="Diisi Wadir Tahfidz atau Admin, jadi titik mulai hitungan" />
     <div class="wrap"><${Hint}>Isi posisi hafalan setiap santri di awal semester. Ketuk santri untuk mengubahnya, atau unggah rekap hafalan sekaligus.</${Hint}>
     <button class="up-cta" onClick=${() => nav.go("imporAwal")}><span class="up-ic"><${Icon} n="upload" s=${22} /></span><span><b>Unggah dari dokumen</b><small>Excel, Word, PDF, atau foto · dibaca AI</small></span><${Icon} n="chev" s=${18} /></button>
     <${SearchBox} value=${q} onInput=${setQ} /><${Card}><div class="list">${list.map(s => { const a = L.dataAwal(s);
