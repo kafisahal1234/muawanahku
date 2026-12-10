@@ -3,6 +3,7 @@
 // nilai rapor, mutaba'ah, dan hafalan sesuai isi presentasi. Website HANYA MEMBACA; tidak bisa masuk aplikasi/database lain.
 //   mk_raporPublik/<kunci>      = { k: kelas, d: JSON ringkas (panggilan, nilai mapel, hafalan, mutaba'ah), ts } — dibaca siapa pun
 //   mk_raporPublikIndeks/indeks = sidik tiap dokumen (hanya staf) → yang ditulis hanya yang berubah
+// Disusun hanya oleh HP akun Admin (v6.56).
 // Tanpa nama lengkap, NIS, tanggal lahir, catatan wali asrama, atau pelanggaran. Angka memakai rumus yang SAMA dengan rapor cetak.
 import { S, get } from "./store.js";
 import { nav } from "./ui.js";
@@ -47,7 +48,9 @@ function susun(out, bagian, semua) {
 let _sibuk = false, _tAkhir = 0;
 export async function selaraskanRaporPublik() {
   if (_sibuk || !S.ready || !S.cloud || !S.sesi || S.sesi.jenis !== "staff" || S.terputus || (typeof navigator !== "undefined" && navigator.onLine === false)) return;
-  if (!(nav.user && nav.user.kind === "staff") || !Object.keys(S.data.santriEdit || {}).length || Date.now() - _tAkhir < 300000) return; // paling sering 5 menit sekali
+  // keputusan pengguna: hanya HP akun Admin yang menyusun & mengirim (ustadz lain tidak terbebani)
+  const st = nav.user && nav.user.kind === "staff" ? L.staffById(nav.user.id) : null; if (!st || !(st.roles || []).includes("admin")) return;
+  if (!Object.keys(S.data.santriEdit || {}).length || Date.now() - _tAkhir < 300000) return; // paling sering 5 menit sekali
   _sibuk = true; _tAkhir = Date.now();
   try {
     const items = await bangunBertahap(), h = {}; Object.entries(items).forEach(([id, x]) => { h[id] = L.hashTeks(x.k + x.d); });
