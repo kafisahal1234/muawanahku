@@ -21,7 +21,8 @@ export function muatDocx() {
 const PX = 15; // 1px CSS (96 dpi) = 15 twip
 const EMU = 9525; // 1px = 9525 EMU
 let FONT = "Montserrat"; // v6.53: sama dengan PDF (ditanam di dokumen); bila huruf tidak ada → Arial
-const hp = px => Math.max(12, Math.round(px * 0.75 * 2)); // ukuran huruf px → setengah-poin
+let SK = 1; // v6.70 skala halaman Word: halaman yang penuh dikecilkan sedikit (huruf & tinggi baris) agar pasti muat di Word
+const hp = px => Math.max(12, Math.round(px * SK * 0.75 * 2)); // ukuran huruf px → setengah-poin
 const WARNA_TD = { qn30: "DCE8F0", qn29: "FBEFD9", qjx: "E3F2EA", qtot: "EEF2F5", qz: "F4F7F9" };
 
 function dataUrlBytes(u) {
@@ -77,8 +78,8 @@ export async function htmlKeDocx(docHtml, pilihHalaman = ".rp-page") {
   // v6.68 jarak baris TETAP (= pratinjau/PDF, line-height ±1,25). Tanpa ini Word di Windows memakai ukuran baris bawaan huruf
   // Montserrat (±1,56× tinggi huruf) → tiap baris lebih tinggi, isi halaman meluber ke halaman berikutnya.
   const pas = (ukHp, k = 1.25) => ({ line: Math.round((ukHp || 17) / 1.5 * k * PX), lineRule: LineRuleType.EXACT });
-  const par = (el, opt = {}) => new Paragraph({ alignment: opt.align, spacing: { before: opt.before || 0, after: opt.after ?? 60, ...(opt.children ? {} : pas((opt.gaya || {}).size || hp(12))) }, border: opt.border, children: opt.children || runs(el, opt.gaya || {}) });
-  const kosong = (h = 6) => new Paragraph({ spacing: { before: 0, after: 0, line: Math.max(15, Math.round(h * PX)), lineRule: LineRuleType.EXACT }, children: [new TextRun({ text: "", size: Math.max(2, Math.round(h * 1.5)) })] });
+  const par = (el, opt = {}) => new Paragraph({ alignment: opt.align, spacing: { before: Math.round((opt.before || 0) * SK), after: Math.round((opt.after ?? 60) * SK), ...(opt.children ? {} : pas((opt.gaya || {}).size || hp(12))) }, border: opt.border, children: opt.children || runs(el, opt.gaya || {}) });
+  const kosong = (h = 6) => new Paragraph({ spacing: { before: 0, after: 0, line: Math.max(15, Math.round(h * SK * PX)), lineRule: LineRuleType.EXACT }, children: [new TextRun({ text: "", size: Math.max(2, Math.round(h * SK * 1.5)) })] });
 
   function gambarTtd(img, maksW, maksH) {
     const s = img.getAttribute("src") || ""; if (!s.startsWith("data:")) return null;
@@ -120,14 +121,14 @@ export async function htmlKeDocx(docHtml, pilihHalaman = ".rp-page") {
           children: [new Paragraph({ alignment: th || kls.includes("qc") ? AlignmentType.CENTER : AlignmentType.LEFT, spacing: { before: 0, after: 0, ...pas(hp(Math.max(ukPx, fs))) }, children: isi })] });
       });
       const uk = tr.offsetHeight || 0, tg = uk > 6 && !tanpaGaris ? uk - 1 : [...tr.children].some(c => c.tagName === "TH") ? hTh : hTd; // v6.53: tinggi baris = tinggi di pratinjau/PDF
-      return new TableRow({ cantSplit: true, height: tg ? { value: Math.round(tg * PX), rule: HeightRule && HeightRule.ATLEAST ? HeightRule.ATLEAST : "atLeast" } : undefined, children: cells });
+      return new TableRow({ cantSplit: true, height: tg ? { value: Math.round(tg * SK * PX), rule: HeightRule && HeightRule.ATLEAST ? HeightRule.ATLEAST : "atLeast" } : undefined, children: cells });
     });
     return new Table({ width: { size: lebar.reduce((a, b) => a + b, 0), type: WidthType.DXA }, columnWidths: lebar, layout: TableLayoutType.FIXED, borders: tanpaGaris ? NOB : undefined, rows });
   }
 
   // blok tanda tangan: tiap kolom = judul, gambar tanda tangan (bila ada), nama
   function blokTtd(div, lebarTotal) {
-    const kol = [...div.children], n = Math.max(1, kol.length), tinggi = div.classList.contains("qttd3") ? 54 : 84;
+    const kol = [...div.children], n = Math.max(1, kol.length), tinggi = (div.classList.contains("qttd3") ? 54 : 84) * SK;
     const w = Math.round((lebarTotal * PX) / n);
     const cells = kol.map(k => {
       const ps = []; let teks = [];
@@ -137,7 +138,7 @@ export async function htmlKeDocx(docHtml, pilihHalaman = ".rp-page") {
           flush(); const im = n2.querySelector("img:not(.qstempel)"), g = im && gambarTtd(im, (lebarTotal / n) * 0.8, tinggi * 0.92);
           // v6.42 stempel pondok: gambar mengambang di atas tanda tangan (posisi & ukuran sama dengan PDF)
           const sp = n2.querySelector("img.qstempel"), spS = sp && (sp.getAttribute("src") || "");
-          const uk = tinggi === 54 ? 86 : 132, ukT = Math.round(uk * 170 / 256), gs = spS && spS.startsWith("data:") ? new ImageRun({ type: "png", data: dataUrlBytes(spS), transformation: { width: uk, height: ukT },
+          const uk = Math.round((div.classList.contains("qttd3") ? 86 : 132) * SK), ukT = Math.round(uk * 170 / 256), gs = spS && spS.startsWith("data:") ? new ImageRun({ type: "png", data: dataUrlBytes(spS), transformation: { width: uk, height: ukT },
             floating: { horizontalPosition: { relative: HorizontalPositionRelativeFrom.COLUMN, offset: Math.round(((lebarTotal / n) / 2 - uk * 0.97) * EMU) }, verticalPosition: { relative: VerticalPositionRelativeFrom.PARAGRAPH, offset: Math.round(-ukT * 0.1 * EMU) }, behindDocument: false, allowOverlap: true, layoutInCell: true, wrap: { type: TextWrappingType.NONE } } }) : null;
           ps.push(new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 0, after: 0 }, children: [g, gs].filter(Boolean).length ? [g, gs].filter(Boolean) : [new TextRun({ text: "", size: 2 })] })); // v6.53: stempel tetap dipasang walau tanda tangan belum ada (sama dengan PDF)
           if (!g) for (let i = 0; i < Math.round(tinggi / 18); i++) ps.push(kosong(12));
@@ -155,13 +156,13 @@ export async function htmlKeDocx(docHtml, pilihHalaman = ".rp-page") {
     const tinggi = div.offsetHeight > 20 ? div.offsetHeight : parseFloat((div.getAttribute("style") || "").replace(/.*min-height:\s*([\d.]+)px.*/, "$1")) || 93;
     const baris = (div.textContent || "").split("\n");
     const ps = baris.map(b => new Paragraph({ spacing: { before: 0, after: 0, ...pas(hp(12), 1.4) }, children: [new TextRun({ text: b, font: FONT, size: hp(12) })] }));
-    return new Table({ width: { size: lebarTotal * PX, type: WidthType.DXA }, columnWidths: [lebarTotal * PX], rows: [new TableRow({ cantSplit: true, height: { value: Math.round(tinggi * PX), rule: "atLeast" }, children: [new TableCell({ borders: BATAS, margins: { top: 90, bottom: 90, left: 120, right: 120 }, children: ps })] })] });
+    return new Table({ width: { size: lebarTotal * PX, type: WidthType.DXA }, columnWidths: [lebarTotal * PX], rows: [new TableRow({ cantSplit: true, height: { value: Math.round(tinggi * SK * PX), rule: "atLeast" }, children: [new TableCell({ borders: BATAS, margins: { top: 90, bottom: 90, left: 120, right: 120 }, children: ps })] })] });
   }
 
   function statistik(div, lebarTotal) {
     const kol = [...div.children], w = Math.round((lebarTotal * PX) / Math.max(1, kol.length));
     return new Table({ width: { size: w * kol.length, type: WidthType.DXA }, columnWidths: kol.map(() => w), layout: TableLayoutType.FIXED,
-      rows: [new TableRow({ cantSplit: true, children: kol.map(k => new TableCell({ borders: BATAS, shading: { type: ShadingType.CLEAR, color: "auto", fill: "F4F7F9" }, margins: { top: 80, bottom: 80, left: 120, right: 120 },
+      rows: [new TableRow({ cantSplit: true, children: kol.map(k => new TableCell({ borders: BATAS, shading: { type: ShadingType.CLEAR, color: "auto", fill: "F4F7F9" }, margins: { top: Math.round(80 * SK), bottom: Math.round(80 * SK), left: 120, right: 120 },
         children: [...k.children].map(c => new Paragraph({ spacing: { before: 0, after: 0, ...pas(hp(c.tagName === "B" ? 15 : 10.5)) }, children: runs(c, { size: hp(c.tagName === "B" ? 15 : 10.5), bold: c.tagName !== "SMALL", color: c.tagName === "SPAN" ? "3D5F78" : undefined }) })) })) })] });
   }
 
@@ -175,10 +176,10 @@ export async function htmlKeDocx(docHtml, pilihHalaman = ".rp-page") {
       if (tag === "h1") return out.push(par(el, { align: AlignmentType.CENTER, after: 20, gaya: { size: hp(18), bold: true, color: "3D5F78" } }));
       if (tag === "table") { out.push(tabel(el, lebarTotal)); out.push(kosong(4)); return; }
       if (c.contains("qsub")) return out.push(par(el, { align: AlignmentType.CENTER, after: 40, gaya: { size: hp(12.5), bold: true, color: "087A43" } }));
-      if (c.contains("qgaris")) return out.push(new Paragraph({ spacing: { before: 60, after: 140 }, border: { top: { style: BorderStyle.SINGLE, size: 12, color: "3D5F78", space: 1 }, bottom: { style: BorderStyle.SINGLE, size: 6, color: "E5AC4C", space: 1 } }, children: [new TextRun({ text: "", size: 2 })] }));
+      if (c.contains("qgaris")) return out.push(new Paragraph({ spacing: { before: Math.round(60 * SK), after: Math.round(140 * SK) }, border: { top: { style: BorderStyle.SINGLE, size: 12, color: "3D5F78", space: 1 }, bottom: { style: BorderStyle.SINGLE, size: 6, color: "E5AC4C", space: 1 } }, children: [new TextRun({ text: "", size: 2 })] }));
       if (c.contains("qsec")) return out.push(par(el, { before: 160, after: 60, border: { bottom: { style: BorderStyle.SINGLE, size: 6, color: "E5AC4C", space: 1 } }, gaya: { size: hp(14), bold: true, color: "087A43" } }));
       if (c.contains("qnote")) return out.push(par(el, { before: 40, after: 60, gaya: { size: hp(10.6), italic: true } }));
-      if (c.contains("qnama-hal")) { [...el.children].forEach(sp => { const lab = (sp.querySelector("i") || {}).textContent || "", val = (sp.querySelector("b") || {}).textContent || ""; out.push(new Paragraph({ spacing: { before: 0, after: 20, ...pas(hp(13.3)) }, tabStops: [{ type: TabStopType.LEFT, position: 50 * PX }], children: [new TextRun({ text: lab, font: FONT, size: hp(13.3), bold: true }), new TextRun({ text: "\t: ", font: FONT, size: hp(13.3) }), new TextRun({ text: val, font: FONT, size: hp(13.3), bold: true })] })); }); out.push(kosong(8)); return; }
+      if (c.contains("qnama-hal")) { [...el.children].forEach(sp => { const lab = (sp.querySelector("i") || {}).textContent || "", val = (sp.querySelector("b") || {}).textContent || ""; out.push(new Paragraph({ spacing: { before: 0, after: Math.round(20 * SK), ...pas(hp(13.3)) }, tabStops: [{ type: TabStopType.LEFT, position: 50 * PX }], children: [new TextRun({ text: lab, font: FONT, size: hp(13.3), bold: true }), new TextRun({ text: "\t: ", font: FONT, size: hp(13.3) }), new TextRun({ text: val, font: FONT, size: hp(13.3), bold: true })] })); }); out.push(kosong(8)); return; }
       if (c.contains("qtgl")) return out.push(par(el, { align: AlignmentType.RIGHT, before: 120, after: 20, gaya: { size: hp(11) } }));
       if (c.contains("qlbl")) return out.push(par(el, { before: 100, after: 40, gaya: { size: hp(12), bold: true, color: "3D5F78" } }));
       if (c.contains("qbox")) { out.push(kotak(el, lebarTotal)); out.push(kosong(4)); return; }
@@ -190,6 +191,18 @@ export async function htmlKeDocx(docHtml, pilihHalaman = ".rp-page") {
     };
     page.childNodes.forEach(olah);
     return out;
+  }
+
+  // v6.70 halaman yang isinya penuh → dikecilkan agar tinggi isi ≤ 80% ruang tulis Word (Word di Windows sering lebih tinggi dari PDF).
+  function skalaHalaman(pg) {
+    if (!bingkai) return 1;
+    try {
+      const w = bingkai.contentWindow, cs = w.getComputedStyle(pg), r = pg.getBoundingClientRect(), atas = r.top + (parseFloat(cs.paddingTop) || 0);
+      let bawah = atas;
+      for (const c of pg.children) { const s = w.getComputedStyle(c); if (s.position === "absolute" || s.position === "fixed" || s.display === "none") continue; const b = c.getBoundingClientRect().bottom + (parseFloat(s.marginBottom) || 0); if (b > bawah) bawah = b; }
+      const tinggi = bawah - atas, ruang = 1123 - (parseFloat(cs.paddingTop) || 166) - (penuh ? 110 : 120);
+      return tinggi > 0 ? Math.max(0.78, Math.min(1, (ruang * 0.8) / tinggi)) : 1;
+    } catch (e) { return 1; }
   }
 
   // penutup tiap halaman: paragraf super tipis agar page break tidak memunculkan halaman kosong
@@ -215,9 +228,9 @@ export async function htmlKeDocx(docHtml, pilihHalaman = ".rp-page") {
     sections: pages.map((pg, i) => ({
       properties: { page: { size: { width: 11906, height: 16838 }, margin: penuh ? { top: Math.round((bingkai ? parseFloat(bingkai.contentWindow.getComputedStyle(pg).paddingTop) || 166 : 166) * PX), bottom: 110 * PX, left: 77 * PX, right: 77 * PX, header: 0, footer: 0 } : { top: 183 * PX, bottom: 120 * PX, left: 96 * PX, right: 85 * PX, header: 0, footer: 0 } } },
       headers: header ? { default: header } : undefined, footers: footer ? { default: footer } : undefined,
-      children: [...isiHalaman(pg), mungil()],
+      children: (SK = skalaHalaman(pg, i), [...isiHalaman(pg), mungil()]),
     })),
-  }); } finally { if (bingkai) bingkai.remove(); }
+  }); } finally { SK = 1; if (bingkai) bingkai.remove(); }
   return Packer.toBlob(doc);
 }
 
