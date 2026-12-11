@@ -9,6 +9,7 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v6.65", tgl: "11 Desember 2026", penting: false, staf: ["Ranking Prestasi: bobot baru. Total hafalan 15% (target 10 juz per tahun sesuai kelas), ujian tahfidz 15%, target hafalan semester 15%, nilai mapel 30%, mutaba'ah 15%, kehadiran halaqah 10%. Nilai paling tinggi 100."], wali: [] },
   { v: "v6.64", tgl: "11 Desember 2026", penting: false, staf: ["Ranking Prestasi: hafalan lebih dari target tetap menambah nilai. Makin banyak hafalan baru dalam semester, makin tinggi nilainya."], wali: [] },
   { v: "v6.63", tgl: "11 Desember 2026", penting: true, staf: ["Menu baru Ranking Prestasi (di menu Kurikulum): peringkat santri gabungan ujian tahfidz, capaian hafalan, nilai mapel, mutaba'ah, dan kehadiran halaqah. Ada ranking umum dan per kelas, tengah semester dan akhir semester.", "Rapor: penilaian tahfidz tampil sebagai predikat A/B/C/D."], wali: [] },
   { v: "v6.54", tgl: "10 Desember 2026", penting: false, staf: ["Tanda tangan di rapor & surat tidak setebal sebelumnya (tetap lebih tegas dari coretan asli)."], wali: [] },
