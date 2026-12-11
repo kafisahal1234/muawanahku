@@ -67,7 +67,7 @@ export async function htmlKeDocx(docHtml, pilihHalaman = ".rp-page") {
       if (tag === "img") return;
       const st = n.getAttribute("style") || "";
       const g2 = { ...g, bold: g.bold || tag === "b" || tag === "strong" || n.classList.contains("qb") || n.classList.contains("qv") || n.classList.contains("qk") || n.classList.contains("qtot"), italic: g.italic || tag === "i" || tag === "em", underline: g.underline || /underline/.test(st) };
-      if (n.classList.contains("qv")) g2.color = "0B5D3B"; if (n.classList.contains("qred")) g2.color = "E2564E";
+      if (n.classList.contains("qpt")) { g2.size = 12; g2.bold = true; } /* v6.59 predikat tahfidz kecil (9pt-an) */ if (n.classList.contains("qv")) g2.color = "0B5D3B"; if (n.classList.contains("qred")) g2.color = "E2564E";
       n.childNodes.forEach(c => jalan(c, g2));
     };
     jalan(el, gaya);
