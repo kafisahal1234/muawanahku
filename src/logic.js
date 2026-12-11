@@ -235,6 +235,16 @@ export const JUZ30 = Array.from({ length: 37 }, (_, i) => 78 + i);
 // ---------------- nilai ----------------
 export const KKM = 65; // v6.24 (keputusan pengguna): KKM 65 untuk semua bidang (mapel, setoran tahfidz, ujian)
 export const nilaiDari = salah => Math.max(0, 100 - 3 * (Number(salah) || 0));
+// v6.59 (keputusan pengguna): nilai tahfidz tetap diisi angka 1–100, di rapor tampil predikat istilah pesantren
+// (batas sama dengan predikat mapel: 90 / 80 / KKM). h = singkatan untuk kolom sempit, t = nama lengkap.
+export function predikatTahfidz(v) {
+  if (v == null || v === "" || isNaN(v)) return { h: "", t: "" };
+  v = Number(v);
+  if (v >= 90) return { h: "M", t: "Mumtaz" };
+  if (v >= 80) return { h: "JJ", t: "Jayyid Jiddan" };
+  if (v >= KKM) return { h: "J", t: "Jayyid" };
+  return { h: "Mq", t: "Maqbul" };
+}
 export function predikat(v) {
   if (v == null || isNaN(v)) return { h: "—", t: "Belum ada nilai", c: "muted" };
   if (v >= 90) return { h: "A", t: "Istimewa", c: "green" };

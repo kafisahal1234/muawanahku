@@ -27,7 +27,7 @@ function satuSantri(s, nama) {
     p: nama, k: s.kelas, sem: `${sem.nama} ${tahunAjar(sem)}`,
     m, r: rata(m.map(x => x[1])), hk, hh,
     t: { awal: fmtHalaman(kini - baru), kini: h.khatam ? "30 juz (khatam)" : fmtHalaman(kini), baru: L.fmtHal(baru), target: cj.target, pct: cj.pct,
-      nilai: rata(nt), tasmi: DATA.urutanJuz.filter(j => L.juzTasmiLulus(h).includes(j)).join(", ") },
+      nilai: rata(nt) == null ? null : L.predikatTahfidz(rata(nt)).t, // v6.59: predikat tahfidz, bukan angka tasmi: DATA.urutanJuz.filter(j => L.juzTasmiLulus(h).includes(j)).join(", ") },
     ib: pm(DATA.ibadah, mb.ibadah || []), ad: pm(DATA.adab, mb.adab || []),
   };
 }
