@@ -360,3 +360,5 @@ Preact + htm, dibundel esbuild; CSS = `theme.css + skin.css + dark.css + dark_ma
 **v6.66 Ranking:** nilai mapel 40%, kehadiran halaqah DIHAPUS dari ranking (pengguna). Bobot berlaku: total hafalan 15 + ujian tahfidz 15 + target semester 15 + mapel 40 + mutaba'ah 15 = 100.
 
 **v6.67 Ranking:** target total hafalan TETAP Kelas 7/8/9 = 10/20/30 juz di semester 1 & 2 (tidak berubah per semester; `targetTotalJuz`).
+
+**v6.68 Word = PDF:** Word di Windows memakai tinggi baris bawaan Montserrat (usWinAscent+Descent = 1,56 em, bukan 1,22 em seperti browser) → tiap baris lebih tinggi, rapor halaman 1 meluber. Perbaikan di `src/word.js`: semua paragraf teks memakai jarak baris TETAP (`pas()` → `lineRule: EXACT`, ±1,25× ukuran huruf), spasi `kosong()` juga tetap; sel `.qnw` (nama surat) yang di pratinjau terpotong → huruf Word dikecilkan (min 9px) agar tetap 1 baris. Cek: docx → `soffice --convert-to pdf` jumlah halaman = PDF (akhir 4, tengah 1). JANGAN pakai lineRule EXACT pada paragraf berisi gambar (tanda tangan) — gambar terpotong.

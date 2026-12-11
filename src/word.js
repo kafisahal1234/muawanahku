@@ -74,8 +74,11 @@ export async function htmlKeDocx(docHtml, pilihHalaman = ".rp-page") {
     while (out.length && out[0] && out[0].root === undefined && false) out.shift();
     return out;
   }
-  const par = (el, opt = {}) => new Paragraph({ alignment: opt.align, spacing: { before: opt.before || 0, after: opt.after ?? 60 }, border: opt.border, children: opt.children || runs(el, opt.gaya || {}) });
-  const kosong = (h = 6) => new Paragraph({ spacing: { before: 0, after: 0 }, children: [new TextRun({ text: "", size: Math.max(2, Math.round(h * 1.5)) })] });
+  // v6.68 jarak baris TETAP (= pratinjau/PDF, line-height ±1,25). Tanpa ini Word di Windows memakai ukuran baris bawaan huruf
+  // Montserrat (±1,56× tinggi huruf) → tiap baris lebih tinggi, isi halaman meluber ke halaman berikutnya.
+  const pas = (ukHp, k = 1.25) => ({ line: Math.round((ukHp || 17) / 1.5 * k * PX), lineRule: LineRuleType.EXACT });
+  const par = (el, opt = {}) => new Paragraph({ alignment: opt.align, spacing: { before: opt.before || 0, after: opt.after ?? 60, ...(opt.children ? {} : pas((opt.gaya || {}).size || hp(12))) }, border: opt.border, children: opt.children || runs(el, opt.gaya || {}) });
+  const kosong = (h = 6) => new Paragraph({ spacing: { before: 0, after: 0, line: Math.max(15, Math.round(h * PX)), lineRule: LineRuleType.EXACT }, children: [new TextRun({ text: "", size: Math.max(2, Math.round(h * 1.5)) })] });
 
   function gambarTtd(img, maksW, maksH) {
     const s = img.getAttribute("src") || ""; if (!s.startsWith("data:")) return null;
@@ -107,11 +110,14 @@ export async function htmlKeDocx(docHtml, pilihHalaman = ".rp-page") {
         const th = c.tagName === "TH", kls = [...c.classList];
         let fill = th ? (h2 ? (c.classList.contains("qj29") ? "FBEFD9" : "DCE8F0") : "3D5F78") : null;
         if (!th) { const k = kls.find(x => WARNA_TD[x]); if (k) fill = WARNA_TD[k]; else if (zebra) fill = WARNA_TD.qz; }
-        const isi = runs(c, { size: hp(th ? Math.min(fs, 12.5) : kls.includes("qnw") ? 11.5 : kls.includes("qs") ? 12 : fs), bold: th, color: th ? (h2 ? "3D5F78" : "FFFFFF") : undefined });
+        let ukPx = th ? Math.min(fs, 12.5) : kls.includes("qnw") ? 11.5 : kls.includes("qs") ? 12 : fs;
+        const mg = w < 45 * PX ? 15 : 70;
+        if (kls.includes("qnw") && c.scrollWidth > c.clientWidth + 1) { const tw = c.scrollWidth - 10, muat = w / PX - (2 * mg) / PX - 2; if (tw > muat) ukPx = Math.max(9, ukPx * muat / tw); }
+        const isi = runs(c, { size: hp(ukPx), bold: th, color: th ? (h2 ? "3D5F78" : "FFFFFF") : undefined });
         return new TableCell({ columnSpan: span > 1 ? span : undefined, width: { size: w, type: WidthType.DXA }, verticalAlign: VerticalAlign.CENTER,
           shading: fill ? { type: ShadingType.CLEAR, color: "auto", fill } : undefined, borders: tanpaGaris ? NOB : BATAS,
-          margins: { top: 20, bottom: 20, left: w < 45 * PX ? 15 : 70, right: w < 45 * PX ? 15 : 70 },
-          children: [new Paragraph({ alignment: th || kls.includes("qc") ? AlignmentType.CENTER : AlignmentType.LEFT, spacing: { before: 0, after: 0 }, children: isi })] });
+          margins: { top: 20, bottom: 20, left: mg, right: mg },
+          children: [new Paragraph({ alignment: th || kls.includes("qc") ? AlignmentType.CENTER : AlignmentType.LEFT, spacing: { before: 0, after: 0, ...pas(hp(Math.max(ukPx, fs))) }, children: isi })] });
       });
       const uk = tr.offsetHeight || 0, tg = uk > 6 && !tanpaGaris ? uk - 1 : [...tr.children].some(c => c.tagName === "TH") ? hTh : hTd; // v6.53: tinggi baris = tinggi di pratinjau/PDF
       return new TableRow({ cantSplit: true, height: tg ? { value: Math.round(tg * PX), rule: HeightRule && HeightRule.ATLEAST ? HeightRule.ATLEAST : "atLeast" } : undefined, children: cells });
@@ -125,7 +131,7 @@ export async function htmlKeDocx(docHtml, pilihHalaman = ".rp-page") {
     const w = Math.round((lebarTotal * PX) / n);
     const cells = kol.map(k => {
       const ps = []; let teks = [];
-      const flush = () => { if (teks.length) { ps.push(new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 0, after: 0 }, children: teks })); teks = []; } };
+      const flush = () => { if (teks.length) { ps.push(new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 0, after: 0, ...pas(hp(13.5)) }, children: teks })); teks = []; } };
       k.childNodes.forEach(n2 => {
         if (n2.nodeType === 1 && n2.classList.contains("qg")) {
           flush(); const im = n2.querySelector("img:not(.qstempel)"), g = im && gambarTtd(im, (lebarTotal / n) * 0.8, tinggi * 0.92);
@@ -136,7 +142,7 @@ export async function htmlKeDocx(docHtml, pilihHalaman = ".rp-page") {
           ps.push(new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 0, after: 0 }, children: [g, gs].filter(Boolean).length ? [g, gs].filter(Boolean) : [new TextRun({ text: "", size: 2 })] })); // v6.53: stempel tetap dipasang walau tanda tangan belum ada (sama dengan PDF)
           if (!g) for (let i = 0; i < Math.round(tinggi / 18); i++) ps.push(kosong(12));
         } else if (n2.nodeType === 1 && n2.tagName === "BR") { flush(); }
-        else if (n2.nodeType === 1 && n2.tagName === "B") { flush(); ps.push(new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 0, after: 0 }, children: runs(n2, { size: hp(12), bold: true }) })); }
+        else if (n2.nodeType === 1 && n2.tagName === "B") { flush(); ps.push(new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 0, after: 0, ...pas(hp(13)) }, children: runs(n2, { size: hp(12), bold: true }) })); }
         else teks.push(...runs(n2.nodeType === 3 ? (() => { const s = dok.createElement("span"); s.textContent = n2.textContent; return s; })() : n2, { size: hp(12) }));
       });
       flush(); if (!ps.length) ps.push(kosong(4));
@@ -148,7 +154,7 @@ export async function htmlKeDocx(docHtml, pilihHalaman = ".rp-page") {
   function kotak(div, lebarTotal) {
     const tinggi = div.offsetHeight > 20 ? div.offsetHeight : parseFloat((div.getAttribute("style") || "").replace(/.*min-height:\s*([\d.]+)px.*/, "$1")) || 93;
     const baris = (div.textContent || "").split("\n");
-    const ps = baris.map(b => new Paragraph({ spacing: { before: 0, after: 0 }, children: [new TextRun({ text: b, font: FONT, size: hp(12) })] }));
+    const ps = baris.map(b => new Paragraph({ spacing: { before: 0, after: 0, ...pas(hp(12), 1.4) }, children: [new TextRun({ text: b, font: FONT, size: hp(12) })] }));
     return new Table({ width: { size: lebarTotal * PX, type: WidthType.DXA }, columnWidths: [lebarTotal * PX], rows: [new TableRow({ cantSplit: true, height: { value: Math.round(tinggi * PX), rule: "atLeast" }, children: [new TableCell({ borders: BATAS, margins: { top: 90, bottom: 90, left: 120, right: 120 }, children: ps })] })] });
   }
 
@@ -156,7 +162,7 @@ export async function htmlKeDocx(docHtml, pilihHalaman = ".rp-page") {
     const kol = [...div.children], w = Math.round((lebarTotal * PX) / Math.max(1, kol.length));
     return new Table({ width: { size: w * kol.length, type: WidthType.DXA }, columnWidths: kol.map(() => w), layout: TableLayoutType.FIXED,
       rows: [new TableRow({ cantSplit: true, children: kol.map(k => new TableCell({ borders: BATAS, shading: { type: ShadingType.CLEAR, color: "auto", fill: "F4F7F9" }, margins: { top: 80, bottom: 80, left: 120, right: 120 },
-        children: [...k.children].map(c => new Paragraph({ spacing: { before: 0, after: 0 }, children: runs(c, { size: hp(c.tagName === "B" ? 15 : 10.5), bold: c.tagName !== "SMALL", color: c.tagName === "SPAN" ? "3D5F78" : undefined }) })) })) })] });
+        children: [...k.children].map(c => new Paragraph({ spacing: { before: 0, after: 0, ...pas(hp(c.tagName === "B" ? 15 : 10.5)) }, children: runs(c, { size: hp(c.tagName === "B" ? 15 : 10.5), bold: c.tagName !== "SMALL", color: c.tagName === "SPAN" ? "3D5F78" : undefined }) })) })) })] });
   }
 
   function isiHalaman(page) {
@@ -172,7 +178,7 @@ export async function htmlKeDocx(docHtml, pilihHalaman = ".rp-page") {
       if (c.contains("qgaris")) return out.push(new Paragraph({ spacing: { before: 60, after: 140 }, border: { top: { style: BorderStyle.SINGLE, size: 12, color: "3D5F78", space: 1 }, bottom: { style: BorderStyle.SINGLE, size: 6, color: "E5AC4C", space: 1 } }, children: [new TextRun({ text: "", size: 2 })] }));
       if (c.contains("qsec")) return out.push(par(el, { before: 160, after: 60, border: { bottom: { style: BorderStyle.SINGLE, size: 6, color: "E5AC4C", space: 1 } }, gaya: { size: hp(14), bold: true, color: "087A43" } }));
       if (c.contains("qnote")) return out.push(par(el, { before: 40, after: 60, gaya: { size: hp(10.6), italic: true } }));
-      if (c.contains("qnama-hal")) { [...el.children].forEach(sp => { const lab = (sp.querySelector("i") || {}).textContent || "", val = (sp.querySelector("b") || {}).textContent || ""; out.push(new Paragraph({ spacing: { before: 0, after: 20 }, tabStops: [{ type: TabStopType.LEFT, position: 50 * PX }], children: [new TextRun({ text: lab, font: FONT, size: hp(13.3), bold: true }), new TextRun({ text: "\t: ", font: FONT, size: hp(13.3) }), new TextRun({ text: val, font: FONT, size: hp(13.3), bold: true })] })); }); out.push(kosong(8)); return; }
+      if (c.contains("qnama-hal")) { [...el.children].forEach(sp => { const lab = (sp.querySelector("i") || {}).textContent || "", val = (sp.querySelector("b") || {}).textContent || ""; out.push(new Paragraph({ spacing: { before: 0, after: 20, ...pas(hp(13.3)) }, tabStops: [{ type: TabStopType.LEFT, position: 50 * PX }], children: [new TextRun({ text: lab, font: FONT, size: hp(13.3), bold: true }), new TextRun({ text: "\t: ", font: FONT, size: hp(13.3) }), new TextRun({ text: val, font: FONT, size: hp(13.3), bold: true })] })); }); out.push(kosong(8)); return; }
       if (c.contains("qtgl")) return out.push(par(el, { align: AlignmentType.RIGHT, before: 120, after: 20, gaya: { size: hp(11) } }));
       if (c.contains("qlbl")) return out.push(par(el, { before: 100, after: 40, gaya: { size: hp(12), bold: true, color: "3D5F78" } }));
       if (c.contains("qbox")) { out.push(kotak(el, lebarTotal)); out.push(kosong(4)); return; }
