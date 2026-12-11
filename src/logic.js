@@ -239,8 +239,8 @@ export const nilaiDari = salah => Math.max(0, 100 - 3 * (Number(salah) || 0));
 // (batas sama dengan predikat mapel: 90 / 80 / KKM), huruf latin tanpa singkatan; a = artinya.
 export function predikatTahfidz(v) {
   if (v == null || v === "" || isNaN(v)) return { t: "", a: "" };
-  const p = predikat(Number(v)), t = { A: "Mumtaz", B: "Jayyid Jiddan", C: "Jayyid", D: "Maqbul" }[p.h];
-  return { t, a: p.t }; // v6.61: arti = arti huruf A–D (Istimewa, Baik, Cukup, Perlu bimbingan) agar sinkron dengan Keterangan predikat
+  const p = predikat(Number(v));
+  return { t: p.h, a: p.t }; // v6.62 (keputusan pengguna): cukup huruf A–D + artinya, tanpa istilah Arab
 }
 export function predikat(v) {
   if (v == null || isNaN(v)) return { h: "—", t: "Belum ada nilai", c: "muted" };
