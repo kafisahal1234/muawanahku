@@ -832,7 +832,12 @@ export function mutPersen(sid, rg = rgSemester()) {
   let nIb = 0;
   const ps = (() => { const sn = santriById(sid); return sn ? pondokOfSantri(sn) : undefined; })();
   hari.forEach(t => { const d = get("mutabaah", mutKey(sid, t)); if (d) { isi++; if (d.menyusul) menyusul++; nIb += ibadahHari(t, ps).length; ib += (d.ibadah || []).filter(i => ibadahBerlaku(t, i, ps)).length; ad += (d.adab || []).length; } });
-  return { ibadah: isi ? pct(ib, nIb) : null, adab: isi ? pct(ad, isi * DATA.adab.length) : null, hari: hari.length, isi, kosong: hari.length - isi, dikecualikan: semua.length - hari.length, menyusul };
+  let ibadah = isi ? pct(ib, nIb) : null, adab = isi ? pct(ad, isi * DATA.adab.length) : null;
+  // v6.72 (keputusan pengguna): hari terisi < 80% dari hari yang seharusnya diisi → data kurang lengkap,
+  // nilai ibadah & adab dipotong proporsional (rasio/0.8), potongan dibatasi maks. 40% (faktor tidak kurang dari 0.6)
+  const rasioIsi = hari.length ? isi / hari.length : 1;
+  if (ibadah != null && rasioIsi < 0.8) { const f = Math.max(0.6, rasioIsi / 0.8); ibadah = Math.round(ibadah * f); adab = Math.round(adab * f); }
+  return { ibadah, adab, hari: hari.length, isi, kosong: hari.length - isi, dikecualikan: semua.length - hari.length, menyusul };
 }
 export function predikatMut(v) {
   if (v == null || isNaN(v)) return { h: "—", t: "Belum ada data", c: "muted" };
