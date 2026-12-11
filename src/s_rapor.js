@@ -63,25 +63,25 @@ export function raporHTML(sid, periode) {
   // ---------- halaman 1: identitas & tahfidz ----------
   const idr = [["Nama Santri", s.nama, "Halaqah", (L.guruHalaqah(s) || mus).pendek], ["NIS", s.nis || "—", "Asrama", a.nama], ["Kelas", s.kelas, "Semester", periode === "mid" ? "Ganjil (Tengah Semester)" : "Ganjil"], ["Wali Asrama", mus.nama, "Tahun Pelajaran", "2026/2027"]];
   const ident = identTabel(idr);
-  const v30 = n => d(nt["30:" + n]), v29 = n => d(nt["29:" + n]);
+  const ph = x => L.predikatTahfidz(x).h, v30 = n => ph(nt["30:" + n]), v29 = n => ph(nt["29:" + n]); // v6.59: rapor hanya predikat tahfidz
   const left = J30.map((nm, i) => [114 - i, nm]), right = J29.map((nm, i) => [77 - i, nm]);
   const blocks = [left.slice(0, 13), left.slice(13, 25), left.slice(25), right];
   let rows = "";
   for (let r = 0; r < 13; r++) rows += "<tr>" + blocks.map((b, bi) => b[r] ? `<td class="qc qs ${bi === 3 ? "qn29" : "qn30"}">${b[r][0]}</td><td class="qnw">${b[r][1]}</td><td class="qc qv">${bi === 3 ? v29(b[r][0]) : v30(b[r][0])}</td>` : `<td></td><td></td><td></td>`).join("") + "</tr>";
-  const cg = `<colgroup>${"<col style='width:27px'><col style='width:94px'><col style='width:38px'>".repeat(4)}</colgroup>`;
+  const cg = `<colgroup>${"<col style='width:31px'><col style='width:90px'><col style='width:38px'>".repeat(4)}</colgroup>`;
   const tJuz = `<table class="qtight">${cg}<tr><th colspan="9">JUZ 30</th><th colspan="3">JUZ 29</th></tr><tr class="qh2">${[0, 1, 2, 3].map(i => `<th class="${i === 3 ? "qj29" : ""}">No</th><th class="${i === 3 ? "qj29" : ""}">Nama Surat</th><th class="${i === 3 ? "qj29" : ""}">Nilai</th>`).join("")}</tr>${rows}</table>`;
-  let g = ""; for (let r = 0; r < 4; r++) { g += "<tr>"; for (let c = 0; c < 7; c++) { const j = c * 4 + r + 1; /* v6.3: urut ke bawah dulu (kolom 1 = Juz 1–4), baru ke samping */ g += `<td class="qc qnw qjx">Juz ${j}</td><td class="qc qv">${d(nt["j" + j])}</td>`; } g += "</tr>"; }
+  let g = ""; for (let r = 0; r < 4; r++) { g += "<tr>"; for (let c = 0; c < 7; c++) { const j = c * 4 + r + 1; /* v6.3: urut ke bawah dulu (kolom 1 = Juz 1–4), baru ke samping */ g += `<td class="qc qnw qjx">Juz ${j}</td><td class="qc qv">${ph(nt["j" + j])}</td>`; } g += "</tr>"; }
   const tLain = `<table class="qtight"><colgroup>${"<col style='width:52px'><col>".repeat(7)}</colgroup><tr>${"<th>Juz</th><th>Nilai</th>".repeat(7)}</tr>${g}</table>`;
   const all = Object.values(nt).filter(x => x !== "" && x != null).map(Number), jml = all.reduce((x, y) => x + y, 0), rata = all.length ? Math.round(jml / all.length) : null;
   const tasmi = DATA.urutanJuz.filter(j => L.juzTasmiLulus(h).includes(j)), blmT = DATA.urutanJuz.filter(j => (h.belumTasmi || []).includes(j));
   const tSum = `<table><colgroup><col style="width:170px"><col style="width:150px"><col style="width:160px"><col></colgroup>
-    <tr><td class="qtot">Jumlah nilai</td><td class="qc qb">${all.length ? jml : ""}</td><td class="qtot">Rata-rata</td><td class="qc qb">${rata == null ? "" : rata + " · " + L.predikat(rata).h + " (" + L.predikat(rata).t + ")"}</td></tr>
+    <tr><td class="qtot">Predikat tahfidz</td><td class="qc qb" colspan="3">${rata == null ? "" : L.predikatTahfidz(rata).t}</td></tr>
     <tr><td class="qtot">Total hafalan</td><td class="qc qb">${esc(L.fmtJumlah(h))}</td><td class="qtot">Kehadiran halaqah</td><td class="qc qb">${kh.pct == null ? "—" : kh.pct + "% · " + L.predikatMut(kh.pct).h + " (" + L.predikatMut(kh.pct).t + ")"}</td></tr>
     <tr><td class="qtot">Tasmi' yang telah lulus</td><td colspan="3">${tasmi.length ? "Juz " + tasmi.join(", ") : "—"}${blmT.length ? ` <i>(belum tasmi': Juz ${blmT.join(", ")})</i>` : ""}</td></tr></table>`;
   const namaHal = `<div class="qnama-hal"><span><i>Nama</i>: <b>${esc(s.nama)}</b></span><span><i>NIS</i>: <b>${esc(s.nis || "—")}</b></span></div>`;
   const p1 = `<div class="rp-page rp-p1">${head}<h1>LAPORAN HASIL BELAJAR SANTRI</h1><p class="qsub">PONDOK TAHFIDZ MODERN KAMPUNG QUR'AN AL MUAWANAH</p><div class="qgaris"></div>${ident}
     <div class="qsec">A. PERKEMBANGAN TAHFIDZ AL-QUR'AN</div>
-    ${tJuz}<div class="qlbl">Juz lainnya (dinilai per juz; Juz 30 &amp; 29 dinilai per surah)</div>${tLain}<div style="height:8px"></div>${tSum}${foot}</div>`;
+    ${tJuz}<div class="qlbl">Juz lainnya</div>${tLain}<div style="height:8px"></div>${tSum}${foot}</div>`;
   // ---------- halaman 2: mapel ----------
   // Bahasa Inggris memakai istilah Inggris; urutan tampil: Reading & Listening, Speaking, Writing, Attitude, Attendance, Final Score
   const mp = id => { const m = L.mapelById(id), na = L.nilaiAkhir(sid, id) || {}, asp = na.aspek || {}, ak = na.akhir; // v6.30: aspek = sumber yang sama dengan nilai akhir (ikut nilai kelas lama)
@@ -112,10 +112,10 @@ export function raporHTML(sid, periode) {
     <div class="qlbl" style="margin-top:2px">Ibadah</div>${mt(DATA.ibadah.map(x => x.replace(/ atau /, " & ")), mb.ibadah)}<div class="qlbl" style="margin-top:14px">Adab</div>${mt(DATA.adab, mb.adab)}${foot}</div>`;
   // ---------- halaman 4: catatan & tanda tangan ----------
   const tgl = L.sekarangWib(), tg = `${tgl.getDate()} ${["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"][tgl.getMonth()]} ${tgl.getFullYear()}`;
-  const ket = [["A", "Istimewa", "90 – 100", "90 – 100%"], ["B", "Baik", "80 – 89", "75 – 89%"], ["C", "Cukup", L.KKM + " – 79", "60 – 74%"], ["D", "Perlu bimbingan", "di bawah " + L.KKM, "di bawah 60%"]];
+  const ket = [["A", "Istimewa", "Mumtaz (M)", "90 – 100", "90 – 100%"], ["B", "Baik", "Jayyid Jiddan (JJ)", "80 – 89", "75 – 89%"], ["C", "Cukup", "Jayyid (J)", L.KKM + " – 79", "60 – 74%"], ["D", "Perlu bimbingan", "Maqbul (Mq)", "di bawah " + L.KKM, "di bawah 60%"]];
   const p4 = `<div class="rp-page rp-p4">${head}<div class="qsec" style="margin-top:0">D. CATATAN WALI ASRAMA / WALI HALAQAH</div><div class="qbox">${esc(cat)}</div>
     <div class="qsec">E. TANGGAPAN ORANG TUA / WALI</div><div class="qbox qe"></div>
-    <div class="qlbl" style="margin-top:16px">Keterangan predikat</div><table class="qket"><colgroup><col style="width:80px"><col style="width:170px"><col style="width:200px"><col></colgroup><tr><th>Predikat</th><th>Arti</th><th>Nilai (Tahfidz dan Mapel)</th><th>Capaian Mutaba'ah dan Adab</th></tr>
+    <div class="qlbl" style="margin-top:16px">Keterangan predikat</div><table class="qket"><colgroup><col style="width:72px"><col style="width:130px"><col style="width:150px"><col style="width:110px"><col></colgroup><tr><th>Predikat</th><th>Arti</th><th>Predikat Tahfidz</th><th>Nilai</th><th>Mutaba'ah dan Adab</th></tr>
     ${ket.map((r, i) => `<tr>${r.map((v, j) => `<td class="qc ${j === 0 ? "qb" : ""} ${i === 3 && j === 0 ? "qred" : ""}">${v}</td>`).join("")}</tr>`).join("")}</table>
     <div class="qtgl" style="margin-top:18px;text-align:right;font-size:13.5px">Metro, ${tg}</div><div class="qttd" style="margin-top:6px"><div>Orang Tua / Wali<div class="qg"></div><b>______________________________</b></div><div>Wali Asrama / Wali Halaqah<div class="qg">${ttdImg(mus && mus.id)}</div><b style="text-decoration:underline">${esc(namaTtd(mus.nama))}</b></div></div>
     <div class="qttd" style="margin-top:14px"><div>Mengetahui,<br>Mudir<div class="qg">${ttdStempel(mdr(s).id)}</div><b style="text-decoration:underline">${esc(namaTtd(mdr(s).nama))}</b></div></div>${foot}</div>`;
@@ -135,7 +135,7 @@ export function raporMidHTML(sid) {
     const A = `<div class="qstats"><div class="qstat"><span>Hafalan tengah semester</span><b>${esc(L.fmtBaris(cp.baris))}</b><small>Target ${L.targetSemester()} juz/semester · ${cp.setor}× setor</small></div>
     <div class="qstat"><span>Total seluruh hafalan</span><b>${esc(L.fmtJumlah(h))}</b><small>${h.khatam ? "Khatam 30 juz" : "Selesai semester ini: " + (cp.juzBaru.length ? "Juz " + cp.juzBaru.join(", ") : "—")}</small></div>
     <div class="qstat"><span>Posisi hafalan sekarang</span><b>${h.khatam ? "Khatam" : "Juz " + h.aktif}</b><small>${h.khatam ? "" : esc(L.posLabel(h.aktif, h.baris).replace(/^Juz \d+ · /, ""))}</small></div></div>
-    <table><colgroup><col style="width:150px"><col style="width:150px"><col style="width:150px"><col></colgroup><tr><td class="qtot">Nilai ujian tahfidz</td><td>${ujR == null ? "—" : `<b>${ujR}</b> · ${L.predikat(ujR).h} (${L.predikat(ujR).t})`}</td>
+    <table><colgroup><col style="width:150px"><col style="width:150px"><col style="width:150px"><col></colgroup><tr><td class="qtot">Predikat ujian tahfidz</td><td>${ujR == null ? "—" : `<b>${L.predikatTahfidz(ujR).t}</b>`}</td>
     <td class="qtot">Kehadiran halaqah</td><td>${kh.pct == null ? "—" : `<b>${kh.pct}%</b> · ${L.predikatMut(kh.pct).h} (${L.predikatMut(kh.pct).t})`}</td></tr></table>`;
   const mrows = MAPEL_RAPOR.map(([id, nm], i) => { const n = L.nilaiAkhir(sid, id) || {}, v = n.pts === "" ? null : n.pts;
     return `<tr class="${i % 2 ? "qz" : ""}"><td class="qc">${i + 1}</td><td>${id === "it" ? "Teknologi Informasi (IT)" : esc(L.mapelById(id).nama)}</td><td class="qc">${n.hadir == null ? "—" : n.hadir + "%"}</td><td class="qc qv">${v ?? "—"}</td><td class="qc">${v == null ? "—" : L.predikat(Number(v)).h + " · " + L.predikat(Number(v)).t}</td></tr>`; }).join("");
