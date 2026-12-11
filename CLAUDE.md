@@ -357,3 +357,4 @@ Preact + htm, dibundel esbuild; CSS = `theme.css + skin.css + dark.css + dark_ma
 
 **v6.65 Ranking — bobot FINAL (pengguna 11 Des 2026, menggantikan bobot v6.63/v6.64):** total hafalan 15% (`hafalan(s).jumlah` ÷ `targetTotalJuz(kelas)` = 10 juz/tahun sampai semester berjalan: Ganjil Kelas 7/8/9 = 5/15/25, Genap 10/20/30; maks. 100%) + ujian tahfidz 15% + target hafalan semester 15% (maks. 100%, batas 100% dikembalikan) + nilai mapel 30% + mutaba'ah 15% + kehadiran halaqah 10% − pelanggaran (tetap). Total maks. 100.
 
+**v6.66 Ranking:** nilai mapel 40%, kehadiran halaqah DIHAPUS dari ranking (pengguna). Bobot berlaku: total hafalan 15 + ujian tahfidz 15 + target semester 15 + mapel 40 + mutaba'ah 15 = 100.
