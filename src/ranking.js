@@ -19,8 +19,8 @@ export function nilaiRanking(s, jenis) {
   const mid = jenis === "mid", rg = L.periodeRange(mid ? "mid" : "semester"), r = L.rentangHitung(rg);
   const nt = (get("nilaiTahfidz", s.id) || {})[mid ? "mid" : "smt"] || {}, uj = rata(Object.values(nt));
   let cp;
-  if (mid) { const hal = L.hafalanDalam(s.id, rg).baris / 15, t = L.targetHal("mid"); cp = t ? Math.min(100, (hal / t) * 100) : null; }
-  else cp = L.capaianJuz(s).pct;
+  if (mid) { const hal = L.hafalanDalam(s.id, rg).baris / 15, t = L.targetHal("mid"); cp = t ? (hal / t) * 100 : null; }
+  else { const c = L.capaianJuz(s); cp = c.target ? (c.juz / c.target) * 100 : null; } // tanpa batas 100%: lebih dari target = nilai bertambah
   const ids = (L.mapelKelas(s.kelas) || []).length ? L.mapelKelas(s.kelas) : MAPEL;
   const mp = rata(ids.map(id => { const n = L.nilaiAkhir(s.id, id) || {}; return mid ? n.pts : n.akhir; }));
   const m = L.mutPersen(s.id, rg), mt = rata([m.ibadah, m.adab]);
@@ -68,7 +68,7 @@ export function RankingPrestasi() {
       <${Seg} small items=${[["umum", "Umum"], ...tingkatAda.map(t => [t, "Kelas " + t])]} value=${kls} onChange=${v => { setKls(v); setBuka(null); }} />
       <button class="rk-cara" onClick=${() => setCara(!cara)}><${Icon} n="list" s=${16} /> Cara menghitung <${Icon} n=${cara ? "up" : "down"} s=${16} /></button>
       ${cara ? html`<${Card}><div class="rk-bobot">${BOBOT.map(([, t, w]) => html`<div><span>${t}</span><b>${w}%</b></div>`)}</div>
-        <p class="rk-ket">${jenis === "mid" ? "Tengah semester memakai nilai UTS, ujian tahfidz tengah semester, dan data sampai tanggal tengah semester." : "Akhir semester memakai nilai akhir mapel, ujian tahfidz semester, dan data satu semester."} Pelanggaran sedang & berat (bukan ringan) mengurangi nilai: tiap 10 poin −1, paling banyak −5. Nilai sama mendapat peringkat sama.</p></${Card}>` : null}
+        <p class="rk-ket">${jenis === "mid" ? "Tengah semester memakai nilai UTS, ujian tahfidz tengah semester, dan data sampai tanggal tengah semester." : "Akhir semester memakai nilai akhir mapel, ujian tahfidz semester, dan data satu semester."} Capaian hafalan boleh lebih dari 100%: makin banyak hafalan baru, makin tinggi nilainya. Pelanggaran sedang & berat (bukan ringan) mengurangi nilai: tiap 10 poin −1, paling banyak −5. Nilai sama mendapat peringkat sama.</p></${Card}>` : null}
       ${!daftar ? html`<${Card}><${Kerangka} n=${6} /></${Card}>` : html`
         <${Card} title=${kls === "umum" ? "Ranking umum · semua santri" : "Ranking Kelas " + kls} right=${html`<small>${daftar.ok.length} santri</small>`}>
           ${daftar.ok.length ? html`<div class="rk-list">${daftar.ok.map(baris)}</div>` : html`<${Empty} t="Belum ada santri dengan data lengkap." icon="award" />`}
