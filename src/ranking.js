@@ -11,6 +11,7 @@ import * as L from "./logic.js";
 import { DATA } from "./data.js";
 
 export const BOBOT = [["th", "Total hafalan", 15], ["uj", "Ujian tahfidz", 15], ["cp", "Target hafalan semester", 15], ["mp", "Nilai mapel", 40], ["mt", "Mutaba'ah", 15]];
+// v6.71: mutaba'ah hanya dipakai bila ≥75% hari (yang seharusnya diisi) sudah terisi, agar data yang masih sedikit tidak ikut diranking
 const MAPEL = ["fiqih", "it", "bing", "karakter"];
 const rata = a => { const x = a.filter(v => v != null && v !== "" && !isNaN(v)).map(Number); return x.length ? x.reduce((p, q) => p + q, 0) / x.length : null; };
 export const tingkat = k => (String(k || "").match(/\d+/) || [""])[0];
@@ -27,10 +28,13 @@ export function nilaiRanking(s, jenis) {
   const mj = targetTotalJuz(s.kelas), th = mj ? Math.min(100, (L.hafalan(s).jumlah / mj) * 100) : null;
   const ids = (L.mapelKelas(s.kelas) || []).length ? L.mapelKelas(s.kelas) : MAPEL;
   const mp = rata(ids.map(id => { const n = L.nilaiAkhir(s.id, id) || {}; return mid ? n.pts : n.akhir; }));
-  const m = L.mutPersen(s.id, rg), mt = rata([m.ibadah, m.adab]);
+  const m = L.mutPersen(s.id, rg); let mt = rata([m.ibadah, m.adab]);
+  const lengkapMut = m.hari > 0 ? m.isi / m.hari >= 0.75 : true; // v6.71: m.hari = hari yang seharusnya diisi (mutPersen sudah mengecualikan libur/izin)
+  if (!lengkapMut) mt = null;
   const pel = r.kosong ? [] : all("bap").filter(b => b.santri === s.id && b.tanggal >= r.dari && b.tanggal <= r.sampai && tingkatPel(b) && tingkatPel(b) !== "Ringan");
   const poin = pel.reduce((n, b) => n + (Number(b.poin) || 0), 0), kurang = Math.min(5, poin / 10);
   const k = { th, uj, cp, mp, mt }, belum = BOBOT.filter(([id]) => k[id] == null).map(([, t]) => t);
+  if (!lengkapMut && m.hari && k.mt == null) belum[belum.indexOf("Mutaba'ah")] = "Mutaba'ah (data kurang 75%)";
   const total = belum.length ? null : Math.max(0, BOBOT.reduce((n, [id, , w]) => n + (k[id] * w) / 100, 0) - kurang);
   return { s, k, poin, kurang, belum, total: total == null ? null : Math.round(total * 10) / 10 }; // dibulatkan 1 desimal: yang tampil sama = peringkat sama
 }
