@@ -1,5 +1,5 @@
 // v6.63 Ranking Prestasi (keputusan pengguna 11 Des 2026). Hanya MEMBACA data; tidak ada yang disimpan.
-// v6.65 Nilai peringkat 0–100 = 15% total hafalan (dibanding target 10 juz/tahun: Kelas 7/8/9 = 5/15/25 juz di semester Ganjil, 10/20/30 di Genap; maks. 100%) + 15% ujian tahfidz
+// v6.65 Nilai peringkat 0–100 = 15% total hafalan (dibanding target Kelas 7/8/9 = 10/20/30 juz, tetap sepanjang tahun; maks. 100%) + 15% ujian tahfidz
 //   + 15% capaian target hafalan periode (maks. 100%) + 40% rata-rata nilai mapel + 15% mutaba'ah (ibadah & adab)
 //   − pelanggaran (v6.66: kehadiran halaqah dihapus atas permintaan pengguna) (Sedang & Berat: tiap 10 poin = −1, maks. −5). Total tidak bisa > 100.
 // Periode: Tengah semester (UTS, ujian tahfidz mid, data sampai tanggal mid) / Akhir semester (nilai akhir, ujian smt).
@@ -16,8 +16,8 @@ const rata = a => { const x = a.filter(v => v != null && v !== "" && !isNaN(v)).
 export const tingkat = k => (String(k || "").match(/\d+/) || [""])[0];
 const tingkatPel = b => b.tingkat || ((DATA.pelanggaran || []).find(p => p.id === b.pelanggaran) || {}).tingkat || "";
 
-// target total hafalan menurut kelas: 10 juz per tahun, dihitung sampai semester berjalan
-export function targetTotalJuz(kelas) { const t = Number(tingkat(kelas)); if (!t) return null; const th = Math.max(1, Math.min(3, t - 6)); return (th - 1) * 10 + (L.semesterKini().nama === "Genap" ? 10 : 5); }
+// target total hafalan menurut kelas: Kelas 7 = 10, Kelas 8 = 20, Kelas 9 = 30 juz (tidak berubah per semester)
+export function targetTotalJuz(kelas) { const t = Number(tingkat(kelas)); if (!t) return null; const th = Math.max(1, Math.min(3, t - 6)); return th * 10; } // tetap sepanjang tahun (pengguna v6.67)
 export function nilaiRanking(s, jenis) {
   const mid = jenis === "mid", rg = L.periodeRange(mid ? "mid" : "semester"), r = L.rentangHitung(rg);
   const nt = (get("nilaiTahfidz", s.id) || {})[mid ? "mid" : "smt"] || {}, uj = rata(Object.values(nt));
@@ -71,7 +71,7 @@ export function RankingPrestasi() {
       <${Seg} small items=${[["umum", "Umum"], ...tingkatAda.map(t => [t, "Kelas " + t])]} value=${kls} onChange=${v => { setKls(v); setBuka(null); }} />
       <button class="rk-cara" onClick=${() => setCara(!cara)}><${Icon} n="list" s=${16} /> Cara menghitung <${Icon} n=${cara ? "up" : "down"} s=${16} /></button>
       ${cara ? html`<${Card}><div class="rk-bobot">${BOBOT.map(([, t, w]) => html`<div><span>${t}</span><b>${w}%</b></div>`)}</div>
-        <p class="rk-ket">${jenis === "mid" ? "Tengah semester memakai nilai UTS, ujian tahfidz tengah semester, dan data sampai tanggal tengah semester." : "Akhir semester memakai nilai akhir mapel, ujian tahfidz semester, dan data satu semester."} Total hafalan dibandingkan dengan target 10 juz per tahun sesuai kelas (semester ini: Kelas 7 = ${targetTotalJuz("7")} juz, Kelas 8 = ${targetTotalJuz("8")} juz, Kelas 9 = ${targetTotalJuz("9")} juz), paling tinggi 100%. Target hafalan semester paling tinggi 100%. Pelanggaran sedang & berat (bukan ringan) mengurangi nilai: tiap 10 poin −1, paling banyak −5. Nilai sama mendapat peringkat sama.</p></${Card}>` : null}
+        <p class="rk-ket">${jenis === "mid" ? "Tengah semester memakai nilai UTS, ujian tahfidz tengah semester, dan data sampai tanggal tengah semester." : "Akhir semester memakai nilai akhir mapel, ujian tahfidz semester, dan data satu semester."} Total hafalan dibandingkan dengan target sesuai kelas (Kelas 7 = ${targetTotalJuz("7")} juz, Kelas 8 = ${targetTotalJuz("8")} juz, Kelas 9 = ${targetTotalJuz("9")} juz), paling tinggi 100%. Target hafalan semester paling tinggi 100%. Pelanggaran sedang & berat (bukan ringan) mengurangi nilai: tiap 10 poin −1, paling banyak −5. Nilai sama mendapat peringkat sama.</p></${Card}>` : null}
       ${!daftar ? html`<${Card}><${Kerangka} n=${6} /></${Card}>` : html`
         <${Card} title=${kls === "umum" ? "Ranking umum · semua santri" : "Ranking Kelas " + kls} right=${html`<small>${daftar.ok.length} santri</small>`}>
           ${daftar.ok.length ? html`<div class="rk-list">${daftar.ok.map(baris)}</div>` : html`<${Empty} t="Belum ada santri dengan data lengkap." icon="award" />`}
