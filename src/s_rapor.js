@@ -112,7 +112,7 @@ export function raporHTML(sid, periode) {
     <div class="qlbl" style="margin-top:2px">Ibadah</div>${mt(DATA.ibadah.map(x => x.replace(/ atau /, " & ")), mb.ibadah)}<div class="qlbl" style="margin-top:14px">Adab</div>${mt(DATA.adab, mb.adab)}${foot}</div>`;
   // ---------- halaman 4: catatan & tanda tangan ----------
   const tgl = L.sekarangWib(), tg = `${tgl.getDate()} ${["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"][tgl.getMonth()]} ${tgl.getFullYear()}`;
-  const ket = [["A", "Istimewa", "Mumtaz (Istimewa)", "90 – 100", "90 – 100%"], ["B", "Baik", "Jayyid Jiddan (Sangat Baik)", "80 – 89", "75 – 89%"], ["C", "Cukup", "Jayyid (Baik)", L.KKM + " – 79", "60 – 74%"], ["D", "Perlu bimbingan", "Maqbul (Cukup)", "di bawah " + L.KKM, "di bawah 60%"]];
+  const ket = [["A", "Istimewa", "Mumtaz", "90 – 100", "90 – 100%"], ["B", "Baik", "Jayyid Jiddan", "80 – 89", "75 – 89%"], ["C", "Cukup", "Jayyid", L.KKM + " – 79", "60 – 74%"], ["D", "Perlu bimbingan", "Maqbul", "di bawah " + L.KKM, "di bawah 60%"]];
   const p4 = `<div class="rp-page rp-p4">${head}<div class="qsec" style="margin-top:0">D. CATATAN WALI ASRAMA / WALI HALAQAH</div><div class="qbox">${esc(cat)}</div>
     <div class="qsec">E. TANGGAPAN ORANG TUA / WALI</div><div class="qbox qe"></div>
     <div class="qlbl" style="margin-top:16px">Keterangan predikat</div><table class="qket"><colgroup><col style="width:66px"><col style="width:120px"><col style="width:190px"><col style="width:100px"><col></colgroup><tr><th>Predikat</th><th>Arti</th><th>Predikat Tahfidz</th><th>Nilai</th><th>Mutaba'ah dan Adab</th></tr>
