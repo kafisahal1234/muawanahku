@@ -9,6 +9,7 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v6.69", tgl: "11 Desember 2026", penting: false, staf: ["Rapor Word: huruf Montserrat ikut terbawa di file, jadi tampilan sama walau laptop belum punya huruf itu."], wali: [] },
   { v: "v6.68", tgl: "11 Desember 2026", penting: true, staf: ["Rapor Word kini sama dengan PDF: jarak baris dirapikan sehingga tabel tidak meluber ke halaman berikutnya, dan nama surat yang panjang tetap satu baris."], wali: [] },
   { v: "v6.67", tgl: "11 Desember 2026", penting: false, staf: ["Ranking Prestasi: target total hafalan tetap Kelas 7 = 10 juz, Kelas 8 = 20 juz, Kelas 9 = 30 juz di kedua semester."], wali: [] },
   { v: "v6.66", tgl: "11 Desember 2026", penting: false, staf: ["Ranking Prestasi: nilai mapel kini 40%, kehadiran halaqah tidak lagi dihitung."], wali: [] },
