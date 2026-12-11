@@ -63,7 +63,7 @@ export function raporHTML(sid, periode) {
   // ---------- halaman 1: identitas & tahfidz ----------
   const idr = [["Nama Santri", s.nama, "Halaqah", (L.guruHalaqah(s) || mus).pendek], ["NIS", s.nis || "—", "Asrama", a.nama], ["Kelas", s.kelas, "Semester", periode === "mid" ? "Ganjil (Tengah Semester)" : "Ganjil"], ["Wali Asrama", mus.nama, "Tahun Pelajaran", "2026/2027"]];
   const ident = identTabel(idr);
-  const ph = x => { const t = L.predikatTahfidz(x).t; return t ? `<span class="qpt">${t}</span>` : ""; }, v30 = n => ph(nt["30:" + n]), v29 = n => ph(nt["29:" + n]); // v6.59: rapor hanya predikat tahfidz
+  const ph = x => (x == null || x === "" ? "" : L.predikat(Number(x)).h), /* v6.60: sel = A/B/C/D; istilah Mumtaz dst. hanya di baris Predikat tahfidz */ v30 = n => ph(nt["30:" + n]), v29 = n => ph(nt["29:" + n]); // v6.59: rapor hanya predikat tahfidz
   const left = J30.map((nm, i) => [114 - i, nm]), right = J29.map((nm, i) => [77 - i, nm]);
   const blocks = [left.slice(0, 13), left.slice(13, 25), left.slice(25), right];
   let rows = "";
