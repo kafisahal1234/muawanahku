@@ -177,9 +177,10 @@ export function acara(now = new Date()) {
   const keLibur = q => (q ? [{ semua: "staff" }, ...L.santriList().filter(s => L.pondokOfSantri(s) === q).map(s => ({ jenis: "wali", uid: s.id }))] : [{ semua: "staff" }, { semua: "wali" }]);
   L.liburPondok().filter(l => l.ts && l.ts >= sejak && l.selesai >= T).forEach(l =>
     tambah(`lbr:${l.id}:${l.ts}`, "info", keLibur(l.pondok), `Pemberitahuan${l.pondok ? ` Pondok ${l.pondok}` : ""}: ${l.nama}`, `${rentangT(l.mulai, l.selesai)}${(l.hari || []).length ? ` (${l.hari.map(d => ["Ahad", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"][d]).join(", ")})` : ""}. ${isiLibur(l)}.`, { s: "kalender" }));
-  const besok = L.addDays(T, 1), lb = L.liburPada(besok);
+  // v6.73: "Besok: …" hanya untuk libur yang BARU dimulai besok (libur panjang tidak diumumkan tiap malam)
+  const besok = L.addDays(T, 1), kLb = l => l.id || l.nama, kHi = new Set(L.liburPada(T).map(kLb)), lb = L.liburPada(besok).filter(l => !kHi.has(kLb(l)));
   if (dalam(n, menit("19.00"), menit("19.40")) && lb.length) tambah(`lb:${besok}`, "info", [{ semua: "staff" }, { semua: "wali" }], `Besok: ${lb.map(l => l.nama).join(", ")}`, lb.map(l => (l.jenis === "nasional" || l.jenis === "cuti" ? "Libur nasional" : isiLibur(l))).join(". ") + ".", { s: "kalender" });
-  if (dalam(n, menit("19.00"), menit("19.40"))) ["29", "21"].forEach(q => { const lq = L.liburPada(besok, q).filter(l => l.pondok === q);
+  if (dalam(n, menit("19.00"), menit("19.40"))) ["29", "21"].forEach(q => { const hq = new Set(L.liburPada(T, q).map(kLb)), lq = L.liburPada(besok, q).filter(l => l.pondok === q && !hq.has(kLb(l)));
     if (lq.length) tambah(`lb${q}:${besok}`, "info", keLibur(q), `Besok Pondok ${q}: ${lq.map(l => l.nama).join(", ")}`, lq.map(isiLibur).join(". ") + ".", { s: "kalender" }); });
   // 11) Ringkasan harian untuk pimpinan (21.30, Senin–Jumat)
   // Sabtu setelah 10.00 & Ahad bebas tugas: ringkasan hanya Senin–Jumat
