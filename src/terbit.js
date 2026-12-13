@@ -10,6 +10,8 @@ export function daftarTerbit(now = L.sekarangWib()) {
   const st = L.setelan(), awal = st.mulaiPakai || st.ganjilMulai, hasil = [];
   const tambah = (jenis, ref, tglTerbit) => { const t = jamTerbit(tglTerbit); if (t > now || tglTerbit < awal) return;
     const rg = L.periodeRange(jenis, ref); if (L.rentangHitung(rg).kosong) return;
+    // v6.73: pekan yang seluruhnya libur (libur semester / Idul Fitri) tidak menerbitkan laporan pekanan
+    if (jenis === "pekanan" && !["halaqah", "kbm", "mutabaah"].some(j => L.hariAktifDalam(rg, j).length)) return;
     hasil.push({ id: `${jenis}:${rg.dari}`, jenis, ref, rg, terbit: t, judul: `Laporan ${JENIS_LABEL[jenis]}`, label: rg.label }); };
   // pekanan: Sabtu tiap pekan (12 pekan terakhir)
   for (let w = L.weekStart(L.ymd(now)), i = 0; i < 12; i++, w = L.addDays(w, -7)) tambah("pekanan", w, L.addDays(w, 5));
