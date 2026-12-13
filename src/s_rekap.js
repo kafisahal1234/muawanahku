@@ -231,35 +231,11 @@ function TanggalHijriah({ bisa }) {
       ${bisa ? html`<div class="hj-btn"><button type="button" class="btn ghost" onClick=${() => geser(y, m, -1)}>Mundur 1 hari</button><button type="button" class="btn ghost" disabled=${!a.koreksi} onClick=${() => geser(y, m, 0)}>Sesuai tabel</button><button type="button" class="btn ghost" onClick=${() => geser(y, m, 1)}>Maju 1 hari</button></div>` : null}</div>`; })}
     <p class="small" style="margin:8px 0 0">Dihitung dengan kalender Ummul Qura dan berganti tengah malam WIB, sama di semua akun. Bila keputusan sidang isbat Kemenag berbeda (biasanya awal Ramadhan, Syawal, Dzulhijjah), geser awal bulannya di sini.</p></${Card}>`;
 }
-// v6.73 Libur panjang otomatis: libur semester & Idul Fitri tidak perlu ditambah manual
-function LiburOtomatis({ st, bisa }) {
-  const [ed, setEd] = useState(null), aktif = st.liburOtomatis !== false, lb = L.lebaranRentang(st), bawaan = L.lebaranBawaan(st);
-  const simpan = async (isi, pesan) => { if (await put("kalender", "setelan", { ...((S_KAL() || {}).setelan || {}), ...isi })) { logUbah("ubah", "kalender", "setelan", pesan); toast(pesan); } };
-  const rentang = (a, b) => (a && b ? `${L.fmtTgl(a, false)} – ${L.fmtTgl(b, false)}` : "—");
-  const smt = st.ganjilSelesai && st.genapMulai ? rentang(L.addDays(st.ganjilSelesai, 1), L.addDays(st.genapMulai, -1)) : "—";
-  const simpanLbr = () => { if (!ed.mulai || !ed.selesai || ed.selesai < ed.mulai) return toast("Tanggal selesai harus sama atau setelah tanggal mulai.", "err"); simpan({ liburLebaran: { mulai: ed.mulai, selesai: ed.selesai } }, "Libur Idul Fitri diperbarui"); setEd(null); };
-  return html`<${Card} title="Libur panjang otomatis" right=${bisa ? html`<input type="checkbox" class="sw" aria-label="Libur panjang otomatis" checked=${aktif} onChange=${e => simpan({ liburOtomatis: e.target.checked }, e.target.checked ? "Libur panjang otomatis dinyalakan" : "Libur panjang otomatis dimatikan")} />` : null}>
-    <p class="small" style="margin-top:0">${aktif ? "Pada tanggal ini semua kegiatan otomatis libur: halaqah, KBM, mutaba'ah, ceklis musyrif, dan pengingat. Tidak dihitung di rekap." : "Mati. Libur semester & Idul Fitri harus ditambahkan sendiri di Libur & jadwal khusus."}</p>
-    <div class=${aktif ? "" : "lo-mati"}>
-      <div class="kv"><span>Libur akhir semester ganjil</span><b>${smt}</b></div>
-      <div class="kv"><span>Libur Idul Fitri${bisa && aktif && !ed ? html`<button class="link lo-ubah" onClick=${() => setEd({ ...(lb || { mulai: L.today(), selesai: L.today() }) })}>Ubah</button>` : null}</span><b>${lb ? rentang(lb.mulai, lb.selesai) : "—"}</b></div>
-      ${ed ? html`<div class="btn-row"><${Field} label="Mulai libur"><input class="in" type="date" value=${ed.mulai} onInput=${e => setEd({ ...ed, mulai: e.target.value })} /></${Field}><${Field} label="Selesai libur"><input class="in" type="date" value=${ed.selesai} onInput=${e => setEd({ ...ed, selesai: e.target.value })} /></${Field}></div>
-        <p class="small">Bawaan: tanggal Idul Fitri & cuti bersama (SKB)${bawaan ? ` ${rentang(bawaan.mulai, bawaan.selesai)}` : ""}. Isi sesuai jadwal pulang santri.</p>
-        <div class="btn-row">${st.liburLebaran ? html`<${Btn} kind="ghost" onClick=${() => { simpan({ liburLebaran: null }, "Libur Idul Fitri kembali ke bawaan"); setEd(null); }}>Kembalikan bawaan</${Btn}>` : null}<${Btn} kind="ghost" onClick=${() => setEd(null)}>Batal</${Btn}><${Btn} onClick=${simpanLbr}>Simpan</${Btn}></div>` : null}
-      <div class="kv"><span>Libur akhir tahun pelajaran</span><b>${st.genapSelesai ? `Mulai ${L.fmtTgl(L.addDays(st.genapSelesai, 1), false)}` : "—"}</b></div>
-    </div>
-    <p class="small" style="margin-bottom:0">Tanggal libur semester mengikuti tanggal semester di atas. Untuk tahun pelajaran baru, cukup ubah tanggal semesternya.</p></${Card}>`;
-}
 export function Kalender() {
   useApp();
   const st = L.setelan(), lp = L.liburPondok(); const [ed, setEd] = useState(null); const [f, setF] = useState(null); const [th, setTh] = useState(L.today().slice(0, 4));
   const bisa = me().roles.some(r => ["admin", "mudir", "wadir_kurikulum"].includes(r));
-  const simpanSet = async () => {
-    // v6.73: tahun pelajaran diganti → tanggal libur otomatis tahun lama disimpan agar rekap periode lama tetap sama
-    const lama = (S_KAL() || {}).setelan || {}, ganti = lama.ganjilMulai && f.ganjilMulai && f.ganjilMulai > lama.ganjilMulai;
-    const riw = ganti ? [...(lama.riwayatLibur || []), { ganjilMulai: lama.ganjilMulai, ganjilSelesai: lama.ganjilSelesai, genapMulai: lama.genapMulai, genapSelesai: lama.genapSelesai, ...(L.lebaranRentang(st) ? { liburLebaran: L.lebaranRentang(st) } : {}) }].slice(-4) : lama.riwayatLibur;
-    const baru = { ...st, ...f, ...(riw ? { riwayatLibur: riw } : {}) }; if (ganti) delete baru.liburLebaran;
-    if (await put("kalender", "setelan", baru)) { logUbah("ubah", "kalender", "setelan", "Ubah tanggal semester"); toast("Kalender akademik disimpan"); setF(null); } };
+  const simpanSet = async () => { if (await put("kalender", "setelan", { ...st, ...f })) { logUbah("ubah", "kalender", "setelan", "Ubah tanggal semester"); toast("Kalender akademik disimpan"); setF(null); } };
   const togAbaikan = async tgl => { const ab = new Set(st.abaikan || []); ab.has(tgl) ? ab.delete(tgl) : ab.add(tgl); await put("kalender", "setelan", { ...st, abaikan: [...ab] }); };
   const fld = (k, lab) => html`<${Field} label=${lab}><input class="in" type="date" value=${(f || st)[k]} onInput=${e => setF({ ...(f || st), [k]: e.target.value })} /></${Field}>`;
   const nas = LIBUR_NASIONAL.filter(l => l.tgl.startsWith(th));
@@ -267,7 +243,7 @@ export function Kalender() {
     <div class="wrap">
     <${Card} title="Hari aktif">
       <div class="kv"><span>KBM mapel</span><b>Senin – Jumat</b></div><div class="kv"><span>Halaqah</span><b>Senin – Sabtu (Sabtu Shubuh, khusus manzil)</b></div>
-      <div class="kv"><span>Mutaba'ah</span><b>Senin – Jumat</b></div><div class="kv"><span>Tidak dihitung</span><b>Ahad, libur nasional, libur semester, libur Idul Fitri, libur pondok</b></div></${Card}>
+      <div class="kv"><span>Mutaba'ah</span><b>Senin – Jumat</b></div><div class="kv"><span>Tidak dihitung</span><b>Ahad, libur nasional, libur pondok</b></div></${Card}>
     <${Card} title="Semester & mulai pakai" right=${bisa && !f ? html`<button class="link" onClick=${() => setF({ ...st })}>Ubah</button>` : null}>
       ${f ? html`<div class="btn-row">${fld("ganjilMulai", "Ganjil mulai")}${fld("ganjilMid", "Akhir mid ganjil")}</div><div class="btn-row">${fld("ganjilSelesai", "Ganjil selesai")}${fld("genapMulai", "Genap mulai")}</div>
           <div class="btn-row">${fld("genapMid", "Akhir mid genap")}${fld("genapSelesai", "Genap selesai")}</div>${fld("mulaiPakai", "Mulai pakai aplikasi")}
@@ -276,7 +252,6 @@ export function Kalender() {
         : html`<div class="kv"><span>Semester ganjil</span><b>${L.fmtTgl(st.ganjilMulai, false)} – ${L.fmtTgl(st.ganjilSelesai, false)}</b></div><div class="kv"><span>Mid ganjil sampai</span><b>${L.fmtTgl(st.ganjilMid, false)}</b></div>
           <div class="kv"><span>Semester genap</span><b>${L.fmtTgl(st.genapMulai, false)} – ${L.fmtTgl(st.genapSelesai, false)}</b></div><div class="kv"><span>Mid genap sampai</span><b>${L.fmtTgl(st.genapMid, false)}</b></div>
           <div class="kv"><span>Mulai pakai aplikasi</span><b>${L.fmtTgl(st.mulaiPakai, false)}</b></div>`}</${Card}>
-    <${LiburOtomatis} st=${st} bisa=${bisa} />
     <${TanggalHijriah} bisa=${bisa} />
     <${JamPengingat} st=${st} bisa=${bisa || me().roles.includes("wadir_tahfidz")} />
     <${Card} title="Libur & jadwal khusus" right=${bisa ? html`<button class="link" onClick=${() => setEd({ baru: true, nama: "", mulai: L.today(), selesai: L.today(), jenis: "atur" })}>+ Tambah</button>` : null}>

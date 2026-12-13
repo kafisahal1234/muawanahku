@@ -193,7 +193,7 @@ function Summary({ st }) {
   }
   if (r.includes("wadir_kurikulum") || r.includes("wadir_kesantrian") || r.includes("admin") || r.includes("guru_tahfidz") || r.includes("guru_mapel")) {
     if (r.includes("wadir_kurikulum")) {
-      const sl = L.jadwalAll().filter(j => j.hari === hari), ok = sl.filter(j => get("absenKelas", L.absenKelasKey(j.id, tgl))).length, ko = sl.filter(j => slotStatus(j, tgl)[0] !== "Lengkap").length;
+      const sl = L.jadwalHari(tgl), ok = sl.filter(j => get("absenKelas", L.absenKelasKey(j.id, tgl))).length, ko = sl.filter(j => slotStatus(j, tgl)[0] !== "Lengkap").length;
       return html`<${Card} title="Kurikulum hari ini" right=${html`<small class="sum-date">${tanggalRingkasan}</small>`}><div class="stats"><${Stat} label="Terlaksana" value=${`${ok}/${sl.length}`} /><${Stat} label="Jurnal kosong" value=${ko} tone=${ko ? "red" : ""} /><${Stat} label="Guru izin" value=${all("izinGuru").filter(i => i.tanggal === tgl).length} /></div></${Card}>`;
     }
     if (r.includes("wadir_kesantrian")) {
@@ -205,7 +205,7 @@ function Summary({ st }) {
       const a = L.halaqahOf(st.id), list = L.santriHalaqah(a.id), ab = get("absenHalaqah", L.halaqahKey(a.id, tgl, sesi));
       return html`<${Card} title="Halaqah hari ini" right=${html`<small class="sum-date">${tanggalRingkasan}</small>`}><div class="stats"><${Stat} label=${"Absen " + sesi} value=${ab ? "✓" : "Belum"} tone=${ab ? "" : "gold"} /><${Stat} label="Ziyadah" value=${`${list.filter(s => L.ziyadahHari(s.id, tgl).some(x => x.lulus)).length}/${list.length}`} /><${Stat} label="Siap tasmi'" value=${list.filter(s => L.hafalan(s).siapTasmi).length} /></div></${Card}>`;
     }
-    const sl = L.jadwalAll().filter(j => j.guru === st.id && j.hari === hari);
+    const sl = L.jadwalHari(tgl).filter(j => j.guru === st.id);
     return html`<${Card} title="Hari ini" right=${html`<small class="sum-date">${tanggalRingkasan}</small>`}><div class="stats"><${Stat} label="Jadwal" value=${sl.length} /><${Stat} label="Absen kelas" value=${`${sl.filter(j => get("absenKelas", L.absenKelasKey(j.id, tgl))).length}/${sl.length}`} /><${Stat} label="Jurnal" value=${`${sl.filter(j => (get("absenKelas", L.absenKelasKey(j.id, tgl)) || {}).materi).length}/${sl.length}`} /></div></${Card}>`;
   }
   return null;
@@ -213,13 +213,13 @@ function Summary({ st }) {
 
 function tasksFor(st, pimpinan) {
   const r = st.roles, tgl = L.today(), out = [];
-  if (!pimpinan && r.includes("guru_tahfidz") && L.halaqahOf(st.id)) { const a = L.halaqahOf(st.id), l = L.santriHalaqah(a.id); const b = L.adaHalaqah() && !L.khususManzil() ? l.filter(s => !L.kunci(s).sudah).length : 0; const ts = l.filter(s => L.hafalan(s).siapTasmi).length;
+  if (!pimpinan && r.includes("guru_tahfidz") && L.halaqahOf(st.id)) { const a = L.halaqahOf(st.id), l = L.santriHalaqah(a.id); const b = L.adaHalaqah() && !L.khususManzil() ? l.filter(s => !L.kunci(s).sudah).length : 0; const ts = L.liburTotal(tgl, a.pondok) ? 0 : l.filter(s => L.hafalan(s).siapTasmi).length;
     if (b) out.push([`${b} santri belum setor ziyadah`, `Halaqah ${st.pendek} · hari ini`, "coral", () => nav.go("setorList", { jenis: "ziyadah" })]);
     if (ts) out.push([`${ts} santri siap tasmi'`, "Selesai satu juz", "gold", () => nav.go("tasmiList")]); }
-  if (!pimpinan && r.includes("guru_mapel")) { const sl = L.jadwalAll().filter(j => j.guru === st.id && j.hari === L.hariIni() && !(get("absenKelas", L.absenKelasKey(j.id, tgl)) || {}).materi);
+  if (!pimpinan && r.includes("guru_mapel")) { const sl = L.jadwalHari(tgl).filter(j => j.guru === st.id && !(get("absenKelas", L.absenKelasKey(j.id, tgl)) || {}).materi);
     if (sl.length) out.push([`${sl.length} jurnal belum diisi hari ini`, sl.map(j => `${L.mapelById(j.mapel).nama} ${j.kelas}`).join(" · "), "blue", () => nav.go("jurnalPilih", { mapel: sl[0].mapel })]); }
-  if (r.includes("wadir_kurikulum") || r.includes("mudir")) { const sl = L.jadwalAll().filter(j => j.hari === L.hariIni() && slotStatus(j, tgl)[0] !== "Lengkap");
-    if (sl.length || pimpinan) out.push([sl.length ? `${sl.length} jadwal belum lengkap` : "Jadwal kelas hari ini", sl.length ? "Absen atau jurnal kelas" : "Semua absen & jurnal lengkap", "gold", () => nav.go("kurikulum", { ro: !r.includes("wadir_kurikulum") }), !sl.length]); }
+  if (r.includes("wadir_kurikulum") || r.includes("mudir")) { const jh = L.jadwalHari(tgl), sl = jh.filter(j => slotStatus(j, tgl)[0] !== "Lengkap");
+    if (sl.length || (pimpinan && jh.length)) out.push([sl.length ? `${sl.length} jadwal belum lengkap` : "Jadwal kelas hari ini", sl.length ? "Absen atau jurnal kelas" : "Semua absen & jurnal lengkap", "gold", () => nav.go("kurikulum", { ro: !r.includes("wadir_kurikulum") }), !sl.length]); }
   if (r.includes("wadir_kesantrian") || r.includes("mudir")) { const mp = L.mudirPondok(st) || [], pk = new Set([...mp, ...(r.includes("wadir_kesantrian") ? [st.pondok] : [])]);
     const l = L.izinAktif().filter(i => { const s = L.santriById(i.santri); return L.terlambat(i) && s && pk.has(L.pondokOfSantri(s)); });
     if (l.length || pimpinan) out.push([l.length ? `${l.length} santri belum kembali` : "Izin santri", l.length ? "Izin melewati batas waktu" : "Tidak ada yang terlambat kembali", "coral", () => (r.includes("mudir") ? nav.go("pantauan") : nav.go("kesantrian", { pondok: st.pondok })), !l.length]); }
@@ -239,7 +239,7 @@ export function daftarTugas(st) {
     sesi.forEach(se => out.push({ t: `Absen halaqah ${se}`, s: `${l.length} santri`, jam: jamH[se], ok: !!get("absenHalaqah", L.halaqahKey(hq.id, tgl, se)), go: () => nav.go("absenHalaqah", { sesi: se }) }));
     if (sesi.length && !L.khususManzil()) { const b = l.filter(x => !L.kunci(x).sudah).length;
       out.push({ t: "Setoran ziyadah", s: b ? `${l.length - b} dari ${l.length} santri sudah setor` : `Semua ${l.length} santri sudah setor`, jam: jamH.Dhuha, ok: !b, go: () => nav.go("setorList", { jenis: "ziyadah" }) }); }
-    const ts = l.filter(x => L.hafalan(x).siapTasmi).length;
+    const ts = L.liburTotal(tgl, hq.pondok) ? 0 : l.filter(x => L.hafalan(x).siapTasmi).length; // v6.74: saat Semua libur tasmi' ditutup
     if (ts) out.push({ t: `${ts} santri siap tasmi'`, s: "Selesai satu juz", info: true, jam: "99.99", go: () => nav.go("tasmiList") });
   }
   if (r.includes("guru_mapel")) L.jadwalHari(tgl).filter(j => j.guru === st.id).forEach(j => { const jm = L.jamById(j.jam) || {}, stt = slotStatus(j, tgl)[0];

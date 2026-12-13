@@ -1,5 +1,5 @@
 import { useState, useMemo } from "preact/hooks";
-import { html, nav, useApp, Icon, Tile, Card, SubHeader, Stat, Row, Pill, Btn, Empty, Field, Seg, StatusPick, Section, Sheet, Bar, AbsenItem, Counts, Hint, AbsenPetunjuk, labelSimpanAbsen } from "./ui.js";
+import { html, nav, useApp, Icon, Tile, LiburTutup, Card, SubHeader, Stat, Row, Pill, Btn, Empty, Field, Seg, StatusPick, Section, Sheet, Bar, AbsenItem, Counts, Hint, AbsenPetunjuk, labelSimpanAbsen } from "./ui.js";
 import { S, all, get, put, toast } from "./store.js";
 import { DATA } from "./data.js";
 import * as L from "./logic.js";
@@ -17,7 +17,7 @@ const kelasAjar = (st, mapel) => st.ajar.filter(([m]) => m === mapel).map(([, k]
 export function Mapel({ mapel }) {
   useApp();
   const st = me(), m = L.mapelById(mapel), kelas = kelasAjar(st, mapel), tgl = L.today(), hari = L.hariIni();
-  const slots = L.jadwalAll().filter(j => j.guru === st.id && j.mapel === mapel && j.hari === hari).sort((a, b) => a.jam.localeCompare(b.jam));
+  const slots = L.jadwalHari(tgl).filter(j => j.guru === st.id && j.mapel === mapel).sort((a, b) => a.jam.localeCompare(b.jam)), lk = L.liburKbm(tgl); // v6.74: libur = tanpa jadwal
   const done = slots.filter(j => get("absenKelas", L.absenKelasKey(j.id, tgl))).length;
   const jurnal = slots.filter(j => { const d = get("absenKelas", L.absenKelasKey(j.id, tgl)); return d && d.materi; }).length;
   return html`<${SubHeader} title=${"Mapel " + m.nama} sub=${`${st.pendek} · Kelas ${kelas.join(", ")}`} />
@@ -28,8 +28,8 @@ export function Mapel({ mapel }) {
           return html`<button class="sched" onClick=${() => nav.go(d && !d.materi ? "jurnalKelas" : "absenKelas", { jid: j.id, kelas: j.kelas, mapel })}><span class="tm">${jm.nama}<small>${jm.mulai}–${jm.selesai}</small></span>
             <span style="flex:1"><b>${m.nama} · ${j.kelas}</b><div class="small">${L.santriKelas(j.kelas).length} santri · Pondok ${j.kelas.startsWith("9") ? "21" : "29"}</div></span>
             ${d ? html`<${Pill} t=${d.materi ? "Selesai" : "Isi jurnal"} tone=${d.materi ? "green" : "gold"} />` : html`<${Pill} t="Isi absen" tone="blue" />`}</button>`; })
-        : html`<${Empty} t=${`Tidak ada jadwal ${m.nama} hari ${hari}.`} icon="calendar" />`}
-        <div class="mt8"><${Btn} kind="ghost" icon="plus" onClick=${() => nav.go("absenKelasPilih", { mapel })}>Absen di luar jadwal</${Btn}></div></${Card}>
+        : html`<${Empty} t=${lk ? `${lk.nama || "Libur"} · tidak ada KBM hari ini.` : `Tidak ada jadwal ${m.nama} hari ${hari}.`} icon="calendar" />`}
+        ${lk ? null : html`<div class="mt8"><${Btn} kind="ghost" icon="plus" onClick=${() => nav.go("absenKelasPilih", { mapel })}>Absen di luar jadwal</${Btn}></div>`}</${Card}>
       <${Card} title="Menu"><div class="tiles">
         <${Tile} icon="checksq" label="Absen Kelas" color="blue" onClick=${() => nav.go("absenKelasPilih", { mapel })} />
         <${Tile} icon="bookopen" label="Jurnal Mengajar" color="green" badge=${jurnalKosong(st, mapel).length || null} onClick=${() => nav.go("jurnalPilih", { mapel })} />
@@ -58,6 +58,8 @@ export function AbsenKelas({ jid, kelas, mapel, tgl: t0, ubah }) {
       toast("Absen kelas tersimpan. Jurnal bisa diisi di menu Jurnal Mengajar.");
     }
   };
+  // v6.74: hari tanpa KBM (Semua libur / libur nasional / KBM libur) → absen kelas baru ditutup; yang sudah ada tetap bisa dilihat
+  const lk = !ex && L.liburKbm(tgl, L.pondokKelas(kelas)); if (lk) return html`<${LiburTutup} title=${"Absen Kelas " + kelas} sub=${`${m.nama} · ${L.fmtTgl(tgl)}`} lb=${lk} />`;
   if (ex && !ubah) return html`<${SubHeader} title=${"Absen Kelas " + kelas} sub=${`${m.nama} · ${L.fmtTgl(tgl)}`} />
     <${AbsenSelesai} judul=${`Absen kelas ${kelas} sudah diisi`} oleh=${ex.guru} ts=${ex.ts} st=${ex.status} grup=${[{ nama: "Kelas " + kelas, list }]} modul="mapel"
       extra=${html`<${Card} title="Jurnal mengajar" cls="kv-card" right=${html`<button class="link" onClick=${() => nav.go("jurnalKelas", { jid, kelas, mapel, tgl })}>${ex.materi ? "Ubah" : "Isi jurnal"}</button>`}><div class="kv"><span>Materi</span><b class=${ex.materi ? "" : "kosong"}>${ex.materi || "Belum diisi"}</b></div><div class="kv"><span>Target</span><b class=${ex.target ? "" : "kosong"}>${ex.target || "Belum diisi"}</b></div></${Card}>`} />`;
@@ -76,7 +78,7 @@ const labelPertemuan = d => { const j = L.jadwalAll().find(x => x.id === d.jadwa
 export function JurnalPilih({ mapel }) {
   useApp();
   const st = me(), m = L.mapelById(mapel), tgl = L.today(), hari = L.hariIni(), semua = pertemuanSaya(st, mapel), kosong = semua.filter(d => !d.materi), isi = semua.filter(d => d.materi);
-  const belumAbsen = L.jadwalAll().filter(j => j.guru === st.id && j.mapel === mapel && j.hari === hari && !get("absenKelas", L.absenKelasKey(j.id, tgl)));
+  const belumAbsen = L.jadwalHari(tgl).filter(j => j.guru === st.id && j.mapel === mapel && !get("absenKelas", L.absenKelasKey(j.id, tgl)));
   const baris = d => html`<${Row} name=${`Kelas ${d.kelas}`} sub=${d.materi ? `${labelPertemuan(d)} · ${d.materi}` : labelPertemuan(d)} icon=${html`<${Icon} n="bookopen" s=${18} />`}
     right=${html`<${Pill} t=${d.materi ? "Terisi" : "Isi jurnal"} tone=${d.materi ? "green" : "gold"} />`} onClick=${() => nav.go("jurnalKelas", { jid: d.jadwal, kelas: d.kelas, mapel, tgl: d.tanggal })} />`;
   return html`<${SubHeader} title="Jurnal Mengajar" sub=${`${m.nama} · ${HARI_JURNAL} hari terakhir`} /><div class="wrap">

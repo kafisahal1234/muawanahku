@@ -249,6 +249,12 @@ export function Counts({ st, opts = ["H", "S", "I", "A"] }) {
   return html`<div class="minis">${opts.map(k => html`<${Pill} t=${STATUS[k][0] + " " + Object.values(st).filter(v => v === k).length} tone=${tone[k]} />`)}</div>`;
 }
 export const Hint = ({ children }) => html`<p class="hint">${children}</p>`;
+// v6.74: layar isian yang dikunci saat "Semua libur" (Kalender). zy = tampilkan tombol ke Ziyadah (satu-satunya isian yang tetap boleh)
+export function LiburTutup({ title, sub, lb, zy }) {
+  return html`<${SubHeader} title=${title} sub=${sub} /><div class="wrap"><${Card}><div class="libur-tutup"><${Icon} n="calendar" s=${30} c="#9AB0A5" />
+    <b>${lb && lb.nama ? lb.nama : "Libur"}</b><p>Semua kegiatan libur, jadi isian ini ditutup sampai kegiatan berjalan lagi.${zy ? " Setoran ziyadah tetap bisa diisi." : ""}</p>
+    ${zy ? html`<${Btn} icon="bookopen" onClick=${() => nav.go("setorList", { jenis: "ziyadah" })}>Buka Ziyadah</${Btn}>` : null}</div></${Card}></div>`;
+}
 export function Empty({ t, icon = "clipboard" }) { if (!S.ready) return html`<${Kerangka} n=${2} />`; return html`<div class="empty"><${Icon} n=${icon} s=${30} c="#9AB0A5" /><p>${t}</p></div>`; }
 // v6.9 kerangka memuat: bentuk isi yang akan tampil, berkilau pelan (hanya transform), sebelum data siap
 export function Kerangka({ n = 3, jenis = "baris" }) {

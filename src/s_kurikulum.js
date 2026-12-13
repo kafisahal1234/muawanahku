@@ -19,7 +19,7 @@ export function slotStatus(j, tgl) {
 
 export function Kurikulum({ ro }) {
   useApp();
-  const tgl = L.today(), hari = L.hariIni(), slots = L.jadwalAll().filter(j => j.hari === hari).sort((a, b) => a.jam.localeCompare(b.jam) || a.kelas.localeCompare(b.kelas));
+  const tgl = L.today(), hari = L.hariIni(), slots = L.jadwalHari(tgl).sort((a, b) => a.jam.localeCompare(b.jam) || a.kelas.localeCompare(b.kelas));
   const ok = slots.filter(j => get("absenKelas", L.absenKelasKey(j.id, tgl))).length;
   const kosong = slots.filter(j => { const d = get("absenKelas", L.absenKelasKey(j.id, tgl)); return !d || !d.materi; }).length;
   const izin = all("izinGuru").filter(i => i.tanggal === tgl).length;

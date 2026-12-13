@@ -3575,6 +3575,8 @@ html[data-tema=gelap] .sb-ring>.foto-av,html[data-tema=gelap] .sb-ring>*:first-c
 html[data-tema=gelap] .rk-no{background:#22302A;color:#E8F0EA}html[data-tema=gelap] .rk-rinci{background:#1C2723}html[data-tema=gelap] .rk-tot{color:#E8F0EA}
 html[data-tema=gelap] .rk-row{border-color:#2A3732}
 
-/* v6.73 Libur panjang otomatis */
-.lo-mati{opacity:.45}
-.kv .lo-ubah{margin-left:8px;font-size:13px;padding:0!important;min-height:0!important;height:auto!important;line-height:inherit!important;display:inline!important;vertical-align:baseline}
+
+/* v6.74 Libur: isian ditutup */
+.libur-tutup{text-align:center;padding:14px 8px 8px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.libur-tutup b{font-size:16px}
+.libur-tutup p{margin:0 0 6px;color:var(--mut);font-size:14px;line-height:1.5;max-width:340px}
