@@ -1,5 +1,5 @@
 import { useState } from "preact/hooks";
-import { html, nav, useApp, Icon, Tile, Card, SubHeader, Stat, Row, Pill, Btn, Empty, Seg, StatusPick, Section, AbsenItem, Counts, Hint, SearchBox, Sheet, Field, CentangSemua } from "./ui.js";
+import { html, nav, useApp, Icon, Tile, LiburTutup, Card, SubHeader, Stat, Row, Pill, Btn, Empty, Seg, StatusPick, Section, AbsenItem, Counts, Hint, SearchBox, Sheet, Field, CentangSemua } from "./ui.js";
 import { all, get, put, del, toast } from "./store.js";
 import { DATA } from "./data.js";
 import * as L from "./logic.js";
@@ -14,6 +14,8 @@ export function Motd({ tgl: t0, waktu: w0, ubah }) {
   useApp();
   const mine = L.asramaOf(me().id), pondok = mine.pondok, tgl = t0 || L.today();
   const [w, setW] = useState(w0 || waktuNow());
+  const lt = !ubah && L.liburTotal(tgl, pondok); // v6.74: Semua libur → absen MOTD ditutup
+  if (lt) return html`<${LiburTutup} title="Absen MOTD" sub=${`Pondok ${pondok} · ${L.fmtShort(tgl)}`} lb=${lt} />`;
   const isi = k => L.ASRAMA.some(a => a.pondok === pondok && get("motd", L.motdKey(a.id, tgl, k)));
   return html`<${SubHeader} title=${ubah ? "Koreksi Absen MOTD" : "Absen MOTD"} sub=${`Pondok ${pondok} · semua asrama · ${L.fmtShort(tgl)}`}>
     <${Seg} small items=${L.WAKTU.map(([k, l]) => [k, (isi(k) ? "✓ " : "") + l])} value=${w} onChange=${setW} /></${SubHeader}><${MotdList} key=${w + tgl} w=${w} pondok=${pondok} mine=${mine.id} tgl=${tgl} ubah=${ubah} />`;
@@ -58,6 +60,8 @@ export function Mutabaah({ tgl: t0, sid: s0, ubah }) {
   const sudah = s => !!get("mutabaah", L.mutKey(s.id, tgl)), belum = perluIsi(list, tgl);
   const [sid, setSid] = useState(s0 || (belum[0] || list[0] || {}).id);
   const rapelBar = !ubah ? html`<${RapelBar} aid=${a.id} list=${list} tgl=${tgl} open=${rapel} setOpen=${setRapel} />` : null;
+  const ltM = !ubah && L.liburTotal(tgl, a.pondok); // v6.74: Semua libur → tidak ada isian (termasuk susulan)
+  if (ltM) return html`<${LiburTutup} title="Mutaba'ah" sub=${`Asrama ${a.nama} · ${L.fmtTgl(tgl)}`} lb=${ltM} />`;
   if (!ubah && L.liburMutabaah(tgl, a.pondok)) return html`<${SubHeader} title="Mutaba'ah" sub=${`Asrama ${a.nama} · ${L.fmtTgl(tgl)}`} />
     <div class="wrap">${rapelBar}<${Card}><${Empty} t="Hari Sabtu dan Ahad libur mutaba'ah. Pengisian berjalan Senin–Jumat, dan hari libur tidak mengurangi nilai santri." icon="calendar" /></${Card}></div>`;
   if (!ubah && lampau && !L.bisaRapel(tgl, a.pondok)) return html`<${SubHeader} title="Mutaba'ah" sub=${`Asrama ${a.nama} · ${L.fmtTgl(tgl)}`} />
@@ -161,7 +165,7 @@ export function AsramaSaya() {
   const izin = L.izinAktif().filter(i => ids.has(i.santri)).length, mut = list.filter(s => get("mutabaah", L.mutKey(s.id, tgl))).length;
   const motdIsi = L.WAKTU.filter(([k]) => get("motd", L.motdKey(a.id, tgl, k))).length;
   return html`<${SubHeader} title="Asrama Saya" sub=${`Asrama ${a.nama} · Pondok ${a.pondok} · ${list.length} santri`} />
-    <div class="wrap"><${Card}><div class="stats"><${Stat} label="Ceklis hari ini" value=${(() => { const k = KH.hasilKhidmah(m.id, tgl); return k.pct == null ? "—" : k.pct + "%"; })()} /><${Stat} label="Mutaba'ah" value=${`${mut}/${list.length}`} tone=${mut < list.length ? "gold" : ""} /><${Stat} label="Sedang izin" value=${izin} tone=${izin ? "blue" : ""} /></div></${Card}>
+    <div class="wrap">${(() => { const lt = L.liburTotal(tgl, a.pondok); return lt ? html`<div class="note"><${Icon} n="calendar" s=${18} /><span><b>${lt.nama || "Libur"}</b> · semua kegiatan libur. Mutaba'ah, ceklis, dan absen asrama tidak diisi.</span></div>` : null; })()}<${Card}><div class="stats"><${Stat} label="Ceklis hari ini" value=${(() => { const k = KH.hasilKhidmah(m.id, tgl); return k.pct == null ? "—" : k.pct + "%"; })()} /><${Stat} label="Mutaba'ah" value=${`${mut}/${list.length}`} tone=${mut < list.length ? "gold" : ""} /><${Stat} label="Sedang izin" value=${izin} tone=${izin ? "blue" : ""} /></div></${Card}>
       <${Card} title="Menu Asrama"><div class="tiles">
         <${Tile} icon="checksq" label="Mutaba'ah" color="teal" onClick=${() => nav.go("mutabaah")} />
         <${Tile} icon="clipboard" label="Ceklis Musyrif" color="emerald" badge=${(() => { const k = KH.hasilKhidmah(m.id, tgl); return L.hariAktif(tgl, "mutabaah", a.pondok) && k.pct < 100 ? k.units.length - k.selesai.size : null; })() || null} onClick=${() => nav.go("khidmah")} />

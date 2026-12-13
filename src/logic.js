@@ -319,38 +319,16 @@ let _lbr = { kal: undefined, map: new Map() };
 // v5.86: libur boleh khusus satu pondok (field pondok "29"/"21"; kosong = semua pondok).
 // p = pondok yang ditanya; tanpa p hanya libur yang berlaku untuk semua pondok (+ libur nasional). p = "*" = semua libur apa pun pondoknya.
 export const liburKena = (l, p) => !l.pondok || p === "*" || (!!p && l.pondok === p);
-// ---------------- v6.73 Libur panjang otomatis (keputusan pengguna) ----------------
-// Tanpa perlu ditambah di Kalender: (1) di antara semester ganjil & genap, (2) setelah semester genap selesai sampai tahun
-// pelajaran berikutnya dimulai, (3) libur Idul Fitri pondok (bawaan = tanggal Idul Fitri + cuti bersamanya sesuai SKB; bisa
-// diubah di Kalender → setelan.liburLebaran {mulai, selesai}). Semuanya = "Semua libur" (halaqah, KBM, mutaba'ah, ceklis,
-// pengingat). Bisa dimatikan: setelan.liburOtomatis === false. Tahun pelajaran lama disimpan di setelan.riwayatLibur saat
-// tanggal semester diganti, agar rekap periode lama tetap sama.
-export function lebaranBawaan(st = setelan()) {
-  if (!st.ganjilMulai || !st.genapSelesai) return null;
-  const l = LIBUR_NASIONAL.filter(x => /Idul Fitri/.test(x.nama) && x.tgl >= st.ganjilMulai && x.tgl <= st.genapSelesai).map(x => x.tgl).sort();
-  return l.length ? { mulai: l[0], selesai: l[l.length - 1] } : null;
-}
-export const lebaranRentang = (st = setelan()) => (st.liburLebaran && st.liburLebaran.mulai && st.liburLebaran.selesai >= st.liburLebaran.mulai ? st.liburLebaran : lebaranBawaan(st));
-const OTO = { smt: "Libur akhir semester ganjil", thn: "Libur akhir tahun pelajaran", lbr: "Libur Idul Fitri" };
-function cekOto(tgl, t, sesudah) {
-  if (t.ganjilSelesai && t.genapMulai && tgl > t.ganjilSelesai && tgl < t.genapMulai) return "smt";
-  if (t.genapSelesai && tgl > t.genapSelesai && (!sesudah || tgl < sesudah)) return "thn";
-  const lb = lebaranRentang(t); if (lb && tgl >= lb.mulai && tgl <= lb.selesai) return "lbr";
-  return "";
-}
-export function liburOtomatis(tgl, st = setelan()) {
-  if (st.liburOtomatis === false) return null;
-  let k = "";
-  if (!st.ganjilMulai || tgl >= st.ganjilMulai) k = cekOto(tgl, st);
-  else (st.riwayatLibur || []).some((t, i, a) => { if (tgl < (t.ganjilMulai || "") || (i + 1 < a.length && tgl >= (a[i + 1].ganjilMulai || "9"))) return false; k = cekOto(tgl, t, i + 1 < a.length ? a[i + 1].ganjilMulai : st.ganjilMulai); return true; });
-  return k ? { id: "oto-" + k, nama: OTO[k], jenis: "pondok", otomatis: 1 } : null;
-}
+// v6.74 (keputusan pengguna): "Semua libur" (jenis pondok, dari Kalender) mengunci semua isian harian — absen halaqah/kelas/MOTD,
+// jurnal, mutaba'ah, ceklis, murojaah, manzil, tasmi', tahsin. Yang tetap boleh: ZIYADAH (tambah hafalan), nilai, izin, rapor.
+export const liburTotal = (tgl, p) => liburPada(tgl, p).find(l => l.jenis === "pondok") || null;
+// KBM tidak berjalan (Semua libur, libur nasional/cuti, atau KBM libur) → absen kelas & jurnal baru tidak bisa diisi
+export const liburKbm = (tgl, p) => liburPada(tgl, p).find(l => ["pondok", "nasional", "cuti", "kbm"].includes(l.jenis)) || null;
 export function liburPada(tgl, p) {
   if (_lbr.kal !== S.data.kalender) _lbr = { kal: S.data.kalender, map: new Map() };
   const kk = tgl + "|" + (p || ""); let r = _lbr.map.get(kk); if (r) return r;
   const st = setelan(), out = [], dw = parseYmd(tgl).getDay();
   LIBUR_NASIONAL.forEach(l => { if (l.tgl === tgl && !(st.abaikan || []).includes(tgl)) out.push({ nama: l.nama, jenis: l.jenis }); });
-  const ot = liburOtomatis(tgl, st); if (ot) out.push(ot); // v6.73: libur panjang otomatis (semester, Idul Fitri)
   liburPondok().forEach(l => { if (liburKena(l, p) && tgl >= l.mulai && tgl <= l.selesai && (l.jenis !== "atur" || !(l.hari || []).length || l.hari.includes(dw))) out.push({ id: l.id, nama: l.nama, jenis: l.jenis || "pondok", ...(l.pondok ? { pondok: l.pondok } : {}), ...(l.jenis === "atur" ? { halaqah: l.halaqah || [], jam: l.jam || [], mutabaah: !!l.mutabaah } : {}) }); });
   _lbr.map.set(kk, out); return out;
 }
@@ -648,7 +626,8 @@ export function terlambat(i) { return i.status === "aktif" && i.kembali && new D
 export const SESI = ["Shubuh", "Dhuha", "Malam"];
 // Halaqah Senin–Sabtu; hari Sabtu hanya Halaqah Shubuh; Ahad libur
 export function sesiHari(tgl = today(), p) { const d = parseYmd(tgl).getDay(), dasar = d === 0 ? [] : d === 6 ? ["Shubuh"] : SESI; if (!dasar.length) return dasar; const lb = liburSebagian(tgl, p).sesi; return lb.size ? dasar.filter(se => !lb.has(se)) : dasar; }
-export const adaHalaqah = (tgl = today(), p) => sesiHari(tgl, p).length > 0;
+// v6.74: "Semua libur" & libur nasional ikut dihitung (dulu hanya libur sebagian → absen halaqah masih terbuka saat libur penuh)
+export const adaHalaqah = (tgl = today(), p) => hariAktif(tgl, "halaqah", p) && sesiHari(tgl, p).length > 0;
 // sesi halaqah yang benar-benar berjalan untuk satu pondok (libur penuh/nasional ikut dihitung)
 export const sesiAktif = (tgl, p) => (hariAktif(tgl, "halaqah", p) ? sesiHari(tgl, p) : []);
 export const sesiHariNama = hari => (hari === "Sabtu" ? ["Shubuh"] : hari === "Minggu" || hari === "Ahad" ? [] : SESI);

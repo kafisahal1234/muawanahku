@@ -9,7 +9,7 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
-  { v: "v6.73", tgl: "14 Desember 2026", penting: true, staf: ["Libur akhir semester, libur Idul Fitri, dan libur akhir tahun pelajaran kini otomatis: halaqah, KBM, mutaba'ah, ceklis musyrif, dan pengingat ikut libur, tidak dihitung di rekap.", "Tanggal libur Idul Fitri bisa disesuaikan di Kalender → Libur panjang otomatis."], wali: ["Saat libur semester dan libur Idul Fitri, kegiatan ananda otomatis tercatat libur."] },
+  { v: "v6.74", tgl: "14 Desember 2026", penting: true, staf: ["Saat \"Semua libur\" (diatur di Kalender), semua isian harian ditutup: absen halaqah, absen kelas, jurnal, murojaah, manzil, tasmi', tahsin, mutaba'ah, dan ceklis musyrif. Yang tetap bisa diisi hanya setoran ziyadah.", "Kartu libur di Beranda cukup satu, dan pemberitahuan libur dikirim sekali saja (malam sebelum libur dimulai).", "Libur otomatis dihapus: libur cukup diatur sendiri lewat Kalender → Tambah libur."], wali: [] },
   { v: "v6.72", tgl: "11 Desember 2026", penting: false, staf: ["Nilai mutaba'ah (ibadah & adab) kini dipotong sedikit bila hari yang diisi kurang dari 80% hari yang seharusnya diisi. Berlaku di rapor dan Ranking Prestasi."], wali: [] },
   { v: "v6.70", tgl: "11 Desember 2026", penting: false, staf: ["Rapor Word: halaman yang penuh otomatis dikecilkan sedikit supaya tidak meluber ke halaman berikutnya."], wali: [] },
   { v: "v6.69", tgl: "11 Desember 2026", penting: false, staf: ["Rapor Word: huruf Montserrat ikut terbawa di file, jadi tampilan sama walau laptop belum punya huruf itu."], wali: [] },

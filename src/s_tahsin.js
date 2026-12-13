@@ -1,7 +1,7 @@
 // Tahsin: kemampuan membaca Al-Qur'an dengan metode Iqro' (KH. As'ad Humam, jilid 1–6) sampai lulus ke Al-Qur'an.
 // Ziyadah bacaan Iqro' dicatat di sini (bukan di Ziyadah hafalan): halaman yang dibaca + penilaian, ujian kenaikan jilid.
 import { useState } from "preact/hooks";
-import { html, nav, useApp, Icon, Card, SubHeader, Stat, Row, Pill, Btn, Empty, Seg, Stepper, Field, Sheet, Hint, Confirm, Bar } from "./ui.js";
+import { html, nav, useApp, Icon, LiburTutup, Card, SubHeader, Stat, Row, Pill, Btn, Empty, Seg, Stepper, Field, Sheet, Hint, Confirm, Bar } from "./ui.js";
 import { all, get, put, uid, toast, S } from "./store.js";
 import * as L from "./logic.js";
 import { me } from "./common.js";
@@ -44,6 +44,8 @@ export function TahsinList({ hid }) {
   useApp();
   const semua = bolehSemua(), hq = hid ? L.halaqahById(hid) : halaqahSaya(), tgl = L.today(), [tambah, setTambah] = useState(false);
   if (!hq) return html`<${SubHeader} title="Tahsin" /><div class="wrap"><${Card}><${Empty} t="Akun ini belum memegang halaqah." icon="bookopen" /></${Card}></div>`;
+  const ltT = L.liburTotal(tgl, L.pondokHalaqah(hq) || undefined); // v6.74: Semua libur → tahsin ditutup
+  if (ltT) return html`<${LiburTutup} title="Tahsin (Iqro')" sub=${`${hq.nama} · ${L.fmtTgl(tgl)}`} lb=${ltT} />`;
   const anggota = L.santriHalaqah(hq.id), data = anggota.map(s => ({ s, t: L.tahsinStatus(s), r: bacaHariIni(s.id, tgl) })).filter(x => x.t);
   const kunci = data.filter(x => !x.t.quran && x.t.siapUjian), belum = data.filter(x => !x.r && !kunci.includes(x)), sudah = data.filter(x => x.r && !kunci.includes(x)), siap = kunci.length;
   const per = [1, 2, 3, 4, 5, 6].map(j => data.filter(x => !x.t.quran && x.t.jilid === j).length), lulus = data.filter(x => x.t.quran).length;
@@ -97,6 +99,8 @@ function AturTahsin({ s, t, onClose }) {
 export function Tahsin({ sid, edit, ujian: dariUjian }) {
   useApp();
   const s = L.santriById(sid), ed = edit ? get("tahsin", edit) : null, tgl = ed ? ed.tanggal : L.today();
+  const ltT = !ed && s && L.liburTotal(tgl, L.pondokOfSantri(s) || undefined);
+  if (ltT) return html`<${LiburTutup} title="Tahsin (Iqro')" sub=${`${s.nama} · ${L.fmtTgl(tgl)}`} lb=${ltT} />`;
   const t0 = s && L.tahsinStatus(s);
   // saat mengoreksi, posisi dihitung tanpa catatan yang sedang dikoreksi
   const t = ed && s ? (() => { const d = S.data.tahsin; S.data.tahsin = { ...d }; delete S.data.tahsin[ed.id]; const x = L.tahsinStatus(s); S.data.tahsin = d; return x; })() : t0;
