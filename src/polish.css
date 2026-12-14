@@ -3641,5 +3641,39 @@ html[data-tema=gelap] .tj-glyph-card{background:linear-gradient(160deg,#2A2114,#
 html[data-tema=gelap] .tj-glyph,html[data-tema=gelap] .tj-chip-ar,html[data-tema=gelap] .iq-konsep-contoh{color:#E2C98A}
 html[data-tema=gelap] .tj-nazham-row,html[data-tema=gelap] .tj-sifat-row{border-color:#2A3732}
 html[data-tema=gelap] .tj-nazham-no{background:#332A14;color:#E2C98A}
-html[data-tema=gelap] .iq-buku{background:linear-gradient(160deg,#1C2723,#241D10);border-color:#4A3A1E}
 html[data-tema=gelap] .tj-catatan{background:#33201C;color:#F3B3A6}
+
+/* v6.76 Tajwid & Buku Iqra: gaya "kitab" (keputusan pengguna 14 Des 2026 — bukan kartu aplikasi biasa,
+   diberi diagram sungguhan & rak buku, bukan lingkaran angka polos) */
+.tj .wrap,.iq .wrap{background:linear-gradient(180deg,#FBF6EA,#F6EEDA 220px,#F6EEDA)!important;min-height:calc(100vh - 56px)}
+.tj .wrap>.card,.iq .wrap>.card,.tj .tj-kel,.tj .tj-link,.tj .tj-chip,.iq .iq-konsep{background:linear-gradient(170deg,#FFFCF5,#FBF2DC)!important;border:1px solid #E4CE9C!important;box-shadow:0 2px 10px -6px rgba(110,74,20,.22)}
+.tj .card-h h3,.iq .card-h h3{color:#6A4A1E}
+.tj-label{color:#8A6A2E}
+html[data-tema=gelap] .tj .wrap,html[data-tema=gelap] .iq .wrap{background:linear-gradient(180deg,#1C160E,#181209 220px,#181209)!important}
+html[data-tema=gelap] .tj .wrap>.card,html[data-tema=gelap] .iq .wrap>.card,html[data-tema=gelap] .tj .tj-kel,html[data-tema=gelap] .tj .tj-link,html[data-tema=gelap] .tj .tj-chip,html[data-tema=gelap] .iq .iq-konsep{background:linear-gradient(170deg,#241C12,#1E170E)!important;border-color:#4A3A1E!important}
+html[data-tema=gelap] .tj .card-h h3,html[data-tema=gelap] .iq .card-h h3{color:#E2C98A}
+html[data-tema=gelap] .tj-label{color:#C7A868}
+
+/* diagram makhraj (ilustrasi profil mulut/tenggorokan, karya sendiri) */
+.tj-diagram-card{background:linear-gradient(170deg,#FFFCF5,#FBF2DC);border:1px solid #E4CE9C;border-radius:18px;padding:14px 10px 10px;margin-bottom:14px;box-shadow:0 2px 10px -6px rgba(110,74,20,.22)}
+.tj-diagram{width:100%;max-width:260px;display:block;margin:0 auto}
+.tj-diagram-kepala{fill:#F3E6C8;stroke:#C9A565;stroke-width:2}
+.tj-diagram-pin.off circle{opacity:.35}
+.tj-diagram-pin.off text{opacity:.55}
+.tj-diagram-no{font-size:12px;font-weight:700;fill:#fff}
+html[data-tema=gelap] .tj-diagram-card{background:linear-gradient(170deg,#241C12,#1E170E);border-color:#4A3A1E}
+html[data-tema=gelap] .tj-diagram-kepala{fill:#2A2114;stroke:#5C4826}
+
+/* rak buku Iqra (pengganti kartu kotak-kotak polos) */
+.iq-shelf{padding:16px 2px 0;margin-bottom:6px}
+.iq-shelf-buku{display:flex;align-items:flex-end;gap:5px}
+.iq-spine{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;border-radius:7px 7px 2px 2px;padding:10px 2px 10px;color:#fff;box-shadow:inset 2px 0 0 rgba(255,255,255,.22),inset -2px 0 0 rgba(0,0,0,.12);position:relative;height:148px}
+.iq-spine:nth-child(even){height:162px}
+.iq-spine-0{background:linear-gradient(180deg,#E2A93B,#B9833F)}
+.iq-spine-1{background:linear-gradient(180deg,#22AEB2,#0F7A7D)}
+.iq-spine-2{background:linear-gradient(180deg,#3E9C8A,#0E6B5A)}
+.iq-spine-no{font-size:19px;font-weight:800}
+.iq-spine-lb{font-size:10.5px;line-height:1.15;font-weight:600;text-align:center}
+.iq-spine small{font-size:9.5px;color:rgba(255,255,255,.82);margin-top:2px}
+.iq-shelf-papan{height:13px;border-radius:4px;margin-top:6px;background:linear-gradient(180deg,#C4915A,#8F6333);box-shadow:0 3px 7px rgba(0,0,0,.22)}
+html[data-tema=gelap] .iq-shelf-papan{background:linear-gradient(180deg,#8A6A3E,#5C4526)}

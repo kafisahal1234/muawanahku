@@ -27,8 +27,11 @@ export function IqraHub() {
       <${Card}><p class="tj-intro">Panduan metode mengajar Iqra' dan ringkasan "anak sedang belajar apa" di tiap jilid & halaman — untuk guru dan wali, <b>bukan</b> halaman latihan baca buku Iqra' itu sendiri.</p></${Card}>
       <button type="button" class="iq-metode" onClick=${() => nav.go("iqraMetode")}><span class="iq-metode-ic"><${Icon} n="checksq" s=${22} c="#fff" /></span><span><b>Metode Mengajar</b><small>5 tahap + doa pembuka & penutup majelis</small></span><${Icon} n="right" s=${18} c="#9AB0A5" /></button>
       <p class="tj-label">Peta Konsep per Jilid</p>
-      <div class="iq-rak">${d.jilid.map(j => html`<button type="button" class="iq-buku" onClick=${() => nav.go("iqraJilid", { no: j.no })}>
-        <span class="iq-buku-no">${j.no}</span><b>Jilid ${j.no}</b><small>${j.konsep.length} konsep</small></button>`)}</div>
+      <div class="iq-shelf">
+        <div class="iq-shelf-buku">${d.jilid.map((j, i) => html`<button type="button" class=${"iq-spine iq-spine-" + (i % 3)} onClick=${() => nav.go("iqraJilid", { no: j.no })}>
+          <span class="iq-spine-no">${j.no}</span><span class="iq-spine-lb">Jilid<br/>${j.no}</span><small>${j.konsep.length} konsep</small></button>`)}</div>
+        <div class="iq-shelf-papan"></div>
+      </div>
     </div></div>`;
 }
 
