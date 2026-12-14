@@ -22,23 +22,19 @@ const WARNA_KEL = { jauf: "slate", halq: "coral", lisan: "emerald", syafatain: "
 const sifatNama = s => s.replace(/\s*\(.*\)$/, "");
 const sifatCatatan = s => { const m = s.match(/\((.*)\)$/); return m ? m[1] : null; };
 
-// diagram ilustrasi profil kepala sederhana (karya sendiri, bukan tiruan diagram terbitan tertentu)
-// untuk menandai letak 5 Kelompok Makhraj; dipakai di hub (semua pin) dan detail kelompok (pin
-// kelompok itu membesar, yang lain meredup). Dibuat sengaja sederhana (bukan anatomi detail)
-// agar tetap bersih & mudah dibaca di layar kecil.
-const ZONA = { khaisyum: { x: 190, y: 56 }, syafatain: { x: 176, y: 98 }, lisan: { x: 148, y: 100 }, jauf: { x: 116, y: 90 }, halq: { x: 80, y: 78 } };
-function MakhrajDiagram({ kel, aktif }) {
-  return html`<svg viewBox="0 0 240 170" class="tj-diagram" role="img" aria-label="Diagram letak 5 kelompok makhraj di rongga mulut, hidung, dan tenggorokan">
-    <path class="tj-diagram-kepala" d="M60 24C100 8 150 10 178 34C198 50 204 74 196 92C192 100 184 104 178 106C182 116 178 124 168 128L166 138L156 130C140 132 118 128 100 116C76 100 58 78 56 56C55 44 56 32 60 24Z" />
-    ${kel.map((k, i) => {
-      const z = ZONA[k.id]; if (!z) return null;
-      const w = TILE[WARNA_KEL[k.id] || "emerald"];
-      const on = !aktif || aktif === k.id, r = aktif === k.id ? 14 : (aktif ? 9 : 11);
-      return html`<g class=${"tj-diagram-pin" + (on ? "" : " off")}>
-        <circle cx=${z.x} cy=${z.y} r=${r} fill=${w[1]} stroke="#fff" stroke-width="2" />
-        <text x=${z.x} y=${z.y + 4} text-anchor="middle" class="tj-diagram-no">${i + 1}</text>
-      </g>`;
-    })}
+// ilustrasi kecil "letak makhraj" per kelompok (kepala profil sederhana + satu titik zona menyala +
+// kilau) — karya sendiri, gaya ramah seperti aplikasi belajar tajwid pada umumnya (bukan diagram
+// anatomi lengkap; satu ilustrasi dipakai bersama oleh semua huruf dalam kelompok yang sama).
+const ZONA = { khaisyum: { cx: 86, cy: 38, r: 9 }, syafatain: { cx: 78, cy: 68, r: 8 }, lisan: { cx: 64, cy: 63, r: 10 }, jauf: { cx: 54, cy: 56, r: 11 }, halq: { cx: 41, cy: 65, r: 9 } };
+function IlustrasiMakhraj({ kelId }) {
+  const z = ZONA[kelId] || ZONA.lisan;
+  const w = TILE[WARNA_KEL[kelId] || "emerald"];
+  return html`<svg viewBox="0 0 120 100" class="tj-ilus" role="img" aria-label="Ilustrasi letak makhraj">
+    <path class="tj-ilus-kepala" d="M30 33C28 18 45 9 62 11C78 13 90 25 92 41C93 49 90 55 86 57C88 63 84 69 76 73L74 81L66 75C54 77 38 71 32 59C26 49 27 41 30 33Z" />
+    <circle class="tj-ilus-telinga" cx="38" cy="50" r="6" />
+    <circle class="tj-ilus-mata" cx="58" cy="37" r="2" />
+    <ellipse cx=${z.cx} cy=${z.cy} rx=${z.r} ry=${z.r * 0.8} fill=${w[1]} opacity="0.4" />
+    <path transform=${`translate(${z.cx},${z.cy}) scale(0.8)`} d="M0,-6 2,-2 6,0 2,2 0,6 -2,2 -6,0 -2,-2Z" fill=${w[1]} />
   </svg>`;
 }
 
@@ -50,7 +46,6 @@ export function TajwidHub() {
     <${SubHeader} title="Tajwid" sub="Makharijul & Sifat Huruf" />
     <div class="wrap">
       <${Card}><p class="tj-intro">Belajar <b>tempat keluarnya huruf</b> (Makharijul Huruf) dan <b>sifat-sifatnya</b> (Sifat Huruf), dengan rujukan Nazham Muqaddimah Al-Jazariyah untuk tiap bagiannya.</p></${Card}>
-      <div class="tj-diagram-card"><${MakhrajDiagram} kel=${d.kelompokMakhraj} /></div>
       <p class="tj-label">5 Kelompok Makhraj</p>
       ${d.kelompokMakhraj.map((k, i) => {
         const jml = k.sub ? k.sub.reduce((a, s) => a + s.huruf.length, 0) : k.huruf.length;
@@ -79,8 +74,10 @@ export function TajwidKelompok({ id }) {
   return html`<div class="tj">
     <${SubHeader} title=${k.nama} sub=${k.arti} />
     <div class="wrap">
-      <div class="tj-diagram-card"><${MakhrajDiagram} kel=${d.kelompokMakhraj} aktif=${id} /></div>
-      <${Card}><p>${k.penjelasan}</p></${Card}>
+      <${Card} title="Letak Makhraj">
+        <div class="tj-ilus-wrap"><${IlustrasiMakhraj} kelId=${k.id} /></div>
+        <p>${k.penjelasan}</p>
+      </${Card}>
       ${k.sub ? k.sub.map(s => html`<p class="tj-label">${s.nama}</p><div class="tj-chips">${s.huruf.map(hid => chip(hid, byId[hid] ? byId[hid].nama : hid, byId[hid] ? byId[hid].huruf : "", go))}</div>`)
         : html`<div class="tj-chips">${k.huruf.map(hid => chip(hid, byId[hid] ? byId[hid].nama : hid, byId[hid] ? byId[hid].huruf : "", go))}</div>`}
     </div></div>`;
@@ -92,17 +89,23 @@ export function TajwidHuruf({ id }) {
   if (!d) return html`<div class="tj"><${SubHeader} title="Huruf" /><${Tunggu} err=${err} /></div>`;
   const h = d.huruf.find(x => x.id === id); if (!h) return null;
   const k = d.kelompokMakhraj.find(x => x.id === h.kelompok || (x.sub && x.sub.some(s => s.huruf.includes(h.id))));
+  const w = TILE[WARNA_KEL[(k && k.id) || "lisan"] || "emerald"];
   return html`<div class="tj">
     <${SubHeader} title=${h.nama} sub=${k ? k.nama : ""} />
     <div class="wrap">
-      <div class="tj-glyph-card"><span class="tj-glyph">${h.huruf}</span></div>
-      <${Card} title="Makhraj (tempat keluar)"><p>${h.makhraj}</p></${Card}>
-      <${Card} title="Cara pengucapan"><p>${h.cara}</p></${Card}>
-      <${Card} title="Sifat huruf">
+      <div class="tj-hero" style=${`background:linear-gradient(160deg,${w[0]},${w[1]})`}>
+        <span class="tj-hero-huruf">${h.huruf}</span>
+        <b class="tj-hero-nama">${h.nama} (${h.huruf})</b>
+      </div>
+      ${k ? html`<p class="tj-letak">Letak Makhraj: <b>${k.arti}</b></p>` : null}
+      <${Card} title="Deskripsi Makhraj"><p>${h.makhraj}</p></${Card}>
+      <${Card} title="Ilustrasi Makhraj"><div class="tj-ilus-wrap"><${IlustrasiMakhraj} kelId=${k ? k.id : ""} /></div></${Card}>
+      <${Card} title="Cara Pengucapan"><p>${h.cara}</p></${Card}>
+      <${Card} title="Sifat Huruf">
         <div class="tj-chips2">${h.sifat.map(s => html`<${Pill} t=${sifatNama(s)} tone="gold" />`)}</div>
         ${h.sifat.some(sifatCatatan) ? html`<ul class="bl-list" style="margin-top:8px">${h.sifat.filter(sifatCatatan).map(s => html`<li><b>${sifatNama(s)}:</b> ${sifatCatatan(s)}</li>`)}</ul>` : null}
         <p class="link" style="margin-top:8px" onClick=${() => nav.go("tajwidSifat")}>Lihat arti tiap sifat →</p></${Card}>
-      <${Card} title="Kesalahan yang sering terjadi" cls="tj-salah"><ul class="bl-list">${h.kesalahan.map(x => html`<li>${x}</li>`)}</ul>${h.catatanKhusus ? html`<p class="tj-catatan">${h.catatanKhusus}</p>` : null}</${Card}>
+      <${Card} title="Kesalahan yang Sering Terjadi" cls="tj-salah"><ul class="bl-list">${h.kesalahan.map(x => html`<li>${x}</li>`)}</ul>${h.catatanKhusus ? html`<p class="tj-catatan">${h.catatanKhusus}</p>` : null}</${Card}>
     </div></div>`;
 }
 
