@@ -162,7 +162,7 @@ export function KabarTamuTab() {
     ${lb.lembar}</div>`;
 }
 
-const PINTAS = () => [["quranI", "Al-Qur'an", "teal", () => nav.go("quran")], ["doaI", "Dzikir & Doa", "teal", () => nav.go("dzikir")], ["jamI", "Jadwal Sholat", "teal", () => nav.go("sholat")], ["masjid", "Info Pondok", "emerald", () => nav.setTab("info")]];
+const PINTAS = () => [["quranI", "Al-Qur'an", "teal", () => nav.go("quran")], ["doaI", "Dzikir & Doa", "teal", () => nav.go("dzikir")], ["jamI", "Jadwal Sholat", "teal", () => nav.go("sholat")], ["iqra", "Buku Iqra", "teal", () => nav.go("iqra")], ["tajwidI", "Tajwid", "teal", () => nav.go("tajwid")], ["masjid", "Info Pondok", "emerald", () => nav.setTab("info")]];
 export function TamuBeranda() {
   useApp(); const lb = useLembar(), l = kabarTamu(4).filter(x => x.tipe !== "pengingat").slice(0, 3);
   return html`<${HomeTop} tglDiKartu=${true} nama="Sahabat Qur'an" tanpaBell=${true}><${KartuSholat} /></${HomeTop}>
@@ -206,4 +206,5 @@ export function TamuNav() {
 }
 export const TAMU_TABS = { home: TamuBeranda, kabarTab: KabarTamuTab, info: InfoPondok };
 // layar yang boleh dibuka tamu (selain itu kembali ke Beranda tamu)
-export const LAYAR_TAMU = new Set(["quran", "quranHalaman", "quranAyat", "quranSimpan", "quranCari", "quranAtur", "quranUnduh", "quranTajwid", "dzikir", "dzikirKoleksi", "dzikirBaca", "tasbih", "sholat", "privasi", "tentang"]);
+export const LAYAR_TAMU = new Set(["quran", "quranHalaman", "quranAyat", "quranSimpan", "quranCari", "quranAtur", "quranUnduh", "quranTajwid", "dzikir", "dzikirKoleksi", "dzikirBaca", "tasbih", "sholat", "privasi", "tentang",
+  "tajwid", "tajwidKelompok", "tajwidHuruf", "tajwidSifat", "tajwidNazham", "iqra", "iqraJilid", "iqraMetode"]);

@@ -3580,3 +3580,66 @@ html[data-tema=gelap] .rk-row{border-color:#2A3732}
 .libur-tutup{text-align:center;padding:14px 8px 8px;display:flex;flex-direction:column;align-items:center;gap:6px}
 .libur-tutup b{font-size:16px}
 .libur-tutup p{margin:0 0 6px;color:var(--mut);font-size:14px;line-height:1.5;max-width:340px}
+
+/* v6.75 Tajwid & Buku Iqra — layar baru, terpisah dari Al-Qur'an */
+.tj,.iq{min-height:100vh}
+.tj-intro{margin:0;line-height:1.55}
+.tj-label{margin:14px 2px 8px;font-size:13px;font-weight:700;color:var(--mut)}
+.tj-kel{width:100%;display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px;text-align:left}
+.tj-kel:active{background:#F2F7F4}
+.tj-kel-ic{flex:none;width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:16px}
+.tj-kel-t{flex:1;min-width:0;display:flex;flex-direction:column}
+.tj-kel-t b{font-size:14.5px}.tj-kel-t small{font-size:12.5px;color:var(--mut);margin-top:1px}
+.tj-sek{margin-top:16px;display:flex;flex-direction:column;gap:8px}
+.tj-link{width:100%;display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;text-align:left;color:#6A4A1E}
+.tj-link small{display:block;color:var(--mut);font-size:12.5px;margin-top:1px;font-weight:400}
+.tj-link b{font-size:14.5px;color:var(--ink)}
+.tj-link span{flex:1;min-width:0}
+.tj-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.tj-chip{display:flex;flex-direction:column;align-items:center;gap:3px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;min-width:54px}
+.tj-chip:active{background:#F2F7F4}
+.tj-chip-ar{font-family:"LPMQ","Amiri",serif;font-size:22px;color:#6A4A1E}
+.tj-chip small{font-size:11px;color:var(--mut)}
+.tj-glyph-card{background:linear-gradient(160deg,#FBF3E2,#F3E6C8);border:1px solid #E9D5A4;border-radius:18px;padding:28px 10px;text-align:center;margin-bottom:12px}
+.tj-glyph{font-family:"LPMQ","Amiri",serif;font-size:72px;color:#5C3D14;direction:rtl}
+.tj-chips2{display:flex;flex-wrap:wrap;gap:6px}
+.tj-salah .bl-list li:before{background:var(--a)}
+.tj-catatan{margin:10px 0 0;padding:8px 10px;border-radius:10px;background:#FCEDEA;color:#8A2A1F;font-size:13px}
+.tj-sifat-row{padding:8px 0;border-bottom:1px solid var(--line)}
+.tj-sifat-row:last-child{border-bottom:none}
+.tj-sifat-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.tj-sifat-h b{font-size:14.5px}
+.tj-bait{font-size:11.5px;color:var(--mut);white-space:nowrap}
+.tj-sifat-a{margin:3px 0;font-size:13.5px;color:var(--ink)}
+.tj-sifat-h2{margin:0;font-size:12.5px;color:var(--mut)}
+.tj-nazham-row{display:flex;gap:12px;padding:10px 2px;border-bottom:1px solid var(--line)}
+.tj-nazham-row:last-child{border-bottom:none}
+.tj-nazham-no{flex:none;width:30px;height:30px;border-radius:10px;background:#FBF3E2;color:#7E5200;font-weight:700;font-size:12.5px;display:flex;align-items:center;justify-content:center}
+.tj-nazham-row b{font-size:14px}.tj-nazham-row p{margin:2px 0 0;font-size:13.5px;color:var(--mut)}
+/* Buku Iqra */
+.iq-metode{width:100%;display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#0B5D3B,#0E8F52);border-radius:14px;padding:12px;margin-bottom:16px;text-align:left}
+.iq-metode-ic{flex:none;width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center}
+.iq-metode b{color:#fff;font-size:15px}.iq-metode small{display:block;color:#CFE6D9;font-size:12.5px;margin-top:1px}
+.iq-metode span:nth-child(2){flex:1}
+.iq-rak{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.iq-buku{display:flex;flex-direction:column;align-items:center;gap:4px;background:linear-gradient(160deg,#fff,#FBF3E2);border:1px solid #E9D5A4;border-radius:14px;padding:14px 6px 10px;position:relative}
+.iq-buku:active{transform:scale(.97)}
+.iq-buku-no{width:34px;height:34px;border-radius:50%;background:var(--gold);color:#3E2703;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:15px}
+.iq-buku b{font-size:13.5px;margin-top:2px}.iq-buku small{font-size:11.5px;color:var(--mut)}
+.iq-konsep{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.iq-konsep-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.iq-konsep-h b{font-size:14.5px}
+.iq-konsep-h small{font-size:11.5px;color:var(--mut);white-space:nowrap}
+.iq-konsep-contoh{margin:6px 0;font-family:"LPMQ","Amiri",serif;font-size:17px;color:#6A4A1E;direction:rtl;text-align:right}
+.iq-konsep-p{margin:0;font-size:13.5px;color:var(--ink);line-height:1.5}
+.iq-langkah{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
+.iq-langkah li{font-size:13.5px;line-height:1.5;color:var(--ink)}
+html[data-tema=gelap] .tj-kel,html[data-tema=gelap] .tj-link,html[data-tema=gelap] .tj-chip,html[data-tema=gelap] .iq-konsep{background:#1C2723;border-color:#2A3732}
+html[data-tema=gelap] .tj-kel:active,html[data-tema=gelap] .tj-chip:active{background:#22302A}
+html[data-tema=gelap] .tj-link b,html[data-tema=gelap] .tj-sifat-a,html[data-tema=gelap] .iq-konsep-p,html[data-tema=gelap] .iq-langkah li{color:#E8F0EA}
+html[data-tema=gelap] .tj-glyph-card{background:linear-gradient(160deg,#2A2114,#1F1A10);border-color:#4A3A1E}
+html[data-tema=gelap] .tj-glyph,html[data-tema=gelap] .tj-chip-ar,html[data-tema=gelap] .iq-konsep-contoh{color:#E2C98A}
+html[data-tema=gelap] .tj-nazham-row,html[data-tema=gelap] .tj-sifat-row{border-color:#2A3732}
+html[data-tema=gelap] .tj-nazham-no{background:#332A14;color:#E2C98A}
+html[data-tema=gelap] .iq-buku{background:linear-gradient(160deg,#1C2723,#241D10);border-color:#4A3A1E}
+html[data-tema=gelap] .tj-catatan{background:#33201C;color:#F3B3A6}
