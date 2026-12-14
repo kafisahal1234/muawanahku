@@ -1,10 +1,25 @@
-// Tajwid (v6.73) — menu "Tajwid dan kawan-kawan": Makharijul Huruf (5 kelompok makhraj → 29 huruf),
-// Sifat Huruf (glosarium 19 entri), dan rujukan Nazham Muqaddimah Al-Jazariyah (sitiran per bagian, bukan
-// transkrip ayat/bait penuh). Terpisah total dari menu Al-Qur'an (lihat src/quran.js QuranTajwid — topik
-// berbeda: warna tajwid mushaf, BUKAN makhraj/sifat huruf). Data dari dist/tajwid/tajwid.json
-// (disiapkan tools/tajwid/siapkan.py). Akses: semua akun + tamu (publik), seperti Al-Qur'an & Dzikir.
-import { useEffect, useState } from "preact/hooks";
-import { html, nav, Icon, SubHeader, Card, Pill, Kerangka, TILE } from "./ui.js";
+// Tajwid (v6.78) — menu "Tajwid dan kawan-kawan": SEKARANG dibaca seperti BUKU (geser halaman demi
+// halaman, bukan kartu/layar terpisah yang harus dibuka satu-satu — keputusan pengguna 14 Des 2026,
+// setelah v6.75-v6.77 dirasa masih "membingungkan" sebagai kumpulan layar). Isinya SAMA (Makharijul
+// Huruf: 5 kelompok makhraj → 29 huruf, Sifat Huruf, Hubungan Alif-Lam, rujukan Nazham Jazariyah),
+// disusun jadi halaman berurutan lewat komponen BukuReader (src/buku.js) dengan "Daftar Isi" untuk
+// lompat langsung ke bagian tertentu. Isi disusun ulang sendiri (BUKAN salinan dari PDF sumber —
+// lihat catatan penting di bawah), cocok dengan presedan Dzikir & Doa; tanpa nama/logo/kontak
+// lembaga lain mana pun. Terpisah total dari menu Al-Qur'an. Data dari dist/tajwid/tajwid.json.
+// Akses: semua akun + tamu (publik), seperti Al-Qur'an & Dzikir.
+//
+// CATATAN PENTING (14 Des 2026, jangan diulang): 8 PDF yang dulu jadi rujukan awal fitur ini TERNYATA
+// sebagian adalah karya pihak lain yang jelas berhak cipta/beratribusi — kitab cetakan (Syarh
+// Al-Jazariyah, Maktabah Al-Adab Kairo), terjemahan pesantren lain (PP Sabilun Najah via
+// ibnumajjah.com), dan slide milik lembaga lain (Markaz Qur'an Ibnu Al-Jazary). PDF-PDF itu TIDAK
+// BOLEH disalin/ditempel ke aplikasi ini apa adanya walau logonya diganti — itu akan mengaku-aku
+// karya orang lain sebagai milik pondok sendiri. Karena itu isi fitur ini tetap disusun ulang
+// sendiri (own words) dari data tajwid.json, bukan transkrip PDF. Bait Nazham Jazariyah yang
+// klasik (bahasa Arab asli, public domain) hanya dirujuk nomornya, tidak disalin teksnya (OCR
+// sumber tidak cukup diandalkan untuk teks klasik).
+import { useEffect, useMemo, useState } from "preact/hooks";
+import { html, SubHeader, Card, Pill, Kerangka, TILE } from "./ui.js";
+import { BukuReader } from "./buku.js";
 
 let _d = null, _j = null;
 const GAGAL = "Data Tajwid belum bisa dimuat. Periksa internet lalu buka lagi (setelah sekali terbuka, bisa dibaca tanpa internet).";
@@ -38,98 +53,97 @@ function IlustrasiMakhraj({ kelId }) {
   </svg>`;
 }
 
-// ---------- hub: 5 kelompok makhraj + pintasan Sifat & Nazham ----------
-export function TajwidHub() {
-  const { d, err } = useTajwid();
-  if (!d) return html`<div class="tj"><${SubHeader} title="Tajwid" sub="Makharijul & Sifat Huruf" /><${Tunggu} err=${err} /></div>`;
-  return html`<div class="tj">
-    <${SubHeader} title="Tajwid" sub="Makharijul & Sifat Huruf" />
-    <div class="wrap">
-      <${Card}><p class="tj-intro">Belajar <b>tempat keluarnya huruf</b> (Makharijul Huruf) dan <b>sifat-sifatnya</b> (Sifat Huruf), dengan rujukan Nazham Muqaddimah Al-Jazariyah untuk tiap bagiannya.</p></${Card}>
-      <p class="tj-label">5 Kelompok Makhraj</p>
-      ${d.kelompokMakhraj.map((k, i) => {
-        const jml = k.sub ? k.sub.reduce((a, s) => a + s.huruf.length, 0) : k.huruf.length;
-        const w = TILE[WARNA_KEL[k.id] || "emerald"];
-        return html`<button type="button" class="tj-kel" onClick=${() => nav.go("tajwidKelompok", { id: k.id })}>
-          <span class="tj-kel-ic" style=${`background:${w[1]}`}>${i + 1}</span>
-          <span class="tj-kel-t"><b>${k.nama}</b><small>${k.arti} · ${jml} huruf</small></span>
-          <${Icon} n="right" s=${18} c="#9AB0A5" /></button>`;
-      })}
-      <div class="tj-sek">
-        <button type="button" class="tj-link" onClick=${() => nav.go("tajwidSifat")}><${Icon} n="layers" s=${20} /><span><b>Sifat Huruf</b><small>Glosarium 19 istilah (Jahr/Hams, Qalqalah, dll.)</small></span><${Icon} n="right" s=${18} c="#9AB0A5" /></button>
-        <button type="button" class="tj-link" onClick=${() => nav.go("tajwidNazham")}><${Icon} n="book" s=${20} /><span><b>Rujukan Nazham Jazariyah</b><small>Daftar bait yang dirujuk per bagian</small></span><${Icon} n="right" s=${18} c="#9AB0A5" /></button>
-      </div>
-    </div></div>`;
+// ---------- halaman-halaman buku ----------
+function pgSampul() {
+  return html`<div class="tj"><div class="wrap">
+    <${Card}><p class="tj-intro">Belajar <b>tempat keluarnya huruf</b> (Makharijul Huruf) dan <b>sifat-sifatnya</b> (Sifat Huruf), dengan rujukan Nazham Muqaddimah Al-Jazariyah untuk tiap bagiannya. Geser ke kiri untuk mulai membaca, atau ketuk tombol Daftar Isi di pojok kanan atas untuk langsung ke bagian tertentu.</p></${Card}>
+    <p class="tj-label">Isi buku</p>
+    <ul class="bl-list">
+      <li>5 Kelompok Makhraj → 29 huruf hijaiyah (tempat keluar, cara pengucapan, sifat, kesalahan yang sering terjadi)</li>
+      <li>Glosarium Sifat Huruf (19 istilah)</li>
+      <li>Hubungan Alif dan Lam Alif</li>
+      <li>Rujukan Nazham Muqaddimah Al-Jazariyah</li>
+    </ul>
+  </div></div>`;
 }
-
-const chip = (id, nama, huruf, go) => html`<button type="button" class="tj-chip" onClick=${() => go(id)}><span class="tj-chip-ar">${huruf}</span><small>${nama.split(" ")[0]}</small></button>`;
-
-// ---------- kelompok makhraj: daftar huruf (+ sub-titik bila ada) ----------
-export function TajwidKelompok({ id }) {
-  const { d, err } = useTajwid();
-  if (!d) return html`<div class="tj"><${SubHeader} title="Kelompok Makhraj" /><${Tunggu} err=${err} /></div>`;
-  const k = d.kelompokMakhraj.find(x => x.id === id); if (!k) return null;
+function pgKelompok(k, d, i) {
+  const jml = k.sub ? k.sub.reduce((a, s) => a + s.huruf.length, 0) : k.huruf.length;
   const byId = Object.fromEntries(d.huruf.map(h => [h.id, h]));
-  const go = hid => nav.go("tajwidHuruf", { id: hid });
-  return html`<div class="tj">
-    <${SubHeader} title=${k.nama} sub=${k.arti} />
-    <div class="wrap">
-      <${Card} title="Letak Makhraj">
-        <div class="tj-ilus-wrap"><${IlustrasiMakhraj} kelId=${k.id} /></div>
-        <p>${k.penjelasan}</p>
-      </${Card}>
-      ${k.sub ? k.sub.map(s => html`<p class="tj-label">${s.nama}</p><div class="tj-chips">${s.huruf.map(hid => chip(hid, byId[hid] ? byId[hid].nama : hid, byId[hid] ? byId[hid].huruf : "", go))}</div>`)
-        : html`<div class="tj-chips">${k.huruf.map(hid => chip(hid, byId[hid] ? byId[hid].nama : hid, byId[hid] ? byId[hid].huruf : "", go))}</div>`}
-    </div></div>`;
+  const baris = ids => html`<div class="tj-chips">${ids.map(hid => html`<span class="tj-chip"><span class="tj-chip-ar">${byId[hid] ? byId[hid].huruf : ""}</span><small>${(byId[hid] ? byId[hid].nama : hid).split(" ")[0]}</small></span>`)}</div>`;
+  return html`<div class="tj"><div class="wrap">
+    <p class="tj-label">Kelompok Makhraj ${i + 1} dari 5 · ${jml} huruf</p>
+    <${Card} title="Letak Makhraj">
+      <div class="tj-ilus-wrap"><${IlustrasiMakhraj} kelId=${k.id} /></div>
+      <p>${k.penjelasan}</p>
+    </${Card}>
+    <${Card} title=${k.nama + " — " + k.arti}>
+      ${k.sub ? k.sub.map(s => html`<p class="tj-label" style="margin-top:10px">${s.nama}</p>${baris(s.huruf)}`) : baris(k.huruf)}
+    </${Card}>
+  </div></div>`;
 }
-
-// ---------- detail satu huruf ----------
-export function TajwidHuruf({ id }) {
-  const { d, err } = useTajwid();
-  if (!d) return html`<div class="tj"><${SubHeader} title="Huruf" /><${Tunggu} err=${err} /></div>`;
-  const h = d.huruf.find(x => x.id === id); if (!h) return null;
+function pgHuruf(h, d) {
   const k = d.kelompokMakhraj.find(x => x.id === h.kelompok || (x.sub && x.sub.some(s => s.huruf.includes(h.id))));
   const w = TILE[WARNA_KEL[(k && k.id) || "lisan"] || "emerald"];
-  return html`<div class="tj">
-    <${SubHeader} title=${h.nama} sub=${k ? k.nama : ""} />
-    <div class="wrap">
-      <div class="tj-hero" style=${`background:linear-gradient(160deg,${w[0]},${w[1]})`}>
-        <span class="tj-hero-huruf">${h.huruf}</span>
-        <b class="tj-hero-nama">${h.nama} (${h.huruf})</b>
-      </div>
-      ${k ? html`<p class="tj-letak">Letak Makhraj: <b>${k.arti}</b></p>` : null}
-      <${Card} title="Deskripsi Makhraj"><p>${h.makhraj}</p></${Card}>
-      <${Card} title="Ilustrasi Makhraj"><div class="tj-ilus-wrap"><${IlustrasiMakhraj} kelId=${k ? k.id : ""} /></div></${Card}>
-      <${Card} title="Cara Pengucapan"><p>${h.cara}</p></${Card}>
-      <${Card} title="Sifat Huruf">
-        <div class="tj-chips2">${h.sifat.map(s => html`<${Pill} t=${sifatNama(s)} tone="gold" />`)}</div>
-        ${h.sifat.some(sifatCatatan) ? html`<ul class="bl-list" style="margin-top:8px">${h.sifat.filter(sifatCatatan).map(s => html`<li><b>${sifatNama(s)}:</b> ${sifatCatatan(s)}</li>`)}</ul>` : null}
-        <p class="link" style="margin-top:8px" onClick=${() => nav.go("tajwidSifat")}>Lihat arti tiap sifat →</p></${Card}>
-      <${Card} title="Kesalahan yang Sering Terjadi" cls="tj-salah"><ul class="bl-list">${h.kesalahan.map(x => html`<li>${x}</li>`)}</ul>${h.catatanKhusus ? html`<p class="tj-catatan">${h.catatanKhusus}</p>` : null}</${Card}>
-    </div></div>`;
+  return html`<div class="tj"><div class="wrap">
+    <div class="tj-hero" style=${`background:linear-gradient(160deg,${w[0]},${w[1]})`}>
+      <span class="tj-hero-huruf">${h.huruf}</span>
+      <b class="tj-hero-nama">${h.nama} (${h.huruf})</b>
+    </div>
+    ${k ? html`<p class="tj-letak">Letak Makhraj: <b>${k.arti}</b></p>` : null}
+    <${Card} title="Deskripsi Makhraj"><p>${h.makhraj}</p></${Card}>
+    <${Card} title="Ilustrasi Makhraj"><div class="tj-ilus-wrap"><${IlustrasiMakhraj} kelId=${k ? k.id : ""} /></div></${Card}>
+    <${Card} title="Cara Pengucapan"><p>${h.cara}</p></${Card}>
+    <${Card} title="Sifat Huruf">
+      <div class="tj-chips2">${h.sifat.map(s => html`<${Pill} t=${sifatNama(s)} tone="gold" />`)}</div>
+      ${h.sifat.some(sifatCatatan) ? html`<ul class="bl-list" style="margin-top:8px">${h.sifat.filter(sifatCatatan).map(s => html`<li><b>${sifatNama(s)}:</b> ${sifatCatatan(s)}</li>`)}</ul>` : null}
+    </${Card}>
+    <${Card} title="Kesalahan yang Sering Terjadi" cls="tj-salah"><ul class="bl-list">${h.kesalahan.map(x => html`<li>${x}</li>`)}</ul>${h.catatanKhusus ? html`<p class="tj-catatan">${h.catatanKhusus}</p>` : null}</${Card}>
+  </div></div>`;
 }
-
-// ---------- glosarium sifat huruf ----------
-export function TajwidSifat() {
-  const { d, err } = useTajwid();
-  if (!d) return html`<div class="tj"><${SubHeader} title="Sifat Huruf" /><${Tunggu} err=${err} /></div>`;
+function pgSifat(d) {
   const grup = {}; d.sifat.forEach(s => { (grup[s.grup] = grup[s.grup] || []).push(s); });
-  return html`<div class="tj">
-    <${SubHeader} title="Sifat Huruf" sub="19 istilah sifat bacaan huruf hijaiyah" />
-    <div class="wrap">${Object.entries(grup).map(([g, list]) => html`<${Card} title=${g.includes("/") ? g : null}>
-      ${list.map(s => html`<div class="tj-sifat-row"><div class="tj-sifat-h"><b>${s.nama}</b>${s.bait ? html`<small class="tj-bait">bait ${s.bait}</small>` : null}</div><p class="tj-sifat-a">${s.arti}</p><p class="tj-sifat-h2">${s.huruf.length} huruf: ${s.huruf.map(hid => (d.huruf.find(h => h.id === hid) || {}).nama || hid).join(", ")}</p></div>`)}
-    </${Card}>`)}</div></div>`;
+  return html`<div class="tj"><div class="wrap">
+    <p class="tj-label">Glosarium Sifat Huruf</p>
+    <${Card}><p class="small">19 istilah yang menggambarkan karakter bunyi tiap huruf hijaiyah saat diucapkan.</p></${Card}>
+    ${Object.entries(grup).map(([g, list]) => html`<${Card} title=${g.includes("/") ? g : null}>
+      ${list.map(s => html`<div class="tj-sifat-row"><div class="tj-sifat-h"><b>${s.nama}</b>${s.bait ? html`<small class="tj-bait">bait ${s.bait}</small>` : null}</div><p class="tj-sifat-a">${s.arti}</p><p class="tj-sifat-h2">${s.huruf.length} huruf: ${s.huruf.map(hid => (d.huruf.find(x => x.id === hid) || {}).nama || hid).join(", ")}</p></div>`)}
+    </${Card}>`)}
+  </div></div>`;
+}
+function pgAlifLam(d) {
+  const c = d.catatanAlifLam;
+  if (!c) return html`<div class="tj"><div class="wrap"></div></div>`;
+  return html`<div class="tj"><div class="wrap">
+    <p class="tj-label">${c.judul}</p>
+    ${c.isi.map(p => html`<${Card}><p>${p}</p></${Card}>`)}
+  </div></div>`;
+}
+function pgNazham(d) {
+  const n = d.nazham;
+  return html`<div class="tj"><div class="wrap">
+    <p class="tj-label">${n.judul}</p>
+    <${Card}><p class="small">${n.pengarang}</p><p class="small" style="margin-top:6px">${n.catatan}</p></${Card}>
+    ${n.bait.map(b => html`<div class="tj-nazham-row"><span class="tj-nazham-no">${b.no}</span><div><b>${b.topik}</b><p>${b.ringkas}</p></div></div>`)}
+  </div></div>`;
 }
 
-// ---------- rujukan Nazham Jazariyah ----------
-export function TajwidNazham() {
+// ---------- satu layar buku, dengan Daftar Isi ----------
+export function TajwidHub() {
   const { d, err } = useTajwid();
-  if (!d) return html`<div class="tj"><${SubHeader} title="Nazham Jazariyah" /><${Tunggu} err=${err} /></div>`;
-  const n = d.nazham;
-  return html`<div class="tj">
-    <${SubHeader} title="Rujukan Nazham Jazariyah" sub=${n.pengarang} />
-    <div class="wrap">
-      <${Card}><p class="small">${n.catatan}</p></${Card}>
-      ${n.bait.map(b => html`<div class="tj-nazham-row"><span class="tj-nazham-no">${b.no}</span><div><b>${b.topik}</b><p>${b.ringkas}</p></div></div>`)}
-    </div></div>`;
+  const buku = useMemo(() => {
+    if (!d) return null;
+    const hal = [], toc = [];
+    hal.push(pgSampul()); toc.push({ label: "Pengantar", h: 0 });
+    toc.push({ bab: "5 Kelompok Makhraj" });
+    d.kelompokMakhraj.forEach((k, i) => { hal.push(pgKelompok(k, d, i)); toc.push({ label: k.nama, h: hal.length - 1 }); });
+    toc.push({ bab: "29 Huruf Hijaiyah" });
+    d.huruf.forEach(h => { hal.push(pgHuruf(h, d)); toc.push({ label: `${h.huruf}  ${h.nama}`, h: hal.length - 1 }); });
+    toc.push({ bab: "Lainnya" });
+    hal.push(pgSifat(d)); toc.push({ label: "Sifat Huruf", h: hal.length - 1 });
+    hal.push(pgAlifLam(d)); toc.push({ label: "Hubungan Alif dan Lam Alif", h: hal.length - 1 });
+    hal.push(pgNazham(d)); toc.push({ label: "Rujukan Nazham Jazariyah", h: hal.length - 1 });
+    return { hal, toc };
+  }, [d]);
+  if (!buku) return html`<div class="tj"><${SubHeader} title="Tajwid" sub="Makharijul & Sifat Huruf" /><${Tunggu} err=${err} /></div>`;
+  return html`<${BukuReader} judul="Tajwid" sub="Makharijul & Sifat Huruf" halaman=${buku.hal} toc=${buku.toc} />`;
 }
