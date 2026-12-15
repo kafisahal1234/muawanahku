@@ -21,10 +21,20 @@ const set = s => { status = s; dengar.forEach(f => f(s)); };
 
 // layar isian: jangan dimuat ulang saat guru sedang di tengah mengisi (absen, setoran, nilai, mutaba'ah, dll.)
 const LAYAR_ISIAN = /^(absen|ziyadah|murojaah|tasmi|manzil|nilai|mutabaah|khidmah|jurnal|formBap|suratIzin|izin|biodata|story|album|tahsin|editSantri|formAkun|berandaAtur|kalender)/i;
+// v6.84 (laporan pengguna: "diklik pdf dll malah refresh, loading masuk aplikasi"): dulu aplikasi dimuat ulang pada saat aman PERTAMA
+// — sering tepat setelah pengguna mengetuk sesuatu, jadi terasa "diketuk lalu refresh". Kini saat aplikasi terlihat hanya dimuat
+// ulang bila pengguna diam ≥ 45 dtk dan tidak sedang membaca (buku PDF, Al-Qur'an, dzikir); selain itu menunggu aplikasi ditutup /
+// pindah aplikasi (tak terlihat) atau pengguna mengetuk pil "Versi baru siap · Perbarui".
+const LAYAR_BACA = /^(bacaPdf|bukuTopik|tajwid|iqra|quran|dzikir|tasbih|laporanBagian|kabar|story)/i;
+const DIAM_MS = 45e3;
+let gerakTerakhir = Date.now();
+const tandaiGerak = () => { gerakTerakhir = Date.now(); };
 export function aman() {
   // v6.17: murottal sedang diputar/dijeda (termasuk saat HP terkunci) → JANGAN dimuat ulang (dulu pemutar mati & layar kunci "Tidak Diputar")
   try { if (murottalAktif()) return false; } catch (e) { }
   if (document.visibilityState === "hidden") return true; // tidak sedang dilihat → aman, saat dibuka sudah versi baru
+  if (Date.now() - gerakTerakhir < DIAM_MS) return false;
+  if (nav.top && LAYAR_BACA.test(nav.top.screen || "")) return false;
   if (S.antrean) return false;
   const a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return false;
   if (document.querySelector(".sheet-bg, .sv-buka, .se-wrap, .story-ed, dialog[open]")) return false;
@@ -62,7 +72,8 @@ export function pasangPembaruan() {
   } catch (e) { }
   if (!bisaCek()) return;
   setInterval(() => { if (document.visibilityState === "visible") cekVersi(); }, CEK_MS);
-  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") cekVersi(true); else if (status === "siap") muatUlang(); });
+  for (const e of ["pointerdown", "keydown", "wheel", "touchstart"]) window.addEventListener(e, tandaiGerak, { passive: true, capture: true });
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { tandaiGerak(); cekVersi(true); } else if (status === "siap" && aman()) muatUlang(); });
   window.addEventListener("online", () => cekVersi(true));
   window.addEventListener("focus", () => cekVersi());
   setTimeout(() => cekVersi(true), 15e3);
