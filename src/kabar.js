@@ -291,6 +291,17 @@ export function grupStory() {
     .sort((a, b) => (a.oleh === saya ? -1 : b.oleh === saya ? 1 : 0) || (b.baru - a.baru) || b.ts - a.ts);
 }
 let draftFoto = null;
+// v6.91 video Story (paket Blaze): MP4 ≤ 30 dtk & ±10 MB, dengan suara, diunggah langsung ke Storage (bukan data URL)
+export const MAKS_VIDEO_STORY = 10 * 1024 * 1024, MAKS_DETIK_STORY = 30;
+async function periksaVideoStory(file) {
+  if (file.size > MAKS_VIDEO_STORY) throw new Error(`Video ${Math.round(file.size / 1024 / 1024)} MB, terlalu besar. Maksimal ${Math.round(MAKS_VIDEO_STORY / 1024 / 1024)} MB.`);
+  const url = URL.createObjectURL(file);
+  try {
+    const m = await new Promise((ok, no) => { const v = document.createElement("video"); v.preload = "metadata"; v.onloadedmetadata = () => ok({ d: v.duration }); v.onerror = () => no(new Error("Video tidak bisa diputar. Gunakan MP4 (H.264).")); v.src = url; });
+    if (m.d > MAKS_DETIK_STORY + .5) throw new Error(`Video ${Math.round(m.d)} detik, terlalu panjang. Maksimal ${MAKS_DETIK_STORY} detik.`);
+    return { tipe: "video", file, url, durasi: Math.min(MAKS_DETIK_STORY, Math.max(1, m.d)) };
+  } catch (e) { URL.revokeObjectURL(url); throw e; }
+}
 async function kecilkanFoto(file) {
   const url = URL.createObjectURL(file);
   try {
@@ -304,8 +315,12 @@ async function kecilkanFoto(file) {
     return hasil;
   } finally { URL.revokeObjectURL(url); }
 }
-const PilihFoto = ({ onPilih, children, cls }) => html`<label class=${cls}>${children}<input type="file" accept="image/*" hidden onChange=${async e => { const f = e.target.files && e.target.files[0]; e.target.value = ""; if (!f) return;
-  if (!/^image\//.test(f.type)) return toast("Untuk sekarang story hanya foto.", "err"); try { onPilih(await kecilkanFoto(f)); } catch (er) { toast(er.message, "err"); } }} /></label>`;
+const PilihFoto = ({ onPilih, children, cls }) => html`<label class=${cls}>${children}<input type="file" accept="image/*,video/mp4" hidden onChange=${async e => { const f = e.target.files && e.target.files[0]; e.target.value = ""; if (!f) return;
+  try {
+    if (/^video\//.test(f.type)) { if (!L.blazeAktif()) return toast("Video Story perlu fitur Blaze dinyalakan dulu (Akun → Notifikasi).", "err"); onPilih(await periksaVideoStory(f)); }
+    else if (/^image\//.test(f.type)) onPilih(await kecilkanFoto(f));
+    else toast("Pilih foto atau video (MP4).", "err");
+  } catch (er) { toast(er.message, "err"); } }} /></label>`;
 export function StoryBar({ ig } = {}) {
   const staf = nav.user && nav.user.kind === "staff", g = grupStory(), saya = pelaku(), punyaSaya = g.find(x => x.oleh === saya);
   if (!staf && !g.length) return null;
@@ -322,11 +337,42 @@ export function StoryBar({ ig } = {}) {
 export function StoryBaru() {
   useApp();
   if (!nav.user || nav.user.kind !== "staff") return html`<div class="wrap"><${Empty} t="Story hanya bisa diunggah oleh akun ustadz/staf." icon="lock" /></div>`;
-  if (!draftFoto) return html`<div class="wrap"><${Empty} t="Pilih foto dulu dari tombol Story Anda." icon="camera" /></div>`;
+  if (!draftFoto) return html`<div class="wrap"><${Empty} t="Pilih foto atau video dulu dari tombol Story Anda." icon="camera" /></div>`;
+  if (draftFoto.tipe === "video") return html`<${StoryVideoBaru} />`;
   return html`<${SE.StoryEditor} awal=${draftFoto} onBatal=${() => { draftFoto = null; nav.back(); }} onSelesai=${async (foto, teks, untuk, santri) => {
     // Blaze: foto diunggah ke Storage (dokumen hanya memuat alamat); gagal/belum aktif → tetap data URL seperti dulu
     const id = uid("st"), url = L.blazeAktif() && await unggahBerkas(`story/${id}.jpg`, foto, "image/jpeg", { oleh: pelaku(), untuk: untuk === "staf" ? "staf" : "semua" });
     const ts = L.kini(), exp = ts + STORY_JAM * 3600e3; if (await put("story", id, { oleh: pelaku(), foto: url || foto, teks, untuk, ts, exp, ...(L.blazeAktif() ? { hapusPada: exp + 3600e3 } : {}), ...(santri && santri.length ? { santri } : {}) })) { draftFoto = null; toast(untuk === "staf" ? "Story dibagikan untuk ustadz" : "Story dibagikan"); nav.back(); } }} />`;
+}
+// v6.91: video Story TANPA editor (stiker/teks/filter) — hanya pratinjau + keterangan singkat, seperti Slide Beranda
+function StoryVideoBaru() {
+  const d = draftFoto, [teks, setTeks] = useState(""), [sibuk, setSibuk] = useState("");
+  const priv = !!(nav.user && (get("profil", nav.user.id) || {}).privatKabar);
+  const keluar = () => { try { URL.revokeObjectURL(d.url); } catch (e) { } draftFoto = null; nav.back(); };
+  const kirim = async untuk => {
+    if (sibuk) return; setSibuk(untuk);
+    try {
+      const id = uid("st"), url = await unggahBerkas(`story/${id}.mp4`, d.file, "video/mp4", { oleh: pelaku(), untuk: untuk === "staf" ? "staf" : "semua" });
+      if (!url) { toast("Unggah video gagal. Periksa internet lalu coba lagi.", "err"); setSibuk(""); return; }
+      const ts = L.kini(), exp = ts + STORY_JAM * 3600e3;
+      if (await put("story", id, { oleh: pelaku(), foto: url, tipe: "video", teks: teks.trim().slice(0, 200), untuk, ts, exp, hapusPada: exp + 3600e3 })) {
+        try { URL.revokeObjectURL(d.url); } catch (e) { } draftFoto = null; toast(untuk === "staf" ? "Story dibagikan untuk ustadz" : "Story dibagikan"); nav.back();
+      }
+    } catch (e) { toast(e.message || "Story gagal dibuat.", "err"); }
+    setSibuk("");
+  };
+  return html`<div class="se sv-vb">
+    <button type="button" class="se-ib se-tutup" aria-label="Tutup" onClick=${keluar}><${Icon} n="x" s=${26} w=${2.2} /></button>
+    <div class="sv-vb-kanvas"><video class="sv-vb-video" src=${d.url} controls playsinline></video></div>
+    <div class="sv-vb-bawah" onPointerDown=${e => e.stopPropagation()}>
+      <textarea class="sv-vb-teks" maxlength="200" placeholder="Tulis keterangan (opsional)…" value=${teks} onInput=${e => setTeks(e.target.value)}></textarea>
+      <div class="se-bawah">
+        ${priv ? html`<span class="se-privat"><${Icon} n="lock" s=${14} w=${2.4} />Akun Anda disembunyikan dari wali</span>`
+          : html`<button type="button" class="se-tujuan" disabled=${!!sibuk} onClick=${() => kirim("semua")}><b>${sibuk === "semua" ? "Mengunggah…" : "Cerita Anda"}</b></button>`}
+        <button type="button" class="se-tujuan" disabled=${!!sibuk} onClick=${() => kirim("staf")}><span class="se-bintang"><${Icon} n="star" s=${15} w=${2.6} /></span><b>${sibuk === "staf" ? "Mengunggah…" : "Hanya Ustadz"}</b></button>
+      </div>
+    </div>
+  </div>`;
 }
 // v5.87 akun ustadz privat di Kabar: story-nya & jabatannya tidak tampil untuk wali
 export const privatKabar = id => !!id && !String(id).startsWith("w_") && !!(get("profil", id) || {}).privatKabar;
@@ -336,8 +382,10 @@ export function StoryLihat({ oleh }) {
   const daftar = grupStory(), gi = daftar.findIndex(x => x.oleh === oleh), grup = daftar[gi];
   const [i, setI] = useState(() => { const l = grup ? grup.l : []; const k = l.findIndex(x => !sudahLihat(x.id)); return k < 0 ? 0 : k; });
   const [jeda, setJeda] = useState(false), [penonton, setPenonton] = useState(false), [hapus, setHapus] = useState(false), [soro, setSoro] = useState(null), tekan = useRef(0), keluar = useRef(false), geser = useRef({ pindah: false }), akar = useRef(null);
+  const [vdur, setVdur] = useState(5), [bisu, setBisu] = useState(false), vidRef = useRef(null);
   const x = grup && grup.l[Math.min(i, grup.l.length - 1)], saya = pelaku(), milik = x && x.oleh === saya;
   useEffect(() => { document.body.classList.add("sv-buka"); return () => document.body.classList.remove("sv-buka"); }, []);
+  useEffect(() => { setVdur(5); setBisu(false); }, [x && x.id]);
   useEffect(() => { if (x && !milik && !sudahLihat(x.id)) { const ts = Date.now(); put("storyLihat", x.id + "__" + saya, { story: x.id, oleh: saya, ts, suka: false, ...(L.blazeAktif() ? { hapusPada: ts + 2 * 864e5 } : {}) }); } }, [x && x.id]);
   if (!grup || !x) { if (!keluar.current) { keluar.current = true; setTimeout(() => nav.back(), 0); } return null; }
   const p = infoPelaku(x.oleh), lihat = all("storyLihat").filter(v => v.story === x.id), lk = get("storyLihat", x.id + "__" + saya);
@@ -359,12 +407,20 @@ export function StoryLihat({ oleh }) {
     setTimeout(() => { geser.current = { pindah: false }; }, 30); };
   const suka = () => { const ts = lk ? lk.ts : Date.now(); return put("storyLihat", x.id + "__" + saya, { story: x.id, oleh: saya, ts, suka: !(lk && lk.suka), ...(L.blazeAktif() || (lk && lk.hapusPada) ? { hapusPada: ts + 2 * 864e5 } : {}) }); };
   const henti = jeda || penonton || hapus || !!soro;
+  useEffect(() => {
+    const v = vidRef.current; if (!v || x.tipe !== "video") return;
+    if (henti) { v.pause(); return; }
+    v.muted = bisu; const pr = v.play(); if (pr && pr.catch) pr.catch(() => { if (!bisu) { setBisu(true); v.muted = true; v.play().catch(() => { }); } });
+  }, [henti, x && x.id, bisu]);
   return html`<div class="sv" ref=${akar}>
-    <img class="sv-foto" src=${x.foto} alt=${x.teks || "Story " + p.nama} />
+    ${x.tipe === "video"
+      ? html`<video ref=${vidRef} class="sv-foto" src=${x.foto} playsInline onEnded=${maju} onLoadedMetadata=${e => setVdur(Math.min(MAKS_DETIK_STORY, Math.max(1, e.target.duration || 5)))}></video>`
+      : html`<img class="sv-foto" src=${x.foto} alt=${x.teks || "Story " + p.nama} />`}
     <div class="sv-gelap"></div>
-    <div class="sv-bar">${grup.l.map((s, k) => html`<i key=${s.id + k}>${k < i ? html`<b class="penuh"></b>` : k === i ? html`<b key=${x.id} class=${"jalan" + (henti ? " jeda" : "")} onAnimationEnd=${maju}></b>` : null}</i>`)}</div>
+    <div class="sv-bar">${grup.l.map((s, k) => html`<i key=${s.id + k}>${k < i ? html`<b class="penuh"></b>` : k === i ? html`<b key=${x.id} class=${"jalan" + (henti ? " jeda" : "")} style=${x.tipe === "video" ? `animation-duration:${vdur}s` : ""} onAnimationEnd=${x.tipe === "video" ? undefined : maju}></b>` : null}</i>`)}</div>
     <header class="sv-h"><${FotoAv} src=${p.foto} nama=${p.nama} size=${36} /><b>${p.nama}<small>${waktuRelatif(x.ts)}${x.untuk === "staf" ? " · hanya ustadz" : ""}</small></b>
-      ${adminKabar() ? html`<button type="button" class="sv-ib" aria-label="Jadikan sorotan" onClick=${e => { e.stopPropagation(); setSoro(x); }}><${Icon} n="bookmark2" s=${21} /></button>` : null}
+      ${x.tipe === "video" ? html`<button type="button" class=${"sv-ib" + (bisu ? " sv-bisu" : "")} aria-label=${bisu ? "Nyalakan suara" : "Matikan suara"} onClick=${e => { e.stopPropagation(); setBisu(b => !b); }}><${Icon} n="volume" s=${20} /></button>` : null}
+      ${adminKabar() && x.tipe !== "video" ? html`<button type="button" class="sv-ib" aria-label="Jadikan sorotan" onClick=${e => { e.stopPropagation(); setSoro(x); }}><${Icon} n="bookmark2" s=${21} /></button>` : null}
       ${milik || moderator() ? html`<button type="button" class="sv-ib" aria-label="Hapus story" onClick=${() => setHapus(true)}><${Icon} n="trash" s=${20} /></button>` : null}
       <button type="button" class="sv-ib" aria-label="Tutup" onClick=${() => nav.back()}><${Icon} n="x" s=${26} /></button></header>
     <div class="sv-ketuk" onPointerDown=${() => { tekan.current = Date.now(); setJeda(true); }} onPointerUp=${() => setJeda(false)} onPointerLeave=${() => setJeda(false)} onClick=${ketuk}

@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v6.91", tgl: "15 Desember 2026", penting: true,
+    staf: ["Story kini bisa berupa video (maks. 30 detik, dengan suara) — perlu paket Blaze aktif. Tanpa stiker/teks/filter dulu, cukup video + keterangan singkat."],
+    wali: ["Story ustadz/staf kini bisa berupa video singkat, tidak hanya foto."] },
   { v: "v6.90", tgl: "15 Desember 2026", penting: true,
     staf: ["Pelajaran Tajwid kini seperti buku pelajaran: daftar isi, tiap bab ada pendahuluan, subbab bernomor (pengertian bahasa & istilah, hurufnya, cara membaca, contoh ayat, kesalahan yang sering terjadi), rangkuman, dan latihan bab.",
       "Gambar letak makhraj diganti gambar penampang mulut & tenggorokan standar (lengkap 3 bagian tenggorokan).",
