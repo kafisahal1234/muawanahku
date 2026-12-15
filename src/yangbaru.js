@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v6.92", tgl: "16 Desember 2026", penting: false,
+    staf: ["Perbaikan: video di Story sempat gagal tersimpan (aturan database belum mengenali video) — sudah diperbaiki."],
+    wali: [] },
   { v: "v6.91", tgl: "15 Desember 2026", penting: true,
     staf: ["Story kini bisa berupa video (maks. 30 detik, dengan suara) — perlu paket Blaze aktif. Tanpa stiker/teks/filter dulu, cukup video + keterangan singkat."],
     wali: ["Story ustadz/staf kini bisa berupa video singkat, tidak hanya foto."] },

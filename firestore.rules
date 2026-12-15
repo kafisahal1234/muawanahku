@@ -290,12 +290,13 @@ service cloud.firestore {
       allow update: if false;
       allow delete: if masuk() && (resource.data.oleh == pelaku() || pemoderasi());
     }
-    // Story Pondok (foto 24 jam): hanya akun staf/ustadz yang mengunggah atas nama sendiri; wali hanya membaca story untuk "semua".
-    // Pemilik & Admin/Mudir boleh menghapus. Foto JPEG data URL maks. ±600 ribu huruf (batas dokumen Firestore 1 MB).
+    // Story Pondok (foto/video 24 jam): hanya akun staf/ustadz yang mengunggah atas nama sendiri; wali hanya membaca story untuk "semua".
+    // Pemilik & Admin/Mudir boleh menghapus. Foto JPEG data URL maks. ±600 ribu huruf (batas dokumen Firestore 1 MB); video (tipe:"video") selalu lewat Storage (fotoSah).
     match /mk_story/{id} {
       allow read: if staf() || (wali() && resource.data.untuk == 'semua');
       allow create: if staf() && request.resource.data.oleh == sesi().sid
-        && request.resource.data.keys().hasOnly(['oleh', 'foto', 'teks', 'untuk', 'ts', 'exp', 'santri', 'hapusPada']) && ttlSah(request.resource.data) && (!('santri' in request.resource.data) || (request.resource.data.santri is list && request.resource.data.santri.size() <= 10))
+        && request.resource.data.keys().hasOnly(['oleh', 'foto', 'tipe', 'teks', 'untuk', 'ts', 'exp', 'santri', 'hapusPada']) && ttlSah(request.resource.data) && (!('santri' in request.resource.data) || (request.resource.data.santri is list && request.resource.data.santri.size() <= 10))
+        && (!('tipe' in request.resource.data) || request.resource.data.tipe == 'video')
         && request.resource.data.untuk in ['semua', 'staf']
         && fotoSah(request.resource.data.foto, 'story')
         && request.resource.data.teks is string && request.resource.data.teks.size() <= 200
