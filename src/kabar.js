@@ -13,6 +13,7 @@ import { PosterSvg, posterJPG } from "./poster.js";
 import { jadwalMenit, LOKASI_PONDOK } from "./sholat.js";
 import * as SE from "./story_edit.js";
 import { unggahBerkas, hapusBerkas, diStorage } from "./cloud.js";
+import { potongVideo } from "./potong_video.js";
 
 const amanUrl = v => { const u = String(v || "").trim(); return u.startsWith("https://") ? u : ""; };
 const tglKabar = ms => ymdWib(ms);
@@ -299,6 +300,12 @@ const kunciJatahVideo = () => "mq:video-story-jatah:" + (nav.user ? nav.user.id 
 function jatahVideoTerpakai() { try { const o = JSON.parse(localStorage.getItem(kunciJatahVideo()) || "{}"); return o.t === ymdWib(L.kini()) ? o.n || 0 : 0; } catch (e) { return 0; } }
 export const sisaJatahVideoStory = () => Math.max(0, JATAH_VIDEO_STORY - jatahVideoTerpakai());
 function pakaiJatahVideo() { try { localStorage.setItem(kunciJatahVideo(), JSON.stringify({ t: ymdWib(L.kini()), n: jatahVideoTerpakai() + 1 })); } catch (e) { } }
+async function ukurDurasiVideo(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    return await new Promise((ok, no) => { const v = document.createElement("video"); v.preload = "metadata"; v.onloadedmetadata = () => ok(v.duration); v.onerror = () => no(new Error("Video tidak bisa diputar. Gunakan MP4 (H.264).")); v.src = url; });
+  } finally { URL.revokeObjectURL(url); }
+}
 async function periksaVideoStory(file) {
   if (file.size > MAKS_VIDEO_STORY) throw new Error(`Video ${Math.round(file.size / 1024 / 1024)} MB, terlalu besar. Maksimal ${Math.round(MAKS_VIDEO_STORY / 1024 / 1024)} MB.`);
   const url = URL.createObjectURL(file);
@@ -308,6 +315,9 @@ async function periksaVideoStory(file) {
     return { tipe: "video", file, url, durasi: Math.min(MAKS_DETIK_STORY, Math.max(1, m.d)) };
   } catch (e) { URL.revokeObjectURL(url); throw e; }
 }
+// v6.95: video >30 detik (Admin/staf) → layar potong (geser pilih bagian, seperti WA/IG) sebelum diperiksa lagi
+let draftPotong = null;
+const MAKS_VIDEO_ASLI = 300 * 1024 * 1024;
 async function kecilkanFoto(file) {
   const url = URL.createObjectURL(file);
   try {
@@ -326,11 +336,67 @@ const PilihFoto = ({ onPilih, children, cls }) => html`<label class=${cls}>${chi
     if (/^video\//.test(f.type)) {
       if (!L.blazeAktif()) return toast("Video Story perlu fitur Blaze dinyalakan dulu (Akun → Notifikasi).", "err");
       if (sisaJatahVideoStory() <= 0) return toast(`Jatah ${JATAH_VIDEO_STORY} video Story hari ini sudah habis. Besok bisa unggah lagi (foto tetap bebas).`, "err");
+      const durasi = await ukurDurasiVideo(f);
+      if (durasi > MAKS_DETIK_STORY + .5) {
+        if (f.size > MAKS_VIDEO_ASLI) return toast(`Video ${Math.round(f.size / 1024 / 1024)} MB, terlalu besar untuk dipotong. Gunakan video ≤ ${Math.round(MAKS_VIDEO_ASLI / 1024 / 1024)} MB.`, "err");
+        draftPotong = { file: f, durasi }; nav.go("storyPotong"); return;
+      }
       onPilih(await periksaVideoStory(f));
     }
     else if (/^image\//.test(f.type)) onPilih(await kecilkanFoto(f));
     else toast("Pilih foto atau video (MP4).", "err");
   } catch (er) { toast(er.message, "err"); } }} /></label>`;
+// v6.95: layar potong video Story (geser pilih bagian ≤30 detik, seperti WA/IG) sebelum dikirim ke komposer
+export function StoryPotongBaru() {
+  const d = draftPotong;
+  const [url] = useState(() => d ? URL.createObjectURL(d.file) : "");
+  const [dur] = useState(() => d ? d.durasi : 0);
+  const [mulai, setMulai] = useState(0);
+  const [akhir, setAkhir] = useState(() => Math.min(dur, MAKS_DETIK_STORY));
+  const [sibuk, setSibuk] = useState(false), [progres, setProgres] = useState(0);
+  const trackRef = useRef(null), vidRef = useRef(null);
+  useEffect(() => () => { if (url) URL.revokeObjectURL(url); }, [url]);
+  const keluar = () => { draftPotong = null; nav.back(); };
+  if (!d) return html`<div class="wrap"><${Empty} t="Pilih video dulu." icon="camera" /></div>`;
+  const fraksi = det => Math.max(0, Math.min(1, det / dur));
+  const detDari = clientX => { const r = trackRef.current.getBoundingClientRect(); return Math.max(0, Math.min(dur, ((clientX - r.left) / r.width) * dur)); };
+  const geser = (sisi, e) => {
+    e.target.setPointerCapture(e.pointerId);
+    const onMove = ev => {
+      const t = detDari(ev.clientX);
+      if (sisi === "kiri") { let m = Math.min(t, akhir - 1); if (akhir - m > MAKS_DETIK_STORY) m = akhir - MAKS_DETIK_STORY; setMulai(Math.max(0, m)); if (vidRef.current) vidRef.current.currentTime = Math.max(0, m); }
+      else if (sisi === "kanan") { let a = Math.max(t, mulai + 1); if (a - mulai > MAKS_DETIK_STORY) a = mulai + MAKS_DETIK_STORY; setAkhir(Math.min(dur, a)); if (vidRef.current) vidRef.current.currentTime = Math.min(dur, a); }
+      else { const lebar = akhir - mulai, tengah = t, m0 = Math.max(0, Math.min(dur - lebar, tengah - lebar / 2)); setMulai(m0); setAkhir(m0 + lebar); if (vidRef.current) vidRef.current.currentTime = m0; }
+    };
+    const onUp = ev => { e.target.releasePointerCapture(e.pointerId); e.target.removeEventListener("pointermove", onMove); e.target.removeEventListener("pointerup", onUp); };
+    e.target.addEventListener("pointermove", onMove); e.target.addEventListener("pointerup", onUp);
+  };
+  const potong = async () => {
+    if (sibuk) return;
+    setSibuk(true); setProgres(0);
+    try {
+      const hasil = await potongVideo(d.file, mulai, akhir, setProgres);
+      const info = await periksaVideoStory(hasil);
+      draftFoto = info; draftPotong = null; nav.replace("storyBaru");
+    } catch (e) { toast(e.message || "Video gagal dipotong.", "err"); setSibuk(false); }
+  };
+  return html`<div class="se sv-potong">
+    <button type="button" class="se-ib se-tutup" aria-label="Tutup" onClick=${keluar} disabled=${sibuk}><${Icon} n="x" s=${26} w=${2.2} /></button>
+    <div class="sp-kanvas"><video ref=${vidRef} class="sp-video" src=${url} playsInline muted loop autoplay></video></div>
+    <div class="sp-bawah" onPointerDown=${e => e.stopPropagation()}>
+      <small class="sp-ket">Geser untuk pilih bagian video (maks. ${MAKS_DETIK_STORY} detik) · dipilih ${(akhir - mulai).toFixed(1)} dtk</small>
+      <div class="sp-track" ref=${trackRef}>
+        <div class="sp-luar kiri" style=${`width:${fraksi(mulai) * 100}%`}></div>
+        <div class="sp-luar kanan" style=${`width:${(1 - fraksi(akhir)) * 100}%`}></div>
+        <div class="sp-pilih" style=${`left:${fraksi(mulai) * 100}%;width:${(fraksi(akhir) - fraksi(mulai)) * 100}%`} onPointerDown=${e => geser("tengah", e)}></div>
+        <div class="sp-pegangan kiri" style=${`left:${fraksi(mulai) * 100}%`} onPointerDown=${e => geser("kiri", e)}></div>
+        <div class="sp-pegangan kanan" style=${`left:${fraksi(akhir) * 100}%`} onPointerDown=${e => geser("kanan", e)}></div>
+      </div>
+      ${sibuk ? html`<div class="sp-proses"><div class="sp-bar"><i style=${`width:${Math.round(progres * 100)}%`}></i></div><small>Memproses video… ${Math.round(progres * 100)}%</small></div>`
+        : html`<button type="button" class="se-tujuan sp-lanjut" onClick=${potong}><b>Potong & Lanjut</b></button>`}
+    </div>
+  </div>`;
+}
 export function StoryBar({ ig } = {}) {
   const staf = nav.user && nav.user.kind === "staff", g = grupStory(), saya = pelaku(), punyaSaya = g.find(x => x.oleh === saya);
   if (!staf && !g.length) return null;
