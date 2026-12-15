@@ -9,6 +9,7 @@ import { html, nav, Icon, Sheet, Field, Btn } from "./ui.js";
 import { S, put, toast, uid } from "./store.js";
 import { me } from "./common.js";
 import { MAKHRAJ, WARNA_MAKHRAJ } from "./buku_peta.js";
+import { DASAR, ZONA } from "./peta_makhraj.js";
 
 const LS = { baca(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }, tulis(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } } };
 
@@ -82,32 +83,23 @@ export function simpanSkor(mode, nilai, n, lebihKecilLebihBaik) {
 }
 
 // ---------- Peta makhraj (SVG animasi) ----------
-// Potongan kepala menghadap kanan (gambar sederhana buatan sendiri). Daerah: khaisyum (rongga hidung), jauf (rongga mulut),
-// halq (tenggorokan), lisan (lidah), syafatain (dua bibir).
-const DAERAH = {
-  khaisyum: "M118 84 C138 72 176 72 205 90 C186 99 146 99 120 94 Z",
-  jauf: "M126 104 C150 96 182 100 197 110 C182 116 150 118 128 114 Z",
-  halq: "M108 102 C104 132 110 166 114 198 L134 198 C128 166 124 132 128 106 Z",
-  lisan: "M128 117 C150 106 180 108 196 117 C192 130 160 140 134 140 C128 134 126 126 128 117 Z",
-  syafatain: "M199 110 C206 110 210 114 209 120 C210 126 206 132 199 132 C203 126 203 116 199 110 Z",
-};
-const ALIR = {
-  khaisyum: "M122 196 C118 160 116 124 124 104 C138 90 170 84 204 90",
-  jauf: "M122 196 C118 160 116 124 128 110 C150 104 180 106 205 116",
-  halq: "M122 196 C118 170 116 140 117 118",
-  lisan: "M122 196 C118 160 116 124 130 118 C150 112 176 114 196 120",
-  syafatain: "M122 196 C118 160 116 124 130 114 C152 108 182 110 206 120",
-};
-export function PetaMakhraj({ aktif, onPilih, kecil }) {
-  return html`<svg class=${"pmk" + (kecil ? " kecil" : "")} viewBox="68 12 156 192" role="img" aria-label=${aktif ? "Letak makhraj " + MAKHRAJ[aktif][0] : "Peta makhraj"}>
-    <path class="pmk-kepala" d="M150 18 C176 20 191 38 193 58 L196 72 L214 96 L199 104 C201 108 205 112 205 116 L211 121 L205 127 C201 136 197 146 190 151 C180 157 166 157 156 159 L152 200 L96 200 C98 170 100 140 98 118 C74 92 82 20 150 18 Z" />
-    <path class="pmk-langit" d="M120 100 C146 92 180 96 199 106" />
-    <rect class="pmk-gigi" x="196" y="108" width="5" height="10" rx="1.5" /><rect class="pmk-gigi" x="195" y="122" width="5" height="9" rx="1.5" />
-    ${Object.entries(DAERAH).map(([k, d]) => html`<path key=${k} class=${"pmk-d" + (aktif === k ? " on" : "")} style=${`--w:${WARNA_MAKHRAJ[k]}`} d=${d}
+// v6.90 Peta makhraj = gambar penampang (sagital) baku "VocalTract withNumbers" (Wikimedia Commons, CC BY 3.0) yang diwarnai ulang;
+// daerah makhraj dihitung dari gambar itu (tools/tajwid/peta.py → src/peta_makhraj.js). Kepala menghadap ke kiri.
+// sub: "halq1" (pangkal tenggorokan: ء ه), "halq2" (tengah: ع ح), "halq3" (ujung: غ خ).
+const SUB_HURUF = { "h-hamzah": "halq1", "h-haa": "halq1", "h-ain": "halq2", "h-ha": "halq2", "h-ghain": "halq3", "h-kha": "halq3" };
+export const subHuruf = id => SUB_HURUF[id] || null;
+const URUT_ZONA = ["jauf", "khaisyum", "halq", "lisan", "syafatain"];
+export function PetaMakhraj({ aktif, onPilih, kecil, sub }) {
+  const tanda = sub && ZONA[sub] ? sub : null;
+  return html`<svg class=${"pmk pmk2" + (kecil ? " kecil" : "")} viewBox="14 130 196 214" role="img" aria-label=${aktif ? "Letak makhraj " + MAKHRAJ[aktif][0] : "Peta makhraj"}>
+    <path class="pmk-jar" d=${DASAR.kepala} /><path class="pmk-jar" d=${DASAR.atas} /><path class="pmk-jar bawah" d=${DASAR.bawah} />
+    <path class="pmk-jar laring" d=${DASAR.laring} />${DASAR.pita.map(d => html`<path class="pmk-pita" d=${d} />`)}
+    ${URUT_ZONA.map(k => html`<path key=${k} class=${"pmk-d" + (aktif === k ? " on" : "") + (k === "jauf" ? " jauf" : "")} style=${`--w:${WARNA_MAKHRAJ[k]}`} d=${ZONA[k]}
       onClick=${onPilih ? () => onPilih(k) : null} role=${onPilih ? "button" : null} aria-label=${onPilih ? MAKHRAJ[k][0] : null} />`)}
-    ${aktif ? html`<path key=${"alir-" + aktif} class="pmk-alir" d=${ALIR[aktif]} style=${`--w:${WARNA_MAKHRAJ[aktif]}`} />` : null}
+    ${tanda ? html`<path class="pmk-sub" style=${`--w:${WARNA_MAKHRAJ.halq}`} d=${ZONA[tanda]} />` : null}
   </svg>`;
 }
+export const KREDIT_PETA = "Gambar penampang: \"VocalTract withNumbers\", Wikimedia Commons (CC BY 3.0), diwarnai ulang.";
 
 // ---------- kartu "Dengarkan bunyinya" (halaman topik huruf) ----------
 export function KartuBunyi({ h }) {
