@@ -14,6 +14,7 @@ import { S, put, toast, uid } from "./store.js";
 import { me } from "./common.js";
 import { unggahBesar, hapusBerkas } from "./cloud.js";
 import { muatPDF } from "./berkas.js";
+import { tambahXP, simpanSkor, ucap, diamkan, bunyiHuruf, useSuaraArab, PESAN_TANPA_SUARA, PetaMakhraj, KartuBunyi, VideoDaftar } from "./tajwid_alat.js";
 import { BUKU, KUNCI_JUDUL, TEMA, GRUP, HURUF, PERAN_PENDEK, MAKHRAJ, WARNA_MAKHRAJ, temaById, temaHalaman, rujukanHalaman, babDari, rapiHalaman, kunciIqro } from "./buku_peta.js";
 
 const PENGELOLA = ["admin", "mudir", "wadir_tahfidz", "wadir_kurikulum"];
@@ -44,8 +45,8 @@ const togTanda = (id, hal) => { const l = tandaSemua(), ada = l.some(t => t.id =
 const ingatAkhir = (b, hal) => { LS.tulis("mq:pdf:" + b.id, hal); LS.tulis("mq:pdf-akhir:" + b.menu, { id: b.id, hal, ts: Date.now() }); };
 // v6.87 topik yang sudah dipelajari (rujukannya pernah dibuka) — di HP saja
 const sudahSemua = () => LS.baca("mq:bt-lihat", {});
-const sudah = id => !!sudahSemua()[id];
-const tandaiTopik = id => { const o = sudahSemua(); if (!o[id]) { o[id] = Date.now(); LS.tulis("mq:bt-lihat", o); } };
+export const sudah = id => !!sudahSemua()[id];
+export const tandaiTopik = id => { const o = sudahSemua(); if (!o[id]) { o[id] = Date.now(); LS.tulis("mq:bt-lihat", o); } };
 // buka halaman buku lain dari rujukan [kunci, hal, …]
 export function bukaRujukan(r) {
   const b = bukuKunci(r[0]);
@@ -75,7 +76,7 @@ function useTersimpan(l) {
 }
 
 // ---------- kotak buku (menu) + kelola untuk Admin/pimpinan ----------
-function RakPdf({ menu }) {
+export function RakPdf({ menu }) {
   const inp = useRef(), [baru, setBaru] = useState(null), [atur, setAtur] = useState(null), [hapus, setHapus] = useState(null);
   const l = daftarBuku(menu), kelola = bolehKelolaBuku();
   useTersimpan(l);
@@ -142,13 +143,13 @@ function Sampul({ b }) {
 
 // ---------- layar menu: Tajwid / Buku Iqra ----------
 const PENDEK = p => PERAN_PENDEK[p] || p || "";
-const namaPendek = n => n.split(" (")[0];
-const normal = t => (t || "").toLowerCase().normalize("NFKD").replace(/[̀-ͯ'’`ʼ\-]/g, "").replace(/\s+/g, " ").trim();
-const TAB = {
+export const namaPendek = n => n.split(" (")[0];
+export const normal = t => (t || "").toLowerCase().normalize("NFKD").replace(/[̀-ͯ'’`ʼ\-]/g, "").replace(/\s+/g, " ").trim();
+export const TAB = {
   tajwid: [["huruf", "Huruf"], ["makhraj", "Makhraj"], ["hukum", "Hukum"], ["dasar", "Dasar"]],
   iqra: [["jilid", "Jilid 1–6"], ["iqra", "Cara mengajar"], ["kait", "Kaitan tajwid"]],
 };
-const PENGANTAR = {
+export const PENGANTAR = {
   huruf: "Ketuk huruf untuk membuka kartu hurufnya, penjelasan makhraj, latihan lafal, dan dalilnya.",
   makhraj: "Lima tempat keluarnya huruf. Mulai dari sini bila baru belajar tajwid.",
   hukum: "Sifat huruf dan hukum bacaan, lengkap dengan dalilnya di Muqaddimah Al-Jazariyah.",
@@ -157,20 +158,20 @@ const PENGANTAR = {
   iqra: "Langkah mengajar Iqro' di kelas, dari salam pembuka sampai doa penutup.",
   kait: "Hukum tajwid yang mulai dikenalkan di jilid Iqro', beserta dalilnya.",
 };
-const KAIT_IQRA = ["qalqalah", "mad", "mim-sukun", "nun-sukun", "waqaf", "jalalah", "alif-lam"];
+export const KAIT_IQRA = ["qalqalah", "mad", "mim-sukun", "nun-sukun", "waqaf", "jalalah", "alif-lam"];
 const WARNA_JILID = ["#2F8F86", "#E0913A", "#3E7CB1", "#8A5CC2", "#2E8B6E", "#C2553F"];
-const TemaBaris = ({ t, depan }) => html`<button type="button" class=${"bt-baris" + (sudah(t.id) ? " sudah" : "")} onClick=${() => nav.go("bukuTopik", { id: t.id })}>
+export const TemaBaris = ({ t, depan }) => html`<button type="button" class=${"bt-baris" + (sudah(t.id) ? " sudah" : "")} onClick=${() => nav.go("bukuTopik", { id: t.id })}>
   ${depan || (t.ar ? html`<span class="bt-ar" dir="rtl">${t.ar}</span>` : null)}<span class="bt-tx"><b>${t.judul}</b><small>${t.ket}</small></span>
   ${sudah(t.id) ? html`<span class="bt-cek" title="Sudah dipelajari"><${Icon} n="check" s=${13} w=${3} /></span>` : null}<${Icon} n="right" s=${17} c="#9AB0A5" /></button>`;
 // topik di tiap tab (untuk hitungan "sudah dipelajari")
-const temaTab = tab => tab === "kait" ? KAIT_IQRA.map(id => temaById(id)).filter(Boolean) : tab === "makhraj" ? TEMA.filter(t => t.grup === "makhraj" && t.ar) : TEMA.filter(t => t.grup === tab);
+export const temaTab = tab => tab === "kait" ? KAIT_IQRA.map(id => temaById(id)).filter(Boolean) : tab === "makhraj" ? TEMA.filter(t => t.grup === "makhraj" && t.ar) : TEMA.filter(t => t.grup === tab);
 const SATUAN = { huruf: "huruf", makhraj: "makhraj", hukum: "topik", dasar: "topik", jilid: "jilid", iqra: "topik", kait: "topik" };
-function Kemajuan({ tab }) {
+export function Kemajuan({ tab }) {
   const l = temaTab(tab), n = l.filter(t => sudah(t.id)).length;
   if (!l.length) return null;
   return html`<div class="bt-maju"><span><b>${n}</b> dari ${l.length} ${SATUAN[tab] || "topik"} sudah dipelajari</span><i><i style=${`transform:scaleX(${n / l.length})`}></i></i></div>`;
 }
-function Lanjutkan({ menu }) {
+export function Lanjutkan({ menu }) {
   const a = LS.baca("mq:pdf-akhir:" + menu, null), b = a && semuaBuku().find(x => x.id === a.id);
   if (!b) return null;
   const t = temaHalaman(kunciDari(b), a.hal)[0], n = b.hal || 0;
@@ -179,14 +180,14 @@ function Lanjutkan({ menu }) {
     <span class="bt-tx"><small>Lanjutkan membaca</small><b>${b.judul}</b><small>Halaman ${a.hal}${n ? " dari " + n : ""}${t ? " · " + t.judul : ""}</small>
       ${n ? html`<i class="bt-lj-bar"><i style=${`transform:scaleX(${Math.min(1, a.hal / n)})`}></i></i>` : null}</span><${Icon} n="right" s=${18} /></button>`;
 }
-function PenandaDaftar({ menu }) {
+export function PenandaDaftar({ menu }) {
   const l = tandaSemua().map(t => ({ ...t, b: semuaBuku().find(x => x.id === t.id) })).filter(t => t.b && t.b.menu === menu);
   if (!l.length) return null;
   return html`<p class="bt-label">Penanda saya</p><div class="bt-kartu">${l.slice(0, 12).map(t => { const tm = temaHalaman(kunciDari(t.b), t.hal)[0];
     return html`<button type="button" class="bt-baris" onClick=${() => nav.go("bacaPdf", { id: t.id, hal: t.hal })}><span class="bt-tanda"><${Icon} n="bookmark2" s=${17} /></span>
       <span class="bt-tx"><b>${t.b.judul}</b><small>Halaman ${t.hal}${tm ? " · " + tm.judul : ""}</small></span><${Icon} n="right" s=${17} c="#9AB0A5" /></button>`; })}</div>`;
 }
-function IsiTab({ tab }) {
+export function IsiTab({ tab }) {
   const grup = g => TEMA.filter(t => t.grup === g);
   if (tab === "huruf") return html`<div class="bt-huruf" dir="rtl">${HURUF.map(h => html`<button type="button" class=${sudah(h.id) ? "sudah" : ""} style=${`--w:${WARNA_MAKHRAJ[h.makhraj]}`} aria-label=${"Huruf " + h.nama} onClick=${() => nav.go("bukuTopik", { id: h.id })}><span>${h.ar}</span><small dir="ltr">${namaPendek(h.nama)}</small>${sudah(h.id) ? html`<em><${Icon} n="check" s=${10} w=${3.4} /></em>` : null}</button>`)}</div>
     <div class="bt-legenda">${Object.entries(MAKHRAJ).map(([k, m]) => html`<span style=${`--w:${WARNA_MAKHRAJ[k]}`}><i></i>${m[0]}</span>`)}</div>`;
@@ -236,31 +237,37 @@ export const MenuIqra = () => html`<${MenuBuku} menu="iqra" />`;
 const LATIHAN = {
   tajwid: [["makhraj", "Tebak makhraj", "Dari mana huruf ini keluar? 10 soal.", html`<span dir="rtl">مَخْرَج</span>`],
     ["huruf", "Kenali huruf", "Pilih nama huruf hijaiyah yang tampil. 10 soal.", html`<span dir="rtl">أ ب ت</span>`]],
-  iqra: [["huruf", "Kenali huruf", "Latihan mengenal huruf hijaiyah — cocok untuk santri jilid 1. 10 soal.", html`<span dir="rtl">أ ب ت</span>`]],
+  iqra: [["huruf", "Kenali huruf", "Latihan mengenal huruf hijaiyah — cocok untuk santri jilid 1. 10 soal.", html`<span dir="rtl">أ ب ت</span>`],
+    ["dengar", "Dengar & tebak", "Dengarkan bunyinya, lalu pilih hurufnya. 10 soal.", html`<span dir="rtl">بَ تَ</span>`]],
 };
-const JUDUL_LATIH = { makhraj: "Tebak makhraj", huruf: "Kenali huruf" };
+const JUDUL_LATIH = { makhraj: "Tebak makhraj", huruf: "Kenali huruf", dengar: "Dengar & tebak" };
 const acak = l => { const a = l.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const MIRIP = { "h-ha": "h-haa", "h-haa": "h-ha" }; // ح & ه jangan jadi pilihan bersama (nama latinnya mirip)
 function buatSoal(mode) {
-  return acak(HURUF).slice(0, 10).map(h => {
+  const pool = mode === "dengar" ? HURUF.filter(h => h.id !== "h-alif") : HURUF;
+  return acak(pool).slice(0, 10).map(h => {
     if (mode === "makhraj") return { h, pilih: Object.keys(MAKHRAJ), benar: h.makhraj };
-    const lain = acak(HURUF.filter(x => x.id !== h.id && x.id !== MIRIP[h.id])).slice(0, 3);
+    const lain = acak(pool.filter(x => x.id !== h.id && (mode === "dengar" || x.id !== MIRIP[h.id]))).slice(0, 3);
     return { h, pilih: acak([h, ...lain]).map(x => x.id), benar: h.id };
   });
 }
 const namaHuruf = id => { const h = HURUF.find(x => x.id === id); return h ? namaPendek(h.nama) + (id === "h-ha" ? " (ح)" : id === "h-haa" ? " (ه)" : "") : id; };
 export function BukuLatihan({ mode }) {
   useApp();
-  const md = mode === "makhraj" ? "makhraj" : "huruf";
+  const md = mode === "makhraj" || mode === "dengar" ? mode : "huruf", suara = useSuaraArab();
+  const bunyi = h => bunyiHuruf(h)[0][1];
   const [soal, setSoal] = useState(() => buatSoal(md)), [i, setI] = useState(0), [jawab, setJawab] = useState(null), [skor, setSkor] = useState(0), [salah, setSalah] = useState([]);
   const selesai = i >= soal.length, q = soal[i];
   const ulang = () => { setSoal(buatSoal(md)); setI(0); setJawab(null); setSkor(0); setSalah([]); };
   const pilih = v => { if (jawab) return; setJawab(v); const ok = v === q.benar;
     try { navigator.vibrate && navigator.vibrate(ok ? 12 : [30, 40, 30]); } catch (e) { }
-    if (ok) setSkor(n => n + 1); else setSalah(l => [...l, q.h]); };
+    if (ok) { setSkor(n => n + 1); tambahXP(10); } else setSalah(l => [...l, q.h]); };
   const lanjut = () => { const n = i + 1; setJawab(null); setI(n);
-    if (n >= soal.length) { const k = "mq:bt-skor:" + md, r = LS.baca(k, null), nilai = skor; LS.tulis(k, { best: Math.max(nilai, (r && r.best) || 0), n: soal.length, last: nilai, ts: Date.now() }); } };
-  const label = v => md === "makhraj" ? MAKHRAJ[v][0] : namaHuruf(v);
+    if (n >= soal.length) { simpanSkor(md, skor, soal.length); if (skor === soal.length) tambahXP(30); } };
+  // dengar & tebak: bunyi diputar otomatis tiap soal baru
+  useEffect(() => { if (md === "dengar" && q && !jawab) { const t = setTimeout(() => ucap(bunyi(q.h), 0.7, true), 350); return () => clearTimeout(t); } }, [i, md]);
+  useEffect(() => () => diamkan(), []);
+  const label = v => md === "makhraj" ? MAKHRAJ[v][0] : md === "dengar" ? (HURUF.find(x => x.id === v) || {}).ar : namaHuruf(v);
   return html`<div class="bt bl"><${SubHeader} title=${JUDUL_LATIH[md]} sub=${selesai ? "Hasil latihan" : `Soal ${i + 1} dari ${soal.length}`} />
     <div class="wrap">
       ${selesai ? html`<div class="bl-hasil">
@@ -270,15 +277,18 @@ export function BukuLatihan({ mode }) {
           <button type="button" class="bt-mulai" onClick=${ulang}><${Icon} n="undo" s=${18} />Ulangi dengan soal baru</button>
           <button type="button" class="bl-kembali" onClick=${() => nav.back()}>Kembali ke menu</button></div>`
       : html`<div class="bl-bar"><i style=${`transform:scaleX(${(i + (jawab ? 1 : 0)) / soal.length})`}></i></div>
-        <div class="bl-tanya"><small>${md === "makhraj" ? "Huruf ini keluar dari mana?" : "Huruf apakah ini?"}</small><span dir="rtl">${q.h.ar}</span></div>
-        <div class=${"bl-pilih" + (md === "makhraj" ? " mk" : "")}>${q.pilih.map(v => { const st = !jawab ? "" : v === q.benar ? " benar" : v === jawab ? " salah" : " redup";
+        ${md === "dengar" ? html`<div class="bl-tanya dengar"><small>Dengarkan, lalu pilih hurufnya</small>
+            <button type="button" class="bl-putar" onClick=${() => ucap(bunyi(q.h))} aria-label="Putar lagi"><${Icon} n="volume" s=${44} /></button>
+            <small class="bl-ulang">${suara ? "Ketuk untuk mendengar lagi" : PESAN_TANPA_SUARA}</small></div>`
+          : html`<div class="bl-tanya"><small>${md === "makhraj" ? "Huruf ini keluar dari mana?" : "Huruf apakah ini?"}</small><span dir="rtl">${q.h.ar}</span></div>`}
+        <div class=${"bl-pilih" + (md === "makhraj" ? " mk" : md === "dengar" ? " ar" : "")}>${q.pilih.map(v => { const st = !jawab ? "" : v === q.benar ? " benar" : v === jawab ? " salah" : " redup";
           return html`<button type="button" class=${st} style=${md === "makhraj" ? `--w:${WARNA_MAKHRAJ[v]}` : ""} onClick=${() => pilih(v)}>
             ${md === "makhraj" ? html`<span class="bl-ar" dir="rtl">${MAKHRAJ[v][1]}</span>` : null}<b>${label(v)}</b>
             ${jawab && v === q.benar ? html`<${Icon} n="check" s=${18} w=${3} />` : jawab && v === jawab ? html`<${Icon} n="x" s=${18} w=${3} />` : null}</button>`; })}</div>
         ${jawab ? html`<div class=${"bl-umpan " + (jawab === q.benar ? "ok" : "no")}>
             <b>${jawab === q.benar ? "Benar" : "Belum tepat"}</b>
             <p>${md === "makhraj" ? html`Huruf <span dir="rtl" class="bl-ar-i">${q.h.ar}</span> (${namaPendek(q.h.nama)}) keluar dari <b>${MAKHRAJ[q.h.makhraj][0]}</b> (${MAKHRAJ[q.h.makhraj][2].split(" — ")[0].toLowerCase()}).`
-              : html`Ini huruf <b>${namaHuruf(q.h.id)}</b>, keluar dari ${MAKHRAJ[q.h.makhraj][0]}.`}</p>
+              : html`Ini huruf <b>${namaHuruf(q.h.id)}</b> <span dir="rtl" class="bl-ar-i">${q.h.ar}</span>, keluar dari ${MAKHRAJ[q.h.makhraj][0]}.`}</p>
             <button type="button" class="bl-pelajari" onClick=${() => nav.go("bukuTopik", { id: q.h.id })}><${Icon} n="bookopen" s=${15} />Pelajari huruf ${namaPendek(q.h.nama)}</button></div>
           <button type="button" class="bt-mulai" onClick=${lanjut}>${i + 1 < soal.length ? "Soal berikutnya" : "Lihat hasil"}<${Icon} n="right" s=${18} /></button>` : null}`}
     </div></div>`;
@@ -296,6 +306,8 @@ export function BukuTopik({ id }) {
     <div class="wrap">
       <div class="bt-hero">${t.ar ? html`<span class="bt-hero-ar" dir="rtl">${t.ar}</span>` : null}<p>${t.ket}</p>
         ${mk ? html`<button type="button" class="bt-hero-mk" onClick=${() => nav.go("bukuTopik", { id: mk.id })}><span dir="rtl">${mk.ar}</span>Makhraj ${mk.judul}<${Icon} n="right" s=${14} /></button>` : null}</div>
+      ${huruf ? html`<div class="bt-hb"><div class="bt-hb-peta"><${PetaMakhraj} aktif=${huruf.makhraj} kecil /></div><${KartuBunyi} h=${huruf} /></div>` : null}
+      ${t.grup === "makhraj" && t.ar ? html`<div class="tjm-peta"><${PetaMakhraj} aktif=${t.id.slice(2)} /></div>` : null}
       ${ada.length ? html`<button type="button" class="bt-mulai" onClick=${() => { tandaiTopik(t.id); bukaRujukan(ada[0]); }}><${Icon} n="bookopen" s=${19} />Mulai belajar</button>` : null}
       <p class="bt-label" hidden=${!ada.length}>${urut ? "Urutan belajar" : "Dibahas di"}</p>
       ${ada.length ? null : html`<div class="bp-kosong"><${Icon} n="book" s=${22} /><span>Buku untuk topik ini sedang disiapkan.</span></div>`}
@@ -305,6 +317,7 @@ export function BukuTopik({ id }) {
           <span class="bt-ref-s"><${Sampul} b=${b} /></span>
           <span class="bt-tx"><i class="bp-peran" style=${`--w:${m.warna || "#2E8B6E"}`}>${PENDEK(m.peran) || "Buku"}</i><b>${labelRef(r)}</b><small>${(b && b.judul) || m.judul || r[0]}${b ? "" : " · belum tersedia"}</small></span>
           <span class="bt-hal">hal. ${r[1]}${n > 1 ? html`<small>${n} hal</small>` : null}</span></button>`; })}</div>
+      <${VideoDaftar} tema=${t.id} />
       ${ke.length ? html`<p class="bt-label">Topik terkait</p><div class="bt-chips">${ke.map(x => html`<button type="button" onClick=${() => nav.go("bukuTopik", { id: x.id })}>${x.ar ? html`<span dir="rtl">${x.ar}</span>` : null}${x.judul.replace(/^Huruf /, "")}</button>`)}</div>` : null}
       ${sebelum || sesudah ? html`<div class="bt-antar">
         ${sebelum ? html`<button type="button" onClick=${() => nav.replace("bukuTopik", { id: sebelum.id })}><${Icon} n="left" s=${16} /><span><small>Sebelumnya</small><b>${sebelum.judul.replace(/^Huruf /, "")}</b></span></button>` : html`<span></span>`}

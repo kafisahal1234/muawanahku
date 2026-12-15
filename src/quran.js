@@ -656,3 +656,6 @@ export function QuranCari({ jenis = "terjemah" }) {
       ${qq.length >= 2 && siap && !hasil.length ? html`<p class="qr-kosong">Tidak ditemukan.</p>` : null}${hasil.length >= 60 ? html`<p class="qr-kosong">Menampilkan 60 hasil pertama. Perjelas kata kunci.</p>` : null}</div>
   </div>`;
 }
+
+// v6.88 dipakai permainan Tebak Hukum Bacaan (tajwid_app.js)
+export { muatArab as siapkanArab, kelompok as kelompokAyat, putarContoh };
