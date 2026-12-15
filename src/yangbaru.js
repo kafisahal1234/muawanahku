@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v6.95", tgl: "16 Desember 2026", penting: false,
+    staf: ["Video Story lebih dari 30 detik kini bisa dipotong langsung di aplikasi (geser pilih bagian, seperti WA/IG), tidak langsung ditolak."],
+    wali: [] },
   { v: "v6.94", tgl: "16 Desember 2026", penting: false,
     staf: ["Video Story dibatasi 2× unggah per akun per hari (foto tidak dibatasi) agar biaya penyimpanan video tetap terkendali."],
     wali: [] },

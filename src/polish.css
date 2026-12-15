@@ -4546,3 +4546,22 @@ html[data-tema=gelap] .tjso2 mark{background:#6B5418;color:#FFE9A8}
 .sv-vb-teks::placeholder{color:rgba(255,255,255,.55)}
 .sv-vb-jatah{color:rgba(255,255,255,.55);font-size:11.5px;text-align:center}
 .sv-bisu{opacity:.55}
+
+/* v6.95 Potong video Story (geser pilih bagian ≤30 dtk, seperti WA/IG) */
+.sv-potong{display:flex;flex-direction:column}
+.sp-kanvas{flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.sp-video{max-width:100%;max-height:100%}
+.sp-bawah{display:flex;flex-direction:column;gap:12px;padding:10px 16px calc(env(safe-area-inset-bottom) + 14px)}
+.sp-ket{color:rgba(255,255,255,.65);font-size:12.5px;text-align:center}
+.sp-track{position:relative;height:52px;border-radius:12px;overflow:hidden;background:rgba(255,255,255,.12)}
+.sp-luar{position:absolute;top:0;bottom:0;background:rgba(0,0,0,.6)}
+.sp-luar.kiri{left:0}
+.sp-luar.kanan{right:0}
+.sp-pilih{position:absolute;top:0;bottom:0;border-top:2.5px solid #fff;border-bottom:2.5px solid #fff;touch-action:none;cursor:grab}
+.sp-pegangan{position:absolute;top:0;bottom:0;width:18px;margin-left:-9px;background:#fff;border-radius:7px;touch-action:none;cursor:ew-resize;z-index:1}
+.sp-pegangan::after{content:"";position:absolute;left:50%;top:50%;width:3px;height:18px;margin:-9px 0 0 -1.5px;background:rgba(0,0,0,.4);border-radius:2px}
+.sp-proses{display:flex;flex-direction:column;gap:6px;align-items:center}
+.sp-bar{width:100%;height:5px;border-radius:3px;background:rgba(255,255,255,.18);overflow:hidden}
+.sp-bar i{display:block;height:100%;background:#22B573;transition:width .15s linear}
+.sp-proses small{color:rgba(255,255,255,.7);font-size:12.5px}
+.sp-lanjut{width:100%}

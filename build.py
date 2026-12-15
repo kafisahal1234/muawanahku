@@ -27,6 +27,11 @@ os.makedirs("dist/dzikir", exist_ok=True); shutil.copy("aset_dzikir/dzikir.json"
 os.makedirs("dist/seg", exist_ok=True)
 for _q in os.listdir("node_modules/@mediapipe/selfie_segmentation"):
   if _q.split(".")[-1] in ("js", "wasm", "tflite", "binarypb", "data") and not _q.endswith("landscape.tflite"): shutil.copy("node_modules/@mediapipe/selfie_segmentation/" + _q, "dist/seg/" + _q)
+# v6.95 pemotong video Story (ffmpeg.wasm, @ffmpeg/ffmpeg + @ffmpeg/core, ESM, berkas asli ESM) — dimuat hanya saat video Story > 30 detik dipilih
+os.makedirs("dist/ffmpeg", exist_ok=True)
+for _q in os.listdir("node_modules/@ffmpeg/ffmpeg/dist/esm"):
+  if _q.split(".")[-1] == "js": shutil.copy("node_modules/@ffmpeg/ffmpeg/dist/esm/" + _q, "dist/ffmpeg/" + _q)
+for _q in ["ffmpeg-core.js", "ffmpeg-core.wasm"]: shutil.copy("node_modules/@ffmpeg/core/dist/esm/" + _q, "dist/ffmpeg/" + _q)
 r2 = subprocess.run(["npx", "esbuild", "src/pdfkit_entry.js", "--bundle", "--format=iife", "--minify", "--target=es2019", "--external:canvg", "--external:dompurify", "--external:html2canvas", "--outfile=dist/vendor/pdfkit.js"], capture_output=True, text=True)
 if r2.returncode: print(r2.stderr); raise SystemExit(1)
 r3 = subprocess.run(["npx", "esbuild", "src/docx_entry.js", "--bundle", "--format=iife", "--minify", "--target=es2019", "--outfile=dist/vendor/docxkit.js"], capture_output=True, text=True)
