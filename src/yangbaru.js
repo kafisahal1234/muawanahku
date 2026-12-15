@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v6.85", tgl: "15 Desember 2026", penting: false,
+    staf: ["Buku Tajwid & Buku Iqra lebih ringan: halaman buku ditampilkan sebagai gambar, sehingga buku besar (mis. Dasar-Dasar Tilawah Shahihah) tidak lagi membuat aplikasi memuat ulang."],
+    wali: ["Buku Tajwid & Buku Iqra lebih ringan dan tidak lagi membuat aplikasi memuat ulang saat dibuka."] },
   { v: "v6.84", tgl: "15 Desember 2026", penting: false,
     staf: ["Perbaikan: aplikasi tidak lagi memuat ulang sendiri saat sedang dipakai (mis. tepat setelah membuka buku). Pembaruan dipasang saat aplikasi ditutup atau didiamkan di Beranda.", "Membaca buku PDF lebih hemat memori HP."],
     wali: ["Perbaikan: aplikasi tidak lagi memuat ulang sendiri saat sedang dipakai."] },

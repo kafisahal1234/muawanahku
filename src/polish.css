@@ -3803,3 +3803,9 @@ html[data-tema=gelap] .bp-saran b{color:#E6EEE9}
 .bt-huruf button{height:74px;padding:4px 2px 7px;justify-content:flex-end;gap:0}
 .bt-huruf button span{display:flex;align-items:center;justify-content:center;flex:1;font-size:25px;line-height:1;padding-bottom:6px}
 .bt-huruf button small{line-height:1.1}
+/* v6.85 halaman buku = gambar (tanpa pdf.js) */
+.bpv-gb{position:relative;flex:none;overflow:hidden;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.16);transform-origin:center;will-change:transform}
+.bpv-gb img{position:absolute;display:block;max-width:none;user-select:none;-webkit-user-select:none;-webkit-user-drag:none;pointer-events:none}
+.bpv-gb i{position:absolute;display:block}
+.bpv-gb.malam{filter:invert(.9) hue-rotate(180deg)}
+.bpv-hal:not(.siap) .bpv-gb{background:#fff linear-gradient(100deg,#fff 30%,#EEF2EF 50%,#fff 70%) 0 0/300% 100%}

@@ -5,7 +5,9 @@ name: Masukkan Buku PDF (Tajwid & Buku Iqra)
 on:
   push:
     branches: [main]
-    paths: ["tools/buku/masuk.json", "tools/buku/masuk.mjs", ".github/workflows/buku_masuk.yml"]
+    paths: ["tools/buku/masuk.json", "tools/buku/masuk.mjs", "tools/buku/halaman.mjs", ".github/workflows/buku_masuk.yml"]
+  schedule:
+    - cron: "17 19 * * *"   # 02.17 WIB: buku baru dari tombol "Tambah PDF" ikut dijadikan gambar halaman
   workflow_dispatch:
 
 permissions:
@@ -20,7 +22,7 @@ jobs:
   masuk:
     if: vars.BLAZE == 'ya'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - id: auth
@@ -39,3 +41,5 @@ jobs:
         env:
           TOKEN: ${{ steps.auth.outputs.access_token }}
         run: node tools/buku/masuk.mjs
+      - name: Halaman buku jadi gambar (ringan di HP)
+        run: node tools/buku/halaman.mjs
