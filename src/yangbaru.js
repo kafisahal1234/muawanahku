@@ -9,6 +9,12 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v6.90", tgl: "15 Desember 2026", penting: true,
+    staf: ["Pelajaran Tajwid kini seperti buku pelajaran: daftar isi, tiap bab ada pendahuluan, subbab bernomor (pengertian bahasa & istilah, hurufnya, cara membaca, contoh ayat, kesalahan yang sering terjadi), rangkuman, dan latihan bab.",
+      "Gambar letak makhraj diganti gambar penampang mulut & tenggorokan standar (lengkap 3 bagian tenggorokan).",
+      "Permainan dibuat santai dan lebih dewasa: 10 soal, tanpa waktu, tanpa nyawa, tanpa bunyi. Pasangkan Huruf & Kilat Makhraj dihapus.",
+      "Suara huruf dari HP dihapus karena kurang tepat; contoh bacaan memakai suara qari."],
+    wali: ["Pelajaran Tajwid kini tersusun seperti buku pelajaran dengan gambar makhraj yang lebih tepat dan latihan santai tanpa batas waktu."] },
   { v: "v6.89", tgl: "15 Desember 2026", penting: true,
     staf: ["Tajwid lebih mudah dipakai: Beranda Tajwid berisi tombol besar \"Lanjutkan belajar\", target hari ini, dan pilihan permainan.",
       "Tiap materi kini bertahap: kenali → rinciannya → coba temukan di ayat → cek singkat → selesai, dengan tombol Lanjut besar di bawah.",
