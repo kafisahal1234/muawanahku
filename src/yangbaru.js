@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v6.94", tgl: "16 Desember 2026", penting: false,
+    staf: ["Video Story dibatasi 2× unggah per akun per hari (foto tidak dibatasi) agar biaya penyimpanan video tetap terkendali."],
+    wali: [] },
   { v: "v6.93", tgl: "16 Desember 2026", penting: false,
     staf: ["Video Story: ditambah putaran kecil saat sedang memuat (sebelumnya layar hitam diam tanpa tanda apa-apa)."],
     wali: [] },
