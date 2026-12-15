@@ -9,6 +9,12 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v6.89", tgl: "15 Desember 2026", penting: true,
+    staf: ["Tajwid lebih mudah dipakai: Beranda Tajwid berisi tombol besar \"Lanjutkan belajar\", target hari ini, dan pilihan permainan.",
+      "Tiap materi kini bertahap: kenali → rinciannya → coba temukan di ayat → cek singkat → selesai, dengan tombol Lanjut besar di bawah.",
+      "3 permainan baru yang menantang dengan ayat asli: Pemburu Tajwid (ketuk kata yang dibaca dengan hukum tertentu), Sortir Kilat (kata jatuh, pilih keranjang hukumnya), dan Berapa Harakat?",
+      "Permainan punya nyawa, kombo, waktu yang makin singkat, bintang, dan bunyi (bisa dimatikan)."],
+    wali: ["Menu Tajwid lebih mudah dan seru: pelajaran bertahap dan permainan baru dengan ayat asli Al-Qur'an untuk belajar bersama ananda."] },
   { v: "v6.88", tgl: "15 Desember 2026", penting: true,
     staf: ["Tajwid kini seperti aplikasi sendiri: menu Jalur · Belajar · Main · Buku · Saya.",
       "Jalur belajar 15 bab sesuai urutan Muqaddimah Al-Jazariyah — dari makhraj, sifat huruf, sampai semua hukum bacaan (izhar, idgham, iqlab, ikhfa', mad, qalqalah, waqaf, dst.). Boleh dibuka urut atau langsung bab mana saja.",
