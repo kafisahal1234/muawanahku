@@ -293,6 +293,12 @@ export function grupStory() {
 let draftFoto = null;
 // v6.91 video Story (paket Blaze): MP4 ≤ 30 dtk & ±10 MB, dengan suara, diunggah langsung ke Storage (bukan data URL)
 export const MAKS_VIDEO_STORY = 10 * 1024 * 1024, MAKS_DETIK_STORY = 30;
+// v6.94 (keputusan pengguna): batas unggah video Story per akun per hari (hemat biaya Storage/Blaze) — foto tidak dibatasi (tidak pakai Storage)
+export const JATAH_VIDEO_STORY = 2;
+const kunciJatahVideo = () => "mq:video-story-jatah:" + (nav.user ? nav.user.id : "x");
+function jatahVideoTerpakai() { try { const o = JSON.parse(localStorage.getItem(kunciJatahVideo()) || "{}"); return o.t === ymdWib(L.kini()) ? o.n || 0 : 0; } catch (e) { return 0; } }
+export const sisaJatahVideoStory = () => Math.max(0, JATAH_VIDEO_STORY - jatahVideoTerpakai());
+function pakaiJatahVideo() { try { localStorage.setItem(kunciJatahVideo(), JSON.stringify({ t: ymdWib(L.kini()), n: jatahVideoTerpakai() + 1 })); } catch (e) { } }
 async function periksaVideoStory(file) {
   if (file.size > MAKS_VIDEO_STORY) throw new Error(`Video ${Math.round(file.size / 1024 / 1024)} MB, terlalu besar. Maksimal ${Math.round(MAKS_VIDEO_STORY / 1024 / 1024)} MB.`);
   const url = URL.createObjectURL(file);
@@ -317,7 +323,11 @@ async function kecilkanFoto(file) {
 }
 const PilihFoto = ({ onPilih, children, cls }) => html`<label class=${cls}>${children}<input type="file" accept="image/*,video/mp4" hidden onChange=${async e => { const f = e.target.files && e.target.files[0]; e.target.value = ""; if (!f) return;
   try {
-    if (/^video\//.test(f.type)) { if (!L.blazeAktif()) return toast("Video Story perlu fitur Blaze dinyalakan dulu (Akun → Notifikasi).", "err"); onPilih(await periksaVideoStory(f)); }
+    if (/^video\//.test(f.type)) {
+      if (!L.blazeAktif()) return toast("Video Story perlu fitur Blaze dinyalakan dulu (Akun → Notifikasi).", "err");
+      if (sisaJatahVideoStory() <= 0) return toast(`Jatah ${JATAH_VIDEO_STORY} video Story hari ini sudah habis. Besok bisa unggah lagi (foto tetap bebas).`, "err");
+      onPilih(await periksaVideoStory(f));
+    }
     else if (/^image\//.test(f.type)) onPilih(await kecilkanFoto(f));
     else toast("Pilih foto atau video (MP4).", "err");
   } catch (er) { toast(er.message, "err"); } }} /></label>`;
@@ -350,12 +360,15 @@ function StoryVideoBaru() {
   const priv = !!(nav.user && (get("profil", nav.user.id) || {}).privatKabar);
   const keluar = () => { try { URL.revokeObjectURL(d.url); } catch (e) { } draftFoto = null; nav.back(); };
   const kirim = async untuk => {
-    if (sibuk) return; setSibuk(untuk);
+    if (sibuk) return;
+    if (sisaJatahVideoStory() <= 0) return toast(`Jatah ${JATAH_VIDEO_STORY} video Story hari ini sudah habis. Besok bisa unggah lagi.`, "err");
+    setSibuk(untuk);
     try {
       const id = uid("st"), url = await unggahBerkas(`story/${id}.mp4`, d.file, "video/mp4", { oleh: pelaku(), untuk: untuk === "staf" ? "staf" : "semua" });
       if (!url) { toast("Unggah video gagal. Periksa internet lalu coba lagi.", "err"); setSibuk(""); return; }
       const ts = L.kini(), exp = ts + STORY_JAM * 3600e3;
       if (await put("story", id, { oleh: pelaku(), foto: url, tipe: "video", teks: teks.trim().slice(0, 200), untuk, ts, exp, hapusPada: exp + 3600e3 })) {
+        pakaiJatahVideo();
         try { URL.revokeObjectURL(d.url); } catch (e) { } draftFoto = null; toast(untuk === "staf" ? "Story dibagikan untuk ustadz" : "Story dibagikan"); nav.back();
       }
     } catch (e) { toast(e.message || "Story gagal dibuat.", "err"); }
@@ -366,6 +379,7 @@ function StoryVideoBaru() {
     <div class="sv-vb-kanvas"><video class="sv-vb-video" src=${d.url} controls playsinline></video></div>
     <div class="sv-vb-bawah" onPointerDown=${e => e.stopPropagation()}>
       <textarea class="sv-vb-teks" maxlength="200" placeholder="Tulis keterangan (opsional)…" value=${teks} onInput=${e => setTeks(e.target.value)}></textarea>
+      <small class="sv-vb-jatah">Sisa ${sisaJatahVideoStory()} dari ${JATAH_VIDEO_STORY} unggah video hari ini</small>
       <div class="se-bawah">
         ${priv ? html`<span class="se-privat"><${Icon} n="lock" s=${14} w=${2.4} />Akun Anda disembunyikan dari wali</span>`
           : html`<button type="button" class="se-tujuan" disabled=${!!sibuk} onClick=${() => kirim("semua")}><b>${sibuk === "semua" ? "Mengunggah…" : "Cerita Anda"}</b></button>`}
