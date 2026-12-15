@@ -3623,7 +3623,6 @@ html[data-tema=gelap] .bp-atur{background:rgba(27,36,32,.92);color:#C9D6CF}
 .bp-t b{min-height:0}
 .bt-lanjut{width:100%;display:flex;align-items:center;gap:12px;border:0;font:inherit;text-align:left;cursor:pointer;margin-top:4px;padding:12px 14px;border-radius:16px;background:linear-gradient(120deg,#0B6E43,#13895A);color:#fff;box-shadow:0 4px 14px rgba(11,110,67,.22)}
 .bt-lanjut:active{transform:scale(.985)}
-.bt-lj-ic{flex:none;width:42px;height:42px;border-radius:12px;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center}
 .bt-lanjut .bt-tx small{color:rgba(255,255,255,.8)}
 .bt-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .bt-tx b{font-size:14.5px;line-height:1.3}
@@ -3635,19 +3634,7 @@ html[data-tema=gelap] .bp-atur{background:rgba(27,36,32,.92);color:#C9D6CF}
 .bt-baris .bt-tx small{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
 .bt-baris:active,.bt-ref:active{background:rgba(16,40,28,.04)}
 .bt-ar{flex:none;min-width:40px;font-family:"LPMQ","Amiri",serif;font-size:21px;line-height:1;color:#7A5418;text-align:center}
-.bt-n{flex:none;min-width:24px;height:22px;padding:0 7px;border-radius:999px;background:#EDF4F0;color:#3D6152;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
 .bt-tanda{flex:none;width:34px;height:34px;border-radius:10px;background:#FFF4DC;color:#A6700E;display:flex;align-items:center;justify-content:center}
-.bt-mk{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding-bottom:6px}
-.bt-mk button{display:flex;flex-direction:column;align-items:center;gap:6px;border:0;font:inherit;color:inherit;cursor:pointer;padding:12px 2px 9px;border-radius:12px;background:#F6F1E6}
-.bt-mk button span{font-family:"LPMQ","Amiri",serif;font-size:17px;line-height:1.2;color:#6E4A12}
-.bt-mk button b{font-size:11px;font-weight:600;color:var(--mut);text-align:center;line-height:1.2}
-.bt-mk button:active{transform:scale(.96)}
-.bt-huruf{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px;padding-bottom:12px}
-.bt-huruf button{aspect-ratio:1;border:0;border-radius:12px;background:#F2F6F3;color:#163D2C;cursor:pointer;font-family:"LPMQ","Amiri",serif;font-size:24px;line-height:1;display:flex;align-items:center;justify-content:center;padding-top:4px}
-.bt-huruf button:active{background:#DDEFE5;transform:scale(.94)}
-.bt-jilid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;padding-bottom:12px}
-.bt-jilid button{display:flex;flex-direction:column;align-items:center;gap:2px;border:0;font:inherit;cursor:pointer;padding:10px 0 8px;border-radius:12px;color:var(--w);background:color-mix(in srgb,var(--w) 11%,transparent)}
-.bt-jilid b{font-size:22px;line-height:1.1}.bt-jilid span{font-size:11px;font-weight:600}
 .bt-hero{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:18px 16px 16px;border-radius:18px;background:linear-gradient(160deg,#FBF6EA,#F3EAD3);margin-top:4px}
 .bt-hero-ar{font-family:"LPMQ","Amiri",serif;font-size:46px;line-height:1.35;color:#5E3E0C}
 .bt-hero p{margin:0;font-size:14px;line-height:1.55;color:#4D4535;max-width:32em}
@@ -3662,16 +3649,12 @@ html[data-tema=gelap] .bp-atur{background:rgba(27,36,32,.92);color:#C9D6CF}
 html[data-tema=gelap] .bt-kartu,html[data-tema=gelap] .bt-chips button{background:#1B2420;box-shadow:0 0 0 1px rgba(255,255,255,.07)}
 html[data-tema=gelap] .bt-baris,html[data-tema=gelap] .bt-ref{border-color:#2A3732}
 html[data-tema=gelap] .bt-ar,html[data-tema=gelap] .bt-chips span{color:#E2C98A}
-html[data-tema=gelap] .bt-n{background:#25332C;color:#B9D6C7}
 html[data-tema=gelap] .bt-tanda{background:#3A2E14;color:#F0C36A}
-html[data-tema=gelap] .bt-mk button{background:#2A261C}html[data-tema=gelap] .bt-mk button span{color:#E8CC8C}
-html[data-tema=gelap] .bt-huruf button{background:#22302A;color:#E4F1EA}
 html[data-tema=gelap] .bt-hero{background:linear-gradient(160deg,#2A251A,#221E15)}
 html[data-tema=gelap] .bt-hero-ar{color:#EBD08F}html[data-tema=gelap] .bt-hero p{color:#D8CFBC}
 html[data-tema=gelap] .bt-ref-s{background:#26302B}
 html[data-tema=gelap] .bt-hal{color:#8FE0B5}
 html[data-tema=gelap] .bp-peran{background:color-mix(in srgb,var(--w) 26%,transparent);color:color-mix(in srgb,var(--w) 45%,#fff)}
-html[data-tema=gelap] .bt-jilid button{background:color-mix(in srgb,var(--w) 22%,transparent);color:color-mix(in srgb,var(--w) 45%,#fff)}
 /* pembaca */
 .bpv{position:fixed;inset:0;z-index:40;height:100dvh;display:flex;flex-direction:column;background:#E7EBE8;color:#14261D}
 .bpv-top{flex:none;display:flex;align-items:center;gap:2px;padding:calc(env(safe-area-inset-top) + 6px) 6px 6px;background:#fff;box-shadow:0 1px 0 rgba(16,40,28,.08);transition:margin .22s ease,opacity .2s}
@@ -3729,3 +3712,94 @@ html[data-tema=gelap] .bpv-isi>button.on,html[data-tema=gelap] .bpv-terkait h4 b
 html[data-tema=gelap] .bpv-isi>button,html[data-tema=gelap] .bpv-isi>a,html[data-tema=gelap] .bpv-terkait .bt-ref{border-color:#2A3732}
 html[data-tema=gelap] .bpv-terkait h4 span{color:#E2C98A}
 .bpv.gelap{background:#0B0E0D}
+
+/* v6.83 Tajwid & Buku Iqra lebih ramah: cari, tab topik, urutan belajar, halaman dirapikan */
+.bt-cari{display:flex;align-items:center;gap:8px;margin-top:4px;padding:0 12px;height:46px;border-radius:14px;background:var(--card,#fff);box-shadow:0 0 0 1px rgba(16,40,28,.09);color:#7C8C83}
+.bt-cari input{flex:1;min-width:0;border:0;outline:0;background:none;font:inherit;font-size:15px;color:var(--ink,#14261D)}
+.bt-cari input::-webkit-search-cancel-button{display:none}
+.bt-cari button{flex:none;width:30px;height:30px;border:0;border-radius:50%;background:#EEF2EF;color:#4A5C53;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.bt-cari:focus-within{box-shadow:0 0 0 2px #22B573}
+.bt-tab .seg{width:100%}
+.bt-tab .seg button{flex:1 1 0;min-width:0;white-space:nowrap;padding-left:4px;padding-right:4px}
+.bt-pet{margin:10px 2px 10px}
+.bt-baris .bt-tx small{-webkit-line-clamp:2}
+.bt-huruf{display:grid;grid-template-columns:repeat(auto-fill,minmax(60px,1fr));gap:7px}
+.bt-huruf button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;cursor:pointer;padding:9px 2px 7px;border-radius:14px;background:var(--card,#fff);box-shadow:0 0 0 1px rgba(16,40,28,.07);color:#163D2C;font:inherit}
+.bt-huruf button span{font-family:"LPMQ","Amiri",serif;font-size:27px;line-height:1.25}
+.bt-huruf button small{font-size:11px;font-weight:600;color:var(--mut)}
+.bt-huruf button:active{background:#DDEFE5;transform:scale(.95)}
+.bt-mk2{width:100%;display:flex;align-items:center;gap:12px;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer;padding:12px 2px;border-top:1px solid var(--line,#EEF3F0)}
+.bt-kartu>.bt-mk2:first-child{border-top:0}
+.bt-mk2:active{background:rgba(16,40,28,.04)}
+.bt-mk2-ar{flex:none;width:64px;height:56px;border-radius:14px;background:#F6F1E6;color:#6E4A12;font-family:"LPMQ","Amiri",serif;font-size:19px;line-height:1.2;display:flex;align-items:center;justify-content:center;text-align:center}
+.bt-mk2 .bt-tx small{display:block}
+.bt-mk2-h{margin-top:3px;font-family:"LPMQ","Amiri",serif;font-size:19px;line-height:1.4;color:#9A6B18;letter-spacing:2px}
+.bt-ic{flex:none;width:40px;height:40px;border-radius:12px;background:#EDF4F0;color:#2C5A45;display:flex;align-items:center;justify-content:center}
+.bt-no{flex:none;width:36px;height:36px;border-radius:12px;background:color-mix(in srgb,var(--w) 13%,transparent);color:var(--w);font-weight:800;font-size:17px;display:flex;align-items:center;justify-content:center}
+.bt-no.kecil{width:26px;height:26px;border-radius:50%;font-size:13px}
+.bt-lanjut{align-items:center}
+.bt-lj-s{position:relative;flex:none;width:50px;height:50px;border-radius:10px;background:#fff;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#7C8C83}
+.bt-lj-s>img{width:100%;height:100%;object-fit:cover}
+.bt-lj-s .bp-kp{box-shadow:none}
+.bt-lj-bar{display:block;height:4px;margin-top:6px;border-radius:2px;background:rgba(255,255,255,.25);overflow:hidden}
+.bt-lj-bar i{display:block;height:100%;background:#FFD36B;transform-origin:left}
+.bt-hero{padding:20px 16px 16px}
+.bt-hero-mk{display:inline-flex;align-items:center;gap:8px;border:0;cursor:pointer;font:inherit;font-size:13px;font-weight:700;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.7);color:#5E3E0C}
+.bt-hero-mk span{font-family:"LPMQ","Amiri",serif;font-size:16px;line-height:1}
+.bt-mulai{width:100%;height:50px;margin-top:12px;display:flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:14px;background:#0B7A45;color:#fff;font:inherit;font-size:15.5px;font-weight:700;cursor:pointer;box-shadow:0 4px 12px rgba(11,122,69,.25)}
+.bt-mulai:active{transform:scale(.985)}
+.bt-ref .bt-no.kecil{margin-right:-3px}
+.bt-hal{display:flex;flex-direction:column;align-items:flex-end;gap:1px}
+.bt-hal small{font-size:11px;font-weight:600;color:var(--mut)}
+.bt-ref-s{background:#F2F4F2}
+.bt-ref-s>img{object-fit:cover}
+.bt-antar{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+.bt-antar button{display:flex;align-items:center;gap:8px;border:0;font:inherit;color:inherit;cursor:pointer;padding:10px 12px;border-radius:14px;background:var(--card,#fff);box-shadow:0 0 0 1px rgba(16,40,28,.08);text-align:left;min-width:0}
+.bt-antar button.kn{justify-content:flex-end;text-align:right}
+.bt-antar span{display:flex;flex-direction:column;min-width:0}
+.bt-antar small{font-size:11.5px;color:var(--mut)}
+.bt-antar b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* sampul yang dipotong (identitas lembaga dibuang) */
+.bp-kp{position:relative;display:block;overflow:hidden;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.16);border-radius:2px;max-width:calc(100% - 20px);max-height:calc(100% - 20px)}
+.bp-kp.lebar{width:calc(100% - 20px)}.bp-kp.tinggi{height:calc(100% - 20px)}
+.bp-sampul .bp-kp img,.bt-ref-s .bp-kp img,.bt-lj-s .bp-kp img,.bpv-tt-atas .bp-kp img{position:absolute;max-width:none;object-fit:fill;filter:none}
+.bt-ref-s .bp-kp,.bt-lj-s .bp-kp{max-width:100%;max-height:100%;border-radius:0}
+.bt-ref-s .bp-kp.lebar,.bt-lj-s .bp-kp.lebar{width:100%}.bt-ref-s .bp-kp.tinggi,.bt-lj-s .bp-kp.tinggi{height:100%}
+.bp-maju{position:absolute;left:10px;right:10px;bottom:5px;height:4px;border-radius:2px;background:rgba(16,40,28,.12);overflow:hidden}
+.bp-maju i{display:block;height:100%;background:#22B573;transform-origin:left}
+/* pembaca */
+.bpv-petunjuk{position:absolute;left:14px;right:14px;bottom:calc(env(safe-area-inset-bottom) + 132px);z-index:3;padding:14px 16px 12px;border-radius:18px;background:rgba(20,38,29,.94);color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.3);max-width:420px;margin:0 auto}
+.bpv-petunjuk b{display:block;font-size:15px;margin-bottom:6px}
+.bpv-petunjuk p{display:flex;align-items:center;gap:9px;margin:6px 0;font-size:13.5px;line-height:1.4;color:rgba(255,255,255,.88)}
+.bpv-petunjuk p svg{flex:none;color:#8FE0B5}
+.bpv-petunjuk button{margin-top:8px;width:100%;height:42px;border:0;border-radius:12px;background:#22B573;color:#fff;font:inherit;font-weight:700;font-size:14.5px;cursor:pointer}
+.bpv-tentang{display:flex;flex-direction:column;gap:12px}
+.bpv-tentang>p{margin:0;font-size:14px;line-height:1.55}
+.bpv-tt-atas{display:flex;gap:14px;align-items:center}
+.bpv-tt-atas .bp-sampul{flex:none;width:112px;border-radius:12px}
+.bpv-tt-atas>div{display:flex;flex-direction:column;gap:4px;min-width:0}
+.bpv-tt-atas b{font-size:16px;line-height:1.3}
+.bpv-tt-atas small{font-size:12.5px;color:var(--mut)}
+.bpv-tt-baris{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:12px;background:#F4F7F5}
+.bpv-tt-baris small{font-size:12px;color:var(--mut)}.bpv-tt-baris b{font-size:14.5px}
+.bpv{position:fixed}
+html[data-tema=gelap] .bt-cari{background:#1B2420;box-shadow:0 0 0 1px rgba(255,255,255,.08);color:#93A89D}
+html[data-tema=gelap] .bt-cari input{color:#E6EEE9}
+html[data-tema=gelap] .bt-cari button,html[data-tema=gelap] .bt-ic{background:#26302B;color:#C9D6CF}
+html[data-tema=gelap] .bt-huruf button{background:#1B2420;box-shadow:0 0 0 1px rgba(255,255,255,.07);color:#E4F1EA}
+html[data-tema=gelap] .bt-mk2{border-color:#2A3732}
+html[data-tema=gelap] .bt-mk2-ar{background:#2A261C;color:#E8CC8C}
+html[data-tema=gelap] .bt-mk2-h{color:#E2C98A}
+html[data-tema=gelap] .bt-no{background:color-mix(in srgb,var(--w) 24%,transparent);color:color-mix(in srgb,var(--w) 45%,#fff)}
+html[data-tema=gelap] .bt-hero-mk{background:rgba(255,255,255,.08);color:#EBD08F}
+html[data-tema=gelap] .bt-mulai{background:#13895A}
+html[data-tema=gelap] .bt-antar button{background:#1B2420;box-shadow:0 0 0 1px rgba(255,255,255,.07)}
+html[data-tema=gelap] .bp-maju{background:rgba(255,255,255,.15)}
+html[data-tema=gelap] .bpv-tt-baris{background:#22302A}
+html[data-tema=gelap] .bt-lj-s{background:#E9EEEA}
+.bp-saran{margin:8px 2px 0;font-size:12.5px;line-height:1.5;color:var(--mut)}
+.bp-saran b{color:var(--ink,#14261D)}
+html[data-tema=gelap] .bp-saran b{color:#E6EEE9}
+.bt-huruf button{height:74px;padding:4px 2px 7px;justify-content:flex-end;gap:0}
+.bt-huruf button span{display:flex;align-items:center;justify-content:center;flex:1;font-size:25px;line-height:1;padding-bottom:6px}
+.bt-huruf button small{line-height:1.1}
