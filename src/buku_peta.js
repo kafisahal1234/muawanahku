@@ -109,9 +109,11 @@ const HURUF_DATA = [
 ];
 // urutan huruf hijaiyah untuk tampilan
 export const HURUF = HURUF_DATA.map(([id, ar, nama, k, h, t, j, mk]) => ({ id: "h-" + id, ar, nama, kartu: k, makhraj: mk }));
+// v6.87 warna tiap makhraj (kotak huruf, latihan)
+export const WARNA_MAKHRAJ = { jauf: "#D98A2B", halq: "#C2553F", lisan: "#2F8F86", syafatain: "#3E7CB1", khaisyum: "#8A5CC2" };
 BUKU.karakteristik.bab = [...HURUF_DATA.filter(x => x[3]).sort((a, b) => a[3] - b[3]).map(x => [`${x[2]} ${x[1]}`, x[3]]), ["Hubungan alif & lam alif", 29]];
 
-const MAKHRAJ = {
+export const MAKHRAJ = {
   jauf: ["Al-Jauf", "الجوف", "Rongga mulut & tenggorokan — tempat keluar 3 huruf mad."],
   halq: ["Al-Halq", "الحلق", "Tenggorokan — 6 huruf, dari pangkal sampai ujung tenggorokan."],
   lisan: ["Al-Lisan", "اللسان", "Lidah — 18 huruf, dari pangkal sampai ujung lidah."],

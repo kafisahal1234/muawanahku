@@ -9,6 +9,11 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v6.87", tgl: "15 Desember 2026", penting: true,
+    staf: ["Tajwid & Buku Iqra: menu Latihan baru — Tebak makhraj dan Kenali huruf (10 soal, nilai terbaik tersimpan).",
+      "Huruf hijaiyah diberi warna sesuai tempat keluarnya (makhraj), dan topik yang sudah dipelajari diberi centang.",
+      "Rak buku kini bisa digeser ke samping, jadi topik belajar lebih cepat terlihat."],
+    wali: ["Menu Tajwid & Buku Iqra punya Latihan baru: Tebak makhraj dan Kenali huruf — bisa dipakai belajar bersama ananda di rumah."] },
   { v: "v6.86", tgl: "15 Desember 2026", penting: false,
     staf: ["Buku Tajwid & Buku Iqra tidak lagi membuat aplikasi memuat ulang saat dibuka."],
     wali: ["Buku Tajwid & Buku Iqra tidak lagi membuat aplikasi memuat ulang saat dibuka."] },

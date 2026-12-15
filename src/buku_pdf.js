@@ -14,7 +14,7 @@ import { S, put, toast, uid } from "./store.js";
 import { me } from "./common.js";
 import { unggahBesar, hapusBerkas } from "./cloud.js";
 import { muatPDF } from "./berkas.js";
-import { BUKU, KUNCI_JUDUL, TEMA, GRUP, HURUF, PERAN_PENDEK, temaById, temaHalaman, rujukanHalaman, babDari, rapiHalaman, kunciIqro } from "./buku_peta.js";
+import { BUKU, KUNCI_JUDUL, TEMA, GRUP, HURUF, PERAN_PENDEK, MAKHRAJ, WARNA_MAKHRAJ, temaById, temaHalaman, rujukanHalaman, babDari, rapiHalaman, kunciIqro } from "./buku_peta.js";
 
 const PENGELOLA = ["admin", "mudir", "wadir_tahfidz", "wadir_kurikulum"];
 const MAKS = 40 * 1024 * 1024;
@@ -42,6 +42,10 @@ const tandaSemua = () => LS.baca("mq:pdf-tanda", []);
 const adaTanda = (id, hal) => tandaSemua().some(t => t.id === id && t.hal === hal);
 const togTanda = (id, hal) => { const l = tandaSemua(), ada = l.some(t => t.id === id && t.hal === hal); LS.tulis("mq:pdf-tanda", ada ? l.filter(t => !(t.id === id && t.hal === hal)) : [{ id, hal, ts: Date.now() }, ...l].slice(0, 100)); return !ada; };
 const ingatAkhir = (b, hal) => { LS.tulis("mq:pdf:" + b.id, hal); LS.tulis("mq:pdf-akhir:" + b.menu, { id: b.id, hal, ts: Date.now() }); };
+// v6.87 topik yang sudah dipelajari (rujukannya pernah dibuka) — di HP saja
+const sudahSemua = () => LS.baca("mq:bt-lihat", {});
+const sudah = id => !!sudahSemua()[id];
+const tandaiTopik = id => { const o = sudahSemua(); if (!o[id]) { o[id] = Date.now(); LS.tulis("mq:bt-lihat", o); } };
 // buka halaman buku lain dari rujukan [kunci, hal, …]
 export function bukaRujukan(r) {
   const b = bukuKunci(r[0]);
@@ -103,7 +107,7 @@ function RakPdf({ menu }) {
       return html`<div class="bp-kartu" key=${b.id}>
         <button type="button" class="bp-buka" onClick=${() => nav.go("bacaPdf", { id: b.id })}>
           <span class="bp-sampul"><${Sampul} b=${b} />${(() => { const h = LS.baca("mq:pdf:" + b.id, 0); return h > 1 && b.hal ? html`<i class="bp-maju" title=${"Terakhir dibaca halaman " + h}><i style=${`transform:scaleX(${Math.min(1, h / b.hal)})`}></i></i>` : null; })()}</span>
-          <span class="bp-t">${m.peran ? html`<i class="bp-peran" style=${`--w:${m.warna || "#2E8B6E"}`}>${m.peran}</i>` : null}<b>${b.judul}</b>
+          <span class="bp-t">${m.peran ? html`<i class="bp-peran" style=${`--w:${m.warna || "#2E8B6E"}`}>${PENDEK(m.peran)}</i>` : null}<b>${b.judul}</b>
             ${m.ket ? html`<span class="bp-ket">${m.ket}</span>` : null}
             <small>${b.hal ? b.hal + " hal · " : ""}${mb(b.b || 0)}${tersimpan.get(b.url) ? html` · <em>di HP</em>` : ""}</small></span></button>
         ${kelola ? html`<button type="button" class="bp-atur" aria-label=${"Atur " + b.judul} onClick=${() => setAtur({ ...b, judulBaru: b.judul })}><${Icon} n="dots" s=${18} /></button>` : null}
@@ -155,9 +159,17 @@ const PENGANTAR = {
 };
 const KAIT_IQRA = ["qalqalah", "mad", "mim-sukun", "nun-sukun", "waqaf", "jalalah", "alif-lam"];
 const WARNA_JILID = ["#2F8F86", "#E0913A", "#3E7CB1", "#8A5CC2", "#2E8B6E", "#C2553F"];
-const TemaBaris = ({ t, depan }) => html`<button type="button" class="bt-baris" onClick=${() => nav.go("bukuTopik", { id: t.id })}>
+const TemaBaris = ({ t, depan }) => html`<button type="button" class=${"bt-baris" + (sudah(t.id) ? " sudah" : "")} onClick=${() => nav.go("bukuTopik", { id: t.id })}>
   ${depan || (t.ar ? html`<span class="bt-ar" dir="rtl">${t.ar}</span>` : null)}<span class="bt-tx"><b>${t.judul}</b><small>${t.ket}</small></span>
-  <${Icon} n="right" s=${17} c="#9AB0A5" /></button>`;
+  ${sudah(t.id) ? html`<span class="bt-cek" title="Sudah dipelajari"><${Icon} n="check" s=${13} w=${3} /></span>` : null}<${Icon} n="right" s=${17} c="#9AB0A5" /></button>`;
+// topik di tiap tab (untuk hitungan "sudah dipelajari")
+const temaTab = tab => tab === "kait" ? KAIT_IQRA.map(id => temaById(id)).filter(Boolean) : tab === "makhraj" ? TEMA.filter(t => t.grup === "makhraj" && t.ar) : TEMA.filter(t => t.grup === tab);
+const SATUAN = { huruf: "huruf", makhraj: "makhraj", hukum: "topik", dasar: "topik", jilid: "jilid", iqra: "topik", kait: "topik" };
+function Kemajuan({ tab }) {
+  const l = temaTab(tab), n = l.filter(t => sudah(t.id)).length;
+  if (!l.length) return null;
+  return html`<div class="bt-maju"><span><b>${n}</b> dari ${l.length} ${SATUAN[tab] || "topik"} sudah dipelajari</span><i><i style=${`transform:scaleX(${n / l.length})`}></i></i></div>`;
+}
 function Lanjutkan({ menu }) {
   const a = LS.baca("mq:pdf-akhir:" + menu, null), b = a && semuaBuku().find(x => x.id === a.id);
   if (!b) return null;
@@ -176,9 +188,10 @@ function PenandaDaftar({ menu }) {
 }
 function IsiTab({ tab }) {
   const grup = g => TEMA.filter(t => t.grup === g);
-  if (tab === "huruf") return html`<div class="bt-huruf" dir="rtl">${HURUF.map(h => html`<button type="button" aria-label=${"Huruf " + h.nama} onClick=${() => nav.go("bukuTopik", { id: h.id })}><span>${h.ar}</span><small dir="ltr">${namaPendek(h.nama)}</small></button>`)}</div>`;
+  if (tab === "huruf") return html`<div class="bt-huruf" dir="rtl">${HURUF.map(h => html`<button type="button" class=${sudah(h.id) ? "sudah" : ""} style=${`--w:${WARNA_MAKHRAJ[h.makhraj]}`} aria-label=${"Huruf " + h.nama} onClick=${() => nav.go("bukuTopik", { id: h.id })}><span>${h.ar}</span><small dir="ltr">${namaPendek(h.nama)}</small>${sudah(h.id) ? html`<em><${Icon} n="check" s=${10} w=${3.4} /></em>` : null}</button>`)}</div>
+    <div class="bt-legenda">${Object.entries(MAKHRAJ).map(([k, m]) => html`<span style=${`--w:${WARNA_MAKHRAJ[k]}`}><i></i>${m[0]}</span>`)}</div>`;
   if (tab === "makhraj") return html`<div class="bt-kartu">${grup("makhraj").filter(t => t.ar).map(t => { const hs = t.id === "m-jauf" ? [{ ar: "ا" }, { ar: "و" }, { ar: "ي" }] : HURUF.filter(h => "m-" + h.makhraj === t.id);
-      return html`<button type="button" class="bt-mk2" onClick=${() => nav.go("bukuTopik", { id: t.id })}><span class="bt-mk2-ar" dir="rtl">${t.ar}</span>
+      return html`<button type="button" class=${"bt-mk2" + (sudah(t.id) ? " sudah" : "")} style=${`--w:${WARNA_MAKHRAJ[t.id.slice(2)]}`} onClick=${() => nav.go("bukuTopik", { id: t.id })}><span class="bt-mk2-ar" dir="rtl">${t.ar}</span>
         <span class="bt-tx"><b>${t.judul}</b><small>${t.ket}</small>${hs.length ? html`<span class="bt-mk2-h" dir="rtl">${hs.map(h => h.ar).join(" ")}</span>` : null}</span><${Icon} n="right" s=${17} c="#9AB0A5" /></button>`; })}
     ${grup("makhraj").filter(t => !t.ar).map(t => html`<${TemaBaris} t=${t} depan=${html`<span class="bt-ic"><${Icon} n="layers" s=${18} /></span>`} />`)}</div>`;
   if (tab === "jilid") return html`<div class="bt-kartu">${grup("jilid").map((t, i) => html`<${TemaBaris} t=${t} depan=${html`<span class="bt-no" style=${`--w:${WARNA_JILID[i]}`}>${i + 1}</span>`} />`)}</div>`;
@@ -201,18 +214,75 @@ function MenuBuku({ menu }) {
       ${hasil ? html`<p class="bt-label">${hasil.length ? `Hasil untuk "${q.trim()}"` : `Tidak ada topik "${q.trim()}". Coba kata lain, mis. "qalqalah" atau "mim".`}</p>
         ${hasil.length ? html`<div class="bt-kartu">${hasil.map(t => html`<${TemaBaris} t=${t} />`)}</div>` : null}` : html`
       <${Lanjutkan} menu=${menu} />
-      <p class="bt-label">Buku</p>
+      <p class="bt-label">Buku <small>${l.length ? "geser untuk melihat semua" : ""}</small></p>
       <${RakPdf} menu=${menu} />
       <p class="bt-label">Belajar per topik</p>
       <div class="bt-tab"><${Seg} items=${tabs} value=${tab} onChange=${setTab} /></div>
       <p class="bt-pet">${PENGANTAR[tab]}</p>
+      <${Kemajuan} tab=${tab} />
       <${IsiTab} tab=${tab} />
+      <p class="bt-label">Latihan</p>
+      <div class="bt-latih">${(LATIHAN[menu] || []).map(([mode, judul, ket, ic]) => { const r = LS.baca("mq:bt-skor:" + mode, null);
+        return html`<button type="button" onClick=${() => nav.go("bukuLatihan", { mode })}><span class="bt-latih-ic">${ic}</span><span class="bt-tx"><b>${judul}</b><small>${ket}</small>
+          ${r ? html`<small class="bt-latih-skor">Nilai terbaik ${r.best}/${r.n}</small>` : null}</span><${Icon} n="right" s=${17} c="#9AB0A5" /></button>`; })}</div>
       <${PenandaDaftar} menu=${menu} />
       <p class="bt-catat">Buku ditampilkan dari PDF aslinya. Sekali dibuka, buku tersimpan di HP dan bisa dibaca tanpa internet.</p>`}`}
     </div></div>`;
 }
 export const MenuTajwid = () => html`<${MenuBuku} menu="tajwid" />`;
 export const MenuIqra = () => html`<${MenuBuku} menu="iqra" />`;
+
+// ---------- v6.87 Latihan: Tebak makhraj & Kenali huruf (soal dari peta huruf sendiri, nilai terbaik disimpan di HP) ----------
+const LATIHAN = {
+  tajwid: [["makhraj", "Tebak makhraj", "Dari mana huruf ini keluar? 10 soal.", html`<span dir="rtl">مَخْرَج</span>`],
+    ["huruf", "Kenali huruf", "Pilih nama huruf hijaiyah yang tampil. 10 soal.", html`<span dir="rtl">أ ب ت</span>`]],
+  iqra: [["huruf", "Kenali huruf", "Latihan mengenal huruf hijaiyah — cocok untuk santri jilid 1. 10 soal.", html`<span dir="rtl">أ ب ت</span>`]],
+};
+const JUDUL_LATIH = { makhraj: "Tebak makhraj", huruf: "Kenali huruf" };
+const acak = l => { const a = l.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const MIRIP = { "h-ha": "h-haa", "h-haa": "h-ha" }; // ح & ه jangan jadi pilihan bersama (nama latinnya mirip)
+function buatSoal(mode) {
+  return acak(HURUF).slice(0, 10).map(h => {
+    if (mode === "makhraj") return { h, pilih: Object.keys(MAKHRAJ), benar: h.makhraj };
+    const lain = acak(HURUF.filter(x => x.id !== h.id && x.id !== MIRIP[h.id])).slice(0, 3);
+    return { h, pilih: acak([h, ...lain]).map(x => x.id), benar: h.id };
+  });
+}
+const namaHuruf = id => { const h = HURUF.find(x => x.id === id); return h ? namaPendek(h.nama) + (id === "h-ha" ? " (ح)" : id === "h-haa" ? " (ه)" : "") : id; };
+export function BukuLatihan({ mode }) {
+  useApp();
+  const md = mode === "makhraj" ? "makhraj" : "huruf";
+  const [soal, setSoal] = useState(() => buatSoal(md)), [i, setI] = useState(0), [jawab, setJawab] = useState(null), [skor, setSkor] = useState(0), [salah, setSalah] = useState([]);
+  const selesai = i >= soal.length, q = soal[i];
+  const ulang = () => { setSoal(buatSoal(md)); setI(0); setJawab(null); setSkor(0); setSalah([]); };
+  const pilih = v => { if (jawab) return; setJawab(v); const ok = v === q.benar;
+    try { navigator.vibrate && navigator.vibrate(ok ? 12 : [30, 40, 30]); } catch (e) { }
+    if (ok) setSkor(n => n + 1); else setSalah(l => [...l, q.h]); };
+  const lanjut = () => { const n = i + 1; setJawab(null); setI(n);
+    if (n >= soal.length) { const k = "mq:bt-skor:" + md, r = LS.baca(k, null), nilai = skor; LS.tulis(k, { best: Math.max(nilai, (r && r.best) || 0), n: soal.length, last: nilai, ts: Date.now() }); } };
+  const label = v => md === "makhraj" ? MAKHRAJ[v][0] : namaHuruf(v);
+  return html`<div class="bt bl"><${SubHeader} title=${JUDUL_LATIH[md]} sub=${selesai ? "Hasil latihan" : `Soal ${i + 1} dari ${soal.length}`} />
+    <div class="wrap">
+      ${selesai ? html`<div class="bl-hasil">
+          <div class="bl-skor"><b>${skor}</b><span>dari ${soal.length}</span></div>
+          <p class="bl-pesan">${skor === soal.length ? "MasyaAllah, semua benar!" : skor >= 8 ? "Bagus sekali. Sedikit lagi sempurna." : skor >= 5 ? "Cukup baik. Pelajari lagi huruf yang salah." : "Tidak apa-apa. Pelajari dulu hurufnya, lalu coba lagi."}</p>
+          ${salah.length ? html`<p class="bt-label">Pelajari lagi</p><div class="bt-chips">${salah.map(h => html`<button type="button" onClick=${() => nav.go("bukuTopik", { id: h.id })}><span dir="rtl">${h.ar}</span>${namaPendek(h.nama)}</button>`)}</div>` : null}
+          <button type="button" class="bt-mulai" onClick=${ulang}><${Icon} n="undo" s=${18} />Ulangi dengan soal baru</button>
+          <button type="button" class="bl-kembali" onClick=${() => nav.back()}>Kembali ke menu</button></div>`
+      : html`<div class="bl-bar"><i style=${`transform:scaleX(${(i + (jawab ? 1 : 0)) / soal.length})`}></i></div>
+        <div class="bl-tanya"><small>${md === "makhraj" ? "Huruf ini keluar dari mana?" : "Huruf apakah ini?"}</small><span dir="rtl">${q.h.ar}</span></div>
+        <div class=${"bl-pilih" + (md === "makhraj" ? " mk" : "")}>${q.pilih.map(v => { const st = !jawab ? "" : v === q.benar ? " benar" : v === jawab ? " salah" : " redup";
+          return html`<button type="button" class=${st} style=${md === "makhraj" ? `--w:${WARNA_MAKHRAJ[v]}` : ""} onClick=${() => pilih(v)}>
+            ${md === "makhraj" ? html`<span class="bl-ar" dir="rtl">${MAKHRAJ[v][1]}</span>` : null}<b>${label(v)}</b>
+            ${jawab && v === q.benar ? html`<${Icon} n="check" s=${18} w=${3} />` : jawab && v === jawab ? html`<${Icon} n="x" s=${18} w=${3} />` : null}</button>`; })}</div>
+        ${jawab ? html`<div class=${"bl-umpan " + (jawab === q.benar ? "ok" : "no")}>
+            <b>${jawab === q.benar ? "Benar" : "Belum tepat"}</b>
+            <p>${md === "makhraj" ? html`Huruf <span dir="rtl" class="bl-ar-i">${q.h.ar}</span> (${namaPendek(q.h.nama)}) keluar dari <b>${MAKHRAJ[q.h.makhraj][0]}</b> (${MAKHRAJ[q.h.makhraj][2].split(" — ")[0].toLowerCase()}).`
+              : html`Ini huruf <b>${namaHuruf(q.h.id)}</b>, keluar dari ${MAKHRAJ[q.h.makhraj][0]}.`}</p>
+            <button type="button" class="bl-pelajari" onClick=${() => nav.go("bukuTopik", { id: q.h.id })}><${Icon} n="bookopen" s=${15} />Pelajari huruf ${namaPendek(q.h.nama)}</button></div>
+          <button type="button" class="bt-mulai" onClick=${lanjut}>${i + 1 < soal.length ? "Soal berikutnya" : "Lihat hasil"}<${Icon} n="right" s=${18} /></button>` : null}`}
+    </div></div>`;
+}
 
 // ---------- layar topik: semua halaman tentang satu topik, urut cara belajarnya ----------
 export function BukuTopik({ id }) {
@@ -226,11 +296,11 @@ export function BukuTopik({ id }) {
     <div class="wrap">
       <div class="bt-hero">${t.ar ? html`<span class="bt-hero-ar" dir="rtl">${t.ar}</span>` : null}<p>${t.ket}</p>
         ${mk ? html`<button type="button" class="bt-hero-mk" onClick=${() => nav.go("bukuTopik", { id: mk.id })}><span dir="rtl">${mk.ar}</span>Makhraj ${mk.judul}<${Icon} n="right" s=${14} /></button>` : null}</div>
-      ${ada.length ? html`<button type="button" class="bt-mulai" onClick=${() => bukaRujukan(ada[0])}><${Icon} n="bookopen" s=${19} />Mulai belajar</button>` : null}
+      ${ada.length ? html`<button type="button" class="bt-mulai" onClick=${() => { tandaiTopik(t.id); bukaRujukan(ada[0]); }}><${Icon} n="bookopen" s=${19} />Mulai belajar</button>` : null}
       <p class="bt-label" hidden=${!ada.length}>${urut ? "Urutan belajar" : "Dibahas di"}</p>
       ${ada.length ? null : html`<div class="bp-kosong"><${Icon} n="book" s=${22} /><span>Buku untuk topik ini sedang disiapkan.</span></div>`}
       <div class="bt-kartu" hidden=${!ada.length}>${ada.map((r, j) => { const m = BUKU[r[0]] || {}, b = bukuKunci(r[0]), n = Math.min(r[2], (b && b.hal) || r[2]) - r[1] + 1;
-        return html`<button type="button" class=${"bt-ref" + (b ? "" : " mati")} onClick=${() => bukaRujukan(r)}>
+        return html`<button type="button" class=${"bt-ref" + (b ? "" : " mati")} onClick=${() => { tandaiTopik(t.id); bukaRujukan(r); }}>
           ${urut ? html`<span class="bt-no kecil" style=${`--w:${m.warna || "#2E8B6E"}`}>${j + 1}</span>` : null}
           <span class="bt-ref-s"><${Sampul} b=${b} /></span>
           <span class="bt-tx"><i class="bp-peran" style=${`--w:${m.warna || "#2E8B6E"}`}>${PENDEK(m.peran) || "Buku"}</i><b>${labelRef(r)}</b><small>${(b && b.judul) || m.judul || r[0]}${b ? "" : " · belum tersedia"}</small></span>
