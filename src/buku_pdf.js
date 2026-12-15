@@ -262,7 +262,10 @@ async function bukaDoc(url, kemajuan) {
 }
 const _posisi = new Map(); // halaman terakhir per layar di tumpukan (kembali dari buku lain → tetap di halaman tadi)
 
-function Halaman({ doc, kunci, n, aktif, kini, uk, malam, onTap, onZoom }) {
+// v6.85: url gambar halaman yang dirender server (tools/buku/halaman.mjs) — tanpa pdf.js, ringan untuk HP
+const urlHal = (b, n) => { if (b.gambar && b.gambar.dasar) return b.gambar.dasar + n + ".jpg"; const m = /\/v0\/b\/([^/]+)\//.exec(b.url || ""); return m && b.gambar ? `https://firebasestorage.googleapis.com/v0/b/${m[1]}/o/${encodeURIComponent(`buku/${b.id}/${n}.jpg`)}?alt=media&token=${b.gambar.tok}` : null; };
+function Halaman({ doc, buku, kunci, n, aktif, kini, uk, malam, onTap, onZoom }) {
+  const gb = buku && buku.gambar && urlHal(buku, n);
   const box = useRef(), cv = useRef(), z = useRef({ s: 1, x: 0, y: 0, W: 0, H: 0 }), [mutu, setMutu] = useState(1);
   const terap = () => { const c = cv.current; if (c) c.style.transform = `translate(${z.current.x}px,${z.current.y}px) scale(${z.current.s})`; };
   const batas = () => { const q = z.current, bw = box.current ? box.current.clientWidth : q.W, bh = box.current ? box.current.clientHeight : q.H;
@@ -270,7 +273,16 @@ function Halaman({ doc, kunci, n, aktif, kini, uk, malam, onTap, onZoom }) {
   const setZ = (s, x, y, akhir) => { const q = z.current, lama = q.s > 1.01; q.s = Math.max(1, Math.min(4, s)); q.x = x; q.y = y; if (q.s <= 1.01) { q.s = 1; q.x = 0; q.y = 0; } batas(); terap();
     const baru = q.s > 1.01; if (baru !== lama) onZoom(baru); if (akhir) setMutu(q.s > 1.3 ? Math.min(3, Math.ceil(q.s * 2) / 2) : 1); };
   // gambar halaman (hanya yang dekat layar), muat pas di kotak; resolusi naik saat diperbesar
+  // mode gambar: ukuran kotak dihitung dari ukuran halaman + bagian yang ditampilkan; gambar hanya dipasang untuk halaman dekat
+  useLayoutEffect(() => {
+    if (!gb) return; const c = cv.current, el = box.current; if (!c || !el) return;
+    const rp = rapiHalaman(kunci, n), [x0, y0, x1, y1] = rp ? rp.potong : [0, 0, 1, 1], cw = buku.gambar.w * (x1 - x0), ch = buku.gambar.h * (y1 - y0);
+    const bw = el.clientWidth - 12, bh = el.clientHeight - 12; if (bw <= 0 || bh <= 0) return;
+    const fit = Math.min(bw / cw, bh / ch), W = Math.floor(cw * fit), H = Math.floor(ch * fit);
+    c.style.width = W + "px"; c.style.height = H + "px"; z.current.W = W; z.current.H = H;
+  }, [gb, n, uk]);
   useEffect(() => {
+    if (gb) return;
     const c = cv.current, el = box.current; if (!c || !el) return; let tugas = null, batal = false;
     // v6.84 hemat memori (iPhone memuat ulang aplikasi bila memori kanvas habis): halaman yang jauh dilepas + sumber dayanya dibersihkan
     if (!aktif) { const pernah = el.classList.contains("siap"); c.width = 0; c.height = 0; el.classList.remove("siap"); if (pernah) doc.getPage(n).then(p => p.cleanup()).catch(() => { }); return; }
@@ -291,7 +303,7 @@ function Halaman({ doc, kunci, n, aktif, kini, uk, malam, onTap, onZoom }) {
     })();
     return () => { batal = true; if (tugas) try { tugas.cancel(); } catch (e) { } };
   }, [doc, n, aktif, mutu, uk]);
-  useEffect(() => () => { const c = cv.current; if (c) { c.width = 0; c.height = 0; } }, []);
+  useEffect(() => () => { const c = cv.current; if (c && c.tagName === "CANVAS") { c.width = 0; c.height = 0; } }, []);
   // halaman berganti → kembalikan ukuran normal
   useEffect(() => { if (!kini && z.current.s > 1) { setZ(1, 0, 0, true); } }, [kini]);
   // gestur: ketuk = tampil/sembunyikan alat, ketuk dua kali = perbesar, cubit = perbesar, geser saat diperbesar = menggeser halaman
@@ -315,9 +327,15 @@ function Halaman({ doc, kunci, n, aktif, kini, uk, malam, onTap, onZoom }) {
         else { s.tapT = t; s.tapXY = [e.clientX, e.clientY]; clearTimeout(s.timer); s.timer = setTimeout(onTap, 300); } }
       else if (s.gerak && z.current.s > 1) setZ(z.current.s, z.current.x, z.current.y, true); } };
   return html`<div class=${"bpv-hal" + (kini && z.current.s > 1 ? " zoom" : "")} ref=${box} data-n=${n} onPointerDown=${turun} onPointerMove=${gerak} onPointerUp=${naik} onPointerCancel=${naik}>
-    <canvas ref=${cv} class=${malam ? "malam" : ""}></canvas><span class="bpv-no">${n}</span></div>`;
+    ${gb ? html`<div ref=${cv} class=${"bpv-gb" + (malam ? " malam" : "")}>${aktif ? html`<${GambarHal} src=${gb} rp=${rapiHalaman(kunci, n)} onSiap=${() => box.current && box.current.classList.add("siap")} />` : null}</div>`
+      : html`<canvas ref=${cv} class=${malam ? "malam" : ""}></canvas>`}<span class="bpv-no">${n}</span></div>`;
 }
 
+function GambarHal({ src, rp, onSiap }) {
+  const [x0, y0, x1, y1] = rp ? rp.potong : [0, 0, 1, 1], rw = x1 - x0, rh = y1 - y0, pc = v => (v * 100).toFixed(3) + "%";
+  return html`<img src=${src} alt="" decoding="async" draggable="false" onLoad=${onSiap} style=${`width:${pc(1 / rw)};height:${pc(1 / rh)};left:${pc(-x0 / rw)};top:${pc(-y0 / rh)}`} />
+    ${rp ? rp.tutup.map(([x, y, w, h, c]) => html`<i style=${`left:${pc((x - x0) / rw)};top:${pc((y - y0) / rh)};width:${pc(w / rw)};height:${pc(h / rh)};background:${c}`}></i>`) : null}`;
+}
 export function BacaPdf({ id, hal }) {
   useApp();
   const b = semuaBuku().find(x => x.id === id), k = kunciDari(b), meta = BUKU[k] || {}, kunciPos = nav.depth + ":" + id;
@@ -326,25 +344,29 @@ export function BacaPdf({ id, hal }) {
   const [kini, setKini] = useState(awal), [zoom, setZoom] = useState(false), [polos, setPolos] = useState(false), [malam, setMalam] = useState(() => !!LS.baca("mq:pdf.malam", false));
   const [lembar, setLembar] = useState(null), [geserNo, setGeserNo] = useState(null), [uk, setUk] = useState(""), [, segar] = useState(0), pager = useRef(), raf = useRef(0);
   const [petunjuk, setPetunjuk] = useState(() => !LS.baca("mq:pdf-petunjuk", 0));
-  useEffect(() => { if (!b) return; let batal = false; setErr(null); setMuat(0);
+  const gambar = !!(b && b.gambar && urlHal(b, 1));
+  useEffect(() => { if (!b || gambar) return; let batal = false; setErr(null); setMuat(0);
     bukaDoc(b.url, p => !batal && setMuat(p)).then(d => { if (!batal) setDoc(d); }, e => { if (!batal) { console.warn("BacaPdf", e); setErr(e); } });
     return () => { batal = true; }; }, [b && b.url, coba]);
-  const n = doc ? doc.numPages : b ? b.hal || 1 : 1;
+  const siap = gambar || !!doc; // mode gambar tidak menunggu pdf.js
+  const n = gambar ? b.gambar.n || b.hal || 1 : doc ? doc.numPages : b ? b.hal || 1 : 1;
   // letakkan di halaman awal (tanpa animasi) begitu buku siap
-  useLayoutEffect(() => { const p = pager.current; if (doc && p) p.scrollLeft = (Math.min(awal, doc.numPages) - 1) * p.clientWidth; }, [doc]);
-  useEffect(() => { if (!b || !doc) return; _posisi.set(kunciPos, kini); ingatAkhir(b, kini); if (petunjuk && kini !== awal) { setPetunjuk(false); LS.tulis("mq:pdf-petunjuk", 1); } }, [kini, doc]);
+  useLayoutEffect(() => { const p = pager.current; if (siap && p) p.scrollLeft = (Math.min(awal, n) - 1) * p.clientWidth; }, [siap]);
+  // mode gambar: halaman ±2 diunduh lebih dulu (tersimpan di HP lewat service worker)
+  useEffect(() => { if (!gambar) return; for (const d of [1, 2, -1]) { const h = kini + d; if (h >= 1 && h <= n) { const im = new Image(); im.decoding = "async"; im.src = urlHal(b, h); } } }, [kini, gambar]);
+  useEffect(() => { if (!b || !siap) return; _posisi.set(kunciPos, kini); ingatAkhir(b, kini); if (petunjuk && kini !== awal) { setPetunjuk(false); LS.tulis("mq:pdf-petunjuk", 1); } }, [kini, siap]);
   useEffect(() => { const d = nav.depth; return () => { if (nav.depth < d) _posisi.delete(kunciPos); }; }, []); // ditutup (bukan ditimpa buku lain) → lupakan
   // ukuran layar berubah (putar HP, alat disembunyikan) → halaman digambar ulang pas layar, tetap di halaman yang sama
   const kiniRef = useRef(kini); kiniRef.current = kini;
   useEffect(() => { const p = pager.current; if (!p || !window.ResizeObserver) return; let t = 0;
     let akhir = p.clientWidth + "x" + p.clientHeight;
     const ro = new ResizeObserver(() => { const kk = p.clientWidth + "x" + p.clientHeight; if (kk === akhir) return; akhir = kk; p.scrollLeft = (kiniRef.current - 1) * p.clientWidth; clearTimeout(t); t = setTimeout(() => { p.scrollLeft = (kiniRef.current - 1) * p.clientWidth; setUk(akhir); }, 160); });
-    ro.observe(p); return () => { ro.disconnect(); clearTimeout(t); }; }, [doc]);
+    ro.observe(p); return () => { ro.disconnect(); clearTimeout(t); }; }, [siap]);
   const onScroll = () => { cancelAnimationFrame(raf.current); raf.current = requestAnimationFrame(() => { const p = pager.current; if (!p) return; const i = Math.min(n, Math.max(1, Math.round(p.scrollLeft / p.clientWidth) + 1)); if (i !== kini) setKini(i); }); };
   const ke = h => { const p = pager.current; if (!p) return; h = Math.max(1, Math.min(n, Math.round(h))); p.scrollTo({ left: (h - 1) * p.clientWidth, behavior: Math.abs(h - kini) > 2 ? "auto" : "smooth" }); if (Math.abs(h - kini) > 2) setKini(h); };
   useEffect(() => { const f = e => { if (lembar) return; if (e.key === "ArrowRight") ke(kini + 1); else if (e.key === "ArrowLeft") ke(kini - 1); }; addEventListener("keydown", f); return () => removeEventListener("keydown", f); }, [kini, n, lembar]);
   if (!b) return html`<div><${SubHeader} title="Buku PDF" /><div class="wrap"><${Card}><p class="small" style="margin:0">Buku ini sudah tidak tersedia.</p></${Card}></div></div>`;
-  const rujuk = doc ? rujukanHalaman(k, kini, 20).filter(r => bukuKunci(r.ref[0])).slice(0, 10) : [], tema = doc ? temaHalaman(k, kini) : [], ditanda = adaTanda(id, kini);
+  const rujuk = siap ? rujukanHalaman(k, kini, 20).filter(r => bukuKunci(r.ref[0])).slice(0, 10) : [], tema = siap ? temaHalaman(k, kini) : [], ditanda = adaTanda(id, kini);
   const utama = rujuk.find(r => (BUKU[r.ref[0]] || {}).peran === "Dalil (nazham)") || rujuk[0];
   const babKini = (meta.bab || []).filter(x => x[1] <= kini).slice(-1)[0];
   return html`<div class=${"bpv" + (polos ? " polos" : "") + (malam ? " gelap" : "")}>
@@ -353,15 +375,15 @@ export function BacaPdf({ id, hal }) {
       <button type="button" class="bpv-ib" aria-label="Daftar isi" onClick=${() => setLembar("isi")}><${Icon} n="list" s=${22} /></button>
       <button type="button" class=${"bpv-ib" + (ditanda ? " on" : "")} aria-label=${ditanda ? "Hapus penanda" : "Tandai halaman"} onClick=${() => { const a = togTanda(id, kini); segar(x => x + 1); toast(a ? `Halaman ${kini} ditandai` : "Penanda dihapus"); }}><${Icon} n=${ditanda ? "bookmark2" : "bookmark"} s=${21} /></button>
       <button type="button" class="bpv-ib" aria-label="Pilihan lain" onClick=${() => setLembar("lain")}><${Icon} n="dots" s=${22} /></button></header>
-    ${err ? html`<div class="bpv-pesan"><p>${navigator.onLine === false ? "Tidak ada internet. Buku yang pernah dibuka bisa dibaca tanpa internet." : "Buku belum bisa dibuka. Periksa internet lalu coba lagi."}</p><${Btn} full=${false} onClick=${() => setCoba(c => c + 1)}>Coba lagi</${Btn}></div>`
-      : !doc ? html`<div class="bpv-pesan"><b>Membuka buku… ${muat ? Math.round(muat * 100) + "%" : ""}</b><div class="bp-prog"><i style=${`transform:scaleX(${muat})`}></i></div><small>Sekali dibuka, buku tersimpan di HP dan bisa dibaca tanpa internet.</small></div>`
-      : html`<div class=${"bpv-pager" + (zoom ? " kunci" : "")} ref=${pager} onScroll=${onScroll}>${Array.from({ length: n }, (_, i) => html`<${Halaman} key=${i} doc=${doc} kunci=${k} n=${i + 1} aktif=${Math.abs(i + 1 - kini) <= 1} kini=${i + 1 === kini} uk=${uk} malam=${malam} onTap=${() => setPolos(p => !p)} onZoom=${setZoom} />`)}</div>`}
-    ${doc && petunjuk ? html`<div class="bpv-petunjuk" role="note"><b>Cara membaca</b>
+    ${err && !gambar ? html`<div class="bpv-pesan"><p>${navigator.onLine === false ? "Tidak ada internet. Buku yang pernah dibuka bisa dibaca tanpa internet." : "Buku belum bisa dibuka. Periksa internet lalu coba lagi."}</p><${Btn} full=${false} onClick=${() => setCoba(c => c + 1)}>Coba lagi</${Btn}></div>`
+      : !siap ? html`<div class="bpv-pesan"><b>Membuka buku… ${muat ? Math.round(muat * 100) + "%" : ""}</b><div class="bp-prog"><i style=${`transform:scaleX(${muat})`}></i></div><small>Sekali dibuka, buku tersimpan di HP dan bisa dibaca tanpa internet.</small></div>`
+      : html`<div class=${"bpv-pager" + (zoom ? " kunci" : "")} ref=${pager} onScroll=${onScroll}>${Array.from({ length: n }, (_, i) => html`<${Halaman} key=${i} doc=${doc} buku=${b} kunci=${k} n=${i + 1} aktif=${Math.abs(i + 1 - kini) <= 1} kini=${i + 1 === kini} uk=${uk} malam=${malam} onTap=${() => setPolos(p => !p)} onZoom=${setZoom} />`)}</div>`}
+    ${siap && petunjuk ? html`<div class="bpv-petunjuk" role="note"><b>Cara membaca</b>
       <p><${Icon} n="sliders" s=${16} />Geser ke kiri atau kanan untuk pindah halaman.</p>
       <p><${Icon} n="search" s=${16} />Ketuk dua kali atau cubit untuk memperbesar.</p>
       <p><${Icon} n="layers" s=${16} />Tombol di bawah membuka dalil dan pembahasan yang terkait.</p>
       <button type="button" onClick=${() => { setPetunjuk(false); LS.tulis("mq:pdf-petunjuk", 1); }}>Mengerti</button></div>` : null}
-    ${doc ? html`<footer class="bpv-bawah">
+    ${siap ? html`<footer class="bpv-bawah">
       ${utama ? html`<div class="bpv-rujuk"><button type="button" class="bpv-r1" onClick=${() => bukaRujukan(utama.ref)}><i class="bp-peran" style=${`--w:${(BUKU[utama.ref[0]] || {}).warna || "#2E8B6E"}`}>${PENDEK((BUKU[utama.ref[0]] || {}).peran)}</i><span><b>${labelRef(utama.ref)}</b><small>${(BUKU[utama.ref[0]] || {}).judul || ""} · hal. ${utama.ref[1]}</small></span><${Icon} n="right" s=${16} /></button>
         ${rujuk.length > 1 ? html`<button type="button" class="bpv-rn" onClick=${() => setLembar("terkait")}>+${rujuk.length - 1}<small>terkait</small></button>` : null}</div>` : null}
       <div class="bpv-nav"><button type="button" class="bpv-ib" aria-label="Halaman sebelumnya" disabled=${kini <= 1} onClick=${() => ke(kini - 1)}><${Icon} n="left" s=${20} /></button>
