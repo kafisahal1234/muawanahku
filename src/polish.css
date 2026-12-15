@@ -3687,17 +3687,9 @@ html[data-tema=gelap] .bk-sorot{animation-name:bkSorotGelap}
 .bp-rak{margin-top:2px}
 .bp-kepala{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .bp-tambah{display:inline-flex;align-items:center;gap:5px;border:0;background:#E3F4EC;color:#0B7A45;font:inherit;font-size:13.5px;font-weight:700;padding:7px 12px;border-radius:999px;cursor:pointer;margin-top:6px}
-.bp-daftar{display:flex;flex-direction:column;gap:8px}
-.bp-item{display:flex;align-items:stretch;background:var(--card,#fff);border-radius:16px;box-shadow:0 1px 2px rgba(16,40,28,.06),0 0 0 1px rgba(16,40,28,.06);overflow:hidden}
-.bp-buka{flex:1;min-width:0;display:flex;align-items:center;gap:12px;border:0;background:none;font:inherit;color:inherit;text-align:left;padding:10px 10px 10px 10px;cursor:pointer}
 .bp-buka:active{background:rgba(16,40,28,.04)}
-.bp-sampul{flex:none;width:56px;height:72px;border-radius:8px;background:#F1F3F1;display:flex;align-items:center;justify-content:center;overflow:hidden;color:#7C8C83;box-shadow:0 0 0 1px rgba(16,40,28,.08)}
-.bp-sampul img{width:100%;height:100%;object-fit:contain;background:#fff}
-.bp-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
-.bp-t b{font-size:15px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .bp-t small{font-size:12.5px;color:var(--mut)}
 .bp-t em{font-style:normal;color:#0B7A45;font-weight:600}
-.bp-atur{flex:none;width:44px;border:0;border-left:1px solid rgba(16,40,28,.07);background:none;color:#6B7A72;cursor:pointer}
 .bp-kosong{display:flex;gap:10px;align-items:flex-start;background:var(--card,#fff);border:1px dashed #C9D6CE;border-radius:16px;padding:14px;font-size:14px;line-height:1.5;color:var(--mut)}
 .bp-kosong svg{flex:none;margin-top:1px}
 .bp-baru{display:flex;flex-direction:column;gap:10px}
@@ -3719,10 +3711,21 @@ html[data-tema=gelap] .bk-sorot{animation-name:bkSorotGelap}
 .bp-bar button:disabled{opacity:.35}
 .bp-bar .bp-nomor{font-weight:700;font-size:14.5px;padding:0 10px;font-variant-numeric:tabular-nums}
 html[data-tema=gelap] .bp-baca{background:#121714}
-html[data-tema=gelap] .bp-item{background:#1B2420;box-shadow:0 0 0 1px rgba(255,255,255,.06)}
-html[data-tema=gelap] .bp-atur{border-left-color:rgba(255,255,255,.07);color:#A9B8B0}
 html[data-tema=gelap] .bp-tambah{background:#1E3A2C;color:#8FE0B5}
 html[data-tema=gelap] .bp-t em{color:#8FE0B5}
 html[data-tema=gelap] .bp-kosong{background:#1B2420;border-color:#35453D}
 html[data-tema=gelap] .bp-sampul,html[data-tema=gelap] .bp-pratinjau{background:#26302B}
 html[data-tema=gelap] .bp-prog{background:#2A3530}
+.bp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (min-width:600px){.bp-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:1024px){.bp-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.bp-kartu{position:relative;background:var(--card,#fff);border-radius:16px;box-shadow:0 1px 2px rgba(16,40,28,.06),0 0 0 1px rgba(16,40,28,.06);overflow:hidden}
+.bp-buka{width:100%;display:flex;flex-direction:column;border:0;background:none;font:inherit;color:inherit;text-align:left;padding:0;cursor:pointer}
+.bp-buka:active .bp-sampul img{transform:scale(.96)}
+.bp-sampul{position:relative;display:flex;align-items:center;justify-content:center;aspect-ratio:4 / 3;min-height:0;overflow:hidden;background:#EEF2EF;color:#7C8C83}
+.bp-sampul img{position:absolute;left:10px;top:10px;width:calc(100% - 20px);height:calc(100% - 20px);object-fit:contain;filter:drop-shadow(0 2px 4px rgba(0,0,0,.2));transition:transform .15s}
+.bp-t{display:flex;flex-direction:column;gap:3px;padding:9px 11px 11px}
+.bp-t b{font-size:14px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.6em}
+.bp-atur{position:absolute;top:6px;right:6px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(255,255,255,.9);color:#43534B;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(0,0,0,.15);cursor:pointer}
+html[data-tema=gelap] .bp-kartu{background:#1B2420;box-shadow:0 0 0 1px rgba(255,255,255,.06)}
+html[data-tema=gelap] .bp-atur{background:rgba(27,36,32,.92);color:#C9D6CF}

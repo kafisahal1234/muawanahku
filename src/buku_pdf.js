@@ -86,12 +86,11 @@ export function RakPdf({ menu }) {
   const buang = async b => { if (await simpanDaftar(semuaBuku().filter(x => x.id !== b.id))) { hapusBerkas(b.url); hapusBerkas(b.sampul); setHapus(null); setAtur(null); toast("Buku dihapus"); } };
   return html`<section class="bp-rak">
     <div class="bp-kepala"><p class="tj-label">Buku PDF</p>${kelola ? html`<button type="button" class="bp-tambah" onClick=${() => inp.current && inp.current.click()}><${Icon} n="plus" s=${16} w=${2.6} />Tambah PDF</button>` : null}</div>
-    ${l.length ? html`<div class="bp-daftar">${l.map((b, i) => html`<div class="bp-item" key=${b.id}>
+    ${l.length ? html`<div class="bp-grid">${l.map((b, i) => html`<div class="bp-kartu" key=${b.id}>
         <button type="button" class="bp-buka" onClick=${() => nav.go("bacaPdf", { id: b.id })}>
-          <span class="bp-sampul">${b.sampul ? html`<img src=${b.sampul} alt="" loading="lazy" decoding="async" />` : html`<${Icon} n="book" s=${22} />`}</span>
-          <span class="bp-t"><b>${b.judul}</b><small>${b.hal ? b.hal + " halaman · " : ""}${mb(b.b || 0)}${tersimpan.get(b.url) ? html` · <em>Tersimpan di HP</em>` : ""}</small></span>
-          <${Icon} n="right" s=${18} c="#9AB0A5" /></button>
-        ${kelola ? html`<button type="button" class="bp-atur" aria-label=${"Atur " + b.judul} onClick=${() => setAtur({ ...b, i, n: l.length, judulBaru: b.judul })}><${Icon} n="dots" s=${20} /></button>` : null}
+          <span class="bp-sampul">${b.sampul ? html`<img src=${b.sampul} alt="" loading="lazy" decoding="async" />` : html`<${Icon} n="book" s=${26} />`}</span>
+          <span class="bp-t"><b>${b.judul}</b><small>${b.hal ? b.hal + " hal · " : ""}${mb(b.b || 0)}${tersimpan.get(b.url) ? html` · <em>di HP</em>` : ""}</small></span></button>
+        ${kelola ? html`<button type="button" class="bp-atur" aria-label=${"Atur " + b.judul} onClick=${() => setAtur({ ...b, i, n: l.length, judulBaru: b.judul })}><${Icon} n="dots" s=${18} /></button>` : null}
       </div>`)}</div>`
       : html`<div class="bp-kosong"><${Icon} n="book" s=${22} /><span>Belum ada PDF. Ketuk <b>Tambah PDF</b> untuk mengunggah buku apa adanya — hanya akun pondok yang bisa membukanya.</span></div>`}
     <input ref=${inp} type="file" accept="application/pdf,.pdf" hidden onChange=${pilihBerkas} />
