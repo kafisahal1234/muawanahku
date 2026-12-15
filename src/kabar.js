@@ -382,10 +382,10 @@ export function StoryLihat({ oleh }) {
   const daftar = grupStory(), gi = daftar.findIndex(x => x.oleh === oleh), grup = daftar[gi];
   const [i, setI] = useState(() => { const l = grup ? grup.l : []; const k = l.findIndex(x => !sudahLihat(x.id)); return k < 0 ? 0 : k; });
   const [jeda, setJeda] = useState(false), [penonton, setPenonton] = useState(false), [hapus, setHapus] = useState(false), [soro, setSoro] = useState(null), tekan = useRef(0), keluar = useRef(false), geser = useRef({ pindah: false }), akar = useRef(null);
-  const [vdur, setVdur] = useState(5), [bisu, setBisu] = useState(false), vidRef = useRef(null);
+  const [vdur, setVdur] = useState(5), [bisu, setBisu] = useState(false), [vmuat, setVmuat] = useState(true), vidRef = useRef(null);
   const x = grup && grup.l[Math.min(i, grup.l.length - 1)], saya = pelaku(), milik = x && x.oleh === saya;
   useEffect(() => { document.body.classList.add("sv-buka"); return () => document.body.classList.remove("sv-buka"); }, []);
-  useEffect(() => { setVdur(5); setBisu(false); }, [x && x.id]);
+  useEffect(() => { setVdur(5); setBisu(false); setVmuat(true); }, [x && x.id]);
   useEffect(() => { if (x && !milik && !sudahLihat(x.id)) { const ts = Date.now(); put("storyLihat", x.id + "__" + saya, { story: x.id, oleh: saya, ts, suka: false, ...(L.blazeAktif() ? { hapusPada: ts + 2 * 864e5 } : {}) }); } }, [x && x.id]);
   if (!grup || !x) { if (!keluar.current) { keluar.current = true; setTimeout(() => nav.back(), 0); } return null; }
   const p = infoPelaku(x.oleh), lihat = all("storyLihat").filter(v => v.story === x.id), lk = get("storyLihat", x.id + "__" + saya);
@@ -414,8 +414,9 @@ export function StoryLihat({ oleh }) {
   }, [henti, x && x.id, bisu]);
   return html`<div class="sv" ref=${akar}>
     ${x.tipe === "video"
-      ? html`<video ref=${vidRef} class="sv-foto" src=${x.foto} playsInline onEnded=${maju} onLoadedMetadata=${e => setVdur(Math.min(MAKS_DETIK_STORY, Math.max(1, e.target.duration || 5)))}></video>`
+      ? html`<video ref=${vidRef} class="sv-foto" src=${x.foto} playsInline onEnded=${maju} onLoadedMetadata=${e => setVdur(Math.min(MAKS_DETIK_STORY, Math.max(1, e.target.duration || 5)))} onPlaying=${() => setVmuat(false)} onWaiting=${() => setVmuat(true)} onCanPlay=${() => setVmuat(false)}></video>`
       : html`<img class="sv-foto" src=${x.foto} alt=${x.teks || "Story " + p.nama} />`}
+    ${x.tipe === "video" && vmuat ? html`<div class="sv-muat"><i class="sv-spin"></i></div>` : null}
     <div class="sv-gelap"></div>
     <div class="sv-bar">${grup.l.map((s, k) => html`<i key=${s.id + k}>${k < i ? html`<b class="penuh"></b>` : k === i ? html`<b key=${x.id} class=${"jalan" + (henti ? " jeda" : "")} style=${x.tipe === "video" ? `animation-duration:${vdur}s` : ""} onAnimationEnd=${x.tipe === "video" ? undefined : maju}></b>` : null}</i>`)}</div>
     <header class="sv-h"><${FotoAv} src=${p.foto} nama=${p.nama} size=${36} /><b>${p.nama}<small>${waktuRelatif(x.ts)}${x.untuk === "staf" ? " · hanya ustadz" : ""}</small></b>

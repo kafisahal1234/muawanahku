@@ -1256,6 +1256,10 @@ html[data-tema=gelap] .sb-ring.lihat{background:#3C4A42}html[data-tema=gelap] .s
 /* Story viewer (layar penuh) */
 .sv{position:fixed;inset:0;z-index:80;background:#000;color:#fff;display:flex;flex-direction:column;overflow:hidden;touch-action:manipulation;user-select:none}
 .sv-foto{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.sv-muat{position:absolute;inset:0;z-index:1;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.sv-spin{width:34px;height:34px;border-radius:50%;border:3px solid rgba(255,255,255,.25);border-top-color:#fff;animation:svMuat .8s linear infinite}
+@keyframes svMuat{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.sv-spin{animation-duration:2s}}
 .sv-gelap{position:absolute;inset:0;background:linear-gradient(#000a,transparent 22%,transparent 70%,#000b);pointer-events:none}
 .sv-bar{position:relative;z-index:3;display:flex;gap:4px;padding:calc(env(safe-area-inset-top) + 10px) 10px 0}
 .sv-bar i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.35);overflow:hidden}
