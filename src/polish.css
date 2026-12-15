@@ -3666,3 +3666,19 @@ html.gk-on .bk-kertas{animation:none}
 .bk-toc-bab:first-child{margin-top:4px}
 .bk-toc-item{width:100%;text-align:left;padding:10px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line);margin-bottom:6px;font-size:14px;color:var(--ink)}
 .bk-toc-item.on{background:var(--s);border-color:var(--s);color:#fff;font-weight:700}
+
+/* v6.79 Tajwid & Buku Iqra: menu topik di depan + rujukan silang antarhalaman (keputusan pengguna 15
+   Des 2026, "bukan itu maksud saya" — bukan satu buku tanpa menu, tapi menu topik di depan + halaman
+   yang saling terhubung, mis. huruf → sifatnya → bait Nazham yang membahasnya, dengan tombol Kembali
+   untuk pulang). Tombol "Kembali" (riwayat lompatan) dibedakan warnanya dari tombol Daftar Isi agar
+   tidak tertukar. Kartu huruf & chip kelompok yang tadinya hanya teks kini tombol (bisa diketuk). */
+.bk-balik-btn{background:var(--a,#C0392B)}
+.bk-rujuk{display:inline-flex;align-items:center;gap:4px;margin-top:8px;padding:7px 12px;border-radius:999px;background:var(--s);color:#fff;font-size:12.5px;font-weight:700;border:0}
+.bk-rujuk:active{opacity:.85}
+.bk-sorot{animation:bkSorot 1.6s ease}
+@keyframes bkSorot{0%,100%{background:transparent}20%,60%{background:#FBF3E2}}
+html[data-tema=gelap] .bk-sorot{animation-name:bkSorotGelap}
+@keyframes bkSorotGelap{0%,100%{background:transparent}20%,60%{background:#332A14}}
+.tj-chip{font:inherit;cursor:pointer}
+.tj-chip:active{transform:scale(.96)}
+.tj-link-inline{font:inherit;color:var(--s);font-weight:700;text-decoration:underline;padding:0}
