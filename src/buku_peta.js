@@ -14,34 +14,61 @@ export const BUKU = {
   },
   tilawah: {
     menu: "tajwid", urut: 2, judul: "Dasar-Dasar Tilawah Shahihah", peran: "Slide & latihan lafal", warna: "#6B4A2E",
-    ket: "Qiraah dan riwayat, huruf hijaiyah, lalu tiap makhraj dengan gambar dan latihan melafalkan.",
+    ket: "Qiraah dan riwayat, huruf hijaiyah, lalu tiap makhraj dengan gambar dan latihan melafalkan.", sumber: "Markaz Qur'an Ibnu Al-Jazary",
+    ukuran: [720, 540], rapi: [{ kecuali: [1, 15], potong: [0, 0, 720, 466] }], // pita coklat bawah (logo lembaga, nama ilustrator)
     bab: [["Qiraah, riwayah, thariq & wajh", 2], ["Asas tilawah yang benar", 22], ["Huruf hijaiyah & abjadiyah", 25], ["Makharijul huruf: pengantar", 30], ["Huruf far'iyyah", 35],
       ["Pembagian makhraj", 40], ["Al-Jauf & harakat", 44], ["Al-Halq", 59], ["Al-Lisan", 72], ["Asy-Syafatan", 108], ["Al-Khaisyum (ghunnah)", 114]],
   },
   karakteristik: {
     menu: "tajwid", urut: 3, judul: "Karakteristik Huruf Hijaiyah", peran: "Kartu huruf", warna: "#2E8B6E",
-    ket: "Satu halaman per huruf: makhraj, cara mengucapkan, sifat, dan kesalahan yang sering terjadi.",
+    ket: "Satu halaman per huruf: makhraj, cara mengucapkan, sifat, dan kesalahan yang sering terjadi.", sumber: "Ma'had Tahfizh Mush'ab bin 'Umair",
+    ukuran: [595, 842], rapi: [{ potong: [40, 40, 555, 523.5] }], // kartu saja: kaki berisi alamat & nomor lembaga + ruang putih kosong dibuang
     bab: null, // diisi dari daftar HURUF di bawah
   },
   jazariyah: {
     menu: "tajwid", urut: 4, judul: "Muqaddimah Al-Jazariyah", peran: "Dalil (nazham)", warna: "#A66A1E",
-    ket: "Nazham Imam Ibnul Jazari beserta terjemah — rujukan dalil makhraj, sifat, dan hukum bacaan.",
+    ket: "Nazham Imam Ibnul Jazari beserta terjemah — rujukan dalil makhraj, sifat, dan hukum bacaan.", sumber: "Nazham Imam Ibnul Jazari (w. 833 H)",
     bab: [["Muqaddimah (bait 1–8)", 2], ["Bab makhraj huruf (bait 9–19)", 3], ["Bab sifat huruf (bait 20–26)", 4], ["Bab tajwid (bait 27–33)", 6], ["Tafkhim & tarqiq (bait 34–40)", 7],
       ["Huruf Ra' & Lam (bait 41–44)", 8], ["Huruf isti'la & lainnya (bait 45–51)", 9], ["Dhad & Zha (bait 52–60)", 10], ["Nun & mim bertasydid, mim sukun (bait 61–64)", 11],
       ["Tanwin, nun sukun & mad (bait 65–70)", 12], ["Waqaf & ibtida' (bait 71–76)", 13], ["Maqthu' & maushul (bait 77–88)", 14], ["Huruf Ta' (bait 89–99)", 16], ["Hamzah washal & penutup (bait 100–109)", 18]],
   },
   "iqro-tahapan": {
     menu: "iqra", urut: 1, judul: "Tahapan Pembelajaran Metode Iqro'", peran: "Langkah mengajar", warna: "#2F8F86",
-    ket: "12 langkah mengajar Iqro' di kelas dan contoh rencana mengajar jilid 4 (qalqalah).",
+    ket: "12 langkah mengajar Iqro' di kelas dan contoh rencana mengajar jilid 4 (qalqalah).", sumber: "LPQ Al-Bir Boneoge",
+    ukuran: [1440, 810], rapi: [{ hal: [2, 5], tutup: [[15, 17, 172, 81, "#fff"]] }, { hal: [2, 2], tutup: [[1170, 0, 256, 17, "#BFDDD2"], [1170, 17, 256, 27, "#fff"]] }], // logo & nama lembaga di kop
     bab: [["12 tahapan mengajar", 2], ["Contoh: jilid 4 materi qalqalah", 4], ["Tanya jawab", 6]],
   },
   "iqro-konsep": {
     menu: "iqra", urut: 2, judul: "Penanaman Konsep Metode Iqro'", peran: "Materi tiap jilid", warna: "#3E7CB1",
-    ket: "Materi dan cara menanamkan konsep tiap jilid (1–6) dengan contoh halaman, plus pembagian hafalan surat pendek.",
+    ket: "Materi dan cara menanamkan konsep tiap jilid (1–6) dengan contoh halaman, plus pembagian hafalan surat pendek.", sumber: "LPQ Al-Bir Boneoge",
+    ukuran: [768, 576], rapi: [{ hal: [2, 48], tutup: [[10, 11, 96, 53, "#fff"]] }], // logo & nama lembaga di kop
     bab: [["Jilid 1: fathah", 2], ["Jilid 2: mad thabi'i", 5], ["Jilid 3: kasrah, dhammah & mad", 8], ["Jilid 4: tanwin, lin, qalqalah, sukun", 16],
       ["Jilid 5: waqaf, gunnah, lafadz Allah, mad", 22], ["Jilid 6: gunnah, iqlab, ikhfa', muqaththa'ah", 38], ["Hafalan surat pendek per jilid", 47]],
   },
 };
+// v6.83 Tampilan dirapikan (keputusan pengguna 15 Des 2026: "rapihkan identitas selain kitab Jazariyah, nama atau alamat agar tidak
+// memenuhi pdf"): saat DIBACA di aplikasi, kop/kaki berisi nama, alamat, nomor lembaga penyusun dipotong (`potong` = bagian halaman
+// yang ditampilkan) atau ditutup warna latar (`tutup`). Berkas asli TIDAK diubah, halaman sampul tetap utuh, dan nama penyusun tetap
+// disebut di "Tentang buku ini" (`sumber`) — bukan diakui sebagai karya pondok. Satuan = poin PDF menurut `ukuran` halaman buku.
+export function rapiHalaman(kunci, hal) {
+  const b = BUKU[kunci]; if (!b || !b.rapi || !b.ukuran) return null;
+  const [W, H] = b.ukuran; let potong = null; const tutup = [];
+  for (const r of b.rapi) {
+    if (r.hal && (hal < r.hal[0] || hal > r.hal[1])) continue;
+    if (r.kecuali && r.kecuali.includes(hal)) continue;
+    if (r.potong) potong = [r.potong[0] / W, r.potong[1] / H, r.potong[2] / W, r.potong[3] / H];
+    for (const [x, y, w, h, c] of r.tutup || []) tutup.push([x / W, y / H, w / W, h / H, c]);
+  }
+  return potong || tutup.length ? { potong: potong || [0, 0, 1, 1], tutup } : null;
+}
+// nama singkat peran untuk label kecil
+export const PERAN_PENDEK = { "Penjelasan bergambar": "Penjelasan", "Slide & latihan lafal": "Latihan lafal", "Kartu huruf": "Kartu huruf",
+  "Dalil (nazham)": "Dalil", "Langkah mengajar": "Cara mengajar", "Materi tiap jilid": "Materi jilid", "Buku Iqro'": "Buku Iqro'" };
+// v6.83 Buku Iqro' jilid 1–6 (pegangan santri) — BELUM ada berkasnya; cukup ditambahkan Admin lewat "Tambah PDF" dengan judul
+// "Iqro Jilid 1" … "Iqro Jilid 6" (dikenali `kunciIqro`), lalu otomatis tersambung ke materi tiap jilid di Penanaman Konsep.
+for (let n = 1; n <= 6; n++) BUKU["iqro-" + n] = { menu: "iqra", urut: n / 10, judul: "Buku Iqro' Jilid " + n, peran: "Buku Iqro'", warna: "#0E7C66",
+  ket: "Halaman latihan membaca jilid " + n + ".", sumber: "KH. As'ad Humam (metode Iqro')" };
+export const kunciIqro = judul => { const m = /iqr[oa]'?\s*(?:jilid|jld\.?)?\s*([1-6])(?!\d)/i.exec(judul || ""); return m ? "iqro-" + m[1] : null; };
 // cadangan bila entri lama belum punya `kunci`
 export const KUNCI_JUDUL = {
   "Pengantar Ilmu Tajwid & Makharijul Huruf": "tajwid-dasar", "Dasar-Dasar Tilawah Shahihah": "tilawah", "Karakteristik Huruf Hijaiyah": "karakteristik",
@@ -85,10 +112,10 @@ export const HURUF = HURUF_DATA.map(([id, ar, nama, k, h, t, j, mk]) => ({ id: "
 BUKU.karakteristik.bab = [...HURUF_DATA.filter(x => x[3]).sort((a, b) => a[3] - b[3]).map(x => [`${x[2]} ${x[1]}`, x[3]]), ["Hubungan alif & lam alif", 29]];
 
 const MAKHRAJ = {
-  jauf: ["Al-Jauf", "الجوف", "Rongga mulut & tenggorokan — tempat keluar 3 huruf mad (ا و ي)."],
-  halq: ["Al-Halq", "الحلق", "Tenggorokan — 6 huruf: ء ه ع ح غ خ."],
+  jauf: ["Al-Jauf", "الجوف", "Rongga mulut & tenggorokan — tempat keluar 3 huruf mad."],
+  halq: ["Al-Halq", "الحلق", "Tenggorokan — 6 huruf, dari pangkal sampai ujung tenggorokan."],
   lisan: ["Al-Lisan", "اللسان", "Lidah — 18 huruf, dari pangkal sampai ujung lidah."],
-  syafatain: ["Asy-Syafatain", "الشفتان", "Dua bibir — 4 huruf: ف و ب م."],
+  syafatain: ["Asy-Syafatain", "الشفتان", "Dua bibir — 4 huruf."],
   khaisyum: ["Al-Khaisyum", "الخيشوم", "Pangkal hidung — tempat keluar dengung (ghunnah)."],
 };
 
@@ -153,12 +180,12 @@ export const TEMA = [
     ref: [["iqro-tahapan", 2, 3]] },
   { id: "contoh-mengajar", grup: "iqra", judul: "Contoh rencana mengajar", ket: "Penanaman, pemahaman, keterampilan, evaluasi, dan penutup — contoh jilid 4 qalqalah.",
     ref: [["iqro-tahapan", 4, 5], ["iqro-konsep", 19, 19, "Jilid 4: praktek qalqalah"], ["jazariyah", 5, 5, "Dalil qalqalah: bait 24"]], ke: ["qalqalah"] },
-  { id: "j1", grup: "jilid", judul: "Jilid 1", ket: "Mengenal huruf berharakat fathah — dibaca langsung tanpa dieja.", ref: [["iqro-konsep", 2, 4], ["iqro-konsep", 47, 47, "Hafalan surat jilid 1–3"]], ke: ["harakat", "huruf-arab"] },
-  { id: "j2", grup: "jilid", judul: "Jilid 2", ket: "Mad thabi'i: fathah diikuti alif dibaca panjang satu ayunan.", ref: [["iqro-konsep", 5, 7], ["iqro-konsep", 47, 47, "Hafalan surat jilid 1–3"]], ke: ["mad"] },
-  { id: "j3", grup: "jilid", judul: "Jilid 3", ket: "Kasrah, dhammah, dan bacaan panjangnya (fathah/kasrah/dhammah berdiri).", ref: [["iqro-konsep", 8, 15], ["iqro-konsep", 47, 47, "Hafalan surat jilid 1–3"]], ke: ["mad", "harakat"] },
-  { id: "j4", grup: "jilid", judul: "Jilid 4", ket: "Tanwin, huruf lin, tawassuth, qalqalah, dan huruf sukun.", ref: [["iqro-konsep", 16, 21], ["iqro-konsep", 48, 48, "Hafalan surat jilid 4–6"]], ke: ["qalqalah", "contoh-mengajar"] },
-  { id: "j5", grup: "jilid", judul: "Jilid 5", ket: "Waqaf, gunnah, lam ta'rif, tasydid, lafadz Allah, idgham, dan mad.", ref: [["iqro-konsep", 22, 37], ["iqro-konsep", 48, 48, "Hafalan surat jilid 4–6"]], ke: ["waqaf", "mim-sukun", "jalalah", "alif-lam"] },
-  { id: "j6", grup: "jilid", judul: "Jilid 6", ket: "Gunnah, iqlab, ikhfa', dua sukun, dan huruf muqaththa'ah.", ref: [["iqro-konsep", 38, 46], ["iqro-konsep", 48, 48, "Hafalan surat jilid 4–6"]], ke: ["nun-sukun", "mad", "qalqalah"] },
+  { id: "j1", grup: "jilid", judul: "Jilid 1", ket: "Mengenal huruf berharakat fathah — dibaca langsung tanpa dieja.", ref: [["iqro-konsep", 2, 4], ["iqro-1", 1, 9999, "Buku Iqro' Jilid 1"], ["iqro-konsep", 47, 47, "Hafalan surat jilid 1–3"]], ke: ["harakat", "huruf-arab"] },
+  { id: "j2", grup: "jilid", judul: "Jilid 2", ket: "Mad thabi'i: fathah diikuti alif dibaca panjang satu ayunan.", ref: [["iqro-konsep", 5, 7], ["iqro-2", 1, 9999, "Buku Iqro' Jilid 2"], ["iqro-konsep", 47, 47, "Hafalan surat jilid 1–3"]], ke: ["mad"] },
+  { id: "j3", grup: "jilid", judul: "Jilid 3", ket: "Kasrah, dhammah, dan bacaan panjangnya (fathah/kasrah/dhammah berdiri).", ref: [["iqro-konsep", 8, 15], ["iqro-3", 1, 9999, "Buku Iqro' Jilid 3"], ["iqro-konsep", 47, 47, "Hafalan surat jilid 1–3"]], ke: ["mad", "harakat"] },
+  { id: "j4", grup: "jilid", judul: "Jilid 4", ket: "Tanwin, huruf lin, tawassuth, qalqalah, dan huruf sukun.", ref: [["iqro-konsep", 16, 21], ["iqro-4", 1, 9999, "Buku Iqro' Jilid 4"], ["iqro-konsep", 48, 48, "Hafalan surat jilid 4–6"]], ke: ["qalqalah", "contoh-mengajar"] },
+  { id: "j5", grup: "jilid", judul: "Jilid 5", ket: "Waqaf, gunnah, lam ta'rif, tasydid, lafadz Allah, idgham, dan mad.", ref: [["iqro-konsep", 22, 37], ["iqro-5", 1, 9999, "Buku Iqro' Jilid 5"], ["iqro-konsep", 48, 48, "Hafalan surat jilid 4–6"]], ke: ["waqaf", "mim-sukun", "jalalah", "alif-lam"] },
+  { id: "j6", grup: "jilid", judul: "Jilid 6", ket: "Gunnah, iqlab, ikhfa', dua sukun, dan huruf muqaththa'ah.", ref: [["iqro-konsep", 38, 46], ["iqro-6", 1, 9999, "Buku Iqro' Jilid 6"], ["iqro-konsep", 48, 48, "Hafalan surat jilid 4–6"]], ke: ["nun-sukun", "mad", "qalqalah"] },
   { id: "hafalan", grup: "iqra", judul: "Hafalan surat pendek", ket: "Pembagian hafalan surat pendek untuk tiap jilid.", ref: [["iqro-konsep", 47, 48]] },
 ];
 export const temaById = id => TEMA.find(t => t.id === id);

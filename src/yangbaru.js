@@ -9,6 +9,11 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v6.83", tgl: "15 Desember 2026", penting: true,
+    staf: ["Tajwid & Buku Iqra lebih mudah dipakai: kotak cari, tab topik (Huruf · Makhraj · Hukum · Dasar), dan tiap topik berisi urutan belajar + tombol Mulai belajar.",
+      "Halaman buku lebih rapi: kop/kaki berisi nama & alamat lembaga penyusun disembunyikan saat dibaca (selain Muqaddimah Al-Jazariyah).",
+      "Siap untuk buku Iqro' jilid 1–6: tambahkan PDF dengan judul \"Iqro Jilid 1\" dst., otomatis tersambung ke materi tiap jilid."],
+    wali: ["Menu Tajwid & Buku Iqra lebih mudah dipakai: ada kotak cari, topik per huruf, dan halaman buku lebih rapi."] },
   { v: "v6.82", tgl: "15 Desember 2026", penting: true,
     staf: ["Menu Tajwid & Buku Iqra kini berisi buku PDF asli yang saling terhubung: dari kartu huruf langsung ke dalilnya di Muqaddimah Al-Jazariyah, penjelasan bergambar, dan latihan lafal.",
       "Belajar per topik: ketuk makhraj, huruf hijaiyah, hukum bacaan, atau jilid Iqro' — semua halaman yang membahasnya dari tiap buku tampil sekaligus.",
