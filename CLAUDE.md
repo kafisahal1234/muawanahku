@@ -416,3 +416,5 @@ Preact + htm, dibundel esbuild; CSS = `theme.css + skin.css + dark.css + dark_ma
 
 **v6.92 Perbaikan video Story** (16 Des 2026): video Story v6.91 gagal tersimpan ("Gagal menyimpan ke server") karena `firestore.rules` `mk_story` belum mengizinkan field baru `tipe` (`hasOnly` menolaknya) — lupa diperbarui saat v6.91 dibuat. Ditambahkan `'tipe'` ke daftar field yang diizinkan + validasi `tipe == 'video'` bila ada. **Publish firestore.rules** (ini TIDAK ter-deploy otomatis, beda dari `storage.rules`).
 
+**v6.93 Video Story: tanda sedang memuat** (16 Des 2026, laporan pengguna: video sempat tampil layar hitam sebelum jalan): itu wajar (durasi unduh dari Storage, bukan rusak) — ditambahkan putaran kecil (`.sv-muat`/`.sv-spin` di `polish.css`) di atas layar hitam selama video belum siap diputar (`onWaiting`/`onPlaying`/`onCanPlay` di `StoryLihat`, `src/kabar.js`). Laporan "layar berkedip saat buka story" juga disampaikan pengguna tapi ternyata **terjadi juga di story foto lama** (bukan dari fitur video) — sudah dicoba direkam & ditelusuri di lingkungan percobaan tapi belum berhasil direproduksi; kemungkinan spesifik ke HP/koneksi tertentu, belum ada perbaikan.
+
