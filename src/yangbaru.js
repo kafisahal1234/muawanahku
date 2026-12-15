@@ -9,6 +9,13 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v6.88", tgl: "15 Desember 2026", penting: true,
+    staf: ["Tajwid kini seperti aplikasi sendiri: menu Jalur · Belajar · Main · Buku · Saya.",
+      "Jalur belajar 15 bab sesuai urutan Muqaddimah Al-Jazariyah — dari makhraj, sifat huruf, sampai semua hukum bacaan (izhar, idgham, iqlab, ikhfa', mad, qalqalah, waqaf, dst.). Boleh dibuka urut atau langsung bab mana saja.",
+      "Tiap materi: animasi, contoh ayat asli dari mushaf + suara qari, dalil bait Jazariyah, dan uji bab.",
+      "6 permainan (Kilat Makhraj, Tebak Hukum Bacaan, Pasangkan Huruf, dll.), poin, level, dan lencana.",
+      "Admin/pimpinan bisa menambah video pengucapan YouTube di tiap materi."],
+    wali: ["Menu Tajwid jadi lebih seru untuk belajar bersama ananda: jalur belajar bertahap, contoh ayat + suara qari, permainan, dan lencana."] },
   { v: "v6.87", tgl: "15 Desember 2026", penting: true,
     staf: ["Tajwid & Buku Iqra: menu Latihan baru — Tebak makhraj dan Kenali huruf (10 soal, nilai terbaik tersimpan).",
       "Huruf hijaiyah diberi warna sesuai tempat keluarnya (makhraj), dan topik yang sudah dipelajari diberi centang.",
