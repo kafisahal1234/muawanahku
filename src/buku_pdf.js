@@ -249,15 +249,15 @@ async function unduh(url, kemajuan) {
   if (!r.body || !r.body.getReader || !n) return new Uint8Array(await r.arrayBuffer());
   const rd = r.body.getReader(), bag = []; let t = 0;
   for (;;) { const { done, value } = await rd.read(); if (done) break; bag.push(value); t += value.length; kemajuan(Math.min(1, t / n)); }
-  const out = new Uint8Array(t); let o = 0; for (const x of bag) { out.set(x, o); o += x.length; }
+  const out = new Uint8Array(t); let o = 0; for (let i = 0; i < bag.length; i++) { out.set(bag[i], o); o += bag[i].length; bag[i] = null; }
   return out;
 }
-const _docs = new Map(); // url → {doc, tugas} — buku yang baru dibuka tetap siap saat pindah antarbuku (maks. 3)
+const _docs = new Map(); // url → {doc, tugas} — buku yang baru dibuka tetap siap saat pindah antarbuku (maks. 2, hemat memori HP)
 async function bukaDoc(url, kemajuan) {
   const ada = _docs.get(url); if (ada) { _docs.delete(url); _docs.set(url, ada); return ada.doc; }
   const data = await unduh(url, kemajuan), pdfjs = await muatPDF(), tugas = pdfjs.getDocument({ data }), doc = await tugas.promise;
   _docs.set(url, { doc, tugas });
-  while (_docs.size > 3) { const [k, v] = _docs.entries().next().value; _docs.delete(k); try { v.tugas.destroy(); } catch (e) { } }
+  while (_docs.size > 2) { const [k, v] = _docs.entries().next().value; _docs.delete(k); try { v.tugas.destroy(); } catch (e) { } }
   return doc;
 }
 const _posisi = new Map(); // halaman terakhir per layar di tumpukan (kembali dari buku lain → tetap di halaman tadi)
@@ -272,24 +272,26 @@ function Halaman({ doc, kunci, n, aktif, kini, uk, malam, onTap, onZoom }) {
   // gambar halaman (hanya yang dekat layar), muat pas di kotak; resolusi naik saat diperbesar
   useEffect(() => {
     const c = cv.current, el = box.current; if (!c || !el) return; let tugas = null, batal = false;
-    if (!aktif) { c.width = 0; c.height = 0; el.classList.remove("siap"); return; }
+    // v6.84 hemat memori (iPhone memuat ulang aplikasi bila memori kanvas habis): halaman yang jauh dilepas + sumber dayanya dibersihkan
+    if (!aktif) { const pernah = el.classList.contains("siap"); c.width = 0; c.height = 0; el.classList.remove("siap"); if (pernah) doc.getPage(n).then(p => p.cleanup()).catch(() => { }); return; }
     (async () => {
       try {
         const pg = await doc.getPage(n), v = pg.getViewport({ scale: 1 }), bw = el.clientWidth - 12, bh = el.clientHeight - 12; if (batal || bw <= 0 || bh <= 0) return;
         // v6.83: bagian halaman yang ditampilkan (kop/kaki berisi nama & alamat lembaga dipotong/ditutup — berkas asli tidak diubah)
         const rp = rapiHalaman(kunci, n), [x0, y0, x1, y1] = rp ? rp.potong : [0, 0, 1, 1], cw = v.width * (x1 - x0), ch = v.height * (y1 - y0);
         const fit = Math.min(bw / cw, bh / ch), W = Math.floor(cw * fit), H = Math.floor(ch * fit), dpr = Math.min(2, window.devicePixelRatio || 1);
-        let q = dpr * mutu; const maks = 14e6; if (W * H * q * q > maks) q = Math.sqrt(maks / (W * H));
+        let q = Math.min(4, dpr * mutu); const maks = 6e6; if (W * H * q * q > maks) q = Math.sqrt(maks / (W * H));
         const vp = pg.getViewport({ scale: fit * q }), off = document.createElement("canvas"); off.width = Math.floor(cw * fit * q); off.height = Math.floor(ch * fit * q);
         const cx = off.getContext("2d"); cx.fillStyle = "#fff"; cx.fillRect(0, 0, off.width, off.height);
         tugas = pg.render({ canvasContext: cx, viewport: vp, transform: [1, 0, 0, 1, -x0 * vp.width, -y0 * vp.height] }); await tugas.promise; tugas = null; if (batal) return;
         if (rp) for (const [x, y, w, h, c] of rp.tutup) { cx.fillStyle = c; cx.fillRect((x - x0) * vp.width, (y - y0) * vp.height, w * vp.width, h * vp.height); }
-        c.width = off.width; c.height = off.height; c.getContext("2d").drawImage(off, 0, 0); c.style.width = W + "px"; c.style.height = H + "px";
+        c.width = off.width; c.height = off.height; c.getContext("2d").drawImage(off, 0, 0); off.width = 0; off.height = 0; c.style.width = W + "px"; c.style.height = H + "px";
         z.current.W = W; z.current.H = H; el.classList.add("siap");
       } catch (e) { }
     })();
     return () => { batal = true; if (tugas) try { tugas.cancel(); } catch (e) { } };
   }, [doc, n, aktif, mutu, uk]);
+  useEffect(() => () => { const c = cv.current; if (c) { c.width = 0; c.height = 0; } }, []);
   // halaman berganti → kembalikan ukuran normal
   useEffect(() => { if (!kini && z.current.s > 1) { setZ(1, 0, 0, true); } }, [kini]);
   // gestur: ketuk = tampil/sembunyikan alat, ketuk dua kali = perbesar, cubit = perbesar, geser saat diperbesar = menggeser halaman
@@ -330,7 +332,7 @@ export function BacaPdf({ id, hal }) {
   const n = doc ? doc.numPages : b ? b.hal || 1 : 1;
   // letakkan di halaman awal (tanpa animasi) begitu buku siap
   useLayoutEffect(() => { const p = pager.current; if (doc && p) p.scrollLeft = (Math.min(awal, doc.numPages) - 1) * p.clientWidth; }, [doc]);
-  useEffect(() => { if (!b || !doc) return; _posisi.set(kunciPos, kini); ingatAkhir(b, kini); }, [kini, doc]);
+  useEffect(() => { if (!b || !doc) return; _posisi.set(kunciPos, kini); ingatAkhir(b, kini); if (petunjuk && kini !== awal) { setPetunjuk(false); LS.tulis("mq:pdf-petunjuk", 1); } }, [kini, doc]);
   useEffect(() => { const d = nav.depth; return () => { if (nav.depth < d) _posisi.delete(kunciPos); }; }, []); // ditutup (bukan ditimpa buku lain) → lupakan
   // ukuran layar berubah (putar HP, alat disembunyikan) → halaman digambar ulang pas layar, tetap di halaman yang sama
   const kiniRef = useRef(kini); kiniRef.current = kini;
