@@ -1,15 +1,20 @@
-// v6.80 Buku PDF asli di menu Buku Iqra & Tajwid (keputusan pengguna 15 Des 2026: "Masukkan pdf nya ke aplikasi … Asli PDF").
-// PDF ditampilkan APA ADANYA (halaman asli, logo & nama penyusun tidak diubah). Berkas TIDAK ditaruh di repo/kode aplikasi
-// (repo publik → siapa pun bisa mengunduh; sebagian PDF karya lembaga lain, lihat catatan v6.78 di CLAUDE.md). Sebagai gantinya
-// Admin/pimpinan mengunggah dari aplikasi ke Cloud Storage (buku/<id>.pdf + sampul buku/<id>.jpg, aturan storage.rules: hanya
-// akun pondok yang bisa membaca), daftarnya di kalender/setelan.bukuPdf = [{id, menu: "iqra"|"tajwid", judul, url, sampul, b, hal, oleh, ts}].
-// Tamu tidak melihat rak PDF. Dibaca dengan pdf.js (vendor) — halaman digambar saat mendekati layar, yang jauh dilepas (hemat memori).
-import { useState, useEffect, useRef } from "preact/hooks";
+// v6.80–v6.82 Buku PDF asli — menu Tajwid & Buku Iqra (keputusan pengguna 15 Des 2026: "Asli PDF", "di buat menu saja, tinggal klik",
+// "menu yang sebelumnya dihapus", "terhubung antara file satu dengan lainnya — bahas makhraj apa, dalilnya ada di kitab", "geser kanan kiri
+// kaya Al-Qur'an, fitur-fiturnya kaya Al-Qur'an").
+// • Berkas PDF TIDAK di repo/kode (repo publik). Disimpan di Cloud Storage buku/<id>.pdf|jpg, daftar di kalender/setelan.bukuPdf
+//   [{id, kunci?, menu: "iqra"|"tajwid", judul, url, sampul, b, hal, oleh, ts}] — hanya akun pondok (staf & wali) yang bisa membuka; tamu tidak.
+//   Diisi lewat workflow buku_masuk.yml (Drive pribadi → Storage) atau tombol "Tambah PDF" (Admin/pimpinan).
+// • Peta isi tiap buku (bab, topik, rujukan silang) di buku_peta.js — dikenali lewat `kunci`.
+// • Layar: menu (tajwid/iqra) = lanjutkan membaca + kotak buku + belajar per topik + penanda; bukuTopik = semua halaman tentang satu topik
+//   dari semua buku; bacaPdf = pembaca geser kiri-kanan per halaman (pdf.js) + daftar isi, penanda, terkait (dalil/penjelasan/latihan),
+//   perbesar (ketuk dua kali / cubit), mode malam, lompat halaman, ingat halaman terakhir, tersimpan di HP setelah sekali dibuka.
+import { useState, useEffect, useRef, useLayoutEffect } from "preact/hooks";
 import { html, nav, useApp, Icon, SubHeader, Card, Btn, Sheet, Field, Confirm, Kerangka } from "./ui.js";
 import { S, put, toast, uid } from "./store.js";
 import { me } from "./common.js";
 import { unggahBesar, hapusBerkas } from "./cloud.js";
 import { muatPDF } from "./berkas.js";
+import { BUKU, KUNCI_JUDUL, TEMA, GRUP, HURUF, temaById, temaHalaman, rujukanHalaman, babDari } from "./buku_peta.js";
 
 const PENGELOLA = ["admin", "mudir", "wadir_tahfidz", "wadir_kurikulum"];
 const MAKS = 40 * 1024 * 1024;
@@ -17,10 +22,14 @@ const NAMA_MENU = { iqra: "Buku Iqra", tajwid: "Tajwid" };
 export const bolehKelolaBuku = () => { const m = nav.user && nav.user.kind === "staff" && me(); return !!m && (m.roles || []).some(r => PENGELOLA.includes(r)); };
 const setelanKal = () => (S.data.kalender || {}).setelan || {};
 const semuaBuku = () => (Array.isArray(setelanKal().bukuPdf) ? setelanKal().bukuPdf : []);
-export const daftarBuku = menu => semuaBuku().filter(b => b.menu === menu);
+export const kunciDari = b => (b && (b.kunci || KUNCI_JUDUL[b.judul])) || null;
+const urutBuku = l => l.map((b, i) => [b, i]).sort((x, y) => ((BUKU[kunciDari(x[0])] || {}).urut || 99) - ((BUKU[kunciDari(y[0])] || {}).urut || 99) || x[1] - y[1]).map(x => x[0]);
+export const daftarBuku = menu => urutBuku(semuaBuku().filter(b => b.menu === menu));
+const bukuKunci = k => semuaBuku().find(b => kunciDari(b) === k) || null;
 const simpanDaftar = l => put("kalender", "setelan", { ...setelanKal(), bukuPdf: l });
 const mb = b => (b >= 10485760 ? Math.round(b / 1048576) : (b / 1048576).toFixed(1).replace(".", ",")) + " MB";
 const judulDari = f => (f.name || "Buku").replace(/\.pdf$/i, "").replace(/[_]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 80);
+const LS = { baca(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }, tulis(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } } };
 const pesanGagal = e => {
   const k = (e && (e.code || e.message)) || "";
   if (k === "offline") return "Tidak ada internet. Sambungkan internet lalu coba lagi.";
@@ -28,8 +37,20 @@ const pesanGagal = e => {
   if (/unauthorized|permission/i.test(k)) return "Ditolak server. Aturan Storage terbaru belum di-Publish di Firebase Console.";
   return "Unggah gagal. Coba lagi saat sinyal lebih baik.";
 };
+// penanda & halaman terakhir (di HP saja)
+const tandaSemua = () => LS.baca("mq:pdf-tanda", []);
+const adaTanda = (id, hal) => tandaSemua().some(t => t.id === id && t.hal === hal);
+const togTanda = (id, hal) => { const l = tandaSemua(), ada = l.some(t => t.id === id && t.hal === hal); LS.tulis("mq:pdf-tanda", ada ? l.filter(t => !(t.id === id && t.hal === hal)) : [{ id, hal, ts: Date.now() }, ...l].slice(0, 100)); return !ada; };
+const ingatAkhir = (b, hal) => { LS.tulis("mq:pdf:" + b.id, hal); LS.tulis("mq:pdf-akhir:" + b.menu, { id: b.id, hal, ts: Date.now() }); };
+// buka halaman buku lain dari rujukan [kunci, hal, …]
+export function bukaRujukan(r) {
+  const b = bukuKunci(r[0]);
+  if (!b) return toast("Buku ini belum tersedia di aplikasi.", "err");
+  nav.go("bacaPdf", { id: b.id, hal: r[1] });
+}
+const labelRef = r => r[3] || babDari(r[0], r[1]) || (r[2] > r[1] ? `Hal. ${r[1]}–${r[2]}` : `Hal. ${r[1]}`);
 
-// sampul (halaman 1) + jumlah halaman, dibaca di HP dari berkas yang dipilih
+// sampul (halaman 1) + jumlah halaman, dibaca di HP dari berkas yang dipilih (Tambah PDF)
 async function bacaBerkasPdf(file) {
   const pdfjs = await muatPDF(), tugas = pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }), doc = await tugas.promise;
   try {
@@ -41,8 +62,7 @@ async function bacaBerkasPdf(file) {
     return { hal: doc.numPages, sampul, pratinjau: URL.createObjectURL(sampul) };
   } finally { tugas.destroy(); }
 }
-
-const tersimpan = new Map(); // url → true bila sudah ada di simpanan HP (service worker)
+const tersimpan = new Map(); // url → sudah ada di simpanan HP (service worker)
 function useTersimpan(l) {
   const [, setV] = useState(0);
   useEffect(() => { if (!window.caches) return; let hidup = true;
@@ -50,13 +70,11 @@ function useTersimpan(l) {
     return () => { hidup = false; }; }, [l.map(b => b.url).join()]);
 }
 
-// ---------- rak PDF di layar menu (Tajwid / Buku Iqra) ----------
-export function RakPdf({ menu }) {
-  useApp();
+// ---------- kotak buku (menu) + kelola untuk Admin/pimpinan ----------
+function RakPdf({ menu }) {
   const inp = useRef(), [baru, setBaru] = useState(null), [atur, setAtur] = useState(null), [hapus, setHapus] = useState(null);
-  const l = nav.user && nav.user.kind !== "tamu" ? daftarBuku(menu) : [], kelola = bolehKelolaBuku();
+  const l = daftarBuku(menu), kelola = bolehKelolaBuku();
   useTersimpan(l);
-  if (!nav.user || nav.user.kind === "tamu" || (!l.length && !kelola)) return null;
   const pilihBerkas = async e => {
     const f = e.target.files && e.target.files[0]; e.target.value = ""; if (!f) return;
     if (!/pdf$/i.test(f.type) && !/\.pdf$/i.test(f.name)) return toast("Pilih berkas PDF.", "err");
@@ -78,21 +96,19 @@ export function RakPdf({ menu }) {
     } catch (e) { setBaru(x => x && { ...x, jalan: false }); toast(pesanGagal(e), "err"); }
   };
   const ubah = async (b, perubahan) => { const l2 = semuaBuku().map(x => (x.id === b.id ? { ...x, ...perubahan } : x)); if (await simpanDaftar(l2)) { setAtur(null); toast("Tersimpan"); } };
-  const geser = async (b, arah) => { // urutan hanya di antara buku menu yang sama
-    const semua = semuaBuku(), sini = semua.filter(x => x.menu === menu), i = sini.findIndex(x => x.id === b.id), j = i + arah;
-    if (i < 0 || j < 0 || j >= sini.length) return; [sini[i], sini[j]] = [sini[j], sini[i]];
-    let k = 0; if (await simpanDaftar(semua.map(x => (x.menu === menu ? sini[k++] : x)))) setAtur(null);
-  };
   const buang = async b => { if (await simpanDaftar(semuaBuku().filter(x => x.id !== b.id))) { hapusBerkas(b.url); hapusBerkas(b.sampul); setHapus(null); setAtur(null); toast("Buku dihapus"); } };
+  if (!l.length && !kelola) return html`<div class="bp-kosong"><${Icon} n="book" s=${22} /><span>Buku sedang disiapkan. Coba buka lagi nanti.</span></div>`;
   return html`<section class="bp-rak">
-    <div class="bp-kepala"><p class="tj-label">Buku PDF</p>${kelola ? html`<button type="button" class="bp-tambah" onClick=${() => inp.current && inp.current.click()}><${Icon} n="plus" s=${16} w=${2.6} />Tambah PDF</button>` : null}</div>
-    ${l.length ? html`<div class="bp-grid">${l.map((b, i) => html`<div class="bp-kartu" key=${b.id}>
+    ${l.length ? html`<div class="bp-grid">${l.map(b => { const m = BUKU[kunciDari(b)] || {};
+      return html`<div class="bp-kartu" key=${b.id}>
         <button type="button" class="bp-buka" onClick=${() => nav.go("bacaPdf", { id: b.id })}>
           <span class="bp-sampul">${b.sampul ? html`<img src=${b.sampul} alt="" loading="lazy" decoding="async" />` : html`<${Icon} n="book" s=${26} />`}</span>
-          <span class="bp-t"><b>${b.judul}</b><small>${b.hal ? b.hal + " hal · " : ""}${mb(b.b || 0)}${tersimpan.get(b.url) ? html` · <em>di HP</em>` : ""}</small></span></button>
-        ${kelola ? html`<button type="button" class="bp-atur" aria-label=${"Atur " + b.judul} onClick=${() => setAtur({ ...b, i, n: l.length, judulBaru: b.judul })}><${Icon} n="dots" s=${18} /></button>` : null}
-      </div>`)}</div>`
-      : html`<div class="bp-kosong"><${Icon} n="book" s=${22} /><span>Belum ada PDF. Ketuk <b>Tambah PDF</b> untuk mengunggah buku apa adanya — hanya akun pondok yang bisa membukanya.</span></div>`}
+          <span class="bp-t">${m.peran ? html`<i class="bp-peran" style=${`--w:${m.warna || "#2E8B6E"}`}>${m.peran}</i>` : null}<b>${b.judul}</b>
+            ${m.ket ? html`<span class="bp-ket">${m.ket}</span>` : null}
+            <small>${b.hal ? b.hal + " hal · " : ""}${mb(b.b || 0)}${tersimpan.get(b.url) ? html` · <em>di HP</em>` : ""}</small></span></button>
+        ${kelola ? html`<button type="button" class="bp-atur" aria-label=${"Atur " + b.judul} onClick=${() => setAtur({ ...b, judulBaru: b.judul })}><${Icon} n="dots" s=${18} /></button>` : null}
+      </div>`; })}</div>` : null}
+    ${kelola ? html`<button type="button" class="bp-tambah" onClick=${() => inp.current && inp.current.click()}><${Icon} n="plus" s=${16} w=${2.6} />Tambah PDF</button>` : null}
     <input ref=${inp} type="file" accept="application/pdf,.pdf" hidden onChange=${pilihBerkas} />
     <${Sheet} open=${!!baru} title=${"Tambah PDF ke " + NAMA_MENU[menu]} onClose=${() => !(baru && baru.jalan) && setBaru(null)}>${baru ? html`<div class="bp-baru">
       <div class="bp-pratinjau">${baru.pratinjau ? html`<img src=${baru.pratinjau} alt="Halaman pertama" />` : html`<${Kerangka} n=${1} jenis="teks" />`}</div>
@@ -104,13 +120,79 @@ export function RakPdf({ menu }) {
     <${Sheet} open=${!!atur} title="Atur buku" onClose=${() => setAtur(null)}>${atur ? html`<div class="bp-baru">
       <${Field} label="Judul buku"><input class="in" value=${atur.judulBaru} maxlength="120" onInput=${e => setAtur({ ...atur, judulBaru: e.target.value })} /></${Field}>
       <${Btn} disabled=${!atur.judulBaru.trim() || atur.judulBaru.trim() === atur.judul} onClick=${() => ubah(atur, { judul: atur.judulBaru.trim() })}>Simpan judul</${Btn}>
-      <div class="bp-urut"><${Btn} kind="ghost" icon="up" disabled=${atur.i === 0} onClick=${() => geser(atur, -1)}>Naikkan</${Btn}><${Btn} kind="ghost" icon="down" disabled=${atur.i >= atur.n - 1} onClick=${() => geser(atur, 1)}>Turunkan</${Btn}></div>
       <${Btn} kind="danger" icon="trash" onClick=${() => setHapus(atur)}>Hapus buku</${Btn}></div>` : null}</${Sheet}>
     <${Confirm} open=${!!hapus} danger title="Hapus buku ini?" text=${hapus ? `"${hapus.judul}" hilang dari semua akun.` : ""} yes="Hapus" onYes=${() => buang(hapus)} onNo=${() => setHapus(null)} />
   </section>`;
 }
 
-// ---------- pembaca PDF ----------
+// ---------- layar menu: Tajwid / Buku Iqra ----------
+const TemaBaris = ({ t }) => html`<button type="button" class="bt-baris" onClick=${() => nav.go("bukuTopik", { id: t.id })}>
+  ${t.ar ? html`<span class="bt-ar" dir="rtl">${t.ar}</span>` : null}<span class="bt-tx"><b>${t.judul}</b><small>${t.ket}</small></span>
+  <span class="bt-n">${t.ref.length}</span><${Icon} n="right" s=${17} c="#9AB0A5" /></button>`;
+function Lanjutkan({ menu }) {
+  const a = LS.baca("mq:pdf-akhir:" + menu, null), b = a && semuaBuku().find(x => x.id === a.id);
+  if (!b) return null;
+  const t = temaHalaman(kunciDari(b), a.hal)[0];
+  return html`<button type="button" class="bt-lanjut" onClick=${() => nav.go("bacaPdf", { id: b.id, hal: a.hal })}>
+    <span class="bt-lj-ic"><${Icon} n="bookopen" s=${22} /></span><span class="bt-tx"><small>Lanjutkan membaca</small><b>${b.judul}</b><small>Halaman ${a.hal}${t ? " · " + t.judul : ""}</small></span><${Icon} n="right" s=${18} /></button>`;
+}
+function PenandaDaftar({ menu }) {
+  const l = tandaSemua().map(t => ({ ...t, b: semuaBuku().find(x => x.id === t.id) })).filter(t => t.b && t.b.menu === menu);
+  if (!l.length) return null;
+  return html`<p class="bt-label">Penanda saya</p><div class="bt-kartu">${l.slice(0, 12).map(t => { const tm = temaHalaman(kunciDari(t.b), t.hal)[0];
+    return html`<button type="button" class="bt-baris" onClick=${() => nav.go("bacaPdf", { id: t.id, hal: t.hal })}><span class="bt-tanda"><${Icon} n="bookmark2" s=${17} /></span>
+      <span class="bt-tx"><b>${t.b.judul}</b><small>Halaman ${t.hal}${tm ? " · " + tm.judul : ""}</small></span><${Icon} n="right" s=${17} c="#9AB0A5" /></button>`; })}</div>`;
+}
+function MenuBuku({ menu }) {
+  useApp();
+  const tamu = !nav.user || nav.user.kind === "tamu", l = daftarBuku(menu);
+  const grup = g => TEMA.filter(t => t.grup === g);
+  return html`<div class="bt"><${SubHeader} title=${NAMA_MENU[menu]} sub=${l.length ? `${l.length} buku · saling terhubung` : "Buku PDF pondok"} />
+    <div class="wrap">
+      ${tamu ? html`<div class="bp-kosong"><${Icon} n="lock" s=${22} /><span>Buku ${NAMA_MENU[menu]} khusus akun pondok. Masuk dengan akun ustadz atau wali untuk membaca.</span></div>` : html`
+      <${Lanjutkan} menu=${menu} />
+      <p class="bt-label">Buku</p>
+      <${RakPdf} menu=${menu} />
+      ${menu === "tajwid" ? html`
+        <p class="bt-label">Belajar per topik</p>
+        <p class="bt-pet">Pilih topik — semua halaman yang membahasnya dari tiap buku tampil sekaligus, termasuk dalilnya di Muqaddimah Al-Jazariyah.</p>
+        <div class="bt-kartu"><h3>${GRUP.makhraj}</h3><div class="bt-mk">${grup("makhraj").filter(t => t.ar).map(t => html`<button type="button" onClick=${() => nav.go("bukuTopik", { id: t.id })}><span dir="rtl">${t.ar}</span><b>${t.judul}</b></button>`)}</div>
+          ${grup("makhraj").filter(t => !t.ar).map(t => html`<${TemaBaris} t=${t} />`)}</div>
+        <div class="bt-kartu"><h3>${GRUP.huruf}</h3><div class="bt-huruf" dir="rtl">${HURUF.map(h => html`<button type="button" aria-label=${"Huruf " + h.nama} onClick=${() => nav.go("bukuTopik", { id: h.id })}>${h.ar}</button>`)}</div></div>
+        <div class="bt-kartu"><h3>${GRUP.hukum}</h3>${grup("hukum").map(t => html`<${TemaBaris} t=${t} />`)}</div>
+        <div class="bt-kartu"><h3>${GRUP.dasar}</h3>${grup("dasar").map(t => html`<${TemaBaris} t=${t} />`)}</div>`
+      : html`
+        <p class="bt-label">Belajar per topik</p>
+        <div class="bt-kartu"><h3>${GRUP.jilid}</h3><div class="bt-jilid">${grup("jilid").map((t, i) => html`<button type="button" style=${`--w:${["#2F8F86", "#E0913A", "#3E7CB1", "#8A5CC2", "#2E8B6E", "#C2553F"][i]}`} onClick=${() => nav.go("bukuTopik", { id: t.id })}><b>${i + 1}</b><span>Jilid</span></button>`)}</div></div>
+        <div class="bt-kartu"><h3>${GRUP.iqra}</h3>${grup("iqra").map(t => html`<${TemaBaris} t=${t} />`)}</div>
+        <div class="bt-kartu"><h3>Kaitan dengan tajwid</h3>${["qalqalah", "mad", "mim-sukun", "nun-sukun", "waqaf", "jalalah"].map(id => html`<${TemaBaris} t=${temaById(id)} />`)}</div>`}
+      <${PenandaDaftar} menu=${menu} />
+      <p class="bt-catat">Buku ditampilkan apa adanya (PDF asli). Sekali dibuka, buku tersimpan di HP dan bisa dibaca tanpa internet.</p>`}
+    </div></div>`;
+}
+export const MenuTajwid = () => html`<${MenuBuku} menu="tajwid" />`;
+export const MenuIqra = () => html`<${MenuBuku} menu="iqra" />`;
+
+// ---------- layar topik: semua halaman tentang satu topik dari semua buku ----------
+export function BukuTopik({ id }) {
+  useApp();
+  const t = temaById(id);
+  if (!t) return html`<div><${SubHeader} title="Topik" /><div class="wrap"><${Card}><p class="small" style="margin:0">Topik tidak ditemukan.</p></${Card}></div></div>`;
+  const ke = (t.ke || []).map(temaById).filter(Boolean);
+  return html`<div class="bt"><${SubHeader} title=${t.judul} sub=${GRUP[t.grup] || ""} />
+    <div class="wrap">
+      <div class="bt-hero">${t.ar ? html`<span class="bt-hero-ar" dir="rtl">${t.ar}</span>` : null}<p>${t.ket}</p></div>
+      <p class="bt-label">Dibahas di ${t.ref.length} tempat</p>
+      <div class="bt-kartu">${t.ref.map(r => { const m = BUKU[r[0]] || {}, b = bukuKunci(r[0]);
+        return html`<button type="button" class=${"bt-ref" + (b ? "" : " mati")} onClick=${() => bukaRujukan(r)}>
+          <span class="bt-ref-s">${b && b.sampul ? html`<img src=${b.sampul} alt="" loading="lazy" />` : html`<${Icon} n="book" s=${20} />`}</span>
+          <span class="bt-tx"><i class="bp-peran" style=${`--w:${m.warna || "#2E8B6E"}`}>${m.peran || "Buku"}</i><b>${labelRef(r)}</b><small>${(b && b.judul) || m.judul || r[0]}${b ? "" : " · belum tersedia"}</small></span>
+          <span class="bt-hal">hal. ${r[1]}</span></button>`; })}</div>
+      ${ke.length ? html`<p class="bt-label">Topik terkait</p><div class="bt-chips">${ke.map(x => html`<button type="button" onClick=${() => nav.go("bukuTopik", { id: x.id })}>${x.ar ? html`<span dir="rtl">${x.ar}</span>` : null}${x.judul.replace(/^Huruf /, "")}</button>`)}</div>` : null}
+    </div></div>`;
+}
+
+// ---------- pembaca: geser kiri-kanan per halaman ----------
 async function unduh(url, kemajuan) {
   const r = await fetch(url); if (!r.ok) throw new Error("HTTP " + r.status);
   const n = +r.headers.get("content-length") || 0;
@@ -120,65 +202,131 @@ async function unduh(url, kemajuan) {
   const out = new Uint8Array(t); let o = 0; for (const x of bag) { out.set(x, o); o += x.length; }
   return out;
 }
-function HalPdf({ doc, n, aspek, zoom, onLihat }) {
-  const ref = useRef(), cv = useRef(), [asp, setAsp] = useState(aspek);
-  useEffect(() => {
-    const el = ref.current; let tugas = null, tampil = false;
-    const gambar = async () => {
-      try {
-        const pg = await doc.getPage(n), v = pg.getViewport({ scale: 1 }), w = el.clientWidth; if (!tampil || !w) return;
-        setAsp(v.height / v.width);
-        const vp = pg.getViewport({ scale: (w * Math.min(2, window.devicePixelRatio || 1)) / v.width }), c = cv.current; if (!c) return;
-        if (tugas) tugas.cancel(); c.width = Math.floor(vp.width); c.height = Math.floor(vp.height);
-        tugas = pg.render({ canvasContext: c.getContext("2d"), viewport: vp }); await tugas.promise; tugas = null; el.classList.add("siap");
-      } catch (e) { }
-    };
-    const io = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting) { if (!tampil) { tampil = true; gambar(); } }
-      else if (tampil) { tampil = false; if (tugas) { tugas.cancel(); tugas = null; } const c = cv.current; if (c) { c.width = 0; c.height = 0; } el.classList.remove("siap"); }
-    }, { rootMargin: "150% 50%" });
-    const io2 = new IntersectionObserver(([e]) => { if (e.isIntersecting) onLihat(n); }, { rootMargin: "-48% 0px -48% 0px" });
-    io.observe(el); io2.observe(el);
-    return () => { io.disconnect(); io2.disconnect(); tampil = false; if (tugas) tugas.cancel(); };
-  }, [doc, n, zoom]);
-  return html`<div class="bp-hal" ref=${ref} data-n=${n} style=${`aspect-ratio:1 / ${asp}`}><canvas ref=${cv}></canvas></div>`;
+const _docs = new Map(); // url → {doc, tugas} — buku yang baru dibuka tetap siap saat pindah antarbuku (maks. 3)
+async function bukaDoc(url, kemajuan) {
+  const ada = _docs.get(url); if (ada) { _docs.delete(url); _docs.set(url, ada); return ada.doc; }
+  const data = await unduh(url, kemajuan), pdfjs = await muatPDF(), tugas = pdfjs.getDocument({ data }), doc = await tugas.promise;
+  _docs.set(url, { doc, tugas });
+  while (_docs.size > 3) { const [k, v] = _docs.entries().next().value; _docs.delete(k); try { v.tugas.destroy(); } catch (e) { } }
+  return doc;
 }
-const ZOOM = [1, 1.5, 2, 3];
-export function BacaPdf({ id }) {
-  useApp();
-  const b = semuaBuku().find(x => x.id === id), kunci = "mq:pdf:" + id;
-  const [muat, setMuat] = useState(0), [doc, setDoc] = useState(null), [err, setErr] = useState(null), [coba, setCoba] = useState(0);
-  const [aspek, setAspek] = useState(1.414), [zoom, setZoom] = useState(1), [kini, setKini] = useState(1), [pergi, setPergi] = useState(null);
+const _posisi = new Map(); // halaman terakhir per layar di tumpukan (kembali dari buku lain → tetap di halaman tadi)
+
+function Halaman({ doc, n, aktif, kini, uk, malam, onTap, onZoom }) {
+  const box = useRef(), cv = useRef(), z = useRef({ s: 1, x: 0, y: 0, W: 0, H: 0 }), [mutu, setMutu] = useState(1);
+  const terap = () => { const c = cv.current; if (c) c.style.transform = `translate(${z.current.x}px,${z.current.y}px) scale(${z.current.s})`; };
+  const batas = () => { const q = z.current, bw = box.current ? box.current.clientWidth : q.W, bh = box.current ? box.current.clientHeight : q.H;
+    const mx = Math.max(0, (q.W * q.s - bw) / 2), my = Math.max(0, (q.H * q.s - bh) / 2); q.x = Math.max(-mx, Math.min(mx, q.x)); q.y = Math.max(-my, Math.min(my, q.y)); };
+  const setZ = (s, x, y, akhir) => { const q = z.current, lama = q.s > 1.01; q.s = Math.max(1, Math.min(4, s)); q.x = x; q.y = y; if (q.s <= 1.01) { q.s = 1; q.x = 0; q.y = 0; } batas(); terap();
+    const baru = q.s > 1.01; if (baru !== lama) onZoom(baru); if (akhir) setMutu(q.s > 1.3 ? Math.min(3, Math.ceil(q.s * 2) / 2) : 1); };
+  // gambar halaman (hanya yang dekat layar), muat pas di kotak; resolusi naik saat diperbesar
   useEffect(() => {
-    if (!b) return; let batal = false, tugas = null; setErr(null); setMuat(0);
+    const c = cv.current, el = box.current; if (!c || !el) return; let tugas = null, batal = false;
+    if (!aktif) { c.width = 0; c.height = 0; el.classList.remove("siap"); return; }
     (async () => {
-      const data = await unduh(b.url, p => !batal && setMuat(p));
-      const pdfjs = await muatPDF(); if (batal) return; tugas = pdfjs.getDocument({ data }); const d = await tugas.promise;
-      const v = (await d.getPage(1)).getViewport({ scale: 1 }); if (batal) return;
-      setAspek(v.height / v.width); setDoc(d);
-    })().catch(e => { if (!batal) { console.warn("BacaPdf", e); setErr(e); } });
-    return () => { batal = true; setDoc(null); try { if (tugas) tugas.destroy(); } catch (e) { } };
-  }, [b && b.url, coba]);
-  // buka lagi di halaman terakhir yang dibaca
-  useEffect(() => { if (!doc) return; let n = 1; try { n = +localStorage.getItem(kunci) || 1; } catch (e) { }
-    if (n > 1 && n <= doc.numPages) requestAnimationFrame(() => { const el = document.querySelector(`.bp-hal[data-n="${n}"]`); if (el) el.scrollIntoView({ block: "start" }); }); }, [doc]);
-  useEffect(() => { if (doc) try { localStorage.setItem(kunci, String(kini)); } catch (e) { } }, [kini, doc]);
-  const keHal = n => { const el = document.querySelector(`.bp-hal[data-n="${n}"]`); if (el) el.scrollIntoView({ block: "start", behavior: "smooth" }); };
-  const ubahZoom = arah => { const i = ZOOM.indexOf(zoom), z = ZOOM[Math.max(0, Math.min(ZOOM.length - 1, i + arah))]; if (z === zoom) return;
-    const n = kini; setZoom(z); requestAnimationFrame(() => requestAnimationFrame(() => { const el = document.querySelector(`.bp-hal[data-n="${n}"]`); if (el) el.scrollIntoView({ block: "start" }); })); };
+      try {
+        const pg = await doc.getPage(n), v = pg.getViewport({ scale: 1 }), bw = el.clientWidth - 12, bh = el.clientHeight - 12; if (batal || bw <= 0 || bh <= 0) return;
+        const fit = Math.min(bw / v.width, bh / v.height), W = Math.floor(v.width * fit), H = Math.floor(v.height * fit), dpr = Math.min(2, window.devicePixelRatio || 1);
+        let q = dpr * mutu; const maks = 14e6; if (W * H * q * q > maks) q = Math.sqrt(maks / (W * H));
+        const vp = pg.getViewport({ scale: fit * q }), off = document.createElement("canvas"); off.width = Math.floor(vp.width); off.height = Math.floor(vp.height);
+        tugas = pg.render({ canvasContext: off.getContext("2d"), viewport: vp }); await tugas.promise; tugas = null; if (batal) return;
+        c.width = off.width; c.height = off.height; c.getContext("2d").drawImage(off, 0, 0); c.style.width = W + "px"; c.style.height = H + "px";
+        z.current.W = W; z.current.H = H; el.classList.add("siap");
+      } catch (e) { }
+    })();
+    return () => { batal = true; if (tugas) try { tugas.cancel(); } catch (e) { } };
+  }, [doc, n, aktif, mutu, uk]);
+  // halaman berganti → kembalikan ukuran normal
+  useEffect(() => { if (!kini && z.current.s > 1) { setZ(1, 0, 0, true); } }, [kini]);
+  // gestur: ketuk = tampil/sembunyikan alat, ketuk dua kali = perbesar, cubit = perbesar, geser saat diperbesar = menggeser halaman
+  const g = useRef({ pts: new Map(), cubit: null, geser: null, gerak: false, tapT: 0, tapXY: null, timer: 0 });
+  const rel = (x, y) => { const r = box.current.getBoundingClientRect(); return [x - r.left - r.width / 2, y - r.top - r.height / 2]; };
+  const turun = e => { if (!kini) return; const s = g.current; s.pts.set(e.pointerId, [e.clientX, e.clientY]); s.gerak = false;
+    if (s.pts.size === 2) { const [a, b] = [...s.pts.values()], [cx, cy] = rel((a[0] + b[0]) / 2, (a[1] + b[1]) / 2); s.cubit = { d: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, s: z.current.s, x: z.current.x, y: z.current.y, cx, cy }; s.geser = null; }
+    else if (z.current.s > 1) { s.geser = { x: e.clientX, y: e.clientY, ox: z.current.x, oy: z.current.y }; try { e.currentTarget.setPointerCapture(e.pointerId); } catch (er) { } }
+    s.mulai = [e.clientX, e.clientY]; };
+  const gerak = e => { const s = g.current; if (!s.pts.has(e.pointerId)) return; s.pts.set(e.pointerId, [e.clientX, e.clientY]);
+    if (s.mulai && Math.hypot(e.clientX - s.mulai[0], e.clientY - s.mulai[1]) > 8) s.gerak = true;
+    if (s.cubit && s.pts.size === 2) { const [a, b] = [...s.pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), [cx, cy] = rel((a[0] + b[0]) / 2, (a[1] + b[1]) / 2), k = d / s.cubit.d, ns = Math.max(1, Math.min(4, s.cubit.s * k)), r = ns / s.cubit.s;
+      setZ(ns, s.cubit.cx + (s.cubit.x - s.cubit.cx) * r + (cx - s.cubit.cx), s.cubit.cy + (s.cubit.y - s.cubit.cy) * r + (cy - s.cubit.cy)); s.gerak = true; }
+    else if (s.geser && z.current.s > 1) setZ(z.current.s, s.geser.ox + e.clientX - s.geser.x, s.geser.oy + e.clientY - s.geser.y); };
+  const naik = e => { const s = g.current; if (!s.pts.has(e.pointerId)) return; s.pts.delete(e.pointerId);
+    if (s.cubit && s.pts.size < 2) { s.cubit = null; setZ(z.current.s, z.current.x, z.current.y, true); s.gerak = true; }
+    if (!s.pts.size) { s.geser = null;
+      if (!s.gerak && e.type === "pointerup") { const t = Date.now();
+        if (t - s.tapT < 300 && s.tapXY && Math.hypot(e.clientX - s.tapXY[0], e.clientY - s.tapXY[1]) < 30) { clearTimeout(s.timer); s.tapT = 0;
+          if (z.current.s > 1) setZ(1, 0, 0, true); else { const [px, py] = rel(e.clientX, e.clientY), ns = 2.5; setZ(ns, px * (1 - ns), py * (1 - ns), true); } }
+        else { s.tapT = t; s.tapXY = [e.clientX, e.clientY]; clearTimeout(s.timer); s.timer = setTimeout(onTap, 300); } }
+      else if (s.gerak && z.current.s > 1) setZ(z.current.s, z.current.x, z.current.y, true); } };
+  return html`<div class=${"bpv-hal" + (kini && z.current.s > 1 ? " zoom" : "")} ref=${box} data-n=${n} onPointerDown=${turun} onPointerMove=${gerak} onPointerUp=${naik} onPointerCancel=${naik}>
+    <canvas ref=${cv} class=${malam ? "malam" : ""}></canvas><span class="bpv-no">${n}</span></div>`;
+}
+
+export function BacaPdf({ id, hal }) {
+  useApp();
+  const b = semuaBuku().find(x => x.id === id), k = kunciDari(b), meta = BUKU[k] || {}, kunciPos = nav.depth + ":" + id;
+  const awal = useRef(_posisi.get(kunciPos) || hal || LS.baca("mq:pdf:" + id, 1) || 1).current;
+  const [muat, setMuat] = useState(0), [doc, setDoc] = useState(null), [err, setErr] = useState(null), [coba, setCoba] = useState(0);
+  const [kini, setKini] = useState(awal), [zoom, setZoom] = useState(false), [polos, setPolos] = useState(false), [malam, setMalam] = useState(() => !!LS.baca("mq:pdf.malam", false));
+  const [lembar, setLembar] = useState(null), [geserNo, setGeserNo] = useState(null), [uk, setUk] = useState(""), [, segar] = useState(0), pager = useRef(), raf = useRef(0);
+  useEffect(() => { if (!b) return; let batal = false; setErr(null); setMuat(0);
+    bukaDoc(b.url, p => !batal && setMuat(p)).then(d => { if (!batal) setDoc(d); }, e => { if (!batal) { console.warn("BacaPdf", e); setErr(e); } });
+    return () => { batal = true; }; }, [b && b.url, coba]);
+  const n = doc ? doc.numPages : b ? b.hal || 1 : 1;
+  // letakkan di halaman awal (tanpa animasi) begitu buku siap
+  useLayoutEffect(() => { const p = pager.current; if (doc && p) p.scrollLeft = (Math.min(awal, doc.numPages) - 1) * p.clientWidth; }, [doc]);
+  useEffect(() => { if (!b || !doc) return; _posisi.set(kunciPos, kini); ingatAkhir(b, kini); }, [kini, doc]);
+  useEffect(() => { const d = nav.depth; return () => { if (nav.depth < d) _posisi.delete(kunciPos); }; }, []); // ditutup (bukan ditimpa buku lain) → lupakan
+  // ukuran layar berubah (putar HP, alat disembunyikan) → halaman digambar ulang pas layar, tetap di halaman yang sama
+  const kiniRef = useRef(kini); kiniRef.current = kini;
+  useEffect(() => { const p = pager.current; if (!p || !window.ResizeObserver) return; let t = 0;
+    let akhir = p.clientWidth + "x" + p.clientHeight;
+    const ro = new ResizeObserver(() => { const kk = p.clientWidth + "x" + p.clientHeight; if (kk === akhir) return; akhir = kk; p.scrollLeft = (kiniRef.current - 1) * p.clientWidth; clearTimeout(t); t = setTimeout(() => { p.scrollLeft = (kiniRef.current - 1) * p.clientWidth; setUk(akhir); }, 160); });
+    ro.observe(p); return () => { ro.disconnect(); clearTimeout(t); }; }, [doc]);
+  const onScroll = () => { cancelAnimationFrame(raf.current); raf.current = requestAnimationFrame(() => { const p = pager.current; if (!p) return; const i = Math.min(n, Math.max(1, Math.round(p.scrollLeft / p.clientWidth) + 1)); if (i !== kini) setKini(i); }); };
+  const ke = h => { const p = pager.current; if (!p) return; h = Math.max(1, Math.min(n, Math.round(h))); p.scrollTo({ left: (h - 1) * p.clientWidth, behavior: Math.abs(h - kini) > 2 ? "auto" : "smooth" }); if (Math.abs(h - kini) > 2) setKini(h); };
+  useEffect(() => { const f = e => { if (lembar) return; if (e.key === "ArrowRight") ke(kini + 1); else if (e.key === "ArrowLeft") ke(kini - 1); }; addEventListener("keydown", f); return () => removeEventListener("keydown", f); }, [kini, n, lembar]);
   if (!b) return html`<div><${SubHeader} title="Buku PDF" /><div class="wrap"><${Card}><p class="small" style="margin:0">Buku ini sudah tidak tersedia.</p></${Card}></div></div>`;
-  const unduhBtn = html`<a class="bp-unduh" href=${b.url} target="_blank" rel="noopener" download=${b.judul + ".pdf"} aria-label="Unduh PDF"><${Icon} n="download" s=${21} /></a>`;
-  return html`<div class="bp-baca">
-    <${SubHeader} title=${b.judul} sub=${(doc ? doc.numPages : b.hal || "") + " halaman · " + NAMA_MENU[b.menu]} right=${unduhBtn} />
-    ${err ? html`<div class="wrap"><${Card}><p style="margin:0 0 12px">${navigator.onLine === false ? "Tidak ada internet. Buku yang pernah dibuka bisa dibaca tanpa internet." : "Buku belum bisa dibuka. Periksa internet lalu coba lagi."}</p><${Btn} onClick=${() => setCoba(c => c + 1)}>Coba lagi</${Btn}></${Card}></div>`
-      : !doc ? html`<div class="wrap"><${Card}><p style="margin:0 0 10px"><b>Membuka buku…</b> ${muat ? Math.round(muat * 100) + "%" : ""}</p><div class="bp-prog"><i style=${`transform:scaleX(${muat})`}></i></div><p class="small muted" style="margin:10px 0 0">Sekali dibuka, buku tersimpan di HP dan bisa dibaca tanpa internet.</p></${Card}></div>`
-      : html`<div class="bp-gulir"><div class="bp-isi" style=${`width:${zoom * 100}%`}>${Array.from({ length: doc.numPages }, (_, i) => html`<${HalPdf} key=${i} doc=${doc} n=${i + 1} aspek=${aspek} zoom=${zoom} onLihat=${setKini} />`)}</div></div>
-        <div class="bp-bar" role="toolbar" aria-label="Kendali halaman">
-          <button type="button" aria-label="Perkecil" disabled=${zoom === 1} onClick=${() => ubahZoom(-1)}><${Icon} n="minus" s=${20} w=${2.4} /></button>
-          <button type="button" class="bp-nomor" onClick=${() => setPergi(String(kini))}>${kini} / ${doc.numPages}</button>
-          <button type="button" aria-label="Perbesar" disabled=${zoom === ZOOM[ZOOM.length - 1]} onClick=${() => ubahZoom(1)}><${Icon} n="plus" s=${20} w=${2.4} /></button></div>`}
-    <${Sheet} open=${pergi != null} title="Pergi ke halaman" onClose=${() => setPergi(null)}>${pergi != null && doc ? html`<div class="bp-baru">
-      <${Field} label=${"Halaman (1–" + doc.numPages + ")"}><input class="in" type="number" inputmode="numeric" min="1" max=${doc.numPages} value=${pergi} onInput=${e => setPergi(e.target.value)} /></${Field}>
-      <${Btn} disabled=${!(+pergi >= 1 && +pergi <= doc.numPages)} onClick=${() => { const n = Math.round(+pergi); setPergi(null); setTimeout(() => keHal(n), 60); }}>Buka halaman</${Btn}></div>` : null}</${Sheet}>
+  const rujuk = doc ? rujukanHalaman(k, kini) : [], tema = doc ? temaHalaman(k, kini) : [], ditanda = adaTanda(id, kini);
+  const utama = rujuk.find(r => (BUKU[r.ref[0]] || {}).peran === "Dalil (nazham)") || rujuk[0];
+  const babKini = (meta.bab || []).filter(x => x[1] <= kini).slice(-1)[0];
+  return html`<div class=${"bpv" + (polos ? " polos" : "") + (malam ? " gelap" : "")}>
+    <header class="bpv-top"><button type="button" class="bpv-ib" aria-label="Kembali" onClick=${() => nav.back()}><${Icon} n="left" s=${24} /></button>
+      <div class="bpv-jd"><b>${b.judul}</b><small>${babKini ? babKini[0] : meta.peran || NAMA_MENU[b.menu]}</small></div>
+      <button type="button" class="bpv-ib" aria-label="Daftar isi" onClick=${() => setLembar("isi")}><${Icon} n="list" s=${22} /></button>
+      <button type="button" class=${"bpv-ib" + (ditanda ? " on" : "")} aria-label=${ditanda ? "Hapus penanda" : "Tandai halaman"} onClick=${() => { const a = togTanda(id, kini); segar(x => x + 1); toast(a ? `Halaman ${kini} ditandai` : "Penanda dihapus"); }}><${Icon} n=${ditanda ? "bookmark2" : "bookmark"} s=${21} /></button>
+      <button type="button" class="bpv-ib" aria-label="Pilihan lain" onClick=${() => setLembar("lain")}><${Icon} n="dots" s=${22} /></button></header>
+    ${err ? html`<div class="bpv-pesan"><p>${navigator.onLine === false ? "Tidak ada internet. Buku yang pernah dibuka bisa dibaca tanpa internet." : "Buku belum bisa dibuka. Periksa internet lalu coba lagi."}</p><${Btn} full=${false} onClick=${() => setCoba(c => c + 1)}>Coba lagi</${Btn}></div>`
+      : !doc ? html`<div class="bpv-pesan"><b>Membuka buku… ${muat ? Math.round(muat * 100) + "%" : ""}</b><div class="bp-prog"><i style=${`transform:scaleX(${muat})`}></i></div><small>Sekali dibuka, buku tersimpan di HP dan bisa dibaca tanpa internet.</small></div>`
+      : html`<div class=${"bpv-pager" + (zoom ? " kunci" : "")} ref=${pager} onScroll=${onScroll}>${Array.from({ length: n }, (_, i) => html`<${Halaman} key=${i} doc=${doc} n=${i + 1} aktif=${Math.abs(i + 1 - kini) <= 1} kini=${i + 1 === kini} uk=${uk} malam=${malam} onTap=${() => setPolos(p => !p)} onZoom=${setZoom} />`)}</div>`}
+    ${doc ? html`<footer class="bpv-bawah">
+      ${utama ? html`<div class="bpv-rujuk"><button type="button" class="bpv-r1" onClick=${() => bukaRujukan(utama.ref)}><i class="bp-peran" style=${`--w:${(BUKU[utama.ref[0]] || {}).warna || "#2E8B6E"}`}>${((BUKU[utama.ref[0]] || {}).peran || "").replace(" (nazham)", "")}</i><span><b>${labelRef(utama.ref)}</b><small>${(BUKU[utama.ref[0]] || {}).judul || ""} · hal. ${utama.ref[1]}</small></span><${Icon} n="right" s=${16} /></button>
+        ${rujuk.length > 1 ? html`<button type="button" class="bpv-rn" onClick=${() => setLembar("terkait")}>+${rujuk.length - 1}<small>terkait</small></button>` : null}</div>` : null}
+      <div class="bpv-nav"><button type="button" class="bpv-ib" aria-label="Halaman sebelumnya" disabled=${kini <= 1} onClick=${() => ke(kini - 1)}><${Icon} n="left" s=${20} /></button>
+        <input type="range" min="1" max=${n} value=${geserNo || kini} aria-label="Geser ke halaman" onInput=${e => setGeserNo(+e.target.value)} onChange=${e => { setGeserNo(null); ke(+e.target.value); }} />
+        <button type="button" class="bpv-hn" onClick=${() => setLembar("pergi")}>${geserNo || kini}<small>/ ${n}</small></button>
+        <button type="button" class="bpv-ib" aria-label="Halaman berikutnya" disabled=${kini >= n} onClick=${() => ke(kini + 1)}><${Icon} n="right" s=${20} /></button></div>
+    </footer>` : null}
+    <${Sheet} open=${lembar === "isi"} title="Daftar isi" onClose=${() => setLembar(null)}>${lembar === "isi" ? html`<div class="bpv-isi" ref=${el => el && !el._g && (el._g = 1, setTimeout(() => { const o = el.querySelector(".on"); if (o) o.scrollIntoView({ block: "center" }); }, 60))}>
+      ${(meta.bab || []).length ? meta.bab.map(([t, h], i) => { const nx = meta.bab[i + 1], on = kini >= h && (!nx || kini < nx[1]);
+        return html`<button type="button" class=${on ? "on" : ""} onClick=${() => { setLembar(null); setTimeout(() => ke(h), 60); }}><span>${t}</span><small>hal. ${h}</small></button>`; }) : html`<p class="small muted">Belum ada daftar isi untuk buku ini.</p>`}
+      ${tandaSemua().filter(t => t.id === id).length ? html`<h4>Penanda di buku ini</h4>${tandaSemua().filter(t => t.id === id).sort((a, c) => a.hal - c.hal).map(t => html`<button type="button" onClick=${() => { setLembar(null); setTimeout(() => ke(t.hal), 60); }}><span><${Icon} n="bookmark2" s=${15} /> Halaman ${t.hal}</span><small>${(temaHalaman(k, t.hal)[0] || {}).judul || ""}</small></button>`)}` : null}</div>` : null}</${Sheet}>
+    <${Sheet} open=${lembar === "terkait"} title=${"Terkait halaman " + kini} onClose=${() => setLembar(null)}>${lembar === "terkait" ? html`<div class="bpv-terkait">
+      ${tema.map(t => { const r = rujuk.filter(x => x.tema === t); if (!r.length) return null;
+        return html`<h4><button type="button" onClick=${() => { setLembar(null); nav.go("bukuTopik", { id: t.id }); }}>${t.ar ? html`<span dir="rtl">${t.ar}</span>` : null}${t.judul}<${Icon} n="right" s=${14} /></button></h4>
+          ${r.map(x => { const m = BUKU[x.ref[0]] || {}; return html`<button type="button" class="bt-ref" onClick=${() => { setLembar(null); bukaRujukan(x.ref); }}>
+            <span class="bt-tx"><i class="bp-peran" style=${`--w:${m.warna || "#2E8B6E"}`}>${m.peran || ""}</i><b>${labelRef(x.ref)}</b><small>${m.judul || ""}</small></span><span class="bt-hal">hal. ${x.ref[1]}</span></button>`; })}`; })}</div>` : null}</${Sheet}>
+    <${Sheet} open=${lembar === "pergi"} title="Pergi ke halaman" onClose=${() => setLembar(null)}>${lembar === "pergi" ? html`<${PergiHal} n=${n} kini=${kini} onPergi=${h => { setLembar(null); setTimeout(() => ke(h), 60); }} />` : null}</${Sheet}>
+    <${Sheet} open=${lembar === "lain"} title="Pilihan" onClose=${() => setLembar(null)}>${lembar === "lain" ? html`<div class="bpv-isi">
+      <button type="button" onClick=${() => { const v = !malam; setMalam(v); LS.tulis("mq:pdf.malam", v); }}><span><${Icon} n="moon" s=${17} /> Mode malam</span><small>${malam ? "Nyala" : "Mati"}</small></button>
+      <button type="button" onClick=${() => { setLembar(null); setPolos(true); }}><span><${Icon} n="eye" s=${17} /> Layar penuh</span><small>ketuk halaman untuk kembali</small></button>
+      ${tema[0] ? html`<button type="button" onClick=${() => { setLembar(null); nav.go("bukuTopik", { id: tema[0].id }); }}><span><${Icon} n="layers" s=${17} /> Topik halaman ini</span><small>${tema[0].judul}</small></button>` : null}
+      <a href=${b.url} target="_blank" rel="noopener" download=${b.judul + ".pdf"} onClick=${() => setLembar(null)}><span><${Icon} n="download" s=${17} /> Unduh PDF</span><small>${mb(b.b || 0)}</small></a>
+      <p class="small muted" style="margin:10px 2px 0">Geser kiri-kanan untuk pindah halaman. Ketuk dua kali atau cubit untuk memperbesar. Ketuk sekali untuk menyembunyikan tombol.</p></div>` : null}</${Sheet}>
   </div>`;
+}
+function PergiHal({ n, kini, onPergi }) {
+  const [v, setV] = useState(String(kini));
+  return html`<div class="bp-baru"><${Field} label=${"Halaman (1–" + n + ")"}><input class="in" type="number" inputmode="numeric" min="1" max=${n} value=${v} onInput=${e => setV(e.target.value)} /></${Field}>
+    <${Btn} disabled=${!(+v >= 1 && +v <= n)} onClick=${() => onPergi(+v)}>Buka halaman</${Btn}></div>`;
 }

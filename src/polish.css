@@ -3581,111 +3581,8 @@ html[data-tema=gelap] .rk-row{border-color:#2A3732}
 .libur-tutup b{font-size:16px}
 .libur-tutup p{margin:0 0 6px;color:var(--mut);font-size:14px;line-height:1.5;max-width:340px}
 
-/* v6.75 Tajwid & Buku Iqra — layar baru, terpisah dari Al-Qur'an */
-.tj,.iq{min-height:100vh}
-.tj-intro{margin:0;line-height:1.55}
-.tj-label{margin:14px 2px 8px;font-size:13px;font-weight:700;color:var(--mut)}
-.tj-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
-.tj-chip{display:flex;flex-direction:column;align-items:center;gap:3px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;min-width:54px}
-.tj-chip:active{background:#F2F7F4}
-.tj-chip-ar{font-family:"LPMQ","Amiri",serif;font-size:22px;color:#6A4A1E}
-.tj-chip small{font-size:11px;color:var(--mut)}
-.tj-chips2{display:flex;flex-wrap:wrap;gap:6px}
-.tj-salah .bl-list li:before{background:var(--a)}
-.tj-catatan{margin:10px 0 0;padding:8px 10px;border-radius:10px;background:#FCEDEA;color:#8A2A1F;font-size:13px}
-.tj-sifat-row{padding:8px 0;border-bottom:1px solid var(--line)}
-.tj-sifat-row:last-child{border-bottom:none}
-.tj-sifat-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
-.tj-sifat-h b{font-size:14.5px}
-.tj-bait{font-size:11.5px;color:var(--mut);white-space:nowrap}
-.tj-sifat-a{margin:3px 0;font-size:13.5px;color:var(--ink)}
-.tj-sifat-h2{margin:0;font-size:12.5px;color:var(--mut)}
-.tj-nazham-row{display:flex;gap:12px;padding:10px 2px;border-bottom:1px solid var(--line)}
-.tj-nazham-row:last-child{border-bottom:none}
-.tj-nazham-no{flex:none;width:30px;height:30px;border-radius:10px;background:#FBF3E2;color:#7E5200;font-weight:700;font-size:12.5px;display:flex;align-items:center;justify-content:center}
-.tj-nazham-row b{font-size:14px}.tj-nazham-row p{margin:2px 0 0;font-size:13.5px;color:var(--mut)}
-/* Buku Iqra */
-.iq-rak{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.iq-buku{display:flex;flex-direction:column;align-items:center;gap:4px;background:linear-gradient(160deg,#fff,#FBF3E2);border:1px solid #E9D5A4;border-radius:14px;padding:14px 6px 10px;position:relative}
-.iq-buku:active{transform:scale(.97)}
-.iq-buku-no{width:34px;height:34px;border-radius:50%;background:var(--gold);color:#3E2703;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:15px}
-.iq-buku b{font-size:13.5px;margin-top:2px}.iq-buku small{font-size:11.5px;color:var(--mut)}
-.iq-konsep{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
-.iq-konsep-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
-.iq-konsep-h b{font-size:14.5px}
-.iq-konsep-h small{font-size:11.5px;color:var(--mut);white-space:nowrap}
-.iq-konsep-contoh{margin:6px 0;font-family:"LPMQ","Amiri",serif;font-size:17px;color:#6A4A1E;direction:rtl;text-align:right}
-.iq-konsep-p{margin:0;font-size:13.5px;color:var(--ink);line-height:1.5}
-.iq-langkah{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
-.iq-langkah li{font-size:13.5px;line-height:1.5;color:var(--ink)}
-html[data-tema=gelap] .tj-chip,html[data-tema=gelap] .iq-konsep{background:#1C2723;border-color:#2A3732}
-html[data-tema=gelap] .tj-chip:active{background:#22302A}
-html[data-tema=gelap] .tj-sifat-a,html[data-tema=gelap] .iq-konsep-p,html[data-tema=gelap] .iq-langkah li{color:#E8F0EA}
-html[data-tema=gelap] .tj-chip-ar,html[data-tema=gelap] .iq-konsep-contoh{color:#E2C98A}
-html[data-tema=gelap] .tj-nazham-row,html[data-tema=gelap] .tj-sifat-row{border-color:#2A3732}
-html[data-tema=gelap] .tj-nazham-no{background:#332A14;color:#E2C98A}
-html[data-tema=gelap] .tj-catatan{background:#33201C;color:#F3B3A6}
-
-/* v6.77 Tajwid & Buku Iqra: rombak total setelah riset aplikasi tajwid/ngaji asli (Ilmi, Qara'a, dll
-   — keputusan pengguna 14 Des 2026) — latar "kitab" krem v6.76 DIBATALKAN (tidak berdasar referensi
-   nyata), kembali ke latar & kartu bawaan aplikasi (bersih, terang) seperti aplikasi tajwid aslinya;
-   judul kartu diberi warna aksen biru (var(--s)) seperti label bagian di aplikasi Ilmi. Halaman huruf
-   diberi kartu "hero" (huruf besar + nama, warna sesuai kelompok) dan kartu "Ilustrasi Makhraj" (lihat
-   di bawah) — dua hal yang terbukti ada di aplikasi tajwid nyata, bukan sekadar lingkaran angka polos. */
-.tj .card-h h3,.iq .card-h h3{color:var(--s)}
-.tj-hero{border-radius:18px;padding:22px 12px 16px;text-align:center;margin-bottom:10px;display:flex;flex-direction:column;align-items:center;gap:6px}
-.tj-hero-huruf{font-family:"LPMQ","Amiri",serif;font-size:56px;color:#fff;line-height:1}
-.tj-hero-nama{color:#fff;font-size:15px}
-.tj-letak{text-align:center;color:var(--mut);font-size:13px;margin:0 0 14px}
-.tj-letak b{color:var(--ink)}
-
-/* ilustrasi "letak makhraj" (kepala profil + satu zona menyala, karya sendiri) */
-.tj-ilus-wrap{display:flex;justify-content:center;padding:6px 0 2px}
-.tj-ilus{width:150px;height:auto;display:block}
-.tj-ilus-kepala{fill:#F0C29B;stroke:#C98F5E;stroke-width:1.6}
-.tj-ilus-telinga{fill:#F0C29B;stroke:#C98F5E;stroke-width:1.6}
-.tj-ilus-mata{fill:#3A2E12}
-html[data-tema=gelap] .tj-ilus-kepala,html[data-tema=gelap] .tj-ilus-telinga{fill:#8C6B48;stroke:#5C4426}
-html[data-tema=gelap] .tj-ilus-mata{fill:#1A1410}
-
-/* v6.78 Buku (BukuReader, src/buku.js): Tajwid & Buku Iqra dibaca seperti buku — geser halaman
-   (swipe) atau tombol Sebelumnya/Berikutnya yang menempel di dasar layar, bukan kartu/layar terpisah
-   yang harus dibuka satu-satu (keputusan pengguna 14 Des 2026, menggantikan rak buku + kartu v6.75-77).
-   Layar tetap menggulir biasa (seperti layar lain, bukan dikunci penuh seperti mode halaman Al-Qur'an)
-   — hanya tombol navigasi yang menempel (position:sticky, sama prinsipnya dengan .kb-tulis). */
-.bk-hal{touch-action:pan-y}
-.bk-kertas{animation:bkMasuk .2s ease both}
-@keyframes bkMasuk{from{opacity:0;transform:translateX(8px)}to{opacity:1;transform:translateX(0)}}
-html.gk-on .bk-kertas{animation:none}
-.bk-nav{position:sticky;bottom:0;z-index:15;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:4px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--bg)}
-.bk-nav span{font-size:12.5px;color:var(--mut);flex:1;text-align:center}
-.bk-nav button{flex:none;width:40px;height:40px;border-radius:12px;background:var(--card);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--ink)}
-.bk-nav button:disabled{opacity:.35}
-.bk-toc-btn{flex:none;width:36px;height:36px;border-radius:11px;background:var(--s);display:flex;align-items:center;justify-content:center}
-.bk-toc-bab{margin:16px 2px 6px;font-size:12.5px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.02em}
-.bk-toc-bab:first-child{margin-top:4px}
-.bk-toc-item{width:100%;text-align:left;padding:10px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line);margin-bottom:6px;font-size:14px;color:var(--ink)}
-.bk-toc-item.on{background:var(--s);border-color:var(--s);color:#fff;font-weight:700}
-
-/* v6.79 Tajwid & Buku Iqra: menu topik di depan + rujukan silang antarhalaman (keputusan pengguna 15
-   Des 2026, "bukan itu maksud saya" — bukan satu buku tanpa menu, tapi menu topik di depan + halaman
-   yang saling terhubung, mis. huruf → sifatnya → bait Nazham yang membahasnya, dengan tombol Kembali
-   untuk pulang). Tombol "Kembali" (riwayat lompatan) dibedakan warnanya dari tombol Daftar Isi agar
-   tidak tertukar. Kartu huruf & chip kelompok yang tadinya hanya teks kini tombol (bisa diketuk). */
-.bk-balik-btn{background:var(--a,#C0392B)}
-.bk-rujuk{display:inline-flex;align-items:center;gap:4px;margin-top:8px;padding:7px 12px;border-radius:999px;background:var(--s);color:#fff;font-size:12.5px;font-weight:700;border:0}
-.bk-rujuk:active{opacity:.85}
-.bk-sorot{animation:bkSorot 1.6s ease}
-@keyframes bkSorot{0%,100%{background:transparent}20%,60%{background:#FBF3E2}}
-html[data-tema=gelap] .bk-sorot{animation-name:bkSorotGelap}
-@keyframes bkSorotGelap{0%,100%{background:transparent}20%,60%{background:#332A14}}
-.tj-chip{font:inherit;cursor:pointer}
-.tj-chip:active{transform:scale(.96)}
-.tj-link-inline{font:inherit;color:var(--s);font-weight:700;text-decoration:underline;padding:0}
-
 /* v6.80 Buku PDF asli (menu Buku Iqra & Tajwid) */
 .bp-rak{margin-top:2px}
-.bp-kepala{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .bp-tambah{display:inline-flex;align-items:center;gap:5px;border:0;background:#E3F4EC;color:#0B7A45;font:inherit;font-size:13.5px;font-weight:700;padding:7px 12px;border-radius:999px;cursor:pointer;margin-top:6px}
 .bp-buka:active{background:rgba(16,40,28,.04)}
 .bp-t small{font-size:12.5px;color:var(--mut)}
@@ -3696,21 +3593,8 @@ html[data-tema=gelap] .bk-sorot{animation-name:bkSorotGelap}
 .bp-baru .small{margin:0}
 .bp-pratinjau{display:flex;justify-content:center;background:#F1F3F1;border-radius:12px;padding:10px;min-height:120px}
 .bp-pratinjau img{max-height:190px;max-width:100%;border-radius:4px;box-shadow:0 2px 8px rgba(0,0,0,.12);background:#fff}
-.bp-urut{display:flex;gap:8px}
 .bp-prog{height:6px;border-radius:3px;background:#E2E8E4;overflow:hidden}
 .bp-prog i{display:block;height:100%;background:#22B573;transform-origin:left;transition:transform .2s}
-.bp-unduh{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:12px;color:inherit}
-.bp-baca{min-height:100vh;background:#E6EAE7}
-.bp-gulir{overflow-x:auto;overscroll-behavior-x:contain;padding:10px 0 96px}
-.bp-isi{margin:0 auto;padding:0 8px;display:flex;flex-direction:column;gap:10px;box-sizing:border-box;min-width:100%}
-.bp-hal{position:relative;width:100%;background:#fff;border-radius:3px;box-shadow:0 1px 3px rgba(0,0,0,.14);scroll-margin-top:72px;overflow:hidden}
-.bp-hal:not(.siap){background:#fff linear-gradient(90deg,#fff,#F2F4F2 50%,#fff) 0 0/200% 100%}
-.bp-hal canvas{display:block;width:100%;height:100%}
-.bp-bar{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:2px;padding:4px;border-radius:999px;background:rgba(20,32,26,.86);color:#fff;box-shadow:0 6px 20px rgba(0,0,0,.22);z-index:40;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
-.bp-bar button{border:0;background:none;color:inherit;font:inherit;height:40px;min-width:44px;border-radius:999px;display:flex;align-items:center;justify-content:center;cursor:pointer}
-.bp-bar button:disabled{opacity:.35}
-.bp-bar .bp-nomor{font-weight:700;font-size:14.5px;padding:0 10px;font-variant-numeric:tabular-nums}
-html[data-tema=gelap] .bp-baca{background:#121714}
 html[data-tema=gelap] .bp-tambah{background:#1E3A2C;color:#8FE0B5}
 html[data-tema=gelap] .bp-t em{color:#8FE0B5}
 html[data-tema=gelap] .bp-kosong{background:#1B2420;border-color:#35453D}
@@ -3729,3 +3613,119 @@ html[data-tema=gelap] .bp-prog{background:#2A3530}
 .bp-atur{position:absolute;top:6px;right:6px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(255,255,255,.9);color:#43534B;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(0,0,0,.15);cursor:pointer}
 html[data-tema=gelap] .bp-kartu{background:#1B2420;box-shadow:0 0 0 1px rgba(255,255,255,.06)}
 html[data-tema=gelap] .bp-atur{background:rgba(27,36,32,.92);color:#C9D6CF}
+
+/* v6.82 Tajwid & Buku Iqra = buku PDF yang saling terhubung (menu, topik, pembaca geser kiri-kanan) */
+.bt-label{margin:16px 2px 8px;font-size:13px;font-weight:700;color:var(--mut)}
+.bt-pet{margin:-2px 2px 10px;font-size:13.5px;line-height:1.5;color:var(--mut)}
+.bt-catat{margin:16px 4px 8px;font-size:12.5px;line-height:1.5;color:var(--mut)}
+.bp-peran{display:inline-block;align-self:flex-start;font-style:normal;font-size:11px;font-weight:700;line-height:1;padding:4px 7px;border-radius:6px;color:var(--w);background:color-mix(in srgb,var(--w) 13%,transparent)}
+.bp-ket{font-size:12.5px;line-height:1.4;color:var(--mut);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.bp-t b{min-height:0}
+.bt-lanjut{width:100%;display:flex;align-items:center;gap:12px;border:0;font:inherit;text-align:left;cursor:pointer;margin-top:4px;padding:12px 14px;border-radius:16px;background:linear-gradient(120deg,#0B6E43,#13895A);color:#fff;box-shadow:0 4px 14px rgba(11,110,67,.22)}
+.bt-lanjut:active{transform:scale(.985)}
+.bt-lj-ic{flex:none;width:42px;height:42px;border-radius:12px;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center}
+.bt-lanjut .bt-tx small{color:rgba(255,255,255,.8)}
+.bt-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.bt-tx b{font-size:14.5px;line-height:1.3}
+.bt-tx small{font-size:12.5px;line-height:1.35;color:var(--mut)}
+.bt-kartu{background:var(--card,#fff);border-radius:16px;box-shadow:0 0 0 1px rgba(16,40,28,.07);padding:4px 12px;margin-bottom:10px}
+.bt-kartu h3{margin:10px 2px 8px;font-size:14px;font-weight:700}
+.bt-baris,.bt-ref{width:100%;display:flex;align-items:center;gap:11px;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer;padding:11px 2px;border-top:1px solid var(--line,#EEF3F0)}
+.bt-kartu>.bt-baris:first-child,.bt-kartu>.bt-ref:first-child,.bt-kartu>h3+.bt-baris{border-top:0}
+.bt-baris .bt-tx small{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.bt-baris:active,.bt-ref:active{background:rgba(16,40,28,.04)}
+.bt-ar{flex:none;min-width:40px;font-family:"LPMQ","Amiri",serif;font-size:21px;line-height:1;color:#7A5418;text-align:center}
+.bt-n{flex:none;min-width:24px;height:22px;padding:0 7px;border-radius:999px;background:#EDF4F0;color:#3D6152;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.bt-tanda{flex:none;width:34px;height:34px;border-radius:10px;background:#FFF4DC;color:#A6700E;display:flex;align-items:center;justify-content:center}
+.bt-mk{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding-bottom:6px}
+.bt-mk button{display:flex;flex-direction:column;align-items:center;gap:6px;border:0;font:inherit;color:inherit;cursor:pointer;padding:12px 2px 9px;border-radius:12px;background:#F6F1E6}
+.bt-mk button span{font-family:"LPMQ","Amiri",serif;font-size:17px;line-height:1.2;color:#6E4A12}
+.bt-mk button b{font-size:11px;font-weight:600;color:var(--mut);text-align:center;line-height:1.2}
+.bt-mk button:active{transform:scale(.96)}
+.bt-huruf{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px;padding-bottom:12px}
+.bt-huruf button{aspect-ratio:1;border:0;border-radius:12px;background:#F2F6F3;color:#163D2C;cursor:pointer;font-family:"LPMQ","Amiri",serif;font-size:24px;line-height:1;display:flex;align-items:center;justify-content:center;padding-top:4px}
+.bt-huruf button:active{background:#DDEFE5;transform:scale(.94)}
+.bt-jilid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;padding-bottom:12px}
+.bt-jilid button{display:flex;flex-direction:column;align-items:center;gap:2px;border:0;font:inherit;cursor:pointer;padding:10px 0 8px;border-radius:12px;color:var(--w);background:color-mix(in srgb,var(--w) 11%,transparent)}
+.bt-jilid b{font-size:22px;line-height:1.1}.bt-jilid span{font-size:11px;font-weight:600}
+.bt-hero{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:18px 16px 16px;border-radius:18px;background:linear-gradient(160deg,#FBF6EA,#F3EAD3);margin-top:4px}
+.bt-hero-ar{font-family:"LPMQ","Amiri",serif;font-size:46px;line-height:1.35;color:#5E3E0C}
+.bt-hero p{margin:0;font-size:14px;line-height:1.55;color:#4D4535;max-width:32em}
+.bt-ref-s{flex:none;width:46px;height:46px;border-radius:10px;background:#EEF2EF;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#7C8C83}
+.bt-ref-s img{width:100%;height:100%;object-fit:cover}
+.bt-ref .bt-tx b{font-size:14px}
+.bt-hal{flex:none;font-size:12.5px;font-weight:700;color:#0B7A45;font-variant-numeric:tabular-nums}
+.bt-ref.mati{opacity:.55}
+.bt-chips{display:flex;flex-wrap:wrap;gap:8px}
+.bt-chips button{display:inline-flex;align-items:center;gap:7px;border:0;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;padding:8px 12px;border-radius:999px;background:var(--card,#fff);box-shadow:0 0 0 1px rgba(16,40,28,.1);color:inherit}
+.bt-chips span{font-family:"LPMQ","Amiri",serif;font-size:17px;line-height:1;color:#7A5418}
+html[data-tema=gelap] .bt-kartu,html[data-tema=gelap] .bt-chips button{background:#1B2420;box-shadow:0 0 0 1px rgba(255,255,255,.07)}
+html[data-tema=gelap] .bt-baris,html[data-tema=gelap] .bt-ref{border-color:#2A3732}
+html[data-tema=gelap] .bt-ar,html[data-tema=gelap] .bt-chips span{color:#E2C98A}
+html[data-tema=gelap] .bt-n{background:#25332C;color:#B9D6C7}
+html[data-tema=gelap] .bt-tanda{background:#3A2E14;color:#F0C36A}
+html[data-tema=gelap] .bt-mk button{background:#2A261C}html[data-tema=gelap] .bt-mk button span{color:#E8CC8C}
+html[data-tema=gelap] .bt-huruf button{background:#22302A;color:#E4F1EA}
+html[data-tema=gelap] .bt-hero{background:linear-gradient(160deg,#2A251A,#221E15)}
+html[data-tema=gelap] .bt-hero-ar{color:#EBD08F}html[data-tema=gelap] .bt-hero p{color:#D8CFBC}
+html[data-tema=gelap] .bt-ref-s{background:#26302B}
+html[data-tema=gelap] .bt-hal{color:#8FE0B5}
+html[data-tema=gelap] .bp-peran{background:color-mix(in srgb,var(--w) 26%,transparent);color:color-mix(in srgb,var(--w) 45%,#fff)}
+html[data-tema=gelap] .bt-jilid button{background:color-mix(in srgb,var(--w) 22%,transparent);color:color-mix(in srgb,var(--w) 45%,#fff)}
+/* pembaca */
+.bpv{position:fixed;inset:0;z-index:40;height:100dvh;display:flex;flex-direction:column;background:#E7EBE8;color:#14261D}
+.bpv-top{flex:none;display:flex;align-items:center;gap:2px;padding:calc(env(safe-area-inset-top) + 6px) 6px 6px;background:#fff;box-shadow:0 1px 0 rgba(16,40,28,.08);transition:margin .22s ease,opacity .2s}
+.bpv-jd{flex:1;min-width:0;display:flex;flex-direction:column;padding:0 4px}
+.bpv-jd b{font-size:15px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bpv-jd small{font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bpv-ib{flex:none;width:42px;height:42px;border:0;border-radius:12px;background:none;color:inherit;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.bpv-ib:active{background:rgba(16,40,28,.07)}.bpv-ib:disabled{opacity:.3}
+.bpv-ib.on{color:#C88A0E}
+.bpv-pager{flex:1 1 auto;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;touch-action:pan-x}
+.bpv-pager::-webkit-scrollbar{display:none}
+.bpv-pager.kunci{overflow-x:hidden;touch-action:none}
+.bpv-hal{position:relative;flex:0 0 100%;height:100%;scroll-snap-align:center;scroll-snap-stop:always;overflow:hidden;display:flex;align-items:center;justify-content:center;touch-action:pan-x;user-select:none;-webkit-user-select:none}
+.bpv-hal.zoom{touch-action:none}
+.bpv-hal canvas{display:block;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.16);transform-origin:center;will-change:transform}
+.bpv-hal:not(.siap) canvas{display:none}
+.bpv-no{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:700;color:rgba(20,38,29,.18)}
+.bpv-hal.siap .bpv-no{display:none}
+.bpv-hal canvas.malam{filter:invert(.9) hue-rotate(180deg)}
+.bpv-pesan{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center}
+.bpv-pesan .bp-prog{width:min(260px,70vw)}
+.bpv-pesan small,.bpv-pesan p{font-size:13.5px;line-height:1.5;color:var(--mut);max-width:30em;margin:0}
+.bpv-bawah{flex:none;display:flex;flex-direction:column;gap:6px;padding:8px 10px calc(env(safe-area-inset-bottom) + 8px);background:#fff;box-shadow:0 -1px 0 rgba(16,40,28,.08);transition:margin .22s ease,opacity .2s}
+.bpv-rujuk{display:flex;gap:6px}
+.bpv-r1{flex:1;min-width:0;display:flex;align-items:center;gap:9px;border:0;font:inherit;color:inherit;text-align:left;cursor:pointer;padding:7px 10px;border-radius:12px;background:#F4EFE3}
+.bpv-r1>span{flex:1;min-width:0;display:flex;flex-direction:column}
+.bpv-r1 b{font-size:13.5px;line-height:1.25}
+.bpv-r1 small{font-size:11.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bpv-rn{flex:none;border:0;font:inherit;font-size:14px;font-weight:700;cursor:pointer;padding:4px 11px;border-radius:12px;background:#EDF4F0;color:#2C5A45;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.bpv-rn small{font-size:10.5px;font-weight:600}
+.bpv-nav{display:flex;align-items:center;gap:4px}
+.bpv-nav input[type=range]{flex:1;min-width:0;accent-color:#0B7A45;height:28px}
+.bpv-hn{flex:none;border:0;background:#EDF4F0;color:#14261D;font:inherit;font-weight:700;font-size:14px;padding:6px 10px;border-radius:10px;cursor:pointer;font-variant-numeric:tabular-nums;min-width:66px}
+.bpv-hn small{font-size:12px;font-weight:600;color:var(--mut);margin-left:3px}
+.bpv.polos .bpv-top{margin-top:-120px;opacity:0;pointer-events:none}
+.bpv.polos .bpv-bawah{margin-bottom:-200px;opacity:0;pointer-events:none}
+.bpv-isi,.bpv-terkait{display:flex;flex-direction:column}
+.bpv-isi>button,.bpv-isi>a{display:flex;align-items:center;justify-content:space-between;gap:12px;border:0;background:none;font:inherit;color:inherit;text-decoration:none;text-align:left;cursor:pointer;padding:12px 4px;border-top:1px solid var(--line,#EEF3F0)}
+.bpv-isi>button:first-child{border-top:0}
+.bpv-isi>button span,.bpv-isi>a span{display:flex;align-items:center;gap:8px;font-size:14.5px}
+.bpv-isi>button small,.bpv-isi>a small{flex:none;font-size:12.5px;color:var(--mut);font-variant-numeric:tabular-nums}
+.bpv-isi>button.on{color:#0B7A45;font-weight:700}
+.bpv-isi h4,.bpv-terkait h4{margin:14px 2px 4px;font-size:13px;color:var(--mut)}
+.bpv-terkait h4:first-child{margin-top:2px}
+.bpv-terkait h4 button{display:inline-flex;align-items:center;gap:7px;border:0;background:none;font:inherit;font-weight:700;color:#0B7A45;cursor:pointer;padding:4px 0}
+.bpv-terkait h4 span{font-family:"LPMQ","Amiri",serif;font-size:18px;line-height:1;color:#7A5418}
+.bpv-terkait .bt-ref{border-top:1px solid var(--line,#EEF3F0)}
+html[data-tema=gelap] .bpv{background:#0F1311;color:#E6EEE9}
+html[data-tema=gelap] .bpv-top,html[data-tema=gelap] .bpv-bawah{background:#18201C;box-shadow:0 0 0 1px rgba(255,255,255,.05)}
+html[data-tema=gelap] .bpv-ib:active{background:rgba(255,255,255,.08)}
+html[data-tema=gelap] .bpv-no{color:rgba(255,255,255,.15)}
+html[data-tema=gelap] .bpv-r1{background:#2A261C}
+html[data-tema=gelap] .bpv-rn,html[data-tema=gelap] .bpv-hn{background:#25332C;color:#DCEBE3}
+html[data-tema=gelap] .bpv-isi>button.on,html[data-tema=gelap] .bpv-terkait h4 button{color:#8FE0B5}
+html[data-tema=gelap] .bpv-isi>button,html[data-tema=gelap] .bpv-isi>a,html[data-tema=gelap] .bpv-terkait .bt-ref{border-color:#2A3732}
+html[data-tema=gelap] .bpv-terkait h4 span{color:#E2C98A}
+.bpv.gelap{background:#0B0E0D}

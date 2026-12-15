@@ -37,8 +37,6 @@ import * as AL from "./alumni.js";
 import * as BA from "./beranda_atur.js";
 import * as QR from "./quran.js";
 import * as DZ from "./dzikir.js";
-import * as TJ from "./tajwid_panduan.js";
-import * as IQ from "./iqra_panduan.js";
 import * as SY from "./s_system.js";
 import { YangBaru, LembarBaru } from "./yangbaru.js";
 import { pasangPembaruan, PilPembaruan } from "./pembaruan.js";
@@ -86,8 +84,8 @@ const SCREENS = {
   pengelolaan: W.Pengelolaan, dataAwal: W.DataAwal, targetHafalan: W.TargetHafalan, kinerjaTahfidz: W.KinerjaTahfidz, rekapHalaqah: W.RekapHalaqah, peringkat: W.Peringkat, rekapTasmi: W.RekapTasmi, bawahKkm: W.BawahKkm,
   dataMaster: AD.DataMaster, santriAdmin: AD.SantriAdmin, akunAdmin: AD.AkunAdmin, asramaAdmin: AD.AsramaAdmin, kelasAdmin: AD.KelasAdmin, impor: AI.ImporSantri, imporAwal: AI.ImporAwal, asisten: AS.Asisten, imporJadwal: AI.ImporJadwal, pengumuman: AD.Pengumuman,
   ubahSandi: SY.UbahSandi, yangBaru: YangBaru, privasi: SY.Privasi, bantuan: SY.Bantuan, tentang: SY.Tentang, sholat: SH.JadwalSholat, kabar: KB.KabarBaca, kabarSemua: KB.KabarSemua, kabarProfil: KB.KabarProfil, kabarJelajah: KB.KabarJelajah, albumBaru: SE.AlbumBaru, izinAjuan: IA.IzinAjuan, alumni: AL.DataAlumni, berandaAtur: BA.BerandaAtur, kabarAktivitas: KB.KabarAktivitas, kabarPost: KB.KabarPost, semuaMenu: HM.SemuaMenu, waliIzin: HM.WaliIzin, quran: QR.Quran, quranHalaman: QR.QuranHalaman, quranAyat: QR.QuranAyat, quranSimpan: QR.QuranSimpan, quranCari: QR.QuranCari, quranAtur: QR.QuranAtur, quranUnduh: QR.QuranUnduh, quranTajwid: QR.QuranTajwid, dzikir: DZ.Dzikir, dzikirKoleksi: DZ.DzikirKoleksi, dzikirBaca: DZ.DzikirBaca, tasbih: DZ.Tasbih,
-  tajwid: TJ.TajwidMenu, tajwidBuku: TJ.TajwidBuku, bacaPdf: BP.BacaPdf,
-  iqra: IQ.IqraMenu, iqraBuku: IQ.IqraBuku, jadwalSaya: HM.JadwalSaya, story: KB.StoryLihat, storyBaru: KB.StoryBaru,
+  tajwid: BP.MenuTajwid, bukuTopik: BP.BukuTopik, bacaPdf: BP.BacaPdf,
+  iqra: BP.MenuIqra, jadwalSaya: HM.JadwalSaya, story: KB.StoryLihat, storyBaru: KB.StoryBaru,
   pantauan: PT.PantauanSantri, gabung: GB.Gabung, riwayatSaya: HM.RiwayatSaya, yyTahfidz: YY.YyTahfidz, yyKurikulum: YY.YyKurikulum, yyKesantrian: YY.YyKesantrian, yySdm: YY.YySdm, santri: SA.SantriDetail, raporList: SA.RaporList, raporView: SA.RaporView, kinerjaAll: SA.KinerjaAll,
   profil: PF.Profil, laporanGalat: GL.LaporanGalat, ringkasBulan: RB.RingkasBulan, dokumen: DK.Dokumen, dokumenBaca: DK.DokumenBaca, kirimRingkas: RB.KirimRingkas, keamanan: PF.Keamanan, waliProfil: PF.WaliProfil, biodataAsrama: PF.BiodataAsrama, biodataSantri: PF.WaliProfil, laporan: LP.Laporan, laporanBaca: LP.LaporanBaca, laporanBagian: LP.LaporanBagian, notifikasi: NT.Notifikasi, kotakNotif: NT.KotakNotif, pengetahuanAI: PG.PengetahuanAI, notifRinci: NotifRinci,
   halaqahAdmin: HQ.HalaqahAdmin, halaqahEdit: HQ.HalaqahEdit,
