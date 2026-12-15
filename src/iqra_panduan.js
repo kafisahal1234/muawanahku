@@ -12,6 +12,7 @@
 // Akses: semua akun + tamu (publik), seperti Al-Qur'an & Dzikir.
 import { useEffect, useMemo, useState } from "preact/hooks";
 import { html, nav, SubHeader, Card, Pill, Tile, Kerangka } from "./ui.js";
+import { RakPdf } from "./buku_pdf.js";
 import { BukuReader, Rujuk } from "./buku.js";
 
 let _d = null, _j = null;
@@ -81,6 +82,7 @@ export function IqraMenu() {
   const bk = n => nav.go("iqraBuku", { awal: n });
   return html`<div class="iq"><${SubHeader} title="Buku Iqra" sub="Metode mengajar & peta konsep" />
     <div class="wrap">
+      <${RakPdf} menu="iqra" />
       <${Card}><p class="tj-intro">Panduan metode mengajar Iqra' dan peta konsep tiap jilid — untuk guru dan wali, bukan halaman latihan baca buku Iqra' itu sendiri.</p></${Card}>
       <p class="tj-label">Pilih topik</p>
       <div class="tiles">

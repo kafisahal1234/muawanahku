@@ -7444,5 +7444,17 @@ export const KAMUS2 = {
 "Asisten AI khusus akun ustadz. Untuk pertanyaan tentang ananda, silakan hubungi wali asrama lewat menu Akun → Hubungi ustadz.": ["The AI Assistant is for teacher accounts only. For questions about your child, please contact the dorm guardian via Account → Contact teachers.", "المساعد الذكي خاص بحسابات الأساتذة. للاستفسار عن ابنكم تواصلوا مع مشرف السكن من الحساب ← التواصل مع الأساتذة."],
 "Tinta selalu hitam, termasuk dari foto berwarna.": ["Ink is always black, even from colored photos.", "الحبر أسود دائمًا حتى من الصور الملونة."],
 "Centang semua": ["Check all", "تحديد الكل"],
-"Hapus centang": ["Uncheck all", "إلغاء التحديد"]
+"Hapus centang": ["Uncheck all", "إلغاء التحديد"],
+"Buku PDF": ["PDF books", "كتب PDF"],
+"Tambah PDF": ["Add PDF", "إضافة PDF"],
+"Unggah": ["Upload", "رفع"],
+"Atur buku": ["Manage book", "إدارة الكتاب"],
+"Judul buku": ["Book title", "عنوان الكتاب"],
+"Simpan judul": ["Save title", "حفظ العنوان"],
+"Naikkan": ["Move up", "نقل لأعلى"],
+"Turunkan": ["Move down", "نقل لأسفل"],
+"Hapus buku": ["Delete book", "حذف الكتاب"],
+"Pergi ke halaman": ["Go to page", "انتقل إلى الصفحة"],
+"Buka halaman": ["Open page", "افتح الصفحة"],
+"Membuka buku…": ["Opening book…", "جارٍ فتح الكتاب…"]
 };
