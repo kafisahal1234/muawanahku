@@ -3669,7 +3669,7 @@ html[data-tema=gelap] .bp-peran{background:color-mix(in srgb,var(--w) 26%,transp
 .bpv-pager.kunci{overflow-x:hidden;touch-action:none}
 .bpv-hal{position:relative;flex:0 0 100%;height:100%;scroll-snap-align:center;scroll-snap-stop:always;overflow:hidden;display:flex;align-items:center;justify-content:center;touch-action:pan-x;user-select:none;-webkit-user-select:none}
 .bpv-hal.zoom{touch-action:none}
-.bpv-hal canvas{display:block;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.16);transform-origin:center;will-change:transform}
+.bpv-hal canvas{display:block;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.16);transform-origin:center}
 .bpv-hal:not(.siap) canvas{display:none}
 .bpv-no{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:700;color:rgba(20,38,29,.18)}
 .bpv-hal.siap .bpv-no{display:none}
@@ -3804,8 +3804,13 @@ html[data-tema=gelap] .bp-saran b{color:#E6EEE9}
 .bt-huruf button span{display:flex;align-items:center;justify-content:center;flex:1;font-size:25px;line-height:1;padding-bottom:6px}
 .bt-huruf button small{line-height:1.1}
 /* v6.85 halaman buku = gambar (tanpa pdf.js) */
-.bpv-gb{position:relative;flex:none;overflow:hidden;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.16);transform-origin:center;will-change:transform}
+.bpv-gb{position:relative;flex:none;overflow:hidden;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.16);transform-origin:center}
 .bpv-gb img{position:absolute;display:block;max-width:none;user-select:none;-webkit-user-select:none;-webkit-user-drag:none;pointer-events:none}
 .bpv-gb i{position:absolute;display:block}
 .bpv-gb.malam{filter:invert(.9) hue-rotate(180deg)}
 .bpv-hal:not(.siap) .bpv-gb{background:#fff linear-gradient(100deg,#fff 30%,#EEF2EF 50%,#fff 70%) 0 0/300% 100%}
+
+/* v6.86 (laporan pengguna: buku membuat aplikasi refresh di semua HP): dulu SETIAP halaman (100+) memakai will-change:transform
+   → tiap halaman jadi lapisan grafis sendiri seukuran layar → memori grafis HP habis → aplikasi dimuat ulang.
+   Kini lapisan hanya untuk halaman yang sedang diperbesar; halaman di luar layar tidak digambar sama sekali. */
+.bpv-hal.zoom .bpv-gb,.bpv-hal.zoom canvas{will-change:transform}

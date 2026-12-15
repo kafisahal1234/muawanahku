@@ -275,12 +275,12 @@ function Halaman({ doc, buku, kunci, n, aktif, kini, uk, malam, onTap, onZoom })
   // gambar halaman (hanya yang dekat layar), muat pas di kotak; resolusi naik saat diperbesar
   // mode gambar: ukuran kotak dihitung dari ukuran halaman + bagian yang ditampilkan; gambar hanya dipasang untuk halaman dekat
   useLayoutEffect(() => {
-    if (!gb) return; const c = cv.current, el = box.current; if (!c || !el) return;
+    if (!gb || !aktif) return; const c = cv.current, el = box.current; if (!c || !el) return;
     const rp = rapiHalaman(kunci, n), [x0, y0, x1, y1] = rp ? rp.potong : [0, 0, 1, 1], cw = buku.gambar.w * (x1 - x0), ch = buku.gambar.h * (y1 - y0);
     const bw = el.clientWidth - 12, bh = el.clientHeight - 12; if (bw <= 0 || bh <= 0) return;
     const fit = Math.min(bw / cw, bh / ch), W = Math.floor(cw * fit), H = Math.floor(ch * fit);
     c.style.width = W + "px"; c.style.height = H + "px"; z.current.W = W; z.current.H = H;
-  }, [gb, n, uk]);
+  }, [gb, n, uk, aktif]);
   useEffect(() => {
     if (gb) return;
     const c = cv.current, el = box.current; if (!c || !el) return; let tugas = null, batal = false;
@@ -327,7 +327,7 @@ function Halaman({ doc, buku, kunci, n, aktif, kini, uk, malam, onTap, onZoom })
         else { s.tapT = t; s.tapXY = [e.clientX, e.clientY]; clearTimeout(s.timer); s.timer = setTimeout(onTap, 300); } }
       else if (s.gerak && z.current.s > 1) setZ(z.current.s, z.current.x, z.current.y, true); } };
   return html`<div class=${"bpv-hal" + (kini && z.current.s > 1 ? " zoom" : "")} ref=${box} data-n=${n} onPointerDown=${turun} onPointerMove=${gerak} onPointerUp=${naik} onPointerCancel=${naik}>
-    ${gb ? html`<div ref=${cv} class=${"bpv-gb" + (malam ? " malam" : "")}>${aktif ? html`<${GambarHal} src=${gb} rp=${rapiHalaman(kunci, n)} onSiap=${() => box.current && box.current.classList.add("siap")} />` : null}</div>`
+    ${gb ? (aktif ? html`<div ref=${cv} class=${"bpv-gb" + (malam ? " malam" : "")}><${GambarHal} src=${gb} rp=${rapiHalaman(kunci, n)} onSiap=${() => box.current && box.current.classList.add("siap")} /></div>` : null)
       : html`<canvas ref=${cv} class=${malam ? "malam" : ""}></canvas>`}<span class="bpv-no">${n}</span></div>`;
 }
 
