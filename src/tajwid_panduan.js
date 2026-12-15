@@ -23,6 +23,7 @@
 // sumber tidak cukup diandalkan untuk teks klasik).
 import { useEffect, useMemo, useState } from "preact/hooks";
 import { html, nav, SubHeader, Card, Pill, Tile, Kerangka, TILE } from "./ui.js";
+import { RakPdf } from "./buku_pdf.js";
 import { BukuReader, Rujuk } from "./buku.js";
 
 let _d = null, _j = null;
@@ -190,6 +191,7 @@ export function TajwidMenu() {
   const bk = n => nav.go("tajwidBuku", { awal: n });
   return html`<div class="tj"><${SubHeader} title="Tajwid" sub="Makharijul & Sifat Huruf" />
     <div class="wrap">
+      <${RakPdf} menu="tajwid" />
       <${Card}><p class="tj-intro">Belajar tempat keluarnya huruf (Makharijul Huruf) dan sifat-sifatnya, dengan rujukan Nazham Muqaddimah Al-Jazariyah — tiap bagian saling terhubung.</p></${Card}>
       <p class="tj-label">Pilih topik</p>
       <div class="tiles">

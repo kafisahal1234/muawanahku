@@ -1,6 +1,6 @@
 rules_version = '2';
 // Aturan Cloud Storage MuawanahQu (paket Blaze).
-// Berkas: story/<id>.jpg (24 jam, dihapus otomatis 2 hari), album/<id>_<i>.jpg, sorotan/<id>.jpg, slide/<id>_<ts>.(jpg|mp4).
+// Berkas: story/<id>.jpg (24 jam, dihapus otomatis 2 hari), album/<id>_<i>.jpg, sorotan/<id>.jpg, slide/<id>_<ts>.(jpg|mp4), buku/<id>.(pdf|jpg).
 // Prinsip sama dengan firestore.rules: hanya perangkat dengan sesi sah (mk_sesi) yang boleh membaca/mengunggah.
 // Alamat unduhan (berisi token acak) hanya tersimpan di dokumen Firestore yang sudah dijaga aturan database.
 service firebase.storage {
@@ -44,6 +44,15 @@ service firebase.storage {
       allow create: if admin() && (gambar(3 * 1024 * 1024) || (request.resource.contentType == 'video/mp4' && request.resource.size <= 8 * 1024 * 1024));
       allow update: if false;
       allow delete: if admin();
+    }
+    // v6.80 Buku PDF (menu Buku Iqra & Tajwid): diunggah Admin/pimpinan, dibaca semua akun pondok (bukan tamu)
+    function pengelolaBuku() { return staf() && peran().username == sesi().u && peran().roles.hasAny(['admin', 'mudir', 'wadir_tahfidz', 'wadir_kurikulum']); }
+    match /buku/{f} {
+      allow get: if staf() || wali();
+      allow list: if staf();
+      allow create: if pengelolaBuku() && ((request.resource.contentType == 'application/pdf' && request.resource.size <= 40 * 1024 * 1024) || gambar(1024 * 1024));
+      allow update: if false;
+      allow delete: if pengelolaBuku();
     }
     // selain folder di atas: tertutup
     match /{semua=**} {

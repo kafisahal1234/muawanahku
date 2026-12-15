@@ -14,7 +14,7 @@ function muatXLSX() {
   if (!xlsxP) xlsxP = imp("https://cdn.sheetjs.com/xlsx-0.20.3/package/xlsx.mjs").catch(() => imp(urlLokal("vendor/xlsx.mjs"))).catch(e => { xlsxP = null; throw e; });
   return xlsxP;
 }
-function muatPDF() {
+export function muatPDF() {
   if (!pdfP) pdfP = imp(urlLokal("vendor/pdf.min.mjs")).then(m => { m.GlobalWorkerOptions.workerSrc = urlLokal("vendor/pdf.worker.min.mjs"); return m; }).catch(e => { pdfP = null; throw e; });
   return pdfP;
 }

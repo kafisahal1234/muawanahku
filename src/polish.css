@@ -3682,3 +3682,47 @@ html[data-tema=gelap] .bk-sorot{animation-name:bkSorotGelap}
 .tj-chip{font:inherit;cursor:pointer}
 .tj-chip:active{transform:scale(.96)}
 .tj-link-inline{font:inherit;color:var(--s);font-weight:700;text-decoration:underline;padding:0}
+
+/* v6.80 Buku PDF asli (menu Buku Iqra & Tajwid) */
+.bp-rak{margin-top:2px}
+.bp-kepala{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.bp-tambah{display:inline-flex;align-items:center;gap:5px;border:0;background:#E3F4EC;color:#0B7A45;font:inherit;font-size:13.5px;font-weight:700;padding:7px 12px;border-radius:999px;cursor:pointer;margin-top:6px}
+.bp-daftar{display:flex;flex-direction:column;gap:8px}
+.bp-item{display:flex;align-items:stretch;background:var(--card,#fff);border-radius:16px;box-shadow:0 1px 2px rgba(16,40,28,.06),0 0 0 1px rgba(16,40,28,.06);overflow:hidden}
+.bp-buka{flex:1;min-width:0;display:flex;align-items:center;gap:12px;border:0;background:none;font:inherit;color:inherit;text-align:left;padding:10px 10px 10px 10px;cursor:pointer}
+.bp-buka:active{background:rgba(16,40,28,.04)}
+.bp-sampul{flex:none;width:56px;height:72px;border-radius:8px;background:#F1F3F1;display:flex;align-items:center;justify-content:center;overflow:hidden;color:#7C8C83;box-shadow:0 0 0 1px rgba(16,40,28,.08)}
+.bp-sampul img{width:100%;height:100%;object-fit:contain;background:#fff}
+.bp-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.bp-t b{font-size:15px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.bp-t small{font-size:12.5px;color:var(--mut)}
+.bp-t em{font-style:normal;color:#0B7A45;font-weight:600}
+.bp-atur{flex:none;width:44px;border:0;border-left:1px solid rgba(16,40,28,.07);background:none;color:#6B7A72;cursor:pointer}
+.bp-kosong{display:flex;gap:10px;align-items:flex-start;background:var(--card,#fff);border:1px dashed #C9D6CE;border-radius:16px;padding:14px;font-size:14px;line-height:1.5;color:var(--mut)}
+.bp-kosong svg{flex:none;margin-top:1px}
+.bp-baru{display:flex;flex-direction:column;gap:10px}
+.bp-baru .small{margin:0}
+.bp-pratinjau{display:flex;justify-content:center;background:#F1F3F1;border-radius:12px;padding:10px;min-height:120px}
+.bp-pratinjau img{max-height:190px;max-width:100%;border-radius:4px;box-shadow:0 2px 8px rgba(0,0,0,.12);background:#fff}
+.bp-urut{display:flex;gap:8px}
+.bp-prog{height:6px;border-radius:3px;background:#E2E8E4;overflow:hidden}
+.bp-prog i{display:block;height:100%;background:#22B573;transform-origin:left;transition:transform .2s}
+.bp-unduh{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:12px;color:inherit}
+.bp-baca{min-height:100vh;background:#E6EAE7}
+.bp-gulir{overflow-x:auto;overscroll-behavior-x:contain;padding:10px 0 96px}
+.bp-isi{margin:0 auto;padding:0 8px;display:flex;flex-direction:column;gap:10px;box-sizing:border-box;min-width:100%}
+.bp-hal{position:relative;width:100%;background:#fff;border-radius:3px;box-shadow:0 1px 3px rgba(0,0,0,.14);scroll-margin-top:72px;overflow:hidden}
+.bp-hal:not(.siap){background:#fff linear-gradient(90deg,#fff,#F2F4F2 50%,#fff) 0 0/200% 100%}
+.bp-hal canvas{display:block;width:100%;height:100%}
+.bp-bar{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:2px;padding:4px;border-radius:999px;background:rgba(20,32,26,.86);color:#fff;box-shadow:0 6px 20px rgba(0,0,0,.22);z-index:40;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.bp-bar button{border:0;background:none;color:inherit;font:inherit;height:40px;min-width:44px;border-radius:999px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.bp-bar button:disabled{opacity:.35}
+.bp-bar .bp-nomor{font-weight:700;font-size:14.5px;padding:0 10px;font-variant-numeric:tabular-nums}
+html[data-tema=gelap] .bp-baca{background:#121714}
+html[data-tema=gelap] .bp-item{background:#1B2420;box-shadow:0 0 0 1px rgba(255,255,255,.06)}
+html[data-tema=gelap] .bp-atur{border-left-color:rgba(255,255,255,.07);color:#A9B8B0}
+html[data-tema=gelap] .bp-tambah{background:#1E3A2C;color:#8FE0B5}
+html[data-tema=gelap] .bp-t em{color:#8FE0B5}
+html[data-tema=gelap] .bp-kosong{background:#1B2420;border-color:#35453D}
+html[data-tema=gelap] .bp-sampul,html[data-tema=gelap] .bp-pratinjau{background:#26302B}
+html[data-tema=gelap] .bp-prog{background:#2A3530}
