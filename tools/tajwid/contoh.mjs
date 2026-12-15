@@ -114,3 +114,18 @@ for (const [r, l] of Object.entries(cand)) {
   console.log(r.padEnd(20), l.length, "→", pilih.map(c => c[0] + ":" + c[1]).join(" "));
 }
 writeFileSync(new URL("../../src/tajwid_contoh.js", import.meta.url), "// dibuat otomatis oleh tools/tajwid/contoh.mjs — jangan diubah tangan\nexport const CONTOH = " + JSON.stringify(hasil) + ";\n");
+// v6.89: bank soal permainan — semua kemunculan satu hukum dalam satu ayat digabung (agar "ketuk kata yang …" adil),
+// ayat ≤ 14 kata, juz 30/29/28 & surah pendek dulu, maks. 24 ayat per hukum.
+const BANK = 24, soal = {};
+for (const [r, l] of Object.entries(cand)) {
+  const per = new Map();
+  for (const c of l) { if (c[3] > 14 || c[3] < 4) continue; const k = c[0] + ":" + c[1]; const x = per.get(k); if (x) { for (const q of c[2]) if (!x[2].some(p => p[0] === q[0] && p[1] === q[1])) x[2].push(q); } else per.set(k, [c[0], c[1], c[2].map(q => q.slice()), c[3]]); }
+  const nilai = c => (c[0] >= 78 ? 0 : c[0] >= 67 ? 1 : c[0] >= 58 ? 2 : 3) * 100 + Math.abs(c[3] - 7);
+  const urut = [...per.values()].sort((x, y) => nilai(x) - nilai(y) || x[0] - y[0] || x[1] - y[1]);
+  const pilih = [], surah = new Map();
+  for (const c of urut) { if (pilih.length >= BANK) break; const n = surah.get(c[0]) || 0; if (n >= 3) continue; surah.set(c[0], n + 1); pilih.push(c); }
+  for (const c of urut) { if (pilih.length >= BANK) break; if (!pilih.includes(c)) pilih.push(c); }
+  soal[r] = pilih.map(c => [c[0], c[1], c[2].sort((p, q) => p[0] - q[0] || p[1] - q[1])]);
+}
+writeFileSync(new URL("../../src/tajwid_soal.js", import.meta.url), "// dibuat otomatis oleh tools/tajwid/contoh.mjs — jangan diubah tangan\nexport const SOAL = " + JSON.stringify(soal) + ";\n");
+
