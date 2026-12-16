@@ -319,8 +319,8 @@ let _lbr = { kal: undefined, map: new Map() };
 // v5.86: libur boleh khusus satu pondok (field pondok "29"/"21"; kosong = semua pondok).
 // p = pondok yang ditanya; tanpa p hanya libur yang berlaku untuk semua pondok (+ libur nasional). p = "*" = semua libur apa pun pondoknya.
 export const liburKena = (l, p) => !l.pondok || p === "*" || (!!p && l.pondok === p);
-// v6.74 (keputusan pengguna): "Semua libur" (jenis pondok, dari Kalender) mengunci semua isian harian — absen halaqah/kelas/MOTD,
-// jurnal, mutaba'ah, ceklis, murojaah, manzil, tasmi', tahsin. Yang tetap boleh: ZIYADAH (tambah hafalan), nilai, izin, rapor.
+// v6.74 (keputusan pengguna), DIPERKETAT v6.96: "Semua libur" (jenis pondok, dari Kalender) mengunci SEMUA isian harian — absen
+// halaqah/kelas/MOTD, jurnal, mutaba'ah, ceklis, murojaah, manzil, tasmi', tahsin, DAN ziyadah (tambah hafalan). Yang tetap boleh: nilai, izin, rapor.
 export const liburTotal = (tgl, p) => liburPada(tgl, p).find(l => l.jenis === "pondok") || null;
 // KBM tidak berjalan (Semua libur, libur nasional/cuti, atau KBM libur) → absen kelas & jurnal baru tidak bisa diisi
 export const liburKbm = (tgl, p) => liburPada(tgl, p).find(l => ["pondok", "nasional", "cuti", "kbm"].includes(l.jenis)) || null;

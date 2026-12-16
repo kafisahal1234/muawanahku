@@ -9,7 +9,7 @@ import { me, StatusPill } from "./common.js";
 
 const myHalaqah = () => L.halaqahOf(me().id);
 const pH = () => L.pondokHalaqah(myHalaqah()) || undefined; // v5.86: libur khusus pondok halaqah ini
-// v6.74: "Semua libur" untuk pondok halaqah ini hari ini → hanya ziyadah yang boleh diisi
+// v6.96 (keputusan pengguna): "Semua libur" untuk pondok halaqah ini hari ini → SEMUA isian tertutup, termasuk ziyadah
 const liburHq = (tgl = L.today()) => L.liburTotal(tgl, pH());
 
 export function Tahfidz() {
@@ -27,7 +27,7 @@ export function Tahfidz() {
   const lt = liburHq(tgl);
   return html`<${SubHeader} title="Tahfidz" sub=${`Halaqah ${st.pendek} · ${list.length} santri`} />
     <div class="wrap">
-      ${lt ? html`<div class="note"><${Icon} n="calendar" s=${18} /><span><b>${lt.nama || "Libur"}</b> · semua kegiatan libur. Yang bisa diisi hanya setoran ziyadah.</span></div>` : null}
+      ${lt ? html`<div class="note"><${Icon} n="calendar" s=${18} /><span><b>${lt.nama || "Libur"}</b> · semua kegiatan libur, termasuk ziyadah.</span></div>` : null}
       <${Card}><div class="stats">
         <${Stat} label="Ziyadah" value=${`${zDone}/${hafal.length}`} />
         <${Stat} label="Murojaah" value=${`${mDone}/${list.length}`} />
@@ -57,7 +57,7 @@ export function AbsenHalaqah({ sesi: s0, tgl: t0, ubah }) {
   const tgl = t0 || L.today(), ss = L.sesiAktif(tgl, pH()); // v6.74: libur penuh/nasional → tidak ada sesi
   const [sesi, setSesi] = useState(ss.includes(s0) ? s0 : ss.includes(L.sesiNow()) ? L.sesiNow() : ss[0]);
   const a = myHalaqah();
-  if (!ss.length && liburHq(tgl)) return html`<${LiburTutup} title="Absen Halaqah" sub=${`${me().pendek} · ${L.fmtTgl(tgl)}`} lb=${liburHq(tgl)} zy />`;
+  if (!ss.length && liburHq(tgl)) return html`<${LiburTutup} title="Absen Halaqah" sub=${`${me().pendek} · ${L.fmtTgl(tgl)}`} lb=${liburHq(tgl)} />`;
   if (!ss.length) return html`<${SubHeader} title="Absen Halaqah" sub=${`${me().pendek} · ${L.fmtTgl(tgl)}`} />
     <div class="wrap"><${Card}><${Empty} t=${L.parseYmd(tgl).getDay() === 0 ? "Hari Ahad tidak ada halaqah. Halaqah berjalan Senin–Sabtu (Sabtu hanya Shubuh)." : `Halaqah libur hari ini${(L.liburPada(tgl, pH())[0] || {}).nama ? ` (${L.liburPada(tgl, pH())[0].nama})` : ""}.`} icon="calendar" /></${Card}></div>`;
   const isi = x => !!get("absenHalaqah", L.halaqahKey(a.id, tgl, x));
@@ -85,7 +85,7 @@ function AbsenList({ sesi, a, tgl, ubah }) {
 }
 
 function TidakAdaSetor({ title, tgl }) {
-  const lt = liburHq(tgl); if (lt) return html`<${LiburTutup} title=${title} sub=${L.fmtTgl(tgl)} lb=${lt} zy=${title !== "Ziyadah"} />`;
+  const lt = liburHq(tgl); if (lt) return html`<${LiburTutup} title=${title} sub=${L.fmtTgl(tgl)} lb=${lt} />`;
   const sabtu = L.khususManzil(tgl);
   return html`<${SubHeader} title=${title} sub=${L.fmtTgl(tgl)} />
     <div class="wrap"><${Card}><${Empty} t=${sabtu ? `Hari Sabtu tidak ada ${title.toLowerCase()}. Halaqah Sabtu hanya Shubuh dan khusus setoran manzil.` : L.parseYmd(tgl).getDay() === 0 ? `Hari Ahad libur halaqah, tidak ada ${title.toLowerCase()}.` : `Halaqah libur hari ini${(L.liburPada(tgl, pH())[0] || {}).nama ? ` (${L.liburPada(tgl, pH())[0].nama})` : ""}, tidak ada ${title.toLowerCase()}.`} icon="calendar" />
@@ -95,7 +95,7 @@ export function SetorList({ jenis }) {
   useApp();
   const a = myHalaqah(), list = L.santriHalaqah(a.id), tgl = L.today();
   const title = jenis === "ziyadah" ? "Ziyadah" : "Murojaah";
-  if (!(jenis === "ziyadah" && liburHq(tgl)) && (L.khususManzil(tgl) || !L.adaHalaqah(L.today(), pH()))) return html`<${TidakAdaSetor} title=${title} tgl=${tgl} />`;
+  if (L.khususManzil(tgl) || !L.adaHalaqah(L.today(), pH())) return html`<${TidakAdaSetor} title=${title} tgl=${tgl} />`;
   // santri yang sudah setor (lulus) hari ini pindah ke bagian "Sudah setor" dan tidak bisa diinput ulang; koreksi lewat Riwayat
   // santri Iqro' yang sudah punya hafalan (pernah setor / ada data awal) ikut daftar ziyadah biasa; yang belum, tampil di kartu Iqro'
   const punyaHafalan = s => L.hafalan(s).jumlah > 0 || all("setoran").some(r => r.santri === s.id && r.jenis === "ziyadah");
@@ -127,7 +127,7 @@ export function Ziyadah({ sid, edit }) {
   useApp();
   const [kor, setKor] = useState(null);
   const ed = edit ? get("setoran", edit) : null;
-  if (!ed && !liburHq() && (L.khususManzil() || !L.adaHalaqah(L.today(), pH()))) return html`<${TidakAdaSetor} title="Ziyadah" tgl=${L.today()} />`;
+  if (!ed && (L.khususManzil() || !L.adaHalaqah(L.today(), pH()))) return html`<${TidakAdaSetor} title="Ziyadah" tgl=${L.today()} />`;
   const s = L.santriById(sid), h = L.hafalan(s, ed && ed.id), k = ed ? { kunci: false } : L.kunci(s);
   const sisa = h.total - h.baris;
   const [baris, setBaris] = useState(ed ? ed.baris : ""); const [salah, setSalah] = useState(ed ? ed.salah : 0);
@@ -201,7 +201,7 @@ export function Murojaah({ sid, edit }) {
 
 export function ManzilList() {
   useApp();
-  if (liburHq()) return html`<${LiburTutup} title="Manzil" sub=${L.fmtTgl(L.today())} lb=${liburHq()} zy />`;
+  if (liburHq()) return html`<${LiburTutup} title="Manzil" sub=${L.fmtTgl(L.today())} lb=${liburHq()} />`;
   const a = myHalaqah(), list = L.santriHalaqah(a.id), wk = L.weekStart(L.today()), prev = L.addDays(wk, -7);
   const rows = [];
   list.forEach(s => { const p = L.manzilWeek(s, prev); if (p && !p.lulus) rows.push({ s, m: p, wk: prev, wajib: true }); const m = L.manzilWeek(s, wk); if (m) rows.push({ s, m, wk }); });
@@ -215,7 +215,7 @@ export function ManzilList() {
 
 export function Manzil({ sid, wk }) {
   useApp();
-  if (liburHq()) return html`<${LiburTutup} title="Setor Manzil" sub=${L.fmtTgl(L.today())} lb=${liburHq()} zy />`;
+  if (liburHq()) return html`<${LiburTutup} title="Setor Manzil" sub=${L.fmtTgl(L.today())} lb=${liburHq()} />`;
   const s = L.santriById(sid), m = L.manzilWeek(s, wk); const [salah, setSalah] = useState(0);
   const nilai = L.nilaiDari(salah), lulus = nilai >= L.KKM;
   if (!m) return html`<${SubHeader} title="Manzil" /><div class="wrap"><${Empty} t="Tidak ada data manzil." /></div>`;
@@ -238,7 +238,7 @@ export function Manzil({ sid, wk }) {
 
 export function TasmiList() {
   useApp();
-  if (liburHq()) return html`<${LiburTutup} title="Tasmi'" sub=${L.fmtTgl(L.today())} lb=${liburHq()} zy />`;
+  if (liburHq()) return html`<${LiburTutup} title="Tasmi'" sub=${L.fmtTgl(L.today())} lb=${liburHq()} />`;
   const [kor, setKor] = useState(null);
   const a = myHalaqah(), list = L.santriHalaqah(a.id);
   const siap = list.filter(s => L.hafalan(s).siapTasmi), tunda = list.filter(s => (L.hafalan(s).belumTasmi || []).length);
@@ -253,7 +253,7 @@ export function TasmiList() {
 
 export function Tasmi({ sid, edit, juz: juzPilih }) {
   useApp();
-  if (!edit && liburHq()) return html`<${LiburTutup} title="Tasmi'" sub=${L.fmtTgl(L.today())} lb=${liburHq()} zy />`;
+  if (!edit && liburHq()) return html`<${LiburTutup} title="Tasmi'" sub=${L.fmtTgl(L.today())} lb=${liburHq()} />`;
   const ed = edit ? get("setoran", edit) : null;
   const s = L.santriById(sid), h = L.hafalan(s, ed && ed.id);
   // juz yang bisa ditasmi': juz aktif yang sudah selesai dihafal + juz yang tasmi'-nya dilewati
