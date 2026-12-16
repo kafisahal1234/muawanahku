@@ -118,14 +118,15 @@ export function RekapKehadiran() {
 export function RekapNilai() {
   useApp();
   const avg = xs => (xs.length ? Math.round(xs.reduce((a, b) => a + b, 0) / xs.length) : null);
-  const nd = v => (v == null ? "" : v >= 90 ? "hijau" : v >= 75 ? "biru" : v >= 60 ? "emas" : "merah");
+  const pct2 = (a, b) => (b ? Math.round((a / b) * 100) : null);
   const pasang = [...new Map(L.jadwalAll().map(j => [`${j.mapel}|${j.kelas}`, [j.mapel, j.kelas]])).values()];
-  return html`<${SubHeader} title="Rekap Nilai" sub=${"Rata-rata nilai akhir per kelas · KKM " + L.KKM} /><div class="wrap rp-wrap">
+  return html`<${SubHeader} title="Rekap Nilai" sub=${"Rata-rata & persen tuntas KKM per mapel · KKM " + L.KKM} /><div class="wrap rp-wrap">
     <${Evaluasi} judulLuar=${false} ev=${evMapel(pasang, L.periodeRange("semester"), { nilai: true })} /><${SekatRinci} t="Rincian per kelas" />${["7", "8", "9A", "9B"].map(k => {
-    const per = DATA.mapel.map(m => { const v = L.santriKelas(k).map(s => (L.nilaiAkhir(s.id, m.id) || {}).akhir).filter(x => x != null); return { m, v, a: avg(v), low: v.filter(x => x < L.KKM).length }; });
-    const semua = avg(per.filter(x => x.a != null).map(x => x.a)), low = per.reduce((n, x) => n + x.low, 0);
-    return html`<${Panel} ic="award" warna="emas" judul=${"Kelas " + k} ket=${`${L.santriKelas(k).length} santri${semua != null ? ` · ${low} nilai di bawah KKM` : ""}`} besar=${semua} besarNada=${nd(semua)} persen
-      rows=${per.map(x => ({ nama: x.m.nama, sub: x.v.length ? `${x.v.length} santri dinilai${x.low ? ` · ${x.low} di bawah KKM` : ""}` : "", nilai: x.a, v: x.a }))} kosongT="Belum ada nilai untuk kelas ini." />`; })}</div>`;
+    const per = DATA.mapel.map(m => { const v = L.santriKelas(k).map(s => (L.nilaiAkhir(s.id, m.id) || {}).akhir).filter(x => x != null); const low = v.filter(x => x < L.KKM).length;
+      return { m, v, a: avg(v), low, tuntas: v.length ? pct2(v.length - low, v.length) : null }; });
+    const totN = per.reduce((n, x) => n + x.v.length, 0), totLow = per.reduce((n, x) => n + x.low, 0), tuntasKelas = totN ? pct2(totN - totLow, totN) : null;
+    return html`<${Panel} ic="award" warna=${totLow ? "merah" : "emas"} judul=${"Kelas " + k} ket=${totN ? `${totLow} dari ${totN} nilai santri (seluruh mapel) di bawah KKM` : "Belum ada nilai"} besar=${tuntasKelas == null ? null : tuntasKelas + "%"} besarNada=${tuntasKelas == null ? "mut" : (totLow ? "merah" : "hijau")} persen
+      rows=${per.map(x => ({ nama: x.m.nama, sub: x.v.length ? `${x.v.length} santri dinilai · rata-rata ${x.a}${x.low ? ` · ${x.low} di bawah KKM` : ""}` : "", nilai: x.tuntas, v: x.v.length ? `${x.tuntas}% tuntas KKM` : "Belum ada nilai", nada: x.v.length ? (x.low ? "merah" : "hijau") : "mut" }))} kosongT="Belum ada nilai untuk kelas ini." />`; })}</div>`;
 }
 
 export function RekapIzinGuru() {
