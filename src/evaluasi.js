@@ -220,10 +220,11 @@ const pengampuDari = (mp, k) => (L.jadwalAll().find(j => j.mapel === mp && j.kel
 export function evMapel(pairs, rg, { judul = "Mapel & KBM", nilai = false } = {}) {
   const per = pairs.map(([mp, k]) => { const g = pengampuDari(mp, k), kj = L.kinerjaMapel(g, rg, k); return { mp, k, g, kj, ss: L.santriKelas(k) }; });
   const santri = new Map(), khMemo = new Map(), khDari = (sid, mp) => { const k = sid + "|" + mp; let v = khMemo.get(k); if (!v) khMemo.set(k, (v = L.kehadiranKelas(sid, mp, rg))); return v; };
+  const bawahPair = new Map(); // "mp|k" -> jumlah santri di bawah KKM (bahan tindak lanjut per kelas/mapel)
   per.forEach(p => p.ss.forEach(s => { const kh = khDari(s.id, p.mp), na = nilai ? L.nilaiAkhir(s.id, p.mp) : null;
     let o = santri.get(s.id); if (!o) santri.set(s.id, (o = { s, alpa: [], kh: [], bawah: [], kosong: [] }));
     if (kh.A) o.alpa.push([namaMp(p.mp), kh.A]); if (kh.pct != null) o.kh.push(kh.pct);
-    if (na && na.akhir != null && na.akhir < L.KKM) o.bawah.push([namaMp(p.mp), na.akhir]);
+    if (na && na.akhir != null && na.akhir < L.KKM) { o.bawah.push([namaMp(p.mp), na.akhir]); const key = p.mp + "|" + p.k; bawahPair.set(key, (bawahPair.get(key) || 0) + 1); }
     if (na && (na.uts == null || na.uts === "") ) o.kosong.push(namaMp(p.mp)); }));
   const sesi = jml(per, p => p.kj.sesi), absen = jml(per, p => p.kj.absen), jur = jml(per, p => p.kj.jurnal);
   const khAll = rata([...santri.values()].map(o => rata(o.kh))), alpa = jml([...santri.values()], o => jml(o.alpa, a => a[1]));
@@ -241,10 +242,11 @@ export function evMapel(pairs, rg, { judul = "Mapel & KBM", nilai = false } = {}
     o.bawah.forEach(([m, v]) => { isu.push(`${m} ${v} (di bawah KKM)`); skor += 3; });
     if (isu.length) ev.perhatian.push({ id: o.s.id, jenis: "santri", nama: o.s.nama, sub: `Kelas ${o.s.kelas}`, isu, skor });
   });
-  // pertemuan yang belum diabsen / jurnal kosong per kelas (bahan evaluasi pengampu)
-  per.forEach(p => { const kurang = p.kj.sesi - p.kj.absen, jk = p.kj.absen - p.kj.jurnal, isu = [];
+  // pertemuan yang belum diabsen / jurnal kosong / nilai banyak di bawah KKM, per kelas-mapel (bahan evaluasi & tindak lanjut pengampu)
+  per.forEach(p => { const kurang = p.kj.sesi - p.kj.absen, jk = p.kj.absen - p.kj.jurnal, bw = bawahPair.get(p.mp + "|" + p.k) || 0, isu = [];
     if (kurang > 0) isu.push(`${kurang} pertemuan belum diabsen`); if (jk > 0) isu.push(`${jk} jurnal kosong`);
-    if (isu.length && (kurang >= 2 || jk >= 2)) ev.perhatian.push({ id: p.g, jenis: "kelas", nama: `${namaMp(p.mp)} · Kelas ${p.k}`, sub: (L.staffById(p.g) || {}).nama || "Belum ada pengampu", isu, skor: kurang * 2 + jk }); });
+    if (bw) isu.push(`${bw} dari ${p.ss.length} santri nilai akhir di bawah KKM ${L.KKM}`);
+    if (isu.length && (kurang >= 2 || jk >= 2 || bw >= 3)) ev.perhatian.push({ id: p.g, jenis: "kelas", nama: `${namaMp(p.mp)} · Kelas ${p.k}`, sub: (L.staffById(p.g) || {}).nama || "Belum ada pengampu", isu, skor: kurang * 2 + jk + bw * 3 }); });
   ev.perhatian.sort((a, b) => b.skor - a.skor);
   per.filter(p => p.kj.sesi >= 2 && p.kj.absen === p.kj.sesi && p.kj.jurnal === p.kj.sesi).forEach(p => ev.baik.push({ id: p.g, jenis: "kelas", nama: `${namaMp(p.mp)} · Kelas ${p.k}`, sub: (L.staffById(p.g) || {}).nama || "", t: "Semua pertemuan terlaksana dan jurnal lengkap" }));
   const K = ev.kesimpulan;
@@ -254,10 +256,12 @@ export function evMapel(pairs, rg, { judul = "Mapel & KBM", nilai = false } = {}
     K.push(`Kehadiran santri di kelas ${P(khAll)}${alpa ? `, dengan ${alpa} kali alpa` : ", tanpa alpa"}.`);
     const sering = [...santri.values()].map(o => ({ nama: o.s.nama, n: jml(o.alpa, a => a[1]) })).filter(x => x.n >= 2).sort((a, b) => b.n - a.n).map(x => ({ nama: x.nama, v: x.n + "×" }));
     if (sering.length) K.push(`Santri yang alpa 2 kali atau lebih: ${daftarNama(sering)}.`);
-    if (nilai) K.push(bawahN ? `${bawahN} nilai akhir masih di bawah KKM ${L.KKM}.` : `Semua nilai akhir yang sudah ada mencapai KKM ${L.KKM}.`);
+    if (nilai) { if (bawahN) { const top = [...bawahPair.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([key, n]) => { const [mp, k] = key.split("|"); return `${namaMp(mp)} Kelas ${k} (${n})`; });
+        K.push(`${bawahN} nilai akhir masih di bawah KKM ${L.KKM}, terbanyak di ${top.join(", ")}.`); } else K.push(`Semua nilai akhir yang sudah ada mencapai KKM ${L.KKM}.`); }
   }
-  ev.rinci = { kol: ["Mapel", "Kelas", "Pengampu", "Terlaksana", "Jurnal", "Kehadiran santri", "Alpa"],
-    rows: per.map(p => { const ks = p.ss.map(s => khDari(s.id, p.mp)); return [namaMp(p.mp), p.k, (L.staffById(p.g) || {}).nama || "—", `${p.kj.absen}/${p.kj.sesi}`, `${p.kj.jurnal}/${p.kj.sesi}`, P(rata(ks.map(x => x.pct))), jml(ks, x => x.A)]; }) };
+  ev.rinci = { kol: ["Mapel", "Kelas", "Pengampu", "Terlaksana", "Jurnal", "Kehadiran santri", "Alpa", ...(nilai ? ["Di bawah KKM"] : [])],
+    rows: per.map(p => { const ks = p.ss.map(s => khDari(s.id, p.mp)); const baris = [namaMp(p.mp), p.k, (L.staffById(p.g) || {}).nama || "—", `${p.kj.absen}/${p.kj.sesi}`, `${p.kj.jurnal}/${p.kj.sesi}`, P(rata(ks.map(x => x.pct))), jml(ks, x => x.A)];
+      if (nilai) baris.push(`${bawahPair.get(p.mp + "|" + p.k) || 0}/${p.ss.length}`); return baris; }) };
   ev.catatan = `Terlaksana = pertemuan yang sudah diabsen dibanding jadwal pada hari KBM aktif. Kehadiran santri hanya dari pertemuan yang diabsen.${nilai ? ` Nilai akhir = 50% PAS + 35% rata-rata aspek + 15% kehadiran; KKM ${L.KKM}.` : ""}`;
   return ev;
 }

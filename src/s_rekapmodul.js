@@ -123,9 +123,11 @@ const pengampu = (mp, k) => (L.jadwalAll().find(j => j.mapel === mp && j.kelas =
 const namaMapel = mp => L.mapelById(mp).nama;
 function dataKelas(mp, k, rg) {
   const g = pengampu(mp, k), kj = L.kinerjaMapel(g, rg, k), pj = L.projekDalam(mp, k, rg), list = L.santriKelas(k);
-  const d = list.map(s => { const kh = L.kehadiranKelas(s.id, mp, rg), nil = pj.map(p => p.nilai[s.id]).filter(v => v !== "" && v != null).map(Number); return { s, kh, pj: nil.length ? Math.round(nil.reduce((a, b) => a + b, 0) / nil.length) : null }; });
-  return { g, kj, pj, d, kh: rata(d.map(o => o.kh.pct)) };
+  const d = list.map(s => { const kh = L.kehadiranKelas(s.id, mp, rg), nil = pj.map(p => p.nilai[s.id]).filter(v => v !== "" && v != null).map(Number); return { s, kh, pj: nil.length ? Math.round(nil.reduce((a, b) => a + b, 0) / nil.length) : null, na: L.nilaiAkhir(s.id, mp) }; });
+  const naAda = d.filter(o => o.na && o.na.akhir != null), naBawah = naAda.filter(o => o.na.akhir < L.KKM).length;
+  return { g, kj, pj, d, kh: rata(d.map(o => o.kh.pct)), naAda: naAda.length, naBawah, naRata: rata(naAda.map(o => o.na.akhir)) };
 }
+const nadaNilai = v => (v == null ? "mut" : v < L.KKM ? "merah" : v >= 90 ? "hijau" : v >= 80 ? "biru" : "emas");
 export function RekapMapel({ mapel, kelas, modul }) {
   useApp();
   const lk = lingkup(), p = usePeriode("bulanan", null, "kbm");
@@ -135,37 +137,48 @@ export function RekapMapel({ mapel, kelas, modul }) {
     const [mp, k] = pairs[0], x = dataKelas(mp, k, p.rg), adaPj = x.d.filter(o => o.pj != null);
     return html`<${SubHeader} title=${`${namaMapel(mp)} · Kelas ${k}`} sub=${`${(L.staffById(x.g) || {}).pendek || "—"} · ${x.d.length} santri`} />
       <div class="wrap rp-wrap">${p.bar}
-        <${EvalRekap} kunci=${p.jenis + p.rg.dari + 2} buat=${() => denganLalu(x => evMapel([[mp, k]], x, { nilai: p.jenis !== "bulanan" }), p.jenis, p.rg)} />
+        <${EvalRekap} kunci=${p.jenis + p.rg.dari + 2} buat=${() => denganLalu(x => evMapel([[mp, k]], x, { nilai: true }), p.jenis, p.rg)} />
         <${Panel} ic="users" warna="hijau" judul="Kehadiran santri" ket="Rata-rata kelas" besar=${x.kh == null ? null : x.kh + "%"} besarNada=${nada(x.kh)} persen
           rows=${x.d.map(o => ({ nama: o.s.nama, sub: o.kh.sesi ? `${o.kh.sesi} pertemuan` : "", nilai: o.kh.pct, v: P(o.kh.pct) }))}
         />
         <${Panel} ic="checksq" warna="biru" judul="Pertemuan terlaksana" ket=${`${x.kj.absen} dari ${x.kj.sesi} pertemuan sudah diabsen`} besar=${x.kj.pct == null ? null : x.kj.pct + "%"} besarNada=${nada(x.kj.pct)} />
         <${Panel} ic="edit" warna="ungu" judul="Jurnal mengajar terisi" ket=${`${x.kj.jurnal} dari ${x.kj.sesi} pertemuan ada materinya`} besar=${x.kj.pctJ == null ? null : x.kj.pctJ + "%"} besarNada=${nada(x.kj.pctJ)} />
-        ${x.pj.length ? html`<${Panel} ic="award" warna="emas" judul="Nilai projek" ket=${x.pj.map(pj => pj.nama).join(" · ")} besar=${rata(adaPj.map(o => o.pj))} besarNada=${nada(rata(adaPj.map(o => o.pj)))} persen
-          rows=${x.d.map(o => ({ nama: o.s.nama, nilai: o.pj, v: o.pj }))} />` : null}
+        <${Panel} ic="award" warna=${x.naBawah ? "merah" : "emas"} judul="Nilai Akhir Mapel" ket=${x.naAda ? `${x.naBawah} dari ${x.naAda} santri di bawah KKM ${L.KKM}` : "Belum ada nilai akhir (projek/UTS/UAS/aspek belum lengkap)"} besar=${x.naRata} besarNada=${nadaNilai(x.naRata)}
+          rows=${x.d.map(o => ({ nama: o.s.nama, sub: o.na && o.na.akhir != null ? `Predikat ${L.predikat(o.na.akhir).h}` : "Belum lengkap", nilai: o.na && o.na.akhir, v: o.na && o.na.akhir != null ? String(o.na.akhir) : "–", nada: nadaNilai(o.na && o.na.akhir) }))}
+          catatan="Nilai akhir = 50% PAS (projek+UTS+UAS) + 35% rata-rata aspek + 15% kehadiran." />
+        ${x.pj.length ? html`<${Panel} ic="file" warna="biru" judul="Nilai projek" ket=${`${x.pj.length} projek dinilai pada periode ini`} besar=${rata(adaPj.map(o => o.pj))} besarNada=${nada(rata(adaPj.map(o => o.pj)))} persen
+          rows=${x.d.map(o => ({ nama: o.s.nama, nilai: o.pj, v: o.pj }))} batas=${8} />` : null}
         <${Unduhan} judul=${`Rekap ${namaMapel(mp)} Kelas ${k}`} rg=${p.rg} tabel=${() => tabelMapel([[mp, k]], p.rg)} ttd="mapel" /></div>`;
   }
   const semua = pairs.map(([mp, k]) => ({ mp, k, ...dataKelas(mp, k, p.rg) })), terl = jml(semua, x => x.kj.absen), ses = jml(semua, x => x.kj.sesi), jur = jml(semua, x => x.kj.jurnal);
   const nm = x => `${namaMapel(x.mp)} · Kelas ${x.k}`, sub = x => `${(L.staffById(x.g) || {}).pendek || "—"} · ${x.d.length} santri`;
   const khAll = rata(semua.map(x => x.kh)), pjAll = semua.filter(x => x.pj.length);
-  return html`<${SubHeader} title=${modul === "kurikulum" ? "Rekap KBM" : "Rekap Mapel"} sub=${`${pairs.length} kelas · ${new Set(pairs.map(([mp]) => mp)).size} mapel`} />
+  // Nilai akhir dikelompokkan per mapel (gabung semua kelas paralel) — ini yang ditanyakan Wadir Kurikulum: persen nilai per mapel
+  const mapelIds = [...new Set(pairs.map(([mp]) => mp))];
+  const byMapel = mapelIds.map(mp => { const xs = semua.filter(x => x.mp === mp), naAda = jml(xs, x => x.naAda), naBawah = jml(xs, x => x.naBawah);
+    return { mp, naAda, naBawah, naRata: rata(xs.filter(x => x.naRata != null).map(x => x.naRata)), kelas: xs.map(x => x.k).join(", ") }; });
+  const naAdaAll = jml(byMapel, x => x.naAda), naBawahAll = jml(byMapel, x => x.naBawah);
+  return html`<${SubHeader} title=${modul === "kurikulum" ? "Rekap KBM" : "Rekap Mapel"} sub=${`${pairs.length} kelas · ${mapelIds.length} mapel`} />
     <div class="wrap rp-wrap">${p.bar}
-      <${EvalRekap} kunci=${p.jenis + p.rg.dari + 3} buat=${() => denganLalu(x => evMapel(pairs, x, { nilai: p.jenis !== "bulanan" }), p.jenis, p.rg)} />
+      <${EvalRekap} kunci=${p.jenis + p.rg.dari + 3} buat=${() => denganLalu(x => evMapel(pairs, x, { nilai: true }), p.jenis, p.rg)} />
+      <${Panel} ic="award" warna=${naBawahAll ? "merah" : "emas"} judul="Nilai Akhir per Mapel" ket=${naAdaAll ? `${naBawahAll} dari ${naAdaAll} santri di bawah KKM ${L.KKM}` : "Belum ada nilai akhir yang lengkap"} besar=${naAdaAll ? pct(naAdaAll - naBawahAll, naAdaAll) : null} besarNada=${naAdaAll ? (naBawahAll ? "merah" : "hijau") : "mut"} persen
+        rows=${byMapel.map(x => ({ nama: namaMapel(x.mp), sub: `Kelas ${x.kelas}${x.naAda ? ` · rata-rata ${x.naRata}` : ""}`, nilai: x.naAda ? pct(x.naAda - x.naBawah, x.naAda) : null, v: x.naAda ? `${x.naBawah} dari ${x.naAda} di bawah KKM` : "Belum lengkap", nada: x.naAda ? (x.naBawah ? "merah" : "hijau") : "mut" }))}
+        catatan="Persen = bagian santri yang nilai akhirnya sudah mencapai KKM, dari santri yang nilainya sudah lengkap (projek+UTS+UAS+aspek)." />
       <${Panel} ic="users" warna="hijau" judul="Kehadiran santri" ket="Rata-rata per mapel & kelas" besar=${khAll == null ? null : khAll + "%"} besarNada=${nada(khAll)} persen
         rows=${semua.map(x => ({ nama: nm(x), sub: sub(x), nilai: x.kh, v: P(x.kh) }))} catatan="Pertemuan yang belum diabsen dihitung tidak hadir." />
       <${Panel} ic="checksq" warna="biru" judul="Pertemuan terlaksana" ket=${`${terl} dari ${ses} pertemuan sudah diabsen`} besar=${pct(terl, ses) == null ? null : pct(terl, ses) + "%"} besarNada=${nada(pct(terl, ses))} persen
         rows=${semua.map(x => ({ nama: nm(x), sub: sub(x), nilai: x.kj.pct, v: P(x.kj.pct) }))} />
       <${Panel} ic="edit" warna="ungu" judul="Jurnal mengajar terisi" ket=${`${jur} dari ${ses} pertemuan ada materinya`} besar=${pct(jur, ses) == null ? null : pct(jur, ses) + "%"} besarNada=${nada(pct(jur, ses))} persen
         rows=${semua.map(x => ({ nama: nm(x), sub: sub(x), nilai: x.kj.pctJ, v: P(x.kj.pctJ) }))} />
-      ${pjAll.length ? html`<${Panel} ic="award" warna="emas" judul="Projek" ket="Jumlah projek dalam periode ini" besar=${String(jml(pjAll, x => x.pj.length))}
-        rows=${pjAll.map(x => ({ nama: nm(x), sub: sub(x), nilai: x.pj.length, v: `${x.pj.length} projek` }))} />` : null}
+      ${pjAll.length ? html`<${Panel} ic="file" warna="biru" judul="Projek" ket="Jumlah projek dalam periode ini" besar=${String(jml(pjAll, x => x.pj.length))}
+        rows=${pjAll.map(x => ({ nama: nm(x), sub: sub(x), nilai: x.pj.length, v: `${x.pj.length} projek` }))} batas=${8} />` : null}
       <${Unduhan} judul=${modul === "kurikulum" ? "Rekap KBM" : "Rekap Mapel"} rg=${p.rg} tabel=${() => tabelMapel(pairs, p.rg)} ttd="mapel" /></div>`;
 }
 function tabelMapel(pairs, rg) {
-  return { catatan: "Kehadiran = hadir dibagi pertemuan terjadwal pada hari KBM aktif. Pertemuan yang belum diabsen dihitung tidak hadir.",
-    bagian: [{ judul: "Per kelas", kol: ["Mapel", "Kelas", "Guru", "Pertemuan terlaksana", "Jurnal terisi", "Kehadiran santri", "Projek"], rows: pairs.map(([mp, k]) => { const x = dataKelas(mp, k, rg); return [namaMapel(mp), k, (L.staffById(x.g) || {}).nama || "—", P(x.kj.pct), P(x.kj.pctJ), P(x.kh), x.pj.length]; }) },
-      ...pairs.map(([mp, k]) => ({ judul: `${namaMapel(mp)} Kelas ${k} · per santri`, kol: ["Santri", "Kehadiran", "Rata projek"],
-        rows: dataKelas(mp, k, rg).d.map(o => [o.s.nama, P(o.kh.pct), o.pj ?? "—"]) }))] };
+  return { catatan: `Kehadiran = hadir dibagi pertemuan terjadwal pada hari KBM aktif. Pertemuan yang belum diabsen dihitung tidak hadir. Nilai akhir = 50% PAS + 35% rata-rata aspek + 15% kehadiran; KKM ${L.KKM}.`,
+    bagian: [{ judul: "Per kelas", kol: ["Mapel", "Kelas", "Guru", "Pertemuan terlaksana", "Jurnal terisi", "Kehadiran santri", "Projek", "Rata nilai akhir", "Di bawah KKM"], rows: pairs.map(([mp, k]) => { const x = dataKelas(mp, k, rg); return [namaMapel(mp), k, (L.staffById(x.g) || {}).nama || "—", P(x.kj.pct), P(x.kj.pctJ), P(x.kh), x.pj.length, x.naRata ?? "—", x.naAda ? `${x.naBawah}/${x.naAda}` : "—"]; }) },
+      ...pairs.map(([mp, k]) => ({ judul: `${namaMapel(mp)} Kelas ${k} · per santri`, kol: ["Santri", "Kehadiran", "Rata projek", "Nilai akhir", "Predikat"],
+        rows: dataKelas(mp, k, rg).d.map(o => [o.s.nama, P(o.kh.pct), o.pj ?? "—", o.na && o.na.akhir != null ? o.na.akhir : "—", o.na && o.na.akhir != null ? L.predikat(o.na.akhir).h : "—"]) }))] };
 }
 
 // ================= ASRAMA (mutaba'ah ibadah & adab) =================

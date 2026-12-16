@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v6.97", tgl: "16 Desember 2026", penting: false,
+    staf: ["Rekap KBM/Rekap Mapel & Rekap Nilai (Wadir Kurikulum): kini menampilkan nilai akhir per mapel (rata-rata & persen tuntas KKM), tidak hanya kehadiran/jurnal. Kesimpulan evaluasi menyebutkan mapel & kelas mana yang paling banyak nilainya di bawah KKM sebagai bahan tindak lanjut."],
+    wali: [] },
   { v: "v6.96", tgl: "16 Desember 2026", penting: false,
     staf: ["Saat Kalender diatur \"Semua libur\" (mis. libur panjang Lebaran), ziyadah (tambah hafalan) kini ikut ditutup juga — sebelumnya ziyadah tetap bisa diisi saat semua kegiatan lain libur."],
     wali: [] },
