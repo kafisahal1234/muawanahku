@@ -7553,6 +7553,8 @@ export const KAMUS2 = {
 "Hapus informasi ini?": ["Delete this information?", "حذف هذه المعلومات؟"],
 "Keutamaan & dalil": ["Virtues & evidence", "الفضل والدليل"],
 "Penjelasan lengkap": ["Full explanation", "الشرح الكامل"],
+"Waktu & cara membaca": ["Time & how to recite", "الوقت وطريقة القراءة"],
+"Sumber penjelasan": ["Source & explanation", "المصدر والشرح"],
 "Jalur": ["Path", "المسار"],
 "Belajar": ["Learn", "تعلّم"],
 "Main": ["Play", "العب"],
