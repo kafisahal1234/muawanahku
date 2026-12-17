@@ -13,19 +13,14 @@ const MAKS = 260, HARI = 240;
 const _CARI = ["doa", "shalat", "puasa", "zakat", "akhlak", "hikmah", "khutbah", "tafsir", "hadits", "sedekah", "dzikir", "keluarga", "ramadhan", "rajab", "taubat", "sabar"];
 export const SUMBER = [
   { id: "kmg", nama: "Kemenag", feed: ["https://kemenag.go.id/rss"], situs: ["kemenag.go.id"] },
-  { id: "bimas", nama: "Bimas Islam Kemenag", feed: ["https://bimasislam.kemenag.go.id/rss", "https://bimasislam.kemenag.go.id/feed"], situs: ["kemenag.go.id"] },
-  { id: "md", nama: "Muhammadiyah", feed: ["https://muhammadiyah.or.id/feed/"], situs: ["muhammadiyah.or.id"] },
+    { id: "md", nama: "Muhammadiyah", feed: ["https://muhammadiyah.or.id/feed/"], situs: ["muhammadiyah.or.id"] },
   { id: "sm", nama: "Suara Muhammadiyah", feed: ["https://web.suaramuhammadiyah.id/feed/"], situs: ["suaramuhammadiyah.id"] },
   { id: "tarjih", nama: "Tarjih Muhammadiyah", feed: ["https://tarjih.or.id/feed/"], situs: ["tarjih.or.id"] },
   { id: "pwmu", nama: "PWMU (Muhammadiyah Jatim)", feed: ["https://pwmu.co/feed/"], situs: ["pwmu.co"] },
-  { id: "nu", nama: "NU Online", feed: ["https://www.nu.or.id/rss"], situs: ["nu.or.id"] },
-  { id: "nujatim", nama: "NU Online Jatim", feed: ["https://jatim.nu.or.id/rss"], situs: ["nu.or.id"] },
-  { id: "nulpg", nama: "NU Online Lampung", feed: ["https://lampung.nu.or.id/rss"], situs: ["nu.or.id"] },
+  { id: "nu", nama: "NU Online", feed: [], beranda: "https://www.nu.or.id/", situs: ["nu.or.id"] },
   { id: "tbi", nama: "Tebuireng Online", feed: ["https://tebuireng.online/feed/"], situs: ["tebuireng.online"] },
   { id: "lirboyo", nama: "Lirboyo.net", feed: ["https://lirboyo.net/feed/"], situs: ["lirboyo.net"] },
-  { id: "mui", nama: "MUI", feed: ["https://mui.or.id/feed/"], situs: ["mui.or.id"] },
-  { id: "muidig", nama: "MUI Digital", feed: ["https://muidigital.com/feed/"], situs: ["muidigital.com"] },
-  { id: "baznas", nama: "BAZNAS", feed: ["https://baznas.go.id/rss", "https://baznas.go.id/feed"], situs: ["baznas.go.id"] },
+  { id: "mui", nama: "MUI", feed: [], beranda: "https://mui.or.id/", situs: ["mui.or.id"] },
   { id: "dmi", nama: "Dewan Masjid Indonesia", feed: ["https://dmi.or.id/feed/"], situs: ["dmi.or.id"] },
 ];
 
@@ -46,7 +41,7 @@ const KAT_SITUS = [
   ["hikmah", /hikmah|tasawuf|akhlak|kisah|sirah|khazanah|renungan|kajian|tausiyah|tausiah|risalah|opini keislaman|ikhtibar/],
 ];
 // berita yang tidak diambil (politik, hukum, organisasi, pengumuman, kegiatan lembaga)
-const BUANG = /politik|pilkada|pemilu|pilpres|pileg|partai|\bdpr\b|dprd|\bkpk\b|korupsi|polisi|polri|kapolri|tersangka|terdakwa|sidang|gugat|pengadilan|vonis|saham|rupiah|ekonomi|investasi|kripto|menag\b|wamenag|menteri|rakernas|rakor|rapat|lantik|pelantikan|muktamar|musywil|muswil|musda|musyawarah|konferwil|konfercab|harlah|pwnu|pcnu|pbnu|pwm\b|pdm\b|pcm\b|seleksi|cpns|pppk|beasiswa|lomba|juara|wisuda|peresmian|meresmikan|kunjungi|kunjungan|bantuan|anggaran|\bdana\b|tender|lowongan|pendaftaran|webinar|seminar|launching|peluncuran|kerja ?sama|mou\b|penghargaan|award|dies natalis|milad ke|resepsi|apel|upacara|sertifikasi|akreditasi|pemerintah|presiden|gubernur|bupati|wali ?kota|israel|palestina|gaza|perang|demo|unjuk rasa|banjir|gempa|longsor|kecelakaan|tewas|meninggal dunia|innalillahi|berita duka|video:|foto:|infografis|apresiasi|kemenko|salurkan|penyaluran|paket|sembako|lazismu|baznas (pusat|provinsi|kab)|kolaborasi|resmi buka|program studi|prodi|kampus|universitas|unismuh|zina|cerai|perceraian|kdrt|kekerasan|pelecehan|narkoba|judi|pinjol|hoaks|viral/;
+const BUANG = /politik|pilkada|pemilu|pilpres|pileg|partai|\bdpr\b|dprd|\bkpk\b|korupsi|polisi|polri|kapolri|tersangka|terdakwa|sidang|gugat|pengadilan|vonis|saham|rupiah|ekonomi|investasi|kripto|menag\b|wamenag|menteri|rakernas|rakor|rapat|lantik|pelantikan|muktamar|musywil|muswil|musda|musyawarah|konferwil|konfercab|harlah|pwnu|pcnu|pbnu|pwm\b|pdm\b|pcm\b|seleksi|cpns|pppk|beasiswa|lomba|juara|wisuda|peresmian|meresmikan|kunjungi|kunjungan|bantuan|anggaran|\bdana\b|tender|lowongan|pendaftaran|webinar|seminar|launching|peluncuran|kerja ?sama|mou\b|penghargaan|award|dies natalis|milad ke|resepsi|apel|upacara|sertifikasi|akreditasi|pemerintah|presiden|gubernur|bupati|wali ?kota|israel|palestina|gaza|perang|demo|unjuk rasa|banjir|gempa|longsor|kecelakaan|tewas|meninggal dunia|innalillahi|berita duka|video:|foto:|infografis|apresiasi|kemenko|salurkan|penyaluran|paket|sembako|lazismu|baznas (pusat|provinsi|kab)|kolaborasi|resmi buka|program studi|prodi|kampus|universitas|unismuh|zina|cerai|perceraian|kdrt|kekerasan|pelecehan|narkoba|judi|pinjol|hoaks|viral|duka|wafat|salat gaib|shalat gaib|takziah atas/;
 
 const kecil = s => String(s || "").toLowerCase().replace(/[’‘`]/g, "'");
 export function kategori(judul, katSitus = []) {
@@ -82,7 +77,7 @@ async function ambilTeks(url) {
   try {
     const r = await fetch(url, { signal: ac.signal, redirect: "follow", headers: { "user-agent": "Mozilla/5.0 (compatible; MuawanahQu/1.0; +https://muawanahku.santripay.com)", accept: "application/rss+xml, application/atom+xml, application/xml, text/xml;q=0.9, */*;q=0.5" } });
     if (!r.ok) return { gagal: "HTTP " + r.status };
-    const s = await r.text(); return /<(rss|feed|rdf:RDF)[\s>]/i.test(s) ? { s } : { gagal: "bukan RSS" };
+    const s = await r.text(); return /<(rss|feed|rdf:RDF)[\s>]/i.test(s) ? { s } : { gagal: "bukan RSS", h: s };
   } catch (e) { return { gagal: e.name === "AbortError" ? "waktu habis" : String(e.message || e).slice(0, 80) }; }
   finally { clearTimeout(h); }
 }
@@ -95,14 +90,22 @@ export async function kumpulkan(log = console.log) {
   for (const s of SUMBER) {
     const r = { feed: null, n: 0, lolos: 0, gagal: [] }; ringkas[s.id] = r;
     const mentah = [];
-    for (const u of s.feed) { const x = await ambilTeks(u); if (x.s) { r.feed = u; mentah.push(...bacaFeed(x.s)); break; } r.gagal.push(u + " → " + x.gagal); }
+    const calon = [...s.feed];
+    // alamat RSS resmi yang diumumkan situs sendiri di halaman depannya (<link rel="alternate" type="application/rss+xml">)
+    if (s.beranda) { const x = await ambilTeks(s.beranda); const h = x.h || "";
+      for (const m of h.matchAll(/<link[^>]+type=["']application\/(?:rss|atom)\+xml["'][^>]*>/gi)) { const hr = (m[0].match(/href=["']([^"']+)["']/i) || [])[1]; if (hr) calon.push(new URL(hr, s.beranda).href); }
+      if (!calon.length) r.gagal.push("beranda: tidak mengumumkan RSS (" + (x.gagal || "") + ")"); }
+    for (const u of calon) { const x = await ambilTeks(u); if (x.s) { r.feed = u; mentah.push(...bacaFeed(x.s));
+        // feed WordPress: halaman 2–3 untuk artikel sedikit lebih lama
+        if (/\/feed\/?$/.test(u)) for (const pg of [2, 3]) { const y = await ambilTeks(u.replace(/\/?$/, "/") + "?paged=" + pg); if (y.s) mentah.push(...bacaFeed(y.s)); else break; }
+        break; } r.gagal.push(u + " → " + x.gagal); }
     r.n = mentah.length;
     const lihat = new Set();
     for (const a of mentah) {
       if (!situsCocok(a.link, s)) continue;
       const i = idDari(a.link); if (lihat.has(i)) continue; lihat.add(i);
       const k = kategori(a.judul, a.kat); if (!k) continue;
-      hasil.push({ i, j: a.judul.slice(0, 200), u: a.link.slice(0, 400), s: s.id, k, t: a.t || Date.now() }); r.lolos++;
+      hasil.push({ i, j: a.judul.replace(/^\s*\[[^\]]{2,20}\]\s*/, "").slice(0, 200), u: a.link.slice(0, 400), s: s.id, k, t: a.t || Date.now() }); r.lolos++;
     }
   }
   return { hasil, ringkas };
