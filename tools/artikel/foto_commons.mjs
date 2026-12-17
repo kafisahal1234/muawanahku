@@ -10,7 +10,8 @@ const bersih = s => String(s || "").replace(/<[^>]+>/g, "").replace(/\s+/g, " ")
 mkdirSync("foto", { recursive: true });
 const hasil = [];
 for (const [kat, kueri] of Object.entries(CARI)) for (const q of kueri) {
-  const j = await api({ action: "query", generator: "search", gsrsearch: q + " filetype:bitmap", gsrnamespace: "6", gsrlimit: "8", prop: "imageinfo", iiprop: "url|extmetadata|size", iiurlwidth: "960" });
+  const j = q.startsWith("File:") ? await api({ action: "query", titles: q, prop: "imageinfo", iiprop: "url|extmetadata|size", iiurlwidth: "960" })
+    : await api({ action: "query", generator: "search", gsrsearch: q + " filetype:bitmap", gsrnamespace: "6", gsrlimit: "8", prop: "imageinfo", iiprop: "url|extmetadata|size", iiurlwidth: "960" });
   for (const p of Object.values((j.query || {}).pages || {})) {
     const ii = (p.imageinfo || [])[0]; if (!ii || ii.width < 900) continue;
     const m = ii.extmetadata || {}, lis = bersih((m.LicenseShortName || {}).value);
