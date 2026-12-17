@@ -345,7 +345,8 @@ function InfoLibur() {
 // di pojok kanan bawah (→ Semua Menu, tempat "Atur"). Urutan bawaan: menu kerja dulu, lalu ibadah, lalu menu pondok.
 // Pilihan & urutan menu disimpan di HP per akun. PC menampilkan semua menu (tanpa "Lainnya").
 // v6.40 (keputusan pengguna): bila semua menu muat di 3 baris, "Lainnya" jadi kosong → Beranda cukup 2 baris (7 + Lainnya)
-const maksMenu = n => n <= 11 ? 7 : 11, kunciMenu = () => "mq:menu-utama:" + ((nav.user && nav.user.id) || "akun");
+const maksMenu = () => 7, // v7.0 (keputusan pengguna): Beranda HP selalu 2 baris = 7 menu + Lainnya
+  kunciMenu = () => "mq:menu-utama:" + ((nav.user && nav.user.id) || "akun");
 const GANTI_NAMA = { Dzikir: "Dzikir & Doa" }; // nama menu lama yang sudah tersimpan di HP → nama baru
 const IBADAH = ["Al-Qur'an", "Dzikir & Doa", "Jadwal Sholat"], PONDOK = ["Tim", "Data Alumni", "Dokumen Pondok"];
 // simpanan folder v6.28 (label folder) → isinya
@@ -387,7 +388,7 @@ export function Beranda() {
     <${KartuPasang} /><${AjakNotif} />
     </div>`;
 }
-// Layar Semua Menu + Atur: pilih 11 menu Beranda dan geser urutannya (seret pegangan ⋮⋮ atau tombol naik/turun).
+// Layar Semua Menu + Atur: pilih 7 menu Beranda dan geser urutannya (seret pegangan ⋮⋮ atau tombol naik/turun).
 export function SemuaMenu({ atur: awal }) {
   useApp();
   const st = me(), m = menuBeranda(st), MAKS = m.maks, [atur, setAtur] = useState(!!awal), [urut, setUrut] = useState(() => m.utama.map(t => t.label));

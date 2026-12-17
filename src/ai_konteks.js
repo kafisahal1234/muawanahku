@@ -20,7 +20,7 @@ export const PANDUAN = `Panduan aplikasi MuawanahQu (pakai nama menu persis sepe
 - Wali asrama (musyrif): Mutaba'ah dan Ceklis Musyrif di Beranda, serta menu Asrama Saya (Mutaba'ah, Ceklis Musyrif, Izin & Catatan, Rekap Asrama, Perolehan Hafalan, Riwayat & Koreksi).
 - Wadir Kesantrian → Kesantrian: Surat Izin, Catat Kembali, Form BAP (surat pemberitahuan/SP/skorsing dibuat otomatis), Rekap Kesantrian, Rekap Izin, Rekap Pelanggaran, Histori Santri, Riwayat & Koreksi.
 - Mudir: Tahfidz, Kurikulum (di dalamnya Kalender), Kesantrian (lihat semua; di dalamnya Rekap Ceklis Musyrif, hanya Mudir), Rapor. Admin: Data Master (santri, guru & akun, asrama, kelas, halaqah, Impor Data dengan AI, Tampilan Beranda, Laporan Galat), Kalender, Pengumuman.
-- Beranda: 11 menu (4 kolom × 3 baris) + tombol Lainnya di pojok kanan bawah untuk semua menu; urutan diatur lewat Lainnya → Atur.
+- Beranda: 7 menu (4 kolom × 2 baris) + tombol Lainnya di pojok kanan bawah untuk semua menu; urutan diatur lewat Lainnya → Atur.
 - Menu MOTD sudah dihapus; pelanggaran hanya dari BAP Kesantrian. Target hafalan baru: 2 juz per semester = 8 halaman per bulan = 2 halaman per pekan.
 - Setelah absen/mutaba'ah disimpan, layar berubah menjadi ringkasan "sudah diisi". Mengubah/menghapus input lewat menu Riwayat & Koreksi; semua perubahan tercatat.
 - Rekap memakai hari aktif; hari tanpa input dihitung 0 sehingga persentase turun. Semua surat, rapor, dan rekap diunduh sebagai PDF.
