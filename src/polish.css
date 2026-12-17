@@ -4634,3 +4634,25 @@ html[data-tema=gelap] .kj-skala button.on.v1{background:#3D1E1A;border-color:#C2
 html[data-tema=gelap] .kj-link>svg:first-child{color:#6FD3A0}
 html[data-tema=gelap] .kj-apr-i{color:#F2C46B}
 @media (min-width:1024px){.kj-list{display:grid;grid-template-columns:1fr 1fr;align-items:start}}
+
+/* ============ v6.99 Slogan & Penyemangat ============ */
+.pny{position:relative;margin:0 0 12px;padding:14px 16px 14px 52px;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.pny:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:#E2A93B}
+.pny-tanda{position:absolute;left:14px;top:6px;font-size:46px;line-height:1;font-weight:800;color:#E2A93B;font-family:Georgia,"Times New Roman",serif}
+.pny figcaption{font-size:11.5px;font-weight:700;color:#0B5D3B;letter-spacing:.02em;margin:0 0 3px}
+.pny blockquote{margin:0;font-size:15px;line-height:1.5;font-weight:600;color:var(--ink)}
+.pny cite{display:block;margin-top:5px;font-style:normal;font-size:12.5px;color:var(--mut)}
+html[data-tema=gelap] .pny figcaption{color:#6FD3A0}
+.l3-slogan{margin:6px auto 0!important;max-width:300px;font-size:12.5px!important;line-height:1.45;color:rgba(255,255,255,.86)!important;font-style:italic;text-shadow:0 1px 8px rgba(0,0,0,.45);animation:l3muncul .6s .8s both}
+.login.lg3.ketik .l3-slogan{display:none!important}
+@media (max-height:700px){.l3-slogan{display:none!important}}
+@media (min-width:900px){.login.lg3.ketik .l3-slogan{display:block!important}}
+.sg-kini{display:grid;gap:10px}.sg-kini small{color:var(--mut);font-size:12px;font-weight:700}.sg-kini p{margin:2px 0 0;font-size:14.5px;font-weight:600;line-height:1.45}
+.sg-list{display:flex;flex-direction:column;gap:8px}
+.sg-i{display:flex;align-items:stretch;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.sg-i.mati{opacity:.55}
+.sg-isi{flex:1;min-width:0;background:none;border:0;font:inherit;color:var(--ink);text-align:left;padding:12px 14px}
+.sg-isi p{margin:0;font-size:14.5px;line-height:1.45;font-weight:600}.sg-isi small{display:block;margin-top:4px;color:var(--mut);font-size:12px}
+.sg-alat{display:grid;grid-template-columns:1fr 1fr;border-left:1px solid var(--line)}
+.sg-alat button{width:42px;min-height:42px;background:none;border:0;color:var(--mut);display:flex;align-items:center;justify-content:center}
+.sg-alat button:disabled{opacity:.3}
