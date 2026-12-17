@@ -4886,3 +4886,6 @@ html[data-tema=gelap] .kz-pp-rk{background:rgba(255,255,255,.08)}
 html[data-tema=gelap] .kz-maju span.kini{background:rgba(111,211,160,.35)}
 html[data-tema=gelap] .kz-maju span.isi{background:#6FD3A0}
 @media (min-width:1024px){.kz{max-width:720px;margin:0 auto}}
+/* v8.0 (keputusan pengguna): kepala Beranda lebih pendek → kartu sholat & menu naik (HP & tablet) */
+@media (max-width:1023px),(hover:none),(pointer:coarse){.ht-pin .ht.ht-geser.ht-setengah{padding-bottom:214px!important}}
+@media ((max-width:1023px),(hover:none),(pointer:coarse)) and (max-height:720px){.ht-pin .ht.ht-geser.ht-setengah{padding-bottom:186px!important}}

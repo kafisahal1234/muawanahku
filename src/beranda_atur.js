@@ -46,7 +46,7 @@ export function BerandaAtur() {
   useApp();
   const [form, setForm] = useState(null), [hapus, setHapus] = useState(null), db = slideDb(), adm = isAdmin(), sid = me() && me().id;
   const mulai = async () => { // salin tampilan bawaan ke database supaya bisa diubah
-    for (const s of SLIDE_BAWAAN) { const { id, ...d } = s; await put("slide", uid("sl"), { ...d, oleh: sid, ts: Date.now() }); }
+    for (const s of SLIDE_BAWAAN.slice(0, 1)) { const { id, ...d } = s; await put("slide", uid("sl"), { ...d, oleh: sid, ts: Date.now() }); }
     toast("Siap diatur");
   };
   const geser = async (s, arah) => {
@@ -56,7 +56,7 @@ export function BerandaAtur() {
     await put("slide", s.id, strip(a)); await put("slide", t.id, strip(b));
   };
   const nyala = async s => { await put("slide", s.id, strip({ ...s, aktif: !s.aktif, oleh: sid, ts: Date.now() })); };
-  const kosong = !db.length, daftar = kosong ? SLIDE_BAWAAN : db;
+  const kosong = !db.length, daftar = kosong ? SLIDE_BAWAAN.slice(0, 1) : db;
   return html`<${SubHeader} title="Tampilan Beranda" sub=${kosong ? "Tampilan bawaan" : `${db.length} geseran`} />
     <div class="wrap">
       <${Card}><p class="small" style="margin:0">Latar hijau di Beranda semua akun bisa digeser kiri-kanan. Geseran pertama biasanya foto pondok, berikutnya poster pengumuman atau hadits. Poster dibuat di luar aplikasi lalu diunggah di sini.</p></${Card}>
