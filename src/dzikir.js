@@ -126,6 +126,10 @@ export function DzikirKoleksi({ k, s }) {
 const ATUR = "mq:dzikir.atur";
 const bacaAtur = () => { try { return Object.assign({ uk: 28, latin: true, arti: true }, JSON.parse(localStorage.getItem(ATUR) || "{}")); } catch (e) { return { uk: 28, latin: true, arti: true }; } };
 
+// v7.3: rujukan artikel lembaga Islam resmi (hanya tautan)
+const SITUS = [[/suaramuhammadiyah\.id/, "Suara Muhammadiyah"], [/muhammadiyah\.or\.id/, "Muhammadiyah"], [/nu\.or\.id/, "NU Online"], [/mui\.or\.id/, "MUI"], [/kemenag\.go\.id/, "Kemenag"]];
+const namaSitus = u => { const x = SITUS.find(([r]) => r.test(u)); return x ? x[1] : (u.split("/")[2] || u).replace(/^www\./, ""); };
+
 function Bacaan({ it, i, atur, hit, onHitung, asmaul, tunggal }) {
   const n = hit || 0, ulang = it.ulang || 1, beres = n >= ulang;
   if (asmaul && !tunggal) return html`<div class="dz-ah"><span class="dz-ah-no">${i + 1}</span><span class="dz-ah-t"><b>${it.latin}</b>${atur.arti ? html`<small>${it.arti}</small>` : null}</span><span class="dz-ar dz-ah-ar">${it.arab}</span></div>`;
@@ -136,6 +140,8 @@ function Bacaan({ it, i, atur, hit, onHitung, asmaul, tunggal }) {
       ${atur.arti ? html`<p class="dz-ti">${it.ayat.map(a => html`<sup>${a.no}</sup>${a.arti} `)}</p>` : null}`
     : html`<p class="dz-ar">${it.arab}</p>${atur.latin && it.latin ? html`<p class="dz-lt">${it.latin}</p>` : null}${atur.arti && it.arti ? html`<p class="dz-ti">${it.arti}</p>` : null}`}
     ${it.ket ? html`<p class="dz-ket2">${it.ket}</p>` : null}
+    ${it.fadh ? html`<div class="dz-fadh"><b>Keutamaan & dalil</b><p>${it.fadh}</p></div>` : null}
+    ${it.baca && it.baca.length ? html`<div class="dz-rujuk-a"><span>Penjelasan lengkap</span>${it.baca.map(u => html`<a href=${u} target="_blank" rel="noopener noreferrer">${namaSitus(u)}<${Icon} n="external" s=${13} /></a>`)}</div>` : null}
     <div class="dz-item-k"><span class="dz-src">${it.sumber || (it.quran ? "Al-Qur'an Kemenag" : "")}</span>
       <button type="button" class="dz-hitung" onClick=${() => onHitung(i, ulang)} aria-label=${`Hitung ${it.judul}`}>
         ${beres ? "✓ Selesai" : ulang > 1 ? html`<b>${n}</b>/${ulang}` : "Sudah dibaca"}</button></div>

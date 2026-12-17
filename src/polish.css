@@ -4689,3 +4689,16 @@ html[data-tema=gelap] .dk2-cuplik{color:#B4C9BD}
 html[data-tema=gelap] .dk2-isi{background:#152019;border-color:#24352B;color:#DCEAE2}
 html[data-tema=gelap] .dk2-isi h3,html[data-tema=gelap] .dk2-isi .dk2-ol span{color:#6FD3A0}
 html[data-tema=gelap] .dk2-pg{border-color:#24352B}html[data-tema=gelap] .dk2-pg.kosong{background:#1A271F}
+
+/* v7.3 Doa Mustajab: keutamaan & rujukan artikel lembaga resmi */
+.dz-fadh{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:#EEF7F1;border:1px solid #D6EADD}
+.dz-fadh b{display:block;font-size:12px;font-weight:700;color:#0B6B45;margin-bottom:3px}
+.dz-fadh p{margin:0;font-size:13.5px;line-height:1.6;color:#244233}
+.dz-rujuk-a{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0 0}
+.dz-rujuk-a>span{font-size:12px;color:#5B6F64;margin-right:2px}
+.dz-rujuk-a a{display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border-radius:999px;background:#fff;border:1px solid #CFE2D6;color:#0B6B45;font-size:12.5px;font-weight:600;text-decoration:none}
+html[data-tema=gelap] .dz-fadh{background:#14241B;border-color:#24392C}
+html[data-tema=gelap] .dz-fadh b{color:#6FD3A0}
+html[data-tema=gelap] .dz-fadh p{color:#CFE3D7}
+html[data-tema=gelap] .dz-rujuk-a>span{color:#9DB8A9}
+html[data-tema=gelap] .dz-rujuk-a a{background:#17231C;border-color:#2B4335;color:#8FE0B4}
