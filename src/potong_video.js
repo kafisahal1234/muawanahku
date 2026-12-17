@@ -34,3 +34,26 @@ export async function potongVideo(file, mulai, akhir, onProgress) {
     try { await ff.deleteFile("out.mp4"); } catch (e) { }
   }
 }
+
+// v8.5 (keputusan pengguna): video Story > 30 MB dikecilkan otomatis di HP — sisi panjang maks. 720 px, H.264 + AAC 96 kbps.
+// Mutu diturunkan bertahap bila hasil masih terlalu besar. onProgress(0..1) opsional.
+export async function kecilkanVideo(file, maks, onProgress) {
+  const ff = await muatFFmpeg();
+  await ff.writeFile("k_in.mp4", new Uint8Array(await file.arrayBuffer()));
+  const onP = ({ progress }) => { if (onProgress) onProgress(Math.max(0, Math.min(1, progress || 0))); };
+  if (onProgress) ff.on("progress", onP);
+  try {
+    for (const [crf, sisi] of [[28, 720], [32, 640], [36, 540]]) {
+      const skala = `scale='if(gt(iw,ih),min(${sisi},iw),-2)':'if(gt(iw,ih),-2,min(${sisi},ih))'`;
+      await ff.exec(["-i", "k_in.mp4", "-vf", skala + ",fps=30", "-c:v", "libx264", "-preset", "ultrafast", "-crf", String(crf), "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "96k", "-movflags", "+faststart", "k_out.mp4"]);
+      const data = await ff.readFile("k_out.mp4");
+      try { await ff.deleteFile("k_out.mp4"); } catch (e) { }
+      const f = new File([data.buffer ? data.buffer : data], "kecil.mp4", { type: "video/mp4" });
+      if (f.size <= maks) return f;
+    }
+    throw new Error("Video masih terlalu besar setelah dikecilkan. Pilih bagian yang lebih pendek.");
+  } finally {
+    if (onProgress) ff.off("progress", onP);
+    try { await ff.deleteFile("k_in.mp4"); } catch (e) { }
+  }
+}

@@ -13,7 +13,7 @@ import { PosterSvg, posterJPG } from "./poster.js";
 import { jadwalMenit, LOKASI_PONDOK } from "./sholat.js";
 import * as SE from "./story_edit.js";
 import { unggahBerkas, hapusBerkas, diStorage } from "./cloud.js";
-import { potongVideo } from "./potong_video.js";
+import { potongVideo, kecilkanVideo } from "./potong_video.js";
 
 const amanUrl = v => { const u = String(v || "").trim(); return u.startsWith("https://") ? u : ""; };
 const tglKabar = ms => ymdWib(ms);
@@ -292,8 +292,8 @@ export function grupStory() {
     .sort((a, b) => (a.oleh === saya ? -1 : b.oleh === saya ? 1 : 0) || (b.baru - a.baru) || b.ts - a.ts);
 }
 let draftFoto = null;
-// v6.91 video Story (paket Blaze): MP4 ≤ 30 dtk & ±10 MB, dengan suara, diunggah langsung ke Storage (bukan data URL)
-export const MAKS_VIDEO_STORY = 10 * 1024 * 1024, MAKS_DETIK_STORY = 30;
+// v6.91 video Story (paket Blaze): MP4 ≤ 30 dtk & ≤ 30 MB (v8.5; lebih besar → dikecilkan otomatis), dengan suara, diunggah langsung ke Storage (bukan data URL)
+export const MAKS_VIDEO_STORY = 30 * 1024 * 1024, MAKS_DETIK_STORY = 30;
 // v6.94 (keputusan pengguna): batas unggah video Story per akun per hari (hemat biaya Storage/Blaze) — foto tidak dibatasi (tidak pakai Storage)
 export const JATAH_VIDEO_STORY = 2;
 const kunciJatahVideo = () => "mq:video-story-jatah:" + (nav.user ? nav.user.id : "x");
@@ -337,7 +337,7 @@ const PilihFoto = ({ onPilih, children, cls }) => html`<label class=${cls}>${chi
       if (!L.blazeAktif()) return toast("Video Story perlu fitur Blaze dinyalakan dulu (Akun → Notifikasi).", "err");
       if (sisaJatahVideoStory() <= 0) return toast(`Jatah ${JATAH_VIDEO_STORY} video Story hari ini sudah habis. Besok bisa unggah lagi (foto tetap bebas).`, "err");
       const durasi = await ukurDurasiVideo(f);
-      if (durasi > MAKS_DETIK_STORY + .5) {
+      if (durasi > MAKS_DETIK_STORY + .5 || f.size > MAKS_VIDEO_STORY) {
         if (f.size > MAKS_VIDEO_ASLI) return toast(`Video ${Math.round(f.size / 1024 / 1024)} MB, terlalu besar untuk dipotong. Gunakan video ≤ ${Math.round(MAKS_VIDEO_ASLI / 1024 / 1024)} MB.`, "err");
         draftPotong = { file: f, durasi }; nav.go("storyPotong"); return;
       }
@@ -353,7 +353,7 @@ export function StoryPotongBaru() {
   const [dur] = useState(() => d ? d.durasi : 0);
   const [mulai, setMulai] = useState(0);
   const [akhir, setAkhir] = useState(() => Math.min(dur, MAKS_DETIK_STORY));
-  const [sibuk, setSibuk] = useState(false), [progres, setProgres] = useState(0);
+  const [sibuk, setSibuk] = useState(false), [progres, setProgres] = useState(0), [tahap, setTahap] = useState("");
   const trackRef = useRef(null), vidRef = useRef(null);
   useEffect(() => () => { if (url) URL.revokeObjectURL(url); }, [url]);
   const keluar = () => { draftPotong = null; nav.back(); };
@@ -371,11 +371,15 @@ export function StoryPotongBaru() {
     const onUp = ev => { e.target.releasePointerCapture(e.pointerId); e.target.removeEventListener("pointermove", onMove); e.target.removeEventListener("pointerup", onUp); };
     e.target.addEventListener("pointermove", onMove); e.target.addEventListener("pointerup", onUp);
   };
+  const perluPotong = dur > MAKS_DETIK_STORY + .5 || mulai > .3 || akhir < dur - .3;
   const potong = async () => {
     if (sibuk) return;
     setSibuk(true); setProgres(0);
     try {
-      const hasil = await potongVideo(d.file, mulai, akhir, setProgres);
+      let hasil = d.file;
+      if (perluPotong) { setTahap("Memotong video…"); hasil = await potongVideo(d.file, mulai, akhir, setProgres); }
+      // v8.5: masih > 30 MB → dikecilkan otomatis
+      if (hasil.size > MAKS_VIDEO_STORY) { setProgres(0); setTahap("Mengecilkan video… (±1–3 menit, jangan tutup aplikasi)"); hasil = await kecilkanVideo(hasil, MAKS_VIDEO_STORY, setProgres); }
       const info = await periksaVideoStory(hasil);
       draftFoto = info; draftPotong = null; nav.replace("storyBaru");
     } catch (e) { toast(e.message || "Video gagal dipotong.", "err"); setSibuk(false); }
@@ -384,7 +388,7 @@ export function StoryPotongBaru() {
     <button type="button" class="se-ib se-tutup" aria-label="Tutup" onClick=${keluar} disabled=${sibuk}><${Icon} n="x" s=${26} w=${2.2} /></button>
     <div class="sp-kanvas"><video ref=${vidRef} class="sp-video" src=${url} playsInline muted loop autoplay></video></div>
     <div class="sp-bawah" onPointerDown=${e => e.stopPropagation()}>
-      <small class="sp-ket">Geser untuk pilih bagian video (maks. ${MAKS_DETIK_STORY} detik) · dipilih ${(akhir - mulai).toFixed(1)} dtk</small>
+      <small class="sp-ket">${d.file.size > MAKS_VIDEO_STORY && dur <= MAKS_DETIK_STORY + .5 ? `Video ${Math.round(d.file.size / 1048576)} MB akan dikecilkan otomatis · boleh juga geser untuk memendekkan` : `Geser untuk pilih bagian video (maks. ${MAKS_DETIK_STORY} detik)`} · dipilih ${(akhir - mulai).toFixed(1)} dtk</small>
       <div class="sp-track" ref=${trackRef}>
         <div class="sp-luar kiri" style=${`width:${fraksi(mulai) * 100}%`}></div>
         <div class="sp-luar kanan" style=${`width:${(1 - fraksi(akhir)) * 100}%`}></div>
@@ -392,8 +396,8 @@ export function StoryPotongBaru() {
         <div class="sp-pegangan kiri" style=${`left:${fraksi(mulai) * 100}%`} onPointerDown=${e => geser("kiri", e)}></div>
         <div class="sp-pegangan kanan" style=${`left:${fraksi(akhir) * 100}%`} onPointerDown=${e => geser("kanan", e)}></div>
       </div>
-      ${sibuk ? html`<div class="sp-proses"><div class="sp-bar"><i style=${`width:${Math.round(progres * 100)}%`}></i></div><small>Memproses video… ${Math.round(progres * 100)}%</small></div>`
-        : html`<button type="button" class="se-tujuan sp-lanjut" onClick=${potong}><b>Potong & Lanjut</b></button>`}
+      ${sibuk ? html`<div class="sp-proses"><div class="sp-bar"><i style=${`width:${Math.round(progres * 100)}%`}></i></div><small>${tahap || "Memproses video…"} ${Math.round(progres * 100)}%</small></div>`
+        : html`<button type="button" class="se-tujuan sp-lanjut" onClick=${potong}><b>${perluPotong ? "Potong & Lanjut" : "Kecilkan & Lanjut"}</b></button>`}
     </div>
   </div>`;
 }

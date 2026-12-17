@@ -20,7 +20,7 @@ service firebase.storage {
     match /story/{f} {
       allow get: if staf() || (wali() && resource.metadata.untuk == 'semua');
       allow list: if staf();
-      allow create: if staf() && (gambar(3 * 1024 * 1024) || (request.resource.contentType == 'video/mp4' && request.resource.size <= 10 * 1024 * 1024))
+      allow create: if staf() && (gambar(3 * 1024 * 1024) || (request.resource.contentType == 'video/mp4' && request.resource.size <= 30 * 1024 * 1024))
         && request.resource.metadata.oleh == sesi().sid && request.resource.metadata.untuk in ['semua', 'staf'];
       allow update: if false;
       allow delete: if staf() && (resource.metadata.oleh == sesi().sid || pemoderasi());

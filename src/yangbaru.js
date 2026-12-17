@@ -9,6 +9,8 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v8.5", tgl: "17 Desember 2026", penting: true,
+    staf: ["Video Story kini boleh sampai 30 MB. Video yang lebih besar dikecilkan otomatis di HP sebelum diunggah."], wali: [] },
   { v: "v8.4", tgl: "17 Desember 2026", penting: true,
     staf: ["Artikel Islami bertambah sumber: NU Jawa Tengah, Pondok Sidogiri, MUI Jawa Timur, dan LPPOM MUI.", "Admin bisa menambah tautan artikel NU Online dan MUI sendiri (tombol + di layar Artikel Islami)."],
     wali: ["Artikel Islami kini juga dari NU dan MUI."] },
