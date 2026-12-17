@@ -4780,3 +4780,109 @@ html[data-tema=gelap] .ar-aksi button.on{border-color:#3C8F66}
 .ar-kredit-l small{font-size:11.5px;color:var(--mut)}
 .ar-cv.foto.lebar:after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,.25),rgba(0,0,0,0) 30%);pointer-events:none}
 html[data-tema=gelap] .ar-kredit-b{color:#6FD3A0}
+/* v7.8 Kartu "Hari ini" */
+.hi{background:var(--card);border:1px solid var(--line);border-radius:18px;margin:0 0 12px;padding:14px 16px 14px;box-shadow:0 4px 14px -10px rgba(8,60,35,.35)}
+.hi-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.hi-h h3{margin:0;font-size:16px;font-weight:800;color:var(--ink)}
+.hi-h span{font-size:12.5px;color:var(--mut)}
+.hi-tab{display:flex;gap:4px;margin:10px 0 2px;border-bottom:1px solid var(--line)}
+.hi-tab button{flex:1;background:none;border:0;padding:8px 4px 9px;font:inherit;font-size:13.5px;font-weight:700;color:var(--mut);border-bottom:2.5px solid transparent;margin-bottom:-1px;cursor:pointer;min-height:40px}
+.hi-tab button.on{color:#0B5D3B;border-bottom-color:#0B5D3B}
+.hi-isi{padding-top:12px}
+.hi-ar{margin:0 0 10px;font-family:"LPMQ","Amiri",serif;font-size:23px;line-height:2;text-align:right;color:var(--ink);word-spacing:1px}
+.hi-tr{margin:0;font-size:14.5px;line-height:1.6;color:var(--ink)}
+.hi-judul{margin:0 0 6px;font-size:15px;font-weight:800;color:var(--ink)}
+.hi-sumber{margin:8px 0 0;font-size:12.5px;color:var(--mut)}
+.hi-kosong{margin:0;font-size:13.5px;color:var(--mut)}
+.hi-aksi{display:flex;gap:8px;margin-top:12px}
+.hi-b{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;min-width:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
+.hi-b.utama{flex:1;background:#E8F4ED;border-color:#CFE7DA;color:#0B5D3B}
+.hi-art{display:block;width:100%;padding:0;border:0;background:none;text-align:left;font:inherit;color:inherit;cursor:pointer;border-radius:14px;overflow:hidden}
+.hi-art .ar-cv{border-radius:14px;height:150px}
+.hi-art-t{display:block;padding:10px 2px 0}
+.hi-art-t small{display:block;font-size:12px;font-weight:700;color:#0B5D3B;margin-bottom:3px}
+.hi-art-t b{display:block;font-size:15px;line-height:1.4;color:var(--ink)}
+.hi-art-l{display:inline-flex;align-items:center;gap:4px;margin-top:6px;font-size:13px;font-weight:700;color:#0B5D3B}
+html[data-tema=gelap] .hi-tab button.on{color:#6FD3A0;border-bottom-color:#6FD3A0}
+html[data-tema=gelap] .hi-b.utama{background:rgba(111,211,160,.12);border-color:rgba(111,211,160,.25);color:#8FE0B5}
+html[data-tema=gelap] .hi-art-t small,html[data-tema=gelap] .hi-art-l{color:#6FD3A0}
+/* v7.8 Kuis Islami */
+.kz-kartu{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 12px;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:18px;font:inherit;color:inherit;text-align:left;cursor:pointer;box-shadow:0 4px 14px -10px rgba(8,60,35,.35)}
+.kz-kartu-ic{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:#FFF5DC}
+.kz-kartu-t{flex:1;min-width:0}
+.kz-kartu-t b{display:block;font-size:15px;color:var(--ink)}
+.kz-kartu-t small{display:block;margin-top:2px;font-size:12.5px;color:var(--mut)}
+.kz-kartu-b{flex:none;padding:8px 16px;border-radius:999px;background:#0B5D3B;color:#fff;font-size:13.5px;font-weight:800}
+.kz-kartu-b.lihat{background:#E8F4ED;color:#0B5D3B}
+html[data-tema=gelap] .kz-kartu-ic{background:rgba(245,188,58,.14)}
+html[data-tema=gelap] .kz-kartu-b.lihat{background:rgba(111,211,160,.14);color:#8FE0B5}
+.kz .card{margin-bottom:12px}
+.kz-awal{text-align:center;padding:22px 18px 18px}
+.kz-awal-ic{display:inline-grid;place-items:center;width:72px;height:72px;border-radius:22px;background:#FFF5DC;margin-bottom:8px}
+.kz-awal h2,.kz-hasil h2{margin:4px 0 6px;font-size:19px;color:var(--ink)}
+.kz-awal p,.kz-hasil p{margin:0 auto 14px;max-width:440px;font-size:14px;line-height:1.55;color:var(--mut)}
+.kz-awal small{display:block;margin-top:10px;font-size:12.5px;color:var(--mut)}
+html[data-tema=gelap] .kz-awal-ic{background:rgba(245,188,58,.14)}
+.kz-maju{display:flex;gap:6px;margin:4px 2px 8px}
+.kz-maju span{flex:1;height:6px;border-radius:3px;background:var(--line)}
+.kz-maju span.kini{background:#B7DCC7}
+.kz-maju span.isi{background:#0B5D3B}
+.kz-no{margin:0 2px 8px;font-size:12.5px;font-weight:700;color:var(--mut)}
+.kz-jenis{margin:0 0 4px;font-size:12.5px;font-weight:800;color:#B98008}
+.kz-t{margin:0 0 12px;font-size:17px;line-height:1.45;color:var(--ink)}
+.kz-ar{margin:0 0 6px;padding:10px 12px;border-radius:12px;background:#F4F8F5;font-family:"LPMQ","Amiri",serif;font-size:24px;line-height:2;text-align:right;color:var(--ink)}
+.kz-lt{margin:0 0 12px;font-size:13.5px;font-style:italic;color:var(--mut)}
+.kz-ops{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.kz-op{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:10px 12px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);font:inherit;font-size:15px;color:var(--ink);text-align:left;cursor:pointer}
+.kz-op:disabled{cursor:default;opacity:1}
+.kz-op-h{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:#EEF3F0;font-size:13px;font-weight:800;color:var(--mut)}
+.kz-op-t{flex:1;min-width:0}
+.kz-op-ar{display:block;font-family:"LPMQ","Amiri",serif;font-size:21px;line-height:1.9;text-align:right}
+.kz-op-ar.kecil{display:inline;font-size:18px}
+.kz-op-ark{font-family:"LPMQ","Amiri",serif;font-size:17px;color:var(--mut)}
+.kz-op.benar{border-color:#2DB673;background:#E9F7EF}
+.kz-op.benar .kz-op-h{background:#2DB673;color:#fff}
+.kz-op.salah{border-color:#E26A5C;background:#FDEEEC}
+.kz-op.salah .kz-op-h{background:#E26A5C;color:#fff}
+.kz-op.redup{opacity:.55}
+.kz-op svg{flex:none}
+.kz-op.benar svg{color:#16884A}.kz-op.salah svg{color:#C63A2D}
+.kz-bahas{margin-top:12px;padding:12px;border-radius:12px;background:#FDF3F1;display:flex;flex-direction:column;gap:4px;font-size:13.5px;line-height:1.5;color:var(--ink)}
+.kz-bahas.ok{background:#EAF6EF}
+.kz-bahas b{font-size:14.5px}
+.kz-bahas small{color:var(--mut);font-size:12.5px}
+.kz-bahas .link{align-self:flex-start;padding:4px 0;margin-top:2px}
+.kz-bawah{padding:2px 0 calc(env(safe-area-inset-bottom) + 16px)}
+.kz-hasil{text-align:center;padding:20px 18px 6px}
+.kz-skor{display:block;font-size:20px;font-weight:700;color:var(--mut)}
+.kz-skor b{font-size:46px;line-height:1.1;color:#0B5D3B}
+.kz-pcard .seg{margin-bottom:10px}
+.kz-papan{list-style:none;margin:0;padding:0}
+.kz-pp{display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid var(--line)}
+.kz-pp:last-child{border-bottom:0}
+.kz-pp.saya{background:#F1F8F4;border-radius:10px;padding-left:8px;padding-right:8px}
+.kz-pp-rk{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#EEF3F0;font-weight:800;font-size:13.5px;color:var(--mut)}
+.kz-pp.r1 .kz-pp-rk{background:#F5BC3A;color:#5A3D00}.kz-pp.r2 .kz-pp-rk{background:#C9D3DA;color:#33414C}.kz-pp.r3 .kz-pp-rk{background:#E2A77A;color:#55301A}
+.kz-pp-n{flex:1;min-width:0}
+.kz-pp-n b{display:block;font-size:14.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kz-pp-n small,.kz-pp-s small{display:block;font-size:12px;color:var(--mut)}
+.kz-pp-s{flex:none;text-align:right}
+.kz-pp-s b{font-size:15px;color:var(--ink)}
+.kz-pp-sela{text-align:center;color:var(--mut);padding:2px 0}
+.kz-pp-ket,.kz-kosong{margin:10px 2px 2px;font-size:12.5px;color:var(--mut)}
+.kz-rv{padding:12px 0;border-bottom:1px solid var(--line)}
+.kz-rv:last-child{border-bottom:0}
+.kz-rv .kz-t{font-size:15.5px}
+html[data-tema=gelap] .kz-ar{background:rgba(255,255,255,.05)}
+html[data-tema=gelap] .kz-op-h{background:rgba(255,255,255,.08)}
+html[data-tema=gelap] .kz-op.benar{background:rgba(45,182,115,.14)}
+html[data-tema=gelap] .kz-op.salah{background:rgba(226,106,92,.14)}
+html[data-tema=gelap] .kz-bahas{background:rgba(226,106,92,.1)}
+html[data-tema=gelap] .kz-bahas.ok{background:rgba(45,182,115,.12)}
+html[data-tema=gelap] .kz-jenis{color:#F5BC3A}
+html[data-tema=gelap] .kz-skor b{color:#6FD3A0}
+html[data-tema=gelap] .kz-pp.saya{background:rgba(111,211,160,.08)}
+html[data-tema=gelap] .kz-pp-rk{background:rgba(255,255,255,.08)}
+html[data-tema=gelap] .kz-maju span.kini{background:rgba(111,211,160,.35)}
+html[data-tema=gelap] .kz-maju span.isi{background:#6FD3A0}
+@media (min-width:1024px){.kz{max-width:720px;margin:0 auto}}
