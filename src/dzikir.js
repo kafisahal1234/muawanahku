@@ -6,6 +6,7 @@ import { useEffect, useState } from "preact/hooks";
 import { html, nav, useApp, Icon, Sheet, Kerangka } from "./ui.js";
 import { toast } from "./store.js";
 import { pasangHuruf } from "./quran.js";
+import { ArtikelDiDoa } from "./artikel.js";
 
 let _d = null, _j = null;
 const GAGAL = "Data dzikir belum bisa dimuat. Periksa internet lalu buka lagi (setelah sekali terbuka, bisa dibaca tanpa internet).";
@@ -143,6 +144,7 @@ function Bacaan({ it, i, atur, hit, onHitung, asmaul, tunggal }) {
     ${it.fadh ? html`<div class="dz-fadh"><b>Keutamaan & dalil</b><p>${it.fadh}</p></div>` : null}
     ${it.cara ? html`<div class="dz-cara"><b>Waktu & cara membaca</b><p>${it.cara}</p></div>` : null}
     ${it.baca && it.baca.length ? html`<div class="dz-rujuk-a"><span>Sumber penjelasan</span>${it.baca.map((u, j) => { const nm = namaSitus(u), ke = it.baca.slice(0, j + 1).filter(v => namaSitus(v) === nm).length; return html`<a href=${u} target="_blank" rel="noopener noreferrer">${ke > 1 ? `${nm} ${ke}` : nm}<${Icon} n="external" s=${13} /></a>`; })}</div>` : null}
+    ${tunggal && !it.hadits ? html`<${ArtikelDiDoa} judul=${it.judul} />` : null}
     <div class="dz-item-k"><span class="dz-src">${it.sumber || (it.quran ? "Al-Qur'an Kemenag" : "")}</span>
       <button type="button" class="dz-hitung" onClick=${() => onHitung(i, ulang)} aria-label=${`Hitung ${it.judul}`}>
         ${beres ? "✓ Selesai" : ulang > 1 ? html`<b>${n}</b>/${ulang}` : "Sudah dibaca"}</button></div>

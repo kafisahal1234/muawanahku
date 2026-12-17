@@ -4710,3 +4710,60 @@ html[data-tema=gelap] .dz-rujuk-a a{background:#17231C;border-color:#2B4335;colo
 html[data-tema=gelap] .dz-cara{background:#1B2028;border-color:#2B3340}
 html[data-tema=gelap] .dz-cara b{color:#A9B8CE}
 html[data-tema=gelap] .dz-cara p{color:#D3DBE6}
+
+/* v7.5 Artikel Islami — daftar artikel lembaga Islam resmi, sampul pola geometri buatan aplikasi */
+.ar-sec{padding:14px 14px 10px}
+.ar-sec-h{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ar-sec-h h3{margin:0;font-size:17px;font-weight:800;color:var(--ink)}
+.ar-sec-p{margin:2px 0 10px;font-size:12.5px;line-height:1.45;color:var(--mut)}
+.ar-chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -14px 12px;padding:0 14px}
+.ar-wrap .ar-chips{margin:10px -2px 12px;padding:0 2px}
+.ar-chips::-webkit-scrollbar{display:none}
+.ar-chips button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--mut);font:inherit;font-size:13px;font-weight:650;padding:7px 13px;border-radius:999px;min-height:34px;cursor:pointer}
+.ar-chips button.on{background:var(--g);border-color:var(--g);color:#fff}
+.ar-cv{position:relative;display:block;overflow:hidden;background:#22335E;flex:none}
+.ar-cv>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.ar-cv-ic{position:absolute;transform:translate(-50%,-50%);display:flex;line-height:0}
+.ar-cv.lebar{width:100%;aspect-ratio:16/9;border-radius:16px}
+.ar-cv.kotak{width:84px;height:84px;border-radius:14px}
+.ar-cv-src{position:absolute;left:10px;top:10px;font-size:11.5px;font-weight:700;color:#fff;background:rgba(0,0,0,.32);padding:4px 9px;border-radius:999px;letter-spacing:.1px}
+.ar-utama{position:relative;display:block;width:100%;padding:0;border:0;background:none;text-align:left;cursor:pointer;border-radius:16px;overflow:hidden;font:inherit}
+.ar-utama:after{content:"";position:absolute;inset:40% 0 0;background:linear-gradient(to bottom,rgba(0,0,0,0),rgba(0,0,0,.72));border-radius:0 0 16px 16px;pointer-events:none}
+.ar-utama-t{position:absolute;left:14px;right:14px;bottom:12px;z-index:1;color:#fff}
+.ar-utama-t small{display:block;font-size:12px;font-weight:600;opacity:.88;margin-bottom:3px}
+.ar-utama-t span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:17px;line-height:1.3;font-weight:800}
+.ar-list{display:flex;flex-direction:column}
+.ar-it{display:flex;gap:12px;align-items:flex-start;width:100%;padding:12px 0;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;cursor:pointer;font:inherit;color:var(--ink)}
+.ar-list .ar-it:last-child{border-bottom:0}
+.ar-utama + .ar-list .ar-it:first-child{padding-top:14px}
+.ar-it-t{min-width:0;flex:1;display:flex;flex-direction:column;gap:3px}
+.ar-it-t small{font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ar-it-t small b{color:var(--g);font-weight:700}
+.ar-judul{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:15px;line-height:1.35;font-weight:700}
+.ar-it-t time{font-size:12px;color:var(--mut)}
+.ar-it.kecil .ar-cv.kotak{width:64px;height:64px;border-radius:12px}
+.ar-it.kecil .ar-judul{font-size:14px;-webkit-line-clamp:2}
+.ar-pemuat{height:1px}
+.ar-semua{display:flex;align-items:center;justify-content:center;gap:4px;width:100%;margin-top:6px;padding:11px;border:1px solid var(--line);border-radius:12px;background:none;color:var(--g);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.ar-kosong{margin:6px 0 8px;font-size:13.5px;color:var(--mut)}
+.ar-kosong-k{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:26px 18px}
+.ar-kosong-k p{margin:0;font-size:14px;color:var(--mut)}
+.ar-card{padding:12px 14px}
+.ar-catatan{margin:4px 4px 20px;font-size:12px;line-height:1.5;color:var(--mut);text-align:center}
+.ar-baca{padding-top:12px}
+.ar-cv.besar{border-radius:18px}
+.ar-h1{margin:14px 2px 6px;font-size:22px;line-height:1.3;font-weight:800;color:var(--ink);letter-spacing:-.2px}
+.ar-meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:0 2px 14px;font-size:13px;color:var(--mut)}
+.ar-src{display:inline-flex;align-items:center;gap:4px;color:var(--g);font-weight:700}
+.ar-ket{margin:8px 2px 12px;font-size:12.5px;line-height:1.5;color:var(--mut);text-align:center}
+.ar-aksi{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.ar-aksi button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-size:14px;font-weight:650;cursor:pointer}
+.ar-aksi button.on{color:var(--g);border-color:var(--g)}
+.ar-doa{margin:10px 0 0;padding:10px 12px 2px;border-radius:12px;border:1px solid var(--line);background:var(--card)}
+.ar-doa-h{display:block;font-size:12px;font-weight:700;color:var(--mut)}
+.ar-doa .ar-it{padding:8px 0}
+html[data-tema=gelap] .ar-chips button.on{background:#1F7A50;border-color:#1F7A50}
+html[data-tema=gelap] .ar-it-t small b,html[data-tema=gelap] .ar-src,html[data-tema=gelap] .ar-semua,html[data-tema=gelap] .ar-aksi button.on{color:#6FD3A0}
+html[data-tema=gelap] .ar-aksi button.on{border-color:#3C8F66}
+@media (min-width:1024px){.ar-utama .ar-cv.lebar{aspect-ratio:auto;height:300px}.ar-sec .ar-utama .ar-cv.lebar{height:240px}.ar-cv.besar{aspect-ratio:auto;height:320px}.ar-wrap .ar-list{display:grid;grid-template-columns:1fr 1fr;column-gap:22px}.ar-wrap .ar-list .ar-it:nth-last-child(2):nth-child(odd){border-bottom:0}.ar-baca{max-width:760px;margin:0 auto}}
+.ar-doa .ar-it:last-child{border-bottom:0}
