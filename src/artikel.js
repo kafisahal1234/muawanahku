@@ -1,4 +1,4 @@
-// v7.5 Artikel Islami (keputusan pengguna 17 Des 2026): judul & tautan artikel terbaru dari lembaga Islam resmi
+// v7.5 Artikel Islami (v8.2: + Muamalah & Sirah, tampilan majalah) (keputusan pengguna 17 Des 2026): judul & tautan artikel terbaru dari lembaga Islam resmi
 // (Kemenag, Muhammadiyah & Majelis Tarjih, PWMU, NU Online, Tebuireng, Lirboyo, MUI, DMI) diambil server tiap 3 jam
 // (tools/artikel/ambil.mjs → mk_artikel/daftar). Isi artikel TIDAK disalin — dibaca di situs aslinya lewat jendela baca
 // (aplikasi terpasang: lapisan di atas aplikasi dengan tombol tutup). Sampul dibuat aplikasi sendiri (pola geometri Islam
@@ -14,7 +14,9 @@ export const SUMBER = {
   tarjih: ["Majelis Tarjih Muhammadiyah", "tarjih.or.id"], pwmu: ["PWMU Muhammadiyah Jatim", "pwmu.co"], nu: ["NU Online", "nu.or.id"],
   tbi: ["Tebuireng Online", "tebuireng.online"], lirboyo: ["Pondok Lirboyo", "lirboyo.net"], mui: ["MUI", "mui.or.id"], dmi: ["Dewan Masjid Indonesia", "dmi.or.id"],
 };
-export const KAT = [["", "Terkini"], ["ibadah", "Ibadah"], ["doa", "Doa & Dzikir"], ["quran", "Al-Qur'an & Hadits"], ["hikmah", "Hikmah"], ["khutbah", "Khutbah"], ["keluarga", "Keluarga"]];
+export const KAT = [["", "Terkini"], ["ibadah", "Ibadah"], ["doa", "Doa & Dzikir"], ["quran", "Al-Qur'an & Hadits"], ["muamalah", "Muamalah"], ["keluarga", "Keluarga"], ["hikmah", "Hikmah"], ["sirah", "Sirah & Sejarah"], ["khutbah", "Khutbah"]];
+// v8.2 keterangan singkat tiap kategori (untuk spanduk kategori)
+const KET_KAT = { ibadah: "Shalat, puasa, zakat, haji, dan tata cara ibadah", doa: "Doa, dzikir, wirid, dan shalawat", quran: "Tafsir, kandungan ayat, dan hadits", muamalah: "Jual beli, utang, riba, wakaf, waris, dan ekonomi syariah", keluarga: "Pernikahan, mendidik anak, dan rumah tangga", hikmah: "Akhlak, tasawuf, dan renungan", sirah: "Kisah Nabi, sahabat, ulama, dan sejarah Islam", khutbah: "Naskah khutbah dan kultum" };
 const NAMA_KAT = Object.fromEntries(KAT.filter(k => k[0]));
 const namaSumber = a => (SUMBER[a.s] || [a.s || "Sumber"])[0];
 const situs = a => { try { return new URL(a.u).hostname.replace(/^www\./, ""); } catch (e) { return (SUMBER[a.s] || [])[1] || ""; } };
@@ -79,6 +81,7 @@ function tgl(t) {
 const PAL = {
   ibadah: ["#0F4F4A", "#1B7A70", "moon", "bintang"], doa: ["#0E4A30", "#1D7449", "doa", "lingkar"], quran: ["#55381A", "#8A6430", "quran", "heks"],
   hikmah: ["#22335E", "#3B5395", "sparkle", "belah"], khutbah: ["#5A2230", "#8C3849", "megaphone", "lengkung"], keluarga: ["#552A4B", "#87487A", "users", "daun"],
+  muamalah: ["#5A4410", "#8E6C1E", "briefcase", "heks"], sirah: ["#4A2E1E", "#7A4E32", "clock", "lengkung"],
 };
 const hash = s => { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
 function pola(jenis, W, H, T, ox, oy) {
@@ -103,11 +106,19 @@ const ILUS = {
   quran: () => html`<g><path d="M30 24C24 19 14 18 6 20v22c8-2 18-1 24 4z" fill=${KR} /><path d="M30 24c6-5 16-6 24-4v22c-8-2-18-1-24 4z" fill=${KR} opacity=".9" /><path d="M30 24v22" stroke=${EM} stroke-width="1.4" /><path d="M10 26c5-1 10-.5 15 2M10 31c5-1 10-.5 15 2M10 36c5-1 10-.5 15 2M35 28c5-2.5 10-3 15-2M35 33c5-2.5 10-3 15-2M35 38c5-2.5 10-3 15-2" stroke=${EM} stroke-width=".9" stroke-linecap="round" opacity=".75" fill="none" /><path d="M12 46l36 12M48 46L12 58" stroke=${EM} stroke-width="3.2" stroke-linecap="round" /></g>`,
   hikmah: () => html`<g><path d="M30 2v7" stroke=${EM} stroke-width="1.4" /><circle cx="30" cy="34" r="22" fill=${EM} opacity=".18" /><path d="M23 13h14l-3-4h-8z" fill=${EM} /><path d="M21 15h18l3 9v16l-4 6H22l-4-6V24z" fill=${KR} /><path d="M24 20h12l2 6v12l-3 4h-10l-3-4V26z" fill=${EM} opacity=".55" /><path d="M30 25c-3 4-3 8 0 11 3-3 3-7 0-11z" fill="#fff" opacity=".85" /><path d="M24 48h12l-2 5h-8z" fill=${EM} /></g>`,
   khutbah: () => html`<g><path d="M14 22c0-8 6-13 12-14 6 1 12 6 12 14z" fill=${KR} /><path d="M26 4c-1.6.6-2.2 2.6-1.1 4A3.3 3.3 0 0 1 26 4z" fill=${EM} /><rect x="13" y="22" width="26" height="3" fill=${EM} /><rect x="15" y="25" width="3" height="31" fill=${KR} /><rect x="34" y="25" width="3" height="31" fill=${KR} /><path d="M18 56V40h4v-4h4v-4h4v-4h4v28z" fill=${KR} opacity=".9" /><path d="M40 56V36h12v20z" fill=${KR} opacity=".55" /><rect x="6" y="56" width="50" height="2.5" rx="1" fill=${EM} /></g>`,
+  muamalah: () => html`<g><path d="M30 6v44" stroke=${EM} stroke-width="2.4" stroke-linecap="round" /><circle cx="30" cy="7" r="2.6" fill=${EM} /><path d="M10 16h40" stroke=${KR} stroke-width="2.6" stroke-linecap="round" /><path d="M14 16L7 33M14 16l7 17M46 16l-7 17M46 16l7 17" stroke=${KR} stroke-width="1" opacity=".8" /><path d="M5 33h18a9 6 0 0 1-18 0z" fill=${KR} /><path d="M37 33h18a9 6 0 0 1-18 0z" fill=${KR} /><circle cx="11" cy="30" r="2.4" fill=${EM} /><circle cx="16" cy="30.5" r="2" fill=${EM} /><path d="M20 50h20l3 6H17z" fill=${KR} /></g>`,
+  sirah: () => html`<g><path d="M13 56V24c0-1.5 1-2.5 2-2.5s2 1 2 2.5v32z" fill=${KR} /><path d="M15 21.5l-2-4h4z" fill=${EM} /><path d="M20 40c0-9 6-14 13-15 7 1 13 6 13 15z" fill="#7BB98E" /><rect x="19" y="40" width="28" height="16" fill=${KR} /><path d="M30 56v-7a3 3 0 0 1 6 0v7z" fill=${EM} opacity=".85" /><path d="M52 56V30" stroke=${KR} stroke-width="2" /><path d="M52 30c-6-1-9 2-10 5 3-2 6-3 10-3 4 0 7 1 10 3-1-3-4-6-10-5zM52 30c-3-4-7-5-10-4 3 0 7 1 10 4 3-3 7-4 10-4-3-1-7 0-10 4z" fill="#7BB98E" /><rect x="4" y="56" width="58" height="2.5" rx="1" fill=${EM} /></g>`,
   keluarga: () => html`<g><path d="M30 6L6 24h48z" fill=${EM} opacity=".35" /><circle cx="17" cy="21" r="5.5" fill=${KR} /><path d="M8 56c0-14 3.5-23 9-23s9 9 9 23z" fill=${KR} /><circle cx="42" cy="19" r="6" fill=${KR} /><path d="M32 56c0-15 4-24 10-24s10 9 10 24z" fill=${KR} opacity=".92" /><circle cx="30" cy="35" r="4" fill=${EM} /><path d="M24 56c0-9 2.5-15 6-15s6 6 6 15z" fill=${EM} /></g>`,
 };
 const _gagal = new Set();
 // v7.7 foto asli berlisensi bebas (Wikimedia Commons) per kategori, dipilih tetap per artikel
-export const fotoKat = a => { const l = FOTO[a.k] || FOTO.hikmah; return l && l.length ? l[hash(a.i + "f") % l.length] : null; };
+// v8.2: foto dibagi bergiliran menurut urutan artikel dalam kategorinya → artikel berdekatan tidak berfoto sama
+let _urut = { l: null, m: new Map() };
+const posisi = a => {
+  const l = A.l || []; if (_urut.l !== l) { const m = new Map(), n = {}; l.forEach(x => { m.set(x.i, n[x.k] = (n[x.k] || 0) + 1); }); _urut = { l, m }; }
+  return _urut.m.get(a.i);
+};
+export const fotoKat = a => { const l = FOTO[a.k] || FOTO.hikmah; if (!l || !l.length) return null; const p = posisi(a); return l[(p != null ? p + (hash(a.k) % l.length) : hash(a.i + "f")) % l.length]; };
 export function Sampul({ a, bentuk = "lebar", label = true, atas = false }) {
   const [c1, c2, , jp] = PAL[a.k] || PAL.hikmah, h = hash(a.i), kotak = bentuk === "kotak";
   const [, ulang] = useState(0), fk = fotoKat(a);
@@ -128,20 +139,50 @@ export function Sampul({ a, bentuk = "lebar", label = true, atas = false }) {
     ${label && !kotak ? html`<span class="ar-cv-src">${namaSumber(a)}</span>` : null}</span>`;
 }
 
-// ---------- komponen daftar ----------
+// ---------- komponen daftar (v8.2 gaya majalah: sorotan geser, rak per kategori, spanduk kategori) ----------
 const buka = a => nav.go("artikelBaca", { i: a.i });
+const IKON_KAT = { ibadah: "moon", doa: "doa", quran: "quran", muamalah: "briefcase", keluarga: "users", hikmah: "sparkle", sirah: "clock", khutbah: "megaphone" };
+const warnaKat = k => (PAL[k] || PAL.hikmah)[1];
+const isBaru = a => a.t > Date.now() - 864e5;
+const Baru = ({ a }) => isBaru(a) ? html`<span class="ar-baru">Baru</span>` : null;
 export function ArtikelItem({ a, kecil }) {
   return html`<button type="button" class=${"ar-it" + (kecil ? " kecil" : "")} onClick=${() => buka(a)}>
     <${Sampul} a=${a} bentuk="kotak" />
-    <span class="ar-it-t"><small><b>${namaSumber(a)}</b> · ${NAMA_KAT[a.k] || "Artikel"}</small><span class="ar-judul">${a.j}</span><time>${tgl(a.t)}</time></span></button>`;
+    <span class="ar-it-t"><small><i class="ar-dot" style=${`background:${warnaKat(a.k)}`}></i><b>${NAMA_KAT[a.k] || "Artikel"}</b><${Baru} a=${a} /></small>
+      <span class="ar-judul">${a.j}</span><time>${namaSumber(a)} · ${tgl(a.t)}</time></span></button>`;
 }
 function ArtikelUtama({ a }) {
-  return html`<button type="button" class="ar-utama" onClick=${() => buka(a)}><${Sampul} a=${a} atas />
-    <span class="ar-utama-t"><small>${NAMA_KAT[a.k] || "Artikel"} · ${tgl(a.t)}</small><span>${a.j}</span></span></button>`;
+  return html`<button type="button" class="ar-utama" onClick=${() => buka(a)}><${Sampul} a=${a} atas label=${false} />
+    <span class="ar-utama-t"><span class="ar-pil" style=${`background:${warnaKat(a.k)}`}>${NAMA_KAT[a.k] || "Artikel"}</span><span class="ar-utama-j">${a.j}</span><small>${namaSumber(a)} · ${tgl(a.t)}</small></span></button>`;
 }
-function Chips({ v, set, simpan }) {
-  const l = simpan ? [...KAT, ["simpan", "Tersimpan"]] : KAT;
-  return html`<div class="ar-chips" role="tablist">${l.map(([id, t]) => html`<button type="button" role="tab" aria-selected=${v === id} class=${v === id ? "on" : ""} onClick=${() => set(id)}>${t}</button>`)}</div>`;
+// sorotan: kartu besar yang bisa digeser kiri-kanan (5 artikel terbaru)
+function Sorotan({ l }) {
+  const [i, setI] = useState(0), r = useRef(null);
+  if (!l.length) return null;
+  const gulir = e => { const el = e.currentTarget, w = el.firstElementChild ? el.firstElementChild.offsetWidth + 10 : el.clientWidth; const n = Math.round(el.scrollLeft / w); if (n !== i) setI(n); };
+  return html`<div class="ar-sorot-w"><div class="ar-sorot" ref=${r} onScroll=${gulir}>${l.map(a => html`<div class="ar-sorot-i" key=${a.i}><${ArtikelUtama} a=${a} /></div>`)}</div>
+    ${l.length > 1 ? html`<div class="ar-titik" aria-hidden="true">${l.map((_, j) => html`<i class=${j === i ? "on" : ""}></i>`)}</div>` : null}</div>`;
+}
+function KartuMini({ a }) {
+  return html`<button type="button" class="ar-mini" onClick=${() => buka(a)}><${Sampul} a=${a} bentuk="lebar" label=${false} />
+    <span class="ar-mini-j">${a.j}</span><small>${namaSumber(a)} · ${tgl(a.t)}<${Baru} a=${a} /></small></button>`;
+}
+// rak satu kategori: judul berikon + kartu bergeser
+function Rak({ k, l }) {
+  return html`<section class="ar-rak"><button type="button" class="ar-rak-h" onClick=${() => nav.go("artikel", { k })}>
+      <span class="ar-rak-ic" style=${`background:${warnaKat(k)}`}><${Icon} n=${IKON_KAT[k] || "book"} s=${16} /></span>
+      <b>${NAMA_KAT[k]}</b><span class="ar-rak-n">${l.length}</span><${Icon} n="right" s=${16} /></button>
+    <div class="ar-rak-l">${l.slice(0, 8).map(a => html`<${KartuMini} a=${a} key=${a.i} />`)}</div></section>`;
+}
+// deretan ikon kategori (Beranda) → layar Artikel kategori itu
+function IkonKat({ jml }) {
+  return html`<div class="ar-ikat">${KAT.filter(([k]) => k && jml[k]).map(([k, t]) => html`<button type="button" class="ar-ikat-b" onClick=${() => nav.go("artikel", { k })}>
+    <span style=${`background:${warnaKat(k)}`}><${Icon} n=${IKON_KAT[k]} s=${20} /></span><small>${t}</small></button>`)}</div>`;
+}
+const hitungKat = l => l.reduce((o, a) => (o[a.k] = (o[a.k] || 0) + 1, o), {});
+function Chips({ v, set, simpan, jml = {} }) {
+  const l = (simpan ? [...KAT, ["simpan", "Tersimpan"]] : KAT).filter(([id]) => !id || id === "simpan" || jml[id] || id === v);
+  return html`<div class="ar-chips" role="tablist">${l.map(([id, t]) => html`<button type="button" role="tab" aria-selected=${v === id} class=${v === id ? "on" : ""} onClick=${() => set(id)}>${id && id !== "simpan" ? html`<i class="ar-dot" style=${`background:${warnaKat(id)}`}></i>` : null}${t}</button>`)}</div>`;
 }
 function Pemuat({ onLagi }) {
   const r = useRef(null);
@@ -149,40 +190,57 @@ function Pemuat({ onLagi }) {
   return html`<div ref=${r} class="ar-pemuat" aria-hidden="true"></div>`;
 }
 
-// ---------- Beranda: di bawah kartu penyemangat dkk., bergulir seperti NU Online ----------
+// ---------- Beranda: sorotan geser + ikon kategori + daftar terbaru (bergulir sampai 30) ----------
 export function ArtikelBeranda() {
   useApp();
-  const [k, setK] = useState(""), [n, setN] = useState(8), l = daftarArtikel().filter(a => !k || a.k === k), maks = 30;
+  const [n, setN] = useState(6), semua = daftarArtikel(), maks = 30;
   if (sedangMuat()) return html`<section class="card ar-sec"><div class="ar-sec-h"><h3>Artikel Islami</h3></div><${Kerangka} n=${3} /></section>`;
-  if (!daftarArtikel().length) return null;
-  const tampil = l.slice(0, Math.min(n, maks));
+  if (!semua.length) return null;
+  const sorot = semua.slice(0, 5), sisa = semua.slice(5), tampil = sisa.slice(0, Math.min(n, maks));
   return html`<section class="card ar-sec" aria-label="Artikel Islami">
     <div class="ar-sec-h"><h3>Artikel Islami</h3><button type="button" class="link" onClick=${() => nav.go("artikel")}>Lihat semua</button></div>
-    <p class="ar-sec-p">Bacaan pilihan dari Kemenag, Muhammadiyah, pesantren NU, dan lembaga Islam resmi lainnya.</p>
-    <${Chips} v=${k} set=${v => { setK(v); setN(8); }} />
-    ${tampil.length ? html`<${ArtikelUtama} a=${tampil[0]} /><div class="ar-list">${tampil.slice(1).map(a => html`<${ArtikelItem} a=${a} key=${a.i} />`)}</div>`
-      : html`<p class="ar-kosong">Belum ada artikel di kategori ini.</p>`}
-    ${l.length > tampil.length && tampil.length < maks ? html`<${Pemuat} onLagi=${() => setN(x => x + 8)} />` : null}
-    ${tampil.length >= Math.min(maks, l.length) && l.length ? html`<button type="button" class="ar-semua" onClick=${() => nav.go("artikel", k ? { k } : {})}>Lihat semua artikel<${Icon} n="right" s=${16} /></button>` : null}
+    <${Sorotan} l=${sorot} />
+    <${IkonKat} jml=${hitungKat(semua)} />
+    ${tampil.length ? html`<h4 class="ar-sub">Terbaru</h4><div class="ar-list">${tampil.map(a => html`<${ArtikelItem} a=${a} key=${a.i} />`)}</div>` : null}
+    ${sisa.length > tampil.length && tampil.length < maks ? html`<${Pemuat} onLagi=${() => setN(x => x + 6)} />` : null}
+    ${tampil.length >= Math.min(maks, sisa.length) ? html`<button type="button" class="ar-semua" onClick=${() => nav.go("artikel")}>Lihat semua artikel<${Icon} n="right" s=${16} /></button>` : null}
   </section>`;
 }
 
 // ---------- layar daftar ----------
+function SpandukKat({ k, l }) {
+  const [c1, c2] = PAL[k] || PAL.hikmah, lb = new Set(l.map(a => a.s)).size;
+  return html`<div class="ar-ban" style=${`background:linear-gradient(135deg,${c1},${c2})`}>
+    <span class="ar-ban-ic"><${Icon} n=${IKON_KAT[k] || "book"} s=${26} /></span>
+    <span class="ar-ban-t"><b>${NAMA_KAT[k]}</b><small>${KET_KAT[k] || ""}</small><em>${l.length} artikel · dari ${lb} lembaga</em></span></div>`;
+}
 export function Artikel({ k: awal = "" }) {
   useApp();
   const [k, setK] = useState(awal), [q, setQ] = useState(""), [n, setN] = useState(20), [kredit, setKredit] = useState(false);
-  const kunci = q.trim().toLowerCase(), sumber = k === "simpan" ? tersimpan() : daftarArtikel();
+  const kunci = q.trim().toLowerCase(), semua = daftarArtikel(), jml = hitungKat(semua), sumber = k === "simpan" ? tersimpan() : semua;
   const l = sumber.filter(a => (!k || k === "simpan" || a.k === k) && (!kunci || `${a.j} ${namaSumber(a)} ${NAMA_KAT[a.k] || ""}`.toLowerCase().includes(kunci)));
-  const tampil = l.slice(0, n);
+  const majalah = !k && !kunci, tampil = l.slice(0, n);
+  const isi = () => {
+    if (sedangMuat() && k !== "simpan") return html`<div class="card"><${Kerangka} n=${4} /></div>`;
+    if (!l.length) return html`<div class="card ar-kosong-k"><${Icon} n=${k === "simpan" ? "bookmark" : "search"} s=${28} c="#9AB0A5" /><p>${k === "simpan" ? "Belum ada artikel tersimpan. Ketuk Simpan di halaman artikel." : kunci ? "Tidak ada artikel yang cocok." : "Belum ada artikel di kategori ini. Artikel baru diambil otomatis tiap 3 jam."}</p></div>`;
+    if (majalah) {
+      const rak = KAT.filter(([id]) => id && (jml[id] || 0) >= 2), sisa = l.slice(11), tampilSisa = sisa.slice(0, Math.max(0, n - 11));
+      return html`<${Sorotan} l=${l.slice(0, 5)} />
+        <div class="card ar-card"><h4 class="ar-sub">Terbaru</h4><div class="ar-list">${l.slice(5, 11).map(a => html`<${ArtikelItem} a=${a} key=${a.i} />`)}</div></div>
+        ${rak.map(([id]) => html`<${Rak} k=${id} l=${semua.filter(a => a.k === id)} key=${id} />`)}
+        ${sisa.length ? html`<div class="card ar-card"><h4 class="ar-sub">Semua artikel</h4><div class="ar-list">${tampilSisa.map(a => html`<${ArtikelItem} a=${a} key=${a.i} />`)}</div>
+          ${sisa.length > tampilSisa.length ? html`<${Pemuat} onLagi=${() => setN(x => x + 20)} />` : null}</div>` : null}`;
+    }
+    return html`${k && k !== "simpan" && !kunci ? html`<${SpandukKat} k=${k} l=${l} />` : null}
+      <div class="card ar-card">${!kunci && k !== "simpan" ? html`<${ArtikelUtama} a=${tampil[0]} />` : null}
+        <div class="ar-list">${(kunci || k === "simpan" ? tampil : tampil.slice(1)).map(a => html`<${ArtikelItem} a=${a} key=${a.i} />`)}</div>
+        ${l.length > tampil.length ? html`<${Pemuat} onLagi=${() => setN(x => x + 20)} />` : null}</div>`;
+  };
   return html`<${SubHeader} title="Artikel Islami" sub="Dari lembaga Islam resmi" />
     <div class="wrap ar-wrap">
       <${SearchBox} value=${q} onInput=${setQ} ph="Cari artikel" />
-      <${Chips} v=${k} set=${v => { setK(v); setN(20); }} simpan />
-      ${sedangMuat() && k !== "simpan" ? html`<div class="card"><${Kerangka} n=${4} /></div>`
-        : !tampil.length ? html`<div class="card ar-kosong-k"><${Icon} n=${k === "simpan" ? "bookmark" : "search"} s=${28} c="#9AB0A5" /><p>${k === "simpan" ? "Belum ada artikel tersimpan. Ketuk Simpan di halaman artikel." : kunci ? "Tidak ada artikel yang cocok." : "Belum ada artikel di kategori ini."}</p></div>`
-        : html`<div class="card ar-card">${!kunci && k !== "simpan" ? html`<${ArtikelUtama} a=${tampil[0]} />` : null}
-            <div class="ar-list">${(kunci || k === "simpan" ? tampil : tampil.slice(1)).map(a => html`<${ArtikelItem} a=${a} key=${a.i} />`)}</div>
-            ${l.length > tampil.length ? html`<${Pemuat} onLagi=${() => setN(x => x + 20)} />` : null}</div>`}
+      <${Chips} v=${k} set=${v => { setK(v); setN(20); window.scrollTo(0, 0); }} simpan jml=${jml} />
+      ${isi()}
       <p class="ar-catatan">Artikel ditulis dan dimiliki lembaga sumbernya. MuawanahQu hanya menampilkan judul dan tautannya.
         <button type="button" class="ar-kredit-b" onClick=${() => setKredit(true)}>Kredit foto sampul</button></p>
       <${Sheet} open=${kredit} title="Kredit foto sampul" onClose=${() => setKredit(false)}>
@@ -208,6 +266,7 @@ export function ArtikelBaca({ i }) {
     <div class="wrap ar-baca">
       <${Sampul} a=${a} bentuk="lebar besar" />
       ${!a.g && fotoKat(a) ? html`<a class="ar-kredit" href=${fotoKat(a)[3]} target="_blank" rel="noopener noreferrer">Foto: ${fotoKat(a)[1]} · ${fotoKat(a)[2]} · Wikimedia Commons</a>` : a.g ? html`<span class="ar-kredit">Foto: ${namaSumber(a)}</span>` : null}
+      <button type="button" class="ar-pil ar-pil-b" style=${`background:${warnaKat(a.k)}`} onClick=${() => nav.go("artikel", { k: a.k })}><${Icon} n=${IKON_KAT[a.k] || "book"} s=${14} />${NAMA_KAT[a.k] || "Artikel"}</button>
       <h1 class="ar-h1">${a.j}</h1>
       <p class="ar-meta"><span class="ar-src"><${Icon} n="globe" s=${14} />${namaSumber(a)}</span><span>${situs(a)}</span><span>${tgl(a.t)}</span></p>
       <${Btn} onClick=${() => bukaSitus(a)}><${Icon} n="bookopen" s=${18} /> Baca artikel</${Btn}>
