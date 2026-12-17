@@ -10,13 +10,23 @@ const UJI = process.argv.includes("--uji");
 const MAKS = 260, HARI = 240;
 
 // Beberapa alamat dicoba per sumber; yang berhasil dipakai. Situs WordPress juga dicari per kata kunci (?s=…&feed=rss2).
-const CARI = ["doa", "shalat", "puasa", "zakat", "akhlak", "hikmah", "khutbah", "tafsir", "hadits", "sedekah", "dzikir", "keluarga", "ramadhan", "rajab", "taubat", "sabar"];
+const _CARI = ["doa", "shalat", "puasa", "zakat", "akhlak", "hikmah", "khutbah", "tafsir", "hadits", "sedekah", "dzikir", "keluarga", "ramadhan", "rajab", "taubat", "sabar"];
 export const SUMBER = [
-  { id: "nu", nama: "NU Online", feed: ["https://www.nu.or.id/rss", "https://nu.or.id/rss", "https://www.nu.or.id/rss.xml"], situs: ["nu.or.id"] },
-  { id: "md", nama: "Muhammadiyah", feed: ["https://muhammadiyah.or.id/feed/"], wp: "https://muhammadiyah.or.id/", situs: ["muhammadiyah.or.id"] },
-  { id: "sm", nama: "Suara Muhammadiyah", feed: ["https://suaramuhammadiyah.id/feed/", "https://web.suaramuhammadiyah.id/feed/"], wp: "https://suaramuhammadiyah.id/", situs: ["suaramuhammadiyah.id"] },
-  { id: "mui", nama: "MUI", feed: ["https://mui.or.id/feed/", "https://mui.or.id/feed", "https://mui.or.id/rss"], wp: "https://mui.or.id/", situs: ["mui.or.id"] },
-  { id: "kmg", nama: "Kemenag", feed: ["https://kemenag.go.id/rss", "https://kemenag.go.id/feed", "https://www.kemenag.go.id/rss"], situs: ["kemenag.go.id"] },
+  { id: "kmg", nama: "Kemenag", feed: ["https://kemenag.go.id/rss"], situs: ["kemenag.go.id"] },
+  { id: "bimas", nama: "Bimas Islam Kemenag", feed: ["https://bimasislam.kemenag.go.id/rss", "https://bimasislam.kemenag.go.id/feed"], situs: ["kemenag.go.id"] },
+  { id: "md", nama: "Muhammadiyah", feed: ["https://muhammadiyah.or.id/feed/"], situs: ["muhammadiyah.or.id"] },
+  { id: "sm", nama: "Suara Muhammadiyah", feed: ["https://web.suaramuhammadiyah.id/feed/"], situs: ["suaramuhammadiyah.id"] },
+  { id: "tarjih", nama: "Tarjih Muhammadiyah", feed: ["https://tarjih.or.id/feed/"], situs: ["tarjih.or.id"] },
+  { id: "pwmu", nama: "PWMU (Muhammadiyah Jatim)", feed: ["https://pwmu.co/feed/"], situs: ["pwmu.co"] },
+  { id: "nu", nama: "NU Online", feed: ["https://www.nu.or.id/rss"], situs: ["nu.or.id"] },
+  { id: "nujatim", nama: "NU Online Jatim", feed: ["https://jatim.nu.or.id/rss"], situs: ["nu.or.id"] },
+  { id: "nulpg", nama: "NU Online Lampung", feed: ["https://lampung.nu.or.id/rss"], situs: ["nu.or.id"] },
+  { id: "tbi", nama: "Tebuireng Online", feed: ["https://tebuireng.online/feed/"], situs: ["tebuireng.online"] },
+  { id: "lirboyo", nama: "Lirboyo.net", feed: ["https://lirboyo.net/feed/"], situs: ["lirboyo.net"] },
+  { id: "mui", nama: "MUI", feed: ["https://mui.or.id/feed/"], situs: ["mui.or.id"] },
+  { id: "muidig", nama: "MUI Digital", feed: ["https://muidigital.com/feed/"], situs: ["muidigital.com"] },
+  { id: "baznas", nama: "BAZNAS", feed: ["https://baznas.go.id/rss", "https://baznas.go.id/feed"], situs: ["baznas.go.id"] },
+  { id: "dmi", nama: "Dewan Masjid Indonesia", feed: ["https://dmi.or.id/feed/"], situs: ["dmi.or.id"] },
 ];
 
 // ---- kategori (urutan = prioritas) ----
@@ -36,7 +46,7 @@ const KAT_SITUS = [
   ["hikmah", /hikmah|tasawuf|akhlak|kisah|sirah|khazanah|renungan|kajian|tausiyah|tausiah|risalah|opini keislaman|ikhtibar/],
 ];
 // berita yang tidak diambil (politik, hukum, organisasi, pengumuman, kegiatan lembaga)
-const BUANG = /politik|pilkada|pemilu|pilpres|pileg|partai|\bdpr\b|dprd|\bkpk\b|korupsi|polisi|polri|kapolri|tersangka|terdakwa|sidang|gugat|pengadilan|vonis|saham|rupiah|ekonomi|investasi|kripto|menag\b|wamenag|menteri|rakernas|rakor|rapat|lantik|pelantikan|muktamar|musywil|muswil|musda|musyawarah|konferwil|konfercab|harlah|pwnu|pcnu|pbnu|pwm\b|pdm\b|pcm\b|seleksi|cpns|pppk|beasiswa|lomba|juara|wisuda|peresmian|meresmikan|kunjungi|kunjungan|bantuan|anggaran|\bdana\b|tender|lowongan|pendaftaran|webinar|seminar|launching|peluncuran|kerja ?sama|mou\b|penghargaan|award|dies natalis|milad ke|resepsi|apel|upacara|sertifikasi|akreditasi|pemerintah|presiden|gubernur|bupati|wali ?kota|israel|palestina|gaza|perang|demo|unjuk rasa|banjir|gempa|longsor|kecelakaan|tewas|meninggal dunia|innalillahi|berita duka|video:|foto:|infografis/;
+const BUANG = /politik|pilkada|pemilu|pilpres|pileg|partai|\bdpr\b|dprd|\bkpk\b|korupsi|polisi|polri|kapolri|tersangka|terdakwa|sidang|gugat|pengadilan|vonis|saham|rupiah|ekonomi|investasi|kripto|menag\b|wamenag|menteri|rakernas|rakor|rapat|lantik|pelantikan|muktamar|musywil|muswil|musda|musyawarah|konferwil|konfercab|harlah|pwnu|pcnu|pbnu|pwm\b|pdm\b|pcm\b|seleksi|cpns|pppk|beasiswa|lomba|juara|wisuda|peresmian|meresmikan|kunjungi|kunjungan|bantuan|anggaran|\bdana\b|tender|lowongan|pendaftaran|webinar|seminar|launching|peluncuran|kerja ?sama|mou\b|penghargaan|award|dies natalis|milad ke|resepsi|apel|upacara|sertifikasi|akreditasi|pemerintah|presiden|gubernur|bupati|wali ?kota|israel|palestina|gaza|perang|demo|unjuk rasa|banjir|gempa|longsor|kecelakaan|tewas|meninggal dunia|innalillahi|berita duka|video:|foto:|infografis|apresiasi|kemenko|salurkan|penyaluran|paket|sembako|lazismu|baznas (pusat|provinsi|kab)|kolaborasi|resmi buka|program studi|prodi|kampus|universitas|unismuh|zina|cerai|perceraian|kdrt|kekerasan|pelecehan|narkoba|judi|pinjol|hoaks|viral/;
 
 const kecil = s => String(s || "").toLowerCase().replace(/[’‘`]/g, "'");
 export function kategori(judul, katSitus = []) {
@@ -86,7 +96,6 @@ export async function kumpulkan(log = console.log) {
     const r = { feed: null, n: 0, lolos: 0, gagal: [] }; ringkas[s.id] = r;
     const mentah = [];
     for (const u of s.feed) { const x = await ambilTeks(u); if (x.s) { r.feed = u; mentah.push(...bacaFeed(x.s)); break; } r.gagal.push(u + " → " + x.gagal); }
-    if (s.wp) for (const q of CARI) { const x = await ambilTeks(`${s.wp}?s=${encodeURIComponent(q)}&feed=rss2`); if (x.s) mentah.push(...bacaFeed(x.s)); else { r.gagal.push("cari " + q + " → " + x.gagal); if (x.gagal.startsWith("HTTP 4")) break; } }
     r.n = mentah.length;
     const lihat = new Set();
     for (const a of mentah) {
