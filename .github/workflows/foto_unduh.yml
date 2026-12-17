@@ -26,7 +26,6 @@ jobs:
         run: node tools/artikel/foto_commons.mjs
       - name: Titip di cabang foto-calon (untuk dipilih)
         run: |
-          sudo apt-get install -y -qq webp >/dev/null 2>&1 || true
-          cd foto && for f in *.jpg; do convert "$f" -resize '960x960>' -strip -quality 92 t.png && cwebp -quiet -q 72 t.png -o "${f%.jpg}.webp"; rm -f "$f" t.png; done; cd ..
+          cd foto && for f in *.jpg; do convert "$f" -resize '960x960>' -strip -quality 80 "k_$f" && mv "k_$f" "$f"; done; ls -la; cd ..
           git config user.name "foto-bot" && git config user.email "foto-bot@users.noreply.github.com"
           git checkout --orphan foto-calon && git rm -rqf . && mv foto/* . && git add -A && git commit -qm "calon foto $(date +%s)" && git push -f origin foto-calon
