@@ -1,0 +1,34 @@
+name: Unduh foto bebas lisensi
+
+# v7.7 Mengunduh foto berlisensi Unsplash (bebas dipakai, tanpa izin) untuk sampul Artikel Islami → artefak (diperiksa & dimasukkan ke aset_artikel/ secara manual).
+on:
+  workflow_dispatch:
+    inputs:
+      ids:
+        description: "ID foto Unsplash dipisah spasi"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  unduh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Unduh & perkecil
+        env:
+          IDS: ${{ github.event.inputs.ids }}
+        run: |
+          sudo apt-get install -y -qq webp >/dev/null 2>&1 || true
+          mkdir -p foto
+          for id in $IDS; do
+            curl -sSL --max-time 60 -A "MuawanahQu/1.0 (+https://muawanahku.santripay.com)" -o "foto/$id.jpg" "https://unsplash.com/photos/$id/download?force=true&w=1200" || { echo "gagal $id"; continue; }
+            file "foto/$id.jpg"
+            convert "foto/$id.jpg" -resize '960x960>' -strip -quality 90 "foto/$id.png" 2>/dev/null && cwebp -quiet -q 72 "foto/$id.png" -o "foto/$id.webp" && rm -f "foto/$id.png"
+          done
+          ls -la foto
+      - uses: actions/upload-artifact@v4
+        with:
+          name: foto
+          path: foto/*.webp
