@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v7.4", tgl: "17 Desember 2026", penting: false,
+    staf: ["Dzikir & Doa: sebagian besar doa kini dilengkapi keutamaan & dalil, waktu & cara membaca, dan tautan sumber dari NU Online, Muhammadiyah, MUI, atau Kemenag."],
+    wali: ["Dzikir & Doa: sebagian besar doa kini dilengkapi keutamaan, cara membaca, dan sumber penjelasan dari lembaga Islam resmi."] },
   { v: "v7.3", tgl: "17 Desember 2026", penting: true,
     staf: ["Dzikir & Doa → Doa: kategori baru Doa Mustajab (14 doa) dan Doa Ketika Sedih & Gelisah (7 doa), lengkap dengan keutamaan, dalil hadits, dan tautan penjelasan dari NU Online, Muhammadiyah, MUI, dan Kemenag."],
     wali: ["Menu Dzikir & Doa kini punya Doa Mustajab dan Doa Ketika Sedih & Gelisah, lengkap dengan keutamaan dan dalilnya."] },

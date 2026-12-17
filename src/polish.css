@@ -4702,3 +4702,11 @@ html[data-tema=gelap] .dz-fadh b{color:#6FD3A0}
 html[data-tema=gelap] .dz-fadh p{color:#CFE3D7}
 html[data-tema=gelap] .dz-rujuk-a>span{color:#9DB8A9}
 html[data-tema=gelap] .dz-rujuk-a a{background:#17231C;border-color:#2B4335;color:#8FE0B4}
+
+/* v7.4 Doa: kotak Waktu & cara membaca */
+.dz-cara{margin:8px 0 0;padding:10px 12px;border-radius:12px;background:#F3F5F8;border:1px solid #E1E6EE}
+.dz-cara b{display:block;font-size:12px;font-weight:700;color:#3C4C63;margin-bottom:3px}
+.dz-cara p{margin:0;font-size:13.5px;line-height:1.6;color:#2E3A4B}
+html[data-tema=gelap] .dz-cara{background:#1B2028;border-color:#2B3340}
+html[data-tema=gelap] .dz-cara b{color:#A9B8CE}
+html[data-tema=gelap] .dz-cara p{color:#D3DBE6}
