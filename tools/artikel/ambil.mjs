@@ -123,9 +123,30 @@ export async function kumpulkan(log = console.log) {
   return { hasil, ringkas };
 }
 
+// foto pratinjau tautan (og:image / twitter:image) — yang dipasang situs untuk pratinjau di WhatsApp dsb.
+// Diambil sekali per artikel baru (penanda gc), pengenal aplikasi jujur, tanpa mencoba ulang bila ditolak.
+export async function fotoPratinjau(u) {
+  const ac = new AbortController(), h = setTimeout(() => ac.abort(), 12000);
+  try {
+    const r = await fetch(u, { signal: ac.signal, redirect: "follow", headers: { "user-agent": UA[0], accept: "text/html" } });
+    if (!r.ok) return "";
+    const t = (await r.text()).slice(0, 200000);
+    for (const re of [/<meta[^>]+(?:property|name)=["'](?:og:image(?::secure_url)?|twitter:image)["'][^>]*>/gi]) for (const m of t.matchAll(re)) {
+      const c = (m[0].match(/content=["']([^"']+)["']/i) || [])[1]; if (!c) continue;
+      const g = new URL(c.replace(/&amp;/g, "&"), u).href.replace(/^http:\/\//, "https://");
+      if (/^https:\/\//.test(g) && !BUKAN_FOTO.test(g.split("?")[0]) && g.length <= 500) return g;
+    }
+    return "";
+  } catch (e) { return ""; } finally { clearTimeout(h); }
+}
+export async function lengkapiFoto(item, maks = 40, log = () => {}) {
+  let n = 0, dapat = 0;
+  for (const x of item) { if (x.g || x.gc || n >= maks) continue; n++; const g = await fotoPratinjau(x.u); x.gc = 1; if (g) { x.g = g; dapat++; } log(`  ${g ? "✓" : "–"} ${x.s} ${x.j.slice(0, 60)}${g ? " → " + g : ""}`); }
+  return { dicoba: n, dapat };
+}
 export function gabung(lama, baru, now = Date.now()) {
   const peta = new Map((lama || []).map(x => [x.i, x]));
-  for (const x of baru) { const l = peta.get(x.i); peta.set(x.i, l ? { ...l, ...x, t: l.t || x.t, ...(x.g || l.g ? { g: x.g || l.g } : {}) } : x); }
+  for (const x of baru) { const l = peta.get(x.i); peta.set(x.i, l ? { ...l, ...x, t: l.t || x.t, ...(x.g || l.g ? { g: x.g || l.g } : {}), ...(l.gc ? { gc: 1 } : {}) } : x); }
   return [...peta.values()].filter(x => x.t > now - HARI * 864e5 && x.t < now + 864e5).sort((a, b) => b.t - a.t).slice(0, MAKS);
 }
 
@@ -133,7 +154,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const { hasil, ringkas } = await kumpulkan();
   for (const [id, r] of Object.entries(ringkas)) console.log(`${id}: feed=${r.feed || "-"} mentah=${r.n} lolos=${r.lolos} foto=${r.foto || 0}${r.gagal.length ? " | gagal: " + r.gagal.slice(0, 4).join("; ") : ""}`);
   const perKat = {}; hasil.forEach(x => (perKat[x.k] = (perKat[x.k] || 0) + 1)); console.log("per kategori:", JSON.stringify(perKat));
-  if (UJI) { hasil.sort((a, b) => b.t - a.t).slice(0, 40).forEach(x => console.log(`[${x.s}/${x.k}] ${new Date(x.t).toISOString().slice(0, 10)} ${x.j}${x.g ? "\n    foto: " + x.g : ""}`)); process.exit(0); }
+  if (UJI) { const uji = hasil.sort((a, b) => b.t - a.t).slice(0, 12).map(x => ({ ...x })); const f = await lengkapiFoto(uji, 12, console.log); console.log(`foto pratinjau: ${f.dapat} dari ${f.dicoba}`); hasil.slice(0, 40).forEach(x => console.log(`[${x.s}/${x.k}] ${new Date(x.t).toISOString().slice(0, 10)} ${x.j}${x.g ? "\n    foto: " + x.g : ""}`)); process.exit(0); }
   if (!hasil.length) { console.log("Tidak ada artikel yang terambil — dokumen tidak diubah."); process.exit(0); }
   if (!process.env.GOOGLE_APPLICATION_CREDENTIALS) { console.log("Belum ada akses ke Firebase — dilewati."); process.exit(0); }
   const { initializeApp, applicationDefault } = await import("firebase-admin/app");
@@ -142,7 +163,8 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const ref = getFirestore().collection("mk_artikel").doc("daftar");
   const lama = ((await ref.get()).data() || {}).item || [];
   const item = gabung(lama, hasil), sebelum = new Set(lama.map(x => x.i)), nBaru = item.filter(x => !sebelum.has(x.i)).length;
-  if (!nBaru && item.length === lama.length) { console.log("Tidak ada artikel baru."); process.exit(0); }
+  const f = await lengkapiFoto(item, 40); console.log(`Foto pratinjau: ${f.dapat} dari ${f.dicoba} artikel.`);
+  if (!nBaru && item.length === lama.length && !f.dicoba) { console.log("Tidak ada artikel baru."); process.exit(0); }
   await ref.set({ item, ts: Date.now() });
   console.log(`Tersimpan ${item.length} artikel (${nBaru} baru).`);
 }
