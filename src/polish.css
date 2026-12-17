@@ -4889,3 +4889,15 @@ html[data-tema=gelap] .kz-maju span.isi{background:#6FD3A0}
 /* v8.0 (keputusan pengguna): kepala Beranda lebih pendek → kartu sholat & menu naik (HP & tablet) */
 @media (max-width:1023px),(hover:none),(pointer:coarse){.ht-pin .ht.ht-geser.ht-setengah{padding-bottom:214px!important}}
 @media ((max-width:1023px),(hover:none),(pointer:coarse)) and (max-height:720px){.ht-pin .ht.ht-geser.ht-setengah{padding-bottom:186px!important}}
+/* v8.1 (keputusan pengguna): kartu sholat Beranda sedikit lebih kecil (HP & tablet) */
+@media (max-width:1023px),(hover:none),(pointer:coarse){
+  .hc.hc-setengah .ks{padding:9px 14px 8px!important}
+  .hc.hc-setengah .ks-tgl{font-size:13.5px}
+  .hc.hc-setengah .ks3-kiri b{font-size:28px!important;line-height:1.1}
+  .hc.hc-setengah .ks3-kiri small,.hc.hc-setengah .ks3-kiri em{font-size:11.5px}
+  .hc.hc-setengah .ks3-cd{padding-bottom:2px}
+  .hc.hc-setengah .ks3-cd b{font-size:16px!important}
+  .hc.hc-setengah .ks3-cd small{font-size:10.5px}
+  .hc.hc-setengah .ks-bar{height:6px}
+  .hc.hc-setengah .ks-bawah{font-size:11.5px}
+}

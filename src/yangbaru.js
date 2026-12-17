@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v8.1", tgl: "17 Desember 2026", penting: false,
+    staf: ["Kartu jadwal sholat di Beranda dibuat sedikit lebih kecil."],
+    wali: ["Kartu jadwal sholat di Beranda dibuat sedikit lebih kecil."] },
   { v: "v8.0", tgl: "17 Desember 2026", penting: false,
     staf: ["Kepala Beranda lebih pendek: kartu sholat dan menu naik ke atas. Geseran hadits di kepala dihapus (sudah ada di kartu Penyemangat & Hari ini)."],
     wali: ["Kepala Beranda lebih pendek, kartu sholat naik ke atas."] },
