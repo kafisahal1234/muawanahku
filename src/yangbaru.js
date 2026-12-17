@@ -9,6 +9,12 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v6.98", tgl: "17 Desember 2026", penting: true,
+    staf: ["Menu baru Kinerja: nilai bulanan dari 15 perilaku Budaya Kerja (Amanah, Kolaboratif, Bertumbuh).",
+      "Sebagian besar terisi otomatis dari input harian yang sudah ada (ceklis musyrif, absen, jurnal, mutaba'ah, capaian santri). Tidak ada yang perlu dicentang.",
+      "Atasan menilai 5 perilaku (bawaannya Baik, ubah yang menonjol saja) dan bisa mengirim apresiasi \"Jazakallah khairan\".",
+      "Mudir dan Yayasan melihat hasil nilai tiap ustadz, bukan isi inputnya."],
+    wali: [] },
   { v: "v6.97", tgl: "16 Desember 2026", penting: false,
     staf: ["Rekap KBM/Rekap Mapel & Rekap Nilai (Wadir Kurikulum): kini menampilkan nilai akhir per mapel (rata-rata & persen tuntas KKM), tidak hanya kehadiran/jurnal. Kesimpulan evaluasi menyebutkan mapel & kelas mana yang paling banyak nilainya di bawah KKM sebagai bahan tindak lanjut."],
     wali: [] },

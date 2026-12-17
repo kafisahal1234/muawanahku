@@ -9,6 +9,7 @@ export const PRIVASI_HTML = `
 <li><b>Data santri</b>: nama, NIS, kelas, asrama, halaqah, tanggal lahir, nomor WhatsApp wali, dan biodata pelengkap yang diisi wali atau wali asrama.</li>
 <li><b>Catatan pendidikan</b>: hafalan, absensi, nilai, mutaba'ah, perizinan, dan pelanggaran, termasuk foto bukti dan tanda tangan pada BAP.</li>
 <li><b>Tanda tangan</b> Mudir, Wadir, dan wali asrama yang mereka simpan sendiri, khusus untuk dicetak pada surat, rapor, dan rekap resmi pondok.</li>
+<li><b>Kinerja ustadz</b>: nilai budaya kerja dari input harian, penilaian atasan, dan apresiasi — hanya untuk akun ustadz/staf; tidak terlihat oleh wali santri.</li>
 <li><b>Kabar, Story, dan komentar</b> yang Anda tulis di aplikasi.</li>
 <li><b>Alamat notifikasi HP</b> (token push) bila Anda mengaktifkan notifikasi.</li></ul>
 <h4>Tujuan</h4><p>Data dipakai hanya untuk administrasi pendidikan dan pembinaan santri: rekap, rapor, notifikasi, dan informasi kepada wali. Data <b>tidak dipakai untuk iklan, tidak dijual, dan tidak dibagikan</b> kepada pihak luar. Aplikasi tidak memuat iklan dan tidak memakai pelacak pihak ketiga.</p>
