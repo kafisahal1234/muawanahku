@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v7.6", tgl: "17 Desember 2026", penting: false,
+    staf: ["Artikel Islami kini bersampul gambar: foto dari situs sumber bila tersedia, atau ilustrasi (masjid, tangan berdoa, mushaf, mimbar, lentera, keluarga)."],
+    wali: ["Bacaan Islami di Beranda kini bersampul gambar agar lebih menarik."] },
   { v: "v7.5", tgl: "17 Desember 2026", penting: true,
     staf: ["Artikel Islami: bacaan terbaru dari Kemenag, Muhammadiyah, pesantren NU, dan lembaga Islam resmi lainnya — tampil di bawah Beranda dan menu Artikel Islami, diperbarui otomatis.", "Artikel dibuka dari situs resminya lewat jendela baca, lalu kembali ke aplikasi. Ada Simpan, Bagikan, dan Artikel terkait."],
     wali: ["Ada bacaan Islami terbaru dari lembaga resmi di bawah Beranda, diperbarui otomatis. Ketuk untuk membaca, lalu tutup untuk kembali ke aplikasi."] },

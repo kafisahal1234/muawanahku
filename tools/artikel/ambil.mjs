@@ -163,7 +163,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const ref = getFirestore().collection("mk_artikel").doc("daftar");
   const lama = ((await ref.get()).data() || {}).item || [];
   const item = gabung(lama, hasil), sebelum = new Set(lama.map(x => x.i)), nBaru = item.filter(x => !sebelum.has(x.i)).length;
-  const f = await lengkapiFoto(item, 40); console.log(`Foto pratinjau: ${f.dapat} dari ${f.dicoba} artikel.`);
+  const f = await lengkapiFoto(item, 15); console.log(`Foto pratinjau: ${f.dapat} dari ${f.dicoba} artikel.`);
   if (!nBaru && item.length === lama.length && !f.dicoba) { console.log("Tidak ada artikel baru."); process.exit(0); }
   await ref.set({ item, ts: Date.now() });
   console.log(`Tersimpan ${item.length} artikel (${nBaru} baru).`);
