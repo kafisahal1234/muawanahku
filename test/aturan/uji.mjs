@@ -156,6 +156,9 @@ await cek("tanpa login baca ringkasan rapor", assertSucceeds(getDocs(collection(
 await cek("ringkasan rapor kolom lain ditolak", assertFails(setDoc(doc(st9, "mk_raporPublik/r2"), { ...RP, nis: "2600001" })));
 await cek("ringkasan rapor terlalu besar ditolak", assertFails(setDoc(doc(st9, "mk_raporPublik/r3"), { ...RP, d: "x".repeat(6001) })));
 await cek("tanpa login tulis ringkasan rapor ditolak", assertFails(setDoc(doc(env.unauthenticatedContext().firestore(), "mk_raporPublik/r4"), RP)));
+// v7.5 Artikel Islami: dibaca siapa pun, ditulis hanya server
+await cek("tanpa login baca artikel", assertSucceeds(getDocs(collection(env.unauthenticatedContext().firestore(), "mk_artikel"))));
+await cek("staf tulis artikel ditolak", assertFails(setDoc(doc(st9, "mk_artikel/daftar"), { item: [], ts: 1 })));
 await cek("wali tulis ringkasan rapor ditolak", assertFails(setDoc(doc(wl, "mk_raporPublik/r5"), RP)));
 await cek("tamu baca indeks rapor ditolak", assertFails(getDoc(doc(anon, "mk_raporPublikIndeks/indeks"))));
 await cek("staf tulis indeks rapor", assertSucceeds(setDoc(doc(st9, "mk_raporPublikIndeks/indeks"), { h: {}, ts: 1 })));
