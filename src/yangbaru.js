@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v7.1", tgl: "17 Desember 2026", penting: true,
+    staf: ["Dokumen Pondok kini dibaca langsung seperti halaman informasi: isi PDF tampil di layar tanpa perlu diunduh, teks dirapikan (judul, nomor, butir)."],
+    wali: ["Aturan dan informasi pondok kini bisa dibaca langsung di aplikasi tanpa mengunduh berkas."] },
   { v: "v7.0", tgl: "17 Desember 2026", penting: false,
     staf: ["Menu Beranda di HP kini 2 baris: 7 menu + Lainnya. Menu lain dibuka lewat Lainnya, urutan diatur lewat Lainnya → Atur."], wali: [] },
   { v: "v6.99", tgl: "17 Desember 2026", penting: true,
