@@ -1,0 +1,124 @@
+// v7.5 Artikel Islami — pengambil artikel terbaru dari lembaga Islam resmi (NU Online, Muhammadiyah, Suara Muhammadiyah,
+// MUI, Kemenag) lewat RSS/feed masing-masing situs. Yang disimpan HANYA judul, sumber, kategori, tanggal, dan tautan
+// (isi artikel & foto tidak disalin — dibaca di situs aslinya). Disaring ke topik ibadah/doa/akhlak/hikmah/khutbah;
+// berita politik, hukum, organisasi, dan pengumuman tidak diambil.
+// Hasil: satu dokumen mk_artikel/daftar {item:[{i,j,u,s,k,t}], ts} — aplikasi cukup membaca 1 dokumen.
+// Jalan: .github/workflows/artikel.yml (tiap 3 jam). Uji tanpa menulis: node tools/artikel/ambil.mjs --uji
+import { createHash } from "crypto";
+
+const UJI = process.argv.includes("--uji");
+const MAKS = 260, HARI = 240;
+
+// Beberapa alamat dicoba per sumber; yang berhasil dipakai. Situs WordPress juga dicari per kata kunci (?s=…&feed=rss2).
+const CARI = ["doa", "shalat", "puasa", "zakat", "akhlak", "hikmah", "khutbah", "tafsir", "hadits", "sedekah", "dzikir", "keluarga", "ramadhan", "rajab", "taubat", "sabar"];
+export const SUMBER = [
+  { id: "nu", nama: "NU Online", feed: ["https://www.nu.or.id/rss", "https://nu.or.id/rss", "https://www.nu.or.id/rss.xml"], situs: ["nu.or.id"] },
+  { id: "md", nama: "Muhammadiyah", feed: ["https://muhammadiyah.or.id/feed/"], wp: "https://muhammadiyah.or.id/", situs: ["muhammadiyah.or.id"] },
+  { id: "sm", nama: "Suara Muhammadiyah", feed: ["https://suaramuhammadiyah.id/feed/", "https://web.suaramuhammadiyah.id/feed/"], wp: "https://suaramuhammadiyah.id/", situs: ["suaramuhammadiyah.id"] },
+  { id: "mui", nama: "MUI", feed: ["https://mui.or.id/feed/", "https://mui.or.id/feed", "https://mui.or.id/rss"], wp: "https://mui.or.id/", situs: ["mui.or.id"] },
+  { id: "kmg", nama: "Kemenag", feed: ["https://kemenag.go.id/rss", "https://kemenag.go.id/feed", "https://www.kemenag.go.id/rss"], situs: ["kemenag.go.id"] },
+];
+
+// ---- kategori (urutan = prioritas) ----
+const KAT = [
+  ["khutbah", /khutbah|khotbah|kultum|materi ceramah/],
+  ["doa", /\bdoa\b|\bdo'a\b|dzikir|zikir|wirid|istighfar|shalawat|sholawat|selawat|ratib|hizib|amalan\b/],
+  ["quran", /al-?qur'?an|\bquran\b|tafsir|\bayat\b|\bsurat\b|\bsurah\b|tilawah|tajwid|hadits|hadis|\bsunnah nabi/],
+  ["ibadah", /shalat|salat|sholat|puasa|zakat|sedekah|infa[qk]|\bhaji\b|umrah|umroh|wudhu|wudu|tayamum|mandi (wajib|junub|besar)|kurban|qurban|aqiqah|jum'?at|fiq[ih]h?|fikih|ibadah|ramad[h]?an|rajab|sya'?ban|muharram|tarawih|witir|tahajud|dhuha|i'?tikaf|takbir|idul (fitri|adha)|lailatul|nisab|mustahik|kafarat|fidyah|najis|thaharah|haid|nifas|jenazah|ziarah|kubur|qadha|tata cara/],
+  ["keluarga", /keluarga|\banak\b|orang ?tua|\bibu\b|\bayah\b|istri|suami|nikah|pernikahan|parenting|remaja|rumah tangga|sakinah/],
+  ["hikmah", /hikmah|akhlak|adab\b|tasawuf|taubat|tobat|sabar|syukur|ikhlas|tawakal|qana'?ah|zuhud|wara'|ulama|kisah|sirah|\bnabi\b|rasulullah|sahabat|muhasabah|tazkiyah|renungan|kajian|\biman\b|takwa|taqwa|hati\b|dosa|pahala|surga|neraka|kematian|akhirat|rezeki|berkah|keutamaan|ilmu|amal\b|silaturahmi|husnuzan|ghibah|riya|sombong|tafakur/],
+];
+// kategori RSS bawaan situs → kategori aplikasi (dipakai bila judul tidak cukup jelas)
+const KAT_SITUS = [
+  ["khutbah", /khutbah/], ["doa", /\bdoa\b|dzikir|wirid/], ["quran", /tafsir|al-?qur|hadits|hadis|ilmu quran/],
+  ["ibadah", /ubudiyah|syariah|fiqih|fikih|fiqh|bahtsul masail|tuntunan|ibadah|zakat|haji|ramadhan/],
+  ["keluarga", /keluarga|parenting|perempuan|muslimah|anak/],
+  ["hikmah", /hikmah|tasawuf|akhlak|kisah|sirah|khazanah|renungan|kajian|tausiyah|tausiah|risalah|opini keislaman|ikhtibar/],
+];
+// berita yang tidak diambil (politik, hukum, organisasi, pengumuman, kegiatan lembaga)
+const BUANG = /politik|pilkada|pemilu|pilpres|pileg|partai|\bdpr\b|dprd|\bkpk\b|korupsi|polisi|polri|kapolri|tersangka|terdakwa|sidang|gugat|pengadilan|vonis|saham|rupiah|ekonomi|investasi|kripto|menag\b|wamenag|menteri|rakernas|rakor|rapat|lantik|pelantikan|muktamar|musywil|muswil|musda|musyawarah|konferwil|konfercab|harlah|pwnu|pcnu|pbnu|pwm\b|pdm\b|pcm\b|seleksi|cpns|pppk|beasiswa|lomba|juara|wisuda|peresmian|meresmikan|kunjungi|kunjungan|bantuan|anggaran|\bdana\b|tender|lowongan|pendaftaran|webinar|seminar|launching|peluncuran|kerja ?sama|mou\b|penghargaan|award|dies natalis|milad ke|resepsi|apel|upacara|sertifikasi|akreditasi|pemerintah|presiden|gubernur|bupati|wali ?kota|israel|palestina|gaza|perang|demo|unjuk rasa|banjir|gempa|longsor|kecelakaan|tewas|meninggal dunia|innalillahi|berita duka|video:|foto:|infografis/;
+
+const kecil = s => String(s || "").toLowerCase().replace(/[’‘`]/g, "'");
+export function kategori(judul, katSitus = []) {
+  const j = kecil(judul), ks = kecil(katSitus.join(" | "));
+  if (BUANG.test(j)) return null;
+  for (const [k, re] of KAT) if (re.test(j)) return k;
+  for (const [k, re] of KAT_SITUS) if (re.test(ks)) return k;
+  return null;
+}
+
+// ---- pembaca RSS/Atom sederhana (tanpa pustaka) ----
+const ENT = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", ndash: "–", mdash: "—", hellip: "…", rsquo: "’", lsquo: "‘", rdquo: "”", ldquo: "“" };
+const urai = s => String(s || "").replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1").replace(/<[^>]+>/g, "")
+  .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16))).replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(+d))
+  .replace(/&([a-z]+);/gi, (m, n) => ENT[n.toLowerCase()] ?? m).replace(/\s+/g, " ").trim();
+const tag = (x, n) => { const m = x.match(new RegExp(`<${n}(?:\\s[^>]*)?>([\\s\\S]*?)</${n}>`, "i")); return m ? urai(m[1]) : ""; };
+export function bacaFeed(xml) {
+  const out = [], blok = xml.match(/<item[\s>][\s\S]*?<\/item>/gi) || xml.match(/<entry[\s>][\s\S]*?<\/entry>/gi) || [];
+  for (const b of blok) {
+    const judul = tag(b, "title");
+    let link = tag(b, "link"); if (!/^https?:/.test(link)) { const m = b.match(/<link[^>]*href="([^"]+)"/i); link = m ? m[1] : ""; }
+    if (!/^https?:/.test(link)) link = tag(b, "guid");
+    const tgl = tag(b, "pubDate") || tag(b, "dc:date") || tag(b, "published") || tag(b, "updated");
+    const kat = [...b.matchAll(/<category(?:\s[^>]*term="([^"]+)")?[^>]*>?([\s\S]*?)(?:<\/category>|$)/gi)].map(m => urai(m[1] || m[2])).filter(Boolean).slice(0, 8);
+    const t = Date.parse(tgl);
+    if (judul && /^https?:/.test(link)) out.push({ judul, link: link.trim(), t: isNaN(t) ? 0 : t, kat });
+  }
+  return out;
+}
+
+async function ambilTeks(url) {
+  const ac = new AbortController(), h = setTimeout(() => ac.abort(), 20000);
+  try {
+    const r = await fetch(url, { signal: ac.signal, redirect: "follow", headers: { "user-agent": "Mozilla/5.0 (compatible; MuawanahQu/1.0; +https://muawanahku.santripay.com)", accept: "application/rss+xml, application/atom+xml, application/xml, text/xml;q=0.9, */*;q=0.5" } });
+    if (!r.ok) return { gagal: "HTTP " + r.status };
+    const s = await r.text(); return /<(rss|feed|rdf:RDF)[\s>]/i.test(s) ? { s } : { gagal: "bukan RSS" };
+  } catch (e) { return { gagal: e.name === "AbortError" ? "waktu habis" : String(e.message || e).slice(0, 80) }; }
+  finally { clearTimeout(h); }
+}
+
+const idDari = u => createHash("sha1").update(u.replace(/^https?:\/\/(www\.)?/, "").replace(/[?#].*$/, "").replace(/\/$/, "")).digest("hex").slice(0, 12);
+const situsCocok = (u, s) => s.situs.some(d => new RegExp(`(^|\\.|//)${d.replace(/\./g, "\\.")}(/|$)`).test(u.replace(/^https?:\/\//, "//")));
+
+export async function kumpulkan(log = console.log) {
+  const hasil = [], ringkas = {};
+  for (const s of SUMBER) {
+    const r = { feed: null, n: 0, lolos: 0, gagal: [] }; ringkas[s.id] = r;
+    const mentah = [];
+    for (const u of s.feed) { const x = await ambilTeks(u); if (x.s) { r.feed = u; mentah.push(...bacaFeed(x.s)); break; } r.gagal.push(u + " → " + x.gagal); }
+    if (s.wp) for (const q of CARI) { const x = await ambilTeks(`${s.wp}?s=${encodeURIComponent(q)}&feed=rss2`); if (x.s) mentah.push(...bacaFeed(x.s)); else { r.gagal.push("cari " + q + " → " + x.gagal); if (x.gagal.startsWith("HTTP 4")) break; } }
+    r.n = mentah.length;
+    const lihat = new Set();
+    for (const a of mentah) {
+      if (!situsCocok(a.link, s)) continue;
+      const i = idDari(a.link); if (lihat.has(i)) continue; lihat.add(i);
+      const k = kategori(a.judul, a.kat); if (!k) continue;
+      hasil.push({ i, j: a.judul.slice(0, 200), u: a.link.slice(0, 400), s: s.id, k, t: a.t || Date.now() }); r.lolos++;
+    }
+  }
+  return { hasil, ringkas };
+}
+
+export function gabung(lama, baru, now = Date.now()) {
+  const peta = new Map((lama || []).map(x => [x.i, x]));
+  for (const x of baru) { const l = peta.get(x.i); peta.set(x.i, l ? { ...x, t: l.t || x.t } : x); }
+  return [...peta.values()].filter(x => x.t > now - HARI * 864e5 && x.t < now + 864e5).sort((a, b) => b.t - a.t).slice(0, MAKS);
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  const { hasil, ringkas } = await kumpulkan();
+  for (const [id, r] of Object.entries(ringkas)) console.log(`${id}: feed=${r.feed || "-"} mentah=${r.n} lolos=${r.lolos}${r.gagal.length ? " | gagal: " + r.gagal.slice(0, 4).join("; ") : ""}`);
+  const perKat = {}; hasil.forEach(x => (perKat[x.k] = (perKat[x.k] || 0) + 1)); console.log("per kategori:", JSON.stringify(perKat));
+  if (UJI) { hasil.sort((a, b) => b.t - a.t).slice(0, 40).forEach(x => console.log(`[${x.s}/${x.k}] ${new Date(x.t).toISOString().slice(0, 10)} ${x.j}`)); process.exit(0); }
+  if (!hasil.length) { console.log("Tidak ada artikel yang terambil — dokumen tidak diubah."); process.exit(0); }
+  if (!process.env.GOOGLE_APPLICATION_CREDENTIALS) { console.log("Belum ada akses ke Firebase — dilewati."); process.exit(0); }
+  const { initializeApp, applicationDefault } = await import("firebase-admin/app");
+  const { getFirestore } = await import("firebase-admin/firestore");
+  initializeApp({ credential: applicationDefault(), projectId: "muawanahku-15687" });
+  const ref = getFirestore().collection("mk_artikel").doc("daftar");
+  const lama = ((await ref.get()).data() || {}).item || [];
+  const item = gabung(lama, hasil), sebelum = new Set(lama.map(x => x.i)), nBaru = item.filter(x => !sebelum.has(x.i)).length;
+  if (!nBaru && item.length === lama.length) { console.log("Tidak ada artikel baru."); process.exit(0); }
+  await ref.set({ item, ts: Date.now() });
+  console.log(`Tersimpan ${item.length} artikel (${nBaru} baru).`);
+}
