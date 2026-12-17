@@ -8,6 +8,7 @@ import { S, all, get, put, resetAll, toast, ONLINE } from "./store.js";
 import { DATA } from "./data.js";
 import * as L from "./logic.js";
 import * as KH from "./s_khidmah.js";
+import { tugasKinerja } from "./kinerja.js";
 import * as TSH from "./s_tahsin.js";
 import * as WA from "./s_wa.js";
 import * as WL from "./s_wali.js";
@@ -164,6 +165,7 @@ export function tilesFor(st) {
   // v6.31: Kalender Wadir Kurikulum & Mudir ada di dalam menu Kurikulum
   if (r.some(x => ["admin", "yayasan"].includes(x))) add("cal2", "Kalender", "pink", () => nav.go("kalender"));
   if (r.some(x => x !== "admin")) add("grafik", "Laporan", "indigo", () => nav.go("laporan"), belumDibaca().length || null);
+  add("target", "Kinerja", "indigo", () => nav.go("kinerja")); // v6.98 Kinerja Ustadz (semua staf termasuk Yayasan)
   if (aiAda()) add("obrolan", "Asisten AI", "purple", () => nav.go("asisten"));
   add("users", "Tim", "teal", () => nav.go("tim"));
   add("award", "Data Alumni", "indigo", () => nav.go("alumni"));
@@ -252,6 +254,7 @@ export function daftarTugas(st) {
     out.push({ t: "Ceklis musyrif", s: `Asrama ${a.nama}`, jam: "21.00", ok: !!get("khidmah", KH.khKey(st.id, tgl)), go: () => nav.go("khidmah") }); }
   // pimpinan: yang perlu dipantau (tetap seperti kartu lama), selesai bila tidak ada lagi
   tasksFor(st, true).forEach(([t, sub, , go, ok]) => out.push({ t, s: sub, ok, go, jam: "98.00" }));
+  tugasKinerja(st).forEach(x => out.push(x));
   return out.sort((x, y) => keMenit(x.jam) - keMenit(y.jam));
 }
 function KartuTugas({ st }) {

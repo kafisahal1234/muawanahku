@@ -4,6 +4,7 @@ import { S, segarkanTampilan, all, get } from "../../src/store.js";
 import * as L from "../../src/logic.js";
 import { daftarTerbit } from "../../src/terbit.js";
 import { jadwalMenit, LOKASI_PONDOK, WAJIB, fmtMenit } from "../../src/sholat.js";
+import * as KJ from "../../src/kinerja_data.js";
 
 export function isiData(cols) { Object.entries(cols).forEach(([c, v]) => (S.data[c] = v || {})); S.mode = "db"; segarkanTampilan(); }
 export const setelan = () => L.setelan();
@@ -19,6 +20,8 @@ export function perluSantri(now) {
   const zy = menit(st.jamHalaqah.Dhuha) + 75;
   return (mt != null && dalam(n, mt - 5, mt + 130)) || dalam(n, menit("20.45"), menit("22.00")) || dalam(n, menit("06.00"), menit("06.45")) || dalam(n, zy, zy + 40) || L.izinAktif().some(L.terlambat);
 }
+export const jendelaKinerja = now => { const n = sekarang(now), T = L.today();
+  return { nilai: ["25", "27"].includes(T.slice(8)) && dalam(n, menit("19.00"), menit("19.45")) }; };
 export const perluProfil = now => dalam(sekarang(now), menit("06.00"), menit("21.59"));
 // daftar akun untuk kotak notifikasi: staf (id) dan wali (w_<id santri>)
 export const semuaAkun = () => ({ staff: L.STAFF.filter(g => !g.hapus && !g.nonaktif).map(g => g.id), wali: L.santriList().map(s => "w_" + s.id) });
@@ -201,6 +204,13 @@ export function acara(now = new Date()) {
     L.STAFF.forEach(g => { const lh = (prof[g.id] || {}).tglLahir || g.tglLahir || g.lahir; if (!lh) return; const m = String(lh).slice(5, 10), nm = g.nama;
       if (m === md) tambah(`mg:${g.id}:${T}`, "info", semua, `🎉 Hari ini milad ${nm}`, `Barakallahu fii umrik, semoga senantiasa diberi kesehatan, keberkahan ilmu, dan keistiqamahan dalam mendidik.`, { s: "profilAkun", p: { jenis: "guru", id: g.id } }); });
   }
+  // 13) v6.98 Kinerja: apresiasi baru → ustadz penerima; tgl 25 & 27 pukul 19.00 atasan yang belum menilai
+  all("kinerjaApresiasi").filter(a => a.ts && now.getTime() - a.ts < 20 * 60e3 && a.ke).forEach(a => { const dr = L.staffById(a.dari), p = KJ.perilakuById(a.p);
+    tambah(`kja:${a.id}`, "info", [{ jenis: "staff", uid: a.ke }], `Jazakallah khairan${dr ? " dari " + (dr.pendek || dr.nama) : ""}`, `${p ? p.n + ": " : ""}${String(a.teks || "Terima kasih atas kerja baiknya.").slice(0, 150)}`, { s: "kinerja" }); });
+  if (["25", "27"].includes(T.slice(8)) && dalam(n, menit("19.00"), menit("19.45"))) L.STAFF.filter(g => !g.hapus && !g.nonaktif).forEach(g => {
+    const b = KJ.belumDinilai(g, T.slice(0, 7)); if (!b.length) return;
+    tambah(`kjn:${g.id}:${T}`, "laporan", [{ jenis: "staff", uid: g.id }], `Penilaian kinerja: ${b.length} ustadz belum`, `Semua sudah terisi "Baik", cukup ubah yang menonjol lalu simpan. Penilaian ditutup tanggal 28.`, { s: "kinerja", p: { tab: "nilai" } });
+  });
   return out;
 }
 const halTeks = baris => { const h = Math.round((baris / 15) * 10) / 10; return h >= 1 ? `${h.toLocaleString("id-ID")} halaman` : `${baris} baris`; };

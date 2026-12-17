@@ -277,6 +277,9 @@ export function kinerjaStaf(g, rg) {
   const rh = L.rentangHitung(rg), izin = rh.kosong ? [] : all("izinGuru").filter(i => i.guru === g.id && i.tanggal >= rh.dari && i.tanggal <= rh.sampai);
   return { g, tugas, izin, skor: rata(tugas.map(x => x.v)) };
 }
+// v6.98: nilai Kinerja Ustadz (budaya kerja) dipasang oleh kinerja.js (tanpa impor melingkar); tampil pada laporan/rekap bulanan
+let _nilaiKinerja = null;
+export const pasangNilaiKinerja = f => (_nilaiKinerja = f);
 export function evKinerja(staf, rg, { judul = "Kinerja guru" } = {}) {
   const d = staf.map(g => kinerjaStaf(g, rg)).filter(x => x.tugas.length || x.izin.length);
   const sk = rata(d.map(x => x.skor)), izin = jml(d, x => x.izin.length);
@@ -300,6 +303,13 @@ export function evKinerja(staf, rg, { judul = "Kinerja guru" } = {}) {
     if (izin) K.push(`${izin} izin guru tercatat pada periode ini.`);
   }
   ev.rinci = { kol: ["Guru", "Tugas", "Terisi", "Keterangan", "Izin"], rows: d.flatMap(x => (x.tugas.length ? x.tugas : [{ t: "—", v: null, ket: "" }]).map((t, i) => [i ? "" : x.g.nama, t.t, P(t.v), t.ket, i ? "" : x.izin.length])) };
+  const bulanan = rg.dari && rg.dari.slice(8) === "01" && rg.sampai && L.addDays(rg.sampai, 1).slice(8) === "01" && rg.dari.slice(0, 7) === rg.sampai.slice(0, 7);
+  if (_nilaiKinerja && bulanan && d.length) {
+    const nk = d.map(x => _nilaiKinerja(L.staffById(x.g.id) || x.g, rg.dari.slice(0, 7))).map(r => (r ? r.total : null)), rt = rata(nk);
+    if (rt != null) { ev.ringkas.splice(1, 0, { k: "nk", label: "Nilai kinerja (budaya kerja)", v: rt, teks: String(rt), nada: rt >= 80 ? "hijau" : rt >= 65 ? "emas" : "merah" });
+      K.push(`Rata-rata nilai kinerja budaya kerja ${rt} (rincian per ustadz di menu Kinerja).`);
+      ev.rinci.kol.push("Nilai kinerja"); let i = -1; ev.rinci.rows.forEach(r => { if (r[0]) i++; r.push(r[0] && nk[i] != null ? nk[i] : ""); }); }
+  }
   ev.catatan = "Terisi = input yang dikerjakan dibanding yang seharusnya pada hari aktif (absen halaqah per sesi, absen & jurnal per pertemuan, mutaba'ah per santri per hari, ceklis musyrif per hari).";
   return ev;
 }
