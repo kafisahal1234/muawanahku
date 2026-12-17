@@ -150,7 +150,15 @@ export function dengarSimak(sid) {
   simakUnsub = (S.cloud ? kol.where("santri", "==", sid) : kol).onSnapshot(snap => { const o = {}; snap.docs.forEach(d => { o[d.id] = d.data(); }); S.data.simakRumah = o; emit(); },
     err => { console.warn("Simak di rumah belum bisa dibaca:", err && (err.code || err.message)); simakUnsub = null; simakUntuk = ""; });
 }
-function berhentiDengar() { waliAktif = ""; S.santriKuSiap = ""; batasAktif = ""; batasMuat = ""; lamaWaliSetoran = false; S.lama = {}; S.batasSetoran = ""; S.batasData = ""; Object.keys(kolBatas).forEach(c => delete kolBatas[c]); try { simakUnsub && simakUnsub(); } catch (e) { } simakUnsub = null; simakUntuk = ""; try { ajuUnsub && ajuUnsub(); } catch (e) { } ajuUnsub = null; ajuUntuk = ""; try { pesanUnsub && pesanUnsub(); } catch (e) { } pesanUnsub = null; pesanUntuk = ""; unsubs.forEach(f => { try { f(); } catch (e) { } }); unsubs = []; Object.keys(unsubKol).forEach(c => { try { unsubKol[c](); } catch (e) { } delete unsubKol[c]; }); }
+// v7.8 Kuis Islami pekanan: papan juara pekan ini & pekan lalu (kueri tersaring pekan; staf & wali)
+let kuisUnsub = null, kuisUntuk = "";
+export function dengarKuis(pekan) {
+  if (S.mode !== "db" || !db || !pekan || !pekan.length) return; const kol = db.collection("mk_kuis"); if (S.cloud && typeof kol.where !== "function") return;
+  const k = pekan.join(","); if (kuisUntuk === k && kuisUnsub) return; try { kuisUnsub && kuisUnsub(); } catch (e) { } kuisUntuk = k;
+  kuisUnsub = (S.cloud ? kol.where("pekan", "in", pekan) : kol).onSnapshot(snap => { const o = {}; snap.docs.forEach(d => { o[d.id] = d.data(); }); S.data.kuis = o; emit(); },
+    err => { console.warn("Papan juara kuis belum bisa dibaca:", err && (err.code || err.message)); kuisUnsub = null; kuisUntuk = ""; });
+}
+function berhentiDengar() { try { kuisUnsub && kuisUnsub(); } catch (e) { } kuisUnsub = null; kuisUntuk = ""; waliAktif = ""; S.santriKuSiap = ""; batasAktif = ""; batasMuat = ""; lamaWaliSetoran = false; S.lama = {}; S.batasSetoran = ""; S.batasData = ""; Object.keys(kolBatas).forEach(c => delete kolBatas[c]); try { simakUnsub && simakUnsub(); } catch (e) { } simakUnsub = null; simakUntuk = ""; try { ajuUnsub && ajuUnsub(); } catch (e) { } ajuUnsub = null; ajuUntuk = ""; try { pesanUnsub && pesanUnsub(); } catch (e) { } pesanUnsub = null; pesanUntuk = ""; unsubs.forEach(f => { try { f(); } catch (e) { } }); unsubs = []; Object.keys(unsubKol).forEach(c => { try { unsubKol[c](); } catch (e) { } delete unsubKol[c]; }); }
 const TITIK_OK = "mk_titik_ok"; // batas yang titik awal hafalannya sudah ada (diingat agar setoran langsung diunduh terbatas saat dibuka lagi)
 function dengar(jenis) {
   berhentiDengar();

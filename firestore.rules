@@ -349,6 +349,16 @@ service cloud.firestore {
         && request.resource.data.k is string && request.resource.data.k.size() <= 10
         && request.resource.data.d is string && request.resource.data.d.size() <= 6000;
     }
+    // v7.8 Kuis Islami pekanan: skor milik sendiri (sekali per pekan, tidak bisa diubah); papan juara dibaca akun pondok
+    match /mk_kuis/{id} {
+      allow read: if masuk();
+      allow create: if masuk() && request.resource.data.oleh == pelaku() && id == request.resource.data.pekan + '__' + pelaku()
+        && request.resource.data.keys().hasOnly(['pekan', 'oleh', 'skor', 'ms', 'ts'])
+        && request.resource.data.pekan is string && request.resource.data.pekan.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+        && request.resource.data.skor is int && request.resource.data.skor >= 0 && request.resource.data.skor <= 5
+        && request.resource.data.ms is int && request.resource.data.ms >= 0 && request.resource.data.ms <= 3600000 && request.resource.data.ts is number;
+      allow delete: if admin();
+    }
     // v7.5 Artikel Islami: judul & tautan artikel lembaga Islam resmi, disusun server (GitHub Actions) — dibaca siapa saja (juga tamu)
     match /mk_artikel/{id} {
       allow read: if true;
@@ -369,12 +379,12 @@ service cloud.firestore {
     match /{col}/{id} {
       // Wali: catatan per santri hanya milik ananda (aplikasi wali memakai kueri tersaring sejak v5.91);
       // catatan kerja staf (log, ceklis musyrif, tanda tangan) tidak untuk wali.
-      allow read: if !(col in ['mk_sesi', 'mk_akun', 'mk_kodeWali', 'mk_hapusAkun', 'mk_pushToken', 'mk_notifLog', 'mk_kotak', 'mk_ujiNotif', 'mk_umpanAI', 'mk_kabarReaksi', 'mk_kabarKomen', 'mk_kabarAksi', 'mk_album', 'mk_albumFoto', 'mk_izinAju', 'mk_sorotan', 'mk_slide', 'mk_alumni', 'mk_story', 'mk_storyLihat', 'mk_komenSuka', 'mk_dm', 'mk_simakRumah', 'mk_log', 'mk_hafalanTitik', 'mk_santriEdit', 'mk_santriRingkas', 'mk_kunjungan', 'mk_dokumen', 'mk_dokumenFile', 'mk_publik', 'mk_publikFoto', 'mk_publikIndeks', 'mk_raporPublik', 'mk_raporPublikIndeks', 'mk_galat', 'mk_artikel']) && (
+      allow read: if !(col in ['mk_sesi', 'mk_akun', 'mk_kodeWali', 'mk_hapusAkun', 'mk_pushToken', 'mk_notifLog', 'mk_kotak', 'mk_ujiNotif', 'mk_umpanAI', 'mk_kabarReaksi', 'mk_kabarKomen', 'mk_kabarAksi', 'mk_album', 'mk_albumFoto', 'mk_izinAju', 'mk_sorotan', 'mk_slide', 'mk_alumni', 'mk_story', 'mk_storyLihat', 'mk_komenSuka', 'mk_dm', 'mk_simakRumah', 'mk_log', 'mk_hafalanTitik', 'mk_santriEdit', 'mk_santriRingkas', 'mk_kunjungan', 'mk_dokumen', 'mk_dokumenFile', 'mk_publik', 'mk_publikFoto', 'mk_publikIndeks', 'mk_raporPublik', 'mk_raporPublikIndeks', 'mk_galat', 'mk_artikel', 'mk_kuis']) && (
         staf()
         || (wali() && !(col in ['mk_mutabaah', 'mk_izin', 'mk_bap', 'mk_raporCatatan', 'mk_nilaiTahfidz', 'mk_tahsin', 'mk_absenHalaqah', 'mk_absenKelas', 'mk_motd', 'mk_khidmah', 'mk_ttd', 'mk_kinerjaNilai', 'mk_kinerjaApresiasi']))
         || (wali() && col in ['mk_mutabaah', 'mk_izin', 'mk_bap', 'mk_raporCatatan', 'mk_nilaiTahfidz', 'mk_tahsin'] && resource.data.santri == santriWali())
         || (wali() && col in ['mk_absenHalaqah', 'mk_absenKelas', 'mk_motd'] && resource.data.status[santriWali()] != null));
-      allow write: if !(col in ['mk_sesi', 'mk_akun', 'mk_kodeWali', 'mk_hapusAkun', 'mk_staffEdit', 'mk_santriEdit', 'mk_profil', 'mk_log', 'mk_pushToken', 'mk_notifLog', 'mk_kotak', 'mk_ujiNotif', 'mk_umpanAI', 'mk_kabarReaksi', 'mk_kabarKomen', 'mk_kabarAksi', 'mk_album', 'mk_albumFoto', 'mk_izinAju', 'mk_sorotan', 'mk_slide', 'mk_alumni', 'mk_story', 'mk_storyLihat', 'mk_komenSuka', 'mk_dm', 'mk_simakRumah', 'mk_hafalanTitik', 'mk_santriRingkas', 'mk_kunjungan', 'mk_dokumen', 'mk_dokumenFile', 'mk_publik', 'mk_publikFoto', 'mk_publikIndeks', 'mk_raporPublik', 'mk_raporPublikIndeks', 'mk_galat', 'mk_artikel']) && staf();
+      allow write: if !(col in ['mk_sesi', 'mk_akun', 'mk_kodeWali', 'mk_hapusAkun', 'mk_staffEdit', 'mk_santriEdit', 'mk_profil', 'mk_log', 'mk_pushToken', 'mk_notifLog', 'mk_kotak', 'mk_ujiNotif', 'mk_umpanAI', 'mk_kabarReaksi', 'mk_kabarKomen', 'mk_kabarAksi', 'mk_album', 'mk_albumFoto', 'mk_izinAju', 'mk_sorotan', 'mk_slide', 'mk_alumni', 'mk_story', 'mk_storyLihat', 'mk_komenSuka', 'mk_dm', 'mk_simakRumah', 'mk_hafalanTitik', 'mk_santriRingkas', 'mk_kunjungan', 'mk_dokumen', 'mk_dokumenFile', 'mk_publik', 'mk_publikFoto', 'mk_publikIndeks', 'mk_raporPublik', 'mk_raporPublikIndeks', 'mk_galat', 'mk_artikel', 'mk_kuis']) && staf();
     }
   }
 }

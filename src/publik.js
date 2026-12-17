@@ -22,6 +22,8 @@ import { dengarTerbaru, bacaDoc, tulisDoc, hapusDoc, diStorage } from "./cloud.j
 import { VERSI } from "./s_system.js";
 import { KartuPasang } from "./pasang.js";
 import { ArtikelBeranda } from "./artikel.js";
+import { KartuHariIni } from "./hariini.js";
+import { KartuKuis } from "./kuis.js";
 import { aturDaftarTab } from "./geser_tab.js";
 
 export const TAMU = { kind: "tamu", id: "tamu" };
@@ -169,7 +171,7 @@ export function TamuBeranda() {
   return html`<${HomeTop} tglDiKartu=${true} nama="Sahabat Qur'an" tanpaBell=${true}><${KartuSholat} /></${HomeTop}>
     <div class="wrap wl-wrap tm-wrap">
       <div class="pintas" role="group" aria-label="Pintasan">${PINTAS().map(([ic, lb2, w, go]) => html`<button type="button" class="pintas-b" onClick=${go}><span class="pintas-ic" style=${`background:${WARNA[w][2]}`}><${Ikon} n=${ic} warna=${w} s=${30} /></span><span>${lb2}</span></button>`)}</div>
-      <${KartuPasang} /><button type="button" class="tm-akun" onClick=${keHalamanMasuk}><span class="tm-akun-ic"><${Icon} n="user" s=${20} w=${2.2} /></span>
+      <${KartuPasang} /><${KartuHariIni} /><${KartuKuis} /><button type="button" class="tm-akun" onClick=${keHalamanMasuk}><span class="tm-akun-ic"><${Icon} n="user" s=${20} w=${2.2} /></span>
         <span class="tm-akun-t"><b>Punya akun pondok?</b><small>Ustadz & wali santri: masuk untuk melihat perkembangan ananda.</small></span><${Icon} n="right" s=${18} /></button>
       <section class="tm-sec" aria-label="Kabar terbaru"><header class="tm-sec-h"><h2>Kabar terbaru</h2>${l.length ? html`<button type="button" class="link" onClick=${() => nav.setTab("kabarTab")}>Lihat semua</button>` : null}</header>
         ${!siapTamu() ? html`<${Kerangka} n=${1} jenis="post" />` : l.length ? html`<div class="ig-feed">${l.map(x => html`<${PostTamu} key=${x.id} x=${x} ...${lb} />`)}</div>`
@@ -208,5 +210,5 @@ export function TamuNav() {
 }
 export const TAMU_TABS = { home: TamuBeranda, kabarTab: KabarTamuTab, info: InfoPondok };
 // layar yang boleh dibuka tamu (selain itu kembali ke Beranda tamu)
-export const LAYAR_TAMU = new Set(["quran", "quranHalaman", "quranAyat", "quranSimpan", "quranCari", "quranAtur", "quranUnduh", "quranTajwid", "dzikir", "dzikirKoleksi", "dzikirBaca", "tasbih", "sholat", "privasi", "tentang", "artikel", "artikelBaca"
+export const LAYAR_TAMU = new Set(["quran", "quranHalaman", "quranAyat", "quranSimpan", "quranCari", "quranAtur", "quranUnduh", "quranTajwid", "dzikir", "dzikirKoleksi", "dzikirBaca", "tasbih", "sholat", "privasi", "tentang", "artikel", "artikelBaca", "kuis"
 ]);
