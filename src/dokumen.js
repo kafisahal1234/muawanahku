@@ -29,7 +29,7 @@ export function Dokumen() {
   const k = q.trim().toLowerCase(), semua = dokumenTerlihat();
   const l = semua.filter(d => (!kat || d.kategori === kat) && (!k || `${d.judul} ${d.kategori} ${d.isi || ""}`.toLowerCase().includes(k)));
   const ada = KATEGORI.filter(c => semua.some(d => d.kategori === c));
-  return html`<${SubHeader} title="Dokumen Pondok" sub=${wali() ? "Aturan & informasi untuk santri dan wali" : "Aturan, SOP & informasi pondok"} />
+  return html`<${SubHeader} title="Info Pondok" sub=${wali() ? "Aturan & informasi untuk santri dan wali" : "Aturan, SOP & informasi pondok"} />
     <div class="wrap">
       ${kelola ? html`<${Btn} onClick=${() => setForm({ judul: "", kategori: KATEGORI[0], untuk: "staf", isi: "" })}><${Icon} n="plus" s=${18} /> Tambah dokumen</${Btn}>` : null}
       <${SearchBox} value=${q} onInput=${setQ} ph="Cari informasi pondok" />
