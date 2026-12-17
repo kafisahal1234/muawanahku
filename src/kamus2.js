@@ -7551,6 +7551,8 @@ export const KAMUS2 = {
 "Ketuk untuk membaca": ["Tap to read", "اضغط للقراءة"],
 "Simpan PDF ke HP": ["Save PDF to phone", "حفظ PDF في الهاتف"],
 "Hapus informasi ini?": ["Delete this information?", "حذف هذه المعلومات؟"],
+"Keutamaan & dalil": ["Virtues & evidence", "الفضل والدليل"],
+"Penjelasan lengkap": ["Full explanation", "الشرح الكامل"],
 "Jalur": ["Path", "المسار"],
 "Belajar": ["Learn", "تعلّم"],
 "Main": ["Play", "العب"],

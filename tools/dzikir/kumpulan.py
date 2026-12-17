@@ -2,7 +2,7 @@
 # Kategori mengikuti topik yang lazim (seperti NU Online), tetapi isi TIDAK disalin dari situs mana pun:
 # lafaz doa dari hadits/Al-Qur'an (rujukan per bacaan), latin & arti ditulis sendiri. Doa yang masyhur di pesantren
 # namun tidak dari hadits diberi keterangan "masyhur". Ayat utuh memakai Q() → teks & terjemah Kemenag (aset_quran/).
-from doa import D, Q, HARIAN, SANTRI, SHOLAWAT
+from doa import D, Q, HARIAN, SANTRI, SHOLAWAT, WIRID
 
 def ambil(daftar, judul):
     for x in daftar:
@@ -302,8 +302,106 @@ KEMATIAN = [
       "As-salamu 'alaikum ahlad diyari minal mu'minina wal muslimin, wa inna in sya'allahu bikum lalahiqun, as'alullaha lana wa lakumul 'afiyah", "Semoga keselamatan atas kalian wahai penghuni kubur dari kalangan mukminin dan muslimin. Sesungguhnya kami insya Allah akan menyusul kalian. Aku memohon kepada Allah keselamatan untuk kami dan kalian.", 1, "HR. Muslim"),
 ]
 
+# v7.3 Doa Mustajab & Doa Ketika Sedih — disusun sendiri dari Al-Qur'an & hadits (bukan salinan situs mana pun).
+# fadh = keutamaan/penjelasan singkat (ditulis sendiri) + rujukan hadits yang menjadi dasarnya.
+# baca = rujukan artikel dari lembaga Islam resmi (NU Online, Muhammadiyah, MUI, Kemenag) — hanya tautan, isi tidak disalin
+def F(x, fadh, sumber=None, ket=None, baca=()):
+    x = dict(x); x["fadh"] = fadh
+    if baca: x["baca"] = list(baca)
+    if sumber is not None: x["sumber"] = sumber
+    if ket is not None: x["ket"] = ket
+    return x
+
+MUSTAJAB = [
+    F(Q("Doa Nabi Yunus (dzun nun)", 21, [87]),
+      "Doa ini dibaca Nabi Yunus ketika berada dalam perut ikan. Rasulullah ﷺ bersabda bahwa tidaklah seorang muslim berdoa dengannya untuk suatu hajat kecuali Allah mengabulkannya.",
+      ket="Dasar: HR. At-Tirmidzi no. 3505, Ahmad no. 1462", baca=['https://nu.or.id/doa/belajar-dari-cara-nabi-yunus-berdoa-T2OdT']),
+    F(D("Berdoa dengan Asma Allah yang Agung (Ismul A'zham)", "اَللّٰهُمَّ إِنِّيْ أَسْأَلُكَ بِأَنِّيْ أَشْهَدُ أَنَّكَ أَنْتَ اللّٰهُ، لَا إِلٰهَ إِلَّا أَنْتَ، الْأَحَدُ الصَّمَدُ، الَّذِيْ لَمْ يَلِدْ وَلَمْ يُوْلَدْ، وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ",
+        "Allahumma inni as'aluka bi anni asyhadu annaka antallah, la ilaha illa anta, al-ahadush shamad, alladzi lam yalid wa lam yulad, wa lam yakun lahu kufuwan ahad",
+        "Ya Allah, aku memohon kepada-Mu dengan persaksianku bahwa Engkaulah Allah, tiada Tuhan selain Engkau, Yang Maha Esa, tempat bergantung, yang tidak beranak dan tidak diperanakkan, dan tidak ada satu pun yang setara dengan-Nya.", 1,
+        "HR. Abu Dawud no. 1493, At-Tirmidzi no. 3475"),
+      "Rasulullah ﷺ mendengar seseorang berdoa dengan kalimat ini lalu bersabda bahwa ia telah memohon kepada Allah dengan nama-Nya yang paling agung; bila dimintai dengan nama itu Allah memberi, dan bila diseru dengannya Allah mengabulkan. Setelah membaca ini, sampaikan hajat Anda.", baca=['https://nu.or.id/doa/ini-doa-kunci-pembuka-ijabah-allah-UweaN']),
+    F(D("Doa sapu jagat", "رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ",
+        "Rabbana atina fid dunya hasanah, wa fil akhirati hasanah, wa qina 'adzaban nar",
+        "Ya Tuhan kami, berilah kami kebaikan di dunia dan kebaikan di akhirat, dan lindungilah kami dari azab neraka.", 1,
+        "QS. Al-Baqarah 201; HR. Al-Bukhari no. 6389, Muslim no. 2690"),
+      "Anas bin Malik menuturkan bahwa doa ini adalah doa yang paling sering dibaca Rasulullah ﷺ. Isinya mencakup seluruh kebaikan dunia dan akhirat, sehingga baik dijadikan penutup setiap doa.", baca=['https://islam.nu.or.id/doa/doa-sapu-jagat-9vfRn', 'https://web.suaramuhammadiyah.id/2023/05/25/sapu-jagad/']),
+    F(D("Doa ketika sujud", "اَللّٰهُمَّ اغْفِرْ لِيْ ذَنْبِيْ كُلَّهُ، دِقَّهُ وَجِلَّهُ، وَأَوَّلَهُ وَآخِرَهُ، وَعَلَانِيَتَهُ وَسِرَّهُ",
+        "Allahummaghfir li dzanbi kullah, diqqahu wa jillah, wa awwalahu wa akhirah, wa 'alaniyatahu wa sirrah",
+        "Ya Allah, ampunilah seluruh dosaku, yang kecil dan yang besar, yang awal dan yang akhir, yang tampak dan yang tersembunyi.", 1,
+        "HR. Muslim no. 483"),
+      "Saat sujud adalah saat seorang hamba paling dekat dengan Tuhannya, maka Rasulullah ﷺ memerintahkan untuk memperbanyak doa di dalamnya (HR. Muslim no. 482). Doa ini biasa beliau baca ketika sujud. Pada sholat sunnah, boleh menambah doa lain dengan bahasa sendiri.",
+      ket="Dibaca di dalam sujud, terutama sujud terakhir", baca=['https://muhammadiyah.or.id/2023/05/menambah-bacaan-di-doa-sujud-terakhir-bolehkah/', 'https://mui.or.id/public/baca/bimbingan/makna-filosofis-gerakan-ibadah-shalat-69f59c4d30bd3']),
+    F(D("Doa ketika terbangun di malam hari", "لَا إِلٰهَ إِلَّا اللّٰهُ وَحْدَهُ لَا شَرِيْكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيْرٌ، اَلْحَمْدُ لِلّٰهِ، وَسُبْحَانَ اللّٰهِ، وَلَا إِلٰهَ إِلَّا اللّٰهُ، وَاللّٰهُ أَكْبَرُ، وَلَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللّٰهِ. اَللّٰهُمَّ اغْفِرْ لِيْ",
+        "La ilaha illallahu wahdahu la syarika lah, lahul mulku wa lahul hamd, wa huwa 'ala kulli syai'in qadir. Alhamdu lillah, wa subhanallah, wa la ilaha illallah, wallahu akbar, wa la haula wa la quwwata illa billah. Allahummaghfir li",
+        "Tiada Tuhan selain Allah semata, tiada sekutu bagi-Nya. Milik-Nya kerajaan dan pujian, dan Dia Mahakuasa atas segala sesuatu. Segala puji bagi Allah, Mahasuci Allah, tiada Tuhan selain Allah, Allah Mahabesar, tiada daya dan kekuatan kecuali dengan pertolongan Allah. Ya Allah, ampunilah aku.", 1,
+        "HR. Al-Bukhari no. 1154"),
+      "Rasulullah ﷺ bersabda: siapa yang terbangun di malam hari lalu membaca dzikir ini kemudian memohon ampun atau berdoa, doanya dikabulkan; bila ia berwudhu lalu sholat, sholatnya diterima. Sepertiga malam terakhir juga waktu Allah turun ke langit dunia dan berfirman: siapa yang berdoa kepada-Ku akan Aku kabulkan (HR. Al-Bukhari no. 1145, Muslim no. 758).", baca=['https://islam.nu.or.id/ilmu-hadits/shalat-malam-dan-7-hadits-tentang-keutamaannya-k0jdC', 'https://muhammadiyah.or.id/2026/02/setiap-malam-adalah-waktu-berdoa-dan-istigfar-termasuk-malam-nisfu-syaban/']),
+    F(D("Doa di antara adzan dan iqamah", "اَللّٰهُمَّ إِنِّيْ أَسْأَلُكَ الْعَافِيَةَ فِي الدُّنْيَا وَالْآخِرَةِ",
+        "Allahumma inni as'alukal 'afiyata fid dunya wal akhirah",
+        "Ya Allah, aku memohon kepada-Mu keselamatan (afiat) di dunia dan akhirat.", 1,
+        "HR. Abu Dawud no. 521, At-Tirmidzi no. 212"),
+      "Rasulullah ﷺ bersabda bahwa doa di antara adzan dan iqamah tidak ditolak. Ketika para sahabat bertanya apa yang sebaiknya diminta, beliau menganjurkan memohon keselamatan (al-'afiyah) di dunia dan akhirat (HR. At-Tirmidzi).", baca=['https://nu.or.id/syariah/rangkaian-amalan-dan-doa-sesudah-adzan-dan-iqamah-prePH', 'https://ntb.kemenag.go.id/baca/1612951560/rahasia-rahasia-doa-agar-segera-dikabulkan-allah-swt']),
+    F(dict(ambil(WIRID, "Doa agar mampu berdzikir dan bersyukur")),
+      "Rasulullah ﷺ ditanya doa apa yang paling didengar; beliau menjawab: doa di tengah malam terakhir dan setelah sholat wajib (HR. At-Tirmidzi no. 3499). Doa ini beliau wasiatkan kepada Mu'adz bin Jabal agar dibaca setiap selesai sholat.",
+      sumber="HR. Abu Dawud no. 1522, An-Nasa'i", ket="Dibaca setelah sholat fardhu", baca=['https://jatim.nu.or.id/keislaman/amalan-usai-shalat-dari-nabi-kepada-muadz-bin-jabal-J7SIe', 'https://web.suaramuhammadiyah.id/2023/07/06/shalat-untuk-menjemput-rahmat-15/']),
+    F(D("Doa kamilah (permintaan yang sempurna)", "اَللّٰهُمَّ إِنِّيْ أَسْأَلُكَ مِنَ الْخَيْرِ كُلِّهِ، عَاجِلِهِ وَآجِلِهِ، مَا عَلِمْتُ مِنْهُ وَمَا لَمْ أَعْلَمْ، وَأَعُوْذُ بِكَ مِنَ الشَّرِّ كُلِّهِ، عَاجِلِهِ وَآجِلِهِ، مَا عَلِمْتُ مِنْهُ وَمَا لَمْ أَعْلَمْ. اَللّٰهُمَّ إِنِّيْ أَسْأَلُكَ مِنْ خَيْرِ مَا سَأَلَكَ عَبْدُكَ وَنَبِيُّكَ، وَأَعُوْذُ بِكَ مِنْ شَرِّ مَا عَاذَ بِهِ عَبْدُكَ وَنَبِيُّكَ. اَللّٰهُمَّ إِنِّيْ أَسْأَلُكَ الْجَنَّةَ وَمَا قَرَّبَ إِلَيْهَا مِنْ قَوْلٍ أَوْ عَمَلٍ، وَأَعُوْذُ بِكَ مِنَ النَّارِ وَمَا قَرَّبَ إِلَيْهَا مِنْ قَوْلٍ أَوْ عَمَلٍ، وَأَسْأَلُكَ أَنْ تَجْعَلَ كُلَّ قَضَاءٍ قَضَيْتَهُ لِيْ خَيْرًا",
+        "Allahumma inni as'aluka minal khairi kullih, 'ajilihi wa ajilih, ma 'alimtu minhu wa ma lam a'lam, wa a'udzu bika minasy syarri kullih, 'ajilihi wa ajilih, ma 'alimtu minhu wa ma lam a'lam. Allahumma inni as'aluka min khairi ma sa'alaka 'abduka wa nabiyyuk, wa a'udzu bika min syarri ma 'adza bihi 'abduka wa nabiyyuk. Allahumma inni as'alukal jannata wa ma qarraba ilaiha min qaulin au 'amal, wa a'udzu bika minan nari wa ma qarraba ilaiha min qaulin au 'amal, wa as'aluka an taj'ala kulla qadha'in qadhaitahu li khaira",
+        "Ya Allah, aku memohon kepada-Mu seluruh kebaikan, yang segera dan yang tertunda, yang aku ketahui dan yang tidak aku ketahui; dan aku berlindung kepada-Mu dari seluruh keburukan, yang segera dan yang tertunda, yang aku ketahui dan yang tidak aku ketahui. Ya Allah, aku memohon kebaikan yang dimohon hamba dan Nabi-Mu, dan aku berlindung dari keburukan yang hamba dan Nabi-Mu berlindung darinya. Ya Allah, aku memohon surga dan ucapan atau amal yang mendekatkan kepadanya, dan aku berlindung dari neraka dan ucapan atau amal yang mendekatkan kepadanya. Aku memohon agar setiap ketetapan yang Engkau tetapkan untukku Engkau jadikan kebaikan.", 1,
+        "HR. Ibnu Majah, Ahmad"),
+      "Rasulullah ﷺ mengajarkan doa ini kepada Aisyah sebagai doa yang menghimpun seluruh kebaikan dunia dan akhirat. Baik dibaca pada waktu mustajab, misalnya saat-saat terakhir hari Jum'at setelah Ashar (HR. Abu Dawud, An-Nasa'i; tentang adanya waktu mustajab hari Jum'at: HR. Al-Bukhari, Muslim).",
+      baca=["https://islam.nu.or.id/doa/doa-kamilah-permintaan-sempurna-yang-diajarkan-rasulullah-v9hE2", "https://nu.or.id/syariah/keutamaan-waktu-bakda-ashar-hari-jumat-777HN"]),
+    F(ambil(WAKTU, "Doa berbuka puasa"),
+      "Ada tiga orang yang doanya tidak ditolak: orang yang berpuasa hingga ia berbuka, pemimpin yang adil, dan orang yang dizalimi (HR. At-Tirmidzi no. 3598). Karena itu, sebelum dan saat berbuka baik memperbanyak doa.", baca=['https://mui.or.id/baca/bimbingan/ragam-bacaan-doa-berbuka-puasa-sesuai-sunnah-lafaz-arab-latin-dan-terjemahannya', 'https://suaramuhammadiyah.id/read/doa-berbuka-puasa']),
+    F(ambil(WAKTU, "Malam Lailatul Qadar"),
+      "Aisyah bertanya kepada Rasulullah ﷺ apa yang sebaiknya ia baca bila mendapati Lailatul Qadar, lalu beliau mengajarkan doa ini (HR. At-Tirmidzi no. 3513). Lailatul Qadar dicari pada malam-malam ganjil sepuluh hari terakhir Ramadhan.", baca=['https://www.nu.or.id/doa/doa-malam-lailatul-qadar-GQcoh', 'https://mui.or.id/baca/bimbingan/doa-saat-berjumpa-malam-lailatul-qadar-lengkap-dengan-artinya-69b3c74723945']),
+    F(ambil(WAKTU, "Dzikir hari Arafah"),
+      "Sebaik-baik doa adalah doa hari Arafah, dan sebaik-baik yang diucapkan Nabi ﷺ dan para nabi sebelum beliau adalah kalimat ini (HR. At-Tirmidzi no. 3585). Bagi yang tidak berhaji, dianjurkan berpuasa Arafah dan memperbanyak doa hari itu.", baca=['https://nu.or.id/syariah/5-hal-yang-sunnah-dilakukan-saat-wukuf-di-arafah-nFnu5', 'https://suaramuhammadiyah.id/read/mendulang-pahala-di-hari-arafah']),
+    F(Q("Doa orang tua untuk anak & keturunan", 46, [15]),
+      "Doa orang tua untuk anaknya termasuk doa yang mustajab, bersama doa musafir dan doa orang yang dizalimi (HR. Abu Dawud no. 1536, At-Tirmidzi no. 1905). Ayat ini berisi doa syukur dan permohonan agar Allah memperbaiki anak keturunan.", baca=['https://jateng.nu.or.id/taushiyah/mengapa-doa-ibu-mustajabah-rILxq', 'https://www.suaramuhammadiyah.id/read/ikhtiar-awal-menuju-keluarga-sakinah-6']),
+    F(Q("Mendoakan saudara seiman", 59, [10]),
+      "Doa seorang muslim untuk saudaranya yang tidak hadir (dari kejauhan) dikabulkan; di sisinya ada malaikat yang setiap kali ia mendoakan kebaikan berkata: \"Aamiin, dan untukmu yang semisal\" (HR. Muslim no. 2732). Sebut nama guru, orang tua, dan sahabat dalam doa ini.", baca=['https://nu.or.id/syariah/ini-kekuatan-saling-mendoakan-sesama-muslim-dari-jauh-PbgRl', 'https://lampung.kemenag.go.id/home/artikel/kekuatan-doa-tulus-merajut-kebaikan-dan-keberkahan-hidup']),
+    F(ambil(KEMATIAN, "Mendengar kabar kematian / musibah"),
+      "Ummu Salamah membaca doa ini ketika suaminya Abu Salamah wafat, lalu Allah menggantinya dengan yang lebih baik, yaitu Rasulullah ﷺ. Nabi ﷺ bersabda: tidaklah seorang muslim tertimpa musibah lalu membaca doa ini kecuali Allah memberinya ganti yang lebih baik (HR. Muslim no. 918).",
+      sumber="HR. Muslim no. 918", baca=['https://www.nu.or.id/doa/doa-saat-tertimpa-musibah-anoLr', 'https://muhammadiyah.or.id/2022/09/hukum-dan-tatacara-melaksanakan-takziyah/']),
+]
+
+SEDIH = [
+    F(D("Doa ketika sedih dan gelisah", "اَللّٰهُمَّ إِنِّيْ عَبْدُكَ، ابْنُ عَبْدِكَ، ابْنُ أَمَتِكَ، نَاصِيَتِيْ بِيَدِكَ، مَاضٍ فِيَّ حُكْمُكَ، عَدْلٌ فِيَّ قَضَاؤُكَ، أَسْأَلُكَ بِكُلِّ اسْمٍ هُوَ لَكَ، سَمَّيْتَ بِهِ نَفْسَكَ، أَوْ أَنْزَلْتَهُ فِيْ كِتَابِكَ، أَوْ عَلَّمْتَهُ أَحَدًا مِنْ خَلْقِكَ، أَوِ اسْتَأْثَرْتَ بِهِ فِيْ عِلْمِ الْغَيْبِ عِنْدَكَ، أَنْ تَجْعَلَ الْقُرْآنَ رَبِيْعَ قَلْبِيْ، وَنُوْرَ صَدْرِيْ، وَجَلَاءَ حُزْنِيْ، وَذَهَابَ هَمِّيْ",
+        "Allahumma inni 'abduk, ibnu 'abdik, ibnu amatik, nashiyati biyadik, madhin fiyya hukmuk, 'adlun fiyya qadha'uk, as'aluka bikullismin huwa lak, sammaita bihi nafsak, au anzaltahu fi kitabik, au 'allamtahu ahadan min khalqik, awista'tsarta bihi fi 'ilmil ghaibi 'indak, an taj'alal qur'ana rabi'a qalbi, wa nura shadri, wa jala'a huzni, wa dzahaba hammi",
+        "Ya Allah, aku hamba-Mu, anak hamba laki-laki-Mu, anak hamba perempuan-Mu. Ubun-ubunku di tangan-Mu, keputusan-Mu berlaku padaku, dan takdir-Mu adil bagiku. Aku memohon kepada-Mu dengan setiap nama milik-Mu, yang Engkau namakan diri-Mu dengannya, atau Engkau turunkan dalam kitab-Mu, atau Engkau ajarkan kepada salah satu makhluk-Mu, atau Engkau simpan dalam ilmu gaib di sisi-Mu, agar Engkau jadikan Al-Qur'an penyejuk hatiku, cahaya dadaku, pelipur kesedihanku, dan penghilang kegelisahanku.", 1,
+        "HR. Ahmad no. 3712, Ibnu Hibban"),
+      "Rasulullah ﷺ bersabda: tidaklah seseorang ditimpa kegelisahan dan kesedihan lalu membaca doa ini kecuali Allah menghilangkan kegelisahan dan kesedihannya serta menggantinya dengan kelapangan. Para sahabat bertanya apakah perlu dipelajari; beliau menjawab: tentu, siapa yang mendengarnya hendaknya mempelajarinya.", baca=['https://islam.nu.or.id/doa/doa-saat-pikiran-dirundung-masalah-vJd7C']),
+    F(ambil(TOLAK_BALA, "Doa ketika dalam kesusahan"),
+      "Doa ini dibaca Rasulullah ﷺ ketika menghadapi kesusahan berat (karb). Isinya pengagungan kepada Allah tanpa meminta sesuatu secara langsung, sebagai adab sebelum menyampaikan hajat.",
+      sumber="HR. Al-Bukhari no. 6346, Muslim no. 2730", baca=['https://nu.or.id/doa/doa-saat-kesusahan-seperti-sakit-dan-bala-gtKEZ']),
+    F(D("Mengharap rahmat Allah", "اَللّٰهُمَّ رَحْمَتَكَ أَرْجُوْ، فَلَا تَكِلْنِيْ إِلَى نَفْسِيْ طَرْفَةَ عَيْنٍ، وَأَصْلِحْ لِيْ شَأْنِيْ كُلَّهُ، لَا إِلٰهَ إِلَّا أَنْتَ",
+        "Allahumma rahmataka arju, fa la takilni ila nafsi tharfata 'ain, wa ashlih li sya'ni kullah, la ilaha illa ant",
+        "Ya Allah, rahmat-Mu yang aku harapkan, maka janganlah Engkau serahkan aku kepada diriku sendiri walau sekejap mata, dan perbaikilah seluruh urusanku. Tiada Tuhan selain Engkau.", 1,
+        "HR. Abu Dawud no. 5090"),
+      "Nabi ﷺ menyebut doa ini sebagai doa orang yang sedang dalam kesulitan. Ia mengajarkan untuk bersandar penuh kepada Allah, bukan kepada kemampuan diri sendiri.", baca=['https://nu.or.id/doa/doa-untuk-kesehatan-mental-5lZML']),
+    F(D("Cukuplah Allah bagiku", "حَسْبِيَ اللّٰهُ لَا إِلٰهَ إِلَّا هُوَ، عَلَيْهِ تَوَكَّلْتُ، وَهُوَ رَبُّ الْعَرْشِ الْعَظِيْمِ",
+        "Hasbiyallahu la ilaha illa huwa, 'alaihi tawakkaltu, wa huwa rabbul 'arsyil 'azhim",
+        "Cukuplah Allah bagiku, tiada Tuhan selain Dia. Kepada-Nya aku bertawakal, dan Dia adalah Tuhan pemilik Arasy yang agung.", 7,
+        "QS. At-Taubah 129; HR. Abu Dawud no. 5081 (mauquf)"),
+      "Abu Darda' meriwayatkan: siapa yang membacanya tujuh kali di pagi dan petang hari, Allah mencukupkan apa yang membuatnya gelisah dari urusan dunia dan akhirat.",
+      ket="Dibaca 7 kali pagi dan petang", baca=['https://quran.nu.or.id/wirid/wirid-harian']),
+    F(D("Memohon kemudahan urusan", "اَللّٰهُمَّ لَا سَهْلَ إِلَّا مَا جَعَلْتَهُ سَهْلًا، وَأَنْتَ تَجْعَلُ الْحَزْنَ إِذَا شِئْتَ سَهْلًا",
+        "Allahumma la sahla illa ma ja'altahu sahla, wa anta taj'alul hazna idza syi'ta sahla",
+        "Ya Allah, tidak ada yang mudah kecuali yang Engkau jadikan mudah, dan Engkau menjadikan yang sulit, bila Engkau kehendaki, menjadi mudah.", 1,
+        "HR. Ibnu Hibban no. 974"),
+      "Doa pendek ini baik dibaca ketika menghadapi urusan yang terasa berat, seperti ujian, hafalan yang sulit, atau pekerjaan yang menumpuk.", baca=['https://www.nu.or.id/doa/doa-saat-terjebak-dalam-situasi-sulit-IJwxK']),
+    F(ambil(KUALITAS, "Tidak diserahkan kepada diri sendiri"),
+      "Rasulullah ﷺ mengajarkan doa ini kepada putrinya, Fathimah, agar dibaca pagi dan petang. Isinya meminta pertolongan dengan sifat Allah Yang Mahahidup lagi terus-menerus mengurus makhluk-Nya.",
+      sumber="HR. An-Nasa'i (As-Sunan Al-Kubra), Al-Hakim", baca=['https://nu.or.id/doa/doa-untuk-kesehatan-mental-5lZML']),
+    F(ambil(REZEKI, "Terhindar dari lilitan utang"),
+      "Anas bin Malik menuturkan bahwa Rasulullah ﷺ sering berlindung kepada Allah dengan doa ini. Enam perkara yang disebut di dalamnya adalah sumber kegelisahan yang paling sering menimpa manusia.",
+      sumber="HR. Al-Bukhari no. 6369", baca=['https://muhammadiyah.or.id/2020/07/jika-punya-hutang-1/']),
+]
+
 # (id, judul, ket, isi)
 KATEGORI = [
+    ("mustajab", "Doa Mustajab", "Doa dan waktu yang dijanjikan dikabulkan, lengkap dengan dalilnya", MUSTAJAB),
     ("keseharian", "Doa Keseharian", "Tidur, makan, kamar mandi, rumah, masjid, bersin", HARIAN),
     ("rezeki", "Doa Rezeki", "Rezeki halal, berkah, terbebas dari utang", REZEKI),
     ("tolak-bala", "Doa Tolak Bala & Perlindungan", "Perlindungan diri, musibah, kesusahan", TOLAK_BALA),
@@ -311,6 +409,7 @@ KATEGORI = [
     ("perjalanan", "Doa Perjalanan", "Safar, kendaraan, singgah, pulang", PERJALANAN),
     ("ilmu", "Doa Ilmu", "Belajar, ilmu bermanfaat, kemudahan", ILMU),
     ("waktu", "Doa Waktu Tertentu", "Hilal, Ramadhan, Lailatul Qadar, hujan, angin", WAKTU),
+    ("sedih", "Doa Ketika Sedih & Gelisah", "Hati gelisah, urusan sulit, merasa berat", SEDIH),
     ("diri", "Doa Kualitas Diri", "Akhlak, keteguhan hati, sabar, istighfar", KUALITAS),
     ("rumah-tangga", "Doa Pernikahan & Rumah Tangga", "Pengantin, suami istri, keluarga", RUMAH_TANGGA),
     ("hamil", "Doa Hamil & Persalinan", "Keturunan saleh, perlindungan bayi", HAMIL),
