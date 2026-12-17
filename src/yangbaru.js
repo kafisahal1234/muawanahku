@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v7.7", tgl: "17 Desember 2026", penting: false,
+    staf: ["Sampul Artikel Islami kini foto asli (masjid, mengaji, mushaf, lentera, mimbar, suasana Lebaran) berlisensi bebas, lengkap dengan kredit fotografer."],
+    wali: ["Bacaan Islami di Beranda kini bersampul foto asli."] },
   { v: "v7.6", tgl: "17 Desember 2026", penting: false,
     staf: ["Artikel Islami kini bersampul gambar: foto dari situs sumber bila tersedia, atau ilustrasi (masjid, tangan berdoa, mushaf, mimbar, lentera, keluarga)."],
     wali: ["Bacaan Islami di Beranda kini bersampul gambar agar lebih menarik."] },

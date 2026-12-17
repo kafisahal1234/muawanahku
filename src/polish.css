@@ -4769,3 +4769,14 @@ html[data-tema=gelap] .ar-aksi button.on{border-color:#3C8F66}
 .ar-doa .ar-it:last-child{border-bottom:0}
 .ar-cv.foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .ar-cv.foto.lebar .ar-cv-src{background:rgba(0,0,0,.45)}
+/* v7.7 kredit foto sampul artikel */
+.ar-kredit{display:block;margin:6px 4px 0;font-size:11px;line-height:1.4;color:var(--mut);text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ar-kredit-b{display:block;margin:8px auto 0;border:0;background:none;color:var(--g);font:inherit;font-size:12px;font-weight:650;text-decoration:underline;cursor:pointer}
+.ar-kredit-l{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ar-kredit-l a{display:flex;gap:10px;align-items:center;text-decoration:none;color:var(--ink)}
+.ar-kredit-l img{width:56px;height:42px;object-fit:cover;border-radius:8px;flex:none;background:var(--line)}
+.ar-kredit-l span{display:flex;flex-direction:column;min-width:0}
+.ar-kredit-l b{font-size:13px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ar-kredit-l small{font-size:11.5px;color:var(--mut)}
+.ar-cv.foto.lebar:after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,.25),rgba(0,0,0,0) 30%);pointer-events:none}
+html[data-tema=gelap] .ar-kredit-b{color:#6FD3A0}

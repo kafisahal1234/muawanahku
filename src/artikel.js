@@ -4,9 +4,10 @@
 // (aplikasi terpasang: lapisan di atas aplikasi dengan tombol tutup). Sampul dibuat aplikasi sendiri (pola geometri Islam
 // per kategori), bukan foto media. Semua akun & tamu bisa melihat, tanpa notifikasi.
 import { useEffect, useRef, useState } from "preact/hooks";
-import { html, nav, useApp, Icon, SubHeader, Card, Btn, SearchBox, Kerangka } from "./ui.js";
+import { html, nav, useApp, Icon, SubHeader, Card, Btn, SearchBox, Kerangka, Sheet } from "./ui.js";
 import { segarkanTampilan, toast } from "./store.js";
 import { dengarDoc, fbSiap } from "./cloud.js";
+import { FOTO } from "./artikel_foto.js";
 
 export const SUMBER = {
   kmg: ["Kemenag", "kemenag.go.id"], md: ["Muhammadiyah", "muhammadiyah.or.id"], sm: ["Suara Muhammadiyah", "suaramuhammadiyah.id"],
@@ -105,11 +106,14 @@ const ILUS = {
   keluarga: () => html`<g><path d="M30 6L6 24h48z" fill=${EM} opacity=".35" /><circle cx="17" cy="21" r="5.5" fill=${KR} /><path d="M8 56c0-14 3.5-23 9-23s9 9 9 23z" fill=${KR} /><circle cx="42" cy="19" r="6" fill=${KR} /><path d="M32 56c0-15 4-24 10-24s10 9 10 24z" fill=${KR} opacity=".92" /><circle cx="30" cy="35" r="4" fill=${EM} /><path d="M24 56c0-9 2.5-15 6-15s6 6 6 15z" fill=${EM} /></g>`,
 };
 const _gagal = new Set();
+// v7.7 foto asli berlisensi bebas (Wikimedia Commons) per kategori, dipilih tetap per artikel
+export const fotoKat = a => { const l = FOTO[a.k] || FOTO.hikmah; return l && l.length ? l[hash(a.i + "f") % l.length] : null; };
 export function Sampul({ a, bentuk = "lebar", label = true, atas = false }) {
   const [c1, c2, , jp] = PAL[a.k] || PAL.hikmah, h = hash(a.i), kotak = bentuk === "kotak";
-  const [, ulang] = useState(0);
-  if (a.g && !_gagal.has(a.g)) return html`<span class=${"ar-cv foto " + bentuk} aria-hidden="true" style=${`background:${c1}`}>
-    <img src=${a.g} alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onError=${() => { _gagal.add(a.g); ulang(x => x + 1); }} />
+  const [, ulang] = useState(0), fk = fotoKat(a);
+  const src = a.g && !_gagal.has(a.g) ? a.g : fk && !_gagal.has("artikel/" + fk[0] + ".webp") ? "artikel/" + fk[0] + ".webp" : "";
+  if (src) return html`<span class=${"ar-cv foto " + bentuk} aria-hidden="true" style=${`background:${c1}`}>
+    <img src=${src} alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onError=${() => { _gagal.add(src); ulang(x => x + 1); }} />
     ${label && !kotak ? html`<span class="ar-cv-src">${namaSumber(a)}</span>` : null}</span>`;
   const W = kotak ? 100 : 160, H = kotak ? 100 : 90, T = kotak ? 22 : 20;
   const k = a.i + bentuk; let d = _cv.get(k); if (!d) { d = pola(jp, W, H, T, h % T, (h >> 8) % T); if (_cv.size > 400) _cv.clear(); _cv.set(k, d); }
@@ -166,7 +170,7 @@ export function ArtikelBeranda() {
 // ---------- layar daftar ----------
 export function Artikel({ k: awal = "" }) {
   useApp();
-  const [k, setK] = useState(awal), [q, setQ] = useState(""), [n, setN] = useState(20);
+  const [k, setK] = useState(awal), [q, setQ] = useState(""), [n, setN] = useState(20), [kredit, setKredit] = useState(false);
   const kunci = q.trim().toLowerCase(), sumber = k === "simpan" ? tersimpan() : daftarArtikel();
   const l = sumber.filter(a => (!k || k === "simpan" || a.k === k) && (!kunci || `${a.j} ${namaSumber(a)} ${NAMA_KAT[a.k] || ""}`.toLowerCase().includes(kunci)));
   const tampil = l.slice(0, n);
@@ -179,7 +183,12 @@ export function Artikel({ k: awal = "" }) {
         : html`<div class="card ar-card">${!kunci && k !== "simpan" ? html`<${ArtikelUtama} a=${tampil[0]} />` : null}
             <div class="ar-list">${(kunci || k === "simpan" ? tampil : tampil.slice(1)).map(a => html`<${ArtikelItem} a=${a} key=${a.i} />`)}</div>
             ${l.length > tampil.length ? html`<${Pemuat} onLagi=${() => setN(x => x + 20)} />` : null}</div>`}
-      <p class="ar-catatan">Artikel ditulis dan dimiliki lembaga sumbernya. MuawanahQu hanya menampilkan judul dan tautannya.</p>
+      <p class="ar-catatan">Artikel ditulis dan dimiliki lembaga sumbernya. MuawanahQu hanya menampilkan judul dan tautannya.
+        <button type="button" class="ar-kredit-b" onClick=${() => setKredit(true)}>Kredit foto sampul</button></p>
+      <${Sheet} open=${kredit} title="Kredit foto sampul" onClose=${() => setKredit(false)}>
+        <p class="small" style="margin:0 2px 10px">Foto ilustrasi sampul dari Wikimedia Commons dengan lisensi bebas. Ketuk untuk melihat sumbernya.</p>
+        <ul class="ar-kredit-l">${Object.values(FOTO).flat().map(f => html`<li><a href=${f[3]} target="_blank" rel="noopener noreferrer"><img src=${"artikel/" + f[0] + ".webp"} alt="" loading="lazy" /><span><b>${f[1]}</b><small>${f[2]}</small></span></a></li>`)}</ul>
+      </${Sheet}>
     </div>`;
 }
 
@@ -198,6 +207,7 @@ export function ArtikelBaca({ i }) {
   return html`<${SubHeader} title=${NAMA_KAT[a.k] || "Artikel"} sub=${namaSumber(a)} right=${html`<button type="button" class="sub-ib" aria-label="Bagikan" onClick=${() => bagikan(a)}><${Icon} n="share" s=${20} /></button>`} />
     <div class="wrap ar-baca">
       <${Sampul} a=${a} bentuk="lebar besar" />
+      ${!a.g && fotoKat(a) ? html`<a class="ar-kredit" href=${fotoKat(a)[3]} target="_blank" rel="noopener noreferrer">Foto: ${fotoKat(a)[1]} · ${fotoKat(a)[2]} · Wikimedia Commons</a>` : a.g ? html`<span class="ar-kredit">Foto: ${namaSumber(a)}</span>` : null}
       <h1 class="ar-h1">${a.j}</h1>
       <p class="ar-meta"><span class="ar-src"><${Icon} n="globe" s=${14} />${namaSumber(a)}</span><span>${situs(a)}</span><span>${tgl(a.t)}</span></p>
       <${Btn} onClick=${() => bukaSitus(a)}><${Icon} n="bookopen" s=${18} /> Baca artikel</${Btn}>

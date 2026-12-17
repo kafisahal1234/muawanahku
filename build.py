@@ -23,6 +23,7 @@ os.makedirs("dist/vendor", exist_ok=True)
 os.makedirs("dist/quran", exist_ok=True)
 for _q in ["arab.json", "terjemah.json", "lpmq.woff2", "baris.json"]: shutil.copy("aset_quran/" + _q, "dist/quran/" + _q)
 os.makedirs("dist/dzikir", exist_ok=True); shutil.copy("aset_dzikir/dzikir.json", "dist/dzikir/dzikir.json")
+if os.path.isdir("aset_artikel"): shutil.copytree("aset_artikel", "dist/artikel", dirs_exist_ok=True)  # v7.7 foto sampul artikel
 # penghapus latar foto (MediaPipe Selfie Segmentation, Apache-2.0) — dimuat hanya saat mengunggah foto
 os.makedirs("dist/seg", exist_ok=True)
 for _q in os.listdir("node_modules/@mediapipe/selfie_segmentation"):
