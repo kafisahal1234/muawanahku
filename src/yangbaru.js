@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v7.9", tgl: "17 Desember 2026", penting: false,
+    staf: ["Kuis Islami kini ada soal baru setiap 2 hari (Senin, Rabu, Jum'at). Skor tiap putaran dijumlah untuk papan juara pekanan."],
+    wali: ["Kuis Islami kini ada soal baru setiap 2 hari (Senin, Rabu, Jum'at)."] },
   { v: "v7.8", tgl: "17 Desember 2026", penting: true,
     staf: ["Kartu \"Hari ini\" di Beranda: satu ayat, satu doa, dan satu artikel pilihan yang berganti setiap hari.", "Kuis Islami pekanan: 5 soal ringan setiap Senin, ada skor dan papan juara. Buka dari Beranda atau menu Kuis Islami."],
     wali: ["Kartu \"Hari ini\" di Beranda: satu ayat, satu doa, dan satu artikel pilihan setiap hari.", "Kuis Islami pekanan: 5 soal ringan setiap Senin, Ayah/Bunda bisa ikut dan masuk papan juara."] },

@@ -1,9 +1,10 @@
-// v7.8 Kuis Islami pekanan (keputusan pengguna 17 Des 2026): 5 soal ringan tiap pekan (soal baru tiap Senin, sama untuk semua akun),
-// satu kali main per pekan, skor + papan juara (staf & wali; tamu boleh main, skornya hanya di HP). Tanpa notifikasi.
+// v7.8 Kuis Islami (keputusan pengguna 17 Des 2026). v7.9: soal baru tiap 2 hari — putaran Senin–Selasa, Rabu–Kamis, Jum'at–Ahad
+// (5 soal, sama untuk semua akun, satu kali main per putaran); papan juara = jumlah skor putaran dalam satu pekan (maks. 15).
+// Staf & wali masuk papan juara; tamu boleh main, skornya hanya di HP. Tanpa notifikasi.
 // Soal TIDAK dikarang — disusun otomatis dari data aplikasi yang bersumber:
 //  lanjutan ayat (teks Mushaf Standar Indonesia Kemenag, Juz 30 + Al-Fatihah), Asmaul Husna (riwayat HR. At-Tirmidzi),
 //  doa harian (Kumpulan Doa + sumber hadits), dan data surah (nomor, jumlah ayat, arti nama, Makkiyah/Madaniyah, awal juz — mushaf Kemenag).
-// Skor tersimpan: mk_kuis/<pekan>__<pelaku> {pekan, oleh, skor 0–5, ms, ts} — rules: hanya buat milik sendiri, tidak bisa diubah.
+// Skor tersimpan: mk_kuis/<putaran>__<pelaku> {pekan, putaran, oleh, skor 0–5, ms, ts} (data v7.8 tanpa putaran = putaran Senin) — rules: hanya buat milik sendiri, tidak bisa diubah.
 import { useState, useEffect } from "preact/hooks";
 import { html, nav, useApp, Icon, Card, SubHeader, Seg, Btn, Kerangka } from "./ui.js";
 import { S, all, put } from "./store.js";
@@ -22,6 +23,13 @@ export const pekanIni = (t = L.today()) => L.addDays(t, -((L.parseYmd(t).getDay(
 export const pekanLalu = () => L.addDays(pekanIni(), -7);
 const fmtPendek = t => { const d = L.parseYmd(t); return d.getDate() + " " + L.BULAN[d.getMonth()]; };
 export const labelPekan = (pk = pekanIni()) => fmtPendek(pk) + " – " + fmtPendek(L.addDays(pk, 6));
+// putaran 2 harian di dalam pekan: Senin (Sen–Sel), Rabu (Rab–Kam), Jum'at (Jum–Ahad)
+const AWAL_PUT = [0, 0, 2, 2, 4, 4, 4];
+export const putaranIni = (t = L.today()) => { const pk = pekanIni(t), g = (L.parseYmd(t).getDay() + 6) % 7; return L.addDays(pk, AWAL_PUT[g]); };
+const HARI_PUT = { 0: ["Senin", "Selasa", "Rabu"], 2: ["Rabu", "Kamis", "Jum'at"], 4: ["Jum'at", "Ahad", "Senin"] };
+export const infoPutaran = (pt = putaranIni()) => { const g = (L.parseYmd(pt).getDay() + 6) % 7, [a, b, n] = HARI_PUT[g] || HARI_PUT[0], akhir = L.addDays(pt, g === 4 ? 2 : 1);
+  return { label: `${a}–${b}, ${fmtPendek(pt)}–${fmtPendek(akhir)}`, sampai: b, baru: n }; };
+export const MAKS_PEKAN = 15;
 
 // ---------- penyusun soal ----------
 const ambil = (r, l) => l[Math.floor(r() * l.length)];
@@ -87,7 +95,7 @@ function soalSurah(r, sub) {
   return { ...dasar, t: `Arti nama surah ${nm} adalah …`, opsi: opsi.map(v => ({ t: SURAH[v - 1][2] })), benar };
 }
 const _soal = {};
-export function soalPekan(H, pk = pekanIni()) {
+export function soalPekan(H, pk = putaranIni()) {
   if (_soal[pk]) return _soal[pk];
   const r = rng(hashStr("kuis:" + pk)), sub = acak(["urut", "ayat", "arti", "jenis", "juz"], Math.floor(r() * 1e9));
   const jenis = acak(["lanjut", "asma", "doa", "surah", r() < 0.5 ? "lanjut" : "surah2"], Math.floor(r() * 1e9));
@@ -97,7 +105,7 @@ export function soalPekan(H, pk = pekanIni()) {
 
 // ---------- skor ----------
 const kunciLokal = pk => `mq:kuis:${pelaku() || "tamu"}:${pk}`;
-export function hasilSaya(pk = pekanIni()) {
+export function hasilSaya(pk = putaranIni()) {
   let lok = null; try { lok = JSON.parse(localStorage.getItem(kunciLokal(pk)) || "null"); } catch (e) { }
   const p = pelaku(), d = p ? (S.data.kuis || {})[pk + "__" + p] : null;
   if (lok) return lok; if (d) return { skor: d.skor, ms: d.ms, ts: d.ts }; return null;
@@ -105,14 +113,15 @@ export function hasilSaya(pk = pekanIni()) {
 async function simpanHasil(pk, h) {
   try { localStorage.setItem(kunciLokal(pk), JSON.stringify(h)); } catch (e) { }
   const p = pelaku(); if (!p) return;
-  await put("kuis", pk + "__" + p, { pekan: pk, oleh: p, skor: h.skor, ms: h.ms, ts: h.ts });
+  await put("kuis", pk + "__" + p, { pekan: pekanIni(pk), putaran: pk, oleh: p, skor: h.skor, ms: h.ms, ts: h.ts });
 }
 export function papan(pk) {
-  const l = all("kuis").filter(x => x.pekan === pk && x.oleh).sort((a, b) => b.skor - a.skor || a.ms - b.ms || a.ts - b.ts);
+  const per = {}; all("kuis").filter(x => x.pekan === pk && x.oleh).forEach(x => { const o = per[x.oleh] || (per[x.oleh] = { oleh: x.oleh, skor: 0, ms: 0, ts: 0, n: 0 }); o.skor += x.skor || 0; o.ms += x.ms || 0; o.ts = Math.max(o.ts, x.ts || 0); o.n++; });
+  const l = Object.values(per).sort((a, b) => b.skor - a.skor || a.ms - b.ms || a.ts - b.ts);
   let rk = 0, prev = null; return l.map((x, i) => { if (!prev || prev.skor !== x.skor || prev.ms !== x.ms) rk = i + 1; prev = x; return { ...x, rk }; });
 }
 export const fmtDurasi = ms => { const d = Math.max(1, Math.round((ms || 0) / 1000)), m = Math.floor(d / 60); return m ? `${m} mnt ${d % 60} dtk` : `${d} dtk`; };
-const pesanSkor = s => s >= 5 ? "MasyaAllah, semua benar!" : s >= 4 ? "Bagus sekali, hampir sempurna." : s >= 3 ? "Lumayan, terus belajar ya." : "Tidak apa-apa, coba lagi pekan depan.";
+const pesanSkor = s => s >= 5 ? "MasyaAllah, semua benar!" : s >= 4 ? "Bagus sekali, hampir sempurna." : s >= 3 ? "Lumayan, terus belajar ya." : "Tidak apa-apa, coba lagi di putaran berikutnya.";
 const pakaiPapan = () => { if (pelaku()) dengarKuis([pekanIni(), pekanLalu()]); };
 
 // ---------- tampilan ----------
@@ -142,14 +151,14 @@ function Papan({ pk }) {
   if (!l.length) return html`<p class="kz-kosong">${S.mode === "db" && !S.data.kuis ? "Memuat papan juara…" : "Belum ada yang main pekan ini. Jadilah yang pertama."}</p>`;
   const Baris = ({ x }) => { const p = infoPelaku(x.oleh); return html`<li class=${"kz-pp" + (x.oleh === saya ? " saya" : "") + (x.rk <= 3 ? " r" + x.rk : "")}>
     <span class="kz-pp-rk">${x.rk}</span><span class="kz-pp-n"><b>${x.oleh === saya ? "Anda" : p.nama}</b><small>${p.peran}</small></span>
-    <span class="kz-pp-s"><b>${x.skor}/${JUMLAH}</b><small>${fmtDurasi(x.ms)}</small></span></li>`; };
+    <span class="kz-pp-s"><b>${x.skor}/${MAKS_PEKAN}</b><small>${x.n} putaran · ${fmtDurasi(x.ms)}</small></span></li>`; };
   return html`<ol class="kz-papan">${atas.map(x => html`<${Baris} x=${x} key=${x.oleh} />`)}
     ${iSaya >= 10 ? html`<li class="kz-pp-sela" aria-hidden="true">…</li><${Baris} x=${l[iSaya]} />` : null}</ol>
     <p class="kz-pp-ket">${l.length} peserta · urut menurut skor, lalu waktu tercepat</p>`;
 }
 export function Kuis() {
   useApp(); pasangHuruf(); pakaiPapan();
-  const pk = pekanIni(), { H, err } = useHarian(), [h, setH] = useState(() => hasilSaya(pk));
+  const pk = putaranIni(), pkn = pekanIni(), ip = infoPutaran(pk), { H, err } = useHarian(), [h, setH] = useState(() => hasilSaya(pk));
   const [fase, setFase] = useState("awal"), [i, setI] = useState(0), [jawab, setJawab] = useState([]), [mulai, setMulai] = useState(0), [tabP, setTabP] = useState("ini");
   const soal = H ? soalPekan(H, pk) : null, sudah = h || hasilSaya(pk);
   useEffect(() => { if (fase === "main") window.scrollTo(0, 0); }, [i, fase]);
@@ -159,7 +168,7 @@ export function Kuis() {
     const skor = soal.reduce((a, q, k) => a + (jawab[k] === q.benar ? 1 : 0), 0), hasil = { skor, ms: Math.min(3600000, Date.now() - mulai), ts: Date.now(), j: jawab };
     simpanHasil(pk, hasil); setH(hasil); setFase("hasil"); window.scrollTo(0, 0);
   };
-  const kepala = html`<${SubHeader} title="Kuis Islami" sub=${"Pekan " + labelPekan(pk)} />`;
+  const kepala = html`<${SubHeader} title="Kuis Islami" sub=${ip.label} />`;
   if (!soal) return html`${kepala}<div class="wrap"><div class="card">${err ? html`<p class="kz-kosong">${err}</p>` : html`<${Kerangka} n=${4} />`}</div></div>`;
   if (fase === "main") {
     const q = soal[i], pl = jawab[i];
@@ -170,29 +179,30 @@ export function Kuis() {
       ${pl != null ? html`<div class="kz-bawah"><${Btn} onClick=${lanjut}>${i < soal.length - 1 ? "Soal berikutnya" : "Lihat hasil"}</${Btn}></div>` : null}</div>`;
   }
   const papanKartu = html`<${Card} title="Papan juara" cls="kz-pcard"><${Seg} small items=${[["ini", "Pekan ini"], ["lalu", "Pekan lalu"]]} value=${tabP} onChange=${setTabP} />
-    <${Papan} pk=${tabP === "ini" ? pk : pekanLalu()} /></${Card}>`;
+    <${Papan} pk=${tabP === "ini" ? pkn : pekanLalu()} />
+    <p class="kz-pp-ket">Skor tiap putaran dijumlah dalam satu pekan (3 putaran, maks. ${MAKS_PEKAN}).</p></${Card}>`;
   if (sudah) return html`${kepala}<div class="wrap kz">
     <div class="card kz-hasil"><span class="kz-skor"><b>${sudah.skor}</b>/${JUMLAH}</span><h2>${pesanSkor(sudah.skor)}</h2>
-      <p>Selesai dalam ${fmtDurasi(sudah.ms)}. Soal baru hadir hari Senin.</p></div>
+      <p>Selesai dalam ${fmtDurasi(sudah.ms)}. Soal baru hadir hari ${ip.baru}.</p></div>
     ${papanKartu}
     <${Card} title="Pembahasan" cls="kz-pcard">${soal.map((q, k) => html`<div class="kz-rv"><p class="kz-no">Soal ${k + 1}</p><${Soal} q=${q} no=${k + 1} pilih=${sudah.j ? sudah.j[k] : -1} onPilih=${() => { }} /><${Bahas} q=${q} pilih=${sudah.j ? sudah.j[k] : null} /></div>`)}</${Card}>
   </div>`;
   return html`${kepala}<div class="wrap kz">
     <div class="card kz-awal"><span class="kz-awal-ic"><${Ikon} n="bintang" warna="gold" s=${44} /></span>
-      <h2>Kuis pekan ini</h2>
-      <p>${JUMLAH} soal ringan: lanjutan ayat, Asmaul Husna, doa harian, dan mengenal surah. Satu kali main tiap pekan, soal baru setiap Senin.</p>
+      <h2>Kuis ${ip.label.split(",")[0]}</h2>
+      <p>${JUMLAH} soal ringan: lanjutan ayat, Asmaul Husna, doa harian, dan mengenal surah. Soal baru setiap 2 hari (Senin, Rabu, Jum'at), satu kali main tiap putaran.</p>
       <${Btn} onClick=${() => { setFase("main"); setI(0); setJawab([]); setMulai(Date.now()); }}>Mulai kuis</${Btn}>
       ${!pelaku() ? html`<small>Skor tamu hanya tersimpan di HP ini.</small>` : null}</div>
     ${papanKartu}</div>`;
 }
 
-if (typeof location !== "undefined" && location.hostname === "localhost") window.__kuis = { soalPekan, pekanIni };
+if (typeof location !== "undefined" && location.hostname === "localhost") window.__kuis = { soalPekan, pekanIni, putaranIni };
 // ---------- kartu Beranda ----------
 export function KartuKuis() {
-  useApp(); const h = hasilSaya();
+  useApp(); const h = hasilSaya(), ip = infoPutaran();
   return html`<button type="button" class="kz-kartu" onClick=${() => nav.go("kuis")}>
     <span class="kz-kartu-ic"><${Ikon} n="bintang" warna="gold" s=${30} /></span>
-    <span class="kz-kartu-t"><b>${h ? `Skor kuis Anda ${h.skor} dari ${JUMLAH}` : "Kuis Islami pekan ini"}</b>
-      <small>${h ? "Lihat pembahasan & papan juara" : `${JUMLAH} soal ringan · soal baru setiap Senin`}</small></span>
+    <span class="kz-kartu-t"><b>${h ? `Skor kuis Anda ${h.skor} dari ${JUMLAH}` : "Kuis Islami · soal baru"}</b>
+      <small>${h ? `Soal baru hari ${ip.baru} · lihat papan juara` : `${JUMLAH} soal ringan · berlaku sampai ${ip.sampai}`}</small></span>
     <span class=${"kz-kartu-b" + (h ? " lihat" : "")}>${h ? "Lihat" : "Main"}</span></button>`;
 }
