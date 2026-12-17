@@ -25,16 +25,21 @@ export const SUMBER = [
 ];
 
 // ---- kategori (urutan = prioritas) ----
+const MUA = /muamalah|mu'amalah|jual ?beli|\briba\b|bunga bank|\butang\b|hutang|piutang|\bakad\b|gadai|\bsewa\b|wakaf|\bwaris\b|warisan|faraid|faraidh|hibah|wasiat|ekonomi (syariah|islam)|bisnis (syariah|islam|halal)|keuangan syariah|bank syariah|asuransi syariah|\bdagang|berdagang|pedagang|perdagangan|riba|kredit|arisan|pinjam|harta|nafkah|upah|gaji|transaksi|halal haram|produk halal|label halal|sertifikat halal|e-?commerce/;
 const KAT = [
   ["khutbah", /khutbah|khotbah|kultum|materi ceramah/],
   ["doa", /\bdoa\b|\bdo'a\b|dzikir|zikir|wirid|istighfar|shalawat|sholawat|selawat|ratib|hizib|amalan\b/],
   ["quran", /al-?qur'?an|\bquran\b|tafsir|\bayat\b|\bsurat\b|\bsurah\b|tilawah|tajwid|hadits|hadis|\bsunnah nabi/],
+  // v8.2 muamalah (jual beli, riba, utang, akad, wakaf, waris, ekonomi syariah) & sirah/sejarah — sebelum ibadah/hikmah agar tidak tertelan
+  ["muamalah", MUA],
+  ["sirah", /\bsirah\b|sirah nabawiyah|kisah nabi|kisah (para )?sahabat|kisah rasul|sejarah (islam|nabi|rasul|masjid|peradaban)|peradaban islam|perang (badar|uhud|khandaq|tabuk)|fathu makkah|hijrah nabi|khulafa|khalifah (abu bakar|umar|utsman|ali)|abu bakar|umar bin khattab|utsman bin affan|ali bin abi thalib|walisongo|wali songo|biografi|riwayat hidup|tokoh islam|ulama nusantara|teladan (rasul|nabi)|maulid/],
   ["ibadah", /shalat|salat|sholat|puasa|zakat|sedekah|infa[qk]|\bhaji\b|umrah|umroh|wudhu|wudu|tayamum|mandi (wajib|junub|besar)|kurban|qurban|aqiqah|jum'?at|fiq[ih]h?|fikih|ibadah|ramad[h]?an|rajab|sya'?ban|muharram|tarawih|witir|tahajud|dhuha|i'?tikaf|takbir|idul (fitri|adha)|lailatul|nisab|mustahik|kafarat|fidyah|najis|thaharah|haid|nifas|jenazah|ziarah|kubur|qadha|tata cara/],
   ["keluarga", /keluarga|\banak\b|orang ?tua|\bibu\b|\bayah\b|istri|suami|nikah|pernikahan|parenting|remaja|rumah tangga|sakinah/],
   ["hikmah", /hikmah|akhlak|adab\b|tasawuf|taubat|tobat|sabar|syukur|ikhlas|tawakal|qana'?ah|zuhud|wara'|ulama|kisah|sirah|\bnabi\b|rasulullah|sahabat|muhasabah|tazkiyah|renungan|kajian|\biman\b|takwa|taqwa|hati\b|dosa|pahala|surga|neraka|kematian|akhirat|rezeki|berkah|keutamaan|ilmu|amal\b|silaturahmi|husnuzan|ghibah|riya|sombong|tafakur/],
 ];
 // kategori RSS bawaan situs → kategori aplikasi (dipakai bila judul tidak cukup jelas)
 const KAT_SITUS = [
+  ["muamalah", /muamalah|ekonomi (syariah|islam)|wakaf|waris|keuangan syariah|bisnis syariah/], ["sirah", /sirah|sejarah|tarikh|biografi|tokoh|ulama/],
   ["khutbah", /khutbah/], ["doa", /\bdoa\b|dzikir|wirid/], ["quran", /tafsir|al-?qur|hadits|hadis|ilmu quran/],
   ["ibadah", /ubudiyah|syariah|fiqih|fikih|fiqh|bahtsul masail|tuntunan|ibadah|zakat|haji|ramadhan/],
   ["keluarga", /keluarga|parenting|perempuan|muslimah|anak/],
@@ -46,7 +51,9 @@ const BUANG = /politik|pilkada|pemilu|pilpres|pileg|partai|\bdpr\b|dprd|\bkpk\b|
 const kecil = s => String(s || "").toLowerCase().replace(/[’‘`]/g, "'");
 export function kategori(judul, katSitus = []) {
   const j = kecil(judul), ks = kecil(katSitus.join(" | "));
-  if (BUANG.test(j)) return null;
+  // muamalah: istilah ekonomi wajar muncul di judul fiqih muamalah → jangan dibuang karena kata itu saja
+  const jb = MUA.test(j) ? j.replace(/ekonomi|investasi|keuangan|\bdana\b|saham|kripto|rupiah/g, "") : j;
+  if (BUANG.test(jb)) return null;
   for (const [k, re] of KAT) if (re.test(j)) return k;
   for (const [k, re] of KAT_SITUS) if (re.test(ks)) return k;
   return null;
@@ -146,6 +153,8 @@ export async function lengkapiFoto(item, maks = 40, log = () => {}) {
 }
 export function gabung(lama, baru, now = Date.now()) {
   const peta = new Map((lama || []).map(x => [x.i, x]));
+  // v8.2: kategori artikel lama dihitung ulang dari judul bila aturan kategori berubah
+  for (const [i, l] of peta) { const k = kategori(l.j); if (k && k !== l.k) peta.set(i, { ...l, k }); }
   for (const x of baru) { const l = peta.get(x.i); peta.set(x.i, l ? { ...l, ...x, t: l.t || x.t, ...(x.g || l.g ? { g: x.g || l.g } : {}), ...(l.gc ? { gc: 1 } : {}) } : x); }
   return [...peta.values()].filter(x => x.t > now - HARI * 864e5 && x.t < now + 864e5).sort((a, b) => b.t - a.t).slice(0, MAKS);
 }
@@ -164,7 +173,8 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const lama = ((await ref.get()).data() || {}).item || [];
   const item = gabung(lama, hasil), sebelum = new Set(lama.map(x => x.i)), nBaru = item.filter(x => !sebelum.has(x.i)).length;
   const f = await lengkapiFoto(item, 15); console.log(`Foto pratinjau: ${f.dapat} dari ${f.dicoba} artikel.`);
-  if (!nBaru && item.length === lama.length && !f.dicoba) { console.log("Tidak ada artikel baru."); process.exit(0); }
+  const pindah = item.filter(x => { const l = lama.find(y => y.i === x.i); return l && l.k !== x.k; }).length;
+  if (!nBaru && !pindah && item.length === lama.length && !f.dicoba) { console.log("Tidak ada artikel baru."); process.exit(0); }
   await ref.set({ item, ts: Date.now() });
   console.log(`Tersimpan ${item.length} artikel (${nBaru} baru).`);
 }

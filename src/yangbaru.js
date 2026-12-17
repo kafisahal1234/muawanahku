@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v8.2", tgl: "17 Desember 2026", penting: true,
+    staf: ["Artikel Islami tampil baru seperti majalah: sorotan yang bisa digeser, ikon kategori, dan rak bacaan per kategori.", "Kategori baru: Muamalah (jual beli, utang, riba, wakaf, waris) dan Sirah & Sejarah."],
+    wali: ["Artikel Islami tampil baru seperti majalah, dengan kategori baru Muamalah dan Sirah & Sejarah."] },
   { v: "v8.1", tgl: "17 Desember 2026", penting: false,
     staf: ["Kartu jadwal sholat di Beranda dibuat sedikit lebih kecil."],
     wali: ["Kartu jadwal sholat di Beranda dibuat sedikit lebih kecil."] },

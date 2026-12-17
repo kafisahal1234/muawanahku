@@ -4901,3 +4901,51 @@ html[data-tema=gelap] .kz-maju span.isi{background:#6FD3A0}
   .hc.hc-setengah .ks-bar{height:6px}
   .hc.hc-setengah .ks-bawah{font-size:11.5px}
 }
+/* v8.2 Artikel gaya majalah: sorotan geser, ikon kategori, rak per kategori, spanduk kategori */
+.ar-utama-t span.ar-pil{display:inline-flex;-webkit-line-clamp:unset;font-size:11.5px;line-height:1;font-weight:800;margin-bottom:7px}
+.ar-pil{display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border-radius:999px;color:#fff;font-size:11.5px;font-weight:800;letter-spacing:.01em;border:0}
+.ar-pil-b{margin:4px 0 2px;cursor:pointer;font:inherit;font-size:12px;font-weight:800;min-height:30px}
+.ar-utama-t span.ar-utama-j{font-size:18px}
+.ar-utama-t small{margin:6px 0 0}
+.ar-sorot-w{margin:0 -4px 6px}
+.ar-sorot{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 4px 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.ar-sorot::-webkit-scrollbar{display:none}
+.ar-sorot-i{flex:0 0 88%;scroll-snap-align:start}
+.ar-sorot-i:only-child{flex-basis:100%}
+.ar-sorot .ar-cv.lebar{aspect-ratio:16/11}
+.ar-titik{display:flex;justify-content:center;gap:5px;margin-top:8px}
+.ar-titik i{width:6px;height:6px;border-radius:3px;background:var(--line);transition:width .2s,background .2s}
+.ar-titik i.on{width:18px;background:#0B5D3B}
+.ar-ikat{display:flex;gap:6px;overflow-x:auto;margin:10px -4px 4px;padding:2px 4px 4px;scrollbar-width:none}
+.ar-ikat::-webkit-scrollbar{display:none}
+.ar-ikat-b{flex:0 0 74px;display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;padding:4px 0;font:inherit;cursor:pointer;color:var(--ink)}
+.ar-ikat-b>span{display:grid;place-items:center;width:48px;height:48px;border-radius:16px;color:#fff;box-shadow:0 6px 14px -8px rgba(0,0,0,.5)}
+.ar-ikat-b small{font-size:11.5px;font-weight:700;text-align:center;line-height:1.25}
+.ar-sub{margin:14px 0 2px;font-size:15px;font-weight:800;color:var(--ink)}
+.ar-card .ar-sub{margin-top:0}
+.ar-dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:1px}
+.ar-it-t small b{color:var(--ink)}
+.ar-baru{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:6px;background:#FDE8E4;color:#C0392B;font-size:10.5px;font-weight:800;font-style:normal}
+.ar-rak{margin:4px 0 14px}
+.ar-rak-h{display:flex;align-items:center;gap:9px;width:100%;background:none;border:0;padding:6px 2px;font:inherit;color:var(--ink);cursor:pointer;text-align:left}
+.ar-rak-h b{font-size:16px;font-weight:800}
+.ar-rak-h>svg{margin-left:auto;color:var(--mut)}
+.ar-rak-ic{display:grid;place-items:center;width:30px;height:30px;border-radius:10px;color:#fff}
+.ar-rak-n{font-size:12px;font-weight:700;color:var(--mut);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:1px 8px}
+.ar-rak-l{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -12px;padding:4px 12px 6px;scrollbar-width:none}
+.ar-rak-l::-webkit-scrollbar{display:none}
+.ar-mini{flex:0 0 170px;scroll-snap-align:start;display:flex;flex-direction:column;gap:7px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:0 0 10px;overflow:hidden;text-align:left;font:inherit;color:var(--ink);cursor:pointer}
+.ar-mini .ar-cv.lebar{aspect-ratio:4/3;border-radius:0}
+.ar-mini-j{padding:0 10px;font-size:13.5px;font-weight:700;line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;min-height:3.95em}
+.ar-mini small{padding:0 10px;font-size:11.5px;color:var(--mut)}
+.ar-ban{display:flex;align-items:center;gap:14px;padding:18px 16px;border-radius:20px;color:#fff;margin:0 0 12px;box-shadow:0 10px 24px -16px rgba(0,0,0,.6)}
+.ar-ban-ic{flex:none;display:grid;place-items:center;width:54px;height:54px;border-radius:18px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25)}
+.ar-ban-t b{display:block;font-size:20px;font-weight:800}
+.ar-ban-t small{display:block;font-size:13px;opacity:.9;margin-top:2px;line-height:1.4}
+.ar-ban-t em{display:inline-block;margin-top:8px;font-style:normal;font-size:11.5px;font-weight:700;background:rgba(0,0,0,.2);padding:3px 9px;border-radius:999px}
+.ar-chips button .ar-dot{margin-right:6px}
+.ar-chips button.on .ar-dot{background:#fff!important}
+html[data-tema=gelap] .ar-titik i.on{background:#6FD3A0}
+html[data-tema=gelap] .ar-baru{background:rgba(226,106,92,.18);color:#FF9A8B}
+html[data-tema=gelap] .ar-mini{background:var(--card)}
+@media (min-width:1024px){.ar-sorot-i{flex-basis:calc(50% - 5px)}.ar-mini{flex-basis:210px}.ar-sorot .ar-cv.lebar{aspect-ratio:auto;height:260px}}
