@@ -4,16 +4,25 @@
 // (aplikasi terpasang: lapisan di atas aplikasi dengan tombol tutup). Sampul dibuat aplikasi sendiri (pola geometri Islam
 // per kategori), bukan foto media. Semua akun & tamu bisa melihat, tanpa notifikasi.
 import { useEffect, useRef, useState } from "preact/hooks";
-import { html, nav, useApp, Icon, SubHeader, Card, Btn, SearchBox, Kerangka, Sheet } from "./ui.js";
+import { html, nav, useApp, Icon, SubHeader, Card, Btn, SearchBox, Kerangka, Sheet, Field, Confirm } from "./ui.js";
 import { segarkanTampilan, toast } from "./store.js";
-import { dengarDoc, fbSiap } from "./cloud.js";
+import { dengarDoc, fbSiap, tulisDoc } from "./cloud.js";
+import { me } from "./common.js";
 import { FOTO } from "./artikel_foto.js";
 
 export const SUMBER = {
   kmg: ["Kemenag", "kemenag.go.id"], md: ["Muhammadiyah", "muhammadiyah.or.id"], sm: ["Suara Muhammadiyah", "suaramuhammadiyah.id"],
   tarjih: ["Majelis Tarjih Muhammadiyah", "tarjih.or.id"], pwmu: ["PWMU Muhammadiyah Jatim", "pwmu.co"], nu: ["NU Online", "nu.or.id"],
   tbi: ["Tebuireng Online", "tebuireng.online"], lirboyo: ["Pondok Lirboyo", "lirboyo.net"], mui: ["MUI", "mui.or.id"], dmi: ["Dewan Masjid Indonesia", "dmi.or.id"],
+  // v8.4
+  nujateng: ["NU Jawa Tengah", "nujateng.com"], sidogiri: ["Pondok Sidogiri", "sidogiri.net"], muijatim: ["MUI Jawa Timur", "muijatim.or.id"], halalmui: ["LPPOM MUI", "halalmui.org"],
 };
+// v8.4 sumber tautan dari alamatnya (termasuk subdomain, mis. jatim.nu.or.id → NU Online); "" = bukan situs lembaga resmi
+export function sumberDari(u) {
+  let h = ""; try { const x = new URL(u); if (x.protocol !== "https:" && x.protocol !== "http:") return ""; h = x.hostname.toLowerCase().replace(/^www\./, ""); } catch (e) { return ""; }
+  for (const [id, [, d]] of Object.entries(SUMBER)) if (h === d || h.endsWith("." + d)) return id;
+  return "";
+}
 export const KAT = [["", "Terkini"], ["ibadah", "Ibadah"], ["doa", "Doa & Dzikir"], ["quran", "Al-Qur'an & Hadits"], ["muamalah", "Muamalah"], ["keluarga", "Keluarga"], ["hikmah", "Hikmah"], ["sirah", "Sirah & Sejarah"], ["khutbah", "Khutbah"]];
 // v8.2 keterangan singkat tiap kategori (untuk spanduk kategori)
 const KET_KAT = { ibadah: "Shalat, puasa, zakat, haji, dan tata cara ibadah", doa: "Doa, dzikir, wirid, dan shalawat", quran: "Tafsir, kandungan ayat, dan hadits", muamalah: "Jual beli, utang, riba, wakaf, waris, dan ekonomi syariah", keluarga: "Pernikahan, mendidik anak, dan rumah tangga", hikmah: "Akhlak, tasawuf, dan renungan", sirah: "Kisah Nabi, sahabat, ulama, dan sejarah Islam", khutbah: "Naskah khutbah dan kultum" };
@@ -23,7 +32,8 @@ const situs = a => { try { return new URL(a.u).hostname.replace(/^www\./, ""); }
 
 // ---------- data: satu dokumen, disimpan juga di HP agar langsung tampil ----------
 const KUNCI = "mq:artikel", SIMPAN = "mq:artikelSimpan";
-const A = { l: null, mulai: false, lepas: null, siap: false };
+const A = { l: null, m: [], mulai: false, lepas: null, lepasM: null, siap: false, gabung: null };
+const KUNCI_M = "mq:artikelManual";
 const bacaLokal = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
 function mulai() {
   if (A.mulai) return; A.mulai = true;
@@ -38,10 +48,60 @@ function mulai() {
       segarkanTampilan();
     });
   };
-  pasang();
+  // v8.4 tautan yang ditambah Admin (mk_artikel/manual) — mis. NU Online & MUI yang tidak membuka RSS
+  const cm = bacaLokal(KUNCI_M, null); if (cm && Array.isArray(cm.item)) A.m = cm.item;
+  const pasangM = () => {
+    if (!fbSiap()) { setTimeout(() => fbSiap() && pasangM(), 3000); return; }
+    try { A.lepasM && A.lepasM(); } catch (e) { }
+    A.lepasM = dengarDoc("artikel", "manual", (d, e) => {
+      if (e) return; A.m = d && Array.isArray(d.item) ? d.item : []; A.gabung = null;
+      try { localStorage.setItem(KUNCI_M, JSON.stringify({ item: A.m })); } catch (x) { }
+      segarkanTampilan();
+    });
+  };
+  pasang(); pasangM();
   setTimeout(() => { if (!A.siap) { A.siap = true; segarkanTampilan(); } }, 9000);
 }
-export function daftarArtikel() { mulai(); return A.l || []; }
+export function daftarArtikel() {
+  mulai(); const l = A.l || [];
+  if (!A.m.length) return l;
+  if (!A.gabung || A.gabung.l !== l || A.gabung.m !== A.m) {
+    const ada = new Set(l.map(x => x.u.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")));
+    const m = A.m.filter(x => !ada.has(x.u.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")));
+    A.gabung = { l, m: A.m, v: [...l, ...m].sort((a, b) => b.t - a.t) };
+  }
+  return A.gabung.v;
+}
+// ---------- v8.4 Admin menambah tautan artikel dari situs lembaga resmi ----------
+export const bolehTambahArtikel = () => { const st = me(); return !!(st && (st.rolesAsli || st.roles || []).includes("admin")); };
+const hashU = u => { let h = 0; for (const c of u) h = (h * 31 + c.charCodeAt(0)) | 0; return "m" + (h >>> 0).toString(36); };
+async function simpanManual(item) {
+  const v = { item: item.slice(0, 300), ts: Date.now() };
+  if (fbSiap()) await tulisDoc("artikel", "manual", v);
+  A.m = v.item; A.gabung = null; try { localStorage.setItem(KUNCI_M, JSON.stringify({ item: A.m })); } catch (e) { } segarkanTampilan();
+}
+export async function hapusManual(i) { await simpanManual(A.m.filter(x => x.i !== i)); }
+function TambahArtikel({ open, onClose }) {
+  const [u, setU] = useState(""), [j, setJ] = useState(""), [k, setK] = useState("hikmah"), [sibuk, setSibuk] = useState(false);
+  const s = sumberDari(u.trim()), salahU = u.trim() && !s;
+  const kirim = async () => {
+    const url = u.trim().replace(/^http:\/\//, "https://"), judul = j.trim().replace(/\s+/g, " ");
+    if (!sumberDari(url)) { toast("Tautan harus dari situs lembaga resmi di daftar"); return; }
+    if (judul.length < 8) { toast("Tulis judul artikel"); return; }
+    if (daftarArtikel().some(x => x.u.replace(/\/$/, "") === url.replace(/\/$/, ""))) { toast("Artikel ini sudah ada di daftar"); return; }
+    setSibuk(true);
+    try { await simpanManual([{ i: hashU(url), j: judul.slice(0, 200), u: url.slice(0, 400), s: sumberDari(url), k, t: Date.now(), m: 1 }, ...A.m]); toast("Artikel ditambahkan", "ok"); setU(""); setJ(""); onClose(); }
+    catch (e) { toast("Gagal menyimpan. Periksa sinyal lalu coba lagi."); }
+    setSibuk(false);
+  };
+  return html`<${Sheet} open=${open} title="Tambah artikel" onClose=${onClose}>
+    <p class="small" style="margin:0 2px 12px">Tempel tautan artikel dari situs lembaga resmi, misalnya NU Online (nu.or.id) atau MUI (mui.or.id).</p>
+    <${Field} label="Tautan artikel" hint=${salahU ? "Situs ini belum ada di daftar lembaga resmi." : s ? "Sumber: " + SUMBER[s][0] : ""}><input class="in" type="url" inputmode="url" value=${u} onInput=${e => setU(e.target.value)} placeholder="https://www.nu.or.id/…" /></${Field}>
+    <${Field} label="Judul artikel"><input class="in" value=${j} maxlength="200" onInput=${e => setJ(e.target.value)} placeholder="Salin judul dari halaman artikel" /></${Field}>
+    <${Field} label="Kategori"><select class="in" value=${k} onChange=${e => setK(e.target.value)}>${KAT.filter(x => x[0]).map(([id, n]) => html`<option value=${id}>${n}</option>`)}</select></${Field}>
+    <${Btn} onClick=${kirim} disabled=${sibuk}>${sibuk ? "Menyimpan…" : "Tambahkan"}</${Btn}>
+  </${Sheet}>`;
+}
 const sedangMuat = () => !A.l && !A.siap;
 const tersimpan = () => bacaLokal(SIMPAN, []);
 const adaSimpan = i => tersimpan().some(x => x.i === i);
@@ -216,7 +276,7 @@ function SpandukKat({ k, l }) {
 }
 export function Artikel({ k: awal = "" }) {
   useApp();
-  const [k, setK] = useState(awal), [q, setQ] = useState(""), [n, setN] = useState(20), [kredit, setKredit] = useState(false);
+  const [k, setK] = useState(awal), [q, setQ] = useState(""), [n, setN] = useState(20), [kredit, setKredit] = useState(false), [tambah, setTambah] = useState(false);
   const kunci = q.trim().toLowerCase(), semua = daftarArtikel(), jml = hitungKat(semua), sumber = k === "simpan" ? tersimpan() : semua;
   const l = sumber.filter(a => (!k || k === "simpan" || a.k === k) && (!kunci || `${a.j} ${namaSumber(a)} ${NAMA_KAT[a.k] || ""}`.toLowerCase().includes(kunci)));
   const majalah = !k && !kunci, tampil = l.slice(0, n);
@@ -236,7 +296,7 @@ export function Artikel({ k: awal = "" }) {
         <div class="ar-list">${(kunci || k === "simpan" ? tampil : tampil.slice(1)).map(a => html`<${ArtikelItem} a=${a} key=${a.i} />`)}</div>
         ${l.length > tampil.length ? html`<${Pemuat} onLagi=${() => setN(x => x + 20)} />` : null}</div>`;
   };
-  return html`<${SubHeader} title="Artikel Islami" sub="Dari lembaga Islam resmi" />
+  return html`<${SubHeader} title="Artikel Islami" sub="Dari lembaga Islam resmi" right=${bolehTambahArtikel() ? html`<button type="button" class="sub-ib" aria-label="Tambah artikel" onClick=${() => setTambah(true)}><${Icon} n="plus" s=${22} /></button>` : null} />
     <div class="wrap ar-wrap">
       <${SearchBox} value=${q} onInput=${setQ} ph="Cari artikel" />
       <${Chips} v=${k} set=${v => { setK(v); setN(20); window.scrollTo(0, 0); }} simpan jml=${jml} />
@@ -247,6 +307,7 @@ export function Artikel({ k: awal = "" }) {
         <p class="small" style="margin:0 2px 10px">Foto ilustrasi sampul dari Wikimedia Commons dengan lisensi bebas. Ketuk untuk melihat sumbernya.</p>
         <ul class="ar-kredit-l">${Object.values(FOTO).flat().map(f => html`<li><a href=${f[3]} target="_blank" rel="noopener noreferrer"><img src=${"artikel/" + f[0] + ".webp"} alt="" loading="lazy" /><span><b>${f[1]}</b><small>${f[2]}</small></span></a></li>`)}</ul>
       </${Sheet}>
+      ${bolehTambahArtikel() ? html`<${TambahArtikel} open=${tambah} onClose=${() => setTambah(false)} />` : null}
     </div>`;
 }
 
@@ -258,7 +319,7 @@ async function bagikan(a) {
 }
 export function bukaSitus(a) { try { window.open(a.u, "_blank", "noopener,noreferrer"); } catch (e) { location.href = a.u; } }
 export function ArtikelBaca({ i }) {
-  useApp();
+  useApp(); const [hapus, setHapus] = useState(false);
   const a = cari(i);
   if (!a) return html`<${SubHeader} title="Artikel" /><div class="wrap">${sedangMuat() ? html`<div class="card"><${Kerangka} n=${3} /></div>` : html`<div class="card ar-kosong-k"><p>Artikel ini sudah tidak ada di daftar.</p><${Btn} onClick=${() => nav.go("artikel")}>Lihat artikel lain</${Btn}></div>`}</div>`;
   const simpan = adaSimpan(a.i), tk = terkait(a);
@@ -275,6 +336,8 @@ export function ArtikelBaca({ i }) {
         <button type="button" class=${simpan ? "on" : ""} onClick=${() => aturSimpan(a)}><${Icon} n=${simpan ? "bookmark2" : "bookmark"} s=${18} />${simpan ? "Tersimpan" : "Simpan"}</button>
         <button type="button" onClick=${() => bagikan(a)}><${Icon} n="share" s=${18} />Bagikan</button>
       </div>
+      ${a.m && bolehTambahArtikel() ? html`<button type="button" class="ar-hapus" onClick=${() => setHapus(true)}><${Icon} n="trash" s=${16} />Hapus dari daftar artikel</button>
+        <${Confirm} open=${hapus} title="Hapus artikel ini dari daftar?" text="Hanya tautannya yang dihapus dari aplikasi." yes="Hapus" danger onYes=${async () => { setHapus(false); try { await hapusManual(a.i); toast("Artikel dihapus"); nav.back(); } catch (e) { toast("Gagal menghapus"); } }} onNo=${() => setHapus(false)} />` : null}
       ${tk.length ? html`<${Card} title="Artikel terkait" cls="ar-card"><div class="ar-list">${tk.map(x => html`<${ArtikelItem} a=${x} key=${x.i} />`)}</div></${Card}>` : null}
     </div>`;
 }

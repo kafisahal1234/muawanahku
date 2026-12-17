@@ -4949,3 +4949,6 @@ html[data-tema=gelap] .ar-titik i.on{background:#6FD3A0}
 html[data-tema=gelap] .ar-baru{background:rgba(226,106,92,.18);color:#FF9A8B}
 html[data-tema=gelap] .ar-mini{background:var(--card)}
 @media (min-width:1024px){.ar-sorot-i{flex-basis:calc(50% - 5px)}.ar-mini{flex-basis:210px}.ar-sorot .ar-cv.lebar{aspect-ratio:auto;height:260px}}
+/* v8.4 Artikel: hapus tautan tambahan Admin */
+.ar-hapus{display:flex;align-items:center;gap:6px;margin:14px auto 4px;border:0;background:none;color:#B3261E;font:inherit;font-size:13px;font-weight:650;cursor:pointer}
+html[data-tema=gelap] .ar-hapus{color:#FF8A80}
