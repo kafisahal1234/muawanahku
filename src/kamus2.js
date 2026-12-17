@@ -7593,6 +7593,7 @@ export const KAMUS2 = {
   "Judul artikel": ["Article title", "عنوان المقال"],
   "Tambahkan": ["Add", "إضافة"],
   "Hapus dari daftar artikel": ["Remove from article list", "إزالة من قائمة المقالات"],
+  "Kecilkan & Lanjut": ["Compress & Continue", "ضغط ومتابعة"],
   "Jalur": ["Path", "المسار"],
 "Belajar": ["Learn", "تعلّم"],
 "Main": ["Play", "العب"],
