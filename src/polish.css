@@ -4767,3 +4767,5 @@ html[data-tema=gelap] .ar-it-t small b,html[data-tema=gelap] .ar-src,html[data-t
 html[data-tema=gelap] .ar-aksi button.on{border-color:#3C8F66}
 @media (min-width:1024px){.ar-utama .ar-cv.lebar{aspect-ratio:auto;height:300px}.ar-sec .ar-utama .ar-cv.lebar{height:240px}.ar-cv.besar{aspect-ratio:auto;height:320px}.ar-wrap .ar-list{display:grid;grid-template-columns:1fr 1fr;column-gap:22px}.ar-wrap .ar-list .ar-it:nth-last-child(2):nth-child(odd){border-bottom:0}.ar-baca{max-width:760px;margin:0 auto}}
 .ar-doa .ar-it:last-child{border-bottom:0}
+.ar-cv.foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.ar-cv.foto.lebar .ar-cv-src{background:rgba(0,0,0,.45)}

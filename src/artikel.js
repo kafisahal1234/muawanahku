@@ -94,18 +94,33 @@ function pola(jenis, W, H, T, ox, oy) {
   return d.join("");
 }
 const _cv = new Map();
-export function Sampul({ a, bentuk = "lebar", label = true }) {
-  const [c1, c2, ic, jp] = PAL[a.k] || PAL.hikmah, h = hash(a.i), kotak = bentuk === "kotak";
+// ilustrasi siluet tanpa wajah (kotak 60×60), krem + emas — dipakai bila situs tidak menyertakan foto
+const KR = "#F6E3A8", EM = "#E2B04A";
+const ILUS = {
+  ibadah: () => html`<g><path d="M30 6c-2.2 1-3 3.6-1.6 5.4A4.6 4.6 0 0 1 30 6z" fill=${EM} /><path d="M12 38c0-11 8-17 18-19 10 2 18 8 18 19z" fill=${KR} /><rect x="9" y="38" width="42" height="16" rx="1.5" fill=${KR} /><path d="M25 54V46a5 5 0 0 1 10 0v8z" fill=${EM} opacity=".85" /><rect x="2" y="22" width="5" height="32" rx="1.2" fill=${KR} /><path d="M1.5 22l3-6 3 6z" fill=${EM} /><rect x="53" y="22" width="5" height="32" rx="1.2" fill=${KR} /><path d="M52.5 22l3-6 3 6z" fill=${EM} /><rect x="0" y="54" width="60" height="2.5" rx="1" fill=${EM} /></g>`,
+  doa: () => html`<g><path d="M14 52l-2-22c-.3-3 3.6-4 4.6-1.2l1.4 5V16c0-2.6 3.8-2.6 3.8 0v13l.3-15c0-2.7 3.9-2.7 3.9 0l.1 15 .5-12c.1-2.5 3.7-2.4 3.7.1L30 52z" fill=${KR} /><path d="M46 52l2-22c.3-3-3.6-4-4.6-1.2l-1.4 5V16c0-2.6-3.8-2.6-3.8 0v13l-.3-15c0-2.7-3.9-2.7-3.9 0l-.1 15-.5-12c-.1-2.5-3.7-2.4-3.7.1L30 52z" fill=${KR} opacity=".92" /><rect x="12" y="50" width="36" height="7" rx="3" fill=${EM} /><circle cx="30" cy="9" r="2" fill=${EM} /><circle cx="22" cy="6" r="1.2" fill=${EM} opacity=".7" /><circle cx="38" cy="6" r="1.2" fill=${EM} opacity=".7" /></g>`,
+  quran: () => html`<g><path d="M30 24C24 19 14 18 6 20v22c8-2 18-1 24 4z" fill=${KR} /><path d="M30 24c6-5 16-6 24-4v22c-8-2-18-1-24 4z" fill=${KR} opacity=".9" /><path d="M30 24v22" stroke=${EM} stroke-width="1.4" /><path d="M10 26c5-1 10-.5 15 2M10 31c5-1 10-.5 15 2M10 36c5-1 10-.5 15 2M35 28c5-2.5 10-3 15-2M35 33c5-2.5 10-3 15-2M35 38c5-2.5 10-3 15-2" stroke=${EM} stroke-width=".9" stroke-linecap="round" opacity=".75" fill="none" /><path d="M12 46l36 12M48 46L12 58" stroke=${EM} stroke-width="3.2" stroke-linecap="round" /></g>`,
+  hikmah: () => html`<g><path d="M30 2v7" stroke=${EM} stroke-width="1.4" /><circle cx="30" cy="34" r="22" fill=${EM} opacity=".18" /><path d="M23 13h14l-3-4h-8z" fill=${EM} /><path d="M21 15h18l3 9v16l-4 6H22l-4-6V24z" fill=${KR} /><path d="M24 20h12l2 6v12l-3 4h-10l-3-4V26z" fill=${EM} opacity=".55" /><path d="M30 25c-3 4-3 8 0 11 3-3 3-7 0-11z" fill="#fff" opacity=".85" /><path d="M24 48h12l-2 5h-8z" fill=${EM} /></g>`,
+  khutbah: () => html`<g><path d="M14 22c0-8 6-13 12-14 6 1 12 6 12 14z" fill=${KR} /><path d="M26 4c-1.6.6-2.2 2.6-1.1 4A3.3 3.3 0 0 1 26 4z" fill=${EM} /><rect x="13" y="22" width="26" height="3" fill=${EM} /><rect x="15" y="25" width="3" height="31" fill=${KR} /><rect x="34" y="25" width="3" height="31" fill=${KR} /><path d="M18 56V40h4v-4h4v-4h4v-4h4v28z" fill=${KR} opacity=".9" /><path d="M40 56V36h12v20z" fill=${KR} opacity=".55" /><rect x="6" y="56" width="50" height="2.5" rx="1" fill=${EM} /></g>`,
+  keluarga: () => html`<g><path d="M30 6L6 24h48z" fill=${EM} opacity=".35" /><circle cx="17" cy="21" r="5.5" fill=${KR} /><path d="M8 56c0-14 3.5-23 9-23s9 9 9 23z" fill=${KR} /><circle cx="42" cy="19" r="6" fill=${KR} /><path d="M32 56c0-15 4-24 10-24s10 9 10 24z" fill=${KR} opacity=".92" /><circle cx="30" cy="35" r="4" fill=${EM} /><path d="M24 56c0-9 2.5-15 6-15s6 6 6 15z" fill=${EM} /></g>`,
+};
+const _gagal = new Set();
+export function Sampul({ a, bentuk = "lebar", label = true, atas = false }) {
+  const [c1, c2, , jp] = PAL[a.k] || PAL.hikmah, h = hash(a.i), kotak = bentuk === "kotak";
+  const [, ulang] = useState(0);
+  if (a.g && !_gagal.has(a.g)) return html`<span class=${"ar-cv foto " + bentuk} aria-hidden="true" style=${`background:${c1}`}>
+    <img src=${a.g} alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onError=${() => { _gagal.add(a.g); ulang(x => x + 1); }} />
+    ${label && !kotak ? html`<span class="ar-cv-src">${namaSumber(a)}</span>` : null}</span>`;
   const W = kotak ? 100 : 160, H = kotak ? 100 : 90, T = kotak ? 22 : 20;
-  const mx = kotak ? 50 : 112 + (h % 22), my = kotak ? 50 : 38 + ((h >> 5) % 16), R = kotak ? 21 : 30;
   const k = a.i + bentuk; let d = _cv.get(k); if (!d) { d = pola(jp, W, H, T, h % T, (h >> 8) % T); if (_cv.size > 400) _cv.clear(); _cv.set(k, d); }
+  const sk = kotak ? 1.18 : atas ? .88 : 1.12, ix = kotak ? 50 - 30 * sk : (atas ? 130 : 118 + (h % 10)) - 30 * sk, iy = kotak ? 52 - 30 * sk : (atas ? 29 : 40) - 30 * sk;
   return html`<span class=${"ar-cv " + bentuk} aria-hidden="true">
     <svg viewBox=${`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice"><rect width=${W} height=${H} fill=${c1} />
       <circle cx=${kotak ? -6 : 18} cy=${kotak ? 108 : 96} r=${kotak ? 58 : 70} fill=${c2} opacity=".55" />
-      <path d=${d} fill="none" stroke="#fff" stroke-opacity=".17" stroke-width=".75" />
-      <circle cx=${mx} cy=${my} r=${R + 7} fill=${c1} opacity=".55" /><circle cx=${mx} cy=${my} r=${R + 3} fill="none" stroke="#E9C46A" stroke-opacity=".75" stroke-width=".9" />
-      <circle cx=${mx} cy=${my} r=${R} fill=${c2} /><circle cx=${mx} cy=${my} r=${R - 4} fill="none" stroke="#E9C46A" stroke-opacity=".45" stroke-width=".5" stroke-dasharray="1.6 1.6" /></svg>
-    <span class="ar-cv-ic" style=${`left:${mx / W * 100}%;top:${my / H * 100}%`}><${Icon} n=${ic} s=${kotak ? 26 : 34} c="#F6E3A8" w=${1.7} /></span>
+      <path d=${d} fill="none" stroke="#fff" stroke-opacity=".14" stroke-width=".75" />
+      <circle cx=${ix + 30 * sk} cy=${iy + 30 * sk} r=${kotak ? 40 : atas ? 31 : 38} fill=${c2} opacity=".7" />
+      <circle cx=${ix + 30 * sk} cy=${iy + 30 * sk} r=${kotak ? 43 : atas ? 33.5 : 41} fill="none" stroke=${EM} stroke-opacity=".55" stroke-width=".7" />
+      <g transform=${`translate(${ix} ${iy}) scale(${sk})`}>${(ILUS[a.k] || ILUS.hikmah)()}</g></svg>
     ${label && !kotak ? html`<span class="ar-cv-src">${namaSumber(a)}</span>` : null}</span>`;
 }
 
@@ -117,7 +132,7 @@ export function ArtikelItem({ a, kecil }) {
     <span class="ar-it-t"><small><b>${namaSumber(a)}</b> · ${NAMA_KAT[a.k] || "Artikel"}</small><span class="ar-judul">${a.j}</span><time>${tgl(a.t)}</time></span></button>`;
 }
 function ArtikelUtama({ a }) {
-  return html`<button type="button" class="ar-utama" onClick=${() => buka(a)}><${Sampul} a=${a} />
+  return html`<button type="button" class="ar-utama" onClick=${() => buka(a)}><${Sampul} a=${a} atas />
     <span class="ar-utama-t"><small>${NAMA_KAT[a.k] || "Artikel"} · ${tgl(a.t)}</small><span>${a.j}</span></span></button>`;
 }
 function Chips({ v, set, simpan }) {
