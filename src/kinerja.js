@@ -144,7 +144,7 @@ function TabSaya({ ym }) {
   const r = nilai(g, ym);
   if (!r) return html`<${Empty} t="Belum ada hari yang dihitung pada bulan ini." icon="chart" />`;
   return html`<${Ringkas} r=${r} /><${Apresiasi} sid=${g.id} /><${DaftarPerilaku} r=${r} />
-    <${Card} cls="kj-acuan"><button type="button" class="kj-link" onClick=${() => nav.go("dokumen")}><${Icon} n="file" s=${20} /><span><b>Baca SOP & Budaya Kerja</b><small>Dokumen Pondok</small></span><${Icon} n="right" s=${18} /></button></${Card}>`;
+    <${Card} cls="kj-acuan"><button type="button" class="kj-link" onClick=${() => nav.go("dokumen")}><${Icon} n="file" s=${20} /><span><b>Baca SOP & Budaya Kerja</b><small>Info Pondok</small></span><${Icon} n="right" s=${18} /></button></${Card}>`;
 }
 
 function LembarApresiasi({ x, onClose }) {
