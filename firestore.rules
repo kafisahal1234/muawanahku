@@ -363,7 +363,11 @@ service cloud.firestore {
     // v7.5 Artikel Islami: judul & tautan artikel lembaga Islam resmi, disusun server (GitHub Actions) — dibaca siapa saja (juga tamu)
     match /mk_artikel/{id} {
       allow read: if true;
-      allow write: if false;
+      // v8.4 "manual" = tautan artikel yang ditambah Admin (NU Online, MUI, dll.); "daftar" hanya ditulis server
+      allow write: if id == 'manual' && admin()
+        && request.resource.data.keys().hasOnly(['item', 'ts'])
+        && request.resource.data.item is list && request.resource.data.item.size() <= 300
+        && request.resource.data.ts is number;
     }
     match /mk_raporPublikIndeks/{id} {
       allow read, write: if staf();

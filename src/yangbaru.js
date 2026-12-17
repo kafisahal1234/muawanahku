@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v8.4", tgl: "17 Desember 2026", penting: true,
+    staf: ["Artikel Islami bertambah sumber: NU Jawa Tengah, Pondok Sidogiri, MUI Jawa Timur, dan LPPOM MUI.", "Admin bisa menambah tautan artikel NU Online dan MUI sendiri (tombol + di layar Artikel Islami)."],
+    wali: ["Artikel Islami kini juga dari NU dan MUI."] },
   { v: "v8.3", tgl: "17 Desember 2026", penting: false,
     staf: ["Kartu \"Penyemangat hari ini\" di Beranda dihapus."], wali: ["Kartu \"Penyemangat hari ini\" di Beranda dihapus."] },
   { v: "v8.2", tgl: "17 Desember 2026", penting: true,

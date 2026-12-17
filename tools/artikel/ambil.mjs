@@ -21,6 +21,11 @@ export const SUMBER = [
   { id: "tbi", nama: "Tebuireng Online", feed: ["https://tebuireng.online/feed/"], situs: ["tebuireng.online"] },
   { id: "lirboyo", nama: "Lirboyo.net", feed: ["https://lirboyo.net/feed/", "https://lirboyo.net/feed"], beranda: "https://lirboyo.net/", situs: ["lirboyo.net"] },
   { id: "mui", nama: "MUI", feed: [], beranda: "https://mui.or.id/", situs: ["mui.or.id"] },
+  // v8.4 sumber NU & MUI tambahan yang membuka RSS (NU Online & MUI pusat belum membuka RSS — tautannya ditambah Admin di aplikasi)
+  { id: "nujateng", nama: "NU Jateng", feed: ["https://nujateng.com/feed/"], situs: ["nujateng.com"], ketat: 1 },
+  { id: "sidogiri", nama: "Sidogiri", feed: ["https://sidogiri.net/feed/"], situs: ["sidogiri.net"] },
+  { id: "muijatim", nama: "MUI Jatim", feed: ["https://muijatim.or.id/feed/"], situs: ["muijatim.or.id"], ketat: 1 },
+  { id: "halalmui", nama: "LPPOM MUI", feed: ["https://halalmui.org/feed/"], situs: ["halalmui.org"], ketat: 1 },
   { id: "dmi", nama: "Dewan Masjid Indonesia", feed: ["https://dmi.or.id/feed/"], situs: ["dmi.or.id"] },
 ];
 
@@ -49,8 +54,11 @@ const KAT_SITUS = [
 const BUANG = /resensi|ikrar|\btk\b|\bpaud\b|edisi ke|materi pengajian|politik|pilkada|pemilu|pilpres|pileg|partai|\bdpr\b|dprd|\bkpk\b|korupsi|polisi|polri|kapolri|tersangka|terdakwa|sidang|gugat|pengadilan|vonis|saham|rupiah|ekonomi|investasi|kripto|menag\b|wamenag|menteri|rakernas|rakor|rapat|lantik|pelantikan|muktamar|musywil|muswil|musda|musyawarah|konferwil|konfercab|harlah|pwnu|pcnu|pbnu|pwm\b|pdm\b|pcm\b|seleksi|cpns|pppk|beasiswa|lomba|juara|wisuda|peresmian|meresmikan|kunjungi|kunjungan|bantuan|anggaran|\bdana\b|tender|lowongan|pendaftaran|webinar|seminar|launching|peluncuran|kerja ?sama|mou\b|penghargaan|award|dies natalis|milad ke|resepsi|apel|upacara|sertifikasi|akreditasi|pemerintah|presiden|gubernur|bupati|wali ?kota|israel|palestina|gaza|perang|demo|unjuk rasa|banjir|gempa|longsor|kecelakaan|tewas|meninggal dunia|innalillahi|berita duka|video:|foto:|infografis|apresiasi|kemenko|salurkan|penyaluran|paket|sembako|lazismu|baznas (pusat|provinsi|kab)|kolaborasi|resmi buka|program studi|prodi|kampus|universitas|unismuh|zina|cerai|perceraian|kdrt|kekerasan|pelecehan|narkoba|judi|pinjol|hoaks|viral|duka|wafat|salat gaib|shalat gaib|takziah atas|wamen\b|\bmpr\b|\bdpd\b|momen |foto bersama|sesalkan|desak|siswa|\bsd\b|\bsmp\b|\bsma\b|\bsmk\b|sekolah|adventure|luncurkan|keuangan|jemput|tata suara|maklumat|himbauan|imbauan|edaran|anggota |silaturahmi ke|ke tebuireng|naskah khutbah jumat edisi/;
 
 const kecil = s => String(s || "").toLowerCase().replace(/[’‘`]/g, "'");
-export function kategori(judul, katSitus = []) {
-  const j = kecil(judul), ks = kecil(katSitus.join(" | "));
+// v8.4 sumber "ketat" (situs lembaga yang banyak memuat berita kegiatan): hanya dari judul + berita lembaga dibuang
+const LEMBAGA = /\bmui\b|\bnu\b|lppom|\blph\b|\blpeu\b|sekretaris|\bketum\b|ketua|audiensi|sarasehan|deklarasi|pelatihan|technical meeting|\bgelar\b|\bterima\b|pengurus|umkm|\bpku\b|sppg|auditor|riset|halal bihalal|peringatan|festival|pameran|expo|forum|workshop|bimtek|sosialisasi|halaqah ulama|bahtsul|tim |delegasi/;
+export function kategori(judul, katSitus = [], ketat = false) {
+  const j = kecil(judul), ks = ketat ? "" : kecil(katSitus.join(" | "));
+  if (ketat && LEMBAGA.test(j)) return null;
   // muamalah: istilah ekonomi wajar muncul di judul fiqih muamalah → jangan dibuang karena kata itu saja
   const jb = MUA.test(j) ? j.replace(/ekonomi|investasi|keuangan|\bdana\b|saham|kripto|rupiah/g, "") : j;
   if (BUANG.test(jb)) return null;
@@ -123,7 +131,7 @@ export async function kumpulkan(log = console.log) {
     for (const a of mentah) {
       if (!situsCocok(a.link, s)) continue;
       const i = idDari(a.link); if (lihat.has(i)) continue; lihat.add(i);
-      const k = kategori(a.judul, a.kat); if (!k) continue;
+      const k = kategori(a.judul, a.kat, !!s.ketat); if (!k) continue;
       hasil.push({ i, j: a.judul.replace(/^\s*\[[^\]]{2,20}\]\s*/, "").slice(0, 200), u: a.link.slice(0, 400), s: s.id, k, t: a.t || Date.now(), ...(a.gambar ? { g: a.gambar } : {}) }); r.lolos++; if (a.gambar) r.foto = (r.foto || 0) + 1;
     }
   }
