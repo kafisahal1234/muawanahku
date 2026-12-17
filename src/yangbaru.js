@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v8.0", tgl: "17 Desember 2026", penting: false,
+    staf: ["Kepala Beranda lebih pendek: kartu sholat dan menu naik ke atas. Geseran hadits di kepala dihapus (sudah ada di kartu Penyemangat & Hari ini)."],
+    wali: ["Kepala Beranda lebih pendek, kartu sholat naik ke atas."] },
   { v: "v7.9", tgl: "17 Desember 2026", penting: false,
     staf: ["Kuis Islami kini ada soal baru setiap 2 hari (Senin, Rabu, Jum'at). Skor tiap putaran dijumlah untuk papan juara pekanan."],
     wali: ["Kuis Islami kini ada soal baru setiap 2 hari (Senin, Rabu, Jum'at)."] },

@@ -23,11 +23,13 @@ export function statusSlide(s, T = L.today()) {
   if (s.akhir && T > s.akhir) return "berakhir";
   return "aktif";
 }
+// v8.0 (keputusan pengguna): geseran hadits bawaan tidak ditampilkan lagi, juga bila Admin dulu menyalinnya lewat "Mulai atur sendiri" (data tidak dihapus)
+const hadisBawaan = s => s.id === "bawaan2" || (s.tipe === "polos" && s.judul === SLIDE_BAWAAN[1].judul);
 export const slideDb = () => all("slide").slice().sort((a, b) => (a.urut || 0) - (b.urut || 0) || (a.ts || 0) - (b.ts || 0));
 export function slideTayang() {
   const db = slideDb();
-  if (!db.length) return SLIDE_BAWAAN;
-  const l = db.filter(s => statusSlide(s) === "aktif").slice(0, MAKS_SLIDE);
+  if (!db.length) return [SLIDE_BAWAAN[0]]; // v8.0: tanpa geseran hadits (sudah ada di Penyemangat & "Hari ini")
+  const l = db.filter(s => statusSlide(s) === "aktif" && !hadisBawaan(s)).slice(0, MAKS_SLIDE);
   return l.length ? l : [SLIDE_BAWAAN[0]]; // semua dimatikan/habis masa → tetap foto pondok (kepala tidak kosong)
 }
 const ukuranJudul = (t, arab) => { const n = String(t || "").length; return arab ? (n <= 60 ? 15.5 : 14) : n <= 45 ? 19 : n <= 85 ? 17 : 15.5; };
