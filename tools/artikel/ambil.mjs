@@ -58,6 +58,18 @@ const urai = s => String(s || "").replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1").r
   .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16))).replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(+d))
   .replace(/&([a-z]+);/gi, (m, n) => ENT[n.toLowerCase()] ?? m).replace(/\s+/g, " ").trim();
 const tag = (x, n) => { const m = x.match(new RegExp(`<${n}(?:\\s[^>]*)?>([\\s\\S]*?)</${n}>`, "i")); return m ? urai(m[1]) : ""; };
+// foto sampul yang DISERTAKAN situs di RSS-nya sendiri (media:content/thumbnail, enclosure, atau gambar pertama di isi feed)
+const BUKAN_FOTO = /logo|icon|avatar|gravatar|emoji|pixel|spacer|1x1|feedburner|share|button|badge/i;
+function gambarFeed(b) {
+  const x = b.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/&amp;/g, "&");
+  const calon = [
+    ...[...x.matchAll(/<media:(?:content|thumbnail)[^>]*\surl=["']([^"']+)["'][^>]*>/gi)].filter(m => !/medium=["'](?:video|audio)/i.test(m[0])).map(m => m[1]),
+    ...[...x.matchAll(/<enclosure[^>]*>/gi)].filter(m => /type=["']image/i.test(m[0])).map(m => (m[0].match(/url=["']([^"']+)["']/i) || [])[1]),
+    ...[...x.matchAll(/<img[^>]+src=["']([^"']+)["'][^>]*>/gi)].filter(m => !/width=["']?[1-9]["'\s>]/i.test(m[0])).map(m => m[1]),
+  ].filter(Boolean).map(u => u.trim().replace(/^http:\/\//, "https://"));
+  const g = calon.find(u => /^https:\/\//.test(u) && !BUKAN_FOTO.test(u.split("?")[0]) && u.length <= 500);
+  return g || "";
+}
 export function bacaFeed(xml) {
   const out = [], blok = xml.match(/<item[\s>][\s\S]*?<\/item>/gi) || xml.match(/<entry[\s>][\s\S]*?<\/entry>/gi) || [];
   for (const b of blok) {
@@ -67,7 +79,7 @@ export function bacaFeed(xml) {
     const tgl = tag(b, "pubDate") || tag(b, "dc:date") || tag(b, "published") || tag(b, "updated");
     const kat = [...b.matchAll(/<category(?:\s[^>]*term="([^"]+)")?[^>]*>?([\s\S]*?)(?:<\/category>|$)/gi)].map(m => urai(m[1] || m[2])).filter(Boolean).slice(0, 8);
     const t = Date.parse(tgl);
-    if (judul && /^https?:/.test(link)) out.push({ judul, link: link.trim(), t: isNaN(t) ? 0 : t, kat });
+    if (judul && /^https?:/.test(link)) out.push({ judul, link: link.trim(), t: isNaN(t) ? 0 : t, kat, gambar: gambarFeed(b) });
   }
   return out;
 }
@@ -105,7 +117,7 @@ export async function kumpulkan(log = console.log) {
       if (!situsCocok(a.link, s)) continue;
       const i = idDari(a.link); if (lihat.has(i)) continue; lihat.add(i);
       const k = kategori(a.judul, a.kat); if (!k) continue;
-      hasil.push({ i, j: a.judul.replace(/^\s*\[[^\]]{2,20}\]\s*/, "").slice(0, 200), u: a.link.slice(0, 400), s: s.id, k, t: a.t || Date.now() }); r.lolos++;
+      hasil.push({ i, j: a.judul.replace(/^\s*\[[^\]]{2,20}\]\s*/, "").slice(0, 200), u: a.link.slice(0, 400), s: s.id, k, t: a.t || Date.now(), ...(a.gambar ? { g: a.gambar } : {}) }); r.lolos++; if (a.gambar) r.foto = (r.foto || 0) + 1;
     }
   }
   return { hasil, ringkas };
@@ -113,15 +125,15 @@ export async function kumpulkan(log = console.log) {
 
 export function gabung(lama, baru, now = Date.now()) {
   const peta = new Map((lama || []).map(x => [x.i, x]));
-  for (const x of baru) { const l = peta.get(x.i); peta.set(x.i, l ? { ...x, t: l.t || x.t } : x); }
+  for (const x of baru) { const l = peta.get(x.i); peta.set(x.i, l ? { ...l, ...x, t: l.t || x.t, ...(x.g || l.g ? { g: x.g || l.g } : {}) } : x); }
   return [...peta.values()].filter(x => x.t > now - HARI * 864e5 && x.t < now + 864e5).sort((a, b) => b.t - a.t).slice(0, MAKS);
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const { hasil, ringkas } = await kumpulkan();
-  for (const [id, r] of Object.entries(ringkas)) console.log(`${id}: feed=${r.feed || "-"} mentah=${r.n} lolos=${r.lolos}${r.gagal.length ? " | gagal: " + r.gagal.slice(0, 4).join("; ") : ""}`);
+  for (const [id, r] of Object.entries(ringkas)) console.log(`${id}: feed=${r.feed || "-"} mentah=${r.n} lolos=${r.lolos} foto=${r.foto || 0}${r.gagal.length ? " | gagal: " + r.gagal.slice(0, 4).join("; ") : ""}`);
   const perKat = {}; hasil.forEach(x => (perKat[x.k] = (perKat[x.k] || 0) + 1)); console.log("per kategori:", JSON.stringify(perKat));
-  if (UJI) { hasil.sort((a, b) => b.t - a.t).slice(0, 40).forEach(x => console.log(`[${x.s}/${x.k}] ${new Date(x.t).toISOString().slice(0, 10)} ${x.j}`)); process.exit(0); }
+  if (UJI) { hasil.sort((a, b) => b.t - a.t).slice(0, 40).forEach(x => console.log(`[${x.s}/${x.k}] ${new Date(x.t).toISOString().slice(0, 10)} ${x.j}${x.g ? "\n    foto: " + x.g : ""}`)); process.exit(0); }
   if (!hasil.length) { console.log("Tidak ada artikel yang terambil — dokumen tidak diubah."); process.exit(0); }
   if (!process.env.GOOGLE_APPLICATION_CREDENTIALS) { console.log("Belum ada akses ke Firebase — dilewati."); process.exit(0); }
   const { initializeApp, applicationDefault } = await import("firebase-admin/app");
