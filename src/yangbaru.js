@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v6.99", tgl: "17 Desember 2026", penting: true,
+    staf: ["Kartu \"Penyemangat hari ini\" di Beranda: slogan pondok, ayat/hadits, dan budaya kerja, berganti tiap hari.", "Admin: atur isinya di Data Master → Slogan & Penyemangat."],
+    wali: ["Ada kartu \"Penyemangat hari ini\" di Beranda, berganti tiap hari."] },
   { v: "v6.98", tgl: "17 Desember 2026", penting: true,
     staf: ["Menu baru Kinerja: nilai bulanan dari 15 perilaku Budaya Kerja (Amanah, Kolaboratif, Bertumbuh).",
       "Sebagian besar terisi otomatis dari input harian yang sudah ada (ceklis musyrif, absen, jurnal, mutaba'ah, capaian santri). Tidak ada yang perlu dicentang.",

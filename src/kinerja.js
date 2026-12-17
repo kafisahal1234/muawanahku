@@ -10,6 +10,7 @@ import { me } from "./common.js";
 import { kinerjaStaf, tahfidzSantri, pasangNilaiKinerja } from "./evaluasi.js";
 import { rekapKhidmah } from "./s_khidmah.js";
 import * as KJ from "./kinerja_data.js";
+import { sloganHariIni } from "./slogan.js";
 
 const rata = a => { const v = a.filter(x => x != null && !isNaN(x)); return v.length ? Math.round(v.reduce((s, x) => s + x, 0) / v.length) : null; };
 const klip = (v, a = 0, b = 100) => (v == null ? null : Math.max(a, Math.min(b, v)));
@@ -154,7 +155,7 @@ function LembarApresiasi({ x, onClose }) {
   return html`<${Sheet} open=${true} title=${`Apresiasi untuk ${x.pendek || x.nama}`} onClose=${onClose}>
     <p class="kj-mut" style="margin:0 2px 8px">Pilih perilaku yang ingin diapresiasi.</p>
     <div class="kj-chips" data-tanpa-tarik>${KJ.PERILAKU.map(q => html`<button type="button" class=${p === q.id ? "on" : ""} aria-pressed=${p === q.id} onClick=${() => setP(q.id)}>${q.n}</button>`)}</div>
-    <label class="field"><span>Pesan (boleh kosong)</span><textarea rows="3" maxlength="200" placeholder="Menemani santri sakit ke klinik" value=${teks} onInput=${e => setTeks(e.target.value)}></textarea></label>
+    <label class="field"><span>Pesan (boleh kosong)</span><textarea class="in" rows="3" maxlength="200" placeholder="Menemani santri sakit ke klinik" value=${teks} onInput=${e => setTeks(e.target.value)}></textarea></label>
     <${Btn} onClick=${kirim} disabled=${sibuk}><${Icon} n="heart" s=${18} /> Kirim Jazakallah khairan</${Btn}></${Sheet}>`;
 }
 
@@ -219,8 +220,8 @@ export function Kinerja({ tab: tabAwal, fokus }) {
   const tabs = [dinilai && ["saya", "Saya"], nilaiTab && ["nilai", "Menilai"], ustadzTab && ["ustadz", "Ustadz"]].filter(Boolean);
   const [tab, setTab] = useState(tabs.some(t => t[0] === tabAwal) ? tabAwal : tabs[0][0]);
   const bl = bulanPilihan(), [ym, setYm] = useState(bl[0]);
-  const [ki] = useState(() => KALIMAT[Math.floor(Date.now() / 864e5) % KALIMAT.length]);
-  return html`<div class="scr kj"><${SubHeader} title="Kinerja" sub="Budaya kerja & tugas jabatan">
+  const [ki] = useState(() => { const x = sloganHariIni({ untuk: "staf", jenis: "budaya" }); return x ? x.t : KALIMAT[Math.floor(Date.now() / 864e5) % KALIMAT.length]; });
+  return html`<div class="kj"><${SubHeader} title="Kinerja" sub="Budaya kerja & tugas jabatan">
       ${tabs.length > 1 ? html`<div class="kj-tabs"><${Seg} items=${tabs} value=${tab} onChange=${setTab} /></div>` : null}</${SubHeader}>
     <div class="wrap">
       <div class="kj-bulan" data-tanpa-tarik>${bl.map(b => html`<button type="button" class=${b === ym ? "on" : ""} aria-pressed=${b === ym} onClick=${() => setYm(b)}>${namaBulan(b)}</button>`)}</div>

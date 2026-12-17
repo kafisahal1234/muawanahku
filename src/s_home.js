@@ -9,6 +9,7 @@ import { DATA } from "./data.js";
 import * as L from "./logic.js";
 import * as KH from "./s_khidmah.js";
 import { tugasKinerja } from "./kinerja.js";
+import { KartuPenyemangat, sloganHariIni } from "./slogan.js";
 import * as TSH from "./s_tahsin.js";
 import * as WA from "./s_wa.js";
 import * as WL from "./s_wali.js";
@@ -102,7 +103,7 @@ export function Login() {
     </div>
     <div class="l3-merek"><${Logo} s=${84} /><h1 class="sr-only">MuawanahQu</h1>
       <p class="l3-sapa" aria-hidden="true">${SAPA.map((t, i) => html`<span key=${i} style=${`--i:${i}`}>${t}</span>`)}</p>
-      <p class="l3-nama">Kampung Qur'an Al Muawanah</p></div>
+      <p class="l3-nama">Kampung Qur'an Al Muawanah</p>${(() => { const x = sloganHariIni({ untuk: "umum", jenis: ["pondok", "dalil"] }); return x && x.t.length <= 90 ? html`<p class="l3-slogan">${x.t}</p>` : null; })()}</div>
     <form class=${"l3-form" + (goyang ? (goyang % 2 ? " goyang1" : " goyang2") : "")} onSubmit=${e => { e.preventDefault(); masuk(); }} onFocusIn=${e => { if (e.target.tagName === "INPUT") setKetik(true); }} onFocusOut=${e => { if (!(e.relatedTarget && e.relatedTarget.tagName === "INPUT")) setKetik(false); }}>
       <label class="l3-isi"><${Icon} n="user" s=${19} /><input class="in" aria-label="Username atau NIS" autocomplete="username" autocapitalize="none" spellcheck="false" value=${u} placeholder="Username atau NIS" onInput=${e => { setU(e.target.value); setErr(""); }} />
         ${jenis === "nis" || jenis === "kode" ? html`<em class="l3-tanda" key=${jenis}>Wali santri</em>` : jenis === "staf" ? html`<em class="l3-tanda staf" key=${jenis}>Ustadz</em>` : null}</label>
@@ -379,6 +380,7 @@ export function Beranda() {
       const semua = [...ts, html`<${TileLainnya} badge=${badgeLain} />`], penuh = Math.floor(semua.length / 4) * 4, sisa = semua.slice(penuh);
       return html`<${Card} title="Menu" cls="home-menu"><div class="tiles">${semua.slice(0, penuh)}</div>
         ${sisa.length ? html`<div class=${"tiles tiles-sisa n" + sisa.length}>${sisa}</div>` : null}</${Card}>`; })()}
+    <${KartuPenyemangat} />
     <${KartuTugas} st=${st} />
     <${KartuLaporan} />
     <${InfoLibur} />
@@ -597,6 +599,7 @@ export function WaliBeranda() {
       <${KartuSholat} /></${HomeTop}>
     <div class="wrap wl-wrap">
       <div class="pintas" role="group" aria-label="Pintasan">${PINTAS_WALI().map(([ic, lb, w, go]) => html`<button type="button" class="pintas-b" onClick=${go}><span class="pintas-ic" style=${`background:${WARNA[w][2]}`}><${Ikon} n=${ic} warna=${w} s=${30} /></span><span>${lb}</span></button>`)}</div>
+      <${KartuPenyemangat} />
       <${InfoLibur} />
       <${RB.KartuRingkasWali} s=${s} />
       ${S.ready ? html`<${WL.AnandaHariIni} s=${s} />` : html`<div class="card"><${Kerangka} n=${3} /></div>`}
