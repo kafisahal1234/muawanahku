@@ -160,11 +160,11 @@ await cek("tanpa login tulis ringkasan rapor ditolak", assertFails(setDoc(doc(en
 await cek("tanpa login baca artikel", assertSucceeds(getDocs(collection(env.unauthenticatedContext().firestore(), "mk_artikel"))));
 await cek("staf tulis artikel ditolak", assertFails(setDoc(doc(st9, "mk_artikel/daftar"), { item: [], ts: 1 })));
 // v7.8 kuis pekanan
-const KZ = { pekan: "2026-12-14", skor: 4, ms: 61000, ts: 1 };
+const KZ = { pekan: "2026-12-14", putaran: "2026-12-14", skor: 4, ms: 61000, ts: 1 };
 await cek("staf simpan skor kuis sendiri", assertSucceeds(setDoc(doc(st9, "mk_kuis/2026-12-14__kaafi"), { ...KZ, oleh: "kaafi" })));
 await cek("staf ubah skor kuis ditolak", assertFails(setDoc(doc(st9, "mk_kuis/2026-12-14__kaafi"), { ...KZ, oleh: "kaafi", skor: 5 })));
 await cek("staf skor atas nama orang lain ditolak", assertFails(setDoc(doc(st9, "mk_kuis/2026-12-14__admin"), { ...KZ, oleh: "admin" })));
-await cek("skor kuis > 5 ditolak", assertFails(setDoc(doc(st9, "mk_kuis/2026-12-07__kaafi"), { ...KZ, pekan: "2026-12-07", oleh: "kaafi", skor: 9 })));
+await cek("skor kuis > 5 ditolak", assertFails(setDoc(doc(st9, "mk_kuis/2026-12-07__kaafi"), { ...KZ, pekan: "2026-12-07", putaran: "2026-12-07", oleh: "kaafi", skor: 9 })));
 await cek("wali simpan skor kuis sendiri", assertSucceeds(setDoc(doc(wl, "mk_kuis/2026-12-14__w_s001"), { ...KZ, oleh: "w_s001" })));
 await cek("wali baca papan juara", assertSucceeds(getDocs(query(collection(wl, "mk_kuis"), where("pekan", "in", ["2026-12-14", "2026-12-07"])))));
 await cek("tanpa login baca papan juara ditolak", assertFails(getDocs(collection(env.unauthenticatedContext().firestore(), "mk_kuis"))));
