@@ -26,7 +26,7 @@ export function sumberDari(u) {
 export const KAT = [["", "Terkini"], ["ibadah", "Ibadah"], ["doa", "Doa & Dzikir"], ["quran", "Al-Qur'an & Hadits"], ["muamalah", "Muamalah"], ["keluarga", "Keluarga"], ["hikmah", "Hikmah"], ["sirah", "Sirah & Sejarah"], ["khutbah", "Khutbah"]];
 // v8.2 keterangan singkat tiap kategori (untuk spanduk kategori)
 const KET_KAT = { ibadah: "Shalat, puasa, zakat, haji, dan tata cara ibadah", doa: "Doa, dzikir, wirid, dan shalawat", quran: "Tafsir, kandungan ayat, dan hadits", muamalah: "Jual beli, utang, riba, wakaf, waris, dan ekonomi syariah", keluarga: "Pernikahan, mendidik anak, dan rumah tangga", hikmah: "Akhlak, tasawuf, dan renungan", sirah: "Kisah Nabi, sahabat, ulama, dan sejarah Islam", khutbah: "Naskah khutbah dan kultum" };
-const NAMA_KAT = Object.fromEntries(KAT.filter(k => k[0]));
+export const NAMA_KAT = Object.fromEntries(KAT.filter(k => k[0]));
 const namaSumber = a => (SUMBER[a.s] || [a.s || "Sumber"])[0];
 const situs = a => { try { return new URL(a.u).hostname.replace(/^www\./, ""); } catch (e) { return (SUMBER[a.s] || [])[1] || ""; } };
 
@@ -128,7 +128,7 @@ export function terkaitTeks(teks, n = 2) {
 }
 
 // ---------- waktu ----------
-function tgl(t) {
+export function tgl(t) {
   try {
     const d = new Date(t), hari = s => new Date(s).toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" }), kini = Date.now();
     if (hari(t) === hari(kini)) { const j = Math.floor((kini - t) / 36e5); return j >= 1 ? `${j} jam lalu` : "Baru saja"; }
@@ -202,7 +202,7 @@ export function Sampul({ a, bentuk = "lebar", label = true, atas = false }) {
 // ---------- komponen daftar (v8.2 gaya majalah: sorotan geser, rak per kategori, spanduk kategori) ----------
 const buka = a => nav.go("artikelBaca", { i: a.i });
 const IKON_KAT = { ibadah: "moon", doa: "doa", quran: "quran", muamalah: "briefcase", keluarga: "users", hikmah: "sparkle", sirah: "clock", khutbah: "megaphone" };
-const warnaKat = k => (PAL[k] || PAL.hikmah)[1];
+export const warnaKat = k => (PAL[k] || PAL.hikmah)[1];
 const isBaru = a => a.t > Date.now() - 864e5;
 const Baru = ({ a }) => isBaru(a) ? html`<span class="ar-baru">Baru</span>` : null;
 export function ArtikelItem({ a, kecil }) {
@@ -244,7 +244,7 @@ function Chips({ v, set, simpan, jml = {} }) {
   const l = (simpan ? [...KAT, ["simpan", "Tersimpan"]] : KAT).filter(([id]) => !id || id === "simpan" || jml[id] || id === v);
   return html`<div class="ar-chips" role="tablist">${l.map(([id, t]) => html`<button type="button" role="tab" aria-selected=${v === id} class=${v === id ? "on" : ""} onClick=${() => set(id)}>${id && id !== "simpan" ? html`<i class="ar-dot" style=${`background:${warnaKat(id)}`}></i>` : null}${t}</button>`)}</div>`;
 }
-function Pemuat({ onLagi }) {
+export function Pemuat({ onLagi }) {
   const r = useRef(null);
   useEffect(() => { const el = r.current; if (!el || typeof IntersectionObserver === "undefined") return; const io = new IntersectionObserver(e => e[0].isIntersecting && onLagi(), { rootMargin: "300px" }); io.observe(el); return () => io.disconnect(); }, [onLagi]);
   return html`<div ref=${r} class="ar-pemuat" aria-hidden="true"></div>`;

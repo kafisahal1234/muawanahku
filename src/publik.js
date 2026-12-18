@@ -22,6 +22,7 @@ import { dengarTerbaru, bacaDoc, tulisDoc, hapusDoc, diStorage } from "./cloud.j
 import { VERSI } from "./s_system.js";
 import { KartuPasang } from "./pasang.js";
 import { ArtikelBeranda } from "./artikel.js";
+import { VideoBeranda } from "./video.js";
 import { KartuHariIni } from "./hariini.js";
 import { KartuKuis } from "./kuis.js";
 import { aturDaftarTab } from "./geser_tab.js";
@@ -176,6 +177,7 @@ export function TamuBeranda() {
       <section class="tm-sec" aria-label="Kabar terbaru"><header class="tm-sec-h"><h2>Kabar terbaru</h2>${l.length ? html`<button type="button" class="link" onClick=${() => nav.setTab("kabarTab")}>Lihat semua</button>` : null}</header>
         ${!siapTamu() ? html`<${Kerangka} n=${1} jenis="post" />` : l.length ? html`<div class="ig-feed">${l.map(x => html`<${PostTamu} key=${x.id} x=${x} ...${lb} />`)}</div>`
           : html`<div class="kb-kosong-sec"><${Icon} n="kabar" s=${22} /><span><b>Belum ada kabar</b><small>Kabar pondok tampil di sini.</small></span></div>`}</section>
+      <${VideoBeranda} />
       <${ArtikelBeranda} />
     </div>${lb.lembar}`;
 }
@@ -210,5 +212,5 @@ export function TamuNav() {
 }
 export const TAMU_TABS = { home: TamuBeranda, kabarTab: KabarTamuTab, info: InfoPondok };
 // layar yang boleh dibuka tamu (selain itu kembali ke Beranda tamu)
-export const LAYAR_TAMU = new Set(["quran", "quranHalaman", "quranAyat", "quranSimpan", "quranCari", "quranAtur", "quranUnduh", "quranTajwid", "dzikir", "dzikirKoleksi", "dzikirBaca", "tasbih", "sholat", "privasi", "tentang", "artikel", "artikelBaca", "kuis"
+export const LAYAR_TAMU = new Set(["quran", "quranHalaman", "quranAyat", "quranSimpan", "quranCari", "quranAtur", "quranUnduh", "quranTajwid", "dzikir", "dzikirKoleksi", "dzikirBaca", "tasbih", "sholat", "privasi", "tentang", "artikel", "artikelBaca", "video", "videoTonton", "kuis"
 ]);

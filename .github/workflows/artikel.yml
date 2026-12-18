@@ -44,3 +44,7 @@ jobs:
         env:
           TZ: Asia/Jakarta
         run: node tools/artikel/ambil.mjs ${{ github.event.inputs.uji == '1' && '--uji' || '' }}
+      - name: Ambil video
+        env:
+          TZ: Asia/Jakarta
+        run: node tools/artikel/video.mjs ${{ github.event.inputs.uji == '1' && '--uji' || '' }}
