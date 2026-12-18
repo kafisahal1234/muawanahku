@@ -1,5 +1,7 @@
 name: coba video
-on: workflow_dispatch
+on:
+  push:
+    branches: [coba-video]
 jobs:
   c:
     runs-on: ubuntu-latest
