@@ -10,8 +10,7 @@ jobs:
           mkdir -p w && cd w
           curl -sL -m 300 -o q.zip "https://archive.org/download/quran-kemenag-in-ms-word-64-2.0/QuranKemenagInMsWord_v2.zip"
           unzip -q q.zip -d z; innoextract -s -d x z/QuranKemenagInMsWord-64-2.0.exe
-          cd x
-          sha256sum app/data/*.ayt app/kemenag.lajnah
-          echo "FONTB64"; base64 -w0 fonts/times__0.TTF; echo; echo "FONTEND"
-          cd ..
-          curl -sL -m 60 -A "Mozilla/5.0" "https://lajnah.kemenag.go.id/unduhan/category/1-qkiw" -o lj.html; ls -la lj.html; grep -oE 'href="[^"]*"' lj.html | grep -iE 'download|qkiw|word' | sort -u | head -30
+          cd x/app/data
+          tar cJf /tmp/db.txz tahlili.ayt ringkas_kemenag.ayt Indonesia2019.ayt Indonesia.ayt
+          ls -la /tmp/db.txz; sha256sum /tmp/db.txz
+          echo "DBB64"; base64 -w0 /tmp/db.txz; echo; echo "DBEND"
