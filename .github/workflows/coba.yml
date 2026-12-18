@@ -8,6 +8,4 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
       - run: |
-          curl -sL "https://www.youtube.com/feeds/videos.xml?channel_id=UCW41LEcQLbnPVs5YHXyOc2w" | grep -o '<name>[^<]*' | head -1
-          curl -sL "https://www.youtube.com/feeds/videos.xml?channel_id=UC50vyjmknAf3nMvOr37gm1Q" | grep -o '<name>[^<]*\|<title>[^<]*' | head -16
           node tools/artikel/video.mjs --uji
