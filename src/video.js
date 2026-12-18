@@ -9,7 +9,7 @@ import { segarkanTampilan, toast } from "./store.js";
 import { dengarDoc, fbSiap, tulisDoc } from "./cloud.js";
 import { KAT, NAMA_KAT, warnaKat, tgl, Pemuat, bolehTambahArtikel } from "./artikel.js";
 
-export const SUMBER_V = { nu: "NU Online", smtv: "Suara Muhammadiyah TV", tbi: "Tebuireng", lirboyo: "Pondok Lirboyo", sidogiri: "Sidogiri TV", admin: "Pilihan pondok" };
+export const SUMBER_V = { nu: "NU Online", smtv: "Suara Muhammadiyah TV", tbi: "Tebuireng", lirboyo: "Pondok Lirboyo", sidogiri: "Sidogiri TV", uah: "Ustadz Adi Hidayat", uas: "Ustadz Abdul Somad", gusbaha: "Gus Baha · Santri Gayeng", khalid: "Ustadz Khalid Basalamah", admin: "Pilihan pondok" };
 const namaSumber = v => v.sn || SUMBER_V[v.s] || "YouTube";
 const sampul = i => `https://i.ytimg.com/vi/${i}/mqdefault.jpg`;
 
@@ -57,6 +57,12 @@ function KartuV({ v, lebar }) {
     <span class="vd-img"><img src=${sampul(v.i)} alt="" loading="lazy" referrerpolicy="no-referrer" onError=${e => { e.currentTarget.style.visibility = "hidden"; }} /><i class="vd-play"><${Icon} n="play" s=${18} w=${2.6} /></i></span>
     <span class="vd-t"><small><i class="ar-dot" style=${`background:${warnaKat(v.k)}`}></i>${NAMA_KAT[v.k] || "Kajian"}</small><b>${v.j}</b><time>${namaSumber(v)} · ${tgl(v.t)}</time></span></button>`;
 }
+// Beranda: 10 terbaru tapi maks. 2 per channel dulu, agar satu channel yang rajin unggah tidak memenuhi rak
+function campur(l, n = 10, per = 2) {
+  const hit = {}, a = [], sisa = [];
+  for (const v of l) ((hit[v.s] = (hit[v.s] || 0) + 1) <= per ? a : sisa).push(v);
+  return a.concat(sisa).slice(0, n);
+}
 export function VideoBeranda() {
   useApp();
   const l = daftarVideo();
@@ -64,7 +70,7 @@ export function VideoBeranda() {
   if (!l.length) return null;
   return html`<section class="card vd-sec" aria-label="Video Islami">
     <div class="ar-sec-h"><h3>Video Islami</h3><button type="button" class="link" onClick=${() => nav.go("video")}>Lihat semua</button></div>
-    <div class="vd-rak">${l.slice(0, 10).map(v => html`<${KartuV} v=${v} key=${v.i} />`)}</div>
+    <div class="vd-rak">${campur(l).map(v => html`<${KartuV} v=${v} key=${v.i} />`)}</div>
   </section>`;
 }
 

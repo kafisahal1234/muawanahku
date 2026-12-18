@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v8.7", tgl: "18 Desember 2026", penting: false,
+    staf: ["Video Islami kini juga dari channel Ustadz Adi Hidayat, Ustadz Abdul Somad, Gus Baha, dan Ustadz Khalid Basalamah."],
+    wali: ["Video Islami kini juga dari channel Ustadz Adi Hidayat, Ustadz Abdul Somad, Gus Baha, dan Ustadz Khalid Basalamah."] },
   { v: "v8.6", tgl: "18 Desember 2026", penting: true,
     staf: ["Video Islami di Beranda: video terbaru dari NU Online, Suara Muhammadiyah TV, Tebuireng, Lirboyo, dan Sidogiri, diputar langsung di aplikasi.", "Admin bisa menambah atau menyembunyikan video (tombol + di layar Video Islami)."],
     wali: ["Ada Video Islami di Beranda: kajian, doa, dan kisah dari lembaga Islam terpercaya."] },
