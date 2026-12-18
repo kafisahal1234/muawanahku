@@ -10,6 +10,7 @@ import { SURAH } from "./quran_meta.js";
 import { paket, muatPaket } from "./paket.js";
 import { pasangHuruf } from "./quran.js";
 import { daftarArtikel, Sampul, SUMBER } from "./artikel.js";
+import { daftarVideo, namaSumber as sumberVideo } from "./video.js";
 
 // ---------- pilihan harian (deterministik: sama di semua HP) ----------
 export const hariKe = (t = L.today()) => { const [y, m, d] = t.split("-").map(Number); return Math.floor(Date.UTC(y, m - 1, d) / 864e5); };
@@ -34,11 +35,17 @@ export function artikelHariIni() {
   return l.reduce((b, a) => (hashStr(a.i + ":" + h) > hashStr(b.i + ":" + h) ? a : b), l[0]);
 }
 
+// v8.8 video pilihan hari ini: dari 40 terbaru Video Islami, cara pilih sama dengan artikel
+export function videoHariIni() {
+  const l = daftarVideo().slice(0, 40); if (!l.length) return null; const h = hariKe();
+  return l.reduce((b, v) => (hashStr(v.i + ":v" + h) > hashStr(b.i + ":v" + h) ? v : b), l[0]);
+}
+
 async function bagikanTeks(judul, teks) {
   try { if (navigator.share) { await navigator.share({ title: judul, text: teks }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
   try { await navigator.clipboard.writeText(teks); toast("Teks disalin"); } catch (e) { toast("Belum bisa dibagikan dari HP ini.", "err"); }
 }
-const TAB = [["ayat", "Ayat"], ["doa", "Doa"], ["artikel", "Artikel"]];
+const TAB = [["ayat", "Ayat"], ["doa", "Doa"], ["video", "Video"], ["artikel", "Artikel"]];
 const tglPendek = () => { const d = L.parseYmd(L.today()); return L.hariIni() + ", " + d.getDate() + " " + L.BULAN[d.getMonth()]; };
 
 function IsiAyat({ x }) {
@@ -64,7 +71,14 @@ function IsiArtikel({ a }) {
   if (!a) return html`<div class="hi-isi"><p class="hi-kosong">Artikel pilihan belum bisa dimuat. Periksa internet lalu buka lagi.</p></div>`;
   return html`<div class="hi-isi"><button type="button" class="hi-art" onClick=${() => nav.go("artikelBaca", { i: a.i })}>
     <${Sampul} a=${a} bentuk="lebar" label=${false} />
-    <span class="hi-art-t"><small>${(SUMBER[a.s] || a.s || "")}</small><b>${a.j}</b><span class="hi-art-l">Baca artikel<${Icon} n="right" s=${15} /></span></span></button></div>`;
+    <span class="hi-art-t"><small>${(SUMBER[a.s] || [a.s || ""])[0]}</small><b>${a.j}</b><span class="hi-art-l">Baca artikel<${Icon} n="right" s=${15} /></span></span></button></div>`;
+}
+
+function IsiVideo({ v }) {
+  if (!v) return html`<div class="hi-isi"><p class="hi-kosong">Video pilihan belum bisa dimuat. Periksa internet lalu buka lagi.</p></div>`;
+  return html`<div class="hi-isi"><button type="button" class="hi-art hi-vd" onClick=${() => nav.go("videoTonton", { i: v.i })}>
+    <span class="vd-img hi-vd-img"><img src=${`https://i.ytimg.com/vi/${v.i}/hqdefault.jpg`} alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onError=${e => { e.currentTarget.style.visibility = "hidden"; }} /><i class="vd-play hi-vd-play"><${Icon} n="play" s=${22} w=${2.6} /></i></span>
+    <span class="hi-art-t"><small>${sumberVideo(v)}</small><b>${v.j}</b><span class="hi-art-l">Tonton video<${Icon} n="right" s=${15} /></span></span></button></div>`;
 }
 
 export function KartuHariIni() {
@@ -73,7 +87,7 @@ export function KartuHariIni() {
   return html`<section class="hi" aria-label="Hari ini">
     <div class="hi-h"><h3>Hari ini</h3><span>${tglPendek()}</span></div>
     <div class="hi-tab" role="tablist">${TAB.map(([k, t]) => html`<button type="button" role="tab" aria-selected=${tab === k} class=${tab === k ? "on" : ""} onClick=${() => setTab(k)}>${t}</button>`)}</div>
-    ${tab === "artikel" ? html`<${IsiArtikel} a=${a} />`
+    ${tab === "artikel" ? html`<${IsiArtikel} a=${a} />` : tab === "video" ? html`<${IsiVideo} v=${videoHariIni()} />`
       : !H ? (err ? html`<div class="hi-isi"><p class="hi-kosong">${err}</p></div>` : html`<div class="hi-isi"><${Kerangka} n=${3} /></div>`)
       : tab === "ayat" ? html`<${IsiAyat} x=${ayatHariIni(H)} />` : html`<${IsiDoa} x=${doaHariIni(H)} />`}
   </section>`;

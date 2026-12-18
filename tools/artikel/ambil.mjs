@@ -38,7 +38,9 @@ const KAT = [
   // v8.2 muamalah (jual beli, riba, utang, akad, wakaf, waris, ekonomi syariah) & sirah/sejarah — sebelum ibadah/hikmah agar tidak tertelan
   ["muamalah", MUA],
   ["sirah", /\bsirah\b|sirah nabawiyah|kisah nabi|kisah (para )?sahabat|kisah rasul|sejarah (islam|nabi|rasul|masjid|peradaban)|peradaban islam|perang (badar|uhud|khandaq|tabuk)|fathu makkah|hijrah nabi|khulafa|khalifah (abu bakar|umar|utsman|ali)|abu bakar|umar bin khattab|utsman bin affan|ali bin abi thalib|walisongo|wali songo|biografi|riwayat hidup|tokoh islam|ulama nusantara|teladan (rasul|nabi)|maulid/],
-  ["ibadah", /shalat|salat|sholat|puasa|zakat|sedekah|infa[qk]|\bhaji\b|umrah|umroh|wudhu|wudu|tayamum|mandi (wajib|junub|besar)|kurban|qurban|aqiqah|jum'?at|fiq[ih]h?|fikih|ibadah|ramad[h]?an|rajab|sya'?ban|muharram|tarawih|witir|tahajud|dhuha|i'?tikaf|takbir|idul (fitri|adha)|lailatul|nisab|mustahik|kafarat|fidyah|najis|thaharah|haid|nifas|jenazah|ziarah|kubur|qadha|tata cara/],
+  // v8.8 fiqih: hukum & tanya jawab masalah agama (sebelum ibadah — "hukum puasa ..." masuk Fiqih)
+  ["fiqih", /fiq[ih]h?|fikih|\bfiqh\b|\bhukum (?!pidana|perdata|positif|negara|adat)|fatwa|bahtsul masail|bolehkah|apakah boleh|bagaimana hukum|apa hukum|sujud sahwi|lupa (jumlah )?raka'?at|halal atau haram|\bmakruh\b|\bmubah\b|mazhab|madzhab|syafi'?i|hanafi|maliki|hanbali|khilafiyah|\bqunut\b|membatalkan|batalkah|\bnajis\b|thaharah|\bhaid\b|\bnifas\b|\bqadha\b|fidyah|kafarat|\bsah(kah)?\b(?! (dilantik|ditetapkan))|tidak sah|rukun|syarat sah|ushul fiqh|qawaid/],
+  ["ibadah", /shalat|salat|sholat|puasa|zakat|sedekah|infa[qk]|\bhaji\b|umrah|umroh|wudhu|wudu|tayamum|mandi (wajib|junub|besar)|kurban|qurban|aqiqah|jum'?at|ibadah|ramad[h]?an|rajab|sya'?ban|muharram|tarawih|witir|tahajud|dhuha|i'?tikaf|takbir|idul (fitri|adha)|lailatul|nisab|mustahik|kafarat|fidyah|najis|thaharah|haid|nifas|jenazah|ziarah|kubur|qadha|tata cara/],
   ["keluarga", /keluarga|\banak\b|orang ?tua|\bibu\b|\bayah\b|istri|suami|nikah|pernikahan|parenting|remaja|rumah tangga|sakinah/],
   ["hikmah", /hikmah|akhlak|adab\b|tasawuf|taubat|tobat|sabar|syukur|ikhlas|tawakal|qana'?ah|zuhud|wara'|ulama|kisah|sirah|\bnabi\b|rasulullah|sahabat|muhasabah|tazkiyah|renungan|kajian|\biman\b|takwa|taqwa|hati\b|dosa|pahala|surga|neraka|kematian|akhirat|rezeki|berkah|keutamaan|ilmu|amal\b|silaturahmi|husnuzan|ghibah|riya|sombong|tafakur/],
 ];
@@ -46,7 +48,7 @@ const KAT = [
 const KAT_SITUS = [
   ["muamalah", /muamalah|ekonomi (syariah|islam)|wakaf|waris|keuangan syariah|bisnis syariah/], ["sirah", /sirah|sejarah|tarikh|biografi|tokoh|ulama/],
   ["khutbah", /khutbah/], ["doa", /\bdoa\b|dzikir|wirid/], ["quran", /tafsir|al-?qur|hadits|hadis|ilmu quran/],
-  ["ibadah", /ubudiyah|syariah|fiqih|fikih|fiqh|bahtsul masail|tuntunan|ibadah|zakat|haji|ramadhan/],
+  ["fiqih", /fiqih|fikih|fiqh|bahtsul masail|fatwa|tanya jawab/], ["ibadah", /ubudiyah|syariah|tuntunan|ibadah|zakat|haji|ramadhan/],
   ["keluarga", /keluarga|parenting|perempuan|muslimah|anak/],
   ["hikmah", /hikmah|tasawuf|akhlak|kisah|sirah|khazanah|renungan|kajian|tausiyah|tausiah|risalah|opini keislaman|ikhtibar/],
 ];

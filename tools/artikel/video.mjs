@@ -22,6 +22,10 @@ export const CHANNEL = [
   // Gus Baha tidak punya channel resmi; Santri Gayeng = channel pengajian Gus Baha yang paling dikenal (banyak dikaji di skripsi/jurnal)
   { id: "gusbaha", nama: "Gus Baha · Santri Gayeng", ch: "UCC4sCt8HDg21XDidSgxnrUQ", bebas: 1, ekor: /gus baha|santri gayeng/i,
     tolak: /^(gus|kh\.?|kyai|kiai|habib|ustadz?)\s+(?!baha)[\w'.]+\s*:/i }, // pengajian kiai lain di channel itu tidak diambil
+  // v8.8 (permintaan pengguna): Prof. Quraish Shihab (channel resmi) & Buya Yahya (Al-Bahjah TV, channel resmi pondoknya)
+  { id: "qs", nama: "Quraish Shihab", ch: "UCW41LEcQLbnPVs5YHXyOc2w", bebas: 1, ekor: /quraish shihab|\bmqs\b/i },
+  { id: "buya", nama: "Buya Yahya · Al-Bahjah TV", ch: "UC50vyjmknAf3nMvOr37gm1Q", bebas: 1, live: 1, ekor: /buya yahya|al-?bahjah/i,
+    tolak: /\[info|daftar sekarang|pendaftaran|institut|\bdr\.|sp\.\s?pd|malaria|kesehatan|panen/i }, // berita lembaga & konsultasi kesehatan tidak diambil
   { id: "khalid", nama: "Ustadz Khalid Basalamah", ch: "UCJHC3VbFsp7kJ2NxPGltwiw", bebas: 1, live: 1, ekor: /khalid basalamah/i },
 ];
 const UA = { "user-agent": "Mozilla/5.0 (compatible; MuawanahQu/1.0; +https://muawanahku.santripay.com)" };
@@ -34,9 +38,9 @@ const LIVE = /^\s*(\[\s*live\s*\]|live\s*[|:\-])\s*/i;
 const SINGKAT = new Set(["SWT", "SAW", "QS", "NU", "UAS", "UAH", "MUI", "TPQ", "KH", "HR", "II", "III"]);
 function rapiJudul(j, c) {
   if (c.ekor) {
-    const b = j.split(/\s+(?:\|+|[–—-])\s+/);
-    while (b.length > 1 && c.ekor.test(b[b.length - 1])) b.pop();
-    j = b.join(" | ");
+    // potongan judul yang hanya nama ustadz/channel atau tanggal (mis. "| Buya Yahya | 5 Rajab 1448 H / 14 Desember 2026 M") dibuang
+    const b = j.split(/\s+(?:\|+|[–—-])\s+/), sisa = b.filter((x, n) => n === 0 || !(c.ekor.test(x) && x.length < 40) && !/\b1[34]\d\d\s?H\b|\b20\d\d\s?M\b/.test(x));
+    j = sisa.join(" | ");
   }
   j = j.replace(/[!?]{2,}/g, m => m[0]).replace(/\s+/g, " ").trim();
   const huruf = j.replace(/[^A-Za-z]/g, "");
@@ -76,7 +80,8 @@ export async function kumpulkan(log = console.log) {
   return hasil;
 }
 export function gabung(lama, baru, now = Date.now()) {
-  const peta = new Map((lama || []).map(x => [x.i, x]));
+  // v8.8 video lama yang judulnya soal hukum/fiqih dipindah ke kategori Fiqih
+  const peta = new Map((lama || []).map(x => [x.i, x.s !== "admin" && x.k !== "fiqih" && kategori(x.j) === "fiqih" ? { ...x, k: "fiqih" } : x]));
   for (const x of baru) peta.set(x.i, { ...(peta.get(x.i) || {}), ...x, t: (peta.get(x.i) || {}).t || x.t });
   // judul sama dari channel yang sama (mis. murottal mingguan diunggah ulang) → cukup yang terbaru
   const sudah = new Set();
