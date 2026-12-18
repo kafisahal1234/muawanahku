@@ -31,6 +31,7 @@ export const SUMBER = [
 
 // ---- kategori (urutan = prioritas) ----
 const MUA = /muamalah|mu'amalah|jual ?beli|\briba\b|bunga bank|\butang\b|hutang|piutang|\bakad\b|gadai|\bsewa\b|wakaf|\bwaris\b|warisan|faraid|faraidh|hibah|wasiat|ekonomi (syariah|islam)|bisnis (syariah|islam|halal)|keuangan syariah|bank syariah|asuransi syariah|\bdagang|berdagang|pedagang|perdagangan|riba|kredit|arisan|pinjam|harta|nafkah|upah|gaji|transaksi|halal haram|produk halal|label halal|sertifikat halal|e-?commerce/;
+export const PES = /\bsantri|pesantren|\bpondok\b|ponpes|\bmondok\b|pengasuh|\bguru\b|\bmurid\b|menuntut ilmu|thalabul|talabul|madrasah|mengajar|pendidikan|wali santri|\basrama\b|\bsekolah|ma'?had|tahfi[dz]h?z?|hafalan|hafidz|hafiz|penghafal|\bkitab kuning|ngaji|mengaji|ta'?lim|dunia pendidikan|anak didik|tarbiyah/;
 const KAT = [
   ["khutbah", /khutbah|khotbah|kultum|materi ceramah/],
   ["doa", /\bdoa\b|\bdo'a\b|dzikir|zikir|wirid|istighfar|shalawat|sholawat|selawat|ratib|hizib|amalan\b/],
@@ -40,6 +41,8 @@ const KAT = [
   ["sirah", /\bsirah\b|sirah nabawiyah|kisah nabi|kisah (para )?sahabat|kisah rasul|sejarah (islam|nabi|rasul|masjid|peradaban)|peradaban islam|perang (badar|uhud|khandaq|tabuk)|fathu makkah|hijrah nabi|khulafa|khalifah (abu bakar|umar|utsman|ali)|abu bakar|umar bin khattab|utsman bin affan|ali bin abi thalib|walisongo|wali songo|biografi|riwayat hidup|tokoh islam|ulama nusantara|teladan (rasul|nabi)|maulid/],
   // v8.8 fiqih: hukum & tanya jawab masalah agama (sebelum ibadah — "hukum puasa ..." masuk Fiqih)
   ["fiqih", /fiq[ih]h?|fikih|\bfiqh\b|\bhukum (?!pidana|perdata|positif|negara|adat)|fatwa|bahtsul masail|bolehkah|apakah boleh|bagaimana hukum|apa hukum|sujud sahwi|lupa (jumlah )?raka'?at|halal atau haram|\bmakruh\b|\bmubah\b|mazhab|madzhab|syafi'?i|hanafi|maliki|hanbali|khilafiyah|\bqunut\b|membatalkan|batalkah|\bnajis\b|thaharah|\bhaid\b|\bnifas\b|\bqadha\b|fidyah|kafarat|\bsah(kah)?\b(?! (dilantik|ditetapkan))|tidak sah|rukun|syarat sah|ushul fiqh|qawaid/],
+  // v8.20 pesantren & pendidikan: santri, pondok, guru/murid, menuntut ilmu (nama "Ustadz/Gus/Kiai" sengaja tidak dipakai — itu nama penceramah)
+  ["pesantren", PES],
   ["ibadah", /shalat|salat|sholat|puasa|zakat|sedekah|infa[qk]|\bhaji\b|umrah|umroh|wudhu|wudu|tayamum|mandi (wajib|junub|besar)|kurban|qurban|aqiqah|jum'?at|ibadah|ramad[h]?an|rajab|sya'?ban|muharram|tarawih|witir|tahajud|dhuha|i'?tikaf|takbir|idul (fitri|adha)|lailatul|nisab|mustahik|kafarat|fidyah|najis|thaharah|haid|nifas|jenazah|ziarah|kubur|qadha|tata cara/],
   ["keluarga", /keluarga|\banak\b|orang ?tua|\bibu\b|\bayah\b|istri|suami|nikah|pernikahan|parenting|remaja|rumah tangga|sakinah/],
   ["hikmah", /hikmah|akhlak|adab\b|tasawuf|taubat|tobat|sabar|syukur|ikhlas|tawakal|qana'?ah|zuhud|wara'|ulama|kisah|sirah|\bnabi\b|rasulullah|sahabat|muhasabah|tazkiyah|renungan|kajian|\biman\b|takwa|taqwa|hati\b|dosa|pahala|surga|neraka|kematian|akhirat|rezeki|berkah|keutamaan|ilmu|amal\b|silaturahmi|husnuzan|ghibah|riya|sombong|tafakur/],
@@ -49,6 +52,7 @@ const KAT_SITUS = [
   ["muamalah", /muamalah|ekonomi (syariah|islam)|wakaf|waris|keuangan syariah|bisnis syariah/], ["sirah", /sirah|sejarah|tarikh|biografi|tokoh|ulama/],
   ["khutbah", /khutbah/], ["doa", /\bdoa\b|dzikir|wirid/], ["quran", /tafsir|al-?qur|hadits|hadis|ilmu quran/],
   ["fiqih", /fiqih|fikih|fiqh|bahtsul masail|fatwa|tanya jawab/], ["ibadah", /ubudiyah|syariah|tuntunan|ibadah|zakat|haji|ramadhan/],
+  ["pesantren", /pesantren|santri|pendidikan|pondok|tarbiyah/],
   ["keluarga", /keluarga|parenting|perempuan|muslimah|anak/],
   ["hikmah", /hikmah|tasawuf|akhlak|kisah|sirah|khazanah|renungan|kajian|tausiyah|tausiah|risalah|opini keislaman|ikhtibar/],
 ];

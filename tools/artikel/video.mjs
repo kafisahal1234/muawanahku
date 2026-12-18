@@ -3,7 +3,9 @@
 // kategori, tanggal; video diputar dari YouTube (youtube-nocookie) saat diketuk. Siaran LIVE & berita lembaga dibuang.
 // Hasil: mk_video/daftar {item:[{i,j,s,k,t}], ts}. Jalan: .github/workflows/artikel.yml setelah artikel (tiap 3 jam).
 // Uji tanpa menulis: node tools/artikel/video.mjs --uji
-import { kategori } from "./ambil.mjs";
+import { kategori, PES } from "./ambil.mjs";
+// v8.20 channel pesantren/pendidikan: hanya video bertema pondok, santri, guru, pendidikan, orang tua & anak
+const TEMA = new RegExp(PES.source + "|keluarga|\\banak\\b|orang ?tua|parenting|remaja|ayah|\\bibu\\b|adab|akhlak|ilmu");
 
 const UJI = process.argv.includes("--uji");
 const MAKS = 200, HARI = 180;
@@ -27,6 +29,10 @@ export const CHANNEL = [
     ekor: /quraish shihab|\bmqs\b/i },
   { id: "buya", nama: "Buya Yahya · Al-Bahjah TV", ch: "UC50vyjmknAf3nMvOr37gm1Q", bebas: 1, live: 1, ekor: /buya yahya|al-?bahjah/i,
     tolak: /\[info|daftar sekarang|pendaftaran|institut|\bdr\.|sp\.\s?pd|malaria|kesehatan|panen/i }, // berita lembaga & konsultasi kesehatan tidak diambil
+  // v8.20 dunia pesantren (permintaan pengguna: channel bebas tapi disaring; id Gontor TV dari rujukan jurnal & penghitung
+  // pelanggan — yang salah akan tercatat HTTP 404 / tanpa hasil di log)
+  { id: "gontor", nama: "Gontor TV", ch: "UC0PqR6tNPoRwOuuH6jSfPAg", bebas: 1, harus: 1 },
+  { id: "gontor2", nama: "Gontor TV", ch: "UCWE9t60_nfdVvor6ds138PA", bebas: 1, harus: 1 },
   { id: "khalid", nama: "Ustadz Khalid Basalamah", ch: "UCJHC3VbFsp7kJ2NxPGltwiw", bebas: 1, live: 1, ekor: /khalid basalamah/i },
 ];
 const UA = { "user-agent": "Mozilla/5.0 (compatible; MuawanahQu/1.0; +https://muawanahku.santripay.com)" };
@@ -67,6 +73,7 @@ export async function kumpulkan(log = console.log) {
         const views = +((b.match(/views="(\d+)"/) || [])[1] || 0);
         if (c.live && LIVE.test(j)) { if (!views) continue; j = j.replace(LIVE, ""); } // rekaman live yang sudah selesai
         if (c.tolak && c.tolak.test(j)) continue;
+        if (c.harus && !TEMA.test(j.toLowerCase())) continue;
         j = rapiJudul(j, c);
         const t = Date.parse((b.match(/<published>([^<]+)<\/published>/) || [])[1] || "");
         if (!i || !j || BUANG_V.test(j)) continue;
@@ -82,7 +89,7 @@ export async function kumpulkan(log = console.log) {
 }
 export function gabung(lama, baru, now = Date.now()) {
   // v8.8 video lama yang judulnya soal hukum/fiqih dipindah ke kategori Fiqih
-  const peta = new Map((lama || []).map(x => [x.i, x.s !== "admin" && x.k !== "fiqih" && kategori(x.j) === "fiqih" ? { ...x, k: "fiqih" } : x]));
+  const peta = new Map((lama || []).map(x => [x.i, x.s !== "admin" && !["fiqih", "pesantren"].includes(x.k) && ["fiqih", "pesantren"].includes(kategori(x.j)) ? { ...x, k: kategori(x.j) } : x]));
   for (const x of baru) peta.set(x.i, { ...(peta.get(x.i) || {}), ...x, t: (peta.get(x.i) || {}).t || x.t });
   // judul sama dari channel yang sama (mis. murottal mingguan diunggah ulang) → cukup yang terbaru
   const sudah = new Set();
