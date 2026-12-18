@@ -671,28 +671,45 @@ function muatTafsir(s) {
   return _tfJ.get(s);
 }
 const TAB_TF = [["terjemah", "Terjemah"], ["tahlili", "Tafsir Tahlili"], ["wajiz", "Tafsir Wajiz"]];
-const SUMBER_TF = "Sumber: Kemenag RI";
+const SUMBER_TF = "Sumber: Kemenag RI (LPMQ)";
 const tfUk = () => baca().ukTf || 15;
 const teksTf = (s, a, tab) => tab === "terjemah" ? (_terj ? _terj[s - 1][a - 1] : "") : ((_tf.get(s) || [])[a - 1] || [])[tab === "wajiz" ? 0 : 1] || "";
-// paragraf & daftar bernomor ("1. …") dirapikan seperti di NU Online
+// paragraf & daftar bernomor ("1. …") dirapikan seperti di NU Online.
+// v8.14: kutipan ayat/hadis berhuruf Arab di Tafsir Tahlili (data resmi LPMQ) tampil sebagai baris Arab RTL; huruf Arab di
+// tengah kalimat latin tampil dengan huruf Arab juga. Teks tidak diubah.
+const AR_RUN = /([\u0600-\u06FF\u0750-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF](?:[\u0600-\u06FF\u0750-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF\s.,:!؟،؛()«»"]*[\u0600-\u06FF\u0750-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF])?)/g;
+const hitAr = p => (p.match(/[\u0600-\u06FF\u0750-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/g) || []).length;
+const hitLat = p => (p.match(/[A-Za-z\u00C0-\u024F\u1E00-\u1EFF]/g) || []).length;
+const Campur = ({ p }) => html`${p.split(AR_RUN).map((x, i) => i % 2 ? html`<span class="tf-arin" dir="rtl" key=${i}>${x}</span>` : x)}`;
 function TeksTafsir({ t }) {
   const blok = String(t || "").split(/\n+/).map(x => x.trim()).filter(Boolean);
-  return html`${blok.map((p, i) => { const m = p.match(/^(\d{1,2})\.\s+(.*)$/s); return m ? html`<p class="tf-li" key=${i}><b>${m[1]}.</b><span>${m[2]}</span></p>` : html`<p key=${i}>${p}</p>`; })}`;
+  return html`${blok.map((p, i) => {
+    const ar = hitAr(p);
+    if (ar && ar > hitLat(p)) return html`<p class="tf-kutip" dir="rtl" key=${i}>${p}</p>`;
+    const m = p.match(/^(\d{1,2})\.\s+(.*)$/s);
+    return m ? html`<p class="tf-li" key=${i}><b>${m[1]}.</b><span>${ar ? html`<${Campur} p=${m[2]} />` : m[2]}</span></p>` : html`<p key=${i}>${ar ? html`<${Campur} p=${p} />` : p}</p>`;
+  })}`;
 }
+// pencarian tanpa memperhatikan tanda baca transliterasi (ā, ḥ, ṣ …): "fatihah" menemukan "Fātiḥah"
+const dasar = x => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const _dasar = new Map();
+const teksCari = (s, a, tab) => { const k = tab + s; let d = _dasar.get(k); if (!d) { d = []; _dasar.set(k, d); } const i = a - 1; if (d[i] == null) d[i] = dasar(teksTf(s, a, tab)); return d[i]; };
 function TabTf({ tab, setTab }) {
   return html`<div class="tf-tab" role="tablist">${TAB_TF.map(([k, l]) => html`<button type="button" role="tab" aria-selected=${tab === k} class=${tab === k ? "on" : ""} onClick=${() => { setTab(k); tulis({ tfTab: k }); }}>${l}</button>`)}</div>`;
 }
 const IlusTafsir = () => html`<svg class="tf-ilus" viewBox="0 0 24 24" width="120" height="120" aria-hidden="true"><path d="M1.8 7.8c0-.7.5-1 1.1-.9L12 8.4l9.1-1.5c.6-.1 1.1.2 1.1.9v10.4L12 19.8 1.8 18.2z" fill="#3E9C8A" /><path d="M3 6.2C6 5.5 9.6 6.1 11.6 7.8v10.4C9.6 16.8 6 16.4 3 16.9zM21 6.2c-3-.7-6.6-.1-8.6 1.6v10.4c2-1.4 5.6-1.8 8.6-1.3z" fill="#DCEBF7" /><circle cx="13.4" cy="11.4" r="4.1" fill="#F4F9FD" opacity=".85" /><circle cx="13.4" cy="11.4" r="4.1" fill="none" stroke="#36424C" stroke-width="1.2" /><path d="M16.4 14.5l3.6 3.6" stroke="#36424C" stroke-width="1.9" stroke-linecap="round" /></svg>`;
 // potongan teks di sekitar kata yang dicari + sorotan
 function Cuplik({ t, k }) {
-  const i = t.toLowerCase().indexOf(k); if (i < 0) return html`${t.slice(0, 160)}…`;
-  const a = Math.max(0, i - 70), b = Math.min(t.length, i + k.length + 110);
-  return html`${a ? "…" : ""}${t.slice(a, i)}<mark>${t.slice(i, i + k.length)}</mark>${t.slice(i + k.length, b)}${b < t.length ? "…" : ""}`;
+  let n = "", pos = []; for (let j = 0; j < t.length; j++) for (const x of dasar(t[j])) { n += x; pos.push(j); }
+  const at = n.indexOf(k); if (at < 0) return html`${t.slice(0, 160)}…`;
+  const i = pos[at], e = pos[at + k.length - 1] + 1;
+  const a = Math.max(0, i - 70), b = Math.min(t.length, e + 110);
+  return html`${a ? "…" : ""}${t.slice(a, i)}<mark>${t.slice(i, e)}</mark>${t.slice(e, b)}${b < t.length ? "…" : ""}`;
 }
 export function TafsirCari({ tab: tab0 }) {
   useApp(); useSegar(); useTemaQuran(); pasangHuruf();
   const { siap } = useQuran(true), [tab, setTab] = useState(tab0 || baca().tfTab || "terjemah"), [q, setQ] = useState(""), [qq, setQq] = useState(""), [muat, setMuat] = useState(0), [err, setErr] = useState("");
-  useEffect(() => { const t = setTimeout(() => setQq(q.trim().toLowerCase()), 300); return () => clearTimeout(t); }, [q]);
+  useEffect(() => { const t = setTimeout(() => setQq(dasar(q.trim())), 300); return () => clearTimeout(t); }, [q]);
   // tafsir semua surah dimuat bertahap saat mencari di tab tafsir (sekali saja; berikutnya dari HP)
   useEffect(() => {
     if (tab === "terjemah" || qq.length < 3) return; let hidup = true;
@@ -704,7 +721,7 @@ export function TafsirCari({ tab: tab0 }) {
     const out = [];
     for (let s = 1; s <= 114 && out.length < 80; s++) {
       if (tab !== "terjemah" && !_tf.has(s)) continue;
-      for (let a = 1; a <= SURAH[s - 1][3] && out.length < 80; a++) if (teksTf(s, a, tab).toLowerCase().includes(qq)) out.push([s, a]);
+      for (let a = 1; a <= SURAH[s - 1][3] && out.length < 80; a++) if (teksCari(s, a, tab).includes(qq)) out.push([s, a]);
     }
     return out;
   }, [qq, tab, siap, muat]);
@@ -760,7 +777,6 @@ export function TafsirAyat({ s = 1, a = 1, tab: tab0 }) {
     <div class="tf-isi">
       ${tab !== "terjemah" && eT ? html`<p class="qr-kosong">${eT}</p>` : tab !== "terjemah" && !adaTf ? html`<${Kerangka} n=${4} jenis="teks" />`
         : html`<small class="tf-sumber">${SUMBER_TF}${tab === "tahlili" ? " · Tafsir Tahlili" : tab === "wajiz" ? " · Tafsir Wajiz" : " · Terjemah Kemenag"}</small>
-          ${tab === "tahlili" ? html`<small class="tf-catat">Kutipan ayat Arab di dalam tafsir belum ditampilkan; tanda … menandai tempatnya.</small>` : null}
           <div lang="id" class=${"tf-teks" + (tab === "terjemah" ? " tf-tr" : "")}><${TeksTafsir} t=${teks} /></div>`}
       <div class="tf-bawah">${sesudah ? html`<button type="button" class="qr-b1" onClick=${() => ke(sesudah)}>‹ ${sesudah[0] !== s ? nama(sesudah[0]) + " " : "Ayat "}${sesudah[1]}</button>` : html`<span></span>`}
         ${sebelum ? html`<button type="button" class="qr-b2" onClick=${() => ke(sebelum)}>${sebelum[0] !== s ? nama(sebelum[0]) + " " : "Ayat "}${sebelum[1]} ›</button>` : null}</div>
