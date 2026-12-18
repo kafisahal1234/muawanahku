@@ -6,11 +6,11 @@ jobs:
     steps:
       - run: |
           set +e +o pipefail
+          sudo apt-get install -y -qq p7zip-full innoextract >/dev/null 2>&1
           mkdir -p w && cd w
           curl -sL -m 300 -o q.zip "https://archive.org/download/quran-kemenag-in-ms-word-64-2.0/QuranKemenagInMsWord_v2.zip"
-          ls -la; unzip -l q.zip | head -80
-          unzip -q q.zip -d z; find z -type f -size +200k -exec ls -la {} \; | head -40
-          for f in $(find z -type f \( -iname '*.db' -o -iname '*.sqlite*' -o -iname '*.sdf' -o -iname '*.mdb' -o -iname '*.accdb' -o -iname '*.dat' -o -iname '*.xml' -o -iname '*.json' \) | head -20); do echo "== $f"; file "$f"; done
-          curl -sL -m 60 "https://lajnah.kemenag.go.id/unduhan/category/1-qkiw" | grep -oE 'href="[^"]*download[^"]*"' | sort -u | head -30
-      - uses: actions/upload-artifact@v4
-        with: { name: qkw, path: w/z, retention-days: 3 }
+          unzip -q q.zip -d z
+          file z/*.exe
+          mkdir x; innoextract -s -d x z/QuranKemenagInMsWord-64-2.0.exe || 7z x -y -ox z/QuranKemenagInMsWord-64-2.0.exe >/dev/null
+          find x -type f -printf "%s %p\n" | sort -n | tail -40
+          for f in $(find x -type f -size +300k); do echo "== $f: $(file -b "$f" | head -c 120)"; done
