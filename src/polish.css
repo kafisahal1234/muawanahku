@@ -5023,3 +5023,9 @@ html[data-tema=gelap] .tf-h mark{background:#7A6410;color:#fff}
 html[data-tema=gelap] .tf-nav,html[data-tema=gelap] .tf-ar{border-color:#3A3A3A}
 html[data-tema=gelap] .tf-teks{color:#EDEDED}html[data-tema=gelap] .tf-baca{border-color:#4A4F4C}
 @media (min-width:1024px){.tf-tab{top:0}.tf-isi,.tf-hasil,.tf-ar{max-width:820px;margin-left:auto;margin-right:auto}}
+/* v8.10 isi terjemah & tafsir: rata kanan-kiri, huruf sedikit lebih kecil */
+.tf-teks{font-size:var(--tf-uk,15px);line-height:1.72;text-align:justify;text-justify:inter-word;-webkit-hyphens:auto;hyphens:auto;word-break:normal;overflow-wrap:break-word}
+.tf-teks p{margin:0 0 .8em}
+.tf-tr p{font-weight:600}
+.tf-li span{text-align:justify}
+.tf-h span{text-align:justify;-webkit-hyphens:auto;hyphens:auto;font-size:14px}

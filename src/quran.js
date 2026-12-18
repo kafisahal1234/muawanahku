@@ -672,7 +672,7 @@ function muatTafsir(s) {
 }
 const TAB_TF = [["terjemah", "Terjemah"], ["tahlili", "Tafsir Tahlili"], ["wajiz", "Tafsir Wajiz"]];
 const SUMBER_TF = "Sumber: Kemenag RI";
-const tfUk = () => baca().ukTf || 17;
+const tfUk = () => baca().ukTf || 15;
 const teksTf = (s, a, tab) => tab === "terjemah" ? (_terj ? _terj[s - 1][a - 1] : "") : ((_tf.get(s) || [])[a - 1] || [])[tab === "wajiz" ? 0 : 1] || "";
 // paragraf & daftar bernomor ("1. …") dirapikan seperti di NU Online
 function TeksTafsir({ t }) {
@@ -734,7 +734,7 @@ function UkuranTafsir({ open, onClose }) {
     <p class=${ar ? "qr-uk-a" : "tf-uk-c"} style=${`font-size:${v}px`}>${contoh}</p></div>`;
   return html`<${Sheet} open=${true} title="Ukuran huruf" onClose=${onClose}><div class="qr-uk">
     <${Geser} jdl="Ukuran Teks Arab" min=${18} max=${44} v=${u} k="ukuran" contoh=${BASMALAH} ar=${1} />
-    <${Geser} jdl="Ukuran Terjemah & Tafsir" min=${14} max=${24} v=${t} k="ukTf" contoh="Dengan nama Allah Yang Maha Pengasih, Maha Penyayang." /></div></${Sheet}>`;
+    <${Geser} jdl="Ukuran Terjemah & Tafsir" min=${13} max=${22} v=${t} k="ukTf" contoh="Dengan nama Allah Yang Maha Pengasih, Maha Penyayang." /></div></${Sheet}>`;
 }
 export function TafsirAyat({ s = 1, a = 1, tab: tab0 }) {
   useApp(); useSegar(); useTemaQuran(); pasangHuruf(); setUkuran();
@@ -758,7 +758,7 @@ export function TafsirAyat({ s = 1, a = 1, tab: tab0 }) {
     <div class="tf-isi">
       ${tab !== "terjemah" && eT ? html`<p class="qr-kosong">${eT}</p>` : tab !== "terjemah" && !adaTf ? html`<${Kerangka} n=${4} jenis="teks" />`
         : html`<small class="tf-sumber">${SUMBER_TF}${tab === "tahlili" ? " · Tafsir Tahlili" : tab === "wajiz" ? " · Tafsir Wajiz" : " · Terjemah Kemenag"}</small>
-          <div class=${"tf-teks" + (tab === "terjemah" ? " tf-tr" : "")}><${TeksTafsir} t=${teks} /></div>`}
+          <div lang="id" class=${"tf-teks" + (tab === "terjemah" ? " tf-tr" : "")}><${TeksTafsir} t=${teks} /></div>`}
       <div class="tf-bawah">${sebelum ? html`<button type="button" class="qr-b2" onClick=${() => ke(sebelum)}>‹ ${sebelum[0] !== s ? nama(sebelum[0]) + " " : "Ayat "}${sebelum[1]}</button>` : html`<span></span>`}
         ${sesudah ? html`<button type="button" class="qr-b1" onClick=${() => ke(sesudah)}>${sesudah[0] !== s ? nama(sesudah[0]) + " " : "Ayat "}${sesudah[1]} ›</button>` : null}</div>
       <button type="button" class="tf-baca" onClick=${() => nav.go("quranAyat", { s, a })}><${Icon} n="bookopen" s=${18} />Baca surah ${nama(s)}</button></div>

@@ -6,7 +6,9 @@ qk, out = sys.argv[1], sys.argv[2]
 os.makedirs(out, exist_ok=True)
 meta = json.load(open("aset_quran/meta.json"))
 def rapi(t):
-    t = (t or "").replace("\r", "").replace("\u00a0", " ")
+    t = (t or "").replace("\r", "").replace("\u00a0", " ").replace("\u00ad", "")
+    # "¦" di data sumber = penanda potongan ayat yang dihilangkan (sisa huruf Arab) → elipsis
+    t = t.replace("¦", "…"); t = re.sub(r"…\.", "…", t); t = re.sub(r"…(?=[\w(])", "… ", t); t = re.sub(r"(?<=[\w,.])…", " …", t)
     t = re.sub(r"(?m)^(\d{1,2})\.(?=\S)", r"\1. ", t)          # "1.Basmalah" -> "1. Basmalah"
     t = re.sub(r"[ \t]+", " ", t)
     t = re.sub(r" *\n *", "\n", t)
