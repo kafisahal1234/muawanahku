@@ -6,11 +6,19 @@ jobs:
     steps:
       - run: |
           set +e +o pipefail
-          sudo apt-get install -y -qq p7zip-full innoextract >/dev/null 2>&1
+          sudo apt-get install -y -qq innoextract >/dev/null 2>&1
           mkdir -p w && cd w
           curl -sL -m 300 -o q.zip "https://archive.org/download/quran-kemenag-in-ms-word-64-2.0/QuranKemenagInMsWord_v2.zip"
-          unzip -q q.zip -d z
-          file z/*.exe
-          mkdir x; innoextract -s -d x z/QuranKemenagInMsWord-64-2.0.exe || 7z x -y -ox z/QuranKemenagInMsWord-64-2.0.exe >/dev/null
-          find x -type f -printf "%s %p\n" | sort -n | tail -40
-          for f in $(find x -type f -size +300k); do echo "== $f: $(file -b "$f" | head -c 120)"; done
+          unzip -q q.zip -d z; innoextract -s -d x z/QuranKemenagInMsWord-64-2.0.exe
+          cd x/app/data
+          python3 - <<'P'
+          import sqlite3,re
+          for f in ["tahlili.ayt","ringkas_kemenag.ayt","Indonesia2019.ayt","Indonesia.ayt","../kemenag.lajnah"]:
+            c=sqlite3.connect(f); print("#####",f)
+            for (n,sq) in c.execute("select name,sql from sqlite_master"): print(n,"|",sq)
+            for (n,) in c.execute("select name from sqlite_master where type='table'"):
+              cols=[r[1] for r in c.execute(f"pragma table_info('{n}')")]
+              cnt=c.execute(f"select count(*) from '{n}'").fetchone()[0]
+              print("TABLE",n,cols,cnt)
+              for r in c.execute(f"select * from '{n}' limit 2"): print("  ROW",[ (x[:300] if isinstance(x,str) else (x[:60] if isinstance(x,bytes) else x)) for x in r])
+          P
