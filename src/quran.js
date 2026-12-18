@@ -751,9 +751,9 @@ export function TafsirAyat({ s = 1, a = 1, tab: tab0 }) {
       <button type="button" class="qr-ib" aria-label="Pergi ke surah dan ayat" onClick=${() => setPergi(true)}><${Icon} n="list" s=${22} /></button>
       <button type="button" class="qr-ib qr-aA" aria-label="Ukuran huruf" onClick=${() => setUk(true)}>aA</button>
       <button type="button" class="qr-ib" aria-label="Ganti terang/gelap" onClick=${gantiTema}><${Icon} n="moon" s=${21} /></button></header>
-    <div class="tf-nav"><button type="button" class="qr-ib" aria-label="Ayat sebelumnya" disabled=${!sebelum} onClick=${() => ke(sebelum)}><${Icon} n="left" s=${22} /></button>
+    <div class="tf-nav"><button type="button" class="qr-ib" aria-label="Ayat berikutnya" disabled=${!sesudah} onClick=${() => ke(sesudah)}><${Icon} n="left" s=${22} /></button>
       <b>QS. ${nama(s)}: Ayat ${a} (Juz ${juzDari(s, a)})</b>
-      <button type="button" class="qr-ib" aria-label="Ayat berikutnya" disabled=${!sesudah} onClick=${() => ke(sesudah)}><${Icon} n="right" s=${22} /></button></div>
+      <button type="button" class="qr-ib" aria-label="Ayat sebelumnya" disabled=${!sebelum} onClick=${() => ke(sebelum)}><${Icon} n="right" s=${22} /></button></div>
     ${err ? html`<p class="qr-kosong">${err}</p>` : !siap ? html`<div style="padding:16px"><${Kerangka} n=${2} jenis="teks" /></div>`
       : html`<p class="qr-ar tf-ar" dir="rtl"><${ArabAyat} s=${s} a=${a} t=${_data.a[s - 1][a - 1]} /> <${AkhirAyat} n=${a} /></p>`}
     <${TabTf} tab=${tab} setTab=${setTab} />
@@ -761,8 +761,8 @@ export function TafsirAyat({ s = 1, a = 1, tab: tab0 }) {
       ${tab !== "terjemah" && eT ? html`<p class="qr-kosong">${eT}</p>` : tab !== "terjemah" && !adaTf ? html`<${Kerangka} n=${4} jenis="teks" />`
         : html`<small class="tf-sumber">${SUMBER_TF}${tab === "tahlili" ? " · Tafsir Tahlili" : tab === "wajiz" ? " · Tafsir Wajiz" : " · Terjemah Kemenag"}</small>
           <div lang="id" class=${"tf-teks" + (tab === "terjemah" ? " tf-tr" : "")}><${TeksTafsir} t=${teks} /></div>`}
-      <div class="tf-bawah">${sebelum ? html`<button type="button" class="qr-b2" onClick=${() => ke(sebelum)}>‹ ${sebelum[0] !== s ? nama(sebelum[0]) + " " : "Ayat "}${sebelum[1]}</button>` : html`<span></span>`}
-        ${sesudah ? html`<button type="button" class="qr-b1" onClick=${() => ke(sesudah)}>${sesudah[0] !== s ? nama(sesudah[0]) + " " : "Ayat "}${sesudah[1]} ›</button>` : null}</div>
+      <div class="tf-bawah">${sesudah ? html`<button type="button" class="qr-b1" onClick=${() => ke(sesudah)}>‹ ${sesudah[0] !== s ? nama(sesudah[0]) + " " : "Ayat "}${sesudah[1]}</button>` : html`<span></span>`}
+        ${sebelum ? html`<button type="button" class="qr-b2" onClick=${() => ke(sebelum)}>${sebelum[0] !== s ? nama(sebelum[0]) + " " : "Ayat "}${sebelum[1]} ›</button>` : null}</div>
       <button type="button" class="tf-baca" onClick=${() => nav.go("quranAyat", { s, a })}><${Icon} n="bookopen" s=${18} />Baca surah ${nama(s)}</button></div>
     <${PergiKe} open=${pergi} onClose=${() => setPergi(false)} onPergi=${(s2, a2) => nav.replace("tafsirAyat", { s: s2, a: a2, tab })} />
     <${UkuranTafsir} open=${uk} onClose=${() => setUk(false)} />

@@ -9,9 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
-  { v: "v8.11", tgl: "18 Desember 2026", penting: false,
-    staf: ["Terjemah & Tafsir kini punya tombol terang/gelap (ikon bulan) di atas layar."],
-    wali: ["Terjemah & Tafsir kini punya tombol terang/gelap (ikon bulan) di atas layar."] },
+  { v: "v8.12", tgl: "18 Desember 2026", penting: false,
+    staf: ["Terjemah & Tafsir kini punya tombol terang/gelap (ikon bulan) di atas layar.", "Pindah ayat di Tafsir seperti mushaf: ayat berikutnya ke kiri."],
+    wali: ["Terjemah & Tafsir kini punya tombol terang/gelap (ikon bulan) di atas layar.", "Pindah ayat di Tafsir seperti mushaf: ayat berikutnya ke kiri."] },
   { v: "v8.10", tgl: "18 Desember 2026", penting: false,
     staf: ["Isi Terjemah & Tafsir dirapikan: rata kanan-kiri dan huruf sedikit lebih kecil (bisa diatur lewat tombol aA)."],
     wali: ["Isi Terjemah & Tafsir dirapikan: rata kanan-kiri dan huruf sedikit lebih kecil (bisa diatur lewat tombol aA)."] },
