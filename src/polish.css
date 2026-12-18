@@ -5156,3 +5156,9 @@ html[data-tema=gelap] .arw-luring b{color:#E6EEE9}
 /* v8.25 pita kategori Artikel & Video menempel di bawah kepala */
 .ar-chips.lengket{position:sticky;z-index:5;margin:0 -12px 4px;padding:10px 12px;background:var(--bg,#F3F6F4)}
 html[data-tema=gelap] .ar-chips.lengket{background:#0F1513}
+
+/* v8.26 layar tonton: video + judul + channel + aksi + pilihan tetap di atas saat digulir; hanya daftar video yang tergulir */
+.vd-lekat{position:sticky;top:0;z-index:6;background:var(--bg,#F3F6F4);box-shadow:0 6px 12px -10px rgba(0,0,0,.25)}
+.vd-lekat .vd-atas{position:static}
+.vd-lekat .vd-saring{position:static;top:auto!important}
+html[data-tema=gelap] .vd-lekat{background:#0F1513}

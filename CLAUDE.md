@@ -500,3 +500,5 @@ Preact + htm, dibundel esbuild; CSS = `theme.css + skin.css + dark.css + dark_ma
 
 **v8.25**: menu Beranda wali (`PINTAS_WALI`) ditambah Artikel & Video (9 menu: 4+4+1 dibagi rata).
 v8.25 juga: pita kategori layar Artikel & Video menempel di bawah kepala saat digulir (`useLengket` di artikel.js, kelas `.ar-chips.lengket`).
+
+**v8.26** (keputusan pengguna): layar `videoTonton` — bilah hijau + video + judul + channel + aksi + pilihan dibungkus `.vd-lekat` (sticky top 0), hanya daftar video yang tergulir. Kembali (`keDaftar`) = ke daftar Video Islami (`nav.back` bila layar sebelumnya `video`, selain itu `nav.replace("video")`); `nav.stack` kini bisa dibaca.
