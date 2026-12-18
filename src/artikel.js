@@ -245,9 +245,16 @@ function IkonKat({ jml }) {
     <span style=${`background:${warnaKat(k)}`}><${Icon} n=${IKON_KAT[k]} s=${20} /></span><small>${t}</small></button>`)}</div>`;
 }
 const hitungKat = l => l.reduce((o, a) => (o[a.k] = (o[a.k] || 0) + 1, o), {});
+// v8.25: pita kategori menempel tepat di bawah kepala saat digulir (Artikel & Video)
+export function useLengket() {
+  const r = useRef(null);
+  useEffect(() => { const ukur = () => { const el = r.current, h = el && el.closest(".scr") && el.closest(".scr").querySelector(".sub-h"); if (el && h) el.style.top = (h.offsetHeight - 1) + "px"; }; ukur(); const t = setTimeout(ukur, 300); addEventListener("resize", ukur); return () => { clearTimeout(t); removeEventListener("resize", ukur); }; }, []);
+  return r;
+}
 function Chips({ v, set, simpan, jml = {} }) {
+  const lk = useLengket();
   const l = (simpan ? [...KAT, ["simpan", "Tersimpan"]] : KAT).filter(([id]) => !id || id === "simpan" || jml[id] || id === v);
-  return html`<div class="ar-chips" role="tablist">${l.map(([id, t]) => html`<button type="button" role="tab" aria-selected=${v === id} class=${v === id ? "on" : ""} onClick=${() => set(id)}>${id && id !== "simpan" ? html`<i class="ar-dot" style=${`background:${warnaKat(id)}`}></i>` : null}${t}</button>`)}</div>`;
+  return html`<div class="ar-chips lengket" ref=${lk} role="tablist">${l.map(([id, t]) => html`<button type="button" role="tab" aria-selected=${v === id} class=${v === id ? "on" : ""} onClick=${() => set(id)}>${id && id !== "simpan" ? html`<i class="ar-dot" style=${`background:${warnaKat(id)}`}></i>` : null}${t}</button>`)}</div>`;
 }
 export function Pemuat({ onLagi }) {
   const r = useRef(null);

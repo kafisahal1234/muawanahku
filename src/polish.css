@@ -5152,3 +5152,7 @@ html[data-tema=gelap] .arw-luring b{color:#E6EEE9}
 .vd-luring b{font-size:15px}
 .vd-luring small{font-size:12.5px;line-height:1.45;opacity:.85;max-width:280px}
 .vd-glob.mini .vd-luring{z-index:0}
+
+/* v8.25 pita kategori Artikel & Video menempel di bawah kepala */
+.ar-chips.lengket{position:sticky;z-index:5;margin:0 -12px 4px;padding:10px 12px;background:var(--bg,#F3F6F4)}
+html[data-tema=gelap] .ar-chips.lengket{background:#0F1513}

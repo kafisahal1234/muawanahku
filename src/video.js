@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import { html, nav, useApp, useSinyal, Icon, SubHeader, Btn, Kerangka, Sheet, Field, Confirm } from "./ui.js";
 import { segarkanTampilan, toast } from "./store.js";
 import { dengarDoc, fbSiap, tulisDoc } from "./cloud.js";
-import { KAT, NAMA_KAT, warnaKat, tgl, Pemuat, bolehTambahArtikel } from "./artikel.js";
+import { KAT, NAMA_KAT, warnaKat, tgl, Pemuat, bolehTambahArtikel, useLengket } from "./artikel.js";
 
 export const SUMBER_V = { nu: "NU Online", smtv: "Suara Muhammadiyah TV", tbi: "Tebuireng", lirboyo: "Pondok Lirboyo", sidogiri: "Sidogiri TV", uah: "Ustadz Adi Hidayat", uas: "Ustadz Abdul Somad", gusbaha: "Gus Baha · Santri Gayeng", khalid: "Ustadz Khalid Basalamah", gontor: "Gontor TV", gontor2: "Gontor TV", halimah: "Ustadzah Halimah Alaydrus", hanan: "Ustadz Hanan Attaki", aisah: "dr. Aisah Dahlan", qs: "Quraish Shihab", buya: "Buya Yahya · Al-Bahjah TV", admin: "Pilihan pondok" };
 export const namaSumber = v => v.sn || SUMBER_V[v.s] || "YouTube";
@@ -104,14 +104,14 @@ function TambahVideo({ open, onClose }) {
   </${Sheet}>`;
 }
 export function VideoSemua() {
-  useApp();
+  useApp(); const lk = useLengket();
   const [k, setK] = useState(""), [n, setN] = useState(16), [tambah, setTambah] = useState(false);
   const semua = daftarVideo(), jml = {}; semua.forEach(v => (jml[v.k] = (jml[v.k] || 0) + 1));
   const l = semua.filter(v => !k || v.k === k), tampil = l.slice(0, n);
   const chip = KAT.filter(([id]) => !id || jml[id] || id === k);
   return html`<${SubHeader} title="Video Islami" sub="Dari lembaga Islam resmi" right=${bolehTambahArtikel() ? html`<button type="button" class="sub-ib" aria-label="Tambah video" onClick=${() => setTambah(true)}><${Icon} n="plus" s=${22} /></button>` : null} />
     <div class="wrap ar-wrap">
-      <div class="ar-chips" role="tablist">${chip.map(([id, t]) => html`<button type="button" role="tab" aria-selected=${k === id} class=${k === id ? "on" : ""} onClick=${() => { setK(id); setN(16); }}>${id ? html`<i class="ar-dot" style=${`background:${warnaKat(id)}`}></i>` : null}${id ? t : "Terbaru"}</button>`)}</div>
+      <div class="ar-chips lengket" ref=${lk} role="tablist">${chip.map(([id, t]) => html`<button type="button" role="tab" aria-selected=${k === id} class=${k === id ? "on" : ""} onClick=${() => { setK(id); setN(16); }}>${id ? html`<i class="ar-dot" style=${`background:${warnaKat(id)}`}></i>` : null}${id ? t : "Terbaru"}</button>`)}</div>
       ${sedangMuat() ? html`<div class="card"><${Kerangka} n=${4} /></div>`
         : !l.length ? html`<div class="card ar-kosong-k"><${Icon} n="play" s=${28} c="#9AB0A5" /><p>Belum ada video. Video baru diambil otomatis tiap 3 jam.</p></div>`
         : html`<div class="vd-ytlist feed">${tampil.map(v => html`<${KartuYT} v=${v} key=${v.i} />`)}</div>${l.length > tampil.length ? html`<${Pemuat} onLagi=${() => setN(x => x + 16)} />` : null}`}

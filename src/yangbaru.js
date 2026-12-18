@@ -9,6 +9,7 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v8.25", tgl: "18 Des 2026", penting: false, staf: ["Artikel & Video: pilihan kategori tetap di atas saat digulir."], wali: ["Menu Artikel dan Video kini ada di Beranda.", "Pilihan kategori tetap di atas saat digulir."] },
   { v: "v8.24", tgl: "18 Des 2026", penting: true, staf: ["Tanpa sinyal: aplikasi kini selalu bisa dibuka (dulu kadang hanya layar hijau).", "Sampul Video Islami tetap tampil tanpa sinyal; video & artikel memberi tahu bila butuh internet.", "Menu Kinerja, Ranking Prestasi, dan Al-Qur'an lebih ringan dan tidak tersendat."], wali: ["Tanpa sinyal: aplikasi kini selalu bisa dibuka.", "Al-Qur'an dan video lebih lancar."] },
   { v: "v8.23", tgl: "18 Des 2026", penting: false, staf: ["Layar video: tombol Kembali dan Tutup kini jelas di bilah hijau atas."], wali: ["Layar video: tombol Kembali dan Tutup kini jelas."] },
   { v: "v8.22", tgl: "18 Des 2026", penting: false, staf: ["Video Islami bertambah: Ustadzah Halimah Alaydrus, Ustadz Hanan Attaki, dr. Aisah Dahlan (hanya video tentang keluarga, anak, pendidikan, dan adab)."], wali: ["Video Islami bertambah tentang keluarga, mendidik anak, dan adab."] },
