@@ -475,3 +475,4 @@ Preact + htm, dibundel esbuild; CSS = `theme.css + skin.css + dark.css + dark_ma
 **v8.10** (keputusan pengguna): isi Terjemah & Tafsir **rata kanan-kiri** (`.tf-teks` justify + hyphens, `lang="id"`), huruf bawaan 15px (`mq:quran.ukTf`, aA 13–22), terjemah tebal 600. Data tafsir: tanda "¦" di sumber Kemenag (sisa potongan ayat Arab) diganti "…", soft hyphen dibuang (`tools/quran/tafsir.py`).
 
 **v8.11** (permintaan pengguna): tombol terang/gelap (ikon bulan, `gantiTema` = tema khusus Al-Qur'an `mq:quran.tema`) di kepala layar `tafsir` & `tafsirAyat`.
+**v8.12** (permintaan pengguna): navigasi ayat di `tafsirAyat` arah mushaf (RTL) — tombol kiri/‹ = ayat berikutnya, kanan/› = ayat sebelumnya (atas & bawah).
