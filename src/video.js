@@ -3,7 +3,7 @@
 // Pondok Lirboyo, Sidogiri TV) diambil server (tools/artikel/video.mjs → mk_video/daftar). Admin bisa menambah video
 // (tempel tautan YouTube) & menyembunyikan video → mk_video/manual {item, sembunyi, ts}. Video diputar dari
 // youtube-nocookie hanya saat diketuk (tidak memutar sendiri, hemat kuota). Semua akun & tamu, tanpa notifikasi.
-import { useState } from "preact/hooks";
+import { useEffect, useRef, useState } from "preact/hooks";
 import { html, nav, useApp, Icon, SubHeader, Btn, Kerangka, Sheet, Field, Confirm } from "./ui.js";
 import { segarkanTampilan, toast } from "./store.js";
 import { dengarDoc, fbSiap, tulisDoc } from "./cloud.js";
@@ -126,24 +126,115 @@ async function bagikan(v) {
   try { if (navigator.share) { await navigator.share({ title: v.j, text: `${v.j} (${namaSumber(v)})`, url: u }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
   try { await navigator.clipboard.writeText(`${v.j}\n${u}`); toast("Tautan disalin"); } catch (e) { toast("Tautan: " + u); }
 }
+// v8.18 layar tonton gaya YouTube: pemutar menempel di atas saat daftar digulir, putar otomatis video berikutnya,
+// Simpan (di HP), saring "Berikutnya" per channel/kategori, daftar ringkas (sampul kiri, judul kanan)
+const SIMPAN_V = "mq:videoSimpan", AUTO_V = "mq:videoAuto";
+const bacaL = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
+export const videoTersimpan = () => bacaL(SIMPAN_V, []);
+function aturSimpanV(v) {
+  const l = videoTersimpan(), ada = l.some(x => x.i === v.i), baru = ada ? l.filter(x => x.i !== v.i) : [{ ...v }, ...l].slice(0, 100);
+  try { localStorage.setItem(SIMPAN_V, JSON.stringify(baru)); } catch (e) { }
+  toast(ada ? "Dihapus dari Tersimpan" : "Video disimpan"); segarkanTampilan();
+}
+const inisial = t => String(t || "?").replace(/^(Ustadz|Ust\.|Pondok|Buya|Gus)\s+/i, "").trim().charAt(0).toUpperCase();
+function BarisV({ v, aktif }) {
+  return html`<button type="button" class=${"vd-b" + (aktif ? " on" : "")} onClick=${() => nav.replace ? nav.replace("videoTonton", { i: v.i }) : nav.go("videoTonton", { i: v.i })}>
+    <span class="vd-b-img"><img src=${sampul(v.i)} alt="" loading="lazy" referrerpolicy="no-referrer" onError=${e => { e.currentTarget.style.visibility = "hidden"; }} /></span>
+    <span class="vd-b-t"><b>${v.j}</b><small>${namaSumber(v)}</small><time>${NAMA_KAT[v.k] || "Kajian"} · ${tgl(v.t)}</time></span></button>`;
+}
 export function VideoTonton({ i }) {
   useApp();
-  const [hapus, setHapus] = useState(false);
-  const semua = daftarVideo(), v = semua.find(x => x.i === i);
+  const [hapus, setHapus] = useState(false), [saring, setSaring] = useState("semua"), [auto, setAuto] = useState(() => bacaL(AUTO_V, true)), [buka, setBuka] = useState(false);
+  const atas = useRef(null);
+  const semua = daftarVideo(), v = semua.find(x => x.i === i) || videoTersimpan().find(x => x.i === i);
+  const lainSemua = v ? semua.filter(x => x.i !== i) : [];
+  const urut = l => l.sort((a, b) => (b.s === v.s) - (a.s === v.s) || (b.k === v.k) - (a.k === v.k) || b.t - a.t);
+  const daftar = !v ? [] : saring === "channel" ? lainSemua.filter(x => x.s === v.s && (x.sn || "") === (v.sn || "")) : saring === "kat" ? lainSemua.filter(x => x.k === v.k) : saring === "simpan" ? videoTersimpan().filter(x => x.i !== i) : urut(lainSemua.slice());
+  const berikut = v ? urut(lainSemua.slice())[0] : null;
+  // kepala layar tetap di atas → pemutar menempel tepat di bawahnya
+  useEffect(() => {
+    const el = atas.current; if (!el) return;
+    const ukur = () => { const h = document.querySelector(".app>.scr .sub-h, .sub-h"); const b = h ? Math.max(0, h.getBoundingClientRect().bottom) : 0; const pos = h ? getComputedStyle(h).position : ""; el.style.top = (pos === "sticky" || pos === "fixed" ? b : 0) + "px"; };
+    ukur(); const t = setTimeout(ukur, 300); addEventListener("resize", ukur); return () => { clearTimeout(t); removeEventListener("resize", ukur); };
+  }, [i]);
+  useEffect(() => { if (v) putarVideo(v, auto); }, [v && v.i]);
+  useEffect(() => { PV.auto = auto; PV.berikut = berikut; }, [auto, berikut && berikut.i]);
   if (!v) return html`<${SubHeader} title="Video" /><div class="wrap">${sedangMuat() ? html`<div class="card"><${Kerangka} n=${3} /></div>` : html`<div class="card ar-kosong-k"><p>Video ini sudah tidak ada di daftar.</p><${Btn} onClick=${() => nav.go("video")}>Lihat video lain</${Btn}></div>`}</div>`;
-  const lain = semua.filter(x => x.i !== i).sort((a, b) => (b.k === v.k) - (a.k === v.k) || b.t - a.t).slice(0, 8);
-  const admin = bolehTambahArtikel();
+  const admin = bolehTambahArtikel(), simpan = videoTersimpan().some(x => x.i === v.i), adaSimpan = videoTersimpan().some(x => x.i !== i);
+  const chip = [["semua", "Semua"], ["channel", "Dari " + namaSumber(v).split(" · ")[0]], ["kat", NAMA_KAT[v.k] || "Kategori sama"], ...(adaSimpan ? [["simpan", "Tersimpan"]] : [])];
   return html`<${SubHeader} title=${NAMA_KAT[v.k] || "Video"} sub=${namaSumber(v)} right=${html`<button type="button" class="sub-ib" aria-label="Bagikan" onClick=${() => bagikan(v)}><${Icon} n="share" s=${20} /></button>`} />
-    <div class="wrap ar-baca vd-baca">
-      <div class="vd-pemutar" key=${v.i}><iframe src=${`https://www.youtube-nocookie.com/embed/${v.i}?autoplay=1&rel=0&playsinline=1&modestbranding=1`} title=${v.j} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
-      <h1 class="ar-h1 vd-h1">${v.j}</h1>
-      <p class="ar-meta"><span class="ar-src"><${Icon} n="play" s=${14} />${namaSumber(v)}</span><span>${tgl(v.t)}</span></p>
-      <div class="ar-aksi">
-        <button type="button" onClick=${() => bagikan(v)}><${Icon} n="share" s=${18} />Bagikan</button>
-        <button type="button" onClick=${() => { try { window.open("https://www.youtube.com/watch?v=" + v.i, "_blank", "noopener,noreferrer"); } catch (e) { } }}><${Icon} n="globe" s=${18} />Buka di YouTube</button>
+    <div class="vd-tonton">
+      <div class="vd-atas" ref=${atas}><div class="vd-pemutar vd-tempat"></div></div>
+      <div class="vd-info">
+        <button type="button" class=${"vd-judul" + (buka ? " buka" : "")} onClick=${() => setBuka(x => !x)}>${v.j}</button>
+        <p class="vd-meta">${NAMA_KAT[v.k] || "Kajian"} · ${tgl(v.t)}</p>
+        <div class="vd-ch"><span class="vd-ch-av" style=${`background:${warnaKat(v.k)}`}>${inisial(namaSumber(v))}</span><span class="vd-ch-n"><b>${namaSumber(v)}</b><small>Channel YouTube</small></span>
+          <button type="button" class="vd-ch-b" onClick=${() => { setSaring("channel"); }}>Video lainnya</button></div>
+        <div class="vd-aksi">
+          <button type="button" class=${simpan ? "on" : ""} onClick=${() => aturSimpanV(v)}><${Icon} n=${simpan ? "bookmark2" : "bookmark"} s=${17} />${simpan ? "Tersimpan" : "Simpan"}</button>
+          <button type="button" onClick=${() => bagikan(v)}><${Icon} n="share" s=${17} />Bagikan</button>
+          <button type="button" class=${auto ? "on" : ""} onClick=${() => { const n = !auto; setAuto(n); try { localStorage.setItem(AUTO_V, JSON.stringify(n)); } catch (e) { } toast(n ? "Putar otomatis menyala" : "Putar otomatis mati"); }}><${Icon} n="repeat" s=${17} />Putar otomatis</button>
+          <button type="button" onClick=${() => { try { window.open("https://www.youtube.com/watch?v=" + v.i, "_blank", "noopener,noreferrer"); } catch (e) { } }}><${Icon} n="globe" s=${17} />YouTube</button>
+          ${admin ? html`<button type="button" onClick=${() => setHapus(true)}><${Icon} n="trash" s=${17} />${v.m ? "Hapus" : "Sembunyikan"}</button>` : null}
+        </div>
+        ${admin ? html`<${Confirm} open=${hapus} title=${v.m ? "Hapus video ini dari daftar?" : "Sembunyikan video ini?"} text="Video tidak lagi tampil untuk semua akun." yes=${v.m ? "Hapus" : "Sembunyikan"} danger onYes=${async () => { setHapus(false); try { await simpanManual(v.m ? { item: V.m.item.filter(x => x.i !== v.i), sembunyi: V.m.sembunyi } : { item: V.m.item, sembunyi: [...V.m.sembunyi, v.i] }); toast("Video disembunyikan"); nav.back(); } catch (e) { toast("Gagal menyimpan"); } }} onNo=${() => setHapus(false)} />` : null}
       </div>
-      ${admin ? html`<button type="button" class="ar-hapus" onClick=${() => setHapus(true)}><${Icon} n="trash" s=${16} />${v.m ? "Hapus dari daftar video" : "Sembunyikan video ini"}</button>
-        <${Confirm} open=${hapus} title=${v.m ? "Hapus video ini dari daftar?" : "Sembunyikan video ini?"} text="Video tidak lagi tampil untuk semua akun." yes=${v.m ? "Hapus" : "Sembunyikan"} danger onYes=${async () => { setHapus(false); try { await simpanManual(v.m ? { item: V.m.item.filter(x => x.i !== v.i), sembunyi: V.m.sembunyi } : { item: V.m.item, sembunyi: [...V.m.sembunyi, v.i] }); toast("Video disembunyikan"); nav.back(); } catch (e) { toast("Gagal menyimpan"); } }} onNo=${() => setHapus(false)} />` : null}
-      ${lain.length ? html`<section class="card ar-card"><h4 class="ar-sub">Video lainnya</h4><div class="vd-grid">${lain.map(x => html`<${KartuV} v=${x} lebar key=${x.i} />`)}</div></section>` : null}
+      <div class="vd-lanjut">
+        <div class="vd-saring" role="tablist">${chip.map(([id, t]) => html`<button type="button" role="tab" aria-selected=${saring === id} class=${saring === id ? "on" : ""} onClick=${() => setSaring(id)}>${t}</button>`)}</div>
+        ${auto && berikut && saring === "semua" ? html`<p class="vd-next">Berikutnya diputar otomatis</p>` : null}
+        ${daftar.length ? html`<div class="vd-blist">${daftar.slice(0, 30).map(x => html`<${BarisV} v=${x} key=${x.i} />`)}</div>` : html`<p class="vd-kosong">Belum ada video lain di sini.</p>`}
+      </div>
     </div>`;
+}
+
+// ---------- v8.18 satu pemutar untuk seluruh aplikasi (seperti YouTube) ----------
+// iframe dibuat sekali dan TIDAK dipindah di DOM (memindah = video mulai ulang): di layar tonton ia ditempatkan
+// tepat di atas kotak .vd-tempat; di layar lain ia mengecil jadi pemutar mini di pojok kanan bawah dan tetap berputar.
+export const PV = { v: null, auto: true, berikut: null, main: true };
+export function putarVideo(v, auto) { if (!PV.v || PV.v.i !== v.i) { PV.v = { ...v }; PV.main = true; } PV.auto = auto; segarkanTampilan(); }
+export function tutupVideo() { PV.v = null; PV.berikut = null; segarkanTampilan(); }
+const perintah = (el, func) => { try { el && el.contentWindow && el.contentWindow.postMessage(JSON.stringify({ event: "command", func, args: [] }), "*"); } catch (e) { } };
+export function PemutarGlobal({ tab }) {
+  useApp();
+  const ifr = useRef(null), kotak = useRef(null), [, ulang] = useState(0);
+  const v = PV.v, top = nav.top, layarTonton = !!(top && top.screen === "videoTonton" && v && top.params && top.params.i === v.i);
+  const masuk = !!(nav.user && nav.user.kind);
+  // ikuti letak kotak .vd-tempat di layar tonton
+  useEffect(() => {
+    if (!layarTonton) return;
+    let raf = 0;
+    const pas = () => { raf = 0; const el = kotak.current, t = document.querySelector(".vd-tempat"); if (!el || !t) return; const r = t.getBoundingClientRect(); el.style.top = r.top + "px"; el.style.left = r.left + "px"; el.style.width = r.width + "px"; el.style.height = r.height + "px"; };
+    const minta = () => { if (!raf) raf = requestAnimationFrame(pas); };
+    pas(); const t1 = setTimeout(pas, 60), t2 = setTimeout(pas, 320);
+    addEventListener("scroll", minta, { passive: true, capture: true }); addEventListener("resize", minta);
+    return () => { clearTimeout(t1); clearTimeout(t2); if (raf) cancelAnimationFrame(raf); removeEventListener("scroll", minta, true); removeEventListener("resize", minta); };
+  }, [layarTonton, v && v.i]);
+  // kabar status dari YouTube: selesai → putar otomatis berikutnya; main/jeda untuk tombol mini
+  useEffect(() => {
+    const terima = e => {
+      if (!/youtube(-nocookie)?\.com$/.test(String(e.origin).replace(/^https?:\/\//, ""))) return;
+      let d = e.data; try { if (typeof d === "string") d = JSON.parse(d); } catch (x) { return; }
+      const st = d && (d.event === "onStateChange" ? d.info : d.event === "infoDelivery" && d.info && "playerState" in d.info ? d.info.playerState : null);
+      if (st == null) return;
+      if (st === 1 || st === 2) { const m = st === 1; if (m !== PV.main) { PV.main = m; ulang(x => x + 1); } }
+      if (st === 0 && PV.auto && PV.berikut) {
+        const b = PV.berikut; PV.v = { ...b }; PV.main = true; PV.berikut = null;
+        if (nav.top && nav.top.screen === "videoTonton") nav.replace("videoTonton", { i: b.i }); else segarkanTampilan();
+      }
+    };
+    addEventListener("message", terima); return () => removeEventListener("message", terima);
+  }, []);
+  useEffect(() => { if (!masuk && PV.v) tutupVideo(); }, [masuk]);
+  if (!v || !masuk) return null;
+  const dengarkan = () => { try { const w = ifr.current && ifr.current.contentWindow; if (!w) return; w.postMessage(JSON.stringify({ event: "listening", id: 1, channel: "widget" }), "*"); w.postMessage(JSON.stringify({ event: "command", func: "addEventListener", args: ["onStateChange"], id: 1, channel: "widget" }), "*"); } catch (e) { } };
+  const asal = (() => { try { return encodeURIComponent(location.origin); } catch (e) { return ""; } })();
+  const mini = !layarTonton;
+  return html`<div class=${"vd-glob" + (mini ? " mini" + (tab ? " di-tab" : "") : "")} ref=${kotak} style=${mini ? "" : "top:-999px"}>
+    <div class="vd-glob-v"><iframe ref=${ifr} key=${v.i} onLoad=${dengarkan} src=${`https://www.youtube-nocookie.com/embed/${v.i}?autoplay=1&rel=0&playsinline=1&modestbranding=1&enablejsapi=1${asal ? "&origin=" + asal : ""}`} title=${v.j} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+      ${mini ? html`<button type="button" class="vd-glob-buka" aria-label="Buka video" onClick=${() => nav.go("videoTonton", { i: v.i })}></button>` : null}</div>
+    ${mini ? html`<div class="vd-glob-bar">
+      <button type="button" class="vd-glob-j" onClick=${() => nav.go("videoTonton", { i: v.i })}><b>${v.j}</b><small>${namaSumber(v)}</small></button>
+      <button type="button" class="vd-glob-ib" aria-label=${PV.main ? "Jeda" : "Putar"} onClick=${() => { const m = !PV.main; perintah(ifr.current, m ? "playVideo" : "pauseVideo"); PV.main = m; ulang(x => x + 1); }}><${Icon} n=${PV.main ? "pause" : "play"} s=${20} /></button>
+      <button type="button" class="vd-glob-ib" aria-label="Tutup video" onClick=${tutupVideo}><${Icon} n="x" s=${20} /></button></div>` : null}
+  </div>`;
 }
