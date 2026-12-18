@@ -20,7 +20,8 @@ export const CHANNEL = [
   { id: "uah", nama: "Ustadz Adi Hidayat", ch: "UC5KW9VowHehb_jHAhDMZpEQ", bebas: 1, live: 1, ekor: /adi hidayat/i },
   { id: "uas", nama: "Ustadz Abdul Somad", ch: "UClvc6c04-xEYKFFyeP3yjKA", bebas: 1, live: 1, ekor: /abdul somad|\buas\b/i },
   // Gus Baha tidak punya channel resmi; Santri Gayeng = channel pengajian Gus Baha yang paling dikenal (banyak dikaji di skripsi/jurnal)
-  { id: "gusbaha", nama: "Gus Baha · Santri Gayeng", ch: "UCC4sCt8HDg21XDidSgxnrUQ", bebas: 1, ekor: /gus baha|santri gayeng/i },
+  { id: "gusbaha", nama: "Gus Baha · Santri Gayeng", ch: "UCC4sCt8HDg21XDidSgxnrUQ", bebas: 1, ekor: /gus baha|santri gayeng/i,
+    tolak: /^(gus|kh\.?|kyai|kiai|habib|ustadz?)\s+(?!baha)[\w'.]+\s*:/i }, // pengajian kiai lain di channel itu tidak diambil
   { id: "khalid", nama: "Ustadz Khalid Basalamah", ch: "UCJHC3VbFsp7kJ2NxPGltwiw", bebas: 1, live: 1, ekor: /khalid basalamah/i },
 ];
 const UA = { "user-agent": "Mozilla/5.0 (compatible; MuawanahQu/1.0; +https://muawanahku.santripay.com)" };
@@ -33,7 +34,7 @@ const LIVE = /^\s*(\[\s*live\s*\]|live\s*[|:\-])\s*/i;
 const SINGKAT = new Set(["SWT", "SAW", "QS", "NU", "UAS", "UAH", "MUI", "TPQ", "KH", "HR", "II", "III"]);
 function rapiJudul(j, c) {
   if (c.ekor) {
-    const b = j.split(/\s+[|–—-]\s+/);
+    const b = j.split(/\s+(?:\|+|[–—-])\s+/);
     while (b.length > 1 && c.ekor.test(b[b.length - 1])) b.pop();
     j = b.join(" | ");
   }
@@ -60,6 +61,7 @@ export async function kumpulkan(log = console.log) {
         if (/\/shorts\//.test(b)) continue; // video pendek (Shorts) tidak diambil
         const views = +((b.match(/views="(\d+)"/) || [])[1] || 0);
         if (c.live && LIVE.test(j)) { if (!views) continue; j = j.replace(LIVE, ""); } // rekaman live yang sudah selesai
+        if (c.tolak && c.tolak.test(j)) continue;
         j = rapiJudul(j, c);
         const t = Date.parse((b.match(/<published>([^<]+)<\/published>/) || [])[1] || "");
         if (!i || !j || BUANG_V.test(j)) continue;
@@ -76,12 +78,16 @@ export async function kumpulkan(log = console.log) {
 export function gabung(lama, baru, now = Date.now()) {
   const peta = new Map((lama || []).map(x => [x.i, x]));
   for (const x of baru) peta.set(x.i, { ...(peta.get(x.i) || {}), ...x, t: (peta.get(x.i) || {}).t || x.t });
-  return [...peta.values()].filter(x => x.t > now - HARI * 864e5).sort((a, b) => b.t - a.t).slice(0, MAKS);
+  // judul sama dari channel yang sama (mis. murottal mingguan diunggah ulang) → cukup yang terbaru
+  const sudah = new Set();
+  return [...peta.values()].filter(x => x.t > now - HARI * 864e5).sort((a, b) => b.t - a.t)
+    .filter(x => { const k = x.s + "|" + x.j.toLowerCase().replace(/[^a-z0-9]/g, ""); if (sudah.has(k)) return false; sudah.add(k); return true; })
+    .slice(0, MAKS);
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const hasil = await kumpulkan();
-  if (UJI) { hasil.sort((a, b) => b.t - a.t).forEach(x => console.log(`[${x.s}/${x.k}] ${new Date(x.t).toISOString().slice(0, 10)} ${x.j}`)); process.exit(0); }
+  if (UJI) { gabung([], hasil).forEach(x => console.log(`[${x.s}/${x.k}] ${new Date(x.t).toISOString().slice(0, 10)} ${x.j}`)); process.exit(0); }
   if (!hasil.length) { console.log("Tidak ada video yang terambil — dokumen tidak diubah."); process.exit(0); }
   if (!process.env.GOOGLE_APPLICATION_CREDENTIALS) { console.log("Belum ada akses ke Firebase — dilewati."); process.exit(0); }
   const { initializeApp, applicationDefault } = await import("firebase-admin/app");
