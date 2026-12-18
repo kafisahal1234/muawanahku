@@ -94,7 +94,7 @@ export function gabung(lama, baru, now = Date.now()) {
   // judul sama dari channel yang sama (mis. murottal mingguan diunggah ulang) → cukup yang terbaru
   const sudah = new Set();
   return [...peta.values()].filter(x => x.t > now - ((CHANNEL.find(c => c.id === x.s) || {}).hari || HARI) * 864e5).sort((a, b) => b.t - a.t)
-    .filter(x => { const k = x.s + "|" + x.j.toLowerCase().replace(/[^a-z0-9]/g, ""); if (sudah.has(k)) return false; sudah.add(k); return true; })
+    .filter(x => { const k = x.s.replace(/2$/, "") + "|" + x.j.toLowerCase().replace(/[^a-z0-9]/g, ""); if (sudah.has(k)) return false; sudah.add(k); return true; })
     .slice(0, MAKS);
 }
 
