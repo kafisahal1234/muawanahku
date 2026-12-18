@@ -33,6 +33,10 @@ export const CHANNEL = [
   // pelanggan — yang salah akan tercatat HTTP 404 / tanpa hasil di log)
   { id: "gontor", nama: "Gontor TV", ch: "UC0PqR6tNPoRwOuuH6jSfPAg", bebas: 1, harus: 1 },
   { id: "gontor2", nama: "Gontor TV", ch: "UCWE9t60_nfdVvor6ds138PA", bebas: 1, harus: 1 },
+  // v8.22 diperiksa dari halaman channel (18 Des 2026): hanya video bertema keluarga/anak/pendidikan/adab yang diambil
+  { id: "halimah", nama: "Ustadzah Halimah Alaydrus", ch: "UCLNVU--8Y8wYlxq_KrXgrkg", bebas: 1, harus: 1, ekor: /halimah alaydrus/i },
+  { id: "hanan", nama: "Ustadz Hanan Attaki", ch: "UCIm0qD-5Yk38NM6KuQvfjfQ", bebas: 1, harus: 1, ekor: /hanan attaki/i },
+  { id: "aisah", nama: "dr. Aisah Dahlan", ch: "UC6CjgZXNX82H3knxm98x_Rw", bebas: 1, harus: 1, ekor: /aisah dahlan/i },
   { id: "khalid", nama: "Ustadz Khalid Basalamah", ch: "UCJHC3VbFsp7kJ2NxPGltwiw", bebas: 1, live: 1, ekor: /khalid basalamah/i },
 ];
 const UA = { "user-agent": "Mozilla/5.0 (compatible; MuawanahQu/1.0; +https://muawanahku.santripay.com)" };
