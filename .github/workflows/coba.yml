@@ -1,0 +1,17 @@
+name: coba yt
+on: { push: { branches: [coba-yt] } }
+jobs:
+  c:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          UA="Mozilla/5.0 (compatible; MuawanahQu/1.0)"
+          for h in santrigayeng ChannelAsliGusBaha adihidayatofficial ustadzabdulsomadofficial khalidbasalamah; do
+            id=$(curl -sL -A "$UA" -H "Accept-Language: en" "https://www.youtube.com/@$h" | grep -o '"externalId":"UC[^"]*"' | head -1)
+            echo "$h => $id"
+          done
+          for c in UC5KW9VowHehb_jHAhDMZpEQ UClvc6c04-xEYKFFyeP3yjKA UCJHC3VbFsp7kJ2NxPGltwiw; do
+            x=$(curl -sL -A "$UA" "https://www.youtube.com/feeds/videos.xml?channel_id=$c")
+            echo "== $c $(echo "$x" | grep -o '<name>[^<]*' | head -1) n=$(echo "$x" | grep -c '<entry>') shorts=$(echo "$x" | grep -c '/shorts/')"
+            echo "$x" | grep -o '<title>[^<]*' | head -8
+          done
