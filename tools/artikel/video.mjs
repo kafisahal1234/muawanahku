@@ -6,7 +6,7 @@
 import { kategori } from "./ambil.mjs";
 
 const UJI = process.argv.includes("--uji");
-const MAKS = 150, HARI = 180;
+const MAKS = 200, HARI = 180;
 // id channel diperiksa 18 Des 2026 (nama channel dari halaman channel). bebas = judul tanpa kategori dianggap "hikmah"
 // (channel dakwah); tanpa bebas = harus cocok kategori (channel yang juga memuat berita lembaga).
 export const CHANNEL = [
@@ -15,12 +15,34 @@ export const CHANNEL = [
   { id: "tbi", nama: "Tebuireng", ch: "UCqi42HZjB9B_ZZeA5VvZl3g", bebas: 1 },
   { id: "lirboyo", nama: "Pondok Lirboyo", ch: "UC1wp3kuLwwq48KpNXyp8Zpg", bebas: 1 },
   { id: "sidogiri", nama: "Sidogiri TV", ch: "UCAM8dzszA3SfDo30Xe7zMlA", bebas: 1 },
+  // v8.7 channel resmi para ustadz (permintaan pengguna). live = rekaman kajian live yang SUDAH selesai boleh masuk
+  // (judul "[LIVE]" dibuang; yang belum/sedang tayang — views 0 — dilewati). ekor = nama ustadz di akhir judul dibuang.
+  { id: "uah", nama: "Ustadz Adi Hidayat", ch: "UC5KW9VowHehb_jHAhDMZpEQ", bebas: 1, live: 1, ekor: /adi hidayat/i },
+  { id: "uas", nama: "Ustadz Abdul Somad", ch: "UClvc6c04-xEYKFFyeP3yjKA", bebas: 1, live: 1, ekor: /abdul somad|\buas\b/i },
+  // Gus Baha tidak punya channel resmi; Santri Gayeng = channel pengajian Gus Baha yang paling dikenal (banyak dikaji di skripsi/jurnal)
+  { id: "gusbaha", nama: "Gus Baha · Santri Gayeng", ch: "UCC4sCt8HDg21XDidSgxnrUQ", bebas: 1, ekor: /gus baha|santri gayeng/i },
+  { id: "khalid", nama: "Ustadz Khalid Basalamah", ch: "UCJHC3VbFsp7kJ2NxPGltwiw", bebas: 1, live: 1, ekor: /khalid basalamah/i },
 ];
 const UA = { "user-agent": "Mozilla/5.0 (compatible; MuawanahQu/1.0; +https://muawanahku.santripay.com)" };
 const ENT = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", "#39": "'" };
 const urai = s => String(s || "").replace(/&(#?\w+);/g, (m, n) => ENT[n] ?? (n[0] === "#" ? String.fromCodePoint(+n.slice(1)) : m)).replace(/\s+/g, " ").trim();
 // siaran langsung / rekaman live (panjang berjam-jam), cuplikan acara, dan promosi tidak diambil
-const BUANG_V = /\blive\b|🔴|siaran langsung|livestream|streaming|road to|teaser|trailer|promo|behind the scene|vlog|#shorts|haul\b|harlah|milad .*\d{3}|wisuda|pelantikan|rakernas|muktamar|resepsi/i;
+const BUANG_V = /\blive\b|🔴|siaran langsung|livestream|streaming|road to|teaser|trailer|promo|behind the scene|vlog|#shorts|haul\b|harlah|khitan|khataman|milad .*\d{3}|wisuda|pelantikan|rakernas|muktamar|resepsi/i;
+const LIVE = /^\s*(\[\s*live\s*\]|live\s*[|:\-])\s*/i;
+// judul HURUF BESAR SEMUA → huruf awal tiap kata saja (lebih enak dibaca); singkatan umum tetap
+const SINGKAT = new Set(["SWT", "SAW", "QS", "NU", "UAS", "UAH", "MUI", "TPQ", "KH", "HR", "II", "III"]);
+function rapiJudul(j, c) {
+  if (c.ekor) {
+    const b = j.split(/\s+[|–—-]\s+/);
+    while (b.length > 1 && c.ekor.test(b[b.length - 1])) b.pop();
+    j = b.join(" | ");
+  }
+  j = j.replace(/[!?]{2,}/g, m => m[0]).replace(/\s+/g, " ").trim();
+  const huruf = j.replace(/[^A-Za-z]/g, "");
+  if (huruf.length > 8 && huruf.replace(/[^A-Z]/g, "").length / huruf.length > .8)
+    j = j.split(" ").map(w => SINGKAT.has(w.replace(/[^A-Z]/g, "")) ? w : w.charAt(0) + w.slice(1).toLowerCase()).join(" ");
+  return j;
+}
 const SHOLAWAT = /shalawat|sholawat|selawat|qasidah|qosidah|nasyid|maulid|selection|burdah|dziba|habsyi|lalaran|nadham|nazham/i;
 
 export async function kumpulkan(log = console.log) {
@@ -33,7 +55,12 @@ export async function kumpulkan(log = console.log) {
       const x = await r.text();
       for (const b of x.match(/<entry>[\s\S]*?<\/entry>/g) || []) {
         n++;
-        const i = (b.match(/<yt:videoId>([\w-]{11})<\/yt:videoId>/) || [])[1], j = urai((b.match(/<title>([\s\S]*?)<\/title>/) || [])[1]);
+        const i = (b.match(/<yt:videoId>([\w-]{11})<\/yt:videoId>/) || [])[1];
+        let j = urai((b.match(/<title>([\s\S]*?)<\/title>/) || [])[1]);
+        if (/\/shorts\//.test(b)) continue; // video pendek (Shorts) tidak diambil
+        const views = +((b.match(/views="(\d+)"/) || [])[1] || 0);
+        if (c.live && LIVE.test(j)) { if (!views) continue; j = j.replace(LIVE, ""); } // rekaman live yang sudah selesai
+        j = rapiJudul(j, c);
         const t = Date.parse((b.match(/<published>([^<]+)<\/published>/) || [])[1] || "");
         if (!i || !j || BUANG_V.test(j)) continue;
         // channel dakwah: judul tanpa kata kategori tetap masuk sebagai Hikmah, asal lolos saringan berita/politik
