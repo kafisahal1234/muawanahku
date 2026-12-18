@@ -191,3 +191,4 @@ export const FOTO = {
   sirah: [["c157151897", "Kaliper1", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Quba_Mosque_(2024).jpg"], ["c157152057", "Kaliper1", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Quba_Mosque_Full_Picture_(2024).jpg"], ["c10708144", "Adiput (talk)", "Public domain", "https://commons.wikimedia.org/wiki/File:Jabal_Nur.JPG"], ["c32186658", "Wal N.", "CC BY 2.0", "https://commons.wikimedia.org/wiki/File:Jabbal_An-Nour_-_Makkah_(2241558560).jpg"], ["c137447146", "Sadath i", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Jabal_al-Nour_And_cave_Hira.jpg"], ["c157402182", "Kaliper1", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Jabbal_An-Nour_(2024).jpg"]],
 };
 FOTO.fiqih = [...(FOTO.quran || []), ...(FOTO.ibadah || [])]; // v8.8 Fiqih: foto kitab & ibadah
+FOTO.pesantren = [...(FOTO.ibadah || []), ...(FOTO.quran || [])]; // v8.20 Pesantren & Pendidikan
