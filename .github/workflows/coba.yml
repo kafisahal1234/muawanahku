@@ -5,6 +5,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
+          set +e +o pipefail
           UA="Mozilla/5.0 (compatible; MuawanahQu/1.0)"
           for h in QuraishShihab quraishshihab MQuraishShihab QuraishShihabOfficial AlBahjahTV albahjahtv buyayahya BuyaYahyaOfficial; do
             p=$(curl -sL -A "$UA" -H "Accept-Language: en" "https://www.youtube.com/@$h")
