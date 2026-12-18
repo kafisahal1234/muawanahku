@@ -1,4 +1,4 @@
-const H = ["@nuonline_id","@NUOnline","@NUCHANNEL","@tvMuhammadiyah","@tvmuchannel","@MuhammadiyahChannel","@muhammadiyah","@SuaraMuhammadiyah","@suaramuhammadiyahtv","@KemenagRI","@kemenag_ri","@kementerianagamari","@MUITV","@muipusat","@MajelisUlamaIndonesia","@tebuirengonline","@TebuirengTV","@PondokLirboyo","@lirboyonet","@LirboyoOfficial","@SidogiriMedia","@sidogiritv","@muawanahofficial","@muawanah.official","@kampungquranalmuawanah"];
+const H = ["@nuonline","@NUOnlineID","@nuonlinechannel","@nuonlineofficial","@NUOnline_id","@nuonlinetv","@tvmu","@tvMuOfficial","@tvmuhammadiyah","@tvmu_official","@tvMuChannel","@kemenagri","@KementerianAgamaRI","@kemenag","@kemenagRIofficial","@BimasIslam","@bimasislamkemenag","@muitvofficial","@MUIDigital","@muidigital","@mui_digital","@TVMUI","@majelisulamaindonesia","@muawanahqu"];
 const UA = { "user-agent": "Mozilla/5.0 (compatible; MuawanahQu/1.0; +https://muawanahku.santripay.com)", "accept-language": "id" };
 for (const h of H) {
   try {
