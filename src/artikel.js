@@ -201,7 +201,11 @@ export function Sampul({ a, bentuk = "lebar", label = true, atas = false }) {
 }
 
 // ---------- komponen daftar (v8.2 gaya majalah: sorotan geser, rak per kategori, spanduk kategori) ----------
-const buka = a => nav.go("artikelBaca", { i: a.i });
+// v8.17 situs yang mengizinkan dibuka di dalam aplikasi (diperiksa 18 Des 2026: tanpa X-Frame-Options/CSP frame-ancestors).
+// NU Online, MUI, Kemenag, Suara Muhammadiyah, LPPOM MUI menolak → tetap dibuka di jendela baca (di atas aplikasi).
+export const BISA_BINGKAI = new Set(["md", "pwmu", "dmi", "nujateng", "sidogiri", "muijatim"]);
+export const bisaDalam = a => !!a && BISA_BINGKAI.has(a.s) && /^https:\/\//.test(a.u);
+const buka = a => nav.go(bisaDalam(a) ? "artikelWeb" : "artikelBaca", { i: a.i });
 const IKON_KAT = { ibadah: "moon", fiqih: "book", doa: "doa", quran: "quran", muamalah: "briefcase", keluarga: "users", hikmah: "sparkle", sirah: "clock", khutbah: "megaphone" };
 export const warnaKat = k => (PAL[k] || PAL.hikmah)[1];
 const isBaru = a => a.t > Date.now() - 864e5;
@@ -254,17 +258,17 @@ export function Pemuat({ onLagi }) {
 // ---------- Beranda: sorotan geser + ikon kategori + daftar terbaru (bergulir sampai 30) ----------
 export function ArtikelBeranda() {
   useApp();
-  const [n, setN] = useState(6), semua = daftarArtikel(), maks = 30;
+  const semua = daftarArtikel();
   if (sedangMuat()) return html`<section class="card ar-sec"><div class="ar-sec-h"><h3>Artikel Islami</h3></div><${Kerangka} n=${3} /></section>`;
   if (!semua.length) return null;
-  const sorot = semua.slice(0, 5), sisa = semua.slice(5), tampil = sisa.slice(0, Math.min(n, maks));
+  // v8.17: Beranda ringkas — sorotan + kategori + 4 terbaru; selebihnya di layar Artikel (Beranda tidak memanjang tanpa ujung)
+  const sorot = semua.slice(0, 5), tampil = semua.slice(5, 9);
   return html`<section class="card ar-sec" aria-label="Artikel Islami">
     <div class="ar-sec-h"><h3>Artikel Islami</h3><button type="button" class="link" onClick=${() => nav.go("artikel")}>Lihat semua</button></div>
     <${Sorotan} l=${sorot} />
     <${IkonKat} jml=${hitungKat(semua)} />
     ${tampil.length ? html`<h4 class="ar-sub">Terbaru</h4><div class="ar-list">${tampil.map(a => html`<${ArtikelItem} a=${a} key=${a.i} />`)}</div>` : null}
-    ${sisa.length > tampil.length && tampil.length < maks ? html`<${Pemuat} onLagi=${() => setN(x => x + 6)} />` : null}
-    ${tampil.length >= Math.min(maks, sisa.length) ? html`<button type="button" class="ar-semua" onClick=${() => nav.go("artikel")}>Lihat semua artikel<${Icon} n="right" s=${16} /></button>` : null}
+    <button type="button" class="ar-semua" onClick=${() => nav.go("artikel")}>Lihat semua artikel (${semua.length})<${Icon} n="right" s=${16} /></button>
   </section>`;
 }
 
@@ -318,7 +322,8 @@ async function bagikan(a) {
   try { if (navigator.share) { await navigator.share({ title: a.j, text: `${a.j} (${namaSumber(a)})`, url: a.u }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
   try { await navigator.clipboard.writeText(teks); toast("Tautan disalin"); } catch (e) { toast("Tautan: " + a.u); }
 }
-export function bukaSitus(a) { try { window.open(a.u, "_blank", "noopener,noreferrer"); } catch (e) { location.href = a.u; } }
+export function bukaSitus(a) { if (bisaDalam(a)) { nav.go("artikelWeb", { i: a.i }); return; } bukaLuar(a); }
+export function bukaLuar(a) { try { window.open(a.u, "_blank", "noopener,noreferrer"); } catch (e) { location.href = a.u; } }
 export function ArtikelBaca({ i }) {
   useApp(); const [hapus, setHapus] = useState(false);
   const a = cari(i);
@@ -332,7 +337,7 @@ export function ArtikelBaca({ i }) {
       <h1 class="ar-h1">${a.j}</h1>
       <p class="ar-meta"><span class="ar-src"><${Icon} n="globe" s=${14} />${namaSumber(a)}</span><span>${situs(a)}</span><span>${tgl(a.t)}</span></p>
       <${Btn} onClick=${() => bukaSitus(a)}><${Icon} n="bookopen" s=${18} /> Baca artikel</${Btn}>
-      <p class="ar-ket">Artikel dibuka dari situs resmi ${namaSumber(a)}. Tutup jendela baca untuk kembali ke aplikasi.</p>
+      <p class="ar-ket">${bisaDalam(a) ? `Artikel dibuka di dalam aplikasi dari situs resmi ${namaSumber(a)}.` : `Situs ${namaSumber(a)} hanya bisa dibuka di jendela baca. Tutup jendela itu untuk kembali ke aplikasi.`}</p>
       <div class="ar-aksi">
         <button type="button" class=${simpan ? "on" : ""} onClick=${() => aturSimpan(a)}><${Icon} n=${simpan ? "bookmark2" : "bookmark"} s=${18} />${simpan ? "Tersimpan" : "Simpan"}</button>
         <button type="button" onClick=${() => bagikan(a)}><${Icon} n="share" s=${18} />Bagikan</button>
@@ -348,4 +353,24 @@ export function ArtikelDiDoa({ judul }) {
   useApp();
   const l = terkaitTeks(judul, 2); if (!l.length) return null;
   return html`<div class="ar-doa"><span class="ar-doa-h">Artikel terkait</span>${l.map(a => html`<${ArtikelItem} a=${a} kecil key=${a.i} />`)}</div>`;
+}
+
+// ---------- v8.17 baca artikel di dalam aplikasi (situs resmi dimuat apa adanya, isi tidak disalin) ----------
+export function ArtikelWeb({ i }) {
+  useApp(); const [muat, setMuat] = useState(true), r = useRef(null);
+  useEffect(() => { // tinggi = sisa layar di bawah kepala (iframe tidak ikut menggulir halaman)
+    const ukur = () => { const el = r.current; if (!el) return; const t = el.getBoundingClientRect().top + (window.scrollY || 0); el.style.height = Math.max(320, (window.visualViewport ? visualViewport.height : innerHeight) - t) + "px"; };
+    ukur(); const t = setTimeout(ukur, 300); addEventListener("resize", ukur); return () => { clearTimeout(t); removeEventListener("resize", ukur); };
+  }, []);
+  const a = cari(i);
+  if (!a) return html`<${SubHeader} title="Artikel" /><div class="wrap">${sedangMuat() ? html`<div class="card"><${Kerangka} n=${3} /></div>` : html`<div class="card ar-kosong-k"><p>Artikel ini sudah tidak ada di daftar.</p><${Btn} onClick=${() => nav.go("artikel")}>Lihat artikel lain</${Btn}></div>`}</div>`;
+  const simpan = adaSimpan(a.i);
+  return html`<${SubHeader} title=${namaSumber(a)} sub=${situs(a)} right=${[
+      html`<button type="button" class="sub-ib" aria-label=${simpan ? "Hapus dari Tersimpan" : "Simpan"} onClick=${() => aturSimpan(a)}><${Icon} n=${simpan ? "bookmark2" : "bookmark"} s=${20} /></button>`,
+      html`<button type="button" class="sub-ib" aria-label="Bagikan" onClick=${() => bagikan(a)}><${Icon} n="share" s=${20} /></button>`]} />
+    <div class="arw" ref=${r}>
+      ${muat ? html`<div class="arw-muat"><span class="arw-spin"></span><small>Membuka ${namaSumber(a)}…</small></div>` : null}
+      <iframe class="arw-f" src=${a.u} title=${a.j} referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-forms" onLoad=${() => setMuat(false)}></iframe>
+      <div class="arw-bawah"><button type="button" onClick=${() => nav.go("artikelBaca", { i: a.i })}><${Icon} n="list" s=${16} />Artikel terkait</button><button type="button" onClick=${() => bukaLuar(a)}><${Icon} n="globe" s=${16} />Buka di browser</button></div>
+    </div>`;
 }
