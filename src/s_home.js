@@ -43,6 +43,7 @@ import { KabarPondok, StoryBar } from "./kabar.js";
 import { AjakNotif, statusPush, kotakBelum, mulaiKotak } from "./notif.js";
 import { KartuPasang, bisaPasang, pasang } from "./pasang.js";
 import { ArtikelBeranda } from "./artikel.js";
+import { VideoBeranda } from "./video.js";
 import { KartuHariIni } from "./hariini.js";
 import { KartuKuis } from "./kuis.js";
 import { bolehLaporan, belumDibaca } from "./laporan.js";
@@ -175,6 +176,7 @@ export function tilesFor(st) {
   add("award", "Data Alumni", "indigo", () => nav.go("alumni"));
   add("bookopen", "Info Pondok", "slate", () => nav.go("dokumen"));
   add("dokumen", "Artikel Islami", "emerald", () => nav.go("artikel")); // v7.5
+  add("video", "Video Islami", "pink", () => nav.go("video")); // v8.6
   add("bintang", "Kuis Islami", "gold", () => nav.go("kuis")); // v7.8
   if (r.includes("guru_mapel") && (st.ajar || []).length) add("award", "Rapor", "gold", () => nav.go("raporList")); // v5.88: rapor santri kelas yang diajar
   if (r.includes("guru_mapel")) [...new Set(st.ajar.map(([m]) => m))].forEach(m => add("layers", "Mapel " + L.mapelById(m).nama.replace("Pendidikan ", "").replace("Bahasa ", "B. "), MAPEL_COLOR[m], () => nav.go("mapel", { mapel: m })));
@@ -392,6 +394,7 @@ export function Beranda() {
     <${KartuLaporan} />
     <${InfoLibur} />
     <${KartuPasang} /><${AjakNotif} />
+    <${VideoBeranda} />
     <${ArtikelBeranda} />
     </div>`;
 }
@@ -617,7 +620,8 @@ export function WaliBeranda() {
       <${WL.BulanIni} s=${s} />
       ${aiAda() ? html`<button type="button" class="wl-peng lap-wl ai-wl" onClick=${() => nav.go("asisten")}><span class="wl-ic"><${Icon} n="sparkle" s=${18} /></span><span class="wl-kt"><small>Tanya perkembangan ananda kapan saja</small><b>Asisten AI</b></span><${Icon} n="right" s=${18} c="#9AB0A5" /></button>` : null}
       <${KartuAI} judul="Ringkasan untuk Ayah/Bunda" tombol="Buat ringkasan perkembangan" ket="AI merangkum perkembangan ananda dari data pondok dalam bahasa yang mudah dipahami." buat=${() => ringkasWali(s)} />
-      <${ArtikelBeranda} />
+      <${VideoBeranda} />
+    <${ArtikelBeranda} />
     </div>`;
 }
 export function WaliHafalan() {

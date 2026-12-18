@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v8.6", tgl: "18 Desember 2026", penting: true,
+    staf: ["Video Islami di Beranda: video terbaru dari NU Online, Suara Muhammadiyah TV, Tebuireng, Lirboyo, dan Sidogiri, diputar langsung di aplikasi.", "Admin bisa menambah atau menyembunyikan video (tombol + di layar Video Islami)."],
+    wali: ["Ada Video Islami di Beranda: kajian, doa, dan kisah dari lembaga Islam terpercaya."] },
   { v: "v8.5", tgl: "17 Desember 2026", penting: true,
     staf: ["Video Story kini boleh sampai 30 MB. Video yang lebih besar dikecilkan otomatis di HP sebelum diunggah."], wali: [] },
   { v: "v8.4", tgl: "17 Desember 2026", penting: true,

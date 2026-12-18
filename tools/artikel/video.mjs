@@ -1,0 +1,69 @@
+// v8.6 Video Islami (keputusan pengguna 18 Des 2026: seperti bagian Video NU Online) — video terbaru dari channel
+// YouTube lembaga Islam resmi lewat RSS channel YouTube (tanpa kunci API). Yang disimpan HANYA id video, judul, sumber,
+// kategori, tanggal; video diputar dari YouTube (youtube-nocookie) saat diketuk. Siaran LIVE & berita lembaga dibuang.
+// Hasil: mk_video/daftar {item:[{i,j,s,k,t}], ts}. Jalan: .github/workflows/artikel.yml setelah artikel (tiap 3 jam).
+// Uji tanpa menulis: node tools/artikel/video.mjs --uji
+import { kategori } from "./ambil.mjs";
+
+const UJI = process.argv.includes("--uji");
+const MAKS = 150, HARI = 180;
+// id channel diperiksa 18 Des 2026 (nama channel dari halaman channel). bebas = judul tanpa kategori dianggap "hikmah"
+// (channel dakwah); tanpa bebas = harus cocok kategori (channel yang juga memuat berita lembaga).
+export const CHANNEL = [
+  { id: "nu", nama: "NU Online", ch: "UCO3muy2MWpMLBB21a_9DVpw", bebas: 1 },
+  { id: "smtv", nama: "Suara Muhammadiyah TV", ch: "UCvG10IRI-NoKVBE7D_RTwCw" },
+  { id: "tbi", nama: "Tebuireng", ch: "UCqi42HZjB9B_ZZeA5VvZl3g", bebas: 1 },
+  { id: "lirboyo", nama: "Pondok Lirboyo", ch: "UC1wp3kuLwwq48KpNXyp8Zpg", bebas: 1 },
+  { id: "sidogiri", nama: "Sidogiri TV", ch: "UCAM8dzszA3SfDo30Xe7zMlA", bebas: 1 },
+];
+const UA = { "user-agent": "Mozilla/5.0 (compatible; MuawanahQu/1.0; +https://muawanahku.santripay.com)" };
+const ENT = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", "#39": "'" };
+const urai = s => String(s || "").replace(/&(#?\w+);/g, (m, n) => ENT[n] ?? (n[0] === "#" ? String.fromCodePoint(+n.slice(1)) : m)).replace(/\s+/g, " ").trim();
+// siaran langsung / rekaman live (panjang berjam-jam), cuplikan acara, dan promosi tidak diambil
+const BUANG_V = /\blive\b|🔴|siaran langsung|livestream|streaming|road to|teaser|trailer|promo|behind the scene|vlog|#shorts|haul\b|harlah|milad .*\d{3}|wisuda|pelantikan|rakernas|muktamar|resepsi/i;
+const SHOLAWAT = /shalawat|sholawat|selawat|qasidah|qosidah|nasyid|maulid|selection|burdah|dziba|habsyi|lalaran|nadham|nazham/i;
+
+export async function kumpulkan(log = console.log) {
+  const hasil = [];
+  for (const c of CHANNEL) {
+    let n = 0, lolos = 0;
+    try {
+      const r = await fetch("https://www.youtube.com/feeds/videos.xml?channel_id=" + c.ch, { headers: UA });
+      if (!r.ok) { log(`${c.id}: HTTP ${r.status}`); continue; }
+      const x = await r.text();
+      for (const b of x.match(/<entry>[\s\S]*?<\/entry>/g) || []) {
+        n++;
+        const i = (b.match(/<yt:videoId>([\w-]{11})<\/yt:videoId>/) || [])[1], j = urai((b.match(/<title>([\s\S]*?)<\/title>/) || [])[1]);
+        const t = Date.parse((b.match(/<published>([^<]+)<\/published>/) || [])[1] || "");
+        if (!i || !j || BUANG_V.test(j)) continue;
+        // channel dakwah: judul tanpa kata kategori tetap masuk sebagai Hikmah, asal lolos saringan berita/politik
+        const k = SHOLAWAT.test(j) && kategori(j + " doa") ? "doa" : kategori(c.bebas ? j + " kajian" : j, [], !c.bebas);
+        if (!k) continue;
+        hasil.push({ i, j: j.replace(/\s*#\S+/g, "").slice(0, 160), s: c.id, k, t: isNaN(t) ? Date.now() : t }); lolos++;
+      }
+    } catch (e) { log(`${c.id}: gagal ${e.message}`); }
+    log(`${c.id}: mentah=${n} lolos=${lolos}`);
+  }
+  return hasil;
+}
+export function gabung(lama, baru, now = Date.now()) {
+  const peta = new Map((lama || []).map(x => [x.i, x]));
+  for (const x of baru) peta.set(x.i, { ...(peta.get(x.i) || {}), ...x, t: (peta.get(x.i) || {}).t || x.t });
+  return [...peta.values()].filter(x => x.t > now - HARI * 864e5).sort((a, b) => b.t - a.t).slice(0, MAKS);
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  const hasil = await kumpulkan();
+  if (UJI) { hasil.sort((a, b) => b.t - a.t).forEach(x => console.log(`[${x.s}/${x.k}] ${new Date(x.t).toISOString().slice(0, 10)} ${x.j}`)); process.exit(0); }
+  if (!hasil.length) { console.log("Tidak ada video yang terambil — dokumen tidak diubah."); process.exit(0); }
+  if (!process.env.GOOGLE_APPLICATION_CREDENTIALS) { console.log("Belum ada akses ke Firebase — dilewati."); process.exit(0); }
+  const { initializeApp, applicationDefault } = await import("firebase-admin/app");
+  const { getFirestore } = await import("firebase-admin/firestore");
+  initializeApp({ credential: applicationDefault(), projectId: "muawanahku-15687" });
+  const ref = getFirestore().collection("mk_video").doc("daftar");
+  const lama = ((await ref.get()).data() || {}).item || [];
+  const item = gabung(lama, hasil), sebelum = new Set(lama.map(x => x.i)), nBaru = item.filter(x => !sebelum.has(x.i)).length;
+  if (!nBaru && item.length === lama.length) { console.log("Tidak ada video baru."); process.exit(0); }
+  await ref.set({ item, ts: Date.now() });
+  console.log(`Tersimpan ${item.length} video (${nBaru} baru).`);
+}
