@@ -13,7 +13,7 @@ import { NAMA_AR } from "./quran_nama.js";
 import { tajwidAyat, JENIS as JENIS_TJ } from "./tajwid.js";
 
 // ---------- data ----------
-let _data = null, _janji = null, _terj = null, _janjiT = null;
+let _data = null, _janji = null, _terj = null, _janjiT = null, _cat = null;
 const GAGAL = "Data Al-Qur'an belum bisa dimuat. Periksa internet lalu buka lagi (setelah sekali terbuka, bisa dibaca tanpa internet).";
 const ambil = u => fetch(u).catch(() => { throw new Error(GAGAL); }).then(r => { if (!r.ok) throw new Error(GAGAL); return r.json(); });
 function muatArab() {
@@ -26,7 +26,11 @@ function muatArab() {
     _data = { a: d.a, h: d.h, hal, baris: null }; return jb.then(b => { _data.baris = b; return _data; });
   }).catch(e => { _janji = null; throw e; }));
 }
-const muatTerjemah = () => (_terj ? Promise.resolve(_terj) : (_janjiT = _janjiT || ambil("quran/terjemah.json?v=" + __ASETV__).then(t => (_terj = t)).catch(e => { _janjiT = null; throw e; })));
+// v8.15: Terjemah Kemenag Edisi Penyempurnaan 2019 (LPMQ) + catatan kaki resminya (catatan.json: {"s:a": [teks bertanda "[[n]]", [[n, isi]]]})
+const muatTerjemah = () => (_terj ? Promise.resolve(_terj) : (_janjiT = _janjiT || Promise.all([ambil("quran/terjemah.json?v=" + __ASETV__), ambil("quran/catatan.json?v=" + __ASETV__).catch(() => ({}))]).then(([t, c]) => { _cat = c; return (_terj = t); }).catch(e => { _janjiT = null; throw e; })));
+// teks terjemah dengan nomor catatan kaki (superskrip) + daftar catatan kaki di bawahnya
+const TrTeks = ({ s, a }) => { const c = _cat && _cat[s + ":" + a]; if (!c) return (_terj && _terj[s - 1][a - 1]) || ""; return html`${c[0].split(/\[\[(\d+)\]\]/).map((x, i) => i % 2 ? html`<sup class="qr-fn" key=${i}>${x})</sup>` : x)}`; };
+const CatatanKaki = ({ s, a }) => { const c = _cat && _cat[s + ":" + a]; return c ? html`<ol class="qr-fnl">${c[1].map(([n, t]) => html`<li key=${n}><b>${n})</b> ${t}</li>`)}</ol>` : null; };
 function useQuran(terjemah) {
   const [, setV] = useState(0), [err, setErr] = useState("");
   useEffect(() => { let hidup = true; Promise.all([muatArab(), terjemah ? muatTerjemah() : 0]).then(() => hidup && setV(v => v + 1)).catch(e => hidup && setErr(e.message)); return () => { hidup = false; }; }, [terjemah]);
@@ -292,7 +296,7 @@ export function QuranTajwid() {
     </div>`}</div>`;
 }
 // v6.14 Suara Offline: unduh murottal per qori (semua / per juz), lihat ruang HP, hapus. Teks mushaf & terjemah juga dicek.
-const TEKS = ["arab.json", "baris.json", "lpmq.woff2", "terjemah.json"].map(f => "quran/" + f + "?v=" + __ASETV__).concat("dzikir/dzikir.json?v=" + __ASETV__);
+const TEKS = ["arab.json", "baris.json", "lpmq.woff2", "terjemah.json", "catatan.json"].map(f => "quran/" + f + "?v=" + __ASETV__).concat("dzikir/dzikir.json?v=" + __ASETV__);
 async function cekTeks() { try { if (!window.caches) return null; for (const u of TEKS) if (!(await caches.match(u))) return false; return true; } catch (e) { return null; } }
 const namaRentang = (n1, n2) => { const [s1, a1] = UN.sa(n1), [s2, a2] = UN.sa(n2); return `${nama(s1)}${a1 > 1 ? " " + a1 : ""} – ${nama(s2)}${a2 < SURAH[s2 - 1][3] ? " " + a2 : ""}`; };
 export function QuranUnduh() {
@@ -613,7 +617,7 @@ export function QuranAyat({ s = 1, a = 1 }) {
           <button type="button" class="qr-ib" aria-label="Simpan ayat" onClick=${() => togSimpan(s, i + 1)}><${Icon} n="bookmark2" s=${19} /></button>
           <button type="button" class="qr-ib" aria-label="Lainnya" onClick=${() => setAksi([s, i + 1])}><${Icon} n="dots" s=${19} /></button></span></div>
         <p class="qr-ar" dir="rtl"><${ArabAyat} s=${s} a=${i + 1} t=${t} /> <${AkhirAyat} n=${i + 1} /></p>
-        ${baca().terjemah !== false ? html`<p class="qr-tr"><b>${i + 1}.</b> ${_terj[s - 1][i]}</p>` : null}</article>`)}
+        ${baca().terjemah !== false ? html`<p class="qr-tr"><b>${i + 1}.</b> <${TrTeks} s=${s} a=${i + 1} /></p><${CatatanKaki} s=${s} a=${i + 1} />` : null}</article>`)}
       <div class="qr-nav">${s > 1 ? html`<button type="button" class="qr-b2" onClick=${() => nav.replace("quranAyat", { s: s - 1, a: 1 })}>‹ ${nama(s - 1)}</button>` : html`<span></span>`}
         ${s < 114 ? html`<button type="button" class="qr-b1" onClick=${() => nav.replace("quranAyat", { s: s + 1, a: 1 })}>${nama(s + 1)} ›</button>` : null}</div></div>`}
     ${siap ? html`<${IkutiAyat} s=${s} /><${BarMurottal} mulai=${[s, cur]} />` : null}
@@ -776,8 +780,8 @@ export function TafsirAyat({ s = 1, a = 1, tab: tab0 }) {
     <${TabTf} tab=${tab} setTab=${setTab} />
     <div class="tf-isi">
       ${tab !== "terjemah" && eT ? html`<p class="qr-kosong">${eT}</p>` : tab !== "terjemah" && !adaTf ? html`<${Kerangka} n=${4} jenis="teks" />`
-        : html`<small class="tf-sumber">${SUMBER_TF}${tab === "tahlili" ? " · Tafsir Tahlili" : tab === "wajiz" ? " · Tafsir Wajiz" : " · Terjemah Kemenag"}</small>
-          <div lang="id" class=${"tf-teks" + (tab === "terjemah" ? " tf-tr" : "")}><${TeksTafsir} t=${teks} /></div>`}
+        : html`<small class="tf-sumber">${SUMBER_TF}${tab === "tahlili" ? " · Tafsir Tahlili" : tab === "wajiz" ? " · Tafsir Wajiz" : " · Terjemah Kemenag Edisi Penyempurnaan 2019"}</small>
+          <div lang="id" class=${"tf-teks" + (tab === "terjemah" ? " tf-tr" : "")}>${tab === "terjemah" ? html`<p><${TrTeks} s=${s} a=${a} /></p><${CatatanKaki} s=${s} a=${a} />` : html`<${TeksTafsir} t=${teks} />`}</div>`}
       <div class="tf-bawah">${sesudah ? html`<button type="button" class="qr-b1" onClick=${() => ke(sesudah)}>‹ ${sesudah[0] !== s ? nama(sesudah[0]) + " " : "Ayat "}${sesudah[1]}</button>` : html`<span></span>`}
         ${sebelum ? html`<button type="button" class="qr-b2" onClick=${() => ke(sebelum)}>${sebelum[0] !== s ? nama(sebelum[0]) + " " : "Ayat "}${sebelum[1]} ›</button>` : null}</div>
       <button type="button" class="tf-baca" onClick=${() => nav.go("quranAyat", { s, a })}><${Icon} n="bookopen" s=${18} />Baca surah ${nama(s)}</button></div>

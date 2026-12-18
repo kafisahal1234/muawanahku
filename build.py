@@ -21,7 +21,7 @@ import os, shutil
 os.makedirs("dist/vendor", exist_ok=True)
 # Al-Qur'an (teks Kemenag + terjemah + huruf LPMQ): berkas terpisah, dimuat saat menu Al-Qur'an dibuka
 os.makedirs("dist/quran", exist_ok=True)
-for _q in ["arab.json", "terjemah.json", "lpmq.woff2", "baris.json"]: shutil.copy("aset_quran/" + _q, "dist/quran/" + _q)
+for _q in ["arab.json", "terjemah.json", "catatan.json", "lpmq.woff2", "baris.json"]: shutil.copy("aset_quran/" + _q, "dist/quran/" + _q)
 os.makedirs("dist/dzikir", exist_ok=True); shutil.copy("aset_dzikir/dzikir.json", "dist/dzikir/dzikir.json")
 if os.path.isdir("aset_tafsir"): shutil.copytree("aset_tafsir", "dist/tafsir", dirs_exist_ok=True)  # v8.9 Tafsir Kemenag per surah
 if os.path.isdir("aset_artikel"): shutil.copytree("aset_artikel", "dist/artikel", dirs_exist_ok=True)  # v7.7 foto sampul artikel
