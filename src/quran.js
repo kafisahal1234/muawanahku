@@ -147,7 +147,8 @@ export function Quran() {
     <${PilihTampilan} x=${tanya} onClose=${() => setTanya(null)} />
     ${cari ? html`<${Sheet} open=${true} onClose=${() => setCari(false)}><div class="qr-carimenu">
       <button type="button" onClick=${() => { setCari(false); nav.go("quranCari", { jenis: "ayat" }); }}><${Icon} n="search" s=${22} /> Cari Ayat Al-Qur'an</button>
-      <button type="button" onClick=${() => { setCari(false); nav.go("quranCari", { jenis: "terjemah" }); }}><${Icon} n="search" s=${22} /> Cari Terjemah</button></div></${Sheet}>` : null}
+      <button type="button" onClick=${() => { setCari(false); nav.go("quranCari", { jenis: "terjemah" }); }}><${Icon} n="search" s=${22} /> Cari Terjemah</button>
+      <button type="button" onClick=${() => { setCari(false); nav.go("tafsir"); }}><${Icon} n="bookopen" s=${22} /> Terjemah & Tafsir</button></div></${Sheet}>` : null}
   </div>`;
 }
 // beberapa kata awal juz (diambil dari teks setelah data dimuat)
@@ -352,6 +353,7 @@ function AksiAyat({ x, onClose, terjemahkan }) {
     <button type="button" onClick=${() => { togSimpan(s, a); onClose(); }}><${Icon} n="bookmark2" s=${22} />${simpan ? "Hapus dari tersimpan" : "Simpan ayat"}</button>
     <button type="button" onClick=${() => { catatBaca(s, a, true); toast("Ditandai sebagai terakhir dibaca"); onClose(); }}><${Icon} n="check" s=${22} />Tandai terakhir dibaca</button>
     <button type="button" onClick=${salin}><${Icon} n="file" s=${22} />Salin ayat</button>
+    <button type="button" onClick=${() => { onClose(); nav.go("tafsirAyat", { s, a }); }}><${Icon} n="bookopen" s=${22} />Terjemah & tafsir ayat ini</button>
     ${terjemahkan ? html`<button type="button" onClick=${() => { onClose(); nav.replace("quranAyat", { s, a }); }}><${Icon} n="list" s=${22} />Lihat terjemah</button>` : null}</div></${Sheet}>`;
 }
 
@@ -654,6 +656,114 @@ export function QuranCari({ jenis = "terjemah" }) {
     ${err ? html`<p class="qr-kosong">${err}</p>` : null}
     <div class="qr-list">${hasil.map(([s, a]) => html`<button type="button" class="qr-simpan-b qr-hasil" onClick=${() => nav.go("quranAyat", { s, a })}><b>QS. ${nama(s)}: ${a}</b><span class="qr-ar" dir="rtl">${_data.a[s - 1][a - 1]}</span><small>${_terj[s - 1][a - 1]}</small></button>`)}
       ${qq.length >= 2 && siap && !hasil.length ? html`<p class="qr-kosong">Tidak ditemukan.</p>` : null}${hasil.length >= 60 ? html`<p class="qr-kosong">Menampilkan 60 hasil pertama. Perjelas kata kunci.</p>` : null}</div>
+  </div>`;
+}
+
+// ---------- v8.9 Terjemah & Tafsir (seperti NU Online) ----------
+// Sumber: Tafsir Kemenag RI — Tafsir Tahlili (lengkap) & Tafsir Wajiz (ringkas), data quran.kemenag.go.id lewat paket npm
+// "quran-kemenag" (tools/quran/tafsir.py → aset_tafsir/<surah>.json = [[wajiz, tahlili], ...]). Dimuat per surah saat dibuka,
+// tersimpan di HP lewat service worker (?v=). Teks tidak diubah.
+const _tf = new Map(), _tfJ = new Map();
+function muatTafsir(s) {
+  if (_tf.has(s)) return Promise.resolve(_tf.get(s));
+  if (!_tfJ.has(s)) _tfJ.set(s, fetch(`tafsir/${s}.json?v=${__ASETV__}`).then(r => { if (!r.ok) throw 0; return r.json(); })
+    .then(d => { _tf.set(s, d); _tfJ.delete(s); return d; }).catch(() => { _tfJ.delete(s); throw new Error("Tafsir belum bisa dimuat. Periksa internet lalu coba lagi (setelah sekali dibuka, bisa dibaca tanpa internet)."); }));
+  return _tfJ.get(s);
+}
+const TAB_TF = [["terjemah", "Terjemah"], ["tahlili", "Tafsir Tahlili"], ["wajiz", "Tafsir Wajiz"]];
+const SUMBER_TF = "Sumber: Kemenag RI";
+const tfUk = () => baca().ukTf || 17;
+const teksTf = (s, a, tab) => tab === "terjemah" ? (_terj ? _terj[s - 1][a - 1] : "") : ((_tf.get(s) || [])[a - 1] || [])[tab === "wajiz" ? 0 : 1] || "";
+// paragraf & daftar bernomor ("1. …") dirapikan seperti di NU Online
+function TeksTafsir({ t }) {
+  const blok = String(t || "").split(/\n+/).map(x => x.trim()).filter(Boolean);
+  return html`${blok.map((p, i) => { const m = p.match(/^(\d{1,2})\.\s+(.*)$/s); return m ? html`<p class="tf-li" key=${i}><b>${m[1]}.</b><span>${m[2]}</span></p>` : html`<p key=${i}>${p}</p>`; })}`;
+}
+function TabTf({ tab, setTab }) {
+  return html`<div class="tf-tab" role="tablist">${TAB_TF.map(([k, l]) => html`<button type="button" role="tab" aria-selected=${tab === k} class=${tab === k ? "on" : ""} onClick=${() => { setTab(k); tulis({ tfTab: k }); }}>${l}</button>`)}</div>`;
+}
+const IlusTafsir = () => html`<svg class="tf-ilus" viewBox="0 0 24 24" width="120" height="120" aria-hidden="true"><path d="M1.8 7.8c0-.7.5-1 1.1-.9L12 8.4l9.1-1.5c.6-.1 1.1.2 1.1.9v10.4L12 19.8 1.8 18.2z" fill="#3E9C8A" /><path d="M3 6.2C6 5.5 9.6 6.1 11.6 7.8v10.4C9.6 16.8 6 16.4 3 16.9zM21 6.2c-3-.7-6.6-.1-8.6 1.6v10.4c2-1.4 5.6-1.8 8.6-1.3z" fill="#DCEBF7" /><circle cx="13.4" cy="11.4" r="4.1" fill="#F4F9FD" opacity=".85" /><circle cx="13.4" cy="11.4" r="4.1" fill="none" stroke="#36424C" stroke-width="1.2" /><path d="M16.4 14.5l3.6 3.6" stroke="#36424C" stroke-width="1.9" stroke-linecap="round" /></svg>`;
+// potongan teks di sekitar kata yang dicari + sorotan
+function Cuplik({ t, k }) {
+  const i = t.toLowerCase().indexOf(k); if (i < 0) return html`${t.slice(0, 160)}…`;
+  const a = Math.max(0, i - 70), b = Math.min(t.length, i + k.length + 110);
+  return html`${a ? "…" : ""}${t.slice(a, i)}<mark>${t.slice(i, i + k.length)}</mark>${t.slice(i + k.length, b)}${b < t.length ? "…" : ""}`;
+}
+export function TafsirCari({ tab: tab0 }) {
+  useApp(); useTemaQuran(); pasangHuruf();
+  const { siap } = useQuran(true), [tab, setTab] = useState(tab0 || baca().tfTab || "terjemah"), [q, setQ] = useState(""), [qq, setQq] = useState(""), [muat, setMuat] = useState(0), [err, setErr] = useState("");
+  useEffect(() => { const t = setTimeout(() => setQq(q.trim().toLowerCase()), 300); return () => clearTimeout(t); }, [q]);
+  // tafsir semua surah dimuat bertahap saat mencari di tab tafsir (sekali saja; berikutnya dari HP)
+  useEffect(() => {
+    if (tab === "terjemah" || qq.length < 3) return; let hidup = true;
+    (async () => { for (let s = 1; s <= 114 && hidup; s += 6) { try { await Promise.all([0, 1, 2, 3, 4, 5].map(i => s + i <= 114 ? muatTafsir(s + i) : 0)); } catch (e) { if (hidup) setErr(e.message); return; } if (hidup) setMuat(_tf.size); } })();
+    return () => { hidup = false; };
+  }, [tab, qq.length >= 3]);
+  const hasil = useMemo(() => {
+    if (qq.length < 3 || (tab === "terjemah" && !siap)) return [];
+    const out = [];
+    for (let s = 1; s <= 114 && out.length < 80; s++) {
+      if (tab !== "terjemah" && !_tf.has(s)) continue;
+      for (let a = 1; a <= SURAH[s - 1][3] && out.length < 80; a++) if (teksTf(s, a, tab).toLowerCase().includes(qq)) out.push([s, a]);
+    }
+    return out;
+  }, [qq, tab, siap, muat]);
+  const akhir = baca().tfAkhir || baca().akhir || { s: 1, a: 1 };
+  return html`<div class="qr tf">
+    <header class="qr-top"><button type="button" class="qr-ib" aria-label="Kembali" onClick=${() => nav.back()}><${Icon} n="left" s=${24} /></button>
+      <label class="tf-q"><${Icon} n="search" s=${18} /><input type="search" placeholder="Tulis kata pencarian" value=${q} onInput=${e => setQ(e.target.value)} aria-label="Cari kata dalam terjemah dan tafsir" /></label></header>
+    <${TabTf} tab=${tab} setTab=${setTab} />
+    ${qq.length < 3 ? html`<div class="tf-kosong"><${IlusTafsir} /><b>Cari Kata dalam Terjemah/Tafsir Al-Qur'an</b>
+        <p>Tulis kata kunci pencarian pada kolom di atas untuk mencarinya dalam terjemah, tafsir tahlili, dan tafsir wajiz.</p><span>atau</span>
+        <button type="button" class="tf-lihat" onClick=${() => nav.go("tafsirAyat", { s: akhir.s, a: akhir.a, tab })}>Lihat Terjemah & Tafsir per Ayat</button>
+        <small class="tf-sumber-k">${SUMBER_TF} (Tafsir Tahlili & Tafsir Wajiz)</small></div>`
+    : html`<div class="tf-hasil">
+        ${err ? html`<p class="qr-kosong">${err}</p>` : null}
+        ${tab !== "terjemah" && muat < 114 && !err ? html`<p class="tf-muat">Menyiapkan tafsir ${muat} dari 114 surah…</p>` : null}
+        ${hasil.map(([s, a]) => html`<button type="button" class="tf-h" key=${s + ":" + a} onClick=${() => nav.go("tafsirAyat", { s, a, tab })}><b>QS. ${nama(s)}: Ayat ${a}</b><span><${Cuplik} t=${teksTf(s, a, tab)} k=${qq} /></span></button>`)}
+        ${!hasil.length && (tab === "terjemah" ? siap : muat >= 114) ? html`<p class="qr-kosong">Tidak ditemukan.</p>` : null}
+        ${hasil.length >= 80 ? html`<p class="qr-kosong">Menampilkan 80 hasil pertama. Perjelas kata kunci.</p>` : null}</div>`}
+  </div>`;
+}
+function UkuranTafsir({ open, onClose }) {
+  useSegar(); if (!open) return null;
+  const u = baca().ukuran || 28, t = tfUk();
+  const set = o => { tulis(o); if (o.ukuran) setUkuran(); window.dispatchEvent(new Event("mq-quran")); };
+  const Geser = ({ jdl, min, max, v, k, contoh, ar }) => html`<div class="qr-ukb"><h5>${jdl}</h5>
+    <div class="qr-uk-r"><button type="button" class="qr-ib" aria-label="Perkecil" onClick=${() => set({ [k]: Math.max(min, v - (ar ? 2 : 1)) })}>−</button><input type="range" min=${min} max=${max} step=${ar ? 2 : 1} value=${v} onInput=${e => set({ [k]: Number(e.target.value) })} aria-label=${jdl} /><button type="button" class="qr-ib" aria-label="Perbesar" onClick=${() => set({ [k]: Math.min(max, v + (ar ? 2 : 1)) })}>+</button></div>
+    <p class=${ar ? "qr-uk-a" : "tf-uk-c"} style=${`font-size:${v}px`}>${contoh}</p></div>`;
+  return html`<${Sheet} open=${true} title="Ukuran huruf" onClose=${onClose}><div class="qr-uk">
+    <${Geser} jdl="Ukuran Teks Arab" min=${18} max=${44} v=${u} k="ukuran" contoh=${BASMALAH} ar=${1} />
+    <${Geser} jdl="Ukuran Terjemah & Tafsir" min=${14} max=${24} v=${t} k="ukTf" contoh="Dengan nama Allah Yang Maha Pengasih, Maha Penyayang." /></div></${Sheet}>`;
+}
+export function TafsirAyat({ s = 1, a = 1, tab: tab0 }) {
+  useApp(); useSegar(); useTemaQuran(); pasangHuruf(); setUkuran();
+  s = Number(s) || 1; a = Math.min(Math.max(Number(a) || 1, 1), SURAH[s - 1][3]);
+  const { siap, err } = useQuran(true), [tab, setTab] = useState(tab0 || baca().tfTab || "terjemah"), [, setV] = useState(0), [eT, setET] = useState(""), [pergi, setPergi] = useState(false), [uk, setUk] = useState(false);
+  useEffect(() => { let h = true; setET(""); muatTafsir(s).then(() => h && setV(v => v + 1)).catch(e => h && setET(e.message)); tulis({ tfAkhir: { s, a } }); return () => { h = false; }; }, [s, a]);
+  useEffect(() => { const el = document.querySelector(".tf-isi"); if (el) el.scrollTop = 0; window.scrollTo(0, 0); }, [s, a]);
+  const sebelum = a > 1 ? [s, a - 1] : s > 1 ? [s - 1, SURAH[s - 2][3]] : null, sesudah = a < SURAH[s - 1][3] ? [s, a + 1] : s < 114 ? [s + 1, 1] : null;
+  const ke = x => x && nav.replace("tafsirAyat", { s: x[0], a: x[1], tab });
+  const teks = teksTf(s, a, tab), adaTf = _tf.has(s);
+  return html`<div class="qr tf tf-ayat" style=${`--tf-uk:${tfUk()}px`}>
+    <header class="qr-top"><button type="button" class="qr-ib" aria-label="Kembali" onClick=${() => nav.back()}><${Icon} n="left" s=${24} /></button><b>Tafsir</b>
+      <button type="button" class="qr-ib" aria-label="Pergi ke surah dan ayat" onClick=${() => setPergi(true)}><${Icon} n="list" s=${22} /></button>
+      <button type="button" class="qr-ib qr-aA" aria-label="Ukuran huruf" onClick=${() => setUk(true)}>aA</button></header>
+    <div class="tf-nav"><button type="button" class="qr-ib" aria-label="Ayat sebelumnya" disabled=${!sebelum} onClick=${() => ke(sebelum)}><${Icon} n="left" s=${22} /></button>
+      <b>QS. ${nama(s)}: Ayat ${a} (Juz ${juzDari(s, a)})</b>
+      <button type="button" class="qr-ib" aria-label="Ayat berikutnya" disabled=${!sesudah} onClick=${() => ke(sesudah)}><${Icon} n="right" s=${22} /></button></div>
+    ${err ? html`<p class="qr-kosong">${err}</p>` : !siap ? html`<div style="padding:16px"><${Kerangka} n=${2} jenis="teks" /></div>`
+      : html`<p class="qr-ar tf-ar" dir="rtl"><${ArabAyat} s=${s} a=${a} t=${_data.a[s - 1][a - 1]} /> <${AkhirAyat} n=${a} /></p>`}
+    <${TabTf} tab=${tab} setTab=${setTab} />
+    <div class="tf-isi">
+      ${tab !== "terjemah" && eT ? html`<p class="qr-kosong">${eT}</p>` : tab !== "terjemah" && !adaTf ? html`<${Kerangka} n=${4} jenis="teks" />`
+        : html`<small class="tf-sumber">${SUMBER_TF}${tab === "tahlili" ? " · Tafsir Tahlili" : tab === "wajiz" ? " · Tafsir Wajiz" : " · Terjemah Kemenag"}</small>
+          <div class=${"tf-teks" + (tab === "terjemah" ? " tf-tr" : "")}><${TeksTafsir} t=${teks} /></div>`}
+      <div class="tf-bawah">${sebelum ? html`<button type="button" class="qr-b2" onClick=${() => ke(sebelum)}>‹ ${sebelum[0] !== s ? nama(sebelum[0]) + " " : "Ayat "}${sebelum[1]}</button>` : html`<span></span>`}
+        ${sesudah ? html`<button type="button" class="qr-b1" onClick=${() => ke(sesudah)}>${sesudah[0] !== s ? nama(sesudah[0]) + " " : "Ayat "}${sesudah[1]} ›</button>` : null}</div>
+      <button type="button" class="tf-baca" onClick=${() => nav.go("quranAyat", { s, a })}><${Icon} n="bookopen" s=${18} />Baca surah ${nama(s)}</button></div>
+    <${PergiKe} open=${pergi} onClose=${() => setPergi(false)} onPergi=${(s2, a2) => nav.replace("tafsirAyat", { s: s2, a: a2, tab })} />
+    <${UkuranTafsir} open=${uk} onClose=${() => setUk(false)} />
   </div>`;
 }
 

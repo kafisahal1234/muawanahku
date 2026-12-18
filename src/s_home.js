@@ -135,6 +135,7 @@ export function tilesFor(st) {
   const r = st.roles, t = [], add = (icon, label, color, go, badge) => { if (!t.find(x => x.label === label)) t.push({ icon, label, color, go, badge }); };
   const a = L.asramaOf(st.id), hq = L.halaqahOf(st.id);
   add("quranI", "Al-Qur'an", "teal", () => nav.go("quran"));
+  add("tafsirI", "Terjemah & Tafsir", "teal", () => nav.go("tafsir")); // v8.9
   add("doaI", "Dzikir & Doa", "teal", () => nav.go("dzikir"));
   add("jamI", "Jadwal Sholat", "teal", () => nav.go("sholat"));
   add("iqra", "Buku Iqra", "teal", () => nav.go("iqra"));
@@ -175,8 +176,8 @@ export function tilesFor(st) {
   add("users", "Tim", "teal", () => nav.go("tim"));
   add("award", "Data Alumni", "indigo", () => nav.go("alumni"));
   add("bookopen", "Info Pondok", "slate", () => nav.go("dokumen"));
-  add("dokumen", "Artikel Islami", "emerald", () => nav.go("artikel")); // v7.5
-  add("video", "Video Islami", "pink", () => nav.go("video")); // v8.6
+  add("artikelI", "Artikel Islami", "teal", () => nav.go("artikel")); // v7.5 (ikon v8.9)
+  add("videoI", "Video Islami", "teal", () => nav.go("video")); // v8.6 (ikon v8.9)
   add("bintang", "Kuis Islami", "gold", () => nav.go("kuis")); // v7.8
   if (r.includes("guru_mapel") && (st.ajar || []).length) add("award", "Rapor", "gold", () => nav.go("raporList")); // v5.88: rapor santri kelas yang diajar
   if (r.includes("guru_mapel")) [...new Set(st.ajar.map(([m]) => m))].forEach(m => add("layers", "Mapel " + L.mapelById(m).nama.replace("Pendidikan ", "").replace("Bahasa ", "B. "), MAPEL_COLOR[m], () => nav.go("mapel", { mapel: m })));
@@ -355,7 +356,7 @@ function InfoLibur() {
 const maksMenu = () => 7, // v7.0 (keputusan pengguna): Beranda HP selalu 2 baris = 7 menu + Lainnya
   kunciMenu = () => "mq:menu-utama:" + ((nav.user && nav.user.id) || "akun");
 const GANTI_NAMA = { Dzikir: "Dzikir & Doa", "Dokumen Pondok": "Info Pondok" }; // nama menu lama yang sudah tersimpan di HP → nama baru
-const IBADAH = ["Al-Qur'an", "Dzikir & Doa", "Jadwal Sholat"], PONDOK = ["Tim", "Data Alumni", "Info Pondok"];
+const IBADAH = ["Al-Qur'an", "Terjemah & Tafsir", "Dzikir & Doa", "Jadwal Sholat"], PONDOK = ["Tim", "Data Alumni", "Info Pondok"];
 // simpanan folder v6.28 (label folder) → isinya
 const ISI_FOLDER_LAMA = { Rekap: ["Tahfidz", "Kurikulum", "Kesantrian", "Ustadz & Guru"], Ibadah: IBADAH, Pondok: PONDOK, "Jadwal & Agenda": ["Kalender"], Pengaturan: [] };
 // v3 = pilihan pengguna di versi ini (dihormati apa adanya); simpanan lama dipindah lalu sisa tempat diisi menu bawaan
@@ -600,7 +601,7 @@ function PitaSholat() {
     <span class="pita-t"><small>Menuju ${st.nx}${st.besok ? " · besok" : ""}</small><b>${st.jamNx.replace(":", ".")} ${st.zona}</b></span>
     <span class="pita-cd">${String(j).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(dt).padStart(2, "0")}</span><${Icon} n="right" s=${18} c="#9AB0A5" /></button>`;
 }
-const PINTAS_WALI = () => [["quranI", "Al-Qur'an", "teal", () => nav.go("quran")], ["jamI", "Jadwal Sholat", "teal", () => nav.go("sholat")], ["pintu", "Izin", "orange", () => nav.go("waliIzin")], ["doaI", "Dzikir & Doa", "teal", () => nav.go("dzikir")], ["iqra", "Buku Iqra", "teal", () => nav.go("iqra")], ["tajwidI", "Tajwid", "teal", () => nav.go("tajwid")]];
+const PINTAS_WALI = () => [["quranI", "Al-Qur'an", "teal", () => nav.go("quran")], ["jamI", "Jadwal Sholat", "teal", () => nav.go("sholat")], ["pintu", "Izin", "orange", () => nav.go("waliIzin")], ["doaI", "Dzikir & Doa", "teal", () => nav.go("dzikir")], ["tafsirI", "Tafsir", "teal", () => nav.go("tafsir")], ["iqra", "Buku Iqra", "teal", () => nav.go("iqra")], ["tajwidI", "Tajwid", "teal", () => nav.go("tajwid")]];
 export function WaliBeranda() {
   useApp();
   const s = L.santriById(nav.user.id), a = L.asramaAman(s.asrama), h = L.hafalan(s), c = L.capaianJuz(s);
