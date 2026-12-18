@@ -690,7 +690,7 @@ function Cuplik({ t, k }) {
   return html`${a ? "…" : ""}${t.slice(a, i)}<mark>${t.slice(i, i + k.length)}</mark>${t.slice(i + k.length, b)}${b < t.length ? "…" : ""}`;
 }
 export function TafsirCari({ tab: tab0 }) {
-  useApp(); useTemaQuran(); pasangHuruf();
+  useApp(); useSegar(); useTemaQuran(); pasangHuruf();
   const { siap } = useQuran(true), [tab, setTab] = useState(tab0 || baca().tfTab || "terjemah"), [q, setQ] = useState(""), [qq, setQq] = useState(""), [muat, setMuat] = useState(0), [err, setErr] = useState("");
   useEffect(() => { const t = setTimeout(() => setQq(q.trim().toLowerCase()), 300); return () => clearTimeout(t); }, [q]);
   // tafsir semua surah dimuat bertahap saat mencari di tab tafsir (sekali saja; berikutnya dari HP)
@@ -711,7 +711,8 @@ export function TafsirCari({ tab: tab0 }) {
   const akhir = baca().tfAkhir || baca().akhir || { s: 1, a: 1 };
   return html`<div class="qr tf">
     <header class="qr-top"><button type="button" class="qr-ib" aria-label="Kembali" onClick=${() => nav.back()}><${Icon} n="left" s=${24} /></button>
-      <label class="tf-q"><${Icon} n="search" s=${18} /><input type="search" placeholder="Tulis kata pencarian" value=${q} onInput=${e => setQ(e.target.value)} aria-label="Cari kata dalam terjemah dan tafsir" /></label></header>
+      <label class="tf-q"><${Icon} n="search" s=${18} /><input type="search" placeholder="Tulis kata pencarian" value=${q} onInput=${e => setQ(e.target.value)} aria-label="Cari kata dalam terjemah dan tafsir" /></label>
+      <button type="button" class="qr-ib" aria-label="Ganti terang/gelap" onClick=${gantiTema}><${Icon} n="moon" s=${21} /></button></header>
     <${TabTf} tab=${tab} setTab=${setTab} />
     ${qq.length < 3 ? html`<div class="tf-kosong"><${IlusTafsir} /><b>Cari Kata dalam Terjemah/Tafsir Al-Qur'an</b>
         <p>Tulis kata kunci pencarian pada kolom di atas untuk mencarinya dalam terjemah, tafsir tahlili, dan tafsir wajiz.</p><span>atau</span>
@@ -748,7 +749,8 @@ export function TafsirAyat({ s = 1, a = 1, tab: tab0 }) {
   return html`<div class="qr tf tf-ayat" style=${`--tf-uk:${tfUk()}px`}>
     <header class="qr-top"><button type="button" class="qr-ib" aria-label="Kembali" onClick=${() => nav.back()}><${Icon} n="left" s=${24} /></button><b>Tafsir</b>
       <button type="button" class="qr-ib" aria-label="Pergi ke surah dan ayat" onClick=${() => setPergi(true)}><${Icon} n="list" s=${22} /></button>
-      <button type="button" class="qr-ib qr-aA" aria-label="Ukuran huruf" onClick=${() => setUk(true)}>aA</button></header>
+      <button type="button" class="qr-ib qr-aA" aria-label="Ukuran huruf" onClick=${() => setUk(true)}>aA</button>
+      <button type="button" class="qr-ib" aria-label="Ganti terang/gelap" onClick=${gantiTema}><${Icon} n="moon" s=${21} /></button></header>
     <div class="tf-nav"><button type="button" class="qr-ib" aria-label="Ayat sebelumnya" disabled=${!sebelum} onClick=${() => ke(sebelum)}><${Icon} n="left" s=${22} /></button>
       <b>QS. ${nama(s)}: Ayat ${a} (Juz ${juzDari(s, a)})</b>
       <button type="button" class="qr-ib" aria-label="Ayat berikutnya" disabled=${!sesudah} onClick=${() => ke(sesudah)}><${Icon} n="right" s=${22} /></button></div>
