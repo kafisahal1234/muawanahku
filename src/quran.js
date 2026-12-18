@@ -760,6 +760,7 @@ export function TafsirAyat({ s = 1, a = 1, tab: tab0 }) {
     <div class="tf-isi">
       ${tab !== "terjemah" && eT ? html`<p class="qr-kosong">${eT}</p>` : tab !== "terjemah" && !adaTf ? html`<${Kerangka} n=${4} jenis="teks" />`
         : html`<small class="tf-sumber">${SUMBER_TF}${tab === "tahlili" ? " · Tafsir Tahlili" : tab === "wajiz" ? " · Tafsir Wajiz" : " · Terjemah Kemenag"}</small>
+          ${tab === "tahlili" ? html`<small class="tf-catat">Kutipan ayat Arab di dalam tafsir belum ditampilkan; tanda … menandai tempatnya.</small>` : null}
           <div lang="id" class=${"tf-teks" + (tab === "terjemah" ? " tf-tr" : "")}><${TeksTafsir} t=${teks} /></div>`}
       <div class="tf-bawah">${sesudah ? html`<button type="button" class="qr-b1" onClick=${() => ke(sesudah)}>‹ ${sesudah[0] !== s ? nama(sesudah[0]) + " " : "Ayat "}${sesudah[1]}</button>` : html`<span></span>`}
         ${sebelum ? html`<button type="button" class="qr-b2" onClick=${() => ke(sebelum)}>${sebelum[0] !== s ? nama(sebelum[0]) + " " : "Ayat "}${sebelum[1]} ›</button>` : null}</div>

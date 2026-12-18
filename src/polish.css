@@ -5029,3 +5029,7 @@ html[data-tema=gelap] .tf-teks{color:#EDEDED}html[data-tema=gelap] .tf-baca{bord
 .tf-tr p{font-weight:600}
 .tf-li span{text-align:justify}
 .tf-h span{text-align:justify;-webkit-hyphens:auto;hyphens:auto;font-size:14px}
+
+/* v8.13 catatan Tafsir Tahlili */
+.tf-catat{display:block;font-size:12px;line-height:1.45;color:#8A6D1F;background:#FBF4E2;border-radius:8px;padding:7px 10px;margin:-2px 0 12px}
+html[data-tema=gelap] .tf-catat{color:#E6C77A;background:#3A3220}

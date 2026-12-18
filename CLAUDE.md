@@ -476,3 +476,4 @@ Preact + htm, dibundel esbuild; CSS = `theme.css + skin.css + dark.css + dark_ma
 
 **v8.11** (permintaan pengguna): tombol terang/gelap (ikon bulan, `gantiTema` = tema khusus Al-Qur'an `mq:quran.tema`) di kepala layar `tafsir` & `tafsirAyat`.
 **v8.12** (permintaan pengguna): navigasi ayat di `tafsirAyat` arah mushaf (RTL) — tombol kiri/‹ = ayat berikutnya, kanan/› = ayat sebelumnya (atas & bawah).
+**v8.13**: data tafsir (npm quran-kemenag) TIDAK memuat kutipan ayat Arab di Tafsir Tahlili (0 dari 6236 ayat berhuruf Arab; 334 tanda "¦" bekas tempatnya → ditampilkan "…"). Catatan `.tf-catat` di tab Tahlili sampai data resmi LPMQ (Qur'an Kemenag in MS Word / Pustaka Lajnah) dipasang. API web-api.qurankemenag.net menolak (403) — jangan dipaksa. Jangan mengarang/mengisi sendiri kutipan Arab.
