@@ -2,7 +2,7 @@ import subprocess, sys, datetime, hashlib, glob, re
 BUILD = (datetime.datetime.utcnow() + datetime.timedelta(hours=7)).strftime("%d%m%y.%H%M")
 # versi aset (Al-Qur'an, dzikir): berubah hanya bila isi berkasnya berubah → HP cukup mengunduh sekali
 _hv = hashlib.sha1()
-for _f in sorted(glob.glob("aset_quran/*") + glob.glob("aset_dzikir/*")): _hv.update(open(_f, "rb").read())
+for _f in sorted(glob.glob("aset_quran/*") + glob.glob("aset_dzikir/*") + glob.glob("aset_tafsir/*")): _hv.update(open(_f, "rb").read())
 ASETV = _hv.hexdigest()[:10]
 # v6.43 paket aset besar terpisah (dimuat saat dibutuhkan): dok, kamus, poster → dist/<nama>.<hash>.js
 import json as _json, os as _os
@@ -23,6 +23,7 @@ os.makedirs("dist/vendor", exist_ok=True)
 os.makedirs("dist/quran", exist_ok=True)
 for _q in ["arab.json", "terjemah.json", "lpmq.woff2", "baris.json"]: shutil.copy("aset_quran/" + _q, "dist/quran/" + _q)
 os.makedirs("dist/dzikir", exist_ok=True); shutil.copy("aset_dzikir/dzikir.json", "dist/dzikir/dzikir.json")
+if os.path.isdir("aset_tafsir"): shutil.copytree("aset_tafsir", "dist/tafsir", dirs_exist_ok=True)  # v8.9 Tafsir Kemenag per surah
 if os.path.isdir("aset_artikel"): shutil.copytree("aset_artikel", "dist/artikel", dirs_exist_ok=True)  # v7.7 foto sampul artikel
 # penghapus latar foto (MediaPipe Selfie Segmentation, Apache-2.0) — dimuat hanya saat mengunggah foto
 os.makedirs("dist/seg", exist_ok=True)

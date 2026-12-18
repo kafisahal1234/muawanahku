@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v8.9", tgl: "18 Desember 2026", penting: true,
+    staf: ["Menu baru Terjemah & Tafsir: cari kata dalam terjemah, Tafsir Tahlili, dan Tafsir Wajiz Kemenag RI, atau baca per ayat.", "Ikon menu Video Islami dan Artikel Islami diperbarui."],
+    wali: ["Menu baru Tafsir di Beranda: terjemah, Tafsir Tahlili, dan Tafsir Wajiz Kemenag RI per ayat."] },
   { v: "v8.8", tgl: "18 Desember 2026", penting: true,
     staf: ["Kartu \"Hari ini\" di Beranda kini punya tab Video: satu video kajian pilihan tiap hari.", "Video Islami ditambah channel Prof. Quraish Shihab dan Buya Yahya (Al-Bahjah TV).", "Kategori baru Fiqih di Video & Artikel Islami: hukum dan tanya jawab masalah agama."],
     wali: ["Kartu \"Hari ini\" di Beranda kini punya tab Video: satu video kajian pilihan tiap hari.", "Video Islami ditambah channel Prof. Quraish Shihab dan Buya Yahya (Al-Bahjah TV).", "Kategori baru Fiqih di Video & Artikel Islami: hukum dan tanya jawab masalah agama."] },
