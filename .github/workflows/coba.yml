@@ -6,7 +6,10 @@ jobs:
     steps:
       - run: |
           set +e +o pipefail
-          for u in https://kemenag.go.id https://muhammadiyah.or.id https://suaramuhammadiyah.id https://tarjih.or.id https://pwmu.co https://tebuireng.online https://lirboyo.net https://dmi.or.id https://nujateng.com https://sidogiri.net https://muijatim.or.id https://halalmui.org https://www.nu.or.id https://mui.or.id; do
-            h=$(curl -sIL -m 20 "$u" | grep -iE "^(x-frame-options|content-security-policy):" | tr -d '\r' | tr '\n' ' ')
-            echo "SITE $u :: ${h:-TANPA}"
+          for h in aagymofficial bendrijaisyurrahman UstadzBendriJaisyurrahman halimahalaydrusofficial HalimahAlaydrus HUSEINJAFAR hananattaki KemenagRI GusIqdamOfficial gusiqdam NingImaz daaruttauhiidtv dr.aisahdahlan draisahdahlan ElmaPsikolog SantriGayeng pesantrenalanwar alanwarsarang tvnu LirboyoMedia; do
+            p=$(curl -sL -m 20 -A "Mozilla/5.0" -H "Accept-Language: id" "https://www.youtube.com/@$h")
+            id=$(echo "$p" | grep -o '"externalId":"UC[^"]*"' | head -1 | cut -d'"' -f4)
+            t=$(echo "$p" | grep -o '<meta property="og:title" content="[^"]*"' | head -1 | cut -d'"' -f4)
+            n=""; [ -n "$id" ] && n=$(curl -s -m 20 "https://www.youtube.com/feeds/videos.xml?channel_id=$id" | grep -o '<title>[^<]*</title>' | sed -n '2,6p' | sed 's/<[^>]*>//g' | tr '\n' '|')
+            echo "CH @$h :: $id :: $t :: $n"
           done
