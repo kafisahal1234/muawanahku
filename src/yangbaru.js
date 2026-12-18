@@ -9,7 +9,7 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
-  { v: "v8.26", tgl: "18 Des 2026", penting: false, staf: ["Layar video: judul, channel, dan tombol tetap di atas saat digulir.", "Tombol Kembali di layar video membuka daftar Video Islami."], wali: ["Layar video: judul dan tombol tetap di atas saat digulir; Kembali membuka daftar Video Islami."] },
+  { v: "v8.27", tgl: "18 Des 2026", penting: false, staf: ["Tombol Kembali di layar video membuka daftar Video Islami."], wali: ["Tombol Kembali di layar video membuka daftar Video Islami."] },
   { v: "v8.25", tgl: "18 Des 2026", penting: false, staf: ["Artikel & Video: pilihan kategori tetap di atas saat digulir."], wali: ["Menu Artikel dan Video kini ada di Beranda.", "Pilihan kategori tetap di atas saat digulir."] },
   { v: "v8.24", tgl: "18 Des 2026", penting: true, staf: ["Tanpa sinyal: aplikasi kini selalu bisa dibuka (dulu kadang hanya layar hijau).", "Sampul Video Islami tetap tampil tanpa sinyal; video & artikel memberi tahu bila butuh internet.", "Menu Kinerja, Ranking Prestasi, dan Al-Qur'an lebih ringan dan tidak tersendat."], wali: ["Tanpa sinyal: aplikasi kini selalu bisa dibuka.", "Al-Qur'an dan video lebih lancar."] },
   { v: "v8.23", tgl: "18 Des 2026", penting: false, staf: ["Layar video: tombol Kembali dan Tutup kini jelas di bilah hijau atas."], wali: ["Layar video: tombol Kembali dan Tutup kini jelas."] },
