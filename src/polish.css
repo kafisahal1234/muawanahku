@@ -5034,3 +5034,11 @@ html[data-tema=gelap] .tf-teks{color:#EDEDED}html[data-tema=gelap] .tf-baca{bord
 .tf-teks .tf-kutip{margin:.35em 0 .7em;font-family:"LPMQ","Amiri",serif;font-size:calc(var(--tf-uk,15px) * 1.6);line-height:2;text-align:right;text-align-last:right;direction:rtl;hyphens:none;-webkit-hyphens:none;color:#15201A}
 .tf-arin{font-family:"LPMQ","Amiri",serif;font-size:1.3em;line-height:1;unicode-bidi:isolate}
 html[data-tema=gelap] .tf-teks .tf-kutip{color:#F1EEE6}
+
+/* v8.15 catatan kaki Terjemah Kemenag 2019 */
+.qr-fn{font-size:.68em;font-weight:700;color:#2E7D5B;margin-left:1px;vertical-align:super;line-height:0}
+.qr-fnl{list-style:none;margin:.2em 0 .8em;padding:8px 12px;border-left:3px solid #CFE3D8;background:#F5FAF7;border-radius:0 8px 8px 0;font-size:13px;line-height:1.55;color:#4A5751;text-align:left}
+.qr-fnl li+li{margin-top:6px}.qr-fnl b{color:#2E7D5B}
+.tf-teks .qr-fnl{font-size:calc(var(--tf-uk,15px) * .86);text-align:justify;font-weight:400}
+html[data-tema=gelap] .qr-fn,html[data-tema=gelap] .qr-fnl b{color:#7FD1A9}
+html[data-tema=gelap] .qr-fnl{background:#1F2A25;border-color:#35574A;color:#C9D3CE}
