@@ -23,7 +23,8 @@ export const CHANNEL = [
   { id: "gusbaha", nama: "Gus Baha · Santri Gayeng", ch: "UCC4sCt8HDg21XDidSgxnrUQ", bebas: 1, ekor: /gus baha|santri gayeng/i,
     tolak: /^(gus|kh\.?|kyai|kiai|habib|ustadz?)\s+(?!baha)[\w'.]+\s*:/i }, // pengajian kiai lain di channel itu tidak diambil
   // v8.8 (permintaan pengguna): Prof. Quraish Shihab (channel resmi) & Buya Yahya (Al-Bahjah TV, channel resmi pondoknya)
-  { id: "qs", nama: "Quraish Shihab", ch: "UCW41LEcQLbnPVs5YHXyOc2w", bebas: 1, ekor: /quraish shihab|\bmqs\b/i },
+  { id: "qs", nama: "Quraish Shihab", ch: "UCW41LEcQLbnPVs5YHXyOc2w", bebas: 1, hari: 730, // jarang mengunggah → simpan s.d. 2 tahun
+    ekor: /quraish shihab|\bmqs\b/i },
   { id: "buya", nama: "Buya Yahya · Al-Bahjah TV", ch: "UC50vyjmknAf3nMvOr37gm1Q", bebas: 1, live: 1, ekor: /buya yahya|al-?bahjah/i,
     tolak: /\[info|daftar sekarang|pendaftaran|institut|\bdr\.|sp\.\s?pd|malaria|kesehatan|panen/i }, // berita lembaga & konsultasi kesehatan tidak diambil
   { id: "khalid", nama: "Ustadz Khalid Basalamah", ch: "UCJHC3VbFsp7kJ2NxPGltwiw", bebas: 1, live: 1, ekor: /khalid basalamah/i },
@@ -85,7 +86,7 @@ export function gabung(lama, baru, now = Date.now()) {
   for (const x of baru) peta.set(x.i, { ...(peta.get(x.i) || {}), ...x, t: (peta.get(x.i) || {}).t || x.t });
   // judul sama dari channel yang sama (mis. murottal mingguan diunggah ulang) → cukup yang terbaru
   const sudah = new Set();
-  return [...peta.values()].filter(x => x.t > now - HARI * 864e5).sort((a, b) => b.t - a.t)
+  return [...peta.values()].filter(x => x.t > now - ((CHANNEL.find(c => c.id === x.s) || {}).hari || HARI) * 864e5).sort((a, b) => b.t - a.t)
     .filter(x => { const k = x.s + "|" + x.j.toLowerCase().replace(/[^a-z0-9]/g, ""); if (sudah.has(k)) return false; sudah.add(k); return true; })
     .slice(0, MAKS);
 }
