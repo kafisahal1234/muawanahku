@@ -229,12 +229,40 @@ export function PemutarGlobal({ tab }) {
   const dengarkan = () => { try { const w = ifr.current && ifr.current.contentWindow; if (!w) return; w.postMessage(JSON.stringify({ event: "listening", id: 1, channel: "widget" }), "*"); w.postMessage(JSON.stringify({ event: "command", func: "addEventListener", args: ["onStateChange"], id: 1, channel: "widget" }), "*"); } catch (e) { } };
   const asal = (() => { try { return encodeURIComponent(location.origin); } catch (e) { return ""; } })();
   const mini = !layarTonton;
-  return html`<div class=${"vd-glob" + (mini ? " mini" + (tab ? " di-tab" : "") : "")} ref=${kotak} style=${mini ? "" : "top:-999px"}>
+  return html`<div class=${"vd-glob" + (mini ? " mini" : "")} ref=${kotak} style=${mini ? posMini() : "top:-999px"}>
     <div class="vd-glob-v"><iframe ref=${ifr} key=${v.i} onLoad=${dengarkan} src=${`https://www.youtube-nocookie.com/embed/${v.i}?autoplay=1&rel=0&playsinline=1&modestbranding=1&enablejsapi=1${asal ? "&origin=" + asal : ""}`} title=${v.j} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
-      ${mini ? html`<button type="button" class="vd-glob-buka" aria-label="Buka video" onClick=${() => nav.go("videoTonton", { i: v.i })}></button>` : null}</div>
-    ${mini ? html`<div class="vd-glob-bar">
-      <button type="button" class="vd-glob-j" onClick=${() => nav.go("videoTonton", { i: v.i })}><b>${v.j}</b><small>${namaSumber(v)}</small></button>
-      <button type="button" class="vd-glob-ib" aria-label=${PV.main ? "Jeda" : "Putar"} onClick=${() => { const m = !PV.main; perintah(ifr.current, m ? "playVideo" : "pauseVideo"); PV.main = m; ulang(x => x + 1); }}><${Icon} n=${PV.main ? "pause" : "play"} s=${20} /></button>
-      <button type="button" class="vd-glob-ib" aria-label="Tutup video" onClick=${tutupVideo}><${Icon} n="x" s=${20} /></button></div>` : null}
+      ${mini ? html`<div class="vd-glob-geser" onPointerDown=${e => mulaiGeser(e, kotak.current, () => nav.go("videoTonton", { i: v.i }))}></div>
+        <button type="button" class="vd-glob-ib kiri" aria-label=${PV.main ? "Jeda" : "Putar"} onClick=${() => { const m = !PV.main; perintah(ifr.current, m ? "playVideo" : "pauseVideo"); PV.main = m; ulang(x => x + 1); }}><${Icon} n=${PV.main ? "pause" : "play"} s=${22} /></button>
+        <button type="button" class="vd-glob-ib kanan" aria-label="Tutup video" onClick=${tutupVideo}><${Icon} n="x" s=${22} /></button>` : null}</div>
   </div>`;
+}
+// v8.19 jendela mini bisa digeser ke mana saja (seperti YouTube); dilepas → menempel ke tepi kiri/kanan terdekat,
+// tinggi bebas (tetap di dalam layar); posisi diingat di HP. Ketuk (tanpa geser) = buka layar video.
+const POS_V = "mq:videoMiniPos";
+const lebarMini = () => Math.round(Math.min(innerWidth * .5, 320));
+function batasPos(x, y, w, h) {
+  const atas = 8 + (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--sat")) || 0) + 40, bawah = innerHeight - h - 96;
+  return [Math.max(8, Math.min(innerWidth - w - 8, x)), Math.max(atas, Math.min(Math.max(atas, bawah), y))];
+}
+function posMini() {
+  const w = lebarMini(), h = Math.round(w * 9 / 16); let p = bacaL(POS_V, null);
+  const sisi = p && p.s === "kiri" ? 8 : innerWidth - w - 8, y = p && typeof p.y === "number" ? p.y * innerHeight : innerHeight - h - 104;
+  const [bx, by] = batasPos(sisi, y, w, h);
+  return `width:${w}px;height:${h}px;transform:translate3d(${bx}px,${by}px,0)`;
+}
+function mulaiGeser(e, el, ketuk) {
+  if (!el) return; e.preventDefault();
+  const w = el.offsetWidth, h = el.offsetHeight, m = new DOMMatrix(getComputedStyle(el).transform);
+  const x0 = m.m41, y0 = m.m42, sx = e.clientX, sy = e.clientY; let x = x0, y = y0, gerak = false, raf = 0;
+  const gambar = () => { raf = 0; el.style.transform = `translate3d(${x}px,${y}px,0)`; };
+  const pindah = ev => { const dx = ev.clientX - sx, dy = ev.clientY - sy; if (!gerak && Math.hypot(dx, dy) < 8) return; if (!gerak) { gerak = true; el.classList.add("seret"); } [x, y] = batasPos(x0 + dx, y0 + dy, w, h); if (!raf) raf = requestAnimationFrame(gambar); };
+  const lepas = () => {
+    removeEventListener("pointermove", pindah); removeEventListener("pointerup", lepas); removeEventListener("pointercancel", lepas);
+    if (raf) cancelAnimationFrame(raf); el.classList.remove("seret");
+    if (!gerak) { ketuk(); return; }
+    const kiri = x + w / 2 < innerWidth / 2, [bx, by] = batasPos(kiri ? 8 : innerWidth - w - 8, y, w, h);
+    el.classList.add("tempel"); el.style.transform = `translate3d(${bx}px,${by}px,0)`; setTimeout(() => el.classList.remove("tempel"), 260);
+    try { localStorage.setItem(POS_V, JSON.stringify({ s: kiri ? "kiri" : "kanan", y: by / innerHeight })); } catch (x) { }
+  };
+  addEventListener("pointermove", pindah); addEventListener("pointerup", lepas); addEventListener("pointercancel", lepas);
 }
