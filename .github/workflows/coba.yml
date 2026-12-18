@@ -4,14 +4,10 @@ jobs:
   c:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
       - run: |
-          set +e +o pipefail
-          UA="Mozilla/5.0 (compatible; MuawanahQu/1.0)"
-          for h in QuraishShihab quraishshihab MQuraishShihab QuraishShihabOfficial AlBahjahTV albahjahtv buyayahya BuyaYahyaOfficial; do
-            p=$(curl -sL -A "$UA" -H "Accept-Language: en" "https://www.youtube.com/@$h")
-            id=$(echo "$p" | grep -o '"externalId":"UC[^"]*"' | head -1 | grep -o 'UC[^"]*')
-            t=$(echo "$p" | grep -o '<meta property="og:title" content="[^"]*' | head -1 | sed 's/.*content="//')
-            s=$(echo "$p" | grep -o '"subscriberCountText":{[^}]*}' | head -1 | grep -o '"[0-9.,]*[KMJrb]* subscribers"\|simpleText":"[^"]*' | head -1)
-            echo "== @$h => $id | $t | $s"
-            [ -n "$id" ] && curl -sL -A "$UA" "https://www.youtube.com/feeds/videos.xml?channel_id=$id" | grep -o '<title>[^<]*\|<published>[^<]*\|views="[0-9]*"' | sed -n 2,13p
-          done
+          curl -sL "https://www.youtube.com/feeds/videos.xml?channel_id=UCW41LEcQLbnPVs5YHXyOc2w" | grep -o '<name>[^<]*' | head -1
+          curl -sL "https://www.youtube.com/feeds/videos.xml?channel_id=UC50vyjmknAf3nMvOr37gm1Q" | grep -o '<name>[^<]*\|<title>[^<]*' | head -16
+          node tools/artikel/video.mjs --uji
