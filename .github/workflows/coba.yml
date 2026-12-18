@@ -4,8 +4,7 @@ jobs:
   c:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 20 }
       - run: |
-          node tools/artikel/video.mjs --uji
+          set +e +o pipefail
+          for u in "https://web-api.qurankemenag.net/quran-ayah?surah=2&start=20&limit=2" "https://web-api.qurankemenag.net/quran-tafsir/28" "https://quran.kemenag.go.id/quran/per-ayat/surah/2?from=21&to=21"; do
+            echo "=== $u"; curl -s -m 25 -A "MuawanahQu-tafsir/1.0" "$u" | head -c 6000; echo; done
