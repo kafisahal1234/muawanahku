@@ -82,7 +82,7 @@ try {
   });
 } catch (e) { }
 export const nav = {
-  get user() { return N.user; }, get tab() { return N.tab; }, get dir() { return N.dir; }, get splash() { return N.splash; }, get kembali() { return N.kembali; }, endSplash() { N.splash = false; nemit(); }, get top() { return N.stack[N.stack.length - 1]; }, get depth() { return N.stack.length; },
+  get user() { return N.user; }, get tab() { return N.tab; }, get dir() { return N.dir; }, get splash() { return N.splash; }, get kembali() { return N.kembali; }, endSplash() { N.splash = false; nemit(); }, get top() { return N.stack[N.stack.length - 1]; }, get depth() { return N.stack.length; }, get stack() { return N.stack; },
   setUser(u, opt = {}) { unwind(); TR.lupakanTab(); N.user = u; N.stack = []; N.tab = "home"; N.dir = "tab"; N.splash = !!(u && opt.splash); N.kembali = !!opt.kembali; try { if (u) localStorage.setItem("mk_user", JSON.stringify(u)); else { localStorage.removeItem("mk_user"); localStorage.removeItem("mk_kerangka_v1"); sessionStorage.removeItem("mk_user"); } } catch (e) { } nemit(); },
   go(screen, params = {}) { pindah("fwd", () => { N.dir = "fwd"; const p = TR.bolehGerak() ? true : null; simpanTempat(null); /* v6.50: tanpa salinan layar (berat) — geser kembali sudah dihapus */ N.stack.push({ screen, params }); dorong(); nemit(); keAtas(); TR.maju(p); }); },
   replace(screen, params = {}) { pindah("fwd", () => { N.dir = "fwd"; N.stack[N.stack.length - 1] = { screen, params }; nemit(); keAtas(); }); },

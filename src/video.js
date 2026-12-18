@@ -162,17 +162,20 @@ export function VideoTonton({ i }) {
   useEffect(() => {
     const el = atas.current; if (!el) return;
     // v8.21 seperti YouTube: tanpa kepala hijau, video di paling atas; pita saringan menempel tepat di bawah video
-    const ukur = () => { el.style.top = "0px"; const sr = document.querySelector(".vd-saring"); if (sr) sr.style.top = el.offsetHeight + "px"; };
+    const ukur = () => { el.style.top = "0px"; };
     ukur(); const t = setTimeout(ukur, 300); addEventListener("resize", ukur); return () => { clearTimeout(t); removeEventListener("resize", ukur); };
   }, [i]);
   useEffect(() => { if (v) putarVideo(v, auto); }, [v && v.i]);
   useEffect(() => { PV.auto = auto; PV.berikut = berikut; }, [auto, berikut && berikut.i]);
   if (!v) return html`<${SubHeader} title="Video" /><div class="wrap">${sedangMuat() ? html`<div class="card"><${Kerangka} n=${3} /></div>` : html`<div class="card ar-kosong-k"><p>Video ini sudah tidak ada di daftar.</p><${Btn} onClick=${() => nav.go("video")}>Lihat video lain</${Btn}></div>`}</div>`;
   const admin = bolehTambahArtikel(), simpan = videoTersimpan().some(x => x.i === v.i), adaSimpan = videoTersimpan().some(x => x.i !== i);
+  // v8.26: Kembali selalu ke daftar Video Islami (bukan ke Beranda); video lanjut di pemutar mini
+  const keDaftar = () => { const st = nav.stack || [], lalu = st[st.length - 2]; if (lalu && lalu.screen === "video") nav.back(); else nav.replace("video", {}); };
   const chip = [["semua", "Semua"], ["channel", "Dari " + namaSumber(v).split(" · ")[0]], ["kat", NAMA_KAT[v.k] || "Kategori sama"], ...(adaSimpan ? [["simpan", "Tersimpan"]] : [])];
   return html`
     <div class="vd-tonton">
-      <div class="vd-atas" ref=${atas}><div class="vd-bar-atas"><button type="button" class="vd-ba-b" onClick=${() => nav.back()}><${Icon} n="left" s=${20} w=${2.4} />Kembali</button><b class="vd-ba-j">Video Islami</b><button type="button" class="vd-ba-b" onClick=${() => { tutupVideo(); nav.back(); }}>Tutup<${Icon} n="x" s=${18} w=${2.4} /></button></div><div class="vd-pemutar vd-tempat"></div></div>
+      <div class="vd-lekat">
+      <div class="vd-atas" ref=${atas}><div class="vd-bar-atas"><button type="button" class="vd-ba-b" onClick=${keDaftar}><${Icon} n="left" s=${20} w=${2.4} />Kembali</button><b class="vd-ba-j">Video Islami</b><button type="button" class="vd-ba-b" onClick=${() => { tutupVideo(); nav.back(); }}>Tutup<${Icon} n="x" s=${18} w=${2.4} /></button></div><div class="vd-pemutar vd-tempat"></div></div>
       <div class="vd-info">
         <button type="button" class=${"vd-judul" + (buka ? " buka" : "")} onClick=${() => setBuka(x => !x)}>${v.j}</button>
         <p class="vd-meta">${NAMA_KAT[v.k] || "Kajian"} · ${tgl(v.t)}</p>
@@ -187,9 +190,10 @@ export function VideoTonton({ i }) {
         </div>
         ${admin ? html`<${Confirm} open=${hapus} title=${v.m ? "Hapus video ini dari daftar?" : "Sembunyikan video ini?"} text="Video tidak lagi tampil untuk semua akun." yes=${v.m ? "Hapus" : "Sembunyikan"} danger onYes=${async () => { setHapus(false); try { await simpanManual(v.m ? { item: V.m.item.filter(x => x.i !== v.i), sembunyi: V.m.sembunyi } : { item: V.m.item, sembunyi: [...V.m.sembunyi, v.i] }); toast("Video disembunyikan"); nav.back(); } catch (e) { toast("Gagal menyimpan"); } }} onNo=${() => setHapus(false)} />` : null}
       </div>
-      <div class="vd-lanjut">
         <div class="vd-saring" role="tablist">${chip.map(([id, t]) => html`<button type="button" role="tab" aria-selected=${saring === id} class=${saring === id ? "on" : ""} onClick=${() => setSaring(id)}>${t}</button>`)}</div>
         ${auto && berikut && saring === "semua" ? html`<p class="vd-next">Berikutnya diputar otomatis</p>` : null}
+      </div>
+      <div class="vd-lanjut">
         ${daftar.length ? html`<div class="vd-ytlist">${daftar.slice(0, 30).map(x => html`<${KartuYT} v=${x} key=${x.i} />`)}</div>` : html`<p class="vd-kosong">Belum ada video lain di sini.</p>`}
       </div>
     </div>`;
