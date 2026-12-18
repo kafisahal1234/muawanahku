@@ -5044,3 +5044,19 @@ html[data-tema=gelap] .qr-fn,html[data-tema=gelap] .qr-fnl b{color:#7FD1A9}
 html[data-tema=gelap] .qr-fnl{background:#1F2A25;border-color:#35574A;color:#C9D3CE}
 /* v8.16 Ananda pekan ini di tab Ananda */
 .wrap.wl-pekan{padding-bottom:0!important}.wrap.wl-pekan .aht{margin-bottom:0}.wl-pekan+.wrap{padding-top:12px!important}
+
+/* v8.17 Video & Artikel di Beranda lebih ringkas + baca artikel di dalam aplikasi */
+.vd-sec .vd-k{flex:0 0 62%;max-width:250px}
+.vd-sec .vd-t{padding:9px 11px 11px;gap:3px}
+.vd-sec .vd-t b{font-size:14px}
+.ar-sec .ar-semua{margin-top:10px}
+.arw{position:relative;display:flex;flex-direction:column;background:var(--card,#fff)}
+.arw-f{flex:1;width:100%;border:0;background:#fff;display:block}
+.arw-muat{position:absolute;inset:0 0 52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:var(--bg,#F3F6F4);color:var(--muted,#5E7068);font-size:13px;z-index:1}
+.arw-spin{width:30px;height:30px;border-radius:50%;border:3px solid rgba(15,107,74,.18);border-top-color:var(--p,#0F6B4A);animation:arwP .8s linear infinite}
+@keyframes arwP{to{transform:rotate(360deg)}}
+.arw-bawah{display:flex;gap:8px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--line,#E4ECE8);background:var(--card,#fff)}
+.arw-bawah button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px;border-radius:12px;border:1px solid var(--line,#E4ECE8);background:var(--bg,#F3F6F4);font:inherit;font-size:13px;font-weight:650;color:var(--p,#0F6B4A);cursor:pointer}
+html[data-tema=gelap] .arw,html[data-tema=gelap] .arw-bawah{background:#151D1A;border-color:#2B3833}
+html[data-tema=gelap] .arw-muat{background:#0F1513;color:#A7B8B0}
+html[data-tema=gelap] .arw-bawah button{background:#1B2420;border-color:#2B3833;color:#7FD3A8}

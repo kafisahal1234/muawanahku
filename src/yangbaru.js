@@ -9,6 +9,7 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v8.17", tgl: "18 Des 2026", penting: true, staf: ["Artikel dari Muhammadiyah, PWMU, NU Jateng, Sidogiri, MUI Jatim & DMI kini dibaca langsung di dalam aplikasi.", "Bagian Video & Artikel di Beranda lebih ringkas."], wali: ["Sebagian artikel Islami kini bisa dibaca langsung di dalam aplikasi."] },
   { v: "v8.16", tgl: "18 Desember 2026", penting: false,
     staf: ["Kartu pemberitahuan libur di Beranda dihapus."],
     wali: ["Menu di Beranda dirapikan seperti menu ustadz.", "Kondisi ananda kini ringkasan per pekan, ada di menu Ananda."] },
