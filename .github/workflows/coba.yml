@@ -6,6 +6,11 @@ jobs:
     steps:
       - run: |
           set +e +o pipefail
-          curl -sL -m 40 "https://archive.org/metadata/quran-kemenag-in-ms-word-64-2.0" | python3 -c "import json,sys;d=json.load(sys.stdin);print(d.get('metadata',{}).get('title'),d.get('metadata',{}).get('description','')[:800]);[print(f['name'],f.get('size')) for f in d.get('files',[])]"
-          curl -sL -m 40 "https://archive.org/advancedsearch.php?q=qur%27an+kemenag+in+word&fl[]=identifier&fl[]=title&rows=30&output=json" | head -c 3000; echo
-          curl -sL -m 40 "https://pustakalajnah.kemenag.go.id/koleksi?kategori=tafsir-tahlil" | grep -oE 'href="[^"]*(detail|unduh|download|pdf)[^"]*"' | sort -u | head -40
+          mkdir -p w && cd w
+          curl -sL -m 300 -o q.zip "https://archive.org/download/quran-kemenag-in-ms-word-64-2.0/QuranKemenagInMsWord_v2.zip"
+          ls -la; unzip -l q.zip | head -80
+          unzip -q q.zip -d z; find z -type f -size +200k -exec ls -la {} \; | head -40
+          for f in $(find z -type f \( -iname '*.db' -o -iname '*.sqlite*' -o -iname '*.sdf' -o -iname '*.mdb' -o -iname '*.accdb' -o -iname '*.dat' -o -iname '*.xml' -o -iname '*.json' \) | head -20); do echo "== $f"; file "$f"; done
+          curl -sL -m 60 "https://lajnah.kemenag.go.id/unduhan/category/1-qkiw" | grep -oE 'href="[^"]*download[^"]*"' | sort -u | head -30
+      - uses: actions/upload-artifact@v4
+        with: { name: qkw, path: w/z, retention-days: 3 }
