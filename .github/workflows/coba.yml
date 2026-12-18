@@ -6,12 +6,10 @@ jobs:
     steps:
       - run: |
           UA="Mozilla/5.0 (compatible; MuawanahQu/1.0)"
-          for h in santrigayeng ChannelAsliGusBaha adihidayatofficial ustadzabdulsomadofficial khalidbasalamah; do
-            id=$(curl -sL -A "$UA" -H "Accept-Language: en" "https://www.youtube.com/@$h" | grep -o '"externalId":"UC[^"]*"' | head -1)
-            echo "$h => $id"
-          done
-          for c in UC5KW9VowHehb_jHAhDMZpEQ UClvc6c04-xEYKFFyeP3yjKA UCJHC3VbFsp7kJ2NxPGltwiw; do
-            x=$(curl -sL -A "$UA" "https://www.youtube.com/feeds/videos.xml?channel_id=$c")
-            echo "== $c $(echo "$x" | grep -o '<name>[^<]*' | head -1) n=$(echo "$x" | grep -c '<entry>') shorts=$(echo "$x" | grep -c '/shorts/')"
-            echo "$x" | grep -o '<title>[^<]*' | head -8
-          done
+          id=$(curl -sL -A "$UA" -H "Accept-Language: en" "https://www.youtube.com/@gayengco" | grep -o '"externalId":"UC[^"]*"\|"channelId":"UC[^"]*"' | sort | uniq -c | sort -rn | head -3)
+          echo "gayeng => $id"
+          C=$(echo "$id" | head -1 | grep -o 'UC[^"]*')
+          x=$(curl -sL -A "$UA" "https://www.youtube.com/feeds/videos.xml?channel_id=$C")
+          echo "$x" | grep -o '<name>[^<]*' | head -1; echo "$x" | grep -o '<title>[^<]*' | head -10
+          x=$(curl -sL -A "$UA" "https://www.youtube.com/feeds/videos.xml?channel_id=UC5KW9VowHehb_jHAhDMZpEQ")
+          echo "$x" | grep -o '<title>[^<]*\|views="[0-9]*"\|href="[^"]*watch[^"]*\|href="[^"]*shorts[^"]*' | head -30
