@@ -60,48 +60,44 @@ export function KabarHariIni({ s }) {
     <div class="wl-kabar">${baris.map(b => html`<div class="wl-k"><span class=${"wl-ic " + b.warna}><${Icon} n=${b.ic} s=${18} /></span><span class="wl-kt"><b>${b.judul}</b>${b.ket ? html`<small>${b.ket}</small>` : null}</span></div>`)}</div></section>`;
 }
 
-// ---------- ANANDA HARI INI (v5.28): kondisi, halaqah, setoran, kelas, ibadah — sekali lihat ----------
-export function AnandaHariIni({ s }) {
-  const tgl = L.today(), hq = L.halaqahSantri(s), sesi = L.adaHalaqah(tgl, L.pondokOfSantri(s)) ? L.sesiHari(tgl, L.pondokOfSantri(s)) : [], nm = namaS(s);
-  const iz = L.izinAktif(s.id)[0];
-  const stH = sesi.map(se => { const d = hq ? get("absenHalaqah", L.halaqahKey(hq.id, tgl, se)) : null; return [se, d && d.status ? d.status[s.id] : null]; });
-  const kls = L.hariAktif(tgl, "kbm") ? L.jadwalHari(tgl).filter(j => j.kelas === s.kelas) : [];
-  const stK = kls.map(j => { const d = get("absenKelas", L.absenKelasKey(j.id, tgl)); return d && d.status ? d.status[s.id] : null; });
-  const semua = [...stH.map(x => x[1]), ...stK].filter(Boolean), sakit = semua.includes("S");
-  // 1) kondisi
+// ---------- ANANDA PEKAN INI (v8.16, keputusan pengguna: per pekan, bukan per hari; di tab Ananda, bukan Beranda) ----------
+// Pekan = Senin–Ahad pekan berjalan (sampai hari ini). Angka dari hitungan yang sama dengan rekap (kehadiran, setoran, mutaba'ah).
+export function AnandaPekanIni({ s }) {
+  const rg = L.periodeRange("pekanan"), p = L.pondokOfSantri(s), nm = namaS(s), iz = L.izinAktif(s.id)[0];
+  const kh = L.kehadiranHalaqah(s.id, rg), kk = L.kehadiranKelas(s.id, null, rg), x = L.tahfidzDalam(s.id, rg), mp = L.mutPersen(s.id, rg);
+  const hariHq = L.hariAktifDalam(rg, "halaqah", p).length, hariK = L.hariAktifDalam(rg, "kbm").length;
+  const sakit = (kh.S || 0) + (kk.S || 0), isi = (kh.tot || 0) + (kk.tot || 0);
+  // 1) kondisi pekan ini
   const kondisi = iz ? { w: "emas", ic: "door", t: `Sedang ${iz.jenis === "Skorsing" ? "skorsing" : "izin " + String(iz.jenis || "").toLowerCase()}`, k: `Kembali ${L.fmtDT(iz.kembali)}` }
-    : sakit ? { w: "emas", ic: "heart", t: `${nm} tercatat sakit hari ini`, k: "Ustadz mencatat sakit di absen hari ini" }
-    : semua.length ? { w: "hijau", ic: "check", t: `${nm} di pondok dan mengikuti kegiatan`, k: "Berdasarkan absen hari ini" }
-    : !sesi.length && !kls.length ? { w: "mut", ic: "calendar", t: `Hari ini tidak ada kegiatan belajar`, k: `${L.HARI_ID[new Date(tgl + "T12:00:00").getDay()].replace("Jumat", "Jum'at")} · halaqah & kelas libur` }
-    : { w: "mut", ic: "clock", t: "Belum ada absen hari ini", k: "Kondisi tampil begitu ustadz mengabsen" };
+    : sakit ? { w: "emas", ic: "heart", t: `${nm} tercatat sakit ${sakit} kali pekan ini`, k: "Dari absen halaqah & kelas" }
+    : isi ? { w: "hijau", ic: "check", t: `${nm} di pondok dan mengikuti kegiatan`, k: "Berdasarkan absen pekan ini" }
+    : !hariHq && !hariK ? { w: "mut", ic: "calendar", t: "Pekan ini tidak ada kegiatan belajar", k: "Halaqah & kelas libur" }
+    : { w: "mut", ic: "clock", t: "Belum ada absen pekan ini", k: "Kondisi tampil begitu ustadz mengabsen" };
+  const nada = v => v == null ? "mut" : v >= 90 ? "hijau" : v >= 75 ? "emas" : "merah";
   // 2) halaqah
-  const hadirH = stH.filter(([, v]) => v === "H" || v === "M").length, isiH = stH.filter(([, v]) => v).length;
-  const halaqah = !sesi.length ? { w: "mut", n: "Libur", k: "Tidak ada halaqah" } : !isiH ? { w: "mut", n: "Belum", k: "Belum diabsen" }
-    : { w: hadirH === isiH ? "hijau" : stH.some(([, v]) => v === "A") ? "merah" : "emas", n: `${hadirH}/${sesi.length}`, k: stH.map(([se, v]) => `${se} ${v ? STATUS_KATA[v][0].toLowerCase() : "–"}`).join(" · ") };
+  const halaqah = !kh.sesi ? { w: "mut", n: "Libur", k: "Tidak ada halaqah" } : !kh.tot ? { w: "mut", n: "Belum", k: "Belum diabsen" }
+    : { w: nada(kh.pct), n: `${kh.pct}%`, k: `hadir ${kh.H} dari ${kh.tot} sesi` };
   // 3) setoran
-  const zi = L.setoranSantri(s.id).filter(r => r.tanggal === tgl && r.jenis === "ziyadah" && r.lulus !== false), mj = L.setoranSantri(s.id).filter(r => r.tanggal === tgl && r.jenis === "murojaah");
-  const th = all("tahsin").filter(r => r.santri === s.id && r.tanggal === tgl && r.jenis === "baca");
-  const brs = zi.reduce((n, r) => n + Math.max(0, (r.sesudah || 0) - (r.sebelum || 0)), 0);
-  const setoran = zi.length ? { w: "hijau", n: L.fmtBaris(brs), k: mj.length ? "Ziyadah + murojaah" : "Ziyadah hafalan baru" }
-    : th.length ? { w: "hijau", n: "Tahsin", k: `Iqro' ${th[0].jilid || ""} hal. ${th[0].dari || ""}–${th[0].sampai || ""}` }
-    : mj.length ? { w: "hijau", n: "Murojaah", k: `${mj.length} kali mengulang` }
-    : !sesi.length ? { w: "mut", n: "Libur", k: "Tidak ada setoran" } : { w: "mut", n: "Belum", k: "Belum setor hari ini" };
+  const setoran = x.zBaris ? { w: "hijau", n: `${(x.zBaris / 15).toLocaleString("id-ID", { maximumFractionDigits: 1 })} hal`, k: `hafalan baru${x.muro ? ` · ${x.muro}× murojaah` : ""}` }
+    : x.tahsinHal ? { w: "hijau", n: `${x.tahsinHal} hal`, k: "Tahsin (Iqro')" }
+    : x.muro ? { w: "hijau", n: `${x.muro}×`, k: "murojaah" }
+    : !kh.sesi ? { w: "mut", n: "Libur", k: "Tidak ada setoran" } : { w: "mut", n: "Belum", k: "Belum ada setoran pekan ini" };
   // 4) kelas
-  const isiK = stK.filter(Boolean).length, hadirK = stK.filter(v => v === "H" || v === "M").length;
-  const kelas = !kls.length ? { w: "mut", n: "Libur", k: "Tidak ada KBM" } : !isiK ? { w: "mut", n: "Belum", k: `${kls.length} jam pelajaran hari ini` }
-    : { w: hadirK === isiK ? "hijau" : stK.includes("A") ? "merah" : "emas", n: `${hadirK}/${kls.length}`, k: `jam pelajaran dihadiri${isiK < kls.length ? ` · ${kls.length - isiK} belum diabsen` : ""}` };
+  const kelas = !kk.sesi ? { w: "mut", n: "Libur", k: "Tidak ada KBM" } : !kk.tot ? { w: "mut", n: "Belum", k: "Belum diabsen" }
+    : { w: nada(kk.pct), n: `${kk.pct}%`, k: `hadir ${kk.H} dari ${kk.tot} jam pelajaran` };
   // 5) ibadah & adab
-  const m = L.hariAktif(tgl, "asrama", L.pondokOfSantri(s)) ? get("mutabaah", L.mutKey(s.id, tgl)) : null;
-  const ibadah = L.liburMutabaah(tgl, L.pondokOfSantri(s)) ? { w: "mut", n: "Libur", k: "Tidak dinilai hari ini" } : m ? { w: "hijau", n: "Dinilai", k: "Lihat rincian di Ananda" } : { w: "mut", n: "Belum", k: "Dinilai sore/malam" };
+  const ib = mp.ibadah == null ? null : Math.round((mp.ibadah + mp.adab) / 2);
+  const ibadah = !L.hariAktifDalam(rg, "asrama", p).length ? { w: "mut", n: "Libur", k: "Tidak dinilai pekan ini" } : ib == null ? { w: "mut", n: "Belum", k: "Dinilai wali asrama" } : { w: nada(ib), n: `${ib}%`, k: "rata-rata pekan ini" };
   const Kotak = ({ ic, lab, x, go }) => html`<button type="button" class=${"aht-k " + x.w} onClick=${go}><span class="aht-ic"><${Icon} n=${ic} s=${17} /></span><small>${lab}</small><b>${x.n}</b><em>${x.k}</em></button>`;
-  return html`<section class="aht" aria-label="Ananda hari ini">
-    <header class="aht-h"><b>${nm} hari ini</b><small>${hariIni()}</small></header>
+  const r = L.rentangHitung(rg), tg = t => L.fmtShort(t);
+  return html`<section class="aht" aria-label="Ananda pekan ini">
+    <header class="aht-h"><b>${nm} pekan ini</b><small>${r.kosong ? rg.label.replace("Pekan ", "") : `${tg(r.dari)} – ${tg(r.sampai)}`}</small></header>
     <div class=${"aht-kondisi " + kondisi.w}><span class="aht-ic"><${Icon} n=${kondisi.ic} s=${20} /></span><span><b>${kondisi.t}</b><small>${kondisi.k}</small></span></div>
     <div class="aht-grid">
-      <${Kotak} ic="users" lab="Halaqah" x=${halaqah} go=${() => nav.setTab("ananda")} />
+      <${Kotak} ic="users" lab="Halaqah" x=${halaqah} />
       <${Kotak} ic="bookopen" lab="Setoran" x=${setoran} go=${() => nav.setTab("hafalan")} />
-      <${Kotak} ic="layers" lab="Masuk kelas" x=${kelas} go=${() => nav.setTab("ananda")} />
-      <${Kotak} ic="moon" lab="Ibadah & adab" x=${ibadah} go=${() => nav.setTab("ananda")} />
+      <${Kotak} ic="layers" lab="Masuk kelas" x=${kelas} />
+      <${Kotak} ic="moon" lab="Ibadah & adab" x=${ibadah} />
     </div></section>`;
 }
 

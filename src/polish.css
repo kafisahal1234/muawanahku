@@ -5042,3 +5042,5 @@ html[data-tema=gelap] .tf-teks .tf-kutip{color:#F1EEE6}
 .tf-teks .qr-fnl{font-size:calc(var(--tf-uk,15px) * .86);text-align:justify;font-weight:400}
 html[data-tema=gelap] .qr-fn,html[data-tema=gelap] .qr-fnl b{color:#7FD1A9}
 html[data-tema=gelap] .qr-fnl{background:#1F2A25;border-color:#35574A;color:#C9D3CE}
+/* v8.16 Ananda pekan ini di tab Ananda */
+.wrap.wl-pekan{padding-bottom:0!important}.wrap.wl-pekan .aht{margin-bottom:0}.wl-pekan+.wrap{padding-top:12px!important}

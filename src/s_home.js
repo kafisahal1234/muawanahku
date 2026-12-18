@@ -332,22 +332,7 @@ function InfoMilad() {
   return html`<div class="info-libur info-milad">${o.slice(0, 4).map(([k, n, ket]) => html`<div class="il-row"><span class="il-ic"><${Icon} n="heart" s=${17} /></span><span class="il-t"><small>${k} · ${ket}</small><b>🎉 ${n}</b></span></div>`)}
     ${o.length > 4 ? html`<small class="im-lagi">dan ${o.length - 4} lainnya</small>` : null}</div>`;
 }
-// v5.86: libur khusus satu pondok hanya tampil untuk akun pondok itu (wali: pondok ananda; staf: pondok tempat bertugas;
-// Admin/Mudir umum/Yayasan/staf tanpa pondok: semua). Label "Pondok 21" bila liburnya khusus.
-function pondokSaya() {
-  if (nav.user && nav.user.kind === "wali") { const s = L.santriById(nav.user.id); return s ? [L.pondokOfSantri(s)] : ["29", "21"]; }
-  const st = me(), r = (st && st.roles) || [], umum = r.includes("admin") || r.includes("yayasan") || (r.includes("mudir") && !st.mudirPondok) || r.some(x => ["wadir_tahfidz", "wadir_kurikulum"].includes(x));
-  const p = umum ? [] : L.pondokStaff(st); return p.length ? p : ["29", "21"];
-}
-function InfoLibur() {
-  const T = L.today(), B = L.addDays(T, 1), teks = l => (l.jenis === "atur" ? L.teksLiburSebagian(l) : l.jenis === "kbm" ? "KBM mapel libur" : l.jenis === "nasional" || l.jenis === "cuti" ? "Libur nasional" : "Semua kegiatan libur");
-  const ps = pondokSaya(), saring = d => L.liburPada(d, "*").filter(l => !l.pondok || ps.includes(l.pondok));
-  // libur yang sama (rentang beberapa hari) cukup satu baris: "Hari ini & besok"
-  const hi = saring(T), be = saring(B), kunci = l => l.id || (l.nama + "|" + teks(l)), kHi = new Set(hi.map(kunci));
-  const baris = [...hi.map(l => [be.some(b => kunci(b) === kunci(l)) ? "Hari ini & besok" : "Hari ini", l]), ...be.filter(l => !kHi.has(kunci(l))).map(l => ["Besok", l])];
-  if (!baris.length) return null;
-  return html`<div class="info-libur">${baris.slice(0, 3).map(([k, l]) => html`<div class="il-row"><span class="il-ic"><${Icon} n="calendar" s=${17} /></span><span class="il-t"><small>${k}${l.pondok ? ` · Pondok ${l.pondok}` : ""} · ${l.nama}</small><b>${teks(l)}</b></span></div>`)}</div>`;
-}
+// v8.16 (keputusan pengguna): kartu info libur hari ini/besok dihapus dari Beranda semua akun.
 // ---------- menu Beranda ----------
 // v6.31 (keputusan pengguna, menggantikan folder v6.28): seperti NU Online — 4 kolom × 3 baris = 11 menu + "Lainnya"
 // di pojok kanan bawah (→ Semua Menu, tempat "Atur"). Urutan bawaan: menu kerja dulu, lalu ibadah, lalu menu pondok.
@@ -393,7 +378,6 @@ export function Beranda() {
     <${KartuHariIni} />
     <${KartuKuis} />
     <${KartuLaporan} />
-    <${InfoLibur} />
     <${KartuPasang} /><${AjakNotif} />
     <${VideoBeranda} />
     <${ArtikelBeranda} />
@@ -605,15 +589,17 @@ const PINTAS_WALI = () => [["quranI", "Al-Qur'an", "teal", () => nav.go("quran")
 export function WaliBeranda() {
   useApp();
   const s = L.santriById(nav.user.id), a = L.asramaAman(s.asrama), h = L.hafalan(s), c = L.capaianJuz(s);
-  // v5.28: waktu sholat jadi kartu utama (menyatu dengan kepala hijau), lalu "Ananda hari ini", kartu hafalan, bulan ini.
+  // v5.28: waktu sholat jadi kartu utama (menyatu dengan kepala hijau). v8.16: "Ananda hari ini" dipindah ke tab Ananda (per pekan).
   // Laporan berkala tidak ditampilkan untuk wali (keputusan pengguna); wali melihat rekap di Ananda.
   return html`<${HomeTop} tglDiKartu=${true} nama=${s.panggilan || s.nama.split(" ")[0]} bell=${(mulaiKotak(), kotakBelum() || newPeng())} foto=${fotoUser(nav.user)}>
       <${KartuSholat} /></${HomeTop}>
     <div class="wrap wl-wrap">
-      <div class="pintas" role="group" aria-label="Pintasan">${PINTAS_WALI().map(([ic, lb, w, go]) => html`<button type="button" class="pintas-b" onClick=${go}><span class="pintas-ic" style=${`background:${WARNA[w][2]}`}><${Ikon} n=${ic} warna=${w} s=${30} /></span><span>${lb}</span></button>`)}</div>
-      <${InfoLibur} />
+      ${(() => { // v8.16 (keputusan pengguna): menu wali rapi seperti menu guru — kartu "Menu", 4 kolom, baris terakhir dibagi rata
+        const ts = PINTAS_WALI().map(([ic, lb, w, go]) => html`<${Tile} icon=${ic} label=${lb} color=${w} onClick=${go} />`);
+        if (layarLebar()) return html`<${Card} title="Menu" cls="home-menu"><div class="tiles">${ts}</div></${Card}>`;
+        const penuh = Math.floor(ts.length / 4) * 4, sisa = ts.slice(penuh);
+        return html`<${Card} title="Menu" cls="home-menu"><div class="tiles">${ts.slice(0, penuh)}</div>${sisa.length ? html`<div class=${"tiles tiles-sisa n" + sisa.length}>${sisa}</div>` : null}</${Card}>`; })()}
       <${RB.KartuRingkasWali} s=${s} />
-      ${S.ready ? html`<${WL.AnandaHariIni} s=${s} />` : html`<div class="card"><${Kerangka} n=${3} /></div>`}
       <${TD.MomenAnanda} s=${s} />
       <${KartuHariIni} />
       <${KartuKuis} />
@@ -635,6 +621,7 @@ export function WaliHafalan() {
 export function WaliAnanda() {
   useApp(); const s = L.santriById(nav.user.id);
   return html`<div class="sub-h bigt"><div class="sub-row">${nav.top ? html`<button class="back" aria-label="Kembali" onClick=${() => nav.back()}><${Icon} n="left" s=${24} /></button>` : null}<div class="sub-t"><h1>Perkembangan Ananda</h1><p>${s.nama} · Kelas ${s.kelas}</p></div></div></div>
+    <div class="wrap wl-wrap wl-pekan">${S.ready ? html`<${WL.AnandaPekanIni} s=${s} />` : html`<div class="card"><${Kerangka} n=${3} /></div>`}</div>
     <${RK.RekapWaliIsi} s=${s} />`;
 }
 export function WaliIzin() {
