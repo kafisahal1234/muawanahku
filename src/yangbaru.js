@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v8.14", tgl: "18 Desember 2026", penting: true,
+    staf: ["Tafsir Tahlili & Tafsir Wajiz kini diambil langsung dari data resmi Lajnah Pentashihan Mushaf Al-Qur'an Kemenag, lengkap dengan kutipan ayat dan hadis berhuruf Arab.", "Cari tafsir tidak perlu tanda baca: ketik \"fatihah\" menemukan \"Fātiḥah\"."],
+    wali: ["Tafsir di aplikasi kini sama dengan tafsir resmi Kemenag, lengkap dengan kutipan ayat Arabnya."] },
   { v: "v8.13", tgl: "18 Desember 2026", penting: false,
     staf: ["Tafsir Tahlili diberi catatan: kutipan ayat Arab di dalam tafsir belum ditampilkan."],
     wali: ["Tafsir Tahlili diberi catatan: kutipan ayat Arab di dalam tafsir belum ditampilkan."] },
