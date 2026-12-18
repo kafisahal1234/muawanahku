@@ -172,7 +172,7 @@ export function VideoTonton({ i }) {
   const chip = [["semua", "Semua"], ["channel", "Dari " + namaSumber(v).split(" · ")[0]], ["kat", NAMA_KAT[v.k] || "Kategori sama"], ...(adaSimpan ? [["simpan", "Tersimpan"]] : [])];
   return html`
     <div class="vd-tonton">
-      <div class="vd-atas" ref=${atas}><div class="vd-bar-atas"><button type="button" aria-label="Kecilkan video" onClick=${() => nav.back()}><${Icon} n="down" s=${26} /></button><span></span><button type="button" aria-label="Bagikan" onClick=${() => bagikan(v)}><${Icon} n="share" s=${21} /></button><button type="button" aria-label="Tutup video" onClick=${() => { tutupVideo(); nav.back(); }}><${Icon} n="x" s=${22} /></button></div><div class="vd-pemutar vd-tempat"></div></div>
+      <div class="vd-atas" ref=${atas}><div class="vd-bar-atas"><button type="button" class="vd-ba-b" onClick=${() => nav.back()}><${Icon} n="left" s=${20} w=${2.4} />Kembali</button><b class="vd-ba-j">Video Islami</b><button type="button" class="vd-ba-b" onClick=${() => { tutupVideo(); nav.back(); }}>Tutup<${Icon} n="x" s=${18} w=${2.4} /></button></div><div class="vd-pemutar vd-tempat"></div></div>
       <div class="vd-info">
         <button type="button" class=${"vd-judul" + (buka ? " buka" : "")} onClick=${() => setBuka(x => !x)}>${v.j}</button>
         <p class="vd-meta">${NAMA_KAT[v.k] || "Kajian"} · ${tgl(v.t)}</p>

@@ -5133,3 +5133,13 @@ html[data-tema=gelap] .vd-meta,html[data-tema=gelap] .vd-ch-n small,html[data-te
 html[data-tema=gelap] .vd-saring{background:#0F1513}
 html[data-tema=gelap] .vd-yt-t b{color:#EAF2EE}
 html[data-tema=gelap] .vd-yt-t small{color:#A7B8B0}
+
+/* v8.23 bilah atas layar video: jelas & ramah (Kembali · judul · Tutup) */
+.vd-atas{background:#0F6B4A}
+.vd-bar-atas{height:52px;padding:0 10px;background:#0F6B4A;gap:8px}
+.vd-bar-atas .vd-ba-b{width:auto;height:36px;border-radius:999px;padding:0 14px 0 10px;display:flex;align-items:center;gap:4px;background:rgba(255,255,255,.18);color:#fff;font:inherit;font-size:14px;font-weight:700}
+.vd-bar-atas .vd-ba-b:last-child{padding:0 10px 0 14px}
+.vd-bar-atas .vd-ba-b:active{background:rgba(255,255,255,.3)}
+.vd-ba-j{flex:1;text-align:center;color:#fff;font-size:15px;font-weight:700}
+.vd-atas .vd-pemutar{background:#000}
+html[data-tema=gelap] .vd-atas,html[data-tema=gelap] .vd-bar-atas{background:#123D2D}

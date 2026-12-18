@@ -9,6 +9,7 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v8.23", tgl: "18 Des 2026", penting: false, staf: ["Layar video: tombol Kembali dan Tutup kini jelas di bilah hijau atas."], wali: ["Layar video: tombol Kembali dan Tutup kini jelas."] },
   { v: "v8.22", tgl: "18 Des 2026", penting: false, staf: ["Video Islami bertambah: Ustadzah Halimah Alaydrus, Ustadz Hanan Attaki, dr. Aisah Dahlan (hanya video tentang keluarga, anak, pendidikan, dan adab)."], wali: ["Video Islami bertambah tentang keluarga, mendidik anak, dan adab."] },
   { v: "v8.21", tgl: "18 Des 2026", penting: false, staf: ["Layar video makin mirip YouTube: video di paling atas, pilihan Semua/Channel/Kategori menempel di bawah video, daftar video bergambar besar."], wali: [] },
   { v: "v8.20", tgl: "18 Des 2026", penting: true, staf: ["Kategori baru di Artikel & Video Islami: Pesantren & Pendidikan (santri, pondok, guru dan murid, menuntut ilmu).", "Kategori Keluarga kini Keluarga & Anak (orang tua dan mendidik anak). Video dari Gontor TV ikut masuk."], wali: ["Artikel & Video Islami kini punya kategori Pesantren & Pendidikan dan Keluarga & Anak."] },
