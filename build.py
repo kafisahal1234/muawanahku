@@ -95,15 +95,19 @@ _d.polygon([(48, 30), (14, 20), (14, 72), (48, 82)], fill=(255, 255, 255, 255));
 _d.line([(48, 30), (48, 82)], fill=(0, 0, 0, 0), width=4); _d.ellipse((41, 6, 55, 20), fill=(255, 255, 255, 255))
 _b.save("dist/badge-96.png")
 open("dist/sw.js", "w").write("""// Service worker: utamakan jaringan (selalu versi terbaru), cadangan cache saat offline
-const C = "mk-v17", FB = "mk-firebase-v1", HURUF = "mk-huruf-v1", BERKAS = "mk-berkas-v1";
-self.addEventListener("install", e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(["./", "./index.html", "./icon-192.png"]))); });
-self.addEventListener("activate", e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C && k !== FB && k !== HURUF && k !== BERKAS && k !== "mk-lencana").map(k => caches.delete(k)))).then(() => self.clients.claim())));
+const C = "mk-v18", FB = "mk-firebase-v1", HURUF = "mk-huruf-v1", BERKAS = "mk-berkas-v1", GBR = "mk-gambar-v1";
+self.addEventListener("install", e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(["./", "./index.html", "./icon-192.png"].concat(PRA)))); });
+self.addEventListener("activate", e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C && k !== FB && k !== HURUF && k !== BERKAS && k !== "mk-lencana" && k !== "mk-notif" && k !== GBR).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 // v5.41: berkas berhash (app.<hash>.js/css) & aset bertanda ?v= tidak pernah berubah isinya → ambil dari HP dulu (instan, hemat kuota).
 // Halaman (index.html, ±5 KB) tetap dari jaringan dulu agar selalu versi terbaru, tapi bila sinyal lambat (> 3,5 detik) pakai simpanan HP.
 const TETAP = /\/(app|dok|kamus|poster|harian)\.[0-9a-f]{10}\.(js|css)$/;
+// v8.24: berkas aplikasi versi ini disimpan saat pemasangan → bisa dibuka tanpa sinyal walau belum pernah dimuat lewat service worker
+const PRA = __PRA__;
+// jenis berkas berhash = nama + akhiran (app.js, app.css, harian.js, …) — versi lama jenis yang SAMA saja yang dibuang
+const jenisTetap = p => { const m = p.match(TETAP); return m ? m[1] + "." + m[2] : ""; };
 function simpan(req, res) { if (!res || !res.ok || res.type === "opaque") return res; const k = res.clone(); caches.open(C).then(async c => {
   await c.put(req, k);
-  const u = new URL(req.url); if (TETAP.test(u.pathname)) { const ext = u.pathname.split(".").pop(); (await c.keys()).forEach(r => { const p = new URL(r.url).pathname; if (TETAP.test(p) && p.endsWith("." + ext) && p !== u.pathname) c.delete(r); }); }
+  const u = new URL(req.url); if (TETAP.test(u.pathname)) { const j = jenisTetap(u.pathname); (await c.keys()).forEach(r => { const p = new URL(r.url).pathname; if (p !== u.pathname && jenisTetap(p) === j) c.delete(r); }); }
 }); return res; }
 self.addEventListener("fetch", e => {
   const u = new URL(e.request.url);
@@ -120,6 +124,10 @@ self.addEventListener("fetch", e => {
   // dengan mode CORS (bucket diberi aturan CORS) agar bisa disimpan & dipakai kanvas (poster, gambar kecil balasan story).
   if (e.request.method === "GET" && u.hostname === "firebasestorage.googleapis.com" && !e.request.headers.has("range") && !/\.mp4(\?|$)/i.test(decodeURIComponent(u.pathname))) {
     e.respondWith(caches.open(BERKAS).then(c => c.match(u.href, { ignoreVary: true }).then(hit => hit || fetch(u.href, { mode: "cors", credentials: "omit" }).catch(() => fetch(e.request)).then(r => { if (r.ok) { c.put(u.href, r.clone()).then(() => c.keys()).then(ks => { if (ks.length > 200) ks.slice(0, ks.length - 200).forEach(k => c.delete(k)); }); } return r; })))); return;
+  }
+  // v8.24 sampul Video Islami (i.ytimg.com): dari HP dulu → tampil tanpa sinyal & hemat kuota; simpanan 80 gambar terbaru
+  if (e.request.method === "GET" && u.hostname === "i.ytimg.com") {
+    e.respondWith(caches.open(GBR).then(c => c.match(e.request).then(hit => hit || fetch(e.request).then(r => { if (r.ok || r.type === "opaque") c.put(e.request, r.clone()).then(() => c.keys()).then(ks => { if (ks.length > 80) ks.slice(0, ks.length - 80).forEach(k => c.delete(k)); }); return r; })))); return;
   }
   if (e.request.method === "GET" && u.hostname === "fonts.googleapis.com") {
     e.respondWith(caches.open(HURUF).then(c => c.match(e.request).then(hit => { const baru = fetch(e.request).then(r => { if (r.ok) c.put(e.request, r.clone()); return r; }).catch(() => hit); return hit || baru; }))); return;
@@ -170,7 +178,7 @@ self.addEventListener("notificationclick", e => {
   e.waitUntil(titip.then(() => self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(ws => { const w = ws.find(c => c.url.startsWith(self.registration.scope));
     if (w) { if (pesan) w.postMessage(pesan); return w.focus(); } return self.clients.openWindow(url); })));
 });
-""")
+""".replace("__PRA__", _json.dumps(["./app.%s.js" % JSH, "./app.%s.css" % CSSH, "./" + PAKET["harian"]])))
 html = f"""<!DOCTYPE html>
 <html lang="id"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">

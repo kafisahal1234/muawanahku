@@ -397,12 +397,17 @@ function Halaman({ p, onAyat, aktif }) {
   return _data.baris ? html`<${Halaman15} p=${p} onAyat=${onAyat} aktif=${aktif} />` : html`<${HalamanPas} p=${p} onAyat=${onAyat} />`;
 }
 // v5.63 simpanan tata letak per halaman+ukuran layar: ukuran huruf, ukuran per baris, baris pendek, sisipan kasyidah
-const _tata = new Map();
+// v8.24: simpanan tata letak juga disimpan di HP → halaman yang pernah dibuka langsung tampil rapi saat aplikasi dibuka lagi (tanpa mengukur ulang)
+const TATA_KEY = "mq:quran-tata", TATA_V = typeof __ASETV__ !== "undefined" ? __ASETV__ + "|v2" : "v2";
+const _tata = new Map((() => { try { const d = JSON.parse(localStorage.getItem(TATA_KEY) || "null"); return d && d.v === TATA_V ? d.e : []; } catch (e) { return []; } })());
+let _tataT = 0;
+const tulisTata = () => { clearTimeout(_tataT); _tataT = setTimeout(() => { try { localStorage.setItem(TATA_KEY, JSON.stringify({ v: TATA_V, e: [..._tata].slice(-80) })); } catch (e) { } }, 1500); };
 function simpanTata(el, kc) {
   const bs = [...el.querySelectorAll(".qr-br.teks")], kas = [];
   bs.forEach((b, i) => [...b.querySelectorAll(".qr-k")].forEach((k, j) => { if (k.dataset.asli) kas.push([i, j, k.textContent]); }));
   if (_tata.size > 80) _tata.delete(_tata.keys().next().value);
   _tata.set(kc, { fs: el.style.getPropertyValue("--qr-fs"), lh: el.style.getPropertyValue("--qr-lh"), fz: bs.map(b => b.style.fontSize), pd: bs.map(b => b.classList.contains("pendek")), kas });
+  tulisTata();
 }
 function terapkanTata(el, c) {
   const bs = [...el.querySelectorAll(".qr-br.teks")]; kembalikanKasyidah(el);

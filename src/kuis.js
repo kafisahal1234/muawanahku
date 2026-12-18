@@ -19,15 +19,15 @@ import { Ikon } from "./ikon.js";
 const MUSHAF = "Mushaf Al-Qur'an Standar Indonesia (Kemenag RI)";
 export const JUMLAH = 5;
 // pekan = tanggal Senin (WIB)
-export const pekanIni = (t = L.today()) => L.addDays(t, -((L.parseYmd(t).getDay() + 6) % 7));
+export const pekanIni = (t = L.today()) => L.addDays(t, -((L.hariDari(t) + 6) % 7));
 export const pekanLalu = () => L.addDays(pekanIni(), -7);
 const fmtPendek = t => { const d = L.parseYmd(t); return d.getDate() + " " + L.BULAN[d.getMonth()]; };
 export const labelPekan = (pk = pekanIni()) => fmtPendek(pk) + " – " + fmtPendek(L.addDays(pk, 6));
 // putaran 2 harian di dalam pekan: Senin (Sen–Sel), Rabu (Rab–Kam), Jum'at (Jum–Ahad)
 const AWAL_PUT = [0, 0, 2, 2, 4, 4, 4];
-export const putaranIni = (t = L.today()) => { const pk = pekanIni(t), g = (L.parseYmd(t).getDay() + 6) % 7; return L.addDays(pk, AWAL_PUT[g]); };
+export const putaranIni = (t = L.today()) => { const pk = pekanIni(t), g = (L.hariDari(t) + 6) % 7; return L.addDays(pk, AWAL_PUT[g]); };
 const HARI_PUT = { 0: ["Senin", "Selasa", "Rabu"], 2: ["Rabu", "Kamis", "Jum'at"], 4: ["Jum'at", "Ahad", "Senin"] };
-export const infoPutaran = (pt = putaranIni()) => { const g = (L.parseYmd(pt).getDay() + 6) % 7, [a, b, n] = HARI_PUT[g] || HARI_PUT[0], akhir = L.addDays(pt, g === 4 ? 2 : 1);
+export const infoPutaran = (pt = putaranIni()) => { const g = (L.hariDari(pt) + 6) % 7, [a, b, n] = HARI_PUT[g] || HARI_PUT[0], akhir = L.addDays(pt, g === 4 ? 2 : 1);
   return { label: `${a}–${b}, ${fmtPendek(pt)}–${fmtPendek(akhir)}`, sampai: b, baru: n }; };
 export const MAKS_PEKAN = 15;
 

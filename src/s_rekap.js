@@ -272,7 +272,7 @@ function EditLibur({ e, onClose }) {
   const [f, setF] = useState({ hari: [], halaqah: [], jam: [], mutabaah: false, ...e }); const [ask, setAsk] = useState(false);
   const atur = f.jenis === "atur", isiAtur = (f.halaqah || []).length || (f.jam || []).length || f.mutabaah;
   const ok = f.nama.trim() && f.mulai && f.selesai && f.selesai >= f.mulai && (!atur || isiAtur);
-  const hariKena = f.mulai && f.selesai >= f.mulai ? L.hariRentang(f.mulai, f.selesai).filter(t => !atur || !(f.hari || []).length || f.hari.includes(L.parseYmd(t).getDay())).length : 0;
+  const hariKena = f.mulai && f.selesai >= f.mulai ? L.hariRentang(f.mulai, f.selesai).filter(t => !atur || !(f.hari || []).length || f.hari.includes(L.hariDari(t))).length : 0;
   const save = async () => { const id = e.baru ? uid("lb") : e.id; const d = { nama: f.nama.trim(), mulai: f.mulai, selesai: f.selesai, jenis: f.jenis, oleh: me().id, ts: Date.now(), ...(f.pondok ? { pondok: f.pondok } : {}),
       ...(atur ? { hari: f.hari || [], halaqah: f.halaqah || [], jam: f.jam || [], mutabaah: !!f.mutabaah } : {}) };
     if (await put("kalender", id, d)) { logUbah(e.baru ? "tambah" : "ubah", "kalender", id, `Libur pondok: ${d.nama}`); toast(e.baru ? `Libur disimpan. Pemberitahuan dikirim ke HP ustadz & wali${d.pondok ? ` Pondok ${d.pondok}` : ""}.` : "Libur diperbarui. Rekap otomatis menyesuaikan."); onClose(); } };

@@ -4,7 +4,7 @@
 //   − pelanggaran (v6.66: kehadiran halaqah dihapus atas permintaan pengguna) (Sedang & Berat: tiap 10 poin = −1, maks. −5). Total tidak bisa > 100.
 // Periode: Tengah semester (UTS, ujian tahfidz mid, data sampai tanggal mid) / Akhir semester (nilai akhir, ujian smt).
 // Ranking umum = semua santri Pondok 29 + 21; per kelas = tingkat (9A & 9B = Kelas 9). Nilai sama = nomor sama.
-import { useEffect, useMemo, useState } from "preact/hooks";
+import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { html, useApp, SubHeader, Card, Seg, Icon, Kerangka, Empty } from "./ui.js";
 import { S, get, all } from "./store.js";
 import * as L from "./logic.js";
@@ -36,10 +36,17 @@ export function nilaiRanking(s, jenis) {
   return { s, k, poin, kurang, belum, total: total == null ? null : Math.round(total * 10) / 10 }; // dibulatkan 1 desimal: yang tampil sama = peringkat sama
 }
 
-export function hitungRanking(jenis) {
-  const l = L.santriList().map(s => nilaiRanking(s, jenis)), ok = l.filter(x => x.total != null).sort((a, b) => b.total - a.total || a.s.nama.localeCompare(b.s.nama, "id"));
+function susunRanking(l) {
+  const ok = l.filter(x => x.total != null).sort((a, b) => b.total - a.total || a.s.nama.localeCompare(b.s.nama, "id"));
   let no = 0, akhir = null; ok.forEach((x, i) => { if (x.total !== akhir) { no = i + 1; akhir = x.total; } x.no = no; });
   return { ok, belum: l.filter(x => x.total == null).sort((a, b) => a.s.nama.localeCompare(b.s.nama, "id")) };
+}
+export function hitungRanking(jenis) { return susunRanking(L.santriList().map(s => nilaiRanking(s, jenis))); }
+// v8.24: dihitung bertahap (±40 ms per giliran) agar layar tidak macet di HP saat data banyak
+function hitungBertahap(jenis, selesai) {
+  const sn = L.santriList(), l = []; let i = 0, mati = false, t = 0;
+  const giliran = () => { if (mati) return; const awal = performance.now(); while (i < sn.length && performance.now() - awal < 40) l.push(nilaiRanking(sn[i++], jenis)); if (i < sn.length) t = setTimeout(giliran, 0); else selesai(susunRanking(l)); };
+  t = setTimeout(giliran, 30); return () => { mati = true; clearTimeout(t); };
 }
 const beriNomor = l => { let no = 0, akhir = null; return l.map((x, i) => { if (x.total !== akhir) { no = i + 1; akhir = x.total; } return { ...x, no }; }); };
 const fmt = v => (v == null ? "—" : (Math.round(v * 10) / 10).toLocaleString("id-ID"));
@@ -49,7 +56,8 @@ export function RankingPrestasi() {
   useApp();
   const sm = L.semesterKini(), [jenis, setJenis] = useState(L.today() <= sm.mid ? "mid" : "semester"), [kls, setKls] = useState("umum"), [buka, setBuka] = useState(null), [cara, setCara] = useState(false);
   const [hasil, setHasil] = useState(null);
-  useEffect(() => { setHasil(null); const t = setTimeout(() => setHasil(hitungRanking(jenis)), 30); return () => clearTimeout(t); }, [jenis, S.ver]);
+  const jLalu = useRef(jenis);
+  useEffect(() => { if (jLalu.current !== jenis) { jLalu.current = jenis; setHasil(null); } return hitungBertahap(jenis, setHasil); }, [jenis, S.ver]); // data berubah: hasil lama tetap tampil sampai yang baru siap
   const daftar = useMemo(() => {
     if (!hasil) return null;
     if (kls === "umum") return { ok: hasil.ok, belum: hasil.belum };

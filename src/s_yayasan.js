@@ -35,7 +35,7 @@ export function angkaTahfidz(p, jenis) {
 export function angkaKurikulum(p, jenis) {
   const { rg, dalam, ids } = konteks(p, jenis);
   let sl = 0, ok = 0, jurnal = 0, h = 0, n = 0;
-  L.hariAktifDalam(rg, "kbm").forEach(t => { const hr = L.HARI_ID[L.parseYmd(t).getDay()];
+  L.hariAktifDalam(rg, "kbm").forEach(t => { const hr = L.HARI_ID[L.hariDari(t)];
     L.jadwalAll().filter(j => j.hari === hr && L.pondokKelas(j.kelas) === p).forEach(j => { sl++; const d = get("absenKelas", L.absenKelasKey(j.id, t)); if (!d) return; ok++; if (d.materi) jurnal++;
       Object.entries(d.status || {}).forEach(([sid, v]) => { if (!ids.has(sid)) return; n++; if (v === "H") h++; }); }); });
   const mapel = DATA.mapel.map(m => { const v = [...ids].map(sid => (L.nilaiAkhir(sid, m.id) || {}).akhir).filter(x => x != null); return [m.nama, v.length ? Math.round(rata(v)) : null]; });

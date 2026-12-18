@@ -4,7 +4,7 @@
 // (tempel tautan YouTube) & menyembunyikan video → mk_video/manual {item, sembunyi, ts}. Video diputar dari
 // youtube-nocookie hanya saat diketuk (tidak memutar sendiri, hemat kuota). Semua akun & tamu, tanpa notifikasi.
 import { useEffect, useRef, useState } from "preact/hooks";
-import { html, nav, useApp, Icon, SubHeader, Btn, Kerangka, Sheet, Field, Confirm } from "./ui.js";
+import { html, nav, useApp, useSinyal, Icon, SubHeader, Btn, Kerangka, Sheet, Field, Confirm } from "./ui.js";
 import { segarkanTampilan, toast } from "./store.js";
 import { dengarDoc, fbSiap, tulisDoc } from "./cloud.js";
 import { KAT, NAMA_KAT, warnaKat, tgl, Pemuat, bolehTambahArtikel } from "./artikel.js";
@@ -204,7 +204,7 @@ export function tutupVideo() { PV.v = null; PV.berikut = null; segarkanTampilan(
 const perintah = (el, func) => { try { el && el.contentWindow && el.contentWindow.postMessage(JSON.stringify({ event: "command", func, args: [] }), "*"); } catch (e) { } };
 export function PemutarGlobal({ tab }) {
   useApp();
-  const ifr = useRef(null), kotak = useRef(null), [, ulang] = useState(0);
+  const ifr = useRef(null), kotak = useRef(null), [, ulang] = useState(0), sinyal = useSinyal();
   const v = PV.v, top = nav.top, layarTonton = !!(top && top.screen === "videoTonton" && v && top.params && top.params.i === v.i);
   const masuk = !!(nav.user && nav.user.kind);
   // ikuti letak kotak .vd-tempat di layar tonton
@@ -239,6 +239,7 @@ export function PemutarGlobal({ tab }) {
   const mini = !layarTonton;
   return html`<div class=${"vd-glob" + (mini ? " mini" : "")} ref=${kotak} style=${mini ? posMini() : "top:-999px"}>
     <div class="vd-glob-v"><iframe ref=${ifr} key=${v.i} onLoad=${dengarkan} src=${`https://www.youtube-nocookie.com/embed/${v.i}?autoplay=1&rel=0&playsinline=1&modestbranding=1&enablejsapi=1${asal ? "&origin=" + asal : ""}`} title=${v.j} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+      ${!sinyal ? html`<div class="vd-luring"><${Icon} n="wifioff" s=${mini ? 22 : 30} w=${2.2} />${mini ? null : html`<b>Tanpa sinyal</b><small>Video butuh internet. Akan lanjut sendiri saat sinyal kembali.</small>`}</div>` : null}
       ${mini ? html`<div class="vd-glob-geser" onPointerDown=${e => mulaiGeser(e, kotak.current, () => nav.go("videoTonton", { i: v.i }))}></div>
         <button type="button" class="vd-glob-ib kiri" aria-label=${PV.main ? "Jeda" : "Putar"} onClick=${() => { const m = !PV.main; perintah(ifr.current, m ? "playVideo" : "pauseVideo"); PV.main = m; ulang(x => x + 1); }}><${Icon} n=${PV.main ? "pause" : "play"} s=${22} /></button>
         <button type="button" class="vd-glob-ib kanan" aria-label="Tutup video" onClick=${tutupVideo}><${Icon} n="x" s=${22} /></button>` : null}</div>

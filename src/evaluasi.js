@@ -14,7 +14,7 @@ const jml = (xs, f) => xs.reduce((n, x) => n + (f(x) || 0), 0);
 const P = v => (v == null ? "—" : v + "%");
 const hal = baris => L.fmtHal((baris || 0) / 15);
 export const nadaPct = v => (v == null ? "mut" : v >= 90 ? "hijau" : v >= 75 ? "biru" : v >= 60 ? "emas" : "merah");
-const dowJS = t => L.parseYmd(t).getDay();
+const dowJS = t => L.hariDari(t);
 const nmPendek = n => String(n || "").split(" ").slice(0, 2).join(" ");
 const daftarNama = (xs, n = 3) => xs.slice(0, n).map(x => `${nmPendek(x.nama)} (${x.v})`).join(", ") + (xs.length > n ? `, dan ${xs.length - n} lainnya` : "");
 
