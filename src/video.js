@@ -11,7 +11,7 @@ import { KAT, NAMA_KAT, warnaKat, tgl, Pemuat, bolehTambahArtikel } from "./arti
 
 export const SUMBER_V = { nu: "NU Online", smtv: "Suara Muhammadiyah TV", tbi: "Tebuireng", lirboyo: "Pondok Lirboyo", sidogiri: "Sidogiri TV", uah: "Ustadz Adi Hidayat", uas: "Ustadz Abdul Somad", gusbaha: "Gus Baha · Santri Gayeng", khalid: "Ustadz Khalid Basalamah", qs: "Quraish Shihab", buya: "Buya Yahya · Al-Bahjah TV", admin: "Pilihan pondok" };
 export const namaSumber = v => v.sn || SUMBER_V[v.s] || "YouTube";
-const sampul = i => `https://i.ytimg.com/vi/${i}/mqdefault.jpg`;
+const sampul = i => `https://i.ytimg.com/vi/${i}/mqdefault.jpg`, sampulBesar = i => `https://i.ytimg.com/vi/${i}/hqdefault.jpg`;
 
 // ---------- data: dua dokumen, disimpan juga di HP agar langsung tampil ----------
 const V = { l: null, m: { item: [], sembunyi: [] }, mulai: false, siap: false, g: null };
@@ -114,7 +114,7 @@ export function VideoSemua() {
       <div class="ar-chips" role="tablist">${chip.map(([id, t]) => html`<button type="button" role="tab" aria-selected=${k === id} class=${k === id ? "on" : ""} onClick=${() => { setK(id); setN(16); }}>${id ? html`<i class="ar-dot" style=${`background:${warnaKat(id)}`}></i>` : null}${id ? t : "Terbaru"}</button>`)}</div>
       ${sedangMuat() ? html`<div class="card"><${Kerangka} n=${4} /></div>`
         : !l.length ? html`<div class="card ar-kosong-k"><${Icon} n="play" s=${28} c="#9AB0A5" /><p>Belum ada video. Video baru diambil otomatis tiap 3 jam.</p></div>`
-        : html`<div class="vd-grid">${tampil.map(v => html`<${KartuV} v=${v} lebar key=${v.i} />`)}</div>${l.length > tampil.length ? html`<${Pemuat} onLagi=${() => setN(x => x + 16)} />` : null}`}
+        : html`<div class="vd-ytlist feed">${tampil.map(v => html`<${KartuYT} v=${v} key=${v.i} />`)}</div>${l.length > tampil.length ? html`<${Pemuat} onLagi=${() => setN(x => x + 16)} />` : null}`}
       <p class="ar-catatan">Video milik channel YouTube lembaga sumbernya dan diputar dari YouTube. Iklan YouTube kadang muncul.</p>
       ${bolehTambahArtikel() ? html`<${TambahVideo} open=${tambah} onClose=${() => setTambah(false)} />` : null}
     </div>`;
@@ -137,6 +137,13 @@ function aturSimpanV(v) {
   toast(ada ? "Dihapus dari Tersimpan" : "Video disimpan"); segarkanTampilan();
 }
 const inisial = t => String(t || "?").replace(/^(Ustadz|Ust\.|Pondok|Buya|Gus)\s+/i, "").trim().charAt(0).toUpperCase();
+function KartuYT({ v }) {
+  const buka = () => nav.top && nav.top.screen === "videoTonton" ? nav.replace("videoTonton", { i: v.i }) : nav.go("videoTonton", { i: v.i });
+  return html`<button type="button" class="vd-yt" onClick=${buka}>
+    <span class="vd-yt-img"><img src=${sampulBesar(v.i)} alt="" loading="lazy" referrerpolicy="no-referrer" onError=${e => { e.currentTarget.style.visibility = "hidden"; }} /></span>
+    <span class="vd-yt-b"><span class="vd-ch-av kecil" style=${`background:${warnaKat(v.k)}`}>${inisial(namaSumber(v))}</span>
+      <span class="vd-yt-t"><b>${v.j}</b><small>${namaSumber(v)} · ${NAMA_KAT[v.k] || "Kajian"} · ${tgl(v.t)}</small></span></span></button>`;
+}
 function BarisV({ v, aktif }) {
   return html`<button type="button" class=${"vd-b" + (aktif ? " on" : "")} onClick=${() => nav.replace ? nav.replace("videoTonton", { i: v.i }) : nav.go("videoTonton", { i: v.i })}>
     <span class="vd-b-img"><img src=${sampul(v.i)} alt="" loading="lazy" referrerpolicy="no-referrer" onError=${e => { e.currentTarget.style.visibility = "hidden"; }} /></span>
@@ -154,7 +161,8 @@ export function VideoTonton({ i }) {
   // kepala layar tetap di atas → pemutar menempel tepat di bawahnya
   useEffect(() => {
     const el = atas.current; if (!el) return;
-    const ukur = () => { const h = document.querySelector(".app>.scr .sub-h, .sub-h"); const b = h ? Math.max(0, h.getBoundingClientRect().bottom) : 0; const pos = h ? getComputedStyle(h).position : ""; el.style.top = (pos === "sticky" || pos === "fixed" ? b : 0) + "px"; };
+    // v8.21 seperti YouTube: tanpa kepala hijau, video di paling atas; pita saringan menempel tepat di bawah video
+    const ukur = () => { el.style.top = "0px"; const sr = document.querySelector(".vd-saring"); if (sr) sr.style.top = el.offsetHeight + "px"; };
     ukur(); const t = setTimeout(ukur, 300); addEventListener("resize", ukur); return () => { clearTimeout(t); removeEventListener("resize", ukur); };
   }, [i]);
   useEffect(() => { if (v) putarVideo(v, auto); }, [v && v.i]);
@@ -162,9 +170,9 @@ export function VideoTonton({ i }) {
   if (!v) return html`<${SubHeader} title="Video" /><div class="wrap">${sedangMuat() ? html`<div class="card"><${Kerangka} n=${3} /></div>` : html`<div class="card ar-kosong-k"><p>Video ini sudah tidak ada di daftar.</p><${Btn} onClick=${() => nav.go("video")}>Lihat video lain</${Btn}></div>`}</div>`;
   const admin = bolehTambahArtikel(), simpan = videoTersimpan().some(x => x.i === v.i), adaSimpan = videoTersimpan().some(x => x.i !== i);
   const chip = [["semua", "Semua"], ["channel", "Dari " + namaSumber(v).split(" · ")[0]], ["kat", NAMA_KAT[v.k] || "Kategori sama"], ...(adaSimpan ? [["simpan", "Tersimpan"]] : [])];
-  return html`<${SubHeader} title=${NAMA_KAT[v.k] || "Video"} sub=${namaSumber(v)} right=${html`<button type="button" class="sub-ib" aria-label="Bagikan" onClick=${() => bagikan(v)}><${Icon} n="share" s=${20} /></button>`} />
+  return html`
     <div class="vd-tonton">
-      <div class="vd-atas" ref=${atas}><div class="vd-pemutar vd-tempat"></div></div>
+      <div class="vd-atas" ref=${atas}><div class="vd-bar-atas"><button type="button" aria-label="Kecilkan video" onClick=${() => nav.back()}><${Icon} n="down" s=${26} /></button><span></span><button type="button" aria-label="Bagikan" onClick=${() => bagikan(v)}><${Icon} n="share" s=${21} /></button><button type="button" aria-label="Tutup video" onClick=${() => { tutupVideo(); nav.back(); }}><${Icon} n="x" s=${22} /></button></div><div class="vd-pemutar vd-tempat"></div></div>
       <div class="vd-info">
         <button type="button" class=${"vd-judul" + (buka ? " buka" : "")} onClick=${() => setBuka(x => !x)}>${v.j}</button>
         <p class="vd-meta">${NAMA_KAT[v.k] || "Kajian"} · ${tgl(v.t)}</p>
@@ -182,7 +190,7 @@ export function VideoTonton({ i }) {
       <div class="vd-lanjut">
         <div class="vd-saring" role="tablist">${chip.map(([id, t]) => html`<button type="button" role="tab" aria-selected=${saring === id} class=${saring === id ? "on" : ""} onClick=${() => setSaring(id)}>${t}</button>`)}</div>
         ${auto && berikut && saring === "semua" ? html`<p class="vd-next">Berikutnya diputar otomatis</p>` : null}
-        ${daftar.length ? html`<div class="vd-blist">${daftar.slice(0, 30).map(x => html`<${BarisV} v=${x} key=${x.i} />`)}</div>` : html`<p class="vd-kosong">Belum ada video lain di sini.</p>`}
+        ${daftar.length ? html`<div class="vd-ytlist">${daftar.slice(0, 30).map(x => html`<${KartuYT} v=${x} key=${x.i} />`)}</div>` : html`<p class="vd-kosong">Belum ada video lain di sini.</p>`}
       </div>
     </div>`;
 }

@@ -5110,3 +5110,26 @@ html[data-tema=gelap] .vd-aksi button,html[data-tema=gelap] .vd-saring button{ba
 html[data-tema=gelap] .vd-aksi button.on{background:#1D8A5E;color:#fff}
 html[data-tema=gelap] .vd-meta,html[data-tema=gelap] .vd-ch-n small,html[data-tema=gelap] .vd-b-t small,html[data-tema=gelap] .vd-b-t time,html[data-tema=gelap] .vd-next{color:#A7B8B0}
 .vd-glob-ib svg *{fill:currentColor}
+
+/* v8.21 Layar tonton 100% gaya YouTube: tanpa kepala hijau, video paling atas, pita saringan menempel, kartu besar */
+.vd-atas{padding-top:env(safe-area-inset-top);background:#000}
+.vd-bar-atas{display:flex;align-items:center;height:40px;padding:0 4px;color:#fff;background:#000}
+.vd-bar-atas span{flex:1}
+.vd-bar-atas button{width:40px;height:40px;border:0;background:none;color:#fff;display:grid;place-items:center;cursor:pointer;border-radius:50%}
+.vd-saring{position:sticky;z-index:5;background:var(--bg,#F3F6F4)}
+.vd-ytlist{display:flex;flex-direction:column;gap:18px;padding:8px 0 10px}
+.vd-yt{display:flex;flex-direction:column;gap:10px;width:100%;text-align:left;background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer}
+.vd-yt-img{display:block;aspect-ratio:16/9;background:#1B2420;overflow:hidden}
+.vd-yt-img img{width:100%;height:100%;object-fit:cover;display:block}
+.vd-yt-b{display:flex;gap:12px;padding:0 14px;align-items:flex-start}
+.vd-ch-av.kecil{flex:0 0 36px;width:36px;height:36px;font-size:14px;margin-top:1px}
+.vd-yt-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.vd-yt-t b{font-size:15px;font-weight:650;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.vd-yt-t small{font-size:12.5px;color:var(--muted,#5E7068);line-height:1.35}
+.ar-wrap .vd-ytlist.feed{margin:0 -12px}
+@media (min-width:700px){.vd-ytlist.feed{display:grid;grid-template-columns:repeat(2,1fr);gap:22px 14px}.ar-wrap .vd-ytlist.feed{margin:0}.vd-ytlist.feed .vd-yt-img{border-radius:12px}.vd-ytlist.feed .vd-yt-b{padding:0}}
+@media (min-width:1100px){.vd-ytlist.feed{grid-template-columns:repeat(3,1fr)}}
+@media (min-width:900px){.vd-tonton .vd-yt-img{border-radius:12px;margin:0 14px}}
+html[data-tema=gelap] .vd-saring{background:#0F1513}
+html[data-tema=gelap] .vd-yt-t b{color:#EAF2EE}
+html[data-tema=gelap] .vd-yt-t small{color:#A7B8B0}
