@@ -90,6 +90,12 @@ export const nav = {
   home() { pindah("back", () => { unwind(); N.dir = "back"; N.stack = []; N.tab = "home"; nemit(); keAtas(); }); },
   setTab(t, dir) { if (t === N.tab && !N.stack.length) { keAtas(true); return; } pindah("tab", () => { unwind(); N.dir = dir || "tab"; N.stack = []; N.tab = t; nemit(); keAtas(); }); },
 };
+// v8.24: status sinyal (online/offline) untuk layar yang butuh internet (video, artikel dari situs)
+export function useSinyal() {
+  const [on, setOn] = useState(typeof navigator === "undefined" || navigator.onLine !== false);
+  useEffect(() => { const a = () => setOn(true), b = () => setOn(false); addEventListener("online", a); addEventListener("offline", b); return () => { removeEventListener("online", a); removeEventListener("offline", b); }; }, []);
+  return on;
+}
 export function useApp() {
   const [, set] = useState(0);
   useEffect(() => { const a = subscribe(v => set(x => x + 1)); const b = (f => (nsubs.add(f), () => nsubs.delete(f)))(() => set(x => x + 1)); return () => { a(); b(); }; }, []);

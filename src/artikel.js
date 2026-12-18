@@ -4,7 +4,7 @@
 // (aplikasi terpasang: lapisan di atas aplikasi dengan tombol tutup). Sampul dibuat aplikasi sendiri (pola geometri Islam
 // per kategori), bukan foto media. Semua akun & tamu bisa melihat, tanpa notifikasi.
 import { useEffect, useRef, useState } from "preact/hooks";
-import { html, nav, useApp, Icon, SubHeader, Card, Btn, SearchBox, Kerangka, Sheet, Field, Confirm } from "./ui.js";
+import { html, nav, useApp, useSinyal, Icon, SubHeader, Card, Btn, SearchBox, Kerangka, Sheet, Field, Confirm } from "./ui.js";
 import { segarkanTampilan, toast } from "./store.js";
 import { dengarDoc, fbSiap, tulisDoc } from "./cloud.js";
 import { me } from "./common.js";
@@ -357,7 +357,7 @@ export function ArtikelDiDoa({ judul }) {
 
 // ---------- v8.17 baca artikel di dalam aplikasi (situs resmi dimuat apa adanya, isi tidak disalin) ----------
 export function ArtikelWeb({ i }) {
-  useApp(); const [muat, setMuat] = useState(true), r = useRef(null);
+  useApp(); const [muat, setMuat] = useState(true), r = useRef(null), sinyal = useSinyal();
   useEffect(() => { // tinggi = sisa layar di bawah kepala (iframe tidak ikut menggulir halaman)
     const ukur = () => { const el = r.current; if (!el) return; const t = el.getBoundingClientRect().top + (window.scrollY || 0); el.style.height = Math.max(320, (window.visualViewport ? visualViewport.height : innerHeight) - t) + "px"; };
     ukur(); const t = setTimeout(ukur, 300); addEventListener("resize", ukur); return () => { clearTimeout(t); removeEventListener("resize", ukur); };
@@ -369,8 +369,9 @@ export function ArtikelWeb({ i }) {
       html`<button type="button" class="sub-ib" aria-label=${simpan ? "Hapus dari Tersimpan" : "Simpan"} onClick=${() => aturSimpan(a)}><${Icon} n=${simpan ? "bookmark2" : "bookmark"} s=${20} /></button>`,
       html`<button type="button" class="sub-ib" aria-label="Bagikan" onClick=${() => bagikan(a)}><${Icon} n="share" s=${20} /></button>`]} />
     <div class="arw" ref=${r}>
-      ${muat ? html`<div class="arw-muat"><span class="arw-spin"></span><small>Membuka ${namaSumber(a)}…</small></div>` : null}
-      <iframe class="arw-f" src=${a.u} title=${a.j} referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-forms" onLoad=${() => setMuat(false)}></iframe>
+      ${!sinyal ? html`<div class="arw-muat arw-luring"><${Icon} n="wifioff" s=${30} w=${2.2} /><b>Tanpa sinyal</b><small>Artikel dibuka langsung dari situs ${namaSumber(a)}, jadi butuh internet. Halaman akan terbuka sendiri saat sinyal kembali.</small></div>`
+        : muat ? html`<div class="arw-muat"><span class="arw-spin"></span><small>Membuka ${namaSumber(a)}…</small></div>` : null}
+      ${!sinyal && muat ? null : html`<iframe class="arw-f" src=${a.u} title=${a.j} referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-forms" onLoad=${() => setMuat(false)}></iframe>`}
       <div class="arw-bawah"><button type="button" onClick=${() => nav.go("artikelBaca", { i: a.i })}><${Icon} n="list" s=${16} />Artikel terkait</button><button type="button" onClick=${() => bukaLuar(a)}><${Icon} n="globe" s=${16} />Buka di browser</button></div>
     </div>`;
 }

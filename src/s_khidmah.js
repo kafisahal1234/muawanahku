@@ -14,7 +14,7 @@ import { evKinerja, denganLalu } from "./evaluasi.js";
 // v5.87: sesi halaqah yang benar-benar berjalan untuk pondok asrama musyrif (libur per pondok ikut)
 const sesiAda = (tgl, se, p) => L.sesiAktif(tgl, p).includes(se);
 const pondokGuru = gid => (L.asramaOf(gid) || {}).pondok || undefined;
-const kerja = tgl => L.parseYmd(tgl).getDay() >= 1 && L.parseYmd(tgl).getDay() <= 5;
+const kerja = tgl => L.hariDari(tgl) >= 1 && L.hariDari(tgl) <= 5;
 // butir: id, teks, sub (pilihan per waktu), hari (berlaku pada tanggal itu?), auto (dari data aplikasi), wajibAuto (hanya bisa dari data)
 export const KHIDMAH = [
   { id: "pagi", judul: "Subuh & pagi", ic: "sun", butir: [
@@ -108,7 +108,7 @@ export function Khidmah({ tgl: t0, gid: g0 }) {
   const h = hasilKhidmah(gid, tgl), doc = get("khidmah", khKey(gid, tgl));
   const [simpanOk, setSimpanOk] = useState(0);
   const [cek, setCek] = useState(() => new Set(h.cek));
-  if (!L.hariAktif(tgl, "mutabaah", a && a.pondok)) return html`<${SubHeader} title="Ceklis Musyrif" sub=${L.fmtTgl(tgl)} /><div class="wrap"><${Card}><${Empty} t=${[0, 6].includes(L.parseYmd(tgl).getDay()) ? "Sabtu & Ahad libur. Tidak ada ceklis musyrif." : "Hari ini libur pondok. Tidak ada ceklis musyrif."} icon="calendar" /></${Card}></div>`;
+  if (!L.hariAktif(tgl, "mutabaah", a && a.pondok)) return html`<${SubHeader} title="Ceklis Musyrif" sub=${L.fmtTgl(tgl)} /><div class="wrap"><${Card}><${Empty} t=${[0, 6].includes(L.hariDari(tgl)) ? "Sabtu & Ahad libur. Tidak ada ceklis musyrif." : "Hari ini libur pondok. Tidak ada ceklis musyrif."} icon="calendar" /></${Card}></div>`;
   const selesai = new Set(h.units.filter(u => h.au[u.id] === true || (!u.b.wajibAuto && cek.has(u.id))).map(u => u.id));
   const pct = h.units.length ? Math.round((selesai.size / h.units.length) * 100) : 0;
   const simpan = async n => {

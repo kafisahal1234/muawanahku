@@ -32,7 +32,7 @@ export function Tahfidz() {
         <${Stat} label="Ziyadah" value=${`${zDone}/${hafal.length}`} />
         <${Stat} label="Murojaah" value=${`${mDone}/${list.length}`} />
         <${Stat} label="Siap tasmi'" value=${siap} /></div>
-        <div class="minis mt8">${L.adaHalaqah(L.today(), pH()) ? L.sesiHari(L.today(), pH()).map(x => html`<${Pill} t=${(sudah(x) ? "✓ " : "") + "Absen " + x} tone=${sudah(x) ? "green" : "muted"} />`) : html`<${Pill} t=${L.parseYmd(tgl).getDay() === 0 ? "Ahad · tidak ada halaqah" : "Halaqah libur hari ini"} tone="muted" />`}${L.khususManzil() ? html`<${Pill} t="Sabtu: Shubuh, khusus manzil" tone="gold" />` : null}</div></${Card}>
+        <div class="minis mt8">${L.adaHalaqah(L.today(), pH()) ? L.sesiHari(L.today(), pH()).map(x => html`<${Pill} t=${(sudah(x) ? "✓ " : "") + "Absen " + x} tone=${sudah(x) ? "green" : "muted"} />`) : html`<${Pill} t=${L.hariDari(tgl) === 0 ? "Ahad · tidak ada halaqah" : "Halaqah libur hari ini"} tone="muted" />`}${L.khususManzil() ? html`<${Pill} t="Sabtu: Shubuh, khusus manzil" tone="gold" />` : null}</div></${Card}>
       <${Card} title="Menu Tahfidz"><div class="tiles">
         <${Tile} icon="checksq" label="Absen Halaqah" color="emerald" onClick=${() => nav.go("absenHalaqah", { sesi: L.sesiNow() })} />
         <${Tile} icon="bookopen" label="Ziyadah" color="blue" badge=${(!L.khususManzil() && L.adaHalaqah(L.today(), pH()) && belum.length) || null} onClick=${() => nav.go("setorList", { jenis: "ziyadah" })} />
@@ -59,7 +59,7 @@ export function AbsenHalaqah({ sesi: s0, tgl: t0, ubah }) {
   const a = myHalaqah();
   if (!ss.length && liburHq(tgl)) return html`<${LiburTutup} title="Absen Halaqah" sub=${`${me().pendek} · ${L.fmtTgl(tgl)}`} lb=${liburHq(tgl)} />`;
   if (!ss.length) return html`<${SubHeader} title="Absen Halaqah" sub=${`${me().pendek} · ${L.fmtTgl(tgl)}`} />
-    <div class="wrap"><${Card}><${Empty} t=${L.parseYmd(tgl).getDay() === 0 ? "Hari Ahad tidak ada halaqah. Halaqah berjalan Senin–Sabtu (Sabtu hanya Shubuh)." : `Halaqah libur hari ini${(L.liburPada(tgl, pH())[0] || {}).nama ? ` (${L.liburPada(tgl, pH())[0].nama})` : ""}.`} icon="calendar" /></${Card}></div>`;
+    <div class="wrap"><${Card}><${Empty} t=${L.hariDari(tgl) === 0 ? "Hari Ahad tidak ada halaqah. Halaqah berjalan Senin–Sabtu (Sabtu hanya Shubuh)." : `Halaqah libur hari ini${(L.liburPada(tgl, pH())[0] || {}).nama ? ` (${L.liburPada(tgl, pH())[0].nama})` : ""}.`} icon="calendar" /></${Card}></div>`;
   const isi = x => !!get("absenHalaqah", L.halaqahKey(a.id, tgl, x));
   return html`<${SubHeader} title=${ubah ? "Koreksi Absen Halaqah" : "Absen Halaqah"} sub=${`${me().pendek} · ${L.fmtTgl(tgl)}${ss.length === 1 ? " · Sabtu hanya Shubuh" : ""}`}>
     ${ss.length > 1 ? html`<${Seg} items=${ss.map(x => [x, (isi(x) ? "✓ " : "") + x])} value=${sesi} onChange=${setSesi} />` : null}</${SubHeader}>
@@ -88,7 +88,7 @@ function TidakAdaSetor({ title, tgl }) {
   const lt = liburHq(tgl); if (lt) return html`<${LiburTutup} title=${title} sub=${L.fmtTgl(tgl)} lb=${lt} />`;
   const sabtu = L.khususManzil(tgl);
   return html`<${SubHeader} title=${title} sub=${L.fmtTgl(tgl)} />
-    <div class="wrap"><${Card}><${Empty} t=${sabtu ? `Hari Sabtu tidak ada ${title.toLowerCase()}. Halaqah Sabtu hanya Shubuh dan khusus setoran manzil.` : L.parseYmd(tgl).getDay() === 0 ? `Hari Ahad libur halaqah, tidak ada ${title.toLowerCase()}.` : `Halaqah libur hari ini${(L.liburPada(tgl, pH())[0] || {}).nama ? ` (${L.liburPada(tgl, pH())[0].nama})` : ""}, tidak ada ${title.toLowerCase()}.`} icon="calendar" />
+    <div class="wrap"><${Card}><${Empty} t=${sabtu ? `Hari Sabtu tidak ada ${title.toLowerCase()}. Halaqah Sabtu hanya Shubuh dan khusus setoran manzil.` : L.hariDari(tgl) === 0 ? `Hari Ahad libur halaqah, tidak ada ${title.toLowerCase()}.` : `Halaqah libur hari ini${(L.liburPada(tgl, pH())[0] || {}).nama ? ` (${L.liburPada(tgl, pH())[0].nama})` : ""}, tidak ada ${title.toLowerCase()}.`} icon="calendar" />
       ${sabtu ? html`<${Btn} icon="layers" onClick=${() => nav.go("manzilList")}>Buka Manzil</${Btn}>` : null}</${Card}></div>`;
 }
 export function SetorList({ jenis }) {

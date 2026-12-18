@@ -29,7 +29,7 @@ export const HARI_SIMPAN = 913;
 let _cache = { v: -1, t: "", l: [] };
 // v5.74: Al-Kahfi tampil Kamis 18.00 – Jum'at 23.59; dzikir pagi 10 menit sebelum Shubuh – 09.00, petang 10 menit sebelum Ashar – Maghrib
 function waktuPengingat() {
-  const T = L.today(), jm = jadwalMenit(T, LOKASI_PONDOK), w = L.wib(), mnt = w.j * 60 + w.mn, hr = L.parseYmd(T).getDay();
+  const T = L.today(), jm = jadwalMenit(T, LOKASI_PONDOK), w = L.wib(), mnt = w.j * 60 + w.mn, hr = L.hariDari(T);
   const kahfi = hr === 5 || (hr === 4 && mnt >= 18 * 60), dzPagi = mnt >= jm.Subuh - 10 && mnt < 9 * 60, dzPetang = mnt >= jm.Ashar - 10 && mnt < jm.Maghrib;
   return { T, jm, mnt, hr, kahfi, dzPagi, dzPetang, slot: T + (kahfi ? "k" : "") + (dzPagi ? "p" : "") + (dzPetang ? "s" : "") };
 }
