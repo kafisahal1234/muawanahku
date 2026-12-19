@@ -503,3 +503,5 @@ v8.25 juga: pita kategori layar Artikel & Video menempel di bawah kepala saat di
 
 **v8.26** (keputusan pengguna): layar `videoTonton` Kembali (`keDaftar`) = ke daftar Video Islami (`nav.back` bila layar sebelumnya `video`, selain itu `nav.replace("video")`); `nav.stack` kini bisa dibaca.
 **v8.27**: judul/aksi lengket v8.26 DIBATALKAN (layar jadi sempit) — kembali seperti v8.21 (hanya video & pilihan yang menempel); Kembali ke daftar Video Islami tetap.
+
+**v8.28** (keputusan pengguna): Beranda tamu memakai kartu "Menu" + `Tile` seperti akun pondok, berisi menu umum saja: Al-Qur'an, Tafsir, Dzikir & Doa, Jadwal Sholat, Artikel, Video, Kuis Islami, Info Pondok (`PINTAS` di publik.js). Tanpa menu internal.

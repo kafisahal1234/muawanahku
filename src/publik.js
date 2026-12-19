@@ -7,7 +7,7 @@
 // Salinan disusun otomatis oleh HP akun ustadz/staf yang sedang membuka aplikasi (sama seperti data ringkas santri),
 // dari kabarItems() yang sama dengan akun lain. Pengingat ibadah (Al-Kahfi, dzikir) dihitung sendiri di HP tamu.
 import { useEffect, useRef, useState } from "preact/hooks";
-import { html, nav, useApp, Icon, Sheet, Kerangka } from "./ui.js";
+import { html, nav, useApp, Icon, Sheet, Kerangka, Card, Tile } from "./ui.js";
 import { S, segarkanTampilan, toast } from "./store.js";
 import * as L from "./logic.js";
 import { FotoAv } from "./common.js";
@@ -166,12 +166,14 @@ export function KabarTamuTab() {
     ${lb.lembar}</div>`;
 }
 
-const PINTAS = () => [["quranI", "Al-Qur'an", "teal", () => nav.go("quran")], ["doaI", "Dzikir & Doa", "teal", () => nav.go("dzikir")], ["jamI", "Jadwal Sholat", "teal", () => nav.go("sholat")], ["masjid", "Info Pondok", "emerald", () => nav.setTab("info")]];
+// v8.28: menu tamu = menu umum (sama sistem & susunan dengan akun pondok, tanpa menu internal)
+const PINTAS = () => [["quranI", "Al-Qur'an", "teal", () => nav.go("quran")], ["tafsirI", "Tafsir", "teal", () => nav.go("tafsir")], ["doaI", "Dzikir & Doa", "teal", () => nav.go("dzikir")], ["jamI", "Jadwal Sholat", "teal", () => nav.go("sholat")],
+  ["artikelI", "Artikel", "teal", () => nav.go("artikel")], ["videoI", "Video", "teal", () => nav.go("video")], ["bintang", "Kuis Islami", "gold", () => nav.go("kuis")], ["masjid", "Info Pondok", "emerald", () => nav.setTab("info")]];
 export function TamuBeranda() {
   useApp(); const lb = useLembar(), l = kabarTamu(4).filter(x => x.tipe !== "pengingat").slice(0, 3);
   return html`<${HomeTop} tglDiKartu=${true} nama="Sahabat Qur'an" tanpaBell=${true}><${KartuSholat} /></${HomeTop}>
     <div class="wrap wl-wrap tm-wrap">
-      <div class="pintas" role="group" aria-label="Pintasan">${PINTAS().map(([ic, lb2, w, go]) => html`<button type="button" class="pintas-b" onClick=${go}><span class="pintas-ic" style=${`background:${WARNA[w][2]}`}><${Ikon} n=${ic} warna=${w} s=${30} /></span><span>${lb2}</span></button>`)}</div>
+      <${Card} title="Menu" cls="home-menu"><div class="tiles">${PINTAS().map(([ic, lb2, w, go]) => html`<${Tile} icon=${ic} label=${lb2} color=${w} onClick=${go} />`)}</div></${Card}>
       <${KartuPasang} /><${KartuHariIni} /><${KartuKuis} /><button type="button" class="tm-akun" onClick=${keHalamanMasuk}><span class="tm-akun-ic"><${Icon} n="user" s=${20} w=${2.2} /></span>
         <span class="tm-akun-t"><b>Punya akun pondok?</b><small>Ustadz & wali santri: masuk untuk melihat perkembangan ananda.</small></span><${Icon} n="right" s=${18} /></button>
       <section class="tm-sec" aria-label="Kabar terbaru"><header class="tm-sec-h"><h2>Kabar terbaru</h2>${l.length ? html`<button type="button" class="link" onClick=${() => nav.setTab("kabarTab")}>Lihat semua</button>` : null}</header>
@@ -196,7 +198,7 @@ export function InfoPondok() {
       <section class="card tm-info-kartu"><h2>Ikuti kami</h2>
         ${SOSMED.map(([j, t, h, u]) => html`<a class="tm-tautan" href=${u} target="_blank" rel="noopener"><span class=${"tm-tautan-ic m-" + j}><${IkonMerek} j=${j} /></span><span><b>${t}</b><small>${h}</small></span><${Icon} n="right" s=${18} /></a>`)}</section>
       <section class="card tm-info-kartu"><h2>Aplikasi MuawanahQu</h2>
-        <p>Tanpa akun Anda bisa membaca Al-Qur'an, dzikir & doa, jadwal sholat, dan Kabar Pondok. Akun dibuat oleh pondok untuk ustadz dan wali santri.</p>
+        <p>Tanpa akun Anda bisa membaca Al-Qur'an & tafsir, dzikir & doa, jadwal sholat, artikel, video kajian, kuis, dan Kabar Pondok. Akun dibuat oleh pondok untuk ustadz dan wali santri.</p>
         <button type="button" class="btn primary full" onClick=${keHalamanMasuk}>Masuk ke akun</button>
         <button type="button" class="tm-baris" onClick=${() => nav.go("privasi")}><${Icon} n="shield" s=${18} /><span>Kebijakan Privasi</span><${Icon} n="right" s=${16} /></button>
         <button type="button" class="tm-baris" onClick=${() => nav.go("tentang")}><${Icon} n="star" s=${18} /><span>Tentang aplikasi · ${VERSI}</span><${Icon} n="right" s=${16} /></button></section>
