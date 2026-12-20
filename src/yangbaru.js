@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v8.30", tgl: "21 Desember 2026", penting: false,
+    staf: [],
+    wali: ["Menu Beranda kini 2 baris; Artikel dan Video ada di tombol Lainnya."] },
   { v: "v8.29", tgl: "21 Desember 2026", penting: false,
     staf: ["Beranda lebih ringkas: foto di bagian atas dihapus, kartu jadwal sholat naik dan sedikit lebih besar."],
     wali: ["Beranda lebih ringkas: foto di bagian atas dihapus, kartu jadwal sholat naik dan sedikit lebih besar."] },
