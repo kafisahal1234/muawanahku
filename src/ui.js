@@ -276,6 +276,16 @@ export function PassInput({ value, onInput, autocomplete = "current-password", p
   return html`<div class="pass-in"><input class="in" type=${show ? "text" : "password"} autocomplete=${autocomplete} autocapitalize="none" spellcheck="false" value=${value} placeholder=${placeholder || ""} aria-label=${label} onInput=${onInput} />
     <button type="button" class="pass-eye" aria-label=${show ? "Sembunyikan " + label : "Tampilkan " + label} aria-pressed=${show} onClick=${() => setShow(!show)}><${Icon} n=${show ? "eyeoff" : "eye"} s=${20} /></button></div>`;
 }
+// v8.32 bagian Beranda yang jauh di bawah baru digambar saat digulir mendekat (Beranda terbuka lebih cepat)
+export function Tunda({ tinggi = 240, children }) {
+  const r = useRef(null), [ok, setOk] = useState(() => typeof IntersectionObserver === "undefined");
+  useEffect(() => {
+    if (ok || !r.current) return;
+    const io = new IntersectionObserver(e => { if (e.some(x => x.isIntersecting)) { setOk(true); io.disconnect(); } }, { rootMargin: "700px 0px" });
+    io.observe(r.current); return () => io.disconnect();
+  }, [ok]);
+  return ok ? children : html`<div ref=${r} class="tunda" style=${`min-height:${tinggi}px`} aria-hidden="true"></div>`;
+}
 export function Seg({ items, value, onChange, small }) {
   return html`<div class=${"seg " + (small ? "small" : "")}>${items.map(([k, lab]) => html`<button type="button" aria-pressed=${k === value} class=${k === value ? "on" : ""} onClick=${() => onChange(k)}>${lab}</button>`)}</div>`;
 }
