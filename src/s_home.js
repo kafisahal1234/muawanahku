@@ -27,7 +27,6 @@ import { SURAH } from "./quran_meta.js";
 import { pasangHuruf } from "./quran.js";
 import { LOGO } from "./data.js";
 import { APP_LOGO } from "./logo_app.js";
-import { HeroGeser } from "./beranda_geser.js";
 import { temaSaatIni, setTema, BAHASA, bahasa, setBahasa, UKURAN, ukuranSaatIni, setUkuran } from "./i18n.js";
 import { aiAda } from "./ai.js";
 import * as TD from "./tandai.js";
@@ -303,7 +302,7 @@ export function HomeTop({ nama, sub, bell, foto, children, cls, tglDiKartu, tanp
     const ro = new ResizeObserver(set); ro.observe(el); set(); return () => { ro.disconnect(); root.style.removeProperty("--pin-h"); }; }, []);
   // tanggal & sesi diperbarui otomatis oleh jam global di main.js (ganti hari/jam → seluruh tampilan disegarkan)
   // v5.77: latar kepala = geseran foto pondok / poster / hadits (Admin → Tampilan Beranda); foto profil dihapus dari baris atas (ada di tab Akun)
-  return html`<div class="ht-pin" ref=${pinRef}><header class=${"ht ht-geser" + (tglDiKartu ? " ht-setengah" : "")}><${HeroGeser} /><div class="ht-ruang" aria-hidden="true"></div><div class=${"ht-row ht-tetap" + (lekat ? " lekat" : "")}><span class="ht-logo applogo"><img src=${APP_LOGO} alt="Logo MuawanahQu" /></span>
+  return html`<div class="ht-pin" ref=${pinRef}><header class=${"ht ht-geser ht-polos" + (tglDiKartu ? " ht-setengah" : "")}><div class="ht-ruang" aria-hidden="true"></div><div class=${"ht-row ht-tetap" + (lekat ? " lekat" : "")}><span class="ht-logo applogo"><img src=${APP_LOGO} alt="Logo MuawanahQu" /></span>
       <div class="ht-hi"><small>Assalamu'alaikum</small><b>${nama}</b></div>
       ${tanpaBell ? null : html`<button class="ht-btn ab-btn" aria-label=${bell ? "Notifikasi, " + bell + " baru" : "Notifikasi"} onClick=${() => nav.go("kotakNotif")}><${Icon} n="bell" s=${23} w=${2.2} />${bell ? html`<b>${bell}</b>` : null}</button>`}</div>
       ${sub ? html`<div class="ht-sub">${sub}</div>` : null}
