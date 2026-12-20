@@ -5156,3 +5156,20 @@ html[data-tema=gelap] .arw-luring b{color:#E6EEE9}
 /* v8.25 pita kategori Artikel & Video menempel di bawah kepala */
 .ar-chips.lengket{position:sticky;z-index:5;margin:0 -12px 4px;padding:10px 12px;background:var(--bg,#F3F6F4)}
 html[data-tema=gelap] .ar-chips.lengket{background:#0F1513}
+
+/* v8.29 kepala Beranda polos (keputusan pengguna 21 Des 2026): foto/poster/video di kepala dihapus,
+   kepala hijau hanya logo + salam + lonceng; kartu sholat naik & sedikit lebih besar. Semua akun. */
+header.ht.ht-geser.ht-polos{background:#0F6B4A!important}
+html[data-tema=gelap] header.ht.ht-geser.ht-polos{background:#123D2D!important}
+.ht-pin .ht.ht-geser.ht-polos.ht-setengah,.ht.ht-geser.ht-polos.ht-setengah{padding-bottom:110px!important}
+@media (min-width:1024px) and (hover:hover) and (pointer:fine){.ht.ht-geser.ht-polos.ht-setengah{padding-bottom:130px!important}}
+.ht-polos .ht-hi small,.ht-polos .ht-hi b{text-shadow:none!important}
+@media (max-width:1023px),(hover:none),(pointer:coarse){
+  .ht-polos~.hc.hc-setengah .ks{padding:11px 15px 10px!important}
+  .ht-polos~.hc.hc-setengah .ks-tgl{font-size:14px}
+  .ht-polos~.hc.hc-setengah .ks3-kiri b{font-size:32px!important;line-height:1.1}
+  .ht-polos~.hc.hc-setengah .ks3-kiri small,.ht-polos~.hc.hc-setengah .ks3-kiri em{font-size:12.5px}
+  .ht-polos~.hc.hc-setengah .ks3-cd b{font-size:18px!important}
+  .ht-polos~.hc.hc-setengah .ks3-cd small{font-size:11.5px}
+  .ht-polos~.hc.hc-setengah .ks-bawah{font-size:12.5px}
+}

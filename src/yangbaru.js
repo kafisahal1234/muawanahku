@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v8.29", tgl: "21 Desember 2026", penting: false,
+    staf: ["Beranda lebih ringkas: foto di bagian atas dihapus, kartu jadwal sholat naik dan sedikit lebih besar."],
+    wali: ["Beranda lebih ringkas: foto di bagian atas dihapus, kartu jadwal sholat naik dan sedikit lebih besar."] },
   { v: "v8.28", tgl: "19 Des 2026", penting: false, staf: [], wali: [] },
   { v: "v8.27", tgl: "18 Des 2026", penting: false, staf: ["Tombol Kembali di layar video membuka daftar Video Islami."], wali: ["Tombol Kembali di layar video membuka daftar Video Islami."] },
   { v: "v8.25", tgl: "18 Des 2026", penting: false, staf: ["Artikel & Video: pilihan kategori tetap di atas saat digulir."], wali: ["Menu Artikel dan Video kini ada di Beranda.", "Pilihan kategori tetap di atas saat digulir."] },
