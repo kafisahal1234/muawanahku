@@ -13,5 +13,10 @@
     "@firebase/rules-unit-testing": "^5.0.2",
     "firebase": "^13.4.0",
     "firebase-tools": "^15.37.0"
+  },
+  "overrides": {
+    "glob": "^14.0.6",
+    "tar": "^8.1.2",
+    "uuid": "^11.1.1"
   }
 }
