@@ -2,7 +2,7 @@ import * as RK from "./s_rekap.js";
 import * as RB from "./ringkas_bulan.js";
 import { TIM_IT } from "./libur.js";
 import { useRef, useState, useEffect } from "preact/hooks";
-import { html, nav, useApp, Icon, Kerangka, Tile, Card, Stat, Row, Pill, Btn, Empty, Field, Seg, Section, Sheet, SearchBox, Logo, Confirm, PassInput, SubHeader, TILE } from "./ui.js";
+import { html, nav, useApp, Icon, Kerangka, Tile, Card, Stat, Row, Pill, Btn, Empty, Field, Seg, Section, Sheet, SearchBox, Logo, Confirm, PassInput, SubHeader, TILE, Tunda } from "./ui.js";
 import { fbSiap, fbLupa, pesanAuth } from "./cloud.js";
 import { S, all, get, put, resetAll, toast, ONLINE } from "./store.js";
 import { DATA } from "./data.js";
@@ -41,8 +41,7 @@ import * as SH from "./s_sholat.js";
 import { KabarPondok, StoryBar } from "./kabar.js";
 import { AjakNotif, statusPush, kotakBelum, mulaiKotak } from "./notif.js";
 import { KartuPasang, bisaPasang, pasang } from "./pasang.js";
-import { ArtikelBeranda } from "./artikel.js";
-import { VideoBeranda } from "./video.js";
+import { KartuKajian } from "./video.js";
 import { KartuHariIni } from "./hariini.js";
 import { KartuKuis } from "./kuis.js";
 import { bolehLaporan, belumDibaca } from "./laporan.js";
@@ -374,12 +373,11 @@ export function Beranda() {
       return html`<${Card} title="Menu" cls="home-menu"><div class="tiles">${semua.slice(0, penuh)}</div>
         ${sisa.length ? html`<div class=${"tiles tiles-sisa n" + sisa.length}>${sisa}</div>` : null}</${Card}>`; })()}
     <${KartuTugas} st=${st} />
-    <${KartuHariIni} />
+    <${Tunda} tinggi=${300}><${KartuHariIni} /></${Tunda}>
     <${KartuKuis} />
     <${KartuLaporan} />
     <${KartuPasang} /><${AjakNotif} />
-    <${VideoBeranda} />
-    <${ArtikelBeranda} />
+    <${Tunda} tinggi=${420}><${KartuKajian} /></${Tunda}>
     </div>`;
 }
 // Layar Semua Menu + Atur: pilih 7 menu Beranda dan geser urutannya (seret pegangan ⋮⋮ atau tombol naik/turun).
@@ -608,14 +606,13 @@ export function WaliBeranda() {
       <${MenuDuaBaris} items=${PINTAS_WALI()} />
       <${RB.KartuRingkasWali} s=${s} />
       <${TD.MomenAnanda} s=${s} />
-      <${KartuHariIni} />
+      <${Tunda} tinggi=${300}><${KartuHariIni} /></${Tunda}>
       <${KartuKuis} />
       <${KartuPasang} /><${AjakNotif} />
       <${WL.BulanIni} s=${s} />
       ${aiAda() ? html`<button type="button" class="wl-peng lap-wl ai-wl" onClick=${() => nav.go("asisten")}><span class="wl-ic"><${Icon} n="sparkle" s=${18} /></span><span class="wl-kt"><small>Tanya perkembangan ananda kapan saja</small><b>Asisten AI</b></span><${Icon} n="right" s=${18} c="#9AB0A5" /></button>` : null}
       <${KartuAI} judul="Ringkasan untuk Ayah/Bunda" tombol="Buat ringkasan perkembangan" ket="AI merangkum perkembangan ananda dari data pondok dalam bahasa yang mudah dipahami." buat=${() => ringkasWali(s)} />
-      <${VideoBeranda} />
-    <${ArtikelBeranda} />
+      <${Tunda} tinggi=${420}><${KartuKajian} /></${Tunda}>
     </div>`;
 }
 export function WaliHafalan() {

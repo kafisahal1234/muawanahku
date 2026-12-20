@@ -10,7 +10,7 @@ import { SURAH } from "./quran_meta.js";
 import { paket, muatPaket } from "./paket.js";
 import { pasangHuruf } from "./quran.js";
 import { daftarArtikel, Sampul, SUMBER } from "./artikel.js";
-import { daftarVideo, namaSumber as sumberVideo } from "./video.js";
+import { daftarVideo, namaSumber as sumberVideo, GambarYT } from "./video.js";
 
 // ---------- pilihan harian (deterministik: sama di semua HP) ----------
 export const hariKe = (t = L.today()) => { const [y, m, d] = t.split("-").map(Number); return Math.floor(Date.UTC(y, m - 1, d) / 864e5); };
@@ -77,7 +77,7 @@ function IsiArtikel({ a }) {
 function IsiVideo({ v }) {
   if (!v) return html`<div class="hi-isi"><p class="hi-kosong">Video pilihan belum bisa dimuat. Periksa internet lalu buka lagi.</p></div>`;
   return html`<div class="hi-isi"><button type="button" class="hi-art hi-vd" onClick=${() => nav.go("videoTonton", { i: v.i })}>
-    <span class="vd-img hi-vd-img"><img src=${`https://i.ytimg.com/vi/${v.i}/hqdefault.jpg`} alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onError=${e => { e.currentTarget.style.visibility = "hidden"; }} /><i class="vd-play hi-vd-play"><${Icon} n="play" s=${22} w=${2.6} /></i></span>
+    <span class="vd-img hi-vd-img"><${GambarYT} i=${v.i} besar /><i class="vd-play hi-vd-play"><${Icon} n="play" s=${22} w=${2.6} /></i></span>
     <span class="hi-art-t"><small>${sumberVideo(v)}</small><b>${v.j}</b><span class="hi-art-l">Tonton video<${Icon} n="right" s=${15} /></span></span></button></div>`;
 }
 

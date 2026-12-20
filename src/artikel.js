@@ -9,6 +9,7 @@ import { segarkanTampilan, toast } from "./store.js";
 import { dengarDoc, fbSiap, tulisDoc } from "./cloud.js";
 import { me } from "./common.js";
 import { FOTO } from "./artikel_foto.js";
+import { APP_LOGO } from "./logo_app.js";
 
 export const SUMBER = {
   kmg: ["Kemenag", "kemenag.go.id"], md: ["Muhammadiyah", "muhammadiyah.or.id"], sm: ["Suara Muhammadiyah", "suaramuhammadiyah.id"],
@@ -111,6 +112,28 @@ function aturSimpan(a) {
   toast(ada ? "Dihapus dari Tersimpan" : "Artikel disimpan"); segarkanTampilan();
 }
 const cari = i => daftarArtikel().find(x => x.i === i) || tersimpan().find(x => x.i === i);
+// ---------- v8.32 tanda sudah dibaca & minat kategori (di HP saja) ----------
+const DIBACA = "mq:artikelDibaca", MINAT = "mq:artikelMinat";
+let _dibaca = null;
+const petaDibaca = () => { if (!_dibaca) _dibaca = bacaLokal(DIBACA, {}); return _dibaca; };
+export const sudahDibaca = i => !!petaDibaca()[i];
+export function tandaiDibaca(a) {
+  if (!a || !a.i) return; const o = petaDibaca(); if (o[a.i]) return;
+  o[a.i] = Date.now();
+  const k = Object.keys(o); if (k.length > 500) k.sort((x, y) => o[x] - o[y]).slice(0, k.length - 500).forEach(x => delete o[x]);
+  try { localStorage.setItem(DIBACA, JSON.stringify(o)); } catch (e) { }
+  if (a.k) { const m = bacaLokal(MINAT, {}); m[a.k] = (m[a.k] || 0) + 1; try { localStorage.setItem(MINAT, JSON.stringify(m)); } catch (e) { } }
+}
+// "Untuk Anda": artikel belum dibaca dari 2 kategori yang paling sering dibaca (perlu ≥ 3 artikel dibaca)
+export function kategoriMinat() {
+  const m = bacaLokal(MINAT, {}), tot = Object.values(m).reduce((a, b) => a + b, 0);
+  if (tot < 3) return [];
+  return Object.entries(m).filter(([k]) => NAMA_KAT[k]).sort((a, b) => b[1] - a[1]).slice(0, 2).map(x => x[0]);
+}
+export function untukAnda(n = 4, kecuali = new Set()) {
+  const km = kategoriMinat(); if (!km.length) return [];
+  return daftarArtikel().filter(a => km.includes(a.k) && !sudahDibaca(a.i) && !kecuali.has(a.i)).slice(0, n);
+}
 
 // ---------- terkait: kata penting yang sama di judul + kategori sama, utamakan lembaga lain ----------
 const STOP = new Set("yang dan dari untuk dengan dalam pada atau karena agar bagi oleh juga akan adalah sebagai tentang kepada para serta antara menjadi bukan hanya lebih telah sudah masih bisa dapat harus ketika saat setelah sebelum hingga sampai antara begini begitu inilah itulah berikut simak cara hukum makna arti sebuah seorang kita kami mereka anda tidak jangan apakah bagaimana mengapa kenapa doa bacaan lengkap latin artinya beserta serta sehari hari".split(" "));
@@ -208,17 +231,17 @@ export const bisaDalam = a => !!a && BISA_BINGKAI.has(a.s) && /^https:\/\//.test
 const buka = a => nav.go(bisaDalam(a) ? "artikelWeb" : "artikelBaca", { i: a.i });
 const IKON_KAT = { pesantren: "book", ibadah: "moon", fiqih: "book", doa: "doa", quran: "quran", muamalah: "briefcase", keluarga: "users", hikmah: "sparkle", sirah: "clock", khutbah: "megaphone" };
 export const warnaKat = k => (PAL[k] || PAL.hikmah)[1];
-const isBaru = a => a.t > Date.now() - 864e5;
+const isBaru = a => a.t > Date.now() - 864e5 && !sudahDibaca(a.i);
 const Baru = ({ a }) => isBaru(a) ? html`<span class="ar-baru">Baru</span>` : null;
 export function ArtikelItem({ a, kecil }) {
-  return html`<button type="button" class=${"ar-it" + (kecil ? " kecil" : "")} onClick=${() => buka(a)}>
+  return html`<button type="button" class=${"ar-it" + (kecil ? " kecil" : "") + (sudahDibaca(a.i) ? " dibaca" : "")} onClick=${() => buka(a)}>
     <${Sampul} a=${a} bentuk="kotak" />
-    <span class="ar-it-t"><small><i class="ar-dot" style=${`background:${warnaKat(a.k)}`}></i><b>${NAMA_KAT[a.k] || "Artikel"}</b><${Baru} a=${a} /></small>
+    <span class="ar-it-t"><small><i class="ar-dot" style=${`background:${warnaKat(a.k)}`}></i><b>${NAMA_KAT[a.k] || "Artikel"}</b>${sudahDibaca(a.i) ? html`<span class="ar-sdh">Sudah dibaca</span>` : html`<${Baru} a=${a} />`}</small>
       <span class="ar-judul">${a.j}</span><time>${namaSumber(a)} · ${tgl(a.t)}</time></span></button>`;
 }
 function ArtikelUtama({ a }) {
-  return html`<button type="button" class="ar-utama" onClick=${() => buka(a)}><${Sampul} a=${a} atas label=${false} />
-    <span class="ar-utama-t"><span class="ar-pil" style=${`background:${warnaKat(a.k)}`}>${NAMA_KAT[a.k] || "Artikel"}</span><span class="ar-utama-j">${a.j}</span><small>${namaSumber(a)} · ${tgl(a.t)}</small></span></button>`;
+  return html`<button type="button" class=${"ar-utama" + (sudahDibaca(a.i) ? " dibaca" : "")} onClick=${() => buka(a)}><${Sampul} a=${a} atas label=${false} />
+    <span class="ar-utama-t"><span class="ar-pil" style=${`background:${warnaKat(a.k)}`}>${NAMA_KAT[a.k] || "Artikel"}</span>${sudahDibaca(a.i) ? html`<span class="ar-pil ar-pil-sdh"><${Icon} n="check" s=${11} w=${3} />Sudah dibaca</span>` : null}<span class="ar-utama-j">${a.j}</span><small>${namaSumber(a)} · ${tgl(a.t)}</small></span></button>`;
 }
 // sorotan: kartu besar yang bisa digeser kiri-kanan (5 artikel terbaru)
 function Sorotan({ l }) {
@@ -229,8 +252,8 @@ function Sorotan({ l }) {
     ${l.length > 1 ? html`<div class="ar-titik" aria-hidden="true">${l.map((_, j) => html`<i class=${j === i ? "on" : ""}></i>`)}</div>` : null}</div>`;
 }
 function KartuMini({ a }) {
-  return html`<button type="button" class="ar-mini" onClick=${() => buka(a)}><${Sampul} a=${a} bentuk="lebar" label=${false} />
-    <span class="ar-mini-j">${a.j}</span><small>${namaSumber(a)} · ${tgl(a.t)}<${Baru} a=${a} /></small></button>`;
+  return html`<button type="button" class=${"ar-mini" + (sudahDibaca(a.i) ? " dibaca" : "")} onClick=${() => buka(a)}><${Sampul} a=${a} bentuk="lebar" label=${false} />
+    <span class="ar-mini-j">${a.j}</span><small>${namaSumber(a)} · ${tgl(a.t)}${sudahDibaca(a.i) ? null : html`<${Baru} a=${a} />`}</small></button>`;
 }
 // rak satu kategori: judul berikon + kartu bergeser
 function Rak({ k, l }) {
@@ -263,18 +286,30 @@ export function Pemuat({ onLagi }) {
 }
 
 // ---------- Beranda: sorotan geser + ikon kategori + daftar terbaru (bergulir sampai 30) ----------
+export const artikelSedangMuat = () => sedangMuat();
+export function ArtikelIsiBeranda() {
+  useApp();
+  const semua = daftarArtikel();
+  if (sedangMuat()) return html`<${Kerangka} n=${3} />`;
+  if (!semua.length) return html`<p class="vd-kosong">Belum ada artikel. Artikel baru diambil otomatis tiap 3 jam.</p>`;
+  const sorot = semua.slice(0, 5), ua = untukAnda(4, new Set(sorot.map(a => a.i))), tampil = ua.length >= 2 ? ua : semua.slice(5).filter(a => !sudahDibaca(a.i)).slice(0, 4);
+  return html`<${Sorotan} l=${sorot} />
+    <${IkonKat} jml=${hitungKat(semua)} />
+    ${tampil.length ? html`<h4 class="ar-sub">${ua.length >= 2 ? "Untuk Anda" : "Terbaru"}</h4>${ua.length >= 2 ? html`<p class="ar-ua-ket">Dari tema yang sering Anda baca: ${kategoriMinat().map(k => NAMA_KAT[k]).join(" & ")}</p>` : null}<div class="ar-list">${tampil.map(a => html`<${ArtikelItem} a=${a} key=${a.i} />`)}</div>` : null}
+    <button type="button" class="ar-semua" onClick=${() => nav.go("artikel")}>Lihat semua artikel (${semua.length})<${Icon} n="right" s=${16} /></button>`;
+}
 export function ArtikelBeranda() {
   useApp();
   const semua = daftarArtikel();
   if (sedangMuat()) return html`<section class="card ar-sec"><div class="ar-sec-h"><h3>Artikel Islami</h3></div><${Kerangka} n=${3} /></section>`;
   if (!semua.length) return null;
   // v8.17: Beranda ringkas — sorotan + kategori + 4 terbaru; selebihnya di layar Artikel (Beranda tidak memanjang tanpa ujung)
-  const sorot = semua.slice(0, 5), tampil = semua.slice(5, 9);
+  const sorot = semua.slice(0, 5), ua = untukAnda(4, new Set(sorot.map(a => a.i))), tampil = ua.length >= 2 ? ua : semua.slice(5).filter(a => !sudahDibaca(a.i)).slice(0, 4);
   return html`<section class="card ar-sec" aria-label="Artikel Islami">
     <div class="ar-sec-h"><h3>Artikel Islami</h3><button type="button" class="link" onClick=${() => nav.go("artikel")}>Lihat semua</button></div>
     <${Sorotan} l=${sorot} />
     <${IkonKat} jml=${hitungKat(semua)} />
-    ${tampil.length ? html`<h4 class="ar-sub">Terbaru</h4><div class="ar-list">${tampil.map(a => html`<${ArtikelItem} a=${a} key=${a.i} />`)}</div>` : null}
+    ${tampil.length ? html`<h4 class="ar-sub">${ua.length >= 2 ? "Untuk Anda" : "Terbaru"}</h4>${ua.length >= 2 ? html`<p class="ar-ua-ket">Dari tema yang sering Anda baca: ${kategoriMinat().map(k => NAMA_KAT[k]).join(" & ")}</p>` : null}<div class="ar-list">${tampil.map(a => html`<${ArtikelItem} a=${a} key=${a.i} />`)}</div>` : null}
     <button type="button" class="ar-semua" onClick=${() => nav.go("artikel")}>Lihat semua artikel (${semua.length})<${Icon} n="right" s=${16} /></button>
   </section>`;
 }
@@ -297,7 +332,9 @@ export function Artikel({ k: awal = "" }) {
     if (!l.length) return html`<div class="card ar-kosong-k"><${Icon} n=${k === "simpan" ? "bookmark" : "search"} s=${28} c="#9AB0A5" /><p>${k === "simpan" ? "Belum ada artikel tersimpan. Ketuk Simpan di halaman artikel." : kunci ? "Tidak ada artikel yang cocok." : "Belum ada artikel di kategori ini. Artikel baru diambil otomatis tiap 3 jam."}</p></div>`;
     if (majalah) {
       const rak = KAT.filter(([id]) => id && (jml[id] || 0) >= 2), sisa = l.slice(11), tampilSisa = sisa.slice(0, Math.max(0, n - 11));
+      const ua = untukAnda(4, new Set(l.slice(0, 11).map(a => a.i)));
       return html`<${Sorotan} l=${l.slice(0, 5)} />
+        ${ua.length >= 2 ? html`<div class="card ar-card ar-ua"><h4 class="ar-sub"><${Icon} n="sparkle" s=${16} />Untuk Anda</h4><p class="ar-ua-ket">Dari tema yang sering Anda baca: ${kategoriMinat().map(k => NAMA_KAT[k]).join(" & ")}</p><div class="ar-list">${ua.map(a => html`<${ArtikelItem} a=${a} key=${a.i} />`)}</div></div>` : null}
         <div class="card ar-card"><h4 class="ar-sub">Terbaru</h4><div class="ar-list">${l.slice(5, 11).map(a => html`<${ArtikelItem} a=${a} key=${a.i} />`)}</div></div>
         ${rak.map(([id]) => html`<${Rak} k=${id} l=${semua.filter(a => a.k === id)} key=${id} />`)}
         ${sisa.length ? html`<div class="card ar-card"><h4 class="ar-sub">Semua artikel</h4><div class="ar-list">${tampilSisa.map(a => html`<${ArtikelItem} a=${a} key=${a.i} />`)}</div>
@@ -329,11 +366,60 @@ async function bagikan(a) {
   try { if (navigator.share) { await navigator.share({ title: a.j, text: `${a.j} (${namaSumber(a)})`, url: a.u }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
   try { await navigator.clipboard.writeText(teks); toast("Tautan disalin"); } catch (e) { toast("Tautan: " + a.u); }
 }
+// ---------- v8.32 bagikan sebagai gambar (untuk grup WA wali): sampul + judul + logo; tautan ikut di teks ----------
+function bungkus(g, teks, lebar, maks) {
+  const kata = String(teks).split(/\s+/), baris = []; let b = "";
+  for (const w of kata) { const c = b ? b + " " + w : w; if (g.measureText(c).width > lebar && b) { baris.push(b); b = w; } else b = c; }
+  if (b) baris.push(b);
+  if (baris.length > maks) { const l = baris.slice(0, maks); let t = l[maks - 1]; while (g.measureText(t + "…").width > lebar && t.length) t = t.slice(0, -1); l[maks - 1] = t.replace(/[\s,.;:]+$/, "") + "…"; return l; }
+  return baris;
+}
+const muatGambar = src => new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = src; });
+function kotakBulat(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+export async function gambarArtikel(a) {
+  const W = 1080, H = 1350, c = document.createElement("canvas"); c.width = W; c.height = H; const g = c.getContext("2d"), [c1, c2] = PAL[a.k] || PAL.hikmah;
+  try { await Promise.all([document.fonts.load("800 60px Inter"), document.fonts.load("600 30px Inter")]); } catch (e) { }
+  const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, c2); bg.addColorStop(.55, c1); bg.addColorStop(1, "#0B1F18"); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  // foto sampul (Wikimedia Commons, berkas aplikasi sendiri) — foto situs lain tidak dipakai di gambar
+  g.font = "800 60px Inter, system-ui, sans-serif"; const bj = bungkus(g, a.j, W - 144, 6);
+  const fk = fotoKat(a), FH = Math.max(620, Math.min(880, H - 120 - 250 - bj.length * 74));
+  if (fk) { try { const im = await muatGambar("artikel/" + fk[0] + ".webp"), sk = Math.max(W / im.width, FH / im.height), w = im.width * sk, h = im.height * sk; g.drawImage(im, (W - w) / 2, (FH - h) / 2, w, h); } catch (e) { } }
+  const ov = g.createLinearGradient(0, FH * .35, 0, FH + 2); ov.addColorStop(0, "rgba(0,0,0,0)"); ov.addColorStop(1, c1); g.fillStyle = ov; g.fillRect(0, 0, W, FH + 2);
+  const atas = g.createLinearGradient(0, 0, 0, 180); atas.addColorStop(0, "rgba(0,0,0,.45)"); atas.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = atas; g.fillRect(0, 0, W, 180);
+  // kepala: logo + nama aplikasi
+  try { const lg = await muatGambar(APP_LOGO); g.drawImage(lg, 64, 52, 76, 76); } catch (e) { }
+  g.fillStyle = "#fff"; g.font = "700 34px Inter, system-ui, sans-serif"; g.textBaseline = "middle"; g.fillText("MuawanahQu", 156, 78);
+  g.fillStyle = "rgba(255,255,255,.82)"; g.font = "500 24px Inter, system-ui, sans-serif"; g.fillText("Artikel Islami pilihan", 156, 110);
+  // pil kategori
+  let y = FH - 40; g.font = "700 28px Inter, system-ui, sans-serif"; const kt = NAMA_KAT[a.k] || "Artikel", pw = g.measureText(kt).width + 44;
+  g.fillStyle = warnaKat(a.k); kotakBulat(g, 72, y - 26, pw, 52, 26); g.fill(); g.strokeStyle = "rgba(255,255,255,.55)"; g.lineWidth = 2; g.stroke();
+  g.fillStyle = "#fff"; g.fillText(kt, 94, y);
+  // judul
+  g.textBaseline = "alphabetic"; g.font = "800 60px Inter, system-ui, sans-serif"; g.fillStyle = "#fff";
+  y = FH + 64; for (const b of bj) { g.fillText(b, 72, y); y += 74; }
+  g.font = "600 30px Inter, system-ui, sans-serif"; g.fillStyle = "#F3D58A"; g.fillText(namaSumber(a), 72, y + 18);
+  g.font = "500 26px Inter, system-ui, sans-serif"; g.fillStyle = "rgba(255,255,255,.72)"; g.fillText(situs(a) + " · " + new Date(a.t).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Jakarta" }), 72, y + 60);
+  // kaki
+  g.fillStyle = "rgba(0,0,0,.28)"; g.fillRect(0, H - 120, W, 120);
+  g.fillStyle = "#fff"; g.font = "600 28px Inter, system-ui, sans-serif"; g.fillText("Baca selengkapnya di tautan pesan ini", 72, H - 66);
+  g.fillStyle = "rgba(255,255,255,.65)"; g.font = "500 22px Inter, system-ui, sans-serif"; g.fillText("Kampung Qur'an Al Muawanah · www.muawanahqu.com", 72, H - 32);
+  if (fk) { g.textAlign = "right"; g.font = "500 19px Inter, system-ui, sans-serif"; g.fillStyle = "rgba(255,255,255,.7)"; g.fillText(`Foto: ${fk[1]} · ${fk[2]} · Wikimedia Commons`.slice(0, 80), W - 40, 200); g.textAlign = "left"; }
+  return new Promise(res => c.toBlob(res, "image/jpeg", .9));
+}
+async function bagikanGambar(a) {
+  const blob = await gambarArtikel(a); if (!blob) throw new Error("Gambar gagal dibuat.");
+  const f = new File([blob], ("Artikel " + a.j).replace(/[^\w .-]/g, "").slice(0, 60).trim() + ".jpg", { type: "image/jpeg" }), teks = `${a.j}\n(${namaSumber(a)})\n${a.u}`;
+  if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f], text: teks }); } catch (e) { if (e && e.name !== "AbortError") throw e; } return; }
+  const u = URL.createObjectURL(f), el = document.createElement("a"); el.href = u; el.download = f.name; document.body.appendChild(el); el.click(); el.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000);
+  try { await navigator.clipboard.writeText(teks); toast("Gambar disimpan & tautan disalin. Tempel di WhatsApp."); } catch (e) { toast("Gambar disimpan. Kirim lewat WhatsApp dari galeri."); }
+}
+
 export function bukaSitus(a) { if (bisaDalam(a)) { nav.go("artikelWeb", { i: a.i }); return; } bukaLuar(a); }
 export function bukaLuar(a) { try { window.open(a.u, "_blank", "noopener,noreferrer"); } catch (e) { location.href = a.u; } }
 export function ArtikelBaca({ i }) {
-  useApp(); const [hapus, setHapus] = useState(false);
+  useApp(); const [hapus, setHapus] = useState(false), [sibukG, setSibukG] = useState(false);
   const a = cari(i);
+  useEffect(() => { if (a) tandaiDibaca(a); }, [i, !!a]);
   if (!a) return html`<${SubHeader} title="Artikel" /><div class="wrap">${sedangMuat() ? html`<div class="card"><${Kerangka} n=${3} /></div>` : html`<div class="card ar-kosong-k"><p>Artikel ini sudah tidak ada di daftar.</p><${Btn} onClick=${() => nav.go("artikel")}>Lihat artikel lain</${Btn}></div>`}</div>`;
   const simpan = adaSimpan(a.i), tk = terkait(a);
   return html`<${SubHeader} title=${NAMA_KAT[a.k] || "Artikel"} sub=${namaSumber(a)} right=${html`<button type="button" class="sub-ib" aria-label="Bagikan" onClick=${() => bagikan(a)}><${Icon} n="share" s=${20} /></button>`} />
@@ -348,6 +434,7 @@ export function ArtikelBaca({ i }) {
       <div class="ar-aksi">
         <button type="button" class=${simpan ? "on" : ""} onClick=${() => aturSimpan(a)}><${Icon} n=${simpan ? "bookmark2" : "bookmark"} s=${18} />${simpan ? "Tersimpan" : "Simpan"}</button>
         <button type="button" onClick=${() => bagikan(a)}><${Icon} n="share" s=${18} />Bagikan</button>
+        <button type="button" disabled=${sibukG} onClick=${async () => { setSibukG(true); try { await bagikanGambar(a); } catch (e) { toast((e && e.message) || "Gambar gagal dibuat.", "err"); } setSibukG(false); }}><${Icon} n="image" s=${18} />${sibukG ? "Menyiapkan…" : "Kirim gambar"}</button>
       </div>
       ${a.m && bolehTambahArtikel() ? html`<button type="button" class="ar-hapus" onClick=${() => setHapus(true)}><${Icon} n="trash" s=${16} />Hapus dari daftar artikel</button>
         <${Confirm} open=${hapus} title="Hapus artikel ini dari daftar?" text="Hanya tautannya yang dihapus dari aplikasi." yes="Hapus" danger onYes=${async () => { setHapus(false); try { await hapusManual(a.i); toast("Artikel dihapus"); nav.back(); } catch (e) { toast("Gagal menghapus"); } }} onNo=${() => setHapus(false)} />` : null}
@@ -370,6 +457,7 @@ export function ArtikelWeb({ i }) {
     ukur(); const t = setTimeout(ukur, 300); addEventListener("resize", ukur); return () => { clearTimeout(t); removeEventListener("resize", ukur); };
   }, []);
   const a = cari(i);
+  useEffect(() => { if (a) tandaiDibaca(a); }, [i, !!a]);
   if (!a) return html`<${SubHeader} title="Artikel" /><div class="wrap">${sedangMuat() ? html`<div class="card"><${Kerangka} n=${3} /></div>` : html`<div class="card ar-kosong-k"><p>Artikel ini sudah tidak ada di daftar.</p><${Btn} onClick=${() => nav.go("artikel")}>Lihat artikel lain</${Btn}></div>`}</div>`;
   const simpan = adaSimpan(a.i);
   return html`<${SubHeader} title=${namaSumber(a)} sub=${situs(a)} right=${[
