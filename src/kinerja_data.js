@@ -1,6 +1,6 @@
 // v6.98 Kinerja Ustadz — data & aturan (tanpa tampilan; dipakai aplikasi DAN pengirim notifikasi).
 // Dasar: dokumen pondok "Job Description & SOP" dan "Budaya Kerja" (3 poros, 15 perilaku). Ustadz tidak mencentang apa pun:
-// nilai dari input harian yang sudah ada + 5 perilaku dinilai atasan.
+// nilai dari input harian yang sudah ada — v8.31 SEMUA otomatis, tanpa penilaian manual atasan (mk_kinerjaNilai tidak dipakai lagi).
 // Koleksi:
 //   mk_kinerjaNilai/<staf>_<yyyy-mm>    { n: { <perilaku>: 1..4 }, oleh, ts }                       — penilaian atasan (kosong = Baik)
 //   mk_kinerjaApresiasi/<id>            { ke, dari, p (perilaku), teks ≤200, ts }                   — "Jazakallah khairan" dari atasan
