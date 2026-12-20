@@ -584,6 +584,18 @@ function PitaSholat() {
     <span class="pita-t"><small>Menuju ${st.nx}${st.besok ? " · besok" : ""}</small><b>${st.jamNx.replace(":", ".")} ${st.zona}</b></span>
     <span class="pita-cd">${String(j).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(dt).padStart(2, "0")}</span><${Icon} n="right" s=${18} c="#9AB0A5" /></button>`;
 }
+// v8.30 (keputusan pengguna): menu Beranda HP semua akun maks. 2 baris — lebih dari 8 menu → 7 menu + "Lainnya" (lembar bawah berisi sisanya). PC: semua menu.
+export function MenuDuaBaris({ items }) {
+  const [buka, setBuka] = useState(false);
+  const tile = ([ic, lb, w, go]) => html`<${Tile} icon=${ic} label=${lb} color=${w} onClick=${go} />`;
+  if (layarLebar() || items.length <= 8) {
+    const ts = items.map(tile), penuh = Math.floor(ts.length / 4) * 4, sisa = ts.slice(penuh);
+    return html`<${Card} title="Menu" cls="home-menu"><div class="tiles">${layarLebar() ? ts : ts.slice(0, penuh)}</div>${!layarLebar() && sisa.length ? html`<div class=${"tiles tiles-sisa n" + sisa.length}>${sisa}</div>` : null}</${Card}>`;
+  }
+  const lain = items.slice(7);
+  return html`<${Card} title="Menu" cls="home-menu"><div class="tiles">${items.slice(0, 7).map(tile)}<${Tile} icon="lainnya" label="Lainnya" color="emerald" cls="home-menu-more" onClick=${() => setBuka(true)} /></div></${Card}>
+    <${Sheet} open=${buka} title="Menu lainnya" onClose=${() => setBuka(false)}><div class="tiles">${lain.map(([ic, lb, w, go]) => html`<${Tile} icon=${ic} label=${lb} color=${w} onClick=${() => { setBuka(false); go(); }} />`)}</div></${Sheet}>`;
+}
 const PINTAS_WALI = () => [["quranI", "Al-Qur'an", "teal", () => nav.go("quran")], ["jamI", "Jadwal Sholat", "teal", () => nav.go("sholat")], ["pintu", "Izin", "orange", () => nav.go("waliIzin")], ["doaI", "Dzikir & Doa", "teal", () => nav.go("dzikir")], ["tafsirI", "Tafsir", "teal", () => nav.go("tafsir")], ["iqra", "Buku Iqra", "teal", () => nav.go("iqra")], ["tajwidI", "Tajwid", "teal", () => nav.go("tajwid")], ["artikelI", "Artikel", "teal", () => nav.go("artikel")], ["videoI", "Video", "teal", () => nav.go("video")]];
 export function WaliBeranda() {
   useApp();
@@ -593,11 +605,7 @@ export function WaliBeranda() {
   return html`<${HomeTop} tglDiKartu=${true} nama=${s.panggilan || s.nama.split(" ")[0]} bell=${(mulaiKotak(), kotakBelum() || newPeng())} foto=${fotoUser(nav.user)}>
       <${KartuSholat} /></${HomeTop}>
     <div class="wrap wl-wrap">
-      ${(() => { // v8.16 (keputusan pengguna): menu wali rapi seperti menu guru — kartu "Menu", 4 kolom, baris terakhir dibagi rata
-        const ts = PINTAS_WALI().map(([ic, lb, w, go]) => html`<${Tile} icon=${ic} label=${lb} color=${w} onClick=${go} />`);
-        if (layarLebar()) return html`<${Card} title="Menu" cls="home-menu"><div class="tiles">${ts}</div></${Card}>`;
-        const penuh = Math.floor(ts.length / 4) * 4, sisa = ts.slice(penuh);
-        return html`<${Card} title="Menu" cls="home-menu"><div class="tiles">${ts.slice(0, penuh)}</div>${sisa.length ? html`<div class=${"tiles tiles-sisa n" + sisa.length}>${sisa}</div>` : null}</${Card}>`; })()}
+      <${MenuDuaBaris} items=${PINTAS_WALI()} />
       <${RB.KartuRingkasWali} s=${s} />
       <${TD.MomenAnanda} s=${s} />
       <${KartuHariIni} />
