@@ -1,6 +1,7 @@
 // v6.98 Kinerja Ustadz (keputusan pengguna 17 Des 2026). Data & aturan: kinerja_data.js.
 // Nilai bulanan = rata-rata 15 perilaku Budaya Kerja. Sebagian besar otomatis dari input yang sudah ada
-// (ceklis musyrif, absen halaqah/kelas, jurnal, mutaba'ah, capaian santri) + 5 perilaku dinilai atasan (bawaan "Baik"). Tanpa centang tambahan.
+// (ceklis musyrif, absen halaqah/kelas, jurnal, mutaba'ah, capaian santri). v8.31 (keputusan pengguna 21 Des 2026): SEMUA otomatis —
+// tidak ada penilaian manual atasan; perilaku tanpa data tidak dihitung ("Belum ada data"). Tanpa centang tambahan.
 // Mudir, Yayasan, Admin melihat HASIL semua ustadz (nilai, poros, perilaku, tren) — bukan isi input/catatan. Wadir melihat bawahannya.
 import { useState, useEffect, useRef } from "preact/hooks";
 import { html, nav, useApp, Icon, Card, SubHeader, Seg, Sheet, Btn, Empty, Pill, Avatar, Kerangka } from "./ui.js";
@@ -21,7 +22,7 @@ const asli = id => L.staffById(id) || { id, roles: [] }; // peran asli (bukan pe
 const jabatan = g => (g.roles || []).filter(r => r !== "yayasan").map(r => L.ROLE_LABEL[r] || r).join(", ");
 
 // ---------- hitungan (disimpan sementara selama data tidak berubah) ----------
-const KOL = ["setoran", "absenHalaqah", "absenKelas", "mutabaah", "khidmah", "izinGuru", "kinerjaNilai", "staffEdit", "asramaEdit", "halaqahEdit", "kalender", "santriEdit"];
+const KOL = ["setoran", "absenHalaqah", "absenKelas", "mutabaah", "khidmah", "izinGuru", "staffEdit", "asramaEdit", "halaqahEdit", "kalender", "santriEdit"];
 let _versi = [], _cache = new Map();
 function cekVersi() { const v = KOL.map(c => S.data[c]); if (v.some((x, i) => x !== _versi[i])) { _versi = v; _cache = new Map(); } }
 const pctButir = (pb, ids) => rata(ids.map(k => (pb[k] && pb[k].n ? (pb[k].ok / pb[k].n) * 100 : null)));
@@ -71,14 +72,12 @@ function hitung(g, ym, tanpaTren) {
     target: { s: rata([targetHq, bTarget]), src: bTarget != null ? "Target bidang" : "Target hafalan santri" },
     monev: { s: bTarget != null ? rata([bDampak, bTarget]) : rata(ks.tugas.map(t => t.v)), src: bTarget != null ? "Pemantauan bidang" : "Kelengkapan input" },
   };
-  // perilaku tanpa data → dinilai atasan (kecuali Ikhlas: tidak dinilai bila tidak ada catatan amal pribadi)
-  const nd = KJ.nilaiDoc(g.id, ym), n = (nd && nd.n) || {}, hasil = {};
+  // v8.31: perilaku tanpa data otomatis tidak dihitung (tanpa penilaian manual atasan)
+  const hasil = {};
   KJ.PERILAKU.forEach(p => {
     if (p.id === "perbaikan") return;
     const x = v[p.id];
-    if (x && x.s != null) hasil[p.id] = { s: klip(x.s), src: x.src };
-    else if (p.id === "ikhlas") hasil[p.id] = null;
-    else { const sk = KJ.skalaDari(n[p.id] || 3); hasil[p.id] = { s: sk.s, src: nd ? `Penilaian atasan · ${sk.n}` : "Penilaian atasan · Baik (bawaan)", atasan: true, v: n[p.id] || 3 }; }
+    hasil[p.id] = x && x.s != null ? { s: klip(x.s), src: x.src } : null;
   });
   const dasar = rata(Object.values(hasil).filter(Boolean).map(x => x.s));
   let lalu = null;
@@ -86,8 +85,8 @@ function hitung(g, ym, tanpaTren) {
   hasil.perbaikan = { s: lalu == null || dasar == null ? 85 : klip(85 + (dasar - lalu) * 3, 50, 100), src: lalu == null ? "Belum ada bulan lalu · Baik" : `Dibanding ${namaBulan(bulanLalu(ym))}` };
   const total = rata(Object.values(hasil).filter(Boolean).map(x => x.s));
   const poros = KJ.POROS.map((po, i) => rata(KJ.PERILAKU.filter(p => p.p === i).map(p => hasil[p.id] && hasil[p.id].s)));
-  const otomatis = Object.values(hasil).filter(x => x && !x.atasan).length;
-  return { g, ym, total, dasar, laluDasar: lalu, poros, hasil, dinilai: !!nd, otomatis, adaData: ks.tugas.length > 0 || !!kh };
+  const otomatis = Object.values(hasil).filter(Boolean).length;
+  return { g, ym, total, dasar, laluDasar: lalu, poros, hasil, otomatis, adaData: ks.tugas.length > 0 || !!kh };
 }
 export function nilai(g, ym, tanpaTren) {
   cekVersi(); const k = g.id + "|" + ym + "|" + (tanpaTren ? 1 : 0);
@@ -124,13 +123,13 @@ const Tren = ({ r }) => { if (!r || r.dasar == null || r.laluDasar == null) retu
 function Ringkas({ r }) {
   const p = predikat(r.total);
   return html`<${Card} cls="kj-atas"><div class="kj-atas-in"><${Cincin} v=${r.total} p=${p} />
-    <div><b>${namaBulan(r.ym)}${p ? ` · Predikat ${p}` : ""}</b><${Tren} r=${r} /><small class="kj-mut">${r.otomatis} dari ${Object.values(r.hasil).filter(Boolean).length} perilaku dinilai otomatis dari data</small></div></div>
+    <div><b>${namaBulan(r.ym)}${p ? ` · Predikat ${p}` : ""}</b><${Tren} r=${r} /><small class="kj-mut">Otomatis dari input di aplikasi · ${r.otomatis} dari 15 perilaku ada datanya</small></div></div>
     <div class="kj-poros">${KJ.POROS.map((po, i) => html`<div><span>${po.n}</span><${Bilah} v=${r.poros[i]} /><b>${r.poros[i] ?? "—"}</b></div>`)}</div></${Card}>`;
 }
 function DaftarPerilaku({ r }) {
   return html`<${Card} title="15 perilaku budaya kerja">${KJ.POROS.map((po, i) => html`<p class="kj-grp">${po.n} · ${po.k}</p>
     ${KJ.PERILAKU.filter(p => p.p === i).map(p => { const h = r.hasil[p.id];
-      return html`<div class="kj-pr"><span class="kj-no">${String(p.no).padStart(2, "0")}</span><span class="kj-pt"><b>${p.n}</b><small>${h ? h.src : "Tidak dinilai bulan ini"}</small></span>${h ? html`<span class="kj-pv"><${Bilah} v=${h.s} /><b>${h.s}</b></span>` : html`<span class="kj-pv"><small>—</small></span>`}</div>`; })}`)}</${Card}>`;
+      return html`<div class="kj-pr"><span class="kj-no">${String(p.no).padStart(2, "0")}</span><span class="kj-pt"><b>${p.n}</b><small>${h ? h.src : "Belum ada data otomatis"}</small></span>${h ? html`<span class="kj-pv"><${Bilah} v=${h.s} /><b>${h.s}</b></span>` : html`<span class="kj-pv"><small>—</small></span>`}</div>`; })}`)}</${Card}>`;
 }
 function Apresiasi({ sid }) {
   const l = KJ.apresiasiKe(sid).slice(0, 10); if (!l.length) return null;
@@ -159,38 +158,12 @@ function LembarApresiasi({ x, onClose }) {
     <${Btn} onClick=${kirim} disabled=${sibuk}><${Icon} n="heart" s=${18} /> Kirim Jazakallah khairan</${Btn}></${Sheet}>`;
 }
 
-function TabMenilai({ ym, fokusAwal }) {
-  const rater = asli(me().id), l = KJ.bawahan(rater), ubah = bolehUbah(ym);
-  const [buka, setBuka] = useState(fokusAwal || null), [draf, setDraf] = useState({}), [apr, setApr] = useState(null), [sibuk, setSibuk] = useState(false);
-  if (!S.ready) return html`<${Empty} />`;
-  if (!l.length) return html`<${Empty} t="Tidak ada ustadz yang Anda nilai." icon="users" />`;
-  const belum = l.filter(x => !KJ.nilaiDoc(x.id, ym));
-  const simpan = async x => { const nd = KJ.nilaiDoc(x.id, ym), n = { ...((nd && nd.n) || {}), ...(draf[x.id] || {}) };
-    await put("kinerjaNilai", KJ.kunciBulan(x.id, ym), { n, oleh: rater.id, ts: Date.now() });
-    setDraf(d => ({ ...d, [x.id]: undefined })); toast(`Penilaian ${x.pendek || x.nama} tersimpan`); setBuka(null); };
-  const sisaBaik = async () => { if (sibuk) return; setSibuk(true);
-    for (const x of belum) await put("kinerjaNilai", KJ.kunciBulan(x.id, ym), { n: {}, oleh: rater.id, ts: Date.now() });
-    setSibuk(false); toast(`${belum.length} ustadz disimpan dengan nilai Baik`); };
-  return html`<div class="kj-info"><${Icon} n="sparkle" s=${18} /><span>Semua sudah terisi "Baik". Ubah yang menonjol saja, lalu simpan. ${ubah ? "Penilaian bulan ini ditutup tanggal 28." : "Bulan ini sudah ditutup."}</span></div>
-    ${ubah && belum.length ? html`<div class="kj-baris"><button type="button" class="kj-btn2" disabled=${sibuk} onClick=${sisaBaik}>Simpan ${belum.length} sisanya sebagai Baik</button></div>` : null}
-    <div class="kj-list">${l.map(x => {
-      const nd = KJ.nilaiDoc(x.id, ym), dibuka = buka === x.id, r = dibuka ? nilai(x, ym) : null;
-      const dinilai = r ? KJ.PERILAKU.filter(p => r.hasil[p.id] && r.hasil[p.id].atasan) : KJ.PERILAKU.filter(p => KJ.DINILAI.includes(p.id));
-      const n = { ...((nd && nd.n) || {}), ...(draf[x.id] || {}) };
-      return html`<section class=${"kj-org" + (dibuka ? " buka" : "")}>
-        <button type="button" class="kj-org-h" aria-expanded=${dibuka} onClick=${() => setBuka(dibuka ? null : x.id)}><${Avatar} name=${x.nama} /><span class="kj-pt"><b>${x.nama}</b><small>${jabatan(x)}</small></span>
-          ${nd ? html`<${Pill} t="Sudah" tone="green" />` : html`<${Pill} t="Belum" tone="gold" />`}<${Icon} n=${dibuka ? "up" : "down"} s=${18} /></button>
-        ${dibuka ? html`<div class="kj-org-isi">${dinilai.map(p => html`<div class="kj-nl"><span><b>${p.n}</b><small>${p.k}</small></span>
-            <div class="kj-skala" role="radiogroup" aria-label=${p.n}>${[...KJ.SKALA].reverse().map(sk => html`<button type="button" role="radio" aria-checked=${(n[p.id] || 3) === sk.v} disabled=${!ubah}
-              class=${(n[p.id] || 3) === sk.v ? "on v" + sk.v : ""} onClick=${() => setDraf(d => ({ ...d, [x.id]: { ...(d[x.id] || {}), [p.id]: sk.v } }))}>${sk.n}</button>`)}</div></div>`)}
-          <div class="kj-org-kaki"><button type="button" class="kj-btn2" onClick=${() => setApr(x)}><${Icon} n="heart" s=${16} /> Beri apresiasi</button>${ubah ? html`<${Btn} full=${false} onClick=${() => simpan(x)}>Simpan</${Btn}>` : null}</div></div>` : null}
-      </section>`; })}</div>
-    ${apr ? html`<${LembarApresiasi} x=${apr} onClose=${() => setApr(null)} />` : null}`;
-}
-
 function DetailHasil({ r, onClose }) {
+  const [apr, setApr] = useState(false), bisa = KJ.bisaMenilai(asli(me().id), r.g);
+  if (apr) return html`<${LembarApresiasi} x=${r.g} onClose=${() => { setApr(false); onClose(); }} />`;
   return html`<${Sheet} open=${true} title=${r.g.nama} onClose=${onClose}>
     <p class="kj-mut" style="margin:-4px 2px 10px">${jabatan(r.g)} · ${namaBulan(r.ym)}</p>
+    ${bisa ? html`<div class="kj-baris"><button type="button" class="kj-btn2" onClick=${() => setApr(true)}><${Icon} n="heart" s=${16} /> Beri apresiasi</button></div>` : null}
     <${Ringkas} r=${r} /><${DaftarPerilaku} r=${r} /></${Sheet}>`;
 }
 function TabUstadz({ ym }) {
@@ -216,8 +189,8 @@ function TabUstadz({ ym }) {
 
 export function Kinerja({ tab: tabAwal, fokus }) {
   useApp();
-  const st = asli(me().id), dinilai = !KJ.punya(st, "yayasan"), nilaiTab = KJ.bawahan(st).length > 0, ustadzTab = KJ.lihatSemua(st) || KJ.punya(me(), "mudir") || nilaiTab;
-  const tabs = [dinilai && ["saya", "Saya"], nilaiTab && ["nilai", "Menilai"], ustadzTab && ["ustadz", "Ustadz"]].filter(Boolean);
+  const st = asli(me().id), dinilai = !KJ.punya(st, "yayasan"), ustadzTab = KJ.lihatSemua(st) || KJ.punya(me(), "mudir") || KJ.bawahan(st).length > 0;
+  const tabs = [dinilai && ["saya", "Saya"], ustadzTab && ["ustadz", "Ustadz"]].filter(Boolean);
   const [tab, setTab] = useState(tabs.some(t => t[0] === tabAwal) ? tabAwal : tabs[0][0]);
   const bl = bulanPilihan(), [ym, setYm] = useState(bl[0]);
   const [ki] = useState(() => { const x = sloganHariIni({ untuk: "staf", jenis: "budaya" }); return x ? x.t : KALIMAT[Math.floor(Date.now() / 864e5) % KALIMAT.length]; });
@@ -226,14 +199,9 @@ export function Kinerja({ tab: tabAwal, fokus }) {
     <div class="wrap">
       <div class="kj-bulan" data-tanpa-tarik>${bl.map(b => html`<button type="button" class=${b === ym ? "on" : ""} aria-pressed=${b === ym} onClick=${() => setYm(b)}>${namaBulan(b)}</button>`)}</div>
       ${tab === "saya" ? html`<p class="kj-kutip">${ki}</p>` : null}
-      ${tab === "saya" ? html`<${TabSaya} ym=${ym} />` : tab === "nilai" ? html`<${TabMenilai} ym=${ym} fokusAwal=${fokus} />` : html`<${TabUstadz} ym=${ym} />`}
+      ${tab === "saya" ? html`<${TabSaya} ym=${ym} />` : html`<${TabUstadz} ym=${ym} />`}
     </div></div>`;
 }
 
-// kartu "Tugas hari ini" (s_home): penilaian bawahan (tgl 20–28). Ustadz tidak mencentang apa pun (keputusan pengguna).
-export function tugasKinerja(st) {
-  const g = asli(st.id), out = [], T = L.today(), d = Number(T.slice(8));
-  if (d >= 20 && d <= 28) { const b = KJ.belumDinilai(g, T.slice(0, 7)), n = KJ.bawahan(g).length;
-    if (n) out.push({ t: "Penilaian kinerja bulan ini", s: b.length ? `${n - b.length} dari ${n} ustadz sudah dinilai` : `Semua ${n} ustadz sudah dinilai`, jam: "98.60", ok: !b.length, go: () => nav.go("kinerja", { tab: "nilai" }) }); }
-  return out;
-}
+// kartu "Tugas hari ini" (s_home): v8.31 tidak ada lagi penilaian manual → tanpa tugas kinerja
+export function tugasKinerja() { return []; }

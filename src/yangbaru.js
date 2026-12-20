@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v8.31", tgl: "21 Desember 2026", penting: false,
+    staf: ["Kinerja kini sepenuhnya otomatis dari input di aplikasi. Atasan tidak perlu lagi mengisi penilaian manual (tab Menilai dihapus); apresiasi tetap bisa diberikan dari tab Ustadz."],
+    wali: [] },
   { v: "v8.30", tgl: "21 Desember 2026", penting: false,
     staf: [],
     wali: ["Menu Beranda kini 2 baris; Artikel dan Video ada di tombol Lainnya."] },
