@@ -152,6 +152,8 @@ const P = {
   home2: "M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6",
   door: "M4 21h16M6 21V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17M14 12h.5",
   pen: "M12 20h9M16.5 3.5a2 2 0 0 1 3 3L7 19l-4 1 1-4z",
+  flag: "M5 21V4M5 4h11.5l-2.2 4.2 2.2 4.3H5",
+  stabilo: "M9 11l-6 6v3h9l3-3M22 12l-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4",
   sliders: "M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0M14 4v4M8 10v4M16 16v4",
   grid: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
   briefcase: "M4 8h16v12H4zM9 8V5h6v3M4 13h16",

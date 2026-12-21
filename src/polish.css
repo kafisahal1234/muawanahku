@@ -6040,3 +6040,22 @@ html[data-tema=gelap] .mk-top.gelap{background:#151C2E}
 .mk-malam .mk-bait,html[data-tema=gelap] .mk-baca .mk-bait{border-color:#2E3543!important}
 .mk-malam .mk-no,html[data-tema=gelap] .mk-baca .mk-no{border-color:#5B6474;color:#AEB5C2}
 @media (max-width:400px){.mk-baca .mk-bait{font-size:calc(16.5px * var(--mk-uk,1));gap:4px 10px}}
+/* v8.47 bait satu baris, bendera, catatan */
+.mk-baca .mk-bait{grid-template-columns:22px 1fr 1fr;gap:2px 10px;font-size:var(--mk-bfs,calc(17.5px * var(--mk-uk,1)))}
+.mk-baca .mk-bait .mk-sp{display:block;white-space:nowrap;overflow:hidden;text-align:center;min-width:0}
+.mk-baca .mk-no{width:22px;height:22px;font-size:11px}
+@media (max-width:400px){.mk-baca .mk-bait{font-size:var(--mk-bfs,calc(16.5px * var(--mk-uk,1)))}}
+.mk-flag{position:absolute;top:10px;left:12px;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;border:1.5px solid #D3D7DE;background:#fff;color:#8A909B;cursor:pointer;padding:0}
+.mk-flag.on{background:#FDECEA;border-color:#E8A39A;color:#C2412D}
+.mk-flag.on svg path{fill:currentColor}
+.mk-baca .mk-tanda{top:10px}
+.mk-baca .mk-hal-ats{margin-top:36px}
+.mk-fab.putih{bottom:calc(88px + env(safe-area-inset-bottom,0px));background:#fff;color:#1E2A44;box-shadow:0 6px 16px rgba(0,0,0,.18),0 0 0 1px rgba(0,0,0,.05)}
+.mk-catat{display:block;width:100%;margin:10px 0 0;padding:10px 12px;border:0;border-left:3px solid #F5CB3C;border-radius:0 8px 8px 0;background:#FFF9E3;text-align:left;font:inherit;color:#4A3B0B;cursor:pointer}
+.mk-catat b{display:block;font-size:12px;margin-bottom:2px}
+.mk-catat span{font-size:14px;line-height:1.55;white-space:pre-wrap}
+.mk-catat-l textarea{width:100%;box-sizing:border-box;padding:12px;border:1.5px solid #D9E3DD;border-radius:12px;font:inherit;font-size:15px;line-height:1.5;margin-bottom:12px;background:var(--card,#fff);color:inherit;resize:vertical}
+.mk-catat-l .mk-tb2.penuh{padding:0}
+.mk-malam .mk-flag,html[data-tema=gelap] .mk-baca .mk-flag{background:#1A1F29;border-color:#3A4352;color:#8D95A3}
+.mk-malam .mk-catat,html[data-tema=gelap] .mk-baca .mk-catat{background:#2A2512;color:#EADFAF}
+html[data-tema=gelap] .mk-fab.putih{background:#232A36;color:#E7E9EE}
