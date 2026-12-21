@@ -25,9 +25,9 @@ export function sumberDari(u) {
   for (const [id, [, d]] of Object.entries(SUMBER)) if (h === d || h.endsWith("." + d)) return id;
   return "";
 }
-export const KAT = [["", "Terkini"], ["ibadah", "Ibadah"], ["fiqih", "Fiqih"], ["doa", "Doa & Dzikir"], ["quran", "Al-Qur'an & Hadits"], ["muamalah", "Muamalah"], ["pesantren", "Pesantren & Pendidikan"], ["keluarga", "Keluarga & Anak"], ["hikmah", "Hikmah"], ["sirah", "Sirah & Sejarah"], ["khutbah", "Khutbah"]];
+export const KAT = [["", "Terkini"], ["ibadah", "Ibadah"], ["fiqih", "Fiqih"], ["doa", "Doa & Dzikir"], ["quran", "Al-Qur'an & Hadits"], ["tajwid", "Tajwid & Tahsin"], ["muamalah", "Muamalah"], ["pesantren", "Pesantren & Pendidikan"], ["keluarga", "Keluarga & Anak"], ["hikmah", "Hikmah"], ["sirah", "Sirah & Sejarah"], ["khutbah", "Khutbah"]];
 // v8.2 keterangan singkat tiap kategori (untuk spanduk kategori)
-const KET_KAT = { ibadah: "Shalat, puasa, zakat, haji, dan tata cara ibadah", fiqih: "Hukum dan tanya jawab masalah agama sehari-hari", doa: "Doa, dzikir, wirid, dan shalawat", quran: "Tafsir, kandungan ayat, dan hadits", muamalah: "Jual beli, utang, riba, wakaf, waris, dan ekonomi syariah", pesantren: "Santri, pondok, guru dan murid, menuntut ilmu", keluarga: "Orang tua, mendidik anak, pernikahan, dan rumah tangga", hikmah: "Akhlak, tasawuf, dan renungan", sirah: "Kisah Nabi, sahabat, ulama, dan sejarah Islam", khutbah: "Naskah khutbah dan kultum" };
+const KET_KAT = { tajwid: "Belajar membaca Al-Qur'an dengan benar: makhraj, hukum bacaan, dan tahsin", ibadah: "Shalat, puasa, zakat, haji, dan tata cara ibadah", fiqih: "Hukum dan tanya jawab masalah agama sehari-hari", doa: "Doa, dzikir, wirid, dan shalawat", quran: "Tafsir, kandungan ayat, dan hadits", muamalah: "Jual beli, utang, riba, wakaf, waris, dan ekonomi syariah", pesantren: "Santri, pondok, guru dan murid, menuntut ilmu", keluarga: "Orang tua, mendidik anak, pernikahan, dan rumah tangga", hikmah: "Akhlak, tasawuf, dan renungan", sirah: "Kisah Nabi, sahabat, ulama, dan sejarah Islam", khutbah: "Naskah khutbah dan kultum" };
 export const NAMA_KAT = Object.fromEntries(KAT.filter(k => k[0]));
 const namaSumber = a => (SUMBER[a.s] || [a.s || "Sumber"])[0];
 const situs = a => { try { return new URL(a.u).hostname.replace(/^www\./, ""); } catch (e) { return (SUMBER[a.s] || [])[1] || ""; } };
@@ -164,7 +164,7 @@ export function tgl(t) {
 // ---------- sampul buatan aplikasi: pola geometri Islam per kategori ----------
 const PAL = {
   ibadah: ["#0F4F4A", "#1B7A70", "moon", "bintang"], doa: ["#0E4A30", "#1D7449", "doa", "lingkar"], quran: ["#55381A", "#8A6430", "quran", "heks"],
-  hikmah: ["#22335E", "#3B5395", "sparkle", "belah"], khutbah: ["#5A2230", "#8C3849", "megaphone", "lengkung"], keluarga: ["#552A4B", "#87487A", "users", "daun"], pesantren: ["#1F4E3D", "#2F7A5C", "book", "lingkar"],
+  hikmah: ["#22335E", "#3B5395", "sparkle", "belah"], khutbah: ["#5A2230", "#8C3849", "megaphone", "lengkung"], keluarga: ["#552A4B", "#87487A", "users", "daun"], tajwid: ["#1E4E5C", "#2F7A8C", "quran", "lengkung"], pesantren: ["#1F4E3D", "#2F7A5C", "book", "lingkar"],
   muamalah: ["#5A4410", "#8E6C1E", "briefcase", "heks"], fiqih: ["#1E4A5C", "#2E7390", "book", "bintang"], sirah: ["#4A2E1E", "#7A4E32", "clock", "lengkung"],
 };
 const hash = s => { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
@@ -194,7 +194,7 @@ const ILUS = {
   sirah: () => html`<g><path d="M13 56V24c0-1.5 1-2.5 2-2.5s2 1 2 2.5v32z" fill=${KR} /><path d="M15 21.5l-2-4h4z" fill=${EM} /><path d="M20 40c0-9 6-14 13-15 7 1 13 6 13 15z" fill="#7BB98E" /><rect x="19" y="40" width="28" height="16" fill=${KR} /><path d="M30 56v-7a3 3 0 0 1 6 0v7z" fill=${EM} opacity=".85" /><path d="M52 56V30" stroke=${KR} stroke-width="2" /><path d="M52 30c-6-1-9 2-10 5 3-2 6-3 10-3 4 0 7 1 10 3-1-3-4-6-10-5zM52 30c-3-4-7-5-10-4 3 0 7 1 10 4 3-3 7-4 10-4-3-1-7 0-10 4z" fill="#7BB98E" /><rect x="4" y="56" width="58" height="2.5" rx="1" fill=${EM} /></g>`,
   keluarga: () => html`<g><path d="M30 6L6 24h48z" fill=${EM} opacity=".35" /><circle cx="17" cy="21" r="5.5" fill=${KR} /><path d="M8 56c0-14 3.5-23 9-23s9 9 9 23z" fill=${KR} /><circle cx="42" cy="19" r="6" fill=${KR} /><path d="M32 56c0-15 4-24 10-24s10 9 10 24z" fill=${KR} opacity=".92" /><circle cx="30" cy="35" r="4" fill=${EM} /><path d="M24 56c0-9 2.5-15 6-15s6 6 6 15z" fill=${EM} /></g>`,
 };
-ILUS.fiqih = ILUS.quran; ILUS.pesantren = ILUS.ibadah; // v8.8 Fiqih memakai ilustrasi kitab
+ILUS.fiqih = ILUS.quran; ILUS.tajwid = ILUS.quran; ILUS.pesantren = ILUS.ibadah; // v8.8 Fiqih memakai ilustrasi kitab
 const _gagal = new Set();
 // v7.7 foto asli berlisensi bebas (Wikimedia Commons) per kategori, dipilih tetap per artikel
 // v8.2: foto dibagi bergiliran menurut urutan artikel dalam kategorinya → artikel berdekatan tidak berfoto sama
@@ -230,7 +230,7 @@ export function Sampul({ a, bentuk = "lebar", label = true, atas = false }) {
 export const BISA_BINGKAI = new Set(["md", "pwmu", "dmi", "nujateng", "sidogiri", "muijatim"]);
 export const bisaDalam = a => !!a && BISA_BINGKAI.has(a.s) && /^https:\/\//.test(a.u);
 const buka = a => nav.go(bisaDalam(a) ? "artikelWeb" : "artikelBaca", { i: a.i });
-const IKON_KAT = { pesantren: "book", ibadah: "moon", fiqih: "book", doa: "doa", quran: "quran", muamalah: "briefcase", keluarga: "users", hikmah: "sparkle", sirah: "clock", khutbah: "megaphone" };
+const IKON_KAT = { tajwid: "quran", pesantren: "book", ibadah: "moon", fiqih: "book", doa: "doa", quran: "quran", muamalah: "briefcase", keluarga: "users", hikmah: "sparkle", sirah: "clock", khutbah: "megaphone" };
 export const warnaKat = k => (PAL[k] || PAL.hikmah)[1];
 const isBaru = a => a.t > Date.now() - 864e5 && !sudahDibaca(a.i);
 const Baru = ({ a }) => isBaru(a) ? html`<span class="ar-baru">Baru</span>` : null;

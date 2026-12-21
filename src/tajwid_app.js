@@ -15,6 +15,7 @@ import { PetaMakhraj, diamkan, tambahXP, infoXP, namaLevel, POIN_LEVEL, simpanSk
 import { RakPdf, Lanjutkan, PenandaDaftar, IsiTab, Kemajuan, TAB, PENGANTAR, sudah, namaPendek, normal, TemaBaris, bukaRujukan, daftarBuku } from "./buku_pdf.js";
 import { kelompokAyat, putarContoh } from "./quran.js";
 import { SURAH } from "./quran_meta.js";
+import { daftarVideo, KartuV } from "./video.js";
 import { LS, acak, getar, Kepala, useArab, AyatSorot, isiKata, catatHarian, harian, TARGET, targetTercapai, Pemburu, Sortir, Harakat, namaAyat } from "./tajwid_game.js";
 
 // ---------- kemajuan jalur belajar ----------
@@ -188,6 +189,19 @@ function Subbab({ b, m, i, no, tamu }) {
     <i class="tjbk-akhir" ref=${ref}></i>
   </section>`;
 }
+
+// v8.34 Video praktik per bab: dari kategori Video Islami "Tajwid & Tahsin" (channel tajwid), dicocokkan dengan judul video
+const KATA_VIDEO = { pengantar: /tajwid|tahsin|cara membaca|belajar (membaca|baca)/i, makhraj: /makhraj|makharij|pelafalan huruf|huruf hijaiyah/i, sifat: /sifat(ul)? huruf/i,
+  tafkhim: /tafkhim|tarqiq|tebal|tipis|\bra\b|huruf ra/i, "idgham-huruf": /idgham|idgam|mutamatsilain|mutajanisain|mutaqaribain/i, dhad: /dhad|dlad|zha|dho/i,
+  ghunnah: /ghunnah|gunnah|musyaddadah|tasydid/i, mim: /mim (mati|sukun)|syafawi|mimi/i, nun: /nun (mati|sukun)|tanwin|izhar|idzhar|ikhfa|iqlab|idgham/i,
+  "alif-lam": /alif lam|qamariyah|syamsiyah/i, mad: /\bmad\b|panjang pendek|harakat/i, waqaf: /waqaf|wakaf|ibtida|berhenti/i, maqthu: /maqthu|maushul/i, ta: /ta'? marbuthah|ta'? ta'?nits|ha'?\s?ta'?nits/i, hamzah: /hamzah|washal/i };
+function VideoPraktik({ id }) {
+  const re = KATA_VIDEO[id]; if (!re) return null;
+  const l = daftarVideo().filter(v => v.k === "tajwid" && re.test(v.j)).slice(0, 6);
+  if (!l.length) return null;
+  return html`<div class="tjbk-box"><p class="tjbk-bl">Video praktik</p><div class="vd-rak">${l.map(v => html`<${KartuV} v=${v} key=${v.i} />`)}</div>
+    <p class="small muted" style="margin:6px 0 0">Dari channel tajwid di Video Islami. Bacaan tetap dibimbing ustadz (talaqqi).</p></div>`;
+}
 export function TajwidBab({ id, fokus }) {
   useApp();
   const tamu = !nav.user || nav.user.kind === "tamu";
@@ -212,6 +226,7 @@ export function TajwidBab({ id, fokus }) {
       ${b.materi.map((m, i) => html`<${Subbab} key=${m.id} b=${b} m=${m} i=${i} no=${no} tamu=${tamu} />`)}
       ${b.materi.length > 1 ? html`<div class="tjbk-box rangkum"><p class="tjbk-bl">Rangkuman Bab ${no}</p>
         <table><tbody>${b.materi.map(m => html`<tr><th>${m.judul}</th><td>${m.inti.split(/(?<=\.)\s/)[0]}</td></tr>`)}</tbody></table></div>` : null}
+      <${VideoPraktik} id=${b.id} />
       <button type="button" class="tjb-uji" style=${`--w:${b.warna}`} onClick=${() => nav.go("tajwidUji", { bab: b.id })}>
         <span class="tjb-uji-ic"><${Icon} n="award" s=${24} /></span><span class="bt-tx"><b>Latihan Bab ${no}</b><small>${r ? `Nilai terbaik ${r.best}/${r.n}${lulusBab(b.id) ? " — lulus" : " — lulus bila ≥ 70%"}` : "Kerjakan soal-soal untuk menguji pemahaman bab ini."}</small></span><${Icon} n="right" s=${18} /></button>
       <div class="bt-antar">

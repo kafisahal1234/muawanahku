@@ -3,7 +3,7 @@
 // kategori, tanggal; video diputar dari YouTube (youtube-nocookie) saat diketuk. Siaran LIVE & berita lembaga dibuang.
 // Hasil: mk_video/daftar {item:[{i,j,s,k,t}], ts}. Jalan: .github/workflows/artikel.yml setelah artikel (tiap 3 jam).
 // Uji tanpa menulis: node tools/artikel/video.mjs --uji
-import { kategori, PES } from "./ambil.mjs";
+import { kategori, PES, TAJ } from "./ambil.mjs";
 // v8.20 channel pesantren/pendidikan: hanya video bertema pondok, santri, guru, pendidikan, orang tua & anak
 const TEMA = new RegExp(PES.source + "|keluarga|\\banak\\b|orang ?tua|parenting|remaja|ayah|\\bibu\\b|adab|akhlak|ilmu");
 
@@ -37,6 +37,10 @@ export const CHANNEL = [
   { id: "halimah", nama: "Ustadzah Halimah Alaydrus", ch: "UCLNVU--8Y8wYlxq_KrXgrkg", bebas: 1, harus: 1, ekor: /halimah alaydrus/i },
   { id: "hanan", nama: "Ustadz Hanan Attaki", ch: "UCIm0qD-5Yk38NM6KuQvfjfQ", bebas: 1, harus: 1, ekor: /hanan attaki/i },
   { id: "aisah", nama: "dr. Aisah Dahlan", ch: "UC6CjgZXNX82H3knxm98x_Rw", bebas: 1, harus: 1, ekor: /aisah dahlan/i },
+  // v8.34 Tajwid & Tahsin (pengguna: "bermacam-macam channel") — hanya video yang judulnya tentang tajwid/tahsin/cara membaca Al-Qur'an
+  { id: "radiotajwid", nama: "Radio Tajwid", ch: "UCwAv3i3wMNDFJMt-dxLlFMw", bebas: 1, harus: TAJ, k: "tajwid" },
+  { id: "rumahtajwid", nama: "Rumah Tajwid", ch: "UCNS9M-WwUySwTFsnsaG1zUw", bebas: 1, harus: TAJ, k: "tajwid" },
+  { id: "udaridwan", nama: "Uda Ridwan Channel", ch: "UC0o6ONTHYoX-vmGYOUHW4zg", bebas: 1, harus: TAJ, k: "tajwid" },
   { id: "khalid", nama: "Ustadz Khalid Basalamah", ch: "UCJHC3VbFsp7kJ2NxPGltwiw", bebas: 1, live: 1, ekor: /khalid basalamah/i },
 ];
 const UA = { "user-agent": "Mozilla/5.0 (compatible; MuawanahQu/1.0; +https://muawanahku.santripay.com)" };
@@ -77,12 +81,12 @@ export async function kumpulkan(log = console.log) {
         const views = +((b.match(/views="(\d+)"/) || [])[1] || 0);
         if (c.live && LIVE.test(j)) { if (!views) continue; j = j.replace(LIVE, ""); } // rekaman live yang sudah selesai
         if (c.tolak && c.tolak.test(j)) continue;
-        if (c.harus && !TEMA.test(j.toLowerCase())) continue;
+        if (c.harus && !(c.harus instanceof RegExp ? c.harus : TEMA).test(j.toLowerCase())) continue;
         j = rapiJudul(j, c);
         const t = Date.parse((b.match(/<published>([^<]+)<\/published>/) || [])[1] || "");
         if (!i || !j || BUANG_V.test(j)) continue;
         // channel dakwah: judul tanpa kata kategori tetap masuk sebagai Hikmah, asal lolos saringan berita/politik
-        const k = SHOLAWAT.test(j) && kategori(j + " doa") ? "doa" : kategori(c.bebas ? j + " kajian" : j, [], !c.bebas);
+        const k = c.k || (SHOLAWAT.test(j) && kategori(j + " doa") ? "doa" : kategori(c.bebas ? j + " kajian" : j, [], !c.bebas));
         if (!k) continue;
         hasil.push({ i, j: j.replace(/\s*#\S+/g, "").slice(0, 160), s: c.id, k, t: isNaN(t) ? Date.now() : t }); lolos++;
       }
@@ -93,7 +97,7 @@ export async function kumpulkan(log = console.log) {
 }
 export function gabung(lama, baru, now = Date.now()) {
   // v8.8 video lama yang judulnya soal hukum/fiqih dipindah ke kategori Fiqih
-  const peta = new Map((lama || []).map(x => [x.i, x.s !== "admin" && !["fiqih", "pesantren"].includes(x.k) && ["fiqih", "pesantren"].includes(kategori(x.j)) ? { ...x, k: kategori(x.j) } : x]));
+  const peta = new Map((lama || []).map(x => [x.i, x.s !== "admin" && !["fiqih", "pesantren", "tajwid"].includes(x.k) && ["fiqih", "pesantren", "tajwid"].includes(kategori(x.j)) ? { ...x, k: kategori(x.j) } : x]));
   for (const x of baru) peta.set(x.i, { ...(peta.get(x.i) || {}), ...x, t: (peta.get(x.i) || {}).t || x.t });
   // judul sama dari channel yang sama (mis. murottal mingguan diunggah ulang) → cukup yang terbaru
   const sudah = new Set();

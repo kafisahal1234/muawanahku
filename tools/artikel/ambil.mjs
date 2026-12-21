@@ -32,7 +32,10 @@ export const SUMBER = [
 // ---- kategori (urutan = prioritas) ----
 const MUA = /muamalah|mu'amalah|jual ?beli|\briba\b|bunga bank|\butang\b|hutang|piutang|\bakad\b|gadai|\bsewa\b|wakaf|\bwaris\b|warisan|faraid|faraidh|hibah|wasiat|ekonomi (syariah|islam)|bisnis (syariah|islam|halal)|keuangan syariah|bank syariah|asuransi syariah|\bdagang|berdagang|pedagang|perdagangan|riba|kredit|arisan|pinjam|harta|nafkah|upah|gaji|transaksi|halal haram|produk halal|label halal|sertifikat halal|e-?commerce/;
 export const PES = /\bsantri|pesantren|\bpondok\b|ponpes|\bmondok\b|pengasuh|\bguru\b|\bmurid\b|menuntut ilmu|thalabul|talabul|madrasah|mengajar|pendidikan|wali santri|\basrama\b|\bsekolah|ma'?had|tahfi[dz]h?z?|hafalan|hafidz|hafiz|penghafal|\bkitab kuning|ngaji|mengaji|ta'?lim|dunia pendidikan|anak didik|tarbiyah/;
+// v8.34 Tajwid & Tahsin (permintaan pengguna 21 Des 2026): cara membaca Al-Qur'an — sebelum quran/fiqih ("hukum bacaan" bukan fiqih)
+export const TAJ = /tajwid|tahsin|makhraj|makharij|idgham|idgam|ikhfa|izhar|idzhar|iqlab|qalqalah|qolqolah|ghunnah|gunnah|\bmad (thabi|wajib|jaiz|lazim|arid|lin|badal|iwad|shilah)|hukum bacaan|nun (mati|sukun)|mim (mati|sukun)|tanwin|sifat(ul)? huruf|tilawah|tartil|\bwaqaf|belajar (membaca|baca|mengaji) (al-?qur|qur)|cara membaca (al-?qur|qur)|benar(kan)? bacaan|iqro|iqra'?\b|metode ummi|tilawati|qiroati/;
 const KAT = [
+  ["tajwid", TAJ],
   ["khutbah", /khutbah|khotbah|kultum|materi ceramah/],
   ["doa", /\bdoa\b|\bdo'a\b|dzikir|zikir|wirid|istighfar|shalawat|sholawat|selawat|ratib|hizib|amalan\b/],
   ["quran", /al-?qur'?an|\bquran\b|tafsir|\bayat\b|\bsurat\b|\bsurah\b|tilawah|tajwid|hadits|hadis|\bsunnah nabi/],
