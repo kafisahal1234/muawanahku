@@ -19,6 +19,7 @@ async def main():
                 pg.on("pageerror", lambda e: err.append(str(e)[:300]))
                 await pg.goto(URL); await pg.wait_for_timeout(500); await pg.evaluate(f"localStorage.setItem('mk_tema','{tema}')")
                 await masuk(pg, "syamsul"); await pg.wait_for_timeout(700)
+                await pg.evaluate(f"localStorage.setItem('mk_tema','{tema}')"); await pg.reload(); await pg.wait_for_timeout(2500)
                 await buka_menu(pg, "Fiqih"); await pg.wait_for_timeout(700)
                 cek(f"{tema}: layar Fiqih terbuka", await pg.locator(".fq .tja-top").count() == 1)
                 await pg.screenshot(path=str(O / f"{tema}_cari.png"))
@@ -38,11 +39,21 @@ async def main():
                 await pg.screenshot(path=str(O / f"{tema}_bab.png"), full_page=True)
                 cek(f"{tema}: bab sholat berisi masalah", await pg.locator(".fq-baris").count() >= 5)
                 await c.close()
-            # wali
+            # wali: menu Fiqih lewat "Lainnya" di Beranda wali
             c = await b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, has_touch=True, is_mobile=True); pg = await c.new_page()
             pg.on("pageerror", lambda e: err.append(str(e)[:300]))
-            await pg.goto(URL); await pg.wait_for_timeout(500)
-            await pg.evaluate("window.__nav && 0")
+            from _jalur import URL_DIST
+            await pg.goto(URL_DIST); await pg.evaluate("localStorage.clear()"); await pg.goto(URL_DIST); await pg.wait_for_timeout(600)
+            await pg.locator("text=Lihat semua akun demo").click(); await pg.wait_for_timeout(300)
+            await pg.locator(".demo-acc").nth(3).click(); await pg.wait_for_timeout(4500)
+            ada = await pg.evaluate("[...document.querySelectorAll('.tile-lb')].some(x=>x.textContent.trim()==='Fiqih')")
+            if not ada:
+                await pg.locator(".home-menu-more").first.click(); await pg.wait_for_timeout(600)
+            await pg.locator(".tile:has(.tile-lb:text-is('Fiqih'))").first.click(); await pg.wait_for_timeout(800)
+            cek("wali: layar Fiqih terbuka", await pg.locator(".fq .tja-top").count() == 1)
+            await pg.locator(".fq-baris").first.click(); await pg.wait_for_timeout(700)
+            await pg.screenshot(path=str(O / "wali_masalah.png"), full_page=True)
+            cek("wali: masalah tampil", await pg.locator(".fq-jawab").count() == 1)
             await c.close(); await b.close()
     finally:
         srv.terminate()

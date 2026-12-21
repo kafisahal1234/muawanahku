@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v8.34", tgl: "21 Desember 2026", penting: true,
+    staf: ["Video Islami punya kategori baru \"Tajwid & Tahsin\" dari channel belajar tajwid.", "Tiap bab di menu Tajwid kini menampilkan video praktik yang sesuai."],
+    wali: ["Video Islami punya kategori baru \"Tajwid & Tahsin\" untuk belajar membaca Al-Qur'an dengan benar."] },
   { v: "v8.33", tgl: "21 Desember 2026", penting: true,
     staf: ["Menu baru Fiqih: jawaban masalah menurut mazhab Syafi'i, perbandingan 4 mazhab, dan praktik di Indonesia (NU, Muhammadiyah).", "Setiap rujukan membuka halaman kitab aslinya: Fathul Qarib, Kasyifatus Saja, Al-Fiqh 'ala al-Madzahib al-Arba'ah, dan Bidayatul Mujtahid.", "Video & artikel yang membahas masalah yang sama tersambung ke menu Fiqih."],
     wali: ["Menu baru Fiqih: jawaban masalah ibadah sehari-hari menurut mazhab Syafi'i, dibandingkan dengan 4 mazhab, lengkap dengan halaman kitab aslinya."] },
