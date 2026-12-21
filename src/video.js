@@ -8,7 +8,7 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import { html, nav, useApp, useSinyal, Icon, SubHeader, Btn, Kerangka, Sheet, Field, Confirm, SearchBox } from "./ui.js";
 import { segarkanTampilan, toast } from "./store.js";
 import { dengarDoc, fbSiap, tulisDoc } from "./cloud.js";
-import { KAT, NAMA_KAT, warnaKat, tgl, Pemuat, bolehTambahArtikel, useLengket, daftarArtikel, artikelSedangMuat, ArtikelIsiBeranda } from "./artikel.js";
+import { KAT, NAMA_KAT, warnaKat, tgl, Pemuat, bolehTambahArtikel, useLengket, daftarArtikel, artikelSedangMuat, ArtikelIsiBeranda, RakArtikelBeranda } from "./artikel.js";
 
 export const SUMBER_V = { nu: "NU Online", smtv: "Suara Muhammadiyah TV", tbi: "Tebuireng", lirboyo: "Pondok Lirboyo", sidogiri: "Sidogiri TV", uah: "Ustadz Adi Hidayat", uas: "Ustadz Abdul Somad", gusbaha: "Gus Baha · Santri Gayeng", khalid: "Ustadz Khalid Basalamah", gontor: "Gontor TV", gontor2: "Gontor TV", halimah: "Ustadzah Halimah Alaydrus", hanan: "Ustadz Hanan Attaki", aisah: "dr. Aisah Dahlan", radiotajwid: "Radio Tajwid", rumahtajwid: "Rumah Tajwid", udaridwan: "Uda Ridwan Channel", hardi: "Ustadz Hardi Damri, Lc.", aisar: "Aisar TV · Ust. Abu Hamid Fauzi", ayotahsin: "Ayo Tahsin", ahsantv: "Ahsan TV · Talaqqi", ngajilagi: "Ngaji Lagi Indonesia", tilawati: "Tilawati Pusat", ummi: "Ummi Foundation", wafa: "Wafa Indonesia", ayman: "Syaikh Ayman Suwaid", qs: "Quraish Shihab", buya: "Buya Yahya · Al-Bahjah TV", admin: "Pilihan pondok" };
 export const namaSumber = v => v.sn || SUMBER_V[v.s] || "YouTube";
@@ -170,17 +170,16 @@ export function VideoBeranda() {
 
 // v8.32 Beranda: satu kartu "Kajian Islami" bertab Video · Artikel (menggantikan dua kartu berurutan) — semua akun & tamu
 const TAB_KJ = "mq:kajianTab";
+// v8.38 (keputusan pengguna): tanpa tab — baris Video & baris Artikel langsung terlihat, masing-masing digeser ke samping
 export function KartuKajian() {
   useApp();
-  const [tab, setTab] = useState(() => bacaL(TAB_KJ, "video"));
   const nv = daftarVideo().length, na = daftarArtikel().length, muat = sedangMuat() && artikelSedangMuat();
   if (!muat && !nv && !na) return null;
-  const t = tab === "video" && !nv && na ? "artikel" : tab === "artikel" && !na && nv ? "video" : tab;
-  const pilih = x => { setTab(x); try { localStorage.setItem(TAB_KJ, JSON.stringify(x)); } catch (e) { } };
+  const Judul = ({ ic, t, n, ke }) => html`<button type="button" class="kjn-sub" onClick=${() => nav.go(ke)}><${Icon} n=${ic} s=${16} w=${2.4} /><b>${t}</b>${n ? html`<small>${n}</small>` : null}<span>Lihat semua<${Icon} n="right" s=${15} /></span></button>`;
   return html`<section class="card kjn" aria-label="Kajian Islami">
-    <div class="kjn-h"><h3>Kajian Islami</h3><button type="button" class="link" onClick=${() => nav.go(t === "video" ? "video" : "artikel")}>Lihat semua</button></div>
-    <div class="kjn-tab" role="tablist">${[["video", "Video", "play", nv], ["artikel", "Artikel", "bookopen", na]].map(([k, l, ic, n]) => html`<button type="button" role="tab" aria-selected=${t === k} class=${t === k ? "on" : ""} onClick=${() => pilih(k)}><${Icon} n=${ic} s=${16} w=${2.4} />${l}${n ? html`<small>${n}</small>` : null}</button>`)}</div>
-    <div class="kjn-isi">${t === "video" ? html`<${RakVideo} /><button type="button" class="ar-semua" onClick=${() => nav.go("video")}>Lihat semua video (${nv})<${Icon} n="right" s=${16} /></button>` : html`<${ArtikelIsiBeranda} />`}</div>
+    <div class="kjn-h"><h3>Kajian Islami</h3></div>
+    ${nv || muat ? html`<${Judul} ic="play" t="Video" n=${nv} ke="video" /><${RakVideo} />` : null}
+    ${na || muat ? html`<${Judul} ic="bookopen" t="Artikel" n=${na} ke="artikel" /><${RakArtikelBeranda} />` : null}
   </section>`;
 }
 

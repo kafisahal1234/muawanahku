@@ -288,6 +288,16 @@ export function Pemuat({ onLagi }) {
 
 // ---------- Beranda: sorotan geser + ikon kategori + daftar terbaru (bergulir sampai 30) ----------
 export const artikelSedangMuat = () => sedangMuat();
+// v8.38 Beranda: artikel satu baris geser (tanpa tab) — untuk Anda dulu, lalu terbaru yang belum dibaca
+export function RakArtikelBeranda() {
+  useApp();
+  const semua = daftarArtikel();
+  if (sedangMuat()) return html`<${Kerangka} n=${1} />`;
+  if (!semua.length) return null;
+  const ua = untukAnda(4), pakai = new Set(ua.map(a => a.i)), lain = semua.filter(a => !pakai.has(a.i) && !sudahDibaca(a.i));
+  const l = [...ua, ...lain].slice(0, 10);
+  return l.length ? html`<div class="ar-rak-l">${l.map(a => html`<${KartuMini} a=${a} key=${a.i} />`)}</div>` : null;
+}
 export function ArtikelIsiBeranda() {
   useApp();
   const semua = daftarArtikel();

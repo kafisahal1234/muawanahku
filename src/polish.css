@@ -5606,3 +5606,12 @@ html[data-tema=gelap] .tgk-g .pmk-jar.bawah{fill:#EFCFBE}
 html[data-tema=gelap] .tgk-g .pmk-jar.laring{fill:#E8D4C2}
 html[data-tema=gelap] .tgk-g .pmk-pita{fill:#6E5444}
 html[data-tema=gelap] .tgm svg{background:#2A2420}
+/* v8.38 Kajian Islami tanpa tab: baris Video & Artikel digeser ke samping */
+.kjn-sub{display:flex;align-items:center;gap:7px;width:100%;border:0;background:none;font:inherit;color:var(--ink);padding:10px 0 8px;cursor:pointer;text-align:left}
+.kjn-sub svg{color:#0E6E55}
+.kjn-sub b{font-size:15px}
+.kjn-sub small{font-size:11.5px;font-weight:700;color:var(--mut);background:var(--bg,#F1F5F3);border-radius:999px;padding:2px 7px}
+.kjn-sub span{margin-left:auto;display:inline-flex;align-items:center;gap:2px;font-size:13px;font-weight:700;color:#0E6E55}
+.kjn .kjn-sub + .vd-rak + .kjn-sub,.kjn .vd-rak + .kjn-sub{margin-top:6px;border-top:1px solid var(--line,#EDF2EF);padding-top:14px}
+html[data-tema=gelap] .kjn-sub svg,html[data-tema=gelap] .kjn-sub span{color:#8FE0B5}
+html[data-tema=gelap] .kjn-sub small{background:#22302A}

@@ -45,7 +45,7 @@ async function bagikanTeks(judul, teks) {
   try { if (navigator.share) { await navigator.share({ title: judul, text: teks }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
   try { await navigator.clipboard.writeText(teks); toast("Teks disalin"); } catch (e) { toast("Belum bisa dibagikan dari HP ini.", "err"); }
 }
-const TAB = [["ayat", "Ayat"], ["doa", "Doa"], ["video", "Video"], ["artikel", "Artikel"]];
+const TAB = [["ayat", "Ayat"], ["doa", "Doa"]]; // v8.38: video & artikel cukup di kartu Kajian Islami
 const tglPendek = () => { const d = L.parseYmd(L.today()); return L.hariIni() + ", " + d.getDate() + " " + L.BULAN[d.getMonth()]; };
 
 function IsiAyat({ x }) {
