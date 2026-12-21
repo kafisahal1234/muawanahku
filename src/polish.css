@@ -5962,3 +5962,81 @@ html[data-tema=gelap] .mk-pratinjau{background:#241D13;color:#EDE2C8}
 html[data-tema=gelap] .mk-pil2 button,html[data-tema=gelap] .mk-uk button{border-color:#2E3B35}
 html[data-tema=gelap] .mk-pil2 button.on{border-color:#3FA77A;background:#1F3A2C}
 html[data-tema=gelap] .mk-lanjut>button{box-shadow:0 0 0 1px rgba(255,255,255,.07)}
+
+/* ===== v8.46 Pembaca kitab seperti kitab sungguhan (contoh tampilan: Mujadid Turats) ===== */
+.mk-baca{background:#ECEEF2;--mk-navy:#1E2A44}
+.mk-top.gelap{background:var(--mk-navy);padding-bottom:10px}
+.mk-top.gelap .mk-ib{width:42px;height:42px;border-radius:12px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);margin-left:6px}
+.mk-top.gelap>.mk-ib:first-child{margin-left:0;margin-right:4px}
+.mk-top.gelap .mk-aa{font:600 19px/1 Georgia,"Times New Roman",serif}
+.mk-baca .mk-halaman{padding:12px 10px 0}
+.mk-baca .mk-hal{margin:12px 0;padding:14px 18px 16px;border-radius:3px;background:#fff;box-shadow:0 1px 2px rgba(20,30,50,.12),0 0 0 1px rgba(20,30,50,.05)}
+.mk-baca .mk-hal.ditandai:before{display:none}
+.mk-baca .mk-tanda{position:absolute;top:8px;right:12px;margin:0;color:#B8BEC8;padding:4px}
+.mk-baca .mk-hal.ditandai .mk-tanda{color:#C2412D}
+.mk-baca .mk-hal.ditandai .mk-tanda svg path{fill:currentColor}
+.mk-baca .mk-hal-ats{display:flex;justify-content:space-between;gap:10px;margin-top:26px;padding-bottom:8px;border-bottom:1.5px solid #D5D8DE;color:#7A808A;font:400 13px/1.4 "Noto Naskh Arabic","Geeza Pro",serif}
+.mk-baca .mk-hal-bab,.mk-baca .mk-hal-kitab{font:inherit;color:inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60%}
+.mk-baca .mk-hal-jd{margin:16px 0 8px;gap:6px}
+.mk-baca .mk-hal-jd span{padding:0;background:none;font:700 calc(19px * var(--mk-uk,1))/1.7 var(--mk-huruf),serif;color:#111}
+.mk-baca .mk-hal-jd small{font:700 calc(16.5px * var(--mk-uk,1))/1.4 Georgia,"Noto Serif","Times New Roman",serif;color:#111}
+.mk-baca .mk-blok{margin:0}
+.mk-baca .mk-ar{margin:10px 0;font:400 calc(18px * var(--mk-uk,1))/2 var(--mk-huruf),serif;color:#111;text-align:justify;text-align-last:right;word-spacing:.02em}
+.mk-baca .mk-matan{font-weight:700;color:#000}
+.mk-baca .mk-bait{grid-template-columns:auto 1fr 1fr;gap:4px 14px;margin:4px 0;padding:8px 0;border-bottom:1px dashed #E1E4E9;font:400 calc(17.5px * var(--mk-uk,1))/1.9 var(--mk-huruf),serif;color:#111}
+.mk-baca .mk-blok:last-of-type .mk-bait{border-bottom:0}
+.mk-baca .mk-no{width:26px;height:26px;border:1.2px solid #9AA1AC;color:#555;font-size:12px}
+.mk-baca .mk-tr{margin:6px 0 12px;padding:0;border:0;background:none;border-radius:0;font:400 calc(16px * var(--mk-uk,1))/1.75 Georgia,"Noto Serif","Times New Roman",serif;color:#1A1A1A;text-align:justify;hyphens:auto}
+.mk-baca .mk-jl{margin:-4px 0 12px;padding-left:12px;border-left:2px solid #E3E6EB;font:400 calc(14px * var(--mk-uk,1))/1.65 Georgia,"Noto Serif",serif;color:#555}
+.mk-baca .mk-pengantar{background:none;border-left:2px solid #C9D3E6;border-radius:0;padding:2px 0 2px 12px}
+.mk-baca .mk-pengantar p{font:400 14.5px/1.65 Georgia,"Noto Serif",serif;color:#333}
+.mk-baca .mk-label{margin:8px 0 0;text-align:center;font:italic 400 13px/1.5 Georgia,"Times New Roman",serif;color:#8A8F98}
+.mk-baca .mk-sumber{text-align:center;font:italic 12.5px/1.5 Georgia,serif;color:#7A808A}
+.mk-baca .mk-nohal{margin:16px 0 14px;color:#8A8F98;font:400 13px/1 "Noto Naskh Arabic",serif}
+.mk-sp{padding:1px 0;border-radius:3px;-webkit-box-decoration-break:clone;box-decoration-break:clone;transition:background .15s}
+.mk-baca .mk-blok.stabilo .mk-ar,.mk-baca .mk-blok.stabilo .mk-bait{background:none}
+.mk-baca .mk-blok.stabilo .mk-sp{background:#FBE89A;box-shadow:0 0 0 2px #FBE89A}
+.mk-baca .mk-blok.bisa{outline:0;cursor:pointer}
+.mk-baca .mk-blok.bisa .mk-sp{background:rgba(251,232,154,.28)}
+.mk-baca .mk-blok.bisa.stabilo .mk-sp{background:#FBE89A}
+.mk-aksi2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mk-aksi1{display:flex;justify-content:center}
+.mk-tb2{min-height:46px;border-radius:13px;font:inherit;font-size:15px;font-weight:700;cursor:pointer;border:1.5px solid}
+.mk-tb2.biru{background:#EEF4FF;border-color:#C7D7F4;color:#2B4F9C}
+.mk-tb2.hijau{background:#F0F8EE;border-color:#C4E2C0;color:#2E6A2E}
+.mk-tb2.biru.penuh{background:#2D56B3;border-color:#2D56B3;color:#fff;padding:0 26px}
+.mk-tb2:active{transform:scale(.97)}
+.mk-lain{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 16px;margin-top:12px}
+.mk-lain button{border:0;background:none;padding:4px 2px;font:inherit;font-size:13px;font-weight:700;color:#2B6E55;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.mk-baca .mk-pil{background:rgba(30,42,68,.94);font-size:16px;padding:9px 20px;border-radius:99px}
+.mk-fab{position:fixed;left:16px;bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:26;width:56px;height:56px;border:0;border-radius:50%;background:#F5CB3C;color:#3B2F07;display:grid;place-items:center;box-shadow:0 6px 16px rgba(0,0,0,.22);cursor:pointer}
+.mk-fab.on{background:#1E2A44;color:#fff}
+.mk-fab:active{transform:scale(.94)}
+.mk-baca .mk-sampul-hal{padding:16px 0 4px}
+.mk-baca .mk-tamat span{color:#111;font-family:"Noto Naskh Arabic",serif}
+/* malam */
+.mk-baca.mk-malam{background:#0F131B}
+.mk-malam .mk-hal{background:#1A1F29!important;box-shadow:0 0 0 1px rgba(255,255,255,.06)!important}
+.mk-malam .mk-hal-ats{color:#8D95A3!important;border-color:#333B49!important}
+.mk-malam .mk-ar,.mk-malam .mk-bait,.mk-malam .mk-hal-jd span,.mk-malam .mk-hal-jd small,.mk-malam .mk-matan{color:#E7E9EE!important}
+.mk-malam .mk-tr{color:#D5D8DF!important;background:none!important}
+.mk-malam .mk-jl,.mk-malam .mk-pengantar p{color:#A8AFBC!important}
+.mk-malam .mk-blok.stabilo .mk-sp{background:#6B5A14;box-shadow:0 0 0 2px #6B5A14}
+.mk-malam .mk-tb2.biru{background:#1E2A44;border-color:#34477A;color:#B9CCF5}
+.mk-malam .mk-tb2.hijau{background:#1C2B1E;border-color:#355A38;color:#B5DDB0}
+.mk-malam .mk-tb2.biru.penuh{background:#3C63C2;color:#fff}
+.mk-malam .mk-lain button{color:#8FD6B5}
+/* gelap aplikasi (tanpa mode malam): halaman tetap gelap lembut */
+html[data-tema=gelap] .mk-baca:not(.mk-malam){background:#12161E}
+html[data-tema=gelap] .mk-baca:not(.mk-malam) .mk-hal{background:#1B2029;box-shadow:0 0 0 1px rgba(255,255,255,.06)}
+html[data-tema=gelap] .mk-baca:not(.mk-malam) .mk-hal-ats{color:#8D95A3;border-color:#333B49}
+html[data-tema=gelap] .mk-baca:not(.mk-malam) .mk-ar,html[data-tema=gelap] .mk-baca:not(.mk-malam) .mk-bait,html[data-tema=gelap] .mk-baca:not(.mk-malam) .mk-hal-jd span,html[data-tema=gelap] .mk-baca:not(.mk-malam) .mk-hal-jd small,html[data-tema=gelap] .mk-baca:not(.mk-malam) .mk-matan{color:#E7E9EE}
+html[data-tema=gelap] .mk-baca:not(.mk-malam) .mk-tr{color:#D5D8DF}
+html[data-tema=gelap] .mk-baca:not(.mk-malam) .mk-tb2.biru{background:#1E2A44;border-color:#34477A;color:#B9CCF5}
+html[data-tema=gelap] .mk-baca:not(.mk-malam) .mk-tb2.hijau{background:#1C2B1E;border-color:#355A38;color:#B5DDB0}
+html[data-tema=gelap] .mk-baca:not(.mk-malam) .mk-lain button{color:#8FD6B5}
+html[data-tema=gelap] .mk-baca:not(.mk-malam) .mk-blok.stabilo .mk-sp{background:#6B5A14;box-shadow:0 0 0 2px #6B5A14}
+html[data-tema=gelap] .mk-top.gelap{background:#151C2E}
+.mk-malam .mk-bait,html[data-tema=gelap] .mk-baca .mk-bait{border-color:#2E3543!important}
+.mk-malam .mk-no,html[data-tema=gelap] .mk-baca .mk-no{border-color:#5B6474;color:#AEB5C2}
+@media (max-width:400px){.mk-baca .mk-bait{font-size:calc(16.5px * var(--mk-uk,1));gap:4px 10px}}
