@@ -138,6 +138,7 @@ export function tilesFor(st) {
   add("jamI", "Jadwal Sholat", "teal", () => nav.go("sholat"));
   add("iqra", "Buku Iqra", "teal", () => nav.go("iqra"));
   add("tajwidI", "Tajwid", "teal", () => nav.go("tajwid"));
+  add("fiqihI", "Fiqih", "teal", () => nav.go("fiqih"));
   if (r.includes("yayasan") && !r.includes("mudir")) {
     add("bookopen", "Tahfidz", "emerald", () => nav.go("yyTahfidz")); add("calendar", "Kurikulum", "orange", () => nav.go("yyKurikulum"));
     add("shield", "Kesantrian", "coral", () => nav.go("yyKesantrian")); add("users", "Ustadz & Guru", "blue", () => nav.go("yySdm"));
@@ -594,7 +595,7 @@ export function MenuDuaBaris({ items }) {
   return html`<${Card} title="Menu" cls="home-menu"><div class="tiles">${items.slice(0, 7).map(tile)}<${Tile} icon="lainnya" label="Lainnya" color="emerald" cls="home-menu-more" onClick=${() => setBuka(true)} /></div></${Card}>
     <${Sheet} open=${buka} title="Menu lainnya" onClose=${() => setBuka(false)}><div class="tiles">${lain.map(([ic, lb, w, go]) => html`<${Tile} icon=${ic} label=${lb} color=${w} onClick=${() => { setBuka(false); go(); }} />`)}</div></${Sheet}>`;
 }
-const PINTAS_WALI = () => [["quranI", "Al-Qur'an", "teal", () => nav.go("quran")], ["jamI", "Jadwal Sholat", "teal", () => nav.go("sholat")], ["pintu", "Izin", "orange", () => nav.go("waliIzin")], ["doaI", "Dzikir & Doa", "teal", () => nav.go("dzikir")], ["tafsirI", "Tafsir", "teal", () => nav.go("tafsir")], ["iqra", "Buku Iqra", "teal", () => nav.go("iqra")], ["tajwidI", "Tajwid", "teal", () => nav.go("tajwid")], ["artikelI", "Artikel", "teal", () => nav.go("artikel")], ["videoI", "Video", "teal", () => nav.go("video")]];
+const PINTAS_WALI = () => [["quranI", "Al-Qur'an", "teal", () => nav.go("quran")], ["jamI", "Jadwal Sholat", "teal", () => nav.go("sholat")], ["pintu", "Izin", "orange", () => nav.go("waliIzin")], ["doaI", "Dzikir & Doa", "teal", () => nav.go("dzikir")], ["tafsirI", "Tafsir", "teal", () => nav.go("tafsir")], ["iqra", "Buku Iqra", "teal", () => nav.go("iqra")], ["tajwidI", "Tajwid", "teal", () => nav.go("tajwid")], ["fiqihI", "Fiqih", "teal", () => nav.go("fiqih")], ["artikelI", "Artikel", "teal", () => nav.go("artikel")], ["videoI", "Video", "teal", () => nav.go("video")]];
 export function WaliBeranda() {
   useApp();
   const s = L.santriById(nav.user.id), a = L.asramaAman(s.asrama), h = L.hafalan(s), c = L.capaianJuz(s);

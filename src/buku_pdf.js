@@ -19,14 +19,14 @@ import { BUKU, KUNCI_JUDUL, TEMA, GRUP, HURUF, PERAN_PENDEK, MAKHRAJ, WARNA_MAKH
 
 const PENGELOLA = ["admin", "mudir", "wadir_tahfidz", "wadir_kurikulum"];
 const MAKS = 40 * 1024 * 1024;
-const NAMA_MENU = { iqra: "Buku Iqra", tajwid: "Tajwid" };
+const NAMA_MENU = { iqra: "Buku Iqra", tajwid: "Tajwid", fiqih: "Fiqih" };
 export const bolehKelolaBuku = () => { const m = nav.user && nav.user.kind === "staff" && me(); return !!m && (m.roles || []).some(r => PENGELOLA.includes(r)); };
 const setelanKal = () => (S.data.kalender || {}).setelan || {};
 const semuaBuku = () => (Array.isArray(setelanKal().bukuPdf) ? setelanKal().bukuPdf : []);
 export const kunciDari = b => (b && (b.kunci || KUNCI_JUDUL[b.judul] || (b.menu === "iqra" && kunciIqro(b.judul)))) || null;
 const urutBuku = l => l.map((b, i) => [b, i]).sort((x, y) => ((BUKU[kunciDari(x[0])] || {}).urut || 99) - ((BUKU[kunciDari(y[0])] || {}).urut || 99) || x[1] - y[1]).map(x => x[0]);
 export const daftarBuku = menu => urutBuku(semuaBuku().filter(b => b.menu === menu));
-const bukuKunci = k => semuaBuku().find(b => kunciDari(b) === k) || null;
+export const bukuKunci = k => semuaBuku().find(b => kunciDari(b) === k) || null;
 const simpanDaftar = l => put("kalender", "setelan", { ...setelanKal(), bukuPdf: l });
 const mb = b => (b >= 10485760 ? Math.round(b / 1048576) : (b / 1048576).toFixed(1).replace(".", ",")) + " MB";
 const judulDari = f => (f.name || "Buku").replace(/\.pdf$/i, "").replace(/[_]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 80);
@@ -339,7 +339,7 @@ async function bukaDoc(url, kemajuan) {
 const _posisi = new Map(); // halaman terakhir per layar di tumpukan (kembali dari buku lain → tetap di halaman tadi)
 
 // v6.85: url gambar halaman yang dirender server (tools/buku/halaman.mjs) — tanpa pdf.js, ringan untuk HP
-const urlHal = (b, n) => { if (b.gambar && b.gambar.dasar) return b.gambar.dasar + n + ".jpg"; const m = /\/v0\/b\/([^/]+)\//.exec(b.url || ""); return m && b.gambar ? `https://firebasestorage.googleapis.com/v0/b/${m[1]}/o/${encodeURIComponent(`buku/${b.id}/${n}.jpg`)}?alt=media&token=${b.gambar.tok}` : null; };
+export const urlHal = (b, n) => { if (b.gambar && b.gambar.dasar) return b.gambar.dasar + n + ".jpg"; const m = /\/v0\/b\/([^/]+)\//.exec(b.url || ""); return m && b.gambar ? `https://firebasestorage.googleapis.com/v0/b/${m[1]}/o/${encodeURIComponent(`buku/${b.id}/${n}.jpg`)}?alt=media&token=${b.gambar.tok}` : null; };
 function Halaman({ doc, buku, kunci, n, aktif, kini, uk, malam, onTap, onZoom }) {
   const gb = buku && buku.gambar && urlHal(buku, n);
   const box = useRef(), cv = useRef(), z = useRef({ s: 1, x: 0, y: 0, W: 0, H: 0 }), [mutu, setMutu] = useState(1);

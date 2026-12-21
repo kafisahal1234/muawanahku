@@ -3,6 +3,7 @@
 // Pondok Lirboyo, Sidogiri TV) diambil server (tools/artikel/video.mjs → mk_video/daftar). Admin bisa menambah video
 // (tempel tautan YouTube) & menyembunyikan video → mk_video/manual {item, sembunyi, ts}. Video diputar dari
 // youtube-nocookie hanya saat diketuk (tidak memutar sendiri, hemat kuota). Semua akun & tamu, tanpa notifikasi.
+import { FiqihDariJudul } from "./fiqih_kait.js";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { html, nav, useApp, useSinyal, Icon, SubHeader, Btn, Kerangka, Sheet, Field, Confirm, SearchBox } from "./ui.js";
 import { segarkanTampilan, toast } from "./store.js";
@@ -128,7 +129,7 @@ const WARNA_CH = { nu: "#0F7A4A", smtv: "#1D5FA8", tbi: "#0E6B5C", lirboyo: "#7A
 const CADANGAN_CH = ["#1F6E5A", "#3A5A9A", "#8A4A2A", "#6A3F86", "#2F7A3A", "#8A3A5A"];
 export const warnaCh = v => WARNA_CH[v.s] && !(v.s === "admin" && v.sn) ? WARNA_CH[v.s] : CADANGAN_CH[[...String(v.sn || v.s)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % CADANGAN_CH.length];
 const baru = v => v.t > Date.now() - 864e5 && !posisiVideo(v.i);
-function KartuV({ v, lebar }) {
+export function KartuV({ v, lebar }) {
   return html`<button type="button" class=${"vd-k" + (lebar ? " lebar" : "") + (sudahDitonton(v.i) ? " ditonton" : "")} onClick=${() => nav.go("videoTonton", { i: v.i })}>
     <span class="vd-img"><${GambarYT} i=${v.i} /><i class="vd-play"><${Icon} n="play" s=${18} w=${2.6} /></i><${TandaSampul} v=${v} /></span>
     <span class="vd-t"><small><i class="ar-dot" style=${`background:${warnaKat(v.k)}`}></i>${NAMA_KAT[v.k] || "Kajian"}${baru(v) ? html`<span class="ar-baru">Baru</span>` : null}</small><b>${v.j}</b><time>${namaSumber(v)} · ${tgl(v.t)}</time></span></button>`;
@@ -316,6 +317,7 @@ export function VideoTonton({ i }) {
         <p class="vd-meta">${NAMA_KAT[v.k] || "Kajian"} · ${tgl(v.t)}${v.p ? html` · <b class="vd-meta-p">Pilihan Pondok</b>` : null}</p>
         <div class="vd-ch"><${Avatar} v=${v} /><span class="vd-ch-n"><b>${namaSumber(v)}</b><small>Channel YouTube</small></span>
           <button type="button" class="vd-ch-b" onClick=${() => setSaring("channel")}>Video lainnya</button></div>
+        <${FiqihDariJudul} judul=${v.j} />
         <div class=${"vd-aksi n" + aksi.length}>${aksi.map(([ic, t, f, on]) => html`<button type="button" class=${on ? "on" : ""} onClick=${f}><span class="vd-aksi-ic"><${Icon} n=${ic} s=${19} /></span><small>${t}</small></button>`)}</div>
         ${admin ? html`<${Confirm} open=${hapus} title=${v.m ? "Hapus video ini dari daftar?" : "Sembunyikan video ini?"} text="Video tidak lagi tampil untuk semua akun." yes=${v.m ? "Hapus" : "Sembunyikan"} danger onYes=${async () => { setHapus(false); try { await simpanManual(v.m ? { item: V.m.item.filter(x => x.i !== v.i), sembunyi: V.m.sembunyi } : { item: V.m.item.filter(x => x.i !== v.i), sembunyi: [...V.m.sembunyi, v.i] }); toast("Video disembunyikan"); nav.back(); } catch (e) { toast("Gagal menyimpan"); } }} onNo=${() => setHapus(false)} />` : null}
       </div>

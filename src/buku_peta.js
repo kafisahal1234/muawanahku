@@ -45,6 +45,22 @@ export const BUKU = {
     bab: [["Jilid 1: fathah", 2], ["Jilid 2: mad thabi'i", 5], ["Jilid 3: kasrah, dhammah & mad", 8], ["Jilid 4: tanwin, lin, qalqalah, sukun", 16],
       ["Jilid 5: waqaf, gunnah, lafadz Allah, mad", 22], ["Jilid 6: gunnah, iqlab, ikhfa', muqaththa'ah", 38], ["Hafalan surat pendek per jilid", 47]],
   },
+  // v8.33 kitab Fiqih (cetakan lama, bebas hak cipta) — halaman PDF diperiksa 21 Des 2026
+  "fq-kasyifah": { menu: "fiqih", urut: 1, judul: "Kasyifatus Saja Syarh Safinatun Naja", peran: "Mazhab Syafi'i · dasar", warna: "#0F7A4A",
+    ket: "Syarah Safinatun Najah karya Syekh Nawawi Al-Bantani: thaharah, sholat, jenazah, zakat, puasa.", sumber: "Syekh Nawawi Al-Bantani (w. 1314 H) · cetakan Mesir 1298 H" },
+  "fq-fathulqarib": { menu: "fiqih", urut: 2, judul: "Fathul Qarib Al-Mujib", peran: "Mazhab Syafi'i · lengkap", warna: "#2F7E6F",
+    ket: "Syarah Matan Taqrib: fiqih Syafi'i dari thaharah sampai pembebasan budak.", sumber: "Ibnu Qasim Al-Ghazzi (w. 918 H) · cetakan Al-Halabi 1343 H",
+    bab: [["Thaharah", 3], ["Sholat", 11], ["Zakat", 22], ["Puasa", 25], ["Haji", 27], ["Jual beli & muamalah", 30], ["Faraidh & wasiat", 41], ["Nikah", 43], ["Jinayat", 53], ["Hudud", 56], ["Jihad", 58], ["Buruan, sembelihan, kurban, makanan", 61], ["Perlombaan, sumpah & nadzar", 64], ["Peradilan & kesaksian", 65], ["Pembebasan budak", 69]] },
+  "fq-jaziri-1": { menu: "fiqih", urut: 3, judul: "Al-Fiqh 'ala al-Madzahib al-Arba'ah · Juz 1", peran: "Perbandingan 4 mazhab", warna: "#8A5A2E",
+    ket: "Ibadah: pendapat Hanafi, Maliki, Syafi'i, dan Hanbali di setiap masalah.", sumber: "Abdurrahman Al-Jaziri (w. 1941)",
+    bab: [["Thaharah", 21], ["Fardhu wudhu", 68], ["Pembatal wudhu", 91], ["Haid", 131], ["Tayammum", 152], ["Sholat", 173], ["Rukun sholat", 223], ["Sunnah sholat", 241], ["Witir & qunut", 317], ["Qashar", 437], ["Jamak", 448], ["Jenazah", 463], ["Puasa", 499], ["I'tikaf", 535], ["Zakat", 542], ["Zakat fitrah", 575], ["Haji & umrah", 579], ["Kurban", 654]] },
+  "fq-jaziri-2": { menu: "fiqih", urut: 4, judul: "Al-Fiqh 'ala al-Madzahib al-Arba'ah · Juz 2", peran: "Perbandingan 4 mazhab", warna: "#8A5A2E", ket: "Muamalah menurut empat mazhab.", sumber: "Abdurrahman Al-Jaziri (w. 1941)" },
+  "fq-jaziri-3": { menu: "fiqih", urut: 5, judul: "Al-Fiqh 'ala al-Madzahib al-Arba'ah · Juz 3", peran: "Perbandingan 4 mazhab", warna: "#8A5A2E", ket: "Muamalah menurut empat mazhab (lanjutan).", sumber: "Abdurrahman Al-Jaziri (w. 1941)" },
+  "fq-jaziri-4": { menu: "fiqih", urut: 6, judul: "Al-Fiqh 'ala al-Madzahib al-Arba'ah · Juz 4", peran: "Perbandingan 4 mazhab", warna: "#8A5A2E", ket: "Nikah dan keluarga menurut empat mazhab.", sumber: "Abdurrahman Al-Jaziri (w. 1941)" },
+  "fq-jaziri-5": { menu: "fiqih", urut: 7, judul: "Al-Fiqh 'ala al-Madzahib al-Arba'ah · Juz 5", peran: "Perbandingan 4 mazhab", warna: "#8A5A2E", ket: "Hukum pidana menurut empat mazhab.", sumber: "Abdurrahman Al-Jaziri (w. 1941)" },
+  "fq-bidayah": { menu: "fiqih", urut: 8, judul: "Bidayatul Mujtahid wa Nihayatul Muqtashid", peran: "Perbandingan & dalil", warna: "#3A5A9A",
+    ket: "Sebab perbedaan pendapat ulama dan dalil tiap pendapat.", sumber: "Ibnu Rusyd (w. 595 H) · cetakan Mesir 1920",
+    bab: [["Pembatal wudhu", 54], ["Haid", 69], ["Tayammum", 82], ["Sholat", 105], ["Rukun sholat", 135], ["Qunut", 144], ["Sunnah sholat", 145], ["Bacaan makmum", 165], ["Qashar", 176], ["Jamak", 180]] },
 };
 // v6.83 Tampilan dirapikan (keputusan pengguna 15 Des 2026: "rapihkan identitas selain kitab Jazariyah, nama atau alamat agar tidak
 // memenuhi pdf"): saat DIBACA di aplikasi, kop/kaki berisi nama, alamat, nomor lembaga penyusun dipotong (`potong` = bagian halaman
@@ -62,7 +78,7 @@ export function rapiHalaman(kunci, hal) {
   return potong || tutup.length ? { potong: potong || [0, 0, 1, 1], tutup } : null;
 }
 // nama singkat peran untuk label kecil
-export const PERAN_PENDEK = { "Penjelasan bergambar": "Penjelasan", "Slide & latihan lafal": "Latihan lafal", "Kartu huruf": "Kartu huruf",
+export const PERAN_PENDEK = { "Mazhab Syafi'i · dasar": "Syafi'i · dasar", "Mazhab Syafi'i · lengkap": "Syafi'i · lengkap", "Perbandingan 4 mazhab": "4 mazhab", "Perbandingan & dalil": "Dalil & sebab beda", "Penjelasan bergambar": "Penjelasan", "Slide & latihan lafal": "Latihan lafal", "Kartu huruf": "Kartu huruf",
   "Dalil (nazham)": "Dalil", "Langkah mengajar": "Cara mengajar", "Materi tiap jilid": "Materi jilid", "Buku Iqro'": "Buku Iqro'" };
 // v6.83 Buku Iqro' jilid 1–6 (pegangan santri) — BELUM ada berkasnya; cukup ditambahkan Admin lewat "Tambah PDF" dengan judul
 // "Iqro Jilid 1" … "Iqro Jilid 6" (dikenali `kunciIqro`), lalu otomatis tersambung ke materi tiap jilid di Penanaman Konsep.

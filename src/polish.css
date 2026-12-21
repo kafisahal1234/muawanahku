@@ -5265,3 +5265,130 @@ html[data-ukuran=sangat] .vd-aksi-ic{width:38px;height:38px}html[data-ukuran=san
 .vd-t small .ar-dot{display:inline-block;vertical-align:1px;margin-right:6px}.vd-t small .ar-baru{vertical-align:1px}
 .ar-aksi button{flex-direction:column;gap:4px;min-height:60px;font-size:12.5px;line-height:1.2}
 @media (min-width:700px){.vd-aksi{max-width:480px}}
+/* v8.33 Menu Fiqih — warna mazhab: Hanafi biru, Maliki kuning tanah, Syafi'i hijau pondok, Hanbali merah anggur; kitab = coklat kertas */
+.fq .tja-top{background:linear-gradient(135deg,#0C5A40,#0E6E55 60%,#127A62)}
+.fq .wrap{padding-top:10px}
+.tja-ib.on{background:#FFE29A;color:#0B5A40}
+.fq-cari{margin-bottom:10px}
+.fq-pengantar{margin:2px 2px 10px;font-size:13.5px;line-height:1.55;color:var(--mut)}
+.fq-pengantar p{margin:0 0 8px}
+.fq-pengantar b{color:var(--ink,#1C2B24)}
+.fq-legenda{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;font-weight:600;color:var(--mut)}
+.fq-legenda span{display:inline-flex;align-items:center;gap:5px}
+.fq-legenda i{width:9px;height:9px;border-radius:3px}
+.fq-chips{display:flex;gap:6px;overflow-x:auto;margin:4px -12px 2px;padding:2px 12px 4px;scrollbar-width:none}
+.fq-chips::-webkit-scrollbar{display:none}
+.fq-chips button{flex:none;border:1px solid var(--line,#DCE6E1);background:var(--card,#fff);color:var(--ink,#1C2B24);border-radius:999px;padding:7px 13px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.fq-chips button.on{background:#0E6E55;border-color:#0E6E55;color:#fff}
+.fq-baris{display:flex;align-items:center;gap:10px;width:100%;padding:12px 0;border:0;border-top:1px solid var(--line,#EDF2EF);background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.bt-kartu>.fq-baris:first-child{border-top:0}
+.fq-baris-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.fq-baris-t b{font-size:14.5px;line-height:1.35;font-weight:650}
+.fq-baris-t small{font-size:12px;color:var(--mut)}
+.fq-beda{display:inline-grid;grid-template-columns:repeat(2,7px);gap:2px;flex:none}
+.fq-beda i{width:7px;height:7px;border-radius:2px}
+.fq-kosong{background:var(--card,#fff);border-radius:16px;padding:16px;text-align:center;box-shadow:0 0 0 1px rgba(16,40,28,.07);margin:6px 0 10px}
+.fq-kosong p{margin:0 0 6px}
+.fq-btn2{border:0;background:#E2F4EA;color:#0B6B4A;border-radius:999px;padding:9px 16px;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;margin-top:4px}
+/* Belajar: daftar bab */
+.fq-bab-l{display:flex;flex-direction:column;gap:8px}
+.fq-bab{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border:0;border-radius:16px;background:var(--card,#fff);box-shadow:0 0 0 1px rgba(16,40,28,.07);font:inherit;color:inherit;text-align:left;cursor:pointer}
+.fq-bab:active{transform:scale(.985)}
+.fq-bab-no{flex:none;width:30px;height:30px;border-radius:10px;background:#EEF5F1;color:#0B6B4A;font-weight:800;font-size:13.5px;display:flex;align-items:center;justify-content:center}
+.fq-bab.dibuka .fq-bab-no{background:#0E6E55;color:#fff}
+.fq-bab-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.fq-bab-t b{font-size:15px}
+.fq-bab-t small{font-size:12.5px;color:var(--mut);line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.fq-bab-t em{font-style:normal;font-size:11.5px;font-weight:700;color:#8A6A2E;margin-top:2px}
+.fq-bab-ar{flex:none;font-family:"LPMQ","Amiri",serif;font-size:21px;color:#6B5224;line-height:1}
+.fq-bab-hero{background:linear-gradient(160deg,#FBF6EA,#F3EAD3);border:1px solid #E9DDBF;border-radius:18px;padding:16px;margin-bottom:4px;text-align:center}
+.fq-bab-hero span{display:block;font-family:"LPMQ","Amiri",serif;font-size:34px;color:#5A4218;line-height:1.5}
+.fq-bab-hero p{margin:6px 0 0;font-size:13.5px;line-height:1.55;color:#5D5440}
+/* pratinjau halaman kitab asli */
+.fq-intip-rak{display:flex;gap:10px;overflow-x:auto;margin:10px -2px 2px;padding:2px 2px 4px;scrollbar-width:none}
+.fq-intip-rak::-webkit-scrollbar{display:none}
+.fq-intip{flex:0 0 132px;display:flex;flex-direction:column;gap:6px;border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.fq-intip-hal{position:relative;display:flex;align-items:center;justify-content:center;height:150px;border-radius:10px;overflow:hidden;background:#F6EFDC;color:#8A6A2E;box-shadow:0 0 0 1px rgba(90,66,24,.16),0 4px 12px rgba(90,66,24,.12)}
+.fq-intip-hal img{width:100%;height:100%;object-fit:cover;object-position:50% 22%;filter:sepia(.12) contrast(1.05)}
+.fq-intip-hal::after{content:"";position:absolute;inset:auto 0 0 0;height:44%;background:linear-gradient(transparent,rgba(42,30,8,.55))}
+.fq-intip-hal i{position:absolute;left:8px;bottom:7px;z-index:1;font-style:normal;font-size:11.5px;font-weight:800;color:#fff;background:var(--w);border-radius:6px;padding:2px 7px}
+.fq-intip-t{display:flex;flex-direction:column;gap:1px;padding:0 2px}
+.fq-intip-t b{font-size:12.5px;line-height:1.3}
+.fq-intip-t small{font-size:11.5px;color:var(--mut);line-height:1.3}
+.fq-intip:active .fq-intip-hal{transform:scale(.97)}
+/* pokok bahasan bab */
+.fq-pokok{padding:4px 14px}
+.fq-pokok-r{display:flex;flex-direction:column;gap:7px;padding:11px 0;border-top:1px solid var(--line,#EDF2EF)}
+.fq-pokok-r:first-child{border-top:0}
+.fq-pokok-r b{font-size:14px}
+.fq-pokok-r span{display:flex;flex-wrap:wrap;gap:6px}
+.fq-pokok-r button{border:0;border-radius:8px;padding:5px 9px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;background:color-mix(in srgb,var(--w) 13%,transparent);color:var(--w)}
+.fq-nav2{display:flex;justify-content:space-between;gap:10px;margin:16px 0 6px}
+.fq-nav2 button{display:flex;align-items:center;gap:8px;border:0;background:var(--card,#fff);box-shadow:0 0 0 1px rgba(16,40,28,.08);border-radius:14px;padding:10px 12px;font:inherit;font-size:13.5px;font-weight:700;color:inherit;cursor:pointer;max-width:48%;text-align:left}
+.fq-nav2 button.kanan{text-align:right;margin-left:auto}
+.fq-nav2 small{display:block;font-size:11px;font-weight:600;color:var(--mut)}
+/* masalah */
+.fq-tanya{font-size:21px;line-height:1.35;margin:4px 2px 8px;font-weight:750;letter-spacing:-.01em}
+.fq-ket-beda{display:flex;align-items:center;gap:8px;margin:0 2px 12px;font-size:12.5px;font-weight:600;color:var(--mut)}
+.fq-ket-beda.sama{color:#0B6B4A}
+.fq-jawab{position:relative;background:var(--card,#fff);border-radius:18px;padding:14px 14px 12px;box-shadow:0 0 0 1px rgba(16,40,28,.07),0 6px 18px rgba(16,40,28,.05);margin-bottom:12px;border-top:4px solid var(--w)}
+.fq-jawab header,.fq-banding header,.fq-indo header{display:flex;align-items:baseline;gap:8px;margin-bottom:8px}
+.fq-jawab header i{width:10px;height:10px;border-radius:3px;background:var(--w);align-self:center}
+.fq-jawab header b,.fq-banding header b,.fq-indo header b{font-size:15px}
+.fq-jawab header small,.fq-banding header small{font-size:12px;color:var(--mut);font-weight:600}
+.fq-jawab p{margin:0 0 8px;font-size:15px;line-height:1.62}
+.fq-dalil{font-size:13.5px!important;color:#4E5C55;background:#F4F8F6;border-radius:10px;padding:8px 10px}
+.fq-banding{background:var(--card,#fff);border-radius:18px;padding:14px;box-shadow:0 0 0 1px rgba(16,40,28,.07);margin-bottom:12px}
+.fq-mz{display:grid;grid-template-columns:74px 1fr;gap:10px;padding:9px 0;border-top:1px solid var(--line,#EDF2EF)}
+.fq-mz:first-of-type{border-top:0}
+.fq-mz-n{align-self:start;font-size:12px;font-weight:800;color:var(--w);background:color-mix(in srgb,var(--w) 12%,transparent);border-radius:8px;padding:4px 0;text-align:center}
+.fq-mz p{margin:0;font-size:14px;line-height:1.55}
+.fq-mz.utama p{font-weight:600}
+.fq-indo{background:var(--card,#fff);border-radius:18px;padding:14px 14px 6px;box-shadow:0 0 0 1px rgba(16,40,28,.07);margin-bottom:12px}
+.fq-indo-r{display:flex;gap:10px;align-items:flex-start;width:100%;border:0;border-top:1px solid var(--line,#EDF2EF);background:none;padding:10px 0;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.fq-indo-r:first-of-type{border-top:0}
+.fq-org{flex:none;min-width:84px;font-size:11.5px;font-weight:800;color:#0B6B4A;background:#E8F4EE;border-radius:8px;padding:5px 7px;text-align:center;line-height:1.25}
+.fq-indo-r small{font-size:13.5px!important;line-height:1.5!important;color:var(--ink,#1C2B24)!important}
+.fq-indo-r em{font-style:normal;font-size:12px;font-weight:700;color:#0E6E55;display:inline-flex;align-items:center;gap:4px;margin-top:3px}
+.fq-video{margin-top:0}
+.fq .fq-video .vd-k{flex:0 0 66%;max-width:260px}
+.fq-ar{display:flex;flex-direction:column;gap:8px}
+/* kitab & saya */
+.fq-peran{padding:4px 14px}
+.fq-peran-r{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-top:1px solid var(--line,#EDF2EF)}
+.fq-peran-r:first-child{border-top:0}
+.fq-peran-r>i{flex:none;width:6px;align-self:stretch;border-radius:3px}
+.fq-peran-r .bt-tx small{display:block;-webkit-line-clamp:unset}
+.fq-saya-ring{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:4px}
+.fq-saya-ring div{background:var(--card,#fff);border-radius:16px;padding:12px 8px;text-align:center;box-shadow:0 0 0 1px rgba(16,40,28,.07)}
+.fq-saya-ring b{display:block;font-size:22px;color:#0B6B4A}
+.fq-saya-ring small{font-size:11.5px;color:var(--mut)}
+/* dari video/artikel ke Fiqih */
+.fq-dari{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.fq-dari button{display:flex;align-items:center;gap:10px;width:100%;border:0;border-radius:14px;padding:11px 12px;background:#FBF6EA;box-shadow:0 0 0 1px #EADFC2;font:inherit;color:#3E3010;text-align:left;cursor:pointer}
+.fq-dari-ic{flex:none;width:34px;height:34px;border-radius:10px;background:#8A6A2E;color:#fff;display:flex;align-items:center;justify-content:center}
+.fq-dari small{font-size:11.5px!important;color:#8A6A2E!important;font-weight:700}
+.fq-dari b{font-size:14px;line-height:1.35}
+@media (min-width:1024px){.fq-intip{flex-basis:150px}.fq-intip-hal{height:176px}.fq-bab-l{display:grid;grid-template-columns:1fr 1fr}}
+html[data-tema=gelap] .fq-chips button{background:#1B2420;border-color:#2B3833;color:#E4EDE8}
+html[data-tema=gelap] .fq-chips button.on{background:#1F7A5E;border-color:#1F7A5E}
+html[data-tema=gelap] .fq-bab,html[data-tema=gelap] .fq-jawab,html[data-tema=gelap] .fq-banding,html[data-tema=gelap] .fq-indo,html[data-tema=gelap] .fq-kosong,html[data-tema=gelap] .fq-saya-ring div,html[data-tema=gelap] .fq-nav2 button{background:#1B2420;box-shadow:0 0 0 1px #2B3833}
+html[data-tema=gelap] .fq-bab-no{background:#22342C;color:#8FE0B5}
+html[data-tema=gelap] .fq-bab.dibuka .fq-bab-no{background:#1F7A5E;color:#fff}
+html[data-tema=gelap] .fq-bab-ar{color:#E3C98F}
+html[data-tema=gelap] .fq-bab-t em{color:#E3C98F}
+html[data-tema=gelap] .fq-bab-hero{background:linear-gradient(160deg,#2A2416,#221D12);border-color:#3D3420}
+html[data-tema=gelap] .fq-bab-hero span{color:#F0D9A4}
+html[data-tema=gelap] .fq-bab-hero p{color:#CFC3A6}
+html[data-tema=gelap] .fq-dalil{background:#22302A;color:#C6D4CD}
+html[data-tema=gelap] .fq-org{background:#1F3A2C;color:#8FE0B5}
+html[data-tema=gelap] .fq-indo-r em{color:#8FE0B5}
+html[data-tema=gelap] .fq-ket-beda.sama{color:#8FE0B5}
+html[data-tema=gelap] .fq-mz-n{background:color-mix(in srgb,var(--w) 26%,transparent);color:color-mix(in srgb,var(--w) 55%,#fff)}
+html[data-tema=gelap] .fq-pokok-r button{background:color-mix(in srgb,var(--w) 24%,transparent);color:color-mix(in srgb,var(--w) 50%,#fff)}
+html[data-tema=gelap] .fq-saya-ring b{color:#8FE0B5}
+html[data-tema=gelap] .fq-btn2{background:#1F3A2C;color:#8FE0B5}
+html[data-tema=gelap] .fq-dari button{background:#2A2416;box-shadow:0 0 0 1px #3D3420;color:#F0E3C4}
+html[data-tema=gelap] .fq-dari small{color:#E3C98F!important}
+html[data-tema=gelap] .fq-intip-hal{background:#2A2416;box-shadow:0 0 0 1px #3D3420}
+html[data-tema=gelap] .fq-pengantar b{color:#E4EDE8}
