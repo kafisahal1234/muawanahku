@@ -8,6 +8,9 @@
 // Rujukan = [kunci kitab, halaman awal, halaman akhir?, label?]. Kalimat "Praktik di Indonesia" hanya yang ada sumbernya (tautan).
 // Semua ringkasan perlu dicek ustadz fiqih pondok sebelum dijadikan pegangan.
 
+import { TAMBAH, BARU, POKOK_BARU, ISTILAH, SINONIM } from "./fiqih_isi.js";
+export { ISTILAH, SINONIM };
+
 export const MAZHAB = [["hanafi", "Hanafi", "#2E6DA4"], ["maliki", "Maliki", "#B5762A"], ["syafii", "Syafi'i", "#0F7A4A"], ["hanbali", "Hanbali", "#8A3F5E"]];
 
 export const KITAB_FQ = {
@@ -49,7 +52,7 @@ export const BAB_FQ = [
   { id: "haji", judul: "Haji & Umrah", ar: "الحَجّ", ket: "Syarat, rukun, wajib haji, larangan ihram, dan dam.",
     syafii: [["fq-fathulqarib", 27, 29, "Kitab Haji · hal. 27–29"]], banding: [["fq-jaziri-1", 579, null, "Juz 1 · Kitab Haji"]] },
   { id: "muamalah", judul: "Muamalah", ar: "البُيُوع", ket: "Jual beli, riba, gadai, utang piutang, sewa, wakaf, dan akad lainnya.",
-    syafii: [["fq-fathulqarib", 30, 40, "Kitab Jual Beli · hal. 30–40"]], banding: [["fq-jaziri-2", 1, null, "Juz 2"]] },
+    syafii: [["fq-fathulqarib", 30, 40, "Kitab Jual Beli · hal. 30–40"]], banding: [["fq-jaziri-2", 144, null, "Juz 2 · Kitab Jual Beli"]] },
   { id: "waris", judul: "Waris & Wasiat", ar: "الفَرَائِض", ket: "Ahli waris, bagian masing-masing, dan wasiat.",
     syafii: [["fq-fathulqarib", 41, 42, "Kitab Faraidh · hal. 41–42"]] },
   { id: "nikah", judul: "Nikah", ar: "النِّكَاح", ket: "Rukun nikah, wali, mahar, nafkah, talak, iddah, dan hadhanah.",
@@ -187,6 +190,10 @@ export const MASALAH = [
     cari: "fitrah" },
 ];
 
+// v8.36: isi lengkap (jawaban singkat, vonis 4 mazhab, rincian, contoh, kutipan kitab, istilah) + masalah baru (muamalah dll.)
+for (const m of MASALAH) Object.assign(m, TAMBAH[m.id] || {});
+MASALAH.push(...BARU);
+for (const b of BAB_FQ) if (POKOK_BARU[b.id]) b.pokok = [...(b.pokok || []), ...POKOK_BARU[b.id]];
 export const babFq = id => BAB_FQ.find(b => b.id === id) || null;
 export const masalahFq = id => MASALAH.find(m => m.id === id) || null;
 // dipakai Video Islami & Artikel Islami: judul mana yang membahas masalah apa
