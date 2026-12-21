@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v8.38", tgl: "21 Desember 2026", penting: false,
+    staf: ["Beranda lebih ringkas: kartu Kajian Islami kini langsung menampilkan baris Video dan baris Artikel (geser ke samping), tanpa perlu klik tab. Kartu Hari ini cukup Ayat & Doa."],
+    wali: ["Beranda lebih ringkas: video dan artikel kajian langsung terlihat, tinggal digeser ke samping."] },
   { v: "v8.37", tgl: "21 Desember 2026", penting: true,
     staf: ["Tajwid lebih rinci: tiap bagian kini punya gambar penampang mulut dengan titik tempat keluarnya huruf (huruf hijaiyah), gambar bibir tampak depan, serta keterangan 'yang bekerja — bertemu dengan — caranya'.",
       "Praktik langsung: di setiap contoh ayat ada tombol Praktik — dengar qari, rekam suara sendiri, lalu bandingkan (rekaman hanya di HP).",
