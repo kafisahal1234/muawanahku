@@ -3,6 +3,7 @@
 // (tools/artikel/ambil.mjs → mk_artikel/daftar). Isi artikel TIDAK disalin — dibaca di situs aslinya lewat jendela baca
 // (aplikasi terpasang: lapisan di atas aplikasi dengan tombol tutup). Sampul dibuat aplikasi sendiri (pola geometri Islam
 // per kategori), bukan foto media. Semua akun & tamu bisa melihat, tanpa notifikasi.
+import { FiqihDariJudul } from "./fiqih_kait.js";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { html, nav, useApp, useSinyal, Icon, SubHeader, Card, Btn, SearchBox, Kerangka, Sheet, Field, Confirm } from "./ui.js";
 import { segarkanTampilan, toast } from "./store.js";
@@ -436,6 +437,7 @@ export function ArtikelBaca({ i }) {
         <button type="button" onClick=${() => bagikan(a)}><${Icon} n="share" s=${18} />Bagikan</button>
         <button type="button" disabled=${sibukG} onClick=${async () => { setSibukG(true); try { await bagikanGambar(a); } catch (e) { toast((e && e.message) || "Gambar gagal dibuat.", "err"); } setSibukG(false); }}><${Icon} n="image" s=${18} />${sibukG ? "Menyiapkan…" : "Kirim gambar"}</button>
       </div>
+      <${FiqihDariJudul} judul=${a.j} />
       ${a.m && bolehTambahArtikel() ? html`<button type="button" class="ar-hapus" onClick=${() => setHapus(true)}><${Icon} n="trash" s=${16} />Hapus dari daftar artikel</button>
         <${Confirm} open=${hapus} title="Hapus artikel ini dari daftar?" text="Hanya tautannya yang dihapus dari aplikasi." yes="Hapus" danger onYes=${async () => { setHapus(false); try { await hapusManual(a.i); toast("Artikel dihapus"); nav.back(); } catch (e) { toast("Gagal menghapus"); } }} onNo=${() => setHapus(false)} />` : null}
       ${tk.length ? html`<${Card} title="Artikel terkait" cls="ar-card"><div class="ar-list">${tk.map(x => html`<${ArtikelItem} a=${x} key=${x.i} />`)}</div></${Card}>` : null}

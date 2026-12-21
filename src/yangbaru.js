@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v8.33", tgl: "21 Desember 2026", penting: true,
+    staf: ["Menu baru Fiqih: jawaban masalah menurut mazhab Syafi'i, perbandingan 4 mazhab, dan praktik di Indonesia (NU, Muhammadiyah).", "Setiap rujukan membuka halaman kitab aslinya: Fathul Qarib, Kasyifatus Saja, Al-Fiqh 'ala al-Madzahib al-Arba'ah, dan Bidayatul Mujtahid.", "Video & artikel yang membahas masalah yang sama tersambung ke menu Fiqih."],
+    wali: ["Menu baru Fiqih: jawaban masalah ibadah sehari-hari menurut mazhab Syafi'i, dibandingkan dengan 4 mazhab, lengkap dengan halaman kitab aslinya."] },
   { v: "v8.32", tgl: "21 Desember 2026", penting: true,
     staf: ["Video & Artikel Islami digabung dalam satu kartu \"Kajian Islami\" di Beranda (tab Video · Artikel).", "Video: bisa dicari, lanjut dari menit terakhir, ada Riwayat & tanda \"Sudah ditonton\", kajian berseri dikelompokkan.", "Putar otomatis video berikutnya hanya saat Wi-Fi agar hemat kuota.", "Artikel: tanda \"Sudah dibaca\", rekomendasi \"Untuk Anda\", dan tombol Kirim gambar untuk grup WhatsApp."],
     wali: ["Video & Artikel Islami kini dalam satu kartu \"Kajian Islami\" di Beranda.", "Video bisa dicari dan dilanjutkan dari menit terakhir ditonton.", "Artikel bisa dikirim sebagai gambar ke WhatsApp."] },
