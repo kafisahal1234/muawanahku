@@ -46,6 +46,10 @@ function halamanDari(m, d) {
       n: f.n, bab: b.j, babAr: b.ar, judul: f.j, judulAr: f.n === 0 ? "مُقَدِّمَةٌ" : "فَصْلٌ",
       blok: [{ ar: f.ar, tr: f.tr }], jelas: { k: m.k, n: f.n }, asli: d.kitab ? [d.kitab, f.ks, null, f.j] : null, cari: f.cari })));
   }
+  if (m.src === "paket" && m.k === "abisyuja") {
+    return d.bagian.flatMap(b => b.fasal.map(n => d.fasal.find(f => f.n === n)).filter(Boolean).map(f => ({
+      n: f.n, bab: b.j, babAr: b.ar, judul: f.j, judulAr: f.n === 0 ? "مُقَدِّمَةٌ" : f.kp ? b.ar : "فَصْلٌ", blok: [{ ar: f.ar, tr: f.tr }] })));
+  }
   if (m.src === "paket" && m.k === "jazariyah") {
     return d.bagian.flatMap(b => b.fasal.map(n => d.fasal.find(f => f.n === n)).filter(f => f && f.bait).map(f => ({
       n: f.n, bab: b.j, babAr: b.ar, judul: f.j, judulAr: f.bab,
