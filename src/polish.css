@@ -6132,3 +6132,19 @@ html[data-tema=gelap] .mk-baca:not(.mk-malam) .mk-pp .mk-tr{border-color:#3C5277
 .kb-pp-tr{margin:0;padding:2px 0 2px 12px;border-left:3px solid #BFD0EE;font-size:15px;line-height:1.7;color:#27303D;text-align:justify;hyphens:auto}
 html[data-tema=gelap] .kb-pp{border-color:rgba(255,255,255,.08)}
 html[data-tema=gelap] .kb-pp-tr{border-color:#3C5277;color:#D5D8DF}
+/* v8.51 Lanjutkan membaca: satu baris geser, ringkas (dulu sampul ikut melebar & memanjang) */
+.mk-lanjut.mk-lanjut2{flex-direction:row;overflow-x:auto;scroll-snap-type:x mandatory;gap:8px;margin:0 -16px 14px;padding:2px 16px 4px;scrollbar-width:none}
+.mk-lanjut.mk-lanjut2::-webkit-scrollbar{display:none}
+.mk-lanjut2>button{flex:0 0 auto;width:min(76vw,270px);scroll-snap-align:start;padding:8px 10px 8px 8px;gap:10px}
+.mk-lanjut2>button:only-child{width:100%}
+.mk-lanjut2>button>.mk-sampul{flex:none!important;width:34px!important;padding:0;border-radius:3px 6px 6px 3px;display:block}
+.mk-lanjut2>button>.mk-sampul *{display:none}
+.mk-lanjut2 b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mk-lanjut.mk-lanjut2{margin:0 -12px 12px;padding:2px 12px 4px;scroll-padding-left:12px}
+.mk-tanam .mk-lanjut.mk-lanjut2{margin:0 -16px 12px;padding:2px 16px 4px;scroll-padding-left:16px}
+/* kepala Maktabah lebih ringkas: tanpa paragraf keterangan */
+.mk-hero{padding:14px 14px 12px}
+.mk-hero>p:not(.mk-hero-ar){display:none}
+.mk-hero-ar{font-size:21px}
+.mk-hero h1{font-size:17px;margin:0 0 10px}
+html[data-tema=gelap] .mk-cari input{background:transparent!important;color:#1A1A1A!important}
