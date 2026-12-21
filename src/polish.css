@@ -5694,3 +5694,20 @@ html[data-tema=gelap] .kb-arti header,html[data-tema=gelap] .kb-rinci header,htm
 html[data-tema=gelap] .kb-rinci li{border-color:#22302A}
 html[data-tema=gelap] .kb-ingat{background:#2A2414;box-shadow:0 0 0 1px #45391C}html[data-tema=gelap] .kb-ingat header{color:#E2C27A}
 html[data-tema=gelap] .kb-maju{background:#22302A}
+/* v8.43 Muqaddimah Al-Jazariyah bait demi bait */
+.kb-bab-ar{margin:-6px 0 12px;font-family:"LPMQ","Amiri",serif;font-size:21px;line-height:1.9;color:#8A5A1E;text-align:right}
+.kb-bt{background:var(--card,#fff);border-radius:18px;padding:11px 14px 12px;margin:0 0 10px;box-shadow:0 0 0 1px rgba(16,40,28,.08);scroll-margin-top:90px;transition:box-shadow .3s}
+.kb-bt header{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:800;color:#8A6416;margin:0 0 4px}
+.kb-bt-no{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 5px;border-radius:9px;background:#FBF1DA;color:#7A5410;font-size:13px;font-weight:800}
+.kb-bt .kb-bait{background:#FBF6E9;border-radius:12px;padding:4px 12px;margin:0 0 9px;box-shadow:0 0 0 1px #EEDFB9}
+.kb-bt-arti{margin:0 0 6px;font-size:15px;line-height:1.6}.kb-bt-arti b{color:#0E6E55}
+.kb-bt-j{margin:0;font-size:14.5px;line-height:1.65;color:var(--ink2,#36443D);border-left:3px solid #2F8F68;padding-left:10px}
+.kb-bt.kb-sorot{box-shadow:0 0 0 3px #F2C14E,0 8px 24px rgba(242,193,78,.35)}
+.kb-tj{margin-top:4px}
+html[data-tema=gelap] .kb-bab-ar{color:#E6C27A}
+html[data-tema=gelap] .kb-bt{background:#16231D;box-shadow:0 0 0 1px #24352C}
+html[data-tema=gelap] .kb-bt .kb-bait{background:#2A2414;box-shadow:0 0 0 1px #45391C}
+html[data-tema=gelap] .kb-bt-no{background:#3A2F17;color:#F2D28A}
+html[data-tema=gelap] .kb-bt header{color:#E6C27A}
+html[data-tema=gelap] .kb-bt-arti b{color:#8FE0B5}
+html[data-tema=gelap] .kb-bt-j{color:#C9D6CF;border-color:#3DAF80}

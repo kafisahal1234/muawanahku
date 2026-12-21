@@ -9,6 +9,11 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v8.43", tgl: "21 Des 2026", penting: true,
+    staf: ["Tajwid: kitab Muqaddimah Al-Jazariyah kini bisa dibaca bait demi bait dari pembukaan sampai penutup (109 bait), lengkap dengan arti dan penjelasan.",
+      "Tombol Dalil di pelajaran Tajwid langsung membuka bait yang dimaksud.",
+      "Pencarian Tajwid lebih luas: bisa memakai kata sehari-hari dan ejaan berbeda (mis. dengung, nun mati, idgam, qolqolah, makhroj)."],
+    wali: ["Menu Tajwid: kitab Muqaddimah Al-Jazariyah bisa dibaca bait demi bait dengan arti dan penjelasan.", "Pencarian Tajwid bisa memakai kata sehari-hari, mis. \"dengung\" atau \"nun mati\"."] },
   { v: "v8.42", tgl: "21 Desember 2026", penting: true,
     staf: ["Kitab Safinatun Najah di menu Fiqih kini LENGKAP 67 fasal: Pembukaan, Dasar Agama, Bersuci, Sholat (rukun, syarat, tasydid Al-Fatihah, sujud sahwi, berjamaah, jamak-qashar, Jum'at), Jenazah, Zakat, dan Puasa — masing-masing dengan teks kitab, terjemahan, dan penjelasan satu per satu."],
     wali: ["Kitab Safinatun Najah di menu Fiqih kini lengkap dari awal sampai akhir, dengan terjemahan dan penjelasan yang mudah dipahami."] },
