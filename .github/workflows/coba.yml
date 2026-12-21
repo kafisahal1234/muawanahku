@@ -6,10 +6,9 @@ jobs:
     steps:
       - run: |
           set +e +o pipefail
-          for h in ustadzhardidamri AyoTahsin AhsanTV ahsantvofficial NgajiLagiIndonesia ngajilagi aymanswed AymanSwed SheikhAymanSwaid aymansuwaid dedenmakhyaruddin DedenMakhyaruddinOfficial ustadzdeden AisarTV aisarid MarkazQuran markazalquran tahsinonline IHBSTV ihbstv ulinnuhamuhtadi MuzammilHasballah muzammilhasballah TilawatiPusat UmmiFoundation wafaindonesia rbsqtv belajartajwid TahsinTilawah ustadzabdulaziz abdulazizabdurrauf ustadzmaulana quranreview HafalQuranSebulan; do
-            p=$(curl -sL -m 20 -A "Mozilla/5.0" -H "Accept-Language: id" "https://www.youtube.com/@$h")
-            id=$(echo "$p" | grep -o '"externalId":"UC[^"]*"' | head -1 | cut -d'"' -f4)
-            t=$(echo "$p" | grep -o '<meta property="og:title" content="[^"]*"' | head -1 | cut -d'"' -f4)
-            n=""; [ -n "$id" ] && n=$(curl -s -m 20 "https://www.youtube.com/feeds/videos.xml?channel_id=$id" | grep -o '<title>[^<]*</title>' | sed -n '2,6p' | sed 's/<[^>]*>//g' | tr '\n' '|')
-            echo "CH @$h :: $id :: $t :: $n"
+          for id in UC-XHranhWyDTUP4ouTfg0jg UCRgFLWLuUw1acWlGaBnsThw UCucEgGqEX8vZv_9_cJm3qAA UCpXhjEP4ZYCHU5tc40Y0nwg UCQGbYVRwUSbyaCSqkt-sSQg UCVVNVgcJ9zE3V6Frw35PkVg UCLiXpSf3kRxRHx5wHAW_OJA UCSlLb_sn7TluT4TXwmnHtHA UCf-sqLlNz3g7xRGy864vctw UCYPjxXKT4S97dCcumqjsUkA UCoDiLaFkcQ3Xh0sZRek1HHQ UCU2YtBtDRXEeOYra3i9wxLQ UC-OIy_WzhOfgJaUiIqiKi_Q UC_mxA8eiIPHX1ItTuPuOqBA; do
+            sleep 2
+            x=$(curl -s -m 25 -A "Mozilla/5.0" "https://www.youtube.com/feeds/videos.xml?channel_id=$id")
+            n=$(echo "$x" | grep -o '<title>[^<]*</title>' | sed 's/<[^>]*>//g' | head -9 | tr '\n' '|')
+            echo "CH $id :: ${#x} :: $n"
           done
