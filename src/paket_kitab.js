@@ -3,4 +3,5 @@ import { SAFINAH } from "./kitab_safinah.js";
 import { JAZARIYAH } from "./kitab_jazariyah.js";
 import { ABISYUJA } from "./kitab_abisyuja.js"; // v8.48
 import { TALIM } from "./kitab_talim.js"; // v8.49
-window.__P_kitab = { safinah: SAFINAH, jazariyah: JAZARIYAH, abisyuja: ABISYUJA, talim: TALIM };
+import { JALALAIN } from "./kitab_jalalain.js"; // v8.54
+window.__P_kitab = { safinah: SAFINAH, jazariyah: JAZARIYAH, abisyuja: ABISYUJA, talim: TALIM, jalalain: JALALAIN };
