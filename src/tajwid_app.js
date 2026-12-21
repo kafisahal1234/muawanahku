@@ -17,7 +17,16 @@ import { kelompokAyat, putarContoh } from "./quran.js";
 import { SURAH } from "./quran_meta.js";
 import { daftarVideo, KartuV } from "./video.js";
 import { PosisiMulut, gambarMateri, LatihRekam } from "./tajwid_gambar.js";
+import { cariMateri, kataCari } from "./tajwid_cari.js";
+import { KartuKitab, cariKitab, BarisFasal, muatKitab, unitBait, pasangPembukaTajwid } from "./kitab_baca.js";
 import { LS, acak, getar, Kepala, useArab, AyatSorot, isiKata, catatHarian, harian, TARGET, targetTercapai, Pemburu, Sortir, Harakat, namaAyat } from "./tajwid_game.js";
+
+// v8.43 dalil Jazariyah dibuka di e-book (bait demi bait) — cadangan: halaman PDF
+pasangPembukaTajwid(id => nav.go("tajwidBab", { id }));
+const noBait = t => { const m = /(\d+)/.exec(t || ""); return m ? +m[1] : null; };
+function bukaDalil(bait, hal) { const no = noBait(bait), n = no != null ? unitBait("jazariyah", no) : null;
+  if (n != null) return nav.go("kitabFasal", { k: "jazariyah", n, b: no });
+  muatKitab().then(() => { const n2 = no != null ? unitBait("jazariyah", no) : null; n2 != null ? nav.go("kitabFasal", { k: "jazariyah", n: n2, b: no }) : hal ? bukaRujukan(["jazariyah", hal]) : null; }); }
 
 // ---------- kemajuan jalur belajar ----------
 const materiDibaca = () => LS.baca("mq:tj-materi", {});
@@ -58,7 +67,7 @@ export function TajwidApp() {
   const [tab, setTab0] = useState(() => { const v = LS.baca("mq:tja-tab", "beranda"); return TAB_LAMA[v] || (TABS.some(t => t[0] === v) ? v : "beranda"); });
   const [sambut, setSambut] = useState(() => !LS.baca("mq:tj-sambut", false));
   const setTab = t => { setTab0(t); LS.tulis("mq:tja-tab", t); try { window.scrollTo(0, 0); } catch (e) { } };
-  useEffect(() => () => diamkan(), []);
+  useEffect(() => { muatKitab(); return () => diamkan(); }, []);
   const x = infoXP(), j = TABS.find(t => t[0] === tab);
   return html`<div class="tja">
     <${Kepala} judul=${tab === "beranda" ? "Tajwid" : j[1]} sub=${`${namaLevel(x.level)} · level ${x.level}${x.runtun > 1 ? ` · 🔥 ${x.runtun} hari` : ""}`} onPoin=${() => setTab("saya")} />
@@ -93,15 +102,17 @@ function TargetHarian() {
 }
 function TabBeranda({ tamu, keTab }) {
   const [q, setQ] = useState(""), n = normal(q), x = infoXP();
-  const materi = n ? BAB.flatMap(b => b.materi.map((m, i) => ({ b, m, i }))).filter(z => normal(z.m.judul + " " + z.m.inti + " " + z.b.judul).includes(n) || (z.m.ar && z.m.ar.includes(q.trim()))).slice(0, 20) : null;
+  const materi = n ? cariMateri(q) : null, vs = n ? kataCari(q) : null, bait = n ? cariKitab("jazariyah", vs).slice(0, 6) : [];
   return html`<div class="wrap tjbr">
     <div class="tjbr-sapa"><b>${SAPA()}</b><small>${x.xp ? `${x.xp} poin terkumpul. Lanjutkan sedikit demi sedikit.` : "Mulai dari Bab 1, atau cari materi yang ingin dipelajari."}</small></div>
     <label class="bt-cari"><${Icon} n="search" s=${18} /><input type="search" value=${q} onInput=${e => setQ(e.target.value)} placeholder="Cari materi: ikhfa', qalqalah, mad …" />
       ${q ? html`<button type="button" aria-label="Hapus pencarian" onClick=${() => setQ("")}><${Icon} n="x" s=${16} /></button>` : null}</label>
-    ${materi ? html`${materi.length ? html`<div class="bt-kartu">${materi.map(z => html`<button type="button" class="bt-baris" onClick=${() => nav.go("tajwidMateri", { bab: z.b.id, i: z.i })}>
-        <span class="bt-no kecil" style=${`--w:${z.b.warna}`}>${BAB.indexOf(z.b) + 1}</span><span class="bt-tx"><b>${z.m.judul}</b><small>${z.b.judul}</small></span><${Icon} n="right" s=${17} c="#9AB0A5" /></button>`)}</div>`
-      : html`<p class="bt-pet">Tidak ditemukan. Coba kata lain, mis. "idgham" atau "ra".</p>`}` : html`
+    ${materi ? html`${materi.length + bait.length ? html`${materi.length ? html`<p class="bt-label">Pelajaran</p>` : null}<div class="bt-kartu">${materi.map(z => html`<button type="button" class="bt-baris" onClick=${() => nav.go("tajwidMateri", { bab: z.b.id, i: z.i })}>
+        <span class="bt-no kecil" style=${`--w:${z.b.warna}`}>${BAB.indexOf(z.b) + 1}</span><span class="bt-tx"><b>${z.m.judul}</b><small>${z.b.judul}</small></span><${Icon} n="right" s=${17} c="#9AB0A5" /></button>`)}</div>
+      ${bait.length ? html`<p class="bt-label">Di kitab Muqaddimah Al-Jazariyah</p><div class="bt-kartu">${bait.map(o => html`<${BarisFasal} k="jazariyah" o=${o} vs=${vs} />`)}</div>` : null}`
+      : html`<p class="bt-pet">Tidak ditemukan. Coba kata lain, mis. "idgham", "dengung", atau "huruf tebal".</p>`}` : html`
     <${KartuLanjut} />
+    <${KartuKitab} k="jazariyah" />
     <${TargetHarian} />
     <p class="bt-label">Latihan</p>
     <div class="tjbr-main">${PERMAINAN.slice(0, 3).map(p => html`<button type="button" style=${`--w:${p.warna}`} onClick=${p.buka}><span dir="rtl">${p.ic}</span><b>${p.judul}</b><small>${p.tingkat}</small></button>`)}</div>
@@ -130,6 +141,8 @@ function TabJalur() {
   const lanjut = babBerikut();
   return html`<div class="wrap tjdi">
     <p class="tjj-pet">Susunan bab mengikuti kitab Muqaddimah Al-Jazariyah karya Imam Ibnul Jazari. Baca berurutan dari Bab 1, atau buka bab mana saja.</p>
+    <${KartuKitab} k="jazariyah" />
+    <p class="bt-label">Pelajaran tajwid (15 bab)</p>
     ${BAB.map((b, i) => { const st = statusBab(b), kini = lanjut && lanjut.b && lanjut.b.id === b.id;
       return html`<div key=${b.id} class=${"tjdi-bab" + (st.selesai ? " selesai" : "") + (kini ? " kini" : "")} style=${`--w:${b.warna}`}>
         <button type="button" class="tjdi-h" onClick=${() => nav.go("tajwidBab", { id: b.id })}>
@@ -185,7 +198,7 @@ function Subbab({ b, m, i, no, tamu }) {
     ${r.awas ? html`<div class="tjbk-box awas"><p class="tjbk-bl">Perhatikan — kesalahan yang sering terjadi</p><ul>${r.awas.map(p => html`<li>${p}</li>`)}</ul></div>` : null}
     ${m.lihat === "quranTajwid" ? html`<button type="button" class="tjb-dalil" onClick=${() => nav.go("quranTajwid")}><${Icon} n="quran" s=${20} /><span class="bt-tx"><b>Lihat tanda waqaf di mushaf</b><small>Panduan tajwid Al-Qur'an · tab Waqaf</small></span><${Icon} n="right" s=${16} /></button>` : null}
     <div class="tjbk-kaki">
-      ${m.bait && b.hal ? html`<button type="button" onClick=${() => bukaRujukan(["jazariyah", b.hal])}><${Icon} n="book" s=${15} />Dalil: ${m.bait}</button>` : null}
+      ${m.bait && noBait(m.bait) ? html`<button type="button" onClick=${() => bukaDalil(m.bait, b.hal)}><${Icon} n="book" s=${15} />Dalil: ${m.bait}</button>` : null}
       ${tm && !tamu ? html`<button type="button" onClick=${() => nav.go("bukuTopik", { id: tm.id })}><${Icon} n="bookopen" s=${15} />Baca di buku</button>` : null}
       ${bank.length ? html`<button type="button" class=${coba ? "on" : ""} onClick=${() => setCoba(!coba)}><${Icon} n="target" s=${15} />Latihan singkat</button>` : null}</div>
     ${coba ? html`<${CobaTemukan} bank=${bank} judul=${m.judul} />` : null}
@@ -243,7 +256,7 @@ export function TajwidBab({ id, fokus }) {
       <header class="tjbk-sampul" style=${`--w:${b.warna}`}><small>Bab ${no}</small><b>${b.judul}</b><span dir="rtl">${b.ar}</span></header>
       <div class="tjbk-box pend"><p class="tjbk-bl">Pendahuluan</p><p>${b.ket}</p>
         <p>Setelah mempelajari bab ini, kamu dapat memahami dan mempraktikkan: ${b.materi.map(m => m.judul).join(", ")}.</p>
-        ${b.hal ? html`<p class="tjbk-dalil">Pembahasan ini ada dalam Muqaddimah Al-Jazariyah, ${b.bait}. <button type="button" onClick=${() => bukaRujukan(["jazariyah", b.hal])}>Buka kitabnya</button></p>` : null}</div>
+        ${b.hal ? html`<p class="tjbk-dalil">Pembahasan ini ada dalam Muqaddimah Al-Jazariyah, ${b.bait}. <button type="button" onClick=${() => bukaDalil(b.bait, b.hal)}>Baca baitnya</button></p>` : null}</div>
       <nav class="tjbk-isi"><p class="tjbk-bl">Isi bab</p>${b.materi.map((m, i) => html`<button type="button" onClick=${() => { const el = document.getElementById("sb-" + i); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 76, behavior: "smooth" }); }}>
         <span>${no}.${i + 1}</span>${m.judul}${sudahMateri(b.id, m.id) ? html`<${Icon} n="check" s=${14} w=${3} c="#0E9F7E" />` : null}</button>`)}</nav>
       ${b.materi.map((m, i) => html`<${Subbab} key=${m.id} b=${b} m=${m} i=${i} no=${no} tamu=${tamu} />`)}
