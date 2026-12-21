@@ -100,7 +100,7 @@ self.addEventListener("install", e => { self.skipWaiting(); e.waitUntil(caches.o
 self.addEventListener("activate", e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C && k !== FB && k !== HURUF && k !== BERKAS && k !== "mk-lencana" && k !== "mk-notif" && k !== GBR).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 // v5.41: berkas berhash (app.<hash>.js/css) & aset bertanda ?v= tidak pernah berubah isinya → ambil dari HP dulu (instan, hemat kuota).
 // Halaman (index.html, ±5 KB) tetap dari jaringan dulu agar selalu versi terbaru, tapi bila sinyal lambat (> 3,5 detik) pakai simpanan HP.
-const TETAP = /\/(app|dok|kamus|poster|harian)\.[0-9a-f]{10}\.(js|css)$/;
+const TETAP = /\/(app|dok|kamus|poster|harian|kitab)\.[0-9a-f]{10}\.(js|css)$/;
 // v8.24: berkas aplikasi versi ini disimpan saat pemasangan → bisa dibuka tanpa sinyal walau belum pernah dimuat lewat service worker
 const PRA = __PRA__;
 // jenis berkas berhash = nama + akhiran (app.js, app.css, harian.js, …) — versi lama jenis yang SAMA saja yang dibuang
@@ -178,7 +178,7 @@ self.addEventListener("notificationclick", e => {
   e.waitUntil(titip.then(() => self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(ws => { const w = ws.find(c => c.url.startsWith(self.registration.scope));
     if (w) { if (pesan) w.postMessage(pesan); return w.focus(); } return self.clients.openWindow(url); })));
 });
-""".replace("__PRA__", _json.dumps(["./app.%s.js" % JSH, "./app.%s.css" % CSSH, "./" + PAKET["harian"]])))
+""".replace("__PRA__", _json.dumps(["./app.%s.js" % JSH, "./app.%s.css" % CSSH, "./" + PAKET["harian"], "./" + PAKET["kitab"]])))
 html = f"""<!DOCTYPE html>
 <html lang="id"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
