@@ -252,6 +252,8 @@ function TabSaya({ keTab }) {
 }
 
 // ---------- satu bab ----------
+// v8.56 bab yang sudah ada e-book berharakat & terjemah di Maktabah
+const BAB_KITAB = { thaharah: [["fathulqarib", 1, "Fathul Qarib", "Kitab Thaharah · 28 fasal, matan Abi Syuja' + syarah"], ["abisyuja", 1, "Matan Abi Syuja'", "Kitab Thaharah"]] };
 export function FiqihBab({ id }) {
   useApp(); useTemaKitab();
   const b = babFq(id);
@@ -263,6 +265,8 @@ export function FiqihBab({ id }) {
     <${Kepala} judul=${b.judul} sub=${`Bab ${i + 1} dari ${BAB_FQ.length}`} kanan=${html`<${TombolTema} />`} />
     <div class="wrap">
       <div class=${"fq-bab-hero t-" + b.id}><span dir="rtl">${b.ar}</span><p>${b.ket}</p>${ms.length ? html`<small>${ms.length} masalah dibahas</small>` : null}</div>
+      ${(BAB_KITAB[b.id] || []).length ? html`<p class="bt-label">Baca bab ini di kitab (berharakat & terjemah)</p><div class="bt-kartu">${BAB_KITAB[b.id].filter(([k]) => kitabById(k)).map(([k, n, j, ket]) => html`<button type="button" class="fb-hk" onClick=${() => nav.go("maktabahBaca", { k, n })}>
+        <${Sampul} m=${kitabById(k)} /><span class="fq-baris-t"><b>${j}</b><small>${ket}</small></span><${Icon} n="right" s=${17} c="#9AB0A5" /></button>`)}</div>` : null}
       ${ms.length ? subs.map(sb => html`<p class="bt-label">${sb || "Masalah"}</p><div class="bt-kartu">${ms.filter(m => (m.sub || "") === sb).map(m => html`<${BarisMasalah} m=${m} tanpaBab cuplikan=${m.ringkas} />`)}</div>`)
         : html`<div class="fq-kosong"><p class="small">Masalah bab ini belum diringkas. Baca langsung di kitab di bawah ini.</p></div>`}
       ${b.syafii && b.syafii.length ? html`<p class="bt-label">Baca bab ini · mazhab Syafi'i</p><${RakIntip} l=${b.syafii} />` : null}

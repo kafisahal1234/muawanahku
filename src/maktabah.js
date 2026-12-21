@@ -55,6 +55,11 @@ function halamanDari(m, d) {
     return d.bagian.flatMap(b => b.fasal.map(n => d.fasal.find(f => f.n === n)).filter(Boolean).map(f => ({
       n: f.n, bab: b.j, babAr: b.ar, judul: f.j, judulAr: f.n === 0 ? "مُقَدِّمَةٌ" : f.kp ? b.ar : "فَصْلٌ", blok: [{ ar: f.ar, tr: f.tr }] })));
   }
+  if (m.src === "paket" && m.k === "fathulqarib") { // v8.56: syarah per fasal, matan dalam kurung (tebal)
+    return d.bagian.flatMap(b => b.fasal.map(n => d.fasal.find(f => f.n === n)).filter(Boolean).map(f => ({
+      n: f.n, bab: b.j, babAr: b.ar, judul: f.j, judulAr: f.ar, asli: d.kitab && f.ks ? [d.kitab, f.ks, null, f.j] : null,
+      blok: f.isi.map(x => ({ ar: x.ar, tr: x.tr })) })));
+  }
   if (m.src === "paket" && m.k === "talim") {
     return d.bagian.flatMap(b => b.fasal.map(n => d.fasal.find(f => f.n === n)).filter(Boolean).map(f => ({
       n: f.n, bab: b.j, babAr: b.ar, judul: f.j, judulAr: f.kp ? b.ar : "",
