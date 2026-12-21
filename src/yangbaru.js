@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v8.48", tgl: "22 Des 2026", penting: true,
+    staf: ["Kitab baru di Maktabah: Matan Abi Syuja' (Al-Ghayah wat Taqrib) lengkap 16 kitab, 130 fasal, dari Thaharah sampai Memerdekakan budak, berharakat dan bisa diterjemahkan per halaman. Harakat & terjemah disusun tim, mohon dicek ustadz."],
+    wali: ["Kitab Matan Abi Syuja' kini bisa dibaca lengkap di menu Fiqih & Kitab."] },
   { v: "v8.47", tgl: "22 Des 2026", penting: false,
     staf: ["Muqaddimah Al-Jazariyah: tiap bait kini satu baris (dua bagian bait berdampingan), huruf menyesuaikan lebar layar.", "Di halaman kitab: ikon bendera untuk menandai bagian yang mau ditanyakan ke ustadz, dan tombol pena putih untuk menulis catatan sendiri."],
     wali: [] },

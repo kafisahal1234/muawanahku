@@ -6059,3 +6059,5 @@ html[data-tema=gelap] .mk-top.gelap{background:#151C2E}
 .mk-malam .mk-flag,html[data-tema=gelap] .mk-baca .mk-flag{background:#1A1F29;border-color:#3A4352;color:#8D95A3}
 .mk-malam .mk-catat,html[data-tema=gelap] .mk-baca .mk-catat{background:#2A2512;color:#EADFAF}
 html[data-tema=gelap] .mk-fab.putih{background:#232A36;color:#E7E9EE}
+.mk-pg-av{overflow:hidden;font-size:12px;line-height:1.15;padding:3px;text-align:center;word-break:break-all}
+.mk-pg-av.besar{font-size:18px}
