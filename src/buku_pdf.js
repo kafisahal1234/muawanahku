@@ -200,7 +200,7 @@ export function IsiTab({ tab }) {
   if (tab === "kait") return html`<div class="bt-kartu">${KAIT_IQRA.map(id => temaById(id)).filter(Boolean).map(t => html`<${TemaBaris} t=${t} />`)}</div>`;
   return html`<div class="bt-kartu">${grup(tab).map(t => html`<${TemaBaris} t=${t} />`)}</div>`;
 }
-function MenuBuku({ menu }) {
+export function MenuBuku({ menu, tanam }) {
   useApp();
   const tamu = !nav.user || nav.user.kind === "tamu", l = daftarBuku(menu), tabs = TAB[menu];
   const [tab, setTab0] = useState(() => { const v = LS.baca("mq:bt-tab:" + menu, ""); return tabs.some(x => x[0] === v) ? v : tabs[0][0]; });
@@ -208,7 +208,7 @@ function MenuBuku({ menu }) {
   const [q, setQ] = useState("");
   const grupMenu = menu === "tajwid" ? ["huruf", "makhraj", "hukum", "dasar"] : ["jilid", "iqra"];
   const n = normal(q), hasil = n ? TEMA.filter(t => (grupMenu.includes(t.grup) || (menu === "iqra" && KAIT_IQRA.includes(t.id))) && (normal(t.judul + " " + t.ket).includes(n) || (t.ar && t.ar.includes(q.trim())))).slice(0, 30) : null;
-  return html`<div class="bt"><${SubHeader} title=${NAMA_MENU[menu]} sub=${l.length ? `${l.length} buku · saling terhubung` : "Buku PDF pondok"} />
+  return html`<div class=${"bt" + (tanam ? " bt-tanam" : "")}>${tanam ? null : html`<${SubHeader} title=${NAMA_MENU[menu]} sub=${l.length ? `${l.length} buku · saling terhubung` : "Buku PDF pondok"} />`}
     <div class="wrap">
       ${tamu ? html`<div class="bp-kosong"><${Icon} n="lock" s=${22} /><span>Buku ${NAMA_MENU[menu]} khusus akun pondok. Masuk dengan akun ustadz atau wali untuk membaca.</span></div>` : html`
       <label class="bt-cari"><${Icon} n="search" s=${18} /><input type="search" value=${q} onInput=${e => setQ(e.target.value)} placeholder=${menu === "tajwid" ? "Cari huruf, makhraj, atau hukum bacaan" : "Cari jilid atau materi"} />

@@ -18,6 +18,7 @@ import { SOROT } from "./fiqih_sorot.js";
 import { daftarVideo, KartuV } from "./video.js";
 import { daftarArtikel, ArtikelItem } from "./artikel.js";
 import { memuat } from "./tajwid_cari.js";
+import { MaktabahIsi } from "./maktabah.js";
 import { KartuKitab, cariKitab, BarisFasal, muatKitab, pasangPembukaKitab } from "./kitab_baca.js";
 
 const LS = { baca(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }, tulis(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } } };
@@ -116,20 +117,20 @@ function VonisGrid({ m }) {
 }
 
 // ---------- aplikasi Fiqih ----------
-const TABS = [["cari", "Beranda", "home"], ["belajar", "Belajar", "bookopen"], ["kitab", "Kitab", "book"], ["saya", "Saya", "bookmark2"]];
-export function FiqihApp() {
+const TABS = [["cari", "Beranda", "home"], ["belajar", "Belajar", "bookopen"], ["kitab", "Maktabah", "book"], ["saya", "Saya", "bookmark2"]];
+export function FiqihApp({ tab: tabAwal } = {}) {
   useApp();
   const tamu = !nav.user || nav.user.kind === "tamu";
-  const [tab, setTab0] = useState(() => { const v = LS.baca("mq:fq-tab", "cari"); return TABS.some(t => t[0] === v) ? v : "cari"; });
+  const [tab, setTab0] = useState(() => { const v = tabAwal || LS.baca("mq:fq-tab", "cari"); return TABS.some(t => t[0] === v) ? v : "cari"; });
   const setTab = t => { setTab0(t); LS.tulis("mq:fq-tab", t); try { window.scrollTo(0, 0); } catch (e) { } };
   const j = TABS.find(t => t[0] === tab);
   useEffect(() => { muatKitab(); }, []);
   if (tamu) return html`<div class="tja fq"><${Kepala} judul="Fiqih" kanan=${null} />
     <div class="wrap"><div class="bp-kosong"><${Icon} n="lock" s=${22} /><span>Menu Fiqih khusus akun pondok karena memuat kitab asli. Masuk dengan akun ustadz atau wali.</span></div></div></div>`;
   return html`<div class="tja fq">
-    <${Kepala} judul=${tab === "cari" ? "Fiqih" : j[1]} sub=${tab === "cari" ? "Mazhab Syafi'i · perbandingan 4 mazhab" : null} kanan=${null} />
+    <${Kepala} judul=${tab === "cari" ? "Fiqih" : j[1]} sub=${tab === "cari" ? "Mazhab Syafi'i · perbandingan 4 mazhab" : tab === "kitab" ? "المكتبة · perpustakaan kitab pondok" : null} kanan=${null} />
     <div class="tja-isi wrap" key=${tab}>
-      ${tab === "cari" ? html`<${TabBeranda} keTab=${setTab} />` : tab === "belajar" ? html`<${TabBelajar} />` : tab === "kitab" ? html`<${TabKitab} />` : html`<${TabSaya} keTab=${setTab} />`}
+      ${tab === "cari" ? html`<${TabBeranda} keTab=${setTab} />` : tab === "belajar" ? html`<${TabBelajar} />` : tab === "kitab" ? html`<${MaktabahIsi} tanam /><${TabKitab} />` : html`<${TabSaya} keTab=${setTab} />`}
     </div>
     <nav class="tja-nav n4" role="tablist">${TABS.map(([id, t, ic]) => html`<button type="button" role="tab" aria-selected=${tab === id} class=${tab === id ? "on" : ""} onClick=${() => setTab(id)}>
       <${Icon} n=${ic} s=${22} w=${2.1} /><span>${t}</span></button>`)}</nav>
@@ -215,7 +216,7 @@ function TabBelajar() {
 }
 function TabKitab() {
   return html`<div>
-    <p class="fq-pengantar small">Kitab ditampilkan dari cetakan aslinya (cetakan lama, tanpa catatan modern). Ketuk untuk membaca; geser kiri-kanan untuk berpindah halaman.</p>
+    <p class="bt-label">Cetakan asli kitab fiqih</p><p class="fq-pengantar small">Foto halaman kitab cetakan lama, tanpa catatan modern. Geser kiri-kanan untuk berpindah halaman.</p>
     <${RakPdf} menu="fiqih" />
     <p class="bt-label">Peran tiap kitab</p>
     <div class="bt-kartu fq-peran">${Object.entries(KITAB_FQ).filter(([k, m]) => m.peran).map(([k, m]) => html`<div class="fq-peran-r">

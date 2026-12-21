@@ -12,7 +12,7 @@ import { BAB, LABEL_HUKUM, KELOMPOK_HUKUM, materiDari, babById, rinci } from "./
 import { CONTOH } from "./tajwid_contoh.js";
 import { SOAL } from "./tajwid_soal.js";
 import { PetaMakhraj, diamkan, tambahXP, infoXP, namaLevel, POIN_LEVEL, simpanSkor, skorTerbaik, VideoDaftar, subHuruf, KREDIT_PETA } from "./tajwid_alat.js";
-import { RakPdf, Lanjutkan, PenandaDaftar, IsiTab, Kemajuan, TAB, PENGANTAR, sudah, namaPendek, normal, TemaBaris, bukaRujukan, daftarBuku } from "./buku_pdf.js";
+import { MenuBuku, RakPdf, Lanjutkan, PenandaDaftar, IsiTab, Kemajuan, TAB, PENGANTAR, sudah, namaPendek, normal, TemaBaris, bukaRujukan, daftarBuku } from "./buku_pdf.js";
 import { kelompokAyat, putarContoh } from "./quran.js";
 import { SURAH } from "./quran_meta.js";
 import { daftarVideo, KartuV } from "./video.js";
@@ -46,7 +46,7 @@ function babBerikut() {
 const persenJalur = () => { let t = 0, s = 0; for (const b of BAB) { const st = statusBab(b); t += st.n + 1; s += st.dibaca + (st.lulus ? 1 : 0); } return t ? s / t : 0; };
 
 // ---------- aplikasi Tajwid: 4 tab ----------
-const TABS = [["beranda", "Beranda", "home"], ["jalur", "Pelajaran", "bookopen"], ["main", "Latihan", "target"], ["saya", "Saya", "award"]];
+const TABS = [["beranda", "Beranda", "home"], ["jalur", "Pelajaran", "bookopen"], ["iqra", "Iqra", "book"], ["main", "Latihan", "target"], ["saya", "Saya", "award"]]; // v8.45: Buku Iqra digabung ke Tajwid
 const TAB_LAMA = { belajar: "beranda", buku: "jalur" };
 function Sambut({ tutup }) {
   return html`<${Sheet} open=${true} title="Belajar Tajwid" onClose=${tutup}>
@@ -61,20 +61,20 @@ function Sambut({ tutup }) {
       <button type="button" class="bt-mulai" onClick=${tutup}>Mulai</button>
     </div></${Sheet}>`;
 }
-export function TajwidApp() {
+export function TajwidApp({ tab: tabAwal } = {}) {
   useApp();
   const tamu = !nav.user || nav.user.kind === "tamu";
-  const [tab, setTab0] = useState(() => { const v = LS.baca("mq:tja-tab", "beranda"); return TAB_LAMA[v] || (TABS.some(t => t[0] === v) ? v : "beranda"); });
+  const [tab, setTab0] = useState(() => { const v = tabAwal || LS.baca("mq:tja-tab", "beranda"); return TAB_LAMA[v] || (TABS.some(t => t[0] === v) ? v : "beranda"); });
   const [sambut, setSambut] = useState(() => !LS.baca("mq:tj-sambut", false));
   const setTab = t => { setTab0(t); LS.tulis("mq:tja-tab", t); try { window.scrollTo(0, 0); } catch (e) { } };
   useEffect(() => { muatKitab(); return () => diamkan(); }, []);
   const x = infoXP(), j = TABS.find(t => t[0] === tab);
   return html`<div class="tja">
-    <${Kepala} judul=${tab === "beranda" ? "Tajwid" : j[1]} sub=${`${namaLevel(x.level)} · level ${x.level}${x.runtun > 1 ? ` · 🔥 ${x.runtun} hari` : ""}`} onPoin=${() => setTab("saya")} />
+    <${Kepala} judul=${tab === "beranda" ? "Tajwid" : tab === "iqra" ? "Buku Iqra" : j[1]} sub=${`${namaLevel(x.level)} · level ${x.level}${x.runtun > 1 ? ` · 🔥 ${x.runtun} hari` : ""}`} onPoin=${() => setTab("saya")} />
     <div class="tja-isi" key=${tab}>
-      ${tab === "beranda" ? html`<${TabBeranda} tamu=${tamu} keTab=${setTab} />` : tab === "jalur" ? html`<${TabPelajaran} tamu=${tamu} />` : tab === "main" ? html`<${TabMain} />` : html`<${TabSaya} />`}
+      ${tab === "beranda" ? html`<${TabBeranda} tamu=${tamu} keTab=${setTab} />` : tab === "jalur" ? html`<${TabPelajaran} tamu=${tamu} />` : tab === "iqra" ? html`<${MenuBuku} menu="iqra" tanam />` : tab === "main" ? html`<${TabMain} />` : html`<${TabSaya} />`}
     </div>
-    <nav class="tja-nav n4" role="tablist">${TABS.map(([id, t, ic]) => html`<button type="button" role="tab" aria-selected=${tab === id} class=${tab === id ? "on" : ""} onClick=${() => setTab(id)}>
+    <nav class="tja-nav n5" role="tablist">${TABS.map(([id, t, ic]) => html`<button type="button" role="tab" aria-selected=${tab === id} class=${tab === id ? "on" : ""} onClick=${() => setTab(id)}>
       <${Icon} n=${ic} s=${22} w=${2.1} /><span>${t}</span></button>`)}</nav>
     ${sambut ? html`<${Sambut} tutup=${() => { LS.tulis("mq:tj-sambut", true); setSambut(false); }} />` : null}
   </div>`;
