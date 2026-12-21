@@ -155,7 +155,7 @@ export function MaktabahIsi({ tanam }) {
       </section>
 
       ${hasil ? html`<${HasilCari} mode=${mode} hasil=${hasil} q=${q} />` : html`
-      ${akhir.length ? html`<p class="bt-label">Lanjutkan membaca</p><div class="mk-lanjut">${akhir.map(x => { const m = kitabById(x.k);
+      ${akhir.length ? html`<p class="bt-label">Lanjutkan membaca</p><div class="mk-lanjut mk-lanjut2">${akhir.map(x => { const m = kitabById(x.k);
         return html`<button type="button" onClick=${() => nav.go("maktabahBaca", { k: x.k, n: x.n })}><${Sampul} m=${m} /><span><b>${m.judul}</b><small>${x.j || ""}</small></span><${Icon} n="right" s=${17} c="#9AB0A5" /></button>`; })}</div>` : null}
       <div class="mk-seg"><${Seg} items=${[["beranda", "Beranda"], ["katalog", "Katalog"], ["pengarang", "Pengarang"]]} value=${tab} onChange=${setTab} /></div>
       ${tab === "beranda" ? html`<${TabBeranda} />` : tab === "katalog" ? html`<${TabKatalog} />` : html`<${TabPengarang} />`}`}

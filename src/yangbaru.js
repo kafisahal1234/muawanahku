@@ -9,6 +9,7 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v8.52", tgl: "22 Des 2026", penting: false, staf: ["Maktabah lebih ringkas: \"Lanjutkan membaca\" jadi satu baris geser, kepala halaman lebih pendek"], wali: ["Maktabah lebih ringkas: \"Lanjutkan membaca\" jadi satu baris geser"] },
   { v: "v8.51", tgl: "22 Des 2026", penting: true, staf: ["Terjemah kitab kini per paragraf: tiap potongan teks Arab langsung diikuti artinya di bawahnya, tidak perlu bolak-balik"], wali: ["Terjemah kitab kini per paragraf: tiap potongan teks Arab langsung diikuti artinya di bawahnya"] },
   { v: "v8.50", tgl: "22 Des 2026", penting: true, staf: ["Kitab di Maktabah: stabilo per kata (5 warna), pena untuk menggaris/mencoret (6 warna, 3 ketebalan), Geser · Hapus · Urung", "Tombol bendera di halaman kitab = laporkan salah ketik (ketuk kata yang salah, tulis perbaikannya)"], wali: ["Saat membaca kitab, Ayah/Bunda bisa memberi stabilo, mencoret dengan pena, dan melaporkan salah ketik lewat tombol bendera"] },
   { v: "v8.49", tgl: "22 Des 2026", penting: true, staf: ["Maktabah: kitab Ta'limul Muta'allim lengkap (muqaddimah + 13 fasal, harakat, terjemah, dan syair)"], wali: ["Kitab Ta'limul Muta'allim (adab menuntut ilmu) sekarang bisa dibaca lengkap dengan terjemahnya di menu Fiqih & Kitab"] },
