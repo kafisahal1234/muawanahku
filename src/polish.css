@@ -6061,3 +6061,6 @@ html[data-tema=gelap] .mk-top.gelap{background:#151C2E}
 html[data-tema=gelap] .mk-fab.putih{background:#232A36;color:#E7E9EE}
 .mk-pg-av{overflow:hidden;font-size:12px;line-height:1.15;padding:3px;text-align:center;word-break:break-all}
 .mk-pg-av.besar{font-size:18px}
+/* v8.49 syair dalam kitab prosa (Ta'lim) — dua shatr berdampingan tanpa nomor */
+.mk-baca .mk-bait.syair{grid-template-columns:1fr 1fr;border-bottom:0;padding:4px 0;margin:0 6px}
+.mk-baca .mk-blok + .mk-blok .mk-bait.syair{padding-top:0}

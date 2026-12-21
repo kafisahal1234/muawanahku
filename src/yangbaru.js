@@ -9,6 +9,7 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v8.49", tgl: "22 Des 2026", penting: true, staf: ["Maktabah: kitab Ta'limul Muta'allim lengkap (muqaddimah + 13 fasal, harakat, terjemah, dan syair)"], wali: ["Kitab Ta'limul Muta'allim (adab menuntut ilmu) sekarang bisa dibaca lengkap dengan terjemahnya di menu Fiqih & Kitab"] },
   { v: "v8.48", tgl: "22 Des 2026", penting: true,
     staf: ["Kitab baru di Maktabah: Matan Abi Syuja' (Al-Ghayah wat Taqrib) lengkap 16 kitab, 130 fasal, dari Thaharah sampai Memerdekakan budak, berharakat dan bisa diterjemahkan per halaman. Harakat & terjemah disusun tim, mohon dicek ustadz."],
     wali: ["Kitab Matan Abi Syuja' kini bisa dibaca lengkap di menu Fiqih & Kitab."] },
