@@ -6064,3 +6064,56 @@ html[data-tema=gelap] .mk-fab.putih{background:#232A36;color:#E7E9EE}
 /* v8.49 syair dalam kitab prosa (Ta'lim) — dua shatr berdampingan tanpa nomor */
 .mk-baca .mk-bait.syair{grid-template-columns:1fr 1fr;border-bottom:0;padding:4px 0;margin:0 6px}
 .mk-baca .mk-blok + .mk-blok .mk-bait.syair{padding-top:0}
+/* v8.50 stabilo per kata, pena, bilah alat, lapor salah ketik (contoh: Mujadid Turats) */
+.mk-baca .mk-hal{position:relative}
+.mk-pena{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:3}
+.mk-w.hl,.mk-ws{background:var(--hl);color:#111;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.mk-w.hl{border-radius:5px;padding:0 1px}
+.mk-coret .mk-halaman{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.mk-coret.mk-baca .mk-halaman{cursor:crosshair}
+.mk-alat-on .mk-pil,.mk-alat-on .mk-fab{display:none}
+.mk-alat-on .mk-halaman{padding-bottom:210px}
+.mk-ib.kuning{background:#F6C945!important;border-color:#F6C945!important;color:#1E2A44!important}
+.mk-ab{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));max-width:560px;margin:0 auto;z-index:70;padding:12px 10px 8px;border-radius:24px;background:#1E2A44;box-shadow:0 10px 30px rgba(10,16,30,.35);color:#fff}
+.mk-ab-w{display:flex;justify-content:center;gap:14px;padding:2px 0 10px}
+.mk-ab-c{width:40px;height:40px;border-radius:50%;background:var(--c);border:0;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+.mk-ab-c.on{box-shadow:0 0 0 3px #1E2A44,0 0 0 6px #fff}
+.mk-ab-tb{display:flex;justify-content:center;gap:8px;padding:0 0 10px}
+.mk-ab-tb button{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:99px;border:0;background:rgba(255,255,255,.07);color:#E7ECF5;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.mk-ab-tb button i{display:block;border-radius:50%;background:#C9D6F2}
+.mk-ab-tb button.on{background:rgba(255,255,255,.18);color:#fff}
+.mk-ab-tb button.on i{background:#fff}
+.mk-ab-r{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.mk-ab-t{display:flex;flex-direction:column;align-items:center;gap:4px;padding:9px 2px 7px;border:0;border-radius:15px;background:none;color:#C5CEDD;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.mk-ab-t.on{background:rgba(255,255,255,.13);color:#fff}
+.mk-ab-t.ok{background:#2E8B57;color:#fff}
+.mk-ab-t:disabled{opacity:.38;cursor:default}
+.mk-stb-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-left:6px;vertical-align:middle}
+.mk-ko-masuk{display:flex;align-items:center;gap:12px;width:100%;margin:8px 0;padding:13px 14px;border-radius:16px;border:1px solid #F0D98A;background:#FFF9E6;color:#6B4B0D;font:inherit;text-align:left;cursor:pointer}
+.mk-ko-masuk span{flex:1;display:flex;flex-direction:column}
+.mk-ko-masuk small{font-size:12.5px;opacity:.8}
+/* lembar lapor */
+.mk-lp .mk-atur-ket{margin:0 0 10px}
+.mk-lp-teks{max-height:52vh;overflow:auto;padding:10px 14px;border:1px solid #E3E7EE;border-radius:16px;background:#FAFBFD;font:400 22px/2.25 "Noto Naskh Arabic","LPMQ","Amiri",serif;color:#111;text-align:right}
+.mk-lp-teks p{margin:0 0 6px}
+.mk-lp-w{display:inline;padding:0 2px;margin:0;border:1px solid transparent;border-radius:7px;background:none;color:inherit;font:inherit;line-height:inherit;cursor:pointer}
+.mk-lp-w.on{background:#FFD54F;border-color:#E0B12E}
+.mk-lp-pilih{margin:8px 0 12px;padding:12px 16px;border:1px solid #F0D98A;border-radius:16px;background:#FFF6D8;font:400 22px/1.9 "Noto Naskh Arabic","LPMQ","Amiri",serif;color:#111;text-align:right}
+.mk-lp textarea{width:100%;box-sizing:border-box;min-height:110px;padding:12px 14px;border:2px solid #8EC0FF;border-radius:16px;font:inherit;font-size:15.5px;resize:vertical;background:#fff;color:#111}
+.mk-lp .mk-aksi2{margin-top:12px}
+.mk-tb2.abu{background:#EEF2F8;border-color:#EEF2F8;color:#2557B8}
+.mk-tb2.biru-p{background:#2557B8;border-color:#2557B8;color:#fff}
+.mk-tb2.biru-p:disabled{opacity:.5}
+.mk-lp-langsung{display:block;margin:12px auto 2px;border:0;background:none;color:#2557B8;font:inherit;font-size:14.5px;font-weight:600;cursor:pointer;text-align:center}
+.mk-lp-cat{margin:12px 0 0;font-size:12.5px;color:#6B7380;text-align:center}
+.mk-ko-k{padding:14px}
+.mk-ko-a{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.mk-ko-a span{font-size:12.5px;color:#6B7380;white-space:nowrap}
+.mk-ko-t{margin:6px 0;font-size:15px}
+.mk-ko-o{margin:4px 0 10px;font-size:12.5px;color:#6B7380}
+html[data-tema=gelap] .mk-lp-teks{background:#161B24;border-color:#2A3241;color:#E7E9EE}
+html[data-tema=gelap] .mk-lp-w.on{color:#111}
+html[data-tema=gelap] .mk-lp-pilih,html[data-tema=gelap] .mk-ko-masuk{background:#2E2814;border-color:#5C4D1E;color:#F3E2A8}
+html[data-tema=gelap] .mk-lp textarea{background:#11151C;color:#E7E9EE;border-color:#3B5F94}
+html[data-tema=gelap] .mk-tb2.abu{background:#222B3A;border-color:#222B3A;color:#9CC0FF}
+html[data-tema=gelap] .mk-lp-cat,html[data-tema=gelap] .mk-ko-a span,html[data-tema=gelap] .mk-ko-o{color:#9AA3B2}
