@@ -17,6 +17,7 @@ import { BAB_FQ, MASALAH, MAZHAB, babFq, masalahFq, KITAB_FQ, labelKitab, ISTILA
 import { SOROT } from "./fiqih_sorot.js";
 import { daftarVideo, KartuV } from "./video.js";
 import { daftarArtikel, ArtikelItem } from "./artikel.js";
+import { memuat } from "./tajwid_cari.js";
 import { KartuKitab, cariKitab, BarisFasal, muatKitab, pasangPembukaKitab } from "./kitab_baca.js";
 
 const LS = { baca(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }, tulis(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } } };
@@ -82,13 +83,13 @@ function cariSemua(q) {
   const kata = n.split(" ").filter(w => w && !BUANG.has(w)); const pakai = kata.length ? kata : n.split(" ");
   const vs = pakai.map(varian);
   const masalah = indeks().map(o => { let skor = 0, cocok = 0;
-    vs.forEach(v => { let best = 0; for (const [t, w] of o.f) if (w > best && v.some(x => t.includes(x))) best = w; if (best) { cocok++; skor += best; } });
+    vs.forEach(v => { let best = 0; for (const [t, w] of o.f) if (w > best && v.some(x => memuat(t, x))) best = w; if (best) { cocok++; skor += best; } });
     return { ...o, skor, cocok }; }).filter(o => o.cocok >= Math.max(1, Math.ceil(vs.length * 0.6))).sort((a, b) => b.cocok - a.cocok || b.skor - a.skor);
   const semua = vs.flat();
   const istilah = Object.entries(ISTILAH).filter(([, [j, a]]) => semua.some(x => normal(j).includes(x) || (x.length >= 4 && normal(a).includes(x)))).slice(0, 6);
   const kitab = [];
   for (const k of ["fq-fathulqarib", "fq-kasyifah", "fq-jaziri-1", "fq-bidayah"]) for (const [t, h] of (BUKU[k] || {}).bab || []) if (semua.some(x => normal(t).includes(x))) kitab.push([k, h, null, t]);
-  const video = daftarVideo().filter(v => { const t = normal(v.j); return vs.every(g => g.some(x => t.includes(x))); }).slice(0, 4);
+  const video = daftarVideo().filter(v => { const t = normal(v.j); return vs.every(g => g.some(x => memuat(t, x))); }).slice(0, 4);
   const fasal = cariKitab("safinah", vs).slice(0, 8);
   return { masalah, istilah, kitab: kitab.slice(0, 8), video, vs, fasal };
 }
@@ -177,9 +178,13 @@ function HasilCari({ h, q, bukaIstilah }) {
   const kosong = !h.masalah.length && !h.istilah.length && !h.kitab.length && !h.video.length && !h.fasal.length;
   if (kosong) return html`<div class="fq-kosong"><${Icon} n="search" s=${26} /><p>Belum ada jawaban untuk "${q.trim()}".</p>
     <p class="small">Coba kata lain yang lebih umum (mis. «wudhu», «riba», «nikah»), atau buka tab <b>Kitab</b> untuk membaca langsung bab per bab.</p></div>`;
+  // urutan: bagian yang paling cocok dulu (masalah tanya-jawab didahulukan bila sama kuat); fasal kitab hanya yang paling cocok
+  const cf = h.fasal.length ? h.fasal[0].c : 0, cm = h.masalah.length ? h.masalah[0].cocok : 0, fasal = h.fasal.filter(o => o.c === cf).slice(0, 6);
+  const blokFasal = fasal.length ? html`<p class="bt-label">Pembahasan di kitab Safinatun Najah</p><div class="bt-kartu">${fasal.map(o => html`<${BarisFasal} k="safinah" o=${o} vs=${h.vs} />`)}</div>` : null;
   return html`<div class="fq-hasil">
-    ${h.fasal.length ? html`<p class="bt-label">Pembahasan di kitab Safinatun Najah</p><div class="bt-kartu">${h.fasal.map(o => html`<${BarisFasal} k="safinah" o=${o} vs=${h.vs} />`)}</div>` : null}
+    ${cf > cm ? blokFasal : null}
     ${h.masalah.length ? html`<p class="bt-label">${h.masalah.length} masalah cocok</p><div class="bt-kartu">${h.masalah.slice(0, 30).map(o => html`<${BarisMasalah} m=${o.m} cuplikan=${cuplik(o, h.vs)} />`)}</div>` : null}
+    ${cf > cm ? null : blokFasal}
     ${h.istilah.length ? html`<p class="bt-label">Istilah</p><div class="fq-ist-l">${h.istilah.map(([k, [j]]) => html`<button type="button" onClick=${() => bukaIstilah(k)}><${Icon} n="book" s=${14} />${j}</button>`)}</div>` : null}
     ${h.kitab.length ? html`<p class="bt-label">Bab di kitab asli</p><div class="bt-kartu">${h.kitab.map(r => html`<button type="button" class="fq-baris" onClick=${() => bukaKitab(r)}>
       <span class="fq-baris-ic" style=${`--w:${(KITAB_FQ[r[0]] || {}).warna || "#8A5A2E"}`}><${Icon} n="book" s=${16} /></span>

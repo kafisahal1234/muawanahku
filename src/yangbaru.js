@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v8.44", tgl: "21 Des 2026", penting: false,
+    staf: ["Pencarian Fiqih lebih luas: kata sehari-hari (cebok, kentut, telat jamaah, pinjol, shopee, salaman, dan banyak lagi) dikenali.", "Kitab Safinatun Najah & Jazariyah tersimpan di HP, bisa dibuka tanpa sinyal."],
+    wali: ["Pencarian Fiqih memahami kata sehari-hari, mis. \"cebok\", \"kentut\", \"salaman\"."] },
   { v: "v8.43", tgl: "21 Des 2026", penting: true,
     staf: ["Tajwid: kitab Muqaddimah Al-Jazariyah kini bisa dibaca bait demi bait dari pembukaan sampai penutup (109 bait), lengkap dengan arti dan penjelasan.",
       "Tombol Dalil di pelajaran Tajwid langsung membuka bait yang dimaksud.",
