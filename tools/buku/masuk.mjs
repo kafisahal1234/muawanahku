@@ -54,7 +54,14 @@ for (const x of daftar) { if (!x.url || !x.kunci) continue; const lama = awal.fi
 if (daftar.some(x => x.drive && !ada.has(x.menu + "|" + x.judul))) await pastikanDrive();
 for (const x of daftar) {
   if (ada.has(x.menu + "|" + x.judul)) { console.log("sudah ada:", x.judul); continue; }
-  const buf = x.url ? await unduhUrl(x.url) : await unduhDrive(x.drive); writeFileSync("/tmp/b.pdf", buf);
+  let buf = x.url ? await unduhUrl(x.url) : await unduhDrive(x.drive); writeFileSync("/tmp/b.pdf", buf);
+  // v8.35 hasil pindaian sangat besar (> 150 MB) dikecilkan dulu (gambar 150 dpi) agar ringan diunduh dari aplikasi
+  if (buf.length > 150e6) {
+    try {
+      execFileSync("gs", ["-q", "-sDEVICE=pdfwrite", "-dPDFSETTINGS=/ebook", "-dColorImageResolution=150", "-dGrayImageResolution=150", "-dMonoImageResolution=300", "-dNOPAUSE", "-dBATCH", "-sOutputFile=/tmp/b2.pdf", "/tmp/b.pdf"], { maxBuffer: 1 << 26 });
+      const b2 = readFileSync("/tmp/b2.pdf"); if (b2.length < buf.length * 0.9) { console.log("dikecilkan:", x.judul, buf.length, "→", b2.length); buf = b2; writeFileSync("/tmp/b.pdf", buf); }
+    } catch (e) { console.log("gagal mengecilkan", x.judul, e.message); }
+  }
   const hal = +String(execFileSync("pdfinfo", ["/tmp/b.pdf"])).match(/Pages:\s+(\d+)/)[1];
   execFileSync("pdftoppm", ["-jpeg", "-jpegopt", "quality=78", "-f", "1", "-l", "1", "-singlefile", "-scale-to-x", "360", "-scale-to-y", "-1", "/tmp/b.pdf", "/tmp/b"]);
   const id = x.drive ? "bk" + x.drive.slice(-10).replace(/[^A-Za-z0-9]/g, "") : "bk" + (x.kunci || x.judul).replace(/[^A-Za-z0-9]/g, "").slice(-14) + (ganti.has(x.kunci) ? Date.now().toString(36).slice(-4) : "");
