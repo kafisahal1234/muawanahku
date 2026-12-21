@@ -6,7 +6,7 @@ jobs:
     steps:
       - run: |
           set +e +o pipefail
-          for h in aagym AaGym AaGymOfficialTV DaarutTauhiid daaruttauhiid gusiqdamofficial GusIqdam pendiskemenag kemenag Kemenag_RI ustadzbendri BendriJaisyurrahmanOfficial sahabatayah; do
+          for h in ustadzhardidamri AyoTahsin AhsanTV ahsantvofficial NgajiLagiIndonesia ngajilagi aymanswed AymanSwed SheikhAymanSwaid aymansuwaid dedenmakhyaruddin DedenMakhyaruddinOfficial ustadzdeden AisarTV aisarid MarkazQuran markazalquran tahsinonline IHBSTV ihbstv ulinnuhamuhtadi MuzammilHasballah muzammilhasballah TilawatiPusat UmmiFoundation wafaindonesia rbsqtv belajartajwid TahsinTilawah ustadzabdulaziz abdulazizabdurrauf ustadzmaulana quranreview HafalQuranSebulan; do
             p=$(curl -sL -m 20 -A "Mozilla/5.0" -H "Accept-Language: id" "https://www.youtube.com/@$h")
             id=$(echo "$p" | grep -o '"externalId":"UC[^"]*"' | head -1 | cut -d'"' -f4)
             t=$(echo "$p" | grep -o '<meta property="og:title" content="[^"]*"' | head -1 | cut -d'"' -f4)
