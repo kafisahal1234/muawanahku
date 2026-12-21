@@ -16,6 +16,7 @@ import { RakPdf, Lanjutkan, PenandaDaftar, IsiTab, Kemajuan, TAB, PENGANTAR, sud
 import { kelompokAyat, putarContoh } from "./quran.js";
 import { SURAH } from "./quran_meta.js";
 import { daftarVideo, KartuV } from "./video.js";
+import { PosisiMulut, gambarMateri, LatihRekam } from "./tajwid_gambar.js";
 import { LS, acak, getar, Kepala, useArab, AyatSorot, isiKata, catatHarian, harian, TARGET, targetTercapai, Pemburu, Sortir, Harakat, namaAyat } from "./tajwid_game.js";
 
 // ---------- kemajuan jalur belajar ----------
@@ -145,17 +146,19 @@ function TabJalur() {
 // ---------- Bab: dibaca seperti satu bab buku pelajaran ----------
 const AR_HURUF = new Map(HURUF.map(h => [h.ar, h]));
 function DaftarContoh({ id }) {
-  const siap = useArab(), l = CONTOH[id] || [], [k, setK] = useState(0);
+  const siap = useArab(), l = CONTOH[id] || [], [k, setK] = useState(0), [latih, setLatih] = useState(null);
   if (!l.length) return null;
   const tampil = [0, 1, 2].map(j => l[(k * 3 + j) % l.length]).filter((c, j, a) => a.indexOf(c) === j);
   return html`<div class="tjbk-box contoh"><p class="tjbk-bl">Contoh dalam Al-Qur'an</p>
-    ${tampil.map(c => html`<div class="tjbk-ct">${siap ? html`<${AyatSorot} c=${c} kecil />` : html`<${Kerangka} n=${1} jenis="teks" />`}
-      <div class="tjbk-ct-k"><small>QS. ${namaAyat(c[0], c[1])}</small><button type="button" onClick=${() => putarContoh(c[0], c[1])}><${Icon} n="volume" s=${15} />Dengarkan</button></div></div>`)}
+    ${tampil.map((c, j) => { const kunci = c[0] + ":" + c[1]; return html`<div class="tjbk-ct">${siap ? html`<${AyatSorot} c=${c} kecil />` : html`<${Kerangka} n=${1} jenis="teks" />`}
+      <div class="tjbk-ct-k"><small>QS. ${namaAyat(c[0], c[1])}</small><button type="button" onClick=${() => putarContoh(c[0], c[1])}><${Icon} n="volume" s=${15} />Dengarkan</button>
+        <button type="button" class=${"praktik" + (latih === kunci ? " on" : "")} onClick=${() => setLatih(latih === kunci ? null : kunci)}><${Icon} n="mic" s=${15} />Praktik</button></div>
+      ${latih === kunci ? html`<${LatihRekam} s=${c[0]} a=${c[1]} putar=${putarContoh} />` : null}</div>`; })}
     ${l.length > 3 ? html`<button type="button" class="tjbk-lain" onClick=${() => setK(k + 1)}><${Icon} n="repeat" s=${15} />Contoh lain</button>` : null}
   </div>`;
 }
 function Subbab({ b, m, i, no, tamu }) {
-  const r = rinci(b.id, m.id), tm = m.tema && temaById(m.tema), ref = useRef(null), [coba, setCoba] = useState(false), bank = m.contoh ? contohBank(m.contoh) : [];
+  const r = rinci(b.id, m.id), gm = gambarMateri(b.id, m.id), tm = m.tema && temaById(m.tema), ref = useRef(null), [coba, setCoba] = useState(false), bank = m.contoh ? contohBank(m.contoh) : [];
   useEffect(() => { // ditandai dipelajari setelah akhir subbab terlihat
     const el = ref.current; if (!el || !("IntersectionObserver" in window)) return;
     const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { tandaiMateri(b.id, m.id); io.disconnect(); } }, { threshold: 1 });
@@ -168,7 +171,8 @@ function Subbab({ b, m, i, no, tamu }) {
     <div class="tjbk-box def"><p class="tjbk-bl">Pengertian</p>
       ${r.bahasa ? html`<p><b>Bahasa:</b> ${r.bahasa}</p>` : null}
       <p>${r.bahasa ? html`<b>Istilah:</b> ` : null}${m.inti}</p></div>
-    ${m.anim === "peta" ? html`<div class="tjbk-peta"><${PetaMakhraj} aktif=${m.makhraj} /><small>${KREDIT_PETA}</small></div>` : null}
+    ${gm ? html`<${PosisiMulut} t=${gm.t} d=${gm.d} cat=${gm.cat} judul=${m.anim === "peta" ? "Gambar letak makhraj" : "Posisi mulut & lidah"} />`
+      : m.anim === "peta" ? html`<div class="tjbk-peta"><${PetaMakhraj} aktif=${m.makhraj} /><small>${KREDIT_PETA}</small></div>` : null}
     ${m.anim === "rumus" && m.rumus ? html`<${Rumus} r=${m.rumus} />` : null}
     ${m.anim === "pantul" ? html`<${Pantul} h="قْ" />` : null}
     ${m.anim === "dengung" ? html`<${Dengung} />` : null}
@@ -186,6 +190,7 @@ function Subbab({ b, m, i, no, tamu }) {
       ${bank.length ? html`<button type="button" class=${coba ? "on" : ""} onClick=${() => setCoba(!coba)}><${Icon} n="target" s=${15} />Latihan singkat</button>` : null}</div>
     ${coba ? html`<${CobaTemukan} bank=${bank} judul=${m.judul} />` : null}
     ${m.tema ? html`<${VideoDaftar} tema=${m.tema} />` : null}
+    <${VideoSubbab} b=${b.id} m=${m} />
     <i class="tjbk-akhir" ref=${ref}></i>
   </section>`;
 }
@@ -195,6 +200,24 @@ const KATA_VIDEO = { pengantar: /tajwid|tahsin|cara membaca|belajar (membaca|bac
   tafkhim: /tafkhim|tarqiq|tebal|tipis|\bra\b|huruf ra/i, "idgham-huruf": /idgham|idgam|mutamatsilain|mutajanisain|mutaqaribain/i, dhad: /dhad|dlad|zha|dho/i,
   ghunnah: /ghunnah|gunnah|musyaddadah|tasydid/i, mim: /mim (mati|sukun)|syafawi|mimi/i, nun: /nun (mati|sukun)|tanwin|izhar|idzhar|ikhfa|iqlab|idgham/i,
   "alif-lam": /alif lam|qamariyah|syamsiyah/i, mad: /\bmad\b|panjang pendek|harakat/i, waqaf: /waqaf|wakaf|ibtida|berhenti/i, maqthu: /maqthu|maushul/i, ta: /ta'? marbuthah|ta'? ta'?nits|ha'?\s?ta'?nits/i, hamzah: /hamzah|washal/i };
+// v8.37 video guru tajwid per subbab: judul video memuat nama hukum/huruf subbab itu (maks. 4, beragam channel dulu)
+const KATA_MATERI = { jauf: /jauf|huruf mad/i, halq: /halq|tenggorokan|huruf (ain|'ain|ha|kha|ghain|hamzah)|ع|ح|غ|خ/i, lisan: /lisan|lidah|huruf (qaf|kaf|jim|syin|dhad|dlod|lam|nun|ra|tha|dal|ta|shad|sin|zay|tsa|dzal|zha)/i,
+  syafatain: /syafatain|bibir|huruf (fa|ba|mim|wau|waw)/i, khaisyum: /khaisyum|ghunnah|dengung/i, jahr: /jahr|hams/i, syiddah: /syiddah|rakhawah|tawassuth/i, istila: /isti'?la|istifal/i,
+  ithbaq: /ithbaq|infitah/i, "qalqalah-sughra": /qalqalah|qolqolah/i, "qalqalah-kubra": /qalqalah|qolqolah/i, "ra-tebal": /\bra\b|huruf ra|tafkhim/i, "ra-tipis": /\bra\b|huruf ra|tarqiq/i,
+  "jalalah-tebal": /lafa[dz]h? (allah|jalalah)/i, "jalalah-tipis": /lafa[dz]h? (allah|jalalah)/i, mutamatsilain: /mutamatsilain|mitslain|mutamas/i, mutajanisain: /mutajanisain/i, mutaqaribain: /mutaqaribain/i,
+  beda: /dhad|dlod|zha|dho|ض|ظ/i, ghunnah: /ghunnah|gunnah|musyaddad/i, "ikhfa-syafawi": /ikhfa'?\s?syafawi/i, "idgham-mimi": /idgh?a?m (mimi|mitsl)/i, "izhar-syafawi": /i[dz]h?har syafawi/i,
+  "izhar-halqi": /i[dz]h?har( halqi)?/i, "idgham-bighunnah": /idgh?[ao]m bi ?gh?unnah/i, "idgham-bilaghunnah": /idgh?[ao]m bila ?gh?unnah/i, iqlab: /iqlab/i, ikhfa: /ikhfa'?( haqiqi)?\b/i,
+  "lam-qamariyah": /qamariyah|qomariyah/i, "lam-syamsiyah": /syamsiyah/i, "mad-thabii": /mad (thabi|asli)/i, "mad-wajib": /mad wajib/i, "mad-jaiz": /mad jaiz/i, "mad-lazim": /mad lazim/i,
+  "mad-aridh": /mad 'ari?dh?|aridh/i, "mad-lin": /mad lin/i, "mad-iwadh": /mad 'iwadh|iwadh/i, "shilah-qashirah": /shilah|silah/i, "shilah-thawilah": /shilah|silah/i, cara: /waqaf|wakaf/i, tanda: /tanda waqaf|waqaf/i,
+  ibtida: /ibtida/i, maqthu: /maqthu|maushul/i, "ta-marbuthah": /ta'? marbuthah/i, "ta-maftuhah": /ta'? maftuhah/i, "hamzah-washal": /hamzah washal|washal/i, lahn: /lahn|kesalahan membaca/i };
+function VideoSubbab({ m }) {
+  const re = KATA_MATERI[m.id]; if (!re) return null;
+  const l = daftarVideo().filter(v => v.k === "tajwid" && re.test(v.j)), dipakai = new Set(), hasil = [];
+  for (const v of l) if (!dipakai.has(v.s) && hasil.length < 4) { dipakai.add(v.s); hasil.push(v); }
+  for (const v of l) if (hasil.length < 4 && !hasil.includes(v)) hasil.push(v);
+  if (!hasil.length) return null;
+  return html`<div class="tjbk-box vid"><p class="tjbk-bl">Belajar langsung dari guru tajwid</p><div class="vd-rak">${hasil.map(v => html`<${KartuV} v=${v} key=${v.i} />`)}</div></div>`;
+}
 function VideoPraktik({ id }) {
   const re = KATA_VIDEO[id]; if (!re) return null;
   const l = daftarVideo().filter(v => v.k === "tajwid" && re.test(v.j)).slice(0, 6);

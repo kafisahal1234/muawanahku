@@ -8,7 +8,9 @@ import { kategori, PES, TAJ } from "./ambil.mjs";
 const TEMA = new RegExp(PES.source + "|keluarga|\\banak\\b|orang ?tua|parenting|remaja|ayah|\\bibu\\b|adab|akhlak|ilmu");
 
 const UJI = process.argv.includes("--uji");
-const MAKS = 200, HARI = 180;
+const MAKS = 200, HARI = 180, TAJ_HARI = 1500, MAKS_TAJ = 160;
+// judul berbahasa Arab (Syaikh Ayman Suwaid)
+const TAJ_AR = /تجويد|مخارج|مخرج|صفات|إدغام|ادغام|إخفاء|اخفاء|إقلاب|إظهار|الغنة|غنة|القلقلة|قلقلة|التفخيم|الترقيق|الوقف|النون الساكنة|الميم الساكنة|المدود|أحكام|تلاوة|الحروف|حرف /;
 // id channel diperiksa 18 Des 2026 (nama channel dari halaman channel). bebas = judul tanpa kategori dianggap "hikmah"
 // (channel dakwah); tanpa bebas = harus cocok kategori (channel yang juga memuat berita lembaga).
 export const CHANNEL = [
@@ -41,6 +43,17 @@ export const CHANNEL = [
   { id: "radiotajwid", nama: "Radio Tajwid", ch: "UCwAv3i3wMNDFJMt-dxLlFMw", bebas: 1, harus: TAJ, k: "tajwid" },
   { id: "rumahtajwid", nama: "Rumah Tajwid", ch: "UCNS9M-WwUySwTFsnsaG1zUw", bebas: 1, harus: TAJ, k: "tajwid" },
   { id: "udaridwan", nama: "Uda Ridwan Channel", ch: "UC0o6ONTHYoX-vmGYOUHW4zg", bebas: 1, harus: TAJ, k: "tajwid" },
+  // v8.37 guru tajwid yang tampil mengajar langsung (permintaan pengguna: "channel syeikh/ustadz yang mumpuni di bidang tajwid,
+  // menampilkan wajahnya, ada praktik langsung"); id dibaca dari halaman @handle 21 Des 2026. Video tajwid disimpan lebih lama (TAJ_HARI).
+  { id: "hardi", nama: "Ustadz Hardi Damri, Lc.", ch: "UC-XHranhWyDTUP4ouTfg0jg", bebas: 1, harus: TAJ, k: "tajwid", hari: TAJ_HARI, ekor: /hardi damri/i },
+  { id: "aisar", nama: "Aisar TV · Ust. Abu Hamid Fauzi", ch: "UCLiXpSf3kRxRHx5wHAW_OJA", bebas: 1, harus: TAJ, k: "tajwid", hari: TAJ_HARI, ekor: /abu hamid|fauzi bin isnen|aisar/i },
+  { id: "ayotahsin", nama: "Ayo Tahsin", ch: "UCRgFLWLuUw1acWlGaBnsThw", bebas: 1, harus: TAJ, k: "tajwid", hari: TAJ_HARI },
+  { id: "ahsantv", nama: "Ahsan TV · Talaqqi", ch: "UCucEgGqEX8vZv_9_cJm3qAA", bebas: 1, harus: TAJ, k: "tajwid", hari: TAJ_HARI },
+  { id: "ngajilagi", nama: "Ngaji Lagi Indonesia", ch: "UCpXhjEP4ZYCHU5tc40Y0nwg", bebas: 1, harus: TAJ, k: "tajwid", hari: TAJ_HARI },
+  { id: "tilawati", nama: "Tilawati Pusat", ch: "UCf-sqLlNz3g7xRGy864vctw", bebas: 1, harus: TAJ, k: "tajwid", hari: TAJ_HARI },
+  { id: "ummi", nama: "Ummi Foundation", ch: "UCYPjxXKT4S97dCcumqjsUkA", bebas: 1, harus: TAJ, k: "tajwid", hari: TAJ_HARI },
+  { id: "wafa", nama: "Wafa Indonesia", ch: "UCoDiLaFkcQ3Xh0sZRek1HHQ", bebas: 1, harus: TAJ, k: "tajwid", hari: TAJ_HARI },
+  { id: "ayman", nama: "Syaikh Ayman Suwaid", ch: "UCQGbYVRwUSbyaCSqkt-sSQg", bebas: 1, harus: TAJ_AR, k: "tajwid", hari: TAJ_HARI },
   { id: "khalid", nama: "Ustadz Khalid Basalamah", ch: "UCJHC3VbFsp7kJ2NxPGltwiw", bebas: 1, live: 1, ekor: /khalid basalamah/i },
 ];
 const UA = { "user-agent": "Mozilla/5.0 (compatible; MuawanahQu/1.0; +https://muawanahku.santripay.com)" };
@@ -102,8 +115,8 @@ export function gabung(lama, baru, now = Date.now()) {
   // judul sama dari channel yang sama (mis. murottal mingguan diunggah ulang) → cukup yang terbaru
   const sudah = new Set();
   return [...peta.values()].filter(x => x.t > now - ((CHANNEL.find(c => c.id === x.s) || {}).hari || HARI) * 864e5).sort((a, b) => b.t - a.t)
-    .filter(x => { const k = x.s.replace(/2$/, "") + "|" + x.j.toLowerCase().replace(/[^a-z0-9]/g, ""); if (sudah.has(k)) return false; sudah.add(k); return true; })
-    .slice(0, MAKS);
+    .filter(x => { const k = x.s.replace(/2$/, "") + "|" + x.j.toLowerCase().replace(/[^\p{L}\p{N}]/gu, ""); if (sudah.has(k)) return false; sudah.add(k); return true; })
+    .filter((x, n, a) => x.k === "tajwid" ? a.filter(y => y.k === "tajwid").indexOf(x) < MAKS_TAJ : a.filter(y => y.k !== "tajwid").indexOf(x) < MAKS);
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {

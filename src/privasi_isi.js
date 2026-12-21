@@ -29,7 +29,7 @@ export const PRIVASI_HTML = `
 <li><b>YouTube (youtube-nocookie.com)</b> (video pengajaran di menu Tajwid dan Video Islami) — hanya saat Anda mengetuk video; tanpa data akun atau santri.</li></ul>
 <h4>Izin perangkat</h4><ul>
 <li><b>Kamera / galeri</b>: hanya saat Anda mengunggah foto (bukti, profil, tanda tangan, Story, atau lampiran Asisten AI). Penghapusan latar foto dilakukan di HP Anda sendiri.</li>
-<li><b>Mikrofon</b>: hanya saat Anda menekan tombol bicara di Asisten AI.</li>
+<li><b>Mikrofon</b>: hanya saat Anda menekan tombol bicara di Asisten AI atau tombol "Rekam suaraku" di latihan Tajwid. Rekaman latihan Tajwid hanya diputar di HP Anda dan tidak dikirim ke mana pun.</li>
 <li><b>Lokasi</b>: hanya bila Anda menekan "Pakai lokasi HP (GPS)" di Jadwal Sholat. Lokasi disimpan di HP Anda saja dan tidak dikirim ke server.</li>
 <li><b>Notifikasi</b>: hanya bila Anda mengizinkannya.</li></ul>
 <p>Aplikasi tidak mengakses kontak, SMS, atau riwayat panggilan.</p>
