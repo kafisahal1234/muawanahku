@@ -1,0 +1,24 @@
+name: Teks kitab Fiqih (OCR per halaman)
+
+# v8.33: teks OCR per halaman kitab Fiqih dari archive.org → cabang fiqih-teks (bahan peta masalah → halaman kitab).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  teks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: sudo apt-get install -y -qq poppler-utils >/dev/null
+      - run: node tools/fiqih/teks.mjs
+      - name: Titip di cabang fiqih-teks
+        run: |
+          git config user.name "fiqih-bot" && git config user.email "fiqih-bot@users.noreply.github.com"
+          git checkout --orphan fiqih-teks && git rm -rqf . && mv teks/* . && git add -A && git commit -qm "teks kitab $(date +%s)" && git push -f origin fiqih-teks

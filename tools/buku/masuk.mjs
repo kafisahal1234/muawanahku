@@ -30,6 +30,15 @@ async function unduhDrive(id) {
   }
   throw new Error("Gagal mengunduh " + id);
 }
+// v8.33 sumber kedua: tautan unduh langsung (kitab cetakan lama di archive.org, bebas hak cipta)
+async function unduhUrl(u) {
+  for (let i = 0; i < 4; i++) {
+    const r = await fetch(u, { redirect: "follow" });
+    if (r.ok) return Buffer.from(await r.arrayBuffer());
+    console.log("unduh", u.slice(0, 120), r.status); await tidur(15000);
+  }
+  throw new Error("Gagal mengunduh " + u);
+}
 async function simpan(jalur, data, jenis) {
   const tok = randomUUID();
   await bucket.file(jalur).save(data, { resumable: false, contentType: jenis, metadata: { cacheControl: "public, max-age=31536000, immutable", metadata: { firebaseStorageDownloadTokens: tok } } });
@@ -39,15 +48,15 @@ async function simpan(jalur, data, jenis) {
 const daftar = JSON.parse(readFileSync("tools/buku/masuk.json", "utf8"));
 const ref = db.doc("mk_kalender/setelan"), awal = ((await ref.get()).data() || {}).bukuPdf || [];
 const ada = new Set(awal.map(b => b.menu + "|" + b.judul)), baru = [];
-await pastikanDrive();
+if (daftar.some(x => x.drive && !ada.has(x.menu + "|" + x.judul))) await pastikanDrive();
 for (const x of daftar) {
   if (ada.has(x.menu + "|" + x.judul)) { console.log("sudah ada:", x.judul); continue; }
-  const buf = await unduhDrive(x.drive); writeFileSync("/tmp/b.pdf", buf);
+  const buf = x.url ? await unduhUrl(x.url) : await unduhDrive(x.drive); writeFileSync("/tmp/b.pdf", buf);
   const hal = +String(execFileSync("pdfinfo", ["/tmp/b.pdf"])).match(/Pages:\s+(\d+)/)[1];
   execFileSync("pdftoppm", ["-jpeg", "-jpegopt", "quality=78", "-f", "1", "-l", "1", "-singlefile", "-scale-to-x", "360", "-scale-to-y", "-1", "/tmp/b.pdf", "/tmp/b"]);
-  const id = "bk" + x.drive.slice(-10).replace(/[^A-Za-z0-9]/g, "");
+  const id = x.drive ? "bk" + x.drive.slice(-10).replace(/[^A-Za-z0-9]/g, "") : "bk" + (x.kunci || x.judul).replace(/[^A-Za-z0-9]/g, "").slice(-14);
   const url = await simpan(`buku/${id}.pdf`, buf, "application/pdf"), sampul = await simpan(`buku/${id}.jpg`, readFileSync("/tmp/b.jpg"), "image/jpeg");
-  baru.push({ id, ...(x.kunci ? { kunci: x.kunci } : {}), menu: x.menu, judul: x.judul, url, sampul, b: buf.length, hal, oleh: "sistem", ts: Date.now() });
+  baru.push({ id, ...(x.kunci ? { kunci: x.kunci } : {}), menu: x.menu, judul: x.judul, url, sampul, b: buf.length, hal, oleh: "sistem", ts: Date.now(), ...(x.url ? { asal: x.url } : {}) });
   console.log("masuk:", x.judul, hal, "hal,", buf.length, "byte");
 }
 const kunciDari = new Map(daftar.filter(x => x.kunci).map(x => [x.menu + "|" + x.judul, x.kunci]));
