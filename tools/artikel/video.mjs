@@ -60,9 +60,9 @@ export const CHANNEL = [
   { id: "yassar", nama: "Yassar Qur'an Academy", ch: "UCxrPOVi3LHbYZbwqzLqI60Q", bebas: 1, harus: TAJ, k: "tajwid", hari: TAJ_HARI },
   { id: "metodeummi", nama: "Belajar Ngaji Metode Ummi", ch: "UCP3BhSn8KDhY69WDkTAHmKQ", bebas: 1, harus: TAJ, k: "tajwid", hari: TAJ_HARI },
   // v8.39 kajian fiqih mazhab Syafi'i (hanya judul yang cocok kategori)
-  { id: "ngajisyafii", nama: "Ngaji Mazhab Syafi'i", ch: "UCdlcnUPAr9bvrCw3qFcPFAA" },
-  { id: "nawawi", nama: "Ma'had Imam An-Nawawi", ch: "UCIPbHLRQZN45NVA8bFYCXbA" },
-  { id: "tjfiqih", nama: "Tanya Jawab Fiqih Syafi'i", ch: "UCSR2noeXmYob-SHD46h3h4A" },
+  { id: "ngajisyafii", nama: "Ngaji Mazhab Syafi'i", ch: "UCdlcnUPAr9bvrCw3qFcPFAA", bebas: 1, k: "fiqih" },
+  { id: "nawawi", nama: "Ma'had Imam An-Nawawi", ch: "UCIPbHLRQZN45NVA8bFYCXbA", tolak: /jami'?u?d? ?durus|nahwu|nahw|shorof|sharaf|balaghah|bahasa arab|mufradat|maf'?ul/i },
+  { id: "tjfiqih", nama: "Tanya Jawab Fiqih Syafi'i", ch: "UCSR2noeXmYob-SHD46h3h4A", bebas: 1, k: "fiqih" },
   { id: "khalid", nama: "Ustadz Khalid Basalamah", ch: "UCJHC3VbFsp7kJ2NxPGltwiw", bebas: 1, live: 1, ekor: /khalid basalamah/i },
 ];
 const UA = { "user-agent": "Mozilla/5.0 (compatible; MuawanahQu/1.0; +https://muawanahku.santripay.com)" };
