@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v8.46", tgl: "22 Des 2026", penting: true,
+    staf: ["Halaman kitab di Maktabah kini seperti kitab sungguhan: kertas putih, huruf Arab naskh yang pas, judul fasal, terjemah huruf serif rapi, tombol Terjemahkan & Beri harakat di tiap halaman, dan tombol stabilo kuning."],
+    wali: ["Tampilan baca kitab di menu Fiqih & Kitab lebih rapi seperti kitab sungguhan."] },
   { v: "v8.45", tgl: "21 Des 2026", penting: true,
     staf: ["Menu baru Maktabah (perpustakaan kitab) di dalam menu Fiqih & Kitab: Safinatun Najah, Jazariyah, dan Arba'in Nawawi dibaca seperti kitab, dengan terjemah, pilihan harakat, ukuran & jenis huruf, mode malam, penanda, dan stabilo.", "Tiap kitab punya info lengkap: pengarang, wafat, asal, riwayat singkat, jenis karya, dan kitab terkait.", "Menu lebih ringkas: Tajwid & Iqra jadi satu menu, Fiqih & Maktabah jadi satu menu."],
     wali: ["Menu Fiqih & Kitab: baca kitab Safinatun Najah, Jazariyah, dan Arba'in Nawawi lengkap dengan terjemah.", "Tajwid dan Buku Iqra kini satu menu."] },
