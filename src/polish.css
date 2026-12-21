@@ -6152,3 +6152,86 @@ html[data-tema=gelap] .mk-cari input{background:transparent!important;color:#1A1
 .mk-baca .mk-hal-ats .mk-hal-bab{flex:0 1 auto;text-align:left}
 .mk-baca .mk-hal-ats .mk-hal-kitab{flex:0 1 auto}
 .mk-baca .mk-pp .mk-tr{text-align:left;hyphens:manual}
+/* v8.55 Tombol terang/gelap menu Fiqih & Kitab — selalu terlihat di kepala (ikon + tulisan) */
+.tk-btn{flex:none;display:inline-flex;align-items:center;gap:5px;height:34px;padding:0 12px 0 10px;border-radius:999px;border:1px solid rgba(255,255,255,.34);background:rgba(255,255,255,.16);color:#fff;font:700 12.5px/1 inherit;font-family:inherit;cursor:pointer;white-space:nowrap}
+.tk-btn:active{transform:scale(.95)}
+.tk-btn svg{flex:none}
+.mk-top .tk-btn{margin-left:auto}
+.mk-top .tk-btn+.mk-alat,.mk-top .tk-btn+*{margin-left:0}
+@media (max-width:380px){.tk-btn.sempit span{display:none}.tk-btn.sempit{padding:0;width:34px;justify-content:center}}
+.mk-pil2 button svg{color:#0F6B4A}
+html[data-tema=gelap] .mk-pil2 button svg{color:#8FD6B5}
+/* v8.55 Beranda Fiqih & Kitab (dirombak total) */
+.fb{padding-top:2px}
+.fb-cari{position:relative;overflow:hidden;margin:0 0 14px;padding:16px 14px 13px;border-radius:20px;background:#E6F2EC;border:1px solid #CFE5DA}
+.fb-cari-ar{position:absolute;left:-6px;top:-18px;font:700 92px/1 "LPMQ","Amiri",serif;color:#0F6B4A;opacity:.07;pointer-events:none}
+.fb-cari h2{position:relative;margin:0 0 10px;font-size:18px;font-weight:800;color:#0B4F37;letter-spacing:-.2px}
+.fb-kotak{position:relative;display:flex;align-items:center;gap:8px;height:50px;padding:0 8px 0 14px;border-radius:14px;background:#fff;box-shadow:0 2px 0 #C3DCCF,0 6px 16px rgba(15,107,74,.10);color:#0F6B4A}
+.fb-kotak input{flex:1;min-width:0;height:100%;border:0;background:transparent;font:500 15.5px inherit;font-family:inherit;color:#13221B;outline:none}
+.fb-kotak input::placeholder{color:#7C9088}
+.fb-kotak button{width:34px;height:34px;border:0;border-radius:50%;background:#EEF3F0;color:#4A5E55;display:flex;align-items:center;justify-content:center}
+.fb-contoh{position:relative;margin:9px 2px 0;font-size:12.5px;color:#4D6158}
+.fb-contoh button{border:0;background:none;padding:0;font:inherit;font-weight:700;color:#0F6B4A;text-decoration:underline;text-decoration-color:rgba(15,107,74,.35);text-underline-offset:3px;cursor:pointer}
+.fb-lanjut{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 14px;padding:10px 12px 10px 10px;border:1px solid #E1E8E4;border-radius:16px;background:var(--card,#fff);text-align:left;font:inherit;color:inherit;cursor:pointer}
+.fb-lanjut .mk-sampul{width:46px;height:62px;flex:none}
+.fb-lanjut-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.fb-lanjut-t small{font-size:11.5px;font-weight:700;color:#0F6B4A}
+.fb-lanjut-t b{font-size:15px;line-height:1.25}
+.fb-lanjut-t em{font-style:normal;font-size:12.5px;color:#6A7B73;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fb-lanjut-go{flex:none;display:inline-flex;align-items:center;gap:2px;height:34px;padding:0 10px 0 13px;border-radius:999px;background:#0F6B4A;color:#fff;font-size:13px;font-weight:700}
+.fb-pintu{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 18px}
+.fb-pintu button{position:relative;display:grid;grid-template-columns:38px 1fr;grid-template-rows:auto auto;column-gap:10px;align-items:center;min-height:64px;padding:10px 10px;border:1px solid color-mix(in srgb,var(--w) 22%,transparent);border-radius:16px;background:color-mix(in srgb,var(--w) 7%,var(--card,#fff));text-align:left;font:inherit;color:inherit;cursor:pointer}
+.fb-pintu button:active{transform:scale(.97)}
+.fb-pintu-ic{grid-row:1/3;width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;background:var(--w);color:#fff}
+.fb-pintu b{font-size:14px;line-height:1.2;align-self:end}
+.fb-pintu small{font-size:11.5px;line-height:1.3;color:#5F7068;align-self:start}
+.fb-jd{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 2px 9px}
+.fb-jd b{font-size:15.5px;font-weight:800}
+.fb-jd button{border:0;background:none;padding:4px 0;font:inherit;font-size:13px;font-weight:700;color:#0F6B4A;cursor:pointer}
+.fb-rak{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 12px;margin:0 -12px 18px;padding:2px 12px 4px;scrollbar-width:none}
+.fb-rak::-webkit-scrollbar{display:none}
+.fb-rak button{flex:none;width:98px;scroll-snap-align:start;display:flex;flex-direction:column;gap:3px;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.fb-rak .mk-sampul{width:98px;height:132px}
+.fb-rak b{font-size:12.5px;line-height:1.25;margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.fb-rak small{font-size:11px;color:#6A7B73;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fb-pop{display:flex;gap:8px;overflow-x:auto;margin:0 -12px 18px;padding:0 12px 2px;scrollbar-width:none}
+.fb-pop::-webkit-scrollbar{display:none}
+.fb-pop button{flex:none;height:36px;padding:0 14px;border:1px solid #D5E3DC;border-radius:999px;background:var(--card,#fff);font:inherit;font-size:13px;font-weight:600;color:#1F3A2E;cursor:pointer;white-space:nowrap}
+.fb-topik{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 6px;margin:0 0 18px}
+.fb-topik button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 2px;border:0;border-radius:14px;background:none;font:inherit;color:inherit;cursor:pointer;text-align:center}
+.fb-topik-ic{width:48px;height:48px;border-radius:16px;display:flex;align-items:center;justify-content:center;background:#E9F3EE;color:#0F6B4A}
+.fb-topik .t-muamalah .fb-topik-ic,.fb-topik .t-nikah .fb-topik-ic,.fb-topik .t-waris .fb-topik-ic{background:#F6EEDD;color:#9A6B1F}
+.fb-topik b{font-size:12px;line-height:1.2}
+.fb-topik small{font-size:10.5px;color:#7A8A83}
+.fb-hari{display:flex;flex-direction:column;gap:5px;width:100%;margin:0 0 14px;padding:14px;border:1px solid #EADBB6;border-radius:16px;background:#FBF6EA;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.fb-hari small{display:flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;color:#8A5E14}
+.fb-hari b{font-size:15.5px;line-height:1.3}
+.fb-hari p{margin:0;font-size:13.5px;line-height:1.5;color:#4F5A55;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.fb-hari-go{display:inline-flex;align-items:center;gap:3px;font-size:13px;font-weight:700;color:#8A5E14}
+.fb-hk{display:flex;align-items:center;gap:12px;width:100%;padding:9px 12px;border:0;background:none;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.fb-hk .mk-sampul{width:38px;height:52px;flex:none}
+@media (min-width:700px){.fb-pintu{grid-template-columns:repeat(4,1fr)}.fb-topik{grid-template-columns:repeat(6,1fr)}}
+html[data-tema=gelap] .fb-cari{background:#14281F;border-color:#24453A}
+html[data-tema=gelap] .fb-cari-ar{color:#8FD6B5;opacity:.08}
+html[data-tema=gelap] .fb-cari h2{color:#DDF1E7}
+html[data-tema=gelap] .fb-kotak{background:#1C2622;box-shadow:0 2px 0 #0D1A15;color:#8FD6B5}
+html[data-tema=gelap] .fb-kotak input{color:#E8EEEB}
+html[data-tema=gelap] .fb-kotak input::placeholder{color:#7F938A}
+html[data-tema=gelap] .fb-kotak button{background:#26332D;color:#B9C8C1}
+html[data-tema=gelap] .fb-contoh{color:#A9B8B1}
+html[data-tema=gelap] .fb-contoh button,html[data-tema=gelap] .fb-jd button,html[data-tema=gelap] .fb-lanjut-t small{color:#8FD6B5}
+html[data-tema=gelap] .fb-lanjut{border-color:#2A3732}
+html[data-tema=gelap] .fb-lanjut-t em,html[data-tema=gelap] .fb-rak small,html[data-tema=gelap] .fb-topik small{color:#93A39C}
+html[data-tema=gelap] .fb-lanjut-go{background:#1E8A60}
+html[data-tema=gelap] .fb-pintu button{background:color-mix(in srgb,var(--w) 16%,#151B18);border-color:color-mix(in srgb,var(--w) 35%,transparent)}
+html[data-tema=gelap] .fb-pintu small{color:#A3B2AB}
+html[data-tema=gelap] .fb-pop button{background:#1A221F;border-color:#2C3A34;color:#D9E4DF}
+html[data-tema=gelap] .fb-topik-ic{background:#1B2E26;color:#8FD6B5}
+html[data-tema=gelap] .fb-topik .t-muamalah .fb-topik-ic,html[data-tema=gelap] .fb-topik .t-nikah .fb-topik-ic,html[data-tema=gelap] .fb-topik .t-waris .fb-topik-ic{background:#2E2617;color:#E2B964}
+html[data-tema=gelap] .fb-hari{background:#231F15;border-color:#4A3D20}
+html[data-tema=gelap] .fb-hari small,html[data-tema=gelap] .fb-hari-go{color:#E2B964}
+html[data-tema=gelap] .fb-hari p{color:#B7C0BB}
+.mk-top.gelap .mk-ib{width:38px;height:38px}
+.mk-top .tk-btn{height:36px}
+.kb-pp .kb-pp-tr,.kb-pp-tr{text-align:left!important;hyphens:manual}
+.fb-kotak input::-webkit-search-cancel-button{display:none;-webkit-appearance:none}
