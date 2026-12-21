@@ -9,6 +9,7 @@ const TEMA = new RegExp(PES.source + "|keluarga|\\banak\\b|orang ?tua|parenting|
 
 const UJI = process.argv.includes("--uji");
 const MAKS = 200, HARI = 180, TAJ_HARI = 1500, MAKS_TAJ = 160;
+// v8.39 dibuang: Ayo Tahsin (ternyata toko), Ahsan TV (id salah), Aisar & Ayman (feed kosong)
 // judul berbahasa Arab (Syaikh Ayman Suwaid)
 const TAJ_AR = /تجويد|مخارج|مخرج|صفات|إدغام|ادغام|إخفاء|اخفاء|إقلاب|إظهار|الغنة|غنة|القلقلة|قلقلة|التفخيم|الترقيق|الوقف|النون الساكنة|الميم الساكنة|المدود|أحكام|تلاوة|الحروف|حرف /;
 // id channel diperiksa 18 Des 2026 (nama channel dari halaman channel). bebas = judul tanpa kategori dianggap "hikmah"
@@ -45,23 +46,19 @@ export const CHANNEL = [
   { id: "udaridwan", nama: "Uda Ridwan Channel", ch: "UC0o6ONTHYoX-vmGYOUHW4zg", bebas: 1, harus: TAJ, k: "tajwid" },
   // v8.37 guru tajwid yang tampil mengajar langsung (permintaan pengguna: "channel syeikh/ustadz yang mumpuni di bidang tajwid,
   // menampilkan wajahnya, ada praktik langsung"); id dibaca dari halaman @handle 21 Des 2026. Video tajwid disimpan lebih lama (TAJ_HARI).
-  { id: "hardi", nama: "Ustadz Hardi Damri, Lc.", ch: "UC-XHranhWyDTUP4ouTfg0jg", bebas: 1, harus: TAJ, k: "tajwid", hari: TAJ_HARI, ekor: /hardi damri/i },
-  { id: "aisar", nama: "Aisar TV · Ust. Abu Hamid Fauzi", ch: "UCLiXpSf3kRxRHx5wHAW_OJA", bebas: 1, harus: TAJ, k: "tajwid", hari: TAJ_HARI, ekor: /abu hamid|fauzi bin isnen|aisar/i },
-  { id: "ayotahsin", nama: "Ayo Tahsin", ch: "UCRgFLWLuUw1acWlGaBnsThw", bebas: 1, harus: TAJ, k: "tajwid", hari: TAJ_HARI },
-  { id: "ahsantv", nama: "Ahsan TV · Talaqqi", ch: "UCucEgGqEX8vZv_9_cJm3qAA", bebas: 1, harus: TAJ, k: "tajwid", hari: TAJ_HARI },
+  { id: "hardi", nama: "Ustadz Hardi Damri, Lc.", ch: "UC-XHranhWyDTUP4ouTfg0jg", bebas: 1, live: 1, harus: TAJ, k: "tajwid", hari: TAJ_HARI, ekor: /hardi damri/i },
   { id: "ngajilagi", nama: "Ngaji Lagi Indonesia", ch: "UCpXhjEP4ZYCHU5tc40Y0nwg", bebas: 1, harus: TAJ, k: "tajwid", hari: TAJ_HARI },
   { id: "tilawati", nama: "Tilawati Pusat", ch: "UCf-sqLlNz3g7xRGy864vctw", bebas: 1, harus: TAJ, k: "tajwid", hari: TAJ_HARI },
   { id: "ummi", nama: "Ummi Foundation", ch: "UCYPjxXKT4S97dCcumqjsUkA", bebas: 1, harus: TAJ, k: "tajwid", hari: TAJ_HARI },
   { id: "wafa", nama: "Wafa Indonesia", ch: "UCoDiLaFkcQ3Xh0sZRek1HHQ", bebas: 1, harus: TAJ, k: "tajwid", hari: TAJ_HARI },
-  { id: "ayman", nama: "Syaikh Ayman Suwaid", ch: "UCQGbYVRwUSbyaCSqkt-sSQg", bebas: 1, harus: TAJ_AR, k: "tajwid", hari: TAJ_HARI },
   { id: "khalid", nama: "Ustadz Khalid Basalamah", ch: "UCJHC3VbFsp7kJ2NxPGltwiw", bebas: 1, live: 1, ekor: /khalid basalamah/i },
 ];
 const UA = { "user-agent": "Mozilla/5.0 (compatible; MuawanahQu/1.0; +https://muawanahku.santripay.com)" };
 const ENT = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", "#39": "'" };
 const urai = s => String(s || "").replace(/&(#?\w+);/g, (m, n) => ENT[n] ?? (n[0] === "#" ? String.fromCodePoint(+n.slice(1)) : m)).replace(/\s+/g, " ").trim();
 // siaran langsung / rekaman live (panjang berjam-jam), cuplikan acara, dan promosi tidak diambil
-const BUANG_V = /\blive\b|🔴|siaran langsung|livestream|streaming|road to|teaser|trailer|promo|behind the scene|vlog|#shorts|haul\b|harlah|khitan|khataman|milad .*\d{3}|wisuda|pelantikan|rakernas|muktamar|resepsi/i;
-const LIVE = /^\s*(\[\s*live\s*\]|live\s*[|:\-])\s*/i;
+const BUANG_V = /\blive\b|🔴|siaran langsung|livestream|streaming|road to|teaser|trailer|promo|behind the scene|vlog|#shorts|haul\b|halal ?bihalal|harlah|khitan|khataman|milad .*\d{3}|wisuda|pelantikan|rakernas|muktamar|resepsi/i;
+const LIVE = /^\s*(\d{1,2} \w{3}\.? \d{4}\s*\|\s*)?(\[\s*live\s*\]|live\b\s*[|:\-]?)\s*/i;
 // judul HURUF BESAR SEMUA → huruf awal tiap kata saja (lebih enak dibaca); singkatan umum tetap
 const SINGKAT = new Set(["SWT", "SAW", "QS", "NU", "UAS", "UAH", "MUI", "TPQ", "KH", "HR", "II", "III"]);
 function rapiJudul(j, c) {
@@ -78,25 +75,96 @@ function rapiJudul(j, c) {
 }
 const SHOLAWAT = /shalawat|sholawat|selawat|qasidah|qosidah|nasyid|maulid|selection|burdah|dziba|habsyi|lalaran|nadham|nazham/i;
 
+// v8.39 RSS YouTube menolak server GitHub (HTTP 503 hampir semua channel) → utamakan YouTube Data API v3 resmi
+// (token akun layanan pondok lewat WIF, kuota gratis 10.000/hari; satu putaran ±70 unit). RSS hanya cadangan.
+const tidur = ms => new Promise(r => setTimeout(r, ms));
+const TOKEN = process.env.TOKEN, NOMOR = "520791575014";
+let apiSiap = null;
+async function pastikanApi(log) {
+  if (!TOKEN) return false;
+  if (apiSiap !== null) return apiSiap;
+  const H = { Authorization: "Bearer " + TOKEN };
+  try {
+    const j = await (await fetch(`https://serviceusage.googleapis.com/v1/projects/${NOMOR}/services/youtube.googleapis.com`, { headers: H })).json();
+    log("YouTube Data API: " + (j.state || JSON.stringify(j).slice(0, 200)));
+    if (j.state !== "ENABLED") {
+      const e = await fetch(`https://serviceusage.googleapis.com/v1/projects/${NOMOR}/services/youtube.googleapis.com:enable`, { method: "POST", headers: H });
+      log("mengaktifkan YouTube Data API: " + e.status); await tidur(45000);
+    }
+    apiSiap = true;
+  } catch (e) { log("serviceusage gagal: " + e.message); apiSiap = true; }
+  return apiSiap;
+}
+async function api(jalur, q) {
+  const u = "https://www.googleapis.com/youtube/v3/" + jalur + "?" + new URLSearchParams(q);
+  for (let k = 0; k < 3; k++) {
+    const r = await fetch(u, { headers: { Authorization: "Bearer " + TOKEN, "x-goog-user-project": "muawanahku-15687" } });
+    if (r.ok) return r.json();
+    const t = await r.text();
+    if (r.status === 403 && /accessNotConfigured|SERVICE_DISABLED/.test(t) && k < 2) { await tidur(30000); continue; }
+    throw new Error("API " + r.status + " " + t.slice(0, 200));
+  }
+}
+const detik = d => { const m = String(d || "").match(/P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/) || []; return (+m[1] || 0) * 86400 + (+m[2] || 0) * 3600 + (+m[3] || 0) * 60 + (+m[4] || 0); };
+// hasil API dibentuk sama dengan entri RSS agar saringan di bawah tetap satu
+async function ambilApi(ch) {
+  const pl = await api("playlistItems", { part: "contentDetails", playlistId: "UU" + ch.slice(2), maxResults: 30 });
+  const ids = (pl.items || []).map(x => x.contentDetails.videoId);
+  if (!ids.length) return [];
+  const v = await api("videos", { part: "snippet,contentDetails,statistics,liveStreamingDetails", id: ids.join(","), maxResults: 50 });
+  return (v.items || []).map(x => ({
+    i: x.id, j: x.snippet.title, t: Date.parse(x.snippet.publishedAt),
+    views: +(x.statistics && x.statistics.viewCount || 0),
+    shorts: detik(x.contentDetails.duration) <= 75, // video pendek (Shorts)
+    jalan: x.snippet.liveBroadcastContent !== "none", // sedang/akan tayang
+    live: !!x.liveStreamingDetails,
+  }));
+}
+async function ambilRss(ch) {
+  let st = 0;
+  for (let k = 0; k < 3; k++) {
+    if (k) await tidur(4000 * 2 ** (k - 1) + Math.random() * 2000);
+    try {
+      const r = await fetch((k % 2 ? "https://youtube.com" : "https://www.youtube.com") + "/feeds/videos.xml?channel_id=" + ch, { headers: UA });
+      if (r.ok) {
+        return ((await r.text()).match(/<entry>[\s\S]*?<\/entry>/g) || []).map(b => ({
+          i: (b.match(/<yt:videoId>([\w-]{11})<\/yt:videoId>/) || [])[1],
+          j: urai((b.match(/<title>([\s\S]*?)<\/title>/) || [])[1]),
+          t: Date.parse((b.match(/<published>([^<]+)<\/published>/) || [])[1] || ""),
+          views: +((b.match(/views="(\d+)"/) || [])[1] || 0),
+          shorts: /\/shorts\//.test(b), jalan: false, live: null,
+        }));
+      }
+      st = r.status; if (st === 404) break;
+    } catch (e) { st = e.message; }
+  }
+  return { gagal: st };
+}
+async function ambilChannel(c, log) {
+  if (await pastikanApi(log)) {
+    try { return { l: await ambilApi(c.ch), lewat: "api" }; } catch (e) { log(`${c.id}: ${e.message}`); }
+  }
+  const x = await ambilRss(c.ch);
+  return Array.isArray(x) ? { l: x, lewat: "rss" } : { gagal: x.gagal };
+}
 export async function kumpulkan(log = console.log) {
   const hasil = [];
   for (const c of CHANNEL) {
-    let n = 0, lolos = 0;
+    let n = 0, lolos = 0, lewat = "";
+    if (!TOKEN) await tidur(1200 + Math.random() * 1200);
     try {
-      const r = await fetch("https://www.youtube.com/feeds/videos.xml?channel_id=" + c.ch, { headers: UA });
-      if (!r.ok) { log(`${c.id}: HTTP ${r.status}`); continue; }
-      const x = await r.text();
-      for (const b of x.match(/<entry>[\s\S]*?<\/entry>/g) || []) {
+      const x = await ambilChannel(c, log);
+      if (x.gagal) { log(`${c.id}: gagal ${x.gagal}`); continue; }
+      lewat = x.lewat;
+      for (const e of x.l) {
         n++;
-        const i = (b.match(/<yt:videoId>([\w-]{11})<\/yt:videoId>/) || [])[1];
-        let j = urai((b.match(/<title>([\s\S]*?)<\/title>/) || [])[1]);
-        if (/\/shorts\//.test(b)) continue; // video pendek (Shorts) tidak diambil
-        const views = +((b.match(/views="(\d+)"/) || [])[1] || 0);
-        if (c.live && LIVE.test(j)) { if (!views) continue; j = j.replace(LIVE, ""); } // rekaman live yang sudah selesai
+        let j = urai(e.j), i = e.i;
+        if (e.shorts || e.jalan) continue; // Shorts & siaran yang sedang/akan tayang tidak diambil
+        if (c.live && LIVE.test(j)) { if (!e.views) continue; j = j.replace(LIVE, ""); } // rekaman live yang sudah selesai
         if (c.tolak && c.tolak.test(j)) continue;
         if (c.harus && !(c.harus instanceof RegExp ? c.harus : TEMA).test(j.toLowerCase())) continue;
         j = rapiJudul(j, c);
-        const t = Date.parse((b.match(/<published>([^<]+)<\/published>/) || [])[1] || "");
+        const t = e.t;
         if (!i || !j || BUANG_V.test(j)) continue;
         // channel dakwah: judul tanpa kata kategori tetap masuk sebagai Hikmah, asal lolos saringan berita/politik
         const k = c.k || (SHOLAWAT.test(j) && kategori(j + " doa") ? "doa" : kategori(c.bebas ? j + " kajian" : j, [], !c.bebas));
@@ -104,9 +172,20 @@ export async function kumpulkan(log = console.log) {
         hasil.push({ i, j: j.replace(/\s*#\S+/g, "").slice(0, 160), s: c.id, k, t: isNaN(t) ? Date.now() : t }); lolos++;
       }
     } catch (e) { log(`${c.id}: gagal ${e.message}`); }
-    log(`${c.id}: mentah=${n} lolos=${lolos}`);
+    log(`${c.id}: mentah=${n} lolos=${lolos} (${lewat})`);
   }
   return hasil;
+}
+// pencarian channel (workflow input "cari"): hanya menampilkan nama, id, jumlah pelanggan — untuk memilih channel baru
+async function cariChannel(kata) {
+  for (const q of kata.split("|").map(x => x.trim()).filter(Boolean)) {
+    const r = q.startsWith("@") ? await api("channels", { part: "snippet,statistics", forHandle: q })
+      : await api("search", { part: "snippet", type: "channel", q, maxResults: 15, regionCode: "ID" });
+    const ids = (r.items || []).map(x => x.id.channelId || x.id).filter(Boolean);
+    const d = ids.length ? await api("channels", { part: "snippet,statistics", id: ids.join(",") }) : { items: [] };
+    console.log("== " + q);
+    for (const x of d.items || []) console.log(`  ${x.id} | ${x.snippet.title} | ${x.snippet.customUrl || ""} | pelanggan ${x.statistics.subscriberCount} | video ${x.statistics.videoCount}`);
+  }
 }
 export function gabung(lama, baru, now = Date.now()) {
   // v8.8 video lama yang judulnya soal hukum/fiqih dipindah ke kategori Fiqih
@@ -120,6 +199,7 @@ export function gabung(lama, baru, now = Date.now()) {
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
+  if (process.env.CARI) { await pastikanApi(console.log); await cariChannel(process.env.CARI); process.exit(0); }
   const hasil = await kumpulkan();
   if (UJI) { gabung([], hasil).forEach(x => console.log(`[${x.s}/${x.k}] ${new Date(x.t).toISOString().slice(0, 10)} ${x.j}`)); process.exit(0); }
   if (!hasil.length) { console.log("Tidak ada video yang terambil — dokumen tidak diubah."); process.exit(0); }
