@@ -1,0 +1,31 @@
+name: Periksa calon kitab Fiqih
+
+# Rencana menu Fiqih: unduh calon kitab dari archive.org, gambar halaman depan (penerbit, tahun, hak cetak) → cabang fiqih-calon untuk diperiksa.
+on:
+  workflow_dispatch:
+    inputs:
+      calon:
+        description: 'JSON {"item": [id archive.org], "cari": [kueri], "maks": byte}'
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  periksa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: sudo apt-get install -y -qq poppler-utils >/dev/null
+      - name: Unduh & gambar halaman depan
+        env:
+          CALON: ${{ github.event.inputs.calon }}
+        run: node tools/fiqih/calon.mjs
+      - name: Titip di cabang fiqih-calon
+        run: |
+          git config user.name "fiqih-bot" && git config user.email "fiqih-bot@users.noreply.github.com"
+          git checkout --orphan fiqih-calon && git rm -rqf . && mv calon/* . && git add -A && git commit -qm "calon kitab $(date +%s)" && git push -f origin fiqih-calon
