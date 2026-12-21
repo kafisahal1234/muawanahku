@@ -1,8 +1,16 @@
 [
-  {"drive":"1mAuJ5J7mKPWtW5OUXWB4xNpncT5XGWa5","menu":"iqra","judul":"Tahapan Pembelajaran Metode Iqro'","kunci":"iqro-tahapan"},
-  {"drive":"1vmUoSn_w92aMIM_Ji07G7vPjBu8wemKn","menu":"iqra","judul":"Penanaman Konsep Metode Iqro'","kunci":"iqro-konsep"},
-  {"drive":"1Tm-0zQyG8da0k669XHTZ3jEZ_p-uC2vY","menu":"tajwid","judul":"Pengantar Ilmu Tajwid & Makharijul Huruf","kunci":"tajwid-dasar"},
-  {"drive":"19TXpun7s_CA5sAwDkUs3iPdaSnfRukQm","menu":"tajwid","judul":"Dasar-Dasar Tilawah Shahihah","kunci":"tilawah"},
-  {"drive":"1FEuvtE-VyMbBWu9_GMFPmpIausYlPkdP","menu":"tajwid","judul":"Karakteristik Huruf Hijaiyah","kunci":"karakteristik"},
-  {"drive":"1uGoAT3xop0Ah7CGuGga8v8wv0KGd1Ads","menu":"tajwid","judul":"Muqaddimah Al-Jazariyah","kunci":"jazariyah"}
+  {"drive": "1mAuJ5J7mKPWtW5OUXWB4xNpncT5XGWa5", "menu": "iqra", "judul": "Tahapan Pembelajaran Metode Iqro'", "kunci": "iqro-tahapan"},
+  {"drive": "1vmUoSn_w92aMIM_Ji07G7vPjBu8wemKn", "menu": "iqra", "judul": "Penanaman Konsep Metode Iqro'", "kunci": "iqro-konsep"},
+  {"drive": "1Tm-0zQyG8da0k669XHTZ3jEZ_p-uC2vY", "menu": "tajwid", "judul": "Pengantar Ilmu Tajwid & Makharijul Huruf", "kunci": "tajwid-dasar"},
+  {"drive": "19TXpun7s_CA5sAwDkUs3iPdaSnfRukQm", "menu": "tajwid", "judul": "Dasar-Dasar Tilawah Shahihah", "kunci": "tilawah"},
+  {"drive": "1FEuvtE-VyMbBWu9_GMFPmpIausYlPkdP", "menu": "tajwid", "judul": "Karakteristik Huruf Hijaiyah", "kunci": "karakteristik"},
+  {"drive": "1uGoAT3xop0Ah7CGuGga8v8wv0KGd1Ads", "menu": "tajwid", "judul": "Muqaddimah Al-Jazariyah", "kunci": "jazariyah"},
+  {"url": "https://archive.org/download/AAlexandrina-066208/066208_%D8%B4%D8%B1%D8%AD_%D9%83%D8%A7%D8%B4%D9%81%D8%A9_%D8%A7%D9%84%D8%B3%D8%AC%D8%A7_%D9%84%D9%84%D8%B4%D9%8A%D8%AE_%D8%A7%D8%A8%D9%89_%D8%B9%D8%A8%D8%AF_%D8%A7%D9%84%D9%85%D8%B9%D8%B7%D9%89_%D9%85%D8%AD%D9%85%D8%AF_%D9%86%D9%88%D9%88%D9%89_%D8%B9_%D9%84%D9%84%D8%B4%D9%8A%D8%AE.pdf", "menu": "fiqih", "judul": "Kasyifatus Saja Syarh Safinatun Naja", "kunci": "fq-kasyifah"},
+  {"url": "https://archive.org/download/AAlexandrina-060212/060212_%D9%83%D8%AA%D8%A7%D8%A8_%D9%81%D8%AA%D8%AD_%D8%A7%D9%84%D9%82%D8%B1%D9%8A%D8%A8_%3D_R%C3%A9v%C3%A9lation_de_l%27omnipr%C3%A9sent.pdf", "menu": "fiqih", "judul": "Fathul Qarib Al-Mujib", "kunci": "fq-fathulqarib"},
+  {"url": "https://archive.org/download/AAlexandrina-194256/194256_%D9%83%D8%AA%D8%A7%D8%A8_%D8%A8%D8%AF%D8%A7%D9%8A%D8%A9_%D8%A7%D9%84%D9%85%D8%AC%D8%AA%D9%87%D8%AF_%D9%88%D9%86%D9%87%D8%A7%D9%8A%D8%A9_%D8%A7%D9%84%D9%85%D9%82%D8%AA%D8%B5%D8%AF.pdf", "menu": "fiqih", "judul": "Bidayatul Mujtahid wa Nihayatul Muqtashid", "kunci": "fq-bidayah"},
+  {"url": "https://archive.org/download/AAlexandrina-020615/020615_%D9%83%D8%AA%D8%A7%D8%A8_%D8%A7%D9%84%D9%81%D9%82%D9%87_%D8%B9%D9%84%D9%89_%D8%A7%D9%84%D9%85%D8%B0%D8%A7%D9%87%D8%A8_%D8%A7%D9%84%D8%A7%D8%B1%D8%A8%D8%B9%D8%A9.pdf", "menu": "fiqih", "judul": "Al-Fiqh 'ala al-Madzahib al-Arba'ah · Juz 1 (Ibadah)", "kunci": "fq-jaziri-1"},
+  {"url": "https://archive.org/download/AAlexandrina-020614/020614_%D9%83%D8%AA%D8%A7%D8%A8_%D8%A7%D9%84%D9%81%D9%82%D9%87_%D8%B9%D9%84%D9%89_%D8%A7%D9%84%D9%85%D8%B0%D8%A7%D9%87%D8%A8_%D8%A7%D9%84%D8%A7%D8%B1%D8%A8%D8%B9%D8%A9.pdf", "menu": "fiqih", "judul": "Al-Fiqh 'ala al-Madzahib al-Arba'ah · Juz 2 (Muamalah)", "kunci": "fq-jaziri-2"},
+  {"url": "https://archive.org/download/AAlexandrina-005343/005343_%D9%83%D8%AA%D8%A7%D8%A8_%D8%A7%D9%84%D9%81%D9%82%D9%87_%D8%B9%D9%84%D9%89_%D8%A7%D9%84%D9%85%D8%B0%D8%A7%D9%87%D8%A8_%D8%A7%D9%84%D8%A7%D8%B1%D8%A8%D8%B9%D8%A9.pdf", "menu": "fiqih", "judul": "Al-Fiqh 'ala al-Madzahib al-Arba'ah · Juz 3 (Muamalah)", "kunci": "fq-jaziri-3"},
+  {"url": "https://archive.org/download/AAlexandrina-020613/020613_%D9%83%D8%AA%D8%A7%D8%A8_%D8%A7%D9%84%D9%81%D9%82%D9%87_%D8%B9%D9%84%D9%89_%D8%A7%D9%84%D9%85%D8%B0%D8%A7%D9%87%D8%A8_%D8%A7%D9%84%D8%A7%D8%B1%D8%A8%D8%B9%D8%A9.pdf", "menu": "fiqih", "judul": "Al-Fiqh 'ala al-Madzahib al-Arba'ah · Juz 4 (Nikah & Keluarga)", "kunci": "fq-jaziri-4"},
+  {"url": "https://archive.org/download/AAlexandrina-005342/005342_%D9%83%D8%AA%D8%A7%D8%A8_%D8%A7%D9%84%D9%81%D9%82%D9%87_%D8%B9%D9%84%D9%89_%D8%A7%D9%84%D9%85%D8%B0%D8%A7%D9%87%D8%A8_%D8%A7%D9%84%D8%A7%D8%B1%D8%A8%D8%B9%D8%A9.pdf", "menu": "fiqih", "judul": "Al-Fiqh 'ala al-Madzahib al-Arba'ah · Juz 5 (Pidana)", "kunci": "fq-jaziri-5"}
 ]

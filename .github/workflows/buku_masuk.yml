@@ -1,4 +1,4 @@
-name: Masukkan Buku PDF (Tajwid & Buku Iqra)
+name: Masukkan Buku PDF (Tajwid, Buku Iqra & Fiqih)
 
 # v6.81: mengambil PDF yang dititipkan di Google Drive pemilik (hanya dibagikan ke akun layanan Firebase) → Cloud Storage +
 # kalender/setelan.bukuPdf. Berjalan saat tools/buku/masuk.json berubah. Buku yang sudah ada dilewati.
@@ -22,7 +22,7 @@ jobs:
   masuk:
     if: vars.BLAZE == 'ya'
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
       - id: auth
