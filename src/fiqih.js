@@ -17,6 +17,7 @@ import { BAB_FQ, MASALAH, MAZHAB, babFq, masalahFq, KITAB_FQ, labelKitab, ISTILA
 import { SOROT } from "./fiqih_sorot.js";
 import { daftarVideo, KartuV } from "./video.js";
 import { daftarArtikel, ArtikelItem } from "./artikel.js";
+import { KartuKitab, cariKitab, BarisFasal, muatKitab, pasangPembukaKitab } from "./kitab_baca.js";
 
 const LS = { baca(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }, tulis(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } } };
 const simpanan = () => LS.baca("mq:fq-simpan", []);
@@ -37,6 +38,7 @@ export function bukaKitab(r) {
   const s = r[4] && SOROT[r[4]];
   nav.go("bacaPdf", { id: b.id, hal: s ? s.h : r[1], sorot: s ? { h: s.h, r: s.r, ket: r[3] || "" } : null });
 }
+pasangPembukaKitab(r => bukaKitab(r));
 const pc = v => (v * 100).toFixed(3) + "%";
 // pratinjau halaman asli; bagian yang dibahas dipusatkan & diberi bingkai (kotak pratinjau berasio tetap 132:150)
 const RASIO_INTIP = 150 / 132;
@@ -87,7 +89,8 @@ function cariSemua(q) {
   const kitab = [];
   for (const k of ["fq-fathulqarib", "fq-kasyifah", "fq-jaziri-1", "fq-bidayah"]) for (const [t, h] of (BUKU[k] || {}).bab || []) if (semua.some(x => normal(t).includes(x))) kitab.push([k, h, null, t]);
   const video = daftarVideo().filter(v => { const t = normal(v.j); return vs.every(g => g.some(x => t.includes(x))); }).slice(0, 4);
-  return { masalah, istilah, kitab: kitab.slice(0, 8), video, vs };
+  const fasal = cariKitab("safinah", vs).slice(0, 8);
+  return { masalah, istilah, kitab: kitab.slice(0, 8), video, vs, fasal };
 }
 function cuplik(o, vs) {
   const semua = vs.flat().filter(x => x.length >= 3).sort((a, b) => b.length - a.length);
@@ -119,6 +122,7 @@ export function FiqihApp() {
   const [tab, setTab0] = useState(() => { const v = LS.baca("mq:fq-tab", "cari"); return TABS.some(t => t[0] === v) ? v : "cari"; });
   const setTab = t => { setTab0(t); LS.tulis("mq:fq-tab", t); try { window.scrollTo(0, 0); } catch (e) { } };
   const j = TABS.find(t => t[0] === tab);
+  useEffect(() => { muatKitab(); }, []);
   if (tamu) return html`<div class="tja fq"><${Kepala} judul="Fiqih" kanan=${null} />
     <div class="wrap"><div class="bp-kosong"><${Icon} n="lock" s=${22} /><span>Menu Fiqih khusus akun pondok karena memuat kitab asli. Masuk dengan akun ustadz atau wali.</span></div></div></div>`;
   return html`<div class="tja fq">
@@ -148,6 +152,7 @@ function TabBeranda({ keTab }) {
       <div class="fq-hero-n"><span><b>${MASALAH.length}</b> masalah</span><span><b>${BAB_FQ.length}</b> bab</span><span><b>${nKitab}</b> kitab asli</span></div>
     </section>
     ${hasil ? html`<${HasilCari} h=${hasil} q=${q} bukaIstilah=${setIstilah} />` : html`
+      <${KartuKitab} k="safinah" />
       <p class="bt-label">Sering ditanyakan</p>
       <div class="fq-pop">${POPULER.map(masalahFq).filter(Boolean).map(m => html`<button type="button" onClick=${() => nav.go("fiqihMasalah", { id: m.id })}><${Icon} n=${IKON_BAB[m.bab] || "book"} s=${15} />${PENDEK[m.id] || m.sub}</button>`)}</div>
       ${hariIni ? html`<button type="button" class="fq-hari" onClick=${() => nav.go("fiqihMasalah", { id: hariIni.id })}>
@@ -169,10 +174,11 @@ function TabBeranda({ keTab }) {
   </div>`;
 }
 function HasilCari({ h, q, bukaIstilah }) {
-  const kosong = !h.masalah.length && !h.istilah.length && !h.kitab.length && !h.video.length;
+  const kosong = !h.masalah.length && !h.istilah.length && !h.kitab.length && !h.video.length && !h.fasal.length;
   if (kosong) return html`<div class="fq-kosong"><${Icon} n="search" s=${26} /><p>Belum ada jawaban untuk "${q.trim()}".</p>
     <p class="small">Coba kata lain yang lebih umum (mis. «wudhu», «riba», «nikah»), atau buka tab <b>Kitab</b> untuk membaca langsung bab per bab.</p></div>`;
   return html`<div class="fq-hasil">
+    ${h.fasal.length ? html`<p class="bt-label">Pembahasan di kitab Safinatun Najah</p><div class="bt-kartu">${h.fasal.map(o => html`<${BarisFasal} k="safinah" o=${o} vs=${h.vs} />`)}</div>` : null}
     ${h.masalah.length ? html`<p class="bt-label">${h.masalah.length} masalah cocok</p><div class="bt-kartu">${h.masalah.slice(0, 30).map(o => html`<${BarisMasalah} m=${o.m} cuplikan=${cuplik(o, h.vs)} />`)}</div>` : null}
     ${h.istilah.length ? html`<p class="bt-label">Istilah</p><div class="fq-ist-l">${h.istilah.map(([k, [j]]) => html`<button type="button" onClick=${() => bukaIstilah(k)}><${Icon} n="book" s=${14} />${j}</button>`)}</div>` : null}
     ${h.kitab.length ? html`<p class="bt-label">Bab di kitab asli</p><div class="bt-kartu">${h.kitab.map(r => html`<button type="button" class="fq-baris" onClick=${() => bukaKitab(r)}>
@@ -191,8 +197,10 @@ function LembarIstilah({ k, tutup }) {
 function TabBelajar() {
   const dibuka = babDibuka();
   return html`<div>
+    <p class="bt-label">Belajar kitab dari awal sampai akhir</p>
+    <${KartuKitab} k="safinah" />
     <${Lanjutkan} menu="fiqih" />
-    <p class="bt-label">Bab fiqih <small>urutan Safinatun Najah & Fathul Qarib</small></p>
+    <p class="bt-label">Masalah per bab <small>tanya-jawab sehari-hari</small></p>
     <div class="fq-bab-l">${BAB_FQ.map((b, i) => { const n = MASALAH.filter(m => m.bab === b.id).length;
       return html`<button type="button" class=${"fq-bab" + (dibuka[b.id] ? " dibuka" : "")} onClick=${() => nav.go("fiqihBab", { id: b.id })}>
         <span class="fq-bab-no">${i + 1}</span>
