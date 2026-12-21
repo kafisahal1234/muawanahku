@@ -11,6 +11,10 @@ on:
         description: "1 = hanya tampilkan hasil, tidak menyimpan"
         required: false
         default: "0"
+      cari:
+        description: "cari channel (kata, dipisah |) — hanya ditampilkan"
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -28,12 +32,13 @@ jobs:
       - uses: actions/checkout@v4
       - id: auth
         name: Masuk ke Google (tanpa kunci)
-        if: github.event.inputs.uji != '1'
         continue-on-error: true
         uses: google-github-actions/auth@v2
         with:
           workload_identity_provider: projects/520791575014/locations/global/workloadIdentityPools/github/providers/muawanahku
           service_account: firebase-adminsdk-fbsvc@muawanahku-15687.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/cloud-platform,https://www.googleapis.com/auth/youtube.readonly
       - uses: actions/setup-node@v4
         with:
           node-version: 20
@@ -47,4 +52,6 @@ jobs:
       - name: Ambil video
         env:
           TZ: Asia/Jakarta
+          TOKEN: ${{ steps.auth.outputs.access_token }}
+          CARI: ${{ github.event.inputs.cari }}
         run: node tools/artikel/video.mjs ${{ github.event.inputs.uji == '1' && '--uji' || '' }}
