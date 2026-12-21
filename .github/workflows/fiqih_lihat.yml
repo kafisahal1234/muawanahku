@@ -1,0 +1,30 @@
+name: Lihat halaman kitab Fiqih
+
+# v8.33: gambar halaman tertentu kitab Fiqih → cabang fiqih-lihat (memeriksa isi & menyusun peta masalah).
+on:
+  workflow_dispatch:
+    inputs:
+      lihat:
+        description: 'JSON {"kunci": [halaman | [awal, akhir]], "lebar": 1300}'
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  lihat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: sudo apt-get install -y -qq poppler-utils >/dev/null
+      - env:
+          LIHAT: ${{ github.event.inputs.lihat }}
+        run: node tools/fiqih/lihat.mjs
+      - name: Titip di cabang fiqih-lihat
+        run: |
+          git config user.name "fiqih-bot" && git config user.email "fiqih-bot@users.noreply.github.com"
+          git checkout --orphan fiqih-lihat && git rm -rqf . && mv lihat/* . && git add -A && git commit -qm "lihat $(date +%s)" && git push -f origin fiqih-lihat
