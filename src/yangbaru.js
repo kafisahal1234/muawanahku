@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v8.39", tgl: "21 Desember 2026", penting: false,
+    staf: ["Video Islami: video Tajwid & Tahsin dan Fiqih kini tampil (ratusan video baru dari guru tajwid & kajian fiqih mazhab Syafi'i), diperbarui otomatis tiap 3 jam."],
+    wali: ["Video Islami: lebih banyak video Tajwid, Tahsin, dan Fiqih."] },
   { v: "v8.38", tgl: "21 Desember 2026", penting: false,
     staf: ["Beranda lebih ringkas: kartu Kajian Islami kini langsung menampilkan baris Video dan baris Artikel (geser ke samping), tanpa perlu klik tab. Kartu Hari ini cukup Ayat & Doa."],
     wali: ["Beranda lebih ringkas: video dan artikel kajian langsung terlihat, tinggal digeser ke samping."] },
