@@ -4,6 +4,7 @@
 // halaman kitab asli → masalah, video, artikel terkait → Sebelumnya/Berikutnya.
 // Data di paket "kitab" (src/paket_kitab.js, dimuat saat dibutuhkan, tersimpan di HP). Kemajuan baca di HP: mq:kb-baca:<kitab>.
 // Layar: kitabDaftar {k}, kitabFasal {k, n}.
+import { paragraf } from "./paragraf.js"; // v8.51
 import { useState, useEffect, useRef } from "preact/hooks";
 import { html, nav, useApp, Icon, Kerangka } from "./ui.js";
 import { muatPaket, paket } from "./paket.js";
@@ -124,10 +125,13 @@ export function KitabFasal({ k, n, b }) {
         <p class="kb-bait" dir="rtl"><span>${x.a[0]}</span><span>${x.a[1]}</span></p>
         <p class="kb-bt-arti"><b>Artinya:</b> ${x.t}</p>
         ${x.j ? html`<p class="kb-bt-j">${x.j}</p>` : null}</section>`)}` : html`
+      ${!f.bait && f.ar && f.tr ? html`<section class="kb-matan"><header><${Icon} n="book" s=${15} /> Teks kitab & terjemahan</header>
+        ${paragraf(f.ar, f.tr).map(pp => html`<div class="kb-pp"><p class="kb-ar" dir="rtl">${pp.ar}</p><p class="kb-pp-tr" lang="id">${pp.tr}</p></div>`)}
+      </section>` : html`
       <section class="kb-matan"><header><${Icon} n="book" s=${15} /> Teks kitab</header>
         ${(f.bait ? f.bait : [f.ar]).map(t => Array.isArray(t) ? html`<p class="kb-bait" dir="rtl"><span>${t[0]}</span><span>${t[1]}</span></p>` : html`<p class="kb-ar" dir="rtl">${t}</p>`)}
       </section>
-      ${f.tr ? html`<section class="kb-arti"><header>Terjemahan</header><p>${f.tr}</p></section>` : null}
+      ${f.tr ? html`<section class="kb-arti"><header>Terjemahan</header><p>${f.tr}</p></section>` : null}`}
       ${(f.jelas || []).map(([j, t]) => html`<section class="kb-pengantar"><header>${j}</header><p>${t}</p></section>`)}`}
 ${f.tj && _bukaTj ? html`<button type="button" class="fq-teks-buka kb-asli kb-tj" onClick=${() => _bukaTj(f.tj)}><span><b>Pelajari lebih lengkap di Pelajaran Tajwid</b><small>Penjelasan bergambar, contoh ayat, dan latihan</small></span>Buka <${Icon} n="right" s=${15} /></button>` : null}
 
