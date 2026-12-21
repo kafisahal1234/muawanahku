@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v8.47", tgl: "22 Des 2026", penting: false,
+    staf: ["Muqaddimah Al-Jazariyah: tiap bait kini satu baris (dua bagian bait berdampingan), huruf menyesuaikan lebar layar.", "Di halaman kitab: ikon bendera untuk menandai bagian yang mau ditanyakan ke ustadz, dan tombol pena putih untuk menulis catatan sendiri."],
+    wali: [] },
   { v: "v8.46", tgl: "22 Des 2026", penting: true,
     staf: ["Halaman kitab di Maktabah kini seperti kitab sungguhan: kertas putih, huruf Arab naskh yang pas, judul fasal, terjemah huruf serif rapi, tombol Terjemahkan & Beri harakat di tiap halaman, dan tombol stabilo kuning."],
     wali: ["Tampilan baca kitab di menu Fiqih & Kitab lebih rapi seperti kitab sungguhan."] },
