@@ -9,6 +9,12 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v8.36", tgl: "21 Desember 2026", penting: true,
+    staf: ["Fiqih lebih mudah: beranda baru, pertanyaan populer, dan pencarian dengan kata sehari-hari (mis. «salaman», «hutang», «bunga bank»).",
+      "Tiap jawaban kini punya jawaban singkat, pendapat 4 mazhab sekilas, contoh sehari-hari, arti istilah, dan potongan teks kitab aslinya.",
+      "Membuka halaman kitab dari Fiqih: bagian yang dibahas diberi bingkai kuning dan diperbesar, bagian lain diredupkan.",
+      "Masalah fiqih bertambah: muamalah (jual beli, riba, bunga bank, dropship, khiyar, pre-order, gadai, bagi hasil, sewa), najis anjing, Jumat, ibu hamil-menyusui, wali nikah."],
+    wali: ["Menu Fiqih lebih mudah dicari dengan kata sehari-hari, dan tiap jawaban kini dilengkapi jawaban singkat, contoh, dan teks kitab aslinya."] },
   { v: "v8.35", tgl: "21 Desember 2026", penting: true,
     staf: ["Menu Fiqih → Kitab: ditambah Hasyiyah Al-Bajuri, Nihayatuz Zain, dan I'anatut Thalibin (juz 1, 2, 4) — cetakan lama.", "Rujukan mazhab Syafi'i kini menunjuk halaman tepat di Fathul Qarib dan Kasyifatus Saja (bukan lagi satu bab utuh)."],
     wali: ["Menu Fiqih: rujukan mazhab Syafi'i kini membuka halaman kitab yang tepat, dan ada kitab syarah tambahan."] },
