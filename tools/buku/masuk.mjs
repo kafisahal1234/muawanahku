@@ -48,13 +48,16 @@ async function simpan(jalur, data, jenis) {
 const daftar = JSON.parse(readFileSync("tools/buku/masuk.json", "utf8"));
 const ref = db.doc("mk_kalender/setelan"), awal = ((await ref.get()).data() || {}).bukuPdf || [];
 const ada = new Set(awal.map(b => b.menu + "|" + b.judul)), baru = [];
+// v8.33 kitab bersumber tautan yang tautannya diganti (cetakan lain) → diunduh ulang & menggantikan entri lama (kunci sama)
+const ganti = new Map();
+for (const x of daftar) { if (!x.url || !x.kunci) continue; const lama = awal.find(b => b.kunci === x.kunci); if (lama && lama.asal && lama.asal !== x.url) { ganti.set(x.kunci, lama); ada.delete(lama.menu + "|" + lama.judul); } }
 if (daftar.some(x => x.drive && !ada.has(x.menu + "|" + x.judul))) await pastikanDrive();
 for (const x of daftar) {
   if (ada.has(x.menu + "|" + x.judul)) { console.log("sudah ada:", x.judul); continue; }
   const buf = x.url ? await unduhUrl(x.url) : await unduhDrive(x.drive); writeFileSync("/tmp/b.pdf", buf);
   const hal = +String(execFileSync("pdfinfo", ["/tmp/b.pdf"])).match(/Pages:\s+(\d+)/)[1];
   execFileSync("pdftoppm", ["-jpeg", "-jpegopt", "quality=78", "-f", "1", "-l", "1", "-singlefile", "-scale-to-x", "360", "-scale-to-y", "-1", "/tmp/b.pdf", "/tmp/b"]);
-  const id = x.drive ? "bk" + x.drive.slice(-10).replace(/[^A-Za-z0-9]/g, "") : "bk" + (x.kunci || x.judul).replace(/[^A-Za-z0-9]/g, "").slice(-14);
+  const id = x.drive ? "bk" + x.drive.slice(-10).replace(/[^A-Za-z0-9]/g, "") : "bk" + (x.kunci || x.judul).replace(/[^A-Za-z0-9]/g, "").slice(-14) + (ganti.has(x.kunci) ? Date.now().toString(36).slice(-4) : "");
   const url = await simpan(`buku/${id}.pdf`, buf, "application/pdf"), sampul = await simpan(`buku/${id}.jpg`, readFileSync("/tmp/b.jpg"), "image/jpeg");
   baru.push({ id, ...(x.kunci ? { kunci: x.kunci } : {}), menu: x.menu, judul: x.judul, url, sampul, b: buf.length, hal, oleh: "sistem", ts: Date.now(), ...(x.url ? { asal: x.url } : {}) });
   console.log("masuk:", x.judul, hal, "hal,", buf.length, "byte");
@@ -62,8 +65,15 @@ for (const x of daftar) {
 const kunciDari = new Map(daftar.filter(x => x.kunci).map(x => [x.menu + "|" + x.judul, x.kunci]));
 const perluKunci = awal.some(b => !b.kunci && kunciDari.has(b.menu + "|" + b.judul));
 if (baru.length || perluKunci) {
-  await db.runTransaction(async t => { const kini = ((await t.get(ref)).data() || {}).bukuPdf || [], k = new Set(kini.map(b => b.menu + "|" + b.judul));
+  const buang = new Set([...ganti.values()].filter(l => baru.some(b => b.kunci === l.kunci)).map(l => l.id));
+  await db.runTransaction(async t => { const kini = (((await t.get(ref)).data() || {}).bukuPdf || []).filter(b => !buang.has(b.id)), k = new Set(kini.map(b => b.menu + "|" + b.judul));
     const lengkap = kini.map(b => (!b.kunci && kunciDari.has(b.menu + "|" + b.judul) ? { ...b, kunci: kunciDari.get(b.menu + "|" + b.judul) } : b));
     t.set(ref, { bukuPdf: [...lengkap, ...baru.filter(b => !k.has(b.menu + "|" + b.judul))] }, { merge: true }); });
+}
+for (const l of ganti.values()) if (baru.some(b => b.kunci === l.kunci)) {
+  try {
+    for (const f of [`buku/${l.id}.pdf`, `buku/${l.id}.jpg`]) await bucket.file(f).delete({ ignoreNotFound: true });
+    await bucket.deleteFiles({ prefix: `buku/${l.id}/` }); console.log("dihapus (diganti):", l.judul, l.id);
+  } catch (e) { console.log("gagal hapus", l.id, e.message); }
 }
 console.log("selesai:", baru.length, "buku baru", perluKunci ? "+ kunci dilengkapi" : "");
