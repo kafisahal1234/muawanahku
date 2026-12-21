@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v8.41", tgl: "21 Desember 2026", penting: true,
+    staf: ["Fiqih: kitab Safinatun Najah kini bisa dibaca dari awal seperti buku — teks kitab berharakat, terjemahan, dan penjelasan satu per satu. Tahap pertama: Pembukaan, Rukun Islam & Iman, sampai seluruh bab Bersuci (22 fasal). Bab Sholat, Jenazah, Zakat, dan Puasa menyusul.", "Pencarian Fiqih kini juga mencari di dalam pembahasan kitab."],
+    wali: ["Fiqih: kitab Safinatun Najah bisa dibaca dari awal seperti buku, lengkap dengan terjemahan dan penjelasan yang mudah dipahami."] },
   { v: "v8.40", tgl: "21 Desember 2026", penting: false,
     staf: ["Tombol Keluar kini juga ada di kanan atas layar Akun — tidak perlu menggulir ke bawah."],
     wali: ["Tombol Keluar kini juga ada di kanan atas layar Akun."] },

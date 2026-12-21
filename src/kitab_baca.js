@@ -1,0 +1,159 @@
+// v8.41 Pembaca kitab berurutan seperti e-book (permintaan pengguna 21 Des 2026): Safinatun Najah (Fiqih) — dan nanti
+// Muqaddimah Al-Jazariyah (Tajwid) — dibaca dari pembukaan sampai akhir, fasal demi fasal.
+// Tiap fasal: teks kitab (Arab berharakat) → terjemahan → pengantar → rincian satu per satu → yang perlu diingat →
+// halaman kitab asli → masalah, video, artikel terkait → Sebelumnya/Berikutnya.
+// Data di paket "kitab" (src/paket_kitab.js, dimuat saat dibutuhkan, tersimpan di HP). Kemajuan baca di HP: mq:kb-baca:<kitab>.
+// Layar: kitabDaftar {k}, kitabFasal {k, n}.
+import { useState, useEffect, useRef } from "preact/hooks";
+import { html, nav, useApp, Icon, Kerangka } from "./ui.js";
+import { muatPaket, paket } from "./paket.js";
+import { Kepala } from "./tajwid_game.js";
+import { normal } from "./buku_pdf.js";
+import { masalahFq } from "./fiqih_peta.js";
+import { daftarVideo, KartuV } from "./video.js";
+import { daftarArtikel, ArtikelItem } from "./artikel.js";
+
+const LS = { baca(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }, tulis(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } } };
+export const dibaca = k => LS.baca("mq:kb-baca:" + k, {});
+const tandai = (k, n) => { const o = dibaca(k); if (!o[n]) { o[n] = Date.now(); LS.tulis("mq:kb-baca:" + k, o); } };
+const akhir = k => LS.baca("mq:kb-akhir:" + k, null);
+
+// data kitab dari paket (null selama memuat)
+export function useKitab(k) {
+  const [, segar] = useState(0);
+  const p = paket("kitab");
+  useEffect(() => { if (!p) muatPaket("kitab").then(() => segar(x => x + 1), () => segar(x => x + 1)); }, []);
+  return p ? p[k] || null : undefined;
+}
+export const kitabSiap = k => { const p = paket("kitab"); return p ? p[k] : null; };
+export const muatKitab = () => muatPaket("kitab").catch(() => null);
+
+const fasalAda = d => d.fasal.filter(f => f.ar);
+const bagianDari = (d, n) => d.bagian.find(b => b.fasal.includes(n));
+const urutan = d => d.bagian.flatMap(b => b.fasal);
+const fasalKe = (d, n) => d.fasal.find(f => f.n === n);
+const labelFasal = (d, n) => n === 0 ? "Pembukaan" : `${d.satuan || "Fasal"} ${n}`;
+export function kemajuan(d) { const o = dibaca(d.id), ada = fasalAda(d); return { sudah: ada.filter(f => o[f.n]).length, ada: ada.length, semua: d.fasal.length }; }
+
+// ---------- kartu di menu Fiqih / Tajwid ----------
+export function KartuKitab({ k }) {
+  useApp();
+  const d = useKitab(k);
+  if (d === undefined) return html`<div class="kb-kartu kb-muat"><${Kerangka} n=${1} /></div>`;
+  if (!d) return null;
+  const km = kemajuan(d), a = akhir(k), lanjut = a != null && fasalKe(d, a) && fasalKe(d, a).ar ? a : (fasalAda(d).find(f => !dibaca(k)[f.n]) || fasalAda(d)[0] || {}).n;
+  const pct = km.ada ? Math.round(km.sudah / km.ada * 100) : 0;
+  return html`<section class="kb-kartu" style=${`--w:${d.warna || "#0F6B4A"}`}>
+    <button type="button" class="kb-kartu-buka" onClick=${() => nav.go("kitabDaftar", { k })}>
+      <span class="kb-sampul" aria-hidden="true"><span dir="rtl">${d.ar}</span></span>
+      <span class="kb-kartu-t"><small>Belajar kitab dari awal</small><b>${d.judul}</b><em>${d.penulis}</em>
+        <span class="kb-bar"><i style=${`width:${pct}%`}></i></span><small>${km.sudah} dari ${km.ada} ${d.satuanJamak || "fasal"} dibaca${km.ada < km.semua ? ` · ${km.semua - km.ada} sedang disusun` : ""}</small></span></button>
+    <div class="kb-kartu-aksi">
+      <button type="button" class="kb-btn" onClick=${() => nav.go("kitabFasal", { k, n: lanjut })}>${km.sudah ? "Lanjutkan" : "Mulai membaca"} · ${labelFasal(d, lanjut)}</button>
+      <button type="button" class="kb-btn2" onClick=${() => nav.go("kitabDaftar", { k })}>Daftar isi</button></div>
+  </section>`;
+}
+
+// ---------- daftar isi ----------
+export function KitabDaftar({ k }) {
+  useApp();
+  const d = useKitab(k);
+  if (!d) return html`<div class="tja kb"><${Kepala} judul="Kitab" kanan=${null} /><div class="wrap">${d === undefined ? html`<${Kerangka} n=${6} />` : html`<p class="fq-kosong">Kitab tidak ditemukan.</p>`}</div></div>`;
+  const o = dibaca(k), km = kemajuan(d);
+  return html`<div class="tja kb">
+    <${Kepala} judul=${d.judul} sub="Daftar isi" kanan=${null} />
+    <div class="wrap">
+      <section class="kb-sampul-besar" style=${`--w:${d.warna || "#0F6B4A"}`}>
+        <span class="kb-sb-ar" dir="rtl">${d.ar}</span>
+        <p>${d.ket}</p>
+        <dl><div><dt>Penulis</dt><dd>${d.penulis}</dd></div>${d.syarah ? html`<div><dt>Penjelasan dari</dt><dd>${d.syarah}</dd></div>` : null}</dl>
+        <div class="kb-bar"><i style=${`width:${km.ada ? km.sudah / km.ada * 100 : 0}%`}></i></div>
+        <small>${km.sudah} dari ${km.ada} ${d.satuanJamak || "fasal"} sudah dibaca</small>
+      </section>
+      ${d.bagian.map((b, bi) => { const l = b.fasal.map(n => fasalKe(d, n)).filter(Boolean), s = l.filter(f => o[f.n]).length;
+        return html`<section class="kb-bag">
+          <header><span class="kb-bag-no">${bi + 1}</span><span class="kb-bag-t"><b>${b.j}</b><small>${l.length} ${d.satuanJamak || "fasal"}${s ? ` · ${s} dibaca` : ""}</small></span><span class="kb-bag-ar" dir="rtl">${b.ar}</span></header>
+          <div class="kb-bag-l">${l.map(f => html`<button type="button" class=${"kb-f" + (o[f.n] ? " sudah" : "") + (f.ar ? "" : " segera")} disabled=${!f.ar} onClick=${() => nav.go("kitabFasal", { k, n: f.n })}>
+            <span class="kb-f-no">${o[f.n] ? html`<${Icon} n="check" s=${13} w=${3} />` : f.n === 0 ? "•" : f.n}</span>
+            <span class="kb-f-t">${f.j}${f.ar ? null : html`<small>sedang disusun</small>`}</span>${f.ar ? html`<${Icon} n="right" s=${16} c="#9AB0A5" />` : null}</button>`)}</div>
+        </section>`; })}
+      <p class="bt-catat">${d.catatan || "Terjemah dan penjelasan ditulis tim pondok dari kitab dan syarahnya, bukan fatwa. Bila ragu dalam amalan, tanyakan ustadz."}</p>
+    </div></div>`;
+}
+
+const cocokPola = (v, l) => { if (!v) return []; let re; try { re = new RegExp(v, "i"); } catch (e) { return []; } return l.filter(x => re.test(x.j)); };
+
+// ---------- satu fasal ----------
+export function KitabFasal({ k, n }) {
+  useApp();
+  const d = useKitab(k), ujung = useRef(null), [ukAr, setUkAr] = useState(() => LS.baca("mq:kb-ukar", 26));
+  useEffect(() => { if (d) LS.tulis("mq:kb-akhir:" + k, n); try { window.scrollTo(0, 0); } catch (e) { } }, [n, !!d]);
+  useEffect(() => { // ditandai sudah dibaca saat bagian akhir fasal terlihat
+    const el = ujung.current; if (!el || !d || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { tandai(k, n); io.disconnect(); } }, { threshold: 0.6 });
+    io.observe(el); return () => io.disconnect();
+  }, [n, !!d]);
+  if (!d) return html`<div class="tja kb"><${Kepala} judul="Kitab" kanan=${null} /><div class="wrap">${d === undefined ? html`<${Kerangka} n=${6} />` : html`<p class="fq-kosong">Kitab tidak ditemukan.</p>`}</div></div>`;
+  const f = fasalKe(d, n), u = urutan(d).filter(x => (fasalKe(d, x) || {}).ar), i = u.indexOf(n), sb = u[i - 1], ss = u[i + 1], bag = bagianDari(d, n);
+  if (!f || !f.ar) return html`<div class="tja kb"><${Kepala} judul=${d.judul} kanan=${null} /><div class="wrap"><div class="fq-kosong"><p>Fasal ini sedang disusun.</p><button type="button" class="fq-btn2" onClick=${() => nav.replace("kitabDaftar", { k })}>Ke daftar isi</button></div></div></div>`;
+  const masalah = (f.m || []).map(masalahFq).filter(Boolean), video = cocokPola(f.v, daftarVideo()).slice(0, 6), artikel = cocokPola(f.v, daftarArtikel()).slice(0, 3);
+  const ganti = x => { tandai(k, n); nav.replace("kitabFasal", { k, n: x }); };
+  const uk = v => { const z = Math.max(20, Math.min(40, v)); setUkAr(z); LS.tulis("mq:kb-ukar", z); };
+  const kanan = html`<span class="fq-kp"><button type="button" class="tja-ib kecil" aria-label="Huruf Arab lebih kecil" onClick=${() => uk(ukAr - 3)}>A-</button><button type="button" class="tja-ib kecil" aria-label="Huruf Arab lebih besar" onClick=${() => uk(ukAr + 3)}>A+</button><button type="button" class="tja-ib kecil" aria-label="Daftar isi" onClick=${() => nav.go("kitabDaftar", { k })}><${Icon} n="list" s=${19} /></button></span>`;
+  const pos = u.length ? Math.round((i + 1) / u.length * 100) : 0;
+  return html`<div class="tja kb">
+    <${Kepala} judul=${d.judul} sub=${`${labelFasal(d, n)} · ${bag ? bag.j : ""}`} kanan=${kanan} />
+    <div class="kb-maju" aria-hidden="true"><i style=${`width:${pos}%`}></i></div>
+    <div class="wrap kb-isi" style=${`--uk-ar:${ukAr}px`}>
+      <p class="kb-lbl">${labelFasal(d, n)}${bag ? html` · <span>${bag.j}</span>` : null}</p>
+      <h1 class="kb-judul">${f.j}</h1>
+
+      <section class="kb-matan"><header><${Icon} n="book" s=${15} /> Teks kitab</header>
+        ${(f.bait ? f.bait : [f.ar]).map(t => Array.isArray(t) ? html`<p class="kb-bait" dir="rtl"><span>${t[0]}</span><span>${t[1]}</span></p>` : html`<p class="kb-ar" dir="rtl">${t}</p>`)}
+      </section>
+      <section class="kb-arti"><header>Terjemahan</header><p>${f.tr}</p></section>
+
+      ${(f.jelas || []).map(([j, t]) => html`<section class="kb-pengantar"><header>${j}</header><p>${t}</p></section>`)}
+
+      ${(f.poin || []).length ? html`<section class="kb-rinci"><header><${Icon} n="list" s=${15} /> Penjelasan satu per satu</header>
+        <ol>${f.poin.map(([ar, j, t], x) => html`<li><span class="kb-no">${x + 1}</span><div><p class="kb-p-j"><b>${j}</b>${ar ? html`<span dir="rtl">${ar}</span>` : null}</p><p>${t}</p></div></li>`)}</ol></section>` : null}
+
+      ${(f.ingat || []).length ? html`<section class="kb-ingat"><header><${Icon} n="sparkle" s=${15} /> Perlu diingat</header><ul>${f.ingat.map(t => html`<li>${t}</li>`)}</ul></section>` : null}
+
+      ${f.ks && d.kitab ? html`<button type="button" class="fq-teks-buka kb-asli" onClick=${() => bukaHalaman(d, f)}><span><b>Baca di kitab aslinya</b><small>${d.labelKitab ? d.labelKitab(f) : `Kasyifatus Saja · halaman ${f.ks <= 121 ? f.ks - 7 : f.ks - 9}`}</small></span>Buka <${Icon} n="right" s=${15} /></button>` : null}
+
+      ${masalah.length ? html`<p class="bt-label">Masalah terkait</p><div class="bt-kartu">${masalah.map(m => html`<button type="button" class="fq-baris" onClick=${() => nav.go("fiqihMasalah", { id: m.id })}>
+        <span class="fq-baris-ic"><${Icon} n="bookopen" s=${16} /></span><span class="fq-baris-t"><b>${m.t}</b><small>${m.ringkas || ""}</small></span><${Icon} n="right" s=${17} c="#9AB0A5" /></button>`)}</div>` : null}
+      ${video.length ? html`<p class="bt-label">Video kajian terkait</p><div class="vd-rak fq-video">${video.map(v => html`<${KartuV} v=${v} />`)}</div>` : null}
+      ${artikel.length ? html`<p class="bt-label">Artikel terkait</p><div class="fq-ar-l">${artikel.map(a => html`<${ArtikelItem} a=${a} kecil />`)}</div>` : null}
+
+      <div ref=${ujung} class="kb-selesai"><${Icon} n="check" s=${15} w=${3} /> ${labelFasal(d, n)} selesai dibaca</div>
+      <div class="fq-nav2 kb-nav">${sb != null ? html`<button type="button" onClick=${() => ganti(sb)}><${Icon} n="left" s=${16} /><span><small>Sebelumnya</small>${fasalKe(d, sb).j}</span></button>` : html`<span></span>`}
+        ${ss != null ? html`<button type="button" class="kanan" onClick=${() => ganti(ss)}><span><small>Berikutnya</small>${fasalKe(d, ss).j}</span><${Icon} n="right" s=${16} /></button>` : html`<button type="button" class="kanan" onClick=${() => { tandai(k, n); nav.replace("kitabDaftar", { k }); }}><span><small>Selesai</small>Kembali ke daftar isi</span><${Icon} n="list" s=${16} /></button>`}</div>
+      <p class="bt-catat">${d.catatan || "Terjemah dan penjelasan ditulis tim pondok dari kitab dan syarahnya, bukan fatwa. Bila ragu dalam amalan, tanyakan ustadz."}</p>
+    </div></div>`;
+}
+let _bukaKitab = null;
+export const pasangPembukaKitab = fn => { _bukaKitab = fn; };
+function bukaHalaman(d, f) { if (_bukaKitab) _bukaKitab([d.kitab, f.ks, null, f.j]); }
+
+// ---------- pencarian di dalam kitab (dipakai pencarian Fiqih/Tajwid) ----------
+let _idx = {};
+export function cariKitab(k, vs) {
+  const d = kitabSiap(k); if (!d || !vs || !vs.length) return [];
+  if (!_idx[k]) _idx[k] = fasalAda(d).map(f => ({ f, t: [[normal(f.j), 6], [normal((f.poin || []).map(p => p[1]).join(" ") + " " + (f.cari || "")), 4], [normal(f.tr), 3],
+    [normal([...(f.jelas || []).flat(), ...(f.poin || []).map(p => p[2]), ...(f.ingat || [])].join(" ")), 1]],
+    teks: [f.tr, ...(f.poin || []).map(p => p[1] + ": " + p[2]), ...(f.jelas || []).map(x => x.join(": ")), ...(f.ingat || [])] }));
+  return _idx[k].map(o => { let skor = 0, c = 0;
+    vs.forEach(v => { let best = 0; for (const [t, w] of o.t) if (w > best && v.some(x => t.includes(x))) best = w; if (best) { c++; skor += best; } });
+    return { ...o, skor, c }; }).filter(o => o.c >= Math.max(1, Math.ceil(vs.length * 0.6))).sort((a, b) => b.c - a.c || b.skor - a.skor);
+}
+export function BarisFasal({ k, o, vs }) {
+  const d = kitabSiap(k), semua = (vs || []).flat().filter(x => x.length >= 3).sort((a, b) => b.length - a.length);
+  let cup = o.f.tr;
+  for (const t of o.teks) { const lt = t.toLowerCase(); const x = semua.find(s => lt.includes(s)); if (x) { const j = lt.indexOf(x), a = Math.max(0, j - 50), z = Math.min(t.length, j + x.length + 70);
+    cup = html`${a ? "…" : ""}${t.slice(a, j)}<mark>${t.slice(j, j + x.length)}</mark>${t.slice(j + x.length, z)}${z < t.length ? "…" : ""}`; break; } }
+  return html`<button type="button" class="fq-baris" onClick=${() => nav.go("kitabFasal", { k, n: o.f.n })}>
+    <span class="fq-baris-ic kb-ic"><${Icon} n="book" s=${16} /></span>
+    <span class="fq-baris-t"><b>${o.f.j}</b><small>${d ? d.judul + " · " + labelFasal(d, o.f.n) + " — " : ""}${cup}</small></span><${Icon} n="right" s=${17} c="#9AB0A5" /></button>`;
+}

@@ -7,7 +7,7 @@ ASETV = _hv.hexdigest()[:10]
 # v6.43 paket aset besar terpisah (dimuat saat dibutuhkan): dok, kamus, poster → dist/<nama>.<hash>.js
 import json as _json, os as _os
 PAKET = {}
-for _p in ["dok", "kamus", "poster", "harian"]:
+for _p in ["dok", "kamus", "poster", "harian", "kitab"]:
     _r = subprocess.run(["npx", "esbuild", f"src/paket_{_p}.js", "--bundle", "--format=iife", "--minify", "--target=es2019", f"--outfile=dist/_p_{_p}.js"], capture_output=True, text=True)
     if _r.returncode: print(_r.stderr); sys.exit(1)
     _b = open(f"dist/_p_{_p}.js", "rb").read(); _h = hashlib.sha1(_b).hexdigest()[:10]
