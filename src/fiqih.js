@@ -108,7 +108,7 @@ function TabKitab() {
     <p class="fq-pengantar small">Kitab ditampilkan dari cetakan aslinya (cetakan lama, tanpa catatan modern). Ketuk untuk membaca; geser kiri-kanan untuk berpindah halaman.</p>
     <${RakPdf} menu="fiqih" />
     <p class="bt-label">Peran tiap kitab</p>
-    <div class="bt-kartu fq-peran">${Object.entries(KITAB_FQ).filter(([k]) => !/-[2-5]$/.test(k)).map(([k, m]) => html`<div class="fq-peran-r">
+    <div class="bt-kartu fq-peran">${Object.entries(KITAB_FQ).filter(([k, m]) => m.peran).map(([k, m]) => html`<div class="fq-peran-r">
       <i style=${`background:${m.warna}`}></i><span class="bt-tx"><b>${m.pendek}</b><small>${m.peran}</small></span></div>`)}</div>
     <${PenandaDaftar} menu="fiqih" />
   </div>`;

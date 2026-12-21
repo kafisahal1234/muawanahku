@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v8.35", tgl: "21 Desember 2026", penting: true,
+    staf: ["Menu Fiqih → Kitab: ditambah Hasyiyah Al-Bajuri, Nihayatuz Zain, dan I'anatut Thalibin (juz 1, 2, 4) — cetakan lama.", "Rujukan mazhab Syafi'i kini menunjuk halaman tepat di Fathul Qarib dan Kasyifatus Saja (bukan lagi satu bab utuh)."],
+    wali: ["Menu Fiqih: rujukan mazhab Syafi'i kini membuka halaman kitab yang tepat, dan ada kitab syarah tambahan."] },
   { v: "v8.34", tgl: "21 Desember 2026", penting: true,
     staf: ["Video Islami punya kategori baru \"Tajwid & Tahsin\" dari channel belajar tajwid.", "Tiap bab di menu Tajwid kini menampilkan video praktik yang sesuai."],
     wali: ["Video Islami punya kategori baru \"Tajwid & Tahsin\" untuk belajar membaca Al-Qur'an dengan benar."] },
