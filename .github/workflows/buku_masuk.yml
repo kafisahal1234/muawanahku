@@ -35,7 +35,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - run: sudo apt-get install -y -qq poppler-utils >/dev/null
+      - run: sudo apt-get install -y -qq poppler-utils ghostscript >/dev/null
       - run: npm install --no-save --no-audit --no-fund firebase-admin@13
       - name: Unduh dari Drive, unggah ke Storage, daftarkan di aplikasi
         env:
