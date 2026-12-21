@@ -9,6 +9,7 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v8.56", tgl: "22 Des 2026", penting: true, staf: ["Maktabah: kitab Fathul Qarib bab Thaharah sudah bisa dibaca — berharakat, terjemah per paragraf, matan Abi Syuja' ditebalkan, tiap fasal terhubung ke halaman kitab aslinya", "Menu Fiqih → bab Thaharah: tombol baca langsung di Fathul Qarib & Matan Abi Syuja'"], wali: ["Maktabah: kitab Fathul Qarib bab Thaharah (bersuci) sudah bisa dibaca lengkap dengan terjemahnya"] },
   { v: "v8.55", tgl: "22 Des 2026", penting: true, staf: ["Menu Fiqih & Kitab: Beranda baru — satu kotak cari untuk masalah dan kitab, lanjutkan membaca, 4 pintu masuk, rak kitab, topik fiqih", "Tombol Gelap / Terang selalu terlihat di kepala layar Fiqih, Maktabah, dan saat membaca kitab"], wali: ["Menu Fiqih & Kitab: tampilan Beranda baru dan tombol Gelap / Terang yang mudah ditemukan saat membaca kitab"] },
   { v: "v8.54", tgl: "22 Des 2026", penting: true, staf: ["Maktabah: Tafsir Jalalain Juz 30 (An-Naba' sampai An-Nas) sudah bisa dibaca: ayat dari mushaf Kemenag, syarah berharakat, terjemah per ayat"], wali: ["Maktabah: Tafsir Jalalain Juz 30 sudah bisa dibaca, lengkap dengan terjemah per ayat"] },
   { v: "v8.52", tgl: "22 Des 2026", penting: false, staf: ["Maktabah lebih ringkas: \"Lanjutkan membaca\" jadi satu baris geser, kepala halaman lebih pendek"], wali: ["Maktabah lebih ringkas: \"Lanjutkan membaca\" jadi satu baris geser"] },
