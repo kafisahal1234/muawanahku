@@ -253,7 +253,7 @@ function TabSaya({ keTab }) {
 
 // ---------- satu bab ----------
 // v8.56 bab yang sudah ada e-book berharakat & terjemah di Maktabah
-const BAB_KITAB = { thaharah: [["fathulqarib", 1, "Fathul Qarib", "Kitab Thaharah · 28 fasal, matan Abi Syuja' + syarah"], ["abisyuja", 1, "Matan Abi Syuja'", "Kitab Thaharah"]] };
+const BAB_KITAB = { thaharah: [["fathulqarib", 1, "Fathul Qarib", "Kitab Thaharah · 28 fasal, matan Abi Syuja' + syarah"], ["abisyuja", 1, "Matan Abi Syuja'", "Kitab Thaharah"], ["bulugh", 0, "Bulughul Maram", "Dalil hadits thaharah · 150 hadits"]] };
 export function FiqihBab({ id }) {
   useApp(); useTemaKitab();
   const b = babFq(id);
