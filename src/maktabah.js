@@ -16,6 +16,7 @@ import { FAN, fanById, PENGARANG, KITAB, kitabById, STATUS } from "./maktabah_da
 import { KataAr, LapisPena, BilahAlat, LembarLapor, pecahKata, jumlahKata, sisaKurung, WARNA_STB, TEBAL } from "./maktabah_coret.js"; // v8.50
 import { paragraf } from "./paragraf.js"; // v8.51
 import { bolehKelolaBuku } from "./buku_pdf.js";
+import { useTemaKitab, TombolTema, PilihTema, temaKitab, setTemaKitab } from "./tema_kitab.js"; // v8.55
 
 const LS = { baca(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }, tulis(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } } };
 const tamu = () => !nav.user || nav.user.kind === "tamu";
@@ -27,7 +28,8 @@ const bisaDibaca = m => m && (m.src === "paket" || m.src === "arbain");
 // ---------- pengaturan baca ----------
 const ATUR0 = { uk: 100, harakat: 1, huruf: "naskh", malam: 0, terj: 0 };
 const HURUF = [["naskh", "Naskh", '"Noto Naskh Arabic","Geeza Pro","LPMQ",serif'], ["lpmq", "Kemenag", '"LPMQ","Amiri",serif'], ["amiri", "Amiri", '"Amiri","LPMQ",serif']];
-const bacaAtur = () => ({ ...ATUR0, ...LS.baca("mq:mk-atur2", {}) });
+const bacaAtur = () => { const a = { ...ATUR0, ...LS.baca("mq:mk-atur2", {}) };
+  if (a.malam) { if (!temaKitab()) setTemaKitab("gelap"); a.malam = 0; LS.tulis("mq:mk-atur2", a); } return a; };
 function pasangHurufMk() {
   pasangHuruf();
   if (document.getElementById("mq-mk-huruf")) return;
@@ -112,9 +114,11 @@ function KartuKitab({ m, lebar }) {
   return html`<button type="button" class=${"mk-kk" + (lebar ? " lebar" : "")} onClick=${() => nav.go("maktabahKitab", { k: m.k })}>
     <${Sampul} m=${m} /><span class="mk-kk-t"><b>${m.judul}</b><small>${(PENGARANG[m.pg] || {}).nama || ""}</small><${Lencana} m=${m} /></span></button>`;
 }
+// v8.55: setiap layar Maktabah memakai tema kitab + tombol terang/gelap yang selalu terlihat di kepala
 function Kepala({ judul, sub, kanan, gelap }) {
+  useTemaKitab();
   return html`<header class=${"mk-top" + (gelap ? " gelap" : "")}><button type="button" class="mk-ib" aria-label="Kembali" onClick=${() => nav.back()}><${Icon} n="left" s=${22} /></button>
-    <div class="mk-tt"><b>${judul}</b>${sub ? html`<small>${sub}</small>` : null}</div>${kanan || null}</header>`;
+    <div class="mk-tt"><b>${judul}</b>${sub ? html`<small>${sub}</small>` : null}</div><${TombolTema} />${kanan || null}</header>`;
 }
 
 // ---------- pencarian ibarat (teks Arab & terjemah) di kitab yang sudah termuat ----------
@@ -161,7 +165,7 @@ export function MaktabahIsi({ tanam }) {
       ${hasil ? html`<${HasilCari} mode=${mode} hasil=${hasil} q=${q} />` : html`
       ${akhir.length ? html`<p class="bt-label">Lanjutkan membaca</p><div class="mk-lanjut mk-lanjut2">${akhir.map(x => { const m = kitabById(x.k);
         return html`<button type="button" onClick=${() => nav.go("maktabahBaca", { k: x.k, n: x.n })}><${Sampul} m=${m} /><span><b>${m.judul}</b><small>${x.j || ""}</small></span><${Icon} n="right" s=${17} c="#9AB0A5" /></button>`; })}</div>` : null}
-      <div class="mk-seg"><${Seg} items=${[["beranda", "Beranda"], ["katalog", "Katalog"], ["pengarang", "Pengarang"]]} value=${tab} onChange=${setTab} /></div>
+      <div class="mk-seg"><${Seg} items=${[["beranda", "Rak kitab"], ["katalog", "Katalog"], ["pengarang", "Pengarang"]]} value=${tab} onChange=${setTab} /></div>
       ${tab === "beranda" ? html`<${TabBeranda} />` : tab === "katalog" ? html`<${TabKatalog} />` : html`<${TabPengarang} />`}`}
       ${bolehKelolaBuku() ? html`<button type="button" class="mk-ko-masuk" onClick=${() => nav.go("koreksiKitab")}><${Icon} n="flag" s=${18} /><span><b>Laporan salah ketik</b><small>Kiriman pembaca dari tombol bendera di halaman kitab</small></span><${Icon} n="chev" s=${16} /></button>` : null}
       <p class="bt-catat">Teks kitab dari cetakan lama yang bebas hak cipta. Terjemah dan penjelasan disusun tim pondok (dibantu AI) dan perlu dicek ustadz. Bila ragu dalam amalan, tanyakan guru.</p>
@@ -360,11 +364,10 @@ export function MaktabahBaca({ k, n, cari }) {
   const warnaBlok = key => { const m = { ...(stb[key] || {}) }; if (pv && pv.key === key) for (let w = Math.min(pv.a, pv.b); w <= Math.max(pv.a, pv.b); w++) m[w] = pv.c; return m; };
   const huruf = (HURUF.find(h => h[0] === atur.huruf) || HURUF[0])[2];
   const kanan = html`<span class="mk-alat">
-    <button type="button" class=${"mk-ib" + (alat === "stabilo" ? " kuning" : "")} aria-label="Stabilo" onClick=${() => bukaAlat("stabilo")}><${Icon} n="stabilo" s=${20} w=${1.9} /></button>
     <button type="button" class="mk-ib" aria-label="Cari ibarat" onClick=${() => setLembar("cari")}><${Icon} n="search" s=${19} /></button>
     <button type="button" class="mk-ib" aria-label="Pengaturan baca" onClick=${() => setLembar("atur")}><b class="mk-aa">T</b></button>
     <button type="button" class="mk-ib" aria-label="Daftar isi" onClick=${() => setLembar("isi")}><${Icon} n="list" s=${20} /></button></span>`;
-  return html`<div ref=${akar} class=${"mk mk-baca" + (atur.malam ? " mk-malam" : "") + (alat ? " mk-alat-on" : "") + (alat && mode !== "geser" ? " mk-coret" : "")} style=${`--mk-uk:${atur.uk / 100};--mk-huruf:${huruf}`}>
+  return html`<div ref=${akar} class=${"mk mk-baca" + (alat ? " mk-alat-on" : "") + (alat && mode !== "geser" ? " mk-coret" : "")} style=${`--mk-uk:${atur.uk / 100};--mk-huruf:${huruf}`}>
     <${Kepala} gelap judul=${m.judul} sub=${`${hal.length} ${m.k === "jazariyah" ? "bab" : m.k === "arbain" ? "hadits" : m.k === "talim" ? "halaman" : m.k === "jalalain" ? "surah" : "fasal"} · ${(PENGARANG[m.pg] || {}).nama || ""}`} kanan=${kanan} />
     <div class="mk-halaman">
       <div class="mk-sampul-hal"><${Sampul} m=${m} besar /></div>
@@ -428,7 +431,8 @@ function LembarAtur({ atur, setAtur, tutup }) {
     <div class="mk-pil2 tiga">${HURUF.map(([v, t, ff]) => html`<button type="button" class=${atur.huruf === v ? "on" : ""} onClick=${() => setAtur({ huruf: v })}><b>${t}</b><span dir="rtl" style=${`font-family:${ff}`}>نصّ</span></button>`)}</div>
     <p class="mk-atur-l">Terjemah</p>
     <div class="mk-pil2">${[[0, "Ketuk per halaman"], [1, "Tampilkan semua"]].map(([v, t]) => html`<button type="button" class=${atur.terj === v ? "on" : ""} onClick=${() => setAtur({ terj: v })}><b>${t}</b></button>`)}</div>
-    <label class="mk-sakelar"><span>Mode malam</span><input type="checkbox" checked=${!!atur.malam} onChange=${e => setAtur({ malam: e.target.checked ? 1 : 0 })} /><i></i></label>
+    <p class="mk-atur-l">Tampilan</p>
+    <${PilihTema} />
     <button type="button" class="mk-reset" onClick=${() => setAtur(ATUR0)}>Kembalikan ke bawaan</button>
     <button type="button" class="mk-btn penuh" onClick=${tutup}>Selesai</button></div></${Sheet}>`;
 }
