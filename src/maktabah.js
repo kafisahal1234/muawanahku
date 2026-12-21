@@ -50,6 +50,11 @@ function halamanDari(m, d) {
     return d.bagian.flatMap(b => b.fasal.map(n => d.fasal.find(f => f.n === n)).filter(Boolean).map(f => ({
       n: f.n, bab: b.j, babAr: b.ar, judul: f.j, judulAr: f.n === 0 ? "مُقَدِّمَةٌ" : f.kp ? b.ar : "فَصْلٌ", blok: [{ ar: f.ar, tr: f.tr }] })));
   }
+  if (m.src === "paket" && m.k === "talim") {
+    return d.bagian.flatMap(b => b.fasal.map(n => d.fasal.find(f => f.n === n)).filter(Boolean).map(f => ({
+      n: f.n, bab: b.j, babAr: b.ar, judul: f.j, judulAr: f.kp ? b.ar : "",
+      blok: f.isi.map(x => x.s ? { bait: x.s, tr: x.tr, syair: 1 } : { ar: x.ar, tr: x.tr }) })));
+  }
   if (m.src === "paket" && m.k === "jazariyah") {
     return d.bagian.flatMap(b => b.fasal.map(n => d.fasal.find(f => f.n === n)).filter(f => f && f.bait).map(f => ({
       n: f.n, bab: b.j, babAr: b.ar, judul: f.j, judulAr: f.bab,
@@ -214,7 +219,7 @@ export function MaktabahKitab({ k }) {
       <div class="mk-info-h"><${Sampul} m=${m} besar /></div>
       <h1>${m.judul}</h1><p class="mk-info-ar" dir="rtl">${m.jlAr || m.ar}</p>
       <button type="button" class="mk-info-pg" onClick=${() => nav.go("maktabahPengarang", { id: m.pg })}>${p.nama}</button>
-      <div class="mk-chip-l"><span>${f.j}</span>${m.mazhab ? html`<span>${m.mazhab}</span>` : null}${m.jenis ? html`<span>${m.jenis}</span>` : null}${hal ? html`<span>${hal.length} ${m.k === "jazariyah" ? "bab" : m.k === "arbain" ? "hadits" : "fasal"}</span>` : null}<${Lencana} m=${m} /></div>
+      <div class="mk-chip-l"><span>${f.j}</span>${m.mazhab ? html`<span>${m.mazhab}</span>` : null}${m.jenis ? html`<span>${m.jenis}</span>` : null}${hal ? html`<span>${hal.length} ${m.k === "jazariyah" ? "bab" : m.k === "arbain" ? "hadits" : m.k === "talim" ? "halaman" : "fasal"}</span>` : null}<${Lencana} m=${m} /></div>
       <div class="mk-aksi">
         ${bisaDibaca(m) ? html`<button type="button" class="mk-btn" onClick=${baca}><${Icon} n="bookopen" s=${18} />${riwayat().some(x => x.k === k) ? "Lanjutkan membaca" : "Baca kitab"}</button>`
           : m.status === "aplikasi" ? html`<button type="button" class="mk-btn" onClick=${() => nav.go(m.layar)}><${Icon} n="bookopen" s=${18} />Buka ${m.judul}</button>`
@@ -297,7 +302,7 @@ export function MaktabahBaca({ k, n, cari }) {
     <button type="button" class="mk-ib" aria-label="Pengaturan baca" onClick=${() => setLembar("atur")}><b class="mk-aa">T</b></button>
     <button type="button" class="mk-ib" aria-label="Daftar isi" onClick=${() => setLembar("isi")}><${Icon} n="list" s=${20} /></button></span>`;
   return html`<div ref=${akar} class=${"mk mk-baca" + (atur.malam ? " mk-malam" : "")} style=${`--mk-uk:${atur.uk / 100};--mk-huruf:${huruf}`}>
-    <${Kepala} gelap judul=${m.judul} sub=${`${hal.length} ${m.k === "jazariyah" ? "bab" : m.k === "arbain" ? "hadits" : "fasal"} · ${(PENGARANG[m.pg] || {}).nama || ""}`} kanan=${kanan} />
+    <${Kepala} gelap judul=${m.judul} sub=${`${hal.length} ${m.k === "jazariyah" ? "bab" : m.k === "arbain" ? "hadits" : m.k === "talim" ? "halaman" : "fasal"} · ${(PENGARANG[m.pg] || {}).nama || ""}`} kanan=${kanan} />
     <div class="mk-halaman">
       <div class="mk-sampul-hal"><${Sampul} m=${m} besar /></div>
       ${hal.map((h, i) => { const tr = atur.terj || terbuka[i], hk = hrk[i] == null ? atur.harakat : hrk[i], at = { ...atur, harakat: hk };
@@ -309,11 +314,11 @@ export function MaktabahBaca({ k, n, cari }) {
           <button type="button" class=${"mk-flag" + (bendera[i] ? " on" : "")} aria-label=${bendera[i] ? "Hapus tanda tanya" : "Tandai untuk ditanyakan ke ustadz"} onClick=${() => togFlag(i)}><${Icon} n="flag" s=${17} w=${1.8} /></button>
           <button type="button" class="mk-tanda" aria-label=${tanda[i] ? "Hapus tanda halaman" : "Tandai halaman"} onClick=${() => togTanda(i)}><${Icon} n="bookmark" s=${20} w=${1.8} /></button>
           <div class="mk-hal-ats" dir="rtl"><span class="mk-hal-kitab">${hapusHarakat(m.ar)}</span><span class="mk-hal-bab">${h.babAr ? hapusHarakat(h.babAr) : h.bab}</span></div>
-          <h2 class="mk-hal-jd"><span dir="rtl">${at.harakat ? h.judulAr : hapusHarakat(h.judulAr)}</span>${tr ? html`<small>${h.judul}</small>` : null}</h2>
+          ${h.judulAr || tr ? html`<h2 class="mk-hal-jd">${h.judulAr ? html`<span dir="rtl">${at.harakat ? h.judulAr : hapusHarakat(h.judulAr)}</span>` : null}${tr ? html`<small>${h.judul}</small>` : null}</h2>` : null}
           ${(h.pengantar || []).length && tr ? html`<div class="mk-pengantar">${h.pengantar.map(t => html`<p>${t}</p>`)}</div>` : null}
           ${h.blok.map((b, j) => { const key = i + "-" + j;
             return html`<div class=${"mk-blok" + (sto[key] ? " stabilo" : "") + (stab ? " bisa" : "")} onClick=${stab ? () => togStab(key) : null}>
-              ${b.bait ? html`<div class="mk-bait" dir="rtl"><span class="mk-no">${angkaArab(b.no)}</span><span class="mk-sp">${at.harakat ? b.bait[0] : hapusHarakat(b.bait[0])}</span><span class="mk-sp">${at.harakat ? b.bait[1] : hapusHarakat(b.bait[1])}</span></div>`
+              ${b.bait ? html`<div class=${"mk-bait" + (b.syair ? " syair" : "")} dir="rtl">${b.syair ? null : html`<span class="mk-no">${angkaArab(b.no)}</span>`}<span class="mk-sp">${at.harakat ? b.bait[0] : hapusHarakat(b.bait[0])}</span><span class="mk-sp">${at.harakat ? b.bait[1] : hapusHarakat(b.bait[1])}</span></div>`
                 : html`<p class="mk-ar" dir="rtl"><span class="mk-sp"><${TeksAr} t=${b.ar} atur=${at} /></span></p>`}
               ${tr && b.tr ? html`<p class="mk-tr">${b.no ? html`<b>${b.no}. </b>` : null}${b.tr}</p>` : null}
               ${tr && b.j ? html`<p class="mk-jl">${b.j}</p>` : null}</div>`; })}
