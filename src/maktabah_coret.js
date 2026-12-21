@@ -23,11 +23,12 @@ export function pecahKata(t, mulai = 0) {
   return (t || "").split(/(\s+)/).filter(x => x !== "").map(x => (/^\s+$/.test(x) ? { s: x } : { w: x, i: i++ }));
 }
 export const jumlahKata = t => pecahKata(t).filter(x => x.w != null).length;
+export const sisaKurung = t => Math.max(0, ((t || "").match(/\(/g) || []).length - ((t || "").match(/\)/g) || []).length);
 
 // teks Arab per kata: matan dalam kurung tebal, stabilo per kata
-export function KataAr({ t, atur, warna, mulai = 0 }) {
+export function KataAr({ t, atur, warna, mulai = 0, dalam0 = 0 }) {
   const s = atur.harakat ? t : hapusHarakat(t), tok = pecahKata(s, mulai), c = i => (warna ? warna[i] : undefined);
-  let dalam = 0;
+  let dalam = dalam0;
   return tok.map((x, n) => {
     if (x.s != null) {
       const a = tok[n - 1], b = tok[n + 1], ca = a && c(a.i), cb = b && c(b.i);

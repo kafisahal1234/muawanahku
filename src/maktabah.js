@@ -13,7 +13,8 @@ import { muatDzikir } from "./dzikir.js";
 import { muatKitab, kitabSiap } from "./kitab_baca.js";
 import { bukaKitab } from "./fiqih.js";
 import { FAN, fanById, PENGARANG, KITAB, kitabById, STATUS } from "./maktabah_data.js";
-import { KataAr, LapisPena, BilahAlat, LembarLapor, pecahKata, jumlahKata, WARNA_STB, TEBAL } from "./maktabah_coret.js"; // v8.50
+import { KataAr, LapisPena, BilahAlat, LembarLapor, pecahKata, jumlahKata, sisaKurung, WARNA_STB, TEBAL } from "./maktabah_coret.js"; // v8.50
+import { paragraf } from "./paragraf.js"; // v8.51
 import { bolehKelolaBuku } from "./buku_pdf.js";
 
 const LS = { baca(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }, tulis(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } } };
@@ -377,8 +378,10 @@ export function MaktabahBaca({ k, n, cari }) {
           ${h.blok.map((b, j) => { const key = i + "-" + j, wm = warnaBlok(key);
             return html`<div class="mk-blok" data-k=${key}>
               ${b.bait ? html`<div class=${"mk-bait" + (b.syair ? " syair" : "")} dir="rtl">${b.syair ? null : html`<span class="mk-no">${angkaArab(b.no)}</span>`}<span class="mk-sp"><${KataAr} t=${b.bait[0]} atur=${at} warna=${wm} /></span><span class="mk-sp"><${KataAr} t=${b.bait[1]} atur=${at} warna=${wm} mulai=${jumlahKata(b.bait[0])} /></span></div>`
+                : tr && b.tr ? (() => { let o = 0, kb = 0; return paragraf(b.ar, b.tr).map(pp => { const mu = o, d0 = kb; o += jumlahKata(pp.ar); kb = sisaKurung(pp.ar) + d0;
+                    return html`<div class="mk-pp"><p class="mk-ar" dir="rtl"><${KataAr} t=${pp.ar} atur=${at} warna=${wm} mulai=${mu} dalam0=${d0} /></p><p class="mk-tr" lang="id">${pp.tr}</p></div>`; }); })()
                 : html`<p class="mk-ar" dir="rtl"><${KataAr} t=${b.ar} atur=${at} warna=${wm} /></p>`}
-              ${tr && b.tr ? html`<p class="mk-tr">${b.no ? html`<b>${b.no}. </b>` : null}${b.tr}</p>` : null}
+              ${tr && b.tr && b.bait ? html`<p class="mk-tr" lang="id">${b.no ? html`<b>${b.no}. </b>` : null}${b.tr}</p>` : null}
               ${tr && b.j ? html`<p class="mk-jl">${b.j}</p>` : null}</div>`; })}
           ${tr ? html`<p class="mk-label">Terjemahan disusun tim pondok (dibantu AI), bisa keliru. Rujuk teks Arabnya dan tanyakan gurumu.</p>` : null}
           ${h.sumber ? html`<p class="mk-sumber">${h.sumber}</p>` : null}
