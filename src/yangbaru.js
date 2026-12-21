@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v8.42", tgl: "21 Desember 2026", penting: true,
+    staf: ["Kitab Safinatun Najah di menu Fiqih kini LENGKAP 67 fasal: Pembukaan, Dasar Agama, Bersuci, Sholat (rukun, syarat, tasydid Al-Fatihah, sujud sahwi, berjamaah, jamak-qashar, Jum'at), Jenazah, Zakat, dan Puasa — masing-masing dengan teks kitab, terjemahan, dan penjelasan satu per satu."],
+    wali: ["Kitab Safinatun Najah di menu Fiqih kini lengkap dari awal sampai akhir, dengan terjemahan dan penjelasan yang mudah dipahami."] },
   { v: "v8.41", tgl: "21 Desember 2026", penting: true,
     staf: ["Fiqih: kitab Safinatun Najah kini bisa dibaca dari awal seperti buku — teks kitab berharakat, terjemahan, dan penjelasan satu per satu. Tahap pertama: Pembukaan, Rukun Islam & Iman, sampai seluruh bab Bersuci (22 fasal). Bab Sholat, Jenazah, Zakat, dan Puasa menyusul.", "Pencarian Fiqih kini juga mencari di dalam pembahasan kitab."],
     wali: ["Fiqih: kitab Safinatun Najah bisa dibaca dari awal seperti buku, lengkap dengan terjemahan dan penjelasan yang mudah dipahami."] },

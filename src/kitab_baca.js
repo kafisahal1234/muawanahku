@@ -116,7 +116,7 @@ export function KitabFasal({ k, n }) {
       ${(f.jelas || []).map(([j, t]) => html`<section class="kb-pengantar"><header>${j}</header><p>${t}</p></section>`)}
 
       ${(f.poin || []).length ? html`<section class="kb-rinci"><header><${Icon} n="list" s=${15} /> Penjelasan satu per satu</header>
-        <ol>${f.poin.map(([ar, j, t], x) => html`<li><span class="kb-no">${x + 1}</span><div><p class="kb-p-j"><b>${j}</b>${ar ? html`<span dir="rtl">${ar}</span>` : null}</p><p>${t}</p></div></li>`)}</ol></section>` : null}
+        <ol>${f.poin.map(([ar, j, t], x) => html`<li><span class="kb-no">${x + 1}</span><div><p class="kb-p-j"><b>${j}</b>${ar ? html`<span dir="rtl">${ar}</span>` : null}</p>${t ? html`<p>${t}</p>` : null}</div></li>`)}</ol></section>` : null}
 
       ${(f.ingat || []).length ? html`<section class="kb-ingat"><header><${Icon} n="sparkle" s=${15} /> Perlu diingat</header><ul>${f.ingat.map(t => html`<li>${t}</li>`)}</ul></section>` : null}
 
