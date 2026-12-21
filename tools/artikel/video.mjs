@@ -51,6 +51,18 @@ export const CHANNEL = [
   { id: "tilawati", nama: "Tilawati Pusat", ch: "UCf-sqLlNz3g7xRGy864vctw", bebas: 1, harus: TAJ, k: "tajwid", hari: TAJ_HARI },
   { id: "ummi", nama: "Ummi Foundation", ch: "UCYPjxXKT4S97dCcumqjsUkA", bebas: 1, harus: TAJ, k: "tajwid", hari: TAJ_HARI },
   { id: "wafa", nama: "Wafa Indonesia", ch: "UCoDiLaFkcQ3Xh0sZRek1HHQ", bebas: 1, harus: TAJ, k: "tajwid", hari: TAJ_HARI },
+  // v8.39 tambahan guru tajwid & tahsin (dicari lewat YouTube Data API 21 Des 2026; hanya video bertema tajwid)
+  { id: "arirkm", nama: "Ari RKM · Kelas Tajwid Pemula", ch: "UCwDsZ0ejNvSHcT6q0QUUkgA", bebas: 1, harus: TAJ, k: "tajwid", hari: TAJ_HARI },
+  { id: "maqdis", nama: "Metode Maqdis", ch: "UCe7FIbJiNHPgjy6Of9rB3tw", bebas: 1, harus: TAJ, k: "tajwid", hari: TAJ_HARI },
+  { id: "ambya", nama: "Ambya Abu Fathin", ch: "UCsDvNHqjr8i7tSR6SlyLHsA", bebas: 1, harus: TAJ, k: "tajwid", hari: TAJ_HARI },
+  { id: "akademitahsin", nama: "Akademi Tahsin", ch: "UCxMVR-wIxoouWJjtAe86XvQ", bebas: 1, harus: TAJ, k: "tajwid", hari: TAJ_HARI },
+  { id: "tajwidpemula", nama: "Belajar Tajwid Pemula", ch: "UC61pcq9_DHLC6EigB3Ofm6g", bebas: 1, harus: TAJ, k: "tajwid", hari: TAJ_HARI },
+  { id: "yassar", nama: "Yassar Qur'an Academy", ch: "UCxrPOVi3LHbYZbwqzLqI60Q", bebas: 1, harus: TAJ, k: "tajwid", hari: TAJ_HARI },
+  { id: "metodeummi", nama: "Belajar Ngaji Metode Ummi", ch: "UCP3BhSn8KDhY69WDkTAHmKQ", bebas: 1, harus: TAJ, k: "tajwid", hari: TAJ_HARI },
+  // v8.39 kajian fiqih mazhab Syafi'i (hanya judul yang cocok kategori)
+  { id: "ngajisyafii", nama: "Ngaji Mazhab Syafi'i", ch: "UCdlcnUPAr9bvrCw3qFcPFAA" },
+  { id: "nawawi", nama: "Ma'had Imam An-Nawawi", ch: "UCIPbHLRQZN45NVA8bFYCXbA" },
+  { id: "tjfiqih", nama: "Tanya Jawab Fiqih Syafi'i", ch: "UCSR2noeXmYob-SHD46h3h4A" },
   { id: "khalid", nama: "Ustadz Khalid Basalamah", ch: "UCJHC3VbFsp7kJ2NxPGltwiw", bebas: 1, live: 1, ekor: /khalid basalamah/i },
 ];
 const UA = { "user-agent": "Mozilla/5.0 (compatible; MuawanahQu/1.0; +https://muawanahku.santripay.com)" };
