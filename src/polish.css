@@ -6151,3 +6151,4 @@ html[data-tema=gelap] .mk-cari input{background:transparent!important;color:#1A1
 /* v8.53 kepala halaman kitab: nama kitab di kanan, nama bab di kiri (seimbang) */
 .mk-baca .mk-hal-ats .mk-hal-bab{flex:0 1 auto;text-align:left}
 .mk-baca .mk-hal-ats .mk-hal-kitab{flex:0 1 auto}
+.mk-baca .mk-pp .mk-tr{text-align:left;hyphens:manual}

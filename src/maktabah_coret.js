@@ -23,7 +23,7 @@ export function pecahKata(t, mulai = 0) {
   return (t || "").split(/(\s+)/).filter(x => x !== "").map(x => (/^\s+$/.test(x) ? { s: x } : { w: x, i: i++ }));
 }
 export const jumlahKata = t => pecahKata(t).filter(x => x.w != null).length;
-export const sisaKurung = t => Math.max(0, ((t || "").match(/\(/g) || []).length - ((t || "").match(/\)/g) || []).length);
+export const sisaKurung = t => Math.max(0, ((t || "").match(/[(﴿]/g) || []).length - ((t || "").match(/[)﴾]/g) || []).length);
 
 // teks Arab per kata: matan dalam kurung tebal, stabilo per kata
 export function KataAr({ t, atur, warna, mulai = 0, dalam0 = 0 }) {
@@ -34,8 +34,8 @@ export function KataAr({ t, atur, warna, mulai = 0, dalam0 = 0 }) {
       const a = tok[n - 1], b = tok[n + 1], ca = a && c(a.i), cb = b && c(b.i);
       return ca != null && ca === cb ? html`<span class="mk-ws" style=${"--hl:" + WARNA_STB[ca][1]}>${x.s}</span>` : x.s;
     }
-    const tebal = dalam > 0 || x.w.includes("(");
-    dalam = Math.max(0, dalam + (x.w.match(/\(/g) || []).length - (x.w.match(/\)/g) || []).length);
+    const tebal = dalam > 0 || /[(﴿]/.test(x.w);
+    dalam = Math.max(0, dalam + (x.w.match(/[(﴿]/g) || []).length - (x.w.match(/[)﴾]/g) || []).length);
     const w = c(x.i);
     return html`<span class=${"mk-w" + (tebal ? " mk-matan" : "") + (w != null ? " hl" : "")} data-w=${x.i} style=${w != null ? "--hl:" + WARNA_STB[w][1] : null}>${x.w}</span>`;
   });
