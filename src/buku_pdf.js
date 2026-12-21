@@ -15,6 +15,7 @@ import { me } from "./common.js";
 import { unggahBesar, hapusBerkas } from "./cloud.js";
 import { muatPDF } from "./berkas.js";
 import { tambahXP, simpanSkor, diamkan, PetaMakhraj, VideoDaftar, subHuruf, KREDIT_PETA } from "./tajwid_alat.js";
+import { PosisiHuruf } from "./tajwid_gambar.js";
 import { BUKU, KUNCI_JUDUL, TEMA, GRUP, HURUF, PERAN_PENDEK, MAKHRAJ, WARNA_MAKHRAJ, temaById, temaHalaman, rujukanHalaman, babDari, rapiHalaman, kunciIqro } from "./buku_peta.js";
 
 const PENGELOLA = ["admin", "mudir", "wadir_tahfidz", "wadir_kurikulum"];
@@ -299,7 +300,7 @@ export function BukuTopik({ id }) {
     <div class="wrap">
       <div class="bt-hero">${t.ar ? html`<span class="bt-hero-ar" dir="rtl">${t.ar}</span>` : null}<p>${t.ket}</p>
         ${mk ? html`<button type="button" class="bt-hero-mk" onClick=${() => nav.go("bukuTopik", { id: mk.id })}><span dir="rtl">${mk.ar}</span>Makhraj ${mk.judul}<${Icon} n="right" s=${14} /></button>` : null}</div>
-      ${huruf ? html`<div class="bt-hb2"><${PetaMakhraj} aktif=${huruf.makhraj} sub=${subHuruf(huruf.id)} /><small>${KREDIT_PETA}</small></div>` : null}
+      ${huruf ? html`<${PosisiHuruf} id=${huruf.id} />` : null}
       ${t.grup === "makhraj" && t.ar ? html`<div class="tjm-peta"><${PetaMakhraj} aktif=${t.id.slice(2)} /></div>` : null}
       ${ada.length ? html`<button type="button" class="bt-mulai" onClick=${() => { tandaiTopik(t.id); bukaRujukan(ada[0]); }}><${Icon} n="bookopen" s=${19} />Mulai belajar</button>` : null}
       <p class="bt-label" hidden=${!ada.length}>${urut ? "Urutan belajar" : "Dibahas di"}</p>

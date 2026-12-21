@@ -269,7 +269,7 @@ const PANDUAN = {
 let _contoh = null;
 function putarContoh(s, a) {
   try { if (_contoh) _contoh.pause(); const q = qoriKini(), t = n => String(n).padStart(3, "0");
-    _contoh = new Audio(`https://everyayah.com/data/${q.folder}/${t(s)}${t(a)}.mp3`); const p = _contoh.play(); if (p && p.catch) p.catch(() => toast("Suara contoh butuh internet.", "err")); } catch (e) { }
+    _contoh = new Audio(`https://everyayah.com/data/${q.folder}/${t(s)}${t(a)}.mp3`); const p = _contoh.play(); if (p && p.catch) p.catch(() => toast("Suara contoh butuh internet.", "err")); return _contoh; } catch (e) { return null; }
 }
 function ContohAyat({ c }) {
   const [s, a, x, y] = c, g = kelompok(s, a);

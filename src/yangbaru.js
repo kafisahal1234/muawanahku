@@ -9,6 +9,11 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v8.37", tgl: "21 Desember 2026", penting: true,
+    staf: ["Tajwid lebih rinci: tiap bagian kini punya gambar penampang mulut dengan titik tempat keluarnya huruf (huruf hijaiyah), gambar bibir tampak depan, serta keterangan 'yang bekerja — bertemu dengan — caranya'.",
+      "Praktik langsung: di setiap contoh ayat ada tombol Praktik — dengar qari, rekam suara sendiri, lalu bandingkan (rekaman hanya di HP).",
+      "Video tajwid dari lebih banyak guru: Syaikh Ayman Suwaid, Ustadz Hardi Damri, Aisar TV, Ayo Tahsin, Ahsan TV, Tilawati, Ummi, Wafa, dan lainnya — tampil sesuai materi."],
+    wali: ["Menu Tajwid kini bergambar posisi mulut dan lidah, ada tombol Praktik untuk merekam dan membandingkan bacaan dengan qari, serta video guru tajwid sesuai materi."] },
   { v: "v8.36", tgl: "21 Desember 2026", penting: true,
     staf: ["Fiqih lebih mudah: beranda baru, pertanyaan populer, dan pencarian dengan kata sehari-hari (mis. «salaman», «hutang», «bunga bank»).",
       "Tiap jawaban kini punya jawaban singkat, pendapat 4 mazhab sekilas, contoh sehari-hari, arti istilah, dan potongan teks kitab aslinya.",
