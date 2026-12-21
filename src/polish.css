@@ -6148,3 +6148,6 @@ html[data-tema=gelap] .kb-pp-tr{border-color:#3C5277;color:#D5D8DF}
 .mk-hero-ar{font-size:21px}
 .mk-hero h1{font-size:17px;margin:0 0 10px}
 html[data-tema=gelap] .mk-cari input{background:transparent!important;color:#1A1A1A!important}
+/* v8.53 kepala halaman kitab: nama kitab di kanan, nama bab di kiri (seimbang) */
+.mk-baca .mk-hal-ats .mk-hal-bab{flex:0 1 auto;text-align:left}
+.mk-baca .mk-hal-ats .mk-hal-kitab{flex:0 1 auto}
