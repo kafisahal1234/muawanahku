@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v8.45", tgl: "21 Des 2026", penting: true,
+    staf: ["Menu baru Maktabah (perpustakaan kitab) di dalam menu Fiqih & Kitab: Safinatun Najah, Jazariyah, dan Arba'in Nawawi dibaca seperti kitab, dengan terjemah, pilihan harakat, ukuran & jenis huruf, mode malam, penanda, dan stabilo.", "Tiap kitab punya info lengkap: pengarang, wafat, asal, riwayat singkat, jenis karya, dan kitab terkait.", "Menu lebih ringkas: Tajwid & Iqra jadi satu menu, Fiqih & Maktabah jadi satu menu."],
+    wali: ["Menu Fiqih & Kitab: baca kitab Safinatun Najah, Jazariyah, dan Arba'in Nawawi lengkap dengan terjemah.", "Tajwid dan Buku Iqra kini satu menu."] },
   { v: "v8.44", tgl: "21 Des 2026", penting: false,
     staf: ["Pencarian Fiqih lebih luas: kata sehari-hari (cebok, kentut, telat jamaah, pinjol, shopee, salaman, dan banyak lagi) dikenali.", "Kitab Safinatun Najah & Jazariyah tersimpan di HP, bisa dibuka tanpa sinyal."],
     wali: ["Pencarian Fiqih memahami kata sehari-hari, mis. \"cebok\", \"kentut\", \"salaman\"."] },

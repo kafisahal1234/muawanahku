@@ -11,6 +11,7 @@ import { ArtikelDiDoa } from "./artikel.js";
 let _d = null, _j = null;
 const GAGAL = "Data dzikir belum bisa dimuat. Periksa internet lalu buka lagi (setelah sekali terbuka, bisa dibaca tanpa internet).";
 const muat = () => (_d ? Promise.resolve(_d) : (_j = _j || fetch("dzikir/dzikir.json?v=" + __ASETV__).then(r => { if (!r.ok) throw 0; return r.json(); }).then(d => (_d = d)).catch(() => { _j = null; throw new Error(GAGAL); })));
+export const muatDzikir = () => muat();
 function useDzikir() {
   const [, setV] = useState(0), [err, setErr] = useState("");
   useEffect(() => { let h = true; muat().then(() => h && setV(1)).catch(e => h && setErr(e.message)); return () => { h = false; }; }, []);

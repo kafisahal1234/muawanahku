@@ -136,9 +136,8 @@ export function tilesFor(st) {
   add("tafsirI", "Terjemah & Tafsir", "teal", () => nav.go("tafsir")); // v8.9
   add("doaI", "Dzikir & Doa", "teal", () => nav.go("dzikir"));
   add("jamI", "Jadwal Sholat", "teal", () => nav.go("sholat"));
-  add("iqra", "Buku Iqra", "teal", () => nav.go("iqra"));
-  add("tajwidI", "Tajwid", "teal", () => nav.go("tajwid"));
-  add("fiqihI", "Fiqih", "teal", () => nav.go("fiqih"));
+  add("tajwidI", "Tajwid & Iqra", "teal", () => nav.go("tajwid"));
+  add("fiqihI", "Fiqih & Kitab", "teal", () => nav.go("fiqih"));
   if (r.includes("yayasan") && !r.includes("mudir")) {
     add("bookopen", "Tahfidz", "emerald", () => nav.go("yyTahfidz")); add("calendar", "Kurikulum", "orange", () => nav.go("yyKurikulum"));
     add("shield", "Kesantrian", "coral", () => nav.go("yyKesantrian")); add("users", "Ustadz & Guru", "blue", () => nav.go("yySdm"));
@@ -339,14 +338,14 @@ function InfoMilad() {
 // v6.40 (keputusan pengguna): bila semua menu muat di 3 baris, "Lainnya" jadi kosong → Beranda cukup 2 baris (7 + Lainnya)
 const maksMenu = () => 7, // v7.0 (keputusan pengguna): Beranda HP selalu 2 baris = 7 menu + Lainnya
   kunciMenu = () => "mq:menu-utama:" + ((nav.user && nav.user.id) || "akun");
-const GANTI_NAMA = { Dzikir: "Dzikir & Doa", "Dokumen Pondok": "Info Pondok" }; // nama menu lama yang sudah tersimpan di HP → nama baru
+const GANTI_NAMA = { Dzikir: "Dzikir & Doa", "Dokumen Pondok": "Info Pondok", Tajwid: "Tajwid & Iqra", "Buku Iqra": "Tajwid & Iqra", Fiqih: "Fiqih & Kitab" }; // nama menu lama yang sudah tersimpan di HP → nama baru
 const IBADAH = ["Al-Qur'an", "Terjemah & Tafsir", "Dzikir & Doa", "Jadwal Sholat"], PONDOK = ["Tim", "Data Alumni", "Info Pondok"];
 // simpanan folder v6.28 (label folder) → isinya
 const ISI_FOLDER_LAMA = { Rekap: ["Tahfidz", "Kurikulum", "Kesantrian", "Ustadz & Guru"], Ibadah: IBADAH, Pondok: PONDOK, "Jadwal & Agenda": ["Kalender"], Pengaturan: [] };
 // v3 = pilihan pengguna di versi ini (dihormati apa adanya); simpanan lama dipindah lalu sisa tempat diisi menu bawaan
-const bacaMenuUtama = () => { try { const v = JSON.parse(localStorage.getItem(kunciMenu()) || "null"); if (v && v.v === 3 && Array.isArray(v.l)) return { l: v.l.map(x => GANTI_NAMA[x] || x), isi: false };
+const bacaMenuUtama = () => { try { const v = JSON.parse(localStorage.getItem(kunciMenu()) || "null"); if (v && v.v === 3 && Array.isArray(v.l)) return { l: [...new Set(v.l.map(x => GANTI_NAMA[x] || x))], isi: false };
   const l = v && v.v === 2 && Array.isArray(v.l) ? v.l : Array.isArray(v) ? v : null;
-  return l ? { l: l.flatMap(x => ISI_FOLDER_LAMA[x] || [GANTI_NAMA[x] || x]), isi: true } : null; } catch (e) { return null; } };
+  return l ? { l: [...new Set(l.flatMap(x => ISI_FOLDER_LAMA[x] || [GANTI_NAMA[x] || x]))], isi: true } : null; } catch (e) { return null; } };
 const simpanMenuUtama = l => { try { localStorage.setItem(kunciMenu(), JSON.stringify({ v: 3, l })); } catch (e) { } };
 const TAB_MENU = { "Jadwal Mengajar": "jadwal", Tim: "tim", Kalender: "kalender", "Daftar Akun": "daftarAkun", "Data Master": "dataMaster" };
 export function menuBeranda(st) {
@@ -595,7 +594,7 @@ export function MenuDuaBaris({ items }) {
   return html`<${Card} title="Menu" cls="home-menu"><div class="tiles">${items.slice(0, 7).map(tile)}<${Tile} icon="lainnya" label="Lainnya" color="emerald" cls="home-menu-more" onClick=${() => setBuka(true)} /></div></${Card}>
     <${Sheet} open=${buka} title="Menu lainnya" onClose=${() => setBuka(false)}><div class="tiles">${lain.map(([ic, lb, w, go]) => html`<${Tile} icon=${ic} label=${lb} color=${w} onClick=${() => { setBuka(false); go(); }} />`)}</div></${Sheet}>`;
 }
-const PINTAS_WALI = () => [["quranI", "Al-Qur'an", "teal", () => nav.go("quran")], ["jamI", "Jadwal Sholat", "teal", () => nav.go("sholat")], ["pintu", "Izin", "orange", () => nav.go("waliIzin")], ["doaI", "Dzikir & Doa", "teal", () => nav.go("dzikir")], ["tafsirI", "Tafsir", "teal", () => nav.go("tafsir")], ["iqra", "Buku Iqra", "teal", () => nav.go("iqra")], ["tajwidI", "Tajwid", "teal", () => nav.go("tajwid")], ["fiqihI", "Fiqih", "teal", () => nav.go("fiqih")], ["artikelI", "Artikel", "teal", () => nav.go("artikel")], ["videoI", "Video", "teal", () => nav.go("video")]];
+const PINTAS_WALI = () => [["quranI", "Al-Qur'an", "teal", () => nav.go("quran")], ["jamI", "Jadwal Sholat", "teal", () => nav.go("sholat")], ["pintu", "Izin", "orange", () => nav.go("waliIzin")], ["doaI", "Dzikir & Doa", "teal", () => nav.go("dzikir")], ["tafsirI", "Tafsir", "teal", () => nav.go("tafsir")], ["tajwidI", "Tajwid & Iqra", "teal", () => nav.go("tajwid")], ["fiqihI", "Fiqih & Kitab", "teal", () => nav.go("fiqih")], ["artikelI", "Artikel", "teal", () => nav.go("artikel")], ["videoI", "Video", "teal", () => nav.go("video")]];
 export function WaliBeranda() {
   useApp();
   const s = L.santriById(nav.user.id), a = L.asramaAman(s.asrama), h = L.hafalan(s), c = L.capaianJuz(s);
