@@ -201,7 +201,7 @@ if (typeof location !== "undefined" && location.hostname === "localhost") window
 // ---------- kartu Beranda ----------
 export function KartuKuis() {
   useApp(); const h = hasilSaya(), ip = infoPutaran();
-  return html`<button type="button" class="kz-kartu" onClick=${() => nav.go("kuis")}>
+  return html`<button type="button" class="kz-kartu" onClick=${() => nav.go("kuis", { bersama: 1 })}>
     <span class="kz-kartu-ic"><${Ikon} n="bintang" warna="gold" s=${30} /></span>
     <span class="kz-kartu-t"><b>${h ? `Skor kuis Anda ${h.skor} dari ${JUMLAH}` : "Kuis Islami · soal baru"}</b>
       <small>${h ? `Soal baru hari ${ip.baru} · lihat papan juara` : `${JUMLAH} soal ringan · berlaku sampai ${ip.sampai}`}</small></span>
