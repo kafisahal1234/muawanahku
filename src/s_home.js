@@ -83,7 +83,7 @@ export function Login() {
   const [u, setU] = useState(""); const [p, setP] = useState(""); const [err, setErr] = useState(""); const [demo, setDemo] = useState(false); const [q, setQ] = useState("");
   const [busy, setBusy] = useState(false); const [lupa, setLupa] = useState(false); const [priv, setPriv] = useState(false); const [ketik, setKetik] = useState(false); const [goyang, setGoyang] = useState(0);
   useEffect(() => { document.documentElement.classList.add("lg3-kunci"); return () => document.documentElement.classList.remove("lg3-kunci"); }, []);
-  const jenis = jenisMasuk(u, p);
+  const jenis = jenisMasuk(u, p), dariTamu = !!nav.user && nav.user.kind === "tamu"; // v8.72 dibuka dari halaman umum
   const kunciCek = () => { if (LOCK.until > Date.now()) { setErr(`Terlalu banyak percobaan. Coba lagi dalam ${Math.ceil((LOCK.until - Date.now()) / 1000)} detik.`); return true; } return false; };
   const gagal = e => { setGoyang(g => g + 1); LOCK.fails++; if (LOCK.fails >= 5) { LOCK.fails = 0; LOCK.until = Date.now() + 60000; setErr("5 kali salah. Demi keamanan, coba lagi 60 detik lagi."); } else setErr(e); };
   const selesai = r => { LOCK.fails = 0; setErr(""); nav.setUser(r, { splash: true }); };
@@ -103,6 +103,7 @@ export function Login() {
       <i class="l3-pagi"></i><i class="l3-tirai"></i>
       ${BURUNG.map(([d, y, k], i) => html`<svg class="l3-burung" key=${i} viewBox="0 0 40 16" style=${`--d:${d}s;--y:${y}%;--k:${k};--t:${BURUNG[i][3]}s`}><path d="M1 9 Q 10 1 20 9 Q 30 1 39 9" /></svg>`)}
     </div>
+    ${dariTamu ? html`<button type="button" class="l3-balik" onClick=${() => nav.back()}><${Icon} n="left" s=${19} w=${2.4} />Kembali</button>` : null}
     <div class="l3-merek"><${Logo} s=${84} /><h1 class="sr-only">MuawanahQu</h1>
       <p class="l3-sapa" aria-hidden="true">${SAPA.map((t, i) => html`<span key=${i} style=${`--i:${i}`}>${t}</span>`)}</p>
       <p class="l3-nama">Kampung Qur'an Al Muawanah</p>${(() => { const x = sloganHariIni({ untuk: "umum", jenis: ["pondok", "dalil"] }); return x && x.t.length <= 90 ? html`<p class="l3-slogan">${x.t}</p>` : null; })()}</div>
@@ -112,7 +113,7 @@ export function Login() {
       <div class="l3-isi sandi"><${Icon} n="lock" s=${19} /><${PassInput} value=${p} placeholder=${jenis === "nis" ? "Panggilan + tgl lahir" : jenis === "kode" ? "Tidak perlu diisi" : "Kata sandi"} onInput=${e => { setP(e.target.value); setErr(""); }} /></div>
       ${err ? html`<div class="note red"><${Icon} n="alert" s=${18} />${err}</div>` : null}
       <button type="submit" class="l3-masuk" disabled=${busy}><span>${busy ? "Memeriksa…" : "Masuk"}</span>${busy ? html`<i class="l3-putar"></i>` : html`<${Icon} n="right" s=${20} w=${2.4} />`}</button>
-      <button type="button" class="l3-tamu" onClick=${() => nav.setUser({ kind: "tamu", id: "tamu" })}>Masuk sebagai tamu</button>
+      <button type="button" class="l3-tamu" onClick=${() => (dariTamu ? nav.back() : nav.setUser({ kind: "tamu", id: "tamu" }))}>Lanjut tanpa akun</button>
       <div class="l3-bawah"><button type="button" class="link" onClick=${() => setLupa(true)}>Lupa kata sandi?</button>
         ${!ONLINE() ? html`<button type="button" class="link" onClick=${() => setDemo(true)}>Lihat semua akun demo</button>` : null}</div></form>
     <p class="l3-kaki">MuawanahQu ${VERSI} · ${TIM_IT.label}${S.mode !== "db" ? " · mode uji" : ""} · <button type="button" class="link" onClick=${() => setPriv(true)}>Kebijakan Privasi</button>${S.cloudErr ? html`<br /><small style="color:#B3261E">Database: ${S.cloudErr}</small>` : null}</p>
