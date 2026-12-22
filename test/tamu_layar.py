@@ -1,4 +1,4 @@
-# Uji v8.72: tamu (tanpa akun). Alur buka situs, semua menu umum, masuk, tautan kabar → test/out/tamu/ (server dist :8765)
+# Uji v8.73: tamu (tanpa akun). Alur buka situs, semua menu umum, masuk, tautan kabar → test/out/tamu/ (server dist :8765)
 import asyncio, json, sys; from urllib.parse import quote; sys.path.insert(0, "test")
 from playwright.async_api import async_playwright
 from _jalur import OUT

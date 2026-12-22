@@ -9,9 +9,12 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
-  { v: "v8.72", tgl: "22 Des 2026", penting: false,
+  { v: "v8.73", tgl: "22 Des 2026", penting: false,
     staf: ["Halaman umum tanpa akun dibuat baru: Al-Qur'an, Tafsir, Dzikir & Doa, Jadwal Sholat, Tajwid, Fiqih, Kitab, Tanya Kitab, Hadits, Video, Artikel, dan Kuis bisa dibuka siapa saja. Data santri tetap hanya untuk akun pondok."],
     wali: ["Menu umum seperti Al-Qur'an, Doa, Tajwid, dan Fiqih kini bisa dibuka keluarga di rumah tanpa akun, di login.muawanahqu.com. Data ananda tetap hanya bisa dibuka dengan akun Anda."] },
+  { v: "v8.72", tgl: "22 Des 2026", penting: true,
+    staf: ["Menu Tajwid & Iqra ditata ulang seperti Fiqih & Kitab: buka langsung ke kotak tanya, lalu Pelajaran, Iqra, dan Latihan dengan daftar isi yang rapi.", "44 tanya jawab tajwid siap dibaca, lengkap dengan bait Al-Jazariyah yang menjadi dasarnya dan tautan ke pelajarannya.", "Satu kotak cari untuk tanya jawab, pelajaran, huruf, jilid Iqro', dan bait Al-Jazariyah.", "Tombol Gelap/Terang ada di semua layar Tajwid & Iqra. Di laptop, tab tampil di atas."],
+    wali: ["Menu Tajwid & Iqra ditata ulang agar lebih mudah: ketik pertanyaan atau pilih dari 44 tanya jawab tajwid yang sudah siap.", "Materi tiap jilid Iqro' tersusun berurutan, cocok untuk mendampingi ananda belajar di rumah."] },
   { v: "v8.71", tgl: "22 Des 2026", penting: true,
     staf: ["Riyadhus Shalihin sudah LENGKAP: 372 bab dan 1.896 hadits, dari muqaddimah sampai sifat surga, Arab berharakat dan terjemah per paragraf.", "Harakat bab yang sudah terbit diperiksa ulang: sekitar 230 kata yang salah harakat dibetulkan.", "Setiap topik di menu Fiqih & Kitab kini punya tautan ke bab haditsnya (shalat, puasa, jenazah, jual beli, ilmu, dzikir, dan lainnya), dan Tanya Kitab mencari di semua hadits itu."],
     wali: ["Kitab hadits Riyadhus Shalihin sudah lengkap di menu Fiqih & Kitab: 372 bab dan 1.896 hadits dengan terjemahnya, termasuk doa, dzikir, adab sehari-hari, dan mendidik keluarga."] },

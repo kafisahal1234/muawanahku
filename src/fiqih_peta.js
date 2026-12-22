@@ -66,9 +66,10 @@ export const BAB_FQ = [
   // v8.61 adab & akhlak (isi dari bank tanya jawab)
   { id: "adabquran", judul: "Adab Al-Qur'an", ar: "آدَابُ الْقُرْآنِ", ket: "Adab membaca, menghafal, belajar, dan mengajarkan Al-Qur'an." },
   { id: "adabilmu", judul: "Adab Menuntut Ilmu", ar: "آدَابُ الْعِلْمِ", ket: "Niat belajar, adab kepada guru, cara belajar, dan menjaga hafalan." },
+  { id: "tajwid", judul: "Tajwid", ar: "عِلْمُ التَّجْوِيْدِ", ket: "Makhraj, sifat huruf, hukum bacaan, panjang bacaan, dan cara berhenti." }, // v8.72
   { id: "hati", judul: "Hati & Akhlak", ar: "تَزْكِيَةُ النَّفْسِ", ket: "Ikhlas, taubat, sabar, menahan marah, menjaga lisan, dan istiqamah." },
 ];
-export const KELOMPOK_FQ = [["Ibadah", ["thaharah", "sholat", "puasa", "zakat", "haji", "jenazah"]], ["Adab dan hati", ["adabquran", "adabilmu", "hati"]], ["Muamalah dan keluarga", ["muamalah", "nikah", "waris"]], ["Lainnya", ["makanan", "jinayat", "qadha"]]];
+export const KELOMPOK_FQ = [["Ibadah", ["thaharah", "sholat", "puasa", "zakat", "haji", "jenazah"]], ["Al-Qur'an", ["adabquran", "tajwid"]], ["Adab dan hati", ["adabilmu", "hati"]], ["Muamalah dan keluarga", ["muamalah", "nikah", "waris"]], ["Lainnya", ["makanan", "jinayat", "qadha"]]];
 
 const J = (a, b, l) => ["fq-jaziri-1", a, b, l];
 const B = (a, l) => ["fq-bidayah", a, null, l];
