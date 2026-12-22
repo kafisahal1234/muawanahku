@@ -34,7 +34,7 @@ async def main():
                 t = await tanya("klo ikutan jumatan tp telat khotbah nya udah kelar sah ga ya"); await foto("bahasa_harian"); print("   ", t[:160].replace("\n", " "))
                 t = await tanya("imam batal wudhu di tengah sholat"); n = await pg.locator(".tk-pilih .tq-b").count(); cek(f"{nm}: menawarkan pilihan", n >= 1, t); await foto("pilihan")
                 if n:
-                    await pg.locator(".tk-pilih .tq-b").first.click(); await pg.wait_for_timeout(3000); cek(f"{nm}: pilihan dijawab", await pg.locator(".tk-ruj li").count() >= 1); await foto("pilihan_dijawab")
+                    await pg.locator(".tk-pilih .tq-b").first.click(); await pg.wait_for_timeout(3000); cek(f"{nm}: pilihan dijawab", await pg.locator(".tk-dl > div").count() >= 1); await foto("pilihan_dijawab")
                 t = await tanya("gmn cara ngilangin sifat sombong"); cek(f"{nm}: singkatan dipahami", "Sombong adalah" in t, t); await foto("singkatan")
                 await pg.evaluate("scrollTo(0, 1e6)"); await pg.wait_for_timeout(300); await foto("singkatan_bawah")
                 await c.close()

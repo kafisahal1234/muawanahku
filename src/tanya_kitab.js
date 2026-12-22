@@ -151,15 +151,18 @@ export function cariTanya(q, maks = 5, ketik) {
     let sj = 0, st = 0; e.soal.forEach((w, y) => { const g = w * berat(y); st += g; if (punya.has(y)) sj += g; }); // judul soal tidak membawa hal khusus yang tidak ditanyakan
     const asp = !khusus.length ? (mintaHukum && !e.asp.has("hukum") && e.asp.has("cara") ? 0.93 : 1) : khusus.some(a => e.asp.has(a)) ? 1.04 : 0.88;
     const sama = e.persis.has(tulis) || e.persis.has(rap);
-    out.push({ m: e.m, c, p: sama ? 1 : p, t: fr, kurang, dalam, beda, sama, asp, ragu: pb.ragu, s: (sama ? 1.15 : (0.45 * c + 0.55 * fr) * asp * (beda ? 0.45 : 1)) * (0.88 + 0.12 * (st ? sj / st : 1)) });
+    out.push({ m: e.m, c, p: sama ? 1 : p, t: fr, kurang, dalam, beda, sama, asp, ragu: pb.ragu, s: (sama ? 1.15 : (0.45 * c + 0.55 * fr) * asp * (beda ? 0.45 : 1)) * (0.88 + 0.12 * (st ? sj / st : 1)), jd: (st ? sj / st : 0) + (e.m.mazhab ? 0.1 : 0) });
   }
-  return out.sort((a, b) => b.s - a.s).slice(0, maks);
+  // satu kata saja ("idgham"): yang judulnya memang tentang kata itu didahulukan, dan pilihannya ditawarkan, bukan dijawab asal
+  const satu = ks.length === 1 && !at.length && !out.some(x => x.sama), n = satu ? out.filter(x => x.jd > 0.25).length : 0;
+  if (n > 1) out.forEach(x => { x.umum = true; });
+  return out.sort((a, b) => (satu ? b.jd - a.jd : 0) || b.s + 0.02 * b.p - a.s - 0.02 * a.p).slice(0, maks);
 }
 export const cocokDekat = x => !!x && (x.s >= 0.4 && x.c >= 0.45 && (x.p >= 0.5 || x.c >= 0.6) && !(x.kurang.length > 1 && x.c < 0.55) || x.p >= 0.98 && x.c >= 0.28 && x.s >= 0.36);
 // boleh langsung dijawab: tidak ada kata penting penanya yang luput, bukan hal sejenis yang berbeda, dan soalnya memang menanyakan itu
-export const cocokTegas = x => !!x && (x.sama || (!x.beda && !x.kurang.length && x.asp >= 1 && x.s >= 0.6 && x.c >= 0.72 && x.t >= 0.55 && x.p >= (x.dalam ? 0.7 : 0.5)));
+export const cocokTegas = x => !!x && !x.umum && (x.sama || (!x.beda && !x.kurang.length && x.asp >= 1 && x.s >= 0.6 && x.c >= 0.72 && x.t >= 0.55 && x.p >= (x.dalam ? 0.7 : 0.5)));
 // hampir pasti: seluruh ungkapan soal itu ada di dalam pertanyaan, dan soal lain jauh di bawahnya. Dijawab, tetapi disebut dipahami sebagai soal apa
-export const cocokKira = l => { const [x, y] = l; return !!x && !x.beda && x.p >= 0.95 && x.c >= 0.48 && x.t >= 0.6 && x.s >= 0.5 && x.asp >= 0.93 && (!y || x.s - y.s >= (y.p < 0.8 ? 0.06 : 0.1)); };
+export const cocokKira = l => { const [x, y] = l; return !!x && !x.umum && !x.beda && x.p >= 0.95 && x.c >= 0.48 && x.t >= 0.6 && x.s >= 0.5 && x.asp >= 0.93 && (!y || x.s - y.s >= (y.p < 0.8 ? 0.06 : 0.1)); };
 const K1 = 1.3, B = 0.6;
 export function cariBank(ix, q, { maks = 8, jenis, kitab } = {}) {
   const ks = konsep(q); if (!ks.length) return [];

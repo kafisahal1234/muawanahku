@@ -183,7 +183,7 @@ function TabBeranda({ keTab, siap }) {
         <div class="fb-rak">${rak.map(m => html`<button type="button" onClick=${() => nav.go("maktabahKitab", { k: m.k })}><${Sampul} m=${m} /><b>${m.judul}</b></button>`)}</div>
         <button type="button" class="tq-semua" onClick=${() => keTab("kitab")}>Semua kitab<${Icon} n="right" s=${15} /></button></section>`}
     <p class="bt-catat">Jawaban disusun dari kitab yang dirujuk, bukan fatwa. Untuk amalan pribadi yang ragu, tanyakan ustadz.</p>
-    <${LembarPdf} data=${pdf} tutup=${() => setPdf(null)} />
+    <${LembarIstilah} k=${istilah} tutup=${() => setIstilah(null)} />
   </div>`;
 }
 const CaraBaca = () => html`<div class="fq-cara"><b>Cara membaca jawaban</b>
