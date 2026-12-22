@@ -7,4 +7,5 @@ import { JALALAIN } from "./kitab_jalalain.js"; // v8.54
 import { FATHULQARIB } from "./kitab_fathulqarib.js"; // v8.56
 import { BULUGH } from "./kitab_bulugh.js"; // v8.57
 import { RIYADH } from "./kitab_riyadh.js"; // v8.58
-window.__P_kitab = { safinah: SAFINAH, jazariyah: JAZARIYAH, abisyuja: ABISYUJA, talim: TALIM, jalalain: JALALAIN, fathulqarib: FATHULQARIB, bulugh: BULUGH, riyadh: RIYADH };
+import { IHYA } from "./kitab_ihya.js"; // v8.60
+window.__P_kitab = { safinah: SAFINAH, jazariyah: JAZARIYAH, abisyuja: ABISYUJA, talim: TALIM, jalalain: JALALAIN, fathulqarib: FATHULQARIB, bulugh: BULUGH, riyadh: RIYADH, ihya: IHYA };
