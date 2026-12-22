@@ -50,7 +50,7 @@ export function AbsenKelasPilih({ mapel }) {
 export function AbsenKelas({ jid, kelas, mapel, tgl: t0, ubah }) {
   useApp();
   const tgl = t0 || L.today(), key = L.absenKelasKey(jid, tgl), ex = get("absenKelas", key), list = L.santriKelas(kelas), m = L.mapelById(mapel);
-  const [st, setSt] = useState(() => { const o = {}; list.forEach(s => (o[s.id] = (ex && ex.status[s.id]) || (L.sedangIzin(s.id) ? "I" : "H"))); return o; });
+  const [st, setSt] = useState(() => { const o = {}; list.forEach(s => (o[s.id] = (ex && ex.status[s.id]) || L.absenAwal(s.id))); return o; });
   const save = async () => {
     const rec = { jadwal: jid, kelas, mapel, guru: (ex && ex.guru) || me().id, tanggal: tgl, status: st, materi: ex ? ex.materi || "" : "", target: ex ? ex.target || "" : "", ts: ex ? ex.ts : Date.now(), ...(ex ? { diubah: { oleh: me().id, ts: Date.now() } } : {}) };
     if (await put("absenKelas", key, rec)) {
@@ -65,7 +65,7 @@ export function AbsenKelas({ jid, kelas, mapel, tgl: t0, ubah }) {
       extra=${html`<${Card} title="Jurnal mengajar" cls="kv-card" right=${html`<button class="link" onClick=${() => nav.go("jurnalKelas", { jid, kelas, mapel, tgl })}>${ex.materi ? "Ubah" : "Isi jurnal"}</button>`}><div class="kv"><span>Materi</span><b class=${ex.materi ? "" : "kosong"}>${ex.materi || "Belum diisi"}</b></div><div class="kv"><span>Target</span><b class=${ex.target ? "" : "kosong"}>${ex.target || "Belum diisi"}</b></div></${Card}>`} />`;
   return html`<${SubHeader} title=${(ex ? "Koreksi Absen Kelas " : "Absen Kelas ") + kelas} sub=${`${m.nama} · ${L.fmtTgl(tgl)}`} />
     <div class="wrap">${ex ? null : html`<${AbsenPetunjuk} />`}<div class="mb8"><${Counts} st=${st} /></div>
-    <${Card} title=${`${list.length} santri`}>${list.map(s => html`<${AbsenItem} s=${s} sub=${L.sedangIzin(s.id) ? "Sedang izin · otomatis" : null} value=${st[s.id]} onChange=${v => setSt({ ...st, [s.id]: v })} />`)}</${Card}>
+    <${Card} title=${`${list.length} santri`}>${list.map(s => html`<${AbsenItem} s=${s} sub=${L.absenKet(s.id)} value=${st[s.id]} onChange=${v => setSt({ ...st, [s.id]: v })} />`)}</${Card}>
     <div class="sticky-act"><${Btn} onClick=${save} icon="check">${ex ? "Simpan perubahan" : labelSimpanAbsen(st)}</${Btn}></div></div>`;
 }
 
@@ -138,7 +138,7 @@ export function NilaiMapel({ mapel, kelas }) {
   const pjLama = id => (lama[id] || {}).projek, hitung = id => L.rumusNilai({ pj: rataProjek(id) ?? pjLama(id), uts: v.pts[id], uas: v.pas[id], aspek: m.aspek.map((_, i) => (asp[id] || {})[i]), hadir: L.kehadiranKelas(id, mapel).pct });
   const akhir = id => hitung(id).akhir;
   const save = async () => { const projek = {}; list.forEach(s => { const r = rataProjek(s.id) ?? pjLama(s.id); if (r != null) projek[s.id] = r; });
-    if (await put("nilaiMapel", key, { mapel, kelas, projekList: pl.map(x => (x.tgl ? x : { ...x, tgl: L.today() })), projekNilai: pn, projek, ...v, aspek: asp, guru: me().id, ts: Date.now() })) { toast("Nilai tersimpan"); nav.back(); } };
+    if (await put("nilaiMapel", key, { mapel, kelas, sem: L.kodeSemester(), projekList: pl.map(x => (x.tgl ? x : { ...x, tgl: L.today() })), projekNilai: pn, projek, ...v, aspek: asp, guru: me().id, ts: Date.now() })) { toast("Nilai tersimpan"); nav.back(); } };
   const tambah = () => { const id = "p" + (Math.max(0, ...pl.map(p => Number(p.id.slice(1)) || 0)) + 1); setEd({ id, nama: `Projek ${pl.length + 1}`, tgl: L.today(), baru: true }); };
   const simpanP = () => { if (!ed.nama.trim()) return; const tgl = ed.tgl || L.today(); if (ed.baru) { setPl([...pl, { id: ed.id, nama: ed.nama.trim(), tgl }]); setPa(ed.id); } else setPl(pl.map(p => (p.id === ed.id ? { ...p, nama: ed.nama.trim(), tgl } : p))); setEd(null); };
   const hapusP = () => { const np = pl.filter(p => p.id !== ed.id), nn = { ...pn }; delete nn[ed.id]; setPl(np); setPn(nn); setPa(np[0] ? np[0].id : null); setEd(null); };

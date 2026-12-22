@@ -1,4 +1,5 @@
 // Rapor persis mengikuti Format_Rapor_MuawanahQu (4 halaman A4: kop, A Tahfidz, B Mapel, C Mutaba'ah, D–E catatan, tanda tangan)
+import { prestasiRapor } from "./catatan_santri.js";
 import { stempelImg, siapkanStempel } from "./stempel.js";
 import { useState, useEffect, useRef } from "preact/hooks";
 import { unduhPdf, htmlKePdf, htmlKePdfVektor } from "./pdf.js";
@@ -37,7 +38,7 @@ export const RP_CSS = `.rp{font-family:Montserrat,Arial,sans-serif;color:#17181A
 .rp .qstats{display:flex;gap:8px;margin:2px 0 8px}.rp .qstat{flex:1;border:1px solid #000;border-top:3px solid #087A43;border-radius:6px;padding:7px 10px;background:#F4F7F9}
 .rp .qstat:nth-child(2){border-top-color:#3D5F78}.rp .qstat:nth-child(3){border-top-color:#E5AC4C}
 .rp .qstat span{display:block;font-size:12.5px;color:#3D5F78;font-weight:700}.rp .qstat b{display:block;font-size:19px;color:#17181A;margin:2px 0 1px}.rp .qstat small{font-size:12px;color:#2F3D46}
-.rp .qttd3{display:flex;justify-content:space-between;text-align:center;font-size:13.5px;margin-top:6px}.rp .qttd3>div{width:32%}.rp .qttd3 .qg{height:54px}.rp .qttd3 b{font-size:13px;white-space:nowrap}.rp .rp .qtgl{text-align:right;font-size:13.5px}.rp-mid .qsec{margin:6px 0 4px}.rp-mid .qstats{margin:2px 0 5px}.rp-mid .qstat{padding:4px 10px}.rp-mid .qstat b{font-size:18px;margin:0}.rp-mid .qstat small{display:block;font-size:12px;line-height:1.3}.rp-mid td{height:23px;padding-top:1px;padding-bottom:1px}.rp-mid th{height:23px}.rp-mid .qbox{min-height:0;padding:5px 12px;line-height:1.42}.rp-mid .qttd3{padding-left:40px}.rp-mid .qttd3>div{width:31%}.rp-mid .qttd3 .qg{height:36px}.rp-mid .qnote{margin:2px 0 3px!important}`;
+.rp .qttd3{display:flex;justify-content:space-between;text-align:center;font-size:13.5px;margin-top:6px}.rp .qttd3>div{width:32%}.rp .qttd3 .qg{height:54px}.rp .qttd3 b{font-size:13px;white-space:nowrap}.rp .rp .qtgl{text-align:right;font-size:13.5px}.rp-mid .qsec{margin:6px 0 4px}.rp-mid .qstats{margin:2px 0 5px}.rp-mid .qstat{padding:4px 10px}.rp-mid .qstat b{font-size:18px;margin:0}.rp-mid .qstat small{display:block;font-size:12px;line-height:1.3}.rp-mid td{height:23px;padding-top:1px;padding-bottom:1px}.rp-mid th{height:23px}.rp-mid .qbox{min-height:0;padding:5px 12px;line-height:1.42}.rp-mid .qttd3{padding-left:40px}.rp-mid .qttd3>div{width:31%}.rp-mid .qttd3 .qg{height:36px}.rp-mid .qnote{margin:2px 0 3px!important}.rp .rp-pres{padding-top:188px}.rp .rp-pres .qbox{min-height:98px}.rp .rp-pres .qbox.qe{min-height:64px}.rp .rp-pres .qket td{height:22px}.rp .rp-pres .qttd3{padding-left:40px}.rp .rp-pres .qttd3 .qg{height:78px}.rp .rp-pres .qttd3>div{width:31%}`;
 
 // tanda tangan tersimpan (Akun → Tanda Tangan) ditempel otomatis di atas nama
 const mdr = s => (s && L.mudirUntuk(L.pondokOfSantri(s))) || L.mudirStaff() || L.staffAman("syamsul");
@@ -55,13 +56,15 @@ const d = x => (x == null || x === "" ? "" : esc(x));
 
 // tabel identitas: nilai satu baris (tidak turun ke bawah); nama panjang dikecilkan sedikit agar tetap muat
 const identTabel = idr => `<table class="qid"><colgroup><col style="width:96px"><col style="width:244px"><col style="width:120px"><col></colgroup>${idr.map(r => `<tr><td class="qk">${r[0]}</td><td class="qv1"${String(r[1]).length > 30 ? ' style="font-size:11.5px"' : ""}>: <b>${esc(r[1])}</b></td><td class="qk">${r[2]}</td><td class="qv1">: <b>${esc(r[3])}</b></td></tr>`).join("")}</table>`;
+// v9.4 prestasi yang ditandai "Tulis di rapor" (paling banyak 3); tanpa prestasi = tidak ada tambahan apa pun
+const tPrestasi = (sid, rg) => { const l = prestasiRapor(sid, rg); return l.length ? `<div class="qlbl" style="margin-top:12px">Prestasi semester ini</div><table class="qket"><colgroup><col style="width:350px"><col style="width:140px"><col></colgroup><tr><th>Lomba / kegiatan</th><th>Capaian</th><th>Tingkat</th></tr>${l.map(r => `<tr><td>${esc(r.lomba)}</td><td class="qc">${esc(r.capaian)}</td><td class="qc">${esc(r.tingkat)}</td></tr>`).join("")}</table>` : ""; };
 export function raporHTML(sid, periode) {
   const s = L.santriById(sid), a = L.asramaById(s.asrama), mus = L.staffById(a.musyrif), h = L.hafalan(s);
-  const rgS = L.periodeRange("semester"), nt = (get("nilaiTahfidz", sid) || {})[periode] || {}, kh = L.kehadiranHalaqah(sid, rgS), mb = L.mutPerButir(sid, rgS);
-  const cat = (get("raporCatatan", `${sid}_${periode}`) || {}).teks || "";
+  const rgS = L.periodeRange("semester"), nt = L.nilaiUjian(sid)[periode] || {}, kh = L.kehadiranHalaqah(sid, rgS), mb = L.mutPerButir(sid, rgS);
+  const cat = (get("raporCatatan", L.idCatatan(sid, periode)) || {}).teks || "";
   const head = `<img class="rp-head rp-bg" src="${RPBG()}" alt="">`, foot = "";
   // ---------- halaman 1: identitas & tahfidz ----------
-  const idr = [["Nama Santri", s.nama, "Halaqah", (L.guruHalaqah(s) || mus).pendek], ["NIS", s.nis || "—", "Asrama", a.nama], ["Kelas", s.kelas, "Semester", periode === "mid" ? "Ganjil (Tengah Semester)" : "Ganjil"], ["Wali Asrama", mus.nama, "Tahun Pelajaran", "2026/2027"]];
+  const idr = [["Nama Santri", s.nama, "Halaqah", (L.guruHalaqah(s) || mus).pendek], ["NIS", s.nis || "—", "Asrama", a.nama], ["Kelas", s.kelas, "Semester", L.semesterKini().nama + (periode === "mid" ? " (Tengah Semester)" : "")], ["Wali Asrama", mus.nama, "Tahun Pelajaran", L.setelan().tp]];
   const ident = identTabel(idr);
   const ph = x => (x == null || x === "" ? "" : L.predikat(Number(x)).h), /* v6.60: sel = A/B/C/D; istilah Mumtaz dst. hanya di baris Predikat tahfidz */ v30 = n => ph(nt["30:" + n]), v29 = n => ph(nt["29:" + n]); // v6.59: rapor hanya predikat tahfidz
   const left = J30.map((nm, i) => [114 - i, nm]), right = J29.map((nm, i) => [77 - i, nm]);
@@ -113,12 +116,16 @@ export function raporHTML(sid, periode) {
   // ---------- halaman 4: catatan & tanda tangan ----------
   const tgl = L.sekarangWib(), tg = `${tgl.getDate()} ${["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"][tgl.getMonth()]} ${tgl.getFullYear()}`;
   const ket = [["A", "Istimewa", "90 – 100", "90 – 100%"], ["B", "Baik", "80 – 89", "75 – 89%"], ["C", "Cukup", L.KKM + " – 79", "60 – 74%"], ["D", "Perlu bimbingan", "di bawah " + L.KKM, "di bawah 60%"]];
-  const p4 = `<div class="rp-page rp-p4">${head}<div class="qsec" style="margin-top:0">D. CATATAN WALI ASRAMA / WALI HALAQAH</div><div class="qbox">${esc(cat)}</div>
+  // v9.4 ada prestasi → tiga tanda tangan sebaris (seperti rapor tengah semester) agar tidak terdorong ke kaki halaman
+  const pres = tPrestasi(sid, rgS), kolomMudir = `<div class="qg">${ttdStempel(mdr(s).id)}</div><b style="text-decoration:underline">${esc(namaTtd(mdr(s).nama))}</b></div>`;
+  const ttd4 = pres ? `<div class="qtgl" style="margin-top:14px;text-align:right;font-size:13.5px">Metro, ${tg}</div><div class="qttd3" style="margin-top:6px"><div>Orang Tua / Wali<div class="qg"></div><b>_________________________</b></div><div>Wali Asrama<div class="qg">${ttdImg(mus && mus.id)}</div><b style="text-decoration:underline">${esc(namaTtd(mus.nama))}</b></div><div>Mengetahui, Mudir${kolomMudir}</div>`
+    : `<div class="qtgl" style="margin-top:18px;text-align:right;font-size:13.5px">Metro, ${tg}</div><div class="qttd" style="margin-top:6px"><div>Orang Tua / Wali<div class="qg"></div><b>______________________________</b></div><div>Wali Asrama / Wali Halaqah<div class="qg">${ttdImg(mus && mus.id)}</div><b style="text-decoration:underline">${esc(namaTtd(mus.nama))}</b></div></div>
+    <div class="qttd" style="margin-top:14px"><div>Mengetahui,<br>Mudir<div class="qg">${ttdStempel(mdr(s).id)}</div><b style="text-decoration:underline">${esc(namaTtd(mdr(s).nama))}</b></div></div>`;
+  const p4 = `<div class="rp-page rp-p4${pres ? " rp-pres" : ""}">${head}<div class="qsec" style="margin-top:0">D. CATATAN WALI ASRAMA / WALI HALAQAH</div><div class="qbox">${esc(cat)}</div>${pres}
     <div class="qsec">E. TANGGAPAN ORANG TUA / WALI</div><div class="qbox qe"></div>
     <div class="qlbl" style="margin-top:16px">Keterangan predikat</div><table class="qket"><colgroup><col style="width:80px"><col style="width:170px"><col style="width:200px"><col></colgroup><tr><th>Predikat</th><th>Arti</th><th>Nilai (Tahfidz dan Mapel)</th><th>Capaian Mutaba'ah dan Adab</th></tr>
     ${ket.map((r, i) => `<tr>${r.map((v, j) => `<td class="qc ${j === 0 ? "qb" : ""} ${i === 3 && j === 0 ? "qred" : ""}">${v}</td>`).join("")}</tr>`).join("")}</table>
-    <div class="qtgl" style="margin-top:18px;text-align:right;font-size:13.5px">Metro, ${tg}</div><div class="qttd" style="margin-top:6px"><div>Orang Tua / Wali<div class="qg"></div><b>______________________________</b></div><div>Wali Asrama / Wali Halaqah<div class="qg">${ttdImg(mus && mus.id)}</div><b style="text-decoration:underline">${esc(namaTtd(mus.nama))}</b></div></div>
-    <div class="qttd" style="margin-top:14px"><div>Mengetahui,<br>Mudir<div class="qg">${ttdStempel(mdr(s).id)}</div><b style="text-decoration:underline">${esc(namaTtd(mdr(s).nama))}</b></div></div>${foot}</div>`;
+    ${ttd4}${foot}</div>`;
   return p1 + p2 + p3 + p4;
 }
 
@@ -126,10 +133,10 @@ export function raporHTML(sid, periode) {
 // ---------- rapor tengah semester: 1 halaman, ringkas ----------
 export function raporMidHTML(sid) {
   const s = L.santriById(sid), a = L.asramaById(s.asrama), mus = L.staffById(a.musyrif), cp = L.capaianSemester(s), h = cp.h;
-  const rgM = L.periodeRange("mid"), nt = (get("nilaiTahfidz", sid) || {}).mid || {}, kh = L.kehadiranHalaqah(sid, rgM), mp = L.mutPersen(sid, rgM);
-  const cat = (get("raporCatatan", `${sid}_mid`) || {}).teks || "";
+  const rgM = L.periodeRange("mid"), nt = L.nilaiUjian(sid).mid || {}, kh = L.kehadiranHalaqah(sid, rgM), mp = L.mutPersen(sid, rgM);
+  const cat = (get("raporCatatan", L.idCatatan(sid, "mid")) || {}).teks || "";
   const head = `<img class="rp-head rp-bg" src="${RPBG()}" alt="">`, foot = "";
-  const idr = [["Nama Santri", s.nama, "Halaqah", (L.guruHalaqah(s) || mus).pendek], ["NIS", s.nis || "—", "Asrama", a.nama], ["Kelas", s.kelas, "Semester", "Ganjil (Tengah Semester)"], ["Wali Asrama", mus.nama, "Tahun Pelajaran", "2026/2027"]];
+  const idr = [["Nama Santri", s.nama, "Halaqah", (L.guruHalaqah(s) || mus).pendek], ["NIS", s.nis || "—", "Asrama", a.nama], ["Kelas", s.kelas, "Semester", L.semesterKini().nama + " (Tengah Semester)"], ["Wali Asrama", mus.nama, "Tahun Pelajaran", L.setelan().tp]];
   const ident = identTabel(idr);
   const uj = Object.values(nt).filter(x => x !== "" && x != null).map(Number), ujR = uj.length ? Math.round(uj.reduce((x, y) => x + y, 0) / uj.length) : null;
     const A = `<div class="qstats"><div class="qstat"><span>Hafalan tengah semester</span><b>${esc(L.fmtBaris(cp.baris))}</b><small>Target ${L.targetSemester()} juz/semester · ${cp.setor}× setor</small></div>
@@ -151,7 +158,8 @@ export function raporMidHTML(sid) {
     <div class="qtgl" style="margin-top:8px;text-align:right;font-size:13.5px">Metro, ${tg}</div><div class="qttd3" style="margin-top:3px"><div>Orang Tua / Wali<div class="qg"></div><b>_________________________</b></div><div>Wali Asrama<div class="qg">${ttdImg(mus && mus.id)}</div><b style="text-decoration:underline">${esc(namaTtd(mus.nama))}</b></div><div>Mengetahui, Mudir<div class="qg">${ttdStempel(mdr(s).id)}</div><b style="text-decoration:underline">${esc(namaTtd(mdr(s).nama))}</b></div></div>${foot}</div>`;
 }
 
-export function raporDoc(sid, periode) {
+export const raporDoc = (sid, periode, ref) => L.denganSemester(ref, () => susunDoc(sid, periode));
+function susunDoc(sid, periode) {
   const s = L.santriById(sid);
   return `<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rapor ${esc(s.nama)}</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -169,17 +177,19 @@ export function RaporView({ sid }) {
   useApp();
   const s = L.santriById(sid), a = L.asramaById(s.asrama), m = me();
   const [periode, setPeriode] = useState("smt"); const [zoom, setZoom] = useState(false);
-  const key = `${sid}_${periode}`, ex = get("raporCatatan", key);
+  // semester lalu di tahun pelajaran ini masih bisa dibuka & dicetak
+  const st = L.setelan(), adaLalu = L.today() >= st.genapMulai, [lalu, setLalu] = useState(false), ref = adaLalu && lalu ? st.ganjilSelesai : null, dg = f => L.denganSemester(ref, f), nmSmt = dg(() => L.semesterKini().nama);
+  const key = dg(() => L.idCatatan(sid, periode)), ex = get("raporCatatan", key);
   const [teks, setTeks] = useState(ex ? ex.teks : ""); const [kk, setKk] = useState(key);
   if (kk !== key) { setKk(key); setTeks(ex ? ex.teks : ""); }
   const bolehCatat = m && (a.musyrif === m.id || (L.guruHalaqah(s) || {}).id === m.id);
   const hal = periode === "mid" ? 1 : 4, dlOk = useDownloads(), w = useWidth(), k = zoom ? 1 : (w - 32) / 794;
-  const simpan = async () => { if (await put("raporCatatan", key, { santri: sid, periode, teks, oleh: m.id, ts: Date.now() })) toast("Catatan wali asrama tersimpan"); };
+  const simpan = async () => { if (await put("raporCatatan", key, { santri: sid, periode, sem: dg(() => L.kodeSemester()), teks, oleh: m.id, ts: Date.now() })) toast("Catatan wali asrama tersimpan"); };
   const [aiBusy, aiRun] = useAIRun();
-  const kurang = L.kurangRapor(sid, periode), [tanya, setTanya] = useState(null);
+  const kurang = dg(() => L.kurangRapor(sid, periode)), [tanya, setTanya] = useState(null);
   const [, setDok] = useState(!!paket("dok")); const [, setSt] = useState(0); useEffect(() => { if (!paket("dok")) muatPaket("dok").then(() => setDok(true), () => { }); siapkanStempel(() => setSt(x => x + 1)); }, [useSinyal()]);
   const cekDulu = f => (kurang.length ? setTanya(() => f) : f()); // v6.37: peringatan sebelum unduh bila nilai belum lengkap
-  return html`<${SubHeader} title="Rapor" sub=${s.nama}><${Seg} items=${[["mid", "Tengah semester"], ["smt", "Akhir semester"]]} value=${periode} onChange=${setPeriode} /></${SubHeader}>
+  return html`<${SubHeader} title="Rapor" sub=${s.nama}><${Seg} items=${[["mid", "Tengah semester"], ["smt", "Akhir semester"]]} value=${periode} onChange=${setPeriode} />${adaLalu ? html`<${Seg} small items=${[["g", "Genap"], ["l", "Ganjil"]]} value=${lalu ? "l" : "g"} onChange=${v => setLalu(v === "l")} />` : null}</${SubHeader}>
     <style>${RP_CSS}</style><div class="wrap">
       ${bolehCatat ? html`<${Card} title=${periode === "mid" ? "Catatan wali asrama · tengah semester" : "D. Catatan wali asrama · akhir semester"}><${Field} label="Catatan untuk rapor"><textarea class="in" maxLength="400" value=${teks} placeholder="Misal: Alhamdulillah hafalan lancar, perlu meningkatkan murojaah." onInput=${e => setTeks(e.target.value)}></textarea></${Field}>
         <${AiBtn} kecil label="Tulis draf dengan AI" busy=${aiBusy} onClick=${() => aiRun(async () => { setTeks(await tulisCatatanRapor(s, periode)); toast("Draf catatan dibuat. Periksa lalu simpan."); })} />
@@ -188,9 +198,9 @@ export function RaporView({ sid }) {
       <div style="display:flex;justify-content:space-between;align-items:center;margin:0 2px 8px"><b style="font-size:14px">Pratinjau rapor · ${hal} halaman</b>
         <button class="link" onClick=${() => setZoom(!zoom)}>${zoom ? "Muat ke layar" : "Perbesar"}</button></div>
       <div style=${`overflow:${zoom ? "auto" : "hidden"};margin:0 calc(-1 * var(--tepi, 16px));padding:0 var(--tepi, 16px)`}>
-        <div style=${`width:${794 * k}px;height:${(1123 + 16) * hal * k}px`}><div class="rp" data-asli="1" style=${`width:794px;transform:scale(${k});transform-origin:0 0`} dangerouslySetInnerHTML=${{ __html: periode === "mid" ? raporMidHTML(sid) : raporHTML(sid, periode) }}></div></div></div>
-      <div class="sticky-act"><div class="btn-row"><${Btn} icon="download" onClick=${() => cekDulu(() => unduhPdf(`Rapor ${s.nama} ${periode === "mid" ? "Tengah Semester" : "Semester Ganjil"}`, async () => { await Promise.all([siapkanStempel(), muatPaket("dok")]); try { return await htmlKePdfVektor(raporDoc(sid, periode), ".rp-page"); } catch (e) { console.warn("PDF vektor gagal, pakai gambar", e); return htmlKePdf(raporDoc(sid, periode), ".rp-page"); } }))}>Unduh PDF</${Btn}>
-        <${Btn} kind="outline" icon="file" onClick=${() => cekDulu(() => unduhWord(`Rapor ${s.nama} ${periode === "mid" ? "Tengah Semester" : "Semester Ganjil"}`, async () => { await Promise.all([siapkanStempel(), muatPaket("dok")]); return htmlKeDocx(raporDoc(sid, periode), ".rp-page"); }))}>Unduh Word</${Btn}></div></div>
+        <div style=${`width:${794 * k}px;height:${(1123 + 16) * hal * k}px`}><div class="rp" data-asli="1" style=${`width:794px;transform:scale(${k});transform-origin:0 0`} dangerouslySetInnerHTML=${{ __html: dg(() => (periode === "mid" ? raporMidHTML(sid) : raporHTML(sid, periode))) }}></div></div></div>
+      <div class="sticky-act"><div class="btn-row"><${Btn} icon="download" onClick=${() => cekDulu(() => unduhPdf(`Rapor ${s.nama} ${periode === "mid" ? "Tengah Semester" : "Semester"} ${nmSmt}`, async () => { await Promise.all([siapkanStempel(), muatPaket("dok")]); try { return await htmlKePdfVektor(raporDoc(sid, periode, ref), ".rp-page"); } catch (e) { console.warn("PDF vektor gagal, pakai gambar", e); return htmlKePdf(raporDoc(sid, periode, ref), ".rp-page"); } }))}>Unduh PDF</${Btn}>
+        <${Btn} kind="outline" icon="file" onClick=${() => cekDulu(() => unduhWord(`Rapor ${s.nama} ${periode === "mid" ? "Tengah Semester" : "Semester"} ${nmSmt}`, async () => { await Promise.all([siapkanStempel(), muatPaket("dok")]); return htmlKeDocx(raporDoc(sid, periode, ref), ".rp-page"); }))}>Unduh Word</${Btn}></div></div>
       <p class="fab-note" style="margin-bottom:0">PDF untuk dicetak langsung. Word bisa diedit (misalnya memperbaiki nilai) sebelum dicetak.</p>
       <${Confirm} open=${!!tanya} title="Nilai belum lengkap" text=${`${kurang.map(x => x.nama).join(", ")} masih ada yang kosong dan dihitung 0. Tetap unduh rapor?`} yes="Tetap unduh" onYes=${() => { const f = tanya; setTanya(null); f && f(); }} onNo=${() => setTanya(null)} />
       <p class="fab-note">Rapor tidak tampil di akun wali santri.</p></div>`;

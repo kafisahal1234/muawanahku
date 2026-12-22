@@ -5,6 +5,7 @@ const PY = { PYTHONPATH: "test/pwseed" };
 const UJI = {
   hitungan: [
     { nama: "Pindah kelas", cmd: ["node", "test/pindah_santri.mjs"], harus: /BEDA 0\b/ },
+    { nama: "Nilai per semester", cmd: ["node", "test/semester_nilai.mjs"], env: { TZ: "Asia/Jakarta" }, harus: /SALAH 0\b/ },
     { nama: "Titik awal hafalan", cmd: ["node", "test/titik_hafalan.mjs"], harus: /BEDA 0\b/ },
     { nama: "Bank tanya jawab", cmd: ["node", "tools/bank/cek.mjs"], harus: /GALAT 0\b/ },
   ],

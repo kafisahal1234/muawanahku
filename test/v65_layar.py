@@ -44,7 +44,7 @@ async def main():
             if await pg.locator(".rb-kartu").count():
                 await pg.locator(".rb-kartu").click(); await pg.wait_for_timeout(800); await pg.screenshot(path=str(O / f"{tema}_8_wali_ringkas.png"), full_page=True); await pg.go_back(); await pg.wait_for_timeout(400)
             await pg.evaluate("[...document.querySelectorAll('.bnav button')].pop().click()"); await pg.wait_for_timeout(600)
-            await pg.locator(".menu-row:has-text('Dokumen pondok')").click(); await pg.wait_for_timeout(600); await pg.screenshot(path=str(O / f"{tema}_9_wali_dokumen.png"))
+            await pg.locator(".menu-row:has-text('Info Pondok')").click(); await pg.wait_for_timeout(600); await pg.screenshot(path=str(O / f"{tema}_9_wali_dokumen.png"))
             print(tema, "dokumen wali:", await pg.locator(".dk2").count(), "(harus 1)")
             ov = await pg.evaluate("document.documentElement.scrollWidth - innerWidth"); print(tema, "meluber:", ov)
             await ctx.close()
