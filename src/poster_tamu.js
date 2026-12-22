@@ -63,11 +63,10 @@ export function daftarPoster(lokal) {
 export const FOTO_GEDUNG = "tamu/gedung.webp?v=1";
 export const FotoGedung = ({ alt = "", cls = "" }) => html`<img class=${"pt-gd " + cls} style=${`background-image:url(${HERO_GEDUNG})`} src=${FOTO_GEDUNG} alt=${alt} />`;
 // foto gedung dengan langit ditinggikan (aset_tamu/gedung-tinggi.webp) supaya atap tidak terkena buram iPhone & motto punya tempat kosong
-// v8.87 motto pondok (kalimat dari pengguna): kepala besar di langit foto, tiga sifatnya di papan bawah; muncul pelan berurutan
-const MOTTO = { kepala: ["Mencetak Generasi", "Qur'ani yang"], papan: [["Kokoh", "Imannya"], ["Mulia", "Akhlaknya"], ["Terampil", "dan Mandiri"]] };
+// motto pondok (kalimat dari pengguna). v8.88: judul satu baris, tiga sifatnya kecil tepat di bawah judul; tidak menutupi gedung
+const MOTTO = { kepala: ["Mencetak", "Generasi", "Qur'ani"], sifat: [["yang Kokoh Imannya,", "Mulia Akhlaknya,"], ["Terampil dan Mandiri"]] };
 const Kenali = () => html`<span class="pt-ken" role="img" aria-label="Gedung Kampung Qur'an Al Muawanah. Mencetak Generasi Qur'ani yang Kokoh Imannya, Mulia Akhlaknya, Terampil dan Mandiri"><img class="pt-gd" style=${`background-image:url(${HERO_GEDUNG})`} src="tamu/gedung-tinggi.webp?v=1" alt="" />
-  <b aria-hidden="true">${MOTTO.kepala.map((b, j) => html`<span key=${j}>${b.split(" ").map((k, m) => html`<i key=${k} style=${`--n:${j * 2 + m}`}>${k}</i> `)}</span>`)}</b>
-  <span class="pt-papan" aria-hidden="true">${MOTTO.papan.map((x, j) => html`<em key=${j} style=${`--n:${j}`}>${x[0]}<br />${x[1]}</em>`)}</span></span>`;
+  <b aria-hidden="true">${MOTTO.kepala.map((k, m) => html`<i key=${k} style=${`--n:${m}`}>${k}</i> `)}<em>${MOTTO.sifat.map((r, j) => html`<span key=${j}>${r.map((k, m) => html`<i key=${k} style=${`--n:${4 + j * 2 + m * 1.6}`}>${k}</i> `)}</span>`)}</em></b></span>`;
 
 // satu poster (dipakai Beranda tamu & pratinjau Admin)
 export function PosterTamu({ s, foto, diam }) {
