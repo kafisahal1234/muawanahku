@@ -3,7 +3,8 @@
 import fs from "fs";
 import { fileURLToPath } from "url";
 const AKAR = fileURLToPath(new URL("../../", import.meta.url));
-globalThis.window = globalThis;
+globalThis.window = globalThis; globalThis.__ASETV__ = "x"; globalThis.__PAKET__ = {}; // pengganti lingkungan aplikasi (modul yang ikut termuat membutuhkannya)
+globalThis.document = { hidden: true, addEventListener() { }, documentElement: { classList: { add() { }, remove() { } } } }; globalThis.localStorage = { getItem() { return null; }, setItem() { } };
 await import(AKAR + "src/paket_kitab.js"); await import(AKAR + "src/paket_hadits.js");
 const { halamanDari } = await import(AKAR + "src/maktabah_isi.js"), { KITAB } = await import(AKAR + "src/maktabah_data.js"), { bersih } = await import(AKAR + "src/paham.js");
 const dzikir = JSON.parse(fs.readFileSync(AKAR + "aset_dzikir/dzikir.json")), kitab = { ...window.__P_kitab, ...window.__P_hadits }, f = new Map(), besar = new Map(); // besar = ditulis berhuruf besar di tengah kalimat (nama orang & tempat)

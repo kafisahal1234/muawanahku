@@ -9,6 +9,12 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v8.73", tgl: "22 Des 2026", penting: true,
+    staf: ["Bulughul Maram sudah lengkap di menu Fiqih & Kitab: muqaddimah dan 107 bab, hadits 1 sampai 1.568, Arab berharakat dengan terjemah per paragraf", "Bab-babnya terhubung ke topik Fiqih (sholat, zakat, puasa, haji, jual beli, waris, nikah, dan lainnya) dan ikut dicari di Tanya Kitab", "Harakat dan terjemah disusun tim, mohon dicek ustadz. Yang keliru bisa dilaporkan lewat tombol bendera di halaman kitab"],
+    wali: ["Kitab hadits Bulughul Maram sekarang bisa dibaca lengkap dengan terjemah di menu Fiqih & Kitab"] },
+  { v: "v8.72", tgl: "22 Des 2026", penting: true,
+    staf: ["Menu Tajwid & Iqra ditata ulang seperti Fiqih & Kitab: buka langsung ke kotak tanya, lalu Pelajaran, Iqra, dan Latihan dengan daftar isi yang rapi.", "44 tanya jawab tajwid siap dibaca, lengkap dengan bait Al-Jazariyah yang menjadi dasarnya dan tautan ke pelajarannya.", "Satu kotak cari untuk tanya jawab, pelajaran, huruf, jilid Iqro', dan bait Al-Jazariyah.", "Tombol Gelap/Terang ada di semua layar Tajwid & Iqra. Di laptop, tab tampil di atas."],
+    wali: ["Menu Tajwid & Iqra ditata ulang agar lebih mudah: ketik pertanyaan atau pilih dari 44 tanya jawab tajwid yang sudah siap.", "Materi tiap jilid Iqro' tersusun berurutan, cocok untuk mendampingi ananda belajar di rumah."] },
   { v: "v8.71", tgl: "22 Des 2026", penting: true,
     staf: ["Riyadhus Shalihin sudah LENGKAP: 372 bab dan 1.896 hadits, dari muqaddimah sampai sifat surga, Arab berharakat dan terjemah per paragraf.", "Harakat bab yang sudah terbit diperiksa ulang: sekitar 230 kata yang salah harakat dibetulkan.", "Setiap topik di menu Fiqih & Kitab kini punya tautan ke bab haditsnya (shalat, puasa, jenazah, jual beli, ilmu, dzikir, dan lainnya), dan Tanya Kitab mencari di semua hadits itu."],
     wali: ["Kitab hadits Riyadhus Shalihin sudah lengkap di menu Fiqih & Kitab: 372 bab dan 1.896 hadits dengan terjemahnya, termasuk doa, dzikir, adab sehari-hari, dan mendidik keluarga."] },

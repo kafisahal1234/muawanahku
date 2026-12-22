@@ -1,14 +1,14 @@
 # Cocokkan kutipan ayat {…} [Surah: n] di teks Riyadhus Shalihin dengan Mushaf Standar Indonesia (aset_quran/arab.json).
 # python3 tools/kitab/riyadh/ayat.py  → ayat.json {"<teks kutipan>": [s, a, "teks mushaf", rasio]}
 import json, re, difflib, os
-D = os.path.dirname(os.path.abspath(__file__))
-Q = json.load(open(os.path.join(D, "../../../aset_quran/arab.json")))["a"]
+RY = os.path.dirname(os.path.abspath(__file__)); D = os.path.abspath(os.environ.get("KITAB_DIR") or RY)
+Q = json.load(open(os.path.join(RY, "../../../aset_quran/arab.json")))["a"]
 H = re.compile("[\u064B-\u065F\u0670\u06D6-\u06ED\u0640\u08D3-\u08FF]")
 WAQF = re.compile("[\u06D6-\u06DC\u06DD\u06DE\u06E9\u06D5\u08D6\u06DF]")
 def sk(w):
     w = H.sub("", w); w = w.replace("ى", "ي").replace("ة", "ه").replace("ؤ", "و").replace("ئ", "ي")
     return re.sub("[اأإآٱء]", "", w)
-nama = re.findall(r'"([^"]+)"', open(os.path.join(D, "../../../src/quran_nama.js")).read().split("NAMA_AR = [")[1].split("]")[0])
+nama = re.findall(r'"([^"]+)"', open(os.path.join(RY, "../../../src/quran_nama.js")).read().split("NAMA_AR = [")[1].split("]")[0])
 NAMA = {sk(n).replace(" ", ""): i + 1 for i, n in enumerate(nama)}
 NAMA.update({sk("آل عمران").replace(" ", ""): 3, sk("الإسراء"): 17, sk("المؤمنون"): 23, sk("المؤمنين"): 23})
 LAIN = {"الدهر": 76, "القتال": 47, "المؤمن": 40, "حم السجدة": 41, "بني إسرائيل": 17, "براءة": 9, "ألم نشرح": 94, "تبت": 111, "الملائكة": 35, "يس": 36, "ص": 38, "ق": 50, "طه": 20, "الزلزلة": 99, "عم": 78, "الإخلاص": 112}
@@ -26,7 +26,7 @@ AWAL = {"إن في خلق السماوات والأرض واختلاف": (3, 190
   "إذ انبعث أشقاها": (91, 12, 12), "وإذ قال موسى لفتاه": (18, 60, 60), "ألهاكم التكاثر": (102, 1, 1), "حتى إذا جاء أحدهم الموت": (23, 99, 115), "يا أيها الذين آمنوا إذا قمتم إلى الصلاة": (5, 6, 6),
   "الذين يأكلون الربا": (2, 275, 278), "رب إني أسكنت": (14, 37, 37)}   # awal kutipan tanpa rujukan yang huruf cetakannya sedikit berbeda
 KUTIP = {"لقد تاب الله على النبي والمهاجرين والأنصار الذين اتبعوه في ساعة العسرة": (9, 117, 117), "إنه بهم رؤوف رحيم وعلى الثلاثة الذين خلفوا حتى إذا ضاقت عليهم الأرض بما رحبت": (9, 117, 118), "وعلى الثلاثة الذين خلفوا": (9, 118, 118),
-  "يعملون": (32, 17, 17), "وأفوض أمري إلى الله إن الله بصير بالعباد * فوقاه الله سيئات ما مكروا": (40, 44, 45)}  # kutipan tanpa [rujukan]: teks → (surah, ayat awal, ayat akhir)
+  "ص": (38, 1, 1), "الشمس وضحاها": (91, 1, 1), "الليل إذا يغشى": (92, 1, 1), "هل أتاك حديث الغاشية": (88, 1, 1), "ق": (50, 1, 1), "يعملون": (32, 17, 17), "وأفوض أمري إلى الله إن الله بصير بالعباد * فوقاه الله سيئات ما مكروا": (40, 44, 45)}  # kutipan tanpa [rujukan]: teks → (surah, ayat awal, ayat akhir)
 def bersih(w): return WAQF.sub("", w).strip()
 def cocok(frag, s, a1, a2):
     frag = frag.replace("*", " "); ws = []

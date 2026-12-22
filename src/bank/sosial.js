@@ -1,4 +1,4 @@
-// Bank tanya jawab: akhlak, keluarga, dan pergaulan sehari-hari (v8.72).
+// Bank tanya jawab: akhlak, keluarga, dan pergaulan sehari-hari (v8.74).
 const H = "hati", N = "nikah", M = "makanan", D = "adabilmu", U = "muamalah", K = "qadha", J = "jinayat", G = "haji", Z = "zakat", T = "thaharah";
 export const SOSIAL = [
   // ---- hati & akhlak

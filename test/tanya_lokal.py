@@ -1,4 +1,4 @@
-# v8.72 Tanya Kitab TANPA AI: sapaan, pilihan soal bila belum yakin, "dipahami sebagai", butir yang ditanyakan di depan → test/out/tanya_lokal/
+# v8.74 Tanya Kitab TANPA AI: sapaan, pilihan soal bila belum yakin, "dipahami sebagai", butir yang ditanyakan di depan → test/out/tanya_lokal/
 import asyncio, sys, subprocess, time
 from pathlib import Path
 from playwright.async_api import async_playwright

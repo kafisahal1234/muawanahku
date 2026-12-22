@@ -4,7 +4,7 @@ import { paragraf } from "./paragraf.js";
 import { halamanDari } from "./maktabah_isi.js";
 import { kitabById } from "./maktabah_data.js";
 
-export const KITAB_BANK = { as: "abisyuja", sf: "safinah", fq: "fathulqarib", bm: "bulugh", ar: "arbain", rs: "riyadh", tb: "tibyan", tm: "talim", ks: "kasyifah", ih: "ihya" };
+export const KITAB_BANK = { as: "abisyuja", sf: "safinah", fq: "fathulqarib", bm: "bulugh", ar: "arbain", rs: "riyadh", tb: "tibyan", tm: "talim", ks: "kasyifah", ih: "ihya", jz: "jazariyah" };
 export const kitabMasalah = m => [...new Set((m.src || []).map(s => (kitabById(KITAB_BANK[s[0]]) || {}).judul).filter(Boolean))];
 
 // satu penunjuk [kode, n halaman, potongan terjemah] → {k, n, b (indeks blok), judul, bab, ar, tr}; null bila tidak ketemu

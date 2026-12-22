@@ -1,4 +1,4 @@
-// v8.72 Memahami pertanyaan tanpa AI (permintaan pengguna 22 Des 2026: "menangkap pertanyaan dengan kosa kata yang gak lengkap bahkan salah").
+// v8.74 Memahami pertanyaan tanpa AI (permintaan pengguna 22 Des 2026: "menangkap pertanyaan dengan kosa kata yang gak lengkap bahkan salah").
 // 1) perbaiki(q): singkatan (yg, sblm), bahasa sehari-hari (megang, pipis), ejaan beragam (solat, wudlu), dan salah ketik (wudhuu, btal, sjuud)
 //    dirapikan jadi kata yang dikenal. Kata yang memang ada tidak diutak-atik.
 // 2) makna(q): kalimat → daftar pokok pikiran. Kata & ungkapan yang artinya sama jadi satu (datang bulan = haid = mens).
