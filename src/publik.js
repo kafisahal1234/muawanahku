@@ -14,7 +14,6 @@ import * as L from "./logic.js";
 import { FotoAv } from "./common.js";
 import { APP_LOGO } from "./logo_app.js";
 import { Ikon, WARNA } from "./ikon.js";
-import { HERO_GEDUNG } from "./hero_aset.js";
 import { WAJIB, fmtMenit } from "./sholat.js";
 import { temaSaatIni, setTema, UKURAN, ukuranSaatIni, setUkuran } from "./i18n.js";
 import { MASALAH } from "./fiqih_peta.js";
@@ -26,10 +25,10 @@ import { IKON_IG, IKON_TIKTOK } from "./ikon_sosmed.js";
 import { dengarTerbaru, bacaDoc, tulisDoc, hapusDoc, diStorage } from "./cloud.js";
 import { VERSI } from "./s_system.js";
 import { KartuPasang } from "./pasang.js";
-import { KartuKajian } from "./video.js";
+import { KajianTamu } from "./video.js";
 import { KartuHariIni } from "./hariini.js";
 import { aturDaftarTab } from "./geser_tab.js";
-import { PosterGeser, salinanSlide, ID_SLIDE, SITUS, bagianPondok, linkPsb } from "./poster_tamu.js";
+import { PosterGeser, salinanSlide, ID_SLIDE, SITUS, bagianPondok, linkPsb, FotoGedung } from "./poster_tamu.js";
 import { LanjutQuran } from "./quran.js";
 
 export const TAMU = { kind: "tamu", id: "tamu" };
@@ -191,24 +190,47 @@ const MENU = () => [
 ];
 const warnaMenu = ic => (ic === "bintang" ? "gold" : "teal");
 
-// ---------------- langit sholat: foto pondok dengan cahaya sesuai waktu sholat yang sedang berjalan ----------------
-const CAHAYA = { Subuh: "subuh", Dhuha: "pagi", Zuhur: "siang", Ashar: "sore", Maghrib: "maghrib", Isya: "malam" };
+// ---------------- kepala Beranda tamu (v8.80): foto/poster bersih → nama pondok → lima waktu sholat ----------------
+// Lima waktu digambar sebagai lima gedung lengkung pondok; langit di dalamnya mengikuti waktunya. Hanya tampilan, tidak bisa diketuk.
 const jam = m => fmtMenit(m).replace(":", ".");
-function LangitSholat() {
+const LENGKUNG = "M3 62V31C3 16 17 8 30 2 43 8 57 16 57 31V62Z", BINTANG = "M0-3.4.9-.9 3.4 0 .9.9 0 3.4-.9.9-3.4 0-.9-.9Z";
+const LANGIT = {
+  Subuh: ["#39427F", "#F0A98C", html`<path d=${BINTANG} transform="translate(20 27)" fill="#fff" /><path d=${BINTANG} transform="translate(39 19) scale(.7)" fill="#fff" /><circle cx="30" cy="64" r="9" fill="#FFD9A0" />`],
+  Zuhur: ["#3F86CF", "#A9D3F2", html`<circle cx="30" cy="24" r="8" fill="#FFE08A" />`],
+  Ashar: ["#7FB4DC", "#F9DC9C", html`<circle cx="40" cy="39" r="8" fill="#FFC44D" />`],
+  Maghrib: ["#9A4A6B", "#F58A4B", html`<circle cx="30" cy="60" r="11" fill="#FFD06B" />`],
+  Isya: ["#141E45", "#33447F", html`<path d="M35 22a10 10 0 1 0 5 15 8.5 8.5 0 0 1-5-15Z" fill="#FFE9B8" /><path d=${BINTANG} transform="translate(43 24) scale(.8)" fill="#fff" />`],
+};
+const Gedung = ({ k }) => html`<svg viewBox="0 0 60 64" aria-hidden="true"><defs><linearGradient id=${"lg-" + k} x1="0" y1="0" x2="0" y2="1"><stop offset=".15" stop-color=${LANGIT[k][0]} /><stop offset="1" stop-color=${LANGIT[k][1]} /></linearGradient><clipPath id=${"lc-" + k}><path d=${LENGKUNG} /></clipPath></defs>
+  <g clip-path=${`url(#lc-${k})`}><rect width="60" height="64" fill=${`url(#lg-${k})`} />${LANGIT[k][2]}</g><path class="atap" d=${LENGKUNG} /></svg>`;
+const lamaLagi = d => { const m = Math.ceil(d / 60), j = Math.floor(m / 60), s = m % 60; return [j ? j + " jam" : "", s || !j ? s + " menit" : ""].filter(Boolean).join(" ") + " lagi"; };
+// tiap 10 detik cukup: yang ditulis hanya menit
+function Menuju({ lok }) {
+  const [, ulang] = useState(0); useEffect(() => { const t = setInterval(() => ulang(x => x + 1), 10000); return () => clearInterval(t); }, []);
+  const s = statusSholat(lok); return html`<b class="tmh-lagi">${s.nx} ${lamaLagi(s.sisa)}</b>`;
+}
+function KepalaTamu() {
   const lok = bacaLokasi(), s = statusSholat(lok), T = L.today(), hj = L.fmtHijriah(T), n = new Date(L.kini() + lok.zona * 36e5), menit = n.getUTCHours() * 60 + n.getUTCMinutes();
-  const kini = s.kini === "Subuh" && menit >= s.jadwal.Terbit ? "Dhuha" : s.kini, gelap = document.documentElement.dataset.tema === "gelap";
-  const [, ulang] = useState(0);
-  // warna bilah status HP mengikuti langit di foto, dikembalikan ke hijau aplikasi saat pindah layar
-  useEffect(() => { const m = document.querySelector('meta[name="theme-color"]'); if (!m) return; const lama = m.content; m.content = gelap ? "#0E1712" : "#4F8CCB"; return () => { m.content = lama; }; }, [gelap]);
-  return html`<header class=${"tmh w-" + (CAHAYA[kini] || "siang")}>
-    <div class="tmh-atas"><span class="tmh-aksi">
-      <button type="button" class="tmh-tema" aria-label=${gelap ? "Tampilan terang" : "Tampilan gelap"} onClick=${() => { setTema(gelap ? "terang" : "gelap"); ulang(x => x + 1); }}><${Icon} n=${gelap ? "sun" : "moon"} s=${20} w=${2.1} /></button></span></div>
+  const kini = s.kini === "Subuh" && menit >= s.jadwal.Terbit ? "" : s.kini, gelap = document.documentElement.dataset.tema === "gelap", ref = useRef(null), [, ulang] = useState(0);
+  // selama foto masih di bawah jam & baterai HP, penutup status bar dilepas supaya foto penuh sampai atas; warnanya mengikuti langit foto
+  useEffect(() => {
+    const h = document.documentElement, el = ref.current && ref.current.querySelector(".pt"), m = document.querySelector('meta[name="theme-color"]'), lama = m && m.content; let ob = 0;
+    const atur = ya => { h.classList.toggle("tm-foto", ya); h.classList.toggle("tm-gulir", !ya); if (m) m.content = ya ? "#3E78C2" : "#22303D"; }; atur(true);
+    if (el && window.IntersectionObserver) { ob = new IntersectionObserver(e => atur(e[e.length - 1].isIntersecting), { rootMargin: "-60px 0px 0px 0px" }); ob.observe(el); }
+    return () => { if (ob) ob.disconnect(); h.classList.remove("tm-foto", "tm-gulir"); if (m) m.content = lama; };
+  }, []);
+  return html`<button type="button" class="tmb" aria-label="Kembali ke atas" onClick=${() => window.scrollTo({ top: 0, behavior: "smooth" })}><b>Kampung Qur'an<br />Al Muawanah</b><span><strong>${s.nx} ${s.jamNx.replace(":", ".")}</strong><small><${Mundur} lok=${lok} /></small></span></button>
+  <header class="tmh" ref=${ref}>
+    <button type="button" class="tmh-tema" aria-label=${gelap ? "Tampilan terang" : "Tampilan gelap"} onClick=${() => { setTema(gelap ? "terang" : "gelap"); ulang(x => x + 1); }}><${Icon} n=${gelap ? "sun" : "moon"} s=${20} w=${2.1} /></button>
     <${PosterGeser} lokal=${slideLokal} fotoDari=${fotoDari} />
-    <div class="tmh-sholat" role="group" aria-label=${`Sholat berikutnya ${s.nx} pukul ${s.jamNx}`}>
-      <span class="tmh-tgl"><span>${L.fmtMasehi(T)}</span>${hj ? html`<span>${hj}</span>` : null}</span>
-      <span class="tmh-nx"><span><small>Menuju ${s.nx}${s.besok ? " besok" : ""}</small><b>${s.jamNx.replace(":", ".")}</b></span><span class="tmh-md"><small>${(lok.pendek || lok.nama).split(",")[0]}</small><b><${Mundur} lok=${lok} /></b></span></span>
-      <span class="tmh-lima">${WAJIB.map(k => html`<span class=${k === kini ? "kini" : k === s.nx && !s.besok ? "nx" : ""}><small>${k}</small><b>${jam(s.jadwal[k])}</b></span>`)}</span>
-    </div></header>`;
+    <div class="tmh-isi">
+      <h1>Kampung Qur'an Al Muawanah</h1>
+      <p class="tmh-ket">Pondok tahfidz modern di Metro, Lampung</p>
+      <section class="tmh-sholat" aria-label="Waktu sholat hari ini">
+        <div class="tmh-nx"><${Menuju} lok=${lok} /><span>${(lok.pendek || lok.nama).split(",")[0]}</span></div>
+        <div class="tmh-tgl"><span>${L.fmtMasehi(T)}</span>${hj ? html`<span>${hj}</span>` : null}</div>
+        <div class="tmh-lima">${WAJIB.map(k => html`<span key=${k} class=${k === kini ? "kini" : ""}><${Gedung} k=${k} /><small>${k}</small><b>${jam(s.jadwal[k])}</b></span>`)}</div>
+      </section></div></header>`;
 }
 const Judul = ({ t, aksi, ke }) => html`<header class="tm-j"><h2>${t}</h2>${aksi ? html`<button type="button" onClick=${ke}>${aksi}<${Icon} n="right" s=${15} w=${2.4} /></button>` : null}</header>`;
 function SeringDitanya() {
@@ -225,14 +247,14 @@ function RakKabar() {
 }
 export function TamuBeranda() {
   useApp();
-  return html`<div class="tm"><${LangitSholat} />
+  return html`<div class="tm"><${KepalaTamu} />
     <div class="wrap tm-isi">
       <${LanjutQuran} />
       <section class="tm-menu" aria-label="Menu">${MENU().map(([j, l]) => html`<div key=${j}><h2>${j}</h2><div class="tm-ubin">${l.map(([ic, t, ke, p]) => html`<${Tile} icon=${ic} label=${t} color=${warnaMenu(ic)} onClick=${() => nav.go(ke, p || {})} />`)}</div></div>`)}</section>
       <${KartuPasang} />
       <div class="tm-dua"><${KartuHariIni} /><${SeringDitanya} /></div>
       <${Tunda} tinggi=${300}><${RakKabar} /></${Tunda}>
-      <${Tunda} tinggi=${420}><${KartuKajian} /></${Tunda}>
+      <${Tunda} tinggi=${420}><${KajianTamu} /></${Tunda}>
       <button type="button" class="tm-kaki" onClick=${() => nav.setTab("info")}><span><b>Tentang Kampung Qur'an Al Muawanah</b><small>Pendaftaran santri baru, media sosial, dan akun pondok</small></span><${Icon} n="right" s=${18} /></button>
     </div></div>`;
 }
@@ -244,7 +266,7 @@ export function InfoPondok() {
   const psb = linkPsb();
   useEffect(() => { const b = bagianPondok.ke; bagianPondok.ke = ""; if (!b) return; const t = setTimeout(() => { const el = document.getElementById("tm-" + b); if (el) el.scrollIntoView({ block: "center", behavior: "smooth" }); }, 260); return () => clearTimeout(t); }, []);
   return html`<div class="tm tm-pondok">
-    <header class="tmp-h"><img src=${HERO_GEDUNG} alt="Gedung pondok" /><div><h1>Kampung Qur'an Al Muawanah</h1><p>Pondok Tahfidz Modern di Metro, Lampung</p></div></header>
+    <header class="tmp-h"><${FotoGedung} alt="Gedung pondok" /><div><h1>Kampung Qur'an Al Muawanah</h1><p>Pondok tahfidz modern di Metro, Lampung</p></div></header>
     <div class="wrap tm-isi tmp-isi">
       <section class="tmp-t"><p>Pondok tahfidz untuk santri tingkat SMP yang memadukan hafalan Al-Qur'an, pembinaan adab di asrama, dan pelajaran sekolah.</p>
         <dl><div><dt>Pondok 29</dt><dd>Kelas 7 dan 8</dd></div><div><dt>Pondok 21</dt><dd>Kelas 9</dd></div><div><dt>Target hafalan</dt><dd>2 juz tiap semester</dd></div></dl></section>
