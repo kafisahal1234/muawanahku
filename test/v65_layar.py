@@ -34,9 +34,9 @@ async def main():
             await masuk(pg, "yudistira"); await menu(pg, "Asrama Saya"); await pg.evaluate("[...document.querySelectorAll('.tile')].find(x=>x.textContent.includes('Ringkasan ke Wali')).click()"); await pg.wait_for_timeout(800)
             await pg.screenshot(path=str(O / f"{tema}_3_kirim_ringkas.png")); print(tema, "baris kirim ringkasan:", await pg.locator(".rb-row").count())
             # admin: dokumen
-            await masuk(pg, "khanza"); await menu(pg, "Dokumen Pondok"); await pg.screenshot(path=str(O / f"{tema}_4_dokumen_staf.png"))
-            print(tema, "dokumen admin:", await pg.locator(".dk-row").count(), "(harus 2)")
-            await pg.locator(".dk-row").first.click(); await pg.wait_for_timeout(500); await pg.screenshot(path=str(O / f"{tema}_5_dokumen_baca.png"))
+            await masuk(pg, "khanza"); await menu(pg, "Info Pondok"); await pg.screenshot(path=str(O / f"{tema}_4_dokumen_staf.png"))
+            print(tema, "dokumen admin:", await pg.locator(".dk2").count(), "(harus 2)")
+            await pg.locator(".dk2").first.click(); await pg.wait_for_timeout(500); await pg.screenshot(path=str(O / f"{tema}_5_dokumen_baca.png"))
             await pg.go_back(); await pg.wait_for_timeout(300); await pg.locator("button:has-text('Tambah dokumen')").click(); await pg.wait_for_timeout(400); await pg.screenshot(path=str(O / f"{tema}_6_dokumen_form.png"))
             # wali
             await masuk(pg, "wali"); await pg.wait_for_timeout(1000); await pg.screenshot(path=str(O / f"{tema}_7_wali_beranda.png"), full_page=True)
@@ -45,7 +45,7 @@ async def main():
                 await pg.locator(".rb-kartu").click(); await pg.wait_for_timeout(800); await pg.screenshot(path=str(O / f"{tema}_8_wali_ringkas.png"), full_page=True); await pg.go_back(); await pg.wait_for_timeout(400)
             await pg.evaluate("[...document.querySelectorAll('.bnav button')].pop().click()"); await pg.wait_for_timeout(600)
             await pg.locator(".menu-row:has-text('Dokumen pondok')").click(); await pg.wait_for_timeout(600); await pg.screenshot(path=str(O / f"{tema}_9_wali_dokumen.png"))
-            print(tema, "dokumen wali:", await pg.locator(".dk-row").count(), "(harus 1)")
+            print(tema, "dokumen wali:", await pg.locator(".dk2").count(), "(harus 1)")
             ov = await pg.evaluate("document.documentElement.scrollWidth - innerWidth"); print(tema, "meluber:", ov)
             await ctx.close()
         await b.close(); print("ERR", err)
