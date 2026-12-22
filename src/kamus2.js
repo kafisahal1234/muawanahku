@@ -7712,5 +7712,12 @@ export const KAMUS2 = {
 "Ketuk izin untuk menetapkan pengganti": ["Tap a leave to assign a substitute", "اضغط على الإذن لتعيين البديل"],
 "Ganti santri": ["Change student", "تغيير الطالب"],
 "Hapus catatan": ["Delete record", "حذف السجل"],
-"Boleh dikosongkan": ["Optional", "اختياري"]
+"Boleh dikosongkan": ["Optional", "اختياري"],
+"Kenaikan Kelas": ["Class promotion", "ترفيع الصفوف"],
+"Jalankan kenaikan kelas": ["Run class promotion", "تنفيذ الترفيع"],
+"Simpan pilihan": ["Save choices", "حفظ الاختيارات"],
+"Pilih semua": ["Select all", "تحديد الكل"],
+"Tahun depan": ["Next year", "العام القادم"],
+"Lulus, jadi alumni": ["Graduated, becomes alumni", "متخرج"],
+"Belum lengkap": ["Incomplete", "غير مكتمل"]
 };

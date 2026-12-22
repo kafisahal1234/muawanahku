@@ -20,7 +20,7 @@ function satuSantri(s, nama) {
   const rg = L.rgSemester(), h = L.hafalan(s), sem = L.semesterKini();
   const m = MAPEL.map(([id, n]) => { const na = L.nilaiAkhir(s.id, id) || {}; return [n, na.akhir ?? null, na.akhir == null ? "" : L.predikat(na.akhir).h]; });
   const hk = rata(MAPEL.map(([id]) => L.kehadiranKelas(s.id, id, rg).pct)), hh = L.kehadiranHalaqah(s.id, rg).pct;
-  const nT = get("nilaiTahfidz", s.id) || {}, ambilN = o => Object.values(o || {}).filter(x => x !== "" && x != null).map(Number), nt = ambilN(nT.smt).length ? ambilN(nT.smt) : ambilN(nT.mid); // nilai ujian tahfidz akhir semester (belum ada → tengah semester)
+  const nT = L.nilaiUjian(s.id), ambilN = o => Object.values(o || {}).filter(x => x !== "" && x != null).map(Number), nt = ambilN(nT.smt).length ? ambilN(nT.smt) : ambilN(nT.mid); // nilai ujian tahfidz akhir semester (belum ada → tengah semester)
   const baru = L.halSemester(s), kini = L.halPosisi(h), cj = L.capaianJuz(s);
   const mb = L.mutPerButir(s.id, rg), pm = (items, p) => items.map((x, i) => [x.replace(/ atau /, " & "), p[i] == null ? "" : L.predikatMut(p[i]).h]);
   return {

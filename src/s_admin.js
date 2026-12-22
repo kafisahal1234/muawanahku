@@ -24,6 +24,7 @@ export function DataMaster() {
       <${Tile} icon="home2" label="Asrama" color="orange" onClick=${() => nav.go("asramaAdmin")} />
       <${Tile} icon="bookopen" label="Halaqah" color="teal" onClick=${() => nav.go("halaqahAdmin")} />
       <${Tile} icon="grid" label="Kelas" color="indigo" onClick=${() => nav.go("kelasAdmin")} />
+      <${Tile} icon="chart" label="Kenaikan Kelas" color="emerald" onClick=${() => nav.go("naikKelas")} />
       <${Tile} icon="upload" label="Impor Data" color="purple" onClick=${() => nav.go("impor")} />
       <${Tile} icon="image" label="Poster Tamu" color="purple" onClick=${() => nav.go("berandaAtur")} />
       <${Tile} icon="star" label="Slogan & Penyemangat" color="gold" onClick=${() => nav.go("sloganAdmin")} />
@@ -196,7 +197,7 @@ export function AsramaAdmin({ halaqah }) {
 
 export function KelasAdmin() {
   useApp();
-  return html`<${SubHeader} title="Kelas" sub="Semester ganjil 2026/2027" /><div class="wrap">${L.kelompokPondok(L.KELAS, k => k.pondok).map(g => html`<${Card} title=${g.nama}><div class="list">
+  return html`<${SubHeader} title="Kelas" sub=${"Semester " + L.labelSemester()} /><div class="wrap">${L.kelompokPondok(L.KELAS, k => k.pondok).map(g => html`<${Card} title=${g.nama}><div class="list">
     ${g.isi.map(k => html`<${Row} name=${k.nama} sub=${`${L.santriKelas(k.id).length} santri`} icon=${html`<${Icon} n="grid" s=${18} />`} onClick=${() => nav.go("santriAdmin", { kelas: k.id })} />`)}</div></${Card}>`)}</div>`;
 }
 

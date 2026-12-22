@@ -60,11 +60,11 @@ const identTabel = idr => `<table class="qid"><colgroup><col style="width:96px">
 const tPrestasi = (sid, rg) => { const l = prestasiRapor(sid, rg); return l.length ? `<div class="qlbl" style="margin-top:12px">Prestasi semester ini</div><table class="qket"><colgroup><col style="width:350px"><col style="width:140px"><col></colgroup><tr><th>Lomba / kegiatan</th><th>Capaian</th><th>Tingkat</th></tr>${l.map(r => `<tr><td>${esc(r.lomba)}</td><td class="qc">${esc(r.capaian)}</td><td class="qc">${esc(r.tingkat)}</td></tr>`).join("")}</table>` : ""; };
 export function raporHTML(sid, periode) {
   const s = L.santriById(sid), a = L.asramaById(s.asrama), mus = L.staffById(a.musyrif), h = L.hafalan(s);
-  const rgS = L.periodeRange("semester"), nt = (get("nilaiTahfidz", sid) || {})[periode] || {}, kh = L.kehadiranHalaqah(sid, rgS), mb = L.mutPerButir(sid, rgS);
-  const cat = (get("raporCatatan", `${sid}_${periode}`) || {}).teks || "";
+  const rgS = L.periodeRange("semester"), nt = L.nilaiUjian(sid)[periode] || {}, kh = L.kehadiranHalaqah(sid, rgS), mb = L.mutPerButir(sid, rgS);
+  const cat = (get("raporCatatan", L.idCatatan(sid, periode)) || {}).teks || "";
   const head = `<img class="rp-head rp-bg" src="${RPBG()}" alt="">`, foot = "";
   // ---------- halaman 1: identitas & tahfidz ----------
-  const idr = [["Nama Santri", s.nama, "Halaqah", (L.guruHalaqah(s) || mus).pendek], ["NIS", s.nis || "—", "Asrama", a.nama], ["Kelas", s.kelas, "Semester", periode === "mid" ? "Ganjil (Tengah Semester)" : "Ganjil"], ["Wali Asrama", mus.nama, "Tahun Pelajaran", "2026/2027"]];
+  const idr = [["Nama Santri", s.nama, "Halaqah", (L.guruHalaqah(s) || mus).pendek], ["NIS", s.nis || "—", "Asrama", a.nama], ["Kelas", s.kelas, "Semester", L.semesterKini().nama + (periode === "mid" ? " (Tengah Semester)" : "")], ["Wali Asrama", mus.nama, "Tahun Pelajaran", L.setelan().tp]];
   const ident = identTabel(idr);
   const ph = x => (x == null || x === "" ? "" : L.predikat(Number(x)).h), /* v6.60: sel = A/B/C/D; istilah Mumtaz dst. hanya di baris Predikat tahfidz */ v30 = n => ph(nt["30:" + n]), v29 = n => ph(nt["29:" + n]); // v6.59: rapor hanya predikat tahfidz
   const left = J30.map((nm, i) => [114 - i, nm]), right = J29.map((nm, i) => [77 - i, nm]);
@@ -133,10 +133,10 @@ export function raporHTML(sid, periode) {
 // ---------- rapor tengah semester: 1 halaman, ringkas ----------
 export function raporMidHTML(sid) {
   const s = L.santriById(sid), a = L.asramaById(s.asrama), mus = L.staffById(a.musyrif), cp = L.capaianSemester(s), h = cp.h;
-  const rgM = L.periodeRange("mid"), nt = (get("nilaiTahfidz", sid) || {}).mid || {}, kh = L.kehadiranHalaqah(sid, rgM), mp = L.mutPersen(sid, rgM);
-  const cat = (get("raporCatatan", `${sid}_mid`) || {}).teks || "";
+  const rgM = L.periodeRange("mid"), nt = L.nilaiUjian(sid).mid || {}, kh = L.kehadiranHalaqah(sid, rgM), mp = L.mutPersen(sid, rgM);
+  const cat = (get("raporCatatan", L.idCatatan(sid, "mid")) || {}).teks || "";
   const head = `<img class="rp-head rp-bg" src="${RPBG()}" alt="">`, foot = "";
-  const idr = [["Nama Santri", s.nama, "Halaqah", (L.guruHalaqah(s) || mus).pendek], ["NIS", s.nis || "—", "Asrama", a.nama], ["Kelas", s.kelas, "Semester", "Ganjil (Tengah Semester)"], ["Wali Asrama", mus.nama, "Tahun Pelajaran", "2026/2027"]];
+  const idr = [["Nama Santri", s.nama, "Halaqah", (L.guruHalaqah(s) || mus).pendek], ["NIS", s.nis || "—", "Asrama", a.nama], ["Kelas", s.kelas, "Semester", L.semesterKini().nama + " (Tengah Semester)"], ["Wali Asrama", mus.nama, "Tahun Pelajaran", L.setelan().tp]];
   const ident = identTabel(idr);
   const uj = Object.values(nt).filter(x => x !== "" && x != null).map(Number), ujR = uj.length ? Math.round(uj.reduce((x, y) => x + y, 0) / uj.length) : null;
     const A = `<div class="qstats"><div class="qstat"><span>Hafalan tengah semester</span><b>${esc(L.fmtBaris(cp.baris))}</b><small>Target ${L.targetSemester()} juz/semester · ${cp.setor}× setor</small></div>
@@ -158,7 +158,8 @@ export function raporMidHTML(sid) {
     <div class="qtgl" style="margin-top:8px;text-align:right;font-size:13.5px">Metro, ${tg}</div><div class="qttd3" style="margin-top:3px"><div>Orang Tua / Wali<div class="qg"></div><b>_________________________</b></div><div>Wali Asrama<div class="qg">${ttdImg(mus && mus.id)}</div><b style="text-decoration:underline">${esc(namaTtd(mus.nama))}</b></div><div>Mengetahui, Mudir<div class="qg">${ttdStempel(mdr(s).id)}</div><b style="text-decoration:underline">${esc(namaTtd(mdr(s).nama))}</b></div></div>${foot}</div>`;
 }
 
-export function raporDoc(sid, periode) {
+export const raporDoc = (sid, periode, ref) => L.denganSemester(ref, () => susunDoc(sid, periode));
+function susunDoc(sid, periode) {
   const s = L.santriById(sid);
   return `<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rapor ${esc(s.nama)}</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -176,17 +177,19 @@ export function RaporView({ sid }) {
   useApp();
   const s = L.santriById(sid), a = L.asramaById(s.asrama), m = me();
   const [periode, setPeriode] = useState("smt"); const [zoom, setZoom] = useState(false);
-  const key = `${sid}_${periode}`, ex = get("raporCatatan", key);
+  // semester lalu di tahun pelajaran ini masih bisa dibuka & dicetak
+  const st = L.setelan(), adaLalu = L.today() >= st.genapMulai, [lalu, setLalu] = useState(false), ref = adaLalu && lalu ? st.ganjilSelesai : null, dg = f => L.denganSemester(ref, f), nmSmt = dg(() => L.semesterKini().nama);
+  const key = dg(() => L.idCatatan(sid, periode)), ex = get("raporCatatan", key);
   const [teks, setTeks] = useState(ex ? ex.teks : ""); const [kk, setKk] = useState(key);
   if (kk !== key) { setKk(key); setTeks(ex ? ex.teks : ""); }
   const bolehCatat = m && (a.musyrif === m.id || (L.guruHalaqah(s) || {}).id === m.id);
   const hal = periode === "mid" ? 1 : 4, dlOk = useDownloads(), w = useWidth(), k = zoom ? 1 : (w - 32) / 794;
-  const simpan = async () => { if (await put("raporCatatan", key, { santri: sid, periode, teks, oleh: m.id, ts: Date.now() })) toast("Catatan wali asrama tersimpan"); };
+  const simpan = async () => { if (await put("raporCatatan", key, { santri: sid, periode, sem: dg(() => L.kodeSemester()), teks, oleh: m.id, ts: Date.now() })) toast("Catatan wali asrama tersimpan"); };
   const [aiBusy, aiRun] = useAIRun();
-  const kurang = L.kurangRapor(sid, periode), [tanya, setTanya] = useState(null);
+  const kurang = dg(() => L.kurangRapor(sid, periode)), [tanya, setTanya] = useState(null);
   const [, setDok] = useState(!!paket("dok")); const [, setSt] = useState(0); useEffect(() => { if (!paket("dok")) muatPaket("dok").then(() => setDok(true), () => { }); siapkanStempel(() => setSt(x => x + 1)); }, [useSinyal()]);
   const cekDulu = f => (kurang.length ? setTanya(() => f) : f()); // v6.37: peringatan sebelum unduh bila nilai belum lengkap
-  return html`<${SubHeader} title="Rapor" sub=${s.nama}><${Seg} items=${[["mid", "Tengah semester"], ["smt", "Akhir semester"]]} value=${periode} onChange=${setPeriode} /></${SubHeader}>
+  return html`<${SubHeader} title="Rapor" sub=${s.nama}><${Seg} items=${[["mid", "Tengah semester"], ["smt", "Akhir semester"]]} value=${periode} onChange=${setPeriode} />${adaLalu ? html`<${Seg} small items=${[["g", "Genap"], ["l", "Ganjil"]]} value=${lalu ? "l" : "g"} onChange=${v => setLalu(v === "l")} />` : null}</${SubHeader}>
     <style>${RP_CSS}</style><div class="wrap">
       ${bolehCatat ? html`<${Card} title=${periode === "mid" ? "Catatan wali asrama · tengah semester" : "D. Catatan wali asrama · akhir semester"}><${Field} label="Catatan untuk rapor"><textarea class="in" maxLength="400" value=${teks} placeholder="Misal: Alhamdulillah hafalan lancar, perlu meningkatkan murojaah." onInput=${e => setTeks(e.target.value)}></textarea></${Field}>
         <${AiBtn} kecil label="Tulis draf dengan AI" busy=${aiBusy} onClick=${() => aiRun(async () => { setTeks(await tulisCatatanRapor(s, periode)); toast("Draf catatan dibuat. Periksa lalu simpan."); })} />
@@ -195,9 +198,9 @@ export function RaporView({ sid }) {
       <div style="display:flex;justify-content:space-between;align-items:center;margin:0 2px 8px"><b style="font-size:14px">Pratinjau rapor · ${hal} halaman</b>
         <button class="link" onClick=${() => setZoom(!zoom)}>${zoom ? "Muat ke layar" : "Perbesar"}</button></div>
       <div style=${`overflow:${zoom ? "auto" : "hidden"};margin:0 calc(-1 * var(--tepi, 16px));padding:0 var(--tepi, 16px)`}>
-        <div style=${`width:${794 * k}px;height:${(1123 + 16) * hal * k}px`}><div class="rp" data-asli="1" style=${`width:794px;transform:scale(${k});transform-origin:0 0`} dangerouslySetInnerHTML=${{ __html: periode === "mid" ? raporMidHTML(sid) : raporHTML(sid, periode) }}></div></div></div>
-      <div class="sticky-act"><div class="btn-row"><${Btn} icon="download" onClick=${() => cekDulu(() => unduhPdf(`Rapor ${s.nama} ${periode === "mid" ? "Tengah Semester" : "Semester Ganjil"}`, async () => { await Promise.all([siapkanStempel(), muatPaket("dok")]); try { return await htmlKePdfVektor(raporDoc(sid, periode), ".rp-page"); } catch (e) { console.warn("PDF vektor gagal, pakai gambar", e); return htmlKePdf(raporDoc(sid, periode), ".rp-page"); } }))}>Unduh PDF</${Btn}>
-        <${Btn} kind="outline" icon="file" onClick=${() => cekDulu(() => unduhWord(`Rapor ${s.nama} ${periode === "mid" ? "Tengah Semester" : "Semester Ganjil"}`, async () => { await Promise.all([siapkanStempel(), muatPaket("dok")]); return htmlKeDocx(raporDoc(sid, periode), ".rp-page"); }))}>Unduh Word</${Btn}></div></div>
+        <div style=${`width:${794 * k}px;height:${(1123 + 16) * hal * k}px`}><div class="rp" data-asli="1" style=${`width:794px;transform:scale(${k});transform-origin:0 0`} dangerouslySetInnerHTML=${{ __html: dg(() => (periode === "mid" ? raporMidHTML(sid) : raporHTML(sid, periode))) }}></div></div></div>
+      <div class="sticky-act"><div class="btn-row"><${Btn} icon="download" onClick=${() => cekDulu(() => unduhPdf(`Rapor ${s.nama} ${periode === "mid" ? "Tengah Semester" : "Semester"} ${nmSmt}`, async () => { await Promise.all([siapkanStempel(), muatPaket("dok")]); try { return await htmlKePdfVektor(raporDoc(sid, periode, ref), ".rp-page"); } catch (e) { console.warn("PDF vektor gagal, pakai gambar", e); return htmlKePdf(raporDoc(sid, periode, ref), ".rp-page"); } }))}>Unduh PDF</${Btn}>
+        <${Btn} kind="outline" icon="file" onClick=${() => cekDulu(() => unduhWord(`Rapor ${s.nama} ${periode === "mid" ? "Tengah Semester" : "Semester"} ${nmSmt}`, async () => { await Promise.all([siapkanStempel(), muatPaket("dok")]); return htmlKeDocx(raporDoc(sid, periode, ref), ".rp-page"); }))}>Unduh Word</${Btn}></div></div>
       <p class="fab-note" style="margin-bottom:0">PDF untuk dicetak langsung. Word bisa diedit (misalnya memperbaiki nilai) sebelum dicetak.</p>
       <${Confirm} open=${!!tanya} title="Nilai belum lengkap" text=${`${kurang.map(x => x.nama).join(", ")} masih ada yang kosong dan dihitung 0. Tetap unduh rapor?`} yes="Tetap unduh" onYes=${() => { const f = tanya; setTanya(null); f && f(); }} onNo=${() => setTanya(null)} />
       <p class="fab-note">Rapor tidak tampil di akun wali santri.</p></div>`;

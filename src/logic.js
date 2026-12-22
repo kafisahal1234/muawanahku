@@ -312,7 +312,7 @@ export const pondokKelas = k => { const x = DATA.kelas.find(c => c.id === k); re
 // Nomor WhatsApp resmi pondok → tautan wa.me (0812… / +62 812… → 62812…)
 export const waNomor = n => { let d = String(n || "").replace(/\D/g, ""); if (d.startsWith("0")) d = "62" + d.slice(1); else if (d.startsWith("8")) d = "62" + d; return d.length >= 10 ? d : ""; };
 export const waLink = (n, teks) => { const d = waNomor(n); return d ? `https://wa.me/${d}${teks ? "?text=" + encodeURIComponent(teks) : ""}` : ""; };
-export const setelan = () => { const st = (S.data.kalender || {}).setelan || {}; return { ...SETELAN_DEFAULT, ...st, waPondok: st.waPondok || SETELAN_DEFAULT.waPondok, jamHalaqah: { ...SETELAN_DEFAULT.jamHalaqah, ...(st.jamHalaqah || {}) } }; };
+export const setelan = () => { const st = (S.data.kalender || {}).setelan || {}; const th = Number(String(st.ganjilMulai || "").slice(0, 4)); return { ...SETELAN_DEFAULT, ...st, ...(th ? { tp: `${th}/${th + 1}` } : {}), waPondok: st.waPondok || SETELAN_DEFAULT.waPondok, jamHalaqah: { ...SETELAN_DEFAULT.jamHalaqah, ...(st.jamHalaqah || {}) } }; };
 // v5.95 Paket Blaze: foto ke Cloud Storage & field hapusPada (TTL) baru dipakai setelah Admin menyalakan sakelar di
 // Notifikasi → Pengaturan Admin (sesudah firestore.rules terbaru di-Publish). Sebelum itu aplikasi bekerja seperti dulu.
 export const blazeAktif = () => !!((S.data.kalender || {}).setelan || {}).blaze;
@@ -384,10 +384,20 @@ S.hitungBatas = batasUnduh; // dipakai store.js (store tidak mengimpor logic.js)
 // Tanggal titik awal hafalan yang disiapkan server: batas sekarang + awal semester berjalan (= batas semester depan)
 export function tanggalTitik(t = today()) { const s = setelan(); return [...new Set([batasUnduh(t), semesterKini(t).mulai])].filter(b => b && b > (s.mulaiPakai || "") && b <= t).sort(); }
 export function hariAktifDalam(rg, jenis, p) { const r = rentangHitung(rg); return r.kosong ? [] : hariRentang(r.dari, r.sampai).filter(t => hariAktif(t, jenis, p)); }
-export function semesterKini(tgl = today()) { const s = setelan(); return tgl >= s.genapMulai ? { nama: "Genap", mulai: s.genapMulai, mid: s.genapMid, selesai: s.genapSelesai } : { nama: "Ganjil", mulai: s.ganjilMulai, mid: s.ganjilMid, selesai: s.ganjilSelesai }; }
+// v9.7 Nilai dipisah per semester. Nilai mapel, nilai ujian tahfidz, dan catatan rapor disimpan di dokumen semesternya:
+// Ganjil 2026/2027 memakai id lama (data lama tidak dipindah), semester sesudahnya diberi akhiran "~20262" (tahun mulai TP + 1 ganjil / 2 genap).
+let _refSem = null; // tanggal acuan sementara (membuka rapor semester lalu)
+const refSem = () => _refSem || today();
+export function denganSemester(ref, fn) { const l = _refSem; _refSem = ref || null; try { return fn(); } finally { _refSem = l; } }
+export const kodeSemester = tgl => { const y = String(setelan().ganjilMulai || "").slice(0, 4); return y + (semesterKini(tgl).nama === "Genap" ? "2" : "1"); };
+export const akhiranSemester = tgl => { const k = kodeSemester(tgl); return k === "20261" ? "" : "~" + k; };
+export const idUjian = sid => sid + akhiranSemester(), idCatatan = (sid, periode) => `${sid}_${periode}${akhiranSemester()}`;
+export const nilaiUjian = sid => get("nilaiTahfidz", idUjian(sid)) || {};
+export const labelSemester = tgl => `${semesterKini(tgl).nama} ${setelan().tp}`;
+export function semesterKini(tgl = refSem()) { const s = setelan(); return tgl >= s.genapMulai ? { nama: "Genap", mulai: s.genapMulai, mid: s.genapMid, selesai: s.genapSelesai } : { nama: "Ganjil", mulai: s.ganjilMulai, mid: s.ganjilMid, selesai: s.ganjilSelesai }; }
 const BLN = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
 export const PERIODE = [["harian", "Hari ini"], ["pekanan", "Pekanan"], ["bulanan", "Bulanan"], ["mid", "Mid"], ["semester", "Semester"], ["tahunan", "Tahunan"]];
-export function periodeRange(jenis, ref = today()) {
+export function periodeRange(jenis, ref = refSem()) {
   const s = setelan(), sm = semesterKini(ref), d = parseYmd(ref);
   if (jenis === "harian") return { dari: ref, sampai: ref, label: fmtTgl(ref) };
   if (jenis === "pekanan") { const w = weekStart(ref), e = addDays(w, 6); return { dari: w, sampai: e, label: `Pekan ${fmtShort(w)} – ${fmtShort(e)}` }; }
@@ -456,10 +466,24 @@ export function setoranSantri(sid, kecuali) { const l = indeksSetoran().get(sid)
 let _hafCache = { set: null, awal: null, santri: null, map: new Map() };
 export function hafalan(s, kecuali) {
   if (kecuali) return hitungHafalan(s, kecuali);
+  if (_refSem && semesterKini().selesai < today()) return hafalanSampai(s, semesterKini().selesai); // rapor semester lalu
   const c = _hafCache;
   if (c.set !== S.data.setoran || c.awal !== S.data.dataAwal || c.santri !== santriEditGabung() || c.titik !== S.data.hafalanTitik || c.b !== S.batasSetoran) { c.set = S.data.setoran; c.awal = S.data.dataAwal; c.santri = santriEditGabung(); c.titik = S.data.hafalanTitik; c.b = S.batasSetoran; c.map = new Map(); }
   let r = c.map.get(s.id); if (!r) { r = hitungHafalan(s); c.map.set(s.id, r); }
   return r;
+}
+let _hsCache = { set: null, map: new Map() }; // hafalan per akhir tanggal tertentu
+function hafalanSampai(s, tgl) {
+  const c = _hsCache, src = [S.data.setoran, S.data.dataAwal, S.data.hafalanTitik, S.batasSetoran];
+  if (!c.set || src.some((x, i) => x !== c.set[i])) { c.set = src; c.map = new Map(); }
+  const k = s.id + tgl; let r = c.map.get(k); if (!r) c.map.set(k, (r = hitungHafalan(s, null, tgl))); return r;
+}
+// posisi hafalan di awal semester: semester pertama = data awal; semester berikutnya = posisi sehari sebelum semester mulai
+// (kecuali data awal diisi ulang pada semester itu)
+function posisiAwalSemester(s) {
+  const aw = dataAwal(s) || {}, sm = semesterKini();
+  if (kodeSemester() === "20261" || (aw.awalSemHal != null && aw.tgl && aw.tgl >= sm.mulai)) return { ...aw, dataAwal: true };
+  return hafalanSampai(s, addDays(sm.mulai, -1));
 }
 // v5.97 titik awal hafalan (ditulis server tiap hari di mk_hafalanTitik/<santri>): posisi hafalan dari seluruh setoran
 // SEBELUM tanggal titik. Dipakai hanya bila setoran yang diunduh dibatasi tanggal (S.batasSetoran); titik dipilih yang ≥ batas itu.
@@ -547,16 +571,15 @@ export const halPosisi = h => (h.selesai || []).length * 20 + (h.khatam ? 0 : (h
 // Hafalan baru semester ini dalam halaman. Bila data awal mencatat "hafalan awal semester" (awalSemHal),
 // hitungan = posisi sekarang − awal semester (termasuk hafalan sebelum aplikasi dipakai). Bila tidak, = setoran sejak data awal.
 export function halSemester(s) {
-  const aw = dataAwal(s), h = hafalan(s);
-  if (aw && aw.awalSemHal != null && !isNaN(aw.awalSemHal)) return Math.max(0, halPosisi(h) - Number(aw.awalSemHal));
-  const awH = { selesai: aw.selesai || [], baris: aw.baris || 0, khatam: false };
-  return Math.max(0, barisTotal(h) - barisTotal(awH)) / 15;
+  const aw = posisiAwalSemester(s), h = hafalan(s);
+  if (aw.dataAwal && aw.awalSemHal != null && !isNaN(aw.awalSemHal)) return Math.max(0, halPosisi(h) - Number(aw.awalSemHal));
+  return Math.max(0, barisTotal(h) - barisTotal({ selesai: aw.selesai || [], baris: aw.baris || 0, khatam: !!aw.khatam })) / 15;
 }
 export function capaianSemester(s) {
-  const aw = dataAwal(s), h = hafalan(s);
+  const aw = posisiAwalSemester(s), h = hafalan(s), sm = semesterKini();
   const n = Math.round(halSemester(s) * 15);
   const juzBaru = h.selesai.filter(j => !(aw.selesai || []).includes(j));
-  const zi = setoranSantri(s.id).filter(r => r.jenis === "ziyadah" && r.lulus).length;
+  const zi = setoranSantri(s.id).filter(r => r.jenis === "ziyadah" && r.lulus && (aw.dataAwal || (r.tanggal >= sm.mulai && r.tanggal <= sm.selesai))).length;
   return { baris: n, juzBaru, setor: zi, h };
 }
 // Capaian juz semester ini (hafalan baru sejak data awal semester), dalam satuan juz
@@ -569,9 +592,9 @@ export function targetHal(jenis) { const halSem = targetSemester() * 20, bln = h
   return { harian: pk / 5, pekanan: pk, bulanan: bln, mid: halSem / 2, semester: halSem, tahunan: halSem * 2 }[jenis] ?? pk; }
 export const fmtHal = h => { const r = Math.round(h * 10) / 10; return r >= 20 ? `${(r / 20).toLocaleString("id-ID", { maximumFractionDigits: 2 })} juz` : `${r.toLocaleString("id-ID")} hal`; };
 export function capaianJuz(s) {
-  const aw = dataAwal(s), h = hafalan(s), prog = (sel, akt, br) => j => (sel.includes(j) ? 1 : j === akt ? Math.min(1, (br || 0) / juzLines(j)) : 0);
-  const a = prog(aw.selesai || [], aw.aktif, aw.baris), b = prog(h.selesai, h.khatam ? null : h.aktif, h.baris);
-  const juz = aw && aw.awalSemHal != null ? halSemester(s) / 20 : DATA.urutanJuz.reduce((x, j) => x + Math.max(0, b(j) - a(j)), 0), t = targetSemester();
+  const aw = posisiAwalSemester(s), h = hafalan(s), prog = (sel, akt, br) => j => (sel.includes(j) ? 1 : j === akt ? Math.min(1, (br || 0) / juzLines(j)) : 0);
+  const a = prog(aw.selesai || [], aw.khatam ? null : aw.aktif, aw.baris), b = prog(h.selesai, h.khatam ? null : h.aktif, h.baris);
+  const juz = aw.dataAwal && aw.awalSemHal != null ? halSemester(s) / 20 : DATA.urutanJuz.reduce((x, j) => x + Math.max(0, b(j) - a(j)), 0), t = targetSemester();
   return { juz: Math.round(juz * 100) / 100, target: t, pct: Math.min(100, Math.round((juz / t) * 100)), tercapai: juz >= t, kurang: Math.max(0, Math.round((t - juz) * 10) / 10) };
 }
 // Perkembangan hafalan dalam periode: dari setoran ziyadah lulus & tasmi' lulus bertanggal dalam rentang
@@ -667,9 +690,9 @@ function indeksKelas() { const src = S.data.absenKelas; if (_ikl.src === src && 
   _ikl = { src, m }; return m; }
 let _inm = { src: null, m: null };
 function nilaiMapelLain(mapel, kelas) { const src = S.data.nilaiMapel; if (_inm.src !== src || !_inm.m) { const m = new Map();
-    Object.entries(src || {}).forEach(([id, d]) => { if (!d) return; const mp = d.mapel || id.slice(0, id.lastIndexOf("_")), k = d.kelas || id.slice(id.lastIndexOf("_") + 1); let a = m.get(mp); if (!a) m.set(mp, (a = [])); a.push({ ...d, kelas: k }); });
+    Object.entries(src || {}).forEach(([idp, d]) => { if (!d) return; const [id, sem = ""] = idp.split("~"), k = d.kelas || id.slice(id.lastIndexOf("_") + 1), mp = (d.mapel || id.slice(0, id.lastIndexOf("_"))) + (sem && "~" + sem); let a = m.get(mp); if (!a) m.set(mp, (a = [])); a.push({ ...d, kelas: k }); });
     m.forEach(a => a.sort((x, y) => (y.ts || 0) - (x.ts || 0))); _inm = { src, m }; }
-  return (_inm.m.get(mapel) || []).filter(d => d.kelas !== kelas); }
+  return (_inm.m.get(mapel + akhiranSemester()) || []).filter(d => d.kelas !== kelas); }
 // nilai mapel santri dari kelas lama (dipakai bila di kelas sekarang belum ada): projek, UTS (pts), UAS (pas), aspek
 export function nilaiMapelLama(sid, mapel, kelasKini) { const o = {};
   nilaiMapelLain(mapel, kelasKini).forEach(d => { ["projek", "pts", "pas"].forEach(f => { const v = d[f] && d[f][sid]; if (o[f] == null && v !== "" && v != null) o[f] = v; });
@@ -753,7 +776,7 @@ export function kinerjaMapel(guruId, rg, kelas) {
   hariAktifDalam(rg, "kbm").forEach(t => jadwalHari(t).filter(j => (!guruId || j.guru === guruId) && (!kelas || j.kelas === kelas)).forEach(j => { sesi++; const d = get("absenKelas", absenKelasKey(j.id, t)); if (d) { absen++; if (d.materi) jurnal++; } }));
   return { sesi, absen, jurnal, pct: pct(absen, sesi), pctJ: pct(jurnal, sesi) };
 }
-export const nilaiKey = (mapel, kelas) => `${mapel}_${kelas}`;
+export const nilaiKey = (mapel, kelas) => `${mapel}_${kelas}${akhiranSemester()}`;
 // Rumus nilai mapel (rapor akhir semester):
 //   PAS (Penilaian Akhir Semester) = 30% rata-rata projek + 30% UTS + 40% UAS
 //   Nilai akhir = 50% PAS + 35% rata-rata aspek rapor + 15% kehadiran kelas
