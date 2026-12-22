@@ -19,7 +19,7 @@ export const PRIVASI_HTML = `
 <li>Guru tahfidz dan wali asrama melihat santri halaqah dan asramanya; guru mapel melihat kelas yang diajar.</li>
 <li>Wadir melihat bidangnya, Mudir dan Pengurus Yayasan melihat ringkasan pondok.</li>
 <li>Admin mengelola data master.</li>
-<li><b>Tamu</b> (tanpa akun) hanya bisa membaca Kabar Pondok (poster tasmi', selesai juz, milad, album, dan pengumuman beserta jumlah Barakallah dan komentarnya), Al-Qur'an, Dzikir & Doa, dan Jadwal Sholat. Tamu tidak bisa melihat NIS, hafalan, absensi, nilai, rapor, atau data santri lainnya.</li></ul>
+<li><b>Tamu</b> (tanpa akun) hanya bisa membaca Kabar Pondok (poster tasmi', selesai juz, milad, album, dan pengumuman beserta jumlah Barakallah dan komentarnya), Al-Qur'an, Dzikir & Doa, dan Jadwal Sholat, serta memberi suka pada kabar (dicatat tanpa nama, hanya nomor acak HP). Tamu tidak bisa berkomentar dan tidak bisa melihat NIS, hafalan, absensi, nilai, rapor, atau data santri lainnya.</li></ul>
 <h4>Layanan pihak ketiga</h4><ul>
 <li><b>Google Firebase</b> (penyimpanan data, masuk akun, dan notifikasi) — data disimpan di server Google atas nama pondok.</li>
 <li><b>Google Gemini</b> (Asisten AI dan Tanya Kitab) — pertanyaan yang Anda ketik beserta data yang dibutuhkan untuk menjawabnya dikirim ke Google untuk diproses. Asisten hanya membaca data sesuai hak akses akun Anda. Tanya Kitab hanya mengirim pertanyaan dan potongan kitab, tanpa nama atau data akun.</li>

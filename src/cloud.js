@@ -178,6 +178,19 @@ export async function bacaDoc(col, id, server) {
 }
 export async function tulisDoc(col, id, obj) { if (!FS || !DB) return; await batasWaktu(FS.setDoc(FS.doc(DB, "mk_" + col, id), enc(obj)), 20000, "timeout"); }
 export async function hapusDoc(col, id) { if (!FS || !DB) return; await batasWaktu(FS.deleteDoc(FS.doc(DB, "mk_" + col, id)), 20000, "timeout"); }
+// v8.91 suka dari tamu: satu per HP (mk_sukaTamu/<kabar>__<uid>), jumlahnya di mk_publik.nTamu — keduanya ditulis bersamaan (rules menolak bila tidak sepasang)
+export async function sukaTamu(kabar, tambah) {
+  if (!FS || !DB || !uidKu()) throw new Error("belum tersambung");
+  const b = FS.writeBatch(DB), ref = FS.doc(DB, "mk_sukaTamu", kabar + "__" + uidKu());
+  if (tambah) b.set(ref, { kabar, uid: uidKu(), ts: Date.now() }); else b.delete(ref);
+  b.update(FS.doc(DB, "mk_publik", kabar), { nTamu: FS.increment(tambah ? 1 : -1) }); await b.commit();
+}
+export async function sudahSukaTamu(kabar) { if (!uidKu()) return false; const x = await FS.getDocFromServer(FS.doc(DB, "mk_sukaTamu", kabar + "__" + uidKu())); return x.exists(); }
+// salinan kabar disusun ulang oleh akun staf: jumlah suka tamu yang sudah ada tidak boleh hilang
+export async function tulisPublik(id, obj) {
+  if (!FS || !DB) return; const ref = FS.doc(DB, "mk_publik", id);
+  await batasWaktu(FS.runTransaction(DB, async t => { const x = await t.get(ref), n = x.exists() ? x.data().nTamu : 0; t.set(ref, enc(n ? { ...obj, nTamu: n } : obj)); }), 20000, "timeout");
+}
 // Dengarkan satu dokumen (mis. kotak notifikasi akun ini) tanpa ikut data aplikasi
 export function dengarDoc(col, id, cb) {
   if (!FS || !DB) return () => {};

@@ -9,7 +9,7 @@
 // dari kabarItems() yang sama dengan akun lain. Pengingat ibadah (Al-Kahfi, dzikir) dihitung sendiri di HP tamu.
 import { useEffect, useRef, useState } from "preact/hooks";
 import { html, nav, useApp, Icon, Sheet, Seg, SubHeader, Kerangka, Tile, Tunda } from "./ui.js";
-import { S, segarkanTampilan } from "./store.js";
+import { S, segarkanTampilan, toast } from "./store.js";
 import * as L from "./logic.js";
 import { FotoAv } from "./common.js";
 import { APP_LOGO } from "./logo_app.js";
@@ -21,7 +21,7 @@ import * as KB from "./kabar.js";
 import * as SE from "./story_edit.js";
 import { bacaLokasi, statusSholat, Mundur, KartuSholat } from "./s_sholat.js";
 import { IKON_IG, IKON_TIKTOK } from "./ikon_sosmed.js";
-import { dengarTerbaru, bacaDoc, tulisDoc, hapusDoc, diStorage } from "./cloud.js";
+import { dengarTerbaru, bacaDoc, tulisDoc, tulisPublik, hapusDoc, diStorage, sukaTamu, sudahSukaTamu } from "./cloud.js";
 import { VERSI } from "./s_system.js";
 import { KartuPasang } from "./pasang.js";
 import { KajianTamu } from "./video.js";
@@ -72,7 +72,7 @@ export async function selaraskanPublik(segera) { // segera = Admin baru mengubah
     if (sig === lama) return;
     const idx = (await bacaDoc("publikIndeks", "indeks", true)) || {}, ih = idx.h || {}, iF = idx.f || {};
     for (const [k, d] of Object.entries(foto)) if (iF[k] !== f[k]) await tulisDoc("publikFoto", k, d);
-    for (const [id, d] of Object.entries(items)) if (ih[id] !== h[id]) await tulisDoc("publik", id, d);
+    for (const [id, d] of Object.entries(items)) if (ih[id] !== h[id]) await tulisPublik(id, d);
     // pengaman: bila tiba-tiba lebih dari 30% posting hilang (data belum lengkap terbaca), jangan menghapus apa pun
     const nLama = Object.keys(ih).length, nBaru = Object.keys(h).length, bolehHapus = !(nLama > 10 && nBaru < nLama * 0.7);
     if (bolehHapus) { for (const id of Object.keys(ih)) if (!(id in h)) await hapusDoc("publik", id);
@@ -113,6 +113,20 @@ const slideLokal = () => { kabarTamu(1); return _lokal.sl; }; // mode uji tanpa 
 const siapTamu = () => !S.cloud || T.siap;
 const adaLagi = n => (S.cloud ? T.l.length >= n : _lokal.l.length > n);
 
+// ---------------- suka dari tamu (v8.91): tanpa akun, satu per HP ----------------
+const KS = "mq:suka-tamu"; let _suka = null, _sibukSuka = new Set();
+const sukaKu = () => { if (!_suka) { try { _suka = JSON.parse(localStorage.getItem(KS) || "{}"); } catch (e) { _suka = {}; } } return _suka; };
+const catatSuka = (id, ya) => { const s = sukaKu(); if (ya) s[id] = Date.now(); else delete s[id]; try { localStorage.setItem(KS, JSON.stringify(s)); } catch (e) { } segarkanTampilan(); };
+async function ubahSuka(id, ya) {
+  if (_sibukSuka.has(id) || !!sukaKu()[id] === ya) return; catatSuka(id, ya); if (!S.cloud) return;
+  _sibukSuka.add(id);
+  try { await sukaTamu(id, ya); }
+  catch (e) { // sudah pernah suka dari HP ini (catatan di HP terhapus) → cukup ditandai; selain itu kembalikan
+    let ada = !ya; try { ada = await sudahSukaTamu(id); } catch (x) { }
+    if (ada !== ya) { catatSuka(id, ada); toast(navigator.onLine === false ? "Tanpa internet, suka belum tersimpan." : "Suka belum bisa disimpan. Coba lagi nanti.", "err"); } }
+  finally { _sibukSuka.delete(id); }
+}
+
 // ---------------- tampilan ----------------
 const angka = v => (v >= 1000 ? (v / 1000).toLocaleString("id-ID", { maximumFractionDigits: 1 }) + " rb" : String(v || 0));
 function AjakMasuk({ apa, onClose }) {
@@ -135,18 +149,23 @@ function KomenTamu({ x, onClose, onAjak }) {
 }
 function PostTamu({ x, onBagi, onKomen, onAjak }) {
   const [buka, setBuka] = useState(false), ketuk = useRef(0);
-  const dua = () => { const n = Date.now(); if (n - ketuk.current < 320) { ketuk.current = 0; onAjak("Memberi Barakallah"); } else ketuk.current = n; };
-  const nk = (x.komen || []).length, nama = (x.suka || [])[0];
+  const saya = !!sukaKu()[x.id], [hati, setHati] = useState(false), [pop, setPop] = useState(false), [unduh, setUnduh] = useState(false);
+  const besar = () => { setHati(true); setTimeout(() => setHati(false), 750); };
+  const sukai = () => { setPop(true); setTimeout(() => setPop(false), 360); if (!saya) besar(); ubahSuka(x.id, !saya); };
+  const dua = () => { if (x.tipe === "pengingat") return; const n = Date.now(); if (n - ketuk.current < 320) { ketuk.current = 0; besar(); ubahSuka(x.id, true); } else ketuk.current = n; };
+  const simpan = async () => { setUnduh(true); try { await KB.unduhPoster(x); toast(x.tipe === "album" ? "Foto diunduh" : "Poster diunduh"); } catch (e) { toast(e.message || "Belum bisa diunduh.", "err"); } setUnduh(false); };
+  const nSuka = Math.max((x.nSuka || 0) + Math.max(0, x.nTamu || 0) + (saya && !S.cloud ? 1 : 0), saya ? 1 : 0), nk = (x.komen || []).length, nama = saya ? "Anda" : (x.suka || [])[0];
   const fakta = [["Kelas", x.kelas], ["Asrama", x.asrama], ["Halaqah", x.halaqah], ["Penguji", x.penguji], ["Nilai", x.nilai != null ? String(x.nilai) : ""]].filter(([, v]) => v && v !== "—" && v !== "Belum tercatat");
   const media = x.tipe === "album" ? (x.fotos.length ? html`<${SE.AlbumMedia} fotos=${x.fotos} />` : html`<div class="tm-media-muat"><${Kerangka} n=${1} jenis="post" /></div>`) : html`<${KB.Poster} x=${x} />`;
   return html`<article class="ig-post" data-id=${x.id}>
     <header class="ig-h"><span class="ig-h-prof"><span class="ig-av"><img src=${APP_LOGO} alt="" /></span><span class="ig-nm"><b>muawanah.official</b><small>${x.rubrik}</small></span></span><span class="ig-wkt">${KB.waktuRelatif(x.waktu)}</span></header>
-    <div class="ig-media" onClick=${dua}>${media}</div>
+    <div class="ig-media" onClick=${dua}>${media}${hati ? html`<span class="ig-hati" aria-hidden="true"><${Icon} n="heart" s=${96} w=${1.5} /></span>` : null}</div>
     ${x.tipe === "pengingat" ? null : html`<div class="ig-aksi">
-      <button type="button" class="ig-ib" aria-label=${"Barakallah · " + (x.nSuka || 0)} onClick=${() => onAjak("Memberi Barakallah")}><${Icon} n="heart" s=${26} w=${2} />${x.nSuka ? html`<b class="ig-n">${angka(x.nSuka)}</b>` : null}</button>
+      <button type="button" class=${"ig-ib" + (saya ? " on" : "") + (pop ? " pop" : "")} aria-pressed=${saya} aria-label=${"Suka · " + nSuka} onClick=${sukai}><${Icon} n="heart" s=${26} w=${2} />${nSuka ? html`<b class="ig-n">${angka(nSuka)}</b>` : null}</button>
       <button type="button" class="ig-ib" aria-label=${"Komentar · " + nk} onClick=${() => onKomen(x)}><${Icon} n="chat" s=${25} w=${2} />${nk ? html`<b class="ig-n">${angka(nk)}</b>` : null}</button>
-      <button type="button" class="ig-ib" aria-label=${"Bagikan · " + (x.nBagi || 0)} onClick=${() => onBagi(x)}><${Icon} n="send" s=${24} w=${2} />${x.nBagi ? html`<b class="ig-n">${angka(x.nBagi)}</b>` : null}</button></div>`}
-    ${x.nSuka ? html`<p class="ig-likes tm-likes">${x.nSuka > 1 ? html`Disukai <b>${nama}</b> dan <b>${x.nSuka - 1} lainnya</b>` : html`Disukai <b>${nama}</b>`}</p>` : null}
+      <button type="button" class="ig-ib" aria-label=${"Bagikan · " + (x.nBagi || 0)} onClick=${() => onBagi(x)}><${Icon} n="send" s=${24} w=${2} />${x.nBagi ? html`<b class="ig-n">${angka(x.nBagi)}</b>` : null}</button>
+      <button type="button" class="ig-ib tm-unduh" disabled=${unduh} aria-label=${x.tipe === "album" ? "Unduh foto" : "Unduh poster"} onClick=${simpan}><${Icon} n="download" s=${25} w=${2} /></button></div>`}
+    ${nSuka && x.tipe !== "pengingat" ? html`<p class="ig-likes tm-likes">${!nama ? html`Disukai <b>${nSuka} orang</b>` : nSuka > 1 ? html`Disukai <b>${nama}</b> dan <b>${nSuka - 1} lainnya</b>` : html`Disukai <b>${nama}</b>`}</p>` : null}
     <div class=${"ig-cap" + (buka ? " buka" : "")}><b>muawanah.official</b> ${x.judul}. ${buka || String(x.isi || "").length < 80 ? html`<span class="ig-isi">${x.isi}</span>${fakta.length ? html`<span class="ig-fakta">${fakta.map(([a, v]) => html`<span>${a}: <b>${v}</b></span>`)}</span>` : null}${x.catatan ? html`<span class="ig-isi">Catatan penguji: ${x.catatan}</span>` : null}`
       : html`<span class="ig-isi">${String(x.isi || "").slice(0, 70).replace(/\s+\S*$/, "")}… </span><button type="button" class="ig-more" onClick=${() => setBuka(true)}>selengkapnya</button>`}</div>
     ${x.tipe === "pengingat" ? null : html`<button type="button" class="ig-komen" onClick=${() => onKomen(x)}>${nk ? `Lihat semua ${nk} komentar` : "Belum ada komentar"}</button>`}
@@ -174,10 +193,10 @@ export function KabarTamuTab() {
 
 // satu kabar: dibuka dari Beranda tamu atau dari tautan yang dibagikan
 export function KabarTamuSatu({ id }) {
-  useApp(); const lb = useLembar(), [sendiri, setSendiri] = useState(null), x = kabarTamu(12).find(k => k.id === id) || (sendiri && sendiri.id ? lengkapi(sendiri) : null);
+  useApp(); const lb = useLembar(), [sendiri, setSendiri] = useState(null), semua = kabarTamu(12), lain = semua.filter(k => k.id !== id && k.tipe !== "pengingat").slice(0, 5), x = semua.find(k => k.id === id) || (sendiri && sendiri.id ? lengkapi(sendiri) : null);
   useEffect(() => { if (x || !S.cloud || !siapTamu()) return; let hidup = true; bacaDoc("publik", id).then(d => { if (hidup) setSendiri(d ? { ...d, id } : { kosong: 1 }); }).catch(() => { if (hidup) setSendiri({ kosong: 1 }); }); return () => { hidup = false; }; }, [id, siapTamu(), !!x]);
   return html`<div class="ig tm-kabar tm-satu"><${SubHeader} title="Kabar Pondok" />
-    ${x ? html`<div class="ig-feed"><${PostTamu} x=${x} ...${lb} /></div>` : !siapTamu() || (S.cloud && !sendiri) ? html`<div class="ig-feed"><${Kerangka} n=${1} jenis="post" /></div>`
+    ${x ? html`<div class="ig-feed"><${PostTamu} x=${x} ...${lb} />${lain.length ? html`<h2 class="tm-lain">Kabar lainnya</h2>${lain.map(k => html`<${PostTamu} key=${k.id} x=${k} ...${lb} />`)}` : null}</div>` : !siapTamu() || (S.cloud && !sendiri) ? html`<div class="ig-feed"><${Kerangka} n=${1} jenis="post" /></div>`
       : html`<div class="kb-kosong-sec"><${Icon} n="kabar" s=${22} /><span><b>Kabar ini belum bisa ditampilkan</b><small>Mungkin sudah dihapus, atau internet sedang terputus.</small></span></div>`}
     <div class="wrap"><button type="button" class="btn ghost full" onClick=${() => nav.setTab("kabarTab")}>Lihat semua kabar</button></div>${lb.lembar}</div>`;
 }
@@ -225,8 +244,8 @@ export function TamuBeranda() {
   useApp();
   return html`<div class="tm"><${KepalaTamu} />
     <div class="wrap tm-isi">
-      <${LanjutQuran} />
       <section class="tm-menu"><${Judul} t="Menu" /><div class="tm-ubin">${MENU().flatMap(x => x[1]).map(([ic, t, ke, p]) => html`<${Tile} icon=${ic} label=${t} color=${warnaMenu(ic)} onClick=${() => nav.go(ke, p || {})} />`)}</div></section>
+      <${LanjutQuran} />
       <${KartuPasang} />
       <div class="tm-dua"><${KartuHariIni} /><${SeringDitanya} /></div>
       <${Tunda} tinggi=${300}><${RakKabar} /></${Tunda}>
