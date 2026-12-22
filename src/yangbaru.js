@@ -9,6 +9,12 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v9.4", tgl: "23 Des 2026", penting: true,
+    staf: ["Halaman utama Kuis Islami baru: tombol besar Lanjut main dan tiga tab, yaitu Kebun, Permainan, dan Tugas.",
+      "Ada musik gambus dan rebana, serta suara orang yang memberi semangat bila HP punya suara bahasa Indonesia. Ketuk pengeras suara di kanan atas untuk mematikan semuanya atau satu per satu.",
+      "Permainan baru Sambung Surah: pilih surah mana pun dari 114 surah, lalu lengkapi kata berikutnya."],
+    wali: ["Halaman utama Kuis Islami baru, dengan musik dan suara penyemangat. Semua suara bisa dimatikan lewat tombol di kanan atas.",
+      "Permainan baru Sambung Surah: pilih surah yang sedang dihafal ananda, lalu lengkapi kata berikutnya."] },
   { v: "v9.3", tgl: "22 Des 2026", penting: false, staf: ["Fathul Qarib dimuat utuh: bagian yang tadinya ditandai titik-titik kini lengkap dengan artinya."], wali: [] },
   { v: "v9.2", tgl: "22 Des 2026", penting: true,
     staf: ["Kuis Islami kini bersuara: bunyi saat menjawab, suasana kebun, dan bacaan qari setelah soal ayat. Tombol pengeras suara di kanan atas untuk mematikannya, rinciannya di Atur suara.",

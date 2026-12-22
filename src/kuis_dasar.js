@@ -1,10 +1,10 @@
 // v8.99/v9.2 Kuis Islami: simpanan kemajuan (di HP) dan bagian tampilan yang dipakai level kuis (kuis_level.js) dan permainan (kuis_game.js).
-// mq:kuis-main[:<akun>] {poin, b: {tema: {level: bintang}}, hari: {t, n}, lihat: {kunci: kali}, akhir: tema, misi: {t, l, g, r, ok}, g: {permainan: {tk, b, n}}}. Tamu memakai kunci tanpa akun.
+// mq:kuis-main[:<akun>] {poin, b: {tema: {level: bintang}}, hari: {t, n}, lihat: {kunci: kali}, akhir: tema, misi: {t, l, g, r, ok}, g: {permainan: {tk, b, n}}, sm: Sambung Surah}. Tamu memakai kunci tanpa akun.
 import { useState, useEffect } from "preact/hooks";
 import { html, nav, Icon } from "./ui.js";
 import * as L from "./logic.js";
 import { pelaku } from "./kabar.js";
-import { bunyi, TombolSuara, useSuasana } from "./kuis_suara.js";
+import { bunyi, bicara, TombolSuara, useSuasana } from "./kuis_suara.js";
 import { Daun, Lebah, Kelopak } from "./kebun.js";
 
 let _d = null, _k = "";
@@ -12,8 +12,11 @@ const kunci = () => "mq:kuis-main" + (pelaku() ? ":" + pelaku() : "");
 export const data = () => { const k = kunci(); if (!_d || _k !== k) { _k = k; _d = null; try { _d = JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { } _d = { poin: 0, b: {}, hari: { t: "", n: 0 }, lihat: {}, akhir: "", g: {}, ...(_d || {}) }; } return _d; };
 export const simpan = () => { try { localStorage.setItem(_k, JSON.stringify(_d)); } catch (e) { } };
 export const beruntunHari = () => { const h = data().hari, k = L.today(); return h.t === k || h.t === L.addDays(k, -1) ? h.n : 0; };
+/** 7 hari terakhir sampai hari ini; hari main dihitung dari hari beruntun */
+export const pekanMain = () => { const h = data().hari, k = L.today(), awal = h.t ? L.addDays(h.t, 1 - h.n) : ""; return [6, 5, 4, 3, 2, 1, 0].map(i => { const t = L.addDays(k, -i); return { t, kini: !i, main: !!h.t && t <= h.t && t >= awal, n: i ? ["Ahad", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"][L.hariDari(t)] : "Hari ini" }; }); };
 const PANGKAT = [[0, "Pemula"], [150, "Rajin"], [400, "Terampil"], [900, "Mahir"], [1800, "Cemerlang"]];
-export const pangkat = p => { const i = PANGKAT.reduce((a, x, j) => (p >= x[0] ? j : a), 0), n = PANGKAT[i + 1]; return { nama: PANGKAT[i][1], ke: n && n[1], sisa: n ? n[0] - p : 0, isi: n ? (p - PANGKAT[i][0]) / (n[0] - PANGKAT[i][0]) : 1 }; };
+export const langkah = PANGKAT;
+export const pangkat = p => { const i = PANGKAT.reduce((a, x, j) => (p >= x[0] ? j : a), 0), n = PANGKAT[i + 1]; return { no: i + 1, nama: PANGKAT[i][1], ke: n && n[1], sisa: n ? n[0] - p : 0, isi: n ? (p - PANGKAT[i][0]) / (n[0] - PANGKAT[i][0]) : 1 }; };
 /** menambah poin + hari main; mengembalikan nama tingkat baru bila naik */
 export function catatMain(poin) {
   const d = data(), k = L.today(), dulu = pangkat(d.poin).nama; d.poin += poin;
@@ -42,12 +45,14 @@ export function Angka({ n, awal = "", jeda = 500 }) {
 }
 const PUJI = ["Benar", "Tepat sekali", "Alhamdulillah, benar", "Bagus, benar", "Betul"];
 export const puji = (i, run) => (run >= 3 ? `MasyaAllah, ${run} benar beruntun` : PUJI[i % PUJI.length]);
+/** ucapan suara orang di akhir level/permainan */
+export const bilang = (b, x) => (b === 3 ? `Masya Allah, luar biasa. ${x} selesai.` : b === 2 ? `Alhamdulillah, bagus. ${x} selesai.` : b ? `Alhamdulillah, ${x} selesai. Ayo tambah lagi bintangnya.` : "Tidak apa-apa. Ayo coba sekali lagi, insya Allah bisa.");
 /** pil jawaban beruntun: sarang madu yang terisi */
 export const Beruntun = ({ n }) => html`<span class="kl-run" key=${n} aria-label=${n + " benar beruntun"}><svg width="16" height="17" viewBox="0 0 20 22" aria-hidden="true"><path d="M10 1l8.700 5v10L10 21l-8.700-5V6z" fill="#8A5A05" /><path d="M10 5l5.200 3v6L10 17l-5.200-3V8z" fill="#FFE08A" /></svg>${n} beruntun</span>`;
 /** suara + kelopak saat hasil pertama kali tampil */
 export function Rayakan({ h, tingkat }) {
   const [baru] = useState(() => !h.dirayakan);
-  useEffect(() => { if (!baru) return; h.dirayakan = true; for (let i = 0; i < h.b; i++) bunyi("bintang", i, 0.24 + i * 0.22); bunyi(h.b ? "lulus" : "kurang", h.b, h.b ? 1.05 : 0.25); if (tingkat) bunyi("tingkat", 0, 2.7); }, []);
+  useEffect(() => { if (!baru) return; h.dirayakan = true; for (let i = 0; i < h.b; i++) bunyi("bintang", i, 0.24 + i * 0.22); bunyi(h.b ? "lulus" : "kurang", h.b, h.b ? 1.05 : 0.25); if (tingkat) bunyi("tingkat", 0, 2.7); const w = setTimeout(() => bicara((h.ucap || "") + (tingkat ? ` Naik tingkat, ${tingkat}.` : "")), h.b ? 1700 : 700); return () => clearTimeout(w); }, []);
   return h.b === 3 && baru ? html`<${Kelopak} />` : null;
 }
 // pilihan jawaban (level kuis dan kuis bersama)
