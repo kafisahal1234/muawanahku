@@ -13,6 +13,7 @@ import { KontakWali } from "./s_wa.js";
 import { LencanaAnanda } from "./lencana.js";
 import { KartuPantau } from "./pantau_hafalan.js";
 import { SimakRumah } from "./simak.js";
+import { KartuCatatan } from "./catatan_santri.js";
 
 export function HafalanCard({ s }) {
   const h = L.hafalan(s), cj = L.capaianJuz(s);
@@ -67,7 +68,7 @@ export function SantriDetail({ sid, tab: t0 }) {
   return html`<${SubHeader} title=${s.nama} sub=${`Kelas ${s.kelas} · ${L.asramaAman(s.asrama).nama} · ${L.namaHalaqah(s)}`}>
     <${Seg} small items=${[["hafalan", "Hafalan"], ["hadir", "Kehadiran"], ...(canNilai ? [["nilai", "Nilai"]] : []), ["catatan", "Catatan"]]} value=${tab} onChange=${setTab} /></${SubHeader}>
     <div class="wrap">${nav.user && nav.user.kind === "staff" ? html`<${KontakWali} s=${s} />` : null}${tab === "hafalan" ? html`<${TahsinCard} s=${s} aksi=${L.tahsinStatus(s) && me() && L.halaqahSantri(s) && L.halaqahSantri(s).guru === me().id ? html`<${Btn} kind="ghost" icon="book" onClick=${() => nav.go("tahsin", { sid: s.id })}>Catat bacaan tahsin</${Btn}>` : null} /><${HafalanCard} s=${s} />${m ? html`<${KartuPantau} s=${s} />` : null}<${SimakRumah} s=${s} /><${LencanaAnanda} s=${s} />${m ? html`<${KartuAI} judul="Ringkasan AI" tombol="Ringkas kondisi santri" buat=${() => ringkasStaf(s)} />` : null}<${Section} t="Riwayat setoran" /><${Card}><${RiwayatSetoran} sid=${s.id} koreksi=${!!me()} /></${Card}>`
-      : tab === "hadir" ? html`<${KehadiranCard} s=${s} />` : tab === "nilai" ? html`<${NilaiCard} s=${s} />` : html`<${CatatanCard} s=${s} />`}</div>`;
+      : tab === "hadir" ? html`<${KehadiranCard} s=${s} />` : tab === "nilai" ? html`<${NilaiCard} s=${s} />` : html`<${KartuCatatan} s=${s} /><${CatatanCard} s=${s} />`}</div>`;
 }
 
 function NilaiCard({ s }) {

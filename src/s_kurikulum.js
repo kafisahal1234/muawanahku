@@ -4,6 +4,7 @@ import { S, all, get, put, toast, uid } from "./store.js";
 import { DATA } from "./data.js";
 import * as L from "./logic.js";
 import { me, MenuEvaluasi } from "./common.js";
+import { bolehAturPengganti, LembarPengganti } from "./pengganti.js";
 import { Panel } from "./s_rekapmodul.js";
 import { usePeriode } from "./s_rekap.js";
 import { Evaluasi, SekatRinci } from "./s_laporan.js";
@@ -131,6 +132,9 @@ export function RekapNilai() {
 
 export function RekapIzinGuru() {
   useApp();
-  const l = all("izinGuru").sort((a, b) => b.ts - a.ts);
-  return html`<${SubHeader} title="Izin Guru" sub="Tercatat tanpa persetujuan" /><div class="wrap"><${Card}>${l.length ? html`<div class="list">${l.map(i => html`<${Row} name=${L.staffAman(i.guru).nama} sub=${`${i.jenis} · ${L.fmtTgl(i.tanggal)} · ${i.alasan || "—"}`} />`)}</div>` : html`<${Empty} t="Belum ada izin guru." />`}</${Card}></div>`;
+  const l = all("izinGuru").sort((a, b) => b.tanggal.localeCompare(a.tanggal) || b.ts - a.ts), [sel, setSel] = useState(null), kini = L.today();
+  const ket = i => i.pengganti ? "Digantikan " + L.staffAman(i.pengganti).nama : i.tanggal >= kini ? "Belum ada pengganti" : "";
+  return html`<${SubHeader} title="Izin Guru" sub="Ketuk izin untuk menetapkan pengganti" /><div class="wrap cs"><${Card}>${l.length ? html`<div class="list">${l.map(i => { const atur = i.tanggal >= kini && bolehAturPengganti(i);
+      return html`<button type="button" key=${i.id} class="row cs-br" disabled=${!atur} onClick=${() => setSel(i)}><span class="row-t"><b>${L.staffAman(i.guru).nama}</b><small>${i.jenis} · ${L.fmtTgl(i.tanggal)}${i.alasan ? " · " + i.alasan : ""}</small>${ket(i) ? html`<small class=${i.pengganti ? "" : "cs-perlu"}>${ket(i)}</small>` : null}</span>${atur ? html`<${Icon} n="right" s=${18} />` : null}</button>`; })}</div>` : html`<${Empty} t="Belum ada izin guru." icon="briefcase" />`}</${Card}></div>
+    ${sel ? html`<${LembarPengganti} i=${sel} onClose=${() => setSel(null)} />` : null}`;
 }
