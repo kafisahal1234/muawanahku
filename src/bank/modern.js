@@ -1,4 +1,4 @@
-// Bank tanya jawab: masalah masa kini. Kitab klasik tidak menyebutnya langsung, jadi dasarnya kaidah di kitab + keputusan lembaga resmi (v9.7).
+// Bank tanya jawab: masalah masa kini. Kitab klasik tidak menyebutnya langsung, jadi dasarnya kaidah di kitab + keputusan lembaga resmi (v9.8).
 const U = "muamalah", Z = "zakat", M = "makanan", N = "nikah", H = "hati", S = "sholat";
 export const MODERN = [
   { id: "b-zakat-gaji", bab: Z, sub: "Zakat harta", t: "Apakah gaji bulanan wajib dizakati?", alias: "zakat gaji|zakat profesi|zakat penghasilan|gaji kena zakat|gaji bulanan zakat|zakat pns|zakat honor|zakat freelance|berapa zakat gaji|gaji 5 juta zakat|gaji 10 juta zakat|zakat uang gaji|zakat karyawan",

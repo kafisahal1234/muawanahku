@@ -9,9 +9,14 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
-  { v: "v9.7", tgl: "23 Des 2026", penting: true,
+  { v: "v9.8", tgl: "23 Des 2026", penting: true,
     staf: ["Tanya Kitab lebih paham: pertanyaan singkat, bahasa sehari-hari, dan salah ketik tetap dimengerti. Bila maksudnya bisa beberapa hal, Anda diberi pilihan dan tidak dijawab asal.", "482 tanya jawab siap dibaca (sebelumnya 288), termasuk doa harian dan masalah zaman sekarang.", "Jawaban ditata ulang: inti jawaban dulu, lalu alasan, langkah, contoh, dan dalil di kitab.", "Setiap jawaban bisa disimpan jadi PDF, dikirim ke WhatsApp, atau disalin.", "Jawaban disusun tim dibantu AI dari kitab di aplikasi. Mohon dicek ustadz sebelum dijadikan pegangan."],
     wali: ["Tanya Kitab lebih paham bahasa sehari-hari, juga bila ada yang salah ketik. Bila pertanyaannya kurang jelas, Anda diberi pilihan.", "Jawaban lebih rapi dan rinci, dan bisa disimpan jadi PDF atau dikirim ke WhatsApp keluarga."] },
+  { v: "v9.7", tgl: "23 Des 2026", penting: true,
+    staf: ["Nilai mapel, ujian tahfidz, dan catatan rapor kini dipisah per semester. Mulai 4 Januari isian nilai genap mulai kosong, dan nilai ganjil tetap tersimpan.",
+      "Setelah semester genap dimulai, rapor semester ganjil masih bisa dibuka dan dicetak lewat pilihan Genap / Ganjil.",
+      "Admin punya menu Kenaikan Kelas di Data Master: semua santri naik kelas, pindah asrama, atau lulus sekaligus, dan bisa dibatalkan 30 hari."],
+    wali: [] },
   { v: "v9.6", tgl: "23 Des 2026", penting: false,
     staf: ["Maktabah: Ihya' Ulumiddin bertambah 68 halaman, yaitu Kitab Ilmu bab 2 (ilmu yang wajib bagi tiap orang dan teladan para imam mazhab), bab 3 (makna asli fiqih, tauhid, dan hikmah, serta urutan belajar), dan bab 4 (syarat dan bahaya debat)."],
     wali: ["Kitab Ihya' Ulumiddin bertambah: ilmu yang wajib dipelajari, cara memilih ilmu yang bermanfaat, dan bahaya berdebat."] },

@@ -31,7 +31,7 @@ import { tanyakan, lanjutTanya, riwayatTanya, bukaRiwayatTanya } from "./s_tanya
 import { PilihSoal, BarisSoal, KotakTanya, Soal, Jawab, soalBab } from "./tanya_bagian.js"; // v8.61
 import { cariTanya, cocokDekat, terkaitBank } from "./tanya_kitab.js";
 import { dasarMasalah } from "./bank_tanya.js";
-import { teksSoal } from "./susun_jawab.js"; // v9.7 susunan jawaban, salin, WhatsApp, PDF
+import { teksSoal } from "./susun_jawab.js"; // v9.8 susunan jawaban, salin, WhatsApp, PDF
 import { SusunJawab, TombolJawab, LembarPdf } from "./jawab_tampil.js";
 import { muatDzikir } from "./dzikir.js";
 import { layarLebar } from "./common.js";
@@ -310,7 +310,7 @@ export function FiqihBab({ id, sub: subAwal }) {
 // ---------- satu masalah ----------
 const cocok = (re, l) => { if (!re) return []; let r; try { r = new RegExp(re, "i"); } catch (e) { return []; } return l.filter(x => r.test(x.j)); };
 function bukaLuar(u) { try { window.open(u, "_blank", "noopener"); } catch (e) { location.href = u; } }
-// v9.7 bahan tombol Salin, WhatsApp, dan PDF: jawaban lengkap + dalil dari kitabnya
+// v9.8 bahan tombol Salin, WhatsApp, dan PDF: jawaban lengkap + dalil dari kitabnya
 const dataJawab = (m, dasar, b) => ({ tanya: m.t, t: teksSoal(m, { lengkap: 1 }), topik: b ? b.judul : "", sumber: m.bank ? dasar.map(d => ({ sb: (kitabById(d.k) || {}).judul, jd: d.judul, ar: d.ar, tr: d.tr, sumber: d.sumber || "" }))
   : [...(m.kutip && m.kutip.ref ? [{ sb: labelKitab(m.kutip.ref[0]), jd: m.kutip.ref[3] || "hal. " + m.kutip.ref[1], ar: m.kutip.ar, tr: m.kutip.arti }] : []), ...(m.rujukSyafii || []).filter(r => !m.kutip || !m.kutip.ref || r[0] !== m.kutip.ref[0] || r[1] !== m.kutip.ref[1]).map(r => ({ sb: labelKitab(r[0]), jd: r[3] || "hal. " + r[1] }))] });
 // teks kitab yang menjadi dasar jawaban, diambil langsung dari kitabnya
