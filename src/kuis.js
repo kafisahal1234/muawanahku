@@ -15,6 +15,9 @@ import { pasangHuruf } from "./quran.js";
 import { pelaku, infoPelaku } from "./kabar.js";
 import { useHarian, rng, acak, hashStr, namaSurah } from "./hariini.js";
 import { Ikon } from "./ikon.js";
+import { Kepala, Pilihan, Beruntun, Rayakan, Bintang3, catatMisi, getar, puji } from "./kuis_dasar.js";
+import { Tetes, Lebah } from "./kebun.js";
+import { bunyi, bacaNanti, izinAyat, hentiAyat, TombolAyat } from "./kuis_suara.js";
 
 const MUSHAF = "Mushaf Al-Qur'an Standar Indonesia (Kemenag RI)";
 export const JUMLAH = 5;
@@ -157,33 +160,36 @@ function Papan({ pk }) {
     ${iSaya >= 10 ? html`<li class="kz-pp-sela" aria-hidden="true">…</li><${Baris} x=${l[iSaya]} />` : null}</ol>
     <p class="kz-pp-ket">${l.length} peserta · urut menurut skor, lalu waktu tercepat</p>`;
 }
+const lanjutan = q => q.jenis === "Lanjutan ayat" && q.buka; // soal sambung ayat: lanjutannya dibacakan qari
 export function Kuis() {
   useApp(); pasangHuruf(); pakaiPapan();
   const pk = putaranIni(), pkn = pekanIni(), ip = infoPutaran(pk), { H, err } = useHarian(), [h, setH] = useState(() => hasilSaya(pk));
-  const [fase, setFase] = useState("awal"), [i, setI] = useState(0), [jawab, setJawab] = useState([]), [mulai, setMulai] = useState(0), [tabP, setTabP] = useState("ini");
+  const [fase, setFase] = useState("awal"), [i, setI] = useState(0), [jawab, setJawab] = useState([]), [mulai, setMulai] = useState(0), [tabP, setTabP] = useState("ini"), [raya, setRaya] = useState(null);
   const soal = H ? soalPekan(H, pk) : null, sudah = h || hasilSaya(pk);
   useEffect(() => { if (fase === "main") window.scrollTo(0, 0); }, [i, fase]);
-  const pilihJawab = j => { const n = [...jawab]; n[i] = j; setJawab(n); };
+  const pilihJawab = j => { if (jawab[i] != null) return; const n = [...jawab], q = soal[i], ok = j === q.benar; n[i] = j; setJawab(n); getar(ok ? 12 : 20); izinAyat();
+    let run = 0; for (let k = i; k >= 0 && n[k] === soal[k].benar; k--) run++; bunyi(ok ? "benar" : "salah", run); if (ok) catatMisi("r", run); if (lanjutan(q)) bacaNanti(q.buka[1].s, q.buka[1].a + 1, 850); };
   const lanjut = () => {
+    hentiAyat(); bunyi("ketuk");
     if (i < soal.length - 1) { setI(i + 1); return; }
     const skor = soal.reduce((a, q, k) => a + (jawab[k] === q.benar ? 1 : 0), 0), hasil = { skor, ms: Math.min(3600000, Date.now() - mulai), ts: Date.now(), j: jawab };
-    simpanHasil(pk, hasil); setH(hasil); setFase("hasil"); window.scrollTo(0, 0);
+    simpanHasil(pk, hasil); setH(hasil); setRaya({ b: skor >= 5 ? 3 : skor >= 4 ? 2 : skor >= 3 ? 1 : 0 }); setFase("hasil"); window.scrollTo(0, 0);
   };
   const kepala = html`<${SubHeader} title="Kuis Islami" sub=${ip.label} />`;
   if (!soal) return html`${kepala}<div class="wrap"><div class="card">${err ? html`<p class="kz-kosong">${err}</p>` : html`<${Kerangka} n=${4} />`}</div></div>`;
   if (fase === "main") {
-    const q = soal[i], pl = jawab[i];
-    return html`${kepala}<div class="wrap kz">
-      <div class="kz-maju" aria-label=${`Soal ${i + 1} dari ${soal.length}`}>${soal.map((_, k) => html`<span class=${k < i || (k === i && pl != null) ? "isi" : k === i ? "kini" : ""}></span>`)}</div>
-      <p class="kz-no">Soal ${i + 1} dari ${soal.length}</p>
-      <div class="card kz-card"><${Soal} q=${q} no=${i + 1} pilih=${pl} onPilih=${pilihJawab} />${pl != null ? html`<${Bahas} q=${q} pilih=${pl} />` : null}</div>
-      ${pl != null ? html`<div class="kz-bawah"><${Btn} onClick=${lanjut}>${i < soal.length - 1 ? "Soal berikutnya" : "Lihat hasil"}</${Btn}></div>` : null}</div>`;
+    const q = soal[i], pl = jawab[i], jw = pl != null ? { i: pl, ok: pl === q.benar } : null; let run = 0; for (let k = jawab.length - 1; k >= 0 && jawab[k] === soal[k].benar; k--) run++;
+    return html`<div class="kl kl-m kz-main" style="--kw:#0E6B5D;--km:#DDF0EB"><${Kepala} judul="Kuis bersama" kanan=${run >= 2 ? html`<${Beruntun} n=${run} />` : null} />
+      <div class="kbn-main"><div><p class="kl-no">Soal ${i + 1} dari ${soal.length}</p><div class="kbn-air" role="img" aria-label=${`Soal ${i + 1} dari ${soal.length}`}>${soal.map((x, k) => html`<span key=${k} class=${jawab[k] != null ? (jawab[k] === x.benar ? "ok" : "no") : k === i ? "kini" : ""}><${Tetes} s=${17} /></span>`)}</div></div><${Lebah} key=${jawab.length} mood=${jw ? (jw.ok ? "ok" : "no") : ""} kelas="diam" s=${40} /></div>
+      <div class="wrap kl-isi"><div class="kl-soal" key=${i}><h2>${q.t}</h2>${q.ar ? html`<p class="kl-ar" dir="rtl">${q.ar}</p>` : null}${q.lt ? html`<p class="kl-lt">${q.lt}</p>` : null}<${Pilihan} q=${q} jw=${jw} onJawab=${j => pilihJawab(j.i)} /></div></div>
+      ${jw ? html`<div class=${"kl-kaki" + (jw.ok ? " ok" : "")} role="status"><div><p class="kl-kaki-j"><b>${jw.ok ? puji(i, run) : "Belum tepat"}</b></p>${jw.ok ? null : html`<p>Jawabannya ditandai hijau.</p>`}<small>${q.sumber}</small>${lanjutan(q) ? html`<div class="gm-dua"><${TombolAyat} s=${q.buka[1].s} a=${q.buka[1].a + 1} label="Dengarkan lanjutannya" /></div>` : null}
+        <button type="button" class="kl-lanjut" onClick=${lanjut}>${i < soal.length - 1 ? "Lanjut" : "Lihat hasil"}</button></div></div>` : null}</div>`;
   }
   const papanKartu = html`<${Card} title="Papan juara" cls="kz-pcard"><${Seg} small items=${[["ini", "Pekan ini"], ["lalu", "Pekan lalu"]]} value=${tabP} onChange=${setTabP} />
     <${Papan} pk=${tabP === "ini" ? pkn : pekanLalu()} />
     <p class="kz-pp-ket">Skor tiap putaran dijumlah dalam satu pekan (3 putaran, maks. ${MAKS_PEKAN}).</p></${Card}>`;
-  if (sudah) return html`${kepala}<div class="wrap kz">
-    <div class="card kz-hasil"><span class="kz-skor"><b>${sudah.skor}</b>/${JUMLAH}</span><h2>${pesanSkor(sudah.skor)}</h2>
+  if (sudah) return html`${kepala}<div class="wrap kz">${raya ? html`<${Rayakan} h=${raya} />` : null}
+    <div class="card kz-hasil">${raya ? html`<${Bintang3} b=${raya.b} />` : null}<span class="kz-skor"><b>${sudah.skor}</b>/${JUMLAH}</span><h2>${pesanSkor(sudah.skor)}</h2>
       <p>Selesai dalam ${fmtDurasi(sudah.ms)}. Soal baru hadir hari ${ip.baru}.</p></div>
     ${papanKartu}
     <${Card} title="Pembahasan" cls="kz-pcard">${soal.map((q, k) => html`<div class="kz-rv"><p class="kz-no">Soal ${k + 1}</p><${Soal} q=${q} no=${k + 1} pilih=${sudah.j ? sudah.j[k] : -1} onPilih=${() => { }} /><${Bahas} q=${q} pilih=${sudah.j ? sudah.j[k] : null} /></div>`)}</${Card}>
@@ -192,7 +198,7 @@ export function Kuis() {
     <div class="card kz-awal"><span class="kz-awal-ic"><${Ikon} n="bintang" warna="gold" s=${44} /></span>
       <h2>Kuis ${ip.label.split(",")[0]}</h2>
       <p>${JUMLAH} soal ringan: lanjutan ayat, Asmaul Husna, doa harian, dan mengenal surah. Soal baru setiap 2 hari (Senin, Rabu, Jum'at), satu kali main tiap putaran.</p>
-      <${Btn} onClick=${() => { setFase("main"); setI(0); setJawab([]); setMulai(Date.now()); }}>Mulai kuis</${Btn}>
+      <${Btn} onClick=${() => { izinAyat(); bunyi("pilih"); setFase("main"); setI(0); setJawab([]); setMulai(Date.now()); }}>Mulai kuis</${Btn}>
       ${!pelaku() ? html`<small>Skor tamu hanya tersimpan di HP ini.</small>` : null}</div>
     ${papanKartu}</div>`;
 }
