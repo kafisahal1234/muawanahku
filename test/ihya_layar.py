@@ -1,4 +1,4 @@
-# v8.99 Ihya' Ulumiddin di Maktabah: urutan halaman, daftar isi, terjemah, geser tanda lama → test/out/ihya/
+# v9.0 Ihya' Ulumiddin di Maktabah: urutan halaman, daftar isi, terjemah, geser tanda lama → test/out/ihya/
 # Pakai: PYTHONPATH=test/pwseed python3 test/ihya_layar.py [indeks halaman ...]
 import asyncio, sys, subprocess, time, json
 from pathlib import Path
