@@ -27,6 +27,7 @@ export const HARI_SIMPAN = 913;
 
 // ---------------- daftar kabar (dihitung dari data, disimpan sementara per versi data) ----------------
 let _cache = { v: -1, t: "", l: [] };
+const kembar = new Map(); // id posting kembar → id posting yang tampil (tautan/notifikasi lama tetap sampai)
 // v5.74: Al-Kahfi tampil Kamis 18.00 – Jum'at 23.59; dzikir pagi 10 menit sebelum Shubuh – 09.00, petang 10 menit sebelum Ashar – Maghrib
 function waktuPengingat() {
   const T = L.today(), jm = jadwalMenit(T, LOKASI_PONDOK), w = L.wib(), mnt = w.j * 60 + w.mn, hr = L.hariDari(T);
@@ -51,6 +52,10 @@ export function kabarItems() {
       judul: `Alhamdulillah! ${s.nama} menyelesaikan hafalan Juz ${r.juz}`,
       isi: `${s.nama} telah menuntaskan seluruh hafalan Juz ${r.juz}. Semoga Allah memudahkan untuk menjaga hafalannya dan melanjutkan ke Tasmi'.`, juz: r.juz });
   });
+  // v8.96 satu santri satu juz = satu posting "selesai juz": ujung juz yang tercatat dua kali hanya tampil yang pertama (data setoran tidak diubah)
+  const juzSatu = new Map(); kembar.clear();
+  items.sort((a, b) => a.waktu - b.waktu);
+  for (let i = 0; i < items.length; i++) { const x = items[i]; if (x.tipe !== "khatam") continue; const k = x.sid + "|" + x.juz; if (juzSatu.has(k)) { kembar.set(x.id, juzSatu.get(k)); items.splice(i--, 1); } else juzSatu.set(k, x.id); }
   // v6.2 (keputusan pengguna): posting milad TIDAK hilang setelah harinya — setiap milad sejak Kabar dimulai tetap tampil (masa simpan 2,5 tahun)
   // selama masih santri/ustadz aktif (santri lulus/dihapus → postingnya ikut tidak tampil). id tetap per tanggal milad agar Barakallah & komentar tidak hilang.
   const mulaiYmd = ymdWib(MULAI), batasYmd = L.addDays(T, -HARI_SIMPAN);
@@ -127,7 +132,15 @@ export async function kirimKomen(id, teks, balas) {
 export const Poster = ({ x }) => (x.tipe === "album" ? html`<span class="al-sampul"><img src=${x.fotos[0]} alt=${x.judul} loading="lazy" />${x.fotos.length > 1 ? html`<i class="al-ikon" aria-label="Album"><${Icon} n="layers" s=${16} w=${2.4} /></i>` : null}</span>` : x.poster ? html`<img class="kp-poster poster-img" src=${x.poster} alt=${"Poster " + x.judul} loading="lazy" />` : html`<${PosterSvg} x=${x} />`);
 
 // ---------------- bagikan ----------------
-const tautanKabar = id => location.origin + location.pathname + "#buka=" + encodeURIComponent(JSON.stringify({ s: "kabar", p: { id } }));
+// v8.91 tautan pendek: siapa pun yang membukanya langsung sampai di posting itu (tanpa akun juga bisa)
+// v8.94 posting yang sudah punya halaman sendiri (kabar-daftar.json, dibuat tools/kabar/halaman.py saat rilis) memakai alamat /kabar-<id>
+// → di WhatsApp dll. yang muncul poster & judul posting itu. Yang belum punya tetap memakai tautan lama (logo aplikasi).
+const HAL = { l: {}, t: 0 };
+export function siapkanTautan() {
+  if (HAL.t > Date.now() - 180000 || !/^https?:$/.test(location.protocol)) return; HAL.t = Date.now();
+  fetch("kabar-daftar.json?cek=" + Date.now(), { cache: "no-store" }).then(r => (r.ok ? r.json() : null)).then(d => { if (d) HAL.l = d; else HAL.t = 0; }).catch(() => { HAL.t = 0; });
+}
+const tautanKabar = id => { const p = location.origin + location.pathname.replace(/[^/]*$/, ""); return HAL.l[id] ? p + "kabar-" + id : p + "#kabar=" + encodeURIComponent(id); };
 const teksBagi = x => `${x.judul}\n\n${x.isi}\n\n— Kabar Pondok · Kampung Qur'an Al Muawanah\n${tautanKabar(x.id)}`;
 const namaFile = x => ("poster-" + x.judul.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 50) || "kabar-pondok") + ".jpg";
 // v5.45 jumlah Bagikan & Simpan: satu catatan per akun per kabar per jenis (mk_kabarAksi, id <kabar>__<pelaku>__<jenis>)
@@ -137,6 +150,7 @@ function hapusAksi(id, jenis) { const k = id + "__" + pelaku() + "__" + jenis; i
 const angkaPendek = v => (v >= 1000 ? (v / 1000).toLocaleString("id-ID", { maximumFractionDigits: 1 }) + " rb" : String(v));
 export function BagikanSheet({ x, onClose }) {
   const [sibuk, setSibuk] = useState("");
+  useEffect(siapkanTautan, []);
   if (!x) return null;
   const berkas = async () => new File([x.tipe === "album" ? await (await fetch(x.fotos[0])).blob() : await posterJPG(x.id)], namaFile(x), { type: "image/jpeg" });
   const kirimPoster = async () => {
@@ -150,16 +164,25 @@ export function BagikanSheet({ x, onClose }) {
   const simpan = async () => { setSibuk("simpan"); try { unduh(await berkas()); catatAksi(x.id, "bagi"); toast("Poster disimpan ke HP (foto JPG)"); onClose(); } catch (e) { toast(e.message || "Poster gagal dibuat.", "err"); } setSibuk(""); };
   const wa = () => { catatAksi(x.id, "bagi"); window.open("https://wa.me/?text=" + encodeURIComponent(teksBagi(x)), "_blank", "noopener"); onClose(); };
   const salin = async () => { try { await navigator.clipboard.writeText(teksBagi(x)); catatAksi(x.id, "bagi"); toast("Teks kabar disalin"); } catch (e) { toast("Tidak bisa menyalin di HP ini.", "err"); } onClose(); };
+  const kirimTautan = async () => { const url = tautanKabar(x.id); try { if (navigator.share) { await navigator.share({ title: x.judul, text: x.judul, url }); onClose(); return; } } catch (e) { if (e && e.name === "AbortError") return; } salinTautan(); };
+  const salinTautan = async () => { try { await navigator.clipboard.writeText(tautanKabar(x.id)); toast("Tautan disalin"); } catch (e) { toast("Tidak bisa menyalin di HP ini.", "err"); } onClose(); };
   const B = (fn, warna, ic, t, k) => html`<button type="button" disabled=${!!sibuk} onClick=${fn}><span style=${"background:" + warna}><${Icon} n=${ic} s=${24} /></span>${sibuk === k ? "Menyiapkan…" : t}</button>`;
   return html`<${Sheet} open=${true} title="Bagikan kabar" onClose=${onClose}>
-    <div class="kb-share">
+    ${!pelaku() ? html`<div class="kb-share">
+      ${B(kirimTautan, "#0E6B5D", "share", "Kirim tautan", "tautan")}
+      ${B(wa, "#1FA855", "chat", "WhatsApp", "wa")}
+      ${B(salinTautan, "#5E7266", "copy", "Salin tautan", "salin")}
+      ${B(kirimPoster, "#2E6DA4", "image", "Kirim poster", "kirim")}
+      ${B(simpan, "#B58322", "download", "Unduh poster", "simpan")}
+    </div>` : html`<div class="kb-share">
       ${B(kirimPoster, "#0B5D3B", "share", "Kirim poster", "kirim")}
       ${B(simpan, "#B58322", "download", "Simpan poster", "simpan")}
       ${B(wa, "#25D366", "chat", "Teks ke WA", "wa")}
       ${B(salin, "#5E7266", "copy", "Salin teks", "salin")}
-    </div>
-    <p class="small" style="margin:6px 4px 0">"Kirim poster" membuka WhatsApp, Instagram, atau aplikasi lain di HP dengan gambar poster. Tautan di teks hanya terbuka untuk akun MuawanahQu.</p></${Sheet}>`;
+    </div>`}
+    <p class="small" style="margin:6px 4px 0">${!pelaku() ? "Siapa pun yang membuka tautannya langsung sampai di kabar ini, tanpa perlu akun." : "\"Kirim poster\" membuka WhatsApp, Instagram, atau aplikasi lain di HP dengan gambar poster. Tautan di teks bisa dibuka siapa saja, juga tanpa akun."}</p></${Sheet}>`;
 }
+export async function unduhPoster(x) { unduh(new File([x.tipe === "album" ? await (await fetch(x.fotos[0])).blob() : await posterJPG(x.id)], namaFile(x), { type: "image/jpeg" })); }
 function unduh(f) { const u = URL.createObjectURL(f), a = document.createElement("a"); a.href = u; a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); }
 
 // ---------------- baris aksi (Barakallah · Komentar · Bagikan) ----------------
@@ -222,9 +245,9 @@ export function KabarSemua() {
 
 // ---------------- baca satu kabar ----------------
 const EMOJI = ["🤲", "💚", "🌟", "👏", "📖", "🎉"];
-export function KabarBaca({ id, komen }) {
+export function KabarBaca({ id: idAsal, komen }) {
   useApp();
-  const x = kabarItems().find(k => k.id === id);
+  const semua = kabarItems(), id = kembar.get(idAsal) || idAsal, x = semua.find(k => k.id === id);
   const [teks, setTeks] = useState(""), [kirim, setKirim] = useState(false), [bagi, setBagi] = useState(false), [suka, setSuka] = useState(false), [hapus, setHapus] = useState(null), [hati, setHati] = useState(false), [fokus, setFokus] = useState(false);
   const komRef = useRef(null), inRef = useRef(null), ketuk = useRef(0);
   useEffect(() => { if (komen && komRef.current) setTimeout(() => { komRef.current.scrollIntoView({ behavior: "smooth", block: "start" }); inRef.current && inRef.current.focus(); }, 350); }, []);

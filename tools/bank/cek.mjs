@@ -8,6 +8,7 @@ const { KITAB_BANK, dasarBank } = await import(AKAR + "src/bank_tanya.js");
 const { halamanDari } = await import(AKAR + "src/maktabah_isi.js");
 const { KITAB } = await import(AKAR + "src/maktabah_data.js");
 const { BAB_FQ } = await import(AKAR + "src/fiqih_peta.js");
+for (const g of ["hadits", "kitab"]) globalThis["__P_" + g] = { jajar: (await import(`${AKAR}src/jajar_${g}.js`))["JAJAR_" + g.toUpperCase()] };   // titik potong paragraf, sama dengan di aplikasi
 const HAL = {};
 for (const [kode, k] of Object.entries(KITAB_BANK)) {
   const d = k === "arbain" ? JSON.parse(fs.readFileSync(AKAR + "aset_dzikir/dzikir.json")) : (await import(`${AKAR}src/kitab_${k}.js`))[k.toUpperCase()];

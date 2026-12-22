@@ -54,9 +54,20 @@ function halus([ar, tr], maks) {
   }
   return baik;
 }
+// v8.74 titik potong yang sudah dihitung sebelumnya (tools/kitab/jajar.mjs: dicocokkan per kata, bukan menurut panjang saja), ikut paket kitab
+export function sidikTeks(ar, tr) { let h = 0x811c9dc5, g = 0x01000193; for (const s of [ar, "|", tr]) for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); h = Math.imul(h ^ c, 16777619); g = Math.imul(g + c, 0x5bd1e995) ^ (g >>> 13); } return (h >>> 0).toString(36) + ((g >>> 0) & 0xffff).toString(36); }
+const _p = new Map(), petaPaket = () => ["hadits", "kitab"].map(k => (globalThis["__P_" + k] || {}).jajar).filter(Boolean);
+function dariPeta(ar, tr) {
+  if (kata(ar) <= 30) return null;
+  const s = sidikTeks(ar, tr), g = petaPaket().find(p => p[s] != null); if (!g) return null;
+  const A = ar.split(/\s+/).filter(Boolean), T = tr.split(/\s+/).filter(Boolean), out = []; let a = 0, t = 0;
+  for (const x of g[s] ? g[s].split(" ") : []) { const [u, v] = x.split(":").map(y => parseInt(y, 36)); if (a + u >= A.length || t + v >= T.length) return null; out.push({ ar: A.slice(a, a + u).join(" "), tr: T.slice(t, t + v).join(" ") }); a += u; t += v; }
+  out.push({ ar: A.slice(a).join(" "), tr: T.slice(t).join(" ") }); return out;
+}
 // paragraf: gabungkan pasangan kecil berurutan selama Arabnya ≤ maks kata
 export function paragraf(ar, tr, maks = 30) {
   if (!ar || !tr) return [{ ar, tr }];
+  if (maks <= 30) { const m = _p.get(ar); if (m && m.tr === tr) return m.out; const siap = dariPeta(ar, tr); if (siap) { _p.set(ar, { tr, out: siap }); return siap; } }
   const ada = _c.get(ar); if (ada && ada.tr === tr) return ada.out; // kunci = teks utuh (dulu 40 huruf pertama + panjang: dua hadits mirip bisa tertukar)
   const out = [];
   for (const [a, t] of jajar(ar, tr).flatMap(p => halus(p, maks))) {

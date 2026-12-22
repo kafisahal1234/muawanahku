@@ -93,7 +93,7 @@ const tunggu = (anims, dur) => new Promise(res => { let s = false; const ok = ()
 // v8.70 (laporan pengguna: "jangan goyang"): layar yang punya kepala, tab, atau kotak tulis menetap sendiri (Fiqih & Kitab, Tanya,
 // Maktabah, Tajwid) TIDAK digeser. Transform pada .scr membuat elemen position:fixed di dalamnya ikut menempel ke dasar halaman
 // lalu melompat balik. Di sana kepala & tab diam, hanya isinya yang muncul (opacity).
-const DIAM = ":scope > .tja, :scope > .mk, :scope > .lg3", MELAYANG = ".tja-top,.mk-top,.tja-nav,.chat-dock,.mk-fab,.mk-ab,.sheet-bg";
+const DIAM = ":scope > .tja, :scope > .mk, :scope > .lg3, :scope > .kl", MELAYANG = ".kl-h,.kl-kaki,.tja-top,.mk-top,.tja-nav,.chat-dock,.mk-fab,.mk-ab,.sheet-bg";
 function munculDiam(akar) {
   const dur = 170, l = [...akar.children].filter(e => !e.matches(MELAYANG)).map(e => animasi(e, { opacity: 0 }, { opacity: 1 }, dur, "ease-out"));
   let beres = false; const bersih = () => { if (beres) return; beres = true; if (_jalan === bersih) _jalan = null; l.forEach(a => { try { a && a.cancel(); } catch (e) { } }); };

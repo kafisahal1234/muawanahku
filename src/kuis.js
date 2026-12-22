@@ -32,20 +32,21 @@ export const infoPutaran = (pt = putaranIni()) => { const g = (L.hariDari(pt) + 
 export const MAKS_PEKAN = 15;
 
 // ---------- penyusun soal ----------
-const ambil = (r, l) => l[Math.floor(r() * l.length)];
+export const ambil = (r, l) => l[Math.floor(r() * l.length)];
 // kata dasar kasar (buang awalan/akhiran) agar arti yang mirip ("Berkuasa"–"Kuasa", "Pengampun"–"Ampun") tidak jadi pengecoh
 const AWAL = ["meng", "mem", "men", "me", "peng", "pem", "pen", "pe", "ber", "ter", "ke", "di", "se"], AKHIR = ["kan", "nya", "an", "i"];
 const dasar = w => { for (const p of AWAL) if (w.startsWith(p) && w.length - p.length >= 4) { w = w.slice(p.length); break; } for (const x of AKHIR) if (w.endsWith(x) && w.length - x.length >= 4) { w = w.slice(0, -x.length); break; } return w; };
 const pangkal = t => String(t).toLowerCase().replace(/[^a-z\s]/g, " ").split(/\s+/)
   .filter(w => w.length > 2 && !["yang", "maha", "lagi", "dan", "segala", "pemberi", "memberi", "atas", "para", "dari", "penuh", "sangat"].includes(w)).map(dasar);
-const mirip = (a, b) => { const x = pangkal(a), y = pangkal(b); return x.some(w => y.some(v => w === v || (w.length >= 4 && v.length >= 4 && (w.includes(v) || v.includes(w))))); };
+export const mirip = (a, b) => { const x = pangkal(a), y = pangkal(b); return x.some(w => y.some(v => w === v || (w.length >= 4 && v.length >= 4 && (w.includes(v) || v.includes(w))))); };
 // pilih n pengecoh dari daftar (urutan acak) yang lolos syarat
-function pengecoh(r, kandidat, ok, n = 3) { const out = []; for (const c of acak(kandidat, Math.floor(r() * 1e9))) { if (out.length >= n) break; if (ok(c, out)) out.push(c); } return out; }
-function susun(r, benar, salah) { const op = acak([benar, ...salah], Math.floor(r() * 1e9)); return { opsi: op, benar: op.indexOf(benar) }; }
+export function pengecoh(r, kandidat, ok, n = 3) { const out = []; for (const c of acak(kandidat, Math.floor(r() * 1e9))) { if (out.length >= n) break; if (ok(c, out)) out.push(c); } return out; }
+export function susun(r, benar, salah) { const op = acak([benar, ...salah], Math.floor(r() * 1e9)); return { opsi: op, benar: op.indexOf(benar) }; }
 
-function soalLanjut(H, r) {
+export function soalLanjut(H, r, hanya) {
   const MAKS = 110, calon = [];
   Object.keys(H.pendek).forEach(k => {
+    if (hanya && !hanya.includes(Number(k))) return;
     const s = Number(k), a = H.pendek[k], unik = t => a.filter(x => x === t).length === 1;
     for (let n = 1; n < a.length; n++) { const t1 = a[n - 1], t2 = a[n]; if (t1.length <= MAKS && t2.length <= MAKS && unik(t1) && unik(t2)) calon.push([s, n]); }
   });
@@ -76,8 +77,8 @@ function soalDoa(H, r) {
     sumber: `${x[2]} · ${x[6]}`, buka: ["dzikirBaca", { k: "doa", s: x[0], i: x[1] }], bukaT: "Buka doanya" };
 }
 const DIKENAL = [1, 2, 3, 12, 18, 19, 36, 55, 56, 67, ...Array.from({ length: 37 }, (_, i) => 78 + i)];
-function soalSurah(r, sub) {
-  const s = ambil(r, DIKENAL), [nm, , arti, jml, gol] = SURAH[s - 1], dasar = { jenis: "Mengenal surah", sumber: MUSHAF, buka: ["quranAyat", { s, a: 1 }], bukaT: "Buka surahnya" };
+export function soalSurah(r, sub, hanya) {
+  const s = ambil(r, hanya || DIKENAL), [nm, , arti, jml, gol] = SURAH[s - 1], dasar = { jenis: "Mengenal surah", sumber: MUSHAF, buka: ["quranAyat", { s, a: 1 }], bukaT: "Buka surahnya" };
   const angka = (benar, lo, hi) => { const c = []; for (let v = Math.max(lo, benar - 6); v <= Math.min(hi, benar + 6); v++) if (v !== benar) c.push(v);
     const sl = pengecoh(r, c, (v, o) => !o.includes(v)); const op = [benar, ...sl].sort((a, b) => a - b); return { opsi: op.map(v => ({ t: String(v) })), benar: op.indexOf(benar) }; };
   if (sub === "urut") return { ...dasar, t: `Surah ${nm} adalah surah ke-berapa dalam Al-Qur'an?`, ...angka(s, 1, 114) };

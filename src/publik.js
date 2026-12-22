@@ -9,32 +9,32 @@
 // dari kabarItems() yang sama dengan akun lain. Pengingat ibadah (Al-Kahfi, dzikir) dihitung sendiri di HP tamu.
 import { useEffect, useRef, useState } from "preact/hooks";
 import { html, nav, useApp, Icon, Sheet, Seg, SubHeader, Kerangka, Tile, Tunda } from "./ui.js";
-import { S, segarkanTampilan } from "./store.js";
+import { S, segarkanTampilan, toast } from "./store.js";
 import * as L from "./logic.js";
 import { FotoAv } from "./common.js";
 import { APP_LOGO } from "./logo_app.js";
 import { Ikon, WARNA } from "./ikon.js";
-import { HERO_GEDUNG } from "./hero_aset.js";
-import { WAJIB, fmtMenit } from "./sholat.js";
 import { temaSaatIni, setTema, UKURAN, ukuranSaatIni, setUkuran } from "./i18n.js";
 import { MASALAH } from "./fiqih_peta.js";
 import { BarisSoal } from "./tanya_bagian.js";
 import * as KB from "./kabar.js";
 import * as SE from "./story_edit.js";
-import { bacaLokasi, statusSholat, Mundur } from "./s_sholat.js";
+import { bacaLokasi, statusSholat, Mundur, KartuSholat } from "./s_sholat.js";
 import { IKON_IG, IKON_TIKTOK } from "./ikon_sosmed.js";
-import { dengarTerbaru, bacaDoc, tulisDoc, hapusDoc, diStorage } from "./cloud.js";
+import { dengarTerbaru, bacaDoc, tulisDoc, tulisPublik, hapusDoc, diStorage, sukaTamu, sudahSukaTamu } from "./cloud.js";
 import { VERSI } from "./s_system.js";
-import { KartuPasang } from "./pasang.js";
-import { KartuKajian } from "./video.js";
+import { AjakPasangTamu, perluPasang } from "./pasang.js";
+import { AjakNilai } from "./ulasan.js";
+import { KajianTamu } from "./video.js";
 import { KartuHariIni } from "./hariini.js";
 import { aturDaftarTab } from "./geser_tab.js";
+import { PosterGeser, salinanSlide, ID_SLIDE, SITUS, bagianPondok, tautanPsb, FotoGedung } from "./poster_tamu.js";
+import { PSB, psbTayang, DaftarGelombang, PosterUtuh } from "./psb_tamu.js";
+import { LanjutQuran } from "./quran.js";
 
 export const TAMU = { kind: "tamu", id: "tamu" };
 export const tamu = () => !!nav.user && nav.user.kind === "tamu";
 export const masukTamu = () => nav.setUser(TAMU, { splash: false });
-// v8.72 alur buka aplikasi: pengunjung baru langsung ke Beranda tamu; HP yang pernah dipakai masuk akun ke layar masuk
-export const pernahAkun = () => { try { return ["mq:pernah-akun", "mq:panduan:staff", "mq:panduan:wali"].some(k => localStorage.getItem(k)); } catch (e) { return false; } };
 export const keHalamanMasuk = () => nav.go("masuk");
 
 // ---------------- menyusun salinan publik (di HP akun staf) ----------------
@@ -56,14 +56,15 @@ export function bangunPublik() {
     const km = KB.komenKabar(x.id); if (km.length) d.komen = km.slice(-80).map(c => { const o = { id: c.id, n: KB.infoPelaku(c.oleh).nama, t: c.teks, ts: c.ts || 0 }; if (c.balas) o.b = c.balas; if (c.sematkan) o.p = true; const s = KB.sukaKomen(c.id).length; if (s) o.s = s; return o; });
     items[x.id] = d;
   });
+  const sl = salinanSlide(foto, sidikTeks); if (sl) items[ID_SLIDE] = sl; // v8.76 poster Beranda tamu
   return { items, foto };
 }
 let _sibuk = false, _tAkhir = 0;
-export async function selaraskanPublik() {
+export async function selaraskanPublik(segera) { // segera = Admin baru mengubah poster → jangan menunggu 10 menit
   if (_sibuk || !S.ready || !S.cloud || !S.sesi || S.sesi.jenis !== "staff" || S.terputus || (typeof navigator !== "undefined" && navigator.onLine === false)) return;
   // v6.50 hemat HP: hanya HP Admin/Mudir yang menyusun salinan tamu, paling cepat tiap 10 menit (dulu semua HP staf tiap menit)
   const st = nav.user && nav.user.kind === "staff" ? L.staffById(nav.user.id) : null; if (!st || !(st.roles || []).some(r => r === "admin" || r === "mudir")) return;
-  if (!Object.keys(S.data.santriEdit || {}).length || Date.now() - _tAkhir < 600000) return; // data induk belum terbaca → jangan menyusun (bisa menghapus posting)
+  if (!Object.keys(S.data.santriEdit || {}).length || (!segera && Date.now() - _tAkhir < 600000)) return; // data induk belum terbaca → jangan menyusun (bisa menghapus posting)
   _sibuk = true; _tAkhir = Date.now();
   try {
     const { items, foto } = bangunPublik(), h = {}, f = {};
@@ -72,7 +73,7 @@ export async function selaraskanPublik() {
     if (sig === lama) return;
     const idx = (await bacaDoc("publikIndeks", "indeks", true)) || {}, ih = idx.h || {}, iF = idx.f || {};
     for (const [k, d] of Object.entries(foto)) if (iF[k] !== f[k]) await tulisDoc("publikFoto", k, d);
-    for (const [id, d] of Object.entries(items)) if (ih[id] !== h[id]) await tulisDoc("publik", id, d);
+    for (const [id, d] of Object.entries(items)) if (ih[id] !== h[id]) await tulisPublik(id, d);
     // pengaman: bila tiba-tiba lebih dari 30% posting hilang (data belum lengkap terbaca), jangan menghapus apa pun
     const nLama = Object.keys(ih).length, nBaru = Object.keys(h).length, bolehHapus = !(nLama > 10 && nBaru < nLama * 0.7);
     if (bolehHapus) { for (const id of Object.keys(ih)) if (!(id in h)) await hapusDoc("publik", id);
@@ -106,11 +107,26 @@ export function kabarTamu(n) {
   const ingat = KB.kabarItems().filter(x => x.tipe === "pengingat");
   let l;
   if (S.cloud) { dengarKabar(n); l = T.l; }
-  else { if (_lokal.v !== S.ver) { const b = bangunPublik(); Object.entries(b.foto).forEach(([k, d]) => FOTO.set(k, d)); _lokal = { v: S.ver, l: Object.values(b.items).sort((a, b2) => b2.waktu - a.waktu) }; } l = _lokal.l.slice(0, n); }
-  return [...ingat, ...l].sort((a, b) => b.waktu - a.waktu).map(lengkapi);
+  else { if (_lokal.v !== S.ver) { const b = bangunPublik(); Object.entries(b.foto).forEach(([k, d]) => FOTO.set(k, d)); _lokal = { v: S.ver, sl: (b.items[ID_SLIDE] || {}).l, l: Object.values(b.items).sort((a, b2) => b2.waktu - a.waktu) }; } l = _lokal.l.slice(0, n); }
+  return [...ingat, ...l.filter(x => x.id !== ID_SLIDE)].sort((a, b) => b.waktu - a.waktu).map(lengkapi);
 }
+const slideLokal = () => { kabarTamu(1); return _lokal.sl; }; // mode uji tanpa database
 const siapTamu = () => !S.cloud || T.siap;
 const adaLagi = n => (S.cloud ? T.l.length >= n : _lokal.l.length > n);
+
+// ---------------- suka dari tamu (v8.91): tanpa akun, satu per HP ----------------
+const KS = "mq:suka-tamu"; let _suka = null, _sibukSuka = new Set();
+const sukaKu = () => { if (!_suka) { try { _suka = JSON.parse(localStorage.getItem(KS) || "{}"); } catch (e) { _suka = {}; } } return _suka; };
+const catatSuka = (id, ya) => { const s = sukaKu(); if (ya) s[id] = Date.now(); else delete s[id]; try { localStorage.setItem(KS, JSON.stringify(s)); } catch (e) { } segarkanTampilan(); };
+async function ubahSuka(id, ya) {
+  if (_sibukSuka.has(id) || !!sukaKu()[id] === ya) return; catatSuka(id, ya); if (!S.cloud) return;
+  _sibukSuka.add(id);
+  try { await sukaTamu(id, ya); }
+  catch (e) { // sudah pernah suka dari HP ini (catatan di HP terhapus) → cukup ditandai; selain itu kembalikan
+    let ada = !ya; try { ada = await sudahSukaTamu(id); } catch (x) { }
+    if (ada !== ya) { catatSuka(id, ada); toast(navigator.onLine === false ? "Tanpa internet, suka belum tersimpan." : "Suka belum bisa disimpan. Coba lagi nanti.", "err"); } }
+  finally { _sibukSuka.delete(id); }
+}
 
 // ---------------- tampilan ----------------
 const angka = v => (v >= 1000 ? (v / 1000).toLocaleString("id-ID", { maximumFractionDigits: 1 }) + " rb" : String(v || 0));
@@ -134,18 +150,23 @@ function KomenTamu({ x, onClose, onAjak }) {
 }
 function PostTamu({ x, onBagi, onKomen, onAjak }) {
   const [buka, setBuka] = useState(false), ketuk = useRef(0);
-  const dua = () => { const n = Date.now(); if (n - ketuk.current < 320) { ketuk.current = 0; onAjak("Memberi Barakallah"); } else ketuk.current = n; };
-  const nk = (x.komen || []).length, nama = (x.suka || [])[0];
+  const saya = !!sukaKu()[x.id], [hati, setHati] = useState(false), [pop, setPop] = useState(false), [unduh, setUnduh] = useState(false);
+  const besar = () => { setHati(true); setTimeout(() => setHati(false), 750); };
+  const sukai = () => { setPop(true); setTimeout(() => setPop(false), 360); if (!saya) besar(); ubahSuka(x.id, !saya); };
+  const dua = () => { if (x.tipe === "pengingat") return; const n = Date.now(); if (n - ketuk.current < 320) { ketuk.current = 0; besar(); ubahSuka(x.id, true); } else ketuk.current = n; };
+  const simpan = async () => { setUnduh(true); try { await KB.unduhPoster(x); toast(x.tipe === "album" ? "Foto diunduh" : "Poster diunduh"); } catch (e) { toast(e.message || "Belum bisa diunduh.", "err"); } setUnduh(false); };
+  const nSuka = Math.max((x.nSuka || 0) + Math.max(0, x.nTamu || 0) + (saya && !S.cloud ? 1 : 0), saya ? 1 : 0), nk = (x.komen || []).length, nama = saya ? "Anda" : (x.suka || [])[0];
   const fakta = [["Kelas", x.kelas], ["Asrama", x.asrama], ["Halaqah", x.halaqah], ["Penguji", x.penguji], ["Nilai", x.nilai != null ? String(x.nilai) : ""]].filter(([, v]) => v && v !== "—" && v !== "Belum tercatat");
   const media = x.tipe === "album" ? (x.fotos.length ? html`<${SE.AlbumMedia} fotos=${x.fotos} />` : html`<div class="tm-media-muat"><${Kerangka} n=${1} jenis="post" /></div>`) : html`<${KB.Poster} x=${x} />`;
   return html`<article class="ig-post" data-id=${x.id}>
     <header class="ig-h"><span class="ig-h-prof"><span class="ig-av"><img src=${APP_LOGO} alt="" /></span><span class="ig-nm"><b>muawanah.official</b><small>${x.rubrik}</small></span></span><span class="ig-wkt">${KB.waktuRelatif(x.waktu)}</span></header>
-    <div class="ig-media" onClick=${dua}>${media}</div>
+    <div class="ig-media" onClick=${dua}>${media}${hati ? html`<span class="ig-hati" aria-hidden="true"><${Icon} n="heart" s=${96} w=${1.5} /></span>` : null}</div>
     ${x.tipe === "pengingat" ? null : html`<div class="ig-aksi">
-      <button type="button" class="ig-ib" aria-label=${"Barakallah · " + (x.nSuka || 0)} onClick=${() => onAjak("Memberi Barakallah")}><${Icon} n="heart" s=${26} w=${2} />${x.nSuka ? html`<b class="ig-n">${angka(x.nSuka)}</b>` : null}</button>
+      <button type="button" class=${"ig-ib" + (saya ? " on" : "") + (pop ? " pop" : "")} aria-pressed=${saya} aria-label=${"Suka · " + nSuka} onClick=${sukai}><${Icon} n="heart" s=${26} w=${2} />${nSuka ? html`<b class="ig-n">${angka(nSuka)}</b>` : null}</button>
       <button type="button" class="ig-ib" aria-label=${"Komentar · " + nk} onClick=${() => onKomen(x)}><${Icon} n="chat" s=${25} w=${2} />${nk ? html`<b class="ig-n">${angka(nk)}</b>` : null}</button>
-      <button type="button" class="ig-ib" aria-label=${"Bagikan · " + (x.nBagi || 0)} onClick=${() => onBagi(x)}><${Icon} n="send" s=${24} w=${2} />${x.nBagi ? html`<b class="ig-n">${angka(x.nBagi)}</b>` : null}</button></div>`}
-    ${x.nSuka ? html`<p class="ig-likes tm-likes">${x.nSuka > 1 ? html`Disukai <b>${nama}</b> dan <b>${x.nSuka - 1} lainnya</b>` : html`Disukai <b>${nama}</b>`}</p>` : null}
+      <button type="button" class="ig-ib" aria-label=${"Bagikan · " + (x.nBagi || 0)} onClick=${() => onBagi(x)}><${Icon} n="send" s=${24} w=${2} />${x.nBagi ? html`<b class="ig-n">${angka(x.nBagi)}</b>` : null}</button>
+      <button type="button" class="ig-ib tm-unduh" disabled=${unduh} aria-label=${x.tipe === "album" ? "Unduh foto" : "Unduh poster"} onClick=${simpan}><${Icon} n="download" s=${25} w=${2} /></button></div>`}
+    ${nSuka && x.tipe !== "pengingat" ? html`<p class="ig-likes tm-likes">${!nama ? html`Disukai <b>${nSuka} orang</b>` : nSuka > 1 ? html`Disukai <b>${nama}</b> dan <b>${nSuka - 1} lainnya</b>` : html`Disukai <b>${nama}</b>`}</p>` : null}
     <div class=${"ig-cap" + (buka ? " buka" : "")}><b>muawanah.official</b> ${x.judul}. ${buka || String(x.isi || "").length < 80 ? html`<span class="ig-isi">${x.isi}</span>${fakta.length ? html`<span class="ig-fakta">${fakta.map(([a, v]) => html`<span>${a}: <b>${v}</b></span>`)}</span>` : null}${x.catatan ? html`<span class="ig-isi">Catatan penguji: ${x.catatan}</span>` : null}`
       : html`<span class="ig-isi">${String(x.isi || "").slice(0, 70).replace(/\s+\S*$/, "")}… </span><button type="button" class="ig-more" onClick=${() => setBuka(true)}>selengkapnya</button>`}</div>
     ${x.tipe === "pengingat" ? null : html`<button type="button" class="ig-komen" onClick=${() => onKomen(x)}>${nk ? `Lihat semua ${nk} komentar` : "Belum ada komentar"}</button>`}
@@ -163,7 +184,7 @@ export function KabarTamuTab() {
   const l = kabarTamu(n);
   useEffect(() => { const el = ujung.current; if (!el || !("IntersectionObserver" in window)) return; const o = new IntersectionObserver(e => { if (e[0].isIntersecting) setN(v => v + 6); }, { rootMargin: "600px" }); o.observe(el); return () => o.disconnect(); }, [l.length]);
   return html`<div class="ig tm-kabar">
-    <header class="ig-top"><b>Kabar Pondok</b><span class="ig-top-r"><${PilMasuk} /></span></header>
+    <header class="ig-top"><b>Kabar Pondok</b></header>
     <div class="ig-feed">${!siapTamu() ? html`<${Kerangka} n=${2} jenis="post" />`
       : l.length ? l.map(x => html`<${PostTamu} key=${x.id} x=${x} ...${lb} />`)
       : html`<div class="kb-kosong-sec"><${Icon} n="kabar" s=${22} /><span><b>Belum ada kabar</b><small>${T.galat ? "Kabar belum bisa dimuat. Periksa internet lalu buka lagi." : "Tasmi', selesai juz, milad, dan pengumuman pondok tampil di sini."}</small></span></div>`}
@@ -173,10 +194,11 @@ export function KabarTamuTab() {
 
 // satu kabar: dibuka dari Beranda tamu atau dari tautan yang dibagikan
 export function KabarTamuSatu({ id }) {
-  useApp(); const lb = useLembar(), [sendiri, setSendiri] = useState(null), x = kabarTamu(12).find(k => k.id === id) || (sendiri && sendiri.id ? lengkapi(sendiri) : null);
+  useApp(); const lb = useLembar(), [lama, setLama] = useState(false), [sendiri, setSendiri] = useState(null), semua = kabarTamu(12), lain = semua.filter(k => k.id !== id && k.tipe !== "pengingat").slice(0, 5), x = semua.find(k => k.id === id) || (sendiri && sendiri.id ? lengkapi(sendiri) : null);
+  useEffect(() => { const t = setTimeout(() => setLama(true), 6000); return () => clearTimeout(t); }, []); // database baru tersambung beberapa detik setelah dibuka → jangan buru-buru bilang tidak ada
   useEffect(() => { if (x || !S.cloud || !siapTamu()) return; let hidup = true; bacaDoc("publik", id).then(d => { if (hidup) setSendiri(d ? { ...d, id } : { kosong: 1 }); }).catch(() => { if (hidup) setSendiri({ kosong: 1 }); }); return () => { hidup = false; }; }, [id, siapTamu(), !!x]);
   return html`<div class="ig tm-kabar tm-satu"><${SubHeader} title="Kabar Pondok" />
-    ${x ? html`<div class="ig-feed"><${PostTamu} x=${x} ...${lb} /></div>` : !siapTamu() || (S.cloud && !sendiri) ? html`<div class="ig-feed"><${Kerangka} n=${1} jenis="post" /></div>`
+    ${x ? html`<div class="ig-feed"><${PostTamu} x=${x} ...${lb} />${lain.length ? html`<h2 class="tm-lain">Kabar lainnya</h2>${lain.map(k => html`<${PostTamu} key=${k.id} x=${k} ...${lb} />`)}` : null}</div>` : !lama || !siapTamu() || (S.cloud && !sendiri) ? html`<div class="ig-feed"><${Kerangka} n=${1} jenis="post" /></div>`
       : html`<div class="kb-kosong-sec"><${Icon} n="kabar" s=${22} /><span><b>Kabar ini belum bisa ditampilkan</b><small>Mungkin sudah dihapus, atau internet sedang terputus.</small></span></div>`}
     <div class="wrap"><button type="button" class="btn ghost full" onClick=${() => nav.setTab("kabarTab")}>Lihat semua kabar</button></div>${lb.lembar}</div>`;
 }
@@ -188,32 +210,24 @@ const MENU = () => [
   ["Kajian", [["videoI", "Video", "video"], ["artikelI", "Artikel", "artikel"], ["iqra", "Hadits", "maktabahKitab", { k: "arbain" }], ["bintang", "Kuis Islami", "kuis"]]],
 ];
 const warnaMenu = ic => (ic === "bintang" ? "gold" : "teal");
-const Merek = () => html`<span class="tm-merek"><span class="applogo"><img src=${APP_LOGO} alt="" /></span><span><b>MuawanahQu</b><small>Kampung Qur'an Al Muawanah</small></span></span>`;
-const PilMasuk = () => html`<button type="button" class="tm-pil" onClick=${keHalamanMasuk}><${Icon} n="user" s=${17} w=${2.3} />Masuk</button>`;
 
-// ---------------- langit sholat: foto pondok dengan cahaya sesuai waktu sholat yang sedang berjalan ----------------
-const CAHAYA = { Subuh: "subuh", Dhuha: "pagi", Zuhur: "siang", Ashar: "sore", Maghrib: "maghrib", Isya: "malam" };
-const jam = m => fmtMenit(m).replace(":", ".");
-function LangitSholat() {
-  const lok = bacaLokasi(), s = statusSholat(lok), T = L.today(), hj = L.fmtHijriah(T), n = new Date(L.kini() + lok.zona * 36e5), menit = n.getUTCHours() * 60 + n.getUTCMinutes();
-  const kini = s.kini === "Subuh" && menit >= s.jadwal.Terbit ? "Dhuha" : s.kini, gelap = document.documentElement.dataset.tema === "gelap";
-  const [, ulang] = useState(0);
-  return html`<header class=${"tmh w-" + (CAHAYA[kini] || "siang")}>
-    <img class="tmh-foto" src=${HERO_GEDUNG} alt="" /><i class="tmh-cahaya" aria-hidden="true"></i>
-    <div class="tmh-atas"><${Merek} /><span class="tmh-aksi">
-      <button type="button" class="tmh-tema" aria-label=${gelap ? "Tampilan terang" : "Tampilan gelap"} onClick=${() => { setTema(gelap ? "terang" : "gelap"); ulang(x => x + 1); }}><${Icon} n=${gelap ? "sun" : "moon"} s=${20} w=${2.1} /></button><${PilMasuk} /></span></div>
-    <button type="button" class="tmh-sholat" onClick=${() => nav.go("sholat")} aria-label=${`Sholat berikutnya ${s.nx} pukul ${s.jamNx}. Buka jadwal sholat`}>
-      <span class="tmh-tgl">${L.fmtMasehi(T)}${hj ? html`<br />${hj}` : null}</span>
-      <span class="tmh-nx"><span><small>Menuju ${s.nx}${s.besok ? " besok" : ""}</small><b>${s.jamNx.replace(":", ".")}</b></span><span class="tmh-md"><small>${(lok.pendek || lok.nama).split(",")[0]}</small><b><${Mundur} lok=${lok} /></b></span></span>
-      <span class="tmh-lima">${WAJIB.map(k => html`<span class=${k === kini ? "kini" : k === s.nx && !s.besok ? "nx" : ""}><small>${k}</small><b>${jam(s.jadwal[k])}</b></span>`)}</span>
-    </button></header>`;
-}
-// pengingat ringan untuk pemilik akun yang datang sebagai HP baru; sekali ditutup tidak muncul lagi
-function BarisAkun() {
-  const [tutup, setTutup] = useState(() => { try { return !!localStorage.getItem("mq:tamu-akun"); } catch (e) { return false; } });
-  if (tutup) return null;
-  return html`<div class="tm-punya"><span><b>Ustadz atau wali santri?</b> Masuk untuk membuka akun Anda.</span><button type="button" class="tm-punya-m" onClick=${keHalamanMasuk}>Masuk</button>
-    <button type="button" class="tm-punya-x" aria-label="Tutup" onClick=${() => { try { localStorage.setItem("mq:tamu-akun", "1"); } catch (e) { } setTutup(true); }}><${Icon} n="x" s=${17} /></button></div>`;
+// ---------------- kepala Beranda tamu (v8.80): foto/poster bersih → nama pondok → waktu sholat sederhana (v8.81: tanpa gambar, keputusan pengguna) ----------------
+function KepalaTamu() {
+  const lok = bacaLokasi(), s = statusSholat(lok), gelap = document.documentElement.dataset.tema === "gelap", ref = useRef(null), [, ulang] = useState(0);
+  // selama foto masih di bawah jam & baterai HP, penutup status bar dilepas supaya foto penuh sampai atas; warnanya mengikuti langit foto
+  useEffect(() => {
+    const h = document.documentElement, el = ref.current && ref.current.querySelector(".pt"), m = document.querySelector('meta[name="theme-color"]'), lama = m && m.content; let ob = 0;
+    const atur = ya => { h.classList.toggle("tm-foto", ya); h.classList.toggle("tm-gulir", !ya); if (m) m.content = "#0B6A5D"; }; atur(true);
+    if (el && window.IntersectionObserver) { ob = new IntersectionObserver(e => atur(e[e.length - 1].isIntersecting), { rootMargin: "-60px 0px 0px 0px" }); ob.observe(el); }
+    return () => { if (ob) ob.disconnect(); h.classList.remove("tm-foto", "tm-gulir"); if (m) m.content = lama; };
+  }, []);
+  return html`<button type="button" class="tmb" aria-label="Kembali ke atas" onClick=${() => window.scrollTo({ top: 0, behavior: "smooth" })}><span class="tmb-k"><img src="tamu/lambang.webp?v=1" alt="" /><b>Kampung Qur'an <u>Al Muawanah</u></b><span><strong>${s.nx} ${s.jamNx.replace(":", ".")} ${s.zona}</strong><small><${Mundur} lok=${lok} /></small></span></span></button>
+  <header class="tmh" ref=${ref}>
+    <button type="button" class="tmh-tema" aria-label=${gelap ? "Tampilan terang" : "Tampilan gelap"} onClick=${() => { setTema(gelap ? "terang" : "gelap"); ulang(x => x + 1); }}><${Icon} n=${gelap ? "sun" : "moon"} s=${20} w=${2.1} /></button>
+    <${PosterGeser} lokal=${slideLokal} fotoDari=${fotoDari} />
+    <div class="tmh-isi">
+      <h1>Kampung Qur'an Al Muawanah</h1>
+      <div class="hc hc-setengah tmh-ks"><${KartuSholat} diam /></div></div></header>`;
 }
 const Judul = ({ t, aksi, ke }) => html`<header class="tm-j"><h2>${t}</h2>${aksi ? html`<button type="button" onClick=${ke}>${aksi}<${Icon} n="right" s=${15} w=${2.4} /></button>` : null}</header>`;
 function SeringDitanya() {
@@ -230,28 +244,35 @@ function RakKabar() {
 }
 export function TamuBeranda() {
   useApp();
-  return html`<div class="tm"><${LangitSholat} />
+  return html`<div class="tm"><${KepalaTamu} />
     <div class="wrap tm-isi">
-      <${BarisAkun} />
-      <section class="tm-menu" aria-label="Menu">${MENU().map(([j, l]) => html`<div key=${j}><h2>${j}</h2><div class="tm-ubin">${l.map(([ic, t, ke, p]) => html`<${Tile} icon=${ic} label=${t} color=${warnaMenu(ic)} onClick=${() => nav.go(ke, p || {})} />`)}</div></div>`)}</section>
-      <${KartuPasang} />
+      <section class="tm-menu"><${Judul} t="Menu" /><div class="tm-ubin">${MENU().flatMap(x => x[1]).map(([ic, t, ke, p]) => html`<${Tile} icon=${ic} label=${t} color=${warnaMenu(ic)} onClick=${() => nav.go(ke, p || {})} />`)}</div></section>
+      <${LanjutQuran} />
+      <${AjakPasangTamu} />
       <div class="tm-dua"><${KartuHariIni} /><${SeringDitanya} /></div>
       <${Tunda} tinggi=${300}><${RakKabar} /></${Tunda}>
-      <${Tunda} tinggi=${420}><${KartuKajian} /></${Tunda}>
-      <button type="button" class="tm-kaki" onClick=${() => nav.setTab("info")}><span><b>Tentang Kampung Qur'an Al Muawanah</b><small>Pondok tahfidz di Metro, Lampung</small></span><${Icon} n="right" s=${18} /></button>
+      <${Tunda} tinggi=${420}><${KajianTamu} /></${Tunda}>
+      <${AjakNilai} />
+      <button type="button" class="tm-kaki" onClick=${() => nav.setTab("info")}><span><b>Tentang Kampung Qur'an Al Muawanah</b><small>Pendaftaran santri baru, media sosial, dan akun pondok</small></span><${Icon} n="right" s=${18} /></button>
     </div></div>`;
 }
 
-const SOSMED = [["web", "Situs resmi", "www.muawanahqu.com", "https://www.muawanahqu.com"], ["ig", "Instagram", "@muawanah.official", "https://www.instagram.com/muawanah.official"], ["tt", "TikTok", "@muawanah.id", "https://www.tiktok.com/@muawanah.id"]];
+const SOSMED = [...(SITUS.aktif ? [["web", "Website pondok", SITUS.nama, SITUS.url]] : []), ["ig", "Instagram", "@muawanah.official", "https://www.instagram.com/muawanah.official"], ["tt", "TikTok", "@muawanah.id", "https://www.tiktok.com/@muawanah.id"]];
 const IkonMerek = ({ j }) => (j === "web" ? html`<${Icon} n="globe" s=${20} w=${2.1} />` : html`<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path fill="currentColor" d=${j === "ig" ? IKON_IG : IKON_TIKTOK} /></svg>`);
 export function InfoPondok() {
   useApp(); const [, ulang] = useState(0), segar = () => ulang(x => x + 1);
+  useEffect(() => { const b = bagianPondok.ke; bagianPondok.ke = ""; if (!b) return; const t = setTimeout(() => { const el = document.getElementById("tm-" + b); if (el) el.scrollIntoView({ block: "center", behavior: "smooth" }); }, 260); return () => clearTimeout(t); }, []);
   return html`<div class="tm tm-pondok">
-    <header class="tmp-h"><img src=${HERO_GEDUNG} alt="Gedung pondok" /><div><h1>Kampung Qur'an Al Muawanah</h1><p>Pondok Tahfidz Modern di Metro, Lampung</p></div></header>
+    <header class="tmp-h"><${FotoGedung} alt="Gedung pondok" /><div><h1>Kampung Qur'an Al Muawanah</h1><p>Pondok tahfidz modern di Metro, Lampung</p></div></header>
     <div class="wrap tm-isi tmp-isi">
-      <section class="tmp-t"><p>Pondok tahfidz untuk santri tingkat SMP yang memadukan hafalan Al-Qur'an, pembinaan adab di asrama, dan pelajaran sekolah.</p>
+      <section class="tmp-t"><p>Pondok tahfidz khusus putra tingkat SMP dan SMA yang memadukan hafalan Al-Qur'an, pembinaan adab di asrama, dan pelajaran sekolah.</p>
         <dl><div><dt>Pondok 29</dt><dd>Kelas 7 dan 8</dd></div><div><dt>Pondok 21</dt><dd>Kelas 9</dd></div><div><dt>Target hafalan</dt><dd>2 juz tiap semester</dd></div></dl></section>
+      <section class="tm-b" id="tm-psb"><${Judul} t=${"Penerimaan santri baru" + (psbTayang() ? " " + PSB.tahun : "")} /><div class="tmp-l tmp-akun">${psbTayang() ? html`<${DaftarGelombang} /><${PosterUtuh} />` : null}<p>Program, rincian biaya, dan pendaftaran lewat WhatsApp ada di website PSB. Alamat: Jl. Dewi Sartika 29, Banjarsari, Metro Utara, Kota Metro.</p>
+        <a class="btn primary full" href=${tautanPsb()} target="_blank" rel="noopener">Buka website pendaftaran</a></div></section>
       <section class="tm-b"><${Judul} t="Ikuti pondok" /><div class="tmp-l">${SOSMED.map(([j, t, h, u]) => html`<a class="tm-tautan" href=${u} target="_blank" rel="noopener"><span class=${"tm-tautan-ic m-" + j}><${IkonMerek} j=${j} /></span><span><b>${t}</b><small>${h}</small></span><${Icon} n="right" s=${18} /></a>`)}</div></section>
+      <section class="tm-b"><${Judul} t="Aplikasi MuawanahQu" /><div class="tmp-l">
+        <button type="button" class="tm-tautan" onClick=${() => nav.go("pasangAplikasi")}><span class="tm-tautan-ic m-ps"><${Icon} n="download" s=${20} w=${2.2} /></span><span><b>Pasang aplikasi</b><small>${perluPasang() ? "Gratis, buka sekali ketuk dari layar HP" : "Sudah terpasang di HP ini"}</small></span><${Icon} n="right" s=${18} /></button>
+        <button type="button" class="tm-tautan" onClick=${() => nav.go("ulasan")}><span class="tm-tautan-ic m-ul"><${Icon} n="star" s=${20} w=${2.2} /></span><span><b>Beri penilaian</b><small>Bintang 1 sampai 5 dan ulasan</small></span><${Icon} n="right" s=${18} /></button></div></section>
       <section class="tm-b"><${Judul} t="Akun pondok" /><div class="tmp-l tmp-akun"><p>Akun dibuat oleh pondok. Ustadz masuk dengan username, wali santri dengan NIS ananda untuk melihat hafalan, kehadiran, dan rekapnya.</p>
         <button type="button" class="btn primary full" onClick=${keHalamanMasuk}>Masuk ke akun</button></div></section>
       <section class="tm-b"><${Judul} t="Tampilan" /><div class="tmp-l tmp-atur">
@@ -267,7 +288,7 @@ export function InfoPondok() {
 const TAB_TAMU = [["home", "Beranda", "home"], ["kabarTab", "Kabar", "kabar"], ["info", "Pondok", "globe"], ["masuk", "Masuk", "user"]];
 export function TamuNav() {
   aturDaftarTab(TAB_TAMU.filter(x => x[0] !== "masuk").map(x => x[0]));
-  return html`<nav class="bnav bnav-wa tm-nav" aria-label="Navigasi">${TAB_TAMU.map(([k, lab, ic]) => html`<button type="button" class=${nav.tab === k ? "on" : ""} aria-current=${nav.tab === k ? "page" : null}
+  return html`<nav class="bnav bnav-wa tm-nav" aria-label="Navigasi">${TAB_TAMU.map(([k, lab, ic]) => html`<button type="button" class=${nav.tab === k ? "on" : k === "masuk" ? "tm-masuk" : ""} aria-current=${nav.tab === k ? "page" : null}
     onClick=${() => (k === "masuk" ? keHalamanMasuk() : nav.setTab(k))}><i><${Icon} n=${ic} s=${24} w=${2.1} /></i><em>${lab}</em></button>`)}</nav>`;
 }
 export function SisiTamu() {
@@ -281,7 +302,7 @@ export function SisiTamu() {
 }
 export const TAMU_TABS = { home: TamuBeranda, kabarTab: KabarTamuTab, info: InfoPondok };
 // layar yang boleh dibuka tamu (selain itu kembali ke Beranda tamu). Tidak termasuk: foto kitab/PDF (bacaPdf, iqra) dan semua menu akun.
-export const LAYAR_TAMU = new Set(["masuk", "kabarTamu", "quran", "quranHalaman", "quranAyat", "quranSimpan", "quranCari", "tafsir", "tafsirAyat", "quranAtur", "quranUnduh", "quranTajwid", "dzikir", "dzikirKoleksi", "dzikirBaca", "tasbih", "sholat", "privasi", "tentang", "artikel", "artikelBaca", "artikelWeb", "video", "videoTonton", "kuis",
+export const LAYAR_TAMU = new Set(["masuk", "kuisTema", "kuisMain", "pasangAplikasi", "ulasan", "kabarTamu", "quran", "quranHalaman", "quranAyat", "quranSimpan", "quranCari", "tafsir", "tafsirAyat", "quranAtur", "quranUnduh", "quranTajwid", "dzikir", "dzikirKoleksi", "dzikirBaca", "tasbih", "sholat", "privasi", "tentang", "artikel", "artikelBaca", "artikelWeb", "video", "videoTonton", "kuis",
   "tajwid", "tajwidBab", "tajwidMateri", "tajwidUji", "tajwidMain", "bukuTopik", "bukuLatihan", "fiqih", "fiqihBab", "fiqihMasalah", "tanyaKitab", "kitabDaftar", "kitabFasal", "maktabah", "maktabahKitab", "maktabahBaca", "maktabahPengarang"]);
 // tautan yang dibagikan (#buka=…) dibuka tanpa akun: Kabar → posting itu, layar umum → layarnya
 export function bukaTautanTamu(o) {

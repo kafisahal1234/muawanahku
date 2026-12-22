@@ -11,8 +11,11 @@ import * as L from "./logic.js";
 export const JENIS = [["pondok", "Slogan pondok"], ["dalil", "Ayat / Hadits"], ["budaya", "Budaya kerja"]];
 export const UNTUK = [["semua", "Semua"], ["staf", "Ustadz"], ["wali", "Wali santri"]];
 // isi awal: dari dokumen pondok (Budaya Kerja, motto Beranda) + dalil masyhur; Admin bebas mengubah/menghapus
+// motto resmi pondok (22 Des 2026); daftar yang terlanjur menyimpan motto lama ikut tampil dengan motto resmi
+const MOTTO_LAMA = "Mencetak Generasi Qur'ani yang Berilmu dan Berakhlak", MOTTO = "Mencetak Generasi Qur'ani yang Kokoh Imannya, Mulia Akhlaknya, Terampil dan Mandiri";
+const resmi = l => (l.some(x => x && x.t === MOTTO_LAMA) ? l.map(x => (x && x.t === MOTTO_LAMA ? { ...x, t: MOTTO } : x)) : l);
 export const AWAL = [
-  ["Mencetak Generasi Qur'ani yang Berilmu dan Berakhlak", "", "pondok", "semua"],
+  [MOTTO, "", "pondok", "semua"],
   ["Bekerja sebagai ibadah, bergerak sebagai tim, berkembang sebagai lembaga.", "Budaya Kerja Al Muawanah", "pondok", "staf"],
   ["Sebaik-baik kalian adalah orang yang belajar Al-Qur'an dan mengajarkannya.", "HR. Bukhari", "dalil", "semua"],
   ["Bekerjalah kamu, maka Allah dan Rasul-Nya serta orang-orang mukmin akan melihat pekerjaanmu itu.", "QS. At-Taubah: 105", "dalil", "staf"],
@@ -26,8 +29,8 @@ const KUNCI = "mq:slogan";
 // daftar tersimpan (setelan) → salinan di HP untuk layar masuk; tanpa data → isi awal
 export function daftarSlogan() {
   const st = ((S.data.kalender || {}).setelan || {}).slogan;
-  if (Array.isArray(st)) { try { localStorage.setItem(KUNCI, JSON.stringify(st)); } catch (e) { } return st; }
-  try { const c = JSON.parse(localStorage.getItem(KUNCI) || "null"); if (Array.isArray(c)) return c; } catch (e) { }
+  if (Array.isArray(st)) { try { localStorage.setItem(KUNCI, JSON.stringify(st)); } catch (e) { } return resmi(st); }
+  try { const c = JSON.parse(localStorage.getItem(KUNCI) || "null"); if (Array.isArray(c)) return resmi(c); } catch (e) { }
   return AWAL;
 }
 const hariKe = () => Math.floor(L.parseYmd(L.today()).getTime() / 864e5);

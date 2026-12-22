@@ -48,7 +48,7 @@ async def main():
             await pg.locator(".bnav button:has-text('Data Master'), .tile:has(.tile-lb:text-is('Data Master'))").first.click(); await pg.wait_for_timeout(700)
             await pg.screenshot(path=str(O / f"{tema}_admin_datamaster.png"), full_page=True)
             t = await pg.evaluate("[...document.querySelectorAll('.scr .tile-lb')].map(t=>t.textContent.trim())")
-            cek(f"{tema}: Data Master berisi Tampilan Beranda & Laporan Galat", "Tampilan Beranda" in t and "Laporan Galat" in t)
+            cek(f"{tema}: Data Master berisi Tampilan Beranda & Laporan Galat", "Poster Tamu" in t and "Laporan Galat" in t)
             # wali: pintasan langsung di bawah kartu sholat, tanpa kartu kunjungan
             await pg.evaluate("sessionStorage.clear(); localStorage.removeItem('mk_user')"); await pg.goto(URL_DIST); await pg.wait_for_timeout(600)
             await pg.locator("text=Lihat semua akun demo").click(); await pg.wait_for_timeout(300); await pg.locator(".demo-acc").nth(2).click(); await pg.wait_for_timeout(3500); await pg.screenshot(path=str(O / f"{tema}_wali_beranda.png"))
