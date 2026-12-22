@@ -55,7 +55,7 @@ if len(sys.argv) > 1:  # periksa baris terlewat: tiap baris OCR yang cukup panja
             if r < 0.42: lewat += 1; print("PERIKSA", p, round(r, 2), l[:110])
     print("baris OCR perlu diperiksa:", lewat)
 print("paragraf", len([r for r in baris if r[0] != "#"]), "halaman", len(fasal), "kata", len(semua), "ayat lemah", lemah)
-BAG = [("buka", "Pembukaan", "الْمُقَدِّمَةُ"), ("dasar", "Dasar agama", "أُصُوْلُ الدِّيْنِ"), ("thaharah", "Bersuci", "الطَّهَارَةُ"), ("sholat", "Sholat", "الصَّلَاةُ"), ("jenazah", "Jenazah", "الْجَنَازَةُ"), ("zakat", "Zakat", "الزَّكَاةُ")]
+BAG = [("buka", "Pembukaan", "الْمُقَدِّمَةُ"), ("dasar", "Dasar agama", "أُصُوْلُ الدِّيْنِ"), ("thaharah", "Bersuci", "الطَّهَارَةُ"), ("sholat", "Sholat", "الصَّلَاةُ"), ("jenazah", "Jenazah", "الْجَنَازَةُ"), ("zakat", "Zakat", "الزَّكَاةُ"), ("puasa", "Puasa", "الصِّيَامُ")]
 d = {"id": "kasyifah", "judul": "Kasyifatus Saja", "ar": "كَاشِفَةُ السَّجَا", "satuan": "Halaman", "bagian": [{"id": i, "j": j, "ar": a, "fasal": [f["n"] for f in fasal if f["b"] == i]} for i, j, a in BAG],
      "fasal": [{k: v for k, v in f.items() if k != "b"} for f in fasal]}
 OUT = os.path.join(D, "../../../src/kitab_kasyifah.js")
