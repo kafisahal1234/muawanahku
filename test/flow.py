@@ -8,6 +8,12 @@ async def login(pg, u, p=None):
 async def loginWali(pg, nama):
     await pg.evaluate("sessionStorage.clear(); localStorage.removeItem('mk_user'); localStorage.setItem('mq:adzan','0')"); await pg.goto(URL); await pg.wait_for_timeout(300)
     await pg.click("text=Lihat semua akun demo"); await pg.fill(".sheet .search input", nama); await pg.wait_for_timeout(100); await pg.locator(".demo-acc").first.click(); await pg.wait_for_timeout(300)
+# berkas dari situs lain (huruf, jadwal, dll.) yang gagal diunduh bergantung jaringan mesin uji → dicatat, bukan galat aplikasi
+def catat(m, errs):
+    if m.type != "error": return
+    u = (m.location or {}).get("url", "")
+    if m.text.startswith("Failed to load resource") and u.startswith("http") and "localhost" not in u: print("jaringan:", u[:120]); return
+    errs.append(m.text + " @ " + u[:120])
 async def tile(pg, label):
     t = pg.locator(f".tile:has(.tile-lb:text-is(\"{label}\"))").first
     if not await t.count():
@@ -29,7 +35,7 @@ async def main():
         b = await p.chromium.launch(args=["--host-resolver-rules=MAP *.googleapis.com 127.0.0.1, MAP www.gstatic.com 127.0.0.1, MAP *.firebaseio.com 127.0.0.1, MAP *.firebaseapp.com 127.0.0.1, MAP firebase.googleapis.com 127.0.0.1"], executable_path="/usr/bin/google-chrome")
         pg = await b.new_page(reduced_motion="reduce", viewport={"width": 400, "height": 860})
         await pg.clock.set_fixed_time("2026-11-23T08:10:00+07:00")
-        pg.on("pageerror", lambda e: errs.append(str(e) + " @ " + (e.stack or "")[:300])); pg.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)
+        pg.on("pageerror", lambda e: errs.append(str(e) + " @ " + (e.stack or "")[:300])); pg.on("console", lambda m: catat(m, errs))
         await pg.goto(URL); await pg.evaluate("localStorage.clear()")
         await login(pg, "kaafi")
         await tile(pg, "Tahfidz"); await pg.screenshot(path="test/f1_tahfidz.png", full_page=True)

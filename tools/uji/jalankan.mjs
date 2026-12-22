@@ -1,0 +1,30 @@
+// Penjalan uji untuk GitHub Actions: tiap uji punya kalimat yang HARUS muncul di hasilnya; gagal → keluar dengan kode 1.
+// Uji layar diulang sekali bila gagal, supaya jeda waktu di mesin uji tidak menahan rilis.
+import { spawn } from "node:child_process";
+const PY = { PYTHONPATH: "test/pwseed" };
+const UJI = {
+  hitungan: [
+    { nama: "Pindah kelas", cmd: ["node", "test/pindah_santri.mjs"], harus: /BEDA 0\b/ },
+    { nama: "Titik awal hafalan", cmd: ["node", "test/titik_hafalan.mjs"], harus: /BEDA 0\b/ },
+    { nama: "Bank tanya jawab", cmd: ["node", "tools/bank/cek.mjs"], harus: /GALAT 0\b/ },
+  ],
+  layar: [
+    { nama: "Alur utama", cmd: ["python3", "test/flow.py"], env: PY, harus: /ERR \[\]/, ulang: 1 },
+    { nama: "Buka tanpa internet", cmd: ["python3", "test/sw_luring.py"], harus: /tampil tanpa internet: True/, ulang: 1, server: true },
+  ],
+};
+const jalan = u => new Promise(res => {
+  let out = ""; const p = spawn(u.cmd[0], u.cmd.slice(1), { env: { ...process.env, ...(u.env || {}) } });
+  const batas = setTimeout(() => p.kill("SIGKILL"), 5 * 60000);
+  p.stdout.on("data", d => (out += d)); p.stderr.on("data", d => (out += d));
+  p.on("error", e => (out += e)); p.on("close", kode => { clearTimeout(batas); res({ ok: kode === 0 && u.harus.test(out), out, kode }); });
+});
+const daftar = UJI[process.argv[2]]; if (!daftar) { console.error("Pakai: node tools/uji/jalankan.mjs hitungan|layar"); process.exit(2); }
+const srv = daftar.some(u => u.server) ? spawn("python3", ["-m", "http.server", "8765", "-d", "dist"], { stdio: "ignore" }) : null;
+if (srv) await new Promise(r => setTimeout(r, 1200));
+const hasil = await Promise.all(daftar.map(async u => {
+  let h; for (let i = 0; i <= (u.ulang || 0); i++) { h = await jalan(u); if (h.ok) break; }
+  console.log(`${h.ok ? "LULUS" : "GAGAL"} · ${u.nama}${h.ok ? "" : ` (kode ${h.kode})\n${h.out.slice(-4000)}`}`); return h.ok;
+}));
+if (srv) srv.kill();
+process.exit(hasil.every(Boolean) ? 0 : 1);
