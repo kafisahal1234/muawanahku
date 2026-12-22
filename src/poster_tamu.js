@@ -63,8 +63,11 @@ export function daftarPoster(lokal) {
 export const FOTO_GEDUNG = "tamu/gedung.webp?v=1";
 export const FotoGedung = ({ alt = "", cls = "" }) => html`<img class=${"pt-gd " + cls} style=${`background-image:url(${HERO_GEDUNG})`} src=${FOTO_GEDUNG} alt=${alt} />`;
 // foto gedung dengan langit ditinggikan (aset_tamu/gedung-tinggi.webp) supaya atap tidak terkena buram iPhone & motto punya tempat kosong
-const MOTTO = ["Mencetak Generasi Qur'ani", "yang Berilmu dan Berakhlak"]; // tiap kata muncul bergantian lalu mengalun pelan
-const Kenali = () => html`<span class="pt-ken"><img class="pt-gd" style=${`background-image:url(${HERO_GEDUNG})`} src="tamu/gedung-tinggi.webp?v=1" alt="Gedung Kampung Qur'an Al Muawanah" /><b>${MOTTO.map((b, j) => html`<span key=${j}>${b.split(" ").map((k, m) => html`<i key=${k} style=${`--n:${j * 3 + m}`}>${k}</i> `)}</span>`)}</b></span>`;
+// v8.87 motto pondok (kalimat dari pengguna): kepala besar di langit foto, tiga sifatnya di papan bawah; muncul pelan berurutan
+const MOTTO = { kepala: ["Mencetak Generasi", "Qur'ani yang"], papan: [["Kokoh", "Imannya"], ["Mulia", "Akhlaknya"], ["Terampil", "dan Mandiri"]] };
+const Kenali = () => html`<span class="pt-ken" role="img" aria-label="Gedung Kampung Qur'an Al Muawanah. Mencetak Generasi Qur'ani yang Kokoh Imannya, Mulia Akhlaknya, Terampil dan Mandiri"><img class="pt-gd" style=${`background-image:url(${HERO_GEDUNG})`} src="tamu/gedung-tinggi.webp?v=1" alt="" />
+  <b aria-hidden="true">${MOTTO.kepala.map((b, j) => html`<span key=${j}>${b.split(" ").map((k, m) => html`<i key=${k} style=${`--n:${j * 2 + m}`}>${k}</i> `)}</span>`)}</b>
+  <span class="pt-papan" aria-hidden="true">${MOTTO.papan.map((x, j) => html`<em key=${j} style=${`--n:${j}`}>${x[0]}<br />${x[1]}</em>`)}</span></span>`;
 
 // satu poster (dipakai Beranda tamu & pratinjau Admin)
 export function PosterTamu({ s, foto, diam }) {
@@ -80,14 +83,14 @@ export function PosterTamu({ s, foto, diam }) {
   return link && !diam ? html`<a class=${kls} href=${link} target="_blank" rel="noopener" aria-label=${s.judul || "Buka poster"}>${isi}</a>` : html`<div class=${kls}>${isi}</div>`;
 }
 
-// v8.85 (keputusan pengguna): poster berganti SENDIRI tanpa digeser, dan semua isinya bergerak. Slide ditumpuk lalu memudar bergantian
+// v8.85 (keputusan pengguna): poster berganti SENDIRI tanpa digeser, dan isinya muncul pelan berurutan (v8.87). Slide ditumpuk lalu memudar bergantian
 // (bukan jalur gulir: di iPhone sentuhan pertama dulu dianggap "ditunjuk" terus sehingga pergantian otomatis berhenti selamanya).
 // Berhenti hanya selama jari menempel, 4 detik setelah mouse digerakkan di atasnya, fokus papan ketik, poster tidak terlihat, atau animasi sambutan.
-const LAMA = s => (s && s.tipe === "video" ? 12000 : 6500);
+const LAMA = s => (s && s.tipe === "video" ? 12000 : 8000);
 export function PosterGeser({ lokal, fotoDari }) {
   const l = daftarPoster(lokal), n = l.length, kunci = l.map(s => s.id + (s.ts || "")).join("|"), ref = useRef(null), [st, setSt] = useState({ i: 0, lalu: -1, k: 0 }), i = Math.min(st.i, n - 1), lama = LAMA(l[i]);
   const ke = m => setSt(x => { const b = (m(x.i) + n) % n; return { i: b, lalu: b === x.i ? -1 : x.i, k: x.k + 1 }; });
-  useEffect(() => { if (st.lalu < 0) return; const t = setTimeout(() => setSt(x => ({ ...x, lalu: -1 })), 950); return () => clearTimeout(t); }, [st.k]);
+  useEffect(() => { if (st.lalu < 0) return; const t = setTimeout(() => setSt(x => ({ ...x, lalu: -1 })), 1150); return () => clearTimeout(t); }, [st.k]);
   useEffect(() => {
     const el = ref.current; if (!el || n < 2) return;
     let jalan = 0, jam = Date.now(), tekan = false, tunjuk = 0, x0 = 0, y0 = 0;
