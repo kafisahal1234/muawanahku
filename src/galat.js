@@ -43,6 +43,16 @@ export function pasangPemantau() {
   if (_pasang || typeof window === "undefined") return; _pasang = true;
   window.addEventListener("error", ev => { if (ev && ev.error) catatGalat(ev.error); else if (ev && ev.message) catatGalat({ message: ev.message, stack: (ev.filename || "") + ":" + (ev.lineno || 0) }); });
   window.addEventListener("unhandledrejection", ev => { const r = ev && ev.reason; catatGalat(r instanceof Error ? r : { message: "Promise ditolak: " + String((r && (r.message || r.code)) || r).slice(0, 200), stack: (r && r.stack) || "" }); });
+  pasangUkur();
+}
+// v9.8 layar yang lambat di HP pengguna (> 1,5 detik sejak diketuk sampai tergambar) ikut dicatat, supaya bisa diperbaiki dari keadaan sebenarnya.
+const LAMBAT = 1500;
+function pasangUkur() {
+  ["go", "replace", "setTab"].forEach(f => { const asli = nav[f]; if (typeof asli !== "function") return;
+    nav[f] = (...a) => { const t = performance.now(), layar = f === "setTab" ? "tab:" + a[0] : String(a[0]); let sembunyi = document.hidden; const cek = () => { sembunyi = true; }; document.addEventListener("visibilitychange", cek);
+      const h = asli.apply(nav, a);
+      requestAnimationFrame(() => requestAnimationFrame(() => { document.removeEventListener("visibilitychange", cek); const d = performance.now() - t; if (!sembunyi && d > LAMBAT && d < 60000) catatGalat({ message: "Layar lambat dibuka: " + layar, stack: `Waktu tampil ${(d / 1000).toFixed(1).replace(".", ",")} detik` }, { layar }); }));
+      return h; }; });
 }
 
 // ---------------- layar Admin: Laporan Galat ----------------
