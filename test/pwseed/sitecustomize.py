@@ -1,9 +1,9 @@
 # Uji lokal: isi data CONTOH (test/contoh/seed.json — nama fiktif) ke localStorage sebelum aplikasi dimuat.
-# mq:pernah-akun = HP pernah masuk akun (dibuka di layar masuk); setel mq:tamu-uji untuk menguji pengunjung baru.
+# v8.76: tanpa akun aplikasi selalu mulai di Beranda tamu. Skrip lama mulai di layar masuk → alamat diberi #masuk; setel mq:tamu-uji untuk menguji sebagai pengunjung.
 # Pakai: PYTHONPATH=test/pwseed python3 test/<skrip>.py
 import json, pathlib
 SEED = json.loads((pathlib.Path(__file__).resolve().parents[1] / "contoh" / "seed.json").read_text())
-JS = """(()=>{try{const K='muawanahku_demo_v1',S=%s;const d=JSON.parse(localStorage.getItem(K)||'{}');let ub=false;for(const c of ['staffEdit','akun','santriEdit']){d[c]=d[c]||{};for(const [k,v] of Object.entries(S[c])) if(!(k in d[c])){d[c][k]=v;ub=true;}}if(ub)localStorage.setItem(K,JSON.stringify(d));if(!localStorage.getItem('mq:tamu-uji'))localStorage.setItem('mq:pernah-akun','1');if(!localStorage.getItem('mq:panduan-uji'))localStorage.setItem('mq:panduan-lewati','1');}catch(e){}})();""" % json.dumps(SEED)
+JS = """(()=>{try{const K='muawanahku_demo_v1',S=%s;const d=JSON.parse(localStorage.getItem(K)||'{}');let ub=false;for(const c of ['staffEdit','akun','santriEdit']){d[c]=d[c]||{};for(const [k,v] of Object.entries(S[c])) if(!(k in d[c])){d[c][k]=v;ub=true;}}if(ub)localStorage.setItem(K,JSON.stringify(d));if(!localStorage.getItem('mq:tamu-uji')&&!localStorage.getItem('mk_user')&&!sessionStorage.getItem('mk_user')&&!location.hash){history.replaceState(null,'','#masuk');window.__mqMasuk=1;}if(!localStorage.getItem('mq:panduan-uji'))localStorage.setItem('mq:panduan-lewati','1');}catch(e){}})();""" % json.dumps(SEED)
 try:
     from playwright.async_api._generated import Browser
     _nc, _np = Browser.new_context, Browser.new_page

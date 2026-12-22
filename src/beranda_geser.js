@@ -36,7 +36,7 @@ const ukuranJudul = (t, arab) => { const n = String(t || "").length; return arab
 const ukuranArab = t => { const n = String(t || "").length; return n <= 40 ? 25 : n <= 80 ? 21 : 18; };
 
 // v5.84 video pendek tanpa suara (MP4 ≤ ±650 KB, disimpan di dokumen slide): berputar hanya saat terlihat; bila hemat gerak, berhenti di bingkai pertama.
-function Pemutar({ src, cls }) {
+export function Pemutar({ src, cls }) {
   const ref = useRef(null);
   useEffect(() => {
     const v = ref.current; if (!v) return; v.muted = true; v.defaultMuted = true;

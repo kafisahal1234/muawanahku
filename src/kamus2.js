@@ -46,6 +46,8 @@ export const KAMUS2 = {
 "Tautan (opsional)": ["Link (optional)", "رابط (اختياري)"],
 "Tulisan tombol": ["Button text", "نص الزر"],
 "Tampilan Beranda": ["Home Display", "عرض الرئيسية"],
+"Poster Tamu": ["Guest Posters", "ملصقات الزوار"],
+"Poster Beranda Tamu": ["Guest Home Posters", "ملصقات صفحة الزوار"],
 "Tampilan bawaan": ["Default display", "العرض الافتراضي"],
 "Mulai atur sendiri": ["Start customizing", "ابدأ التخصيص"],
 "Tambah geseran": ["Add slide", "إضافة شريحة"],

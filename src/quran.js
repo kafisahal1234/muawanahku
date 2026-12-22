@@ -108,6 +108,11 @@ function PilihTampilan({ x, onClose }) {
       <label class="qr-cek"><input type="checkbox" checked=${ingat} onChange=${e => setIngat(e.target.checked)} /> Jangan tanya lagi</label>
       <div class="qr-dlg-b"><button type="button" class="qr-b2" onClick=${onClose}>Batal</button><button type="button" class="qr-b1" onClick=${() => { if (ingat) tulis({ mode: m }); onClose(); nav.go(m === "halaman" ? "quranHalaman" : "quranAyat", { s: x.s, a: x.a }); }}>Buka</button></div></div></div>`;
 }
+// v8.76 Beranda tamu: lanjutkan bacaan terakhir di HP ini
+export function LanjutQuran() {
+  const x = baca().akhir, [tanya, setTanya] = useState(null); if (!x) return null;
+  return html`<button type="button" class="tm-lanjut" onClick=${() => buka(x.s, x.a, setTanya)}><${Icon} n="bookmark2" s=${20} /><span>Lanjutkan membaca<b>${label(x)}</b></span><${Icon} n="right" s=${18} /></button><${PilihTampilan} x=${tanya} onClose=${() => setTanya(null)} />`;
+}
 function LanjutBar({ setTanya }) {
   const x = baca().akhir; if (!x) return null;
   return html`<button type="button" class="qr-lanjut" onClick=${() => buka(x.s, x.a, setTanya)}><${Icon} n="bookmark2" s=${24} /><span><b>Lanjutkan Membaca</b><small>${label(x)}</small></span><${Icon} n="right" s=${22} /></button>`;
