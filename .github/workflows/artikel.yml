@@ -45,7 +45,7 @@ jobs:
           access_token_scopes: https://www.googleapis.com/auth/cloud-platform,https://www.googleapis.com/auth/youtube.readonly
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
       - name: Pasang firebase-admin
         if: github.event.inputs.uji != '1' && !github.event.inputs.panen
         run: mkdir -p /tmp/fa && cd /tmp/fa && npm init -y >/dev/null && npm install --no-audit --no-fund firebase-admin@13 >/dev/null && cp -r node_modules $GITHUB_WORKSPACE/
@@ -67,4 +67,4 @@ jobs:
           TZ: Asia/Jakarta
           TOKEN: ${{ steps.auth.outputs.access_token }}
           PANEN: ${{ github.event.inputs.panen }}
-        run: node --experimental-default-type=module tools/terkait/panen.mjs
+        run: npm ci --no-audit --no-fund --ignore-scripts >/dev/null && node tools/terkait/panen.mjs
