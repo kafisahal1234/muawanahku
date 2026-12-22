@@ -2,7 +2,7 @@
 // Hanya lisensi bebas (domain publik, CC0, CC BY, CC BY-SA) — nama fotografer & lisensi dicatat untuk dicantumkan.
 // Jalan di GitHub Actions (foto_unduh.yml mode commons): node tools/artikel/foto_commons.mjs
 import { mkdirSync, writeFileSync } from "fs";
-const UA = "MuawanahQu/1.0 (https://muawanahku.santripay.com; aplikasi pondok pesantren) Node.js";
+const UA = "MuawanahQu/1.0 (https://login.muawanahqu.com; aplikasi pondok pesantren) Node.js";
 const CARI = JSON.parse(process.env.CARI || "{}");
 const BEBAS = /^(public domain|pd|cc0|cc by|cc-by|cc by-sa|cc-by-sa)/i;
 const api = async q => (await fetch("https://commons.wikimedia.org/w/api.php?" + new URLSearchParams({ format: "json", origin: "*", ...q }), { headers: { "user-agent": UA } })).json();

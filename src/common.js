@@ -26,7 +26,7 @@ export function SantriPicker({ list, value, onChange, label = "Pilih santri" }) 
   return html`<div>
     <button type="button" class="in pick" style="display:flex;align-items:center;gap:10px;text-align:left;width:100%;border:1.5px solid #D3E0D8;border-radius:14px;padding:10px 12px;background:#fff;min-height:52px" onClick=${() => setOpen(true)}>
       ${s ? html`<span class="av" style="width:34px;height:34px;border-radius:11px">${initials(s.nama)}</span><span style="flex:1"><b style="display:block;font-size:14px">${s.nama}</b><small class="small">Kelas ${s.kelas}</small></span>`
-          : html`<span style="flex:1;color:#7A8F85">${label}</span>`}<${Icon} n="down" s=${18} c="#7A8F85" /></button>
+          : html`<span style="flex:1;color:#5D7066">${label}</span>`}<${Icon} n="down" s=${18} c="#7A8F85" /></button>
     <${Sheet} open=${open} title=${label} onClose=${() => setOpen(false)}>
       <${SearchBox} value=${q} onInput=${setQ} />
       ${shown.length ? html`<div class="list">${shown.map(x => html`<${Row} name=${x.nama} sub=${"Kelas " + (x.kelas || "—")} onClick=${() => { onChange(x.id); setOpen(false); setQ(""); }} />`)}</div>`

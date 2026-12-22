@@ -3,7 +3,7 @@ import { stempelImg, siapkanStempel } from "./stempel.js";
 import { useState, useEffect, useRef } from "preact/hooks";
 import { unduhPdf, htmlKePdf, htmlKePdfVektor } from "./pdf.js";
 import { unduhWord, htmlKeDocx } from "./word.js";
-import { html, nav, useApp, Icon, Card, SubHeader, Btn, Field, Seg, Hint , Confirm } from "./ui.js";
+import { html, nav, useApp, Icon, Card, SubHeader, Btn, Field, Seg, Hint , Confirm, useSinyal } from "./ui.js";
 import { get, put, toast } from "./store.js";
 import { DATA } from "./data.js";
 import { paket, muatPaket } from "./paket.js";
@@ -177,7 +177,7 @@ export function RaporView({ sid }) {
   const simpan = async () => { if (await put("raporCatatan", key, { santri: sid, periode, teks, oleh: m.id, ts: Date.now() })) toast("Catatan wali asrama tersimpan"); };
   const [aiBusy, aiRun] = useAIRun();
   const kurang = L.kurangRapor(sid, periode), [tanya, setTanya] = useState(null);
-  const [, setDok] = useState(!!paket("dok")); const [, setSt] = useState(0); useEffect(() => { if (!paket("dok")) muatPaket("dok").then(() => setDok(true), () => { }); siapkanStempel(() => setSt(x => x + 1)); }, []);
+  const [, setDok] = useState(!!paket("dok")); const [, setSt] = useState(0); useEffect(() => { if (!paket("dok")) muatPaket("dok").then(() => setDok(true), () => { }); siapkanStempel(() => setSt(x => x + 1)); }, [useSinyal()]);
   const cekDulu = f => (kurang.length ? setTanya(() => f) : f()); // v6.37: peringatan sebelum unduh bila nilai belum lengkap
   return html`<${SubHeader} title="Rapor" sub=${s.nama}><${Seg} items=${[["mid", "Tengah semester"], ["smt", "Akhir semester"]]} value=${periode} onChange=${setPeriode} /></${SubHeader}>
     <style>${RP_CSS}</style><div class="wrap">
