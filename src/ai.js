@@ -4,8 +4,8 @@
 // Semua fitur AI memanggil tanyaAI(); hasil AI selalu ditampilkan dulu untuk diperiksa sebelum disimpan.
 import { S } from "./store.js";
 import { nav } from "./ui.js";
-import { ymdWib as L_today } from "./waktu.js";
-import { firebaseApp, V, imp } from "./cloud.js";
+import { ymdWib as L_today, kini } from "./waktu.js";
+import { firebaseApp, V, imp, bacaDoc, tulisDoc } from "./cloud.js";
 
 // Urutan: cepat dulu. 3.6 Flash (pikir minimal) → 3.5 Flash-Lite (tercepat) → 3.8 Flash → 2.5 Flash
 const MODELS = ["gemini-3.6-flash", "gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-2.5-flash"];
@@ -55,7 +55,23 @@ export const batasJatah = () => (nav.user && nav.user.kind === "wali" ? JATAH_WA
 const kunciJatah = () => "mq:ai-jatah:" + (nav.user ? nav.user.id : "x");
 export function jatahTerpakai() { try { const o = JSON.parse(localStorage.getItem(kunciJatah()) || "{}"); return o.t === L_today() ? o.n || 0 : 0; } catch (e) { return 0; } }
 export const sisaJatah = () => Math.max(0, batasJatah() - jatahTerpakai());
-export function pakaiJatah() { try { localStorage.setItem(kunciJatah(), JSON.stringify({ t: L_today(), n: jatahTerpakai() + 1 })); } catch (e) { } }
+const simpanJatah = n => { try { localStorage.setItem(kunciJatah(), JSON.stringify({ t: L_today(), n })); } catch (e) { } };
+// v8.97 hitungan jatah juga disimpan di server (mk_aiJatah/<pelaku>_<hari ke-n WIB>), jadi tidak kembali penuh saat ganti HP atau
+// data aplikasi dihapus. Server tidak terjangkau / aturan belum dipasang → hitungan di HP yang dipakai.
+const hariJatah = () => Math.floor((kini() + 252e5) / 864e5), idJatah = () => (nav.user.kind === "wali" ? "w_" : "") + nav.user.id + "_" + hariJatah();
+export async function cekJatah() {
+  if (S.cloud && nav.user && nav.user.kind !== "tamu") try {
+    const d = await Promise.race([bacaDoc("aiJatah", idJatah(), true), new Promise((_, x) => setTimeout(() => x(new Error("lambat")), 4000))]);
+    if (d && d.n > jatahTerpakai()) simpanJatah(d.n);
+  } catch (e) { }
+  return sisaJatah();
+}
+export function pakaiJatah() {
+  const n = jatahTerpakai() + 1; simpanJatah(n);
+  if (!S.cloud || !nav.user || nav.user.kind === "tamu") return;
+  const id = idJatah(), hari = hariJatah();
+  (async () => { const d = await bacaDoc("aiJatah", id, true), m = ((d && d.n) || 0) + 1; if (m <= batasJatah()) await tulisDoc("aiJatah", id, { n: m, hari }); })().catch(() => { });
+}
 export const aiNama = () => ({ claude: "Claude", gemini: "Gemini", mock: "AI" }[aiMesin()] || "AI");
 
 function bersihJSON(t) {

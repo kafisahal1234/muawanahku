@@ -9,14 +9,14 @@ SURVEI = """()=>{const K='muawanahku_demo_v1',d=JSON.parse(localStorage.getItem(
  d.saran={sr1:{santri:S[6],oleh:'w_'+S[6],kat:'Makan',teks:'Mohon menu sayur ditambah.',ts:Date.now()-9e6,status:'baru'}};
  d.alumni={a1:{nama:'Alumni Contoh Satu',lulus:'2025',kelas:'9A',kota:'Metro',lanjut:'MA Contoh',hp:'0800000001',ts:1},a2:{nama:'Alumni Contoh Dua',lulus:'2024',ts:1}};
  d.alumniKabar={k1:{alumni:'a1',nama:'Alumni Contoh Satu',judul:'Diterima di MA Contoh',teks:'Alhamdulillah.',publik:true,oleh:'admin',ts:Date.now()-8e7}};d.izin={iz1:{santri:S[3],jenis:'Pulang',keluar:'2026-12-01T09:00',kembali:'2026-12-02T17:00',kembaliAktual:'2026-12-02T18:00',telat:true,keperluan:'Acara keluarga'}};
- d.log={l1:{ts:Date.now()-7e5,oleh:'syamsul',aksi:'Mengubah',col:'santriEdit',ket:'Santri contoh',beda:[['kelas','7','8']]}};localStorage.setItem(K,JSON.stringify(d))}"""
+ d.log={l1:{ts:Date.now()-7e5,oleh:'syamsul',aksi:'Mengubah',col:'santriEdit',id:S[3],ket:'Santri contoh',beda:[{k:'kelas',a:'7',b:'8'}]}};localStorage.setItem(K,JSON.stringify(d))}"""
 async def main(cuma):
     async with async_playwright() as p:
         b = await p.chromium.launch(); err = []
         async def buka(u, sandi, lebar=390, gelap=False, extra=""):
             c = await b.new_context(viewport={"width": lebar, "height": 844}, device_scale_factor=1, accept_downloads=True); pg = await c.new_page()
             pg.on("pageerror", lambda e: err.append(str(e)[:300])); pg.on("console", lambda m: err.append(m.text[:300]) if m.type == "error" and "ERR_" not in m.text and "Failed to load" not in m.text else None)
-            await pg.add_init_script("localStorage.setItem('mq:adzan','0');" + ("localStorage.setItem('mq:tema','gelap');" if gelap else "") + extra)
+            await pg.add_init_script("localStorage.setItem('mq:adzan','0');" + ("localStorage.setItem('mk_tema','gelap');" if gelap else "") + extra)
             await pg.goto(U); await pg.evaluate(SEED_KEGIATAN); await pg.evaluate(SURVEI); await pg.goto(U + "?a#masuk"); await pg.wait_for_timeout(700)
             if u:
                 if u == "wali":

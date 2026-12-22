@@ -1,7 +1,7 @@
 // Kebijakan Privasi MuawanahQu (v5.41) — SATU sumber teks: dipakai layar Kebijakan Privasi di aplikasi,
 // lembar "Kebijakan Privasi" di layar masuk, dan halaman publik dist/privasi.html (dibuat build.py) yang
 // alamatnya dicantumkan di Google Play Console & App Store Connect. Ubah teks di sini saja.
-export const PRIVASI_TGL = "22 Desember 2026";
+export const PRIVASI_TGL = "23 Desember 2026";
 export const PRIVASI_HTML = `
 <p>MuawanahQu adalah aplikasi internal Pondok Tahfidz Modern Kampung Qur'an Al Muawanah (Metro, Lampung) untuk mencatat kegiatan belajar santri. Catatan santri hanya bisa dibuka pengurus, ustadz/guru, dan wali santri yang diberi akun oleh pondok. Tidak ada pendaftaran akun dari dalam aplikasi. Menu umum (Al-Qur'an, tafsir, dzikir dan doa, jadwal sholat, tajwid, fiqih dan kitab, video, artikel, kuis, dan Kabar Pondok) bisa dibuka siapa saja tanpa akun; pilihan dan riwayat bacanya hanya disimpan di perangkat Anda.</p>
 <h4>Data yang dikumpulkan</h4><ul>
@@ -11,6 +11,9 @@ export const PRIVASI_HTML = `
 <li><b>Tanda tangan</b> Mudir, Wadir, dan wali asrama yang mereka simpan sendiri, khusus untuk dicetak pada surat, rapor, dan rekap resmi pondok.</li>
 <li><b>Kinerja ustadz</b>: nilai budaya kerja dari input harian, penilaian atasan, dan apresiasi — hanya untuk akun ustadz/staf; tidak terlihat oleh wali santri.</li>
 <li><b>Kabar, Story, dan komentar</b> yang Anda tulis di aplikasi.</li>
+<li><b>Saran wali</b>: hanya dibaca Mudir dan Admin beserta nama pengirimnya. <b>Jawaban survei</b> ditampilkan kepada Mudir dan Admin tanpa nama; penandanya disimpan agar satu wali mengisi satu kali.</li>
+<li><b>Data dan kabar alumni</b>: angkatan, kegiatan setelah lulus, kota, dan kontak, dikelola Admin dan dibaca ustadz. Kabar alumni tampil untuk umum hanya bila Admin menandai sudah diizinkan.</li>
+<li><b>Riwayat perubahan data</b>: akun yang menambah, mengubah, atau menghapus data, waktunya, dan isi sebelum serta sesudahnya.</li>
 <li><b>Alamat notifikasi HP</b> (token push) bila Anda mengaktifkan notifikasi.</li></ul>
 <h4>Tujuan</h4><p>Data dipakai hanya untuk administrasi pendidikan dan pembinaan santri: rekap, rapor, notifikasi, dan informasi kepada wali. Data <b>tidak dipakai untuk iklan, tidak dijual, dan tidak dibagikan</b> kepada pihak luar. Aplikasi tidak memuat iklan dan tidak memakai pelacak pihak ketiga.</p>
 <h4>Data anak</h4><p>Sebagian besar santri berusia di bawah 18 tahun. Datanya dikelola pondok sebagai lembaga pendidikan, dengan sepengetahuan wali. Santri tidak memiliki akun sendiri; aplikasi dipakai oleh orang dewasa (pengurus, ustadz, dan wali).</p>
@@ -25,7 +28,7 @@ export const PRIVASI_HTML = `
 <li><b>Google Gemini</b> (Asisten AI dan Tanya Kitab) — pertanyaan yang Anda ketik beserta data yang dibutuhkan untuk menjawabnya dikirim ke Google untuk diproses. Asisten hanya membaca data sesuai hak akses akun Anda. Tanya Kitab hanya mengirim pertanyaan dan potongan kitab, tanpa nama atau data akun.</li>
 <li><b>Google Fonts</b> (huruf tampilan).</li>
 <li><b>Laporan galat</b>: bila aplikasi mengalami kesalahan, HP mengirim catatan teknis (pesan kesalahan, layar, versi aplikasi, jenis HP, dan id akun) ke database pondok agar bisa diperbaiki. Tanpa isi data santri; hanya Admin yang membaca; dihapus otomatis setelah 30 hari.</li>
-<li><b>Quran.com / quranicaudio.com</b>, <b>everyayah.com</b>, dan <b>islamic.network</b> (suara murottal di menu Al-Qur'an) — hanya saat Anda menekan Putar atau Unduh suara; HP mengambil rekaman surah/ayat dan data waktu ayat, tanpa data akun atau santri. Suara yang diunduh untuk offline disimpan di HP ini saja (bisa dihapus di Al-Qur'an → Pengaturan → Unduh suara), tidak di database pondok.</li>
+<li><b>Quran.com / quranicaudio.com</b>, <b>everyayah.com</b>, dan <b>islamic.network</b> (suara murottal di menu Al-Qur'an dan bacaan ayat di Kuis Islami) — saat Anda menekan Putar atau Unduh suara, atau saat bermain kuis dengan bacaan ayat menyala (bisa dimatikan di Atur suara); HP mengambil rekaman surah/ayat dan data waktu ayat, tanpa data akun atau santri. Suara yang diunduh untuk offline disimpan di HP ini saja (bisa dihapus di Al-Qur'an → Pengaturan → Unduh suara), tidak di database pondok.</li>
 <li><b>YouTube (youtube-nocookie.com)</b> (video pengajaran di menu Tajwid dan Video Islami) — hanya saat Anda mengetuk video; tanpa data akun atau santri.</li></ul>
 <h4>Izin perangkat</h4><ul>
 <li><b>Kamera / galeri</b>: hanya saat Anda mengunggah foto (bukti, profil, tanda tangan, Story, atau lampiran Asisten AI). Penghapusan latar foto dilakukan di HP Anda sendiri.</li>
@@ -36,6 +39,7 @@ export const PRIVASI_HTML = `
 <h4>Penyimpanan dan masa simpan</h4><ul>
 <li>Catatan pendidikan disimpan selama santri belajar di pondok dan sesuai ketentuan arsip pondok.</li>
 <li>Posting Kabar beserta Barakallah dan komentarnya dihapus otomatis setelah 2,5 tahun; Story hilang setelah 24 jam.</li>
+<li>Admin, Mudir, dan Wadir bisa mengunduh data bidangnya ke Excel untuk arsip pondok. Berkasnya dibuat di perangkat dan tidak dikirim ke layanan lain.</li>
 <li>Penanda bacaan Al-Qur'an, hitungan dzikir, dan pengaturan tampilan hanya disimpan di HP Anda.</li></ul>
 <h4>Keamanan</h4><p>Setiap akun dilindungi kata sandi (wali santri masuk dengan NIS dan kata sandi) dan dibatasi sesuai perannya oleh aturan keamanan database. Kata sandi disimpan dalam bentuk acak (hash), bukan teks asli. Koneksi ke server selalu terenkripsi (HTTPS).</p>
 <h4 id="hapus-akun">Hak Anda dan penghapusan akun/data</h4><ul>

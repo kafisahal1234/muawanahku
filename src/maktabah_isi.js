@@ -7,6 +7,11 @@ import { SYARAH_SAFINAH } from "./kasyifah_peta.js"; export { SYARAH_SAFINAH };
 export const halCetakKs = p => p < 13 ? p - 5 : p <= 128 ? p - 7 : p - 9; // cetakan 1298 H: PDF 11–12 ganda dengan 13–14, PDF 129–130 ganda dengan 127–128
 
 export function halamanDari(m, d) {
+  if (m.src === "teks") { // v8.97 kitab besar: teks Arab lengkap per halaman cetakan, belum berharakat & belum diterjemah (tools/kitab/teks)
+    return d.hal.map(([b, j, jAr, ke, cetak, isi], n) => { const [juz, hl] = cetak.includes("/") ? cetak.split("/") : ["", cetak];
+      return { n, bab: d.bagian[b][0], babAr: d.bagian[b][1], kepala: d.bagian[b][1], judul: j, judulAr: ke ? "" : jAr, ke, polos: 1,
+        blok: isi.map(t => (t[0] === "§" ? { ar: t.slice(1).trim(), matan: 1 } : { ar: t })), sumber: `${juz ? `Juz ${juz}, h` : "H"}alaman ${hl} cetakan` }; });
+  }
   if (m.src === "paket" && m.k === "safinah") {
     return d.bagian.flatMap(b => b.fasal.map(n => d.fasal.find(f => f.n === n)).filter(f => f && f.ar).map(f => ({
       n: f.n, bab: b.j, babAr: b.ar, judul: f.j, judulAr: f.n === 0 ? "مُقَدِّمَةٌ" : "فَصْلٌ",
