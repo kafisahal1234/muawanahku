@@ -26,7 +26,7 @@
 = إِنَّ
 1079.0 %P%d«Sesungguhnya Allah menggugurkan dari umatku (dosa) kekeliruan, lupa, dan apa yang mereka dipaksa melakukannya.» %T. Abu Hatim berkata: "Hadits ini tidak shahih."
 = عَنْ
-1080.0 %P, ia berkata: "Apabila seseorang mengharamkan istrinya (atas dirinya), hal itu bukan apa-apa." Dan ia membaca: "{1|Sungguh..bagimu}". %T: "Apabila seorang laki-laki mengharamkan istrinya atas dirinya, itu adalah sumpah yang harus ia bayar kafaratnya."
+1080.0 %P, ia berkata: "Apabila seseorang mengharamkan istrinya (atas dirinya), hal itu bukan apa-apa." Dan ia membaca: {1|Sungguh..bagimu}. %T: "Apabila seorang laki-laki mengharamkan istrinya atas dirinya, itu adalah sumpah yang harus ia bayar kafaratnya."
 1081.0 %P, bahwa putri Al-Jaun, ketika dibawa masuk kepada Rasulullah ﷺ dan beliau mendekatinya, berkata: "Aku berlindung kepada Allah darimu." Beliau bersabda: «Sungguh engkau telah berlindung kepada Yang Maha Agung. Kembalilah kepada keluargamu.» %T.
 = أَنَّ عَلٰى
 1082.0 %P%q«Tidak ada talak kecuali setelah nikah, dan tidak ada pemerdekaan budak kecuali setelah memiliki.» %T.

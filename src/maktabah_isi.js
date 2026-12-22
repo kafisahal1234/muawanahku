@@ -25,7 +25,8 @@ export function halamanDari(m, d) {
   if (m.src === "paket" && m.k === "bulugh") { // v8.57: satu halaman = satu bab, satu blok = satu hadits (nomor tebal)
     return d.bagian.flatMap(b => b.fasal.map(n => d.fasal.find(f => f.n === n)).filter(Boolean).map(f => ({
       n: f.n, bab: b.j, babAr: b.ar, judul: f.j, judulAr: f.ar,
-      blok: f.hadits.map(h => ({ ar: `(${angkaArab(h.no)}) ${h.ar}`, tr: `${h.no}. ${h.tr}` })) })));
+      blok: [...(f.intro || []).map(x => ({ ar: x.ar, tr: x.tr })), ...f.hadits.flatMap(h => { const no = h.lb || h.no; // v8.73: lb = nomor gabungan ("189–190") atau nomor dobel di cetakan ("783 (2)")
+        return (h.isi || [h]).map((x, i) => i ? { ar: x.ar, tr: x.tr } : { ar: `(${angkaArab(no).replace(/ \((.*)\)/, " مُكَرَّر").replace("–", "-")}) ${x.ar}`, tr: `${String(no).replace(" (2)", " (nomor sama)")}. ${x.tr}` }); })] })));
   }
   if (m.src === "paket" && m.k === "riyadh") { // v8.58: satu halaman = satu bab; pengantar bab (ayat) lalu hadits bernomor
     return d.bagian.flatMap(b => b.fasal.map(n => d.fasal.find(f => f.n === n)).filter(Boolean).map(f => ({ n: f.n, no: f.n, bab: b.j, babAr: b.ar, kepala: f.n ? `بَابٌ ${angkaArab(f.n)}` : b.ar, judul: f.j, judulAr: f.ar,

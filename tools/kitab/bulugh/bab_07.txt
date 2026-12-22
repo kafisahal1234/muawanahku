@@ -1,4 +1,4 @@
-@33 Kitab puasa
+@33 Kitab Puasa
 650.0 %P%q«Janganlah kalian mendahului Ramadhan dengan puasa satu hari atau dua hari, kecuali orang yang memang biasa berpuasa, maka hendaklah ia berpuasa.» %T.
 651.0 %P, ia berkata: "Siapa yang berpuasa pada hari yang diragukan, sungguh ia telah durhaka kepada Abul Qasim ﷺ." Al-Bukhari menyebutkannya secara mu'allaq, dan Al-Khamsah menyambungkan sanadnya. %T.
 = وَذَكَرَهُ الْبُخَارِيُّ تَعْلِيْقًا وَوَصَلَهُ
@@ -104,7 +104,7 @@
 = فِيْ لَيْلَةِ وَالرَّاجِحُ وَقْفُهُ تَعْيِيْنِهَا قَوْلًا أَوْرَدْتُهَا الْبَارِيْ
 706.0 %P, ia berkata: Aku bertanya: "Wahai Rasulullah, bagaimana pendapatmu bila aku mengetahui malam apakah Lailatul Qadar itu, apa yang aku ucapkan di dalamnya?" Beliau menjawab: Ucapkanlah: «Allahumma innaka 'afuwwun tuhibbul 'afwa fa'fu 'anni» (Ya Allah, sesungguhnya Engkau Maha Pemaaf, Engkau menyukai pemaafan, maka maafkanlah aku). %T.
 707.0 %P%q«Tidak boleh bersusah payah bepergian (untuk mencari keutamaan) kecuali ke tiga masjid: Masjidil Haram, masjidku ini, dan Masjidil Aqsha.» %T.
-@36 Kitab haji: keutamaannya dan siapa yang diwajibkan
+@36 Keutamaan haji dan siapa yang diwajibkan
 + بَابُ فَضْلِهِ وَبَيَانِ مَنْ فُرِضَ عَلَيْهِ
 708.0 %P%b«Umrah ke umrah adalah penghapus dosa di antara keduanya, dan haji mabrur tidak ada balasannya kecuali surga.» %T.
 = إِلَى

@@ -118,7 +118,7 @@
 ! الرَّجُلُ يُفْضِيْ
 1018.0 %P, dari ayahnya, ia berkata: Aku bertanya: "Wahai Rasulullah, apa hak istri salah seorang dari kami atas suaminya?" Beliau menjawab: «Engkau memberinya makan apabila engkau makan, memberinya pakaian apabila engkau berpakaian, tidak memukul wajah, tidak menjelek-jelekkan, dan tidak memisahkan diri darinya kecuali di dalam rumah.» %T, dan Al-Bukhari menyebutkan sebagiannya secara mu'allaq. %T.
 = زَوْجِ تُطْعِمُهَا فِي وَعَلَّقَ
-1019.0 %P, ia berkata: Orang-orang Yahudi mengatakan: "Apabila seorang laki-laki menggauli istrinya dari arah belakang pada kemaluannya, anaknya akan bermata juling." Maka turunlah ayat: "{1|Istrimu..bagimu}" dan seterusnya. %T.
+1019.0 %P, ia berkata: Orang-orang Yahudi mengatakan: "Apabila seorang laki-laki menggauli istrinya dari arah belakang pada kemaluannya, anaknya akan bermata juling." Maka turunlah ayat: {1|Istrimu..bagimu} dan seterusnya. %T.
 = كَانَتِ الْآيَةَ
 1020.0 %P%q«Seandainya salah seorang dari kalian, ketika hendak menggauli istrinya, mengucapkan: "Dengan nama Allah. Ya Allah, jauhkanlah kami dari setan, dan jauhkanlah setan dari apa yang Engkau rezekikan kepada kami," maka bila ditakdirkan bagi keduanya anak dari hubungan itu, setan tidak akan membahayakannya selamanya.» %T.
 = اَللّٰهُمَّ يَضُرَّهُ
