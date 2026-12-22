@@ -8,7 +8,7 @@ ASETV = _hv.hexdigest()[:10]
 import json as _json, os as _os
 PAKET = {}
 for _p in ["dok", "kamus", "poster", "harian", "kitab"]:
-    _r = subprocess.run(["npx", "esbuild", f"src/paket_{_p}.js", "--bundle", "--format=iife", "--minify", "--target=es2019", f"--outfile=dist/_p_{_p}.js"], capture_output=True, text=True)
+    _r = subprocess.run(["npx", "esbuild", f"src/paket_{_p}.js", "--bundle", "--format=iife", "--minify", "--charset=utf8", "--target=es2019", f"--outfile=dist/_p_{_p}.js"], capture_output=True, text=True)
     if _r.returncode: print(_r.stderr); sys.exit(1)
     _b = open(f"dist/_p_{_p}.js", "rb").read(); _h = hashlib.sha1(_b).hexdigest()[:10]
     for _old in glob.glob(f"dist/{_p}.*.js"): _os.remove(_old)
