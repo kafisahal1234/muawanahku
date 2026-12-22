@@ -6748,3 +6748,12 @@ html[data-tema=gelap] .mk-panel button.on{background:#2C3B60;color:#fff}
 }
 /* HP: nama kitab utuh dua baris (jumlah halaman sudah ada di bawah layar) */
 @media (max-width:600px){.mk-top.gelap .mk-tt small{display:none}.mk-top.gelap .mk-tt b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:normal;font-size:15px;line-height:1.22}.mk-top.gelap .mk-alat .mk-ib,.mk-top.gelap>.mk-alat .mk-ib{margin-left:4px}}
+/* ===== v8.72 Tanya Kitab tanpa AI: pilihan soal bila belum yakin ===== */
+.tk-kira{margin:0 0 9px;font-size:13.5px;line-height:1.5;color:var(--tk-redup)}
+.tk-kira b{font-weight:700;color:inherit}
+.tk-st.s-pilihan{color:#8A5E14}
+html[data-tema=gelap] .tk-st.s-pilihan{color:#E3BE72}
+.tk-pilih{margin-top:10px;border-top:1px solid var(--tk-garis);border-bottom:1px solid var(--tk-garis)}
+.tk-pilih .tq-b{padding:12px 2px;min-height:52px}
+.tk-cari{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;padding:10px 2px;border:0;border-top:1px solid var(--tk-garis);background:none;font:inherit;font-size:14px;font-weight:600;color:var(--tk-hijau);text-align:left;cursor:pointer}
+.tk-cari:focus-visible{outline:2px solid var(--tk-hijau);outline-offset:-2px}
