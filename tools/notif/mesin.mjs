@@ -27,10 +27,11 @@ export async function kirimEv({ db, fcm, I, ev, cols, now, log = console.log, ta
   const tok = []; (await db.collection("mk_pushToken").get()).forEach(d => tok.push({ id: d.id, ...d.data() }));
   const cocok = (t, p) => (p.semua ? t.jenis === p.semua : t.jenis === p.jenis && t.uid === p.uid);
   const pesan = [];
+  // aplikasi Android membunyikan adzan sendiri, jadi notifikasi waktu sholat tidak dikirim ke sana.
   // semua notifikasi dikirim (tanpa pilihan kategori). Satu HP bisa terdaftar untuk beberapa akun:
   // tiap notifikasi dikirim SEKALI per HP; bila HP memegang >1 akun, judul diberi nama akun tujuannya.
   const akunPerToken = new Map(); tok.forEach(t => { if (!akunPerToken.has(t.token)) akunPerToken.set(t.token, new Set()); akunPerToken.get(t.token).add(t.jenis + ":" + t.uid); });
-  ev.forEach(e => { const per = new Map(); tok.filter(t => e.penerima.some(p => cocok(t, p))).forEach(t => { if (!per.has(t.token)) per.set(t.token, []); per.get(t.token).push(t); });
+  ev.forEach(e => { const per = new Map(); tok.filter(t => e.penerima.some(p => cocok(t, p)) && !(e.kat === "sholat" && t.perangkat === "Aplikasi Android")).forEach(t => { if (!per.has(t.token)) per.set(t.token, []); per.get(t.token).push(t); });
     per.forEach((ts, token) => { const banyak = akunPerToken.get(token).size > 1, umum = e.penerima.some(p => p.semua);
       const label = banyak && !umum ? ts.map(t => I.namaAkun(t.jenis, t.uid)).join(", ") : "";
       pesan.push({ e: label ? { ...e, judul: `${e.judul} · ${label}` } : e, t: ts[0] }); }); });

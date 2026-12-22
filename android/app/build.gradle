@@ -1,0 +1,35 @@
+plugins { id "com.android.application" }
+
+android {
+    namespace "com.muawanahqu.app"
+    compileSdk 36
+    defaultConfig {
+        applicationId "com.muawanahqu.app"
+        minSdk 23
+        targetSdk 36
+        versionCode((System.getenv("NOMOR_VERSI") ?: "1").toInteger())
+        versionName "1.0"
+    }
+    // Kunci tanda tangan TIDAK pernah ada di repo: hanya dibaca dari lingkungan (rahasia GitHub) saat ada.
+    signingConfigs {
+        unggah {
+            if (System.getenv("KUNCI_BERKAS")) {
+                storeFile file(System.getenv("KUNCI_BERKAS"))
+                storePassword System.getenv("KUNCI_SANDI")
+                keyAlias System.getenv("KUNCI_NAMA") ?: "unggah"
+                keyPassword System.getenv("KUNCI_SANDI")
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (System.getenv("KUNCI_BERKAS")) signingConfig signingConfigs.unggah
+        }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+
+dependencies {
+    implementation "com.google.androidbrowserhelper:androidbrowserhelper:2.6.2"
+}
