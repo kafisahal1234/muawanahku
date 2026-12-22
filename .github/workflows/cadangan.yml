@@ -1,0 +1,38 @@
+name: Periksa cadangan database
+
+# "lihat" = hanya menampilkan jadwal & daftar cadangan.
+# "pulih" = memulihkan cadangan terbaru ke database SEMENTARA bernama uji-pulih, mencocokkan jumlah dokumen, lalu menghapusnya.
+# Database asli "(default)" hanya dibaca. Yang ditampilkan hanya jumlah dokumen, bukan isinya.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: lihat atau pulih
+        type: choice
+        options: [lihat, pulih]
+        default: lihat
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: cadangan
+  cancel-in-progress: false
+
+jobs:
+  cadangan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: google-github-actions/auth@v2
+        id: auth
+        with:
+          workload_identity_provider: projects/520791575014/locations/global/workloadIdentityPools/github/providers/muawanahku
+          service_account: firebase-adminsdk-fbsvc@muawanahku-15687.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_lifetime: 3600s
+      - run: node tools/cadangan/periksa.mjs ${{ inputs.mode }}
+        env:
+          TOKEN: ${{ steps.auth.outputs.access_token }}
