@@ -1,4 +1,4 @@
-// v9.4 Satu susunan jawaban untuk semua tempat: Tanya Kitab (bank, kutipan, dan AI), halaman soal fiqih & tajwid, PDF, dan WhatsApp.
+// v9.5 Satu susunan jawaban untuk semua tempat: Tanya Kitab (bank, kutipan, dan AI), halaman soal fiqih & tajwid, PDF, dan WhatsApp.
 // Urutannya selalu: inti jawaban → yang ditanyakan → penjelasan → contoh → pendapat 4 mazhab → praktik di Indonesia → arti istilah.
 // Bahan mentahnya teks ringan (**tebal**, "- butir", "1. langkah") supaya riwayat percakapan lama tetap terbaca.
 import { MAZHAB } from "./fiqih_peta.js";

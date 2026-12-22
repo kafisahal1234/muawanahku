@@ -628,6 +628,17 @@ export function izinAktif(sid) {
   return all("izin").filter(i => (!sid || i.santri === sid) && i.status === "aktif");
 }
 export function sedangIzin(sid) { return izinAktif(sid).length > 0; }
+// v9.4: santri yang tercatat sakit (menu Kesehatan) otomatis berstatus S di absen, paling lama 7 hari sejak catatan terakhir
+export const sedangSakit = sid => all("kesehatan").some(r => r.santri === sid && !r.sembuh && r.mulai <= today() && kini() - Math.max(r.ts || 0, (r.diubah || {}).ts || 0) < 7 * 864e5);
+export const absenAwal = sid => (sedangIzin(sid) ? "I" : sedangSakit(sid) ? "S" : "H");
+export const absenKet = sid => (sedangIzin(sid) ? "Sedang izin · otomatis" : sedangSakit(sid) ? "Tercatat sakit · otomatis" : null);
+// v9.4 guru pengganti: izin ustadz lain pada tanggal itu yang ditugaskan ke akun ini (izinGuru.pengganti)
+export const isiPengganti = (lama, id) => (id ? { pengganti: id, penggantiTs: lama && lama.pengganti === id ? lama.penggantiTs || kini() : kini() } : { pengganti: "" });
+export const izinGuruPada = tgl => all("izinGuru").filter(i => i.tanggal === tgl).map(i => i.guru);
+export const absenHalaqahAda = (hid, tgl, sesi) => get("absenHalaqah", halaqahKey(hid, tgl, sesi));
+// ustadz yang izin hari itu, punya halaqah/jadwal mengajar, dan belum ada penggantinya
+export const izinTanpaPengganti = tgl => { const jd = new Set(jadwalHari(tgl).map(j => j.guru)); return all("izinGuru").filter(i => i.tanggal === tgl && !i.pengganti && (jd.has(i.guru) || (halaqahOf(i.guru) && sesiAktif(tgl, halaqahOf(i.guru).pondok).length))); };
+export const digantikan = (stId, tgl = today()) => all("izinGuru").filter(i => i.pengganti === stId && i.guru !== stId && i.tanggal === tgl);
 export function terlambat(i) { return i.status === "aktif" && i.kembali && new Date(i.kembali).getTime() < kini(); }
 
 // ---------------- absen ----------------

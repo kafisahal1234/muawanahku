@@ -1,4 +1,5 @@
 // Rapor persis mengikuti Format_Rapor_MuawanahQu (4 halaman A4: kop, A Tahfidz, B Mapel, C Mutaba'ah, D–E catatan, tanda tangan)
+import { prestasiRapor } from "./catatan_santri.js";
 import { stempelImg, siapkanStempel } from "./stempel.js";
 import { useState, useEffect, useRef } from "preact/hooks";
 import { unduhPdf, htmlKePdf, htmlKePdfVektor } from "./pdf.js";
@@ -37,7 +38,7 @@ export const RP_CSS = `.rp{font-family:Montserrat,Arial,sans-serif;color:#17181A
 .rp .qstats{display:flex;gap:8px;margin:2px 0 8px}.rp .qstat{flex:1;border:1px solid #000;border-top:3px solid #087A43;border-radius:6px;padding:7px 10px;background:#F4F7F9}
 .rp .qstat:nth-child(2){border-top-color:#3D5F78}.rp .qstat:nth-child(3){border-top-color:#E5AC4C}
 .rp .qstat span{display:block;font-size:12.5px;color:#3D5F78;font-weight:700}.rp .qstat b{display:block;font-size:19px;color:#17181A;margin:2px 0 1px}.rp .qstat small{font-size:12px;color:#2F3D46}
-.rp .qttd3{display:flex;justify-content:space-between;text-align:center;font-size:13.5px;margin-top:6px}.rp .qttd3>div{width:32%}.rp .qttd3 .qg{height:54px}.rp .qttd3 b{font-size:13px;white-space:nowrap}.rp .rp .qtgl{text-align:right;font-size:13.5px}.rp-mid .qsec{margin:6px 0 4px}.rp-mid .qstats{margin:2px 0 5px}.rp-mid .qstat{padding:4px 10px}.rp-mid .qstat b{font-size:18px;margin:0}.rp-mid .qstat small{display:block;font-size:12px;line-height:1.3}.rp-mid td{height:23px;padding-top:1px;padding-bottom:1px}.rp-mid th{height:23px}.rp-mid .qbox{min-height:0;padding:5px 12px;line-height:1.42}.rp-mid .qttd3{padding-left:40px}.rp-mid .qttd3>div{width:31%}.rp-mid .qttd3 .qg{height:36px}.rp-mid .qnote{margin:2px 0 3px!important}`;
+.rp .qttd3{display:flex;justify-content:space-between;text-align:center;font-size:13.5px;margin-top:6px}.rp .qttd3>div{width:32%}.rp .qttd3 .qg{height:54px}.rp .qttd3 b{font-size:13px;white-space:nowrap}.rp .rp .qtgl{text-align:right;font-size:13.5px}.rp-mid .qsec{margin:6px 0 4px}.rp-mid .qstats{margin:2px 0 5px}.rp-mid .qstat{padding:4px 10px}.rp-mid .qstat b{font-size:18px;margin:0}.rp-mid .qstat small{display:block;font-size:12px;line-height:1.3}.rp-mid td{height:23px;padding-top:1px;padding-bottom:1px}.rp-mid th{height:23px}.rp-mid .qbox{min-height:0;padding:5px 12px;line-height:1.42}.rp-mid .qttd3{padding-left:40px}.rp-mid .qttd3>div{width:31%}.rp-mid .qttd3 .qg{height:36px}.rp-mid .qnote{margin:2px 0 3px!important}.rp .rp-pres{padding-top:188px}.rp .rp-pres .qbox{min-height:98px}.rp .rp-pres .qbox.qe{min-height:64px}.rp .rp-pres .qket td{height:22px}.rp .rp-pres .qttd3{padding-left:40px}.rp .rp-pres .qttd3 .qg{height:78px}.rp .rp-pres .qttd3>div{width:31%}`;
 
 // tanda tangan tersimpan (Akun → Tanda Tangan) ditempel otomatis di atas nama
 const mdr = s => (s && L.mudirUntuk(L.pondokOfSantri(s))) || L.mudirStaff() || L.staffAman("syamsul");
@@ -55,6 +56,8 @@ const d = x => (x == null || x === "" ? "" : esc(x));
 
 // tabel identitas: nilai satu baris (tidak turun ke bawah); nama panjang dikecilkan sedikit agar tetap muat
 const identTabel = idr => `<table class="qid"><colgroup><col style="width:96px"><col style="width:244px"><col style="width:120px"><col></colgroup>${idr.map(r => `<tr><td class="qk">${r[0]}</td><td class="qv1"${String(r[1]).length > 30 ? ' style="font-size:11.5px"' : ""}>: <b>${esc(r[1])}</b></td><td class="qk">${r[2]}</td><td class="qv1">: <b>${esc(r[3])}</b></td></tr>`).join("")}</table>`;
+// v9.4 prestasi yang ditandai "Tulis di rapor" (paling banyak 3); tanpa prestasi = tidak ada tambahan apa pun
+const tPrestasi = (sid, rg) => { const l = prestasiRapor(sid, rg); return l.length ? `<div class="qlbl" style="margin-top:12px">Prestasi semester ini</div><table class="qket"><colgroup><col style="width:350px"><col style="width:140px"><col></colgroup><tr><th>Lomba / kegiatan</th><th>Capaian</th><th>Tingkat</th></tr>${l.map(r => `<tr><td>${esc(r.lomba)}</td><td class="qc">${esc(r.capaian)}</td><td class="qc">${esc(r.tingkat)}</td></tr>`).join("")}</table>` : ""; };
 export function raporHTML(sid, periode) {
   const s = L.santriById(sid), a = L.asramaById(s.asrama), mus = L.staffById(a.musyrif), h = L.hafalan(s);
   const rgS = L.periodeRange("semester"), nt = (get("nilaiTahfidz", sid) || {})[periode] || {}, kh = L.kehadiranHalaqah(sid, rgS), mb = L.mutPerButir(sid, rgS);
@@ -113,12 +116,16 @@ export function raporHTML(sid, periode) {
   // ---------- halaman 4: catatan & tanda tangan ----------
   const tgl = L.sekarangWib(), tg = `${tgl.getDate()} ${["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"][tgl.getMonth()]} ${tgl.getFullYear()}`;
   const ket = [["A", "Istimewa", "90 – 100", "90 – 100%"], ["B", "Baik", "80 – 89", "75 – 89%"], ["C", "Cukup", L.KKM + " – 79", "60 – 74%"], ["D", "Perlu bimbingan", "di bawah " + L.KKM, "di bawah 60%"]];
-  const p4 = `<div class="rp-page rp-p4">${head}<div class="qsec" style="margin-top:0">D. CATATAN WALI ASRAMA / WALI HALAQAH</div><div class="qbox">${esc(cat)}</div>
+  // v9.4 ada prestasi → tiga tanda tangan sebaris (seperti rapor tengah semester) agar tidak terdorong ke kaki halaman
+  const pres = tPrestasi(sid, rgS), kolomMudir = `<div class="qg">${ttdStempel(mdr(s).id)}</div><b style="text-decoration:underline">${esc(namaTtd(mdr(s).nama))}</b></div>`;
+  const ttd4 = pres ? `<div class="qtgl" style="margin-top:14px;text-align:right;font-size:13.5px">Metro, ${tg}</div><div class="qttd3" style="margin-top:6px"><div>Orang Tua / Wali<div class="qg"></div><b>_________________________</b></div><div>Wali Asrama<div class="qg">${ttdImg(mus && mus.id)}</div><b style="text-decoration:underline">${esc(namaTtd(mus.nama))}</b></div><div>Mengetahui, Mudir${kolomMudir}</div>`
+    : `<div class="qtgl" style="margin-top:18px;text-align:right;font-size:13.5px">Metro, ${tg}</div><div class="qttd" style="margin-top:6px"><div>Orang Tua / Wali<div class="qg"></div><b>______________________________</b></div><div>Wali Asrama / Wali Halaqah<div class="qg">${ttdImg(mus && mus.id)}</div><b style="text-decoration:underline">${esc(namaTtd(mus.nama))}</b></div></div>
+    <div class="qttd" style="margin-top:14px"><div>Mengetahui,<br>Mudir<div class="qg">${ttdStempel(mdr(s).id)}</div><b style="text-decoration:underline">${esc(namaTtd(mdr(s).nama))}</b></div></div>`;
+  const p4 = `<div class="rp-page rp-p4${pres ? " rp-pres" : ""}">${head}<div class="qsec" style="margin-top:0">D. CATATAN WALI ASRAMA / WALI HALAQAH</div><div class="qbox">${esc(cat)}</div>${pres}
     <div class="qsec">E. TANGGAPAN ORANG TUA / WALI</div><div class="qbox qe"></div>
     <div class="qlbl" style="margin-top:16px">Keterangan predikat</div><table class="qket"><colgroup><col style="width:80px"><col style="width:170px"><col style="width:200px"><col></colgroup><tr><th>Predikat</th><th>Arti</th><th>Nilai (Tahfidz dan Mapel)</th><th>Capaian Mutaba'ah dan Adab</th></tr>
     ${ket.map((r, i) => `<tr>${r.map((v, j) => `<td class="qc ${j === 0 ? "qb" : ""} ${i === 3 && j === 0 ? "qred" : ""}">${v}</td>`).join("")}</tr>`).join("")}</table>
-    <div class="qtgl" style="margin-top:18px;text-align:right;font-size:13.5px">Metro, ${tg}</div><div class="qttd" style="margin-top:6px"><div>Orang Tua / Wali<div class="qg"></div><b>______________________________</b></div><div>Wali Asrama / Wali Halaqah<div class="qg">${ttdImg(mus && mus.id)}</div><b style="text-decoration:underline">${esc(namaTtd(mus.nama))}</b></div></div>
-    <div class="qttd" style="margin-top:14px"><div>Mengetahui,<br>Mudir<div class="qg">${ttdStempel(mdr(s).id)}</div><b style="text-decoration:underline">${esc(namaTtd(mdr(s).nama))}</b></div></div>${foot}</div>`;
+    ${ttd4}${foot}</div>`;
   return p1 + p2 + p3 + p4;
 }
 
