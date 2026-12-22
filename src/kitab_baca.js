@@ -10,7 +10,8 @@ import { html, nav, useApp, Icon, Kerangka } from "./ui.js";
 import { muatPaket, paket } from "./paket.js";
 import { Kepala } from "./tajwid_game.js";
 import { normal } from "./buku_pdf.js";
-import { masalahFq } from "./fiqih_peta.js";
+import { memuat, letakKata } from "./tajwid_cari.js";
+import { masalahFq, pasangBank } from "./fiqih_peta.js";
 import { useTemaKitab, TombolTema } from "./tema_kitab.js"; // v8.55
 import { daftarVideo, KartuV } from "./video.js";
 import { daftarArtikel, ArtikelItem } from "./artikel.js";
@@ -28,7 +29,7 @@ export function useKitab(k) {
   return p ? p[k] || null : undefined;
 }
 export const kitabSiap = k => { const p = paket("kitab"); return p ? p[k] : null; };
-export const muatKitab = () => muatPaket("kitab").catch(() => null);
+export const muatKitab = () => muatPaket("kitab").then(p => { pasangBank(p.bank); return p; }).catch(() => null);
 
 const ada = f => !!(f && (f.ar || (f.bait && f.bait.length)));
 const fasalAda = d => d.fasal.filter(ada);
@@ -161,7 +162,6 @@ function bukaHalaman(d, f) { if (_bukaKitab) _bukaKitab([d.kitab, f.ks, null, f.
 
 // ---------- pencarian di dalam kitab (dipakai pencarian Fiqih/Tajwid) ----------
 let _idx = {};
-const memuat = (s, x) => x.length > 3 ? s.includes(x) : new RegExp("(^|[^a-z])" + x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "([^a-z]|$)").test(s);
 export function cariKitab(k, vs) {
   const d = kitabSiap(k); if (!d || !vs || !vs.length) return [];
   if (!_idx[k]) _idx[k] = fasalAda(d).map(f => { const bt = baitObj(f) ? f.bait : [];
@@ -176,7 +176,7 @@ export function cariKitab(k, vs) {
 export function BarisFasal({ k, o, vs }) {
   const d = kitabSiap(k), semua = (vs || []).flat().filter(x => x.length >= 3).sort((a, b) => b.length - a.length);
   let cup = o.f.tr || o.teks[0], bn = null;
-  for (const t of o.teks) { const lt = t.toLowerCase(); const x = semua.find(s => lt.includes(s)); if (x) { const j = lt.indexOf(x), a = Math.max(0, j - 50), z = Math.min(t.length, j + x.length + 70);
+  for (const t of o.teks) { const lt = t.toLowerCase(); const x = semua.find(s => letakKata(lt, s) >= 0); if (x) { const j = letakKata(lt, x), a = Math.max(0, j - 50), z = Math.min(t.length, j + x.length + 70);
     const mb = /^Bait (\d+):/.exec(t); if (mb) bn = +mb[1];
     cup = html`${a ? "…" : ""}${t.slice(a, j)}<mark>${t.slice(j, j + x.length)}</mark>${t.slice(j + x.length, z)}${z < t.length ? "…" : ""}`; break; } }
   return html`<button type="button" class="fq-baris" onClick=${() => nav.go("kitabFasal", { k, n: o.f.n, b: bn })}>

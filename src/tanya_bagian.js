@@ -1,0 +1,54 @@
+// v8.61 Bagian bersama asisten kitab: baris soal, pilihan soal per topik, saran saat mengetik, dan kotak tulis (ketik/bicara).
+// Tanda س (soal, tinta merah) dan ج (jawab, tinta hijau) mengikuti kebiasaan kitab soal-jawab di pesantren.
+import { useState, useEffect, useRef, useMemo } from "preact/hooks";
+import { html, Icon } from "./ui.js";
+import { toast } from "./store.js";
+import { BAB_FQ, MASALAH } from "./fiqih_peta.js";
+import { cariTanya, cocokDekat } from "./tanya_kitab.js";
+
+export const Soal = () => html`<i class="tq-s" aria-hidden="true">س</i>`;
+export const Jawab = () => html`<i class="tq-j" aria-hidden="true">ج</i>`;
+export function BarisSoal({ m, ket, onPilih }) {
+  return html`<button type="button" class="tq-b" onClick=${() => onPilih(m)}><${Soal} /><span><b>${m.t}</b>${ket ? html`<small>${ket}</small>` : null}</span><${Icon} n="right" s=${16} /></button>`;
+}
+export const soalBab = id => MASALAH.filter(m => m.bab === id);
+
+// lima soal yang berganti tiap hari, masing-masing dari topik berbeda
+const TOPIK_HARIAN = ["sholat", "thaharah", "adabquran", "hati", "puasa", "muamalah", "adabilmu", "nikah", "makanan", "zakat"];
+function soalHarian(n) {
+  const h = Math.floor((Date.now() + 7 * 36e5) / 864e5);
+  return [...Array(n)].map((_, i) => { const l = soalBab(TOPIK_HARIAN[(h + i) % TOPIK_HARIAN.length]); return l[(h * 7 + i * 3) % (l.length || 1)]; }).filter(Boolean);
+}
+const URUT_CHIP = ["sholat", "thaharah", "adabquran", "adabilmu", "hati", "puasa", "muamalah", "nikah", "makanan", "zakat", "jenazah", "haji", "waris", "qadha", "jinayat"];
+export function PilihSoal({ n = 5, onPilih, onSemua }) {
+  const [bab, setBab] = useState(""), l = bab ? soalBab(bab) : null, b = bab && BAB_FQ.find(x => x.id === bab), isi = l ? l.slice(0, n) : soalHarian(n);
+  return html`<div class="tq-pilih">
+    <div class="tq-chip" role="tablist" aria-label="Topik pertanyaan">${["", ...URUT_CHIP].map(id => html`<button type="button" role="tab" key=${id} aria-selected=${bab === id} onClick=${e => { setBab(id); e.currentTarget.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" }); }}>${id ? (BAB_FQ.find(x => x.id === id) || {}).judul : "Hari ini"}</button>`)}</div>
+    <div class="tq-l" key=${bab}>${isi.map(m => html`<${BarisSoal} key=${m.id} m=${m} onPilih=${onPilih} />`)}</div>
+    ${onSemua ? html`<button type="button" class="tq-semua" onClick=${() => onSemua(bab)}>${b ? `Semua ${l.length} pertanyaan ${b.judul}` : `Semua ${MASALAH.length} pertanyaan`}<${Icon} n="right" s=${15} /></button>` : null}
+  </div>`;
+}
+// saran dari bank ketika sedang mengetik
+export const useSaran = (q, n = 4) => useMemo(() => (q.trim().length < 4 ? [] : cariTanya(q, n).filter(cocokDekat).map(x => x.m)), [q, n, MASALAH.length]);
+
+const SR = typeof window !== "undefined" && (window.SpeechRecognition || window.webkitSpeechRecognition);
+// kotak tulis asisten. besar = di Beranda (dua baris, tombol di bawah tulisan)
+export function KotakTanya({ onKirim, sibuk, onStop, petunjuk, besar, onKetik }) {
+  const [q, setQ0] = useState(""), [dengar, setDengar] = useState(false), inp = useRef(null), rec = useRef(null);
+  const setQ = v => { setQ0(v); if (onKetik) onKetik(v); };
+  useEffect(() => () => { if (rec.current) try { rec.current.stop(); } catch (e) { } }, []);
+  useEffect(() => { const el = inp.current; if (el) { el.style.height = "auto"; el.style.height = Math.min(besar ? 168 : 132, el.scrollHeight) + "px"; } }, [q]);
+  const kirim = () => { const t = q.trim(); if (!t || sibuk) return; if (dengar && rec.current) try { rec.current.stop(); } catch (e) { } setQ(""); if (inp.current && matchMedia("(pointer:coarse)").matches) inp.current.blur(); onKirim(t); };
+  const mic = () => { if (dengar && rec.current) { try { rec.current.stop(); } catch (e) { } return; }
+    const r = new SR(); rec.current = r; r.lang = "id-ID"; r.interimResults = true; const d = q ? q.trim() + " " : "";
+    r.onresult = e => setQ(d + [...e.results].map(x => x[0].transcript).join("")); r.onerror = e => { if (e.error !== "aborted" && e.error !== "no-speech") toast("Mikrofon tidak bisa dipakai.", "err"); }; r.onend = () => setDengar(false);
+    try { r.start(); setDengar(true); } catch (e) { toast("Mikrofon tidak bisa dipakai.", "err"); } };
+  const tMic = SR ? html`<button type="button" class=${"chat-send mic" + (dengar ? " on" : "")} aria-label=${dengar ? "Berhenti mendengarkan" : "Bicara"} onClick=${mic}><${Icon} n="mic" s=${21} /></button>` : null;
+  const tKirim = html`<button type="submit" class="chat-send" aria-label="Kirim pertanyaan" disabled=${!q.trim()}><${Icon} n="send" s=${21} /></button>`;
+  const tulis = html`<textarea ref=${inp} rows=${besar ? 2 : 1} class=${besar ? "" : "in"} value=${q} maxlength="1200" aria-label="Tulis pertanyaan" placeholder=${dengar ? "Mendengarkan…" : petunjuk || "Tulis pertanyaan Anda"} enterkeyhint="send" onInput=${e => setQ(e.target.value)}
+    onKeyDown=${e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing && (besar || matchMedia("(pointer:fine)").matches)) { e.preventDefault(); kirim(); } }}></textarea>`;
+  const kirimForm = e => { e.preventDefault(); kirim(); };
+  if (besar) return html`<form class="tq-kotak" onSubmit=${kirimForm}>${tulis}<div>${q ? html`<button type="button" class="tq-hapus" onClick=${() => { setQ(""); inp.current.focus(); }}>Hapus</button>` : html`<span></span>`}${tMic}${tKirim}</div></form>`;
+  return html`<form class="chat-bar" onSubmit=${kirimForm}>${tulis}
+    ${sibuk ? html`<button type="button" class="chat-send stop" aria-label="Hentikan jawaban" onClick=${onStop}><${Icon} n="stop" s=${18} w=${2.6} /></button>` : !q.trim() && tMic ? tMic : tKirim}</form>`;
+}

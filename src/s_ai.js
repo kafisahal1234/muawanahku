@@ -45,7 +45,7 @@ const inlineAI = (s, rujuk) => {
 };
 export function TeksAI({ t, rujuk }) { // rujuk(no) → tombol rujukan [S1] (Tanya Kitab, v8.59)
   const inl = s => inlineAI(s, rujuk);
-  const lines = String(t || "").replace(/\r/g, "").split("\n"), out = []; let i = 0;
+  const lines = String(t || "").replace(/\r/g, "").replace(/ ?((?:\[S\d\d?\])+)([.,;:])/g, "$2 $1").split("\n"), out = []; let i = 0;
   const sel = r => r.trim().replace(/^\||\|$/g, "").split("|").map(c => c.trim());
   while (i < lines.length) {
     const raw = lines[i], l = raw.trim();
