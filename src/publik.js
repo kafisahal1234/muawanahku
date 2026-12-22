@@ -27,7 +27,7 @@ import { KartuPasang } from "./pasang.js";
 import { KajianTamu } from "./video.js";
 import { KartuHariIni } from "./hariini.js";
 import { aturDaftarTab } from "./geser_tab.js";
-import { PosterGeser, salinanSlide, ID_SLIDE, SITUS, bagianPondok, linkPsb, FotoGedung } from "./poster_tamu.js";
+import { PosterGeser, salinanSlide, ID_SLIDE, SITUS, bagianPondok, tautanPsb, FotoGedung } from "./poster_tamu.js";
 import { PSB, psbTayang, DaftarGelombang, PosterUtuh } from "./psb_tamu.js";
 import { LanjutQuran } from "./quran.js";
 
@@ -240,15 +240,14 @@ const SOSMED = [...(SITUS.aktif ? [["web", "Website pondok", SITUS.nama, SITUS.u
 const IkonMerek = ({ j }) => (j === "web" ? html`<${Icon} n="globe" s=${20} w=${2.1} />` : html`<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path fill="currentColor" d=${j === "ig" ? IKON_IG : IKON_TIKTOK} /></svg>`);
 export function InfoPondok() {
   useApp(); const [, ulang] = useState(0), segar = () => ulang(x => x + 1);
-  const psb = linkPsb();
   useEffect(() => { const b = bagianPondok.ke; bagianPondok.ke = ""; if (!b) return; const t = setTimeout(() => { const el = document.getElementById("tm-" + b); if (el) el.scrollIntoView({ block: "center", behavior: "smooth" }); }, 260); return () => clearTimeout(t); }, []);
   return html`<div class="tm tm-pondok">
     <header class="tmp-h"><${FotoGedung} alt="Gedung pondok" /><div><h1>Kampung Qur'an Al Muawanah</h1><p>Pondok tahfidz modern di Metro, Lampung</p></div></header>
     <div class="wrap tm-isi tmp-isi">
       <section class="tmp-t"><p>Pondok tahfidz khusus putra tingkat SMP dan SMA yang memadukan hafalan Al-Qur'an, pembinaan adab di asrama, dan pelajaran sekolah.</p>
         <dl><div><dt>Pondok 29</dt><dd>Kelas 7 dan 8</dd></div><div><dt>Pondok 21</dt><dd>Kelas 9</dd></div><div><dt>Target hafalan</dt><dd>2 juz tiap semester</dd></div></dl></section>
-      <section class="tm-b" id="tm-psb"><${Judul} t=${"Penerimaan santri baru" + (psbTayang() ? " " + PSB.tahun : "")} /><div class="tmp-l tmp-akun">${psbTayang() ? html`<${DaftarGelombang} /><${PosterUtuh} />` : null}<p>${psb ? "Formulir dan syarat pendaftaran ada di tautan berikut." : "Syarat dan biaya bisa ditanyakan langsung ke pondok lewat Instagram. Alamat: Jl. Dewi Sartika 29, Banjarsari, Metro Utara, Kota Metro."}</p>
-        <a class="btn primary full" href=${psb || SOSMED.find(x => x[0] === "ig")[3]} target="_blank" rel="noopener">${psb ? "Buka pendaftaran" : "Tanya lewat Instagram"}</a></div></section>
+      <section class="tm-b" id="tm-psb"><${Judul} t=${"Penerimaan santri baru" + (psbTayang() ? " " + PSB.tahun : "")} /><div class="tmp-l tmp-akun">${psbTayang() ? html`<${DaftarGelombang} /><${PosterUtuh} />` : null}<p>Program, rincian biaya, dan pendaftaran lewat WhatsApp ada di website PSB. Alamat: Jl. Dewi Sartika 29, Banjarsari, Metro Utara, Kota Metro.</p>
+        <a class="btn primary full" href=${tautanPsb()} target="_blank" rel="noopener">Buka website pendaftaran</a></div></section>
       <section class="tm-b"><${Judul} t="Ikuti pondok" /><div class="tmp-l">${SOSMED.map(([j, t, h, u]) => html`<a class="tm-tautan" href=${u} target="_blank" rel="noopener"><span class=${"tm-tautan-ic m-" + j}><${IkonMerek} j=${j} /></span><span><b>${t}</b><small>${h}</small></span><${Icon} n="right" s=${18} /></a>`)}</div></section>
       <section class="tm-b"><${Judul} t="Akun pondok" /><div class="tmp-l tmp-akun"><p>Akun dibuat oleh pondok. Ustadz masuk dengan username, wali santri dengan NIS ananda untuk melihat hafalan, kehadiran, dan rekapnya.</p>
         <button type="button" class="btn primary full" onClick=${keHalamanMasuk}>Masuk ke akun</button></div></section>

@@ -9,7 +9,7 @@ import * as L from "./logic.js";
 import { HERO_GEDUNG } from "./hero_aset.js";
 import { bacaDoc, diStorage } from "./cloud.js";
 import { SlidePsb, SlideJadwal, psbTayang, statusPsb, PSB } from "./psb_tamu.js";
-import { slideDb, statusSlide, fotoSlide, linkAman, Pemutar, MAKS_SLIDE } from "./beranda_geser.js";
+import { slideDb, hadisBawaan, statusSlide, fotoSlide, linkAman, Pemutar, MAKS_SLIDE } from "./beranda_geser.js";
 
 // Website pondok: ganti `aktif` menjadi true setelah situsnya terbit (22 Des 2026 domain masih halaman parkir Hostinger)
 export const SITUS = { aktif: false, url: "https://muawanahqu.com", nama: "muawanahqu.com" };
@@ -42,31 +42,37 @@ function slideTamu(lokal) {
 }
 const keCari = b => { bagianPondok.ke = b; nav.setTab("info"); };
 export const bagianPondok = { ke: "" };
-const tentangPsb = s => /psb|ppdb|santri baru|daftar/i.test([s.judul, s.kecil, s.ket, s.link].join(" "));
-let _tayang = [];
-export const linkPsb = () => { const s = _tayang.find(x => tentangPsb(x) && linkAman(x.link)); return s ? s.link.trim() : ""; };
+const tentangPsb = s => /psb|ppdb|santri[\s_-]*baru|daftar/i.test([s.judul, s.kecil, s.ket, s.link].join(" "));
 
-// v8.81 poster PSB bergerak + jadwal di depan selama masa PSB, lalu foto gedung, lalu poster Admin.
-// Admin menayangkan poster PSB sendiri → slide PSB bawaan mengalah (jadwal tetap).
+// v8.84 tujuan semua poster PSB: website pondok bila sudah terbit, sementara ini website PSB (tautan di bio IG)
+export const tautanPsb = () => (SITUS.aktif ? SITUS.url : PSB.web);
+// Poster PSB bergerak + jadwal di depan selama masa PSB, lalu foto gedung, lalu poster Admin. Tidak boleh ada poster PSB dobel:
+// poster PSB Admin yang lebih baru dari slide bawaan menggantikannya, yang lebih lama tidak ditayangkan.
 export function daftarPoster(lokal) {
-  const adm = (_tayang = slideTamu(lokal).filter(s => statusSlide({ ...s, aktif: true }) === "aktif" && s.foto !== "bawaan:gedung" && s.id !== "bawaan2").sort((a, b) => (a.urut || 0) - (b.urut || 0)).slice(0, MAKS_SLIDE));
-  const psb = psbTayang() ? [...(adm.some(s => (s.tipe === "poster" || s.tipe === "video") && tentangPsb(s)) ? [] : [{ id: "psb", bawaan: "psb" }]), { id: "jadwal", bawaan: "jadwal" }] : [];
-  return [...psb, { id: "kenali", bawaan: "kenali" }, ...adm];
+  let adm = slideTamu(lokal).filter(s => statusSlide({ ...s, aktif: true }) === "aktif" && s.foto !== "bawaan:gedung" && !hadisBawaan(s)).sort((a, b) => (a.urut || 0) - (b.urut || 0));
+  const poster = s => s.tipe === "poster" || s.tipe === "video" || s.tipe === "foto", ganti = adm.some(s => poster(s) && tentangPsb(s) && (s.ts || 0) > PSB.dibuat);
+  if (psbTayang()) adm = adm.filter(s => !(poster(s) && tentangPsb(s)) || (s.ts || 0) > PSB.dibuat);
+  adm = adm.slice(0, MAKS_SLIDE);
+  // urutan (v8.84): gedung + motto pondok → PSB → jadwal PSB → poster Admin lainnya
+  if (!psbTayang()) return [{ id: "kenali", bawaan: "kenali" }, ...adm];
+  const psbAdm = adm.filter(s => poster(s) && tentangPsb(s));
+  return [{ id: "kenali", bawaan: "kenali" }, ...(ganti ? psbAdm : [{ id: "psb", bawaan: "psb" }]), { id: "jadwal", bawaan: "jadwal" }, ...adm.filter(s => !psbAdm.includes(s))];
 }
 
 // v8.80 foto resolusi penuh dari hosting; salinan kecil di bundel tampil dulu supaya tidak pernah kosong. Tidak ada tulisan di atas foto.
 export const FOTO_GEDUNG = "tamu/gedung.webp?v=1";
 export const FotoGedung = ({ alt = "", cls = "" }) => html`<img class=${"pt-gd " + cls} style=${`background-image:url(${HERO_GEDUNG})`} src=${FOTO_GEDUNG} alt=${alt} />`;
-const Kenali = () => html`<${FotoGedung} cls="pt-m" alt="Gedung Kampung Qur'an Al Muawanah" />`;
+// foto gedung dengan langit ditinggikan (aset_tamu/gedung-tinggi.webp) supaya atap tidak terkena buram iPhone & motto punya tempat kosong
+const Kenali = () => html`<span class="pt-ken"><img class="pt-gd" style=${`background-image:url(${HERO_GEDUNG})`} src="tamu/gedung-tinggi.webp?v=1" alt="Gedung Kampung Qur'an Al Muawanah" /><b>Mencetak Generasi Qur'ani<br />yang Berilmu dan Berakhlak</b></span>`;
 
 // satu poster (dipakai Beranda tamu & pratinjau Admin)
 export function PosterTamu({ s, foto, diam }) {
   if (s.bawaan) {
-    if (s.bawaan !== "kenali") return html`<button type="button" class="pt-s psb-s" aria-label=${`Penerimaan santri baru ${PSB.tahun}, tingkat ${PSB.tingkat}. ${statusPsb().teks}. Buka info pendaftaran`} onClick=${() => keCari("psb")}>${s.bawaan === "psb" ? html`<${SlidePsb} />` : html`<${SlideJadwal} foto=${html`<${FotoGedung} />`} />`}</button>`;
+    if (s.bawaan !== "kenali") return html`<a class="pt-s psb-s" href=${tautanPsb()} target="_blank" rel="noopener" aria-label=${`Penerimaan santri baru ${PSB.tahun}, tingkat ${PSB.tingkat}. ${statusPsb().teks}. Buka website pendaftaran`}>${s.bawaan === "psb" ? html`<${SlidePsb} />` : html`<${SlideJadwal} foto=${html`<${FotoGedung} />`} />`}</a>`;
     if (SITUS.aktif) return html`<a class="pt-s" href=${SITUS.url} target="_blank" rel="noopener"><${Kenali} /></a>`;
     return html`<button type="button" class="pt-s" onClick=${() => keCari("")}><${Kenali} /></button>`;
   }
-  const teks = !!(s.kecil || s.arab || s.judul || s.ket), link = linkAman(s.link) ? s.link.trim() : "", src = fotoSlide(foto), pas = s.mode === "pas" && s.tipe !== "foto";
+  const teks = !!(s.kecil || s.arab || s.judul || s.ket), link = linkAman(s.link) ? s.link.trim() : tentangPsb(s) ? tautanPsb() : "", src = fotoSlide(foto), pas = s.mode === "pas" && s.tipe !== "foto";
   const isi = html`${s.tipe === "video" ? (src ? html`<${Pemutar} src=${src} cls=${"pt-m" + (pas ? " pas" : "")} />` : null) : src ? html`<img class=${"pt-m" + (pas ? " pas" : "")} src=${src} alt=${teks ? "" : "Poster pondok"} />${pas ? html`<img class="pt-kabur" src=${src} alt="" />` : null}` : s.tipe === "polos" ? null : html`<span class="pt-muat"></span>`}
     ${teks ? html`<span class=${"pt-teks" + (s.tipe === "polos" ? " tengah" : "")}>${s.kecil ? html`<small>${s.kecil}</small>` : null}${s.arab ? html`<em dir="rtl">${s.arab}</em>` : null}${s.judul ? html`<b>${s.judul}</b>` : null}${s.ket ? html`<small>${s.ket}</small>` : null}</span>` : null}`;
   const kls = "pt-s" + (s.tipe === "polos" ? " polos" : "");

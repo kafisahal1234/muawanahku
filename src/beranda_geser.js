@@ -24,7 +24,7 @@ export function statusSlide(s, T = L.today()) {
   return "aktif";
 }
 // v8.0 (keputusan pengguna): geseran hadits bawaan tidak ditampilkan lagi, juga bila Admin dulu menyalinnya lewat "Mulai atur sendiri" (data tidak dihapus)
-const hadisBawaan = s => s.id === "bawaan2" || (s.tipe === "polos" && s.judul === SLIDE_BAWAAN[1].judul);
+export const hadisBawaan = s => s.id === "bawaan2" || (s.tipe === "polos" && s.judul === SLIDE_BAWAAN[1].judul);
 export const slideDb = () => all("slide").slice().sort((a, b) => (a.urut || 0) - (b.urut || 0) || (a.ts || 0) - (b.ts || 0));
 export function slideTayang() {
   const db = slideDb();
