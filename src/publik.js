@@ -194,10 +194,11 @@ export function KabarTamuTab() {
 
 // satu kabar: dibuka dari Beranda tamu atau dari tautan yang dibagikan
 export function KabarTamuSatu({ id }) {
-  useApp(); const lb = useLembar(), [sendiri, setSendiri] = useState(null), semua = kabarTamu(12), lain = semua.filter(k => k.id !== id && k.tipe !== "pengingat").slice(0, 5), x = semua.find(k => k.id === id) || (sendiri && sendiri.id ? lengkapi(sendiri) : null);
+  useApp(); const lb = useLembar(), [lama, setLama] = useState(false), [sendiri, setSendiri] = useState(null), semua = kabarTamu(12), lain = semua.filter(k => k.id !== id && k.tipe !== "pengingat").slice(0, 5), x = semua.find(k => k.id === id) || (sendiri && sendiri.id ? lengkapi(sendiri) : null);
+  useEffect(() => { const t = setTimeout(() => setLama(true), 6000); return () => clearTimeout(t); }, []); // database baru tersambung beberapa detik setelah dibuka → jangan buru-buru bilang tidak ada
   useEffect(() => { if (x || !S.cloud || !siapTamu()) return; let hidup = true; bacaDoc("publik", id).then(d => { if (hidup) setSendiri(d ? { ...d, id } : { kosong: 1 }); }).catch(() => { if (hidup) setSendiri({ kosong: 1 }); }); return () => { hidup = false; }; }, [id, siapTamu(), !!x]);
   return html`<div class="ig tm-kabar tm-satu"><${SubHeader} title="Kabar Pondok" />
-    ${x ? html`<div class="ig-feed"><${PostTamu} x=${x} ...${lb} />${lain.length ? html`<h2 class="tm-lain">Kabar lainnya</h2>${lain.map(k => html`<${PostTamu} key=${k.id} x=${k} ...${lb} />`)}` : null}</div>` : !siapTamu() || (S.cloud && !sendiri) ? html`<div class="ig-feed"><${Kerangka} n=${1} jenis="post" /></div>`
+    ${x ? html`<div class="ig-feed"><${PostTamu} x=${x} ...${lb} />${lain.length ? html`<h2 class="tm-lain">Kabar lainnya</h2>${lain.map(k => html`<${PostTamu} key=${k.id} x=${k} ...${lb} />`)}` : null}</div>` : !lama || !siapTamu() || (S.cloud && !sendiri) ? html`<div class="ig-feed"><${Kerangka} n=${1} jenis="post" /></div>`
       : html`<div class="kb-kosong-sec"><${Icon} n="kabar" s=${22} /><span><b>Kabar ini belum bisa ditampilkan</b><small>Mungkin sudah dihapus, atau internet sedang terputus.</small></span></div>`}
     <div class="wrap"><button type="button" class="btn ghost full" onClick=${() => nav.setTab("kabarTab")}>Lihat semua kabar</button></div>${lb.lembar}</div>`;
 }
