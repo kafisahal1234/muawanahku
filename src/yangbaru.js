@@ -9,6 +9,15 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v9.11", tgl: "23 Des 2026", penting: true,
+    staf: ["Cari kini satu kotak untuk seluruh aplikasi: santri, ustadz, menu, kabar, kitab, doa, artikel, dan video.",
+      "Riwayat Perubahan mencatat siapa mengubah data apa dan kapan, lengkap dengan isi sebelum dan sesudahnya.",
+      "Laporan bulanan santri bisa diunduh sebagai satu PDF, per santri atau satu asrama (Asrama Saya, menu Ringkasan ke Wali).",
+      "Admin, Mudir, dan Wadir: unduh data ke Excel dari menu Akun. Admin dan Mudir: baca saran wali dan buat survei.",
+      "Data Alumni diperbarui, dan kabar alumni bisa ditulis ke Kabar Pondok.",
+      "Akun, Bantuan, Panduan tiap menu: penjelasan singkat semua menu di akun Anda."],
+    wali: ["Laporan bulanan ananda bisa diunduh sebagai satu PDF.", "Sampaikan saran kepada pondok lewat Akun, Saran untuk pondok. Tanggapannya muncul di tempat yang sama.",
+      "Tombol kaca pembesar di Beranda mencari menu, kabar, doa, kitab, dan video sekaligus.", "Akun, Bantuan, Panduan tiap menu: penjelasan singkat semua menu."] },
   { v: "v9.10", tgl: "23 Des 2026", penting: true,
     staf: ["Di laptop, Beranda kini dua kolom: tugas hari ini di kiri, ayat dan doa hari ini di kanan.",
       "Urutan menu Beranda dirapikan: menu kerja lebih dulu, lalu menu ibadah dan belajar.",
