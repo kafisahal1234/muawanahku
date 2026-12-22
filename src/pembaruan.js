@@ -20,12 +20,12 @@ let status = "", dengar = new Set(), sedangCek = false, terakhir = 0;
 const set = s => { status = s; dengar.forEach(f => f(s)); };
 
 // layar isian: jangan dimuat ulang saat guru sedang di tengah mengisi (absen, setoran, nilai, mutaba'ah, dll.)
-const LAYAR_ISIAN = /^(absen|ziyadah|murojaah|tasmi|manzil|nilai|mutabaah|khidmah|jurnal|formBap|suratIzin|izin|biodata|story|album|tahsin|editSantri|formAkun|berandaAtur|kalender|kinerja)/i;
+const LAYAR_ISIAN = /^(absen|ziyadah|murojaah|tasmi|manzil|nilai|mutabaah|khidmah|jurnal|formBap|suratIzin|izin|biodata|story|album|tahsin|editSantri|formAkun|berandaAtur|kalender|kinerja|kuisMain)/i;
 // v6.84 (laporan pengguna: "diklik pdf dll malah refresh, loading masuk aplikasi"): dulu aplikasi dimuat ulang pada saat aman PERTAMA
 // — sering tepat setelah pengguna mengetuk sesuatu, jadi terasa "diketuk lalu refresh". Kini saat aplikasi terlihat hanya dimuat
 // ulang bila pengguna diam ≥ 45 dtk dan tidak sedang membaca (buku PDF, Al-Qur'an, dzikir); selain itu menunggu aplikasi ditutup /
 // pindah aplikasi (tak terlihat) atau pengguna mengetuk pil "Versi baru siap · Perbarui".
-const LAYAR_BACA = /^(bacaPdf|bukuTopik|tajwid|iqra|fiqih|tanyaKitab|maktabah|kitab|quran|dzikir|tasbih|tafsir|laporanBagian|kabar|story|artikel|video)/i;
+const LAYAR_BACA = /^(bacaPdf|bukuTopik|tajwid|iqra|fiqih|tanyaKitab|maktabah|kitab|quran|dzikir|tasbih|tafsir|laporanBagian|kabar|story|artikel|video|kuis)/i;
 const DIAM_MS = 45e3;
 let gerakTerakhir = Date.now();
 const tandaiGerak = () => { gerakTerakhir = Date.now(); };
