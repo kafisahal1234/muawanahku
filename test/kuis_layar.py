@@ -1,4 +1,4 @@
-# Uji v9.4 Kuis Islami (kebun + level + 8 permainan + musik, orang bicara, ayat) untuk tamu, ustadz, dan wali → test/out/kuis/ (server dist :8765).
+# Uji v9.5 Kuis Islami (kebun + level + 8 permainan + musik, orang bicara, ayat) untuk tamu, ustadz, dan wali → test/out/kuis/ (server dist :8765).
 # PYTHONPATH=test/pwseed python3 test/kuis_layar.py [360|390|1440|soal|suara|akun]   tanpa pilihan = semuanya bergantian; tiap bagian boleh dijalankan bersamaan.
 # Jalankan juga setelah soal diubah: node tools/kuis/rakit.mjs
 import sys; sys.path.insert(0, "test")

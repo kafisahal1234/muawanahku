@@ -41,6 +41,8 @@ export function entriRiwayat(col, list) {
   if (col === "bap") return { jud: `BAP · ${(L.santriById(r.santri) || {}).nama}`, det: r.pelanggaranNama, ic: "clipboard" };
   if (col === "nilaiMapel") return { jud: `Nilai ${L.mapelById(r.mapel).nama} · ${r.kelas}`, det: "Nilai projek, UTS, UAS & aspek", ic: "edit" };
   if (col === "pengumuman") return { jud: "Pengumuman", det: r.judul, ic: "megaphone" };
+  if (col === "kesehatan") return { jud: `Kesehatan · ${L.santriAman(r.santri).nama}`, det: `${r.keluhan} · ${L.fmtTgl(r.mulai)}`, ic: "clipboard" };
+  if (col === "prestasi") return { jud: `Prestasi · ${L.santriAman(r.santri).nama}`, det: `${r.capaian} · ${r.lomba}`, ic: "award" };
   if (col === "izinGuru") return { jud: `Izin guru · ${r.jenis}`, det: L.fmtTgl(r.tanggal), ic: "briefcase" };
   return { jud: col, det: "", ic: "clipboard" };
 }
