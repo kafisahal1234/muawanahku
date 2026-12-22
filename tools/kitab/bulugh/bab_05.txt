@@ -11,9 +11,11 @@
 = أَنْبَأَكَ
 451.0 %P, ia berkata: Apabila Rasulullah ﷺ berkhutbah, memerah kedua matanya, meninggi suaranya, dan memuncak kemarahannya, sampai seolah-olah beliau adalah pemberi peringatan akan datangnya pasukan musuh yang berkata: «Musuh akan menyerang kalian pada waktu pagi dan petang.» Beliau bersabda: «Amma ba'du. Sesungguhnya sebaik-baik perkataan adalah Kitab Allah, sebaik-baik petunjuk adalah petunjuk Muhammad, seburuk-buruk perkara adalah yang diada-adakan, dan setiap bid'ah adalah kesesatan.» %T: Khutbah Nabi ﷺ pada hari Jum'at: beliau memuji Allah dan menyanjung-Nya, kemudian setelah itu berbicara dengan suara yang tinggi. %T: «Siapa yang diberi petunjuk oleh Allah, tidak ada yang dapat menyesatkannya; dan siapa yang disesatkan-Nya, tidak ada yang dapat memberinya petunjuk.» %T: «dan setiap kesesatan tempatnya di neraka».
 = الْهَدْيِ هَدْيُ وَشَرَّ وَكُلَّ خُطْبَةُ النَّبِيِّ
+! وَخَيْرَ الْهَدْيِ
 452.0 %P%s«Sesungguhnya panjangnya shalat seseorang dan pendeknya khutbahnya adalah tanda kefahamannya (dalam agama).» %T.
 453.0 %P, ia berkata: Aku tidak menghafal surah "Qaf wal Qur-anil majid" kecuali dari lisan Rasulullah ﷺ, yang membacanya setiap Jum'at di atas mimbar ketika berkhutbah kepada orang-orang. %T.
 = رَسُوْلِ عَلَى النَّاسَ
+! كُلَّ جُمُعَةٍ
 454.0 %P%q«Siapa yang berbicara pada hari Jum'at ketika imam sedang berkhutbah, ia seperti keledai yang memikul kitab-kitab. Dan orang yang berkata kepadanya "diamlah", tidak ada (pahala) Jum'at baginya.» %T, dengan sanad yang tidak mengapa. Hadits ini menjelaskan:
 = تَكَلَّمَ فَهُوَ كَمَثَلِ الْحِمَارِ يَحْمِلُ أَسْفَارًا وَالَّذِيْ يَقُوْلُ أَنْصِتْ جُمُعَةٌ وَهُوَ يُفَسِّرُ
 455.0 hadits Abu Hurairah %h dalam Ash-Shahihain secara marfu': «Apabila engkau berkata kepada temanmu "diamlah" pada hari Jum'at ketika imam sedang berkhutbah, sungguh engkau telah berbuat sia-sia.»
@@ -25,6 +27,7 @@
 460.0 %P%q«Apabila salah seorang dari kalian telah shalat Jum'at, hendaklah ia shalat empat rakaat sesudahnya.» %T.
 = أَحَدُكُمُ
 461.0 %P, bahwa Mu'awiyah berkata kepadanya: "Apabila engkau telah shalat Jum'at, janganlah engkau sambung dengan shalat lain sampai engkau berbicara atau keluar, karena Rasulullah ﷺ memerintahkan kami demikian: agar kami tidak menyambung satu shalat dengan shalat lain sampai kami berbicara atau keluar." %T.
+! نُوْصِلَ صَلَاةً
 462.0 %P%q«Siapa yang mandi, kemudian mendatangi shalat Jum'at, lalu shalat (sunnah) sebanyak yang ditakdirkan baginya, kemudian diam sampai imam selesai dari khutbahnya, kemudian shalat bersamanya, diampuni baginya dosa antara Jum'at itu dan Jum'at yang lain, ditambah tiga hari.» %T.
 463.0 %P, bahwa Rasulullah ﷺ menyebut hari Jum'at lalu bersabda: «Di dalamnya ada satu waktu yang tidaklah seorang hamba muslim bertepatan dengannya ketika ia berdiri shalat memohon sesuatu kepada Allah 'Azza wa Jalla, melainkan Dia memberikannya kepadanya.» Beliau memberi isyarat dengan tangannya, menunjukkan singkatnya waktu itu. %T: «dan itu waktu yang singkat».
 = وَهُوَ اللهَ
@@ -57,6 +60,7 @@
 = قِبَلَ فَصَافَفْنَاهُمْ يُصَلِّيْ
 477.0 %P, ia berkata: Aku mengikuti shalat khauf bersama Rasulullah ﷺ. Kami berbaris dua shaf: satu shaf di belakang Rasulullah ﷺ, sedangkan musuh berada di antara kami dan kiblat. Nabi ﷺ bertakbir dan kami semua bertakbir. Kemudian beliau rukuk dan kami semua rukuk. Kemudian beliau mengangkat kepalanya dari rukuk dan kami semua bangkit. Kemudian beliau turun sujud bersama shaf yang di dekatnya, sedangkan shaf yang di belakang tetap berdiri menghadapi musuh. Ketika beliau selesai sujud, berdirilah shaf yang di dekatnya ... lalu ia menyebutkan haditsnya. %T: Kemudian beliau sujud dan shaf pertama sujud bersamanya. Ketika mereka berdiri, shaf kedua sujud. Kemudian shaf pertama mundur dan shaf kedua maju ... lalu ia menyebutkan yang semisalnya. Pada akhirnya: Kemudian Nabi ﷺ salam dan kami semua salam. %T.
 = صَلَاةَ النَّبِيُّ الصَّفُّ النَّبِيُّ
+! قَضَى السُّجُوْدَ
 478.0 %T dari Abu 'Ayyasy Az-Zuraqi semisalnya, dan ia menambahkan: bahwa shalat itu di 'Usfan.
 = أَبِيْ عَيَّاشٍ الزُّرَقِيِّ أَنَّهَا بِعُسْفَانَ
 ! مِثْلُهُ
@@ -99,6 +103,8 @@
 499.0 %P, ia berkata: Rasulullah ﷺ datang ke Madinah, sedangkan penduduknya mempunyai dua hari yang mereka pakai untuk bermain. Maka beliau bersabda: «Allah telah mengganti keduanya untuk kalian dengan dua hari yang lebih baik: hari Idul Adha dan hari Idul Fitri.» %T.
 = الْمَدِيْنَةَ وَيَوْمُ
 ! يَوْمُ الْأَضْحٰى
+! قَدِمَ رَسُوْلُ
+! يَوْمَ الْأَضْحٰى وَيَوْمَ الْفِطْرِ
 500.0 %P, ia berkata: Termasuk sunnah, engkau keluar menuju shalat hari raya dengan berjalan kaki. %T.
 = مِنَ
 501.0 %P, bahwa mereka terkena hujan pada hari raya, maka Nabi ﷺ shalat hari raya mengimami mereka di masjid. %T.
@@ -121,6 +127,7 @@
 = دَاوُدَ أُبَيِّ بْنِ صَلَّى فَرَكَعَ فِي
 510.0 %P, ia berkata: Tidaklah angin bertiup melainkan Nabi ﷺ berlutut di atas kedua lututnya dan berdoa: «Ya Allah, jadikanlah ia rahmat dan jangan Engkau jadikan azab.» %T.
 = هَبَّتْ رِيْحٌ قَطُّ إِلَّا جَثَا النَّبِيُّ عَلٰى اَللّٰهُمَّ عَذَابًا
+! رَحْمَةً
 511.0 %P, bahwa ia shalat ketika terjadi gempa dengan enam kali rukuk dan empat kali sujud, dan ia berkata: "Beginilah shalat (karena) tanda-tanda kekuasaan Allah." %T.
 = زَلْزَلَةٍ صَلَاةُ
 512.0 Asy-Syafi'i menyebutkan yang semisalnya dari 'Ali %h tanpa bagian akhirnya.
@@ -145,6 +152,7 @@
 + وَعَنْ سَعْدٍ رَضِيَ اللهُ عَنْهُ أَنَّ النَّبِيَّ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ دَعَا فِي الِاسْتِسْقَاءِ: «اَللّٰهُمَّ جَلِّلْنَا سَحَابًا كَثِيْفًا قَصِيْفًا دَلُوْقًا ضَحُوْكًا، تُمْطِرُنَا مِنْهُ رَذَاذًا قِطْقِطًا سَجْلًا، يَا ذَا الْجَلَالِ وَالْإِكْرَامِ» رَوَاهُ أَبُوْ عَوَانَةَ فِيْ «صَحِيْحِهِ».
 522.0 %P%b«Nabi Sulaiman 'alaihis salam keluar untuk memohon hujan, lalu ia melihat seekor semut telentang di atas punggungnya sambil mengangkat kaki-kakinya ke langit dan berkata: "Ya Allah, sesungguhnya kami adalah makhluk di antara makhluk-makhluk-Mu, kami tidak dapat lepas dari siraman air-Mu." Maka ia berkata: "Kembalilah kalian, sungguh kalian telah diberi hujan karena doa selain kalian."» %T.
 = يَسْتَسْقِيْ فَرَأٰى نَمْلَةً مُسْتَلْقِيَةً رَافِعَةً قَوَائِمَهَا إِلَى خَلْقٌ مِنْ غِنًى عَنْ سُقْيَاكَ لَقَدْ سُقِيْتُمْ بِدَعْوَةِ غَيْرِكُمْ
+! خَرَجَ سُلَيْمَانُ
 523.0 %P, bahwa Nabi ﷺ memohon hujan, lalu mengarahkan punggung kedua telapak tangannya ke langit. %T.
 @27 Bab pakaian
 + بَابُ اللِّبَاسِ
@@ -155,10 +163,12 @@
 = عَنْ
 527.0 %P, bahwa Nabi ﷺ memberi keringanan kepada 'Abdurrahman bin 'Auf dan Az-Zubair untuk memakai baju sutra dalam perjalanan karena penyakit gatal pada keduanya. %T.
 = بْنِ الْحَرِيْرِ سَفَرٍ
+! قَمِيْصِ الْحَرِيْرِ
 528.0 %P, ia berkata: Nabi ﷺ memberiku pakaian bergaris sutra, lalu aku keluar dengan memakainya. Aku melihat kemarahan di wajah beliau, maka aku membagi-bagikannya kepada perempuan-perempuan (keluarga)ku. %T.
 = النَّبِيُّ حُلَّةً
 529.0 %P%b«Emas dan sutra dihalalkan bagi perempuan umatku dan diharamkan atas laki-lakinya.» %T.
 = ذُكُوْرِهِمْ
+! لِإِنَاثِ
 530.0 %P%b«Sesungguhnya Allah menyukai, apabila Dia memberi nikmat kepada seorang hamba, tampak bekas nikmat-Nya pada orang itu.» %T.
 = إِذَا أَنْعَمَ
 531.0 %P, bahwa Rasulullah ﷺ melarang memakai kain qassi (bercampur sutra) dan kain yang dicelup 'ushfur (warna merah kekuningan). %T.

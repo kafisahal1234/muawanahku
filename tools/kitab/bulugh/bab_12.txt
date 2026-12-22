@@ -12,6 +12,8 @@
 1194.0 %P%q«'Ammar akan dibunuh oleh kelompok yang membangkang.» %T.
 1195.0 %P%q«Tahukah engkau, wahai Ibnu Ummi 'Abd, bagaimana hukum Allah tentang orang yang membangkang dari umat ini?» Ia menjawab: "Allah dan Rasul-Nya lebih mengetahui." Beliau bersabda: «Yang terluka di antara mereka tidak dihabisi, yang tertawan tidak dibunuh, yang lari tidak dikejar, dan harta mereka tidak dibagi.» Diriwayatkan oleh Al-Bazzar dan Al-Hakim. Al-Hakim menilainya shahih, tetapi ia keliru, karena pada sanadnya ada Kautsar bin Hakim, dan ia matruk (ditinggalkan haditsnya).
 = ابْنَ حُكْمُ اللهِ فِيْمَنْ يُجْهَزُ عَلٰى جَرِيْحِهَا يُقْتَلُ أَسِيْرُهَا وَلَا يُطْلَبُ يُقْسَمُ فَيْئُهَا فَوَهِمَ فَإِنَّ فِيْ كَوْثَرَ مَتْرُوْكٌ
+! فِيْمَنْ بَغٰى
+! كَوْثَرَ بْنَ
 1196.0 Telah shahih dari 'Ali, dari beberapa jalur, yang semisalnya secara mauquf. Diriwayatkan oleh Ibnu Abi Syaibah dan Al-Hakim.
 + وَصَحَّ عَنْ عَلِيٍّ مِنْ طُرُقٍ نَحْوُهُ مَوْقُوْفًا. أَخْرَجَهُ ابْنُ أَبِيْ شَيْبَةَ وَالْحَاكِمُ.
 1197.0 %P: Aku mendengar Rasulullah ﷺ bersabda: «Siapa yang datang kepada kalian ketika urusan kalian telah bersatu, dan ia hendak memecah belah jamaah kalian, maka bunuhlah ia.» %T. (Catatan tim: pelaksanaannya hanya wewenang pemerintah yang sah.)
@@ -20,6 +22,7 @@
 1198.0 %P%q«Siapa yang terbunuh karena membela hartanya, ia syahid.» %T.
 1199.0 %P, ia berkata: Ya'la bin Umayyah berkelahi dengan seorang laki-laki, lalu salah satunya menggigit yang lain, dan yang digigit menarik (tangannya) sehingga gigi serinya tercabut. Keduanya mengadukan perkara itu kepada Nabi ﷺ, lalu beliau bersabda: «Apakah salah seorang dari kalian menggigit saudaranya seperti unta jantan menggigit? Tidak ada diyat baginya.» %T.
 = ثَنِيَّتَهُ
+! يَعْلَى بْنُ
 1200.0 %P, ia berkata: Abu Al-Qasim ﷺ bersabda: «Seandainya seseorang mengintipmu tanpa izin lalu engkau melemparnya dengan kerikil sehingga mencederai matanya, tidak ada dosa atasmu.» Muttafaq 'alaih. Dalam satu lafaz Ahmad dan An-Nasa'i, yang dinilai shahih oleh Ibnu Hibban: «maka tidak ada diyat dan tidak ada qishash baginya».
 = فَحَذَفْتَهُ لِأَحْمَدَ
 ! لِأَحْمَدَ وَالنَّسَائِيِّ
@@ -72,6 +75,7 @@
 = لَمَّا عَلَى الْحَدَّ وَأَشَارَ إِلَيْهِ الْبُخَارِيُّ
 1224.0 %P, ia berkata: Li'an yang pertama dalam Islam adalah ketika Syarik bin Sahma' dituduh oleh Hilal bin Umayyah berzina dengan istrinya. Rasulullah ﷺ bersabda kepadanya: «(Datangkanlah) bukti, dan bila tidak, hukuman had di punggungmu ...» (dan seterusnya). %T.
 = شَرِيْكَ بْنَ قَذَفَهُ هِلَالُ بْنُ أُمَيَّةَ بِامْرَأَتِهِ رَسُوْلُ
+! أَوَّلُ لِعَانٍ
 1225.0 Dalam riwayat Al-Bukhari ada yang semisalnya dari hadits Ibnu 'Abbas.
 + وَهُوَ فِي الْبُخَارِيِّ نَحْوُهُ مِنْ حَدِيْثِ ابْنِ عَبَّاسٍ.
 1226.0 Dari 'Abdullah bin 'Amir bin Rabi'ah, ia berkata: "Sungguh aku telah mendapati Abu Bakr, 'Umar, 'Utsman, dan orang-orang sesudah mereka. Aku tidak melihat mereka mendera budak karena menuduh zina kecuali empat puluh kali." Diriwayatkan oleh Malik dan Ats-Tsauri dalam Jami'-nya.
@@ -85,6 +89,7 @@
 1230.0 %P%q«Allah melaknat pencuri; ia mencuri sebutir telur lalu tangannya dipotong, dan ia mencuri seutas tali lalu tangannya dipotong.» Muttafaq 'alaih pula.
 1231.0 %P%b«Apakah engkau meminta keringanan dalam salah satu hukuman had Allah?» Kemudian beliau berdiri dan berkhutbah: «Wahai manusia, sesungguhnya orang-orang sebelum kalian binasa karena apabila orang terpandang di antara mereka mencuri, mereka membiarkannya; dan apabila orang lemah di antara mereka mencuri, mereka menegakkan hukuman had atasnya ...» (dan seterusnya). %T. Dalam riwayatnya (Muslim) dari jalur lain, dari 'Aisyah %a: Ada seorang perempuan yang meminjam barang lalu mengingkarinya, maka Nabi ﷺ memerintahkan agar tangannya dipotong.
 = قَبْلَكُمْ امْرَأَةٌ
+! فَأَمَرَ النَّبِيُّ
 1232.0 %P%d«Tidak ada potong tangan atas pengkhianat (amanah), perampas, dan pencopet.» %T.
 1233.0 %P%s«Tidak ada potong tangan karena (mengambil) buah di pohon dan umbut kurma.» Diriwayatkan oleh orang-orang yang telah disebutkan (Ahmad dan Al-Arba'ah), dan dinilai shahih pula oleh At-Tirmidzi dan Ibnu Hibban.
 = رَوَاهُ الْمَذْكُوْرُوْنَ وَصَحَّحَهُ أَيْضًا
@@ -94,6 +99,8 @@
 = وَأَخْرَجَهُ حَدِيْثِ فَسَاقَهُ احْسِمُوْهُ وَأَخْرَجَهُ الْبَزَّارُ بِإِسْنَادِهِ
 1236.0 %P%b«Pencuri tidak dituntut mengganti apabila telah ditegakkan hukuman had atasnya.» Diriwayatkan oleh An-Nasa'i, dan ia menerangkan bahwa hadits ini terputus. Abu Hatim berkata: "Hadits ini munkar."
 = وَبَيَّنَ أَنَّهُ مُنْقَطِعٌ
+! السَّارِقُ إِذَا
+! هُوَ مُنْكَرٌ
 1237.0 %P, dari Rasulullah ﷺ, bahwa beliau ditanya tentang buah yang masih tergantung di pohon, lalu beliau bersabda: «Orang yang membutuhkan lalu memakannya dengan mulutnya tanpa membawanya di dalam kain, tidak ada hukuman atasnya. Siapa yang keluar membawa sebagian darinya, ia wajib mengganti dan mendapat hukuman. Dan siapa yang keluar membawa sebagian darinya setelah disimpan di tempat pengeringan, lalu mencapai harga perisai, ia dikenai hukuman potong tangan.» %T.
 = أَنَّهُ الْغَرَامَةُ يُؤْوِيَهُ
 1238.0 %P, bahwa Nabi ﷺ bersabda kepadanya — ketika beliau memerintahkan pemotongan tangan orang yang mencuri selendangnya, lalu ia memintakan keringanan untuknya —: «Mengapa hal itu tidak engkau lakukan sebelum engkau membawanya kepadaku?» %T.
@@ -105,19 +112,24 @@
 + بَابُ حَدِّ الشَّارِبِ وَبَيَانِ الْمُسْكِرِ
 1241.0 %P, bahwa didatangkan kepada Nabi ﷺ seorang laki-laki yang telah minum khamar, lalu beliau menderanya dengan dua pelepah kurma sekitar empat puluh kali. Ia berkata: "Abu Bakr pun melakukannya. Pada masa 'Umar, ia bermusyawarah dengan orang-orang, lalu 'Abdurrahman bin 'Auf berkata: 'Hukuman had yang paling ringan adalah delapan puluh kali.' Maka 'Umar memerintahkannya." %T.
 = عَبْدُ بْنُ ثَمَانُوْنَ
+! أَخَفُّ الْحُدُوْدِ
 1242.0 %T, dari 'Ali %h — dalam kisah Al-Walid bin 'Uqbah —: "Nabi ﷺ mendera empat puluh kali, Abu Bakr empat puluh kali, dan 'Umar delapan puluh kali. Semuanya sunnah, dan ini lebih aku sukai." Dalam hadits ini disebutkan: bahwa seorang laki-laki bersaksi terhadapnya bahwa ia melihatnya memuntahkan khamar, lalu 'Utsman berkata: "Sesungguhnya ia tidak memuntahkannya kecuali setelah meminumnya."
 = عَلِيٍّ فِيْ الْوَلِيْدِ بْنِ النَّبِيُّ أَرْبَعِيْنَ أَنَّ شَهِدَ الْخَمْرَ
 1243.0 %P, dari Nabi ﷺ, bahwa beliau bersabda tentang peminum khamar: «Apabila ia minum, deralah ia. Kemudian apabila ia minum lagi, deralah ia. Kemudian apabila ia minum yang ketiga kali, deralah ia. Kemudian apabila ia minum yang keempat kali, penggallah lehernya.» Diriwayatkan oleh Ahmad — dan ini lafaznya — dan Al-Arba'ah. At-Tirmidzi menyebutkan keterangan yang menunjukkan bahwa hukuman mati itu telah dihapus (mansukh), dan Abu Dawud mengeluarkannya secara jelas dari Az-Zuhri.
 = أَنَّهُ فِيْ الْخَمْرِ الثَّالِثَةَ ثُمَّ وَالْأَرْبَعَةُ وَذَكَرَ التِّرْمِذِيُّ وَأَخْرَجَ صَرِيْحًا
+! شَارِبِ الْخَمْرِ
+! شَرِبَ الرَّابِعَةَ
 1244.0 %P%q«Apabila salah seorang dari kalian memukul, hendaklah ia menghindari wajah.» %T.
 1245.0 %P%q«Hukuman had tidak ditegakkan di dalam masjid.» %T.
 1246.0 %P, ia berkata: "Sungguh Allah telah menurunkan pengharaman khamar, sedangkan di Madinah tidak ada minuman yang diminum kecuali dari kurma." %T.
 = أَنْزَلَ تَحْرِيْمَ
+! تَحْرِيْمَ الْخَمْرِ
 1247.0 %P, ia berkata: "Pengharaman khamar telah turun, dan khamar itu dari lima macam: anggur, kurma, madu, gandum, dan jelai. Khamar adalah apa yang menutupi akal." %T.
 = وَهِيَ
 1248.0 %P%d«Setiap yang memabukkan adalah khamar, dan setiap yang memabukkan adalah haram.» %T.
 1249.0 %P%b«Apa yang banyaknya memabukkan, maka sedikitnya pun haram.» %T.
 1250.0 %P, ia berkata: Dibuatkan untuk Rasulullah ﷺ rendaman kismis dalam kantong air dari kulit, lalu beliau meminumnya pada hari itu, esoknya, dan lusanya. Pada sore hari ketiga beliau meminumnya dan memberikannya kepada orang lain. Bila masih tersisa, beliau menumpahkannya. %T.
+! مَسَاءُ الثَّالِثَةِ
 1251.0 %P%d«Sesungguhnya Allah tidak menjadikan kesembuhan kalian pada apa yang diharamkan-Nya atas kalian.» %T.
 = شِفَاءَكُمْ فِيْمَا عَلَيْكُمْ
 1252.0 %P, bahwa Thariq bin Suwaid %m bertanya kepada Nabi ﷺ tentang khamar yang ia buat untuk obat, lalu beliau bersabda: «Sesungguhnya khamar itu bukan obat, tetapi penyakit.» Diriwayatkan oleh Muslim, Abu Dawud, dan selain keduanya.
@@ -128,6 +140,7 @@
 = عَشَرَةِ
 1254.0 %P%n«Maafkanlah ketergelinciran orang-orang yang terpandang baik, kecuali dalam hukuman had.» %T.
 1255.0 %P, ia berkata: "Aku tidak menegakkan hukuman had atas seseorang lalu ia mati, kemudian aku merasa berat dalam diriku, kecuali peminum khamar. Sesungguhnya bila ia mati, aku akan membayar diyatnya." %T.
+! لِأُقِيْمَ
 1256.0 %P%q«Siapa yang terbunuh karena membela hartanya, ia syahid.» %T.
 1257.0 %P, ia berkata: Aku mendengar ayahku berkata: Aku mendengar Rasulullah ﷺ bersabda: «Akan terjadi fitnah-fitnah. Jadilah engkau di dalamnya hamba Allah yang terbunuh, dan janganlah engkau menjadi pembunuh.» %T.
 = فَكُنْ الْمَقْتُوْلَ الْقَاتِلَ

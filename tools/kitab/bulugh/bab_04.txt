@@ -16,9 +16,11 @@
 ! نَحْوُهُ
 359.0 Dalam riwayat Al-Khamsah darinya: «Siapa yang menjaga empat rakaat sebelum Zhuhur dan empat rakaat sesudahnya, Allah mengharamkannya atas neraka.»
 = وَلِلْخَمْسَةِ عَلَى
+! أَرْبَعٍ قَبْلَ
 360.0 %P%q«Semoga Allah merahmati orang yang shalat empat rakaat sebelum Ashar.» %T.
 361.0 %P%d«Shalatlah sebelum Maghrib, shalatlah sebelum Maghrib.» Kemudian pada kali yang ketiga beliau bersabda: «bagi siapa yang mau», karena beliau tidak suka orang-orang menjadikannya sebagai sunnah (yang ditekankan). %T. Dalam satu riwayat Ibnu Hibban: bahwa Nabi ﷺ shalat dua rakaat sebelum Maghrib.
 = فِي حِبَّانَ صَلَّى
+! وَفِيْ رِوَايَةِ ابْنِ
 362.0 Dalam riwayat Muslim dari Anas, ia berkata: Kami biasa shalat dua rakaat setelah matahari terbenam, dan beliau ﷺ melihat kami, tetapi beliau tidak memerintahkan kami dan tidak melarang kami.
 = يَرَانَا
 363.0 %P, ia berkata: Nabi ﷺ meringankan dua rakaat sebelum shalat Shubuh, sampai aku berkata (dalam hati): "Apakah beliau membaca Ummul Kitab?" %T.
@@ -90,23 +92,28 @@
 401.0 %P%b«Demi Dzat yang jiwaku berada di tangan-Nya, sungguh aku pernah berkeinginan memerintahkan agar kayu bakar dikumpulkan, kemudian memerintahkan shalat lalu dikumandangkan adzan untuknya, kemudian memerintahkan seorang laki-laki mengimami orang-orang, lalu aku pergi mendatangi orang-orang yang tidak menghadiri shalat dan membakar rumah-rumah mereka. Demi Dzat yang jiwaku berada di tangan-Nya, seandainya salah seorang dari mereka mengetahui bahwa ia akan mendapatkan tulang berdaging gemuk atau dua kaki kambing yang bagus, niscaya ia menghadiri shalat Isya.» %T.
 = مِرْمَاتَيْنِ
 402.0 %P%q«Shalat yang paling berat bagi orang-orang munafik adalah shalat Isya dan shalat Shubuh. Seandainya mereka mengetahui (pahala) yang ada pada keduanya, niscaya mereka mendatanginya walaupun dengan merangkak.» %T.
+! أَثْقَلُ الصَّلَاةِ
 403.0 %P, ia berkata: Seorang laki-laki buta datang kepada Nabi ﷺ lalu berkata: "Wahai Rasulullah, aku tidak mempunyai penuntun yang menuntunku ke masjid." Maka beliau memberinya keringanan. Ketika ia berpaling, beliau memanggilnya dan bertanya: «Apakah engkau mendengar panggilan shalat?» Ia menjawab: "Ya." Beliau bersabda: «Maka penuhilah.» %T.
 404.0 %P%d«Siapa yang mendengar adzan lalu tidak datang, maka tidak ada shalat baginya kecuali karena uzur.» %T, tetapi sebagian ulama menguatkan bahwa hadits ini mauquf.
 = لٰكِنْ رَجَّحَ بَعْضُهُمْ وَقْفَهُ
 405.0 %P, bahwa ia shalat Shubuh bersama Rasulullah ﷺ. Ketika Rasulullah ﷺ selesai shalat, ternyata ada dua orang laki-laki yang tidak ikut shalat. Beliau memanggil keduanya, lalu keduanya dibawa dalam keadaan gemetar persendiannya. Beliau bertanya kepada keduanya: «Apa yang menghalangi kalian berdua shalat bersama kami?» Keduanya menjawab: "Kami telah shalat di tempat kami." Beliau bersabda: «Jangan kalian lakukan itu. Apabila kalian telah shalat di tempat kalian, kemudian mendapati imam belum shalat, shalatlah bersamanya, karena itu menjadi shalat sunnah bagi kalian.» %T.
 = أَنَّهُ صَلَاةَ يُصَلِّيَا أَدْرَكْتُمُ فَصَلِّيَا لَكُمْ
+! نَافِلَةٌ
 406.0 %P%q«Sesungguhnya imam itu dijadikan untuk diikuti. Apabila ia bertakbir, bertakbirlah, dan jangan bertakbir sampai ia bertakbir. Apabila ia rukuk, rukuklah, dan jangan rukuk sampai ia rukuk. Apabila ia mengucapkan "sami'allahu liman hamidah", ucapkanlah "allahumma rabbana lakal hamd". Apabila ia sujud, sujudlah, dan jangan sujud sampai ia sujud. Apabila ia shalat dengan berdiri, shalatlah dengan berdiri; dan apabila ia shalat dengan duduk, shalatlah kalian semua dengan duduk.» %T, dan ini lafaznya. %T.
 = إِنَّمَا
 407.0 %P, bahwa Rasulullah ﷺ melihat para sahabatnya mundur (dari shaf depan), lalu beliau bersabda: «Majulah dan ikutilah aku, dan hendaklah orang yang di belakang kalian mengikuti kalian.» %T.
 408.0 %P, ia berkata: Rasulullah ﷺ membuat bilik kecil dari tikar, lalu shalat di dalamnya. Orang-orang pun mengikutinya dan datang shalat mengikuti shalatnya ... (dan seterusnya). Di dalamnya disebutkan: «Shalat seseorang yang paling utama adalah di rumahnya, kecuali shalat wajib.» %T.
 = حُجْرَةً بِخَصَفَةٍ صَلَاةِ
+! أَفْضَلُ صَلَاةِ
 409.0 %P, ia berkata: Mu'adz shalat Isya mengimami para sahabatnya dan memanjangkannya, maka Nabi ﷺ bersabda: «Apakah engkau hendak menjadi pembuat fitnah, wahai Mu'adz? Apabila engkau mengimami orang-orang, bacalah "Wasy syamsi wa dhuhaha", "Sabbihisma rabbikal a'la", "Iqra' bismi rabbik", dan "Wal laili idza yaghsya".» %T.
 = مُعَاذُ فَتَّانًا
+! صَلّٰى مُعَاذٌ
 410.0 %P — dalam kisah shalatnya Rasulullah ﷺ mengimami orang-orang ketika sakit —, ia berkata: Beliau datang sampai duduk di sebelah kiri Abu Bakar. Beliau shalat mengimami orang-orang dengan duduk sedangkan Abu Bakar berdiri. Abu Bakar mengikuti shalat Nabi ﷺ, dan orang-orang mengikuti shalat Abu Bakar. %T.
 = قِصَّةِ صَلَاةِ رَسُوْلِ وَهُوَ مَرِيْضٌ النَّبِيِّ
 411.0 %P%n«Apabila salah seorang dari kalian mengimami orang-orang, hendaklah ia meringankan, karena di antara mereka ada anak kecil, orang tua, orang lemah, dan orang yang mempunyai keperluan. Apabila ia shalat sendirian, shalatlah sebagaimana ia mau.» %T.
 412.0 %P, ia berkata: Ayahku berkata: "Aku benar-benar datang kepada kalian dari sisi Nabi ﷺ. Beliau bersabda: «Apabila waktu shalat tiba, hendaklah salah seorang dari kalian mengumandangkan adzan, dan hendaklah yang mengimami kalian adalah yang paling banyak hafal Al-Qur'an.»" Ia berkata: Mereka pun melihat, dan tidak ada seorang pun yang lebih banyak hafalan Al-Qur'annya daripada aku, maka mereka mengajukan aku (sebagai imam), padahal aku anak berumur enam atau tujuh tahun. %T.
 = أَبِيْ سِتِّ سَبْعِ
+! مِنْ عِنْدِ النَّبِيِّ
 413.0 %P%q«Yang mengimami suatu kaum adalah yang paling pandai membaca Kitab Allah. Bila mereka sama dalam bacaan, maka yang paling mengetahui Sunnah. Bila mereka sama dalam Sunnah, maka yang paling dahulu hijrah. Bila mereka sama dalam hijrah, maka yang paling dahulu masuk Islam — %T: yang paling tua umurnya —. Janganlah seseorang mengimami orang lain di wilayah kekuasaannya, dan jangan duduk di tempat duduk khususnya di rumahnya kecuali dengan izinnya.» %T.
 = فِي فِي فِي
 414.0 Dalam riwayat Ibnu Majah dari hadits Jabir: «Janganlah seorang perempuan mengimami laki-laki, jangan pula orang badui mengimami orang yang berhijrah, dan jangan pula orang fasik mengimami orang beriman.» %T.
@@ -125,6 +132,7 @@
 + وَزَادَ الطَّبَرَانِيُّ مِنْ حَدِيْثِ وَابِصَةَ: «أَلَا دَخَلْتَ مَعَهُمْ أَوِ اجْتَرَرْتَ رَجُلًا؟».
 422.0 %P%d«Apabila kalian mendengar iqamah, berjalanlah menuju shalat dengan tenang dan khidmat, dan jangan tergesa-gesa. Apa yang kalian dapatkan, shalatlah; dan apa yang tertinggal dari kalian, sempurnakanlah.» %T.
 = سَمِعْتُمُ
+! السَّكِيْنَةُ وَالْوَقَارُ
 423.0 %P%q«Shalat seseorang bersama satu orang lebih suci (lebih besar pahalanya) daripada shalatnya sendirian, dan shalatnya bersama dua orang lebih suci daripada shalatnya bersama satu orang. Semakin banyak (jamaahnya), semakin dicintai Allah 'Azza wa Jalla.» %T.
 = صَلَاةُ اللهِ
 424.0 %P, bahwa Nabi ﷺ memerintahkannya mengimami penghuni rumahnya. %T.
@@ -142,8 +150,10 @@
 = أَوَّلُ الْأَوَّلِ
 430.0 %T: "kecuali Maghrib, karena ia witirnya siang; dan kecuali Shubuh, karena bacaan di dalamnya dipanjangkan".
 = وَإِلَّا الصُّبْحَ فَإِنَّهَا تُطَوَّلُ
+! إِلَّا الْمَغْرِبَ
 431.0 %P, bahwa Nabi ﷺ dalam safar pernah mengqashar dan menyempurnakan, berpuasa dan berbuka. %T, dan para perawinya terpercaya, hanya saja hadits ini ma'lul. Yang terjaga adalah bahwa itu perbuatan 'Aisyah %a sendiri, dan ia berkata: "Sesungguhnya hal itu tidak berat bagiku." %T.
 = وَيُتِمُّ وَيَصُوْمُ وَيُفْطِرُ وَرُوَاتُهُ ثِقَاتٌ إِلَّا أَنَّهُ مَعْلُوْلٌ وَالْمَحْفُوْظُ فِعْلِهَا إِنَّهُ يَشُقُّ عَلَيَّ
+! مِنْ فِعْلِهَا
 432.0 %P%q«Sesungguhnya Allah menyukai keringanan-Nya diambil sebagaimana Dia membenci kemaksiatan kepada-Nya dilakukan.» %T: «sebagaimana Dia menyukai kewajiban-kewajiban-Nya dikerjakan».
 = إِنَّ رُخَصُهُ مَعْصِيَتُهُ يُحِبُّ عَزَائِمُهُ
 433.0 %P, ia berkata: Apabila Rasulullah ﷺ keluar sejauh perjalanan tiga mil atau farsakh, beliau shalat dua rakaat. %T.
@@ -152,12 +162,15 @@
 = مِنَ
 435.0 %P, ia berkata: Nabi ﷺ tinggal sembilan belas hari dengan mengqashar shalat. %T: "di Makkah sembilan belas hari". %T: "tujuh belas". %T: "lima belas".
 = سَبْعَ عَشْرَةَ عَشْرَةَ
+! تِسْعَةَ عَشَرَ
 436.0 Dalam riwayatnya pula dari 'Imran bin Hushain: "delapan belas".
 = ثَمَانِيَ
 437.0 Dalam riwayatnya pula dari Jabir: Beliau tinggal di Tabuk dua puluh hari dengan mengqashar shalat. Para perawinya terpercaya, hanya saja diperselisihkan ketersambungan sanadnya.
 + وَلَهُ عَنْ جَابِرٍ: أَقَامَ بِتَبُوْكَ عِشْرِيْنَ يَوْمًا يَقْصُرُ الصَّلَاةَ. وَرُوَاتُهُ ثِقَاتٌ، إِلَّا أَنَّهُ اخْتُلِفَ فِيْ وَصْلِهِ.
 438.0 %P: Apabila Rasulullah ﷺ berangkat sebelum matahari tergelincir, beliau mengakhirkan Zhuhur sampai waktu Ashar, kemudian turun dan menjama' keduanya. Bila matahari tergelincir sebelum beliau berangkat, beliau shalat Zhuhur kemudian naik kendaraan. %T. Dalam satu riwayat Al-Hakim dalam kitab Al-Arba'in dengan sanad (seperti dalam) Ash-Shahih: Beliau shalat Zhuhur dan Ashar, kemudian naik kendaraan. Dalam riwayat Abu Nu'aim dalam Mustakhraj Muslim: Apabila beliau dalam safar lalu matahari tergelincir, beliau shalat Zhuhur dan Ashar sekaligus, kemudian berangkat.
 = بِإِسْنَادِ الصَّحِيْحِ وَلِأَبِيْ نُعَيْمٍ فِيْ مُسْتَخْرَجِ فِيْ فَزَالَتِ ثُمَّ
+! وَفِيْ رِوَايَةِ الْحَاكِمِ
+! الشَّمْسُ صَلَّى
 439.0 %P, ia berkata: Kami keluar bersama Rasulullah ﷺ dalam perang Tabuk. Beliau shalat Zhuhur dan Ashar sekaligus, serta Maghrib dan Isya sekaligus. %T.
 = فِيْ
 440.0 %P%q«Janganlah kalian mengqashar shalat (dalam perjalanan) kurang dari empat burud, dari Makkah ke 'Usfan.» %T. Yang benar, hadits ini mauquf; demikianlah Ibnu Khuzaimah mengeluarkannya.
