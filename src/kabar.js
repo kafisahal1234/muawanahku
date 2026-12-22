@@ -128,7 +128,14 @@ export const Poster = ({ x }) => (x.tipe === "album" ? html`<span class="al-samp
 
 // ---------------- bagikan ----------------
 // v8.91 tautan pendek: siapa pun yang membukanya langsung sampai di posting itu (tanpa akun juga bisa)
-const tautanKabar = id => location.origin + location.pathname + "#kabar=" + encodeURIComponent(id);
+// v8.94 posting yang sudah punya halaman sendiri (kabar-daftar.json, dibuat tools/kabar/halaman.py saat rilis) memakai alamat /kabar-<id>
+// → di WhatsApp dll. yang muncul poster & judul posting itu. Yang belum punya tetap memakai tautan lama (logo aplikasi).
+const HAL = { l: {}, t: 0 };
+export function siapkanTautan() {
+  if (HAL.t > Date.now() - 180000 || !/^https?:$/.test(location.protocol)) return; HAL.t = Date.now();
+  fetch("kabar-daftar.json?cek=" + Date.now(), { cache: "no-store" }).then(r => (r.ok ? r.json() : null)).then(d => { if (d) HAL.l = d; else HAL.t = 0; }).catch(() => { HAL.t = 0; });
+}
+const tautanKabar = id => { const p = location.origin + location.pathname.replace(/[^/]*$/, ""); return HAL.l[id] ? p + "kabar-" + id : p + "#kabar=" + encodeURIComponent(id); };
 const teksBagi = x => `${x.judul}\n\n${x.isi}\n\n— Kabar Pondok · Kampung Qur'an Al Muawanah\n${tautanKabar(x.id)}`;
 const namaFile = x => ("poster-" + x.judul.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 50) || "kabar-pondok") + ".jpg";
 // v5.45 jumlah Bagikan & Simpan: satu catatan per akun per kabar per jenis (mk_kabarAksi, id <kabar>__<pelaku>__<jenis>)
@@ -138,6 +145,7 @@ function hapusAksi(id, jenis) { const k = id + "__" + pelaku() + "__" + jenis; i
 const angkaPendek = v => (v >= 1000 ? (v / 1000).toLocaleString("id-ID", { maximumFractionDigits: 1 }) + " rb" : String(v));
 export function BagikanSheet({ x, onClose }) {
   const [sibuk, setSibuk] = useState("");
+  useEffect(siapkanTautan, []);
   if (!x) return null;
   const berkas = async () => new File([x.tipe === "album" ? await (await fetch(x.fotos[0])).blob() : await posterJPG(x.id)], namaFile(x), { type: "image/jpeg" });
   const kirimPoster = async () => {

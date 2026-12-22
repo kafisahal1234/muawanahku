@@ -1,0 +1,26 @@
+name: Pantau kabar baru
+
+# v8.94 Tautan kabar menampilkan poster postingnya (WhatsApp dll.) lewat halaman kecil per posting yang dibuat saat deploy.
+# Tugas ini memeriksa apakah ada posting baru, lalu menjalankan deploy ulang (kode tidak berubah, HP pengguna tidak memuat ulang).
+on:
+  schedule:
+    - cron: "11,41 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: kabar
+  cancel-in-progress: false
+
+jobs:
+  pantau:
+    runs-on: ubuntu-latest
+    timeout-minutes: 320
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/kabar/pantau.py
