@@ -39,7 +39,7 @@ function useQuran(terjemah) {
 export function pasangHuruf() {
   if (document.getElementById("mq-lpmq")) return;
   const st = document.createElement("style"); st.id = "mq-lpmq";
-  st.textContent = '@font-face{font-family:"LPMQ";src:url("quran/lpmq.woff2?v=' + __ASETV__ + '") format("woff2");font-display:swap;unicode-range:U+0-60B,U+60D-61A,U+61C-61E,U+620-10FFFF}'; // v9.8 koma, titik koma, dan tanda tanya Arab di huruf ini kosong → diambil dari huruf naskh
+  st.textContent = '@font-face{font-family:"LPMQ";src:url("quran/lpmq.woff2?v=' + __ASETV__ + '") format("woff2");font-display:swap;unicode-range:U+0-60B,U+60D-61A,U+61C-61E,U+620-10FFFF}'; // v9.9 koma, titik koma, dan tanda tanya Arab di huruf ini kosong → diambil dari huruf naskh
   document.head.appendChild(st);
 }
 export const juzDari = (s, a) => { let j = 1; JUZ.forEach(([js, ja], i) => { if (s > js || (s === js && a >= ja)) j = i + 1; }); return j; };

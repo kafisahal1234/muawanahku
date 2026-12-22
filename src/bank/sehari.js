@@ -1,4 +1,4 @@
-// Bank tanya jawab: pertanyaan sehari-hari seputar bersuci, sholat, puasa, jenazah, dan Al-Qur'an (v9.8).
+// Bank tanya jawab: pertanyaan sehari-hari seputar bersuci, sholat, puasa, jenazah, dan Al-Qur'an (v9.9).
 const T = "thaharah", S = "sholat", P = "puasa", J = "jenazah", Q = "adabquran";
 export const SEHARI = [
   // ---- bersuci

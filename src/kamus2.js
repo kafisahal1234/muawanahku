@@ -7719,5 +7719,16 @@ export const KAMUS2 = {
 "Pilih semua": ["Select all", "تحديد الكل"],
 "Tahun depan": ["Next year", "العام القادم"],
 "Lulus, jadi alumni": ["Graduated, becomes alumni", "متخرج"],
-"Belum lengkap": ["Incomplete", "غير مكتمل"]
+"Belum lengkap": ["Incomplete", "غير مكتمل"],
+"Urungkan": ["Undo", "تراجع"],
+"Dikembalikan seperti semula": ["Restored", "تمت الاستعادة"],
+"Hari Ini": ["Today", "اليوم"],
+"Perlu ditindak": ["Needs action", "يحتاج إلى إجراء"],
+"Tidak ada yang perlu ditindak": ["Nothing needs action", "لا شيء يحتاج إلى إجراء"],
+"Keadaan pondok": ["Pondok status", "حال المعهد"],
+"Keadaan pondok hari ini": ["Pondok status today", "حال المعهد اليوم"],
+"Penyimpanan HP": ["Phone storage", "تخزين الهاتف"],
+"Kosongkan gambar dan suara yang tersimpan": ["Clear saved images and audio", "مسح الصور والصوتيات المحفوظة"],
+"Kosongkan semua": ["Clear all", "مسح الكل"],
+"Hanya berlaku di HP ini": ["Only on this phone", "على هذا الهاتف فقط"]
 };
