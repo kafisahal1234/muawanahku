@@ -5324,7 +5324,7 @@ export const KAMUS2 = {
 "Signature deleted",
 "تم حذف التوقيع"
 ],
-"Tanda tangan hanya bisa diubah dari akun Anda sendiri. Setiap perubahan tercatat di Log perubahan.": [
+"Tanda tangan hanya bisa diubah dari akun Anda sendiri. Setiap perubahan tercatat di Riwayat perubahan data.": [
 "The signature can only be changed from your own account. Every change is recorded in the change log.",
 ""
 ],

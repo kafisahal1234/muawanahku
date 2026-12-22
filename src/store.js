@@ -277,22 +277,24 @@ export function get(col, id) { const v = (S.data[col] || {})[id]; return v ? { i
 // v5.92 penolakan server yang datang setelah tombol simpan selesai (lihat tulisCepat di cloud.js)
 try { window.addEventListener("mq-gagal-tulis", e => toast(e.detail === "permission-denied" ? "Ada data yang ditolak server (hak akses). Muat ulang aplikasi lalu coba lagi." : "Ada data yang gagal tersimpan ke server. Coba simpan lagi.", "err")); } catch (e) { }
 export async function put(col, id, obj) {
-  const clean = JSON.parse(JSON.stringify(obj)); delete clean.id;
+  const clean = JSON.parse(JSON.stringify(obj)), sblm = (S.data[col] || {})[id]; delete clean.id;
+  const catat = () => { try { if (S.jejak) S.jejak(sblm ? "ubah" : "tambah", col, id, sblm, clean); } catch (e) { console.error(e); } return true; }; // v8.97 jejak perubahan otomatis (jejak.js)
   S.data[col] = { ...S.data[col], [id]: clean }; if (S.lama[col] && S.lama[col][id]) S.lama[col] = { ...S.lama[col], [id]: clean }; emit();
-  if (S.mode !== "db" && ONLINE()) { antre({ col, id, obj: clean, ts: Date.now() }); emit(); if (!S._peringatan) { S._peringatan = true; toast("Belum tersambung ke database. Data disimpan sementara di HP dan dikirim otomatis saat tersambung.", "err"); } sambungUlang(); return true; }
+  if (S.mode !== "db" && ONLINE()) { antre({ col, id, obj: clean, ts: Date.now() }); emit(); if (!S._peringatan) { S._peringatan = true; toast("Belum tersambung ke database. Data disimpan sementara di HP dan dikirim otomatis saat tersambung.", "err"); } sambungUlang(); return catat(); }
   if (S.mode === "db" && db) {
     try { await db.collection("mk_" + col).doc(id).set(clean); }
     catch (e) {
-      if (e && e.code === "unavailable") { try { await new Promise(r => setTimeout(r, 600 + Math.random() * 600)); await db.collection("mk_" + col).doc(id).set(clean); return true; } catch (e2) { } }
+      if (e && e.code === "unavailable") { try { await new Promise(r => setTimeout(r, 600 + Math.random() * 600)); await db.collection("mk_" + col).doc(id).set(clean); return catat(); } catch (e2) { } }
       if (e && e.code === "quota_exceeded") toast("Penyimpanan demo penuh. Hapus data demo lewat menu Akun.", "err");
       else if (e && e.code === "invalid_argument") { S.readonly = true; toast("Akun Anda hanya bisa melihat, tidak bisa menyimpan.", "err"); }
       else toast("Gagal menyimpan ke server. Coba lagi.", "err");
       return false;
     }
   } else saveLocal();
-  return true;
+  return catat();
 }
 export async function del(col, id) {
+  const sblm = (S.data[col] || {})[id]; try { if (S.jejak && sblm) S.jejak("hapus", col, id, sblm, null); } catch (e) { console.error(e); }
   const o = { ...S.data[col] }; delete o[id]; S.data[col] = o; if (S.lama[col] && S.lama[col][id]) { const l = { ...S.lama[col] }; delete l[id]; S.lama[col] = l; } emit();
   if (S.mode !== "db" && ONLINE()) { antre({ col, id, hapus: true, ts: Date.now() }); emit(); sambungUlang(); return; }
   if (S.mode === "db" && db) { try { await db.collection("mk_" + col).doc(id).delete(); } catch (e) { toast("Gagal menghapus.", "err"); } }
