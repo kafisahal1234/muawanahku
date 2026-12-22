@@ -7168,3 +7168,8 @@ html[data-tema=gelap] .ph-br+.ph-br{border-color:var(--line)}html[data-tema=gela
 .ph-ket+.pjs-g{margin-top:10px}
 .pa-br{contain-intrinsic-size:auto 88px}.ph-seb.pa-t{padding-left:0;margin-top:3px}.pa-hp{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
 .pa-hp span{min-width:0}.pa-hp b{display:block;font-size:15px}.pa-hp small{display:block;margin-top:2px;font-size:13px;line-height:1.45;color:var(--mut)}.pa-hp .btn{flex:none;min-height:44px;padding:0 16px}
+/* v8.98 kitab besar (teks Arab): kotak matan Fathul Mu'in di atas hasyiyahnya */
+.mk-baca .mk-blok.matan{margin:2px 0 14px;padding:10px 12px;background:#F6F1E4;border-inline-start:3px solid #C99A2E;border-radius:4px}
+.mk-baca .mk-blok.matan+.mk-blok.matan{margin-top:-14px;padding-top:0}
+html[data-tema=gelap] .mk-baca .mk-blok.matan{background:#2A2719;border-color:#B98F33}
+.mk-offline svg{flex:none}
