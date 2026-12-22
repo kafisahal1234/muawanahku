@@ -25,14 +25,14 @@ async def lebar(b, errs, nama, w, h, tema):
         await masuk(u, s); await muat()
         if u == "syamsul": await g.evaluate("document.querySelector('.tg-hari').scrollIntoView({block:'center'})"); await foto("beranda"); await g.click(".tg-hari")
         else: await g.evaluate("__nav.go('hariIni')")
-        await g.wait_for_timeout(600); await foto("hari_" + u); print(nama, u, " | ".join((await g.inner_text(".hi")).split("\n"))[:900])
+        await g.wait_for_timeout(600); await foto("hari_" + u); print(nama, u, " | ".join((await g.inner_text(".hin")).split("\n"))[:900])
         if nama == "hp":
             n = await g.locator(".hi-l button").count()
             for i in range(n):
-                await g.locator(".hi-l button").nth(i).click(); await g.wait_for_timeout(350); j = re.sub(r"\s+", " ", await g.inner_text(".sub-h, .scr"))[:50]; print("  →", j); assert not await g.locator(".hi").count(), "baris tidak membuka apa pun"
+                await g.locator(".hi-l button").nth(i).click(); await g.wait_for_timeout(350); j = re.sub(r"\s+", " ", await g.inner_text(".sub-h, .scr"))[:50]; print("  →", j); assert not await g.locator(".hin").count(), "baris tidak membuka apa pun"
                 await g.evaluate("__nav.back()"); await g.wait_for_timeout(350)
     if nama == "gelap": # malam: kelas dan mutaba'ah sudah lewat jamnya
-        await g.clock.set_fixed_time("2026-12-16T21:00:00+07:00"); await masuk("syamsul"); await muat(); await g.evaluate("__nav.go('hariIni')"); await g.wait_for_timeout(600); await foto("hari_malam"); print(nama, " | ".join((await g.inner_text(".hi")).split("\n")))
+        await g.clock.set_fixed_time("2026-12-16T21:00:00+07:00"); await masuk("syamsul"); await muat(); await g.evaluate("__nav.go('hariIni')"); await g.wait_for_timeout(600); await foto("hari_malam"); print(nama, " | ".join((await g.inner_text(".hin")).split("\n")))
         await g.evaluate("(()=>{const a=performance.now.bind(performance);let n=0;performance.now=()=>a()+(n++?4000:0);__nav.go('bantuan');})()"); await g.wait_for_timeout(500); assert await g.evaluate("(localStorage.getItem('mq:galat-lokal')||'').includes('Layar lambat dibuka: bantuan')"), "layar lambat tidak tercatat"
     # Penyimpanan HP
     await g.evaluate("(async()=>{const c=await caches.open('mk-gambar-v1');await c.put('/uji.jpg',new Response(new Blob([new Uint8Array(3e6)])));const d=await caches.open('mk-v18');await d.put('/kitab/uji.json',new Response('x'.repeat(2e6)));await d.put('/app.uji.js',new Response('inti'))})()")
