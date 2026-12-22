@@ -4,6 +4,7 @@ import { S, all, get, put, toast, uid } from "./store.js";
 import { DATA } from "./data.js";
 import * as L from "./logic.js";
 import { me, MenuEvaluasi } from "./common.js";
+import { bolehAturPengganti, LembarPengganti } from "./pengganti.js";
 import { Panel } from "./s_rekapmodul.js";
 import { usePeriode } from "./s_rekap.js";
 import { Evaluasi, SekatRinci } from "./s_laporan.js";
@@ -62,7 +63,7 @@ export function Jadwal({ ro, gabung: g }) {
   const cell = (jam, k) => js.find(j => j.jam === jam && j.kelas === k);
   const kelas = ["7", "8", "9A", "9B"];
   const nB = (() => { const all2 = L.jadwalAll(); return all2.filter(j => L.bentrok(j, j.id).length).length; })();
-  return html`<${SubHeader} title=${g ? g.t : "Jadwal Mengajar"} sub="Semester ganjil 2026/2027">${g ? g.seg : null}<${Seg} small items=${DATA.hari.map(h => [h, h.slice(0, 3)])} value=${hari} onChange=${setHari} /></${SubHeader}>
+  return html`<${SubHeader} title=${g ? g.t : "Jadwal Mengajar"} sub=${"Semester " + L.labelSemester()}>${g ? g.seg : null}<${Seg} small items=${DATA.hari.map(h => [h, h.slice(0, 3)])} value=${hari} onChange=${setHari} /></${SubHeader}>
     <div class="wrap">${!ro ? html`<button class="up-cta" onClick=${() => nav.go("imporJadwal")}><span class="up-ic"><${Icon} n="upload" s=${22} /></span><span><b>Impor jadwal dari dokumen</b><small>Excel, Word, PDF, atau foto · dibaca AI</small></span><${Icon} n="chev" s=${18} /></button>` : null}${nB ? html`<div class="note red"><${Icon} n="alert" s=${18} />Ada ${nB} jadwal bentrok. Periksa sel bergaris merah.</div>` : null}
     <${Card} title=${hari} right=${!ro ? html`<small>Ketuk sel untuk ubah</small>` : null}><div class="grid-j"><span class="hd">Jam</span>${kelas.map(k => html`<span class="hd">${k}</span>`)}
       ${DATA.jam.map(jm => html`<span class="hd" style="text-align:left;font-size:10.5px">${jm.nama}<br /><small>${jm.mulai}</small></span>${kelas.map(k => { const c = cell(jm.id, k), b = c && L.bentrok(c, c.id).length;
@@ -89,7 +90,7 @@ function EditSlot({ e, onClose }) {
 }
 
 export function Pengampu({ gabung: g }) {
-  return html`<${SubHeader} title=${g ? g.t : "Mapel & Pengampu"} sub="Semester ganjil 2026/2027">${g ? g.seg : null}</${SubHeader}><div class="wrap">${DATA.mapel.map(m => html`<${Card} title=${m.nama}><div class="list">
+  return html`<${SubHeader} title=${g ? g.t : "Mapel & Pengampu"} sub=${"Semester " + L.labelSemester()}>${g ? g.seg : null}</${SubHeader}><div class="wrap">${DATA.mapel.map(m => html`<${Card} title=${m.nama}><div class="list">
     ${["7", "8", "9A", "9B"].map(k => { const g = L.pengampu(m.id, k); return html`<${Row} name=${"Kelas " + k} sub=${g ? g.nama : "Belum ada pengampu"} icon=${html`<${Icon} n="users" s=${18} />`} />`; })}</div>
     <div class="chips mt8">${m.aspek.map(a => html`<${Pill} t=${a} tone="blue" />`)}</div></${Card}>`)}</div>`;
 }
@@ -131,6 +132,9 @@ export function RekapNilai() {
 
 export function RekapIzinGuru() {
   useApp();
-  const l = all("izinGuru").sort((a, b) => b.ts - a.ts);
-  return html`<${SubHeader} title="Izin Guru" sub="Tercatat tanpa persetujuan" /><div class="wrap"><${Card}>${l.length ? html`<div class="list">${l.map(i => html`<${Row} name=${L.staffAman(i.guru).nama} sub=${`${i.jenis} · ${L.fmtTgl(i.tanggal)} · ${i.alasan || "—"}`} />`)}</div>` : html`<${Empty} t="Belum ada izin guru." />`}</${Card}></div>`;
+  const l = all("izinGuru").sort((a, b) => b.tanggal.localeCompare(a.tanggal) || b.ts - a.ts), [sel, setSel] = useState(null), kini = L.today();
+  const ket = i => i.pengganti ? "Digantikan " + L.staffAman(i.pengganti).nama : i.tanggal >= kini ? "Belum ada pengganti" : "";
+  return html`<${SubHeader} title="Izin Guru" sub="Ketuk izin untuk menetapkan pengganti" /><div class="wrap cs"><${Card}>${l.length ? html`<div class="list">${l.map(i => { const atur = i.tanggal >= kini && bolehAturPengganti(i);
+      return html`<button type="button" key=${i.id} class="row cs-br" disabled=${!atur} onClick=${() => setSel(i)}><span class="row-t"><b>${L.staffAman(i.guru).nama}</b><small>${i.jenis} · ${L.fmtTgl(i.tanggal)}${i.alasan ? " · " + i.alasan : ""}</small>${ket(i) ? html`<small class=${i.pengganti ? "" : "cs-perlu"}>${ket(i)}</small>` : null}</span>${atur ? html`<${Icon} n="right" s=${18} />` : null}</button>`; })}</div>` : html`<${Empty} t="Belum ada izin guru." icon="briefcase" />`}</${Card}></div>
+    ${sel ? html`<${LembarPengganti} i=${sel} onClose=${() => setSel(null)} />` : null}`;
 }

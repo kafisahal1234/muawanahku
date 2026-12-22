@@ -217,7 +217,9 @@ export function evKesantrian(list, rg, { judul = "Izin & pelanggaran", rinciBap 
 // ================= MAPEL (KBM & nilai) =================
 const namaMp = mp => (L.mapelById(mp) || { nama: mp }).nama;
 const pengampuDari = (mp, k) => (L.jadwalAll().find(j => j.mapel === mp && j.kelas === k) || {}).guru || ((L.pengampu(mp, k) || {}).id);
-export function evMapel(pairs, rg, { judul = "Mapel & KBM", nilai = false } = {}) {
+// nilai dibaca dari semester periode itu (v9.7), jadi laporan semester lalu tetap memuat nilainya
+export const evMapel = (pairs, rg, o) => L.denganSemester(rg.sampai < L.today() ? rg.sampai : L.today(), () => evMapelDi(pairs, rg, o));
+function evMapelDi(pairs, rg, { judul = "Mapel & KBM", nilai = false } = {}) {
   const per = pairs.map(([mp, k]) => { const g = pengampuDari(mp, k), kj = L.kinerjaMapel(g, rg, k); return { mp, k, g, kj, ss: L.santriKelas(k) }; });
   const santri = new Map(), khMemo = new Map(), khDari = (sid, mp) => { const k = sid + "|" + mp; let v = khMemo.get(k); if (!v) khMemo.set(k, (v = L.kehadiranKelas(sid, mp, rg))); return v; };
   const bawahPair = new Map(); // "mp|k" -> jumlah santri di bawah KKM (bahan tindak lanjut per kelas/mapel)

@@ -13,6 +13,7 @@ import { KontakWali } from "./s_wa.js";
 import { LencanaAnanda } from "./lencana.js";
 import { KartuPantau } from "./pantau_hafalan.js";
 import { SimakRumah } from "./simak.js";
+import { KartuCatatan } from "./catatan_santri.js";
 
 export function HafalanCard({ s }) {
   const h = L.hafalan(s), cj = L.capaianJuz(s);
@@ -67,7 +68,7 @@ export function SantriDetail({ sid, tab: t0 }) {
   return html`<${SubHeader} title=${s.nama} sub=${`Kelas ${s.kelas} · ${L.asramaAman(s.asrama).nama} · ${L.namaHalaqah(s)}`}>
     <${Seg} small items=${[["hafalan", "Hafalan"], ["hadir", "Kehadiran"], ...(canNilai ? [["nilai", "Nilai"]] : []), ["catatan", "Catatan"]]} value=${tab} onChange=${setTab} /></${SubHeader}>
     <div class="wrap">${nav.user && nav.user.kind === "staff" ? html`<${KontakWali} s=${s} />` : null}${tab === "hafalan" ? html`<${TahsinCard} s=${s} aksi=${L.tahsinStatus(s) && me() && L.halaqahSantri(s) && L.halaqahSantri(s).guru === me().id ? html`<${Btn} kind="ghost" icon="book" onClick=${() => nav.go("tahsin", { sid: s.id })}>Catat bacaan tahsin</${Btn}>` : null} /><${HafalanCard} s=${s} />${m ? html`<${KartuPantau} s=${s} />` : null}<${SimakRumah} s=${s} /><${LencanaAnanda} s=${s} />${m ? html`<${KartuAI} judul="Ringkasan AI" tombol="Ringkas kondisi santri" buat=${() => ringkasStaf(s)} />` : null}<${Section} t="Riwayat setoran" /><${Card}><${RiwayatSetoran} sid=${s.id} koreksi=${!!me()} /></${Card}>`
-      : tab === "hadir" ? html`<${KehadiranCard} s=${s} />` : tab === "nilai" ? html`<${NilaiCard} s=${s} />` : html`<${CatatanCard} s=${s} />`}</div>`;
+      : tab === "hadir" ? html`<${KehadiranCard} s=${s} />` : tab === "nilai" ? html`<${NilaiCard} s=${s} />` : html`<${KartuCatatan} s=${s} /><${CatatanCard} s=${s} />`}</div>`;
 }
 
 function NilaiCard({ s }) {
@@ -84,7 +85,7 @@ export function RaporList() {
   const kelasAjar = [...new Set((m.ajar || []).map(([, k]) => k))].sort(), opsi = [...(a ? [[a.id, "Asrama saya"]] : []), ...(kelasAjar.length ? [["kelas", "Kelas ajar"]] : []), ...(lihatSemua || (!a && !kelasAjar.length) ? [["all", "Semua santri"]] : [])];
   const [scope, setScope] = useState(opsi[0][0]); const [q, setQ] = useState("");
   const list = (scope === "all" ? L.santriList().filter(s => !lingkupMudir || L.pondokOfSantri(s) === lingkupMudir) : scope === "kelas" ? L.santriList().filter(s => kelasAjar.includes(s.kelas)) : L.santriAsrama(scope)).filter(s => s.nama.toLowerCase().includes(q.toLowerCase()) || (s.nis || "").includes(q.trim()));
-  return html`<${SubHeader} title="Rapor" sub="Semester ganjil 2026/2027 · tersusun otomatis">${opsi.length > 1 ? html`<${Seg} small items=${opsi} value=${scope} onChange=${setScope} />` : null}</${SubHeader}>
+  return html`<${SubHeader} title="Rapor" sub=${`Semester ${L.labelSemester()} · tersusun otomatis`}>${opsi.length > 1 ? html`<${Seg} small items=${opsi} value=${scope} onChange=${setScope} />` : null}</${SubHeader}>
     <div class="wrap"><${SearchBox} value=${q} onInput=${setQ} />${L.kelompokPondok(list, s => L.pondokOfSantri(s)).filter(g => g.isi.length).map(g => html`<${Card} title=${`${g.nama} · ${g.ket} (${g.isi.length})`}><div class="list">${g.isi.map(s => html`<${Row} name=${s.nama} sub=${L.kurangRapor(s.id).length ? html`NIS ${s.nis || "—"} · Kelas ${s.kelas} · ${L.asramaAman(s.asrama).nama}<span class="rp-tanda">⚠ Nilai belum lengkap</span>` : `NIS ${s.nis || "—"} · Kelas ${s.kelas} · ${L.asramaAman(s.asrama).nama}`} onClick=${() => nav.go("raporView", { sid: s.id })} />`)}</div></${Card}>`)}</div>`;
 }
 
