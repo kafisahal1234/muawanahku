@@ -29,12 +29,12 @@ import { KartuPasang } from "./pasang.js";
 import { KartuKajian } from "./video.js";
 import { KartuHariIni } from "./hariini.js";
 import { aturDaftarTab } from "./geser_tab.js";
+import { PosterGeser, salinanSlide, ID_SLIDE, SITUS, bagianPondok, linkPsb } from "./poster_tamu.js";
+import { LanjutQuran } from "./quran.js";
 
 export const TAMU = { kind: "tamu", id: "tamu" };
 export const tamu = () => !!nav.user && nav.user.kind === "tamu";
 export const masukTamu = () => nav.setUser(TAMU, { splash: false });
-// v8.72 alur buka aplikasi: pengunjung baru langsung ke Beranda tamu; HP yang pernah dipakai masuk akun ke layar masuk
-export const pernahAkun = () => { try { return ["mq:pernah-akun", "mq:panduan:staff", "mq:panduan:wali"].some(k => localStorage.getItem(k)); } catch (e) { return false; } };
 export const keHalamanMasuk = () => nav.go("masuk");
 
 // ---------------- menyusun salinan publik (di HP akun staf) ----------------
@@ -56,14 +56,15 @@ export function bangunPublik() {
     const km = KB.komenKabar(x.id); if (km.length) d.komen = km.slice(-80).map(c => { const o = { id: c.id, n: KB.infoPelaku(c.oleh).nama, t: c.teks, ts: c.ts || 0 }; if (c.balas) o.b = c.balas; if (c.sematkan) o.p = true; const s = KB.sukaKomen(c.id).length; if (s) o.s = s; return o; });
     items[x.id] = d;
   });
+  const sl = salinanSlide(foto, sidikTeks); if (sl) items[ID_SLIDE] = sl; // v8.76 poster Beranda tamu
   return { items, foto };
 }
 let _sibuk = false, _tAkhir = 0;
-export async function selaraskanPublik() {
+export async function selaraskanPublik(segera) { // segera = Admin baru mengubah poster → jangan menunggu 10 menit
   if (_sibuk || !S.ready || !S.cloud || !S.sesi || S.sesi.jenis !== "staff" || S.terputus || (typeof navigator !== "undefined" && navigator.onLine === false)) return;
   // v6.50 hemat HP: hanya HP Admin/Mudir yang menyusun salinan tamu, paling cepat tiap 10 menit (dulu semua HP staf tiap menit)
   const st = nav.user && nav.user.kind === "staff" ? L.staffById(nav.user.id) : null; if (!st || !(st.roles || []).some(r => r === "admin" || r === "mudir")) return;
-  if (!Object.keys(S.data.santriEdit || {}).length || Date.now() - _tAkhir < 600000) return; // data induk belum terbaca → jangan menyusun (bisa menghapus posting)
+  if (!Object.keys(S.data.santriEdit || {}).length || (!segera && Date.now() - _tAkhir < 600000)) return; // data induk belum terbaca → jangan menyusun (bisa menghapus posting)
   _sibuk = true; _tAkhir = Date.now();
   try {
     const { items, foto } = bangunPublik(), h = {}, f = {};
@@ -106,9 +107,10 @@ export function kabarTamu(n) {
   const ingat = KB.kabarItems().filter(x => x.tipe === "pengingat");
   let l;
   if (S.cloud) { dengarKabar(n); l = T.l; }
-  else { if (_lokal.v !== S.ver) { const b = bangunPublik(); Object.entries(b.foto).forEach(([k, d]) => FOTO.set(k, d)); _lokal = { v: S.ver, l: Object.values(b.items).sort((a, b2) => b2.waktu - a.waktu) }; } l = _lokal.l.slice(0, n); }
-  return [...ingat, ...l].sort((a, b) => b.waktu - a.waktu).map(lengkapi);
+  else { if (_lokal.v !== S.ver) { const b = bangunPublik(); Object.entries(b.foto).forEach(([k, d]) => FOTO.set(k, d)); _lokal = { v: S.ver, sl: (b.items[ID_SLIDE] || {}).l, l: Object.values(b.items).sort((a, b2) => b2.waktu - a.waktu) }; } l = _lokal.l.slice(0, n); }
+  return [...ingat, ...l.filter(x => x.id !== ID_SLIDE)].sort((a, b) => b.waktu - a.waktu).map(lengkapi);
 }
+const slideLokal = () => { kabarTamu(1); return _lokal.sl; }; // mode uji tanpa database
 const siapTamu = () => !S.cloud || T.siap;
 const adaLagi = n => (S.cloud ? T.l.length >= n : _lokal.l.length > n);
 
@@ -199,21 +201,14 @@ function LangitSholat() {
   const kini = s.kini === "Subuh" && menit >= s.jadwal.Terbit ? "Dhuha" : s.kini, gelap = document.documentElement.dataset.tema === "gelap";
   const [, ulang] = useState(0);
   return html`<header class=${"tmh w-" + (CAHAYA[kini] || "siang")}>
-    <img class="tmh-foto" src=${HERO_GEDUNG} alt="" /><i class="tmh-cahaya" aria-hidden="true"></i>
     <div class="tmh-atas"><${Merek} /><span class="tmh-aksi">
       <button type="button" class="tmh-tema" aria-label=${gelap ? "Tampilan terang" : "Tampilan gelap"} onClick=${() => { setTema(gelap ? "terang" : "gelap"); ulang(x => x + 1); }}><${Icon} n=${gelap ? "sun" : "moon"} s=${20} w=${2.1} /></button><${PilMasuk} /></span></div>
+    <${PosterGeser} lokal=${slideLokal} fotoDari=${fotoDari} />
     <button type="button" class="tmh-sholat" onClick=${() => nav.go("sholat")} aria-label=${`Sholat berikutnya ${s.nx} pukul ${s.jamNx}. Buka jadwal sholat`}>
-      <span class="tmh-tgl">${L.fmtMasehi(T)}${hj ? html`<br />${hj}` : null}</span>
+      <span class="tmh-tgl"><span>${L.fmtMasehi(T)}</span>${hj ? html`<span>${hj}</span>` : null}</span>
       <span class="tmh-nx"><span><small>Menuju ${s.nx}${s.besok ? " besok" : ""}</small><b>${s.jamNx.replace(":", ".")}</b></span><span class="tmh-md"><small>${(lok.pendek || lok.nama).split(",")[0]}</small><b><${Mundur} lok=${lok} /></b></span></span>
       <span class="tmh-lima">${WAJIB.map(k => html`<span class=${k === kini ? "kini" : k === s.nx && !s.besok ? "nx" : ""}><small>${k}</small><b>${jam(s.jadwal[k])}</b></span>`)}</span>
     </button></header>`;
-}
-// pengingat ringan untuk pemilik akun yang datang sebagai HP baru; sekali ditutup tidak muncul lagi
-function BarisAkun() {
-  const [tutup, setTutup] = useState(() => { try { return !!localStorage.getItem("mq:tamu-akun"); } catch (e) { return false; } });
-  if (tutup) return null;
-  return html`<div class="tm-punya"><span><b>Ustadz atau wali santri?</b> Masuk untuk membuka akun Anda.</span><button type="button" class="tm-punya-m" onClick=${keHalamanMasuk}>Masuk</button>
-    <button type="button" class="tm-punya-x" aria-label="Tutup" onClick=${() => { try { localStorage.setItem("mq:tamu-akun", "1"); } catch (e) { } setTutup(true); }}><${Icon} n="x" s=${17} /></button></div>`;
 }
 const Judul = ({ t, aksi, ke }) => html`<header class="tm-j"><h2>${t}</h2>${aksi ? html`<button type="button" onClick=${ke}>${aksi}<${Icon} n="right" s=${15} w=${2.4} /></button>` : null}</header>`;
 function SeringDitanya() {
@@ -232,25 +227,29 @@ export function TamuBeranda() {
   useApp();
   return html`<div class="tm"><${LangitSholat} />
     <div class="wrap tm-isi">
-      <${BarisAkun} />
+      <${LanjutQuran} />
       <section class="tm-menu" aria-label="Menu">${MENU().map(([j, l]) => html`<div key=${j}><h2>${j}</h2><div class="tm-ubin">${l.map(([ic, t, ke, p]) => html`<${Tile} icon=${ic} label=${t} color=${warnaMenu(ic)} onClick=${() => nav.go(ke, p || {})} />`)}</div></div>`)}</section>
       <${KartuPasang} />
       <div class="tm-dua"><${KartuHariIni} /><${SeringDitanya} /></div>
       <${Tunda} tinggi=${300}><${RakKabar} /></${Tunda}>
       <${Tunda} tinggi=${420}><${KartuKajian} /></${Tunda}>
-      <button type="button" class="tm-kaki" onClick=${() => nav.setTab("info")}><span><b>Tentang Kampung Qur'an Al Muawanah</b><small>Pondok tahfidz di Metro, Lampung</small></span><${Icon} n="right" s=${18} /></button>
+      <button type="button" class="tm-kaki" onClick=${() => nav.setTab("info")}><span><b>Tentang Kampung Qur'an Al Muawanah</b><small>Pendaftaran santri baru, media sosial, dan akun pondok</small></span><${Icon} n="right" s=${18} /></button>
     </div></div>`;
 }
 
-const SOSMED = [["web", "Situs resmi", "www.muawanahqu.com", "https://www.muawanahqu.com"], ["ig", "Instagram", "@muawanah.official", "https://www.instagram.com/muawanah.official"], ["tt", "TikTok", "@muawanah.id", "https://www.tiktok.com/@muawanah.id"]];
+const SOSMED = [...(SITUS.aktif ? [["web", "Website pondok", SITUS.nama, SITUS.url]] : []), ["ig", "Instagram", "@muawanah.official", "https://www.instagram.com/muawanah.official"], ["tt", "TikTok", "@muawanah.id", "https://www.tiktok.com/@muawanah.id"]];
 const IkonMerek = ({ j }) => (j === "web" ? html`<${Icon} n="globe" s=${20} w=${2.1} />` : html`<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path fill="currentColor" d=${j === "ig" ? IKON_IG : IKON_TIKTOK} /></svg>`);
 export function InfoPondok() {
   useApp(); const [, ulang] = useState(0), segar = () => ulang(x => x + 1);
+  const psb = linkPsb();
+  useEffect(() => { const b = bagianPondok.ke; bagianPondok.ke = ""; if (!b) return; const t = setTimeout(() => { const el = document.getElementById("tm-" + b); if (el) el.scrollIntoView({ block: "center", behavior: "smooth" }); }, 260); return () => clearTimeout(t); }, []);
   return html`<div class="tm tm-pondok">
     <header class="tmp-h"><img src=${HERO_GEDUNG} alt="Gedung pondok" /><div><h1>Kampung Qur'an Al Muawanah</h1><p>Pondok Tahfidz Modern di Metro, Lampung</p></div></header>
     <div class="wrap tm-isi tmp-isi">
       <section class="tmp-t"><p>Pondok tahfidz untuk santri tingkat SMP yang memadukan hafalan Al-Qur'an, pembinaan adab di asrama, dan pelajaran sekolah.</p>
         <dl><div><dt>Pondok 29</dt><dd>Kelas 7 dan 8</dd></div><div><dt>Pondok 21</dt><dd>Kelas 9</dd></div><div><dt>Target hafalan</dt><dd>2 juz tiap semester</dd></div></dl></section>
+      <section class="tm-b" id="tm-psb"><${Judul} t="Penerimaan santri baru" /><div class="tmp-l tmp-akun"><p>${psb ? "Formulir dan syarat pendaftaran ada di tautan berikut." : "Jadwal, syarat, dan biaya bisa ditanyakan langsung ke pondok lewat Instagram."}</p>
+        <a class="btn primary full" href=${psb || SOSMED.find(x => x[0] === "ig")[3]} target="_blank" rel="noopener">${psb ? "Buka pendaftaran" : "Tanya lewat Instagram"}</a></div></section>
       <section class="tm-b"><${Judul} t="Ikuti pondok" /><div class="tmp-l">${SOSMED.map(([j, t, h, u]) => html`<a class="tm-tautan" href=${u} target="_blank" rel="noopener"><span class=${"tm-tautan-ic m-" + j}><${IkonMerek} j=${j} /></span><span><b>${t}</b><small>${h}</small></span><${Icon} n="right" s=${18} /></a>`)}</div></section>
       <section class="tm-b"><${Judul} t="Akun pondok" /><div class="tmp-l tmp-akun"><p>Akun dibuat oleh pondok. Ustadz masuk dengan username, wali santri dengan NIS ananda untuk melihat hafalan, kehadiran, dan rekapnya.</p>
         <button type="button" class="btn primary full" onClick=${keHalamanMasuk}>Masuk ke akun</button></div></section>

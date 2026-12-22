@@ -9,7 +9,7 @@ SALAH = []
 def cek(ok, apa):
     if not ok: SALAH.append(apa); print("SALAH", apa)
 def pasang(tema):  # pengunjung baru: buang tanda "pernah punya akun" yang dipasang data uji
-    return ("(()=>{const L=localStorage;if(!L.getItem('mq:tamu-uji')){L.setItem('mq:tamu-uji','1');L.removeItem('mq:pernah-akun')}"
+    return ("(()=>{const L=localStorage;if(!L.getItem('mq:tamu-uji')){L.setItem('mq:tamu-uji','1');if(window.__mqMasuk)history.replaceState(null,'',location.pathname)}"
             f"L.setItem('mk_tema','{tema}');L.setItem('mq:adzan','0');L.setItem('mq:tj-sambut','1')}})()")
 async def baru(b, w, h, tema="terang"):
     hp = w < 1000
@@ -43,12 +43,19 @@ async def alur(b):
     ctx, pg, n = await baru(b, 390, 844); n = "alur"
     await pg.goto(URL + "#masuk"); await pg.wait_for_selector(".l3-form", timeout=15000)          # tautan #masuk → layar masuk
     await pg.wait_for_timeout(3600); await pg.locator(".l3-isi input").nth(0).fill("syamsul"); await pg.locator(".l3-isi input").nth(1).fill("syamsul123"); await pg.keyboard.press("Enter")
-    await pg.wait_for_selector(".bnav:not(.tm-nav)", timeout=15000); cek(await pg.evaluate("localStorage.getItem('mq:pernah-akun')") == "1", "tanda pernah punya akun")
+    await pg.wait_for_selector(".bnav:not(.tm-nav)", timeout=15000)
     await pg.goto(URL); await pg.wait_for_selector(".bnav:not(.tm-nav)", timeout=15000)              # akun yang sudah masuk langsung masuk
-    await pg.evaluate("localStorage.removeItem('mk_user')"); await pg.goto(URL + "?a=1"); await pg.wait_for_selector(".l3-form", timeout=15000)  # HP yang pernah punya akun → layar masuk dulu
-    await pg.wait_for_timeout(3600); await pg.click(".l3-tamu"); await pg.wait_for_selector(".tmh", timeout=8000)
+    await pg.evaluate("localStorage.removeItem('mk_user')"); await pg.goto(URL + "?a=1"); await pg.wait_for_selector(".tmh", timeout=15000)  # v8.76 HP yang pernah masuk akun pun ke Beranda tamu dulu
+    await pg.wait_for_timeout(3600); cek(await pg.locator(".l3-form").count() == 0, "layar masuk muncul sendiri")
+    # poster bawaan: PSB → bagian pendaftaran di tab Pondok; poster Admin menggantikan PSB bawaan & tautannya terpakai
+    await pg.locator(".pt-s").first.click(); await pg.wait_for_selector("#tm-psb", timeout=5000); await pg.wait_for_timeout(700)
+    await pg.screenshot(path=str(O / "alur_psb.png")); await pg.evaluate("__nav.setTab('home')")
+    await pg.evaluate("K=>{const d=JSON.parse(localStorage.getItem(K)||'{}');const c=document.createElement('canvas');c.width=640;c.height=360;const x=c.getContext('2d');x.fillStyle='#134';x.fillRect(0,0,640,360);x.fillStyle='#fff';x.font='700 44px sans-serif';x.fillText('POSTER UJI ADMIN',90,190);const b={urut:1,tipe:'poster',kecil:'',arab:'',judul:'',ket:'',link:'https://contoh.id/psb',tombol:'',foto:c.toDataURL('image/jpeg'),mode:'pas',mulai:'',akhir:'',aktif:true,oleh:'x',ts:1};d.slide={u1:b,u2:{...b,urut:2,akhir:'2020-01-01',link:''},u3:{...b,urut:3,tipe:'foto',foto:'bawaan:gedung',link:''}};localStorage.setItem(K,JSON.stringify(d))}", "muawanahku_demo_v1")
+    await pg.reload(); await pg.wait_for_selector("a.pt-s[href='https://contoh.id/psb']", timeout=15000); await pg.wait_for_timeout(3600)
+    cek(await pg.locator(".pt-k").count() == 2 and await pg.locator(".pt-psb").count() == 0, "susunan poster Admin"); await pg.screenshot(path=str(O / "alur_poster_admin.png"))
+    await pg.locator(".pt-titik button").nth(1).click(); await pg.wait_for_timeout(900); cek(await pg.locator(".pt-titik .a").get_attribute("aria-label") == "Poster 2 dari 2", "titik poster"); await pg.screenshot(path=str(O / "alur_kenali.png"))
     await pg.evaluate("__nav.setTab('kabarTab')"); await pg.wait_for_selector(".ig-post", timeout=8000)
-    await pg.evaluate("__nav.setTab('home')"); await pg.wait_for_selector(".tm-kb", timeout=8000); await pg.locator(".tm-kb").first.click(); await pg.wait_for_selector(".tm-satu .ig-post", timeout=8000)
+    await pg.evaluate("__nav.setTab('home')"); await pg.wait_for_timeout(500); await pg.evaluate("document.querySelector('.tm-dua').scrollIntoView({block:'end'})"); await pg.wait_for_selector(".tm-kb", timeout=8000); await pg.locator(".tm-kb").first.click(); await pg.wait_for_selector(".tm-satu .ig-post", timeout=8000)
     p = await pg.evaluate("__nav.top.params.id")
     ctx2, pg2, _ = await baru(b, 390, 844); await pg2.goto(URL + "#buka=" + quote(json.dumps({"s": "kabar", "p": {"id": p}}))); await pg2.wait_for_timeout(6500)     # tautan kabar yang dibagikan
     await pg2.screenshot(path=str(O / "alur_tautan.png")); cek(await pg2.locator(".tm-satu .ig-post").count() == 1, "tautan kabar untuk tamu")

@@ -1,12 +1,13 @@
-// v5.77 Admin → Tampilan Beranda: atur geseran kepala Beranda (foto pondok, poster, hadits/motto) tanpa kode.
-import { useState, useRef, useEffect } from "preact/hooks";
+// v8.76 Admin → Poster Beranda Tamu (dulu "Tampilan Beranda", v5.77): poster/foto/video yang tampil di halaman tamu. Data tetap mk_slide.
+import { useState } from "preact/hooks";
 import { html, nav, useApp, Icon, SubHeader, Card, Empty, Btn, Sheet, Field, Seg, Confirm } from "./ui.js";
 import { put, del, toast, uid } from "./store.js";
 import { unggahBerkas, hapusBerkas } from "./cloud.js";
 import * as L from "./logic.js";
 import { me } from "./common.js";
-import { SLIDE_BAWAAN, SlideView, slideDb, statusSlide, fotoSlide, MAKS_SLIDE, linkAman } from "./beranda_geser.js";
-import { APP_LOGO } from "./logo_app.js";
+import { slideDb, statusSlide, fotoSlide, MAKS_SLIDE, linkAman } from "./beranda_geser.js";
+import { PosterTamu } from "./poster_tamu.js";
+import { selaraskanPublik } from "./publik.js";
 
 const TIPE = [["foto", "Foto pondok"], ["poster", "Poster"], ["video", "Video"], ["polos", "Tulisan saja"]];
 const NAMA_TIPE = { foto: "Foto pondok", poster: "Poster", video: "Video", polos: "Tulisan saja" };
@@ -45,23 +46,19 @@ async function bacaVideo(file) {
 export function BerandaAtur() {
   useApp();
   const [form, setForm] = useState(null), [hapus, setHapus] = useState(null), db = slideDb(), adm = isAdmin(), sid = me() && me().id;
-  const mulai = async () => { // salin tampilan bawaan ke database supaya bisa diubah
-    for (const s of SLIDE_BAWAAN.slice(0, 1)) { const { id, ...d } = s; await put("slide", uid("sl"), { ...d, oleh: sid, ts: Date.now() }); }
-    toast("Siap diatur");
-  };
   const geser = async (s, arah) => {
     const n = db.findIndex(x => x.id === s.id), t = db[n + arah]; if (!t) return;
     const a = { ...s, urut: t.urut === s.urut ? t.urut + arah : t.urut, ts: Date.now(), oleh: sid }, b = { ...t, urut: s.urut === t.urut ? s.urut : s.urut, ts: Date.now(), oleh: sid };
     if (a.urut === b.urut) { a.urut = n + 1 + arah; b.urut = n + 1; }
-    await put("slide", s.id, strip(a)); await put("slide", t.id, strip(b));
+    await put("slide", s.id, strip(a)); await put("slide", t.id, strip(b)); kirim();
   };
-  const nyala = async s => { await put("slide", s.id, strip({ ...s, aktif: !s.aktif, oleh: sid, ts: Date.now() })); };
-  const kosong = !db.length, daftar = kosong ? SLIDE_BAWAAN.slice(0, 1) : db;
-  return html`<${SubHeader} title="Tampilan Beranda" sub=${kosong ? "Tampilan bawaan" : `${db.length} geseran`} />
+  const nyala = async s => { await put("slide", s.id, strip({ ...s, aktif: !s.aktif, oleh: sid, ts: Date.now() })); kirim(); };
+  const kosong = !db.length, daftar = db;
+  return html`<${SubHeader} title="Poster Beranda Tamu" sub=${kosong ? "Poster bawaan" : `${db.length} poster`} />
     <div class="wrap">
-      <${Card}><p class="small" style="margin:0">Saat ini kepala Beranda dibuat hijau polos, jadi geseran di bawah <b>disimpan tetapi belum ditampilkan</b>. Untuk pengumuman bergambar, pakai Kabar (Posting foto / album).</p></${Card}>
-      ${adm ? html`<div class="btn-row mt8 mb8">${kosong ? html`<${Btn} icon="edit" onClick=${mulai}>Mulai atur sendiri</${Btn}>` : db.length >= MAKS_SLIDE ? html`<p class="small" style="margin:0 2px">Sudah ${MAKS_SLIDE} geseran (batas). Hapus atau ubah salah satu untuk menggantinya.</p>` : html`<${Btn} icon="plus" onClick=${() => setForm({ tipe: "poster", kecil: "", arab: "", judul: "", ket: "", link: "", tombol: "", foto: "", mode: "pas", mulai: "", akhir: "", aktif: true, urut: (db.length ? db[db.length - 1].urut : 0) + 1 })}>Tambah geseran (${db.length}/${MAKS_SLIDE})</${Btn}>`}</div>` : html`<p class="small">Hanya Admin yang bisa mengubah.</p>`}
-      ${kosong ? html`<p class="small" style="margin:4px 2px 8px">Saat ini memakai tampilan bawaan (foto pondok dan hadits). Tekan Mulai atur sendiri untuk mengubahnya.</p>` : null}
+      <${Card}><p class="small" style="margin:0">Poster di sini tampil di halaman yang dibuka <b>siapa saja tanpa akun</b> (login.muawanahqu.com), misalnya poster PSB. Isi tautan pendaftaran supaya poster bisa diketuk. Beranda ustadz dan wali tidak berubah.</p></${Card}>
+      ${adm ? html`<div class="btn-row mt8 mb8">${db.length >= MAKS_SLIDE ? html`<p class="small" style="margin:0 2px">Sudah ${MAKS_SLIDE} poster (batas). Hapus atau ubah salah satu untuk menggantinya.</p>` : html`<${Btn} icon="plus" onClick=${() => setForm({ tipe: "poster", kecil: "", arab: "", judul: "", ket: "", link: "", tombol: "", foto: "", mode: "pas", mulai: "", akhir: "", aktif: true, urut: (db.length ? db[db.length - 1].urut : 0) + 1 })}>Tambah poster (${db.length}/${MAKS_SLIDE})</${Btn}>`}</div>` : html`<p class="small">Hanya Admin yang bisa mengubah.</p>`}
+      ${kosong ? html`<p class="small" style="margin:4px 2px 8px">Belum ada poster. Tamu melihat poster bawaan: Penerimaan Santri Baru dan Kenali pondok. Poster PSB bawaan diganti otomatis begitu Anda menayangkan poster atau video sendiri.</p>` : null}
       <div class="ba-list">${daftar.map((s, n) => { const st = statusSlide(s), foto = fotoSlide(s.foto); return html`<${Card} key=${s.id}>
         <div class="ba-row"><span class="ba-th" style=${foto && s.tipe !== "video" ? `background-image:url(${foto})` : ""}>${s.tipe === "video" && foto ? html`<video src=${foto} muted playsinline preload="metadata" style="width:100%;height:100%;object-fit:cover;border-radius:inherit"></video>` : foto ? "" : html`<b style="font-size:20px">Aa</b>`}</span>
           <div class="ba-tx"><b>${s.judul || s.kecil || NAMA_TIPE[s.tipe]}</b><small>${NAMA_TIPE[s.tipe]}${linkAman(s.link) ? " · ada tautan" : ""}${s.mulai || s.akhir ? ` · ${s.mulai ? L.fmtTgl(s.mulai, false) : "…"} – ${s.akhir ? L.fmtTgl(s.akhir, false) : "…"}` : ""}</small>
@@ -72,18 +69,12 @@ export function BerandaAtur() {
           <button type="button" class="icon-btn" aria-label="Ubah" onClick=${() => setForm({ ...s })}><${Icon} n="edit" s=${18} /></button></div>` : null}</${Card}>`; })}</div>
     </div>
     ${form ? html`<${FormSlide} f0=${form} sid=${sid} onClose=${() => setForm(null)} onHapus=${s => { setForm(null); setHapus(s); }} />` : null}
-    <${Confirm} open=${!!hapus} danger title="Hapus geseran?" text="Geseran ini hilang dari Beranda semua akun." yes="Hapus" onYes=${async () => { const s = hapus; setHapus(null); await del("slide", s.id); hapusBerkas(s.foto); toast("Dihapus"); }} onNo=${() => setHapus(null)} />`;
+    <${Confirm} open=${!!hapus} danger title="Hapus poster?" text="Poster ini hilang dari halaman tamu." yes="Hapus" onYes=${async () => { const s = hapus; setHapus(null); await del("slide", s.id); hapusBerkas(s.foto); kirim(); toast("Dihapus"); }} onNo=${() => setHapus(null)} />`;
 }
+const kirim = () => { setTimeout(() => selaraskanPublik(true), 1200); }; // salinan untuk tamu langsung diperbarui
 const strip = s => { const { id, ...d } = s; return d; };
 
-function Pratinjau({ f }) {
-  const ref = useRef(null), [k, setK] = useState(.85);
-  useEffect(() => { const u = () => ref.current && setK(ref.current.clientWidth / 390); u(); addEventListener("resize", u); return () => removeEventListener("resize", u); }, []);
-  return html`<div class="ba-prev" ref=${ref} style=${`height:${Math.round(330 * k)}px`}><div class="ba-prev-in" style=${`transform:scale(${k})`}>
-    <div class="hg" style="position:absolute;inset:0"><${SlideView} s=${f} /></div>
-    <div class="ba-bar"><span class="ba-lg"><img src=${APP_LOGO} alt="" /></span><div><small>Assalamu'alaikum</small><b>Ust. Contoh</b></div><i></i></div>
-    <div class="ba-kartu"></div></div></div>`;
-}
+function Pratinjau({ f }) { return html`<div class="pt ba-pt"><${PosterTamu} s=${f} foto=${f.foto} diam /></div>`; }
 function FormSlide({ f0, sid, onClose, onHapus }) {
   const [f, setF] = useState(f0), [sibuk, setSibuk] = useState(false), set = (k, v) => setF(o => ({ ...o, [k]: v })), baru = !f0.id, [rasio, setRasio] = useState(null);
   const pilihFoto = async e => {
@@ -102,14 +93,14 @@ function FormSlide({ f0, sid, onClose, onHapus }) {
     // Blaze: gambar/video baru diunggah ke Storage (dokumen hanya memuat alamat); gagal → tetap data URL seperti dulu
     if (L.blazeAktif() && d.foto && d.foto.startsWith("data:")) { const vid = d.tipe === "video", url = await unggahBerkas(`slide/${id}_${Date.now()}.${vid ? "mp4" : "jpg"}`, d.foto, vid ? "video/mp4" : "image/jpeg"); if (url) d.foto = url; }
     const ok = await put("slide", id, d); setSibuk(false);
-    if (ok) { if (f0.foto && f0.foto !== d.foto) hapusBerkas(f0.foto); toast(baru ? "Ditambahkan" : "Disimpan"); onClose(); }
+    if (ok) { if (f0.foto && f0.foto !== d.foto) hapusBerkas(f0.foto); kirim(); toast(baru ? "Ditambahkan" : "Disimpan"); onClose(); }
   };
   const ganti = k => { set("tipe", k); if (k === "polos" || (k === "video") !== (f.tipe === "video")) { set("foto", ""); setRasio(null); } };
   const inp = (k, label, ph, mx) => html`<${Field} label=${label}><input class="in" value=${f[k] || ""} placeholder=${ph} maxlength=${mx} onInput=${e => set(k, e.target.value)} /></${Field}>`;
   const lebarBeda = rasio && Math.abs(rasio - 16 / 9) > .08;
-  return html`<${Sheet} open=${true} title=${baru ? "Tambah geseran" : "Ubah geseran"} onClose=${onClose}>
+  return html`<${Sheet} open=${true} title=${baru ? "Tambah poster" : "Ubah poster"} onClose=${onClose}>
     <${Pratinjau} f=${f} />
-    <p class="small" style="margin:6px 2px 10px">Pratinjau memakai nama contoh. Biarkan bagian atas gambar (sekitar seperempat) kosong karena tertutup salam dan lonceng.</p>
+    <p class="small" style="margin:6px 2px 10px">Seperti ini poster terlihat di halaman tamu. Poster 16:9 tampil utuh, tidak tertutup apa pun.</p>
     <${Seg} items=${TIPE} value=${f.tipe} onChange=${ganti} small />
     ${f.tipe === "polos" ? null : html`<${Field} label=${f.tipe === "poster" ? "Poster" : f.tipe === "video" ? "Video" : "Foto"} hint=${f.tipe === "video" ? "MP4 16:9, maksimal 15 detik dan ±650 KB, tanpa suara. Berputar otomatis berulang." : "Poster 16:9 (1080×608) paling pas. JPG atau PNG. Otomatis dikecilkan."}>
       <label class="btn outline ba-up"><${Icon} n=${f.tipe === "video" ? "play" : "image"} s=${18} /> ${sibuk ? "Memproses…" : f.foto ? (f.tipe === "video" ? "Ganti video" : "Ganti gambar") : (f.tipe === "video" ? "Pilih video" : "Pilih gambar")}<input type="file" accept=${f.tipe === "video" ? "video/mp4" : "image/*"} hidden onChange=${pilihFoto} /></label></${Field}>`}
@@ -118,8 +109,8 @@ function FormSlide({ f0, sid, onClose, onHapus }) {
     <${Field} label="Teks Arab (opsional)" hint="Tampil di atas judul. Kosongkan bila tidak perlu."><textarea class="in ba-ar" dir="rtl" lang="ar" rows="2" maxlength="300" value=${f.arab || ""} onInput=${e => set("arab", e.target.value)}></textarea></${Field}>
     ${inp("judul", "Judul / arti (opsional)", "Tulisan utama", 120)}
     ${inp("ket", "Keterangan (opsional)", "Tulisan pendek di bawah judul", 120)}
-    <${Field} label="Tautan (opsional)" hint="Misal formulir pendaftaran. Poster/geseran ini bisa diketuk untuk membuka tautan."><input class="in" type="url" inputmode="url" value=${f.link || ""} placeholder="https://…" maxlength="300" onInput=${e => set("link", e.target.value)} /></${Field}>
+    <${Field} label="Tautan (opsional)" hint="Misal formulir pendaftaran. Poster ini bisa diketuk untuk membuka tautan."><input class="in" type="url" inputmode="url" value=${f.link || ""} placeholder="https://…" maxlength="300" onInput=${e => set("link", e.target.value)} /></${Field}>
     <div class="btn-row"><${Field} label="Mulai tayang"><input class="in" type="date" value=${f.mulai || ""} onInput=${e => set("mulai", e.target.value)} /></${Field}><${Field} label="Berakhir"><input class="in" type="date" value=${f.akhir || ""} onInput=${e => set("akhir", e.target.value)} /></${Field}></div>
     <p class="small" style="margin:0 2px 10px">Tanggal boleh dikosongkan: tayang terus sampai dimatikan.</p>
-    <${Btn} icon="check" onClick=${simpan} disabled=${sibuk}>Simpan</${Btn}>${baru ? null : html`<div class="mt8"><${Btn} kind="ghost" icon="trash" onClick=${() => onHapus(f0)}>Hapus geseran</${Btn}></div>`}</${Sheet}>`;
+    <${Btn} icon="check" onClick=${simpan} disabled=${sibuk}>Simpan</${Btn}>${baru ? null : html`<div class="mt8"><${Btn} kind="ghost" icon="trash" onClick=${() => onHapus(f0)}>Hapus poster</${Btn}></div>`}</${Sheet}>`;
 }

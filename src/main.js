@@ -237,8 +237,8 @@ function App() {
     const lihat = () => { if (document.visibilityState === "visible") { cek(); selaraskanJam().then(cek); } }; document.addEventListener("visibilitychange", lihat);
     return () => { clearInterval(t); document.removeEventListener("visibilitychange", lihat); }; }, []);
   useEffect(() => { let buka = null; initStore(); try { const u = JSON.parse(localStorage.getItem("mk_user") || sessionStorage.getItem("mk_user") || "null"); buka = u; if (u) nav.setUser(u, { splash: true, kembali: true }); } catch (e) { }
-    App.siap = true; // v8.72 tanpa akun: pengunjung baru → Beranda tamu; HP yang pernah masuk akun (atau alamat #masuk) → layar masuk
-    if (!buka) { const m = location.hash === "#masuk"; if (m) history.replaceState(null, "", location.pathname + location.search); if (m || PB.pernahAkun()) segarkanTampilan(); else nav.setUser(PB.TAMU, { splash: true, kembali: true }); }
+    App.siap = true; // v8.76 (keputusan pengguna): belum masuk akun = SELALU Beranda tamu dulu; layar masuk hanya lewat tombol Masuk atau alamat #masuk
+    if (!buka) { const m = location.hash === "#masuk"; if (m) history.replaceState(null, "", location.pathname + location.search); if (m) segarkanTampilan(); else nav.setUser(PB.TAMU, { splash: true, kembali: true }); }
     NT.pasangTautanTamu(PB.bukaTautanTamu); NT.aplikasiSiap(); }, []);
   const u = nav.user;
   // Database terkunci per sesi: pengguna lama tanpa sesi / sesi yang tidak lagi sah diminta masuk ulang
