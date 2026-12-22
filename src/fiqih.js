@@ -9,6 +9,7 @@
 // v8.61 dirombak jadi asisten: Beranda = kotak tanya + bank soal per topik, Topik = daftar isi 16 topik (fiqih, adab, hati),
 //   halaman soal = soal → jawab → langkah → contoh → dasar di kitab → soal terkait → tanya lanjutan.
 // Layar: fiqih (tab Beranda · Topik · Tanya · Kitab · Tersimpan), fiqihBab {id}, fiqihMasalah {id}. Simpanan & riwayat di HP (mq:fq-*).
+import { KITAB_TEKS } from "./kitab_teks.js"; // v8.97
 import { babById as babTajwid } from "./tajwid_kurikulum.js";
 import { useState, useEffect, useMemo } from "preact/hooks";
 import { RENTANG_KASYIFAH } from "./kasyifah_peta.js";
@@ -30,7 +31,7 @@ import { tanyakan, lanjutTanya, riwayatTanya, bukaRiwayatTanya } from "./s_tanya
 import { PilihSoal, BarisSoal, KotakTanya, Soal, Jawab, soalBab } from "./tanya_bagian.js"; // v8.61
 import { cariTanya, cocokDekat, terkaitBank } from "./tanya_kitab.js";
 import { dasarMasalah } from "./bank_tanya.js";
-import { teksSoal } from "./susun_jawab.js"; // v8.97 susunan jawaban, salin, WhatsApp, PDF
+import { teksSoal } from "./susun_jawab.js"; // v9.4 susunan jawaban, salin, WhatsApp, PDF
 import { SusunJawab, TombolJawab, LembarPdf } from "./jawab_tampil.js";
 import { muatDzikir } from "./dzikir.js";
 import { layarLebar } from "./common.js";
@@ -163,7 +164,7 @@ function useKitab() { // salah satu paket gagal (tanpa sinyal) → pakai yang ad
   return semuaKitabSiap() || (coba > 0 && !!kitabSiap("safinah"));
 }
 const rwMk = () => LS.baca("mq:mk-akhir", []).filter(x => kitabById(x.k));
-const siapBaca = () => KITAB.filter(m => m.src === "paket" || m.src === "arbain");
+const siapBaca = () => KITAB.filter(m => m.src === "paket" || m.src === "arbain" || m.src === "teks");
 function TabBeranda({ keTab, siap }) {
   const [q, setQ] = useState(""), [istilah, setIstilah] = useState(null);
   const [cari, setCari] = useState(""); useEffect(() => { if (!q.trim()) return setCari(""); const t = setTimeout(() => setCari(q), 130); return () => clearTimeout(t); }, [q]); // hasil dihitung setelah jari berhenti mengetik
@@ -253,12 +254,26 @@ function TabSaya({ keTab }) {
 const KSF = (b, a) => (RENTANG_KASYIFAH[b] ? [["kasyifah", "Kasyifatus Saja", a || RENTANG_KASYIFAH[b][0], RENTANG_KASYIFAH[b][1]]] : []); // v8.63: rentang syarah ikut data
 const BAB_FASAL = {
   thaharah: [["safinah", "Safinatun Najah", 5, 21], ["abisyuja", "Matan Abi Syuja'", 1, 14], ["fathulqarib", "Fathul Qarib", 1, 28], ["bulugh", "Bulughul Maram", 0, 9], ...KSF("thaharah"), ["tibyan", "At-Tibyan: menyentuh mushaf", 113, 118], ["riyadh", "Riyadhus Shalihin: keutamaan wudhu", 185, 185], ["riyadh", "Riyadhus Shalihin: siwak & fitrah", 215, 215]],
-  sholat: [["safinah", "Safinatun Najah", 22, 50], ["abisyuja", "Matan Abi Syuja'", 15, 31], ...KSF("sholat"), ["tibyan", "At-Tibyan: sujud tilawah", 61, 82], ["bulugh", "Bulughul Maram", 10, 26], ["riyadh", "Riyadhus Shalihin: keutamaan shalat", 186, 214]], jenazah: [["safinah", "Safinatun Najah", 51, 57], ["abisyuja", "Matan Abi Syuja'", 32, 32], ...KSF("jenazah"), ["bulugh", "Bulughul Maram", 27, 27], ["riyadh", "Riyadhus Shalihin: menjenguk & jenazah", 144, 165]],
-  zakat: [["safinah", "Safinatun Najah", 58, 58], ["abisyuja", "Matan Abi Syuja'", 33, 42], ["kasyifah", "Kasyifatus Saja", 8, 10], ...KSF("zakat"), ["bulugh", "Bulughul Maram", 28, 31], ["riyadh", "Riyadhus Shalihin: zakat", 216, 216]], puasa: [["safinah", "Safinatun Najah", 59, 66], ["abisyuja", "Matan Abi Syuja'", 43, 44], ["kasyifah", "Kasyifatus Saja", 11, 11], ...KSF("puasa"), ["bulugh", "Bulughul Maram", 32, 34], ["riyadh", "Riyadhus Shalihin: puasa & i'tikaf", 217, 232]],
-  haji: [["abisyuja", "Matan Abi Syuja'", 45, 47], ["kasyifah", "Kasyifatus Saja", 12, 12], ["bulugh", "Bulughul Maram", 35, 40], ["riyadh", "Riyadhus Shalihin: haji", 233, 233]], muamalah: [["abisyuja", "Matan Abi Syuja'", 48, 74], ["bulugh", "Bulughul Maram", 41, 59], ["bulugh", "Bulughul Maram: titipan", 62, 62], ["riyadh", "Riyadhus Shalihin: jual beli", 240, 240], ["riyadh", "Riyadhus Shalihin: utang & riba", 284, 287]], waris: [["abisyuja", "Matan Abi Syuja'", 75, 77], ["bulugh", "Bulughul Maram", 60, 61]], nikah: [["abisyuja", "Matan Abi Syuja'", 78, 96], ["bulugh", "Bulughul Maram", 63, 77]],
-  jinayat: [["abisyuja", "Matan Abi Syuja'", 97, 112], ["bulugh", "Bulughul Maram", 78, 90]], makanan: [["abisyuja", "Matan Abi Syuja'", 113, 117], ["bulugh", "Bulughul Maram", 91, 94], ["riyadh", "Riyadhus Shalihin: adab makan", 100, 116]], qadha: [["abisyuja", "Matan Abi Syuja'", 118, 129], ["bulugh", "Bulughul Maram", 95, 100], ["riyadh", "Riyadhus Shalihin: sumpah", 314, 318]],
+  sholat: [["safinah", "Safinatun Najah", 22, 50], ["abisyuja", "Matan Abi Syuja'", 15, 31], ["fathulqarib", "Fathul Qarib", 29, 53], ...KSF("sholat"), ["tibyan", "At-Tibyan: sujud tilawah", 61, 82], ["bulugh", "Bulughul Maram", 10, 26], ["riyadh", "Riyadhus Shalihin: keutamaan shalat", 186, 214]], jenazah: [["safinah", "Safinatun Najah", 51, 57], ["abisyuja", "Matan Abi Syuja'", 32, 32], ["fathulqarib", "Fathul Qarib", 54, 57], ...KSF("jenazah"), ["bulugh", "Bulughul Maram", 27, 27], ["riyadh", "Riyadhus Shalihin: menjenguk & jenazah", 144, 165]],
+  zakat: [["safinah", "Safinatun Najah", 58, 58], ["abisyuja", "Matan Abi Syuja'", 33, 42], ["fathulqarib", "Fathul Qarib", 58, 66], ["kasyifah", "Kasyifatus Saja", 8, 10], ...KSF("zakat"), ["bulugh", "Bulughul Maram", 28, 31], ["riyadh", "Riyadhus Shalihin: zakat", 216, 216]], puasa: [["safinah", "Safinatun Najah", 59, 66], ["abisyuja", "Matan Abi Syuja'", 43, 44], ["fathulqarib", "Fathul Qarib", 67, 71], ["kasyifah", "Kasyifatus Saja", 11, 11], ...KSF("puasa"), ["bulugh", "Bulughul Maram", 32, 34], ["riyadh", "Riyadhus Shalihin: puasa & i'tikaf", 217, 232]],
+  haji: [["abisyuja", "Matan Abi Syuja'", 45, 47], ["fathulqarib", "Fathul Qarib", 72, 78], ["kasyifah", "Kasyifatus Saja", 12, 12], ["bulugh", "Bulughul Maram", 35, 40], ["riyadh", "Riyadhus Shalihin: haji", 233, 233]], muamalah: [["abisyuja", "Matan Abi Syuja'", 48, 74], ["fathulqarib", "Fathul Qarib", 79, 107], ["bulugh", "Bulughul Maram", 41, 59], ["bulugh", "Bulughul Maram: titipan", 62, 62], ["riyadh", "Riyadhus Shalihin: jual beli", 240, 240], ["riyadh", "Riyadhus Shalihin: utang & riba", 284, 287]], waris: [["abisyuja", "Matan Abi Syuja'", 75, 77], ["fathulqarib", "Fathul Qarib", 108, 110], ["bulugh", "Bulughul Maram", 60, 61]], nikah: [["abisyuja", "Matan Abi Syuja'", 78, 96], ["fathulqarib", "Fathul Qarib", 111, 133], ["bulugh", "Bulughul Maram", 63, 77]],
+  jinayat: [["abisyuja", "Matan Abi Syuja'", 97, 112], ["fathulqarib", "Fathul Qarib", 134, 152], ["bulugh", "Bulughul Maram", 78, 90]], makanan: [["abisyuja", "Matan Abi Syuja'", 113, 117], ["fathulqarib", "Fathul Qarib", 153, 157], ["bulugh", "Bulughul Maram", 91, 94], ["riyadh", "Riyadhus Shalihin: adab makan", 100, 116]], qadha: [["abisyuja", "Matan Abi Syuja'", 118, 129], ["fathulqarib", "Fathul Qarib", 158, 170], ["bulugh", "Bulughul Maram", 95, 100], ["riyadh", "Riyadhus Shalihin: sumpah", 314, 318]],
   tajwid: [["jazariyah", "Muqaddimah Al-Jazariyah", 0, 16]],
-  adabquran: [["tibyan", "At-Tibyan Bab 1–5", 0, 30], ["tibyan", "At-Tibyan Bab 6", 31, 87], ["tibyan", "At-Tibyan Bab 7–8", 88, 107], ["tibyan", "At-Tibyan Bab 9: mushaf", 108, 120], ["tibyan", "At-Tibyan Bab 10: arti kata", 121, 125], ["riyadh", "Riyadhus Shalihin: Al-Qur'an", 180, 184]], adabilmu: [["talim", "Ta'limul Muta'allim", 0, 48], ["ihya", "Ihya' Ulumiddin", 0, 18], ["riyadh", "Riyadhus Shalihin: ilmu", 241, 241]], hati: [["riyadh", "Riyadhus Shalihin: akhlak & hati", 1, 83], ["riyadh", "Riyadhus Shalihin: adab", 84, 143], ["riyadh", "Riyadhus Shalihin: adab safar", 166, 179], ["riyadh", "Riyadhus Shalihin: dzikir & doa", 242, 253], ["riyadh", "Riyadhus Shalihin: yang dilarang", 254, 369], ["riyadh", "Riyadhus Shalihin: hadits pilihan & istighfar", 370, 372], ["bulugh", "Bulughul Maram: adab & akhlak", 101, 106]] };
+  adabquran: [["tibyan", "At-Tibyan Bab 1–5", 0, 30], ["tibyan", "At-Tibyan Bab 6", 31, 87], ["tibyan", "At-Tibyan Bab 7–8", 88, 107], ["tibyan", "At-Tibyan Bab 9: mushaf", 108, 120], ["tibyan", "At-Tibyan Bab 10: arti kata", 121, 125], ["riyadh", "Riyadhus Shalihin: Al-Qur'an", 180, 184]], adabilmu: [["talim", "Ta'limul Muta'allim", 0, 48], ["ihya", "Ihya' bab 1: keutamaan ilmu", 23, 37], ["ihya", "Ihya' bab 5: adab murid & guru", 0, 18], ["riyadh", "Riyadhus Shalihin: ilmu", 241, 241]], hati: [["riyadh", "Riyadhus Shalihin: akhlak & hati", 1, 83], ["riyadh", "Riyadhus Shalihin: adab", 84, 143], ["riyadh", "Riyadhus Shalihin: adab safar", 166, 179], ["riyadh", "Riyadhus Shalihin: dzikir & doa", 242, 253], ["riyadh", "Riyadhus Shalihin: yang dilarang", 254, 369], ["riyadh", "Riyadhus Shalihin: hadits pilihan & istighfar", 370, 372], ["bulugh", "Bulughul Maram: adab & akhlak", 101, 106]] };
+// v8.97 kitab besar (teks Arab, belum diterjemah): [kitab, judul bagian/fasal di KITAB_TEKS]
+const BAB_TEKS = {
+  thaharah: [["r-nihayah", "Fasal: Syarat Shalat, Bersuci, Wudhu, Mandi, Tayammum, dan Najis"], ["r-ianah", "Fasal: Syarat Shalat (Bersuci, Wudhu, Mandi, Najis)"], ["r-bidayah", "Kitab Thaharah: Bersuci dari Hadats"]],
+  sholat: [["r-nihayah", "Fasal: Tata Cara Shalat"], ["r-ianah", "Fasal: Tata Cara Shalat"], ["r-bidayah", "Kitab Shalat"]], jenazah: [["r-nihayah", "Fasal: Jenazah"], ["r-ianah", "Fasal: Shalat Jenazah"], ["r-bidayah", "Kitab Hukum Jenazah"]],
+  zakat: [["r-nihayah", "Bab Zakat"], ["r-ianah", "Bab Zakat"], ["r-bidayah", "Kitab Zakat"]], puasa: [["r-nihayah", "Bab Puasa"], ["r-ianah", "Bab Puasa"], ["r-bidayah", "Kitab Puasa"]],
+  haji: [["r-nihayah", "Bab Haji dan Umrah"], ["r-ianah", "Bab Haji"], ["r-bidayah", "Kitab Haji"]], muamalah: [["r-nihayah", "Bab Jual Beli"], ["r-ianah", "Bab Jual Beli"], ["r-bidayah", "Kitab Jual Beli"]],
+  waris: [["r-nihayah", "Bab Faraidh (Waris)"], ["r-ianah", "Bab Faraidh (Waris)"], ["r-bidayah", "Kitab Faraidh (Waris)"]], nikah: [["r-nihayah", "Bab Nikah"], ["r-ianah", "Bab Nikah"], ["r-bidayah", "Kitab Nikah"]],
+  jinayat: [["r-nihayah", "Bab Jinayah (Pidana)"], ["r-ianah", "Bab Jinayah (Pidana)"], ["r-bidayah", "Kitab Jinayat (Pidana)"]], makanan: [["r-ianah", "Hadyu, Kurban, Aqiqah, dan Nadzar"], ["r-bidayah", "Kitab Makanan dan Minuman"]],
+  qadha: [["r-nihayah", "Bab Peradilan (Qadha)"], ["r-ianah", "Bab Peradilan (Qadha)"], ["r-bidayah", "Kitab Peradilan"]] };
+function TeksBab({ id }) {
+  const l = (BAB_TEKS[id] || []).map(([k, j]) => { const m = kitabById(k), T = KITAB_TEKS[m.teks], b = T.bagian.find(x => x[0] === j), f = b ? b[2] : (T.fasal.find(x => x[0] === j) || [])[1]; return f == null ? null : [m, j, f]; }).filter(Boolean);
+  if (!l.length) return null;
+  return html`<p class="bt-label">Kitab besar <small>teks Arab, tanpa terjemah</small></p><div class="fq-fasal">${l.map(([m, j, n]) => html`<section key=${m.k}><button type="button" class="fq-fasal-j" onClick=${() => nav.go("maktabahBaca", { k: m.k, n })}><${Sampul} m=${m} /><span class="fq-baris-t"><b>${m.judul}</b><small>${j}</small></span><${Icon} n="right" s=${17} /></button></section>`)}</div>`;
+}
 const nFasal = id => (BAB_FASAL[id] || []).reduce((a, [, , x, y]) => a + y - x + 1, 0);
 function FasalBab({ id }) {
   const [, segar] = useState(0), l = BAB_FASAL[id] || [], [buka, setBuka0] = useState(l.length ? l[0][0] + l[0][2] : ""), [semua, setSemua] = useState(false), setBuka = v => { setSemua(false); setBuka0(v); };
@@ -282,6 +297,7 @@ export function FiqihBab({ id, sub: subAwal }) {
       ${subs.length > 1 ? html`<div class="tq-chip" role="tablist" aria-label="Kelompok pertanyaan">${["", ...subs].map(x => html`<button type="button" role="tab" key=${x} aria-selected=${(subs.includes(sub) ? sub : "") === x} ref=${x && x === subAwal ? el => el && !el._g && (el._g = 1, el.scrollIntoView({ block: "nearest", inline: "center" })) : undefined} onClick=${() => setSub(x)}>${x || `Semua (${ms.length})`}</button>`)}</div>` : null}
       ${!siap && ms.length < 3 ? html`<${Kerangka} n=${4} />` : tampil.map(sb => html`<section key=${sb}>${tampil.length > 1 ? html`<h3>${sb || "Lainnya"}</h3>` : null}<div class="tq-l">${ms.filter(m => (m.sub || "") === sb).map(m => html`<${BarisMasalah} key=${m.id} m=${m} cuplikan=${m.ringkas} />`)}</div></section>`)}
       <${FasalBab} id=${b.id} />
+      <${TeksBab} id=${b.id} />
       ${!tamuKah() && b.syafii && b.syafii.length ? html`<p class="bt-label">Halaman cetakan asli</p><${RakIntip} l=${b.syafii} />` : null}
       ${!tamuKah() && b.banding && b.banding.length ? html`<p class="bt-label">Perbandingan mazhab</p><${RakIntip} l=${b.banding} />` : null}
       ${!tamuKah() && b.pokok && b.pokok.length ? html`<p class="bt-label">Pokok bahasan di kitab</p><div class="bt-kartu fq-pokok">${b.pokok.map(([t, refs]) => html`<div class="fq-pokok-r"><b>${t}</b>
@@ -294,7 +310,7 @@ export function FiqihBab({ id, sub: subAwal }) {
 // ---------- satu masalah ----------
 const cocok = (re, l) => { if (!re) return []; let r; try { r = new RegExp(re, "i"); } catch (e) { return []; } return l.filter(x => r.test(x.j)); };
 function bukaLuar(u) { try { window.open(u, "_blank", "noopener"); } catch (e) { location.href = u; } }
-// v8.97 bahan tombol Salin, WhatsApp, dan PDF: jawaban lengkap + dalil dari kitabnya
+// v9.4 bahan tombol Salin, WhatsApp, dan PDF: jawaban lengkap + dalil dari kitabnya
 const dataJawab = (m, dasar, b) => ({ tanya: m.t, t: teksSoal(m, { lengkap: 1 }), topik: b ? b.judul : "", sumber: m.bank ? dasar.map(d => ({ sb: (kitabById(d.k) || {}).judul, jd: d.judul, ar: d.ar, tr: d.tr, sumber: d.sumber || "" }))
   : [...(m.kutip && m.kutip.ref ? [{ sb: labelKitab(m.kutip.ref[0]), jd: m.kutip.ref[3] || "hal. " + m.kutip.ref[1], ar: m.kutip.ar, tr: m.kutip.arti }] : []), ...(m.rujukSyafii || []).filter(r => !m.kutip || !m.kutip.ref || r[0] !== m.kutip.ref[0] || r[1] !== m.kutip.ref[1]).map(r => ({ sb: labelKitab(r[0]), jd: r[3] || "hal. " + r[1] }))] });
 // teks kitab yang menjadi dasar jawaban, diambil langsung dari kitabnya

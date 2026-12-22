@@ -14,11 +14,11 @@ import { BAB as BAB_TJ, rinci } from "./tajwid_kurikulum.js";
 import { SINONIM_TJ } from "./tajwid_cari.js";
 import { SURAH } from "./quran_meta.js";
 import { dasarMasalah, kitabMasalah } from "./bank_tanya.js"; // v8.61
-import { bersih, HENTI, RINGAN, rapi, dasar, perbaiki, makna, maknaTeks, aspek, kelompokBeda, BAGIAN, VARIAN, pasangKata, pasangNama, urutKata } from "./paham.js"; // v8.97
+import { bersih, HENTI, RINGAN, rapi, dasar, perbaiki, makna, maknaTeks, aspek, kelompokBeda, BAGIAN, VARIAN, pasangKata, pasangNama, urutKata } from "./paham.js"; // v9.4
 import { KATA, NAMA, LAIN } from "./bank/kata.js";
 
 // ---------- kata ----------
-// v8.97 kata dasar, ejaan, bahasa sehari-hari, salah ketik, dan makna ungkapan: src/paham.js
+// v9.4 kata dasar, ejaan, bahasa sehari-hari, salah ketik, dan makna ungkapan: src/paham.js
 pasangKata(KATA.split(" ")); pasangNama(NAMA.split(" ")); pasangNama(LAIN.split(" "));
 export { dasar };
 const pecah = t => rapi(t).match(/[a-z0-9]+/g) || [];
@@ -113,7 +113,7 @@ export function konsep(q) { // untuk mencari di isi kitab: tiap pokok pikiran + 
   pecahAr(q).forEach(w => out.push({ v: [w], k: w, n: 1, b: 1.1 }));
   return out;
 }
-// v8.97 mencocokkan maksud pertanyaan ke bank tanya jawab & masalah fiqih (ringan, dipakai juga saat mengetik).
+// v9.4 mencocokkan maksud pertanyaan ke bank tanya jawab & masalah fiqih (ringan, dipakai juga saat mengetik).
 // Tiap soal dan padanannya dibaca sebagai pokok pikiran. c = berapa banyak maksud penanya yang terjawab, p = seberapa penuh kalimat soalnya cocok,
 // kurang = kata penting yang tidak dibahas soal itu, beda = soal itu membahas hal lain yang sejenis (tanya haid, soalnya nifas).
 let _tk = null, _tkN = -1;
@@ -292,7 +292,7 @@ export function jawabanTetap(ix, m, isi) {
   if (m.bank) return jawabanBank(m, isi);
   const d = ix.D.find(x => x.m === m.id); return { t: teksSoal(m, { ruj: d ? "[S1]" : "" }), status: "langsung", bank: m.id, sumber: d ? [simpanSumber(d)] : [], lanjut: terkaitBank(m).map(x => x.t), lokal: 1 };
 }
-// ---------- v8.97 percakapan tanpa AI: sapaan, pertanyaan ganda, menawarkan pilihan bila belum yakin ----------
+// ---------- v9.4 percakapan tanpa AI: sapaan, pertanyaan ganda, menawarkan pilihan bila belum yakin ----------
 const SALAM = /^as+ala+m\w*( ?al+a?i?kum)?( war+ahmatul+ah\w*| wr)?( wabarakat\w*| wb)?\b/, BUKA = /^(hal+o+|hai+|hey|hi|permisi|punten|maaf|afwan|ustad[zh]?|ustaz|usta[zd]zah?|min|admin|kak|pak|bu|selamat (pagi|siang|sore|malam)|((saya|aku|ana|gue|gw) )?((mau|ingin|izin|numpang|boleh|pengen) )?(tanya|nanya|bertanya|menanyakan)( dong| nih| ya| dulu| lagi| soal| tentang)?)\b/;
 const lepasBuka = t => { let x = bersih(t).replace(/[^a-z0-9]+/g, " ").trim(), salam = false, y; for (let i = 0; i < 8; i++) { y = x.replace(SALAM, m => { salam = true; return ""; }).trim().replace(BUKA, "").trim(); if (y === x) break; x = y; } return { sisa: x, salam, ada: x.length !== bersih(t).replace(/[^a-z0-9]+/g, " ").trim().length }; };
 const sapa = t => ({ t, status: "sapa", sumber: [], lanjut: [], lokal: 1 });

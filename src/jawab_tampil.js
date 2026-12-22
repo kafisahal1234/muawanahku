@@ -1,4 +1,4 @@
-// v8.97 Tampilan jawaban yang tersusun (susun_jawab.js), dipakai di Tanya Kitab dan halaman soal: inti → langkah bernomor →
+// v9.4 Tampilan jawaban yang tersusun (susun_jawab.js), dipakai di Tanya Kitab dan halaman soal: inti → langkah bernomor →
 // boleh / tidak boleh → contoh → 4 mazhab → praktik di Indonesia → arti istilah. Tombol salin, WhatsApp, dan PDF juga di sini.
 import { useState, useMemo, useEffect } from "preact/hooks";
 import { html, Icon, Sheet } from "./ui.js";

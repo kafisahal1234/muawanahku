@@ -11,9 +11,9 @@ import { siapkanHurufKitab } from "./huruf_kitab.js";
 import { JejakKitab, catatJejak, ringkasJejak, pengalir, gerakDiam } from "./jejak_kitab.js"; // v8.70
 import { muatDzikir } from "./dzikir.js";
 import { muatTerjemah, muatTafsir, pasangHuruf } from "./quran.js";
-import { ngobrolAI, aiKitab, siapkanAI, sisaJatah, pakaiJatah } from "./ai.js";
+import { ngobrolAI, aiKitab, siapkanAI, sisaJatah, pakaiJatah, cekJatah } from "./ai.js";
 import { TeksAI } from "./s_ai.js";
-import { SusunJawab, TombolJawab, LembarPdf } from "./jawab_tampil.js"; // v8.97
+import { SusunJawab, TombolJawab, LembarPdf } from "./jawab_tampil.js"; // v9.4
 import { kirimUmpan, UmpanTurun } from "./s_pengetahuan.js";
 import { susunBertahap, tanyaKitabAI, jawabLokal, jawabanTetap, sapaan, buangRujukan, labelSumber, cariBank, kataDicari } from "./tanya_kitab.js";
 import { MASALAH, masalahFq, babFq } from "./fiqih_peta.js";
@@ -64,13 +64,13 @@ async function kirimTanya(teks, bank) {
   cekAkun(); const giliran = ++C.ke, masih = () => giliran === C.ke;
   if (!C.id) C.id = uid("t");
   C.jejak = jejakBaru(kataDicari(t)); const jejak = o => { if (masih()) { C.jejak = catatJejak(C.jejak, o); segar(); } };
-  const lama = C.msgs.filter(m => !m.err).map(m => ({ r: m.r, t: m.t })), idA = uid("m"), sp = bank ? null : sapaan(t), pakaiAI = !bank && !sp && aiKitab() && !luring() && sisaJatah() > 0;
+  const lama = C.msgs.filter(m => !m.err).map(m => ({ r: m.r, t: m.t })), idA = uid("m"), sp = bank ? null : sapaan(t), mauAI = !bank && !sp && aiKitab() && !luring() && sisaJatah() > 0;
   Object.assign(C, { stop: false, sibuk: true, tahap: "Mencari di kitab…", msgs: [...C.msgs, { id: uid("m"), r: "u", t }, { id: idA, r: "a", t: "", alir: 1 }] }); segar();
   const isi = o => { C.msgs = C.msgs.map(m => (m.id === idA ? { ...m, ...o } : m)); segar(); };
   let hasil;
   if (sp) { await tunggu(gerakDiam() ? 0 : 350); if (!masih()) return; C.sibuk = false; C.tahap = ""; C.jejak = null; isi({ ...sp, alir: undefined }); return simpan(); } // sapaan & terima kasih: tidak perlu mencari di kitab
   try {
-    const ix = await siapkanBank(); if (!masih()) return;
+    const [ix, sisa0] = await Promise.all([siapkanBank(), mauAI ? cekJatah() : 0]), pakaiAI = mauAI && sisa0 > 0; if (!masih()) return;
     if (!pakaiAI) jejak({ dapat: bank && masalahFq(bank) ? jawabanTetap(ix, masalahFq(bank), _isi).sumber : cariBank(ix, t, { maks: 6 }).map(x => x.d) });
     let sebab = bank ? "" : !aiKitab() ? (nav.user && nav.user.kind === "tamu" ? "Dijawab tanpa AI." : "Jawaban AI belum tersedia di sini.") : luring() ? "Sedang tanpa sinyal." : sisaJatah() <= 0 ? "Jatah jawaban AI hari ini sudah habis." : "";
     if (pakaiAI) {
@@ -117,7 +117,7 @@ function IsiSumber({ s, penuh }) {
     ${penuh || s.arti || s.jn === "doa" ? html`<p class=${"tk-tr" + (penuh ? "" : " pendek")}>${(s.asal && s.asal.tr) || s.arti || s.tr}</p>` : html`<p class="tk-tr pendek">${(s.asal && s.asal.tr) || s.tr}</p>`}`;
 }
 const ketBaca = b => (b ? `Dibaca ${b.n} bagian dari ${b.k} ${b.kt ? "kitab" : "sumber"}` : "");
-// v8.97 Dalil: teks kitab, artinya, dan tempatnya, satu per satu. Yang pertama terbuka; di PC teksnya tampil di samping.
+// v9.4 Dalil: teks kitab, artinya, dan tempatnya, satu per satu. Yang pertama terbuka; di PC teksnya tampil di samping.
 function Dalil({ m, samping, tutup, onRujuk }) {
   const l = m.sumber || [], [bk, setBk] = useState(tutup || samping ? -1 : l.findIndex(s => s.ar)); if (!l.length) return null;
   return html`<section class="tk-dl"><header><h4>Dalil di kitab</h4>${m.baca ? html`<small>${ketBaca(m.baca)}</small>` : null}</header>${l.map((s, i) => { const on = !samping && bk === i;
