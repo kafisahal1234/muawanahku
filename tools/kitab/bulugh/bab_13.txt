@@ -32,7 +32,7 @@
 1275.0 %P%q«Bunuhlah orang-orang dewasa musyrik (yang ikut berperang), dan biarkanlah anak-anak muda mereka hidup.» %T.
 1276.0 Dari 'Ali %h, bahwa mereka berperang tanding pada hari Badar. Diriwayatkan oleh Al-Bukhari, dan dikeluarkan oleh Abu Dawud secara panjang.
 + وَعَنْ عَلِيٍّ رَضِيَ اللهُ عَنْهُ، أَنَّهُمْ تَبَارَزُوْا يَوْمَ بَدْرٍ. رَوَاهُ الْبُخَارِيُّ، وَأَخْرَجَهُ أَبُوْ دَاوُدَ مُطَوَّلًا.
-1277.0 %P, ia berkata: "Sesungguhnya ayat ini diturunkan tentang kami, kaum Anshar, yakni: '{1|janganlah..kebinasaan}'." Ia mengatakannya untuk membantah orang yang mengingkari seseorang yang menyerbu barisan Romawi sampai masuk ke tengah-tengah mereka. %T.
+1277.0 %P, ia berkata: "Sesungguhnya ayat ini diturunkan tentang kami, kaum Anshar, yakni: {1|janganlah..kebinasaan}." Ia mengatakannya untuk membantah orang yang mengingkari seseorang yang menyerbu barisan Romawi sampai masuk ke tengah-tengah mereka. %T.
 = يَعْنِيْ قَالَهُ رَدًّا عَلٰى مَنْ حَمَلَ
 1278.0 %P, ia berkata: Rasulullah ﷺ membakar pohon-pohon kurma Bani An-Nadhir dan menebangnya. %T.
 = رَسُوْلُ وَقَطَعَ
@@ -52,7 +52,7 @@
 1286.0 %P%n«Sesungguhnya suatu kaum apabila masuk Islam, mereka telah menjaga darah dan harta mereka.» %T.
 = إِنَّ
 1287.0 %P, bahwa Nabi ﷺ bersabda tentang tawanan-tawanan Badar: «Seandainya Al-Muth'im bin 'Adi masih hidup, kemudian ia berbicara kepadaku tentang orang-orang kotor ini, niscaya aku membebaskan mereka untuknya.» %T.
-1288.0 %P, ia berkata: Pada hari Authas kami mendapatkan tawanan-tawanan perempuan yang mempunyai suami, maka para sahabat merasa berat (khawatir berdosa). Lalu Allah Ta'ala menurunkan: "{1|(Diharamkan..kamu miliki}" dan seterusnya. %T.
+1288.0 %P, ia berkata: Pada hari Authas kami mendapatkan tawanan-tawanan perempuan yang mempunyai suami, maka para sahabat merasa berat (khawatir berdosa). Lalu Allah Ta'ala menurunkan: {1|(Diharamkan..kamu miliki} dan seterusnya. %T.
 = فَتَحَرَّجُوْا الْآيَةَ
 1289.0 %P, ia berkata: Rasulullah ﷺ mengirim suatu pasukan kecil ke arah Najd dan aku termasuk di dalamnya. Mereka mendapatkan banyak unta sebagai ghanimah. Bagian mereka masing-masing dua belas ekor unta, dan mereka diberi tambahan seekor unta masing-masing. %T.
 = سَرِيَّةً اثْنَيْ
@@ -112,7 +112,7 @@
 = سَبَقَ
 1317.0 %P%d«Siapa yang memasukkan seekor kuda di antara dua kuda — sedangkan ia tidak merasa aman akan dikalahkan —, maka tidak mengapa. Dan bila ia merasa aman (pasti menang), maka itu adalah judi.» %T.
 = أَمِنَ
-1318.0 %P, ia berkata: Aku mendengar Rasulullah ﷺ, ketika beliau di atas mimbar, membaca: "{1|Persiapkanlah..kekuatan}", lalu bersabda: «Ketahuilah, sesungguhnya kekuatan itu adalah memanah. Ketahuilah, sesungguhnya kekuatan itu adalah memanah. Ketahuilah, sesungguhnya kekuatan itu adalah memanah.» %T.
+1318.0 %P, ia berkata: Aku mendengar Rasulullah ﷺ, ketika beliau di atas mimbar, membaca: {1|Persiapkanlah..kekuatan}, lalu bersabda: «Ketahuilah, sesungguhnya kekuatan itu adalah memanah. Ketahuilah, sesungguhnya kekuatan itu adalah memanah. Ketahuilah, sesungguhnya kekuatan itu adalah memanah.» %T.
 = عَلَى
 @92 Kitab Makanan
 + كِتَابُ الْأَطْعِمَةِ
@@ -130,7 +130,7 @@
 ! وَالنَّحْلَةِ وَالْهُدْهُدِ وَالصُّرَدِ
 1325.0 %P, ia berkata: Aku bertanya kepada Jabir: "Apakah dhabu' (sejenis hyena) itu binatang buruan?" Ia menjawab: "Ya." Aku bertanya: "Apakah Rasulullah ﷺ mengatakannya?" Ia menjawab: "Ya." %T.
 = لِجَابِرٍ رَسُوْلُ نَعَمْ
-1326.0 %P, bahwa ia ditanya tentang landak, lalu ia membaca: "{1|Katakanlah..memakannya}" ... dan seterusnya. Lalu seorang syaikh di dekatnya berkata: Aku mendengar Abu Hurairah berkata: Binatang itu disebutkan di hadapan Nabi ﷺ, lalu beliau bersabda: «(Ia adalah) salah satu dari yang buruk-buruk.» %T.
+1326.0 %P, bahwa ia ditanya tentang landak, lalu ia membaca: {1|Katakanlah..memakannya} ... dan seterusnya. Lalu seorang syaikh di dekatnya berkata: Aku mendengar Abu Hurairah berkata: Binatang itu disebutkan di hadapan Nabi ﷺ, lalu beliau bersabda: «(Ia adalah) salah satu dari yang buruk-buruk.» %T.
 = أَنَّهُ عَنِ الْقُنْفُذِ فَقَالَ الْآيَةَ خِبْثَةٌ
 1327.0 %P, ia berkata: Rasulullah ﷺ melarang (memakan) hewan jallalah (yang memakan kotoran) dan (meminum) susunya. %T.
 1328.0 %P — dalam kisah keledai liar —: "Maka Nabi ﷺ memakan sebagian darinya." %T.
@@ -208,7 +208,7 @@
 1365.0 %P, ia berkata: Sumpah Nabi ﷺ adalah: «Tidak, demi Dzat yang membolak-balikkan hati.» %T.
 = يَمِيْنُ النَّبِيِّ
 1366.0 %P, ia berkata: Seorang Badui datang kepada Nabi ﷺ lalu bertanya: "Wahai Rasulullah, apa dosa-dosa besar itu?" Lalu ia menyebutkan haditsnya, dan di dalamnya: Aku bertanya: "Apa itu sumpah ghamus?" Beliau menjawab: «Sumpah yang dengannya seseorang mengambil harta seorang muslim, padahal ia berdusta dalam sumpahnya.» %T.
-1367.0 %P, tentang firman Allah Ta'ala: "{1|Allah tidak..sengaja}", ia berkata: "Yaitu ucapan seseorang: 'Tidak, demi Allah,' dan 'Benar, demi Allah.'" %T, dan Abu Dawud menyebutkannya secara marfu'.
+1367.0 %P, tentang firman Allah Ta'ala: {1|Allah tidak..sengaja}, ia berkata: "Yaitu ucapan seseorang: 'Tidak, demi Allah,' dan 'Benar, demi Allah.'" %T, dan Abu Dawud menyebutkannya secara marfu'.
 = وَأَوْرَدَهُ مَرْفُوْعًا
 ! هُوَ قَوْلُ
 1368.0 %P%q«Sesungguhnya Allah mempunyai sembilan puluh sembilan nama. Siapa yang menghafal (dan memahami)nya, ia masuk surga.» %T. At-Tirmidzi dan Ibnu Hibban menyebutkan nama-nama itu satu per satu, dan yang benar menurut penelitian, penyebutannya adalah sisipan dari sebagian perawi.
