@@ -49,4 +49,4 @@ async def main():
             await buka("waliIzin", {}, "wali_izin"); await g.evaluate("__nav.home()"); await g.evaluate("[...document.querySelectorAll(\"button\")].filter(b=>b.offsetParent&&b.innerText.trim()===\"Ananda\").pop().click()"); await g.wait_for_timeout(700); await foto("wali_ananda")
             await c.close()
         await b.close(); print("ERR", errs)
-asyncio.run(main())
+if __name__ == "__main__": asyncio.run(main())
