@@ -19,7 +19,8 @@ const id = new Set(), hitung = {}, panjang = process.argv.includes("--panjang");
 for (const e of BANK) {
   if (id.has(e.id)) lapor(e.id, "id kembar"); id.add(e.id);
   if (!BAB_FQ.some(b => b.id === e.bab)) lapor(e.id, "bab tidak dikenal: " + e.bab);
-  if (!e.t || !e.ringkas || !e.sub || !e.src?.length) lapor(e.id, "kolom wajib kosong");
+  if (!e.t || !e.ringkas || !e.sub || !(e.src?.length || e.indo?.length)) // tanpa pembahasan di kitab aplikasi → wajib ada keputusan lembaga resmi
+    lapor(e.id, "kolom wajib kosong");
   if (typeof e.alias !== "string") lapor(e.id, "alias harus teks dipisah |");
   if (JSON.stringify(e).includes("@@")) lapor(e.id, "masih ada tanda @@");
   for (const [j, isi] of e.poin || []) if (typeof j !== "string" || !Array.isArray(isi)) lapor(e.id, "poin salah bentuk");
