@@ -261,7 +261,7 @@ export function BukuTopik({ id }) {
       ${t.grup === "makhraj" && t.ar ? html`<div class="tjm-peta"><${PetaMakhraj} aktif=${t.id.slice(2)} /></div>` : null}
       ${ada.length ? html`<button type="button" class="bt-mulai" onClick=${() => { tandaiTopik(t.id); bukaRujukan(ada[0]); }}><${Icon} n="bookopen" s=${19} />Mulai belajar</button>` : null}
       <p class="bt-label" hidden=${!ada.length}>${urut ? "Urutan belajar" : "Dibahas di"}</p>
-      ${ada.length ? null : html`<div class="bp-kosong"><${Icon} n="book" s=${22} /><span>Buku untuk topik ini sedang disiapkan.</span></div>`}
+      ${ada.length || !nav.user || nav.user.kind === "tamu" ? null : html`<div class="bp-kosong"><${Icon} n="book" s=${22} /><span>Buku untuk topik ini sedang disiapkan.</span></div>`}
       <div class="bt-kartu" hidden=${!ada.length}>${ada.map((r, j) => { const m = BUKU[r[0]] || {}, b = bukuKunci(r[0]), n = Math.min(r[2], (b && b.hal) || r[2]) - r[1] + 1;
         return html`<button type="button" class=${"bt-ref" + (b ? "" : " mati")} onClick=${() => { tandaiTopik(t.id); bukaRujukan(r); }}>
           ${urut ? html`<span class="bt-no kecil" style=${`--w:${m.warna || "#2E8B6E"}`}>${j + 1}</span>` : null}

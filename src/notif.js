@@ -137,11 +137,12 @@ export function tujuanNotif(x, SCREENS) {
 
 // v6.41: aplikasi baru dibuka dari notifikasi → tujuan dijalankan SETELAH akun dipulihkan (dulu tujuan dibuka lalu
 // tertimpa pemulihan akun → hanya Beranda). SW juga menitip tujuan di simpanan HP (iPhone kadang tidak meneruskan alamat/pesan).
-let _siap = false, _cekTitip = null;
+let _siap = false, _cekTitip = null, bukaTautanTamu = () => { };
+export const pasangTautanTamu = f => { bukaTautanTamu = f; }; // v8.72 tautan Kabar yang dibagikan, dibuka tanpa akun
 export function aplikasiSiap() { _siap = true; if (_cekTitip) setTimeout(_cekTitip, 50); }
 export function pasangBukaNotif(SCREENS) {
   let tunda = null; // dibuka dari notifikasi sebelum akun siap → buka setelah masuk
-  const jalan = o => { if (!o) return; if (!nav.user || !_siap) { tunda = o; return; } if (nav.user.kind === "tamu") return; if (o.rinci) { const f = !o.rinciSaja && tujuanNotif(o.rinci, SCREENS); if (f) f(); else bukaRinci(o.rinci); } else if (o.s === "cari" && nav.user.kind !== "wali") nav.setTab("cari"); else if (o.s === "tab" && o.p && o.p.tab) nav.setTab(o.p.tab); else if (o.s && SCREENS[o.s]) nav.go(o.s, o.p || {}); };
+  const jalan = o => { if (!o) return; if (!nav.user || !_siap) { tunda = o; return; } if (nav.user.kind === "tamu") { bukaTautanTamu(o); return; } if (o.rinci) { const f = !o.rinciSaja && tujuanNotif(o.rinci, SCREENS); if (f) f(); else bukaRinci(o.rinci); } else if (o.s === "cari" && nav.user.kind !== "wali") nav.setTab("cari"); else if (o.s === "tab" && o.p && o.p.tab) nav.setTab(o.p.tab); else if (o.s && SCREENS[o.s]) nav.go(o.s, o.p || {}); };
   const cek = () => { const m = location.hash.match(/^#(buka|notif|rinci)=(.+)$/); if (!m) return; history.replaceState(null, "", location.pathname + location.search);
     try { const o = JSON.parse(decodeURIComponent(m[2])); jalan(m[1] === "buka" ? o : { rinci: o, rinciSaja: m[1] === "rinci" }); } catch (e) { } };
   const titip = async () => { try { if (!("caches" in window)) return; const c = await caches.open("mk-notif"), r = await c.match("/__notif"); if (!r) return; await c.delete("/__notif");
