@@ -1,0 +1,10 @@
+// v8.60 — Semua bank tanya jawab (ikut paket "kitab", dimuat bersama isi kitab)
+import { BANK_THAHARAH } from "./thaharah.js";
+import { BANK_SHOLAT } from "./sholat.js";
+import { BANK_IBADAH } from "./ibadah.js";
+import { BANK_MUAMALAH } from "./muamalah.js";
+import { BANK_KELUARGA } from "./keluarga.js";
+import { BANK_ADABQURAN } from "./adabquran.js";
+import { BANK_ADABILMU } from "./adabilmu.js";
+import { BANK_HATI } from "./hati.js";
+export const BANK = [...BANK_THAHARAH, ...BANK_SHOLAT, ...BANK_IBADAH, ...BANK_MUAMALAH, ...BANK_KELUARGA, ...BANK_ADABQURAN, ...BANK_ADABILMU, ...BANK_HATI];

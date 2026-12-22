@@ -52,8 +52,18 @@ export const SINONIM_TJ = [
 const BUANG = new Set(["apa", "apakah", "bagaimana", "gimana", "yang", "dan", "di", "ke", "dari", "itu", "ini", "kah", "saat", "ketika", "dengan", "untuk", "bila", "kalau", "jika",
   "atau", "dalam", "pada", "ada", "tidak", "ga", "gak", "nggak", "boleh", "harus", "cara", "caranya", "berapa", "kapan", "contoh", "contohnya", "arti", "artinya", "pengertian", "maksud", "hukum", "hukumnya", "bacaan", "membaca", "baca", "dibaca"]);
 const _sin = (() => { const m = new Map(); for (const g of SINONIM_TJ) { const gs = g.map(normal); for (const w of gs) m.set(w, [...new Set([...(m.get(w) || []), ...gs])]); } return m; })();
-// kata pendek (≤3 huruf, mis. nama huruf "ra", "ba") harus berdiri sendiri, bukan bagian kata lain
-export const memuat = (s, x) => x.length > 3 ? s.includes(x) : new RegExp("(^|[^a-z])" + x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "([^a-z]|$)").test(s);
+// letak kata x di teks s (huruf kecil): harus di awal kata atau setelah imbuhan ("batal" di "membatalkan" ya, "bunga" di "hubungan" tidak);
+// kata pendek (≤3 huruf, mis. nama huruf "ra", "ba") harus berdiri sendiri. Tidak ada = -1
+const IMBUHAN = /^(mem|men|meng|meny|me|ber|be|di|ke|pem|pen|peng|peny|per|pe|ter|se|al|ar|as|at|an|ad|az|asy|ath|adh)+$/, HURUF = /[a-z]/;
+export function letakKata(s, x) {
+  if (!x) return -1;
+  for (let i = s.indexOf(x); i >= 0; i = s.indexOf(x, i + 1)) {
+    let a = i; while (a > 0 && HURUF.test(s[a - 1])) a--;
+    if (x.length > 3 ? a === i || IMBUHAN.test(s.slice(a, i)) : a === i && !HURUF.test(s[i + x.length] || " ")) return i;
+  }
+  return -1;
+}
+export const memuat = (s, x) => letakKata(s, x) >= 0;
 const varian = w => { const o = new Set([w]); for (const [k, g] of _sin) if (k === w || (w.length >= 4 && k.startsWith(w))) g.forEach(x => o.add(x)); return [...o]; };
 
 // kata pencarian → larik varian per kata (dipakai juga cariKitab Jazariyah). Frasa dua kata dicocokkan dulu (mis. "nun mati").
