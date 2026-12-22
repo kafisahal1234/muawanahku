@@ -12,7 +12,7 @@ const urai = s => String(s || "").replace(/<[^>]+>/g, "").replace(/&(#?\w+);/g, 
 const cetak = (nama, baris) => { const b = gzipSync(baris.join("\n"), { level: 9 }).toString("base64"); console.log(`==${nama} ${baris.length} ${b.length}`); for (let i = 0; i < b.length; i += 6000) console.log("@@" + b.slice(i, i + 6000)); console.log("==AKHIR"); };
 
 // ---------- video ----------
-let unit = 0; const BATAS = +(process.env.BATAS || 7600);
+let unit = 0; const BATAS = +(process.env.BATAS || 8200);
 async function api(jalur, q, harga) {
   if (unit + harga > BATAS) throw new Error("batas unit");
   for (let k = 0; k < 3; k++) {
