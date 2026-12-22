@@ -56,7 +56,7 @@ export function HariIni() {
   const st = me(), semua = pondokDari(st), [p, setP] = useState("all"), pd = p === "all" ? semua : [p];
   const l = S.ready ? keadaanHariIni(st, pd) : [], perlu = l.filter(x => x.perlu), baik = l.filter(x => !x.perlu), w = L.sekarangWib();
   return html`<${SubHeader} title="Hari Ini" sub=${`${L.fmtMasehi(L.today())}, pukul ${String(w.getHours()).padStart(2, "0")}.${String(w.getMinutes()).padStart(2, "0")}`}>${semua.length > 1 ? html`<${Seg} items=${[["all", "Semua"], ["29", "Pondok 29"], ["21", "Pondok 21"]]} value=${p} onChange=${setP} />` : null}</${SubHeader}>
-    <div class="wrap hi">${!S.ready ? html`<${Card}><${Kerangka} n=${5} /></${Card}>` : !l.length ? html`<${Card}><${Empty} t="Belum ada kegiatan yang tercatat hari ini." icon="calendar" /></${Card}>` : html`
+    <div class="wrap hin">${!S.ready ? html`<${Card}><${Kerangka} n=${5} /></${Card}>` : !l.length ? html`<${Card}><${Empty} t="Belum ada kegiatan yang tercatat hari ini." icon="calendar" /></${Card}>` : html`
       <${Card} title=${perlu.length ? "Perlu ditindak" : "Tidak ada yang perlu ditindak"}>${perlu.length ? html`<ul class="hi-l">${perlu.map(x => html`<${Baris} x=${x} key=${x.t} />`)}</ul>` : html`<p class="hi-aman">Semua yang sudah waktunya diisi telah lengkap.</p>`}</${Card}>
       ${baik.length ? html`<${Card} title="Keadaan pondok"><ul class="hi-l">${baik.map(x => html`<${Baris} x=${x} key=${x.t} />`)}</ul></${Card}>` : null}`}</div>`;
 }

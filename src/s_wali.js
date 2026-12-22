@@ -93,26 +93,36 @@ export function AnandaPekanIni({ s }) {
   return html`<section class="aht" aria-label="Ananda pekan ini">
     <header class="aht-h"><b>${nm} pekan ini</b><small>${r.kosong ? rg.label.replace("Pekan ", "") : `${tg(r.dari)} – ${tg(r.sampai)}`}</small></header>
     <div class=${"aht-kondisi " + kondisi.w}><span class="aht-ic"><${Icon} n=${kondisi.ic} s=${20} /></span><span><b>${kondisi.t}</b><small>${kondisi.k}</small></span></div>
-    <div class="aht-grid">
+    ${[halaqah, setoran, kelas, ibadah].every(y => y.w === "mut") ? null : html`<div class="aht-grid">
       <${Kotak} ic="users" lab="Halaqah" x=${halaqah} />
       <${Kotak} ic="bookopen" lab="Setoran" x=${setoran} go=${() => nav.setTab("hafalan")} />
       <${Kotak} ic="layers" lab="Masuk kelas" x=${kelas} />
       <${Kotak} ic="moon" lab="Ibadah & adab" x=${ibadah} />
-    </div></section>`;
+    </div>`}</section>`;
 }
 
-// ---------- RINGKAS BULAN INI (beranda) ----------
-export function BulanIni({ s }) {
+// ---------- KARTU ANANDA (Beranda wali, v8.99; menggantikan kartu "Bulan ini") ----------
+// Siapa ananda, sampai mana hafalannya (30 juz menurut urutan hafalan pondok), dan empat hal pokok bulan ini.
+export function KartuAnanda({ s }) {
+  const h = L.hafalan(s), iq = L.santriIqra(s), t = L.tahsinStatus(s), iz = L.izinAktif(s.id)[0], a = L.asramaAman(s.asrama), hal = Math.floor(h.baris / 15);
   const rg = L.periodeRange("bulanan"), kh = L.kehadiranHalaqah(s.id, rg).pct, mp = L.mutPersen(s.id, rg), mut = mp.ibadah == null ? null : Math.round((mp.ibadah + mp.adab) / 2);
   const x = L.tahfidzDalam(s.id, rg), pl = L.pelanggaranDalam(s.id, rg), jmlPl = pl.ringan + pl.sedang + pl.berat;
-  const tile = (ic, lab, nilai, k) => html`<div class=${"wl-t " + k[1]}><span class="wl-t-ic"><${Icon} n=${ic} s=${17} /></span><small>${lab}</small><b>${nilai}</b><em>${k[0]}</em></div>`;
-  return html`<section class="wl-card"><header class="wl-h"><div><small>Bulan ini</small><b>${rg.label}</b></div>
-      <button type="button" class="wl-link" onClick=${() => nav.setTab("ananda")}>Selengkapnya <${Icon} n="right" s=${15} /></button></header>
-    <div class="wl-tiles">
-      ${tile("users", "Kehadiran halaqah", kh == null ? "–" : kh + "%", kata(kh))}
-      ${tile("moon", "Ibadah & adab", mut == null ? "–" : mut + "%", kata(mut))}
-      ${L.santriIqra(s) ? tile("bookopen", "Tahsin", `${x.tahsinHal} hal`, x.tahsinHal ? ["Iqro'", "hijau"] : ["Belum ada", "mut"]) : tile("bookopen", "Hafalan baru", x.zBaris ? L.fmtBaris(x.zBaris) : "–", x.zBaris >= L.targetHal("bulanan") * 15 ? ["Target tercapai", "hijau"] : x.zBaris ? ["Terus berjalan", "biru"] : ["Belum ada", "mut"])}
-      ${tile("shield", "Kedisiplinan", jmlPl ? `${jmlPl} catatan` : "Bersih", jmlPl ? ["Perlu perhatian", "merah"] : ["Alhamdulillah", "hijau"])}</div></section>`;
+  const Isi = ({ lab, v, k }) => html`<div><dt>${lab}</dt>${v == null ? html`<dd class="kosong">Belum ada catatan</dd>` : html`<dd>${v}${k ? html`<em class=${k[1]}>${k[0]}</em>` : null}</dd>`}</div>`;
+  const hanyaIqra = iq && h.jumlah === 0, jilid = (t && Number(t.jilid)) || 0;
+  return html`<section class="ka" aria-label="Ringkasan ananda">
+    <button type="button" class="ka-atas" onClick=${() => nav.setTab("ananda")}><${FotoAv} src=${(get("profil", "s_" + s.id) || {}).foto} nama=${s.nama} size=${52} />
+      <span class="ka-nm"><b>${s.nama}</b><small>Kelas ${s.kelas}${a && a.nama ? `, ${a.nama}` : ""}</small></span><${Icon} n="right" s=${20} /></button>
+    ${iz ? html`<p class="ka-izin"><${Icon} n="door" s=${18} />Sedang ${iz.jenis === "Skorsing" ? "skorsing" : "izin " + String(iz.jenis || "").toLowerCase()}, kembali ${L.fmtDT(iz.kembali)}</p>` : null}
+    <button type="button" class="ka-hf" onClick=${() => nav.setTab("hafalan")}>${hanyaIqra
+      ? html`<span class="ka-hf-t"><b>${jilid ? `Iqro' ${jilid}` : "Belajar Iqro'"}</b><span>${jilid ? `halaman ${t.hal || 0}` : ""}</span></span>
+        <span class="ka-pita jilid" aria-hidden="true">${[1, 2, 3, 4, 5, 6].map(j => html`<i class=${j < jilid ? "ok" : j === jilid ? "kini" : ""} style=${j === jilid ? "--isi:50%" : ""}></i>`)}</span>`
+      : html`<span class="ka-hf-t"><b>${h.khatam ? "Khatam 30 juz" : `${h.selesai.length} juz${hal ? ` ${hal} halaman` : ""}`}</b><span>${h.khatam ? "" : `Sekarang Juz ${h.aktif}`}</span></span>
+        <span class="ka-pita" aria-hidden="true">${DATA.urutanJuz.map(j => { const kini = !h.khatam && j === h.aktif; return html`<i class=${h.selesai.includes(j) ? "ok" : kini ? "kini" : ""} style=${kini ? `--isi:${Math.round((h.baris / h.total) * 100)}%` : ""}></i>`; })}</span>`}</button>
+    <p class="ka-bln">${rg.label}</p>
+    <dl><${Isi} lab="Hadir halaqah" v=${kh == null ? null : kh + "%"} k=${kata(kh)} />
+      <${Isi} lab="Ibadah & adab" v=${mut == null ? null : mut + "%"} k=${kata(mut)} />
+      ${iq ? html`<${Isi} lab="Tahsin" v=${x.tahsinHal ? `${x.tahsinHal} halaman` : null} />` : html`<${Isi} lab="Hafalan baru" v=${x.zBaris ? `${(x.zBaris / 15).toLocaleString("id-ID", { maximumFractionDigits: 1 })} halaman` : null} />`}
+      <${Isi} lab="Kedisiplinan" v=${jmlPl ? `${jmlPl} catatan` : "Baik"} /></dl></section>`;
 }
 
 // ---------- PETA 30 JUZ ----------
@@ -148,15 +158,22 @@ export function Istilah() {
   return html`<details class="istl"><summary><span class="istl-ic"><${Icon} n="book" s=${18} /></span><span><b>Arti istilah pondok</b><small>Ziyadah, murojaah, tasmi', dan lainnya</small></span><${Icon} n="chev" s=${18} /></summary>
     <dl>${ISTILAH.map(([k, v]) => html`<div><dt>${k}</dt><dd>${v}</dd></div>`)}</dl></details>`;
 }
+const SARING_SETOR = [["semua", "Semua"], ["ziyadah", "Hafalan baru"], ["murojaah", "Murojaah"], ["manzil", "Manzil"], ["tasmi", "Tasmi'"]];
+const JUDUL_SETOR = { ziyadah: "Hafalan baru", murojaah: "Mengulang hafalan", manzil: "Ulangan pekanan" };
+// v8.99: satu kelompok per hari, setoran sejenis pada hari yang sama digabung; 7 hari dulu; bisa disaring
 export function LinimasaSetoran({ s }) {
-  const [n, setN] = useState(25);
+  const [n, setN] = useState(7), [sr, setSr] = useState("semua"), jenisSr = r => (r.jenis === "lewatiTasmi" ? "tasmi" : r.jenis);
   const rec = [...L.setoranSantri(s.id)].sort((a, b) => (b.tanggal + String(b.ts || 0)).localeCompare(a.tanggal + String(a.ts || 0)));
-  const tampil = rec.slice(0, n), grup = [];
-  tampil.forEach(r => { const g = grup[grup.length - 1]; if (g && g.t === r.tanggal) g.l.push(r); else grup.push({ t: r.tanggal, l: [r] }); });
-  return html`<section class="wl-card"><header class="wl-h"><div><small>Catatan setoran</small><b>Dari ustadz halaqah</b></div></header>
-    ${grup.length ? html`<div class="wl-lini">${grup.map(g => html`<div class="wl-hari"><p>${L.fmtTgl(g.t)}</p>${g.l.map(r => { const t = teksSetoran(r);
-        return html`<div class="wl-k"><span class=${"wl-ic " + t.warna}><${Icon} n=${t.ic} s=${18} /></span><span class="wl-kt"><b>${t.judul}</b><small>${t.ket}</small></span></div>`; })}</div>`)}</div>
-      ${rec.length > n ? html`<button type="button" class="wl-more" onClick=${() => setN(n + 25)}>Tampilkan lebih banyak</button>` : html`<${TombolDataLama} cls="wl-more" />`}`
+  const ada = new Set(rec.map(jenisSr)), pilihan = SARING_SETOR.filter(([k]) => k === "semua" || ada.has(k)), grup = [];
+  rec.filter(r => sr === "semua" || jenisSr(r) === sr).forEach(r => { let g = grup[grup.length - 1]; if (!g || g.t !== r.tanggal) grup.push(g = { t: r.tanggal, l: [] });
+    const t = teksSetoran(r), ulang = r.lulus === false, k = JUDUL_SETOR[r.jenis] && !ulang ? r.jenis : r.jenis + (r.id || r.ts), sama = g.l.find(y => y.k === k), ket = String(t.ket).replace(/ · nilai .*$/, "");
+    if (sama) { sama.ket.unshift(ket); if (r.nilai != null) sama.nilai.push(Number(r.nilai)); }
+    else g.l.push({ k, w: t.warna, judul: ulang ? t.judul : JUDUL_SETOR[r.jenis] || t.judul, ket: [ket], nilai: r.nilai != null ? [Number(r.nilai)] : [], ulang }); });
+  const mutu = b => { if (!b.nilai.length) return null; const v = b.nilai.reduce((p, q) => p + q, 0) / b.nilai.length; return html`<span class=${"ls-n" + (v < L.KKM ? " merah" : v < 80 ? " emas" : "")}>${nilaiKata(v)}</span>`; };
+  return html`<section class="wl-card"><header class="wl-h"><div><b>Catatan setoran</b></div></header>
+    ${pilihan.length > 2 ? html`<div class="ls-saring" role="group" aria-label="Saring catatan setoran">${pilihan.map(([k, t]) => html`<button type="button" key=${k} aria-pressed=${sr === k ? "true" : "false"} onClick=${() => { setSr(k); setN(7); }}>${t}</button>`)}</div>` : null}
+    ${grup.length ? html`${grup.slice(0, n).map(g => html`<div class="ls-hari" key=${g.t}><h4>${L.fmtTgl(g.t)}</h4>${g.l.map(b => html`<div class="ls-br"><i class=${b.w}></i><p><b>${b.judul}</b>${b.ket.map(k => html`<span>${k}</span>`)}</p>${mutu(b)}</div>`)}</div>`)}
+      ${grup.length > n ? html`<button type="button" class="wl-more" onClick=${() => setN(n + 14)}>Tampilkan hari sebelumnya</button>` : html`<${TombolDataLama} cls="wl-more" />`}`
       : html`<div class="wl-kosong"><${Empty} t="Belum ada catatan setoran." icon="bookopen" /></div>`}</section>`;
 }
 
