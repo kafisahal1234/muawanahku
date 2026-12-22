@@ -36,7 +36,7 @@ async def layar(b, w, h, tema):
     await pg.evaluate("__nav.setTab('info')"); await pg.wait_for_timeout(600); await foto("4_pondok", full_page=True); await lebar(pg, n + " pondok")
     # masuk dibuka dari halaman umum lalu kembali
     await pg.evaluate("__nav.home()"); await pg.wait_for_timeout(400)
-    await pg.click(".tm-side-m" if w > 1000 else ".tmh .tm-pil"); await pg.wait_for_selector(".l3-balik"); await pg.wait_for_timeout(700); await foto("5_masuk")
+    await pg.click(".tm-side-m" if w > 1000 else ".tm-nav .tm-masuk"); await pg.wait_for_selector(".l3-balik"); await pg.wait_for_timeout(700); await foto("5_masuk")
     await pg.click(".l3-balik"); await pg.wait_for_selector(".tmh"); await pg.reload(); await pg.wait_for_selector(".tmh", timeout=15000)
     print(n, "selesai"); await ctx.close()
 async def alur(b):
@@ -48,12 +48,12 @@ async def alur(b):
     await pg.evaluate("localStorage.removeItem('mk_user')"); await pg.goto(URL + "?a=1"); await pg.wait_for_selector(".tmh", timeout=15000)  # v8.76 HP yang pernah masuk akun pun ke Beranda tamu dulu
     await pg.wait_for_timeout(3600); cek(await pg.locator(".l3-form").count() == 0, "layar masuk muncul sendiri")
     # poster bawaan: PSB → bagian pendaftaran di tab Pondok; poster Admin menggantikan PSB bawaan & tautannya terpakai
-    await pg.locator(".pt-s").first.click(); await pg.wait_for_selector("#tm-psb", timeout=5000); await pg.wait_for_timeout(700)
+    await pg.locator(".pt-titik button").nth(1).click(); await pg.wait_for_timeout(900); await pg.screenshot(path=str(O / "alur_poster_psb.png")); await pg.locator("button.pt-s:has(.pt-psb)").click(); await pg.wait_for_selector("#tm-psb", timeout=5000); await pg.wait_for_timeout(700)
     await pg.screenshot(path=str(O / "alur_psb.png")); await pg.evaluate("__nav.setTab('home')")
     await pg.evaluate("K=>{const d=JSON.parse(localStorage.getItem(K)||'{}');const c=document.createElement('canvas');c.width=640;c.height=360;const x=c.getContext('2d');x.fillStyle='#134';x.fillRect(0,0,640,360);x.fillStyle='#fff';x.font='700 44px sans-serif';x.fillText('POSTER UJI ADMIN',90,190);const b={urut:1,tipe:'poster',kecil:'',arab:'',judul:'',ket:'',link:'https://contoh.id/psb',tombol:'',foto:c.toDataURL('image/jpeg'),mode:'pas',mulai:'',akhir:'',aktif:true,oleh:'x',ts:1};d.slide={u1:b,u2:{...b,urut:2,akhir:'2020-01-01',link:''},u3:{...b,urut:3,tipe:'foto',foto:'bawaan:gedung',link:''}};localStorage.setItem(K,JSON.stringify(d))}", "muawanahku_demo_v1")
     await pg.reload(); await pg.wait_for_selector("a.pt-s[href='https://contoh.id/psb']", timeout=15000); await pg.wait_for_timeout(3600)
-    cek(await pg.locator(".pt-k").count() == 2 and await pg.locator(".pt-psb").count() == 0, "susunan poster Admin"); await pg.screenshot(path=str(O / "alur_poster_admin.png"))
-    await pg.locator(".pt-titik button").nth(1).click(); await pg.wait_for_timeout(900); cek(await pg.locator(".pt-titik .a").get_attribute("aria-label") == "Poster 2 dari 2", "titik poster"); await pg.screenshot(path=str(O / "alur_kenali.png"))
+    await pg.locator(".pt-titik button").nth(1).click(); await pg.wait_for_timeout(900); cek(await pg.locator(".pt-k").count() == 2 and await pg.locator(".pt-psb").count() == 0, "susunan poster Admin"); await pg.screenshot(path=str(O / "alur_poster_admin.png"))
+    await pg.locator(".pt-titik button").nth(0).click(); await pg.wait_for_timeout(900); cek(await pg.locator(".pt-titik .a").get_attribute("aria-label") == "Poster 1 dari 2", "titik poster"); await pg.screenshot(path=str(O / "alur_kenali.png"))
     await pg.evaluate("__nav.setTab('kabarTab')"); await pg.wait_for_selector(".ig-post", timeout=8000)
     await pg.evaluate("__nav.setTab('home')"); await pg.wait_for_timeout(500); await pg.evaluate("document.querySelector('.tm-dua').scrollIntoView({block:'end'})"); await pg.wait_for_selector(".tm-kb", timeout=8000); await pg.locator(".tm-kb").first.click(); await pg.wait_for_selector(".tm-satu .ig-post", timeout=8000)
     p = await pg.evaluate("__nav.top.params.id")

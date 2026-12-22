@@ -165,7 +165,7 @@ export function KabarTamuTab() {
   const l = kabarTamu(n);
   useEffect(() => { const el = ujung.current; if (!el || !("IntersectionObserver" in window)) return; const o = new IntersectionObserver(e => { if (e[0].isIntersecting) setN(v => v + 6); }, { rootMargin: "600px" }); o.observe(el); return () => o.disconnect(); }, [l.length]);
   return html`<div class="ig tm-kabar">
-    <header class="ig-top"><b>Kabar Pondok</b><span class="ig-top-r"><${PilMasuk} /></span></header>
+    <header class="ig-top"><b>Kabar Pondok</b></header>
     <div class="ig-feed">${!siapTamu() ? html`<${Kerangka} n=${2} jenis="post" />`
       : l.length ? l.map(x => html`<${PostTamu} key=${x.id} x=${x} ...${lb} />`)
       : html`<div class="kb-kosong-sec"><${Icon} n="kabar" s=${22} /><span><b>Belum ada kabar</b><small>${T.galat ? "Kabar belum bisa dimuat. Periksa internet lalu buka lagi." : "Tasmi', selesai juz, milad, dan pengumuman pondok tampil di sini."}</small></span></div>`}
@@ -191,7 +191,6 @@ const MENU = () => [
 ];
 const warnaMenu = ic => (ic === "bintang" ? "gold" : "teal");
 const Merek = () => html`<span class="tm-merek"><span class="applogo"><img src=${APP_LOGO} alt="" /></span><span><b>MuawanahQu</b><small>Kampung Qur'an Al Muawanah</small></span></span>`;
-const PilMasuk = () => html`<button type="button" class="tm-pil" onClick=${keHalamanMasuk}><${Icon} n="user" s=${17} w=${2.3} />Masuk</button>`;
 
 // ---------------- langit sholat: foto pondok dengan cahaya sesuai waktu sholat yang sedang berjalan ----------------
 const CAHAYA = { Subuh: "subuh", Dhuha: "pagi", Zuhur: "siang", Ashar: "sore", Maghrib: "maghrib", Isya: "malam" };
@@ -200,9 +199,11 @@ function LangitSholat() {
   const lok = bacaLokasi(), s = statusSholat(lok), T = L.today(), hj = L.fmtHijriah(T), n = new Date(L.kini() + lok.zona * 36e5), menit = n.getUTCHours() * 60 + n.getUTCMinutes();
   const kini = s.kini === "Subuh" && menit >= s.jadwal.Terbit ? "Dhuha" : s.kini, gelap = document.documentElement.dataset.tema === "gelap";
   const [, ulang] = useState(0);
+  // warna bilah status HP mengikuti langit di foto, dikembalikan ke hijau aplikasi saat pindah layar
+  useEffect(() => { const m = document.querySelector('meta[name="theme-color"]'); if (!m) return; const lama = m.content; m.content = gelap ? "#0E1712" : "#4F8CCB"; return () => { m.content = lama; }; }, [gelap]);
   return html`<header class=${"tmh w-" + (CAHAYA[kini] || "siang")}>
     <div class="tmh-atas"><${Merek} /><span class="tmh-aksi">
-      <button type="button" class="tmh-tema" aria-label=${gelap ? "Tampilan terang" : "Tampilan gelap"} onClick=${() => { setTema(gelap ? "terang" : "gelap"); ulang(x => x + 1); }}><${Icon} n=${gelap ? "sun" : "moon"} s=${20} w=${2.1} /></button><${PilMasuk} /></span></div>
+      <button type="button" class="tmh-tema" aria-label=${gelap ? "Tampilan terang" : "Tampilan gelap"} onClick=${() => { setTema(gelap ? "terang" : "gelap"); ulang(x => x + 1); }}><${Icon} n=${gelap ? "sun" : "moon"} s=${20} w=${2.1} /></button></span></div>
     <${PosterGeser} lokal=${slideLokal} fotoDari=${fotoDari} />
     <button type="button" class="tmh-sholat" onClick=${() => nav.go("sholat")} aria-label=${`Sholat berikutnya ${s.nx} pukul ${s.jamNx}. Buka jadwal sholat`}>
       <span class="tmh-tgl"><span>${L.fmtMasehi(T)}</span>${hj ? html`<span>${hj}</span>` : null}</span>
@@ -266,7 +267,7 @@ export function InfoPondok() {
 const TAB_TAMU = [["home", "Beranda", "home"], ["kabarTab", "Kabar", "kabar"], ["info", "Pondok", "globe"], ["masuk", "Masuk", "user"]];
 export function TamuNav() {
   aturDaftarTab(TAB_TAMU.filter(x => x[0] !== "masuk").map(x => x[0]));
-  return html`<nav class="bnav bnav-wa tm-nav" aria-label="Navigasi">${TAB_TAMU.map(([k, lab, ic]) => html`<button type="button" class=${nav.tab === k ? "on" : ""} aria-current=${nav.tab === k ? "page" : null}
+  return html`<nav class="bnav bnav-wa tm-nav" aria-label="Navigasi">${TAB_TAMU.map(([k, lab, ic]) => html`<button type="button" class=${nav.tab === k ? "on" : k === "masuk" ? "tm-masuk" : ""} aria-current=${nav.tab === k ? "page" : null}
     onClick=${() => (k === "masuk" ? keHalamanMasuk() : nav.setTab(k))}><i><${Icon} n=${ic} s=${24} w=${2.1} /></i><em>${lab}</em></button>`)}</nav>`;
 }
 export function SisiTamu() {

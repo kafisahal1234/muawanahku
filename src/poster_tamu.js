@@ -45,27 +45,27 @@ const tentangPsb = s => /psb|ppdb|santri baru|daftar/i.test([s.judul, s.kecil, s
 let _tayang = [];
 export const linkPsb = () => { const s = _tayang.find(x => tentangPsb(x) && linkAman(x.link)); return s ? s.link.trim() : ""; };
 
-// poster Admin dulu; PSB bawaan hanya bila Admin belum menayangkan poster/video; Kenali pondok selalu terakhir
+// v8.77 foto gedung selalu pertama, lalu PSB bawaan (hanya bila Admin belum menayangkan poster/video), lalu poster Admin
 export function daftarPoster(lokal) {
   const adm = (_tayang = slideTamu(lokal).filter(s => statusSlide({ ...s, aktif: true }) === "aktif" && s.foto !== "bawaan:gedung" && s.id !== "bawaan2").sort((a, b) => (a.urut || 0) - (b.urut || 0)).slice(0, MAKS_SLIDE));
-  return [...(adm.some(s => s.tipe === "poster" || s.tipe === "video") ? [] : [{ id: "psb", bawaan: "psb" }]), ...adm, { id: "kenali", bawaan: "kenali" }];
+  return [{ id: "kenali", bawaan: "kenali" }, ...(adm.some(s => s.tipe === "poster" || s.tipe === "video") ? [] : [{ id: "psb", bawaan: "psb" }]), ...adm];
 }
 
-const Psb = () => html`<span class="pt-psb"><span class="pt-psb-t"><b>Penerimaan Santri Baru</b><small>Pondok tahfidz tingkat SMP di Metro, Lampung</small><i class="pt-tb">Info pendaftaran<${Icon} n="right" s=${15} w=${2.6} /></i></span>
-  <span class="pt-lengkung" aria-hidden="true"><img src=${HERO_GEDUNG} alt="" /></span></span>`;
-const Kenali = () => html`<span class="pt-kenali"><img src=${HERO_GEDUNG} alt="" /><i class="pt-cahaya"></i><span class="pt-teks"><b>Mencetak Generasi Qur'ani yang Berilmu dan Berakhlak</b><i class="pt-tb">${SITUS.aktif ? "Buka website pondok" : "Kenali pondok"}<${Icon} n="right" s=${15} w=${2.6} /></i></span></span>`;
+const Psb = () => html`<span class="pt-psb"><img src=${HERO_GEDUNG} alt="" /><span class="pt-psb-t"><b>Penerimaan Santri Baru</b><small>Pondok tahfidz tingkat SMP di Metro, Lampung</small><i class="pt-tb">Info pendaftaran<${Icon} n="right" s=${15} w=${2.6} /></i></span></span>`;
+const Kenali = () => html`<span class="pt-kenali"><img src=${HERO_GEDUNG} alt="Gedung Kampung Qur'an Al Muawanah" /><i class="pt-cahaya"></i><i class="pt-tb kaca">${SITUS.aktif ? "Website pondok" : "Kenali pondok"}<${Icon} n="right" s=${15} w=${2.6} /></i></span>`;
 
 // satu poster (dipakai Beranda tamu & pratinjau Admin)
 export function PosterTamu({ s, foto, diam }) {
   if (s.bawaan) {
     const isi = s.bawaan === "psb" ? html`<${Psb} />` : html`<${Kenali} />`;
-    if (s.bawaan === "kenali" && SITUS.aktif) return html`<a class="pt-s" href=${SITUS.url} target="_blank" rel="noopener">${isi}</a>`;
-    return html`<button type="button" class="pt-s" onClick=${() => keCari(s.bawaan === "psb" ? "psb" : "")}>${isi}</button>`;
+    if (s.bawaan === "kenali" && SITUS.aktif) return html`<a class="pt-s lebur" href=${SITUS.url} target="_blank" rel="noopener">${isi}</a>`;
+    return html`<button type="button" class="pt-s lebur" onClick=${() => keCari(s.bawaan === "psb" ? "psb" : "")}>${isi}</button>`;
   }
   const teks = !!(s.kecil || s.arab || s.judul || s.ket), link = linkAman(s.link) ? s.link.trim() : "", src = fotoSlide(foto), pas = s.mode === "pas" && s.tipe !== "foto";
-  const isi = html`${s.tipe === "video" ? (src ? html`<${Pemutar} src=${src} cls=${"pt-m" + (pas ? " pas" : "")} />` : null) : src ? html`<img class=${"pt-m" + (pas ? " pas" : "")} src=${src} alt=${teks ? "" : "Poster pondok"} />` : s.tipe === "polos" ? null : html`<span class="pt-muat"></span>`}
+  const isi = html`${s.tipe === "video" ? (src ? html`<${Pemutar} src=${src} cls=${"pt-m" + (pas ? " pas" : "")} />` : null) : src ? html`<img class=${"pt-m" + (pas ? " pas" : "")} src=${src} alt=${teks ? "" : "Poster pondok"} />${pas ? html`<img class="pt-kabur" src=${src} alt="" />` : null}` : s.tipe === "polos" ? null : html`<span class="pt-muat"></span>`}
     ${teks ? html`<span class=${"pt-teks" + (s.tipe === "polos" ? " tengah" : "")}>${s.kecil ? html`<small>${s.kecil}</small>` : null}${s.arab ? html`<em dir="rtl">${s.arab}</em>` : null}${s.judul ? html`<b>${s.judul}</b>` : null}${s.ket ? html`<small>${s.ket}</small>` : null}</span>` : null}`;
-  return link && !diam ? html`<a class="pt-s" href=${link} target="_blank" rel="noopener" aria-label=${s.judul || "Buka poster"}>${isi}</a>` : html`<div class="pt-s">${isi}</div>`;
+  const kls = "pt-s" + (s.tipe === "foto" && !teks ? " lebur" : "") + (s.tipe === "polos" ? " polos" : "");
+  return link && !diam ? html`<a class=${kls} href=${link} target="_blank" rel="noopener" aria-label=${s.judul || "Buka poster"}>${isi}</a>` : html`<div class=${kls}>${isi}</div>`;
 }
 
 export function PosterGeser({ lokal, fotoDari }) {
