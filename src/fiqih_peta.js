@@ -3,7 +3,7 @@
 // • Al-Fiqh 'ala al-Madzahib al-Arba'ah juz 1 (Al-Jaziri): halaman PDF = halaman cetak + 20.
 // • Bidayatul Mujtahid (cetakan Mesir 1920, juz 1): halaman PDF = halaman cetak + 24.
 // • Fathul Qarib (cetakan Al-Halabi 1343 H, 72 hal.): halaman PDF = halaman cetak.
-// • Kasyifatus Saja (cetakan 1298 H): halaman PDF = cetak + 7 (s.d. PDF 121), cetak + 9 (PDF 122 dst.).
+// • Kasyifatus Saja (cetakan 1298 H): halaman PDF = cetak + 7 (s.d. PDF 128), cetak + 9 (PDF 129 dst.).
 //   Halaman rinci per masalah dicari dari OCR tesseract lalu dicocokkan dengan teks halaman (21 Des 2026).
 // Rujukan = [kunci kitab, halaman awal, halaman akhir?, label?]. Kalimat "Praktik di Indonesia" hanya yang ada sumbernya (tautan).
 // Semua ringkasan perlu dicek ustadz fiqih pondok sebelum dijadikan pegangan.

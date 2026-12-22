@@ -4,7 +4,7 @@ export const hapusHarakat = t => (t || "").replace(/[\u0610-\u061A\u064B-\u065F\
 export const normAr = t => hapusHarakat(t).replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/ـ/g, "");
 
 import { SYARAH_SAFINAH } from "./kasyifah_peta.js"; export { SYARAH_SAFINAH };
-export const halCetakKs = p => p < 13 ? p - 5 : p <= 121 ? p - 7 : p - 9; // cetakan 1298 H: PDF 11–12 ganda dengan 13–14
+export const halCetakKs = p => p < 13 ? p - 5 : p <= 128 ? p - 7 : p - 9; // cetakan 1298 H: PDF 11–12 ganda dengan 13–14, PDF 129–130 ganda dengan 127–128
 
 export function halamanDari(m, d) {
   if (m.src === "paket" && m.k === "safinah") {
