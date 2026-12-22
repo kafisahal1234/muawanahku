@@ -134,7 +134,7 @@ function ProfilSantri({ id }) {
           <div class="kp-hf-atas">
             <div><span class="kp-lbl">Total hafalan</span><b class="kp-angka-besar">${h.khatam ? html`30<small> juz</small>` : html`${h.selesai.length}<small> juz</small>${hal ? html` ${hal}<small> hal.</small>` : null}`}</b></div>
             <p class="kp-kini">${h.khatam ? html`<b>Khatam 30 juz</b>` : html`Sedang menghafal<b>Juz ${kini}${hal ? `, hal. ${hal + 1}` : ""}</b>`}</p></div>
-          <ol class="kp-juz" aria-label=${`Peta hafalan: ${h.selesai.length} juz selesai`}>${URUT.map(j => html`<li class=${selesai.has(j) ? "hafal" : j === kini ? "kini" : ""} style=${j === kini ? `--p:${Math.round(pKini * 100)}%` : ""} title=${`Juz ${j}`}>${j}</li>`)}</ol>
+          <ol class="kp-juz" aria-label=${`Peta hafalan: ${h.selesai.length} juz selesai`}>${URUT.map(j => html`<li class=${selesai.has(j) ? "hafal" : j === kini ? "kini" : ""} style=${j === kini ? `--isi:${Math.round(pKini * 100)}%` : ""} title=${`Juz ${j}`}>${j}</li>`)}</ol>
           <p class="kp-lgd"><span><i class="hafal"></i>Sudah hafal</span><span><i class="kini"></i>Sedang dihafal</span><span><i></i>Belum</span></p>
         </div>
         <dl class="kp-rank"><${Rank} t=${"Peringkat kelas " + r.tingkat} n=${r.kelas} dari=${r.nKelas} ket=${paralel.length > 1 ? paralel.join(" & ") : ""} /><${Rank} t="Peringkat semua santri" n=${r.umum} dari=${r.nUmum} /></dl>

@@ -7685,5 +7685,11 @@ export const KAMUS2 = {
 "Pemakaian Akun": ["Account usage", "استخدام الحسابات"],
 "Kapan akun terakhir dibuka": ["When accounts were last opened", "آخر فتح للحسابات"],
 "Keluarkan semua HP": ["Sign out all phones", "إخراج جميع الهواتف"],
-"Nama tidak ditemukan": ["Name not found", "الاسم غير موجود"]
+"Nama tidak ditemukan": ["Name not found", "الاسم غير موجود"],
+"Tampilkan hari sebelumnya": ["Show earlier days", "عرض الأيام السابقة"],
+"Mengulang hafalan": ["Revising memorization", "مراجعة الحفظ"],
+"Belum ada catatan": ["No records yet", "لا توجد سجلات بعد"],
+"Belajar Iqro'": ["Learning Iqro'", "تعلم إقرأ"],
+"Ringkasan ananda": ["Your child's summary", "ملخص ابنكم"],
+"Saring catatan setoran": ["Filter recitation records", "تصفية سجلات التسميع"]
 };
