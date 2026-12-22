@@ -41,7 +41,7 @@ for r in baris:
     if r[0] == "~": tulis[bg] += polos(r[1]) + polos(r[2]); fasal[-1]["isi"].append({"s": [r[1], r[2]], "tr": r[3]})
     else: tulis[bg] += polos(r[0]); fasal[-1]["isi"].append({"ar": isi(r[0]), "tr": r[1]})
 beda = 0
-for k in src:
+for k in [k for k in src if tulis[k]]:
     A = polos(src[k]); B = tulis[k]; ja, jb = "".join(A), "".join(B)
     if ja == jb: continue
     for t, i, j, x, y in difflib.SequenceMatcher(None, A, B, autojunk=False).get_opcodes():
@@ -49,8 +49,9 @@ for k in src:
         beda += 1; print("BEDA", k, "| sumber:", " ".join(A[max(0, i - 2):j + 2]), "| tulis:", " ".join(B[max(0, x - 2):y + 2]))
 print("paragraf", len([r for r in baris if r[0] != "#"]), "halaman", len(fasal), "beda", beda, "ayat lemah", lemah)
 BAG = [("muqad", "Muqaddimah", "خُطْبَةُ الْكِتَابِ"), ("ilmu1", "Kitab Ilmu, bab 1: Keutamaan ilmu, belajar, dan mengajar", "فَضْلُ الْعِلْمِ وَالتَّعْلِيْمِ وَالتَّعَلُّمِ"),
+       ("ilmu2", "Kitab Ilmu, bab 2: Ilmu yang terpuji dan yang tercela", "الْعِلْمُ الْمَحْمُوْدُ وَالْمَذْمُوْمُ"),
        ("murid", "Kitab Ilmu, bab 5: Adab penuntut ilmu", "آدَابُ الْمُتَعَلِّمِ"), ("guru", "Kitab Ilmu, bab 5: Adab guru", "آدَابُ الْمُعَلِّمِ")]
-d = {"id": "ihya", "judul": "Ihya' Ulumiddin", "ar": "إِحْيَاءُ عُلُوْمِ الدِّيْنِ", "satuan": "Halaman", "bagian": [{"id": i, "j": j, "ar": a, "fasal": [f["n"] for f in fasal if f["b"] == i]} for i, j, a in BAG],
+d = {"id": "ihya", "judul": "Ihya' Ulumiddin", "ar": "إِحْيَاءُ عُلُوْمِ الدِّيْنِ", "satuan": "Halaman", "bagian": [{"id": i, "j": j, "ar": a, "fasal": [f["n"] for f in fasal if f["b"] == i]} for i, j, a in BAG if tulis[i]],
      "fasal": [{k: v for k, v in f.items() if k != "b"} for f in fasal]}
 OUT = os.path.join(D, "../../../src/kitab_ihya.js")
 open(OUT, "w", encoding="utf-8").write("""// Ihya' 'Ulumiddin — Imam Al-Ghazali (w. 505 H). Muqaddimah dan Kitab al-'Ilm (bertahap).

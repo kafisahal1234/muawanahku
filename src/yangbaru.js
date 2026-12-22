@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v9.2", tgl: "22 Des 2026", penting: false,
+    staf: ["Maktabah: Ihya' Ulumiddin bertambah 27 halaman, yaitu Kitab Ilmu bab 2: ilmu yang wajib bagi tiap orang, ilmu yang terpuji dan tercela, serta teladan Imam Syafi'i, Malik, dan Abu Hanifah."],
+    wali: ["Kitab Ihya' Ulumiddin bertambah: bab ilmu yang wajib dipelajari dan teladan para imam mazhab."] },
   { v: "v9.1", tgl: "22 Des 2026", penting: true,
     staf: ["Fathul Qarib kini lengkap dari shalat sampai akhir kitab (171 halaman): Arab berharakat, arti tepat di bawah tiap potongan, dan tautan ke halaman cetakan aslinya.", "Di menu Fiqih & Kitab, tiap topik (shalat, zakat, jual beli, nikah, dan lainnya) langsung menampilkan fasal Fathul Qarib-nya."],
     wali: ["Kitab Fathul Qarib kini lengkap beserta artinya, dari shalat sampai akhir kitab."] },
