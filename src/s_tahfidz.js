@@ -6,6 +6,15 @@ import * as L from "./logic.js";
 import { logUbah, KoreksiSheet } from "./s_koreksi.js";
 import { AbsenSelesai } from "./common.js";
 import { me, StatusPill } from "./common.js";
+import { RencanaSantri } from "./pantau_hafalan.js";
+
+// v8.97 jenis kesalahan (opsional) — muncul setelah jumlah kesalahan diisi
+export function PilihSalah({ n, value, onChange }) {
+  if (!(Number(n) > 0)) return null;
+  return html`<div class="field pjs"><span>Jenis kesalahan <em>boleh lebih dari satu</em></span><div class="pjs-g">${L.JENIS_SALAH.map(([k, t]) => { const on = value.includes(k);
+    return html`<button type="button" class=${on ? "on" : ""} aria-pressed=${on} onClick=${() => onChange(on ? value.filter(x => x !== k) : [...value, k])}>${on ? html`<${Icon} n="check" s=${15} w=${3} />` : null}${t}</button>`; })}</div></div>`;
+}
+const isiSalah = (n, sj) => (Number(n) > 0 && sj.length ? { salahJenis: sj } : {});
 
 const myHalaqah = () => L.halaqahOf(me().id);
 const pH = () => L.pondokHalaqah(myHalaqah()) || undefined; // v5.86: libur khusus pondok halaqah ini
@@ -41,6 +50,7 @@ export function Tahfidz() {
         <${Tile} icon="layers" label="Manzil" color="indigo" badge=${(!lt && manzil) || null} onClick=${() => nav.go("manzilList")} />
         <${Tile} icon="mic" label="Tasmi'" color="orange" badge=${(!lt && siap) || null} onClick=${() => nav.go("tasmiList")} />
         <${Tile} icon="award" label="Nilai Mid/Smt" color="gold" onClick=${() => nav.go("ujianList")} />
+        <${Tile} icon="target" label="Pantau Hafalan" color="coral" onClick=${() => nav.go("pantauHafalan", { hid: a.id })} />
         <${Tile} icon="chart" label="Rekap Halaqah" color="teal" onClick=${() => nav.go("rekapTahfidz")} />
         <${Tile} icon="briefcase" label="Izin Guru" color="slate" onClick=${() => nav.go("izinGuru")} />
         <${Tile} icon="edit" label="Riwayat & Koreksi" color="coral" onClick=${() => nav.go("riwayatModul", { modul: "tahfidz" })} />
@@ -130,13 +140,13 @@ export function Ziyadah({ sid, edit }) {
   if (!ed && (L.khususManzil() || !L.adaHalaqah(L.today(), pH()))) return html`<${TidakAdaSetor} title="Ziyadah" tgl=${L.today()} />`;
   const s = L.santriById(sid), h = L.hafalan(s, ed && ed.id), k = ed ? { kunci: false } : L.kunci(s);
   const sisa = h.total - h.baris;
-  const [baris, setBaris] = useState(ed ? ed.baris : ""); const [salah, setSalah] = useState(ed ? ed.salah : 0);
+  const [baris, setBaris] = useState(ed ? ed.baris : ""); const [salah, setSalah] = useState(ed ? ed.salah : 0); const [sj, setSj] = useState((ed && ed.salahJenis) || []);
   const n = Math.min(sisa, Number(baris) || 0), nilai = L.nilaiDari(salah), lulus = nilai >= L.KKM, sesudah = Math.min(h.total, h.baris + n);
   const hist = L.setoranSantri(sid).filter(r => r.jenis === "ziyadah").reverse().slice(0, 6);
   const [ask, setAsk] = useState(false);
   const save = async () => {
     setAsk(false);
-    const rec = { santri: sid, jenis: "ziyadah", tanggal: ed ? ed.tanggal : L.today(), sesi: ed ? ed.sesi : L.sesiNow(), juz: h.aktif, sebelum: h.baris, sesudah: lulus ? sesudah : h.baris, baris: n, salah: Number(salah) || 0, nilai, lulus, guru: ed ? ed.guru : me().id, ts: ed ? ed.ts : Date.now(), ...(ed ? { diubah: { oleh: me().id, ts: Date.now() } } : {}) };
+    const rec = { santri: sid, jenis: "ziyadah", tanggal: ed ? ed.tanggal : L.today(), sesi: ed ? ed.sesi : L.sesiNow(), juz: h.aktif, sebelum: h.baris, sesudah: lulus ? sesudah : h.baris, baris: n, salah: Number(salah) || 0, ...isiSalah(salah, sj), nilai, lulus, guru: ed ? ed.guru : me().id, ts: ed ? ed.ts : Date.now(), ...(ed ? { diubah: { oleh: me().id, ts: Date.now() } } : {}) };
     if (await put("setoran", ed ? ed.id : uid("z"), rec)) {
       if (ed) logUbah("ubah", "setoran", ed.id, `Koreksi ziyadah ${s.nama}: ${ed.baris}→${n} baris, salah ${ed.salah}→${rec.salah}`);
       if (!lulus) toast(`Nilai ${nilai}, di bawah KKM. Ulang hari ini.`, "err");
@@ -146,7 +156,7 @@ export function Ziyadah({ sid, edit }) {
     }
   };
   return html`<${SubHeader} title=${ed ? "Koreksi Ziyadah" : "Input Ziyadah"} sub=${ed ? `Setoran ${L.fmtTgl(ed.tanggal)} · ${ed.sesi || ""}` : `${me().pendek} · ${L.sesiNow()} · ${L.fmtTgl(L.today())}`} />
-    <div class="wrap"><${SantriHead} s=${s} h=${h} />
+    <div class="wrap"><${SantriHead} s=${s} h=${h} /><${RencanaSantri} s=${s} />
     ${k.kunci ? html`<div class="lockbox"><${Icon} n=${k.sudah ? "check" : "lock"} s=${20} />${k.alasan}</div>
         ${h.siapTasmi ? html`<${Btn} kind="gold" icon="mic" onClick=${() => nav.replace("tasmi", { sid })}>Buka Tasmi' Juz ${h.aktif}</${Btn}>` : null}
         ${!h.siapTasmi && !k.sudah ? html`<${Btn} kind="gold" icon="layers" onClick=${() => nav.replace("manzilList")}>Buka Manzil</${Btn}>` : null}` : html`
@@ -159,7 +169,7 @@ export function Ziyadah({ sid, edit }) {
       ${n ? html`<p class="small mt8">Hafalan: ${L.rangeLabel(h.aktif, h.baris + 1, h.baris + n)}</p>` : null}
     </${Card}>
     <${Card} title="Penilaian" right=${html`<small>tiap salah −3</small>`}>
-      <${Field} label="Jumlah kesalahan"><${Stepper} value=${salah} onChange=${setSalah} max=${34} label="jumlah kesalahan" /></${Field}>
+      <${Field} label="Jumlah kesalahan"><${Stepper} value=${salah} onChange=${setSalah} max=${34} label="jumlah kesalahan" /></${Field}><${PilihSalah} n=${salah} value=${sj} onChange=${setSj} />
       <div class=${"nilai-box " + (lulus ? "" : "red")}><span>Nilai · KKM ${L.KKM}<br />${lulus ? "Lulus, posisi maju" : "Di bawah KKM, ulang hari ini"}</span><b>${nilai}</b></div>
     </${Card}>
     <div class="sticky-act"><${Btn} disabled=${!n} onClick=${() => setAsk(true)} icon="check">Simpan setoran</${Btn}></div>`}
@@ -169,19 +179,19 @@ export function Ziyadah({ sid, edit }) {
     </div>`;
 }
 
-export function Murojaah({ sid, edit }) {
+export function Murojaah({ sid, edit, juz: juz0 }) {
   useApp();
   const [kor, setKor] = useState(null);
   const ed = edit ? get("setoran", edit) : null;
   if (!ed && (L.khususManzil() || !L.adaHalaqah(L.today(), pH()))) return html`<${TidakAdaSetor} title="Murojaah" tgl=${L.today()} />`;
   const s = L.santriById(sid), h = L.hafalan(s);
   const opsi = [...h.selesai, ...(h.baris > 0 ? [h.aktif] : [])];
-  const [juz, setJuz] = useState(ed ? ed.juz : opsi[0] || h.aktif); const [dari, setDari] = useState(ed ? ed.halDari : 1); const [sampai, setSampai] = useState(ed ? ed.halSampai : 5); const [salah, setSalah] = useState(ed ? ed.salah : 0);
+  const [juz, setJuz] = useState(ed ? ed.juz : juz0 && opsi.includes(juz0) ? juz0 : opsi[0] || h.aktif); const [dari, setDari] = useState(ed ? ed.halDari : 1); const [sampai, setSampai] = useState(ed ? ed.halSampai : 5); const [salah, setSalah] = useState(ed ? ed.salah : 0); const [sj, setSj] = useState((ed && ed.salahJenis) || []);
   const maxHal = L.juzPages(juz), nilai = L.nilaiDari(salah), lulus = nilai >= L.KKM;
   const d = Math.min(Number(dari) || 1, maxHal), sp = Math.max(d, Math.min(Number(sampai) || d, maxHal));
   const hist = L.setoranSantri(sid).filter(r => r.jenis === "murojaah").reverse().slice(0, 6);
   const save = async () => {
-    if (await put("setoran", ed ? ed.id : uid("m"), { santri: sid, jenis: "murojaah", tanggal: ed ? ed.tanggal : L.today(), sesi: ed ? ed.sesi : L.sesiNow(), juz, halDari: d, halSampai: sp, salah: Number(salah) || 0, nilai, lulus, guru: ed ? ed.guru : me().id, ts: ed ? ed.ts : Date.now(), ...(ed ? { diubah: { oleh: me().id, ts: Date.now() } } : {}) })) {
+    if (await put("setoran", ed ? ed.id : uid("m"), { santri: sid, jenis: "murojaah", tanggal: ed ? ed.tanggal : L.today(), sesi: ed ? ed.sesi : L.sesiNow(), juz, halDari: d, halSampai: sp, salah: Number(salah) || 0, ...isiSalah(salah, sj), nilai, lulus, guru: ed ? ed.guru : me().id, ts: ed ? ed.ts : Date.now(), ...(ed ? { diubah: { oleh: me().id, ts: Date.now() } } : {}) })) {
       if (ed) logUbah("ubah", "setoran", ed.id, `Koreksi murojaah ${s.nama}`);
       toast(lulus ? "Murojaah tersimpan" : `Nilai ${nilai}, ulang murojaah`, lulus ? "ok" : "err"); nav.back();
     }
@@ -193,7 +203,7 @@ export function Murojaah({ sid, edit }) {
       <div class="btn-row"><${Field} label="Dari halaman"><${Stepper} value=${dari} onChange=${setDari} min=${1} max=${maxHal} label="halaman awal" /></${Field}>
       <${Field} label="Sampai halaman"><${Stepper} value=${sampai} onChange=${setSampai} min=${1} max=${maxHal} label="halaman akhir" /></${Field}></div>
       <p class="small">${sp - d + 1} halaman · ${L.rangeLabel(juz, (d - 1) * 15 + 1, sp * 15)}</p></${Card}>
-    <${Card} title="Penilaian"><${Field} label="Jumlah kesalahan"><${Stepper} value=${salah} onChange=${setSalah} max=${34} label="jumlah kesalahan" /></${Field}>
+    <${Card} title="Penilaian"><${Field} label="Jumlah kesalahan"><${Stepper} value=${salah} onChange=${setSalah} max=${34} label="jumlah kesalahan" /></${Field}><${PilihSalah} n=${salah} value=${sj} onChange=${setSj} />
       <div class=${"nilai-box " + (lulus ? "" : "red")}><span>Nilai · KKM ${L.KKM}</span><b>${nilai}</b></div></${Card}>
     <${Btn} onClick=${save} icon="check">Simpan murojaah</${Btn}>` : html`<${Card}><${Empty} t="Santri belum punya hafalan lama untuk dimurojaah." /></${Card}>`}
     ${kor ? html`<${KoreksiSheet} item=${kor} onClose=${() => setKor(null)} />` : null}<${Section} t="Riwayat murojaah · ketuk untuk koreksi" /><${Card}>${hist.length ? html`<div class="list">${hist.map(r => html`<${Row} onClick=${() => setKor({ col: "setoran", list: [r] })} name=${`Juz ${r.juz} · hal. ${r.halDari}–${r.halSampai}`} sub=${L.fmtTgl(r.tanggal)} icon=${html`<${Icon} n="repeat" s=${18} />`} right=${html`<${StatusPill} r=${r} />`} />`)}</div>` : html`<${Empty} t="Belum ada murojaah." />`}</${Card}></div>`;
@@ -216,11 +226,11 @@ export function ManzilList() {
 export function Manzil({ sid, wk }) {
   useApp();
   if (liburHq()) return html`<${LiburTutup} title="Setor Manzil" sub=${L.fmtTgl(L.today())} lb=${liburHq()} />`;
-  const s = L.santriById(sid), m = L.manzilWeek(s, wk); const [salah, setSalah] = useState(0);
+  const s = L.santriById(sid), m = L.manzilWeek(s, wk); const [salah, setSalah] = useState(0); const [sj, setSj] = useState([]);
   const nilai = L.nilaiDari(salah), lulus = nilai >= L.KKM;
   if (!m) return html`<${SubHeader} title="Manzil" /><div class="wrap"><${Empty} t="Tidak ada data manzil." /></div>`;
   const save = async () => {
-    if (await put("setoran", uid("n"), { santri: sid, jenis: "manzil", tanggal: L.today(), pekan: wk, juz: m.juz, dari: m.dari, sampai: m.sampai, salah: Number(salah) || 0, nilai, lulus, guru: me().id, ts: Date.now() })) {
+    if (await put("setoran", uid("n"), { santri: sid, jenis: "manzil", tanggal: L.today(), pekan: wk, juz: m.juz, dari: m.dari, sampai: m.sampai, salah: Number(salah) || 0, ...isiSalah(salah, sj), nilai, lulus, guru: me().id, ts: Date.now() })) {
       toast(lulus ? "Manzil lulus, ziyadah pekan depan terbuka" : `Nilai ${nilai}, manzil diulang`, lulus ? "ok" : "err"); nav.back();
     }
   };
@@ -231,7 +241,7 @@ export function Manzil({ sid, wk }) {
       <div class="kv"><span>Dari</span><b>${L.posLabel(m.juz, m.dari)}</b></div><div class="kv"><span>Sampai</span><b>${L.posLabel(m.juz, m.sampai)}</b></div>
       <div class="kv"><span>Jumlah</span><b>${m.baris} baris · ${m.hari} kali setor</b></div></${Card}>
     ${m.lulus ? html`<div class="note green"><${Icon} n="check" s=${18} />Manzil pekan ini sudah lulus.</div>` : html`
-    <${Card} title="Penilaian"><${Field} label="Jumlah kesalahan"><${Stepper} value=${salah} onChange=${setSalah} max=${34} label="jumlah kesalahan" /></${Field}>
+    <${Card} title="Penilaian"><${Field} label="Jumlah kesalahan"><${Stepper} value=${salah} onChange=${setSalah} max=${34} label="jumlah kesalahan" /></${Field}><${PilihSalah} n=${salah} value=${sj} onChange=${setSj} />
       <div class=${"nilai-box " + (lulus ? "" : "red")}><span>Nilai · KKM ${L.KKM}<br />${lulus ? "Lulus, ziyadah terbuka" : "Belum lulus, ziyadah terkunci"}</span><b>${nilai}</b></div></${Card}>
     <${Btn} onClick=${save} icon="check">Simpan manzil</${Btn}>`}</div>`;
 }
@@ -259,12 +269,12 @@ export function Tasmi({ sid, edit, juz: juzPilih }) {
   // juz yang bisa ditasmi': juz aktif yang sudah selesai dihafal + juz yang tasmi'-nya dilewati
   const pilihan = [...(h.siapTasmi ? [h.aktif] : []), ...(h.belumTasmi || [])];
   const [juz, setJuz] = useState(ed ? ed.juz : juzPilih && pilihan.includes(juzPilih) ? juzPilih : pilihan[0]);
-  const [salah, setSalah] = useState(ed ? ed.salah : 0); const [penguji, setPenguji] = useState(ed ? ed.penguji : me().pendek); const [cat, setCat] = useState(ed ? ed.catatan || "" : "");
+  const [salah, setSalah] = useState(ed ? ed.salah : 0); const [sj, setSj] = useState((ed && ed.salahJenis) || []); const [penguji, setPenguji] = useState(ed ? ed.penguji : me().pendek); const [cat, setCat] = useState(ed ? ed.catatan || "" : "");
   const [lewati, setLewati] = useState(false);
   const nilai = L.nilaiDari(salah), lulus = nilai >= L.KKM, susulan = juz !== h.aktif;
   const nx = DATA.urutanJuz.find(j => !h.selesai.includes(j) && j !== h.aktif);
   const save = async () => {
-    if (await put("setoran", ed ? ed.id : uid("t"), { santri: sid, jenis: "tasmi", tanggal: ed ? ed.tanggal : L.today(), juz, salah: Number(salah) || 0, nilai, lulus, penguji, catatan: cat, guru: ed ? ed.guru : me().id, ts: ed ? ed.ts : Date.now(), ...(ed ? { diubah: { oleh: me().id, ts: Date.now() } } : {}) })) {
+    if (await put("setoran", ed ? ed.id : uid("t"), { santri: sid, jenis: "tasmi", tanggal: ed ? ed.tanggal : L.today(), juz, salah: Number(salah) || 0, ...isiSalah(salah, sj), nilai, lulus, penguji, catatan: cat, guru: ed ? ed.guru : me().id, ts: ed ? ed.ts : Date.now(), ...(ed ? { diubah: { oleh: me().id, ts: Date.now() } } : {}) })) {
       if (ed) logUbah("ubah", "setoran", ed.id, `Koreksi tasmi' ${s.nama} Juz ${juz}`);
       toast(lulus ? (susulan ? `Lulus! Tasmi' Juz ${juz} tercatat` : nx ? `Lulus! Lanjut ke Juz ${nx}` : "Lulus! Khatam 30 juz") : `Nilai ${nilai}, tasmi' diulang`, lulus ? "ok" : "err"); nav.back();
     }
@@ -282,7 +292,7 @@ export function Tasmi({ sid, edit, juz: juzPilih }) {
     ${pilihan.length > 1 && !ed ? html`<${Card} title="Juz yang ditasmi'"><${Seg} value=${juz} onChange=${setJuz} items=${pilihan.map(j => [j, `Juz ${j}${j === h.aktif ? "" : " (susulan)"}`])} /></${Card}>` : null}
     ${susulan ? html`<div class="lockbox lockbox-info"><${Icon} n="alert" s=${20} />Tasmi' susulan Juz ${juz}. Hafalan juz berikutnya tetap berjalan.</div>`
       : html`<div class="lockbox"><${Icon} n="lock" s=${20} />Juz berikutnya terbuka setelah tasmi' lulus, atau pilih "Lewati tasmi' dulu".</div>`}
-    <${Card} title="Nilai tasmi'"><${Field} label="Jumlah kesalahan"><${Stepper} value=${salah} onChange=${setSalah} max=${34} label="jumlah kesalahan" /></${Field}>
+    <${Card} title="Nilai tasmi'"><${Field} label="Jumlah kesalahan"><${Stepper} value=${salah} onChange=${setSalah} max=${34} label="jumlah kesalahan" /></${Field}><${PilihSalah} n=${salah} value=${sj} onChange=${setSj} />
       <div class=${"nilai-box " + (lulus ? "" : "red")}><span>Nilai otomatis: 100 − (${salah || 0} × 3)<br />${lulus ? (susulan ? "Lulus" : nx ? `Lulus, lanjut Juz ${nx}` : "Lulus, khatam") : "Belum lulus, ulang"}</span><b>${nilai}</b></div>
       <${Field} label="Penguji"><input class="in" value=${penguji} onInput=${e => setPenguji(e.target.value)} /></${Field}>
       <${Field} label="Catatan"><textarea class="in" value=${cat} placeholder="Misal: lancar, perhatikan mad" onInput=${e => setCat(e.target.value)}></textarea></${Field}></${Card}>

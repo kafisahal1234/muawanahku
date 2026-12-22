@@ -11,7 +11,7 @@ import { siapkanHurufKitab } from "./huruf_kitab.js";
 import { JejakKitab, catatJejak, ringkasJejak, pengalir, gerakDiam } from "./jejak_kitab.js"; // v8.70
 import { muatDzikir } from "./dzikir.js";
 import { muatTerjemah, muatTafsir, pasangHuruf } from "./quran.js";
-import { ngobrolAI, aiKitab, siapkanAI, sisaJatah, pakaiJatah } from "./ai.js";
+import { ngobrolAI, aiKitab, siapkanAI, sisaJatah, pakaiJatah, cekJatah } from "./ai.js";
 import { TeksAI, teksPolos } from "./s_ai.js";
 import { kirimUmpan, UmpanTurun } from "./s_pengetahuan.js";
 import { susunBertahap, tanyaKitabAI, jawabLokal, jawabanTetap, buangRujukan, labelSumber, cariBank, kataDicari } from "./tanya_kitab.js";
@@ -62,12 +62,12 @@ async function kirimTanya(teks, bank) {
   cekAkun(); const giliran = ++C.ke, masih = () => giliran === C.ke;
   if (!C.id) C.id = uid("t");
   C.jejak = jejakBaru(kataDicari(t)); const jejak = o => { if (masih()) { C.jejak = catatJejak(C.jejak, o); segar(); } };
-  const lama = C.msgs.filter(m => !m.err).map(m => ({ r: m.r, t: m.t })), idA = uid("m"), pakaiAI = !bank && aiKitab() && !luring() && sisaJatah() > 0;
+  const lama = C.msgs.filter(m => !m.err).map(m => ({ r: m.r, t: m.t })), idA = uid("m"), mauAI = !bank && aiKitab() && !luring() && sisaJatah() > 0;
   Object.assign(C, { stop: false, sibuk: true, tahap: "Mencari di kitab…", msgs: [...C.msgs, { id: uid("m"), r: "u", t }, { id: idA, r: "a", t: "", alir: 1 }] }); segar();
   const isi = o => { C.msgs = C.msgs.map(m => (m.id === idA ? { ...m, ...o } : m)); segar(); };
   let hasil;
   try {
-    const ix = await siapkanBank(); if (!masih()) return;
+    const [ix, sisa0] = await Promise.all([siapkanBank(), mauAI ? cekJatah() : 0]), pakaiAI = mauAI && sisa0 > 0; if (!masih()) return;
     if (!pakaiAI) jejak({ dapat: bank && masalahFq(bank) ? jawabanTetap(ix, masalahFq(bank), _isi).sumber : cariBank(ix, t, { maks: 6 }).map(x => x.d) });
     let sebab = bank ? "" : !aiKitab() ? (nav.user && nav.user.kind === "tamu" ? "Dijawab tanpa AI." : "Jawaban AI belum tersedia di sini.") : luring() ? "Sedang tanpa sinyal." : sisaJatah() <= 0 ? "Jatah jawaban AI hari ini sudah habis." : "";
     if (pakaiAI) {

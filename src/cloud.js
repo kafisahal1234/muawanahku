@@ -43,6 +43,7 @@ export async function tulisSesi(data) {
   await pastikanAuth();
   await batasWaktu(FS.setDoc(FS.doc(DB, "mk_sesi", uidKu()), { ...data, ts: Date.now() }), 15000, "Koneksi lambat. Coba lagi saat sinyal lebih baik.");
 }
+export const uidPerangkat = () => uidKu();
 export async function hapusSesi() { try { if (DB && uidKu()) await batasWaktu(FS.deleteDoc(FS.doc(DB, "mk_sesi", uidKu())), 6000, "timeout"); } catch (e) { } }
 // Daftar kode akses wali di server (mk_kodeWali/{kode} = {santri}); diselaraskan dari akun staf
 export async function selaraskanKodeWali(peta) {

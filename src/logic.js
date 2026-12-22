@@ -1000,3 +1000,31 @@ export function kelompokPondok(list, pondokDari) {
 }
 // uji otomatis dengan Firebase Emulator saja (test/hemat_emu.mjs): baca hitungan dari luar
 try { if (typeof self !== "undefined" && self.__MQ_EMU) self.__mqUji = { S, hafalan, santriById, prestasiLama, batasUnduh, jumlahZiyadahLulus, rentangHitung }; } catch (e) { }
+
+// ---------------- v8.97 alpa berturut-turut, murojaah juz lama ----------------
+// Hari alpa = semua sesi yang diabsen hari itu (halaqah & kelas) tidak ada yang hadir dan ada yang alpa. Hari tanpa absen dilewati; hadir, sakit, atau izin memutus hitungan.
+export function alpaBeruntun(s, batasHari = 21) {
+  const kelas = new Map(); (indeksKelas().get(s.id) || []).forEach(([, t, v]) => { let a = kelas.get(t); if (!a) kelas.set(t, (a = [])); a.push(v); });
+  let n = 0, dari = null; const mulai = setelan().mulaiPakai, ps = pondokOfSantri(s);
+  for (let i = 0, t = today(); i < batasHari && t >= mulai; i++, t = addDays(t, -1)) {
+    const v = [...sesiHari(t, ps).map(se => statusHalaqah(s, t, se)), ...(kelas.get(t) || [])].filter(Boolean);
+    if (!v.length) continue;
+    if (v.includes("A") && v.every(x => x === "A")) { n++; dari = t; } else break;
+  }
+  return { n, dari };
+}
+// Kapan tiap juz yang sudah hafal terakhir diulang (murojaah, manzil, atau tasmi'); `tgl` null = belum pernah tercatat sejak aplikasi dipakai.
+export function murojaahJuz(s) {
+  const h = hafalan(s), akhir = {};
+  setoranSantri(s.id).forEach(r => { if (["murojaah", "manzil", "tasmi"].includes(r.jenis) && r.juz && r.tanggal && (!akhir[r.juz] || r.tanggal > akhir[r.juz])) akhir[r.juz] = r.tanggal; });
+  const mulai = setelan().mulaiPakai, kini = today(), jeda = t => Math.round((parseYmd(kini) - parseYmd(t)) / 864e5);
+  return h.selesai.map(j => ({ juz: j, tgl: akhir[j] || null, hari: jeda(akhir[j] || mulai) })).sort((a, b) => (!b.tgl - !a.tgl) || b.hari - a.hari);
+}
+// Jenis kesalahan setoran (dipilih guru, boleh lebih dari satu)
+export const JENIS_SALAH = [["tajwid", "Tajwid"], ["makhraj", "Makhraj"], ["lupa", "Lupa ayat"], ["ragu", "Ragu / tersendat"]];
+export const namaSalah = l => (l || []).map(k => (JENIS_SALAH.find(x => x[0] === k) || [0, k])[1]).join(", ");
+// Berapa setoran yang memuat tiap jenis kesalahan sejak tanggal tertentu
+export function salahSantri(sid, dari) {
+  const o = {}; let n = 0; setoranSantri(sid).forEach(r => { if (!r.salahJenis || !r.salahJenis.length || (dari && r.tanggal < dari)) return; n++; r.salahJenis.forEach(k => (o[k] = (o[k] || 0) + 1)); });
+  return { n, urut: JENIS_SALAH.map(([k, t]) => ({ k, t, n: o[k] || 0 })).filter(x => x.n).sort((a, b) => b.n - a.n) };
+}
