@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v8.71", tgl: "22 Des 2026", penting: true,
+    staf: ["Riyadhus Shalihin sudah LENGKAP: 372 bab dan 1.896 hadits, dari muqaddimah sampai sifat surga, Arab berharakat dan terjemah per paragraf.", "Harakat bab yang sudah terbit diperiksa ulang: sekitar 230 kata yang salah harakat dibetulkan.", "Setiap topik di menu Fiqih & Kitab kini punya tautan ke bab haditsnya (shalat, puasa, jenazah, jual beli, ilmu, dzikir, dan lainnya), dan Tanya Kitab mencari di semua hadits itu."],
+    wali: ["Kitab hadits Riyadhus Shalihin sudah lengkap di menu Fiqih & Kitab: 372 bab dan 1.896 hadits dengan terjemahnya, termasuk doa, dzikir, adab sehari-hari, dan mendidik keluarga."] },
   { v: "v8.70", tgl: "22 Des 2026", penting: true,
     staf: ["Fiqih & Kitab tidak lagi bergoyang: kepala dan tab diam, huruf kitab tidak berganti ukuran, dan melompat dari daftar isi langsung tepat di halamannya.", "Saat Tanya Kitab mencari, terlihat kitab dan fasal yang sedang dibuka, lalu jawabannya muncul bertahap.", "Pertanyaan sehari-hari lebih sering langsung kena, juga saat tanpa sinyal.", "Kitab tebal terbuka jauh lebih cepat. Di laptop, daftar isi tampil di samping halaman kitab dan sumber jawaban di samping percakapan."],
     wali: ["Fiqih & Kitab lebih tenang dan lebih cepat dibuka. Saat Tanya Kitab mencari jawaban, terlihat kitab mana yang sedang dibuka."] },

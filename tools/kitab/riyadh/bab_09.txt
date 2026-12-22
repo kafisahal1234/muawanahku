@@ -17,10 +17,12 @@ b55.1 Adapun hadits-haditsnya terlalu banyak untuk dihitung, maka kami menyebutk
 + قَوْلُهُ كَنَفَتَيْهِ أَيْ عَنْ جَانِبَيْهِ وَ الْأَسَكُّ الصَّغِيْرُ الْأُذُنِ
 464.0 Dari Abu Dzarr %h, ia berkata: Aku berjalan bersama %N di tanah berbatu hitam di Madinah, lalu gunung Uhud tampak di hadapan kami. Beliau bersabda: «Wahai Abu Dzarr.» Aku menjawab: "Aku penuhi panggilanmu, wahai Rasulullah." Beliau bersabda: «Aku tidak senang memiliki emas sebesar Uhud ini, lalu berlalu tiga hari sedangkan masih ada satu dinar darinya padaku, kecuali sesuatu yang aku siapkan untuk (membayar) utang, melainkan aku membagikannya kepada hamba-hamba Allah begini, begini, dan begini,» — ke kanan, ke kiri, dan ke belakang beliau. Kemudian beliau berjalan dan bersabda: «Sesungguhnya orang-orang yang banyak hartanya adalah orang-orang yang sedikit (pahalanya) pada hari Kiamat, kecuali yang membagikan hartanya begini, begini, dan begini» — ke kanan, ke kiri, dan ke belakang beliau — «dan mereka itu sedikit.» Kemudian beliau bersabda kepadaku: «Tetaplah di tempatmu, jangan beranjak hingga aku datang kepadamu.» Beliau lalu pergi dalam kegelapan malam hingga tidak terlihat. Aku mendengar suara yang keras dan khawatir ada yang mengganggu %N. Aku hendak mendatangi beliau, tetapi aku teringat sabdanya: «Jangan beranjak hingga aku datang kepadamu.» Aku tidak beranjak hingga beliau datang kepadaku. Aku berkata: "Sungguh, aku mendengar suara yang membuatku khawatir," dan aku menceritakannya kepada beliau. Beliau bersabda:
 = ثَلَاثَةُ مَاهُمْ
+! فِيْ حَرَّةٍ
 464.1 «Engkau mendengarnya?» Aku menjawab: "Ya." Beliau bersabda: «Itu Jibril, ia datang kepadaku dan berkata: Siapa di antara umatmu yang meninggal tanpa mempersekutukan Allah dengan sesuatu pun, ia masuk surga.» Aku bertanya: "Walaupun ia berzina dan mencuri?" Beliau menjawab: «Walaupun ia berzina dan mencuri.» %MA Ini lafaz Al-Bukhari.
 465.0 %AH, dari %R, beliau bersabda: «Seandainya aku memiliki emas sebesar Uhud, sungguh aku senang bila tidak berlalu tiga malam sedangkan masih ada sesuatu darinya padaku, kecuali sesuatu yang aku siapkan untuk utang.» %MA
 466.0 Darinya juga, ia berkata: %R bersabda: «Lihatlah orang yang di bawah kalian dan janganlah melihat orang yang di atas kalian, karena hal itu lebih pantas agar kalian tidak meremehkan nikmat Allah atas kalian.» %MA Ini lafaz Muslim.
 466.1 Dalam riwayat Al-Bukhari: «Bila salah seorang dari kalian melihat orang yang dilebihkan atasnya dalam harta dan rupa, hendaklah ia melihat orang yang di bawahnya.»
+! وَفِيْ رِوَايَةِ الْبُخَارِيِّ
 467.0 Darinya juga, dari %N, beliau bersabda: «Celakalah hamba dinar, dirham, kain beludru, dan pakaian bergaris. Bila diberi ia senang, dan bila tidak diberi ia tidak senang.» %HB
 468.0 Darinya juga, ia berkata: "Sungguh, aku telah melihat tujuh puluh orang ahli shuffah. Tidak seorang pun dari mereka memakai selendang; yang ada hanya sarung atau kain yang mereka ikatkan di leher mereka. Di antaranya ada yang sampai pertengahan betis dan ada yang sampai mata kaki, lalu ia menghimpunnya dengan tangannya karena tidak suka auratnya terlihat." %HB
 469.0 Darinya juga, ia berkata: %R bersabda: «Dunia adalah penjara bagi orang mukmin dan surga bagi orang kafir.» %HM
@@ -50,11 +52,14 @@ b55.1 Adapun hadits-haditsnya terlalu banyak untuk dihitung, maka kami menyebutk
 478.0 %IM, ia berkata: %R bersabda: «Janganlah kalian (sibuk) mengumpulkan ladang dan harta, sehingga kalian condong kepada dunia.» %HT%cH
 479.0 Dari 'Abdullah bin 'Amr bin Al-'Ash %m, ia berkata: %R melewati kami ketika kami sedang memperbaiki gubuk kami. Beliau bertanya: «Apa ini?» Kami menjawab: "Gubuk ini telah rapuh, maka kami memperbaikinya." Beliau bersabda: «Aku tidak melihat urusan (ajal) kecuali lebih cepat dari itu.» %DT dengan sanad Al-Bukhari dan Muslim, dan At-Tirmidzi berkata: "Hadits hasan shahih."
 = الْبُخَارِيِّ وَمُسْلِمٍ
+! بِإِسْنَادِ الْبُخَارِيِّ
 480.0 Dari Ka'b bin 'Iyadh %h, ia berkata: Aku mendengar %R bersabda: «Sesungguhnya setiap umat memiliki ujian, dan ujian umatku ialah harta.» %HT%cHS
 481.0 Dari Abu 'Amr — ada yang mengatakan Abu 'Abdillah, dan ada yang mengatakan Abu Laila — 'Utsman bin 'Affan %h, bahwa %N bersabda: «Anak Adam tidak memiliki hak pada selain hal-hal ini: rumah yang ia tempati, pakaian yang menutup auratnya, serta roti kering dan air.» %HT, dan ia berkata: "Hadits shahih."
 = بْنِ
 481.1 At-Tirmidzi berkata: Aku mendengar Abu Dawud Sulaiman bin Salim Al-Balkhi berkata: Aku mendengar An-Nadhr bin Syumail berkata: Al-jilf ialah roti tanpa lauk. Yang lain berkata: roti yang kasar. Al-Harawi berkata: yang dimaksud di sini ialah wadah roti, seperti karung dan kantong pelana. Allah lebih mengetahui.
 = الْجِلْفُ الْخُبْزُ وِعَاءُ كَالْجُوَالِقِ وَالْخُرْجِ
+! سُلَيْمَانَ بْنَ
+! النَّضْرَ بْنَ
 482.0 Dari 'Abdullah bin Asy-Syikhkhir — dengan syin dan kha' dikasrah — %h, bahwa ia berkata: Aku mendatangi %N ketika beliau membaca: {1}. Beliau bersabda: «Anak Adam berkata: Hartaku, hartaku. Apakah engkau memiliki bagian dari hartamu, wahai anak Adam, selain apa yang engkau makan lalu habis, apa yang engkau pakai lalu usang, atau apa yang engkau sedekahkan lalu engkau kekalkan (pahalanya)?» %HM
 = الشِّيْنِ وَالْخَاءِ الْمُعْجَمَتَيْنِ النَّبِيَّ
 483.0 Dari 'Abdullah bin Mughaffal %h, ia berkata: Seorang laki-laki berkata kepada %N:
@@ -82,6 +87,7 @@ b56.0 %F{1}. %F{2|..beramal saleh}. %F{3}. %F{4}. Ayat-ayat dalam bab ini banyak
 490.1 Dalam satu riwayat: "Keluarga Muhammad ﷺ, sejak datang ke Madinah, tidak pernah kenyang dengan makanan dari gandum tiga malam berturut-turut hingga beliau wafat."
 491.0 Dari 'Urwah, dari 'Aisyah %a, bahwa ia berkata: "Demi Allah, wahai anak saudara perempuanku, sungguh kami melihat hilal, kemudian hilal berikutnya, tiga hilal dalam dua bulan, sedangkan di rumah-rumah %R tidak dinyalakan api." Aku bertanya: "Wahai bibi, apa yang menghidupi kalian?" Ia menjawab: "Dua yang hitam: kurma dan air. Hanya saja, %R memiliki tetangga dari kaum Anshar. Mereka memiliki hewan perahan dan biasa mengirimkan air susunya kepada %R, lalu beliau memberi kami minum." %MA
 = إِنْ نَنْظُرُ أُوْقِدَ رَسُوْلِ نَارٌ يُرْسِلُوْنَ
+! مِنْ أَلْبَانِهَا
 492.0 Dari Abu Sa'id Al-Maqburi, dari Abu Hurairah %h, bahwa ia melewati suatu kaum yang di hadapan mereka ada kambing panggang. Mereka mengajaknya makan, tetapi ia enggan makan dan berkata: "%R meninggalkan dunia dan tidak pernah kenyang dengan roti gandum kasar." %HB
 = مِنَ
 492.1 Mashliyyah, dengan mim difathah: yang dipanggang.
@@ -98,6 +104,7 @@ b56.0 %F{1}. %F{2|..beramal saleh}. %F{3}. %F{4}. Ayat-ayat dalam bab ini banyak
 + قَوْلُهُ النَّقِيُّ هُوَ بِفَتْحِ النُّوْنِ وَكَسْرِ الْقَافِ وَتَشْدِيْدِ الْيَاءِ وَهُوَ الْخُبْزُ الْحُوَّارٰى وَهُوَ الدَّرْمَكُ قَوْلُهُ ثَرَّيْنَاهُ هُوَ بِثَاءٍ مُثَلَّثَةٍ ثُمَّ رَاءٍ مُشَدَّدَةٍ ثُمَّ يَا مُثَنَّاةٍ مِنْ تَحْتُ ثُمَّ نُوْنٍ أَيْ بَلَلْنَاهُ وَعَجَنَّاهُ
 496.0 %AH, ia berkata: Suatu hari atau malam %R keluar, ternyata beliau bertemu Abu Bakar dan 'Umar %m. Beliau bertanya: «Apa yang membuat kalian berdua keluar dari rumah pada saat ini?» Keduanya menjawab: "Lapar, wahai Rasulullah." Beliau bersabda: «Aku pun, demi Dzat yang jiwaku berada di tangan-Nya, yang membuatku keluar ialah yang membuat kalian keluar. Bangkitlah.» Keduanya bangkit bersama beliau. Beliau mendatangi seorang laki-laki Anshar, ternyata ia tidak ada di rumahnya. Ketika istrinya melihat beliau, ia berkata: "Selamat datang." %R bertanya kepadanya: «Di mana si Fulan?» Ia menjawab: "Ia pergi mengambil air tawar untuk kami." Tiba-tiba orang Anshar itu datang, melihat %R dan kedua sahabatnya, kemudian berkata: "Segala puji bagi Allah. Hari ini tidak ada seorang pun yang tamunya lebih mulia dariku." Ia pergi lalu membawakan mereka setandan kurma yang berisi kurma muda, kurma kering, dan kurma basah, dan berkata: "Silakan makan." Ia mengambil pisau, maka %R bersabda kepadanya: «Jangan (menyembelih) yang sedang menyusui.» Ia menyembelih untuk mereka, lalu mereka makan dari kambing itu dan dari tandan kurma itu, dan minum. Setelah mereka kenyang dan segar, %R bersabda kepada Abu Bakar dan 'Umar %m: «Demi Dzat yang jiwaku berada di tangan-Nya, sungguh kalian akan ditanya tentang kenikmatan ini pada hari Kiamat. Rasa lapar membuat kalian keluar dari rumah, kemudian kalian tidak pulang hingga mendapatkan kenikmatan ini.» %HM
 = قُوْمَا
+! لَنَا الْمَاءَ
 496.1 Yasta'dzibu: mencari air tawar, yaitu yang baik. Al-'idzq, dengan 'ain dikasrah dan dzal sukun: tandan. Al-mudyah, dengan mim didhammah atau dikasrah: pisau. Al-halub: yang memiliki air susu.
 + قَوْلُهَا يَسْتَعْذِبُ أَيْ يَطْلُبُ الْمَاءَ الْعَذْبَ وَهُوَ الطَّيِّبُ وَ الْعِذْقُ بِكَسْرِ الْعَيْنِ وَإِسْكَانِ الذَّالِ الْمُعْجَمَةِ وَهُوَ الْكِبَاسَةُ وَهِيَ الْغُصْنُ وَ الْمُدْيَةُ بِضَمِّ الْمِيْمِ وَكَسْرِهَا هِيَ السِّكِّيْنُ وَ الْحَلُوْبُ ذَاتُ اللَّبَنِ
 496.2 Pertanyaan tentang kenikmatan ini adalah pertanyaan untuk menghitung nikmat, bukan pertanyaan untuk mencela dan mengazab. Allah lebih mengetahui.
@@ -108,8 +115,10 @@ b56.0 %F{1}. %F{2|..beramal saleh}. %F{3}. %F{4}. Ayat-ayat dalam bab ini banyak
 497.1 Adzanat, dengan alif panjang: memberitahukan. Bi shurm, dengan shad didhammah: dengan terputus dan fananya. Wallat hadzdza'a, dengan ha' difathah, kemudian dzal bertasydid, kemudian alif panjang: dengan cepat. Ash-shubabah, dengan shad didhammah: sisa yang sedikit. Yatashabbuha, dengan ba' bertasydid sebelum ha': mengumpulkannya. Al-kazhizh: yang banyak dan penuh. Qarihat, dengan qaf difathah dan ra' dikasrah: menjadi luka.
 + قَوْلُهُ آذَنَتْ هُوَ بِمَدِّ الْأَلِفِ أَيْ أَعْلَمَتْ وَقَوْلُهُ بِصُرْمٍ هُوَ بِضَمِّ الصَّادِ أَيْ بِانْقِطَاعِهَا وَفَنَائِهَا وَقَوْلُهُ وَوَلَّتْ حَذَّاءَ هُوَ بِحَاءٍ مُهْمَلَةٍ مَفْتُوْحَةٍ ثُمَّ ذَالٍ مُعْجَمَةٍ مُشَدَّدَةٍ ثُمَّ أَلِفٍ مَمْدُوْدَةٍ أَيْ سَرِيْعَةً وَ الصُّبَابَةُ بِضَمِّ الصَّادِ الْمُهْمَلَةِ وَهِيَ الْبَقِيَّةُ الْيَسِيْرَةُ وَقَوْلُهُ يَتَصَابُّهَا هُوَ بِتَشْدِيْدِ الْبَاءِ قَبْلَ الْهَاءِ أَيْ يَجْمَعُهَا وَ الْكَظِيْظُ الْكَثِيْرُ الْمُمْتَلِىءُ وَقَوْلُهُ قَرِحَتْ هُوَ بِفَتْحِ الْقَافِ وَكَسْرِ الرَّاءِ أَيْ صَارَتْ فِيْهَا قُرُوْحٌ
 498.0 Dari Abu Musa Al-Asy'ari %h, ia berkata: 'Aisyah %a mengeluarkan untuk kami sehelai kain dan sarung yang kasar, lalu berkata: "%R wafat dalam dua kain ini." %MA
+! لَنَا عَائِشَةُ
 499.0 Dari Sa'd bin Abi Waqqash %h, ia berkata: "Sungguh, aku orang Arab pertama yang melepaskan anak panah di jalan Allah. Kami pernah berperang bersama %R tanpa memiliki makanan kecuali daun hublah dan daun samur ini, sampai-sampai salah seorang dari kami membuang hajat seperti kambing, (kering) tidak bercampur." %MA
 = إِنْ
+! إِنِّيْ لَأَوَّلُ
 499.1 Al-hublah, dengan ha' didhammah dan ba' sukun, dan as-samur: dua jenis pohon padang pasir yang dikenal.
 = الْحُبْلَةُ وَالسَّمُرُ مَعْرُوْفَانِ
 500.0 %AH, ia berkata: %R bersabda: «Ya Allah, jadikanlah rezeki keluarga Muhammad secukupnya.» %MA
@@ -126,13 +135,16 @@ b56.0 %F{1}. %F{2|..beramal saleh}. %F{3}. %F{4}. Ayat-ayat dalam bab ini banyak
 505.0 %AH, ia berkata: "Sungguh, aku telah melihat tujuh puluh orang ahli shuffah. Tidak seorang pun dari mereka memakai selendang; yang ada hanya sarung atau kain yang mereka ikatkan di leher mereka. Di antaranya ada yang sampai pertengahan betis dan ada yang sampai mata kaki, lalu ia menghimpunnya dengan tangannya karena tidak suka auratnya terlihat." %HB
 506.0 %AI, ia berkata: "Kasur %R terbuat dari kulit yang diisi sabut." %HB
 = رَسُوْلِ
+! مِنْ أَدَمٍ
 507.0 %IU, ia berkata: Kami duduk bersama %R, tiba-tiba datang seorang laki-laki dari kaum Anshar. Ia mengucapkan salam kepada beliau, kemudian berbalik pergi. %R bertanya: «Wahai saudara Anshar, bagaimana keadaan saudaraku Sa'd bin 'Ubadah?» Ia menjawab: "Baik." %R bertanya: «Siapa di antara kalian yang mau menjenguknya?» Beliau berdiri dan kami berdiri bersama beliau, belasan orang. Kami tidak memakai sandal, khuf, kopiah, dan tidak pula baju. Kami berjalan di tanah yang asin itu hingga sampai kepadanya. Kaumnya mundur dari sekelilingnya hingga %R dan para sahabat yang bersama beliau mendekat. %HM
 508.0 Dari 'Imran bin Al-Hushain %m, dari %N, bahwa beliau bersabda: «Sebaik-baik kalian ialah generasiku, kemudian orang-orang sesudah mereka, kemudian orang-orang sesudah mereka.» 'Imran berkata: Aku tidak tahu apakah %N mengucapkannya dua atau tiga kali. «Kemudian sesudah mereka ada kaum yang bersaksi padahal tidak diminta bersaksi, berkhianat dan tidak dapat dipercaya, bernazar tetapi tidak memenuhinya, dan tampak kegemukan pada mereka.» %MA
 = بْنِ
 509.0 Dari Abu Umamah %h, ia berkata: %R bersabda: «Wahai anak Adam, sesungguhnya bila engkau memberikan kelebihan hartamu, itu lebih baik bagimu; dan bila engkau menahannya, itu lebih buruk bagimu. Engkau tidak dicela karena menyimpan sekadar kecukupan. Mulailah dari orang yang engkau tanggung.» %HT%cHS
 510.0 Dari 'Ubaidullah bin Mihshan Al-Anshari Al-Khathmi %h, ia berkata: %R bersabda: «Siapa di antara kalian yang pada pagi hari aman pada dirinya, sehat badannya, dan memiliki makanan untuk hari itu, seakan-akan dunia seluruhnya telah dikumpulkan untuknya.» %HT%cH
 = عُبَيْدِ بِحَذَافِيْرِهَا
+! الْأَنْصَارِيِّ الْخَطْمِيِّ
 510.1 Sirbihi, dengan sin dikasrah: dirinya; ada pula yang mengatakan kaumnya.
+! أَيْ نَفْسِهِ
 511.0 Dari 'Abdullah bin 'Amr bin Al-'Ash %m, bahwa %R bersabda: «Sungguh beruntung orang yang masuk Islam, rezekinya mencukupi, dan Allah menjadikannya merasa cukup dengan apa yang Dia berikan kepadanya.» %HM
 512.0 Dari Abu Muhammad Fadhalah bin 'Ubaid Al-Anshari %h, bahwa ia mendengar %R bersabda: «Beruntunglah orang yang diberi petunjuk kepada Islam, penghidupannya mencukupi, dan ia merasa cukup.» %HT%cHS
 = بْنِ رَسُوْلَ

@@ -1,0 +1,150 @@
+@135 Mengucapkan salam ketika masuk rumah
++ بَابُ اسْتِحْبَابِ السَّلَامِ إِذَا دَخَلَ بَيْتَهُ
+b135.0 %F{1|Apabila kamu memasuki..dari sisi Allah}.
+861.0 %AS, ia berkata: %R bersabda kepadaku: «Wahai anakku, bila engkau masuk menemui keluargamu, ucapkanlah salam, niscaya itu menjadi keberkahan bagimu dan bagi keluargamu.» %HT%cHS
+@136 Mengucapkan salam kepada anak-anak
++ بَابُ السَّلَامِ عَلَى الصِّبْيَانِ
+862.0 %AS, bahwa ia melewati anak-anak, lalu mengucapkan salam kepada mereka dan berkata: "%R biasa melakukannya." %MA
+@137 Salam kepada istri, mahram, dan wanita lain bila aman dari fitnah
++ بَابُ سَلَامِ الرَّجُلِ عَلٰى زَوْجَتِهِ وَالْمَرْأَةِ مِنْ مَحَارِمِهِ وَعَلٰى أَجْنَبِيَّةٍ وَأَجْنَبِيَّاتٍ لَا يَخَافُ الْفِتْنَةَ بِهِنَّ وَسَلَامِهِنَّ بِهٰذَا الشَّرْطِ
+863.0 Dari Sahl bin Sa'd %h, ia berkata: "Di tengah kami ada seorang wanita — dalam satu riwayat: kami memiliki seorang nenek —. Ia mengambil akar sayur silq lalu memasukkannya ke dalam periuk dan menggiling beberapa butir gandum. Bila kami selesai shalat Jumat dan pulang, kami mengucapkan salam kepadanya, lalu ia menyuguhkannya kepada kami." %HB
+= الْقِدْرِ
+863.1 Tukarkiru: menggiling.
++ قَوْلُهُ تُكَرْكِرُ أَيْ تَطْحَنُ
+864.0 Dari Ummu Hani' Fakhitah binti Abi Thalib %a, ia berkata: "Aku mendatangi %N pada hari Fathu Makkah ketika beliau mandi, sedangkan Fathimah menutupi beliau dengan kain. Aku mengucapkan salam …" — dan ia menyebutkan hadits itu. %HM
+= النَّبِيَّ وَذَكَرَتِ الْحَدِيْثَ
+865.0 Dari Asma' binti Yazid %a, ia berkata: "%N melewati kami ketika kami bersama beberapa wanita, lalu beliau mengucapkan salam kepada kami." %DT%cTH Ini lafaz Abu Dawud.
+= النَّبِيُّ
+865.1 Lafaz At-Tirmidzi: bahwa suatu hari %R melewati masjid, sedangkan sekelompok wanita sedang duduk. Beliau memberi isyarat salam dengan tangannya.
+@138 Salam kepada orang kafir dan cara menjawabnya
++ بَابُ تَحْرِيْمِ ابْتِدَائِنَا الْكَافِرَ بِالسَّلَامِ وَكَيْفِيَّةِ الرَّدِّ عَلَيْهِمْ وَاسْتِحْبَابِ السَّلَامِ عَلٰى أَهْلِ مَجْلِسٍ فِيْهِمْ مُسْلِمُوْنَ وَكُفَّارٌ
+866.0 %AH, bahwa %R bersabda: «Janganlah kalian memulai salam kepada orang Yahudi dan Nasrani. Bila kalian bertemu salah seorang dari mereka di jalan, desaklah ia ke bagian yang paling sempit.» %HM (Catatan tim: menurut An-Nawawi dalam Syarh Muslim, maksudnya tidak mengosongkan tengah jalan untuknya ketika jalan ramai, tanpa mencelakakannya.)
+= تَبْدَأُوْا
+867.0 %AS, ia berkata: %R bersabda: «Bila Ahli Kitab mengucapkan salam kepada kalian, ucapkanlah: Wa 'alaikum.» %MA
+868.0 Dari Usamah %h, bahwa %N melewati suatu majelis yang di dalamnya bercampur kaum muslimin, kaum musyrikin — penyembah berhala —, dan orang Yahudi. %N mengucapkan salam kepada mereka. %MA
+= مَرَّ النَّبِيُّ
+@139 Mengucapkan salam ketika meninggalkan majelis
++ بَابُ اسْتِحْبَابِ السَّلَامِ إِذَا قَامَ مِنَ الْمَجْلِسِ وَفَارَقَ جُلَسَاءَهُ أَوْ جَلِيْسَهُ
+869.0 %AH, ia berkata: %R bersabda: «Bila salah seorang dari kalian sampai di suatu majelis, hendaklah ia mengucapkan salam; dan bila ia hendak berdiri, hendaklah ia mengucapkan salam. Yang pertama tidaklah lebih berhak daripada yang terakhir.» %DT%cTH
+@140 Meminta izin masuk dan adabnya
++ بَابُ الِاسْتِئْذَانِ وَآدَابِهِ
+b140.0 %F{1|..kepada penghuninya}. %F{2|..(juga) meminta izin}.
+870.0 Dari Abu Musa Al-Asy'ari %h, ia berkata: %R bersabda: «Meminta izin itu tiga kali. Bila engkau diizinkan, (masuklah); dan bila tidak, pulanglah.» %MA
+871.0 Dari Sahl bin Sa'd %h, ia berkata: %R bersabda: «Meminta izin itu ditetapkan hanyalah karena pandangan.» %MA
+872.0 Dari Rib'i bin Hirasy, ia berkata: Seorang laki-laki dari Bani 'Amir menyampaikan kepada kami bahwa ia meminta izin kepada %N ketika beliau berada di sebuah rumah. Ia bertanya: "Bolehkah aku masuk?" %R bersabda kepada pelayannya: «Keluarlah kepada orang ini dan ajarilah ia cara meminta izin. Katakanlah kepadanya: Ucapkanlah: Assalamu 'alaikum, bolehkah aku masuk?» Orang itu mendengarnya, lalu mengucapkan: "Assalamu 'alaikum, bolehkah aku masuk?" %N mengizinkannya, dan ia pun masuk. %HD %SS.
+= أَأَلِجُ النَّبِيُّ
+873.0 Dari Kaladah bin Al-Hanbal %h, ia berkata: Aku mendatangi %N lalu masuk menemuinya tanpa mengucapkan salam. %N bersabda: «Kembalilah dan ucapkanlah: Assalamu 'alaikum, bolehkah aku masuk?» %DT%cTH
+= بْنِ النَّبِيَّ
+@141 Orang yang meminta izin menyebutkan namanya
++ بَابُ بَيَانِ أَنَّ السُّنَّةَ إِذَا قِيْلَ لِلْمُسْتَأْذِنِ مَنْ أَنْتَ أَنْ يَقُوْلَ فُلَانٌ فَيُسَمِّىَ نَفْسَهُ بِمَا يُعْرَفُ بِهِ مِنِ اسْمٍ أَوْ كُنْيَةٍ وَكَرَاهَةِ قَوْلِهِ أَنَا وَنَحْوِهَا
+874.0 %AS, dalam haditsnya yang masyhur tentang Isra', ia berkata: %R bersabda: «Kemudian Jibril membawaku naik ke langit dunia, lalu ia meminta dibukakan. Ditanyakan: Siapa ini? Ia menjawab: Jibril. Ditanyakan: Siapa yang bersamamu? Ia menjawab: Muhammad. Kemudian ia naik ke langit kedua, lalu meminta dibukakan. Ditanyakan: Siapa ini? Ia menjawab: Jibril. Ditanyakan: Siapa yang bersamamu? Ia menjawab: Muhammad. Demikian pula langit ketiga, keempat, dan seluruhnya; di pintu setiap langit ditanyakan: Siapa ini? Ia menjawab: Jibril.» %MA
+= صَعِدَ السَّمَاءِ وَالثَّالِثَةِ وَالرَّابِعَةِ وَسَائِرِهِنَّ كُلِّ
+! إِلَى السَّمَاءِ الثَّانِيَةِ
+! الْإِسْرَاءِ
+875.0 Dari Abu Dzarr %h, ia berkata: Suatu malam aku keluar, ternyata %R sedang berjalan sendirian. Aku berjalan di bawah bayangan bulan, lalu beliau menoleh dan melihatku. Beliau bertanya: «Siapa ini?» Aku menjawab: "Abu Dzarr." %MA
+876.0 Dari Ummu Hani' %a, ia berkata: Aku mendatangi %N ketika beliau mandi, sedangkan Fathimah menutupi beliau. Beliau bertanya: «Siapa ini?» Aku menjawab: "Aku Ummu Hani'." %MA
+= النَّبِيَّ
+877.0 %JB, ia berkata: Aku mendatangi %N lalu mengetuk pintu. Beliau bertanya: «Siapa ini?» Aku menjawab: "Aku." Beliau bersabda: «Aku, aku!» Seakan-akan beliau tidak menyukainya. %MA
+= النَّبِيَّ
+@142 Mendoakan orang yang bersin, serta adab bersin dan menguap
++ بَابُ اسْتِحْبَابِ تَشْمِيْتِ الْعَاطِسِ إِذَا حَمِدَ اللهَ تَعَالٰى وَكَرَاهَةِ تَشْمِيْتِهِ إِذَا لَمْ يَحْمَدِ اللهَ تَعَالٰى وَبَيَانِ آدَابِ التَّشْمِيْتِ وَالْعُطَاسِ وَالتَّثَاؤُبِ
+878.0 %AH, bahwa %N bersabda: «Sesungguhnya Allah mencintai bersin dan membenci menguap. Bila salah seorang dari kalian bersin dan memuji Allah Ta'ala, wajib atas setiap muslim yang mendengarnya mengucapkan kepadanya: Yarhamukallah (Semoga Allah merahmatimu). Adapun menguap, sesungguhnya ia dari setan. Bila salah seorang dari kalian menguap, hendaklah ia menahannya semampunya, karena bila salah seorang dari kalian menguap, setan menertawakannya.» %HB
+879.0 Darinya juga, dari %N, beliau bersabda: «Bila salah seorang dari kalian bersin, hendaklah ia mengucapkan: Alhamdulillah. Dan hendaklah saudaranya atau temannya mengucapkan kepadanya: Yarhamukallah. Bila temannya mengucapkan kepadanya: Yarhamukallah, hendaklah ia mengucapkan: Yahdikumullahu wa yushlihu balakum (Semoga Allah memberi kalian petunjuk dan memperbaiki keadaan kalian).» %HB
+880.0 Dari Abu Musa %h, ia berkata: Aku mendengar %R bersabda: «Bila salah seorang dari kalian bersin lalu memuji Allah, doakanlah ia. Bila ia tidak memuji Allah, janganlah mendoakannya.» %HM
+881.0 %AS, ia berkata: Dua orang bersin di sisi %N. Beliau mendoakan salah satunya dan tidak mendoakan yang lain. Orang yang tidak didoakan bertanya: "Si Fulan bersin lalu engkau mendoakannya, sedangkan aku bersin dan engkau tidak mendoakanku?" Beliau bersabda: «Orang ini memuji Allah, sedangkan engkau tidak memuji Allah.» %MA
+882.0 %AH, ia berkata: "%R, bila bersin, meletakkan tangannya atau kainnya di mulutnya, dan merendahkan — atau memelankan — suaranya." Perawi ragu. %DT%cTHS
+883.0 Dari Abu Musa %h, ia berkata: Orang-orang Yahudi sengaja bersin di sisi %R karena berharap beliau mengucapkan kepada mereka: "Yarhamukumullah." Tetapi beliau mengucapkan: «Yahdikumullahu wa yushlihu balakum.» %DT%cTHS
+884.0 %AK, ia berkata: %R bersabda: «Bila salah seorang dari kalian menguap, hendaklah ia menahan dengan tangannya pada mulutnya, karena setan masuk.» %HM
+@143 Berjabat tangan dan berwajah ceria ketika bertemu
++ بَابُ اسْتِحْبَابِ الْمُصَافَحَةِ عِنْدَ اللِّقَاءِ وَبَشَاشَةِ الْوَجْهِ وَتَقْبِيْلِ يَدِ الرَّجُلِ الصَّالِحِ وَتَقْبِيْلِ وَلَدِهِ شَفَقَةً وَمُعَانَقَةِ الْقَادِمِ مِنْ سَفَرٍ وَكَرَاهِيَةِ الِانْحِنَاءِ
+885.0 Dari Abul Khaththab Qatadah, ia berkata: Aku bertanya kepada Anas: "Apakah berjabat tangan ada pada para sahabat %R?" Ia menjawab: "Ya." %HB
+886.0 %AS, ia berkata: Ketika penduduk Yaman datang, %R bersabda: «Telah datang kepada kalian penduduk Yaman.» Merekalah orang yang pertama kali datang dengan berjabat tangan. %HD %SS.
+887.0 Dari Al-Bara' %h, ia berkata: %R bersabda: «Tidaklah dua orang muslim bertemu lalu berjabat tangan, kecuali keduanya diampuni sebelum berpisah.» %HD.
+888.0 %AS, ia berkata: Seorang laki-laki bertanya: "Wahai Rasulullah, seseorang dari kami bertemu saudaranya atau temannya, apakah ia membungkuk kepadanya?" Beliau menjawab: «Tidak.» Ia bertanya: "Apakah ia memeluknya dan menciumnya?" Beliau menjawab: «Tidak.» Ia bertanya: "Apakah ia memegang tangannya dan menjabatnya?" Beliau menjawab: «Ya.» %HT%cH
+889.0 Dari Shafwan bin 'Assal %h, ia berkata: Seorang Yahudi berkata kepada temannya: "Mari kita pergi kepada nabi ini." Keduanya mendatangi %R dan bertanya kepadanya tentang sembilan tanda yang jelas … — ia menyebutkan hadits itu sampai ucapannya: Keduanya mencium tangan dan kaki beliau dan berkata: "Kami bersaksi bahwa engkau seorang nabi." Diriwayatkan oleh At-Tirmidzi dan lainnya dengan sanad-sanad yang shahih.
+= بْنِ رَسُوْلَ
+890.0 Dari Ibnu 'Umar %m ada suatu kisah, di dalamnya ia berkata: "Kami mendekat kepada %N lalu mencium tangannya." %HD.
+891.0 %AI, ia berkata: Zaid bin Haritsah datang ke Madinah ketika %R berada di rumahku. Ia mendatangi beliau lalu mengetuk pintu. %N bangkit menyambutnya sambil menyeret kainnya, lalu memeluk dan menciumnya. %HT%cH
+= النَّبِيُّ
+892.0 Dari Abu Dzarr %h, ia berkata: %R bersabda kepadaku: «Janganlah engkau meremehkan kebaikan sekecil apa pun, walaupun hanya bertemu saudaramu dengan wajah yang berseri.» %HM
+893.0 %AH, ia berkata: %N mencium Al-Hasan bin 'Ali %m, lalu Al-Aqra' bin Habis berkata: "Sungguh, aku memiliki sepuluh anak dan tidak pernah mencium seorang pun dari mereka." %R bersabda: «Siapa yang tidak menyayangi, ia tidak disayangi.» %MA
+= بْنَ الْأَقْرَعُ بْنُ
+! قَبَّلَ النَّبِيُّ
+@144 Menjenguk orang sakit dan mengiringi jenazah
++ بَابُ عِيَادَةِ الْمَرِيْضِ
+894.0 Dari Al-Bara' bin 'Azib %m, ia berkata: "%R memerintahkan kami menjenguk orang sakit, mengiringi jenazah, mendoakan orang yang bersin, memenuhi sumpah orang yang bersumpah, menolong yang dizalimi, memenuhi undangan, dan menyebarkan salam." %MA
+895.0 %AH, bahwa %R bersabda: «Hak muslim atas muslim ada lima: menjawab salam, menjenguk orang sakit, mengiringi jenazah, memenuhi undangan, dan mendoakan orang yang bersin.» %MA
+896.0 Darinya juga, ia berkata: %R bersabda: «Sesungguhnya Allah 'Azza wa Jalla berfirman pada hari Kiamat: Wahai anak Adam, Aku sakit tetapi engkau tidak menjenguk-Ku. Ia berkata: Wahai Tuhanku, bagaimana aku menjenguk-Mu, sedangkan Engkau Tuhan seluruh alam? Dia berfirman: Tidakkah engkau tahu bahwa hamba-Ku si Fulan sakit tetapi engkau tidak menjenguknya? Tidakkah engkau tahu bahwa seandainya engkau menjenguknya, niscaya engkau mendapati-Ku di sisinya? Wahai anak Adam, Aku meminta makan kepadamu tetapi engkau tidak memberi-Ku makan. Ia berkata: Wahai Tuhanku, bagaimana aku memberi-Mu makan, sedangkan Engkau Tuhan seluruh alam? Dia berfirman: Tidakkah engkau tahu bahwa hamba-Ku si Fulan meminta makan kepadamu tetapi engkau tidak memberinya makan? Tidakkah engkau tahu bahwa seandainya engkau memberinya makan, niscaya engkau mendapati (pahala)nya di sisi-Ku? Wahai anak Adam, Aku meminta minum kepadamu tetapi engkau tidak memberi-Ku minum. Ia berkata: Wahai Tuhanku, bagaimana aku memberi-Mu minum, sedangkan Engkau Tuhan seluruh alam? Dia berfirman: Hamba-Ku si Fulan meminta minum kepadamu tetapi engkau tidak memberinya minum. Tidakkah engkau tahu bahwa seandainya engkau memberinya minum, niscaya engkau mendapati (pahala)nya di sisi-Ku?» %HM
+897.0 Dari Abu Musa %h, ia berkata: %R bersabda: «Jenguklah orang sakit, berilah makan orang yang lapar, dan bebaskanlah tawanan.» %HB
+= عُوْدُوا الْمَرِيْضَ
+897.1 Al-'ani: tawanan.
++ الْعَانِي الْأَسِيْرُ
+898.0 Dari Tsauban %h, dari %N, beliau bersabda: «Sesungguhnya seorang muslim, bila menjenguk saudaranya yang muslim, ia senantiasa berada di khurfah surga hingga ia pulang.» Ditanyakan: "Wahai Rasulullah, apakah khurfah surga itu?" Beliau menjawab: «Buah-buahan yang dipetiknya.» %HM
+899.0 Dari 'Ali %h, ia berkata: Aku mendengar %R bersabda: «Tidaklah seorang muslim menjenguk seorang muslim pada pagi hari, kecuali tujuh puluh ribu malaikat mendoakannya hingga petang. Dan bila ia menjenguknya pada petang hari, tujuh puluh ribu malaikat mendoakannya hingga pagi, dan baginya buah-buahan yang dipetik di surga.» %HT%cH
+899.1 Al-kharif: buah yang dipetik.
++ الْخَرِيْفُ الثَّمَرُ الْمَخْرُوْفُ أَيِ الْمُجْتَنٰى
+900.0 %AS, ia berkata: Dahulu ada seorang anak Yahudi yang melayani %N. Ia sakit, lalu %N datang menjenguknya dan duduk di dekat kepalanya. Beliau bersabda kepadanya: «Masuklah Islam.» Anak itu memandang ayahnya yang berada di sisinya, lalu ayahnya berkata: "Taatilah Abul Qasim." Maka ia masuk Islam. %N keluar sambil bersabda: «Segala puji bagi Allah yang menyelamatkannya dari neraka.» %HB
+= النَّبِيَّ النَّبِيُّ وَهُوَ النَّبِيُّ
+@145 Doa untuk orang sakit
++ بَابُ مَا يُدْعٰى بِهِ لِلْمَرِيْضِ
+901.0 %AI, bahwa bila seseorang mengeluhkan sesuatu dari badannya, atau ada bisul atau luka padanya, %N berbuat begini dengan jarinya — Sufyan bin 'Uyainah, perawinya, meletakkan jari telunjuknya di tanah kemudian mengangkatnya — dan mengucapkan: «Bismillah, turbatu ardhina, bi riqati ba'dhina, yusyfa bihi saqimuna, bi idzni rabbina (Dengan nama Allah, tanah bumi kami dengan ludah sebagian kami, dengannya disembuhkan orang yang sakit di antara kami dengan izin Tuhan kami).» %MA
+902.0 Darinya juga, bahwa %N biasa menjenguk sebagian keluarganya, mengusapnya dengan tangan kanannya, dan mengucapkan: «Allahumma rabban nas, adzhibil ba's, isyfi antasy syafi, la syifa'a illa syifa'uk, syifa'an la yughadiru saqama (Ya Allah, Tuhan manusia, hilangkanlah penyakit ini, sembuhkanlah, Engkaulah Yang Maha Menyembuhkan, tidak ada kesembuhan kecuali kesembuhan dari-Mu, kesembuhan yang tidak meninggalkan penyakit).» %MA
+903.0 %AS, bahwa ia berkata kepada Tsabit rahimahullah: "Maukah aku meruqyahmu dengan ruqyah %R?" Ia menjawab: "Tentu." Ia mengucapkan: «Ya Allah, Tuhan manusia, penghilang penyakit, sembuhkanlah, Engkaulah Yang Maha Menyembuhkan, tidak ada yang menyembuhkan kecuali Engkau, kesembuhan yang tidak meninggalkan penyakit.» %HB
+= اللهُ رَسُوْلِ
+904.0 Dari Sa'd bin Abi Waqqash %h, ia berkata: %R menjengukku dan berdoa: «Ya Allah, sembuhkanlah Sa'd. Ya Allah, sembuhkanlah Sa'd. Ya Allah, sembuhkanlah Sa'd.» %HM
+905.0 Dari Abu 'Abdillah 'Utsman bin Abil 'Ash %h, bahwa ia mengadukan kepada %R rasa sakit yang ia dapati di badannya. %R bersabda kepadanya: «Letakkanlah tanganmu pada bagian badanmu yang sakit dan ucapkanlah: Bismillah — tiga kali —, dan ucapkanlah tujuh kali: A'udzu bi 'izzatillahi wa qudratihi min syarri ma ajidu wa uhadzir (Aku berlindung kepada kemuliaan dan kekuasaan Allah dari keburukan apa yang aku dapati dan aku khawatirkan).» %HM
+= عُثْمَانَ
+! عُثْمَانَ بْنِ
+906.0 %IA, dari %N, beliau bersabda: «Siapa yang menjenguk orang sakit yang belum tiba ajalnya, lalu mengucapkan di sisinya tujuh kali: As'alullahal 'azhim, rabbal 'arsyil 'azhim, an yasyfiyak (Aku memohon kepada Allah Yang Mahaagung, Tuhan 'Arasy yang agung, agar menyembuhkanmu), kecuali Allah menyembuhkannya dari penyakit itu.» %DT%cTH Al-Hakim berkata: "Hadits shahih menurut syarat Al-Bukhari."
+907.0 Darinya juga, bahwa %N menemui seorang Arab badui untuk menjenguknya. Bila beliau menemui orang yang dijenguknya, beliau mengucapkan: «La ba'sa, thahurun in sya'allah (Tidak mengapa, semoga menjadi penyuci (dosa), insya Allah).» %HB
+908.0 %AK, bahwa Jibril mendatangi %N dan bertanya: "Wahai Muhammad, apakah engkau sakit?" Beliau menjawab: «Ya.» Jibril mengucapkan: "Bismillahi arqik, min kulli syai'in yu'dzik, min syarri kulli nafsin au 'aini hasid, Allahu yasyfik, bismillahi arqik (Dengan nama Allah aku meruqyahmu, dari segala sesuatu yang menyakitimu, dari keburukan setiap jiwa atau mata orang yang dengki. Allah menyembuhkanmu. Dengan nama Allah aku meruqyahmu)." %HM
+909.0 Dari Abu Sa'id Al-Khudri dan Abu Hurairah %m, bahwa keduanya bersaksi atas %R, bahwa beliau bersabda: «Siapa yang mengucapkan: La ilaha illallahu wallahu akbar, Tuhannya membenarkannya dan berfirman: Tidak ada tuhan selain Aku, dan Aku Mahabesar. Bila ia mengucapkan: La ilaha illallahu wahdahu la syarika lah, Dia berfirman: Tidak ada tuhan selain Aku semata, tidak ada sekutu bagi-Ku. Bila ia mengucapkan: La ilaha illallahu lahul mulku wa lahul hamd, Dia berfirman: Tidak ada tuhan selain Aku, bagi-Ku kerajaan dan bagi-Ku pujian. Dan bila ia mengucapkan: La ilaha illallahu wa la haula wa la quwwata illa billah, Dia berfirman: Tidak ada tuhan selain Aku, dan tidak ada daya dan kekuatan kecuali dengan-Ku.» Beliau bersabda: «Siapa yang mengucapkannya ketika sakit kemudian meninggal, ia tidak dimakan api neraka.» %HT,
+909.1 dan ia berkata: "Hadits hasan."
+@146 Bertanya kepada keluarga tentang keadaan orang sakit
++ بَابُ اسْتِحْبَابِ سُؤَالِ أَهْلِ الْمَرِيْضِ عَنْ حَالِهِ
+910.0 Dari Ibnu 'Abbas %m, bahwa 'Ali bin Abi Thalib %h keluar dari sisi %R ketika beliau sakit yang mengantarkan pada wafatnya. Orang-orang bertanya: "Wahai Abul Hasan, bagaimana keadaan %R pagi ini?" Ia menjawab: "Alhamdulillah, pagi ini beliau membaik." %HB
+= عَلِيَّ بْنَ
+! مِنْ عِنْدِ
+@147 Doa orang yang merasa dekat ajalnya
++ بَابُ مَا يَقُوْلُهُ مَنْ أَيِسَ مِنْ حَيَاتِهِ
+911.0 Dari 'Aisyah %a, ia berkata: Aku mendengar %N, ketika beliau bersandar kepadaku, berdoa: «Ya Allah, ampunilah aku, rahmatilah aku, dan pertemukanlah aku dengan Ar-Rafiq Al-A'la (teman yang tertinggi).» %MA
+= وَهُوَ
+912.0 Darinya juga, ia berkata: Aku melihat %R ketika menghadapi kematian. Di sisi beliau ada mangkuk berisi air. Beliau memasukkan tangannya ke dalam mangkuk, kemudian mengusap wajahnya dengan air, lalu berdoa: «Ya Allah, tolonglah aku menghadapi beratnya kematian,» atau «sakaratul maut.» %HT.
+= رَسُوْلَ
+@148 Berwasiat agar berbuat baik kepada orang sakit
++ بَابُ اسْتِحْبَابِ وَصِيَّةِ أَهْلِ الْمَرِيْضِ وَمَنْ يَخْدُمُهُ بِالْإِحْسَانِ إِلَيْهِ وَاحْتِمَالِهِ وَالصَّبْرِ عَلٰى مَا يَشُقُّ مِنْ أَمْرِهِ وَكَذَا الْوَصِيَّةُ بِمَنْ قَرُبَ سَبَبُ مَوْتِهِ بِحَدٍّ أَوْ قِصَاصٍ وَنَحْوِهِمَا
+913.0 Dari 'Imran bin Al-Hushain %m, bahwa seorang wanita dari Juhainah mendatangi %N dalam keadaan hamil karena zina. Ia berkata: "Wahai Rasulullah, aku telah melakukan pelanggaran yang ada hadnya, maka tegakkanlah atasku." %R memanggil walinya dan bersabda: «Berbuat baiklah kepadanya. Bila ia telah melahirkan, bawalah ia kepadaku.» Walinya melakukannya. %N memerintahkan agar pakaiannya diikat rapat, kemudian memerintahkan agar ia dirajam, kemudian beliau menshalatinya. %HM (Catatan tim: had hanya ditegakkan oleh penguasa lewat pengadilan, bukan oleh perorangan.)
+= النَّبِيَّ النَّبِيُّ
+@149 Boleh mengatakan "aku sakit" tanpa berkeluh kesah
++ بَابُ جَوَازِ قَوْلِ الْمَرِيْضِ أَنَا وَجِعٌ أَوْ شَدِيْدُ الْوَجَعِ أَوْ مَوْعُوْكٌ أَوْ وَارَأْسَاهْ وَنَحْوِ ذٰلِكَ وَبَيَانِ أَنَّهُ لَا كَرَاهَةَ فِيْ ذٰلِكَ إِذَا لَمْ يَكُنْ عَلٰى سَبِيْلِ التَّسَخُّطِ وَإِظْهَارِ الْجَزَعِ
+914.0 Dari Ibnu Mas'ud %h, ia berkata: Aku menemui %N ketika beliau demam. Aku menyentuhnya dan berkata: "Sungguh, engkau demam yang sangat tinggi." Beliau bersabda: «Benar, sesungguhnya aku demam seperti demamnya dua orang di antara kalian.» %MA
+915.0 Dari Sa'd bin Abi Waqqash %h, ia berkata: %R datang menjengukku karena sakit keras yang menimpaku. Aku berkata: "Sakitku telah sampai seperti yang engkau lihat, sedangkan aku memiliki harta, dan tidak ada yang mewarisiku kecuali putriku …" — dan ia menyebutkan hadits itu. %MA
+916.0 Dari Al-Qasim bin Muhammad, ia berkata: 'Aisyah %a berkata: "Aduh, kepalaku!" %N bersabda: «Bahkan akulah, aduh, kepalaku!» — dan ia menyebutkan hadits itu. %HB
+= عَائِشَةُ
+@150 Menuntun orang yang akan wafat mengucapkan la ilaha illallah
++ بَابُ تَلْقِيْنِ الْمُحْتَضَرِ لَا إِلٰهَ إِلَّا اللهُ
+917.0 Dari Mu'adz %h, ia berkata: %R bersabda: «Siapa yang ucapan terakhirnya la ilaha illallah, ia masuk surga.» Diriwayatkan oleh Abu Dawud dan Al-Hakim, dan ia berkata: "Sanadnya shahih."
+918.0 %AK, ia berkata: %R bersabda: «Tuntunlah orang yang akan mati di antara kalian (mengucapkan) la ilaha illallah.» %HM
+@151 Doa setelah memejamkan mata mayit
++ بَابُ مَا يَقُوْلُهُ بَعْدَ تَغْمِيْضِ الْمَيِّتِ
+919.0 Dari Ummu Salamah %a, ia berkata: %R menemui Abu Salamah ketika matanya telah terbelalak. Beliau memejamkannya, kemudian bersabda: «Sesungguhnya ruh, bila dicabut, diikuti oleh pandangan.» Beberapa orang dari keluarganya menjerit, maka beliau bersabda: «Janganlah kalian berdoa atas diri kalian kecuali dengan kebaikan, karena sesungguhnya para malaikat mengaminkan apa yang kalian ucapkan.» Kemudian beliau berdoa: «Ya Allah, ampunilah Abu Salamah, angkatlah derajatnya di antara orang-orang yang mendapat petunjuk, gantikanlah ia bagi keturunan yang ditinggalkannya, ampunilah kami dan dia, wahai Tuhan seluruh alam, lapangkanlah kuburnya, dan terangilah ia di dalamnya.» %HM
+@152 Yang diucapkan di sisi mayit dan oleh keluarga yang ditinggalkan
++ بَابُ مَا يُقَالُ عِنْدَ الْمَيِّتِ وَمَا يَقُوْلُهُ مَنْ مَاتَ لَهُ مَيِّتٌ
+920.0 Dari Ummu Salamah %a, ia berkata: %R bersabda: «Bila kalian menghadiri orang sakit atau orang mati, ucapkanlah yang baik, karena sesungguhnya para malaikat mengaminkan apa yang kalian ucapkan.» Ia berkata: Ketika Abu Salamah meninggal, aku mendatangi %N dan berkata: "Wahai Rasulullah, sesungguhnya Abu Salamah telah meninggal." Beliau bersabda: «Ucapkanlah: Ya Allah, ampunilah aku dan dia, dan berilah aku ganti yang baik darinya.» Aku mengucapkannya, maka Allah memberiku ganti orang yang lebih baik bagiku darinya, yaitu Muhammad ﷺ. Diriwayatkan oleh Muslim demikian: «Bila kalian menghadiri orang sakit atau orang mati,» dengan keraguan. Abu Dawud dan lainnya meriwayatkannya: «orang mati,» tanpa keraguan.
+= النَّبِيَّ الْمَيِّتَ
+921.0 Darinya juga, ia berkata: Aku mendengar %R bersabda: «Tidaklah seorang hamba ditimpa musibah lalu mengucapkan: Inna lillahi wa inna ilaihi raji'un, Allahumma'jurni fi mushibati wakhluf li khairan minha (Sesungguhnya kami milik Allah dan sesungguhnya kepada-Nya kami kembali. Ya Allah, berilah aku pahala dalam musibahku dan berilah aku ganti yang lebih baik darinya), kecuali Allah Ta'ala memberinya pahala dalam musibahnya dan memberinya ganti yang lebih baik darinya.» Ia berkata: Ketika Abu Salamah wafat, aku mengucapkan seperti yang diperintahkan %R kepadaku, maka Allah memberiku ganti yang lebih baik darinya, yaitu %R. %HM
+= رَسُوْلُ رَسُوْلَ
+922.0 Dari Abu Musa %h, bahwa %R bersabda: «Bila anak seorang hamba meninggal, Allah Ta'ala bertanya kepada para malaikat-Nya: Kalian telah mencabut nyawa anak hamba-Ku? Mereka menjawab: Ya. Dia bertanya: Kalian telah mencabut buah hatinya? Mereka menjawab: Ya. Dia bertanya: Apa yang dikatakan hamba-Ku? Mereka menjawab: Ia memuji-Mu dan mengucapkan istirja'. Allah Ta'ala berfirman: Bangunkanlah untuk hamba-Ku sebuah rumah di surga dan namailah ia Baitul Hamd (rumah pujian).» %HT%cH
+923.0 %AH, bahwa %R bersabda: «Allah Ta'ala berfirman: Tidak ada balasan di sisi-Ku bagi hamba-Ku yang mukmin, bila Aku mengambil orang yang dikasihinya dari penduduk dunia kemudian ia mengharap pahalanya, kecuali surga.» %HB
+924.0 Dari Usamah bin Zaid %m, ia berkata: Salah seorang putri %N mengutus seseorang memanggil beliau dan memberitahukan bahwa bayinya — atau anaknya — sedang menghadapi kematian. Beliau bersabda kepada utusan itu: «Kembalilah kepadanya dan beri tahulah ia bahwa milik Allah Ta'ala apa yang Dia ambil dan milik-Nya apa yang Dia berikan, dan segala sesuatu di sisi-Nya memiliki ajal yang ditentukan. Suruhlah ia bersabar dan mengharap pahala …» — dan ia menyebutkan hadits itu selengkapnya. %MA
+= بْنِ
+@153 Boleh menangisi mayit tanpa meratap
++ بَابُ جَوَازِ الْبُكَاءِ عَلَى الْمَيِّتِ بِغَيْرِ نَدْبٍ وَلَا نِيَاحَةٍ
+b153.0 Adapun meratap hukumnya haram, dan akan datang bab tentangnya dalam Kitab Larangan, insya Allah Ta'ala. Adapun menangis, ada hadits-hadits yang melarangnya dan menyebutkan bahwa mayit diazab karena tangisan keluarganya. Hadits-hadits itu ditakwil dan dipahami berlaku bagi orang yang mewasiatkannya. Larangan itu hanyalah tentang tangisan yang disertai menyebut-nyebut (kebaikan mayit) atau ratapan. Dalil bolehnya menangis tanpa menyebut-nyebut dan tanpa ratapan adalah banyak hadits, di antaranya:
++ أَمَّا النِّيَاحَةُ فَحَرَامٌ وَسَيَأْتِيْ فِيْهَا بَابٌ فِيْ كِتَابِ النَّهْيِ إِنْ شَاءَ اللهُ تَعَالٰى وَأَمَّا الْبُكَاءُ فَجَاءَتْ أَحَادِيْثُ بِالنَّهْيِ عَنْهُ وَأَنَّ الْمَيِّتَ يُعَذَّبُ بِبُكَاءِ أَهْلِهِ وَهِيَ مُتَأَوَّلَةٌ وَمَحْمُوْلَةٌ عَلٰى مَنْ أَوْصٰى بِهِ وَالنَّهْيُ إِنَّمَا هُوَ عَنِ الْبُكَاءِ الَّذِيْ فِيْهِ نَدْبٌ أَوْ نِيَاحَةٌ وَالدَّلِيْلُ عَلٰى جَوَازِ الْبُكَاءِ بِغَيْرِ نَدْبٍ وَلَا نِيَاحَةٍ أَحَادِيْثُ كَثِيْرَةٌ مِنْهَا
+925.0 Dari Ibnu 'Umar %m, bahwa %R menjenguk Sa'd bin 'Ubadah bersama 'Abdurrahman bin 'Auf, Sa'd bin Abi Waqqash, dan 'Abdullah bin Mas'ud %k. %R menangis. Ketika orang-orang melihat tangisan %R, mereka pun menangis. Beliau bersabda: «Tidakkah kalian mendengar? Sesungguhnya Allah tidak mengazab karena air mata dan tidak pula karena kesedihan hati, tetapi Dia mengazab karena ini atau merahmati,» dan beliau menunjuk ke lisannya. %MA
+= سَعْدَ بْنَ عَبْدُ بْنُ وَسَعْدُ بْنُ وَعَبْدُ بْنُ رَسُوْلُ رَسُوْلِ
+926.0 Dari Usamah bin Zaid %m, bahwa kepada %R diserahkan cucu beliau (anak dari putrinya) yang sedang menghadapi kematian. Kedua mata %R berlinang. Sa'd bertanya kepada beliau: "Apa ini, wahai Rasulullah?" Beliau menjawab: «Ini rahmat yang Allah Ta'ala jadikan di hati hamba-hamba-Nya, dan sesungguhnya Allah hanya merahmati hamba-hamba-Nya yang penyayang.» %MA
+= بْنِ رَسُوْلِ
+927.0 %AS, bahwa %R menemui putranya, Ibrahim %h, ketika ia menghadapi kematian. Kedua mata %R pun berlinang. 'Abdurrahman bin 'Auf bertanya kepada beliau: "Engkau juga (menangis), wahai Rasulullah?" Beliau menjawab: «Wahai Ibnu 'Auf, sesungguhnya ini rahmat.» Kemudian beliau menangis lagi dan bersabda: «Sesungguhnya mata berlinang dan hati bersedih, tetapi kami tidak mengucapkan kecuali apa yang diridhai Tuhan kami. Dan sungguh, kami bersedih karena berpisah denganmu, wahai Ibrahim.» Diriwayatkan oleh Al-Bukhari, dan Muslim meriwayatkan sebagiannya. Hadits-hadits dalam bab ini banyak dalam kitab Shahih dan masyhur. Allah lebih mengetahui.
+= رَسُوْلِ عَبْدُ بْنُ لِفِرَاقِكَ

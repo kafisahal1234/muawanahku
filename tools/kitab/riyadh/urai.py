@@ -44,6 +44,31 @@ for l in L:
         tutup(); par = l[2:]; continue
     if l.startswith("~~"): par = (par or "") + " " + l[2:]
 tutup()
+# kata yang terpotong & kurung ayat yang salah ketik di teks sumber
+SALIN = {"«أبو» بباء مضمومة": "«أبوء» بباء مضمومة", "فأنى يستجاب لذلك؟ رواه مسلم": "فأنى يستجاب لذلك؟». رواه مسلم", "شاهن شاة": "شاهن شاه", "وائلة بن الأسقع": "واثلة بن الأسقع", "بنوإسرائيل": "بنو إسرائيل", "ياذا الجلال": "يا ذا الجلال", "وسوء ال كبر": "وسوء الكبر", "وبنبيك ال ذي أرسلت": "وبنبيك الذي أرسلت", "وما أس ررت": "وما أسررت", "ا للهم": "اللهم", "الذ ي أرسلت": "الذي أرسلت", "وله ا لثناء": "وله الثناء", "إله إ لا الله": "إله إلا الله", "علم لا ي نفع": "علم لا ينفع", "ولا قو ة": "ولا قوة", "أليم شديد? [": "أليم شديد} ["}
+def salin(t):
+    for a, c in SALIN.items(): t = t.replace(a, c)
+    return t
+for b in bab:
+    for u in [b["intro"]] + b["hadits"]: u["p"] = [salin(p) for p in u["p"]]
+# paragraf yang di teks sumber terputus di tengah kalimat: (nomor hadits atau "b<bab>", potongan ke-i disambung dengan sesudahnya)
+SAMBUNG_P = [(962, 1), ("b169", 0), (1042, 0), (1209, 0), (1214, 1), ("b265", 1), (1285, 0), (1338, 0)]
+for b in bab:
+    for u in [b["intro"]] + b["hadits"]:
+        for k, i in SAMBUNG_P:
+            if k == (u.get("no") or "b%d" % b["no"]) and len(u["p"]) > i + 1: u["p"][i:i+2] = [u["p"][i] + " " + u["p"][i+1]]
+# mulai hadits 1397 teks sumber sering memisah "رواه …" atau isi doa ke baris sendiri: disambung lagi
+def sambung_doa(ps):
+    out = []; peta = []
+    for p in ps:
+        q = out[-1] if out else ""
+        if out and (re.match(r"\s*(رواه|متفق عليه)", p) or q.count("«") > q.count("»") or (q.rstrip().endswith(":") and p.lstrip().startswith("«"))): out[-1] = q.rstrip() + " " + p.lstrip()
+        else: out.append(p)
+        peta.append(len(out) - 1)
+    return out, peta
+for b in bab:
+    for u in b["hadits"]:
+        if u["no"] >= 1397: u["p"] = sambung_doa(u["p"])[0]
 # judul yang di teks sumber terpotong ke paragraf pertama
 for b in bab:
     p = b["intro"]["p"]

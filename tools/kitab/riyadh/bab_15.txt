@@ -14,6 +14,7 @@ b82.0 %F{1}.
 @83 Larangan memberikan jabatan kepada orang yang memintanya
 + بَابُ النَّهْيِ عَنْ تَوْلِيَةِ الْإِمَارَةِ وَالْقَضَاءِ وَغَيْرِهِمَا مِنَ الْوِلَايَاتِ لِمَنْ سَأَلَهَا أَوْ حَرَصَ عَلَيْهَا فَعَرَّضَ بِهَا
 679.0 Dari Abu Musa Al-Asy'ari %h, ia berkata: Aku menemui %N bersama dua orang dari anak pamanku. Salah satunya berkata: "Wahai Rasulullah, angkatlah kami memimpin sebagian yang Allah 'Azza wa Jalla kuasakan kepadamu." Dan yang lain berkata seperti itu. Beliau bersabda: «Demi Allah, sesungguhnya kami tidak memberikan pekerjaan ini kepada seorang pun yang memintanya atau seorang pun yang sangat menginginkannya.» %MA
+! هٰذَا الْعَمَلَ
 @84 Rasa malu dan keutamaannya
 + بَابُ الْحَيَاءِ وَفَضْلِهِ وَالْحَثِّ عَلَى التَّخَلُّقِ بِهِ
 680.0 %IU, bahwa %R melewati seorang laki-laki Anshar yang sedang menasihati saudaranya tentang rasa malu. %R bersabda: «Biarkanlah ia, karena sesungguhnya rasa malu termasuk iman.» %MA
@@ -33,6 +34,7 @@ b85.0 %F{1|penuhilah janji..}.
 684.0 %AK, ia berkata: %R bersabda: «Sesungguhnya termasuk manusia yang paling buruk kedudukannya di sisi Allah pada hari Kiamat ialah laki-laki yang berhubungan dengan istrinya dan istrinya berhubungan dengannya, kemudian ia menyebarkan rahasia istrinya.» %HM
 685.0 Dari 'Abdullah bin 'Umar %m, bahwa 'Umar %h, ketika putrinya Hafshah menjanda, berkata: Aku bertemu 'Utsman bin 'Affan %h, lalu aku menawarkan Hafshah kepadanya. Aku berkata: "Bila engkau mau, aku nikahkan engkau dengan Hafshah binti 'Umar." Ia menjawab: "Aku akan mempertimbangkan urusanku." Aku menunggu beberapa malam, kemudian ia bertemu denganku dan berkata: "Telah jelas bagiku untuk tidak menikah pada hari-hari ini." Lalu aku bertemu Abu Bakar %h dan berkata: "Bila engkau mau, aku nikahkan engkau dengan Hafshah binti 'Umar." Abu Bakar %h diam dan tidak menjawab apa pun kepadaku. Aku lebih marah kepadanya daripada kepada 'Utsman. Beberapa malam berlalu, kemudian %N melamarnya, dan aku menikahkannya dengan beliau. Abu Bakar bertemu denganku dan berkata: "Barangkali engkau marah kepadaku ketika engkau menawarkan Hafshah kepadaku dan aku tidak menjawab apa pun kepadamu?" Aku menjawab: "Ya." Ia berkata: "Sesungguhnya tidak ada yang menghalangiku menjawab tawaranmu kecuali karena aku tahu bahwa %N pernah menyebutnya, dan aku tidak mau menyebarkan rahasia %R. Seandainya %N meninggalkannya, niscaya aku menerimanya." %HB
 = حَفْصَةُ النَّبِيُّ رَسُوْلِ النَّبِيُّ
+! لِأُفْشِيَ
 685.1 Ta'ayyamat: menjadi tanpa suami; suaminya telah wafat, semoga Allah meridhainya. Wajadta: engkau marah.
 + تَأَيَّمَتْ أَيْ صَارَتْ بِلَا زَوْجٍ وَكَانَ زَوْجُهَا تُوُفِّيَ رَضِيَ اللهُ عَنْهُ وَجَدْتَ غَضِبْتَ
 686.0 %AI, ia berkata: Istri-istri %N berada di sisi beliau, lalu datanglah Fathimah %a berjalan. Cara jalannya tidak berbeda sedikit pun dari cara jalan %R. Ketika melihatnya, beliau menyambutnya dan bersabda:

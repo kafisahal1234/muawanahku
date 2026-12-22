@@ -62,6 +62,7 @@ def draf(id_, d):
                     if ws[i+k][2] != 2: ws[i+k][1:] = [x, 2]
                 break
     if b and b[0] in SATU: ws[0][1:] = [SATU[b[0]], 2]
+    if len(b) > 1 and b[1] == "عشر" and ws[0][2] == 2: ws[0][1] = re.sub("\u064F$", "\u064E", ws[0][1])   # الثَّالِثَ عَشَرَ: bilangan 11–19 mabni fathah
     if len(b) > 1 and b[1] in ("عشر", "والعشرون") and ws[0][2] == 2: ws[1][1:] = [{"عشر": "عَشَرَ", "والعشرون": "وَالْعِشْرُوْنَ"}[b[1]], 2]
     for i in range(1, len(ws)):          # Rasul/Nabi sesudah kata depan & idhafah = majrur
         if b[i] in ("رسول", "النبي", "نبي") and not ws[i][2] and re.sub("^[وف](?=...)", "", b[i-1]) in JAR: ws[i][1:] = [re.sub("[\u064E-\u0650]$", "\u0650", ws[i][1]), 2]
@@ -120,6 +121,17 @@ def tampil(R, a, b):
                 if not q: print("   {%d} ?? %s" % (i, m.group(1))); continue
                 s, x1, x2, utuh = rentang(q)
                 print("   {%d} %d:%d-%d %s" % (i, s, x1, x2, "utuh" if utuh else " ".join(m.group(1).split()[:3]) + " … " + " ".join(m.group(1).split()[-3:]) + " ⇒ " + jendela(q, s, x1, x2)))
+def washal(t):
+    """kata berakhir sukun sebelum hamzah washal diberi harakat penyambung (عَنْ ابْنِ → عَنِ ابْنِ); teks mushaf tidak tersentuh karena alifnya berharakat"""
+    def g(m):
+        x, y = m.group(1), m.group(2)
+        if re.search("كِخ", x): return m.group(0)
+        v = "َ" if re.search(r"(?:^|[«(])[وف]?َ?مِن$", x) and y.startswith("ال") else "ُ" if re.search(r"(?:هُم|كُم|تُم)$", x) else "ِ"
+        return x + v + " " + y
+    t = t.replace("عَمْرَوْ ", "عَمْرَو ").replace("عَمْرُوْ ", "عَمْرُو ").replace("«يَرْزَأُ» بِرَأَ", "«يَرْزَأُ» بِرَاءٍ").replace("وَأَصْلُ الرُّزِ:", "وَأَصْلُ الرُّزْءِ:").replace("الر\u0651\u064Fضْوَان", "الر\u0651\u0650ضْوَان")
+    t = re.sub("ل\u0650(أَبَر\u0651?[\u064E]?\u0651?هُ)", "ل\u064E\\1", t)
+    t = re.sub("([\u0621-\u0626\u0628\u062A-\u064A]\u0651?)[\u064F\u0650](?=ة)", "\\1\u064E", t)   # huruf sebelum ta' marbuthah selalu fathah
+    return re.sub(r"(\S*)\u0652 (ا[\u0621-\u064A])", g, t)
 def sidik(p, *x): return hashlib.sha1(json.dumps([p, *x], ensure_ascii=False).encode()).hexdigest()[:10]
 PISAH = {"مَاهُمْ": "مَا هُمْ", "التَّنُّوْرِحَتّٰى": "التَّنُّوْرِ حَتّٰى"}   # dua kata yang tersambung di teks sumber
 def susun(R):
@@ -129,15 +141,16 @@ def susun(R):
     for f in sorted(glob.glob(os.path.join(D, "bab_*.txt"))): baris += [(os.path.basename(f), l.rstrip("\n").replace('\\"', '"')) for l in open(f) if l.strip() and not l.startswith("#")]
     isi = []
     for f, l in baris:
-        if l[0] in "=+": isi[-1][2 if l[0] == "=" else 3].append(l[1:].strip())
-        elif l[0] == "@": m = re.match(r"@(\d+)\s+(.*)", l); isi.append([f"t{m.group(1)}.0", m.group(2), [], []])
+        if l[0] == "!": isi[-1][4].append(l[1:].strip())   # ! frasa berharakat: ganti beberapa kata berurutan di tempatnya (juga kata yang "pasti")
+        elif l[0] in "=+": isi[-1][2 if l[0] == "=" else 3].append(l[1:].strip())
+        elif l[0] == "@": m = re.match(r"@(\d+)\s+(.*)", l); isi.append([f"t{m.group(1)}.0", m.group(2), [], [], []])
         else:
             m = re.match(r"(b?)(\d+)\.(\d+)\s*(.*)", l); assert m, (f, l[:80])
-            isi.append([f"b{m.group(2)}.i{m.group(3)}" if m.group(1) else f"h{m.group(2)}.{m.group(3)}", m.group(4), [], []])
-    for id_, tr, kor, penuh in isi:
+            isi.append([f"b{m.group(2)}.i{m.group(3)}" if m.group(1) else f"h{m.group(2)}.{m.group(3)}", m.group(4), [], [], []])
+    for id_, tr, kor, penuh, paksa in isi:
         if id_ not in P: print("ID?", id_); salah += 1; continue
         if id_ in jadi: print("DOBEL", id_); salah += 1
-        p = P[id_]; sd = sidik(p, tr, kor, penuh); kunci[id_] = sd
+        p = P[id_]; sd = sidik(p, tr, kor, penuh, *([paksa] if paksa else [])); kunci[id_] = sd
         # paragraf yang sudah jadi & tidak berubah dipakai apa adanya (hasilnya tidak ikut berubah bila draf harakat dibuat ulang)
         tua = lama["judul"].get(id_[1:-2]) if id_[0] == "t" else lama["jadi"].get(id_)
         if tua and (kl.get(id_) == sd or not kl):
@@ -160,6 +173,13 @@ def susun(R):
             if z is None: z = next((y for y in range(k, len(ws)) if H.kunci(ws[y][0]) == H.kunci(w)), len(ws))
             if z >= len(ws): print("KOREKSI?", id_, w); salah += 1; continue
             ws[z][1:] = [w, 2]; k = z + 1
+        for fr in paksa:
+            fw = H.token(fr); fk = [H.kunci(w) for w in fw]
+            cocok = [y for y in range(len(ws) - len(fw) + 1) if [H.kunci(w[0]) for w in ws[y:y + len(fw)]] == fk]
+            # frasa yang muncul beberapa kali: tiap baris "!" membetulkan satu tempat yang masih berbeda
+            z = next((y for y in cocok if any(ws[y + u][1] != w for u, w in enumerate(fw))), cocok[0] if cocok else None)
+            if z is None: print("FRASA?", id_, fr); salah += 1; continue
+            for u, w in enumerate(fw): ws[z + u][1:] = [w, 2]
         n = 0; ay = 0; out = []
         toks = pecah(p)
         for t, (jn, g) in enumerate(toks):
@@ -168,7 +188,7 @@ def susun(R):
                 antara = "".join(toks[u][1] for u in range(t + 1, min(t + 2, len(toks))) if toks[u][0] == "t")
                 w = H.gaya(ws[n][1]).replace("الْاِ", "الِا"); n += 1
                 if nx and nx[0] == "k" and not re.search(r"[.:؛]", antara): w = H.sambung(w, H.gaya(ws[n][1]))
-                if not re.search("[\u064B-\u0652\u0670]", w) and w != "إلخ": print("TANPA HARAKAT", id_, w); salah += 1
+                if not re.search("[\u064B-\u0652\u0670]", w) and w not in ("إلخ", "الم", "ك", "ف", "ر"): print("TANPA HARAKAT", id_, w); salah += 1
                 out.append(PISAH.get(w, w))
             elif jn == "r": n += len(H.token(g)); out.append(nama_ref(g))
             elif jn == "a":
@@ -191,6 +211,7 @@ def susun(R):
         if salah > salah0: del kunci[id_]
         if id_[0] == "t": judul[id_[1:-2]] = [tr, ar]
         else: jadi[id_] = [ar, tr]
+    jadi = {k: [washal(v[0]), v[1]] for k, v in jadi.items()}; judul = {k: [v[0], washal(v[1])] for k, v in judul.items()}
     json.dump({"judul": judul, "jadi": jadi, "kunci": kunci}, open(os.path.join(D, "jadi.json"), "w"), ensure_ascii=False, indent=0)
     # paragraf yang belum ditulis di bab yang sudah dikerjakan
     for b in S:
