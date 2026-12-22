@@ -7290,6 +7290,19 @@ html[data-tema=gelap] .kbn-surya{width:44px;height:44px;background:#F6EFD2;box-s
 .cs-nama{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px;padding:0 0 12px;border-bottom:1px solid var(--line)}.cs-nama b{display:block;font-size:16px}.cs-nama small{font-size:13px;color:var(--mut)}.cs-nama .link{min-height:44px;flex:none}
 .cs-pilih{margin-top:8px}.cs-cek{display:flex;align-items:center;gap:12px;min-height:48px;margin:2px 0 14px;cursor:pointer}.cs-cek input{flex:none;width:22px;height:22px;accent-color:#0F6B4A}.cs-cek b{display:block;font-size:15px}.cs-cek small{font-size:13px;color:var(--mut)}
 html[data-tema=gelap] .cs-tanda.sakit{color:#f6b1a9}html[data-tema=gelap] :is(.cs-tanda.emas,.cs-perlu){color:#f3cf86}
+
+/* v9.7 Kenaikan kelas */
+.nk>.seg{margin-bottom:12px}
+.nk-lalu{display:flex;align-items:center;gap:12px}.nk-lalu>div{flex:1;min-width:0}.nk-lalu b,.nk-lalu small{display:block}.nk-lalu small{color:var(--mut);margin-top:2px;line-height:1.45}.nk-lalu .btn{width:auto;flex:none}
+.nk-ingat{display:flex;gap:10px;margin:0 0 12px;padding:12px 14px;border-radius:14px;background:#FFF6DF;color:#5E4510;font-size:13.5px;line-height:1.5}.nk-ingat .ic,.nk-ingat svg{flex:none;margin-top:1px}
+.nk-kep{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:8px;border-bottom:1px solid var(--line)}.nk-kep label{display:flex;align-items:center;gap:12px;min-height:44px;font-weight:600}.nk-kep .btn{width:auto;min-width:96px}
+.nk input[type=checkbox]{width:20px;height:20px;accent-color:#0F6B4A;flex:none}
+.nk-row{display:flex;align-items:center;gap:4px;border-bottom:1px solid var(--line)}.nk-row:last-child{border-bottom:0}.nk-row>label{display:grid;place-items:center;width:32px;min-height:56px;justify-items:start}
+.nk-row>button{flex:1;min-width:0;padding:10px 0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}.nk-row b,.nk-row small,.nk-row em{display:block}.nk-row small{color:var(--mut);font-size:12.5px;margin-top:1px}.nk-row em{font-style:normal;font-size:13px;margin-top:3px;color:var(--g-teks);line-height:1.4}.nk-row em.kr,.nk-merah{color:#B3261E!important}
+.nk-row>svg{color:var(--mut);flex:none}.nk-kls{display:flex;flex-wrap:wrap;gap:8px}.nk-kls button{flex:1 1 auto;min-height:46px;padding:0 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:inherit;font:inherit;font-weight:600;cursor:pointer}.nk-kls button.on{border-color:#0F6B4A;background:#0F6B4A;color:#fff}
+.nk-jalan b{display:block;margin-bottom:12px}.nk-jalan i{display:block;height:8px;border-radius:8px;background:var(--line);overflow:hidden}.nk-jalan u{display:block;height:100%;background:#0F6B4A;transform-origin:left;transition:transform .2s}
+@media (min-width:1024px){.nk-list{display:grid;grid-template-columns:1fr 1fr;column-gap:32px}}
+html[data-tema=gelap] .nk-ingat{background:#3A3119;color:#F1DDA6}html[data-tema=gelap] .nk-row em.kr,html[data-tema=gelap] .nk-merah{color:#FF9C93!important}html[data-tema=gelap] .nk-jalan u{background:#4FBF8F}
 /* ===== v9.5 layar utama kuis (papan kayu, tiga tab), Sambung Surah; huruf judul Baloo ===== */
 @font-face{font-family:"Baloo";font-weight:700;src:url("huruf/baloo-700.woff2?v=1") format("woff2");font-display:swap}
 .kl{--jd:"Baloo","Inter",system-ui,sans-serif}.kl :is(.kl-h h1,.kl-soal h2,.kl-j,.kl-lanjut,.kl-utama,.kl-kaki-j,.kl-piala h2,.kl-piala dd,.gm-k b,.kbn-papan b,.kl-bulat,.kbn-ket b,.gm-yn button,.ks-misi h2,.lb-kt h2,.kl-bs .kl-op){font-family:var(--jd);font-weight:700;letter-spacing:0}.kl .kl-piala dd.kc{font-size:16px;line-height:1.4}

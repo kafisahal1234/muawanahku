@@ -9,6 +9,11 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v9.7", tgl: "23 Des 2026", penting: true,
+    staf: ["Nilai mapel, ujian tahfidz, dan catatan rapor kini dipisah per semester. Mulai 4 Januari isian nilai genap mulai kosong, dan nilai ganjil tetap tersimpan.",
+      "Setelah semester genap dimulai, rapor semester ganjil masih bisa dibuka dan dicetak lewat pilihan Genap / Ganjil.",
+      "Admin punya menu Kenaikan Kelas di Data Master: semua santri naik kelas, pindah asrama, atau lulus sekaligus, dan bisa dibatalkan 30 hari."],
+    wali: [] },
   { v: "v9.6", tgl: "23 Des 2026", penting: false,
     staf: ["Maktabah: Ihya' Ulumiddin bertambah 68 halaman, yaitu Kitab Ilmu bab 2 (ilmu yang wajib bagi tiap orang dan teladan para imam mazhab), bab 3 (makna asli fiqih, tauhid, dan hikmah, serta urutan belajar), dan bab 4 (syarat dan bahaya debat)."],
     wali: ["Kitab Ihya' Ulumiddin bertambah: ilmu yang wajib dipelajari, cara memilih ilmu yang bermanfaat, dan bahaya berdebat."] },

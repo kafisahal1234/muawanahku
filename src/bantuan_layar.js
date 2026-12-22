@@ -46,6 +46,7 @@ export const BANTUAN_LAYAR = {
   jadwalSaya: ["Jadwal mengajar", ["Jadwal halaqah dan mapel Anda per hari.", "Jadwal yang diliburkan di Kalender tidak dihitung."]],
   tandaTangan: ["Tanda tangan", ["Tulis tanda tangan di layar atau unggah foto dari kertas.", "Tinta selalu hitam, termasuk dari foto berwarna.", "Dipakai otomatis di rapor dan surat."]],
   pengumuman: ["Pengumuman", ["Pengumuman tampil di Kabar dan dikirim ke HP semua akun.", "Tulis singkat dan jelas."]],
+  naikKelas: ["Kenaikan kelas", ["Dipakai sekali setahun, setelah rapor semester genap dicetak.", "Pilih tab kelas, centang beberapa santri, lalu tekan Atur untuk memilih kelas, asrama, dan halaqah barunya.", "Pilihan tersimpan di HP ini. Data santri baru berubah setelah tombol Jalankan ditekan.", "Santri kelas 9 yang lulus pindah ke Data Alumni dan akun walinya ditutup.", "Hasilnya bisa dibatalkan selama 30 hari. Hafalan dan nilai tahun lalu tetap tersimpan."]],
   santriAdmin: ["Data santri", ["Admin mengisi data utama: nama, panggilan, NIS, tanggal lahir, No. WA wali, kelas/asrama/halaqah.", "Kode akses wali = panggilan + tanggal lahir (DDMMYY) + 3 angka acak, dibuat otomatis.", "Biodata lain diisi wali asrama atau wali santri."]],
   impor: ["Impor santri", ["Tempel tabel dari Excel/Google Sheets; kolom dikenali otomatis.", "Periksa pratinjau sebelum menyimpan."]],
   targetHafalan: ["Target hafalan", ["Target bawaan 2 juz hafalan baru per semester.", "Target dipakai di kartu hafalan, rekap, dan laporan."]],
