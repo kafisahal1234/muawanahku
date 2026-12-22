@@ -1,5 +1,5 @@
 // v8.74 Jajarkan Arab ↔ terjemah semua kitab per paragraf pendek memakai kamus kata yang dipelajari dari kitab-kitab itu sendiri
-// (IBM Model 1 dua arah + pemrograman dinamis). Hasil: src/jajar_hadits.js & src/jajar_kitab.js = {sidik teks: "kata Arab:kata terjemah …"} (titik potong),
+// (IBM Model 1 dua arah + pemrograman dinamis). Hasil: src/jajar_<paket>.js = {sidik teks: "kata Arab:kata terjemah …"} (titik potong),
 // dipakai paragraf() di src/paragraf.js. Teks berubah → sidik tidak cocok → otomatis kembali ke cara lama (menurut panjang kalimat).
 // Pakai: node tools/kitab/jajar.mjs [--baru] [--contoh k n]   (ulangi setiap kali isi kitab berubah)
 import fs from "fs";
@@ -7,11 +7,11 @@ import { fileURLToPath } from "url";
 const AKAR = fileURLToPath(new URL("../../", import.meta.url));
 const { halamanDari, hapusHarakat } = await import(AKAR + "src/maktabah_isi.js");
 const { KITAB } = await import(AKAR + "src/maktabah_data.js");
-const { sidikTeks } = await import(AKAR + "src/paragraf.js");
-const HADITS = new Set(["bulugh", "riyadh"]), MIN = 30;   // blok ≤ 30 kata Arab tidak dibagi
+const { sidikTeks, PAKET_LAIN, PAKET_KITAB } = await import(AKAR + "src/paragraf.js");
+const grup = k => PAKET_LAIN[k] || "kitab", MIN = 30;   // blok ≤ 30 kata Arab tidak dibagi
 // --baru: hanya menjajarkan blok yang belum ada di peta (±1 menit); kamus dilatih dari kitab yang berubah + sebagian kitab lain
 const BARU = process.argv.includes("--baru"), LAMA = {};
-if (BARU) for (const g of ["hadits", "kitab"]) LAMA[g] = (await import(`${AKAR}src/jajar_${g}.js`))[`JAJAR_${g.toUpperCase()}`];
+if (BARU) for (const g of PAKET_KITAB) if (fs.existsSync(`${AKAR}src/jajar_${g}.js`)) Object.assign(LAMA, (await import(`${AKAR}src/jajar_${g}.js`))[`JAJAR_${g.toUpperCase()}`]);
 let L = [];
 for (const m of KITAB.filter(x => x.src === "paket" && x.k !== "jazariyah")) {
   const d = (await import(`${AKAR}src/kitab_${m.k}.js`))[m.k.toUpperCase()]; if (!d) continue;
@@ -23,9 +23,9 @@ const akarA = w => { let x = normA(w); if (x.length > 3) x = x.replace(/^[وف](
 const STOP_T = new Set("yang dan di ke dari ia itu ini adalah akan telah pada dengan untuk maka lalu bahwa".split(" "));
 const normT = w => { let x = w.toLowerCase().replace(/[^a-z0-9']/g, "").replace(/^'+|'+$/g, ""); if (x.length > 5) x = x.replace(/(nya|lah|kah|ku|mu)$/, ""); return x; };
 const pecah = s => s.split(/\s+/).filter(Boolean);
-const SIMPAN = { hadits: {}, kitab: {} };
+const SIMPAN = Object.fromEntries(PAKET_KITAB.map(g => [g, {}]));
 if (BARU) {
-  for (const x of L) { const g = HADITS.has(x.k) ? "hadits" : "kitab", s = sidikTeks(x.ar, x.tr); if (LAMA[g][s] != null) SIMPAN[g][s] = LAMA[g][s]; else if (pecah(x.ar).length > MIN) x.baru = 1; }
+  for (const x of L) { const g = grup(x.k), s = sidikTeks(x.ar, x.tr); if (LAMA[s] != null) SIMPAN[g][s] = LAMA[s]; else if (pecah(x.ar).length > MIN) x.baru = 1; }
   const ubah = new Set(L.filter(x => x.baru).map(x => x.k)); L = L.filter((x, i) => x.baru || ubah.has(x.k) || i % 5 === 0);
   console.log("blok baru", L.filter(x => x.baru).length, "kitab", [...ubah].join(" "), "| dilatih dari", L.length, "blok");
 }
@@ -89,7 +89,7 @@ function sejajar(x) {
 }
 const peta = SIMPAN; let bagi = 0, dua = 0, maks = 0;
 for (const x of L) { if (x.A.length <= MIN || BARU && !x.baru) continue; const p = sejajar(x); if (!p) continue; x.p = p; bagi++;
-  const s = sidikTeks(x.ar, x.tr), g = peta[HADITS.has(x.k) ? "hadits" : "kitab"]; if (g[s] != null) dua++;
+  const s = sidikTeks(x.ar, x.tr), g = peta[grup(x.k)]; if (g[s] != null) dua++;
   let a = 0, t = 0; g[s] = p.slice(0, -1).map(([u, v]) => { const r = (u - a).toString(36) + ":" + (v - t).toString(36); a = u; t = v; return r; }).join(" "); maks = Math.max(maks, ...p.map((q, i) => q[0] - (i ? p[i - 1][0] : 0))); }
 console.log("blok", L.length, "dibagi", bagi, "sidik kembar", dua, "paragraf terpanjang", maks, "kata Arab");
 for (const [g, o] of Object.entries(peta)) { const f = AKAR + `src/jajar_${g}.js`; fs.writeFileSync(f, `// Dibuat oleh tools/kitab/jajar.mjs — jangan diubah tangan. {sidik teks: titik potong paragraf (jumlah kata Arab:terjemah, basis 36)}\nexport const JAJAR_${g.toUpperCase()} = ${JSON.stringify(o)};\n`); console.log(f.split("/").pop(), Object.keys(o).length, (fs.statSync(f).size / 1024).toFixed(0) + " KB"); }
