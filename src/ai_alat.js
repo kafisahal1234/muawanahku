@@ -231,7 +231,7 @@ Object.assign(ALAT, {
   },
   biodata_santri(a) {
     const r = satuSantri(a.santri); if (!r.s) return r; const s = r.s, t = L.lahirSantri(s);
-    const ujian = get("nilaiTahfidz", s.id) || {}; const uj = {}; Object.entries(ujian).forEach(([k, v]) => { if (!["santri", "ts"].includes(k)) uj[k] = v; });
+    const ujian = L.nilaiUjian(s.id); const uj = {}; Object.entries(ujian).forEach(([k, v]) => { if (!["santri", "ts", "sem"].includes(k)) uj[k] = v; });
     const cat = all("raporCatatan").filter(c => c.santri === s.id).map(c => ({ periode: c.periode, catatan: c.teks, oleh: L.staffAman(c.oleh).nama }));
     return { santri: ringkasSantri(s), biodata: bioSantri(s), umur: t.contoh ? null : umurTh(t.tgl), tanggal_lahir_belum_diisi: !!t.contoh,
       wali_asrama: (L.staffById((L.asramaById(s.asrama) || {}).musyrif) || {}).nama || null, guru_halaqah: (L.staffById((L.HALAQAH.find(h => h.id === s.halaqah) || {}).guru) || {}).nama || null,

@@ -21,7 +21,7 @@ const tingkatPel = b => b.tingkat || ((DATA.pelanggaran || []).find(p => p.id ==
 export function targetTotalJuz(kelas) { const t = Number(tingkat(kelas)); if (!t) return null; const th = Math.max(1, Math.min(3, t - 6)); return th * 10; } // tetap sepanjang tahun (pengguna v6.67)
 export function nilaiRanking(s, jenis) {
   const mid = jenis === "mid", rg = L.periodeRange(mid ? "mid" : "semester"), r = L.rentangHitung(rg);
-  const nt = (get("nilaiTahfidz", s.id) || {})[mid ? "mid" : "smt"] || {}, uj = rata(Object.values(nt));
+  const nt = L.nilaiUjian(s.id)[mid ? "mid" : "smt"] || {}, uj = rata(Object.values(nt));
   let cp;
   if (mid) { const hal = L.hafalanDalam(s.id, rg).baris / 15, t = L.targetHal("mid"); cp = t ? Math.min(100, (hal / t) * 100) : null; }
   else cp = L.capaianJuz(s).pct; // maks. 100%
