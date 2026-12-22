@@ -10,9 +10,10 @@ import { html, nav, Icon, Kerangka } from "./ui.js";
 import { toast } from "./store.js";
 import { SOAL } from "./tajwid_soal.js";
 import { LABEL_HUKUM, materiDari } from "./tajwid_kurikulum.js";
-import { tambahXP, simpanSkor, skorTerbaik, infoXP } from "./tajwid_alat.js";
+import { tambahXP, simpanSkor, skorTerbaik } from "./tajwid_alat.js";
 import { siapkanArab, kelompokAyat, putarContoh } from "./quran.js";
 import { SURAH } from "./quran_meta.js";
+import { useTemaKitab, TombolTema } from "./tema_kitab.js";
 
 export const LS = { baca(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }, tulis(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } } };
 export const acak = l => { const a = l.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -27,16 +28,17 @@ export function harian() { const t = tglWib(), o = LS.baca("mq:tj-hari", null); 
 export const targetTercapai = o => TARGET.every(([k, , n]) => (o[k] || 0) >= n);
 export function catatHarian(k, n = 1) {
   const o = harian(), sblm = targetTercapai(o); o[k] = (o[k] || 0) + n; LS.tulis("mq:tj-hari", o);
-  if (!sblm && targetTercapai(o)) { tambahXP(20); setTimeout(() => toast("Target hari ini tercapai · +20 poin", "ok"), 300); }
+  if (!sblm && targetTercapai(o)) { tambahXP(20); setTimeout(() => toast("Target hari ini tercapai, +20 poin", "ok"), 300); }
 }
 
 // ---------- kepala layar Tajwid ----------
-export function Kepala({ judul, sub, kembali = true, kanan, onPoin }) {
-  const x = infoXP();
+// v8.72: tombol terang/gelap menggantikan pil poin (sama dengan menu Fiqih & Kitab); tema kitab berlaku di semua layar berkepala ini
+export function Kepala({ judul, sub, kembali = true, kanan }) {
+  useTemaKitab();
   return html`<header class="tja-top">
     ${kembali ? html`<button type="button" class="tja-ib" aria-label="Kembali" onClick=${() => nav.back()}><${Icon} n="left" s=${22} /></button>` : null}
     <div class="tja-tt"><b>${judul}</b>${sub ? html`<small>${sub}</small>` : null}</div>
-    ${kanan !== undefined ? kanan : html`<button type="button" class="tja-xp" aria-label=${`${x.xp} poin, level ${x.level}`} onClick=${onPoin || null}><${Icon} n="star" s=${14} /><b>${x.xp}</b><span>poin</span></button>`}
+    ${kanan !== undefined ? kanan : html`<${TombolTema} />`}
   </header>`;
 }
 
@@ -67,7 +69,7 @@ export function HasilMain({ benar, n, salah, ulang, kunci }) {
     ${r ? html`<small class="tjhs2-best">Nilai terbaik: ${r.best}/${r.n}</small>` : null}
     ${ul.length ? html`<p class="bt-label">Perlu diulang</p>
       <div class="bt-kartu">${ul.map(id => html`<button type="button" class="bt-baris" onClick=${() => bukaMateri(id)}><span class="bt-tx"><b>${LABEL_HUKUM[id] || id}</b><small>${intiHukum(id)}</small></span><${Icon} n="right" s=${17} c="#9AB0A5" /></button>`)}</div>` : null}
-    <button type="button" class="bt-mulai" onClick=${ulang}><${Icon} n="undo" s=${18} />Main lagi dengan soal baru</button>
+    <button type="button" class="bt-mulai" onClick=${ulang}><${Icon} n="undo" s=${18} />Ulangi dengan soal baru</button>
     <button type="button" class="bl-kembali" onClick=${() => nav.back()}>Selesai</button>
   </div>`;
 }
@@ -77,7 +79,7 @@ export function LayarAwal({ ar, judul, ket, langkah, mulai, kunci }) {
     <span class="tjaw2-ic" dir="rtl">${ar}</span><b>${judul}</b><p>${ket}</p>
     <ul class="tjaw2-l">${langkah.map(t => html`<li>${t}</li>`)}</ul>
     ${r ? html`<small class="tjaw2-best">Nilai terbaik: ${r.best}/${r.n}</small>` : null}
-    <button type="button" class="bt-mulai" onClick=${mulai}><${Icon} n="play" s=${18} />Mulai · ${N_SOAL} soal</button>
+    <button type="button" class="bt-mulai" onClick=${mulai}><${Icon} n="play" s=${18} />Mulai ${N_SOAL} soal</button>
   </div>`;
 }
 function Kemajuan({ i, n, benar }) {
@@ -125,11 +127,11 @@ export function Pemburu() {
   const target = q ? new Set(q.rng.map(r => r[0])) : new Set();
   const ketuk = gi => { if (g.jawab || g.fase !== "main") return; g.nilai(target.has(gi), q.id, { gi }); };
   const kata = q && siap ? kelompokAyat(q.s, q.a) : [];
-  return html`<div class="tja tjgm"><${Kepala} judul="Cari Hukum di Ayat" sub=${g.fase === "main" ? `Soal ${g.i + 1} dari ${N_SOAL}` : "Latihan membaca ayat"} kanan=${null} />
+  return html`<div class="tja fq tj tjgm"><${Kepala} judul="Cari Hukum di Ayat" sub=${g.fase === "main" ? `Soal ${g.i + 1} dari ${N_SOAL}` : "Latihan membaca ayat"} />
     <div class="wrap">
     ${g.fase === "awal" ? html`<${LayarAwal} ar="أَيْنَ" judul="Cari Hukum di Ayat" kunci="buru" mulai=${g.mulai}
         ket="Latih mata menemukan hukum tajwid langsung di ayat Al-Qur'an."
-        langkah=${["Tampil satu ayat dan nama satu hukum bacaan.", "Ketuk kata yang dibaca dengan hukum itu.", "Soal awal berisi hukum dasar; makin ke belakang makin beragam.", "Tidak ada batas waktu — baca dengan tenang."]} />`
+        langkah=${["Tampil satu ayat dan nama satu hukum bacaan.", "Ketuk kata yang dibaca dengan hukum itu.", "Soal awal berisi hukum dasar; makin ke belakang makin beragam.", "Tidak ada batas waktu, baca dengan tenang."]} />`
     : g.fase === "akhir" ? html`<${HasilMain} benar=${g.benar} n=${N_SOAL} salah=${g.salah} ulang=${g.mulai} kunci="buru" />`
     : html`<${Kemajuan} i=${g.i} n=${N_SOAL} benar=${g.benar} />
       <div class="tjh-misi2"><small>Ketuk kata yang dibaca</small><b>${LABEL_HUKUM[q.id]}</b>
@@ -140,7 +142,7 @@ export function Pemburu() {
           return html`<button type="button" class=${"tjh-k" + (kena ? " benar" : "") + (keliru ? " salah" : "")} onClick=${() => ketuk(gi)}>${g.jawab ? isiKata(w, q.rng.filter(x => x[0] === gi)) : w}</button>`; })}</div>`}
         <small class="tjh-sumber">QS. ${namaAyat(q.s, q.a)}</small>
       </div>
-      ${g.jawab ? html`<div class=${"bl-umpan " + (g.jawab.ok ? "ok" : "no")}><b>${g.jawab.ok ? "Benar" : "Belum tepat"} — ${LABEL_HUKUM[q.id]}</b>
+      ${g.jawab ? html`<div class=${"bl-umpan " + (g.jawab.ok ? "ok" : "no")}><b>${g.jawab.ok ? "Benar" : "Belum tepat"}: ${LABEL_HUKUM[q.id]}</b>
           <p>${g.jawab.ok ? "" : "Kata yang benar ditandai hijau, bagiannya diberi warna kuning. "}${intiHukum(q.id)}</p><${Dengar} q=${q} /></div>
         <${TombolLanjut} g=${g} />` : null}`}
     </div></div>`;
@@ -170,7 +172,7 @@ export function Sortir() {
   const siap = useArab(), g = usePermainan("sortir", soalSortir), q = g.q;
   const kata = q && siap ? kelompokAyat(q.s, q.a) : [];
   const pilih = id => { if (g.jawab) return; g.nilai(id === q.id, q.id, { pilih: id }); };
-  return html`<div class="tja tjgm"><${Kepala} judul="Kelompokkan Hukum" sub=${g.fase === "main" ? `Soal ${g.i + 1} dari ${N_SOAL} · ${q.th.judul}` : "Tentukan hukum bacaannya"} kanan=${null} />
+  return html`<div class="tja fq tj tjgm"><${Kepala} judul="Kelompokkan Hukum" sub=${g.fase === "main" ? `Soal ${g.i + 1} dari ${N_SOAL} , ${q.th.judul}` : "Tentukan hukum bacaannya"} />
     <div class="wrap">
     ${g.fase === "awal" ? html`<${LayarAwal} ar="حُكْم" judul="Kelompokkan Hukum" kunci="sortir" mulai=${g.mulai}
         ket="Bedakan hukum-hukum yang mirip dalam satu kelompok."
@@ -181,7 +183,7 @@ export function Sortir() {
         <small>QS. ${namaAyat(q.s, q.a)}</small></div>
       <div class="bl-pilih mk">${q.th.r.map(id => { const st = !g.jawab ? "" : id === q.id ? " benar" : id === g.jawab.pilih ? " salah" : " redup";
         return html`<button type="button" class=${st} onClick=${() => pilih(id)}><b>${LABEL_HUKUM[id]}</b>${g.jawab && id === q.id ? html`<${Icon} n="check" s=${18} w=${3} />` : g.jawab && g.jawab.pilih === id ? html`<${Icon} n="x" s=${18} w=${3} />` : null}</button>`; })}</div>
-      ${g.jawab ? html`<div class=${"bl-umpan " + (g.jawab.ok ? "ok" : "no")}><b>${g.jawab.ok ? "Benar" : "Belum tepat"} — ${LABEL_HUKUM[q.id]}</b><p>${intiHukum(q.id)}</p><${Dengar} q=${q} /></div>
+      ${g.jawab ? html`<div class=${"bl-umpan " + (g.jawab.ok ? "ok" : "no")}><b>${g.jawab.ok ? "Benar" : "Belum tepat"}: ${LABEL_HUKUM[q.id]}</b><p>${intiHukum(q.id)}</p><${Dengar} q=${q} /></div>
         <${TombolLanjut} g=${g} />` : null}`}
     </div></div>`;
 }
@@ -200,7 +202,7 @@ const Titik = ({ n }) => { const [a, b] = String(n).split("–").map(Number), m 
 export function Harakat() {
   const siap = useArab(), g = usePermainan("harakat", soalHarakat), q = g.q;
   const pilih = p => { if (g.jawab) return; g.nilai(p === PANJANG[q.id], q.id, { p }); };
-  return html`<div class="tja tjgm"><${Kepala} judul="Berapa Harakat?" sub=${g.fase === "main" ? `Soal ${g.i + 1} dari ${N_SOAL}` : "Panjang bacaan mad"} kanan=${null} />
+  return html`<div class="tja fq tj tjgm"><${Kepala} judul="Berapa Harakat?" sub=${g.fase === "main" ? `Soal ${g.i + 1} dari ${N_SOAL}` : "Panjang bacaan mad"} />
     <div class="wrap">
     ${g.fase === "awal" ? html`<${LayarAwal} ar="مَدّ" judul="Berapa Harakat?" kunci="harakat" mulai=${g.mulai}
         ket="Latih ketepatan panjang bacaan mad."
@@ -213,7 +215,7 @@ export function Harakat() {
       <${Dengar} q=${q} tengah />
       <div class="tjha-pil">${PILIH_PJ.map(p => html`<button type="button" class=${g.jawab ? (p === PANJANG[q.id] ? "benar" : p === g.jawab.p ? "salah" : "redup") : ""} onClick=${() => pilih(p)}>
         <${Titik} n=${p} /><b>${p}</b><small>harakat</small></button>`)}</div>
-      ${g.jawab ? html`<div class=${"bl-umpan " + (g.jawab.ok ? "ok" : "no")}><b>${g.jawab.ok ? "Benar" : "Belum tepat"} — ${LABEL_HUKUM[q.id]}, ${PANJANG[q.id]} harakat</b><p>${intiHukum(q.id)}</p></div>
+      ${g.jawab ? html`<div class=${"bl-umpan " + (g.jawab.ok ? "ok" : "no")}><b>${g.jawab.ok ? "Benar" : "Belum tepat"}: ${LABEL_HUKUM[q.id]}, ${PANJANG[q.id]} harakat</b><p>${intiHukum(q.id)}</p></div>
         <${TombolLanjut} g=${g} />` : null}`}
     </div></div>`;
 }

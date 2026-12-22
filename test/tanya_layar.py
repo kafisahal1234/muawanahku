@@ -41,7 +41,7 @@ async def main():
                 cek(f"{nm}: 5 tab", await pg.locator(".tja-nav button").count() == 5)
                 cek(f"{nm}: soal siap jawab", await pg.locator(".tq-bank .tq-b").count() >= 4); cek(f"{nm}: beranda tidak luber", await luber(pg))
                 await foto(pg, nm + "_beranda", True); await foto(pg, nm + "_beranda_layar")
-                await pg.locator(".tja-nav button:has-text('Topik')").click(); await pg.wait_for_timeout(500); await foto(pg, nm + "_topik", True); cek(f"{nm}: 15 topik", await pg.locator(".tq-fihris section button").count() == 15)
+                await pg.locator(".tja-nav button:has-text('Topik')").click(); await pg.wait_for_timeout(500); await foto(pg, nm + "_topik", True); cek(f"{nm}: 16 topik", await pg.locator(".tq-fihris section button").count() == 16)
                 await pg.locator(".tq-fihris button:has-text('Haji')").click(); await pg.wait_for_timeout(900)
                 cek(f"{nm}: bab haji ada fasal", await pg.locator(".fq-fasal-l button").count() == 3); await foto(pg, nm + "_haji", True)
                 await pg.locator(".fq-fasal-l button").nth(1).click(); await pg.wait_for_timeout(1500)
