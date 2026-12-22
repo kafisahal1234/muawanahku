@@ -27,7 +27,7 @@ export function SlideJadwal({ foto }) {
   const s = statusPsb();
   return html`<span class="psb jdw"><i class="psb-atap"></i><span class="jdw-foto">${foto}</span>
     <b class="psb-j"><span>Jadwal PSB</span></b><span class="jdw-th">${PSB.tahun}</span>
-    <span class="jdw-g">${PSB.gelombang.map(g => html`<span key=${g.n} class=${g.n === s.kini ? "kini" : ""}><b>Gelombang ${g.n}</b><em>${g.t[0]}<br />${g.t[1]}</em>${g.n === s.kini ? html`<i>Sedang dibuka</i>` : null}</span>`)}</span>
+    <span class="jdw-g">${PSB.gelombang.map(g => html`<span key=${g.n} style=${`--n:${g.n - 1}`} class=${g.n === s.kini ? "kini" : ""}><b>Gelombang ${g.n}</b><em>${g.t[0]}<br />${g.t[1]}</em>${g.n === s.kini ? html`<i>Sedang dibuka</i>` : null}</span>`)}</span>
     <span class="jdw-k">${s.teks}</span></span>`;
 }
 // poster asli dari pondok, utuh; ketuk = layar penuh

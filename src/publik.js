@@ -227,7 +227,7 @@ export function TamuBeranda() {
   return html`<div class="tm"><${KepalaTamu} />
     <div class="wrap tm-isi">
       <${LanjutQuran} />
-      <section class="tm-menu" aria-label="Menu"><div class="tm-ubin">${MENU().flatMap(x => x[1]).map(([ic, t, ke, p]) => html`<${Tile} icon=${ic} label=${t} color=${warnaMenu(ic)} onClick=${() => nav.go(ke, p || {})} />`)}</div></section>
+      <section class="tm-menu"><${Judul} t="Menu" /><div class="tm-ubin">${MENU().flatMap(x => x[1]).map(([ic, t, ke, p]) => html`<${Tile} icon=${ic} label=${t} color=${warnaMenu(ic)} onClick=${() => nav.go(ke, p || {})} />`)}</div></section>
       <${KartuPasang} />
       <div class="tm-dua"><${KartuHariIni} /><${SeringDitanya} /></div>
       <${Tunda} tinggi=${300}><${RakKabar} /></${Tunda}>
