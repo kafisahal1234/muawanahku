@@ -6912,7 +6912,7 @@ html .app.tamu .bnav.tm-nav button.on i{background:none!important;box-shadow:non
 .pt{position:relative;min-width:0;container-type:inline-size;--sisa:20px;--t:47cqw;--atas:calc(env(safe-area-inset-top,0px) + min(14px,env(safe-area-inset-top,0px)))}.pt>*{--u:.836cqw} /* iOS 26 memburamkan s.d. ±16px di bawah area jam */
 .pt-jalur{position:relative;isolation:isolate;display:grid;overflow:hidden;touch-action:pan-y pinch-zoom}
 .pt-k{grid-area:1/1;min-width:0;opacity:0;visibility:hidden}.pt-k.k{opacity:1;visibility:visible}.pt-k.a{z-index:1;opacity:1;visibility:visible;animation:ptGanti 1.1s ease-in-out both}
-.pt-k .pt-ken b,.pt-k .pt-papan,.pt-k .psb{transition:opacity .55s ease-in-out}.pt-k.k .pt-ken b,.pt-k.k .pt-papan,.pt-k.k .psb{opacity:0} /* tulisan slide lama pergi dulu supaya tidak bertumpuk */
+.pt-k .pt-ken b,.pt-k .psb{transition:opacity .55s ease-in-out}.pt-k.k .pt-ken b,.pt-k.k .psb{opacity:0} /* tulisan slide lama pergi dulu supaya tidak bertumpuk */
 .pt-s{position:relative;isolation:isolate;display:block;overflow:hidden;width:100%;height:calc(47vw + var(--sisa) + var(--atas));height:calc(var(--t) + var(--sisa) + var(--atas));padding:0;border:0;background:#22303D;color:#fff;font:inherit;text-align:left;text-decoration:none;-webkit-tap-highlight-color:transparent}
 .pt-s.polos{background:#22303D}
 a.pt-s,button.pt-s{cursor:pointer}
@@ -6922,12 +6922,9 @@ a.pt-s,button.pt-s{cursor:pointer}
 .pt-m.pas{inset:var(--atas) 0 auto;height:47vw;height:var(--t);object-fit:contain}
 .pt-ken,.pt-ken:after{position:absolute;inset:0;display:block}
 .pt-ken img{position:absolute;inset:0;width:100%;height:100%;object-position:50% min(0px,calc(var(--atas) - 15.5cqw))}
-.pt-ken:after{content:"";background:linear-gradient(180deg,rgba(12,44,92,.5),rgba(12,44,92,.28) 34%,transparent 58%)}
-.pt-papan{position:absolute;z-index:1;left:12px;right:12px;bottom:calc(var(--sisa) + 2.4cqw);display:grid;grid-template-columns:1fr 1fr 1.12fr;padding:1.9cqw 0;border-radius:3cqw;background:linear-gradient(100deg,#0A5148,#0C6E5E);box-shadow:inset 0 0 0 1.5px #E9BE5B}
-.pt-papan em{position:relative;color:#fff;font-size:max(12.5px,3.65cqw);line-height:1.22;font-weight:700;font-style:normal;letter-spacing:-.01em;text-align:center}
-.pt-papan em+em:before{content:"";position:absolute;left:0;top:14%;bottom:14%;width:1.5px;background:#E9BE5B;opacity:.75}
-.pt-ken b span{display:block}.pt-ken b i{display:inline-block;font-style:normal}
-.pt-ken b{position:absolute;z-index:1;left:16px;top:calc(var(--atas) + 1.2cqw);font-size:max(20px,6.1cqw);line-height:1.14;font-weight:800;letter-spacing:-.01em;color:#fff;text-shadow:0 1px 8px rgba(10,34,72,.35)}
+.pt-ken:after{content:"";background:radial-gradient(78% 62% at 8% 30%,rgba(8,34,78,.62),rgba(8,34,78,.4) 52%,transparent),linear-gradient(180deg,rgba(12,44,92,.42),transparent 50%)}
+.pt-ken b span,.pt-ken b em{display:block}.pt-ken b em{margin-top:1.1cqw;font-size:max(12px,3.35cqw);line-height:1.34;font-weight:700;font-style:normal;letter-spacing:-.005em;color:#FFEFC2}.pt-ken b i{display:inline-block;font-style:normal}
+.pt-ken b{position:absolute;z-index:1;left:16px;top:calc(var(--atas) + 1.2cqw);font-size:max(17px,5.05cqw);line-height:1.2;font-weight:800;white-space:nowrap;letter-spacing:-.01em;color:#fff;text-shadow:0 1px 2px rgba(8,28,62,.45),0 1px 9px rgba(8,28,62,.4)}
 .pt-kabur{position:absolute;z-index:-1;inset:-30px;width:calc(100% + 60px);height:calc(100% + 60px);object-fit:cover;filter:blur(22px)}
 .pt-muat{position:absolute;inset:0}
 .pt-teks{position:absolute;inset:auto 0 0;display:flex;flex-direction:column;align-items:flex-start;gap:5px;padding:52px 16px calc(14px + var(--sisa));background:linear-gradient(180deg,transparent,rgba(16,24,32,.86) 70%)}
@@ -6964,8 +6961,6 @@ a.pt-s,button.pt-s{cursor:pointer}
 /* v8.87 gerak poster = video PSB yang dulu di Beranda akun: tiap bagian muncul pelan berurutan, DIAM, satu kilau halus, lalu memudar. Jangan digoyang terus. */
 .pt{--g:1}@media (prefers-reduced-motion:reduce){.pt{--g:0}.pt .psb:after{display:none!important}}
 .pt-k:is(.a,.k) .pt-ken i{--gx:0px;--gy:.32em;animation:ptMuncul 1.1s cubic-bezier(.22,.61,.36,1) calc(.45s + var(--n)*.3s) both}
-.pt-k:is(.a,.k) .pt-papan{--gx:0px;--gy:2.4cqw;animation:ptMuncul .95s cubic-bezier(.22,.61,.36,1) 1.75s both}
-.pt-k:is(.a,.k) .pt-papan em{--gx:0px;--gy:1.2cqw;animation:ptMuncul 1s cubic-bezier(.22,.61,.36,1) calc(2.2s + var(--n)*.5s) both}
 .pt-k:is(.a,.k) .psb-j span{--gx:calc(var(--u)*-4);--gy:0;animation:ptMuncul .95s cubic-bezier(.22,.61,.36,1) .5s both}
 .pt-k:is(.a,.k) .psb-j span+span{--gx:calc(var(--u)*-4);--gy:0;animation:ptMuncul .95s cubic-bezier(.22,.61,.36,1) .9s both}
 .pt-k:is(.a,.k) .psb-santri{--gx:0px;--gy:calc(var(--u)*2.4);animation:ptMuncul 1.15s cubic-bezier(.22,.61,.36,1) 1.35s both}
