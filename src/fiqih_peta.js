@@ -63,7 +63,12 @@ export const BAB_FQ = [
     syafii: [["fq-fathulqarib", 61, 63, "hal. 61–63"]], banding: [["fq-jaziri-1", 654, null, "Juz 1 · Kurban"]] },
   { id: "qadha", judul: "Sumpah, Peradilan & Kesaksian", ar: "الأَقْضِيَة", ket: "Sumpah dan nadzar, hakim, saksi, dan pembuktian.",
     syafii: [["fq-fathulqarib", 64, 68, "hal. 64–68"]] },
+  // v8.61 adab & akhlak (isi dari bank tanya jawab)
+  { id: "adabquran", judul: "Adab Al-Qur'an", ar: "آدَابُ الْقُرْآنِ", ket: "Adab membaca, menghafal, belajar, dan mengajarkan Al-Qur'an." },
+  { id: "adabilmu", judul: "Adab Menuntut Ilmu", ar: "آدَابُ الْعِلْمِ", ket: "Niat belajar, adab kepada guru, cara belajar, dan menjaga hafalan." },
+  { id: "hati", judul: "Hati & Akhlak", ar: "تَزْكِيَةُ النَّفْسِ", ket: "Ikhlas, taubat, sabar, menahan marah, menjaga lisan, dan istiqamah." },
 ];
+export const KELOMPOK_FQ = [["Ibadah", ["thaharah", "sholat", "puasa", "zakat", "haji", "jenazah"]], ["Adab dan hati", ["adabquran", "adabilmu", "hati"]], ["Muamalah dan keluarga", ["muamalah", "nikah", "waris"]], ["Lainnya", ["makanan", "jinayat", "qadha"]]];
 
 const J = (a, b, l) => ["fq-jaziri-1", a, b, l];
 const B = (a, l) => ["fq-bidayah", a, null, l];
@@ -193,7 +198,12 @@ export const MASALAH = [
 // v8.36: isi lengkap (jawaban singkat, vonis 4 mazhab, rincian, contoh, kutipan kitab, istilah) + masalah baru (muamalah dll.)
 for (const m of MASALAH) Object.assign(m, TAMBAH[m.id] || {});
 MASALAH.push(...BARU);
+// v8.61 nama kelompok disamakan dengan bank tanya jawab (nama lama tetap bisa dicari)
+const SUB_SAMA = { Haid: "Haid & nifas", "Fardhu wudhu": "Wudhu", "Pembatal wudhu": "Wudhu", "Al-Fatihah": "Rukun", Qunut: "Sunnah sholat", "Sholat Jumat": "Jum'at", "Sholat musafir": "Safar", "Uzur puasa": "Keringanan", Riba: "Jual beli", Khiyar: "Jual beli", "Pesanan (salam)": "Jual beli", "Utang & riba": "Utang & gadai", "Gadai (rahn)": "Utang & gadai", "Bagi hasil (qiradh)": "Kerja sama", "Sewa (ijarah)": "Sewa & upah" };
+for (const m of MASALAH) if (SUB_SAMA[m.sub]) { m.alias = [...(m.alias || []), m.sub]; m.sub = SUB_SAMA[m.sub]; }
 for (const b of BAB_FQ) if (POKOK_BARU[b.id]) b.pokok = [...(b.pokok || []), ...POKOK_BARU[b.id]];
+// v8.61 bank tanya jawab (paket "kitab") digabung sekali setelah paketnya termuat
+export function pasangBank(l) { if (!l || !l.length || masalahFq(l[0].id)) return; MASALAH.push(...l.map(m => ({ ...m, alias: m.alias ? m.alias.split("|") : [], bank: 1 }))); }
 export const babFq = id => BAB_FQ.find(b => b.id === id) || null;
 export const masalahFq = id => MASALAH.find(m => m.id === id) || null;
 // dipakai Video Islami & Artikel Islami: judul mana yang membahas masalah apa

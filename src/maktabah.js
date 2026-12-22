@@ -77,8 +77,9 @@ function Lencana({ m }) {
   return html`<span class=${"mk-st " + c}>${t}</span>`;
 }
 function KartuKitab({ m, lebar }) {
+  const biasa = m.status === "lengkap" || m.status === "aplikasi"; // lencana hanya untuk yang belum lengkap, supaya tidak berulang di semua kitab
   return html`<button type="button" class=${"mk-kk" + (lebar ? " lebar" : "")} onClick=${() => nav.go("maktabahKitab", { k: m.k })}>
-    <${Sampul} m=${m} /><span class="mk-kk-t"><b>${m.judul}</b><small>${(PENGARANG[m.pg] || {}).nama || ""}</small><${Lencana} m=${m} /></span></button>`;
+    <${Sampul} m=${m} /><span class="mk-kk-t"><b>${m.judul}</b><small>${(PENGARANG[m.pg] || {}).nama || ""}</small>${lebar && m.isi ? html`<em>${m.isi}</em>` : null}${biasa ? null : html`<${Lencana} m=${m} />`}</span></button>`;
 }
 // v8.55: setiap layar Maktabah memakai tema kitab + tombol terang/gelap yang selalu terlihat di kepala
 function Kepala({ judul, sub, kanan, gelap }) {
@@ -107,50 +108,46 @@ export const Maktabah = () => html`<div class="mk"><${Kepala} judul="Maktabah" s
 // isi Maktabah; tanam = di dalam menu Fiqih & Kitab (tanpa kepala sendiri)
 export function MaktabahIsi({ tanam }) {
   useApp();
-  const [tab, setTab0] = useState(() => LS.baca("mq:mk-tab", "beranda")), [q, setQ] = useState(""), [mode, setMode] = useState("kitab"), [, segar] = useState(0);
+  const [tab, setTab0] = useState(() => LS.baca("mq:mk-tab", "beranda")), [q, setQ] = useState(""), [, segar] = useState(0);
   const setTab = t => { setTab0(t); LS.tulis("mq:mk-tab", t); };
   useEffect(() => { pasangHurufMk(); muatKitab().then(() => segar(x => x + 1)); muatDzikir().then(d => { _arbain = d; segar(x => x + 1); }).catch(() => { }); }, []);
   const nPg = new Set(KITAB.map(m => m.pg)).size;
-  const n = normal(q);
-  const hasil = !q.trim() ? null : mode === "kitab" ? KITAB.filter(m => normal([m.judul, m.jl, (PENGARANG[m.pg] || {}).nama, m.isi, fanById(m.fan).j, m.jenis].join(" ")).includes(n) || (m.ar && normAr(m.ar).includes(normAr(q))))
-    : mode === "pengarang" ? Object.entries(PENGARANG).filter(([, p]) => normal(p.nama + " " + p.asal).includes(n) || normAr(p.ar).includes(normAr(q)))
-    : cariIbarat(q);
+  // v8.61 satu kotak cari: judul kitab, pengarang, dan kalimat di dalam kitab sekaligus
+  const n = normal(q), qa = normAr(q.trim()), arab = /[\u0600-\u06FF]/.test(q);
+  const hasil = q.trim().length < 2 ? null : {
+    kitab: KITAB.filter(m => (n && normal([m.judul, m.jl, (PENGARANG[m.pg] || {}).nama, m.isi, fanById(m.fan).j, m.jenis].join(" ")).includes(n)) || (arab && m.ar && normAr(m.ar).includes(qa))),
+    pengarang: Object.entries(PENGARANG).filter(([, p]) => (n && normal(p.nama + " " + p.asal).includes(n)) || (arab && normAr(p.ar).includes(qa))),
+    ibarat: q.trim().length > 2 ? cariIbarat(q) : [] };
   const akhir = riwayat().filter(x => kitabById(x.k)).slice(0, 3);
   return html`<div class=${tanam ? "mk mk-tanam" : "wrap"}>
-      <section class="mk-hero">
-        <p class="mk-hero-ar" dir="rtl">مَكْتَبَةُ الْمَعُوْنَةِ</p>
-        <h1>Kitab ulama, siap dibaca dan dipahami</h1>
-        <div class="mk-mode">${[["kitab", "Kitab"], ["pengarang", "Pengarang"], ["ibarat", "Ibarat"]].map(([v, t]) => html`<button type="button" class=${mode === v ? "on" : ""} onClick=${() => setMode(v)}>${t}</button>`)}</div>
-        <label class="mk-cari"><${Icon} n="search" s=${18} /><input type="search" value=${q} onInput=${e => setQ(e.target.value)}
-          placeholder=${mode === "kitab" ? "Cari judul kitab atau bidang ilmu" : mode === "pengarang" ? "Cari nama pengarang" : "Cari ibarat: Arab atau Indonesia"} />
-          ${q ? html`<button type="button" aria-label="Hapus" onClick=${() => setQ("")}><${Icon} n="x" s=${16} /></button>` : null}</label>
-        <div class="mk-angka"><span><b>${KITAB.length}</b> kitab</span><span><b>${nPg}</b> pengarang</span><span><b>${FAN.length}</b> bidang ilmu</span></div>
-      </section>
+      <section class="mk-pustaka"><div><p>${KITAB.length} kitab dari ${nPg} pengarang</p><i dir="rtl">مَكْتَبَةُ الْمَعُوْنَةِ</i></div>
+        <label class="mk-cari"><${Icon} n="search" s=${18} /><input type="search" value=${q} onInput=${e => setQ(e.target.value)} aria-label="Cari di Maktabah" placeholder="Judul, pengarang, atau kalimat di kitab" />
+          ${q ? html`<button type="button" aria-label="Hapus" onClick=${() => setQ("")}><${Icon} n="x" s=${16} /></button>` : null}</label></section>
 
-      ${hasil ? html`<${HasilCari} mode=${mode} hasil=${hasil} q=${q} />` : html`
+      ${hasil ? html`<${HasilCari} hasil=${hasil} q=${q} />` : html`
       ${akhir.length ? html`<p class="bt-label">Lanjutkan membaca</p><div class="mk-lanjut mk-lanjut2">${akhir.map(x => { const m = kitabById(x.k);
         return html`<button type="button" onClick=${() => nav.go("maktabahBaca", { k: x.k, n: x.n })}><${Sampul} m=${m} /><span><b>${m.judul}</b><small>${x.j || ""}</small></span><${Icon} n="right" s=${17} c="#9AB0A5" /></button>`; })}</div>` : null}
-      <div class="mk-seg"><${Seg} items=${[["beranda", "Rak kitab"], ["katalog", "Katalog"], ["pengarang", "Pengarang"]]} value=${tab} onChange=${setTab} /></div>
+      <div class="mk-seg"><${Seg} items=${[["beranda", "Per bidang"], ["katalog", "Semua kitab"], ["pengarang", "Pengarang"]]} value=${tab} onChange=${setTab} /></div>
       ${tab === "beranda" ? html`<${TabBeranda} />` : tab === "katalog" ? html`<${TabKatalog} />` : html`<${TabPengarang} />`}`}
       ${bolehKelolaBuku() ? html`<button type="button" class="mk-ko-masuk" onClick=${() => nav.go("koreksiKitab")}><${Icon} n="flag" s=${18} /><span><b>Laporan salah ketik</b><small>Kiriman pembaca dari tombol bendera di halaman kitab</small></span><${Icon} n="chev" s=${16} /></button>` : null}
       <p class="bt-catat">Teks kitab dari cetakan lama yang bebas hak cipta. Terjemah dan penjelasan disusun tim pondok (dibantu AI) dan perlu dicek ustadz. Bila ragu dalam amalan, tanyakan guru.</p>
     </div>`;
 }
-function HasilCari({ mode, hasil, q }) {
-  if (!hasil.length) return html`<p class="bt-pet">Tidak ditemukan. Coba kata lain${mode === "ibarat" ? ", atau ketik huruf Arab tanpa harakat" : ""}.</p>`;
-  if (mode === "kitab") return html`<div class="mk-grid">${hasil.map(m => html`<${KartuKitab} m=${m} />`)}</div>`;
-  if (mode === "pengarang") return html`<div class="bt-kartu">${hasil.map(([id, p]) => html`<${BarisPengarang} id=${id} p=${p} />`)}</div>`;
-  return html`<p class="bt-label">${hasil.length} ibarat ditemukan</p><div class="bt-kartu">${hasil.map(r => html`<button type="button" class="mk-ib-r" onClick=${() => nav.go("maktabahBaca", { k: r.m.k, n: r.h.n, cari: q })}>
-    <span class="mk-ib-k">${r.m.judul} · ${r.h.judul}</span>${r.ar ? html`<span class="mk-ib-ar" dir="rtl">…${r.ar}…</span>` : null}${r.tr ? html`<small>…${r.tr}…</small>` : null}</button>`)}</div>`;
-}
-function TabBeranda() {
-  const siap = KITAB.filter(m => m.status === "lengkap" || m.status === "aplikasi");
+function HasilCari({ hasil, q }) {
+  const { kitab, pengarang, ibarat } = hasil;
+  if (!kitab.length && !pengarang.length && !ibarat.length) return html`<p class="bt-pet">Tidak ditemukan. Coba kata lain, atau ketik huruf Arab tanpa harakat.</p>`;
   return html`<div>
-    <p class="bt-label">Siap dibaca</p><div class="mk-rak">${siap.map(m => html`<${KartuKitab} m=${m} />`)}</div>
-    ${FAN.map(f => { const l = KITAB.filter(m => m.fan === f.id); if (!l.length) return null;
-      return html`<section class="mk-fan" style=${`--w:${f.w}`}><header><span class="mk-fan-ar" dir="rtl">${f.ar}</span><span><b>${f.j}</b><small>${f.ket} · ${l.length} kitab</small></span></header>
-        <div class="mk-rak">${l.map(m => html`<${KartuKitab} m=${m} />`)}</div></section>`; })}
-  </div>`;
+    ${kitab.length ? html`<p class="bt-label">Kitab</p><div class="mk-lebar-l">${kitab.map(m => html`<${KartuKitab} m=${m} lebar />`)}</div>` : null}
+    ${pengarang.length ? html`<p class="bt-label">Pengarang</p><div class="bt-kartu">${pengarang.map(([id, p]) => html`<${BarisPengarang} id=${id} p=${p} />`)}</div>` : null}
+    ${ibarat.length ? html`<p class="bt-label">Di dalam kitab</p><div class="bt-kartu">${ibarat.map(r => html`<button type="button" class="mk-ib-r" onClick=${() => nav.go("maktabahBaca", { k: r.m.k, n: r.h.n, cari: q })}>
+      <span class="mk-ib-k">${r.m.judul}, ${r.h.judul}</span>${r.ar ? html`<span class="mk-ib-ar" dir="rtl">…${r.ar}…</span>` : null}${r.tr ? html`<small>…${r.tr}…</small>` : null}</button>`)}</div>` : null}</div>`;
+}
+// rak per bidang: kitab yang siap dibaca di depan; bidang yang kitabnya sedikit ditulis melebar beserta isinya (tidak menyisakan ruang kosong)
+const URUT_ST = { lengkap: 0, aplikasi: 0, bertahap: 1, rujukan: 2, segera: 3 };
+function TabBeranda() {
+  return html`<div class="mk-rakan">${FAN.map(f => { const l = KITAB.filter(m => m.fan === f.id).sort((a, b) => URUT_ST[a.status] - URUT_ST[b.status]); if (!l.length) return null;
+    return html`<section key=${f.id} class=${l.length > 2 ? "panjang" : ""} style=${`--w:${f.w}`}><header><span><b>${f.j}</b><small>${f.ket}</small></span><i dir="rtl">${f.ar}</i></header>
+      ${l.length > 2 ? html`<div class="mk-rak">${l.map(m => html`<${KartuKitab} m=${m} />`)}</div>` : html`<div class="mk-lebar-l">${l.map(m => html`<${KartuKitab} m=${m} lebar />`)}</div>`}</section>`; })}</div>`;
 }
 function TabKatalog() {
   const [fan, setFan] = useState("semua"), [st, setSt] = useState("semua");

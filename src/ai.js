@@ -77,9 +77,9 @@ function pesanGalat(e) {
   const m = String((e && (e.message || e.code)) || e || ""), st = (m.match(/\[(\d{3})/) || [])[1] || "";
   const kode = st ? ` (kode ${st})` : "";
   if (e && e.batas) return m;
-  if (/app-check|appCheck|APP_CHECK/i.test(m)) return "AI menolak permintaan karena pemeriksaan keamanan aplikasi (App Check). Muat ulang aplikasi lalu coba lagi.";
+  if (/app-check|appCheck|APP_CHECK/i.test(m)) return `AI ditolak pemeriksaan keamanan${kode}. Tutup lalu buka lagi aplikasi. Bila tetap begini, Admin perlu mendaftarkan alamat ${typeof location !== "undefined" ? location.hostname : "aplikasi"} di reCAPTCHA (kunci App Check).`;
   if (typeof navigator !== "undefined" && navigator.onLine === false || /Failed to fetch|NetworkError|network/i.test(m)) return "Asisten AI butuh internet. Sambungkan HP ke internet lalu coba lagi — menu lain tetap bisa dipakai tanpa sinyal.";
-  if (/app ?check|appcheck|UNAUTHENTICATED/i.test(m) || st === "401") return "AI ditolak App Check" + kode + ". Tutup aplikasi lalu buka lagi; bila masih, tunggu 10 menit (kunci reCAPTCHA baru perlu waktu).";
+  if (/app ?check|appcheck|UNAUTHENTICATED/i.test(m) || st === "401") return `AI ditolak pemeriksaan keamanan${kode}. Tutup lalu buka lagi aplikasi. Bila tetap begini, Admin perlu mendaftarkan alamat ${typeof location !== "undefined" ? location.hostname : "aplikasi"} di reCAPTCHA (kunci App Check).`;
   if (/api-not-enabled|SERVICE_DISABLED|has not been used|is disabled/i.test(m)) return "AI belum diaktifkan di Firebase" + kode + ". Admin perlu membuka Firebase → AI Logic → Get started (pilih Gemini Developer API).";
   if (/429|quota|RESOURCE_EXHAUSTED/i.test(m)) return "Kuota AI gratis pondok sedang habis (dipakai bersama semua akun). Coba lagi 1 menit lagi. Bila sering terjadi, Admin bisa mengaktifkan paket berbayar di Firebase (biaya sangat kecil).";
   if (/not_granted/i.test(m)) return "Izin memakai AI belum diberikan.";

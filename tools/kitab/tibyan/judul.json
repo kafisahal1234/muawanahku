@@ -1,0 +1,481 @@
+[
+ {
+  "id": "mukadimah",
+  "j": "Khutbah kitab",
+  "ar": "خُطْبَةُ الْكِتَابِ",
+  "fasal": [
+   {
+    "j": "Pembukaan dan alasan menyusun kitab ini",
+    "ar": "خُطْبَةُ الْكِتَابِ",
+    "dari": [
+     [
+      0,
+      0
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "b1",
+  "j": "Bab 1 · Keutamaan membaca dan membawa Al-Qur'an",
+  "ar": "الْبَابُ الْأَوَّلُ فِيْ فَضِيْلَةِ تِلَاوَةِ الْقُرْآنِ وَحَمَلَتِهِ",
+  "fasal": [
+   {
+    "j": "Keutamaan membaca Al-Qur'an dan pembawanya",
+    "ar": "الْبَابُ الْأَوَّلُ فِيْ فَضِيْلَةِ تِلَاوَةِ الْقُرْآنِ وَحَمَلَتِهِ",
+    "dari": [
+     [
+      1,
+      0
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "b2",
+  "j": "Bab 2 · Mendahulukan ahli Al-Qur'an",
+  "ar": "الْبَابُ الثَّانِيْ فِيْ تَرْجِيْحِ الْقِرَاءَةِ وَالْقَارِئِ عَلَى غَيْرِهِمَا",
+  "fasal": [
+   {
+    "j": "Mendahulukan bacaan dan pembaca Al-Qur'an",
+    "ar": "الْبَابُ الثَّانِيْ فِيْ تَرْجِيْحِ الْقِرَاءَةِ وَالْقَارِئِ عَلَى غَيْرِهِمَا",
+    "dari": [
+     [
+      2,
+      0
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "b3",
+  "j": "Bab 3 · Memuliakan ahli Al-Qur'an",
+  "ar": "الْبَابُ الثَّالِثُ فِيْ إِكْرَامِ أَهْلِ الْقُرْآنِ وَالنَّهْيِ عَنْ أَذَاهُمْ",
+  "fasal": [
+   {
+    "j": "Memuliakan ahli Al-Qur'an dan larangan menyakiti mereka",
+    "ar": "الْبَابُ الثَّالِثُ فِيْ إِكْرَامِ أَهْلِ الْقُرْآنِ وَالنَّهْيِ عَنْ أَذَاهُمْ",
+    "dari": [
+     [
+      3,
+      0
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "b4",
+  "j": "Bab 4 · Adab pengajar dan pelajar Al-Qur'an",
+  "ar": "الْبَابُ الرَّابِعُ فِيْ آدَابِ مُعَلِّمِ الْقُرْآنِ وَمُتَعَلِّمِهِ",
+  "fasal": [
+   {
+    "j": "Pengantar bab adab guru dan murid",
+    "ar": "الْبَابُ الرَّابِعُ فِيْ آدَابِ مُعَلِّمِ الْقُرْآنِ وَمُتَعَلِّمِهِ",
+    "dari": [
+     [
+      4,
+      0
+     ]
+    ]
+   },
+   {
+    "j": "Niat ikhlas mencari ridha Allah",
+    "ar": "فَصْلٌ",
+    "dari": [
+     [
+      4,
+      1
+     ]
+    ]
+   },
+   {
+    "j": "Tidak menjadikan Al-Qur'an jalan mencari dunia",
+    "ar": "فَصْلٌ",
+    "dari": [
+     [
+      4,
+      2
+     ]
+    ]
+   },
+   {
+    "j": "Tidak bangga dengan banyaknya murid",
+    "ar": "فَصْلٌ",
+    "dari": [
+     [
+      4,
+      3
+     ]
+    ]
+   },
+   {
+    "j": "Akhlak yang harus dimiliki pengajar",
+    "ar": "فَصْلٌ",
+    "dari": [
+     [
+      4,
+      4
+     ]
+    ]
+   },
+   {
+    "j": "Lemah lembut dan menyambut murid",
+    "ar": "فَصْلٌ",
+    "dari": [
+     [
+      4,
+      5
+     ]
+    ]
+   },
+   {
+    "j": "Tulus menasihati dan menyayangi murid",
+    "ar": "فَصْلٌ",
+    "dari": [
+     [
+      4,
+      6
+     ]
+    ]
+   },
+   {
+    "j": "Mendidik adab secara bertahap",
+    "ar": "فَصْلٌ",
+    "dari": [
+     [
+      4,
+      7
+     ]
+    ]
+   },
+   {
+    "j": "Mengajar adalah fardhu kifayah",
+    "ar": "فَصْلٌ",
+    "dari": [
+     [
+      4,
+      8
+     ]
+    ]
+   },
+   {
+    "j": "Bersemangat mengajar dan sesuai kemampuan murid",
+    "ar": "فَصْلٌ",
+    "dari": [
+     [
+      4,
+      9
+     ]
+    ]
+   },
+   {
+    "j": "Mendahulukan yang datang lebih dulu",
+    "ar": "فَصْلٌ",
+    "dari": [
+     [
+      4,
+      10
+     ]
+    ]
+   },
+   {
+    "j": "Tidak menolak murid karena niatnya belum lurus",
+    "ar": "فَصْلٌ",
+    "dari": [
+     [
+      4,
+      11
+     ]
+    ]
+   },
+   {
+    "j": "Duduk, pakaian, dan sikap guru ketika mengajar",
+    "ar": "فَصْلٌ",
+    "dari": [
+     [
+      4,
+      12
+     ]
+    ]
+   },
+   {
+    "j": "Menjaga kemuliaan ilmu",
+    "ar": "فَصْلٌ",
+    "dari": [
+     [
+      4,
+      13
+     ]
+    ]
+   },
+   {
+    "j": "Adab pelajar: membersihkan hati dan rendah hati",
+    "ar": "فَصْلٌ",
+    "dari": [
+     [
+      4,
+      14
+     ]
+    ]
+   },
+   {
+    "j": "Memilih guru dan menghormatinya",
+    "ar": "فَصْلٌ",
+    "dari": [
+     [
+      4,
+      15
+     ]
+    ]
+   },
+   {
+    "j": "Adab masuk ke majelis guru",
+    "ar": "فَصْلٌ",
+    "dari": [
+     [
+      4,
+      16
+     ]
+    ]
+   },
+   {
+    "j": "Adab dengan teman satu majelis",
+    "ar": "فَصْلٌ",
+    "dari": [
+     [
+      4,
+      17
+     ]
+    ]
+   },
+   {
+    "j": "Memilih waktu setoran dan sabar terhadap guru",
+    "ar": "فَصْلٌ",
+    "dari": [
+     [
+      4,
+      18
+     ]
+    ]
+   },
+   {
+    "j": "Tekun belajar selagi muda",
+    "ar": "فَصْلٌ",
+    "dari": [
+     [
+      4,
+      19
+     ]
+    ]
+   },
+   {
+    "j": "Belajar pagi hari, menjaga hafalan, tidak hasad",
+    "ar": "فَصْلٌ",
+    "dari": [
+     [
+      4,
+      20
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "b5",
+  "j": "Bab 5 · Adab pembawa Al-Qur'an",
+  "ar": "الْبَابُ الْخَامِسُ فِيْ آدَابِ حَامِلِ الْقُرْآنِ",
+  "fasal": [
+   {
+    "j": "Akhlak pembawa Al-Qur'an",
+    "ar": "الْبَابُ الْخَامِسُ فِيْ آدَابِ حَامِلِ الْقُرْآنِ",
+    "dari": [
+     [
+      5,
+      0
+     ]
+    ]
+   },
+   {
+    "j": "Menjadikan Al-Qur'an mata pencaharian dan hukum upah mengajar",
+    "ar": "فَصْلٌ",
+    "dari": [
+     [
+      5,
+      1
+     ]
+    ]
+   },
+   {
+    "j": "Menjaga bacaan dan lama mengkhatamkan",
+    "ar": "فَصْلٌ",
+    "dari": [
+     [
+      5,
+      2
+     ]
+    ]
+   },
+   {
+    "j": "Menjaga bacaan di malam hari",
+    "ar": "فَصْلٌ فِي الْمُحَافَظَةِ عَلَى الْقِرَاءَةِ بِاللَّيْلِ",
+    "dari": [
+     [
+      5,
+      3
+     ]
+    ]
+   },
+   {
+    "j": "Menjaga hafalan agar tidak lupa",
+    "ar": "فَصْلٌ فِي الْأَمْرِ بِتَعَهُّدِ الْقُرْآنِ وَالتَّحْذِيْرِ مِنْ تَعْرِيْضِهِ لِلنِّسْيَانِ",
+    "dari": [
+     [
+      5,
+      4
+     ]
+    ]
+   },
+   {
+    "j": "Tertidur dari bacaan rutin (wirid)",
+    "ar": "فَصْلٌ فِيْمَنْ نَامَ عَنْ وِرْدِهِ",
+    "dari": [
+     [
+      5,
+      5
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "b6",
+  "j": "Bab 6 · Adab membaca Al-Qur'an (bagian awal)",
+  "ar": "الْبَابُ السَّادِسُ فِيْ آدَابِ الْقِرَاءَةِ",
+  "fasal": [
+   {
+    "j": "Ikhlas dan merasa bermunajat kepada Allah",
+    "ar": "الْبَابُ السَّادِسُ فِيْ آدَابِ الْقِرَاءَةِ",
+    "dari": [
+     [
+      6,
+      0
+     ]
+    ]
+   },
+   {
+    "j": "Bersiwak dan membersihkan mulut",
+    "ar": "فَصْلٌ",
+    "dari": [
+     [
+      6,
+      1
+     ]
+    ]
+   },
+   {
+    "j": "Suci dari hadats, hukum junub dan haid",
+    "ar": "فَصْلٌ",
+    "dari": [
+     [
+      6,
+      2
+     ]
+    ]
+   },
+   {
+    "j": "Tayammum bagi yang junub untuk membaca",
+    "ar": "فَصْلٌ",
+    "dari": [
+     [
+      6,
+      3
+     ]
+    ]
+   },
+   {
+    "j": "Tempat membaca: masjid, pemandian, dan jalan",
+    "ar": "فَصْلٌ",
+    "dari": [
+     [
+      6,
+      4
+     ]
+    ]
+   },
+   {
+    "j": "Menghadap kiblat dan cara duduk",
+    "ar": "فَصْلٌ",
+    "dari": [
+     [
+      6,
+      5
+     ]
+    ]
+   },
+   {
+    "j": "Ta'awudz dan basmalah",
+    "ar": "فَصْلٌ",
+    "dari": [
+     [
+      6,
+      6
+     ]
+    ]
+   },
+   {
+    "j": "Khusyuk dan tadabbur",
+    "ar": "فَصْلٌ",
+    "dari": [
+     [
+      6,
+      7
+     ]
+    ]
+   },
+   {
+    "j": "Mengulang ayat untuk tadabbur",
+    "ar": "فَصْلٌ فِي اسْتِحْبَابِ تَرْدِيْدِ الْآيَةِ لِلتَّدَبُّرِ",
+    "dari": [
+     [
+      6,
+      8
+     ]
+    ]
+   },
+   {
+    "j": "Menangis ketika membaca",
+    "ar": "فَصْلٌ فِي الْبُكَاءِ عِنْدَ قِرَاءَةِ الْقُرْآنِ",
+    "dari": [
+     [
+      6,
+      9
+     ]
+    ]
+   },
+   {
+    "j": "Membaca dengan tartil",
+    "ar": "فَصْلٌ",
+    "dari": [
+     [
+      6,
+      10
+     ]
+    ]
+   },
+   {
+    "j": "Berdoa ketika melewati ayat rahmat dan azab",
+    "ar": "فَصْلٌ",
+    "dari": [
+     [
+      6,
+      11
+     ]
+    ]
+   }
+  ]
+ }
+]

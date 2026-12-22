@@ -27,6 +27,11 @@ export function halamanDari(m, d) {
     return d.fasal.map(f => ({ n: f.n, bab: `Bab ${f.n}`, babAr: `بَابٌ ${angkaArab(f.n)}`, judul: f.j, judulAr: f.ar,
       blok: [...f.intro.map(x => ({ ar: x.ar, tr: x.tr })), ...f.hadits.flatMap(h => h.isi.map((x, i) => i ? { ar: x.ar, tr: x.tr } : { ar: `(${angkaArab(h.no)}) ${x.ar}`, tr: `${h.no}. ${x.tr}` }))] }));
   }
+  if (m.src === "paket" && m.k === "tibyan") { // v8.61: satu halaman = satu fasal; judul bab di fasal pertama tiap bab
+    return d.bagian.flatMap(b => b.fasal.map(n => d.fasal.find(f => f.n === n)).filter(Boolean).map(f => ({
+      n: f.n, bab: b.j, babAr: b.ar, judul: f.j, judulAr: f.ar,
+      blok: f.isi.map(x => x.s ? { bait: x.s, tr: x.tr, syair: 1 } : { ar: x.ar, tr: x.tr }) })));
+  }
   if (m.src === "paket" && m.k === "ihya") { // v8.60: satu halaman = satu tugas (adab murid & guru), syair per bait
     return d.bagian.flatMap(b => b.fasal.map(n => d.fasal.find(f => f.n === n)).filter(Boolean).map(f => ({
       n: f.n, bab: b.j, babAr: b.ar, judul: f.j, judulAr: f.ar, blok: f.isi.map(x => x.s ? { bait: x.s, tr: x.tr, syair: 1 } : { ar: x.ar, tr: x.tr }) })));
