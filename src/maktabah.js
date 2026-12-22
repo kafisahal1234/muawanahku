@@ -239,11 +239,13 @@ export function MaktabahPengarang({ id }) {
 
 // ========== Pembaca kitab ==========
 // Muqaddimah disisipkan sebagai halaman pertama (Riyadhus Shalihin v8.67, Bulughul Maram v8.73) → tanda, catatan, dan coretan yang sudah ada digeser satu halaman (sekali saja)
-["riyadh", "bulugh"].forEach(k => {
-  const g = LS.baca("mq:mk-geser", {}); if (g[k]) return;
-  ["tanda", "catat", "stb", "pena"].forEach(f => { const o = LS.baca("mq:mk-" + f + ":" + k, null); if (!o || Array.isArray(o)) return; const x = {}; Object.keys(o).forEach(key => { const [i, ...j] = key.split("-"); x[[+i + 1, ...j].join("-")] = o[key]; }); LS.tulis("mq:mk-" + f + ":" + k, x); });
-  const lp = LS.baca("mq:mk-lapor:" + k, null); if (Array.isArray(lp)) LS.tulis("mq:mk-lapor:" + k, lp.map(r => ({ ...r, i: r.i + 1 })));
-  LS.tulis("mq:mk-geser", { ...g, [k]: 1 });
+// Ihya' bertahap: bagian baru disisipkan di tempatnya. Tiap baris = [kitab, tahap, mulai indeks lama, jumlah halaman yang disisipkan]; dijalankan berurutan, sekali saja per HP
+[["riyadh", 1, 0, 1], ["bulugh", 1, 0, 1], ["ihya", 1, 0, 19]].forEach(([k, tahap, dari, geser]) => {
+  const g = LS.baca("mq:mk-geser", {}); if ((g[k] || 0) >= tahap) return;
+  const pindah = i => +i >= dari ? +i + geser : +i;
+  ["tanda", "catat", "stb", "pena"].forEach(f => { const o = LS.baca("mq:mk-" + f + ":" + k, null); if (!o || Array.isArray(o)) return; const x = {}; Object.keys(o).forEach(key => { const [i, ...j] = key.split("-"); x[[pindah(i), ...j].join("-")] = o[key]; }); LS.tulis("mq:mk-" + f + ":" + k, x); });
+  const lp = LS.baca("mq:mk-lapor:" + k, null); if (Array.isArray(lp)) LS.tulis("mq:mk-lapor:" + k, lp.map(r => ({ ...r, i: pindah(r.i) })));
+  LS.tulis("mq:mk-geser", { ...g, [k]: tahap });
 });
 // satu halaman kitab; digambar ulang hanya bila isinya sendiri berubah (menggulir, ganti nomor halaman, dan stabilo di halaman lain tidak menyentuhnya)
 // bait: ukuran huruf seragam per halaman agar dua belahan bait muat sebaris. Dipanggil sebelum layar digambar dan sebelum posisi gulir
