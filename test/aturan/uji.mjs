@@ -437,6 +437,38 @@ await cek("wali baca data ringkas", assertSucceeds(getDocs(collection(wl, "mk_sa
 await cek("wali tulis data ringkas ditolak", assertFails(setDoc(doc(wl, "mk_santriRingkas/s001"), { nama: "Ganti" })));
 await cek("staf hapus data ringkas", assertSucceeds(deleteDoc(doc(st9, "mk_santriRingkas/s002"))));
 await cek("staf tandai dirinya tidak dihapus? ubah status sendiri ditolak", assertFails(updateDoc(doc(st9, "mk_staffEdit/kaafi"), { hapus: true })));
+// v8.97 perangkat akun, jatah AI, catatan hafalan & kesehatan
+{ const hp = { pelaku: "kaafi", hp: "Android · Chrome", versi: "v8.97", ts: 1 }, hari = Math.floor((Date.now() + 252e5) / 864e5), jt = (p, h = hari) => p + "_" + h;
+  await env.withSecurityRulesDisabled(async c => { const d = c.firestore();
+    for (const k of ["mk_kesehatan", "mk_prestasi"]) { await setDoc(doc(d, k + "/a1"), { santri: "s001" }); await setDoc(doc(d, k + "/a2"), { santri: "s002" }); }
+    await setDoc(doc(d, "mk_rencana/s001_x"), { santri: "s001" }); await setDoc(doc(d, "mk_pengganti/p1"), { guru: "kaafi" }); await setDoc(doc(d, "mk_sesi/hpLain"), { jenis: "staff" }); await setDoc(doc(d, "mk_perangkat/hpLain"), hp); });
+  const uidSt = "stafV897", s = env.authenticatedContext(uidSt).firestore(), sSt = await env.withSecurityRulesDisabled(async c => { const d = c.firestore(); const x = (await getDoc(doc(d, "mk_akun/kafi"))).data(); await setDoc(doc(d, "mk_sesi/" + uidSt), { jenis: "staff", u: "kafi", h: x.hash, sid: "kaafi" }); });
+  await cek("HP mencatat dirinya", assertSucceeds(setDoc(doc(s, "mk_perangkat/" + uidSt), hp)));
+  await cek("HP mengaku akun lain ditolak", assertFails(setDoc(doc(s, "mk_perangkat/" + uidSt), { ...hp, pelaku: "admin" })));
+  await cek("HP menulis untuk HP lain ditolak", assertFails(setDoc(doc(s, "mk_perangkat/x9"), hp)));
+  await cek("staf baca daftar HP ditolak", assertFails(getDocs(collection(s, "mk_perangkat"))));
+  await cek("Admin baca daftar HP", assertSucceeds(getDocs(collection(ad, "mk_perangkat"))));
+  await cek("staf mengeluarkan HP lain ditolak", assertFails(deleteDoc(doc(s, "mk_sesi/hpLain"))));
+  await cek("Admin baca isi sesi ditolak", assertFails(getDoc(doc(ad, "mk_sesi/hpLain"))));
+  await cek("Admin mengeluarkan HP", assertSucceeds(deleteDoc(doc(ad, "mk_sesi/hpLain"))));
+  await cek("Admin hapus catatan HP", assertSucceeds(deleteDoc(doc(ad, "mk_perangkat/hpLain"))));
+  await cek("jatah AI pertama", assertSucceeds(setDoc(doc(s, "mk_aiJatah/" + jt("kaafi")), { n: 1, hari })));
+  await cek("jatah AI naik satu", assertSucceeds(setDoc(doc(s, "mk_aiJatah/" + jt("kaafi")), { n: 2, hari })));
+  await cek("jatah AI baca sendiri", assertSucceeds(getDoc(doc(s, "mk_aiJatah/" + jt("kaafi")))));
+  await cek("jatah AI diturunkan ditolak", assertFails(setDoc(doc(s, "mk_aiJatah/" + jt("kaafi")), { n: 1, hari })));
+  await cek("jatah AI dihapus ditolak", assertFails(deleteDoc(doc(s, "mk_aiJatah/" + jt("kaafi")))));
+  await cek("jatah AI hari lain ditolak", assertFails(setDoc(doc(s, "mk_aiJatah/" + jt("kaafi", hari + 1)), { n: 1, hari: hari + 1 })));
+  await cek("jatah AI akun lain ditolak", assertFails(setDoc(doc(s, "mk_aiJatah/" + jt("admin")), { n: 1, hari })));
+  for (let n = 3; n <= 15; n++) await setDoc(doc(s, "mk_aiJatah/" + jt("kaafi")), { n, hari });
+  await cek("jatah AI ke-16 ditolak", assertFails(setDoc(doc(s, "mk_aiJatah/" + jt("kaafi")), { n: 16, hari })));
+  for (let n = 1; n <= 5; n++) await setDoc(doc(wl, "mk_aiJatah/" + jt("w_s001")), { n, hari });
+  await cek("jatah AI wali ke-6 ditolak", assertFails(setDoc(doc(wl, "mk_aiJatah/" + jt("w_s001")), { n: 6, hari })));
+  for (const k of ["mk_kesehatan", "mk_prestasi"]) {
+    await cek("wali kueri " + k + " ananda", assertSucceeds(getDocs(query(collection(wl, k), where("santri", "==", "s001")))));
+    await cek("wali baca semua " + k + " ditolak", assertFails(getDocs(collection(wl, k))));
+    await cek("wali tulis " + k + " ditolak", assertFails(setDoc(doc(wl, k + "/a1"), { santri: "s001" })));
+    await cek("staf tulis " + k, assertSucceeds(setDoc(doc(s, k + "/a3"), { santri: "s001" }))); }
+  for (const k of ["mk_rencana/s001_x", "mk_pengganti/p1"]) { await cek("wali baca " + k + " ditolak", assertFails(getDoc(doc(wl, k)))); await cek("staf baca " + k, assertSucceeds(getDoc(doc(s, k)))); } }
 await cek("keluar: hapus sesi sendiri", assertSucceeds(deleteDoc(doc(wl, "mk_sesi/wali1"))));
 await cek("setelah keluar, baca ditolak", assertFails(getDocs(collection(wl, "mk_setoran"))));
 console.log(`lulus ${lulus}, gagal ${gagal}`);
