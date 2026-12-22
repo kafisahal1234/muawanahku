@@ -6858,7 +6858,7 @@ html[data-tema=gelap] .tm{--tm-garis:#26352C;--tm-redup:#A3B8AC;--tm-kartu:#1621
    Warna diambil dari gedung pondok: papan bata, atap batu tulis (slate), langit. v8.81: huruf Inter saja, waktu sholat tanpa gambar (pengguna: jangan lebay).
    Tidak ada tulisan di atas foto atau poster Admin. Hanya halaman tamu; akun pondok tidak berubah. */
 .app.tamu{--bata:#A8402C;--bata-teks:#A03A27;--atap:#22303D}
-.app.tamu:not(.sub){--bg:#F5F7F9;--ink:#17222D}
+.app.tamu:not(.sub){--bg:#E4F0EC;--ink:#17222D}
 .app.tamu:not(.sub) .tm{--tm-garis:#DFE5EA;--tm-redup:#51606E;--tm-kartu:#fff;--g-teks:var(--bata-teks);--line:#DFE5EA;--mut:#51606E;background:var(--bg)}
 html[data-tema=gelap] .app.tamu{--bata:#B54C35;--bata-teks:#F2A48F}
 html[data-tema=gelap] .app.tamu:not(.sub){--bg:#11181F;--ink:#ECF1F5;--card:#1A242E}
@@ -6885,9 +6885,8 @@ html[data-tema=gelap] .tmh-tema{background:rgba(17,24,31,.9);color:#ECF1F5}
 /* lembar isi: naik 20px menutupi tepi bawah foto */
 .tmh-isi{position:relative;margin-top:-20px;padding:0 16px;border-radius:22px 22px 0 0;background:var(--bg)}
 .tmh h1{margin:0;font-size:20px;line-height:1.3}
-.tmh-ket{margin:1px 0 0;font-size:14px;line-height:1.4;color:var(--tm-redup)}
 /* kartu sholat = kartu akun pondok (KartuSholat diam), ukurannya sama dengan Beranda ustadz */
-.app.tamu .hc.hc-setengah.tmh-ks{margin:14px 0 0!important}
+.app.tamu .hc.hc-setengah.tmh-ks{margin:10px 0 0!important}
 .tmh-ks .ks{width:100%;padding:11px 15px 10px!important;cursor:default}.tmh-ks .ks-tgl{font-size:14px!important}
 .tmh-ks .ks3-kiri b{font-size:32px!important;line-height:1.1}.tmh-ks .ks3-kiri small,.tmh-ks .ks3-kiri em{font-size:12.5px!important}
 .tmh-ks .ks3-cd b{font-size:18px!important}.tmh-ks .ks3-cd small{font-size:11.5px!important}.tmh-ks .ks-bawah{font-size:12.5px!important}
@@ -7032,14 +7031,14 @@ a.pt-s,button.pt-s{cursor:pointer}
   .tmb{display:none}.tm-kj-tab{top:0}
   .tmh{padding:0;gap:0 34px}.tmh-tema{top:0;right:0;background:var(--tm-kartu)!important;color:var(--ink)}
   .app.tamu .tm-isi{padding:20px 0 0}.tm-rak{margin:0;padding-inline:0}
-  .tmh h1{font-size:27px}.tmh-ket{font-size:15px}
+  .tmh h1{font-size:27px}
   
   .pt-teks{padding:80px 28px 24px}.pt-teks b{font-size:27px}.pt-teks small{font-size:15.5px}
   .tm-ubin .tile:hover{background:var(--bg);border-radius:14px}
   .tmp-h{border-radius:0}.tmp-h img{height:320px;border-radius:22px}.tmp-h>div{margin-top:0;padding:16px 0 0;border-radius:0}.tmp-h h1{font-size:27px}
 }
 /* v8.80 sisa hijau di halaman tamu: penutup area jam, panel samping PC, pilihan tampilan */
-body:has(.app.tamu:not(.sub)){background:#F5F7F9!important}html[data-tema=gelap] body:has(.app.tamu:not(.sub)){background:#11181F!important}
+body:has(.app.tamu:not(.sub)){background:#E4F0EC!important}html[data-tema=gelap] body:has(.app.tamu:not(.sub)){background:#11181F!important}
 body:has(.app.tamu:not(.sub)):before{background:#22303D!important}
 html .app.tamu .side.tm-side{background:#22303D!important}html .app.tamu .side.tm-side:before,html .app.tamu .side.tm-side:after{display:none!important}
 html .app.tamu .tm-side .tm-side-m{background:var(--bata);color:#fff}
@@ -7056,3 +7055,11 @@ html[data-tema=gelap] .app.tamu:not(.sub) .tm .tq-l,html[data-tema=gelap] .app.t
 @supports (animation-timeline:scroll()) and (-webkit-touch-callout:none){.psb-atap{display:none}.pt-s.psb-s{background:linear-gradient(180deg,#fff 40%,#DDEBE8)}}
 /* v8.85 judul menu Beranda tamu */
 .tm-menu .tm-j{min-height:0;margin:0 2px 8px}
+
+/* v8.89 (keputusan pengguna, hanya tamu): latar toska sangat muda + kartu sholat toska tua berangka emas, senada poster PSB. Kartu akun tetap putih. */
+.app.tamu .tmh-ks .ks.ks3,html[data-tema=gelap] .app.tamu .tmh-ks .ks.ks3{background:linear-gradient(135deg,#0F6054,#0A473F);background-clip:padding-box;border-color:#E3B355;box-shadow:0 10px 22px -12px rgba(8,60,52,.6)}
+.app.tamu .tmh-ks .ks .ks-tgl b{color:#fff}
+.app.tamu .tmh-ks .ks .ks-tgl em,.app.tamu .tmh-ks .ks small,.app.tamu .tmh-ks .ks .ks3-kiri em,.app.tamu .tmh-ks .ks .ks-bawah span:first-child{color:#CDE6DF}
+.app.tamu .tmh-ks .ks .ks3-kiri b,.app.tamu .tmh-ks .ks .ks3-cd b,.app.tamu .tmh-ks .ks .ks-bawah span:last-child{color:#FFD580}
+.app.tamu .tmh-ks .ks .ks-garis,.app.tamu .tmh-ks .ks .ks-bar{background:rgba(255,255,255,.2)}
+.app.tamu .tmh-ks .ks .ks-bar i{background:#F3BE52}
