@@ -3,11 +3,16 @@ export const angkaArab = n => String(n).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨�
 export const hapusHarakat = t => (t || "").replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]/g, "");
 export const normAr = t => hapusHarakat(t).replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/ـ/g, "");
 
+// v8.62: fasal Safinah → halaman awal syarahnya di Kasyifatus Saja (tambah bila bagian syarah bertambah; lihat keluaran tools/kitab/kasyifah/rakit.py)
+export const SYARAH_SAFINAH = {0: 0, 1: 6, 2: 13, 3: 23};
+export const halCetakKs = p => p < 13 ? p - 5 : p <= 121 ? p - 7 : p - 9; // cetakan 1298 H: PDF 11–12 ganda dengan 13–14
+
 export function halamanDari(m, d) {
   if (m.src === "paket" && m.k === "safinah") {
     return d.bagian.flatMap(b => b.fasal.map(n => d.fasal.find(f => f.n === n)).filter(f => f && f.ar).map(f => ({
       n: f.n, bab: b.j, babAr: b.ar, judul: f.j, judulAr: f.n === 0 ? "مُقَدِّمَةٌ" : "فَصْلٌ",
-      blok: [{ ar: f.ar, tr: f.tr }], jelas: { k: m.k, n: f.n }, asli: d.kitab ? [d.kitab, f.ks, null, f.j] : null, cari: f.cari })));
+      blok: [{ ar: f.ar, tr: f.tr }], jelas: { k: m.k, n: f.n }, asli: d.kitab ? [d.kitab, f.ks, null, f.j] : null, cari: f.cari,
+      kait: SYARAH_SAFINAH[f.n] == null ? null : { k: "kasyifah", n: SYARAH_SAFINAH[f.n], t: "Syarah Kasyifatus Saja" } })));
   }
   if (m.src === "paket" && m.k === "abisyuja") {
     return d.bagian.flatMap(b => b.fasal.map(n => d.fasal.find(f => f.n === n)).filter(Boolean).map(f => ({
@@ -35,6 +40,11 @@ export function halamanDari(m, d) {
   if (m.src === "paket" && m.k === "ihya") { // v8.60: satu halaman = satu tugas (adab murid & guru), syair per bait
     return d.bagian.flatMap(b => b.fasal.map(n => d.fasal.find(f => f.n === n)).filter(Boolean).map(f => ({
       n: f.n, bab: b.j, babAr: b.ar, judul: f.j, judulAr: f.ar, blok: f.isi.map(x => x.s ? { bait: x.s, tr: x.tr, syair: 1 } : { ar: x.ar, tr: x.tr }) })));
+  }
+  if (m.src === "paket" && m.k === "kasyifah") { // v8.62: syarah Safinah per pokok bahasan, matan dalam kurung (tebal)
+    return d.bagian.flatMap(b => b.fasal.map(n => d.fasal.find(f => f.n === n)).filter(Boolean).map(f => ({
+      n: f.n, bab: b.j, babAr: b.ar, judul: f.j, judulAr: f.ar, asli: ["fq-kasyifah", f.ks, null, f.j], kait: { k: "safinah", n: f.f, t: "Matan Safinah" },
+      blok: f.isi.map(x => x.s ? { bait: x.s, tr: x.tr, syair: 1 } : { ar: x.ar, tr: x.tr }) })));
   }
   if (m.src === "paket" && m.k === "talim") {
     return d.bagian.flatMap(b => b.fasal.map(n => d.fasal.find(f => f.n === n)).filter(Boolean).map(f => ({
