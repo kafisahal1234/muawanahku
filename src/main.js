@@ -312,8 +312,9 @@ try {
     if (navigator.onLine === false || c.saveData || /(^|-)2g$/.test(c.effectiveType || "")) return;
     // v5.63: juga mushaf Al-Qur'an (teks, letak baris, huruf, terjemah) & Dzikir → bisa dibuka pertama kali walau tanpa sinyal
     const quran = !c.effectiveType || c.effectiveType === "4g" ? ["arab.json", "baris.json", "lpmq.woff2", "terjemah.json", "catatan.json"].map(f => "quran/" + f + "?v=" + __ASETV__).concat("dzikir/dzikir.json?v=" + __ASETV__) : [];
-    const jalan = () => [...daftarPaket().filter(f => !/^kamus/.test(f) || bahasa() !== "id"), "vendor/pdfkit.js", "vendor/docxkit.js", ...quran].forEach((u, i) => setTimeout(() => fetch(u).catch(() => {}), i * 1500));
-    (window.requestIdleCallback || (f => setTimeout(f, 0)))(jalan); }, 25000);
+    // v8.68: mulai 10 detik setelah dibuka (dulu 25), Al-Qur'an & dzikir didahulukan, satu per satu, dan yang sudah tersimpan di HP dilewati
+    const jalan = async () => { for (const u of [...quran, ...daftarPaket().filter(f => !/^kamus/.test(f) || bahasa() !== "id"), "vendor/pdfkit.js", "vendor/docxkit.js"]) { try { if (!(await caches.match(u))) { await (await fetch(u)).arrayBuffer(); await new Promise(r => setTimeout(r, 600)); } } catch (e) { if (navigator.onLine === false) return; } } };
+    (window.requestIdleCallback || (f => setTimeout(f, 0)))(jalan); }, 10000);
 } catch (e) { }
 terapkanTema(); terapkanUkuran(); terapkanBahasa(); try { pasangTarik(); } catch (e) { } /* v6.49: geser kembali dari tepi kiri DIHAPUS (keputusan pengguna) */ try { pasangZoom(); } catch (e) { } try { pasangHitung(); } catch (e) { }
 // v5.88: pindah otomatis tampilan HP ⇄ PC saat ukuran jendela/perangkat berubah (menu Beranda & panel samping ikut)

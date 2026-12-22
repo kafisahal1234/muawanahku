@@ -9,6 +9,18 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v8.70", tgl: "22 Des 2026", penting: true,
+    staf: ["Fiqih & Kitab tidak lagi bergoyang: kepala dan tab diam, huruf kitab tidak berganti ukuran, dan melompat dari daftar isi langsung tepat di halamannya.", "Saat Tanya Kitab mencari, terlihat kitab dan fasal yang sedang dibuka, lalu jawabannya muncul bertahap.", "Pertanyaan sehari-hari lebih sering langsung kena, juga saat tanpa sinyal.", "Kitab tebal terbuka jauh lebih cepat. Di laptop, daftar isi tampil di samping halaman kitab dan sumber jawaban di samping percakapan."],
+    wali: ["Fiqih & Kitab lebih tenang dan lebih cepat dibuka. Saat Tanya Kitab mencari jawaban, terlihat kitab mana yang sedang dibuka."] },
+  { v: "v8.69", tgl: "22 Des 2026", penting: true,
+    staf: ["Riyadhus Shalihin bertambah sampai bab 99 (726 hadits): amanah, sabar, takut dan harap kepada Allah, zuhud, kedermawanan, kepemimpinan, sampai adab menepati janji dan memuliakan tamu.", "Semua hadits baru ikut dicari di Tanya Kitab."],
+    wali: ["Riyadhus Shalihin bertambah sampai bab 99 (726 hadits) dengan terjemah: berbakti, silaturahmi, kedermawanan, akhlak yang baik, dan adab sehari-hari."] },
+  { v: "v8.68", tgl: "22 Des 2026", penting: true,
+    staf: ["Tampilan seluruh aplikasi dirapikan: tulisan yang terpotong, warna yang kurang terbaca (terang dan gelap), serta tombol yang terlalu kecil sudah diperbaiki.", "Lebih ringan di HP: Artikel, Rekap Mapel, dan profil Kabar terbuka lebih cepat.", "Tanpa sinyal lebih siap: Al-Qur'an, Dzikir & Doa, rapor, dan surat disimpan di HP lebih awal, dan halaman yang gagal dimuat terbuka sendiri saat sinyal kembali."],
+    wali: ["Tampilan dirapikan: tulisan lebih mudah dibaca dan tombol lebih mudah ditekan.", "Al-Qur'an serta Dzikir & Doa lebih cepat siap dibuka tanpa sinyal."] },
+  { v: "v8.67", tgl: "22 Des 2026", penting: true,
+    staf: ["Riyadhus Shalihin bertambah: muqaddimah Imam An-Nawawi dan bab 7 sampai 40 (hadits 74–335), dari yakin dan tawakal sampai berbakti kepada orang tua. Arab berharakat, terjemah per paragraf, dan ayatnya memakai terjemah Kemenag.", "Kitab yang tebal kini lebih ringan dibuka. Halaman bertambah sendiri saat digulir, dan daftar isinya bisa dicari menurut judul atau nomor bab."],
+    wali: ["Kitab hadits Riyadhus Shalihin di menu Fiqih & Kitab bertambah sampai bab berbakti kepada orang tua dan menyambung silaturahmi."] },
   { v: "v8.66", tgl: "22 Des 2026", penting: true,
     staf: ["At-Tibyan karya Imam An-Nawawi sudah lengkap sampai penutup kitab (126 halaman): adab membaca, sujud tilawah, khatam dan doanya, bacaan pada waktu tertentu, hukum menyentuh mushaf, serta arti nama dan istilah.", "Bagian sujud tilawah dan menyentuh mushaf juga muncul di topik Sholat dan Thaharah, dan Tanya Kitab ikut mencari di sana."],
     wali: ["Kitab At-Tibyan (adab membaca dan menghafal Al-Qur'an) di menu Fiqih & Kitab sudah lengkap dengan terjemahnya."] },

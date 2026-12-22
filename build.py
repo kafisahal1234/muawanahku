@@ -7,7 +7,7 @@ ASETV = _hv.hexdigest()[:10]
 # v6.43 paket aset besar terpisah (dimuat saat dibutuhkan): dok, kamus, poster → dist/<nama>.<hash>.js
 import json as _json, os as _os
 PAKET = {}
-for _p in ["dok", "kamus", "poster", "harian", "kitab"]:
+for _p in ["dok", "kamus", "poster", "harian", "kitab", "hadits"]:
     _r = subprocess.run(["npx", "esbuild", f"src/paket_{_p}.js", "--bundle", "--format=iife", "--minify", "--charset=utf8", "--target=es2019", f"--outfile=dist/_p_{_p}.js"], capture_output=True, text=True)
     if _r.returncode: print(_r.stderr); sys.exit(1)
     _b = open(f"dist/_p_{_p}.js", "rb").read(); _h = hashlib.sha1(_b).hexdigest()[:10]
@@ -24,7 +24,7 @@ os.makedirs("dist/quran", exist_ok=True)
 for _q in ["arab.json", "terjemah.json", "catatan.json", "lpmq.woff2", "baris.json"]: shutil.copy("aset_quran/" + _q, "dist/quran/" + _q)
 os.makedirs("dist/dzikir", exist_ok=True); shutil.copy("aset_dzikir/dzikir.json", "dist/dzikir/dzikir.json")
 if os.path.isdir("aset_tafsir"): shutil.copytree("aset_tafsir", "dist/tafsir", dirs_exist_ok=True)  # v8.9 Tafsir Kemenag per surah
-os.makedirs("dist/huruf", exist_ok=True)  # v8.67 huruf pembaca kitab (Naskh, Amiri) di hosting sendiri, bukan Google Fonts
+os.makedirs("dist/huruf", exist_ok=True)  # v8.70 huruf pembaca kitab (Naskh, Amiri) di hosting sendiri, bukan Google Fonts
 for _q in glob.glob("aset_huruf/*"): shutil.copy(_q, "dist/huruf/" + os.path.basename(_q))
 HURUFV = "1"  # sama dengan V di src/huruf_kitab.js
 if os.path.isdir("aset_artikel"): shutil.copytree("aset_artikel", "dist/artikel", dirs_exist_ok=True)  # v7.7 foto sampul artikel
@@ -99,11 +99,11 @@ _d.line([(48, 30), (48, 82)], fill=(0, 0, 0, 0), width=4); _d.ellipse((41, 6, 55
 _b.save("dist/badge-96.png")
 open("dist/sw.js", "w").write("""// Service worker: utamakan jaringan (selalu versi terbaru), cadangan cache saat offline
 const C = "mk-v18", FB = "mk-firebase-v1", HURUF = "mk-huruf-v1", BERKAS = "mk-berkas-v1", GBR = "mk-gambar-v1";
-self.addEventListener("install", e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(["./", "./index.html", "./icon-192.png"].concat(PRA)))); });
+self.addEventListener("install", e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(PRA.slice(0, 2).concat(["./", "./index.html", "./icon-192.png"])).then(() => Promise.all(PRA.slice(2).map(f => c.match(f).then(a => a || c.add(f)).catch(() => {})))))); });
 self.addEventListener("activate", e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C && k !== FB && k !== HURUF && k !== BERKAS && k !== "mk-lencana" && k !== "mk-notif" && k !== GBR).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 // v5.41: berkas berhash (app.<hash>.js/css) & aset bertanda ?v= tidak pernah berubah isinya → ambil dari HP dulu (instan, hemat kuota).
 // Halaman (index.html, ±5 KB) tetap dari jaringan dulu agar selalu versi terbaru, tapi bila sinyal lambat (> 3,5 detik) pakai simpanan HP.
-const TETAP = /\/(app|dok|kamus|poster|harian|kitab)\.[0-9a-f]{10}\.(js|css)$/;
+const TETAP = /\/(app|dok|kamus|poster|harian|kitab|hadits)\.[0-9a-f]{10}\.(js|css)$/;
 // v8.24: berkas aplikasi versi ini disimpan saat pemasangan → bisa dibuka tanpa sinyal walau belum pernah dimuat lewat service worker
 const PRA = __PRA__;
 // jenis berkas berhash = nama + akhiran (app.js, app.css, harian.js, …) — versi lama jenis yang SAMA saja yang dibuang
@@ -181,7 +181,7 @@ self.addEventListener("notificationclick", e => {
   e.waitUntil(titip.then(() => self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(ws => { const w = ws.find(c => c.url.startsWith(self.registration.scope));
     if (w) { if (pesan) w.postMessage(pesan); return w.focus(); } return self.clients.openWindow(url); })));
 });
-""".replace("__PRA__", _json.dumps(["./app.%s.js" % JSH, "./app.%s.css" % CSSH, "./" + PAKET["harian"], "./" + PAKET["kitab"], "./huruf/naskh-400.woff2?v=" + HURUFV, "./huruf/naskh-700.woff2?v=" + HURUFV])))
+""".replace("__PRA__", _json.dumps(["./app.%s.js" % JSH, "./app.%s.css" % CSSH, "./" + PAKET["harian"], "./" + PAKET["kitab"], "./" + PAKET["hadits"], "./huruf/naskh-400.woff2?v=" + HURUFV, "./huruf/naskh-700.woff2?v=" + HURUFV])))
 html = f"""<!DOCTYPE html>
 <html lang="id"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">

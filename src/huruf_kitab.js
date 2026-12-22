@@ -1,4 +1,4 @@
-// v8.67 Huruf pembaca kitab ikut aplikasi (dulu dari Google Fonts). Huruf yang selesai diunduh setelah halaman tampil membuat
+// v8.70 Huruf pembaca kitab ikut aplikasi (dulu dari Google Fonts). Huruf yang selesai diunduh setelah halaman tampil membuat
 // semua baris berganti ukuran = layar "goyang", dan tanpa internet huruf naskh tidak ada. Kini berkasnya di hosting sendiri
 // (aset_huruf/, SIL OFL), tersimpan di HP lewat service worker, dan halaman kitab baru digambar setelah hurufnya siap.
 import { useState, useEffect } from "preact/hooks";

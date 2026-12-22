@@ -5,13 +5,12 @@ import { html, nav, useApp, Icon, Sheet, Confirm } from "./ui.js";
 import { toast, uid } from "./store.js";
 import { Kepala } from "./tajwid_game.js";
 import { useTemaKitab, TombolTema } from "./tema_kitab.js";
-import { muatKitab, kitabSiap } from "./kitab_baca.js";
+import { muatKitab, kitabSiap, isiKitab } from "./kitab_baca.js";
 import { layarLebar } from "./common.js";
 import { siapkanHurufKitab } from "./huruf_kitab.js";
-import { JejakKitab, catatJejak, ringkasJejak, pengalir, gerakDiam } from "./jejak_kitab.js"; // v8.67
+import { JejakKitab, catatJejak, ringkasJejak, pengalir, gerakDiam } from "./jejak_kitab.js"; // v8.70
 import { muatDzikir } from "./dzikir.js";
 import { muatTerjemah, muatTafsir, pasangHuruf } from "./quran.js";
-import { paket } from "./paket.js";
 import { ngobrolAI, aiKitab, siapkanAI, sisaJatah, pakaiJatah } from "./ai.js";
 import { TeksAI, teksPolos } from "./s_ai.js";
 import { kirimUmpan, UmpanTurun } from "./s_pengetahuan.js";
@@ -36,8 +35,8 @@ export function siapkanBank() {
   return (_janji = _janji || (async () => {
     const [, dzikir, terjemah] = await Promise.all([muatKitab(), muatDzikir().catch(() => null), muatTerjemah().catch(() => null)]);
     if (!kitabSiap("safinah")) throw new Error("Kitab belum bisa dimuat. Periksa internet lalu coba lagi.");
-    _isi = { kitab: paket("kitab"), dzikir }; const ix = await susunBertahap({ ..._isi, terjemah });
-    if (dzikir && terjemah) _bank = ix; // belum lengkap → disusun lagi lain kali
+    _isi = { kitab: isiKitab(), dzikir }; const ix = await susunBertahap({ ..._isi, terjemah });
+    if (dzikir && terjemah && kitabSiap("riyadh")) _bank = ix; // belum lengkap → disusun lagi lain kali
     return ix;
   })().finally(() => { _janji = null; }));
 }
@@ -181,7 +180,7 @@ export function TanyaKitab({ q: q0, t: t0, bank: bank0, dari } = {}) {
   const dok = html`<div class="chat-dock tk-dock">${saran.length ? html`<div class="tq-saran">${saran.map(m => html`<${BarisSoal} key=${m.id} m=${m} onPilih=${pilih} />`)}</div>` : null}
       <${KotakTanya} key=${ul} sibuk=${C.sibuk} onStop=${() => { C.stop = true; }} onKetik=${setKetik} onKirim=${t => { setKetik(""); kirimTanya(t); }} petunjuk=${kosong ? "Tulis pertanyaan Anda" : "Tanya lagi atau minta diperjelas"} />
       <p class="tk-jatah">${!ai ? "Dijawab dari bank tanya jawab dan kutipan kitab" : sisa ? `Sisa ${sisa} jawaban AI hari ini. Bisa keliru, pastikan ke ustadz.` : "Jatah AI hari ini habis. Pertanyaan tetap dijawab dari bank tanya jawab dan kutipan kitab."}</p></div>`;
-  return html`<div class=${"tja fq tk" + (dua ? " dua" : "")}><${Kepala} judul="Tanya Kitab" sub="Dijawab dari kitab pondok" kanan=${kanan} />
+  return html`<div class=${"tja fq tk" + (dua ? " dua" : "")}><${Kepala} judul="Tanya Kitab" sub="Dijawab dari kitab" kanan=${kanan} />
     ${dua ? html`<div class="tk-dua"><div class="tk-kiri">${isi}${dok}</div><aside class="tk-samping" aria-label="Kitab yang dirujuk">${C.sibuk ? html`<${JejakKitab} besar j=${jj} tahap=${C.tahap} />` : html`<${PanelSumber} l=${sumberA} s=${ruj || sumberA.find(x => x.ar) || sumberA[0]} pilih=${setRuj} />`}</aside></div>` : html`${isi}${dok}`}
     ${riw ? html`<${LembarRiwayat} tutup=${() => setRiw(false)} />` : null}
     <${Sheet} open=${!!ruj && !dua} title=${ruj ? ruj.sb : ""} onClose=${() => setRuj(null)}>${ruj && !dua ? html`<div class="tk-lembar"><b>${ruj.jd}</b>${ruj.sumber ? html`<small>${ruj.sumber}</small>` : null}<${IsiSumber} s=${ruj} penuh />

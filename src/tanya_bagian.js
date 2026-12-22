@@ -20,7 +20,7 @@ function soalHarian(n) {
   const h = Math.floor((Date.now() + 7 * 36e5) / 864e5);
   return [...Array(n)].map((_, i) => { const l = soalBab(TOPIK_HARIAN[(h + i) % TOPIK_HARIAN.length]); return l[(h * 7 + i * 3) % (l.length || 1)]; }).filter(Boolean);
 }
-// v8.67 bank soal ada di paket "kitab" yang dimuat menyusul: soal hari ini diingat di HP, atau tempatnya disiapkan dulu,
+// v8.70 bank soal ada di paket "kitab" yang dimuat menyusul: soal hari ini diingat di HP, atau tempatnya disiapkan dulu,
 // supaya daftar tidak berganti isi dan halaman tidak bertambah tinggi sendiri setelah dibuka
 const hariWib = () => Math.floor((Date.now() + 7 * 36e5) / 864e5);
 function soalHariIni(n) {

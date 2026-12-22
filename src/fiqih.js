@@ -11,7 +11,7 @@
 // Layar: fiqih (tab Beranda · Topik · Tanya · Kitab · Tersimpan), fiqihBab {id}, fiqihMasalah {id}. Simpanan & riwayat di HP (mq:fq-*).
 import { useState, useEffect, useMemo } from "preact/hooks";
 import { RENTANG_KASYIFAH } from "./kasyifah_peta.js";
-import { html, nav, useApp, Icon, Sheet, Kerangka } from "./ui.js";
+import { html, nav, useApp, useSinyal, Icon, Sheet, Kerangka } from "./ui.js";
 import { toast } from "./store.js";
 import { Kepala } from "./tajwid_game.js";
 import { RakPdf, Lanjutkan, PenandaDaftar, normal, bukuKunci, urlHal, gabungKotak } from "./buku_pdf.js";
@@ -22,14 +22,13 @@ import { daftarVideo, KartuV } from "./video.js";
 import { daftarArtikel, ArtikelItem } from "./artikel.js";
 import { memuat, letakKata } from "./tajwid_cari.js";
 import { MaktabahIsi, Sampul } from "./maktabah.js";
-import { cariKitab, BarisFasal, muatKitab, kitabSiap, pasangPembukaKitab } from "./kitab_baca.js";
+import { cariKitab, BarisFasal, muatKitab, kitabSiap, isiKitab, semuaKitabSiap, pasangPembukaKitab } from "./kitab_baca.js";
 import { KITAB, kitabById, PENGARANG } from "./maktabah_data.js";
 import { useTemaKitab, TombolTema } from "./tema_kitab.js"; // v8.55
 import { tanyakan, lanjutTanya, riwayatTanya, bukaRiwayatTanya } from "./s_tanya.js"; // v8.59
 import { PilihSoal, BarisSoal, KotakTanya, Soal, Jawab, soalBab } from "./tanya_bagian.js"; // v8.61
 import { cariTanya, cocokDekat, terkaitBank } from "./tanya_kitab.js";
 import { dasarMasalah } from "./bank_tanya.js";
-import { paket } from "./paket.js";
 import { muatDzikir } from "./dzikir.js";
 import { layarLebar } from "./common.js";
 import { siapkanHurufKitab } from "./huruf_kitab.js";
@@ -139,7 +138,7 @@ export function FiqihApp({ tab: tabAwal } = {}) {
   const [tab, setTab0] = useState(() => { const v = tabAwal || LS.baca("mq:fq-tab", "cari"); return v !== "tanya" && TABS.some(t => t[0] === v) ? v : "cari"; });
   const setTab = t => { if (t === "tanya") return tanyakan(); setTab0(t); LS.tulis("mq:fq-tab", t); try { window.scrollTo(0, 0); } catch (e) { } };
   const j = TABS.find(t => t[0] === tab), siap = useKitab(), lebar = layarLebar();
-  useEffect(() => { if (tamu) return; const t = setTimeout(() => { siapkanHurufKitab("naskh"); muatDzikir().catch(() => { }); }, 1200); return () => clearTimeout(t); }, []); // v8.67 disiapkan lebih dulu supaya halaman jawaban & kitab tidak bergeser saat dibuka
+  useEffect(() => { if (tamu) return; const t = setTimeout(() => { siapkanHurufKitab("naskh"); muatDzikir().catch(() => { }); }, 1200); return () => clearTimeout(t); }, []); // v8.70 disiapkan lebih dulu supaya halaman jawaban & kitab tidak bergeser saat dibuka
   // PC: tab di atas isi, tidak melayang menutupi halaman
   const tabs = html`<nav class=${"tja-nav n5 fq-nav" + (lebar ? " atas" : "")} role="tablist">${TABS.map(([id, t, ic]) => html`<button type="button" role="tab" aria-selected=${tab === id} class=${(tab === id ? "on" : "") + (id === "tanya" ? " tanya" : "")} onClick=${() => setTab(id)}>
       <${Icon} n=${ic} s=${lebar ? 18 : 22} w=${2.1} /><span>${t}</span></button>`)}</nav>`;
@@ -156,7 +155,11 @@ export function FiqihApp({ tab: tabAwal } = {}) {
 }
 
 // menunggu isi kitab + bank tanya jawab (paket "kitab"); dzikir hanya bila ada dasar dari Al-Arba'in
-function useKitab() { const [, segar] = useState(0); useEffect(() => { let on = 1; if (!paket("kitab")) muatKitab().then(() => on && segar(x => x + 1)); return () => { on = 0; }; }, []); return !!paket("kitab"); }
+function useKitab() { // salah satu paket gagal (tanpa sinyal) → pakai yang ada, dicoba lagi saat sinyal kembali
+  const sinyal = useSinyal(), [coba, setCoba] = useState(0);
+  useEffect(() => { let on = 1; if (!semuaKitabSiap()) muatKitab().then(() => on && setCoba(x => x + 1)); return () => { on = 0; }; }, [sinyal]);
+  return semuaKitabSiap() || (coba > 0 && !!kitabSiap("safinah"));
+}
 const rwMk = () => LS.baca("mq:mk-akhir", []).filter(x => kitabById(x.k));
 const siapBaca = () => KITAB.filter(m => m.src === "paket" || m.src === "arbain");
 function TabBeranda({ keTab, siap }) {
@@ -252,7 +255,7 @@ const BAB_FASAL = {
   zakat: [["safinah", "Safinatun Najah", 58, 58], ["abisyuja", "Matan Abi Syuja'", 33, 42], ["kasyifah", "Kasyifatus Saja", 8, 10], ...KSF("zakat")], puasa: [["safinah", "Safinatun Najah", 59, 66], ["abisyuja", "Matan Abi Syuja'", 43, 44], ["kasyifah", "Kasyifatus Saja", 11, 11], ...KSF("puasa")],
   haji: [["abisyuja", "Matan Abi Syuja'", 45, 47], ["kasyifah", "Kasyifatus Saja", 12, 12]], muamalah: [["abisyuja", "Matan Abi Syuja'", 48, 74]], waris: [["abisyuja", "Matan Abi Syuja'", 75, 77]], nikah: [["abisyuja", "Matan Abi Syuja'", 78, 96]],
   jinayat: [["abisyuja", "Matan Abi Syuja'", 97, 112]], makanan: [["abisyuja", "Matan Abi Syuja'", 113, 117]], qadha: [["abisyuja", "Matan Abi Syuja'", 118, 129]],
-  adabquran: [["tibyan", "At-Tibyan Bab 1–5", 0, 30], ["tibyan", "At-Tibyan Bab 6", 31, 87], ["tibyan", "At-Tibyan Bab 7–8", 88, 107], ["tibyan", "At-Tibyan Bab 9: mushaf", 108, 120], ["tibyan", "At-Tibyan Bab 10: arti kata", 121, 125]], adabilmu: [["talim", "Ta'limul Muta'allim", 0, 48], ["ihya", "Ihya' Ulumiddin", 0, 18]], hati: [["riyadh", "Riyadhus Shalihin", 1, 6]] };
+  adabquran: [["tibyan", "At-Tibyan Bab 1–5", 0, 30], ["tibyan", "At-Tibyan Bab 6", 31, 87], ["tibyan", "At-Tibyan Bab 7–8", 88, 107], ["tibyan", "At-Tibyan Bab 9: mushaf", 108, 120], ["tibyan", "At-Tibyan Bab 10: arti kata", 121, 125]], adabilmu: [["talim", "Ta'limul Muta'allim", 0, 48], ["ihya", "Ihya' Ulumiddin", 0, 18]], hati: [["riyadh", "Riyadhus Shalihin: akhlak & hati", 1, 83], ["riyadh", "Riyadhus Shalihin: adab", 84, 99]] };
 const nFasal = id => (BAB_FASAL[id] || []).reduce((a, [, , x, y]) => a + y - x + 1, 0);
 function FasalBab({ id }) {
   const [, segar] = useState(0), l = BAB_FASAL[id] || [], [buka, setBuka0] = useState(l.length ? l[0][0] + l[0][2] : ""), [semua, setSemua] = useState(false), setBuka = v => { setSemua(false); setBuka0(v); };
@@ -309,7 +312,7 @@ export function FiqihMasalah({ id }) {
   const siap = useKitab(), m = masalahFq(id), [dz, setDz] = useState(null), [, segar] = useState(0), [istilah, setIstilah] = useState(null);
   useEffect(() => { if (m) catatRiwayat(m.id); if (m && (m.src || []).some(x => x[0] === "ar") && !dz) muatDzikir().then(setDz).catch(() => { }); }, [id, !!m]);
   const perluDz = !!m && (m.src || []).some(x => x[0] === "ar") && !dz, lebar = layarLebar(); // dasar ditampilkan sekaligus, bukan menyusul satu per satu
-  const dasar = useMemo(() => (m && m.bank && siap && !perluDz ? dasarMasalah(m, { kitab: paket("kitab"), dzikir: dz }) : []), [id, siap, dz]);
+  const dasar = useMemo(() => (m && m.bank && siap && !perluDz ? dasarMasalah(m, { kitab: isiKitab(), dzikir: dz }) : []), [id, siap, semuaKitabSiap(), dz]);
   if (!m && !siap) return html`<div class="tja fq"><${Kepala} judul="Tanya jawab" kanan=${html`<${TombolTema} />`} /><div class="wrap"><${Kerangka} n=${5} /></div></div>`;
   if (!m) return html`<div class="tja fq"><${Kepala} judul="Fiqih & Kitab" kanan=${html`<${TombolTema} />`} /><div class="wrap"><div class="fq-kosong"><p>Masalah tidak ditemukan.</p></div></div></div>`;
   const b = babFq(m.bab), simpan = tersimpan(m.id);
@@ -319,7 +322,7 @@ export function FiqihMasalah({ id }) {
   const kanan = html`<span class="fq-kp"><${TombolTema} kelas="sempit" /><button type="button" class="tja-ib kecil" aria-label="Bagikan ringkasan" onClick=${() => bagikan(m, dasar)}><${Icon} n="share" s=${18} /></button>
     <button type="button" class=${"tja-ib kecil" + (simpan ? " on" : "")} aria-label=${simpan ? "Hapus dari simpanan" : "Simpan masalah"} onClick=${() => { const a = togSimpan(m.id); toast(a ? "Disimpan di HP" : "Dihapus dari simpanan"); segar(x => x + 1); }}><${Icon} n="bookmark2" s=${19} w=${simpan ? 2.6 : 2} /></button></span>`;
   const geser = idx => { const el = document.getElementById(idx); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); };
-  const dasarEl = m.bank ? (dasar.length ? html`<${DasarKitab} l=${dasar} />` : perluDz || !siap ? html`<div class="tq-dasar-kr" style=${`min-height:${Math.max(1, (m.src || []).length) * 230}px`}><${Kerangka} n=${2} /></div>` : null) : null;
+  const dasarEl = m.bank ? (dasar.length ? html`<${DasarKitab} l=${dasar} />` : perluDz || !siap ? html`<div class="tq-dasar-kr" style=${`min-height:${Math.max(1, (m.src || []).length) * (lebar ? 230 : 400)}px`}><${Kerangka} n=${2} /></div>` : null) : null;
   const teksEl = html`
       ${m.kutip ? html`<section class="fq-teks" id="fq-teks"><header><${Icon} n="book" s=${15} /> Teks di kitab</header>
         ${m.kutip.ref && m.kutip.ref[4] ? html`<${Potongan} tag=${m.kutip.ref[4]} />` : null}

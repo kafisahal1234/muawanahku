@@ -90,7 +90,7 @@ const tunggu = (anims, dur) => new Promise(res => { let s = false; const ok = ()
 // v6.45 (laporan pengguna: layar bertumpuk, meredup, "jadi 3" di iPhone): perpindahan layar TIDAK lagi memakai salinan
 // layar lama di belakang. Layar baru cukup meluncur pendek dari kanan sambil muncul (hanya transform/opacity layar asli).
 // Potret tetap disimpan hanya untuk geser kembali dari tepi kiri.
-// v8.67 (laporan pengguna: "jangan goyang"): layar yang punya kepala, tab, atau kotak tulis menetap sendiri (Fiqih & Kitab, Tanya,
+// v8.70 (laporan pengguna: "jangan goyang"): layar yang punya kepala, tab, atau kotak tulis menetap sendiri (Fiqih & Kitab, Tanya,
 // Maktabah, Tajwid) TIDAK digeser. Transform pada .scr membuat elemen position:fixed di dalamnya ikut menempel ke dasar halaman
 // lalu melompat balik. Di sana kepala & tab diam, hanya isinya yang muncul (opacity).
 const DIAM = ":scope > .tja, :scope > .mk", MELAYANG = ".tja-top,.mk-top,.tja-nav,.chat-dock,.mk-fab,.mk-ab,.sheet-bg";

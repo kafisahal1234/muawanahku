@@ -83,7 +83,7 @@ export const BANK_THAHARAH = [
     poin: [["Cara memeriksanya", ["Menghalangi: cat, lilin, lem, kuteks, dan kotoran tebal di bawah kuku.", "Tidak menghalangi: keringat, karena bagian dari badan."]]],
     src: [["sf", 11, "tidak ada yang menghalangi sampainya air ke kulit"], ["bm", 3, "ada bagian seluas kuku yang tidak terkena air"]] },
   { id: "b-batal-wudhu", bab: T, sub: "Wudhu", t: "Apa saja yang membatalkan wudhu?",
-    alias: "pembatal wudhu|wudhu batal|kentut|kencing|pingsan|kentut saat sholat",
+    alias: "pembatal wudhu|wudhu batal|kentut|kencing|pingsan",
     ringkas: "Keluarnya sesuatu dari qubul atau dubur, hilang akal atau tidur tidak dalam duduk yang mantap, bersentuhan kulit laki-laki dan perempuan bukan mahram, serta menyentuh kemaluan atau lingkar dubur dengan telapak tangan.",
     poin: [["Rinciannya", ["Apa pun yang keluar dari qubul dan dubur, termasuk angin. Mani tidak membatalkan wudhu, tetapi mewajibkan mandi.", "Hilang akal karena tidur, pingsan, sakit, atau mabuk.", "Bersentuhan kulit laki-laki dan perempuan dewasa bukan mahram tanpa penghalang.", "Menyentuh kemaluan manusia atau lingkar dubur dengan telapak tangan bagian dalam."]]],
     src: [["sf", 12, "Pembatal wudhu ada empat"], ["as", 7, "Yang membatalkan wudhu ada enam"]] },

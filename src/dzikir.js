@@ -3,18 +3,18 @@
 // Asmaul Husna, sholawat, dan Tasbih Digital. Data dari dist/dzikir/dzikir.json (disusun tools/dzikir/siapkan.py);
 // ayat Al-Qur'an memakai teks & terjemah Kemenag yang sama dengan menu Al-Qur'an. Hitungan & tanda "sudah dibaca" disimpan di HP.
 import { useEffect, useState } from "preact/hooks";
-import { html, nav, useApp, Icon, Sheet, Kerangka } from "./ui.js";
+import { html, nav, useApp, Icon, Sheet, Kerangka, useSinyal } from "./ui.js";
 import { toast } from "./store.js";
 import { pasangHuruf } from "./quran.js";
 import { ArtikelDiDoa } from "./artikel.js";
 
 let _d = null, _j = null;
-const GAGAL = "Data dzikir belum bisa dimuat. Periksa internet lalu buka lagi (setelah sekali terbuka, bisa dibaca tanpa internet).";
+const GAGAL = "Data dzikir belum bisa dimuat. Periksa internet, halaman ini terbuka sendiri saat sinyal kembali (setelah sekali terbuka, bisa dibaca tanpa internet).";
 const muat = () => (_d ? Promise.resolve(_d) : (_j = _j || fetch("dzikir/dzikir.json?v=" + __ASETV__).then(r => { if (!r.ok) throw 0; return r.json(); }).then(d => (_d = d)).catch(() => { _j = null; throw new Error(GAGAL); })));
 export const muatDzikir = () => muat();
 function useDzikir() {
-  const [, setV] = useState(0), [err, setErr] = useState("");
-  useEffect(() => { let h = true; muat().then(() => h && setV(1)).catch(e => h && setErr(e.message)); return () => { h = false; }; }, []);
+  const [, setV] = useState(0), [err, setErr] = useState(""), sinyal = useSinyal();
+  useEffect(() => { let h = true; setErr(""); muat().then(() => h && setV(1)).catch(e => h && setErr(e.message)); return () => { h = false; }; }, [sinyal]);
   return { d: _d, err };
 }
 

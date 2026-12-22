@@ -203,7 +203,7 @@ async function chatGemini({ sistem, riwayat, teks, berkas, onTeks, berhenti, ala
             calls.forEach((c, k) => kirim.push({ functionResponse: { ...(c.id ? { id: c.id } : {}), name: c.name, response: { hasil: hasilAlat[k] + (putaran === 2 ? "\n\n(Bahan sudah cukup. Jangan memanggil alat lagi, tulis jawabannya sekarang.)" : "") } } }));
             onTahap && onTahap("Menyusun jawaban…");
           }
-          // v8.67: masih meminta alat setelah 4 putaran → minta jawaban akhir tanpa alat (dulu jawabannya kosong)
+          // v8.70: masih meminta alat setelah 4 putaran → minta jawaban akhir tanpa alat (dulu jawabannya kosong)
           if (!out.trim() && kirim && !(berhenti && berhenti())) {
             const r = await ai.getGenerativeModel(inst, { model: m, ...(sistem ? { systemInstruction: sistem } : {}), generationConfig: gc, tools: alat.deklarasi(ai), toolConfig: { functionCallingConfig: { mode: "NONE" } } })
               .generateContentStream({ contents: [...await chat.getHistory(), { role: "function", parts: kirim }] });
@@ -222,7 +222,7 @@ async function chatGemini({ sistem, riwayat, teks, berkas, onTeks, berhenti, ala
         if (out) return out.trim();
         if (pakai && galatPikir(e)) { catatTolak(m); continue; }
         if (/\b404\b|not found|is not supported|NOT_FOUND|unknown model|deprecated|retired/i.test(String(e && e.message))) break;
-        if (kuotaPenuh(e)) { dinginkan(m, e); penuh = true; break; } // batas per model → coba model berikutnya (kuotanya terpisah); v8.67: diistirahatkan dulu
+        if (kuotaPenuh(e)) { dinginkan(m, e); penuh = true; break; } // batas per model → coba model berikutnya (kuotanya terpisah); v8.70: diistirahatkan dulu
         throw e;
       }
     }

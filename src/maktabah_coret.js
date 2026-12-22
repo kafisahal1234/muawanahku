@@ -38,7 +38,7 @@ function potongMatan(s, dalam0) {
   tutup(); return out;
 }
 // teks Arab per kata: matan dalam kurung tebal, stabilo per kata
-// v8.67 rapat = tanpa alat coretan & tanpa stabilo: teks ditulis utuh (hanya matan yang dibungkus), bukan satu elemen per kata.
+// v8.70 rapat = tanpa alat coretan & tanpa stabilo: teks ditulis utuh (hanya matan yang dibungkus), bukan satu elemen per kata.
 // Satu halaman syarah bisa ratusan kata; ini membuat kitab jauh lebih cepat dibuka di HP.
 export function KataAr({ t, atur, warna, mulai = 0, dalam0 = 0, rapat }) {
   const s = atur.harakat ? t : hapusHarakat(t);
@@ -139,10 +139,10 @@ export function KoreksiKitab() {
     setL((l || []).filter(x => x.id !== d.id)); setHapus(null); toast("Ditandai selesai", "ok");
   };
   const urut = (l || []).slice().sort((a, b) => b.ts - a.ts);
-  return html`<div class="scr"><${SubHeader} title="Laporan salah ketik" sub=${l ? `${urut.length} laporan` : "Memuat…"} />
+  return html`<div class="scr"><${SubHeader} title="Laporan salah ketik" sub=${l ? (urut.length ? `${urut.length} laporan` : "Tidak ada laporan") : "Memuat…"} />
     <div class="wrap mk-ko">
       <p class="mk-atur-ket">Dikirim pembaca dari tombol bendera di halaman kitab. Cek di cetakan asli, perbaiki teksnya, lalu tandai selesai.</p>
-      ${!l ? html`<${Empty} />` : !urut.length ? html`<${Empty} text="Belum ada laporan salah ketik." />`
+      ${!l ? html`<${Empty} />` : !urut.length ? html`<${Empty} icon="flag" t="Belum ada laporan salah ketik." />`
         : urut.map(d => html`<div class="card mk-ko-k">
           <div class="mk-ko-a"><b>${d.judul}</b><span>hlm ${d.hal} · ${waktu(d.ts)}</span></div>
           ${(d.kata || []).length ? html`<div class="mk-lp-pilih" dir="rtl">${d.kata.join(" ")}</div>` : null}

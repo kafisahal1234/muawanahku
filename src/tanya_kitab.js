@@ -49,7 +49,7 @@ const SINONIM_TK = [["salaman", "bersentuhan", "menyentuh", "bersentuh"], ["paca
 const _sin = (() => { const m = new Map(); for (const g of [...SINONIM, ...SINONIM_TJ, ...SINONIM_TK]) { const gs = [...new Set(g.filter(x => !pecah(x).some(w => HENTI.has(w))).map(x => pecah(x).map(dasar).join(" ")).filter(Boolean))]; for (const w of gs) m.set(w, new Set([...(m.get(w) || []), ...gs])); } return m; })();
 
 // ---------- bank ilmu ----------
-// v8.67 kata yang dicari, untuk ditampilkan: kata pertanyaan yang bermakna + padanannya di kitab ("salaman" → "bersentuhan")
+// v8.70 kata yang dicari, untuk ditampilkan: kata pertanyaan yang bermakna + padanannya di kitab ("salaman" → "bersentuhan")
 const _padan = (() => { const m = new Map(); for (const g of [...SINONIM_TK, ...SINONIM, ...SINONIM_TJ]) for (const w of g) { const k = rapi(w); if (!m.has(k)) { const p = g.find(x => rapi(x) !== k && dasar(rapi(x)) !== dasar(k)); if (p) m.set(k, p); } } return m; })();
 export function kataDicari(q, maks = 5) {
   const kata = [...new Set(pecah(q).filter(w => w.length > 2 && !HENTI.has(w) && !RINGAN.has(w)))].slice(0, 4), out = [...kata], ada = new Set(kata.map(dasar));
@@ -135,24 +135,27 @@ export function konsep(q) {
 // v8.61 mencocokkan maksud pertanyaan langsung ke bank tanya jawab & masalah fiqih (ringan, dipakai juga saat mengetik).
 // c = berapa banyak maksud pertanyaan yang terjawab, p = seberapa penuh kalimat/padanannya cocok
 let _tk = null, _tkN = -1;
-const kataSet = t => new Set(kunciKata(t));
+const kataSet = t => new Set(kunciKata(t)), polos = t => String(t).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 function indeksTanya() {
   if (_tkN === MASALAH.length) return _tk;
-  const l = MASALAH.map(m => ({ m, f: [m.t, ...(m.alias || [])].map(kataSet).filter(x => x.size), pokok: kataSet(m.t + " " + m.sub), semua: kataSet([m.t, m.sub, ...(m.alias || [])].join(" ")), isi: kataSet([m.ringkas, ...(m.poin || []).map(x => x[0] + " " + x[1].join(" ")), ...(m.contoh || [])].join(" ")) }));
+  const l = MASALAH.map(m => ({ m, persis: new Set([m.t, ...(m.alias || [])].map(polos)), soal: kataSet(m.t), f: [m.t, ...(m.alias || [])].map(kataSet).filter(x => x.size), pokok: kataSet(m.t + " " + m.sub), semua: kataSet([m.t, m.sub, ...(m.alias || [])].join(" ")), isi: kataSet([m.ringkas, ...(m.poin || []).map(x => x[0] + " " + x[1].join(" ")), ...(m.contoh || [])].join(" ")) }));
   const df = new Map(); l.forEach(e => e.semua.forEach(w => df.set(w, (df.get(w) || 0) + 1)));
   _tkN = MASALAH.length; return (_tk = { l, df, N: l.length });
 }
 export function cariTanya(q, maks = 5) {
   const ix = indeksTanya(), ks = konsep(q).map(k => { const w = k.v.map(v => v.split(" ")); return { b: k.b, w, i: Math.max(...w[0].map(x => (ix.df.has(x) ? Math.min(1.5, Math.log(1 + ix.N / ix.df.get(x)) / 2.6) : 0.9))) }; });
   const total = ks.reduce((a, k) => a + k.b * k.i, 0); if (!total) return [];
-  const out = [];
+  // kata yang benar-benar ditulis penanya dihitung penuh, padanannya sebagian: "pembatal wudhu" lebih dekat ke soal umumnya daripada ke soal tidur
+  const out = [], tulis = polos(q), sendiri = new Set(ks.flatMap(k => k.w[0])), nilai = y => (sendiri.has(y) ? 1 : 0.6), langka = y => Math.log(1 + ix.N / (ix.df.get(y) || 1));
   for (const e of ix.l) {
     let n = 0, t = 0; const kena = new Set();
     for (const k of ks) { let x = 0; k.w.forEach((w, j) => { if (w.every(y => e.semua.has(y))) { x = Math.max(x, j ? 0.6 : 1); w.forEach(y => kena.add(y)); } }); if (!x && k.w[0].every(y => e.isi.has(y))) x = 0.35; n += x * k.b * k.i; if (x === 1) t += k.b * k.i; }
-    if (!kena.size) continue; let p = 0; for (const f of e.f) { let z = 0; f.forEach(y => { if (kena.has(y)) z++; }); p = Math.max(p, (z / f.size) * Math.min(1, 0.55 + 0.15 * f.size)); }
+    if (!kena.size) continue; let p = 0; for (const f of e.f) { let z = 0; f.forEach(y => { if (kena.has(y)) z += nilai(y); }); p = Math.max(p, (z / f.size) * Math.min(1, 0.55 + 0.15 * f.size)); }
     const c = n / total; if (c <= 0.3) continue;
     let k0 = 0; kena.forEach(y => { if (e.pokok.has(y)) k0++; }); // yang disebut di soal atau topiknya sendiri didahulukan
-    out.push({ m: e.m, c, p, t: t / total, s: c * (0.6 + 0.4 * p) * (0.9 + 0.1 * k0 / kena.size) });
+    let ada = 0, semua = 0; e.soal.forEach(y => { const g = langka(y); semua += g; if (kena.has(y)) ada += g * nilai(y); }); // soal tidak membawa hal khusus yang tidak ditanyakan
+    const sama = e.persis.has(tulis);
+    out.push({ m: e.m, c, p: sama ? 1 : p, t: t / total, s: c * (sama ? 1.15 : 0.6 + 0.4 * p) * (0.9 + 0.1 * k0 / kena.size) * (0.82 + 0.18 * (semua ? ada / semua : 0)) });
   }
   return out.sort((a, b) => b.s - a.s).slice(0, maks);
 }

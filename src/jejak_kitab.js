@@ -1,4 +1,4 @@
-// v8.67 Jejak pencarian Tanya Kitab: yang tampil adalah kitab & fasal yang BENAR-BENAR sedang dibaca (dari pencarian di HP dan
+// v8.70 Jejak pencarian Tanya Kitab: yang tampil adalah kitab & fasal yang BENAR-BENAR sedang dibaca (dari pencarian di HP dan
 // dari kitab yang dibuka AI), bukan hiasan. Kitab terbuka dibaca dari kanan, lembarnya membalik tiap pindah bagian, stabilo
 // menyapu baris yang dibaca. Tinggi panel tetap agar layar tidak bergeser; hanya transform & opacity agar ringan di HP.
 import { useState, useEffect } from "preact/hooks";
