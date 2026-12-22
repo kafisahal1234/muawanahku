@@ -148,7 +148,7 @@ ${f.tj && _bukaTj ? html`<button type="button" class="fq-teks-buka kb-asli kb-tj
       ${(f.ingat || []).length ? html`<section class="kb-ingat"><header><${Icon} n="sparkle" s=${15} /> Perlu diingat</header><ul>${f.ingat.map(t => html`<li>${t}</li>`)}</ul></section>` : null}
 
       ${d.id === "safinah" && SYARAH_SAFINAH[f.n] != null ? html`<button type="button" class="fq-teks-buka kb-asli" onClick=${() => nav.go("maktabahBaca", { k: "kasyifah", n: SYARAH_SAFINAH[f.n], tr: 1 })}><span><b>Baca syarahnya: Kasyifatus Saja</b><small>Teks Arab berharakat dan terjemah per paragraf</small></span>Buka <${Icon} n="right" s=${15} /></button>` : null}
-      ${f.ks && d.kitab ? html`<button type="button" class="fq-teks-buka kb-asli" onClick=${() => bukaHalaman(d, f)}><span><b>Baca di kitab aslinya</b><small>${d.labelKitab ? d.labelKitab(f) : `Kasyifatus Saja · halaman ${halCetakKs(f.ks)}`}</small></span>Buka <${Icon} n="right" s=${15} /></button>` : null}
+      ${f.ks && d.kitab && nav.user && nav.user.kind !== "tamu" ? html`<button type="button" class="fq-teks-buka kb-asli" onClick=${() => bukaHalaman(d, f)}><span><b>Baca di kitab aslinya</b><small>${d.labelKitab ? d.labelKitab(f) : `Kasyifatus Saja · halaman ${halCetakKs(f.ks)}`}</small></span>Buka <${Icon} n="right" s=${15} /></button>` : null}
 
       ${masalah.length ? html`<p class="bt-label">Masalah terkait</p><div class="bt-kartu">${masalah.map(m => html`<button type="button" class="fq-baris" onClick=${() => nav.go("fiqihMasalah", { id: m.id })}>
         <span class="fq-baris-ic"><${Icon} n="bookopen" s=${16} /></span><span class="fq-baris-t"><b>${m.t}</b><small>${m.ringkas || ""}</small></span><${Icon} n="right" s=${17} c="#9AB0A5" /></button>`)}</div>` : null}

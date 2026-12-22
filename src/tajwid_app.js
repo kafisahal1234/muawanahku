@@ -6,7 +6,6 @@
 // tajwidUji, tajwidMain {g}. Kemajuan, poin, skor di HP saja (mq:tj-materi, mq:tj-bab, mq:tj-xp, mq:bt-skor:*).
 import { useState, useEffect, useRef } from "preact/hooks";
 import { html, nav, useApp, Icon, Seg, Kerangka, Sheet } from "./ui.js";
-import { toast } from "./store.js";
 import { HURUF, MAKHRAJ, WARNA_MAKHRAJ, TEMA, temaById } from "./buku_peta.js";
 import { BAB, LABEL_HUKUM, KELOMPOK_HUKUM, materiDari, babById, rinci } from "./tajwid_kurikulum.js";
 import { CONTOH } from "./tajwid_contoh.js";
@@ -64,17 +63,17 @@ function Sambut({ tutup }) {
 export function TajwidApp({ tab: tabAwal } = {}) {
   useApp();
   const tamu = !nav.user || nav.user.kind === "tamu";
-  const [tab, setTab0] = useState(() => { const v = tabAwal || LS.baca("mq:tja-tab", "beranda"); return TAB_LAMA[v] || (TABS.some(t => t[0] === v) ? v : "beranda"); });
+  const [tab, setTab0] = useState(() => { const v = tabAwal || LS.baca("mq:tja-tab", "beranda"); return tamu && v === "iqra" ? "beranda" : TAB_LAMA[v] || (TABS.some(t => t[0] === v) ? v : "beranda"); });
   const [sambut, setSambut] = useState(() => !LS.baca("mq:tj-sambut", false));
   const setTab = t => { setTab0(t); LS.tulis("mq:tja-tab", t); try { window.scrollTo(0, 0); } catch (e) { } };
   useEffect(() => { muatKitab(); return () => diamkan(); }, []);
-  const x = infoXP(), j = TABS.find(t => t[0] === tab);
+  const x = infoXP(), j = TABS.find(t => t[0] === tab), daftar = tamu ? TABS.filter(t => t[0] !== "iqra") : TABS; // tamu: buku Iqra & PDF hanya untuk akun pondok
   return html`<div class="tja">
     <${Kepala} judul=${tab === "beranda" ? "Tajwid" : tab === "iqra" ? "Buku Iqra" : j[1]} sub=${`${namaLevel(x.level)} · level ${x.level}${x.runtun > 1 ? ` · 🔥 ${x.runtun} hari` : ""}`} onPoin=${() => setTab("saya")} />
     <div class="tja-isi" key=${tab}>
       ${tab === "beranda" ? html`<${TabBeranda} tamu=${tamu} keTab=${setTab} />` : tab === "jalur" ? html`<${TabPelajaran} tamu=${tamu} />` : tab === "iqra" ? html`<${MenuBuku} menu="iqra" tanam />` : tab === "main" ? html`<${TabMain} />` : html`<${TabSaya} />`}
     </div>
-    <nav class="tja-nav n5" role="tablist">${TABS.map(([id, t, ic]) => html`<button type="button" role="tab" aria-selected=${tab === id} class=${tab === id ? "on" : ""} onClick=${() => setTab(id)}>
+    <nav class=${"tja-nav n" + daftar.length} role="tablist">${daftar.map(([id, t, ic]) => html`<button type="button" role="tab" aria-selected=${tab === id} class=${tab === id ? "on" : ""} onClick=${() => setTab(id)}>
       <${Icon} n=${ic} s=${22} w=${2.1} /><span>${t}</span></button>`)}</nav>
     ${sambut && tab !== "iqra" ? html`<${Sambut} tutup=${() => { LS.tulis("mq:tj-sambut", true); setSambut(false); }} />` : null}
   </div>`;
@@ -120,19 +119,19 @@ function TabBeranda({ tamu, keTab }) {
     <${PetaInteraktif} />
     <div class="tjbr-pintas">
       <button type="button" onClick=${() => keTab("jalur")}><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><b>Daftar isi</b><small>15 bab tajwid</small></button>
-      <button type="button" onClick=${() => tamu ? toast("Buku PDF khusus akun pondok.", "info") : (LS.tulis("mq:tjp-seg", "buku"), keTab("jalur"))}><span class="ic"><svg viewBox="0 0 24 24"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2zM22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><b>Buku tajwid</b><small>${tamu ? "Khusus akun pondok" : "Kitab & slide asli"}</small></button>
+      ${tamu ? null : html`<button type="button" onClick=${() => (LS.tulis("mq:tjp-seg", "buku"), keTab("jalur"))}><span class="ic"><svg viewBox="0 0 24 24"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2zM22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><b>Buku tajwid</b><small>${tamu ? "Khusus akun pondok" : "Kitab & slide asli"}</small></button>`}
     </div>`}
   </div>`;
 }
 
 // ---------- Tab Pelajaran: jalur bab · huruf & topik · buku ----------
 function TabPelajaran({ tamu }) {
-  const SEG = [["bab", "Daftar isi"], ["topik", "Per huruf"], ["buku", "Buku"]];
+  const SEG = [["bab", "Daftar isi"], ["topik", "Per huruf"], ["buku", "Buku"]].filter(s => !tamu || s[0] !== "buku");
   const [seg, setSeg0] = useState(() => { const v = LS.baca("mq:tjp-seg", "bab"); return SEG.some(s => s[0] === v) ? v : "bab"; });
   const setSeg = v => { setSeg0(v); LS.tulis("mq:tjp-seg", v); };
   return html`<div>
     <div class="wrap tjp-seg"><${Seg} items=${SEG} value=${seg} onChange=${setSeg} /></div>
-    ${seg === "bab" ? html`<${TabJalur} />` : seg === "topik" ? html`<${TabTopik} tamu=${tamu} />` : html`<${TabBuku} tamu=${tamu} />`}
+    ${seg === "bab" ? html`<${TabJalur} />` : seg === "topik" ? html`<${TabTopik} tamu=${tamu} />` : html`<${TabBuku} />`}
   </div>`;
 }
 
@@ -177,7 +176,7 @@ function Subbab({ b, m, i, no, tamu }) {
     const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { tandaiMateri(b.id, m.id); io.disconnect(); } }, { threshold: 1 });
     io.observe(el); return () => io.disconnect();
   }, [b.id, m.id]);
-  const hurufTopik = h => { const hh = AR_HURUF.get(h); return hh && !tamu ? () => nav.go("bukuTopik", { id: hh.id }) : null; };
+  const hurufTopik = h => { const hh = AR_HURUF.get(h); return hh ? () => nav.go("bukuTopik", { id: hh.id }) : null; };
   return html`<section class="tjbk-sub" id=${"sb-" + i}>
     <h3><span>${no}.${i + 1}</span>${m.judul}</h3>
     ${m.ar ? html`<p class="tjbk-ar" dir="rtl">${m.ar}</p>` : null}
@@ -348,13 +347,12 @@ function PetaInteraktif() {
   const pilih = k => { setDiam(true); setZ(k); setSub(null); };
   const hs = z === "jauf" ? [{ ar: "ا", id: "h-alif" }, { ar: "و", id: "h-waw" }, { ar: "ي", id: "h-ya" }] : HURUF.filter(h => h.makhraj === z);
   const HALQ = [["halq1", "Pangkal (aqshal halq)", "ءه"], ["halq2", "Tengah (wasathul halq)", "عح"], ["halq3", "Ujung (adnal halq)", "غخ"]];
-  const tamu = !nav.user || nav.user.kind === "tamu";
-  const buka = id => tamu ? null : () => nav.go("bukuTopik", { id });
+  const buka = id => () => nav.go("bukuTopik", { id });
   return html`<div class="tjpi" style=${`--w:${WARNA_MAKHRAJ[z]}`}>
     <div class="tjpi-g"><${PetaMakhraj} aktif=${z} sub=${sub} onPilih=${pilih} /></div>
     <div class="tjpi-t"><small>Ketuk bagian gambar</small><b><span dir="rtl">${MAKHRAJ[z][1]}</span> ${MAKHRAJ[z][0]}</b><p>${MAKHRAJ[z][2]}</p>
       ${z === "halq" ? html`<div class="tjpi-sub">${HALQ.map(([k, t, h]) => html`<button type="button" class=${sub === k ? "on" : ""} onClick=${() => { setDiam(true); setSub(sub === k ? null : k); }}><span dir="rtl">${[...h].join(" ")}</span><small>${t}</small></button>`)}</div>`
-        : html`<div class="tjpi-h" dir="rtl">${hs.map(h => html`<button type="button" disabled=${tamu} onClick=${buka(h.id)}>${h.ar}</button>`)}</div>`}</div>
+        : html`<div class="tjpi-h" dir="rtl">${hs.map(h => html`<button type="button" onClick=${buka(h.id)}>${h.ar}</button>`)}</div>`}</div>
     <div class="tjpi-z">${ZONA.map(k => html`<button type="button" class=${k === z ? "on" : ""} style=${`--w:${WARNA_MAKHRAJ[k]}`} onClick=${() => pilih(k)}>${MAKHRAJ[k][0].replace(/^A[ls]-|^Asy-/, "")}</button>`)}</div>
     <small class="tjpi-kredit">${KREDIT_PETA}</small>
   </div>`;
@@ -364,7 +362,7 @@ function TabTopik({ tamu }) {
   const [tab, setTab0] = useState(() => { const v = LS.baca("mq:bt-tab:tajwid", ""); return tabs.some(x => x[0] === v) ? v : tabs[0][0]; });
   const setTab = v => { setTab0(v); LS.tulis("mq:bt-tab:tajwid", v); };
   return html`<div class="wrap">
-    <p class="bt-pet">Pelajari langsung dari halaman buku, per huruf, makhraj, atau hukum bacaan.</p>
+    <p class="bt-pet">${tamu ? "Pelajari per huruf, makhraj, atau hukum bacaan." : "Pelajari langsung dari halaman buku, per huruf, makhraj, atau hukum bacaan."}</p>
     <div class="bt-tab"><${Seg} items=${tabs} value=${tab} onChange=${setTab} /></div>
     <p class="bt-pet">${PENGANTAR[tab]}</p>
     <${Kemajuan} tab=${tab} />
@@ -398,8 +396,7 @@ function TabMain() {
 }
 
 // ---------- Tab Buku ----------
-function TabBuku({ tamu }) {
-  if (tamu) return html`<div class="wrap"><div class="bp-kosong"><${Icon} n="lock" s=${22} /><span>Buku PDF khusus akun pondok. Masuk dengan akun ustadz atau wali untuk membaca.</span></div></div>`;
+function TabBuku() {
   return html`<div class="wrap tja-buku"><${Lanjutkan} menu="tajwid" /><p class="bt-label">Buku tajwid</p><${RakPdf} menu="tajwid" /><${PenandaDaftar} menu="tajwid" />
     <p class="bt-catat">Buku ditampilkan dari aslinya. Sekali dibuka, halaman tersimpan di HP dan bisa dibaca tanpa internet.</p></div>`;
 }
