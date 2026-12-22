@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v9.9", tgl: "23 Des 2026", penting: true,
+    staf: ["Tanya Kitab lebih paham: pertanyaan singkat, bahasa sehari-hari, dan salah ketik tetap dimengerti. Bila maksudnya bisa beberapa hal, Anda diberi pilihan dan tidak dijawab asal.", "482 tanya jawab siap dibaca (sebelumnya 288), termasuk doa harian dan masalah zaman sekarang.", "Jawaban ditata ulang: inti jawaban dulu, lalu alasan, langkah, contoh, dan dalil di kitab.", "Setiap jawaban bisa disimpan jadi PDF, dikirim ke WhatsApp, atau disalin.", "Jawaban disusun tim dibantu AI dari kitab di aplikasi. Mohon dicek ustadz sebelum dijadikan pegangan."],
+    wali: ["Tanya Kitab lebih paham bahasa sehari-hari, juga bila ada yang salah ketik. Bila pertanyaannya kurang jelas, Anda diberi pilihan.", "Jawaban lebih rapi dan rinci, dan bisa disimpan jadi PDF atau dikirim ke WhatsApp keluarga."] },
   { v: "v9.8", tgl: "23 Des 2026", penting: true,
     staf: ["Salah simpan atau salah hapus? Ketuk Urungkan di pemberitahuan yang muncul, isian kembali seperti semula.",
       "Mudir, Wadir, dan Admin punya halaman Hari Ini: yang perlu ditindak dan keadaan pondok saat ini dalam satu layar.",
