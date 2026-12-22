@@ -8,6 +8,7 @@ import { S, segarkanTampilan } from "./store.js";
 import * as L from "./logic.js";
 import { HERO_GEDUNG } from "./hero_aset.js";
 import { bacaDoc, diStorage } from "./cloud.js";
+import { SlidePsb, SlideJadwal, psbTayang, statusPsb, PSB } from "./psb_tamu.js";
 import { slideDb, statusSlide, fotoSlide, linkAman, Pemutar, MAKS_SLIDE } from "./beranda_geser.js";
 
 // Website pondok: ganti `aktif` menjadi true setelah situsnya terbit (22 Des 2026 domain masih halaman parkir Hostinger)
@@ -45,24 +46,25 @@ const tentangPsb = s => /psb|ppdb|santri baru|daftar/i.test([s.judul, s.kecil, s
 let _tayang = [];
 export const linkPsb = () => { const s = _tayang.find(x => tentangPsb(x) && linkAman(x.link)); return s ? s.link.trim() : ""; };
 
-// v8.77 foto gedung selalu pertama, lalu PSB bawaan (hanya bila Admin belum menayangkan poster/video), lalu poster Admin
+// v8.81 poster PSB bergerak + jadwal di depan selama masa PSB, lalu foto gedung, lalu poster Admin.
+// Admin menayangkan poster PSB sendiri → slide PSB bawaan mengalah (jadwal tetap).
 export function daftarPoster(lokal) {
   const adm = (_tayang = slideTamu(lokal).filter(s => statusSlide({ ...s, aktif: true }) === "aktif" && s.foto !== "bawaan:gedung" && s.id !== "bawaan2").sort((a, b) => (a.urut || 0) - (b.urut || 0)).slice(0, MAKS_SLIDE));
-  return [{ id: "kenali", bawaan: "kenali" }, ...(adm.some(s => s.tipe === "poster" || s.tipe === "video") ? [] : [{ id: "psb", bawaan: "psb" }]), ...adm];
+  const psb = psbTayang() ? [...(adm.some(s => (s.tipe === "poster" || s.tipe === "video") && tentangPsb(s)) ? [] : [{ id: "psb", bawaan: "psb" }]), { id: "jadwal", bawaan: "jadwal" }] : [];
+  return [...psb, { id: "kenali", bawaan: "kenali" }, ...adm];
 }
 
 // v8.80 foto resolusi penuh dari hosting; salinan kecil di bundel tampil dulu supaya tidak pernah kosong. Tidak ada tulisan di atas foto.
 export const FOTO_GEDUNG = "tamu/gedung.webp?v=1";
 export const FotoGedung = ({ alt = "", cls = "" }) => html`<img class=${"pt-gd " + cls} style=${`background-image:url(${HERO_GEDUNG})`} src=${FOTO_GEDUNG} alt=${alt} />`;
-const Psb = () => html`<span class="pt-psb"><span class="pt-psb-g"><${FotoGedung} /></span><span class="pt-psb-t"><b>Penerimaan Santri Baru</b><small>Tahfidz tingkat SMP</small><i class="pt-tb">Info pendaftaran</i></span></span>`;
 const Kenali = () => html`<${FotoGedung} cls="pt-m" alt="Gedung Kampung Qur'an Al Muawanah" />`;
 
 // satu poster (dipakai Beranda tamu & pratinjau Admin)
 export function PosterTamu({ s, foto, diam }) {
   if (s.bawaan) {
-    const isi = s.bawaan === "psb" ? html`<${Psb} />` : html`<${Kenali} />`;
-    if (s.bawaan === "kenali" && SITUS.aktif) return html`<a class="pt-s" href=${SITUS.url} target="_blank" rel="noopener">${isi}</a>`;
-    return html`<button type="button" class="pt-s" onClick=${() => keCari(s.bawaan === "psb" ? "psb" : "")}>${isi}</button>`;
+    if (s.bawaan !== "kenali") return html`<button type="button" class="pt-s psb-s" aria-label=${`Penerimaan santri baru ${PSB.tahun}, tingkat ${PSB.tingkat}. ${statusPsb().teks}. Buka info pendaftaran`} onClick=${() => keCari("psb")}>${s.bawaan === "psb" ? html`<${SlidePsb} />` : html`<${SlideJadwal} foto=${html`<${FotoGedung} />`} />`}</button>`;
+    if (SITUS.aktif) return html`<a class="pt-s" href=${SITUS.url} target="_blank" rel="noopener"><${Kenali} /></a>`;
+    return html`<button type="button" class="pt-s" onClick=${() => keCari("")}><${Kenali} /></button>`;
   }
   const teks = !!(s.kecil || s.arab || s.judul || s.ket), link = linkAman(s.link) ? s.link.trim() : "", src = fotoSlide(foto), pas = s.mode === "pas" && s.tipe !== "foto";
   const isi = html`${s.tipe === "video" ? (src ? html`<${Pemutar} src=${src} cls=${"pt-m" + (pas ? " pas" : "")} />` : null) : src ? html`<img class=${"pt-m" + (pas ? " pas" : "")} src=${src} alt=${teks ? "" : "Poster pondok"} />${pas ? html`<img class="pt-kabur" src=${src} alt="" />` : null}` : s.tipe === "polos" ? null : html`<span class="pt-muat"></span>`}

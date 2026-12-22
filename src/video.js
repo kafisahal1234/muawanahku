@@ -183,6 +183,11 @@ export function KartuKajian() {
   </section>`;
 }
 
+// v8.81 baris ringkas seperti artikel (gambar kecil kiri, judul kanan); kartu lebar hanya di menu Video
+function VideoBaris({ v }) {
+  return html`<button type="button" class=${"tm-vb" + (sudahDitonton(v.i) ? " ditonton" : "")} onClick=${() => nav.go("videoTonton", { i: v.i })}><span class="tm-vb-g"><${GambarYT} i=${v.i} /><i><${Icon} n="play" s=${14} w=${2.6} /></i></span>
+    <span class="tm-vb-t"><small><i class="ar-dot" style=${`background:${warnaKat(v.k)}`}></i>${NAMA_KAT[v.k] || "Kajian"}</small><b>${v.j}</b><time>${namaSumber(v)} · ${tgl(v.t)}</time></span></button>`;
+}
 // v8.80 Beranda tamu: video & artikel digulir ke bawah, dua tab (keputusan pengguna 22 Des 2026). Akun pondok tetap KartuKajian.
 export function KajianTamu() {
   useApp();
@@ -195,7 +200,7 @@ export function KajianTamu() {
   return html`<section class="tm-b tm-kj" ref=${ref}><h2>Kajian Islami</h2>
     <div class="tm-kj-tab" role="tablist">${[["video", "Video"], ["artikel", "Artikel"]].map(([k, t]) => html`<button type="button" role="tab" aria-selected=${tab === k} class=${tab === k ? "on" : ""} onClick=${() => pilih(k)}>${t}</button>`)}</div>
     ${muat ? html`<${Kerangka} n=${3} />` : !l.length ? html`<p class="vd-kosong">${vid ? "Belum ada video." : "Belum ada artikel."} Isi baru diambil otomatis tiap 3 jam.</p>`
-      : vid ? html`<div class="vd-ytlist feed">${l.slice(0, n).map(x => html`<${KartuYT} v=${x} key=${x.i} />`)}</div>`
+      : vid ? html`<div class="tm-kj-a">${l.slice(0, n).map(x => html`<${VideoBaris} v=${x} key=${x.i} />`)}</div>`
         : html`<div class="tm-kj-a"><${ArtikelUtama} a=${l[0]} />${l.slice(1, n + 1).map(x => html`<${ArtikelItem} a=${x} key=${x.i} />`)}</div>`}
     ${l.length > 1 ? html`<div class="tm-kj-k">${l.length > n ? html`<button type="button" class="btn ghost" onClick=${() => setN(n + 6)}>Tampilkan lagi</button>` : null}<button type="button" class="btn ghost" onClick=${() => nav.go(vid ? "video" : "artikel")}>${vid ? "Semua video" : "Semua artikel"}</button></div>` : null}</section>`;
 }
