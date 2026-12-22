@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v9.12", tgl: "23 Des 2026", penting: false,
+    staf: ["Maktabah: Kitab Ilmu dalam Ihya' Ulumiddin sekarang lengkap 7 bab. Yang baru: bab 6 tentang bahaya ilmu dan dua belas tanda ulama akhirat, serta bab 7 tentang akal (46 halaman)."],
+    wali: ["Kitab Ihya' Ulumiddin bertambah: ciri ulama yang patut diikuti, dan kemuliaan akal."] },
   { v: "v9.11", tgl: "23 Des 2026", penting: true,
     staf: ["Cari kini satu kotak untuk seluruh aplikasi: santri, ustadz, menu, kabar, kitab, doa, artikel, dan video.",
       "Riwayat Perubahan mencatat siapa mengubah data apa dan kapan, lengkap dengan isi sebelum dan sesudahnya.",
