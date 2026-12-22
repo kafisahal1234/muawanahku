@@ -141,7 +141,8 @@ function Jawaban({ m, tanya, akhir, lebar, onUmpan, onRujuk }) {
 }
 const namaBuka = s => (s.jn === "quran" ? "Terjemah & Tafsir" : s.jn === "doa" ? "Dzikir & Doa" : s.jn === "masalah" ? "Fiqih" : s.jn === "istilah" ? "menu Fiqih" : s.sb === "Pelajaran Tajwid" ? "Tajwid" : "kitab");
 // PC: teks kitab yang dirujuk terbuka di samping jawabannya
-function PanelSumber({ l, s, pilih }) {
+function PanelSumber({ l, s, pilih, tunggu }) {
+  if (!s && tunggu) return html`<div class="tk-ps kosong"><b>Kitab yang dirujuk</b><p>Teks kitabnya tampil di sini setelah pertanyaannya dijawab.</p></div>`; // sapaan & pilihan soal
   if (!s) return html`<div class="tk-ps kosong"><b>Kitab yang dirujuk</b><p>Jawaban ini tidak mengambil teks dari kitab, jadi pastikan ke ustadz.</p></div>`;
   return html`<div class="tk-ps"><b>Kitab yang dirujuk</b>
     ${l.length > 1 ? html`<div class="tk-ps-no" role="tablist" aria-label="Rujukan">${l.map((x, i) => html`<button type="button" role="tab" aria-selected=${x === s} aria-label=${"Rujukan " + (i + 1) + ": " + labelSumber(x)} onClick=${() => pilih(x)}>${i + 1}</button>`)}</div>` : null}
@@ -187,7 +188,7 @@ export function TanyaKitab({ q: q0, t: t0, bank: bank0, dari } = {}) {
       <${KotakTanya} key=${ul} sibuk=${C.sibuk} onStop=${() => { C.stop = true; }} onKetik=${setKetik} onKirim=${t => { setKetik(""); kirimTanya(t); }} petunjuk=${kosong ? "Tulis pertanyaan Anda" : "Tanya lagi atau minta diperjelas"} />
       <p class="tk-jatah">${!ai ? "Dijawab dari bank tanya jawab dan kutipan kitab" : sisa ? `Sisa ${sisa} jawaban AI hari ini. Bisa keliru, pastikan ke ustadz.` : "Jatah AI hari ini habis. Pertanyaan tetap dijawab dari bank tanya jawab dan kutipan kitab."}</p></div>`;
   return html`<div class=${"tja fq tk" + (dua ? " dua" : "")}><${Kepala} judul="Tanya Kitab" sub="Dijawab dari kitab" kanan=${kanan} />
-    ${dua ? html`<div class="tk-dua"><div class="tk-kiri">${isi}${dok}</div><aside class="tk-samping" aria-label="Kitab yang dirujuk">${C.sibuk ? html`<${JejakKitab} besar j=${jj} tahap=${C.tahap} />` : html`<${PanelSumber} l=${sumberA} s=${ruj || sumberA.find(x => x.ar) || sumberA[0]} pilih=${setRuj} />`}</aside></div>` : html`${isi}${dok}`}
+    ${dua ? html`<div class="tk-dua"><div class="tk-kiri">${isi}${dok}</div><aside class="tk-samping" aria-label="Kitab yang dirujuk">${C.sibuk ? html`<${JejakKitab} besar j=${jj} tahap=${C.tahap} />` : html`<${PanelSumber} l=${sumberA} s=${ruj || sumberA.find(x => x.ar) || sumberA[0]} pilih=${setRuj} tunggu=${!!mA && /^(pilihan|sapa)$/.test(mA.status || "")} />`}</aside></div>` : html`${isi}${dok}`}
     ${riw ? html`<${LembarRiwayat} tutup=${() => setRiw(false)} />` : null}
     <${Sheet} open=${!!ruj && !dua} title=${ruj ? ruj.sb : ""} onClose=${() => setRuj(null)}>${ruj && !dua ? html`<div class="tk-lembar"><b>${ruj.jd}</b>${ruj.sumber ? html`<small>${ruj.sumber}</small>` : null}<${IsiSumber} s=${ruj} penuh />
       <button type="button" class="fq-btn" onClick=${() => { const s = ruj; setRuj(null); setTimeout(() => bukaSumber(s), 30); }}>Baca di ${namaBuka(ruj)}</button></div>` : null}</${Sheet}>
