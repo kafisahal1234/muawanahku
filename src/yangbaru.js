@@ -9,6 +9,10 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v8.99", tgl: "22 Des 2026", penting: true,
+    staf: ["Kuis Islami kini berupa kebun: enam tema menjadi enam pohon yang disebut dalam Al-Qur'an, dan tiap level yang lulus menumbuhkan satu dahan.",
+      "Empat permainan baru: Susun Ayat, Tebak Surah, Kartu Pasangan, dan Benar atau Salah. Kuis bersama dan papan juara tetap ada di halaman yang sama."],
+    wali: ["Kuis Islami kini berupa kebun yang tumbuh saat Ayah/Bunda dan ananda menjawab soal. Ada juga empat permainan baru, seperti Susun Ayat dan Kartu Pasangan."] },
   { v: "v8.97", tgl: "22 Des 2026", penting: true,
     staf: ["Tahfidz punya menu Pantau Hafalan: santri yang mulai tertinggal beserta sebabnya, juz lama yang perlu diulang, dan rencana setoran pekan ini.",
       "Saat mencatat setoran, jenis kesalahannya bisa dipilih (tajwid, ragu, lupa ayat, dan lainnya). Boleh dikosongkan.",
