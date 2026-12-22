@@ -48,9 +48,13 @@ export function aiMesin() {
 export const aiAda = () => !!aiMesin() && !!nav.user && nav.user.kind === "staff";
 // v6.22: jatah pertanyaan Asisten AI per akun per hari (disimpan di HP)
 export const JATAH_AI = 15;
+// v8.59 Tanya Kitab boleh dipakai wali juga (keputusan pengguna 22 Des 2026): wali 5 pertanyaan/hari, ustadz ikut jatah 15 bersama Asisten AI
+export const JATAH_WALI = 5;
+export const aiKitab = () => !!aiMesin() && !!nav.user && (nav.user.kind === "staff" || nav.user.kind === "wali");
+export const batasJatah = () => (nav.user && nav.user.kind === "wali" ? JATAH_WALI : JATAH_AI);
 const kunciJatah = () => "mq:ai-jatah:" + (nav.user ? nav.user.id : "x");
 export function jatahTerpakai() { try { const o = JSON.parse(localStorage.getItem(kunciJatah()) || "{}"); return o.t === L_today() ? o.n || 0 : 0; } catch (e) { return 0; } }
-export const sisaJatah = () => Math.max(0, JATAH_AI - jatahTerpakai());
+export const sisaJatah = () => Math.max(0, batasJatah() - jatahTerpakai());
 export function pakaiJatah() { try { localStorage.setItem(kunciJatah(), JSON.stringify({ t: L_today(), n: jatahTerpakai() + 1 })); } catch (e) { } }
 export const aiNama = () => ({ claude: "Claude", gemini: "Gemini", mock: "AI" }[aiMesin()] || "AI");
 
@@ -152,7 +156,7 @@ export async function tanyaAI({ teks, sistem = "", berkas = [], json = false }) 
 
 // ---------- Percakapan bergaya Gemini: multi-giliran, jawaban mengalir (streaming), bisa dihentikan ----------
 // riwayat: [{ r: "u" | "a", t }] (tanpa pesan galat); berkas: lampiran giliran ini; onTeks(teksSejauhIni); berhenti() → true untuk menghentikan
-async function chatGemini({ sistem, riwayat, teks, berkas, onTeks, berhenti, alat, onTahap, cepat }) {
+async function chatGemini({ sistem, riwayat, teks, berkas, onTeks, berhenti, alat, onTahap, cepat, suhu = 0.6 }) {
   const app = firebaseApp(); if (!app) throw new Error("Database belum tersambung, AI belum bisa dipakai.");
   if (!aiMod) aiMod = imp(`https://www.gstatic.com/firebasejs/${V}/firebase-ai.js`);
   const ai = await aiMod, inst = instansi(ai, app);
@@ -179,7 +183,7 @@ async function chatGemini({ sistem, riwayat, teks, berkas, onTeks, berhenti, ala
     for (const pakai of pk ? [true, false] : [false]) {
       let out = "";
       try {
-        const gc = { temperature: 0.6, ...(pakai ? { thinkingConfig: pk } : {}) };
+        const gc = { temperature: suhu, ...(pakai ? { thinkingConfig: pk } : {}) };
         if (alat) {
           // Alat (function calling): AI boleh membaca database sendiri, beberapa putaran, lalu menjawab
           const model = ai.getGenerativeModel(inst, { model: m, ...(sistem ? { systemInstruction: sistem } : {}), generationConfig: gc, tools: alat.deklarasi(ai) });
@@ -217,7 +221,7 @@ async function chatGemini({ sistem, riwayat, teks, berkas, onTeks, berhenti, ala
   }
   throw akhir || new Error("Model AI tidak ditemukan.");
 }
-export async function ngobrolAI({ sistem = "", riwayat = [], teks, berkas = [], onTeks, berhenti, alat, onTahap, cepat }) {
+export async function ngobrolAI({ sistem = "", riwayat = [], teks, berkas = [], onTeks, berhenti, alat, onTahap, cepat, suhu }) {
   const mesin = aiMesin();
   try {
     if (mesin === "gemini") {
@@ -225,10 +229,10 @@ export async function ngobrolAI({ sistem = "", riwayat = [], teks, berkas = [], 
       // Alat database dipakai bila tidak pernah ditolak server; bila gagal, ulangi tanpa alat (konteks data tetap ada)
       const LS_ALAT = "mk_ai_alat_tolak", tolak = (() => { try { return Number(localStorage.getItem(LS_ALAT) || 0) > Date.now(); } catch (e) { return false; } })();
       if (alat && !tolak) {
-        try { return await chatGemini({ sistem, riwayat, teks, berkas, onTeks, berhenti, alat, onTahap }); }
+        try { return await chatGemini({ sistem, riwayat, teks, berkas, onTeks, berhenti, alat, onTahap, suhu }); }
         catch (e) { if (kuotaPenuh(e)) throw e; if (/\b400\b|INVALID_ARGUMENT|function|tool|thought/i.test(String(e && e.message))) try { localStorage.setItem(LS_ALAT, String(Date.now() + 864e5)); } catch (x) { } console.warn("AI dengan alat gagal, ulang tanpa alat", e); }
       }
-      return await chatGemini({ sistem, riwayat, teks, berkas, onTeks, berhenti, cepat: cepat || !alat });
+      return await chatGemini({ sistem, riwayat, teks, berkas, onTeks, berhenti, suhu, cepat: cepat || !alat });
     }
     const datar = riwayat.length ? `Percakapan sebelumnya:\n${riwayat.map(x => `${x.r === "u" ? "Pengguna" : "Asisten"}: ${x.t}`).join("\n")}\n\n` : "";
     let t;

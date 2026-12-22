@@ -27,7 +27,7 @@ async def masuk(pg, u):  # login di origin http (bukan file://) agar __mqS terse
     await pg.fill("input[autocomplete=username]", u); await pg.fill("input[type=password]", u + "123"); await pg.click("button[type=submit]"); await pg.wait_for_timeout(4000)
 
 async def cari(pg, q):
-    await pg.locator(".fq-cari2 input").fill(q); await pg.wait_for_timeout(250)
+    await pg.locator(".fb-kotak input").fill(q); await pg.wait_for_timeout(250)
     return await pg.evaluate("[...document.querySelectorAll('.fq-hasil .fq-baris-t b')].map(x=>x.textContent)")
 
 async def main():
@@ -45,11 +45,11 @@ async def main():
                 await masuk(pg, "syamsul"); await pg.wait_for_timeout(700)
                 await pg.evaluate(f"localStorage.setItem('mk_tema','{tema}')"); await pg.reload(); await pg.wait_for_timeout(2500)
                 if ADA_GB: await pg.evaluate(SUNTIK)
-                await buka_menu(pg, "Fiqih"); await pg.wait_for_timeout(700)
+                await buka_menu(pg, "Fiqih & Kitab"); await pg.wait_for_timeout(700)
                 cek(f"{tema}: layar Fiqih terbuka", await pg.locator(".fq .tja-top").count() == 1)
                 cek(f"{tema}: tab Beranda", await pg.locator(".tja-nav button.on:has-text('Beranda')").count() == 1)
                 await pg.screenshot(path=str(O / f"{tema}_beranda.png"), full_page=True)
-                cek(f"{tema}: topik", await pg.locator(".fq-topik-i").count() >= 6)
+                cek(f"{tema}: topik", await pg.locator(".fb-topik button").count() >= 6)
                 for q, harap in [("qunut", "Qunut"), ("hutang", "Gadai"), ("bunga bank", "Bunga bank"), ("salat musafir", "qashar"), ("dropship", "Dropship"),
                                  ("salaman", "Menyentuh"), ("nikah tanpa wali", "wali"), ("anjing", "anjing"), ("riba emas", "Riba")]:
                     h = await cari(pg, q); cek(f"{tema}: cari «{q}» → {h[:2]}", any(harap.lower() in x.lower() for x in h[:3]))
@@ -79,10 +79,10 @@ async def main():
                     cek(f"{tema}: intip → bingkai", await pg.locator(".bpv-spot").count() == 1)
                     await pg.go_back(); await pg.wait_for_timeout(600)
                 await pg.go_back(); await pg.wait_for_timeout(500)
-                for t in ["Belajar", "Kitab", "Saya"]:
+                for t in ["Fiqih", "Kitab", "Tersimpan"]:
                     await pg.locator(f".tja-nav button:has-text('{t}')").click(); await pg.wait_for_timeout(500)
                     await pg.screenshot(path=str(O / f"{tema}_{t.lower()}.png"), full_page=True)
-                await pg.locator(".tja-nav button:has-text('Belajar')").click(); await pg.wait_for_timeout(400)
+                await pg.locator(".tja-nav button:has-text('Fiqih')").click(); await pg.wait_for_timeout(400)
                 await pg.locator(".fq-bab:has-text('Muamalah')").click(); await pg.wait_for_timeout(600)
                 await pg.screenshot(path=str(O / f"{tema}_bab_muamalah.png"), full_page=True)
                 n = await pg.locator(".fq-baris").count(); cek(f"{tema}: bab muamalah ({n})", n >= 8)
@@ -107,12 +107,12 @@ async def main():
             await pg.goto(URL_DIST); await pg.evaluate("localStorage.clear()"); await pg.goto(URL_DIST); await pg.wait_for_timeout(600)
             await pg.locator("text=Lihat semua akun demo").click(); await pg.wait_for_timeout(300)
             await pg.locator(".demo-acc").nth(3).click(); await pg.wait_for_timeout(4500)
-            ada = await pg.evaluate("[...document.querySelectorAll('.tile-lb')].some(x=>x.textContent.trim()==='Fiqih')")
+            ada = await pg.evaluate("[...document.querySelectorAll('.tile-lb')].some(x=>x.textContent.trim()==='Fiqih & Kitab')")
             if not ada:
                 await pg.locator(".home-menu-more").first.click(); await pg.wait_for_timeout(600)
-            await pg.locator(".tile:has(.tile-lb:text-is('Fiqih'))").first.click(); await pg.wait_for_timeout(800)
+            await pg.locator(".tile:has(.tile-lb:text-is('Fiqih & Kitab'))").first.click(); await pg.wait_for_timeout(800)
             cek("wali: layar Fiqih terbuka", await pg.locator(".fq .tja-top").count() == 1)
-            await pg.locator(".fq-pop button").first.click(); await pg.wait_for_timeout(700)
+            await pg.locator(".fb-pop button").first.click(); await pg.wait_for_timeout(700)
             await pg.screenshot(path=str(O / "wali_masalah.png"), full_page=True)
             cek("wali: masalah tampil", await pg.locator(".fq-jawab").count() == 1)
             await c.close(); await b.close()

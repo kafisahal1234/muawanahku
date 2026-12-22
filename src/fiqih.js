@@ -19,9 +19,10 @@ import { daftarVideo, KartuV } from "./video.js";
 import { daftarArtikel, ArtikelItem } from "./artikel.js";
 import { memuat } from "./tajwid_cari.js";
 import { MaktabahIsi, Sampul } from "./maktabah.js";
-import { KartuKitab, cariKitab, BarisFasal, muatKitab, pasangPembukaKitab } from "./kitab_baca.js";
+import { KartuKitab, cariKitab, BarisFasal, muatKitab, kitabSiap, pasangPembukaKitab } from "./kitab_baca.js";
 import { KITAB, kitabById, PENGARANG } from "./maktabah_data.js";
 import { useTemaKitab, TombolTema } from "./tema_kitab.js"; // v8.55
+import { tanyakan, CONTOH_TANYA } from "./s_tanya.js"; // v8.59
 
 const LS = { baca(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }, tulis(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } } };
 const simpanan = () => LS.baca("mq:fq-simpan", []);
@@ -120,22 +121,23 @@ function VonisGrid({ m }) {
 }
 
 // ---------- aplikasi Fiqih ----------
-const TABS = [["cari", "Beranda", "home"], ["belajar", "Tanya Jawab", "chat"], ["kitab", "Maktabah", "book"], ["saya", "Tersimpan", "bookmark2"]];
+// v8.59 navigasi: Beranda · Fiqih (12 bab: masalah + fasal kitab) · Tanya (layar sendiri) · Kitab · Tersimpan
+const TABS = [["cari", "Beranda", "home"], ["belajar", "Fiqih", "bookopen"], ["tanya", "Tanya", "chat"], ["kitab", "Kitab", "book"], ["saya", "Tersimpan", "bookmark2"]];
 export function FiqihApp({ tab: tabAwal } = {}) {
   useApp(); useTemaKitab();
   const tamu = !nav.user || nav.user.kind === "tamu";
-  const [tab, setTab0] = useState(() => { const v = tabAwal || LS.baca("mq:fq-tab", "cari"); return TABS.some(t => t[0] === v) ? v : "cari"; });
-  const setTab = t => { setTab0(t); LS.tulis("mq:fq-tab", t); try { window.scrollTo(0, 0); } catch (e) { } };
+  const [tab, setTab0] = useState(() => { const v = tabAwal || LS.baca("mq:fq-tab", "cari"); return v !== "tanya" && TABS.some(t => t[0] === v) ? v : "cari"; });
+  const setTab = t => { if (t === "tanya") return tanyakan(); setTab0(t); LS.tulis("mq:fq-tab", t); try { window.scrollTo(0, 0); } catch (e) { } };
   const j = TABS.find(t => t[0] === tab);
   useEffect(() => { muatKitab(); }, []);
   if (tamu) return html`<div class="tja fq"><${Kepala} judul="Fiqih & Kitab" kanan=${html`<${TombolTema} />`} />
     <div class="wrap"><div class="bp-kosong"><${Icon} n="lock" s=${22} /><span>Menu Fiqih khusus akun pondok karena memuat kitab asli. Masuk dengan akun ustadz atau wali.</span></div></div></div>`;
   return html`<div class="tja fq">
-    <${Kepala} judul=${tab === "cari" ? "Fiqih & Kitab" : j[1]} sub=${tab === "cari" ? "Mazhab Syafi'i · Maktabah pondok" : tab === "kitab" ? "المكتبة · perpustakaan kitab pondok" : tab === "belajar" ? "Masalah fiqih per bab" : null} kanan=${html`<${TombolTema} />`} />
+    <${Kepala} judul=${tab === "cari" ? "Fiqih & Kitab" : j[1]} sub=${tab === "cari" ? "Mazhab Syafi'i" : tab === "kitab" ? "Maktabah pondok" : tab === "belajar" ? "12 bab, dari bersuci sampai peradilan" : null} kanan=${html`<${TombolTema} />`} />
     <div class="tja-isi wrap" key=${tab}>
       ${tab === "cari" ? html`<${TabBeranda} keTab=${setTab} />` : tab === "belajar" ? html`<${TabBelajar} />` : tab === "kitab" ? html`<${MaktabahIsi} tanam /><${TabKitab} />` : html`<${TabSaya} keTab=${setTab} />`}
     </div>
-    <nav class="tja-nav n4" role="tablist">${TABS.map(([id, t, ic]) => html`<button type="button" role="tab" aria-selected=${tab === id} class=${tab === id ? "on" : ""} onClick=${() => setTab(id)}>
+    <nav class="tja-nav n5 fq-nav" role="tablist">${TABS.map(([id, t, ic]) => html`<button type="button" role="tab" aria-selected=${tab === id} class=${(tab === id ? "on" : "") + (id === "tanya" ? " tanya" : "")} onClick=${() => setTab(id)}>
       <${Icon} n=${ic} s=${22} w=${2.1} /><span>${t}</span></button>`)}</nav>
   </div>`;
 }
@@ -151,33 +153,26 @@ function TabBeranda({ keTab }) {
   const hasil = useMemo(() => cariSemua(q), [q]);
   const hariIni = MASALAH[Math.floor(Date.now() / 864e5) % MASALAH.length];
   const akhir = rwMk()[0], mAkhir = akhir && kitabById(akhir.k), rak = siapBaca();
-  const topik = BAB_FQ.filter(b => MASALAH.some(m => m.bab === b.id));
-  const PINTU = [
-    ["chat", "Tanya Jawab", `${MASALAH.length} masalah`, "#0F7A4A", () => keTab("belajar")],
-    ["book", "Maktabah", `${KITAB.length} kitab`, "#1E4E8C", () => keTab("kitab")],
-    ["bookopen", "Safinah", "Fiqih dari awal", "#9A6B1F", () => nav.go("kitabDaftar", { k: "safinah" })],
-    ["bookmark2", "Tersimpan", "Bacaan saya", "#7A3E6B", () => keTab("saya")]];
+  const tanya = () => { const s = q.trim(); if (s) tanyakan(s); };
   return html`<div class="fb">
     <section class="fb-cari">
-      <span class="fb-cari-ar" dir="rtl" aria-hidden="true">فِقْهٌ</span>
-      <h2>Mau belajar apa hari ini?</h2>
-      <label class="fb-kotak"><${Icon} n="search" s=${19} /><input type="search" value=${q} onInput=${e => setQ(e.target.value)} placeholder="Tanya masalah atau cari kitab" enterkeyhint="search" aria-label="Cari masalah fiqih atau kitab" />
-        ${q ? html`<button type="button" aria-label="Hapus pencarian" onClick=${() => setQ("")}><${Icon} n="x" s=${16} /></button>` : null}</label>
-      ${q ? null : html`<p class="fb-contoh">Contoh: ${["batal wudhu", "bunga bank", "zakat fitrah"].map((t, i) => html`${i ? ", " : ""}<button type="button" onClick=${() => setQ(t)}>${t}</button>`)}</p>`}
+      <h2>Tanyakan apa saja, dijawab dari kitab</h2>
+      <form class="fb-kotak" onSubmit=${e => { e.preventDefault(); tanya(); }}><input type="search" value=${q} onInput=${e => setQ(e.target.value)} placeholder="Tulis pertanyaan Anda" enterkeyhint="send" maxlength="1200" aria-label="Tulis pertanyaan atau cari kitab" />
+        ${q ? html`<button type="button" aria-label="Hapus tulisan" onClick=${() => setQ("")}><${Icon} n="x" s=${16} /></button>` : null}
+        <button type="submit" class="fb-kirim" aria-label="Tanyakan" disabled=${!q.trim()}><${Icon} n="send" s=${19} /></button></form>
+      ${q ? null : html`<div class="fb-tanya-l">${CONTOH_TANYA.slice(0, 3).map(t => html`<button type="button" onClick=${() => tanyakan(t)}><span>${t}</span><${Icon} n="right" s=${15} /></button>`)}</div>`}
     </section>
-    ${hasil ? html`<${HasilCari} h=${hasil} q=${q} bukaIstilah=${setIstilah} />` : html`
+    ${hasil ? html`<button type="button" class="fb-ajak" onClick=${tanya}><${Icon} n="chat" s=${19} /><span><b>Tanyakan ke Tanya Kitab</b><small>${q.trim()}</small></span><${Icon} n="right" s=${17} /></button><${HasilCari} h=${hasil} q=${q} bukaIstilah=${setIstilah} />` : html`
       ${mAkhir ? html`<button type="button" class="fb-lanjut" onClick=${() => nav.go("maktabahBaca", { k: akhir.k, n: akhir.n })}>
         <${Sampul} m=${mAkhir} /><span class="fb-lanjut-t"><small>Lanjutkan membaca</small><b>${mAkhir.judul}</b><em>${akhir.j || ""}</em></span>
         <span class="fb-lanjut-go">Buka<${Icon} n="right" s=${15} /></span></button>` : html`<${KartuKitab} k="safinah" />`}
-      <div class="fb-pintu">${PINTU.map(([ic, j, k, w, f]) => html`<button type="button" style=${`--w:${w}`} onClick=${f}>
-        <span class="fb-pintu-ic"><${Icon} n=${ic} s=${21} w=${2} /></span><b>${j}</b><small>${k}</small></button>`)}</div>
+      <div class="fb-jd"><b>Topik fiqih</b><button type="button" onClick=${() => keTab("belajar")}>Semua bab</button></div>
+      <div class="fb-topik">${BAB_FQ.map(b => html`<button type="button" class=${"t-" + b.id} onClick=${() => nav.go("fiqihBab", { id: b.id })}>
+        <span class="fb-topik-ic"><${Icon} n=${IKON_BAB[b.id] || "book"} s=${20} /></span><b>${b.judul}</b></button>`)}</div>
       <div class="fb-jd"><b>Kitab siap dibaca</b><button type="button" onClick=${() => keTab("kitab")}>Semua kitab</button></div>
       <div class="fb-rak">${rak.map(m => html`<button type="button" onClick=${() => nav.go("maktabahKitab", { k: m.k })}><${Sampul} m=${m} /><b>${m.judul}</b><small>${(PENGARANG[m.pg] || {}).nama || ""}</small></button>`)}</div>
-      <div class="fb-jd"><b>Sering ditanyakan</b></div>
+      <div class="fb-jd"><b>Sudah dibahas lengkap</b></div>
       <div class="fb-pop">${POPULER.map(masalahFq).filter(Boolean).map(m => html`<button type="button" onClick=${() => nav.go("fiqihMasalah", { id: m.id })}>${PENDEK[m.id] || m.sub}</button>`)}</div>
-      <div class="fb-jd"><b>Topik fiqih</b><button type="button" onClick=${() => keTab("belajar")}>Semua bab</button></div>
-      <div class="fb-topik">${topik.map(b => html`<button type="button" class=${"t-" + b.id} onClick=${() => nav.go("fiqihBab", { id: b.id })}>
-        <span class="fb-topik-ic"><${Icon} n=${IKON_BAB[b.id] || "book"} s=${20} /></span><b>${b.judul}</b><small>${MASALAH.filter(m => m.bab === b.id).length} masalah</small></button>`)}</div>
       ${hariIni ? html`<button type="button" class="fb-hari" onClick=${() => nav.go("fiqihMasalah", { id: hariIni.id })}>
         <small><${Icon} n="sparkle" s=${13} /> Masalah hari ini · ${(babFq(hariIni.bab) || {}).judul || ""}</small>
         <b>${hariIni.t}</b>${hariIni.ringkas ? html`<p>${hariIni.ringkas}</p>` : null}
@@ -192,11 +187,11 @@ const CaraBaca = () => html`<div class="fq-cara"><b>Cara membaca jawaban</b>
   <p><span class="fq-cara-ic kuning"></span>Bingkai kuning = bagian kitab yang dibahas. Ketuk untuk membuka halaman aslinya.</p></div>`;
 function HasilCari({ h, q, bukaIstilah }) {
   const kosong = !h.masalah.length && !h.istilah.length && !h.kitab.length && !h.video.length && !h.fasal.length && !h.kitabMk.length;
-  if (kosong) return html`<div class="fq-kosong"><${Icon} n="search" s=${26} /><p>Belum ada jawaban untuk "${q.trim()}".</p>
-    <p class="small">Coba kata lain yang lebih umum (mis. «wudhu», «riba», «nikah»), atau buka tab <b>Tanya Jawab</b> untuk melihat masalah per bab.</p></div>`;
+  if (kosong) return html`<div class="fq-kosong"><${Icon} n="search" s=${26} /><p>Tidak ada judul yang cocok dengan "${q.trim()}".</p>
+    <p class="small">Ketuk <b>Tanyakan ke Tanya Kitab</b> di atas agar dicarikan jawabannya di semua kitab.</p></div>`;
   // urutan: bagian yang paling cocok dulu (masalah tanya-jawab didahulukan bila sama kuat); fasal kitab hanya yang paling cocok
   const cf = h.fasal.length ? h.fasal[0].c : 0, cm = h.masalah.length ? h.masalah[0].cocok : 0, fasal = h.fasal.filter(o => o.c === cf).slice(0, 6);
-  const blokFasal = fasal.length ? html`<p class="bt-label">Pembahasan di kitab Safinatun Najah</p><div class="bt-kartu">${fasal.map(o => html`<${BarisFasal} k="safinah" o=${o} vs=${h.vs} />`)}</div>` : null;
+  const blokFasal = fasal.length ? html`<p class="bt-label">Pembahasan di Safinatun Najah</p><div class="bt-kartu">${fasal.map(o => html`<${BarisFasal} k="safinah" o=${o} vs=${h.vs} />`)}</div>` : null;
   return html`<div class="fq-hasil">
     ${h.kitabMk.length ? html`<p class="bt-label">Kitab di Maktabah</p><div class="bt-kartu">${h.kitabMk.map(m => html`<button type="button" class="fb-hk" onClick=${() => nav.go("maktabahKitab", { k: m.k })}>
       <${Sampul} m=${m} /><span class="fq-baris-t"><b>${m.judul}</b><small>${(PENGARANG[m.pg] || {}).nama || ""}</small></span><${Icon} n="right" s=${17} c="#9AB0A5" /></button>`)}</div>` : null}
@@ -220,11 +215,11 @@ function LembarIstilah({ k, tutup }) {
 function TabBelajar() {
   const dibuka = babDibuka();
   return html`<div>
-    <p class="fq-pengantar small">Pilih bab, lalu ketuk masalahnya. Jawaban mengikuti mazhab Syafi'i, lengkap dengan rujukan halaman kitab asli.</p>
+    <p class="fq-pengantar small">Tiap bab berisi fasal kitab yang bisa langsung dibaca dan masalah sehari-hari, menurut mazhab Syafi'i.</p>
     <div class="fq-bab-l">${BAB_FQ.map((b, i) => { const n = MASALAH.filter(m => m.bab === b.id).length;
       return html`<button type="button" class=${"fq-bab" + (dibuka[b.id] ? " dibuka" : "")} onClick=${() => nav.go("fiqihBab", { id: b.id })}>
         <span class="fq-bab-no">${i + 1}</span>
-        <span class="fq-bab-t"><b>${b.judul}</b><small>${b.ket}</small>${n ? html`<em>${n} masalah</em>` : null}</span>
+        <span class="fq-bab-t"><b>${b.judul}</b><small>${b.ket}</small><em>${[nFasal(b.id) + " fasal kitab", n ? n + " masalah" : ""].filter(Boolean).join(", ")}</em></span>
         <span class="fq-bab-ar" dir="rtl">${b.ar}</span></button>`; })}</div>
     <${CaraBaca} />
   </div>`;
@@ -252,8 +247,23 @@ function TabSaya({ keTab }) {
 }
 
 // ---------- satu bab ----------
-// v8.56 bab yang sudah ada e-book berharakat & terjemah di Maktabah
-const BAB_KITAB = { thaharah: [["fathulqarib", 1, "Fathul Qarib", "Kitab Thaharah · 28 fasal, matan Abi Syuja' + syarah"], ["abisyuja", 1, "Matan Abi Syuja'", "Kitab Thaharah"], ["bulugh", 0, "Bulughul Maram", "Dalil hadits thaharah · 150 hadits"]] };
+// v8.59 fasal kitab per bab fiqih: [kitab, nama, fasal awal, fasal akhir] (nomor fasal di paket kitab)
+const BAB_FASAL = {
+  thaharah: [["safinah", "Safinatun Najah", 5, 21], ["abisyuja", "Matan Abi Syuja'", 1, 14], ["fathulqarib", "Fathul Qarib", 1, 28], ["bulugh", "Bulughul Maram", 0, 9]],
+  sholat: [["safinah", "Safinatun Najah", 22, 50], ["abisyuja", "Matan Abi Syuja'", 15, 31]], jenazah: [["safinah", "Safinatun Najah", 51, 57], ["abisyuja", "Matan Abi Syuja'", 32, 32]],
+  zakat: [["safinah", "Safinatun Najah", 58, 58], ["abisyuja", "Matan Abi Syuja'", 33, 42]], puasa: [["safinah", "Safinatun Najah", 59, 66], ["abisyuja", "Matan Abi Syuja'", 43, 44]],
+  haji: [["abisyuja", "Matan Abi Syuja'", 45, 47]], muamalah: [["abisyuja", "Matan Abi Syuja'", 48, 74]], waris: [["abisyuja", "Matan Abi Syuja'", 75, 77]], nikah: [["abisyuja", "Matan Abi Syuja'", 78, 96]],
+  jinayat: [["abisyuja", "Matan Abi Syuja'", 97, 112]], makanan: [["abisyuja", "Matan Abi Syuja'", 113, 117]], qadha: [["abisyuja", "Matan Abi Syuja'", 118, 129]] };
+const nFasal = id => (BAB_FASAL[id] || []).reduce((a, [, , x, y]) => a + y - x + 1, 0);
+function FasalBab({ id }) {
+  const [, segar] = useState(0), l = BAB_FASAL[id] || [], [buka, setBuka] = useState(l.length ? l[0][0] : "");
+  useEffect(() => { muatKitab().then(() => segar(x => x + 1)); setBuka(l.length ? l[0][0] : ""); }, [id]);
+  if (!l.length) return null;
+  return html`<p class="bt-label">Fasal di kitab <small>Arab berharakat dan terjemah</small></p><div class="fq-fasal">${l.map(([k, nama, a, z]) => { const d = kitabSiap(k), on = buka === k, f = d ? d.fasal.filter(x => x.n >= a && x.n <= z) : [];
+    return html`<section key=${k}><button type="button" class="fq-fasal-j" aria-expanded=${on} onClick=${() => setBuka(on ? "" : k)}><${Sampul} m=${kitabById(k)} /><span class="fq-baris-t"><b>${nama}</b><small>${z - a + 1} fasal</small></span><${Icon} n="chev" s=${17} /></button>
+      ${on ? html`<div class="fq-fasal-l">${f.length ? f.map(x => html`<button type="button" onClick=${() => nav.go("maktabahBaca", { k, n: x.n, tr: 1 })}><span>${x.j}</span><${Icon} n="right" s=${15} /></button>`) : html`<p class="small">Memuat fasal…</p>`}</div>` : null}</section>`; })}</div>`;
+}
+const TanyaBab = ({ judul, q }) => html`<button type="button" class="fb-ajak" onClick=${() => tanyakan(q)}><${Icon} n="chat" s=${19} /><span><b>${judul}</b></span><${Icon} n="right" s=${17} /></button>`;
 export function FiqihBab({ id }) {
   useApp(); useTemaKitab();
   const b = babFq(id);
@@ -265,11 +275,11 @@ export function FiqihBab({ id }) {
     <${Kepala} judul=${b.judul} sub=${`Bab ${i + 1} dari ${BAB_FQ.length}`} kanan=${html`<${TombolTema} />`} />
     <div class="wrap">
       <div class=${"fq-bab-hero t-" + b.id}><span dir="rtl">${b.ar}</span><p>${b.ket}</p>${ms.length ? html`<small>${ms.length} masalah dibahas</small>` : null}</div>
-      ${(BAB_KITAB[b.id] || []).length ? html`<p class="bt-label">Baca bab ini di kitab (berharakat & terjemah)</p><div class="bt-kartu">${BAB_KITAB[b.id].filter(([k]) => kitabById(k)).map(([k, n, j, ket]) => html`<button type="button" class="fb-hk" onClick=${() => nav.go("maktabahBaca", { k, n })}>
-        <${Sampul} m=${kitabById(k)} /><span class="fq-baris-t"><b>${j}</b><small>${ket}</small></span><${Icon} n="right" s=${17} c="#9AB0A5" /></button>`)}</div>` : null}
+      <${TanyaBab} judul=${`Tanya tentang ${b.judul.toLowerCase()}`} />
       ${ms.length ? subs.map(sb => html`<p class="bt-label">${sb || "Masalah"}</p><div class="bt-kartu">${ms.filter(m => (m.sub || "") === sb).map(m => html`<${BarisMasalah} m=${m} tanpaBab cuplikan=${m.ringkas} />`)}</div>`)
-        : html`<div class="fq-kosong"><p class="small">Masalah bab ini belum diringkas. Baca langsung di kitab di bawah ini.</p></div>`}
-      ${b.syafii && b.syafii.length ? html`<p class="bt-label">Baca bab ini · mazhab Syafi'i</p><${RakIntip} l=${b.syafii} />` : null}
+        : null}
+      <${FasalBab} id=${b.id} />
+      ${b.syafii && b.syafii.length ? html`<p class="bt-label">Halaman cetakan asli</p><${RakIntip} l=${b.syafii} />` : null}
       ${b.banding && b.banding.length ? html`<p class="bt-label">Perbandingan mazhab</p><${RakIntip} l=${b.banding} />` : null}
       ${b.pokok && b.pokok.length ? html`<p class="bt-label">Pokok bahasan di kitab</p><div class="bt-kartu fq-pokok">${b.pokok.map(([t, refs]) => html`<div class="fq-pokok-r"><b>${t}</b>
         <span>${refs.map(r => html`<button type="button" onClick=${() => bukaKitab(r)} style=${`--w:${(KITAB_FQ[r[0]] || {}).warna || "#2E8B6E"}`}>${(KITAB_FQ[r[0]] || {}).singkat || r[0]} · hal. ${r[1]}</button>`)}</span></div>`)}</div>` : null}
@@ -323,6 +333,7 @@ export function FiqihMasalah({ id }) {
       ${(m.contoh || []).length ? html`<section class="fq-contoh"><header><${Icon} n="sparkle" s=${15} /> Contoh sehari-hari</header>
         <ul>${m.contoh.map(c => html`<li>${c}</li>`)}</ul></section>` : null}
 
+      <${TanyaBab} judul="Tanya lebih lanjut soal ini" q=${"Jelaskan lebih rinci: " + m.t} />
       ${m.kutip ? html`<section class="fq-teks" id="fq-teks"><header><${Icon} n="book" s=${15} /> Teks di kitab</header>
         ${m.kutip.ref && m.kutip.ref[4] ? html`<${Potongan} tag=${m.kutip.ref[4]} />` : null}
         <p class="fq-ar" dir="rtl">${m.kutip.ar}</p>
