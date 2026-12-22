@@ -1,5 +1,7 @@
 import subprocess, sys, datetime, hashlib, glob, re
-BUILD = (datetime.datetime.utcnow() + datetime.timedelta(hours=7)).strftime("%d%m%y.%H%M")
+import os
+# MQ_BUILD = waktu commit (diisi alur deploy): membangun ulang commit yang sama menghasilkan berkas yang sama → HP pengguna tidak memuat ulang aplikasi
+BUILD = os.environ.get("MQ_BUILD") or (datetime.datetime.utcnow() + datetime.timedelta(hours=7)).strftime("%d%m%y.%H%M")
 # versi aset (Al-Qur'an, dzikir): berubah hanya bila isi berkasnya berubah → HP cukup mengunduh sekali
 _hv = hashlib.sha1()
 for _f in sorted(glob.glob("aset_quran/*") + glob.glob("aset_dzikir/*") + glob.glob("aset_tafsir/*")): _hv.update(open(_f, "rb").read())
@@ -184,7 +186,7 @@ self.addEventListener("notificationclick", e => {
 });
 """.replace("__PRA__", _json.dumps(["./app.%s.js" % JSH, "./app.%s.css" % CSSH, "./" + PAKET["harian"], "./" + PAKET["kitab"], "./" + PAKET["hadits"], "./huruf/naskh-400.woff2?v=" + HURUFV, "./huruf/naskh-700.woff2?v=" + HURUFV])))
 html = f"""<!DOCTYPE html>
-<html lang="id"><head><meta charset="utf-8">
+<html lang="id"><head><meta charset="utf-8"><script>(function(){{var m=/\\/kabar-([A-Za-z0-9_-]+)(\\.html)?$/.exec(location.pathname);if(m)history.replaceState(null,"",location.pathname.slice(0,m.index+1)+"#kabar="+m[1])}})()</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="light"><meta name="theme-color" content="#0B5D3B">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="MuawanahQu">
@@ -197,6 +199,11 @@ html = f"""<!DOCTYPE html>
 <style>.mq-muat{{position:fixed;inset:0;z-index:89;background:radial-gradient(90% 60% at 50% 35%,rgba(242,197,94,.28),transparent 60%),linear-gradient(160deg,#12804F,#0B5D3B 55%,#063D27)}}</style></head>
 <body><script>addEventListener("beforeinstallprompt",function(e){{e.preventDefault();window.__mqPasang=e}},{{once:true}})</script><div id="mq-muat" class="mq-muat"></div><div id="root"></div><script src="app.{JSH}.js"></script></body></html>"""
 open("dist/index.html", "w").write(html)
+# v8.94 alamat yang tidak ada: tautan kabar yang halamannya sudah dihapus/belum dibuat tetap dibuka di aplikasi
+open("dist/404.html", "w").write("""<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MuawanahQu</title><meta name="robots" content="noindex">
+<script>var m=/\\/kabar-([A-Za-z0-9_-]+)(\\.html)?$/.exec(location.pathname);if(m)location.replace("/#kabar="+m[1])</script>
+<style>body{margin:0;min-height:100vh;display:grid;place-content:center;text-align:center;gap:14px;background:#E4F0EC;color:#17302A;font:16px/1.6 -apple-system,Segoe UI,Roboto,sans-serif;padding:24px}a{display:inline-block;background:#0E6B5D;color:#fff;text-decoration:none;font-weight:600;padding:12px 22px;border-radius:14px}</style></head>
+<body><p>Halaman ini tidak ditemukan.</p><p><a href="/">Buka MuawanahQu</a></p></body></html>""")
 # Halaman publik Kebijakan Privasi (alamat ini diisi di Google Play Console & App Store Connect): https://<domain>/privasi.html
 _pv = json.loads(subprocess.run(["node", "--input-type=module", "-e", "import('./src/privasi_isi.js').then(m => console.log(JSON.stringify([m.PRIVASI_HTML, m.PRIVASI_TGL])))"], capture_output=True, text=True, check=True).stdout)
 open("dist/privasi.html", "w").write(f"""<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
