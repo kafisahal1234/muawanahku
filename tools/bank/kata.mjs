@@ -5,9 +5,9 @@ import { fileURLToPath } from "url";
 const AKAR = fileURLToPath(new URL("../../", import.meta.url));
 globalThis.window = globalThis; globalThis.__ASETV__ = "x"; globalThis.__PAKET__ = {}; // pengganti lingkungan aplikasi (modul yang ikut termuat membutuhkannya)
 globalThis.document = { hidden: true, addEventListener() { }, documentElement: { classList: { add() { }, remove() { } } } }; globalThis.localStorage = { getItem() { return null; }, setItem() { } };
-await import(AKAR + "src/paket_kitab.js"); await import(AKAR + "src/paket_hadits.js");
+await import(AKAR + "src/paket_kitab.js"); await import(AKAR + "src/paket_hadits.js"); await import(AKAR + "src/paket_ihya.js");
 const { halamanDari } = await import(AKAR + "src/maktabah_isi.js"), { KITAB } = await import(AKAR + "src/maktabah_data.js"), { bersih } = await import(AKAR + "src/paham.js");
-const dzikir = JSON.parse(fs.readFileSync(AKAR + "aset_dzikir/dzikir.json")), kitab = { ...window.__P_kitab, ...window.__P_hadits }, f = new Map(), besar = new Map(); // besar = ditulis berhuruf besar di tengah kalimat (nama orang & tempat)
+const dzikir = JSON.parse(fs.readFileSync(AKAR + "aset_dzikir/dzikir.json")), kitab = { ...window.__P_kitab, ...window.__P_hadits, ...window.__P_ihya }, f = new Map(), besar = new Map(); // besar = ditulis berhuruf besar di tengah kalimat (nama orang & tempat)
 const baca = (t, n = 1) => { for (const w of bersih(t).match(/[a-z]+/g) || []) if (w.length > 2) f.set(w, (f.get(w) || 0) + n);
   for (const [, w] of String(t).matchAll(/[a-z,] ([A-Z][a-z]{2,})/g)) besar.set(w.toLowerCase(), (besar.get(w.toLowerCase()) || 0) + n); };
 for (const k of KITAB) { const d = k.src === "arbain" ? dzikir : k.src === "paket" ? kitab[k.k] : null; if (d) for (const h of halamanDari(k, d)) for (const b of h.blok) baca((b.tr || "") + " " + (b.j || "")); }
