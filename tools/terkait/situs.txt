@@ -1,0 +1,52 @@
+# id | nama tampil | alamat | maks. halaman (100 judul per halaman)
+md | Muhammadiyah | https://muhammadiyah.or.id | 60
+sm | Suara Muhammadiyah | https://web.suaramuhammadiyah.id | 60
+tarjih | Tarjih Muhammadiyah | https://tarjih.or.id | 30
+fatwatarjih | Fatwa Tarjih | https://fatwatarjih.or.id | 30
+pwmu | PWMU | https://pwmu.co | 50
+ibtimes | IBTimes | https://ibtimes.id | 50
+aisyiyah | Suara Aisyiyah | https://suaraaisyiyah.id | 40
+tbi | Tebuireng Online | https://tebuireng.online | 60
+lirboyo | Lirboyo.net | https://lirboyo.net | 50
+sidogiri | Sidogiri | https://sidogiri.net | 40
+nujateng | NU Jateng | https://nujateng.com | 40
+muijatim | MUI Jatim | https://muijatim.or.id | 40
+mui | MUI | https://mui.or.id | 40
+halalmui | LPPOM MUI | https://halalmui.org | 30
+dmi | Dewan Masjid Indonesia | https://dmi.or.id | 30
+bwi | Badan Wakaf Indonesia | https://www.bwi.go.id | 40
+dsn | DSN-MUI | https://dsnmui.or.id | 20
+baznas | BAZNAS | https://baznas.go.id | 30
+dd | Dompet Dhuafa | https://www.dompetdhuafa.org | 50
+zakat | Zakat.or.id | https://zakat.or.id | 40
+rz | Rumah Zakat | https://www.rumahzakat.org | 50
+lazismu | Lazismu | https://lazismu.org | 30
+bs | Bincang Syariah | https://bincangsyariah.com | 90
+bm | Bincang Muslimah | https://bincangmuslimah.com | 70
+islami | Islami.co | https://islami.co | 90
+alif | Alif.ID | https://alif.id | 80
+harakah | Harakah.id | https://harakah.id | 60
+tafsir | Tafsir Al Quran | https://tafsiralquran.id | 60
+piss | PISS-KTB | https://www.piss-ktb.com | 90
+fiqhmj | Fiqhmenjawab | https://www.fiqhmenjawab.net | 60
+aswajajatim | Aswaja NU Jatim | https://aswajanucenterjatim.com | 40
+hidayatullah | Hidayatullah | https://hidayatullah.com | 60
+hidorid | Hidayatullah.or.id | https://hidayatullah.or.id | 30
+buya | Buya Yahya | https://buyayahya.org | 60
+albahjah | Al-Bahjah | https://albahjah.or.id | 40
+munawwir | Al-Munawwir Krapyak | https://almunawwir.com | 30
+gontor | Gontor | https://gontor.ac.id | 30
+darunnajah | Darunnajah | https://darunnajah.com | 60
+annur2 | An-Nur 2 Malang | https://annur2.net | 40
+annursolo | An-Nur Ngrukem | https://annursolo.com | 40
+nurulhayat | Nurul Hayat | https://nurulhayat.org | 40
+bacaanmadani | Bacaan Madani | https://www.bacaanmadani.com | 50
+dalamislam | DalamIslam | https://dalamislam.com | 80
+islampos | Islampos | https://www.islampos.com | 90
+mubadalah | Mubadalah.id | https://mubadalah.id | 40
+santri | Santri Online | https://santrionline.net | 30
+walisongo | Walisongo Online | https://walisongoonline.com | 30
+mahadaly | Ma'had Aly Tebuireng | https://mahadaly.tebuireng.ac.id | 20
+jaringansantri | Jaringan Santri | https://jaringansantri.com | 30
+nuship | Nusantara Institute | https://pecihitam.org | 90
+rumahfiqih | Rumah Fiqih | https://www.rumahfiqih.com | 30
