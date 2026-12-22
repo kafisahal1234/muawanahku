@@ -1,6 +1,6 @@
 Noto Naskh Arabic (@fontsource/noto-naskh-arabic) dan Amiri (@fontsource/amiri), lisensi SIL Open Font License 1.1.
 
-Reem Kufi (@fontsource/reem-kufi), judul Beranda tamu, lisensi yang sama. Copyright 2015-2022 The Reem Kufi Project Authors (https://github.com/aliftype/reem-kufi)
+Anton (@fontsource/anton), judul poster PSB, lisensi yang sama. Copyright 2020 The Anton Project Authors (https://github.com/googlefonts/AntonFont.git)
 
 Copyright 2022 The Noto Project Authors (https://github.com/notofonts/arabic)
 
