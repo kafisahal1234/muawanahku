@@ -9,6 +9,12 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v9.4", tgl: "23 Des 2026", penting: true,
+    staf: ["Izin Guru bisa sekalian memilih pengganti. Tugas halaqah dan kelasnya muncul di Beranda pengganti pada hari itu.",
+      "Asrama Saya dan menu Kesantrian punya Kesehatan Santri: keluhan, obat, dan izin berobat. Santri yang sakit otomatis berstatus Sakit saat absen dibuka.",
+      "Prestasi & Lomba santri bisa dicatat dan ditulis di rapor akhir semester.",
+      "Pimpinan dan wali asrama melihat santri yang alpa berturut-turut di Tugas hari ini."],
+    wali: ["Catatan kesehatan ananda tampil di menu Izin, dan prestasinya di tab Ananda."] },
   { v: "v9.3", tgl: "22 Des 2026", penting: false, staf: ["Fathul Qarib dimuat utuh: bagian yang tadinya ditandai titik-titik kini lengkap dengan artinya."], wali: [] },
   { v: "v9.2", tgl: "22 Des 2026", penting: true,
     staf: ["Kuis Islami kini bersuara: bunyi saat menjawab, suasana kebun, dan bacaan qari setelah soal ayat. Tombol pengeras suara di kanan atas untuk mematikannya, rinciannya di Atur suara.",
