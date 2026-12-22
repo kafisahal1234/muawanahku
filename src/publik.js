@@ -205,11 +205,11 @@ function LangitSholat() {
     <div class="tmh-atas"><${Merek} /><span class="tmh-aksi">
       <button type="button" class="tmh-tema" aria-label=${gelap ? "Tampilan terang" : "Tampilan gelap"} onClick=${() => { setTema(gelap ? "terang" : "gelap"); ulang(x => x + 1); }}><${Icon} n=${gelap ? "sun" : "moon"} s=${20} w=${2.1} /></button></span></div>
     <${PosterGeser} lokal=${slideLokal} fotoDari=${fotoDari} />
-    <button type="button" class="tmh-sholat" onClick=${() => nav.go("sholat")} aria-label=${`Sholat berikutnya ${s.nx} pukul ${s.jamNx}. Buka jadwal sholat`}>
+    <div class="tmh-sholat" role="group" aria-label=${`Sholat berikutnya ${s.nx} pukul ${s.jamNx}`}>
       <span class="tmh-tgl"><span>${L.fmtMasehi(T)}</span>${hj ? html`<span>${hj}</span>` : null}</span>
       <span class="tmh-nx"><span><small>Menuju ${s.nx}${s.besok ? " besok" : ""}</small><b>${s.jamNx.replace(":", ".")}</b></span><span class="tmh-md"><small>${(lok.pendek || lok.nama).split(",")[0]}</small><b><${Mundur} lok=${lok} /></b></span></span>
       <span class="tmh-lima">${WAJIB.map(k => html`<span class=${k === kini ? "kini" : k === s.nx && !s.besok ? "nx" : ""}><small>${k}</small><b>${jam(s.jadwal[k])}</b></span>`)}</span>
-    </button></header>`;
+    </div></header>`;
 }
 const Judul = ({ t, aksi, ke }) => html`<header class="tm-j"><h2>${t}</h2>${aksi ? html`<button type="button" onClick=${ke}>${aksi}<${Icon} n="right" s=${15} w=${2.4} /></button>` : null}</header>`;
 function SeringDitanya() {
