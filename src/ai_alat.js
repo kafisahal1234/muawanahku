@@ -4,6 +4,8 @@
 //   - Kinerja guru lain & rincian BAP: hanya pimpinan (Wadir, Mudir, Yayasan, Admin). Wali asrama boleh rincian BAP santri asramanya.
 //   - Wali santri: hanya ananda sendiri.
 // Semua alat hanya MEMBACA. Hasil dipotong agar ringkas.
+import { bolehLihat, bacaBeda } from "./jejak.js";
+import { namaPelaku } from "./s_koreksi.js";
 import { all, get, tungguLama } from "./store.js";
 import { DATA } from "./data.js";
 import * as L from "./logic.js";
@@ -300,8 +302,8 @@ Object.assign(ALAT, {
   riwayat_perubahan(a) {
     if (!pimpinan()) return { galat: "Hanya untuk pimpinan." };
     const { rg } = bacaPeriode(a.periode || "pekan_ini"), n = a.kata ? norm(a.kata) : "";
-    const l = all("log").filter(x => { const t = x.ts ? L.ymd(new Date(x.ts)) : ""; return t >= rg.dari && t <= rg.sampai && (!n || norm(`${x.ket || ""} ${x.col || ""}`).includes(n)); }).sort((x, y) => (y.ts || 0) - (x.ts || 0));
-    return { periode: labelRg(rg), jumlah: l.length, perubahan: l.slice(0, 80).map(x => ({ waktu: L.fmtDT(new Date(x.ts).toISOString()), oleh: L.staffAman(x.oleh).nama, aksi: x.aksi || null, keterangan: x.ket || null })) };
+    const boleh = bolehLihat(me()), l = all("log").filter(x => { if (!boleh(x)) return false; const t = x.ts ? L.ymd(new Date(x.ts)) : ""; return t >= rg.dari && t <= rg.sampai && (!n || norm(`${x.ket || ""} ${x.col || ""}`).includes(n)); }).sort((x, y) => (y.ts || 0) - (x.ts || 0));
+    return { periode: labelRg(rg), jumlah: l.length, perubahan: l.slice(0, 80).map(x => ({ waktu: L.fmtDT(new Date(x.ts).toISOString()), oleh: namaPelaku(x.oleh), aksi: x.aksi || null, keterangan: x.ket || null, ...(x.beda && x.beda.length ? { rincian: x.beda.slice(0, 8).map(b => { const y = bacaBeda(x, b); return `${y.label}: ${y.dari} → ${y.ke}`; }) } : {}) })) };
   },
   pengetahuan_pondok(a = {}) {
     // v6.5: ikut membaca Dokumen Pondok (wali hanya dokumen "Untuk santri & wali")

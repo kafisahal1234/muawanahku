@@ -14,6 +14,8 @@ function muatXLSX() {
   if (!xlsxP) xlsxP = imp("https://cdn.sheetjs.com/xlsx-0.20.3/package/xlsx.mjs").catch(() => imp(urlLokal("vendor/xlsx.mjs"))).catch(e => { xlsxP = null; throw e; });
   return xlsxP;
 }
+// v8.97 untuk MENULIS Excel: pustaka dari situs pondok sendiri (tersimpan di HP, bisa tanpa sinyal)
+export const muatXLSXLokal = () => imp(urlLokal("vendor/xlsx.mjs"));
 export function muatPDF() {
   if (!pdfP) pdfP = imp(urlLokal("vendor/pdf.min.mjs")).then(m => { m.GlobalWorkerOptions.workerSrc = urlLokal("vendor/pdf.worker.min.mjs"); return m; }).catch(e => { pdfP = null; throw e; });
   return pdfP;

@@ -9,6 +9,7 @@ import * as L from "./logic.js";
 import * as WA from "./s_wa.js";
 import { ringkasRekapWali } from "./s_rekap.js";
 import { me } from "./common.js";
+import { unduhLaporanAnanda } from "./laporan_ananda.js";
 import { APP_LOGO } from "./logo_app.js";
 
 const BLN = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
@@ -79,7 +80,8 @@ export function RingkasBulan({ bulanRef }) {
       <p class=${"evx-vonis " + r.v.nada}><${Icon} n=${r.v.nada === "hijau" ? "check" : "chat"} s=${18} /><span>${r.v.t}</span></p>
       <div class="wr-list">${r.baris.map(([ic, t, isi, ket]) => html`<div class="wr-row"><span class="wr-ic"><${Icon} n=${ic} s=${20} /></span><span class="wr-t"><small>${t}</small><b>${isi}</b>${ket ? html`<em>${ket}</em>` : null}</span></div>`)}</div>
       ${r.catatan ? html`<p class="wr-cat"><${Icon} n="chat" s=${16} /> Ada catatan dari pengasuhan pada bulan ini. Silakan tanyakan langsung kepada wali asrama agar penjelasannya lengkap.</p>` : null}
-      <div class="rb-aksi"><${Btn} disabled=${sibuk || r.kosong} onClick=${bagiGambar}><${Icon} n="image" s=${18} /> ${sibuk ? "Membuat gambar…" : "Bagikan gambar"}</${Btn}>
+      <div class="rb-aksi"><${Btn} disabled=${r.kosong} icon="download" onClick=${() => unduhLaporanAnanda([s], ref)}>Unduh laporan PDF</${Btn}>
+        <${Btn} kind="ghost" disabled=${sibuk || r.kosong} onClick=${bagiGambar}><${Icon} n="image" s=${18} /> ${sibuk ? "Membuat gambar…" : "Bagikan gambar"}</${Btn}>
         <${Btn} kind="ghost" disabled=${r.kosong} onClick=${bagiTeks}><${Icon} n="send" s=${18} /> Kirim teks ke WhatsApp</${Btn}></div>
       <button type="button" class="wr-tanya" onClick=${() => nav.go("kontakUstadz")}><${Icon} n="chat" s=${20} /><span><b>Tanya ustadz</b><small>Penjelasan lengkap perkembangan ${r.nama}</small></span><${Icon} n="right" s=${18} /></button>
       <p class="fab-note">Ringkasan terbit tiap tanggal 1 untuk bulan sebelumnya. Nilai UTS, UAS, dan rapor dibagikan saat pembagian rapor.</p></div>`;
@@ -97,9 +99,11 @@ export function KirimRingkas() {
     <div class="wrap">
       <p class="rb-info">Ketuk <b>Kirim</b> untuk membuka WhatsApp wali dengan pesan ringkasan ${bulan} yang sudah tersusun. Periksa dulu, lalu kirim dari WhatsApp. Wali juga bisa melihat ringkasan ini di aplikasi.</p>
       <div class="rb-prog"><b>${n} dari ${list.length}</b> wali sudah dikirimi<i style=${`--p:${list.length ? n / list.length : 0}`}></i></div>
+      <${Btn} kind="ghost" icon="download" disabled=${!list.some(s => !ringkasBulan(s, ref).kosong)} onClick=${() => unduhLaporanAnanda(list.filter(s => !ringkasBulan(s, ref).kosong), ref, `Laporan ${bulan} Asrama ${a.nama}`)}>Unduh laporan PDF satu asrama</${Btn}>
       <${Card}>${list.length ? html`<div class="rb-list">${list.map(s => { const r = ringkasBulan(s, ref), sudah = kirim.includes(s.id), ada = WA.adaWa(s);
         return html`<div class="rb-row" key=${s.id}><span class=${"rb-dot " + r.v.nada} aria-hidden="true"></span>
           <span class="rb-t"><b>${s.nama}</b><small>${r.kosong ? "Belum ada catatan bulan ini" : r.baris[0][2]}${ada ? "" : " · No. WA wali belum diisi"}</small></span>
+          <button type="button" class="rb-pdf" aria-label=${"Unduh laporan PDF " + s.nama} disabled=${r.kosong} onClick=${() => unduhLaporanAnanda([s], ref)}><${Icon} n="file" s=${18} /></button>
           <button type="button" class=${"rb-kirim" + (sudah ? " sudah" : "")} disabled=${!ada} onClick=${() => kirimKe(s)}>${sudah ? html`<${Icon} n="check" s=${16} /> Terkirim` : "Kirim"}</button></div>`; })}</div>` : html`<${Empty} t="Belum ada santri di asrama ini." icon="users" />`}</${Card}>
       <p class="fab-note">Tanda "Terkirim" hanya tersimpan di HP ini dan mulai dari nol tiap bulan.</p></div>`;
 }

@@ -1,10 +1,10 @@
 // Rekap per modul: Tahfidz, Mapel/Kurikulum, Asrama, Kesantrian — masing-masing berdiri sendiri, tanpa tab campuran
+import { unduhExcel } from "./excel.js";
 import { useState } from "preact/hooks";
 import { html, nav, useApp, Icon, Card, SubHeader, Btn, Empty, Hint, Sheet, Seg, Angka } from "./ui.js";
 import * as L from "./logic.js";
 import { me } from "./common.js";
 import { unduhPdf, tabelKePdf } from "./pdf.js";
-import { unduh } from "./s_system.js";
 import { ttdUntukPdf } from "./s_ttd.js";
 import { usePeriode, lingkup } from "./s_rekap.js";
 import { unduhLaporanZiyadah } from "./s_hafalanbulan.js";
@@ -49,14 +49,13 @@ function Unduhan({ judul, rg, tabel, ttd, ekstra = [] }) {
   const [buka, setBuka] = useState(false), nama = `${judul} - ${rg.label}`.replace(/[\/:]/g, "-"), rh = L.rentangHitung(rg);
   const pdf = () => { const t = tabel(); unduhPdf(nama, () => tabelKePdf({ judul, sub: `${rg.label}${rh.kosong ? "" : ` · ${L.fmtTgl(rh.dari, false)} – ${L.fmtTgl(rh.sampai, false)}`}`, catatan: t.catatan,
     oleh: `Dicetak oleh ${me().nama}, ${L.fmtTgl(L.today())} · MuawanahQu`, bagian: t.bagian, ttd: ttdUntukPdf(ttd) })); };
-  const csv = () => { const t = tabel(), q = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
-    unduh(nama + ".csv", "﻿" + [q(`${judul} · ${rg.label}`), ...t.bagian.flatMap(b => ["", q(b.judul), b.kol.map(q).join(";"), ...b.rows.map(r => r.map(q).join(";"))])].join("\r\n")); };
+  const excel = () => unduhExcel(nama, () => tabel().bagian.map(b => ({ nama: b.judul, judul: `${judul} · ${rg.label} · ${b.judul}`, kol: b.kol, rows: b.rows })));
   return html`<${Btn} kind="ghost" icon="download" onClick=${() => setBuka(true)}>Unduh rekap</${Btn}>
     <${Sheet} open=${buka} title="Unduh rekap" onClose=${() => setBuka(false)}>
       <p class="small" style="margin-top:0">${judul} · ${rg.label}</p>
       ${ekstra.map(x => html`<button class="menu-row" onClick=${() => { setBuka(false); x.fn(); }}><${Icon} n="award" s=${22} c="#B07A12" /><span>${x.judul}<br /><small class="small">${x.ket}</small></span><${Icon} n="right" s=${18} /></button>`)}
       <button class="menu-row" onClick=${() => { setBuka(false); pdf(); }}><${Icon} n="file" s=${22} c="#0B6B43" /><span>Dokumen PDF<br /><small class="small">Siap dicetak atau dikirim, dengan kop pondok</small></span><${Icon} n="right" s=${18} /></button>
-      <button class="menu-row" onClick=${() => { setBuka(false); csv(); }}><${Icon} n="grid" s=${22} c="#1F56B5" /><span>Tabel Excel (CSV)<br /><small class="small">Bisa dibuka di Excel / Google Sheets</small></span><${Icon} n="right" s=${18} /></button></${Sheet}>`;
+      <button class="menu-row" onClick=${() => { setBuka(false); excel(); }}><${Icon} n="grid" s=${22} c="#1F56B5" /><span>File Excel<br /><small class="small">Tiap bagian satu lembar, bisa diolah lagi</small></span><${Icon} n="right" s=${18} /></button></${Sheet}>`;
 }
 const kosong = (judul, t) => html`<${SubHeader} title=${judul} /><div class="wrap"><${Card}><${Empty} t=${t} icon="chart" /></${Card}></div>`;
 
