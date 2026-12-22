@@ -38,6 +38,18 @@ jobs:
           arch: x86_64
           profile: pixel_6
           script: bash tools/android/uji.sh
+      - name: Gambar hasil uji (ukuran kecil, tertulis di catatan)
+        if: always()
+        run: |
+          pip install -q pillow
+          python3 - <<'PY'
+          import base64, glob, io
+          from PIL import Image
+          for f in sorted(glob.glob("hasil/*.png")):
+              g = Image.open(f).convert("RGB"); g.thumbnail((540, 1200)); b = io.BytesIO(); g.save(b, "JPEG", quality=72)
+              t = base64.b64encode(b.getvalue()).decode()
+              for i in range(0, len(t), 4000): print("GAMBAR", f[6:-4], t[i:i + 4000])
+          PY
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: hasil-android, path: "hasil/*\nandroid/app/build/outputs/apk/debug/app-debug.apk\nandroid/app/build/reports/lint-results-debug.txt", retention-days: 7 }
