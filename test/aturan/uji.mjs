@@ -67,7 +67,7 @@ await cek("wali ubah No. WA wali ditolak", assertFails(updateDoc(doc(wl, "mk_san
 await cek("wali buat dok santri baru ditolak", assertFails(setDoc(doc(wl, "mk_santriEdit/s001x"), { nama: "x" })));
 await cek("wali ubah biodata santri lain ditolak", assertFails(setDoc(doc(wl, "mk_santriEdit/s002"), { nama: "x" })));
 await cek("wali ubah foto profil anaknya ditolak (v5.87: diatur Admin & wali asrama)", assertFails(setDoc(doc(wl, "mk_profil/s_s001"), { foto: "x" })));
-await cek("wali tulis log", assertSucceeds(setDoc(doc(wl, "mk_log/l1"), { aksi: "ubah" })));
+await cek("wali tulis log", assertSucceeds(setDoc(doc(wl, "mk_log/l1"), { aksi: "ubah", oleh: "w:s001" })));
 await cek("wali ubah akun guru ditolak", assertFails(updateDoc(doc(wl, "mk_staffEdit/kaafi"), { nama: "x" })));
 await cek("wali tulis sesi palsu staf ditolak", assertFails(setDoc(doc(wl, "mk_sesi/wali1"), { jenis: "staff", u: "kafi", h: "x" })));
 // notifikasi HP (sesi staf baru karena sandi kafi sudah direset di atas)

@@ -85,7 +85,7 @@ export async function htmlKePdfVektor(docHtml, pilihHalaman) {
         const r = im.getBoundingClientRect(), src = im.currentSrc || im.src; if (!r.width || !src) return;
         const jenis = /^data:image\/png/.test(src) ? "PNG" : "JPEG";
         if (/^data:image\/webp/.test(src) && !webpKe[src]) { // jsPDF mengubah WebP bening jadi latar hitam → dialasi putih dulu
-          const c = d.createElement("canvas"); c.width = im.naturalWidth; c.height = im.naturalHeight; const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0); webpKe[src] = c.toDataURL("image/jpeg", 0.93);
+          const c = d.createElement("canvas"); c.width = im.naturalWidth; c.height = im.naturalHeight; const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0); if (im.classList.contains("ft")) x.fillRect(0, 0, c.width, 1); /* tepi abu-abu bawaan gambar kaki */ webpKe[src] = c.toDataURL("image/jpeg", 0.93);
         }
         try { pdf.addImage(webpKe[src] || src, jenis, X(r.left), Y(r.top), r.width * K, r.height * K, gambarKe[src] || (gambarKe[src] = "g" + Object.keys(gambarKe).length), "FAST"); } catch (e) { }
       });
