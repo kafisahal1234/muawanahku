@@ -238,6 +238,9 @@ export async function garisLokal(q, s, a) {
   return { url: URL.createObjectURL(new Blob(parts, { type: "audio/mpeg" })), seg: waktu, ms: t, q };
 }
 
+/** satu ayat yang sudah diunduh (dipakai kuis); null bila belum ada */
+export async function ayatLokal(q, s, a) { const m = await muatMeta(q), n = no(s, a); if (!m.d[n]) return null; const b = await req((await bukaDb()).transaction("ayat").objectStore("ayat").get(kunci(q, n))); return b instanceof Blob ? b : null; }
+
 // ruang penyimpanan HP untuk aplikasi
 export async function ruang() { try { const e = await navigator.storage.estimate(); return { pakai: e.usage || 0, kuota: e.quota || 0 }; } catch (e) { return null; } }
 export const mb = b => (b >= 1e9 ? (b / 1e9).toFixed(1).replace(".", ",") + " GB" : Math.max(b ? 1 : 0, Math.round(b / 1e6)) + " MB");
