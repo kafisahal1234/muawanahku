@@ -82,6 +82,9 @@ export function kabarItems() {
     const t = String(a.teks || "").trim(), baris1 = t.split("\n")[0].slice(0, 90);
     items.push({ id: "album-" + a.id, tipe: "album", albumId: a.id, label: "Album", rubrik: fs.length > 1 ? `Album kegiatan · ${fs.length} foto` : "Foto kegiatan", nama: "Kampung Qur'an Al Muawanah",
       judul: baris1 || "Kegiatan pondok", isi: t.slice(baris1.length).trim(), waktu: Number(a.ts) || 0, fotos: fs }); });
+  // v8.97 kabar alumni (Admin, dari Data Alumni): dengan foto = posting foto, tanpa foto = poster informasi
+  all("alumniKabar").forEach(a => { if (!a.judul) return;
+    items.push({ id: "alumni-" + a.id, ...(a.foto ? { tipe: "album", fotos: [a.foto] } : { tipe: "kegiatan", pengumuman: true }), label: "Kabar alumni", rubrik: a.lulus ? `Alumni, lulus ${a.lulus}` : "Alumni", nama: "Kampung Qur'an Al Muawanah", judul: a.judul, isi: a.isi || "", waktu: Number(a.ts) || 0, alumniKabar: true, publik: !!a.publik }); });
   const tglLabel = L.fmtMasehi(T) + " • " + L.fmtHijriah(T), jamKe = m => new Date(T + "T" + String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0") + ":00+07:00").getTime();
   const ingat = (jenis, judul, isi, waktu) => items.push({ id: jenis + "-" + T, tipe: "pengingat", jenisPengingat: jenis, label: "Pengingat", rubrik: "Pengingat Ibadah", nama: "Pengingat ibadah", judul, isi, waktu, tglLabel });
   if (kahfi) { const J = hr === 5 ? T : L.addDays(T, 1), K = L.addDays(J, -1);
@@ -617,7 +620,7 @@ function PostIG({ x, onBagi, onSuka, onKomen }) {
   const nama = saya ? "Anda" : r[0] ? infoPelaku(r[0].oleh).nama : "";
   const fakta = [["Kelas", x.kelas], ["Asrama", x.asrama], ["Halaqah", x.halaqah], ["Penguji", x.penguji], ["Nilai", x.nilai != null ? String(x.nilai) : ""]].filter(([, v]) => v && v !== "—" && v !== "Belum tercatat");
   return html`<article class="ig-post" data-id=${x.id}>
-    <header class="ig-h"><button type="button" class="ig-h-prof" aria-label="Lihat profil muawanah.official" onClick=${() => nav.go("kabarProfil")}><span class="ig-av"><img src=${APP_LOGO} alt="" /></span><span class="ig-nm"><b>muawanah.official</b><small>${x.rubrik}</small></span></button><span class="ig-wkt">${waktuRelatif(x.waktu)}</span>${x.tipe === "album" && adminKabar() ? html`<button type="button" class="ig-ib" aria-label="Hapus posting" onClick=${() => setHapusAl(true)}><${Icon} n="trash" s=${20} /></button>` : null}</header>
+    <header class="ig-h"><button type="button" class="ig-h-prof" aria-label="Lihat profil muawanah.official" onClick=${() => nav.go("kabarProfil")}><span class="ig-av"><img src=${APP_LOGO} alt="" /></span><span class="ig-nm"><b>muawanah.official</b><small>${x.rubrik}</small></span></button><span class="ig-wkt">${waktuRelatif(x.waktu)}</span>${x.albumId && adminKabar() ? html`<button type="button" class="ig-ib" aria-label="Hapus posting" onClick=${() => setHapusAl(true)}><${Icon} n="trash" s=${20} /></button>` : null}</header>
     ${hapusAl ? html`<${Confirm} open=${true} danger title="Hapus posting ini?" text="Foto & keterangan hilang dari Kabar semua akun." yes="Hapus" onYes=${async () => { setHapusAl(false); await hapusAlbum(x.albumId); }} onNo=${() => setHapusAl(false)} />` : null}
     <div class="ig-media" onClick=${dua}>${x.tipe === "album" ? html`<${SE.AlbumMedia} fotos=${x.fotos} />` : html`<${Poster} x=${x} />`}${hati ? html`<span class="ig-hati" aria-hidden="true"><${Icon} n="heart" s=${96} w=${1.5} /></span>` : null}</div>
     <div class="ig-aksi">

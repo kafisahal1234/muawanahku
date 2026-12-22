@@ -206,7 +206,7 @@ export async function tabelKePdf({ judul, sub, catatan, bagian, oleh, ttd }) {
 
 // Simpan file ke perangkat: unduhan biasa; di iPhone/iPad (aplikasi terpasang) memakai menu Bagikan → Simpan ke File
 export async function simpanFile(nama, blob) {
-  const word = /\.docx$/i.test(nama), jenis = word ? "File Word" : "PDF", mime = word ? "application/vnd.openxmlformats-officedocument.wordprocessingml.document" : "application/pdf";
+  const word = /\.docx$/i.test(nama), excel = /\.xlsx$/i.test(nama), jenis = word ? "File Word" : excel ? "File Excel" : "PDF", mime = word ? "application/vnd.openxmlformats-officedocument.wordprocessingml.document" : excel ? "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" : "application/pdf";
   const d = await getDownloads();
   if (d) { try { await d.save({ filename: nama, data: blob }); toast(`${jenis} diunduh.`); return; } catch (e) { if (e && e.code === "declined") return; } }
   const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);

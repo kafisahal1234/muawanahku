@@ -44,7 +44,7 @@ const sidik = o => L.hashTeks(JSON.stringify(o));
 const _sf = new Map(); const sidikTeks = t => { let h = _sf.get(t); if (!h) { h = L.hashTeks(t); if (_sf.size > 3000) _sf.clear(); _sf.set(t, h); } return h; };
 export function bangunPublik() {
   const items = {}, foto = {};
-  KB.kabarItems().filter(x => x.tipe !== "pengingat").forEach(x => {
+  KB.kabarItems().filter(x => x.tipe !== "pengingat" && !(x.alumniKabar && !x.publik)).forEach(x => {
     const d = { id: x.id, waktu: Number(x.waktu) || 0 };
     KOLOM.forEach(k => { if (x[k] != null && x[k] !== "") d[k] = x[k]; });
     if (x.tipe === "album") d.fotos = (x.fotos || []).map((f, i) => { if (diStorage(f)) return f; const k = "a" + sidikTeks(f); foto[k] = { foto: f }; return "ref:" + k; });
@@ -204,7 +204,7 @@ export function KabarTamuSatu({ id }) {
 }
 
 // ---------------- menu umum (satu daftar untuk Beranda tamu & panel samping laptop) ----------------
-const MENU = () => [
+export const MENU = () => [
   ["Ibadah", [["quranI", "Al-Qur'an", "quran"], ["tafsirI", "Tafsir", "tafsir"], ["doaI", "Dzikir & Doa", "dzikir"], ["jamI", "Jadwal Sholat", "sholat"]]],
   ["Belajar", [["tajwidI", "Tajwid", "tajwid"], ["fiqihI", "Fiqih", "fiqih"], ["maktabahI", "Kitab", "maktabah"], ["obrolan", "Tanya Kitab", "tanyaKitab"]]],
   ["Kajian", [["videoI", "Video", "video"], ["artikelI", "Artikel", "artikel"], ["iqra", "Hadits", "maktabahKitab", { k: "arbain" }], ["bintang", "Kuis Islami", "kuis"]]],
@@ -246,7 +246,7 @@ export function TamuBeranda() {
   useApp();
   return html`<div class="tm"><${KepalaTamu} />
     <div class="wrap tm-isi">
-      <section class="tm-menu"><${Judul} t="Menu" /><div class="tm-ubin">${MENU().flatMap(x => x[1]).map(([ic, t, ke, p]) => html`<${Tile} icon=${ic} label=${t} color=${warnaMenu(ic)} onClick=${() => nav.go(ke, p || {})} />`)}</div></section>
+      <section class="tm-menu"><${Judul} t="Menu" aksi="Cari" ke=${() => nav.go("cariSemua")} /><div class="tm-ubin">${MENU().flatMap(x => x[1]).map(([ic, t, ke, p]) => html`<${Tile} icon=${ic} label=${t} color=${warnaMenu(ic)} onClick=${() => nav.go(ke, p || {})} />`)}</div></section>
       <${LanjutQuran} />
       <${AjakPasangTamu} />
       <div class="tm-dua"><${KartuHariIni} /><${SeringDitanya} /></div>
@@ -302,7 +302,7 @@ export function SisiTamu() {
 }
 export const TAMU_TABS = { home: TamuBeranda, kabarTab: KabarTamuTab, info: InfoPondok };
 // layar yang boleh dibuka tamu (selain itu kembali ke Beranda tamu). Tidak termasuk: foto kitab/PDF (bacaPdf, iqra) dan semua menu akun.
-export const LAYAR_TAMU = new Set(["masuk", "kuisTema", "kuisMain", "pasangAplikasi", "ulasan", "kabarTamu", "quran", "quranHalaman", "quranAyat", "quranSimpan", "quranCari", "tafsir", "tafsirAyat", "quranAtur", "quranUnduh", "quranTajwid", "dzikir", "dzikirKoleksi", "dzikirBaca", "tasbih", "sholat", "privasi", "tentang", "artikel", "artikelBaca", "artikelWeb", "video", "videoTonton", "kuis",
+export const LAYAR_TAMU = new Set(["masuk", "cariSemua", "kuisTema", "kuisMain", "pasangAplikasi", "ulasan", "kabarTamu", "quran", "quranHalaman", "quranAyat", "quranSimpan", "quranCari", "tafsir", "tafsirAyat", "quranAtur", "quranUnduh", "quranTajwid", "dzikir", "dzikirKoleksi", "dzikirBaca", "tasbih", "sholat", "privasi", "tentang", "artikel", "artikelBaca", "artikelWeb", "video", "videoTonton", "kuis",
   "tajwid", "tajwidBab", "tajwidMateri", "tajwidUji", "tajwidMain", "bukuTopik", "bukuLatihan", "fiqih", "fiqihBab", "fiqihMasalah", "tanyaKitab", "kitabDaftar", "kitabFasal", "maktabah", "maktabahKitab", "maktabahBaca", "maktabahPengarang"]);
 // tautan yang dibagikan (#buka=…) dibuka tanpa akun: Kabar → posting itu, layar umum → layarnya
 export function bukaTautanTamu(o) {

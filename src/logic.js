@@ -540,6 +540,7 @@ export function materiUjian(s, jenis) {
   }
   return out;
 }
+export const hafalanPada = (s, tgl) => (tgl < today() ? hitungHafalan(s, null, tgl) : hafalan(s)); // hafalan pada akhir suatu tanggal
 export const juzTasmiLulus = h => h.selesai.filter(j => !(h.belumTasmi || []).includes(j));
 export const barisTotal = h => h.selesai.reduce((a, j) => a + juzLines(j), 0) + (h.khatam ? 0 : h.baris || 0);
 // Halaman hafalan dari sebuah posisi (juz selesai × 20 + halaman di juz yang sedang dihafal)
