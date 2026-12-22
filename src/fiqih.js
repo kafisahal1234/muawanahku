@@ -240,12 +240,12 @@ function TabSaya({ keTab }) {
 // v8.59 fasal kitab per bab fiqih: [kitab, nama, fasal awal, fasal akhir] (nomor fasal di paket kitab)
 const KSF = (b, a) => (RENTANG_KASYIFAH[b] ? [["kasyifah", "Kasyifatus Saja", a || RENTANG_KASYIFAH[b][0], RENTANG_KASYIFAH[b][1]]] : []); // v8.63: rentang syarah ikut data
 const BAB_FASAL = {
-  thaharah: [["safinah", "Safinatun Najah", 5, 21], ["abisyuja", "Matan Abi Syuja'", 1, 14], ["fathulqarib", "Fathul Qarib", 1, 28], ["bulugh", "Bulughul Maram", 0, 9], ...KSF("thaharah")],
-  sholat: [["safinah", "Safinatun Najah", 22, 50], ["abisyuja", "Matan Abi Syuja'", 15, 31], ...KSF("sholat")], jenazah: [["safinah", "Safinatun Najah", 51, 57], ["abisyuja", "Matan Abi Syuja'", 32, 32], ...KSF("jenazah")],
+  thaharah: [["safinah", "Safinatun Najah", 5, 21], ["abisyuja", "Matan Abi Syuja'", 1, 14], ["fathulqarib", "Fathul Qarib", 1, 28], ["bulugh", "Bulughul Maram", 0, 9], ...KSF("thaharah"), ["tibyan", "At-Tibyan: menyentuh mushaf", 113, 118]],
+  sholat: [["safinah", "Safinatun Najah", 22, 50], ["abisyuja", "Matan Abi Syuja'", 15, 31], ...KSF("sholat"), ["tibyan", "At-Tibyan: sujud tilawah", 61, 82]], jenazah: [["safinah", "Safinatun Najah", 51, 57], ["abisyuja", "Matan Abi Syuja'", 32, 32], ...KSF("jenazah")],
   zakat: [["safinah", "Safinatun Najah", 58, 58], ["abisyuja", "Matan Abi Syuja'", 33, 42], ["kasyifah", "Kasyifatus Saja", 8, 10], ...KSF("zakat")], puasa: [["safinah", "Safinatun Najah", 59, 66], ["abisyuja", "Matan Abi Syuja'", 43, 44], ["kasyifah", "Kasyifatus Saja", 11, 11], ...KSF("puasa")],
   haji: [["abisyuja", "Matan Abi Syuja'", 45, 47], ["kasyifah", "Kasyifatus Saja", 12, 12]], muamalah: [["abisyuja", "Matan Abi Syuja'", 48, 74]], waris: [["abisyuja", "Matan Abi Syuja'", 75, 77]], nikah: [["abisyuja", "Matan Abi Syuja'", 78, 96]],
   jinayat: [["abisyuja", "Matan Abi Syuja'", 97, 112]], makanan: [["abisyuja", "Matan Abi Syuja'", 113, 117]], qadha: [["abisyuja", "Matan Abi Syuja'", 118, 129]],
-  adabquran: [["tibyan", "At-Tibyan", 0, 42]], adabilmu: [["talim", "Ta'limul Muta'allim", 0, 48], ["ihya", "Ihya' Ulumiddin", 0, 18]], hati: [["riyadh", "Riyadhus Shalihin", 1, 6]] };
+  adabquran: [["tibyan", "At-Tibyan Bab 1–5", 0, 30], ["tibyan", "At-Tibyan Bab 6", 31, 87], ["tibyan", "At-Tibyan Bab 7–8", 88, 107], ["tibyan", "At-Tibyan Bab 9: mushaf", 108, 120], ["tibyan", "At-Tibyan Bab 10: arti kata", 121, 125]], adabilmu: [["talim", "Ta'limul Muta'allim", 0, 48], ["ihya", "Ihya' Ulumiddin", 0, 18]], hati: [["riyadh", "Riyadhus Shalihin", 1, 6]] };
 const nFasal = id => (BAB_FASAL[id] || []).reduce((a, [, , x, y]) => a + y - x + 1, 0);
 function FasalBab({ id }) {
   const [, segar] = useState(0), l = BAB_FASAL[id] || [], [buka, setBuka] = useState(l.length ? l[0][0] + l[0][2] : "");
