@@ -4,6 +4,7 @@ import { useState, useEffect, useRef, useMemo } from "preact/hooks";
 import { html, Icon } from "./ui.js";
 import { toast } from "./store.js";
 import { BAB_FQ, MASALAH } from "./fiqih_peta.js";
+import { paket } from "./paket.js";
 import { cariTanya, cocokDekat } from "./tanya_kitab.js";
 
 export const Soal = () => html`<i class="tq-s" aria-hidden="true">س</i>`;
@@ -19,13 +20,21 @@ function soalHarian(n) {
   const h = Math.floor((Date.now() + 7 * 36e5) / 864e5);
   return [...Array(n)].map((_, i) => { const l = soalBab(TOPIK_HARIAN[(h + i) % TOPIK_HARIAN.length]); return l[(h * 7 + i * 3) % (l.length || 1)]; }).filter(Boolean);
 }
+// v8.70 bank soal ada di paket "kitab" yang dimuat menyusul: soal hari ini diingat di HP, atau tempatnya disiapkan dulu,
+// supaya daftar tidak berganti isi dan halaman tidak bertambah tinggi sendiri setelah dibuka
+const hariWib = () => Math.floor((Date.now() + 7 * 36e5) / 864e5);
+function soalHariIni(n) {
+  if (paket("kitab")) { const l = soalHarian(n); try { const v = JSON.stringify({ h: hariWib(), l: l.map(m => ({ id: m.id, t: m.t, bab: m.bab })) }); if (localStorage.getItem("mq:fq-harian") !== v) localStorage.setItem("mq:fq-harian", v); } catch (e) { } return l; }
+  try { const v = JSON.parse(localStorage.getItem("mq:fq-harian")); if (v && v.h === hariWib() && v.l.length >= n) return v.l.slice(0, n); } catch (e) { }
+  return null;
+}
 const URUT_CHIP = ["sholat", "thaharah", "adabquran", "adabilmu", "hati", "puasa", "muamalah", "nikah", "makanan", "zakat", "jenazah", "haji", "waris", "qadha", "jinayat"];
 export function PilihSoal({ n = 5, onPilih, onSemua }) {
-  const [bab, setBab] = useState(""), l = bab ? soalBab(bab) : null, b = bab && BAB_FQ.find(x => x.id === bab), isi = l ? l.slice(0, n) : soalHarian(n);
+  const [bab, setBab] = useState(""), l = bab ? soalBab(bab) : null, b = bab && BAB_FQ.find(x => x.id === bab), siap = !!paket("kitab"), isi = l ? (siap ? l.slice(0, n) : null) : soalHariIni(n);
   return html`<div class="tq-pilih">
     <div class="tq-chip" role="tablist" aria-label="Topik pertanyaan">${["", ...URUT_CHIP].map(id => html`<button type="button" role="tab" key=${id} aria-selected=${bab === id} onClick=${e => { setBab(id); e.currentTarget.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" }); }}>${id ? (BAB_FQ.find(x => x.id === id) || {}).judul : "Hari ini"}</button>`)}</div>
-    <div class="tq-l" key=${bab}>${isi.map(m => html`<${BarisSoal} key=${m.id} m=${m} onPilih=${onPilih} />`)}</div>
-    ${onSemua ? html`<button type="button" class="tq-semua" onClick=${() => onSemua(bab)}>${b ? `Semua ${l.length} pertanyaan ${b.judul}` : `Semua ${MASALAH.length} pertanyaan`}<${Icon} n="right" s=${15} /></button>` : null}
+    <div class="tq-l" key=${bab}>${isi ? isi.map(m => html`<${BarisSoal} key=${m.id} m=${m} onPilih=${onPilih} />`) : [...Array(n)].map((_, i) => html`<div class="tq-b tq-kr" key=${"k" + i} aria-hidden="true"><i></i><span><b></b></span></div>`)}</div>
+    ${onSemua ? html`<button type="button" class="tq-semua" onClick=${() => onSemua(bab)}>${!siap ? "Semua pertanyaan" : b ? `Semua ${l.length} pertanyaan ${b.judul}` : `Semua ${MASALAH.length} pertanyaan`}<${Icon} n="right" s=${15} /></button>` : null}
   </div>`;
 }
 // saran dari bank ketika sedang mengetik

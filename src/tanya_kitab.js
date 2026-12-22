@@ -49,6 +49,14 @@ const SINONIM_TK = [["salaman", "bersentuhan", "menyentuh", "bersentuh"], ["paca
 const _sin = (() => { const m = new Map(); for (const g of [...SINONIM, ...SINONIM_TJ, ...SINONIM_TK]) { const gs = [...new Set(g.filter(x => !pecah(x).some(w => HENTI.has(w))).map(x => pecah(x).map(dasar).join(" ")).filter(Boolean))]; for (const w of gs) m.set(w, new Set([...(m.get(w) || []), ...gs])); } return m; })();
 
 // ---------- bank ilmu ----------
+// v8.70 kata yang dicari, untuk ditampilkan: kata pertanyaan yang bermakna + padanannya di kitab ("salaman" → "bersentuhan")
+const _padan = (() => { const m = new Map(); for (const g of [...SINONIM_TK, ...SINONIM, ...SINONIM_TJ]) for (const w of g) { const k = rapi(w); if (!m.has(k)) { const p = g.find(x => rapi(x) !== k && dasar(rapi(x)) !== dasar(k)); if (p) m.set(k, p); } } return m; })();
+export function kataDicari(q, maks = 5) {
+  const kata = [...new Set(pecah(q).filter(w => w.length > 2 && !HENTI.has(w) && !RINGAN.has(w)))].slice(0, 4), out = [...kata], ada = new Set(kata.map(dasar));
+  for (const w of kata) { const p = _padan.get(w); if (out.length < maks && p && !ada.has(dasar(rapi(p)))) { ada.add(dasar(rapi(p))); out.push(p); } }
+  const ar = (String(q).match(/[\u0621-\u0652]{3,}/g) || []).slice(0, 2); return [...ar, ...out].slice(0, maks);
+}
+
 const potongTr = (ar, tr) => { const l = paragraf(ar, tr, 70); return l.length > 1 && l.every(x => x.tr) ? l : [{ ar, tr }]; };
 const NAMA_QS = s => (SURAH[s - 1] || [])[0] || s;
 // disusun bertahap (generator) supaya layar tidak tersendat di HP
@@ -127,24 +135,27 @@ export function konsep(q) {
 // v8.61 mencocokkan maksud pertanyaan langsung ke bank tanya jawab & masalah fiqih (ringan, dipakai juga saat mengetik).
 // c = berapa banyak maksud pertanyaan yang terjawab, p = seberapa penuh kalimat/padanannya cocok
 let _tk = null, _tkN = -1;
-const kataSet = t => new Set(kunciKata(t));
+const kataSet = t => new Set(kunciKata(t)), polos = t => String(t).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 function indeksTanya() {
   if (_tkN === MASALAH.length) return _tk;
-  const l = MASALAH.map(m => ({ m, f: [m.t, ...(m.alias || [])].map(kataSet).filter(x => x.size), pokok: kataSet(m.t + " " + m.sub), semua: kataSet([m.t, m.sub, ...(m.alias || [])].join(" ")), isi: kataSet([m.ringkas, ...(m.poin || []).map(x => x[0] + " " + x[1].join(" ")), ...(m.contoh || [])].join(" ")) }));
+  const l = MASALAH.map(m => ({ m, persis: new Set([m.t, ...(m.alias || [])].map(polos)), soal: kataSet(m.t), f: [m.t, ...(m.alias || [])].map(kataSet).filter(x => x.size), pokok: kataSet(m.t + " " + m.sub), semua: kataSet([m.t, m.sub, ...(m.alias || [])].join(" ")), isi: kataSet([m.ringkas, ...(m.poin || []).map(x => x[0] + " " + x[1].join(" ")), ...(m.contoh || [])].join(" ")) }));
   const df = new Map(); l.forEach(e => e.semua.forEach(w => df.set(w, (df.get(w) || 0) + 1)));
   _tkN = MASALAH.length; return (_tk = { l, df, N: l.length });
 }
 export function cariTanya(q, maks = 5) {
   const ix = indeksTanya(), ks = konsep(q).map(k => { const w = k.v.map(v => v.split(" ")); return { b: k.b, w, i: Math.max(...w[0].map(x => (ix.df.has(x) ? Math.min(1.5, Math.log(1 + ix.N / ix.df.get(x)) / 2.6) : 0.9))) }; });
   const total = ks.reduce((a, k) => a + k.b * k.i, 0); if (!total) return [];
-  const out = [];
+  // kata yang benar-benar ditulis penanya dihitung penuh, padanannya sebagian: "pembatal wudhu" lebih dekat ke soal umumnya daripada ke soal tidur
+  const out = [], tulis = polos(q), sendiri = new Set(ks.flatMap(k => k.w[0])), nilai = y => (sendiri.has(y) ? 1 : 0.6), langka = y => Math.log(1 + ix.N / (ix.df.get(y) || 1));
   for (const e of ix.l) {
     let n = 0, t = 0; const kena = new Set();
     for (const k of ks) { let x = 0; k.w.forEach((w, j) => { if (w.every(y => e.semua.has(y))) { x = Math.max(x, j ? 0.6 : 1); w.forEach(y => kena.add(y)); } }); if (!x && k.w[0].every(y => e.isi.has(y))) x = 0.35; n += x * k.b * k.i; if (x === 1) t += k.b * k.i; }
-    if (!kena.size) continue; let p = 0; for (const f of e.f) { let z = 0; f.forEach(y => { if (kena.has(y)) z++; }); p = Math.max(p, (z / f.size) * Math.min(1, 0.55 + 0.15 * f.size)); }
+    if (!kena.size) continue; let p = 0; for (const f of e.f) { let z = 0; f.forEach(y => { if (kena.has(y)) z += nilai(y); }); p = Math.max(p, (z / f.size) * Math.min(1, 0.55 + 0.15 * f.size)); }
     const c = n / total; if (c <= 0.3) continue;
     let k0 = 0; kena.forEach(y => { if (e.pokok.has(y)) k0++; }); // yang disebut di soal atau topiknya sendiri didahulukan
-    out.push({ m: e.m, c, p, t: t / total, s: c * (0.6 + 0.4 * p) * (0.9 + 0.1 * k0 / kena.size) });
+    let ada = 0, semua = 0; e.soal.forEach(y => { const g = langka(y); semua += g; if (kena.has(y)) ada += g * nilai(y); }); // soal tidak membawa hal khusus yang tidak ditanyakan
+    const sama = e.persis.has(tulis);
+    out.push({ m: e.m, c, p: sama ? 1 : p, t: t / total, s: c * (sama ? 1.15 : 0.6 + 0.4 * p) * (0.9 + 0.1 * k0 / kena.size) * (0.82 + 0.18 * (semua ? ada / semua : 0)) });
   }
   return out.sort((a, b) => b.s - a.s).slice(0, maks);
 }
@@ -218,14 +229,28 @@ export function uraiJawaban(mentah, nSumber) {
 export const buangRujukan = t => String(t || "").replace(/\s*\[S\d+\]/g, "");
 
 // satu giliran tanya jawab. ngobrol = ngobrolAI; muatTafsir(s) opsional
-export async function tanyaKitabAI({ ix, tanya, riwayat = [], ngobrol, muatTafsir, onTeks, onTahap, berhenti }) {
+// pertanyaan sambungan ("kalau perempuan bagaimana?", "dalilnya apa?", "jelaskan lebih rinci") dibaca bersama pertanyaan & rujukan sebelumnya
+const SAMBUNG = /^(kalau|kalo|klo|terus|trus|lalu|berarti|jadi|kenapa begitu|mengapa begitu|maksudnya|bagaimana (jika|kalau|dengan)|gimana kalau|apa dalil|dalilnya|contohnya|jelaskan|lebih)\b|\b(tadi|di atas|yang barusan|jawabanmu|penjelasanmu)\b/i;
+const samaTempat = (d, x) => d.jd === x.jd && JSON.stringify(d.buka) === JSON.stringify(x.buka);
+// bagian yang terpotong ("syaratnya ada delapan:") dilanjutkan dengan paragraf berikutnya di halaman yang sama
+function perluas(ix, l, maks) {
+  const ada = new Set(l.map(h => h.d.id)), out = [];
+  l.forEach((h, i) => { out.push(h); const d = h.d, n = ix.D[d.id + 1]; if (i < 3 && l.length + out.length - i - 1 < maks && d.kt && n && n.kt === d.kt && n.bab === d.bab && !n.induk && !ada.has(n.id) && (/[:：]\s*$/.test(d.tr) || (d.tr.length < 260 && n.jd === d.jd))) { ada.add(n.id); out.push({ d: n, s: h.s * 0.9, c: h.c }); } });
+  return out.slice(0, maks);
+}
+// onJejak({cari:[kata], dapat:[bagian kitab]}) = apa yang benar-benar sedang dicari & dibaca (untuk ditampilkan)
+export async function tanyaKitabAI({ ix, tanya, riwayat = [], ngobrol, muatTafsir, onTeks, onTahap, onJejak, berhenti }) {
   const sumber = [], no = new Map();
   const daftar = l => l.map(({ d }) => { let n = no.get(d.id); const baru = !n; if (baru) { sumber.push(d); n = sumber.length; no.set(d.id, n); } return baru ? tulisSumber(d, n) : `[S${n}] (sudah diberikan)`; });
-  const sebelum = [...riwayat].reverse().find(x => x.r === "u"), pendek = kunciKata(tanya).length < 4;
+  const jejak = o => { if (onJejak) onJejak(o); };
+  const sebelum = [...riwayat].reverse().find(x => x.r === "u"), sambung = !!sebelum && (kunciKata(tanya).length < 4 || SAMBUNG.test(tanya.trim()));
   let awal = cariBank(ix, tanya, { maks: 8 });
-  if (sebelum && pendek) { const g = cariBank(ix, sebelum.t + " " + tanya, { maks: 6 }), ada = new Set(g.map(x => x.d.id)); awal = [...g, ...awal.filter(x => !ada.has(x.d.id))].slice(0, 9); }
-  const potongan = daftar(awal);
-  const alat = {
+  if (sambung) {
+    const lalu = (([...riwayat].reverse().find(x => x.r === "a") || {}).sumber || []).slice(0, 4).map(x => ix.D.find(d => samaTempat(d, x))).filter(Boolean).map(d => ({ d, s: 9, c: 1 }));
+    const g = [...lalu, ...cariBank(ix, sebelum.t + " " + tanya, { maks: 6 }), ...awal], ada = new Set(); awal = g.filter(x => !ada.has(x.d.id) && ada.add(x.d.id)).slice(0, 9); }
+  awal = perluas(ix, awal, 11);
+  const potongan = daftar(awal); jejak({ dapat: awal.map(x => x.d) });
+  const alat = { hanyaAkhir: 1,
     tahap: { cari_kitab: "Membuka kitab lain…", tafsir_ayat: "Membaca tafsir Kemenag…" },
     deklarasi: ai => { const S = ai.Schema; return [{ functionDeclarations: [
       { name: "cari_kitab", description: "Mencari di semua kitab aplikasi: Safinah, Kasyifatus Saja (syarah Safinah: rukun Islam & iman, zakat, tauhid, taubat), Abi Syuja', Fathul Qarib, Bulughul Maram, Riyadhus Shalihin, Arba'in, Ta'limul Muta'allim, Ihya' Ulumiddin (adab murid & guru), At-Tibyan (adab membaca & menghafal Al-Qur'an, sujud tilawah, khatam, menyentuh mushaf), Jalalain juz 30, Jazariyah & tajwid, bank tanya jawab, masalah fiqih 4 mazhab, doa, terjemah Al-Qur'an. Beri beberapa rumusan sekaligus.",
@@ -233,11 +258,11 @@ export async function tanyaKitabAI({ ix, tanya, riwayat = [], ngobrol, muatTafsi
       { name: "tafsir_ayat", description: "Terjemah dan tafsir ringkas Kemenag untuk satu ayat.", parameters: S.object({ properties: { surah: S.number({ description: "nomor surah 1-114" }), ayat: S.number({ description: "nomor ayat" }) } }) }] }]; },
     jalankan: async (nama, a) => {
       try {
-        if (nama === "cari_kitab") { const kt = [].concat((a && a.kata) || []).map(String).slice(0, 4), jenis = a && a.jenis && a.jenis !== "semua" ? a.jenis : undefined, g = new Map();
+        if (nama === "cari_kitab") { const kt = [].concat((a && a.kata) || []).map(String).slice(0, 4), jenis = a && a.jenis && a.jenis !== "semua" ? a.jenis : undefined, g = new Map(); jejak({ cari: kt });
           kt.forEach(k => cariBank(ix, k, { maks: 5, jenis }).forEach(h => { const x = g.get(h.d.id); if (!x || x.s < h.s) g.set(h.d.id, h); }));
-          const l = [...g.values()].sort((x, y) => y.s - x.s).slice(0, 8); return l.length ? daftar(l).join("\n\n") : "Tidak ditemukan. Coba istilah lain."; }
+          const l = perluas(ix, [...g.values()].sort((x, y) => y.s - x.s).slice(0, 8), 10); jejak({ dapat: l.map(x => x.d) }); return l.length ? daftar(l).join("\n\n") : "Tidak ditemukan. Coba istilah lain."; }
         if (nama === "tafsir_ayat" && muatTafsir) { const s = +a.surah, y = +a.ayat, q = SURAH[s - 1]; if (!q) return "Surah tidak ada."; const d = (await muatTafsir(s))[y - 1]; if (!d) return "Ayat tidak ada.";
-          const id = `tf${s}:${y}`, o = { id, jn: "quran", sb: "Tafsir Wajiz Kemenag", jd: `QS. ${NAMA_QS(s)}: ${y}`, ar: "", tr: d[0], buka: ["tafsirAyat", { s, a: y, tab: "wajiz" }], sa: [s, y] }; return daftar([{ d: o }]).join(""); }
+          const id = `tf${s}:${y}`, o = { id, jn: "quran", sb: "Tafsir Wajiz Kemenag", jd: `QS. ${NAMA_QS(s)}: ${y}`, ar: "", tr: d[0], buka: ["tafsirAyat", { s, a: y, tab: "wajiz" }], sa: [s, y] }; jejak({ dapat: [o] }); return daftar([{ d: o }]).join(""); }
       } catch (e) { return "Gagal dibaca: " + ((e && e.message) || ""); }
       return "Alat tidak dikenal.";
     } };
