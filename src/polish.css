@@ -6799,7 +6799,7 @@ html[data-tema=gelap] .tj .tjbk-ar{color:var(--tk-merah)}
   .tj-maju dl,.tj-cek{display:grid;grid-template-columns:1fr 1fr;gap:0 34px}
 }
 
-/* ===== v8.73 Beranda & halaman tamu (tanpa akun) =====
+/* ===== v8.74 Beranda & halaman tamu (tanpa akun) =====
    Satu unsur utama: foto pondok yang cahayanya mengikuti waktu sholat. Bagian lain dibuat tenang. */
 .tm{--tm-garis:#DFE8E3;--tm-redup:#54685D;--tm-kartu:#fff;padding-bottom:20px}
 html[data-tema=gelap] .tm{--tm-garis:#26352C;--tm-redup:#A3B8AC;--tm-kartu:#16211B}

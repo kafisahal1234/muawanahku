@@ -8,15 +8,17 @@
 #   + teks arab lengkap         (paragraf ditulis berharakat seluruhnya)
 #   {2} di terjemah = terjemah Kemenag utuh; {2|awal..akhir} = potongannya. Singkatan %…: lihat SING.
 import json, re, sys, os, glob, hashlib
-D = os.path.dirname(os.path.abspath(__file__)); AKAR = os.path.join(D, "../../..")
-sys.path.insert(0, D)
+RY = os.path.dirname(os.path.abspath(__file__)); D = os.path.abspath(os.environ.get("KITAB_DIR") or RY); AKAR = os.path.join(RY, "../../..")   # KITAB_DIR = folder kitab lain (mis. tools/kitab/bulugh)
+sys.path.insert(0, RY)
 import harakat as H
 S = json.load(open(os.path.join(D, "src.json"))); A = json.load(open(os.path.join(D, "ayat.json")))
 T = json.load(open(os.path.join(AKAR, "aset_quran/terjemah.json"))); T = T if isinstance(T, list) else (T.get("a") or T["t"])
 Q = json.load(open(os.path.join(AKAR, "aset_quran/arab.json")))["a"]
-LATIN = re.findall(r'"([^"]+)"', re.search(r"LATIN = \[(.*?)\]", open(os.path.join(D, "surah.txt")).read(), re.S).group(1))
-ARSUR = [x.strip() for x in open(os.path.join(D, "surah.txt")).read().split("ARAB\n")[1].split("\n") if x.strip()]
+LATIN = re.findall(r'"([^"]+)"', re.search(r"LATIN = \[(.*?)\]", open(os.path.join(RY, "surah.txt")).read(), re.S).group(1))
+ARSUR = [x.strip() for x in open(os.path.join(RY, "surah.txt")).read().split("ARAB\n")[1].split("\n") if x.strip()]
 from ayat import sk, bersih, surah
+OT = None
+if os.path.exists(os.path.join(D, "otomatis.py")): sys.path.insert(0, D); import otomatis as OT     # %P (nama perawi) & %T (takhrij) disusun otomatis
 def rentang(q):
     """(surah, ayat awal, ayat akhir, utuh?) dari teks mushaf potongan"""
     s, a, t = q[0], q[1], q[2]; f = "".join(sk(w) for w in t.split()); best = None
@@ -40,8 +42,9 @@ SING = {"%h": "radhiyallahu 'anhu", "%m": "radhiyallahu 'anhuma", "%a": "radhiya
   "%MA": "Muttafaq 'alaih.", "%HB": "Diriwayatkan oleh Al-Bukhari.", "%HM": "Diriwayatkan oleh Muslim.", "%HT": "Diriwayatkan oleh At-Tirmidzi", "%HD": "Diriwayatkan oleh Abu Dawud", "%DT": "Diriwayatkan oleh Abu Dawud dan At-Tirmidzi",
   "%DN": "Diriwayatkan oleh Abu Dawud dan An-Nasa'i", "%cH": ", dan ia berkata: \"Hadits hasan.\"", "%cHS": ", dan ia berkata: \"Hadits hasan shahih.\"", "%cTH": ", dan At-Tirmidzi berkata: \"Hadits hasan.\"", "%cTHS": ", dan At-Tirmidzi berkata: \"Hadits hasan shahih.\"",
   "%SS": "dengan sanad shahih", "%SH": "dengan sanad hasan", "%AH": "Dari Abu Hurairah radhiyallahu 'anhu", "%IU": "Dari Ibnu 'Umar radhiyallahu 'anhuma", "%IA": "Dari Ibnu 'Abbas radhiyallahu 'anhuma", "%AS": "Dari Anas radhiyallahu 'anhu", "%AI": "Dari 'Aisyah radhiyallahu 'anha",
-  "%IM": "Dari Ibnu Mas'ud radhiyallahu 'anhu", "%JB": "Dari Jabir radhiyallahu 'anhu", "%AK": "Dari Abu Sa'id Al-Khudri radhiyallahu 'anhu", "%AM": "Dari Abu Musa radhiyallahu 'anhu"}
-def singkat(t): return re.sub(r"%[A-Za-z]+", lambda m: SING[m.group(0)], t)
+  "%IM": "Dari Ibnu Mas'ud radhiyallahu 'anhu", "%JB": "Dari Jabir radhiyallahu 'anhu", "%AK": "Dari Abu Sa'id Al-Khudri radhiyallahu 'anhu", "%AM": "Dari Abu Musa radhiyallahu 'anhu",
+  "%q": ", ia berkata: Rasulullah ﷺ bersabda: ", "%s": ", ia berkata: Aku mendengar Rasulullah ﷺ bersabda: ", "%d": ", dari Nabi ﷺ, beliau bersabda: ", "%b": ", bahwa Rasulullah ﷺ bersabda: ", "%n": ", bahwa Nabi ﷺ bersabda: ", "%i": ", ia berkata: "}
+def singkat(t): return re.sub(r"%[A-Za-z]+", lambda m: SING[m.group(0)], t).replace("bersabda:  ", "bersabda: ")
 def pasti(w): return (w[3] >= .97 and w[2] >= 2) or (w[3] >= .85 and (w[2] >= 4 or (w[2] >= 3 and w[4])))
 BAKU = [("متفق عليه", "مُتَّفَقٌ عَلَيْهِ"), ("رواه مسلم", "رَوَاهُ مُسْلِمٌ"), ("رواه البخاري ومسلم", "رَوَاهُ الْبُخَارِيُّ وَمُسْلِمٌ"), ("رواه البخاري", "رَوَاهُ الْبُخَارِيُّ"), ("رواه الترمذي", "رَوَاهُ التِّرْمِذِيُّ"), ("رواه أبو داود والترمذي وغيرهما", "رَوَاهُ أَبُوْ دَاوُدَ وَالتِّرْمِذِيُّ وَغَيْرُهُمَا"),
   ("رواه أبو داود والترمذي والنسائي", "رَوَاهُ أَبُوْ دَاوُدَ وَالتِّرْمِذِيُّ وَالنَّسَائِيُّ"), ("رواه أبو داود والترمذي", "رَوَاهُ أَبُوْ دَاوُدَ وَالتِّرْمِذِيُّ"), ("رواه أبو داود", "رَوَاهُ أَبُوْ دَاوُدَ"), ("رواه النسائي", "رَوَاهُ النَّسَائِيُّ"), ("رواه ابن ماجه", "رَوَاهُ ابْنُ مَاجَهْ"), ("رواه الدارقطني", "رَوَاهُ الدَّارَقُطْنِيُّ"), ("رواه الحاكم", "رَوَاهُ الْحَاكِمُ"), ("رواه البيهقي", "رَوَاهُ الْبَيْهَقِيُّ"),
@@ -52,7 +55,9 @@ BAKU = [("متفق عليه", "مُتَّفَقٌ عَلَيْهِ"), ("رواه
 BAKU = sorted([(a.split(), b.split()) for a, b in BAKU], key=lambda x: -len(x[0]))
 SATU = {"الحادي": "الْحَادِيْ", "العشرون": "الْعِشْرُوْنَ", "وعن": "وَعَنْ", "وعنه": "وَعَنْهُ", "وعنها": "وَعَنْهَا", "الأول": "الْأَوَّلُ", "فالأول": "فَالْأَوَّلُ", "الثاني": "الثَّانِيْ", "الثالث": "الثَّالِثُ", "الرابع": "الرَّابِعُ", "الخامس": "الْخَامِسُ", "السادس": "السَّادِسُ", "السابع": "السَّابِعُ", "الثامن": "الثَّامِنُ", "التاسع": "التَّاسِعُ", "العاشر": "الْعَاشِرُ", "باب": "بَابُ"}
 JAR = set("عند مع إلى على عن من في خادم مولى وراء خلف بين يدي أصحاب أزواج عهد كتاب رخصة قبر وجه يد بيت لفظ سنة رأس مسجد منبر حديث بعد قبل حول نحو صاحب زوج بنت ابن حب قول فعل جيش سيف أمر دين حجر باب بنات ذكر أهل آل شعر ظهر صدر بطن كف قدم خاتم فراش مجلس لدى دون مثل غير حق".split())
-def draf(id_, d):
+NASAB_RASUL = set("أن إن كأن لأن رأيت سألت أتيت سمعت شهدت بايعت حفظت رمقت لقيت رأى سأل سألوا سمع استأذن استأذنت استفتت استفتى أتى أتت أتيا أتوا يا طيبت أطيب".split())
+RAFA_RASUL = set("قال كان نهى نهاني نهانا أمر أمرني أمرنا سئل بعث بعثني بعثنا صلى أعتم خرج دخل قضى لعن علمنا قام خطب خطبنا جعل رخص أعطى دعا دعاني رد غزا قطع رجم رآني لما يسترني فرض حرم أمره أمرها نهاه احتجم تزوج اشترى باع طاف نحر أهل قبل بات ذكر فرق أقام عامل ضرب مكث أفرد توفي جاء كفن لقي".split())
+def draf(id_, d, p=None):
     """draf harakat + frasa baku yang pasti benar → [[bare, arab, pasti]]"""
     ws = [[w[0], w[1], pasti(w)] for w in d]; b = [w[0] for w in d]
     for i in range(len(ws)):
@@ -66,10 +71,25 @@ def draf(id_, d):
     if len(b) > 1 and b[1] in ("عشر", "والعشرون") and ws[0][2] == 2: ws[1][1:] = [{"عشر": "عَشَرَ", "والعشرون": "وَالْعِشْرُوْنَ"}[b[1]], 2]
     for i in range(1, len(ws)):          # Rasul/Nabi sesudah kata depan & idhafah = majrur
         if b[i] in ("رسول", "النبي", "نبي") and not ws[i][2] and re.sub("^[وف](?=...)", "", b[i-1]) in JAR: ws[i][1:] = [re.sub("[\u064E-\u0650]$", "\u0650", ws[i][1]), 2]
+    for i in range(1, len(ws)):          # Rasul/Nabi: nashab sesudah inna/anna & "aku melihat …", rafa' sesudah fi'il orang ketiga
+        if b[i] in ("رسول", "النبي", "نبي") and ws[i][2] < 1:
+            q = re.sub("^[وف](?=..)", "", b[i-1]); v = "\u064E" if q in NASAB_RASUL else "\u064F" if q in RAFA_RASUL else ""
+            if v: ws[i][1:] = [re.sub("[\u064E-\u0650]$", v, ws[i][1]), 2]
+        if b[i] in ("و", "ب") and not ws[i][2]: ws[i][1:] = [{"و": "وَ", "ب": "بِ"}[b[i]], 2]
+        if b[i] == "الحديث" and not ws[i][2] and OT: ws[i][1:] = ["الْحَدِيْثَ", 2]
     for i in range(1, len(ws)):          # i'rab "bin/ibni" mengikuti kata sebelumnya bila jelas
         if b[i] == "بن" and not ws[i][2]:
             m = re.search("[\u064B-\u0650]$", ws[i-1][1]); 
             if m: ws[i][1] = "بْن" + {"\u064B": "\u064E", "\u064C": "\u064F", "\u064D": "\u0650"}.get(m.group(0), m.group(0))
+    if OT and p and id_[0] == "h":
+        toks = pecah(p); A_, SG = OT.bagi(toks, id_.endswith(".0")); n = -1; idx = {}
+        for t, (j, g) in enumerate(toks):
+            if j == "k": n += 1; idx[t] = n
+            elif j == "r": n += len(H.token(g))
+        urut = sorted(idx.values())       # nomor kata (tanpa kata rujukan surah) → posisi di draf
+        for q, h in enumerate(A_[1] if A_ else []): ws[urut[q]][1:] = [h, 2]
+        for g in SG:
+            for q, h in g[2].items(): ws[urut[q]][1:] = [h, 2]
     return ws
 def pecah(p):
     """teks sumber → potongan: kata / ayat / rujukan surah / tanda baca"""
@@ -104,8 +124,15 @@ def tampil(R, a, b):
         if not a <= B["no"] <= b: continue
         ids = [f"t{B['no']}.0"] + [f"b{B['no']}.i{j}" for j in range(len(B["intro"]["p"]))] + [f"h{h['no']}.{j}" for h in B["hadits"] for j in range(len(h["p"]))]
         for id_ in ids:
-            p = P[id_]; ws = draf(id_, R[id_]); n = 0; out = []; ay = 0; ragu = 0; tot = 0
-            for jn, g in pecah(p):
+            p = P[id_]; ws = draf(id_, R[id_], p); n = 0; out = []; ay = 0; ragu = 0; tot = 0; toks = pecah(p); lewat = {}
+            if OT and id_[0] == "h":
+                A_, SG = OT.bagi(toks, id_.endswith(".0")); kt = [t for t, x in enumerate(toks) if x[0] == "k"]
+                if A_: lewat.update({t: "%P" if t == kt[0] else "" for t in range(kt[0], kt[A_[0] - 1] + 1)})
+                for g in SG: lewat.update({t: "%T" if t == g[0] else "" for t in range(g[0], g[1] + 1)})
+            for t, (jn, g) in enumerate(toks):
+                if t in lewat:
+                    if jn == "k": n += 1
+                    out.append(lewat[t]); continue
                 if jn == "k":
                     w = ws[n]; n += 1; tot += 1; out.append(w[0] if w[2] else "‹" + w[1] + "›"); ragu += not w[2]
                 elif jn == "r": n += len(H.token(g)); out.append("")
@@ -133,7 +160,7 @@ def washal(t):
     t = re.sub("([\u0621-\u0626\u0628\u062A-\u064A]\u0651?)[\u064F\u0650](?=ة)", "\\1\u064E", t)   # huruf sebelum ta' marbuthah selalu fathah
     return re.sub(r"(\S*)\u0652 (ا[\u0621-\u064A])", g, t)
 def sidik(p, *x): return hashlib.sha1(json.dumps([p, *x], ensure_ascii=False).encode()).hexdigest()[:10]
-PISAH = {"مَاهُمْ": "مَا هُمْ", "التَّنُّوْرِحَتّٰى": "التَّنُّوْرِ حَتّٰى"}   # dua kata yang tersambung di teks sumber
+PISAH = {"مَالَهْ": "مَا لَهُ", "مَالَمْ": "مَا لَمْ", "مَاهُمْ": "مَا هُمْ", "التَّنُّوْرِحَتّٰى": "التَّنُّوْرِ حَتّٰى"}   # dua kata yang tersambung di teks sumber
 def susun(R):
     P = dict(semua_id()); jadi = {}; judul = {}; salah = 0; kunci = {}
     fj = os.path.join(D, "jadi.json"); lama = json.load(open(fj)) if os.path.exists(fj) else {"jadi": {}, "judul": {}}; kl = lama.get("kunci", {})
@@ -157,7 +184,7 @@ def susun(R):
             if id_[0] == "t": judul[id_[1:-2]] = tua
             else: jadi[id_] = tua
             continue
-        ws = draf(id_, R[id_]); k = 0; salah0 = salah
+        ws = draf(id_, R[id_], p); k = 0; salah0 = salah
         if penuh:
             pt = H.token(re.sub(r"\{\d+\}", " ", re.sub(r"\[[^\]]*\]", " ", " ".join(penuh)))); br = [H.kunci(w) for w in pt]
             su = [H.kunci(g) for jn, g in pecah(p) if jn == "k"]
@@ -205,6 +232,11 @@ def susun(R):
                 t = t.strip(" ,;"); t = t[0].upper() + t[1:]
             elif not utuh: print("AYAT SEBAGIAN tapi dipakai utuh", id_, m.group(0), s, x1, x2)
             t = t.strip().rstrip("."); b, u = t.count("“"), t.count("”"); t = '"' * (u > b) + re.sub("[“”]", '"', t) + '"' * (b > u); return f"«{t}» ({LATIN[s-1]}: {x1}{'-' + str(x2) if x2 > x1 else ''})"
+        if OT and id_[0] == "h":
+            A_, SG = OT.bagi(toks, id_.endswith(".0")); nT = len(re.findall("%T(?![A-Za-z])", tr))
+            if "%P" in tr and not A_ or (nT or not re.search("iwayatkan|uttafaq|ilai|iwayat|ambahkan", tr)) and nT != len(SG): print("%P/%T TIDAK COCOK", id_, "takhrij", [g[3] for g in SG], "ditulis", nT); salah += 1
+            if A_: tr = tr.replace("%P", A_[2])
+            it2 = iter(SG); tr = re.sub(r"%T(?![A-Za-z])", lambda m: next(it2, [0, 0, 0, "?"])[3], tr)
         tr = re.sub(r"\{(\d+)(\|[^{}]*)?\}", isi_ayat, singkat(tr))
         if re.search(r"%[A-Za-z]", tr): print("SINGKATAN?", id_)
         if re.search("[\u0621-\u064A]", tr): print("HURUF ARAB di terjemah", id_)

@@ -9,9 +9,12 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
-  { v: "v8.73", tgl: "22 Des 2026", penting: false,
+  { v: "v8.74", tgl: "22 Des 2026", penting: false,
     staf: ["Halaman umum tanpa akun dibuat baru: Al-Qur'an, Tafsir, Dzikir & Doa, Jadwal Sholat, Tajwid, Fiqih, Kitab, Tanya Kitab, Hadits, Video, Artikel, dan Kuis bisa dibuka siapa saja. Data santri tetap hanya untuk akun pondok."],
     wali: ["Menu umum seperti Al-Qur'an, Doa, Tajwid, dan Fiqih kini bisa dibuka keluarga di rumah tanpa akun, di login.muawanahqu.com. Data ananda tetap hanya bisa dibuka dengan akun Anda."] },
+  { v: "v8.73", tgl: "22 Des 2026", penting: true,
+    staf: ["Bulughul Maram sudah lengkap di menu Fiqih & Kitab: muqaddimah dan 107 bab, hadits 1 sampai 1.568, Arab berharakat dengan terjemah per paragraf", "Bab-babnya terhubung ke topik Fiqih (sholat, zakat, puasa, haji, jual beli, waris, nikah, dan lainnya) dan ikut dicari di Tanya Kitab", "Harakat dan terjemah disusun tim, mohon dicek ustadz. Yang keliru bisa dilaporkan lewat tombol bendera di halaman kitab"],
+    wali: ["Kitab hadits Bulughul Maram sekarang bisa dibaca lengkap dengan terjemah di menu Fiqih & Kitab"] },
   { v: "v8.72", tgl: "22 Des 2026", penting: true,
     staf: ["Menu Tajwid & Iqra ditata ulang seperti Fiqih & Kitab: buka langsung ke kotak tanya, lalu Pelajaran, Iqra, dan Latihan dengan daftar isi yang rapi.", "44 tanya jawab tajwid siap dibaca, lengkap dengan bait Al-Jazariyah yang menjadi dasarnya dan tautan ke pelajarannya.", "Satu kotak cari untuk tanya jawab, pelajaran, huruf, jilid Iqro', dan bait Al-Jazariyah.", "Tombol Gelap/Terang ada di semua layar Tajwid & Iqra. Di laptop, tab tampil di atas."],
     wali: ["Menu Tajwid & Iqra ditata ulang agar lebih mudah: ketik pertanyaan atau pilih dari 44 tanya jawab tajwid yang sudah siap.", "Materi tiap jilid Iqro' tersusun berurutan, cocok untuk mendampingi ananda belajar di rumah."] },
