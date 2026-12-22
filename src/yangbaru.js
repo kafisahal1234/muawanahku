@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v9.6", tgl: "23 Des 2026", penting: false,
+    staf: ["Maktabah: Ihya' Ulumiddin bertambah 68 halaman, yaitu Kitab Ilmu bab 2 (ilmu yang wajib bagi tiap orang dan teladan para imam mazhab), bab 3 (makna asli fiqih, tauhid, dan hikmah, serta urutan belajar), dan bab 4 (syarat dan bahaya debat)."],
+    wali: ["Kitab Ihya' Ulumiddin bertambah: ilmu yang wajib dipelajari, cara memilih ilmu yang bermanfaat, dan bahaya berdebat."] },
   { v: "v9.5", tgl: "23 Des 2026", penting: true,
     staf: ["Halaman utama Kuis Islami baru: tombol besar Lanjut main dan tiga tab, yaitu Kebun, Permainan, dan Tugas.",
       "Ada musik gambus dan rebana, serta suara orang yang memberi semangat bila HP punya suara bahasa Indonesia. Ketuk pengeras suara di kanan atas untuk mematikan semuanya atau satu per satu.",
