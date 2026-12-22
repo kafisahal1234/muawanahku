@@ -9,7 +9,7 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
-  { v: "v9.10", tgl: "23 Des 2026", penting: true,
+  { v: "v9.11", tgl: "23 Des 2026", penting: true,
     staf: ["Cari kini satu kotak untuk seluruh aplikasi: santri, ustadz, menu, kabar, kitab, doa, artikel, dan video.",
       "Riwayat Perubahan mencatat siapa mengubah data apa dan kapan, lengkap dengan isi sebelum dan sesudahnya.",
       "Laporan bulanan santri bisa diunduh sebagai satu PDF, per santri atau satu asrama (Asrama Saya, menu Ringkasan ke Wali).",
@@ -18,6 +18,13 @@ export const RIWAYAT = [
       "Akun, Bantuan, Panduan tiap menu: penjelasan singkat semua menu di akun Anda."],
     wali: ["Laporan bulanan ananda bisa diunduh sebagai satu PDF.", "Sampaikan saran kepada pondok lewat Akun, Saran untuk pondok. Tanggapannya muncul di tempat yang sama.",
       "Tombol kaca pembesar di Beranda mencari menu, kabar, doa, kitab, dan video sekaligus.", "Akun, Bantuan, Panduan tiap menu: penjelasan singkat semua menu."] },
+  { v: "v9.10", tgl: "23 Des 2026", penting: true,
+    staf: ["Di laptop, Beranda kini dua kolom: tugas hari ini di kiri, ayat dan doa hari ini di kanan.",
+      "Urutan menu Beranda dirapikan: menu kerja lebih dulu, lalu menu ibadah dan belajar.",
+      "Mode gelap lebih seragam, dan juz yang sedang dihafal kini terlihat terisi di peta 30 juz pada profil santri."],
+    wali: ["Beranda punya kartu ananda: hafalan 30 juz, kehadiran halaqah, ibadah dan adab, hafalan baru, serta kedisiplinan bulan ini dalam satu tempat.",
+      "Catatan setoran di tab Hafalan lebih ringkas: dikelompokkan per hari dan bisa disaring (hafalan baru, murojaah, tasmi').",
+      "Di laptop, halaman Beranda, Hafalan, dan Ananda kini dua kolom."] },
   { v: "v9.9", tgl: "23 Des 2026", penting: true,
     staf: ["Tanya Kitab lebih paham: pertanyaan singkat, bahasa sehari-hari, dan salah ketik tetap dimengerti. Bila maksudnya bisa beberapa hal, Anda diberi pilihan dan tidak dijawab asal.", "482 tanya jawab siap dibaca (sebelumnya 288), termasuk doa harian dan masalah zaman sekarang.", "Jawaban ditata ulang: inti jawaban dulu, lalu alasan, langkah, contoh, dan dalil di kitab.", "Setiap jawaban bisa disimpan jadi PDF, dikirim ke WhatsApp, atau disalin.", "Jawaban disusun tim dibantu AI dari kitab di aplikasi. Mohon dicek ustadz sebelum dijadikan pegangan."],
     wali: ["Tanya Kitab lebih paham bahasa sehari-hari, juga bila ada yang salah ketik. Bila pertanyaannya kurang jelas, Anda diberi pilihan.", "Jawaban lebih rapi dan rinci, dan bisa disimpan jadi PDF atau dikirim ke WhatsApp keluarga."] },
