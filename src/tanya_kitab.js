@@ -181,8 +181,8 @@ export async function tanyaKitabAI({ ix, tanya, riwayat = [], ngobrol, muatTafsi
   const alat = {
     tahap: { cari_kitab: "Membuka kitab lain…", tafsir_ayat: "Membaca tafsir Kemenag…" },
     deklarasi: ai => { const S = ai.Schema; return [{ functionDeclarations: [
-      { name: "cari_kitab", description: "Mencari di semua kitab aplikasi: Safinah, Abi Syuja', Fathul Qarib, Bulughul Maram, Riyadhus Shalihin, Arba'in, Ta'limul Muta'allim, Jalalain juz 30, Jazariyah & tajwid, masalah fiqih 4 mazhab, doa, terjemah Al-Qur'an. Beri beberapa rumusan sekaligus.",
-        parameters: S.object({ properties: { kata: S.array({ items: S.string(), description: "2-4 rumusan kata kunci, Indonesia atau Arab" }), jenis: S.enumString({ enum: ["semua", "fiqih", "hadits", "tafsir", "tajwid", "adab", "doa", "quran", "masalah"], description: "batasi jenis sumber" }) }, optionalProperties: ["jenis"] }) },
+      { name: "cari_kitab", description: "Mencari di semua kitab aplikasi: Safinah, Abi Syuja', Fathul Qarib, Bulughul Maram, Riyadhus Shalihin, Arba'in, Ta'limul Muta'allim, Ihya' Ulumiddin (adab murid & guru), Jalalain juz 30, Jazariyah & tajwid, masalah fiqih 4 mazhab, doa, terjemah Al-Qur'an. Beri beberapa rumusan sekaligus.",
+        parameters: S.object({ properties: { kata: S.array({ items: S.string(), description: "2-4 rumusan kata kunci, Indonesia atau Arab" }), jenis: S.enumString({ enum: ["semua", "fiqih", "hadits", "tafsir", "tajwid", "adab", "tasawuf", "doa", "quran", "masalah"], description: "batasi jenis sumber" }) }, optionalProperties: ["jenis"] }) },
       { name: "tafsir_ayat", description: "Terjemah dan tafsir ringkas Kemenag untuk satu ayat.", parameters: S.object({ properties: { surah: S.number({ description: "nomor surah 1-114" }), ayat: S.number({ description: "nomor ayat" }) } }) }] }]; },
     jalankan: async (nama, a) => {
       try {

@@ -1,0 +1,13 @@
+# salah ketik sumber = bacaan yang benar (huruf dasar, tanpa hamzah); baris kosong di kiri = kata yang ditambahkan
+والغضب → الغضب
+ليستقيل → ليستقبل
+الاضغا → الاصغا
+واذا → واذ
+من → ومن
+غالبا → غاليا
+منج → منح
+اتحل → انحل
+الخوض → الخواص
+بهلك → يهلك
+وعافك → وعاقك
+ → ان
