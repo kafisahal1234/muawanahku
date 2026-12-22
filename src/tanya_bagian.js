@@ -38,7 +38,7 @@ export function PilihSoal({ n = 5, onPilih, onSemua }) {
   </div>`;
 }
 // saran dari bank ketika sedang mengetik
-export const useSaran = (q, n = 4) => useMemo(() => (q.trim().length < 4 ? [] : cariTanya(q, n).filter(cocokDekat).map(x => x.m)), [q, n, MASALAH.length]);
+export const useSaran = (q, n = 4) => useMemo(() => (q.trim().length < 4 ? [] : cariTanya(q, n, true).filter(cocokDekat).map(x => x.m)), [q, n, MASALAH.length]);
 
 const SR = typeof window !== "undefined" && (window.SpeechRecognition || window.webkitSpeechRecognition);
 // kotak tulis asisten. besar = di Beranda (dua baris, tombol di bawah tulisan)

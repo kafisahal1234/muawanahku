@@ -15,6 +15,10 @@ on:
         description: "cari channel (kata, dipisah |) — hanya ditampilkan"
         required: false
         default: ""
+      panen:
+        description: "video | artikel | semua — kumpulkan calon video/artikel terkait soal di bank (hanya ditampilkan di log)"
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -27,7 +31,7 @@ concurrency:
 jobs:
   ambil:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - id: auth
@@ -43,15 +47,24 @@ jobs:
         with:
           node-version: 20
       - name: Pasang firebase-admin
-        if: github.event.inputs.uji != '1'
+        if: github.event.inputs.uji != '1' && !github.event.inputs.panen
         run: mkdir -p /tmp/fa && cd /tmp/fa && npm init -y >/dev/null && npm install --no-audit --no-fund firebase-admin@13 >/dev/null && cp -r node_modules $GITHUB_WORKSPACE/
       - name: Ambil artikel
+        if: ${{ !github.event.inputs.panen }}
         env:
           TZ: Asia/Jakarta
         run: node tools/artikel/ambil.mjs ${{ github.event.inputs.uji == '1' && '--uji' || '' }}
       - name: Ambil video
+        if: ${{ !github.event.inputs.panen }}
         env:
           TZ: Asia/Jakarta
           TOKEN: ${{ steps.auth.outputs.access_token }}
           CARI: ${{ github.event.inputs.cari }}
         run: node tools/artikel/video.mjs ${{ github.event.inputs.uji == '1' && '--uji' || '' }}
+      - name: Panen calon video & artikel terkait
+        if: ${{ github.event.inputs.panen }}
+        env:
+          TZ: Asia/Jakarta
+          TOKEN: ${{ steps.auth.outputs.access_token }}
+          PANEN: ${{ github.event.inputs.panen }}
+        run: node --experimental-default-type=module tools/terkait/panen.mjs
