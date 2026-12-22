@@ -9,6 +9,7 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v9.3", tgl: "22 Des 2026", penting: false, staf: ["Fathul Qarib dimuat utuh: bagian yang tadinya ditandai titik-titik kini lengkap dengan artinya."], wali: [] },
   { v: "v9.2", tgl: "22 Des 2026", penting: true,
     staf: ["Kuis Islami kini bersuara: bunyi saat menjawab, suasana kebun, dan bacaan qari setelah soal ayat. Tombol pengeras suara di kanan atas untuk mematikannya, rinciannya di Atur suara.",
       "Tiga permainan baru: Jejak Ayat, Panen Buah, dan Simak Qari.",

@@ -121,6 +121,8 @@ def susun(S, R, folder, keluar):
         jadi[id_] = [ar, tr]
         if re.search("[\u0621-\u064A]", tr): print("HURUF ARAB di terjemah", id_)
     ada = {h[0] for h in hal}
+    for i in sorted({int(k.split(".")[0]) for k in jadi}):                     # ditulis tetapi tidak punya judul @ / @+ → dulu hilang diam-diam
+        if i not in ada: print("TANPA JUDUL", i); salah += 1
     for i in ada:
         for j in range(len(S[i]["p"])):
             if f"{i}.{j}" not in jadi and f"{i}.{j}" not in lewat: print("BELUM", f"{i}.{j}")
