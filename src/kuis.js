@@ -6,7 +6,7 @@
 //  doa harian (Kumpulan Doa + sumber hadits), dan data surah (nomor, jumlah ayat, arti nama, Makkiyah/Madaniyah, awal juz — mushaf Kemenag).
 // Skor tersimpan: mk_kuis/<putaran>__<pelaku> {pekan, putaran, oleh, skor 0–5, ms, ts} (data v7.8 tanpa putaran = putaran Senin) — rules: hanya buat milik sendiri, tidak bisa diubah.
 import { useState, useEffect } from "preact/hooks";
-import { html, nav, useApp, Icon, Card, SubHeader, Seg, Btn, Kerangka } from "./ui.js";
+import { html, nav, useApp, Icon, Card, Seg, Btn, Kerangka } from "./ui.js";
 import { S, all, put } from "./store.js";
 import { dengarKuis } from "./store.js";
 import * as L from "./logic.js";
@@ -15,9 +15,9 @@ import { pasangHuruf } from "./quran.js";
 import { pelaku, infoPelaku } from "./kabar.js";
 import { useHarian, rng, acak, hashStr, namaSurah } from "./hariini.js";
 import { Ikon } from "./ikon.js";
-import { Kepala, Pilihan, Beruntun, Rayakan, Bintang3, catatMisi, getar, puji } from "./kuis_dasar.js";
+import { Kepala, Pilihan, Beruntun, Rayakan, Bintang3, catatMisi, getar, puji, bilang } from "./kuis_dasar.js";
 import { Tetes, Lebah } from "./kebun.js";
-import { bunyi, bacaNanti, izinAyat, hentiAyat, TombolAyat } from "./kuis_suara.js";
+import { bunyi, bicara, semangat, bacaNanti, izinAyat, hentiAyat, TombolAyat } from "./kuis_suara.js";
 
 const MUSHAF = "Mushaf Al-Qur'an Standar Indonesia (Kemenag RI)";
 export const JUMLAH = 5;
@@ -168,15 +168,15 @@ export function Kuis() {
   const soal = H ? soalPekan(H, pk) : null, sudah = h || hasilSaya(pk);
   useEffect(() => { if (fase === "main") window.scrollTo(0, 0); }, [i, fase]);
   const pilihJawab = j => { if (jawab[i] != null) return; const n = [...jawab], q = soal[i], ok = j === q.benar; n[i] = j; setJawab(n); getar(ok ? 12 : 20); izinAyat();
-    let run = 0; for (let k = i; k >= 0 && n[k] === soal[k].benar; k--) run++; bunyi(ok ? "benar" : "salah", run); if (ok) catatMisi("r", run); if (lanjutan(q)) bacaNanti(q.buka[1].s, q.buka[1].a + 1, 850); };
+    let run = 0; for (let k = i; k >= 0 && n[k] === soal[k].benar; k--) run++; bunyi(ok ? "benar" : "salah", run); if (ok) bicara(puji(i, run)); else semangat(); if (ok) catatMisi("r", run); if (lanjutan(q)) bacaNanti(q.buka[1].s, q.buka[1].a + 1, 850); };
   const lanjut = () => {
     hentiAyat(); bunyi("ketuk");
     if (i < soal.length - 1) { setI(i + 1); return; }
     const skor = soal.reduce((a, q, k) => a + (jawab[k] === q.benar ? 1 : 0), 0), hasil = { skor, ms: Math.min(3600000, Date.now() - mulai), ts: Date.now(), j: jawab };
-    simpanHasil(pk, hasil); setH(hasil); setRaya({ b: skor >= 5 ? 3 : skor >= 4 ? 2 : skor >= 3 ? 1 : 0 }); setFase("hasil"); window.scrollTo(0, 0);
+    simpanHasil(pk, hasil); setH(hasil); setRaya({ ucap: bilang(skor >= 5 ? 3 : skor >= 4 ? 2 : skor >= 3 ? 1 : 0, "Kuis bersama"), b: skor >= 5 ? 3 : skor >= 4 ? 2 : skor >= 3 ? 1 : 0 }); setFase("hasil"); window.scrollTo(0, 0);
   };
-  const kepala = html`<${SubHeader} title="Kuis Islami" sub=${ip.label} />`;
-  if (!soal) return html`${kepala}<div class="wrap"><div class="card">${err ? html`<p class="kz-kosong">${err}</p>` : html`<${Kerangka} n=${4} />`}</div></div>`;
+  const kepala = html`<${Kepala} judul="Kuis bersama" />`, bungkus = x => html`<div class="kl kz-luar" style="--kw:#0E6B5D;--km:#DDF0EB">${kepala}${x}</div>`;
+  if (!soal) return bungkus(html`<div class="wrap kl-isi"><div class="card">${err ? html`<p class="kz-kosong">${err}</p>` : html`<${Kerangka} n=${4} />`}</div></div>`);
   if (fase === "main") {
     const q = soal[i], pl = jawab[i], jw = pl != null ? { i: pl, ok: pl === q.benar } : null; let run = 0; for (let k = jawab.length - 1; k >= 0 && jawab[k] === soal[k].benar; k--) run++;
     return html`<div class="kl kl-m kz-main" style="--kw:#0E6B5D;--km:#DDF0EB"><${Kepala} judul="Kuis bersama" kanan=${run >= 2 ? html`<${Beruntun} n=${run} />` : null} />
@@ -188,19 +188,19 @@ export function Kuis() {
   const papanKartu = html`<${Card} title="Papan juara" cls="kz-pcard"><${Seg} small items=${[["ini", "Pekan ini"], ["lalu", "Pekan lalu"]]} value=${tabP} onChange=${setTabP} />
     <${Papan} pk=${tabP === "ini" ? pkn : pekanLalu()} />
     <p class="kz-pp-ket">Skor tiap putaran dijumlah dalam satu pekan (3 putaran, maks. ${MAKS_PEKAN}).</p></${Card}>`;
-  if (sudah) return html`${kepala}<div class="wrap kz">${raya ? html`<${Rayakan} h=${raya} />` : null}
+  if (sudah) return bungkus(html`<div class="wrap kz kl-isi">${raya ? html`<${Rayakan} h=${raya} />` : null}
     <div class="card kz-hasil">${raya ? html`<${Bintang3} b=${raya.b} />` : null}<span class="kz-skor"><b>${sudah.skor}</b>/${JUMLAH}</span><h2>${pesanSkor(sudah.skor)}</h2>
       <p>Selesai dalam ${fmtDurasi(sudah.ms)}. Soal baru hadir hari ${ip.baru}.</p></div>
     ${papanKartu}
     <${Card} title="Pembahasan" cls="kz-pcard">${soal.map((q, k) => html`<div class="kz-rv"><p class="kz-no">Soal ${k + 1}</p><${Soal} q=${q} no=${k + 1} pilih=${sudah.j ? sudah.j[k] : -1} onPilih=${() => { }} /><${Bahas} q=${q} pilih=${sudah.j ? sudah.j[k] : null} /></div>`)}</${Card}>
-  </div>`;
-  return html`${kepala}<div class="wrap kz">
+  </div>`);
+  return bungkus(html`<div class="wrap kz kl-isi">
     <div class="card kz-awal"><span class="kz-awal-ic"><${Ikon} n="bintang" warna="gold" s=${44} /></span>
       <h2>Kuis ${ip.label.split(",")[0]}</h2>
       <p>${JUMLAH} soal ringan: lanjutan ayat, Asmaul Husna, doa harian, dan mengenal surah. Soal baru setiap 2 hari (Senin, Rabu, Jum'at), satu kali main tiap putaran.</p>
-      <${Btn} onClick=${() => { izinAyat(); bunyi("pilih"); setFase("main"); setI(0); setJawab([]); setMulai(Date.now()); }}>Mulai kuis</${Btn}>
+      <${Btn} onClick=${() => { izinAyat(); bunyi("pilih"); bicara("Bismillah, ayo mulai."); setFase("main"); setI(0); setJawab([]); setMulai(Date.now()); }}>Mulai kuis</${Btn}>
       ${!pelaku() ? html`<small>Skor tamu hanya tersimpan di HP ini.</small>` : null}</div>
-    ${papanKartu}</div>`;
+    ${papanKartu}</div>`);
 }
 
 if (typeof location !== "undefined" && location.hostname === "localhost") window.__kuis = { soalPekan, pekanIni, putaranIni };

@@ -1,5 +1,7 @@
 import * as RK from "./s_rekap.js";
 import * as RB from "./ringkas_bulan.js";
+import { tugasPengganti, bolehAturPengganti } from "./pengganti.js";
+import { santriAlpa, lingkupAlpa, PrestasiWali, KesehatanWali } from "./catatan_santri.js";
 import { TIM_IT } from "./libur.js";
 import { useRef, useState, useEffect } from "preact/hooks";
 import { html, nav, useApp, Icon, Kerangka, Tile, Card, Stat, Row, Pill, Btn, Empty, Field, Seg, Section, Sheet, SearchBox, Logo, Confirm, PassInput, SubHeader, TILE, Tunda } from "./ui.js";
@@ -237,6 +239,11 @@ function tasksFor(st, pimpinan) {
     if (l.length || pimpinan) out.push([l.length ? `${l.length} santri belum kembali` : "Izin santri", l.length ? "Izin melewati batas waktu" : "Tidak ada yang terlambat kembali", "coral", () => (r.includes("mudir") ? nav.go("pantauan") : nav.go("kesantrian", { pondok: st.pondok })), !l.length]); }
   if ((r.includes("wadir_tahfidz") || r.includes("mudir")) && L.adaHalaqah(tgl)) { const sesi = L.sesiNow(); const bl = L.HALAQAH.filter(h => !get("absenHalaqah", L.halaqahKey(h.id, tgl, sesi)));
     if (bl.length || pimpinan) out.push([bl.length ? `${bl.length} guru tahfidz belum absen ${sesi}` : `Absen halaqah ${sesi}`, bl.slice(0, 3).map(h => (L.staffById(h.guru) || {}).pendek).join(" · ") + (bl.length > 3 ? " …" : "") || "Semua guru sudah absen", "coral", () => nav.go("kinerjaTahfidz"), !bl.length]); }
+  // v9.4 alpa berturut-turut (18) & ustadz izin tanpa pengganti (17)
+  if (pimpinan && r.some(x => ["mudir", "wadir_tahfidz", "wadir_kurikulum", "wadir_kesantrian", "musyrif"].includes(x))) { const al = santriAlpa(lingkupAlpa(st));
+    if (al.length) out.push([`${al.length} santri alpa berturut-turut`, al.slice(0, 2).map(x => `${x.s.panggilan || x.s.nama.split(" ")[0]} ${x.a.n} hari`).join(" · ") + (al.length > 2 ? " …" : ""), "coral", () => nav.go("alpaBeruntun")]); }
+  if (pimpinan && r.some(x => ["mudir", "wadir_tahfidz", "wadir_kurikulum"].includes(x))) { const iz = L.izinTanpaPengganti(tgl).filter(bolehAturPengganti);
+    if (iz.length) out.push([`${iz.length} ustadz izin belum ada pengganti`, iz.slice(0, 3).map(i => L.staffAman(i.guru).pendek).join(" · "), "gold", () => nav.go("rekapIzinGuru")]); }
   return pimpinan ? out : out.slice(0, 3);
 }
 
@@ -256,6 +263,7 @@ export function daftarTugas(st) {
   }
   if (r.includes("guru_mapel")) L.jadwalHari(tgl).filter(j => j.guru === st.id).forEach(j => { const jm = L.jamById(j.jam) || {}, stt = slotStatus(j, tgl)[0];
     out.push({ t: `${L.mapelById(j.mapel).nama} ${j.kelas}`, s: stt === "Lengkap" ? "Absen & jurnal terisi" : stt, jam: jm.mulai, ok: stt === "Lengkap", go: () => nav.go("absenKelas", { jid: j.id, kelas: j.kelas, mapel: j.mapel }) }); });
+  tugasPengganti(st, tgl, jamH).forEach(x => out.push(x)); // v9.4
   const a = L.asramaOf(st.id);
   if (a && !L.liburMutabaah(tgl, a.pondok)) { const l = L.santriAsrama(a.id), belum = l.filter(x => !get("mutabaah", L.mutKey(x.id, tgl)) && !L.alasanTidakDinilai(x.id, tgl)).length;
     out.push({ t: "Mutaba'ah santri", s: belum ? `${l.length - belum} dari ${l.length} santri terisi` : `Semua ${l.length} santri terisi`, jam: L.setelan().jamMutabaah, ok: !belum, go: () => nav.go("mutabaah", { tgl }) });
@@ -632,11 +640,11 @@ export function WaliHafalan() {
 export function WaliAnanda() {
   useApp(); const s = L.santriById(nav.user.id);
   return html`<div class="sub-h bigt"><div class="sub-row">${nav.top ? html`<button class="back" aria-label="Kembali" onClick=${() => nav.back()}><${Icon} n="left" s=${24} /></button>` : null}<div class="sub-t"><h1>Perkembangan Ananda</h1><p>${s.nama} · Kelas ${s.kelas}</p></div></div></div>
-    <div class=${layarLebar() ? "wrap dua-kol wa-kol" : ""}><div class="wrap wl-wrap wl-pekan">${S.ready ? html`<${WL.AnandaPekanIni} s=${s} />` : html`<div class="card"><${Kerangka} n=${3} /></div>`}</div>
+    <div class=${layarLebar() ? "wrap dua-kol wa-kol" : ""}><div class="wrap wl-wrap wl-pekan">${S.ready ? html`<${WL.AnandaPekanIni} s=${s} /><${PrestasiWali} s=${s} />` : html`<div class="card"><${Kerangka} n=${3} /></div>`}</div>
     <${RK.RekapWaliIsi} s=${s} /></div>`;
 }
 export function WaliIzin() {
   useApp(); const s = L.santriById(nav.user.id);
   return html`<${SubHeader} title="Izin & Kedisiplinan" sub=${s.nama} />
-    <div class="wrap wl-wrap"><${WL.IzinWali} s=${s} /></div>`;
+    <div class="wrap wl-wrap"><${KesehatanWali} s=${s} /><${WL.IzinWali} s=${s} /></div>`;
 }
