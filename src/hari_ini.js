@@ -1,0 +1,62 @@
+// v9.8 Hari Ini (pimpinan): satu halaman berisi keadaan pondok hari ini, yang perlu ditindak paling atas.
+// Hanya membaca data yang sudah diisi; tidak ada isian baru. Lingkup: Mudir pondoknya, Wadir Kesantrian pondoknya, Wadir lain & Admin semua pondok.
+import { useState } from "preact/hooks";
+import { html, nav, useApp, Icon, SubHeader, Card, Empty, Seg, Kerangka } from "./ui.js";
+import { S, all, get } from "./store.js";
+import * as L from "./logic.js";
+import { me } from "./common.js";
+import { slotStatus } from "./s_kurikulum.js";
+import { santriAlpa, santriUrusan } from "./catatan_santri.js";
+
+export const pimpinanHarian = st => !!st && (st.roles || []).some(r => ["mudir", "wadir_tahfidz", "wadir_kurikulum", "wadir_kesantrian"].includes(r));
+const menit = j => { const m = String(j || "").match(/(\d{1,2})[.:](\d{2})/); return m ? +m[1] * 60 + +m[2] : 9999; };
+const sebut = (l, n = 3) => l.slice(0, n).join(", ") + (l.length > n ? `, dan ${l.length - n} lainnya` : "");
+const pgl = s => s.panggilan || s.nama.split(" ")[0];
+const pondokDari = st => { const r = st.roles || []; return r.some(x => ["admin", "wadir_tahfidz", "wadir_kurikulum"].includes(x)) ? ["29", "21"] : [...new Set([...(L.mudirPondok(st) || []), ...(r.includes("wadir_kesantrian") && st.pondok ? [st.pondok] : [])])]; };
+
+// [{ t judul, n angka, s keterangan, perlu, go }]
+export function keadaanHariIni(st, pd) {
+  const tgl = L.today(), w = L.sekarangWib(), kini = w.getHours() * 60 + w.getMinutes(), jam = L.setelan().jamHalaqah || {}, r = st.roles || [], out = [];
+  const l = L.santriList().filter(s => pd.includes(L.pondokOfSantri(s))), ada = new Map(l.map(s => [s.id, s])), tambah = (perlu, t, n, s, go) => out.push({ perlu, t, n, s, go });
+  // halaqah: sesi yang sudah mulai
+  let H = 0, N = 0, wajib = 0, kosong = 0; const belum = new Map();
+  L.HALAQAH.filter(h => pd.includes(h.pondok) || L.santriHalaqah(h.id).some(s => ada.has(s.id))).forEach(h => L.sesiAktif(tgl, h.pondok).filter(se => menit(jam[se]) <= kini).forEach(se => { wajib++; const d = get("absenHalaqah", L.halaqahKey(h.id, tgl, se));
+    if (!d) { const n = L.staffAman(h.guru).pendek; return kosong++, belum.set(n, [...(belum.get(n) || []), se]); } Object.entries(d.status || {}).forEach(([sid, v]) => { if (ada.has(sid)) { N++; if (v === "H") H++; } }); }));
+  if (kosong) tambah(true, "Absen halaqah belum diisi", kosong, sebut([...belum].map(([n, x]) => `${n} (${x.join(", ")})`)), () => nav.go("kinerjaTahfidz"));
+  if (N) tambah(false, "Kehadiran halaqah", Math.round((H / N) * 100) + "%", `${H} dari ${N} absen tercatat hadir, ${wajib - kosong} dari ${wajib} absen terisi`);
+  // kelas yang sudah mulai
+  const jd = L.jadwalHari(tgl).filter(j => pd.includes(L.pondokKelas(j.kelas)) && menit((L.jamById(j.jam) || {}).mulai) <= kini), kb = jd.filter(j => slotStatus(j, tgl)[0] !== "Lengkap");
+  if (kb.length) tambah(true, "Kelas belum lengkap", kb.length, sebut(kb.map(j => `${L.mapelById(j.mapel).nama} ${j.kelas} (${slotStatus(j, tgl)[0].toLowerCase()})`), 2), () => nav.go("kurikulum", { ro: !r.includes("wadir_kurikulum") }));
+  else if (jd.length) tambah(false, "Kelas", jd.length, "Semua absen dan jurnal lengkap");
+  // santri
+  const iz = L.izinAktif().filter(i => ada.has(i.santri)), telat = iz.filter(L.terlambat), nm = i => pgl(ada.get(i.santri)), keIzin = () => (r.includes("mudir") ? nav.go("pantauan") : nav.go("kesantrian", { pondok: st.pondok }));
+  if (telat.length) tambah(true, "Belum kembali dari izin", telat.length, sebut(telat.map(nm)), keIzin);
+  const biasa = iz.filter(i => !L.terlambat(i)); if (biasa.length) tambah(false, "Sedang izin di luar", biasa.length, sebut(biasa.map(nm)), keIzin);
+  const al = santriAlpa(l); if (al.length) tambah(true, "Alpa berturut-turut", al.length, sebut(al.map(x => `${pgl(x.s)} ${x.a.n} hari`)), () => nav.go("alpaBeruntun"));
+  const bolehSehat = new Set(santriUrusan("kesehatan").map(s => s.id)), batas = L.addDays(tgl, -7), sk = [...new Set(all("kesehatan").filter(k => !k.sembuh && k.mulai >= batas && ada.has(k.santri)).map(k => k.santri))];
+  if (sk.length) tambah(false, "Santri sakit", sk.length, sebut(sk.map(id => pgl(ada.get(id)))), sk.every(id => bolehSehat.has(id)) ? () => nav.go("kesehatan", { p: pd.length === 1 ? pd[0] : "all" }) : null);
+  const bap = all("bap").filter(b => b.tanggal === tgl && ada.has(b.santri)); if (bap.length) tambah(true, "Pelanggaran hari ini", bap.length, sebut(bap.map(nm)), keIzin);
+  // ustadz
+  const ig = all("izinGuru").filter(i => i.tanggal === tgl), tanpa = new Set(L.izinTanpaPengganti(tgl).map(i => i.id)), a = ig.filter(i => tanpa.has(i.id)), b = ig.filter(i => !tanpa.has(i.id)), nu = i => L.staffAman(i.guru).pendek;
+  if (a.length) tambah(true, "Ustadz izin tanpa pengganti", a.length, sebut(a.map(nu)), () => nav.go("rekapIzinGuru"));
+  if (b.length) tambah(false, "Ustadz izin", b.length, sebut(b.map(i => nu(i) + (i.pengganti ? ` diganti ${L.staffAman(i.pengganti).pendek}` : ""))), () => nav.go("rekapIzinGuru"));
+  // hafalan
+  const st0 = all("setoran").filter(x => x.tanggal === tgl && ada.has(x.santri)), z = st0.filter(x => x.jenis === "ziyadah" && x.lulus), hal = z.reduce((n, x) => n + Math.max(0, (x.sesudah || 0) - (x.sebelum || 0)), 0) / 15, ts = st0.filter(x => x.jenis === "tasmi" && x.lulus);
+  if (z.length) tambah(false, "Setoran hafalan baru", new Set(z.map(x => x.santri)).size, `Santri, seluruhnya ${L.fmtHal ? L.fmtHal(hal) : Math.round(hal * 10) / 10 + " halaman"}`);
+  if (ts.length) tambah(false, "Lulus tasmi'", ts.length, sebut(ts.map(x => `${nm(x)} Juz ${x.juz}`)));
+  // mutaba'ah setelah jamnya
+  if (menit(L.setelan().jamMutabaah) <= kini) { const as = L.ASRAMA.filter(x => pd.includes(x.pondok) && !L.liburMutabaah(tgl, x.pondok)), kr = as.map(x => [x, L.santriAsrama(x.id).filter(s => !get("mutabaah", L.mutKey(s.id, tgl)) && !L.alasanTidakDinilai(s.id, tgl)).length]).filter(x => x[1]);
+    if (kr.length) tambah(true, "Mutaba'ah belum lengkap", kr.length, "Asrama " + sebut(kr.map(([x, n]) => `${x.nama} (${n} santri)`), 2)); else if (as.length) tambah(false, "Mutaba'ah", as.length, "Semua asrama sudah mengisi"); }
+  return out;
+}
+const Baris = ({ x }) => { const isi = html`<b class="hi-n">${x.n}</b><span class="hi-t"><b>${x.t}</b><small>${x.s}</small></span>${x.go ? html`<${Icon} n="right" s=${17} />` : null}`;
+  return html`<li class=${x.perlu ? "perlu" : ""}>${x.go ? html`<button type="button" onClick=${x.go}>${isi}</button>` : html`<div>${isi}</div>`}</li>`; };
+export function HariIni() {
+  useApp();
+  const st = me(), semua = pondokDari(st), [p, setP] = useState("all"), pd = p === "all" ? semua : [p];
+  const l = S.ready ? keadaanHariIni(st, pd) : [], perlu = l.filter(x => x.perlu), baik = l.filter(x => !x.perlu), w = L.sekarangWib();
+  return html`<${SubHeader} title="Hari Ini" sub=${`${L.fmtMasehi(L.today())}, pukul ${String(w.getHours()).padStart(2, "0")}.${String(w.getMinutes()).padStart(2, "0")}`}>${semua.length > 1 ? html`<${Seg} items=${[["all", "Semua"], ["29", "Pondok 29"], ["21", "Pondok 21"]]} value=${p} onChange=${setP} />` : null}</${SubHeader}>
+    <div class="wrap hi">${!S.ready ? html`<${Card}><${Kerangka} n=${5} /></${Card}>` : !l.length ? html`<${Card}><${Empty} t="Belum ada kegiatan yang tercatat hari ini." icon="calendar" /></${Card}>` : html`
+      <${Card} title=${perlu.length ? "Perlu ditindak" : "Tidak ada yang perlu ditindak"}>${perlu.length ? html`<ul class="hi-l">${perlu.map(x => html`<${Baris} x=${x} key=${x.t} />`)}</ul>` : html`<p class="hi-aman">Semua yang sudah waktunya diisi telah lengkap.</p>`}</${Card}>
+      ${baik.length ? html`<${Card} title="Keadaan pondok"><ul class="hi-l">${baik.map(x => html`<${Baris} x=${x} key=${x.t} />`)}</ul></${Card}>` : null}`}</div>`;
+}
