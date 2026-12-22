@@ -14,13 +14,12 @@ import * as L from "./logic.js";
 import { FotoAv } from "./common.js";
 import { APP_LOGO } from "./logo_app.js";
 import { Ikon, WARNA } from "./ikon.js";
-import { WAJIB, fmtMenit } from "./sholat.js";
 import { temaSaatIni, setTema, UKURAN, ukuranSaatIni, setUkuran } from "./i18n.js";
 import { MASALAH } from "./fiqih_peta.js";
 import { BarisSoal } from "./tanya_bagian.js";
 import * as KB from "./kabar.js";
 import * as SE from "./story_edit.js";
-import { bacaLokasi, statusSholat, Mundur } from "./s_sholat.js";
+import { bacaLokasi, statusSholat, Mundur, KartuSholat } from "./s_sholat.js";
 import { IKON_IG, IKON_TIKTOK } from "./ikon_sosmed.js";
 import { dengarTerbaru, bacaDoc, tulisDoc, hapusDoc, diStorage } from "./cloud.js";
 import { VERSI } from "./s_system.js";
@@ -192,15 +191,8 @@ const MENU = () => [
 const warnaMenu = ic => (ic === "bintang" ? "gold" : "teal");
 
 // ---------------- kepala Beranda tamu (v8.80): foto/poster bersih → nama pondok → waktu sholat sederhana (v8.81: tanpa gambar, keputusan pengguna) ----------------
-const jam = m => fmtMenit(m).replace(":", ".");
-const lamaLagi = d => { const m = Math.ceil(d / 60), j = Math.floor(m / 60), s = m % 60; return [j ? j + " jam" : "", s || !j ? s + " menit" : ""].filter(Boolean).join(" ") + " lagi"; };
-// tiap 10 detik cukup: yang ditulis hanya menit
-function Menuju({ lok }) {
-  const [, ulang] = useState(0); useEffect(() => { const t = setInterval(() => ulang(x => x + 1), 10000); return () => clearInterval(t); }, []);
-  const s = statusSholat(lok); return html`<b class="tmh-lagi">${s.nx} ${lamaLagi(s.sisa)}</b>`;
-}
 function KepalaTamu() {
-  const lok = bacaLokasi(), s = statusSholat(lok), T = L.today(), hj = L.fmtHijriah(T), gelap = document.documentElement.dataset.tema === "gelap", ref = useRef(null), [, ulang] = useState(0);
+  const lok = bacaLokasi(), s = statusSholat(lok), gelap = document.documentElement.dataset.tema === "gelap", ref = useRef(null), [, ulang] = useState(0);
   // selama foto masih di bawah jam & baterai HP, penutup status bar dilepas supaya foto penuh sampai atas; warnanya mengikuti langit foto
   useEffect(() => {
     const h = document.documentElement, el = ref.current && ref.current.querySelector(".pt"), m = document.querySelector('meta[name="theme-color"]'), lama = m && m.content; let ob = 0;
@@ -215,11 +207,7 @@ function KepalaTamu() {
     <div class="tmh-isi">
       <h1>Kampung Qur'an Al Muawanah</h1>
       <p class="tmh-ket">Pondok tahfidz modern di Metro, Lampung</p>
-      <section class="tmh-sholat" aria-label="Waktu sholat hari ini">
-        <div class="tmh-nx"><${Menuju} lok=${lok} /><span>${(lok.pendek || lok.nama).split(",")[0]}</span></div>
-        <div class="tmh-lima">${WAJIB.map(k => html`<span key=${k} class=${k === s.nx && !s.besok ? "nx" : ""}><small>${k}</small><b>${jam(s.jadwal[k])}</b></span>`)}</div>
-        <div class="tmh-tgl"><span>${L.fmtMasehi(T)}</span>${hj ? html`<span>${hj}</span>` : null}</div>
-      </section></div></header>`;
+      <div class="hc hc-setengah tmh-ks"><${KartuSholat} diam /></div></div></header>`;
 }
 const Judul = ({ t, aksi, ke }) => html`<header class="tm-j"><h2>${t}</h2>${aksi ? html`<button type="button" onClick=${ke}>${aksi}<${Icon} n="right" s=${15} w=${2.4} /></button>` : null}</header>`;
 function SeringDitanya() {
