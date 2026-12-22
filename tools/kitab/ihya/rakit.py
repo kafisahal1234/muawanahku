@@ -58,7 +58,11 @@ BAG = [("muqad", "Muqaddimah", "خُطْبَةُ الْكِتَابِ"), ("ilmu1
        ("aqa1", "Qawa'idul 'Aqa'id, fasal 1: Akidah Ahlus Sunnah tentang dua kalimat syahadat", "عَقِيْدَةُ أَهْلِ السُّنَّةِ فِيْ كَلِمَتَيِ الشَّهَادَةِ"),
        ("aqa2", "Qawa'idul 'Aqa'id, fasal 2: Tahapan mengajarkan akidah", "وَجْهُ التَّدْرِيْجِ إِلَى الْإِرْشَادِ وَتَرْتِيْبُ دَرَجَاتِ الِاعْتِقَادِ"),
        ("aqa3", "Qawa'idul 'Aqa'id, fasal 3: Dalil-dalil akidah (Ar-Risalah Al-Qudsiyyah)", "لَوَامِعُ الْأَدِلَّةِ لِلْعَقِيْدَةِ"),
-       ("aqa4", "Qawa'idul 'Aqa'id, fasal 4: Iman dan Islam", "الْإِيْمَانُ وَالْإِسْلَامُ")]
+       ("aqa4", "Qawa'idul 'Aqa'id, fasal 4: Iman dan Islam", "الْإِيْمَانُ وَالْإِسْلَامُ"),
+       ("thah0", "Rahasia Bersuci: Pengantar", "أَسْرَارُ الطَّهَارَةِ"),
+       ("thah1", "Rahasia Bersuci, bagian 1: Bersuci dari najis", "طَهَارَةُ الْخَبَثِ"),
+       ("thah2", "Rahasia Bersuci, bagian 2: Bersuci dari hadats", "طَهَارَةُ الْأَحْدَاثِ"),
+       ("thah3", "Rahasia Bersuci, bagian 3: Kebersihan badan", "التَّنْظِيْفُ عَنِ الْفَضَلَاتِ الظَّاهِرَةِ")]
 d = {"id": "ihya", "judul": "Ihya' Ulumiddin", "ar": "إِحْيَاءُ عُلُوْمِ الدِّيْنِ", "satuan": "Halaman", "bagian": [{"id": i, "j": j, "ar": a, "fasal": [f["n"] for f in fasal if f["b"] == i]} for i, j, a in BAG if tulis[i]],
      "fasal": [{k: v for k, v in f.items() if k != "b"} for f in fasal]}
 OUT = os.path.join(D, "../../../src/kitab_ihya.js")
