@@ -6901,7 +6901,7 @@ a.pt-s,button.pt-s{cursor:pointer}
 .pt-teks.tengah{inset:0;align-items:center;justify-content:center;padding:14px 24px;background:none;text-align:center}
 .pt-teks b{font-size:19px;line-height:1.25;font-weight:800;text-wrap:balance}.pt-teks small{font-size:13.5px;line-height:1.35;font-weight:600;color:rgba(255,255,255,.92)}
 .pt-teks em{font-family:"LPMQ","Amiri",serif;font-style:normal;font-size:22px;line-height:1.8}
-.pt-tb{display:inline-flex;align-items:center;gap:4px;min-height:34px;margin-top:4px;padding:0 10px 0 14px;border-radius:99px;background:#0B5D3B;color:#fff;font-size:14px;font-style:normal;font-weight:700}
+.pt-tb{white-space:nowrap;display:inline-flex;align-items:center;gap:4px;min-height:34px;margin-top:4px;padding:0 10px 0 14px;border-radius:99px;background:#0B5D3B;color:#fff;font-size:14px;font-style:normal;font-weight:700}
 /* poster PSB bawaan: kertas krem + foto di dalam lengkung khas gedung pondok */
 .pt-psb{position:absolute;inset:0;display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);align-items:center;background:#F8EFD8;color:#143726}
 .pt-psb-t{display:flex;flex-direction:column;align-items:flex-start;gap:7px;padding:0 4px 0 18px}
@@ -6919,7 +6919,7 @@ a.pt-s,button.pt-s{cursor:pointer}
 .tm-lanjut{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;margin:0 0 22px;padding:8px 14px;border:1px solid var(--tm-garis);border-radius:18px;background:var(--tm-kartu);color:var(--g-teks,#0B5D3B);font:inherit;text-align:left;cursor:pointer}
 .tm-lanjut span{flex:1;font-size:13.5px;line-height:1.35;color:var(--tm-redup)}.tm-lanjut b{display:block;font-size:15.5px;color:var(--ink)}
 .tmp-akun a.btn{text-decoration:none}
-@media (min-width:600px){
+@media (min-width:760px){
   .tmh{display:grid;grid-template-columns:minmax(0,1.22fr) minmax(0,1fr);gap:0 26px;padding:calc(16px + env(safe-area-inset-top,0px)) 22px 20px}
   .tmh-atas{grid-column:1/-1;padding:0 0 14px}
   .pt-jalur{border-radius:18px}.pt-titik{height:30px;align-items:end}
