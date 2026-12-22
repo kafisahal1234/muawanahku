@@ -50,4 +50,10 @@ export const BANTUAN_LAYAR = {
   impor: ["Impor santri", ["Tempel tabel dari Excel/Google Sheets; kolom dikenali otomatis.", "Periksa pratinjau sebelum menyimpan."]],
   targetHafalan: ["Target hafalan", ["Target bawaan 2 juz hafalan baru per semester.", "Target dipakai di kartu hafalan, rekap, dan laporan."]],
   kabarAktivitas: ["Aktivitas", ["Untuk Anda: balasan dan ❤ pada komentar atau story Anda.", "Semua kabar: Barakallah dan komentar terbaru di Kabar."]],
+  pemakaianAkun: ["Pemakaian Akun", ["Akun yang paling lama tidak dibuka ada di paling atas.",
+    "Ketuk sebuah akun untuk melihat HP yang sedang masuk, lalu ketuk Keluarkan bila HP itu hilang atau bukan milik pemilik akun.",
+    "HP yang dikeluarkan bisa masuk lagi bila tahu kata sandinya. Ganti juga sandinya di Guru & Akun."]],
+  pantauHafalan: ["Pantau Hafalan", ["Tertinggal: santri yang ziyadahnya di bawah 60% target selama 4 pekan terakhir, atau turun separuh dari sebelumnya, beserta sebab yang terlihat dari catatan.", "Perlu diulang: juz yang sudah hafal tetapi lama tidak dimurojaah. Guru halaqah bisa mengetuk juznya untuk langsung mencatat murojaah.", "Rencana: usulan setoran pekan ini, dihitung dari sisa target semester. Guru halaqah bisa mengubahnya."]],
+  rencanaIsi: ["Rencana pekan", ["Isi jumlah baris ziyadah dan pilih juz yang perlu diulang pekan ini.", "Bila tidak diubah, aplikasi memakai usulan otomatis."]],
+  piagam: ["Piagam", ["Piagam dibuat dari catatan tasmi' yang lulus, lengkap dengan kop, tanda tangan, dan stempel Mudir.", "Cetak di kertas A4 dengan ukuran 100% (jangan sesuaikan halaman)."]],
 };

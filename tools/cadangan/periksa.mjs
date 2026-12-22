@@ -1,7 +1,9 @@
 // Memeriksa cadangan Firestore lewat REST resmi. Hanya menulis jumlah dokumen ke log (repo publik), tidak pernah isinya.
+// Uji pulih dijalankan pemilik proyek di Cloud Shell (akun layanan GitHub sengaja tidak diberi hak memulihkan):
+//   curl -s https://raw.githubusercontent.com/kafisahal1234/muawanahku/main/tools/cadangan/periksa.mjs -o p.mjs && TOKEN=$(gcloud auth print-access-token) node p.mjs pulih
 const P = "muawanahku-15687", UJI = "uji-pulih", API = "https://firestore.googleapis.com/v1", mode = process.argv[2] || "lihat";
 const panggil = async (url, opt = {}) => {
-  const r = await fetch(url.startsWith("http") ? url : `${API}/${url}`, { ...opt, headers: { Authorization: `Bearer ${process.env.TOKEN}`, "Content-Type": "application/json" } });
+  const r = await fetch(url.startsWith("http") ? url : `${API}/${url}`, { ...opt, headers: { Authorization: `Bearer ${process.env.TOKEN}`, "Content-Type": "application/json", ...(process.env.CLOUD_SHELL ? { "x-goog-user-project": P } : {}) } });
   const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(`${r.status} ${(j.error && j.error.message) || r.statusText}`); return j;
 };
 const tunggu = ms => new Promise(r => setTimeout(r, ms));
