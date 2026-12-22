@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v8.75", tgl: "22 Des 2026", penting: true,
+    staf: ["Fiqih & Kitab: saat terjemah dibuka, tiap potongan pendek teks Arab langsung diikuti artinya di semua kitab. Hadits yang panjang tidak perlu digulir bolak-balik lagi."],
+    wali: ["Kitab: arti kini tepat di bawah tiap potongan teks Arabnya, juga pada hadits yang panjang."] },
   { v: "v8.74", tgl: "22 Des 2026", penting: false,
     staf: ["Halaman umum tanpa akun dibuat baru: Al-Qur'an, Tafsir, Dzikir & Doa, Jadwal Sholat, Tajwid, Fiqih, Kitab, Tanya Kitab, Hadits, Video, Artikel, dan Kuis bisa dibuka siapa saja. Data santri tetap hanya untuk akun pondok."],
     wali: ["Menu umum seperti Al-Qur'an, Doa, Tajwid, dan Fiqih kini bisa dibuka keluarga di rumah tanpa akun, di login.muawanahqu.com. Data ananda tetap hanya bisa dibuka dengan akun Anda."] },
