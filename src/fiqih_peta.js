@@ -94,7 +94,7 @@ export const MASALAH = [
     rujukBanding: [J(96, 97, "Juz 1 · hal. 76–77"), B(59, "Masalah menyentuh kemaluan")],
     indo: [["NU", "Menjelaskan menyentuh kemaluan dengan telapak tangan sebagai salah satu pembatal wudhu, baik milik sendiri maupun orang lain.", "https://nu.or.id/syariah/menyentuh-alat-kelamin-membatalkan-wudhu-Bd7jN"]],
     cari: "(kemaluan|kelamin|farji|dzakar|zakar).*(wudhu|wudu)|(wudhu|wudu).*(kemaluan|kelamin)" },
-  { id: "usap-kepala", bab: "thaharah", sub: "Fardhu wudhu", t: "Berapa bagian kepala yang wajib diusap saat wudhu?", beda: true, alias: ["mengusap kepala", "rambut", "rukun wudhu"],
+  { id: "usap-kepala", bab: "thaharah", sub: "Fardhu wudhu", t: "Berapa bagian kepala yang wajib diusap saat wudhu?", beda: true, alias: ["mengusap kepala", "rambut", "usap kepala"],
     syafii: ["Cukup mengusap sebagian kepala, walaupun sedikit, asalkan masih dalam batas kepala. Mengusap seluruh kepala hukumnya sunnah."],
     dalil: "QS. Al-Ma'idah ayat 6: «…dan usaplah kepalamu…».",
     rujukSyafii: [["fq-fathulqarib", 4, 5, "Fardhu wudhu · hal. 4–5"], ["fq-kasyifah", 29, 30, "Fardhu wudhu · hal. 22–23"]],

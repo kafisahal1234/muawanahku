@@ -86,7 +86,7 @@ export const BANK_IBADAH = [
     src: [["as", 42, "Orang yang wajib dinafkahi oleh pemberi zakat"], ["as", 95, "nafkah"]] },
 
   { id: "b-batal-puasa", bab: P, sub: "Pembatal", t: "Apa saja yang membatalkan puasa?",
-    alias: "puasa batal|merokok saat puasa|suntik puasa|obat tetes|onani puasa|infus puasa",
+    alias: "pembatal puasa|puasa batal|merokok saat puasa|suntik puasa|obat tetes|onani puasa|infus puasa",
     ringkas: "Sengaja memasukkan sesuatu ke rongga tubuh, muntah dengan sengaja, bersetubuh, keluar mani karena sentuhan, haid, nifas, gila, pingsan sepanjang hari, dan murtad.",
     src: [["as", 43, "Yang membatalkan puasa ada sepuluh"], ["sf", 64, "Puasa batal karena murtad"]] },
   { id: "b-lupa-makan", bab: P, sub: "Pembatal", t: "Lupa makan atau minum saat puasa, batalkah?",

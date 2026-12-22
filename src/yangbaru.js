@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v8.70", tgl: "22 Des 2026", penting: true,
+    staf: ["Fiqih & Kitab tidak lagi bergoyang: kepala dan tab diam, huruf kitab tidak berganti ukuran, dan melompat dari daftar isi langsung tepat di halamannya.", "Saat Tanya Kitab mencari, terlihat kitab dan fasal yang sedang dibuka, lalu jawabannya muncul bertahap.", "Pertanyaan sehari-hari lebih sering langsung kena, juga saat tanpa sinyal.", "Kitab tebal terbuka jauh lebih cepat. Di laptop, daftar isi tampil di samping halaman kitab dan sumber jawaban di samping percakapan."],
+    wali: ["Fiqih & Kitab lebih tenang dan lebih cepat dibuka. Saat Tanya Kitab mencari jawaban, terlihat kitab mana yang sedang dibuka."] },
   { v: "v8.69", tgl: "22 Des 2026", penting: true,
     staf: ["Riyadhus Shalihin bertambah sampai bab 99 (726 hadits): amanah, sabar, takut dan harap kepada Allah, zuhud, kedermawanan, kepemimpinan, sampai adab menepati janji dan memuliakan tamu.", "Semua hadits baru ikut dicari di Tanya Kitab."],
     wali: ["Riyadhus Shalihin bertambah sampai bab 99 (726 hadits) dengan terjemah: berbakti, silaturahmi, kedermawanan, akhlak yang baik, dan adab sehari-hari."] },

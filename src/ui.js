@@ -34,6 +34,8 @@ export function useTahanKembali(tutup) {
   }, []);
 }
 export const adaPopup = () => tahan.length > 0;
+// posisi gulir diatur aplikasi sendiri (simpanTempat); browser tidak ikut mengembalikan posisi lama saat lembar ditutup (dulu halaman yang dipilih dari daftar isi meleset)
+try { history.scrollRestoration = "manual"; } catch (e) { }
 // v6.29 transisi: simpan potret & posisi gulir layar yang ditinggalkan; kembali = posisi gulir semula
 let kembaliKode = false;
 const SAFARI_BIASA = (() => { try { const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
@@ -128,6 +130,7 @@ const P = {
   plus: "M12 5v14M5 12h14", minus: "M5 12h14",
   left: "M15 5l-7 7 7 7", right: "M9 5l7 7-7 7", down: "M5 9l7 7 7-7",
   lock: "M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4",
+  info: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5.5M12 7.5v.5",
   alert: "M12 3 2 20h20zM12 10v4M12 17v.5",
   star: "M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z",
   moon: "M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z",
@@ -370,7 +373,7 @@ export function ToastHost() {
   const [t, setT] = useState(null); const tm = useRef(0);
   useEffect(() => onToast((msg, kind) => { setT({ msg, kind, id: Date.now() }); clearTimeout(tm.current); tm.current = setTimeout(() => setT(null), 2600); }), []);
   return t ? html`${t.kind === "ok" ? html`<div class="ok-burst" key=${t.id} aria-hidden="true"><span><${Icon} n="check" s=${40} w=${3} c="#fff" /></span></div>` : null}
-    <div class=${"toast " + t.kind} key=${"t" + t.id} role="status"><span class="t-ic"><${Icon} n=${t.kind === "err" ? "alert" : t.kind === "info" ? "wifioff" : "check"} s=${16} w=${2.6} /></span>${t.msg}</div>` : null;
+    <div class=${"toast " + t.kind} key=${"t" + t.id} role="status"><span class="t-ic"><${Icon} n=${t.kind === "err" ? "alert" : t.kind === "info" ? (/sinyal|internet/i.test(t.msg) ? "wifioff" : "info") : "check"} s=${16} w=${2.6} /></span>${t.msg}</div>` : null;
 }
 export function SearchBox({ value, onInput, ph = "Cari nama santri" }) {
   return html`<div class="search"><${Icon} n="search" s=${18} c="#7A8F85" /><input value=${value} placeholder=${ph} onInput=${e => onInput(e.target.value)} /></div>`;
