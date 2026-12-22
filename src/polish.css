@@ -7150,3 +7150,9 @@ html[data-tema=gelap] .kl{--latar:#11181F;--kartu:#1B2530;--teks:#ECF1F5;--redup
 .ul-d{border-radius:22px;background:var(--pk);padding:0 16px}.ul .seg+.ul-d{margin-top:12px}.ul-d article{padding:15px 0}.ul-d article+article{border-top:1px solid var(--pg)}.ul-d header{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:3px}.ul-d header b{font-size:15px}.ul-d header small{flex:none;font-size:12.5px;color:var(--pr)}.ul-d p{margin:5px 0 0;font-size:15px;line-height:1.55;overflow-wrap:anywhere}.ul-d .ul-balas{margin-top:10px;padding:10px 13px;border-radius:14px;background:var(--pm);font-size:14.5px}.ul-balas b{display:block;font-size:13px;color:var(--pa)}.ul-kosong{margin:22px 0;text-align:center;font-size:14.5px;color:var(--pr)}
 .ul-aksi{display:flex;flex-wrap:wrap;gap:8px;margin-top:11px}.ul .ul-aksi button{min-height:44px;padding:0 15px;border:1px solid var(--pg);border-radius:13px;background:none;color:var(--ink);font-size:14.5px;font-weight:700}.ul .ul-aksi .utama{border-color:transparent;background:#0E6B5D;color:#fff}
 @media (prefers-reduced-motion:reduce){.ps-g .tunjuk{animation:none}}
+
+/* v8.97 kitab besar (teks Arab): kotak matan Fathul Mu'in di atas hasyiyahnya */
+.mk-baca .mk-blok.matan{margin:2px 0 14px;padding:10px 12px;background:#F6F1E4;border-inline-start:3px solid #C99A2E;border-radius:4px}
+.mk-baca .mk-blok.matan+.mk-blok.matan{margin-top:-14px;padding-top:0}
+html[data-tema=gelap] .mk-baca .mk-blok.matan{background:#2A2719;border-color:#B98F33}
+.mk-offline svg{flex:none}
