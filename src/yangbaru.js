@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v8.69", tgl: "22 Des 2026", penting: true,
+    staf: ["Riyadhus Shalihin bertambah sampai bab 99 (726 hadits): amanah, sabar, takut dan harap kepada Allah, zuhud, kedermawanan, kepemimpinan, sampai adab menepati janji dan memuliakan tamu.", "Semua hadits baru ikut dicari di Tanya Kitab."],
+    wali: ["Riyadhus Shalihin bertambah sampai bab 99 (726 hadits) dengan terjemah: berbakti, silaturahmi, kedermawanan, akhlak yang baik, dan adab sehari-hari."] },
   { v: "v8.68", tgl: "22 Des 2026", penting: true,
     staf: ["Tampilan seluruh aplikasi dirapikan: tulisan yang terpotong, warna yang kurang terbaca (terang dan gelap), serta tombol yang terlalu kecil sudah diperbaiki.", "Lebih ringan di HP: Artikel, Rekap Mapel, dan profil Kabar terbuka lebih cepat.", "Tanpa sinyal lebih siap: Al-Qur'an, Dzikir & Doa, rapor, dan surat disimpan di HP lebih awal, dan halaman yang gagal dimuat terbuka sendiri saat sinyal kembali."],
     wali: ["Tampilan dirapikan: tulisan lebih mudah dibaca dan tombol lebih mudah ditekan.", "Al-Qur'an serta Dzikir & Doa lebih cepat siap dibuka tanpa sinyal."] },

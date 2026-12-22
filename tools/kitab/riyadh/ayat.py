@@ -25,10 +25,11 @@ def surah(t):
 AWAL = {"إن في خلق السماوات والأرض واختلاف": (3, 190, 191), "ورأيت الناس يدخلون في دين الله": (110, 2, 3), "واعف عنا واغفر لنا": (2, 286, 286), "لعن الذين كفروا من بني إسرائيل": (5, 78, 81),
   "إذ انبعث أشقاها": (91, 12, 12), "وإذ قال موسى لفتاه": (18, 60, 60), "ألهاكم التكاثر": (102, 1, 1), "حتى إذا جاء أحدهم الموت": (23, 99, 115), "يا أيها الذين آمنوا إذا قمتم إلى الصلاة": (5, 6, 6),
   "الذين يأكلون الربا": (2, 275, 278), "رب إني أسكنت": (14, 37, 37)}   # awal kutipan tanpa rujukan yang huruf cetakannya sedikit berbeda
-KUTIP = {"لقد تاب الله على النبي والمهاجرين والأنصار الذين اتبعوه في ساعة العسرة": (9, 117, 117), "إنه بهم رؤوف رحيم وعلى الثلاثة الذين خلفوا حتى إذا ضاقت عليهم الأرض بما رحبت": (9, 117, 118), "وعلى الثلاثة الذين خلفوا": (9, 118, 118)}  # kutipan tanpa [rujukan]: teks → (surah, ayat awal, ayat akhir)
+KUTIP = {"لقد تاب الله على النبي والمهاجرين والأنصار الذين اتبعوه في ساعة العسرة": (9, 117, 117), "إنه بهم رؤوف رحيم وعلى الثلاثة الذين خلفوا حتى إذا ضاقت عليهم الأرض بما رحبت": (9, 117, 118), "وعلى الثلاثة الذين خلفوا": (9, 118, 118),
+  "يعملون": (32, 17, 17), "وأفوض أمري إلى الله إن الله بصير بالعباد * فوقاه الله سيئات ما مكروا": (40, 44, 45)}  # kutipan tanpa [rujukan]: teks → (surah, ayat awal, ayat akhir)
 def bersih(w): return WAQF.sub("", w).strip()
 def cocok(frag, s, a1, a2):
-    ws = []
+    frag = frag.replace("*", " "); ws = []
     a1 = max(1, a1 - 2); a2 = min(len(Q[s - 1]), a2 + 2)   # penomoran ayat cetakan kadang selisih 1–2
     for a in range(a1, a2 + 1): ws += [bersih(w) for w in Q[s - 1][a - 1].split()]
     ws = [w for w in ws if w and sk(w)]
@@ -56,8 +57,9 @@ if __name__ == "__main__":
     for b in src:
         for u in [b["intro"]] + b["hadits"]:
             for p in u["p"]:
-                for m in re.finditer(r"\{([^{}]+)\}\s*\[([^\]:]+):\s*([\d\s\-–]+)\]", p):
+                for m in re.finditer(r"\{([^{}]+)\}\s*\[([^\]:]+):\s*([\d\s\-–،,]+)\]", p):
                     fr, sn, ay = m.group(1).strip(), m.group(2).strip(), m.group(3)
+                    if fr in KUTIP: t, r = cocok(fr, *KUTIP[fr]); out[fr] = [KUTIP[fr][0], KUTIP[fr][1], t, r]; continue
                     s = surah(sn); nums = [int(x) for x in re.findall(r"\d+", ay)]
                     if not s: print("SURAH?", sn); continue
                     t, r = cocok(fr, s, nums[0], nums[-1])
