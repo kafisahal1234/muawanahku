@@ -27,10 +27,12 @@ b71.0 %F{1}. %F{2|..orang-orang kafir}. %F{3|..yang paling bertakwa}. %F{4|janga
 603.0 %AS, bahwa ia melewati anak-anak, lalu mengucapkan salam kepada mereka dan berkata: "%N biasa melakukannya." %MA
 604.0 Darinya juga, ia berkata: "Sungguh, seorang budak perempuan dari Madinah pernah memegang tangan %N, lalu membawa beliau pergi ke mana saja ia kehendaki." %HB
 605.0 Dari Al-Aswad bin Yazid, ia berkata: 'Aisyah %a ditanya: "Apa yang biasa dilakukan %N di rumahnya?" Ia menjawab: "Beliau biasa membantu pekerjaan keluarganya" — maksudnya melayani keluarganya —, "dan bila waktu shalat tiba, beliau keluar untuk shalat." %HB
+! سُئِلَتْ عَائِشَةُ
 606.0 Dari Abu Rifa'ah Tamim bin Usaid %h, ia berkata: Aku sampai kepada %R ketika beliau berkhutbah. Aku berkata: "Wahai Rasulullah, seorang asing datang bertanya tentang agamanya; ia tidak tahu apa agamanya." %R menghadap kepadaku dan meninggalkan khutbahnya hingga sampai kepadaku. Sebuah kursi dibawakan, lalu beliau duduk di atasnya dan mengajariku apa yang Allah ajarkan kepadanya. Kemudian beliau kembali kepada khutbahnya dan menyelesaikan bagian akhirnya. %HM
 = عَلَيَّ
 607.0 %AS, bahwa %R, bila memakan makanan, menjilati ketiga jarinya. Ia berkata: Beliau bersabda: «Bila suapan salah seorang dari kalian jatuh, hendaklah ia membersihkan kotorannya lalu memakannya, dan janganlah membiarkannya untuk setan.» Beliau menyuruh agar piring dibersihkan dan bersabda: «Sesungguhnya kalian tidak tahu di bagian mana dari makanan kalian yang ada keberkahannya.» %HM
 = تُسْلَتَ
+! أَنْ تُسْلَتَ الْقَصْعَةُ
 608.0 %AH, dari %N, beliau bersabda: «Tidaklah Allah mengutus seorang nabi kecuali ia pernah menggembala kambing.» Para sahabatnya bertanya: "Engkau juga?" Beliau menjawab: «Ya, dahulu aku menggembalakannya untuk penduduk Makkah dengan upah beberapa qirath.» %HB
 609.0 Darinya juga, dari %N, beliau bersabda: «Seandainya aku diundang untuk (makan) kaki atau lengan kambing, niscaya aku memenuhinya; dan seandainya dihadiahkan kepadaku lengan atau kaki kambing, niscaya aku menerimanya.» %HB
 610.0 %AS, ia berkata: Unta %R, Al-'Adhba', tidak pernah terkalahkan, atau hampir tidak terkalahkan. Datanglah seorang Arab badui dengan unta mudanya, lalu mengalahkannya. Hal itu terasa berat bagi kaum muslimin, hingga beliau mengetahuinya. Beliau bersabda: «Sudah menjadi hak Allah bahwa tidak ada sesuatu pun dari dunia yang naik kecuali Dia menurunkannya.» %HB
@@ -69,6 +71,7 @@ b73.0 %F{1}. %F{2|orang-orang yang mengendalikan..orang lain} — sampai akhir a
 = رَائِحَةً رَسُوْلِ رَسُوْلَ أُفٍّ وَلَا لِمَ فَعَلْتَهُ أَلَّا
 622.0 Dari Ash-Sha'b bin Jatstsamah %h, ia berkata: Aku menghadiahkan kepada %R seekor keledai liar, lalu beliau mengembalikannya kepadaku. Ketika melihat apa yang ada di wajahku, beliau bersabda: «Sesungguhnya kami tidak mengembalikannya kepadamu kecuali karena kami sedang ihram.» %MA
 = رَسُوْلَ لِأَنَّا حُرُمٌ
+! أَهْدَيْتُ رَسُوْلَ اللهِ
 623.0 Dari An-Nawwas bin Sam'an %h, ia berkata: Aku bertanya kepada %R tentang kebaikan dan dosa. Beliau bersabda: «Kebaikan ialah akhlak yang baik, dan dosa ialah apa yang mengganjal di dalam dadamu dan engkau tidak suka manusia mengetahuinya.» %HM
 = رَسُوْلَ
 624.0 Dari 'Abdullah bin 'Amr bin Al-'Ash %m, ia berkata: %R bukan orang yang berkata keji dan tidak pula sengaja berkata keji. Beliau bersabda: «Sesungguhnya termasuk orang terbaik di antara kalian ialah yang paling baik akhlaknya.» %MA

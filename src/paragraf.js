@@ -37,14 +37,31 @@ export function jajar(ar, tr) {
   }
   return out;
 }
+// v8.71 kalimat yang sangat panjang (percakapan / deretan ayat tanpa titik): dibagi di tanda yang sama-sama ada di Arab & terjemah —
+// penutup kutipan » atau rujukan ayat [النور: 27] ↔ (An-Nur: 27) — hanya bila jumlah tandanya sama dan panjang tiap bagian wajar.
+const TANDA = [[/»\S*(?=\s)/g, /»\S*(?=\s)/g], [/\]\S*(?=\s)/g, /\([^()]{2,40}: ?\d[\d,\s–-]*\)\S*(?=\s)/g]];
+const potong = (s, re) => { const o = []; let i = 0; for (const m of s.matchAll(re)) { const e = m.index + m[0].length; o.push(s.slice(i, e).trim()); i = e; } o.push(s.slice(i).trim()); return o.filter(Boolean); };
+function halus([ar, tr], maks) {
+  if (kata(ar) <= maks * 2) return [[ar, tr]];
+  const R = tr.length / ar.length, wajar = (a, t) => Math.abs(Math.log((t.length + 4) / ((a.length + 4) * R))) < 0.4;
+  let baik = [[ar, tr]];
+  for (const [ra, rt] of TANDA) {
+    const A = potong(ar, ra), T = potong(tr, rt); if (A.length !== T.length || A.length < 2) continue;
+    const out = []; let a = "", t = "";
+    A.forEach((x, i) => { a = a ? a + " " + x : x; t = t ? t + " " + T[i] : T[i]; if (kata(a) >= maks * 0.7 && wajar(a, t)) { out.push([a, t]); a = t = ""; } });
+    if (a) { if (out.length && (kata(a) < 8 || !wajar(a, t))) { const z = out.pop(); out.push([z[0] + " " + a, z[1] + " " + t]); } else out.push([a, t]); }
+    if (out.length > baik.length) baik = out;
+  }
+  return baik;
+}
 // paragraf: gabungkan pasangan kecil berurutan selama Arabnya ≤ maks kata
 export function paragraf(ar, tr, maks = 30) {
   if (!ar || !tr) return [{ ar, tr }];
-  const kunci = ar.length + "|" + ar.slice(0, 40) + "|" + tr.length; if (_c.has(kunci)) return _c.get(kunci);
+  const ada = _c.get(ar); if (ada && ada.tr === tr) return ada.out; // kunci = teks utuh (dulu 40 huruf pertama + panjang: dua hadits mirip bisa tertukar)
   const out = [];
-  for (const [a, t] of jajar(ar, tr)) {
+  for (const [a, t] of jajar(ar, tr).flatMap(p => halus(p, maks))) {
     const akhir = out[out.length - 1];
     if (akhir && kata(akhir.ar) + kata(a) <= maks) { akhir.ar += " " + a; akhir.tr += " " + t; } else out.push({ ar: a, tr: t });
   }
-  _c.set(kunci, out); return out;
+  _c.set(ar, { tr, out }); return out;
 }

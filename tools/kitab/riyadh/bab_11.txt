@@ -9,8 +9,10 @@
 b59.0 %F{1|..karunia Allah}.
 538.0 Dari Abu 'Abdillah Az-Zubair bin Al-'Awwam %h, ia berkata: %R bersabda: «Sungguh, salah seorang dari kalian mengambil tali-talinya, kemudian pergi ke gunung, lalu membawa seikat kayu bakar di punggungnya dan menjualnya, sehingga dengannya Allah menjaga kehormatannya, lebih baik baginya daripada meminta kepada manusia, baik mereka memberinya atau menolaknya.» %HB
 = يَأْتِيَ الْجَبَلَ
+! بِحُزْمَةٍ
 539.0 %AH, ia berkata: %R bersabda: «Sungguh, salah seorang dari kalian mencari seikat kayu bakar dan memikulnya di punggung lebih baik baginya daripada meminta kepada seseorang, yang mungkin memberinya atau menolaknya.» %MA
 540.0 Darinya juga, dari %N, beliau bersabda: «Dahulu Dawud 'alaihis salam tidak makan kecuali dari hasil usaha tangannya.» %HB
+! كَانَ دَاوُدُ
 541.0 Darinya juga, bahwa %R bersabda: «Dahulu Zakariyya 'alaihis salam seorang tukang kayu.» %HM
 542.0 Dari Al-Miqdam bin Ma'dikarib %h, dari %N, beliau bersabda: «Tidaklah seorang pun memakan makanan yang lebih baik daripada makan dari hasil usaha tangannya. Dan sesungguhnya Nabi Allah Dawud ﷺ makan dari hasil usaha tangannya.» %HB
 = مَعْدِ يَكْرِبَ

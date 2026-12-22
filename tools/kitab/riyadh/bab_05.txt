@@ -7,6 +7,7 @@ b36.0 %F{1|Kewajiban ayah..patut}. %F{2|Hendaklah orang..dianugerahkan Allah kep
 291.0 Dari Ummu Salamah %a, ia berkata: Aku bertanya: "Wahai Rasulullah, apakah aku mendapat pahala bila aku menafkahi anak-anak Abu Salamah? Aku tidak akan membiarkan mereka begini dan begini (terlantar); mereka hanyalah anak-anakku." Beliau menjawab: «Ya, bagimu pahala atas apa yang engkau nafkahkan kepada mereka.» %MA
 292.0 Dari Sa'd bin Abi Waqqash %h, dalam haditsnya yang panjang yang telah kami sebutkan di awal kitab pada bab niat, bahwa %R bersabda kepadanya: «Sesungguhnya tidaklah engkau memberi suatu nafkah dengan mengharap wajah Allah kecuali engkau diberi pahala karenanya, bahkan apa yang engkau letakkan di mulut istrimu.» %MA
 293.0 Dari Abu Mas'ud Al-Badri %h, dari %N, beliau bersabda: «Bila seseorang memberi nafkah kepada keluarganya dengan mengharap pahalanya, itu menjadi sedekah baginya.» %MA
+! نَفَقَةً
 294.0 Dari 'Abdullah bin 'Amr bin Al-'Ash %m, ia berkata: %R bersabda: «Cukuplah dosa bagi seseorang bila ia menyia-nyiakan orang yang menjadi tanggungannya.» Hadits shahih, diriwayatkan oleh Abu Dawud dan lainnya.
 294.1 Muslim meriwayatkannya dalam kitab Shahih-nya dengan makna yang sama. Beliau bersabda: «Cukuplah dosa bagi seseorang bila ia menahan makanan dari orang yang menjadi tanggungannya.»
 295.0 %AH, bahwa %N bersabda: «Tidak ada satu hari pun ketika hamba-hamba memasuki waktu pagi kecuali dua malaikat turun. Salah satunya berdoa: Ya Allah, berilah ganti kepada orang yang berinfak. Yang lain berdoa: Ya Allah, berilah kebinasaan (hartanya) kepada orang yang menahan.» %MA
@@ -27,13 +28,16 @@ b38.0 %F{1|Perintahkanlah..mengerjakannya}. %F{2|Wahai orang-orang..api neraka}.
 + وَقَوْلُهُ كَخْ كَخْ يُقَالُ بِإِسْكَانِ الْخَاءِ وَيُقَالُ بِكَسْرِهَا مَعَ التَّنْوِيْنِ وَهِيَ كَلِمَةُ زَجْرٍ لِلصَّبِيِّ عَنِ الْمُسْتَقْذَرَاتِ وَكَانَ الْحَسَنُ رَضِيَ اللهُ عَنْهُ صَبِيًّا
 299.0 Dari Abu Hafsh 'Umar bin Abi Salamah 'Abdullah bin 'Abdil Asad, anak tiri %R, ia berkata: Aku adalah seorang anak kecil dalam asuhan %R, dan tanganku berkeliling di dalam piring. %R bersabda kepadaku: «Wahai anak, sebutlah nama Allah Ta'ala, makanlah dengan tangan kananmu, dan makanlah yang dekat denganmu.» Sejak itu, begitulah cara makanku. %MA
 = بْنِ عَبْدِ
+! رَبِيْبِ رَسُوْلِ
 299.1 Tathisyu: berkeliling di sisi-sisi piring.
 + وَتَطِيْشُ تَدُوْرُ فِيْ نَوَاحِي الصَّحْفَةِ
 300.0 %IU, ia berkata: Aku mendengar %R bersabda: «Kalian semua adalah pemimpin, dan kalian semua akan dimintai pertanggungjawaban atas yang dipimpinnya. Imam (penguasa) adalah pemimpin dan akan dimintai pertanggungjawaban atas yang dipimpinnya. Laki-laki adalah pemimpin di keluarganya dan akan dimintai pertanggungjawaban atas yang dipimpinnya. Wanita adalah pemimpin di rumah suaminya dan akan dimintai pertanggungjawaban atas yang dipimpinnya. Pelayan adalah pemimpin (penjaga) harta tuannya dan akan dimintai pertanggungjawaban atas yang dijaganya. Maka kalian semua adalah pemimpin dan akan dimintai pertanggungjawaban atas yang dipimpinnya.» %MA
 = وَمَسْؤُوْلٌ وَمَسْؤُوْلٌ وَمَسْؤُوْلَةٌ وَمَسْؤُوْلٌ وَمَسْؤُوْلٌ
 301.0 Dari 'Amr bin Syu'aib, dari ayahnya, dari kakeknya %h, ia berkata: %R bersabda: «Perintahkanlah anak-anak kalian shalat ketika mereka berumur tujuh tahun, pukullah mereka karena (meninggalkan)nya ketika mereka berumur sepuluh tahun, dan pisahkanlah tempat tidur mereka.» Hadits hasan, %HD %SH.
+! أَبْنَاءُ عَشْرٍ
 302.0 Dari Abu Tsurayyah Sabrah bin Ma'bad Al-Juhani %h, ia berkata: %R bersabda: «Ajarilah anak shalat ketika berumur tujuh tahun, dan pukullah ia karena (meninggalkan)nya ketika berumur sepuluh tahun.» Hadits hasan, %DT, dan ia berkata: "Hadits hasan."
 = ثُرَيَّةَ
+! ابْنَ عَشْرِ سِنِيْنَ
 302.1 Lafaz Abu Dawud: «Perintahkanlah anak shalat bila ia telah berumur tujuh tahun.»
 @39 Hak tetangga dan wasiat berbuat baik kepadanya
 + بَابُ حَقِّ الْجَارِ وَالْوَصِيَّةِ بِهِ
@@ -90,6 +94,7 @@ b40.0 %F{1|Sembahlah Allah..kamu miliki}. %F{2|Bertakwalah..kekeluargaan}. %F{3|
 323.0 Dari 'Aisyah, ia berkata: %R bersabda: «Rahim (kekerabatan) bergantung di 'Arsy sambil berkata: Siapa yang menyambungku, Allah menyambungnya; dan siapa yang memutusku, Allah memutusnya.» %MA
 324.0 Dari Ummul Mukminin Maimunah binti Al-Harits %a, bahwa ia memerdekakan seorang budak perempuan tanpa meminta izin kepada %N. Ketika tiba hari gilirannya, ia berkata: "Tahukah engkau, wahai Rasulullah, bahwa aku telah memerdekakan budakku?" Beliau bertanya: «Benarkah engkau melakukannya?» Ia menjawab: "Ya." Beliau bersabda: «Ketahuilah, seandainya engkau memberikannya kepada paman-pamanmu (dari pihak ibu), itu lebih besar pahalanya bagimu.» %MA
 = النَّبِيَّ أَنِّيْ أَوَ
+! لِأَجْرِكِ
 325.0 Dari Asma' binti Abi Bakar Ash-Shiddiq %m, ia berkata: Ibuku datang kepadaku, sedangkan ia seorang musyrik, pada masa %R. Aku meminta fatwa kepada %R. Aku bertanya: "Ibuku datang kepadaku sedangkan ia mengharap (pemberianku). Apakah aku menyambung hubungan dengan ibuku?" Beliau menjawab: «Ya, sambunglah hubungan dengan ibumu.» %MA
 = وَهِيَ رَسُوْلَ
 325.1 Raghibah: mengharap sesuatu yang ada padaku dan meminta sesuatu kepadaku. Ada yang berkata: ia ibu kandungnya; ada pula yang berkata: ibu susuannya. Yang benar ialah yang pertama.
