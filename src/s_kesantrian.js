@@ -32,12 +32,16 @@ export function Kesantrian({ pondok }) {
       { ic: "chart", w: "purple", t: "Rekap Kesantrian", d: "Ringkasan izin, pelanggaran, mutaba'ah, dan MOTD. Bulanan, tengah semester, semester.", go: () => nav.go("rekapKesantrian", { pondok: p }) },
       { ic: "door", w: "coral", t: "Izin & Pelanggaran", d: "Daftar izin / pulang santri (aktif & selesai), poin pelanggaran, dan BAP terbaru.", n: iz.length, nl: "sedang izin", tone: lambat.length ? "red" : iz.length ? "gold" : "", go: () => nav.go("gabung", { jenis: "izinPelanggaran", pondok: p }) },
       { ic: "moon", w: "indigo", t: "Asrama & Mutaba'ah", d: "Ibadah, adab, dan ceklis musyrif per asrama.", go: () => nav.go("rekapAsrama") },
+      { ic: "sehat", w: "emerald", t: "Kesehatan Santri", d: "Santri yang sedang sakit, penanganan, obat, dan izin berobat.", n: all("kesehatan").filter(r => !r.sembuh && inPondok(p, r.santri)).length, nl: "sedang sakit", go: () => nav.go("kesehatan", { p }) },
+      { ic: "award", w: "gold", t: "Prestasi & Lomba", d: "Capaian santri di dalam dan luar pondok, bisa ditulis di rapor.", go: () => nav.go("prestasi", { p }) },
       { ic: "user", w: "blue", t: "Histori Santri", d: "Cari satu santri: poin, riwayat izin, BAP, dan catatannya.", go: () => nav.go("histori", { pondok: p }) },
       me().roles.includes("mudir") ? { ic: "clipboard", w: "emerald", t: "Ceklis Musyrif", d: "Tugas harian wali asrama: yang sudah dan belum dikerjakan.", go: () => nav.go("rekapKhidmah", { pondok: p || "all" }) } : null]} />`
     : html`<${Card} title="Menu Kesantrian"><div class="tiles">
       ${!ro ? html`<${Tile} icon="file" label="Surat Izin" color="coral" onClick=${() => nav.go("suratIzin")} />
       <${Tile} icon="door" label="Catat Kembali" color="emerald" badge=${iz.length || null} onClick=${() => nav.go("catatKembali")} />
       <${Tile} icon="clipboard" label="Form BAP" color="orange" onClick=${() => nav.go("formBap")} />` : null}
+      <${Tile} icon="sehat" label="Kesehatan Santri" color="emerald" badge=${all("kesehatan").filter(r => !r.sembuh && inPondok(p, r.santri)).length || null} onClick=${() => nav.go("kesehatan", { p })} />
+      <${Tile} icon="award" label="Prestasi & Lomba" color="gold" onClick=${() => nav.go("prestasi", { p })} />
       <${Tile} icon="edit" label="Riwayat & Koreksi" color="slate" onClick=${() => nav.go("riwayatModul", { modul: "kesantrian" })} />
       <${Tile} icon="user" label="Histori Santri" color="blue" onClick=${() => nav.go("histori", { pondok: p })} />
       <${Tile} icon="chart" label="Rekap Kesantrian" color="purple" onClick=${() => nav.go("rekapKesantrian", { pondok: p })} />
