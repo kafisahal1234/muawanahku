@@ -6868,7 +6868,7 @@ html[data-tema=gelap] .app.tamu:not(.sub) .tm{--tm-garis:#2A3743;--tm-redup:#A9B
 /* area jam & baterai HP: selama foto terlihat tidak ditutup; setelah digulir ditutup bilah kecil */
 html.tm-foto body:before,html.tm-gulir body:before{display:none}
 /* seperti NU Online: kepala hijau toska poster + kotak putih berlis emas. iOS 26 memburamkan ±16px di bawah area jam → kotak diturunkan 14px */
-.app.tamu{--bilah:calc(47px + env(safe-area-inset-top,0px) + min(3px,env(safe-area-inset-top,0px)))}
+.app.tamu{--bilah:calc(47px + env(safe-area-inset-top,0px) + min(7px,env(safe-area-inset-top,0px)))}
 .tmb{position:fixed;z-index:46;inset:0 0 auto;display:flex;align-items:flex-end;width:100%;height:var(--bilah);padding:0 16px 5px;border:0;background:#0B6A5D;font:inherit;text-align:left;cursor:pointer;visibility:hidden;transform:translateY(-100%);transition:transform .22s ease,visibility 0s .22s}
 html.tm-gulir .tmb{visibility:visible;transform:none;transition:transform .22s ease}
 .tmb-k{display:flex;align-items:center;gap:8px;width:100%;height:37px;padding:0 11px 0 9px;border:1px solid #F2B636;border-radius:11px;background:#fff;color:#17222D}
@@ -6886,13 +6886,12 @@ html[data-tema=gelap] .tmh-tema{background:rgba(17,24,31,.9);color:#ECF1F5}
 .tmh-isi{position:relative;margin-top:-20px;padding:0 16px;border-radius:22px 22px 0 0;background:var(--bg)}
 .tmh h1{margin:0;font-size:20px;line-height:1.3}
 .tmh-ket{margin:1px 0 0;font-size:14px;line-height:1.4;color:var(--tm-redup)}
-.tmh-sholat{margin-top:14px;padding:13px 16px 12px;border-radius:18px;background:var(--tm-kartu)}
-.tmh-nx,.tmh-tgl{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 12px;font-size:13px;line-height:1.45;color:var(--tm-redup)}
-.tmh-lagi{font-size:16px;font-weight:700;letter-spacing:-.01em;color:var(--ink)}
-.tmh-lima{display:flex;justify-content:space-between;margin:9px 0 10px;padding:10px 0;border-block:1px solid var(--tm-garis)}
-.tmh-lima>span{text-align:center}.tmh-lima small{display:block;font-size:12.5px;line-height:1.4;color:var(--tm-redup)}
-.tmh-lima b{font-size:15px;line-height:1.35;font-weight:600;font-variant-numeric:tabular-nums}
-.tmh-lima .nx small,.tmh-lima .nx b{color:var(--bata-teks);font-weight:700}
+/* kartu sholat = kartu akun pondok (KartuSholat diam), ukurannya sama dengan Beranda ustadz */
+.app.tamu .hc.hc-setengah.tmh-ks{margin:14px 0 0!important}
+.tmh-ks .ks{width:100%;padding:11px 15px 10px!important;cursor:default}.tmh-ks .ks-tgl{font-size:14px!important}
+.tmh-ks .ks3-kiri b{font-size:32px!important;line-height:1.1}.tmh-ks .ks3-kiri small,.tmh-ks .ks3-kiri em{font-size:12.5px!important}
+.tmh-ks .ks3-cd b{font-size:18px!important}.tmh-ks .ks3-cd small{font-size:11.5px!important}.tmh-ks .ks-bawah{font-size:12.5px!important}
+
 /* menu: ikon berwarna langsung di atas panel putih, tanpa kotak satu per satu */
 .app.tamu .tm-isi{padding:16px 16px 0}
 .app.tamu .tm-menu{gap:20px;margin-bottom:24px}
@@ -6904,38 +6903,36 @@ html[data-tema=gelap] .tmh-tema{background:rgba(17,24,31,.9);color:#ECF1F5}
 html .app.tamu .tm .hi-tab button.on{color:var(--bata-teks);border-bottom-color:var(--bata-teks)}
 html .app.tamu:not(.sub) .tm .hi-aksi .hi-b{border:0;background:var(--bg);color:var(--ink)}
 .tm-rak{margin:0 -16px;padding-inline:16px;scroll-padding:0 16px}
-/* tab bawah tamu: tab aktif batu tulis, Masuk = satu-satunya tombol berwarna */
+/* tab bawah tamu: tanpa warna khusus (v8.83, pengguna: Masuk jangan merah) */
 html .app.tamu .bnav.bnav-wa.tm-nav button.on{background:rgba(34,48,61,.1)!important;color:#17222D!important}
-html .app.tamu .bnav.bnav-wa.tm-nav .tm-masuk{background:var(--bata)!important;color:#fff!important}
-html .app.tamu .bnav.tm-nav .tm-masuk em,html .app.tamu .bnav.tm-nav .tm-masuk i{color:#fff!important}
 html[data-tema=gelap] .app.tamu .bnav.bnav-wa.tm-nav{background:rgba(26,36,46,.86)!important}
 html[data-tema=gelap] .app.tamu .bnav.bnav-wa.tm-nav button.on{background:rgba(255,255,255,.12)!important;color:#fff!important}
 html .app.tamu .bnav.tm-nav button.on i{background:none!important;box-shadow:none!important}
 /* poster geser: poster 16:9 utuh + 20px yang tertutup lembar isi */
-.pt{position:relative;min-width:0;container-type:inline-size;--sisa:20px}
+.pt{position:relative;min-width:0;container-type:inline-size;--sisa:20px;--atas:calc(env(safe-area-inset-top,0px) + min(18px,env(safe-area-inset-top,0px)))} /* iOS 26 memburamkan s.d. ±16px di bawah area jam */
 .pt-jalur{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
 .pt-jalur::-webkit-scrollbar{display:none}
 .pt-k{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always}
-.pt-s{position:relative;isolation:isolate;display:block;overflow:hidden;width:100%;height:calc(56.25vw + var(--sisa) + env(safe-area-inset-top,0px));height:calc(56.25cqw + var(--sisa) + env(safe-area-inset-top,0px));padding:0;border:0;background:#22303D;color:#fff;font:inherit;text-align:left;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.pt-s{position:relative;isolation:isolate;display:block;overflow:hidden;width:100%;height:calc(56.25vw + var(--sisa) + var(--atas));height:calc(56.25cqw + var(--sisa) + var(--atas));padding:0;border:0;background:#22303D;color:#fff;font:inherit;text-align:left;text-decoration:none;-webkit-tap-highlight-color:transparent}
 .pt-s.polos{background:#22303D}
 a.pt-s,button.pt-s{cursor:pointer}
 .pt .pt-s:focus-visible{outline-offset:-5px}
 .pt-gd{background-size:cover;background-position:50% 50%;object-fit:cover;object-position:50% 50%}
 .pt-m{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}
-.pt-m.pas{inset:env(safe-area-inset-top,0px) 0 auto;height:56.25vw;height:56.25cqw;object-fit:contain}
+.pt-m.pas{inset:var(--atas) 0 auto;height:56.25vw;height:56.25cqw;object-fit:contain}
 .pt-kabur{position:absolute;z-index:-1;inset:-30px;width:calc(100% + 60px);height:calc(100% + 60px);object-fit:cover;filter:blur(22px)}
 .pt-muat{position:absolute;inset:0}
 .pt-teks{position:absolute;inset:auto 0 0;display:flex;flex-direction:column;align-items:flex-start;gap:5px;padding:52px 16px calc(14px + var(--sisa));background:linear-gradient(180deg,transparent,rgba(16,24,32,.86) 70%)}
-.pt-teks.tengah{inset:env(safe-area-inset-top,0px) 0 var(--sisa);align-items:center;justify-content:center;padding:0 24px;background:none;text-align:center}
+.pt-teks.tengah{inset:var(--atas) 0 var(--sisa);align-items:center;justify-content:center;padding:0 24px;background:none;text-align:center}
 .pt-teks b{font-size:19px;line-height:1.25;font-weight:700;text-wrap:balance}.pt-teks small{font-size:13.5px;line-height:1.35;font-weight:500;color:rgba(255,255,255,.94)}
 .pt-teks em{font-family:"LPMQ","Amiri",serif;font-style:normal;font-size:22px;line-height:1.8}
 /* v8.81 poster PSB bergerak (psb_tamu.js): semua ukuran memakai cqw = lebar slide, jadi susunannya sama di HP, tablet, dan PC.
    Gerak masuk diputar setiap kali slide tampil (.pt-k tanpa aria-hidden); sesudahnya hanya ayunan pelan. Hanya transform & opacity. */
 @font-face{font-family:"Anton";font-weight:400;src:url("huruf/anton-400.woff2?v=1") format("woff2");font-display:swap}
 .pt-s.psb-s{background:linear-gradient(160deg,#fff 30%,#DDEBE8)}
-.psb{position:absolute;inset:env(safe-area-inset-top,0px) 0 var(--sisa);display:block;color:#0A5148;font-family:"Anton","Arial Narrow",sans-serif;text-transform:uppercase}
+.psb{position:absolute;inset:var(--atas) 0 var(--sisa);display:block;color:#0A5148;font-family:"Anton","Arial Narrow",sans-serif;text-transform:uppercase}
 .psb>*{position:absolute}
-.psb-atap{left:0;right:0;top:calc(-1px - env(safe-area-inset-top,0px));height:calc(5cqw + env(safe-area-inset-top,0px));background:linear-gradient(100deg,#0A5148,#0E8472 55%,#0A6A5C);clip-path:polygon(0 0,100% 0,100% calc(100% - 5cqw),0 100%)}
+.psb-atap{left:0;right:0;top:calc(-1px - var(--atas));height:calc(5cqw + var(--atas));background:linear-gradient(100deg,#0A5148,#0E8472 55%,#0A6A5C);clip-path:polygon(0 0,100% 0,100% calc(100% - 5cqw),0 100%)}
 .psb .psb-j{left:4.5cqw;top:11.2cqw;display:block;font-family:inherit;font-size:11.4cqw;line-height:1.1;font-weight:400;letter-spacing:-.005em;transform:rotate(-6deg) skewX(-6deg);transform-origin:0 100%}
 .psb-j span{display:block;color:transparent;background:linear-gradient(115deg,#0A6A5C 0 28%,#0E8472 28% 52%,#0B7364 52% 74%,#109080 74%);-webkit-background-clip:text;background-clip:text}
 .psb-j span+span{background-image:linear-gradient(115deg,#F59E0B 0 30%,#FBB21F 30% 58%,#F5A211 58% 80%,#FDBE3C 80%)}
@@ -7021,7 +7018,7 @@ a.pt-s,button.pt-s{cursor:pointer}
   .tmb{display:none}.tm-kj-tab{top:0}
   .tmh{padding:0;gap:0 34px}.tmh-tema{top:0;right:0;background:var(--tm-kartu)!important;color:var(--ink)}
   .app.tamu .tm-isi{padding:20px 0 0}.tm-rak{margin:0;padding-inline:0}
-  .tmh h1{font-size:27px}.tmh-ket{font-size:15px}.tmh-sholat{padding:18px 20px 16px}.tmh-lagi{font-size:18px}.tmh-lima b{font-size:16.5px}
+  .tmh h1{font-size:27px}.tmh-ket{font-size:15px}
   
   .pt-teks{padding:80px 28px 24px}.pt-teks b{font-size:27px}.pt-teks small{font-size:15.5px}
   .tm-ubin .tile:hover{background:var(--bg);border-radius:14px}
@@ -7041,3 +7038,5 @@ html[data-tema=gelap] .app.tamu:not(.sub) .tm .tq-l,html[data-tema=gelap] .app.t
 /* v8.81 menu tamu satu kotak: 4 kolom di HP, 6 di tablet, satu baris di PC */
 @media (min-width:600px){.tm-ubin{grid-template-columns:repeat(6,minmax(0,1fr))}}
 @media (min-width:1024px) and (hover:hover) and (pointer:fine){.tm-ubin{grid-template-columns:repeat(12,minmax(0,1fr));padding:14px 8px 12px}}
+/* iOS 26: area jam dicuci putih & jamnya jadi gelap → langit poster dibuat terang supaya tidak tampak kotor. iOS lama (jam putih) tetap hijau */
+@supports (animation-timeline:scroll()) and (-webkit-touch-callout:none){.psb-atap{display:none}.pt-s.psb-s{background:linear-gradient(180deg,#fff 40%,#DDEBE8)}}

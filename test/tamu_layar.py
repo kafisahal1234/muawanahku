@@ -47,7 +47,7 @@ async def alur(b):
     await pg.goto(URL); await pg.wait_for_selector(".bnav:not(.tm-nav)", timeout=15000)              # akun yang sudah masuk langsung masuk
     await pg.evaluate("localStorage.removeItem('mk_user')"); await pg.goto(URL + "?a=1"); await pg.wait_for_selector(".tmh", timeout=15000)  # v8.76 HP yang pernah masuk akun pun ke Beranda tamu dulu
     await pg.wait_for_timeout(3600); cek(await pg.locator(".l3-form").count() == 0, "layar masuk muncul sendiri")
-    await pg.locator(".tmh-lima").click(); await pg.wait_for_timeout(500); cek(await pg.locator(".tmh").count() == 1, "waktu sholat di Beranda tamu tidak boleh membuka layar lain")
+    await pg.locator(".tmh-ks").click(); await pg.wait_for_timeout(500); cek(await pg.locator(".tmh").count() == 1, "waktu sholat di Beranda tamu tidak boleh membuka layar lain")
     # poster bawaan: PSB → bagian pendaftaran di tab Pondok; poster Admin menggantikan PSB bawaan & tautannya terpakai
     await pg.locator(".pt-titik button").nth(1).click(); await pg.wait_for_timeout(2200); await pg.screenshot(path=str(O / "alur_poster_jadwal.png")); await pg.locator(".pt-titik button").nth(0).click(); await pg.wait_for_timeout(2200); await pg.screenshot(path=str(O / "alur_poster_psb.png")); await pg.locator("button.pt-s:has(.psb-santri)").click(); await pg.wait_for_selector("#tm-psb", timeout=5000); await pg.wait_for_timeout(700)
     await pg.screenshot(path=str(O / "alur_psb.png")); await pg.evaluate("__nav.setTab('home')")
