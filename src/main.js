@@ -95,7 +95,7 @@ const SCREENS = {
   pengelolaan: W.Pengelolaan, dataAwal: W.DataAwal, targetHafalan: W.TargetHafalan, kinerjaTahfidz: W.KinerjaTahfidz, rekapHalaqah: W.RekapHalaqah, peringkat: W.Peringkat, rekapTasmi: W.RekapTasmi, bawahKkm: W.BawahKkm,
   dataMaster: AD.DataMaster, santriAdmin: AD.SantriAdmin, akunAdmin: AD.AkunAdmin, asramaAdmin: AD.AsramaAdmin, kelasAdmin: AD.KelasAdmin, impor: AI.ImporSantri, imporAwal: AI.ImporAwal, asisten: AS.Asisten, imporJadwal: AI.ImporJadwal, pengumuman: AD.Pengumuman,
   ubahSandi: SY.UbahSandi, yangBaru: YangBaru, privasi: SY.Privasi, bantuan: SY.Bantuan, tentang: SY.Tentang, sholat: SH.JadwalSholat, kabar: KB.KabarBaca, kabarSemua: KB.KabarSemua, kabarProfil: KB.KabarProfil, kabarJelajah: KB.KabarJelajah, albumBaru: SE.AlbumBaru, izinAjuan: IA.IzinAjuan, alumni: AL.DataAlumni, berandaAtur: BA.BerandaAtur, kabarAktivitas: KB.KabarAktivitas, kabarPost: KB.KabarPost, semuaMenu: HM.SemuaMenu, waliIzin: HM.WaliIzin, quran: QR.Quran, quranHalaman: QR.QuranHalaman, quranAyat: QR.QuranAyat, quranSimpan: QR.QuranSimpan, quranCari: QR.QuranCari, tafsir: QR.TafsirCari, tafsirAyat: QR.TafsirAyat, quranAtur: QR.QuranAtur, quranUnduh: QR.QuranUnduh, quranTajwid: QR.QuranTajwid, dzikir: DZ.Dzikir, dzikirKoleksi: DZ.DzikirKoleksi, dzikirBaca: DZ.DzikirBaca, tasbih: DZ.Tasbih,
-  fiqih: FQ.FiqihApp, fiqihBab: FQ.FiqihBab, fiqihMasalah: FQ.FiqihMasalah, kitabDaftar: KB2.KitabDaftar, kitabFasal: KB2.KitabFasal, tanyaKitab: TK.TanyaKitab,
+  masuk: HM.Login, kabarTamu: PB.KabarTamuSatu, fiqih: FQ.FiqihApp, fiqihBab: FQ.FiqihBab, fiqihMasalah: FQ.FiqihMasalah, kitabDaftar: KB2.KitabDaftar, kitabFasal: KB2.KitabFasal, tanyaKitab: TK.TanyaKitab,
   tajwid: TJA.TajwidApp, tajwidBab: TJA.TajwidBab, tajwidMateri: TJA.TajwidMateri, tajwidUji: TJA.TajwidUji, tajwidMain: TJA.TajwidMain, bukuTopik: BP.BukuTopik, bukuLatihan: BP.BukuLatihan, bacaPdf: BP.BacaPdf,
   iqra: () => html`<${TJA.TajwidApp} tab="iqra" />`, maktabah: () => html`<${FQ.FiqihApp} tab="kitab" />`, maktabahKitab: MK.MaktabahKitab, maktabahBaca: MK.MaktabahBaca, maktabahPengarang: MK.MaktabahPengarang, koreksiKitab: MKC.KoreksiKitab, jadwalSaya: HM.JadwalSaya, story: KB.StoryLihat, storyBaru: KB.StoryBaru, storyPotong: KB.StoryPotongBaru,
   pantauan: PT.PantauanSantri, gabung: GB.Gabung, riwayatSaya: HM.RiwayatSaya, yyTahfidz: YY.YyTahfidz, yyKurikulum: YY.YyKurikulum, yyKesantrian: YY.YyKesantrian, yySdm: YY.YySdm, santri: SA.SantriDetail, raporList: SA.RaporList, raporView: SA.RaporView, kinerjaAll: SA.KinerjaAll,
@@ -236,14 +236,18 @@ function App() {
     cek(); selaraskanJam().then(cek); const t = setInterval(cek, 15000);
     const lihat = () => { if (document.visibilityState === "visible") { cek(); selaraskanJam().then(cek); } }; document.addEventListener("visibilitychange", lihat);
     return () => { clearInterval(t); document.removeEventListener("visibilitychange", lihat); }; }, []);
-  useEffect(() => { initStore(); try { const u = JSON.parse(localStorage.getItem("mk_user") || sessionStorage.getItem("mk_user") || "null"); if (u) nav.setUser(u, { splash: true, kembali: true }); } catch (e) { } NT.aplikasiSiap(); }, []);
+  useEffect(() => { let buka = null; initStore(); try { const u = JSON.parse(localStorage.getItem("mk_user") || sessionStorage.getItem("mk_user") || "null"); buka = u; if (u) nav.setUser(u, { splash: true, kembali: true }); } catch (e) { }
+    App.siap = true; // v8.72 tanpa akun: pengunjung baru → Beranda tamu; HP yang pernah masuk akun (atau alamat #masuk) → layar masuk
+    if (!buka) { const m = location.hash === "#masuk"; if (m) history.replaceState(null, "", location.pathname + location.search); if (m || PB.pernahAkun()) segarkanTampilan(); else nav.setUser(PB.TAMU, { splash: true, kembali: true }); }
+    NT.pasangTautanTamu(PB.bukaTautanTamu); NT.aplikasiSiap(); }, []);
   const u = nav.user;
   // Database terkunci per sesi: pengguna lama tanpa sesi / sesi yang tidak lagi sah diminta masuk ulang
   // v6.16 tamu (tanpa akun): hanya fitur umum, tidak membaca database pondok
   if (u && u.kind === "tamu") {
     const top = nav.top, bolehTop = top && PB.LAYAR_TAMU.has(top.screen), Screen = bolehTop ? SCREENS[top.screen] : PB.TAMU_TABS[PB.TAMU_TABS[nav.tab] ? nav.tab : "home"];
     const key = bolehTop ? top.screen + JSON.stringify(top.params) + nav.depth : "tab-" + nav.tab;
-    return html`<div class=${"app tamu" + (bolehTop ? " sub" : "")}>${nav.splash ? html`<${Splash} />` : null}<div class=${"scr dir-" + nav.dir} key=${key}><${Boundary}>${Screen ? html`<${Screen} ...${bolehTop ? top.params : {}} />` : null}</${Boundary}></div>
+    if (bolehTop && top.screen === "masuk") return html`<div class="app nonav tamu"><${HM.Login} /><${ToastHost} /></div>`;
+    return html`<div class=${"app tamu" + (bolehTop ? " sub" : "")}>${layarLebar() ? html`<${PB.SisiTamu} />` : null}${nav.splash ? html`<${Splash} />` : null}<div class=${"scr dir-" + nav.dir} key=${key}><${Boundary}>${Screen ? html`<${Screen} ...${bolehTop ? top.params : {}} />` : null}</${Boundary}></div>
       ${!online ? html`<${TandaLuring} n=${0} />` : null}<${PilPembaruan} />${bolehTop ? null : html`<${PB.TamuNav} />`}<${VD.PemutarGlobal} tab=${!bolehTop} /><${SH.PengingatSholat} /><${ToastHost} /></div>`;
   }
   const sesiBeda = u && S.sesi && ((u.kind === "staff") !== (S.sesi.jenis === "staff") || (S.sesi.sid && u.kind === "staff" && S.sesi.sid !== u.id));
@@ -252,6 +256,7 @@ function App() {
     toast(habis ? "Sesi berakhir (kata sandi diubah atau akun dinonaktifkan). Silakan masuk lagi." : "Demi keamanan data pondok, silakan masuk sekali lagi.");
     return null;
   }
+  if (!u && !App.siap) return html`<div class="app nonav"><div class="mq-muat"></div></div>`;
   if (!u) return html`<div class="app nonav"><${HM.Login} /><${ToastHost} /></div>`;
   // wali (database): biodata ananda baru terbaca sesaat setelah masuk — tunggu dulu, jangan langsung dianggap akun hilang
   const tungguAnanda = u.kind === "wali" && S.cloud && !L.santriById(u.id) && S.santriKuSiap !== u.id;

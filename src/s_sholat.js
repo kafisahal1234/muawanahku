@@ -38,7 +38,7 @@ export function statusSholat(lok = bacaLokasi()) {
 }
 const fmtSisa = s => { s = Math.max(0, Math.round(s)); return "−" + [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60].map(x => String(x).padStart(2, "0")).join(":"); };
 // hitung mundur per detik — hanya komponen kecil ini yang digambar ulang tiap detik
-function Mundur({ lok, polos }) {
+export function Mundur({ lok, polos }) {
   const [, setT] = useState(0);
   useEffect(() => { const t = setInterval(() => setT(Date.now()), 1000); return () => clearInterval(t); }, []);
   const t = fmtSisa(statusSholat(lok).sisa);

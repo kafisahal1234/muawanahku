@@ -63,7 +63,9 @@ function Intip({ r }) {
       ${spot ? html`<b class="fq-intip-spot" style=${spot}></b>` : null}<i>${hal}</i></span>
     <span class="fq-intip-t"><b>${m.pendek || labelKitab(r[0])}</b><small>${r[3] || `Hal. ${r[1]}${r[2] && r[2] > r[1] ? "–" + r[2] : ""}`}</small></span></button>`;
 }
-const RakIntip = ({ l }) => l && l.length ? html`<div class="fq-intip-rak">${l.map(r => html`<${Intip} r=${r} />`)}</div>` : null;
+const tamuKah = () => !nav.user || nav.user.kind === "tamu"; // tamu: foto cetakan asli (PDF) tidak dibuka, rujukannya tetap ditulis
+const teksRujuk = r => `${(KITAB_FQ[r[0]] || {}).pendek || labelKitab(r[0])}, ${r[3] || "hal. " + r[1]}`;
+const RakIntip = ({ l }) => l && l.length ? tamuKah() ? html`<ul class="fq-ruj-teks">${l.map(r => html`<li>${teksRujuk(r)}</li>`)}</ul>` : html`<div class="fq-intip-rak">${l.map(r => html`<${Intip} r=${r} />`)}</div>` : null;
 
 // potongan halaman kitab: hanya baris yang dibahas, diperbesar (bisa digeser ke samping bila lebih lebar dari layar)
 function Potongan({ tag }) {
@@ -135,21 +137,18 @@ function VonisGrid({ m }) {
 const TABS = [["cari", "Beranda", "home"], ["belajar", "Topik", "bookopen"], ["tanya", "Tanya", "chat"], ["kitab", "Kitab", "book"], ["saya", "Tersimpan", "bookmark2"]];
 export function FiqihApp({ tab: tabAwal } = {}) {
   useApp(); useTemaKitab();
-  const tamu = !nav.user || nav.user.kind === "tamu";
   const [tab, setTab0] = useState(() => { const v = tabAwal || LS.baca("mq:fq-tab", "cari"); return v !== "tanya" && TABS.some(t => t[0] === v) ? v : "cari"; });
   const setTab = t => { if (t === "tanya") return tanyakan(); setTab0(t); LS.tulis("mq:fq-tab", t); try { window.scrollTo(0, 0); } catch (e) { } };
   const j = TABS.find(t => t[0] === tab), siap = useKitab(), lebar = layarLebar();
-  useEffect(() => { if (tamu) return; const t = setTimeout(() => { siapkanHurufKitab("naskh"); muatDzikir().catch(() => { }); }, 1200); return () => clearTimeout(t); }, []); // v8.70 disiapkan lebih dulu supaya halaman jawaban & kitab tidak bergeser saat dibuka
+  useEffect(() => { const t = setTimeout(() => { siapkanHurufKitab("naskh"); muatDzikir().catch(() => { }); }, 1200); return () => clearTimeout(t); }, []); // v8.70 disiapkan lebih dulu supaya halaman jawaban & kitab tidak bergeser saat dibuka
   // PC: tab di atas isi, tidak melayang menutupi halaman
   const tabs = html`<nav class=${"tja-nav n5 fq-nav" + (lebar ? " atas" : "")} role="tablist">${TABS.map(([id, t, ic]) => html`<button type="button" role="tab" aria-selected=${tab === id} class=${(tab === id ? "on" : "") + (id === "tanya" ? " tanya" : "")} onClick=${() => setTab(id)}>
       <${Icon} n=${ic} s=${lebar ? 18 : 22} w=${2.1} /><span>${t}</span></button>`)}</nav>`;
-  if (tamu) return html`<div class="tja fq"><${Kepala} judul="Fiqih & Kitab" kanan=${html`<${TombolTema} />`} />
-    <div class="wrap"><div class="bp-kosong"><${Icon} n="lock" s=${22} /><span>Menu Fiqih khusus akun pondok karena memuat kitab asli. Masuk dengan akun ustadz atau wali.</span></div></div></div>`;
   return html`<div class="tja fq">
     <${Kepala} judul=${tab === "cari" ? "Fiqih & Kitab" : j[1]} sub=${tab === "cari" ? "Mazhab Syafi'i" : tab === "kitab" ? "Maktabah pondok" : tab === "belajar" ? `${MASALAH.length} pertanyaan dari ${BAB_FQ.length} topik` : null} kanan=${html`<${TombolTema} />`} />
     ${lebar ? tabs : null}
     <div class="tja-isi wrap" key=${tab}>
-      ${tab === "cari" ? html`<${TabBeranda} keTab=${setTab} siap=${siap} />` : tab === "belajar" ? html`<${TabBelajar} />` : tab === "kitab" ? html`<${MaktabahIsi} tanam /><${TabKitab} />` : html`<${TabSaya} keTab=${setTab} />`}
+      ${tab === "cari" ? html`<${TabBeranda} keTab=${setTab} siap=${siap} />` : tab === "belajar" ? html`<${TabBelajar} />` : tab === "kitab" ? html`<${MaktabahIsi} tanam />${tamuKah() ? null : html`<${TabKitab} />`}` : html`<${TabSaya} keTab=${setTab} />`}
     </div>
     ${lebar ? null : tabs}
   </div>`;
@@ -188,9 +187,9 @@ function TabBeranda({ keTab, siap }) {
 const CaraBaca = () => html`<div class="fq-cara"><b>Cara membaca jawaban</b>
   <p><span class="fq-cara-ic hijau"><${Icon} n="check" s=${13} w=${3} /></span>Jawaban mengikuti mazhab Syafi'i, mazhab yang diajarkan di pondok.</p>
   <p><span class="fq-cara-ic"><${TitikMz} /></span>Empat warna = Hanafi, Maliki, Syafi'i, Hanbali. Bila tampil, berarti ulama berbeda pendapat.</p>
-  <p><span class="fq-cara-ic kuning"></span>Bingkai kuning = bagian kitab yang dibahas. Ketuk untuk membuka halaman aslinya.</p></div>`;
+  ${tamuKah() ? null : html`<p><span class="fq-cara-ic kuning"></span>Bingkai kuning = bagian kitab yang dibahas. Ketuk untuk membuka halaman aslinya.</p>`}</div>`;
 function HasilCari({ h, q, bukaIstilah }) {
-  const kosong = !h.masalah.length && !h.istilah.length && !h.kitab.length && !h.video.length && !h.fasal.length && !h.kitabMk.length;
+  const kosong = !h.masalah.length && !h.istilah.length && (tamuKah() || !h.kitab.length) && !h.video.length && !h.fasal.length && !h.kitabMk.length;
   if (kosong) return html`<div class="fq-kosong"><${Icon} n="search" s=${26} /><p>Tidak ada judul yang cocok dengan "${q.trim()}".</p>
     <p class="small">Ketuk tombol kirim agar dicarikan jawabannya di semua kitab.</p></div>`;
   // urutan: bagian yang paling cocok dulu (masalah tanya-jawab didahulukan bila sama kuat); fasal kitab hanya yang paling cocok
@@ -203,7 +202,7 @@ function HasilCari({ h, q, bukaIstilah }) {
     ${h.kitabMk.length ? html`<p class="bt-label">Kitab di Maktabah</p><div class="bt-kartu">${h.kitabMk.map(m => html`<button type="button" class="fb-hk" onClick=${() => nav.go("maktabahKitab", { k: m.k })}>
       <${Sampul} m=${m} /><span class="fq-baris-t"><b>${m.judul}</b><small>${(PENGARANG[m.pg] || {}).nama || ""}</small></span><${Icon} n="right" s=${17} c="#9AB0A5" /></button>`)}</div>` : null}
     ${h.istilah.length ? html`<p class="bt-label">Istilah</p><div class="fq-ist-l">${h.istilah.map(([k, [j]]) => html`<button type="button" onClick=${() => bukaIstilah(k)}><${Icon} n="book" s=${14} />${j}</button>`)}</div>` : null}
-    ${h.kitab.length ? html`<p class="bt-label">Bab di kitab asli</p><div class="bt-kartu">${h.kitab.map(r => html`<button type="button" class="fq-baris" onClick=${() => bukaKitab(r)}>
+    ${h.kitab.length && !tamuKah() ? html`<p class="bt-label">Bab di kitab asli</p><div class="bt-kartu">${h.kitab.map(r => html`<button type="button" class="fq-baris" onClick=${() => bukaKitab(r)}>
       <span class="fq-baris-ic" style=${`--w:${(KITAB_FQ[r[0]] || {}).warna || "#8A5A2E"}`}><${Icon} n="book" s=${16} /></span>
       <span class="fq-baris-t"><b>${r[3]}</b><small>${labelKitab(r[0])} · halaman ${r[1]}</small></span><${Icon} n="external" s=${15} c="#9AB0A5" /></button>`)}</div>` : null}
     ${h.video.length ? html`<p class="bt-label">Video kajian</p><div class="vd-rak fq-video">${h.video.map(v => html`<${KartuV} v=${v} />`)}</div>` : null}
@@ -243,7 +242,7 @@ function TabSaya({ keTab }) {
     <section><h3>Pertanyaan saya</h3>
       ${t.length ? html`<div class="tq-l">${t.slice(0, 8).map(c => html`<button type="button" class="tq-b" onClick=${() => bukaRiwayatTanya(c.id)}><${Soal} /><span><b>${c.judul}</b></span><${Icon} n="right" s=${16} /></button>`)}</div>` : html`<p class="tq-kosong">Pertanyaan yang Anda tulis akan tersimpan di sini, hanya di HP ini. <button type="button" onClick=${() => tanyakan()}>Tulis pertanyaan</button></p>`}</section>
     ${r.length ? html`<section><h3>Terakhir dibaca</h3><div class="tq-l">${r.slice(0, 8).map(m => html`<${BarisMasalah} m=${m} />`)}</div></section>` : null}
-    <${PenandaDaftar} menu="fiqih" />
+    ${tamuKah() ? null : html`<${PenandaDaftar} menu="fiqih" />`}
   </div>`;
 }
 
@@ -281,9 +280,9 @@ export function FiqihBab({ id, sub: subAwal }) {
       ${subs.length > 1 ? html`<div class="tq-chip" role="tablist" aria-label="Kelompok pertanyaan">${["", ...subs].map(x => html`<button type="button" role="tab" key=${x} aria-selected=${(subs.includes(sub) ? sub : "") === x} ref=${x && x === subAwal ? el => el && !el._g && (el._g = 1, el.scrollIntoView({ block: "nearest", inline: "center" })) : undefined} onClick=${() => setSub(x)}>${x || `Semua (${ms.length})`}</button>`)}</div>` : null}
       ${!siap && ms.length < 3 ? html`<${Kerangka} n=${4} />` : tampil.map(sb => html`<section key=${sb}>${tampil.length > 1 ? html`<h3>${sb || "Lainnya"}</h3>` : null}<div class="tq-l">${ms.filter(m => (m.sub || "") === sb).map(m => html`<${BarisMasalah} key=${m.id} m=${m} cuplikan=${m.ringkas} />`)}</div></section>`)}
       <${FasalBab} id=${b.id} />
-      ${b.syafii && b.syafii.length ? html`<p class="bt-label">Halaman cetakan asli</p><${RakIntip} l=${b.syafii} />` : null}
-      ${b.banding && b.banding.length ? html`<p class="bt-label">Perbandingan mazhab</p><${RakIntip} l=${b.banding} />` : null}
-      ${b.pokok && b.pokok.length ? html`<p class="bt-label">Pokok bahasan di kitab</p><div class="bt-kartu fq-pokok">${b.pokok.map(([t, refs]) => html`<div class="fq-pokok-r"><b>${t}</b>
+      ${!tamuKah() && b.syafii && b.syafii.length ? html`<p class="bt-label">Halaman cetakan asli</p><${RakIntip} l=${b.syafii} />` : null}
+      ${!tamuKah() && b.banding && b.banding.length ? html`<p class="bt-label">Perbandingan mazhab</p><${RakIntip} l=${b.banding} />` : null}
+      ${!tamuKah() && b.pokok && b.pokok.length ? html`<p class="bt-label">Pokok bahasan di kitab</p><div class="bt-kartu fq-pokok">${b.pokok.map(([t, refs]) => html`<div class="fq-pokok-r"><b>${t}</b>
         <span>${refs.map(r => html`<button type="button" onClick=${() => bukaKitab(r)} style=${`--w:${(KITAB_FQ[r[0]] || {}).warna || "#2E8B6E"}`}>${(KITAB_FQ[r[0]] || {}).singkat || r[0]} · hal. ${r[1]}</button>`)}</span></div>`)}</div>` : null}
       <div class="fq-nav2">${sblm ? html`<button type="button" onClick=${() => nav.replace("fiqihBab", { id: sblm.id })}><${Icon} n="left" s=${16} /><span><small>Sebelumnya</small>${sblm.judul}</span></button>` : html`<span></span>`}
         ${ssdh ? html`<button type="button" class="kanan" onClick=${() => nav.replace("fiqihBab", { id: ssdh.id })}><span><small>Berikutnya</small>${ssdh.judul}</span><${Icon} n="right" s=${16} /></button>` : null}</div>
@@ -331,9 +330,9 @@ export function FiqihMasalah({ id }) {
         ${m.kutip.ref && m.kutip.ref[4] ? html`<${Potongan} tag=${m.kutip.ref[4]} />` : null}
         <p class="fq-ar" dir="rtl">${m.kutip.ar}</p>
         <p class="fq-arti"><b>Artinya:</b> ${m.kutip.arti}</p>
-        ${m.kutip.ref ? html`<button type="button" class="fq-teks-buka" onClick=${() => bukaKitab(m.kutip.ref)}><span><b>${labelKitab(m.kutip.ref[0])}</b><small>${m.kutip.ref[3] || "hal. " + m.kutip.ref[1]}</small></span>Buka halaman <${Icon} n="right" s=${15} /></button>` : null}
+        ${m.kutip.ref && tamuKah() ? html`<p class="fq-ruj-teks satu">${teksRujuk(m.kutip.ref)}</p>` : m.kutip.ref ? html`<button type="button" class="fq-teks-buka" onClick=${() => bukaKitab(m.kutip.ref)}><span><b>${labelKitab(m.kutip.ref[0])}</b><small>${m.kutip.ref[3] || "hal. " + m.kutip.ref[1]}</small></span>Buka halaman <${Icon} n="right" s=${15} /></button>` : null}
       </section>` : null}
-      ${(m.rujukSyafii || []).length ? html`<p class="bt-label">Rujukan mazhab Syafi'i <small>ketuk untuk membaca</small></p><${RakIntip} l=${m.rujukSyafii} />` : null}`;
+      ${(m.rujukSyafii || []).length ? html`<p class="bt-label">Rujukan mazhab Syafi'i ${tamuKah() ? null : html`<small>ketuk untuk membaca</small>`}</p><${RakIntip} l=${m.rujukSyafii} />` : null}`;
   // PC: jawaban di kiri, teks kitab yang menjadi dasarnya selalu terlihat di kanan
   const sisi = html`${dasarEl}${teksEl}`;
   const isi = html`<div class="wrap fq-ms tq-hal">
