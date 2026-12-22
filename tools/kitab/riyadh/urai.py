@@ -1,0 +1,41 @@
+# Urai Riyadhus Shalihin (OpenITI Shamela0002348-ara5) → bab: pengantar (ayat) + hadits (paragraf).
+# python3 tools/kitab/riyadh/urai.py <berkas> <bab awal> <bab akhir>   → src.json (folder ini)
+import sys, re, json, os
+src, b0, b1 = sys.argv[1], int(sys.argv[2]), int(sys.argv[3])
+L = open(src, encoding="utf-8").read().split("\n")
+bab, cur, unit, par = [], None, None, None
+def tutup():
+    global par
+    if par is not None and unit is not None:
+        t = par
+        t = re.sub(r"PageV\d+P\d+", " ", t); t = re.sub(r"\bms\d+\b", " ", t)
+        t = re.sub(r"\(\d+\)", " ", t)              # nomor catatan kaki penyunting
+        t = re.sub(r"\s+", " ", t).strip()
+        if t: unit["p"].append(t)
+    par = None
+for l in L:
+    m = re.match(r"### \$ (\d+) - (.*)", l)
+    if m:
+        tutup()
+        n = int(m.group(1))
+        if n > b1: break
+        if n >= b0:
+            cur = {"no": n, "h": re.sub(r"\(\d+\)|\bms\d+\b", "", m.group(2)).strip(), "intro": {"p": []}, "hadits": []}; bab.append(cur); unit = cur["intro"]
+        else: cur = unit = None
+        continue
+    if cur is None: continue
+    m = re.match(r"### \| (\d+) - ", l)
+    if m:
+        tutup(); unit = {"no": int(m.group(1)), "p": []}; cur["hadits"].append(unit); continue
+    if re.match(r"### \| \[ص: \d+\]", l): continue       # halaman cetakan: kalimat bersambung
+    if l.startswith("### "): tutup(); continue
+    if l.startswith("# "):
+        if par is not None and l.startswith("# PageV"): continue
+        if par is not None and not re.search(r"[.!؟:»)\]]\s*(\(\d+\))?\s*(PageV\d+P\d+)?\s*$", par): par += " " + l[2:]; continue
+        tutup(); par = l[2:]; continue
+    if l.startswith("~~"): par = (par or "") + " " + l[2:]
+tutup()
+json.dump(bab, open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "src.json"), "w"), ensure_ascii=False, indent=0)
+for b in bab:
+    print(b["no"], b["h"][:40], "intro", len(b["intro"]["p"]), "hadits", len(b["hadits"]), b["hadits"][0]["no"] if b["hadits"] else "-", b["hadits"][-1]["no"] if b["hadits"] else "-",
+          sum(len(re.findall(r"[\u0600-\u06FF]+", p)) for u in [b["intro"]] + b["hadits"] for p in u["p"]))
