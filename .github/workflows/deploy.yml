@@ -15,6 +15,9 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # v8.74: situs hanya diperbarui bila uji otomatis lulus (lihat uji.yml)
+  uji:
+    uses: ./.github/workflows/uji.yml
   build:
     runs-on: ubuntu-latest
     steps:
@@ -42,7 +45,7 @@ jobs:
         with:
           path: dist
   deploy:
-    needs: build
+    needs: [build, uji]
     runs-on: ubuntu-latest
     environment:
       name: github-pages
