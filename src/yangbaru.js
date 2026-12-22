@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v8.67", tgl: "22 Des 2026", penting: true,
+    staf: ["Riyadhus Shalihin bertambah: muqaddimah Imam An-Nawawi dan bab 7 sampai 40 (hadits 74–335), dari yakin dan tawakal sampai berbakti kepada orang tua. Arab berharakat, terjemah per paragraf, dan ayatnya memakai terjemah Kemenag.", "Kitab yang tebal kini lebih ringan dibuka. Halaman bertambah sendiri saat digulir, dan daftar isinya bisa dicari menurut judul atau nomor bab."],
+    wali: ["Kitab hadits Riyadhus Shalihin di menu Fiqih & Kitab bertambah sampai bab berbakti kepada orang tua dan menyambung silaturahmi."] },
   { v: "v8.66", tgl: "22 Des 2026", penting: true,
     staf: ["At-Tibyan karya Imam An-Nawawi sudah lengkap sampai penutup kitab (126 halaman): adab membaca, sujud tilawah, khatam dan doanya, bacaan pada waktu tertentu, hukum menyentuh mushaf, serta arti nama dan istilah.", "Bagian sujud tilawah dan menyentuh mushaf juga muncul di topik Sholat dan Thaharah, dan Tanya Kitab ikut mencari di sana."],
     wali: ["Kitab At-Tibyan (adab membaca dan menghafal Al-Qur'an) di menu Fiqih & Kitab sudah lengkap dengan terjemahnya."] },
