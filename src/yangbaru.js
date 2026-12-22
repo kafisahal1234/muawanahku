@@ -9,13 +9,18 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
-  { v: "v9.8", tgl: "23 Des 2026", penting: true,
+  { v: "v9.9", tgl: "23 Des 2026", penting: true,
     staf: ["Di laptop, Beranda kini dua kolom: tugas hari ini di kiri, ayat dan doa hari ini di kanan.",
       "Urutan menu Beranda dirapikan: menu kerja lebih dulu, lalu menu ibadah dan belajar.",
       "Mode gelap lebih seragam, dan juz yang sedang dihafal kini terlihat terisi di peta 30 juz pada profil santri."],
     wali: ["Beranda punya kartu ananda: hafalan 30 juz, kehadiran halaqah, ibadah dan adab, hafalan baru, serta kedisiplinan bulan ini dalam satu tempat.",
       "Catatan setoran di tab Hafalan lebih ringkas: dikelompokkan per hari dan bisa disaring (hafalan baru, murojaah, tasmi').",
       "Di laptop, halaman Beranda, Hafalan, dan Ananda kini dua kolom."] },
+  { v: "v9.8", tgl: "23 Des 2026", penting: true,
+    staf: ["Salah simpan atau salah hapus? Ketuk Urungkan di pemberitahuan yang muncul, isian kembali seperti semula.",
+      "Mudir, Wadir, dan Admin punya halaman Hari Ini: yang perlu ditindak dan keadaan pondok saat ini dalam satu layar.",
+      "HP penuh? Akun, lalu Penyimpanan HP, untuk mengosongkan gambar dan suara yang tersimpan."],
+    wali: ["HP penuh? Buka Akun, lalu Penyimpanan HP, untuk mengosongkan gambar dan suara yang tersimpan."] },
   { v: "v9.7", tgl: "23 Des 2026", penting: true,
     staf: ["Nilai mapel, ujian tahfidz, dan catatan rapor kini dipisah per semester. Mulai 4 Januari isian nilai genap mulai kosong, dan nilai ganjil tetap tersimpan.",
       "Setelah semester genap dimulai, rapor semester ganjil masih bisa dibuka dan dicetak lewat pilihan Genap / Ganjil.",

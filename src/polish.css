@@ -7162,7 +7162,7 @@ html[data-tema=gelap] .ph-br+.ph-br{border-color:var(--line)}html[data-tema=gela
 .pa-br{contain-intrinsic-size:auto 88px}.ph-seb.pa-t{padding-left:0;margin-top:3px}.pa-hp{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
 .pa-hp span{min-width:0}.pa-hp b{display:block;font-size:15px}.pa-hp small{display:block;margin-top:2px;font-size:13px;line-height:1.45;color:var(--mut)}.pa-hp .btn{flex:none;min-height:44px;padding:0 16px}
 
-/* ===== v9.8 Akun wali & semua akun dirapikan ===== */
+/* ===== v9.9 Akun wali & semua akun dirapikan ===== */
 /* kerangka memuat: kelas .kr-baris/.kr-teks juga ada di pembungkus -> garisnya sempat menyusut habis */
 .kr{align-items:stretch!important}
 /* jarak antarkartu Beranda seragam */
@@ -7399,3 +7399,15 @@ html[data-tema=gelap] .wl-row em.hijau{background:#1F3A2B;color:#8FE0B4}html[dat
 /* Mode gelap: semua kartu satu warna, kepala Beranda menyatu dengan latar halaman */
 html[data-tema=gelap] .wrap>.card.card:nth-of-type(n),html[data-tema=gelap] .dua-kol .card,html[data-tema=gelap] .group.group,html[data-tema=gelap] .wl-card.wl-card{background:var(--card)}
 html[data-tema=gelap] .ht-pin{background:#272f2a}html[data-tema=gelap] .ht-pin:after{background:linear-gradient(#272f2a,rgba(39,47,42,0))}
+
+/* v9.8 Urungkan, Hari Ini, Penyimpanan HP */
+.toast .t-msg{flex:1;min-width:0}.toast .t-urung{flex:none;min-height:36px;margin:-6px -4px -6px 4px;padding:0 14px;border:0;border-radius:10px;background:rgba(255,255,255,.16);color:#FFDf8E;font:inherit;font-weight:700;cursor:pointer;pointer-events:auto}.toast .t-urung:active{background:rgba(255,255,255,.28)}
+.tg-hari{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:46px;margin-top:4px;padding:0 2px;border:0;border-top:1px solid var(--line);background:none;color:var(--g-teks);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.hi-l,.ph-l{list-style:none;margin:0;padding:0}.hi-l li+li,.ph-l li+li{border-top:1px solid var(--line)}
+.hi-l li>button,.hi-l li>div{display:flex;align-items:center;gap:14px;width:100%;min-height:60px;padding:10px 0;border:0;background:none;color:inherit;font:inherit;text-align:left}.hi-l li>button{cursor:pointer}.hi-l svg{flex:none;color:var(--mut)}
+.hi-n{flex:none;min-width:52px;font-size:22px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;color:var(--g-teks)}.hi-l .perlu .hi-n{color:#B3261E}
+.hi-t{flex:1;min-width:0}.hi-t b,.hi-t small{display:block}.hi-t b{font-size:15px}.hi-t small{margin-top:2px;color:var(--mut);font-size:13px;line-height:1.45}.hi-aman{margin:0;color:var(--mut)}
+.ph-atas{padding-bottom:12px;border-bottom:1px solid var(--line)}.ph-atas b{display:block;font-size:30px;line-height:1.15;font-variant-numeric:tabular-nums}.ph-atas span{color:var(--mut);font-size:13.5px}
+.ph-l li{display:flex;align-items:center;gap:12px;padding:12px 0}.ph-l li>svg{flex:none;color:var(--g-teks)}.ph-l span{flex:1;min-width:0}.ph-l b,.ph-l small{display:block}.ph-l small{margin-top:2px;color:var(--mut);font-size:12.5px;line-height:1.4}.ph-l em{flex:none;font-style:normal;font-weight:600;font-size:14px;font-variant-numeric:tabular-nums}.ph-ket{margin:12px 0 0;color:var(--mut);font-size:13px;line-height:1.5;font-weight:400}.ph-l button:disabled{opacity:.35}
+@media (min-width:1024px){.hin{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}.hin>.card:only-child{grid-column:1/-1}}
+html[data-tema=gelap] .hi-l .perlu .hi-n{color:#FF9C93}
