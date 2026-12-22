@@ -221,7 +221,7 @@ const KURANGI = (() => { try { return matchMedia("(prefers-reduced-motion: reduc
 export function Angka({ v }) { return html`${String(v ?? "")}`; }
 export function Stat({ label, value, sub, tone }) { return html`<div class=${"stat " + (tone || "")}><span>${label}</span><b>${typeof value === "string" || typeof value === "number" ? html`<${Angka} v=${value} />` : value}</b>${sub ? html`<small>${sub}</small>` : null}</div>`; }
 export function Avatar({ name, tone }) {
-  const t = (name || "?").replace(/^(Ust\.|Ustdzh\.)\s*/, "").replace(/^(M\.?|Muhammad|Muhamad)\s+/i, "").split(/\s+/).slice(0, 2).map(w => w[0]).join("").toUpperCase();
+  const t = (name || "?").replace(/^(Ust\.|Ustdzh\.)\s*/, "").replace(/^(M\.?|Muhammad|Muhamad)\s+/i, "").split(/\s+/).filter(w => /^\p{L}/u.test(w)).slice(0, 2).map(w => w[0]).join("").toUpperCase() || "?";
   return html`<span class=${"av " + (tone || "")}>${t}</span>`;
 }
 export function Row({ name, sub, right, onClick, tone, icon }) {
@@ -236,7 +236,7 @@ export function Btn({ children, onClick, kind = "primary", disabled, full = true
 export const AbsenPetunjuk = () => html`<p class="absen-pet"><${Icon} n="check" s=${16} /><span>Semua sudah <b>Hadir</b>. Ketuk nama santri yang tidak hadir (atau geser ke kiri), pilih S / I bila sakit atau izin.</span></p>`;
 export const labelSimpanAbsen = (st, awal = "Simpan absen") => { const v = Object.values(st), h = v.filter(x => x === "H").length, t = v.length - h; return `${awal} · ${h} hadir${t ? `, ${t} tidak` : ""}`; };
 // v6.9 absen ramah jempol: ketuk nama = Hadir ⇄ Alpa, geser kanan = Hadir, geser kiri = Alpa, tombol status 44px
-const inisial = n => String(n || "?").trim().split(/\s+/).slice(0, 2).map(x => x[0]).join("").toUpperCase();
+const inisial = n => String(n || "?").trim().split(/\s+/).filter(x => /^\p{L}/u.test(x)).slice(0, 2).map(x => x[0]).join("").toUpperCase() || "?";
 export function AbsenItem({ s, sub, value, onChange, opts = ["H", "S", "I", "A"] }) {
   const isi = useRef(null), g = useRef(null), [geser, setGeser] = useState(0);
   const tidak = opts.includes("A") ? "A" : opts[opts.length - 1], hadir = opts[0];

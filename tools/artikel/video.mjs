@@ -65,7 +65,7 @@ export const CHANNEL = [
   { id: "tjfiqih", nama: "Tanya Jawab Fiqih Syafi'i", ch: "UCSR2noeXmYob-SHD46h3h4A", bebas: 1, k: "fiqih" },
   { id: "khalid", nama: "Ustadz Khalid Basalamah", ch: "UCJHC3VbFsp7kJ2NxPGltwiw", bebas: 1, live: 1, ekor: /khalid basalamah/i },
 ];
-const UA = { "user-agent": "Mozilla/5.0 (compatible; MuawanahQu/1.0; +https://muawanahku.santripay.com)" };
+const UA = { "user-agent": "Mozilla/5.0 (compatible; MuawanahQu/1.0; +https://login.muawanahqu.com)" };
 const ENT = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", "#39": "'" };
 const urai = s => String(s || "").replace(/&(#?\w+);/g, (m, n) => ENT[n] ?? (n[0] === "#" ? String.fromCodePoint(+n.slice(1)) : m)).replace(/\s+/g, " ").trim();
 // siaran langsung / rekaman live (panjang berjam-jam), cuplikan acara, dan promosi tidak diambil

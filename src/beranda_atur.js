@@ -59,7 +59,7 @@ export function BerandaAtur() {
   const kosong = !db.length, daftar = kosong ? SLIDE_BAWAAN.slice(0, 1) : db;
   return html`<${SubHeader} title="Tampilan Beranda" sub=${kosong ? "Tampilan bawaan" : `${db.length} geseran`} />
     <div class="wrap">
-      <${Card}><p class="small" style="margin:0">Latar hijau di Beranda semua akun bisa digeser kiri-kanan. Geseran pertama biasanya foto pondok, berikutnya poster pengumuman atau hadits. Poster dibuat di luar aplikasi lalu diunggah di sini.</p></${Card}>
+      <${Card}><p class="small" style="margin:0">Saat ini kepala Beranda dibuat hijau polos, jadi geseran di bawah <b>disimpan tetapi belum ditampilkan</b>. Untuk pengumuman bergambar, pakai Kabar (Posting foto / album).</p></${Card}>
       ${adm ? html`<div class="btn-row mt8 mb8">${kosong ? html`<${Btn} icon="edit" onClick=${mulai}>Mulai atur sendiri</${Btn}>` : db.length >= MAKS_SLIDE ? html`<p class="small" style="margin:0 2px">Sudah ${MAKS_SLIDE} geseran (batas). Hapus atau ubah salah satu untuk menggantinya.</p>` : html`<${Btn} icon="plus" onClick=${() => setForm({ tipe: "poster", kecil: "", arab: "", judul: "", ket: "", link: "", tombol: "", foto: "", mode: "pas", mulai: "", akhir: "", aktif: true, urut: (db.length ? db[db.length - 1].urut : 0) + 1 })}>Tambah geseran (${db.length}/${MAKS_SLIDE})</${Btn}>`}</div>` : html`<p class="small">Hanya Admin yang bisa mengubah.</p>`}
       ${kosong ? html`<p class="small" style="margin:4px 2px 8px">Saat ini memakai tampilan bawaan (foto pondok dan hadits). Tekan Mulai atur sendiri untuk mengubahnya.</p>` : null}
       <div class="ba-list">${daftar.map((s, n) => { const st = statusSlide(s), foto = fotoSlide(s.foto); return html`<${Card} key=${s.id}>

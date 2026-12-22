@@ -111,7 +111,7 @@ export function bacaFeed(xml) {
 async function ambilTeks(url) {
   const ac = new AbortController(), h = setTimeout(() => ac.abort(), 20000);
   try {
-    const r = await fetch(url, { signal: ac.signal, redirect: "follow", headers: { "user-agent": "Mozilla/5.0 (compatible; MuawanahQu/1.0; +https://muawanahku.santripay.com)", accept: "application/rss+xml, application/atom+xml, application/xml, text/xml;q=0.9, */*;q=0.5" } });
+    const r = await fetch(url, { signal: ac.signal, redirect: "follow", headers: { "user-agent": "Mozilla/5.0 (compatible; MuawanahQu/1.0; +https://login.muawanahqu.com)", accept: "application/rss+xml, application/atom+xml, application/xml, text/xml;q=0.9, */*;q=0.5" } });
     if (!r.ok) return { gagal: "HTTP " + r.status };
     const s = await r.text(); return /<(rss|feed|rdf:RDF)[\s>]/i.test(s) ? { s } : { gagal: "bukan RSS", h: s };
   } catch (e) { return { gagal: e.name === "AbortError" ? "waktu habis" : String(e.message || e).slice(0, 80) }; }

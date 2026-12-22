@@ -98,7 +98,7 @@ export const santriAsrama = aid => daftarSantri().list.filter(s => s.asrama === 
 export const santriHalaqah = hid => daftarSantri().list.filter(s => s.halaqah === hid);
 export const santriKelas = k => daftarSantri().list.filter(s => s.kelas === k);
 export const pondokOfSantri = s => (s && (s.kelas === "7" || s.kelas === "8") ? "29" : "21");
-export const initials = n => String(n || "?").replace(/^(M\.?|Muhammad|Muhamad)\s+/i, "").split(/\s+/).slice(0, 2).map(w => w[0]).join("").toUpperCase();
+export const initials = n => String(n || "?").replace(/^(M\.?|Muhammad|Muhamad)\s+/i, "").split(/\s+/).filter(w => /^\p{L}/u.test(w)).slice(0, 2).map(w => w[0]).join("").toUpperCase() || "?";
 
 // ---------------- akun ----------------
 export async function sha(t) {
@@ -713,7 +713,14 @@ export function bentrok(slot, exceptId) {
 }
 export const pengampu = (mapel, kelas) => STAFF.find(s => s.ajar.some(([m, k]) => m === mapel && k === kelas));
 export const absenKelasKey = (jid, tgl) => `${jid}_${tgl}`;
-export function jadwalHari(tgl) { if (liburPada(tgl).some(l => ["pondok", "nasional", "cuti", "kbm"].includes(l.jenis))) return []; const h = HARI_ID[hariDari(tgl)], l = jadwalAll(); let r = _jdw.hari.get(h); if (!r) { r = l.filter(j => j.hari === h); _jdw.hari.set(h, r); } // v5.86: libur khusus satu pondok hanya menghapus jadwal kelas pondok itu
+// v8.68: hasil per tanggal disimpan sementara (rekap satu semester memanggilnya ribuan kali); basi otomatis bila jadwal/kalender berubah
+let _jh = { j: null, k: null, map: new Map() };
+export function jadwalHari(tgl) {
+  const j = jadwalAll(), k = S.data.kalender; if (_jh.j !== j || _jh.k !== k) _jh = { j, k, map: new Map() };
+  let r = _jh.map.get(tgl); if (!r) { r = susunJadwalHari(tgl); _jh.map.set(tgl, r); }
+  return r.slice(); // salinan: pemanggil boleh mengurutkan
+}
+function susunJadwalHari(tgl) { if (liburPada(tgl).some(l => ["pondok", "nasional", "cuti", "kbm"].includes(l.jenis))) return []; const h = HARI_ID[hariDari(tgl)], l = jadwalAll(); let r = _jdw.hari.get(h); if (!r) { r = l.filter(j => j.hari === h); _jdw.hari.set(h, r); } // v5.86: libur khusus satu pondok hanya menghapus jadwal kelas pondok itu
   const lj = liburSebagian(tgl).jam, kh = liburPada(tgl, "*").some(l => l.pondok);
   if (!kh) return lj.size ? r.filter(j => !lj.has(j.jam)) : r.slice();
   const umum = hariAktif(tgl, "kbm"), cek = {}; ["29", "21"].forEach(q => { cek[q] = { off: umum && !hariAktif(tgl, "kbm", q), jam: liburSebagian(tgl, q).jam }; });

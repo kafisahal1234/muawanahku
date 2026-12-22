@@ -31,7 +31,7 @@ export function Dokumen() {
   const ada = KATEGORI.filter(c => semua.some(d => d.kategori === c));
   return html`<${SubHeader} title="Info Pondok" sub=${wali() ? "Aturan & informasi untuk santri dan wali" : "Aturan, SOP & informasi pondok"} />
     <div class="wrap">
-      ${kelola ? html`<${Btn} onClick=${() => setForm({ judul: "", kategori: KATEGORI[0], untuk: "staf", isi: "" })}><${Icon} n="plus" s=${18} /> Tambah dokumen</${Btn}>` : null}
+      ${kelola ? html`<${Btn} onClick=${() => setForm({ judul: "", kategori: KATEGORI[0], untuk: "staf", isi: "" })}><${Icon} n="plus" s=${18} /> Tambah dokumen</${Btn}><div class="mt12"></div>` : null}
       <${SearchBox} value=${q} onInput=${setQ} ph="Cari informasi pondok" />
       ${ada.length > 1 ? html`<div class="dk-kat" role="group" aria-label="Kategori"><button type="button" class=${!kat ? "on" : ""} onClick=${() => setKat("")}>Semua</button>${ada.map(c => html`<button type="button" class=${kat === c ? "on" : ""} onClick=${() => setKat(c)}>${c}</button>`)}</div>` : null}
       ${l.length ? html`<div class="dk2-list">${l.map(d => { const [ic, wr] = GAYA[d.kategori] || GAYA.Lainnya;

@@ -9,6 +9,7 @@ import { usePeriode } from "./s_rekap.js";
 import { Evaluasi } from "./s_laporan.js";
 import { evKinerja, denganLalu } from "./evaluasi.js";
 
+const koma = (v, n) => v.toFixed(n).replace(".", ",");
 export const target = () => L.targetSemester();
 export function halaqahStat(a) {
   const list = L.santriHalaqah(a.id), hs = list.map(s => L.hafalan(s));
@@ -47,7 +48,7 @@ export function Pengelolaan({ ro }) {
       ${!ro ? html`<${Tile} icon="clock" label="Koreksi Input Tahfidz" color="slate" onClick=${() => nav.go("riwayatModul", { modul: "tahfidz" })} />` : null}</div></${Card}>`}
     <${Card} title="Capaian per halaqah" right=${html`<small>vs target semester</small>`}><div class="list">${HQ.map(a => { const st = halaqahStat(a), g = L.staffById(a.guru) || { pendek: "—" };
       return html`<button class="row" onClick=${() => nav.go("progres", { hid: a.id })}><span class="av">${L.initials(g.pendek.replace(/^Ust\.\s*/, ""))}</span><span class="row-t"><b>${a.nama}</b>
-        <small>${st.n} santri · capaian target semester ${st.cap}% · rata total ${st.avg.toFixed(1)} juz${st.hadir != null ? " · hadir " + st.hadir + "%" : ""}</small><span style="display:block;margin-top:6px"><${Bar} v=${st.cap} tone=${st.cap >= 75 ? "green" : st.cap >= 50 ? "gold" : "red"} /></span></span><b style="font-size:13px;color:#0B5D3B">${st.cap}%</b></button>`; })}</div></${Card}></div>`;
+        <small>${st.n} santri · capaian target semester ${st.cap}% · rata total ${koma(st.avg, 1)} juz${st.hadir != null ? " · hadir " + st.hadir + "%" : ""}</small><span style="display:block;margin-top:6px"><${Bar} v=${st.cap} tone=${st.cap >= 75 ? "green" : st.cap >= 50 ? "gold" : "red"} /></span></span><b style="font-size:13px;color:var(--g-teks)">${st.cap}%</b></button>`; })}</div></${Card}></div>`;
 }
 
 export function DataAwal() {
@@ -80,7 +81,7 @@ export function TargetHafalan() {
     <${Hint}>Target dihitung dari hafalan BARU sejak awal semester (dari data awal hafalan), bukan total semua hafalan. Berlaku untuk semua santri.</${Hint}>
     <${Card}><${Field} label="Target hafalan baru per semester (juz)"><${Stepper} value=${v} onChange=${x => setV(Math.round(x * 2) / 2)} min=${0.5} max=${10} step=${0.5} label="target juz per semester" /></${Field}>
       <div class="kv"><span>Per bulan (${L.BULAN_AKTIF} bulan aktif)</span><b>${f(bl)} halaman</b></div><div class="kv"><span>Per pekan</span><b>${f(pk)} halaman</b></div><div class="kv"><span>Per hari halaqah</span><b>±1 halaman tiap ${f(5 / pk)} hari</b></div>
-      <div class="stats two"><${Stat} label="Sudah mencapai" value=${ok} sub="santri" /><${Stat} label="Rata capaian" value=${(cs.reduce((x, c) => x + c.juz, 0) / Math.max(1, cs.length)).toFixed(2)} sub="juz baru" /></div></${Card}>
+      <div class="stats two"><${Stat} label="Sudah mencapai" value=${ok} sub="santri" /><${Stat} label="Rata capaian" value=${koma(cs.reduce((x, c) => x + c.juz, 0) / Math.max(1, cs.length), 2)} sub="juz baru" /></div></${Card}>
     <${Btn} onClick=${save} icon="check">Simpan target</${Btn}></div>`;
 }
 
@@ -102,7 +103,7 @@ export function RekapHalaqah() {
   return html`<${SubHeader} title="Rekap Halaqah" sub="11 halaqah · 103 santri" /><div class="wrap">
     ${L.ASRAMA.map(a => { const st = halaqahStat(a); return html`<${Card} title=${a.nama} right=${html`<button class="link" onClick=${() => nav.go("progres", { aid: a.id })}>Detail</button>`}>
       <div class="small mb8">${L.staffAman(a.musyrif).nama} · Pondok ${a.pondok}</div>
-      <div class="stats"><${Stat} label="Santri" value=${st.n} /><${Stat} label="Rata hafalan" value=${st.avg.toFixed(1)} sub="juz" /><${Stat} label="Hadir" value=${st.hadir == null ? "—" : st.hadir + "%"} /></div></${Card}>`; })}</div>`;
+      <div class="stats"><${Stat} label="Santri" value=${st.n} /><${Stat} label="Rata hafalan" value=${koma(st.avg, 1)} sub="juz" /><${Stat} label="Hadir" value=${st.hadir == null ? "—" : st.hadir + "%"} /></div></${Card}>`; })}</div>`;
 }
 
 // tingkat kelas: "9A"/"9B" → "9" (kelas paralel dihitung satu tingkat)
@@ -116,7 +117,7 @@ export function Peringkat({ gabung: g }) {
   const tk = [...new Set(L.santriList().map(s => tingkat(s.kelas)).filter(Boolean))].sort((a, b) => Number(a) - Number(b));
   return html`<${SubHeader} title=${g ? g.t : "Peringkat Santri"} sub=${`Berdasarkan total hafalan · ${list.length} santri`}>${g ? g.seg : null}<${Seg} small items=${[["all", "Semua"], ...tk.map(t => [t, "Kelas " + t])]} value=${k} onChange=${setK} /></${SubHeader}>
     <div class="wrap"><${Card}><div class="list">${list.map(({ s, h, no }) => html`<button class="row" onClick=${() => nav.go("santri", { sid: s.id })}><span class=${"av " + (no <= 3 ? "gold" : "")}>${no}</span>
-      <span class="row-t"><b>${s.nama}</b><small>Kelas ${s.kelas} · sedang Juz ${h.aktif}</small></span><b style="color:#0B5D3B">${L.fmtJumlah(h)}</b></button>`)}</div></${Card}></div>`;
+      <span class="row-t"><b>${s.nama}</b><small>Kelas ${s.kelas} · sedang Juz ${h.aktif}</small></span><b style="color:var(--g-teks)">${L.fmtJumlah(h)}</b></button>`)}</div></${Card}></div>`;
 }
 
 export function RekapTasmi({ gabung: g }) {

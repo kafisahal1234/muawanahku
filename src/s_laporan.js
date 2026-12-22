@@ -37,7 +37,7 @@ function Daftar({ judul, nada, items, isi, link, awal = 4 }) {
 export function vonis(ev) {
   if (!ev || ev.banding) return null;
   if (ev.kosong) return { nada: "mut", t: "Belum ada data pada periode ini." };
-  const r = ev.ringkas || [], lb = n => r.filter(x => x.nada === n).map(x => x.label.toLowerCase()), m = lb("merah"), e = lb("emas"), n = (ev.perhatian || []).length;
+  const r = ev.ringkas || [], lb = n => r.filter(x => x.nada === n).map(x => x.label.replace(/\p{L}+/gu, k => k === k.toUpperCase() && k.length > 1 ? k : k.toLowerCase())), m = lb("merah"), e = lb("emas"), n = (ev.perhatian || []).length;
   const tindak = n ? ` ${n} hal perlu ditindak.` : "";
   if (m.length) return { nada: "merah", t: `Perlu perhatian: ${m.join(", ")}.${tindak}` };
   if (e.length) return { nada: "emas", t: `Cukup baik. Perlu ditingkatkan: ${e.join(", ")}.${tindak}` };

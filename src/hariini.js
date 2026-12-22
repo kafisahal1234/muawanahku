@@ -3,7 +3,7 @@
 // Bahan TIDAK dikarang: ayat = teks & terjemah Mushaf Standar Indonesia Kemenag; doa = Kumpulan Doa aplikasi (lafaz + sumber hadits/Al-Qur'an);
 // artikel = daftar Artikel Islami (lembaga Islam resmi). Bahan ayat & doa ada di paket "harian" (tools/harian/siapkan.py), dimuat saat dibutuhkan.
 import { useState, useEffect } from "preact/hooks";
-import { html, nav, useApp, Icon, Kerangka } from "./ui.js";
+import { html, nav, useApp, Icon, Kerangka, useSinyal } from "./ui.js";
 import { toast } from "./store.js";
 import * as L from "./logic.js";
 import { SURAH } from "./quran_meta.js";
@@ -22,7 +22,8 @@ export const hashStr = s => { let h = 2166136261; for (let i = 0; i < s.length; 
 
 export function useHarian() {
   const [H, setH] = useState(() => paket("harian")), [err, setErr] = useState("");
-  useEffect(() => { if (H) return; let hidup = true; muatPaket("harian").then(v => hidup && setH(v)).catch(e => hidup && setErr(e.message || "Belum bisa dimuat.")); return () => { hidup = false; }; }, []);
+  const sinyal = useSinyal(); // v8.68: coba lagi sendiri saat sinyal kembali
+  useEffect(() => { if (H) return; let hidup = true; setErr(""); muatPaket("harian").then(v => hidup && setH(v)).catch(e => hidup && setErr(e.message || "Belum bisa dimuat.")); return () => { hidup = false; }; }, [sinyal]);
   return { H, err };
 }
 export const namaSurah = s => (SURAH[s - 1] || ["Surah"])[0];

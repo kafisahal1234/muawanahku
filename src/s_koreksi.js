@@ -33,7 +33,7 @@ export function entriRiwayat(col, list) {
     if (r.jenis === "ujian") return { jud: `Ujian Iqro' ${r.jilid} · ${nm}`, det: `${r.lulus ? "Lulus" : "Belum lulus"}${r.skor != null ? " · nilai " + r.skor : ""}${r.penguji ? " · penguji " + L.staffAman(r.penguji).pendek : ""} · ${L.fmtTgl(r.tanggal)}`, ic: "award" };
     if (r.jenis === "ajukan") return { jud: `Pengajuan ujian Iqro' ${r.jilid} · ${nm}`, det: `Menunggu ujian Wadir Tahfidz · ${L.fmtTgl(r.tanggal)}`, ic: "send" };
     return { jud: `Tahsin · ${nm}`, det: `${r.tingkat === "quran" ? r.posisi || "Al-Qur'an" : `Iqro' ${r.jilid} hal. ${r.dari}–${r.sampai}`} · ${L.TAHSIN_NILAI[r.nilai] || ""} · ${L.fmtTgl(r.tanggal)}`, ic: "book" }; }
-  if (col === "absenHalaqah") return { jud: `Absen halaqah ${r.sesi}`, det: `${L.asramaAman(r.asrama).nama} · ${L.fmtTgl(r.tanggal)}`, ic: "checksq" };
+  if (col === "absenHalaqah") return { jud: `Absen halaqah ${r.sesi}`, det: `${(L.HALAQAH.find(h => h.id === r.halaqah) || {}).nama || "Halaqah"} · ${L.fmtTgl(r.tanggal)}`, ic: "checksq" };
   if (col === "motd") return { jud: `Absen MOTD ${(L.WAKTU.find(x => x[0] === r.waktu) || [0, r.waktu])[1]}`, det: `Pondok ${r.pondok} · ${list.length} asrama · ${L.fmtTgl(r.tanggal)}`, ic: "moon" };
   if (col === "mutabaah") return { jud: `Mutaba'ah · ${(L.santriById(r.santri) || {}).nama}`, det: L.fmtTgl(r.tanggal), ic: "checksq" };
   if (col === "absenKelas") return { jud: `Absen kelas ${r.kelas} · ${L.mapelById(r.mapel).nama}`, det: `${L.fmtTgl(r.tanggal)} · ${r.materi ? "Jurnal: " + r.materi : "Jurnal belum diisi"}`, ic: "users" };
@@ -152,7 +152,7 @@ export function RiwayatModul({ modul = "tahfidz" }) {
   const cocok = r => !pondok || !(modul === "kesantrian" || modul === "asrama") || (r.pondok ? r.pondok === pondok : L.pondokOfSantri(L.santriAman(r.santri)) === pondok);
   const ev = kumpulRiwayat(m.id, pengawas && mode === "semua", M.cols, cocok).map(x => ({ ...x, e: entriRiwayat(x.col, x.list) }))
     .filter(x => !q || (x.e.jud + " " + x.e.det).toLowerCase().includes(q.toLowerCase()));
-  return html`<${SubHeader} title="Riwayat & Koreksi" sub=${`${M.judul} · ketuk untuk ubah atau hapus`}>
+  return html`<${SubHeader} title="Riwayat & Koreksi" sub=${`${M.judul} · ketuk untuk mengubah`}>
       ${pengawas ? html`<${Seg} small items=${[["semua", "Semua guru"], ["saya", "Input saya"]]} value=${mode} onChange=${setMode} />` : null}</${SubHeader}>
     <div class="wrap"><${SearchBox} value=${q} onInput=${setQ} ph="Cari nama santri atau jenis input" />
       <${Card}>${ev.length ? html`<div class="list">${ev.slice(0, n).map(x => { const r = x.list[0], oleh = L.staffAman(r.guru || r.oleh).pendek;

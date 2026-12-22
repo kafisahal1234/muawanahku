@@ -152,12 +152,14 @@ export function terkaitTeks(teks, n = 2) {
 }
 
 // ---------- waktu ----------
+const BLN = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
 export function tgl(t) {
   try {
-    const d = new Date(t), hari = s => new Date(s).toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" }), kini = Date.now();
-    if (hari(t) === hari(kini)) { const j = Math.floor((kini - t) / 36e5); return j >= 1 ? `${j} jam lalu` : "Baru saja"; }
-    if (hari(t) === hari(kini - 864e5)) return "Kemarin";
-    return d.toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Jakarta" });
+    // v8.68: tanggal WIB dihitung sendiri (toLocaleDateString berzona waktu lambat di HP: ±0,2 ms × ratusan artikel)
+    const kini = Date.now(), ms = +new Date(t), hari = x => Math.floor((x + 252e5) / 864e5), beda = hari(kini) - hari(ms); if (isNaN(ms)) return "";
+    if (beda === 0) { const j = Math.floor((kini - ms) / 36e5); return j >= 1 ? `${j} jam lalu` : "Baru saja"; }
+    if (beda === 1) return "Kemarin";
+    const w = new Date(ms + 252e5); return `${w.getUTCDate()} ${BLN[w.getUTCMonth()]} ${w.getUTCFullYear()}`;
   } catch (e) { return ""; }
 }
 

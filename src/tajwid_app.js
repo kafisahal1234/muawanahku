@@ -76,7 +76,7 @@ export function TajwidApp({ tab: tabAwal } = {}) {
     </div>
     <nav class="tja-nav n5" role="tablist">${TABS.map(([id, t, ic]) => html`<button type="button" role="tab" aria-selected=${tab === id} class=${tab === id ? "on" : ""} onClick=${() => setTab(id)}>
       <${Icon} n=${ic} s=${22} w=${2.1} /><span>${t}</span></button>`)}</nav>
-    ${sambut ? html`<${Sambut} tutup=${() => { LS.tulis("mq:tj-sambut", true); setSambut(false); }} />` : null}
+    ${sambut && tab !== "iqra" ? html`<${Sambut} tutup=${() => { LS.tulis("mq:tj-sambut", true); setSambut(false); }} />` : null}
   </div>`;
 }
 

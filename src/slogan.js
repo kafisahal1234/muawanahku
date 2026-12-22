@@ -1,5 +1,5 @@
 // v6.99 Slogan & Penyemangat pondok (keputusan pengguna 17 Des 2026): satu daftar diatur Admin (Data Master),
-// tampil satu kalimat per hari bergantian (sama untuk semua akun): kartu "Penyemangat hari ini" di Beranda staf & wali,
+// tampil satu kalimat per hari bergantian (sama untuk semua akun): layar masuk & menu Kinerja (kartu Beranda dihapus v8.3),
 // baris slogan di layar masuk, dan kalimat budaya kerja di menu Kinerja. Tanpa notifikasi (keputusan pengguna).
 // Data: kalender/setelan.slogan = [{ id, t (≤160), s (sumber ≤60), j: "pondok"|"dalil"|"budaya", u: "semua"|"staf"|"wali", on }]
 // Layar masuk belum punya akses database → memakai salinan terakhir di HP (mq:slogan), bila belum ada memakai isi awal.
@@ -74,7 +74,7 @@ export function SloganAdmin() {
       <${Card} title="Hari ini tampil"><div class="sg-kini">
         <div><small>Ustadz & staf</small><p>${kini.staf ? kini.staf.t : "—"}</p></div>
         <div><small>Wali santri</small><p>${kini.wali ? kini.wali.t : "—"}</p></div></div>
-        <p class="small" style="margin:8px 2px 0">Muncul di Beranda, layar masuk (slogan untuk Semua), dan menu Kinerja (budaya kerja).</p></${Card}>
+        <p class="small" style="margin:8px 2px 0">Muncul di layar masuk (slogan untuk Semua), dan menu Kinerja (budaya kerja).</p></${Card}>
       ${l.length ? html`<div class="sg-list">${l.map((x, i) => html`<div class=${"sg-i" + (x.on === false ? " mati" : "")}>
         <button type="button" class="sg-isi" onClick=${() => setForm(x)}><p>${x.t}</p><small>${[x.s, label(JENIS, x.j), "Untuk " + label(UNTUK, x.u).toLowerCase(), x.on === false ? "Disembunyikan" : ""].filter(Boolean).join(" · ")}</small></button>
         <div class="sg-alat">

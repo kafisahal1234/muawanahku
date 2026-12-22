@@ -4,7 +4,7 @@
 // Teks: Mushaf Al-Qur'an Standar Indonesia (Kemenag) dengan huruf LPMQ Isep Misbah; dimuat dari dist/quran/*.json
 // sekali lalu tersimpan di HP (service worker) sehingga bisa dibaca tanpa internet. Penanda & riwayat disimpan di HP.
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
-import { html, nav, useApp, Icon, Sheet, Kerangka, Confirm, TahanKembali } from "./ui.js";
+import { html, nav, useApp, Icon, Sheet, Kerangka, Confirm, TahanKembali, useSinyal } from "./ui.js";
 import { toast } from "./store.js";
 import { SURAH, JUZ } from "./quran_meta.js";
 import { BarMurottal, PilihQori, useMurottal, putar, bukaBar, berhenti, masukLayarQuran, qoriKini, status as statusMurottal, QORI } from "./murottal.js";
@@ -14,7 +14,7 @@ import { tajwidAyat, JENIS as JENIS_TJ } from "./tajwid.js";
 
 // ---------- data ----------
 let _data = null, _janji = null, _terj = null, _janjiT = null, _cat = null;
-const GAGAL = "Data Al-Qur'an belum bisa dimuat. Periksa internet lalu buka lagi (setelah sekali terbuka, bisa dibaca tanpa internet).";
+const GAGAL = "Data Al-Qur'an belum bisa dimuat. Periksa internet, halaman ini terbuka sendiri saat sinyal kembali (setelah sekali terbuka, bisa dibaca tanpa internet).";
 const ambil = u => fetch(u).catch(() => { throw new Error(GAGAL); }).then(r => { if (!r.ok) throw new Error(GAGAL); return r.json(); });
 function muatArab() {
   if (_data) return Promise.resolve(_data);
@@ -32,8 +32,8 @@ export const muatTerjemah = () => (_terj ? Promise.resolve(_terj) : (_janjiT = _
 const TrTeks = ({ s, a }) => { const c = _cat && _cat[s + ":" + a]; if (!c) return (_terj && _terj[s - 1][a - 1]) || ""; return html`${c[0].split(/\[\[(\d+)\]\]/).map((x, i) => i % 2 ? html`<sup class="qr-fn" key=${i}>${x})</sup>` : x)}`; };
 const CatatanKaki = ({ s, a }) => { const c = _cat && _cat[s + ":" + a]; return c ? html`<ol class="qr-fnl">${c[1].map(([n, t]) => html`<li key=${n}><b>${n})</b> ${t}</li>`)}</ol>` : null; };
 function useQuran(terjemah) {
-  const [, setV] = useState(0), [err, setErr] = useState("");
-  useEffect(() => { let hidup = true; Promise.all([muatArab(), terjemah ? muatTerjemah() : 0]).then(() => hidup && setV(v => v + 1)).catch(e => hidup && setErr(e.message)); return () => { hidup = false; }; }, [terjemah]);
+  const [, setV] = useState(0), [err, setErr] = useState(""), sinyal = useSinyal(); // v8.68: gagal karena tanpa sinyal → dicoba lagi sendiri saat sinyal kembali
+  useEffect(() => { let hidup = true; setErr(""); Promise.all([muatArab(), terjemah ? muatTerjemah() : 0]).then(() => hidup && setV(v => v + 1)).catch(e => hidup && setErr(e.message)); return () => { hidup = false; }; }, [terjemah, sinyal]);
   return { siap: !!_data && (!terjemah || !!_terj), err };
 }
 export function pasangHuruf() {
