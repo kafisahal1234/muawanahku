@@ -612,10 +612,10 @@ function PostIG({ x, onBagi, onSuka, onKomen }) {
 // Profil muawanah.official: jumlah postingan/story/Barakallah, grid 3 kolom, tab Tersimpan (seperti profil Instagram)
 export function KabarProfil() {
   useApp();
-  const l = kabarItems(), simpan = useSimpan(), [tab, setTab] = useState("post"), [n, setN] = useState(24), ujung = useRef(null);
+  const l = kabarItems(), simpan = useSimpan(), [tab, setTab] = useState("post"), [n, setN] = useState(12), ujung = useRef(null);
   const daftar = tab === "post" ? l : simpan.map(id => l.find(x => x.id === id)).filter(Boolean);
   const totalSuka = l.reduce((a, x) => a + reaksiKabar(x.id).length, 0), story = grupStory().reduce((a, g) => a + g.l.length, 0);
-  useEffect(() => { const el = ujung.current; if (!el || !("IntersectionObserver" in window)) return; const o = new IntersectionObserver(e => { if (e[0].isIntersecting) setN(v => v + 18); }, { rootMargin: "500px" }); o.observe(el); return () => o.disconnect(); }, [daftar.length, tab]);
+  useEffect(() => { const el = ujung.current; if (!el || !("IntersectionObserver" in window)) return; const o = new IntersectionObserver(e => { if (e[0].isIntersecting) setN(v => v + 12); }, { rootMargin: "500px" }); o.observe(el); return () => o.disconnect(); }, [daftar.length, tab]);
   const angka = v => v >= 1000 ? (v / 1000).toLocaleString("id-ID", { maximumFractionDigits: 1 }) + " rb" : v.toLocaleString("id-ID");
   return html`<div class="ig ig-prof">
     <header class="ig-top"><button type="button" class="ig-ib" aria-label="Kembali" onClick=${() => nav.back()}><${Icon} n="left" s=${26} w=${2.2} /></button><b>muawanah.official</b><span class="ig-top-r"></span></header>
@@ -623,8 +623,8 @@ export function KabarProfil() {
       <div class="igp-angka"><span><b>${angka(l.length)}</b>postingan</span><span><b>${angka(story)}</b>story aktif</span><span><b>${angka(totalSuka)}</b>Barakallah</span></div></section>
     <div class="igp-bio"><b>Pondok Tahfidz Modern Kampung Qur'an Al Muawanah</b><span>Kabar resmi pondok: tasmi', khatam juz, milad santri, dan pengumuman. Ketuk ❤ untuk Barakallah 🤲</span></div>
     <${SorotanBaris} />
-    <nav class="igp-tab" role="tablist"><button type="button" role="tab" aria-selected=${tab === "post"} class=${tab === "post" ? "on" : ""} aria-label="Postingan" onClick=${() => { setTab("post"); setN(24); }}><${Icon} n="igGrid" s=${22} /></button>
-      <button type="button" role="tab" aria-selected=${tab === "simpan"} class=${tab === "simpan" ? "on" : ""} aria-label="Tersimpan" onClick=${() => { setTab("simpan"); setN(24); }}><${Icon} n="bookmark2" s=${22} /></button></nav>
+    <nav class="igp-tab" role="tablist"><button type="button" role="tab" aria-selected=${tab === "post"} class=${tab === "post" ? "on" : ""} aria-label="Postingan" onClick=${() => { setTab("post"); setN(12); }}><${Icon} n="igGrid" s=${22} /></button>
+      <button type="button" role="tab" aria-selected=${tab === "simpan"} class=${tab === "simpan" ? "on" : ""} aria-label="Tersimpan" onClick=${() => { setTab("simpan"); setN(12); }}><${Icon} n="bookmark2" s=${22} /></button></nav>
     ${daftar.length ? html`<div class="igp-grid">${daftar.slice(0, n).map(x => { const k = komenKabar(x.id).length, r = reaksiKabar(x.id).length;
         return html`<button type="button" key=${x.id} class="igp-sel" aria-label=${x.judul} onClick=${() => nav.go("kabarPost", { id: x.id })}><${Poster} x=${x} /><span class="igp-info"><${Icon} n="heart" s=${14} /> ${r} <${Icon} n="chat" s=${14} /> ${k}</span></button>`; })}</div>
         ${daftar.length > n ? html`<div ref=${ujung} class="ig-muat"><${Kerangka} n=${1} jenis="post" /></div>` : null}`

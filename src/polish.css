@@ -6494,3 +6494,98 @@ html[data-tema=gelap] .mk-kk.lebar .mk-kk-t em{color:#C9D4CE}
 .mk-lagi{max-width:640px;margin:0 auto;padding:12px 12px 40px}
 html[data-tema=gelap] .mk-sblm{background:#1B2230;border-color:#2C3648;color:#E8EDF6}
 html[data-tema=gelap] .mk-sblm small{color:#A3AEC0}
+/* v8.68 Kerapian seluruh aplikasi: teks tidak terpotong, warna terbaca di terang & gelap, tombol cukup besar, jarak seragam */
+/* teks: nama & keterangan turun baris, bukan dipotong "…" */
+.akun-t b,.row-t b{white-space:normal;overflow-wrap:anywhere;line-height:1.3}
+.akun-t small{-webkit-line-clamp:3}
+.sub-h .sub-t p{white-space:normal;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sub-h .sub-row{padding-right:10px}
+.menu-row{padding-top:9px;padding-bottom:9px}
+.card .menu-row{padding-left:2px;padding-right:2px}
+.card .menu-row:not(:last-child):after{left:2px;right:2px}
+.pd-ulang{border:1px solid var(--line);padding:10px 14px}
+.sub-h .rk-bulan{display:block;width:calc(100% - 24px);margin:4px 12px 10px}
+.qr-atur .qr-opsi{padding:14px 0;height:auto;min-height:56px}
+.evx-ang:not(.n3)>:last-child:nth-child(odd){grid-column:1/-1}
+.pilih-berkas{position:relative;overflow:hidden}
+.empty>svg{overflow:visible;flex:none}
+/* layar penuh sendiri: tidak menyisakan ruang tab bawah yang tidak ada */
+.app.sub:has(>.scr>:is(.qr,.shj,.ig,.dm,.kb-page)){padding-bottom:0}
+/* jarak antarkartu wali = staf */
+.wl-wrap>.card,.wl-wrap>section,.wl-wrap>button{margin-top:0;margin-bottom:0}
+@media (max-width:480px){.waktu-2{flex-direction:column;gap:0}}
+/* area sentuh */
+.evx-kes-more{min-height:36px;margin-top:2px}
+.rk-cara{min-height:40px}
+.ig-more{padding:7px 4px;margin:-7px -4px}
+.ig-komen{min-height:40px;padding-top:8px;padding-bottom:8px}
+.ar-kredit{padding:8px 0;margin-top:0}
+.ar-kredit-b{min-height:40px}
+/* warna: terang */
+.foto-av{background:linear-gradient(145deg,#12804E,#0B5D3B)}
+.ht-btn b,.side-badge{background:#C2421B}
+.lap-baru{background:#C8301F}
+.ks3 em,.ks3 small{color:#566B60}
+.ks3-kaki,.ks3 .ks3-bawah{color:#566B60}
+.kv b.kosong{color:#66786E}
+.bt-no{color:color-mix(in srgb,var(--w) 78%,#000)}
+.dz-baris-no{color:#17714A}
+.stpick .on.st-h{background:#0C7A46!important;border-color:#0C7A46!important}
+.pt-tk{color:#8A5710}
+.qr-b1{background:#24775D}
+.qr-nohal15,.tf-sumber,.tf-sumber-k,.tb-total{color:#66736C}
+.tjp-ref{color:#6E6A5E}
+.tjp-h.h-gn,.tjp-h.h-ml{background:#A83BAC}.tjp-h.h-ib,.tjp-h.h-wm{background:#C23A32}.tjp-h.h-iq,.tjp-h.h-mw{background:#0B7787}.tjp-h.h-ik,.tjp-h.h-mj,.tjp-h.h-md,.tjp-h.h-wl,.tjp-h.h-wo{background:#357A1B}.tjp-h.h-bs{background:#646B71}
+.aht-h small,.aht-k em,.kh-hari small{color:#566B60}
+.kh-hari .isi i{color:#8A5710}
+.ttd-kertas>p{color:#5D7066}
+.shj-lok span{color:#FFD977}
+.wl-status.emas{background:linear-gradient(140deg,#A8690C,#855006)}
+.tgk-rinci dt,.tgk-t>b{color:color-mix(in srgb,var(--w) 80%,#000)!important}
+.tjpi-z button:not(.on){color:color-mix(in srgb,var(--w) 72%,#000)}
+/* warna: gelap */
+html[data-tema=gelap] .ks3 em,html[data-tema=gelap] .ks3 small,html[data-tema=gelap] .aht-h small,html[data-tema=gelap] .aht-k em,html[data-tema=gelap] .kh-hari small,html[data-tema=gelap] .kv b.kosong,html[data-tema=gelap] .shj-adz small,html[data-tema=gelap] .qr-empty p,html[data-tema=gelap] .qr-arti,html[data-tema=gelap] .ba-tx small,html[data-tema=gelap] .bio-t small,html[data-tema=gelap] .qr-nohal15,html[data-tema=gelap] .tf-sumber,html[data-tema=gelap] .tf-sumber-k,html[data-tema=gelap] .tb-total,html[data-tema=gelap] .tjp-ref{color:#A3B5AA}
+html[data-tema=gelap] .big,html[data-tema=gelap] .up-cta b,html[data-tema=gelap] .drop b,html[data-tema=gelap] .kt-peng,html[data-tema=gelap] .lap-jd b,html[data-tema=gelap] .evx-more,html[data-tema=gelap] .rk-cara,html[data-tema=gelap] .bio-kode b,html[data-tema=gelap] .dz-sumber a,html[data-tema=gelap] .wl-wrap b[style*="--g"]{color:#7FDDB0}
+html[data-tema=gelap] .lap-tabs button:not(.on),html[data-tema=gelap] .evx-rb,html[data-tema=gelap] .chat-hero .chat-saran button{color:#B9C9C0}
+html[data-tema=gelap] .aht-k.merah b,html[data-tema=gelap] .rk-min,html[data-tema=gelap] .kh-hari .kosong i{color:#FF9C90}
+html[data-tema=gelap] .kh-hari .isi i,html[data-tema=gelap] .pt-tk{color:#F2C46B}
+html[data-tema=gelap] .wl-t.biru em{color:#9CC4FF}
+html[data-tema=gelap] .ig small,html[data-tema=gelap] .ig-wkt,html[data-tema=gelap] .ig-more,html[data-tema=gelap] .ig-komen{color:#A8A8A8}
+html[data-tema=gelap] .bt-no,html[data-tema=gelap] .tgk-rinci dt,html[data-tema=gelap] .tgk-t>b,html[data-tema=gelap] .tjpi-t b span,html[data-tema=gelap] .tjpi-t>b,html[data-tema=gelap] .tjpi-z button:not(.on){color:color-mix(in srgb,var(--w) 50%,#fff)!important}
+html[data-tema=gelap] .ab-kosong small{color:#B4B4C0}
+html[data-tema=gelap] .ttd-kertas>p{color:#5D7066}
+html[data-tema=gelap] .dz-baris-no{color:#6FD6A6}
+:root{--g-teks:#0B5D3B}
+html[data-tema=gelap]{--g-teks:#7FDDB0}
+.wl-wrap>*{margin-bottom:0!important}.wl-wrap>*:not(:first-child){margin-top:0!important}
+.qr-atur .qr-opsi.on{border-bottom-color:var(--line)}
+.sticky-act .btn-row .btn,.sticky-act.btn-row .btn,.sticky-act>.btn:not(:only-child){padding-left:8px;padding-right:8px;font-size:14.5px;gap:6px;white-space:nowrap}
+.sub-ib{display:inline-flex;align-items:center;justify-content:center;flex:none;min-width:44px;min-height:44px}
+.ks3 .ks-bawah span:first-child{color:#566B60}
+.iq-ringkas span{color:#5D7066}
+.shj-adz small,.aht-k small{color:#566B60}
+.tf-tab button{color:#5F6B65}
+.qr-row-t small{color:#8A5E22}
+.qu-qori small{color:#5F6B65}
+.nilai-box{background:linear-gradient(135deg,#0B7A46,#0B5D3B)}
+.tb-bulat{background:radial-gradient(circle at 35% 30%,#148353,#0A5938)}
+.tb-bulat small,button.tja-xp span,.wl-status small,.wl-status em{opacity:1}
+.tja-tt small,.tjbr-lanjut i,.bt-latih small{color:#EAF6F2}
+.tjbr-main button small{color:#FFF0C9}
+.tjbk-dalil button{padding:9px 4px;margin:-9px -4px}
+.dz-rujuk a{display:inline-block;padding:8px 4px;margin:-8px -4px}
+html[data-tema=gelap] .foto-av{background:linear-gradient(145deg,#12804E,#0B5D3B)}
+html[data-tema=gelap] .ht-btn b,html[data-tema=gelap] .side-badge{background:#C2421B}
+html[data-tema=gelap] .khw-pos b,html[data-tema=gelap] .dz-rujuk a{color:#7FDDB0}
+html[data-tema=gelap] .wl-t.emas em{color:#F2C46B}
+html[data-tema=gelap] .ks3 .ks-bawah span:first-child,html[data-tema=gelap] .aht-k small,html[data-tema=gelap] .tf-tab button:not(.on){color:#A3B5AA}
+html[data-tema=gelap] .qr-row-t small{color:#D2A45E}
+html[data-tema=gelap] .ttd-kertas>p{color:#A3B5AA}
+html[data-tema=gelap] .iq-ringkas span:not(.ada){color:#A3B5AA}
+html[data-tema=gelap] .card .big,html[data-tema=gelap] .kv b[style*="--g"]{color:#7FDDB0}
+html[data-tema=gelap] .kabar-ig small,html[data-tema=gelap] .ig-nm small{color:#A8A8A8}
+html[data-tema=gelap] .tgt b{color:#7FD0AC}
+html[data-tema=gelap] .tjbk-sub h3 span{color:#8FD6B5}
+html[data-tema=gelap] .ar-baru{color:#FFB3A7}
+html[data-tema=gelap] .minis .pill.green{color:#7FE0B5}
+.ab9-nm em{color:#167A4B}html[data-tema=gelap] .ab9-nm em{color:#7FE0B5}

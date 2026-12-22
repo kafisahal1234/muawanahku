@@ -8,7 +8,8 @@ import { segarkanTampilan } from "./store.js";
 let ASET = {}, FONT_CSS = "", ARAB = {};
 const pakai = p => { ASET = p.ASET; FONT_CSS = p.FONT_CSS; ARAB = p.ARAB; };
 export const siapPoster = () => muatPaket("poster").then(p => { pakai(p); return p; });
-const posterSiap = () => { if (FONT_CSS) return true; const p = paket("poster"); if (p) { pakai(p); return true; } siapPoster().then(() => segarkanTampilan(), () => { }); return false; };
+let _tunggu = false; // v8.68: gagal karena tanpa sinyal → poster digambar lagi sendiri saat sinyal kembali
+const posterSiap = () => { if (FONT_CSS) return true; const p = paket("poster"); if (p) { pakai(p); return true; } siapPoster().then(() => segarkanTampilan(), () => { if (!_tunggu) { _tunggu = true; addEventListener("online", () => { _tunggu = false; segarkanTampilan(); }, { once: true }); } }); return false; };
 
 let fontPasang = false;
 export function pasangFontPoster() { if (fontPasang || typeof document === "undefined") return; const s = document.createElement("style"); s.textContent = FONT_CSS; document.head.appendChild(s); fontPasang = true; }

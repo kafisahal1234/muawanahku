@@ -6418,6 +6418,10 @@ export const KAMUS2 = {
 "(account not found)",
 "(الحساب غير موجود)"
 ],
+"Ketuk untuk mengubah atau menghapus": [
+"Tap an entry to edit or delete",
+"اضغط على السجل للتعديل أو الحذف"
+],
 "ketuk untuk ubah atau hapus": [
 "tap to edit or delete",
 "اضغط للتعديل أو الحذف"
