@@ -7063,3 +7063,7 @@ html[data-tema=gelap] .app.tamu:not(.sub) .tm .tq-l,html[data-tema=gelap] .app.t
 .app.tamu .tmh-ks .ks .ks3-kiri b,.app.tamu .tmh-ks .ks .ks3-cd b,.app.tamu .tmh-ks .ks .ks-bawah span:last-child{color:#FFD580}
 .app.tamu .tmh-ks .ks .ks-garis,.app.tamu .tmh-ks .ks .ks-bar{background:rgba(255,255,255,.2)}
 .app.tamu .tmh-ks .ks .ks-bar i{background:#F3BE52}
+
+/* v8.91 Kabar tamu: unduh di ujung kanan baris aksi, kabar lain di bawah kabar yang dibuka dari tautan */
+.ig-aksi .tm-unduh{margin-left:auto}.tm-unduh:disabled{opacity:.45}
+.tm-lain{margin:0;padding:22px 16px 10px;border-top:1px solid var(--line);font-size:17px;line-height:1.3;font-weight:800;color:var(--ink)}

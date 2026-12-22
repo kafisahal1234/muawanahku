@@ -60,7 +60,16 @@ async def alur(b):
     await pg.evaluate("__nav.setTab('home')"); await pg.wait_for_timeout(500); await pg.evaluate("document.querySelector('.tm-dua').scrollIntoView({block:'end'})"); await pg.wait_for_selector(".tm-kb", timeout=8000); await pg.locator(".tm-kb").first.click(); await pg.wait_for_selector(".tm-satu .ig-post", timeout=8000)
     p = await pg.evaluate("__nav.top.params.id")
     ctx2, pg2, _ = await baru(b, 390, 844); await pg2.goto(URL + "#buka=" + quote(json.dumps({"s": "kabar", "p": {"id": p}}))); await pg2.wait_for_timeout(6500)     # tautan kabar yang dibagikan
-    await pg2.screenshot(path=str(O / "alur_tautan.png")); cek(await pg2.locator(".tm-satu .ig-post").count() == 1, "tautan kabar untuk tamu")
+    await pg2.screenshot(path=str(O / "alur_tautan.png")); cek(await pg2.locator(f".tm-satu .ig-post[data-id='{p}']").count() == 1, "tautan kabar untuk tamu")
+    # v8.91 suka, unduh, tautan pendek; komentar tetap khusus akun
+    await pg2.goto(URL + "?b=1#kabar=" + quote(p)); await pg2.wait_for_timeout(6500); kp = pg2.locator(f".tm-satu .ig-post[data-id='{p}']"); cek(await kp.count() == 1, "tautan pendek #kabar=")
+    hati = kp.locator(".ig-ib").first; await hati.click(); await pg2.wait_for_timeout(900); cek(await hati.get_attribute("aria-pressed") == "true" and "Anda" in await kp.locator(".ig-likes").inner_text(), "suka tamu")
+    await pg2.screenshot(path=str(O / "alur_suka.png"))
+    async with pg2.expect_download(timeout=20000) as dl: await kp.locator(".tm-unduh").click()
+    cek((await dl.value).suggested_filename.endswith(".jpg"), "unduh poster tamu")
+    await kp.get_by_label("Bagikan", exact=False).first.click(); await pg2.wait_for_timeout(600); await pg2.screenshot(path=str(O / "alur_bagikan.png")); cek(await pg2.locator(".kb-share button").count() == 5, "lembar bagikan tamu"); await pg2.keyboard.press("Escape"); await pg2.wait_for_timeout(500)
+    await pg2.reload(); await pg2.wait_for_selector(".tmh", timeout=20000); await pg2.evaluate("i=>__nav.go('kabarTamu',{id:i})", p); await pg2.wait_for_timeout(900); cek(await hati.get_attribute("aria-pressed") == "true", "suka tetap ada setelah dimuat ulang")
+    await hati.click(); await pg2.wait_for_timeout(500); cek(await hati.get_attribute("aria-pressed") == "false", "batal suka")
     print("alur selesai"); await ctx.close(); await ctx2.close()
 async def main():
     async with async_playwright() as p:

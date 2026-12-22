@@ -173,6 +173,22 @@ await cek("tamu baca indeks rapor ditolak", assertFails(getDoc(doc(anon, "mk_rap
 await cek("staf tulis indeks rapor", assertSucceeds(setDoc(doc(st9, "mk_raporPublikIndeks/indeks"), { h: {}, ts: 1 })));
 await cek("tamu baca indeks publik ditolak", assertFails(getDoc(doc(anon, "mk_publikIndeks/indeks"))));
 await cek("staf tulis indeks publik", assertSucceeds(setDoc(doc(st9, "mk_publikIndeks/indeks"), { h: {}, f: {}, ts: 1 })));
+// v8.91 suka dari tamu: catatan suka + angka nTamu harus ditulis sepasang
+{ const { writeBatch, increment } = await import("firebase/firestore"), t2 = env.authenticatedContext("tamu2", { firebase: { sign_in_provider: "anonymous" } }).firestore(), uA = "tamu9", tA = env.authenticatedContext(uA).firestore();
+  const suka = (db, uid, d, n = d) => { const b = writeBatch(db), r = doc(db, "mk_sukaTamu/tasmi-r1__" + uid); d > 0 ? b.set(r, { kabar: "tasmi-r1", uid, ts: 1 }) : b.delete(r); b.update(doc(db, "mk_publik/tasmi-r1"), { nTamu: increment(n) }); return b.commit(); };
+  await cek("tamu suka", assertSucceeds(suka(tA, uA, 1)));
+  await cek("tamu suka dua kali ditolak", assertFails(suka(tA, uA, 1)));
+  await cek("tamu lain suka", assertSucceeds(suka(t2, "tamu2", 1)));
+  await cek("tambah 5 sekaligus ditolak", assertFails(suka(env.authenticatedContext("tamu3").firestore(), "tamu3", 1, 5)));
+  await cek("atas nama HP lain ditolak", assertFails(suka(tA, "tamu4", 1)));
+  await cek("angka saja tanpa catatan ditolak", assertFails(updateDoc(doc(tA, "mk_publik/tasmi-r1"), { nTamu: 3 })));
+  await cek("catatan saja tanpa angka ditolak", assertFails(setDoc(doc(tA, "mk_sukaTamu/tasmi-r1__tamu9"), { kabar: "tasmi-r1", uid: uA, ts: 2 })));
+  await cek("tamu ubah judul kabar ditolak", assertFails(updateDoc(doc(tA, "mk_publik/tasmi-r1"), { judul: "x" })));
+  await cek("baca catatan sendiri", assertSucceeds(getDoc(doc(tA, "mk_sukaTamu/tasmi-r1__tamu9"))));
+  await cek("baca catatan HP lain ditolak", assertFails(getDoc(doc(tA, "mk_sukaTamu/tasmi-r1__tamu2"))));
+  await cek("tamu batal suka", assertSucceeds(suka(tA, uA, -1)));
+  await cek("jumlah suka tamu = 1", (async () => { const x = await getDoc(doc(tA, "mk_publik/tasmi-r1")); if (x.data().nTamu !== 1) throw new Error("nTamu " + x.data().nTamu); })());
+  await cek("tanpa login suka ditolak", assertFails(updateDoc(doc(env.unauthenticatedContext().firestore(), "mk_publik/tasmi-r1"), { nTamu: 2 }))); }
 await cek("staf hapus kabar publik", assertSucceeds(deleteDoc(doc(st9, "mk_publik/tasmi-r1"))));
 // v6.18 laporan galat
 const GL = { pesan: "Cannot read properties of null", lokasi: "app.js:1:2", stack: "x", layar: "tab:home", versi: "v6.18", jenis: "tamu", akun: "", hp: "iOS 18 · Safari", n: 1, ts: 1 };

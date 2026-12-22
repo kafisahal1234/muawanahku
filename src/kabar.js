@@ -127,7 +127,8 @@ export async function kirimKomen(id, teks, balas) {
 export const Poster = ({ x }) => (x.tipe === "album" ? html`<span class="al-sampul"><img src=${x.fotos[0]} alt=${x.judul} loading="lazy" />${x.fotos.length > 1 ? html`<i class="al-ikon" aria-label="Album"><${Icon} n="layers" s=${16} w=${2.4} /></i>` : null}</span>` : x.poster ? html`<img class="kp-poster poster-img" src=${x.poster} alt=${"Poster " + x.judul} loading="lazy" />` : html`<${PosterSvg} x=${x} />`);
 
 // ---------------- bagikan ----------------
-const tautanKabar = id => location.origin + location.pathname + "#buka=" + encodeURIComponent(JSON.stringify({ s: "kabar", p: { id } }));
+// v8.91 tautan pendek: siapa pun yang membukanya langsung sampai di posting itu (tanpa akun juga bisa)
+const tautanKabar = id => location.origin + location.pathname + "#kabar=" + encodeURIComponent(id);
 const teksBagi = x => `${x.judul}\n\n${x.isi}\n\n— Kabar Pondok · Kampung Qur'an Al Muawanah\n${tautanKabar(x.id)}`;
 const namaFile = x => ("poster-" + x.judul.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 50) || "kabar-pondok") + ".jpg";
 // v5.45 jumlah Bagikan & Simpan: satu catatan per akun per kabar per jenis (mk_kabarAksi, id <kabar>__<pelaku>__<jenis>)
@@ -150,16 +151,25 @@ export function BagikanSheet({ x, onClose }) {
   const simpan = async () => { setSibuk("simpan"); try { unduh(await berkas()); catatAksi(x.id, "bagi"); toast("Poster disimpan ke HP (foto JPG)"); onClose(); } catch (e) { toast(e.message || "Poster gagal dibuat.", "err"); } setSibuk(""); };
   const wa = () => { catatAksi(x.id, "bagi"); window.open("https://wa.me/?text=" + encodeURIComponent(teksBagi(x)), "_blank", "noopener"); onClose(); };
   const salin = async () => { try { await navigator.clipboard.writeText(teksBagi(x)); catatAksi(x.id, "bagi"); toast("Teks kabar disalin"); } catch (e) { toast("Tidak bisa menyalin di HP ini.", "err"); } onClose(); };
+  const kirimTautan = async () => { const url = tautanKabar(x.id); try { if (navigator.share) { await navigator.share({ title: x.judul, text: x.judul, url }); onClose(); return; } } catch (e) { if (e && e.name === "AbortError") return; } salinTautan(); };
+  const salinTautan = async () => { try { await navigator.clipboard.writeText(tautanKabar(x.id)); toast("Tautan disalin"); } catch (e) { toast("Tidak bisa menyalin di HP ini.", "err"); } onClose(); };
   const B = (fn, warna, ic, t, k) => html`<button type="button" disabled=${!!sibuk} onClick=${fn}><span style=${"background:" + warna}><${Icon} n=${ic} s=${24} /></span>${sibuk === k ? "Menyiapkan…" : t}</button>`;
   return html`<${Sheet} open=${true} title="Bagikan kabar" onClose=${onClose}>
-    <div class="kb-share">
+    ${!pelaku() ? html`<div class="kb-share">
+      ${B(kirimTautan, "#0E6B5D", "share", "Kirim tautan", "tautan")}
+      ${B(wa, "#1FA855", "chat", "WhatsApp", "wa")}
+      ${B(salinTautan, "#5E7266", "copy", "Salin tautan", "salin")}
+      ${B(kirimPoster, "#2E6DA4", "image", "Kirim poster", "kirim")}
+      ${B(simpan, "#B58322", "download", "Unduh poster", "simpan")}
+    </div>` : html`<div class="kb-share">
       ${B(kirimPoster, "#0B5D3B", "share", "Kirim poster", "kirim")}
       ${B(simpan, "#B58322", "download", "Simpan poster", "simpan")}
       ${B(wa, "#25D366", "chat", "Teks ke WA", "wa")}
       ${B(salin, "#5E7266", "copy", "Salin teks", "salin")}
-    </div>
-    <p class="small" style="margin:6px 4px 0">"Kirim poster" membuka WhatsApp, Instagram, atau aplikasi lain di HP dengan gambar poster. Tautan di teks hanya terbuka untuk akun MuawanahQu.</p></${Sheet}>`;
+    </div>`}
+    <p class="small" style="margin:6px 4px 0">${!pelaku() ? "Siapa pun yang membuka tautannya langsung sampai di kabar ini, tanpa perlu akun." : "\"Kirim poster\" membuka WhatsApp, Instagram, atau aplikasi lain di HP dengan gambar poster. Tautan di teks bisa dibuka siapa saja, juga tanpa akun."}</p></${Sheet}>`;
 }
+export async function unduhPoster(x) { unduh(new File([x.tipe === "album" ? await (await fetch(x.fotos[0])).blob() : await posterJPG(x.id)], namaFile(x), { type: "image/jpeg" })); }
 function unduh(f) { const u = URL.createObjectURL(f), a = document.createElement("a"); a.href = u; a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); }
 
 // ---------------- baris aksi (Barakallah · Komentar · Bagikan) ----------------
