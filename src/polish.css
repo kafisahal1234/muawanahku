@@ -6871,7 +6871,7 @@ html[data-tema=gelap] .tm-merek{background:rgba(17,26,21,.9);color:#F1F6F3}html[
 html[data-tema=gelap] .tmh-tema{background:rgba(17,26,21,.9);color:#F1F6F3}
 @media (min-width:600px){.tmh-tema{display:grid}}
 .tm button:focus-visible,.tmh button:focus-visible,.l3-balik:focus-visible{outline:3px solid var(--bata,#A3402B);outline-offset:2px}
-.tmh-sholat{display:block;width:100%;padding:0 16px;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.tmh-sholat{padding:0 16px}
 .tmh-tgl{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 14px;font-size:13.5px;line-height:1.45;font-weight:600;color:var(--tm-redup)}
 .tmh-nx{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:3px 0 10px}
 .tmh-nx small{display:block;font-size:13.5px;font-weight:600;color:var(--tm-redup)}
