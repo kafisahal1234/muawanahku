@@ -11,6 +11,7 @@
 539.0 %P, ia berkata: Rasulullah ﷺ masuk menemui Abu Salamah %h ketika matanya terbelalak, lalu beliau memejamkannya, kemudian bersabda: «Sesungguhnya apabila ruh dicabut, pandangan mata mengikutinya.» Maka sebagian keluarganya berteriak menangis, lalu beliau bersabda: «Janganlah kalian mendoakan diri kalian kecuali kebaikan, karena para malaikat mengamini apa yang kalian ucapkan.» Kemudian beliau berdoa: «Ya Allah, ampunilah Abu Salamah, angkatlah derajatnya di antara orang-orang yang mendapat petunjuk, lapangkanlah kuburnya, terangilah ia di dalamnya, dan jadilah Engkau pengganti bagi keturunannya.» %T.
 = عَلٰى اَللّٰهُمَّ فِي
 540.0 %P, bahwa ketika Rasulullah ﷺ wafat, jasad beliau ditutup dengan kain hibarah (kain bergaris dari Yaman). %T.
+! بِبُرْدِ حِبَرَةٍ
 541.0 %P, bahwa Abu Bakar Ash-Shiddiq %h mencium Nabi ﷺ setelah beliau wafat. %T.
 = أَنَّ الصِّدِّيْقَ
 542.0 %P%d«Jiwa seorang mukmin tergantung karena utangnya sampai utang itu dilunasi untuknya.» %T.
@@ -19,6 +20,7 @@
 ! ثَوْبَيْنِ
 544.0 %P, ia berkata: Ketika mereka hendak memandikan Nabi ﷺ, mereka berkata: "Demi Allah, kami tidak tahu, apakah kami melepas pakaian Rasulullah ﷺ sebagaimana kami melepas pakaian orang-orang yang meninggal di antara kami, ataukah tidak?" ... (dan seterusnya). %T.
 = لَمَّا غَسْلَ النَّبِيِّ نُجَرِّدُ رَسُوْلَ
+! الْحَدِيْثَ رَوَاهُ
 545.0 %P, ia berkata: Nabi ﷺ masuk menemui kami ketika kami sedang memandikan putrinya, lalu beliau bersabda: «Mandikanlah ia tiga kali, lima kali, atau lebih dari itu bila kalian memandang perlu, dengan air dan daun bidara, dan campurkanlah pada yang terakhir kapur barus atau sedikit kapur barus.» Ketika selesai, kami memberitahu beliau, lalu beliau memberikan sarungnya kepada kami dan bersabda: «Pakaikanlah ini langsung pada tubuhnya.» %T: «Mulailah dari anggota-anggota yang kanan dan anggota-anggota wudhunya». %T: "Kami menjalin rambutnya menjadi tiga jalinan dan meletakkannya di belakangnya".
 = النَّبِيُّ ذٰلِكَ ذٰلِكِ حِقْوَهُ شَعْرَهَا
 546.0 %P, ia berkata: Rasulullah ﷺ dikafani dengan tiga helai kain putih suhuliyyah (buatan Yaman) dari kapas, tanpa gamis dan tanpa serban di dalamnya. %T.
@@ -40,10 +42,12 @@
 = فَاطِمَةَ عَلِيٌّ
 554.0 %P — dalam kisah perempuan Ghamidiyyah yang Nabi ﷺ perintahkan untuk dirajam karena zina —, ia berkata: Kemudian beliau memerintahkan (agar jenazahnya diurus), lalu beliau menshalatkannya dan ia dikuburkan. %T.
 = فِيْ الْغَامِدِيَّةِ أَمَرَ بِرَجْمِهَا
+! أَمَرَ النَّبِيُّ
 555.0 %P, ia berkata: Didatangkan kepada Nabi ﷺ seorang laki-laki yang meninggal karena perbuatannya sendiri, maka beliau tidak menshalatkannya. %T. (Catatan tim: menurut mazhab Syafi'i jenazahnya tetap dishalatkan kaum muslimin; beliau tidak menshalatkannya sebagai peringatan. Kasihilah keluarga yang ditinggalkan, dan bila Anda sendiri sedang merasa berat, bicaralah dengan ustadz, keluarga, atau tenaga kesehatan.)
 = أُتِيَ النَّبِيُّ
 556.0 %P — dalam kisah perempuan yang biasa menyapu masjid —, ia berkata: Nabi ﷺ menanyakannya, lalu mereka menjawab: "Ia telah meninggal." Beliau bersabda: «Mengapa kalian tidak memberitahuku?» Seakan-akan mereka menganggap remeh perkaranya. Beliau bersabda: «Tunjukkanlah kuburnya kepadaku.» Mereka pun menunjukkannya, lalu beliau menshalatkannya. %T, kemudian beliau bersabda: «Sesungguhnya kubur-kubur ini penuh kegelapan bagi penghuninya, dan sesungguhnya Allah meneranginya bagi mereka karena shalatku atas mereka.»
 = فِيْ كَانَتْ النَّبِيُّ
+! قِصَّةِ الْمَرْأَةِ
 557.0 %P, bahwa Nabi ﷺ melarang na'yu (mengumumkan kematian dengan cara jahiliah). %T.
 = عَنِ
 558.0 %P, bahwa Nabi ﷺ mengumumkan kematian An-Najasyi pada hari wafatnya. Beliau keluar bersama mereka ke tempat shalat, membariskan mereka, dan bertakbir atasnya empat kali. %T.
@@ -60,6 +64,7 @@
 = وَيَقْرَأُ فِي التَّكْبِيْرَةِ الْأُوْلٰى
 565.0 %P, ia berkata: Aku shalat jenazah di belakang Ibnu 'Abbas, lalu ia membaca Fatihatul Kitab dan berkata: "Agar kalian mengetahui bahwa itu adalah sunnah." %T.
 = لِتَعْلَمُوْا أَنَّهَا
+! أَنَّهَا سُنَّةٌ
 566.0 %P, ia berkata: Rasulullah ﷺ menshalatkan jenazah, dan aku hafal sebagian doanya: «Ya Allah, ampunilah ia, rahmatilah ia, selamatkanlah ia, dan maafkanlah ia. Muliakanlah tempat tinggalnya, luaskanlah tempat masuknya, dan mandikanlah ia dengan air, salju, dan embun. Bersihkanlah ia dari kesalahan-kesalahan sebagaimana Engkau membersihkan kain putih dari kotoran. Gantilah untuknya rumah yang lebih baik daripada rumahnya dan keluarga yang lebih baik daripada keluarganya. Masukkanlah ia ke surga, dan lindungilah ia dari fitnah kubur dan azab neraka.» %T.
 = عَلٰى اللّٰهُمَّ وَوَسِّعْ وَنَقِّهِ الْجَنَّةَ فِتْنَةَ وَعَذَابَ
 567.0 %P, ia berkata: Apabila Rasulullah ﷺ menshalatkan jenazah, beliau membaca: «Ya Allah, ampunilah orang yang hidup dan yang mati di antara kami, yang hadir dan yang tidak hadir, yang kecil dan yang besar, yang laki-laki dan yang perempuan. Ya Allah, siapa yang Engkau hidupkan di antara kami, hidupkanlah ia di atas Islam, dan siapa yang Engkau wafatkan di antara kami, wafatkanlah ia di atas iman. Ya Allah, janganlah Engkau halangi kami dari pahalanya dan janganlah Engkau beri kami cobaan sepeninggalnya.» %T.
@@ -68,12 +73,14 @@
 = صَلَّيْتُمْ عَلَى الْمَيِّتِ
 569.0 %P%d«Bersegeralah membawa jenazah. Bila ia orang saleh, berarti kebaikan yang kalian segerakan kepadanya. Bila selain itu, berarti keburukan yang kalian letakkan dari pundak kalian.» %T.
 570.0 %P%q«Siapa yang menghadiri jenazah sampai dishalatkan, baginya satu qirath. Dan siapa yang menghadirinya sampai dikuburkan, baginya dua qirath.» Ditanyakan: "Apakah dua qirath itu?" Beliau menjawab: «Seperti dua gunung yang besar.» %T: «sampai diletakkan di liang lahad». %T: «Siapa yang mengiringi jenazah seorang muslim karena iman dan mengharap pahala, dan ia bersamanya sampai dishalatkan dan selesai dikuburkan, maka ia kembali dengan dua qirath, setiap qirath seperti gunung Uhud».
+! وَيُفْرَغَ
 571.0 %P, dari ayahnya %h, bahwa ia melihat Nabi ﷺ, Abu Bakar, dan 'Umar berjalan di depan jenazah. %T, dan An-Nasa'i serta sekelompok ulama menilainya ber-'illat karena mursal.
 = أَنَّهُ وَأَعَلَّهُ النَّسَائِيُّ وَطَائِفَةٌ بِالْإِرْسَالِ
 572.0 %P, ia berkata: Kami (kaum perempuan) dilarang mengiringi jenazah, tetapi tidak ditekankan atas kami. %T.
 573.0 %P%b«Apabila kalian melihat jenazah, berdirilah. Dan siapa yang mengiringinya, janganlah ia duduk sampai jenazah itu diletakkan.» %T.
 574.0 %P, bahwa 'Abdullah bin Yazid %h memasukkan jenazah dari arah kaki kubur, dan berkata: "Ini termasuk sunnah." %T.
 = عَبْدَ بْنَ الْمَيِّتَ
+! أَدْخَلَ الْمَيِّتَ
 575.0 %P%d«Apabila kalian meletakkan orang yang meninggal di antara kalian ke dalam kubur, ucapkanlah: "Bismillah wa 'ala millati rasulillah" (dengan nama Allah dan di atas agama Rasulullah).» %T, dan Ad-Daraquthni menilainya ber-'illat karena mauquf.
 = وَضَعْتُمْ مَوْتَاكُمْ فِي فَقُوْلُوْا مِلَّةِ وَأَعَلَّهُ الدَّارَقُطْنِيُّ بِالْوَقْفِ
 576.0 %P%b«Memecahkan tulang orang yang telah meninggal seperti memecahkannya ketika ia hidup.» Diriwayatkan oleh Abu Dawud dengan sanad sesuai syarat Muslim.
@@ -81,6 +88,7 @@
 = ابْنُ حَدِيْثِ
 578.0 %P, ia berkata: "Buatkanlah untukku liang lahad, dan tegakkanlah bata di atasku, sebagaimana yang dilakukan terhadap Rasulullah ﷺ." %T.
 = اَلْحِدُوْا
+! الْحَدُوْا
 579.0 Dalam riwayat Al-Baihaqi dari Jabir terdapat yang serupa, dan ditambahkan: Kubur beliau ditinggikan dari tanah kira-kira sejengkal. %T.
 = وَلِلْبَيْهَقِيِّ وَرُفِعَ قَبْرُهُ
 ! نَحْوُهُ
@@ -108,6 +116,7 @@
 593.0 %P%n«Janganlah kalian menguburkan orang yang meninggal di antara kalian pada malam hari kecuali bila terpaksa.» %T. Asalnya ada dalam riwayat Muslim, tetapi disebutkan: Beliau melarang keras seseorang dikuburkan pada malam hari sampai ia dishalatkan.
 594.0 %P, ia berkata: Ketika datang kabar gugurnya Ja'far, Nabi ﷺ bersabda: «Buatkanlah makanan untuk keluarga Ja'far, karena telah datang kepada mereka perkara yang menyibukkan mereka.» %T.
 = اِصْنَعُوْا
+! لِآلِ
 595.0 %P, dari ayahnya, ia berkata: Rasulullah ﷺ mengajari mereka, apabila keluar ke pekuburan, agar mengucapkan: «Semoga keselamatan tercurah kepada kalian, wahai penghuni negeri ini dari kaum mukminin dan muslimin. Sesungguhnya kami, insya Allah, akan menyusul kalian. Aku memohon kepada Allah keselamatan untuk kami dan kalian.» %T.
 = إِلَى أَهْلِ
 596.0 %P, ia berkata: Rasulullah ﷺ melewati kubur-kubur Madinah, lalu menghadapkan wajahnya kepada mereka dan bersabda: «Semoga keselamatan tercurah kepada kalian, wahai penghuni kubur. Semoga Allah mengampuni kami dan kalian. Kalian mendahului kami dan kami akan menyusul.» %T, dan ia berkata: "Hadits hasan."
@@ -121,8 +130,11 @@
 = أَنَّ قَدِ
 600.0 %P, bahwa Abu Bakar Ash-Shiddiq %h menulis untuknya: Ini adalah ketentuan zakat yang diwajibkan Rasulullah ﷺ atas kaum muslimin, dan yang diperintahkan Allah kepada Rasul-Nya. Pada dua puluh empat ekor unta ke bawah, zakatnya kambing: setiap lima ekor, satu ekor kambing. Bila mencapai dua puluh lima sampai tiga puluh lima ekor, zakatnya seekor bintu makhadh betina (unta betina umur satu tahun lebih); bila tidak ada, seekor ibnu labun jantan (unta jantan umur dua tahun lebih). Bila mencapai tiga puluh enam sampai empat puluh lima, zakatnya seekor bintu labun betina (unta betina umur dua tahun lebih). Bila mencapai empat puluh enam sampai enam puluh, zakatnya seekor hiqqah (unta betina umur tiga tahun lebih) yang sudah layak dikawini unta jantan. Bila mencapai enam puluh satu sampai tujuh puluh lima, zakatnya seekor jadza'ah (unta betina umur empat tahun lebih). Bila mencapai tujuh puluh enam sampai sembilan puluh, zakatnya dua ekor bintu labun. Bila mencapai sembilan puluh satu sampai seratus dua puluh, zakatnya dua ekor hiqqah yang sudah layak dikawini unta jantan. Bila lebih dari seratus dua puluh, maka pada setiap empat puluh ekor zakatnya seekor bintu labun, dan pada setiap lima puluh ekor seekor hiqqah. Siapa yang hanya mempunyai empat ekor unta, tidak ada zakat padanya kecuali bila pemiliknya mau. Zakat kambing yang digembalakan: bila berjumlah empat puluh sampai seratus dua puluh ekor, zakatnya seekor kambing. Bila lebih dari seratus dua puluh sampai dua ratus, zakatnya dua ekor. Bila lebih dari dua ratus sampai tiga ratus, zakatnya tiga ekor. Bila lebih dari tiga ratus, maka pada setiap seratus ekor zakatnya seekor kambing. Bila kambing gembalaan seseorang kurang satu ekor dari empat puluh, tidak ada zakat padanya kecuali bila pemiliknya mau. Tidak boleh digabungkan yang terpisah dan tidak boleh dipisahkan yang tergabung karena takut (kewajiban) zakat. Harta milik dua orang yang bercampur, keduanya saling memperhitungkan dengan sama. Tidak boleh dikeluarkan sebagai zakat hewan yang tua renta dan yang cacat, kecuali bila petugas zakat menghendakinya. Pada perak zakatnya seperempat puluh (2,5%); bila hanya seratus sembilan puluh (dirham), tidak ada zakat padanya kecuali bila pemiliknya mau. Siapa yang jumlah untanya mencapai kewajiban zakat jadza'ah tetapi tidak mempunyai jadza'ah, sedangkan ia mempunyai hiqqah, maka hiqqah itu diterima darinya dan ia menambahkan dua ekor kambing bila mudah baginya, atau dua puluh dirham. Siapa yang mencapai kewajiban zakat hiqqah tetapi tidak mempunyai hiqqah, sedangkan ia mempunyai jadza'ah, maka jadza'ah itu diterima darinya, dan petugas zakat memberinya dua puluh dirham atau dua ekor kambing. %T.
 = الصِّدِّيْقَ رَسُوْلُ عَلَى الْغَنَمُ فِيْ كُلِّ خَمْسٍ كُلِّ حِقَّةٌ مِائَةٍ شَاةٌ شَاةً شَاةً وَاحِدَةً رُبْعُ وَمِائَةً
+! وَمِائَةِ شَاةٍ شَاةٌ
+! ثَلَاثُ شِيَاهٍ
 601.0 %P, bahwa Nabi ﷺ mengutusnya ke Yaman dan memerintahkannya mengambil dari setiap tiga puluh ekor sapi seekor tabi' atau tabi'ah (sapi umur satu tahun), dari setiap empat puluh ekor seekor musinnah (sapi umur dua tahun), dan dari setiap orang (non-muslim) yang telah baligh satu dinar atau kain ma'afir yang senilai dengannya. %T, dan At-Tirmidzi menilainya hasan serta mengisyaratkan adanya perselisihan tentang ketersambungan sanadnya. %T.
 = كُلِّ فِيْ وَصْلِهِ
+! إِلَى اخْتِلَافٍ
 602.0 %P, dari ayahnya, dari kakeknya%q«Zakat kaum muslimin diambil di tempat-tempat air (penggembalaan) mereka.» %T.
 603.0 %T: «dan zakat mereka tidak diambil kecuali di kampung-kampung mereka».
 604.0 %P%q«Tidak ada kewajiban zakat atas seorang muslim pada budaknya dan tidak pula pada kudanya.» %T: «Tidak ada zakat pada budak kecuali zakat fitrah».
@@ -148,11 +160,13 @@
 615.0 %P, dari ayahnya%d«Pada tanaman yang disirami langit (hujan) dan mata air, atau yang menyerap air sendiri, zakatnya sepersepuluh; dan pada tanaman yang disirami dengan tenaga (alat), zakatnya seperdua puluh.» %T: «atau yang menyerap air dengan akarnya, zakatnya sepersepuluh; dan pada yang disirami dengan unta penimba air atau alat, zakatnya seperdua puluh».
 616.0 %P dan Mu'adz %m, bahwa Nabi ﷺ bersabda kepada keduanya: «Janganlah kalian berdua mengambil zakat kecuali dari empat jenis ini: jelai, gandum, kismis, dan kurma.» %T.
 = وَمُعَاذٍ لَا تَأْخُذَا إِلَّا مِنْ الْأَرْبَعَةِ وَالزَّبِيْبِ وَالتَّمْرِ
+! الْأَصْنَافِ الْأَرْبَعَةِ
 617.0 %T dari Mu'adz, ia berkata: "Adapun mentimun, semangka, delima, dan tebu, Rasulullah ﷺ telah memaafkannya (tidak mewajibkan zakatnya)." %T.
 = فَأَمَّا الْقِثَّاءُ وَالْبِطِّيْخُ وَالرُّمَّانُ وَالْقَصَبُ فَقَدْ رَسُوْلُ
 618.0 %P, ia berkata: Rasulullah ﷺ memerintahkan kami: «Apabila kalian menaksir (buah), ambillah (zakatnya) dan tinggalkanlah sepertiga. Bila kalian tidak meninggalkan sepertiga, tinggalkanlah seperempat.» %T.
 619.0 %P, ia berkata: Rasulullah ﷺ memerintahkan agar anggur ditaksir sebagaimana kurma ditaksir, dan zakatnya diambil dalam bentuk kismis. %T.
 = أَمَرَ أَنْ
+! أَمَرَ رَسُوْلُ
 620.0 %P, dari ayahnya, dari kakeknya, bahwa seorang perempuan datang kepada Nabi ﷺ bersama putrinya, dan di tangan putrinya ada dua gelang emas. Beliau bertanya kepadanya: «Apakah engkau memberikan zakat ini?» Ia menjawab: "Tidak." Beliau bersabda: «Apakah engkau senang bila pada hari kiamat Allah memakaikan kepadamu dua gelang dari api neraka karena keduanya?» Maka ia melepaskan keduanya. %T.
 = أَتَتِ فَأَلْقَتْهُمَا
 621.0 Al-Hakim menilainya shahih dari hadits 'Aisyah.

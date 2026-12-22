@@ -22,12 +22,15 @@
 = وَفِيْ حَدِيْثِ
 277.0 Dalam riwayat Muslim dari Malik bin Al-Huwairits %h terdapat yang serupa dengan hadits Ibnu 'Umar, tetapi ia berkata: "sampai kedua tangannya sejajar dengan ujung kedua telinganya".
 = حَدِيْثِ وَلٰكِنْ
+! نَحْوُ حَدِيْثِ
 278.0 %P, ia berkata: Aku shalat bersama Nabi ﷺ, lalu beliau meletakkan tangan kanannya di atas tangan kirinya di dadanya. %T.
 = يَدِهِ
 279.0 %P%q«Tidak ada shalat bagi orang yang tidak membaca Ummul Qur'an.» %T. Dalam satu riwayat Ibnu Hibban dan Ad-Daraquthni: «Tidak sah shalat yang di dalamnya tidak dibaca Fatihatul Kitab.» Dalam riwayat lain dari Ahmad, Abu Dawud, At-Tirmidzi, dan Ibnu Hibban: «Barangkali kalian membaca di belakang imam kalian?» Kami menjawab: "Ya." Beliau bersabda: «Janganlah kalian lakukan kecuali dengan Fatihatul Kitab, karena tidak ada shalat bagi orang yang tidak membacanya.»
 = حِبَّانَ وَالدَّارَقُطْنِيِّ صَلَاةٌ فِيْهَا أُخْرٰى لِأَحْمَدَ وَأَبِيْ وَابْنِ
+! وَالتِّرْمِذِيِّ وَابْنِ
 280.0 %P, bahwa Nabi ﷺ, Abu Bakar, dan 'Umar membuka shalat dengan "Alhamdu lillahi rabbil 'alamin". %T: mereka tidak menyebut "Bismillahir rahmanir rahim" pada awal bacaan maupun akhirnya. Dalam satu riwayat Ahmad, An-Nasa'i, dan Ibnu Khuzaimah: mereka tidak mengeraskan "Bismillahir rahmanir rahim". Dalam riwayat lain dari Ibnu Khuzaimah: mereka melirihkannya. Dengan inilah dipahami penafian dalam riwayat Muslim, berbeda dengan orang yang menganggapnya ber-'illat.
 = لِأَحْمَدَ وَالنَّسَائِيِّ لَا يَجْهَرُوْنَ بِ وَفِيْ أُخْرٰى لِابْنِ خُزَيْمَةَ وَعَلٰى يُحْمَلُ النَّفْيُ رِوَايَةِ لِمَنْ أَعَلَّهَا
+! وَالنَّسَائِيِّ وَابْنِ
 281.0 %P, ia berkata: Aku shalat di belakang Abu Hurairah, lalu ia membaca "Bismillahir rahmanir rahim", kemudian membaca Ummul Qur'an, sampai ketika mencapai "wa ladh dhallin" ia mengucapkan "amin". Setiap kali sujud dan bangkit dari duduk ia mengucapkan "Allahu akbar". Kemudian setelah salam ia berkata: "Demi Dzat yang jiwaku berada di tangan-Nya, sungguh akulah yang paling serupa shalatnya dengan Rasulullah ﷺ di antara kalian." %T.
 282.0 %P%q«Apabila kalian membaca Al-Fatihah, bacalah "Bismillahir rahmanir rahim", karena ia adalah salah satu ayatnya.» Diriwayatkan oleh Ad-Daraquthni, dan ia membenarkan bahwa hadits ini mauquf.
 = قَرَأْتُمُ الْفَاتِحَةَ فَاقْرَءُوْا فَإِنَّهَا إِحْدٰى آيَاتِهَا وَصَوَّبَ وَقْفَهُ
@@ -35,8 +38,10 @@
 = مِنْ آمِيْنَ
 284.0 Dalam riwayat Abu Dawud dan At-Tirmidzi, dari hadits Wail bin Hujr, terdapat yang semisalnya.
 = نَحْوُهُ
+! وَالتِّرْمِذِيِّ مِنْ حَدِيْثِ وَائِلِ
 285.0 %P, ia berkata: Seorang laki-laki datang kepada Nabi ﷺ lalu berkata: "Aku tidak mampu menghafal sesuatu pun dari Al-Qur'an, maka ajarkanlah kepadaku apa yang mencukupiku." Beliau bersabda: «Ucapkanlah: Subhanallah, walhamdulillah, wa la ilaha illallah, wallahu akbar, wa la haula wa la quwwata illa billahil 'aliyyil 'azhim ...» (dan seterusnya). %T.
 = إِلَّا قُوَّةَ إِلَّا
+! الْعَظِيْمِ الْحَدِيْثَ
 286.0 %P, ia berkata: Rasulullah ﷺ shalat mengimami kami. Dalam shalat Zhuhur dan Ashar, pada dua rakaat pertama beliau membaca Fatihatul Kitab dan dua surah, dan terkadang memperdengarkan ayat kepada kami. Beliau memanjangkan rakaat pertama. Pada dua rakaat terakhir beliau membaca Fatihatul Kitab. %T.
 = الرَّكْعَةَ الْأُوْلٰى
 287.0 %P, ia berkata: Kami biasa memperkirakan lama berdirinya Rasulullah ﷺ dalam shalat Zhuhur dan Ashar. Kami memperkirakan berdirinya beliau pada dua rakaat pertama shalat Zhuhur selama bacaan "Alif lam mim tanzil" (As-Sajdah), dan pada dua rakaat terakhir setengahnya. Pada dua rakaat pertama shalat Ashar selama dua rakaat terakhir Zhuhur, dan pada dua rakaat terakhir setengah dari itu. %T.
@@ -50,6 +55,8 @@
 = وَلِلطَّبَرَانِيِّ يُدِيْمُ ذٰلِكَ
 292.0 %P, ia berkata: Aku shalat bersama Nabi ﷺ; tidaklah beliau melewati ayat rahmat melainkan berhenti padanya untuk memohon, dan tidaklah melewati ayat azab melainkan memohon perlindungan darinya. %T.
 = مِنْهَا
+! بِهِ آيَةُ رَحْمَةٍ
+! وَلَا آيَةُ عَذَابٍ
 293.0 %P%q«Ketahuilah, sesungguhnya aku dilarang membaca Al-Qur'an ketika rukuk atau sujud. Adapun rukuk, agungkanlah Tuhan di dalamnya; dan adapun sujud, bersungguh-sungguhlah berdoa, karena doa itu sangat layak dikabulkan untuk kalian.» %T.
 = فِي
 294.0 %P, ia berkata: Rasulullah ﷺ dalam rukuk dan sujudnya membaca: «Subhanakallahumma wa bihamdik, allahummaghfir li» (Mahasuci Engkau ya Allah dan aku memuji-Mu. Ya Allah, ampunilah aku). %T.
@@ -82,6 +89,7 @@
 309.0 Dalam riwayat Al-Baihaqi dari Ibnu 'Abbas %m: Rasulullah ﷺ mengajarkan kepada kami doa yang kami baca dalam qunut shalat Shubuh. %T.
 = وَلِلْبَيْهَقِيِّ دُعَاءً فِي
 310.0 %P%q«Apabila salah seorang dari kalian sujud, janganlah ia turun seperti turunnya unta, dan hendaklah ia meletakkan kedua tangannya sebelum kedua lututnya.» %T. Hadits ini lebih kuat daripada hadits Wail:
+! حَدِيْثِ وَائِلٍ
 311.0 "Aku melihat Rasulullah ﷺ, apabila sujud, beliau meletakkan kedua lututnya sebelum kedua tangannya." %T. Sebab, hadits yang pertama memiliki syahid (penguat) dari hadits:
 = فَإِنَّ لِلْأَوَّلِ شَاهِدًا
 312.0 Ibnu 'Umar yang dinilai shahih oleh Ibnu Khuzaimah, dan disebutkan Al-Bukhari secara mu'allaq dan mauquf.
@@ -91,9 +99,11 @@
 314.0 %P, ia berkata: Rasulullah ﷺ menoleh kepada kami lalu bersabda: «Apabila salah seorang dari kalian shalat, hendaklah ia membaca: "At-tahiyyatu lillah, wash shalawatu wath thayyibat. As-salamu 'alaika ayyuhan nabiyyu wa rahmatullahi wa barakatuh. As-salamu 'alaina wa 'ala 'ibadillahish shalihin. Asyhadu alla ilaha illallah, wa asyhadu anna Muhammadan 'abduhu wa rasuluh" (Segala penghormatan, shalawat, dan kebaikan bagi Allah. Semoga keselamatan, rahmat Allah, dan keberkahan-Nya tercurah kepadamu, wahai Nabi. Semoga keselamatan tercurah kepada kami dan hamba-hamba Allah yang saleh. Aku bersaksi bahwa tidak ada tuhan selain Allah, dan aku bersaksi bahwa Muhammad adalah hamba dan utusan-Nya). Kemudian hendaklah ia memilih doa yang paling ia sukai, lalu berdoa.» %T: Kami dahulu mengucapkannya sebelum tasyahhud diwajibkan atas kami. %T: bahwa Nabi ﷺ mengajarinya tasyahhud dan memerintahkannya mengajarkannya kepada orang-orang.
 = كُنَّا عَلَيْنَا التَّشَهُّدُ عَلَّمَهُ التَّشَهُّدَ النَّاسَ
 ! قَبْلَ أَنْ يُفْرَضَ عَلَيْنَا التَّشَهُّدُ
+! أَنْ يُعَلِّمَهُ
 315.0 %T dari Ibnu 'Abbas %m: Rasulullah ﷺ mengajarkan tasyahhud kepada kami: «At-tahiyyatul mubarakatush shalawatuth thayyibatu lillah (segala penghormatan yang penuh berkah, shalawat, dan kebaikan bagi Allah) ...» sampai akhirnya.
 316.0 %P, ia berkata: Rasulullah ﷺ mendengar seorang laki-laki berdoa dalam shalatnya tanpa mengagungkan Allah dan tanpa bershalawat kepada Nabi ﷺ, lalu beliau bersabda: «Orang ini tergesa-gesa.» Kemudian beliau memanggilnya dan bersabda: «Apabila salah seorang dari kalian shalat, hendaklah ia mulai dengan mengagungkan Tuhannya dan menyanjung-Nya, kemudian bershalawat kepada Nabi ﷺ, kemudian berdoa dengan apa yang ia kehendaki.» %T.
 = عَلَى بِتَمْجِيْدِ رَبِّهِ عَلَى
+! سَمِعَ رَسُوْلُ
 317.0 %P, ia berkata: Basyir bin Sa'd berkata: "Wahai Rasulullah, Allah memerintahkan kami bershalawat kepadamu. Bagaimana kami bershalawat kepadamu?" Beliau diam, kemudian bersabda: Ucapkanlah: «Allahumma shalli 'ala Muhammad, wa 'ala ali Muhammad, kama shallaita 'ala ali Ibrahim, wa barik 'ala Muhammad, wa 'ala ali Muhammad, kama barakta 'ala ali Ibrahima fil 'alamina innaka hamidum majid (Ya Allah, limpahkanlah shalawat kepada Muhammad dan keluarga Muhammad sebagaimana Engkau melimpahkan shalawat kepada keluarga Ibrahim, dan berkahilah Muhammad dan keluarga Muhammad sebagaimana Engkau memberkahi keluarga Ibrahim. Di seluruh alam, sesungguhnya Engkau Maha Terpuji lagi Maha Mulia). Adapun salam, sebagaimana yang telah kalian ketahui.» %T. Ibnu Khuzaimah menambahkan di dalamnya: "Bagaimana kami bershalawat kepadamu apabila kami bershalawat kepadamu dalam shalat kami?"
 = بَشِيْرُ بْنُ سَعْدٍ أَمَرَنَا اَللّٰهُمَّ صَلَّيْنَا فِيْ
 318.0 %P%q«Apabila salah seorang dari kalian bertasyahhud, hendaklah ia memohon perlindungan kepada Allah dari empat perkara dengan membaca: "Ya Allah, aku berlindung kepada-Mu dari azab Jahannam, dari azab kubur, dari fitnah kehidupan dan kematian, dan dari keburukan fitnah Al-Masih Ad-Dajjal."» %T: «Apabila salah seorang dari kalian selesai dari tasyahhud akhir».
@@ -111,6 +121,7 @@
 = سَبَّحَ دُبُرَ كُلِّ وَكَبَّرَ تِسْعٌ
 325.0 %P, bahwa Rasulullah ﷺ bersabda kepadanya: «Aku berwasiat kepadamu, wahai Mu'adz: jangan sekali-kali engkau meninggalkan setelah setiap shalat untuk membaca: "Allahumma a'inni 'ala dzikrika wa syukrika wa husni 'ibadatik" (Ya Allah, tolonglah aku untuk mengingat-Mu, bersyukur kepada-Mu, dan memperbaiki ibadah kepada-Mu).» %T.
 = دُبُرَ
+! أَنْ تَقُوْلَ
 326.0 %P%q«Siapa yang membaca ayat Kursi setelah setiap shalat wajib, tidak ada yang menghalanginya masuk surga selain kematian.» %T, dan Ath-Thabarani menambahkan di dalamnya: «dan qul huwallahu ahad».
 = آيَةَ الْكُرْسِيِّ دُبُرَ يَمْنَعْهُ مِنْ دُخُوْلِ الْجَنَّةِ إِلَّا الْمَوْتُ الطَّبَرَانِيُّ
 327.0 %P%q«Shalatlah kalian sebagaimana kalian melihat aku shalat.» %T.
@@ -125,6 +136,7 @@
 = صَلّٰى يُسَلِّمَ
 331.0 %P, ia berkata: Nabi ﷺ mengerjakan salah satu dari dua shalat petang (Zhuhur atau Ashar) dua rakaat, kemudian salam. Lalu beliau berdiri menuju sebatang kayu di bagian depan masjid dan meletakkan tangannya di atasnya. Di antara orang-orang itu ada Abu Bakar dan 'Umar, tetapi keduanya segan berbicara kepada beliau. Orang-orang yang bergegas pun keluar dan berkata: "Shalat telah diqashar." Ada seorang laki-laki yang Nabi ﷺ memanggilnya Dzul Yadain, ia berkata: "Wahai Rasulullah, apakah engkau lupa ataukah shalat telah diqashar?" Beliau menjawab: «Aku tidak lupa dan shalat tidak diqashar.» Ia berkata: "Bahkan engkau telah lupa." Maka beliau shalat dua rakaat, kemudian salam, kemudian bertakbir lalu sujud seperti sujudnya yang biasa atau lebih lama, kemudian mengangkat kepalanya dan bertakbir. %T: "shalat Ashar". %T: Beliau bertanya: «Benarkah (yang dikatakan) Dzul Yadain?» Mereka memberi isyarat: "Ya." Hadits ini ada dalam Ash-Shahihain, tetapi dengan lafaz: "mereka berkata". %T: Beliau tidak sujud sampai Allah menjadikannya yakin akan hal itu.
 = النَّبِيُّ قُصِرَتْ تُقْصَرْ صَلَاةَ وَهِيَ لٰكِنْ بِلَفْظِ فَقَالُوْا وَلَمْ يَسْجُدْ
+! فَقَالُوْا قُصِرَتِ
 332.0 %P, bahwa Nabi ﷺ shalat mengimami mereka, lalu beliau lupa, maka beliau sujud dua kali, kemudian tasyahhud, kemudian salam. %T.
 334.0 %P%q«Apabila salah seorang dari kalian ragu dalam shalatnya sehingga tidak tahu berapa rakaat ia telah shalat, tiga atau empat, hendaklah ia membuang keraguan itu dan berpegang pada yang ia yakini, kemudian sujud dua kali sebelum salam. Bila ternyata ia shalat lima rakaat, kedua sujud itu menggenapkan shalatnya. Bila ternyata ia shalat dengan sempurna, keduanya menjadi penghinaan bagi setan.» %T.
 = تَمَامًا
@@ -152,6 +164,7 @@
 = نَمُرُّ وَهُوَ فِي
 347.0 %P, (ia berkata): Nabi ﷺ membacakan Al-Qur'an kepada kami. Apabila melewati ayat sajdah, beliau bertakbir dan sujud, dan kami pun sujud bersamanya. Diriwayatkan oleh Abu Dawud dengan sanad yang di dalamnya ada kelemahan.
 348.0 %P, bahwa apabila datang kepada Nabi ﷺ perkara yang menggembirakannya, beliau tersungkur sujud kepada Allah. %T.
+! أَمْرٌ يَسُرُّهُ
 349.0 %P, ia berkata: Nabi ﷺ sujud dan memanjangkan sujudnya, kemudian mengangkat kepalanya dan bersabda: «Sesungguhnya Jibril datang kepadaku dan memberiku kabar gembira, maka aku sujud kepada Allah sebagai rasa syukur.» %T.
 = النَّبِيُّ إِنَّ جِبْرِيْلَ فَبَشَّرَنِيْ فَسَجَدْتُ لِلّٰهِ شُكْرًا
 350.0 %P, bahwa Nabi ﷺ mengutus 'Ali ke Yaman — lalu ia menyebutkan haditsnya —. Ia berkata: 'Ali menulis surat tentang masuk Islamnya mereka. Ketika Rasulullah ﷺ membaca surat itu, beliau tersungkur sujud. %T.

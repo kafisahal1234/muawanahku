@@ -8,6 +8,7 @@
 1262.0 %P, ia berkata: Seorang laki-laki datang kepada Nabi ﷺ meminta izin untuk berjihad, lalu beliau bertanya: «Apakah kedua orang tuamu masih hidup?» Ia menjawab: "Ya." Beliau bersabda: «Maka berjihadlah dengan berbakti kepada keduanya.» %T.
 1263.0 %T dari hadits Abu Sa'id yang semisalnya, dan ditambahkan: «Kembalilah dan mintalah izin kepada keduanya. Bila keduanya mengizinkanmu (pergilah); dan bila tidak, berbaktilah kepada keduanya.»
 = ارْجِعْ
+! سَعِيْدٍ نَحْوُهُ
 1264.0 %P%q«Aku berlepas diri dari setiap muslim yang tinggal di tengah-tengah orang musyrik.» Diriwayatkan oleh Ats-Tsalatsah, dan sanadnya shahih. %T. (Catatan tim: para ulama menerangkan bahwa ini bagi yang tidak dapat menjalankan agamanya di sana.)
 = الثَّلَاثَةُ
 1265.0 %P%q«Tidak ada hijrah setelah penaklukan (Makkah), tetapi yang ada adalah jihad dan niat.» %T.
@@ -22,6 +23,7 @@
 1270.0 %P, bahwa Nabi ﷺ apabila hendak melakukan suatu peperangan, beliau menyamarkannya dengan yang lain. %T.
 1271.0 %P, bahwa An-Nu'man bin Muqarrin berkata: "Aku menyaksikan Rasulullah ﷺ, apabila tidak berperang di awal siang, beliau menunda perang sampai matahari tergelincir, angin berembus, dan pertolongan turun." %T.
 = النُّعْمَانَ بْنَ
+! أَوَّلَ النَّهَارِ
 1272.0 %P, ia berkata: Rasulullah ﷺ ditanya tentang perkampungan orang-orang musyrik yang diserang pada malam hari sehingga mengenai istri-istri dan anak-anak mereka. Beliau menjawab: «Mereka termasuk golongan mereka.» %T. (Catatan tim: ini tentang yang terkena tanpa sengaja; sengaja membunuh perempuan dan anak-anak dilarang, seperti pada hadits 1274.)
 1273.0 %P, bahwa Nabi ﷺ bersabda kepada seorang laki-laki yang mengikutinya pada hari Badar: «Kembalilah, aku tidak akan meminta pertolongan kepada orang musyrik.» %T.
 = تَبِعَهُ يَوْمَ ارْجِعْ
@@ -39,11 +41,13 @@
 1280.0 %P, bahwa Nabi ﷺ memutuskan barang yang melekat pada musuh yang terbunuh adalah milik orang yang membunuhnya. %T, dan asalnya ada pada riwayat Muslim.
 1281.0 %P — dalam kisah terbunuhnya Abu Jahal —, ia berkata: Keduanya bersegera menyerangnya dengan pedang mereka sampai membunuhnya, kemudian keduanya pergi kepada Rasulullah ﷺ dan memberitahukannya. Beliau bertanya: «Siapa di antara kalian berdua yang membunuhnya? Apakah kalian telah mengusap pedang kalian?» Keduanya menjawab: "Belum." Beliau melihat kedua pedang itu lalu bersabda: «Kalian berdua telah membunuhnya, dan barang yang melekat padanya untuk Mu'adz bin 'Amr bin Al-Jamuh.» %T.
 = فِيْ ابْنِ
+! قِصَّةِ قَتْلِ
 1282.0 %P, bahwa Nabi ﷺ memasang manjaniq (pelontar batu) terhadap penduduk Tha'if. Diriwayatkan oleh Abu Dawud dalam Al-Marasil. %T. Al-'Uqaili menyambungkannya dengan sanad yang lemah dari 'Ali %h.
 = فِي الْمَرَاسِيْلِ وَوَصَلَهُ الْعُقَيْلِيُّ عَلِيٍّ
 1283.0 %P, bahwa Nabi ﷺ memasuki Makkah dengan mengenakan topi baja di kepalanya. Ketika beliau melepasnya, seorang laki-laki datang kepada beliau dan berkata: "Ibnu Khathal bergantung pada kain penutup Ka'bah." Beliau bersabda: «Bunuhlah ia.» %T.
 1284.0 %P, bahwa Rasulullah ﷺ pada hari Badar menghukum mati tiga orang (tawanan). Diriwayatkan oleh Abu Dawud dalam Al-Marasil. %T.
 = ثَلَاثَةً صَبْرًا فِي الْمَرَاسِيْلِ
+! قَتَلَ يَوْمَ
 1285.0 %P, bahwa Rasulullah ﷺ menebus dua orang laki-laki muslim dengan seorang laki-laki musyrik. %T, dan asalnya ada pada riwayat Muslim.
 1286.0 %P%n«Sesungguhnya suatu kaum apabila masuk Islam, mereka telah menjaga darah dan harta mereka.» %T.
 = إِنَّ
@@ -117,11 +121,13 @@
 = وَأَخْرَجَهُ حَدِيْثِ بِلَفْظِ نَهٰى وَزَادَ
 1321.0 %P, ia berkata: Rasulullah ﷺ pada hari Khaibar melarang daging keledai jinak dan mengizinkan daging kuda. %T. Dalam lafaz Al-Bukhari: "dan memberi keringanan".
 = الْبُخَارِيِّ وَرَخَّصَ
+! وَفِيْ لَفْظِ الْبُخَارِيِّ
 1322.0 %P, ia berkata: Kami berperang bersama Rasulullah ﷺ dalam tujuh peperangan, dan kami memakan belalang. %T.
 1323.0 %P — dalam kisah kelinci —, ia berkata: Ia menyembelihnya lalu mengirimkan pangkal pahanya kepada Rasulullah ﷺ, dan beliau menerimanya. %T.
 = قِصَّةِ فَقَبِلَهُ
 1324.0 %P, ia berkata: Rasulullah ﷺ melarang membunuh empat macam binatang: semut, lebah, burung hud-hud, dan burung shurad. %T.
 = النَّمْلَةِ
+! وَالنَّحْلَةِ وَالْهُدْهُدِ وَالصُّرَدِ
 1325.0 %P, ia berkata: Aku bertanya kepada Jabir: "Apakah dhabu' (sejenis hyena) itu binatang buruan?" Ia menjawab: "Ya." Aku bertanya: "Apakah Rasulullah ﷺ mengatakannya?" Ia menjawab: "Ya." %T.
 = لِجَابِرٍ رَسُوْلُ نَعَمْ
 1326.0 %P, bahwa ia ditanya tentang landak, lalu ia membaca: "{1|Katakanlah..memakannya}" ... dan seterusnya. Lalu seorang syaikh di dekatnya berkata: Aku mendengar Abu Hurairah berkata: Binatang itu disebutkan di hadapan Nabi ﷺ, lalu beliau bersabda: «(Ia adalah) salah satu dari yang buruk-buruk.» %T.
@@ -184,6 +190,7 @@
 1356.0 Ibnu Hibban mengeluarkan yang semisalnya dari hadits Anas.
 + وَأَخْرَجَ ابْنُ حِبَّانَ: مِنْ حَدِيْثِ أَنَسٍ نَحْوَهُ.
 1357.0 %P, bahwa Rasulullah ﷺ memerintahkan mereka agar anak laki-laki diaqiqahi dengan dua ekor kambing yang sepadan, dan anak perempuan dengan seekor kambing. %T.
+! أَنْ يُعَقَّ
 1358.0 Ahmad dan Al-Arba'ah mengeluarkan yang semisalnya dari Ummu Kurz Al-Ka'biyyah.
 + وَأَخْرَجَ أَحْمَدُ وَالْأَرْبَعَةُ عَنْ أُمِّ كُرْزٍ الْكَعْبِيَّةِ نَحْوَهُ.
 1359.0 %P%b«Setiap anak tergadai dengan aqiqahnya; disembelihkan untuknya pada hari ketujuh, dicukur rambutnya, dan diberi nama.» %T.
@@ -203,6 +210,7 @@
 1366.0 %P, ia berkata: Seorang Badui datang kepada Nabi ﷺ lalu bertanya: "Wahai Rasulullah, apa dosa-dosa besar itu?" Lalu ia menyebutkan haditsnya, dan di dalamnya: Aku bertanya: "Apa itu sumpah ghamus?" Beliau menjawab: «Sumpah yang dengannya seseorang mengambil harta seorang muslim, padahal ia berdusta dalam sumpahnya.» %T.
 1367.0 %P, tentang firman Allah Ta'ala: "{1|Allah tidak..sengaja}", ia berkata: "Yaitu ucapan seseorang: 'Tidak, demi Allah,' dan 'Benar, demi Allah.'" %T, dan Abu Dawud menyebutkannya secara marfu'.
 = وَأَوْرَدَهُ مَرْفُوْعًا
+! هُوَ قَوْلُ
 1368.0 %P%q«Sesungguhnya Allah mempunyai sembilan puluh sembilan nama. Siapa yang menghafal (dan memahami)nya, ia masuk surga.» %T. At-Tirmidzi dan Ibnu Hibban menyebutkan nama-nama itu satu per satu, dan yang benar menurut penelitian, penyebutannya adalah sisipan dari sebagian perawi.
 = إِنَّ وَسَاقَ الْأَسْمَاءَ وَالتَّحْقِيْقُ أَنَّ سَرْدَهَا إِدْرَاجٌ بَعْضِ
 1369.0 %P%q«Siapa yang diperlakukan baik lalu ia mengucapkan kepada pelakunya: "Jazakallahu khairan (semoga Allah membalasmu dengan kebaikan)," sungguh ia telah menyampaikan pujian yang sempurna.» %T.

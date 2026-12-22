@@ -2,10 +2,12 @@
 + بَابُ الْمَوَاقِيْتِ
 151.0 %P, bahwa Nabi Allah ﷺ bersabda: «Waktu Zhuhur adalah apabila matahari telah tergelincir sampai bayangan seseorang sama dengan tingginya, selama belum masuk waktu Ashar. Waktu Ashar adalah selama matahari belum menguning. Waktu shalat Maghrib adalah selama mega merah belum hilang. Waktu shalat Isya adalah sampai pertengahan malam. Dan waktu shalat Shubuh adalah sejak terbit fajar selama matahari belum terbit.» %T.
 152.0 Dalam riwayatnya pula, dari hadits Buraidah tentang waktu Ashar: «dan matahari masih putih bersih».
+! فِي الْعَصْرِ
 153.0 Dan dari hadits Abu Musa: «dan matahari masih tinggi».
 ! وَمِنْ حَدِيْثِ
 154.0 %P, ia berkata: Rasulullah ﷺ shalat Ashar, kemudian salah seorang dari kami pulang ke tempat tinggalnya di ujung Madinah sedangkan matahari masih terang. Beliau suka mengakhirkan shalat Isya, dan tidak suka tidur sebelumnya serta berbincang-bincang sesudahnya. Beliau selesai dari shalat Shubuh ketika seseorang telah dapat mengenali orang yang duduk di sebelahnya, dan beliau membaca enam puluh sampai seratus ayat. %T.
 = يُصَلِّي
+! مِنَ الْعِشَاءِ
 155.0 Dalam riwayat keduanya, dari hadits Jabir: Shalat Isya kadang-kadang (disegerakan) dan kadang-kadang (diakhirkan): bila beliau melihat mereka sudah berkumpul, beliau menyegerakannya; dan bila melihat mereka lambat datang, beliau mengakhirkannya. Adapun shalat Shubuh, Nabi ﷺ mengerjakannya ketika hari masih gelap.
 = وَعِنْدَهُمَا أَبْطَؤُوْا
 ! وَالصُّبْحُ
@@ -15,13 +17,16 @@
 158.0 %P, ia berkata: Pada suatu malam Rasulullah ﷺ mengakhirkan shalat Isya hingga berlalu sebagian besar malam. Kemudian beliau keluar, lalu shalat, dan bersabda: «Sungguh inilah waktunya, seandainya aku tidak memberatkan umatku.» %T.
 159.0 %P%q«Apabila panas sangat menyengat, tunggulah cuaca agak dingin untuk (mengerjakan) shalat, karena panas yang sangat menyengat itu berasal dari hembusan neraka Jahannam.» %T.
 160.0 %P%q«Kerjakanlah shalat Shubuh ketika sudah benar-benar masuk waktu Shubuh, karena hal itu lebih besar pahalanya bagi kalian.» %T.
+! لِأُجُوْرِكُمْ
 161.0 %P%b«Siapa yang mendapatkan satu rakaat shalat Shubuh sebelum matahari terbit, maka ia telah mendapatkan shalat Shubuh. Dan siapa yang mendapatkan satu rakaat shalat Ashar sebelum matahari terbenam, maka ia telah mendapatkan shalat Ashar.» %T.
 162.0 Dalam riwayat Muslim dari 'Aisyah semisalnya, dan disebutkan: «satu sujud» sebagai ganti «satu rakaat». Kemudian ia berkata: «Yang dimaksud dengan sujud adalah rakaat».
 + وَلِمُسْلِمٍ عَنْ عَائِشَةَ نَحْوُهُ، وَقَالَ: «سَجْدَةً» بَدَلَ «رَكْعَةً». ثُمَّ قَالَ: «وَالسَّجْدَةُ إِنَّمَا هِيَ الرَّكْعَةُ».
+! بَدَلَ رَكْعَةٍ
 163.0 %P%s«Tidak ada shalat setelah Shubuh sampai matahari terbit, dan tidak ada shalat setelah Ashar sampai matahari terbenam.» %T. Lafaz Muslim: «Tidak ada shalat setelah shalat Fajar».
 = الشَّمْسُ مُسْلِمٍ
 164.0 Dalam riwayatnya pula dari 'Uqbah bin 'Amir: Ada tiga waktu yang Rasulullah ﷺ melarang kami mengerjakan shalat dan menguburkan orang mati di dalamnya: ketika matahari terbit bersinar sampai meninggi, ketika tepat tengah hari sampai matahari tergelincir, dan ketika matahari condong hendak terbenam. Hukum yang kedua (larangan saat tengah hari) menurut Asy-Syafi'i (diriwayatkan) dari:
 = نُصَلِّيَ فِيْهِنَّ فِيْهِنَّ تَتَضَيَّفُ الشَّمْسُ وَالْحُكْمُ الشَّافِعِيِّ
+! الشَّافِعِيِّ مِنْ
 165.0 hadits Abu Hurairah dengan sanad yang lemah, dan ia menambahkan: «kecuali pada hari Jum'at».
 = حَدِيْثِ وَزَادَ
 166.0 Demikian pula semisalnya dalam riwayat Abu Dawud dari Abu Qatadah.
@@ -43,6 +48,7 @@
 173.0 Dalam riwayat At-Tirmidzi, dari hadits Ibnu 'Umar, terdapat yang semisalnya, tanpa (menyebut) pertengahan waktu, dan hadits ini juga lemah.
 + وَلِلتِّرْمِذِيِّ مِنْ حَدِيْثِ ابْنِ عُمَرَ نَحْوُهُ، دُوْنَ الْأَوْسَطِ، وَهُوَ ضَعِيْفٌ أَيْضًا.
 174.0 %P%b«Tidak ada shalat setelah fajar kecuali dua sujud (dua rakaat).» %T. Dalam riwayat 'Abdurrazzaq: «Tidak ada shalat setelah terbit fajar kecuali dua rakaat fajar».
+! وَفِيْ رِوَايَةِ عَبْدِ
 175.0 Yang semisalnya diriwayatkan Ad-Daraquthni dari 'Abdullah bin 'Amr bin Al-'Ash.
 = وَمِثْلُهُ لِلدَّارَقُطْنِيِّ ابْنِ
 176.0 %P, ia berkata: Rasulullah ﷺ shalat Ashar, kemudian masuk ke rumahku, lalu shalat dua rakaat. Aku pun bertanya kepadanya, maka beliau bersabda: «Aku disibukkan dari dua rakaat setelah Zhuhur, maka aku mengerjakannya sekarang.» Aku bertanya: "Apakah kami juga mengqadhanya bila terlewat?" Beliau menjawab: «Tidak.» %T.
@@ -57,6 +63,7 @@
 + وَعَنْ أَبِيْ مَحْذُوْرَةَ رَضِيَ اللهُ عَنْهُ أَنَّ النَّبِيَّ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ عَلَّمَهُ الْأَذَانَ، فَذَكَرَ فِيْهِ التَّرْجِيْعَ. أَخْرَجَهُ مُسْلِمٌ. وَلٰكِنْ ذَكَرَ التَّكْبِيْرَ فِيْ أَوَّلِهِ مَرَّتَيْنِ فَقَطْ، وَرَوَاهُ الْخَمْسَةُ فَذَكَرُوْهُ مُرَبَّعًا.
 181.0 %P, ia berkata: Bilal diperintahkan menggenapkan (lafaz) adzan dan mengganjilkan iqamah, kecuali (lafaz) iqamah, yaitu ucapan "qad qamatish shalah". %T, dan Muslim tidak menyebutkan pengecualian itu. %T: Nabi ﷺ memerintahkan Bilal.
 = قَوْلَهُ يَذْكُرْ مُسْلِمٌ الِاسْتِثْنَاءَ أَمَرَ بِلَالًا
+! أَمَرَ النَّبِيُّ
 182.0 %P, ia berkata: Aku melihat Bilal mengumandangkan adzan, dan aku mengikuti gerak mulutnya ke sana dan ke sini, sedangkan kedua jarinya di kedua telinganya. %T: Ia meletakkan kedua jarinya di kedua telinganya. %T: Ia memalingkan lehernya ketika sampai pada "hayya 'alash shalah", ke kanan dan ke kiri, dan ia tidak berputar. %T.
 = وَأَتَتَبَّعُ
 183.0 %P, bahwa Nabi ﷺ mengagumi suaranya, lalu beliau mengajarinya adzan. %T.
@@ -64,7 +71,9 @@
 184.0 %P, ia berkata: Aku shalat dua hari raya bersama Nabi ﷺ bukan hanya sekali atau dua kali, tanpa adzan dan tanpa iqamah. %T.
 185.0 Yang semisalnya terdapat dalam hadits muttafaq 'alaih dari Ibnu 'Abbas %m dan lainnya.
 = وَنَحْوُهُ فِي الْمُتَّفَقِ
+! عَنْهُمَا وَغَيْرِهِ
 186.0 %P — dalam hadits panjang tentang tertidurnya mereka dari shalat —: Kemudian Bilal mengumandangkan adzan, lalu Rasulullah ﷺ shalat sebagaimana yang biasa beliau lakukan setiap hari. %T.
+! فِيْ نَوْمِهِمْ
 187.0 Dalam riwayatnya pula dari Jabir, bahwa Nabi ﷺ tiba di Muzdalifah, lalu di sana beliau shalat Maghrib dan Isya dengan satu adzan dan dua iqamah.
 ! أَتَى الْمُزْدَلِفَةَ
 188.0 Dalam riwayatnya pula dari Ibnu 'Umar: Beliau menjama' antara Maghrib dan Isya dengan satu iqamah. %T: "untuk setiap shalat". %T: "dan tidak dikumandangkan adzan pada salah satu dari keduanya".
@@ -88,6 +97,8 @@
 200.0 %T, dalam hadits 'Abdullah bin Zaid, bahwa ia berkata: "Akulah yang memimpikannya — yakni adzan — dan aku ingin mengumandangkannya." Beliau bersabda: «Maka engkaulah yang iqamah.» Pada hadits ini juga ada kelemahan.
 = حَدِيْثِ عَبْدِ بْنِ أَنَا الْأَذَانَ
 201.0 %P%q«Muadzin lebih berhak atas adzan, dan imam lebih berhak atas iqamah.» %T.
+! الْمُؤَذِّنُ أَمْلَكُ
+! وَالْإِمَامُ أَمْلَكُ
 202.0 Dalam riwayat Al-Baihaqi terdapat yang semisalnya dari 'Ali sebagai ucapannya sendiri.
 = وَلِلْبَيْهَقِيِّ نَحْوُهُ
 203.0 %P%q«Doa antara adzan dan iqamah tidak ditolak.» %T.
@@ -107,6 +118,7 @@
 = وَلَهُمَا حَدِيْثِ
 210.0 %P, bahwa ia bertanya kepada Nabi ﷺ: "Bolehkah perempuan shalat dengan baju panjang dan kerudung tanpa sarung?" Beliau menjawab: «Boleh, bila baju itu longgar dan menutupi punggung kedua telapak kakinya.» %T.
 = أَنَّهَا سَأَلَتِ النَّبِيَّ
+! بِغَيْرِ إِزَارٍ
 211.0 %P, ia berkata: Kami bersama Nabi ﷺ pada suatu malam yang gelap, lalu kami tidak mengetahui arah kiblat, maka kami shalat. Ketika matahari terbit, ternyata kami shalat ke arah selain kiblat, lalu turunlah ayat: «Ke mana pun kamu menghadap, di sanalah wajah Allah» (Al-Baqarah: 115). %T.
 = فِيْ فَأَشْكَلَتْ صَلَّيْنَا إِلٰى فَنَزَلَتْ
 212.0 %P%q«Antara timur dan barat adalah kiblat.» %T. (Ini bagi penduduk Madinah dan yang searah dengannya.)
@@ -189,6 +201,7 @@
 + بَابُ الْمَسَاجِدِ
 251.0 %P, ia berkata: Rasulullah ﷺ memerintahkan pembangunan masjid di perkampungan-perkampungan, agar dibersihkan dan diberi wewangian. %T, dan At-Tirmidzi menilai yang shahih adalah mursalnya.
 = أَمَرَ وَصَحَّحَ إِرْسَالَهُ
+! أَمَرَ رَسُوْلُ
 252.0 %P%q«Semoga Allah memerangi orang-orang Yahudi; mereka menjadikan kuburan nabi-nabi mereka sebagai masjid.» %T: «dan orang-orang Nasrani».
 = وَالنَّصَارٰى
 253.0 Dalam riwayat keduanya dari hadits 'Aisyah %a: «Apabila ada orang saleh di antara mereka meninggal, mereka membangun masjid di atas kuburannya.» Di dalamnya disebutkan: «Mereka itulah seburuk-buruk makhluk.»

@@ -16,6 +16,7 @@
 = وَالْبَزَّارُ
 965.0 dan Ibnu Majah dari hadits Abu Hurairah. Semuanya lemah, tetapi sebagiannya dapat menguatkan sebagian yang lain. Dan Allah lebih mengetahui.
 = حَدِيْثِ وَكُلُّهَا ضَعِيْفَةٌ لٰكِنْ قَدْ بِبَعْضٍ
+! قَدْ يَقْوٰى
 @63 Bab wadi'ah (titipan)
 + بَابُ الْوَدِيْعَةِ
 966.0 %P, dari ayahnya, dari kakeknya%d«Siapa yang dititipi suatu titipan, tidak ada kewajiban mengganti atasnya.» %T. Bab pembagian zakat telah disebutkan di akhir pembahasan zakat, dan bab pembagian fai' dan ghanimah akan disebutkan setelah pembahasan jihad, insya Allah Ta'ala.
@@ -35,6 +36,7 @@
 = إِنْسَانًا
 973.0 %P, ia berkata: Rasulullah ﷺ mengajarkan kepada kami tasyahhud (khutbah pembuka) untuk suatu hajat: «Sesungguhnya segala puji bagi Allah. Kami memuji-Nya, memohon pertolongan-Nya, dan memohon ampunan-Nya. Kami berlindung kepada Allah dari kejahatan diri kami. Siapa yang diberi petunjuk oleh Allah, tidak ada yang dapat menyesatkannya, dan siapa yang disesatkan-Nya, tidak ada yang dapat memberinya petunjuk. Aku bersaksi bahwa tidak ada tuhan selain Allah, dan aku bersaksi bahwa Muhammad adalah hamba dan rasul-Nya.» Kemudian beliau membaca tiga ayat. %T.
 = عَلَّمَنَا إِنَّ الْحَمْدَ
+! التَّشَهُّدَ فِي
 974.0 %P%q«Apabila salah seorang dari kalian meminang seorang perempuan, bila ia dapat melihat darinya apa yang mendorongnya untuk menikahinya, hendaklah ia melakukannya.» %T.
 975.0 %T pada riwayat At-Tirmidzi dan An-Nasa'i, dari Al-Mughirah,
 = التِّرْمِذِيِّ وَالنَّسَائِيِّ
@@ -71,6 +73,7 @@
 = إِنَّ يُوْفٰى
 996.0 %P, ia berkata: Rasulullah ﷺ memberi keringanan nikah mut'ah pada tahun Authas selama tiga hari, kemudian beliau melarangnya. %T.
 = أَيَّامٍ ثُمَّ نَهٰى
+! ثَلَاثَةَ أَيَّامٍ
 997.0 %P, ia berkata: Rasulullah ﷺ melarang nikah mut'ah pada tahun Khaibar. %T.
 998.0 %P, ia berkata: Rasulullah ﷺ melaknat muhallil (orang yang menikahi perempuan agar ia halal kembali bagi suami pertamanya) dan muhallal lah (suami pertama yang memintanya). %T.
 999.0 Dalam bab ini ada pula hadits dari 'Ali. %T.
@@ -112,6 +115,7 @@
 = فِيْ يَعْنِيْ عِشَاءً
 1017.0 %P%q«Sesungguhnya seburuk-buruk kedudukan manusia di sisi Allah pada hari kiamat adalah laki-laki yang menggauli istrinya dan istrinya menggaulinya, kemudian ia menyebarkan rahasianya.» %T.
 = إِنَّ شَرَّ اللهِ
+! الرَّجُلُ يُفْضِيْ
 1018.0 %P, dari ayahnya, ia berkata: Aku bertanya: "Wahai Rasulullah, apa hak istri salah seorang dari kami atas suaminya?" Beliau menjawab: «Engkau memberinya makan apabila engkau makan, memberinya pakaian apabila engkau berpakaian, tidak memukul wajah, tidak menjelek-jelekkan, dan tidak memisahkan diri darinya kecuali di dalam rumah.» %T, dan Al-Bukhari menyebutkan sebagiannya secara mu'allaq. %T.
 = زَوْجِ تُطْعِمُهَا فِي وَعَلَّقَ
 1019.0 %P, ia berkata: Orang-orang Yahudi mengatakan: "Apabila seorang laki-laki menggauli istrinya dari arah belakang pada kemaluannya, anaknya akan bermata juling." Maka turunlah ayat: "{1|Istrimu..bagimu}" dan seterusnya. %T.
@@ -127,6 +131,7 @@
 = وَالنَّسَائِيُّ وَالطَّحَاوِيُّ
 1025.0 %P, ia berkata: Kami melakukan 'azl pada masa Rasulullah ﷺ, sedangkan Al-Qur'an masih turun. Seandainya hal itu sesuatu yang dilarang, niscaya Al-Qur'an melarang kami darinya. %T: Hal itu sampai kepada Nabi Allah ﷺ, dan beliau tidak melarang kami.
 = نَبِيَّ
+! وَالْقُرْآنُ يَنْزِلُ
 1026.0 %P, bahwa Nabi ﷺ mengelilingi istri-istrinya dengan satu kali mandi. Dikeluarkan oleh keduanya (Al-Bukhari dan Muslim). %T.
 = أَخْرَجَاهُ
 @67 Bab mahar
@@ -147,10 +152,13 @@
 = أَجَازَ نِكَاحَ امْرَأَةٍ وَخُوْلِفَ فِيْ ذٰلِكَ
 1034.0 %P, ia berkata: Nabi ﷺ menikahkan seorang laki-laki dengan seorang perempuan dengan mahar cincin dari besi. %T. Ini adalah bagian dari hadits panjang yang telah disebutkan di awal pembahasan nikah. Dari 'Ali %h, ia berkata: "Mahar tidak kurang dari sepuluh dirham." %T.
 = زَوَّجَ امْرَأَةً وَهُوَ طَرَفٌ مِنَ فِيْ النِّكَاحِ عَلِيٍّ عَشَرَةِ
+! زَوَّجَ النَّبِيُّ
+! الطَّوِيْلِ الْمُتَقَدِّمِ
 1035.0 %P%q«Sebaik-baik mahar adalah yang paling mudah.» %T.
 = الصَّدَاقِ أَيْسَرُهُ
 1036.0 %P, bahwa 'Amrah binti Al-Jaun berlindung (kepada Allah) dari Rasulullah ﷺ ketika ia dibawa masuk kepada beliau — yakni ketika beliau menikahinya —, lalu beliau bersabda: «Sungguh engkau telah berlindung kepada Yang Maha Melindungi.» Beliau menalaknya dan memerintahkan Usamah memberinya mut'ah berupa tiga helai pakaian. %T, dan pada sanadnya ada perawi yang matruk (ditinggalkan haditsnya).
 = أَنَّ تَعْنِيْ رَاوٍ مَتْرُوْكٌ
+! بِمَعَاذٍ
 1037.0 Asal kisah ini ada dalam Ash-Shahih (Al-Bukhari) dari hadits Abu Usaid As-Sa'idi.
 = وَأَصْلُ الْقِصَّةِ فِي الصَّحِيْحِ
 @68 Bab walimah
@@ -162,6 +170,7 @@
 = عَصَى
 1041.0 %P%q«Apabila salah seorang dari kalian diundang, hendaklah ia memenuhinya. Bila ia sedang berpuasa, hendaklah ia mendoakan; dan bila tidak berpuasa, hendaklah ia makan.» Dikeluarkan pula oleh Muslim.
 1042.0 Dalam riwayatnya pula dari hadits Jabir terdapat yang semisalnya, dan beliau bersabda: «Bila ia mau, ia makan, dan bila ia mau, ia tinggalkan.»
+! جَابِرٍ نَحْوُهُ
 1043.0 %P%q«Makanan pada hari pertama adalah hak, makanan pada hari kedua adalah sunnah, dan makanan pada hari ketiga adalah pamer (sum'ah).» %T.
 1044.0 %T dari Anas pada riwayat Ibnu Majah.
 = أَنَسٍ ابْنِ
@@ -179,6 +188,7 @@
 1052.0 %P, dari Rasulullah ﷺ, beliau bersabda: «Janganlah kalian makan dengan tangan kiri, karena sesungguhnya setan makan dengan tangan kiri.» %T.
 1053.0 %P%n«Apabila salah seorang dari kalian minum, janganlah ia bernapas di dalam bejana.» %T.
 1054.0 %T dari Ibnu 'Abbas yang semisalnya, dan ia menambahkan: «atau meniup di dalamnya». %T.
+! عَبَّاسٍ نَحْوُهُ
 @69 Bab pembagian giliran
 + بَابُ الْقَسْمِ
 1055.0 %P, ia berkata: Rasulullah ﷺ membagi giliran lalu berlaku adil, dan beliau berdoa: «Ya Allah, inilah pembagianku pada apa yang aku miliki (mampu), maka janganlah Engkau mencelaku pada apa yang Engkau miliki sedangkan aku tidak memilikinya.» %T, tetapi At-Tirmidzi menguatkan bahwa hadits ini mursal.
@@ -191,6 +201,7 @@
 1059.0 %P, bahwa Saudah binti Zam'ah memberikan hari gilirannya kepada 'Aisyah, dan Nabi ﷺ membagi untuk 'Aisyah hari gilirannya dan hari giliran Saudah. %T.
 = أَنَّ
 1060.0 %P, ia berkata: 'Aisyah berkata: "Wahai putra saudara perempuanku, Rasulullah ﷺ tidak melebihkan sebagian kami atas sebagian yang lain dalam pembagian tinggalnya bersama kami. Hampir setiap hari beliau mengelilingi kami semua dan mendekati setiap istri tanpa menggaulinya, sampai tiba pada istri yang hari itu gilirannya, lalu beliau bermalam di tempatnya." %T.
+! فَيَبِيْتَ
 1061.0 %T, dari 'Aisyah %a, ia berkata: Rasulullah ﷺ apabila telah shalat ashar, beliau mengelilingi istri-istrinya, kemudian mendekati mereka (dan seterusnya).
 = يَدْنُوْ مِنْهُنَّ
 1062.0 %P, bahwa Rasulullah ﷺ bertanya ketika sakit yang membawa wafatnya: «Di mana aku besok?» Beliau menginginkan hari giliran 'Aisyah. Maka istri-istri beliau mengizinkannya tinggal di mana beliau kehendaki, dan beliau tinggal di rumah 'Aisyah. %T.
@@ -202,7 +213,9 @@
 = امْرَأَةَ وَأَمَرَهُ بِطَلَاقِهَا
 1066.0 %T: bahwa istri Tsabit bin Qais meminta khulu' darinya, lalu Nabi ﷺ menetapkan 'iddahnya satu kali haid.
 = ثَابِتِ بْنِ قَيْسٍ
+! دَاوُدَ وَالتِّرْمِذِيِّ
 1067.0 Dalam riwayat 'Amr bin Syu'aib, dari ayahnya, dari kakeknya, pada Ibnu Majah: bahwa Tsabit bin Qais buruk rupanya, dan istrinya berkata: "Seandainya bukan karena takut kepada Allah, niscaya aku meludahi wajahnya apabila ia masuk menemuiku."
 = ابْنِ ثَابِتَ بْنَ قَيْسٍ دَمِيْمًا امْرَأَتَهُ عَلَيَّ لَبَسَقْتُ
+! وَفِيْ رِوَايَةِ عَمْرِو
 1068.0 %T dari hadits Sahl bin Abi Hatsmah: dan itulah khulu' yang pertama dalam Islam.
 = حَدِيْثِ سَهْلِ بْنِ خُلْعٍ فِي

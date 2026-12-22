@@ -15,6 +15,7 @@
 = فَأَقْضِيَ نَحْوٍ
 1391.0 %P, ia berkata: Aku mendengar Nabi ﷺ bersabda: «Bagaimana suatu umat akan disucikan bila hak orang yang lemah tidak diambil dari orang yang kuat di antara mereka?» %T.
 = تُقَدَّسُ لِضَعِيْفِهِمْ
+! أُمَّةٌ لَا
 1392.0 Hadits ini memiliki syahid (penguat) dari hadits Buraidah pada riwayat Al-Bazzar,
 = وَلَهُ عِنْدَ الْبَزَّارِ
 1393.0 dan yang lain dari hadits Abu Sa'id pada riwayat Ibnu Majah.
@@ -36,6 +37,7 @@
 1400.0 %P%q«Sesungguhnya sebaik-baik kalian adalah generasiku, kemudian orang-orang sesudah mereka, kemudian orang-orang sesudah mereka. Kemudian akan ada suatu kaum yang bersaksi padahal tidak diminta bersaksi, berkhianat dan tidak dapat dipercaya, bernadzar tetapi tidak menunaikan, dan tampak kegemukan pada mereka.» %T.
 = إِنَّ خَيْرَكُمْ
 1401.0 %P%q«Tidak diterima persaksian laki-laki yang berkhianat, perempuan yang berkhianat, dan orang yang mempunyai kedengkian terhadap saudaranya. Dan tidak diterima persaksian orang yang menumpang hidup untuk keluarga yang ditumpanginya.» %T.
+! وَلَا تَجُوْزُ شَهَادَةُ الْقَانِعِ
 1402.0 %P, bahwa ia mendengar Rasulullah ﷺ bersabda: «Tidak diterima persaksian orang Badui terhadap penduduk negeri.» %T.
 1403.0 %P, bahwa ia berkhutbah dan berkata: "Sesungguhnya dahulu orang-orang dihukumi dengan wahyu pada masa Rasulullah ﷺ, dan sesungguhnya wahyu telah terputus. Sekarang kami menghukumi kalian hanya dengan amal kalian yang tampak bagi kami." %T.
 = أَنَّهُ
@@ -62,6 +64,8 @@
 1414.0 %P%q«Tiga orang yang Allah tidak akan berbicara kepada mereka pada hari kiamat, tidak memandang mereka, tidak menyucikan mereka, dan bagi mereka azab yang pedih: orang yang mempunyai kelebihan air di padang tandus tetapi menghalanginya dari ibnu sabil; orang yang menjual barang kepada orang lain setelah ashar lalu bersumpah kepadanya dengan nama Allah bahwa ia membelinya dengan harga sekian dan sekian, lalu orang itu mempercayainya, padahal tidak demikian; dan orang yang membaiat seorang imam, ia tidak membaiatnya kecuali karena dunia, bila imam itu memberinya sebagian dari dunia, ia setia, dan bila tidak memberinya, ia tidak setia.» %T.
 1415.0 %P, bahwa dua orang berselisih tentang seekor unta. Masing-masing dari keduanya berkata: "Unta ini lahir di tempatku," dan keduanya mengajukan bukti. Maka Rasulullah ﷺ memutuskan unta itu untuk orang yang memegangnya.
 = كُلُّ نُتِجَتْ عِنْدِيْ وَأَقَامَا رَسُوْلُ
+! فِيْ نَاقَةٍ
+! وَأَقَامَا بَيِّنَةً
 1416.0 Dari Ibnu 'Umar %m, bahwa Nabi ﷺ mengembalikan sumpah kepada orang yang menuntut hak. Keduanya diriwayatkan oleh Ad-Daraquthni, dan pada sanad keduanya ada kelemahan.
 + وَعَنِ ابْنِ عُمَرَ رَضِيَ اللهُ عَنْهُمَا، أَنَّ النَّبِيَّ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ رَدَّ الْيَمِيْنَ عَلٰى طَالِبِ الْحَقِّ. رَوَاهُمَا الدَّارَقُطْنِيُّ، وَفِيْ إِسْنَادِهِمَا ضَعْفٌ.
 1417.0 %P, ia berkata: Pada suatu hari Nabi ﷺ masuk menemuiku dalam keadaan gembira, garis-garis wajah beliau berseri-seri, lalu beliau bersabda: «Tidakkah engkau melihat Mujazziz Al-Mudliji? Baru saja ia melihat Zaid bin Haritsah dan Usamah bin Zaid, lalu berkata: "Kaki-kaki ini sebagiannya berasal dari sebagian yang lain."» %T.
@@ -96,6 +100,7 @@
 1431.0 %P, dari ayahnya, dari kakeknya%d«Mukatab (budak yang menebus dirinya) tetap budak selama masih tersisa satu dirham dari tebusannya.» %T. Asalnya ada pada riwayat Ahmad dan Ats-Tsalatsah. %T.
 = وَالثَّلَاثَةِ
 1432.0 %P%q«Apabila salah seorang dari kalian (para perempuan) mempunyai mukatab, dan ia telah mempunyai harta untuk melunasi tebusannya, hendaklah perempuan itu berhijab darinya.» %T.
+! لِإِحْدَاكُنَّ
 1433.0 %P%n«Bagi mukatab dibayarkan diyat orang merdeka menurut kadar yang telah merdeka darinya, dan diyat budak menurut kadar yang masih budak darinya.» %T.
 = يُؤَدّٰى الْمُكَاتَبُ وَبِقَدْرِ مَا رَقَّ
 1434.0 %P — saudara Juwairiyah Ummul Mukminin %m —, ia berkata: "Ketika wafat, Rasulullah ﷺ tidak meninggalkan satu dirham pun, tidak satu dinar, tidak budak laki-laki, tidak budak perempuan, dan tidak apa pun, kecuali bagal putihnya, senjatanya, dan sebidang tanah yang beliau jadikan sedekah." %T.

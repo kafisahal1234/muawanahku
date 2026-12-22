@@ -10,6 +10,7 @@
 = رَسُوْلَ أَنِّيْ النَّاسَ
 655.0 %P, bahwa seorang Arab badui datang kepada Nabi ﷺ lalu berkata: "Sesungguhnya aku melihat hilal." Beliau bertanya: «Apakah engkau bersaksi bahwa tidak ada tuhan selain Allah?» Ia menjawab: "Ya." Beliau bertanya: «Apakah engkau bersaksi bahwa Muhammad adalah utusan Allah?» Ia menjawab: "Ya." Beliau bersabda: «Umumkanlah kepada orang-orang, wahai Bilal, agar mereka berpuasa besok.» %T.
 = رَسُوْلُ أَنْ
+! فَأَذِّنْ
 656.0 %P%d«Siapa yang tidak berniat puasa pada malam hari sebelum fajar, maka tidak ada puasa baginya.» %T. At-Tirmidzi dan An-Nasa'i cenderung menguatkan mauqufnya, sedangkan Ibnu Khuzaimah dan Ibnu Hibban menilai yang shahih adalah marfu'. %T: «Tidak ada puasa bagi orang yang tidak menetapkannya sejak malam».
 = يُبَيِّتِ وَمَالَ التِّرْمِذِيُّ وَالنَّسَائِيُّ إِلٰى تَرْجِيْحِ وَقْفِهِ وَصَحَّحَهُ مَرْفُوْعًا
 657.0 %P, ia berkata: Pada suatu hari Nabi ﷺ masuk menemuiku lalu bertanya: «Apakah kalian mempunyai sesuatu (untuk dimakan)?» Kami menjawab: "Tidak." Beliau bersabda: «Kalau begitu, aku berpuasa.» Kemudian beliau mendatangi kami pada hari yang lain, lalu kami berkata: "Kami diberi hadiah hais (makanan dari kurma, keju, dan minyak samin)." Beliau bersabda: «Perlihatkanlah kepadaku. Sungguh sejak pagi aku berpuasa.» Lalu beliau makan. %T.
@@ -25,12 +26,14 @@
 663.0 %P%q«Siapa yang tidak meninggalkan ucapan dusta, perbuatan dusta, dan kebodohan, maka Allah tidak membutuhkan ia meninggalkan makan dan minumnya.» %T.
 664.0 %P, ia berkata: Rasulullah ﷺ mencium (istrinya) ketika berpuasa dan bermesraan ketika berpuasa, tetapi beliau adalah orang yang paling mampu menahan diri di antara kalian. %T, dan dalam satu riwayat ditambahkan: "pada bulan Ramadhan".
 = فِيْ
+! لِإِرْبِهِ
 665.0 %P, bahwa Nabi ﷺ berbekam ketika sedang ihram, dan berbekam ketika sedang berpuasa. %T.
 = وَهُوَ
 666.0 %P, bahwa Rasulullah ﷺ mendatangi seorang laki-laki di Baqi' yang sedang berbekam pada bulan Ramadhan, lalu beliau bersabda: «Batal puasa orang yang membekam dan yang dibekam.» %T.
 = أَتٰى
 667.0 %P, ia berkata: Pertama kali bekam dimakruhkan bagi orang yang berpuasa adalah ketika Ja'far bin Abi Thalib berbekam dalam keadaan berpuasa, lalu Nabi ﷺ melewatinya dan bersabda: «Batal puasa kedua orang ini.» Kemudian sesudah itu Nabi ﷺ memberi keringanan berbekam bagi orang yang berpuasa, dan Anas biasa berbekam ketika berpuasa. %T.
 = كُرِهَتِ الْحِجَامَةُ جَعْفَرَ بْنَ النَّبِيُّ هٰذَانِ فِي الْحِجَامَةِ
+! وَسَلَّمَ بَعْدُ
 668.0 %P, bahwa Nabi ﷺ memakai celak pada bulan Ramadhan ketika berpuasa. %T. At-Tirmidzi berkata: "Tidak ada hadits yang shahih tentang hal ini."
 = اكْتَحَلَ يَصِحُّ فِيْهِ
 669.0 %P%q«Siapa yang lupa ketika berpuasa lalu makan atau minum, hendaklah ia menyempurnakan puasanya, karena sesungguhnya Allah-lah yang memberinya makan dan minum.» %T.
@@ -44,6 +47,7 @@
 = فِي الْمُتَّفَقِ حَدِيْثِ بْنَ
 675.0 %P, ia berkata: Orang yang sudah tua renta diberi keringanan untuk berbuka dan memberi makan seorang miskin untuk setiap hari, dan tidak ada qadha atasnya. %T, dan keduanya menilainya shahih.
 = رُخِّصَ
+! يُفْطِرَ وَيُطْعِمَ
 676.0 %P, ia berkata: Seorang laki-laki datang kepada Nabi ﷺ lalu berkata: "Binasalah aku, wahai Rasulullah." Beliau bertanya: «Apa yang membinasakanmu?» Ia menjawab: "Aku menggauli istriku pada (siang) bulan Ramadhan." Beliau bertanya: «Apakah engkau mempunyai sesuatu untuk memerdekakan budak?» Ia menjawab: "Tidak." Beliau bertanya: «Apakah engkau mampu berpuasa dua bulan berturut-turut?» Ia menjawab: "Tidak." Beliau bertanya: «Apakah engkau mempunyai sesuatu untuk memberi makan enam puluh orang miskin?» Ia menjawab: "Tidak." Kemudian ia duduk. Lalu dibawakan kepada Nabi ﷺ sekeranjang kurma, maka beliau bersabda: «Sedekahkanlah ini.» Ia bertanya: "Kepada orang yang lebih fakir daripada kami? Di antara dua tanah berbatu hitam (Madinah) ini tidak ada keluarga yang lebih membutuhkannya daripada kami." Maka Nabi ﷺ tertawa sampai tampak gigi taringnya, kemudian bersabda: «Pergilah dan berikanlah makan kepada keluargamu.» %T.
 = فَأُتِيَ النَّبِيُّ النَّبِيُّ
 678.0 %P, bahwa Nabi ﷺ pernah masuk waktu Shubuh dalam keadaan junub karena jima', kemudian beliau mandi dan berpuasa. %T. Muslim menambahkan dalam hadits Ummu Salamah: "dan beliau tidak mengqadha".
@@ -53,6 +57,7 @@
 + بَابُ صَوْمِ التَّطَوُّعِ وَمَا نُهِيَ عَنْ صَوْمِهِ
 680.0 %P, bahwa Rasulullah ﷺ ditanya tentang puasa hari 'Arafah, lalu beliau bersabda: «Ia menghapus dosa tahun yang lalu dan tahun yang akan datang.» Beliau ditanya tentang puasa hari 'Asyura, lalu bersabda: «Ia menghapus dosa tahun yang lalu.» Beliau ditanya tentang puasa hari Senin, lalu bersabda: «Itulah hari aku dilahirkan, dan aku diutus pada hari itu, atau diturunkan (wahyu) kepadaku pada hari itu.» %T.
 = فِيْهِ
+! وَبُعِثْتُ
 681.0 %P%b«Siapa yang berpuasa Ramadhan, kemudian mengikutinya dengan enam hari di bulan Syawwal, maka ia seperti berpuasa sepanjang masa.» %T.
 682.0 %P%q«Tidaklah seorang hamba berpuasa sehari di jalan Allah, melainkan dengan hari itu Allah menjauhkan wajahnya dari neraka sejauh tujuh puluh tahun.» %T.
 = النَّارَ
@@ -64,6 +69,7 @@
 = عَنْ
 687.0 %P%q«Hari-hari Tasyriq adalah hari-hari makan, minum, dan berdzikir kepada Allah 'Azza wa Jalla.» %T.
 = عَزَّ وَجَلَّ
+! وَذِكْرٍ لِلّٰهِ
 688.0 %P, keduanya berkata: Tidak diberi keringanan untuk berpuasa pada hari-hari Tasyriq kecuali bagi orang yang tidak mendapatkan hewan hadyu. %T.
 689.0 %P%d«Janganlah kalian mengkhususkan malam Jum'at di antara malam-malam yang lain untuk shalat malam, dan jangan mengkhususkan hari Jum'at di antara hari-hari yang lain untuk berpuasa, kecuali bila bertepatan dengan puasa yang biasa dikerjakan salah seorang dari kalian.» %T.
 = تَخْتَصُّوْا
@@ -118,10 +124,12 @@
 = أَكُنْتِ
 717.0 %P%q«Anak kecil mana pun yang berhaji kemudian baligh, wajib atasnya berhaji lagi. Dan budak mana pun yang berhaji kemudian dimerdekakan, wajib atasnya berhaji lagi.» Diriwayatkan oleh Ibnu Abi Syaibah dan Al-Baihaqi, dan para perawinya terpercaya, hanya saja diperselisihkan marfu'nya, dan yang terjaga adalah mauquf.
 = صَبِيٍّ بَلَغَ الْحِنْثَ يَحُجَّ أَبِيْ وَالْبَيْهَقِيُّ وَرِجَالُهُ ثِقَاتٌ إِلَّا أَنَّهُ اخْتُلِفَ رَفْعِهِ وَالْمَحْفُوْظُ أَنَّهُ مَوْقُوْفٌ
+! يَحُجَّ حَجَّةً
 718.0 %P: Aku mendengar Rasulullah ﷺ berkhutbah, beliau bersabda: «Janganlah seorang laki-laki berduaan dengan seorang perempuan kecuali bila bersamanya ada mahram, dan janganlah seorang perempuan bepergian kecuali bersama mahram.» Lalu seorang laki-laki berdiri dan berkata: "Wahai Rasulullah, sesungguhnya istriku keluar untuk berhaji, sedangkan aku telah tercatat dalam perang ini dan itu." Beliau bersabda: «Pergilah dan berhajilah bersama istrimu.» %T.
 = وَإِنِّيْ
 719.0 %P, bahwa Nabi ﷺ mendengar seorang laki-laki mengucapkan: "Labbaika 'an Syubrumah" (aku penuhi panggilan-Mu untuk Syubrumah). Beliau bertanya: «Siapa Syubrumah?» Ia menjawab: "Saudaraku, atau kerabatku." Beliau bertanya: «Apakah engkau sudah berhaji untuk dirimu sendiri?» Ia menjawab: "Belum." Beliau bersabda: «Berhajilah untuk dirimu sendiri, kemudian berhajilah untuk Syubrumah.» %T, dan yang lebih kuat menurut Ahmad adalah mauquf.
 = وَالرَّاجِحُ وَقْفُهُ
+! مَنْ شُبْرُمَةُ
 720.0 %P, ia berkata: Rasulullah ﷺ berkhutbah kepada kami, lalu bersabda: «Sesungguhnya Allah telah mewajibkan haji atas kalian.» Al-Aqra' bin Habis berdiri dan bertanya: "Apakah setiap tahun, wahai Rasulullah?" Beliau menjawab: «Seandainya aku mengatakannya, niscaya menjadi wajib. Haji itu sekali, dan selebihnya adalah sunnah.» %T.
 = فَقَامَ الْأَقْرَعُ بْنُ كُلِّ لَوَجَبَتْ
 721.0 Asalnya ada dalam riwayat Muslim dari hadits Abu Hurairah %h.
@@ -137,23 +145,29 @@
 = وَفِي أَنَّ ذَاتَ
 726.0 Pada riwayat Ahmad, Abu Dawud, dan At-Tirmidzi dari Ibnu 'Abbas: bahwa Nabi ﷺ menetapkan miqat bagi penduduk Timur: Al-'Aqiq.
 = وَعِنْدَ أَحْمَدَ وَأَبِيْ
+! وَالتِّرْمِذِيِّ
 @38 Bab macam-macam ihram dan sifatnya
 + بَابُ وُجُوْهِ الْإِحْرَامِ وَصِفَتِهِ
 727.0 %P, ia berkata: Kami keluar bersama Nabi ﷺ pada tahun haji Wada'. Di antara kami ada yang berihram untuk umrah, ada yang berihram untuk haji dan umrah, dan ada yang berihram untuk haji, sedangkan Rasulullah ﷺ berihram untuk haji. Adapun yang berihram untuk umrah, ia bertahallul. Adapun yang berihram untuk haji atau menggabungkan haji dan umrah, mereka tidak bertahallul sampai hari Nahr. %T.
 = يَحِلُّوْا
+! وَأَهَلَّ رَسُوْلُ
 @39 Bab ihram dan yang berkaitan dengannya
 = الْإِحْرَامِ يَتَعَلَّقُ
 728.0 %P, ia berkata: Rasulullah ﷺ tidak memulai talbiyah kecuali dari sisi masjid (Dzul Hulaifah). %T.
 = إِلَّا
+! أَهَلَّ رَسُوْلُ
 729.0 %P, dari ayahnya %h%b«Jibril datang kepadaku dan memerintahkanku agar aku memerintahkan para sahabatku mengeraskan suara mereka dengan talbiyah.» %T.
 730.0 %P, bahwa Nabi ﷺ menanggalkan pakaiannya untuk ihram dan mandi. %T.
+! لِإِهْلَالِهِ
 731.0 %P, bahwa Rasulullah ﷺ ditanya: "Pakaian apa yang dipakai orang yang ihram?" Beliau menjawab: «Janganlah kalian memakai gamis, serban, celana, mantel bertudung, dan khuf, kecuali orang yang tidak mendapatkan sandal, maka hendaklah ia memakai khuf dan memotongnya sampai di bawah kedua mata kaki. Dan jangan memakai pakaian apa pun yang terkena za'faran dan wars.» %T.
 = فَلْيَلْبَسِ
 732.0 %P, ia berkata: Aku memakaikan wewangian kepada Rasulullah ﷺ untuk ihramnya sebelum beliau berihram, dan untuk tahallulnya sebelum beliau thawaf di Baitullah. %T.
+! لِإِحْرَامِهِ
 733.0 %P%b«Orang yang ihram tidak boleh menikah, tidak boleh menikahkan, dan tidak boleh melamar.» %T.
 = يُنْكِحُ
 734.0 %P — dalam kisah ia berburu keledai liar ketika ia tidak ihram —, ia berkata: Rasulullah ﷺ bertanya kepada para sahabatnya yang sedang ihram: «Apakah ada seseorang di antara kalian yang menyuruhnya atau memberi isyarat kepadanya dengan sesuatu?» Mereka menjawab: "Tidak." Beliau bersabda: «Maka makanlah dagingnya yang tersisa.» %T.
 = فِيْ صَيْدِهِ وَهُوَ لِأَصْحَابِهِ مِنْ
+! الْحِمَارَ الْوَحْشِيَّ
 735.0 %P, bahwa ia menghadiahkan keledai liar kepada Rasulullah ﷺ ketika beliau berada di Al-Abwa' atau Waddan, lalu beliau mengembalikannya dan bersabda: «Sesungguhnya kami tidak mengembalikannya kepadamu kecuali karena kami sedang ihram.» %T.
 = أَنَّهُ أَهْدٰى وَهُوَ
 736.0 %P%q«Lima binatang yang semuanya jahat, boleh dibunuh di tanah halal dan tanah haram: gagak, burung elang, kalajengking, tikus, dan anjing galak.» %T.
