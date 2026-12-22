@@ -30,7 +30,7 @@ const CSS = `<style>
 .la-ket{font-size:8pt;color:#4F5966;margin:0 0 5mm;text-align:left}
 .la-t{width:100%;border-collapse:collapse;margin-bottom:4.6mm}.la-t th{font-size:8.8pt;font-weight:700;color:#3D6178;text-align:left;padding:1.4mm 2mm;border-bottom:.35mm solid #8A97A4}
 .la-t td{font-size:9.6pt;padding:1.7mm 2mm;border-bottom:.2mm solid #CBD3D9}.la-t td+td,.la-t th+th{width:42mm}.la-t td.k{font-weight:700}
-.la-c{font-size:9.2pt;line-height:1.5;text-align:left;margin:0 0 1.6mm}</style>`;
+.la-c{font-size:9.2pt;line-height:1.5;text-align:left;margin:0 0 1.6mm}.auto{display:none!important}</style>`;
 function halaman(s, ref) {
   const rg = L.periodeRange("bulanan", ref), rl = L.periodeRange("bulanan", L.geserPeriode("bulanan", ref, -1)), r = ringkasRekapWali(s, rg), a = bulanan(s, rg), b = bulanan(s, rl);
   const T = L.today(), akhir = rg.sampai < T ? rg.sampai : T, h = L.hafalanPada(s, akhir), c = L.capaianJuz(s), asr = L.asramaAman(s.asrama), hq = L.halaqahSantri(s), nm = id => (L.staffById(id) || {}).nama || "";

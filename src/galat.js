@@ -14,6 +14,7 @@ const _baru = new Map();
 const perangkat = () => { try { let id = localStorage.getItem(KUNCI_HP); if (!id) { id = Math.random().toString(36).slice(2, 10); localStorage.setItem(KUNCI_HP, id); } return id; } catch (e) { return "x"; } };
 // galat yang bukan kesalahan aplikasi (jaringan putus, ekstensi browser, pembatalan) tidak dicatat
 const ABAI = /ResizeObserver loop|^Script error\.?$|AbortError|The user aborted|Failed to fetch|Load failed|NetworkError|network error|NotAllowedError|play\(\) request was interrupted|The play\(\) request|Quota exceeded|QuotaExceededError|offline|unavailable|permission-denied|Missing or insufficient permissions|timeout/i;
+export const namaHP = () => hp();
 const hp = () => { const u = navigator.userAgent || ""; const os = /iPhone|iPad/.test(u) ? "iOS " + ((u.match(/OS (\d+)_(\d+)/) || []).slice(1, 3).join(".") || "") : /Android/.test(u) ? "Android " + ((u.match(/Android ([\d.]+)/) || [])[1] || "") : /Windows/.test(u) ? "Windows" : /Mac OS/.test(u) ? "Mac" : /Linux/.test(u) ? "Linux" : "Lainnya";
   const br = /CriOS|Chrome\//.test(u) && !/Edg/.test(u) ? "Chrome" : /Edg/.test(u) ? "Edge" : /Firefox|FxiOS/.test(u) ? "Firefox" : /Safari/.test(u) ? "Safari" : "Browser";
   const pwa = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone ? " · Layar Utama" : "";

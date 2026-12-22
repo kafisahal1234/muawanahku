@@ -1,15 +1,17 @@
-// v8.92 Kuis Islami bertingkat (keputusan pengguna 22 Des 2026: "seru, keren, tapi tidak lebay, ada level, ada Fiqih; supaya betah memainkannya"). HANYA tamu:
-// akun pondok tetap memakai kuis bersama (kuis.js) sampai diminta. 6 tema × 5 level; lulus (≥4 dari 6 benar) → level berikutnya terbuka, bintang 1–3.
-// Empat macam soal: pilih jawaban (p), benar/salah (b), urutkan (u), pasangkan (m). Tanpa waktu, nyawa, bunyi, dan konfeti.
+// v8.92 Kuis Islami bertingkat (keputusan pengguna 22 Des 2026: "seru, keren, tapi tidak lebay, ada level, ada Fiqih; supaya betah memainkannya").
+// v8.99: untuk semua akun, tampil sebagai kebun (kebun.js); kuis bersama (kuis.js) dibuka dari layar yang sama. 6 tema × 5 level; lulus (≥4 dari 6 benar) → level berikutnya terbuka, bintang 1–3.
+// Empat macam soal: pilih jawaban (p), benar/salah (b), urutkan (u), pasangkan (m). Tanpa waktu dan nyawa. v9.2: bersuara (kuis_suara.js), lebah pendamping, tugas harian.
 // Soal tidak dikarang: Fiqih, Tajwid, Adab = tools/kuis/soal.mjs (terikat bank tanya jawab bersumber kitab); Al-Qur'an, Asmaul Husna, Doa = disusun dari data aplikasi.
-// Kemajuan hanya di HP: mq:kuis-main {poin, b: {tema: {level: bintang}}, hari: {t, n}, lihat: {kunci: kali}, akhir: tema}.
+// Kemajuan hanya di HP (kuis_dasar.js).
 import { useState, useEffect } from "preact/hooks";
+import { bunyi, bacaNanti, izinAyat, hentiAyat, TombolAyat, AturSuara } from "./kuis_suara.js";
 import { html, nav, useApp, Icon, Kerangka } from "./ui.js";
-import * as L from "./logic.js";
 import { SURAH } from "./quran_meta.js";
 import { pasangHuruf } from "./quran.js";
-import { Ikon } from "./ikon.js";
 import { pelaku } from "./kabar.js";
+import { data, simpan, beruntunHari, pangkat, catatMain, getar, arabSaja, puji, tenang, Kepala, Bintang, Bintang3, Angka, Pilihan, Beruntun, Rayakan, misi, catatMisi, klaimMisi, TUGAS, HADIAH_MISI } from "./kuis_dasar.js";
+import { TANAMAN, Pohon, Langit, Bukit, Daun, Tetes, Lebah, Kupu, waktuLangit } from "./kebun.js";
+import { GAME, GambarGame, bukaGame, gameHariIni } from "./kuis_game.js";
 import { useHarian, rng, acak, namaSurah } from "./hariini.js";
 import { Kuis, ambil, pengecoh, susun, mirip, soalLanjut, soalSurah, hasilSaya, infoPutaran } from "./kuis.js";
 
@@ -27,17 +29,11 @@ const tema = id => TEMA.find(x => x.id === id) || CAMPUR, warna = t => `--kw:${t
 export const JML = 6;
 const bintangDari = n => (n >= JML ? 3 : n === JML - 1 ? 2 : n === JML - 2 ? 1 : 0);
 
-// ---------- kemajuan (di HP) ----------
-const KUNCI = "mq:kuis-main"; let _d = null;
-const data = () => { if (!_d) { try { _d = JSON.parse(localStorage.getItem(KUNCI) || "null"); } catch (e) { } _d = { poin: 0, b: {}, hari: { t: "", n: 0 }, lihat: {}, akhir: "", ...(_d || {}) }; } return _d; };
-const simpan = () => { try { localStorage.setItem(KUNCI, JSON.stringify(_d)); } catch (e) { } };
-const bintang = (t, l) => ((data().b[t] || {})[l] || 0);
+// ---------- kemajuan (di HP, lihat kuis_dasar.js) ----------
+const bintang = (t, l) => ((data().b[t] || {})[l] || 0), semuaBintang = t => [1, 2, 3, 4, 5].map(l => bintang(t, l));
 const terbuka = (t, l) => l === 1 || bintang(t, l - 1) > 0;
 const lulus = t => [1, 2, 3, 4, 5].filter(l => bintang(t, l) > 0).length;
 const berikut = t => { for (let l = 1; l <= 5; l++) if (!bintang(t, l)) return l; return 0; };
-const beruntunHari = () => { const h = data().hari, k = L.today(); return h.t === k || h.t === L.addDays(k, -1) ? h.n : 0; };
-const PANGKAT = [[0, "Pemula"], [150, "Rajin"], [400, "Terampil"], [900, "Mahir"], [1800, "Cemerlang"]];
-const pangkat = p => { const i = PANGKAT.reduce((a, x, j) => (p >= x[0] ? j : a), 0), n = PANGKAT[i + 1]; return { nama: PANGKAT[i][1], ke: n && n[1], sisa: n ? n[0] - p : 0, isi: n ? (p - PANGKAT[i][0]) / (n[0] - PANGKAT[i][0]) : 1 }; };
 
 // ---------- menyusun soal ----------
 const POOL_DOA = [
@@ -72,7 +68,6 @@ function dariBank(q, kunci, r) { // soal tulisan tangan → bentuk main
   if (q.k === "p") { const { opsi, benar } = susun(r, q.o[0], q.o.slice(1)); return { ...d, opsi: opsi.map(t => ({ t })), benar }; }
   return q.k === "b" ? { ...d, y: q.y } : { ...d, o: q.o };
 }
-const arabSaja = t => /^[\u0600-\u06FF\s]+$/.test(t);
 function kumpul(H, t, l, r, n) {
   const lihat = data().lihat, bank = (H.kuis || {})[t];
   if (bank) { // yang paling jarang muncul didahulukan; satu soal urut/pasang selalu ikut bila ada
@@ -94,29 +89,33 @@ export function susunSoal(H, t, l, seed) {
 const acakBeda = (l, r) => { for (let i = 0; i < 9; i++) { const a = acak(l, Math.floor(r() * 1e9)); if (a.some((x, j) => x !== l[j])) return a; } return [...l].reverse(); };
 
 // ---------- bagian tampilan ----------
-const Kepala = ({ judul, onBack, kanan }) => html`<header class="kl-h"><button type="button" class="kl-x" aria-label="Kembali" onClick=${onBack || (() => nav.back())}><${Icon} n="left" s=${24} /></button><h1>${judul}</h1>${kanan || null}</header>`;
-const Bintang = ({ n, s = 16 }) => html`<span class="kl-bt" role="img" aria-label=${n + " dari 3 bintang"}>${[1, 2, 3].map(i => html`<i class=${i <= n ? "on" : ""}><${Icon} n="star" s=${s} w=${2} /></i>`)}</span>`;
-const mainkan = (t, l) => { _sesi = null; nav.go("kuisMain", { t, l }); };
+const mainkan = (t, l) => { _sesi = null; bunyi("pilih"); nav.go("kuisMain", { t, l }); };
 
-export function KuisPintu(p) { return pelaku() || (p && p.bersama) ? html`<${Kuis} />` : html`<${KuisRumah} />`; }
+// v8.99 (keputusan pengguna 22 Des 2026: "lebih seru, hidup, kreatif, animatif"): kebun dan permainan untuk semua akun; kuis bersama + papan juara dibuka dari sini.
+export function KuisPintu(p) { return p && p.bersama ? html`<${Kuis} />` : html`<${KuisRumah} />`; }
 function KuisRumah() {
-  useApp(); const d = data(), g = pangkat(d.poin), h = beruntunHari(), total = TEMA.reduce((a, t) => a + lulus(t.id), 0);
-  const t = TEMA.find(x => x.id === d.akhir && berikut(x.id)) || TEMA.find(x => berikut(x.id)), l = t && berikut(t.id), hs = hasilSaya(), ip = infoPutaran();
-  return html`<div class="kl"><${Kepala} judul="Kuis Islami" /><div class="wrap kl-isi">
-    <section class="kl-diri"><div class="kl-diri-a"><span class="kl-diri-ic"><${Icon} n="award" s=${30} w=${1.9} /></span><div><h2>${g.nama}</h2><p>${d.poin ? `${d.poin.toLocaleString("id-ID")} poin${h > 1 ? ` · ${h} hari beruntun` : ""}` : "Jawab soal pertama, kumpulkan poin."}</p></div></div>
-      <div class="kl-bar" aria-hidden="true"><i style=${`transform:scaleX(${Math.max(0.02, g.isi)})`}></i></div><p class="kl-diri-k">${g.ke ? `${g.sisa} poin lagi menuju ${g.ke}` : "Tingkat tertinggi sudah tercapai"} · ${total} dari 30 level</p>
-      ${t ? html`<button type="button" class="kl-utama" onClick=${() => mainkan(t.id, l)}>${total ? "Lanjut" : "Mulai"}: ${t.n}, level ${l}<${Icon} n="right" s=${20} w=${2.6} /></button>` : html`<button type="button" class="kl-utama" onClick=${() => mainkan("campur", 0)}>Main campuran<${Icon} n="right" s=${20} w=${2.6} /></button>`}</section>
-    <h2 class="kl-j">Pilih tema</h2>
-    <div class="kl-tema">${TEMA.map(x => { const n = lulus(x.id); return html`<button type="button" key=${x.id} style=${warna(x)} aria-label=${`${x.n}, ${n} dari 5 level lulus`} onClick=${() => nav.go("kuisTema", { t: x.id })}><span class="kl-tema-ic"><${Ikon} n=${x.ic} warna=${x.c || "teal"} s=${38} /></span><b>${x.n}</b><small>${n === 5 ? "Semua level lulus" : `Level ${n + 1} dari 5`}</small><span class="kl-ruas" aria-hidden="true">${[1, 2, 3, 4, 5].map(k => html`<i class=${bintang(x.id, k) ? "on" : ""}></i>`)}</span></button>`; })}</div>
+  useApp(); const d = data(), g = pangkat(d.poin), h = beruntunHari(), total = TEMA.reduce((a, t) => a + lulus(t.id), 0), w = waktuLangit();
+  const t = TEMA.find(x => x.id === d.akhir && berikut(x.id)) || TEMA.find(x => berikut(x.id)), l = t && berikut(t.id), hs = hasilSaya(), ip = infoPutaran(), [atur, setAtur] = useState(false), m = misi(), gh = gameHariIni();
+  const petak = x => { const n = lulus(x.id), tn = TANAMAN[x.id]; return html`<button type="button" key=${x.id} class=${t && t.id === x.id ? "kini" : ""} aria-label=${`${x.n}, pohon ${tn.n}, ${n} dari 5 level lulus`} onClick=${() => { bunyi("daun"); nav.go("kuisTema", { t: x.id }); }}><${Pohon} t=${x.id} bt=${semuaBintang(x.id)} /><span class="kbn-papan"><b>${x.n}</b><i aria-hidden="true">${[1, 2, 3, 4, 5].map(k => html`<u class=${bintang(x.id, k) ? "on" : ""}></u>`)}</i></span></button>`; };
+  return html`<div class=${"kl kbn w-" + w}><${Kepala} judul="Kuis Islami" /><${Langit}><section class="kbn-diri"><h2>${total === 30 ? "Kebun ilmu sudah lengkap" : total ? "Kebun ilmu Anda" : "Tumbuhkan kebun ilmu"}</h2>
+      <p>${d.poin ? `${g.nama}, ${d.poin.toLocaleString("id-ID")} poin${h > 1 ? `, ${h} hari beruntun` : ""}` : "Tiap level yang lulus menumbuhkan satu dahan."}</p>
+      <div class="kl-bar" role="img" aria-label=${g.ke ? `${g.sisa} poin lagi menuju ${g.ke}` : "Tingkat tertinggi"}><i style=${`transform:scaleX(${Math.max(0.03, g.isi)})`}></i></div>${g.ke ? html`<small>${g.sisa} poin lagi menuju ${g.ke}</small>` : null}
+      ${t ? html`<button type="button" class="kl-utama" onClick=${() => mainkan(t.id, l)}>${total ? "Lanjut" : "Mulai"}: ${t.n}, level ${l}<${Icon} n="right" s=${20} w=${2.6} /></button>` : html`<button type="button" class="kl-utama" onClick=${() => mainkan("campur", 0)}>Main campuran<${Icon} n="right" s=${20} w=${2.6} /></button>`}</section></${Langit}>
+    <div class="kbn-lahan"><div class="kbn-baris r1"><${Bukit} k=${1} />${TEMA.slice(0, 3).map(petak)}</div><div class="kbn-baris r2"><${Bukit} k=${2} />${TEMA.slice(3).map(petak)}</div><${Lebah} kelas="jalan" s=${30} /><${Lebah} kelas="jalan b2" s=${24} /><${Kupu} k=${1} /><${Kupu} k=${2} /></div>
+    <div class="wrap kl-isi kbn-bawah"><section class=${"ks-misi" + (m.ok ? " ok" : "")}><h2>${m.ok ? "Tugas hari ini selesai" : "Tugas kebun hari ini"}<span>${m.ok ? "Besok ada lagi" : `Hadiah ${HADIAH_MISI} poin`}</span></h2><ul>${TUGAS.map(([k, n, tx]) => { const v = Math.min(n, m[k]); return html`<li key=${k} class=${v >= n ? "ok" : ""}><i aria-hidden="true">${v >= n ? html`<${Icon} n="check" s=${15} w=${3.2} />` : null}</i><span>${tx}</span><b>${v} dari ${n}</b></li>`; })}</ul></section><h2 class="kl-j">Permainan</h2>
+    <div class="gm-rak">${[...GAME].sort((a, b) => (b.id === gh) - (a.id === gh)).map(x => { const s = (d.g || {})[x.id]; return html`<button type="button" key=${x.id} class=${"gm-k g-" + x.id + (x.id === gh ? " utama" : "")} onClick=${() => bukaGame(x.id)}><${GambarGame} g=${x.id} /><span>${x.id === gh ? html`<em>Pilihan hari ini, poin 2 kali lipat</em>` : null}<b>${x.n}</b><small>${s ? `Tingkat ${s.tk}` : x.ket}</small></span></button>`; })}</div>
     <div class="kl-baris"><button type="button" onClick=${() => mainkan("campur", 0)}><span class="kl-baris-ic" style="--km:#DFEBF0;--kw:#22495A"><${Icon} n="layers" s=${22} w=${2} /></span><span><b>Main campuran</b><small>6 soal dari semua tema yang sudah terbuka</small></span><${Icon} n="right" s=${18} w=${2.2} /></button>
-      <button type="button" onClick=${() => nav.go("kuis", { bersama: 1 })}><span class="kl-baris-ic" style="--km:#FBF0D2;--kw:#8F6708"><${Icon} n="users" s=${22} w=${2} /></span><span><b>Kuis bersama</b><small>${hs ? `Skor Anda ${hs.skor} dari 5. Soal baru hari ${ip.baru}` : `5 soal yang sama untuk semua, sampai ${ip.sampai}`}</small></span><${Icon} n="right" s=${18} w=${2.2} /></button></div>
+      <button type="button" onClick=${() => nav.go("kuis", { bersama: 1 })}><span class="kl-baris-ic" style="--km:#FBF0D2;--kw:#8F6708"><${Icon} n="users" s=${22} w=${2} /></span><span><b>Kuis bersama</b><small>${hs ? `Skor Anda ${hs.skor} dari 5. Soal baru hari ${ip.baru}` : `5 soal yang sama untuk semua, sampai ${ip.sampai}`}</small></span><${Icon} n="right" s=${18} w=${2.2} /></button>
+      <button type="button" onClick=${() => setAtur(true)}><span class="kl-baris-ic" style="--km:#DDEFE4;--kw:#1D6B45"><${Icon} n="volume" s=${22} w=${2} /></span><span><b>Atur suara</b><small>Bunyi permainan, suasana kebun, dan bacaan ayat</small></span><${Icon} n="right" s=${18} w=${2.2} /></button></div><${AturSuara} open=${atur} onClose=${() => setAtur(false)} />
   </div></div>`;
 }
-// jalur level: bulatan kiri-kanan bergantian, disambung garis putus-putus; level yang sedang dikerjakan paling menonjol
+// jalur level: batu pijakan kiri-kanan bergantian menuju pohon temanya
 export function KuisTema({ t }) {
-  useApp(); const x = tema(t), kini = berikut(t), n = lulus(t), bt = [1, 2, 3, 4, 5].reduce((a, l) => a + bintang(t, l), 0);
-  return html`<div class="kl kl-t" style=${warna(x)}><${Kepala} judul=${x.n} /><div class="wrap kl-isi">
-    <div class="kl-th"><span class="kl-tema-ic besar"><${Ikon} n=${x.ic} warna=${x.c || "teal"} s=${52} /></span><p><b>${n === 5 ? "Semua level lulus" : `Level ${kini} dari 5`}</b><small>${bt} dari 15 bintang</small></p></div>
+  useApp(); const x = tema(t), kini = berikut(t), n = lulus(t), sb = semuaBintang(t), bt = sb.reduce((a, l) => a + l, 0), tn = TANAMAN[t], [goyang, setGoyang] = useState(0);
+  return html`<div class=${"kl kl-t kbn w-" + waktuLangit()} style=${warna(x)}><${Kepala} judul=${x.n} />
+    <${Langit} kelas="tema"><${Bukit} k=${1} /><button type="button" class="kbn-sentuh" aria-label=${`Goyangkan pohon ${tn.n}, ${n} dahan dan ${bt} buah`} onClick=${() => { setGoyang(goyang + 1); bunyi("daun"); bunyi("lebah", 0, 0.25); getar(10); }}><span key=${goyang} class=${goyang ? "goyang" : ""}><${Pohon} t=${t} bt=${sb} kelas="besar" />${goyang ? html`<${Daun} />` : null}</span><${Lebah} key=${"l" + goyang} mood=${goyang ? "ok" : ""} s=${32} /></button>
+      <div class="kbn-ket"><b>Pohon ${tn.n}</b><small>${n === 5 ? "Semua dahan sudah tumbuh" : `${n} dari 5 dahan`}, ${bt} dari 15 buah</small><button type="button" onClick=${() => nav.go("quranAyat", { s: tn.qs[0], a: tn.qs[1] })}>Disebut dalam QS. ${tn.ayat}</button></div></${Langit}>
+    <div class="wrap kl-isi">
     <ol class="kl-jalur">${x.lv.map((nama, i) => { const l = i + 1, b = bintang(t, l), buka = terbuka(t, l); return html`<li key=${l} class=${(b ? "ok" : buka ? "kini" : "kunci")}>${l < 5 ? html`<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M14 0C14 62 86 38 86 100" /></svg>` : null}
       <button type="button" disabled=${!buka} aria-label=${`Level ${l}, ${nama}${b ? `, ${b} bintang` : buka ? "" : ", masih terkunci"}`} onClick=${() => mainkan(t, l)}><span class="kl-bulat">${buka ? l : html`<${Icon} n="lock" s=${22} w=${2.2} />`}</span><span class="kl-lt"><b>${nama}</b>${b ? html`<${Bintang} n=${b} />` : html`<small>${buka ? "Ketuk untuk main" : `Lulus level ${l - 1} dulu`}</small>`}</span></button></li>`; })}</ol>
   </div></div>`;
@@ -124,30 +123,25 @@ export function KuisTema({ t }) {
 
 // ---------- bermain ----------
 let _sesi = null; // disimpan di luar layar supaya kembali dari "Pelajari" tidak mengulang permainan
-const getar = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) { } };
-function Pilihan({ q, jw, hilang, onJawab }) {
-  const sudah = !!jw;
-  return html`<div class="kl-ops">${q.opsi.map((o, i) => { const st = !sudah ? (hilang.includes(i) ? " hilang" : "") : i === q.benar ? " benar" : i === jw.i ? " salah" : " redup"; const ar = o.ar || (arabSaja(o.t || "") ? o.t : "");
-    return html`<button type="button" key=${i} class=${"kl-op" + st + (ar ? " arab" : "") + (ar && ar.length < 14 ? " huruf" : "")} disabled=${sudah || hilang.includes(i)} onClick=${() => onJawab({ ok: i === q.benar, i })}><span dir=${ar ? "rtl" : null}>${ar || o.t}</span>${o.ark ? html`<em dir="rtl">${o.ark}</em>` : null}${sudah && (i === q.benar || i === jw.i) ? html`<${Icon} n=${i === q.benar ? "check" : "x"} s=${20} w=${2.8} />` : null}</button>`; })}</div>`;
-}
 function BenarSalah({ q, jw, onJawab }) {
-  return html`<div class="kl-bs">${[[1, "Benar"], [0, "Salah"]].map(([v, t]) => html`<button type="button" key=${v} class=${"kl-op" + (!jw ? "" : v === q.y ? " benar" : v === jw.i ? " salah" : " redup")} disabled=${!!jw} onClick=${() => onJawab({ ok: v === q.y, i: v })}><span>${t}</span></button>`)}</div>`;
+  return html`<div class="kl-bs">${[[0, "Salah"], [1, "Benar"]].map(([v, t]) => html`<button type="button" key=${v} class=${"kl-op" + (!jw ? "" : v === q.y ? " benar" : v === jw.i ? " salah" : " redup")} disabled=${!!jw} onClick=${() => onJawab({ ok: v === q.y, i: v })}><span>${t}</span>${jw && jw.ok && v === jw.i ? html`<${Daun} />` : null}</button>`)}</div>`;
 }
 function Urutkan({ q, jw, onJawab }) {
   const [u, setU] = useState(jw ? jw.u : []), penuh = u.length === q.o.length;
-  const ketuk = x => { if (jw) return; setU(u.includes(x) ? u.filter(y => y !== x) : [...u, x]); };
+  const ketuk = x => { if (jw) return; bunyi(u.includes(x) ? "batal" : "kata", u.length); setU(u.includes(x) ? u.filter(y => y !== x) : [...u, x]); };
   return html`<p class="kl-cara">${jw ? "" : "Ketuk satu per satu dari yang pertama. Ketuk lagi untuk membatalkan."}</p>
     <div class="kl-ops">${(jw ? q.o : q.tampil).map((x, i) => { const n = u.indexOf(x), st = jw ? (u[i] === x ? " benar" : " salah") : n >= 0 ? " pilih" : ""; return html`<button type="button" key=${x} class=${"kl-op urut" + st} disabled=${!!jw} aria-pressed=${n >= 0} onClick=${() => ketuk(x)}><i>${jw ? i + 1 : n >= 0 ? n + 1 : ""}</i><span>${x}</span>${jw && u[i] !== x ? html`<small>Anda: nomor ${n + 1}</small>` : null}</button>`; })}</div>
     ${jw ? null : html`<button type="button" class="kl-lanjut" disabled=${!penuh} onClick=${() => onJawab({ ok: u.every((x, i) => x === q.o[i]), u })}>Periksa urutan</button>`}`;
 }
 function Pasangkan({ q, jw, onJawab }) {
   const [pas, setPas] = useState(jw ? q.o.map(x => x[0]) : []), [kiri, setKiri] = useState(""), [keliru, setKeliru] = useState(0), [goyang, setGoyang] = useState("");
-  const kanan = v => { if (jw || !kiri) return; if (q.o.find(x => x[0] === kiri)[1] === v) { const p = [...pas, kiri]; setPas(p); setKiri(""); getar(10); if (p.length === q.o.length) onJawab({ ok: keliru <= 1, keliru }); } else { setKeliru(keliru + 1); setGoyang(v); setTimeout(() => setGoyang(""), 420); } };
+  const kanan = v => { if (jw || !kiri) return; if (q.o.find(x => x[0] === kiri)[1] === v) { const p = [...pas, kiri]; setPas(p); setKiri(""); getar(10); if (p.length < q.o.length) bunyi("kata", p.length + 1); if (p.length === q.o.length) onJawab({ ok: keliru <= 1, keliru }); } else { bunyi("salah"); setKeliru(keliru + 1); setGoyang(v); setTimeout(() => setGoyang(""), 420); } };
   const ke = v => pas.findIndex(p => (q.o.find(x => x[0] === p) || [])[1] === v);
   return html`<p class="kl-cara">${jw ? (jw.keliru > 1 ? `Selesai dengan ${jw.keliru} kali keliru. Paling banyak 1 supaya dihitung benar.` : "") : kiri ? `Sekarang pilih pasangan "${kiri}" di kanan.` : "Pilih yang kiri dulu, lalu pasangannya di kanan."}</p>
-    <div class="kl-pas"><div>${q.o.map(([a]) => { const n = pas.indexOf(a); return html`<button type="button" key=${a} class=${"kl-op" + (n >= 0 ? " p" + n : kiri === a ? " pilih" : "") + (arabSaja(a) ? " arab" : "")} disabled=${n >= 0} aria-pressed=${kiri === a} onClick=${() => setKiri(kiri === a ? "" : a)}><span>${a}</span></button>`; })}</div>
+    <div class="kl-pas"><div>${q.o.map(([a]) => { const n = pas.indexOf(a); return html`<button type="button" key=${a} class=${"kl-op" + (n >= 0 ? " p" + n : kiri === a ? " pilih" : "") + (arabSaja(a) ? " arab" : "")} disabled=${n >= 0} aria-pressed=${kiri === a} onClick=${() => { bunyi("pilih"); setKiri(kiri === a ? "" : a); }}><span>${a}</span></button>`; })}</div>
       <div>${q.kanan.map(v => { const n = ke(v); return html`<button type="button" key=${v} class=${"kl-op" + (n >= 0 ? " p" + n : "") + (goyang === v ? " goyang" : "") + (arabSaja(v) ? " arab" : "")} disabled=${n >= 0} onClick=${() => kanan(v)}><span>${v}</span></button>`; })}</div></div>`;
 }
+const lanjutan = q => /^lj/.test(q.kunci) && q.buka; // soal sambung ayat: lanjutannya dibacakan qari
 const jawabanBenar = q => (q.k === "p" ? q.opsi[q.benar].ar || q.opsi[q.benar].t : q.k === "b" ? (q.y ? "Benar" : "Salah") : "");
 export function KuisMain({ t, l }) {
   useApp(); pasangHuruf(); const { H, err } = useHarian(), x = tema(t), [, ulang] = useState(0), segar = () => ulang(n => n + 1);
@@ -157,33 +151,38 @@ export function KuisMain({ t, l }) {
   if (!s) return html`<div class="kl kl-m" style=${warna(x)}><${Kepala} judul=${x.n} /><div class="wrap kl-isi">${err ? html`<p class="kl-kosong">${err}</p>` : html`<${Kerangka} n=${4} />`}</div></div>`;
   if (s.hasil) return html`<${Hasil} s=${s} x=${x} />`;
   const q = s.q[s.i], jw = s.jw[s.i], judul = t === "campur" ? "Campuran" : `${x.n} · level ${l}`;
-  const jawab = j => { if (s.jw[s.i]) return; s.jw[s.i] = j; if (j.ok) { s.run++; s.maks = Math.max(s.maks, s.run); s.dapat = 10 + (s.run >= 3 ? 5 : 0); s.poin += s.dapat; getar(12); } else { s.run = 0; s.dapat = 0; } const d = data(); d.lihat[q.kunci] = (d.lihat[q.kunci] || 0) + 1; simpan(); segar(); };
-  const lanjut = () => { s.hilang = []; if (s.i < s.q.length - 1) s.i++; else selesai(s); segar(); };
-  const bantu = () => { s.bantu = false; s.hilang = acak(q.opsi.map((_, i) => i).filter(i => i !== q.benar), Date.now() & 0xffff).slice(0, 2); segar(); };
+  const jawab = j => { if (s.jw[s.i]) return; s.jw[s.i] = j; if (j.ok) { s.run++; s.maks = Math.max(s.maks, s.run); s.dapat = 10 + (s.run >= 3 ? 5 : 0); s.poin += s.dapat; getar(12); bunyi("benar", s.run); bunyi("siram", 0, 0.5); catatMisi("r", s.run); } else { s.run = 0; s.dapat = 0; getar(20); bunyi("salah"); }
+    izinAyat(); if (lanjutan(q)) { const b = q.buka[1]; bacaNanti(b.s, b.a + 1, j.ok ? 900 : 700); } const d = data(); d.lihat[q.kunci] = (d.lihat[q.kunci] || 0) + 1; simpan(); segar(); };
+  const lanjut = () => { hentiAyat(); bunyi("ketuk"); s.hilang = []; if (s.i < s.q.length - 1) s.i++; else selesai(s); segar(); };
+  const bantu = () => { bunyi("daun"); s.bantu = false; s.hilang = acak(q.opsi.map((_, i) => i).filter(i => i !== q.benar), Date.now() & 0xffff).slice(0, 2); segar(); };
   const P = q.k === "p" ? Pilihan : q.k === "b" ? BenarSalah : q.k === "u" ? Urutkan : Pasangkan;
-  return html`<div class="kl kl-m" style=${warna(x)}><${Kepala} judul=${judul} kanan=${s.run >= 2 ? html`<span class="kl-run" key=${s.run}>${s.run} benar beruntun</span>` : null} />
-    <div class="kl-maju" role="progressbar" aria-valuemin="0" aria-valuemax=${s.q.length} aria-valuenow=${s.i + (jw ? 1 : 0)} aria-label=${`Soal ${s.i + 1} dari ${s.q.length}`}><i style=${`transform:scaleX(${(s.i + (jw ? 1 : 0)) / s.q.length})`}></i></div>
-    <div class="wrap kl-isi"><div class="kl-soal" key=${s.i}><p class="kl-no">Soal ${s.i + 1} dari ${s.q.length}</p><h2>${q.t}</h2>
+  const benar = s.jw.filter(j => j && j.ok).length, campur = t === "campur", bt = campur ? [0, 0, 0, 0, 0] : semuaBintang(t);
+  return html`<div class="kl kl-m" style=${warna(x)}><${Kepala} judul=${judul} kanan=${s.run >= 2 ? html`<${Beruntun} n=${s.run} />` : null} />
+    <div class="kbn-main"><div><p class="kl-no">Soal ${s.i + 1} dari ${s.q.length}</p><div class="kbn-air" role="img" aria-label=${`${benar} jawaban benar`}>${s.q.map((_, i) => { const j = s.jw[i]; return html`<span key=${i} class=${j ? (j.ok ? "ok" : "no") : i === s.i ? "kini" : ""}><${Tetes} s=${17} /></span>`; })}</div></div>
+      <div class="kbn-pot">${benar ? html`<span class="kbn-siram" key=${benar} aria-hidden="true"><${Tetes} s=${12} /><${Tetes} s=${12} /><${Tetes} s=${12} /></span>` : null}<${Pohon} t=${campur ? "doa" : t} bt=${bt} isi=${campur ? (benar ? [0, 0.4 + benar / 10] : null) : [l - 1, benar ? 0.25 + benar * 0.12 : 0]} /><${Lebah} key=${"l" + s.jw.length} mood=${jw ? (jw.ok ? "ok" : "no") : ""} s=${30} />${jw && jw.ok ? html`<b class="ks-plus" key=${"p" + s.i} aria-hidden="true">+${s.dapat}</b>` : null}</div></div>
+    <div class="wrap kl-isi"><div class="kl-soal" key=${s.i}><h2>${q.t}</h2>
       ${q.ar ? html`<p class=${"kl-ar" + (q.tengah ? " tengah" : "")} dir="rtl">${q.ar}</p>` : null}${q.lt ? html`<p class="kl-lt">${q.lt}</p>` : null}${q.kutip ? html`<p class="kl-kutip">${q.kutip}</p>` : null}
       <${P} q=${q} jw=${jw} hilang=${s.hilang} onJawab=${jawab} />
       ${q.k === "p" && !jw && s.bantu && q.opsi.length > 3 ? html`<button type="button" class="kl-bantu" onClick=${bantu}>Hilangkan 2 jawaban salah<small>1 kali tiap level</small></button>` : null}</div></div>
-    ${jw ? html`<div class=${"kl-kaki" + (jw.ok ? " ok" : "")} role="status"><div><p class="kl-kaki-j"><b>${jw.ok ? "Benar" : "Belum tepat"}</b>${jw.ok ? html`<span>+${s.dapat} poin</span>` : null}</p>${q.j ? html`<p>${q.j}</p>` : !jw.ok && q.k === "p" ? html`<p>Jawabannya ditandai hijau.</p>` : null}<small>${q.s}</small>
+    ${jw ? html`<div class=${"kl-kaki" + (jw.ok ? " ok" : "")} role="status"><div><p class="kl-kaki-j"><b>${jw.ok ? puji(s.i, s.run) : "Belum tepat"}</b>${jw.ok ? html`<span>+${s.dapat} poin</span>` : null}</p>${q.j ? html`<p>${q.j}</p>` : !jw.ok && q.k === "p" ? html`<p>Jawabannya ditandai hijau.</p>` : null}<small>${q.s}</small>${lanjutan(q) ? html`<div class="gm-dua"><${TombolAyat} s=${q.buka[1].s} a=${q.buka[1].a + 1} label="Dengarkan lanjutannya" /></div>` : null}
       <button type="button" class="kl-lanjut" onClick=${lanjut}>${s.i < s.q.length - 1 ? "Lanjut" : "Lihat hasil"}</button></div></div>` : null}</div>`;
 }
 function selesai(s) {
-  const n = s.jw.filter(j => j.ok).length, b = bintangDari(n), d = data(), k = L.today(), dulu = pangkat(d.poin).nama, baru = s.t !== "campur" && b > 0 && !bintang(s.t, s.l);
-  d.poin += s.poin; if (s.t !== "campur") { d.akhir = s.t; if (b > bintang(s.t, s.l)) d.b[s.t] = { ...(d.b[s.t] || {}), [s.l]: b }; }
-  if (d.hari.t !== k) d.hari = { t: k, n: d.hari.t === L.addDays(k, -1) ? d.hari.n + 1 : 1 };
-  simpan(); const pg = pangkat(d.poin).nama; s.hasil = { n, b, baru, naik: pg !== dulu ? pg : "" }; getar(b ? [14, 60, 14] : 20);
+  const n = s.jw.filter(j => j.ok).length, b = bintangDari(n), d = data(), baru = s.t !== "campur" && b > 0 && !bintang(s.t, s.l), lama = semuaBintang(s.t);
+  if (s.t !== "campur") { d.akhir = s.t; if (b > bintang(s.t, s.l)) d.b[s.t] = { ...(d.b[s.t] || {}), [s.l]: b }; }
+  const naik = catatMain(s.poin); if (b && s.t !== "campur") catatMisi("l"); s.hasil = { n, b, baru, lama, naik, misi: klaimMisi() }; getar(b ? [14, 60, 14] : 20);
 }
 function Hasil({ s, x }) {
-  const { n, b, baru, naik } = s.hasil, campur = s.t === "campur", salah = s.q.map((q, i) => [q, s.jw[i]]).filter(([, j]) => !j.ok), adaLagi = !campur && b > 0 && s.l < 5;
-  const pergi = (t, l) => { _sesi = null; nav.replace("kuisMain", { t, l }); };
-  return html`<div class="kl kl-m kl-hs" style=${warna(x)}><${Kepala} judul=${campur ? "Campuran" : `${x.n} · level ${s.l}`} /><div class="wrap kl-isi">
-    <section class="kl-piala"><div class="kl-bt3" role="img" aria-label=${b + " dari 3 bintang"}>${[1, 2, 3].map(i => html`<i class=${i <= b ? "on" : ""} style=${`--n:${i}`}><${Icon} n="star" s=${i === 2 ? 76 : 58} w=${1.4} /></i>`)}</div>
+  const { n, b, baru, naik, lama } = s.hasil, campur = s.t === "campur", salah = s.q.map((q, i) => [q, s.jw[i]]).filter(([, j]) => !j.ok), adaLagi = !campur && b > 0 && s.l < 5;
+  const [tumbuh, setTumbuh] = useState(tenang() || s.hasil.sudah); useEffect(() => { s.hasil.sudah = true; const w = setTimeout(() => setTumbuh(true), 550); return () => clearTimeout(w); }, []); // pohon tampil seperti sebelum main, lalu tumbuh
+  const pergi = (t, l) => { _sesi = null; bunyi("pilih"); nav.replace("kuisMain", { t, l }); };
+  return html`<div class=${"kl kl-m kl-hs kbn w-" + waktuLangit()} style=${warna(x)}><${Kepala} judul=${campur ? "Campuran" : `${x.n} · level ${s.l}`} /><${Rayakan} h=${s.hasil} tingkat=${naik} />
+    ${campur ? null : html`<${Langit} kelas="hasil"><${Bukit} k=${1} /><${Pohon} t=${s.t} bt=${tumbuh ? semuaBintang(s.t) : lama} kelas="besar" /><${Lebah} mood=${b ? "ok" : ""} kelas="hasil" s=${34} /></${Langit}>`}
+    <div class="wrap kl-isi">
+    <section class="kl-piala"><${Bintang3} b=${b} />
       <h2>${b === 3 ? "MasyaAllah, benar semua" : b ? (campur ? "Bagus, terus belajar" : `Level ${s.l} lulus`) : "Sedikit lagi"}</h2><p>${n} dari ${s.q.length} benar${b ? "" : `. Perlu ${JML - 2} benar untuk ${campur ? "dapat bintang" : "lulus"}`}.</p>
-      <dl><div><dt>Poin</dt><dd>+${s.poin}</dd></div><div><dt>Beruntun</dt><dd>${s.maks}</dd></div><div><dt>Total poin</dt><dd>${data().poin.toLocaleString("id-ID")}</dd></div></dl>
-      ${naik ? html`<p class="kl-naik">Naik tingkat: <b>${naik}</b></p>` : baru && s.l < 5 ? html`<p class="kl-naik">Level ${s.l + 1} terbuka: <b>${x.lv[s.l]}</b></p>` : null}</section>
+      <dl><div><dt>Poin</dt><dd><${Angka} n=${s.poin} awal="+" /></dd></div><div><dt>Beruntun</dt><dd>${s.maks}</dd></div><div><dt>Total poin</dt><dd><${Angka} n=${data().poin} jeda=${900} /></dd></div></dl>
+      ${naik ? html`<p class="kl-naik">Naik tingkat: <b>${naik}</b></p>` : baru && s.l < 5 ? html`<p class="kl-naik">Satu dahan tumbuh. Level ${s.l + 1} terbuka: <b>${x.lv[s.l]}</b></p>` : null}${s.hasil.misi ? html`<p class="kl-naik misi">Tugas kebun hari ini selesai: <b>+${HADIAH_MISI} poin</b></p>` : null}</section>
     <div class="kl-aksi">${adaLagi ? html`<button type="button" class="kl-lanjut" onClick=${() => pergi(s.t, s.l + 1)}>Main level ${s.l + 1}</button>` : html`<button type="button" class="kl-lanjut" onClick=${() => pergi(s.t, s.l)}>${b ? "Main lagi" : "Coba lagi"}</button>`}
       ${adaLagi && b < 3 ? html`<button type="button" class="kl-kedua" onClick=${() => pergi(s.t, s.l)}>Ulangi untuk 3 bintang</button>` : html`<button type="button" class="kl-kedua" onClick=${() => { _sesi = null; nav.back(); }}>${campur ? "Pilih tema" : "Lihat semua level"}</button>`}</div>
     ${salah.length ? html`<h2 class="kl-j">Pelajari yang belum tepat</h2><div class="kl-ulas">${salah.map(([q], i) => { const a = jawabanBenar(q); return html`<article key=${i}><h3>${q.t}</h3>${q.ar ? html`<p class="kl-ar kecil" dir="rtl">${q.ar}</p>` : null}${a ? html`<p class=${"kl-jw" + (arabSaja(a) ? " arab" : "")} dir=${arabSaja(a) ? "rtl" : null}>${a}</p>` : q.k === "u" ? html`<ol>${q.o.map(o => html`<li>${o}</li>`)}</ol>` : html`<dl>${q.o.map(([c, d]) => html`<div><dt>${c}</dt><dd>${d}</dd></div>`)}</dl>`}${q.j ? html`<p>${q.j}</p>` : null}<small>${q.s}</small>${q.buka ? html`<button type="button" class="kl-tautan" onClick=${() => nav.go(q.buka[0], q.buka[1])}>Pelajari<${Icon} n="right" s=${16} w=${2.4} /></button>` : null}</article>`; })}</div>` : null}

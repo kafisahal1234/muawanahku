@@ -1,4 +1,4 @@
-// Rakit Fathul Qarib (bab Thaharah) → src/kitab_fathulqarib.js
+// Rakit Fathul Qarib (Thaharah dari f1–f7.js, selebihnya dari lanjut/) → src/kitab_fathulqarib.js
 // node rakit.mjs   (cek huruf demi huruf dengan src.json = teks OpenITI Shamela 35120; beda yang tersisa = perbaikan salah ketik)
 import fs from "fs";
 const src = JSON.parse(fs.readFileSync("src.json", "utf8"));
@@ -40,8 +40,23 @@ src.forEach((s, i) => {
   const [j, ar] = JUDUL[i];
   fasal.push({ n: fasal.length, j, ar, kp: i === 1 ? 1 : undefined, ks: HAL[i] || undefined, isi });
 });
+// ---------- lanjutan (Kitab Shalat s.d. akhir): lanjut/jadi.json hasil tools/kitab/tulis.py susun + lanjut/perbaiki.txt + hal_lanjut.json ----------
+const N = t => t.normalize("NFC"), LJ = JSON.parse(fs.readFileSync("lanjut/jadi.json", "utf8")), HL = JSON.parse(fs.readFileSync("hal_lanjut.json", "utf8"));
+const PB = fs.readFileSync("lanjut/perbaiki.txt", "utf8").split("\n").filter(Boolean).map(l => l.split(" > ").map(N)), pakai = PB.map(() => 0);
+const BAGIAN = [["sholat", "Kitab Shalat", "كِتَابُ أَحْكَامِ الصَّلَاةِ", 30], ["jenazah", "Jenazah", "فَصْلٌ فِيْ أَحْكَامِ الْجَنَائِزِ", 59], ["zakat", "Kitab Zakat", "كِتَابُ أَحْكَامِ الزَّكَاةِ", 63], ["puasa", "Kitab Puasa", "كِتَابُ أَحْكَامِ الصِّيَامِ", 83],
+  ["haji", "Kitab Haji", "كِتَابُ أَحْكَامِ الْحَجِّ", 96], ["muamalah", "Kitab Jual Beli", "كِتَابُ أَحْكَامِ الْبُيُوْعِ", 106], ["waris", "Kitab Faraidh dan Wasiat", "كِتَابُ أَحْكَامِ الْفَرَائِضِ وَالْوَصَايَا", 138], ["nikah", "Kitab Nikah", "كِتَابُ أَحْكَامِ النِّكَاحِ", 141],
+  ["jinayat", "Kitab Jinayat", "كِتَابُ أَحْكَامِ الْجِنَايَاتِ", 170], ["hudud", "Kitab Hudud", "كِتَابُ أَحْكَامِ الْحُدُوْدِ", 176], ["jihad", "Kitab Jihad", "كِتَابُ أَحْكَامِ الْجِهَادِ", 190], ["sembelihan", "Buruan, Sembelihan, Kurban, Makanan", "كِتَابُ أَحْكَامِ الصَّيْدِ وَالذَّبَائِحِ وَالضَّحَايَا وَالْأَطْعِمَةِ", 197],
+  ["lomba", "Kitab Perlombaan", "كِتَابُ أَحْكَامِ السَّبْقِ وَالرَّمْيِ", 203], ["sumpah", "Kitab Sumpah dan Nadzar", "كِتَابُ أَحْكَامِ الْأَيْمَانِ وَالنُّذُوْرِ", 204], ["qadha", "Kitab Peradilan dan Kesaksian", "كِتَابُ أَحْكَامِ الْأَقْضِيَةِ وَالشَّهَادَاتِ", 208], ["budak", "Kitab Pembebasan Budak", "كِتَابُ أَحْكَامِ الْعِتْقِ", 213]].map(([id, j, ar, b]) => ({ id, j, ar, b, fasal: [] }));
+const rap = t => { t = N(t); PB.forEach(([a, b], i) => { if (t.includes(a)) { pakai[i]++; t = t.split(a).join(b); } }); return t.replace(/بَِ/g, "بِ").replace(/… ([،؛:.])/g, (m, c) => c === "." ? "…" : "…" + c); };
+for (const h of LJ) {
+  const g = BAGIAN.filter(x => x.b <= h.b).pop(); if (!g) throw "bagian " + h.b;
+  g.fasal.push(fasal.length);
+  fasal.push({ n: fasal.length, j: h.j, ar: N(h.ar), kp: g.b === h.b && g.id !== "jenazah" ? 1 : undefined, ks: HL[h.b], isi: h.isi.map(x => ({ ar: ke(rap(x.ar)), tr: x.tr })) });
+}
+PB.forEach(([a], i) => pakai[i] !== 1 && console.log("PERBAIKI tidak tepat sekali:", pakai[i], a));
+console.log(BAGIAN.map(g => `${g.id} ${g.fasal[0]}-${g.fasal.at(-1)}`).join(" | "));
 const d = { id: "fathulqarib", judul: "Fathul Qarib Al-Mujib", ar: "فَتْحُ الْقَرِيْبِ الْمُجِيْبِ", satuan: "Fasal", satuanJamak: "fasal",
-  bagian: [{ id: "muq", j: "Muqaddimah", ar: "مُقَدِّمَةٌ", fasal: [0] }, { id: "thaharah", j: "Kitab Thaharah", ar: "كِتَابُ أَحْكَامِ الطَّهَارَةِ", fasal: fasal.slice(1).map(f => f.n) }],
+  bagian: [{ id: "muq", j: "Muqaddimah", ar: "مُقَدِّمَةٌ", fasal: [0] }, { id: "thaharah", j: "Kitab Thaharah", ar: "كِتَابُ أَحْكَامِ الطَّهَارَةِ", fasal: fasal.slice(1, 29).map(f => f.n) }, ...BAGIAN.map(({ b, ...x }) => x)],
   kitab: "fq-fathulqarib", fasal };
 const head = `// Fathul Qarib Al-Mujib fi Syarhi Alfazh At-Taqrib — Ibnu Qasim Al-Ghazzi (w. 918 H), syarah Matan Abi Syuja'.
 // Teks: korpus OpenITI (0918IbnQasimShamsDinGhazzi.FathQarib.Shamela0035120-ara1). Matan ditulis dalam kurung ( ).

@@ -21,14 +21,14 @@ export function PetunjukApung() {
 
 // ---------------- layar Panduan tiap menu (Akun → Bantuan) ----------------
 const KEL = [
-  ["Tahfidz", "guru_tahfidz", ["tahfidz", "absenHalaqah", "ziyadah", "murojaah", "tahsin", "manzil", "tasmi", "ujianList", "izinGuru"]],
+  ["Tahfidz", "guru_tahfidz", ["tahfidz", "pantauHafalan", "absenHalaqah", "ziyadah", "murojaah", "tahsin", "manzil", "tasmi", "ujianList", "izinGuru"]],
   ["Asrama", "musyrif", ["asramaSaya", "mutabaah", "khidmah", "izinCatatan", "biodataAsrama", "kirimRingkas"]],
   ["Mapel", "guru_mapel", ["mapel", "absenKelas", "jurnalKelas", "nilaiMapel", "rekapKelas"]],
-  ["Pengelolaan tahfidz", "wadir_tahfidz mudir", ["pengelolaan", "dataAwal", "targetHafalan", "ujianIqra", "kinerjaTahfidz", "peringkat", "rekapTahfidz"]],
+  ["Pengelolaan tahfidz", "wadir_tahfidz mudir", ["pengelolaan", "pantauHafalan", "dataAwal", "targetHafalan", "ujianIqra", "kinerjaTahfidz", "peringkat", "rekapTahfidz"]],
   ["Kurikulum", "wadir_kurikulum mudir", ["kurikulum", "jadwal", "jamPelajaran", "kalender", "rekapNilai", "kinerjaGuru", "rankingPrestasi"]],
   ["Kesantrian", "wadir_kesantrian mudir", ["pantauan", "kesantrian", "suratIzin", "catatKembali", "formBap", "rekapIzin", "rekapPelanggaran", "rekapKhidmah"]],
   ["Pimpinan", "mudir admin", ["saranWali", "pengumuman"]],
-  ["Admin", "admin", ["dataMaster", "santriAdmin", "akunAdmin", "halaqahAdmin", "impor", "berandaAtur", "sloganAdmin", "ulasanAdmin", "laporanGalat"]],
+  ["Admin", "admin", ["dataMaster", "santriAdmin", "akunAdmin", "pemakaianAkun", "halaqahAdmin", "impor", "berandaAtur", "sloganAdmin", "ulasanAdmin", "laporanGalat"]],
   ["Laporan & data", "staf", ["laporan", "raporList", "kinerja", "alumni", "logUbah", "asisten"]],
   ["Ananda", "wali", ["hafalan", "ananda", "ringkasBulan", "waliIzin", "waliProfil", "kontakUstadz", "saran"]],
   ["Ibadah & belajar", "", ["quran", "tafsir", "dzikir", "sholat", "tajwid", "fiqih", "artikel", "video", "kuis"]],

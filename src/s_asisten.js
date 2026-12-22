@@ -7,7 +7,7 @@ import { toast, uid } from "./store.js";
 import * as L from "./logic.js";
 import { me, compressImage, FotoBesar } from "./common.js";
 import { deklarasiAlat, jalankanAlat, TAHAP_ALAT, ATURAN_ALAT } from "./ai_alat.js";
-import { ngobrolAI, aiAda, aiNama, siapkanAI, aiMesin, sisaJatah, pakaiJatah, JATAH_AI } from "./ai.js";
+import { ngobrolAI, aiAda, aiNama, siapkanAI, aiMesin, sisaJatah, pakaiJatah, cekJatah, JATAH_AI } from "./ai.js";
 import { unduhPdf, jawabanKePdf } from "./pdf.js";
 import { TeksAI, teksPolos } from "./s_ai.js";
 import { konteksAkun, PANDUAN } from "./ai_konteks.js";
@@ -150,7 +150,7 @@ export function Asisten({ tanya, lampiran: lampAwal } = {}) {
   useEffect(() => tinggi(inp.current), [q]);
 
   const jalankan = async (riwayatMsgs, userMsg, lampiran, idBaru) => {
-    if (sisaJatah() <= 0) { toast(`Jatah ${JATAH_AI} pertanyaan hari ini sudah habis. Besok bisa bertanya lagi.`, "err"); return; }
+    if ((await cekJatah()) <= 0) { toast(`Jatah ${JATAH_AI} pertanyaan hari ini sudah habis. Besok bisa bertanya lagi.`, "err"); return; }
     pakaiJatah();
     const id = idBaru || cid || uid("c"); if (idBaru || !cid) setCid(id);
     const awal = [...riwayatMsgs, userMsg], idA = uid("m");

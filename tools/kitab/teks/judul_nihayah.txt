@@ -1,0 +1,81 @@
+0|1|Muqaddimah
+1|1|Kitab Shalat
+2|2|Fasal: Syarat Shalat, Bersuci, Wudhu, Mandi, Tayammum, dan Najis
+3|2|Cabang: Shalat Tanpa Sebab pada Waktu Terlarang
+4|2|Fasal: Tata Cara Shalat
+5|2|Cabang: Sunnah Hai'at
+6|2|Faedah: Enam Saktah dalam Shalat
+7|2|Faedah: Saat Makmum Mengeraskan Suara
+8|2|Cabang: Memulai Shalat dengan Semangat
+9|2|Fasal: Sujud Sahwi
+10|2|Cabang: Sujud Tilawah
+11|2|Fasal: Yang Membatalkan Shalat
+12|-|
+13|2|Fasal: Sunnah-Sunnah Shalat
+14|2|Fasal: Shalat Sunnah
+15|2|Fasal: Shalat Berjamaah
+16|2|Fasal: Shalat Jum'at
+17|2|Fasal: Jenazah
+18|2|Bab: Pakaian dan Perhiasan yang Haram Dipakai
+19|1|Bab Zakat
+20|2|Fasal: Menunaikan Zakat
+21|1|Bab Puasa
+22|2|Fasal: Puasa Sunnah
+23|2|Bab: I'tikaf
+24|1|Bab Haji dan Umrah
+25|2|Fasal: Larangan Ihram
+26|2|Cabang: Hukum Nadzar
+27|1|Bab Jual Beli
+28|2|Fasal: Khiyar
+29|2|Fasal: Hukum Barang yang Dijual
+30|2|Fasal: Jual Beli Tanah, Pohon, dan Buah
+31|2|Fasal: Perselisihan Penjual dan Pembeli
+32|2|Fasal: Utang (Qardh) dan Gadai
+33|2|Cabang: Dua Pihak Saling Mengaku
+34|2|Fasal: Hajr (Pembatasan Harta)
+35|2|Fasal: Hawalah (Pengalihan Utang)
+36|1|Bab Wakalah dan Qiradh
+37|2|Fasal: Syuf'ah
+38|1|Bab Ijarah (Sewa dan Upah)
+39|2|Cabang: Kain yang Diserahkan kepada Penjahit
+40|2|Cabang: Mukhabarah
+41|1|Bab Ariyah (Pinjam Pakai)
+42|2|Fasal: Ghashab
+43|1|Bab Hibah
+44|2|Cabang: Hadiah dalam Wadah
+45|1|Bab Wakaf
+46|1|Bab Iqrar (Pengakuan)
+47|1|Bab Wasiat
+48|1|Bab Faraidh (Waris)
+49|2|Fasal: Asal Masalah
+50|2|Cabang: Ahli Waris yang Meninggal Berurutan
+51|2|Fasal: Wadi'ah (Titipan) dan Luqathah (Barang Temuan)
+52|-|
+53|2|Cabang: Fatwa tentang Akad bagi Perempuan yang Dipinang
+54|2|Cabang: Mahram yang Bercampur dengan Orang Lain
+55|2|Cabang: Wali bagi Perempuan yang Dimerdekakan
+56|2|Fasal: Kafa'ah (Kesepadanan)
+57|2|Fasal: Nikah dengan Hamba Sahaya
+58|2|Fasal: Mahar
+59|2|Fasal: Giliran, Nusyuz, dan Pergaulan Suami Istri
+60|2|Fasal: Khulu'
+61|2|Fasal: Talak
+62|2|Cabang: Jumlah Talak
+63|2|Fasal: Rujuk
+64|2|Fasal: Iddah
+65|2|Fasal: Nafkah, Pakaian, dan Tempat Tinggal
+66|2|Cabang: Fasakh Nikah
+67|2|Cabang-Cabang Bab Hudud
+68|2|Fasal: Ta'zir
+69|2|Fasal: Membela Diri (Shiyal)
+70|2|Cabang: Paksaan yang Sering Terjadi di Desa
+71|2|Fasal: Jawaban atas Gugatan
+72|2|Fasal: Jumlah Saksi
++باب النكاح|1|Bab Nikah
++باب الجناية|1|Bab Jinayah (Pidana)
++باب في الردة|1|Bab Riddah (Murtad)
++باب الحدود|1|Bab Hudud
++باب الجهاد|1|Bab Jihad
++باب القضاء|1|Bab Peradilan (Qadha)
++باب الدعوى والبينات|1|Bab Gugatan dan Bukti
++باب في بيان العتق|1|Bab Memerdekakan Hamba

@@ -29,7 +29,7 @@ export function rgSebelum(jenis, rg) {
   return p;
 }
 // Seberapa jauh periode sudah berjalan (untuk target yang dibagi rata): hari aktif terhitung / hari aktif penuh
-function porsiBerjalan(rg, jenis = "halaqah", saring = () => true) {
+export function porsiBerjalan(rg, jenis = "halaqah", saring = () => true) {
   const ada = L.hariAktifDalam(rg, jenis).filter(saring).length;
   let penuh = 0; for (let t = rg.dari; t <= rg.sampai; t = L.addDays(t, 1)) if (L.hariAktif(t, jenis) && saring(t)) penuh++;
   return penuh ? Math.min(1, ada / penuh) : 0;
