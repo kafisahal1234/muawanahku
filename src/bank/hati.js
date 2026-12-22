@@ -1,4 +1,4 @@
-// v8.60 — Bank tanya jawab Hati & Akhlak, dari Riyadhus Shalihin bab 1–6 dan Al-Arba'in (aturan isi: lihat thaharah.js)
+// v8.61 — Bank tanya jawab Hati & Akhlak, dari Riyadhus Shalihin bab 1–6 dan Al-Arba'in (aturan isi: lihat thaharah.js)
 const H = "hati";
 export const BANK_HATI = [
   { id: "b-ikhlas", bab: H, sub: "Niat & ikhlas", t: "Bagaimana agar amal diterima Allah?",

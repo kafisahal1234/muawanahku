@@ -6,7 +6,7 @@
 // • Halaman masalah: jawaban singkat → 4 mazhab sekilas → penjelasan & rincian → contoh → TEKS KITAB (potongan halaman yang
 //   dibahas diperbesar + teks Arab + artinya) → perbandingan → istilah → praktik di Indonesia.
 // • Membuka halaman kitab dari rujukan: bagian lain digelapkan, bagian yang dibahas berbingkai kuning & diperbesar (BacaPdf sorot).
-// v8.60 dirombak jadi asisten: Beranda = kotak tanya + bank soal per topik, Topik = daftar isi 15 topik (fiqih, adab, hati),
+// v8.61 dirombak jadi asisten: Beranda = kotak tanya + bank soal per topik, Topik = daftar isi 15 topik (fiqih, adab, hati),
 //   halaman soal = soal → jawab → langkah → contoh → dasar di kitab → soal terkait → tanya lanjutan.
 // Layar: fiqih (tab Beranda · Topik · Tanya · Kitab · Tersimpan), fiqihBab {id}, fiqihMasalah {id}. Simpanan & riwayat di HP (mq:fq-*).
 import { useState, useEffect, useMemo } from "preact/hooks";
@@ -25,7 +25,7 @@ import { cariKitab, BarisFasal, muatKitab, kitabSiap, pasangPembukaKitab } from 
 import { KITAB, kitabById, PENGARANG } from "./maktabah_data.js";
 import { useTemaKitab, TombolTema } from "./tema_kitab.js"; // v8.55
 import { tanyakan, lanjutTanya, riwayatTanya, bukaRiwayatTanya } from "./s_tanya.js"; // v8.59
-import { PilihSoal, BarisSoal, KotakTanya, Soal, Jawab, soalBab } from "./tanya_bagian.js"; // v8.60
+import { PilihSoal, BarisSoal, KotakTanya, Soal, Jawab, soalBab } from "./tanya_bagian.js"; // v8.61
 import { cariTanya, cocokDekat, terkaitBank } from "./tanya_kitab.js";
 import { dasarMasalah } from "./bank_tanya.js";
 import { paket } from "./paket.js";
@@ -92,7 +92,7 @@ function cariSemua(q) {
   const masalah = indeks().map(o => { let skor = 0, cocok = 0;
     vs.forEach(v => { let best = 0; for (const [t, w] of o.f) if (w > best && v.some(x => memuat(t, x))) best = w; if (best) { cocok++; skor += best; } });
     return { ...o, skor, cocok }; }).filter(o => o.cocok >= Math.max(1, Math.ceil(vs.length * 0.6))).sort((a, b) => b.cocok - a.cocok || b.skor - a.skor);
-  const dekat = cariTanya(q, 6).filter(cocokDekat).map(x => x.m); // v8.60 yang paling dekat maksudnya didahulukan
+  const dekat = cariTanya(q, 6).filter(cocokDekat).map(x => x.m); // v8.61 yang paling dekat maksudnya didahulukan
   masalah.sort((a, b) => ((dekat.indexOf(a.m) + 1 || 99) - (dekat.indexOf(b.m) + 1 || 99)));
   dekat.filter(m => !masalah.some(o => o.m === m)).forEach(m => masalah.push({ m, teks: [m.ringkas], cocok: 1, skor: 1 }));
   // cukup yang benar-benar menjawab: yang dekat maksudnya + yang memuat semua kata; selebihnya hanya bila tidak ada
@@ -243,7 +243,7 @@ const BAB_FASAL = {
   zakat: [["safinah", "Safinatun Najah", 58, 58], ["abisyuja", "Matan Abi Syuja'", 33, 42]], puasa: [["safinah", "Safinatun Najah", 59, 66], ["abisyuja", "Matan Abi Syuja'", 43, 44]],
   haji: [["abisyuja", "Matan Abi Syuja'", 45, 47]], muamalah: [["abisyuja", "Matan Abi Syuja'", 48, 74]], waris: [["abisyuja", "Matan Abi Syuja'", 75, 77]], nikah: [["abisyuja", "Matan Abi Syuja'", 78, 96]],
   jinayat: [["abisyuja", "Matan Abi Syuja'", 97, 112]], makanan: [["abisyuja", "Matan Abi Syuja'", 113, 117]], qadha: [["abisyuja", "Matan Abi Syuja'", 118, 129]],
-  adabquran: [["tibyan", "At-Tibyan", 0, 42]], adabilmu: [["talim", "Ta'limul Muta'allim", 0, 48]], hati: [["riyadh", "Riyadhus Shalihin", 1, 6]] };
+  adabquran: [["tibyan", "At-Tibyan", 0, 42]], adabilmu: [["talim", "Ta'limul Muta'allim", 0, 48], ["ihya", "Ihya' Ulumiddin", 0, 18]], hati: [["riyadh", "Riyadhus Shalihin", 1, 6]] };
 const nFasal = id => (BAB_FASAL[id] || []).reduce((a, [, , x, y]) => a + y - x + 1, 0);
 function FasalBab({ id }) {
   const [, segar] = useState(0), l = BAB_FASAL[id] || [], [buka, setBuka] = useState(l.length ? l[0][0] : "");

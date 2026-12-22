@@ -14,7 +14,7 @@ import { TeksAI, teksPolos } from "./s_ai.js";
 import { kirimUmpan, UmpanTurun } from "./s_pengetahuan.js";
 import { susunBertahap, tanyaKitabAI, jawabLokal, jawabanTetap, buangRujukan, labelSumber } from "./tanya_kitab.js";
 import { MASALAH, masalahFq } from "./fiqih_peta.js";
-import { PilihSoal, BarisSoal, KotakTanya, Soal, Jawab, useSaran } from "./tanya_bagian.js"; // v8.60
+import { PilihSoal, BarisSoal, KotakTanya, Soal, Jawab, useSaran } from "./tanya_bagian.js"; // v8.61
 import { fmtTgl } from "./logic.js";
 import { catatGalat } from "./galat.js";
 import { bolehKelolaBuku } from "./buku_pdf.js"; // sebab teknis AI hanya untuk pengelola

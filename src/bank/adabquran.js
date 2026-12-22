@@ -1,4 +1,4 @@
-// v8.60 — Bank tanya jawab Adab Al-Qur'an, dari At-Tibyan Imam An-Nawawi (aturan isi: lihat thaharah.js)
+// v8.61 — Bank tanya jawab Adab Al-Qur'an, dari At-Tibyan Imam An-Nawawi (aturan isi: lihat thaharah.js)
 const A = "adabquran";
 export const BANK_ADABQURAN = [
   { id: "b-quran-tanpa-wudhu", bab: A, sub: "Sebelum membaca", t: "Bolehkah membaca Al-Qur'an tanpa wudhu?",

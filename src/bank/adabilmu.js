@@ -1,4 +1,4 @@
-// v8.60 — Bank tanya jawab Adab Menuntut Ilmu, dari Ta'limul Muta'allim (aturan isi: lihat thaharah.js)
+// v8.61 — Bank tanya jawab Adab Menuntut Ilmu, dari Ta'limul Muta'allim (aturan isi: lihat thaharah.js)
 const I = "adabilmu";
 export const BANK_ADABILMU = [
   { id: "b-ilmu-wajib", bab: I, sub: "Dasar", t: "Ilmu apa yang wajib dipelajari setiap muslim?",

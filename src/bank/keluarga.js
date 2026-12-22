@@ -1,4 +1,4 @@
-// v8.60 — Bank tanya jawab bab Waris, Nikah, Jinayat, Makanan, Qadha (aturan isi: lihat thaharah.js)
+// v8.61 — Bank tanya jawab bab Waris, Nikah, Jinayat, Makanan, Qadha (aturan isi: lihat thaharah.js)
 const W = "waris", N = "nikah", JN = "jinayat", MK = "makanan", Q = "qadha";
 export const BANK_KELUARGA = [
   { id: "b-ahli-waris", bab: W, sub: "Ahli waris", t: "Siapa saja yang mendapat warisan?",

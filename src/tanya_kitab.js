@@ -12,7 +12,7 @@ import { MASALAH, MAZHAB, babFq, ISTILAH, SINONIM } from "./fiqih_peta.js";
 import { BAB as BAB_TJ, rinci } from "./tajwid_kurikulum.js";
 import { SINONIM_TJ } from "./tajwid_cari.js";
 import { SURAH } from "./quran_meta.js";
-import { dasarMasalah, kitabMasalah } from "./bank_tanya.js"; // v8.60
+import { dasarMasalah, kitabMasalah } from "./bank_tanya.js"; // v8.61
 
 // ---------- kata ----------
 const bersih = t => (t || "").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f'’‘`ʼʿʾ"“”]/g, "").replace(/-/g, " ");
@@ -33,7 +33,7 @@ export function dasar(w) {
 }
 const EJAAN = [[/sh?ol?at|shalat|salat/g, "sholat"], [/dhuhur|dzuhur|zhuhur|lohor/g, "zuhur"], [/shubuh/g, "subuh"], [/wudh?l?u/g, "wudhu"], [/sya?fi+i?/g, "syafii"], [/ramadh?an|romadhon/g, "ramadhan"],
   [/jum+at/g, "jumat"], [/quran|qur an/g, "quran"], [/tayamm?[uo]m/g, "tayammum"], [/junub|janabah|jinabat|jinabah/g, "junub"], [/istinja[ak]?\b/g, "istinja"], [/khamar\b/g, "khamr"], [/haidh?\b/g, "haid"], [/zakah\b/g, "zakat"], [/dhu?ha\b/g, "dhuha"], [/hadis\b|hadist\b/g, "hadits"], [/ta?hiy+at/g, "tahiyat"]];
-// v8.60 bahasa sehari-hari → kata yang dipakai kitab & bank tanya jawab
+// v8.61 bahasa sehari-hari → kata yang dipakai kitab & bank tanya jawab
 const GAUL = new Map(Object.entries({ temen: "teman", temenan: "berteman", males: "malas", megang: "memegang", pegang: "memegang", nangis: "menangis", ngejek: "mengejek", ngatain: "mengejek", ngaji: "mengaji", ngafal: "menghafal", ngapal: "menghafal", apalan: "hafalan", kalo: "kalau", klo: "kalau", pake: "pakai", make: "pakai", sampe: "sampai", nyampe: "sampai", cewek: "perempuan", cewe: "perempuan", wanita: "perempuan", cowok: "laki", cowo: "laki", pria: "laki", duit: "uang", minjem: "meminjam", minjam: "meminjam", nyolong: "mencuri", nyuri: "mencuri", nyontek: "menyontek", boong: "bohong", bohongin: "bohong", tobat: "taubat", sembahyang: "sholat", pipis: "kencing", ngompol: "kencing", pup: "berak", bab: "berak", umroh: "umrah", ngantuk: "mengantuk", nyesel: "menyesal", pingin: "ingin", pengen: "ingin", pengin: "ingin", nyembelih: "menyembelih", motong: "menyembelih", nyewa: "menyewa", nyicil: "mencicil", kredit: "cicilan", ngutang: "berutang", hutang: "utang", dagang: "jual beli", jualan: "jual beli", beli: "jual beli", istiqomah: "istiqamah", aqiqoh: "aqiqah", akikah: "aqiqah", iqomah: "iqamah", komat: "iqamah", qomat: "iqamah", mens: "haid", menstruasi: "haid", adzan: "azan", dzikir: "zikir", ghosob: "ghasab", gosob: "ghasab", ngegosip: "ghibah", gosip: "ghibah", gibah: "ghibah", ngomongin: "ghibah", muamalat: "muamalah", bawa: "membawa", lupain: "lupa", kelupaan: "lupa", nyentuh: "menyentuh", kesentuh: "menyentuh", tersentuh: "menyentuh", kepegang: "memegang", nikahin: "menikah", kawin: "menikah", ceraiin: "cerai", talaq: "talak", thalaq: "talak", mahrom: "mahram", muhrim: "mahram", kiblat: "qiblat", sahwi: "sahwi", witr: "witir", tahajjud: "tahajud", taraweh: "tarawih", teraweh: "tarawih", ied: "id", idul: "id", gusti: "allah", dongkol: "marah", emosi: "marah", ngamuk: "marah", baper: "tersinggung", bolos: "meninggalkan", ninggalin: "meninggalkan", ditinggal: "meninggalkan", ditinggalkan: "meninggalkan", tinggalin: "meninggalkan", alquran: "quran", qoran: "quran", mushab: "mushaf", kyai: "kiai", ortu: "orang tua", bapak: "ayah", emak: "ibu", mama: "ibu", mak: "ibu" }));
 const rapi = t => { let s = bersih(t); for (const [r, g] of EJAAN) s = s.replace(r, g); return s.replace(/[a-z]+/g, w => GAUL.get(w) || w); };
 const pecah = t => rapi(t).match(/[a-z0-9]+/g) || [];
@@ -60,7 +60,7 @@ function* susunG({ kitab, dzikir, terjemah }) {
   const tambah = o => { D.push({ ...o, id: D.length }); };
   const isiBank = { kitab, dzikir };
   for (const m of MASALAH) {
-    if (m.bank) { // v8.60 bank tanya jawab: jawaban tersusun + teks kitab yang menjadi dasarnya
+    if (m.bank) { // v8.61 bank tanya jawab: jawaban tersusun + teks kitab yang menjadi dasarnya
       yield; const ds = dasarMasalah(m, isiBank); if (!ds.length) continue;
       tambah({ jn: "masalah", sb: kitabMasalah(m).join(", "), jd: m.t, bab: (babFq(m.bab) || {}).judul, w: 5, kata: [m.sub, ...m.alias].join(" "), ar: ds[0].ar, arti: "", asal: { l: `${(kitabById(ds[0].k) || {}).judul}, ${ds[0].judul}`, tr: ds[0].tr }, buka: ["fiqihMasalah", { id: m.id }], m: m.id,
         tr: [teksBank(m), ...ds.map(d => `${(kitabById(d.k) || {}).judul}, ${d.judul}: ${potong(d.tr, 420)}`)].join("\n") }); continue; }
@@ -101,7 +101,7 @@ function* indeks(D) {
     tf.forEach((n, w) => { let l = pos.get(w); if (!l) pos.set(w, l = []); l.push(i, n); }); }
   return { D, pos, len, rata: tot / (D.length || 1) };
 }
-// ---------- bank tanya jawab (v8.60) ----------
+// ---------- bank tanya jawab (v8.61) ----------
 const teksBank = m => [m.ringkas, ...(m.poin || []).map(([j, l]) => `${j}: ${l.join(" ")}`), (m.contoh || []).length && "Contoh: " + m.contoh.join(" "), ...(m.indo || []).map(([o, t]) => `Praktik di Indonesia (${o}): ${t}`)].filter(Boolean).join("\n");
 const sumberDasar = d => ({ sb: (kitabById(d.k) || {}).judul || "", jd: d.judul, bab: d.bab, jn: "kitab", ar: d.ar, tr: d.tr, sumber: d.sumber, buka: ["maktabahBaca", { k: d.k, n: d.n, b: d.b, tr: 1 }] });
 export const terkaitBank = (m, n = 3) => { const l = MASALAH.filter(x => x.bab === m.bab && x.id !== m.id), s = l.filter(x => x.sub === m.sub), i = s.findIndex(x => MASALAH.indexOf(x) > MASALAH.indexOf(m)); return [...(i > 0 ? [...s.slice(i), ...s.slice(0, i)] : s), ...l.filter(x => x.sub !== m.sub)].slice(0, n); };
@@ -124,7 +124,7 @@ export function konsep(q) {
   pecahAr(q).forEach(w => out.push({ v: [w], k: w, b: 1.1 }));
   const lihat = new Set(); return out.filter(o => !lihat.has(o.k) && lihat.add(o.k));
 }
-// v8.60 mencocokkan maksud pertanyaan langsung ke bank tanya jawab & masalah fiqih (ringan, dipakai juga saat mengetik).
+// v8.61 mencocokkan maksud pertanyaan langsung ke bank tanya jawab & masalah fiqih (ringan, dipakai juga saat mengetik).
 // c = berapa banyak maksud pertanyaan yang terjawab, p = seberapa penuh kalimat/padanannya cocok
 let _tk = null, _tkN = -1;
 const kataSet = t => new Set(kunciKata(t));
@@ -165,7 +165,7 @@ export function cariBank(ix, q, { maks = 8, jenis, kitab } = {}) {
     best.forEach((s, d) => { skor.set(d, (skor.get(d) || 0) + s * k.b); cocok.set(d, (cocok.get(d) || 0) + k.b); });
   }
   const tanyaDoa = /\b(doa|bacaan|niat|dzikir|zikir|wirid|sholawat|lafa[zl])/.test(rapi(q)), qr = rapi(q).replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
-  const tk = new Map(jenis && jenis !== "masalah" ? [] : cariTanya(q, 6).map(x => [x.m.id, x.s])); // v8.60 pertanyaan yang paling dekat maksudnya naik
+  const tk = new Map(jenis && jenis !== "masalah" ? [] : cariTanya(q, 6).map(x => [x.m.id, x.s])); // v8.61 pertanyaan yang paling dekat maksudnya naik
   const l = []; skor.forEach((s, i) => { const d = ix.D[i]; if (jenis && d.jn !== jenis) return; if (kitab && d.kt !== kitab) return; const c = cocok.get(i) / total;
     l.push({ d, s: s * (0.35 + 0.65 * c * c) * (d.jn === "masalah" ? 0.9 + (tk.get(d.m) || 0) * 0.9 : d.jn === "doa" && !tanyaDoa ? 0.7 : d.w || 1) * (qr.length > 7 && rapi(d.jd).includes(qr) ? 1.6 : 1), c }); });
   l.sort((a, b) => b.s - a.s);
@@ -228,8 +228,8 @@ export async function tanyaKitabAI({ ix, tanya, riwayat = [], ngobrol, muatTafsi
   const alat = {
     tahap: { cari_kitab: "Membuka kitab lain…", tafsir_ayat: "Membaca tafsir Kemenag…" },
     deklarasi: ai => { const S = ai.Schema; return [{ functionDeclarations: [
-      { name: "cari_kitab", description: "Mencari di semua kitab aplikasi: Safinah, Abi Syuja', Fathul Qarib, Bulughul Maram, Riyadhus Shalihin, Arba'in, Ta'limul Muta'allim, At-Tibyan (adab Al-Qur'an), Jalalain juz 30, Jazariyah & tajwid, bank tanya jawab, masalah fiqih 4 mazhab, doa, terjemah Al-Qur'an. Beri beberapa rumusan sekaligus.",
-        parameters: S.object({ properties: { kata: S.array({ items: S.string(), description: "2-4 rumusan kata kunci, Indonesia atau Arab" }), jenis: S.enumString({ enum: ["semua", "fiqih", "hadits", "tafsir", "tajwid", "adab", "doa", "quran", "masalah"], description: "batasi jenis sumber" }) }, optionalProperties: ["jenis"] }) },
+      { name: "cari_kitab", description: "Mencari di semua kitab aplikasi: Safinah, Abi Syuja', Fathul Qarib, Bulughul Maram, Riyadhus Shalihin, Arba'in, Ta'limul Muta'allim, Ihya' Ulumiddin (adab murid & guru), At-Tibyan (adab Al-Qur'an), Jalalain juz 30, Jazariyah & tajwid, bank tanya jawab, masalah fiqih 4 mazhab, doa, terjemah Al-Qur'an. Beri beberapa rumusan sekaligus.",
+        parameters: S.object({ properties: { kata: S.array({ items: S.string(), description: "2-4 rumusan kata kunci, Indonesia atau Arab" }), jenis: S.enumString({ enum: ["semua", "fiqih", "hadits", "tafsir", "tajwid", "adab", "tasawuf", "doa", "quran", "masalah"], description: "batasi jenis sumber" }) }, optionalProperties: ["jenis"] }) },
       { name: "tafsir_ayat", description: "Terjemah dan tafsir ringkas Kemenag untuk satu ayat.", parameters: S.object({ properties: { surah: S.number({ description: "nomor surah 1-114" }), ayat: S.number({ description: "nomor ayat" }) } }) }] }]; },
     jalankan: async (nama, a) => {
       try {

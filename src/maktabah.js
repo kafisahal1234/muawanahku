@@ -112,7 +112,7 @@ export function MaktabahIsi({ tanam }) {
   const setTab = t => { setTab0(t); LS.tulis("mq:mk-tab", t); };
   useEffect(() => { pasangHurufMk(); muatKitab().then(() => segar(x => x + 1)); muatDzikir().then(d => { _arbain = d; segar(x => x + 1); }).catch(() => { }); }, []);
   const nPg = new Set(KITAB.map(m => m.pg)).size;
-  // v8.60 satu kotak cari: judul kitab, pengarang, dan kalimat di dalam kitab sekaligus
+  // v8.61 satu kotak cari: judul kitab, pengarang, dan kalimat di dalam kitab sekaligus
   const n = normal(q), qa = normAr(q.trim()), arab = /[\u0600-\u06FF]/.test(q);
   const hasil = q.trim().length < 2 ? null : {
     kitab: KITAB.filter(m => (n && normal([m.judul, m.jl, (PENGARANG[m.pg] || {}).nama, m.isi, fanById(m.fan).j, m.jenis].join(" ")).includes(n)) || (arab && m.ar && normAr(m.ar).includes(qa))),
@@ -193,7 +193,7 @@ export function MaktabahKitab({ k }) {
       <div class="mk-info-h"><${Sampul} m=${m} besar /></div>
       <h1>${m.judul}</h1><p class="mk-info-ar" dir="rtl">${m.jlAr || m.ar}</p>
       <button type="button" class="mk-info-pg" onClick=${() => nav.go("maktabahPengarang", { id: m.pg })}>${p.nama}</button>
-      <div class="mk-chip-l"><span>${f.j}</span>${m.mazhab ? html`<span>${m.mazhab}</span>` : null}${m.jenis ? html`<span>${m.jenis}</span>` : null}${hal ? html`<span>${hal.length} ${m.k === "jazariyah" ? "bab" : m.k === "arbain" ? "hadits" : m.k === "talim" ? "halaman" : m.k === "jalalain" ? "surah" : (m.k === "bulugh" || m.k === "riyadh") ? "bab" : "fasal"}</span>` : null}<${Lencana} m=${m} /></div>
+      <div class="mk-chip-l"><span>${f.j}</span>${m.mazhab ? html`<span>${m.mazhab}</span>` : null}${m.jenis ? html`<span>${m.jenis}</span>` : null}${hal ? html`<span>${hal.length} ${m.k === "jazariyah" ? "bab" : m.k === "arbain" ? "hadits" : (m.k === "talim" || m.k === "ihya") ? "halaman" : m.k === "jalalain" ? "surah" : (m.k === "bulugh" || m.k === "riyadh") ? "bab" : "fasal"}</span>` : null}<${Lencana} m=${m} /></div>
       <div class="mk-aksi">
         ${bisaDibaca(m) ? html`<button type="button" class="mk-btn" onClick=${baca}><${Icon} n="bookopen" s=${18} />${riwayat().some(x => x.k === k) ? "Lanjutkan membaca" : "Baca kitab"}</button>`
           : m.status === "aplikasi" ? html`<button type="button" class="mk-btn" onClick=${() => nav.go(m.layar)}><${Icon} n="bookopen" s=${18} />Buka ${m.judul}</button>`
@@ -333,7 +333,7 @@ export function MaktabahBaca({ k, n, cari, b: blok, tr: terj }) { // v8.59: b = 
     <button type="button" class="mk-ib" aria-label="Pengaturan baca" onClick=${() => setLembar("atur")}><b class="mk-aa">T</b></button>
     <button type="button" class="mk-ib" aria-label="Daftar isi" onClick=${() => setLembar("isi")}><${Icon} n="list" s=${20} /></button></span>`;
   return html`<div ref=${akar} class=${"mk mk-baca" + (alat ? " mk-alat-on" : "") + (alat && mode !== "geser" ? " mk-coret" : "")} style=${`--mk-uk:${atur.uk / 100};--mk-huruf:${huruf}`}>
-    <${Kepala} gelap judul=${m.judul} sub=${`${hal.length} ${m.k === "jazariyah" ? "bab" : m.k === "arbain" ? "hadits" : m.k === "talim" ? "halaman" : m.k === "jalalain" ? "surah" : (m.k === "bulugh" || m.k === "riyadh") ? "bab" : "fasal"} · ${(PENGARANG[m.pg] || {}).nama || ""}`} kanan=${kanan} />
+    <${Kepala} gelap judul=${m.judul} sub=${`${hal.length} ${m.k === "jazariyah" ? "bab" : m.k === "arbain" ? "hadits" : (m.k === "talim" || m.k === "ihya") ? "halaman" : m.k === "jalalain" ? "surah" : (m.k === "bulugh" || m.k === "riyadh") ? "bab" : "fasal"} · ${(PENGARANG[m.pg] || {}).nama || ""}`} kanan=${kanan} />
     <div class="mk-halaman">
       <div class="mk-sampul-hal"><${Sampul} m=${m} besar /></div>
       ${hal.map((h, i) => { const tr = atur.terj || terbuka[i], hk = hrk[i] == null ? atur.harakat : hrk[i], at = { ...atur, harakat: hk };

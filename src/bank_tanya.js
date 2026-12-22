@@ -1,4 +1,4 @@
-// v8.60 — Bank tanya jawab: jawaban singkat, langkah, contoh, dan dasar kitabnya (isi di src/bank/*, ikut paket "kitab").
+// v8.61 — Bank tanya jawab: jawaban singkat, langkah, contoh, dan dasar kitabnya (isi di src/bank/*, ikut paket "kitab").
 // Teks Arab & terjemah TIDAK ditulis di bank; `dasarBank` mengambilnya langsung dari kitab lewat potongan terjemah.
 import { paragraf } from "./paragraf.js";
 import { halamanDari } from "./maktabah_isi.js";

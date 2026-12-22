@@ -1,4 +1,4 @@
-// v8.60 — Semua bank tanya jawab (ikut paket "kitab", dimuat bersama isi kitab)
+// v8.61 — Semua bank tanya jawab (ikut paket "kitab", dimuat bersama isi kitab)
 import { BANK_THAHARAH } from "./thaharah.js";
 import { BANK_SHOLAT } from "./sholat.js";
 import { BANK_IBADAH } from "./ibadah.js";

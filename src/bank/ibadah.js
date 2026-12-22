@@ -1,4 +1,4 @@
-// v8.60 — Bank tanya jawab bab Jenazah, Zakat, Puasa, Haji (aturan isi: lihat thaharah.js)
+// v8.61 — Bank tanya jawab bab Jenazah, Zakat, Puasa, Haji (aturan isi: lihat thaharah.js)
 const J = "jenazah", Z = "zakat", P = "puasa", H = "haji";
 export const BANK_IBADAH = [
   { id: "b-wajib-jenazah", bab: J, sub: "Kewajiban", t: "Apa kewajiban kita terhadap jenazah muslim?",

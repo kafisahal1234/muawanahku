@@ -1,4 +1,4 @@
-// v8.60 — Bank tanya jawab bab Muamalah (aturan isi: lihat thaharah.js)
+// v8.61 — Bank tanya jawab bab Muamalah (aturan isi: lihat thaharah.js)
 const M = "muamalah";
 export const BANK_MUAMALAH = [
   { id: "b-barang-haram-jual", bab: M, sub: "Jual beli", t: "Barang apa yang tidak sah dijual?",

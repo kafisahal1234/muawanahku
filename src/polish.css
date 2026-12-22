@@ -6340,7 +6340,7 @@ html[data-tema=gelap] .fq-fasal{box-shadow:0 0 0 1px #2A3732}
 html[data-tema=gelap] .fq-fasal section+section,html[data-tema=gelap] .fq-fasal-l button{border-color:#2A3732}
 @media (prefers-reduced-motion:reduce){.tk-tunggu i{animation-duration:2.4s}.fq-fasal-j>svg{transition:none}}
 
-/* v8.60 Fiqih & Kitab jadi asisten: soal (س, tinta merah) dan jawab (ج, tinta hijau) seperti kitab soal-jawab */
+/* v8.61 Fiqih & Kitab jadi asisten: soal (س, tinta merah) dan jawab (ج, tinta hijau) seperti kitab soal-jawab */
 .fq,.tq-l{--tk-merah:#A3262A;--tk-garis:#DDE5E1;--tk-kertas:#fff;--tk-redup:#5B6A63;--tk-hijau:#0F6B4A}
 html[data-tema=gelap] .fq,html[data-tema=gelap] .tq-l{--tk-merah:#F19A93;--tk-garis:#2A3732;--tk-kertas:#18201D;--tk-redup:#A3B2AB;--tk-hijau:#8FD6B5}
 .tq-s,.tq-j{flex:none;width:24px;font:400 25px/1 "LPMQ","Amiri",serif;font-style:normal;text-align:center;color:var(--tk-merah);user-select:none}

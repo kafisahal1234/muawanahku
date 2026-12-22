@@ -1,4 +1,4 @@
-// v8.60 — Bank tanya jawab bab Sholat (aturan isi: lihat thaharah.js)
+// v8.61 — Bank tanya jawab bab Sholat (aturan isi: lihat thaharah.js)
 const S = "sholat";
 export const BANK_SHOLAT = [
   { id: "b-waktu-sholat", bab: S, sub: "Waktu", t: "Kapan awal dan akhir waktu lima sholat?",

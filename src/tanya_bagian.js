@@ -1,4 +1,4 @@
-// v8.60 Bagian bersama asisten kitab: baris soal, pilihan soal per topik, saran saat mengetik, dan kotak tulis (ketik/bicara).
+// v8.61 Bagian bersama asisten kitab: baris soal, pilihan soal per topik, saran saat mengetik, dan kotak tulis (ketik/bicara).
 // Tanda س (soal, tinta merah) dan ج (jawab, tinta hijau) mengikuti kebiasaan kitab soal-jawab di pesantren.
 import { useState, useEffect, useRef, useMemo } from "preact/hooks";
 import { html, Icon } from "./ui.js";

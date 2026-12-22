@@ -1,4 +1,4 @@
-// v8.60 — Bank tanya jawab bab Thaharah. Jawaban diringkas HANYA dari terjemah kitab yang ada di Maktabah;
+// v8.61 — Bank tanya jawab bab Thaharah. Jawaban diringkas HANYA dari terjemah kitab yang ada di Maktabah;
 // `src` = [kitab, halaman, potongan kalimat terjemah] → aplikasi mengambil teks Arab & artinya langsung dari kitab.
 const T = "thaharah";
 export const BANK_THAHARAH = [
