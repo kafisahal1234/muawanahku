@@ -9,6 +9,7 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v8.98", tgl: "22 Des 2026", penting: false, staf: ["Maktabah: I'anatut Thalibin (lengkap 4 juz), Nihayatuz Zain, dan Bidayatul Mujtahid kini berupa teks yang bisa dicari, distabilo, dan diberi catatan, bukan foto halaman lagi. Teks Arab, terjemahnya menyusul."], wali: [] },
   { v: "v8.97", tgl: "22 Des 2026", penting: true,
     staf: ["Tahfidz punya menu Pantau Hafalan: santri yang mulai tertinggal beserta sebabnya, juz lama yang perlu diulang, dan rencana setoran pekan ini.",
       "Saat mencatat setoran, jenis kesalahannya bisa dipilih (tajwid, ragu, lupa ayat, dan lainnya). Boleh dikosongkan.",
