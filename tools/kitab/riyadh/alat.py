@@ -7,7 +7,7 @@
 #   = kata1 kata2 …             (koreksi harakat: tiap kata dicocokkan berurutan dengan kata yang hurufnya sama)
 #   + teks arab lengkap         (paragraf ditulis berharakat seluruhnya)
 #   {2} di terjemah = terjemah Kemenag utuh; {2|awal..akhir} = potongannya. Singkatan %…: lihat SING.
-import json, re, sys, os, glob
+import json, re, sys, os, glob, hashlib
 D = os.path.dirname(os.path.abspath(__file__)); AKAR = os.path.join(D, "../../..")
 sys.path.insert(0, D)
 import harakat as H
@@ -120,10 +120,13 @@ def tampil(R, a, b):
                 if not q: print("   {%d} ?? %s" % (i, m.group(1))); continue
                 s, x1, x2, utuh = rentang(q)
                 print("   {%d} %d:%d-%d %s" % (i, s, x1, x2, "utuh" if utuh else " ".join(m.group(1).split()[:3]) + " … " + " ".join(m.group(1).split()[-3:]) + " ⇒ " + jendela(q, s, x1, x2)))
+def sidik(p, *x): return hashlib.sha1(json.dumps([p, *x], ensure_ascii=False).encode()).hexdigest()[:10]
+PISAH = {"مَاهُمْ": "مَا هُمْ", "التَّنُّوْرِحَتّٰى": "التَّنُّوْرِ حَتّٰى"}   # dua kata yang tersambung di teks sumber
 def susun(R):
-    P = dict(semua_id()); jadi = {}; judul = {}; salah = 0
+    P = dict(semua_id()); jadi = {}; judul = {}; salah = 0; kunci = {}
+    fj = os.path.join(D, "jadi.json"); lama = json.load(open(fj)) if os.path.exists(fj) else {"jadi": {}, "judul": {}}; kl = lama.get("kunci", {})
     baris = []
-    for f in sorted(glob.glob(os.path.join(D, "bab_*.txt"))): baris += [(os.path.basename(f), l.rstrip("\n")) for l in open(f) if l.strip() and not l.startswith("#")]
+    for f in sorted(glob.glob(os.path.join(D, "bab_*.txt"))): baris += [(os.path.basename(f), l.rstrip("\n").replace('\\"', '"')) for l in open(f) if l.strip() and not l.startswith("#")]
     isi = []
     for f, l in baris:
         if l[0] in "=+": isi[-1][2 if l[0] == "=" else 3].append(l[1:].strip())
@@ -134,7 +137,14 @@ def susun(R):
     for id_, tr, kor, penuh in isi:
         if id_ not in P: print("ID?", id_); salah += 1; continue
         if id_ in jadi: print("DOBEL", id_); salah += 1
-        p = P[id_]; ws = draf(id_, R[id_]); k = 0
+        p = P[id_]; sd = sidik(p, tr, kor, penuh); kunci[id_] = sd
+        # paragraf yang sudah jadi & tidak berubah dipakai apa adanya (hasilnya tidak ikut berubah bila draf harakat dibuat ulang)
+        tua = lama["judul"].get(id_[1:-2]) if id_[0] == "t" else lama["jadi"].get(id_)
+        if tua and (kl.get(id_) == sd or not kl):
+            if id_[0] == "t": judul[id_[1:-2]] = tua
+            else: jadi[id_] = tua
+            continue
+        ws = draf(id_, R[id_]); k = 0; salah0 = salah
         if penuh:
             pt = H.token(re.sub(r"\{\d+\}", " ", re.sub(r"\[[^\]]*\]", " ", " ".join(penuh)))); br = [H.kunci(w) for w in pt]
             su = [H.kunci(g) for jn, g in pecah(p) if jn == "k"]
@@ -158,8 +168,8 @@ def susun(R):
                 antara = "".join(toks[u][1] for u in range(t + 1, min(t + 2, len(toks))) if toks[u][0] == "t")
                 w = H.gaya(ws[n][1]).replace("الْاِ", "الِا"); n += 1
                 if nx and nx[0] == "k" and not re.search(r"[.:؛]", antara): w = H.sambung(w, H.gaya(ws[n][1]))
-                if not re.search("[\u064B-\u0652\u0670]", w): print("TANPA HARAKAT", id_, w); salah += 1
-                out.append(w)
+                if not re.search("[\u064B-\u0652\u0670]", w) and w != "إلخ": print("TANPA HARAKAT", id_, w); salah += 1
+                out.append(PISAH.get(w, w))
             elif jn == "r": n += len(H.token(g)); out.append(nama_ref(g))
             elif jn == "a":
                 ay += 1; q = A.get(g[1:-1].strip()); out.append("(" + q[2] + ")")
@@ -174,13 +184,14 @@ def susun(R):
                 t = t[i:j + len(ak)] if ak else t[i:]
                 t = t.strip(" ,;"); t = t[0].upper() + t[1:]
             elif not utuh: print("AYAT SEBAGIAN tapi dipakai utuh", id_, m.group(0), s, x1, x2)
-            t = t.strip().rstrip("."); t = re.sub("[“”]", '"', t); return f"«{t}» ({LATIN[s-1]}: {x1}{'-' + str(x2) if x2 > x1 else ''})"
+            t = t.strip().rstrip("."); b, u = t.count("“"), t.count("”"); t = '"' * (u > b) + re.sub("[“”]", '"', t) + '"' * (b > u); return f"«{t}» ({LATIN[s-1]}: {x1}{'-' + str(x2) if x2 > x1 else ''})"
         tr = re.sub(r"\{(\d+)(\|[^{}]*)?\}", isi_ayat, singkat(tr))
         if re.search(r"%[A-Za-z]", tr): print("SINGKATAN?", id_)
         if re.search("[\u0621-\u064A]", tr): print("HURUF ARAB di terjemah", id_)
+        if salah > salah0: del kunci[id_]
         if id_[0] == "t": judul[id_[1:-2]] = [tr, ar]
         else: jadi[id_] = [ar, tr]
-    json.dump({"judul": judul, "jadi": jadi}, open(os.path.join(D, "jadi.json"), "w"), ensure_ascii=False, indent=0)
+    json.dump({"judul": judul, "jadi": jadi, "kunci": kunci}, open(os.path.join(D, "jadi.json"), "w"), ensure_ascii=False, indent=0)
     # paragraf yang belum ditulis di bab yang sudah dikerjakan
     for b in S:
         if str(b["no"]) in judul:

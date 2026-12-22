@@ -44,6 +44,11 @@ for l in L:
         tutup(); par = l[2:]; continue
     if l.startswith("~~"): par = (par or "") + " " + l[2:]
 tutup()
+# judul yang di teks sumber terpotong ke paragraf pertama
+for b in bab:
+    p = b["intro"]["p"]
+    if b["no"] == 70 and " اعلم أن" in p[0]: a, c = p[0].split(" اعلم أن", 1); b["h"] += " " + a; p[0] = "اعلم أن" + c
+    elif b["no"] in (109, 165, 168, 207, 305, 328): b["h"] += " " + p.pop(0).rstrip(" .")
 json.dump(bab, open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "src.json"), "w"), ensure_ascii=False, indent=0)
 for b in bab:
     print(b["no"], b["h"][:40], "intro", len(b["intro"]["p"]), "hadits", len(b["hadits"]), b["hadits"][0]["no"] if b["hadits"] else "-", b["hadits"][-1]["no"] if b["hadits"] else "-",
