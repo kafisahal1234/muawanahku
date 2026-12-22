@@ -51,6 +51,7 @@ print("paragraf", len([r for r in baris if r[0] != "#"]), "halaman", len(fasal),
 BAG = [("muqad", "Muqaddimah", "خُطْبَةُ الْكِتَابِ"), ("ilmu1", "Kitab Ilmu, bab 1: Keutamaan ilmu, belajar, dan mengajar", "فَضْلُ الْعِلْمِ وَالتَّعْلِيْمِ وَالتَّعَلُّمِ"),
        ("ilmu2", "Kitab Ilmu, bab 2: Ilmu yang terpuji dan yang tercela", "الْعِلْمُ الْمَحْمُوْدُ وَالْمَذْمُوْمُ"),
        ("ilmu3", "Kitab Ilmu, bab 3: Ilmu yang dikira terpuji dan pergeseran makna nama ilmu", "مَا يُعَدُّ مِنَ الْعُلُوْمِ الْمَحْمُوْدَةِ وَلَيْسَ مِنْهَا"),
+       ("ilmu4", "Kitab Ilmu, bab 4: Sebab orang menekuni khilaf dan bahaya debat", "سَبَبُ إِقْبَالِ الْخَلْقِ عَلٰى عِلْمِ الْخِلَافِ وَآفَاتُ الْمُنَاظَرَةِ"),
        ("murid", "Kitab Ilmu, bab 5: Adab penuntut ilmu", "آدَابُ الْمُتَعَلِّمِ"), ("guru", "Kitab Ilmu, bab 5: Adab guru", "آدَابُ الْمُعَلِّمِ")]
 d = {"id": "ihya", "judul": "Ihya' Ulumiddin", "ar": "إِحْيَاءُ عُلُوْمِ الدِّيْنِ", "satuan": "Halaman", "bagian": [{"id": i, "j": j, "ar": a, "fasal": [f["n"] for f in fasal if f["b"] == i]} for i, j, a in BAG if tulis[i]],
      "fasal": [{k: v for k, v in f.items() if k != "b"} for f in fasal]}
