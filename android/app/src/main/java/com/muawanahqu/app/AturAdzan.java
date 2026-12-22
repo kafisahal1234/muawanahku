@@ -33,9 +33,10 @@ public class AturAdzan extends Activity {
         gulir.setClipToPadding(false);
         isi = new LinearLayout(this);
         isi.setOrientation(LinearLayout.VERTICAL);
+        isi.setPadding(dp(16), dp(16), dp(16), dp(16));   // tetap ada walau sistem sudah mengurus tepi layar sendiri
         gulir.addView(isi);
         gulir.setOnApplyWindowInsetsListener((v, w) -> {
-            v.setPadding(dp(16) + w.getSystemWindowInsetLeft(), dp(16) + w.getSystemWindowInsetTop(), dp(16) + w.getSystemWindowInsetRight(), dp(16) + w.getSystemWindowInsetBottom());
+            v.setPadding(w.getSystemWindowInsetLeft(), w.getSystemWindowInsetTop(), w.getSystemWindowInsetRight(), w.getSystemWindowInsetBottom());
             return w;
         });
         setContentView(gulir);
@@ -87,10 +88,10 @@ public class AturAdzan extends Activity {
             kartu.addView(baris);
         }
 
-        Button coba = tombol(isi, "Coba bunyikan", 16);
+        Button coba = tombol(isi, "Coba bunyikan", 16, true);
         coba.setEnabled(notif);
         coba.setOnClickListener(v -> Adzan.bunyikan(this, 0));
-        tombol(isi, "Hentikan bunyi", 8).setOnClickListener(v -> Adzan.hentikan(this));
+        tombol(isi, "Hentikan bunyi", 8, false).setOnClickListener(v -> Adzan.hentikan(this));
         teks(isi, "Volume mengikuti volume alarm HP.", 14, R.color.redup, false, 12);
     }
 
@@ -126,11 +127,14 @@ public class AturAdzan extends Activity {
         return v;
     }
 
-    private Button tombol(LinearLayout ke, String t, int atas) {
+    private Button tombol(LinearLayout ke, String t, int atas, boolean utama) {
         Button b = new Button(this);
         b.setText(t);
         b.setAllCaps(false);
         b.setTextSize(16);
+        b.setTextColor(getColorStateList(utama ? R.color.tombol_teks : R.color.tombol_kedua_teks));
+        b.setBackgroundResource(utama ? R.drawable.tombol : R.drawable.tombol_kedua);
+        b.setStateListAnimator(null);
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, dp(52));
         p.topMargin = dp(atas);
         ke.addView(b, p);
@@ -140,6 +144,6 @@ public class AturAdzan extends Activity {
     private void peringatan(String t, String aksi, View.OnClickListener l) {
         LinearLayout k = kartu();
         teks(k, t, 15, R.color.peringatan, false, 8);
-        tombol(k, aksi, 8).setOnClickListener(l);
+        tombol(k, aksi, 8, true).setOnClickListener(l);
     }
 }
