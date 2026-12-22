@@ -7,4 +7,5 @@ import { BANK_KELUARGA } from "./keluarga.js";
 import { BANK_ADABQURAN } from "./adabquran.js";
 import { BANK_ADABILMU } from "./adabilmu.js";
 import { BANK_HATI } from "./hati.js";
-export const BANK = [...BANK_THAHARAH, ...BANK_SHOLAT, ...BANK_IBADAH, ...BANK_MUAMALAH, ...BANK_KELUARGA, ...BANK_ADABQURAN, ...BANK_ADABILMU, ...BANK_HATI];
+import { BANK_TAJWID } from "./tajwid.js"; // v8.72
+export const BANK = [...BANK_THAHARAH, ...BANK_SHOLAT, ...BANK_IBADAH, ...BANK_MUAMALAH, ...BANK_KELUARGA, ...BANK_ADABQURAN, ...BANK_ADABILMU, ...BANK_HATI, ...BANK_TAJWID];

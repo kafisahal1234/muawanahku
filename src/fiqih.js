@@ -6,9 +6,10 @@
 // • Halaman masalah: jawaban singkat → 4 mazhab sekilas → penjelasan & rincian → contoh → TEKS KITAB (potongan halaman yang
 //   dibahas diperbesar + teks Arab + artinya) → perbandingan → istilah → praktik di Indonesia.
 // • Membuka halaman kitab dari rujukan: bagian lain digelapkan, bagian yang dibahas berbingkai kuning & diperbesar (BacaPdf sorot).
-// v8.61 dirombak jadi asisten: Beranda = kotak tanya + bank soal per topik, Topik = daftar isi 15 topik (fiqih, adab, hati),
+// v8.61 dirombak jadi asisten: Beranda = kotak tanya + bank soal per topik, Topik = daftar isi 16 topik (fiqih, adab, hati),
 //   halaman soal = soal → jawab → langkah → contoh → dasar di kitab → soal terkait → tanya lanjutan.
 // Layar: fiqih (tab Beranda · Topik · Tanya · Kitab · Tersimpan), fiqihBab {id}, fiqihMasalah {id}. Simpanan & riwayat di HP (mq:fq-*).
+import { babById as babTajwid } from "./tajwid_kurikulum.js";
 import { useState, useEffect, useMemo } from "preact/hooks";
 import { RENTANG_KASYIFAH } from "./kasyifah_peta.js";
 import { html, nav, useApp, useSinyal, Icon, Sheet, Kerangka } from "./ui.js";
@@ -254,6 +255,7 @@ const BAB_FASAL = {
   zakat: [["safinah", "Safinatun Najah", 58, 58], ["abisyuja", "Matan Abi Syuja'", 33, 42], ["kasyifah", "Kasyifatus Saja", 8, 10], ...KSF("zakat"), ["riyadh", "Riyadhus Shalihin: zakat", 216, 216]], puasa: [["safinah", "Safinatun Najah", 59, 66], ["abisyuja", "Matan Abi Syuja'", 43, 44], ["kasyifah", "Kasyifatus Saja", 11, 11], ...KSF("puasa"), ["riyadh", "Riyadhus Shalihin: puasa & i'tikaf", 217, 232]],
   haji: [["abisyuja", "Matan Abi Syuja'", 45, 47], ["kasyifah", "Kasyifatus Saja", 12, 12], ["riyadh", "Riyadhus Shalihin: haji", 233, 233]], muamalah: [["abisyuja", "Matan Abi Syuja'", 48, 74], ["riyadh", "Riyadhus Shalihin: jual beli", 240, 240], ["riyadh", "Riyadhus Shalihin: utang & riba", 284, 287]], waris: [["abisyuja", "Matan Abi Syuja'", 75, 77]], nikah: [["abisyuja", "Matan Abi Syuja'", 78, 96]],
   jinayat: [["abisyuja", "Matan Abi Syuja'", 97, 112]], makanan: [["abisyuja", "Matan Abi Syuja'", 113, 117], ["riyadh", "Riyadhus Shalihin: adab makan", 100, 116]], qadha: [["abisyuja", "Matan Abi Syuja'", 118, 129], ["riyadh", "Riyadhus Shalihin: sumpah", 314, 318]],
+  tajwid: [["jazariyah", "Muqaddimah Al-Jazariyah", 0, 16]],
   adabquran: [["tibyan", "At-Tibyan Bab 1–5", 0, 30], ["tibyan", "At-Tibyan Bab 6", 31, 87], ["tibyan", "At-Tibyan Bab 7–8", 88, 107], ["tibyan", "At-Tibyan Bab 9: mushaf", 108, 120], ["tibyan", "At-Tibyan Bab 10: arti kata", 121, 125], ["riyadh", "Riyadhus Shalihin: Al-Qur'an", 180, 184]], adabilmu: [["talim", "Ta'limul Muta'allim", 0, 48], ["ihya", "Ihya' Ulumiddin", 0, 18], ["riyadh", "Riyadhus Shalihin: ilmu", 241, 241]], hati: [["riyadh", "Riyadhus Shalihin: akhlak & hati", 1, 83], ["riyadh", "Riyadhus Shalihin: adab", 84, 143], ["riyadh", "Riyadhus Shalihin: adab safar", 166, 179], ["riyadh", "Riyadhus Shalihin: dzikir & doa", 242, 253], ["riyadh", "Riyadhus Shalihin: yang dilarang", 254, 369], ["riyadh", "Riyadhus Shalihin: hadits pilihan & istighfar", 370, 372]] };
 const nFasal = id => (BAB_FASAL[id] || []).reduce((a, [, , x, y]) => a + y - x + 1, 0);
 function FasalBab({ id }) {
@@ -264,10 +266,10 @@ function FasalBab({ id }) {
     return html`<section key=${kk}><button type="button" class="fq-fasal-j" aria-expanded=${on} onClick=${() => setBuka(on ? "" : kk)}><${Sampul} m=${kitabById(k)} /><span class="fq-baris-t"><b>${nama}</b><small>${z - a + 1} fasal</small></span><${Icon} n="chev" s=${17} /></button>
       ${on ? html`<div class="fq-fasal-l">${f.length ? (semua || f.length <= 10 ? f : f.slice(0, 7)).map(x => html`<button type="button" onClick=${() => nav.go("maktabahBaca", { k, n: x.n, tr: 1 })}><span>${x.j}</span><${Icon} n="right" s=${15} /></button>`) : [...Array(Math.min(z - a + 1, 7))].map((_, i) => html`<div class="fq-fasal-kr" key=${"k" + i} aria-hidden="true"><i></i></div>`)}${z - a + 1 > 10 && !semua ? html`<button type="button" class="semua" onClick=${() => setSemua(true)}><span>Tampilkan semua ${z - a + 1} fasal</span></button>` : null}</div>` : null}</section>`; })}</div>`;
 }
-export function FiqihBab({ id }) {
+export function FiqihBab({ id, sub: subAwal }) {
   useApp(); useTemaKitab();
-  const b = babFq(id), siap = useKitab(), [sub, setSub] = useState("");
-  useEffect(() => setSub(""), [id]);
+  const b = babFq(id), siap = useKitab(), [sub, setSub] = useState(subAwal || "");
+  useEffect(() => setSub(subAwal || ""), [id]);
   if (!b) return html`<div class="tja fq"><${Kepala} judul="Fiqih & Kitab" kanan=${html`<${TombolTema} />`} /><div class="wrap"><div class="fq-kosong"><p>Bab tidak ditemukan.</p></div></div></div>`;
   const ms = soalBab(b.id), urut = KELOMPOK_FQ.flatMap(x => x[1]), i = urut.indexOf(b.id), sblm = babFq(urut[i - 1]), ssdh = babFq(urut[i + 1]);
   const subs = [...new Set(ms.map(m => m.sub || ""))], tampil = subs.includes(sub) ? [sub] : subs;
@@ -275,7 +277,7 @@ export function FiqihBab({ id }) {
     <${Kepala} judul=${b.judul} sub=${(KELOMPOK_FQ.find(x => x[1].includes(b.id)) || [])[0]} kanan=${html`<${TombolTema} />`} />
     <div class="wrap tq-bab">
       <div class="tq-bab-j"><i dir="rtl">${b.ar}</i><p>${b.ket}</p></div>
-      ${subs.length > 1 ? html`<div class="tq-chip" role="tablist" aria-label="Kelompok pertanyaan">${["", ...subs].map(x => html`<button type="button" role="tab" key=${x} aria-selected=${(subs.includes(sub) ? sub : "") === x} onClick=${() => setSub(x)}>${x || `Semua (${ms.length})`}</button>`)}</div>` : null}
+      ${subs.length > 1 ? html`<div class="tq-chip" role="tablist" aria-label="Kelompok pertanyaan">${["", ...subs].map(x => html`<button type="button" role="tab" key=${x} aria-selected=${(subs.includes(sub) ? sub : "") === x} ref=${x && x === subAwal ? el => el && !el._g && (el._g = 1, el.scrollIntoView({ block: "nearest", inline: "center" })) : undefined} onClick=${() => setSub(x)}>${x || `Semua (${ms.length})`}</button>`)}</div>` : null}
       ${!siap && ms.length < 3 ? html`<${Kerangka} n=${4} />` : tampil.map(sb => html`<section key=${sb}>${tampil.length > 1 ? html`<h3>${sb || "Lainnya"}</h3>` : null}<div class="tq-l">${ms.filter(m => (m.sub || "") === sb).map(m => html`<${BarisMasalah} key=${m.id} m=${m} cuplikan=${m.ringkas} />`)}</div></section>`)}
       <${FasalBab} id=${b.id} />
       ${!tamuKah() && b.syafii && b.syafii.length ? html`<p class="bt-label">Halaman cetakan asli</p><${RakIntip} l=${b.syafii} />` : null}
@@ -318,6 +320,7 @@ export function FiqihMasalah({ id }) {
   const video = cocok(m.cari, daftarVideo()).slice(0, 6), artikel = cocok(m.cari, daftarArtikel()).slice(0, 4);
   const lain = terkaitBank(m, 4), adaMz = m.mazhab && MAZHAB.some(([k]) => m.mazhab[k]);
   const loncat = [["fq-penjelasan", "Penjelasan"], m.kutip && ["fq-teks", "Teks kitab"], adaMz && ["fq-4mz", "4 mazhab"], (m.istilah || []).length && ["fq-istilah", "Istilah"], m.indo && m.indo.length && ["fq-indo", "Di Indonesia"]].filter(Boolean), langkah = m.poin || [];
+  const pel = m.tj ? (([bab, mt]) => ({ bab, i: Math.max(0, babTajwid(bab).materi.findIndex(x => x.id === mt)) }))(m.tj.split("/")) : null; // v8.72 soal tajwid -> subbab pelajarannya
   const kanan = html`<span class="fq-kp"><${TombolTema} kelas="sempit" /><button type="button" class="tja-ib kecil" aria-label="Bagikan ringkasan" onClick=${() => bagikan(m, dasar)}><${Icon} n="share" s=${18} /></button>
     <button type="button" class=${"tja-ib kecil" + (simpan ? " on" : "")} aria-label=${simpan ? "Hapus dari simpanan" : "Simpan masalah"} onClick=${() => { const a = togSimpan(m.id); toast(a ? "Disimpan di HP" : "Dihapus dari simpanan"); segar(x => x + 1); }}><${Icon} n="bookmark2" s=${19} w=${simpan ? 2.6 : 2} /></button></span>`;
   const geser = idx => { const el = document.getElementById(idx); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); };
@@ -371,6 +374,7 @@ export function FiqihMasalah({ id }) {
 
       ${video.length ? html`<p class="bt-label">Video kajian terkait</p><div class="vd-rak fq-video">${video.map(v => html`<${KartuV} v=${v} />`)}</div>` : null}
       ${artikel.length ? html`<p class="bt-label">Artikel terkait</p><div class="fq-ar-l">${artikel.map(a => html`<${ArtikelItem} a=${a} kecil />`)}</div>` : null}
+      ${pel ? html`<button type="button" class="tq-semua" onClick=${() => nav.go("tajwidMateri", pel)}>Pelajari lengkap di Pelajaran Tajwid<${Icon} n="right" s=${15} /></button>` : null}
       ${lain.length ? html`<section class="tq-terkait"><h3>Pertanyaan terkait</h3><div class="tq-l">${lain.map(x => html`<${BarisSoal} key=${x.id} m=${x} onPilih=${y => nav.replace("fiqihMasalah", { id: y.id })} />`)}</div></section>` : null}
       <p class="bt-catat">Jawaban disusun tim pondok (dibantu AI) dari kitab yang dirujuk, bukan fatwa. Bila ragu dalam amalan, tanyakan ustadz.</p>
     </div>`;

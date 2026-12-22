@@ -149,7 +149,7 @@ export const BAB = [
       { id: "idgham-bilaghunnah", judul: "Idgham bilaghunnah", ar: "إِدْغَامٌ بِلَا غُنَّةٍ", huruf: "لر", anim: "rumus", rumus: ["نْ / ـًـٍـٌ", "ل ر", "lebur tanpa dengung"], contoh: "idgham-bilaghunnah", tema: "nun-sukun", bait: "Bait 66",
         inti: "Nun sukun atau tanwin bertemu ل atau ر: dilebur sempurna tanpa dengung." },
       { id: "iqlab", judul: "Iqlab", ar: "إِقْلَابٌ", huruf: "ب", anim: "rumus", rumus: ["نْ / ـًـٍـٌ", "ب", "berubah jadi م"], ketukan: "2", contoh: "iqlab", tema: "nun-sukun", bait: "Bait 68",
-        inti: "Nun sukun atau tanwin bertemu ب: bunyi nun berubah menjadi mim yang samar dengan dengung.", poin: ["Di mushaf ditandai mim kecil (ۢ) di atas nun atau tanwin."] },
+        inti: "Nun sukun atau tanwin bertemu ب: bunyi nun berubah menjadi mim yang samar dengan dengung.", poin: ["Di mushaf ditandai mim kecil (ـۢ) di atas nun atau tanwin."] },
       { id: "ikhfa", judul: "Ikhfa' haqiqi", ar: "إِخْفَاءٌ حَقِيْقِيٌّ", huruf: "تثجدذزسشصضطظفقك", anim: "rumus", rumus: ["نْ / ـًـٍـٌ", "15 huruf", "samar + dengung"], ketukan: "2", contoh: "ikhfa", tema: "nun-sukun", bait: "Bait 68",
         inti: "Nun sukun atau tanwin bertemu salah satu dari 15 huruf sisanya: nun dibaca samar (antara jelas dan lebur) dengan dengung.", poin: ["Posisi lidah bersiap ke huruf sesudahnya; tebal-tipis dengungnya mengikuti huruf itu."] },
     ],
