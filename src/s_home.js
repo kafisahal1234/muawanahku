@@ -24,7 +24,7 @@ import { KartuAI, ringkasWali } from "./s_ai.js";
 import { KartuAsisten } from "./s_asisten.js";
 import { Ikon, WARNA, adaIkon } from "./ikon.js";
 import { SURAH } from "./quran_meta.js";
-import { pasangHuruf } from "./quran.js";
+
 import { LOGO } from "./data.js";
 import { APP_LOGO } from "./logo_app.js";
 import { temaSaatIni, setTema, BAHASA, bahasa, setBahasa, UKURAN, ukuranSaatIni, setUkuran } from "./i18n.js";
@@ -442,7 +442,6 @@ export function JadwalSaya() {
 }
 
 // v5.48 pencarian satu kotak: santri + menu + surah Al-Qur'an
-const polos = t => String(t || "").toLowerCase().replace(/[^a-z0-9]/g, "");
 export function bukaSurah(i) { let m = ""; try { m = (JSON.parse(localStorage.getItem("mq:quran") || "{}") || {}).mode || ""; } catch (e) { } nav.go(m === "halaman" ? "quranHalaman" : "quranAyat", { s: i + 1, a: 1 }); }
 export function CariSantri() {
   useApp();

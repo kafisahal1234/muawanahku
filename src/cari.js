@@ -23,10 +23,14 @@ import { bolehUnduhData } from "./excel.js";
 
 const rapi = t => String(t || "").toLowerCase().replace(/['’`ʼ]/g, "").replace(/[^a-z0-9\u0600-\u06ff]+/g, " ").trim();
 const punya = (t, kata) => { const x = rapi(t), y = x.replace(/ /g, ""); return kata.every(w => x.includes(w) || y.includes(w)); };
+// ejaan nama surah sering berbeda: kahfi = Al-Kahf, waqiah = Al-Waqi'ah, yasin = Ya Sin
+const ejaan = t => rapi(t).replace(/ /g, "").replace(/dz|dh|zh/g, "z").replace(/sy|sh|ts/g, "s").replace(/kh/g, "h").replace(/(.)\1+/g, "$1").replace(/(?<=.{3})[iuh]$/, "");
 const lgk = (s, p) => () => nav.go(s, p || {}), tab = k => () => nav.setTab(k);
 
+// pondok yang boleh dilihat akun ini (kosong = semua)
+const pd = () => { const m = me(), mp = L.mudirPondok(m); return { pondok: m.roles.includes("mudir") ? (Array.isArray(mp) ? mp[0] : mp) || undefined : m.pondok }; };
 // halaman yang ada di dalam menu lain: [judul, kata lain, letak, buka, untuk siapa]
-const st = (...r) => m => !!m && r.some(x => m.roles.includes(x));
+const st = (...r) => m => !!m && r.some(x => m.roles.includes(x)), tun = m => !!m && (m.adminPenuh || m.roles.includes("wadir_kesantrian"));
 const HALAMAN = () => [
   ["Profil saya", "biodata foto profil", "Akun", lgk("profil"), m => !!m], ["Ganti kata sandi", "password sandi username keamanan", "Akun", lgk("keamanan"), m => !!m],
   ["Notifikasi", "pemberitahuan pengingat lonceng", "Akun", lgk("notifikasi"), 1], ["Kotak notifikasi", "riwayat pemberitahuan", "Beranda", lgk("kotakNotif"), 1],
@@ -39,7 +43,8 @@ const HALAMAN = () => [
   ["Absen halaqah", "hadir sakit izin alpa", "Tahfidz", lgk("absenHalaqah"), st("guru_tahfidz")], ["Setoran ziyadah", "hafalan baru", "Tahfidz", lgk("setorList", { jenis: "ziyadah" }), st("guru_tahfidz")], ["Nilai ujian tahfidz", "mid semester", "Tahfidz", lgk("ujianList"), st("guru_tahfidz")],
   ["Izin ustadz", "tidak mengajar cuti", "Tahfidz dan Mapel", lgk("izinGuru"), st("guru_tahfidz", "guru_mapel")], ["Mutaba'ah", "ibadah adab harian", "Asrama Saya", lgk("mutabaah"), st("musyrif")], ["Ceklis musyrif", "khidmah tugas harian", "Asrama Saya", lgk("khidmah"), st("musyrif")],
   ["Biodata santri asrama", "lengkapi foto kode wali", "Asrama Saya", lgk("biodataAsrama"), st("musyrif")], ["Ringkasan ke wali", "kirim laporan bulanan pdf", "Asrama Saya", lgk("kirimRingkas"), st("musyrif")],
-  ["Buat surat izin", "pulang keluar", "Kesantrian", lgk("suratIzin"), st("wadir_kesantrian")], ["Catat santri kembali", "izin selesai", "Kesantrian", lgk("catatKembali"), st("wadir_kesantrian")], ["Berita acara pelanggaran", "bap poin hukuman", "Kesantrian", lgk("formBap"), st("wadir_kesantrian")],
+  ["Buat surat izin", "pulang keluar", "Kesantrian", lgk("suratIzin"), tun], ["Catat santri kembali", "izin selesai", "Kesantrian", lgk("catatKembali"), tun], ["Berita acara pelanggaran", "bap poin hukuman", "Kesantrian", lgk("formBap"), tun],
+  ["Rekap izin santri", "pulang keluar terlambat", "Kesantrian", () => nav.go("rekapIzin", pd()), m => tun(m) || st("mudir")(m)], ["Rekap pelanggaran santri", "bap poin kedisiplinan", "Kesantrian", () => nav.go("rekapPelanggaran", pd()), m => tun(m) || st("mudir")(m)],
   ["Ranking prestasi", "peringkat juara", "Kurikulum", lgk("rankingPrestasi"), st("mudir", "wadir_kurikulum", "admin")], ["Rekap nilai", "kkm mapel", "Kurikulum", lgk("rekapNilai"), st("mudir", "wadir_kurikulum")], ["Kalender dan libur", "tambah libur semester hijriah", "Kurikulum", lgk("kalender"), st("mudir", "wadir_kurikulum", "admin")],
   ["Tulis pengumuman", "kabar informasi", "Beranda", lgk("pengumuman"), st("mudir", "admin")], ["Data santri", "tambah pindah kelas", "Data Master", lgk("santriAdmin"), st("admin")], ["Guru dan akun", "tambah ustadz jabatan peran reset sandi", "Data Master", lgk("akunAdmin"), st("admin")],
   ["Impor data", "excel word pdf", "Data Master", lgk("impor"), st("admin")], ["Poster tamu", "slide banner psb", "Data Master", lgk("berandaAtur"), st("admin")], ["Data awal hafalan", "hafalan sebelum masuk", "Data Master", lgk("dataAwal"), st("admin", "wadir_tahfidz")], ["Target hafalan", "juz semester", "Data Master", lgk("targetHafalan"), st("admin", "wadir_tahfidz")],
@@ -67,7 +72,7 @@ function kelompok(q, dz) {
       ...kabarItems().filter(x => x.tipe !== "pengingat" && x.tipe !== "milad" && punya(x.judul + " " + (x.pengumuman || x.alumniKabar ? x.isi : ""), kata)).slice(0, 40).map(x => ({ t: x.judul, s: `${x.label}, ${L.fmtShort(L.ymd(new Date(x.waktu)))}`, ic: "kabar", go: lgk("kabar", { id: x.id }) })),
       ...dokumenTerlihat().filter(d => !punya(d.judul + " " + d.kategori, kata) && punya(d.isi, kata)).slice(0, 8).map(d => ({ t: d.judul, s: "Disebut di Info Pondok", ic: "file", go: lgk("dokumenBaca", { id: d.id }) }))]);
   }
-  add("surah", "Al-Qur'an", SURAH.map((x, i) => ({ x, i })).filter(({ x }) => punya(`${x[0]} ${x[2]}`, kata)).slice(0, 12).map(({ x, i }) => ({ t: x[0], s: `${x[2]}, ${x[3]} ayat`, no: i + 1, go: () => bukaSurah(i) })));
+  add("surah", "Al-Qur'an", SURAH.map((x, i) => ({ x, i })).filter(({ x }) => punya(`${x[0]} ${x[2]}`, kata) || (ejaan(q).length > 2 && ejaan(x[0]).includes(ejaan(q.replace(/^\s*(surah|surat|qs)\b\.?/i, ""))))).slice(0, 12).map(({ x, i }) => ({ t: x[0], s: `${x[2]}, ${x[3]} ayat`, no: i + 1, go: () => bukaSurah(i) })));
   if (dz) { const l = [], ada = new Set(); dz.koleksi.forEach(ko => (ko.sub ? ko.sub.map(s => [s.id, s.isi, s.judul]) : [[undefined, ko.isi || [], ko.judul]]).forEach(([s, isi, jd]) => isi.forEach((it, i) => { const j = ko.id === "asmaul-husna" ? `${it.latin}${it.arti ? ", " + it.arti : ""}` : it.judul || ""; if (!j || ada.has(j) || !punya(`${j} ${ko.id === "arbain" ? "hadits" : ""}`, kata)) return; ada.add(j); l.push({ t: j, s: ko.sub ? `${ko.judul}, ${jd}` : ko.judul, ic: "bookopen", go: lgk("dzikirBaca", { k: ko.id, s, i }) }); })));
     add("doa", "Doa & hadits", l.slice(0, 40)); }
   const frasa = kata.filter(w => w.length > 2).length ? cariTanya(q, 12).filter(cocokDekat) : [];
