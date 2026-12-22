@@ -69,7 +69,7 @@ async function kirimTanya(teks, bank) {
   try {
     const ix = await siapkanBank(); if (!masih()) return;
     if (!pakaiAI) jejak({ dapat: bank && masalahFq(bank) ? jawabanTetap(ix, masalahFq(bank), _isi).sumber : cariBank(ix, t, { maks: 6 }).map(x => x.d) });
-    let sebab = bank ? "" : !aiKitab() ? "Jawaban AI belum tersedia di sini." : luring() ? "Sedang tanpa sinyal." : sisaJatah() <= 0 ? "Jatah jawaban AI hari ini sudah habis." : "";
+    let sebab = bank ? "" : !aiKitab() ? (nav.user && nav.user.kind === "tamu" ? "Dijawab tanpa AI." : "Jawaban AI belum tersedia di sini.") : luring() ? "Sedang tanpa sinyal." : sisaJatah() <= 0 ? "Jatah jawaban AI hari ini sudah habis." : "";
     if (pakaiAI) {
       try {
         C.tahap = "Membaca kitab…"; segar();
@@ -129,7 +129,7 @@ function Jawaban({ m, tanya, akhir, lebar, onUmpan, onRujuk }) {
         <button type="button" class="tk-buka" onClick=${() => bukaSumber(utama)}><${Icon} n="bookopen" s=${16} />${utama.jn === "masalah" ? "Baca pembahasannya" : utama.jn === "quran" ? "Baca tafsirnya" : utama.jn === "doa" ? "Buka doanya" : "Baca di kitab"}</button></section>` : null}
       ${(m.sumber || []).length ? html`<div class="tk-ruj"><b>Rujukan</b>${m.baca ? html`<small>${ketBaca(m.baca)}</small>` : null}<ol>${m.sumber.map((s, i) => html`<li><button type="button" onClick=${() => onRujuk(s)}><span class="tk-no" aria-hidden="true">${i + 1}</span><span><b>${s.sb}</b><small>${s.jd}</small></span><${Icon} n="right" s=${15} /></button></li>`)}</ol></div>` : null}
       <div class="tk-aksi"><button type="button" onClick=${() => salin(teksBagi(tanya, m))}><${Icon} n="copy" s=${16} />Salin</button><button type="button" onClick=${() => bagi(teksBagi(tanya, m))}><${Icon} n="share" s=${16} />Bagikan</button>
-        ${(m.lokal && !m.bank) || m.henti ? null : html`<span class="tk-um"><button type="button" class=${m.umpan === "naik" ? "on" : ""} disabled=${!!m.umpan} aria-label="Jawaban membantu" onClick=${() => onUmpan(m, "naik")}><${Icon} n="jempol" s=${17} /></button><button type="button" class=${m.umpan === "turun" ? "on" : ""} disabled=${!!m.umpan} aria-label="Jawaban kurang tepat" onClick=${() => onUmpan(m, "turun")}><${Icon} n="jempolTurun" s=${17} /></button></span>`}</div>
+        ${(m.lokal && !m.bank) || m.henti || (nav.user && nav.user.kind === "tamu") ? null : html`<span class="tk-um"><button type="button" class=${m.umpan === "naik" ? "on" : ""} disabled=${!!m.umpan} aria-label="Jawaban membantu" onClick=${() => onUmpan(m, "naik")}><${Icon} n="jempol" s=${17} /></button><button type="button" class=${m.umpan === "turun" ? "on" : ""} disabled=${!!m.umpan} aria-label="Jawaban kurang tepat" onClick=${() => onUmpan(m, "turun")}><${Icon} n="jempolTurun" s=${17} /></button></span>`}</div>
       ${akhir && (m.lanjut || []).length ? html`<div class="tk-lanjut"><b>${m.status === "kutipan" || m.status === "tidak-ada" ? "Mungkin maksud Anda" : "Lanjut bertanya"}</b>${m.lanjut.map(q => { const p = soalPas(q); return html`<${BarisSoal} m=${p || { t: q }} onPilih=${() => kirimTanya(q, p && p.id)} />`; })}</div>` : null}`}
   </article>`;
 }
@@ -155,10 +155,10 @@ export function TanyaKitab({ q: q0, t: t0, bank: bank0, dari } = {}) {
   useApp(); useTemaKitab(); cekAkun();
   const [, gambar] = useState(0), [ketik, setKetik] = useState(""), [riw, setRiw] = useState(false), [ruj, setRuj] = useState(null), [turun, setTurun] = useState(null), [ul, setUl] = useState(0);
   const akhirU = useRef(null), nU = C.msgs.filter(m => m.r === "u").length, awalU = useRef(nU);
-  const tamu = !nav.user || nav.user.kind === "tamu", ai = aiKitab(), sisa = sisaJatah();
-  useEffect(() => { const f = () => gambar(x => x + 1); pendengar.add(f); pasangHuruf(); siapkanHurufKitab("naskh"); if (!tamu) { if (ai) siapkanAI(); siapkanBank().catch(() => { }); }
+  const ai = aiKitab(), sisa = sisaJatah();
+  useEffect(() => { const f = () => gambar(x => x + 1); pendengar.add(f); pasangHuruf(); siapkanHurufKitab("naskh"); if (ai) siapkanAI(); siapkanBank().catch(() => { });
     return () => { pendengar.delete(f); }; }, []);
-  useEffect(() => { if (q0 && t0 && t0 !== _ditanya && !tamu) { _ditanya = t0; if (dari) mulaiDari(dari, q0); else { baru(); kirimTanya(q0, bank0); } } }, [t0]);
+  useEffect(() => { if (q0 && t0 && t0 !== _ditanya) { _ditanya = t0; if (dari) mulaiDari(dari, q0); else { baru(); kirimTanya(q0, bank0); } } }, [t0]);
   // pertanyaan baru naik ke atas layar, jawaban terbaca dari awal (layar tidak mengejar teks yang mengalir)
   useEffect(() => { if (nU > awalU.current && akhirU.current) akhirU.current.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" }); if (nU !== awalU.current) setRuj(null); awalU.current = nU; }, [nU]);
   const saran = useSaran(ketik, 3), pilih = m => { setKetik(""); setUl(x => x + 1); kirimTanya(m.t, m.id); }; // memilih saran mengosongkan kotak tulis
@@ -166,7 +166,6 @@ export function TanyaKitab({ q: q0, t: t0, bank: bank0, dari } = {}) {
   const tanyaUntuk = i => { for (let j = i - 1; j >= 0; j--) if (C.msgs[j].r === "u") return C.msgs[j].t; return ""; };
   const lapor = (m, o) => Promise.resolve(kirimUmpan({ tanya: "[Tanya Kitab] " + tanyaUntuk(C.msgs.findIndex(x => x.id === m.id)), jawab: buangRujukan(m.t), ...o })).catch(() => { });
   const umpan = (m, n) => { if (n === "turun") return setTurun(m); tandai(m, "naik"); lapor(m, { nilai: "naik" }); toast("Terima kasih atas masukannya"); };
-  if (tamu) return html`<div class="tja fq tk"><${Kepala} judul="Tanya Kitab" kanan=${html`<${TombolTema} />`} /><div class="wrap"><div class="bp-kosong"><${Icon} n="lock" s=${22} /><span>Tanya Kitab khusus akun pondok. Masuk dengan akun ustadz atau wali.</span></div></div></div>`;
   const kosong = !C.msgs.length, kanan = html`<span class="fq-kp"><${TombolTema} kelas="sempit" /><button type="button" class="tja-ib kecil" aria-label="Pertanyaan saya" onClick=${() => setRiw(true)}><${Icon} n="clock" s=${19} /></button>
     ${kosong ? null : html`<button type="button" class="tja-ib kecil" aria-label="Pertanyaan baru" onClick=${baru}><${Icon} n="newchat" s=${19} /></button>`}</span>`;
   const iu = C.msgs.map(m => m.r).lastIndexOf("u"), dua = !kosong && layarLebar(), mA = C.msgs[C.msgs.length - 1], sumberA = (mA && !mA.alir && mA.sumber) || [], jj = C.jejak || jejakBaru();

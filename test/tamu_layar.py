@@ -1,41 +1,63 @@
-# Uji v6.16: mode tamu (tanpa akun) → test/out/tamu/
-import asyncio, sys; sys.path.insert(0, "test")
+# Uji v8.72: tamu (tanpa akun). Alur buka situs, semua menu umum, masuk, tautan kabar → test/out/tamu/ (server dist :8765)
+import asyncio, json, sys; from urllib.parse import quote; sys.path.insert(0, "test")
 from playwright.async_api import async_playwright
 from _jalur import OUT
 URL = "http://localhost:8765/"
 O = OUT / "tamu"; O.mkdir(parents=True, exist_ok=True)
-async def buka(pg, tema="terang"):
-    await pg.goto(URL); await pg.wait_for_function("(JSON.parse(localStorage.getItem('muawanahku_demo_v1')||'{}').santriEdit)", timeout=20000)
-    await pg.evaluate(f"sessionStorage.clear(); localStorage.removeItem('mk_user'); localStorage.setItem('mk_tema','{tema}'); localStorage.setItem('mq:adzan','0')"); await pg.goto(URL); await pg.wait_for_timeout(2600)
+MENU = 12
+SALAH = []
+def cek(ok, apa):
+    if not ok: SALAH.append(apa); print("SALAH", apa)
+def pasang(tema):  # pengunjung baru: buang tanda "pernah punya akun" yang dipasang data uji
+    return ("(()=>{const L=localStorage;if(!L.getItem('mq:tamu-uji')){L.setItem('mq:tamu-uji','1');L.removeItem('mq:pernah-akun')}"
+            f"L.setItem('mk_tema','{tema}');L.setItem('mq:adzan','0');L.setItem('mq:tj-sambut','1')}})()")
+async def baru(b, w, h, tema="terang"):
+    hp = w < 1000
+    ctx = await b.new_context(viewport={"width": w, "height": h}, has_touch=hp, is_mobile=hp)
+    await ctx.add_init_script(pasang(tema)); pg = await ctx.new_page(); n = f"{w}_{tema}"
+    pg.on("pageerror", lambda e: cek(False, f"{n} galat: {str(e)[:200]}"))
+    return ctx, pg, n
+async def lebar(pg, apa):
+    x = await pg.evaluate("document.documentElement.scrollWidth-innerWidth"); cek(x <= 0, f"{apa} meluber {x}px")
+async def layar(b, w, h, tema):
+    ctx, pg, n = await baru(b, w, h, tema)
+    await pg.goto(URL); await pg.wait_for_selector(".tmh", timeout=20000); await pg.wait_for_timeout(3800)  # pengunjung baru langsung ke Beranda
+    foto = lambda nama, **k: pg.screenshot(path=str(O / f"{n}_{nama}.png"), **k)
+    await foto("1_beranda"); await lebar(pg, n + " beranda")
+    cek(await pg.locator(".tm-ubin .tile").count() == MENU, f"{n} jumlah menu")
+    for i in range(MENU):
+        t = pg.locator(".tm-ubin .tile").nth(i); nama = (await t.inner_text()).strip().replace("\n", " ")
+        await t.click(); await pg.wait_for_timeout(1500)
+        teks = await pg.locator(".app>.scr").first.inner_text()
+        cek(len(teks) > 60 and "Khusus akun pondok" not in teks and await pg.locator(".tmh").count() == 0, f"{n} menu {nama} kosong/terkunci")
+        await lebar(pg, f"{n} {nama}"); await foto(f"2_{i:02d}_{nama.lower().replace(' ', '_').replace(chr(39), '')}")
+        await pg.evaluate("__nav.home()"); await pg.wait_for_selector(".tmh"); await pg.wait_for_timeout(350)
+    await pg.evaluate("__nav.setTab('kabarTab')"); await pg.wait_for_timeout(900); await foto("3_kabar"); await lebar(pg, n + " kabar")
+    await pg.evaluate("__nav.setTab('info')"); await pg.wait_for_timeout(600); await foto("4_pondok", full_page=True); await lebar(pg, n + " pondok")
+    # masuk dibuka dari halaman umum lalu kembali
+    await pg.evaluate("__nav.home()"); await pg.wait_for_timeout(400)
+    await pg.click(".tm-side-m" if w > 1000 else ".tmh .tm-pil"); await pg.wait_for_selector(".l3-balik"); await pg.wait_for_timeout(700); await foto("5_masuk")
+    await pg.click(".l3-balik"); await pg.wait_for_selector(".tmh"); await pg.reload(); await pg.wait_for_selector(".tmh", timeout=15000)
+    print(n, "selesai"); await ctx.close()
+async def alur(b):
+    ctx, pg, n = await baru(b, 390, 844); n = "alur"
+    await pg.goto(URL + "#masuk"); await pg.wait_for_selector(".l3-form", timeout=15000)          # tautan #masuk → layar masuk
+    await pg.wait_for_timeout(3600); await pg.locator(".l3-isi input").nth(0).fill("syamsul"); await pg.locator(".l3-isi input").nth(1).fill("syamsul123"); await pg.keyboard.press("Enter")
+    await pg.wait_for_selector(".bnav:not(.tm-nav)", timeout=15000); cek(await pg.evaluate("localStorage.getItem('mq:pernah-akun')") == "1", "tanda pernah punya akun")
+    await pg.goto(URL); await pg.wait_for_selector(".bnav:not(.tm-nav)", timeout=15000)              # akun yang sudah masuk langsung masuk
+    await pg.evaluate("localStorage.removeItem('mk_user')"); await pg.goto(URL + "?a=1"); await pg.wait_for_selector(".l3-form", timeout=15000)  # HP yang pernah punya akun → layar masuk dulu
+    await pg.wait_for_timeout(3600); await pg.click(".l3-tamu"); await pg.wait_for_selector(".tmh", timeout=8000)
+    await pg.evaluate("__nav.setTab('kabarTab')"); await pg.wait_for_selector(".ig-post", timeout=8000)
+    await pg.evaluate("__nav.setTab('home')"); await pg.wait_for_selector(".tm-kb", timeout=8000); await pg.locator(".tm-kb").first.click(); await pg.wait_for_selector(".tm-satu .ig-post", timeout=8000)
+    p = await pg.evaluate("__nav.top.params.id")
+    ctx2, pg2, _ = await baru(b, 390, 844); await pg2.goto(URL + "#buka=" + quote(json.dumps({"s": "kabar", "p": {"id": p}}))); await pg2.wait_for_timeout(6500)     # tautan kabar yang dibagikan
+    await pg2.screenshot(path=str(O / "alur_tautan.png")); cek(await pg2.locator(".tm-satu .ig-post").count() == 1, "tautan kabar untuk tamu")
+    print("alur selesai"); await ctx.close(); await ctx2.close()
 async def main():
     async with async_playwright() as p:
-        b = await p.chromium.launch(); err = []
-        for (w, h, tema) in [(390, 844, "terang"), (390, 844, "gelap"), (1440, 900, "terang")]:
-            ctx = await b.new_context(viewport={"width": w, "height": h}, device_scale_factor=2 if w < 900 else 1, has_touch=w < 900, is_mobile=w < 900); pg = await ctx.new_page()
-            pg.on("pageerror", lambda e: err.append(str(e)[:300])); pg.on("console", lambda m: m.type == "error" and err.append("console: " + m.text[:200]))
-            await buka(pg, tema); n = f"{w}_{tema}"
-            await pg.screenshot(path=str(O / f"{n}_0_masuk.png"))
-            await pg.click(".l3-tamu"); await pg.wait_for_timeout(1500)
-            await pg.screenshot(path=str(O / f"{n}_1_beranda.png"))
-            await pg.screenshot(path=str(O / f"{n}_1b_beranda_penuh.png"), full_page=True)
-            await pg.click(".tm-nav button:nth-child(2)"); await pg.wait_for_timeout(1500)
-            await pg.screenshot(path=str(O / f"{n}_2_kabar.png"))
-            ko = pg.locator(".tm-kabar .ig-komen").first
-            if await ko.count(): await ko.click(); await pg.wait_for_timeout(600); await pg.screenshot(path=str(O / f"{n}_3_komen.png")); await pg.click(".sheet-h .icon-btn"); await pg.wait_for_timeout(400)
-            hb = pg.locator(".tm-kabar .ig-aksi .ig-ib").first
-            if await hb.count():
-                await hb.click(); await pg.wait_for_timeout(600); await pg.screenshot(path=str(O / f"{n}_4_ajak.png"))
-                await pg.locator(".tm-ajak .btn.ghost").click(); await pg.wait_for_timeout(400)
-            await pg.click(".tm-nav button:nth-child(3)"); await pg.wait_for_timeout(800)
-            await pg.screenshot(path=str(O / f"{n}_5_info.png"), full_page=True)
-            await pg.click(".tm-nav button:nth-child(1)"); await pg.wait_for_timeout(600)
-            for i, lay in enumerate(["quran", "dzikir", "sholat"]):
-                await pg.locator(".pintas-b").nth([0, 1, 2][i]).click(); await pg.wait_for_timeout(1500)
-                await pg.screenshot(path=str(O / f"{n}_6_{lay}.png")); await pg.go_back(); await pg.wait_for_timeout(700)
-            print(n, "user:", await pg.evaluate("localStorage.getItem('mk_user')"), "meluber:", await pg.evaluate("document.documentElement.scrollWidth-innerWidth"))
-            # muat ulang → tetap tamu
-            await pg.reload(); await pg.wait_for_timeout(4500); print(n, "setelah muat ulang tamu:", await pg.locator(".tm-nav").count())
-            await pg.click(".tm-nav button:nth-child(4)"); await pg.wait_for_timeout(1500); print(n, "tombol Masuk → layar masuk:", await pg.locator(".l3-form").count())
-            await ctx.close()
-        await b.close(); print("ERR", err)
+        b = await p.chromium.launch()
+        h = await asyncio.gather(layar(b, 390, 844, "terang"), layar(b, 360, 640, "gelap"), layar(b, 820, 1180, "terang"), layar(b, 1440, 900, "gelap"), alur(b), return_exceptions=True)
+        for x in h:
+            if isinstance(x, Exception): cek(False, str(x)[:400])
+        await b.close(); print("SALAH", len(SALAH))
 asyncio.run(main())
