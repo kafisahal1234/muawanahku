@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v8.65", tgl: "22 Des 2026", penting: true,
+    staf: ["Kasyifatus Saja sudah lengkap sampai penutup kitab: bab jenazah, zakat, dan puasa ditambahkan (26 halaman baru, seluruhnya 125 halaman), Arab berharakat dan terjemah per paragraf.", "Semua fasal Safinatun Najah kini punya tombol ke syarahnya, dan Tanya Kitab ikut mencari di bab jenazah, zakat, dan puasa."],
+    wali: ["Kitab Kasyifatus Saja di menu Fiqih & Kitab sudah lengkap, termasuk jenazah, zakat, dan puasa, dengan terjemahnya."] },
   { v: "v8.64", tgl: "22 Des 2026", penting: true,
     staf: ["Kasyifatus Saja: bab sholat sudah lengkap, dari syarat dan rukun sholat sampai pembatal, berjamaah, jamak dan qashar, Jum'at, dan khutbah (44 halaman baru), Arab berharakat dan terjemah per paragraf.", "Tiap fasal Safinah di bab sholat punya tombol langsung ke syarahnya, dan Tanya Kitab ikut mencari di sana."],
     wali: ["Kitab Kasyifatus Saja di menu Fiqih & Kitab bertambah: bab sholat lengkap dengan terjemahnya."] },
