@@ -7,6 +7,8 @@ import * as L from "./logic.js";
 
 export const PSB = {
   tahun: "2027/2028", tingkat: "SMP & SMA", tayangSampai: "2027-06-30",
+  web: "https://kampungquran-almuawanah.github.io/Penerimaan-Santri-Baru/", // website PSB sementara (tautan di bio IG): biaya, program, daftar lewat WhatsApp
+  dibuat: Date.parse("2026-12-22T19:00:00+07:00"), // poster PSB Admin yang lebih baru dari ini menggantikan slide bawaan; yang lebih lama disembunyikan (jangan dobel)
   gelombang: [{ n: 1, a: "2026-10-01", z: "2026-12-31", t: ["1 Okt – 31 Des", "2026"] }, { n: 2, a: "2027-01-01", z: "2027-03-31", t: ["1 Jan – 31 Mar", "2027"] }, { n: 3, a: "2027-04-01", z: "", t: ["Mulai 1 April", "2027"], ket: "sampai kuota terpenuhi" }],
 };
 export const psbTayang = () => L.today() <= PSB.tayangSampai;
