@@ -5,10 +5,9 @@ import { html, nav, useApp, Icon, Sheet, Confirm } from "./ui.js";
 import { toast, uid } from "./store.js";
 import { Kepala } from "./tajwid_game.js";
 import { useTemaKitab, TombolTema } from "./tema_kitab.js";
-import { muatKitab, kitabSiap } from "./kitab_baca.js";
+import { muatKitab, kitabSiap, isiKitab } from "./kitab_baca.js";
 import { muatDzikir } from "./dzikir.js";
 import { muatTerjemah, muatTafsir, pasangHuruf } from "./quran.js";
-import { paket } from "./paket.js";
 import { ngobrolAI, aiKitab, siapkanAI, sisaJatah, pakaiJatah } from "./ai.js";
 import { TeksAI, teksPolos } from "./s_ai.js";
 import { kirimUmpan, UmpanTurun } from "./s_pengetahuan.js";
@@ -33,7 +32,7 @@ export function siapkanBank() {
   return (_janji = _janji || (async () => {
     const [, dzikir, terjemah] = await Promise.all([muatKitab(), muatDzikir().catch(() => null), muatTerjemah().catch(() => null)]);
     if (!kitabSiap("safinah")) throw new Error("Kitab belum bisa dimuat. Periksa internet lalu coba lagi.");
-    _isi = { kitab: paket("kitab"), dzikir }; const ix = await susunBertahap({ ..._isi, terjemah });
+    _isi = { kitab: isiKitab(), dzikir }; const ix = await susunBertahap({ ..._isi, terjemah });
     if (dzikir && terjemah) _bank = ix; // belum lengkap → disusun lagi lain kali
     return ix;
   })().finally(() => { _janji = null; }));

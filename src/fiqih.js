@@ -22,14 +22,13 @@ import { daftarVideo, KartuV } from "./video.js";
 import { daftarArtikel, ArtikelItem } from "./artikel.js";
 import { memuat, letakKata } from "./tajwid_cari.js";
 import { MaktabahIsi, Sampul } from "./maktabah.js";
-import { cariKitab, BarisFasal, muatKitab, kitabSiap, pasangPembukaKitab } from "./kitab_baca.js";
+import { cariKitab, BarisFasal, muatKitab, kitabSiap, isiKitab, semuaKitabSiap, pasangPembukaKitab } from "./kitab_baca.js";
 import { KITAB, kitabById, PENGARANG } from "./maktabah_data.js";
 import { useTemaKitab, TombolTema } from "./tema_kitab.js"; // v8.55
 import { tanyakan, lanjutTanya, riwayatTanya, bukaRiwayatTanya } from "./s_tanya.js"; // v8.59
 import { PilihSoal, BarisSoal, KotakTanya, Soal, Jawab, soalBab } from "./tanya_bagian.js"; // v8.61
 import { cariTanya, cocokDekat, terkaitBank } from "./tanya_kitab.js";
 import { dasarMasalah } from "./bank_tanya.js";
-import { paket } from "./paket.js";
 import { muatDzikir } from "./dzikir.js";
 
 const LS = { baca(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }, tulis(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } } };
@@ -150,7 +149,7 @@ export function FiqihApp({ tab: tabAwal } = {}) {
 }
 
 // menunggu isi kitab + bank tanya jawab (paket "kitab"); dzikir hanya bila ada dasar dari Al-Arba'in
-function useKitab() { const [, segar] = useState(0); useEffect(() => { let on = 1; if (!paket("kitab")) muatKitab().then(() => on && segar(x => x + 1)); return () => { on = 0; }; }, []); return !!paket("kitab"); }
+function useKitab() { const [, segar] = useState(0); useEffect(() => { let on = 1; if (!semuaKitabSiap()) muatKitab().then(() => on && segar(x => x + 1)); return () => { on = 0; }; }, []); return semuaKitabSiap(); }
 const rwMk = () => LS.baca("mq:mk-akhir", []).filter(x => kitabById(x.k));
 const siapBaca = () => KITAB.filter(m => m.src === "paket" || m.src === "arbain");
 function TabBeranda({ keTab, siap }) {
@@ -245,7 +244,7 @@ const BAB_FASAL = {
   zakat: [["safinah", "Safinatun Najah", 58, 58], ["abisyuja", "Matan Abi Syuja'", 33, 42], ["kasyifah", "Kasyifatus Saja", 8, 10], ...KSF("zakat")], puasa: [["safinah", "Safinatun Najah", 59, 66], ["abisyuja", "Matan Abi Syuja'", 43, 44], ["kasyifah", "Kasyifatus Saja", 11, 11], ...KSF("puasa")],
   haji: [["abisyuja", "Matan Abi Syuja'", 45, 47], ["kasyifah", "Kasyifatus Saja", 12, 12]], muamalah: [["abisyuja", "Matan Abi Syuja'", 48, 74]], waris: [["abisyuja", "Matan Abi Syuja'", 75, 77]], nikah: [["abisyuja", "Matan Abi Syuja'", 78, 96]],
   jinayat: [["abisyuja", "Matan Abi Syuja'", 97, 112]], makanan: [["abisyuja", "Matan Abi Syuja'", 113, 117]], qadha: [["abisyuja", "Matan Abi Syuja'", 118, 129]],
-  adabquran: [["tibyan", "At-Tibyan Bab 1–5", 0, 30], ["tibyan", "At-Tibyan Bab 6", 31, 87], ["tibyan", "At-Tibyan Bab 7–8", 88, 107], ["tibyan", "At-Tibyan Bab 9: mushaf", 108, 120], ["tibyan", "At-Tibyan Bab 10: arti kata", 121, 125]], adabilmu: [["talim", "Ta'limul Muta'allim", 0, 48], ["ihya", "Ihya' Ulumiddin", 0, 18]], hati: [["riyadh", "Riyadhus Shalihin", 1, 6]] };
+  adabquran: [["tibyan", "At-Tibyan Bab 1–5", 0, 30], ["tibyan", "At-Tibyan Bab 6", 31, 87], ["tibyan", "At-Tibyan Bab 7–8", 88, 107], ["tibyan", "At-Tibyan Bab 9: mushaf", 108, 120], ["tibyan", "At-Tibyan Bab 10: arti kata", 121, 125]], adabilmu: [["talim", "Ta'limul Muta'allim", 0, 48], ["ihya", "Ihya' Ulumiddin", 0, 18]], hati: [["riyadh", "Riyadhus Shalihin", 1, 40]] };
 const nFasal = id => (BAB_FASAL[id] || []).reduce((a, [, , x, y]) => a + y - x + 1, 0);
 function FasalBab({ id }) {
   const [, segar] = useState(0), l = BAB_FASAL[id] || [], [buka, setBuka] = useState(l.length ? l[0][0] + l[0][2] : "");
@@ -301,7 +300,7 @@ export function FiqihMasalah({ id }) {
   useApp(); useTemaKitab();
   const siap = useKitab(), m = masalahFq(id), [dz, setDz] = useState(null), [, segar] = useState(0), [istilah, setIstilah] = useState(null);
   useEffect(() => { if (m) catatRiwayat(m.id); if (m && (m.src || []).some(x => x[0] === "ar") && !dz) muatDzikir().then(setDz).catch(() => { }); }, [id, !!m]);
-  const dasar = useMemo(() => (m && m.bank && siap ? dasarMasalah(m, { kitab: paket("kitab"), dzikir: dz }) : []), [id, siap, dz]);
+  const dasar = useMemo(() => (m && m.bank && siap ? dasarMasalah(m, { kitab: isiKitab(), dzikir: dz }) : []), [id, siap, dz]);
   if (!m && !siap) return html`<div class="tja fq"><${Kepala} judul="Tanya jawab" kanan=${html`<${TombolTema} />`} /><div class="wrap"><${Kerangka} n=${5} /></div></div>`;
   if (!m) return html`<div class="tja fq"><${Kepala} judul="Fiqih & Kitab" kanan=${html`<${TombolTema} />`} /><div class="wrap"><div class="fq-kosong"><p>Masalah tidak ditemukan.</p></div></div></div>`;
   const b = babFq(m.bab), simpan = tersimpan(m.id);

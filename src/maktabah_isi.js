@@ -28,8 +28,8 @@ export function halamanDari(m, d) {
       blok: f.hadits.map(h => ({ ar: `(${angkaArab(h.no)}) ${h.ar}`, tr: `${h.no}. ${h.tr}` })) })));
   }
   if (m.src === "paket" && m.k === "riyadh") { // v8.58: satu halaman = satu bab; pengantar bab (ayat) lalu hadits bernomor
-    return d.fasal.map(f => ({ n: f.n, bab: `Bab ${f.n}`, babAr: `بَابٌ ${angkaArab(f.n)}`, judul: f.j, judulAr: f.ar,
-      blok: [...f.intro.map(x => ({ ar: x.ar, tr: x.tr })), ...f.hadits.flatMap(h => h.isi.map((x, i) => i ? { ar: x.ar, tr: x.tr } : { ar: `(${angkaArab(h.no)}) ${x.ar}`, tr: `${h.no}. ${x.tr}` }))] }));
+    return d.bagian.flatMap(b => b.fasal.map(n => d.fasal.find(f => f.n === n)).filter(Boolean).map(f => ({ n: f.n, no: f.n, bab: b.j, babAr: b.ar, kepala: f.n ? `بَابٌ ${angkaArab(f.n)}` : b.ar, judul: f.j, judulAr: f.ar,
+      blok: [...f.intro.map(x => ({ ar: x.ar, tr: x.tr })), ...f.hadits.flatMap(h => h.isi.map((x, i) => i ? { ar: x.ar, tr: x.tr } : { ar: `(${angkaArab(h.no)}) ${x.ar}`, tr: `${h.no}. ${x.tr}` }))] })));
   }
   if (m.src === "paket" && m.k === "tibyan") { // v8.61: satu halaman = satu fasal; judul bab di fasal pertama tiap bab
     return d.bagian.flatMap(b => b.fasal.map(n => d.fasal.find(f => f.n === n)).filter(Boolean).map(f => ({

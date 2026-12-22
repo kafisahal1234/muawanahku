@@ -6486,3 +6486,11 @@ html[data-tema=gelap] .mk-kk.lebar .mk-kk-t em{color:#C9D4CE}
   .mk-rakan .mk-rak{flex-wrap:wrap;overflow:visible;margin:0;padding:4px 0 6px;gap:16px 14px}
   .tq-rumah .fb-rak{flex-wrap:wrap;overflow:visible;gap:16px 14px;margin:0;padding:0}
 }
+/* v8.67 pembaca kitab tebal: halaman ditambah bertahap */
+.mk-sblm{display:flex;align-items:center;gap:10px;width:calc(100% - 24px);max-width:640px;margin:14px auto 12px;min-height:52px;padding:8px 14px;border:1px solid #D7DEE8;border-radius:12px;background:#fff;color:#1E2A44;font:inherit;text-align:left;cursor:pointer}
+.mk-sblm svg{transform:rotate(180deg);flex:none}
+.mk-sblm span{display:flex;flex-direction:column;font-size:14px;font-weight:800;min-width:0}
+.mk-sblm small{font-size:12.5px;font-weight:500;color:#5B6675;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mk-lagi{max-width:640px;margin:0 auto;padding:12px 12px 40px}
+html[data-tema=gelap] .mk-sblm{background:#1B2230;border-color:#2C3648;color:#E8EDF6}
+html[data-tema=gelap] .mk-sblm small{color:#A3AEC0}
