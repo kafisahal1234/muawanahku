@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v9.14", tgl: "23 Des 2026", penting: false,
+    staf: ["Maktabah: Kitab Asrar Thaharah (rahasia bersuci) dalam Ihya' Ulumiddin sudah lengkap (34 halaman): najis, istinja', wudhu, mandi, tayammum, dan kebersihan badan, beserta maknanya bagi hati."],
+    wali: ["Kitab Ihya' Ulumiddin bertambah: tata cara bersuci dan rahasia di baliknya."] },
   { v: "v9.13", tgl: "23 Des 2026", penting: false,
     staf: ["Maktabah: Kitab Qawa'idul 'Aqa'id dalam Ihya' Ulumiddin sudah lengkap (37 halaman): makna dua kalimat syahadat, cara mengajarkan akidah kepada anak, dalil-dalil akidah, serta iman dan Islam."],
     wali: ["Kitab Ihya' Ulumiddin bertambah: dasar-dasar akidah dan cara menanamkannya kepada anak."] },
