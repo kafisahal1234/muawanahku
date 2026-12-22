@@ -289,8 +289,28 @@ export function get(col, id) { const v = (S.data[col] || {})[id]; return v ? { i
 
 // v5.92 penolakan server yang datang setelah tombol simpan selesai (lihat tulisCepat di cloud.js)
 try { window.addEventListener("mq-gagal-tulis", e => toast(e.detail === "permission-denied" ? "Ada data yang ditolak server (hak akses). Muat ulang aplikasi lalu coba lagi." : "Ada data yang gagal tersimpan ke server. Coba simpan lagi.", "err")); } catch (e) { }
+// v9.8 Urungkan: isian harian yang baru disimpan/dihapus bisa dikembalikan dari pemberitahuan "tersimpan". Tulisan yang berurutan
+// (mis. satu asrama) dianggap satu simpanan. Koleksi di luar daftar (akun, data master, log, penanda otomatis) tidak ikut.
+const BISA_URUNG = new Set(["setoran", "absenHalaqah", "absenKelas", "motd", "mutabaah", "izin", "izinGuru", "bap", "nilaiMapel", "nilaiTahfidz", "raporCatatan", "tahsin", "kesehatan", "prestasi", "rencana", "pengumuman", "kalender", "jadwal"]);
+let _ur = null, _sedangUrung = false;
+function catatUrung(col, id, baru) {
+  if (_sedangUrung) return; const t = Date.now();
+  if (!BISA_URUNG.has(col) || id === "setelan") return;
+  if (!_ur || _ur.pakai || t - _ur.ts > 4000) _ur = { l: [] };
+  _ur.ts = t; const ada = _ur.l.find(x => x.col === col && x.id === id); if (ada) ada.baru = baru; else _ur.l.push({ col, id, lama: (S.data[col] || {})[id] || null, baru });
+}
+export function ambilUrung() { const u = _ur; if (!u || u.pakai || Date.now() - u.ts > 6000 || u.l.length > 80) return null; u.pakai = true; return u; }
+export async function urungkan(u) {
+  let n = 0, lewat = 0; _sedangUrung = S.sedangUrung = true; // jejak.js mencatatnya sebagai "Diurungkan"
+  try { for (const x of [...u.l].reverse()) {
+    if (JSON.stringify((S.data[x.col] || {})[x.id] || null) !== JSON.stringify(x.baru)) { lewat++; continue; } // sudah diubah lagi sesudahnya: jangan ditimpa
+    if (x.lama) await put(x.col, x.id, x.lama); else await del(x.col, x.id); n++;
+  }
+  } finally { _sedangUrung = S.sedangUrung = false; }
+  toast(lewat ? "Sebagian sudah diubah lagi, jadi tidak dikembalikan." : "Dikembalikan seperti semula", lewat ? "err" : "info");
+}
 export async function put(col, id, obj) {
-  const clean = JSON.parse(JSON.stringify(obj)), sblm = (S.data[col] || {})[id]; delete clean.id;
+  const clean = JSON.parse(JSON.stringify(obj)), sblm = (S.data[col] || {})[id]; delete clean.id; catatUrung(col, id, clean);
   const catat = () => { try { if (S.jejak) S.jejak(sblm ? "ubah" : "tambah", col, id, sblm, clean); } catch (e) { console.error(e); } return true; }; // v8.97 jejak perubahan otomatis (jejak.js)
   S.data[col] = { ...S.data[col], [id]: clean }; if (S.lama[col] && S.lama[col][id]) S.lama[col] = { ...S.lama[col], [id]: clean }; emit();
   if (S.mode !== "db" && ONLINE()) { antre({ col, id, obj: clean, ts: Date.now() }); emit(); if (!S._peringatan) { S._peringatan = true; toast("Belum tersambung ke database. Data disimpan sementara di HP dan dikirim otomatis saat tersambung.", "err"); } sambungUlang(); return catat(); }
@@ -308,6 +328,7 @@ export async function put(col, id, obj) {
 }
 export async function del(col, id) {
   const sblm = (S.data[col] || {})[id]; try { if (S.jejak && sblm) S.jejak("hapus", col, id, sblm, null); } catch (e) { console.error(e); }
+  catatUrung(col, id, null);
   const o = { ...S.data[col] }; delete o[id]; S.data[col] = o; if (S.lama[col] && S.lama[col][id]) { const l = { ...S.lama[col] }; delete l[id]; S.lama[col] = l; } emit();
   if (S.mode !== "db" && ONLINE()) { antre({ col, id, hapus: true, ts: Date.now() }); emit(); sambungUlang(); return; }
   if (S.mode === "db" && db) { try { await db.collection("mk_" + col).doc(id).delete(); } catch (e) { toast("Gagal menghapus.", "err"); } }

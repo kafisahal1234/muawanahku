@@ -65,23 +65,25 @@ let antre = [], jam = 0; const barusan = new Map(); // perubahan menunggu judul 
 const kunci = (c, i) => c + "/" + i;
 S.jejak = (aksi, col, id, lama, baru) => {
   if (!(col in JAGA) || !pelaku() || (nav.user.kind === "wali" && col !== "santriEdit")) return;
-  if (!lama && !JAGA[col]) return;
-  const t = barusan.get(kunci(col, id)); if (aksi === "hapus" && t && Date.now() - t < 8000) { barusan.delete(kunci(col, id)); return; }
+  const ur = !!S.sedangUrung; if (antre.length && !!antre[0].ur !== ur) kosongkan(); // tombol Urungkan selalu tercatat, terpisah dari perubahan asalnya
+  if (!lama && !JAGA[col] && !ur) return;
+  const t = barusan.get(kunci(col, id)); if (aksi === "hapus" && !ur && t && Date.now() - t < 8000) { barusan.delete(kunci(col, id)); return; }
   const beda = aksi === "hapus" ? [] : bandingkan(lama, baru, col); if (aksi !== "hapus" && !beda.length) return;
-  if (lama && ISIAN.has(col) && aksi !== "hapus" && beda.every(x => x.a === "")) return;
+  if (!ur && lama && ISIAN.has(col) && aksi !== "hapus" && beda.every(x => x.a === "")) return;
   if (baru && baru.hapus && !(lama && lama.hapus)) aksi = "hapus";
-  antre.push({ aksi, col, id, lama, r: { ...(lama || {}), ...(baru || {}) }, beda });
+  antre.push({ aksi, col, id, lama, r: { ...(lama || {}), ...(baru || {}) }, beda, ur });
   clearTimeout(jam); jam = setTimeout(kosongkan, 900);
 };
 const tulis = o => put("log", uid("l"), { ...o, oleh: pelaku() || "?", ts: Date.now() });
 const pokok = x => { const sid = santriDariData(x.col, x.id, x.r); return { pemilik: x.r.guru || x.r.pencatat || (x.lama && x.lama.oleh) || "", santri: sid, pondok: pondokDari(x.r, sid) }; };
 const potong = b => ({ beda: b.slice(0, 40), nBeda: b.length });
+const tanda = x => (x.ur ? "Diurungkan: " : "");
 function kosongkan() {
   clearTimeout(jam); const l = antre; antre = []; const g = {}; l.forEach(x => (g[x.col] = g[x.col] || []).push(x));
   Object.values(g).forEach(xs => {
-    if (xs.length <= 3) return xs.forEach(x => tulis({ aksi: x.aksi, col: x.col, id: x.id, ket: judul(x.col, x.id, x.r).slice(0, 200), ...pokok(x), ...potong(x.beda), ...(x.aksi === "hapus" ? { data: salinan(x.lama) } : {}) }));
+    if (xs.length <= 3) return xs.forEach(x => tulis({ aksi: x.aksi, col: x.col, id: x.id, ket: (tanda(x) + judul(x.col, x.id, x.r)).slice(0, 200), ...pokok(x), ...potong(x.beda), ...(x.aksi === "hapus" ? { data: salinan(x.lama) } : {}) }));
     const p = [...new Set(xs.map(x => pokok(x).pondok))];
-    tulis({ aksi: xs[0].aksi, col: xs[0].col, id: "banyak", n: xs.length, ket: `${xs.length} data sekaligus: ${judul(xs[0].col, xs[0].id, xs[0].r)}, dan lainnya`.slice(0, 200), pondok: p.length === 1 ? p[0] : "", ...potong(gabung(xs)) });
+    tulis({ aksi: xs[0].aksi, col: xs[0].col, id: "banyak", n: xs.length, ket: `${tanda(xs[0])}${xs.length} data sekaligus: ${judul(xs[0].col, xs[0].id, xs[0].r)}, dan lainnya`.slice(0, 200), pondok: p.length === 1 ? p[0] : "", ...potong(gabung(xs)) });
   });
 }
 const gabung = xs => xs.flatMap(x => x.beda.map(b => ({ ...b, k: `@${judul(x.col, x.id, x.r).slice(0, 70)}|${b.k}` })));
