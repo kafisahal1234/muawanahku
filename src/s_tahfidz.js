@@ -6,6 +6,7 @@ import * as L from "./logic.js";
 import { logUbah, KoreksiSheet } from "./s_koreksi.js";
 import { AbsenSelesai } from "./common.js";
 import { me, StatusPill } from "./common.js";
+import { PilihPengganti } from "./pengganti.js";
 import { RencanaSantri } from "./pantau_hafalan.js";
 
 // v8.97 jenis kesalahan (opsional) — muncul setelah jumlah kesalahan diisi
@@ -16,7 +17,10 @@ export function PilihSalah({ n, value, onChange }) {
 }
 const isiSalah = (n, sj) => (Number(n) > 0 && sj.length ? { salahJenis: sj } : {});
 
-const myHalaqah = () => L.halaqahOf(me().id);
+// v9.4 guru pengganti: layar yang dibuka dengan {ganti: <halaqah>} (dan layar turunannya) memakai halaqah ustadz yang digantikan,
+// hanya bila akun ini memang ditunjuk menggantikan hari ini.
+const hqGanti = () => { for (let i = nav.stack.length - 1; i >= 0; i--) { const g = (nav.stack[i].params || {}).ganti; if (g) { const h = L.halaqahById(g); return h && L.digantikan(me().id).some(x => x.guru === h.guru) ? h : null; } } return null; };
+const myHalaqah = () => hqGanti() || L.halaqahOf(me().id);
 const pH = () => L.pondokHalaqah(myHalaqah()) || undefined; // v5.86: libur khusus pondok halaqah ini
 // v6.96 (keputusan pengguna): "Semua libur" untuk pondok halaqah ini hari ini → SEMUA isian tertutup, termasuk ziyadah
 const liburHq = (tgl = L.today()) => L.liburTotal(tgl, pH());
@@ -34,7 +38,7 @@ export function Tahfidz() {
   const manzil = list.filter(s => { const m = L.manzilWeek(s, wk); const p = L.manzilWeek(s, L.addDays(wk, -7)); return (m && !m.lulus) || (p && !p.lulus); }).length;
   const belum = hafal.filter(s => !L.kunci(s).sudah);
   const lt = liburHq(tgl);
-  return html`<${SubHeader} title="Tahfidz" sub=${`Halaqah ${st.pendek} · ${list.length} santri`} />
+  return html`<${SubHeader} title="Tahfidz" sub=${`Halaqah ${(L.staffById(a.guru) || st).pendek} · ${list.length} santri${a.guru === st.id ? "" : " · Anda menggantikan"}`} />
     <div class="wrap">
       ${lt ? html`<div class="note"><${Icon} n="calendar" s=${18} /><span><b>${lt.nama || "Libur"}</b> · semua kegiatan libur, termasuk ziyadah.</span></div>` : null}
       <${Card}><div class="stats">
@@ -71,7 +75,7 @@ export function AbsenHalaqah({ sesi: s0, tgl: t0, ubah }) {
   if (!ss.length) return html`<${SubHeader} title="Absen Halaqah" sub=${`${me().pendek} · ${L.fmtTgl(tgl)}`} />
     <div class="wrap"><${Card}><${Empty} t=${L.hariDari(tgl) === 0 ? "Hari Ahad tidak ada halaqah. Halaqah berjalan Senin–Sabtu (Sabtu hanya Shubuh)." : `Halaqah libur hari ini${(L.liburPada(tgl, pH())[0] || {}).nama ? ` (${L.liburPada(tgl, pH())[0].nama})` : ""}.`} icon="calendar" /></${Card}></div>`;
   const isi = x => !!get("absenHalaqah", L.halaqahKey(a.id, tgl, x));
-  return html`<${SubHeader} title=${ubah ? "Koreksi Absen Halaqah" : "Absen Halaqah"} sub=${`${me().pendek} · ${L.fmtTgl(tgl)}${ss.length === 1 ? " · Sabtu hanya Shubuh" : ""}`}>
+  return html`<${SubHeader} title=${ubah ? "Koreksi Absen Halaqah" : "Absen Halaqah"} sub=${`${(L.staffById(a.guru) || me()).pendek} · ${L.fmtTgl(tgl)}${ss.length === 1 ? " · Sabtu hanya Shubuh" : ""}`}>
     ${ss.length > 1 ? html`<${Seg} items=${ss.map(x => [x, (isi(x) ? "✓ " : "") + x])} value=${sesi} onChange=${setSesi} />` : null}</${SubHeader}>
     <${AbsenList} key=${sesi + tgl} sesi=${sesi} a=${a} tgl=${tgl} ubah=${ubah} />`;
 }
@@ -79,7 +83,7 @@ function AbsenList({ sesi, a, tgl, ubah }) {
   useApp();
   const key = L.halaqahKey(a.id, tgl, sesi), list = L.santriHalaqah(a.id);
   const ex = get("absenHalaqah", key);
-  const [st, setSt] = useState(() => { const o = {}; list.forEach(s => (o[s.id] = (ex && ex.status[s.id]) || (L.sedangIzin(s.id) ? "I" : "H"))); return o; });
+  const [st, setSt] = useState(() => { const o = {}; list.forEach(s => (o[s.id] = (ex && ex.status[s.id]) || L.absenAwal(s.id))); return o; });
   const cnt = k => Object.values(st).filter(v => v === k).length;
   const save = async () => {
     const rec = { halaqah: a.id, tanggal: tgl, sesi, status: st, guru: (ex && ex.guru) || me().id, ts: ex ? ex.ts : Date.now(), ...(ex ? { diubah: { oleh: me().id, ts: Date.now() } } : {}) };
@@ -87,9 +91,9 @@ function AbsenList({ sesi, a, tgl, ubah }) {
   };
   if (ex && !ubah) return html`<${AbsenSelesai} judul=${`Absen ${sesi} sudah diisi`} oleh=${ex.guru} ts=${ex.ts} st=${ex.status} grup=${[{ nama: a.nama, list }]} modul="tahfidz" />`;
   return html`<div class="wrap">
-    <${Card} title=${`${list.length} santri`} right=${html`<button class="link" onClick=${() => { const o = {}; list.forEach(s => (o[s.id] = L.sedangIzin(s.id) ? "I" : "H")); setSt(o); }}>Semua hadir</button>`}>
+    <${Card} title=${`${list.length} santri`} right=${html`<button class="link" onClick=${() => { const o = {}; list.forEach(s => (o[s.id] = L.absenAwal(s.id))); setSt(o); }}>Semua hadir</button>`}>
       ${ex ? null : html`<${AbsenPetunjuk} />`}<${Counts} st=${st} />
-      ${list.map(s => html`<${AbsenItem} s=${s} sub=${L.sedangIzin(s.id) ? "Sedang izin · otomatis" : null} value=${st[s.id]} onChange=${v => setSt({ ...st, [s.id]: v })} />`)}
+      ${list.map(s => html`<${AbsenItem} s=${s} sub=${L.absenKet(s.id)} value=${st[s.id]} onChange=${v => setSt({ ...st, [s.id]: v })} />`)}
     </${Card}>
     <div class="sticky-act"><${Btn} onClick=${save} icon="check">${labelSimpanAbsen(st, "Simpan absen " + sesi)}</${Btn}></div></div>`;
 }
@@ -346,16 +350,17 @@ export function Progres({ hid, aid }) {
 export function IzinGuru({ edit }) {
   useApp();
   const ed = edit ? get("izinGuru", edit) : null;
-  const [tgl, setTgl] = useState(ed ? ed.tanggal : L.today()); const [jenis, setJenis] = useState(ed ? ed.jenis : "Sakit"); const [alasan, setAlasan] = useState(ed ? ed.alasan || "" : ""); const [sel, setSel] = useState(null);
+  const [tgl, setTgl] = useState(ed ? ed.tanggal : L.today()); const [jenis, setJenis] = useState(ed ? ed.jenis : "Sakit"); const [alasan, setAlasan] = useState(ed ? ed.alasan || "" : ""); const [sel, setSel] = useState(null), [ganti, setGanti] = useState(ed ? ed.pengganti || "" : "");
   const mine = all("izinGuru").filter(i => i.guru === me().id).sort((a, b) => b.ts - a.ts);
   const save = async () => {
-    if (ed) { if (await put("izinGuru", edit, { ...ed, tanggal: tgl, jenis, alasan, diubah: { oleh: me().id, ts: Date.now() } })) { await logUbah("ubah", "izinGuru", edit, `Izin guru ${jenis} ${L.fmtTgl(tgl)}`, ed); toast("Izin guru diperbarui"); nav.back(); } return; }
-    if (await put("izinGuru", uid("g"), { guru: me().id, tanggal: tgl, jenis, alasan, ts: Date.now() })) { toast("Izin tercatat, tanpa perlu persetujuan"); setAlasan(""); } };
+    if (ed) { if (await put("izinGuru", edit, { ...ed, tanggal: tgl, jenis, alasan, ...L.isiPengganti(ed, ganti), diubah: { oleh: me().id, ts: Date.now() } })) { await logUbah("ubah", "izinGuru", edit, `Izin guru ${jenis} ${L.fmtTgl(tgl)}`, ed); toast("Izin guru diperbarui"); nav.back(); } return; }
+    if (await put("izinGuru", uid("g"), { guru: me().id, tanggal: tgl, jenis, alasan, ...L.isiPengganti(null, ganti), ts: Date.now() })) { toast(ganti ? "Izin tercatat. Pengganti mendapat tugasnya." : "Izin tercatat, tanpa perlu persetujuan"); setAlasan(""); setGanti(""); } };
   return html`${sel ? html`<${KoreksiSheet} item=${sel} onClose=${() => setSel(null)} />` : null}<${SubHeader} title=${ed ? "Ubah Izin Guru" : "Izin Guru"} sub="Langsung tercatat, tanpa persetujuan" />
     <div class="wrap"><${Card} title=${ed ? "Ubah izin" : "Ajukan izin"}>
       <${Field} label="Tanggal"><input type="date" class="in" value=${tgl} onInput=${e => setTgl(e.target.value)} /></${Field}>
       <${Field} label="Jenis"><${Seg} items=${[["Sakit", "Sakit"], ["Izin", "Izin"], ["Dinas", "Dinas luar"]]} value=${jenis} onChange=${setJenis} /></${Field}>
       <${Field} label="Keterangan"><textarea class="in" value=${alasan} onInput=${e => setAlasan(e.target.value)} placeholder="Misal: demam, ada acara keluarga"></textarea></${Field}>
+      <${PilihPengganti} guru=${me().id} tgl=${tgl} value=${ganti} onChange=${setGanti} />
       <${Btn} onClick=${save} icon="check">${ed ? "Simpan perubahan" : "Simpan izin"}</${Btn}></${Card}>
-    <${Section} t="Riwayat izin saya" /><${Card}>${mine.length ? html`<div class="list">${mine.map(i => html`<${Row} name=${i.jenis + " · " + L.fmtTgl(i.tanggal)} sub=${(i.alasan || "—") + " · ketuk untuk ubah/hapus"} icon=${html`<${Icon} n="briefcase" s=${18} />`} onClick=${() => setSel({ col: "izinGuru", list: [i] })} />`)}</div>` : html`<${Empty} t="Belum ada izin." />`}</${Card}></div>`;
+    <${Section} t="Riwayat izin saya" /><${Card}>${mine.length ? html`<div class="list">${mine.map(i => html`<${Row} name=${i.jenis + " · " + L.fmtTgl(i.tanggal)} sub=${(i.alasan || "—") + (i.pengganti ? " · digantikan " + L.staffAman(i.pengganti).pendek : "") + " · ketuk untuk ubah/hapus"} icon=${html`<${Icon} n="briefcase" s=${18} />`} onClick=${() => setSel({ col: "izinGuru", list: [i] })} />`)}</div>` : html`<${Empty} t="Belum ada izin." />`}</${Card}></div>`;
 }

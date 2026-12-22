@@ -13,6 +13,8 @@ const menit = j => { const m = String(j || "").match(/(\d{1,2})[.:](\d{2})/); re
 const sekarang = d => d.getHours() * 60 + d.getMinutes();
 const dalam = (n, a, b) => n >= a && n <= b;
 const guruIzin = (gid, T) => all("izinGuru").some(i => i.guru === gid && i.tanggal === T);
+// v9.4 yang diingatkan: gurunya sendiri, atau penggantinya saat ia izin; "" = izin tanpa pengganti (tidak ada pengingat)
+const petugas = (gid, T) => { const i = all("izinGuru").filter(x => x.guru === gid && x.tanggal === T); return !i.length ? gid : (i.find(x => x.pengganti) || {}).pengganti || ""; };
 const pendekMapel = mp => (L.mapelById(mp) || { nama: mp }).nama;
 // Butuh data santri? (mutaba'ah, izin terlambat, kabar harian wali) — supaya tidak membaca data santri tiap 5 menit
 export function perluSantri(now) {
@@ -39,16 +41,16 @@ export function acara(now = new Date()) {
     const t0 = menit(st.jamHalaqah[se]); if (t0 == null) return;
     L.HALAQAH.forEach(h => {
       const ph = L.pondokHalaqah(h) || undefined; if (!L.hariAktif(T, "halaqah", ph) || !L.sesiHari(T, ph).includes(se)) return;
-      if (!h.guru || guruIzin(h.guru, T) || get("absenHalaqah", L.halaqahKey(h.id, T, se))) return;
-      const ke = [{ jenis: "staff", uid: h.guru }], buka = { s: "absenHalaqah", p: { sesi: se } };
+      const pt = h.guru && petugas(h.guru, T); if (!pt || get("absenHalaqah", L.halaqahKey(h.id, T, se))) return;
+      const ke = [{ jenis: "staff", uid: pt }], buka = { s: "absenHalaqah", p: { sesi: se, ...(pt === h.guru ? {} : { ganti: h.id }) } };
       if (dalam(n, t0 - 5, t0 + 30)) tambah(`hq:${h.id}:${T}:${se}`, "kbm", ke, `Halaqah ${se} · ${st.jamHalaqah[se]}`, `Bismillah, saatnya halaqah ${se}. Jangan lupa absen dan catat setoran santri.`, buka);
       else if (dalam(n, t0 + 75, t0 + 120)) tambah(`hq2:${h.id}:${T}:${se}`, "kbm", ke, `Absen halaqah ${se} belum diisi`, `${h.nama}: absen ${se} hari ini belum tercatat. Isi sekarang agar rekap santri tidak berkurang.`, buka);
     });
   });
   // 2) KBM: X menit setelah jam masuk bila kelas belum diabsen; setelah jam selesai bila jurnal kosong
   if (L.hariAktif(T, "kbm")) L.jadwalHari(T).forEach(j => {
-    const jm = L.jamById(j.jam); if (!jm || !j.guru || guruIzin(j.guru, T)) return;
-    const mulai = menit(jm.mulai), selesai = menit(jm.selesai), tunda = Number(st.kbmTunda) || 15, ab = get("absenKelas", L.absenKelasKey(j.id, T)), ke = [{ jenis: "staff", uid: j.guru }];
+    const jm = L.jamById(j.jam); const pt = j.guru && petugas(j.guru, T); if (!jm || !pt) return;
+    const mulai = menit(jm.mulai), selesai = menit(jm.selesai), tunda = Number(st.kbmTunda) || 15, ab = get("absenKelas", L.absenKelasKey(j.id, T)), ke = [{ jenis: "staff", uid: pt }];
     const p = { jid: j.id, kelas: j.kelas, mapel: j.mapel }, nama = `${pendekMapel(j.mapel)} · Kelas ${j.kelas}`;
     if (!ab && dalam(n, mulai + tunda, mulai + tunda + 35)) tambah(`kb:${j.id}:${T}`, "kbm", ke, `${nama} belum diabsen`, `${jm.nama} sudah berjalan ${tunda} menit (${jm.mulai}). Yuk absen kelas sekarang.`, { s: "absenKelas", p });
     if (selesai != null && dalam(n, selesai, selesai + 50) && (!ab || !ab.materi)) tambah(`kj:${j.id}:${T}`, "kbm", ke, ab ? `Jurnal ${nama}` : `${nama}: pertemuan belum diabsen`,
@@ -119,6 +121,8 @@ export function acara(now = new Date()) {
     const ke = L.STAFF.filter(x => x.id !== g.id && ((x.roles || []).includes("mudir") && (L.mudirPondok(x) || []).some(p => !pk.length || pk.includes(p)) || (halaqah && (x.roles || []).includes("wadir_tahfidz")) || (mapel && (x.roles || []).includes("wadir_kurikulum")) || (asr && (x.roles || []).includes("wadir_kesantrian") && (!x.pondok || pk.includes(x.pondok))))).map(x => ({ jenis: "staff", uid: x.id }));
     tambah(`izg:${i.id}`, "info", ke, `${g.nama} izin`, `${i.jenis || "Izin"} · ${L.fmtTgl(i.tanggal)}${i.alasan ? ` · ${i.alasan}` : ""}.`, { s: "rekapIzinGuru" });
   });
+  all("izinGuru").filter(i => i.pengganti && i.pengganti !== i.guru && (i.penggantiTs || 0) >= sejak && i.tanggal >= T).forEach(i => { const g = L.staffById(i.guru); if (!g) return;
+    tambah(`igp:${i.id}:${i.pengganti}`, "info", [{ jenis: "staff", uid: i.pengganti }], `Anda menggantikan ${g.pendek || g.nama}`, `${L.fmtTgl(i.tanggal)}. Tugas halaqah dan kelasnya muncul di Beranda Anda pada hari itu.`, null); });
   all("setoran").filter(x => baru(x) && x.jenis === "tasmi" && x.lulus).forEach(x => { const s = L.santriById(x.santri); if (!s) return;
     // Tasmi' yang lulus adalah kabar prestasi publik: satu notifikasi untuk seluruh akun, tanpa membuka setoran rutin.
     tambah(`kabar-tasmi:${x.id}`, "kabar", [{ semua: "staff" }, { semua: "wali" }], `MasyaAllah! ${s.nama} lulus Tasmi' Juz ${x.juz}`, `Kabar gembira dari Kampung Qur'an Al Mu'awanah. ${s.nama} dinyatakan lulus Tasmi' Juz ${x.juz}${x.nilai != null ? ` dengan nilai ${x.nilai}` : ""}. Barakallahu fiik.`, { s: "kabar", p: { id: "tasmi-" + x.id } });
