@@ -6862,11 +6862,7 @@ html[data-tema=gelap] .tm{--tm-garis:#26352C;--tm-redup:#A3B8AC;--tm-kartu:#1621
 .tmh.w-subuh{--c1:rgba(30,40,112,.55);--c2:rgba(120,96,160,.25)}.tmh.w-pagi{--c1:rgba(255,206,120,.16);--c2:transparent}
 .tmh.w-siang{--c1:transparent;--c2:transparent}.tmh.w-sore{--c1:rgba(255,170,70,.2);--c2:rgba(255,150,50,.14)}
 .tmh.w-maghrib{--c1:rgba(120,50,96,.42);--c2:rgba(240,110,60,.26)}.tmh.w-malam{--c1:rgba(8,18,56,.62);--c2:rgba(14,28,70,.42)}
-.tmh-atas{position:absolute;z-index:2;inset:calc(9px + env(safe-area-inset-top,0px)) 12px auto;display:flex;align-items:center;justify-content:space-between;gap:10px;pointer-events:none}
-.tm-merek{display:flex;align-items:center;gap:9px;min-width:0;padding:4px 15px 4px 5px;border-radius:14px;background:rgba(255,255,255,.93);color:#16241C}
-.tm-merek .applogo{flex:none;width:34px;height:34px;box-shadow:none}
-.tm-merek b{display:block;font-size:14.5px;font-weight:800;line-height:1.2}.tm-merek small{display:block;font-size:11.5px;line-height:1.25;font-weight:600;color:#4A5C52}
-html[data-tema=gelap] .tm-merek{background:rgba(17,26,21,.9);color:#F1F6F3}html[data-tema=gelap] .tm-merek small{color:#B9C9C0}
+.tmh-atas{position:absolute;z-index:2;inset:calc(9px + env(safe-area-inset-top,0px)) 12px auto;display:flex;align-items:center;justify-content:flex-end;pointer-events:none}
 .tmh-tema{display:none;place-items:center;width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.93);color:#16241C;cursor:pointer;pointer-events:auto}
 html[data-tema=gelap] .tmh-tema{background:rgba(17,26,21,.9);color:#F1F6F3}
 @media (min-width:600px){.tmh-tema{display:grid}}
@@ -6882,12 +6878,12 @@ html[data-tema=gelap] .tmh-tema{background:rgba(17,26,21,.9);color:#F1F6F3}
 .tmh-lima small{font-size:12px;font-weight:600;color:var(--tm-redup)}.tmh-lima b{font-size:15.5px;font-weight:800;font-variant-numeric:tabular-nums}
 .tmh-lima .kini{background:var(--bata);color:#fff}.tmh-lima .kini small{color:rgba(255,255,255,.92)}.tmh-lima .nx b,.tmh-lima .nx small{color:var(--bata-teks)}
 .app.tamu .bnav.tm-nav .tm-masuk,.app.tamu .bnav.tm-nav .tm-masuk em,.app.tamu .bnav.tm-nav .tm-masuk i{color:var(--bata-teks)!important}
-/* poster geser: tinggi = poster 16:9 utuh + ruang nama pondok di atasnya */
+/* poster geser: tinggi = poster 16:9 utuh */
 .pt{position:relative;min-width:0;container-type:inline-size}
 .pt-jalur{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
 .pt-jalur::-webkit-scrollbar{display:none}
 .pt-k{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always}
-.pt-s{position:relative;isolation:isolate;display:block;overflow:hidden;width:100%;height:calc(56.25vw + 54px + env(safe-area-inset-top,0px));height:calc(56.25cqw + 54px + env(safe-area-inset-top,0px));padding:0;border:0;background:var(--tm-garis,#DFE8E3);color:#fff;font:inherit;text-align:left;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.pt-s{position:relative;isolation:isolate;display:block;overflow:hidden;width:100%;height:calc(56.25vw + env(safe-area-inset-top,0px));height:calc(56.25cqw + env(safe-area-inset-top,0px));padding:0;border:0;background:var(--tm-garis,#DFE8E3);color:#fff;font:inherit;text-align:left;text-decoration:none;-webkit-tap-highlight-color:transparent}
 .pt-s.polos{background:#1F3A5A}
 a.pt-s,button.pt-s{cursor:pointer}
 .pt .pt-s:focus-visible{outline-offset:-4px}
@@ -6897,12 +6893,15 @@ a.pt-s,button.pt-s{cursor:pointer}
 .pt-kabur{position:absolute;z-index:-1;inset:-30px;width:calc(100% + 60px);height:calc(100% + 60px);object-fit:cover;filter:blur(22px)}
 .pt-muat{position:absolute;inset:0}
 .pt-teks{position:absolute;inset:auto 0 0;display:flex;flex-direction:column;align-items:flex-start;gap:5px;padding:52px 16px 14px;background:linear-gradient(180deg,transparent,rgba(12,22,30,.84) 70%)}
-.pt-teks.tengah{inset:54px 0 0;align-items:center;justify-content:center;padding:0 24px 12px;background:none;text-align:center}
+.pt-teks.tengah{inset:0;align-items:center;justify-content:center;padding:0 24px 12px;background:none;text-align:center}
 .pt-teks b{font-size:19px;line-height:1.25;font-weight:800;text-wrap:balance}.pt-teks small{font-size:13.5px;line-height:1.35;font-weight:600;color:rgba(255,255,255,.94)}
 .pt-teks em{font-family:"LPMQ","Amiri",serif;font-style:normal;font-size:22px;line-height:1.8}
 .pt-tb{white-space:nowrap;display:inline-flex;align-items:center;gap:4px;min-height:36px;padding:0 10px 0 15px;border-radius:99px;background:var(--bata,#A3402B);color:#fff;font-size:14px;font-style:normal;font-weight:700}
 .pt-kenali,.pt-kenali>img,.pt-cahaya{position:absolute;inset:0;display:block;width:100%;height:100%}.pt-kenali>img{object-fit:cover;object-position:56% 50%}
 .pt-cahaya{background:linear-gradient(180deg,var(--c1,transparent),var(--c2,transparent) 70%)}
+/* nama pondok ditulis di langit foto, tanpa kotak; bayangan tipis di pojok supaya terbaca di segala cahaya */
+.pt-kenali:after{content:"";position:absolute;inset:0;background:radial-gradient(95% 105% at 0 0,rgba(10,30,58,.58),rgba(10,30,58,.3) 38%,transparent 68%)}
+.pt-nama{position:absolute;z-index:1;left:16px;top:calc(15px + env(safe-area-inset-top,0px));font-size:clamp(19px,5.4vw,24px);line-height:1.14;font-weight:800;letter-spacing:-.02em;color:#fff}
 .pt-tb.kaca{position:absolute;z-index:1;left:16px;bottom:22px;background:rgba(255,255,255,.94);color:#16241C}
 /* PSB: gedung yang sama dari dekat, langitnya melebar jadi tempat tulisan */
 .pt-psb{position:absolute;inset:0;display:block;color:#14283C}.pt-psb:before{content:"";position:absolute;inset:0;background:#E3EDF6}
@@ -6921,18 +6920,18 @@ html[data-tema=gelap] .pt-psb{color:#F2F6FA}html[data-tema=gelap] .pt-psb:before
 @media (min-width:760px){
   .tmh{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:0 28px;padding:calc(16px + env(safe-area-inset-top,0px)) 16px 0}
   .tmh-atas{inset:calc(28px + env(safe-area-inset-top,0px)) 28px auto}
-  .pt-jalur{border-radius:24px}.pt-s{height:calc(56.25cqw + 54px)}.pt-s.lebur .pt-m,.pt-kenali>img,.pt-cahaya,.pt-psb:before{-webkit-mask-image:none;mask-image:none}.pt-psb>img{-webkit-mask-image:linear-gradient(90deg,transparent 8%,#000 60%);mask-image:linear-gradient(90deg,transparent 8%,#000 60%)}
+  .pt-jalur{border-radius:24px}.pt-s{height:56.25cqw}.pt-s.lebur .pt-m,.pt-kenali>img,.pt-cahaya,.pt-psb:before{-webkit-mask-image:none;mask-image:none}.pt-psb>img{-webkit-mask-image:linear-gradient(90deg,transparent 8%,#000 60%);mask-image:linear-gradient(90deg,transparent 8%,#000 60%)}
   .tmh-sholat{align-self:center;padding:44px 4px 20px 0}
-  .pt-psb b{font-size:clamp(23px,2.7vw,36px)}.pt-psb-t{left:24px}.pt-tb.kaca{left:24px}
+  .pt-psb b{font-size:clamp(23px,2.7vw,36px)}.pt-psb-t,.pt-tb.kaca,.pt-nama{left:24px}.pt-nama{top:20px}
 }
 @media (min-width:600px) and (max-width:1023.98px){.tm-ubin .tile-ic{width:54px;height:54px;border-radius:18px}.tm-ubin .tile-lb{font-size:12.5px}}
 @media (min-width:1024px) and (hover:hover) and (pointer:fine){
-  .tmh{padding:0;gap:0 38px}.tmh-atas{inset:0 0 auto auto}.tmh-atas .tm-merek{display:none}
+  .tmh{padding:0;gap:0 38px}.tmh-atas{inset:0 0 auto auto}
   .tmh-tema{background:var(--tm-kartu)!important;color:var(--ink);border:1px solid var(--tm-garis)}
   .pt-s{height:56.25cqw}.pt-m.pas{height:100%}.pt-teks.tengah{inset:0}
   .tmh-nx b{font-size:58px}.tmh-md b{font-size:26px;line-height:1.7}.tmh-tgl{font-size:15px;flex-direction:column}.tmh-nx{margin:16px 0 20px}.tmh-nx small{font-size:15px}
   .tmh-lima>span{padding:9px 2px}
-  .pt-psb-t{gap:12px;left:30px;bottom:34px}.pt-psb small{font-size:14.5px}.pt-tb{min-height:42px;padding:0 14px 0 18px;font-size:15.5px}.pt-tb.kaca{left:30px;bottom:30px}
+  .pt-psb-t{gap:12px;left:30px;bottom:34px}.pt-psb small{font-size:14.5px}.pt-tb{min-height:42px;padding:0 14px 0 18px;font-size:15.5px}.pt-tb.kaca{left:30px;bottom:30px}.pt-nama{left:30px;top:28px;font-size:30px}
   .pt-teks{padding:80px 28px 24px}.pt-teks b{font-size:27px}.pt-teks small{font-size:15.5px}
   .tm-ubin .tile:hover .tile-ic{transform:translateY(-2px)}.tm-ubin .tile-ic{transition:transform .16s}
 }

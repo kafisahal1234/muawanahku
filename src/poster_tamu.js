@@ -52,7 +52,7 @@ export function daftarPoster(lokal) {
 }
 
 const Psb = () => html`<span class="pt-psb"><img src=${HERO_GEDUNG} alt="" /><span class="pt-psb-t"><b>Penerimaan Santri Baru</b><small>Pondok tahfidz tingkat SMP di Metro, Lampung</small><i class="pt-tb">Info pendaftaran<${Icon} n="right" s=${15} w=${2.6} /></i></span></span>`;
-const Kenali = () => html`<span class="pt-kenali"><img src=${HERO_GEDUNG} alt="Gedung Kampung Qur'an Al Muawanah" /><i class="pt-cahaya"></i><i class="pt-tb kaca">${SITUS.aktif ? "Website pondok" : "Kenali pondok"}<${Icon} n="right" s=${15} w=${2.6} /></i></span>`;
+const Kenali = () => html`<span class="pt-kenali"><img src=${HERO_GEDUNG} alt="Gedung Kampung Qur'an Al Muawanah" /><i class="pt-cahaya"></i><b class="pt-nama">Kampung Qur'an<br />Al Muawanah</b><i class="pt-tb kaca">${SITUS.aktif ? "Website pondok" : "Kenali pondok"}<${Icon} n="right" s=${15} w=${2.6} /></i></span>`;
 
 // satu poster (dipakai Beranda tamu & pratinjau Admin)
 export function PosterTamu({ s, foto, diam }) {
