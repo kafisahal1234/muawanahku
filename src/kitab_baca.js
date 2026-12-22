@@ -23,14 +23,18 @@ const tandai = (k, n) => { const o = dibaca(k); if (!o[n]) { o[n] = Date.now(); 
 const akhir = k => LS.baca("mq:kb-akhir:" + k, null);
 
 // data kitab dari paket (null selama memuat)
+const HADITS = new Set(["bulugh", "riyadh"]), paketDari = k => (HADITS.has(k) ? "hadits" : "kitab");
 export function useKitab(k) {
   const [, segar] = useState(0);
-  const p = paket("kitab");
-  useEffect(() => { if (!p) muatPaket("kitab").then(() => segar(x => x + 1), () => segar(x => x + 1)); }, []);
+  const p = paket(paketDari(k));
+  useEffect(() => { if (!p) muatPaket(paketDari(k)).then(() => segar(x => x + 1), () => segar(x => x + 1)); }, []);
   return p ? p[k] || null : undefined;
 }
-export const kitabSiap = k => { const p = paket("kitab"); return p ? p[k] : null; };
-export const muatKitab = () => muatPaket("kitab").then(p => { pasangBank(p.bank); return p; }).catch(() => null);
+export const kitabSiap = k => { const p = paket(paketDari(k)); return p ? p[k] : null; };
+// v8.67: kitab tersebar di dua paket ("kitab" + "hadits"). muatKitab(k) = paket kitab itu saja; tanpa k = semuanya.
+export const isiKitab = () => ({ ...(paket("kitab") || {}), ...(paket("hadits") || {}) });
+export const semuaKitabSiap = () => !!(paket("kitab") && paket("hadits"));
+export const muatKitab = k => Promise.all((k ? [paketDari(k)] : ["kitab", "hadits"]).map(n => muatPaket(n).then(p => { if (p.bank) pasangBank(p.bank); return p; }).catch(() => null))).then(isiKitab);
 
 const ada = f => !!(f && (f.ar || (f.bait && f.bait.length)));
 const fasalAda = d => d.fasal.filter(ada);
