@@ -46,7 +46,7 @@ for k in [k for k in src if tulis[k]]:
     if ja == jb: continue
     for t, i, j, x, y in difflib.SequenceMatcher(None, A, B, autojunk=False).get_opcodes():
         if t == "equal" or "".join(A[i:j]) == "".join(B[x:y]) or " ".join(B[x:y]) in KOR.get(" ".join(A[i:j]), ()): continue
-        beda += 1; print("BEDA", k, "| sumber:", " ".join(A[max(0, i - 2):j + 2]), "| tulis:", " ".join(B[max(0, x - 2):y + 2]))
+        beda += 1; print("BEDA", k, "| sumber:", " ".join(A[max(0, i - 2):j + 2])[:300], "| tulis:", " ".join(B[max(0, x - 2):y + 2]))
 print("paragraf", len([r for r in baris if r[0] != "#"]), "halaman", len(fasal), "beda", beda, "ayat lemah", lemah)
 BAG = [("muqad", "Muqaddimah", "خُطْبَةُ الْكِتَابِ"), ("ilmu1", "Kitab Ilmu, bab 1: Keutamaan ilmu, belajar, dan mengajar", "فَضْلُ الْعِلْمِ وَالتَّعْلِيْمِ وَالتَّعَلُّمِ"),
        ("ilmu2", "Kitab Ilmu, bab 2: Ilmu yang terpuji dan yang tercela", "الْعِلْمُ الْمَحْمُوْدُ وَالْمَذْمُوْمُ"),
@@ -54,7 +54,11 @@ BAG = [("muqad", "Muqaddimah", "خُطْبَةُ الْكِتَابِ"), ("ilmu1
        ("ilmu4", "Kitab Ilmu, bab 4: Sebab orang menekuni khilaf dan bahaya debat", "سَبَبُ إِقْبَالِ الْخَلْقِ عَلٰى عِلْمِ الْخِلَافِ وَآفَاتُ الْمُنَاظَرَةِ"),
        ("murid", "Kitab Ilmu, bab 5: Adab penuntut ilmu", "آدَابُ الْمُتَعَلِّمِ"), ("guru", "Kitab Ilmu, bab 5: Adab guru", "آدَابُ الْمُعَلِّمِ"),
        ("ilmu6", "Kitab Ilmu, bab 6: Bahaya ilmu, tanda ulama akhirat dan ulama su'", "عَلَامَاتُ عُلَمَاءِ الْآخِرَةِ وَالْعُلَمَاءِ السُّوْءِ"),
-       ("ilmu7", "Kitab Ilmu, bab 7: Akal, kemuliaan, hakikat, dan pembagiannya", "الْعَقْلُ وَشَرَفُهُ وَحَقِيْقَتُهُ وَأَقْسَامُهُ")]
+       ("ilmu7", "Kitab Ilmu, bab 7: Akal, kemuliaan, hakikat, dan pembagiannya", "الْعَقْلُ وَشَرَفُهُ وَحَقِيْقَتُهُ وَأَقْسَامُهُ"),
+       ("aqa1", "Qawa'idul 'Aqa'id, fasal 1: Akidah Ahlus Sunnah tentang dua kalimat syahadat", "عَقِيْدَةُ أَهْلِ السُّنَّةِ فِيْ كَلِمَتَيِ الشَّهَادَةِ"),
+       ("aqa2", "Qawa'idul 'Aqa'id, fasal 2: Tahapan mengajarkan akidah", "وَجْهُ التَّدْرِيْجِ إِلَى الْإِرْشَادِ وَتَرْتِيْبُ دَرَجَاتِ الِاعْتِقَادِ"),
+       ("aqa3", "Qawa'idul 'Aqa'id, fasal 3: Dalil-dalil akidah (Ar-Risalah Al-Qudsiyyah)", "لَوَامِعُ الْأَدِلَّةِ لِلْعَقِيْدَةِ"),
+       ("aqa4", "Qawa'idul 'Aqa'id, fasal 4: Iman dan Islam", "الْإِيْمَانُ وَالْإِسْلَامُ")]
 d = {"id": "ihya", "judul": "Ihya' Ulumiddin", "ar": "إِحْيَاءُ عُلُوْمِ الدِّيْنِ", "satuan": "Halaman", "bagian": [{"id": i, "j": j, "ar": a, "fasal": [f["n"] for f in fasal if f["b"] == i]} for i, j, a in BAG if tulis[i]],
      "fasal": [{k: v for k, v in f.items() if k != "b"} for f in fasal]}
 OUT = os.path.join(D, "../../../src/kitab_ihya.js")

@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v9.13", tgl: "23 Des 2026", penting: false,
+    staf: ["Maktabah: Kitab Qawa'idul 'Aqa'id dalam Ihya' Ulumiddin sudah lengkap (37 halaman): makna dua kalimat syahadat, cara mengajarkan akidah kepada anak, dalil-dalil akidah, serta iman dan Islam."],
+    wali: ["Kitab Ihya' Ulumiddin bertambah: dasar-dasar akidah dan cara menanamkannya kepada anak."] },
   { v: "v9.12", tgl: "23 Des 2026", penting: false,
     staf: ["Maktabah: Kitab Ilmu dalam Ihya' Ulumiddin sekarang lengkap 7 bab. Yang baru: bab 6 tentang bahaya ilmu dan dua belas tanda ulama akhirat, serta bab 7 tentang akal (46 halaman)."],
     wali: ["Kitab Ihya' Ulumiddin bertambah: ciri ulama yang patut diikuti, dan kemuliaan akal."] },

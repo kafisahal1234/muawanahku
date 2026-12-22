@@ -5,7 +5,7 @@ import { SYARAH_SAFINAH, halCetakKs } from "./maktabah_isi.js"; // v8.62
 // halaman kitab asli → masalah, video, artikel terkait → Sebelumnya/Berikutnya.
 // Data di paket "kitab" (src/paket_kitab.js, dimuat saat dibutuhkan, tersimpan di HP). Kemajuan baca di HP: mq:kb-baca:<kitab>.
 // Layar: kitabDaftar {k}, kitabFasal {k, n}.
-import { paragraf } from "./paragraf.js"; // v8.51
+import { paragraf, PAKET_LAIN, PAKET_KITAB } from "./paragraf.js"; // v8.51
 import { useState, useEffect, useRef } from "preact/hooks";
 import { html, nav, useApp, Icon, Kerangka } from "./ui.js";
 import { muatPaket, paket } from "./paket.js";
@@ -23,7 +23,7 @@ const tandai = (k, n) => { const o = dibaca(k); if (!o[n]) { o[n] = Date.now(); 
 const akhir = k => LS.baca("mq:kb-akhir:" + k, null);
 
 // data kitab dari paket (null selama memuat)
-const HADITS = new Set(["bulugh", "riyadh"]), paketDari = k => (HADITS.has(k) ? "hadits" : "kitab");
+const paketDari = k => PAKET_LAIN[k] || "kitab";
 export function useKitab(k) {
   const [, segar] = useState(0);
   const p = paket(paketDari(k));
@@ -31,10 +31,10 @@ export function useKitab(k) {
   return p ? p[k] || null : undefined;
 }
 export const kitabSiap = k => { const p = paket(paketDari(k)); return p ? p[k] : null; };
-// v8.67: kitab tersebar di dua paket ("kitab" + "hadits"). muatKitab(k) = paket kitab itu saja; tanpa k = semuanya.
-export const isiKitab = () => ({ ...(paket("kitab") || {}), ...(paket("hadits") || {}) });
-export const semuaKitabSiap = () => !!(paket("kitab") && paket("hadits"));
-export const muatKitab = k => Promise.all((k ? [paketDari(k)] : ["kitab", "hadits"]).map(n => muatPaket(n).then(p => { if (p.bank) pasangBank(p.bank); return p; }).catch(() => null))).then(isiKitab);
+// v8.67: kitab tersebar di beberapa paket (PAKET_KITAB di paragraf.js). muatKitab(k) = paket kitab itu saja; tanpa k = semuanya.
+export const isiKitab = () => Object.assign({}, ...PAKET_KITAB.map(n => paket(n) || {}));
+export const semuaKitabSiap = () => PAKET_KITAB.every(n => paket(n));
+export const muatKitab = k => Promise.all((k ? [paketDari(k)] : PAKET_KITAB).map(n => muatPaket(n).then(p => { if (p.bank) pasangBank(p.bank); return p; }).catch(() => null))).then(isiKitab);
 
 const ada = f => !!(f && (f.ar || (f.bait && f.bait.length)));
 const fasalAda = d => d.fasal.filter(ada);
