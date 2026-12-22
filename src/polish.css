@@ -6243,7 +6243,7 @@ button.tk-no::after{content:"";position:absolute;inset:-10px -5px}
 .tk-kitab header{display:flex;flex-direction:column;gap:1px;margin-bottom:6px}
 .tk-kitab header b{font-size:14px}
 .tk-kitab header small{font-size:12.5px;line-height:1.4;color:var(--tk-redup)}
-.tk-ar{margin:6px 0 8px;font:400 21px/2 "LPMQ","Amiri","Noto Naskh Arabic",serif;text-align:justify;color:#14211B;overflow-wrap:anywhere}
+.tk-ar{margin:6px 0 8px;font:400 21px/2 "LPMQ","Noto Naskh Arabic","Amiri",serif;text-align:justify;color:#14211B;overflow-wrap:anywhere}
 .tk-kitab .tk-ar{max-height:252px;overflow:auto}
 .tk-latin{margin:0 0 6px;font-size:13.5px;line-height:1.55;font-style:italic;color:var(--tk-redup)}
 .tk-tr{margin:0;font-size:14px;line-height:1.6;color:#33423B;white-space:pre-line}
@@ -6799,7 +6799,7 @@ html[data-tema=gelap] .tj .tjbk-ar{color:var(--tk-merah)}
   .tj-maju dl,.tj-cek{display:grid;grid-template-columns:1fr 1fr;gap:0 34px}
 }
 
-/* ===== v8.75 Tanya Kitab tanpa AI: pilihan soal bila belum yakin ===== */
+/* ===== v8.97 Tanya Kitab tanpa AI: pilihan soal bila belum yakin ===== */
 .tk-kira{margin:0 0 9px;font-size:13.5px;line-height:1.5;color:var(--tk-redup)}
 .tk-kira b{font-weight:700;color:inherit}
 .tk-st.s-pilihan{color:#8A5E14}
@@ -6808,6 +6808,56 @@ html[data-tema=gelap] .tk-st.s-pilihan{color:#E3BE72}
 .tk-pilih .tq-b{padding:12px 2px;min-height:52px}
 .tk-cari{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;padding:10px 2px;border:0;border-top:1px solid var(--tk-garis);background:none;font:inherit;font-size:14px;font-weight:600;color:var(--tk-hijau);text-align:left;cursor:pointer}
 .tk-cari:focus-visible{outline:2px solid var(--tk-hijau);outline-offset:-2px}
+/* Jawaban tersusun: inti, lalu bagian berjudul. Bentuknya mengikuti isinya: langkah bernomor, boleh / tidak boleh bertanda, mazhab berwarna */
+.sj-1+.sj-1{margin-top:26px;padding-top:22px;border-top:1px solid var(--tk-garis)}
+.sj-tanya{margin:0 0 8px;font-size:15.5px;line-height:1.45;font-weight:700;color:var(--tk-merah)}
+.sj .tq-inti b{font-weight:inherit}
+.sj-b{margin-top:20px;font-size:15.5px;line-height:1.62}
+.sj-b h4,.tk-dl h4{margin:0 0 7px;font-size:15.5px;line-height:1.4;font-weight:700;color:var(--tk-hijau)}
+.sj-b p{margin:0 0 9px;text-wrap:pretty}.sj-b p:last-child{margin-bottom:0}
+.sj ul,.sj ol{list-style:none;margin:0;padding:0}
+.sj-b li{position:relative;margin:0 0 8px;padding:0 0 0 20px}.sj-b li:last-child{margin-bottom:0}
+.sj-b li.anak{margin-left:14px}
+.sj-butir li::before{content:"";position:absolute;left:4px;top:.68em;width:6px;height:6px;border-radius:50%;background:var(--tk-hijau)}
+.sj-langkah li{min-height:26px;padding-left:36px}
+.sj-langkah li:not(:last-child)::before{content:"";position:absolute;left:12px;top:29px;bottom:-6px;width:1px;background:var(--tk-garis)}
+.sj-langkah li.anak::before{display:none}
+.sj-langkah i{position:absolute;left:0;top:0;display:grid;place-items:center;width:25px;height:25px;border-radius:50%;background:var(--tk-hijau);color:#fff;font-size:13px;font-weight:700;font-style:normal;line-height:1}
+html[data-tema=gelap] .sj-langkah i{color:#0E1A14}
+.j-ya li,.j-bukan li{padding-left:27px}.j-ya li::before,.j-bukan li::before{display:none}
+.j-ya li svg,.j-bukan li svg{position:absolute;left:0;top:.3em;color:var(--tk-hijau)}
+.j-bukan h4,.j-bukan li svg{color:var(--tk-merah)}
+.j-contoh{padding:14px 16px;border-radius:14px;background:var(--tk-kertas)}
+.sj-dl{margin:0}.sj-dl>div{padding:9px 0;border-top:1px solid var(--tk-garis)}.sj-dl>div:first-child{border-top:0;padding-top:0}.sj-dl>div:last-child{padding-bottom:0}
+.sj-dl dt{font-weight:700;font-size:15px;line-height:1.45}.sj-dl dd{margin:1px 0 0}
+.sj-dl a{display:inline-block;padding:4px 0;color:var(--tk-hijau);font-weight:700;font-size:14px}
+.sj-mazhab>div{display:grid;grid-template-columns:82px 1fr;gap:10px}.sj-mazhab dt{color:var(--w)}.sj-mazhab dd{margin:0}
+.j-istilah{font-size:14.5px}.j-istilah h4{color:inherit}.sj-istilah dt{font-size:14.5px}.sj-istilah dd{color:var(--tk-redup)}
+.j-simpul{padding-top:14px;border-top:1px solid var(--tk-garis);font-weight:600}
+.tk-ar.doa{margin:16px 0 4px;font-size:26px;line-height:2.05;text-align:center;text-wrap:balance}
+/* dalil: teks kitab dibuka satu per satu */
+.tk-dl{margin-top:24px}
+.tk-dl header{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 10px}.tk-dl header h4{margin-bottom:5px}.tk-dl header small{font-size:12.5px;color:var(--tk-redup)}
+.tk-dl>div{border-top:1px solid var(--tk-garis)}.tk-dl>div:last-child{border-bottom:1px solid var(--tk-garis)}
+.tk-dl>div>button{display:flex;align-items:center;gap:9px;width:100%;min-height:50px;padding:8px 0;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.tk-dl>div>button>span:nth-child(2){flex:1;min-width:0}
+.tk-dl>div>button b{display:block;font-size:14.5px;line-height:1.35;font-weight:700}.tk-dl>div>button small{display:block;font-size:13px;line-height:1.4;color:var(--tk-redup)}
+.tk-dl>div>button svg{flex:none;color:var(--tk-redup);transition:transform .18s ease}.tk-dl>div.on>button svg{transform:rotate(180deg)}
+.tk-dl>div>button:focus-visible{outline:2px solid var(--tk-hijau);outline-offset:-2px}
+.tk-dl-isi{padding:0 0 15px}.tk-dl-s{margin:0;font-size:13px;color:var(--tk-redup)}
+.tk-dl-isi .tk-ar{margin-top:2px}
+.tk-aksi{flex-wrap:wrap;margin-top:12px}.tk-aksi button{min-height:44px;font-size:14px}
+.tq-jawab .tk-aksi{margin-top:16px}
+/* lembar PDF */
+.tk-pdf{display:grid;gap:9px;padding:2px 2px 8px}.tk-pdf p{margin:0}.tk-pdf-j{font-size:16.5px;line-height:1.45;font-weight:700}.tk-pdf-k{min-height:22px;margin-bottom:5px!important;font-size:14px;color:var(--mut)}.tk-pdf .galat{font-size:14.5px;line-height:1.5;color:#B42318}
+.tk-pdf button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;border:1px solid var(--line);border-radius:14px;background:none;color:var(--ink);font:inherit;font-size:15.5px;font-weight:700;cursor:pointer}
+.tk-pdf button.utama{border-color:transparent;background:#0F6B4A;color:#fff}.tk-pdf button:disabled{opacity:.5;cursor:default}
+html[data-tema=gelap] .tk-pdf button.utama{background:#1A7A55}html[data-tema=gelap] .tk-pdf .galat{color:#F3A79E}
+.tk-j.baru .sj .tq-inti,.tk-j.baru .sj-b,.tk-j.baru>.tk-dl,.tk-j.susul>.tk-dl{animation:tk-muncul .34s cubic-bezier(.2,.7,.3,1) both}
+.tk-j.baru .sj-b{animation-delay:.08s}.tk-j.baru .sj-b+.sj-b{animation-delay:.16s}.tk-j.baru>.tk-dl{animation-delay:.24s}
+@media (prefers-reduced-motion:reduce){.tk-j .sj .tq-inti,.tk-j .sj-b,.tk-j>.tk-dl{animation:none!important}.tk-dl>div>button svg{transition:none}}
+@media (min-width:760px){.sj-mazhab>div{grid-template-columns:110px 1fr}}
+
 /* ===== v8.74 Beranda & halaman tamu (tanpa akun) =====
    Satu unsur utama: foto pondok yang cahayanya mengikuti waktu sholat. Bagian lain dibuat tenang. */
 .tm{--tm-garis:#DFE8E3;--tm-redup:#54685D;--tm-kartu:#fff;padding-bottom:20px}

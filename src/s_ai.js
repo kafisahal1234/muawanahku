@@ -37,7 +37,7 @@ export function AiBtn({ label = "Bantu dengan AI", busy, onClick, kecil }) {
 }
 // teks AI sederhana: baris "- " jadi butir, **tebal** jadi tebal
 // Penampil jawaban AI (Markdown ringan: tebal, miring, kode, judul, butir, daftar bernomor, tabel, garis)
-const inlineAI = (s, rujuk) => {
+export const inlineAI = (s, rujuk) => {
   if (rujuk && /\[S\d+\]/.test(s)) return s.split(/(\[S\d+\])/).filter(Boolean).map(x => { const m = /^\[S(\d+)\]$/.exec(x); return m ? rujuk(+m[1]) : inlineAI(x); });
   const out = [], re = /(\*\*[^*]+\*\*|`[^`]+`|\*[^*\s](?:[^*]*[^*\s])?\*)/g; let last = 0, m;
   while ((m = re.exec(s))) { if (m.index > last) out.push(s.slice(last, m.index)); const x = m[0]; out.push(x.startsWith("**") ? html`<b>${x.slice(2, -2)}</b>` : x.startsWith("`") ? html`<code>${x.slice(1, -1)}</code>` : html`<i>${x.slice(1, -1)}</i>`); last = re.lastIndex; }

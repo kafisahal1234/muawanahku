@@ -30,6 +30,8 @@ import { tanyakan, lanjutTanya, riwayatTanya, bukaRiwayatTanya } from "./s_tanya
 import { PilihSoal, BarisSoal, KotakTanya, Soal, Jawab, soalBab } from "./tanya_bagian.js"; // v8.61
 import { cariTanya, cocokDekat, terkaitBank } from "./tanya_kitab.js";
 import { dasarMasalah } from "./bank_tanya.js";
+import { teksSoal } from "./susun_jawab.js"; // v8.97 susunan jawaban, salin, WhatsApp, PDF
+import { SusunJawab, TombolJawab, LembarPdf } from "./jawab_tampil.js";
 import { muatDzikir } from "./dzikir.js";
 import { layarLebar } from "./common.js";
 import { siapkanHurufKitab } from "./huruf_kitab.js";
@@ -181,7 +183,7 @@ function TabBeranda({ keTab, siap }) {
         <div class="fb-rak">${rak.map(m => html`<button type="button" onClick=${() => nav.go("maktabahKitab", { k: m.k })}><${Sampul} m=${m} /><b>${m.judul}</b></button>`)}</div>
         <button type="button" class="tq-semua" onClick=${() => keTab("kitab")}>Semua kitab<${Icon} n="right" s=${15} /></button></section>`}
     <p class="bt-catat">Jawaban disusun dari kitab yang dirujuk, bukan fatwa. Untuk amalan pribadi yang ragu, tanyakan ustadz.</p>
-    <${LembarIstilah} k=${istilah} tutup=${() => setIstilah(null)} />
+    <${LembarPdf} data=${pdf} tutup=${() => setPdf(null)} />
   </div>`;
 }
 const CaraBaca = () => html`<div class="fq-cara"><b>Cara membaca jawaban</b>
@@ -292,15 +294,9 @@ export function FiqihBab({ id, sub: subAwal }) {
 // ---------- satu masalah ----------
 const cocok = (re, l) => { if (!re) return []; let r; try { r = new RegExp(re, "i"); } catch (e) { return []; } return l.filter(x => r.test(x.j)); };
 function bukaLuar(u) { try { window.open(u, "_blank", "noopener"); } catch (e) { location.href = u; } }
-function teksBagikan(m, dasar) {
-  const v = m.vonis || {}, mz = MAZHAB.filter(([k]) => v[k]).map(([k, n]) => `• ${n}: ${v[k]}`).join("\n"), langkah = (m.poin || []).map(([j, l, u]) => `\n\n*${j}*\n` + l.map((x, i) => (u ? i + 1 + ". " : "• ") + x).join("\n")).join("");
-  return `${m.t}\n\n${m.ringkas || (m.syafii || [])[0] || ""}${langkah}${mz ? "\n\nPendapat 4 mazhab:\n" + mz : ""}\n\nRujukan: ${m.bank ? (dasar || []).map(d => `${(kitabById(d.k) || {}).judul}, ${d.judul}`).join("; ") : (m.rujukSyafii || []).map(r => (KITAB_FQ[r[0]] || {}).pendek + " " + (r[3] || "hal. " + r[1])).join("; ")}\n\nFiqih & Kitab, MuawanahQu`;
-}
-async function bagikan(m, dasar) {
-  const t = teksBagikan(m, dasar);
-  try { if (navigator.share) { await navigator.share({ title: m.t, text: t }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
-  try { await navigator.clipboard.writeText(t); toast("Ringkasan disalin. Tempel di WhatsApp."); } catch (e) { toast("Tidak bisa membagikan dari HP ini.", "err"); }
-}
+// v8.97 bahan tombol Salin, WhatsApp, dan PDF: jawaban lengkap + dalil dari kitabnya
+const dataJawab = (m, dasar, b) => ({ tanya: m.t, t: teksSoal(m, { lengkap: 1 }), topik: b ? b.judul : "", sumber: m.bank ? dasar.map(d => ({ sb: (kitabById(d.k) || {}).judul, jd: d.judul, ar: d.ar, tr: d.tr, sumber: d.sumber || "" }))
+  : [...(m.kutip && m.kutip.ref ? [{ sb: labelKitab(m.kutip.ref[0]), jd: m.kutip.ref[3] || "hal. " + m.kutip.ref[1], ar: m.kutip.ar, tr: m.kutip.arti }] : []), ...(m.rujukSyafii || []).filter(r => !m.kutip || !m.kutip.ref || r[0] !== m.kutip.ref[0] || r[1] !== m.kutip.ref[1]).map(r => ({ sb: labelKitab(r[0]), jd: r[3] || "hal. " + r[1] }))] });
 // teks kitab yang menjadi dasar jawaban, diambil langsung dari kitabnya
 function DasarKitab({ l }) {
   return html`<section class="tq-dasar"><h3>Dasarnya di kitab</h3>${l.map(d => { const k = kitabById(d.k); return html`<article key=${d.k + d.n + d.b}>
@@ -310,7 +306,7 @@ function DasarKitab({ l }) {
 }
 export function FiqihMasalah({ id }) {
   useApp(); useTemaKitab();
-  const siap = useKitab(), m = masalahFq(id), [dz, setDz] = useState(null), [, segar] = useState(0), [istilah, setIstilah] = useState(null);
+  const siap = useKitab(), m = masalahFq(id), [dz, setDz] = useState(null), [, segar] = useState(0), [pdf, setPdf] = useState(null);
   useEffect(() => { if (m) catatRiwayat(m.id); if (m && (m.src || []).some(x => x[0] === "ar") && !dz) muatDzikir().then(setDz).catch(() => { }); }, [id, !!m]);
   const perluDz = !!m && (m.src || []).some(x => x[0] === "ar") && !dz, lebar = layarLebar(); // dasar ditampilkan sekaligus, bukan menyusul satu per satu
   const dasar = useMemo(() => (m && m.bank && siap && !perluDz ? dasarMasalah(m, { kitab: isiKitab(), dzikir: dz }) : []), [id, siap, semuaKitabSiap(), dz]);
@@ -319,10 +315,9 @@ export function FiqihMasalah({ id }) {
   const b = babFq(m.bab), simpan = tersimpan(m.id);
   const video = cocok(m.cari, daftarVideo()).slice(0, 6), artikel = cocok(m.cari, daftarArtikel()).slice(0, 4);
   const lain = terkaitBank(m, 4), adaMz = m.mazhab && MAZHAB.some(([k]) => m.mazhab[k]);
-  const loncat = [["fq-penjelasan", "Penjelasan"], m.kutip && ["fq-teks", "Teks kitab"], adaMz && ["fq-4mz", "4 mazhab"], (m.istilah || []).length && ["fq-istilah", "Istilah"], m.indo && m.indo.length && ["fq-indo", "Di Indonesia"]].filter(Boolean), langkah = m.poin || [];
+  const loncat = [m.kutip && ["fq-teks", "Teks kitab"], adaMz && ["fq-4mz", "4 mazhab"], m.indo && m.indo.length && ["fq-indo", "Di Indonesia"]].filter(Boolean), teks = teksSoal(m, { lengkap: 1 }), data = dataJawab(m, dasar, b);
   const pel = m.tj ? (([bab, mt]) => ({ bab, i: Math.max(0, babTajwid(bab).materi.findIndex(x => x.id === mt)) }))(m.tj.split("/")) : null; // v8.72 soal tajwid -> subbab pelajarannya
-  const kanan = html`<span class="fq-kp"><${TombolTema} kelas="sempit" /><button type="button" class="tja-ib kecil" aria-label="Bagikan ringkasan" onClick=${() => bagikan(m, dasar)}><${Icon} n="share" s=${18} /></button>
-    <button type="button" class=${"tja-ib kecil" + (simpan ? " on" : "")} aria-label=${simpan ? "Hapus dari simpanan" : "Simpan masalah"} onClick=${() => { const a = togSimpan(m.id); toast(a ? "Disimpan di HP" : "Dihapus dari simpanan"); segar(x => x + 1); }}><${Icon} n="bookmark2" s=${19} w=${simpan ? 2.6 : 2} /></button></span>`;
+  const kanan = html`<span class="fq-kp"><${TombolTema} kelas="sempit" /><button type="button" class=${"tja-ib kecil" + (simpan ? " on" : "")} aria-label=${simpan ? "Hapus dari simpanan" : "Simpan masalah"} onClick=${() => { const a = togSimpan(m.id); toast(a ? "Disimpan di HP" : "Dihapus dari simpanan"); segar(x => x + 1); }}><${Icon} n="bookmark2" s=${19} w=${simpan ? 2.6 : 2} /></button></span>`;
   const geser = idx => { const el = document.getElementById(idx); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); };
   const dasarEl = m.bank ? (dasar.length ? html`<${DasarKitab} l=${dasar} />` : perluDz || !siap ? html`<div class="tq-dasar-kr" style=${`min-height:${Math.max(1, (m.src || []).length) * (lebar ? 230 : 400)}px`}><${Kerangka} n=${2} /></div>` : null) : null;
   const teksEl = html`
@@ -338,24 +333,13 @@ export function FiqihMasalah({ id }) {
   const isi = html`<div class="wrap fq-ms tq-hal">
       <h1 class="tq-tanya"><${Soal} /><span>${m.t}</span></h1>
       <div class="tq-jawab"><${Jawab} /><div>
-        <p class="tq-inti">${m.ringkas || (m.syafii || [])[0]}</p>
-        ${langkah.map(([j, l, urut]) => html`<h3>${j}</h3>${urut ? html`<ol>${l.map(x => html`<li>${x}</li>`)}</ol>` : html`<ul>${l.map(x => html`<li>${x}</li>`)}</ul>`}`)}
-        ${m.bank && (m.contoh || []).length ? html`<h3>Contoh</h3><ul>${m.contoh.map(x => html`<li>${x}</li>`)}</ul>` : null}
+        <${SusunJawab} t=${teks} tanpa=${["mazhab", "indo"]} />
+        <div class="tk-aksi"><${TombolJawab} data=${data} onPdf=${setPdf} /></div>
       </div></div>
       ${m.beda ? html`<p class="fq-ket-beda"><${TitikMz} />Ulama 4 mazhab berbeda pendapat</p>` : null}
       <${VonisGrid} m=${m} />
       ${lebar ? null : dasarEl}
       ${loncat.length > 1 ? html`<div class="fq-loncat" role="navigation" aria-label="Lompat ke bagian">${loncat.map(([idx, t]) => html`<button type="button" onClick=${() => geser(idx)}>${t}</button>`)}</div>` : null}
-
-      ${(m.syafii || []).length ? html`<section class="fq-jawab" id="fq-penjelasan" style=${`--w:${warnaMz("syafii")}`}>
-        <header><i></i><b>Penjelasan mazhab Syafi'i</b><small>diajarkan di pondok</small></header>
-        ${(m.syafii || []).map(p => html`<p>${p}</p>`)}
-        ${(m.rinci || []).length ? html`<dl class="fq-rinci">${m.rinci.map(([j, t]) => html`<div><dt>${j}</dt><dd>${t}</dd></div>`)}</dl>` : null}
-        ${m.dalil ? html`<p class="fq-dalil"><b>Dalil</b> ${m.dalil}</p>` : null}
-      </section>` : null}
-
-      ${!m.bank && (m.contoh || []).length ? html`<section class="fq-contoh"><header><${Icon} n="sparkle" s=${15} /> Contoh sehari-hari</header>
-        <ul>${m.contoh.map(c => html`<li>${c}</li>`)}</ul></section>` : null}
 
       ${lebar ? null : teksEl}
 
@@ -364,9 +348,6 @@ export function FiqihMasalah({ id }) {
         ${MAZHAB.map(([k, nama, w]) => m.mazhab[k] ? html`<div class=${"fq-mz" + (k === "syafii" ? " utama" : "")} style=${`--w:${w}`}><span class="fq-mz-n">${nama}</span><p>${m.mazhab[k]}</p></div>` : null)}
         <${RakIntip} l=${m.rujukBanding} />
       </section>` : null}
-
-      ${(m.istilah || []).filter(k => ISTILAH[k]).length ? html`<section class="fq-istilah" id="fq-istilah"><header><${Icon} n="bookopen" s=${15} /> Istilah dalam jawaban ini</header>
-        <dl>${m.istilah.filter(k => ISTILAH[k]).map(k => html`<div><dt>${ISTILAH[k][0]}</dt><dd>${ISTILAH[k][1]}</dd></div>`)}</dl></section>` : null}
 
       ${m.indo && m.indo.length ? html`<section class="fq-indo" id="fq-indo"><header><b>Praktik di Indonesia</b></header>
         ${m.indo.map(([org, teks, url]) => html`<button type="button" class="fq-indo-r" onClick=${() => bukaLuar(url)}><span class="fq-org">${org}</span><span class="bt-tx"><small>${teks}</small><em>Baca sumbernya <${Icon} n="external" s=${12} /></em></span></button>`)}
@@ -382,6 +363,6 @@ export function FiqihMasalah({ id }) {
   return html`<div class=${"tja fq" + (lebar ? " dua" : "")}>
     <${Kepala} judul=${b ? b.judul : "Tanya jawab"} sub=${m.sub || ""} kanan=${kanan} />
     ${lebar ? html`<div class="tk-dua soal"><div class="tk-kiri">${isi}${dok}</div><aside class="tk-samping" aria-label="Dasarnya di kitab">${sisi}</aside></div>` : html`${isi}${dok}`}
-    <${LembarIstilah} k=${istilah} tutup=${() => setIstilah(null)} />
+    <${LembarPdf} data=${pdf} tutup=${() => setPdf(null)} />
   </div>`;
 }

@@ -1,4 +1,4 @@
-// v8.75 Video & artikel terkait: mengumpulkan CALON dari seluruh YouTube (pencarian per perkara, lalu riwayat unggahan
+// v8.97 Video & artikel terkait: mengumpulkan CALON dari seluruh YouTube (pencarian per perkara, lalu riwayat unggahan
 // channel yang paling sering cocok) dan dari situs-situs Islam yang membuka API judulnya (WordPress REST).
 // Hanya judul, channel/situs, durasi, jumlah tonton, tanggal, dan tautan. Isi tidak disalin. Tidak menulis ke database:
 // hasil dicetak ke log (gzip + base64) lalu dipilih dan diperiksa lewat tools/terkait/pilih.mjs → src/bank/terkait.js.
