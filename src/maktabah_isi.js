@@ -1,0 +1,52 @@
+// v8.59 Isi kitab → halaman (dipakai pembaca Maktabah dan mesin Tanya Kitab). Murni data, tanpa tampilan.
+export const angkaArab = n => String(n).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]);
+export const hapusHarakat = t => (t || "").replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]/g, "");
+export const normAr = t => hapusHarakat(t).replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/ـ/g, "");
+
+export function halamanDari(m, d) {
+  if (m.src === "paket" && m.k === "safinah") {
+    return d.bagian.flatMap(b => b.fasal.map(n => d.fasal.find(f => f.n === n)).filter(f => f && f.ar).map(f => ({
+      n: f.n, bab: b.j, babAr: b.ar, judul: f.j, judulAr: f.n === 0 ? "مُقَدِّمَةٌ" : "فَصْلٌ",
+      blok: [{ ar: f.ar, tr: f.tr }], jelas: { k: m.k, n: f.n }, asli: d.kitab ? [d.kitab, f.ks, null, f.j] : null, cari: f.cari })));
+  }
+  if (m.src === "paket" && m.k === "abisyuja") {
+    return d.bagian.flatMap(b => b.fasal.map(n => d.fasal.find(f => f.n === n)).filter(Boolean).map(f => ({
+      n: f.n, bab: b.j, babAr: b.ar, judul: f.j, judulAr: f.n === 0 ? "مُقَدِّمَةٌ" : f.kp ? b.ar : "فَصْلٌ", blok: [{ ar: f.ar, tr: f.tr }] })));
+  }
+  if (m.src === "paket" && m.k === "fathulqarib") { // v8.56: syarah per fasal, matan dalam kurung (tebal)
+    return d.bagian.flatMap(b => b.fasal.map(n => d.fasal.find(f => f.n === n)).filter(Boolean).map(f => ({
+      n: f.n, bab: b.j, babAr: b.ar, judul: f.j, judulAr: f.ar, asli: d.kitab && f.ks ? [d.kitab, f.ks, null, f.j] : null,
+      blok: f.isi.map(x => ({ ar: x.ar, tr: x.tr })) })));
+  }
+  if (m.src === "paket" && m.k === "bulugh") { // v8.57: satu halaman = satu bab, satu blok = satu hadits (nomor tebal)
+    return d.bagian.flatMap(b => b.fasal.map(n => d.fasal.find(f => f.n === n)).filter(Boolean).map(f => ({
+      n: f.n, bab: b.j, babAr: b.ar, judul: f.j, judulAr: f.ar,
+      blok: f.hadits.map(h => ({ ar: `(${angkaArab(h.no)}) ${h.ar}`, tr: `${h.no}. ${h.tr}` })) })));
+  }
+  if (m.src === "paket" && m.k === "riyadh") { // v8.58: satu halaman = satu bab; pengantar bab (ayat) lalu hadits bernomor
+    return d.fasal.map(f => ({ n: f.n, bab: `Bab ${f.n}`, babAr: `بَابٌ ${angkaArab(f.n)}`, judul: f.j, judulAr: f.ar,
+      blok: [...f.intro.map(x => ({ ar: x.ar, tr: x.tr })), ...f.hadits.flatMap(h => h.isi.map((x, i) => i ? { ar: x.ar, tr: x.tr } : { ar: `(${angkaArab(h.no)}) ${x.ar}`, tr: `${h.no}. ${x.tr}` }))] }));
+  }
+  if (m.src === "paket" && m.k === "talim") {
+    return d.bagian.flatMap(b => b.fasal.map(n => d.fasal.find(f => f.n === n)).filter(Boolean).map(f => ({
+      n: f.n, bab: b.j, babAr: b.ar, judul: f.j, judulAr: f.kp ? b.ar : "",
+      blok: f.isi.map(x => x.s ? { bait: x.s, tr: x.tr, syair: 1 } : { ar: x.ar, tr: x.tr }) })));
+  }
+  if (m.src === "paket" && m.k === "jalalain") { // v8.54 per surah, blok per ayat
+    return d.fasal.map(f => ({ n: f.n, bab: "Juz 30", babAr: "الْجُزْءُ الثَّلَاثُوْنَ", judul: f.j, judulAr: f.ar, qs: f.s,
+      blok: f.blok.map(b => ({ ar: b.ar, tr: b.a + ". " + b.tr, a: b.a })) }));
+  }
+  if (m.src === "paket" && m.k === "jazariyah") {
+    return d.bagian.flatMap(b => b.fasal.map(n => d.fasal.find(f => f.n === n)).filter(f => f && f.bait).map(f => ({
+      n: f.n, bab: b.j, babAr: b.ar, judul: f.j, judulAr: f.bab,
+      blok: f.bait.map(x => ({ bait: x.a, no: x.no, tr: x.t, j: x.j })), pengantar: (f.jelas || []).map(x => x.join(": ")),
+      jelas: { k: m.k, n: f.n }, asli: ["jazariyah", f.ks], tj: f.tj })));
+  }
+  if (m.src === "arbain" && d) {
+    const ko = d.koleksi.find(x => x.id === "arbain"); if (!ko) return [];
+    let i = 0;
+    return ko.sub.flatMap(s => s.isi.map((it, j) => ({ n: i++, bab: "Hadits " + s.judul.replace("Hadits ", ""), babAr: "", judul: it.judul, judulAr: "الْحَدِيْثُ " + angkaArab(it.no || i),
+      blok: [{ ar: it.arab, tr: it.arti }], sumber: it.sumber, dz: { k: "arbain", s: s.id, i: j } })));
+  }
+  return [];
+}

@@ -22,14 +22,14 @@ export const PRIVASI_HTML = `
 <li><b>Tamu</b> (tanpa akun) hanya bisa membaca Kabar Pondok (poster tasmi', selesai juz, milad, album, dan pengumuman beserta jumlah Barakallah dan komentarnya), Al-Qur'an, Dzikir & Doa, dan Jadwal Sholat. Tamu tidak bisa melihat NIS, hafalan, absensi, nilai, rapor, atau data santri lainnya.</li></ul>
 <h4>Layanan pihak ketiga</h4><ul>
 <li><b>Google Firebase</b> (penyimpanan data, masuk akun, dan notifikasi) — data disimpan di server Google atas nama pondok.</li>
-<li><b>Google Gemini</b> (Asisten AI) — pertanyaan yang Anda ketik beserta data yang dibutuhkan untuk menjawabnya dikirim ke Google untuk diproses. Asisten hanya membaca data sesuai hak akses akun Anda.</li>
+<li><b>Google Gemini</b> (Asisten AI dan Tanya Kitab) — pertanyaan yang Anda ketik beserta data yang dibutuhkan untuk menjawabnya dikirim ke Google untuk diproses. Asisten hanya membaca data sesuai hak akses akun Anda. Tanya Kitab hanya mengirim pertanyaan dan potongan kitab, tanpa nama atau data akun.</li>
 <li><b>Google Fonts</b> (huruf tampilan).</li>
 <li><b>Laporan galat</b>: bila aplikasi mengalami kesalahan, HP mengirim catatan teknis (pesan kesalahan, layar, versi aplikasi, jenis HP, dan id akun) ke database pondok agar bisa diperbaiki. Tanpa isi data santri; hanya Admin yang membaca; dihapus otomatis setelah 30 hari.</li>
 <li><b>Quran.com / quranicaudio.com</b>, <b>everyayah.com</b>, dan <b>islamic.network</b> (suara murottal di menu Al-Qur'an) — hanya saat Anda menekan Putar atau Unduh suara; HP mengambil rekaman surah/ayat dan data waktu ayat, tanpa data akun atau santri. Suara yang diunduh untuk offline disimpan di HP ini saja (bisa dihapus di Al-Qur'an → Pengaturan → Unduh suara), tidak di database pondok.</li>
 <li><b>YouTube (youtube-nocookie.com)</b> (video pengajaran di menu Tajwid dan Video Islami) — hanya saat Anda mengetuk video; tanpa data akun atau santri.</li></ul>
 <h4>Izin perangkat</h4><ul>
 <li><b>Kamera / galeri</b>: hanya saat Anda mengunggah foto (bukti, profil, tanda tangan, Story, atau lampiran Asisten AI). Penghapusan latar foto dilakukan di HP Anda sendiri.</li>
-<li><b>Mikrofon</b>: hanya saat Anda menekan tombol bicara di Asisten AI atau tombol "Rekam suaraku" di latihan Tajwid. Rekaman latihan Tajwid hanya diputar di HP Anda dan tidak dikirim ke mana pun.</li>
+<li><b>Mikrofon</b>: hanya saat Anda menekan tombol bicara di Asisten AI atau Tanya Kitab, atau tombol "Rekam suaraku" di latihan Tajwid. Rekaman latihan Tajwid hanya diputar di HP Anda dan tidak dikirim ke mana pun.</li>
 <li><b>Lokasi</b>: hanya bila Anda menekan "Pakai lokasi HP (GPS)" di Jadwal Sholat. Lokasi disimpan di HP Anda saja dan tidak dikirim ke server.</li>
 <li><b>Notifikasi</b>: hanya bila Anda mengizinkannya.</li></ul>
 <p>Aplikasi tidak mengakses kontak, SMS, atau riwayat panggilan.</p>

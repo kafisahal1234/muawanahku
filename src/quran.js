@@ -27,7 +27,7 @@ function muatArab() {
   }).catch(e => { _janji = null; throw e; }));
 }
 // v8.15: Terjemah Kemenag Edisi Penyempurnaan 2019 (LPMQ) + catatan kaki resminya (catatan.json: {"s:a": [teks bertanda "[[n]]", [[n, isi]]]})
-const muatTerjemah = () => (_terj ? Promise.resolve(_terj) : (_janjiT = _janjiT || Promise.all([ambil("quran/terjemah.json?v=" + __ASETV__), ambil("quran/catatan.json?v=" + __ASETV__).catch(() => ({}))]).then(([t, c]) => { _cat = c; return (_terj = t); }).catch(e => { _janjiT = null; throw e; })));
+export const muatTerjemah = () => (_terj ? Promise.resolve(_terj) : (_janjiT = _janjiT || Promise.all([ambil("quran/terjemah.json?v=" + __ASETV__), ambil("quran/catatan.json?v=" + __ASETV__).catch(() => ({}))]).then(([t, c]) => { _cat = c; return (_terj = t); }).catch(e => { _janjiT = null; throw e; })));
 // teks terjemah dengan nomor catatan kaki (superskrip) + daftar catatan kaki di bawahnya
 const TrTeks = ({ s, a }) => { const c = _cat && _cat[s + ":" + a]; if (!c) return (_terj && _terj[s - 1][a - 1]) || ""; return html`${c[0].split(/\[\[(\d+)\]\]/).map((x, i) => i % 2 ? html`<sup class="qr-fn" key=${i}>${x})</sup>` : x)}`; };
 const CatatanKaki = ({ s, a }) => { const c = _cat && _cat[s + ":" + a]; return c ? html`<ol class="qr-fnl">${c[1].map(([n, t]) => html`<li key=${n}><b>${n})</b> ${t}</li>`)}</ol>` : null; };
@@ -673,7 +673,7 @@ export function QuranCari({ jenis = "terjemah" }) {
 // "quran-kemenag" (tools/quran/tafsir.py → aset_tafsir/<surah>.json = [[wajiz, tahlili], ...]). Dimuat per surah saat dibuka,
 // tersimpan di HP lewat service worker (?v=). Teks tidak diubah.
 const _tf = new Map(), _tfJ = new Map();
-function muatTafsir(s) {
+export function muatTafsir(s) {
   if (_tf.has(s)) return Promise.resolve(_tf.get(s));
   if (!_tfJ.has(s)) _tfJ.set(s, fetch(`tafsir/${s}.json?v=${__ASETV__}`).then(r => { if (!r.ok) throw 0; return r.json(); })
     .then(d => { _tf.set(s, d); _tfJ.delete(s); return d; }).catch(() => { _tfJ.delete(s); throw new Error("Tafsir belum bisa dimuat. Periksa internet lalu coba lagi (setelah sekali dibuka, bisa dibaca tanpa internet)."); }));

@@ -37,12 +37,14 @@ export function AiBtn({ label = "Bantu dengan AI", busy, onClick, kecil }) {
 }
 // teks AI sederhana: baris "- " jadi butir, **tebal** jadi tebal
 // Penampil jawaban AI (Markdown ringan: tebal, miring, kode, judul, butir, daftar bernomor, tabel, garis)
-const inlineAI = s => {
+const inlineAI = (s, rujuk) => {
+  if (rujuk && /\[S\d+\]/.test(s)) return s.split(/(\[S\d+\])/).filter(Boolean).map(x => { const m = /^\[S(\d+)\]$/.exec(x); return m ? rujuk(+m[1]) : inlineAI(x); });
   const out = [], re = /(\*\*[^*]+\*\*|`[^`]+`|\*[^*\s](?:[^*]*[^*\s])?\*)/g; let last = 0, m;
   while ((m = re.exec(s))) { if (m.index > last) out.push(s.slice(last, m.index)); const x = m[0]; out.push(x.startsWith("**") ? html`<b>${x.slice(2, -2)}</b>` : x.startsWith("`") ? html`<code>${x.slice(1, -1)}</code>` : html`<i>${x.slice(1, -1)}</i>`); last = re.lastIndex; }
   if (last < s.length) out.push(s.slice(last)); return out;
 };
-export function TeksAI({ t }) {
+export function TeksAI({ t, rujuk }) { // rujuk(no) → tombol rujukan [S1] (Tanya Kitab, v8.59)
+  const inl = s => inlineAI(s, rujuk);
   const lines = String(t || "").replace(/\r/g, "").split("\n"), out = []; let i = 0;
   const sel = r => r.trim().replace(/^\||\|$/g, "").split("|").map(c => c.trim());
   while (i < lines.length) {
@@ -52,15 +54,15 @@ export function TeksAI({ t }) {
     if (/^\|.*\|$/.test(l)) {
       const rows = []; while (i < lines.length && /^\|.*\|$/.test(lines[i].trim())) rows.push(lines[i++].trim());
       const body = rows.filter(r => !/^\|[\s:|-]+\|$/.test(r)).map(sel);
-      if (body.length) out.push(html`<div class="ai-tbl"><table><thead><tr>${body[0].map(c => html`<th>${inlineAI(c)}</th>`)}</tr></thead><tbody>${body.slice(1).map(r => html`<tr>${r.map(c => html`<td>${inlineAI(c)}</td>`)}</tr>`)}</tbody></table></div>`);
+      if (body.length) out.push(html`<div class="ai-tbl"><table><thead><tr>${body[0].map(c => html`<th>${inl(c)}</th>`)}</tr></thead><tbody>${body.slice(1).map(r => html`<tr>${r.map(c => html`<td>${inl(c)}</td>`)}</tr>`)}</tbody></table></div>`);
       continue;
     }
     const sub = /^\s{2,}/.test(raw) ? " li2" : "";
-    if (/^#{1,6}\s/.test(l)) out.push(html`<h5>${inlineAI(l.replace(/^#+\s/, "").replace(/^\*\*(.*)\*\*$/, "$1"))}</h5>`);
+    if (/^#{1,6}\s/.test(l)) out.push(html`<h5>${inl(l.replace(/^#+\s/, "").replace(/^\*\*(.*)\*\*$/, "$1"))}</h5>`);
     else if (/^(-{3,}|\*{3,})$/.test(l)) out.push(html`<hr />`);
-    else if (/^[-•*]\s+/.test(l)) out.push(html`<p class=${"li" + sub}>${inlineAI(l.replace(/^[-•*]\s+/, ""))}</p>`);
-    else if (/^\d+[.)]\s+/.test(l)) out.push(html`<p class=${"li num" + sub} data-n=${l.match(/^\d+/)[0] + "."}>${inlineAI(l.replace(/^\d+[.)]\s+/, ""))}</p>`);
-    else out.push(html`<p>${inlineAI(l)}</p>`);
+    else if (/^[-•*]\s+/.test(l)) out.push(html`<p class=${"li" + sub}>${inl(l.replace(/^[-•*]\s+/, ""))}</p>`);
+    else if (/^\d+[.)]\s+/.test(l)) out.push(html`<p class=${"li num" + sub} data-n=${l.match(/^\d+/)[0] + "."}>${inl(l.replace(/^\d+[.)]\s+/, ""))}</p>`);
+    else out.push(html`<p>${inl(l)}</p>`);
     i++;
   }
   return html`<div class="ai-teks">${out}</div>`;

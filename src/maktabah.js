@@ -14,15 +14,14 @@ import { muatKitab, kitabSiap } from "./kitab_baca.js";
 import { bukaKitab } from "./fiqih.js";
 import { FAN, fanById, PENGARANG, KITAB, kitabById, STATUS } from "./maktabah_data.js";
 import { KataAr, LapisPena, BilahAlat, LembarLapor, pecahKata, jumlahKata, sisaKurung, WARNA_STB, TEBAL } from "./maktabah_coret.js"; // v8.50
+import { halamanDari, hapusHarakat, normAr, angkaArab } from "./maktabah_isi.js"; // v8.59
+export { hapusHarakat };
 import { paragraf } from "./paragraf.js"; // v8.51
 import { bolehKelolaBuku } from "./buku_pdf.js";
 import { useTemaKitab, TombolTema, PilihTema, temaKitab, setTemaKitab } from "./tema_kitab.js"; // v8.55
 
 const LS = { baca(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }, tulis(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } } };
 const tamu = () => !nav.user || nav.user.kind === "tamu";
-const angkaArab = n => String(n).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]);
-export const hapusHarakat = t => (t || "").replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]/g, "");
-const normAr = t => hapusHarakat(t).replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/ـ/g, "");
 const bisaDibaca = m => m && (m.src === "paket" || m.src === "arbain");
 
 // ---------- pengaturan baca ----------
@@ -45,53 +44,6 @@ const simpanan = () => LS.baca("mq:mk-simpan", []);
 
 // ---------- isi kitab → halaman ----------
 let _arbain = null;
-function halamanDari(m, d) {
-  if (m.src === "paket" && m.k === "safinah") {
-    return d.bagian.flatMap(b => b.fasal.map(n => d.fasal.find(f => f.n === n)).filter(f => f && f.ar).map(f => ({
-      n: f.n, bab: b.j, babAr: b.ar, judul: f.j, judulAr: f.n === 0 ? "مُقَدِّمَةٌ" : "فَصْلٌ",
-      blok: [{ ar: f.ar, tr: f.tr }], jelas: { k: m.k, n: f.n }, asli: d.kitab ? [d.kitab, f.ks, null, f.j] : null, cari: f.cari })));
-  }
-  if (m.src === "paket" && m.k === "abisyuja") {
-    return d.bagian.flatMap(b => b.fasal.map(n => d.fasal.find(f => f.n === n)).filter(Boolean).map(f => ({
-      n: f.n, bab: b.j, babAr: b.ar, judul: f.j, judulAr: f.n === 0 ? "مُقَدِّمَةٌ" : f.kp ? b.ar : "فَصْلٌ", blok: [{ ar: f.ar, tr: f.tr }] })));
-  }
-  if (m.src === "paket" && m.k === "fathulqarib") { // v8.56: syarah per fasal, matan dalam kurung (tebal)
-    return d.bagian.flatMap(b => b.fasal.map(n => d.fasal.find(f => f.n === n)).filter(Boolean).map(f => ({
-      n: f.n, bab: b.j, babAr: b.ar, judul: f.j, judulAr: f.ar, asli: d.kitab && f.ks ? [d.kitab, f.ks, null, f.j] : null,
-      blok: f.isi.map(x => ({ ar: x.ar, tr: x.tr })) })));
-  }
-  if (m.src === "paket" && m.k === "bulugh") { // v8.57: satu halaman = satu bab, satu blok = satu hadits (nomor tebal)
-    return d.bagian.flatMap(b => b.fasal.map(n => d.fasal.find(f => f.n === n)).filter(Boolean).map(f => ({
-      n: f.n, bab: b.j, babAr: b.ar, judul: f.j, judulAr: f.ar,
-      blok: f.hadits.map(h => ({ ar: `(${angkaArab(h.no)}) ${h.ar}`, tr: `${h.no}. ${h.tr}` })) })));
-  }
-  if (m.src === "paket" && m.k === "riyadh") { // v8.58: satu halaman = satu bab; pengantar bab (ayat) lalu hadits bernomor
-    return d.fasal.map(f => ({ n: f.n, bab: `Bab ${f.n}`, babAr: `بَابٌ ${angkaArab(f.n)}`, judul: f.j, judulAr: f.ar,
-      blok: [...f.intro.map(x => ({ ar: x.ar, tr: x.tr })), ...f.hadits.flatMap(h => h.isi.map((x, i) => i ? { ar: x.ar, tr: x.tr } : { ar: `(${angkaArab(h.no)}) ${x.ar}`, tr: `${h.no}. ${x.tr}` }))] }));
-  }
-  if (m.src === "paket" && m.k === "talim") {
-    return d.bagian.flatMap(b => b.fasal.map(n => d.fasal.find(f => f.n === n)).filter(Boolean).map(f => ({
-      n: f.n, bab: b.j, babAr: b.ar, judul: f.j, judulAr: f.kp ? b.ar : "",
-      blok: f.isi.map(x => x.s ? { bait: x.s, tr: x.tr, syair: 1 } : { ar: x.ar, tr: x.tr }) })));
-  }
-  if (m.src === "paket" && m.k === "jalalain") { // v8.54 per surah, blok per ayat
-    return d.fasal.map(f => ({ n: f.n, bab: "Juz 30", babAr: "الْجُزْءُ الثَّلَاثُوْنَ", judul: f.j, judulAr: f.ar, qs: f.s,
-      blok: f.blok.map(b => ({ ar: b.ar, tr: b.a + ". " + b.tr, a: b.a })) }));
-  }
-  if (m.src === "paket" && m.k === "jazariyah") {
-    return d.bagian.flatMap(b => b.fasal.map(n => d.fasal.find(f => f.n === n)).filter(f => f && f.bait).map(f => ({
-      n: f.n, bab: b.j, babAr: b.ar, judul: f.j, judulAr: f.bab,
-      blok: f.bait.map(x => ({ bait: x.a, no: x.no, tr: x.t, j: x.j })), pengantar: (f.jelas || []).map(x => x.join(": ")),
-      jelas: { k: m.k, n: f.n }, asli: ["jazariyah", f.ks], tj: f.tj })));
-  }
-  if (m.src === "arbain" && d) {
-    const ko = d.koleksi.find(x => x.id === "arbain"); if (!ko) return [];
-    let i = 0;
-    return ko.sub.flatMap(s => s.isi.map((it, j) => ({ n: i++, bab: "Hadits " + s.judul.replace("Hadits ", ""), babAr: "", judul: it.judul, judulAr: "الْحَدِيْثُ " + angkaArab(it.no || i),
-      blok: [{ ar: it.arab, tr: it.arti }], sumber: it.sumber, dz: { k: "arbain", s: s.id, i: j } })));
-  }
-  return [];
-}
 function useIsi(k) {
   const m = kitabById(k), [, segar] = useState(0), [err, setErr] = useState("");
   useEffect(() => {
@@ -168,7 +120,6 @@ export function MaktabahIsi({ tanam }) {
       <section class="mk-hero">
         <p class="mk-hero-ar" dir="rtl">مَكْتَبَةُ الْمَعُوْنَةِ</p>
         <h1>Kitab ulama, siap dibaca dan dipahami</h1>
-        <p>Teks Arab berharakat, terjemah, dan penjelasan, terhubung dengan menu Fiqih, Tajwid, Al-Qur'an, dan Dzikir.</p>
         <div class="mk-mode">${[["kitab", "Kitab"], ["pengarang", "Pengarang"], ["ibarat", "Ibarat"]].map(([v, t]) => html`<button type="button" class=${mode === v ? "on" : ""} onClick=${() => setMode(v)}>${t}</button>`)}</div>
         <label class="mk-cari"><${Icon} n="search" s=${18} /><input type="search" value=${q} onInput=${e => setQ(e.target.value)}
           placeholder=${mode === "kitab" ? "Cari judul kitab atau bidang ilmu" : mode === "pengarang" ? "Cari nama pengarang" : "Cari ibarat: Arab atau Indonesia"} />
@@ -284,7 +235,7 @@ export function MaktabahPengarang({ id }) {
 }
 
 // ========== Pembaca kitab ==========
-export function MaktabahBaca({ k, n, cari }) {
+export function MaktabahBaca({ k, n, cari, b: blok, tr: terj }) { // v8.59: b = indeks paragraf yang dituju (terjemah dibuka & disorot), tr = buka terjemahnya
   useApp();
   const { m, hal, err } = useIsi(k);
   const [atur, setAtur0] = useState(bacaAtur), [terbuka, setTerbuka] = useState({}), [hrk, setHrk] = useState({}), [kini, setKini] = useState(0), [lembar, setLembar] = useState(null), [, segar] = useState(0);
@@ -347,7 +298,10 @@ export function MaktabahBaca({ k, n, cari }) {
   }, [alat, mode, wS, wP, tb, !!hal]);
   // ke halaman awal
   useEffect(() => { if (!hal) return; const i = Math.max(0, hal.findIndex(h => h.n === n)); setKini(i);
-    setTimeout(() => { const el = document.getElementById("mkh-" + i); if (el && i > 0) el.scrollIntoView({ block: "start" }); if (el && cari) { el.classList.add("mk-sorot"); setTimeout(() => el.classList.remove("mk-sorot"), 2200); } }, 80); }, [!!hal, n]);
+    if (terj || blok != null) setTerbuka(o => ({ ...o, [i]: true }));
+    setTimeout(() => { const el = document.getElementById("mkh-" + i), pr = blok != null && akar.current && akar.current.querySelector(`[data-k="${i}-${blok}"]`);
+      if (pr) { pr.scrollIntoView({ block: "start" }); pr.classList.add("mk-sorot"); setTimeout(() => pr.classList.remove("mk-sorot"), 2600); return; }
+      if (el && i > 0) el.scrollIntoView({ block: "start" }); if (el && cari) { el.classList.add("mk-sorot"); setTimeout(() => el.classList.remove("mk-sorot"), 2200); } }, 80); }, [!!hal, n]);
   // halaman yang sedang dibaca
   useEffect(() => {
     if (!hal || typeof IntersectionObserver === "undefined") return;
