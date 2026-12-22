@@ -1,14 +1,12 @@
 // Koreksi data: ubah & hapus data yang sudah diinput, dengan jejak perubahan (log)
-import { useState } from "preact/hooks";
-import { html, nav, useApp, Icon, Card, SubHeader, Row, Pill, Btn, Empty, Sheet, Confirm, Hint, Seg, SearchBox } from "./ui.js";
-import { all, get, put, del, toast, uid } from "./store.js";
+import { useState, useMemo } from "preact/hooks";
+import { html, nav, useApp, Icon, Card, SubHeader, Row, Pill, Btn, Empty, Sheet, Confirm, Hint, Seg, SearchBox, Section } from "./ui.js";
+import { S, all, get, put, del, toast, uid } from "./store.js";
 import * as L from "./logic.js";
 import { me } from "./common.js";
+import { logUbah, BIDANG, bidangCol, bolehLihat, lihatSemua, bacaBeda } from "./jejak.js";
 
-export function logUbah(aksi, col, id, ket, data) {
-  const m = me(), u = nav.user;
-  return put("log", uid("l"), { aksi, col, id, ket, data: data ? JSON.parse(JSON.stringify(data)) : null, oleh: m ? m.id : u && u.kind === "wali" ? "w:" + u.id : "?", ts: Date.now() });
-}
+export { logUbah } from "./jejak.js";
 export async function hapusData(col, ids, ket) {
   let ok = true;
   for (const id of ids) { const d = get(col, id); if (!d) continue; await logUbah("hapus", col, id, ket, d); ok = (await del(col, id)) !== false && ok; }
@@ -76,7 +74,7 @@ export function KoreksiSheet({ item, onClose, onHapus }) {
     const ids = list.map(x => x.id), ikut = col === "bap" ? all("izin").filter(i => ids.includes(i.bap)).map(i => i.id) : [];
     if (await hapusData(col, ids, `${e.jud} · ${e.det}`)) {
       if (ikut.length) await hapusData("izin", ikut, `Status skorsing dari ${e.jud}`);
-      toast("Data dihapus. Tercatat di log perubahan."); onClose(); if (onHapus) onHapus();
+      toast("Data dihapus. Tercatat di riwayat perubahan."); onClose(); if (onHapus) onHapus();
     }
   };
   const efek = col === "setoran" && r.jenis === "ziyadah" ? "Posisi hafalan santri kembali ke sebelum setoran ini." : col === "setoran" && r.jenis === "tasmi" && r.lulus ? "Juz kembali belum lulus tasmi', santri kembali ke juz tersebut." : col === "absenHalaqah" || col === "motd" || col === "absenKelas" ? "Sesi ini kembali tercatat belum diabsen pada rekap." : col === "mutabaah" ? "Hari ini kembali tercatat belum diinput (nilai 0) pada rekap." : col === "bap" ? "Poin pelanggaran dan surat-surat dari BAP ini ikut hilang." : col === "izin" ? "Santri tidak lagi tercatat sedang izin." : "";
@@ -88,7 +86,8 @@ export function KoreksiSheet({ item, onClose, onHapus }) {
     ${!boleh ? html`<div class="note mt8"><${Icon} n="lock" s=${18} />Hanya yang mencatat, Wadir, Admin, atau Mudir yang bisa mengoreksi data ini.</div>`
       : !urut ? html`<div class="note mt8"><${Icon} n="alert" s=${18} />Yang bisa dikoreksi hanya setoran ziyadah/tasmi' terakhir santri ini, supaya urutan hafalan tidak rusak. Koreksi setoran sesudahnya lebih dulu.</div>`
       : html`<div class="btn-row mt12">${ubah ? html`<${Btn} kind="ghost" icon="edit" onClick=${() => { onClose(); ubah(); }}>Ubah</${Btn}>` : null}<${Btn} kind="outline" icon="trash" onClick=${() => setAsk(true)}>Hapus</${Btn}></div>
-        <p class="small mt8">${ubah ? "Ubah membuka data ini untuk diperbaiki lalu disimpan ulang. " : ""}Semua koreksi tercatat di log perubahan.</p>`}
+        <p class="small mt8">${ubah ? "Ubah membuka data ini untuk diperbaiki lalu disimpan ulang. " : ""}Semua koreksi tercatat di riwayat perubahan.</p>`}
+    ${boleh ? html`<${JejakData} col=${col} ids=${list.map(x => x.id)} />` : null}
     <${Confirm} open=${ask} danger title="Hapus data ini?" text=${`${e.jud} (${e.det}) akan dihapus. ${efek}`} yes="Hapus" onYes=${hapus} onNo=${() => setAsk(false)} /></${Sheet}>`;
 }
 
@@ -102,19 +101,53 @@ export function kumpulRiwayat(id, semua, cols, cocok = () => true) {
   return ev.sort((a, b) => b.ts - a.ts);
 }
 
-// Log perubahan di menu Akun: hanya jejak milik akun ini (yang ia ubah/hapus, dan input miliknya yang dikoreksi orang lain)
-const namaPelaku = o => (String(o).startsWith("w:") ? "Wali " + (L.santriById(o.slice(2)) || { nama: "santri" }).nama : (L.staffById(o) || {}).pendek || "akun lain");
-export function LogPerubahan() {
+// ---------- v8.97 Riwayat perubahan data ----------
+// Semua akun: perubahan miliknya + inputnya yang dikoreksi orang lain. Admin, Mudir & Wadir juga "Semua akun" sesuai kewenangannya (bolehLihat).
+export const namaPelaku = o => (String(o).startsWith("w:") ? "Wali " + (L.santriById(o.slice(2)) || { nama: "santri" }).nama : (L.staffById(o) || {}).pendek || "akun lain");
+const AKSI = { hapus: ["Menghapus", "trash", "red"], tambah: ["Menambah", "plus", "green"], ubah: ["Mengubah", "edit", "blue"] };
+const KAPAN = [["7", "7 hari terakhir"], ["1", "Hari ini"], ["30", "30 hari terakhir"], ["", "Semua waktu"]];
+const ringkasBeda = x => { const b = x.beda || []; if (!b.length) return ""; const r = bacaBeda(x, b[0]); return `${r.label}: ${r.dari} menjadi ${r.ke}${(x.nBeda || b.length) > 1 ? `, dan ${(x.nBeda || b.length) - 1} lainnya` : ""}`; };
+export function BarisJejak({ x, onClick }) {
+  const [kt, ic, tn] = AKSI[x.aksi] || AKSI.ubah, r = ringkasBeda(x);
+  return html`<button type="button" class="jj" onClick=${onClick}><span class=${"jj-ic " + tn} aria-hidden="true"><${Icon} n=${ic} s=${16} /></span>
+    <span class="jj-t"><span class="jj-s"><b>${x.oleh === (nav.user.kind === "wali" ? "w:" + nav.user.id : nav.user.id) ? "Anda" : namaPelaku(x.oleh)}</b> ${kt.toLowerCase()} ${x.ket || x.col}</span>${r ? html`<small>${r}</small>` : null}</span><time>${L.fmtJam(x.ts)}</time></button>`;
+}
+export function LembarJejak({ x, onClose }) {
+  const st = L.staffById(x.oleh), kt = (AKSI[x.aksi] || AKSI.ubah)[0], b = x.beda || [], sisa = (x.nBeda || b.length) - b.length;
+  return html`<${Sheet} open=${true} title=${kt + " data"} onClose=${onClose}>
+    <p class="jj-jud">${x.ket || x.col}</p>
+    <div class="kv"><span>Oleh</span><b>${namaPelaku(x.oleh)}${st ? html`<br /><small class="small">${(st.roles || []).map(r => L.ROLE_LABEL[r] || r).join(", ")}</small>` : null}</b></div>
+    <div class="kv"><span>Waktu</span><b>${L.fmtTgl(L.ymd(new Date(x.ts)))}, ${L.fmtJam(x.ts)}</b></div>
+    ${x.pemilik && x.pemilik !== x.oleh && L.staffById(x.pemilik) ? html`<div class="kv"><span>Input awal oleh</span><b>${namaPelaku(x.pemilik)}</b></div>` : null}
+    ${b.length ? html`<table class="jj-tb"><thead><tr><th>Bagian</th><th>Sebelum</th><th>Sesudah</th></tr></thead><tbody>${b.map(y => { const r = bacaBeda(x, y); return html`<tr><td>${r.label}</td><td class=${r.dari === "kosong" ? "mut" : "lama"}>${r.dari}</td><td class=${r.ke === "kosong" ? "mut" : "baru"}>${r.ke}</td></tr>`; })}</tbody></table>${sisa > 0 ? html`<p class="small">Dan ${sisa} bagian lainnya.</p>` : null}`
+      : x.aksi === "hapus" ? html`<p class="small mt8">Data ini dihapus seluruhnya.</p>` : html`<p class="small mt8">Rincian sebelum dan sesudah mulai tercatat sejak versi 8.97.</p>`}</${Sheet}>`;
+}
+export function LogPerubahan({ bidang: b0 }) {
   useApp();
-  const u = nav.user, aku = u.kind === "wali" ? "w:" + u.id : u.id, [f, setF] = useState("saya");
-  const milikku = x => (x.data && (x.data.guru === u.id || x.data.oleh === u.id || x.data.pencatat === u.id)) || (u.kind === "wali" && x.col === "santriEdit" && x.id === u.id);
-  const semua = all("log").filter(x => x.oleh === aku || milikku(x)).sort((a, b) => b.ts - a.ts);
-  const l = (u.kind === "staff" && f === "lain" ? semua.filter(x => x.oleh !== aku) : u.kind === "staff" ? semua.filter(x => x.oleh === aku) : semua).slice(0, 100);
-  const nLain = semua.filter(x => x.oleh !== aku).length;
-  return html`<${SubHeader} title="Log Perubahan" sub="Hanya perubahan yang menyangkut akun ini">${u.kind === "staff" ? html`<${Seg} small items=${[["saya", "Oleh saya"], ["lain", `Input saya dikoreksi${nLain ? " (" + nLain + ")" : ""}`]]} value=${f} onChange=${setF} />` : null}</${SubHeader}><div class="wrap"><${Card}>
-    ${l.length ? html`<div class="list">${l.map(x => html`<${Row} name=${x.ket || x.col} sub=${`${x.aksi === "hapus" ? "Dihapus" : "Diubah"} oleh ${x.oleh === aku ? "Anda" : namaPelaku(x.oleh)} · ${L.fmtDT(new Date(x.ts).toISOString())}`}
-      icon=${html`<${Icon} n=${x.aksi === "hapus" ? "trash" : "edit"} s=${18} />`} right=${html`<${Pill} t=${x.aksi === "hapus" ? "Hapus" : "Ubah"} tone=${x.aksi === "hapus" ? "red" : "blue"} />`} />`)}</div>`
-      : html`<${Empty} t=${f === "lain" ? "Belum ada input Anda yang dikoreksi akun lain." : "Belum ada perubahan data dari akun ini."} icon="clipboard" />`}</${Card}></div>`;
+  const u = nav.user, m = me(), aku = u.kind === "wali" ? "w:" + u.id : u.id, awas = lihatSemua(m);
+  const [f, setF] = useState(awas ? "semua" : "saya"), [q, setQ] = useState(""), [bd, setBd] = useState(b0 || ""), [siapa, setSiapa] = useState(""), [kpn, setKpn] = useState(awas ? "7" : ""), [sel, setSel] = useState(null), [n, setN] = useState(60);
+  const semua = useMemo(() => { const lihat = awas ? bolehLihat(m) : () => false; return all("log").filter(x => x.ts).map(x => ({ ...x, milik: x.oleh !== aku && ((x.pemilik && x.pemilik === u.id) || (x.data && [x.data.guru, x.data.oleh, x.data.pencatat].includes(u.id)) || (u.kind === "wali" && x.col === "santriEdit" && x.id === u.id)), lihat: lihat(x) })).sort((a, b) => b.ts - a.ts); }, [S.data.log, S.data.santriEdit, u.id]);
+  const lain = semua.filter(x => x.milik), dasar = u.kind === "wali" ? semua.filter(x => x.oleh === aku || x.milik) : f === "semua" ? semua.filter(x => x.lihat || x.oleh === aku || x.milik) : f === "lain" ? lain : semua.filter(x => x.oleh === aku);
+  const orang = [...new Set(dasar.map(x => x.oleh))].map(o => [o, namaPelaku(o)]).sort((a, b) => a[1].localeCompare(b[1], "id"));
+  const dari = kpn ? L.addDays(L.today(), 1 - Number(kpn)) : "", kata = q.trim().toLowerCase();
+  const l = dasar.filter(x => (!bd || bidangCol(x.col) === bd) && (!siapa || x.oleh === siapa) && (!dari || L.ymd(new Date(x.ts)) >= dari) && (!kata || `${x.ket} ${namaPelaku(x.oleh)} ${x.santri ? L.santriAman(x.santri).nama : ""} ${(x.beda || []).map(y => { const r = bacaBeda(x, y); return r.label + " " + r.dari + " " + r.ke; }).join(" ")}`.toLowerCase().includes(kata)));
+  const hari = []; l.slice(0, n).forEach(x => { const t = L.ymd(new Date(x.ts)); if (!hari.length || hari[hari.length - 1][0] !== t) hari.push([t, []]); hari[hari.length - 1][1].push(x); });
+  const bidangAda = Object.entries(BIDANG).filter(([k]) => dasar.some(x => bidangCol(x.col) === k));
+  return html`<${SubHeader} title="Riwayat perubahan" sub=${f === "semua" ? "Siapa mengubah data apa dan kapan" : "Yang menyangkut akun ini"}>${u.kind === "staff" ? html`<${Seg} small items=${[...(awas ? [["semua", "Semua akun"]] : []), ["saya", "Oleh saya"], ["lain", `Input saya dikoreksi${lain.length ? " (" + lain.length + ")" : ""}`]]} value=${f} onChange=${v => { setF(v); setSiapa(""); setN(60); }} />` : null}</${SubHeader}>
+    <div class="wrap">${u.kind === "staff" ? html`<${SearchBox} value=${q} onInput=${setQ} ph="Cari nama santri, ustadz, atau isi data" />
+      <div class="jj-sar">${f !== "saya" ? html`<label><span>Siapa</span><select value=${siapa} onChange=${e => setSiapa(e.target.value)}><option value="">Semua orang</option>${orang.map(([o, t]) => html`<option value=${o}>${t}</option>`)}</select></label>` : null}
+        <label><span>Kapan</span><select value=${kpn} onChange=${e => setKpn(e.target.value)}>${KAPAN.map(([k, t]) => html`<option value=${k}>${t}</option>`)}</select></label>
+        ${bidangAda.length > 1 ? html`<label><span>Data</span><select value=${bd} onChange=${e => setBd(e.target.value)}><option value="">Semua data</option>${bidangAda.map(([k, x]) => html`<option value=${k}>${x.n}</option>`)}</select></label>` : null}</div>` : null}
+      ${l.length ? hari.map(([t, xs]) => html`<${Card} key=${t} title=${t === L.today() ? "Hari ini" : L.fmtTgl(t)}><div class="jj-l">${xs.map(x => html`<${BarisJejak} key=${x.id + x.ts} x=${x} onClick=${() => setSel(x)} />`)}</div></${Card}>`)
+        : html`<${Card}><${Empty} t=${q || siapa || bd || (kpn && dasar.length) ? "Tidak ada perubahan yang cocok. Coba longgarkan pilihan waktu atau orangnya." : f === "lain" ? "Belum ada input Anda yang dikoreksi akun lain." : "Belum ada perubahan data yang tercatat."} icon="clipboard" /></${Card}>`}
+      ${l.length > n ? html`<${Btn} kind="ghost" onClick=${() => setN(n + 60)}>Tampilkan lebih banyak</${Btn}>` : null}</div>
+    ${sel ? html`<${LembarJejak} x=${sel} onClose=${() => setSel(null)} />` : null}`;
+}
+// jejak satu data (di lembar koreksi)
+function JejakData({ col, ids }) {
+  const l = all("log").filter(x => x.col === col && ids.includes(x.id)).sort((a, b) => b.ts - a.ts).slice(0, 5); const [sel, setSel] = useState(null);
+  if (!l.length) return null;
+  return html`<div class="mt12"><${Section} t="Riwayat data ini" /><div class="jj-l">${l.map(x => html`<button type="button" class="jj" onClick=${() => setSel(x)}><span class="jj-t"><span class="jj-s"><b>${namaPelaku(x.oleh)}</b> · ${L.fmtDT(new Date(x.ts).toISOString())}</span><small>${ringkasBeda(x) || x.ket}</small></span></button>`)}</div></div>${sel ? html`<${LembarJejak} x=${sel} onClose=${() => setSel(null)} />` : null}`;
 }
 
 // ---------------- koreksi langsung dari tiap menu ----------------
@@ -130,10 +163,10 @@ export function SudahAda({ col, recs, teks, ket }) {
   const [ask, setAsk] = useState(false);
   const l = (recs || []).filter(Boolean); if (!l.length) return null;
   const boleh = nav.user && nav.user.kind === "staff" && l.every(bolehUbah);
-  const hapus = async () => { setAsk(false); if (await hapusData(col, l.map(x => x.id), ket || teks)) { toast("Data dihapus. Tercatat di log perubahan."); nav.back(); } };
+  const hapus = async () => { setAsk(false); if (await hapusData(col, l.map(x => x.id), ket || teks)) { toast("Data dihapus. Tercatat di riwayat perubahan."); nav.back(); } };
   return html`<div class="sudah-ada"><${Icon} n="check" s=${18} /><span>${teks}${boleh ? " Ubah isiannya lalu simpan lagi untuk memperbaiki." : ""}</span>
     ${boleh ? html`<button type="button" class="sa-del" onClick=${() => setAsk(true)}><${Icon} n="trash" s=${16} />Hapus</button>` : null}
-    <${Confirm} open=${ask} danger title="Hapus data ini?" text=${`${ket || teks} akan dihapus dan kembali tercatat belum diisi pada rekap. Tercatat di log perubahan.`} yes="Hapus" onYes=${hapus} onNo=${() => setAsk(false)} /></div>`;
+    <${Confirm} open=${ask} danger title="Hapus data ini?" text=${`${ket || teks} akan dihapus dan kembali tercatat belum diisi pada rekap. Tercatat di riwayat perubahan.`} yes="Hapus" onYes=${hapus} onNo=${() => setAsk(false)} /></div>`;
 }
 // Riwayat & koreksi per modul (Tahfidz, Asrama, Mapel, Kesantrian, Izin guru)
 export const MODUL = {
@@ -160,6 +193,6 @@ export function RiwayatModul({ modul = "tahfidz" }) {
           right=${r.diubah ? html`<${Pill} t="Dikoreksi" tone="blue" />` : null} onClick=${() => setSel(x)} />`; })}</div>
         ${ev.length > n ? html`<${Btn} kind="ghost" onClick=${() => setN(n + 40)}>Tampilkan lebih banyak</${Btn}>` : null}`
         : html`<${Empty} t=${q ? "Tidak ada yang cocok." : "Belum ada data yang diinput."} icon="clock" />`}</${Card}>
-      <p class="small center">Setiap ubah & hapus tercatat di log perubahan.</p></div>
+      <p class="small center">Setiap ubah & hapus tercatat di riwayat perubahan.</p></div>
     ${sel ? html`<${KoreksiSheet} item=${sel} onClose=${() => setSel(null)} />` : null}`;
 }
