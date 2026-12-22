@@ -1,4 +1,4 @@
-// v9.1 Tiga permainan tambahan (dipasang di kuis_game.js):
+// v9.2 Tiga permainan tambahan (dipasang di kuis_game.js):
 //  jejak = Jejak Ayat (tarik jari atau ketuk dari kata ke kata yang bersebelahan sampai menjadi ayat)
 //  panen = Panen Buah (petik semua buah yang sesuai: huruf tajwid, surah, rukun, kata dalam surah)
 //  simak = Simak Qari (dengarkan bacaan qari, lalu pilih ayat, surah, atau lanjutannya)

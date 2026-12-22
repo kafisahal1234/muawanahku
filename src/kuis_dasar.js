@@ -1,4 +1,4 @@
-// v8.99/v9.1 Kuis Islami: simpanan kemajuan (di HP) dan bagian tampilan yang dipakai level kuis (kuis_level.js) dan permainan (kuis_game.js).
+// v8.99/v9.2 Kuis Islami: simpanan kemajuan (di HP) dan bagian tampilan yang dipakai level kuis (kuis_level.js) dan permainan (kuis_game.js).
 // mq:kuis-main[:<akun>] {poin, b: {tema: {level: bintang}}, hari: {t, n}, lihat: {kunci: kali}, akhir: tema, misi: {t, l, g, r, ok}, g: {permainan: {tk, b, n}}}. Tamu memakai kunci tanpa akun.
 import { useState, useEffect } from "preact/hooks";
 import { html, nav, Icon } from "./ui.js";

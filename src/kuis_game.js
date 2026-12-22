@@ -3,7 +3,7 @@
 //  tebak = Tebak Surah (ayat terbuka sedikit demi sedikit; makin sedikit kata yang dibuka makin besar poinnya)
 //  kartu = Kartu Pasangan (balik kartu: nama surah atau Asmaul Husna dengan artinya)
 //  geser = Benar atau Salah (geser kartu pernyataan ke kanan atau kiri)
-//  jejak, panen, simak = kuis_game2.js (v9.1). Satu permainan tiap hari jadi pilihan hari ini: poinnya 2 kali lipat.
+//  jejak, panen, simak = kuis_game2.js (v9.2). Satu permainan tiap hari jadi pilihan hari ini: poinnya 2 kali lipat.
 // Tanpa waktu dan nyawa; bersuara (kuis_suara.js). Isi TIDAK dikarang: teks ayat mushaf Kemenag (paket harian), data surah, Asmaul Husna, dan soal benar/salah kuis yang bersumber kitab.
 // Tingkat 1–5 per permainan naik setelah dapat minimal 2 bintang.
 import { useState, useEffect, useRef } from "preact/hooks";

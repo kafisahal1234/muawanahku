@@ -1,4 +1,4 @@
-// v9.1 Suara Kuis Islami (permintaan pengguna 22 Des 2026: "ada suaranya"). Semua bunyi dibuat langsung oleh HP (Web Audio, tanpa berkas):
+// v9.2 Suara Kuis Islami (permintaan pengguna 22 Des 2026: "ada suaranya"). Semua bunyi dibuat langsung oleh HP (Web Audio, tanpa berkas):
 // bunyi alam dan rebana saja — tetes air, ketukan kayu, desir daun, dengung lebah, rebana, burung pagi, jangkrik malam. Bukan musik.
 // Bacaan ayat = rekaman qari (yang sudah diunduh di HP dulu, lalu everyayah.com). Selama ayat dibacakan, semua bunyi lain diam.
 // Pilihan di HP: mq:kuis-suara {on, efek, alam, ayat}.

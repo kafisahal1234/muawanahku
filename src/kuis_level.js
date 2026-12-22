@@ -1,6 +1,6 @@
 // v8.92 Kuis Islami bertingkat (keputusan pengguna 22 Des 2026: "seru, keren, tapi tidak lebay, ada level, ada Fiqih; supaya betah memainkannya").
 // v8.99: untuk semua akun, tampil sebagai kebun (kebun.js); kuis bersama (kuis.js) dibuka dari layar yang sama. 6 tema × 5 level; lulus (≥4 dari 6 benar) → level berikutnya terbuka, bintang 1–3.
-// Empat macam soal: pilih jawaban (p), benar/salah (b), urutkan (u), pasangkan (m). Tanpa waktu dan nyawa. v9.1: bersuara (kuis_suara.js), lebah pendamping, tugas harian.
+// Empat macam soal: pilih jawaban (p), benar/salah (b), urutkan (u), pasangkan (m). Tanpa waktu dan nyawa. v9.2: bersuara (kuis_suara.js), lebah pendamping, tugas harian.
 // Soal tidak dikarang: Fiqih, Tajwid, Adab = tools/kuis/soal.mjs (terikat bank tanya jawab bersumber kitab); Al-Qur'an, Asmaul Husna, Doa = disusun dari data aplikasi.
 // Kemajuan hanya di HP (kuis_dasar.js).
 import { useState, useEffect } from "preact/hooks";
