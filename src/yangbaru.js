@@ -9,7 +9,7 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
-  { v: "v9.8", tgl: "23 Des 2026", penting: true,
+  { v: "v9.9", tgl: "23 Des 2026", penting: true,
     staf: ["Cari kini satu kotak untuk seluruh aplikasi: santri, ustadz, menu, kabar, kitab, doa, artikel, dan video.",
       "Riwayat Perubahan mencatat siapa mengubah data apa dan kapan, lengkap dengan isi sebelum dan sesudahnya.",
       "Laporan bulanan santri bisa diunduh sebagai satu PDF, per santri atau satu asrama (Asrama Saya, menu Ringkasan ke Wali).",
@@ -18,6 +18,11 @@ export const RIWAYAT = [
       "Akun, Bantuan, Panduan tiap menu: penjelasan singkat semua menu di akun Anda."],
     wali: ["Laporan bulanan ananda bisa diunduh sebagai satu PDF.", "Sampaikan saran kepada pondok lewat Akun, Saran untuk pondok. Tanggapannya muncul di tempat yang sama.",
       "Tombol kaca pembesar di Beranda mencari menu, kabar, doa, kitab, dan video sekaligus.", "Akun, Bantuan, Panduan tiap menu: penjelasan singkat semua menu."] },
+  { v: "v9.8", tgl: "23 Des 2026", penting: true,
+    staf: ["Salah simpan atau salah hapus? Ketuk Urungkan di pemberitahuan yang muncul, isian kembali seperti semula.",
+      "Mudir, Wadir, dan Admin punya halaman Hari Ini: yang perlu ditindak dan keadaan pondok saat ini dalam satu layar.",
+      "HP penuh? Akun, lalu Penyimpanan HP, untuk mengosongkan gambar dan suara yang tersimpan."],
+    wali: ["HP penuh? Buka Akun, lalu Penyimpanan HP, untuk mengosongkan gambar dan suara yang tersimpan."] },
   { v: "v9.7", tgl: "23 Des 2026", penting: true,
     staf: ["Nilai mapel, ujian tahfidz, dan catatan rapor kini dipisah per semester. Mulai 4 Januari isian nilai genap mulai kosong, dan nilai ganjil tetap tersimpan.",
       "Setelah semester genap dimulai, rapor semester ganjil masih bisa dibuka dan dicetak lewat pilihan Genap / Ganjil.",

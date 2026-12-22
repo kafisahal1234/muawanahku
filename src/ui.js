@@ -6,7 +6,7 @@ import * as TR from "./transisi.js";
 import { createPortal } from "preact/compat";
 import { useState, useEffect, useRef } from "preact/hooks";
 import htm from "htm";
-import { S, subscribe, onToast } from "./store.js";
+import { S, subscribe, onToast, ambilUrung, urungkan } from "./store.js";
 import { LOGO } from "./data.js";
 import { APP_LOGO } from "./logo_app.js";
 import { Ikon, adaIkon, WARNA } from "./ikon.js";
@@ -375,9 +375,9 @@ function Dialog({ title, text, yes, onYes, onNo, danger }) {
 }
 export function ToastHost() {
   const [t, setT] = useState(null); const tm = useRef(0);
-  useEffect(() => onToast((msg, kind) => { setT({ msg, kind, id: Date.now() }); clearTimeout(tm.current); tm.current = setTimeout(() => setT(null), 2600); }), []);
+  useEffect(() => onToast((msg, kind) => { const u = kind === "ok" ? ambilUrung() : null; setT({ msg, kind, u, id: Date.now() }); clearTimeout(tm.current); tm.current = setTimeout(() => setT(null), u ? 6500 : 2600); }), []);
   return t ? html`${t.kind === "ok" ? html`<div class="ok-burst" key=${t.id} aria-hidden="true"><span><${Icon} n="check" s=${40} w=${3} c="#fff" /></span></div>` : null}
-    <div class=${"toast " + t.kind} key=${"t" + t.id} role="status"><span class="t-ic"><${Icon} n=${t.kind === "err" ? "alert" : t.kind === "info" ? (/sinyal|internet/i.test(t.msg) ? "wifioff" : "info") : "check"} s=${16} w=${2.6} /></span>${t.msg}</div>` : null;
+    <div class=${"toast " + t.kind} key=${"t" + t.id} role="status"><span class="t-ic"><${Icon} n=${t.kind === "err" ? "alert" : t.kind === "info" ? (/sinyal|internet/i.test(t.msg) ? "wifioff" : "info") : "check"} s=${16} w=${2.6} /></span>${t.u ? html`<span class="t-msg">${t.msg}</span><button type="button" class="t-urung" onClick=${() => { clearTimeout(tm.current); setT(null); urungkan(t.u); }}>Urungkan</button>` : t.msg}</div>` : null;
 }
 export function SearchBox({ value, onInput, ph = "Cari nama santri" }) {
   return html`<div class="search"><${Icon} n="search" s=${18} c="#7A8F85" /><input value=${value} placeholder=${ph} onInput=${e => onInput(e.target.value)} /></div>`;
