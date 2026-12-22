@@ -1,0 +1,225 @@
+@45 Bab keringanan 'araya, serta jual beli pohon dan buah
++ بَابُ الرُّخْصَةِ فِي الْعَرَايَا وَبَيْعِ الْأُصُوْلِ وَالثِّمَارِ
+847.0 %P, bahwa Rasulullah ﷺ memberi keringanan pada 'araya untuk dijual dengan taksirannya secara takaran. %T: "Beliau memberi keringanan pada 'ariyyah yang diambil oleh penghuni rumah dengan taksirannya berupa kurma kering, dan mereka memakannya dalam keadaan basah".
+848.0 %P, bahwa Rasulullah ﷺ memberi keringanan menjual 'araya dengan taksirannya pada jumlah kurang dari lima wasaq, atau pada lima wasaq. %T.
+849.0 %P, ia berkata: Rasulullah ﷺ melarang menjual buah-buahan sampai tampak baik (matang)nya; beliau melarang penjual dan pembeli. %T: Apabila ditanya tentang tanda baiknya, ia menjawab: «sampai hilang penyakitnya».
+850.0 %P, bahwa Nabi ﷺ melarang menjual buah-buahan sampai matang. Ditanyakan: "Apa tanda matangnya?" Beliau menjawab: «Memerah dan menguning.» %T.
+= عَنْ
+851.0 %P, bahwa Nabi ﷺ melarang menjual anggur sampai menghitam, dan menjual biji-bijian sampai mengeras. %T.
+= عَنْ
+852.0 %P%q«Seandainya engkau menjual buah kepada saudaramu lalu buah itu terkena bencana, tidak halal bagimu mengambil sesuatu pun darinya. Dengan alasan apa engkau mengambil harta saudaramu tanpa hak?» %T: bahwa Nabi ﷺ memerintahkan agar (pembayaran) buah yang terkena bencana dihapuskan.
+853.0 %P%d«Siapa yang membeli pohon kurma setelah diserbukkan, buahnya milik penjual yang menjualnya, kecuali bila pembeli mensyaratkannya.» %T.
+@46 Bab salam (pesanan), utang, dan gadai
++ أَبْوَابُ السَّلَمِ وَالْقَرْضِ وَالرَّهْنِ
+854.0 %P, ia berkata: Nabi ﷺ datang ke Madinah sedangkan penduduknya biasa membayar di muka untuk buah-buahan satu atau dua tahun, lalu beliau bersabda: «Siapa yang membayar di muka untuk kurma, hendaklah ia membayar untuk takaran yang jelas dan timbangan yang jelas sampai waktu yang jelas.» %T: «siapa yang membayar di muka untuk sesuatu».
+855.0 %P dan 'Abdullah bin Abi Aufa %m, keduanya berkata: Kami biasa mendapatkan harta rampasan perang bersama Rasulullah ﷺ, dan orang-orang Nabath dari Syam datang kepada kami. Kami membayar di muka kepada mereka untuk gandum, jelai, dan kismis — %T: dan minyak — sampai waktu yang ditentukan. Ditanyakan: "Apakah mereka mempunyai tanaman?" Keduanya menjawab: "Kami tidak menanyakan hal itu kepada mereka." %T.
+= وَعَبْدِ بْنِ الشَّامِ وَالزَّيْتِ قِيْلَ
+856.0 %P%d«Siapa yang mengambil harta orang lain (berutang) dengan niat melunasinya, Allah melunasinya untuknya. Dan siapa yang mengambilnya dengan niat merusaknya, Allah membinasakannya.» %T.
+857.0 %P, ia berkata: Aku berkata: "Wahai Rasulullah, sesungguhnya kain si Fulan telah datang dari Syam. Bagaimana bila engkau mengutus orang kepadanya, lalu engkau mengambil dua helai kain darinya secara utang sampai ada kelapangan?" Beliau pun mengutus orang kepadanya, tetapi ia menolak. %T.
+= الشَّامِ فَلَوْ فَامْتَنَعَ
+858.0 %P%q«Punggung hewan yang digadaikan boleh ditunggangi sebagai imbangan nafkahnya, dan susu hewan perah yang digadaikan boleh diminum sebagai imbangan nafkahnya. Dan atas orang yang menunggangi dan meminum itulah nafkahnya.» %T.
+859.0 %P%q«Barang gadaian tidak terlepas dari pemilik yang menggadaikannya; baginya keuntungannya dan atasnya kerugiannya.» %T, hanya saja yang terjaga pada riwayat Abu Dawud dan lainnya adalah mursal.
+= صَاحِبِهِ رَهَنَهُ لَهُ غُنْمُهُ وَعَلَيْهِ غُرْمُهُ إِلَّا أَنَّ الْمَحْفُوْظَ وَغَيْرِهِ إِرْسَالُهُ
+860.0 %P, bahwa Nabi ﷺ meminjam seekor unta muda dari seorang laki-laki. Lalu datang kepada beliau unta-unta zakat, maka beliau memerintahkan Abu Rafi' membayar unta muda orang itu. Ia berkata: "Aku tidak menemukan kecuali unta yang bagus (lebih tua)." Beliau bersabda: «Berikanlah itu kepadanya, karena sebaik-baik manusia adalah yang paling baik dalam melunasi.» %T.
+861.0 %P%q«Setiap utang yang mendatangkan manfaat (bagi pemberi utang) adalah riba.» Diriwayatkan oleh Al-Harits bin Abi Usamah, dan sanadnya gugur (sangat lemah).
+= قَرْضٍ جَرَّ مَنْفَعَةً رَوَاهُ الْحَارِثُ بْنُ وَإِسْنَادُهُ سَاقِطٌ
+862.0 Hadits ini memiliki syahid (penguat) yang lemah dari Fadhalah bin 'Ubaid pada riwayat Al-Baihaqi,
++ وَلَهُ شَاهِدٌ ضَعِيْفٌ عَنْ فَضَالَةَ بْنِ عُبَيْدٍ عِنْدَ الْبَيْهَقِيِّ.
+863.0 dan syahid lain yang mauquf dari 'Abdullah bin Salam pada riwayat Al-Bukhari.
+= وَآخَرُ بْنِ عِنْدَ الْبُخَارِيِّ
+@47 Bab bangkrut dan pembatasan penggunaan harta
++ بَابُ التَّفْلِيْسِ وَالْحَجْرِ
+864.0 %P, dari Abu Hurairah %h%s«Siapa yang mendapati hartanya masih utuh pada seseorang yang telah bangkrut, maka ia lebih berhak atasnya daripada yang lain.» %T dari riwayat Abu Bakr bin 'Abdirrahman secara mursal, dengan lafaz: «Siapa pun yang menjual barang lalu pembelinya bangkrut, sedangkan penjual belum menerima sedikit pun dari harganya, lalu ia mendapati barangnya masih utuh, maka ia lebih berhak atasnya. Bila pembelinya meninggal, maka pemilik barang sama dengan para pemberi utang yang lain.» Al-Baihaqi menyambungkan sanadnya, dan menilainya lemah mengikuti Abu Dawud. Abu Dawud dan Ibnu Majah meriwayatkan dari riwayat 'Umar bin Khaldah, ia berkata: Kami mendatangi Abu Hurairah tentang teman kami yang bangkrut, lalu ia berkata: "Sungguh aku akan memutuskan perkara kalian dengan keputusan Rasulullah ﷺ: «Siapa yang bangkrut atau meninggal, lalu seseorang mendapati barangnya masih utuh, maka ia lebih berhak atasnya.»" %T, dan Abu Dawud menilai lemah tambahan penyebutan kematian ini.
+= بْنِ مُرْسَلًا بِلَفْظِ وَوَصَلَهُ الْبَيْهَقِيُّ وَضَعَّفَهُ تَبَعًا أَبُوْ رَسُوْلِ مَنْ وَضَعَّفَ
+865.0 %P, dari ayahnya%q«Penundaan oleh orang yang mampu (membayar utang) menghalalkan kehormatannya (untuk diadukan) dan hukumannya.» %T, disebutkan Al-Bukhari secara mu'allaq. %T.
+866.0 %P, ia berkata: Seorang laki-laki pada masa Rasulullah ﷺ mendapat musibah pada buah-buahan yang dibelinya, sehingga utangnya banyak. Rasulullah ﷺ bersabda: «Bersedekahlah kepadanya.» Orang-orang pun bersedekah kepadanya, tetapi belum mencukupi untuk melunasi utangnya. Maka Rasulullah ﷺ bersabda kepada para pemberi utangnya: «Ambillah apa yang kalian dapatkan, dan tidak ada bagi kalian selain itu.» %T.
+= فِيْ
+867.0 %P, dari ayahnya, bahwa Rasulullah ﷺ membatasi Mu'adz dari (menggunakan) hartanya, dan menjualnya untuk membayar utangnya. %T, dan yang dikuatkan (adalah mursalnya).
+= عَلٰى مُعَاذٍ مَالَهُ وَبَاعَهُ وَرُجِّحَ
+868.0 %P, ia berkata: Aku diperlihatkan kepada Nabi ﷺ pada hari Uhud ketika aku berumur empat belas tahun, dan beliau tidak mengizinkanku (ikut perang). Dan aku diperlihatkan kepada beliau pada hari Khandaq ketika aku berumur lima belas tahun, lalu beliau mengizinkanku. %T: "Beliau tidak mengizinkanku dan tidak memandangku telah baligh." Ibnu Khuzaimah menilainya shahih.
+= عُرِضْتُ عَلَى وَلَمْ يَرَنِيْ بَلَغْتُ وَصَحَّحَهَا
+869.0 %P, ia berkata: Kami diperlihatkan kepada Nabi ﷺ pada hari Quraizhah. Siapa yang telah tumbuh rambut (kemaluan)nya dibunuh, dan siapa yang belum tumbuh dibebaskan. Aku termasuk yang belum tumbuh, maka aku dibebaskan. %T.
+= عَلَى
+870.0 %P, dari ayahnya, dari kakeknya%b«Tidak boleh seorang perempuan memberikan (harta) kecuali dengan izin suaminya.» %T: «Tidak boleh bagi perempuan mengurus hartanya sendiri apabila suaminya telah memiliki ikatan dengannya.» %T dan para penyusun kitab Sunan kecuali At-Tirmidzi. %T.
+= وَأَصْحَابُ السُّنَنِ إِلَّا
+871.0 %P%q«Sesungguhnya meminta-minta tidak halal kecuali bagi salah satu dari tiga orang: orang yang menanggung utang (untuk mendamaikan), maka halal baginya meminta sampai ia mendapatkannya, kemudian ia berhenti; orang yang ditimpa bencana yang memusnahkan hartanya, maka halal baginya meminta sampai ia mendapatkan penopang hidup; dan orang yang ditimpa kemiskinan sampai tiga orang berakal dari kaumnya berkata: "Sungguh si Fulan telah ditimpa kemiskinan," maka halal baginya meminta.» %T.
+= إِنَّ
+@48 Bab perdamaian
++ بَابُ الصُّلْحِ
+872.0 %P%b«Perdamaian itu boleh di antara kaum muslimin, kecuali perdamaian yang mengharamkan yang halal atau menghalalkan yang haram. Dan kaum muslimin terikat dengan syarat-syarat mereka, kecuali syarat yang mengharamkan yang halal atau menghalalkan yang haram.» %T. Para ulama mengingkarinya (At-Tirmidzi), karena perawinya, Katsir bin 'Abdillah bin 'Amr bin 'Auf, lemah. Seakan-akan ia memandangnya kuat karena banyak jalurnya.
+= وَأَنْكَرُوْا لِأَنَّ رَاوِيَهُ كَثِيْرَ بْنَ عَبْدِ بْنِ عَمْرِو ضَعِيْفٌ وَكَأَنَّهُ اعْتَبَرَهُ بِكَثْرَةِ طُرُقِهِ
+873.0 Ibnu Hibban telah menilainya shahih dari hadits Abu Hurairah.
+= وَقَدْ حَدِيْثِ
+874.0 %P%n«Janganlah seorang tetangga melarang tetangganya menancapkan kayu pada dindingnya.» Kemudian Abu Hurairah %h berkata: "Mengapa aku melihat kalian berpaling dari sunnah ini? Demi Allah, sungguh aku akan melemparkannya di antara pundak kalian." %T.
+= يَمْنَعْ خَشَبَةً
+875.0 %P%q«Tidak halal bagi seseorang mengambil tongkat saudaranya tanpa kerelaan hatinya.» Diriwayatkan oleh Ibnu Hibban dan Al-Hakim dalam kitab Shahih keduanya.
+= فِيْ صَحِيْحَيْهِمَا
+@49 Bab hawalah (pengalihan utang) dan jaminan
++ بَابُ الْحَوَالَةِ وَالضَّمَانِ
+876.0 %P%q«Penundaan (pembayaran utang) oleh orang kaya adalah kezaliman. Apabila salah seorang dari kalian dialihkan (penagihannya) kepada orang yang mampu, hendaklah ia menerimanya.» %T. Dalam satu riwayat Ahmad: «hendaklah ia menerima pengalihan itu».
+= مَلِيْءٍ أَحْمَدَ فَلْيَحْتَلْ
+877.0 %P, ia berkata: Seorang laki-laki dari kami meninggal. Kami memandikannya, memberinya wewangian, dan mengafaninya, kemudian kami membawanya kepada Rasulullah ﷺ dan berkata: "Apakah engkau akan menshalatkannya?" Beliau melangkah beberapa langkah, kemudian bertanya: «Apakah ia mempunyai utang?» Kami menjawab: "Dua dinar." Maka beliau berpaling. Abu Qatadah menanggung keduanya, lalu kami mendatangi beliau, dan Abu Qatadah berkata: "Dua dinar itu menjadi tanggunganku." Rasulullah ﷺ bersabda: «Hak pemberi utang (engkau tanggung) dan orang yang meninggal itu bebas dari keduanya?» Ia menjawab: "Ya." Maka beliau menshalatkannya. %T.
+= فَغَسَّلْنَاهُ وَحَنَّطْنَاهُ وَكَفَّنَّاهُ أَتَيْنَا رَسُوْلَ تُصَلِّيْ فَخَطَا خُطًى قُلْنَا دِيْنَارَانِ فَانْصَرَفَ فَتَحَمَّلَهُمَا الدِّيْنَارَانِ حَقَّ الْغَرِيْمِ وَبَرِئَ مِنْهُمَا الْمَيِّتُ فَصَلّٰى
+878.0 %P, bahwa apabila didatangkan kepada Rasulullah ﷺ orang yang meninggal dalam keadaan berutang, beliau bertanya: «Apakah ia meninggalkan harta untuk melunasi utangnya?» Bila diberitahukan bahwa ia meninggalkan pelunasannya, beliau menshalatkannya; bila tidak, beliau bersabda: «Shalatkanlah teman kalian.» Ketika Allah memberikan kemenangan-kemenangan kepadanya, beliau bersabda: «Aku lebih berhak atas orang-orang mukmin daripada diri mereka sendiri. Maka siapa yang meninggal dalam keadaan berutang, akulah yang melunasinya.» %T: «Siapa yang meninggal dan tidak meninggalkan pelunasan».
+879.0 %P, dari ayahnya, dari kakeknya%q«Tidak ada jaminan (kafalah) dalam hukuman had.» %T.
+= كَفَالَةَ حَدٍّ
+@50 Bab perserikatan dan perwakilan
++ بَابُ الشَّرِكَةِ وَالْوَكَالَةِ
+880.0 %P%q«Allah berfirman: Aku adalah yang ketiga dari dua orang yang berserikat selama salah satunya tidak mengkhianati temannya. Bila ia berkhianat, Aku keluar dari antara keduanya.» %T.
+= خَانَ
+881.0 %P, bahwa ia adalah mitra dagang Nabi ﷺ sebelum beliau diutus. Ia datang pada hari penaklukan Makkah, lalu beliau bersabda: «Selamat datang saudaraku dan mitraku.» %T.
+= أَنَّهُ شَرِيْكَ النَّبِيِّ قَبْلَ الْبِعْثَةِ بِأَخِيْ وَشَرِيْكِيْ
+882.0 %P, ia berkata: Aku, 'Ammar, dan Sa'd berserikat dalam apa yang kami dapatkan pada hari Badar ... (dan seterusnya). Diriwayatkan oleh An-Nasa'i dan lainnya.
+= وَغَيْرُهُ
+883.0 %P, ia berkata: Aku hendak keluar menuju Khaibar, lalu aku mendatangi Nabi ﷺ, maka beliau bersabda: «Apabila engkau mendatangi wakilku di Khaibar, ambillah darinya lima belas wasaq.» %T.
+= بِخَيْبَرَ
+884.0 %P, bahwa Rasulullah ﷺ mengutusnya dengan satu dinar untuk membelikan hewan kurban bagi beliau ... (dan seterusnya). Diriwayatkan oleh Al-Bukhari di sela-sela satu hadits, dan telah disebutkan terdahulu.
+= وَقَدْ
+885.0 %P, ia berkata: Rasulullah ﷺ mengutus 'Umar untuk mengurus zakat ... (dan seterusnya). %T.
+886.0 %P, bahwa Nabi ﷺ menyembelih enam puluh tiga ekor (unta) dan memerintahkan 'Ali menyembelih sisanya ... (dan seterusnya). %T.
+= نَحَرَ الْبَاقِيَ
+887.0 %P — dalam kisah orang upahan —, Nabi ﷺ bersabda: «Pergilah, wahai Unais, kepada istri orang ini. Bila ia mengaku, rajamlah ia» (dan seterusnya). %T.
+= فِيْ الْعَسِيْفِ
+@51 Bab pengakuan
++ بَابُ الْإِقْرَارِ
+b51.0 Dalam bab ini termasuk hadits yang sebelumnya dan yang serupa dengannya.
+= الَّذِيْ
+888.0 %P, ia berkata: Rasulullah ﷺ bersabda kepadaku: «Katakanlah yang benar walaupun pahit.» Dinilai shahih oleh Ibnu Hibban dalam hadits yang panjang.
+= الْحَقَّ
+@52 Bab 'ariyah (pinjam-meminjam)
++ بَابُ الْعَارِيَةِ
+889.0 %P%q«Tangan bertanggung jawab atas apa yang ia ambil sampai ia mengembalikannya.» %T.
+= عَلَى
+890.0 %P%q«Tunaikanlah amanah kepada orang yang mempercayaimu, dan janganlah engkau mengkhianati orang yang mengkhianatimu.» %T, dan Abu Hatim Ar-Razi menilainya munkar.
+891.0 %P%q«Apabila utusan-utusanku datang kepadamu, berikanlah kepada mereka tiga puluh baju besi.» Aku bertanya: "Wahai Rasulullah, apakah pinjaman yang dijamin (diganti bila rusak) atau pinjaman yang dikembalikan?" Beliau menjawab: «Pinjaman yang dikembalikan.» %T.
+= عَارِيَةٌ
+892.0 %P, bahwa Nabi ﷺ meminjam baju-baju besi darinya pada hari Hunain, lalu ia bertanya: "Apakah ini perampasan, wahai Muhammad?" Beliau menjawab: «Bukan, tetapi pinjaman yang dijamin.» %T.
+= دُرُوْعًا
+893.0 Al-Hakim mengeluarkan syahid (penguat) yang lemah baginya dari Ibnu 'Abbas.
++ وَأَخْرَجَ لَهُ شَاهِدًا ضَعِيْفًا عَنِ ابْنِ عَبَّاسٍ.
+@53 Bab ghashab (merampas hak orang lain)
++ بَابُ الْغَصْبِ
+894.0 %P%b«Siapa yang mengambil sejengkal tanah secara zalim, Allah akan mengalungkannya kepadanya pada hari kiamat dari tujuh lapis bumi.» %T.
+= مَنِ
+895.0 %P, bahwa Nabi ﷺ berada di rumah salah seorang istrinya, lalu salah seorang Ummahatul Mukminin mengirim piring berisi makanan bersama pelayannya. (Istri yang di rumah itu memukulnya) sehingga piring itu pecah. Beliau menggabungkan pecahannya dan mengumpulkan makanan di atasnya, lalu bersabda: «Makanlah.» Beliau menyerahkan piring yang utuh kepada utusan itu dan menahan piring yang pecah. %T dan At-Tirmidzi, dan ia menyebut yang memukul itu 'Aisyah, serta menambahkan: Lalu Nabi ﷺ bersabda: «Makanan diganti makanan dan bejana diganti bejana.» %T.
+= لَهَا وَدَفَعَ لِلرَّسُوْلِ وَالتِّرْمِذِيُّ وَسَمَّى الضَّارِبَةَ عَائِشَةَ طَعَامٌ
+896.0 %P%q«Siapa yang menanam di tanah suatu kaum tanpa izin mereka, maka tidak ada bagian baginya dari tanaman itu, dan baginya (pengganti) biayanya.» %T dan Al-Arba'ah kecuali An-Nasa'i. %T, dan ada yang mengatakan bahwa Al-Bukhari menilainya lemah.
+= وَالْأَرْبَعَةُ الْبُخَارِيَّ ضَعَّفَهُ
+897.0 %P, ia berkata: Seorang laki-laki dari sahabat Rasulullah ﷺ berkata: Sesungguhnya dua orang laki-laki berselisih kepada Rasulullah ﷺ tentang sebidang tanah. Salah satunya menanam pohon kurma di tanah itu, sedangkan tanah itu milik yang lain. Maka Rasulullah ﷺ memutuskan tanah itu milik pemiliknya, dan memerintahkan pemilik pohon kurma mencabut pohonnya. Beliau bersabda: «Tidak ada hak bagi akar (tanaman) orang yang zalim.» %T.
+= رَجُلٌ أَصْحَابِ إِنَّ فِيْ أَرْضٍ فِيْهَا نَخْلًا وَالْأَرْضُ لِلْآخَرِ بِالْأَرْضِ لِصَاحِبِهَا لِعِرْقٍ
+898.0 Bagian akhirnya ada pada para penyusun kitab Sunan dari riwayat 'Urwah, dari Sa'id bin Zaid. Diperselisihkan apakah hadits ini maushul atau mursal, dan siapa nama sahabat yang meriwayatkannya.
++ وَآخِرُهُ عِنْدَ أَصْحَابِ السُّنَنِ مِنْ رِوَايَةِ عُرْوَةَ، عَنْ سَعِيْدِ بْنِ زَيْدٍ، وَاخْتُلِفَ فِيْ وَصْلِهِ وَإِرْسَالِهِ، وَفِيْ تَعْيِيْنِ صَحَابِيِّهِ.
+899.0 %P, bahwa Nabi ﷺ bersabda dalam khutbahnya pada hari Nahr di Mina: «Sesungguhnya darah dan harta kalian haram atas kalian, seperti haramnya hari kalian ini, di negeri kalian ini, pada bulan kalian ini.» %T.
+@54 Bab syuf'ah (hak membeli lebih dahulu bagi mitra)
++ بَابُ الشُّفْعَةِ
+900.0 %P, ia berkata: Rasulullah ﷺ memutuskan adanya syuf'ah pada setiap harta yang belum dibagi. Apabila batas-batas telah ditetapkan dan jalan-jalan telah dibuat, maka tidak ada syuf'ah. %T. Dalam satu riwayat Muslim: Syuf'ah itu pada setiap perserikatan: tanah, rumah, atau kebun; tidak patut ia menjualnya sampai menawarkannya kepada mitranya. Dalam riwayat Ath-Thahawi: Nabi ﷺ memutuskan adanya syuf'ah pada segala sesuatu. %T.
+= الشُّفْعَةُ الطَّحَاوِيِّ
+901.0 %P%q«Tetangga lebih berhak karena kedekatannya.» %T, dan di dalamnya ada kisah.
+= وَفِيْهِ قِصَّةٌ
+902.0 %P%q«Tetangga rumah lebih berhak atas rumah itu.» %T.
+903.0 %P%q«Tetangga lebih berhak atas syuf'ah tetangganya. Ia ditunggu — walaupun sedang tidak ada — apabila jalan keduanya satu.» %T.
+= يُنْتَظَرُ
+904.0 %P%d«Syuf'ah itu seperti melepas ikatan (harus segera).» %T, dan ditambahkan: «dan tidak ada syuf'ah bagi orang yang tidak hadir». %T.
+= لِغَائِبٍ
+@55 Bab qiradh (bagi hasil)
++ بَابُ الْقِرَاضِ
+905.0 %P%n«Tiga perkara yang di dalamnya ada keberkahan: jual beli sampai waktu tertentu, muqaradhah (bagi hasil), dan mencampur gandum dengan jelai untuk (kebutuhan) rumah, bukan untuk dijual.» %T. Dari Hakim bin Hizam %h, bahwa apabila ia memberikan harta kepada seseorang secara muqaradhah, ia mensyaratkan: "Janganlah engkau menggunakan hartaku untuk (membeli) hewan bernyawa, jangan membawanya lewat laut, dan jangan singgah dengannya di dasar lembah aliran air. Bila engkau melakukan salah satu dari itu, engkau menanggung hartaku." %T. Malik berkata dalam Al-Muwaththa', dari Al-'Ala' bin 'Abdirrahman bin Ya'qub, dari ayahnya, dari kakeknya: bahwa ia mengusahakan harta milik 'Utsman dengan ketentuan keuntungan dibagi antara keduanya. Hadits ini mauquf dan shahih.
+= وَخَلْطُ أَنَّهُ يَشْتَرِطُ عَلَى الرَّجُلِ مُقَارَضَةً تَجْعَلَ كَبِدٍ وَلَا تَحْمِلَهُ بَحْرٍ وَلَا تَنْزِلَ فِيْ مَسِيْلٍ فَإِنْ فَقَدْ ضَمِنْتَ مَالِيْ فِي بْنِ بْنِ عَمِلَ فِيْ مَالٍ لِعُثْمَانَ صَحِيْحٌ
+@56 Bab musaqah (bagi hasil perawatan kebun) dan sewa/upah
++ بَابُ الْمُسَاقَاةِ وَالْإِجَارَةِ
+906.0 %P, bahwa Rasulullah ﷺ mempekerjakan penduduk Khaibar dengan (upah) setengah dari buah atau tanaman yang dihasilkannya. %T: Mereka meminta agar beliau membiarkan mereka tinggal di sana dengan ketentuan mereka yang mengerjakannya dan bagi mereka setengah buahnya. Rasulullah ﷺ bersabda kepada mereka: «Kami membiarkan kalian di sana dengan ketentuan itu selama kami menghendaki.» Maka mereka tinggal di sana sampai 'Umar mengeluarkan mereka. %T: bahwa Rasulullah ﷺ menyerahkan pohon kurma dan tanah Khaibar kepada orang Yahudi Khaibar dengan ketentuan mereka mengerjakannya dengan biaya mereka sendiri, dan bagi beliau setengah buahnya.
+= فَسَأَلُوْا رَسُوْلُ وَلَهُ
+907.0 %P, ia berkata: Aku bertanya kepada Rafi' bin Khadij %h tentang menyewakan tanah dengan emas dan perak, lalu ia menjawab: "Tidak mengapa. Sesungguhnya dahulu pada masa Rasulullah ﷺ orang-orang menyewakan tanah dengan (hasil dari) tepi sungai, hulu-hulu parit, dan sebagian tanaman. Kadang yang ini rusak dan yang itu selamat, dan kadang yang ini selamat dan yang itu rusak, sedangkan orang-orang tidak mempunyai cara sewa selain ini. Karena itulah hal itu dilarang. Adapun (sewa) dengan sesuatu yang jelas dan terjamin, tidak mengapa." %T. Hadits ini menjelaskan hal yang masih global dalam hadits muttafaq 'alaih tentang larangan menyewakan tanah secara mutlak.
+= رَافِعَ بْنَ عَنْ عَلَى زُجِرَ لِمَا أُجْمِلَ فِي الْمُتَّفَقِ مِنْ إِطْلَاقِ
+908.0 %P, bahwa Rasulullah ﷺ melarang muzara'ah (bagi hasil tanaman) dan memerintahkan sewa-menyewa. Diriwayatkan pula oleh Muslim.
+= عَنِ
+909.0 %P, bahwa ia berkata: Rasulullah ﷺ berbekam dan memberikan upah kepada orang yang membekamnya; seandainya upah itu haram, niscaya beliau tidak memberikannya. %T.
+= أَنَّهُ
+910.0 %P%q«Penghasilan tukang bekam itu buruk.» %T.
+911.0 %P%q«Allah 'Azza wa Jalla berfirman: Tiga orang yang Aku menjadi lawan mereka pada hari kiamat: orang yang memberi (janji) dengan nama-Ku kemudian berkhianat, orang yang menjual orang merdeka lalu memakan hasil penjualannya, dan orang yang mempekerjakan seorang pekerja lalu mengambil sepenuh hasil kerjanya tetapi tidak memberikan upahnya.» %T.
+912.0 %P%q«Sesungguhnya yang paling berhak kalian ambil upahnya adalah (mengajarkan) Kitab Allah.» %T.
+= إِنَّ
+913.0 %P%q«Berikanlah upah kepada pekerja sebelum kering keringatnya.» %T. Dalam bab ini ada pula hadits dari Abu Hurairah %h pada riwayat Abu Ya'la dan Al-Baihaqi, dan dari Jabir pada riwayat Ath-Thabarani, dan semuanya lemah.
+= أَبِيْ وَالْبَيْهَقِيِّ وَجَابِرٍ عِنْدَ الطَّبَرَانِيِّ وَكُلُّهَا ضِعَافٌ
+914.0 %P%n«Siapa yang mempekerjakan seorang pekerja, hendaklah ia menyebutkan upahnya kepadanya.» Diriwayatkan oleh 'Abdurrazzaq, dan padanya ada keterputusan. Al-Baihaqi menyambungkannya dari jalur Abu Hanifah.
++ وَعَنْ أَبِيْ سَعِيْدٍ الْخُدْرِيِّ رَضِيَ اللهُ عَنْهُ أَنَّ النَّبِيَّ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ قَالَ: «مَنِ اسْتَأْجَرَ أَجِيْرًا، فَلْيُسَلِّمْ لَهُ أُجْرَتَهُ» رَوَاهُ عَبْدُ الرَّزَّاقِ وَفِيْهِ انْقِطَاعٌ، وَوَصَلَهُ الْبَيْهَقِيُّ مِنْ طَرِيْقِ أَبِيْ حَنِيْفَةَ.
+@57 Bab menghidupkan tanah mati
++ بَابُ إِحْيَاءِ الْمَوَاتِ
+915.0 %P, dari 'Aisyah %a%n«Siapa yang memakmurkan tanah yang bukan milik siapa pun, ia lebih berhak atasnya.» 'Urwah berkata: "'Umar memutuskan demikian pada masa kekhalifahannya." %T.
+= أَعْمَرَ
+916.0 %P%d«Siapa yang menghidupkan tanah mati, maka tanah itu miliknya.» %T, dan ia (At-Tirmidzi) berkata: "Diriwayatkan pula secara mursal." Memang seperti yang ia katakan. Diperselisihkan siapa sahabat yang meriwayatkannya: ada yang mengatakan Jabir, ada yang mengatakan 'Aisyah, dan ada yang mengatakan 'Abdullah bin 'Amr. Yang lebih kuat adalah yang pertama.
+= مَيْتَةً وَاخْتُلِفَ فِيْ صَحَابِيِّهِ فَقِيْلَ جَابِرٌ وَقِيْلَ عَائِشَةُ وَقِيْلَ عَبْدُ بْنُ عَمْرٍو وَالرَّاجِحُ الْأَوَّلُ
+917.0 %P, bahwa Ash-Sha'b bin Jatstsamah %h memberitahunya bahwa Nabi ﷺ bersabda: «Tidak ada tanah larangan kecuali milik Allah dan Rasul-Nya.» %T.
+= الصَّعْبَ بْنَ
+918.0 %P%q«Tidak boleh berbuat mudarat dan tidak boleh saling memudaratkan.» %T.
+919.0 Dalam riwayatnya pula dari hadits Abu Sa'id terdapat yang semisalnya, dan dalam Al-Muwaththa' hadits ini mursal.
+= مِثْلُهُ وَهُوَ فِي مُرْسَلٌ
+920.0 %P%q«Siapa yang memagari sebidang tanah (mati) dengan dinding, maka tanah itu miliknya.» %T.
+921.0 %P%n«Siapa yang menggali sumur, baginya empat puluh hasta (di sekitarnya) sebagai tempat menderum ternaknya.» %T.
+922.0 %P, dari ayahnya, bahwa Nabi ﷺ memberinya sebidang tanah di Hadhramaut. %T.
+923.0 %P, bahwa Nabi ﷺ memberi Az-Zubair (tanah) sejauh lari kudanya. Ia melarikan kudanya sampai berhenti, kemudian melemparkan cambuknya. Maka beliau bersabda: «Berikanlah kepadanya sampai tempat cambuk itu jatuh.» %T.
+= الْفَرَسَ
+924.0 %P, ia berkata: Aku berperang bersama Rasulullah ﷺ, lalu aku mendengar beliau bersabda: «Manusia berserikat dalam tiga perkara: rumput, air, dan api.» %T.
+@58 Bab wakaf
++ بَابُ الْوَقْفِ
+925.0 %P%b«Apabila manusia meninggal, terputuslah amalnya kecuali dari tiga perkara: sedekah jariyah, ilmu yang bermanfaat, atau anak saleh yang mendoakannya.» %T.
+926.0 %P, ia berkata: 'Umar mendapat tanah di Khaibar, lalu ia mendatangi Nabi ﷺ untuk meminta pendapatnya tentang tanah itu. Ia berkata: "Wahai Rasulullah, sesungguhnya aku mendapat tanah di Khaibar; aku tidak pernah mendapat harta yang lebih berharga bagiku daripadanya." Beliau bersabda: «Bila engkau mau, engkau tahan pokoknya dan engkau sedekahkan hasilnya.» Maka 'Umar mewakafkannya dengan ketentuan: pokoknya tidak dijual, tidak diwariskan, dan tidak dihibahkan. Ia menyedekahkan hasilnya kepada orang-orang fakir, kerabat, untuk memerdekakan budak, di jalan Allah, ibnu sabil, dan tamu. Tidak ada dosa bagi orang yang mengurusnya untuk memakan sebagian darinya dengan cara yang baik dan memberi makan teman, tanpa menjadikannya harta milik. %T: «Sedekahkanlah pokoknya, tidak dijual dan tidak dihibahkan, tetapi hasilnya diinfakkan.»
+= حَبَسْتَ
+927.0 %P, ia berkata: Rasulullah ﷺ mengutus 'Umar untuk mengurus zakat ... (dan seterusnya), dan di dalamnya disebutkan: «Adapun Khalid, sungguh ia telah mewakafkan baju-baju besi dan perlengkapan perangnya di jalan Allah.» %T.
+= خَالِدٌ
+@59 Bab hibah (pemberian)
++ بَابُ الْهِبَةِ
+928.0 %P, bahwa ayahnya membawanya kepada Rasulullah ﷺ lalu berkata: "Sesungguhnya aku memberi anakku ini seorang budak milikku." Rasulullah ﷺ bertanya: «Apakah semua anakmu engkau beri seperti ini?» Ia menjawab: "Tidak." Rasulullah ﷺ bersabda: «Maka ambillah kembali.» %T: Ayahku pergi kepada Nabi ﷺ untuk menjadikannya saksi atas pemberian kepadaku, lalu beliau bertanya: «Apakah engkau melakukan ini kepada semua anakmu?» Ia menjawab: "Tidak." Beliau bersabda: «Bertakwalah kepada Allah dan berlaku adillah di antara anak-anak kalian.» Maka ayahku pulang dan mengambil kembali pemberian itu. %T. Dalam satu riwayat Muslim beliau bersabda: «Maka carilah saksi selain aku atas hal ini.» Kemudian beliau bertanya: «Apakah engkau senang bila mereka sama-sama berbakti kepadamu?» Ia menjawab: "Tentu." Beliau bersabda: «Kalau begitu, jangan.»
+= رَسُوْلَ اتَّقُوا فِي
+929.0 %P, ia berkata: Nabi ﷺ bersabda: «Orang yang menarik kembali pemberiannya seperti anjing yang muntah, kemudian menelan kembali muntahnya.» %T: «Tidak pantas bagi kita perumpamaan yang buruk: orang yang menarik kembali pemberiannya seperti anjing yang menelan kembali muntahnya.»
+930.0 %P dan Ibnu 'Abbas %k%d«Tidak halal bagi seorang muslim memberikan suatu pemberian kemudian menariknya kembali, kecuali ayah pada apa yang ia berikan kepada anaknya.» %T.
+= وَابْنِ يُعْطِيَ يَرْجِعَ
+931.0 %P, ia berkata: Rasulullah ﷺ menerima hadiah dan membalasnya. %T.
+932.0 %P, ia berkata: Seorang laki-laki menghadiahkan seekor unta kepada Rasulullah ﷺ, lalu beliau membalasnya dan bertanya: «Apakah engkau rela?» Ia menjawab: "Tidak." Beliau menambahnya dan bertanya: «Apakah engkau rela?» Ia menjawab: "Tidak." Beliau menambahnya lagi dan bertanya: «Apakah engkau rela?» Ia menjawab: "Ya." %T.
+= وَهَبَ نَاقَةً فَأَثَابَهُ رَضِيْتَ فَزَادَهُ فَقَالَ رَضِيْتَ
+933.0 %P%q«'Umra (pemberian seumur hidup) itu milik orang yang diberi.» %T: «Tahanlah harta kalian dan janganlah merusaknya. Siapa yang memberikan 'umra, maka itu milik orang yang diberi, hidup dan matinya, dan milik keturunannya.» %T: 'Umra yang dibolehkan Rasulullah ﷺ adalah bila ia mengatakan: "Ini milikmu dan milik keturunanmu." Adapun bila ia mengatakan: "Ini milikmu selama engkau hidup," maka ia kembali kepada pemiliknya. %T: «Janganlah kalian melakukan ruqba dan jangan pula 'umra. Siapa yang diberi sesuatu secara ruqba atau 'umra, maka itu milik ahli warisnya.»
+= رَسُوْلُ أَنْ
+934.0 %P, ia berkata: Aku memberikan seekor kuda (untuk dipakai) di jalan Allah, tetapi pemiliknya menyia-nyiakannya, dan aku mengira ia akan menjualnya dengan murah. Aku bertanya kepada Rasulullah ﷺ tentang hal itu, lalu beliau bersabda: «Janganlah engkau membelinya, walaupun ia memberikannya kepadamu seharga satu dirham» (dan seterusnya). %T.
+= عَنْ
+935.0 %P%d«Hendaklah kalian saling memberi hadiah, niscaya kalian saling mencintai.» Diriwayatkan oleh Al-Bukhari dalam Al-Adabul Mufrad dan Abu Ya'la dengan sanad yang hasan.
+= تَحَابُّوْا الْمُفْرَدِ وَأَبُوْ يَعْلٰى
+936.0 %P%q«Hendaklah kalian saling memberi hadiah, karena hadiah itu mencabut kedengkian.» %T.
+= تَسُلُّ السَّخِيْمَةَ
+937.0 %P%q«Wahai perempuan-perempuan muslimah, janganlah seorang tetangga meremehkan pemberian kepada tetangganya walaupun hanya kaki kambing.» %T.
+938.0 %P%d«Siapa yang memberikan suatu pemberian, ia lebih berhak atasnya selama belum dibalas.» %T, dan yang terjaga adalah dari riwayat Ibnu 'Umar, dari 'Umar, sebagai ucapannya.
+= مَالَمْ وَالْمَحْفُوْظُ عَنْ
+@60 Bab luqathah (barang temuan)
++ بَابُ اللُّقَطَةِ
+939.0 %P, ia berkata: Nabi ﷺ melewati sebutir kurma di jalan, lalu beliau bersabda: «Seandainya aku tidak khawatir kurma itu dari zakat, niscaya aku memakannya.» %T.
+= مَرَّ النَّبِيُّ فِي
+940.0 %P, ia berkata: Seorang laki-laki datang kepada Nabi ﷺ dan bertanya tentang barang temuan, lalu beliau bersabda: «Kenalilah wadah dan talinya, kemudian umumkanlah selama setahun. Bila pemiliknya datang (berikanlah), dan bila tidak, terserah engkau.» Ia bertanya: "Bagaimana dengan kambing yang tersesat?" Beliau menjawab: «Ia untukmu, atau untuk saudaramu, atau untuk serigala.» Ia bertanya: "Bagaimana dengan unta yang tersesat?" Beliau menjawab: «Apa urusanmu dengannya? Bersamanya ada kantong air dan sepatunya. Ia dapat mendatangi air dan memakan daun pohon, sampai pemiliknya menemukannya.» %T.
+941.0 %P%q«Siapa yang menampung hewan tersesat, maka ia sesat selama tidak mengumumkannya.» %T.
+= آوٰى
+942.0 %P%q«Siapa yang menemukan barang temuan, hendaklah ia mempersaksikannya kepada dua orang yang adil, menjaga wadah dan talinya, kemudian jangan menyembunyikan dan jangan menghilangkannya. Bila pemiliknya datang, ia lebih berhak atasnya; dan bila tidak, itu adalah harta Allah yang diberikan-Nya kepada siapa yang Dia kehendaki.» %T.
+= وَلْيَحْفَظْ
+943.0 %P, bahwa Nabi ﷺ melarang (mengambil) barang temuan milik orang yang berhaji. %T.
+944.0 %P%q«Ketahuilah, tidak halal binatang buas yang bertaring, tidak halal keledai jinak, dan tidak halal barang temuan dari harta orang kafir yang terikat perjanjian, kecuali bila ia tidak membutuhkannya.» %T.
+@61 Bab faraidh (pembagian warisan)
++ بَابُ الْفَرَائِضِ
+945.0 %P%q«Berikanlah bagian-bagian (warisan) kepada yang berhak menerimanya. Dan yang tersisa adalah untuk kerabat laki-laki yang terdekat.» %T.
+= فَهُوَ
+946.0 %P%n«Orang muslim tidak mewarisi orang kafir, dan orang kafir tidak mewarisi orang muslim.» %T.
+947.0 %P — tentang anak perempuan, cucu perempuan dari anak laki-laki, dan saudara perempuan —: Nabi ﷺ memutuskan untuk anak perempuan setengah, untuk cucu perempuan dari anak laki-laki seperenam — sebagai penyempurna dua pertiga —, dan yang tersisa untuk saudara perempuan. %T.
+= فِيْ وَبِنْتِ
+948.0 %P%q«Pemeluk dua agama yang berbeda tidak saling mewarisi.» %T. Al-Hakim mengeluarkannya dengan lafaz Usamah, dan An-Nasa'i meriwayatkan hadits Usamah dengan lafaz ini.
+= وَأَخْرَجَهُ الْحَاكِمُ بِلَفْظِ النَّسَائِيُّ حَدِيْثَ
+949.0 %P, ia berkata: Seorang laki-laki datang kepada Nabi ﷺ lalu berkata: "Sesungguhnya cucu laki-lakiku (dari anak laki-laki) meninggal. Apa bagianku dari warisannya?" Beliau menjawab: «Bagimu seperenam.» Ketika ia berpaling, beliau memanggilnya dan bersabda: «Bagimu seperenam yang lain.» Ketika ia berpaling, beliau memanggilnya dan bersabda: «Sesungguhnya seperenam yang lain itu adalah tambahan.» %T. Hadits ini dari riwayat Al-Hasan Al-Bashri dari 'Imran, dan ada yang mengatakan bahwa ia tidak mendengar darinya.
+= إِنَّ مِنْ إِنَّهُ يَسْمَعْ
+950.0 %P, dari ayahnya, bahwa Nabi ﷺ menetapkan seperenam bagi nenek apabila tidak ada ibu di bawahnya. %T.
+951.0 %P%q«Paman dari pihak ibu adalah ahli waris bagi orang yang tidak mempunyai ahli waris.» %T, dan Abu Zur'ah Ar-Razi menilainya hasan. %T.
+952.0 %P, ia berkata: 'Umar mengirim surat bersamaku kepada Abu 'Ubaidah %k, bahwa Rasulullah ﷺ bersabda: «Allah dan Rasul-Nya adalah pelindung bagi orang yang tidak mempunyai pelindung, dan paman dari pihak ibu adalah ahli waris bagi orang yang tidak mempunyai ahli waris.» %T.
+= كَتَبَ مَعِيْ عُمَرُ
+953.0 %P%d«Apabila bayi yang lahir menangis (menandakan hidup), ia mewarisi.» %T.
+954.0 %P, dari ayahnya, dari kakeknya%q«Tidak ada bagian warisan sedikit pun bagi pembunuh.» %T, dan yang benar hadits ini mauquf pada 'Umar.
+= وَالصَّوَابُ وَقْفُهُ عَلٰى عُمَرَ
+955.0 %P%s«Harta (wala') yang diperoleh ayah atau anak adalah milik ahli waris 'ashabahnya, siapa pun mereka.» %T.
+= الْوَالِدُ
+956.0 %P, ia berkata: Nabi ﷺ bersabda: «Wala' itu ikatan kekerabatan seperti kekerabatan nasab, tidak boleh dijual dan tidak boleh dihibahkan.» Diriwayatkan oleh Al-Hakim dari jalur Asy-Syafi'i, dari Muhammad bin Al-Hasan, dari Abu Yusuf. %T.
+= الْوَلَاءُ لُحْمَةٌ كَلُحْمَةِ النَّسَبِ يُبَاعُ طَرِيْقِ الشَّافِعِيِّ
+957.0 %P, dari Anas %h%q«Orang yang paling mengetahui ilmu faraidh di antara kalian adalah Zaid bin Tsabit.» %T.
+= أَفْرَضُكُمْ زَيْدُ بْنُ

@@ -1,0 +1,16 @@
+@0 Muqaddimah Ibnu Hajar
++ مُقَدِّمَةُ الْمُؤَلِّفِ
+b0.0 Dengan nama Allah Yang Maha Pengasih lagi Maha Penyayang.
++ بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيْمِ
+b0.1 Segala puji bagi Allah atas nikmat-nikmat-Nya yang lahir dan batin, dahulu dan sekarang. Shalawat dan salam semoga tercurah kepada Nabi dan Rasul-Nya, Muhammad, beserta keluarga dan para sahabatnya yang telah berjalan dengan sungguh-sungguh dalam menolong agama-Nya, dan kepada para pengikut mereka yang mewarisi ilmu mereka. Ulama adalah pewaris para nabi; alangkah mulianya mereka sebagai pewaris dan sebagai yang diwarisi.
++ اَلْحَمْدُ لِلّٰهِ عَلٰى نِعَمِهِ الظَّاهِرَةِ وَالْبَاطِنَةِ، قَدِيْمًا وَحَدِيْثًا، وَالصَّلَاةُ وَالسَّلَامُ عَلٰى نَبِيِّهِ وَرَسُوْلِهِ مُحَمَّدٍ وَآلِهِ وَصَحْبِهِ الَّذِيْنَ سَارُوْا فِيْ نُصْرَةِ دِيْنِهِ سَيْرًا حَثِيْثًا، وَعَلٰى أَتْبَاعِهِمُ الَّذِيْنَ وَرِثُوْا عِلْمَهُمْ، وَالْعُلَمَاءُ وَرَثَةُ الْأَنْبِيَاءِ أَكْرِمْ بِهِمْ وَارِثًا وَمَوْرُوْثًا.
+b0.2 Amma ba'du:
++ أَمَّا بَعْدُ:
+b0.3 Ini adalah ringkasan yang memuat pokok-pokok dalil hadits bagi hukum-hukum syariat. Aku menyusunnya dengan sangat teliti agar orang yang menghafalnya menjadi unggul di antara teman-teman sebayanya, agar penuntut ilmu yang masih pemula terbantu olehnya, dan agar orang yang sudah mahir pun tetap membutuhkannya.
++ فَهٰذَا مُخْتَصَرٌ يَشْتَمِلُ عَلٰى أُصُوْلِ الْأَدِلَّةِ الْحَدِيْثِيَّةِ لِلْأَحْكَامِ الشَّرْعِيَّةِ، حَرَّرْتُهُ تَحْرِيْرًا بَالِغًا لِيَصِيْرَ مَنْ يَحْفَظُهُ بَيْنَ أَقْرَانِهِ نَابِغًا، وَيَسْتَعِيْنَ بِهِ الطَّالِبُ الْمُبْتَدِيْ، وَلَا يَسْتَغْنِيَ عَنْهُ الرَّاغِبُ الْمُنْتَهِيْ.
+b0.4 Di belakang setiap hadits aku sebutkan imam-imam yang meriwayatkannya, dengan maksud memberi nasihat kepada umat.
++ وَقَدْ بَيَّنْتُ عَقِبَ كُلِّ حَدِيْثٍ مَنْ أَخْرَجَهُ مِنَ الْأَئِمَّةِ لِإِرَادَةِ نُصْحِ الْأُمَّةِ.
+b0.5 Yang dimaksud As-Sab'ah (tujuh imam) adalah Ahmad, Al-Bukhari, Muslim, Abu Dawud, An-Nasa'i, At-Tirmidzi, dan Ibnu Majah. As-Sittah (enam) adalah mereka selain Ahmad. Al-Khamsah (lima) adalah mereka selain Al-Bukhari dan Muslim. Al-Arba'ah (empat) adalah mereka selain tiga yang pertama. Ats-Tsalatsah (tiga) adalah mereka selain tiga yang pertama dan yang terakhir. Muttafaq 'alaih adalah Al-Bukhari dan Muslim, dan terkadang aku tidak menyebut perawi lain bersama keduanya. Adapun selain itu disebutkan dengan jelas.
++ فَالْمُرَادُ بِالسَّبْعَةِ: أَحْمَدُ وَالْبُخَارِيُّ وَمُسْلِمٌ وَأَبُوْ دَاوُدَ وَالنَّسَائِيُّ وَالتِّرْمِذِيُّ وَابْنُ مَاجَهْ، وَبِالسِّتَّةِ مَنْ عَدَا أَحْمَدَ، وَبِالْخَمْسَةِ مَنْ عَدَا الْبُخَارِيَّ وَمُسْلِمًا، وَبِالْأَرْبَعَةِ مَنْ عَدَا الثَّلَاثَةَ الْأُوَلَ، وَبِالثَّلَاثَةِ مَنْ عَدَاهُمْ وَالْأَخِيْرَ، وَبِالْمُتَّفَقِ: الْبُخَارِيُّ وَمُسْلِمٌ، وَقَدْ لَا أَذْكُرُ مَعَهُمَا غَيْرَهُمَا، وَمَا عَدَا ذٰلِكَ فَهُوَ مُبَيَّنٌ.
+b0.6 Aku menamainya «Bulughul Maram min Adillatil Ahkam» (tercapainya tujuan dari dalil-dalil hukum). Kepada Allah aku memohon agar tidak menjadikan ilmu kami sebagai bencana atas kami, dan agar mengaruniai kami amal yang Dia ridhai, Mahasuci dan Mahatinggi Dia.
++ وَسَمَّيْتُهُ «بُلُوْغَ الْمَرَامِ مِنْ أَدِلَّةِ الْأَحْكَامِ» وَاللهَ أَسْأَلُ أَنْ لَا يَجْعَلَ مَا عَلِمْنَا عَلَيْنَا وَبَالًا، وَأَنْ يَرْزُقَنَا الْعَمَلَ بِمَا يُرْضِيْهِ سُبْحَانَهُ وَتَعَالٰى.

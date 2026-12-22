@@ -3,7 +3,7 @@
 # python3 harakat.py <folder editions hadith-api>  <draf.json>  → {id: [[kata bare, kata berharakat, yakin(panjang deret), sepakat], ...]}
 import sys, re, json, os, glob, pickle
 from collections import Counter, defaultdict
-D = os.path.dirname(os.path.abspath(__file__)); AKAR = os.path.join(D, "../../..")
+RY = os.path.dirname(os.path.abspath(__file__)); D = os.path.abspath(os.environ.get("KITAB_DIR") or RY); AKAR = os.path.join(RY, "../../..")
 HAR = "\u064B-\u0652\u0670\u0656\u0657\u0653-\u0655"
 LET = "\u0621-\u063A\u0641-\u064A\u0671"
 KATA = re.compile(f"[{LET}{HAR}\u0640]+")
