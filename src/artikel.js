@@ -232,6 +232,7 @@ export function Sampul({ a, bentuk = "lebar", label = true, atas = false }) {
 export const BISA_BINGKAI = new Set(["md", "pwmu", "dmi", "nujateng", "sidogiri", "muijatim"]);
 export const bisaDalam = a => !!a && BISA_BINGKAI.has(a.s) && /^https:\/\//.test(a.u);
 const buka = a => nav.go(bisaDalam(a) ? "artikelWeb" : "artikelBaca", { i: a.i });
+export const bukaArtikel = a => buka(a);
 const IKON_KAT = { tajwid: "quran", pesantren: "book", ibadah: "moon", fiqih: "book", doa: "doa", quran: "quran", muamalah: "briefcase", keluarga: "users", hikmah: "sparkle", sirah: "clock", khutbah: "megaphone" };
 export const warnaKat = k => (PAL[k] || PAL.hikmah)[1];
 const isBaru = a => a.t > Date.now() - 864e5 && !sudahDibaca(a.i);
