@@ -54,24 +54,30 @@ if (MODE !== "artikel") {
 if (MODE !== "video") {
   const UA = { "user-agent": "Mozilla/5.0 (compatible; PembacaJudul/1.0)", accept: "application/json" };
   const SITUS = readFileSync(new URL("./situs.txt", import.meta.url), "utf8").split("\n").map(x => x.trim()).filter(x => x && x[0] !== "#").map(x => x.split("|").map(y => y.trim()));
-  const hasil = [];
+  const hasil = [], semuaJudul = [];
   const ambil = async (u, ms = 25000) => fetch(u, { headers: UA, signal: AbortSignal.timeout(ms), redirect: "follow" });
   await Promise.all(SITUS.map(async ([id, nama, asal, maksHal]) => {
-    let n = 0, total = 0, kena = 0;
+    let n = 0, total = 0; const mentah = [];
+    const coba = async u => { for (let k = 0; ; k++) try { return await ambil(u); } catch (e) { if (k >= 3) throw e; await tidur(2500 * (k + 1)); } };
     try {
       // robots.txt dihormati
-      const rb = await ambil(asal + "/robots.txt").then(r => (r.ok ? r.text() : "")).catch(() => ""), umum = (rb.split(/user-agent:/i).find(x => /^\s*\*/.test(x)) || "").toLowerCase();
+      const rb = await coba(asal + "/robots.txt").then(r => (r.ok ? r.text() : "")).catch(() => ""), umum = (rb.split(/user-agent:/i).find(x => /^\s*\*/.test(x)) || "").toLowerCase();
       if (/disallow:\s*\/\s*(\n|$)/.test(umum) || /disallow:\s*\/wp-json/.test(umum)) { console.log(`${id}: robots.txt tidak mengizinkan`); return; }
       for (let h = 1; h <= (+maksHal || 40); h++) {
-        const r = await ambil(`${asal}/wp-json/wp/v2/posts?per_page=100&page=${h}&_fields=title,link,date&orderby=date`);
+        const r = await coba(`${asal}/wp-json/wp/v2/posts?per_page=100&page=${h}&_fields=title,link,date&orderby=date`);
         if (!r.ok) { if (h === 1) console.log(`${id}: HTTP ${r.status}`); break; }
         const l = await r.json().catch(() => null); if (!Array.isArray(l) || !l.length) break; n++; total += l.length;
-        for (const x of l) { const j = urai(x.title && x.title.rendered); if (!j || BUANG.test(j)) continue; const c = cocokBank(j); if (c && c.c >= 0.5 || kitabJudul(j)) { kena++; hasil.push([id, j, x.link, String(x.date).slice(0, 10)].join("\t")); } }
+        for (const x of l) mentah.push([urai(x.title && x.title.rendered), x.link, String(x.date).slice(0, 10)]);
         if (+(r.headers.get("x-wp-totalpages") || 1e9) <= h) break; await tidur(900);
       }
-      console.log(`${id}: ${total} judul, ${kena} cocok (${n} halaman)`);
+      console.log(`${id}: ${total} judul (${n} halaman)`);
     } catch (e) { console.log(`${id}: ${total} judul, berhenti: ${String(e.message).slice(0, 80)}`); }
+    semuaJudul.push(...mentah.map(x => [id, ...x]));
   }));
+  // dicocokkan setelah semua terkumpul: mencocokkan sambil mengambil membuat sambungan lain habis waktu
+  const per = {};
+  for (const [id, j, link, tgl] of semuaJudul) { if (!j || BUANG.test(j)) continue; const c = cocokBank(j); if (c && c.c >= 0.5 || kitabJudul(j)) { per[id] = (per[id] || 0) + 1; hasil.push([id, j, link, tgl].join("\t")); } }
+  console.log("cocok per situs: " + JSON.stringify(per));
   cetak("ARTIKEL", hasil);
 }
-process.exit(0);
+process.stdout.write("\n", () => process.exit(0)); // tunggu semua hasil tercetak dulu (process.exit langsung memotong hasil)
