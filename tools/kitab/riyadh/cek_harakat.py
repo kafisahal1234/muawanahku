@@ -1,7 +1,7 @@
 # Cari kata yang hurufnya belum berharakat di jadi.json: python3 cek_harakat.py
-import json, re
+import json, re, os
 from collections import Counter
-J = json.load(open("jadi.json"))["jadi"]; c = Counter(); di = {}
+J = json.load(open(os.path.join(os.environ.get("KITAB_DIR") or ".", "jadi.json")))["jadi"]; c = Counter(); di = {}
 M = "\u064B-\u0652\u0670"
 for k, (a, t) in J.items():
     a = re.sub(r"\([^()]*[\u06D6-\u06ED\u0671\u0653\u06E4][^()]*\)", "", a)

@@ -1,6 +1,6 @@
 # Pola harakat yang mencurigakan di jadi.json (setelah susun): python3 cek_pola.py  → harus kosong
 import json, re, os, unicodedata
-b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "jadi.json")))["jadi"]
+b = json.load(open(os.path.join(os.environ.get("KITAB_DIR") or os.path.dirname(os.path.abspath(__file__)), "jadi.json")))["jadi"]
 b = {k: [unicodedata.normalize("NFC", v[0]), v[1]] for k, v in b.items()}   # urutan tanda (harakat lalu tasydid) disamakan dengan pola di bawah
 POLA = [r'(?:^| )[«"]?[وف]?َ?لَأَنَّ', r' مَنْ (?:ال\S*ِ|ذٰلِكَ|بَعْدِ|أَجْلِ|غَيْرِ|قَبْلِ)', r' مِنْ (?:كَانَ|قَالَ|فَعَلَ|لَمْ) ', r' (?:عَنْ|إِلٰى|عَلٰى|مَعَ|عِنْدَ) رَسُوْلُ', r'(?:قَالَ|كَانَ) رَسُوْلَ اللهِ',
   r'(?:سَمِعْتُ|رَأَيْتُ|أَتَيْتُ|سَأَلْتُ) رَسُوْلُ', r'(?:قَالَ|كَانَ) النَّبِيِّ|(?:أَنَّ|أَتَيْتُ) النَّبِيُّ|(?:عَنِ|إِلَى|مَعَ) النَّبِيُّ', r'(?:عَنْ|وَعَنْ) \S+ بْنُ|(?:عَنْ|وَعَنْ) \S+ بْنَ', r'قَالَ: «أَنَّ ', r'(?:عَنْ|أَنَّ) عُمَرُ', r' فِيَّ (?:ال(?!ْ?جَبَّار)|رَسُ)']
