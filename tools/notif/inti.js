@@ -162,6 +162,13 @@ export function acara(now = new Date()) {
     const pen = [...new Set([(L.guruHalaqah(s) || {}).id, (L.asramaAman ? (L.asramaAman(s.asrama) || {}).musyrif : null)].filter(Boolean))].map(uid => ({ jenis: "staff", uid })); if (!pen.length) return;
     const hs = { lancar: "lancar", ragu: "masih ragu", ulang: "perlu diulang" }[x.hasil] || "";
     tambah(`simak:${x.id}`, "harian", pen, `Wali ${s.nama} menyimak hafalan di rumah`, `Juz ${x.juz} hal. ${x.dari}${x.sampai !== x.dari ? "–" + x.sampai : ""} · ${hs}${x.catatan ? " · “" + String(x.catatan).slice(0, 80) + "”" : ""}`, { s: "santri", p: { sid: s.id } }); });
+  // v8.97 kotak saran & survei wali: saran baru → Admin & Mudir pondok santri; tanggapan → wali; survei baru → wali pondok terkait
+  all("saran").forEach(x => { const s = L.santriById(x.santri); if (!s) return;
+    if (baru(x)) { const p = L.pondokOfSantri(s), ke = L.STAFF.filter(g => (g.roles || []).includes("admin") || ((g.roles || []).includes("mudir") && (L.mudirPondok(g) || []).includes(p))).map(g => ({ jenis: "staff", uid: g.id }));
+      tambah(`saran:${x.id}`, "info", ke, "Saran baru dari wali santri", `${x.kat ? x.kat + ": " : ""}${String(x.teks || "").replace(/\s+/g, " ").slice(0, 120)}`, { s: "saranWali" }); }
+    if (x.balas && baru(x.balas)) tambah(`saranb:${x.id}`, "info", [{ jenis: "wali", uid: s.id }], "Pondok menanggapi saran Anda", String(x.balas.teks || "").replace(/\s+/g, " ").slice(0, 140), { s: "saran" }); });
+  all("survei").filter(v => baru(v) && !v.tutup).forEach(v => {
+    tambah(`survei:${v.id}`, "info", v.pondok ? L.santriList().filter(s => L.pondokOfSantri(s) === v.pondok).map(s => ({ jenis: "wali", uid: s.id })) : [{ semua: "wali" }], `Survei singkat: ${v.judul}`, `${(v.soal || []).length} pertanyaan dari pondok. Jawaban Ayah/Bunda membantu kami memperbaiki layanan.`, { s: "surveiIsi", p: { id: v.id } }); });
   // balasan komentar → pemilik komentar yang dibalas
   all("kabarKomen").filter(c => baru(c) && c.balas).forEach(c => { const induk = get("kabarKomen", c.balas); if (!induk || induk.oleh === c.oleh) return; const ke = akunDari(induk.oleh); if (!ke) return;
     tambah(`kabar-balas:${c.id}`, "kabar", [ke], `${namaPelaku(c.oleh)} membalas komentar Anda`, String(c.teks || "").replace(/\s+/g, " ").slice(0, 140), { s: "kabar", p: { id: c.kabar, komen: true } }); });

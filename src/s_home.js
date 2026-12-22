@@ -1,4 +1,5 @@
 import * as RK from "./s_rekap.js";
+import { pimpinanHarian } from "./hari_ini.js";
 import * as RB from "./ringkas_bulan.js";
 import { tugasPengganti, bolehAturPengganti } from "./pengganti.js";
 import { santriAlpa, lingkupAlpa, PrestasiWali, KesehatanWali } from "./catatan_santri.js";
@@ -26,7 +27,7 @@ import { KartuAI, ringkasWali } from "./s_ai.js";
 import { KartuAsisten } from "./s_asisten.js";
 import { Ikon, WARNA, adaIkon } from "./ikon.js";
 import { SURAH } from "./quran_meta.js";
-import { pasangHuruf } from "./quran.js";
+
 import { LOGO } from "./data.js";
 import { APP_LOGO } from "./logo_app.js";
 import { temaSaatIni, setTema, BAHASA, bahasa, setBahasa, UKURAN, ukuranSaatIni, setUkuran } from "./i18n.js";
@@ -46,6 +47,9 @@ import { KartuPasang, perluPasang } from "./pasang.js";
 import { KartuKajian } from "./video.js";
 import { KartuHariIni } from "./hariini.js";
 import { KartuKuis } from "./kuis.js";
+import { CariHasil } from "./cari.js";
+import { KartuSurvei, bolehSaran, jumlahSaranBaru } from "./saran.js";
+import { bolehUnduhData } from "./excel.js";
 import { bolehLaporan, belumDibaca } from "./laporan.js";
 const PrivasiIsi = () => html`<div class="prose" dangerouslySetInnerHTML=${{ __html: PRIVASI_HTML }}></div>`;
 
@@ -173,7 +177,9 @@ export function tilesFor(st) {
   if (r.some(x => ["admin", "yayasan"].includes(x))) add("cal2", "Kalender", "pink", () => nav.go("kalender"));
   if (r.some(x => x !== "admin")) add("grafik", "Laporan", "indigo", () => nav.go("laporan"), belumDibaca().length || null);
   add("target", "Kinerja", "indigo", () => nav.go("kinerja")); // v6.98 Kinerja Ustadz (semua staf termasuk Yayasan)
+  if (pimpinanHarian(st)) add("clipboard", "Hari Ini", "emerald", () => nav.go("hariIni")); // v9.8
   if (aiAda()) add("obrolan", "Asisten AI", "purple", () => nav.go("asisten"));
+  if (bolehSaran()) add("obrolan", "Saran & Survei Wali", "teal", () => nav.go("saranWali"), jumlahSaranBaru() || null); // v8.97
   add("users", "Tim", "teal", () => nav.go("tim"));
   add("award", "Data Alumni", "indigo", () => nav.go("alumni"));
   add("bookopen", "Info Pondok", "slate", () => nav.go("dokumen"));
@@ -282,12 +288,13 @@ function KartuTugas({ st }) {
   const semua = wajib.length && n === wajib.length, w = L.sekarangWib(), kini = w.getHours() * 60 + w.getMinutes();
   return html`<section class=${"tg-kartu" + (semua ? " beres" : "")} aria-label="Tugas hari ini">
     <div class="tg-kepala"><b>${semua ? "Tugas hari ini beres" : "Tugas hari ini"}</b><span>${n} dari ${wajib.length} selesai</span></div>
-    <div class="tg-bilah" aria-hidden="true">${wajib.map(x => html`<i class=${x.ok ? "ok" : ""}></i>`)}</div>
+    <div class="tg-bilah" aria-hidden="true">${wajib.map((_, i) => html`<i class=${i < n ? "ok" : ""}></i>`)}</div>
     <ul class="tg-list">${tampil.map(x => html`<li><button type="button" class=${"tg-row" + (x.ok ? " ok" : "") + (x.info ? " info" : "")} onClick=${x.go}>
       <span class="tg-cek" aria-hidden="true">${x.info ? html`<${Icon} n="star" s=${14} w=${2.4} />` : x.ok ? html`<${Icon} n="check" s=${15} w=${3} />` : null}</span>
       <span class="tg-t"><b>${x.t}</b><small>${x.s}</small></span>
       ${x.jam && keMenit(x.jam) < 1440 ? html`<span class=${"tg-jam" + (!x.ok && !x.info && keMenit(x.jam) <= kini ? " lewat" : "")}>${x.jam}</span>` : null}<span class="sr-only">${x.info ? "" : x.ok ? "Selesai" : "Belum"}</span></button></li>`)}</ul>
-    ${urut.length > 4 ? html`<button type="button" class="tg-lagi" aria-expanded=${buka} onClick=${() => setBuka(!buka)}>${buka ? "Ringkas" : `Lihat semua (${urut.length})`}<${Icon} n=${buka ? "up" : "down"} s=${15} /></button>` : null}</section>`;
+    ${urut.length > 4 ? html`<button type="button" class="tg-lagi" aria-expanded=${buka} onClick=${() => setBuka(!buka)}>${buka ? "Ringkas" : `Lihat semua (${urut.length})`}<${Icon} n=${buka ? "up" : "down"} s=${15} /></button>` : null}
+    ${pimpinanHarian(st) ? html`<button type="button" class="tg-hari" onClick=${() => nav.go("hariIni")}><span>Keadaan pondok hari ini</span><${Icon} n="right" s=${16} /></button>` : null}</section>`;
 }
 
 // Tanggal Masehi + Hijriah hari ini — dihitung aplikasi sendiri (waktu.js) dari jam server WIB,
@@ -299,7 +306,7 @@ function TglHariIni() {
 }
 // ---------- kepala beranda (gaya aplikasi: header solid, kartu ringkasan menimpa header) ----------
 function TglHeader() { const T = L.today(), h = L.fmtHijriah(T); return html`<p class="ht-tgl2">${L.fmtMasehi(T)}${h ? html`<i>•</i><b>${h}</b>` : null}</p>`; }
-export function HomeTop({ nama, sub, bell, foto, children, cls, tglDiKartu, tanpaBell }) {
+export function HomeTop({ nama, sub, bell, foto, children, cls, tglDiKartu, tanpaBell, cari }) {
   // v5.69 (seperti BRImo): baris atas (logo, salam, lonceng, foto) tetap di atas saat digulir; latar hijau muncul begitu isi lewat di bawahnya
   // v5.79: kepala (latar geser + salam + kartu sholat) diam di atas; isi di bawahnya menggulir "tenggelam" di baliknya.
   // Tanpa pendengar gulir (tidak ada render ulang saat menggulir → tidak berkedip).
@@ -312,7 +319,7 @@ export function HomeTop({ nama, sub, bell, foto, children, cls, tglDiKartu, tanp
   // v5.77: latar kepala = geseran foto pondok / poster / hadits (Admin → Tampilan Beranda); foto profil dihapus dari baris atas (ada di tab Akun)
   return html`<div class="ht-pin" ref=${pinRef}><header class=${"ht ht-geser ht-polos" + (tglDiKartu ? " ht-setengah" : "")}><div class="ht-ruang" aria-hidden="true"></div><div class=${"ht-row ht-tetap" + (lekat ? " lekat" : "")}><span class="ht-logo applogo"><img src=${APP_LOGO} alt="Logo MuawanahQu" /></span>
       <div class="ht-hi"><small>Assalamu'alaikum</small><b>${nama}</b></div>
-      ${tanpaBell ? null : html`<button class="ht-btn ab-btn" aria-label=${bell ? "Notifikasi, " + bell + " baru" : "Notifikasi"} onClick=${() => nav.go("kotakNotif")}><${Icon} n="bell" s=${23} w=${2.2} />${bell ? html`<b>${bell}</b>` : null}</button>`}</div>
+      ${cari ? html`<button class="ht-btn ab-btn ht-cari" aria-label="Cari di aplikasi" onClick=${() => nav.go("cariSemua")}><${Icon} n="search" s=${22} w=${2.2} /></button>` : null}${tanpaBell ? null : html`<button class="ht-btn ab-btn" aria-label=${bell ? "Notifikasi, " + bell + " baru" : "Notifikasi"} onClick=${() => nav.go("kotakNotif")}><${Icon} n="bell" s=${23} w=${2.2} />${bell ? html`<b>${bell}</b>` : null}</button>`}</div>
       ${sub ? html`<div class="ht-sub">${sub}</div>` : null}
       ${tglDiKartu ? null : html`<${TglHeader} />`}
       ${tglDiKartu ? null : html`<section class=${"hc hc-dalam" + (cls ? " " + cls : "")}>${children}</section>`}</header>
@@ -348,9 +355,9 @@ function InfoMilad() {
 const maksMenu = () => 7, // v7.0 (keputusan pengguna): Beranda HP selalu 2 baris = 7 menu + Lainnya
   kunciMenu = () => "mq:menu-utama:" + ((nav.user && nav.user.id) || "akun");
 const GANTI_NAMA = { Dzikir: "Dzikir & Doa", "Dokumen Pondok": "Info Pondok", Tajwid: "Tajwid & Iqra", "Buku Iqra": "Tajwid & Iqra", Fiqih: "Fiqih & Kitab" }; // nama menu lama yang sudah tersimpan di HP → nama baru
-const IBADAH = ["Al-Qur'an", "Terjemah & Tafsir", "Dzikir & Doa", "Jadwal Sholat"], PONDOK = ["Tim", "Data Alumni", "Info Pondok"];
+const IBADAH = ["Al-Qur'an", "Terjemah & Tafsir", "Dzikir & Doa", "Jadwal Sholat", "Tajwid & Iqra", "Fiqih & Kitab", "Artikel Islami", "Video Islami", "Kuis Islami"], PONDOK = ["Tim", "Data Alumni", "Info Pondok"];
 // simpanan folder v6.28 (label folder) → isinya
-const ISI_FOLDER_LAMA = { Rekap: ["Tahfidz", "Kurikulum", "Kesantrian", "Ustadz & Guru"], Ibadah: IBADAH, Pondok: PONDOK, "Jadwal & Agenda": ["Kalender"], Pengaturan: [] };
+const ISI_FOLDER_LAMA = { Rekap: ["Tahfidz", "Kurikulum", "Kesantrian", "Ustadz & Guru"], Ibadah: IBADAH.slice(0, 4), Pondok: PONDOK, "Jadwal & Agenda": ["Kalender"], Pengaturan: [] };
 // v3 = pilihan pengguna di versi ini (dihormati apa adanya); simpanan lama dipindah lalu sisa tempat diisi menu bawaan
 const bacaMenuUtama = () => { try { const v = JSON.parse(localStorage.getItem(kunciMenu()) || "null"); if (v && v.v === 3 && Array.isArray(v.l)) return { l: [...new Set(v.l.map(x => GANTI_NAMA[x] || x))], isi: false };
   const l = v && v.v === 2 && Array.isArray(v.l) ? v.l : Array.isArray(v) ? v : null;
@@ -381,11 +388,12 @@ export function Beranda() {
       const semua = [...ts, html`<${TileLainnya} badge=${badgeLain} />`], penuh = Math.floor(semua.length / 4) * 4, sisa = semua.slice(penuh);
       return html`<${Card} title="Menu" cls="home-menu"><div class="tiles">${semua.slice(0, penuh)}</div>
         ${sisa.length ? html`<div class=${"tiles tiles-sisa n" + sisa.length}>${sisa}</div>` : null}</${Card}>`; })()}
+    ${pc ? html`<div class="dua-kol"><div><${KartuTugas} st=${st} /><${KartuLaporan} /><${KartuPasang} /><${AjakNotif} />${daftarTugas(st).length ? null : html`<${KartuKuis} />`}</div><div><${KartuHariIni} />${daftarTugas(st).length ? html`<${KartuKuis} />` : null}</div></div>` : html`
     <${KartuTugas} st=${st} />
     <${Tunda} tinggi=${300}><${KartuHariIni} /></${Tunda}>
     <${KartuKuis} />
     <${KartuLaporan} />
-    <${KartuPasang} /><${AjakNotif} />
+    <${KartuPasang} /><${AjakNotif} />`}
     <${Tunda} tinggi=${420}><${KartuKajian} /></${Tunda}>
     </div>`;
 }
@@ -446,29 +454,23 @@ export function JadwalSaya() {
 }
 
 // v5.48 pencarian satu kotak: santri + menu + surah Al-Qur'an
-const polos = t => String(t || "").toLowerCase().replace(/[^a-z0-9]/g, "");
-function bukaSurah(i) { let m = ""; try { m = (JSON.parse(localStorage.getItem("mq:quran") || "{}") || {}).mode || ""; } catch (e) { } nav.go(m === "halaman" ? "quranHalaman" : "quranAyat", { s: i + 1, a: 1 }); }
+export function bukaSurah(i) { let m = ""; try { m = (JSON.parse(localStorage.getItem("mq:quran") || "{}") || {}).mode || ""; } catch (e) { } nav.go(m === "halaman" ? "quranHalaman" : "quranAyat", { s: i + 1, a: 1 }); }
 export function CariSantri() {
   useApp();
-  const [q, setQ] = useState(""), k = q.trim().toLowerCase(), kp = polos(k), st = me();
+  // v8.97 satu kotak untuk seluruh aplikasi (src/cari.js); kotak masih kosong = daftar semua santri seperti sebelumnya
+  const [q, setQ] = useState(() => (CariSantri.t > Date.now() - 600000 && CariSantri.q) || ""), k = q.trim();
+  useEffect(() => { CariSantri.q = q; CariSantri.t = Date.now(); }, [q]);
   // v5.92 bertahap: 40 baris pertama langsung, sisanya setelah layar tampil → tab Cari terbuka seketika walau santri ratusan
   const [batas, setBatas] = useState(40);
   useEffect(() => { if (batas >= 200) return; const id = requestAnimationFrame(() => setTimeout(() => setBatas(200), 30)); return () => cancelAnimationFrame(id); }, [batas]);
-  const list = L.santriList().filter(s => !k || `${s.nama} ${s.panggilan || ""} ${s.nis || ""}`.toLowerCase().includes(k))
-    .sort((a, b) => String(a.kelas).localeCompare(String(b.kelas)) || a.nama.localeCompare(b.nama)); // urut dulu agar tampilan bertahap tidak melompat
-  const menu = kp.length >= 2 && st ? menuBeranda(st).semua.filter(t => polos(t.label).includes(kp)).slice(0, 8) : [];
-  const surah = kp.length >= 2 ? SURAH.map((x, i) => ({ x, i })).filter(({ x }) => polos(x[0]).includes(kp) || polos(x[2]).includes(kp)).slice(0, 5) : [];
-  if (surah.length) pasangHuruf();
-  return html`<div class="sub-h bigt"><div class="sub-row">${nav.top ? html`<button class="back" aria-label="Kembali" onClick=${() => nav.back()}><${Icon} n="left" s=${24} /></button>` : null}<div class="sub-t"><h1>Cari</h1><p>${k ? `${list.length} santri${menu.length ? ` · ${menu.length} menu` : ""}${surah.length ? ` · ${surah.length} surah` : ""}` : `Santri, menu, atau surah · ${list.length} santri`}</p></div></div></div>
-    <div class="wrap akun-wrap"><${SearchBox} value=${q} onInput=${setQ} ph="Cari santri, menu, atau surah" />
-      ${menu.length ? html`<p class="akun-sec">Menu</p><div class="card cari-menu"><div class="tiles">${menu.map(t => html`<${Tile} icon=${t.icon} label=${t.label} color=${t.color} badge=${t.badge} onClick=${t.go} />`)}</div></div>` : null}
-      ${surah.length ? html`<p class="akun-sec">Surah Al-Qur'an</p><div class="akun-list">${surah.map(({ x, i }) => html`<button type="button" class="cari-s" onClick=${() => bukaSurah(i)}><em>${i + 1}</em><span><b>${x[0]}</b><small>${x[2]} · ${x[3]} ayat</small></span><span class="cari-s-ar" dir="rtl">${x[1]}</span></button>`)}</div>` : null}
-      ${k && (menu.length || surah.length) && list.length ? html`<p class="akun-sec">Santri</p>` : null}
-      ${list.length ? L.kelompokPondok(list.slice(0, k ? 200 : batas), s => L.pondokOfSantri(s)).filter(g => g.isi.length).map(g => html`<p class="akun-sec">${g.nama}${g.ket ? html` <span>· ${g.ket} (${g.isi.length})</span>` : null}</p>
+  const list = k ? [] : L.santriList().sort((a, b) => String(a.kelas).localeCompare(String(b.kelas)) || a.nama.localeCompare(b.nama)); // urut dulu agar tampilan bertahap tidak melompat
+  return html`<div class="sub-h bigt"><div class="sub-row">${nav.top ? html`<button class="back" aria-label="Kembali" onClick=${() => nav.back()}><${Icon} n="left" s=${24} /></button>` : null}<div class="sub-t"><h1>Cari</h1><p>Santri, ustadz, menu, kabar, kitab, dan lainnya</p></div></div></div>
+    <div class="wrap akun-wrap cr"><${SearchBox} value=${q} onInput=${setQ} ph="Cari apa saja di aplikasi" />
+      ${k ? html`<${CariHasil} q=${q} />` : list.length ? L.kelompokPondok(list.slice(0, batas), s => L.pondokOfSantri(s)).filter(g => g.isi.length).map(g => html`<p class="akun-sec">${g.nama}${g.ket ? html` <span>· ${g.ket} (${g.isi.length})</span>` : null}</p>
         <div class="akun-list">${[...g.isi].sort((a, b) => String(a.kelas).localeCompare(String(b.kelas)) || a.nama.localeCompare(b.nama)).map(s => { const h = L.hafalan(s);
           return html`<${Baris} foto=${fotoSantri(s.id)} nama=${s.nama} jabatan=${`Kelas ${s.kelas} · ${L.asramaAman(s.asrama).nama}`}
             kanan=${html`<span class="akun-pct ok rs-juz" title="Total hafalan">${L.fmtJumlah(h).replace(" (khatam)", "")}</span>`} onClick=${() => nav.go("profilAkun", { jenis: "santri", id: s.id })} />`; })}</div>`)
-        : html`<${Card}><${Empty} t="Tidak ada santri yang cocok." icon="users" /></${Card}>`}</div>`;
+        : html`<${Card}><${Empty} t="Belum ada santri." icon="users" /></${Card}>`}</div>`;
 }
 
 export function RiwayatSaya() {
@@ -504,11 +506,11 @@ export function Akun() {
       <div class="acc-head"><${FotoLihat} src=${fotoUser(u)} nama=${st ? st.pendek : sa.nama} size=${58} />
         <span class="acc-t"><b>${st ? st.nama : "Wali " + sa.nama}</b><small>${st ? st.roles.map(r => L.ROLE_LABEL[r]).join(" · ") : `Kelas ${sa.kelas} · ${L.asramaAman(sa.asrama).nama}`}</small></span></div>
       ${st ? html`<${Section} t="Akun saya" /><div class="group">${item("user", "Profil", pr ? "Biodata & foto profil" : "Lengkapi biodata & foto profil", () => nav.go("profil"), "green")}${item("lock", "Keamanan", "Username & kata sandi", () => nav.go("keamanan"), "blue")}${item("bell", "Notifikasi", { aktif: "Aktif di HP ini", diblokir: "Diblokir di pengaturan HP", "ios-pasang": "Pasang aplikasi dulu", "tidak-didukung": "Tidak didukung browser ini", "belum-siap": "Menunggu Admin" }[statusPush()] || "Belum aktif", () => nav.go("notifikasi"), "gold")}${!tabStaf(st).some(x => x[0] === "riwayat") && st.roles.some(r => !["yayasan", "admin"].includes(r)) ? item("clock", "Riwayat input saya", "Absen, setoran & catatan yang Anda input", () => nav.go("riwayatSaya"), "slate") : null}${st.roles.some(r => L.TTD_ROLES.includes(r)) ? item("pen", "Tanda Tangan", get("ttd", st.id) ? "Tersimpan · otomatis di rapor & surat" : "Belum ada · tulis di layar atau foto dari kertas", () => nav.go("tandaTangan"), "purple") : null}</div>`
-        : html`<${Section} t="Akun saya" /><div class="group">${item("user", "Profil Ananda", "Biodata ananda", () => nav.go("waliProfil"), "green")}${item("bell", "Notifikasi", { aktif: "Aktif di HP ini", diblokir: "Diblokir di pengaturan HP", "ios-pasang": "Pasang aplikasi dulu", "tidak-didukung": "Tidak didukung browser ini", "belum-siap": "Menunggu Admin" }[statusPush()] || "Belum aktif", () => nav.go("notifikasi"), "gold")}${item("chat", "Hubungi ustadz", "Wali Asrama, para Wadir, Mudir, Admin", () => nav.go("kontakUstadz"), "teal")}</div>`}
+        : html`<${Section} t="Akun saya" /><div class="group">${item("user", "Profil Ananda", "Biodata ananda", () => nav.go("waliProfil"), "green")}${item("bell", "Notifikasi", { aktif: "Aktif di HP ini", diblokir: "Diblokir di pengaturan HP", "ios-pasang": "Pasang aplikasi dulu", "tidak-didukung": "Tidak didukung browser ini", "belum-siap": "Menunggu Admin" }[statusPush()] || "Belum aktif", () => nav.go("notifikasi"), "gold")}${item("chat", "Hubungi ustadz", "Wali Asrama, para Wadir, Mudir, Admin", () => nav.go("kontakUstadz"), "teal")}${item("edit", "Saran untuk pondok", "Dibaca langsung oleh Mudir dan Admin", () => nav.go("saran"), "indigo")}</div>`}
       ${st ? html`<${PrivatKabar} st=${st} pr=${pr} />` : null}
-      <div class="group mt8">${item("clipboard", "Log perubahan data", st ? "Koreksi & penghapusan oleh akun ini" : "Perubahan biodata ananda", () => nav.go("logUbah"), "gold")}</div>
+      <div class="group mt8">${item("clipboard", "Riwayat perubahan data", st ? "Siapa mengubah data apa dan kapan" : "Perubahan biodata ananda", () => nav.go("logUbah"), "gold")}${st && bolehUnduhData() ? item("download", "Unduh data ke Excel", "Santri, hafalan, nilai, dan lainnya", () => nav.go("unduhData"), "green") : null}</div>
       <${Section} t="Tampilan & bahasa" /><div class="group">${item(tema === "gelap" ? "moon" : "sun", "Tema", { terang: "Mode terang", gelap: "Mode gelap", sistem: "Ikuti pengaturan HP" }[tema], () => setPilih("tema"), "indigo")}${item("eye", "Ukuran huruf", (UKURAN.find(x => x[0] === uk) || UKURAN[0])[1], () => setPilih("ukuran"), "green")}${item("globe", "Bahasa", (BAHASA.find(x => x[0] === bahasa()) || BAHASA[0])[1], () => setPilih("bahasa"), "teal")}</div>
-      <${Section} t="Informasi" /><div class="group">${sa ? item("bookopen", "Info Pondok", "Aturan & informasi untuk santri", () => nav.go("dokumen"), "slate") : null}${item("download", "Pasang aplikasi", perluPasang() ? "Gratis, buka sekali ketuk dari layar HP" : "Sudah terpasang di HP ini", () => nav.go("pasangAplikasi"), "green")}${item("star", "Beri penilaian", "Bintang 1 sampai 5 dan ulasan", () => nav.go("ulasan"), "gold")}${item("sparkle", "Yang baru di aplikasi", "Ringkasan setiap pembaruan", () => nav.go("yangBaru"), "green")}${item("bookopen", "Bantuan", null, () => nav.go("bantuan"), "teal")}${item("shield", "Kebijakan Privasi", null, () => nav.go("privasi"), "purple")}${item("settings", "Tentang aplikasi", VERSI, () => nav.go("tentang"), "slate")}</div>
+      <${Section} t="Informasi" /><div class="group">${sa ? item("bookopen", "Info Pondok", "Aturan & informasi untuk santri", () => nav.go("dokumen"), "slate") : null}${item("download", "Pasang aplikasi", perluPasang() ? "Gratis, buka sekali ketuk dari layar HP" : "Sudah terpasang di HP ini", () => nav.go("pasangAplikasi"), "green")}${item("trash", "Penyimpanan HP", "Kosongkan gambar dan suara yang tersimpan", () => nav.go("penyimpanan"), "blue")}${item("star", "Beri penilaian", "Bintang 1 sampai 5 dan ulasan", () => nav.go("ulasan"), "gold")}${item("sparkle", "Yang baru di aplikasi", "Ringkasan setiap pembaruan", () => nav.go("yangBaru"), "green")}${item("bookopen", "Bantuan", null, () => nav.go("bantuan"), "teal")}${item("shield", "Kebijakan Privasi", null, () => nav.go("privasi"), "purple")}${item("settings", "Tentang aplikasi", VERSI, () => nav.go("tentang"), "slate")}</div>
       <div class="group mt12"><button class="menu-row out" onClick=${() => setAsk(true)}><span class="mr-ic red"><${Icon} n="logout" s=${20} /></span><span class="mr-t">Keluar</span></button></div>
       <p class="fab-note">Muawanah<b style="color:#E2A93B">Qu</b> ${VERSI} · Pondok Tahfidz Modern Kampung Qur'an Al Muawanah</p>
     <${Sheet} open=${!!pilih} title=${pilih === "tema" ? "Tema" : pilih === "ukuran" ? "Ukuran huruf" : "Bahasa"} onClose=${() => setPilih(null)}>
@@ -597,28 +599,32 @@ export function MenuDuaBaris({ items }) {
   const tile = ([ic, lb, w, go]) => html`<${Tile} icon=${ic} label=${lb} color=${w} onClick=${go} />`;
   if (layarLebar() || items.length <= 8) {
     const ts = items.map(tile), penuh = Math.floor(ts.length / 4) * 4, sisa = ts.slice(penuh);
-    return html`<${Card} title="Menu" cls="home-menu"><div class="tiles">${layarLebar() ? ts : ts.slice(0, penuh)}</div>${!layarLebar() && sisa.length ? html`<div class=${"tiles tiles-sisa n" + sisa.length}>${sisa}</div>` : null}</${Card}>`;
+    return html`<${Card} title="Menu" cls="home-menu"><div class="tiles" style=${layarLebar() && ts.length < 11 ? `grid-template-columns:repeat(${ts.length},minmax(0,1fr))!important` : ""}>${layarLebar() ? ts : ts.slice(0, penuh)}</div>${!layarLebar() && sisa.length ? html`<div class=${"tiles tiles-sisa n" + sisa.length}>${sisa}</div>` : null}</${Card}>`;
   }
   const lain = items.slice(7);
   return html`<${Card} title="Menu" cls="home-menu"><div class="tiles">${items.slice(0, 7).map(tile)}<${Tile} icon="lainnya" label="Lainnya" color="emerald" cls="home-menu-more" onClick=${() => setBuka(true)} /></div></${Card}>
     <${Sheet} open=${buka} title="Menu lainnya" onClose=${() => setBuka(false)}><div class="tiles">${lain.map(([ic, lb, w, go]) => html`<${Tile} icon=${ic} label=${lb} color=${w} onClick=${() => { setBuka(false); go(); }} />`)}</div></${Sheet}>`;
 }
-const PINTAS_WALI = () => [["quranI", "Al-Qur'an", "teal", () => nav.go("quran")], ["jamI", "Jadwal Sholat", "teal", () => nav.go("sholat")], ["pintu", "Izin", "orange", () => nav.go("waliIzin")], ["doaI", "Dzikir & Doa", "teal", () => nav.go("dzikir")], ["tafsirI", "Tafsir", "teal", () => nav.go("tafsir")], ["tajwidI", "Tajwid & Iqra", "teal", () => nav.go("tajwid")], ["fiqihI", "Fiqih & Kitab", "teal", () => nav.go("fiqih")], ["artikelI", "Artikel", "teal", () => nav.go("artikel")], ["videoI", "Video", "teal", () => nav.go("video")]];
+export const PINTAS_WALI = () => [["quranI", "Al-Qur'an", "teal", () => nav.go("quran")], ["jamI", "Jadwal Sholat", "teal", () => nav.go("sholat")], ["pintu", "Izin", "orange", () => nav.go("waliIzin")], ["doaI", "Dzikir & Doa", "teal", () => nav.go("dzikir")], ["tafsirI", "Tafsir", "teal", () => nav.go("tafsir")], ["tajwidI", "Tajwid & Iqra", "teal", () => nav.go("tajwid")], ["fiqihI", "Fiqih & Kitab", "teal", () => nav.go("fiqih")], ["artikelI", "Artikel", "teal", () => nav.go("artikel")], ["videoI", "Video", "teal", () => nav.go("video")]];
 export function WaliBeranda() {
   useApp();
-  const s = L.santriById(nav.user.id), a = L.asramaAman(s.asrama), h = L.hafalan(s), c = L.capaianJuz(s);
+  const s = L.santriById(nav.user.id);
+  // v8.99: tepat di bawah Menu = kartu ananda (nama, hafalan, ringkasan bulan ini)
+  const ananda = S.ready ? html`<${WL.KartuAnanda} s=${s} />` : html`<div class="ka"><${Kerangka} n=${2} /></div>`;
   // v5.28: waktu sholat jadi kartu utama (menyatu dengan kepala hijau). v8.16: "Ananda hari ini" dipindah ke tab Ananda (per pekan).
   // Laporan berkala tidak ditampilkan untuk wali (keputusan pengguna); wali melihat rekap di Ananda.
-  return html`<${HomeTop} tglDiKartu=${true} nama=${s.panggilan || s.nama.split(" ")[0]} bell=${(mulaiKotak(), kotakBelum() || newPeng())} foto=${fotoUser(nav.user)}>
+  return html`<${HomeTop} cari tglDiKartu=${true} nama=${s.panggilan || s.nama.split(" ")[0]} bell=${(mulaiKotak(), kotakBelum() || newPeng())} foto=${fotoUser(nav.user)}>
       <${KartuSholat} /></${HomeTop}>
     <div class="wrap wl-wrap">
       <${MenuDuaBaris} items=${PINTAS_WALI()} />
+      <${KartuSurvei} s=${s} />
+      ${layarLebar() ? html`<div class="dua-kol"><div>${ananda}<${RB.KartuRingkasWali} s=${s} /><${TD.MomenAnanda} s=${s} /></div><div><${KartuHariIni} /><${KartuKuis} /><${KartuPasang} /><${AjakNotif} /></div></div>` : html`
+      ${ananda}
       <${RB.KartuRingkasWali} s=${s} />
       <${TD.MomenAnanda} s=${s} />
       <${Tunda} tinggi=${300}><${KartuHariIni} /></${Tunda}>
       <${KartuKuis} />
-      <${KartuPasang} /><${AjakNotif} />
-      <${WL.BulanIni} s=${s} />
+      <${KartuPasang} /><${AjakNotif} />`}
       ${aiAda() ? html`<button type="button" class="wl-peng lap-wl ai-wl" onClick=${() => nav.go("asisten")}><span class="wl-ic"><${Icon} n="sparkle" s=${18} /></span><span class="wl-kt"><small>Tanya perkembangan ananda kapan saja</small><b>Asisten AI</b></span><${Icon} n="right" s=${18} c="#9AB0A5" /></button>` : null}
       <${KartuAI} judul="Ringkasan untuk Ayah/Bunda" tombol="Buat ringkasan perkembangan" ket="AI merangkum perkembangan ananda dari data pondok dalam bahasa yang mudah dipahami." buat=${() => ringkasWali(s)} />
       <${Tunda} tinggi=${420}><${KartuKajian} /></${Tunda}>
@@ -629,13 +635,15 @@ export function WaliHafalan() {
   return html`<div class="sub-h bigt"><div class="sub-row">${nav.top ? html`<button class="back" aria-label="Kembali" onClick=${() => nav.back()}><${Icon} n="left" s=${24} /></button>` : null}<div class="sub-t"><h1>Hafalan Ananda</h1><p>${s.nama}</p></div></div></div>
     <div class="wrap wl-wrap">${(() => { const t = L.tahsinStatus(s), h = L.hafalan(s);
       // v5.86 (keputusan pengguna): kartu hafalan pindah dari Beranda ke sini, menggantikan Peta Hafalan
-      return html`${t && !t.quran && h.jumlah === 0 ? null : html`<div class="khw-luar khw-tab"><${KartuHafalanWali} s=${s} h=${h} c=${L.capaianJuz(s)} t=${null} tanpaTgl=${true} diam=${true} /></div>`}${t ? html`<${TahsinCard} s=${s} />` : null}<${SimakRumah} s=${s} /><${LencanaAnanda} s=${s} />`; })()}<${WL.Istilah} /><${WL.LinimasaSetoran} s=${s} /></div>`;
+      const atas = html`${t && !t.quran && h.jumlah === 0 ? null : html`<div class="khw-luar khw-tab"><${KartuHafalanWali} s=${s} h=${h} c=${L.capaianJuz(s)} t=${null} tanpaTgl=${true} diam=${true} /></div>`}${t ? html`<${TahsinCard} s=${s} />` : null}`;
+      const sisi = html`<${SimakRumah} s=${s} /><${LencanaAnanda} s=${s} /><${WL.Istilah} />`, catat = html`<${WL.LinimasaSetoran} s=${s} />`;
+      return layarLebar() ? html`<div class="dua-kol"><div>${atas}${sisi}</div><div>${catat}</div></div>` : html`${atas}${catat}${sisi}`; })()}</div>`;
 }
 export function WaliAnanda() {
   useApp(); const s = L.santriById(nav.user.id);
   return html`<div class="sub-h bigt"><div class="sub-row">${nav.top ? html`<button class="back" aria-label="Kembali" onClick=${() => nav.back()}><${Icon} n="left" s=${24} /></button>` : null}<div class="sub-t"><h1>Perkembangan Ananda</h1><p>${s.nama} · Kelas ${s.kelas}</p></div></div></div>
-    <div class="wrap wl-wrap wl-pekan">${S.ready ? html`<${WL.AnandaPekanIni} s=${s} /><${PrestasiWali} s=${s} />` : html`<div class="card"><${Kerangka} n=${3} /></div>`}</div>
-    <${RK.RekapWaliIsi} s=${s} />`;
+    <div class=${layarLebar() ? "wrap dua-kol wa-kol" : ""}><div class="wrap wl-wrap wl-pekan">${S.ready ? html`<${WL.AnandaPekanIni} s=${s} /><${PrestasiWali} s=${s} />` : html`<div class="card"><${Kerangka} n=${3} /></div>`}</div>
+    <${RK.RekapWaliIsi} s=${s} /></div>`;
 }
 export function WaliIzin() {
   useApp(); const s = L.santriById(nav.user.id);

@@ -72,7 +72,7 @@ export const KAMUS = {
   "Lengkapi biodata & foto profil": ["Complete your data & profile photo", "أكمل البيانات والصورة الشخصية"],
   "Biodata & foto profil": ["Personal data & profile photo", "البيانات والصورة الشخصية"],
   "Username & kata sandi": ["Username & password", "اسم المستخدم وكلمة المرور"],
-  "Log perubahan data": ["Data change log", "سجل تغييرات البيانات"],
+  "Riwayat perubahan data": ["Data change log", "سجل تغييرات البيانات"],
   "Koreksi & penghapusan oleh akun ini": ["Corrections & deletions by this account", "التصحيحات والحذف من هذا الحساب"],
   "Nilai Mid/Smt": ["Mid/Final Scores", "درجات منتصف/نهاية الفصل"],
   "Nilai Mid/Semester": ["Mid/Final Scores", "درجات منتصف/نهاية الفصل"],

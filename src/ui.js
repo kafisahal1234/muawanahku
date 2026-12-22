@@ -1,11 +1,12 @@
 import { BANTUAN_LAYAR } from "./bantuan_layar.js";
+import { pakaiAkun, baruDisini, simpanPetunjuk } from "./petunjuk_data.js";
 import { h } from "preact";
 import { keAtas, gulirEl } from "./gulir.js";
 import * as TR from "./transisi.js";
 import { createPortal } from "preact/compat";
 import { useState, useEffect, useRef } from "preact/hooks";
 import htm from "htm";
-import { S, subscribe, onToast } from "./store.js";
+import { S, subscribe, onToast, ambilUrung, urungkan } from "./store.js";
 import { LOGO } from "./data.js";
 import { APP_LOGO } from "./logo_app.js";
 import { Ikon, adaIkon, WARNA } from "./ikon.js";
@@ -85,7 +86,7 @@ try {
 } catch (e) { }
 export const nav = {
   get user() { return N.user; }, get tab() { return N.tab; }, get dir() { return N.dir; }, get splash() { return N.splash; }, get kembali() { return N.kembali; }, endSplash() { N.splash = false; nemit(); }, get top() { return N.stack[N.stack.length - 1]; }, get depth() { return N.stack.length; }, get stack() { return N.stack; },
-  setUser(u, opt = {}) { unwind(); TR.lupakanTab(); N.user = u; N.stack = []; N.tab = "home"; N.dir = "tab"; N.splash = !!(u && opt.splash); N.kembali = !!opt.kembali; try { if (u) { localStorage.setItem("mk_user", JSON.stringify(u)); if (u.kind !== "tamu") localStorage.setItem("mq:pernah-akun", "1"); } else { localStorage.removeItem("mk_user"); localStorage.removeItem("mk_kerangka_v1"); sessionStorage.removeItem("mk_user"); } } catch (e) { } nemit(); },
+  setUser(u, opt = {}) { try { pakaiAkun(u, !!opt.kembali || !!(u && localStorage.getItem("mq:panduan:" + (u.kind === "wali" ? "wali" : "staff")))); } catch (e) { } unwind(); TR.lupakanTab(); N.user = u; N.stack = []; N.tab = "home"; N.dir = "tab"; N.splash = !!(u && opt.splash); N.kembali = !!opt.kembali; try { if (u) { localStorage.setItem("mk_user", JSON.stringify(u)); if (u.kind !== "tamu") localStorage.setItem("mq:pernah-akun", "1"); } else { localStorage.removeItem("mk_user"); localStorage.removeItem("mk_kerangka_v1"); sessionStorage.removeItem("mk_user"); } } catch (e) { } nemit(); },
   go(screen, params = {}) { pindah("fwd", () => { N.dir = "fwd"; const p = TR.bolehGerak() ? true : null; simpanTempat(null); /* v6.50: tanpa salinan layar (berat) — geser kembali sudah dihapus */ N.stack.push({ screen, params }); dorong(); nemit(); keAtas(); TR.maju(p); }); },
   replace(screen, params = {}) { pindah("fwd", () => { N.dir = "fwd"; N.stack[N.stack.length - 1] = { screen, params }; nemit(); keAtas(); }); },
   back() { const p = lepasPopup(); if (live > 0) { try { kembaliKode = true; history.go(-(p + 1)); return; } catch (e) { kembaliKode = false; } } else if (p) { try { abaikanSatu(); history.go(-p); } catch (e) { } } if (N.stack.length) popLayar(true); },
@@ -214,8 +215,10 @@ export function Card({ title, right, children, cls = "" }) {
   return html`<section class=${"card " + cls}>${title ? html`<div class="card-h"><h3>${title}</h3>${right || null}</div>` : null}${children}</section>`;
 }
 export function SubHeader({ title, sub, right, children }) {
-  const b = nav.top ? BANTUAN_LAYAR[nav.top.screen] : null, [tanya, setTanya] = useState(false);
+  const b = nav.top ? BANTUAN_LAYAR[nav.top.screen] : null, [tanya, setTanya] = useState(false), [baru, setBaru] = useState(() => !!b && baruDisini(nav.top.screen));
+  useEffect(() => { if (baru && nav.top) simpanPetunjuk(nav.top.screen); }, []); // v8.97 petunjuk pengguna baru: sekali per menu
   return html`<header class=${"sub-h" + (nav.top ? "" : " akar")}><div class="sub-row">${nav.top ? html`<button class="back" aria-label="Kembali" onClick=${() => nav.back()}><${Icon} n="left" s=${24} /></button>` : null}<div class="sub-t"><h1>${title}</h1>${sub ? html`<p>${sub}</p>` : null}</div>${right || null}${b ? html`<button type="button" class="sub-tanya" aria-label="Bantuan layar ini" onClick=${() => setTanya(true)}>?</button>` : null}</div>${children || null}</header>
+    ${baru ? html`<aside class="ptj" aria-label=${"Petunjuk " + b[0]}><p>${b[1][0]}</p><div class="ptj-aksi">${b[1].length > 1 ? html`<button type="button" onClick=${() => setTanya(true)}>Selengkapnya</button>` : null}<button type="button" class="ya" onClick=${() => setBaru(false)}>Mengerti</button></div></aside>` : null}
     ${b ? html`<${Sheet} open=${tanya} title=${b[0]} onClose=${() => setTanya(false)}><ul class="bl-list">${b[1].map(t => html`<li>${t}</li>`)}</ul><p class="small" style="margin:10px 2px 0">Masih bingung? Buka Akun → Bantuan untuk menghubungi Tim IT.</p></${Sheet}>` : null}`;
 }
 // Angka yang "menghitung naik" saat pertama tampil (mengikuti pengaturan kurangi gerakan)
@@ -372,9 +375,9 @@ function Dialog({ title, text, yes, onYes, onNo, danger }) {
 }
 export function ToastHost() {
   const [t, setT] = useState(null); const tm = useRef(0);
-  useEffect(() => onToast((msg, kind) => { setT({ msg, kind, id: Date.now() }); clearTimeout(tm.current); tm.current = setTimeout(() => setT(null), 2600); }), []);
+  useEffect(() => onToast((msg, kind) => { const u = kind === "ok" ? ambilUrung() : null; setT({ msg, kind, u, id: Date.now() }); clearTimeout(tm.current); tm.current = setTimeout(() => setT(null), u ? 6500 : 2600); }), []);
   return t ? html`${t.kind === "ok" ? html`<div class="ok-burst" key=${t.id} aria-hidden="true"><span><${Icon} n="check" s=${40} w=${3} c="#fff" /></span></div>` : null}
-    <div class=${"toast " + t.kind} key=${"t" + t.id} role="status"><span class="t-ic"><${Icon} n=${t.kind === "err" ? "alert" : t.kind === "info" ? (/sinyal|internet/i.test(t.msg) ? "wifioff" : "info") : "check"} s=${16} w=${2.6} /></span>${t.msg}</div>` : null;
+    <div class=${"toast " + t.kind} key=${"t" + t.id} role="status"><span class="t-ic"><${Icon} n=${t.kind === "err" ? "alert" : t.kind === "info" ? (/sinyal|internet/i.test(t.msg) ? "wifioff" : "info") : "check"} s=${16} w=${2.6} /></span>${t.u ? html`<span class="t-msg">${t.msg}</span><button type="button" class="t-urung" onClick=${() => { clearTimeout(tm.current); setT(null); urungkan(t.u); }}>Urungkan</button>` : t.msg}</div>` : null;
 }
 export function SearchBox({ value, onInput, ph = "Cari nama santri" }) {
   return html`<div class="search"><${Icon} n="search" s=${18} c="#7A8F85" /><input value=${value} placeholder=${ph} onInput=${e => onInput(e.target.value)} /></div>`;

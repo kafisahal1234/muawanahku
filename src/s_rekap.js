@@ -1,4 +1,5 @@
 // Rekap berbasis hari aktif (harian, pekanan, bulanan, mid, semester, tahunan) + kalender akademik
+import { unduhExcel } from "./excel.js";
 import { useState } from "preact/hooks";
 import { hijriah, awalBulanHijri, koreksiHijri, BULAN_H } from "./waktu.js";
 import { unduhPdf, tabelKePdf } from "./pdf.js";
@@ -93,10 +94,7 @@ function tabel(tab, lk, rg) {
 
 function unduhRekap(tab, lk, rg, fmt) {
   const t = tabel(tab, lk, rg), nama = `${t.judul} - ${rg.label}`.replace(/[\/:]/g, "-");
-  if (fmt === "csv") {
-    const q = v => `"${String(v ?? "").replace(/"/g, '""')}"`, sec = (j, x) => [q(j), x.kol.map(q).join(";"), ...x.rows.map(r => r.map(q).join(";"))].join("\r\n");
-    return unduh(nama + ".csv", "﻿" + [q(`${t.judul} · ${rg.label}`), "", sec("Ringkasan", t.ringkas), "", sec("Rincian per santri", t.rinci)].join("\r\n"));
-  }
+  if (fmt === "excel") return unduhExcel(nama, [{ nama: "Ringkasan", judul: `${t.judul} · ${rg.label}`, ...t.ringkas }, { nama: "Rincian per santri", judul: `${t.judul} · ${rg.label}`, ...t.rinci }].map(({ nama, judul, kol, rows }) => ({ nama, judul, kol, rows })));
   const rh = L.rentangHitung(rg);
   if (fmt === "pdf") return unduhPdf(nama, () => tabelKePdf({ judul: t.judul, sub: `${rg.label}${rh.kosong ? "" : ` · dihitung ${L.fmtTgl(rh.dari, false)} – ${L.fmtTgl(rh.sampai, false)}`}`,
     catatan: "Persentase = yang tercatat dibagi hari/sesi aktif. Hari tanpa input dihitung 0. Hafalan: 15 baris = 1 halaman, 20 halaman = 1 juz.",
@@ -130,7 +128,7 @@ export function RekapHub({ tab: t0, modul }) {
     <${Sheet} open=${dl} title="Unduh rekap" onClose=${() => setDl(false)}>
       <p class="small" style="margin-top:0">${(lk.tabs.find(x => x[0] === tab) || [])[1]} · ${p.rg.label}. Berisi ringkasan dan rincian per santri.</p>
       <button class="menu-row" onClick=${() => { setDl(false); unduhRekap(tab, lk, p.rg, "pdf"); }}><${Icon} n="file" s=${22} c="#0B6B43" /><span>Dokumen PDF<br /><small class="small">Siap dicetak atau dikirim, dengan kop pondok</small></span><${Icon} n="right" s=${18} /></button>
-      <button class="menu-row" onClick=${() => { setDl(false); unduhRekap(tab, lk, p.rg, "csv"); }}><${Icon} n="grid" s=${22} c="#1F56B5" /><span>Tabel Excel (CSV)<br /><small class="small">Bisa dibuka di Excel / Google Sheets</small></span><${Icon} n="right" s=${18} /></button></${Sheet}>`;
+      <button class="menu-row" onClick=${() => { setDl(false); unduhRekap(tab, lk, p.rg, "excel"); }}><${Icon} n="grid" s=${22} c="#1F56B5" /><span>File Excel<br /><small class="small">Lembar ringkasan dan rincian, bisa diolah lagi</small></span><${Icon} n="right" s=${18} /></button></${Sheet}>`;
 }
 
 function Kartu({ title, sub, onClick, stats, children }) {
