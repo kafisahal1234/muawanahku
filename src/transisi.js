@@ -90,8 +90,18 @@ const tunggu = (anims, dur) => new Promise(res => { let s = false; const ok = ()
 // v6.45 (laporan pengguna: layar bertumpuk, meredup, "jadi 3" di iPhone): perpindahan layar TIDAK lagi memakai salinan
 // layar lama di belakang. Layar baru cukup meluncur pendek dari kanan sambil muncul (hanya transform/opacity layar asli).
 // Potret tetap disimpan hanya untuk geser kembali dari tepi kiri.
+// v8.67 (laporan pengguna: "jangan goyang"): layar yang punya kepala, tab, atau kotak tulis menetap sendiri (Fiqih & Kitab, Tanya,
+// Maktabah, Tajwid) TIDAK digeser. Transform pada .scr membuat elemen position:fixed di dalamnya ikut menempel ke dasar halaman
+// lalu melompat balik. Di sana kepala & tab diam, hanya isinya yang muncul (opacity).
+const DIAM = ":scope > .tja, :scope > .mk", MELAYANG = ".tja-top,.mk-top,.tja-nav,.chat-dock,.mk-fab,.mk-ab,.sheet-bg";
+function munculDiam(akar) {
+  const dur = 170, l = [...akar.children].filter(e => !e.matches(MELAYANG)).map(e => animasi(e, { opacity: 0 }, { opacity: 1 }, dur, "ease-out"));
+  let beres = false; const bersih = () => { if (beres) return; beres = true; if (_jalan === bersih) _jalan = null; l.forEach(a => { try { a && a.cancel(); } catch (e) { } }); };
+  _jalan = bersih; _jalanT = performance.now(); tunggu(l, dur).then(bersih);
+}
 function luncur(scr, dari) {
   scr.classList.add("gk-masuk");
+  const akar = scr.querySelector(DIAM); if (akar) return munculDiam(akar);
   const dur = 240, a = animasi(scr, { transform: `translate3d(${dari}px,0,0)`, opacity: 0.4 }, { transform: "translate3d(0,0,0)", opacity: 1 }, dur);
   let beres = false; const bersih = () => { if (beres) return; beres = true; if (_jalan === bersih) _jalan = null; try { a && a.cancel(); } catch (e) { } scr.style.transform = ""; };
   _jalan = bersih; _jalanT = performance.now(); tunggu([a], dur).then(bersih);

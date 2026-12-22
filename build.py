@@ -24,6 +24,9 @@ os.makedirs("dist/quran", exist_ok=True)
 for _q in ["arab.json", "terjemah.json", "catatan.json", "lpmq.woff2", "baris.json"]: shutil.copy("aset_quran/" + _q, "dist/quran/" + _q)
 os.makedirs("dist/dzikir", exist_ok=True); shutil.copy("aset_dzikir/dzikir.json", "dist/dzikir/dzikir.json")
 if os.path.isdir("aset_tafsir"): shutil.copytree("aset_tafsir", "dist/tafsir", dirs_exist_ok=True)  # v8.9 Tafsir Kemenag per surah
+os.makedirs("dist/huruf", exist_ok=True)  # v8.67 huruf pembaca kitab (Naskh, Amiri) di hosting sendiri, bukan Google Fonts
+for _q in glob.glob("aset_huruf/*"): shutil.copy(_q, "dist/huruf/" + os.path.basename(_q))
+HURUFV = "1"  # sama dengan V di src/huruf_kitab.js
 if os.path.isdir("aset_artikel"): shutil.copytree("aset_artikel", "dist/artikel", dirs_exist_ok=True)  # v7.7 foto sampul artikel
 # penghapus latar foto (MediaPipe Selfie Segmentation, Apache-2.0) — dimuat hanya saat mengunggah foto
 os.makedirs("dist/seg", exist_ok=True)
@@ -178,7 +181,7 @@ self.addEventListener("notificationclick", e => {
   e.waitUntil(titip.then(() => self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(ws => { const w = ws.find(c => c.url.startsWith(self.registration.scope));
     if (w) { if (pesan) w.postMessage(pesan); return w.focus(); } return self.clients.openWindow(url); })));
 });
-""".replace("__PRA__", _json.dumps(["./app.%s.js" % JSH, "./app.%s.css" % CSSH, "./" + PAKET["harian"], "./" + PAKET["kitab"]])))
+""".replace("__PRA__", _json.dumps(["./app.%s.js" % JSH, "./app.%s.css" % CSSH, "./" + PAKET["harian"], "./" + PAKET["kitab"], "./huruf/naskh-400.woff2?v=" + HURUFV, "./huruf/naskh-700.woff2?v=" + HURUFV])))
 html = f"""<!DOCTYPE html>
 <html lang="id"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">

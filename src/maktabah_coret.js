@@ -25,9 +25,25 @@ export function pecahKata(t, mulai = 0) {
 export const jumlahKata = t => pecahKata(t).filter(x => x.w != null).length;
 export const sisaKurung = t => Math.max(0, ((t || "").match(/[(﴿]/g) || []).length - ((t || "").match(/[)﴾]/g) || []).length);
 
+function potongMatan(s, dalam0) {
+  const out = []; let dalam = dalam0, biasa = "", matan = "";
+  const tutup = () => { if (biasa) { out.push(biasa); biasa = ""; } if (matan) { out.push(html`<span class="mk-matan">${matan}</span>`); matan = ""; } };
+  pecahKata(s).forEach(x => {
+    if (x.s != null) { if (matan) matan += x.s; else biasa += x.s; return; }
+    const tebal = dalam > 0 || /[(﴿]/.test(x.w);
+    dalam = Math.max(0, dalam + (x.w.match(/[(﴿]/g) || []).length - (x.w.match(/[)﴾]/g) || []).length);
+    if (tebal) { if (!matan) tutup(); matan += x.w; }
+    else { if (matan) { const sp = (matan.match(/\s+$/) || [""])[0]; if (sp) matan = matan.slice(0, -sp.length); tutup(); biasa = sp; } biasa += x.w; }
+  });
+  tutup(); return out;
+}
 // teks Arab per kata: matan dalam kurung tebal, stabilo per kata
-export function KataAr({ t, atur, warna, mulai = 0, dalam0 = 0 }) {
-  const s = atur.harakat ? t : hapusHarakat(t), tok = pecahKata(s, mulai), c = i => (warna ? warna[i] : undefined);
+// v8.67 rapat = tanpa alat coretan & tanpa stabilo: teks ditulis utuh (hanya matan yang dibungkus), bukan satu elemen per kata.
+// Satu halaman syarah bisa ratusan kata; ini membuat kitab jauh lebih cepat dibuka di HP.
+export function KataAr({ t, atur, warna, mulai = 0, dalam0 = 0, rapat }) {
+  const s = atur.harakat ? t : hapusHarakat(t);
+  if (rapat && !(warna && Object.keys(warna).length)) return potongMatan(s, dalam0);
+  const tok = pecahKata(s, mulai), c = i => (warna ? warna[i] : undefined);
   let dalam = dalam0;
   return tok.map((x, n) => {
     if (x.s != null) {

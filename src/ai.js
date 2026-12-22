@@ -177,7 +177,8 @@ async function chatGemini({ sistem, riwayat, teks, berkas, onTeks, berhenti, ala
     for (let t = tunggu; t > 0; t--) { onTahap && onTahap(`Antrean AI penuh, mencoba lagi dalam ${t} detik…`); if (berhenti && berhenti()) return ""; await new Promise(z => setTimeout(z, 1000)); }
     urut = [m0];
   }
-  let akhir = null;
+  let akhir = null, penuh = false; // penuh = model sebelumnya hanya kena batas sementara → jangan jadikan model cadangan sebagai pilihan tetap
+  const ingat = m => { if (!penuh) try { localStorage.setItem(LS, m); } catch (e) { } };
   for (const m of urut) {
     const pk = cfgPikir(ai, m);
     for (const pakai of pk ? [true, false] : [false]) {
@@ -194,27 +195,34 @@ async function chatGemini({ sistem, riwayat, teks, berkas, onTeks, berhenti, ala
             for await (const ch of r.stream) { if (berhenti && berhenti()) break; let d = ""; try { d = ch.text(); } catch (e) { } if (d) { out += d; onTeks && onTeks(out); } }
             if (berhenti && berhenti()) break;
             const resp = await r.response, calls = (resp.functionCalls && resp.functionCalls()) || [];
-            if (!calls.length) break;
+            if (!calls.length) { kirim = null; break; }
+            if (alat.hanyaAkhir) out = ""; // kalimat pembuka sebelum membuka kitab lain bukan bagian jawaban
             kirim = [];
             onTahap && onTahap(alat.tahap[calls[0].name] || "Membaca data…"); await new Promise(z => setTimeout(z, 0));
             const hasilAlat = await Promise.all(calls.map(c => alat.jalankan(c.name, c.args))); // v6.4: beberapa alat dijalankan bersamaan
-            calls.forEach((c, k) => kirim.push({ functionResponse: { ...(c.id ? { id: c.id } : {}), name: c.name, response: { hasil: hasilAlat[k] } } }));
+            calls.forEach((c, k) => kirim.push({ functionResponse: { ...(c.id ? { id: c.id } : {}), name: c.name, response: { hasil: hasilAlat[k] + (putaran === 2 ? "\n\n(Bahan sudah cukup. Jangan memanggil alat lagi, tulis jawabannya sekarang.)" : "") } } }));
             onTahap && onTahap("Menyusun jawaban…");
           }
-          try { localStorage.setItem(LS, m); } catch (e) { }
+          // v8.67: masih meminta alat setelah 4 putaran → minta jawaban akhir tanpa alat (dulu jawabannya kosong)
+          if (!out.trim() && kirim && !(berhenti && berhenti())) {
+            const r = await ai.getGenerativeModel(inst, { model: m, ...(sistem ? { systemInstruction: sistem } : {}), generationConfig: gc, tools: alat.deklarasi(ai), toolConfig: { functionCallingConfig: { mode: "NONE" } } })
+              .generateContentStream({ contents: [...await chat.getHistory(), { role: "function", parts: kirim }] });
+            for await (const ch of r.stream) { if (berhenti && berhenti()) break; let d = ""; try { d = ch.text(); } catch (e) { } if (d) { out += d; onTeks && onTeks(out); } }
+          }
+          ingat(m);
           return out.trim();
         }
         const model = ai.getGenerativeModel(inst, { model: m, ...(sistem ? { systemInstruction: sistem } : {}), generationConfig: gc });
         const r = await model.generateContentStream({ contents });
         for await (const ch of r.stream) { if (berhenti && berhenti()) break; let d = ""; try { d = ch.text(); } catch (e) { } if (d) { out += d; onTeks && onTeks(out); } }
-        if (!cepat) try { localStorage.setItem(LS, m); } catch (e) { }
+        if (!cepat) ingat(m);
         return out.trim();
       } catch (e) {
         akhir = e;
         if (out) return out.trim();
         if (pakai && galatPikir(e)) { catatTolak(m); continue; }
         if (/\b404\b|not found|is not supported|NOT_FOUND|unknown model|deprecated|retired/i.test(String(e && e.message))) break;
-        if (kuotaPenuh(e)) break; // batas per model → coba model berikutnya (kuotanya terpisah)
+        if (kuotaPenuh(e)) { dinginkan(m, e); penuh = true; break; } // batas per model → coba model berikutnya (kuotanya terpisah); v8.67: diistirahatkan dulu
         throw e;
       }
     }
@@ -230,13 +238,13 @@ export async function ngobrolAI({ sistem = "", riwayat = [], teks, berkas = [], 
       const LS_ALAT = "mk_ai_alat_tolak", tolak = (() => { try { return Number(localStorage.getItem(LS_ALAT) || 0) > Date.now(); } catch (e) { return false; } })();
       if (alat && !tolak) {
         try { return await chatGemini({ sistem, riwayat, teks, berkas, onTeks, berhenti, alat, onTahap, suhu }); }
-        catch (e) { if (kuotaPenuh(e)) throw e; if (/\b400\b|INVALID_ARGUMENT|function|tool|thought/i.test(String(e && e.message))) try { localStorage.setItem(LS_ALAT, String(Date.now() + 864e5)); } catch (x) { } console.warn("AI dengan alat gagal, ulang tanpa alat", e); }
+        catch (e) { if (kuotaPenuh(e)) throw e; const g = String(e && e.message); if (/\b400\b|INVALID_ARGUMENT/i.test(g) && /function|tool/i.test(g)) try { localStorage.setItem(LS_ALAT, String(Date.now() + 36e5)); } catch (x) { } console.warn("AI dengan alat gagal, ulang tanpa alat", e); }
       }
       return await chatGemini({ sistem, riwayat, teks, berkas, onTeks, berhenti, suhu, cepat: cepat || !alat });
     }
     const datar = riwayat.length ? `Percakapan sebelumnya:\n${riwayat.map(x => `${x.r === "u" ? "Pengguna" : "Asisten"}: ${x.t}`).join("\n")}\n\n` : "";
     let t;
-    if (mesin === "mock") t = await window.__AI_MOCK({ teks: datar + "Pertanyaan: " + teks, sistem, berkas, json: false, alat });
+    if (mesin === "mock") t = await window.__AI_MOCK({ teks: datar + "Pertanyaan: " + teks, sistem, berkas, json: false, alat, onTeks });
     else if (mesin === "claude") t = await viaClaude({ teks: datar + "Pertanyaan: " + teks, sistem, gambar: berkas.filter(b => /^image\//.test(b.mime)) });
     else throw new Error("AI hanya tersedia saat aplikasi tersambung ke database (versi online).");
     onTeks && onTeks(t); return t;
