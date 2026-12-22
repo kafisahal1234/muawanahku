@@ -1,4 +1,4 @@
-// v9.5 Jawaban Tanya Kitab & halaman soal → PDF A4 yang rapi: soal, inti, rincian bernomor, contoh, 4 mazhab, istilah, lalu dalil dari kitabnya.
+// v9.7 Jawaban Tanya Kitab & halaman soal → PDF A4 yang rapi: soal, inti, rincian bernomor, contoh, 4 mazhab, istilah, lalu dalil dari kitabnya.
 // Tulisan Latin = huruf Montserrat asli (bisa dicari dan disalin). Tulisan Arab digambar per baris (±300 dpi) karena pembuat PDF tidak bisa menyambung huruf Arab.
 // Semua dibuat di HP; pustaka PDF sudah disimpan service worker, jadi jalan juga tanpa internet.
 import { muatPdf } from "./pdf.js";
