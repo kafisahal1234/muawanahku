@@ -9,7 +9,7 @@ import { HERO_GEDUNG } from "./hero_aset.js";
 import { pasangHuruf } from "./quran.js";
 
 export const SLIDE_BAWAAN = [
-  { id: "bawaan1", urut: 1, tipe: "foto", kecil: "Kampung Qur'an Al Muawanah", arab: "", judul: "Mencetak Generasi Qur'ani yang Berilmu dan Berakhlak", ket: "", link: "", tombol: "", foto: "bawaan:gedung", mode: "potong", mulai: "", akhir: "", aktif: true },
+  { id: "bawaan1", urut: 1, tipe: "foto", kecil: "Kampung Qur'an Al Muawanah", arab: "", judul: "Mencetak Generasi Qur'ani yang Kokoh Imannya, Mulia Akhlaknya, Terampil dan Mandiri", ket: "", link: "", tombol: "", foto: "bawaan:gedung", mode: "potong", mulai: "", akhir: "", aktif: true },
   { id: "bawaan2", urut: 2, tipe: "polos", kecil: "", arab: "خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ", judul: "Sebaik-baik kalian adalah yang belajar Al-Qur'an dan mengajarkannya", ket: "HR. Bukhari", link: "", tombol: "", foto: "", mode: "potong", mulai: "", akhir: "", aktif: true },
 ];
 export const MAKS_SLIDE = 5;

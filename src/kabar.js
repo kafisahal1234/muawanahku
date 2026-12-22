@@ -27,6 +27,7 @@ export const HARI_SIMPAN = 913;
 
 // ---------------- daftar kabar (dihitung dari data, disimpan sementara per versi data) ----------------
 let _cache = { v: -1, t: "", l: [] };
+const kembar = new Map(); // id posting kembar → id posting yang tampil (tautan/notifikasi lama tetap sampai)
 // v5.74: Al-Kahfi tampil Kamis 18.00 – Jum'at 23.59; dzikir pagi 10 menit sebelum Shubuh – 09.00, petang 10 menit sebelum Ashar – Maghrib
 function waktuPengingat() {
   const T = L.today(), jm = jadwalMenit(T, LOKASI_PONDOK), w = L.wib(), mnt = w.j * 60 + w.mn, hr = L.hariDari(T);
@@ -51,6 +52,10 @@ export function kabarItems() {
       judul: `Alhamdulillah! ${s.nama} menyelesaikan hafalan Juz ${r.juz}`,
       isi: `${s.nama} telah menuntaskan seluruh hafalan Juz ${r.juz}. Semoga Allah memudahkan untuk menjaga hafalannya dan melanjutkan ke Tasmi'.`, juz: r.juz });
   });
+  // v8.96 satu santri satu juz = satu posting "selesai juz": ujung juz yang tercatat dua kali hanya tampil yang pertama (data setoran tidak diubah)
+  const juzSatu = new Map(); kembar.clear();
+  items.sort((a, b) => a.waktu - b.waktu);
+  for (let i = 0; i < items.length; i++) { const x = items[i]; if (x.tipe !== "khatam") continue; const k = x.sid + "|" + x.juz; if (juzSatu.has(k)) { kembar.set(x.id, juzSatu.get(k)); items.splice(i--, 1); } else juzSatu.set(k, x.id); }
   // v6.2 (keputusan pengguna): posting milad TIDAK hilang setelah harinya — setiap milad sejak Kabar dimulai tetap tampil (masa simpan 2,5 tahun)
   // selama masih santri/ustadz aktif (santri lulus/dihapus → postingnya ikut tidak tampil). id tetap per tanggal milad agar Barakallah & komentar tidak hilang.
   const mulaiYmd = ymdWib(MULAI), batasYmd = L.addDays(T, -HARI_SIMPAN);
@@ -240,9 +245,9 @@ export function KabarSemua() {
 
 // ---------------- baca satu kabar ----------------
 const EMOJI = ["🤲", "💚", "🌟", "👏", "📖", "🎉"];
-export function KabarBaca({ id, komen }) {
+export function KabarBaca({ id: idAsal, komen }) {
   useApp();
-  const x = kabarItems().find(k => k.id === id);
+  const semua = kabarItems(), id = kembar.get(idAsal) || idAsal, x = semua.find(k => k.id === id);
   const [teks, setTeks] = useState(""), [kirim, setKirim] = useState(false), [bagi, setBagi] = useState(false), [suka, setSuka] = useState(false), [hapus, setHapus] = useState(null), [hati, setHati] = useState(false), [fokus, setFokus] = useState(false);
   const komRef = useRef(null), inRef = useRef(null), ketuk = useRef(0);
   useEffect(() => { if (komen && komRef.current) setTimeout(() => { komRef.current.scrollIntoView({ behavior: "smooth", block: "start" }); inRef.current && inRef.current.focus(); }, 350); }, []);
