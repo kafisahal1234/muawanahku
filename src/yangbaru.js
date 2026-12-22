@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v8.66", tgl: "22 Des 2026", penting: true,
+    staf: ["At-Tibyan karya Imam An-Nawawi sudah lengkap sampai penutup kitab (126 halaman): adab membaca, sujud tilawah, khatam dan doanya, bacaan pada waktu tertentu, hukum menyentuh mushaf, serta arti nama dan istilah.", "Bagian sujud tilawah dan menyentuh mushaf juga muncul di topik Sholat dan Thaharah, dan Tanya Kitab ikut mencari di sana."],
+    wali: ["Kitab At-Tibyan (adab membaca dan menghafal Al-Qur'an) di menu Fiqih & Kitab sudah lengkap dengan terjemahnya."] },
   { v: "v8.65", tgl: "22 Des 2026", penting: true,
     staf: ["Kasyifatus Saja sudah lengkap sampai penutup kitab: bab jenazah, zakat, dan puasa ditambahkan (26 halaman baru, seluruhnya 125 halaman), Arab berharakat dan terjemah per paragraf.", "Semua fasal Safinatun Najah kini punya tombol ke syarahnya, dan Tanya Kitab ikut mencari di bab jenazah, zakat, dan puasa."],
     wali: ["Kitab Kasyifatus Saja di menu Fiqih & Kitab sudah lengkap, termasuk jenazah, zakat, dan puasa, dengan terjemahnya."] },

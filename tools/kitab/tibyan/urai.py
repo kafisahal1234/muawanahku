@@ -3,7 +3,7 @@
 # Dasar: ShamAY0034087-ara1. Pembanding: Shamela0001969-ara1 (sub-judul penyunting & catatan TIDAK diambil).
 import re, json, sys, os
 D = sys.argv[1]; SINI = os.path.dirname(os.path.abspath(__file__))
-SAMPAI = {0: 99, 1: 99, 2: 99, 3: 99, 4: 99, 5: 99, 6: 11}   # bab → fasal terakhir yang sudah dikerjakan
+LEWATI = {(8, 7), (8, 8)}   # salinan ganda 8.5 & 8.6 di berkas dasar
 def muat(f):
     t = open(os.path.join(D, "0676Nawawi.Tibyan." + f), encoding="utf8").read().split("#META#Header#End#")[1]
     return re.sub(r"\bms\d+\b|PageV\d+P\d+|Page\S+", "", re.sub(r"\n~~", " ", t))
@@ -15,7 +15,7 @@ for s in re.split(r"\n### \|+ ?", A)[1:]:
 out = []
 for i, t in enumerate(unit):
     for k, f in enumerate(re.split(r"(?:^| )فصل ", t)):
-        if i in SAMPAI and k <= SAMPAI[i]: out.append({"b": i, "f": k, "t": f.strip()})
+        if f.strip() and (i, k) not in LEWATI: out.append({"b": i, "f": k, "t": f.strip()})
 B = re.sub(r"\s+", " ", re.sub(r"\[فصل\]|\[ \.\.\. \]|</?span>|[#|*]", " ", B))
 json.dump({"unit": out, "banding": B}, open(os.path.join(SINI, "src.json"), "w"), ensure_ascii=False)
 print(len(out), "fasal sumber")
