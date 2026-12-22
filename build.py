@@ -27,6 +27,7 @@ if os.path.isdir("aset_tafsir"): shutil.copytree("aset_tafsir", "dist/tafsir", d
 os.makedirs("dist/huruf", exist_ok=True)  # v8.70 huruf pembaca kitab (Naskh, Amiri) di hosting sendiri, bukan Google Fonts
 for _q in glob.glob("aset_huruf/*"): shutil.copy(_q, "dist/huruf/" + os.path.basename(_q))
 HURUFV = "1"  # sama dengan V di src/huruf_kitab.js
+shutil.copytree("aset_tamu", "dist/tamu", dirs_exist_ok=True)  # v8.80 foto gedung resolusi penuh untuk Beranda tamu
 if os.path.isdir("aset_artikel"): shutil.copytree("aset_artikel", "dist/artikel", dirs_exist_ok=True)  # v7.7 foto sampul artikel
 # penghapus latar foto (MediaPipe Selfie Segmentation, Apache-2.0) — dimuat hanya saat mengunggah foto
 os.makedirs("dist/seg", exist_ok=True)

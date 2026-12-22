@@ -242,7 +242,7 @@ export function ArtikelItem({ a, kecil }) {
     <span class="ar-it-t"><small><i class="ar-dot" style=${`background:${warnaKat(a.k)}`}></i><b>${NAMA_KAT[a.k] || "Artikel"}</b>${sudahDibaca(a.i) ? html`<span class="ar-sdh">Sudah dibaca</span>` : html`<${Baru} a=${a} />`}</small>
       <span class="ar-judul">${a.j}</span><time>${namaSumber(a)} · ${tgl(a.t)}</time></span></button>`;
 }
-function ArtikelUtama({ a }) {
+export function ArtikelUtama({ a }) {
   return html`<button type="button" class=${"ar-utama" + (sudahDibaca(a.i) ? " dibaca" : "")} onClick=${() => buka(a)}><${Sampul} a=${a} atas label=${false} />
     <span class="ar-utama-t"><span class="ar-pil" style=${`background:${warnaKat(a.k)}`}>${NAMA_KAT[a.k] || "Artikel"}</span>${sudahDibaca(a.i) ? html`<span class="ar-pil ar-pil-sdh"><${Icon} n="check" s=${11} w=${3} />Sudah dibaca</span>` : null}<span class="ar-utama-j">${a.j}</span><small>${namaSumber(a)} · ${tgl(a.t)}</small></span></button>`;
 }
