@@ -143,8 +143,8 @@ export function aplikasiSiap() { _siap = true; if (_cekTitip) setTimeout(_cekTit
 export function pasangBukaNotif(SCREENS) {
   let tunda = null; // dibuka dari notifikasi sebelum akun siap → buka setelah masuk
   const jalan = o => { if (!o) return; if (!nav.user || !_siap) { tunda = o; return; } if (nav.user.kind === "tamu") { bukaTautanTamu(o); return; } if (o.rinci) { const f = !o.rinciSaja && tujuanNotif(o.rinci, SCREENS); if (f) f(); else bukaRinci(o.rinci); } else if (o.s === "cari" && nav.user.kind !== "wali") nav.setTab("cari"); else if (o.s === "tab" && o.p && o.p.tab) nav.setTab(o.p.tab); else if (o.s && SCREENS[o.s]) nav.go(o.s, o.p || {}); };
-  const cek = () => { const m = location.hash.match(/^#(buka|notif|rinci)=(.+)$/); if (!m) return; history.replaceState(null, "", location.pathname + location.search);
-    try { const o = JSON.parse(decodeURIComponent(m[2])); jalan(m[1] === "buka" ? o : { rinci: o, rinciSaja: m[1] === "rinci" }); } catch (e) { } };
+  const cek = () => { const m = location.hash.match(/^#(buka|notif|rinci|kabar)=(.+)$/); if (!m) return; history.replaceState(null, "", location.pathname + location.search);
+    try { if (m[1] === "kabar") { jalan({ s: "kabar", p: { id: decodeURIComponent(m[2]) } }); return; } const o = JSON.parse(decodeURIComponent(m[2])); jalan(m[1] === "buka" ? o : { rinci: o, rinciSaja: m[1] === "rinci" }); } catch (e) { } };
   const titip = async () => { try { if (!("caches" in window)) return; const c = await caches.open("mk-notif"), r = await c.match("/__notif"); if (!r) return; await c.delete("/__notif");
       const d = await r.json(); if (!d || Date.now() - (d.t || 0) > 120000 || !d.pesan) return; const p = d.pesan; if (p.rinci) jalan({ rinci: p.rinci, rinciSaja: !!p.rinciSaja }); else if (p.buka) jalan(p.buka); } catch (e) { } };
   _cekTitip = () => { cek(); titip(); };

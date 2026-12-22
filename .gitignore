@@ -1,5 +1,6 @@
 node_modules/
 dist/
+.kabar-simpan/
 test/*.png
 MuawanahKu_Demo.html
 *.log

@@ -83,6 +83,9 @@ let _aiPanas = false;
 import { LOGO as LOGO2 } from "./data.js";
 import { all } from "./store.js";
 import * as KZ from "./kuis.js";
+import * as KL from "./kuis_level.js";
+import { PasangAplikasi } from "./pasang.js";
+import * as UL from "./ulasan.js";
 import { terapkanTema, terapkanBahasa, terapkanUkuran, bahasa } from "./i18n.js";
 
 const SCREENS = {
@@ -99,7 +102,7 @@ const SCREENS = {
   tajwid: TJA.TajwidApp, tajwidBab: TJA.TajwidBab, tajwidMateri: TJA.TajwidMateri, tajwidUji: TJA.TajwidUji, tajwidMain: TJA.TajwidMain, bukuTopik: BP.BukuTopik, bukuLatihan: BP.BukuLatihan, bacaPdf: BP.BacaPdf,
   iqra: () => html`<${TJA.TajwidApp} tab="iqra" />`, maktabah: () => html`<${FQ.FiqihApp} tab="kitab" />`, maktabahKitab: MK.MaktabahKitab, maktabahBaca: MK.MaktabahBaca, maktabahPengarang: MK.MaktabahPengarang, koreksiKitab: MKC.KoreksiKitab, jadwalSaya: HM.JadwalSaya, story: KB.StoryLihat, storyBaru: KB.StoryBaru, storyPotong: KB.StoryPotongBaru,
   pantauan: PT.PantauanSantri, gabung: GB.Gabung, riwayatSaya: HM.RiwayatSaya, yyTahfidz: YY.YyTahfidz, yyKurikulum: YY.YyKurikulum, yyKesantrian: YY.YyKesantrian, yySdm: YY.YySdm, santri: SA.SantriDetail, raporList: SA.RaporList, raporView: SA.RaporView, kinerjaAll: SA.KinerjaAll,
-  profil: PF.Profil, laporanGalat: GL.LaporanGalat, ringkasBulan: RB.RingkasBulan, dokumen: DK.Dokumen, artikel: AR.Artikel, artikelBaca: AR.ArtikelBaca, artikelWeb: AR.ArtikelWeb, video: VD.VideoSemua, videoTonton: VD.VideoTonton, kuis: KZ.Kuis, kinerja: KN.Kinerja, sloganAdmin: SG.SloganAdmin, dokumenBaca: DK.DokumenBaca, kirimRingkas: RB.KirimRingkas, keamanan: PF.Keamanan, waliProfil: PF.WaliProfil, biodataAsrama: PF.BiodataAsrama, biodataSantri: PF.WaliProfil, laporan: LP.Laporan, laporanBaca: LP.LaporanBaca, laporanBagian: LP.LaporanBagian, notifikasi: NT.Notifikasi, kotakNotif: NT.KotakNotif, pengetahuanAI: PG.PengetahuanAI, notifRinci: NotifRinci,
+  profil: PF.Profil, laporanGalat: GL.LaporanGalat, ringkasBulan: RB.RingkasBulan, dokumen: DK.Dokumen, artikel: AR.Artikel, artikelBaca: AR.ArtikelBaca, artikelWeb: AR.ArtikelWeb, video: VD.VideoSemua, videoTonton: VD.VideoTonton, kuis: KL.KuisPintu, kuisTema: KL.KuisTema, kuisMain: KL.KuisMain, pasangAplikasi: PasangAplikasi, ulasan: UL.Ulasan, ulasanAdmin: UL.UlasanAdmin, kinerja: KN.Kinerja, sloganAdmin: SG.SloganAdmin, dokumenBaca: DK.DokumenBaca, kirimRingkas: RB.KirimRingkas, keamanan: PF.Keamanan, waliProfil: PF.WaliProfil, biodataAsrama: PF.BiodataAsrama, biodataSantri: PF.WaliProfil, laporan: LP.Laporan, laporanBaca: LP.LaporanBaca, laporanBagian: LP.LaporanBagian, notifikasi: NT.Notifikasi, kotakNotif: NT.KotakNotif, pengetahuanAI: PG.PengetahuanAI, notifRinci: NotifRinci,
   halaqahAdmin: HQ.HalaqahAdmin, halaqahEdit: HQ.HalaqahEdit,
   rekap: RM.RekapPintu, waliRekap: RK.WaliRekap, rekapDetail: RM.RekapDetailPintu, rekapTahfidz: RM.RekapTahfidz, rekapMapel: RM.RekapMapel, rekapAsrama: RM.RekapAsrama, rekapKesantrian: RM.RekapKesantrian, kalender: RK.Kalender, logUbah: KO.LogPerubahan, riwayatModul: KO.RiwayatModul,
 };
@@ -237,8 +240,8 @@ function App() {
     const lihat = () => { if (document.visibilityState === "visible") { cek(); selaraskanJam().then(cek); } }; document.addEventListener("visibilitychange", lihat);
     return () => { clearInterval(t); document.removeEventListener("visibilitychange", lihat); }; }, []);
   useEffect(() => { let buka = null; initStore(); try { const u = JSON.parse(localStorage.getItem("mk_user") || sessionStorage.getItem("mk_user") || "null"); buka = u; if (u) nav.setUser(u, { splash: true, kembali: true }); } catch (e) { }
-    App.siap = true; // v8.72 tanpa akun: pengunjung baru → Beranda tamu; HP yang pernah masuk akun (atau alamat #masuk) → layar masuk
-    if (!buka) { const m = location.hash === "#masuk"; if (m) history.replaceState(null, "", location.pathname + location.search); if (m || PB.pernahAkun()) segarkanTampilan(); else nav.setUser(PB.TAMU, { splash: true, kembali: true }); }
+    App.siap = true; // v8.76 (keputusan pengguna): belum masuk akun = SELALU Beranda tamu dulu; layar masuk hanya lewat tombol Masuk atau alamat #masuk
+    if (!buka) { const m = location.hash === "#masuk"; if (m) history.replaceState(null, "", location.pathname + location.search); if (m) segarkanTampilan(); else nav.setUser(PB.TAMU, { splash: true, kembali: true }); }
     NT.pasangTautanTamu(PB.bukaTautanTamu); NT.aplikasiSiap(); }, []);
   const u = nav.user;
   // Database terkunci per sesi: pengguna lama tanpa sesi / sesi yang tidak lagi sah diminta masuk ulang

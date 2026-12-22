@@ -8,7 +8,7 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import { html, nav, useApp, useSinyal, Icon, SubHeader, Btn, Kerangka, Sheet, Field, Confirm, SearchBox } from "./ui.js";
 import { segarkanTampilan, toast } from "./store.js";
 import { dengarDoc, fbSiap, tulisDoc } from "./cloud.js";
-import { KAT, NAMA_KAT, warnaKat, tgl, Pemuat, bolehTambahArtikel, useLengket, daftarArtikel, artikelSedangMuat, ArtikelIsiBeranda, RakArtikelBeranda } from "./artikel.js";
+import { KAT, NAMA_KAT, warnaKat, tgl, Pemuat, bolehTambahArtikel, useLengket, daftarArtikel, artikelSedangMuat, ArtikelIsiBeranda, RakArtikelBeranda, ArtikelItem, ArtikelUtama } from "./artikel.js";
 
 export const SUMBER_V = { arirkm: "Ari RKM · Kelas Tajwid", maqdis: "Metode Maqdis", ambya: "Ambya Abu Fathin", akademitahsin: "Akademi Tahsin", tajwidpemula: "Belajar Tajwid Pemula", yassar: "Yassar Qur'an Academy", metodeummi: "Belajar Ngaji Metode Ummi", ngajisyafii: "Ngaji Mazhab Syafi'i", nawawi: "Ma'had Imam An-Nawawi", tjfiqih: "Tanya Jawab Fiqih Syafi'i", nu: "NU Online", smtv: "Suara Muhammadiyah TV", tbi: "Tebuireng", lirboyo: "Pondok Lirboyo", sidogiri: "Sidogiri TV", uah: "Ustadz Adi Hidayat", uas: "Ustadz Abdul Somad", gusbaha: "Gus Baha · Santri Gayeng", khalid: "Ustadz Khalid Basalamah", gontor: "Gontor TV", gontor2: "Gontor TV", halimah: "Ustadzah Halimah Alaydrus", hanan: "Ustadz Hanan Attaki", aisah: "dr. Aisah Dahlan", radiotajwid: "Radio Tajwid", rumahtajwid: "Rumah Tajwid", udaridwan: "Uda Ridwan Channel", hardi: "Ustadz Hardi Damri, Lc.", aisar: "Aisar TV · Ust. Abu Hamid Fauzi", ayotahsin: "Ayo Tahsin", ahsantv: "Ahsan TV · Talaqqi", ngajilagi: "Ngaji Lagi Indonesia", tilawati: "Tilawati Pusat", ummi: "Ummi Foundation", wafa: "Wafa Indonesia", ayman: "Syaikh Ayman Suwaid", qs: "Quraish Shihab", buya: "Buya Yahya · Al-Bahjah TV", admin: "Pilihan pondok" };
 export const namaSumber = v => v.sn || SUMBER_V[v.s] || "YouTube";
@@ -181,6 +181,28 @@ export function KartuKajian() {
     ${nv || muat ? html`<${Judul} ic="play" t="Video" n=${nv} ke="video" /><${RakVideo} />` : null}
     ${na || muat ? html`<${Judul} ic="bookopen" t="Artikel" n=${na} ke="artikel" /><${RakArtikelBeranda} />` : null}
   </section>`;
+}
+
+// v8.81 baris ringkas seperti artikel (gambar kecil kiri, judul kanan); kartu lebar hanya di menu Video
+function VideoBaris({ v }) {
+  return html`<button type="button" class=${"tm-vb" + (sudahDitonton(v.i) ? " ditonton" : "")} onClick=${() => nav.go("videoTonton", { i: v.i })}><span class="tm-vb-g"><${GambarYT} i=${v.i} /><i><${Icon} n="play" s=${14} w=${2.6} /></i></span>
+    <span class="tm-vb-t"><small><i class="ar-dot" style=${`background:${warnaKat(v.k)}`}></i>${NAMA_KAT[v.k] || "Kajian"}</small><b>${v.j}</b><time>${namaSumber(v)} · ${tgl(v.t)}</time></span></button>`;
+}
+// v8.80 Beranda tamu: video & artikel digulir ke bawah, dua tab (keputusan pengguna 22 Des 2026). Akun pondok tetap KartuKajian.
+export function KajianTamu() {
+  useApp();
+  const v = rakVideoBeranda().concat(daftarVideo()).filter((x, i, a) => a.findIndex(y => y.i === x.i) === i), a = daftarArtikel(), muat = sedangMuat() && artikelSedangMuat();
+  const [tab, setTab] = useState(() => { try { return localStorage.getItem("mq:kajianTamu") || "video"; } catch (e) { return "video"; } }), [n, setN] = useState(6), ref = useRef(null);
+  if (!muat && !v.length && !a.length) return null;
+  const vid = tab === "video", l = vid ? v : a;
+  const pilih = t => { if (t === tab) return; setTab(t); setN(6); try { localStorage.setItem("mq:kajianTamu", t); } catch (e) { }
+    const el = ref.current; if (el && el.getBoundingClientRect().top < 0) requestAnimationFrame(() => el.scrollIntoView({ block: "start" })); };
+  return html`<section class="tm-b tm-kj" ref=${ref}><h2>Kajian Islami</h2>
+    <div class="tm-kj-tab" role="tablist">${[["video", "Video"], ["artikel", "Artikel"]].map(([k, t]) => html`<button type="button" role="tab" aria-selected=${tab === k} class=${tab === k ? "on" : ""} onClick=${() => pilih(k)}>${t}</button>`)}</div>
+    ${muat ? html`<${Kerangka} n=${3} />` : !l.length ? html`<p class="vd-kosong">${vid ? "Belum ada video." : "Belum ada artikel."} Isi baru diambil otomatis tiap 3 jam.</p>`
+      : vid ? html`<div class="tm-kj-a">${l.slice(0, n).map(x => html`<${VideoBaris} v=${x} key=${x.i} />`)}</div>`
+        : html`<div class="tm-kj-a"><${ArtikelUtama} a=${l[0]} />${l.slice(1, n + 1).map(x => html`<${ArtikelItem} a=${x} key=${x.i} />`)}</div>`}
+    ${l.length > 1 ? html`<div class="tm-kj-k">${l.length > n ? html`<button type="button" class="btn ghost" onClick=${() => setN(n + 6)}>Tampilkan lagi</button>` : null}<button type="button" class="btn ghost" onClick=${() => nav.go(vid ? "video" : "artikel")}>${vid ? "Semua video" : "Semua artikel"}</button></div>` : null}</section>`;
 }
 
 // ---------- layar semua video ----------

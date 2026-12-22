@@ -117,17 +117,18 @@ function Jejak({ lok }) {
     <span class="ks-cd"><b>${fmtSisa(s.sisa).replace("−", "")}</b> lagi</span>`;
 }
 // v5.27: kartu sholat lebih lega — tanggal, lalu satu baris utama (sholat berikutnya + hitung mundur), bilah perjalanan
-export function KartuSholat() {
+// diam = hanya tampilan (Beranda tamu, v8.83): sama persis dengan kartu akun, tetapi tidak bisa diketuk
+export function KartuSholat({ diam } = {}) {
   const lok = bacaLokasi(), s = statusSholat(lok), sebelum = s.besok || s.nx === "Subuh" ? "Isya" : WAJIB[WAJIB.indexOf(s.nx) - 1];
   const T = L.today(), hj = L.fmtHijriah(T), j = s.jadwal;
-  return html`<button type="button" class="ks ks3" onClick=${() => nav.go("sholat")} aria-label=${`Sholat berikutnya ${s.nx} pukul ${s.jamNx}. Buka jadwal sholat`}>
-    <span class="ks-tgl"><b>${L.fmtMasehi(T)}</b>${hj ? html`<em>${hj}</em>` : null}</span>
+  const isi = html`<span class="ks-tgl"><b>${L.fmtMasehi(T)}</b>${hj ? html`<em>${hj}</em>` : null}</span>
     <span class="ks-garis"></span>
     <span class="ks3-utama"><span class="ks3-kiri"><small>Menuju ${s.nx}${s.besok ? " · besok" : ""} · ${namaPendek(lok).split(",")[0]}</small><b>${s.jamNx.replace(":", ".")}<em>${s.zona}</em></b></span>
       <span class="ks3-cd"><small>lagi</small><b><${Mundur} lok=${lok} /></b></span></span>
     <${Jejak} lok=${lok} />
-    <span class="ks-bawah"><span>${sebelum} ${fmtMenit(j[sebelum]).replace(":", ".")}</span><span>Jadwal lengkap ›</span></span>
-  </button>`;
+    <span class="ks-bawah"><span>${sebelum} ${fmtMenit(j[sebelum]).replace(":", ".")}</span><span>${diam ? s.nx + " " + s.jamNx.replace(":", ".") : "Jadwal lengkap ›"}</span></span>`;
+  return diam ? html`<div class="ks ks3" role="group" aria-label=${`Sholat berikutnya ${s.nx} pukul ${s.jamNx}`}>${isi}</div>`
+    : html`<button type="button" class="ks ks3" onClick=${() => nav.go("sholat")} aria-label=${`Sholat berikutnya ${s.nx} pukul ${s.jamNx}. Buka jadwal sholat`}>${isi}</button>`;
 }
 
 // ---------- Saat aplikasi terbuka dan masuk waktu sholat: tampilan "Waktu … telah tiba" + bunyi (v5.23) ----------

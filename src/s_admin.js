@@ -25,8 +25,9 @@ export function DataMaster() {
       <${Tile} icon="bookopen" label="Halaqah" color="teal" onClick=${() => nav.go("halaqahAdmin")} />
       <${Tile} icon="grid" label="Kelas" color="indigo" onClick=${() => nav.go("kelasAdmin")} />
       <${Tile} icon="upload" label="Impor Data" color="purple" onClick=${() => nav.go("impor")} />
-      <${Tile} icon="image" label="Tampilan Beranda" color="purple" onClick=${() => nav.go("berandaAtur")} />
+      <${Tile} icon="image" label="Poster Tamu" color="purple" onClick=${() => nav.go("berandaAtur")} />
       <${Tile} icon="star" label="Slogan & Penyemangat" color="gold" onClick=${() => nav.go("sloganAdmin")} />
+      <${Tile} icon="obrolan" label="Ulasan Pengguna" color="teal" onClick=${() => nav.go("ulasanAdmin")} />
       <${Tile} icon="alert" label="Laporan Galat" color="coral" onClick=${() => nav.go("laporanGalat")} />
       <${Tile} icon="edit" label="Data Awal Hafalan" color="emerald" onClick=${() => nav.go("dataAwal")} />
       <${Tile} icon="target" label="Target Hafalan" color="gold" onClick=${() => nav.go("targetHafalan")} />

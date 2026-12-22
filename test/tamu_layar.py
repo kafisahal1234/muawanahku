@@ -9,7 +9,7 @@ SALAH = []
 def cek(ok, apa):
     if not ok: SALAH.append(apa); print("SALAH", apa)
 def pasang(tema):  # pengunjung baru: buang tanda "pernah punya akun" yang dipasang data uji
-    return ("(()=>{const L=localStorage;if(!L.getItem('mq:tamu-uji')){L.setItem('mq:tamu-uji','1');L.removeItem('mq:pernah-akun')}"
+    return ("(()=>{const L=localStorage;if(!L.getItem('mq:tamu-uji')){L.setItem('mq:tamu-uji','1');if(window.__mqMasuk)history.replaceState(null,'',location.pathname)}"
             f"L.setItem('mk_tema','{tema}');L.setItem('mq:adzan','0');L.setItem('mq:tj-sambut','1')}})()")
 async def baru(b, w, h, tema="terang"):
     hp = w < 1000
@@ -36,22 +36,40 @@ async def layar(b, w, h, tema):
     await pg.evaluate("__nav.setTab('info')"); await pg.wait_for_timeout(600); await foto("4_pondok", full_page=True); await lebar(pg, n + " pondok")
     # masuk dibuka dari halaman umum lalu kembali
     await pg.evaluate("__nav.home()"); await pg.wait_for_timeout(400)
-    await pg.click(".tm-side-m" if w > 1000 else ".tmh .tm-pil"); await pg.wait_for_selector(".l3-balik"); await pg.wait_for_timeout(700); await foto("5_masuk")
+    await pg.click(".tm-side-m" if w > 1000 else ".tm-nav .tm-masuk"); await pg.wait_for_selector(".l3-balik"); await pg.wait_for_timeout(700); await foto("5_masuk")
     await pg.click(".l3-balik"); await pg.wait_for_selector(".tmh"); await pg.reload(); await pg.wait_for_selector(".tmh", timeout=15000)
     print(n, "selesai"); await ctx.close()
 async def alur(b):
     ctx, pg, n = await baru(b, 390, 844); n = "alur"
     await pg.goto(URL + "#masuk"); await pg.wait_for_selector(".l3-form", timeout=15000)          # tautan #masuk → layar masuk
     await pg.wait_for_timeout(3600); await pg.locator(".l3-isi input").nth(0).fill("syamsul"); await pg.locator(".l3-isi input").nth(1).fill("syamsul123"); await pg.keyboard.press("Enter")
-    await pg.wait_for_selector(".bnav:not(.tm-nav)", timeout=15000); cek(await pg.evaluate("localStorage.getItem('mq:pernah-akun')") == "1", "tanda pernah punya akun")
+    await pg.wait_for_selector(".bnav:not(.tm-nav)", timeout=15000)
     await pg.goto(URL); await pg.wait_for_selector(".bnav:not(.tm-nav)", timeout=15000)              # akun yang sudah masuk langsung masuk
-    await pg.evaluate("localStorage.removeItem('mk_user')"); await pg.goto(URL + "?a=1"); await pg.wait_for_selector(".l3-form", timeout=15000)  # HP yang pernah punya akun → layar masuk dulu
-    await pg.wait_for_timeout(3600); await pg.click(".l3-tamu"); await pg.wait_for_selector(".tmh", timeout=8000)
+    await pg.evaluate("localStorage.removeItem('mk_user')"); await pg.goto(URL + "?a=1"); await pg.wait_for_selector(".tmh", timeout=15000)  # v8.76 HP yang pernah masuk akun pun ke Beranda tamu dulu
+    await pg.wait_for_timeout(3600); cek(await pg.locator(".l3-form").count() == 0, "layar masuk muncul sendiri")
+    await pg.locator(".tmh-ks").click(); await pg.wait_for_timeout(500); cek(await pg.locator(".tmh").count() == 1, "waktu sholat di Beranda tamu tidak boleh membuka layar lain")
+    # poster bawaan: PSB → bagian pendaftaran di tab Pondok; poster Admin menggantikan PSB bawaan & tautannya terpakai
+    await pg.locator(".pt-titik button").nth(2).click(); await pg.wait_for_timeout(2200); await pg.screenshot(path=str(O / "alur_poster_jadwal.png")); await pg.locator(".pt-titik button").nth(1).click(); await pg.wait_for_timeout(2200); await pg.screenshot(path=str(O / "alur_poster_psb.png")); W = "https://kampungquran-almuawanah.github.io/Penerimaan-Santri-Baru/"; cek(await pg.locator(f"a.psb-s[href='{W}']").count() == 2, "poster PSB & jadwal harus ke website PSB")
+    await pg.evaluate("__nav.setTab('info')"); await pg.wait_for_selector("#tm-psb"); cek(await pg.locator(f"#tm-psb a.btn[href='{W}']").count() == 1, "tombol pendaftaran"); await pg.evaluate("document.querySelector('#tm-psb').scrollIntoView()"); await pg.wait_for_timeout(700)
+    await pg.screenshot(path=str(O / "alur_psb.png")); await pg.evaluate("__nav.setTab('home')")
+    await pg.evaluate("K=>{const d=JSON.parse(localStorage.getItem(K)||'{}');const c=document.createElement('canvas');c.width=640;c.height=360;const x=c.getContext('2d');x.fillStyle='#134';x.fillRect(0,0,640,360);x.fillStyle='#fff';x.font='700 44px sans-serif';x.fillText('POSTER UJI ADMIN',90,190);const b={urut:1,tipe:'poster',kecil:'',arab:'',judul:'',ket:'',link:'https://contoh.id/psb',tombol:'',foto:c.toDataURL('image/jpeg'),mode:'pas',mulai:'',akhir:'',aktif:true,oleh:'x',ts:1};d.slide={u0:{...b,urut:0,link:'https://x.id/Penerimaan-Santri-Baru/'},u1:{...b,ts:Date.now()},u2:{...b,urut:2,akhir:'2020-01-01',link:''},u3:{...b,urut:3,tipe:'foto',foto:'bawaan:gedung',link:''}};localStorage.setItem(K,JSON.stringify(d))}", "muawanahku_demo_v1")
+    await pg.reload(); await pg.wait_for_selector("a.pt-s[href='https://contoh.id/psb']", timeout=15000); await pg.wait_for_timeout(3600)
+    await pg.locator(".pt-titik button").nth(1).click(); await pg.wait_for_timeout(1200); cek(await pg.locator(".pt-k").count() == 3 and await pg.locator(".psb-santri").count() == 0 and await pg.locator(".jdw").count() == 1, "susunan poster Admin"); await pg.screenshot(path=str(O / "alur_poster_admin.png"))
+    await pg.locator(".pt-titik button").nth(0).click(); await pg.wait_for_timeout(900); cek(await pg.locator(".pt-titik .a").get_attribute("aria-label") == "Poster 1 dari 3", "titik poster"); await pg.screenshot(path=str(O / "alur_kenali.png"))
     await pg.evaluate("__nav.setTab('kabarTab')"); await pg.wait_for_selector(".ig-post", timeout=8000)
-    await pg.evaluate("__nav.setTab('home')"); await pg.wait_for_selector(".tm-kb", timeout=8000); await pg.locator(".tm-kb").first.click(); await pg.wait_for_selector(".tm-satu .ig-post", timeout=8000)
+    await pg.evaluate("__nav.setTab('home')"); await pg.wait_for_timeout(500); await pg.evaluate("document.querySelector('.tm-dua').scrollIntoView({block:'end'})"); await pg.wait_for_selector(".tm-kb", timeout=8000); await pg.locator(".tm-kb").first.click(); await pg.wait_for_selector(".tm-satu .ig-post", timeout=8000)
     p = await pg.evaluate("__nav.top.params.id")
     ctx2, pg2, _ = await baru(b, 390, 844); await pg2.goto(URL + "#buka=" + quote(json.dumps({"s": "kabar", "p": {"id": p}}))); await pg2.wait_for_timeout(6500)     # tautan kabar yang dibagikan
-    await pg2.screenshot(path=str(O / "alur_tautan.png")); cek(await pg2.locator(".tm-satu .ig-post").count() == 1, "tautan kabar untuk tamu")
+    await pg2.screenshot(path=str(O / "alur_tautan.png")); cek(await pg2.locator(f".tm-satu .ig-post[data-id='{p}']").count() == 1, "tautan kabar untuk tamu")
+    # v8.91 suka, unduh, tautan pendek; komentar tetap khusus akun
+    await pg2.goto(URL + "?b=1#kabar=" + quote(p)); await pg2.wait_for_timeout(6500); kp = pg2.locator(f".tm-satu .ig-post[data-id='{p}']"); cek(await kp.count() == 1, "tautan pendek #kabar=")
+    hati = kp.locator(".ig-ib").first; await hati.click(); await pg2.wait_for_timeout(900); cek(await hati.get_attribute("aria-pressed") == "true" and "Anda" in await kp.locator(".ig-likes").inner_text(), "suka tamu")
+    await pg2.screenshot(path=str(O / "alur_suka.png"))
+    async with pg2.expect_download(timeout=20000) as dl: await kp.locator(".tm-unduh").click()
+    cek((await dl.value).suggested_filename.endswith(".jpg"), "unduh poster tamu")
+    await kp.get_by_label("Bagikan", exact=False).first.click(); await pg2.wait_for_timeout(600); await pg2.screenshot(path=str(O / "alur_bagikan.png")); cek(await pg2.locator(".kb-share button").count() == 5, "lembar bagikan tamu"); await pg2.keyboard.press("Escape"); await pg2.wait_for_timeout(500)
+    await pg2.reload(); await pg2.wait_for_selector(".tmh", timeout=20000); await pg2.evaluate("i=>__nav.go('kabarTamu',{id:i})", p); await pg2.wait_for_timeout(900); cek(await hati.get_attribute("aria-pressed") == "true", "suka tetap ada setelah dimuat ulang")
+    await hati.click(); await pg2.wait_for_timeout(500); cek(await hati.get_attribute("aria-pressed") == "false", "batal suka")
     print("alur selesai"); await ctx.close(); await ctx2.close()
 async def main():
     async with async_playwright() as p:

@@ -9,7 +9,7 @@ import { HERO_GEDUNG } from "./hero_aset.js";
 import { pasangHuruf } from "./quran.js";
 
 export const SLIDE_BAWAAN = [
-  { id: "bawaan1", urut: 1, tipe: "foto", kecil: "Kampung Qur'an Al Muawanah", arab: "", judul: "Mencetak Generasi Qur'ani yang Berilmu dan Berakhlak", ket: "", link: "", tombol: "", foto: "bawaan:gedung", mode: "potong", mulai: "", akhir: "", aktif: true },
+  { id: "bawaan1", urut: 1, tipe: "foto", kecil: "Kampung Qur'an Al Muawanah", arab: "", judul: "Mencetak Generasi Qur'ani yang Kokoh Imannya, Mulia Akhlaknya, Terampil dan Mandiri", ket: "", link: "", tombol: "", foto: "bawaan:gedung", mode: "potong", mulai: "", akhir: "", aktif: true },
   { id: "bawaan2", urut: 2, tipe: "polos", kecil: "", arab: "خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ", judul: "Sebaik-baik kalian adalah yang belajar Al-Qur'an dan mengajarkannya", ket: "HR. Bukhari", link: "", tombol: "", foto: "", mode: "potong", mulai: "", akhir: "", aktif: true },
 ];
 export const MAKS_SLIDE = 5;
@@ -24,7 +24,7 @@ export function statusSlide(s, T = L.today()) {
   return "aktif";
 }
 // v8.0 (keputusan pengguna): geseran hadits bawaan tidak ditampilkan lagi, juga bila Admin dulu menyalinnya lewat "Mulai atur sendiri" (data tidak dihapus)
-const hadisBawaan = s => s.id === "bawaan2" || (s.tipe === "polos" && s.judul === SLIDE_BAWAAN[1].judul);
+export const hadisBawaan = s => s.id === "bawaan2" || (s.tipe === "polos" && s.judul === SLIDE_BAWAAN[1].judul);
 export const slideDb = () => all("slide").slice().sort((a, b) => (a.urut || 0) - (b.urut || 0) || (a.ts || 0) - (b.ts || 0));
 export function slideTayang() {
   const db = slideDb();
@@ -36,7 +36,7 @@ const ukuranJudul = (t, arab) => { const n = String(t || "").length; return arab
 const ukuranArab = t => { const n = String(t || "").length; return n <= 40 ? 25 : n <= 80 ? 21 : 18; };
 
 // v5.84 video pendek tanpa suara (MP4 ≤ ±650 KB, disimpan di dokumen slide): berputar hanya saat terlihat; bila hemat gerak, berhenti di bingkai pertama.
-function Pemutar({ src, cls }) {
+export function Pemutar({ src, cls }) {
   const ref = useRef(null);
   useEffect(() => {
     const v = ref.current; if (!v) return; v.muted = true; v.defaultMuted = true;

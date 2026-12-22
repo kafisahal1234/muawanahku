@@ -1,5 +1,7 @@
 Noto Naskh Arabic (@fontsource/noto-naskh-arabic) dan Amiri (@fontsource/amiri), lisensi SIL Open Font License 1.1.
 
+Anton (@fontsource/anton), judul poster PSB, lisensi yang sama. Copyright 2020 The Anton Project Authors (https://github.com/googlefonts/AntonFont.git)
+
 Copyright 2022 The Noto Project Authors (https://github.com/notofonts/arabic)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.

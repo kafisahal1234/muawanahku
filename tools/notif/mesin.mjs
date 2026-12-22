@@ -2,6 +2,7 @@
 //   (1) GitHub Actions (tools/notif/kirim.mjs, cadangan) dan (2) Cloud Functions paket Blaze (functions/src/index.js).
 // Tidak memanggil process.exit; mengembalikan { status } agar bisa dipakai di fungsi server.
 import { readFileSync, writeFileSync } from "fs";
+import { ringkasUlasan } from "./ulasan.mjs";
 
 // dekode format penyimpanan aplikasi (array bersarang disimpan sebagai { _arr: [...] }; Timestamp → angka ms)
 export const dec = v => (Array.isArray(v) ? v.map(dec) : v && typeof v === "object" ? (typeof v.toMillis === "function" ? v.toMillis() : Object.keys(v).length === 1 && Array.isArray(v._arr) ? dec(v._arr) : Object.fromEntries(Object.entries(v).map(([k, x]) => [k, dec(x)]))) : v);
@@ -126,12 +127,16 @@ export async function putaran({ db, fcm, I, now = new Date(), log = console.log,
   let ev = I.acara(now);
   // permintaan uji dari layar Notifikasi: kirim langsung ke akun peminta, lalu hapus permintaannya
   Object.entries(uji).forEach(([id, u]) => ev.push({ kunci: `uji:${id}`, kat: "info", penerima: [{ jenis: u.jenis, uid: u.uid }], judul: "Uji dari server berhasil ✓", isi: `Notifikasi MuawanahQu sampai ke HP ini (${now.toLocaleTimeString("id-ID", { timeZone: "Asia/Jakarta", hour: "2-digit", minute: "2-digit" })}). Pengingat & info akan muncul seperti ini.`, buka: { s: "kotakNotif" } }));
+  // v8.93 penilaian aplikasi: ringkasan dihitung ulang hanya bila ada penilaian/persetujuan baru (dan sekali sehari 03.00)
+  try { const ref = db.collection("mk_ulasanRingkas").doc("ringkas"), r = await ref.get(), batas = r.exists ? r.data().ubah || 0 : 0, baru = await db.collection("mk_ulasan").where("ubah", ">", new Date(batas + 1)).limit(1).get();
+    if (!baru.empty || (now.getHours() === 3 && now.getMinutes() < 5 && r.exists)) { const semua = await ambil("ulasan"), ubah = Math.max(batas, ...Object.values(semua).map(x => Number(x.ubah) || 0)); await ref.set({ ...ringkasUlasan(semua), ubah }); log(`Ringkasan penilaian diperbarui: ${Object.keys(semua).length} penilai.`); } }
+  catch (e) { log("Lewati ulasan:", String(e.message || e).slice(0, 160)); }
   // v5.75 (keputusan pengguna): SEMUA posting Kabar (album foto, Barakallah, komentar, ❤ komentar, bagikan/simpan) dihapus setelah 2,5 tahun (913 hari);
   // Pesan (DM) & pengajuan izin lama tetap 60 hari. Sekali sehari, pukul 03.00–03.04 WIB.
   const SIMPAN_KABAR = 913;
   if (now.getHours() === 3 && now.getMinutes() < 5) {
     // v6.11: umpan balik 👍/👎 Asisten AI > 90 hari ikut dibersihkan
-    for (const col of ["mk_kabarReaksi", "mk_kabarKomen", "mk_komenSuka", "mk_kabarAksi", "mk_album", "mk_albumFoto", "mk_izinAju", "mk_dm", "mk_umpanAI", "mk_galat"]) { // v6.18 galat > 30 hari; sorotan TIDAK dihapus (permanen)
+    for (const col of ["mk_kabarReaksi", "mk_kabarKomen", "mk_komenSuka", "mk_kabarAksi", "mk_album", "mk_albumFoto", "mk_izinAju", "mk_dm", "mk_umpanAI", "mk_galat", "mk_sukaTamu"]) { // v6.18 galat > 30 hari; sorotan TIDAK dihapus (permanen)
       const hari = ["mk_izinAju", "mk_dm"].includes(col) ? 60 : col === "mk_umpanAI" ? 90 : col === "mk_galat" ? 30 : SIMPAN_KABAR;
       try { const lama = (await db.collection(col).where("ts", "<", now.getTime() - hari * 864e5).limit(450).get()).docs;
         if (lama.length) { const bk = db.batch(); lama.forEach(d => bk.delete(d.ref)); await bk.commit(); log(`Data lama dihapus dari ${col}: ${lama.length}`); } }
