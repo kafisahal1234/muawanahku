@@ -190,7 +190,6 @@ const MENU = () => [
   ["Kajian", [["videoI", "Video", "video"], ["artikelI", "Artikel", "artikel"], ["iqra", "Hadits", "maktabahKitab", { k: "arbain" }], ["bintang", "Kuis Islami", "kuis"]]],
 ];
 const warnaMenu = ic => (ic === "bintang" ? "gold" : "teal");
-const Merek = () => html`<span class="tm-merek"><span class="applogo"><img src=${APP_LOGO} alt="" /></span><span><b>MuawanahQu</b><small>Kampung Qur'an Al Muawanah</small></span></span>`;
 
 // ---------------- langit sholat: foto pondok dengan cahaya sesuai waktu sholat yang sedang berjalan ----------------
 const CAHAYA = { Subuh: "subuh", Dhuha: "pagi", Zuhur: "siang", Ashar: "sore", Maghrib: "maghrib", Isya: "malam" };
@@ -202,7 +201,7 @@ function LangitSholat() {
   // warna bilah status HP mengikuti langit di foto, dikembalikan ke hijau aplikasi saat pindah layar
   useEffect(() => { const m = document.querySelector('meta[name="theme-color"]'); if (!m) return; const lama = m.content; m.content = gelap ? "#0E1712" : "#4F8CCB"; return () => { m.content = lama; }; }, [gelap]);
   return html`<header class=${"tmh w-" + (CAHAYA[kini] || "siang")}>
-    <div class="tmh-atas"><${Merek} /><span class="tmh-aksi">
+    <div class="tmh-atas"><span class="tmh-aksi">
       <button type="button" class="tmh-tema" aria-label=${gelap ? "Tampilan terang" : "Tampilan gelap"} onClick=${() => { setTema(gelap ? "terang" : "gelap"); ulang(x => x + 1); }}><${Icon} n=${gelap ? "sun" : "moon"} s=${20} w=${2.1} /></button></span></div>
     <${PosterGeser} lokal=${slideLokal} fotoDari=${fotoDari} />
     <div class="tmh-sholat" role="group" aria-label=${`Sholat berikutnya ${s.nx} pukul ${s.jamNx}`}>
