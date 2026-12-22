@@ -1,7 +1,7 @@
 // v8.36 Isi lengkap menu Fiqih (21 Des 2026): jawaban singkat, ringkasan 4 mazhab sekilas (vonis), rincian, contoh sehari-hari,
 // kutipan teks kitab + artinya, istilah, masalah muamalah baru, dan kata sinonim untuk pencarian.
 // Semua isi ditulis dari halaman kitab yang dibaca (teks halaman dicari dengan OCR tesseract lalu dicocokkan), bukan karangan:
-// • Fathul Qarib (Al-Halabi 1343 H): halaman PDF = halaman cetak. • Kasyifatus Saja (1298 H): PDF = cetak + 7 (s.d. PDF 121), + 9 sesudahnya.
+// • Fathul Qarib (Al-Halabi 1343 H): halaman PDF = halaman cetak. • Kasyifatus Saja (1298 H): PDF = cetak + 7 (s.d. PDF 128), + 9 sesudahnya.
 // • Al-Fiqh 'ala al-Madzahib al-Arba'ah juz 1: PDF = cetak + 20. Juz 2 & 4: label memakai nama bagian (nomor cetak tidak terbaca).
 // Elemen ke-5 rujukan = kunci penanda halaman (SOROT, fiqih_sorot.js). Kalimat "Praktik di Indonesia" hanya yang ada sumbernya.
 // Contoh sehari-hari = penerapan kaidah yang tertulis di kitab pada keadaan sekarang; bila ragu, pembaca diarahkan bertanya ke ustadz.
