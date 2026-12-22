@@ -9,6 +9,12 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v9.1", tgl: "22 Des 2026", penting: true,
+    staf: ["Kuis Islami kini bersuara: bunyi saat menjawab, suasana kebun, dan bacaan qari setelah soal ayat. Tombol pengeras suara di kanan atas untuk mematikannya, rinciannya di Atur suara.",
+      "Tiga permainan baru: Jejak Ayat, Panen Buah, dan Simak Qari.",
+      "Tiap hari ada tiga tugas kebun berhadiah poin dan satu permainan pilihan dengan poin dua kali lipat. Kuis bersama ikut memakai tampilan baru."],
+    wali: ["Kuis Islami kini bersuara, dengan bacaan qari dan suasana kebun. Suaranya bisa dimatikan lewat tombol di kanan atas.",
+      "Ada tiga permainan baru untuk Ayah/Bunda dan ananda: Jejak Ayat, Panen Buah, dan Simak Qari, serta tugas harian berhadiah poin."] },
   { v: "v9.0", tgl: "22 Des 2026", penting: false,
     staf: ["Maktabah: Ihya' Ulumiddin bertambah 19 halaman, yaitu Muqaddimah dan Kitab Ilmu bab 1 (keutamaan ilmu, belajar, dan mengajar), berharakat, dengan terjemah dan derajat haditsnya."],
     wali: ["Kitab Ihya' Ulumiddin bertambah: Muqaddimah dan bab keutamaan ilmu, belajar, dan mengajar."] },
