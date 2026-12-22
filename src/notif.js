@@ -128,7 +128,7 @@ export function tujuanNotif(x, SCREENS) {
   if (b && b.s === "tab" && b.p && b.p.tab) return tab(b.p.tab);
   if (b && b.s === "cari") return wl ? null : tab("cari");
   const HQ = ["absenHalaqah", "setorList", "ziyadah", "murojaah"]; // layar milik guru halaqah: hanya bila akun ini memegang halaqah
-  if (b && HQ.includes(b.s) && !L.HALAQAH.some(h => h.guru === nav.user.id)) return null;
+  if (b && HQ.includes(b.s) && !L.HALAQAH.some(h => h.guru === nav.user.id) && !((b.p || {}).ganti && L.digantikan(nav.user.id).length)) return null;
   if (b && b.s && SCREENS[b.s]) return ke(b.s, b.p);
   if (jenis === "rh") return ke("laporan");
   if (jenis.startsWith("kabar") || jenis === "dm") return tab(KABAR_TAB[nav.user.kind] || "kabarTab");

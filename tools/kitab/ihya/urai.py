@@ -1,7 +1,7 @@
 # Ambil bagian Ihya' yang sudah dikerjakan dari teks OpenITI 'Ulumiddin → src.json (larik kata polos per bagian).
 # python3 urai.py <0505Ghazali.IhyaCulumDin.Shamela0009472-ara1.completed> — batas baris tiap bagian di BATAS.
 import sys, re, json, os
-BATAS = {"muqad": (39, 151), "ilmu1": (153, 511), "murid": (2055, 2367), "guru": (2369, 2522)}
+BATAS = {"muqad": (39, 151), "ilmu1": (153, 511), "ilmu2": (512, 1202), "ilmu3": (1203, 1740), "ilmu4": (1741, 2053), "murid": (2055, 2367), "guru": (2369, 2522)}
 L = open(sys.argv[1], encoding="utf-8").read().split("\n")
 def ambil(a, b):
     t = "\n".join(L[a - 1:b])

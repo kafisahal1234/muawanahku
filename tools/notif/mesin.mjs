@@ -96,7 +96,7 @@ export async function putaran({ db, fcm, I, now = new Date(), log = console.log,
   cols.izin = { ...cols.izin, ...baruIzin, ...kembali };
   cols.bap = await ambil("bap", r => r.where("ts", ">=", sejak));
   try { cols.izinAju = { ...(await ambil("izinAju", r => r.where("ts", ">=", sejak))), ...(await ambil("izinAju", r => r.where("putusan.ts", ">=", sejak))) }; } catch (e) { log("Lewati izinAju:", e.code || e.message); cols.izinAju = {}; }
-  cols.izinGuru = { ...cols.izinGuru, ...(await ambil("izinGuru", r => r.where("ts", ">=", sejak))) };
+  cols.izinGuru = { ...cols.izinGuru, ...(await ambil("izinGuru", r => r.where("ts", ">=", sejak))), ...(await ambil("izinGuru", r => r.where("penggantiTs", ">=", sejak))) };
   cols.setoran = await ambil("setoran", r => r.where("ts", ">=", sejak));
   cols.dm = {}; // v6.33: fitur pesan dihapus — mk_dm tidak dibaca lagi (pesan lama tetap dibersihkan setelah 60 hari)
   // v5.63 Kabar Pondok: album, story, komentar, ❤ komentar, Barakallah baru (+ dokumen rujukannya: komentar induk, setoran kabar)
