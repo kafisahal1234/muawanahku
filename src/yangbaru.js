@@ -9,6 +9,12 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v8.97", tgl: "22 Des 2026", penting: true,
+    staf: ["Tahfidz punya menu Pantau Hafalan: santri yang mulai tertinggal beserta sebabnya, juz lama yang perlu diulang, dan rencana setoran pekan ini.",
+      "Saat mencatat setoran, jenis kesalahannya bisa dipilih (tajwid, ragu, lupa ayat, dan lainnya). Boleh dikosongkan.",
+      "Tasmi' yang lulus kini punya piagam berkop pondok yang siap dicetak.",
+      "Admin: Data Master, menu Pemakaian Akun, menampilkan akun yang lama tidak dibuka dan HP yang sedang masuk."],
+    wali: [] },
   { v: "v8.77", tgl: "22 Des 2026", penting: false,
     staf: ["Alamat login.muawanahqu.com kini membuka halaman umum dulu; ketuk Masuk untuk ke akun. Yang sudah masuk tetap langsung ke akunnya.", "Halaman umum punya poster geser (PSB dan pengenalan pondok). Admin mengaturnya di Data Master, menu Poster Tamu."],
     wali: ["Bila belum masuk akun, aplikasi kini membuka halaman umum dulu. Ketuk Masuk untuk melihat perkembangan ananda."] },
