@@ -161,7 +161,7 @@ export function uraiJawaban(mentah, nSumber) {
     if (s) status = s[1].toLowerCase(); if (l) lanjut = l[1].split("|").map(x => x.replace(/^[\s\d.*-]+|[\s*]+$/g, "")).filter(x => x.length > 5 && x.length < 110).slice(0, 3); }
   t = t.replace(/\n\s*\**(STA?T?U?S?|LAN?J?U?T?)?$/, m => (/[A-Z]{2}/.test(m) ? "" : m));
   t = t.replace(/[(«"]?\s*(?:[\u0600-\u06FF][\u0600-\u06FF\s،؛.:ﷺ]*){1}[)»"]?/g, m => ((m.match(/[\u0621-\u064A]{2,}/g) || []).length >= 3 ? " " : m)); // teks Arab hanya dari kitab
-  t = t.replace(/\[\s*S?\s*\d+(?:\s*[,;&]\s*S?\s*\d+)*\s*\]/gi, m => (m.match(/\d+/g) || []).map(Number).filter(n => n >= 1 && n <= nSumber).map(n => `[S${n}]`).join(""));
+  t = t.replace(/\[[S\d\s,;&]{1,80}\]/gi, m => !/\d/.test(m) ? m : (m.match(/\d+/g) || []).map(Number).filter(n => n >= 1 && n <= nSumber).map(n => `[S${n}]`).join(""));
   t = t.replace(/[ \t]+([.,;])/g, "$1").replace(/[ \t]{2,}/g, " ").trim();
   const pakai = [...new Set([...t.matchAll(/\[S(\d+)\]/g)].map(m => +m[1]))];
   if (!["langsung", "penerapan", "tidak-ada", "umum"].includes(status)) status = pakai.length ? "langsung" : "tidak-ada";
