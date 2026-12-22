@@ -9,7 +9,7 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
-  { v: "v8.97", tgl: "22 Des 2026", penting: false, staf: ["Maktabah: I'anatut Thalibin (lengkap 4 juz), Nihayatuz Zain, dan Bidayatul Mujtahid kini berupa teks yang bisa dicari, distabilo, dan diberi catatan, bukan foto halaman lagi. Teks Arab, terjemahnya menyusul."], wali: [] },
+  { v: "v8.98", tgl: "22 Des 2026", penting: false, staf: ["Maktabah: I'anatut Thalibin (lengkap 4 juz), Nihayatuz Zain, dan Bidayatul Mujtahid kini berupa teks yang bisa dicari, distabilo, dan diberi catatan, bukan foto halaman lagi. Teks Arab, terjemahnya menyusul."], wali: [] },
   { v: "v8.77", tgl: "22 Des 2026", penting: false,
     staf: ["Alamat login.muawanahqu.com kini membuka halaman umum dulu; ketuk Masuk untuk ke akun. Yang sudah masuk tetap langsung ke akunnya.", "Halaman umum punya poster geser (PSB dan pengenalan pondok). Admin mengaturnya di Data Master, menu Poster Tamu."],
     wali: ["Bila belum masuk akun, aplikasi kini membuka halaman umum dulu. Ketuk Masuk untuk melihat perkembangan ananda."] },
