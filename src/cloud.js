@@ -186,6 +186,10 @@ export async function sukaTamu(kabar, tambah) {
   b.update(FS.doc(DB, "mk_publik", kabar), { nTamu: FS.increment(tambah ? 1 : -1) }); await b.commit();
 }
 export async function sudahSukaTamu(kabar) { if (!uidKu()) return false; const x = await FS.getDocFromServer(FS.doc(DB, "mk_sukaTamu", kabar + "__" + uidKu())); return x.exists(); }
+// v8.93 penilaian aplikasi: satu per HP (mk_ulasan/<uid>); `ubah` memakai jam server supaya ringkasan server tidak terlewat
+export const uidSaya = () => uidKu();
+export async function tulisUlasan(d) { if (!uidKu()) throw new Error("Belum tersambung. Periksa internet lalu coba lagi."); await batasWaktu(FS.setDoc(FS.doc(DB, "mk_ulasan", uidKu()), { ...d, ubah: FS.serverTimestamp() }), 15000, "Internet lambat. Coba lagi sebentar."); }
+export async function aturUlasan(id, d) { await batasWaktu(FS.updateDoc(FS.doc(DB, "mk_ulasan", id), { ...d, ubah: FS.serverTimestamp() }), 15000, "timeout"); }
 // salinan kabar disusun ulang oleh akun staf: jumlah suka tamu yang sudah ada tidak boleh hilang
 export async function tulisPublik(id, obj) {
   if (!FS || !DB) return; const ref = FS.doc(DB, "mk_publik", id);

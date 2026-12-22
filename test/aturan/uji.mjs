@@ -189,6 +189,22 @@ await cek("staf tulis indeks publik", assertSucceeds(setDoc(doc(st9, "mk_publikI
   await cek("tamu batal suka", assertSucceeds(suka(tA, uA, -1)));
   await cek("jumlah suka tamu = 1", (async () => { const x = await getDoc(doc(tA, "mk_publik/tasmi-r1")); if (x.data().nTamu !== 1) throw new Error("nTamu " + x.data().nTamu); })());
   await cek("tanpa login suka ditolak", assertFails(updateDoc(doc(env.unauthenticatedContext().firestore(), "mk_publik/tasmi-r1"), { nTamu: 2 }))); }
+// v8.93 penilaian aplikasi
+{ const { serverTimestamp } = await import("firebase/firestore"), uA = "tamuU", tA = env.authenticatedContext(uA).firestore(), U = { bintang: 5, teks: "Bagus", nama: "Tamu", jenis: "tamu", versi: "v8.93", status: "tunggu", ts: 1 }, isi = x => ({ ...U, ubah: serverTimestamp(), ...x });
+  await cek("tamu menilai", assertSucceeds(setDoc(doc(tA, "mk_ulasan/" + uA), isi())));
+  await cek("tamu mengubah penilaiannya", assertSucceeds(setDoc(doc(tA, "mk_ulasan/" + uA), isi({ bintang: 4 }))));
+  await cek("menilai atas nama HP lain ditolak", assertFails(setDoc(doc(tA, "mk_ulasan/lain"), isi())));
+  await cek("bintang 6 ditolak", assertFails(setDoc(doc(tA, "mk_ulasan/" + uA), isi({ bintang: 6 }))));
+  await cek("langsung tampil tanpa Admin ditolak", assertFails(setDoc(doc(tA, "mk_ulasan/" + uA), isi({ status: "tampil" }))));
+  await cek("tamu mengaku ustadz ditolak", assertFails(setDoc(doc(tA, "mk_ulasan/" + uA), isi({ jenis: "staff" }))));
+  await cek("jam HP dipalsukan ditolak", assertFails(setDoc(doc(tA, "mk_ulasan/" + uA), isi({ ubah: new Date(9e12) }))));
+  await cek("tamu baca penilaian sendiri", assertSucceeds(getDoc(doc(tA, "mk_ulasan/" + uA))));
+  await cek("tamu baca semua penilaian ditolak", assertFails(getDocs(collection(tA, "mk_ulasan"))));
+  await cek("Admin baca semua penilaian", assertSucceeds(getDocs(collection(ad, "mk_ulasan"))));
+  await cek("Admin menyetujui & membalas", assertSucceeds(updateDoc(doc(ad, "mk_ulasan/" + uA), { status: "tampil", balas: "Jazakallah khairan", ubah: serverTimestamp() })));
+  await cek("Admin mengubah bintang ditolak", assertFails(updateDoc(doc(ad, "mk_ulasan/" + uA), { bintang: 5, ubah: serverTimestamp() })));
+  await cek("siapa saja baca ringkasan", assertSucceeds(getDoc(doc(env.unauthenticatedContext().firestore(), "mk_ulasanRingkas/ringkas"))));
+  await cek("Admin tulis ringkasan ditolak", assertFails(setDoc(doc(ad, "mk_ulasanRingkas/ringkas"), { n: 1 }))); }
 await cek("staf hapus kabar publik", assertSucceeds(deleteDoc(doc(st9, "mk_publik/tasmi-r1"))));
 // v6.18 laporan galat
 const GL = { pesan: "Cannot read properties of null", lokasi: "app.js:1:2", stack: "x", layar: "tab:home", versi: "v6.18", jenis: "tamu", akun: "", hp: "iOS 18 · Safari", n: 1, ts: 1 };

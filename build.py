@@ -195,7 +195,7 @@ html = f"""<!DOCTYPE html>
 <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&family=Noto+Sans+Arabic:wght@400;500;600;700&family=Montserrat:ital,wght@0,400;0,700;0,800;1,400&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="app.{CSSH}.css">
 <style>.mq-muat{{position:fixed;inset:0;z-index:89;background:radial-gradient(90% 60% at 50% 35%,rgba(242,197,94,.28),transparent 60%),linear-gradient(160deg,#12804F,#0B5D3B 55%,#063D27)}}</style></head>
-<body><div id="mq-muat" class="mq-muat"></div><div id="root"></div><script src="app.{JSH}.js"></script></body></html>"""
+<body><script>addEventListener("beforeinstallprompt",function(e){{e.preventDefault();window.__mqPasang=e}},{{once:true}})</script><div id="mq-muat" class="mq-muat"></div><div id="root"></div><script src="app.{JSH}.js"></script></body></html>"""
 open("dist/index.html", "w").write(html)
 # Halaman publik Kebijakan Privasi (alamat ini diisi di Google Play Console & App Store Connect): https://<domain>/privasi.html
 _pv = json.loads(subprocess.run(["node", "--input-type=module", "-e", "import('./src/privasi_isi.js').then(m => console.log(JSON.stringify([m.PRIVASI_HTML, m.PRIVASI_TGL])))"], capture_output=True, text=True, check=True).stdout)
