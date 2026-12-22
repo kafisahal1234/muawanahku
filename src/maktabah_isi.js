@@ -3,8 +3,7 @@ export const angkaArab = n => String(n).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨�
 export const hapusHarakat = t => (t || "").replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]/g, "");
 export const normAr = t => hapusHarakat(t).replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/ـ/g, "");
 
-// v8.62: fasal Safinah → halaman awal syarahnya di Kasyifatus Saja (tambah bila bagian syarah bertambah; lihat keluaran tools/kitab/kasyifah/rakit.py)
-export const SYARAH_SAFINAH = {0: 0, 1: 6, 2: 13, 3: 23};
+import { SYARAH_SAFINAH } from "./kasyifah_peta.js"; export { SYARAH_SAFINAH };
 export const halCetakKs = p => p < 13 ? p - 5 : p <= 121 ? p - 7 : p - 9; // cetakan 1298 H: PDF 11–12 ganda dengan 13–14
 
 export function halamanDari(m, d) {

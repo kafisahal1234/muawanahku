@@ -10,6 +10,7 @@
 //   halaman soal = soal → jawab → langkah → contoh → dasar di kitab → soal terkait → tanya lanjutan.
 // Layar: fiqih (tab Beranda · Topik · Tanya · Kitab · Tersimpan), fiqihBab {id}, fiqihMasalah {id}. Simpanan & riwayat di HP (mq:fq-*).
 import { useState, useEffect, useMemo } from "preact/hooks";
+import { RENTANG_KASYIFAH } from "./kasyifah_peta.js";
 import { html, nav, useApp, Icon, Sheet, Kerangka } from "./ui.js";
 import { toast } from "./store.js";
 import { Kepala } from "./tajwid_game.js";
@@ -237,20 +238,21 @@ function TabSaya({ keTab }) {
 
 // ---------- satu bab ----------
 // v8.59 fasal kitab per bab fiqih: [kitab, nama, fasal awal, fasal akhir] (nomor fasal di paket kitab)
+const KSF = (b, a) => (RENTANG_KASYIFAH[b] ? [["kasyifah", "Kasyifatus Saja", a || RENTANG_KASYIFAH[b][0], RENTANG_KASYIFAH[b][1]]] : []); // v8.63: rentang syarah ikut data
 const BAB_FASAL = {
-  thaharah: [["safinah", "Safinatun Najah", 5, 21], ["abisyuja", "Matan Abi Syuja'", 1, 14], ["fathulqarib", "Fathul Qarib", 1, 28], ["bulugh", "Bulughul Maram", 0, 9]],
-  sholat: [["safinah", "Safinatun Najah", 22, 50], ["abisyuja", "Matan Abi Syuja'", 15, 31]], jenazah: [["safinah", "Safinatun Najah", 51, 57], ["abisyuja", "Matan Abi Syuja'", 32, 32]],
-  zakat: [["safinah", "Safinatun Najah", 58, 58], ["abisyuja", "Matan Abi Syuja'", 33, 42], ["kasyifah", "Kasyifatus Saja", 8, 10]], puasa: [["safinah", "Safinatun Najah", 59, 66], ["abisyuja", "Matan Abi Syuja'", 43, 44], ["kasyifah", "Kasyifatus Saja", 11, 11]],
+  thaharah: [["safinah", "Safinatun Najah", 5, 21], ["abisyuja", "Matan Abi Syuja'", 1, 14], ["fathulqarib", "Fathul Qarib", 1, 28], ["bulugh", "Bulughul Maram", 0, 9], ...KSF("thaharah")],
+  sholat: [["safinah", "Safinatun Najah", 22, 50], ["abisyuja", "Matan Abi Syuja'", 15, 31], ...KSF("sholat")], jenazah: [["safinah", "Safinatun Najah", 51, 57], ["abisyuja", "Matan Abi Syuja'", 32, 32], ...KSF("jenazah")],
+  zakat: [["safinah", "Safinatun Najah", 58, 58], ["abisyuja", "Matan Abi Syuja'", 33, 42], ["kasyifah", "Kasyifatus Saja", 8, 10], ...KSF("zakat")], puasa: [["safinah", "Safinatun Najah", 59, 66], ["abisyuja", "Matan Abi Syuja'", 43, 44], ["kasyifah", "Kasyifatus Saja", 11, 11], ...KSF("puasa")],
   haji: [["abisyuja", "Matan Abi Syuja'", 45, 47], ["kasyifah", "Kasyifatus Saja", 12, 12]], muamalah: [["abisyuja", "Matan Abi Syuja'", 48, 74]], waris: [["abisyuja", "Matan Abi Syuja'", 75, 77]], nikah: [["abisyuja", "Matan Abi Syuja'", 78, 96]],
   jinayat: [["abisyuja", "Matan Abi Syuja'", 97, 112]], makanan: [["abisyuja", "Matan Abi Syuja'", 113, 117]], qadha: [["abisyuja", "Matan Abi Syuja'", 118, 129]],
   adabquran: [["tibyan", "At-Tibyan", 0, 42]], adabilmu: [["talim", "Ta'limul Muta'allim", 0, 48], ["ihya", "Ihya' Ulumiddin", 0, 18]], hati: [["riyadh", "Riyadhus Shalihin", 1, 6]] };
 const nFasal = id => (BAB_FASAL[id] || []).reduce((a, [, , x, y]) => a + y - x + 1, 0);
 function FasalBab({ id }) {
-  const [, segar] = useState(0), l = BAB_FASAL[id] || [], [buka, setBuka] = useState(l.length ? l[0][0] : "");
-  useEffect(() => { muatKitab().then(() => segar(x => x + 1)); setBuka(l.length ? l[0][0] : ""); }, [id]);
+  const [, segar] = useState(0), l = BAB_FASAL[id] || [], [buka, setBuka] = useState(l.length ? l[0][0] + l[0][2] : "");
+  useEffect(() => { muatKitab().then(() => segar(x => x + 1)); setBuka(l.length ? l[0][0] + l[0][2] : ""); }, [id]);
   if (!l.length) return null;
-  return html`<p class="bt-label">Fasal di kitab <small>Arab berharakat dan terjemah</small></p><div class="fq-fasal">${l.map(([k, nama, a, z]) => { const d = kitabSiap(k), on = buka === k, f = d ? d.fasal.filter(x => x.n >= a && x.n <= z) : [];
-    return html`<section key=${k}><button type="button" class="fq-fasal-j" aria-expanded=${on} onClick=${() => setBuka(on ? "" : k)}><${Sampul} m=${kitabById(k)} /><span class="fq-baris-t"><b>${nama}</b><small>${z - a + 1} fasal</small></span><${Icon} n="chev" s=${17} /></button>
+  return html`<p class="bt-label">Fasal di kitab <small>Arab berharakat dan terjemah</small></p><div class="fq-fasal">${l.map(([k, nama, a, z]) => { const d = kitabSiap(k), kk = k + a, on = buka === kk, f = d ? d.fasal.filter(x => x.n >= a && x.n <= z) : [];
+    return html`<section key=${kk}><button type="button" class="fq-fasal-j" aria-expanded=${on} onClick=${() => setBuka(on ? "" : kk)}><${Sampul} m=${kitabById(k)} /><span class="fq-baris-t"><b>${nama}</b><small>${z - a + 1} fasal</small></span><${Icon} n="chev" s=${17} /></button>
       ${on ? html`<div class="fq-fasal-l">${f.length ? f.map(x => html`<button type="button" onClick=${() => nav.go("maktabahBaca", { k, n: x.n, tr: 1 })}><span>${x.j}</span><${Icon} n="right" s=${15} /></button>`) : html`<p class="small">Memuat fasal…</p>`}</div>` : null}</section>`; })}</div>`;
 }
 export function FiqihBab({ id }) {
