@@ -12,6 +12,7 @@ export const RIWAYAT = [
   { v: "v8.99", tgl: "22 Des 2026", penting: false,
     staf: ["Maktabah: Ihya' Ulumiddin bertambah 19 halaman, yaitu Muqaddimah dan Kitab Ilmu bab 1 (keutamaan ilmu, belajar, dan mengajar), berharakat, dengan terjemah dan derajat haditsnya."],
     wali: ["Kitab Ihya' Ulumiddin bertambah: Muqaddimah dan bab keutamaan ilmu, belajar, dan mengajar."] },
+  { v: "v8.98", tgl: "22 Des 2026", penting: false, staf: ["Maktabah: I'anatut Thalibin (lengkap 4 juz), Nihayatuz Zain, dan Bidayatul Mujtahid kini berupa teks yang bisa dicari, distabilo, dan diberi catatan, bukan foto halaman lagi. Teks Arab, terjemahnya menyusul."], wali: [] },
   { v: "v8.97", tgl: "22 Des 2026", penting: true,
     staf: ["Tahfidz punya menu Pantau Hafalan: santri yang mulai tertinggal beserta sebabnya, juz lama yang perlu diulang, dan rencana setoran pekan ini.",
       "Saat mencatat setoran, jenis kesalahannya bisa dipilih (tajwid, ragu, lupa ayat, dan lainnya). Boleh dikosongkan.",

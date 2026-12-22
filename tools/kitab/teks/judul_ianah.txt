@@ -1,0 +1,76 @@
+3|1|Muqaddimah|مقدمة
+24|1|Bab Shalat|باب الصلاة
+31|2|Fasal: Syarat Shalat (Bersuci, Wudhu, Mandi, Najis)|فصل في شروط الصلاة
+65|2|Tayammum|تتمة في التيمم
+75|2|Yang Haram karena Hadats, Haid, dan Nifas|خاتمة فيما يحرم بالحدث
+123|2|Istinja'|تتمة في الاستنجاء
+143|2|Fasal: Tata Cara Shalat|فصل في صفة الصلاة
+223|2|Fasal: Sunnah Ab'adh dan Sujud Sahwi|فصل في أبعاض الصلاة ومقتضي سجود السهو
+238|2|Sujud Tilawah|تتمة في سجدة التلاوة
+242|2|Fasal: Yang Membatalkan Shalat|فصل في مبطلات الصلاة
+260|2|Fasal: Adzan dan Iqamah|فصل في الأذان والإقامة
+277|2|Fasal: Shalat Sunnah|فصل في صلاة النفل
+312|2|Fasal: Shalat Berjamaah|فصل في صلاة الجماعة
+369|2|Fasal: Shalat Jum'at|فصل في صلاة الجمعة
+418|2|Shalat Jamak dan Qashar|تتمة في القصر والجمع
+429|2|Fasal: Shalat Jenazah|فصل في الصلاة على الميت
+475|1|Bab Zakat|باب الزكاة
+506|2|Fasal: Menunaikan Zakat|فصل في أداء الزكاة
+535|2|Pembagian Ghanimah|تتمة في قسمة الغنيمة
+549|1|Bab Puasa|باب الصوم
+599|2|I'tikaf|تتمة في الاعتكاف
+606|2|Fasal: Puasa Sunnah|فصل في صوم التطوع
+617|1|Bab Haji|باب الحج
+666|2|Fasal: Larangan Ihram|فصل في محرمات الإحرام
+682|2|Hadyu, Kurban, Aqiqah, dan Nadzar|تتمة في الهدي والأضحية
+733|1|Bab Jual Beli|باب البيع
+761|2|Fasal: Khiyar Majlis, Syarat, dan Aib|فصل في خياري المجلس والشرط وخيار العيب
+773|2|Fasal: Hukum Barang Sebelum Diterima|فصل في حكم المبيع قبل القبض
+778|2|Fasal: Jual Beli Tanah, Pohon, dan Buah|فصل في بيع الأصول والثمار
+782|2|Fasal: Perselisihan Penjual dan Pembeli|فصل في اختلاف المتعاقدين
+786|2|Fasal: Utang (Qardh) dan Gadai|فصل في القرض والرهن
+807|2|Orang yang Bangkrut (Muflis)|تتمة في المفلس
+810|2|Fasal: Hajr (Pembatasan Harta)|فصل في الحجر
+817|2|Fasal: Hawalah (Pengalihan Utang)|فصل في الحوالة
+820|2|Dhaman (Penjaminan)|تتمة في الضمان
+828|1|Bab Wakalah dan Qiradh|باب في الوكالة والقراض
+851|2|Syirkah (Kerja Sama)|تتمة في الشركة
+855|2|Fasal: Syuf'ah|فصل في أحكام الشفعة
+857|1|Bab Ijarah (Sewa dan Upah)|باب في الإجارة
+875|2|Musaqah|تتمة في المساقاة
+879|1|Bab Ariyah (Pinjam Pakai)|باب في العارية
+890|2|Fasal: Ghashab|فصل في بيان أحكام الغصب
+896|1|Bab Hibah|باب في الهبة
+914|1|Bab Wakaf|باب في الوقف
+949|1|Bab Iqrar (Pengakuan)|باب في الإقرار
+962|1|Bab Wasiat|باب في الوصية
+989|1|Bab Faraidh (Waris)|باب الفرائض
+1006|2|Fasal: Asal Masalah|فصل في بيان أصول المسائل
+1012|2|Fasal: Wadi'ah (Titipan)|فصل في بيان أحكام الوديعة
+1017|2|Fasal: Luqathah (Barang Temuan)|فصل في بيان أحكام اللقطة
+1023|1|Bab Nikah|باب النكاح
+1105|2|Fasal: Kafa'ah (Kesepadanan)|فصل في الكفاءة
+1117|2|Fasal: Nikah dengan Hamba Sahaya|فصل في نكاح الأمة
+1122|2|Fasal: Mahar|فصل في الصداق
+1135|2|Walimah|خاتمة في الوليمة
+1148|2|Fasal: Giliran dan Nusyuz|فصل في القسم والنشوز
+1158|2|Fasal: Khulu'|فصل في الخلع
+1175|2|Fasal: Talak|فصل في الطلاق
+1204|2|Fasal: Rujuk|فصل في الرجعة
+1209|2|Fasal: Ila'|فصل في الإيلاء
+1212|2|Fasal: Zhihar|فصل في الظهار
+1215|2|Fasal: Iddah|فصل في العدة
+1240|2|Fasal: Nafkah|فصل في النفقة
+1285|2|Fasal: Hadhanah (Pengasuhan Anak)|فصل في الحضانة
+1294|1|Bab Jinayah (Pidana)|باب الجناية
+1319|1|Bab Riddah (Murtad)|باب في الردة
+1331|1|Bab Hudud|باب الحدود
+1358|2|Fasal: Ta'zir|فصل في التعزير
+1364|2|Fasal: Membela Diri (Shiyal)|فصل في الصيال
+1375|1|Bab Jihad|باب الجهاد
+1409|1|Bab Peradilan (Qadha)|باب القضاء
+1453|1|Bab Gugatan dan Bukti|باب الدعوى والبينات
+1467|2|Fasal: Jawaban atas Gugatan|فصل في جواب الدعوى
+1483|2|Fasal: Kesaksian|فصل في الشهادات
+1524|2|Sumpah|خاتمة في الأيمان
+1538|1|Bab Memerdekakan Hamba|باب في الإعتاق

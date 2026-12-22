@@ -26,6 +26,7 @@ os.makedirs("dist/quran", exist_ok=True)
 for _q in ["arab.json", "terjemah.json", "catatan.json", "lpmq.woff2", "baris.json"]: shutil.copy("aset_quran/" + _q, "dist/quran/" + _q)
 os.makedirs("dist/dzikir", exist_ok=True); shutil.copy("aset_dzikir/dzikir.json", "dist/dzikir/dzikir.json")
 if os.path.isdir("aset_tafsir"): shutil.copytree("aset_tafsir", "dist/tafsir", dirs_exist_ok=True)  # v8.9 Tafsir Kemenag per surah
+if os.path.isdir("aset_kitab"): shutil.rmtree("dist/kitab", ignore_errors=True); shutil.copytree("aset_kitab", "dist/kitab")  # v8.97 kitab besar (teks Arab), dimuat saat dibuka
 os.makedirs("dist/huruf", exist_ok=True)  # v8.70 huruf pembaca kitab (Naskh, Amiri) di hosting sendiri, bukan Google Fonts
 for _q in glob.glob("aset_huruf/*"): shutil.copy(_q, "dist/huruf/" + os.path.basename(_q))
 HURUFV = "1"  # sama dengan V di src/huruf_kitab.js
@@ -114,6 +115,7 @@ const jenisTetap = p => { const m = p.match(TETAP); return m ? m[1] + "." + m[2]
 function simpan(req, res) { if (!res || !res.ok || res.type === "opaque") return res; const k = res.clone(); caches.open(C).then(async c => {
   await c.put(req, k);
   const u = new URL(req.url); if (TETAP.test(u.pathname)) { const j = jenisTetap(u.pathname); (await c.keys()).forEach(r => { const p = new URL(r.url).pathname; if (p !== u.pathname && jenisTetap(p) === j) c.delete(r); }); }
+  if (/\/kitab\/\w+\.json$/.test(u.pathname)) (await c.keys()).forEach(r => { const l = new URL(r.url); if (l.pathname === u.pathname && l.search !== u.search) c.delete(r); }); // kitab besar: versi lama dibuang
 }); return res; }
 self.addEventListener("fetch", e => {
   const u = new URL(e.request.url);
