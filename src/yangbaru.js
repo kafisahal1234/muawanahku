@@ -9,6 +9,13 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v9.4", tgl: "22 Des 2026", penting: true,
+    staf: ["Di laptop, Beranda kini dua kolom: tugas hari ini di kiri, ayat dan doa hari ini di kanan.",
+      "Urutan menu Beranda dirapikan: menu kerja lebih dulu, lalu menu ibadah dan belajar.",
+      "Mode gelap lebih seragam, dan juz yang sedang dihafal kini terlihat terisi di peta 30 juz pada profil santri."],
+    wali: ["Beranda punya kartu ananda: hafalan 30 juz, kehadiran halaqah, ibadah dan adab, hafalan baru, serta kedisiplinan bulan ini dalam satu tempat.",
+      "Catatan setoran di tab Hafalan lebih ringkas: dikelompokkan per hari dan bisa disaring (hafalan baru, murojaah, tasmi').",
+      "Di laptop, halaman Beranda, Hafalan, dan Ananda kini dua kolom."] },
   { v: "v9.3", tgl: "22 Des 2026", penting: false, staf: ["Fathul Qarib dimuat utuh: bagian yang tadinya ditandai titik-titik kini lengkap dengan artinya."], wali: [] },
   { v: "v9.2", tgl: "22 Des 2026", penting: true,
     staf: ["Kuis Islami kini bersuara: bunyi saat menjawab, suasana kebun, dan bacaan qari setelah soal ayat. Tombol pengeras suara di kanan atas untuk mematikannya, rinciannya di Atur suara.",
