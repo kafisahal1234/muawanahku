@@ -15,6 +15,7 @@ final class LayarWeb: UIViewController {
     private var unduhan: [ObjectIdentifier: URL] = [:]
     private var statusTerang = true
     private var pantauPoster: Timer?
+    private var sedangMelihat = false
 
     init() {
         var a = URL(string: "https://login.muawanahqu.com/")!
@@ -74,22 +75,25 @@ final class LayarWeb: UIViewController {
         setNeedsStatusBarAppearanceUpdate()
     }
 
-    /// Selama poster Beranda ada di belakang jam, warnanya berganti-ganti: tepi atas layar dilihat sekali sedetik (gambar kecil 8 titik).
+    /// Selama poster Beranda ada di belakang jam, warnanya berganti-ganti: tepi atas layar dilihat tiap dua detik (gambar kecil 8 titik).
+    /// Permintaan berikutnya menunggu yang sebelumnya selesai, supaya tidak menumpuk di perangkat yang lambat.
     private func pantauTepi(_ ya: Bool) {
         pantauPoster?.invalidate()
         pantauPoster = nil
         guard ya else { return sesuaikanStatus(web.themeColor) }
         lihatTepi()
-        pantauPoster = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in self?.lihatTepi() }
+        pantauPoster = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in self?.lihatTepi() }
     }
 
     private func lihatTepi() {
-        guard UIApplication.shared.applicationState == .active, presentedViewController == nil, gagal == nil else { return }
+        guard !sedangMelihat, UIApplication.shared.applicationState == .active, presentedViewController == nil, gagal == nil else { return }
         let c = WKSnapshotConfiguration()
         c.rect = CGRect(x: 0, y: 0, width: web.bounds.width, height: max(20, view.safeAreaInsets.top))
         c.snapshotWidth = 8
         c.afterScreenUpdates = false
+        sedangMelihat = true
         web.takeSnapshot(with: c) { [weak self] gambar, _ in
+            self?.sedangMelihat = false
             guard let self, self.pantauPoster != nil, let g = gambar?.cgImage else { return }
             var titik = [UInt8](repeating: 0, count: 4)
             let ruang = CGColorSpaceCreateDeviceRGB(), info = CGImageAlphaInfo.premultipliedLast.rawValue
@@ -206,7 +210,9 @@ extension LayarWeb: WKNavigationDelegate {
     }
 
     func webViewWebContentProcessDidTerminate(_ w: WKWebView) {
+        NSLog("MuawanahQu: bagian web berhenti, dimuat ulang")
         pantauTepi(false)
+        sedangMelihat = false
         w.reload()
     }
 }
