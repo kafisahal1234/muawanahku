@@ -94,7 +94,12 @@ BAG = [("muqad", "Muqaddimah", "خُطْبَةُ الْكِتَابِ"), ("ilmu1
        ("dzk2", "Dzikir dan Doa, bab 2: Adab doa, shalawat, istighfar", "آدَابُ الدُّعَاءِ وَالصَّلَاةُ عَلَى النَّبِيِّ وَالِاسْتِغْفَارُ"),
        ("dzk3", "Dzikir dan Doa, bab 3: Doa para nabi dan salaf", "أَدْعِيَةٌ مَأْثُوْرَةٌ إِلٰى أَرْبَابِهَا"),
        ("dzk4", "Dzikir dan Doa, bab 4: Doa pilihan dan mohon perlindungan", "أَدْعِيَةٌ مُنْتَخَبَةٌ وَاسْتِعَاذَاتٌ"),
-       ("dzk5", "Dzikir dan Doa, bab 5: Doa untuk setiap keadaan", "الْأَدْعِيَةُ عِنْدَ كُلِّ حَادِثٍ")]
+       ("dzk5", "Dzikir dan Doa, bab 5: Doa untuk setiap keadaan", "الْأَدْعِيَةُ عِنْدَ كُلِّ حَادِثٍ"),
+       ("wrd0", "Kitab Susunan Wirid: pembuka", "كِتَابُ تَرْتِيْبِ الْأَوْرَادِ"),
+       ("wrd1", "Susunan Wirid, bab 1: Wirid siang", "أَوْرَادُ النَّهَارِ"),
+       ("wrd2", "Susunan Wirid, bab 1: Wirid malam", "أَوْرَادُ اللَّيْلِ"),
+       ("wrd3", "Susunan Wirid, bab 1: Sesuai keadaan orang", "اخْتِلَافُ الْأَوْرَادِ بِاخْتِلَافِ الْأَحْوَالِ"),
+       ("wrd4", "Susunan Wirid, bab 2: Shalat malam", "قِيَامُ اللَّيْلِ")]
 d = {"id": "ihya", "judul": "Ihya' Ulumiddin", "ar": "إِحْيَاءُ عُلُوْمِ الدِّيْنِ", "satuan": "Halaman", "bagian": [{"id": i, "j": j, "ar": a, "fasal": [f["n"] for f in fasal if f["b"] == i]} for i, j, a in BAG if tulis[i]],
      "fasal": [{k: v for k, v in f.items() if k != "b"} for f in fasal]}
 OUT = os.path.join(D, "../../../src/kitab_ihya.js")
