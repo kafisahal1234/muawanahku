@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v9.40", tgl: "23 Des 2026", penting: false,
+    staf: ["Maktabah: Kitab Adab Mencari Nafkah dari Ihya' Ulumiddin lengkap, 37 halaman baru: keutamaan bekerja, jual beli, riba, pesanan, upah, bagi hasil, kejujuran berdagang, utang, serta adab di pasar."],
+    wali: ["Kitab Adab Mencari Nafkah dari Ihya' Ulumiddin (keutamaan bekerja, jujur berdagang, melunasi utang) kini bisa dibaca di Maktabah."] },
   { v: "v9.38", tgl: "23 Des 2026", penting: false,
     staf: ["Maktabah: Kitab Adab Nikah dari Ihya' Ulumiddin lengkap, 56 halaman baru: anjuran menikah, manfaat dan bahayanya, akad, memilih pasangan, adab suami dan istri, kelahiran anak, serta talak."],
     wali: ["Kitab Adab Nikah dari Ihya' Ulumiddin (memilih pasangan, hak suami dan istri, menyambut kelahiran anak) kini bisa dibaca di Maktabah."] },
