@@ -1,6 +1,7 @@
 // v9.30 Golongan umur pemain kuis (keputusan pengguna 23 Des 2026: untuk semua umur; cukup tiga pilihan: Anak-anak, Remaja, Dewasa. Balita ada di Anak-anak, orang tua di Dewasa),
 // nama main, dan antrean poin untuk papan peringkat (dikirim oleh kuis_peringkat.js). Semua di HP:
 //   mq:kuis-gol[:<akun>] golongan · mq:kuis-nama[:<akun>] nama di papan · mq:kuis-antre[:<akun>] [{g, w (Senin pekan), p}]
+import { kataKasar } from "./lapor_isi.js";
 import * as L from "./logic.js";
 import { pelaku } from "./kabar.js";
 import { identitasTamu } from "./kuis_tamu.js";
@@ -32,12 +33,11 @@ export const akhiranGol = () => (idGol() === "anak" ? "~anak" : "");
 
 // ---------- nama main ----------
 export const MAKS_NAMA = 20;
-const KASAR = /\b(anjing|babi|bangsat|bajingan|kontol|memek|ngentot|jancok|jancuk|asu|goblok|tolol|setan|iblis|tai|pelacur|perek|lonte|bego|kampret|fuck|shit|bitch|sex|porno?)\b/i;
 export const rapikanNama = t => String(t || "").replace(/[^\p{L}\p{M}\p{N} '.-]/gu, "").replace(/\s+/g, " ").trimStart().slice(0, MAKS_NAMA);
 /** alasan nama ditolak, "" = boleh */
 export function cekNama(t) {
   const n = rapikanNama(t).trim(); if (n.length < 2) return "Tulis nama minimal 2 huruf.";
-  if (/\d{5,}/.test(n.replace(/[ .-]/g, ""))) return "Jangan menulis nomor HP."; if (!/\p{L}{2}/u.test(n)) return "Pakai huruf, ya."; if (KASAR.test(n)) return "Pilih nama yang baik.";
+  if (/\d{5,}/.test(n.replace(/[ .-]/g, ""))) return "Jangan menulis nomor HP."; if (!/\p{L}{2}/u.test(n)) return "Pakai huruf, ya."; if (kataKasar(n)) return "Pilih nama yang baik.";
   return "";
 }
 // disimpan per kelompok simpanan: nama anak tidak bercampur dengan nama orang tuanya
@@ -46,9 +46,9 @@ export const namaMain = () => baca(kunciNama(), "");
 export const setNama = n => tulis(kunciNama(), rapikanNama(n).trim());
 const SAMARAN = ["Kurma", "Zaitun", "Delima", "Anggur", "Bidara", "Lebah", "Merpati", "Bintang", "Fajar", "Melati"];
 export const samaran = () => SAMARAN[Math.floor(Math.random() * SAMARAN.length)] + " " + (100 + Math.floor(Math.random() * 900));
-/** usulan nama: staf = nama panggilan, tamu dewasa = kata pertama namanya, wali dan anak = nama samaran */
+/** usulan nama: staf = nama panggilan, tamu dewasa = kata pertama namanya, wali, remaja, dan anak = nama samaran */
 export function usulNama() {
-  const p = pelaku(); if (idGol() === "anak" || /^w_/.test(p || "")) return samaran();
+  const p = pelaku(); if (idGol() !== "dewasa" || /^w_/.test(p || "")) return samaran();
   if (p) { const s = L.staffById && L.staffById(p); const n = s && rapikanNama(s.panggilan || (s.nama || "").replace(/^(ust(adz|adzah)?\.?|ustz?\.?)\s*/i, "").split(" ")[0]); return n && !cekNama(n) ? n : samaran(); }
   const t = identitasTamu(), n = t && rapikanNama(String(t.nama || "").split(" ")[0]); return n && !cekNama(n) ? n : samaran();
 }

@@ -10,6 +10,7 @@ import { pelaku } from "./kabar.js";
 import { tambahPapan, atasPapan, letakPapan, hapusPapan, uidSaya } from "./cloud.js";
 import { GOL, gol, idGol, namaMain, setNama, usulNama, samaran, cekNama, rapikanNama, MAKS_NAMA, seninIni, antrean, simpanAntrean } from "./kuis_gol.js";
 import { bunyi } from "./kuis_suara.js";
+import { LaporSheet, tampilIsi } from "./lapor_isi.js";
 
 const N = 20, JEDA = 20500, MAKS = 400, KL = "mq:papan-lokal", UMUR = 60000;
 const JENIS = { staff: "Ustadz", wali: "Wali santri", tamu: "Tamu" };
@@ -64,20 +65,21 @@ function usePapan(w, g) {
 }
 let _w = "pekan", _g = "";
 export function TabPeringkat() {
-  useApp(); const [w, setW] = useState(_w), [g, setG] = useState(_g || idGol()), [nama, setNamaBuka] = useState(false), [hapus, setHapus] = useState(null), [d, muat] = usePapan(w === "pekan" ? seninIni() : "semua", g);
-  const id = idKu(), kini = namaMain(), m = nav.user && nav.user.kind === "staff" && me(), admin = !!(m && (m.rolesAsli || m.roles || []).includes("admin")), l = (d && d.l) || [], ada = l.some(x => x.id === id), tiga = l.slice(0, 3), menunggu = antrean().filter(x => x.g === idGol()).reduce((a, x) => a + x.p, 0);
-  const baris = x => html`<li key=${x.g + x.id} class=${x.id === id ? "saya" : ""}><b class="ke">${x.ke}</b><${Avatar} x=${x} /><span><b>${x.nama}</b><small>${x.id === id ? "Anda" : JENIS[x.jenis] || ""}${g === "semua" ? ` · ${(gol(x.g) || {}).n || ""}` : ""}</small></span><b class="poin">${angka(x.poin)}</b>${admin && x.id !== id ? html`<button type="button" aria-label=${"Hapus " + x.nama + " dari papan"} onClick=${() => setHapus(x)}><${Icon} n="x" s=${17} w=${2.4} /></button>` : null}</li>`;
+  useApp(); const [w, setW] = useState(_w), [g, setG] = useState(_g || idGol()), [nama, setNamaBuka] = useState(false), [hapus, setHapus] = useState(null), [lapor, setLapor] = useState(null), [d, muat] = usePapan(w === "pekan" ? seninIni() : "semua", g);
+  const id = idKu(), kini = namaMain(), m = nav.user && nav.user.kind === "staff" && me(), admin = !!(m && (m.rolesAsli || m.roles || []).includes("admin")), pekan = w === "pekan" ? seninIni() : "semua", tj = x => [pekan, x.g, x.id].join("."), l = ((d && d.l) || []).filter(x => x.id === id || tampilIsi(tj(x), "")), ada = l.some(x => x.id === id), tiga = l.slice(0, 3), menunggu = antrean().filter(x => x.g === idGol()).reduce((a, x) => a + x.p, 0);
+  const baris = x => html`<li key=${x.g + x.id} class=${x.id === id ? "saya" : ""}><b class="ke">${x.ke}</b><${Avatar} x=${x} /><span><b>${x.nama}</b><small>${x.id === id ? "Anda" : JENIS[x.jenis] || ""}${g === "semua" ? ` · ${(gol(x.g) || {}).n || ""}` : ""}</small></span><b class="poin">${angka(x.poin)}</b>${admin && x.id !== id ? html`<button type="button" aria-label=${"Hapus " + x.nama + " dari papan"} onClick=${() => setHapus(x)}><${Icon} n="x" s=${17} w=${2.4} /></button>` : !admin && x.id !== id ? html`<button type="button" class="lp" aria-label=${"Laporkan nama " + x.nama} onClick=${() => setLapor(x)}><${Icon} n="flag" s=${16} w=${2.1} /></button>` : null}</li>`;
   return html`<div class="qz-papan"><div class="qz-seg" role="tablist">${[["pekan", "Pekan ini"], ["semua", "Semua waktu"]].map(([k, n]) => html`<button type="button" role="tab" key=${k} aria-selected=${w === k} class=${w === k ? "on" : ""} onClick=${() => { bunyi("ketuk"); _w = k; setW(k); }}>${n}</button>`)}</div>
     <div class="qz-chips">${[...GOL.map(x => [x.id, x.n]), ["semua", "Semua"]].map(([k, n]) => html`<button type="button" key=${k} aria-pressed=${g === k} class=${g === k ? "on" : ""} onClick=${() => { bunyi("ketuk"); _g = k; setG(k); }}>${n}</button>`)}</div>
     ${!kini ? html`<section class="qz-ajak"><div><b>Ikut papan peringkat</b><small>${menunggu ? `${angka(menunggu)} poin Anda menunggu nama main.` : "Pilih nama main, lalu poin Anda ikut dihitung."}</small></div><button type="button" onClick=${() => setNamaBuka(true)}>Pilih nama</button></section>` : null}
     ${!d ? html`<${Kerangka} n=${5} />` : d.galat ? html`<div class="qz-kosong"><p>${d.galat}</p><button type="button" onClick=${muat}>Coba lagi</button></div>`
       : !l.length ? html`<div class="qz-kosong"><p>${w === "pekan" ? "Belum ada yang main pekan ini. Jadilah yang pertama." : "Belum ada pemain di sini."}</p></div>`
-      : html`${tiga.length === 3 ? html`<div class="qz-podium">${[1, 0, 2].map(i => { const x = tiga[i]; return html`<div key=${i} class=${"p" + (i + 1) + (x.id === id ? " saya" : "")}><${Mahkota} k=${i} /><${Avatar} x=${x} /><b>${x.nama}</b><small>${angka(x.poin)} poin</small><i>${x.ke}</i></div>`; })}</div>` : null}
+      : html`${tiga.length === 3 ? html`<div class="qz-podium">${[1, 0, 2].map(i => { const x = tiga[i]; return html`<div key=${i} role=${x.id === id ? null : "button"} tabindex=${x.id === id ? null : 0} aria-label=${x.id === id ? null : `${x.nama}, peringkat ${x.ke}. Laporkan nama`} onClick=${() => x.id !== id && (admin ? setHapus(x) : setLapor(x))} class=${"p" + (i + 1) + (x.id === id ? " saya" : "")}><${Mahkota} k=${i} /><${Avatar} x=${x} /><b>${x.nama}</b><small>${angka(x.poin)} poin</small><i>${x.ke}</i></div>`; })}</div>` : null}
         <ol class="qz-daftar">${(tiga.length === 3 && !admin ? l.slice(3) : l).map(baris)}</ol>
         ${d.s && !ada ? html`<ol class="qz-daftar diri">${baris({ ...d.s, id, g, jenis: jenisKu() })}</ol>` : null}`}
     ${kini ? html`<button type="button" class="qz-ubah" onClick=${() => setNamaBuka(true)}>Nama main Anda: <b>${kini}</b><span>Ubah</span></button>` : null}
-    <p class="qz-ket">Poin dari semua level dan permainan dihitung. Papan pekan ini mulai lagi setiap Senin.</p>
+    <p class="qz-ket">Poin dari semua level dan permainan dihitung. Papan pekan ini mulai lagi setiap Senin. Ada nama yang tidak pantas? Ketuk benderanya, atau ketuk pemain di podium.</p>
     <${LembarNama} open=${nama} onClose=${() => setNamaBuka(false)} onSimpan=${muat} />
+    ${lapor ? html`<${LaporSheet} x=${{ jenis: "nama", target: tj(lapor), isi: lapor.nama, dari: "" }} onClose=${() => setLapor(null)} />` : null}
     <${Confirm} open=${!!hapus} danger title="Hapus dari papan?" text=${hapus ? `"${hapus.nama}" dihapus dari papan ini. Bila ia main lagi, namanya bisa muncul kembali.` : ""} yes="Hapus" onYes=${async () => { const x = hapus; setHapus(null); try { if (S.cloud) await hapusPapan(w === "pekan" ? seninIni() : "semua", x.g, x.id); toast("Sudah dihapus dari papan"); muat(); } catch (e) { toast("Belum bisa dihapus.", "err"); } }} onNo=${() => setHapus(null)} /></div>`;
 }
 /** tiga teratas pekan ini di Beranda kuis */
