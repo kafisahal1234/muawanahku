@@ -97,9 +97,11 @@ final class UjiLayar: XCTestCase {
         potret("9-jadwal-sholat")
         app.links.matching(NSPredicate(format: "label CONTAINS 'Atur adzan'")).firstMatch.tap()
         ada(app.navigationBars["Adzan"], 10, "Atur adzan tidak membuka layar adzan")
+        sleep(3)
+        potret("10-adzan-terang")
         XCUIDevice.shared.appearance = .dark
-        sleep(1)
-        potret("10-adzan-gelap")
+        sleep(8) // simulator di komputer uji lambat berganti warna
+        potret("11-adzan-gelap")
         XCUIDevice.shared.appearance = .light
     }
 }
