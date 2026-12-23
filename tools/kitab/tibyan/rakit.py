@@ -83,7 +83,7 @@ for b in FASAL:
 d = {"id": "tibyan", "judul": "At-Tibyan fi Adabi Hamalatil Qur'an", "ar": "التِّبْيَانُ فِيْ آدَابِ حَمَلَةِ الْقُرْآنِ", "satuan": "Fasal", "satuanJamak": "fasal", "bagian": bag, "fasal": out}
 head = """// At-Tibyan fi Adabi Hamalatil Qur'an — Imam An-Nawawi (w. 676 H). Lengkap: Muqaddimah dan Bab 1–10.
 // Teks: korpus OpenITI (0676Nawawi.Tibyan.ShamAY0034087-ara1, dibandingkan Shamela0001969-ara1); ayat dari Mushaf Standar Indonesia (Kemenag).
-// Harakat & terjemah disusun tim pondok (dibantu AI) — perlu dicek ustadz. Dibangun: python3 tools/kitab/tibyan/rakit.py
+// Harakat & terjemah disusun dengan bantuan AI, perlu dicek kembali. Dibangun: python3 tools/kitab/tibyan/rakit.py
 export const TIBYAN = """
 if "{" in "".join(x.get("ar", "") for f in out for x in f["isi"]): salah += 1; print("KURAWAL TERSISA")
 p = os.path.join(D, "../../../src/kitab_tibyan.js")

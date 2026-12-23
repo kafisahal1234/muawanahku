@@ -5,6 +5,7 @@ import { muatPdf } from "./pdf.js";
 import { APP_LOGO } from "./logo_app.js";
 import { MAZHAB } from "./fiqih_peta.js";
 import { susunJawab, pecahJawab, vonisInti, kitabSumber } from "./susun_jawab.js";
+import { PENGINGAT } from "./pengingat.js";
 import { siapkanHurufKitab } from "./huruf_kitab.js";
 import { sekarangWib } from "./waktu.js";
 
@@ -121,6 +122,8 @@ export async function jawabanPdf({ tanya, t, sumber = [], kutipan, doa, topik })
     }
   });
 
+  y += 3; kotak(PENGINGAT.judul, PENGINGAT.isi, { x: X, lebar: L });
+
   // dalil: teks kitabnya, terjemah, dan tempatnya
   const l = sumber.filter(s => s !== utama), berAr = l.filter(s => s.ar || (s.tr && !/^(masalah|istilah)$/.test(s.jn || "")));
   if (utama && utama.sumber) { y += 2; tulis(`Sumber: ${utama.sumber}`, { x: X, lebar: L, uk: 9, warna: REDUP }); }
@@ -132,7 +135,7 @@ export async function jawabanPdf({ tanya, t, sumber = [], kutipan, doa, topik })
   }
   const n = pdf.getNumberOfPages();
   for (let i = 1; i <= n; i++) { pdf.setPage(i); pdf.setDrawColor(...GARIS); pdf.setLineWidth(0.25); pdf.line(KIRI, 281, KIRI + LEBAR, 281); huruf(false, 7.8); pdf.setTextColor(...REDUP);
-    pdf.text("Disusun tim pondok dibantu AI dari kitab yang dirujuk. Bukan fatwa; bila ragu, tanyakan kepada ustadz.", KIRI, 285.5); pdf.text("Pondok Tahfidz Modern Kampung Qur'an Al Muawanah, login.muawanahqu.com", KIRI, 289.3); pdf.text(`${i} dari ${n}`, KIRI + LEBAR, 285.5, { align: "right" }); }
+    pdf.text(PENGINGAT.singkat, KIRI, 285.5); pdf.text("MuawanahQu, login.muawanahqu.com", KIRI, 289.3); pdf.text(`${i} dari ${n}`, KIRI + LEBAR, 285.5, { align: "right" }); }
   const nama = `Tanya Kitab - ${bersih(tanya).replace(/[^\p{L}\p{N} ,-]+/gu, "").replace(/\s+/g, " ").trim().slice(0, 70).trim()}.pdf`, blob = pdf.output("blob");
   return { nama, blob, halaman: n, file: typeof File === "function" ? new File([blob], nama, { type: "application/pdf" }) : null };
 }
