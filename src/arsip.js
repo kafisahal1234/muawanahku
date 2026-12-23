@@ -1,4 +1,4 @@
-// v9.31 Tutup tahun pelajaran & arsip santri.
+// v9.33 Tutup tahun pelajaran & arsip santri.
 // mk_arsip/<tahun mulai>__<idSantri> = ringkasan satu santri selama satu tahun pelajaran (dibekukan: tidak ikut berubah saat santri naik kelas,
 // pindah asrama, atau tahun pelajaran berganti). Ditulis Admin; dibaca Admin, Mudir, dan para Wadir; dimuat per tahun saat dibuka.
 // Tidak ada data yang dihapus: setoran, absen, nilai, dan izin tetap tersimpan di tempatnya.

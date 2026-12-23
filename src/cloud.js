@@ -24,7 +24,7 @@ let APP = null, FS = null, DB = null, AUTH = null;
 // Aturan database hanya membuka data pondok untuk perangkat yang punya sesi sah: dibuat saat ustadz/wali masuk dan
 // diperiksa di server (sidik kata sandi / kode akses). Penulisan sesi menunggu konfirmasi server, bukan antrean HP.
 const batasWaktu = (p, ms, pesan) => Promise.race([p, new Promise((_, r) => setTimeout(() => r(Object.assign(new Error(pesan), { code: "timeout" })), ms))]);
-const uidKu = () => (AUTH && AUTH.currentUser ? AUTH.currentUser.uid : null);
+export const uidKu = () => (AUTH && AUTH.currentUser ? AUTH.currentUser.uid : null);
 async function pastikanAuth() {
   for (let i = 0; i < 40 && AUTH && !AUTH.currentUser; i++) await new Promise(r => setTimeout(r, 250));
   if (!uidKu()) throw Object.assign(new Error("Belum tersambung ke database pondok. Periksa internet lalu coba lagi."), { code: "offline" });

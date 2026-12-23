@@ -116,6 +116,7 @@ export const BANTUAN_LAYAR = {
   artikel: ["Artikel Islami", ["Pilih kategori di atas atau cari judul.", "Artikel dibuka di situs aslinya. Simpan untuk dibaca nanti."]],
   video: ["Video Islami", ["Pilih kategori atau cari judul dan nama ustadz.", "Video yang belum selesai ditonton muncul di Lanjutkan menonton."]],
   ulasanAdmin: ["Ulasan pengguna", ["Bintang langsung dihitung; tulisan baru tampil setelah Anda setujui."]],
+  laporanIsi: ["Laporan konten", ["Komentar atau story yang dilaporkan pembaca, dikumpulkan per isi.", "Hapus bila memang tidak pantas, atau biarkan tampil bila tidak ada masalah.", "Putuskan paling lambat 24 jam setelah dilaporkan."]],
   laporanGalat: ["Laporan galat", ["Kesalahan aplikasi yang terjadi di HP pengguna, dikelompokkan.", "Salin untuk Tim IT, lalu tandai selesai bila sudah diperbaiki."]],
   notifikasi: ["Notifikasi", ["Aktifkan supaya pengingat dan kabar masuk ke HP ini.", "iPhone: pasang aplikasi di layar utama dulu."]],
   pengetahuanAI: ["Pengetahuan AI", ["Tulis informasi pondok yang perlu diketahui Asisten AI."]],

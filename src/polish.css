@@ -7697,8 +7697,29 @@ html[data-tema=gelap] .bjq .bl-pilih.mk button.salah{box-shadow:0 0 0 2px #E0645
 
 /* v9.30 Pemakaian Akun: tanda sandi awal */
 .pa-sandi{color:#B45309;font-weight:600}html[data-tema=gelap] .pa-sandi{color:#FBBF24}
+/* v9.31 Lapor isi & akun yang disembunyikan */
+.lpi{display:flex;flex-direction:column;gap:12px}
+.lpi-isi{margin:0;padding:10px 14px;border-radius:12px;background:#F1F5F3;color:#24332C;font-size:14.5px;line-height:1.5;overflow-wrap:anywhere}
+.lpi-al{display:flex;flex-direction:column}
+.lpi-al button{display:flex;align-items:center;gap:12px;min-height:48px;padding:0 4px;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;font:inherit;font-size:15px;text-align:left;cursor:pointer}
+.lpi-al button:last-child{border-bottom:0}
+.lpi-al i{flex:none;box-sizing:border-box;width:22px;height:22px;border-radius:50%;border:2px solid #9AACA3}
+.lpi-al .on{font-weight:700}.lpi-al .on i{border:7px solid #0F6B4A}
+.lpi-cat{margin:0;font-size:13px;line-height:1.5;color:#55645C}
+.lpi-l>div{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;border-bottom:1px solid var(--line)}.lpi-l>div:last-child{border-bottom:0}
+.lpi-l b{min-width:0;font-size:15px}.lpi-l .btn-s{flex:none;min-height:44px;padding:0 4px;border:0;background:none;color:var(--g-teks);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.lpi-k{display:flex;flex-direction:column;gap:10px}.lpi-k+.lpi-k{margin-top:12px}
+.lpi-a{margin:0}.lpi-a b,.lpi-a span{display:block}.lpi-a b{font-size:15.5px}.lpi-a span{font-size:13px;color:#55645C}
+.lpi-foto{width:120px;aspect-ratio:9/16;object-fit:cover;border-radius:12px}
+.lpi-dari{margin:0;padding:0;list-style:none;font-size:14px;line-height:1.6}
+.ia-lapor{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:0 16px;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}.ia-lapor b{flex:1;font-size:15px}
+html[data-tema=gelap] .lpi-isi{background:#26312C;color:#EAF1ED}
+html[data-tema=gelap] .lpi-cat,html[data-tema=gelap] .lpi-a span{color:#A9B8B0}
+html[data-tema=gelap] .lpi-al i{border-color:#71857B}html[data-tema=gelap] .lpi-al .on i{border-color:#3FA57A}
+/* pemberitahuan selalu di atas lembar komentar dan story */
+.toast{z-index:200}.ig-kunci .toast,.sv-buka .toast{bottom:auto;top:calc(var(--safe-t,env(safe-area-inset-top,0px)) + 16px)}
 
-/* ===== v9.31 Tutup tahun pelajaran & arsip santri ===== */
+/* ===== v9.33 Tutup tahun pelajaran & arsip santri ===== */
 .ttp-k{display:flex;gap:12px;align-items:flex-start;margin-bottom:12px}.ttp-k>i{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:15px;border:2px solid var(--line);color:var(--mut)}
 .ttp-k b{display:block;font-size:16px;line-height:1.35;padding-top:3px}.ttp-k small{display:block;margin-top:3px;font-size:13.5px;line-height:1.5;color:var(--mut)}.ttp-l.ok .ttp-k>i{background:#0F6B4A;border-color:#0F6B4A;color:#fff}
 .ttp-link{min-height:44px;padding:0;border:0;background:none;color:var(--g-teks);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.nk-ingat .ttp-link{min-height:32px;color:inherit}
