@@ -29,6 +29,7 @@ import { bolehKelolaBuku } from "./buku_pdf.js";
 import { cariTanya, cocokTegas, cocokKira, cocokDekat } from "./tanya_kitab.js"; // v9.39 jawaban cepat di hasil cari
 import { kitabMasalah } from "./bank_tanya.js";
 import { vonisInti } from "./susun_jawab.js";
+import { PENGINGAT } from "./pengingat.js";
 import { useTemaKitab, TombolTema, PilihTema, temaKitab, setTemaKitab } from "./tema_kitab.js"; // v8.55
 
 const LS = { baca(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }, tulis(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } } };
@@ -154,7 +155,7 @@ function JawabCepat({ j, q }) {
   const { m, dekat } = j, inti = m ? m.ringkas || (m.syafii || [])[0] || "" : "", v = inti ? vonisInti(inti) : null, k = m ? kitabMasalah(m) : [];
   const buka = x => nav.go("fiqihMasalah", { id: x.id });
   return html`<section class=${"mk-jawab" + (v ? " n-" + v.nada : "")}>
-    ${m ? html`<header><b>Kesimpulan</b>${v ? html`<span>${v.t}</span>` : null}</header><h3>${m.t}</h3><p>${inti}</p>${k.length ? html`<small>Dasarnya dari ${k.join(", ")}</small>` : null}` : html`<header><b>Mungkin maksud Anda</b></header>`}
+    ${m ? html`<header><b>Kesimpulan</b>${v ? html`<span>${v.t}</span>` : null}</header><h3>${m.t}</h3><p>${inti}</p>${k.length ? html`<small>Dasarnya dari ${k.join(", ")}</small>` : null}<small class="mk-jawab-ingat">${PENGINGAT.singkat}</small>` : html`<header><b>Mungkin maksud Anda</b></header>`}
     ${dekat.map(x => html`<button type="button" class="mk-jawab-b" onClick=${() => buka(x)} key=${x.id}><span>${x.t}</span><${Icon} n="right" s=${15} /></button>`)}
     <div>${m ? html`<button type="button" class="utama" onClick=${() => buka(m)}>Baca jawaban lengkap</button>` : null}<button type="button" onClick=${() => nav.go("tanyaKitab", { q: q.trim(), t: Date.now() })}>Tanya Kitab</button></div></section>`;
 }
