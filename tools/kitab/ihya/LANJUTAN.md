@@ -4,10 +4,10 @@ Catatan serah terima supaya siapa pun bisa meneruskan. Diperbarui setiap rilis.
 
 ## Posisi terakhir
 
-- Terbit: Muqaddimah, Kitab Ilmu, Qawa'idul 'Aqa'id, Asrar Thaharah, Shalat, Zakat, Puasa, Haji, Adab Tilawah Al-Qur'an, Dzikir & Doa, Tertib Wirid (rubu' ibadah lengkap), Adab Makan = halaman n 0–592 (`i05.txt`–`i70.txt`, bab 5 Kitab Ilmu di `i1.json`–`i4.json`).
-- **Berikutnya: Kitab Adab Nikah**, baris OpenITI 15557–17127, n mulai 593, berkas mulai `i71.txt`.
-- Sesudahnya: Mencari Nafkah 17128, Halal Haram 18339, Persaudaraan 21424, 'Uzlah 24033, Safar 25087, Sama' 26202, Amar Ma'ruf 27991, Akhlak Nabi 30326, lalu rubu' muhlikat mulai 30923 (berkas sumber 69.625 baris).
-- Setelah Ihya' selesai: Tafsir Jalalain juz 1–29 (lihat bagian bawah).
+- Terbit: Muqaddimah, Kitab Ilmu, Qawa'idul 'Aqa'id, Asrar Thaharah, Shalat, Zakat, Puasa, Haji, Adab Tilawah Al-Qur'an, Dzikir & Doa, Tertib Wirid (rubu' ibadah lengkap), Adab Makan, Adab Nikah = halaman n 0–648 (`i05.txt`–`i77.txt`, bab 5 Kitab Ilmu di `i1.json`–`i4.json`).
+- **Berikutnya: Kitab Adab Mencari Nafkah**, baris OpenITI 17128–18338, n mulai 649, berkas mulai `i78.txt`.
+- Sesudahnya: Halal Haram 18339, Persaudaraan 21424, 'Uzlah 24033, Safar 25087, Sama' 26202, Amar Ma'ruf 27991, Akhlak Nabi 30326, lalu rubu' muhlikat mulai 30923 (berkas sumber 69.625 baris).
+- Tafsir Jalalain juz 1–29: **dilewati dulu, jangan dikerjakan sampai pemilik aplikasi memintanya** (keputusan 23 Des 2026).
 
 ## Keputusan pemilik aplikasi
 
@@ -29,6 +29,7 @@ Catatan serah terima supaya siapa pun bisa meneruskan. Diperbarui setiap rilis.
 5. Daftarkan bagian di `BATAS` (`urai.py`) dan `BAG` (`rakit.py`). Salah ketik sumber: `BETUL` di `urai.py` (kunci = baris awal bagian, tiap pola harus ketemu tepat sekali).
 6. `python3 tools/kitab/ihya/urai.py $F && python3 tools/kitab/ihya/rakit.py` harus "beda 0" dan tanpa pesan BETUL.
 7. Harakat: `node tools/kitab/ihya/alat/ambil.mjs <n awal> /tmp/cek`, lalu `KITAB_DIR=/tmp/cek/pola python3 tools/kitab/riyadh/cek_pola.py` dan `python3 tools/kitab/banding_harakat.py /tmp/cek/teks.json <folder CATT>`. Hasilnya dibaca satu per satu; model sering keliru, yang dibetulkan hanya yang memang salah.
+8. Cari bagian yang hilang: sebagian matan di sumber tertimpa takhrij `(n) حديث …`. `python3 -I tools/kitab/ihya/alat/hilang.py tools/kitab/ihya/src.json $J <bagian…>` membandingkannya dengan JK000001; potongan yang hilang dikembalikan lewat `BETUL`.
 
 Gaya harakat: sukun pada huruf mad (`فِيْ`, `الدِّيْنِ`), alif kecil (`عَلٰى`, `هٰذَا`, `ذٰلِكَ`), `اللهُ`, `لِلّٰهِ`, `اللّٰهُمَّ`.
 
