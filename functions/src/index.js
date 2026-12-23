@@ -4,7 +4,8 @@
 //   notifPesan    — pesan (DM) baru → notifikasi ke penerima saat itu juga
 //   notifBalasan  — balasan komentar Kabar → notifikasi ke pemilik komentar saat itu juga
 //   rawatHarian   — 03.10 WIB: pindahkan foto lama (data URL) ke Cloud Storage sedikit demi sedikit
-//   remAnggaran   — pesan dari Budget (Pub/Sub "anggaran-mq"): bila biaya melewati anggaran DAN REM_AKTIF=ya, penagihan dimatikan
+//   sidikJari     — masuk dengan Face ID / sidik jari (lihat sidik.mjs)
+//   remAnggaran   — pesan dari Budget (Pub/Sub "anggaran-mq"): tagihan dicatat ke mk_biaya dan Admin diberi tahu; bila biaya melewati anggaran DAN REM_AKTIF=ya, penagihan dimatikan
 import { onSchedule } from "firebase-functions/v2/scheduler";
 import { onDocumentCreated } from "firebase-functions/v2/firestore";
 import { onMessagePublished } from "firebase-functions/v2/pubsub";
@@ -14,13 +15,16 @@ import { getFirestore } from "firebase-admin/firestore";
 import { getMessaging } from "firebase-admin/messaging";
 import { getStorage } from "firebase-admin/storage";
 import * as I from "../../tools/notif/inti.js";
+import { catatPakaiGoogle, catatTagihan, pembacaMonitoring } from "../../tools/pantau/biaya.mjs";
 import { putaran, kirimEv, pembaca, dec, KECIL, DETAK, pindahkanFoto } from "../../tools/notif/mesin.mjs";
+import { olahSidik } from "./sidik.mjs";
 
 // Lokasi fungsi HARUS sama dengan lokasi database Firestore (pemicu dokumen). Diisi dari functions/.env (WILAYAH),
 // yang ditulis alur kerja deploy dari variabel repo WILAYAH_FIRESTORE.
 const WILAYAH = process.env.WILAYAH || "asia-southeast2";
 // Fungsi berjalan sebagai akun layanan Firebase Admin (sudah dipakai pengirim notifikasi; punya akses Firestore & FCM)
 setGlobalOptions({ region: WILAYAH, memory: "512MiB", maxInstances: 2, concurrency: 1, serviceAccount: "firebase-adminsdk-fbsvc@muawanahku-15687.iam.gserviceaccount.com" });
+const PROYEK = process.env.GCLOUD_PROJECT || "muawanahku-15687";
 initializeApp();
 const db = getFirestore(), fcm = getMessaging();
 const log = (...a) => logger.info(a.map(x => (typeof x === "string" ? x : JSON.stringify(x))).join(" "));
@@ -30,6 +34,11 @@ export const notifPutaran = onSchedule({ schedule: "every 5 minutes", timeZone: 
   await db.collection("mk_notifLog").doc(DETAK).set({ ts: now.getTime(), kat: "detak" });
   const hasil = await putaran({ db, fcm, I, now, log });
   log("Hasil putaran:", hasil);
+  // v9.48 pemakaian database untuk Pantauan Aplikasi (Admin): tiap 3 jam, tidak mengganggu pengiriman notifikasi bila gagal
+  if (now.getMinutes() < 5 && now.getHours() % 3 === 0) try {
+    const { GoogleAuth } = await import("google-auth-library"), klien = await new GoogleAuth({ scopes: ["https://www.googleapis.com/auth/monitoring.read"] }).getClient();
+    await catatPakaiGoogle({ db, now, log, ambil: pembacaMonitoring({ proyek: PROYEK, minta: async url => (await klien.request({ url })).data }) });
+  } catch (e) { log("Pantauan biaya gagal:", String(e.message || e).slice(0, 200)); }
 });
 
 // Data master (ustadz, santri, asrama, …) untuk nama pengirim & penerima — disimpan di memori instans 30 menit
@@ -63,6 +72,11 @@ export const notifBalasan = onDocumentCreated({ document: "mk_kabarKomen/{id}", 
   await kirimSegera({ kabarKomen: { [d.id]: c, ...(induk.exists ? { [induk.id]: dec(induk.data()) } : {}) } }, `kabar-balas:${d.id}`);
 });
 
+// v9.45 permintaan daftar/masuk dengan Face ID atau sidik jari; jawabannya ditunggu HP, jadi boleh beberapa sekaligus
+export const sidikJari = onDocumentCreated({ document: "mk_sidikMinta/{uid}/m/{id}", retry: false, concurrency: 20, maxInstances: 3, timeoutSeconds: 30 }, async ev => {
+  await olahSidik({ db, uid: ev.params.uid, id: ev.params.id, log });
+});
+
 export const rawatHarian = onSchedule({ schedule: "10 3 * * *", timeZone: "Asia/Jakarta", timeoutSeconds: 300, retryCount: 0 }, async () => {
   await pindahkanFoto({ db, bucket: getStorage().bucket(), log });
 });
@@ -73,9 +87,13 @@ export const rawatHarian = onSchedule({ schedule: "10 3 * * *", timeZone: "Asia/
 export const remAnggaran = onMessagePublished({ topic: "anggaran-mq", retry: false }, async ev => {
   const d = ev.data.message.json || {}, biaya = Number(d.costAmount || 0), batas = Number(d.budgetAmount || 0);
   log(`Anggaran: biaya ${biaya} dari ${batas} ${d.currencyCode || ""}`);
+  // v9.48 tagihan dicatat untuk Pantauan Aplikasi; Admin diberi tahu saat melewati 50, 80, dan 100 persen anggaran
+  try { const now = new Date(), lewat = await catatTagihan({ db, d, now });
+    if (lewat) { const cols = { ...(await muatMaster()) }; I.isiData(cols); await kirimEv({ db, fcm, I, ev: I.acaraBiaya(lewat, biaya, batas, d.currencyCode, now), cols, now, log }); } }
+  catch (e) { log("Tagihan belum tercatat:", String(e.message || e).slice(0, 200)); }
   if (process.env.REM_AKTIF !== "ya" || !batas || biaya < batas) return;
   const { GoogleAuth } = await import("google-auth-library");
-  const proyek = process.env.GCLOUD_PROJECT || "muawanahku-15687", klien = await new GoogleAuth({ scopes: ["https://www.googleapis.com/auth/cloud-billing"] }).getClient();
+  const proyek = PROYEK, klien = await new GoogleAuth({ scopes: ["https://www.googleapis.com/auth/cloud-billing"] }).getClient();
   const info = await klien.request({ url: `https://cloudbilling.googleapis.com/v1/projects/${proyek}/billingInfo` });
   if (!info.data.billingEnabled) return log("Penagihan sudah mati.");
   await klien.request({ url: `https://cloudbilling.googleapis.com/v1/projects/${proyek}/billingInfo`, method: "PUT", data: { billingAccountName: "" } });

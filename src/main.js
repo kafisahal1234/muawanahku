@@ -89,6 +89,9 @@ import { Ikon, adaIkon, WARNA } from "./ikon.js";
 import { aiAda, panaskanAI } from "./ai.js";
 let _posterOto = false; let _ttdVer = -1;
 import { catatPerangkat, PemakaianAkun } from "./perangkat.js";
+import { pasangPakai } from "./pakai.js";
+import { PantauanAplikasi } from "./pantauan_aplikasi.js";
+pasangPakai();
 let _aiPanas = false, _hpAkun = "";
 import { LOGO as LOGO2 } from "./data.js";
 import { all } from "./store.js";
@@ -96,18 +99,23 @@ import * as KZ from "./kuis.js";
 import * as KL from "./kuis_level.js";
 import { KuisGame } from "./kuis_game.js";
 import { KuisSambung } from "./kuis_sambung.js";
+import { KuisBalita } from "./kuis_balita.js";
+import { KuisKeluarga } from "./kuis_keluarga.js";
 import { PasangAplikasi } from "./pasang.js";
 import * as SR from "./saran.js";
 import { UnduhData } from "./excel.js";
 import { CariSemua } from "./cari.js";
 import { PanduanMenu, PetunjukApung } from "./petunjuk.js";
+import { TutupTahun, ArsipSantri, ArsipRinci } from "./arsip.js";
 import * as UL from "./ulasan.js";
+import { SidikJari, KunciAplikasi, selaraskanSidik } from "./sidik.js";
 import { LembarTamu, mulaiTamu } from "./tamu_id.js";
 import { DaftarTamu } from "./tamu_admin.js";
 import { terapkanTema, terapkanBahasa, terapkanUkuran, bahasa } from "./i18n.js";
 
 const SCREENS = {
-  pemakaianAkun: PemakaianAkun, pantauHafalan: PH.PantauHafalan, rencanaIsi: PH.RencanaIsi, piagam: Piagam,
+  sidikJari: SidikJari,
+  pemakaianAkun: PemakaianAkun, pantauanAplikasi: PantauanAplikasi, pantauHafalan: PH.PantauHafalan, rencanaIsi: PH.RencanaIsi, piagam: Piagam,
   tahfidz: T.Tahfidz, absenHalaqah: T.AbsenHalaqah, setorList: T.SetorList, ziyadah: T.Ziyadah, murojaah: T.Murojaah, manzilList: T.ManzilList, manzil: T.Manzil,
   tasmiList: T.TasmiList, tasmi: T.Tasmi, ujianList: T.UjianList, ujian: T.Ujian, progres: T.Progres, izinGuru: T.IzinGuru,
   mutabaah: A.Mutabaah, izinCatatan: A.IzinCatatan, asramaSaya: A.AsramaSaya, khidmah: KH.Khidmah, khidmahRiwayat: KH.KhidmahRiwayat, rekapKhidmah: KH.RekapKhidmah, hafalanBulan: HB.RekapHafalanBulan, tandaTangan: TT.TandaTangan, ujianIqra: TS.UjianIqra, pesanWali: WA.PesanWali, daftarAkun: AK.DaftarAkun, profilAkun: AK.ProfilAkun, tim: AK.Tim, kontakUstadz: WA.KontakUstadz, tahsinList: TS.TahsinList, tahsin: TS.Tahsin, rekapTahsin: TS.RekapTahsin,
@@ -115,13 +123,13 @@ const SCREENS = {
   kurikulum: K.Kurikulum, jamPelajaran: K.JamPelajaran, jadwal: K.Jadwal, pengampu: K.Pengampu, kinerjaGuru: K.KinerjaGuru, rekapKehadiran: K.RekapKehadiran, rekapNilai: K.RekapNilai, rankingPrestasi: RankingPrestasi, rekapIzinGuru: K.RekapIzinGuru,
   kesantrian: KS.Kesantrian, suratIzin: KS.SuratIzin, izinView: KS.IzinView, catatKembali: KS.CatatKembali, formBap: KS.FormBap, bapView: KS.BapView, surat: KS.SuratView, histori: KS.Histori, rekapIzin: KS.RekapIzin, rekapPelanggaran: KS.RekapPelanggaran, rekapMotd: KS.RekapMotd,
   pengelolaan: W.Pengelolaan, dataAwal: W.DataAwal, targetHafalan: W.TargetHafalan, kinerjaTahfidz: W.KinerjaTahfidz, rekapHalaqah: W.RekapHalaqah, peringkat: W.Peringkat, rekapTasmi: W.RekapTasmi, bawahKkm: W.BawahKkm,
-  naikKelas: NaikKelas, hariIni: HariIni, penyimpanan: PenyimpananHP, dataMaster: AD.DataMaster, santriAdmin: AD.SantriAdmin, akunAdmin: AD.AkunAdmin, asramaAdmin: AD.AsramaAdmin, kelasAdmin: AD.KelasAdmin, impor: AI.ImporSantri, imporAwal: AI.ImporAwal, asisten: AS.Asisten, imporJadwal: AI.ImporJadwal, pengumuman: AD.Pengumuman,
+  naikKelas: NaikKelas, tutupTahun: TutupTahun, arsipSantri: ArsipSantri, arsipRinci: ArsipRinci, hariIni: HariIni, penyimpanan: PenyimpananHP, dataMaster: AD.DataMaster, santriAdmin: AD.SantriAdmin, akunAdmin: AD.AkunAdmin, asramaAdmin: AD.AsramaAdmin, kelasAdmin: AD.KelasAdmin, impor: AI.ImporSantri, imporAwal: AI.ImporAwal, asisten: AS.Asisten, imporJadwal: AI.ImporJadwal, pengumuman: AD.Pengumuman,
   ubahSandi: SY.UbahSandi, yangBaru: YangBaru, privasi: SY.Privasi, bantuan: SY.Bantuan, tentang: SY.Tentang, sholat: SH.JadwalSholat, kabar: KB.KabarBaca, kabarSemua: KB.KabarSemua, kabarProfil: KB.KabarProfil, kabarJelajah: KB.KabarJelajah, albumBaru: SE.AlbumBaru, izinAjuan: IA.IzinAjuan, alumni: AL.DataAlumni, berandaAtur: BA.BerandaAtur, kabarAktivitas: KB.KabarAktivitas, kabarPost: KB.KabarPost, semuaMenu: HM.SemuaMenu, waliIzin: HM.WaliIzin, quran: QR.Quran, quranHalaman: QR.QuranHalaman, quranAyat: QR.QuranAyat, quranSimpan: QR.QuranSimpan, quranCari: QR.QuranCari, tafsir: QR.TafsirCari, tafsirAyat: QR.TafsirAyat, quranAtur: QR.QuranAtur, quranUnduh: QR.QuranUnduh, quranTajwid: QR.QuranTajwid, dzikir: DZ.Dzikir, dzikirKoleksi: DZ.DzikirKoleksi, dzikirBaca: DZ.DzikirBaca, tasbih: DZ.Tasbih,
   masuk: HM.Login, kabarTamu: PB.KabarTamuSatu, fiqih: FQ.FiqihApp, fiqihBab: FQ.FiqihBab, fiqihMasalah: FQ.FiqihMasalah, kitabDaftar: KB2.KitabDaftar, kitabFasal: KB2.KitabFasal, belajarKitab: BKT.BelajarKitab, belajarKuis: BKT.BelajarKuis, tanyaKitab: TK.TanyaKitab,
   tajwid: TJA.TajwidApp, tajwidBab: TJA.TajwidBab, tajwidMateri: TJA.TajwidMateri, tajwidUji: TJA.TajwidUji, tajwidMain: TJA.TajwidMain, bukuTopik: BP.BukuTopik, bukuLatihan: BP.BukuLatihan, bacaPdf: BP.BacaPdf,
   iqra: () => html`<${TJA.TajwidApp} tab="iqra" />`, maktabah: () => html`<${FQ.FiqihApp} tab="kitab" />`, maktabahKitab: MK.MaktabahKitab, maktabahBaca: MK.MaktabahBaca, maktabahPengarang: MK.MaktabahPengarang, koreksiKitab: MKC.KoreksiKitab, jadwalSaya: HM.JadwalSaya, story: KB.StoryLihat, storyBaru: KB.StoryBaru, storyPotong: KB.StoryPotongBaru,
   kesehatan: CS.Kesehatan, prestasi: CS.Prestasi, alpaBeruntun: CS.AlpaBeruntun, pantauan: PT.PantauanSantri, gabung: GB.Gabung, riwayatSaya: HM.RiwayatSaya, yyTahfidz: YY.YyTahfidz, yyKurikulum: YY.YyKurikulum, yyKesantrian: YY.YyKesantrian, yySdm: YY.YySdm, santri: SA.SantriDetail, raporList: SA.RaporList, raporView: SA.RaporView, kinerjaAll: SA.KinerjaAll,
-  profil: PF.Profil, laporanGalat: GL.LaporanGalat, laporanIsi: LI.LaporanIsi, akunSembunyi: LI.AkunSembunyi, ringkasBulan: RB.RingkasBulan, dokumen: DK.Dokumen, artikel: AR.Artikel, artikelBaca: AR.ArtikelBaca, artikelWeb: AR.ArtikelWeb, video: VD.VideoSemua, videoTonton: VD.VideoTonton, kuis: KL.KuisPintu, kuisTema: KL.KuisTema, kuisMain: KL.KuisMain, kuisGame: KuisGame, kuisSambung: KuisSambung, pasangAplikasi: PasangAplikasi, ulasan: UL.Ulasan, ulasanAdmin: UL.UlasanAdmin, daftarTamu: DaftarTamu, kinerja: KN.Kinerja, sloganAdmin: SG.SloganAdmin, dokumenBaca: DK.DokumenBaca, kirimRingkas: RB.KirimRingkas, keamanan: PF.Keamanan, waliProfil: PF.WaliProfil, biodataAsrama: PF.BiodataAsrama, biodataSantri: PF.WaliProfil, laporan: LP.Laporan, laporanBaca: LP.LaporanBaca, laporanBagian: LP.LaporanBagian, notifikasi: NT.Notifikasi, kotakNotif: NT.KotakNotif, pengetahuanAI: PG.PengetahuanAI, notifRinci: NotifRinci,
+  profil: PF.Profil, laporanGalat: GL.LaporanGalat, laporanIsi: LI.LaporanIsi, akunSembunyi: LI.AkunSembunyi, ringkasBulan: RB.RingkasBulan, dokumen: DK.Dokumen, artikel: AR.Artikel, artikelBaca: AR.ArtikelBaca, artikelWeb: AR.ArtikelWeb, video: VD.VideoSemua, videoTonton: VD.VideoTonton, kuisBalita: KuisBalita, kuisKeluarga: KuisKeluarga, kuis: KL.KuisPintu, kuisTema: KL.KuisTema, kuisMain: KL.KuisMain, kuisGame: KuisGame, kuisSambung: KuisSambung, pasangAplikasi: PasangAplikasi, ulasan: UL.Ulasan, ulasanAdmin: UL.UlasanAdmin, daftarTamu: DaftarTamu, kinerja: KN.Kinerja, sloganAdmin: SG.SloganAdmin, dokumenBaca: DK.DokumenBaca, kirimRingkas: RB.KirimRingkas, keamanan: PF.Keamanan, waliProfil: PF.WaliProfil, biodataAsrama: PF.BiodataAsrama, biodataSantri: PF.WaliProfil, laporan: LP.Laporan, laporanBaca: LP.LaporanBaca, laporanBagian: LP.LaporanBagian, notifikasi: NT.Notifikasi, kotakNotif: NT.KotakNotif, pengetahuanAI: PG.PengetahuanAI, notifRinci: NotifRinci,
   cariSemua: CariSemua, saran: SR.SaranWali, saranWali: SR.SaranPimpinan, surveiIsi: SR.SurveiIsi, surveiHasil: SR.SurveiHasil, unduhData: UnduhData, panduanMenu: PanduanMenu,
   halaqahAdmin: HQ.HalaqahAdmin, halaqahEdit: HQ.HalaqahEdit,
   rekap: RM.RekapPintu, waliRekap: RK.WaliRekap, rekapDetail: RM.RekapDetailPintu, rekapTahfidz: RM.RekapTahfidz, rekapMapel: RM.RekapMapel, rekapAsrama: RM.RekapAsrama, rekapKesantrian: RM.RekapKesantrian, kalender: RK.Kalender, logUbah: KO.LogPerubahan, riwayatModul: KO.RiwayatModul,
@@ -152,7 +160,7 @@ function BottomNav({ wali }) {
 }
 // Navigasi samping khusus layar laptop/PC (di HP/tablet disembunyikan lewat CSS)
 // v9.43: di PC menu, rekap, dan daftar selebar ±1280px; formulir isian & bacaan tetap ±920px (kelas "sempit") supaya nama dan isiannya tidak berjauhan
-const LAYAR_SEMPIT = /^(akun|absenHalaqah|absenKelas|ziyadah|murojaah|manzil|tasmi|ujian|izinGuru|mutabaah|izinCatatan|khidmah|tahsin|ujianIqra|jurnalKelas|nilaiMapel|suratIzin|izinView|catatKembali|formBap|bapView|surat|piagam|raporView|tandaTangan|rencanaIsi|impor\w*|santriAdmin|akunAdmin|naikKelas|pengumuman|ubahSandi|yangBaru|privasi|bantuan|tentang|sholat|kabar\w*|album\w*|berandaAtur|semuaMenu|waliIzin|profil|keamanan|waliProfil|biodataSantri|notifikasi|kotakNotif|notifRinci|artikelBaca|artikelWeb|dokumenBaca|asisten|quran\w*|dzikir\w*|tasbih|tafsir\w*|kitab\w*|belajar\w*|saran|surveiIsi|ulasan|pasangAplikasi|penyimpanan|ringkasBulan|sloganAdmin|laporanBaca|laporanBagian|kontakUstadz|panduanMenu)$/;
+const LAYAR_SEMPIT = /^(akun|absenHalaqah|absenKelas|ziyadah|murojaah|manzil|tasmi|ujian|izinGuru|mutabaah|izinCatatan|khidmah|tahsin|ujianIqra|jurnalKelas|nilaiMapel|suratIzin|izinView|catatKembali|formBap|bapView|surat|piagam|raporView|tandaTangan|rencanaIsi|impor\w*|santriAdmin|akunAdmin|naikKelas|pengumuman|ubahSandi|yangBaru|privasi|bantuan|tentang|sholat|kabar\w*|album\w*|berandaAtur|semuaMenu|waliIzin|profil|keamanan|sidikJari|waliProfil|biodataSantri|notifikasi|kotakNotif|notifRinci|artikelBaca|artikelWeb|dokumenBaca|asisten|quran\w*|dzikir\w*|tasbih|tafsir\w*|kitab\w*|belajar\w*|saran|surveiIsi|ulasan|pasangAplikasi|penyimpanan|ringkasBulan|sloganAdmin|laporanBaca|laporanBagian|kontakUstadz|panduanMenu)$/;
 // v9.43: layar tujuan sebuah menu, dibaca dengan menjalankan tombolnya sebentar tanpa benar-benar berpindah → panel kiri tahu menu mana yang sedang dibuka
 const keMana = go => { let k = null; const asli = nav.go; nav.go = (s, p = {}) => { k = { s, p }; }; try { go(); } catch (e) { } finally { nav.go = asli; } return k; };
 function menuAktif(menu, tetap) { // layar paling dekat di tumpukan yang punya tempat di panel kiri; bila tidak ada → tab asalnya
@@ -307,11 +315,11 @@ function App() {
   if (hilang && S.ready) { nav.setUser(null); L.keluarAkun(); return null; }
   // v5.65: hanya animasi sambutan asli (Splash) — tetap komponen yang sama saat data selesai dimuat (tidak diputar dua kali)
   const sp = nav.splash ? html`<${Splash} />` : null;
-  if (hilang || tungguAnanda) return html`<div class="app nonav">${sp}<div class="mq-muat"></div></div>`;
+  if (hilang || tungguAnanda) return html`<div class="app nonav">${sp}<div class="mq-muat"></div><${KunciAplikasi} /></div>`;
   const wali = u.kind === "wali", top = nav.top;
   if (S.ready && nav.user && nav.user.kind === "staff" && _ttdVer !== S.ver) { _ttdVer = S.ver; setTimeout(() => { try { L.panaskanTtd(); TT.migrasiTtd(); siapkanStempel(segarkanTampilan); } catch (e) { } }, 1500); } // v6.25: tanda tangan selalu hitam
   if (!_posterOto && S.ready && S.cloud && nav.user && nav.user.kind === "staff") { _posterOto = true; setTimeout(() => { try { lengkapiFotoPoster(L.staffById(nav.user.id)); } catch (e) { } }, 20000); } // v6.47: foto poster tanpa latar dilengkapi otomatis
-  if (S.ready && nav.user && nav.user.kind !== "tamu" && _hpAkun !== nav.user.id) { _hpAkun = nav.user.id; setTimeout(() => { try { catatPerangkat(); susulkanCoret(); } catch (e) { } }, 6000); } // v9.21: coretan kitab yang belum terkirim menyusul
+  if (S.ready && nav.user && nav.user.kind !== "tamu" && _hpAkun !== nav.user.id) { _hpAkun = nav.user.id; setTimeout(() => { try { catatPerangkat(); susulkanCoret(); selaraskanSidik(); } catch (e) { } }, 6000); } // v9.21: coretan kitab yang belum terkirim menyusul
   if (!_aiPanas && S.ready && S.cloud) { _aiPanas = true; setTimeout(() => { try { if (aiAda()) panaskanAI(); } catch (e) { } }, 5000); } // v6.4: SDK AI disiapkan saat HP luang
   const tabOk = wali || tabStaf(L.staffAman(u.id)).some(x => x[0] === nav.tab);
   const Screen = top ? SCREENS[top.screen] : (wali ? WALI_TABS : STAFF_TABS)[tabOk ? nav.tab : "home"];
@@ -320,7 +328,7 @@ function App() {
     ${S.terputus && !online ? html`<${TandaLuring} n=${S.antrean} />` : S.terputus ? html`<div class="sync-bar" role="alert"><span><b>Belum tersambung ke database pondok.</b> ${S.antrean ? `${S.antrean} input tersimpan sementara di HP, dikirim otomatis saat tersambung.` : "Data yang tampil mungkin belum terbaru."}</span><button type="button" onClick=${() => sambungUlang()} disabled=${S.menyambung}>${S.menyambung ? "Menyambung…" : "Coba lagi"}</button></div>`
       : !online ? html`<${TandaLuring} n=${S.antrean} />`
       : !S.ready ? html`<div class="loadpill kecil tunda" role="status">Menyambungkan data…</div>`
-      : S.antrean ? html`<div class="loadpill kecil" role="status">Mengirim ${S.antrean} input…</div>` : null}<${PilPembaruan} />${top ? null : html`<${BottomNav} wali=${wali} />`}<${VD.PemutarGlobal} tab=${!top} /><${SH.PengingatSholat} /><${KB.ProfilKabarHost} /><${Panduan} /><${PetunjukApung} /><${LembarBaru} /><${ToastHost} /></div>`;
+      : S.antrean ? html`<div class="loadpill kecil" role="status">Mengirim ${S.antrean} input…</div>` : null}<${PilPembaruan} />${top ? null : html`<${BottomNav} wali=${wali} />`}<${VD.PemutarGlobal} tab=${!top} /><${SH.PengingatSholat} /><${KB.ProfilKabarHost} /><${Panduan} /><${PetunjukApung} /><${LembarBaru} /><${ToastHost} /><${KunciAplikasi} /></div>`;
 }
 // iOS (mode aplikasi/PWA): setelah keyboard ditutup, tinggi layar kadang tidak kembali sehingga navigasi bawah
 // (position:fixed) ikut terangkat ke tengah layar. Paksa browser menghitung ulang tata letak setelah keyboard tertutup.

@@ -1,3 +1,4 @@
+import { useMasukSidik, TombolSidik, LembarSidik, tandaiTerbuka, statusSidik, AjakSidik, CARA, IKON as IKON_SIDIK } from "./sidik.js";
 import * as RK from "./s_rekap.js";
 import { pimpinanHarian } from "./hari_ini.js";
 import * as RB from "./ringkas_bulan.js";
@@ -95,7 +96,8 @@ export function Login() {
   const jenis = jenisMasuk(u, p), dariTamu = !!nav.user && nav.user.kind === "tamu"; // v8.72 dibuka dari halaman umum
   const kunciCek = () => { if (LOCK.until > Date.now()) { setErr(`Terlalu banyak percobaan. Coba lagi dalam ${Math.ceil((LOCK.until - Date.now()) / 1000)} detik.`); return true; } return false; };
   const gagal = e => { setGoyang(g => g + 1); LOCK.fails++; if (LOCK.fails >= 5) { LOCK.fails = 0; LOCK.until = Date.now() + 60000; setErr("5 kali salah. Demi keamanan, coba lagi 60 detik lagi."); } else setErr(e); };
-  const selesai = r => { LOCK.fails = 0; setErr(""); nav.setUser(r, { splash: true }); };
+  const selesai = r => { tandaiTerbuka(); LOCK.fails = 0; setErr(""); nav.setUser(r, { splash: true }); };
+  const sd = useMasukSidik({ selesai, setErr }), [carasd, setCarasd] = useState(false); // v9.45 Face ID / sidik jari
   const masukWali = async kk => { if (kunciCek()) return; setBusy(true); const r = await L.loginWali(kk); setBusy(false); if (r.err) return gagal(r.err); selesai(r); };
   const masuk = async () => {
     const j = jenisMasuk(u, p);
@@ -106,7 +108,7 @@ export function Login() {
     if (r.err) return gagal(r.err); selesai(r);
   };
   const walis = L.santriList().filter(s => s.nama.toLowerCase().includes(q.toLowerCase()) || String(s.wali || L.kodeAkses(s) || "").includes(q.toLowerCase())).slice(0, 40);
-  return html`<div class=${"login lg3" + (ketik ? " ketik" : "")}>
+  return html`<div class=${"login lg3" + (ketik ? " ketik" : "") + (sd.ada ? " ada-sidik" : "")}>
     <div class="l3-hero" aria-hidden="true">
       <img class="l3-foto" src=${HERO_GEDUNG} alt="" />
       <i class="l3-pagi"></i><i class="l3-tirai"></i>
@@ -117,15 +119,17 @@ export function Login() {
       <p class="l3-sapa" aria-hidden="true">${SAPA.map((t, i) => html`<span key=${i} style=${`--i:${i}`}>${t}</span>`)}</p>
       <p class="l3-nama">Kampung Qur'an Al Muawanah</p>${(() => { const x = sloganHariIni({ untuk: "umum", jenis: ["pondok", "dalil"] }); return x && x.t.length <= 90 ? html`<p class="l3-slogan">${x.t}</p>` : null; })()}</div>
     <form class=${"l3-form" + (goyang ? (goyang % 2 ? " goyang1" : " goyang2") : "")} onSubmit=${e => { e.preventDefault(); masuk(); }} onFocusIn=${e => { if (e.target.tagName === "INPUT") setKetik(true); }} onFocusOut=${e => { if (!(e.relatedTarget && e.relatedTarget.tagName === "INPUT")) setKetik(false); }}>
+      ${sd.ada ? html`<${TombolSidik} sd=${sd} />` : null}
       <label class="l3-isi"><${Icon} n="user" s=${19} /><input class="in" aria-label="Username atau NIS" autocomplete="username" autocapitalize="none" spellcheck="false" value=${u} placeholder="Username atau NIS" onInput=${e => { setU(e.target.value); setErr(""); }} />
         ${jenis === "nis" || jenis === "kode" ? html`<em class="l3-tanda" key=${jenis}>Wali santri</em>` : jenis === "staf" ? html`<em class="l3-tanda staf" key=${jenis}>Ustadz</em>` : null}</label>
       <div class="l3-isi sandi"><${Icon} n="lock" s=${19} /><${PassInput} value=${p} placeholder=${jenis === "nis" ? "Panggilan + tgl lahir" : jenis === "kode" ? "Tidak perlu diisi" : "Kata sandi"} onInput=${e => { setP(e.target.value); setErr(""); }} /></div>
       ${err ? html`<div class="note red"><${Icon} n="alert" s=${18} />${err}</div>` : null}
       <button type="submit" class="l3-masuk" disabled=${busy}><span>${busy ? "Memeriksa…" : "Masuk"}</span>${busy ? html`<i class="l3-putar"></i>` : html`<${Icon} n="right" s=${20} w=${2.4} />`}</button>
       <button type="button" class="l3-tamu" onClick=${() => (dariTamu ? nav.back() : nav.setUser({ kind: "tamu", id: "tamu" }))}>Lanjut tanpa akun</button>
-      <div class="l3-bawah"><button type="button" class="link" onClick=${() => setLupa(true)}>Lupa kata sandi?</button>
+      <div class="l3-bawah"><button type="button" class="link" onClick=${() => setLupa(true)}>Lupa kata sandi?</button>${sd.bisa && !sd.ada ? html`<button type="button" class="link" onClick=${() => setCarasd(true)}>${sd.sibuk ? "Memeriksa…" : "Masuk dengan " + CARA}</button>` : null}
         ${!ONLINE() ? html`<button type="button" class="link" onClick=${() => setDemo(true)}>Lihat semua akun demo</button>` : null}</div></form>
     <p class="l3-kaki">MuawanahQu ${VERSI} · ${TIM_IT.label}${S.mode !== "db" ? " · mode uji" : ""} · <button type="button" class="link" onClick=${() => setPriv(true)}>Kebijakan Privasi</button>${S.cloudErr ? html`<br /><small style="color:#B3261E">Database: ${S.cloudErr}</small>` : null}</p>
+    ${carasd ? html`<${LembarSidik} sd=${sd} onClose=${() => setCarasd(false)} />` : null}
     ${lupa ? html`<${LupaSandi} awal=${jenis === "staf" ? u : ""} onClose=${() => setLupa(false)} />` : null}
     <${Sheet} open=${priv} title="Kebijakan Privasi" onClose=${() => setPriv(false)}><${PrivasiIsi} /></${Sheet}>
     <${Sheet} open=${demo} title="Akun demo" onClose=${() => setDemo(false)}>
@@ -253,6 +257,8 @@ function tasksFor(st, pimpinan) {
     if (al.length) out.push([`${al.length} santri alpa berturut-turut`, al.slice(0, 2).map(x => `${x.s.panggilan || x.s.nama.split(" ")[0]} ${x.a.n} hari`).join(" · ") + (al.length > 2 ? " …" : ""), "coral", () => nav.go("alpaBeruntun")]); }
   if (pimpinan && r.some(x => ["mudir", "wadir_tahfidz", "wadir_kurikulum"].includes(x))) { const iz = L.izinTanpaPengganti(tgl).filter(bolehAturPengganti);
     if (iz.length) out.push([`${iz.length} ustadz izin belum ada pengganti`, iz.slice(0, 3).map(i => L.staffAman(i.guru).pendek).join(" · "), "gold", () => nav.go("rekapIzinGuru")]); }
+  // v9.44 pengingat tutup tahun: setelah semester genap selesai sampai tanggal tahun baru diisi
+  if (pimpinan && (st.rolesAsli || r).includes("admin")) { const se = L.setelan(), th = String(se.ganjilMulai).slice(0, 4); if (tgl > se.genapSelesai) out.push(["Tutup tahun pelajaran", (se.arsip || {})[th] ? "Lanjutkan kenaikan kelas dan tanggal tahun baru" : "Simpan arsip, lalu kenaikan kelas", "gold", () => nav.go("tutupTahun")]); }
   return pimpinan ? out : out.slice(0, 3);
 }
 
@@ -404,12 +410,12 @@ export function Beranda() {
       <${KartuSholat} /></${HomeTop}>
     <div class="wrap">
     <${KartuMenu} m=${m} />
-    ${pc ? html`<div class="bd-kol"><div><${KartuTugas} st=${st} /></div><div><${KartuLaporan} /><${KartuKuis} /><${KartuPasang} /><${AjakNotif} /></div><div><${KartuHariIni} /></div></div>` : html`
+    ${pc ? html`<div class="bd-kol"><div><${KartuTugas} st=${st} /></div><div><${KartuLaporan} /><${KartuKuis} /><${KartuPasang} /><${AjakNotif} /><${AjakSidik} /></div><div><${KartuHariIni} /></div></div>` : html`
     <${KartuTugas} st=${st} />
     <${Tunda} tinggi=${300}><${KartuHariIni} /></${Tunda}>
     <${KartuKuis} />
     <${KartuLaporan} />
-    <${KartuPasang} /><${AjakNotif} />`}
+    <${KartuPasang} /><${AjakNotif} /><${AjakSidik} />`}
     <${Tunda} tinggi=${420}><${KartuKajian} /></${Tunda}>
     </div>`;
 }
@@ -521,8 +527,8 @@ export function Akun() {
     <div class="wrap">
       <div class="acc-head"><${FotoLihat} src=${fotoUser(u)} nama=${st ? st.pendek : sa.nama} size=${58} />
         <span class="acc-t"><b>${st ? st.nama : "Wali " + sa.nama}</b><small>${st ? st.roles.map(r => L.ROLE_LABEL[r]).join(" · ") : `Kelas ${sa.kelas} · ${L.asramaAman(sa.asrama).nama}`}</small></span></div>
-      ${st ? html`<${Section} t="Akun saya" /><div class="group">${item("user", "Profil", pr ? "Biodata & foto profil" : "Lengkapi biodata & foto profil", () => nav.go("profil"), "green")}${item("lock", "Keamanan", "Username & kata sandi", () => nav.go("keamanan"), "blue")}${item("bell", "Notifikasi", { aktif: "Aktif di HP ini", diblokir: "Diblokir di pengaturan HP", "ios-pasang": "Pasang aplikasi dulu", "app-ios": "Dibaca dari lonceng Beranda", "tidak-didukung": "Tidak didukung browser ini", "belum-siap": "Menunggu Admin" }[statusPush()] || "Belum aktif", () => nav.go("notifikasi"), "gold")}${!tabStaf(st).some(x => x[0] === "riwayat") && st.roles.some(r => !["yayasan", "admin"].includes(r)) ? item("clock", "Riwayat input saya", "Absen, setoran & catatan yang Anda input", () => nav.go("riwayatSaya"), "slate") : null}${st.roles.some(r => L.TTD_ROLES.includes(r)) ? item("pen", "Tanda Tangan", get("ttd", st.id) ? "Tersimpan · otomatis di rapor & surat" : "Belum ada · tulis di layar atau foto dari kertas", () => nav.go("tandaTangan"), "purple") : null}</div>`
-        : html`<${Section} t="Akun saya" /><div class="group">${item("user", "Profil Ananda", "Biodata ananda", () => nav.go("waliProfil"), "green")}${item("bell", "Notifikasi", { aktif: "Aktif di HP ini", diblokir: "Diblokir di pengaturan HP", "ios-pasang": "Pasang aplikasi dulu", "app-ios": "Dibaca dari lonceng Beranda", "tidak-didukung": "Tidak didukung browser ini", "belum-siap": "Menunggu Admin" }[statusPush()] || "Belum aktif", () => nav.go("notifikasi"), "gold")}${item("chat", "Hubungi ustadz", "Wali Asrama, para Wadir, Mudir, Admin", () => nav.go("kontakUstadz"), "teal")}${item("edit", "Saran untuk pondok", "Dibaca langsung oleh Mudir dan Admin", () => nav.go("saran"), "indigo")}</div>`}
+      ${st ? html`<${Section} t="Akun saya" /><div class="group">${item("user", "Profil", pr ? "Biodata & foto profil" : "Lengkapi biodata & foto profil", () => nav.go("profil"), "green")}${item("lock", "Keamanan", "Username & kata sandi", () => nav.go("keamanan"), "blue")}${item(IKON_SIDIK, "Face ID & sidik jari", statusSidik(), () => nav.go("sidikJari"), "teal")}${item("bell", "Notifikasi", { aktif: "Aktif di HP ini", diblokir: "Diblokir di pengaturan HP", "ios-pasang": "Pasang aplikasi dulu", "app-ios": "Dibaca dari lonceng Beranda", "tidak-didukung": "Tidak didukung browser ini", "belum-siap": "Menunggu Admin" }[statusPush()] || "Belum aktif", () => nav.go("notifikasi"), "gold")}${!tabStaf(st).some(x => x[0] === "riwayat") && st.roles.some(r => !["yayasan", "admin"].includes(r)) ? item("clock", "Riwayat input saya", "Absen, setoran & catatan yang Anda input", () => nav.go("riwayatSaya"), "slate") : null}${st.roles.some(r => L.TTD_ROLES.includes(r)) ? item("pen", "Tanda Tangan", get("ttd", st.id) ? "Tersimpan · otomatis di rapor & surat" : "Belum ada · tulis di layar atau foto dari kertas", () => nav.go("tandaTangan"), "purple") : null}</div>`
+        : html`<${Section} t="Akun saya" /><div class="group">${item("user", "Profil Ananda", "Biodata ananda", () => nav.go("waliProfil"), "green")}${item(IKON_SIDIK, "Face ID & sidik jari", statusSidik(), () => nav.go("sidikJari"), "blue")}${item("bell", "Notifikasi", { aktif: "Aktif di HP ini", diblokir: "Diblokir di pengaturan HP", "ios-pasang": "Pasang aplikasi dulu", "app-ios": "Dibaca dari lonceng Beranda", "tidak-didukung": "Tidak didukung browser ini", "belum-siap": "Menunggu Admin" }[statusPush()] || "Belum aktif", () => nav.go("notifikasi"), "gold")}${item("chat", "Hubungi ustadz", "Wali Asrama, para Wadir, Mudir, Admin", () => nav.go("kontakUstadz"), "teal")}${item("edit", "Saran untuk pondok", "Dibaca langsung oleh Mudir dan Admin", () => nav.go("saran"), "indigo")}</div>`}
       ${st ? html`<${PrivatKabar} st=${st} pr=${pr} />` : null}
       <div class="group mt8">${item("clipboard", "Riwayat perubahan data", st ? "Siapa mengubah data apa dan kapan" : "Perubahan biodata ananda", () => nav.go("logUbah"), "gold")}${st && bolehUnduhData() ? item("download", "Unduh data ke Excel", "Santri, hafalan, nilai, dan lainnya", () => nav.go("unduhData"), "green") : null}</div>
       <${Section} t="Tampilan & bahasa" /><div class="group">${item(tema === "gelap" ? "moon" : "sun", "Tema", { terang: "Mode terang", gelap: "Mode gelap", sistem: "Ikuti pengaturan HP" }[tema], () => setPilih("tema"), "indigo")}${item("eye", "Ukuran huruf", (UKURAN.find(x => x[0] === uk) || UKURAN[0])[1], () => setPilih("ukuran"), "green")}${item("globe", "Bahasa", (BAHASA.find(x => x[0] === bahasa()) || BAHASA[0])[1], () => setPilih("bahasa"), "teal")}</div>
@@ -623,13 +629,13 @@ export function WaliBeranda() {
     <div class="wrap wl-wrap">
       <${KartuMenu} m=${menuBeranda(null)} />
       <${KartuSurvei} s=${s} />
-      ${layarLebar() ? html`<div class="dua-kol"><div>${ananda}<${RB.KartuRingkasWali} s=${s} /><${TD.MomenAnanda} s=${s} /></div><div><${KartuHariIni} /><${KartuKuis} /><${KartuPasang} /><${AjakNotif} /></div></div>` : html`
+      ${layarLebar() ? html`<div class="dua-kol"><div>${ananda}<${RB.KartuRingkasWali} s=${s} /><${TD.MomenAnanda} s=${s} /></div><div><${KartuHariIni} /><${KartuKuis} /><${KartuPasang} /><${AjakNotif} /><${AjakSidik} /></div></div>` : html`
       ${ananda}
       <${RB.KartuRingkasWali} s=${s} />
       <${TD.MomenAnanda} s=${s} />
       <${Tunda} tinggi=${300}><${KartuHariIni} /></${Tunda}>
       <${KartuKuis} />
-      <${KartuPasang} /><${AjakNotif} />`}
+      <${KartuPasang} /><${AjakNotif} /><${AjakSidik} />`}
       ${aiAda() ? html`<button type="button" class="wl-peng lap-wl ai-wl" onClick=${() => nav.go("asisten")}><span class="wl-ic"><${Icon} n="sparkle" s=${18} /></span><span class="wl-kt"><small>Tanya perkembangan ananda kapan saja</small><b>Asisten AI</b></span><${Icon} n="right" s=${18} c="#9AB0A5" /></button>` : null}
       <${KartuAI} judul="Ringkasan untuk Ayah/Bunda" tombol="Buat ringkasan perkembangan" ket="AI merangkum perkembangan ananda dari data pondok dalam bahasa yang mudah dipahami." buat=${() => ringkasWali(s)} />
       <${Tunda} tinggi=${420}><${KartuKajian} /></${Tunda}>

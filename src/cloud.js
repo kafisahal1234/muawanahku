@@ -152,15 +152,15 @@ export async function connectFirestore(cfg) {
   if (!EMU && perluBersih()) { try { await batasWaktu(fs.clearIndexedDbPersistence(d), 3000, "timeout"); tandaiBersih(false); } catch (e) { console.warn("Simpanan lama belum terhapus", e && e.code); } }
   if (EMU) fs.connectFirestoreEmulator(d, EMU.fsHost, EMU.fsPort);
   APP = app; FS = fs; DB = d; AUTH = auth;
-  const tulisCepat = p => { let lewat = false;
-    p.catch(e => { if (lewat && e && e.code !== "unavailable") try { window.dispatchEvent(new CustomEvent("mq-gagal-tulis", { detail: e.code || "" })); } catch (x) { } });
+  const tulisCepat = (p, col) => { let lewat = false;
+    p.catch(e => { if (lewat && e && e.code !== "unavailable") try { window.dispatchEvent(Object.assign(new CustomEvent("mq-gagal-tulis", { detail: e.code || "" }), { koleksi: col })); } catch (x) { } });
     return Promise.race([p, new Promise(r => setTimeout(() => { lewat = true; r(); }, typeof navigator !== "undefined" && navigator.onLine === false ? 0 : 700))]); };
   return {
     collection: name => ({
       // saat offline, tulisan diantre di perangkat dan dikirim otomatis begitu online; jangan menunggu server terlalu lama
       // v5.92 tombol simpan terasa ringan: tanpa sinyal langsung lanjut (tulisan sudah tersimpan di HP & dikirim otomatis saat online);
       // bersinyal tunggu konfirmasi server maks. 0,7 dtk (dulu 2,5 dtk). Penolakan server yang datang belakangan tetap diberitahukan.
-      doc: id => ({ set: obj => tulisCepat(fs.setDoc(fs.doc(d, name, id), enc(obj))), delete: () => tulisCepat(fs.deleteDoc(fs.doc(d, name, id))),
+      doc: id => ({ set: obj => tulisCepat(fs.setDoc(fs.doc(d, name, id), enc(obj)), name), delete: () => tulisCepat(fs.deleteDoc(fs.doc(d, name, id)), name),
         // satu dokumen (v5.93: akun sendiri, biodata ananda) — bentuk hasil sama dengan kueri: {docs, metadata}
         onSnapshot: (cb, err) => fs.onSnapshot(fs.doc(d, name, id), { includeMetadataChanges: true }, x => cb({ docs: x.exists() ? [{ id: x.id, data: () => dec(x.data()) }] : [], metadata: { fromCache: x.metadata.fromCache } }), err) }),
       onSnapshot: (cb, err) => fs.onSnapshot(fs.collection(d, name), { includeMetadataChanges: true }, snap => cb({ docs: snap.docs.map(x => ({ id: x.id, data: () => dec(x.data()) })), metadata: { fromCache: snap.metadata.fromCache } }), err),
@@ -187,6 +187,16 @@ export async function bacaDoc(col, id, server) {
   const x = await batasWaktu(server ? FS.getDocFromServer(ref) : FS.getDoc(ref), 15000, "timeout"); return x.exists() ? dec(x.data()) : null;
 }
 export async function tulisDoc(col, id, obj) { if (!FS || !DB) return; await batasWaktu(FS.setDoc(FS.doc(DB, "mk_" + col, id), enc(obj)), 20000, "timeout"); }
+// v9.48 tambahkan angka ke dokumen (dibuat bila belum ada): `tetap` ditulis apa adanya, semua angka di `angka` dijumlahkan di server
+export async function tambahDoc(col, id, tetap, angka) {
+  if (!FS || !DB) throw new Error("belum tersambung"); const naik = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, typeof v === "number" ? FS.increment(v) : naik(v)]));
+  await FS.setDoc(FS.doc(DB, "mk_" + col, id), { ...tetap, ...naik(angka) }, { merge: true });
+}
+// baca sekali dari server: conds = [[kolom, op, nilai], …]
+export async function cariDoc(col, conds) {
+  if (!FS || !DB) return []; const s = await batasWaktu(FS.getDocsFromServer(FS.query(FS.collection(DB, "mk_" + col), ...conds.map(([f, op, v]) => FS.where(f, op, v)))), 20000, "timeout");
+  return s.docs.map(x => ({ id: x.id, ...dec(x.data()) }));
+}
 // v9.21 baca lalu tulis satu dokumen sebagai satu kesatuan (dua HP tidak saling menimpa): fn(isi lama | null) → isi baru | null (tidak ditulis)
 export async function transaksiDoc(col, id, fn) {
   if (!FS || !DB) throw new Error("belum tersambung"); const ref = FS.doc(DB, "mk_" + col, id);

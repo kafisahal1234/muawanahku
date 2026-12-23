@@ -1,4 +1,4 @@
-# Uji v9.5 Kuis Islami (kebun + level + 8 permainan + musik, orang bicara, ayat) untuk tamu, ustadz, dan wali → test/out/kuis/ (server dist :8765).
+# Uji v9.5 + v9.47 Kuis Islami (tiga golongan umur, level, permainan, main bergambar, keluarga, suara) untuk tamu, ustadz, dan wali → test/out/kuis/ (server dist :8765).
 # PYTHONPATH=test/pwseed python3 test/kuis_layar.py [360|390|1440|soal|suara|akun]   tanpa pilihan = semuanya bergantian; tiap bagian boleh dijalankan bersamaan.
 # Jalankan juga setelah soal diubah: node tools/kuis/rakit.mjs
 import sys; sys.path.insert(0, "test")
@@ -11,7 +11,8 @@ WAV = nada(); QARI = lambda r: r.fulfill(status=200, content_type="audio/wav", h
 O = OUT / "kuis"; O.mkdir(parents=True, exist_ok=True); URL = "http://localhost:8765/"; SALAH = []
 def cek(ok, apa):
     if not ok: SALAH.append(apa); print("SALAH", apa)
-TAMU = "(()=>{const L=localStorage;if(!L.getItem('mq:tamu-uji')){L.setItem('mq:tamu-uji','1');if(window.__mqMasuk)history.replaceState(null,'',location.pathname);L.setItem('mk_tema','%s')}})()"
+TAMU = "(()=>{const L=localStorage;if(!L.getItem('mq:tamu-uji')){L.setItem('mq:tamu-uji','1');if(window.__mqMasuk)history.replaceState(null,'',location.pathname);L.setItem('mk_tema','%s');L.setItem('mq:kuis-gol','GOLKU');L.setItem('mq:tamu-id',JSON.stringify({nama:'Tamu Uji',gol:'GOLKU',ts:1}));L.setItem('mq:adzan','0')}})()"
+TEMA = {"360": ("anak", ["rukun", "sholatku", "adabku", "hurufku", "surahku", "doa", "asma", "quran"]), "390": ("dewasa", ["harian", "fiqih", "bekal", "quran", "tajwid", "adab", "asma", "doa"]), "1440": ("remaja", ["pergaulan", "fiqih", "quran", "tajwid", "adab", "asma", "doa"])}
 def main_level(g, t, salah=0):  # menjawab satu level; `salah` soal pilihan pertama dijawab keliru
     while g.locator(".kl-piala").count() == 0:
         q = g.evaluate("()=>{const s=__kuisLevel.sesi(),q=s.q[s.i];return {k:q.k,o:q.o,b:q.benar,y:q.y,n:(q.opsi||[]).length}}")
@@ -67,7 +68,7 @@ def main_game(g, x):
     cek(g.locator(".kl-bt3 .on").count() == 3, f"{x} 3 bintang"); cek(g.locator(".kl-naik").count() >= 1, f"{x} tingkat 2 terbuka")
 TAB = lambda g, i: (g.locator(".lb-tab button").nth(i).click(), g.wait_for_timeout(200))
 def main_sambung(g, w):  # satu surah pendek dengan bayangan sampai selesai, lalu dari hafalan
-    g.locator(".gm-k.g-sambung").click(); g.wait_for_selector(".sb-sr"); g.wait_for_timeout(500); g.screenshot(path=str(O / f"{w}_sambung.png")); cek(g.locator(".sb-sr").count() == 37, "37 surah di Juz 30")
+    g.locator(".sb-pintu").first.click(); g.wait_for_selector(".sb-sr"); g.wait_for_timeout(500); g.screenshot(path=str(O / f"{w}_sambung.png")); cek(g.locator(".sb-sr").count() == 37, "37 surah di Juz 30")
     g.locator(".sb-juz button", has_text="29").first.click(); g.wait_for_timeout(200); cek(g.locator(".sb-sr").count() == 11, "11 surah di Juz 29"); g.locator(".sb-sr").first.click(); cek(g.locator(".sb-bg button").count() > 1, "surah panjang dibagi"); g.locator(".sb-juz button").first.click()
     g.locator(".sb-sr").nth(2).click()  # Al-Ikhlas
     for cara in (0, 1):
@@ -83,35 +84,36 @@ def main_sambung(g, w):  # satu surah pendek dengan bayangan sampai selesai, lal
         if cara == 0: g.wait_for_timeout(900); g.screenshot(path=str(O / f"{w}_sambung_hasil.png")); g.locator(".kl-kedua", has_text="dari hafalan").click()
     g.locator(".kl-kedua", has_text="Pilih surah lain").click(); g.wait_for_selector(".sb-sr"); cek(g.locator(".sb-sr").nth(2).locator(".on").count() == 3, "bintang sambung tersimpan"); g.evaluate("__nav.back()"); g.wait_for_selector(".gm-rak")
 def layar(w, h, tema):
+  gol, T = TEMA[str(w)]
   with sync_playwright() as p:
-    b = p.chromium.launch(); hp = w < 1000; c = b.new_context(viewport={"width": w, "height": h}, is_mobile=hp, has_touch=hp); c.add_init_script(TAMU % tema); c.route("**/everyayah.com/**", QARI); g = c.new_page()
+    b = p.chromium.launch(); hp = w < 1000; c = b.new_context(viewport={"width": w, "height": h}, is_mobile=hp, has_touch=hp); c.add_init_script((TAMU % tema).replace("GOLKU", gol)); c.route("**/everyayah.com/**", QARI); g = c.new_page()
     g.on("pageerror", lambda e: cek(False, f"{w} galat {str(e)[:160]}")); foto = lambda n: (g.wait_for_timeout(700), g.screenshot(path=str(O / f"{w}_{n}.png")))
-    g.goto(URL); g.wait_for_selector(".tmh"); g.wait_for_function("!document.querySelector('.sp3')"); g.evaluate("__nav.go('kuis')"); g.wait_for_selector(".kbn-baris button"); foto("1_rumah"); cek(g.locator(".kbn-baris button").count() == 6, "6 tema"); cek(g.locator(".kbn-tunas").count() == 6, "semua masih tunas")
-    for t in ("fiqih", "quran", "tajwid", "adab", "asma", "doa"):
-        g.evaluate("t=>__nav.go('kuisTema',{t})", t); g.wait_for_timeout(200); cek(g.locator(".kl-jalur button:not(:disabled)").count() == 1, f"{t} hanya level 1 terbuka")
-        g.locator(".kl-jalur button").first.click(); g.wait_for_selector(".kl-op"); main_level(g, t, 1 if t == "fiqih" else 0)
-        cek(g.locator(".kl-bt3 .on").count() == (2 if t == "fiqih" else 3), f"{t} bintang")
-        if t == "fiqih":
+    g.goto(URL); g.wait_for_selector(".tmh"); g.wait_for_function("!document.querySelector('.sp3')"); g.evaluate("__nav.go('kuis')"); g.wait_for_selector(".qz-tema button"); foto("1_rumah"); cek(g.locator(".qz-tema button:not(.campur)").count() == len(T), "tema golongan " + gol)
+    for t in T:
+        g.evaluate("t=>__nav.go('kuisTema',{t})", t); g.wait_for_timeout(200); cek(g.locator(".qz-level button:not(:disabled)").count() == 1, f"{t} hanya level 1 terbuka")
+        g.locator(".qz-level button").first.click(); g.wait_for_selector(".kl-op"); main_level(g, t, 1 if t == T[0] else 0)
+        cek(g.locator(".kl-bt3 .on").count() == (2 if t == T[0] else 3), f"{t} bintang")
+        if t == T[0]:
             foto("2_hasil"); g.wait_for_timeout(700); cek(g.locator(".kbn-pohon.besar .kbn-buah.on").count() == 2, "2 bintang = 2 buah")
             g.locator(".kl-tautan").first.click(); g.wait_for_timeout(2000); cek(len(g.locator(".app>.scr").first.inner_text()) > 200, "Pelajari terbuka"); g.evaluate("__nav.back()"); g.wait_for_timeout(500); cek(g.locator(".kl-piala").count() == 1, "hasil tetap ada setelah kembali")
-        g.evaluate("__nav.back()"); g.wait_for_timeout(250); cek(g.locator(".kl-jalur button:not(:disabled)").count() == 2, f"{t} level 2 terbuka"); g.evaluate("__nav.back()"); g.wait_for_timeout(200)
-    cek(g.locator(".kbn-tunas").count() == 0, "semua tema sudah bertumbuh")
-    if w < 600: cek(g.evaluate("document.documentElement.scrollHeight-innerHeight") <= 0, "Kebun muat satu layar")
+        g.evaluate("__nav.back()"); g.wait_for_timeout(250); cek(g.locator(".qz-level button:not(:disabled)").count() == 2, f"{t} level 2 terbuka"); g.evaluate("__nav.back()"); g.wait_for_timeout(200)
     TAB(g, 1); foto("3_permainan")
-    cek(g.locator(".gm-k").count() == 10 and g.locator(".gm-k.utama").count() == 1, "8 permainan + campuran + bersama, satu pilihan hari ini")
+    cek(g.locator(".gm-k").count() in (8, 9) and g.locator(".gm-k.utama").count() == 1, "permainan + campuran, satu pilihan hari ini")
     for x in ("jejak", "panen", "simak", "susun", "tebak", "kartu", "geser"): main_game(g, x); foto("3_" + x); g.locator(".kl-kedua").click(); g.wait_for_selector(".gm-rak"); cek("Tingkat 2" in g.locator(f".gm-k.g-{x}").inner_text(), f"{x} tingkat tersimpan")
     main_sambung(g, w)
-    TAB(g, 2); foto("4_tugas"); cek(g.locator(".ks-misi.ok").count() == 1, "tugas harian selesai"); TAB(g, 1)
+    TAB(g, 2); foto("4_juara"); TAB(g, 3); foto("4_tugas"); cek(g.locator(".ks-misi.ok").count() == 1, "tugas harian selesai"); TAB(g, 1)
     g.locator(".gm-k.g-campur").click(); g.wait_for_selector(".kl-op"); main_level(g, "campur"); g.evaluate("__nav.back()"); g.wait_for_timeout(300)
-    g.locator(".gm-k.g-bersama").click(); g.wait_for_selector(".kz-awal", timeout=8000); g.wait_for_timeout(400); g.screenshot(path=str(O / f"{w}_5_bersama_awal.png")); g.locator(".kz-awal .btn").click(); g.wait_for_selector(".kl-op"); q = g.evaluate("()=>__kuis.soalPekan(window.__P_harian,__kuis.putaranIni()).map(q=>q.benar)")
+    TAB(g, 0); g.locator(".qz-dua button").nth(1).click(); g.wait_for_selector(".kz-awal", timeout=8000); g.wait_for_timeout(400); g.screenshot(path=str(O / f"{w}_5_bersama_awal.png")); g.locator(".kz-awal .btn").click(); g.wait_for_selector(".kl-op"); q = g.evaluate("()=>__kuis.soalPekan(window.__P_harian,__kuis.putaranIni()).map(q=>q.benar)")
     for i, y in enumerate(q):
         g.locator(".kl-op").nth(y).click(); g.wait_for_selector(".kl-kaki"); cek(g.evaluate("document.documentElement.scrollWidth-innerWidth") <= 0, "kuis bersama meluber")
         if i == 1: foto("5_bersama")
         g.locator(".kl-kaki .kl-lanjut").click(); g.wait_for_timeout(80)
-    g.wait_for_selector(".kz-hasil"); foto("5_bersama_hasil"); cek("5" in g.locator(".kz-skor").inner_text(), "skor kuis bersama"); g.evaluate("__nav.back()"); g.wait_for_timeout(300); cek(g.locator(".lb-tab").count() == 1, "kembali dari kuis bersama"); TAB(g, 0); foto("4_rumah"); b.close()
+    g.wait_for_selector(".kz-hasil"); foto("5_bersama_hasil"); cek("5" in g.locator(".kz-skor").inner_text(), "skor kuis bersama"); g.evaluate("__nav.back()"); g.wait_for_timeout(300); cek(g.locator(".lb-tab").count() == 1, "kembali dari kuis bersama"); TAB(g, 0); foto("4_rumah")
+    for l in ("kuisBalita", "kuisKeluarga"): g.evaluate("l=>__nav.go(l,{})", l); foto("6_" + l); cek(g.evaluate("document.documentElement.scrollWidth-innerWidth") <= 0, l + " meluber"); g.evaluate("__nav.back()"); g.wait_for_timeout(300)
+    b.close()
 def soal():  # penyusun permainan: 5 tingkat × 60 susunan
   with sync_playwright() as p:
-    b = p.chromium.launch(); c = b.new_context(); c.add_init_script(TAMU % "terang"); g = c.new_page(); g.goto(URL); g.wait_for_selector(".tmh"); g.wait_for_function("!document.querySelector('.sp3')"); g.evaluate("__nav.go('kuisGame',{g:'susun'})"); g.wait_for_selector(".gm-ruas")
+    b = p.chromium.launch(); c = b.new_context(); c.add_init_script((TAMU % "terang").replace("GOLKU", "dewasa")); g = c.new_page(); g.goto(URL); g.wait_for_selector(".tmh"); g.wait_for_function("!document.querySelector('.sp3')"); g.evaluate("__nav.go('kuisGame',{g:'susun'})"); g.wait_for_selector(".gm-ruas")
     for x in g.evaluate("""()=>{const H=window.__P_harian,sl=[],F=__kuisGame.susunGame;for(let tk=1;tk<=5;tk++)for(let i=0;i<60;i++){
       const a=F(H,'susun',tk,i*7+1);if(a.length!==5||a.some(q=>q.k.join(' ')!==q.t||q.acak.length!==q.k.length))sl.push('susun '+tk+' '+a.length);
       const t=F(H,'tebak',tk,i*7+1);if(t.length!==5||t.some(q=>new Set(q.opsi).size!==4||!q.opsi.includes(q.s)||q.opsi.some(s=>s!==q.s&&H.pendek[s].includes(q.t))))sl.push('tebak '+tk+' '+t.length);
@@ -129,8 +131,8 @@ def soal():  # penyusun permainan: 5 tingkat × 60 susunan
     b.close()
 def suara():  # tiap bunyi terdengar & tidak pecah; diam saat ayat dibaca; tombol matikan; berhenti saat kuis ditutup; gagal tanpa sinyal
   with sync_playwright() as p:
-    b = p.chromium.launch(args=["--autoplay-policy=user-gesture-required"]); c = b.new_context(viewport={"width": 390, "height": 844}); c.add_init_script(TAMU % "terang"); c.route("**/everyayah.com/**", QARI); g = c.new_page(); g.on("pageerror", lambda e: cek(False, f"suara galat {str(e)[:160]}"))
-    g.goto(URL); g.wait_for_selector(".tmh"); g.wait_for_function("!document.querySelector('.sp3')"); g.evaluate("__nav.go('kuis')"); g.wait_for_selector(".kbn-baris button")
+    b = p.chromium.launch(args=["--autoplay-policy=user-gesture-required"]); c = b.new_context(viewport={"width": 390, "height": 844}); c.add_init_script((TAMU % "terang").replace("GOLKU", "dewasa")); c.route("**/everyayah.com/**", QARI); g = c.new_page(); g.on("pageerror", lambda e: cek(False, f"suara galat {str(e)[:160]}"))
+    g.goto(URL); g.wait_for_selector(".tmh"); g.wait_for_function("!document.querySelector('.sp3')"); g.evaluate("__nav.go('kuis')"); g.wait_for_selector(".qz-tema button")
     for n, i, pk, rms in g.evaluate("""async()=>{const {BUNYI,rangkai}=__kuisSuara,h=[];for(const n in BUNYI)for(const i of [0,3]){const c=new OfflineAudioContext(1,44100*2.4,44100),A=rangkai(c);BUNYI[n](A,.02,i);const d=(await c.startRendering()).getChannelData(0);let p=0,e=0;for(const v of d){p=Math.max(p,Math.abs(v));e+=v*v}h.push([n,i,p,Math.sqrt(e/d.length)])}return h}"""):
         print(f"   {n} {i}: puncak {pk:.2f} rms {rms:.4f}"); cek(0.03 < pk < 0.98, f"bunyi {n} puncak {pk:.3f}")
     cek(g.evaluate("Object.values(__kuisSuara.LAGU).every(l=>Object.values(l).every(v=>!Array.isArray(v)||v.length>0))"), "isi lagu"); A = "__kuisSuara.alam()"; M = "__kuisSuara.musik()"; S = lambda i: g.locator(".ks-atur button").nth(i)
@@ -148,9 +150,9 @@ async def akun():  # data contoh (test/pwseed) hanya dipasang pada API async
         b = await p.chromium.launch(); c = await b.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True); g = await c.new_page(); await c.route("**/everyayah.com/**", lambda r: r.abort())
         g.on("pageerror", lambda e: cek(False, f"akun galat {str(e)[:160]}"))
         await g.goto(URL + "#masuk"); await g.wait_for_selector(".l3-form"); await g.wait_for_timeout(3600); await g.locator(".l3-isi input").nth(0).fill("syamsul"); await g.locator(".l3-isi input").nth(1).fill("syamsul123"); await g.keyboard.press("Enter")
-        await g.wait_for_selector(".bnav:not(.tm-nav)", timeout=15000); await g.wait_for_timeout(3000); await g.evaluate("__nav.go('kuis')"); await g.wait_for_selector(".kbn-baris button", timeout=8000); await g.wait_for_timeout(900); await g.screenshot(path=str(O / "akun_1_kebun.png"))
+        await g.wait_for_selector(".bnav:not(.tm-nav)", timeout=15000); await g.wait_for_timeout(3000); await g.evaluate("__nav.go('kuis')"); await g.wait_for_selector(".qz-gols"); await g.screenshot(path=str(O / "akun_0_umur.png")); await g.locator(".qz-gols button").nth(2).click(); await g.wait_for_selector(".qz-tema button", timeout=8000); await g.wait_for_timeout(900); await g.screenshot(path=str(O / "akun_1_kebun.png"))
         await g.locator(".lb-tab button").nth(1).click(); await g.wait_for_timeout(300); await g.locator(".gm-k.g-geser").click(); await g.wait_for_selector(".gm-yn"); await g.wait_for_timeout(500); await g.screenshot(path=str(O / "akun_2_geser.png")); await g.evaluate("__nav.back()"); await g.wait_for_timeout(300)
-        await g.locator(".gm-k.g-bersama").click(); await g.wait_for_selector(".kz-awal", timeout=8000); cek(await g.locator(".kz-pcard").count() == 1, "papan juara ada"); await b.close()
+        await g.locator(".lb-tab button").nth(0).click(); await g.wait_for_timeout(300); await g.locator(".qz-dua button").nth(1).click(); await g.wait_for_selector(".kz-awal", timeout=8000); cek(await g.locator(".kz-pcard").count() == 1, "papan juara ada"); await b.close()
 for x in BAGIAN:
     if x == "soal": soal()
     elif x == "suara": suara()
