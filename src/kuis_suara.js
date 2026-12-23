@@ -1,4 +1,4 @@
-// v9.49 Suara kuis dibuat ulang (pengguna 23 Des 2026: suara orangnya kaku dan mengantuk, bunyinya lesu).
+// v9.50 Suara kuis dibuat ulang (pengguna 23 Des 2026: suara orangnya kaku dan mengantuk, bunyinya lesu).
 // Suara orang = rekaman (aset_suara/kata, tools/suara/buat.mjs), musik dan bunyi = tools/suara/musik.py. Diputar lewat Web Audio dari hosting sendiri dan tersimpan di HP.
 // Suara bawaan HP hanya dipakai bila pengguna menekan "Bacakan" pada soal yang belum ada rekamannya.
 // Bacaan ayat = rekaman qari (yang sudah diunduh di HP dulu, lalu everyayah.com). Selama ayat dibacakan, musik, bunyi, dan suara orang diam.
@@ -134,9 +134,9 @@ export function TombolSuara() {
   const p = useSuara(), [buka, setBuka] = useState(false); return html`<button type="button" class="kl-x ks-t" aria-label=${p.on ? "Atur suara" : "Suara mati, atur suara"} onClick=${() => { bunyi("ketuk"); setBuka(true); }}><${Icon} n=${p.on ? "volume" : "volumeX"} s=${22} w=${2.2} /></button><${AturSuara} open=${buka} onClose=${() => setBuka(false)} />`;
 }
 /** membacakan soal; tidak tampil bila tidak ada rekaman dan HP tidak punya suara Indonesia. Bila suara sedang mati, dinyalakan dulu (hanya suara orang) */
-export function TombolBacakan({ t, label = "Bacakan" }) {
-  useSuara(); if (!t || !bisaBicara(t)) return null;
-  return html`<button type="button" class="qz-baca" onClick=${() => { const p = pilihan(); if (!p.on) aturSuara({ on: 1, musik: 0, efek: 0, ayat: 0, bicara: 1 }); else if (!p.bicara) aturSuara({ bicara: 1 }); bicara(t, true); }}><${Icon} n="volume" s=${18} w=${2.2} />${label}</button>`;
+export function TombolBacakan({ t, panjang = "", label = "Bacakan" }) {
+  useSuara(); if (!bisaBicara(t) || (!punyaRekaman(t) && !panjang)) return null;
+  return html`<button type="button" class="qz-baca" onClick=${() => { const p = pilihan(); if (!p.on) aturSuara({ on: 1, musik: 0, efek: 0, ayat: 0, bicara: 1 }); else if (!p.bicara) aturSuara({ bicara: 1 }); if (!bicara(t)) bicara(panjang || t, true); }}><${Icon} n="volume" s=${18} w=${2.2} />${label}</button>`;
 }
 export function TombolAyat({ s, a, label = "Dengarkan" }) {
   useSuara(); const [gagal, setGagal] = useState(false), main = _qari === `${s}:${a}`;

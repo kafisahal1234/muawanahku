@@ -4,23 +4,27 @@
 //  kartu = Kartu Pasangan (balik kartu: nama surah atau Asmaul Husna dengan artinya)
 //  geser = Benar atau Salah (geser kartu pernyataan ke kanan atau kiri)
 //  jejak, panen, simak = kuis_game2.js (v9.2). Satu permainan tiap hari jadi pilihan hari ini: poinnya 2 kali lipat.
-// Tanpa waktu dan nyawa; bersuara (kuis_suara.js). Isi TIDAK dikarang: teks ayat mushaf Kemenag (paket harian), data surah, Asmaul Husna, dan soal benar/salah kuis yang bersumber kitab.
+//  kilat = kuis_kilat.js (v9.50), tantangan pilihan 60 detik.
+// Selain Kilat tidak ada waktu; semuanya tanpa nyawa; bersuara (kuis_suara.js). Isi TIDAK dikarang: teks ayat mushaf Kemenag (paket harian), data surah, Asmaul Husna, dan soal benar/salah kuis yang bersumber kitab.
 // Tingkat 1–5 per permainan naik setelah dapat minimal 2 bintang.
 import { useState, useEffect, useRef } from "preact/hooks";
 import { html, nav, useApp, Icon, Kerangka } from "./ui.js";
 import { SURAH } from "./quran_meta.js";
 import { pasangHuruf } from "./quran.js";
-import { useHarian, rng, acak, namaSurah, hariKe } from "./hariini.js";
+import { rng, acak, namaSurah, hariKe } from "./hariini.js";
+import { useKuis } from "./kuis_rupa.js";
 import { ambil, pengecoh, mirip } from "./kuis.js";
-import { data, simpan, catatMain, getar, puji, Kepala, Bintang3, Angka, Beruntun, Rayakan, catatMisi, klaimMisi, HADIAH_MISI, bilang } from "./kuis_dasar.js";
+import { data, simpan, catatMain, getar, puji, Kepala, Bintang3, Angka, Beruntun, Rayakan, catatMisi, klaimMisi, HADIAH_MISI } from "./kuis_dasar.js";
 import { bunyi, sorak, sorakBenar, semangat, bacaNanti, izinAyat, hentiAyat, TombolAyat } from "./kuis_suara.js";
 import { buatJejak, buatPanen, buatSimak, Jejak, Panen, Simak } from "./kuis_game2.js";
+import { buatKilat, Kilat } from "./kuis_kilat.js";
 import { Daun, Lebah } from "./kebun.js";
 import { PILIH_TEMA, idGol } from "./kuis_gol.js";
 import { BarisJuara } from "./kuis_juara.js";
 
 export const GAME = [
   { id: "sambung", n: "Sambung Ayat", ket: "Hafalan per surah, 3 level", w: "#7A3B8F", m: "#F1E4F6" },
+  { id: "kilat", n: "Kilat 60 Detik", ket: "Jawab sebanyak-banyaknya", w: "#C2371F", m: "#FFE4DC" },
   { id: "susun", n: "Susun Ayat", ket: "Susun kata menjadi ayat", w: "#1F5E93", m: "#DDEAF6" },
   { id: "jejak", n: "Jejak Ayat", ket: "Tarik jari mengikuti ayat", w: "#8A5A12", m: "#F8ECD3" },
   { id: "panen", n: "Panen Buah", ket: "Petik yang sesuai", w: "#2F7A3E", m: "#DFF1DD" },
@@ -39,7 +43,7 @@ export const bukaGame = g => { _s = null; bunyi("pilih"); if (g === "sambung") r
 // gambar kecil di kartu menu permainan
 export function GambarGame({ g }) {
   const kt = (x, y, w, c, k) => html`<rect class=${"gg" + k} x=${x} y=${y} width=${w} height="17" rx="6" fill=${c} />`, garis = (x, y, w) => html`<rect x=${x} y=${y} width=${w} height="4" rx="2" fill="#fff" opacity=".85" />`;
-  const isi = g === "sambung" ? html`<rect x="22" y="5" width="76" height="54" rx="9" fill="#FFF8E7" />${[[72, 14, 18], [50, 14, 18], [30, 14, 16]].map(([x, y, w]) => html`<rect x=${x} y=${y} width=${w} height="6" rx="3" fill="#7A3B8F" />`)}<rect x="64" y="28" width="26" height="6" rx="3" fill="#7A3B8F" /><g class="gg2"><rect x="30" y="25" width="30" height="12" rx="5" fill="#F3BE52" /></g><g fill="#D9C3E2"><rect x="58" y="44" width="32" height="6" rx="3" /><rect x="32" y="44" width="22" height="6" rx="3" /></g>`
+  const isi = g === "kilat" ? html`<circle cx="60" cy="34" r="25" fill="#fff" /><rect x="54" y="2" width="12" height="8" rx="3" fill="#FFD166" /><circle cx="60" cy="34" r="19" fill="#FFE4DC" /><path class="gg1" d="M65 18L51 37h9l-4 14 14-19h-9z" fill="#F08A1C" stroke="#F08A1C" stroke-width="2" stroke-linejoin="round" /><g stroke="#FFD166" stroke-width="4.500" stroke-linecap="round"><path class="gg3" d="M14 24h12M8 36h14M16 48h10" /><path class="gg4" d="M94 24h12M98 36h14M94 48h10" /></g>` : g === "sambung" ? html`<rect x="22" y="5" width="76" height="54" rx="9" fill="#FFF8E7" />${[[72, 14, 18], [50, 14, 18], [30, 14, 16]].map(([x, y, w]) => html`<rect x=${x} y=${y} width=${w} height="6" rx="3" fill="#7A3B8F" />`)}<rect x="64" y="28" width="26" height="6" rx="3" fill="#7A3B8F" /><g class="gg2"><rect x="30" y="25" width="30" height="12" rx="5" fill="#F3BE52" /></g><g fill="#D9C3E2"><rect x="58" y="44" width="32" height="6" rx="3" /><rect x="32" y="44" width="22" height="6" rx="3" /></g>`
     : g === "susun" ? html`${kt(72, 12, 34, "#FFD166", 1)}${garis(80, 18.5, 18)}${kt(36, 12, 32, "#7FC8F8", 2)}${garis(43, 18.5, 18)}<rect x="8" y="12" width="24" height="17" rx="6" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="4 4" opacity=".8" />${kt(22, 40, 30, "#8EE3B5", 3)}${garis(28, 46.5, 18)}${kt(58, 40, 38, "#FFA69E", 4)}${garis(66, 46.5, 22)}`
     : g === "jejak" ? html`<path d="M24 16h36v32h38" stroke="#FFE08A" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round" />${[[10, 7], [46, 7], [82, 7], [10, 39], [46, 39], [82, 39]].map(([x, y], i) => html`<rect x=${x} y=${y} width="28" height="18" rx="7" fill=${[0, 1, 4, 5].includes(i) ? "#fff" : "rgba(255,255,255,.35)"} />`)}<g class="gg1"><circle cx="96" cy="48" r="6" fill="#4A3110" /><circle cx="102" cy="48" r="5" fill="#F6B92C" /></g>`
     : g === "panen" ? html`<ellipse cx="60" cy="26" rx="46" ry="23" fill="#6DBB68" /><g class="gg1"><circle cx="34" cy="26" r="9" fill="#F0B429" /></g><g class="gg3"><circle cx="60" cy="20" r="9" fill="#E4572E" /></g><g class="gg4"><circle cx="86" cy="28" r="9" fill="#F0B429" /></g><path d="M36 46h48l-6 15H42z" fill="#E0A95B" />`
@@ -82,7 +86,7 @@ function buatGeser(H, tk, r) {
   pengecoh(r, H.asma, (c, o) => !o.some(y => mirip(y[2], c[2])), 4).forEach((c, i, l) => { if (i % 2) return; const y = r() < 0.5 ? 1 : 0; out.push({ t: `${c[0]} berarti "${y ? c[2] : l[i + 1][2]}".`, ar: c[1], y, j: `${c[0]} berarti "${c[2]}".`, s: "Asmaul Husna, HR. At-Tirmidzi" }); });
   return acakR(out, r);
 }
-const BUAT = { jejak: buatJejak, panen: buatPanen, simak: buatSimak, susun: buatSusun, tebak: buatTebak, kartu: buatKartu, geser: buatGeser };
+const BUAT = { jejak: buatJejak, panen: buatPanen, simak: buatSimak, susun: buatSusun, tebak: buatTebak, kartu: buatKartu, geser: buatGeser, kilat: (H, tk, r) => buatKilat(H, tk, r) };
 export const susunGame = (H, g, tk, seed) => BUAT[g](H, tk, rng(seed));
 
 // ---------- permainan ----------
@@ -142,23 +146,23 @@ function Geser({ s, segar }) {
     ${usai ? html`<button type="button" class="kl-lanjut" onClick=${() => { tutup(s, s.jw.filter(j => j.ok).length, n); segar(); }}>Lihat hasil</button>` : html`<div class="gm-yn"><button type="button" class="no" onClick=${() => jawab(0)}><${Icon} n="x" s=${24} w=${3} />Salah</button><button type="button" class="ya" onClick=${() => jawab(1)}>Benar<${Icon} n="check" s=${24} w=${3} /></button></div>`}
     ${lalu ? html`<div class=${"gm-bahas" + (lalu.j.ok ? " ok" : "")} key=${"b" + i} role="status"><b>${lalu.j.ok ? puji(i, s.run) : "Belum tepat"}${lalu.j.poin ? html`<span>+${lalu.j.poin}</span>` : null}</b><p>${lalu.j.ok ? "" : html`<q>${lalu.q.t}</q> `}${lalu.q.j}</p><small>${lalu.q.s}</small></div>` : html`<p class="kl-cara gm-awal">Geser kartu ke kanan bila benar, ke kiri bila salah.</p>`}`;
 }
-const LAYAR = { jejak: Jejak, panen: Panen, simak: Simak, susun: Susun, tebak: Tebak, kartu: Kartu, geser: Geser };
+const LAYAR = { jejak: Jejak, panen: Panen, simak: Simak, susun: Susun, tebak: Tebak, kartu: Kartu, geser: Geser, kilat: p => html`<${Kilat} ...${p} />` };
 
-function tutup(s, n, dari, b) {
+export function tutup(s, n, dari, b) {
   if (s.hasil) return; const bt = b || (n >= dari ? 3 : n >= dari * 0.8 ? 2 : n >= dari * 0.6 ? 1 : 0), d = data(), l = (d.g = d.g || {})[s.g] || { tk: 1, b: 0, n: 0 }, naikTk = bt >= 2 && s.tk < MAKS_TK && l.tk === s.tk;
   d.g[s.g] = { tk: naikTk ? s.tk + 1 : l.tk, b: Math.max(l.b, bt), n: l.n + 1 };
-  const ganda = s.g === gameHariIni(); if (ganda) s.poin *= 2; catatMisi("g"); const naik = catatMain(s.poin); s.hasil = { n, dari, b: bt, naikTk, ganda, naik, misi: klaimMisi(), ucap: bilang(bt, "Permainan") }; getar(bt ? [14, 60, 14] : 20);
+  const ganda = s.g === gameHariIni(); if (ganda) s.poin *= 2; catatMisi("g"); const naik = catatMain(s.poin); s.hasil = { n, dari, b: bt, naikTk, ganda, naik, misi: klaimMisi() }; getar(bt ? [14, 60, 14] : 20);
 }
 export function KuisGame({ g }) {
-  useApp(); pasangHuruf(); const { H, err } = useHarian(), x = GAME.find(y => y.id === g) || GAME[0], [, ulang] = useState(0), segar = () => ulang(n => n + 1), gaya = `--kw:${x.w};--km:${x.m}`;
+  useApp(); pasangHuruf(); const { H, err } = useKuis(), x = GAME.find(y => y.id === g) || GAME[0], [, ulang] = useState(0), segar = () => ulang(n => n + 1), gaya = `--kw:${x.w};--km:${x.m}`;
   if (H && (!_s || _s.g !== x.id)) { const tk = tingkat(x.id); _s = { g: x.id, tk, q: susunGame(H, x.id, tk, Date.now() & 0x7fffffff), i: 0, jw: [], run: 0, poin: 0, hasil: null, no: Date.now() }; }
   const s = H ? _s : null; useEffect(() => { window.scrollTo(0, 0); }, [s && s.no, s && s.i, s && !!s.hasil]);
   if (!s) return html`<div class="kl kl-m" style=${gaya}><${Kepala} judul=${x.n} /><div class="wrap kl-isi">${err ? html`<p class="kl-kosong">${err}</p>` : html`<${Kerangka} n=${4} />`}</div></div>`;
   const P = LAYAR[x.id], lagi = () => { _s = null; bunyi("pilih"); sorak("lagi"); if (x.id === "simak") izinAyat(); segar(); }, h = s.hasil;
-  if (h) return html`<div class="kl kl-m kl-hs" style=${gaya}><${Kepala} judul=${x.n} /><${Rayakan} h=${h} tingkat=${h.naik} /><div class="wrap kl-isi"><section class="kl-piala"><${Lebah} mood=${h.b ? "ok" : ""} kelas="piala" s=${38} /><${Bintang3} b=${h.b} /><h2>${h.b === 3 ? "MasyaAllah, luar biasa" : h.b ? "Bagus, selesai" : "Sedikit lagi"}</h2><p>${x.id === "kartu" ? `${h.dari} pasangan dalam ${s.balik} kali membalik.` : `${h.n} dari ${h.dari} benar.`}</p>
+  if (h) return html`<div class="kl kl-m kl-hs" style=${gaya}><${Kepala} judul=${x.n} /><${Rayakan} h=${h} tingkat=${h.naik} /><div class="wrap kl-isi"><section class="kl-piala"><${Lebah} mood=${h.b ? "ok" : ""} kelas="piala" s=${38} /><${Bintang3} b=${h.b} /><h2>${h.b === 3 ? "MasyaAllah, luar biasa" : h.b ? "Bagus, selesai" : "Sedikit lagi"}</h2><p>${x.id === "kilat" ? `${h.n} jawaban benar dalam 60 detik.` : x.id === "kartu" ? `${h.dari} pasangan dalam ${s.balik} kali membalik.` : `${h.n} dari ${h.dari} benar.`}</p>
       <dl><div><dt>Poin</dt><dd><${Angka} n=${s.poin} awal="+" /></dd></div><div><dt>Tingkat</dt><dd>${s.tk} dari ${MAKS_TK}</dd></div><div><dt>Total poin</dt><dd><${Angka} n=${data().poin} jeda=${900} /></dd></div></dl>
       ${h.naikTk ? html`<p class="kl-naik">Tingkat ${s.tk + 1} terbuka</p>` : null}${h.ganda ? html`<p class="kl-naik misi">Pilihan hari ini, poinnya sudah 2 kali lipat</p>` : null}${h.misi ? html`<p class="kl-naik misi">Tugas kebun hari ini selesai: <b>+${HADIAH_MISI} poin</b></p>` : null}${h.naik ? html`<p class="kl-naik">Naik tingkat: <b>${h.naik}</b></p>` : null}</section><${BarisJuara} />
     <div class="kl-aksi"><button type="button" class="kl-lanjut" onClick=${lagi}>${h.naikTk ? `Main tingkat ${s.tk + 1}` : "Main lagi"}</button><button type="button" class="kl-kedua" onClick=${() => { _s = null; nav.back(); }}>Pilih permainan lain</button></div></div></div>`;
-  return html`<div class=${"kl kl-m gm g-" + x.id} style=${gaya}><${Kepala} judul=${x.n} kanan=${s.run >= 2 ? html`<${Beruntun} n=${s.run} />` : html`<span class="gm-tk">Tingkat ${s.tk}</span>`} /><div class="wrap kl-isi"><${P} key=${s.no + "." + (x.id === "geser" ? 0 : s.i)} s=${s} segar=${segar} /></div></div>`;
+  return html`<div class=${"kl kl-m gm g-" + x.id} style=${gaya}><${Kepala} judul=${x.n} kanan=${s.run >= 2 ? html`<${Beruntun} n=${s.run} />` : html`<span class="gm-tk">Tingkat ${s.tk}</span>`} /><div class="wrap kl-isi"><${P} key=${s.no + "." + (x.id === "geser" || x.id === "kilat" ? 0 : s.i)} s=${s} segar=${segar} /></div></div>`;
 }
 if (typeof location !== "undefined" && location.hostname === "localhost") window.__kuisGame = { susunGame, sesi: () => _s };

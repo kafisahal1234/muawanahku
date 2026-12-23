@@ -5,6 +5,7 @@ import { html, nav, Icon } from "./ui.js";
 import * as L from "./logic.js";
 import { kunciMain, versiPemain } from "./kuis_pemain.js";
 import { bunyi, sorak, TombolSuara, useSuasana } from "./kuis_suara.js";
+import { Rupa, adaRupa } from "./kuis_rupa.js";
 import { Daun, Lebah, Kelopak } from "./kebun.js";
 
 let _d = null, _k = "", _v = 0;
@@ -51,8 +52,6 @@ export function Angka({ n, awal = "", jeda = 500 }) {
 }
 const PUJI = ["Benar", "Tepat sekali", "Alhamdulillah, benar", "Bagus, benar", "Betul"];
 export const puji = (i, run) => (run >= 3 ? `MasyaAllah, ${run} benar beruntun` : PUJI[i % PUJI.length]);
-/** ucapan suara orang di akhir level/permainan */
-export const bilang = (b, x) => (b === 3 ? `Masya Allah, luar biasa. ${x} selesai.` : b === 2 ? `Alhamdulillah, bagus. ${x} selesai.` : b ? `Alhamdulillah, ${x} selesai. Ayo tambah lagi bintangnya.` : "Tidak apa-apa. Ayo coba sekali lagi, insya Allah bisa.");
 /** pil jawaban beruntun: sarang madu yang terisi */
 export const Beruntun = ({ n }) => html`<span class="kl-run" key=${n} aria-label=${n + " benar beruntun"}><svg width="16" height="17" viewBox="0 0 20 22" aria-hidden="true"><path d="M10 1l8.700 5v10L10 21l-8.700-5V6z" fill="#8A5A05" /><path d="M10 5l5.200 3v6L10 17l-5.200-3V8z" fill="#FFE08A" /></svg>${n} beruntun</span>`;
 /** suara + kelopak saat hasil pertama kali tampil */
@@ -64,7 +63,8 @@ export function Rayakan({ h, tingkat }) {
 // pilihan jawaban (level kuis dan kuis bersama)
 export function Pilihan({ q, jw, hilang = [], onJawab }) {
   const sudah = !!jw;
-  return html`<div class="kl-ops">${q.opsi.map((o, i) => { const st = !sudah ? (hilang.includes(i) ? " hilang" : "") : i === q.benar ? " benar" : i === jw.i ? " salah" : " redup"; const ar = o.ar || (arabSaja(o.t || "") ? o.t : "");
-    return html`<button type="button" key=${i} class=${"kl-op" + st + (ar ? " arab" : "") + (ar && ar.length < 14 ? " huruf" : "")} disabled=${sudah || hilang.includes(i)} onClick=${() => onJawab({ ok: i === q.benar, i })}><span dir=${ar ? "rtl" : null}>${ar || o.t}</span>${o.ark ? html`<em dir="rtl">${o.ark}</em>` : null}${sudah && (i === q.benar || i === jw.i) ? html`<${Icon} n=${i === q.benar ? "check" : "x"} s=${20} w=${2.8} />` : null}${sudah && jw.ok && i === jw.i ? html`<${Daun} />` : null}</button>`; })}</div>`;
+  const gbr = q.opsi.some(adaRupa);
+  return html`<div class=${"kl-ops" + (gbr ? " gbr" : q.angka ? " angka" : "")}>${q.opsi.map((o, i) => { const st = !sudah ? (hilang.includes(i) ? " hilang" : "") : i === q.benar ? " benar" : i === jw.i ? " salah" : " redup"; const ar = o.ar || (arabSaja(o.t || "") ? o.t : "");
+    return html`<button type="button" key=${i} class=${"kl-op" + st + (ar ? " arab" : "") + (ar && ar.length < 14 ? " huruf" : "")} disabled=${sudah || hilang.includes(i)} onClick=${() => onJawab({ ok: i === q.benar, i })}>${adaRupa(o) ? html`<span class="rp" role="img" aria-label=${o.t}><${Rupa} o=${o} /></span>` : html`<span dir=${ar ? "rtl" : null}>${ar || o.t}</span>`}${o.ark ? html`<em dir="rtl">${o.ark}</em>` : null}${sudah && (i === q.benar || i === jw.i) ? html`<${Icon} n=${i === q.benar ? "check" : "x"} s=${20} w=${2.8} />` : null}${sudah && jw.ok && i === jw.i ? html`<${Daun} />` : null}</button>`; })}</div>`;
 }
 export { Lebah };

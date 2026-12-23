@@ -15,7 +15,7 @@ import { pasangHuruf } from "./quran.js";
 import { pelaku, infoPelaku } from "./kabar.js";
 import { useHarian, rng, acak, hashStr, namaSurah } from "./hariini.js";
 import { Ikon } from "./ikon.js";
-import { Kepala, Pilihan, Beruntun, Rayakan, Bintang3, catatMisi, getar, puji, bilang, Panggung, catatMain } from "./kuis_dasar.js";
+import { Kepala, Pilihan, Beruntun, Rayakan, Bintang3, catatMisi, getar, puji, Panggung, catatMain } from "./kuis_dasar.js";
 import { Tetes, Lebah } from "./kebun.js";
 import { bunyi, sorak, sorakBenar, semangat, bacaNanti, izinAyat, hentiAyat, TombolAyat } from "./kuis_suara.js";
 import { idPemain } from "./kuis_pemain.js";
@@ -175,7 +175,7 @@ export function Kuis() {
     hentiAyat(); bunyi("ketuk");
     if (i < soal.length - 1) { setI(i + 1); return; }
     const skor = soal.reduce((a, q, k) => a + (jawab[k] === q.benar ? 1 : 0), 0), hasil = { skor, ms: Math.min(3600000, Date.now() - mulai), ts: Date.now(), j: jawab };
-    simpanHasil(pk, hasil); if (skor) catatMain(skor * 10); setH(hasil); setRaya({ ucap: bilang(skor >= 5 ? 3 : skor >= 4 ? 2 : skor >= 3 ? 1 : 0, "Kuis bersama"), b: skor >= 5 ? 3 : skor >= 4 ? 2 : skor >= 3 ? 1 : 0 }); setFase("hasil"); window.scrollTo(0, 0);
+    simpanHasil(pk, hasil); if (skor) catatMain(skor * 10); setH(hasil); setRaya({ b: skor >= 5 ? 3 : skor >= 4 ? 2 : skor >= 3 ? 1 : 0 }); setFase("hasil"); window.scrollTo(0, 0);
   };
   const bungkus = x => html`<div class="kl kz-luar qz" style="--kw:#0E6B5D"><div class="qz-pg tipis"><${Kepala} judul="Kuis bersama" /></div>${x}</div>`;
   if (!soal) return bungkus(html`<div class="wrap kl-isi"><div class="card">${err ? html`<p class="kz-kosong">${err}</p>` : html`<${Kerangka} n=${4} />`}</div></div>`);
