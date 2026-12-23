@@ -1,6 +1,7 @@
 // Notifikasi HP (push) — Firebase Cloud Messaging untuk web.
 // HP mendaftar sekali (izin + alamat notifikasi disimpan di mk_pushToken); pengirimnya jadwal otomatis GitHub Actions (tools/notif).
 // Kunci Web Push (VAPID, publik) diisi Admin di layar Notifikasi → disimpan di Kalender/setelan.
+import { diAndroid } from "./dalam_android.js";
 import { useState, useEffect } from "preact/hooks";
 import { html, nav, useApp, Icon, SubHeader, Btn, Card, Field } from "./ui.js";
 import { S, put, tulisLangsung, hapusLangsung, toast, sebelumKeluar } from "./store.js";
@@ -41,7 +42,7 @@ export function statusPush() {
 async function sha(t) { const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("").slice(0, 40); }
 async function daftarSW() { let r = await navigator.serviceWorker.getRegistration(); if (!r) r = await navigator.serviceWorker.register("sw.js"); await navigator.serviceWorker.ready; return r; }
 async function messaging() { const m = await imp(`https://www.gstatic.com/firebasejs/${V}/firebase-messaging.js`); return { m, msg: m.getMessaging(firebaseApp()) }; }
-const perangkat = () => { const u = navigator.userAgent; return /Android/.test(u) ? "Android" : ios() ? "iPhone/iPad" : /Windows/.test(u) ? "Windows" : /Mac/.test(u) ? "Mac" : "Perangkat lain"; };
+const perangkat = () => { const u = navigator.userAgent; return diAndroid() ? "Aplikasi Android" : /Android/.test(u) ? "Android" : ios() ? "iPhone/iPad" : /Windows/.test(u) ? "Windows" : /Mac/.test(u) ? "Mac" : "Perangkat lain"; };
 
 // Satu HP bisa menerima notifikasi untuk BEBERAPA akun (seperti IG): setiap akun yang pernah masuk & mengaktifkan
 // tetap terdaftar walau keluar/ganti akun. Data di HP: { token, akun: { <uid>: { id, nama } }, segar }.
