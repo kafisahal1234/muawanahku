@@ -7959,3 +7959,26 @@ html .app.tamu .tm-ubin .ubin{gap:6px}html .app.tamu .tm-ubin .tiles{gap:6px 0!i
 .sj-wajib p{margin:0 0 16px;font-size:15px;line-height:1.6}
 .sj-wajib button{display:block;width:100%;min-height:46px;margin-top:8px;border:0;border-radius:14px;background:none;color:inherit;font:inherit;font-size:14.5px;font-weight:700;cursor:pointer}
 .sj-wajib button.utama{background:var(--tk-hijau,#1e7a5a);color:#fff}
+/* ===== v9.43 Halaman isi di PC: kepala hijau penuh, isi sejajar & lebih lebar, menu aktif di panel kiri ===== */
+@media (min-width:1024px) and (hover:hover) and (pointer:fine){
+  .app>.scr:has(.sub-h){--lebar:1280px;max-width:calc(var(--lebar) + 64px)}
+  .app>.scr.sempit:has(.sub-h){--lebar:920px}
+  /* warna kepala dilukis sampai tepi panel dan ujung layar tanpa mengubah tata letak (tidak menambah gulir ke samping) */
+  .app>.scr .sub-h{padding-left:32px!important;padding-right:32px!important;border-radius:0!important;box-shadow:none!important;border-image:linear-gradient(var(--g),var(--g)) 0 fill/0/0 100vw}
+  html[data-tema=gelap] .app>.scr .sub-h{border-image-source:linear-gradient(#0B6B43,#0B6B43)}
+  .app>.scr .sub-h:after{display:none!important}
+  .app>.scr .sub-h>*{width:100%;max-width:var(--lebar)!important;margin-left:auto!important;margin-right:auto!important}
+  .app>.scr .sub-h~.wrap,.app>.scr .sub-h~.wrap-rapat{max-width:var(--lebar)}
+  .side-menu button.on{background:#fff;color:var(--g);font-weight:700}
+  html[data-tema=gelap] .side-menu button.on{background:#212121;color:#fff}
+  .side-menu button.on:hover{background:#fff}html[data-tema=gelap] .side-menu button.on:hover{background:#212121}
+}
+@media (min-width:1280px) and (hover:hover) and (pointer:fine){
+  /* daftar nama panjang jadi dua kolom */
+  .scr:is([data-l=raporList],[data-l=daftarAkun],[data-l=cari],[data-l=cariSantri],[data-l=tim]) :is(.akun-list,.list){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px}
+}
+@media (min-width:1024px) and (hover:hover) and (pointer:fine){
+  /* Tajwid, Fiqih & Kitab, Maktabah, Jadwal Sholat punya kepala sendiri: ikut penuh sampai tepi */
+  .app>.scr .shj-top{border-image:linear-gradient(180deg,#127A4E,#0B5D3B 55%,#08482E) 0 fill/0/0 100vw}.app>.scr .shj-top:after{display:none}
+  .app>.scr .tja-top,.app>.scr .mk-top:not(.gelap){border-radius:0!important;box-shadow:none!important;border-image:linear-gradient(#0B6B43,#0B6B43) 0 fill/0/0 100vw}
+}

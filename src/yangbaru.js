@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v9.43", tgl: "23 Des 2026", penting: false,
+    staf: ["Di laptop, kepala hijau penuh sampai tepi di semua halaman, dan isi menu, rekap, serta daftar lebih lebar.", "Daftar Rapor, Akun, Tim, dan Cari tampil dua kolom di laptop.", "Panel kiri menandai menu yang sedang dibuka, dan memuat semua menu akun Anda."],
+    wali: ["Di laptop, tampilan halaman lebih lebar dan panel kiri menandai menu yang sedang dibuka."] },
   { v: "v9.42", tgl: "23 Des 2026", penting: true,
     staf: ["Setiap jawaban Tanya Kitab dan tanya jawab fiqih kini diberi pengingat: bukan fatwa, bisa keliru, konsultasikan kepada yang berwenang. Wajib dibaca sekali, lalu selalu tampil di jawaban, dan ikut terbawa saat disalin, dikirim ke WhatsApp, atau dijadikan PDF.", "Tombol Kirim untuk dicek mengirim pertanyaan dan jawabannya lewat WhatsApp.", "Keterangan terjemah dan jawaban kini menyebut bantuan AI saja."],
     wali: ["Setiap jawaban agama kini diberi pengingat bahwa itu bukan fatwa dan bisa keliru.", "Ketuk Kirim untuk dicek untuk mengirim jawabannya lewat WhatsApp."] },
