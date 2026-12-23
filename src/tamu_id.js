@@ -95,13 +95,14 @@ function FormId({ o }) {
     <div class="ti-l" id="ti-umur">Umur</div><div class="ti-u" role="radiogroup" aria-labelledby="ti-umur">${GOL.map(([k, t]) => html`<button type="button" key=${k} role="radio" aria-checked=${gol === k} class=${gol === k ? "on" : ""} onClick=${() => setGol(k)}>${t}</button>`)}</div>
     ${coba && !gol ? html`<p class="ti-e" role="alert">Pilih umur Anda.</p>` : null}
     <${Btn} type="submit">${ubah ? "Simpan" : "Lanjut"}</${Btn}>
-    <p class="ti-k">Nama dan umur hanya dilihat Admin pondok.</p>
+    <p class="ti-k">Nama dan umur hanya dilihat Admin pondok, kecuali kamu ikut papan juara (nama depan saja).</p>
     ${ubah ? html`<button type="button" class="ti-t merah" onClick=${() => setHapus(true)}>Hapus data saya</button>`
       : html`<div class="ti-b">${bisaSimpan() ? html`<button type="button" class="ti-t" onClick=${() => buka({ jenis: "ambil", lanjut: o.lanjut })}>Pernah menyimpan data? Ambil kembali</button>` : null}<button type="button" class="ti-t" onClick=${() => { buka(null); setTimeout(() => nav.go("masuk"), 60); }}>Punya akun pondok? Masuk</button></div>`}
   </form><${Confirm} open=${hapus} danger title="Hapus data Anda?" text=${baca(KA) ? "Akun Simpan permanen beserta nama, umur, dan simpanannya dihapus dari server. Catatan di perangkat ini tetap ada." : "Nama dan umur Anda di server dihapus. Catatan di perangkat ini tetap ada."} yes="Hapus" onNo=${() => setHapus(false)} onYes=${async () => { setHapus(false); if (S.cloud && baca(KA)) buka({ jenis: "hapus" }); else await hapusSemua(); }} />`;
 }
+let _saatHapus = null; export const padaHapusTamu = f => { _saatHapus = f; };
 async function hapusSemua(T) {
-  try { const u = uidSaya(); if (S.cloud) { if (!u || navigator.onLine === false) throw new Error("luring"); if (T) await T.hapus(); await hapusDoc("tamu", u); }
+  try { const u = uidSaya(); if (S.cloud) { if (!u || navigator.onLine === false) throw new Error("luring"); if (T) await T.hapus(); await hapusDoc("tamu", u); if (_saatHapus) _saatHapus(); }
     _id = null; _kirim = ""; [KI, KA, "mq:tamu-kirim"].forEach(k => localStorage.removeItem(k)); buka(null); toast("Data Anda sudah dihapus"); }
   catch (e) { toast("Belum bisa dihapus. Periksa internet lalu coba lagi.", "err"); }
 }
