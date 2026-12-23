@@ -11,7 +11,7 @@ import { siapkanHurufKitab } from "./huruf_kitab.js";
 import { JejakKitab, catatJejak, ringkasJejak, pengalir, gerakDiam } from "./jejak_kitab.js"; // v8.70
 import { muatDzikir } from "./dzikir.js";
 import { muatTerjemah, muatTafsir, pasangHuruf } from "./quran.js";
-import { ngobrolAI, aiKitab, siapkanAI, sisaJatah, pakaiJatah, cekJatah } from "./ai.js";
+import { ngobrolAI, aiKitab, siapkanAI, sisaJatah, pakaiJatah, cekJatah, adaGratis } from "./ai.js";
 import { TeksAI } from "./s_ai.js";
 import { SusunJawab, TombolJawab, LembarPdf } from "./jawab_tampil.js"; // v9.9
 import { Terkait, siapkanTerkait } from "./terkait.js";
@@ -79,7 +79,7 @@ async function kirimTanya(teks, bank) {
       try {
         C.tahap = "Membaca kitab…"; segar();
         const alir = pengalir(s => { if (masih()) isi({ t: s }); }, C.jejak.mulai + (gerakDiam() ? 0 : 900));
-        const h = await tanyaKitabAI({ ix, tanya: t, riwayat: lama, ngobrol: ngobrolAI, muatTafsir, berhenti: () => C.stop || !masih(), onTahap: s => { if (masih()) { C.tahap = s; segar(); } }, onJejak: o => { if (o.cari) alir.isi(""); jejak(o); }, onTeks: s => { if (masih()) alir.isi(s); } }).catch(e => { alir.henti(); throw e; });
+        const h = await tanyaKitabAI({ ix, tanya: t, riwayat: lama, ngobrol: o => ngobrolAI({ ...o, gratis: true }), muatTafsir, berhenti: () => C.stop || !masih(), onTahap: s => { if (masih()) { C.tahap = s; segar(); } }, onJejak: o => { if (o.cari) alir.isi(""); jejak(o); }, onTeks: s => { if (masih()) alir.isi(s); } }).catch(e => { alir.henti(); throw e; });
         if (C.stop || !masih()) alir.henti(); else await alir.habis();
         if (!masih()) return;
         if (C.stop) hasil = { ...h, t: h.t || "_Jawaban dihentikan._", status: h.t ? h.status : "henti", henti: 1 };
@@ -198,7 +198,7 @@ export function TanyaKitab({ q: q0, t: t0, bank: bank0, dari } = {}) {
     </div>`;
   const dok = html`<div class="chat-dock tk-dock">${saran.length ? html`<div class="tq-saran">${saran.map(m => html`<${BarisSoal} key=${m.id} m=${m} onPilih=${pilih} />`)}</div>` : null}
       <${KotakTanya} key=${ul} sibuk=${C.sibuk} onStop=${() => { C.stop = true; }} onKetik=${setKetik} onKirim=${t => { setKetik(""); kirimTanya(t); }} petunjuk=${kosong ? "Tulis pertanyaan Anda" : "Tanya lagi atau minta diperjelas"} />
-      <p class="tk-jatah">${!ai ? "Dijawab dari bank tanya jawab dan kutipan kitab" : sisa ? `Sisa ${sisa} jawaban AI hari ini. Bisa keliru, pastikan ke ustadz.` : "Jatah AI hari ini habis. Pertanyaan tetap dijawab dari bank tanya jawab dan kutipan kitab."}</p></div>`;
+      <p class="tk-jatah">${!ai ? "Dijawab dari bank tanya jawab dan kutipan kitab" : sisa ? `Sisa ${sisa} jawaban AI hari ini. Bisa keliru, pastikan ke ustadz.` : "Jatah AI hari ini habis. Pertanyaan tetap dijawab dari bank tanya jawab dan kutipan kitab."}${ai && adaGratis() ? " Jangan tulis nama atau data pribadi: layanan AI gratis Google dapat memakai isi pertanyaan." : ""}</p></div>`;
   return html`<div class=${"tja fq tk" + (dua ? " dua" : "")}><${Kepala} judul="Tanya Kitab" sub="Dijawab dari kitab" kanan=${kanan} />
     ${dua ? html`<div class="tk-dua"><div class="tk-kiri">${isi}${dok}</div><aside class="tk-samping" aria-label="Kitab yang dirujuk">${C.sibuk ? html`<${JejakKitab} besar j=${jj} tahap=${C.tahap} />` : html`<${PanelSumber} l=${sumberA} s=${ruj || sumberA.find(x => x.ar) || sumberA[0]} pilih=${setRuj} tunggu=${!!mA && /^(pilihan|sapa)$/.test(mA.status || "")} />`}</aside></div>` : html`${isi}${dok}`}
     ${riw ? html`<${LembarRiwayat} tutup=${() => setRiw(false)} />` : null}
