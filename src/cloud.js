@@ -187,7 +187,7 @@ export async function bacaDoc(col, id, server) {
   const x = await batasWaktu(server ? FS.getDocFromServer(ref) : FS.getDoc(ref), 15000, "timeout"); return x.exists() ? dec(x.data()) : null;
 }
 export async function tulisDoc(col, id, obj) { if (!FS || !DB) return; await batasWaktu(FS.setDoc(FS.doc(DB, "mk_" + col, id), enc(obj)), 20000, "timeout"); }
-// v9.44 tambahkan angka ke dokumen (dibuat bila belum ada): `tetap` ditulis apa adanya, semua angka di `angka` dijumlahkan di server
+// v9.45 tambahkan angka ke dokumen (dibuat bila belum ada): `tetap` ditulis apa adanya, semua angka di `angka` dijumlahkan di server
 export async function tambahDoc(col, id, tetap, angka) {
   if (!FS || !DB) throw new Error("belum tersambung"); const naik = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, typeof v === "number" ? FS.increment(v) : naik(v)]));
   await FS.setDoc(FS.doc(DB, "mk_" + col, id), { ...tetap, ...naik(angka) }, { merge: true });

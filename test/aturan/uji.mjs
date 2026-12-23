@@ -590,8 +590,18 @@ await cek("staf tandai dirinya tidak dihapus? ubah status sendiri ditolak", asse
   await cek("wali baca papan pondok", assertSucceeds(getDocs(collection(wl, "mk_papanPondok"))));
   await cek("Admin hapus baris papan", assertSucceeds(deleteDoc(doc(ad, "mk_papanUmum/tamuJ_pab12"))));
   await cek("tamu menghapus barisnya", assertSucceeds(deleteDoc(doc(tj, "mk_papanUmum/tamuJ")))); }
-// v9.44 pantauan pemakaian dan biaya
-{ const hd = (p, j) => ({ pelaku: p, jenis: j, on: true, sejak: 1, ts: 2, versi: "v9.44" }), pk = (p, j, x) => ({ pelaku: p, jenis: j, bln: "2026-12", ts: 1, h: { "23": { d: 20, b: 1 } }, ...x });
+// v9.44 arsip santri
+{ const ar = { th: "2026", santri: "s001", nama: "Fulan", ts: 1 };
+  await cek("Admin simpan arsip", assertSucceeds(setDoc(doc(ad, "mk_arsip/2026__s001"), ar)));
+  await cek("id arsip tidak cocok ditolak", assertFails(setDoc(doc(ad, "mk_arsip/2026__s002"), ar)));
+  await cek("Admin baca arsip per tahun", assertSucceeds(getDocs(query(collection(ad, "mk_arsip"), where("th", "==", "2026")))));
+  await cek("Admin cek arsip yang belum ada", assertSucceeds(getDoc(doc(ad, "mk_arsip/2025__s001"))));
+  await cek("guru biasa baca arsip ditolak", assertFails(getDoc(doc(st9, "mk_arsip/2026__s001"))));
+  await cek("guru biasa tulis arsip ditolak", assertFails(setDoc(doc(st9, "mk_arsip/2026__s003"), { ...ar, santri: "s003" })));
+  await cek("wali baca arsip ditolak", assertFails(getDoc(doc(wl, "mk_arsip/2026__s001"))));
+  await cek("wali tulis arsip ditolak", assertFails(setDoc(doc(wl, "mk_arsip/2026__s001"), ar))); }
+// v9.45 pantauan pemakaian dan biaya
+{ const hd = (p, j) => ({ pelaku: p, jenis: j, on: true, sejak: 1, ts: 2, versi: "v9.45" }), pk = (p, j, x) => ({ pelaku: p, jenis: j, bln: "2026-12", ts: 1, h: { "23": { d: 20, b: 1 } }, ...x });
   const uidWl = "wali1", tm = env.authenticatedContext("tamu77").firestore(), sesiSt = (await getDoc(doc(st9, "mk_sesi/staf9"))).data();
   await cek("wali tulis tanda aktif sendiri", assertSucceeds(setDoc(doc(wl, "mk_hadir/" + uidWl), hd("w_s001", "wali"))));
   await cek("wali mengaku wali lain ditolak", assertFails(setDoc(doc(wl, "mk_hadir/" + uidWl), hd("w_s002", "wali"))));
