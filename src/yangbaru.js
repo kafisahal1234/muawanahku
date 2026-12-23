@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v9.46", tgl: "23 Des 2026", penting: false,
+    staf: ["Kabar milad santri tampil lagi untuk tamu, hanya tanggal dan bulannya, tanpa umur dan tahun lahir."],
+    wali: [] },
   { v: "v9.45", tgl: "23 Des 2026", penting: true,
     staf: ["Masuk cukup dengan Face ID atau sidik jari, tanpa mengetik kata sandi. Aktifkan sekali di Akun, lalu Face ID & sidik jari.", "Kunci aplikasi (pilihan): MuawanahQu meminta wajah atau sidik jari setiap dibuka.", "HP hilang atau dijual? Hapus HP itu dari daftar perangkat di layar yang sama."],
     wali: ["Masuk cukup dengan Face ID atau sidik jari, tanpa mengetik NIS dan kata sandi. Aktifkan sekali di Akun, lalu Face ID & sidik jari.", "Kunci aplikasi (pilihan): MuawanahQu meminta wajah atau sidik jari setiap dibuka."] },
