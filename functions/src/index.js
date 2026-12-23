@@ -4,6 +4,7 @@
 //   notifPesan    — pesan (DM) baru → notifikasi ke penerima saat itu juga
 //   notifBalasan  — balasan komentar Kabar → notifikasi ke pemilik komentar saat itu juga
 //   rawatHarian   — 03.10 WIB: pindahkan foto lama (data URL) ke Cloud Storage sedikit demi sedikit
+//   sidikJari     — masuk dengan Face ID / sidik jari (lihat sidik.mjs)
 //   remAnggaran   — pesan dari Budget (Pub/Sub "anggaran-mq"): bila biaya melewati anggaran DAN REM_AKTIF=ya, penagihan dimatikan
 import { onSchedule } from "firebase-functions/v2/scheduler";
 import { onDocumentCreated } from "firebase-functions/v2/firestore";
@@ -15,6 +16,7 @@ import { getMessaging } from "firebase-admin/messaging";
 import { getStorage } from "firebase-admin/storage";
 import * as I from "../../tools/notif/inti.js";
 import { putaran, kirimEv, pembaca, dec, KECIL, DETAK, pindahkanFoto } from "../../tools/notif/mesin.mjs";
+import { olahSidik } from "./sidik.mjs";
 
 // Lokasi fungsi HARUS sama dengan lokasi database Firestore (pemicu dokumen). Diisi dari functions/.env (WILAYAH),
 // yang ditulis alur kerja deploy dari variabel repo WILAYAH_FIRESTORE.
@@ -61,6 +63,11 @@ export const notifBalasan = onDocumentCreated({ document: "mk_kabarKomen/{id}", 
   if (!c.balas) return; // komentar biasa tetap lewat putaran 5 menit (digabung per jam)
   const induk = await db.collection("mk_kabarKomen").doc(c.balas).get();
   await kirimSegera({ kabarKomen: { [d.id]: c, ...(induk.exists ? { [induk.id]: dec(induk.data()) } : {}) } }, `kabar-balas:${d.id}`);
+});
+
+// v9.45 permintaan daftar/masuk dengan Face ID atau sidik jari; jawabannya ditunggu HP, jadi boleh beberapa sekaligus
+export const sidikJari = onDocumentCreated({ document: "mk_sidikMinta/{uid}/m/{id}", retry: false, concurrency: 20, maxInstances: 3, timeoutSeconds: 30 }, async ev => {
+  await olahSidik({ db, uid: ev.params.uid, id: ev.params.id, log });
 });
 
 export const rawatHarian = onSchedule({ schedule: "10 3 * * *", timeZone: "Asia/Jakarta", timeoutSeconds: 300, retryCount: 0 }, async () => {

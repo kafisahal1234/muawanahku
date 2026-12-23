@@ -46,7 +46,7 @@ const KOLOM = ["tipe", "label", "rubrik", "judul", "isi", "nama", "ayah", "kelas
 const sidik = o => L.hashTeks(JSON.stringify(o));
 // sidik foto disimpan sementara per teks foto (foto yang sama dipakai banyak posting → tidak dihitung ulang)
 const _sf = new Map(); const sidikTeks = t => { let h = _sf.get(t); if (!h) { h = L.hashTeks(t); if (_sf.size > 3000) _sf.clear(); _sf.set(t, h); } return h; };
-// v9.45 (keputusan pengguna 23 Des 2026): milad santri ikut tampil untuk tamu, hanya tanggal dan bulannya. Tahun lahir, umur, dan NIS tidak boleh ikut (bagian kata sandi wali).
+// v9.46 (keputusan pengguna 23 Des 2026): milad santri ikut tampil untuk tamu, hanya tanggal dan bulannya. Tahun lahir, umur, dan NIS tidak boleh ikut (bagian kata sandi wali).
 export function bangunPublik() {
   const items = {}, foto = {};
   KB.kabarItems().filter(x => x.tipe !== "pengingat" && !(x.alumniKabar && !x.publik)).forEach(x => {

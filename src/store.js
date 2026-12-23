@@ -272,6 +272,12 @@ export async function masukSesi(data) {
   S.sesi = data; S.perluMasuk = false; S.sesiHabis = false; dengar(data.jenis); emit();
   await tungguSiap();
 }
+// v9.45 masuk dengan Face ID / sidik jari: sesinya sudah ditulis server, tinggal dibaca lalu data dimuat
+export const siapDb = () => tungguDb();
+export async function pakaiSesiServer() {
+  const s = await bacaSesi(); if (!s) throw new Error("sesi kosong"); tandaiBersih(false);
+  S.sesi = s; S.perluMasuk = false; S.sesiHabis = false; dengar(s.jenis); emit(); await tungguSiap(); return s;
+}
 // sesudah sandi sendiri diganti: sesi diperbarui lalu data didengar ulang (pendengar lama sempat ditolak server)
 export function dengarUlang() { if (S.cloud && S.sesi) { S.dengarUlang = false; dengar(S.sesi.jenis); } }
 export async function perbaruiSesi(extra) { if (!S.cloud || !S.sesi) return; const d = { ...S.sesi, ...extra }; await tulisSesi(d); S.sesi = d; }
