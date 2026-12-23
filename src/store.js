@@ -1,9 +1,9 @@
 // Penyimpanan: db bersama Claude (artifact) → Firebase (bila dikonfigurasi) → localStorage browser.
 import { FIREBASE_CONFIG, connectFirestore, bacaSesi, tulisSesi, hapusSesi, dengarDoc } from "./cloud.js";
 export const COLS = ["setoran", "absenHalaqah", "motd", "mutabaah", "izin", "bap", "absenKelas", "nilaiMapel", "nilaiTahfidz",
-  "kesehatan", "prestasi", "jadwal", "izinGuru", "pengumuman", "dataAwal", "santriEdit", "target", "akun", "hapusAkun", "raporCatatan", "kalender", "log", "staffEdit", "asramaEdit", "halaqahEdit", "profil", "ttd", "tahsin", "tahsinAwal", "mutLibur", "khidmah", "umpanAI", "kabarReaksi", "kabarKomen", "kabarAksi", "album", "albumFoto", "izinAju", "sorotan", "alumni", "sorotan", "story", "storyLihat", "komenSuka", "slide", "simakRumah", "santriRingkas", "hafalanTitik", "dokumen", "kinerjaApresiasi", "rencana", "saran", "survei", "surveiJawab", "alumniKabar"];
+  "kesehatan", "prestasi", "jadwal", "izinGuru", "pengumuman", "dataAwal", "santriEdit", "target", "akun", "hapusAkun", "raporCatatan", "kalender", "log", "staffEdit", "asramaEdit", "halaqahEdit", "profil", "ttd", "tahsin", "tahsinAwal", "mutLibur", "khidmah", "umpanAI", "kabarReaksi", "kabarKomen", "kabarAksi", "album", "albumFoto", "izinAju", "sorotan", "alumni", "sorotan", "story", "storyLihat", "komenSuka", "slide", "simakRumah", "santriRingkas", "hafalanTitik", "dokumen", "kinerjaApresiasi", "rencana", "saran", "survei", "surveiJawab", "alumniKabar", "arsip"];
 // fitur pelengkap: bila server menolak (rules belum di-Publish), fitur itu saja yang kosong — akun tidak dikeluarkan
-const PELENGKAP = ["kesehatan", "prestasi", "saran", "survei", "surveiJawab", "alumniKabar", "rencana", "kinerjaNilai", "kinerjaApresiasi", "dokumen", "santriRingkas", "hafalanTitik", "ttd", "simakRumah", "slide", "kabarReaksi", "kabarKomen", "kabarAksi", "album", "albumFoto", "izinAju", "sorotan", "alumni", "story", "storyLihat", "komenSuka"];
+const PELENGKAP = ["arsip", "kesehatan", "prestasi", "saran", "survei", "surveiJawab", "alumniKabar", "rencana", "kinerjaNilai", "kinerjaApresiasi", "dokumen", "santriRingkas", "hafalanTitik", "ttd", "simakRumah", "slide", "kabarReaksi", "kabarKomen", "kabarAksi", "album", "albumFoto", "izinAju", "sorotan", "alumni", "story", "storyLihat", "komenSuka"];
 const LSKEY = "muawanahku_demo_v1"; // nama lama sengaja dipertahankan (aplikasi kini MuawanahQu) agar data lokal & antrean tidak hilang
 export const S = { ready: false, mode: "local", note: "", data: {}, ver: 0, readonly: false };
 COLS.forEach(c => (S.data[c] = {}));
@@ -86,7 +86,7 @@ function mulaiDb(got, cloud) {
 // koleksi yang hanya boleh dibaca staf (sidik kata sandi, permintaan hapus akun)
 const KHUSUS_STAF = ["akun", "hapusAkun", "umpanAI", "izinAju", "alumni", "simakRumah"]; // izinAju: wali memakai kueri tersaring (dengarAju)
 // v8.97: didengar terpisah lewat dengarKhusus (kueri tersaring), hanya oleh akun yang berhak
-const TERSARING = ["saran", "surveiJawab"];
+const TERSARING = ["saran", "surveiJawab", "arsip"]; // tidak diunduh saat dibuka; dibaca lewat dengarKhusus
 let unsubs = [];
 const unsubKol = {}; // pendengar per koleksi (bisa dipasang ulang satu per satu)
 // v5.91 hemat kuota: akun wali hanya mengunduh catatan milik ananda (bukan seluruh pondok); catatan kerja staf tidak diunduh sama sekali.
@@ -168,9 +168,12 @@ export function dengarKhusus(col, saring = null) {
   const k = saring ? saring.join("=") : "*", x = khusus[col]; if (x && x.k === k && (x.un || Date.now() - x.galat < 30000)) return;
   if (x && x.un) try { x.un(); } catch (e) { }
   const y = khusus[col] = { k, galat: 0, un: null };
-  y.un = (saring ? kol.where(saring[0], "==", saring[1]) : kol).onSnapshot(snap => { const o = {}; snap.docs.forEach(d => { o[d.id] = d.data(); }); S.data[col] = o; emit(); },
+  y.un = (saring ? kol.where(saring[0], "==", saring[1]) : kol).onSnapshot(snap => { const o = {}; snap.docs.forEach(d => { o[d.id] = d.data(); }); S.data[col] = o; y.siap = true; emit(); },
     err => { console.warn("mk_" + col + " belum bisa dibaca:", err && (err.code || err.message)); y.un = null; y.galat = Date.now(); });
 }
+// sudah terbaca? (mode lokal selalu siap) · galat = ditolak server
+export const khususSiap = (col, saring) => S.mode !== "db" || !S.cloud || !!(khusus[col] && khusus[col].k === (saring ? saring.join("=") : "*") && khusus[col].siap);
+export const khususGalat = col => !!(khusus[col] && khusus[col].galat);
 function berhentiDengar() { Object.keys(khusus).forEach(c => { try { khusus[c].un && khusus[c].un(); } catch (e) { } delete khusus[c]; }); try { kuisUnsub && kuisUnsub(); } catch (e) { } kuisUnsub = null; kuisUntuk = ""; waliAktif = ""; S.santriKuSiap = ""; batasAktif = ""; batasMuat = ""; lamaWaliSetoran = false; S.lama = {}; S.batasSetoran = ""; S.batasData = ""; Object.keys(kolBatas).forEach(c => delete kolBatas[c]); try { simakUnsub && simakUnsub(); } catch (e) { } simakUnsub = null; simakUntuk = ""; try { ajuUnsub && ajuUnsub(); } catch (e) { } ajuUnsub = null; ajuUntuk = ""; try { pesanUnsub && pesanUnsub(); } catch (e) { } pesanUnsub = null; pesanUntuk = ""; unsubs.forEach(f => { try { f(); } catch (e) { } }); unsubs = []; Object.keys(unsubKol).forEach(c => { try { unsubKol[c](); } catch (e) { } delete unsubKol[c]; }); }
 const TITIK_OK = "mk_titik_ok"; // batas yang titik awal hafalannya sudah ada (diingat agar setoran langsung diunduh terbatas saat dibuka lagi)
 function dengar(jenis) {

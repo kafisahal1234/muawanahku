@@ -3,6 +3,7 @@
 import { useState } from "preact/hooks";
 import { html, nav, useApp, Icon, SubHeader, Card, Empty, Btn, Sheet, Field, SearchBox, Confirm, Stat } from "./ui.js";
 import { all, put, del, toast, uid } from "./store.js";
+import { bolehBaca } from "./arsip.js";
 import * as L from "./logic.js";
 import { me } from "./common.js";
 import { unggahBerkas, hapusBerkas } from "./cloud.js";
@@ -28,6 +29,7 @@ export function DataAlumni({ q: q0 = "" }) {
       ${semua.length ? html`<div class="chips alm-chips"><button type="button" class=${!ang && !saring ? "on" : ""} onClick=${() => { setAng(""); setSaring(""); }}>Semua</button>${tahun.map(t => html`<button type="button" class=${ang === t ? "on" : ""} onClick=${() => setAng(ang === t ? "" : t)}>${t}</button>`)}${studi < semua.length ? html`<button type="button" class=${saring ? "on" : ""} onClick=${() => setSaring(saring ? "" : "kosong")}>Belum ada kabar</button>` : null}</div>` : null}
       ${adm ? html`<div class="btn-row mt8"><${Btn} icon="plus" onClick=${() => setForm({ ...KOSONG })}>Tambah</${Btn}><${Btn} kind="outline" icon="users" onClick=${() => setPilih(true)}>Dari santri</${Btn}></div>
         ${semua.length ? html`<div class="btn-row mt8 mb8"><${Btn} kind="ghost" icon="kabar" onClick=${() => setKabar({})}>Tulis kabar</${Btn}><${Btn} kind="ghost" icon="download" onClick=${() => unduhExcel("Data alumni", lembarAlumni())}>Excel</${Btn}></div>` : null}` : null}
+      ${bolehBaca() ? html`<div class="mb8"><${Btn} kind="ghost" icon="file" onClick=${() => nav.go("arsipSantri", { tab: "keluar" })}>Arsip santri lulus dan pindah</${Btn}></div>` : null}
       ${kb.length && !k && !ang && !saring ? html`<p class="akun-sec">Kabar alumni</p><${Card}><div class="alm-kb">${kb.map(x => html`<div key=${x.id}><button type="button" onClick=${() => nav.go("kabar", { id: "alumni-" + x.id })}>${x.foto ? html`<img src=${x.foto} alt="" loading="lazy" />` : html`<i><${Icon} n="kabar" s=${20} /></i>`}<span><b data-asli>${x.judul}</b><small>${[x.nama, L.fmtShort(L.ymd(new Date(x.ts)))].filter(Boolean).join(", ")}</small></span></button>
           ${adm ? html`<button type="button" class="icon-btn" aria-label=${"Hapus kabar " + x.judul} onClick=${() => setBuang(x)}><${Icon} n="trash" s=${17} /></button>` : null}</div>`)}</div></${Card}>` : null}
       ${grup.length ? grup.map(g => html`<p class="akun-sec">Lulus ${g.t} · ${g.l.length} alumni</p><div class="alm-list">${g.l.map(a => { const n = kabarAlumni(a.id).length; return html`<${Card} key=${a.id}>
@@ -35,7 +37,7 @@ export function DataAlumni({ q: q0 = "" }) {
             ${adm ? html`<button type="button" class="icon-btn" aria-label=${"Ubah " + a.nama} onClick=${() => setForm({ ...a })}><${Icon} n="edit" s=${18} /></button>` : null}</div>
           ${a.hafalan ? html`<div class="kv"><span>Hafalan saat lulus</span><b>${a.hafalan}</b></div>` : null}${a.lanjut ? html`<div class="kv"><span>Studi / kegiatan</span><b>${a.lanjut}</b></div>` : null}
           ${a.kota ? html`<div class="kv"><span>Domisili</span><b>${a.kota}</b></div>` : null}${a.catatan ? html`<p class="small" style="margin:6px 0 0">${a.catatan}</p>` : null}
-          ${(a.hp && L.waNomor(a.hp)) || adm ? html`<div class="alm-aksi">${a.hp && L.waNomor(a.hp) ? html`<a href=${L.waLink(a.hp, teksTanya(a))} target="_blank" rel="noopener"><${Icon} n="chat" s=${17} />Tanya kabar</a>` : null}${adm ? html`<button type="button" onClick=${() => setKabar({ alumni: a.id })}><${Icon} n="kabar" s=${17} />Tulis kabar</button>` : null}</div>` : null}</${Card}>`; })}</div>`)
+          ${(a.hp && L.waNomor(a.hp)) || adm ? html`<div class="alm-aksi">${a.hp && L.waNomor(a.hp) ? html`<a href=${L.waLink(a.hp, teksTanya(a))} target="_blank" rel="noopener"><${Icon} n="chat" s=${17} />Tanya kabar</a>` : null}${adm ? html`<button type="button" onClick=${() => setKabar({ alumni: a.id })}><${Icon} n="kabar" s=${17} />Tulis kabar</button>` : null}${adm && a.santri ? html`<button type="button" onClick=${() => nav.go("arsipRinci", { sid: a.santri })}><${Icon} n="file" s=${17} />Arsip</button>` : null}</div>` : null}</${Card}>`; })}</div>`)
         : html`<${Card}><${Empty} t=${semua.length ? "Alumni tidak ditemukan." : adm ? "Belum ada data alumni. Tambahkan manual atau dari santri aktif." : "Belum ada data alumni."} icon="users" /></${Card}>`}</div>
     ${form ? html`<${FormAlumni} f0=${form} onClose=${() => setForm(null)} onHapus=${a => { setForm(null); setHapus(a); }} />` : null}
     ${kabar ? html`<${FormKabar} a0=${kabar.alumni || ""} onClose=${() => setKabar(null)} />` : null}

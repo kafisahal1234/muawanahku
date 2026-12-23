@@ -250,6 +250,8 @@ function tasksFor(st, pimpinan) {
     if (al.length) out.push([`${al.length} santri alpa berturut-turut`, al.slice(0, 2).map(x => `${x.s.panggilan || x.s.nama.split(" ")[0]} ${x.a.n} hari`).join(" · ") + (al.length > 2 ? " …" : ""), "coral", () => nav.go("alpaBeruntun")]); }
   if (pimpinan && r.some(x => ["mudir", "wadir_tahfidz", "wadir_kurikulum"].includes(x))) { const iz = L.izinTanpaPengganti(tgl).filter(bolehAturPengganti);
     if (iz.length) out.push([`${iz.length} ustadz izin belum ada pengganti`, iz.slice(0, 3).map(i => L.staffAman(i.guru).pendek).join(" · "), "gold", () => nav.go("rekapIzinGuru")]); }
+  // v9.30 pengingat tutup tahun: setelah semester genap selesai sampai tanggal tahun baru diisi
+  if (pimpinan && (st.rolesAsli || r).includes("admin")) { const se = L.setelan(), th = String(se.ganjilMulai).slice(0, 4); if (tgl > se.genapSelesai) out.push(["Tutup tahun pelajaran", (se.arsip || {})[th] ? "Lanjutkan kenaikan kelas dan tanggal tahun baru" : "Simpan arsip, lalu kenaikan kelas", "gold", () => nav.go("tutupTahun")]); }
   return pimpinan ? out : out.slice(0, 3);
 }
 

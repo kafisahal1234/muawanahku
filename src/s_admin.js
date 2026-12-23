@@ -8,6 +8,7 @@ import { me, has, FotoAv, fotoPersegi, fotoSantri } from "./common.js";
 import { siapkanFoto } from "./potong.js";
 import { AiBtn, useAIRun } from "./s_ai.js";
 import { tanyaAI, SISTEM_DASAR } from "./ai.js";
+import { KeluarkanSantri } from "./arsip.js";
 
 // "Karakter 7, Karakter 8, Karakter 9A" → ["Karakter 7, 8, 9A"] (satu pil per mapel, tidak memanjang ke samping)
 const ringkasAjar = ajar => { const g = {}; ajar.forEach(([m, k]) => { const n = L.mapelById(m).nama.replace("Pendidikan ", "").replace("Bahasa ", "B. "); (g[n] = g[n] || []).push(k); }); return Object.entries(g).map(([n, k]) => `${n} ${k.join(", ")}`); };
@@ -25,6 +26,8 @@ export function DataMaster() {
       <${Tile} icon="bookopen" label="Halaqah" color="teal" onClick=${() => nav.go("halaqahAdmin")} />
       <${Tile} icon="grid" label="Kelas" color="indigo" onClick=${() => nav.go("kelasAdmin")} />
       <${Tile} icon="chart" label="Kenaikan Kelas" color="emerald" onClick=${() => nav.go("naikKelas")} />
+      <${Tile} icon="calendar" label="Tutup Tahun" color="gold" onClick=${() => nav.go("tutupTahun")} />
+      <${Tile} icon="file" label="Arsip Santri" color="indigo" onClick=${() => nav.go("arsipSantri")} />
       <${Tile} icon="upload" label="Impor Data" color="purple" onClick=${() => nav.go("impor")} />
       <${Tile} icon="image" label="Poster Tamu" color="purple" onClick=${() => nav.go("berandaAtur")} />
       <${Tile} icon="star" label="Slogan & Penyemangat" color="gold" onClick=${() => nav.go("sloganAdmin")} />
@@ -97,7 +100,7 @@ function EditSantri({ e, onClose }) {
       toast(e.baru ? `Santri ditambahkan. Kode akses wali: ${kode}` : "Data santri dan profil diperbarui."); onClose();
     }
   };
-  const hapus = async () => { setAsk(false); if (await put("santriEdit", e.id, { ...((S.data.santriEdit || {})[e.id] || {}), hapus: true })) { logUbah("hapus", "santriEdit", e.id, `Santri ${e.nama} dan akun walinya dihapus`); toast("Santri dan akun walinya dihapus"); onClose(); } };
+  if (ask) return html`<${KeluarkanSantri} s=${L.santriById(e.id) || e} onClose=${() => setAsk(false)} onSelesai=${onClose} />`;
   return html`<${Sheet} open=${true} title=${e.baru ? "Tambah santri" : "Ubah data santri"} onClose=${onClose}>
     <${Field} label="Nama lengkap"><input class="in" value=${f.nama} onInput=${x => setNama(x.target.value)} /></${Field}>
     <${Field} label="Nama panggilan" hint="Dipakai untuk kode akses wali. Contoh: Ahmad Fulan bin Fulan → Fulan"><input class="in" value=${f.panggilan || ""} placeholder=${L.tebakPanggilan(f.nama) || "Nama panggilan"} onInput=${x => { setPgTulis(true); set("panggilan", x.target.value); }} /></${Field}>
@@ -119,8 +122,8 @@ function EditSantri({ e, onClose }) {
     <${Field} label="Asrama"><select class="in" value=${f.asrama} onChange=${x => set("asrama", x.target.value)}>${L.ASRAMA.map(a => html`<option value=${a.id}>${a.nama}</option>`)}</select></${Field}></div>
     <${Field} label="Halaqah tahfidz" hint="Bawaan ikut wali asrama; bisa dipindah ke halaqah guru lain"><select class="in" value=${f.halaqah || ""} onChange=${x => set("halaqah", x.target.value)}><option value="">Ikut halaqah asrama</option>${L.HALAQAH.map(h => html`<option value=${h.id}>${h.nama}</option>`)}</select></${Field}>
     <p class="small">Saat santri pindah asrama, halaqah, atau kelas, datanya ikut pindah dan riwayat tetap tersimpan.</p>
-    <div class="btn-row mt8">${!e.baru ? html`<${Btn} kind="ghost" onClick=${() => setAsk(true)}>Hapus</${Btn}>` : null}<${Btn} disabled=${!f.nama.trim() || !!kembar} onClick=${save}>Simpan</${Btn}></div>
-    <${Confirm} open=${ask} danger title="Hapus santri?" text=${`${e.nama} akan dihapus dari daftar santri. Akun wali santri ini otomatis ikut terhapus dan kode aksesnya tidak bisa dipakai lagi.`} yes="Hapus" onYes=${hapus} onNo=${() => setAsk(false)} /></${Sheet}>`;
+    <div class="btn-row mt8">${!e.baru ? html`<${Btn} kind="ghost" onClick=${() => setAsk(true)}>Keluarkan</${Btn}>` : null}<${Btn} disabled=${!f.nama.trim() || !!kembar} onClick=${save}>Simpan</${Btn}></div>
+    </${Sheet}>`;
 }
 
 export function AkunAdmin() {
