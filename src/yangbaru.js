@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v9.22", tgl: "23 Des 2026", penting: false,
+    staf: ["Maktabah: Kitab Rahasia Shalat dari Ihya' Ulumiddin kini lengkap. 29 halaman baru tentang shalat sunnah: rawatib, witir, Dhuha, tarawih, dua hari raya, gerhana, istisqa, jenazah, tahiyyatul masjid, istikharah, hajat, dan tasbih."],
+    wali: ["Kitab Rahasia Shalat dari Ihya' Ulumiddin kini lengkap, termasuk shalat-shalat sunnah."] },
   { v: "v9.21", tgl: "23 Des 2026", penting: true,
     staf: ["Stabilo, coretan pena, tanda halaman, dan catatan di kitab kini tersimpan di akun Anda, jadi tetap ada saat ganti HP atau membuka di laptop.",
       "Tanpa sinyal tetap bisa mencoret. Isinya terkirim sendiri saat sinyal kembali."],
