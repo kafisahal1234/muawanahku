@@ -79,11 +79,11 @@ const boleh = () => { const p = pilihan(); return p.on && p.bicara && !tenangDul
 const usaiBicara = no => () => { if (no === _nb && _bicara) { _bicara = 0; _orang = null; clearTimeout(_bj); aturMusik(); } };
 function putarKata(id, jeda = 0) {
   const A = mesin(); if (!A) return false; hentiBicara(); const no = ++_nb, usai = usaiBicara(no); _bicara = no; _bj = setTimeout(usai, 2500 + jeda * 1000);
-  ambil(`kata/${id}.mp3`).then(b => { if (no !== _nb) return; if (!b || !boleh()) return usai(); try { aturMusik(); _orang = putar(b, { v: 1.25, jeda }); _orang.s.onended = usai; clearTimeout(_bj); _bj = setTimeout(usai, (b.duration + jeda) * 1000 + 500); } catch (e) { usai(); } }); return true;
+  ambil(`kata/${id}.mp3`).then(b => { if (no !== _nb) return; if (!b || !boleh()) return usai(); try { aturMusik(); _orang = putar(b, { v: 1.25, jeda, laju: _kata && _kata[id] && _kata[id].k ? 1.06 : 1 }); _orang.s.onended = usai; clearTimeout(_bj); _bj = setTimeout(usai, (b.duration + jeda) * 1000 + 500); } catch (e) { usai(); } }); return true;
 }
 /** mengucapkan satu kalimat. Tanpa rekaman: diam, kecuali hp = true (pengguna sendiri yang meminta dibacakan) */
-export function bicara(t, hp = false) {
-  if (!t || !boleh()) return false; const id = punyaRekaman(t); if (id) return putarKata(id); if (!hp || !(_hp || cariHp())) { if (!_kata) muatKata(); return false; }
+export function bicara(t, hp = false, jeda = 0) {
+  if (!t || !boleh()) return false; const id = punyaRekaman(t); if (id) return putarKata(id, jeda); if (!hp || !(_hp || cariHp())) { if (!_kata) muatKata(); return false; }
   try { hentiBicara(); const no = ++_nb, u = new SpeechSynthesisUtterance(t.replace(/MasyaAllah/g, "Masya Allah")), usai = usaiBicara(no); u.voice = _hp; u.lang = _hp.lang; u.rate = 1.08; u.pitch = 1.15; u.onend = u.onerror = usai; _bicara = no; aturMusik(); speechSynthesis.speak(u); _u = u; _bj = setTimeout(usai, 1500 + t.length * 95); return true; } catch (e) { _bicara = 0; return false; }
 }
 /** sorakan acak dari satu kelompok (benar, runtun, salah, mulai, menang, selesai, gagal, naik, lagi, surah); tidak mengulang yang baru saja diucapkan */

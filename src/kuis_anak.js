@@ -1,6 +1,6 @@
 // v9.49 Soal anak yang disusun sendiri oleh aplikasi: berhitung, warna dan bentuk, bahasa Inggris (keputusan pengguna 23 Des 2026: untuk anak tidak harus Islam saja).
 // Soal hewan dan "Tahukah Kamu" ditulis tangan di tools/kuis/soal_anak.mjs. ucap = kalimat yang direkam suara orang (tools/suara/kata.mjs).
-import { ambil, susun } from "./kuis.js";
+import { ambil, susun } from "./acak.js";
 
 const S_HIT = "Berhitung", S_WRN = "Warna dan bentuk", S_ING = "Kosakata bahasa Inggris";
 const besar = t => t[0].toUpperCase() + t.slice(1), bil = (r, a, b) => a + Math.floor(r() * (b - a + 1));
@@ -68,12 +68,12 @@ export const KATA_ING = [
   [["Good morning", "Selamat pagi"], ["Good night", "Selamat tidur"], ["Thank you", "Terima kasih"], ["How are you?", "Apa kabar?"], ["I am happy", "Saya senang"], ["What is your name?", "Siapa namamu?"], ["Please help me", "Tolong bantu saya"], ["I am sorry", "Maafkan saya"], ["See you tomorrow", "Sampai jumpa besok"], ["I love my mother", "Saya sayang ibu saya"], ["Let's read a book", "Ayo membaca buku"], ["The water is cold", "Airnya dingin"]]];
 const rupaIng = x => (x[2] === 1 ? { bg: ["lingkaran", x[1]] } : x[2] ? { gb: x[2] } : null);
 export function soalInggris(H, r, l) {
-  const L = KATA_ING[l - 1], x = ambil(r, L), v = r(), jenis = L.filter(y => !!y[2] === !!x[2]), d = { s: S_ING, j: `${besar(x[0])} artinya ${x[1].toLowerCase()}.` }, g = rupaIng(x);
+  const L = KATA_ING[l - 1], x = ambil(r, L), v = r(), jenis = L.filter(y => !!y[2] === !!x[2]), d = { s: S_ING, sebut: "en " + x[0], j: `${besar(x[0])} artinya ${x[1].toLowerCase()}.` }, g = rupaIng(x);
   if (v < 0.16) { const p = [x, ...lain(r, jenis, x)]; return { k: "m", s: S_ING, kunci: "im" + x[0], t: "Pasangkan dengan artinya", o: p.map(y => [y[0], y[1]]), j: "" }; }
   const { opsi, benar } = susun(r, x, lain(r, jenis, x));
   if (g && v < 0.55) return { ...d, k: "p", kunci: "ig" + x[0], t: "Apa bahasa Inggrisnya?", gb: g, opsi: opsi.map(y => ({ t: y[0] })), benar };
-  if (g) return { ...d, k: "p", kunci: "ip" + x[0], t: `Mana "${x[0]}"?`, ing: x[0], opsi: opsi.map(y => ({ ...rupaIng(y), t: y[1] })), benar };
-  return v < 0.6 ? { ...d, k: "p", kunci: "ia" + x[0], t: `Apa arti "${x[0]}"?`, opsi: opsi.map(y => ({ t: besar(y[1]) })), benar } : { ...d, k: "p", kunci: "ii" + x[0], t: `Bahasa Inggrisnya "${x[1]}" apa?`, opsi: opsi.map(y => ({ t: y[0] })), benar };
+  if (g) return { ...d, k: "p", kunci: "ip" + x[0], t: `Mana "${x[0]}"?`, ucap: "en " + x[0], opsi: opsi.map(y => ({ ...rupaIng(y), t: y[1] })), benar };
+  return v < 0.6 ? { ...d, k: "p", kunci: "ia" + x[0], t: `Apa arti "${x[0]}"?`, ucap: "en " + x[0], opsi: opsi.map(y => ({ t: besar(y[1]) })), benar } : { ...d, k: "p", kunci: "ii" + x[0], t: `Bahasa Inggrisnya "${x[1]}" apa?`, opsi: opsi.map(y => ({ t: y[0] })), benar };
 }
 export const BUAT_ANAK = { hitungku: soalHitung, warnaku: soalWarna, inggris: soalInggris };
 /** kalimat soal yang direkam (dipakai tools/suara/kata.mjs) */

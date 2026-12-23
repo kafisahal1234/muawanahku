@@ -36,7 +36,8 @@ export const infoPutaran = (pt = putaranIni()) => { const g = (L.hariDari(pt) + 
 export const MAKS_PEKAN = 15;
 
 // ---------- penyusun soal ----------
-export const ambil = (r, l) => l[Math.floor(r() * l.length)];
+import { ambil, susun } from "./acak.js";
+export { ambil, susun };
 // kata dasar kasar (buang awalan/akhiran) agar arti yang mirip ("Berkuasa"–"Kuasa", "Pengampun"–"Ampun") tidak jadi pengecoh
 const AWAL = ["meng", "mem", "men", "me", "peng", "pem", "pen", "pe", "ber", "ter", "ke", "di", "se"], AKHIR = ["kan", "nya", "an", "i"];
 const dasar = w => { for (const p of AWAL) if (w.startsWith(p) && w.length - p.length >= 4) { w = w.slice(p.length); break; } for (const x of AKHIR) if (w.endsWith(x) && w.length - x.length >= 4) { w = w.slice(0, -x.length); break; } return w; };
@@ -45,7 +46,6 @@ const pangkal = t => String(t).toLowerCase().replace(/[^a-z\s]/g, " ").split(/\s
 export const mirip = (a, b) => { const x = pangkal(a), y = pangkal(b); return x.some(w => y.some(v => w === v || (w.length >= 4 && v.length >= 4 && (w.includes(v) || v.includes(w))))); };
 // pilih n pengecoh dari daftar (urutan acak) yang lolos syarat
 export function pengecoh(r, kandidat, ok, n = 3) { const out = []; for (const c of acak(kandidat, Math.floor(r() * 1e9))) { if (out.length >= n) break; if (ok(c, out)) out.push(c); } return out; }
-export function susun(r, benar, salah) { const op = acak([benar, ...salah], Math.floor(r() * 1e9)); return { opsi: op, benar: op.indexOf(benar) }; }
 
 export function soalLanjut(H, r, hanya) {
   const MAKS = 110, calon = [];
