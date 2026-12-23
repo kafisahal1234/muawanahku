@@ -1,7 +1,7 @@
 // Kebijakan Privasi MuawanahQu (v5.41) — SATU sumber teks: dipakai layar Kebijakan Privasi di aplikasi,
 // lembar "Kebijakan Privasi" di layar masuk, dan halaman publik dist/privasi.html (dibuat build.py) yang
 // alamatnya dicantumkan di Google Play Console & App Store Connect. Ubah teks di sini saja.
-// Data atau layanan luar baru di aplikasi = tambahkan kalimatnya di sini pada rilis yang sama (v9.29).
+// Data atau layanan luar baru di aplikasi = tambahkan kalimatnya di sini pada rilis yang sama (v9.30).
 export const PRIVASI_TGL = "23 Desember 2026";
 export const PRIVASI_HTML = `
 <p>Kebijakan ini berlaku untuk situs login.muawanahqu.com serta aplikasi MuawanahQu di Android dan iPhone. MuawanahQu adalah aplikasi internal Pondok Tahfidz Modern Kampung Qur'an Al Muawanah (Metro, Lampung) untuk mencatat kegiatan belajar santri. Catatan santri hanya bisa dibuka pengurus, ustadz/guru, dan wali santri yang diberi akun oleh pondok. Tidak ada pendaftaran akun dari dalam aplikasi. Menu umum (Al-Qur'an, tafsir, dzikir dan doa, jadwal sholat, tajwid, fiqih dan kitab, video, artikel, kuis, dan Kabar Pondok) bisa dibuka siapa saja tanpa akun. Tanpa akun, pilihan dan riwayat baca hanya disimpan di perangkat Anda.</p>

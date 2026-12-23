@@ -1,4 +1,4 @@
-// v9.29 Lapor isi & sembunyikan akun di Kabar (komentar, story). Syarat toko aplikasi untuk tulisan pengguna: saringan kata,
+// v9.30 Lapor isi & sembunyikan akun di Kabar (komentar, story). Syarat toko aplikasi untuk tulisan pengguna: saringan kata,
 // tombol lapor yang ditanggapi pengurus, dan cara menyembunyikan pengirim.
 // mk_laporIsi/<jenis>_<idIsi>__<pelaku> {jenis, target, kabar?, isi ≤300, dari (penulisnya), alasan, oleh, nama, ts}: dibaca & dihapus Admin/Mudir.
 // Tamu boleh melapor (oleh "tamu", id berakhir uid HP). Isi yang dilaporkan dan akun yang disembunyikan hilang di HP ini saja.
@@ -85,7 +85,7 @@ export function LaporanIsi() {
         return html`<div class="card lpi-k" key=${g.k}><p class="lpi-a"><b>${g.d.dari ? infoPelaku(g.d.dari).nama : "Tidak diketahui"}</b><span>${g.d.jenis === "story" ? "Story" : "Komentar"}, dilaporkan ${waktuRelatif(g.d.ts)}</span></p>
           ${st && st.tipe !== "video" ? html`<img class="lpi-foto" src=${st.foto} alt="Story yang dilaporkan" loading="lazy" />` : null}${g.d.isi ? html`<p class="lpi-isi">${g.d.isi}</p>` : null}
           <ul class="lpi-dari">${g.l.map(d => html`<li><b>${d.alasan}</b> dari ${d.nama}</li>`)}</ul>
-          ${ada ? html`<div class="btn-row"><button type="button" class="btn ghost" onClick=${() => selesai(g, false)}>Biarkan tampil</button><button type="button" class="btn danger" onClick=${() => setTanya(g)}>Hapus ${g.d.jenis}</button></div>`
+          ${ada ? html`<div class="btn-row"><button type="button" class="btn ghost" onClick=${() => selesai(g, false)}>Biarkan</button><button type="button" class="btn danger" onClick=${() => setTanya(g)}>Hapus</button></div>`
             : html`<p class="lpi-cat">Isinya sudah tidak ada.</p><button type="button" class="btn full ghost" onClick=${() => selesai(g, false)}>Tutup laporan</button>`}</div>`; })}
     <${Confirm} open=${!!tanya} danger title=${tanya && tanya.d.jenis === "story" ? "Hapus story ini?" : "Hapus komentar ini?"} text="Hilang untuk semua akun dan tidak bisa dikembalikan." yes="Hapus" onYes=${() => selesai(tanya, true)} onNo=${() => setTanya(null)} /></div>`;
 }

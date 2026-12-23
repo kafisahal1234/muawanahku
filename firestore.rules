@@ -423,7 +423,7 @@ service cloud.firestore {
       allow read: if true;
       allow write: if staf() && (request.resource == null || request.resource.data.keys().hasOnly(['foto', 'fotoBadan', 'fotoMasker']));
     }
-    // v9.29 laporan komentar/story yang tidak pantas: dikirim siapa saja (tamu: id berakhir uid HP), dibaca & ditutup Admin/Mudir
+    // v9.30 laporan komentar/story yang tidak pantas: dikirim siapa saja (tamu: id berakhir uid HP), dibaca & ditutup Admin/Mudir
     match /mk_laporIsi/{id} {
       allow read, delete: if pemoderasi();
       allow create, update: if request.auth != null && request.resource.data.keys().hasOnly(['jenis', 'target', 'kabar', 'isi', 'dari', 'alasan', 'oleh', 'nama', 'ts'])

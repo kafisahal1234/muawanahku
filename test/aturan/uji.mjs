@@ -499,7 +499,7 @@ await cek("staf tandai dirinya tidak dihapus? ubah status sendiri ditolak", asse
   await cek("log wali atas nama sendiri", assertSucceeds(setDoc(doc(wl, "mk_log/lg4"), { oleh: "w:s001", ts: 2 })));
   await cek("log wali atas nama lain ditolak", assertFails(setDoc(doc(wl, "mk_log/lg5"), { oleh: "w:s002", ts: 2 })));
   await cek("wali baca log ditolak", assertFails(getDocs(collection(wl, "mk_log"))));
-  // v9.29 laporan konten
+  // v9.30 laporan konten
   const lp = { jenis: "komentar", target: "k1", kabar: "x", isi: "teks", dari: "w_s002", alasan: "Lainnya", oleh: "w_s001", nama: "Wali", ts: 1 }, tm = env.authenticatedContext("tamuLapor").firestore();
   await cek("wali melapor", assertSucceeds(setDoc(doc(wl, "mk_laporIsi/komentar_k1__w_s001"), lp)));
   await cek("wali melapor atas nama lain ditolak", assertFails(setDoc(doc(wl, "mk_laporIsi/komentar_k1__w_s002"), { ...lp, oleh: "w_s002" })));

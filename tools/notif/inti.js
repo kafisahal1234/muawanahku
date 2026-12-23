@@ -167,7 +167,7 @@ export function acara(now = new Date()) {
     if (baru(x)) { const p = L.pondokOfSantri(s), ke = L.STAFF.filter(g => (g.roles || []).includes("admin") || ((g.roles || []).includes("mudir") && (L.mudirPondok(g) || []).includes(p))).map(g => ({ jenis: "staff", uid: g.id }));
       tambah(`saran:${x.id}`, "info", ke, "Saran baru dari wali santri", `${x.kat ? x.kat + ": " : ""}${String(x.teks || "").replace(/\s+/g, " ").slice(0, 120)}`, { s: "saranWali" }); }
     if (x.balas && baru(x.balas)) tambah(`saranb:${x.id}`, "info", [{ jenis: "wali", uid: s.id }], "Pondok menanggapi saran Anda", String(x.balas.teks || "").replace(/\s+/g, " ").slice(0, 140), { s: "saran" }); });
-  // v9.29 komentar/story dilaporkan → Admin & Mudir (satu notifikasi per isi)
+  // v9.30 komentar/story dilaporkan → Admin & Mudir (satu notifikasi per isi)
   all("laporIsi").filter(baru).forEach(x => tambah(`lapor:${x.jenis}_${x.target}`, "info", L.STAFF.filter(g => (g.roles || []).some(r => r === "admin" || r === "mudir")).map(g => ({ jenis: "staff", uid: g.id })), x.jenis === "story" ? "Ada story yang dilaporkan" : "Ada komentar yang dilaporkan", `${x.alasan}. Mohon diputuskan dalam 24 jam.`, { s: "laporanIsi" }));
   all("survei").filter(v => baru(v) && !v.tutup).forEach(v => {
     tambah(`survei:${v.id}`, "info", v.pondok ? L.santriList().filter(s => L.pondokOfSantri(s) === v.pondok).map(s => ({ jenis: "wali", uid: s.id })) : [{ semua: "wali" }], `Survei singkat: ${v.judul}`, `${(v.soal || []).length} pertanyaan dari pondok. Jawaban Ayah/Bunda membantu kami memperbaiki layanan.`, { s: "surveiIsi", p: { id: v.id } }); });
