@@ -26,7 +26,7 @@ await env.withSecurityRulesDisabled(async c => { const d = c.firestore();
   for (const [id, v] of Object.entries(seed.staffEdit)) await setDoc(doc(d, "mk_staffEdit/" + id), JSON.parse(JSON.stringify(v, (k, x) => (Array.isArray(x) && x.some(Array.isArray) ? x.map(y => (Array.isArray(y) ? { _arr: y } : y)) : x))));
   for (const [id, v] of Object.entries(seed.santriEdit)) await setDoc(doc(d, "mk_santriEdit/" + id), v);
   await setDoc(doc(d, "mk_kalender/setelan"), { mulaiPakai: "2025-01-01", tp: "2026/2027", ganjilMulai: "2026-07-13", ganjilMid: "2026-09-26", ganjilSelesai: "2026-12-19", genapMulai: "2027-01-04", genapMid: "2027-03-27", genapSelesai: "2027-06-19" });
-  await setDoc(doc(d, "mk_kodeWali/ibrahim040911"), { santri: "t001" });
+  await setDoc(doc(d, "mk_kodeWali/ibrahim040911275"), { santri: "t001" });
   await setDoc(doc(d, "mk_setoran/L1"), TITIK.t001.titik[B].prestasi[0]);
   await setDoc(doc(d, "mk_setoran/L2"), TITIK.t001.titik[B].prestasi[1]);
   await setDoc(doc(d, "mk_setoran/N1"), { santri: "t001", jenis: "ziyadah", juz: 2, tanggal: "2026-11-20", ts: Date.parse("2026-11-20T08:00:00+07:00"), sebelum: 0, sesudah: 30, lulus: true, nilai: 85 });
@@ -48,7 +48,7 @@ async function konteks() {
   await cx.route(/^https:\/\/[^/]*(googleapis\.com|firebaseinstallations|firebaselogging|recaptcha|google\.com)/, rt => rt.abort());
   // pustaka Firebase (gstatic) dilayani dari paket npm "firebase" di test/aturan (versi sama, tanpa internet)
   await cx.route(/www\.gstatic\.com\/firebasejs\//, rt => { const f = join(ROOT, "test/aturan/node_modules/firebase", rt.request().url().split("/").pop().split("?")[0]);
-    existsSync(f) ? rt.fulfill({ status: 200, contentType: "text/javascript", headers: { "access-control-allow-origin": "*" }, body: readFileSync(f) }) : rt.abort(); });
+    existsSync(f) ? rt.fulfill({ status: 200, contentType: "text/javascript", headers: { "access-control-allow-origin": "*" }, body: readFileSync(f, "utf8").replace(/firebasejs\/[\d.]+\//g, rt.request().url().match(/firebasejs\/[\d.]+\//)[0]) }) : rt.abort(); }); // nomor versi disamakan supaya modulnya tidak dimuat dua kali
   const pg = await cx.newPage(); const err = []; pg.on("pageerror", e => err.push(String(e))); pg._err = err; return { cx, pg };
 }
 const tunggu = async (pg, fn, ms = 20000) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { try { if (await pg.evaluate(fn)) return true; } catch (e) { } await pg.waitForTimeout(300); } return false; };
@@ -59,7 +59,7 @@ const hafalBenar = x => JSON.stringify(x.h) === JSON.stringify({ selesai: [30, 2
 
 // 3) staf
 { const { cx, pg } = await konteks();
-  await pg.goto(URL_APP); await pg.waitForSelector("input[autocomplete=username]", { timeout: 30000 }); await tunggu(pg, () => self.__mqUji && self.__mqUji.S.mode === "db" && self.__mqUji.S.perluMasuk); await pg.waitForTimeout(800);
+  await pg.goto(URL_APP + "#masuk"); await pg.waitForSelector("input[autocomplete=username]", { timeout: 30000 }); await tunggu(pg, () => self.__mqUji && self.__mqUji.S.mode === "db" && self.__mqUji.S.perluMasuk); await pg.waitForTimeout(800);
   await pg.fill("input[autocomplete=username]", "syamsul"); await pg.fill("input[type=password]", "syamsul123"); await pg.click("button[type=submit]"); 
   await tunggu(pg, () => self.__mqUji && self.__mqUji.S.ready && Object.keys(self.__mqUji.S.data.hafalanTitik || {}).length && localStorage.getItem("mk_titik_ok"));
   let x = await st(pg);
@@ -93,9 +93,8 @@ const hafalBenar = x => JSON.stringify(x.h) === JSON.stringify({ selesai: [30, 2
 
 // 4) wali
 { const { cx, pg } = await konteks();
-  await pg.goto(URL_APP); await pg.waitForSelector("input[autocomplete=username]", { timeout: 30000 }); await tunggu(pg, () => self.__mqUji && self.__mqUji.S.mode === "db" && self.__mqUji.S.perluMasuk); await pg.waitForTimeout(800);
-  await pg.getByText("Wali Santri", { exact: true }).click(); await pg.waitForTimeout(300);
-  await pg.fill("form input.in", "ibrahim040911"); await pg.click("button[type=submit]");
+  await pg.goto(URL_APP + "#masuk"); await pg.waitForSelector("input[autocomplete=username]", { timeout: 30000 }); await tunggu(pg, () => self.__mqUji && self.__mqUji.S.mode === "db" && self.__mqUji.S.perluMasuk); await pg.waitForTimeout(800);
+  await pg.fill("form input.in", "ibrahim040911275"); await pg.click("button[type=submit]");
   await tunggu(pg, () => self.__mqUji && self.__mqUji.S.ready && self.__mqUji.S.sesi && localStorage.getItem("mk_titik_ok") && localStorage.getItem("mk_user")); // tunggu masuk selesai sebelum muat ulang
   await pg.reload(); await tunggu(pg, () => self.__mqUji && self.__mqUji.S.ready && self.__mqUji.S.data.setoran && self.__mqUji.S.data.setoran.N1 && self.__mqUji.S.data.hafalanTitik.t001);
   // tangkapan layar: tab Hafalan wali dengan tombol "Tampilkan catatan sebelum …"

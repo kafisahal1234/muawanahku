@@ -22,7 +22,7 @@ def kabar(n):
     """n posting terbaru (terbaru di atas), tanpa poster geser Beranda."""
     q = {"structuredQuery": {"from": [{"collectionId": "mk_publik"}], "orderBy": [{"field": {"fieldPath": "waktu"}, "direction": "DESCENDING"}], "limit": n}}
     l = [_dok(x["document"]) for x in _minta(DB + ":runQuery", q) if "document" in x]
-    return [x for x in l if x.get("tipe") != "slide" and x.get("waktu", 0) > 0 and ID_AMAN.match(str(x.get("id", "")))]
+    return [x for x in l if x.get("tipe") != "slide" and not str(x.get("id", "")).startswith("milad-santri-") and x.get("waktu", 0) > 0 and ID_AMAN.match(str(x.get("id", "")))]
 def foto(ref): return _dok(_minta(DB + "/mk_publikFoto/" + ref))
 def sidik(x):
     s = {k: x.get(k) for k in ("tipe", "judul", "isi", "nama", "ayah", "juz", "label", "tglLabel", "poster", "fotoRef")}

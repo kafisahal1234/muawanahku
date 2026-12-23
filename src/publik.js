@@ -44,9 +44,11 @@ const KOLOM = ["tipe", "label", "rubrik", "judul", "isi", "nama", "ayah", "kelas
 const sidik = o => L.hashTeks(JSON.stringify(o));
 // sidik foto disimpan sementara per teks foto (foto yang sama dipakai banyak posting → tidak dihitung ulang)
 const _sf = new Map(); const sidikTeks = t => { let h = _sf.get(t); if (!h) { h = L.hashTeks(t); if (_sf.size > 3000) _sf.clear(); _sf.set(t, h); } return h; };
+// v9.30: milad santri tidak ikut ke halaman umum (tanggal lahir dipakai pada kata sandi wali); akun pondok tetap melihatnya
+const miladSantri = id => String(id).startsWith("milad-santri-");
 export function bangunPublik() {
   const items = {}, foto = {};
-  KB.kabarItems().filter(x => x.tipe !== "pengingat" && !(x.alumniKabar && !x.publik)).forEach(x => {
+  KB.kabarItems().filter(x => x.tipe !== "pengingat" && !miladSantri(x.id) && !(x.alumniKabar && !x.publik)).forEach(x => {
     const d = { id: x.id, waktu: Number(x.waktu) || 0 };
     KOLOM.forEach(k => { if (x[k] != null && x[k] !== "") d[k] = x[k]; });
     if (x.tipe === "album") d.fotos = (x.fotos || []).map((f, i) => { if (diStorage(f)) return f; const k = "a" + sidikTeks(f); foto[k] = { foto: f }; return "ref:" + k; });
@@ -77,7 +79,7 @@ export async function selaraskanPublik(segera) { // segera = Admin baru mengubah
     for (const [k, d] of Object.entries(foto)) if (iF[k] !== f[k]) await tulisDoc("publikFoto", k, d);
     for (const [id, d] of Object.entries(items)) if (ih[id] !== h[id]) await tulisPublik(id, d);
     // pengaman: bila tiba-tiba lebih dari 30% posting hilang (data belum lengkap terbaca), jangan menghapus apa pun
-    const nLama = Object.keys(ih).length, nBaru = Object.keys(h).length, bolehHapus = !(nLama > 10 && nBaru < nLama * 0.7);
+    const nLama = Object.keys(ih).filter(x => !miladSantri(x)).length, nBaru = Object.keys(h).length, bolehHapus = !(nLama > 10 && nBaru < nLama * 0.7);
     if (bolehHapus) { for (const id of Object.keys(ih)) if (!(id in h)) await hapusDoc("publik", id);
       for (const k of Object.keys(iF)) if (!(k in f)) await hapusDoc("publikFoto", k); }
     await tulisDoc("publikIndeks", "indeks", { h: bolehHapus ? h : { ...ih, ...h }, f: bolehHapus ? f : { ...iF, ...f }, ts: Date.now() });

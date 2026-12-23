@@ -7694,7 +7694,10 @@ html[data-tema=gelap] .bjq .bl-pilih.mk button.benar{box-shadow:0 0 0 2px #3FBF7
 html[data-tema=gelap] .bjq .bl-pilih.mk button.salah{box-shadow:0 0 0 2px #E0645A}
 @media (max-width:380px){.bjr-tumpuk .bjr-lb+.bjr-lb{margin-left:-17px}}
 @media (max-width:1023px){html[data-tema=gelap] .bjr{min-height:100vh;background:#0E1712}}
-/* v9.30 Lapor isi & akun yang disembunyikan */
+
+/* v9.30 Pemakaian Akun: tanda sandi awal */
+.pa-sandi{color:#B45309;font-weight:600}html[data-tema=gelap] .pa-sandi{color:#FBBF24}
+/* v9.31 Lapor isi & akun yang disembunyikan */
 .lpi{display:flex;flex-direction:column;gap:12px}
 .lpi-isi{margin:0;padding:10px 14px;border-radius:12px;background:#F1F5F3;color:#24332C;font-size:14.5px;line-height:1.5;overflow-wrap:anywhere}
 .lpi-al{display:flex;flex-direction:column}

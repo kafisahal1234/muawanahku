@@ -1,4 +1,4 @@
-// v9.30 Lapor isi & sembunyikan akun di Kabar (komentar, story). Syarat toko aplikasi untuk tulisan pengguna: saringan kata,
+// v9.31 Lapor isi & sembunyikan akun di Kabar (komentar, story). Syarat toko aplikasi untuk tulisan pengguna: saringan kata,
 // tombol lapor yang ditanggapi pengurus, dan cara menyembunyikan pengirim.
 // mk_laporIsi/<jenis>_<idIsi>__<pelaku> {jenis, target, kabar?, isi ≤300, dari (penulisnya), alasan, oleh, nama, ts}: dibaca & dihapus Admin/Mudir.
 // Tamu boleh melapor (oleh "tamu", id berakhir uid HP). Isi yang dilaporkan dan akun yang disembunyikan hilang di HP ini saja.

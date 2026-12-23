@@ -1,7 +1,7 @@
 // Kebijakan Privasi MuawanahQu (v5.41) — SATU sumber teks: dipakai layar Kebijakan Privasi di aplikasi,
 // lembar "Kebijakan Privasi" di layar masuk, dan halaman publik dist/privasi.html (dibuat build.py) yang
 // alamatnya dicantumkan di Google Play Console & App Store Connect. Ubah teks di sini saja.
-// Data atau layanan luar baru di aplikasi = tambahkan kalimatnya di sini pada rilis yang sama (v9.30).
+// Data atau layanan luar baru di aplikasi = tambahkan kalimatnya di sini pada rilis yang sama (v9.31).
 export const PRIVASI_TGL = "23 Desember 2026";
 export const PRIVASI_HTML = `
 <p>Kebijakan ini berlaku untuk situs login.muawanahqu.com serta aplikasi MuawanahQu di Android dan iPhone. MuawanahQu adalah aplikasi internal Pondok Tahfidz Modern Kampung Qur'an Al Muawanah (Metro, Lampung) untuk mencatat kegiatan belajar santri. Catatan santri hanya bisa dibuka pengurus, ustadz/guru, dan wali santri yang diberi akun oleh pondok. Tidak ada pendaftaran akun dari dalam aplikasi. Menu umum (Al-Qur'an, tafsir, dzikir dan doa, jadwal sholat, tajwid, fiqih dan kitab, video, artikel, kuis, dan Kabar Pondok) bisa dibuka siapa saja tanpa akun. Tanpa akun, pilihan dan riwayat baca hanya disimpan di perangkat Anda.</p>
@@ -27,7 +27,7 @@ export const PRIVASI_HTML = `
 <li>Guru tahfidz dan wali asrama melihat santri halaqah dan asramanya; guru mapel melihat kelas yang diajar.</li>
 <li>Wadir melihat bidangnya, Mudir dan Pengurus Yayasan melihat ringkasan pondok.</li>
 <li>Admin mengelola data master.</li>
-<li><b>Tamu</b> (tanpa akun) hanya bisa membaca Kabar Pondok (poster tasmi', selesai juz, milad, album, dan pengumuman beserta jumlah Barakallah dan komentarnya, juga lewat tautan yang dibagikan) dan menu umum, serta memberi suka pada kabar (dicatat tanpa nama, hanya nomor acak HP) dan menilai aplikasi (bintang, ulasan, dan nama yang diisi sendiri; ulasan tampil setelah disetujui Admin) dan melaporkan komentar. Tamu tidak bisa berkomentar dan tidak bisa membuka data santri di aplikasi.</li>
+<li><b>Tamu</b> (tanpa akun) hanya bisa membaca Kabar Pondok (poster tasmi', selesai juz, milad ustadz, album, dan pengumuman beserta jumlah Barakallah dan komentarnya, juga lewat tautan yang dibagikan) dan menu umum, serta memberi suka pada kabar (dicatat tanpa nama, hanya nomor acak HP) dan menilai aplikasi (bintang, ulasan, dan nama yang diisi sendiri; ulasan tampil setelah disetujui Admin) dan melaporkan komentar. Tamu tidak bisa berkomentar dan tidak bisa membuka data santri di aplikasi.</li>
 <li><b>Situs latihan Panduan Rapor</b> milik pondok menampilkan ringkasan nilai, kehadiran, hafalan, dan mutaba'ah per kelas dengan nama panggilan saja, tanpa nama lengkap, NIS, tanggal lahir, catatan, atau pelanggaran. Wali yang keberatan bisa meminta data ananda dihapus dari situs itu lewat Admin.</li></ul>
 <h4>Layanan pihak ketiga</h4><ul>
 <li><b>Google Firebase</b> (penyimpanan data, masuk akun, dan notifikasi) — data disimpan di server Google atas nama pondok.</li>
