@@ -13,7 +13,7 @@ export const PRIVASI_HTML = `
 <li><b>Simakan di rumah</b>: catatan wali saat menyimak hafalan ananda, dibaca ustadz.</li>
 <li><b>Tanda tangan</b> Mudir, Wadir, dan wali asrama yang mereka simpan sendiri, khusus untuk dicetak pada surat, rapor, dan rekap resmi pondok.</li>
 <li><b>Kinerja ustadz</b>: nilai budaya kerja yang dihitung dari input harian, dan apresiasi. Hanya untuk akun ustadz dan staf, tidak terlihat oleh wali santri.</li>
-<li><b>Kabar, Story, komentar, dan Barakallah</b> yang Anda buat di aplikasi, serta skor Kuis bersama yang tampil di papan juara.</li>
+<li><b>Kabar, Story, komentar, dan Barakallah</b> yang Anda buat di aplikasi, serta skor Kuis bersama yang tampil di papan juara. Papan juara umum menampilkan nama depan dan poin, hanya bila Anda menekan Ikut; nama pemain lain, umur, dan kemajuan kuis disimpan di HP ini saja.</li>
 <li><b>Laporan dari pengguna</b>: komentar atau story yang dilaporkan, salah ketik kitab, umpan balik jawaban AI, dan penilaian aplikasi, beserta nama akun yang mengirimnya.</li>
 <li><b>Pemakaian aplikasi</b>: akun, jenis HP, versi aplikasi, dan waktu terakhir dibuka, serta jumlah pertanyaan AI per hari. Dipakai Admin untuk membantu akun yang bermasalah dan mengeluarkan HP yang hilang.</li>
 <li><b>Saran wali</b>: hanya dibaca Mudir dan Admin beserta nama pengirimnya. <b>Jawaban survei</b> ditampilkan kepada Mudir dan Admin tanpa nama; penandanya disimpan agar satu wali mengisi satu kali.</li>

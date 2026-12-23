@@ -133,7 +133,7 @@ export const BANTUAN_LAYAR = {
   tajwid: ["Tajwid & Iqra", ["Ikuti Pelajaran dari bab pertama, atau langsung tanyakan yang belum jelas.", "Latihan tersedia setelah tiap bab."]],
   fiqih: ["Fiqih & Kitab", ["Ketik pertanyaan sehari-hari, jawabannya disertai rujukan kitab.", "Kitab di Maktabah bisa dibaca dengan terjemah."]],
   belajarKitab: ["Belajar kitab tiap hari", ["Pilih satu kitab, lalu tentukan berapa fasal, bab, atau hadits yang dibaca setiap hari.", "Setelah membaca satu halaman, ketuk Selesai dibaca supaya terhitung di target hari itu.", "Tiap bagian punya kuis 5 soal dari isi kitabnya. Jawaban yang belum tepat ditunjukkan halamannya."]],
-  kuis: ["Kuis Islami", ["Enam pohon untuk enam tema. Tiap level yang lulus menumbuhkan satu dahan.", "Ada permainan, tugas harian, dan kuis bersama dengan papan juara.", "Sumber jawabannya ditampilkan setelah menjawab."]],
+  kuis: ["Kuis Islami", ["Pilih dulu siapa yang main: Anak-anak, Remaja, atau Dewasa. Soal dan permainannya menyesuaikan.", "Tiap tema punya lima level. Level yang lulus menumbuhkan satu dahan pohon.", "Untuk adik yang belum bisa membaca, buka Main bergambar di golongan Anak-anak.", "Papan juara umum hanya menampilkan nama depan, dan hanya setelah Anda menekan Ikut.", "Sumber jawabannya ditampilkan setelah menjawab."]],
   hafalan: ["Hafalan", ["Juz yang sudah dihafal, setoran terbaru, dan lencana ananda.", "Selesai menyimak ananda di rumah? Catat di sini supaya ustadz mengetahuinya."]],
   ananda: ["Ananda", ["Perkembangan pekan ini dan rekap tiap bulan: kehadiran, ibadah, dan izin."]],
   pantauanAplikasi: ["Pantauan Aplikasi", ["Pengguna: siapa yang sedang membuka aplikasi sekarang, dan siapa yang aktif selama hari ini, 7 hari, 30 hari, atau 3 bulan.",

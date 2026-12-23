@@ -310,7 +310,7 @@ service cloud.firestore {
         && request.resource.data.versi is string && request.resource.data.versi.size() <= 12 && request.resource.data.ts is int;
       allow delete: if (request.auth != null && request.auth.uid == uid) || admin();
     }
-    // v9.47 pantauan pemakaian: HP mencatat dirinya sendiri (tamu tanpa nama), hanya Admin yang membaca
+    // v9.48 pantauan pemakaian: HP mencatat dirinya sendiri (tamu tanpa nama), hanya Admin yang membaca
     match /mk_hadir/{uid} {
       function d() { return request.resource.data; }
       allow read: if admin();
@@ -329,7 +329,7 @@ service cloud.firestore {
         && d().bln is string && d().bln.matches('[0-9]{4}-[0-9]{2}') && id == d().pelaku + '_' + d().bln && d().ts is int
         && peta('h', 31) && peta('mn', 200) && peta('ai', 12) && (!('tanya' in d()) || d().tanya is int);
     }
-    // v9.47 pemakaian database dan tagihan per bulan: ditulis server (functions), dibaca Admin
+    // v9.48 pemakaian database dan tagihan per bulan: ditulis server (functions), dibaca Admin
     match /mk_biaya/{bln} {
       allow read: if admin();
       allow write: if false;
@@ -481,14 +481,14 @@ service cloud.firestore {
     match /mk_laporIsi/{id} {
       allow read, delete: if pemoderasi();
       allow create, update: if request.auth != null && request.resource.data.keys().hasOnly(['jenis', 'target', 'kabar', 'isi', 'dari', 'alasan', 'oleh', 'nama', 'ts'])
-        && request.resource.data.jenis in ['komentar', 'story']
-        && request.resource.data.target is string && request.resource.data.target.size() <= 60
+        && request.resource.data.jenis in ['komentar', 'story', 'nama']
+        && request.resource.data.target is string && request.resource.data.target.size() <= 80
         && request.resource.data.get('kabar', '') is string && request.resource.data.get('kabar', '').size() <= 120
         && request.resource.data.isi is string && request.resource.data.isi.size() <= 300
         && request.resource.data.get('dari', '') is string && request.resource.data.get('dari', '').size() <= 60
         && request.resource.data.alasan is string && request.resource.data.alasan.size() <= 60
         && request.resource.data.nama is string && request.resource.data.nama.size() <= 80 && request.resource.data.ts is number
-        && ((request.resource.data.oleh == 'tamu' && request.resource.data.jenis == 'komentar' && id == 'komentar_' + request.resource.data.target + '__' + request.auth.uid)
+        && ((request.resource.data.oleh == 'tamu' && request.resource.data.jenis in ['komentar', 'nama'] && id == request.resource.data.jenis + '_' + request.resource.data.target + '__' + request.auth.uid)
           || (masuk() && request.resource.data.oleh == pelaku() && id == request.resource.data.jenis + '_' + request.resource.data.target + '__' + pelaku()));
     }
     // v8.50 laporan salah ketik kitab Maktabah: dikirim akun pondok (staf/wali), dibaca & dihapus pengelola kitab

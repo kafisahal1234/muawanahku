@@ -1,4 +1,4 @@
-// v9.47 Pantauan biaya: pemakaian database per hari dari Cloud Monitoring dan tagihan dari pesan anggaran (Pub/Sub "anggaran-mq").
+// v9.48 Pantauan biaya: pemakaian database per hari dari Cloud Monitoring dan tagihan dari pesan anggaran (Pub/Sub "anggaran-mq").
 // Hasil: mk_biaya/<yyyy-mm> = { hari: {<tgl>: {r, w, d}}, simpan: {db, berkas}, tagihan: {biaya, batas, uang, ts}, tanda, izin, ts }. Dibaca Admin.
 const WIB = 7 * 36e5, p2 = n => String(n).padStart(2, "0");
 export const blnWib = t => { const d = new Date(t + WIB); return `${d.getUTCFullYear()}-${p2(d.getUTCMonth() + 1)}`; };

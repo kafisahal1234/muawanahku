@@ -15,7 +15,7 @@ import { pasangHuruf } from "./quran.js";
 import { pelaku, infoPelaku } from "./kabar.js";
 import { useHarian, rng, acak, hashStr, namaSurah } from "./hariini.js";
 import { Ikon } from "./ikon.js";
-import { Kepala, Pilihan, Beruntun, Rayakan, Bintang3, catatMisi, getar, puji, bilang } from "./kuis_dasar.js";
+import { Kepala, Pilihan, Beruntun, Rayakan, Bintang3, catatMisi, getar, puji, bilang, Panggung, catatMain } from "./kuis_dasar.js";
 import { Tetes, Lebah } from "./kebun.js";
 import { bunyi, bicara, semangat, bacaNanti, izinAyat, hentiAyat, TombolAyat } from "./kuis_suara.js";
 import { idPemain } from "./kuis_pemain.js";
@@ -175,15 +175,14 @@ export function Kuis() {
     hentiAyat(); bunyi("ketuk");
     if (i < soal.length - 1) { setI(i + 1); return; }
     const skor = soal.reduce((a, q, k) => a + (jawab[k] === q.benar ? 1 : 0), 0), hasil = { skor, ms: Math.min(3600000, Date.now() - mulai), ts: Date.now(), j: jawab };
-    simpanHasil(pk, hasil); setH(hasil); setRaya({ ucap: bilang(skor >= 5 ? 3 : skor >= 4 ? 2 : skor >= 3 ? 1 : 0, "Kuis bersama"), b: skor >= 5 ? 3 : skor >= 4 ? 2 : skor >= 3 ? 1 : 0 }); setFase("hasil"); window.scrollTo(0, 0);
+    simpanHasil(pk, hasil); if (skor) catatMain(skor * 10); setH(hasil); setRaya({ ucap: bilang(skor >= 5 ? 3 : skor >= 4 ? 2 : skor >= 3 ? 1 : 0, "Kuis bersama"), b: skor >= 5 ? 3 : skor >= 4 ? 2 : skor >= 3 ? 1 : 0 }); setFase("hasil"); window.scrollTo(0, 0);
   };
-  const kepala = html`<${Kepala} judul="Kuis bersama" />`, bungkus = x => html`<div class="kl kz-luar" style="--kw:#0E6B5D;--km:#DDF0EB">${kepala}${x}</div>`;
+  const bungkus = x => html`<div class="kl kz-luar qz" style="--kw:#0E6B5D"><div class="qz-pg tipis"><${Kepala} judul="Kuis bersama" /></div>${x}</div>`;
   if (!soal) return bungkus(html`<div class="wrap kl-isi"><div class="card">${err ? html`<p class="kz-kosong">${err}</p>` : html`<${Kerangka} n=${4} />`}</div></div>`);
   if (fase === "main") {
     const q = soal[i], pl = jawab[i], jw = pl != null ? { i: pl, ok: pl === q.benar } : null; let run = 0; for (let k = jawab.length - 1; k >= 0 && jawab[k] === soal[k].benar; k--) run++;
-    return html`<div class="kl kl-m kz-main" style="--kw:#0E6B5D;--km:#DDF0EB"><${Kepala} judul="Kuis bersama" kanan=${run >= 2 ? html`<${Beruntun} n=${run} />` : null} />
-      <div class="kbn-main"><div><p class="kl-no">Soal ${i + 1} dari ${soal.length}</p><div class="kbn-air" role="img" aria-label=${`Soal ${i + 1} dari ${soal.length}`}>${soal.map((x, k) => html`<span key=${k} class=${jawab[k] != null ? (jawab[k] === x.benar ? "ok" : "no") : k === i ? "kini" : ""}><${Tetes} s=${17} /></span>`)}</div></div><${Lebah} key=${jawab.length} mood=${jw ? (jw.ok ? "ok" : "no") : ""} kelas="diam" s=${40} /></div>
-      <div class="wrap kl-isi"><div class="kl-soal" key=${i}><h2>${q.t}</h2>${q.ar ? html`<p class="kl-ar" dir="rtl">${q.ar}</p>` : null}${q.lt ? html`<p class="kl-lt">${q.lt}</p>` : null}<${Pilihan} q=${q} jw=${jw} onJawab=${j => pilihJawab(j.i)} /></div></div>
+    return html`<div class="kl kl-m kz-main qz" style="--kw:#0E6B5D"><${Panggung} judul="Kuis bersama" kanan=${run >= 2 ? html`<${Beruntun} n=${run} />` : null} ruas=${soal.map((x, k) => (jawab[k] != null ? (jawab[k] === x.benar ? "ok" : "no") : k === i ? "kini" : ""))} label=${`Soal ${i + 1} dari ${soal.length}`}><div class="qz-tanya" key=${i}><h2>${q.t}</h2>${q.ar ? html`<p class="kl-ar" dir="rtl">${q.ar}</p>` : null}${q.lt ? html`<p class="kl-lt">${q.lt}</p>` : null}</div></${Panggung}>
+      <div class="wrap qz-isi qz-jawab"><${Pilihan} q=${q} jw=${jw} onJawab=${j => pilihJawab(j.i)} /></div>
       ${jw ? html`<div class=${"kl-kaki" + (jw.ok ? " ok" : "")} role="status"><div><p class="kl-kaki-j"><b>${jw.ok ? puji(i, run) : "Belum tepat"}</b></p>${jw.ok ? null : html`<p>Jawabannya ditandai hijau.</p>`}<small>${q.sumber}</small>${lanjutan(q) ? html`<div class="gm-dua"><${TombolAyat} s=${q.buka[1].s} a=${q.buka[1].a + 1} label="Dengarkan lanjutannya" /></div>` : null}
         <button type="button" class="kl-lanjut" onClick=${lanjut}>${i < soal.length - 1 ? "Lanjut" : "Lihat hasil"}</button></div></div>` : null}</div>`;
   }
