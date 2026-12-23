@@ -22,7 +22,7 @@ jobs:
         with: { python-version: "3.12" }
       - run: python3 -m pip install --quiet pillow
       - run: node test/sholat_ios.mjs
-      - run: which xcodegen || brew install xcodegen
+      - run: bash tools/ios/xcodegen.sh
       - run: npm ci && python3 build.py
       - run: bash tools/ios/uji.sh
       - name: Gambar hasil uji (ukuran kecil, tertulis di catatan)
@@ -52,11 +52,11 @@ jobs:
       TIM: ${{ secrets.APPLE_TIM_ID }}
     steps:
       - uses: actions/checkout@v4
+      - run: bash tools/ios/xcodegen.sh
       - name: Buat dan kirim ke App Store Connect
         run: |
           if [ -z "$KUNCI" ] || [ -z "$KUNCI_ID" ] || [ -z "$PENERBIT" ] || [ -z "$TIM" ]; then echo "Rahasia APPLE_* belum lengkap (lihat ios/PANDUAN.md)."; exit 1; fi
           printf '%s\n' "$KUNCI" > "$RUNNER_TEMP/kunci.p8"
-          which xcodegen || brew install xcodegen
           cd ios && xcodegen
           MASUK=(-allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/kunci.p8" -authenticationKeyID "$KUNCI_ID" -authenticationKeyIssuerID "$PENERBIT")
           xcodebuild archive -quiet -project MuawanahQu.xcodeproj -scheme MuawanahQu -destination generic/platform=iOS -archivePath "$RUNNER_TEMP/m.xcarchive" DEVELOPMENT_TEAM="$TIM" CURRENT_PROJECT_VERSION="${{ github.run_number }}" "${MASUK[@]}"
