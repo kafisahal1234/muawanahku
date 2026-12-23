@@ -87,6 +87,12 @@ final class UjiLayar: XCTestCase {
         sleep(6)
         potret("8-beranda")
         teks("Jadwal Sholat").tap()
+        if app.textFields["Nama"].waitForExistence(timeout: 5) { // tamu mengisi nama sekali sebelum membuka menu
+            app.textFields["Nama"].tap()
+            app.textFields["Nama"].typeText("Fulan\n")
+            app.buttons["Dewasa"].tap()
+            app.buttons["Lanjut"].tap()
+        }
         ada(teks("Atur adzan"), 20, "Tombol Atur adzan tidak ada di Jadwal Sholat")
         potret("9-jadwal-sholat")
         teks("Atur adzan").tap()

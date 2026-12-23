@@ -12,8 +12,8 @@ permissions:
 
 jobs:
   ios:
-    runs-on: macos-26
-    timeout-minutes: 50
+    runs-on: macos-26-intel
+    timeout-minutes: 80
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -41,7 +41,7 @@ jobs:
   toko:
     if: github.event_name == 'workflow_dispatch'
     needs: ios
-    runs-on: macos-26
+    runs-on: macos-26-intel
     timeout-minutes: 40
     env:
       KUNCI: ${{ secrets.APPLE_KUNCI_P8 }}
