@@ -135,7 +135,7 @@ export async function jawabanPdf({ tanya, t, sumber = [], kutipan, doa, topik })
   }
   const n = pdf.getNumberOfPages();
   for (let i = 1; i <= n; i++) { pdf.setPage(i); pdf.setDrawColor(...GARIS); pdf.setLineWidth(0.25); pdf.line(KIRI, 281, KIRI + LEBAR, 281); huruf(false, 7.8); pdf.setTextColor(...REDUP);
-    pdf.text(PENGINGAT.singkat, KIRI, 285.5); pdf.text("Pondok Tahfidz Modern Kampung Qur'an Al Muawanah, login.muawanahqu.com", KIRI, 289.3); pdf.text(`${i} dari ${n}`, KIRI + LEBAR, 285.5, { align: "right" }); }
+    pdf.text(PENGINGAT.singkat, KIRI, 285.5); pdf.text("MuawanahQu, login.muawanahqu.com", KIRI, 289.3); pdf.text(`${i} dari ${n}`, KIRI + LEBAR, 285.5, { align: "right" }); }
   const nama = `Tanya Kitab - ${bersih(tanya).replace(/[^\p{L}\p{N} ,-]+/gu, "").replace(/\s+/g, " ").trim().slice(0, 70).trim()}.pdf`, blob = pdf.output("blob");
   return { nama, blob, halaman: n, file: typeof File === "function" ? new File([blob], nama, { type: "application/pdf" }) : null };
 }

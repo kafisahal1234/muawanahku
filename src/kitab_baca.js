@@ -91,7 +91,7 @@ export function KitabDaftar({ k }) {
             <span class="kb-f-no">${o[f.n] ? html`<${Icon} n="check" s=${13} w=${3} />` : f.n === 0 ? "•" : f.n}</span>
             <span class="kb-f-t">${f.j}${baitObj(f) ? html`<small>Bait ${f.bait[0].no}–${f.bait[f.bait.length - 1].no}</small>` : null}${ada(f) ? null : html`<small>sedang disusun</small>`}</span>${ada(f) ? html`<${Icon} n="right" s=${16} c="#9AB0A5" />` : null}</button>`)}</div>
         </section>`; })}
-      <p class="bt-catat">${d.catatan || "Terjemah dan penjelasan ditulis tim pondok dari kitab dan syarahnya, bukan fatwa. Bila ragu dalam amalan, tanyakan ustadz."}</p>
+      <p class="bt-catat">${d.catatan || "Terjemah dan penjelasan disusun dengan bantuan AI dari kitab dan syarahnya, bukan fatwa. Bila ragu dalam amalan, tanyakan ustadz."}</p>
     </div></div>`;
 }
 
@@ -160,7 +160,7 @@ ${f.tj && _bukaTj ? html`<button type="button" class="fq-teks-buka kb-asli kb-tj
       <div ref=${ujung} class="kb-selesai"><${Icon} n="check" s=${15} w=${3} /> ${labelFasal(d, n)} selesai dibaca</div>
       <div class="fq-nav2 kb-nav">${sb != null ? html`<button type="button" onClick=${() => ganti(sb)}><${Icon} n="left" s=${16} /><span><small>Sebelumnya</small>${fasalKe(d, sb).j}</span></button>` : html`<span></span>`}
         ${ss != null ? html`<button type="button" class="kanan" onClick=${() => ganti(ss)}><span><small>Berikutnya</small>${fasalKe(d, ss).j}</span><${Icon} n="right" s=${16} /></button>` : html`<button type="button" class="kanan" onClick=${() => { tandai(k, n); nav.replace("kitabDaftar", { k }); }}><span><small>Selesai</small>Kembali ke daftar isi</span><${Icon} n="list" s=${16} /></button>`}</div>
-      <p class="bt-catat">${d.catatan || "Terjemah dan penjelasan ditulis tim pondok dari kitab dan syarahnya, bukan fatwa. Bila ragu dalam amalan, tanyakan ustadz."}</p>
+      <p class="bt-catat">${d.catatan || "Terjemah dan penjelasan disusun dengan bantuan AI dari kitab dan syarahnya, bukan fatwa. Bila ragu dalam amalan, tanyakan ustadz."}</p>
     </div></div>`;
 }
 let _bukaTj = null;

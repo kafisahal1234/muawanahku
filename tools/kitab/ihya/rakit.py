@@ -122,6 +122,6 @@ d = {"id": "ihya", "judul": "Ihya' Ulumiddin", "ar": "إِحْيَاءُ عُل�
 OUT = os.path.join(D, "../../../src/kitab_ihya.js")
 open(OUT, "w", encoding="utf-8").write("""// Ihya' 'Ulumiddin — Imam Al-Ghazali (w. 505 H). Muqaddimah dan Kitab al-'Ilm (bertahap).
 // Teks: korpus OpenITI (0505Ghazali.IhyaCulumDin.Shamela0009472-ara1); derajat hadits dari takhrij Al-'Iraqi dalam cetakan yang sama; ayat dari Mushaf Standar Indonesia (Kemenag).
-// Harakat & terjemah disusun tim pondok (dibantu AI) — perlu dicek ustadz. Dibangun: python3 tools/kitab/ihya/rakit.py
+// Harakat & terjemah disusun dengan bantuan AI, perlu dicek kembali. Dibangun: python3 tools/kitab/ihya/rakit.py
 export const IHYA = """ + json.dumps(d, ensure_ascii=False, separators=(",", ":")) + ";\n")
 print("ukuran", os.path.getsize(OUT) // 1024, "KB")

@@ -10,7 +10,7 @@ import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
   { v: "v9.42", tgl: "23 Des 2026", penting: true,
-    staf: ["Setiap jawaban Tanya Kitab dan tanya jawab fiqih kini diberi pengingat: bukan fatwa, bisa keliru, konsultasikan kepada yang berwenang. Wajib dibaca sekali, lalu selalu tampil di jawaban, dan ikut terbawa saat disalin, dikirim ke WhatsApp, atau dijadikan PDF.", "Tombol Kirim untuk dicek mengirim pertanyaan dan jawabannya lewat WhatsApp."],
+    staf: ["Setiap jawaban Tanya Kitab dan tanya jawab fiqih kini diberi pengingat: bukan fatwa, bisa keliru, konsultasikan kepada yang berwenang. Wajib dibaca sekali, lalu selalu tampil di jawaban, dan ikut terbawa saat disalin, dikirim ke WhatsApp, atau dijadikan PDF.", "Tombol Kirim untuk dicek mengirim pertanyaan dan jawabannya lewat WhatsApp.", "Keterangan terjemah dan jawaban kini menyebut bantuan AI saja."],
     wali: ["Setiap jawaban agama kini diberi pengingat bahwa itu bukan fatwa dan bisa keliru.", "Ketuk Kirim untuk dicek untuk mengirim jawabannya lewat WhatsApp."] },
   { v: "v9.41", tgl: "23 Des 2026", penting: false,
     staf: ["Maktabah: Kitab Adab Mencari Nafkah dari Ihya' Ulumiddin lengkap, 37 halaman baru: keutamaan bekerja, jual beli, riba, pesanan, upah, bagi hasil, kejujuran berdagang, utang, serta adab di pasar."],

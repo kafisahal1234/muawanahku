@@ -1,6 +1,6 @@
 // Matan Abi Syuja' (Al-Ghayah wat Taqrib) — Al-Qadhi Abu Syuja' Al-Ashfahani (w. 593 H).
 // Teks: cetakan 'Alam al-Kutub (Shamela 11370) dari korpus OpenITI (0593IbnHusaynShihabDinIsbahani.GhayaWaTaqrib),
-// dirapikan salah ketik (dicek kata demi kata: tools/kitab/abisyuja/cek.py). Harakat & terjemah disusun tim pondok (dibantu AI) — perlu dicek ustadz.
+// dirapikan salah ketik (dicek kata demi kata: tools/kitab/abisyuja/cek.py). Harakat & terjemah disusun dengan bantuan AI, perlu dicek kembali.
 export const ABISYUJA = {
 "id": "abisyuja",
 "judul": "Matan Abi Syuja'",

@@ -24,7 +24,7 @@ const d = { id: "talim", judul: "Ta'limul Muta'allim", ar: "تَعْلِيْمُ
   fasal: u.map(x => ({ n: x.n, j: x.j, kp: x.kp ? 1 : undefined, isi: x.isi })) };
 const head = `// Ta'limul Muta'allim Thariqat At-Ta'allum — Burhanul Islam Az-Zarnuji (abad ke-6/7 H).
 // Teks: cetakan Bulaq (Al-Mathba'ah Al-Miriyah) 1281 H, koleksi Bibliotheca Alexandrina di archive.org (AAlexandrina-116828),
-// ditulis ulang dari gambar halamannya & dicocokkan dengan teks cetakan lain (tools/kitab/talim/cek.py). Harakat & terjemah disusun tim pondok (dibantu AI) — perlu dicek ustadz.
+// ditulis ulang dari gambar halamannya & dicocokkan dengan teks cetakan lain (tools/kitab/talim/cek.py). Harakat & terjemah disusun dengan bantuan AI, perlu dicek kembali.
 export const TALIM = `;
 fs.writeFileSync("../../../src/kitab_talim.js", head + JSON.stringify(d) + ";\n");
 console.log(u.length, "unit", d.bagian.map(b => b.fasal.length).join(","));
