@@ -9,10 +9,20 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
-  { v: "v9.29", tgl: "23 Des 2026", penting: false,
+  { v: "v9.32", tgl: "23 Des 2026", penting: false,
     staf: ["Khusus Admin: Data Master, Pantauan Aplikasi. Terlihat siapa yang sedang membuka aplikasi, siapa yang aktif dalam 7 hari, 30 hari, atau 3 bulan, serta biaya database dan AI tiap bulan.",
       "Khusus Admin: galat di HP pengguna dikirim sebagai notifikasi, jadi bisa diperbaiki tanpa menunggu laporan."],
     wali: [] },
+  { v: "v9.31", tgl: "23 Des 2026", penting: true,
+    staf: ["Kabar: komentar atau story yang tidak pantas bisa dilaporkan. Ketuk Laporkan, pilih alasannya, lalu Admin dan Mudir yang memutuskan.", "Komentar berisi kata kasar tidak bisa dikirim.", "Akun yang mengganggu bisa disembunyikan dari Kabar Anda, dan ditampilkan lagi lewat menu Akun.", "Kebijakan Privasi diperbarui, lebih lengkap dan mudah dibaca."],
+    wali: ["Komentar atau story yang tidak pantas bisa dilaporkan ke pondok lewat tombol Laporkan.", "Akun yang mengganggu bisa disembunyikan dari Kabar Anda, dan ditampilkan lagi lewat menu Akun.", "Kebijakan Privasi diperbarui, lebih lengkap dan mudah dibaca."] },
+  { v: "v9.30", tgl: "23 Des 2026", penting: false,
+    staf: ["Keamanan data santri diperketat: kode akses wali model lama (tanpa NIS) tidak bisa dipakai masuk lagi, dan milad santri tidak lagi tampil di halaman umum.",
+      "Admin: menu Pemakaian Akun menandai akun ustadz yang masih memakai sandi awal."],
+    wali: ["Keamanan data ananda diperketat. Masuk memakai NIS dan kata sandi (nama panggilan + tanggal lahir). Yang sudah masuk tidak perlu masuk ulang."] },
+  { v: "v9.29", tgl: "23 Des 2026", penting: false,
+    staf: ["Maktabah: Kitab Adab Makan dari Ihya' Ulumiddin lengkap, 25 halaman baru: adab sebelum, ketika, dan sesudah makan, makan bersama, mengundang dan memenuhi undangan, serta menjamu tamu."],
+    wali: ["Kitab Adab Makan dari Ihya' Ulumiddin (adab makan, minum, dan menjamu tamu) kini bisa dibaca di Maktabah."] },
   { v: "v9.28", tgl: "23 Des 2026", penting: false,
     staf: ["Maktabah: Kitab Tertib Wirid dari Ihya' Ulumiddin lengkap, 38 halaman baru: wirid siang dan malam, adab tidur, pembagian waktu untuk pelajar dan pekerja, serta shalat malam dan cara agar mudah bangun. Bagian ibadah Ihya' (10 kitab) kini lengkap."],
     wali: ["Kitab Tertib Wirid dari Ihya' Ulumiddin (amalan harian dan shalat malam) kini bisa dibaca lengkap di Maktabah."] },

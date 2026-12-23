@@ -24,6 +24,8 @@ import { IKON_IG, IKON_TIKTOK } from "./ikon_sosmed.js";
 import { dengarTerbaru, bacaDoc, tulisDoc, tulisPublik, hapusDoc, diStorage, sukaTamu, sudahSukaTamu } from "./cloud.js";
 import { VERSI } from "./s_system.js";
 import { AjakPasangTamu, perluPasang } from "./pasang.js";
+import { dariToko } from "./dalam_android.js";
+import { tampilIsi, LaporSheet } from "./lapor_isi.js";
 import { AjakNilai } from "./ulasan.js";
 import { KajianTamu } from "./video.js";
 import { KartuHariIni } from "./hariini.js";
@@ -42,9 +44,11 @@ const KOLOM = ["tipe", "label", "rubrik", "judul", "isi", "nama", "ayah", "kelas
 const sidik = o => L.hashTeks(JSON.stringify(o));
 // sidik foto disimpan sementara per teks foto (foto yang sama dipakai banyak posting → tidak dihitung ulang)
 const _sf = new Map(); const sidikTeks = t => { let h = _sf.get(t); if (!h) { h = L.hashTeks(t); if (_sf.size > 3000) _sf.clear(); _sf.set(t, h); } return h; };
+// v9.30: milad santri tidak ikut ke halaman umum (tanggal lahir dipakai pada kata sandi wali); akun pondok tetap melihatnya
+const miladSantri = id => String(id).startsWith("milad-santri-");
 export function bangunPublik() {
   const items = {}, foto = {};
-  KB.kabarItems().filter(x => x.tipe !== "pengingat" && !(x.alumniKabar && !x.publik)).forEach(x => {
+  KB.kabarItems().filter(x => x.tipe !== "pengingat" && !miladSantri(x.id) && !(x.alumniKabar && !x.publik)).forEach(x => {
     const d = { id: x.id, waktu: Number(x.waktu) || 0 };
     KOLOM.forEach(k => { if (x[k] != null && x[k] !== "") d[k] = x[k]; });
     if (x.tipe === "album") d.fotos = (x.fotos || []).map((f, i) => { if (diStorage(f)) return f; const k = "a" + sidikTeks(f); foto[k] = { foto: f }; return "ref:" + k; });
@@ -75,7 +79,7 @@ export async function selaraskanPublik(segera) { // segera = Admin baru mengubah
     for (const [k, d] of Object.entries(foto)) if (iF[k] !== f[k]) await tulisDoc("publikFoto", k, d);
     for (const [id, d] of Object.entries(items)) if (ih[id] !== h[id]) await tulisPublik(id, d);
     // pengaman: bila tiba-tiba lebih dari 30% posting hilang (data belum lengkap terbaca), jangan menghapus apa pun
-    const nLama = Object.keys(ih).length, nBaru = Object.keys(h).length, bolehHapus = !(nLama > 10 && nBaru < nLama * 0.7);
+    const nLama = Object.keys(ih).filter(x => !miladSantri(x)).length, nBaru = Object.keys(h).length, bolehHapus = !(nLama > 10 && nBaru < nLama * 0.7);
     if (bolehHapus) { for (const id of Object.keys(ih)) if (!(id in h)) await hapusDoc("publik", id);
       for (const k of Object.keys(iF)) if (!(k in f)) await hapusDoc("publikFoto", k); }
     await tulisDoc("publikIndeks", "indeks", { h: bolehHapus ? h : { ...ih, ...h }, f: bolehHapus ? f : { ...iF, ...f }, ts: Date.now() });
@@ -139,10 +143,12 @@ function AjakMasuk({ apa, onClose }) {
       <button type="button" class="btn ghost full" onClick=${onClose}>Nanti saja</button></div></${Sheet}>`;
 }
 function KomenTamu({ x, onClose, onAjak }) {
-  const semua = (x.komen || []).slice().sort((a, b) => (b.p ? 1 : 0) - (a.p ? 1 : 0) || a.ts - b.ts), ids = new Set(semua.map(c => c.id));
+  const semua = (x.komen || []).filter(c => tampilIsi(c.id)).sort((a, b) => (b.p ? 1 : 0) - (a.p ? 1 : 0) || a.ts - b.ts), ids = new Set(semua.map(c => c.id));
   const induk = semua.filter(c => !c.b || !ids.has(c.b)), anak = id => semua.filter(c => c.b === id).sort((a, b) => a.ts - b.ts);
+  const [lapor, setLapor] = useState(null);
   const K = (c, kecil) => html`<div key=${c.id} class=${"ig-km" + (c.p ? " pin" : "") + (kecil ? " balasan" : "")}><${FotoAv} nama=${c.n} size=${kecil ? 26 : 34} />
-    <div class="ig-km-t"><p><b>${c.n}</b> <span class="ig-km-w">${KB.waktuRelatif(c.ts)}${c.p ? " · disematkan" : ""}</span></p><p class="ig-km-isi">${c.t}</p>${c.s ? html`<span class="ig-km-a"><span>${c.s} suka</span></span>` : null}</div></div>`;
+    <div class="ig-km-t"><p><b>${c.n}</b> <span class="ig-km-w">${KB.waktuRelatif(c.ts)}${c.p ? " · disematkan" : ""}</span></p><p class="ig-km-isi">${c.t}</p><span class="ig-km-a">${c.s ? html`<span>${c.s} suka</span>` : null}<button type="button" onClick=${() => setLapor(c)}>Laporkan</button></span></div></div>`;
+  if (lapor) return html`<${LaporSheet} x=${{ jenis: "komentar", target: lapor.id, kabar: x.id, isi: lapor.t, tamu: 1 }} onClose=${() => setLapor(null)} />`;
   return html`<${Sheet} open=${true} title=${`Komentar · ${semua.length}`} onClose=${onClose}>
     <div class="tm-komen">${induk.length ? induk.map(c => html`<div class="ig-kt">${K(c)}${anak(c.id).map(b => K(b, true))}</div>`)
       : html`<div class="ig-ks-kosong"><b>Belum ada komentar</b></div>`}</div>
@@ -271,8 +277,9 @@ export function InfoPondok() {
         <a class="btn primary full" href=${tautanPsb()} target="_blank" rel="noopener">Buka website pendaftaran</a></div></section>
       <section class="tm-b"><${Judul} t="Ikuti pondok" /><div class="tmp-l">${SOSMED.map(([j, t, h, u]) => html`<a class="tm-tautan" href=${u} target="_blank" rel="noopener"><span class=${"tm-tautan-ic m-" + j}><${IkonMerek} j=${j} /></span><span><b>${t}</b><small>${h}</small></span><${Icon} n="right" s=${18} /></a>`)}</div></section>
       <section class="tm-b"><${Judul} t="Aplikasi MuawanahQu" /><div class="tmp-l">
-        <button type="button" class="tm-tautan" onClick=${() => nav.go("pasangAplikasi")}><span class="tm-tautan-ic m-ps"><${Icon} n="download" s=${20} w=${2.2} /></span><span><b>Pasang aplikasi</b><small>${perluPasang() ? "Gratis, buka sekali ketuk dari layar HP" : "Sudah terpasang di HP ini"}</small></span><${Icon} n="right" s=${18} /></button>
-        <button type="button" class="tm-tautan" onClick=${() => nav.go("ulasan")}><span class="tm-tautan-ic m-ul"><${Icon} n="star" s=${20} w=${2.2} /></span><span><b>Beri penilaian</b><small>Bintang 1 sampai 5 dan ulasan</small></span><${Icon} n="right" s=${18} /></button></div></section>
+        ${dariToko() ? null : html`<button type="button" class="tm-tautan" onClick=${() => nav.go("pasangAplikasi")}><span class="tm-tautan-ic m-ps"><${Icon} n="download" s=${20} w=${2.2} /></span><span><b>Pasang aplikasi</b><small>${perluPasang() ? "Gratis, buka sekali ketuk dari layar HP" : "Sudah terpasang di HP ini"}</small></span><${Icon} n="right" s=${18} /></button>`}
+        <button type="button" class="tm-tautan" onClick=${() => nav.go("ulasan")}><span class="tm-tautan-ic m-ul"><${Icon} n="star" s=${20} w=${2.2} /></span><span><b>Beri penilaian</b><small>Bintang 1 sampai 5 dan ulasan</small></span><${Icon} n="right" s=${18} /></button>
+        <button type="button" class="tm-tautan" onClick=${() => nav.go("privasi")}><span class="tm-tautan-ic m-ul"><${Icon} n="shield" s=${20} w=${2.2} /></span><span><b>Kebijakan Privasi</b><small>Data yang disimpan dan cara menghapusnya</small></span><${Icon} n="right" s=${18} /></button></div></section>
       <section class="tm-b"><${Judul} t="Akun pondok" /><div class="tmp-l tmp-akun"><p>Akun dibuat oleh pondok. Ustadz masuk dengan username, wali santri dengan NIS ananda untuk melihat hafalan, kehadiran, dan rekapnya.</p>
         <button type="button" class="btn primary full" onClick=${keHalamanMasuk}>Masuk ke akun</button></div></section>
       <section class="tm-b"><${Judul} t="Tampilan" /><div class="tmp-l tmp-atur">
