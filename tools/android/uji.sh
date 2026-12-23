@@ -14,7 +14,9 @@ adb exec-out screencap -p > $H/atur_terang.png
 adb shell cmd uimode night yes; sleep 3; adb exec-out screencap -p > $H/atur_gelap.png; adb shell cmd uimode night no
 alarm() { adb shell dumpsys alarm | grep -A3 "$P/.AdzanReceiver" | head -20; }
 echo "alarm awal:"; alarm | tee $H/alarm1.txt; test -s $H/alarm1.txt
-adb shell input keyevent HOME; sleep 2; adb shell am kill $P; sleep 1
+adb shell input keyevent HOME
+# am kill hanya berlaku setelah Android memindahkan aplikasi ke latar belakang (di emulator lambat bisa beberapa detik)
+for i in $(seq 1 15); do sleep 2; adb shell am kill $P; sleep 1; adb shell pidof $P >/dev/null || break; done
 adb shell pidof $P && { echo "GAGAL: aplikasi masih berjalan"; exit 1; } || echo "aplikasi sudah tertutup"
 W=$(java -cp /tmp/sholat com.muawanahqu.app.Sholat 2026 | awk '$1=="2026-12-23"{print $3}'); M=$((W-1)); echo "Zuhur menit ke-$W"
 adb shell "TZ=Asia/Jakarta date $(printf '1223%02d%02d2026.45' $((M/60)) $((M%60)))"
