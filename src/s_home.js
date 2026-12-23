@@ -1,4 +1,4 @@
-import { useMasukSidik, TombolSidik, LembarSidik, tandaiTerbuka, statusSidik, AjakSidik, akunAkhir, lupakanAkhir, CARA, IKON as IKON_SIDIK } from "./sidik.js";
+import { useMasukSidik, TombolSidik, LembarSidik, tandaiTerbuka, statusSidik, AjakSidik, akunAkhir, lupakanAkhir, samarkanAkun, CARA, IKON as IKON_SIDIK } from "./sidik.js";
 import * as RK from "./s_rekap.js";
 import { pimpinanHarian } from "./hari_ini.js";
 import * as RB from "./ringkas_bulan.js";
@@ -63,7 +63,7 @@ function LupaSandi({ awal, onClose }) {
   const [v, setV] = useState(awal || ""); const [busy, setBusy] = useState(false); const [hasil, setHasil] = useState(null); const [err, setErr] = useState("");
   const kirim = async () => {
     setErr(""); const x = v.trim().toLowerCase(); if (!x) return setErr("Isi username atau email.");
-    if (ONLINE()) return setErr("Demi keamanan, kata sandi direset oleh Admin pondok. Hubungi Admin; sandi akan dikembalikan ke nama panggilan + 123, lalu ganti sendiri di Akun → Keamanan.");
+    if (ONLINE()) return setErr("Demi keamanan, kata sandi direset oleh Admin pondok. Hubungi Admin, lalu ganti sendiri di Akun → Keamanan.");
     const st = L.STAFF.find(s => s.username === x) || L.staffDariEmail(x), ov = st ? L.akunOv(st.username) || {} : {};
     if (!st || ov.hapus) return setErr("Akun tidak ditemukan. Periksa username atau email.");
     if (!ov.email) return setErr("Akun ini belum memasang email pemulihan. Minta Admin pondok melakukan reset sandi, lalu pasang email di Akun → Keamanan.");
@@ -77,7 +77,7 @@ function LupaSandi({ awal, onClose }) {
       <${Field} label="Username atau email"><input class="in" autocapitalize="none" value=${v} placeholder="username" onInput=${e => setV(e.target.value)} /></${Field}>
       ${err ? html`<div class="note red"><${Icon} n="alert" s=${18} />${err}</div>` : null}
       <${Btn} disabled=${busy} onClick=${kirim}>${busy ? "Mengirim…" : "Kirim tautan atur ulang"}</${Btn}>
-      <p class="small mt8">Wali santri: masuk dengan NIS ananda, kata sandinya nama panggilan + tanggal lahir (contoh: fulan010112). Bila lupa, tanyakan ke wali asrama.</p>`}</${Sheet}>`;
+      <p class="small mt8">Wali santri: tanyakan username dan kata sandinya ke wali asrama.</p>`}</${Sheet}>`;
 }
 
 // ---------------- login ----------------
@@ -106,7 +106,7 @@ export function Login() {
   const masuk = async () => {
     const j = jenisMasuk(u, p);
     if (j === "kode") return masukWali(u);
-    if (!u.trim() || !p) { gagal(j === "nis" ? "Isi NIS dan kata sandi." : "Isi username dan kata sandi."); return; }
+    if (!u.trim() || !p) { gagal("Isi username dan kata sandi."); return; }
     if (kunciCek()) return;
     setBusy(true); const r = j === "nis" ? await L.loginNis(u, p) : await L.login(u, p); setBusy(false);
     if (r.err) return gagal(r.err); selesai(r);
@@ -125,9 +125,8 @@ export function Login() {
     <form class=${"l3-form" + (goyang ? (goyang % 2 ? " goyang1" : " goyang2") : "")} onSubmit=${e => { e.preventDefault(); masuk(); }} onFocusIn=${e => { if (e.target.tagName === "INPUT") setKetik(true); }} onFocusOut=${e => { if (!(e.relatedTarget && e.relatedTarget.tagName === "INPUT")) setKetik(false); }}>
       ${cepat ? html`<${TombolSidik} sd=${sd} />
       ${err ? html`<div class="note red"><${Icon} n="alert" s=${18} />${err}</div>` : null}
-      <div class="l3-bawah"><button type="button" class="link" onClick=${bukaSandi}>Pakai kata sandi</button></div>` : html`${akhir ? html`<div class="l3-akun"><span class="av" aria-hidden="true">${L.initials(akhir.nama.replace(/^(Wali|Ust\.|Ustz\.|Ustadz|Ustadzah)\s+/i, ""))}</span><span class="l3-akun-n" data-asli><b>${akhir.nama}</b><small>${akhir.u}</small></span><button type="button" class="link" onClick=${gantiAkun}>Ganti akun</button><input class="sr-only" type="text" autocomplete="username" value=${akhir.u} readonly tabindex="-1" aria-hidden="true" /></div>` : html`<label class="l3-isi"><${Icon} n="user" s=${19} /><input class="in" aria-label="Username atau NIS" autocomplete="username" autocapitalize="none" spellcheck="false" value=${u} placeholder="Username atau NIS" onInput=${e => { setU(e.target.value); setErr(""); }} />
-        ${jenis === "nis" || jenis === "kode" ? html`<em class="l3-tanda" key=${jenis}>Wali santri</em>` : jenis === "staf" ? html`<em class="l3-tanda staf" key=${jenis}>Ustadz</em>` : null}</label>`}
-      <div class="l3-isi sandi"><${Icon} n="lock" s=${19} /><${PassInput} value=${p} placeholder=${jenis === "nis" ? "Panggilan + tgl lahir" : jenis === "kode" ? "Tidak perlu diisi" : "Kata sandi"} onInput=${e => { setP(e.target.value); setErr(""); }} /></div>
+      <div class="l3-bawah"><button type="button" class="link" onClick=${bukaSandi}>Pakai kata sandi</button></div>` : html`${akhir ? html`<div class="l3-akun"><span class="av" aria-hidden="true">${!akhir.nama ? html`<${Icon} n="user" s=${21} />` : L.initials(akhir.nama.replace(/^(Wali|Ust\.|Ustz\.|Ustadz|Ustadzah)\s+/i, ""))}</span><span class="l3-akun-n" data-asli><b>${akhir.nama || "Wali santri"}</b><small>${samarkanAkun(akhir.u)}</small></span><button type="button" class="link" onClick=${gantiAkun}>Ganti akun</button><input class="sr-only" type="text" autocomplete="username" value=${akhir.u} readonly tabindex="-1" aria-hidden="true" /></div>` : html`<label class="l3-isi"><${Icon} n="user" s=${19} /><input class="in" aria-label="Username" autocomplete="username" autocapitalize="none" spellcheck="false" value=${u} placeholder="Username" onInput=${e => { setU(e.target.value); setErr(""); }} /></label>`}
+      <div class="l3-isi sandi"><${Icon} n="lock" s=${19} /><${PassInput} value=${p} placeholder=${jenis === "kode" ? "Tidak perlu diisi" : "Kata sandi"} onInput=${e => { setP(e.target.value); setErr(""); }} /></div>
       ${err ? html`<div class="note red"><${Icon} n="alert" s=${18} />${err}</div>` : null}
       <button type="submit" class="l3-masuk" disabled=${busy}><span>${busy ? "Memeriksa…" : "Masuk"}</span>${busy ? html`<i class="l3-putar"></i>` : html`<${Icon} n="right" s=${20} w=${2.4} />`}</button>
       <div class="l3-bawah"><button type="button" class="link" onClick=${() => setLupa(true)}>Lupa kata sandi?</button>${sd.ada ? html`<button type="button" class="link" onClick=${() => { setErr(""); setPakaiSandi(false); }}>Pakai ${CARA}</button>` : sd.bisa ? html`<button type="button" class="link" onClick=${() => setCarasd(true)}>${sd.sibuk ? "Memeriksa…" : "Masuk dengan " + CARA}</button>` : null}
@@ -135,7 +134,7 @@ export function Login() {
     <div class="l3-luar"><button type="button" class="link" onClick=${() => (dariTamu ? nav.back() : nav.setUser({ kind: "tamu", id: "tamu" }))}>Lanjut tanpa akun</button></div>
     <p class="l3-kaki">MuawanahQu ${VERSI} · ${TIM_IT.label}${S.mode !== "db" ? " · mode uji" : ""} · <button type="button" class="link" onClick=${() => setPriv(true)}>Kebijakan Privasi</button>${S.cloudErr ? html`<br /><small style="color:#B3261E">Database: ${S.cloudErr}</small>` : null}</p>
     ${carasd ? html`<${LembarSidik} sd=${sd} onClose=${() => setCarasd(false)} />` : null}
-    ${lupa ? html`<${LupaSandi} awal=${jenis === "staf" ? u : ""} onClose=${() => setLupa(false)} />` : null}
+    ${lupa ? html`<${LupaSandi} awal=${jenis === "staf" && !akhir ? u : ""} onClose=${() => setLupa(false)} />` : null}
     <${Sheet} open=${priv} title="Kebijakan Privasi" onClose=${() => setPriv(false)}><${PrivasiIsi} /></${Sheet}>
     <${Sheet} open=${demo} title="Akun demo" onClose=${() => setDemo(false)}>
       <p class="small" style="margin-top:0">Mode uji di perangkat ini. Ketuk wali untuk langsung masuk; guru masuk dengan username dan kata sandinya.</p>
@@ -546,7 +545,7 @@ export function Akun() {
         html`<button class=${"menu-row pilih " + (tema === k ? "on" : "")} onClick=${() => { setTema(k); setTemaS(k); setPilih(null); }}><span class="mr-ic indigo"><${Icon} n=${ic} s=${20} /></span><span class="mr-t">${t}<small>${sub}</small></span>${tema === k ? html`<${Icon} n="check" s=${20} c="#0E8F52" />` : null}</button>`)
       : BAHASA.map(([k, t]) => html`<button class=${"menu-row pilih " + (bahasa() === k ? "on" : "")} onClick=${() => { if (k !== bahasa()) setBahasa(k); else setPilih(null); }}><span class="mr-ic teal"><${Icon} n="globe" s=${20} /></span><span class="mr-t" dir=${k === "ar" ? "rtl" : "ltr"}>${t}<small>${{ id: "Tampilan aplikasi dalam Bahasa Indonesia", en: "Menus and buttons in English", ar: "القوائم والأزرار باللغة العربية" }[k]}</small></span>${bahasa() === k ? html`<${Icon} n="check" s=${20} c="#0E8F52" />` : null}</button>`)}
       ${pilih === "bahasa" ? html`<p class="small" style="margin:10px 4px 0">Seperti pengaturan bahasa di HP: menu, tombol, judul, dan pesan aplikasi berganti bahasa. Isi data (nama, catatan, pengumuman, rapor, dan surat resmi) tetap Bahasa Indonesia.</p>` : null}</${Sheet}>
-    <${Confirm} open=${ask} danger title="Keluar dari akun?" text="Nama akun tetap tersimpan di perangkat ini. Untuk masuk lagi, Anda perlu kata sandi." yes="Keluar" onYes=${async () => { setAsk(false); await L.keluarAkun(); nav.setUser(null); }} onNo=${() => setAsk(false)} /></div>`;
+    <${Confirm} open=${ask} danger title="Keluar dari akun?" text="Username tetap teringat di perangkat ini. Untuk masuk lagi, Anda perlu kata sandi." yes="Keluar" onYes=${async () => { setAsk(false); await L.keluarAkun(); nav.setUser(null); }} onNo=${() => setAsk(false)} /></div>`;
 }
 
 // ---------------- wali ----------------
