@@ -90,10 +90,17 @@ export function tutupCoret(k) { const p = pelakuSaya(); if (p && ke(k, p).jam) s
 export async function susulkanCoret() { const p = pelakuSaya(); if (!bisa(p)) return; for (const k of Object.keys(LS.baca(kunciTunggu(p), {}))) if (p === pelakuSaya()) await sinkron(k, p); }
 if (typeof window !== "undefined" && window.addEventListener) window.addEventListener("online", () => setTimeout(susulkanCoret, 3000));
 
+// v9.23 mode belajar: di HP baru, target dan kemajuan belajar semua kitab diambil sekali tanpa menunggu kitabnya dibuka
+export async function tarikCoret(l) {
+  const p = pelakuSaya(), kk = "mq:mk-tarik" + akhiran(p); if (!bisa(p) || LS.baca(kk, 0)) return; let lengkap = true;
+  for (const k of l) { if (p !== pelakuSaya() || !bisa(p)) return; siapkanCoret(k); await sinkron(k, p); if (!ke(k, p).t) lengkap = false; }
+  if (lengkap) LS.tulis(kk, 1);
+}
+
 // satu kalimat jujur tentang tempat penyimpanan
 export function ketCoret(k) {
   const p = pelakuSaya(); if (!p) return "Tersimpan di perangkat ini saja. Masuk dengan akun pondok supaya tetap ada saat ganti HP.";
   const x = ke(k, p); if (!S.cloud || ditolak === p) return "Tersimpan di perangkat ini.";
   if (x.pena) return "Coretan pena di kitab ini sudah terlalu banyak untuk akun, jadi hanya tersimpan di perangkat ini. Stabilo, tanda, dan catatan tetap ikut akun Anda.";
-  return x.t && !LS.baca(kunciTunggu(p), {})[k] ? "Stabilo, pena, tanda, dan catatan tersimpan di akun Anda, jadi tetap ada saat ganti HP." : "Tersimpan di perangkat ini, dan dikirim ke akun Anda saat ada sinyal.";
+  return x.t && !LS.baca(kunciTunggu(p), {})[k] ? "Coretan, catatan, dan kemajuan belajar tersimpan di akun Anda, jadi tetap ada saat ganti HP." : "Tersimpan di perangkat ini, dan dikirim ke akun Anda saat ada sinyal.";
 }

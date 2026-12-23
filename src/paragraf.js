@@ -70,11 +70,11 @@ function dariPeta(ar, tr) {
 export function paragraf(ar, tr, maks = 30) {
   if (!ar || !tr) return [{ ar, tr }];
   if (maks <= 30) { const m = _p.get(ar); if (m && m.tr === tr) return m.out; const siap = dariPeta(ar, tr); if (siap) { _p.set(ar, { tr, out: siap }); return siap; } }
-  const ada = _c.get(ar); if (ada && ada.tr === tr) return ada.out; // kunci = teks utuh (dulu 40 huruf pertama + panjang: dua hadits mirip bisa tertukar)
+  const kc = maks + ar, ada = _c.get(kc); if (ada && ada.tr === tr) return ada.out; // kunci = teks utuh (dulu 40 huruf pertama + panjang: dua hadits mirip bisa tertukar)
   const out = [];
   for (const [a, t] of jajar(ar, tr).flatMap(p => halus(p, maks))) {
     const akhir = out[out.length - 1];
     if (akhir && kata(akhir.ar) + kata(a) <= maks) { akhir.ar += " " + a; akhir.tr += " " + t; } else out.push({ ar: a, tr: t });
   }
-  _c.set(ar, { tr, out }); return out;
+  _c.set(kc, { tr, out }); return out;
 }

@@ -9,9 +9,14 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
-  { v: "v9.23", tgl: "23 Des 2026", penting: false,
+  { v: "v9.24", tgl: "23 Des 2026", penting: false,
     staf: ["Maktabah: Kitab Rahasia Zakat dari Ihya' Ulumiddin lengkap, 47 halaman baru: jenis zakat dan nishabnya, makna dan adab berzakat, delapan golongan penerima, adab penerima, serta keutamaan sedekah."],
     wali: ["Kitab Rahasia Zakat dari Ihya' Ulumiddin kini bisa dibaca lengkap, termasuk adab memberi dan menerima sedekah."] },
+  { v: "v9.23", tgl: "23 Des 2026", penting: true,
+    staf: ["Belajar kitab tiap hari: pilih satu kitab di Maktabah, tentukan berapa fasal yang dibaca setiap hari, lalu tandai yang sudah selesai.",
+      "Tiap bagian kitab punya kuis 5 soal dari isi kitabnya. Jawaban yang belum tepat ditunjukkan halamannya untuk dibaca lagi.",
+      "Bisa dipakai bersama santri. Membukanya dari menu Fiqih & Kitab, atau dari halaman kitabnya."],
+    wali: ["Belajar kitab tiap hari: pilih satu kitab, tentukan berapa fasal yang dibaca setiap hari, lalu uji pemahaman dengan kuis 5 soal. Bisa dikerjakan bersama ananda dari menu Fiqih & Kitab."] },
   { v: "v9.22", tgl: "23 Des 2026", penting: false,
     staf: ["Maktabah: Kitab Rahasia Shalat dari Ihya' Ulumiddin kini lengkap. 29 halaman baru tentang shalat sunnah: rawatib, witir, Dhuha, tarawih, dua hari raya, gerhana, istisqa, jenazah, tahiyyatul masjid, istikharah, hajat, dan tasbih."],
     wali: ["Kitab Rahasia Shalat dari Ihya' Ulumiddin kini lengkap, termasuk shalat-shalat sunnah."] },
