@@ -146,6 +146,12 @@ export async function putaran({ db, fcm, I, now = new Date(), log = console.log,
       catch (e) { log("Gagal membersihkan " + col + ":", String(e.message || e).slice(0, 160)); }
     }
   }
+  // v9.30: tamu yang tidak membuka aplikasi selama setahun dihapus namanya
+  if (now.getHours() === 3 && now.getMinutes() < 5) {
+    try { const lama = (await db.collection("mk_tamu").where("terakhir", "<", now.getTime() - 365 * 864e5).limit(450).get()).docs;
+      if (lama.length) { const bk = db.batch(); lama.forEach(d => bk.delete(d.ref)); await bk.commit(); log(`Data tamu lama dihapus: ${lama.length}`); } }
+    catch (e) { log("Gagal membersihkan data tamu:", String(e.message || e).slice(0, 160)); }
+  }
   // v8.97: hitungan jatah AI lebih dari 7 hari dibuang
   if (now.getHours() === 3 && now.getMinutes() < 5) {
     try { const lama = (await db.collection("mk_aiJatah").where("hari", "<", Math.floor((now.getTime() + 252e5) / 864e5) - 7).limit(450).get()).docs;

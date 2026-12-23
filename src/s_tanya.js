@@ -11,9 +11,10 @@ import { siapkanHurufKitab } from "./huruf_kitab.js";
 import { JejakKitab, catatJejak, ringkasJejak, pengalir, gerakDiam } from "./jejak_kitab.js"; // v8.70
 import { muatDzikir } from "./dzikir.js";
 import { muatTerjemah, muatTafsir, pasangHuruf } from "./quran.js";
-import { ngobrolAI, aiKitab, siapkanAI, sisaJatah, pakaiJatah, cekJatah } from "./ai.js";
+import { ngobrolAI, aiKitab, siapkanAI, sisaJatah, pakaiJatah, cekJatah, adaGratis } from "./ai.js";
 import { TeksAI } from "./s_ai.js";
-import { SusunJawab, TombolJawab, LembarPdf } from "./jawab_tampil.js"; // v9.9
+import { SusunJawab, TombolJawab, LembarPdf, Pengingat, PengingatAtas, WajibPaham } from "./jawab_tampil.js"; // v9.9
+import { PENGINGAT } from "./pengingat.js";
 import { Terkait, siapkanTerkait } from "./terkait.js";
 import { kirimUmpan, UmpanTurun } from "./s_pengetahuan.js";
 import { susunBertahap, tanyaKitabAI, jawabLokal, jawabanTetap, sapaan, buangRujukan, labelSumber, cariBank, kataDicari, cariTanya, cocokTegas, cocokKira } from "./tanya_kitab.js";
@@ -79,7 +80,7 @@ async function kirimTanya(teks, bank) {
       try {
         C.tahap = "Membaca kitab…"; segar();
         const alir = pengalir(s => { if (masih()) isi({ t: s }); }, C.jejak.mulai + (gerakDiam() ? 0 : 900));
-        const h = await tanyaKitabAI({ ix, tanya: t, riwayat: lama, ngobrol: ngobrolAI, muatTafsir, berhenti: () => C.stop || !masih(), onTahap: s => { if (masih()) { C.tahap = s; segar(); } }, onJejak: o => { if (o.cari) alir.isi(""); jejak(o); }, onTeks: s => { if (masih()) alir.isi(s); } }).catch(e => { alir.henti(); throw e; });
+        const h = await tanyaKitabAI({ ix, tanya: t, riwayat: lama, ngobrol: o => ngobrolAI({ ...o, gratis: true }), muatTafsir, berhenti: () => C.stop || !masih(), onTahap: s => { if (masih()) { C.tahap = s; segar(); } }, onJejak: o => { if (o.cari) alir.isi(""); jejak(o); }, onTeks: s => { if (masih()) alir.isi(s); } }).catch(e => { alir.henti(); throw e; });
         if (C.stop || !masih()) alir.henti(); else await alir.habis();
         if (!masih()) return;
         if (C.stop) hasil = { ...h, t: h.t || "_Jawaban dihentikan._", status: h.t ? h.status : "henti", henti: 1 };
@@ -91,7 +92,7 @@ async function kirimTanya(teks, bank) {
       if (!m && lalu && !hasil.bank && !sapaan(lalu.t)) { const h = jawabLokal(ix, lalu.t + " " + t, _isi); if (h.status === "langsung" && (!h.kira || SAMBUNG.test(t))) hasil = h; } // "kalau perempuan bagaimana?" → digabung dengan pertanyaan sebelumnya
       hasil = { ...hasil, sebab };
       // kitabnya sempat terlihat dibaca; jawaban dari HP sebenarnya sudah jadi, jadi cukup sebentar
-      const sisa = gerakDiam() || document.hidden ? 0 : C.jejak.mulai + (m ? 950 : 1500) - Date.now(); if (sisa > 0) await tunggu(sisa); if (!masih()) return; }
+      const sisa = gerakDiam() || document.hidden ? 0 : C.jejak.mulai + (m ? 1700 : 2500) - Date.now(); if (sisa > 0) await tunggu(sisa); if (!masih()) return; }
   } catch (e) { if (!masih()) return; hasil = { t: (e && e.message) || "Kitab belum bisa dibuka. Coba lagi.", err: 1, sumber: [], lanjut: [] }; }
   const baca = !bank && !hasil.err ? ringkasJejak(C.jejak) : null;
   C.sibuk = false; C.tahap = ""; C.jejak = null; C.segarId = idA; isi({ ...hasil, alir: undefined, ...(baca ? { baca } : {}) }); simpan();
@@ -120,10 +121,11 @@ function IsiSumber({ s, penuh }) {
 }
 const ketBaca = b => (b ? `Dibaca ${b.n} bagian dari ${b.k} ${b.kt ? "kitab" : "sumber"}` : "");
 // v9.9 Dalil: teks kitab, artinya, dan tempatnya, satu per satu. Yang pertama terbuka; di PC teksnya tampil di samping.
+const cuplik = s => { const t = String((s.asal && s.asal.tr) || s.arti || s.tr || "").replace(/\s+/g, " ").trim(); return t.length > 90 ? t.slice(0, 90).replace(/\s+\S*$/, "") + " …" : t; };
 function Dalil({ m, samping, tutup, onRujuk }) {
   const l = m.sumber || [], [bk, setBk] = useState(tutup || samping ? -1 : l.findIndex(s => s.ar)); if (!l.length) return null;
   return html`<section class="tk-dl"><header><h4>Dalil di kitab</h4>${m.baca ? html`<small>${ketBaca(m.baca)}</small>` : null}</header>${l.map((s, i) => { const on = !samping && bk === i;
-    return html`<div class=${on ? "on" : ""} key=${i}><button type="button" aria-expanded=${samping ? undefined : on} onClick=${() => (samping ? onRujuk(s) : setBk(on ? -1 : i))}><span class="tk-no" aria-hidden="true">${i + 1}</span><span><b>${s.sb}</b><small>${s.jd}</small></span><${Icon} n=${samping ? "right" : "down"} s=${16} /></button>
+    return html`<div class=${on ? "on" : ""} key=${i}><button type="button" aria-expanded=${samping ? undefined : on} onClick=${() => (samping ? onRujuk(s) : setBk(on ? -1 : i))}><span class="tk-no" aria-hidden="true">${i + 1}</span><span><b>${s.sb}</b><small>${s.jd}</small>${on || !cuplik(s) ? null : html`<em>${cuplik(s)}</em>`}</span><${Icon} n=${samping ? "right" : "down"} s=${16} /></button>
       ${on ? html`<div class="tk-dl-isi">${s.sumber ? html`<p class="tk-dl-s">${s.sumber}</p>` : null}<${IsiSumber} s=${s} penuh /><button type="button" class="tk-buka" onClick=${() => bukaSumber(s)}><${Icon} n="bookopen" s=${16} />Baca di ${namaBuka(s)}</button></div>` : null}</div>`; })}</section>`;
 }
 // soal di bank yang sama maksudnya dengan pertanyaan: dari situ video & artikel terkaitnya
@@ -133,6 +135,14 @@ function idTerkait(m, tanya) {
   if (!_idT.has(tanya)) { const l = cariTanya(tanya); _idT.set(tanya, l[0] && (cocokTegas(l[0]) || cocokKira(l)) ? l[0].m.id : ""); }
   return _idT.get(tanya);
 }
+// v9.39 asal jawaban dijelaskan apa adanya: dari mana, siapa yang menyusun, dan cara melaporkan yang keliru
+function AsalJawaban({ m, onLapor }) {
+  const n = (m.sumber || []).length, k = new Set((m.sumber || []).map(s => s.sb)).size, [buka, setBuka] = useState(false); if (!n) return null;
+  const asal = m.bank || (m.doa && m.lokal) ? "Diambil dari bank tanya jawab dan doa di aplikasi, disusun dengan bantuan AI." : m.status === "kutipan" ? "Kutipan langsung terjemah kitab, belum dirangkum." : m.lokal ? "Disusun di HP ini dari bagian kitab yang cocok, tanpa AI." : "Penjelasannya ditulis AI hanya dari bagian kitab yang dirujuk. Bisa keliru.";
+  return html`<section class=${"tk-asal" + (buka ? " on" : "")}><button type="button" aria-expanded=${buka} onClick=${() => setBuka(x => !x)}><i aria-hidden="true"><${Icon} n="check" s=${14} w=${3.2} /></i><span><b>Dari mana jawaban ini?</b><small>${n} rujukan dari ${k} sumber</small></span><${Icon} n="down" s=${16} /></button>
+    ${buka ? html`<ul><li><b>Penyusun</b>${asal}</li><li><b>Teks Arab dalil</b>Diambil langsung dari teks di aplikasi, bukan ditulis AI.</li><li><b>Terjemah</b>Disusun dengan bantuan AI, cocokkan dengan teks Arabnya.</li><li><b>Batasnya</b>${PENGINGAT.singkat}</li></ul>
+      ${onLapor ? html`<button type="button" class="tk-asal-l" onClick=${onLapor}>Ada yang keliru? Laporkan</button>` : null}` : null}</section>`;
+}
 function Jawaban({ m, tanya, akhir, lebar, onUmpan, onRujuk, onPdf }) {
   if (m.err) return html`<div class="tk-j galat"><p>${m.t}</p><button type="button" class="fq-btn2" onClick=${() => { C.msgs = C.msgs.slice(0, -2); kirimTanya(tanya); }}>Coba lagi</button></div>`;
   const st = STATUS[m.status], sb = m.sumber || [], rujuk = n => sb[n - 1] ? html`<button type="button" class="tk-no" aria-label=${"Rujukan " + n + ": " + labelSumber(sb[n - 1])} onClick=${() => onRujuk(sb[n - 1])}>${n}</button>` : m.alir ? html`<span class="tk-no">${n}</span>` : null;
@@ -140,11 +150,15 @@ function Jawaban({ m, tanya, akhir, lebar, onUmpan, onRujuk, onPdf }) {
   const data = { tanya: m.kira || (soal && !/^### /.test(m.t) && soal.t) || tanya.charAt(0).toUpperCase() + tanya.slice(1), t: m.t, sumber: sb, kutipan: m.status === "kutipan", doa: m.doa, topik: m.doa ? "Dzikir & Doa" : soal ? (babFq(soal.bab) || {}).nama : "" };
   return html`<article class=${"tk-j" + (m.id === C.segarId ? (m.lokal ? " baru" : " susul") : "")} aria-busy=${!!m.alir}>
     ${m.alir ? html`<p class="tk-st menulis"><i aria-hidden="true"></i>${/…$/.test(C.tahap) && C.tahap !== "Membaca kitab…" ? C.tahap : "Menulis jawaban…"}</p>` : st ? html`<p class=${"tk-st s-" + m.status}><${Icon} n=${st[0]} s=${14} w=${2.4} />${st[1]}</p>` : null}
-    ${m.lokal && m.sebab && m.status !== "pilihan" ? html`<p class="tk-lokal">${m.sebab} ${m.bank ? "Jawaban ini dari bank tanya jawab pondok." : m.status !== "kutipan" ? "" : "Ini kutipan yang paling dekat, belum dirangkum. Cocokkan dengan kitabnya."}</p>` : null}
+    ${m.lokal && m.sebab && m.status !== "pilihan" ? html`<p class="tk-lokal">${m.sebab} ${m.bank ? "Jawaban ini dari bank tanya jawab aplikasi." : m.status !== "kutipan" ? "" : "Ini kutipan yang paling dekat, belum dirangkum. Cocokkan dengan kitabnya."}</p>` : null}
     ${m.kira ? html`<p class="tk-kira">Dipahami sebagai: <b>${m.kira}</b></p>` : null}
-    ${singkat ? html`<${TeksAI} t=${m.t} rujuk=${rujuk} />` : html`<${SusunJawab} t=${m.t} rujuk=${rujuk} kutipan=${m.status === "kutipan"} alir=${!!m.alir} sisip=${doa ? html`<p class="tk-ar doa" dir="rtl">${doa.ar}</p>` : null} />`}
+    ${singkat ? null : html`<${PengingatAtas} />`}
+    ${singkat ? html`<${TeksAI} t=${m.t} rujuk=${rujuk} />` : html`<${SusunJawab} t=${m.t} rujuk=${rujuk} kutipan=${m.status === "kutipan"} alir=${!!m.alir} sumber=${sb} onSumber=${onRujuk} sisip=${doa ? html`<p class="tk-ar doa" dir="rtl">${doa.ar}</p>` : null} />`}
+    ${m.alir && !singkat ? html`<${Pengingat} />` : null}
     ${m.alir ? null : html`
       ${singkat ? null : html`<${Dalil} m=${m} samping=${lebar && akhir} tutup=${lewat || !!doa} onRujuk=${onRujuk} />`}
+      ${singkat ? null : html`<${AsalJawaban} m=${m} onLapor=${m.umpan || (nav.user && nav.user.kind === "tamu") || (m.lokal && !m.bank) ? null : () => onUmpan(m, "turun")} />`}
+      ${singkat ? null : html`<${Pengingat} data=${data} />`}
       ${m.status === "pilihan" && akhir ? html`<div class="tk-pilih">${m.lanjut.map(q => { const p = soalPas(q); return html`<${BarisSoal} m=${p || { t: q }} onPilih=${() => kirimTanya(q, p && p.id)} />`; })}${m.kutip ? html`<button type="button" class="tk-cari" onClick=${() => cariKutipan(m, tanya)}><${Icon} n="search" s=${16} />Bukan itu, cari di isi kitab</button>` : null}</div>` : null}
       ${m.status === "pilihan" || m.status === "sapa" ? null : html`<div class="tk-aksi"><${TombolJawab} data=${data} onPdf=${onPdf} />
         ${(m.lokal && !m.bank) || m.henti || (nav.user && nav.user.kind === "tamu") ? null : html`<span class="tk-um"><button type="button" class=${m.umpan === "naik" ? "on" : ""} disabled=${!!m.umpan} aria-label="Jawaban membantu" onClick=${() => onUmpan(m, "naik")}><${Icon} n="jempol" s=${17} /></button><button type="button" class=${m.umpan === "turun" ? "on" : ""} disabled=${!!m.umpan} aria-label="Jawaban kurang tepat" onClick=${() => onUmpan(m, "turun")}><${Icon} n="jempolTurun" s=${17} /></button></span>`}</div>`}
@@ -191,6 +205,7 @@ export function TanyaKitab({ q: q0, t: t0, bank: bank0, dari } = {}) {
   const iu = C.msgs.map(m => m.r).lastIndexOf("u"), dua = !kosong && layarLebar(), mA = C.msgs[C.msgs.length - 1], sumberA = (mA && !mA.alir && mA.sumber) || [], jj = C.jejak || jejakBaru();
   const isi = html`<div class="wrap tk-isi">
       ${kosong ? html`<section class="tk-awal"><p class="tk-ayat" dir="rtl">فَسْـَٔلُوْٓا اَهْلَ الذِّكْرِ اِنْ كُنْتُمْ لَا تَعْلَمُوْنَ</p><p class="tk-ayat-tr">Bertanyalah kepada orang-orang yang mempunyai pengetahuan jika kamu tidak mengetahui. <small>QS. An-Nahl: 43</small></p>
+        <${Pengingat} />
         <${PilihSoal} n=${5} onPilih=${pilih} /></section>`
       : html`<div class="tk-alur" aria-live="polite">${C.msgs.map((m, i) => m.r === "u" ? html`<h2 class="tk-q" key=${m.id} ref=${i === iu ? akhirU : null}><${Soal} /><span>${m.t}</span></h2>`
         : html`<div class=${"tk-bungkus" + (i === C.msgs.length - 1 ? " akhir" : "") + (m.alir ? (m.t ? " tulis" : " cari") : m.id === C.segarId ? " tulis" : "")} key=${m.id}><${Jawab} /><div>
@@ -198,13 +213,14 @@ export function TanyaKitab({ q: q0, t: t0, bank: bank0, dari } = {}) {
     </div>`;
   const dok = html`<div class="chat-dock tk-dock">${saran.length ? html`<div class="tq-saran">${saran.map(m => html`<${BarisSoal} key=${m.id} m=${m} onPilih=${pilih} />`)}</div>` : null}
       <${KotakTanya} key=${ul} sibuk=${C.sibuk} onStop=${() => { C.stop = true; }} onKetik=${setKetik} onKirim=${t => { setKetik(""); kirimTanya(t); }} petunjuk=${kosong ? "Tulis pertanyaan Anda" : "Tanya lagi atau minta diperjelas"} />
-      <p class="tk-jatah">${!ai ? "Dijawab dari bank tanya jawab dan kutipan kitab" : sisa ? `Sisa ${sisa} jawaban AI hari ini. Bisa keliru, pastikan ke ustadz.` : "Jatah AI hari ini habis. Pertanyaan tetap dijawab dari bank tanya jawab dan kutipan kitab."}</p></div>`;
+      <p class="tk-jatah">${!ai ? "Dijawab dari bank tanya jawab dan kutipan kitab. Bukan fatwa." : sisa ? `Sisa ${sisa} jawaban AI hari ini. Bukan fatwa, bisa keliru.` : "Jatah AI hari ini habis. Pertanyaan tetap dijawab dari bank tanya jawab dan kutipan kitab. Bukan fatwa."}${ai && adaGratis() ? " Jangan tulis nama atau data pribadi: layanan AI gratis Google dapat memakai isi pertanyaan." : ""}</p></div>`;
   return html`<div class=${"tja fq tk" + (dua ? " dua" : "")}><${Kepala} judul="Tanya Kitab" sub="Dijawab dari kitab" kanan=${kanan} />
     ${dua ? html`<div class="tk-dua"><div class="tk-kiri">${isi}${dok}</div><aside class="tk-samping" aria-label="Kitab yang dirujuk">${C.sibuk ? html`<${JejakKitab} besar j=${jj} tahap=${C.tahap} />` : html`<${PanelSumber} l=${sumberA} s=${ruj || sumberA.find(x => x.ar) || sumberA[0]} pilih=${setRuj} tunggu=${!!mA && /^(pilihan|sapa)$/.test(mA.status || "")} />`}</aside></div>` : html`${isi}${dok}`}
     ${riw ? html`<${LembarRiwayat} tutup=${() => setRiw(false)} />` : null}
     <${Sheet} open=${!!ruj && !dua} title=${ruj ? ruj.sb : ""} onClose=${() => setRuj(null)}>${ruj && !dua ? html`<div class="tk-lembar"><b>${ruj.jd}</b>${ruj.sumber ? html`<small>${ruj.sumber}</small>` : null}<${IsiSumber} s=${ruj} penuh />
       <button type="button" class="fq-btn" onClick=${() => { const s = ruj; setRuj(null); setTimeout(() => bukaSumber(s), 30); }}>Baca di ${namaBuka(ruj)}</button></div>` : null}</${Sheet}>
     <${LembarPdf} data=${pdf} tutup=${() => setPdf(null)} />
+    <${WajibPaham} />
     <${UmpanTurun} open=${!!turun} onClose=${() => setTurun(null)} onKirim=${(alasan, catatan) => { const m = turun; setTurun(null); tandai(m, "turun"); lapor(m, { nilai: "turun", alasan, catatan }); toast("Terima kasih, masukan dikirim ke pengelola"); }} />
   </div>`;
 }

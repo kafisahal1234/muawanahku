@@ -25,6 +25,7 @@ const EJAAN = [[/\b(sh?|s)[ao]?l+[aou]+(t|th|d|et)\b/g, "sholat"], [/sh?ol?at|sh
 // «mati» pada huruf berarti sukun, bukan meninggal
 const frasa = t => t.replace(/qur an\b/g, "quran").replace(/\b(nun|mim|lam|huruf|harakat|ra|ro|dal|qaf) mati\b/g, "$1 sukun").replace(/\bta marbuth?ah?\b/g, "ta marbuthah");
 const GAUL = new Map(Object.entries({
+  mandiin: "memandikan", ngadep: "menghadap", keselek: "tertelan", dibolehin: "dibolehkan", bolehga: "boleh tidak", gapapa: "boleh", gpp: "boleh", pipisin: "kencing", nyium: "mencium", ngobrolin: "membicarakan", ninggalin: "meninggalkan", bayarin: "membayarkan", nyembelih: "menyembelih",
   mantul: "memantul", dipantulin: "dipantulkan", bedain: "perbedaan", ngebedain: "perbedaan", bedakan: "perbedaan", membedakan: "perbedaan", 
   kecepetan: "terlalu cepat", cepetan: "cepat",
   mulu: "terus", ditegor: "ditegur", negor: "menegur", kulli: "kuli", kosan: "kontrakan", doang: "saja", mempan: "berguna",
@@ -177,6 +178,8 @@ tahlilan | tahlilan | tahlil | tujuh hari | 7 hari | 40 hari | 100 hari | seratu
 sujud+sahwi | sujud sahwi | sujud lupa
 sujud+tilawah | sujud tilawah | ayat sajdah | ayat tilawah
 sujud+syukur | sujud syukur
+fidyah | fidyah | bayar fidyah | membayar fidyah
+cebok | cebok | istijmar | beristinja
 zakat+fitrah | zakat fitrah | zakat fitri | zakat badan | zakat beras | zakat lebaran | fitrah
 zakat+gaji | zakat gaji | zakat profesi | zakat penghasilan | gaji zakat | penghasilan zakat | gaji bulanan
 sikat+gigi | sikat gigi | gosok gigi | pasta gigi | menyikat gigi | menggosok gigi

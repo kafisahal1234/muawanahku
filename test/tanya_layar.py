@@ -68,7 +68,7 @@ async def main():
                 cek(f"{nm}: jatah tetap saat AI gagal", n0 == await pg.locator(".tk-jatah").inner_text())
                 # jatah habis
                 await pg.evaluate("window.__galat=0;for(const k of Object.keys(localStorage))if(k.startsWith('mq:ai-jatah')){const v=JSON.parse(localStorage[k]);v.n=99;localStorage[k]=JSON.stringify(v)}")
-                n = await pg.evaluate("window.__n"); await pg.locator(".tk-dock textarea").fill("Hukum utang piutang?"); await pg.locator(".tk-dock button[type=submit]").click(); await pg.wait_for_timeout(1500)
+                n = await pg.evaluate("window.__n"); await pg.locator(".tk-dock textarea").fill("Hukum utang piutang?"); await pg.locator(".tk-dock button[type=submit]").click(); await pg.wait_for_timeout(9000)
                 cek(f"{nm}: jatah habis → tanpa AI", n == await pg.evaluate("window.__n") and await pg.locator(".tk-lokal").count() == 2)
                 await pg.locator("button[aria-label='Pertanyaan saya']").click(); await pg.wait_for_timeout(600); cek(f"{nm}: riwayat", await pg.locator(".tk-riw > div").count() == 1); await foto(pg, nm + "_riwayat")
                 await pg.keyboard.press("Escape"); await pg.wait_for_timeout(500)
