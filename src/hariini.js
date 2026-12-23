@@ -14,8 +14,8 @@ import { daftarVideo, namaSumber as sumberVideo, GambarYT } from "./video.js";
 
 // ---------- pilihan harian (deterministik: sama di semua HP) ----------
 export const hariKe = (t = L.today()) => { const [y, m, d] = t.split("-").map(Number); return Math.floor(Date.UTC(y, m - 1, d) / 864e5); };
-export function rng(seed) { let t = seed >>> 0; return () => { t += 0x6D2B79F5; let r = Math.imul(t ^ (t >>> 15), 1 | t); r ^= r + Math.imul(r ^ (r >>> 7), 61 | r); return ((r ^ (r >>> 14)) >>> 0) / 4294967296; }; }
-export function acak(arr, seed) { const a = [...arr], r = rng(seed); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+import { rng, acak } from "./acak.js";
+export { rng, acak };
 // tiap putaran (n hari) urutannya diacak ulang → tidak berulang sebelum semua tampil
 const pilih = (n, garam) => { const h = hariKe(), c = Math.floor(h / n); return acak([...Array(n).keys()], c * 7919 + garam)[h % n]; };
 export const hashStr = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
