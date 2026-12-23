@@ -511,6 +511,18 @@ await cek("staf tandai dirinya tidak dihapus? ubah status sendiri ditolak", asse
   await cek("log wali atas nama sendiri", assertSucceeds(setDoc(doc(wl, "mk_log/lg4"), { oleh: "w:s001", ts: 2 })));
   await cek("log wali atas nama lain ditolak", assertFails(setDoc(doc(wl, "mk_log/lg5"), { oleh: "w:s002", ts: 2 })));
   await cek("wali baca log ditolak", assertFails(getDocs(collection(wl, "mk_log"))));
+  // v9.31 laporan konten
+  const lp = { jenis: "komentar", target: "k1", kabar: "x", isi: "teks", dari: "w_s002", alasan: "Lainnya", oleh: "w_s001", nama: "Wali", ts: 1 }, tm = env.authenticatedContext("tamuLapor").firestore();
+  await cek("wali melapor", assertSucceeds(setDoc(doc(wl, "mk_laporIsi/komentar_k1__w_s001"), lp)));
+  await cek("wali melapor atas nama lain ditolak", assertFails(setDoc(doc(wl, "mk_laporIsi/komentar_k1__w_s002"), { ...lp, oleh: "w_s002" })));
+  await cek("laporan berkolom lain ditolak", assertFails(setDoc(doc(wl, "mk_laporIsi/komentar_k1__w_s001"), { ...lp, x: 1 })));
+  await cek("tamu melapor", assertSucceeds(setDoc(doc(tm, "mk_laporIsi/komentar_k1__tamuLapor"), { ...lp, oleh: "tamu", dari: "" })));
+  await cek("tamu melapor dengan id lain ditolak", assertFails(setDoc(doc(tm, "mk_laporIsi/komentar_k1__lain"), { ...lp, oleh: "tamu" })));
+  await cek("wali baca laporan ditolak", assertFails(getDocs(collection(wl, "mk_laporIsi"))));
+  await cek("guru biasa baca laporan ditolak", assertFails(getDocs(collection(st9, "mk_laporIsi"))));
+  await cek("Admin baca laporan", assertSucceeds(getDocs(collection(ad, "mk_laporIsi"))));
+  await cek("tamu hapus laporan ditolak", assertFails(deleteDoc(doc(tm, "mk_laporIsi/komentar_k1__tamuLapor"))));
+  await cek("Admin tutup laporan", assertSucceeds(deleteDoc(doc(ad, "mk_laporIsi/komentar_k1__w_s001"))));
   await cek("wali kirim saran", assertSucceeds(setDoc(doc(wl, "mk_saran/a"), sr)));
   await cek("saran atas nama santri lain ditolak", assertFails(setDoc(doc(wl, "mk_saran/b"), { ...sr, santri: "s002" })));
   await cek("saran terlalu panjang ditolak", assertFails(setDoc(doc(wl, "mk_saran/c"), { ...sr, teks: "x".repeat(1001) })));
