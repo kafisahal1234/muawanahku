@@ -46,11 +46,10 @@ const KOLOM = ["tipe", "label", "rubrik", "judul", "isi", "nama", "ayah", "kelas
 const sidik = o => L.hashTeks(JSON.stringify(o));
 // sidik foto disimpan sementara per teks foto (foto yang sama dipakai banyak posting → tidak dihitung ulang)
 const _sf = new Map(); const sidikTeks = t => { let h = _sf.get(t); if (!h) { h = L.hashTeks(t); if (_sf.size > 3000) _sf.clear(); _sf.set(t, h); } return h; };
-// v9.30: milad santri tidak ikut ke halaman umum (tanggal lahir dipakai pada kata sandi wali); akun pondok tetap melihatnya
-const miladSantri = id => String(id).startsWith("milad-santri-");
+// v9.46 (keputusan pengguna 23 Des 2026): milad santri ikut tampil untuk tamu, hanya tanggal dan bulannya. Tahun lahir, umur, dan NIS tidak boleh ikut (bagian kata sandi wali).
 export function bangunPublik() {
   const items = {}, foto = {};
-  KB.kabarItems().filter(x => x.tipe !== "pengingat" && !miladSantri(x.id) && !(x.alumniKabar && !x.publik)).forEach(x => {
+  KB.kabarItems().filter(x => x.tipe !== "pengingat" && !(x.alumniKabar && !x.publik)).forEach(x => {
     const d = { id: x.id, waktu: Number(x.waktu) || 0 };
     KOLOM.forEach(k => { if (x[k] != null && x[k] !== "") d[k] = x[k]; });
     if (x.tipe === "album") d.fotos = (x.fotos || []).map((f, i) => { if (diStorage(f)) return f; const k = "a" + sidikTeks(f); foto[k] = { foto: f }; return "ref:" + k; });
@@ -65,6 +64,7 @@ export function bangunPublik() {
   const sl = salinanSlide(foto, sidikTeks); if (sl) items[ID_SLIDE] = sl; // v8.76 poster Beranda tamu
   return { items, foto };
 }
+if (typeof location !== "undefined" && location.hostname === "localhost") window.__miladTamu = () => Object.values(bangunPublik().items).filter(x => x.tipe === "milad"); // hanya uji lokal
 let _sibuk = false, _tAkhir = 0;
 export async function selaraskanPublik(segera) { // segera = Admin baru mengubah poster → jangan menunggu 10 menit
   if (_sibuk || !S.ready || !S.cloud || !S.sesi || S.sesi.jenis !== "staff" || S.terputus || (typeof navigator !== "undefined" && navigator.onLine === false)) return;
@@ -81,7 +81,7 @@ export async function selaraskanPublik(segera) { // segera = Admin baru mengubah
     for (const [k, d] of Object.entries(foto)) if (iF[k] !== f[k]) await tulisDoc("publikFoto", k, d);
     for (const [id, d] of Object.entries(items)) if (ih[id] !== h[id]) await tulisPublik(id, d);
     // pengaman: bila tiba-tiba lebih dari 30% posting hilang (data belum lengkap terbaca), jangan menghapus apa pun
-    const nLama = Object.keys(ih).filter(x => !miladSantri(x)).length, nBaru = Object.keys(h).length, bolehHapus = !(nLama > 10 && nBaru < nLama * 0.7);
+    const nLama = Object.keys(ih).length, nBaru = Object.keys(h).length, bolehHapus = !(nLama > 10 && nBaru < nLama * 0.7);
     if (bolehHapus) { for (const id of Object.keys(ih)) if (!(id in h)) await hapusDoc("publik", id);
       for (const k of Object.keys(iF)) if (!(k in f)) await hapusDoc("publikFoto", k); }
     await tulisDoc("publikIndeks", "indeks", { h: bolehHapus ? h : { ...ih, ...h }, f: bolehHapus ? f : { ...iF, ...f }, ts: Date.now() });
@@ -315,7 +315,7 @@ export function SisiTamu() {
 }
 export const TAMU_TABS = { home: TamuBeranda, kabarTab: KabarTamuTab, info: InfoPondok };
 // layar yang boleh dibuka tamu (selain itu kembali ke Beranda tamu). Tidak termasuk: foto kitab/PDF (bacaPdf, iqra) dan semua menu akun.
-export const LAYAR_TAMU = new Set(["masuk", "semuaMenu", "cariSemua", "kuisTema", "kuisMain", "kuisGame", "kuisSambung", "pasangAplikasi", "ulasan", "kabarTamu", "quran", "quranHalaman", "quranAyat", "quranSimpan", "quranCari", "tafsir", "tafsirAyat", "quranAtur", "quranUnduh", "quranTajwid", "dzikir", "dzikirKoleksi", "dzikirBaca", "tasbih", "sholat", "privasi", "tentang", "artikel", "artikelBaca", "artikelWeb", "video", "videoTonton", "kuis",
+export const LAYAR_TAMU = new Set(["masuk", "semuaMenu", "cariSemua", "kuisTema", "kuisMain", "kuisGame", "kuisSambung", "kuisBalita", "kuisKeluarga", "pasangAplikasi", "ulasan", "kabarTamu", "quran", "quranHalaman", "quranAyat", "quranSimpan", "quranCari", "tafsir", "tafsirAyat", "quranAtur", "quranUnduh", "quranTajwid", "dzikir", "dzikirKoleksi", "dzikirBaca", "tasbih", "sholat", "privasi", "tentang", "artikel", "artikelBaca", "artikelWeb", "video", "videoTonton", "kuis",
   "tajwid", "tajwidBab", "tajwidMateri", "tajwidUji", "tajwidMain", "bukuTopik", "bukuLatihan", "fiqih", "fiqihBab", "fiqihMasalah", "tanyaKitab", "kitabDaftar", "kitabFasal", "belajarKitab", "belajarKuis", "maktabah", "maktabahKitab", "maktabahBaca", "maktabahPengarang"]);
 // tautan yang dibagikan (#buka=…) dibuka tanpa akun: Kabar → posting itu, layar umum → layarnya
 export function bukaTautanTamu(o) {

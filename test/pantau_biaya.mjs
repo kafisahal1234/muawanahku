@@ -1,0 +1,25 @@
+// v9.48 Pantauan biaya dan notifikasi galat tanpa Google/Firebase: pembagian hari WIB, bulan, izin, pesan anggaran, batas jumlah HP. Harus "SALAH 0".
+import { build } from "esbuild";
+import { catatPakaiGoogle, catatTagihan, blnWib } from "../tools/pantau/biaya.mjs";
+let salah = 0; const sama = (n, a, b) => { if (JSON.stringify(a) !== JSON.stringify(b)) { salah++; console.log("SALAH", n, JSON.stringify(a), "≠", JSON.stringify(b)); } };
+const gabung = (a, b) => { const r = { ...a }; for (const [k, v] of Object.entries(b)) r[k] = v && typeof v === "object" && !Array.isArray(v) ? gabung(r[k] || {}, v) : v; return r; };
+const isi = {}, db = { collection: () => ({ doc: id => ({ id, set: async (d, o) => { isi[id] = o && o.merge ? gabung(isi[id] || {}, d) : d; } }) }), runTransaction: f => f({ get: async r => ({ data: () => isi[r.id] }), set: (r, d) => { isi[r.id] = gabung(isi[r.id] || {}, d); } }) };
+const J = s => Date.parse(s), minta = [];
+const ambil = async (jenis, a, b) => { minta.push([jenis, a, b]); return jenis.endsWith("read_ops_count") ? [[J("2026-12-23T00:00:00+07:00"), 5], [J("2026-12-23T01:00:00+07:00"), 7], [J("2026-12-23T08:00:00+07:00"), 1]] : jenis.endsWith("write_count") ? [[J("2026-12-22T10:00:00+07:00"), 3]] : jenis.includes("storage_bytes") ? [[1, 10], [2, 20]] : []; };
+await catatPakaiGoogle({ db, ambil, now: new Date("2026-12-23T09:02:00+07:00"), log() { } });
+sama("jam pertama masuk hari sebelumnya", isi["2026-12"].hari, { "22": { r: 5, w: 3, d: 0 }, "23": { r: 8, w: 0, d: 0 } }); sama("ukuran terbaru", isi["2026-12"].simpan, { db: 20 }); sama("izin", isi["2026-12"].izin, "ok"); sama("mulai bulan WIB", minta[0][1], J("2026-12-01T00:00:00+07:00"));
+await catatPakaiGoogle({ db, ambil: async () => { throw new Error("403 PERMISSION_DENIED"); }, now: new Date("2027-01-01T03:02:00+07:00"), log() { } });
+sama("izin belum, angka lama tetap", [isi["2026-12"].izin, isi["2026-12"].hari["22"].r, isi["2027-01"].izin], ["belum", 5, "belum"]);
+sama("bulan WIB", blnWib(J("2027-01-01T00:30:00+07:00")), "2027-01");
+const p = (costAmount, x) => ({ costAmount, budgetAmount: 150000, currencyCode: "IDR", costIntervalStart: "2026-12-01T08:00:00Z", ...x }), now = new Date("2026-12-23T09:00:00+07:00");
+sama("lewat batas", [await catatTagihan({ db, d: p(1000), now }), await catatTagihan({ db, d: p(80000), now }), await catatTagihan({ db, d: p(81000), now }), await catatTagihan({ db, d: p(79000), now }), await catatTagihan({ db, d: p(151000), now })], [0, 50, 0, 0, 100]);
+sama("tagihan terakhir", isi["2026-12"].tagihan.biaya, 151000); sama("pesan rusak", await catatTagihan({ db, d: {}, now }), 0);
+await build({ entryPoints: ["tools/notif/inti.js"], bundle: true, format: "esm", platform: "node", outfile: "/tmp/mq-inti-uji.mjs", logLevel: "silent" });
+globalThis.window = globalThis.window || { addEventListener() { } }; globalThis.localStorage = globalThis.localStorage || { getItem: () => null, setItem() { }, removeItem() { } };
+const I = await import("/tmp/mq-inti-uji.mjs"), g = (sig, hp, pesan, jenis = "staff") => Object.fromEntries(Array.from({ length: hp }, (_, i) => [`${sig}_${i}`, { pesan, jenis, ts: 1 }]));
+I.isiData({ staffEdit: { adm: { nama: "Admin", username: "a", roles: ["admin"] }, gr: { nama: "Guru", username: "g", roles: ["guru_tahfidz"] } }, galat: { ...g("a", 1, "x is null"), ...g("b", 2, "Layar lambat dibuka: rapor"), ...g("c", 3, "Layar lambat dibuka: cari"), ...g("d", 1, "tamu salah", "tamu"), ...g("e", 2, "tamu galat", "tamu") } });
+const siang = I.acaraGalat(new Date("2026-12-23T10:00:00+07:00"), "2026-12-23");
+sama("galat yang dikabarkan", siang.map(x => x.kunci.split(":")[1]).sort(), ["a", "c", "e"]); sama("hanya Admin", siang[0] && siang[0].penerima.map(x => x.uid).filter(x => x === "gr"), []);
+sama("malam ditunda", I.acaraGalat(new Date("2026-12-23T23:00:00+07:00"), "2026-12-23").length, 0);
+sama("biaya ke Admin", I.acaraBiaya(80, 120000, 150000, "IDR", now)[0].isi, "Rp120.000 dari anggaran Rp150.000 bulan ini.");
+console.log("SALAH " + salah); process.exit(salah ? 1 : 0);

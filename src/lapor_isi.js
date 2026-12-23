@@ -12,7 +12,7 @@ import { infoPelaku, pelaku, waktuRelatif } from "./kabar.js";
 // ---------- saringan kata ----------
 // dicocokkan per kata utuh, supaya nama orang dan kata biasa yang mengandung potongannya tidak ikut tertolak
 const KASAR = new Set(("anjing anjir anjrit asu babi bajingan bangsat bangsad brengsek keparat kampret goblok goblog tolol idiot bego dungu tai taik kontol kntl memek mmk pepek jembut ngentot entot ngewe ewe itil titit peler "
-  + "lonte perek pelacur jablay sundal jancok jancuk cuk dancok cok pantek pukimak puki kimak bokep porno sange coli ngocok bacot sialan"
+  + "lonte perek pelacur jablay sundal jancok jancuk cuk dancok cok pantek pukimak puki kimak bokep porno sange coli ngocok bacot sialan "
   + "fuck fucking shit bitch asshole bastard dick pussy porn sex slut nigger judol gacor togel").split(" "));
 const ANGKA = { 0: "o", 1: "i", 3: "e", 4: "a", 5: "s", 7: "t", "@": "a", $: "s" };
 export function kataKasar(teks) {
@@ -34,7 +34,10 @@ export function sembunyikanAkun(o, ya) { const l = baca("sembunyi").filter(x => 
 
 // ---------- lapor ----------
 const ALASAN = ["Kata kasar atau menghina", "Tidak pantas dilihat santri", "Fitnah atau berita bohong", "Memuat data pribadi", "Iklan atau penipuan", "Lainnya"];
-// x = {jenis: "komentar"|"story", target, kabar?, isi, dari}
+const SEBUT = { story: "Story", komentar: "Komentar", nama: "Nama di peringkat kuis" }, sebut = j => SEBUT[j] || SEBUT.komentar;
+// nama di papan juara kuis: target = "<umum|pondok>.<id baris>"
+async function hapusNama(t) { const [p, ...i] = t.split("."); if (S.cloud) await hapusDoc(p === "pondok" ? "papanPondok" : "papanUmum", i.join(".")).catch(() => { }); }
+// x = {jenis: "komentar"|"story"|"nama", target, kabar?, isi, dari}
 export function LaporSheet({ x, onClose }) {
   const [alasan, setAlasan] = useState(""), [sibuk, setSibuk] = useState(false), p = pelaku(), akun = p && x.dari && !x.tamu;
   const kirim = async () => {
@@ -47,12 +50,12 @@ export function LaporSheet({ x, onClose }) {
       tulis("lapor", [x.target, ...baca("lapor").filter(y => y !== x.target)].slice(0, 300)); toast("Laporan terkirim ke Admin dan Mudir"); onClose();
     } catch (e) { setSibuk(false); toast("Laporan belum terkirim. Periksa sinyal, lalu coba lagi.", "err"); }
   };
-  return html`<${Sheet} open=${true} title=${x.jenis === "story" ? "Laporkan story" : "Laporkan komentar"} onClose=${onClose}><div class="lpi">
+  return html`<${Sheet} open=${true} title=${x.jenis === "nama" ? "Laporkan nama ini" : x.jenis === "story" ? "Laporkan story" : "Laporkan komentar"} onClose=${onClose}><div class="lpi">
     ${x.isi ? html`<p class="lpi-isi">${x.isi}</p>` : null}
     <div class="lpi-al" role="radiogroup" aria-label="Alasan">${ALASAN.map(a => html`<button type="button" role="radio" aria-checked=${alasan === a} class=${alasan === a ? "on" : ""} onClick=${() => setAlasan(a)}><i></i>${a}</button>`)}</div>
     <button type="button" class="btn primary full" disabled=${!alasan || sibuk} onClick=${kirim}>${sibuk ? "Mengirim…" : "Kirim laporan"}</button>
     ${akun ? html`<button type="button" class="btn full ghost" onClick=${() => { sembunyikanAkun(x.dari, true); onClose(); }}>Sembunyikan akun ini</button>` : null}
-    <p class="lpi-cat">Dibaca Admin dan Mudir, paling lambat 24 jam. ${x.jenis === "story" ? "Story" : "Komentar"} ini langsung tidak tampil lagi di HP Anda.</p></div></${Sheet}>`;
+    <p class="lpi-cat">Dibaca Admin dan Mudir, paling lambat 24 jam. ${x.jenis === "nama" ? "Nama" : sebut(x.jenis)} ini langsung tidak tampil lagi di HP Anda.</p></div></${Sheet}>`;
 }
 
 // ---------- Akun → Akun yang disembunyikan ----------
@@ -75,17 +78,17 @@ export function LaporanIsi() {
   const daftar = Object.values(grup).sort((a, b) => b.d.ts - a.d.ts);
   const selesai = async (g, hapusIsi) => { setTanya(null);
     try {
-      if (hapusIsi) { const kol = g.d.jenis === "story" ? "story" : "kabarKomen", x = get(kol, g.d.target); if (x) { if (!await del(kol, g.d.target)) return; if (kol === "story") hapusBerkas(x.foto); } }
+      if (hapusIsi && g.d.jenis === "nama") await hapusNama(g.d.target); else if (hapusIsi) { const kol = g.d.jenis === "story" ? "story" : "kabarKomen", x = get(kol, g.d.target); if (x) { if (!await del(kol, g.d.target)) return; if (kol === "story") hapusBerkas(x.foto); } }
       if (S.cloud) for (const d of g.l) await hapusDoc("laporIsi", d.id); else localStorage.setItem("mq:lapor-lokal", JSON.stringify((l || []).filter(x => !g.l.includes(x))));
       setL(v => (v || []).filter(x => !g.l.includes(x))); toast(hapusIsi ? "Isi dihapus dan laporan selesai" : "Laporan ditutup, isinya tetap tampil");
     } catch (e) { toast("Belum tersimpan. Periksa sinyal, lalu coba lagi.", "err"); } };
   return html`<${SubHeader} title="Laporan konten" sub=${l ? (daftar.length ? `${daftar.length} perlu diputuskan` : "Tidak ada laporan") : "Memuat…"} /><div class="wrap">
-    ${!l ? html`<${Empty} />` : galat ? html`<${Empty} icon="alert" t="Laporan belum bisa dibaca. Publish aturan database terbaru di Firebase Console dulu." />` : !daftar.length ? html`<${Empty} icon="check" t="Belum ada komentar atau story yang dilaporkan." />`
-      : daftar.map(g => { const ada = !!get(g.d.jenis === "story" ? "story" : "kabarKomen", g.d.target), st = g.d.jenis === "story" ? get("story", g.d.target) : null;
-        return html`<div class="card lpi-k" key=${g.k}><p class="lpi-a"><b>${g.d.dari ? infoPelaku(g.d.dari).nama : "Tidak diketahui"}</b><span>${g.d.jenis === "story" ? "Story" : "Komentar"}, dilaporkan ${waktuRelatif(g.d.ts)}</span></p>
+    ${!l ? html`<${Empty} />` : galat ? html`<${Empty} icon="alert" t="Laporan belum bisa dibaca. Publish aturan database terbaru di Firebase Console dulu." />` : !daftar.length ? html`<${Empty} icon="check" t="Belum ada komentar, story, atau nama yang dilaporkan." />`
+      : daftar.map(g => { const ada = g.d.jenis === "nama" || !!get(g.d.jenis === "story" ? "story" : "kabarKomen", g.d.target), st = g.d.jenis === "story" ? get("story", g.d.target) : null;
+        return html`<div class="card lpi-k" key=${g.k}><p class="lpi-a"><b>${g.d.jenis === "nama" ? "Papan kuis" : g.d.dari ? infoPelaku(g.d.dari).nama : "Tidak diketahui"}</b><span>${sebut(g.d.jenis)}, dilaporkan ${waktuRelatif(g.d.ts)}</span></p>
           ${st && st.tipe !== "video" ? html`<img class="lpi-foto" src=${st.foto} alt="Story yang dilaporkan" loading="lazy" />` : null}${g.d.isi ? html`<p class="lpi-isi">${g.d.isi}</p>` : null}
           <ul class="lpi-dari">${g.l.map(d => html`<li><b>${d.alasan}</b> dari ${d.nama}</li>`)}</ul>
           ${ada ? html`<div class="btn-row"><button type="button" class="btn ghost" onClick=${() => selesai(g, false)}>Biarkan</button><button type="button" class="btn danger" onClick=${() => setTanya(g)}>Hapus</button></div>`
             : html`<p class="lpi-cat">Isinya sudah tidak ada.</p><button type="button" class="btn full ghost" onClick=${() => selesai(g, false)}>Tutup laporan</button>`}</div>`; })}
-    <${Confirm} open=${!!tanya} danger title=${tanya && tanya.d.jenis === "story" ? "Hapus story ini?" : "Hapus komentar ini?"} text="Hilang untuk semua akun dan tidak bisa dikembalikan." yes="Hapus" onYes=${() => selesai(tanya, true)} onNo=${() => setTanya(null)} /></div>`;
+    <${Confirm} open=${!!tanya} danger title=${tanya && tanya.d.jenis === "nama" ? "Hapus nama ini dari papan?" : tanya && tanya.d.jenis === "story" ? "Hapus story ini?" : "Hapus komentar ini?"} text=${tanya && tanya.d.jenis === "nama" ? "Nama dan poinnya hilang dari papan. Bila ia main lagi, namanya bisa muncul kembali." : "Hilang untuk semua akun dan tidak bisa dikembalikan."} yes="Hapus" onYes=${() => selesai(tanya, true)} onNo=${() => setTanya(null)} /></div>`;
 }
