@@ -457,14 +457,14 @@ service cloud.firestore {
     match /mk_laporIsi/{id} {
       allow read, delete: if pemoderasi();
       allow create, update: if request.auth != null && request.resource.data.keys().hasOnly(['jenis', 'target', 'kabar', 'isi', 'dari', 'alasan', 'oleh', 'nama', 'ts'])
-        && request.resource.data.jenis in ['komentar', 'story']
-        && request.resource.data.target is string && request.resource.data.target.size() <= 60
+        && request.resource.data.jenis in ['komentar', 'story', 'nama']
+        && request.resource.data.target is string && request.resource.data.target.size() <= 80
         && request.resource.data.get('kabar', '') is string && request.resource.data.get('kabar', '').size() <= 120
         && request.resource.data.isi is string && request.resource.data.isi.size() <= 300
         && request.resource.data.get('dari', '') is string && request.resource.data.get('dari', '').size() <= 60
         && request.resource.data.alasan is string && request.resource.data.alasan.size() <= 60
         && request.resource.data.nama is string && request.resource.data.nama.size() <= 80 && request.resource.data.ts is number
-        && ((request.resource.data.oleh == 'tamu' && request.resource.data.jenis == 'komentar' && id == 'komentar_' + request.resource.data.target + '__' + request.auth.uid)
+        && ((request.resource.data.oleh == 'tamu' && request.resource.data.jenis in ['komentar', 'nama'] && id == request.resource.data.jenis + '_' + request.resource.data.target + '__' + request.auth.uid)
           || (masuk() && request.resource.data.oleh == pelaku() && id == request.resource.data.jenis + '_' + request.resource.data.target + '__' + pelaku()));
     }
     // v8.50 laporan salah ketik kitab Maktabah: dikirim akun pondok (staf/wali), dibaca & dihapus pengelola kitab

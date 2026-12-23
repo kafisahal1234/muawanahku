@@ -557,6 +557,9 @@ await cek("staf tandai dirinya tidak dihapus? ubah status sendiri ditolak", asse
   await cek("laporan berkolom lain ditolak", assertFails(setDoc(doc(wl, "mk_laporIsi/komentar_k1__w_s001"), { ...lp, x: 1 })));
   await cek("tamu melapor", assertSucceeds(setDoc(doc(tm, "mk_laporIsi/komentar_k1__tamuLapor"), { ...lp, oleh: "tamu", dari: "" })));
   await cek("tamu melapor dengan id lain ditolak", assertFails(setDoc(doc(tm, "mk_laporIsi/komentar_k1__lain"), { ...lp, oleh: "tamu" })));
+  { const nm = { ...lp, jenis: "nama", target: "umum.t_x", isi: "Nama Main", dari: "" };
+    await cek("tamu melapor nama di papan kuis", assertSucceeds(setDoc(doc(tm, "mk_laporIsi/nama_umum.t_x__tamuLapor"), { ...nm, oleh: "tamu" })));
+    await cek("tamu melapor story ditolak", assertFails(setDoc(doc(tm, "mk_laporIsi/story_k1__tamuLapor"), { ...lp, jenis: "story", oleh: "tamu", dari: "" }))); }
   await cek("wali baca laporan ditolak", assertFails(getDocs(collection(wl, "mk_laporIsi"))));
   await cek("guru biasa baca laporan ditolak", assertFails(getDocs(collection(st9, "mk_laporIsi"))));
   await cek("Admin baca laporan", assertSucceeds(getDocs(collection(ad, "mk_laporIsi"))));

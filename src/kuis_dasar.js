@@ -38,6 +38,8 @@ export const getar = p => { try { navigator.vibrate && navigator.vibrate(p); } c
 export const tenang = () => { try { return matchMedia("(prefers-reduced-motion:reduce)").matches; } catch (e) { return false; } };
 export const arabSaja = t => /^[\u0600-\u06FF\s]+$/.test(t);
 
+/** bagian atas berwarna saat bermain: kepala, ruas kemajuan (ok/no/kini/""), lalu soal */
+export const Panggung = ({ judul, onBack, kanan, ruas, label, children, kelas = "" }) => html`<div class=${"qz-pg " + kelas}><${Kepala} judul=${judul} onBack=${onBack} kanan=${kanan} />${ruas ? html`<div class="qz-ruas" role="img" aria-label=${label}>${ruas.map((x, i) => html`<i key=${i} class=${x}></i>`)}</div>` : null}<div class="qz-pg-isi">${children}</div></div>`;
 export function Kepala({ judul, onBack, kanan }) { useSuasana(); return html`<header class="kl-h"><button type="button" class="kl-x" aria-label="Kembali" onClick=${onBack || (() => nav.back())}><${Icon} n="left" s=${24} /></button><h1>${judul}</h1>${kanan || null}<${TombolSuara} /></header>`; }
 export const Bintang = ({ n, s = 16 }) => html`<span class="kl-bt" role="img" aria-label=${n + " dari 3 bintang"}>${[1, 2, 3].map(i => html`<i class=${i <= n ? "on" : ""}><${Icon} n="star" s=${s} w=${2} /></i>`)}</span>`;
 export const Bintang3 = ({ b }) => html`<div class="kl-bt3" role="img" aria-label=${b + " dari 3 bintang"}>${[1, 2, 3].map(i => html`<i class=${i <= b ? "on" : ""} style=${`--n:${i}`}><${Icon} n="star" s=${i === 2 ? 64 : 50} w=${1.4} /></i>`)}</div>`;
