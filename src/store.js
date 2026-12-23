@@ -330,9 +330,10 @@ export async function del(col, id) {
   const sblm = (S.data[col] || {})[id]; try { if (S.jejak && sblm) S.jejak("hapus", col, id, sblm, null); } catch (e) { console.error(e); }
   catatUrung(col, id, null);
   const o = { ...S.data[col] }; delete o[id]; S.data[col] = o; if (S.lama[col] && S.lama[col][id]) { const l = { ...S.lama[col] }; delete l[id]; S.lama[col] = l; } emit();
-  if (S.mode !== "db" && ONLINE()) { antre({ col, id, hapus: true, ts: Date.now() }); emit(); sambungUlang(); return; }
-  if (S.mode === "db" && db) { try { await db.collection("mk_" + col).doc(id).delete(); } catch (e) { toast("Gagal menghapus.", "err"); } }
+  if (S.mode !== "db" && ONLINE()) { antre({ col, id, hapus: true, ts: Date.now() }); emit(); sambungUlang(); return true; }
+  if (S.mode === "db" && db) { try { await db.collection("mk_" + col).doc(id).delete(); } catch (e) { toast("Gagal menghapus.", "err"); return false; } }
   else saveLocal();
+  return true;
 }
 export async function resetAll() {
   for (const c of COLS) {

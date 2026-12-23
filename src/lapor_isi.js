@@ -64,11 +64,13 @@ export function AkunSembunyi() {
 
 // ---------- Admin & Mudir: laporan masuk ----------
 export function LaporanIsi() {
-  useApp(); const [l, setL] = useState(null), [galat, setGalat] = useState(false), [tanya, setTanya] = useState(null);
+  useApp(); const boleh = pengurusKabar(); const [l, setL] = useState(null), [galat, setGalat] = useState(false), [tanya, setTanya] = useState(null);
   useEffect(() => {
+    if (!boleh) return;
     if (!S.cloud) { try { setL(JSON.parse(localStorage.getItem("mq:lapor-lokal") || "[]")); } catch (e) { setL([]); } return; }
     return dengarTerbaru("laporIsi", "ts", 200, (d, e) => { setGalat(!!e); setL(e ? [] : d || []); });
-  }, []);
+  }, [boleh]);
+  if (!boleh) return html`<${SubHeader} title="Laporan konten" /><div class="wrap"><${Empty} icon="lock" t="Halaman ini khusus Admin dan Mudir." /></div>`;
   const grup = {}; (l || []).forEach(d => { const k = d.jenis + "_" + d.target; (grup[k] ||= { k, d, l: [] }).l.push(d); });
   const daftar = Object.values(grup).sort((a, b) => b.d.ts - a.d.ts);
   const selesai = async (g, hapusIsi) => { setTanya(null);
