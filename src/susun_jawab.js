@@ -3,7 +3,7 @@
 // Bahan mentahnya teks ringan (**tebal**, "- butir", "1. langkah") supaya riwayat percakapan lama tetap terbaca.
 import { MAZHAB } from "./fiqih_peta.js";
 import { ISTILAH } from "./fiqih_isi.js";
-import { PENGINGAT } from "./pengingat.js";
+import { isiPengingat } from "./pengingat.js";
 
 export const tanpaRujuk = s => String(s || "").replace(/\s*\[S\d+\]/g, "");
 const polos = s => tanpaRujuk(s).replace(/\*\*(.+?)\*\*/g, "$1").trim();
@@ -89,6 +89,6 @@ export function teksWa(tanya, t, sumber = [], o = {}) {
   const dalil = sumber.map((s, i) => { const kepala = `*${i + 1}. ${namaRujukan(s)}*`; if (s === utama) return [kepala, potongArti(artiSumber(s))].filter(Boolean).join("\n");
     if (s.ar && (muat >= s.ar.length || muat === 3500)) { muat -= s.ar.length; return [kepala, s.ar.trim(), artiSumber(s) ? `_${potongArti(artiSumber(s)).replace(/_/g, " ")}_` : ""].filter(Boolean).join("\n"); }
     return kepala; });
-  return ["*TANYA KITAB* · MuawanahQu (bukan fatwa)", GARIS_WA, ...pecahJawab(t).flatMap(satu), dalil.length ? `${GARIS_WA}\n*Dalil dari kitab*` : "", ...dalil, GARIS_WA, `_${PENGINGAT.isi}_\nlogin.muawanahqu.com`].filter(Boolean).join("\n\n");
+  return ["*TANYA KITAB* · MuawanahQu", GARIS_WA, ...pecahJawab(t).flatMap(satu), dalil.length ? `${GARIS_WA}\n*Dalil dari kitab*` : "", ...dalil, GARIS_WA, `_${isiPengingat(sumber)}_\nlogin.muawanahqu.com`].filter(Boolean).join("\n\n");
 }
 export const namaRujukan = s => `${s.sb}${s.jd ? ", " + s.jd : ""}`;

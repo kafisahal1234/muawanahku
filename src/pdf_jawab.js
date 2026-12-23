@@ -5,7 +5,7 @@ import { muatPdf } from "./pdf.js";
 import { APP_LOGO } from "./logo_app.js";
 import { MAZHAB } from "./fiqih_peta.js";
 import { susunJawab, pecahJawab, vonisInti, kitabSumber } from "./susun_jawab.js";
-import { PENGINGAT } from "./pengingat.js";
+import { PENGINGAT, isiPengingat } from "./pengingat.js";
 import { siapkanHurufKitab } from "./huruf_kitab.js";
 import { sekarangWib } from "./waktu.js";
 
@@ -122,7 +122,7 @@ export async function jawabanPdf({ tanya, t, sumber = [], kutipan, doa, topik })
     }
   });
 
-  y += 3; kotak(PENGINGAT.judul, PENGINGAT.isi, { x: X, lebar: L });
+  y += 3; kotak(PENGINGAT.judul, isiPengingat(sumber), { x: X, lebar: L });
 
   // dalil: teks kitabnya, terjemah, dan tempatnya
   const l = sumber.filter(s => s !== utama), berAr = l.filter(s => s.ar || (s.tr && !/^(masalah|istilah)$/.test(s.jn || "")));
