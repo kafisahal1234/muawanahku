@@ -24,7 +24,7 @@ export function catatGalat(e, ekstra = {}) {
   try {
     const pesan = String((e && (e.message || e.reason && e.reason.message)) || e || "").replace(/\s+/g, " ").trim().slice(0, 300);
     const stack = String((e && (e.stack || e.reason && e.reason.stack)) || "").slice(0, 2000);
-    if (!pesan || ABAI.test(pesan) || /chrome-extension:|moz-extension:|safari-extension:/.test(stack)) return;
+    if (!pesan || (!ekstra.paksa && ABAI.test(pesan)) || /chrome-extension:|moz-extension:|safari-extension:/.test(stack)) return;
     const lokasi = lokasiDari(stack), sig = L.hashTeks(pesan + "|" + lokasi.replace(/:\d+:\d+/g, "")), t = Date.now();
     if (t - (_baru.get(sig) || 0) < JEDA) return; _baru.set(sig, t);
     const hari = new Date().toISOString().slice(0, 10); let j = { h: hari, n: 0 }; try { j = JSON.parse(localStorage.getItem(KUNCI_JATAH) || "null") || j; } catch (x) { }
@@ -43,6 +43,8 @@ export function pasangPemantau() {
   if (_pasang || typeof window === "undefined") return; _pasang = true;
   window.addEventListener("error", ev => { if (ev && ev.error) catatGalat(ev.error); else if (ev && ev.message) catatGalat({ message: ev.message, stack: (ev.filename || "") + ":" + (ev.lineno || 0) }); });
   window.addEventListener("unhandledrejection", ev => { const r = ev && ev.reason; catatGalat(r instanceof Error ? r : { message: "Promise ditolak: " + String((r && (r.message || r.code)) || r).slice(0, 200), stack: (r && r.stack) || "" }); });
+  // v9.29 simpanan yang ditolak server (mis. aturan database terbaru belum dipasang) ikut dilaporkan
+  window.addEventListener("mq-gagal-tulis", ev => catatGalat({ message: `Data ditolak server saat menyimpan (${ev.koleksi || "?"}: ${ev.detail || "tanpa keterangan"})` }, { paksa: true }));
   pasangUkur();
 }
 // v9.8 layar yang lambat di HP pengguna (> 1,5 detik sejak diketuk sampai tergambar) ikut dicatat, supaya bisa diperbaiki dari keadaan sebenarnya.
@@ -65,7 +67,7 @@ function useGalat() {
   return [l, setL];
 }
 const waktu = ms => { const m = (Date.now() - ms) / 60e3; return m < 1 ? "baru saja" : m < 60 ? Math.floor(m) + " menit lalu" : m < 1440 ? Math.floor(m / 60) + " jam lalu" : L.fmtTgl(L.ymd(new Date(ms))); };
-export function LaporanGalat() {
+export function LaporanGalat({ tanam }) {
   useApp(); const [l, setL] = useGalat(), [buka, setBuka] = useState(null), [tanya, setTanya] = useState(null);
   const grup = []; (l || []).forEach(d => { const sig = String(d.id).split("_")[0]; let g = grup.find(x => x.sig === sig);
     if (!g) { g = { sig, pesan: d.pesan, lokasi: d.lokasi, stack: d.stack, n: 0, hp: new Set(), akun: new Set(), jenis: new Set(), layar: new Set(), versi: new Set(), ts: 0, docs: [] }; grup.push(g); }
@@ -76,9 +78,9 @@ export function LaporanGalat() {
     toast("Ditandai selesai"); setBuka(null); };
   const hari = grup.filter(g => Date.now() - g.ts < 864e5).length;
   const JENIS = { staff: "Ustadz", wali: "Wali", tamu: "Tamu", masuk: "Layar masuk" };
-  return html`<${SubHeader} title="Laporan Galat" sub=${l ? `${grup.length} jenis galat · ${hari} dalam 24 jam terakhir` : "Memuat…"} />
-    <div class="wrap gl">
-      <p class="gl-info"><${Icon} n="shield" s=${16} /><span>Kesalahan aplikasi di HP pengguna tercatat otomatis (tanpa data santri). Galat yang sudah diperbaiki: ketuk lalu <b>Tandai selesai</b>. Catatan lebih dari 30 hari dihapus sendiri.</span></p>
+  return html`${tanam ? null : html`<${SubHeader} title="Laporan Galat" sub=${l ? `${grup.length} jenis galat, ${hari} dalam 24 jam terakhir` : "Memuat…"} />`}
+    <div class=${tanam ? "gl tanam" : "wrap gl"}>
+      <p class="gl-info"><${Icon} n="shield" s=${16} /><span>Kesalahan aplikasi di HP pengguna tercatat otomatis (tanpa data santri), dan yang baru dikirim sebagai notifikasi ke akun Admin. Galat yang sudah diperbaiki: ketuk lalu <b>Tandai selesai</b>. Catatan lebih dari 30 hari dihapus sendiri.</span></p>
       ${l === null ? html`<${Empty} t="Memuat…" />` : !grup.length ? html`<div class="gl-kosong"><span><${Icon} n="check" s=${26} w=${2.6} /></span><b>Tidak ada galat</b><small>Aplikasi berjalan normal di semua HP.</small></div>`
         : grup.map(g => html`<button type="button" key=${g.sig} class=${"gl-item" + (Date.now() - g.ts < 864e5 ? " baru" : "")} onClick=${() => setBuka(buka === g.sig ? null : g.sig)}>
           <span class="gl-n">${g.n > 999 ? "999+" : g.n}<small>kali</small></span>

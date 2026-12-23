@@ -7771,5 +7771,18 @@ export const KAMUS2 = {
 "Penyimpanan HP": ["Phone storage", "تخزين الهاتف"],
 "Kosongkan gambar dan suara yang tersimpan": ["Clear saved images and audio", "مسح الصور والصوتيات المحفوظة"],
 "Kosongkan semua": ["Clear all", "مسح الكل"],
-"Hanya berlaku di HP ini": ["Only on this phone", "على هذا الهاتف فقط"]
+"Hanya berlaku di HP ini": ["Only on this phone", "على هذا الهاتف فقط"],
+"Pantauan Aplikasi": ["App monitoring", "متابعة التطبيق"],
+"Pengguna aktif, galat, dan biaya": ["Active users, errors and costs", "المستخدمون النشطون والأخطاء والتكاليف"],
+"Pengguna": ["Users", "المستخدمون"],
+"Galat": ["Errors", "الأخطاء"],
+"Biaya": ["Costs", "التكاليف"],
+"Sedang aktif sekarang": ["Active right now", "نشط الآن"],
+"7 hari": ["7 days", "٧ أيام"],
+"30 hari": ["30 days", "٣٠ يومًا"],
+"3 bulan": ["3 months", "٣ أشهر"],
+"Menu yang paling banyak dibuka": ["Most opened menus", "القوائم الأكثر فتحًا"],
+"Sambungkan data biaya": ["Connect cost data", "ربط بيانات التكاليف"],
+"Salin perintah": ["Copy command", "نسخ الأمر"],
+"Perkiraan biaya": ["Estimated cost", "التكلفة التقديرية"]
 };

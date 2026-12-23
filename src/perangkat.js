@@ -10,6 +10,7 @@ import * as L from "./logic.js";
 import { VERSI } from "./s_system.js";
 import { namaHP } from "./galat.js";
 import { pelaku } from "./kabar.js";
+import { tutupPakai } from "./pakai.js";
 import { dengarTerbaru, tulisDoc, hapusDoc, uidPerangkat } from "./cloud.js";
 
 const KUNCI = "mq:perangkat-catat", LOKAL = "mq:perangkat-lokal", HARI = 864e5;
@@ -21,7 +22,7 @@ export function catatPerangkat() {
   if (!S.cloud) { try { localStorage.setItem(LOKAL, JSON.stringify([{ id: "hp-" + p, ...d }, ...bacaLokal().filter(x => x.pelaku !== p)].slice(0, 200))); } catch (e) { } beres(); return; }
   const uid = uidPerangkat(); if (uid) tulisDoc("perangkat", uid, d).then(beres).catch(() => { });
 }
-sebelumKeluar.add(async () => { try { localStorage.removeItem(KUNCI); } catch (e) { } const uid = uidPerangkat(); if (uid) await hapusDoc("perangkat", uid); });
+sebelumKeluar.add(async () => { tutupPakai(); try { localStorage.removeItem(KUNCI); } catch (e) { } const uid = uidPerangkat(); if (uid) await hapusDoc("perangkat", uid); });
 
 const SUMBER = ["setoran", "absenHalaqah", "absenKelas", "motd", "mutabaah", "khidmah", "izin", "bap", "tahsin", "nilaiMapel", "nilaiTahfidz", "raporCatatan", "izinGuru", "log"];
 function inputTerakhir() {

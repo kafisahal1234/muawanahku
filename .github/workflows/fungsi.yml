@@ -6,7 +6,7 @@ name: Deploy Cloud Functions & Storage (Blaze)
 on:
   push:
     branches: [main]
-    paths: ["functions/**", "tools/notif/**", "src/logic.js", "src/store.js", "src/waktu.js", "storage.rules", "firebase.json", ".github/workflows/fungsi.yml"]
+    paths: ["functions/**", "tools/notif/**", "tools/pantau/**", "src/logic.js", "src/store.js", "src/waktu.js", "storage.rules", "firebase.json", ".github/workflows/fungsi.yml"]
   workflow_dispatch:
 
 permissions:
