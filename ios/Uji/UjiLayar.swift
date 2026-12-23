@@ -9,7 +9,7 @@ final class UjiLayar: XCTestCase {
 
     private func buka(_ jalur: String, sudahSambut: Bool = true) {
         app.launchEnvironment["ALAMAT_UJI"] = "http://localhost:" + jalur
-        if sudahSambut { app.launchArguments = ["-adzan.sudah-ditawarkan", "YES"] }
+        app.launchArguments = ["-adzan.sudah-ditawarkan", sudahSambut ? "YES" : "NO"]
         app.launch()
     }
 
@@ -24,9 +24,9 @@ final class UjiLayar: XCTestCase {
         if !e.waitForExistence(timeout: detik) { potret("gagal-\(baris)"); XCTFail(pesan, line: baris) }
     }
 
-    private func teks(_ isi: String) -> XCUIElement { app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", isi)).firstMatch }
+    private func teks(_ isi: String) -> XCUIElement { app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", isi)).firstMatch }
 
-    func test1AdzanPertamaKali() {
+    func test5AdzanPertamaKali() {
         buka("8765/", sudahSambut: false)
         ada(app.navigationBars["Adzan"], 60, "Layar adzan tidak ditawarkan saat pertama kali dibuka")
         potret("1-adzan-belum-diizinkan")
@@ -74,7 +74,7 @@ final class UjiLayar: XCTestCase {
     }
 
     func test3TanpaInternet() {
-        buka("9/")
+        buka("8766/")
         ada(app.buttons["Coba lagi"], 30, "Layar belum tersambung tidak muncul")
         potret("7-tanpa-internet")
         app.buttons["Atur adzan"].tap()
@@ -95,7 +95,7 @@ final class UjiLayar: XCTestCase {
         }
         ada(teks("Atur adzan"), 20, "Tombol Atur adzan tidak ada di Jadwal Sholat")
         potret("9-jadwal-sholat")
-        teks("Atur adzan").tap()
+        app.links.matching(NSPredicate(format: "label CONTAINS 'Atur adzan'")).firstMatch.tap()
         ada(app.navigationBars["Adzan"], 10, "Atur adzan tidak membuka layar adzan")
         XCUIDevice.shared.appearance = .dark
         sleep(1)

@@ -13,11 +13,13 @@ import json, sys
 d = [x for k, v in sorted(json.load(sys.stdin)['devices'].items()) if 'iOS' in k for x in v if x['name'].startswith('$1')]
 print(d[-1]['udid'])"; }
 IPHONE=$(pilih 'iPhone 1'); IPAD=$(pilih 'iPad')
+for d in "$IPHONE" "$IPAD"; do xcrun simctl bootstatus "$d" -b >/dev/null; done # dinyalakan dulu, supaya uji pertama tidak menunggu
 KODE=0
 uji() { # nama, perangkat, pilihan
   xcodebuild test -project MuawanahQu.xcodeproj -scheme MuawanahQu -destination "id=$2" -derivedDataPath bangun -resultBundlePath "hasil/$1.xcresult" CODE_SIGNING_ALLOWED=NO "${@:3}" > "hasil/$1.log" 2>&1 || KODE=1
   grep -E "error:|Test Case|\*\* " "hasil/$1.log" | grep -v started | head -60 || true
-  mkdir -p "hasil/$1"; xcrun xcresulttool export attachments --path "hasil/$1.xcresult" --output-path "hasil/$1" || true
+  if ! grep -q "TEST SUCCEEDED" "hasil/$1.log"; then tail -n 40 "hasil/$1.log" | cut -c1-600; fi
+  mkdir -p "hasil/$1"; xcrun xcresulttool export attachments --path "hasil/$1.xcresult" --output-path "hasil/$1" >/dev/null || true
 }
 uji iphone "$IPHONE"
 uji ipad "$IPAD" -only-testing:Uji/UjiLayar/test4Beranda
