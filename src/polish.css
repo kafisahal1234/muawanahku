@@ -8023,7 +8023,7 @@ html[data-tema=gelap] .sd-ik{background:#24312B;color:#B5C7BD}html[data-tema=gel
 html[data-tema=gelap] .sd-atas.on .sd-ik,html[data-tema=gelap] .sd-ajak .an-ic{background:#1F7A55;color:#fff}html[data-tema=gelap] .sd-hp .link{color:#FFB4AB}html[data-tema=gelap] .sd-hp+.sd-hp{border-color:#2A3732}
 html[data-tema=gelap] .sd-tutup{background:#123D2D}html[data-tema=gelap] .sd-tutup .sd-ik{background:rgba(255,255,255,.12);color:#fff}
 html[data-tema=gelap] .sd-ajak .an-t b{color:#E6EFEA}html[data-tema=gelap] .sd-ajak .an-t small,html[data-tema=gelap] .sd-atas p,html[data-tema=gelap] .sd-hp small,html[data-tema=gelap] .sd-ket{color:#A9BBB1}
-/* ===== v9.46 Pantauan Aplikasi (Admin) ===== */
+/* ===== v9.47 Pantauan Aplikasi (Admin) ===== */
 .ap .seg{margin-bottom:12px}.ap h2{margin:0 0 6px;font-size:15.5px;font-weight:700;color:var(--ink)}.ap p{margin:0}.gl.tanam{padding:0}
 .ap-k,.ap-kini{margin:0 0 12px;padding:15px;border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink)}.ap-kini{background:var(--k-lem);border-color:transparent}
 .ap-kini h2{display:flex;align-items:center;gap:8px;font-size:14.5px}.ap-kini h2 i{width:9px;height:9px;border-radius:50%;background:#9AABA2}.ap-kini h2 i.on{background:#17A35D}
