@@ -1,4 +1,4 @@
-# Uji v9.30: tamu mengisi nama & umur sebelum membuka menu, ubah/hapus, Daftar Tamu Admin → test/out/kenalan/ (server dist :8765, harus "SALAH 0")
+# Uji v9.32: tamu mengisi nama & umur sebelum membuka menu, ubah/hapus, Daftar Tamu Admin → test/out/kenalan/ (server dist :8765, harus "SALAH 0")
 import asyncio, json, sys; sys.path.insert(0, "test")
 from playwright.async_api import async_playwright
 from _jalur import OUT

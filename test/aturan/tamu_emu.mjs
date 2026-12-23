@@ -1,4 +1,4 @@
-// v9.30 identitas tamu & Simpan permanen — uji UJUNG KE UJUNG dua HP di Firebase Emulator (BUKAN database pondok).
+// v9.32 identitas tamu & Simpan permanen — uji UJUNG KE UJUNG dua HP di Firebase Emulator (BUKAN database pondok).
 // Jalankan: python3 build.py, lalu cd test/aturan && npm run tamu   (harus "gagal 0")
 import { initializeTestEnvironment } from "@firebase/rules-unit-testing";
 import { doc, setDoc, getDocs, collection } from "firebase/firestore";
