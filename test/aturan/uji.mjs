@@ -11,7 +11,7 @@ await env.withSecurityRulesDisabled(async c => { const d = c.firestore();
   await setDoc(doc(d, "mk_akun/mati"), { hash: H("mati", "mati123"), nonaktif: true });
   await setDoc(doc(d, "mk_staffEdit/kaafi"), { username: "kafi", roles: ["guru_tahfidz"], nama: "Kafi" });
   await setDoc(doc(d, "mk_staffEdit/admin"), { username: "admin123", roles: ["admin"], nama: "Admin" });
-  await setDoc(doc(d, "mk_kodeWali/fulan010112"), { santri: "s001" });
+  await setDoc(doc(d, "mk_kodeWali/fulan010112384"), { santri: "s001" });
   await setDoc(doc(d, "mk_setoran/x1"), { santri: "s001", nilai: 90 });
   await setDoc(doc(d, "mk_santriEdit/s001"), { nama: "Fulan" });
 });
@@ -39,7 +39,7 @@ await cek("staf ubah nama sendiri", assertSucceeds(updateDoc(doc(st, "mk_staffEd
 await cek("staf ubah cakupan mudir sendiri ditolak", assertFails(updateDoc(doc(st, "mk_staffEdit/kaafi"), { mudirPondok: "" })));
 await cek("staf ubah pondok sendiri ditolak", assertFails(updateDoc(doc(st, "mk_staffEdit/kaafi"), { pondok: "21" })));
 await cek("staf ubah profil guru lain ditolak", assertFails(updateDoc(doc(st, "mk_staffEdit/admin"), { nama: "x" })));
-await cek("staf isi kode wali", assertSucceeds(setDoc(doc(st, "mk_kodeWali/budi020212"), { santri: "s002" })));
+await cek("staf isi kode wali", assertSucceeds(setDoc(doc(st, "mk_kodeWali/budi020212517"), { santri: "s002" })));
 await cek("staf tidak bisa memalsukan sesi admin", assertFails(setDoc(doc(st, "mk_sesi/staf1"), { jenis: "staff", u: "admin123", h: H("kafi", "kafi123"), sid: "admin" })));
 // admin
 const ad = env.authenticatedContext("adm1").firestore();
@@ -52,7 +52,17 @@ await cek("staf yang bukan admin mengaku sid admin tetap bukan admin", assertSuc
 // wali
 const wl = env.authenticatedContext("wali1").firestore();
 await cek("sesi wali kode salah ditolak", assertFails(setDoc(doc(wl, "mk_sesi/wali1"), { jenis: "wali", kode: "ngawur999" })));
-await cek("sesi wali kode benar", assertSucceeds(setDoc(doc(wl, "mk_sesi/wali1"), { jenis: "wali", kode: "fulan010112" })));
+await cek("sesi wali kode benar", assertSucceeds(setDoc(doc(wl, "mk_sesi/wali1"), { jenis: "wali", kode: "fulan010112384" })));
+// v9.30: kode tanpa NIS dan tanpa 3 angka acak mudah ditebak → tidak bisa dipakai masuk walau masih terdaftar
+await env.withSecurityRulesDisabled(async c => { const d = c.firestore(); for (const k of ["fulan010112", "fulan01012012", "undefined010112", "1001fulan010112"]) await setDoc(doc(d, "mk_kodeWali/" + k), { santri: "s001" }); await setDoc(doc(d, "mk_sesi/waliLama"), { jenis: "wali", kode: "fulan010112" }); });
+const wb = env.authenticatedContext("wali25").firestore(), wlama = env.authenticatedContext("waliLama").firestore();
+for (const k of ["fulan010112", "fulan01012012", "undefined010112"]) await cek("masuk dengan kode lama ditolak: " + k, assertFails(setDoc(doc(wb, "mk_sesi/wali25"), { jenis: "wali", kode: k })));
+await cek("masuk dengan NIS + sandi", assertSucceeds(setDoc(doc(wb, "mk_sesi/wali25"), { jenis: "wali", kode: "1001fulan010112" })));
+await cek("NIS benar sandi salah ditolak", assertFails(setDoc(doc(wb, "mk_sesi/wali25"), { jenis: "wali", kode: "1001fulan020112" })));
+await cek("wali yang sudah masuk dengan kode lama tetap berjalan", assertSucceeds(getDocs(collection(wlama, "mk_setoran"))));
+await cek("sesi kode lama pindah ke kode baru", assertSucceeds(setDoc(doc(wlama, "mk_sesi/waliLama"), { jenis: "wali", kode: "fulan010112384" })));
+for (const c of ["mk_nilaiMapel", "mk_ttd", "mk_khidmah", "mk_log", "mk_koleksiBaruTanpaAturan"]) await cek("wali baca " + c + " ditolak", assertFails(getDocs(collection(wl, c))));
+for (const c of ["mk_jadwal", "mk_izinGuru", "mk_pengumuman", "mk_dataAwal", "mk_target", "mk_kalender", "mk_asramaEdit", "mk_halaqahEdit", "mk_tahsinAwal", "mk_mutLibur"]) await cek("wali baca " + c, assertSucceeds(getDocs(collection(wl, c))));
 await cek("wali baca data", assertSucceeds(getDocs(collection(wl, "mk_setoran"))));
 await cek("wali ubah nilai ditolak", assertFails(setDoc(doc(wl, "mk_setoran/x1"), { nilai: 100 })));
 await cek("wali baca sidik sandi ditolak", assertFails(getDoc(doc(wl, "mk_akun/admin123"))));
@@ -428,8 +438,8 @@ await env.withSecurityRulesDisabled(async c => { const d = c.firestore();
 await cek("wali baca biodata ananda", assertSucceeds(getDoc(doc(wl, "mk_santriEdit/s001"))));
 await cek("wali baca biodata santri lain ditolak", assertFails(getDoc(doc(wl, "mk_santriEdit/s002"))));
 await cek("wali daftar semua biodata ditolak", assertFails(getDocs(collection(wl, "mk_santriEdit"))));
-await cek("wali baca kode aksesnya sendiri", assertSucceeds(getDoc(doc(wl, "mk_kodeWali/fulan010112"))));
-await cek("wali baca kode akses lain ditolak", assertFails(getDoc(doc(wl, "mk_kodeWali/budi020212"))));
+await cek("wali baca kode aksesnya sendiri", assertSucceeds(getDoc(doc(wl, "mk_kodeWali/fulan010112384"))));
+await cek("wali baca kode akses lain ditolak", assertFails(getDoc(doc(wl, "mk_kodeWali/budi020212517"))));
 await cek("staf tulis data ringkas", assertSucceeds(setDoc(doc(st9, "mk_santriRingkas/s002"), { nama: "Budi", kelas: "7", milad: "02-02", ts: 1 })));
 await cek("data ringkas dengan tanggal lahir lengkap ditolak", assertFails(setDoc(doc(st9, "mk_santriRingkas/s003"), { nama: "X", lahir: "2012-02-02" })));
 await cek("data ringkas milad salah bentuk ditolak", assertFails(setDoc(doc(st9, "mk_santriRingkas/s003"), { nama: "X", milad: "2012-02-02" })));
@@ -494,6 +504,8 @@ await cek("staf tandai dirinya tidak dihapus? ubah status sendiri ditolak", asse
   const sr = { santri: "s001", oleh: "w_s001", kat: "Makan", teks: "Mohon sayur ditambah", ts: 1, status: "baru" }, jw = { survei: "v1", santri: "s001", oleh: "w_s001", j: [5, "Sabtu"], ts: 1 };
   await cek("log atas nama sendiri", assertSucceeds(setDoc(doc(st9, "mk_log/lg2"), { oleh: "kaafi", aksi: "ubah", ts: 2 })));
   await cek("log atas nama orang lain ditolak", assertFails(setDoc(doc(st9, "mk_log/lg3"), { oleh: "admin", ts: 2 })));
+  await env.withSecurityRulesDisabled(async c => { await setDoc(doc(c.firestore(), "mk_sesi/tanpaSid"), { ...(await getDoc(doc(c.firestore(), "mk_sesi/adm1"))).data(), sid: null }); });
+  await cek("log dari sesi staf tanpa id akun ditolak", assertFails(setDoc(doc(env.authenticatedContext("tanpaSid").firestore(), "mk_log/lg9"), { oleh: "kaafi", ts: 2 })));
   await cek("log diubah ditolak", assertFails(updateDoc(doc(ad, "mk_log/lg1"), { oleh: "admin" })));
   await cek("log dihapus Admin ditolak", assertFails(deleteDoc(doc(ad, "mk_log/lg1"))));
   await cek("log wali atas nama sendiri", assertSucceeds(setDoc(doc(wl, "mk_log/lg4"), { oleh: "w:s001", ts: 2 })));
