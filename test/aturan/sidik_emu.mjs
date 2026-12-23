@@ -1,4 +1,4 @@
-// v9.44 masuk dengan Face ID / sidik jari — uji UJUNG KE UJUNG di Firebase Emulator dengan alat pemindai tiruan Chromium (BUKAN database pondok).
+// v9.45 masuk dengan Face ID / sidik jari — uji UJUNG KE UJUNG di Firebase Emulator dengan alat pemindai tiruan Chromium (BUKAN database pondok).
 // Jalankan: python3 build.py, (cd functions && npm install), lalu cd test/aturan && npm run sidik   (harus "gagal 0")
 import { initializeTestEnvironment } from "@firebase/rules-unit-testing";
 import { doc, setDoc, getDoc, getDocs, collection, deleteDoc } from "firebase/firestore";
