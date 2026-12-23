@@ -3,6 +3,8 @@
 import { readdirSync, writeFileSync } from "node:fs";
 import * as SOAL from "./soal.mjs";
 import * as UMUR from "./soal_umur.mjs";
+import * as ANAK from "./soal_anak.mjs"; // pengetahuan umum, bukan soal agama
+import { GAMBAR } from "../../src/gambar_anak.js";
 const akar = new URL("../../src/", import.meta.url), bank = new Map(), galat = [];
 for (const f of readdirSync(new URL("bank/", akar)).filter(f => f !== "semua.js")) for (const l of Object.values(await import(new URL("bank/" + f, akar)))) if (Array.isArray(l)) l.forEach(x => bank.set(x.id, { ...(bank.get(x.id) || {}), ...x }));
 const { KITAB } = await import(new URL("maktabah_data.js", akar));
@@ -10,11 +12,13 @@ const KODE = { as: "abisyuja", sf: "safinah", fq: "fathulqarib", bm: "bulugh", a
 const judul = k => (KITAB.find(x => x.k === KODE[k]) || {}).judul, keluar = {}; let n = 0;
 const { SAFINAH } = await import(new URL("kitab_safinah.js", akar)), { KASYIFAH } = await import(new URL("kitab_kasyifah.js", akar));
 const FASAL = { sf: ["safinah", SAFINAH, "Safinatun Najah"], ks: ["kasyifah", KASYIFAH, "Kasyifatus Saja"] }, adaFasal = (d, n) => (d.fasal || d.bagian.flatMap(b => b.fasal)).some(f => f.n === n);
-for (const [nama, l] of Object.entries({ fiqih: SOAL.FIQIH, tajwid: SOAL.TAJWID, adab: SOAL.ADAB, rukun: UMUR.RUKUN, sholatku: UMUR.SHOLATKU, adabku: UMUR.ADABKU, pergaulan: UMUR.PERGAULAN, harian: UMUR.HARIAN, bekal: UMUR.BEKAL })) {
+for (const [nama, l] of Object.entries({ fiqih: SOAL.FIQIH, tajwid: SOAL.TAJWID, adab: SOAL.ADAB, rukun: UMUR.RUKUN, sholatku: UMUR.SHOLATKU, adabku: UMUR.ADABKU, pergaulan: UMUR.PERGAULAN, harian: UMUR.HARIAN, bekal: UMUR.BEKAL, hewanku: ANAK.HEWANKU, tahukah: ANAK.TAHUKAH })) {
   const lv = [[], [], [], [], []], teks = new Set();
   l.forEach(q => {
     const kf = /^(sf|ks):(\d+)$/.exec(q.id), F = kf && FASAL[kf[1]]; if (kf && !adaFasal(F[1], +kf[2])) galat.push(`${nama}: ${q.id} tidak ada`);
-    const m = kf ? {} : bank.get(q.id), sb = kf ? [F[2]] : m ? [...new Set((m.src || []).map(s => judul(s[0])))] : [];
+    const umum = q.id === "umum" && (nama === "hewanku" || nama === "tahukah");
+    [...(q.gb ? [q.gb] : []), ...(q.k === "p" ? q.o.filter(x => x[0] === "#").map(x => x.slice(1)) : [])].forEach(g => { if (!GAMBAR[g]) galat.push(`${nama}: gambar ${g} tidak ada`); });
+    const m = kf || umum ? {} : bank.get(q.id), sb = umum ? ["Pengetahuan umum"] : kf ? [F[2]] : m ? [...new Set((m.src || []).map(s => judul(s[0])))] : [];
     if (!m) galat.push(`${nama}: id ${q.id} tidak ada di bank`); else if (!sb.length || sb.some(x => !x)) galat.push(`${nama}: ${q.id} tanpa kitab`);
     if (teks.has(q.t)) galat.push(`${nama}: soal ganda "${q.t}"`); teks.add(q.t);
     if (!q.j) galat.push(`${nama}: tanpa penjelasan "${q.t}"`);

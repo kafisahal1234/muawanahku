@@ -1,7 +1,7 @@
-// v9.32 Identitas tamu (permintaan pengguna 23 Des 2026), v9.36: sebelum membuka menu Kuis, tamu menulis nama dan memilih umur (anak-anak, remaja, dewasa), sekali saja per HP.
+// v9.32 Identitas tamu (permintaan pengguna 23 Des 2026), v9.36: sebelum membuka menu Kuis, tamu menulis nama, sekali saja per HP. v9.49: umur tidak ditanyakan lagi (keputusan pengguna); `gol` hanya diisi nilai tetap karena aturan database masih memintanya.
 // - Hanya layar di PERLU (Kuis) yang menunggu nama. Penjaganya dipasang di nav.go (pasangPenjaga).
 // - HP: `mq:tamu-id` {nama, gol, ts}. Server: mk_tamu/<uid anonim> {nama, gol, email?, ts, terakhir}, hanya dibaca pemiliknya dan Admin.
-//   Nama tamu JANGAN ditampilkan ke umum (banyak yang masih anak-anak).
+//   Nama lengkap tamu JANGAN ditampilkan ke umum (banyak yang masih anak-anak); papan juara hanya memuat nama depan.
 // - "Simpan permanen": akun Google/email milik tamu (bukan akun pondok) → mk_tamuSimpan/<uid akun> = salinan kemajuan di HP (kunci DIBAWA),
 //   dikembalikan saat masuk di HP lain. Hanya ditawarkan bila cara masuknya sudah dinyalakan di Firebase Console.
 import { useState, useEffect } from "preact/hooks";
@@ -82,23 +82,21 @@ export function LembarTamu() {
   return html`<${Sheet} open=${true} title=${{ isi: "Kenalan dulu", ubah: "Data Anda", ambil: "Ambil data saya", simpan: "Simpan permanen", hapus: "Hapus akun dan data" }[o.jenis]} onClose=${tutup}>${id ? html`<${FormId} key=${o.jenis} o=${o} />` : html`<${FormSimpan} key="simpan" o=${o} />`}</${Sheet}>`;
 }
 function FormId({ o }) {
-  const d = isi() || {}, ubah = o.jenis === "ubah", [nama, setNama] = useState(d.nama || ""), [gol, setGol] = useState(d.gol || ""), [coba, setCoba] = useState(false), [hapus, setHapus] = useState(false);
+  const d = isi() || {}, ubah = o.jenis === "ubah", [nama, setNama] = useState(d.nama || ""), [coba, setCoba] = useState(false), [hapus, setHapus] = useState(false);
   const n = nama.replace(/\s+/g, " ").trim(), salahNama = !/\p{L}.*\p{L}/u.test(n);
-  const simpan = e => { e.preventDefault(); if (salahNama || !gol) { setCoba(true); return; }
+  const simpan = e => { e.preventDefault(); if (salahNama) { setCoba(true); return; }
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
-    _id = { nama: n.slice(0, 40), gol, ts: d.ts || Date.now() }; tulis(KI, _id); kirimId(true); if (ubah) latar(); buka(null);
+    _id = { nama: n.slice(0, 40), gol: d.gol || "dewasa", ts: d.ts || Date.now() }; tulis(KI, _id); kirimId(true); if (ubah) latar(); buka(null);
     if (ubah) toast("Data Anda diperbarui"); else if (o.lanjut) setTimeout(o.lanjut, 60); }; // jeda: entri riwayat lembar dilepas dulu
   return html`<form class="ti" onSubmit=${simpan} novalidate>
     ${ubah ? null : html`<p class="ti-p">Nama dipakai di Kuis. Cukup sekali di perangkat ini.</p>`}
     <label class="ti-l" for="ti-nama">Nama</label><input id="ti-nama" class="in" maxlength="40" autocomplete="name" autocapitalize="words" enterkeyhint="done" value=${nama} aria-invalid=${coba && salahNama} onInput=${e => setNama(e.target.value)} />
     ${coba && salahNama ? html`<p class="ti-e" role="alert">Tulis nama Anda, minimal dua huruf.</p>` : null}
-    <div class="ti-l" id="ti-umur">Umur</div><div class="ti-u" role="radiogroup" aria-labelledby="ti-umur">${GOL.map(([k, t]) => html`<button type="button" key=${k} role="radio" aria-checked=${gol === k} class=${gol === k ? "on" : ""} onClick=${() => setGol(k)}>${t}</button>`)}</div>
-    ${coba && !gol ? html`<p class="ti-e" role="alert">Pilih umur Anda.</p>` : null}
     <${Btn} type="submit">${ubah ? "Simpan" : "Lanjut"}</${Btn}>
-    <p class="ti-k">Nama dan umur hanya dilihat Admin pondok, kecuali kamu ikut papan juara (nama depan saja).</p>
+    <p class="ti-k">Nama depan dan poinmu tampil di papan juara Kuis, bisa disembunyikan. Selain itu, namamu hanya dilihat Admin pondok.</p>
     ${ubah ? html`<button type="button" class="ti-t merah" onClick=${() => setHapus(true)}>Hapus data saya</button>`
       : html`<div class="ti-b">${bisaSimpan() ? html`<button type="button" class="ti-t" onClick=${() => buka({ jenis: "ambil", lanjut: o.lanjut })}>Pernah menyimpan data? Ambil kembali</button>` : null}<button type="button" class="ti-t" onClick=${() => { buka(null); setTimeout(() => nav.go("masuk"), 60); }}>Punya akun pondok? Masuk</button></div>`}
-  </form><${Confirm} open=${hapus} danger title="Hapus data Anda?" text=${baca(KA) ? "Akun Simpan permanen beserta nama, umur, dan simpanannya dihapus dari server. Catatan di perangkat ini tetap ada." : "Nama dan umur Anda di server dihapus. Catatan di perangkat ini tetap ada."} yes="Hapus" onNo=${() => setHapus(false)} onYes=${async () => { setHapus(false); if (S.cloud && baca(KA)) buka({ jenis: "hapus" }); else await hapusSemua(); }} />`;
+  </form><${Confirm} open=${hapus} danger title="Hapus data Anda?" text=${baca(KA) ? "Akun Simpan permanen beserta nama dan simpanannya dihapus dari server. Catatan di perangkat ini tetap ada." : "Nama Anda di server dihapus. Catatan di perangkat ini tetap ada."} yes="Hapus" onNo=${() => setHapus(false)} onYes=${async () => { setHapus(false); if (S.cloud && baca(KA)) buka({ jenis: "hapus" }); else await hapusSemua(); }} />`;
 }
 let _saatHapus = null; export const padaHapusTamu = f => { _saatHapus = f; };
 async function hapusSemua(T) {
@@ -141,6 +139,6 @@ export function AjakSimpan() {
 // bagian "Data Anda" di tab Pondok
 export function DataTamu() {
   useApp(); const d = isi(), a = tersimpan(); if (!d) return bisaSimpan() && !a ? html`<div class="tmp-l"><button type="button" class="tm-baris" onClick=${() => buka({ jenis: "ambil" })}><${Icon} n="download" s=${18} /><span>Ambil data yang pernah disimpan</span><${Icon} n="right" s=${16} /></button></div>` : null;
-  return html`<div class="tmp-l"><button type="button" class="tm-baris" onClick=${ubahIdentitas}><${Icon} n="user" s=${18} /><span>${d.nama}, ${(GOL.find(g => g[0] === d.gol) || [])[1]}</span><${Icon} n="edit" s=${16} /></button>
+  return html`<div class="tmp-l"><button type="button" class="tm-baris" onClick=${ubahIdentitas}><${Icon} n="user" s=${18} /><span>${d.nama}</span><${Icon} n="edit" s=${16} /></button>
     ${a ? html`<p class="ti-sudah"><${Icon} n="check" s=${18} w=${2.4} /><span>Tersimpan permanen di ${a}</span></p>` : bisaSimpan() ? html`<button type="button" class="tm-baris" onClick=${() => buka({ jenis: "simpan" })}><${Icon} n="shield" s=${18} /><span>Simpan permanen</span><${Icon} n="right" s=${16} /></button>` : null}</div>`;
 }

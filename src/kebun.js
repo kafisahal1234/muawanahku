@@ -8,6 +8,7 @@ export const TANAMAN = {
   fiqih: { n: "zaitun", qs: [95, 1], ayat: "At-Tin: 1" }, quran: { n: "kurma", qs: [19, 25], ayat: "Maryam: 25" }, tajwid: { n: "anggur", qs: [16, 11], ayat: "An-Nahl: 11" },
   adab: { n: "delima", qs: [55, 68], ayat: "Ar-Rahman: 68" }, asma: { n: "tin", qs: [95, 1], ayat: "At-Tin: 1" }, doa: { n: "bidara", qs: [56, 28], ayat: "Al-Waqi'ah: 28" },
   rukun: { n: "zaitun", qs: [24, 35], ayat: "An-Nur: 35" }, sholatku: { n: "anggur", qs: [16, 67], ayat: "An-Nahl: 67" }, adabku: { n: "delima", qs: [6, 99], ayat: "Al-An'am: 99" }, hurufku: { n: "tin", qs: [95, 1], ayat: "At-Tin: 1" }, surahku: { n: "kurma", qs: [50, 10], ayat: "Qaf: 10" },
+  hitungku: { n: "delima", qs: [6, 99], ayat: "Al-An'am: 99" }, hewanku: { n: "pisang", qs: [56, 29], ayat: "Al-Waqi'ah: 29" }, warnaku: { n: "anggur", qs: [16, 67], ayat: "An-Nahl: 67" }, inggris: { n: "kurma", qs: [19, 25], ayat: "Maryam: 25" }, tahukah: { n: "zaitun", qs: [24, 35], ayat: "An-Nur: 35" },
   pergaulan: { n: "pisang", qs: [56, 29], ayat: "Al-Waqi'ah: 29" }, harian: { n: "pisang", qs: [56, 29], ayat: "Al-Waqi'ah: 29" }, bekal: { n: "bidara", qs: [56, 28], ayat: "Al-Waqi'ah: 28" },
 };
 const BESAR = [0, 0.66, 0.76, 0.85, 0.93, 1]; // besar pohon menurut jumlah level lulus
