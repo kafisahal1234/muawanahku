@@ -6,9 +6,10 @@ import * as L from "./logic.js";
 import { pelaku } from "./kabar.js";
 import { bunyi, bicara, TombolSuara, useSuasana } from "./kuis_suara.js";
 import { Daun, Lebah, Kelopak } from "./kebun.js";
+import { akhiranGol, antre } from "./kuis_gol.js";
 
 let _d = null, _k = "";
-const kunci = () => "mq:kuis-main" + (pelaku() ? ":" + pelaku() : "");
+const kunci = () => "mq:kuis-main" + akhiranGol() + (pelaku() ? ":" + pelaku() : ""); // ~anak: kemajuan anak terpisah dari orang dewasa di HP yang sama
 export const data = () => { const k = kunci(); if (!_d || _k !== k) { _k = k; _d = null; try { _d = JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { } _d = { poin: 0, b: {}, hari: { t: "", n: 0 }, lihat: {}, akhir: "", g: {}, ...(_d || {}) }; } return _d; };
 export const simpan = () => { try { localStorage.setItem(_k, JSON.stringify(_d)); } catch (e) { } };
 export const beruntunHari = () => { const h = data().hari, k = L.today(); return h.t === k || h.t === L.addDays(k, -1) ? h.n : 0; };
@@ -19,7 +20,7 @@ export const langkah = PANGKAT;
 export const pangkat = p => { const i = PANGKAT.reduce((a, x, j) => (p >= x[0] ? j : a), 0), n = PANGKAT[i + 1]; return { no: i + 1, nama: PANGKAT[i][1], ke: n && n[1], sisa: n ? n[0] - p : 0, isi: n ? (p - PANGKAT[i][0]) / (n[0] - PANGKAT[i][0]) : 1 }; };
 /** menambah poin + hari main; mengembalikan nama tingkat baru bila naik */
 export function catatMain(poin) {
-  const d = data(), k = L.today(), dulu = pangkat(d.poin).nama; d.poin += poin;
+  const d = data(), k = L.today(), dulu = pangkat(d.poin).nama; d.poin += poin; antre(poin);
   if (d.hari.t !== k) d.hari = { t: k, n: d.hari.t === L.addDays(k, -1) ? d.hari.n + 1 : 1 };
   simpan(); const kini = pangkat(d.poin).nama; return kini !== dulu ? kini : "";
 }
@@ -34,6 +35,8 @@ export const getar = p => { try { navigator.vibrate && navigator.vibrate(p); } c
 export const tenang = () => { try { return matchMedia("(prefers-reduced-motion:reduce)").matches; } catch (e) { return false; } };
 export const arabSaja = t => /^[\u0600-\u06FF\s]+$/.test(t);
 
+/** bagian atas berwarna saat bermain: kepala, ruas kemajuan (ok/no/kini/""), lalu soal */
+export const Panggung = ({ judul, onBack, kanan, ruas, label, children, kelas = "" }) => html`<div class=${"qz-pg " + kelas}><${Kepala} judul=${judul} onBack=${onBack} kanan=${kanan} />${ruas ? html`<div class="qz-ruas" role="img" aria-label=${label}>${ruas.map((x, i) => html`<i key=${i} class=${x}></i>`)}</div>` : null}<div class="qz-pg-isi">${children}</div></div>`;
 export function Kepala({ judul, onBack, kanan }) { useSuasana(); return html`<header class="kl-h"><button type="button" class="kl-x" aria-label="Kembali" onClick=${onBack || (() => nav.back())}><${Icon} n="left" s=${24} /></button><h1>${judul}</h1>${kanan || null}<${TombolSuara} /></header>`; }
 export const Bintang = ({ n, s = 16 }) => html`<span class="kl-bt" role="img" aria-label=${n + " dari 3 bintang"}>${[1, 2, 3].map(i => html`<i class=${i <= n ? "on" : ""}><${Icon} n="star" s=${s} w=${2} /></i>`)}</span>`;
 export const Bintang3 = ({ b }) => html`<div class="kl-bt3" role="img" aria-label=${b + " dari 3 bintang"}>${[1, 2, 3].map(i => html`<i class=${i <= b ? "on" : ""} style=${`--n:${i}`}><${Icon} n="star" s=${i === 2 ? 64 : 50} w=${1.4} /></i>`)}</div>`;
