@@ -14,8 +14,9 @@ import { muatTerjemah, muatTafsir, pasangHuruf } from "./quran.js";
 import { ngobrolAI, aiKitab, siapkanAI, sisaJatah, pakaiJatah, cekJatah } from "./ai.js";
 import { TeksAI } from "./s_ai.js";
 import { SusunJawab, TombolJawab, LembarPdf } from "./jawab_tampil.js"; // v9.9
+import { Terkait, siapkanTerkait } from "./terkait.js";
 import { kirimUmpan, UmpanTurun } from "./s_pengetahuan.js";
-import { susunBertahap, tanyaKitabAI, jawabLokal, jawabanTetap, sapaan, buangRujukan, labelSumber, cariBank, kataDicari } from "./tanya_kitab.js";
+import { susunBertahap, tanyaKitabAI, jawabLokal, jawabanTetap, sapaan, buangRujukan, labelSumber, cariBank, kataDicari, cariTanya, cocokTegas, cocokKira } from "./tanya_kitab.js";
 import { MASALAH, masalahFq, babFq } from "./fiqih_peta.js";
 import { PilihSoal, BarisSoal, KotakTanya, Soal, Jawab, useSaran } from "./tanya_bagian.js"; // v8.61
 import { fmtTgl } from "./logic.js";
@@ -34,6 +35,7 @@ let _bank = null, _janji = null, _isi = null;
 export function siapkanBank() {
   if (_bank) return Promise.resolve(_bank);
   return (_janji = _janji || (async () => {
+    siapkanTerkait(); // tautan video & artikel ikut siap sebelum jawaban pertama tampil
     const [, dzikir, terjemah] = await Promise.all([muatKitab(), muatDzikir().catch(() => null), muatTerjemah().catch(() => null)]);
     if (!kitabSiap("safinah")) throw new Error("Kitab belum bisa dimuat. Periksa internet lalu coba lagi.");
     _isi = { kitab: isiKitab(), dzikir }; const ix = await susunBertahap({ ..._isi, terjemah });
@@ -124,6 +126,13 @@ function Dalil({ m, samping, tutup, onRujuk }) {
     return html`<div class=${on ? "on" : ""} key=${i}><button type="button" aria-expanded=${samping ? undefined : on} onClick=${() => (samping ? onRujuk(s) : setBk(on ? -1 : i))}><span class="tk-no" aria-hidden="true">${i + 1}</span><span><b>${s.sb}</b><small>${s.jd}</small></span><${Icon} n=${samping ? "right" : "down"} s=${16} /></button>
       ${on ? html`<div class="tk-dl-isi">${s.sumber ? html`<p class="tk-dl-s">${s.sumber}</p>` : null}<${IsiSumber} s=${s} penuh /><button type="button" class="tk-buka" onClick=${() => bukaSumber(s)}><${Icon} n="bookopen" s=${16} />Baca di ${namaBuka(s)}</button></div>` : null}</div>`; })}</section>`;
 }
+// soal di bank yang sama maksudnya dengan pertanyaan: dari situ video & artikel terkaitnya
+const _idT = new Map();
+function idTerkait(m, tanya) {
+  if (m.bank) return m.bank; if (m.lokal || m.henti || !/^(langsung|penerapan)$/.test(m.status || "")) return "";
+  if (!_idT.has(tanya)) { const l = cariTanya(tanya); _idT.set(tanya, l[0] && (cocokTegas(l[0]) || cocokKira(l)) ? l[0].m.id : ""); }
+  return _idT.get(tanya);
+}
 function Jawaban({ m, tanya, akhir, lebar, onUmpan, onRujuk, onPdf }) {
   if (m.err) return html`<div class="tk-j galat"><p>${m.t}</p><button type="button" class="fq-btn2" onClick=${() => { C.msgs = C.msgs.slice(0, -2); kirimTanya(tanya); }}>Coba lagi</button></div>`;
   const st = STATUS[m.status], sb = m.sumber || [], rujuk = n => sb[n - 1] ? html`<button type="button" class="tk-no" aria-label=${"Rujukan " + n + ": " + labelSumber(sb[n - 1])} onClick=${() => onRujuk(sb[n - 1])}>${n}</button>` : m.alir ? html`<span class="tk-no">${n}</span>` : null;
@@ -139,6 +148,7 @@ function Jawaban({ m, tanya, akhir, lebar, onUmpan, onRujuk, onPdf }) {
       ${m.status === "pilihan" && akhir ? html`<div class="tk-pilih">${m.lanjut.map(q => { const p = soalPas(q); return html`<${BarisSoal} m=${p || { t: q }} onPilih=${() => kirimTanya(q, p && p.id)} />`; })}${m.kutip ? html`<button type="button" class="tk-cari" onClick=${() => cariKutipan(m, tanya)}><${Icon} n="search" s=${16} />Bukan itu, cari di isi kitab</button>` : null}</div>` : null}
       ${m.status === "pilihan" || m.status === "sapa" ? null : html`<div class="tk-aksi"><${TombolJawab} data=${data} onPdf=${onPdf} />
         ${(m.lokal && !m.bank) || m.henti || (nav.user && nav.user.kind === "tamu") ? null : html`<span class="tk-um"><button type="button" class=${m.umpan === "naik" ? "on" : ""} disabled=${!!m.umpan} aria-label="Jawaban membantu" onClick=${() => onUmpan(m, "naik")}><${Icon} n="jempol" s=${17} /></button><button type="button" class=${m.umpan === "turun" ? "on" : ""} disabled=${!!m.umpan} aria-label="Jawaban kurang tepat" onClick=${() => onUmpan(m, "turun")}><${Icon} n="jempolTurun" s=${17} /></button></span>`}</div>`}
+      ${idTerkait(m, tanya) ? html`<${Terkait} id=${idTerkait(m, tanya)} kategori=${(masalahFq(idTerkait(m, tanya)) || {}).bab === "tajwid" ? "tajwid" : "fiqih"} />` : null}
       ${akhir && m.status !== "pilihan" && (m.lanjut || []).length ? html`<div class="tk-lanjut"><b>${m.status === "kutipan" || m.status === "tidak-ada" ? "Mungkin maksud Anda" : m.kira ? "Atau yang ini?" : "Lanjut bertanya"}</b>${m.lanjut.map(q => { const p = soalPas(q); return html`<${BarisSoal} m=${p || { t: q }} onPilih=${() => kirimTanya(q, p && p.id)} />`; })}</div>` : null}`}
   </article>`;
 }

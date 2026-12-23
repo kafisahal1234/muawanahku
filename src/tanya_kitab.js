@@ -5,7 +5,7 @@
 // 3) AI membaca bagian itu (boleh mencari lagi sendiri lewat alat) lalu menjawab HANYA dari sana, dengan nomor rujukan [S1].
 //    Rujukan yang tidak ada dibuang. Teks Arab tidak ditulis AI, selalu diambil dari kitabnya.
 // 4) Tanpa AI (tanpa sinyal, jatah habis, gangguan): jawabLokal() menyusun jawaban dari kutipan kitab yang paling dekat.
-import { teksSoal } from "./susun_jawab.js";
+import { teksSoal, judulIndo } from "./susun_jawab.js";
 import { KITAB, kitabById } from "./maktabah_data.js";
 import { halamanDari, normAr, hapusHarakat } from "./maktabah_isi.js";
 import { paragraf } from "./paragraf.js";
@@ -96,7 +96,7 @@ function* indeks(D) {
   return { D, pos, len, rata: tot / (D.length || 1) };
 }
 // ---------- bank tanya jawab (v8.61) ----------
-const teksBank = m => [m.ringkas, ...(m.poin || []).map(([j, l]) => `${j}: ${l.join(" ")}`), (m.contoh || []).length && "Contoh: " + m.contoh.join(" "), ...(m.indo || []).map(([o, t]) => `Praktik di Indonesia (${o}): ${t}`)].filter(Boolean).join("\n");
+const teksBank = m => [m.ringkas, ...(m.poin || []).map(([j, l]) => `${j}: ${l.join(" ")}`), (m.contoh || []).length && "Contoh: " + m.contoh.join(" "), ...(m.indo || []).map(([o, t]) => `${judulIndo(m)} (${o}): ${t}`)].filter(Boolean).join("\n");
 const sumberDasar = d => ({ sb: (kitabById(d.k) || {}).judul || "", jd: d.judul, bab: d.bab, jn: "kitab", ar: d.ar, tr: d.tr, sumber: d.sumber, buka: ["maktabahBaca", { k: d.k, n: d.n, b: d.b, tr: 1 }] });
 export const terkaitBank = (m, n = 3) => { const l = MASALAH.filter(x => x.bab === m.bab && x.id !== m.id), s = l.filter(x => x.sub === m.sub), i = s.findIndex(x => MASALAH.indexOf(x) > MASALAH.indexOf(m)); return [...(i > 0 ? [...s.slice(i), ...s.slice(0, i)] : s), ...l.filter(x => x.sub !== m.sub)].slice(0, n); };
 // jawaban siap pakai dari bank (tanpa AI): tersusun, dengan rujukan ke teks kitabnya
