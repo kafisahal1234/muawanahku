@@ -110,7 +110,13 @@ BAG = [("muqad", "Muqaddimah", "خُطْبَةُ الْكِتَابِ"), ("ilmu1
        ("nik1", "Adab Nikah, bab 1: Menikah atau tidak", "التَّرْغِيْبُ فِي النِّكَاحِ وَعَنْهُ"),
        ("nik2", "Adab Nikah, bab 2: Akad dan memilih istri", "شُرُوْطُ الْعَقْدِ وَأَحْوَالُ الْمَرْأَةِ"),
        ("nik3", "Adab Nikah, bab 3: Kewajiban suami", "آدَابُ الْمُعَاشَرَةِ وَمَا عَلَى الزَّوْجِ"),
-       ("nik4", "Adab Nikah, bab 3: Kewajiban istri", "حُقُوْقُ الزَّوْجِ عَلَيْهَا")]
+       ("nik4", "Adab Nikah, bab 3: Kewajiban istri", "حُقُوْقُ الزَّوْجِ عَلَيْهَا"),
+       ("kas0", "Mencari Nafkah: Muqaddimah", "كِتَابُ آدَابِ الْكَسْبِ وَالْمَعَاشِ"),
+       ("kas1", "Mencari Nafkah, bab 1: Keutamaan bekerja", "فَضْلُ الْكَسْبِ وَالْحَثُّ عَلَيْهِ"),
+       ("kas2", "Mencari Nafkah, bab 2: Ilmu jual beli", "عِلْمُ الْكَسْبِ"),
+       ("kas3", "Mencari Nafkah, bab 3: Adil dan menjauhi zalim", "الْعَدْلُ وَاجْتِنَابُ الظُّلْمِ فِي الْمُعَامَلَةِ"),
+       ("kas4", "Mencari Nafkah, bab 4: Ihsan dalam muamalah", "الْإِحْسَانُ فِي الْمُعَامَلَةِ"),
+       ("kas5", "Mencari Nafkah, bab 5: Menjaga agama saat berdagang", "شَفَقَةُ التَّاجِرِ عَلٰى دِيْنِهِ")]
 d = {"id": "ihya", "judul": "Ihya' Ulumiddin", "ar": "إِحْيَاءُ عُلُوْمِ الدِّيْنِ", "satuan": "Halaman", "bagian": [{"id": i, "j": j, "ar": a, "fasal": [f["n"] for f in fasal if f["b"] == i]} for i, j, a in BAG if tulis[i]],
      "fasal": [{k: v for k, v in f.items() if k != "b"} for f in fasal]}
 OUT = os.path.join(D, "../../../src/kitab_ihya.js")

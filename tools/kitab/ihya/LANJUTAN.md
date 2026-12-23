@@ -4,9 +4,9 @@ Catatan serah terima supaya siapa pun bisa meneruskan. Diperbarui setiap rilis.
 
 ## Posisi terakhir
 
-- Terbit: Muqaddimah, Kitab Ilmu, Qawa'idul 'Aqa'id, Asrar Thaharah, Shalat, Zakat, Puasa, Haji, Adab Tilawah Al-Qur'an, Dzikir & Doa, Tertib Wirid (rubu' ibadah lengkap), Adab Makan, Adab Nikah = halaman n 0–648 (`i05.txt`–`i77.txt`, bab 5 Kitab Ilmu di `i1.json`–`i4.json`).
-- **Berikutnya: Kitab Adab Mencari Nafkah**, baris OpenITI 17128–18338, n mulai 649, berkas mulai `i78.txt`.
-- Sesudahnya: Halal Haram 18339, Persaudaraan 21424, 'Uzlah 24033, Safar 25087, Sama' 26202, Amar Ma'ruf 27991, Akhlak Nabi 30326, lalu rubu' muhlikat mulai 30923 (berkas sumber 69.625 baris).
+- Terbit: Muqaddimah, Kitab Ilmu, Qawa'idul 'Aqa'id, Asrar Thaharah, Shalat, Zakat, Puasa, Haji, Adab Tilawah Al-Qur'an, Dzikir & Doa, Tertib Wirid (rubu' ibadah lengkap), Adab Makan, Adab Nikah, Mencari Nafkah = halaman n 0–685 (`i05.txt`–`i82.txt`, bab 5 Kitab Ilmu di `i1.json`–`i4.json`).
+- **Berikutnya: Kitab Halal dan Haram**, baris OpenITI 18339–21423, n mulai 686, berkas mulai `i83.txt`.
+- Sesudahnya: Persaudaraan 21424, 'Uzlah 24033, Safar 25087, Sama' 26202, Amar Ma'ruf 27991, Akhlak Nabi 30326, lalu rubu' muhlikat mulai 30923 (berkas sumber 69.625 baris).
 - Tafsir Jalalain juz 1–29: **dilewati dulu, jangan dikerjakan sampai pemilik aplikasi memintanya** (keputusan 23 Des 2026).
 
 ## Keputusan pemilik aplikasi
@@ -25,7 +25,7 @@ Catatan serah terima supaya siapa pun bisa meneruskan. Diperbarui setiap rilis.
 1. `python3 -I tools/kitab/ihya/alat/lihat.py $F <baris awal> <baris akhir>`: teks per paragraf, sudah bersih dari penanda halaman.
 2. `python3 -I tools/kitab/ihya/alat/takh.py $J "<awal frasa matan>" "<akhir frasa>"`: takhrij Al-'Iraqi di antara dua kalimat matan. `alat/cj.py $J "frasa"` mencari letak satu frasa.
 3. `python3 tools/kitab/ihya/alat/tj.py 4:145 2:197`: terjemah Kemenag 2019 untuk ayat yang dikutip.
-4. Tulis `iNN.txt`: `# bagian | judul | judul Arab`, lalu baris Arab berharakat dan baris terjemahnya bergantian (paragraf ±30 kata Arab, paling banyak ±60). Syair `~ shatr 1 ~ shatr 2`. Ayat `{surah:ayat|teks polos}`. Kata yang hilang di sumber ditulis dalam `[ ]`.
+4. Tulis `iNN.txt`: `# bagian | judul | judul Arab`, lalu baris Arab berharakat dan baris terjemahnya bergantian (paragraf ±30 kata Arab, paling banyak ±60). Syair `~ shatr 1 ~ shatr 2`. Ayat `{surah:ayat|teks polos}`. Kata yang hilang di sumber dikembalikan lewat `BETUL`.
 5. Daftarkan bagian di `BATAS` (`urai.py`) dan `BAG` (`rakit.py`). Salah ketik sumber: `BETUL` di `urai.py` (kunci = baris awal bagian, tiap pola harus ketemu tepat sekali).
 6. `python3 tools/kitab/ihya/urai.py $F && python3 tools/kitab/ihya/rakit.py` harus "beda 0" dan tanpa pesan BETUL.
 7. Harakat: `node tools/kitab/ihya/alat/ambil.mjs <n awal> /tmp/cek`, lalu `KITAB_DIR=/tmp/cek/pola python3 tools/kitab/riyadh/cek_pola.py` dan `python3 tools/kitab/banding_harakat.py /tmp/cek/teks.json <folder CATT>`. Hasilnya dibaca satu per satu; model sering keliru, yang dibetulkan hanya yang memang salah.
