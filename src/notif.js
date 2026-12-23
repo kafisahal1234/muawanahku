@@ -1,7 +1,7 @@
 // Notifikasi HP (push) — Firebase Cloud Messaging untuk web.
 // HP mendaftar sekali (izin + alamat notifikasi disimpan di mk_pushToken); pengirimnya jadwal otomatis GitHub Actions (tools/notif).
 // Kunci Web Push (VAPID, publik) diisi Admin di layar Notifikasi → disimpan di Kalender/setelan.
-import { diAndroid } from "./dalam_android.js";
+import { diAndroid, diIos } from "./dalam_android.js";
 import { useState, useEffect } from "preact/hooks";
 import { html, nav, useApp, Icon, SubHeader, Btn, Card, Field } from "./ui.js";
 import { S, put, tulisLangsung, hapusLangsung, toast, sebelumKeluar } from "./store.js";
@@ -32,6 +32,7 @@ const katBawaan = () => Object.fromEntries(kategori().map(([k]) => [k, true]));
 const ios = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 const terpasang = () => (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
 export function statusPush() {
+  if (diIos()) return "app-ios"; // notifikasi web tidak ada di dalam aplikasi iPhone
   if (typeof window === "undefined" || !("Notification" in window) || !("serviceWorker" in navigator) || !("PushManager" in window)) return ios() && !terpasang() ? "ios-pasang" : "tidak-didukung";
   if (!window.isSecureContext) return "tidak-didukung";
   if (Notification.permission === "denied") return "diblokir";
@@ -42,7 +43,7 @@ export function statusPush() {
 async function sha(t) { const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("").slice(0, 40); }
 async function daftarSW() { let r = await navigator.serviceWorker.getRegistration(); if (!r) r = await navigator.serviceWorker.register("sw.js"); await navigator.serviceWorker.ready; return r; }
 async function messaging() { const m = await imp(`https://www.gstatic.com/firebasejs/${V}/firebase-messaging.js`); return { m, msg: m.getMessaging(firebaseApp()) }; }
-const perangkat = () => { const u = navigator.userAgent; return diAndroid() ? "Aplikasi Android" : /Android/.test(u) ? "Android" : ios() ? "iPhone/iPad" : /Windows/.test(u) ? "Windows" : /Mac/.test(u) ? "Mac" : "Perangkat lain"; };
+const perangkat = () => { const u = navigator.userAgent; return diAndroid() ? "Aplikasi Android" : diIos() ? "Aplikasi iPhone" : /Android/.test(u) ? "Android" : ios() ? "iPhone/iPad" : /Windows/.test(u) ? "Windows" : /Mac/.test(u) ? "Mac" : "Perangkat lain"; };
 
 // Satu HP bisa menerima notifikasi untuk BEBERAPA akun (seperti IG): setiap akun yang pernah masuk & mengaktifkan
 // tetap terdaftar walau keluar/ganti akun. Data di HP: { token, akun: { <uid>: { id, nama } }, segar }.
@@ -173,6 +174,7 @@ export function AjakNotif() {
 // ---------- layar Notifikasi (Akun → Notifikasi) ----------
 const JUDUL = { aktif: ["Notifikasi aktif", "HP ini menerima semua pengingat dan info untuk akun yang sedang masuk. Ganti akun pun tetap aktif."], mati: ["Notifikasi belum aktif", "Izinkan sekali saja. Setelah itu HP ini otomatis tersambung ke akun mana pun yang sedang masuk, selama izin di pengaturan HP tidak dimatikan."],
   diblokir: ["Notifikasi diblokir", "Izin notifikasi untuk aplikasi ini ditolak. Buka pengaturan browser/HP → Notifikasi → izinkan MuawanahQu, lalu kembali ke sini."],
+  "app-ios": ["Info pondok ada di lonceng", "Di aplikasi iPhone, info pondok dibaca dari lonceng di Beranda dan belum muncul di layar HP. Adzan tetap berbunyi walau aplikasi ditutup. Aturnya di Jadwal Sholat."],
   "ios-pasang": ["Pasang aplikasi dulu", "Di iPhone/iPad, notifikasi hanya bisa diterima bila aplikasi dipasang: buka di Safari → tombol Bagikan → \"Tambah ke Layar Utama\", lalu buka dari ikon itu (minimal iOS 16.4)."],
   "tidak-didukung": ["Belum didukung di sini", "Browser ini tidak bisa menerima notifikasi. Pakai Chrome di Android, atau pasang aplikasi di iPhone lewat Safari."],
   "belum-siap": ["Menunggu Admin", "Notifikasi belum disiapkan. Admin perlu mengisi kunci Web Push sekali di halaman ini."] };
@@ -248,7 +250,7 @@ export function KotakNotif() {
   const st = statusPush();
   return html`<${SubHeader} title="Notifikasi" sub=${item.length ? `${kotakBelum()} belum dibaca` : "Pengingat & info terbaru"} right=${html`<button type="button" class="hdr-btn" aria-label="Pengaturan notifikasi" onClick=${() => nav.go("notifikasi")}><${Icon} n="settings" s=${21} /></button>`} />
     <div class="wrap kt-wrap">
-      ${st !== "aktif" ? html`<button type="button" class="kt-ajak" onClick=${() => nav.go("notifikasi")}><${Icon} n="bell" s=${18} /><span>${st === "ios-pasang" ? "Pasang aplikasi agar notifikasi muncul di HP" : "Aktifkan agar notifikasi juga muncul di layar HP"}</span><${Icon} n="right" s=${16} /></button>` : null}
+      ${st !== "aktif" && st !== "app-ios" ? html`<button type="button" class="kt-ajak" onClick=${() => nav.go("notifikasi")}><${Icon} n="bell" s=${18} /><span>${st === "ios-pasang" ? "Pasang aplikasi agar notifikasi muncul di HP" : "Aktifkan agar notifikasi juga muncul di layar HP"}</span><${Icon} n="right" s=${16} /></button>` : null}
       <button type="button" class="kt-peng" onClick=${() => nav.go("pengumuman")}><${Icon} n="megaphone" s=${18} /><span>Pengumuman pondok</span><${Icon} n="right" s=${16} /></button>
       ${_kotak.galat ? html`<div class="kt-galat"><${Icon} n="alert" s=${18} /><span>Riwayat notifikasi belum bisa dimuat. ${nav.user && nav.user.kind !== "wali" ? "Admin perlu menekan Publish aturan database terbaru di Firebase Console." : "Coba buka lagi nanti."}</span></div>` : null}
       ${!item.length ? html`<div class="kt-kosong"><span><${Icon} n="bell" s=${30} /></span><b>Belum ada notifikasi</b><p>Pengingat input, pengumuman, izin, milad, dan laporan akan muncul di sini.</p></div>` : null}

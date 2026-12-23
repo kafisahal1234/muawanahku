@@ -1,4 +1,4 @@
-// v9.30 Identitas tamu (permintaan pengguna 23 Des 2026): sebelum membuka menu, tamu menulis nama dan memilih umur (anak-anak, remaja, dewasa), sekali saja per HP.
+// v9.32 Identitas tamu (permintaan pengguna 23 Des 2026): sebelum membuka menu, tamu menulis nama dan memilih umur (anak-anak, remaja, dewasa), sekali saja per HP.
 // - Beranda, Kabar, Pondok, dan layar di BEBAS tetap terbuka tanpa mengisi. Penjaganya dipasang di nav.go (pasangPenjaga).
 // - HP: `mq:tamu-id` {nama, gol, ts}. Server: mk_tamu/<uid anonim> {nama, gol, email?, ts, terakhir}, hanya dibaca pemiliknya dan Admin.
 //   Nama tamu JANGAN ditampilkan ke umum (banyak yang masih anak-anak).

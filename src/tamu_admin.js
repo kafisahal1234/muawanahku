@@ -1,4 +1,4 @@
-// v9.30 Daftar Tamu (Admin): pengunjung tanpa akun yang sudah menulis nama & umur (mk_tamu, lihat tamu_id.js).
+// v9.32 Daftar Tamu (Admin): pengunjung tanpa akun yang sudah menulis nama & umur (mk_tamu, lihat tamu_id.js).
 import { useState, useEffect } from "preact/hooks";
 import { html, useApp, Icon, SubHeader, Kerangka, Confirm } from "./ui.js";
 import { S, toast } from "./store.js";

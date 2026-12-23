@@ -35,6 +35,11 @@ export function PemakaianAkun() {
   useApp(); const [l, setL] = useState(null), [gagal, setGagal] = useState(false), [tab, setTab] = useState("staf"), [q, setQ] = useState(""), [pilih, setPilih] = useState(null), [tanya, setTanya] = useState(null), [batas, setBatas] = useState(40);
   useEffect(() => { if (!S.cloud) { setL(bacaLokal()); return; } return dengarTerbaru("perangkat", "ts", 1500, (d, e) => { setGagal(!!e); setL(e ? [] : d || []); }); }, []);
   const isi = useMemo(() => inputTerakhir(), [S.ver]);
+  // v9.30: akun yang kata sandinya masih bawaan (nama panggilan + 123) ditandai, supaya Admin bisa mengingatkan
+  const [bawaan, setBawaan] = useState({});
+  useEffect(() => { let hidup = true; Promise.all(L.staffAktif().map(async s => { const o = s.username && L.akunOv(s.username), h = (o && o.hash) || s.sandiHash; return [s.id, !!h && h === await L.sha(s.username + ":" + L.sandiReset(s))]; }))
+    .then(x => { if (hidup) setBawaan(Object.fromEntries(x)); }); return () => { hidup = false; }; }, [S.data.akun, S.data.staffEdit]);
+  const nBawaan = tab === "staf" ? Object.values(bawaan).filter(Boolean).length : 0;
   const per = {}; (l || []).forEach(d => (per[d.pelaku] = per[d.pelaku] || []).push(d));
   const semua = tab === "staf" ? L.staffAktif().map(s => ({ id: s.id, nama: s.nama, ket: (s.roles || []).map(r => L.ROLE_LABEL[r]).join(", "), isi: isi[s.id] || 0 }))
     : L.santriList().map(s => ({ id: "w_" + s.id, nama: "Wali " + s.nama, ket: `Kelas ${s.kelas}`, isi: null }));
@@ -50,10 +55,11 @@ export function PemakaianAkun() {
     <${Seg} small items=${[["staf", "Ustadz"], ["wali", "Wali santri"]]} value=${tab} onChange=${v => { setTab(v); setBatas(40); }} />
     ${l === null ? html`<${Card}><${Kerangka} n=${6} /></${Card}>` : html`
       <p class="ph-info">${gagal ? html`<b>Catatan HP belum bisa dibaca.</b> Aturan database terbaru belum dipasang.` : html`<b>${lama.length} dari ${baris.length} akun</b> tidak dipakai lebih dari 7 hari. Pembukaan aplikasi dicatat sejak 22 Desember 2026.`}</p>
+      ${nBawaan ? html`<p class="ph-info"><b>${nBawaan} akun masih memakai sandi awal</b> (nama panggilan + 123) yang mudah ditebak. Minta pemiliknya mengganti di menu Akun.</p>` : null}
       <${SearchBox} value=${q} onInput=${v => { setQ(v); setBatas(40); }} ph="Cari nama" />
       ${cari.length ? html`<${Card} cls="ph-daftar">${cari.slice(0, batas).map(a => html`<div class="ph-br pa-br" key=${a.id}><button type="button" class="ph-nm" onClick=${() => setPilih(a.id)}>
         <span><b>${a.nama}</b><small>${a.ket}</small></span><${Icon} n="right" s=${17} /></button>
-        <p class="ph-seb pa-t">${a.buka ? `Dibuka ${lalu(a.buka)}` : "Belum tercatat membuka"}${a.isi === null ? "" : a.isi ? `, mengisi ${lalu(a.isi)}` : ", belum pernah mengisi"}</p></div>`)}</${Card}>` : html`<${Empty} t="Nama tidak ditemukan" />`}
+        <p class="ph-seb pa-t">${a.buka ? `Dibuka ${lalu(a.buka)}` : "Belum tercatat membuka"}${a.isi === null ? "" : a.isi ? `, mengisi ${lalu(a.isi)}` : ", belum pernah mengisi"}</p>${tab === "staf" && bawaan[a.id] ? html`<p class="ph-seb pa-t pa-sandi">Sandi masih awal</p>` : null}</div>`)}</${Card}>` : html`<${Empty} t="Nama tidak ditemukan" />`}
       ${cari.length > batas ? html`<${Btn} kind="ghost" onClick=${() => setBatas(batas + 60)}>Tampilkan lagi</${Btn}>` : null}`}
     ${kini ? html`<${Sheet} open title=${kini.nama} onClose=${() => setPilih(null)}>
       ${kini.hp.length ? html`<p class="ph-info">HP yang sedang masuk ke akun ini. HP yang dikeluarkan harus memasukkan kata sandi lagi. Bila sandinya diketahui orang lain, ganti juga sandinya.</p>
