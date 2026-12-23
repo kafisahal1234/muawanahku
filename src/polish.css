@@ -7901,3 +7901,45 @@ html[data-tema=gelap] .mk-jawab.n-awas header b{color:#E0B86A}
 .tk-asal button:focus-visible{outline:2px solid var(--tk-hijau);outline-offset:-2px}
 .tk-lanjut{margin-top:18px}.tk-lanjut>b{display:block;margin-bottom:8px;font-size:12px;font-weight:800;letter-spacing:.9px;text-transform:uppercase;color:var(--tk-hijau)}
 @media (prefers-reduced-motion:reduce){.jk-buku,.jk-lembar .jk-hal::after,.jk-rak li,.tk-j .sj-cap{animation:none!important}.jk-bayang{display:none}.jk-lembar{animation:none!important;transform:rotateY(180deg)}.jk-hal i{animation:none!important;transform:scaleX(1)}}
+
+/* ===== v9.40 Menu Beranda 2 baris untuk semua akun (HP 4 kolom, PC 8 kolom) + Beranda PC selebar layar ===== */
+.ubin{display:grid;gap:16px}
+html .ubin .tiles{grid-template-columns:repeat(var(--kol),minmax(0,1fr))!important;margin:0!important}
+html .ubin .tiles>.tile.home-menu-more{grid-column:auto!important}
+.atur-menu{display:inline-flex;align-items:center;gap:5px;min-height:44px;margin:-10px -8px -10px 0;padding:0 8px;border:0;border-radius:12px;background:none;color:#0B6B43;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
+.atur-menu:focus-visible{outline:2px solid #0E8A52;outline-offset:-4px}
+html[data-tema=gelap] .atur-menu{color:#8FDDB3}
+.tm-j2{display:inline-flex;align-items:center;gap:6px}
+.app.tamu .atur-menu{margin:0;color:var(--bata-teks,#0F6B5D)}
+html .app.tamu .tm-ubin{display:block}
+html .app.tamu .tm-ubin .ubin{gap:6px}html .app.tamu .tm-ubin .tiles{gap:6px 0!important}
+.bd-kol>div{min-width:0}.bd-kol>div:empty{display:none}
+@media (min-width:1024px) and (hover:hover) and (pointer:fine){
+  .atur-menu:hover{background:rgba(14,138,82,.08)}
+  html .ubin{gap:12px}html .ubin .tiles{gap:0 8px!important}
+  /* Beranda memakai seluruh lebar di kanan panel; halaman lain tetap dibatasi supaya nyaman dibaca */
+  .app>.scr:has(>.ht-pin),.app>.scr:has(>.tm>.tmh){max-width:none!important}
+  .app>.scr:has(>.ht-pin),.app>.scr:has(>.tm>.tmh){padding-left:0!important;padding-right:0!important}
+  .app>.scr:has(>.ht-pin)>.wrap{max-width:1712px;margin-inline:auto!important;padding-inline:32px!important}
+  .ht-pin header.ht.ht-geser.ht-polos.ht-setengah{margin:0!important;border-radius:0!important;padding-bottom:86px!important}
+  .ht-pin .ht .ht-row.ht-tetap{left:0;right:0;max-width:1712px;margin-inline:auto;padding-inline:32px}
+  .ht-pin .hc.hc-setengah{width:auto!important;max-width:1648px;margin:-72px 32px 0!important}
+  /* kartu sholat jadi satu baris: tanggal, jam + hitung mundur, bilah waktu */
+  .ht-pin .hc.hc-setengah .ks.ks3{grid-template-columns:auto auto minmax(0,1fr);grid-template-rows:auto auto;gap:8px 36px;align-items:center;padding:14px 24px!important}
+  .ht-pin .ks3 .ks-tgl{grid-area:1/1/3/2;display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding-right:36px;border-right:1px solid rgba(20,80,55,.14)}
+  .ht-pin .ks3 .ks-garis{display:none}
+  .ht-pin .ks3 .ks3-utama{grid-area:1/2/3/3;gap:36px}
+  .ht-pin .ks3 .ks-bar{grid-area:1/3/2/4;align-self:end}.ht-pin .ks3 .ks-bawah{grid-area:2/3/3/4;align-self:start}
+  html[data-tema=gelap] .ht-pin .ks3 .ks-tgl{border-color:rgba(255,255,255,.14)}
+  .bd-kol{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto 1fr;gap:0 16px;align-items:start}
+  .bd-kol>div:nth-child(1){grid-area:1/1}.bd-kol>div:nth-child(2){grid-area:2/1}.bd-kol>div:nth-child(3){grid-area:1/2/3/3}
+  /* tamu */
+  .app>.scr:has(>.tm>.tmh)>.tm{max-width:1712px;margin-inline:auto;padding-inline:32px}
+  .app .tm .tmh{grid-template-columns:minmax(0,min(54%,700px)) minmax(0,1fr)}
+}
+@media (min-width:1500px) and (hover:hover) and (pointer:fine){
+  .bd-kol{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto}
+  .bd-kol>div:nth-child(1){grid-area:1/1}.bd-kol>div:nth-child(2){grid-area:1/2}.bd-kol>div:nth-child(3){grid-area:1/3}
+  .bd-kol:has(>div:nth-child(1):empty){grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .bd-kol:has(>div:nth-child(1):empty)>div:nth-child(2){grid-area:1/1}.bd-kol:has(>div:nth-child(1):empty)>div:nth-child(3){grid-area:1/2}
+}

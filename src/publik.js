@@ -8,6 +8,7 @@
 // Salinan disusun otomatis oleh HP akun ustadz/staf yang sedang membuka aplikasi (sama seperti data ringkas santri),
 // dari kabarItems() yang sama dengan akun lain. Pengingat ibadah (Al-Kahfi, dzikir) dihitung sendiri di HP tamu.
 import { useEffect, useRef, useState } from "preact/hooks";
+import { menuBeranda, UbinMenu, TombolAtur } from "./s_home.js";
 import { html, nav, useApp, Icon, Sheet, Seg, SubHeader, Kerangka, Tile, Tunda } from "./ui.js";
 import { S, segarkanTampilan, toast } from "./store.js";
 import * as L from "./logic.js";
@@ -217,6 +218,9 @@ export const MENU = () => [
   ["Kajian", [["videoI", "Video", "video"], ["artikelI", "Artikel", "artikel"], ["iqra", "Hadits", "maktabahKitab", { k: "arbain" }], ["bintang", "Kuis Islami", "kuis"]]],
 ];
 const warnaMenu = ic => (ic === "bintang" ? "gold" : "teal");
+// urutan bawaan di Beranda: Video & Artikel tidak didahulukan karena sudah ada raknya sendiri di bagian Kajian
+const URUT_TAMU = ["Al-Qur'an", "Dzikir & Doa", "Jadwal Sholat", "Tajwid", "Fiqih", "Kitab", "Kuis Islami", "Tafsir", "Tanya Kitab", "Hadits", "Video", "Artikel"], letakTamu = l => { const i = URUT_TAMU.indexOf(l); return i < 0 ? 99 : i; };
+export const menuTamu = () => MENU().flatMap(x => x[1]).sort((a, b) => letakTamu(a[1]) - letakTamu(b[1])).map(([icon, label, ke, p]) => ({ icon, label, color: warnaMenu(icon), go: () => nav.go(ke, p || {}) }));
 
 // ---------------- kepala Beranda tamu (v8.80): foto/poster bersih → nama pondok → waktu sholat sederhana (v8.81: tanpa gambar, keputusan pengguna) ----------------
 function KepalaTamu() {
@@ -253,7 +257,7 @@ export function TamuBeranda() {
   useApp();
   return html`<div class="tm"><${KepalaTamu} />
     <div class="wrap tm-isi">
-      <section class="tm-menu"><${Judul} t="Menu" aksi="Cari" ke=${() => nav.go("cariSemua")} /><div class="tm-ubin">${MENU().flatMap(x => x[1]).map(([ic, t, ke, p]) => html`<${Tile} icon=${ic} label=${t} color=${warnaMenu(ic)} onClick=${() => nav.go(ke, p || {})} />`)}</div></section>
+      <section class="tm-menu"><header class="tm-j"><h2>Menu</h2><span class="tm-j2"><${TombolAtur} /><button type="button" onClick=${() => nav.go("cariSemua")}>Cari<${Icon} n="right" s=${15} w=${2.4} /></button></span></header><div class="tm-ubin"><${UbinMenu} m=${menuBeranda(null)} /></div></section>
       <${LanjutQuran} />
       <${AjakSimpan} /><${AjakPasangTamu} />
       <div class="tm-dua"><${KartuHariIni} /><${SeringDitanya} /></div>
@@ -311,7 +315,7 @@ export function SisiTamu() {
 }
 export const TAMU_TABS = { home: TamuBeranda, kabarTab: KabarTamuTab, info: InfoPondok };
 // layar yang boleh dibuka tamu (selain itu kembali ke Beranda tamu). Tidak termasuk: foto kitab/PDF (bacaPdf, iqra) dan semua menu akun.
-export const LAYAR_TAMU = new Set(["masuk", "cariSemua", "kuisTema", "kuisMain", "kuisGame", "kuisSambung", "pasangAplikasi", "ulasan", "kabarTamu", "quran", "quranHalaman", "quranAyat", "quranSimpan", "quranCari", "tafsir", "tafsirAyat", "quranAtur", "quranUnduh", "quranTajwid", "dzikir", "dzikirKoleksi", "dzikirBaca", "tasbih", "sholat", "privasi", "tentang", "artikel", "artikelBaca", "artikelWeb", "video", "videoTonton", "kuis",
+export const LAYAR_TAMU = new Set(["masuk", "semuaMenu", "cariSemua", "kuisTema", "kuisMain", "kuisGame", "kuisSambung", "pasangAplikasi", "ulasan", "kabarTamu", "quran", "quranHalaman", "quranAyat", "quranSimpan", "quranCari", "tafsir", "tafsirAyat", "quranAtur", "quranUnduh", "quranTajwid", "dzikir", "dzikirKoleksi", "dzikirBaca", "tasbih", "sholat", "privasi", "tentang", "artikel", "artikelBaca", "artikelWeb", "video", "videoTonton", "kuis",
   "tajwid", "tajwidBab", "tajwidMateri", "tajwidUji", "tajwidMain", "bukuTopik", "bukuLatihan", "fiqih", "fiqihBab", "fiqihMasalah", "tanyaKitab", "kitabDaftar", "kitabFasal", "belajarKitab", "belajarKuis", "maktabah", "maktabahKitab", "maktabahBaca", "maktabahPengarang"]);
 // tautan yang dibagikan (#buka=…) dibuka tanpa akun: Kabar → posting itu, layar umum → layarnya
 export function bukaTautanTamu(o) {

@@ -26,10 +26,15 @@ async def layar(b, w, h, tema):
     await pg.goto(URL); await pg.wait_for_selector(".tmh", timeout=20000); await pg.wait_for_timeout(3800)  # pengunjung baru langsung ke Beranda
     foto = lambda nama, **k: pg.screenshot(path=str(O / f"{n}_{nama}.png"), **k)
     await foto("1_beranda"); await lebar(pg, n + " beranda")
-    cek(await pg.locator(".tm-ubin .tile").count() == MENU, f"{n} jumlah menu")
-    for i in range(MENU):
-        t = pg.locator(".tm-ubin .tile").nth(i); nama = (await t.inner_text()).strip().replace("\n", " ")
-        await t.click(); await pg.wait_for_timeout(1500)
+    cek(await pg.locator(".tm-ubin .tile").count() == (8 if w < 1024 else MENU), f"{n} jumlah menu")  # v9.40: HP 7 + Lainnya
+    semua = await pg.evaluate("[...document.querySelectorAll('.tm-ubin .tile-lb')].map(x=>x.textContent.trim())")
+    if "Lainnya" in semua:
+        await pg.locator(".home-menu-more").click(); await pg.wait_for_timeout(500); semua = await pg.evaluate("[...document.querySelectorAll('.scr .tile-lb')].map(x=>x.textContent.trim())"); await pg.evaluate("__nav.home()"); await pg.wait_for_selector(".tmh")
+    cek(len(semua) == MENU, f"{n} semua menu {semua}")
+    for i, nama in enumerate(semua):
+        t = pg.locator(f".scr .tile:has(.tile-lb:text-is(\"{nama}\"))")
+        if not await t.count(): await pg.locator(".home-menu-more").click(); await pg.wait_for_timeout(500)
+        await t.first.click(); await pg.wait_for_timeout(1500)
         teks = await pg.locator(".app>.scr").first.inner_text()
         cek(len(teks) > 60 and "Khusus akun pondok" not in teks and await pg.locator(".tmh").count() == 0, f"{n} menu {nama} kosong/terkunci")
         await lebar(pg, f"{n} {nama}"); await foto(f"2_{i:02d}_{nama.lower().replace(' ', '_').replace(chr(39), '')}")
