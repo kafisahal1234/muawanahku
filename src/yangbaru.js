@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v9.47", tgl: "23 Des 2026", penting: true,
+    staf: ["Kuis Islami tampil baru dan untuk semua umur: pilih Anak-anak, Remaja, atau Dewasa, soalnya menyesuaikan.", "Main bergambar untuk adik yang belum bisa membaca: huruf, berhitung, hewan di Al-Qur'an, dan lainnya.", "Main bersama keluarga: 2 sampai 4 orang bergantian di satu HP.", "Papan juara kini tampil di halaman utama kuis dan setelah setiap permainan."],
+    wali: ["Kuis Islami tampil baru dan untuk semua umur: pilih Anak-anak, Remaja, atau Dewasa, soalnya menyesuaikan.", "Main bergambar untuk adik yang belum bisa membaca.", "Main bersama keluarga: 2 sampai 4 orang bergantian di satu HP.", "Papan juara kini tampil di halaman utama kuis."] },
   { v: "v9.46", tgl: "23 Des 2026", penting: false,
     staf: ["Kabar milad santri tampil lagi untuk tamu, hanya tanggal dan bulannya, tanpa umur dan tahun lahir."],
     wali: [] },

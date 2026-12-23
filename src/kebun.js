@@ -7,6 +7,8 @@ import * as L from "./logic.js";
 export const TANAMAN = {
   fiqih: { n: "zaitun", qs: [95, 1], ayat: "At-Tin: 1" }, quran: { n: "kurma", qs: [19, 25], ayat: "Maryam: 25" }, tajwid: { n: "anggur", qs: [16, 11], ayat: "An-Nahl: 11" },
   adab: { n: "delima", qs: [55, 68], ayat: "Ar-Rahman: 68" }, asma: { n: "tin", qs: [95, 1], ayat: "At-Tin: 1" }, doa: { n: "bidara", qs: [56, 28], ayat: "Al-Waqi'ah: 28" },
+  rukun: { n: "zaitun", qs: [24, 35], ayat: "An-Nur: 35" }, sholatku: { n: "anggur", qs: [16, 67], ayat: "An-Nahl: 67" }, adabku: { n: "delima", qs: [6, 99], ayat: "Al-An'am: 99" }, hurufku: { n: "tin", qs: [95, 1], ayat: "At-Tin: 1" }, surahku: { n: "kurma", qs: [50, 10], ayat: "Qaf: 10" },
+  pergaulan: { n: "pisang", qs: [56, 29], ayat: "Al-Waqi'ah: 29" }, harian: { n: "pisang", qs: [56, 29], ayat: "Al-Waqi'ah: 29" }, bekal: { n: "bidara", qs: [56, 28], ayat: "Al-Waqi'ah: 28" },
 };
 const BESAR = [0, 0.66, 0.76, 0.85, 0.93, 1]; // besar pohon menurut jumlah level lulus
 // letak dahan 1–5 (yang pertama di depan-tengah)
@@ -51,6 +53,14 @@ function Anggur({ isi, bt }) {
     ${RAMBAT.map(([x, y], i) => html`<${Dahan} key=${i} i=${i} isi=${isi[i]} bt=${bt[i] || 0} buah=${k => [[[-6, 21], [0, 20], [6, 21]], [[-3, 27], [3, 27], [0, 33]], [[-9, 27], [9, 27], [0, 26]]][k].map(([a, b]) => html`<circle cx=${x + a} cy=${y + b} r="3.9" fill=${["#7A3E96", "#8D4DAA", "#6A3386"][k]} /><circle cx=${x + a - 1.2} cy=${y + b - 1.3} r="1" fill="#D2A8E0" />`)}>
       <path d=${`M${x - 14} ${y + 2}q-1-11 7-12 1-8 8-7 8-1 8 7 8 1 6 12 1 8-7 8-3 5-8 3-6 2-8-3-6 0-6-8z`} fill="#3D8A47" /><path d=${`M${x - 8} ${y - 1}q1-9 8-10 7 1 8 10-3 7-8 7-6 0-8-7z`} fill="#62AC57" /><path d=${`M${x} ${y + 5}V${y - 7}M${x} ${y}l-5-4M${x} ${y}l5-4`} stroke="#B4DC8C" stroke-width="1.4" fill="none" stroke-linecap="round" /></${Dahan}>`)}`;
 }
+// pisang: tiap dahan = sehelai daun lebar, buahnya menggantung di tandan tengah
+const DAUN_PSG = [[60, 8], [22, 24], [98, 24], [12, 54], [108, 54]], TANDAN_PSG = [[60, 62], [50, 60], [70, 60], [54, 71], [66, 71]];
+function Pisang({ isi, bt }) {
+  return html`<path d="M50 123c3-20 4-50 5-76h11c1 26 1 56 5 76z" fill="#9DBB62" /><path d="M57 122c1-24 2-48 3-74M65 122c0-22-1-46-2-70" stroke="#7C9A48" stroke-width="2" fill="none" />
+    ${[3, 4, 0, 1, 2].map(i => { const [x, y] = DAUN_PSG[i], kx = i ? (x < 60 ? 24 : 96) : 60, dx = i ? 0 : 13; return html`<g key=${"d" + i} class="kbn-pelepah" style=${`transform:scale(${isi[i]})`}><path d=${i ? `M60 48Q${kx} ${y - 14} ${x} ${y + 4}Q${kx} ${y + 22} 60 48z` : `M60 48Q${60 - dx - 6} 26 60 ${y}Q${60 + dx + 6} 26 60 48z`} fill=${i % 2 ? "#3A9A50" : "#57B25C"} /><path d=${i ? `M60 48Q${kx} ${y + 2} ${x} ${y + 4}` : `M60 48V${y + 3}`} stroke="#BFE39A" stroke-width="1.6" fill="none" stroke-linecap="round" /></g>`; })}
+    <circle cx="60" cy="48" r="6" fill="#7C9A48" />
+    ${TANDAN_PSG.map(([x, y], i) => html`<${Dahan} key=${i} i=${i} isi=${isi[i]} bt=${bt[i] || 0} buah=${k => { const a = x + [-4, 4, 0][k], b = y + [0, 0, 4][k]; return html`<path d=${`M${a - 1.5} ${b - 5}q-4 6 1 11 3 1 4-1-3-5 0-10z`} fill=${["#F3C435", "#E9B21C", "#F8D65A"][k]} stroke="#B98A12" stroke-width=".7" />`; }} />`)}`;
+}
 const Tunas = ({ n }) => html`<g class="kbn-tunas"><path d="M60 120V101" stroke="#5F9A4B" stroke-width="3.6" stroke-linecap="round" /><path d="M60 104C48 104 43 97 43 89c10 0 17 5 17 15z" fill="#5FAE58" /><path d="M60 101c0-11 7-16 17-16 0 9-6 16-17 16z" fill="#86C96B" /></g>`;
 
 /** bt = bintang per level [5]; isi = [indeks level, 0–1] dahan yang sedang tumbuh (saat bermain) */
@@ -59,7 +69,7 @@ export function Pohon({ t, bt, isi, kelas = "", label }) {
   const jml = d.reduce((a, x) => a + (x > 0 ? 1 : 0), 0), anggur = n === "anggur";
   return html`<svg class=${"kbn-pohon " + kelas} viewBox="0 0 120 130" role=${label ? "img" : null} aria-label=${label || null} aria-hidden=${label ? null : "true"}>
     <ellipse cx="60" cy="124" rx=${anggur && jml ? 56 : 14 + 22 * BESAR[jml]} ry="4.5" fill="#123B2A" opacity=".2" /><path d=${`M${anggur && jml ? 12 : 42} 125q4-8 18-8t18 8z`} fill="#8A6242" />
-    ${jml ? html`<g class="kbn-tumbuh" style=${`transform:scale(${anggur ? 0.86 + 0.14 * BESAR[jml] : BESAR[jml]})`}><g class="kbn-ayun">${n === "kurma" ? html`<${Kurma} isi=${d} bt=${bt} />` : anggur ? html`<${Anggur} isi=${d} bt=${bt} />` : html`<${Rindang} n=${n} isi=${d} bt=${bt} />`}</g></g>` : html`<${Tunas} />`}</svg>`;
+    ${jml ? html`<g class="kbn-tumbuh" style=${`transform:scale(${anggur ? 0.86 + 0.14 * BESAR[jml] : BESAR[jml]})`}><g class="kbn-ayun">${n === "kurma" ? html`<${Kurma} isi=${d} bt=${bt} />` : n === "pisang" ? html`<${Pisang} isi=${d} bt=${bt} />` : anggur ? html`<${Anggur} isi=${d} bt=${bt} />` : html`<${Rindang} n=${n} isi=${d} bt=${bt} />`}</g></g>` : html`<${Tunas} />`}</svg>`;
 }
 export const waktuLangit = () => { const j = L.sekarangWib().getHours(); return j < 5 || j >= 19 ? "malam" : j < 8 ? "pagi" : j < 16 ? "siang" : "sore"; };
 const Awan = ({ k }) => html`<svg class=${"kbn-awan a" + k} viewBox="0 0 90 34" aria-hidden="true"><path d="M14 32a11 11 0 0 1 1-22 17 17 0 0 1 32-3 13 13 0 0 1 21 7 9.5 9.5 0 0 1 7 18z" fill="currentColor" /></svg>`;
