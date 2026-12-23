@@ -7,6 +7,7 @@ import { S, toast, segarkanTampilan } from "./store.js";
 import { me } from "./common.js";
 import { dengarDoc, dengarTerbaru, tulisUlasan, aturUlasan, uidSaya } from "./cloud.js";
 import { waktuRelatif } from "./kabar.js";
+import { identitasTamu } from "./tamu_id.js";
 import { VERSI } from "./s_system.js";
 import { ringkasUlasan } from "../tools/notif/ulasan.mjs";
 
@@ -31,7 +32,7 @@ export function AjakNilai() {
 }
 export function Ulasan({ b }) {
   useApp(); const r = useRingkas(), ku = baca(KU), j = jenisKu(), m = j === "staff" ? me() : null;
-  const [v, setV] = useState(b || 0), [teks, setTeks] = useState(ku ? ku.teks : ""), [nama, setNama] = useState(ku && j === "tamu" ? ku.nama : ""), [sibuk, setSibuk] = useState(false), [ubah, setUbah] = useState(!ku || !!b);
+  const [v, setV] = useState(b || 0), [teks, setTeks] = useState(ku ? ku.teks : ""), [nama, setNama] = useState(j === "tamu" ? (ku ? ku.nama : (identitasTamu() || {}).nama || "") : ""), [sibuk, setSibuk] = useState(false), [ubah, setUbah] = useState(!ku || !!b);
   const kirim = async () => {
     setSibuk(true); const d = { bintang: v, teks: teks.trim().slice(0, 500), nama: (j === "staff" ? (m && m.nama) || "Ustadz" : j === "wali" ? "Wali santri" : nama.trim() || "Tamu").slice(0, 60), jenis: j, versi: VERSI.slice(0, 12), status: "tunggu", ts: Date.now() };
     try { if (S.cloud) await tulisUlasan(d); else tulis(KL, { ...(baca(KL) || {}), saya: { ...d, ubah: d.ts } }); tulis(KU, d); setUbah(false); toast("Terima kasih, penilaian Anda tersimpan"); segarkanTampilan(); }

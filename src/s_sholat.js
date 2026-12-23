@@ -1,6 +1,6 @@
 // Jadwal Sholat: kepala Beranda (semua akun) + layar lengkap gaya NU Online.
 // Hitungan di src/sholat.js (standar Kemenag RI). Lokasi disimpan di HP saja (tidak dikirim ke server).
-import { dariToko, TAUTAN_ADZAN } from "./dalam_android.js";
+import { diAndroid, TAUTAN_ADZAN } from "./dalam_android.js";
 import { useEffect, useMemo, useState } from "preact/hooks";
 import { html, Btn, Icon, nav, Sheet } from "./ui.js";
 import { toast } from "./store.js";
@@ -101,7 +101,7 @@ export function JadwalSholat() {
       <button type="button" class="shj-tgl-t" onClick=${() => setGeser(0)}><b>${L.fmtMasehi(tgl)}</b><small>${h}${hariIni ? "" : " · ketuk untuk hari ini"}</small></button>
       <button type="button" aria-label="Hari berikutnya" onClick=${() => setGeser(geser + 1)}><${Icon} n="right" s=${22} /></button></div>
     <ul class="shj-list">${URUTAN.map(k => html`<li class=${hariIni && s.kini === k ? "on" : ""}><span class="shj-ic"><${Icon} n=${IKON[k]} s=${20} /></span><b>${k}</b>${hariIni && s.kini === k ? html`<em>sedang berlangsung</em>` : hariIni && s.nx === k && !s.besok ? html`<em class="nx">berikutnya</em>` : null}<time>${fmtMenit(j[k])}</time></li>`)}</ul>
-    ${dariToko() ? html`<a class="shj-adzan" href=${TAUTAN_ADZAN}><${Icon} n="bell" s=${20} /><span><b>Atur adzan</b><small>Berbunyi walau aplikasi ditutup</small></span><${Icon} n="right" s=${18} /></a>` : html`<${TogAdzan} />`}
+    ${diAndroid() ? html`<a class="shj-adzan" href=${TAUTAN_ADZAN}><${Icon} n="bell" s=${20} /><span><b>Atur adzan</b><small>Berbunyi walau aplikasi ditutup</small></span><${Icon} n="right" s=${18} /></a>` : html`<${TogAdzan} />`}
     <p class="shj-cat"><${Icon} n="check" s=${16} /> Dihitung dengan standar Kemenag RI (Bimas Islam): Subuh −20°, Isya −18°, ihtiyath 2 menit. Hasilnya sama dengan jadwal resmi Kemenag. Bila berbeda dengan masjid setempat, ikuti pengumuman masjid.</p>
     <${LokasiSheet} open=${pilih} onClose=${() => setPilih(false)} lokasi=${lok} onPilih=${ganti} />
   </div>`;
@@ -151,7 +151,7 @@ export function PengingatSholat() {
     const cek = () => {
       const lok = bacaLokasi(), n = dinding(lok.zona), j = jadwalMenit(n.ymd, lok);
       const k = WAJIB.find(x => n.menit >= j[x] && n.menit < j[x] + 2), kunci = k && n.ymd + k;
-      if (k && !sudah.has(kunci) && adzanAktif() && !dariToko()) { sudah.add(kunci); setTiba({ k, jam: fmtMenit(j[k]).replace(":", ".") }); bunyikan(); }
+      if (k && !sudah.has(kunci) && adzanAktif() && !diAndroid()) { sudah.add(kunci); setTiba({ k, jam: fmtMenit(j[k]).replace(":", ".") }); bunyikan(); }
     };
     cek(); const t = setInterval(cek, 15000); return () => clearInterval(t);
   }, []);
