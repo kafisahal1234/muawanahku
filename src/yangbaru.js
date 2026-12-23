@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v9.49", tgl: "23 Des 2026", penting: false,
+    staf: ["Persiapan aplikasi iPhone dan iPad untuk App Store, lengkap dengan adzan. Belum terbit, masih menunggu akun Apple Developer pondok."],
+    wali: [] },
   { v: "v9.48", tgl: "23 Des 2026", penting: false,
     staf: ["Khusus Admin: Data Master, Pantauan Aplikasi. Terlihat siapa yang sedang membuka aplikasi, siapa yang aktif dalam 7 hari, 30 hari, atau 3 bulan, serta biaya database dan AI tiap bulan.",
       "Khusus Admin: galat di HP pengguna dikirim sebagai notifikasi, jadi bisa diperbaiki tanpa menunggu laporan."],

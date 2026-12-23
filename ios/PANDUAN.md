@@ -14,7 +14,7 @@ Setelah itu alur **Aplikasi iPhone** → Run workflow mengirim aplikasinya ke Ap
 ## Isian di App Store Connect
 - Kebijakan privasi: https://login.muawanahqu.com/privasi.html
 - Kategori: Education. Tidak ada iklan dan tidak ada pembelian.
-- App Privacy: samakan dengan `MuawanahQu/PrivacyInfo.xcprivacy` (tanpa pelacakan).
+- App Privacy: samakan dengan `MuawanahQu/PrivacyInfo.xcprivacy` (tanpa pelacakan). Catatan pemakaian (v9.48: waktu dan lama dibuka, menu, jumlah pertanyaan AI) = Product Interaction, terhubung ke pengguna, untuk fungsi aplikasi dan Analytics.
 - Akun peninjau: dibuat Admin di aplikasi, username dan sandinya hanya ditulis di App Review Information.
 - Catatan untuk peninjau: aplikasi internal pondok dengan bagian umum tanpa akun; adzan = notifikasi terjadwal; komentar bisa dilaporkan dan akun bisa disembunyikan.
 - Usia: jawab "ya" untuk konten buatan pengguna (komentar dan story).
