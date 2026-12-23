@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">MuawanahQu</string>
+    <string name="adzan">Adzan</string>
+    <string name="asset_statements">[{\"relation\":[\"delegate_permission/common.handle_all_urls\"],\"target\":{\"namespace\":\"web\",\"site\":\"https://login.muawanahqu.com\"}}]</string>
+    <color name="hijau">#0F6B4A</color>
+    <color name="kartu_ikon">#FFFFFF</color>
+    <color name="latar">#F3F6F4</color>
+    <color name="kartu">#FFFFFF</color>
+    <color name="tulisan">#1B2620</color>
+    <color name="redup">#55645C</color>
+    <color name="aksen">#0F6B4A</color>
+    <color name="peringatan">#8A5A00</color>
+    <style name="Tema" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:colorAccent">@color/aksen</item>
+        <item name="android:windowBackground">@color/latar</item>
+    </style>
+    <style name="Tema.Buka" parent="android:Theme.Translucent.NoTitleBar" />
+</resources>

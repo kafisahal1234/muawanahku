@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="latar">#141A17</color>
+    <color name="kartu">#1F2723</color>
+    <color name="tulisan">#EAF1ED</color>
+    <color name="redup">#A9B8B0</color>
+    <color name="aksen">#6FD3A3</color>
+    <color name="peringatan">#F0C36A</color>
+    <style name="Tema" parent="android:Theme.Material.NoActionBar">
+        <item name="android:colorAccent">@color/aksen</item>
+        <item name="android:windowBackground">@color/latar</item>
+    </style>
+</resources>
