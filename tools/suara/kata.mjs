@@ -3,6 +3,7 @@
 //  g = gaya bicara untuk suara ekspresif; tanpa g = suara biasa (pembaca soal)
 import { KUIS } from "../../src/kuis_soal.js";
 import { sidikKata } from "../../src/kuis_kata.js";
+import { kalimatAnak, kataInggris, NAMA_WARNA, NAMA_BANGUN } from "../../src/kuis_anak.js";
 
 const RIANG = "Bicara dalam bahasa Indonesia seperti kakak pembawa acara kuis anak yang sangat riang, penuh tenaga, tersenyum lebar, dan cepat:";
 const HEBOH = "Bicara dalam bahasa Indonesia seperti pembawa acara lomba yang bersorak kegirangan, suara keras, naik, dan penuh semangat:";
@@ -21,11 +22,16 @@ const SORAK = {
 };
 const BENDA = ["apel", "pisang", "jeruk", "stroberi", "semangka", "bintang", "balon", "ikan"], HEWAN = ["gajah", "lebah", "semut", "laba-laba", "sapi", "unta", "burung", "kuda", "ikan", "serigala", "katak", "ular"];
 const TETAP = ["Mau main apa?", "Cari huruf yang sama.", "Ikuti hurufnya dengan jari.", "Ini bayangan apa?", "Buka dua kartu yang sama.", "Pilih surah, lalu dengarkan.", "Sama.", "Hebat, semua ketemu.", "Hebat, hurufnya jadi.", "Alhamdulillah, selesai.",
-  "Satu", "Dua", "Tiga", "Empat", "Lima", "Enam", "Tujuh", "Delapan", "Sembilan", "Sepuluh", ...BENDA.map(b => `Ada berapa ${b}?`), ...HEWAN.map(h => `Mana ${h}?`)];
+  "Satu", "Dua", "Tiga", "Empat", "Lima", "Enam", "Tujuh", "Delapan", "Sembilan", "Sepuluh", ...BENDA.map(b => `Ada berapa ${b}?`), ...HEWAN.map(h => `Mana ${h}?`),
+  // Main bergambar: balon, warna, pola, yang beda; nama pilihan permainan
+  ...NAMA_WARNA.map(w => `Pecahkan balon ${w}!`), "Mana yang beda?", "Mana yang paling banyak?", "Mana yang paling besar?", "Mana yang paling kecil?", ...[...NAMA_WARNA, ...NAMA_BANGUN].map(x => x[0].toUpperCase() + x.slice(1) + "."),
+  "Semua.", "Anak.", "Remaja.", "Dewasa.", "Giliran berikutnya!", "Waktunya habis! Hebat, kamu cepat sekali!"];
 const HURUF_AR = /[\u0600-\u06FF]/;
 export const daftar = () => {
   const l = []; for (const [k, [g, isi]] of Object.entries(SORAK)) isi.forEach((t, i) => l.push({ id: `${k}-${i}`, k, t, g }));
   TETAP.forEach(t => l.push({ id: sidikKata(t), k: "", t, g: RIANG }));
   for (const tm of Object.values(KUIS)) for (const lv of tm) for (const q of lv) if (q.t && !HURUF_AR.test(q.t)) l.push({ id: sidikKata(q.t), k: "", t: q.t, tanya: q.k === "b" ? " Benar, atau salah?" : "" });
+  kalimatAnak().forEach(t => l.push({ id: sidikKata(t), k: "", t, g: RIANG }));
+  kataInggris().forEach(t => l.push({ id: sidikKata("en " + t), k: "", t, en: 1 })); // dibacakan suara berbahasa Inggris
   return [...new Map(l.map(x => [x.id, x])).values()];
 };

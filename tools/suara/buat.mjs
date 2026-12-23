@@ -22,7 +22,7 @@ async function satu(x, n) {
   if (lama.l[x.id] && lama.l[x.id].s === sidik && existsSync(f)) { l[x.id] = lama.l[x.id]; return; }
   try {
     const b = x.g && ekspresif ? await minta({ input: { text: ucap, prompt: x.g }, voice: { languageCode: "id-ID", name: nama, modelName: ekspresif }, audioConfig: { audioEncoding: "LINEAR16" } })
-      : await minta({ input: { text: ucap }, voice: { languageCode: "id-ID", name: `id-ID-Chirp3-HD-${nama}` }, audioConfig: { audioEncoding: "LINEAR16", speakingRate: x.g ? 1.12 : 1.06 } });
+      : await minta({ input: { text: ucap }, voice: x.en ? { languageCode: "en-US", name: `en-US-Chirp3-HD-${nama}` } : { languageCode: "id-ID", name: `id-ID-Chirp3-HD-${nama}` }, audioConfig: { audioEncoding: "LINEAR16", speakingRate: x.en ? 0.92 : x.g ? 1.12 : 1.06 } });
     const w = `/tmp/${x.id}.wav`; writeFileSync(w, b);
     execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", w, "-af", "silenceremove=start_periods=1:start_threshold=-42dB,areverse,silenceremove=start_periods=1:start_threshold=-42dB,areverse,highpass=f=90,acompressor=threshold=-20dB:ratio=3:attack=5:release=80:makeup=4,equalizer=f=3200:t=q:w=1:g=2,loudnorm=I=-15:TP=-1.5:LRA=7,apad=pad_dur=0.06", "-ar", "24000", "-ac", "1", "-b:a", "48k", f]);
     unlinkSync(w); const d = Number(execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f]).toString()); l[x.id] = { s: sidik, d: Math.round(d * 100) / 100, k: x.k || undefined }; baru++;
