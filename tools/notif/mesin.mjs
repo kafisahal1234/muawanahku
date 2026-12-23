@@ -106,7 +106,7 @@ export async function putaran({ db, fcm, I, now = new Date(), log = console.log,
   // v6.98 Kinerja: apresiasi baru tiap putaran; penilaian hanya saat jendela pengingatnya (tgl 25/27 19.00)
   cols.kinerjaApresiasi = await coba("kinerjaApresiasi", r => r.where("ts", ">=", sejak));
   if (I.jendelaKinerja(now).nilai) cols.kinerjaNilai = await coba("kinerjaNilai");
-  // v9.45 galat baru di HP pengguna → Admin (pukul 06.00 sekaligus yang terjadi semalam); catatan jenis yang sama dibaca untuk menghitung jumlah HP
+  // v9.46 galat baru di HP pengguna → Admin (pukul 06.00 sekaligus yang terjadi semalam); catatan jenis yang sama dibaca untuk menghitung jumlah HP
   cols.galat = await coba("galat", r => r.where("ts", ">=", now.getHours() === 6 && now.getMinutes() < 10 ? now.getTime() - 9 * 36e5 : sejak).limit(200));
   for (const sig of [...new Set(Object.keys(cols.galat).map(id => id.split("_")[0]))].slice(0, 15)) Object.assign(cols.galat, await coba("galat", r => r.where("__name__", ">=", sig + "_").where("__name__", "<", sig + "`").limit(30)));
   cols.simakRumah = await coba("simakRumah", r => r.where("ts", ">=", sejak)); cols.album = await coba("album", r => r.where("ts", ">=", sejak)); cols.story = await coba("story", r => r.where("ts", ">=", sejak));
@@ -155,7 +155,7 @@ export async function putaran({ db, fcm, I, now = new Date(), log = console.log,
       if (lama.length) { const bk = db.batch(); lama.forEach(d => bk.delete(d.ref)); await bk.commit(); log(`Data tamu lama dihapus: ${lama.length}`); } }
     catch (e) { log("Gagal membersihkan data tamu:", String(e.message || e).slice(0, 160)); }
   }
-  // v9.45: catatan pemakaian lebih dari 13 bulan dan tanda "sedang aktif" yang basi dibuang
+  // v9.46: catatan pemakaian lebih dari 13 bulan dan tanda "sedang aktif" yang basi dibuang
   if (now.getHours() === 3 && now.getMinutes() < 5) for (const [col, kolom, batas] of [["mk_pakai", "ts", now.getTime() - 400 * 864e5], ["mk_hadir", "ts", now.getTime() - 3 * 864e5]])
     try { const lama = (await db.collection(col).where(kolom, "<", batas).limit(450).get()).docs; if (lama.length) { const bk = db.batch(); lama.forEach(d => bk.delete(d.ref)); await bk.commit(); log(`Dibersihkan dari ${col}: ${lama.length}`); } }
     catch (e) { log("Gagal membersihkan " + col + ":", String(e.message || e).slice(0, 160)); }
