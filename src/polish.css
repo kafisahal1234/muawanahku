@@ -8250,3 +8250,8 @@ html[data-tema=gelap] .sd-ajak .an-t b{color:#E6EFEA}html[data-tema=gelap] .sd-a
 .l3-bawah{gap:4px 22px}
 @media (max-width:380px){.l3-bawah{gap:4px 14px}.l3-bawah .link{font-size:13px;white-space:nowrap}}
 @media (min-width:900px){.login.lg3{grid-template-rows:1fr auto auto auto 1fr}.l3-luar{grid-row:4;position:relative;z-index:1}.l3-luar .link{color:#fff}.l3-kaki{grid-row:5}.login.lg3.cepat .l3-hero{margin:0}}
+.l3-akun{display:flex;align-items:center;gap:12px;min-height:50px;margin:0 0 12px;position:relative}
+.l3-akun .av{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#E3F2EA;color:#0B5D3B;font-weight:700;font-size:15px}
+.l3-akun-n{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.l3-akun-n b{font-size:15px;font-weight:700;line-height:1.3;color:#10291D;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.l3-akun-n small{font-size:13px;color:#56695F}
+.l3-akun .link{flex:none;min-height:44px;font-size:13.5px}
+html[data-tema=gelap] .l3-akun .av{background:#20382D;color:#8FE0B5}html[data-tema=gelap] .l3-akun-n b{color:#E6F2EB}html[data-tema=gelap] .l3-akun-n small{color:#A3B8AD}
