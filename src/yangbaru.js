@@ -9,6 +9,14 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v9.50", tgl: "24 Des 2026", penting: true,
+    staf: ["Kuis tampil baru: huruf saat main lebih besar, gambar lebih banyak, dan suara orang serta musiknya diganti rekaman yang lebih ceria.",
+      "Pilihan Semua, Anak, Remaja, dan Dewasa ada di bagian atas Kuis dan bisa diganti kapan saja. Untuk anak ada berhitung, hewan, warna, bahasa Inggris, dan pengetahuan umum.",
+      "Permainan baru: Kilat 60 Detik, Pecah balon, Cari yang beda, dan Lanjutkan pola. Sambung Ayat kini satu layar penuh.",
+      "Papan juara menampilkan semua peringkat. Papan Umum memuat semua pemain termasuk keluarga pondok, papan Pondok khusus akun pondok."],
+    wali: ["Kuis tampil baru: huruf lebih besar, gambar lebih banyak, suara dan musiknya lebih ceria.",
+      "Untuk anak ada berhitung, hewan, warna, bahasa Inggris, dan pecah balon.",
+      "Papan juara menampilkan semua peringkat. Papan Pondok khusus keluarga pondok."] },
   { v: "v9.49", tgl: "23 Des 2026", penting: false,
     staf: ["Catatan di bawah jawaban agama kini berbunyi: Jawaban ini disusun dari kitab dengan bantuan AI, dan dalilnya dapat Anda periksa langsung. Ini bukan fatwa. Jika ada yang keliru atau belum jelas, silakan tanyakan kepada orang yang lebih paham, seperti guru, ustadz, ulama, atau kiai yang Anda percaya. Semoga bermanfaat."],
     wali: ["Catatan di bawah jawaban agama dibuat lebih santun. Tetap bukan fatwa."] },

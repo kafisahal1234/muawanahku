@@ -1,4 +1,4 @@
-# Uji v9.32: tamu mengisi nama & umur sebelum membuka menu, ubah/hapus, Daftar Tamu Admin → test/out/kenalan/ (server dist :8765, harus "SALAH 0")
+# Uji v9.32: tamu mengisi nama sebelum membuka Kuis, ubah/hapus, Daftar Tamu Admin → test/out/kenalan/ (server dist :8765, harus "SALAH 0")
 import asyncio, json, sys; sys.path.insert(0, "test")
 from playwright.async_api import async_playwright
 from _jalur import OUT
@@ -17,8 +17,8 @@ async def satu(b, w, h, tema):
     kuis = pg.locator(".tm-ubin .tile", has_text="Kuis"); lain = pg.locator(".tm-ubin .tile").filter(has_not_text="Kuis").first
     await lain.click(); await pg.wait_for_timeout(900); cek(await pg.locator(".ti").count() == 0, n + " menu selain Kuis harus langsung terbuka"); await pg.evaluate("__nav.home()"); await pg.wait_for_timeout(500)
     await kuis.click(); await pg.wait_for_selector(".ti"); await pg.wait_for_timeout(600); await foto("1_isi")
-    await pg.locator(".ti button[type=submit]").click(); cek(await pg.locator(".ti-e").count() == 2, n + " pesan isian kosong"); await pg.wait_for_timeout(200); await foto("2_salah")
-    await pg.fill("#ti-nama", "Fulan Contoh"); await pg.locator(".ti-u button", has_text="Remaja").click(); await foto("3_terisi"); await pg.locator(".ti button[type=submit]").click()
+    await pg.locator(".ti button[type=submit]").click(); cek(await pg.locator(".ti-e").count() == 1, n + " pesan isian kosong"); await pg.wait_for_timeout(200); await foto("2_salah")
+    await pg.fill("#ti-nama", "Fulan Contoh"); await foto("3_terisi"); await pg.locator(".ti button[type=submit]").click()
     await pg.wait_for_timeout(1500); cek(await pg.locator(".ti").count() == 0 and await pg.locator(".tmh").count() == 0, n + " tidak lanjut ke menu tujuan")
     await pg.evaluate("__nav.back()"); await pg.wait_for_timeout(900); cek(await pg.locator(".tmh").count() == 1, n + " Kembali harus ke Beranda")
     await pg.reload(); await pg.wait_for_selector(".tmh"); await pg.wait_for_timeout(3700); await kuis.click(); await pg.wait_for_timeout(900); cek(await pg.locator(".ti").count() == 0, n + " ditanya dua kali")
@@ -33,7 +33,7 @@ async def satu(b, w, h, tema):
     pg = await ctx.new_page(); pg.on("pageerror", lambda e: cek(False, f"{n} admin galat {str(e)[:200]}")); await pg.goto(URL + "#masuk"); await pg.wait_for_selector(".l3-form", timeout=15000); await pg.wait_for_timeout(3600)
     await pg.locator(".l3-isi input").nth(0).fill("admin123"); await pg.locator(".l3-isi input").nth(1).fill("contoh123"); await pg.keyboard.press("Enter"); await pg.wait_for_selector(".bnav,.side", timeout=15000); await pg.wait_for_timeout(900)
     await pg.evaluate("__nav.go('daftarTamu')"); await pg.wait_for_selector(".dt-b"); await pg.wait_for_timeout(4500); await pg.screenshot(path=str(O / f"{n}_8_admin.png")); cek(await pg.locator(".dt-b").count() == 60, n + " 60 baris dulu")
-    await pg.locator(".dt-u button").nth(1).click(); cek(await pg.locator(".dt-b").count() == 27, n + " saring anak"); x = await pg.evaluate("document.documentElement.scrollWidth-innerWidth"); cek(x <= 0, f"{n} admin meluber {x}"); await ctx.close(); print(n, "selesai")
+    await pg.locator(".dt-c input").fill("Tamu Contoh 7"); await pg.wait_for_timeout(300); cek(await pg.locator(".dt-b").count() == 11, n + " cari nama"); x = await pg.evaluate("document.documentElement.scrollWidth-innerWidth"); cek(x <= 0, f"{n} admin meluber {x}"); await ctx.close(); print(n, "selesai")
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
