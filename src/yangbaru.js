@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v9.26", tgl: "23 Des 2026", penting: false,
+    staf: ["Maktabah: Kitab Adab Membaca Al-Qur'an dari Ihya' Ulumiddin lengkap, 30 halaman baru: keutamaan Al-Qur'an, sepuluh adab lahir, sepuluh amalan batin ketika membaca, dan cara memahami maknanya."],
+    wali: ["Kitab Adab Membaca Al-Qur'an dari Ihya' Ulumiddin kini bisa dibaca lengkap di Maktabah."] },
   { v: "v9.25", tgl: "23 Des 2026", penting: false,
     staf: ["Maktabah: Kitab Rahasia Puasa dan Kitab Rahasia Haji dari Ihya' Ulumiddin lengkap, 77 halaman baru: adab puasa dan puasa sunnah, tata cara haji dan umrah beserta doanya, ziarah ke Madinah, serta makna batin setiap amalan haji."],
     wali: ["Kitab Rahasia Puasa dan Kitab Rahasia Haji dari Ihya' Ulumiddin kini bisa dibaca lengkap, termasuk doa-doa haji dan umrah."] },
