@@ -9,10 +9,13 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
-  { v: "v9.20", tgl: "23 Des 2026", penting: true,
+  { v: "v9.21", tgl: "23 Des 2026", penting: true,
     staf: ["Stabilo, coretan pena, tanda halaman, dan catatan di kitab kini tersimpan di akun Anda, jadi tetap ada saat ganti HP atau membuka di laptop.",
       "Tanpa sinyal tetap bisa mencoret. Isinya terkirim sendiri saat sinyal kembali."],
     wali: ["Stabilo, tanda halaman, dan catatan di kitab kini tersimpan di akun Anda, jadi tetap ada saat ganti HP."] },
+  { v: "v9.20", tgl: "23 Des 2026", penting: false,
+    staf: ["Maktabah: Ihya' Ulumiddin bertambah 33 halaman tentang keutamaan, syarat, adab, dan sunnah hari Jum'at, serta masalah yang sering terjadi dalam shalat (makmum masbuq, sujud sahwi, waswas dalam niat, mendahului imam)."],
+    wali: ["Kitab Ihya' Ulumiddin bertambah: adab hari Jum'at dan masalah yang sering terjadi dalam shalat."] },
   { v: "v9.19", tgl: "23 Des 2026", penting: true,
     staf: ["Tanya jawab Fiqih, Kitab, dan Tajwid kini menjelaskan alasannya, bukan hanya hukumnya. Rinciannya dibagi per bagian supaya mudah dibaca.",
       "Di bawah jawaban ada video dan artikel yang membahas perkara yang sama, dari banyak channel dan situs.",

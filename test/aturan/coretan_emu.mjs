@@ -1,4 +1,4 @@
-// v9.20 coretan kitab ikut akun — uji UJUNG KE UJUNG dua HP di Firebase Emulator (BUKAN database pondok).
+// v9.21 coretan kitab ikut akun — uji UJUNG KE UJUNG dua HP di Firebase Emulator (BUKAN database pondok).
 // Jalankan: python3 build.py, lalu cd test/aturan && npm run coretan   (harus "gagal 0")
 import { initializeTestEnvironment } from "@firebase/rules-unit-testing";
 import { doc, setDoc, getDoc } from "firebase/firestore";

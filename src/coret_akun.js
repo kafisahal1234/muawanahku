@@ -1,4 +1,4 @@
-// v9.20 Stabilo, coretan pena, tanda halaman, dan catatan di pembaca kitab IKUT AKUN (permintaan pengguna: "hilang kalau ganti HP").
+// v9.21 Stabilo, coretan pena, tanda halaman, dan catatan di pembaca kitab IKUT AKUN (permintaan pengguna: "hilang kalau ganti HP").
 // - Tetap ditulis ke HP dulu (langsung tampil, jalan tanpa sinyal), lalu dikirim ke mk_coretan/<pelaku>/kitab/<kitab> beberapa detik kemudian.
 // - Kunci di HP memakai akhiran akun ("mq:mk-stb:riyadh@<pelaku>") supaya dua akun di satu HP tidak tercampur; tamu tanpa akhiran.
 //   Coretan lama (tanpa akhiran) menjadi milik akun pertama yang membuka kitabnya.

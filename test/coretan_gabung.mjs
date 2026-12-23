@@ -1,4 +1,4 @@
-// v9.20 coretan kitab ikut akun: penggabungan dua HP dan pergeseran nomor halaman. Jalankan: node test/coretan_gabung.mjs (harus "SALAH 0")
+// v9.21 coretan kitab ikut akun: penggabungan dua HP dan pergeseran nomor halaman. Jalankan: node test/coretan_gabung.mjs (harus "SALAH 0")
 import { build } from "esbuild";
 import { fileURLToPath, pathToFileURL } from "url";
 import { dirname, join } from "path";

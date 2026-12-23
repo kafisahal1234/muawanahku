@@ -178,7 +178,7 @@ export async function bacaDoc(col, id, server) {
   const x = await batasWaktu(server ? FS.getDocFromServer(ref) : FS.getDoc(ref), 15000, "timeout"); return x.exists() ? dec(x.data()) : null;
 }
 export async function tulisDoc(col, id, obj) { if (!FS || !DB) return; await batasWaktu(FS.setDoc(FS.doc(DB, "mk_" + col, id), enc(obj)), 20000, "timeout"); }
-// v9.20 baca lalu tulis satu dokumen sebagai satu kesatuan (dua HP tidak saling menimpa): fn(isi lama | null) → isi baru | null (tidak ditulis)
+// v9.21 baca lalu tulis satu dokumen sebagai satu kesatuan (dua HP tidak saling menimpa): fn(isi lama | null) → isi baru | null (tidak ditulis)
 export async function transaksiDoc(col, id, fn) {
   if (!FS || !DB) throw new Error("belum tersambung"); const ref = FS.doc(DB, "mk_" + col, id);
   await batasWaktu(FS.runTransaction(DB, async t => { const x = await t.get(ref), o = fn(x.exists() ? dec(x.data()) : null); if (o) t.set(ref, enc(o)); }), 20000, "timeout");

@@ -18,7 +18,7 @@ import { KITAB_TEKS } from "./kitab_teks.js"; // v8.97
 import { bukaKitab } from "./fiqih.js";
 import { FAN, fanById, PENGARANG, KITAB, kitabById, STATUS } from "./maktabah_data.js";
 import { KataAr, LapisPena, BilahAlat, LembarLapor, pecahKata, jumlahKata, sisaKurung, WARNA_STB, TEBAL } from "./maktabah_coret.js"; // v8.50
-import { kunciCoret, pasangGeser, siapkanCoret, coretBerubah, bukaCoret, tutupCoret, pantauCoret, ketCoret } from "./coret_akun.js"; // v9.20
+import { kunciCoret, pasangGeser, siapkanCoret, coretBerubah, bukaCoret, tutupCoret, pantauCoret, ketCoret } from "./coret_akun.js"; // v9.21
 import { halamanDari, hapusHarakat, normAr, angkaArab } from "./maktabah_isi.js"; // v8.59
 export { hapusHarakat };
 import { paragraf } from "./paragraf.js"; // v8.51
@@ -322,7 +322,7 @@ export function MaktabahBaca({ k, n, cari, b: blok, tr: terj }) { // v8.59: b = 
   // lebar halaman (untuk skala coretan pena)
   useLayoutEffect(() => { if (!siap) return; const ukur = () => { const a = akar.current && akar.current.querySelector(".mk-hal"); if (a) { setLw(a.clientWidth); pasBait(akar.current); } };
     ukur(); window.addEventListener("resize", ukur); return () => window.removeEventListener("resize", ukur); }, [siap]);
-  // v9.20 coretan ikut akun: ambil yang dibuat di HP lain saat kitab dibuka, kirim yang tersisa saat ditutup
+  // v9.21 coretan ikut akun: ambil yang dibuat di HP lain saat kitab dibuka, kirim yang tersisa saat ditutup
   useEffect(() => { if (!hal) return; bukaCoret(k); const lepas = pantauCoret((kk, isi) => { if (kk !== k) return; if (isi) undo.current = []; segar(x => x + 1); });
     const sembunyi = () => { if (document.hidden) tutupCoret(k); }; document.addEventListener("visibilitychange", sembunyi);
     return () => { lepas(); document.removeEventListener("visibilitychange", sembunyi); tutupCoret(k); }; }, [!!hal, k]);

@@ -1,4 +1,4 @@
-// v9.20 Penggabungan coretan kitab (murni hitungan, tanpa penyimpanan; diuji test/coretan_gabung.mjs).
+// v9.21 Penggabungan coretan kitab (murni hitungan, tanpa penyimpanan; diuji test/coretan_gabung.mjs).
 // Isi satu kitab = { stb: {"halaman-paragraf": {kata: warna}}, pena: {halaman: [garis]}, tanda: {halaman: waktu}, catat: {halaman: teks} }
 export const BIDANG = ["stb", "pena", "tanda", "catat"];
 const objek = o => (o && typeof o === "object" && !Array.isArray(o) ? o : {});

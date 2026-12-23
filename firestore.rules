@@ -435,7 +435,7 @@ service cloud.firestore {
         && request.resource.data.oleh == pelaku() && request.resource.data.nama is string && request.resource.data.nama.size() <= 80
         && request.resource.data.ts is number && id.size() <= 80;
     }
-    // v9.20 stabilo, pena, tanda halaman, dan catatan di pembaca kitab: satu dokumen per akun per kitab, hanya pemiliknya
+    // v9.21 stabilo, pena, tanda halaman, dan catatan di pembaca kitab: satu dokumen per akun per kitab, hanya pemiliknya
     match /mk_coretan/{p}/kitab/{k} {
       function teks(f) { return request.resource.data[f] is string && request.resource.data[f].size() <= 900000; }
       allow read, delete: if masuk() && p == pelaku();

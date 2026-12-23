@@ -469,7 +469,7 @@ await cek("staf tandai dirinya tidak dihapus? ubah status sendiri ditolak", asse
     await cek("wali tulis " + k + " ditolak", assertFails(setDoc(doc(wl, k + "/a1"), { santri: "s001" })));
     await cek("staf tulis " + k, assertSucceeds(setDoc(doc(s, k + "/a3"), { santri: "s001" }))); }
   for (const k of ["mk_rencana/s001_x", "mk_pengganti/p1"]) { await cek("wali baca " + k + " ditolak", assertFails(getDoc(doc(wl, k)))); await cek("staf baca " + k, assertSucceeds(getDoc(doc(s, k)))); } }
-// v9.20 coretan kitab per akun
+// v9.21 coretan kitab per akun
 { const cr = { stb: '{"0-0":{"1":0}}', pena: "{}", tanda: "{}", catat: "{}", v: 0, ts: 1 };
   await cek("coretan staf milik sendiri", assertSucceeds(setDoc(doc(st9, "mk_coretan/kaafi/kitab/riyadh"), cr)));
   await cek("coretan staf dibaca sendiri", assertSucceeds(getDoc(doc(st9, "mk_coretan/kaafi/kitab/riyadh"))));
