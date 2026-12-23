@@ -1,4 +1,4 @@
-# v9.33 Tutup tahun pelajaran, arsip per tahun, santri keluar & diaktifkan lagi → test/out/arsip/ (server dist :8765)
+# v9.44 Tutup tahun pelajaran, arsip per tahun, santri keluar & diaktifkan lagi → test/out/arsip/ (server dist :8765)
 import asyncio, json, sys
 from _jalur import OUT
 from playwright.async_api import async_playwright

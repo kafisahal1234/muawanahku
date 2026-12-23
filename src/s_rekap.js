@@ -233,7 +233,7 @@ export function Kalender() {
   useApp();
   const st = L.setelan(), lp = L.liburPondok(); const [ed, setEd] = useState(null); const [f, setF] = useState(null); const [th, setTh] = useState(L.today().slice(0, 4));
   const bisa = me().roles.some(r => ["admin", "mudir", "wadir_kurikulum"].includes(r));
-  // v9.33 pindah tahun pelajaran sebelum arsip disimpan → diingatkan sekali
+  // v9.44 pindah tahun pelajaran sebelum arsip disimpan → diingatkan sekali
   const [tahunBaru, setTahunBaru] = useState(false), thLama = String(st.ganjilMulai || "").slice(0, 4), cekSet = () => (f && String(f.ganjilMulai).slice(0, 4) !== thLama && !(st.arsip || {})[thLama] ? setTahunBaru(true) : simpanSet());
   const simpanSet = async () => { setTahunBaru(false); if (await put("kalender", "setelan", { ...st, ...f })) { logUbah("ubah", "kalender", "setelan", "Ubah tanggal semester"); toast("Kalender akademik disimpan"); setF(null); } };
   const togAbaikan = async tgl => { const ab = new Set(st.abaikan || []); ab.has(tgl) ? ab.delete(tgl) : ab.add(tgl); await put("kalender", "setelan", { ...st, abaikan: [...ab] }); };
