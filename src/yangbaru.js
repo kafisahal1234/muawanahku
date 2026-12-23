@@ -9,6 +9,18 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v9.28", tgl: "23 Des 2026", penting: false,
+    staf: ["Maktabah: Kitab Tertib Wirid dari Ihya' Ulumiddin lengkap, 38 halaman baru: wirid siang dan malam, adab tidur, pembagian waktu untuk pelajar dan pekerja, serta shalat malam dan cara agar mudah bangun. Bagian ibadah Ihya' (10 kitab) kini lengkap."],
+    wali: ["Kitab Tertib Wirid dari Ihya' Ulumiddin (amalan harian dan shalat malam) kini bisa dibaca lengkap di Maktabah."] },
+  { v: "v9.27", tgl: "23 Des 2026", penting: false,
+    staf: ["Maktabah: Kitab Dzikir dan Doa dari Ihya' Ulumiddin lengkap, 39 halaman baru: keutamaan dzikir, adab berdoa, shalawat dan istighfar, doa para nabi dan salaf, serta doa untuk setiap keadaan (ke masjid, tidur, bangun, sakit, dan lainnya)."],
+    wali: ["Kitab Dzikir dan Doa dari Ihya' Ulumiddin kini bisa dibaca lengkap di Maktabah."] },
+  { v: "v9.26", tgl: "23 Des 2026", penting: false,
+    staf: ["Maktabah: Kitab Adab Membaca Al-Qur'an dari Ihya' Ulumiddin lengkap, 30 halaman baru: keutamaan Al-Qur'an, sepuluh adab lahir, sepuluh amalan batin ketika membaca, dan cara memahami maknanya."],
+    wali: ["Kitab Adab Membaca Al-Qur'an dari Ihya' Ulumiddin kini bisa dibaca lengkap di Maktabah."] },
+  { v: "v9.25", tgl: "23 Des 2026", penting: false,
+    staf: ["Maktabah: Kitab Rahasia Puasa dan Kitab Rahasia Haji dari Ihya' Ulumiddin lengkap, 77 halaman baru: adab puasa dan puasa sunnah, tata cara haji dan umrah beserta doanya, ziarah ke Madinah, serta makna batin setiap amalan haji."],
+    wali: ["Kitab Rahasia Puasa dan Kitab Rahasia Haji dari Ihya' Ulumiddin kini bisa dibaca lengkap, termasuk doa-doa haji dan umrah."] },
   { v: "v9.24", tgl: "23 Des 2026", penting: false,
     staf: ["Maktabah: Kitab Rahasia Zakat dari Ihya' Ulumiddin lengkap, 47 halaman baru: jenis zakat dan nishabnya, makna dan adab berzakat, delapan golongan penerima, adab penerima, serta keutamaan sedekah."],
     wali: ["Kitab Rahasia Zakat dari Ihya' Ulumiddin kini bisa dibaca lengkap, termasuk adab memberi dan menerima sedekah."] },
