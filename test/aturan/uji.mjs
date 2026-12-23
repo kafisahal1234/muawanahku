@@ -621,7 +621,7 @@ await cek("staf tandai dirinya tidak dihapus? ubah status sendiri ditolak", asse
   await cek("guru biasa tulis arsip ditolak", assertFails(setDoc(doc(st9, "mk_arsip/2026__s003"), { ...ar, santri: "s003" })));
   await cek("wali baca arsip ditolak", assertFails(getDoc(doc(wl, "mk_arsip/2026__s001"))));
   await cek("wali tulis arsip ditolak", assertFails(setDoc(doc(wl, "mk_arsip/2026__s001"), ar))); }
-// v9.46 pantauan pemakaian dan biaya
+// v9.47 pantauan pemakaian dan biaya
 { const hd = (p, j) => ({ pelaku: p, jenis: j, on: true, sejak: 1, ts: 2, versi: "v9.45" }), pk = (p, j, x) => ({ pelaku: p, jenis: j, bln: "2026-12", ts: 1, h: { "23": { d: 20, b: 1 } }, ...x });
   const uidWl = "wali1", tm = env.authenticatedContext("tamu77").firestore(), sesiSt = (await getDoc(doc(st9, "mk_sesi/staf9"))).data();
   await cek("wali tulis tanda aktif sendiri", assertSucceeds(setDoc(doc(wl, "mk_hadir/" + uidWl), hd("w_s001", "wali"))));

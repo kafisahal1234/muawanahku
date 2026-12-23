@@ -310,7 +310,7 @@ service cloud.firestore {
         && request.resource.data.versi is string && request.resource.data.versi.size() <= 12 && request.resource.data.ts is int;
       allow delete: if (request.auth != null && request.auth.uid == uid) || admin();
     }
-    // v9.46 pantauan pemakaian: HP mencatat dirinya sendiri (tamu tanpa nama), hanya Admin yang membaca
+    // v9.47 pantauan pemakaian: HP mencatat dirinya sendiri (tamu tanpa nama), hanya Admin yang membaca
     match /mk_hadir/{uid} {
       function d() { return request.resource.data; }
       allow read: if admin();
@@ -329,7 +329,7 @@ service cloud.firestore {
         && d().bln is string && d().bln.matches('[0-9]{4}-[0-9]{2}') && id == d().pelaku + '_' + d().bln && d().ts is int
         && peta('h', 31) && peta('mn', 200) && peta('ai', 12) && (!('tanya' in d()) || d().tanya is int);
     }
-    // v9.46 pemakaian database dan tagihan per bulan: ditulis server (functions), dibaca Admin
+    // v9.47 pemakaian database dan tagihan per bulan: ditulis server (functions), dibaca Admin
     match /mk_biaya/{bln} {
       allow read: if admin();
       allow write: if false;
