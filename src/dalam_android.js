@@ -7,5 +7,7 @@ export function diAndroid() {
 }
 export const diIos = () => typeof navigator !== "undefined" && /MuawanahQuiOS/.test(navigator.userAgent);
 export const dariToko = () => diIos() || diAndroid();
+// Aplikasi iPhone: poster Beranda tamu sedang di belakang jam? → tulisan jam mengikuti warna posternya
+export const posterDiAtas = ya => { try { if (diIos()) window.webkit.messageHandlers.poster.postMessage(ya); } catch (e) { } };
 export const TAUTAN_ADZAN = diIos() ? "muawanahqu://adzan" : `intent://adzan#Intent;scheme=muawanahqu;package=${PAKET};end`;
 diAndroid(); // dibaca sekali saat aplikasi dimuat, sebelum alamat berubah

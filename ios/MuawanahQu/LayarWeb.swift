@@ -14,6 +14,7 @@ final class LayarWeb: UIViewController {
     private var pernahTampil = false
     private var unduhan: [ObjectIdentifier: URL] = [:]
     private var statusTerang = true
+    private var pantauPoster: Timer?
 
     init() {
         var a = URL(string: "https://login.muawanahqu.com/")!
@@ -40,6 +41,7 @@ final class LayarWeb: UIViewController {
         c.preferences.javaScriptCanOpenWindowsAutomatically = true
         // Web mengenali aplikasi terpasang dari navigator.standalone (tidak ada di dalam WKWebView)
         c.userContentController.addUserScript(WKUserScript(source: "Object.defineProperty(navigator,'standalone',{value:true})", injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        c.userContentController.add(self, name: "poster")
         web = WKWebView(frame: view.bounds, configuration: c)
         web.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         web.isOpaque = false
@@ -52,7 +54,7 @@ final class LayarWeb: UIViewController {
         if #available(iOS 16.4, *) { web.isInspectable = true }
         #endif
         view.addSubview(web)
-        pantau = [web.observe(\.themeColor) { [weak self] w, _ in self?.sesuaikanStatus(w.themeColor) }]
+        pantau = [web.observe(\.themeColor) { [weak self] w, _ in if self?.pantauPoster == nil { self?.sesuaikanStatus(w.themeColor) } }]
         muat()
     }
 
@@ -66,8 +68,36 @@ final class LayarWeb: UIViewController {
     private func sesuaikanStatus(_ warna: UIColor?) {
         var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0
         guard let warna, warna.getRed(&r, green: &g, blue: &b, alpha: nil) else { return }
-        statusTerang = 0.299 * r + 0.587 * g + 0.114 * b < 0.6
+        let terang = 0.299 * r + 0.587 * g + 0.114 * b < 0.6
+        guard terang != statusTerang else { return }
+        statusTerang = terang
         setNeedsStatusBarAppearanceUpdate()
+    }
+
+    /// Selama poster Beranda ada di belakang jam, warnanya berganti-ganti: tepi atas layar dilihat sekali sedetik (gambar kecil 8 titik).
+    private func pantauTepi(_ ya: Bool) {
+        pantauPoster?.invalidate()
+        pantauPoster = nil
+        guard ya else { return sesuaikanStatus(web.themeColor) }
+        lihatTepi()
+        pantauPoster = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in self?.lihatTepi() }
+    }
+
+    private func lihatTepi() {
+        guard UIApplication.shared.applicationState == .active, presentedViewController == nil, gagal == nil else { return }
+        let c = WKSnapshotConfiguration()
+        c.rect = CGRect(x: 0, y: 0, width: web.bounds.width, height: max(20, view.safeAreaInsets.top))
+        c.snapshotWidth = 8
+        c.afterScreenUpdates = false
+        web.takeSnapshot(with: c) { [weak self] gambar, _ in
+            guard let self, self.pantauPoster != nil, let g = gambar?.cgImage else { return }
+            var titik = [UInt8](repeating: 0, count: 4)
+            let ruang = CGColorSpaceCreateDeviceRGB(), info = CGImageAlphaInfo.premultipliedLast.rawValue
+            guard let k = CGContext(data: &titik, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4, space: ruang, bitmapInfo: info) else { return }
+            k.interpolationQuality = .medium
+            k.draw(g, in: CGRect(x: 0, y: 0, width: 1, height: 1))
+            self.sesuaikanStatus(UIColor(red: CGFloat(titik[0]) / 255, green: CGFloat(titik[1]) / 255, blue: CGFloat(titik[2]) / 255, alpha: 1))
+        }
     }
 
     // MARK: Adzan
@@ -171,10 +201,18 @@ extension LayarWeb: WKNavigationDelegate {
 
     func webView(_ w: WKWebView, didFailProvisionalNavigation n: WKNavigation!, withError e: Error) {
         let k = e as NSError
-        if k.domain == NSURLErrorDomain, k.code != NSURLErrorCancelled, !pernahTampil { tampilGagal() }
+        let dihentikan = k.domain == NSURLErrorDomain && k.code == NSURLErrorCancelled || k.domain == "WebKitErrorDomain" && k.code == 102 // dibatalkan sendiri: tautan luar, unduhan
+        if !dihentikan, !pernahTampil { tampilGagal() }
     }
 
-    func webViewWebContentProcessDidTerminate(_ w: WKWebView) { w.reload() }
+    func webViewWebContentProcessDidTerminate(_ w: WKWebView) {
+        pantauTepi(false)
+        w.reload()
+    }
+}
+
+extension LayarWeb: WKScriptMessageHandler {
+    func userContentController(_ c: WKUserContentController, didReceive pesan: WKScriptMessage) { pantauTepi(pesan.body as? Bool == true) }
 }
 
 extension LayarWeb: WKUIDelegate {
