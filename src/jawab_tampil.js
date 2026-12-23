@@ -79,7 +79,7 @@ export function Pengingat({ data }) {
   return html`<aside class="sj-ingat" role="note"><i aria-hidden="true"><${Icon} n="info" s=${17} w=${2.4} /></i><div><b>${PENGINGAT.judul}</b><p>${isiPengingat(data && (data.sumber || []))}</p>${data ? html`<button type="button" onClick=${cek}>Kirim untuk dicek</button>` : null}</div></aside>`;
 }
 // strip pendek di atas jawaban, supaya terbaca sebelum isinya
-export const PengingatAtas = () => html`<p class="sj-ingat-atas"><${Icon} n="info" s=${15} w=${2.6} /><span><b>${PENGINGAT.judul}:</b> bukan fatwa. Baca catatan di bawah agar makin mantap.</span></p>`;
+export const PengingatAtas = () => html`<p class="sj-ingat-atas"><${Icon} n="info" s=${15} w=${2.6} /><span><b>${PENGINGAT.judul}:</b> bukan fatwa. Catatannya ada di bawah jawaban.</span></p>`;
 // wajib dibaca sekali per akun di HP ini, sebelum membaca jawaban agama
 const kunciPaham = () => "mq:paham-bukan-fatwa:" + (nav.user ? nav.user.kind + ":" + (nav.user.id || "") : "tamu");
 const sudahPaham = k => { try { return localStorage.getItem(k) === "1"; } catch (e) { return false; } };
