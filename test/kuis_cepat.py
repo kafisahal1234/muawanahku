@@ -17,7 +17,7 @@ with sync_playwright() as p:
         g.locator(".lb-tab button").nth(i).click(); g.wait_for_timeout(500)
         cek(g.evaluate("document.documentElement.scrollWidth-innerWidth") <= 0, f"tab {i} meluber")
     g.locator(".lb-tab button").nth(2).click(); g.wait_for_selector(".jr-pl")
-    g.locator(".lb-diri").click(); g.wait_for_selector(".pm-l"); g.get_by_role("button", name="Tambah nama").click(); g.fill("#pm-nama", "Budi"); g.locator(".pm form button[type=submit]").click(); g.wait_for_timeout(400)
+    g.locator(".lb-diri").click(); g.wait_for_selector(".pm-l"); g.get_by_role("button", name="Tambah nama", exact=True).click(); g.fill("#pm-nama", "Budi"); g.locator(".pm form button[type=submit]").click(); g.wait_for_timeout(400)
     cek(g.locator(".pm-l li").count() == 2, "tambah nama"); g.locator(".sheet-h .icon-btn").click(); g.wait_for_timeout(500)
     g.locator(".lb-tab button").nth(1).click(); g.locator(".sb-pintu").first.click(); g.wait_for_selector(".sb-sr", timeout=20000); cek(g.locator(".sb-sr").count() == 37, "37 surah")
     g.locator(".sb-cara button").nth(2).click(); g.locator(".sb-sr").nth(2).click(); g.wait_for_selector(".sb-op button")
