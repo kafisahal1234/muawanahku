@@ -1,4 +1,4 @@
-# v9.45 Pantauan Aplikasi (Admin): Pengguna, Galat, Biaya + pencatatan pemakaian → test/out/pantauan_app/ (data contoh; server dist :8765)
+# v9.46 Pantauan Aplikasi (Admin): Pengguna, Galat, Biaya + pencatatan pemakaian → test/out/pantauan_app/ (data contoh; server dist :8765)
 import asyncio, json
 from _jalur import OUT
 from playwright.async_api import async_playwright
@@ -10,7 +10,7 @@ for(let d=b==='2026-12'?23:1;d<=(b==='2026-12'?31:19);d++)if(a()<.45)o.h[String(
 st.slice(0,3).forEach((p,i)=>h.push({id:'a'+i,pelaku:p,jenis:'staff',on:true,sejak:t-i*6e5,ts:t-6e4}));wl.slice(0,5).forEach((p,i)=>h.push({id:'b'+i,pelaku:'w_'+p,jenis:'wali',on:i!==4,sejak:t-i*3e5,ts:t-(i===3?9e5:3e4)}));h.push({id:'tm1',pelaku:'',jenis:'tamu',on:true,sejak:t,ts:t});
 localStorage.setItem('mq:pakai-lokal',JSON.stringify(l));localStorage.setItem('mq:hadir-lokal',JSON.stringify(h));
 const hr={};for(let d=1;d<=19;d++)hr[String(d).padStart(2,'0')]={r:Math.round(18000+a()*46000),w:3000,d:200};localStorage.setItem('mq:biaya-lokal',JSON.stringify([{id:'2027-01',izin:'ok',hari:hr,simpan:{db:41e6,berkas:910e6},tagihan:{biaya:124500,batas:150000,uang:'IDR',ts:t-36e5},ts:t},{id:'2026-12',izin:'ok',hari:{'23':{r:9000,w:800,d:10}},ts:t}]));
-localStorage.setItem('mq:galat-lokal',JSON.stringify([{id:'x1_h1',pesan:"Cannot read properties of null (reading 'nama')",lokasi:'app.js:1',stack:'',layar:'rapor',versi:'v9.45',jenis:'staff',akun:st[0],hp:'Android · Chrome · Layar Utama',n:3,pertama:t-9e6,ts:t-4e5}]))}"""
+localStorage.setItem('mq:galat-lokal',JSON.stringify([{id:'x1_h1',pesan:"Cannot read properties of null (reading 'nama')",lokasi:'app.js:1',stack:'',layar:'rapor',versi:'v9.46',jenis:'staff',akun:st[0],hp:'Android · Chrome · Layar Utama',n:3,pertama:t-9e6,ts:t-4e5}]))}"""
 async def lebar(b, errs, nama, w, h, tema):
     c = await b.new_context(viewport={"width": w, "height": h}); g = await c.new_page(); g.on("pageerror", lambda e: errs.append(str(e)))
     await g.route("**/manifest.webmanifest*", lambda r: r.abort()); await g.clock.install(time="2027-01-19T09:10:00+07:00"); await g.goto(URL + "#masuk"); await g.wait_for_timeout(500)
