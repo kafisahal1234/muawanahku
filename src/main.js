@@ -101,6 +101,7 @@ import * as SR from "./saran.js";
 import { UnduhData } from "./excel.js";
 import { CariSemua } from "./cari.js";
 import { PanduanMenu, PetunjukApung } from "./petunjuk.js";
+import { TutupTahun, ArsipSantri, ArsipRinci } from "./arsip.js";
 import * as UL from "./ulasan.js";
 import { LembarTamu, mulaiTamu } from "./tamu_id.js";
 import { DaftarTamu } from "./tamu_admin.js";
@@ -115,7 +116,7 @@ const SCREENS = {
   kurikulum: K.Kurikulum, jamPelajaran: K.JamPelajaran, jadwal: K.Jadwal, pengampu: K.Pengampu, kinerjaGuru: K.KinerjaGuru, rekapKehadiran: K.RekapKehadiran, rekapNilai: K.RekapNilai, rankingPrestasi: RankingPrestasi, rekapIzinGuru: K.RekapIzinGuru,
   kesantrian: KS.Kesantrian, suratIzin: KS.SuratIzin, izinView: KS.IzinView, catatKembali: KS.CatatKembali, formBap: KS.FormBap, bapView: KS.BapView, surat: KS.SuratView, histori: KS.Histori, rekapIzin: KS.RekapIzin, rekapPelanggaran: KS.RekapPelanggaran, rekapMotd: KS.RekapMotd,
   pengelolaan: W.Pengelolaan, dataAwal: W.DataAwal, targetHafalan: W.TargetHafalan, kinerjaTahfidz: W.KinerjaTahfidz, rekapHalaqah: W.RekapHalaqah, peringkat: W.Peringkat, rekapTasmi: W.RekapTasmi, bawahKkm: W.BawahKkm,
-  naikKelas: NaikKelas, hariIni: HariIni, penyimpanan: PenyimpananHP, dataMaster: AD.DataMaster, santriAdmin: AD.SantriAdmin, akunAdmin: AD.AkunAdmin, asramaAdmin: AD.AsramaAdmin, kelasAdmin: AD.KelasAdmin, impor: AI.ImporSantri, imporAwal: AI.ImporAwal, asisten: AS.Asisten, imporJadwal: AI.ImporJadwal, pengumuman: AD.Pengumuman,
+  naikKelas: NaikKelas, tutupTahun: TutupTahun, arsipSantri: ArsipSantri, arsipRinci: ArsipRinci, hariIni: HariIni, penyimpanan: PenyimpananHP, dataMaster: AD.DataMaster, santriAdmin: AD.SantriAdmin, akunAdmin: AD.AkunAdmin, asramaAdmin: AD.AsramaAdmin, kelasAdmin: AD.KelasAdmin, impor: AI.ImporSantri, imporAwal: AI.ImporAwal, asisten: AS.Asisten, imporJadwal: AI.ImporJadwal, pengumuman: AD.Pengumuman,
   ubahSandi: SY.UbahSandi, yangBaru: YangBaru, privasi: SY.Privasi, bantuan: SY.Bantuan, tentang: SY.Tentang, sholat: SH.JadwalSholat, kabar: KB.KabarBaca, kabarSemua: KB.KabarSemua, kabarProfil: KB.KabarProfil, kabarJelajah: KB.KabarJelajah, albumBaru: SE.AlbumBaru, izinAjuan: IA.IzinAjuan, alumni: AL.DataAlumni, berandaAtur: BA.BerandaAtur, kabarAktivitas: KB.KabarAktivitas, kabarPost: KB.KabarPost, semuaMenu: HM.SemuaMenu, waliIzin: HM.WaliIzin, quran: QR.Quran, quranHalaman: QR.QuranHalaman, quranAyat: QR.QuranAyat, quranSimpan: QR.QuranSimpan, quranCari: QR.QuranCari, tafsir: QR.TafsirCari, tafsirAyat: QR.TafsirAyat, quranAtur: QR.QuranAtur, quranUnduh: QR.QuranUnduh, quranTajwid: QR.QuranTajwid, dzikir: DZ.Dzikir, dzikirKoleksi: DZ.DzikirKoleksi, dzikirBaca: DZ.DzikirBaca, tasbih: DZ.Tasbih,
   masuk: HM.Login, kabarTamu: PB.KabarTamuSatu, fiqih: FQ.FiqihApp, fiqihBab: FQ.FiqihBab, fiqihMasalah: FQ.FiqihMasalah, kitabDaftar: KB2.KitabDaftar, kitabFasal: KB2.KitabFasal, belajarKitab: BKT.BelajarKitab, belajarKuis: BKT.BelajarKuis, tanyaKitab: TK.TanyaKitab,
   tajwid: TJA.TajwidApp, tajwidBab: TJA.TajwidBab, tajwidMateri: TJA.TajwidMateri, tajwidUji: TJA.TajwidUji, tajwidMain: TJA.TajwidMain, bukuTopik: BP.BukuTopik, bukuLatihan: BP.BukuLatihan, bacaPdf: BP.BacaPdf,

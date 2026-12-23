@@ -7982,3 +7982,14 @@ html .app.tamu .tm-ubin .ubin{gap:6px}html .app.tamu .tm-ubin .tiles{gap:6px 0!i
   .app>.scr .shj-top{border-image:linear-gradient(180deg,#127A4E,#0B5D3B 55%,#08482E) 0 fill/0/0 100vw}.app>.scr .shj-top:after{display:none}
   .app>.scr .tja-top,.app>.scr .mk-top:not(.gelap){border-radius:0!important;box-shadow:none!important;border-image:linear-gradient(#0B6B43,#0B6B43) 0 fill/0/0 100vw}
 }
+
+/* ===== v9.44 Tutup tahun pelajaran & arsip santri ===== */
+.ttp-k{display:flex;gap:12px;align-items:flex-start;margin-bottom:12px}.ttp-k>i{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:15px;border:2px solid var(--line);color:var(--mut)}
+.ttp-k b{display:block;font-size:16px;line-height:1.35;padding-top:3px}.ttp-k small{display:block;margin-top:3px;font-size:13.5px;line-height:1.5;color:var(--mut)}.ttp-l.ok .ttp-k>i{background:#0F6B4A;border-color:#0F6B4A;color:#fff}
+.ttp-link{min-height:44px;padding:0;border:0;background:none;color:var(--g-teks);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.nk-ingat .ttp-link{min-height:32px;color:inherit}
+.ttp-kr{max-height:320px;overflow:auto;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.ttp-kr button{display:flex;align-items:center;gap:10px;width:100%;min-height:54px;padding:8px 2px;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}.ttp-kr button:last-child{border-bottom:0}.ttp-kr span{flex:1;min-width:0}.ttp-kr b{display:block;font-weight:600}.ttp-kr small{color:var(--mut)}
+.ttp-ok{display:flex;gap:10px;margin:0 0 12px;padding:12px 14px;border-radius:14px;background:#E3F3EC;color:#0B4A33;font-size:13.5px;line-height:1.5}.ttp-ok .ic,.ttp-ok svg{flex:none;margin-top:1px}
+.ars-l>.seg{margin-bottom:12px}.ars-st{margin-bottom:12px}.ars-st b{line-height:1.45}.ars-st p{margin:4px 0 0;color:var(--mut)}.ars-h b{display:block;font-size:20px;line-height:1.35}.ars-h small{color:var(--mut);font-size:13.5px}.ars-c{margin:0;line-height:1.6;white-space:pre-line}
+.ars-t>div{display:grid;grid-template-columns:minmax(0,1.25fr) repeat(var(--n),minmax(0,1fr));gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px;line-height:1.4}.ars-t>div:last-child{border-bottom:0}.ars-t span{color:var(--mut)}.ars-t b{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}.ars-t .ars-kp{padding-top:0}.ars-t .ars-kp b{font-size:13px;color:var(--mut)}
+@media (min-width:1024px){.ars-g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:16px;align-items:start}}
+html[data-tema=gelap] .ttp-l.ok .ttp-k>i{background:#4FBF8F;border-color:#4FBF8F;color:#08251A}html[data-tema=gelap] .ttp-ok{background:#16352A;color:#BFE9D5}
