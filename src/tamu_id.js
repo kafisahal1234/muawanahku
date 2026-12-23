@@ -1,5 +1,5 @@
-// v9.32 Identitas tamu (permintaan pengguna 23 Des 2026): sebelum membuka menu, tamu menulis nama dan memilih umur (anak-anak, remaja, dewasa), sekali saja per HP.
-// - Beranda, Kabar, Pondok, dan layar di BEBAS tetap terbuka tanpa mengisi. Penjaganya dipasang di nav.go (pasangPenjaga).
+// v9.32 Identitas tamu (permintaan pengguna 23 Des 2026), v9.36: sebelum membuka menu Kuis, tamu menulis nama dan memilih umur (anak-anak, remaja, dewasa), sekali saja per HP.
+// - Hanya layar di PERLU (Kuis) yang menunggu nama. Penjaganya dipasang di nav.go (pasangPenjaga).
 // - HP: `mq:tamu-id` {nama, gol, ts}. Server: mk_tamu/<uid anonim> {nama, gol, email?, ts, terakhir}, hanya dibaca pemiliknya dan Admin.
 //   Nama tamu JANGAN ditampilkan ke umum (banyak yang masih anak-anak).
 // - "Simpan permanen": akun Google/email milik tamu (bukan akun pondok) → mk_tamuSimpan/<uid akun> = salinan kemajuan di HP (kunci DIBAWA),
@@ -20,12 +20,13 @@ const isi = () => { if (_id === undefined) { const d = baca(KI); _id = d && d.na
 export const identitasTamu = () => { const d = isi(); return d ? { nama: d.nama, gol: d.gol } : null; };
 
 // ---------- penjaga menu ----------
-const BEBAS = new Set(["masuk", "kabarTamu", "privasi", "tentang", "pasangAplikasi", "ulasan", "cariSemua"]);
+// v9.36 (permintaan pengguna 23 Des 2026): nama hanya diminta di menu Kuis; menu lain langsung terbuka
+const PERLU = new Set(["kuis", "kuisTema", "kuisMain", "kuisGame", "kuisSambung"]);
 let lembar = null; // {jenis: "isi"|"ubah"|"simpan"|"ambil"|"hapus", lanjut}
 const buka = o => { lembar = o; segarkanTampilan(); };
 export const mintaIdentitas = lanjut => buka({ jenis: "isi", lanjut });
 export const ubahIdentitas = () => buka({ jenis: "ubah" });
-pasangPenjaga((layar, p) => { if (!tamuKah() || BEBAS.has(layar) || isi()) return false; mintaIdentitas(() => nav.go(layar, p)); return true; });
+pasangPenjaga((layar, p) => { if (!tamuKah() || !PERLU.has(layar) || isi()) return false; mintaIdentitas(() => nav.go(layar, p)); return true; });
 
 // ---------- server ----------
 let _jalan = false, _kirim = "";
@@ -88,7 +89,7 @@ function FormId({ o }) {
     _id = { nama: n.slice(0, 40), gol, ts: d.ts || Date.now() }; tulis(KI, _id); kirimId(true); if (ubah) latar(); buka(null);
     if (ubah) toast("Data Anda diperbarui"); else if (o.lanjut) setTimeout(o.lanjut, 60); }; // jeda: entri riwayat lembar dilepas dulu
   return html`<form class="ti" onSubmit=${simpan} novalidate>
-    ${ubah ? null : html`<p class="ti-p">Cukup sekali di perangkat ini. Setelah itu semua menu langsung terbuka.</p>`}
+    ${ubah ? null : html`<p class="ti-p">Nama dipakai di Kuis. Cukup sekali di perangkat ini.</p>`}
     <label class="ti-l" for="ti-nama">Nama</label><input id="ti-nama" class="in" maxlength="40" autocomplete="name" autocapitalize="words" enterkeyhint="done" value=${nama} aria-invalid=${coba && salahNama} onInput=${e => setNama(e.target.value)} />
     ${coba && salahNama ? html`<p class="ti-e" role="alert">Tulis nama Anda, minimal dua huruf.</p>` : null}
     <div class="ti-l" id="ti-umur">Umur</div><div class="ti-u" role="radiogroup" aria-labelledby="ti-umur">${GOL.map(([k, t]) => html`<button type="button" key=${k} role="radio" aria-checked=${gol === k} class=${gol === k ? "on" : ""} onClick=${() => setGol(k)}>${t}</button>`)}</div>
