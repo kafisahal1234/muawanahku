@@ -13,7 +13,17 @@ import json, sys
 d = [x for k, v in sorted(json.load(sys.stdin)['devices'].items()) if 'iOS' in k for x in v if x['name'].startswith('$1')]
 print(d[-1]['udid'])"; }
 IPHONE=$(pilih 'iPhone 1'); IPAD=$(pilih 'iPad')
-for d in "$IPHONE" "$IPAD"; do xcrun simctl bootstatus "$d" -b >/dev/null; done # dinyalakan dulu, supaya uji pertama tidak menunggu
+nyalakan() { # simulator di komputer GitHub kadang gagal menyala pada percobaan pertama
+  local i
+  for i in 1 2 3; do
+    if xcrun simctl bootstatus "$1" -b >/dev/null; then return 0; fi
+    echo "Simulator belum menyala (percobaan $i)"
+    xcrun simctl shutdown "$1" || true
+    killall -9 com.apple.CoreSimulator.CoreSimulatorService || true
+    sleep 20
+  done
+  return 1
+}
 KODE=0
 uji() { # nama, perangkat, pilihan
   xcodebuild test -project MuawanahQu.xcodeproj -scheme MuawanahQu -destination "id=$2" -derivedDataPath bangun -resultBundlePath "hasil/$1.xcresult" CODE_SIGNING_ALLOWED=NO "${@:3}" > "hasil/$1.log" 2>&1 || KODE=1
@@ -21,7 +31,10 @@ uji() { # nama, perangkat, pilihan
   if ! grep -q "TEST SUCCEEDED" "hasil/$1.log"; then tail -n 40 "hasil/$1.log" | cut -c1-600; fi
   mkdir -p "hasil/$1"; xcrun xcresulttool export attachments --path "hasil/$1.xcresult" --output-path "hasil/$1" >/dev/null || true
 }
+nyalakan "$IPHONE"
 uji iphone "$IPHONE"
+xcrun simctl shutdown "$IPHONE" || true # satu perangkat pada satu waktu, supaya komputer uji tidak keberatan
+nyalakan "$IPAD"
 uji ipad "$IPAD" -only-testing:Uji/UjiLayar/test4Beranda
 python3 - <<'PY'
 import json, pathlib, shutil
