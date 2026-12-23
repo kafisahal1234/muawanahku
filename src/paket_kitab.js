@@ -11,5 +11,5 @@ import { KASYIFAH } from "./kitab_kasyifah.js"; // v8.62
 import { TIBYAN } from "./kitab_tibyan.js"; // v8.61
 import { BANK } from "./bank/semua.js"; // v8.61 tanya jawab
 import { JAJAR_KITAB } from "./jajar_kitab.js"; // v8.74
-import { SOAL_KITAB } from "./soal_kitab.js"; // v9.22 kuis tiap bab (tools/kuis/rakit_kitab.mjs)
+import { SOAL_KITAB } from "./soal_kitab.js"; // v9.23 kuis tiap bab (tools/kuis/rakit_kitab.mjs)
 window.__P_kitab = { safinah: SAFINAH, jazariyah: JAZARIYAH, abisyuja: ABISYUJA, talim: TALIM, jalalain: JALALAIN, fathulqarib: FATHULQARIB, kasyifah: KASYIFAH, tibyan: TIBYAN, bank: BANK, jajar: JAJAR_KITAB, soal: SOAL_KITAB };

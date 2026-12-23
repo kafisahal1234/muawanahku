@@ -1,4 +1,4 @@
-// v9.22 Belajar kitab tiap hari (saran nomor 29 yang disetujui pengguna): target baca per hari dan kuis tiap bab.
+// v9.23 Belajar kitab tiap hari (saran nomor 29 yang disetujui pengguna): target baca per hari dan kuis tiap bab.
 // Hitungannya saja, tanpa tampilan. Disimpan di HP lalu ikut akun bersama coretan kitab (coret_akun.js, bidang "belajar"):
 //   mq:mk-belajar:<kitab>@<pelaku> = { t: target halaman per hari (tidak ada = tidak sedang dipelajari), m: n halaman tempat mulai,
 //     b<n>: waktu halaman n selesai dibaca, k<n>: nilai kuis terbaik (persen) bagian yang halaman pertamanya n }

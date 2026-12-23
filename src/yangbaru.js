@@ -9,11 +9,14 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
-  { v: "v9.22", tgl: "23 Des 2026", penting: true,
+  { v: "v9.23", tgl: "23 Des 2026", penting: true,
     staf: ["Belajar kitab tiap hari: pilih satu kitab di Maktabah, tentukan berapa fasal yang dibaca setiap hari, lalu tandai yang sudah selesai.",
       "Tiap bagian kitab punya kuis 5 soal dari isi kitabnya. Jawaban yang belum tepat ditunjukkan halamannya untuk dibaca lagi.",
       "Bisa dipakai bersama santri. Membukanya dari menu Fiqih & Kitab, atau dari halaman kitabnya."],
     wali: ["Belajar kitab tiap hari: pilih satu kitab, tentukan berapa fasal yang dibaca setiap hari, lalu uji pemahaman dengan kuis 5 soal. Bisa dikerjakan bersama ananda dari menu Fiqih & Kitab."] },
+  { v: "v9.22", tgl: "23 Des 2026", penting: false,
+    staf: ["Maktabah: Kitab Rahasia Shalat dari Ihya' Ulumiddin kini lengkap. 29 halaman baru tentang shalat sunnah: rawatib, witir, Dhuha, tarawih, dua hari raya, gerhana, istisqa, jenazah, tahiyyatul masjid, istikharah, hajat, dan tasbih."],
+    wali: ["Kitab Rahasia Shalat dari Ihya' Ulumiddin kini lengkap, termasuk shalat-shalat sunnah."] },
   { v: "v9.21", tgl: "23 Des 2026", penting: true,
     staf: ["Stabilo, coretan pena, tanda halaman, dan catatan di kitab kini tersimpan di akun Anda, jadi tetap ada saat ganti HP atau membuka di laptop.",
       "Tanpa sinyal tetap bisa mencoret. Isinya terkirim sendiri saat sinyal kembali."],

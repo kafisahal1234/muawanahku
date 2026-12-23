@@ -1,4 +1,4 @@
-// v9.22 Belajar kitab tiap hari: target baca harian dan kuis singkat tiap bab (layar belajarKitab, belajarKuis).
+// v9.23 Belajar kitab tiap hari: target baca harian dan kuis singkat tiap bab (layar belajarKitab, belajarKuis).
 // Untuk semua kitab berterjemah, semua akun dan tamu. Tanpa batas waktu, tanpa hukuman bila terlewat, tanpa perkiraan tamat.
 import { useState, useEffect, useMemo } from "preact/hooks";
 import { html, nav, useApp, Icon, Kerangka } from "./ui.js";

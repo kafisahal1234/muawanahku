@@ -1,4 +1,4 @@
-# v9.22 Belajar kitab tiap hari: target, tandai selesai, kuis tiap bagian, kartu di Beranda Fiqih & Tajwid
+# v9.23 Belajar kitab tiap hari: target, tandai selesai, kuis tiap bagian, kartu di Beranda Fiqih & Tajwid
 # × ustadz/wali/tamu × HP/PC × terang/gelap, lalu tanpa sinyal → test/out/belajar/ (harus "GAGAL []" dan "ERR []"; server dist :8765)
 import sys
 from pathlib import Path

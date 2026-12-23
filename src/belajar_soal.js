@@ -1,4 +1,4 @@
-// v9.22 Soal kuis tiap bab untuk mode belajar kitab. Tidak ada soal yang dikarang di sini:
+// v9.23 Soal kuis tiap bab untuk mode belajar kitab. Tidak ada soal yang dikarang di sini:
 //  1. soal tulisan tangan Safinah & Jazariyah (tools/kuis/kitab.mjs, tiap soal dicocokkan dengan isi fasalnya)
 //  2. soal Kuis Islami yang dasar kitabnya ada di bab itu (src/kuis_soal.js, lewat bank tanya jawab)
 //  3. soal dari teks kitabnya sendiri: arti sepotong kalimat Arab, dan kalimat ini dibahas di bagian mana

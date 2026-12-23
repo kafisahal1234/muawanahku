@@ -7542,7 +7542,7 @@ html[data-tema=gelap] .tr{--g:var(--tk-garis,#2A3732);--r:var(--tk-redup,#A3B2AB
 @container (min-width:620px){.tr-isi.dua{display:grid;grid-template-columns:1fr 1fr;gap:0 26px}.tr-isi.dua>.tr-l>:last-child{border-bottom:1px solid var(--g)}}
 @media (prefers-reduced-motion:reduce){.tk-j>.tr{animation:none!important}}
 
-/* ===== v9.22 Belajar kitab tiap hari: target baca harian & kuis tiap bagian ===== */
+/* ===== v9.23 Belajar kitab tiap hari: target baca harian & kuis tiap bagian ===== */
 .bjr .mk-kartu{margin:0 0 12px;padding:16px;border-radius:16px}
 .bjr .mk-kartu h2{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 12px;font-size:16px;line-height:1.35}
 .bjr .mk-kartu h2 span{flex:none;font-size:13.5px;font-weight:600;color:#5B6A63}

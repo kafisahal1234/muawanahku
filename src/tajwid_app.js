@@ -26,7 +26,7 @@ import { BarisSoal, PilihSoal, KotakTanya, soalBab as soalBank } from "./tanya_b
 import { cariTanya, cocokDekat } from "./tanya_kitab.js";
 import { tanyakan } from "./s_tanya.js";
 import { Sampul } from "./maktabah.js";
-import { BelajarHariIni, sedangDipelajari } from "./belajar_kitab.js"; // v9.22
+import { BelajarHariIni, sedangDipelajari } from "./belajar_kitab.js"; // v9.23
 import { kitabById } from "./maktabah_data.js";
 import { MASALAH } from "./fiqih_peta.js";
 import { TombolTema } from "./tema_kitab.js";

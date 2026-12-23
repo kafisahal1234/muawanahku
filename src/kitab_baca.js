@@ -13,7 +13,7 @@ import { Kepala } from "./tajwid_game.js";
 import { normal } from "./buku_pdf.js";
 import { memuat, letakKata } from "./tajwid_cari.js";
 import { masalahFq, pasangBank } from "./fiqih_peta.js";
-import { sedangBelajar, tandaiSelesai } from "./belajar_data.js"; // v9.22
+import { sedangBelajar, tandaiSelesai } from "./belajar_data.js"; // v9.23
 import { useTemaKitab, TombolTema } from "./tema_kitab.js"; // v8.55
 import { daftarVideo, KartuV } from "./video.js";
 import { daftarArtikel, ArtikelItem } from "./artikel.js";

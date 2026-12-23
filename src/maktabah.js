@@ -23,7 +23,7 @@ import { halamanDari, hapusHarakat, normAr, angkaArab } from "./maktabah_isi.js"
 export { hapusHarakat };
 import { paragraf } from "./paragraf.js"; // v8.51
 import { Terkait } from "./terkait.js";
-import { sedangBelajar, isiBelajar, tandaiSelesai, ringkasBelajar } from "./belajar_data.js"; // v9.22
+import { sedangBelajar, isiBelajar, tandaiSelesai, ringkasBelajar } from "./belajar_data.js"; // v9.23
 import { bagianKitab } from "./belajar_soal.js";
 import { bolehKelolaBuku } from "./buku_pdf.js";
 import { useTemaKitab, TombolTema, PilihTema, temaKitab, setTemaKitab } from "./tema_kitab.js"; // v8.55
@@ -416,7 +416,7 @@ export function MaktabahBaca({ k, n, cari, b: blok, tr: terj }) { // v8.59: b = 
   const bukaAlat = a => { if (alat === a) { setAlat(null); return; } setAlat(a); setMode("pakai");
     toast(a === "stabilo" ? "Seret jari di atas kata untuk memberi stabilo. Ketuk Geser untuk menggulir." : "Tulis atau coret dengan jari. Ketuk Geser untuk menggulir.", "info"); };
   const warnaBlok = key => { const m = { ...(stb[key] || {}) }; if (pv && pv.key === key) for (let w = Math.min(pv.a, pv.b); w <= Math.max(pv.a, pv.b); w++) m[w] = pv.c; return m; };
-  // v9.22 kitab yang sedang dipelajari: tombol "Selesai dibaca" di bawah halaman, ajakan kuis di halaman terakhir bagian yang sudah selesai
+  // v9.23 kitab yang sedang dipelajari: tombol "Selesai dibaca" di bawah halaman, ajakan kuis di halaman terakhir bagian yang sudah selesai
   const belajar = isiBelajar(k), aktif = !!belajar.t && m.src !== "teks", kuisDi = {};
   if (aktif) bagian.forEach(b => { if (b.hal.every(h => belajar["b" + h.n])) kuisDi[b.hal[b.hal.length - 1].n] = b; });
   const togSelesai = i => { const h = hal[i], ya = !belajar["b" + h.n]; tandaiSelesai(k, h.n, ya); const r = ringkasBelajar(k, hal); segar(x => x + 1);

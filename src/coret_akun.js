@@ -90,7 +90,7 @@ export function tutupCoret(k) { const p = pelakuSaya(); if (p && ke(k, p).jam) s
 export async function susulkanCoret() { const p = pelakuSaya(); if (!bisa(p)) return; for (const k of Object.keys(LS.baca(kunciTunggu(p), {}))) if (p === pelakuSaya()) await sinkron(k, p); }
 if (typeof window !== "undefined" && window.addEventListener) window.addEventListener("online", () => setTimeout(susulkanCoret, 3000));
 
-// v9.22 mode belajar: di HP baru, target dan kemajuan belajar semua kitab diambil sekali tanpa menunggu kitabnya dibuka
+// v9.23 mode belajar: di HP baru, target dan kemajuan belajar semua kitab diambil sekali tanpa menunggu kitabnya dibuka
 export async function tarikCoret(l) {
   const p = pelakuSaya(), kk = "mq:mk-tarik" + akhiran(p); if (!bisa(p) || LS.baca(kk, 0)) return; let lengkap = true;
   for (const k of l) { if (p !== pelakuSaya() || !bisa(p)) return; siapkanCoret(k); await sinkron(k, p); if (!ke(k, p).t) lengkap = false; }

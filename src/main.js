@@ -12,7 +12,7 @@ import { Piagam } from "./piagam.js"; // v8.97
 import * as TJA from "./tajwid_app.js";
 import * as FQ from "./fiqih.js";
 import * as MK from "./maktabah.js";
-import * as BKT from "./belajar_kitab.js"; // v9.22
+import * as BKT from "./belajar_kitab.js"; // v9.23
 import * as MKC from "./maktabah_coret.js"; // v8.50
 import { susulkanCoret } from "./coret_akun.js";
 import * as TK from "./s_tanya.js"; // v8.59
