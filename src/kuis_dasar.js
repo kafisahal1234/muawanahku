@@ -4,7 +4,7 @@ import { useState, useEffect } from "preact/hooks";
 import { html, nav, Icon } from "./ui.js";
 import * as L from "./logic.js";
 import { kunciMain, versiPemain } from "./kuis_pemain.js";
-import { bunyi, bicara, TombolSuara, useSuasana } from "./kuis_suara.js";
+import { bunyi, sorak, TombolSuara, useSuasana } from "./kuis_suara.js";
 import { Daun, Lebah, Kelopak } from "./kebun.js";
 
 let _d = null, _k = "", _v = 0;
@@ -39,8 +39,8 @@ export const tenang = () => { try { return matchMedia("(prefers-reduced-motion:r
 export const arabSaja = t => /^[\u0600-\u06FF\s]+$/.test(t);
 
 /** bagian atas berwarna saat bermain: kepala, ruas kemajuan (ok/no/kini/""), lalu soal */
-export const Panggung = ({ judul, onBack, kanan, ruas, label, children, kelas = "" }) => html`<div class=${"qz-pg " + kelas}><${Kepala} judul=${judul} onBack=${onBack} kanan=${kanan} />${ruas ? html`<div class="qz-ruas" role="img" aria-label=${label}>${ruas.map((x, i) => html`<i key=${i} class=${x}></i>`)}</div>` : null}<div class="qz-pg-isi">${children}</div></div>`;
-export function Kepala({ judul, onBack, kanan }) { useSuasana(); return html`<header class="kl-h"><button type="button" class="kl-x" aria-label="Kembali" onClick=${onBack || (() => nav.back())}><${Icon} n="left" s=${24} /></button><h1>${judul}</h1>${kanan || null}<${TombolSuara} /></header>`; }
+export const Panggung = ({ judul, onBack, kanan, ruas, label, children, kelas = "", lagu = "main" }) => html`<div class=${"qz-pg " + kelas}><${Kepala} lagu=${lagu} judul=${judul} onBack=${onBack} kanan=${kanan} />${ruas ? html`<div class="qz-ruas" role="img" aria-label=${label}>${ruas.map((x, i) => html`<i key=${i} class=${x}></i>`)}</div>` : null}<div class="qz-pg-isi">${children}</div></div>`;
+export function Kepala({ judul, onBack, kanan, lagu }) { useSuasana(lagu); return html`<header class="kl-h"><button type="button" class="kl-x" aria-label="Kembali" onClick=${onBack || (() => nav.back())}><${Icon} n="left" s=${24} /></button><h1>${judul}</h1>${kanan || null}<${TombolSuara} /></header>`; }
 export const Bintang = ({ n, s = 16 }) => html`<span class="kl-bt" role="img" aria-label=${n + " dari 3 bintang"}>${[1, 2, 3].map(i => html`<i class=${i <= n ? "on" : ""}><${Icon} n="star" s=${s} w=${2} /></i>`)}</span>`;
 export const Bintang3 = ({ b }) => html`<div class="kl-bt3" role="img" aria-label=${b + " dari 3 bintang"}>${[1, 2, 3].map(i => html`<i class=${i <= b ? "on" : ""} style=${`--n:${i}`}><${Icon} n="star" s=${i === 2 ? 64 : 50} w=${1.4} /></i>`)}</div>`;
 /** angka yang menghitung naik sekali saat tampil */
@@ -58,7 +58,7 @@ export const Beruntun = ({ n }) => html`<span class="kl-run" key=${n} aria-label
 /** suara + kelopak saat hasil pertama kali tampil */
 export function Rayakan({ h, tingkat }) {
   const [baru] = useState(() => !h.dirayakan);
-  useEffect(() => { if (!baru) return; h.dirayakan = true; for (let i = 0; i < h.b; i++) bunyi("bintang", i, 0.24 + i * 0.22); bunyi(h.b ? "lulus" : "kurang", h.b, h.b ? 1.05 : 0.25); if (tingkat) bunyi("tingkat", 0, 2.7); const w = setTimeout(() => bicara((h.ucap || "") + (tingkat ? ` Naik tingkat, ${tingkat}.` : "")), h.b ? 1700 : 700); return () => clearTimeout(w); }, []);
+  useEffect(() => { if (!baru) return; h.dirayakan = true; for (let i = 0; i < h.b; i++) bunyi("bintang", i, 0.24 + i * 0.22); bunyi(h.b ? "lulus" : "kurang", h.b, h.b ? 1.05 : 0.25); if (tingkat) bunyi("tingkat", 0, 2.7); const w = setTimeout(() => { sorak(h.ucap === "surah" && h.b ? "surah" : h.b === 3 ? "menang" : h.b ? "selesai" : "gagal"); if (tingkat) setTimeout(() => sorak("naik"), 3000); }, h.b ? 1500 : 500); return () => clearTimeout(w); }, []);
   return h.b === 3 && baru ? html`<${Kelopak} />` : null;
 }
 // pilihan jawaban (level kuis dan kuis bersama)

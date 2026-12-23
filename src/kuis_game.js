@@ -13,7 +13,7 @@ import { pasangHuruf } from "./quran.js";
 import { useHarian, rng, acak, namaSurah, hariKe } from "./hariini.js";
 import { ambil, pengecoh, mirip } from "./kuis.js";
 import { data, simpan, catatMain, getar, puji, Kepala, Bintang3, Angka, Beruntun, Rayakan, catatMisi, klaimMisi, HADIAH_MISI, bilang } from "./kuis_dasar.js";
-import { bunyi, bicara, semangat, bacaNanti, izinAyat, hentiAyat, TombolAyat } from "./kuis_suara.js";
+import { bunyi, sorak, sorakBenar, semangat, bacaNanti, izinAyat, hentiAyat, TombolAyat } from "./kuis_suara.js";
 import { buatJejak, buatPanen, buatSimak, Jejak, Panen, Simak } from "./kuis_game2.js";
 import { Daun, Lebah } from "./kebun.js";
 import { PILIH_TEMA, idGol } from "./kuis_gol.js";
@@ -34,7 +34,7 @@ const MAKS_TK = 5, MUSHAF = "Mushaf Al-Qur'an Standar Indonesia (Kemenag RI)";
 const rentang = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i), acakR = (l, r) => acak(l, Math.floor(r() * 1e9));
 const tingkat = g => Math.min(MAKS_TK, ((data().g || {})[g] || {}).tk || 1);
 let _s = null; // permainan berjalan (di luar layar supaya kembali dari Al-Qur'an tidak mengulang)
-export const bukaGame = g => { _s = null; bunyi("pilih"); if (g === "sambung") return nav.go("kuisSambung", {}); bicara("Bismillah, ayo mulai."); if (g === "simak") izinAyat(); nav.go("kuisGame", { g }); };
+export const bukaGame = g => { _s = null; bunyi("pilih"); if (g === "sambung") return nav.go("kuisSambung", {}); sorak("mulai"); if (g === "simak") izinAyat(); nav.go("kuisGame", { g }); };
 
 // gambar kecil di kartu menu permainan
 export function GambarGame({ g }) {
@@ -90,7 +90,7 @@ export const Ruas = ({ s, n }) => html`<div class="gm-ruas" role="img" aria-labe
 export function Kaki({ ok, judul, poin, children, onLanjut, akhir }) {
   return html`<div class=${"kl-kaki" + (ok ? " ok" : "")} role="status"><div><p class="kl-kaki-j"><b>${judul}</b>${poin ? html`<span>+${poin} poin</span>` : null}</p>${children}<button type="button" class="kl-lanjut" onClick=${() => { hentiAyat(); bunyi("ketuk"); onLanjut(); }}>${akhir ? "Lihat hasil" : "Lanjut"}</button></div></div>`;
 }
-export const jawabSoal = (s, j, segar) => { izinAyat(); s.jw.push(j); s.run = j.ok ? s.run + 1 : 0; s.poin += j.poin || 0; getar(j.ok ? 12 : 20); bunyi(j.ok ? "benar" : "salah", s.run); if (j.ok) bicara(puji(s.i, s.run)); else semangat(); if (j.ok) catatMisi("r", s.run); segar(); };
+export const jawabSoal = (s, j, segar) => { izinAyat(); s.jw.push(j); s.run = j.ok ? s.run + 1 : 0; s.poin += j.poin || 0; getar(j.ok ? 12 : 20); bunyi(j.ok ? "benar" : "salah", s.run); if (j.ok) sorakBenar(s.run); else semangat(); if (j.ok) catatMisi("r", s.run); segar(); };
 export const maju = (s, n, segar) => { if (s.i < n - 1) s.i++; else tutup(s, s.jw.filter(j => j.ok).length, n); segar(); };
 function Susun({ s, segar }) {
   const q = s.q[s.i], n = s.q.length, jw = s.jw[s.i], [isi, setIsi] = useState(jw ? q.acak.map(x => x.j).sort((a, b) => a - b) : []), [keliru, setKeliru] = useState(0), [goyang, setGoyang] = useState(-1), [macet, setMacet] = useState(0);
@@ -121,7 +121,7 @@ function Kartu({ s, segar }) {
   const ketuk = i => {
     if (buka.length > 1 || buka.includes(i) || dapat.includes(kartu[i].i)) return; const b = [...buka, i]; setBuka(b); getar(6); bunyi("kartu"); if (b.length < 2) return;
     s.balik = (s.balik || 0) + 1; const [x, y] = b.map(j => kartu[j]);
-    if (x.i === y.i) nanti(() => { dapat.push(x.i); s.poin += 5; getar([10, 40, 10]); bunyi("benar", dapat.length); bicara(`${pas[x.i][0]}, artinya ${pas[x.i][1]}.`); setKata(`${pas[x.i][0]}: ${pas[x.i][1]}`); setBuka([]); segar(); if (dapat.length === pas.length) nanti(() => { s.poin += s.balik <= 10 ? 20 : s.balik <= 15 ? 10 : 0; tutup(s, dapat.length, pas.length, s.balik <= 10 ? 3 : s.balik <= 15 ? 2 : 1); segar(); }, 1300); }, 420);
+    if (x.i === y.i) nanti(() => { dapat.push(x.i); s.poin += 5; getar([10, 40, 10]); bunyi("benar", dapat.length); sorakBenar(dapat.length); setKata(`${pas[x.i][0]}: ${pas[x.i][1]}`); setBuka([]); segar(); if (dapat.length === pas.length) nanti(() => { s.poin += s.balik <= 10 ? 20 : s.balik <= 15 ? 10 : 0; tutup(s, dapat.length, pas.length, s.balik <= 10 ? 3 : s.balik <= 15 ? 2 : 1); segar(); }, 1300); }, 420);
     else { nanti(() => bunyi("batal"), 480); nanti(() => { setBuka([]); bunyi("kartu"); }, 1150); }
   };
   return html`<div class="kl-soal"><div class="gm-tb"><h2>${jenis}</h2><span>${dapat.length} dari ${pas.length}</span></div><p class="kl-cara" role="status">${kata || "Balik dua kartu. Ingat letaknya, lalu temukan pasangannya."}</p>
@@ -154,7 +154,7 @@ export function KuisGame({ g }) {
   if (H && (!_s || _s.g !== x.id)) { const tk = tingkat(x.id); _s = { g: x.id, tk, q: susunGame(H, x.id, tk, Date.now() & 0x7fffffff), i: 0, jw: [], run: 0, poin: 0, hasil: null, no: Date.now() }; }
   const s = H ? _s : null; useEffect(() => { window.scrollTo(0, 0); }, [s && s.no, s && s.i, s && !!s.hasil]);
   if (!s) return html`<div class="kl kl-m" style=${gaya}><${Kepala} judul=${x.n} /><div class="wrap kl-isi">${err ? html`<p class="kl-kosong">${err}</p>` : html`<${Kerangka} n=${4} />`}</div></div>`;
-  const P = LAYAR[x.id], lagi = () => { _s = null; bunyi("pilih"); bicara("Ayo, main lagi."); if (x.id === "simak") izinAyat(); segar(); }, h = s.hasil;
+  const P = LAYAR[x.id], lagi = () => { _s = null; bunyi("pilih"); sorak("lagi"); if (x.id === "simak") izinAyat(); segar(); }, h = s.hasil;
   if (h) return html`<div class="kl kl-m kl-hs" style=${gaya}><${Kepala} judul=${x.n} /><${Rayakan} h=${h} tingkat=${h.naik} /><div class="wrap kl-isi"><section class="kl-piala"><${Lebah} mood=${h.b ? "ok" : ""} kelas="piala" s=${38} /><${Bintang3} b=${h.b} /><h2>${h.b === 3 ? "MasyaAllah, luar biasa" : h.b ? "Bagus, selesai" : "Sedikit lagi"}</h2><p>${x.id === "kartu" ? `${h.dari} pasangan dalam ${s.balik} kali membalik.` : `${h.n} dari ${h.dari} benar.`}</p>
       <dl><div><dt>Poin</dt><dd><${Angka} n=${s.poin} awal="+" /></dd></div><div><dt>Tingkat</dt><dd>${s.tk} dari ${MAKS_TK}</dd></div><div><dt>Total poin</dt><dd><${Angka} n=${data().poin} jeda=${900} /></dd></div></dl>
       ${h.naikTk ? html`<p class="kl-naik">Tingkat ${s.tk + 1} terbuka</p>` : null}${h.ganda ? html`<p class="kl-naik misi">Pilihan hari ini, poinnya sudah 2 kali lipat</p>` : null}${h.misi ? html`<p class="kl-naik misi">Tugas kebun hari ini selesai: <b>+${HADIAH_MISI} poin</b></p>` : null}${h.naik ? html`<p class="kl-naik">Naik tingkat: <b>${h.naik}</b></p>` : null}</section><${BarisJuara} />

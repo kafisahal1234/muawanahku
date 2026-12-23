@@ -4,7 +4,7 @@
 // Soal tidak dikarang: soal tulisan tangan = tools/kuis/soal.mjs dan soal_umur.mjs (terikat bank tanya jawab atau fasal kitab); surah, huruf, Asmaul Husna, doa = disusun dari data aplikasi.
 // Kemajuan di HP (kuis_dasar.js); golongan umur di kuis_gol.js; poin pekan ini dikirim ke papan juara (kuis_juara.js).
 import { useState, useEffect } from "preact/hooks";
-import { bunyi, bicara, semangat, bacaNanti, izinAyat, hentiAyat, TombolAyat, TombolBacakan, pilihan } from "./kuis_suara.js";
+import { bunyi, bicara, sorak, sorakBenar, semangat, bacaNanti, izinAyat, hentiAyat, TombolAyat, TombolBacakan, pilihan } from "./kuis_suara.js";
 import { html, nav, useApp, Icon, Kerangka, Sheet } from "./ui.js";
 import { segarkanTampilan } from "./store.js";
 import { SURAH } from "./quran_meta.js";
@@ -128,7 +128,7 @@ const acakBeda = (l, r) => { for (let i = 0; i < 9; i++) { const a = acak(l, Mat
 
 
 // ---------- layar utama ----------
-const mainkan = (t, l) => { _sesi = null; bunyi("pilih"); bicara("Bismillah, ayo mulai."); nav.go("kuisMain", { t, l }); };
+const mainkan = (t, l) => { _sesi = null; bunyi("pilih"); sorak("mulai"); nav.go("kuisMain", { t, l }); };
 export function KuisPintu(p) { useApp(); if (p && p.bersama) return html`<${Kuis} />`; return golKini() ? html`<${KuisRumah} />` : html`<${SiapaMain} />`; }
 const PilihGol = ({ onPilih, kini }) => html`<div class="qz-gols">${GOL.map(g => html`<button type="button" key=${g.id} class=${kini === g.id ? "on" : ""} style=${`--kw:${g.w}`} aria-pressed=${kini ? kini === g.id : null} onClick=${() => { setGol(g.id); bunyi("pilih"); bicara(g.n); onPilih(g.id); }}><${GambarGol} g=${g.id} /><span><b>${g.n}</b><small>${g.ket}</small></span><${Icon} n=${kini === g.id ? "check" : "right"} s=${22} w=${2.6} /></button>`)}</div>`;
 function SiapaMain() {
@@ -237,7 +237,7 @@ export function KuisMain({ t, l }) {
   if (!s) return html`<div class="kl kl-m qz" style=${warna(x)}><${Panggung} judul=${x.n} /><div class="wrap qz-isi">${err ? html`<p class="kl-kosong">${err}</p>` : html`<${Kerangka} n=${4} />`}</div></div>`;
   if (s.hasil) return html`<${Hasil} s=${s} x=${x} />`;
   const q = s.q[s.i], jw = s.jw[s.i], judul = t === "campur" ? "Campuran" : `${x.n}, level ${l}`;
-  const jawab = j => { if (s.jw[s.i]) return; s.jw[s.i] = j; if (j.ok) { s.run++; s.maks = Math.max(s.maks, s.run); s.dapat = 10 + (s.run >= 3 ? 5 : 0); s.poin += s.dapat; getar(12); bunyi("benar", s.run); bicara(puji(s.i, s.run)); catatMisi("r", s.run); } else { s.run = 0; s.dapat = 0; getar(20); bunyi("salah"); semangat(); }
+  const jawab = j => { if (s.jw[s.i]) return; s.jw[s.i] = j; if (j.ok) { s.run++; s.maks = Math.max(s.maks, s.run); s.dapat = 10 + (s.run >= 3 ? 5 : 0); s.poin += s.dapat; getar(12); bunyi("benar", s.run); sorakBenar(s.run); catatMisi("r", s.run); } else { s.run = 0; s.dapat = 0; getar(20); bunyi("salah"); semangat(); }
     izinAyat(); if (lanjutan(q)) { const b = q.buka[1]; bacaNanti(b.s, b.a + 1, j.ok ? 900 : 700); } const d = data(); d.lihat[q.kunci] = (d.lihat[q.kunci] || 0) + 1; simpan(); segar(); };
   const lanjut = () => { hentiAyat(); bunyi("ketuk"); s.hilang = []; if (s.i < s.q.length - 1) s.i++; else selesai(s); segar(); };
   const bantu = () => { bunyi("daun"); s.bantu = false; s.hilang = acak(q.opsi.map((_, i) => i).filter(i => i !== q.benar), Date.now() & 0xffff).slice(0, 2); segar(); };
@@ -257,7 +257,7 @@ function selesai(s) {
 function Hasil({ s, x }) {
   const { n, b, baru, naik, lama } = s.hasil, campur = s.t === "campur", salah = s.q.map((q, i) => [q, s.jw[i]]).filter(([, j]) => !j.ok), adaLagi = !campur && b > 0 && s.l < 5;
   const [tumbuh, setTumbuh] = useState(tenang() || s.hasil.sudah); useEffect(() => { s.hasil.sudah = true; const w = setTimeout(() => setTumbuh(true), 550); return () => clearTimeout(w); }, []); // pohon tampil seperti sebelum main, lalu tumbuh
-  const pergi = (t, l) => { _sesi = null; bunyi("pilih"); bicara("Ayo, semangat."); nav.replace("kuisMain", { t, l }); };
+  const pergi = (t, l) => { _sesi = null; bunyi("pilih"); sorak("lagi"); nav.replace("kuisMain", { t, l }); };
   return html`<div class="kl kl-m kl-hs kbn qz" style=${warna(x)}><div class="qz-pg hasil"><${Kepala} judul=${campur ? "Campuran" : `${x.n}, level ${s.l}`} /><${Rayakan} h=${s.hasil} tingkat=${naik} />
       ${campur ? null : html`<div class="qz-tumbuh"><${Pohon} t=${s.t} bt=${tumbuh ? semuaBintang(s.t) : lama} kelas="besar" /></div>`}
       <section class="kl-piala"><${Bintang3} b=${b} /><h2>${b === 3 ? "MasyaAllah, benar semua" : b ? (campur ? "Bagus, terus belajar" : `Level ${s.l} lulus`) : "Sedikit lagi"}</h2><p>${n} dari ${s.q.length} benar${b ? "" : `. Perlu ${JML - 2} benar untuk ${campur ? "dapat bintang" : "lulus"}`}.</p>

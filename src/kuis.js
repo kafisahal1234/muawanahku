@@ -17,7 +17,7 @@ import { useHarian, rng, acak, hashStr, namaSurah } from "./hariini.js";
 import { Ikon } from "./ikon.js";
 import { Kepala, Pilihan, Beruntun, Rayakan, Bintang3, catatMisi, getar, puji, bilang, Panggung, catatMain } from "./kuis_dasar.js";
 import { Tetes, Lebah } from "./kebun.js";
-import { bunyi, bicara, semangat, bacaNanti, izinAyat, hentiAyat, TombolAyat } from "./kuis_suara.js";
+import { bunyi, sorak, sorakBenar, semangat, bacaNanti, izinAyat, hentiAyat, TombolAyat } from "./kuis_suara.js";
 import { idPemain } from "./kuis_pemain.js";
 
 const MUSHAF = "Mushaf Al-Qur'an Standar Indonesia (Kemenag RI)";
@@ -170,7 +170,7 @@ export function Kuis() {
   const soal = H ? soalPekan(H, pk) : null, sudah = h || hasilSaya(pk);
   useEffect(() => { if (fase === "main") window.scrollTo(0, 0); }, [i, fase]);
   const pilihJawab = j => { if (jawab[i] != null) return; const n = [...jawab], q = soal[i], ok = j === q.benar; n[i] = j; setJawab(n); getar(ok ? 12 : 20); izinAyat();
-    let run = 0; for (let k = i; k >= 0 && n[k] === soal[k].benar; k--) run++; bunyi(ok ? "benar" : "salah", run); if (ok) bicara(puji(i, run)); else semangat(); if (ok) catatMisi("r", run); if (lanjutan(q)) bacaNanti(q.buka[1].s, q.buka[1].a + 1, 850); };
+    let run = 0; for (let k = i; k >= 0 && n[k] === soal[k].benar; k--) run++; bunyi(ok ? "benar" : "salah", run); if (ok) sorakBenar(run); else semangat(); if (ok) catatMisi("r", run); if (lanjutan(q)) bacaNanti(q.buka[1].s, q.buka[1].a + 1, 850); };
   const lanjut = () => {
     hentiAyat(); bunyi("ketuk");
     if (i < soal.length - 1) { setI(i + 1); return; }
@@ -199,7 +199,7 @@ export function Kuis() {
     <div class="card kz-awal"><span class="kz-awal-ic"><${Ikon} n="bintang" warna="gold" s=${44} /></span>
       <h2>Kuis ${ip.label.split(",")[0]}</h2>
       <p>${JUMLAH} soal ringan: lanjutan ayat, Asmaul Husna, doa harian, dan mengenal surah. Soal baru setiap 2 hari (Senin, Rabu, Jum'at), satu kali main tiap putaran.</p>
-      <${Btn} onClick=${() => { izinAyat(); bunyi("pilih"); bicara("Bismillah, ayo mulai."); setFase("main"); setI(0); setJawab([]); setMulai(Date.now()); }}>Mulai kuis</${Btn}>
+      <${Btn} onClick=${() => { izinAyat(); bunyi("pilih"); sorak("mulai"); setFase("main"); setI(0); setJawab([]); setMulai(Date.now()); }}>Mulai kuis</${Btn}>
       ${!pelaku() ? html`<small>Skor tamu hanya tersimpan di HP ini.</small>` : null}</div>
     ${papanKartu}</div>`);
 }
