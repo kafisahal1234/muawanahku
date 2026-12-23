@@ -3346,9 +3346,6 @@ html[data-tema=gelap] .tj-ql{color:#4F86FF}html[data-tema=gelap] .tj-bs{color:#8
 .qr-top-b .qr-pos small{font-size:11.5px;letter-spacing:-.1px}
 
 /* ===== v6.16 Mode tamu (tanpa akun) ===== */
-.l3-tamu{display:block;width:100%;min-height:46px;margin-top:8px;border:1.5px solid #CFE0D6;border-radius:14px;background:transparent;color:#0B5D3B;font-weight:700;font-size:15px;line-height:1;cursor:pointer}
-.l3-tamu:active{transform:scale(.98)}.l3-tamu:focus-visible{outline:3px solid #F2C55E;outline-offset:2px}
-html[data-tema=gelap] .l3-tamu{border-color:#2E4A3C;color:#7EE2B0}
 .tm-nav button{flex:1}
 .tm-likes{cursor:default}
 .tm-media-muat{aspect-ratio:4/5;display:grid;place-items:center}
@@ -8108,12 +8105,6 @@ html[data-tema=gelap] .ttp-l.ok .ttp-k>i{background:#4FBF8F;border-color:#4FBF8F
 .l3-form .l3-sidik{min-height:58px;margin:0;gap:12px;text-align:left}
 .l3-sidik span{display:flex;flex-direction:column;gap:3px;min-width:0}.l3-sidik small{font-size:12.5px;font-weight:500;line-height:1.2;color:#D5EBDF;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:230px}
 .l3-sidik:hover svg,.l3-sidik:focus-visible svg{transform:none}
-.l3-atau{display:flex;align-items:center;gap:10px;margin:10px 0 8px;font-size:13px;color:#56695F}.l3-atau:before,.l3-atau:after{content:"";flex:1;height:1px;background:#DCE6E0}
-.ada-sidik .l3-masuk:not(.l3-sidik){min-height:48px;background:#E6F2EB;color:#0B5D3B;box-shadow:none;font-size:16px}.ada-sidik .l3-masuk:not(.l3-sidik):before{display:none}
-.ada-sidik.ketik .l3-sidik,.ada-sidik.ketik .l3-atau{display:none}
-.ada-sidik .l3-putar{border-color:rgba(11,93,59,.25);border-top-color:#0B5D3B}
-html[data-tema=gelap] .l3-atau{color:#A3B8AD}html[data-tema=gelap] .l3-atau:before,html[data-tema=gelap] .l3-atau:after{background:#2E4A3C}
-html[data-tema=gelap] .ada-sidik .l3-masuk:not(.l3-sidik){background:#20382D;color:#8FE0B5}
 .sd-atas{display:flex;align-items:center;gap:16px;margin:4px 0 16px;padding:18px 16px;border-radius:20px;background:var(--card);border:1px solid var(--line,#E3EAE6)}
 .sd-ik{flex:none;display:grid;place-items:center;width:68px;height:68px;border-radius:20px;background:#EDF2EF;color:#4E6259}.sd-atas.on .sd-ik{background:#0F6B4A;color:#fff}
 .sd-atas h2{margin:0 0 4px;font-size:17px;font-weight:700;line-height:1.3}.sd-atas p{margin:0;font-size:14px;line-height:1.5;color:var(--mut,#56695F)}
@@ -8249,3 +8240,13 @@ html[data-tema=gelap] .sd-ajak .an-t b{color:#E6EFEA}html[data-tema=gelap] .sd-a
 .kl .pn.kt .pj{font-size:20px}
 .gj{grid-template-rows:repeat(var(--b),clamp(64px,12.5dvh,112px))}.kl .gm .gm-ayat,.kl.gm .gm-ayat{min-height:clamp(104px,17dvh,164px);display:block}.kl .gm-ayat.kecil{min-height:clamp(76px,12dvh,110px)}.kl .gm-empat .kl-op,.kl.gm .gm-empat .kl-op{min-height:clamp(68px,10.5dvh,92px);font-size:20px}
 @media (min-width:600px){.qb-rak{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* Layar masuk ringkas: Face ID aktif = satu tombol; "Lanjut tanpa akun" tulisan kecil di luar kartu */
+.login.lg3{grid-template-rows:minmax(0,1fr) auto auto auto}
+.l3-luar{grid-row:3;display:flex;justify-content:center;padding-top:10px}.l3-luar .link{min-height:44px;padding:0 14px;font-size:14px}
+.l3-kaki{grid-row:4;padding-top:2px}
+.login.lg3.cepat .l3-hero{margin-bottom:-64px}
+.login.lg3.cepat .l3-form{padding:18px 16px 8px}
+.l3-bawah{gap:4px 22px}
+@media (max-width:380px){.l3-bawah{gap:4px 14px}.l3-bawah .link{font-size:13px;white-space:nowrap}}
+@media (min-width:900px){.login.lg3{grid-template-rows:1fr auto auto auto 1fr}.l3-luar{grid-row:4;position:relative;z-index:1}.l3-luar .link{color:#fff}.l3-kaki{grid-row:5}.login.lg3.cepat .l3-hero{margin:0}}
