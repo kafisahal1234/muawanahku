@@ -61,7 +61,7 @@ d = {"id": "kasyifah", "judul": "Kasyifatus Saja", "ar": "كَاشِفَةُ ا�
 OUT = os.path.join(D, "../../../src/kitab_kasyifah.js")
 open(OUT, "w", encoding="utf-8").write("""// Kasyifatus Saja syarh Safinatun Naja — Syaikh Muhammad Nawawi Al-Bantani (w. 1314 H).
 // Teks dibaca dari gambar cetakan Mesir 1298 H (berkas fq-kasyifah di menu Fiqih & Kitab); ayat dari Mushaf Standar Indonesia (Kemenag). Matan Safinah di dalam kurung.
-// Harakat & terjemah disusun tim pondok (dibantu AI) — perlu dicek ustadz. Dibangun: python3 tools/kitab/kasyifah/rakit.py
+// Harakat & terjemah disusun dengan bantuan AI, perlu dicek kembali. Dibangun: python3 tools/kitab/kasyifah/rakit.py
 export const KASYIFAH = """ + json.dumps(d, ensure_ascii=False, separators=(",", ":")) + ";\n")
 peta = {}
 for f in fasal: peta.setdefault(f["f"], f["n"])

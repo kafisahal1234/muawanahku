@@ -35,7 +35,8 @@ import { PilihSoal, BarisSoal, KotakTanya, Soal, Jawab, soalBab } from "./tanya_
 import { cariTanya, cocokDekat, terkaitBank } from "./tanya_kitab.js";
 import { dasarMasalah } from "./bank_tanya.js";
 import { teksSoal, judulIndo } from "./susun_jawab.js"; // v9.9 susunan jawaban, salin, WhatsApp, PDF
-import { SusunJawab, TombolJawab, LembarPdf } from "./jawab_tampil.js";
+import { SusunJawab, TombolJawab, LembarPdf, Pengingat, PengingatAtas, WajibPaham } from "./jawab_tampil.js";
+import { PENGINGAT } from "./pengingat.js";
 import { muatDzikir } from "./dzikir.js";
 import { layarLebar } from "./common.js";
 import { siapkanHurufKitab } from "./huruf_kitab.js";
@@ -165,7 +166,7 @@ function TabBeranda({ keTab, siap }) {
         ${mAkhir && !sedangDipelajari(akhir.k) ? html`<button type="button" class="tq-terus" onClick=${() => nav.go("maktabahBaca", { k: akhir.k, n: akhir.n })}><${Sampul} m=${mAkhir} /><span><small>Terakhir dibaca</small><b>${mAkhir.judul}</b><em>${akhir.j || ""}</em></span><${Icon} n="right" s=${17} /></button>` : null}
         <div class="fb-rak">${rak.map(m => html`<button type="button" onClick=${() => nav.go("maktabahKitab", { k: m.k })}><${Sampul} m=${m} /><b>${m.judul}</b></button>`)}</div>
         <button type="button" class="tq-semua" onClick=${() => keTab("kitab")}>Semua kitab<${Icon} n="right" s=${15} /></button></section>`}
-    <p class="bt-catat">Jawaban disusun dari kitab yang dirujuk, bukan fatwa. Untuk amalan pribadi yang ragu, tanyakan ustadz.</p>
+    <p class="bt-catat">${PENGINGAT.isi}</p>
     <${LembarIstilah} k=${istilah} tutup=${() => setIstilah(null)} />
   </div>`;
 }
@@ -328,8 +329,10 @@ export function FiqihMasalah({ id }) {
   const isi = html`<div class="wrap fq-ms tq-hal">
       <h1 class="tq-tanya"><${Soal} /><span>${m.t}</span></h1>
       <div class="tq-jawab"><${Jawab} /><div>
+        <${PengingatAtas} />
         <${SusunJawab} t=${teks} tanpa=${["mazhab", "indo"]} sumber=${data.sumber} />
         <div class="tk-aksi"><${TombolJawab} data=${data} onPdf=${setPdf} /></div>
+        <${Pengingat} data=${data} />
       </div></div>
       ${m.beda ? html`<p class="fq-ket-beda"><${TitikMz} />Ulama 4 mazhab berbeda pendapat</p>` : null}
       <${VonisGrid} m=${m} />
@@ -351,12 +354,12 @@ export function FiqihMasalah({ id }) {
       ${pel ? html`<button type="button" class="tq-semua" onClick=${() => nav.go("tajwidMateri", pel)}>Pelajari lengkap di Pelajaran Tajwid<${Icon} n="right" s=${15} /></button>` : null}
       <${Terkait} id=${m.id} kategori=${m.bab === "tajwid" ? "tajwid" : "fiqih"} video=${video} artikel=${artikel} />
       ${lain.length ? html`<section class="tq-terkait"><h3>Pertanyaan terkait</h3><div class="tq-l">${lain.map(x => html`<${BarisSoal} key=${x.id} m=${x} onPilih=${y => nav.replace("fiqihMasalah", { id: y.id })} />`)}</div></section>` : null}
-      <p class="bt-catat">Jawaban disusun tim pondok (dibantu AI) dari kitab yang dirujuk, bukan fatwa. Bila ragu dalam amalan, tanyakan ustadz.</p>
     </div>`;
   const dok = html`<div class="chat-dock tk-dock"><${KotakTanya} key=${m.id} petunjuk="Tanya lanjutan soal ini" onKirim=${q => lanjutTanya(m.id, q)} /></div>`;
   return html`<div class=${"tja fq" + (lebar ? " dua" : "")}>
     <${Kepala} judul=${b ? b.judul : "Tanya jawab"} sub=${m.sub || ""} kanan=${kanan} />
     ${lebar ? html`<div class="tk-dua soal"><div class="tk-kiri">${isi}${dok}</div><aside class="tk-samping" aria-label="Dasarnya di kitab">${sisi}</aside></div>` : html`${isi}${dok}`}
     <${LembarPdf} data=${pdf} tutup=${() => setPdf(null)} />
+    <${WajibPaham} />
   </div>`;
 }

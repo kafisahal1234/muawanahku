@@ -10,6 +10,7 @@ with sync_playwright() as p:
     g = b.new_context(viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True).new_page()
     g.on("pageerror", lambda e: cek(False, "galat " + str(e)[:200]))
     g.route("**/everyayah.com/**", lambda r: r.abort())
+    g.add_init_script("localStorage.setItem('mq:adzan','0')")  # layar adzan menutupi tombol bila uji jalan pas waktu sholat
     g.goto(URL); g.wait_for_selector(".tmh", timeout=20000); g.wait_for_timeout(3500)
     g.locator(".tm-ubin .tile", has_text="Kuis").click(); g.wait_for_selector("#ti-nama"); g.fill("#ti-nama", "Fulan"); g.locator(".ti-u button").nth(1).click(); g.locator(".ti button[type=submit]").click()
     g.wait_for_selector(".lb-tab button", timeout=15000); cek(g.locator(".lb-tab button").count() == 4, "empat tab")
