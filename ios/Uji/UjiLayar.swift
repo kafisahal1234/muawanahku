@@ -37,6 +37,7 @@ final class UjiLayar: XCTestCase {
         ada(app.staticTexts["terpasang"], 90, "Adzan tidak terpasang setelah diizinkan")
         potret("2-adzan-terpasang")
         app.buttons["Coba bunyikan"].tap()
+        potret("2b-coba-diketuk")
         XCUIDevice.shared.press(.home) // aplikasi tidak di depan
         let spanduk = beranda.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Contoh adzan'")).firstMatch
         if !spanduk.waitForExistence(timeout: 20) { // spanduknya hanya tampil beberapa detik; sesudah itu ada di Pusat Notifikasi
@@ -72,6 +73,7 @@ final class UjiLayar: XCTestCase {
         ada(selesai, 40, "Situs lain tidak terbuka di jendela baca")
         potret("5-situs-lain")
         selesai.tap()
+        ada(app.buttons["Unduh berkas"], 60, "Halaman tidak kembali setelah jendela baca ditutup")
         app.buttons["Unduh berkas"].tap()
         let berkas = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'contoh'")).firstMatch
         ada(berkas, 60, "Lembar Bagikan untuk berkas unduhan tidak muncul")

@@ -35,18 +35,28 @@ enum Adzan {
         guard await diizinkan() else { return nil }
         let lama = await pusat.pendingNotificationRequests().map(\.identifier).filter { $0.hasPrefix(awalan) }
         let jadwal = Sholat.berikut(sesudah: Date(), aktif: Sholat.nama.indices.map(aktif), jumlah: banyak)
-        var baru = Set<String>()
+        var baru = Set<String>(), terakhir: Date?
         for (urut, j) in jadwal.enumerated() {
             let isi = isiNotifikasi(j.ke)
             if urut == jadwal.count - 1 { isi.body = "Buka MuawanahQu supaya adzan hari-hari berikutnya tetap berbunyi." }
             var k = Sholat.kalender.dateComponents([.year, .month, .day, .hour, .minute], from: j.saat)
             k.timeZone = Sholat.wib
             let id = awalan + String(Int(j.saat.timeIntervalSince1970))
-            baru.insert(id)
-            try? await pusat.add(UNNotificationRequest(identifier: id, content: isi, trigger: UNCalendarNotificationTrigger(dateMatching: k, repeats: false)))
+            if await tambah(UNNotificationRequest(identifier: id, content: isi, trigger: UNCalendarNotificationTrigger(dateMatching: k, repeats: false))) {
+                baru.insert(id)
+                terakhir = j.saat
+            }
         }
         pusat.removePendingNotificationRequests(withIdentifiers: lama.filter { !baru.contains($0) })
-        return jadwal.last?.saat
+        return terakhir
+    }
+
+    /// true bila iPhone benar-benar menerima jadwalnya.
+    private static func tambah(_ p: UNNotificationRequest) async -> Bool {
+        do { try await pusat.add(p); return true } catch {
+            NSLog("MuawanahQu: jadwal \(p.identifier) ditolak: \(error.localizedDescription)")
+            return false
+        }
     }
 
     private static func isiNotifikasi(_ ke: Int) -> UNMutableNotificationContent {
@@ -63,7 +73,8 @@ enum Adzan {
         let ke = Sholat.berikut(sesudah: Date(), aktif: Array(repeating: true, count: 5), jumlah: 1)[0].ke
         let isi = isiNotifikasi(ke)
         isi.title = "Contoh adzan \(Sholat.nama[ke])"
-        try? await pusat.add(UNNotificationRequest(identifier: "coba", content: isi, trigger: UNTimeIntervalNotificationTrigger(timeInterval: 5, repeats: false)))
+        let siap = await tambah(UNNotificationRequest(identifier: "coba", content: isi, trigger: UNTimeIntervalNotificationTrigger(timeInterval: 5, repeats: false)))
+        if siap { NSLog("MuawanahQu: contoh adzan dijadwalkan") }
     }
 
     // MARK: Diperpanjang di latar

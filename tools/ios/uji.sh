@@ -38,7 +38,7 @@ uji() { # nama, perangkat, pilihan
   grep -E "error:|Test Case|\*\* " "hasil/$1.log" | grep -v started | head -60 || true
   if ! grep -qE "TEST (EXECUTE )?SUCCEEDED" "hasil/$1.log"; then tail -n 40 "hasil/$1.log" | cut -c1-600; fi
   if [ $KODE = 1 ]; then # bagian web berhenti sendiri? (penyebab layar kosong)
-    xcrun simctl spawn "$2" log show --last 15m --style compact --predicate '(process == "MuawanahQu" AND (eventMessage CONTAINS "MuawanahQu:" OR eventMessage CONTAINS[c] "terminat" OR eventMessage CONTAINS[c] "crash")) OR (process CONTAINS "ReportCrash")' 2>/dev/null | cut -c1-300 | tail -n 40 || true
+    xcrun simctl spawn "$2" log show --last 15m --style compact --predicate '(process == "MuawanahQu" AND (eventMessage CONTAINS "MuawanahQu:")) OR (process == "SpringBoard" AND subsystem == "com.apple.UserNotifications" AND eventMessage CONTAINS "com.muawanahqu.app" AND NOT eventMessage CONTAINS "adzan-")' 2>/dev/null | cut -c1-300 | tail -n 60 || true
   fi
   mkdir -p "hasil/$1"; xcrun xcresulttool export attachments --path "hasil/$1.xcresult" --output-path "hasil/$1" >/dev/null || true
 }
