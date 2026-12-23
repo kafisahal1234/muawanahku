@@ -1,5 +1,5 @@
 // v9.3 Sambung Surah (gagasan pengguna: permainan hafalan per juz dan surah, dengan atau tanpa bayangan ayat). Layar kuisSambung (pilih) dan kuisSambung {k, m} (main).
-// Satu bagian = beberapa ayat berurutan (±45 kata); pemain mengetuk kata berikutnya sampai bagian itu selesai. m: 0 = dengan bayangan, 1 = dari hafalan.
+// Satu bagian = beberapa ayat berurutan (±45 kata); pemain mengetuk kata berikutnya sampai bagian itu selesai. m: 0 = dengan bayangan, 1 = dari hafalan, 2 = isi potongan yang hilang (v9.36).
 // Teks = mushaf Kemenag (aset_quran/arab.json, tersimpan di HP). Bintang di HP: mq:kuis-main → sm {"<surah>.<bagian>.<m>": bintang}. Juz terakhir: smj, cara: smm.
 import { useState, useEffect, useRef } from "preact/hooks";
 import { html, nav, useApp, useSinyal, Icon, Kerangka } from "./ui.js";
@@ -30,12 +30,14 @@ export function susunSambung(T, s, i, seed) {
   const r = rng(seed), [a, z] = bagian(T, s)[i], ayat = []; for (let n = a; n <= z; n++) ayat.push({ a: n, k: kataAyat(T[s - 1][n - 1]) });
   const kata = ayat.flatMap(x => x.k), unik = [...new Map(kata.concat(T[s - 1].slice(0, 12).flatMap(kataAyat), T[0].flatMap(kataAyat), T[113].flatMap(kataAyat)).map(w => [polos(w), w])).entries()];
   ayat.forEach(x => { x.o = x.k.map((w, n) => { const p = polos(w), dekat = [...new Map(x.k.slice(n + 1, n + 4).map(y => [polos(y), y])).entries()].filter(y => y[0] !== p), ada = new Set([p]), sl = []; [...acak(dekat, Math.floor(r() * 1e9)).slice(0, 2), ...acak(unik, Math.floor(r() * 1e9))].forEach(([q, y]) => { if (sl.length < 3 && q && !ada.has(q)) { ada.add(q); sl.push(y); } }); return acak([w, ...sl], Math.floor(r() * 1e9)); }); });
+  // v9.36 "Isi yang hilang": satu potongan (1–4 kata) tiap ayat disembunyikan, kata [g0, g1)
+  ayat.forEach(x => { const n = x.k.length, pj = Math.max(1, Math.min(4, Math.round(n * 0.35))); x.g0 = n <= pj ? 0 : Math.floor(r() * (n - pj + 1)); x.g1 = Math.min(n, x.g0 + pj); });
   return { ayat, jml: kata.length };
 }
 const GAYA = "--kw:#7A3B8F;--km:#F1E4F6";
 let _m = null; // permainan berjalan
 const mulai = (k, m, ganti) => { _m = null; izinAyat(); bunyi("pilih"); (ganti ? nav.replace : nav.go).call(nav, "kuisSambung", { k, m }); };
-const CARA = [["Ada bayangan", "Ayatnya terlihat samar"], ["Dari hafalan", "Tanpa bayangan, poin 2 kali"]];
+const CARA = [["Ada bayangan", "Ayatnya terlihat samar"], ["Dari hafalan", "Tanpa bayangan, poin 2 kali"], ["Isi yang hilang", "Lengkapi potongan ayat yang disembunyikan"]];
 
 export function KuisSambung({ k, m }) { return k ? html`<${Main} k=${k} m=${m || 0} />` : html`<${Pilih} />`; }
 function Pilih() {
@@ -52,6 +54,7 @@ function Pilih() {
 function Main({ k, m }) {
   useApp(); pasangHuruf(); const { T, err } = useTeks(), [, ulang] = useState(0), segar = () => ulang(n => n + 1), [s, i] = k.split(".").map(Number), kini = useRef(null), w = useRef(0), [goyang, setGoyang] = useState("");
   if (T && (!_m || _m.k !== k || _m.m !== m)) _m = { k, m, ...susunSambung(T, s, i, Date.now() & 0x7fffffff), n: 0, p: 0, sudah: 0, keliru: 0, macet: 0, no: Date.now(), hasil: null };
+  if (T && _m.m === 2 && !_m.siap) { _m.siap = true; _m.p = _m.ayat[0].g0; _m.jml = _m.ayat.reduce((a, q) => a + q.g1 - q.g0, 0); }
   const x = T ? _m : null;
   useEffect(() => () => clearTimeout(w.current), []);
   useEffect(() => { if (x && x.n && !x.hasil && kini.current) kini.current.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" }); else window.scrollTo(0, 0); }, [x && x.n, x && x.no, x && !!x.hasil]);
@@ -61,19 +64,19 @@ function Main({ k, m }) {
     if (x.jeda) return;
     if (v !== benar) { x.keliru++; x.macet++; setGoyang(v); getar(20); bunyi("batal"); if (x.macet === 2) semangat(); clearTimeout(w.current); w.current = setTimeout(() => setGoyang(""), 420); segar(); return; }
     x.p++; x.sudah++; x.macet = 0; getar(8); setGoyang("");
-    if (x.p < y.k.length) { bunyi("kata", (x.p - 1) % 8); segar(); return; }
+    if (x.p < (m === 2 ? y.g1 : y.k.length)) { bunyi("kata", (x.p - 1) % 8); segar(); return; }
     izinAyat(); x.jeda = true; bunyi("benar", Math.min(4, x.n + 1)); segar();
-    setTimeout(() => { if (_m !== x) return; x.jeda = false; if (x.n < x.ayat.length - 1) { x.n++; x.p = 0; } else tutup(x, s, i); segar(); }, 700);
+    setTimeout(() => { if (_m !== x) return; x.jeda = false; if (x.n < x.ayat.length - 1) { x.n++; x.p = m === 2 ? x.ayat[x.n].g0 : 0; } else tutup(x, s, i); segar(); }, 700);
   };
   const dengar = async () => { if (m && x.bantu !== x.n) { x.bantu = x.n; x.keliru++; segar(); } if (await bacaAyat(s, y.a) === "gagal") { x.gagal = true; segar(); } };
   return html`<div class="kl kl-m sbg sb-main" style=${GAYA}><${Kepala} judul=${namaSurah(s)} kanan=${html`<span class="gm-tk">${CARA[m][0]}</span>`} />
     <div class="sb-maju" role="img" aria-label=${`${x.sudah} dari ${x.jml} kata`}><span><i style=${`transform:scaleX(${x.sudah / x.jml})`}></i></span><b style=${`transform:translateX(${x.sudah / x.jml * 100}%)`}><${Lebah} key=${x.n + "." + x.keliru} mood=${x.jeda ? "ok" : x.macet ? "no" : ""} s=${28} /></b></div>
-    <div class="wrap kl-isi"><div class="sb-hal" dir="rtl">${x.ayat.slice(0, x.n + 1).map((q, n) => { const aktif = n === x.n, sel = !aktif || x.jeda; return html`<p key=${q.a} ref=${aktif ? kini : null} class=${aktif ? "kini" + (sel ? " jadi" : "") : ""}>${q.k.map((t, h) => (sel || h < x.p ? html`<span key=${"b" + h}>${t} </span>` : m ? (h === x.p ? html`<i key="i" aria-hidden="true"></i>` : null) : html`<em key=${"s" + h} class=${h === x.p ? "titik" : ""}>${t} </em>`))}<u aria-label=${"ayat " + q.a}>${sel ? q.a.toLocaleString("ar-EG", { useGrouping: false }) : ""}</u>${aktif && sel ? html`<${Daun} />` : null}</p>`; })}</div></div>
-    <div class="sb-kaki"><div><div class="sb-ket"><span>${x.gagal ? "Suara qari perlu sinyal." : x.macet >= 2 ? "Kata yang benar sudah ditandai." : x.sudah ? "Kata berikutnya?" : "Ketuk kata pertama."}</span><button type="button" onClick=${dengar}><${Icon} n="volume" s=${17} w=${2.2} />Dengar${m ? " (bantuan)" : ""}</button></div>
+    <div class="wrap kl-isi"><div class="sb-hal" dir="rtl">${x.ayat.slice(0, x.n + 1).map((q, n) => { const aktif = n === x.n, sel = !aktif || x.jeda; return html`<p key=${q.a} ref=${aktif ? kini : null} class=${aktif ? "kini" + (sel ? " jadi" : "") : ""}>${q.k.map((t, h) => (sel || h < x.p || (m === 2 && (h < q.g0 || h >= q.g1)) ? html`<span key=${"b" + h}>${t} </span>` : m === 2 ? html`<i key=${"k" + h} class=${h === x.p ? "" : "tunggu"} aria-hidden="true"></i>` : m ? (h === x.p ? html`<i key="i" aria-hidden="true"></i>` : null) : html`<em key=${"s" + h} class=${h === x.p ? "titik" : ""}>${t} </em>`))}<u aria-label=${"ayat " + q.a}>${sel ? q.a.toLocaleString("ar-EG", { useGrouping: false }) : ""}</u>${aktif && sel ? html`<${Daun} />` : null}</p>`; })}</div></div>
+    <div class="sb-kaki"><div><div class="sb-ket"><span>${x.gagal ? "Suara qari perlu sinyal." : x.macet >= 2 ? "Kata yang benar sudah ditandai." : m === 2 ? "Kata apa yang hilang?" : x.sudah ? "Kata berikutnya?" : "Ketuk kata pertama."}</span><button type="button" onClick=${dengar}><${Icon} n="volume" s=${17} w=${2.2} />Dengar${m ? " (bantuan)" : ""}</button></div>
       <div class="sb-op" dir="rtl" key=${x.n + "." + x.p}>${(y.o[Math.min(x.p, y.k.length - 1)] || []).map(v => html`<button type="button" key=${v} disabled=${!!x.jeda} class=${(goyang === v ? "goyang" : "") + (x.macet >= 2 && v === benar ? " bantu" : "") + (polos(v).length > 9 ? " pj" : "")} onClick=${() => pilih(v)}>${v}</button>`)}</div></div></div></div>`;
 }
 function tutup(x, s, i) {
-  const b = x.keliru <= Math.max(1, Math.round(x.jml * 0.03)) ? 3 : x.keliru <= Math.max(3, x.jml * 0.12) ? 2 : 1, d = data(), kn = `${s}.${i}.${x.m}`, poin = Math.min(40, 10 + Math.round(x.jml / 3)) * (x.m ? 2 : 1) - (3 - b) * 4, ganda = gameHariIni() === "sambung";
+  const b = x.keliru <= Math.max(1, Math.round(x.jml * 0.03)) ? 3 : x.keliru <= Math.max(3, x.jml * 0.12) ? 2 : 1, d = data(), kn = `${s}.${i}.${x.m}`, poin = Math.min(40, 10 + Math.round(x.jml / 3)) * (x.m === 1 ? 2 : 1) - (3 - b) * 4, ganda = gameHariIni() === "sambung";
   d.sm = d.sm || {}; const lama = d.sm[kn] || 0; d.sm[kn] = Math.max(lama, b); d.smm = x.m; const g = (d.g = d.g || {}).sambung || { tk: 1, b: 0, n: 0 }; d.g.sambung = { tk: 1, b: Math.max(g.b, b), n: g.n + 1 };
   x.poin = poin * (ganda ? 2 : 1); catatMisi("g"); const naik = catatMain(x.poin); x.hasil = { b, naik, ganda, rekor: b > lama && lama > 0, misi: klaimMisi(), ucap: `${bilang(b, namaSurah(s))}` };
 }
