@@ -469,6 +469,23 @@ await cek("staf tandai dirinya tidak dihapus? ubah status sendiri ditolak", asse
     await cek("wali tulis " + k + " ditolak", assertFails(setDoc(doc(wl, k + "/a1"), { santri: "s001" })));
     await cek("staf tulis " + k, assertSucceeds(setDoc(doc(s, k + "/a3"), { santri: "s001" }))); }
   for (const k of ["mk_rencana/s001_x", "mk_pengganti/p1"]) { await cek("wali baca " + k + " ditolak", assertFails(getDoc(doc(wl, k)))); await cek("staf baca " + k, assertSucceeds(getDoc(doc(s, k)))); } }
+// v9.21 coretan kitab per akun
+{ const cr = { stb: '{"0-0":{"1":0}}', pena: "{}", tanda: "{}", catat: "{}", v: 0, ts: 1 };
+  await cek("coretan staf milik sendiri", assertSucceeds(setDoc(doc(st9, "mk_coretan/kaafi/kitab/riyadh"), cr)));
+  await cek("coretan staf dibaca sendiri", assertSucceeds(getDoc(doc(st9, "mk_coretan/kaafi/kitab/riyadh"))));
+  await cek("coretan staf diubah", assertSucceeds(setDoc(doc(st9, "mk_coretan/kaafi/kitab/riyadh"), { ...cr, catat: '{"1":"x"}', ts: 2 })));
+  await cek("coretan dengan kemajuan belajar", assertSucceeds(setDoc(doc(st9, "mk_coretan/kaafi/kitab/riyadh"), { ...cr, belajar: '{"b1":1}' })));
+  await cek("kemajuan belajar bukan teks ditolak", assertFails(setDoc(doc(st9, "mk_coretan/kaafi/kitab/riyadh"), { ...cr, belajar: { b1: 1 } })));
+  await cek("coretan wali milik sendiri", assertSucceeds(setDoc(doc(wl, "mk_coretan/w_s001/kitab/safinah"), cr)));
+  await cek("coretan akun lain dibaca staf ditolak", assertFails(getDoc(doc(st9, "mk_coretan/w_s001/kitab/safinah"))));
+  await cek("coretan akun lain dibaca Admin ditolak", assertFails(getDoc(doc(ad, "mk_coretan/kaafi/kitab/riyadh"))));
+  await cek("coretan akun lain dibaca wali ditolak", assertFails(getDoc(doc(wl, "mk_coretan/kaafi/kitab/riyadh"))));
+  await cek("coretan akun lain ditulis ditolak", assertFails(setDoc(doc(wl, "mk_coretan/w_s002/kitab/riyadh"), cr)));
+  await cek("coretan akun lain dihapus ditolak", assertFails(deleteDoc(doc(ad, "mk_coretan/kaafi/kitab/riyadh"))));
+  await cek("coretan tanpa akun ditolak", assertFails(setDoc(doc(anon, "mk_coretan/kaafi/kitab/riyadh"), cr)));
+  await cek("coretan kolom asing ditolak", assertFails(setDoc(doc(st9, "mk_coretan/kaafi/kitab/riyadh"), { ...cr, lain: 1 })));
+  await cek("coretan terlalu besar ditolak", assertFails(setDoc(doc(st9, "mk_coretan/kaafi/kitab/riyadh"), { ...cr, pena: "x".repeat(900001) })));
+  await cek("coretan dihapus sendiri", assertSucceeds(deleteDoc(doc(st9, "mk_coretan/kaafi/kitab/riyadh")))); }
 // v9.4 riwayat perubahan, kotak saran, survei, kabar alumni
 { await env.withSecurityRulesDisabled(async c => { const d = c.firestore();
     await setDoc(doc(d, "mk_saran/lain"), { santri: "s002", oleh: "w_s002", kat: "Makan", teks: "x", ts: 1, status: "baru" });
