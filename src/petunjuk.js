@@ -28,7 +28,7 @@ const KEL = [
   ["Kurikulum", "wadir_kurikulum mudir", ["kurikulum", "jadwal", "jamPelajaran", "kalender", "rekapNilai", "kinerjaGuru", "rankingPrestasi"]],
   ["Kesantrian", "wadir_kesantrian mudir", ["pantauan", "kesantrian", "suratIzin", "catatKembali", "formBap", "rekapIzin", "rekapPelanggaran", "rekapKhidmah", "kesehatan", "prestasi"]],
   ["Keadaan pondok", "mudir wadir_tahfidz wadir_kurikulum wadir_kesantrian admin", ["hariIni"]],
-  ["Pimpinan", "mudir admin", ["saranWali", "pengumuman"]],
+  ["Pimpinan", "mudir admin", ["saranWali", "laporanIsi", "pengumuman"]],
   ["Admin", "admin", ["dataMaster", "santriAdmin", "naikKelas", "akunAdmin", "pemakaianAkun", "halaqahAdmin", "impor", "berandaAtur", "sloganAdmin", "ulasanAdmin", "laporanGalat"]],
   ["Laporan & data", "staf", ["laporan", "raporList", "kinerja", "alumni", "logUbah", "asisten"]],
   ["Ananda", "wali", ["hafalan", "ananda", "ringkasBulan", "waliIzin", "waliProfil", "kontakUstadz", "saran"]],
