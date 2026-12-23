@@ -7694,3 +7694,33 @@ html[data-tema=gelap] .bjq .bl-pilih.mk button.benar{box-shadow:0 0 0 2px #3FBF7
 html[data-tema=gelap] .bjq .bl-pilih.mk button.salah{box-shadow:0 0 0 2px #E0645A}
 @media (max-width:380px){.bjr-tumpuk .bjr-lb+.bjr-lb{margin-left:-17px}}
 @media (max-width:1023px){html[data-tema=gelap] .bjr{min-height:100vh;background:#0E1712}}
+
+/* ===== v9.32 Face ID & sidik jari ===== */
+.l3-form .l3-sidik{min-height:58px;margin:0;gap:12px;text-align:left}
+.l3-sidik span{display:flex;flex-direction:column;gap:3px;min-width:0}.l3-sidik small{font-size:12.5px;font-weight:500;line-height:1.2;color:#D5EBDF;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:230px}
+.l3-sidik:hover svg,.l3-sidik:focus-visible svg{transform:none}
+.l3-atau{display:flex;align-items:center;gap:10px;margin:10px 0 8px;font-size:13px;color:#56695F}.l3-atau:before,.l3-atau:after{content:"";flex:1;height:1px;background:#DCE6E0}
+.ada-sidik .l3-masuk:not(.l3-sidik){min-height:48px;background:#E6F2EB;color:#0B5D3B;box-shadow:none;font-size:16px}.ada-sidik .l3-masuk:not(.l3-sidik):before{display:none}
+.ada-sidik.ketik .l3-sidik,.ada-sidik.ketik .l3-atau{display:none}
+.ada-sidik .l3-putar{border-color:rgba(11,93,59,.25);border-top-color:#0B5D3B}
+html[data-tema=gelap] .l3-atau{color:#A3B8AD}html[data-tema=gelap] .l3-atau:before,html[data-tema=gelap] .l3-atau:after{background:#2E4A3C}
+html[data-tema=gelap] .ada-sidik .l3-masuk:not(.l3-sidik){background:#20382D;color:#8FE0B5}
+.sd-atas{display:flex;align-items:center;gap:16px;margin:4px 0 16px;padding:18px 16px;border-radius:20px;background:var(--card);border:1px solid var(--line,#E3EAE6)}
+.sd-ik{flex:none;display:grid;place-items:center;width:68px;height:68px;border-radius:20px;background:#EDF2EF;color:#4E6259}.sd-atas.on .sd-ik{background:#0F6B4A;color:#fff}
+.sd-atas h2{margin:0 0 4px;font-size:17px;font-weight:700;line-height:1.3}.sd-atas p{margin:0;font-size:14px;line-height:1.5;color:var(--mut,#56695F)}
+.sd-kunci{margin-bottom:16px}.sd-kunci .qr-tog{display:block;margin-left:8px}
+.sd-hp{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0}.sd-hp+.sd-hp{border-top:1px solid var(--line,#E8EEEA)}
+.sd-hp span{min-width:0}.sd-hp b{display:block;font-size:15px;font-weight:600}.sd-hp small{font-size:13px;color:var(--mut,#56695F)}.sd-hp .link{min-height:44px;padding:0 6px;color:#B42318;font-size:14px}
+.sd-ket{margin:16px 4px 0;padding-left:18px;font-size:13.5px;line-height:1.55;color:var(--mut,#56695F)}.sd-ket li+li{margin-top:6px}
+.sd-lembar p{margin:0 0 8px;font-size:15px}.sd-lembar ol{margin:0 0 18px;padding-left:22px;font-size:15px;line-height:1.6}
+.ajak-notif.sd-ajak{background:var(--card);border-color:#CFE3D8;box-shadow:none}.sd-ajak .an-ic{background:#0F6B4A;color:#fff;animation:none}.sd-ajak .an-t b{color:inherit}.sd-ajak .an-t small{color:var(--mut,#56695F)}.sd-ajak .an-x{width:40px;height:40px;background:transparent;color:#5B6F64}
+.sd-tutup{position:fixed;inset:0;z-index:9000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center;background:#0F6B4A;color:#fff}
+.sd-tutup .sd-ik{width:92px;height:92px;border-radius:28px;background:rgba(255,255,255,.14);color:#fff;margin-bottom:8px}.sd-tutup h2{margin:0;font-size:22px;font-weight:700}.sd-tutup p{margin:0;font-size:15px;line-height:1.5;max-width:340px;color:#DCEFE6}
+.sd-tutup .sd-err{padding:10px 14px;border-radius:12px;background:rgba(0,0,0,.22);color:#fff;font-size:14px}
+.sd-buka{margin-top:14px;min-height:52px;width:min(100%,320px);border:0;border-radius:16px;background:#fff;color:#0B5D3B;font-family:inherit;font-size:16.5px;font-weight:700;cursor:pointer}.sd-buka:disabled{opacity:.8}
+.sd-keluar{min-height:44px;border:0;background:transparent;color:#DCEFE6;font-family:inherit;font-size:14.5px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.sd-buka:focus-visible,.sd-keluar:focus-visible{outline:3px solid #F2C55E;outline-offset:2px}
+html[data-tema=gelap] .sd-ik{background:#24312B;color:#B5C7BD}html[data-tema=gelap] .sd-atas,html[data-tema=gelap] .ajak-notif.sd-ajak{border-color:#2A3732;background:var(--card)}
+html[data-tema=gelap] .sd-atas.on .sd-ik,html[data-tema=gelap] .sd-ajak .an-ic{background:#1F7A55;color:#fff}html[data-tema=gelap] .sd-hp .link{color:#FFB4AB}html[data-tema=gelap] .sd-hp+.sd-hp{border-color:#2A3732}
+html[data-tema=gelap] .sd-tutup{background:#123D2D}html[data-tema=gelap] .sd-tutup .sd-ik{background:rgba(255,255,255,.12);color:#fff}
+html[data-tema=gelap] .sd-ajak .an-t b{color:#E6EFEA}html[data-tema=gelap] .sd-ajak .an-t small,html[data-tema=gelap] .sd-atas p,html[data-tema=gelap] .sd-hp small,html[data-tema=gelap] .sd-ket{color:#A9BBB1}

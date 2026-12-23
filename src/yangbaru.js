@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v9.32", tgl: "23 Des 2026", penting: true,
+    staf: ["Masuk cukup dengan Face ID atau sidik jari, tanpa mengetik kata sandi. Aktifkan sekali di Akun, lalu Face ID & sidik jari.", "Kunci aplikasi (pilihan): MuawanahQu meminta wajah atau sidik jari setiap dibuka.", "HP hilang atau dijual? Hapus HP itu dari daftar perangkat di layar yang sama."],
+    wali: ["Masuk cukup dengan Face ID atau sidik jari, tanpa mengetik NIS dan kata sandi. Aktifkan sekali di Akun, lalu Face ID & sidik jari.", "Kunci aplikasi (pilihan): MuawanahQu meminta wajah atau sidik jari setiap dibuka."] },
   { v: "v9.29", tgl: "23 Des 2026", penting: false,
     staf: ["Maktabah: Kitab Adab Makan dari Ihya' Ulumiddin lengkap, 25 halaman baru: adab sebelum, ketika, dan sesudah makan, makan bersama, mengundang dan memenuhi undangan, serta menjamu tamu."],
     wali: ["Kitab Adab Makan dari Ihya' Ulumiddin (adab makan, minum, dan menjamu tamu) kini bisa dibaca di Maktabah."] },

@@ -10,6 +10,7 @@ import * as L from "./logic.js";
 import { VERSI } from "./s_system.js";
 import { namaHP } from "./galat.js";
 import { pelaku } from "./kabar.js";
+import { cabutHP } from "./sidik.js";
 import { dengarTerbaru, tulisDoc, hapusDoc, uidPerangkat } from "./cloud.js";
 
 const KUNCI = "mq:perangkat-catat", LOKAL = "mq:perangkat-lokal", HARI = 864e5;
@@ -43,6 +44,7 @@ export function PemakaianAkun() {
   const kini = pilih && baris.find(a => a.id === pilih);
   const keluarkan = async (a, hp) => {
     try { for (const d of hp) { if (S.cloud) { await hapusDoc("sesi", d.id); await hapusDoc("perangkat", d.id); } }
+      if (S.cloud) await cabutHP(a.id, hp.map(d => d.id)); // v9.32 kunci Face ID / sidik jari HP itu ikut dihapus
       setL((l || []).filter(x => !hp.some(d => d.id === x.id))); logUbah("ubah", "akun", a.id, `${hp.length} HP dikeluarkan dari akun ${a.nama}`); toast(hp.length > 1 ? "Semua HP dikeluarkan" : "HP dikeluarkan");
     } catch (e) { toast("Belum bisa dikeluarkan. Periksa internet, lalu coba lagi.", "err"); }
   };
