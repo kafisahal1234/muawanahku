@@ -7,7 +7,7 @@ await build({ entryPoints: [join(DIR, "..", "src", "coret_gabung.js")], bundle: 
 const { gabung, sidikSemua, samaIsi, geserKunci, tahapKitab } = await import(pathToFileURL(OUT).href + "?v=" + Date.now());
 let salah = 0, n = 0; const urut = o => JSON.stringify(o, (k, v) => (v && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort()) : v));
 const cek = (nama, dapat, harus) => { n++; if (urut(dapat) !== urut(harus)) { salah++; console.log("SALAH", nama, "\n  dapat", urut(dapat), "\n  harus", urut(harus)); } };
-const isi = o => ({ stb: {}, pena: {}, tanda: {}, catat: {}, ...o }), g = a => ({ c: 0, w: 4, W: 360, p: [[a, a], [a + 5, a]] });
+const isi = o => ({ stb: {}, pena: {}, tanda: {}, catat: {}, belajar: {}, ...o }), g = a => ({ c: 0, w: 4, W: 360, p: [[a, a], [a + 5, a]] });
 
 const A = isi({ stb: { "3-0": { 1: 0, 2: 0 } }, pena: { 3: [g(1)] }, tanda: { 3: 100 }, catat: { 3: "faedah" } });
 cek("HP baru kosong mengambil semua dari akun", gabung(isi({}), null, A), A);
@@ -29,5 +29,7 @@ const G = [["ihya", 1, 0, 19], ["ihya", 2, 19, 27], ["riyadh", 1, 0, 1]];
 cek("tahap", [tahapKitab(G, "ihya"), tahapKitab(G, "riyadh"), tahapKitab(G, "safinah")], [2, 1, 0]);
 cek("geser dari tahap 0", geserKunci(G, "ihya", 0, { "0-2": "a", 5: "b" }), { "46-2": "a", 51: "b" });
 cek("geser dari tahap 1", geserKunci(G, "ihya", 1, { 18: "a", 19: "b" }), { 18: "a", 46: "b" });
+cek("kemajuan belajar tidak ikut bergeser", geserKunci(G, "ihya", 0, { b12: 1, k3: 4, t: 2 }), { b12: 1, k3: 4, t: 2 });
+cek("kemajuan belajar dua HP digabung", gabung(isi({ belajar: { b1: 10, k1: 3 } }), null, isi({ belajar: { b2: 20, k1: 5 } })).belajar, { b1: 10, b2: 20, k1: 5 });
 cek("tanpa geser", geserKunci(G, "ihya", 2, { 18: "a" }), { 18: "a" });
 console.log(`Diperiksa ${n}. SALAH ${salah}`); process.exit(salah ? 1 : 0);

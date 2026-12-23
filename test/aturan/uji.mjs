@@ -474,6 +474,8 @@ await cek("staf tandai dirinya tidak dihapus? ubah status sendiri ditolak", asse
   await cek("coretan staf milik sendiri", assertSucceeds(setDoc(doc(st9, "mk_coretan/kaafi/kitab/riyadh"), cr)));
   await cek("coretan staf dibaca sendiri", assertSucceeds(getDoc(doc(st9, "mk_coretan/kaafi/kitab/riyadh"))));
   await cek("coretan staf diubah", assertSucceeds(setDoc(doc(st9, "mk_coretan/kaafi/kitab/riyadh"), { ...cr, catat: '{"1":"x"}', ts: 2 })));
+  await cek("coretan dengan kemajuan belajar", assertSucceeds(setDoc(doc(st9, "mk_coretan/kaafi/kitab/riyadh"), { ...cr, belajar: '{"b1":1}' })));
+  await cek("kemajuan belajar bukan teks ditolak", assertFails(setDoc(doc(st9, "mk_coretan/kaafi/kitab/riyadh"), { ...cr, belajar: { b1: 1 } })));
   await cek("coretan wali milik sendiri", assertSucceeds(setDoc(doc(wl, "mk_coretan/w_s001/kitab/safinah"), cr)));
   await cek("coretan akun lain dibaca staf ditolak", assertFails(getDoc(doc(st9, "mk_coretan/w_s001/kitab/safinah"))));
   await cek("coretan akun lain dibaca Admin ditolak", assertFails(getDoc(doc(ad, "mk_coretan/kaafi/kitab/riyadh"))));

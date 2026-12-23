@@ -1,6 +1,7 @@
 // v9.21 Penggabungan coretan kitab (murni hitungan, tanpa penyimpanan; diuji test/coretan_gabung.mjs).
-// Isi satu kitab = { stb: {"halaman-paragraf": {kata: warna}}, pena: {halaman: [garis]}, tanda: {halaman: waktu}, catat: {halaman: teks} }
-export const BIDANG = ["stb", "pena", "tanda", "catat"];
+// Isi satu kitab = { stb: {"halaman-paragraf": {kata: warna}}, pena: {halaman: [garis]}, tanda: {halaman: waktu}, catat: {halaman: teks},
+//   belajar: kemajuan belajar kitab {kunci berhuruf: angka} (disiapkan untuk rilis berikutnya; tidak ikut geseran nomor halaman) }
+export const BIDANG = ["stb", "pena", "tanda", "catat", "belajar"];
 const objek = o => (o && typeof o === "object" && !Array.isArray(o) ? o : {});
 
 // sidik pendek sebuah isi: dipakai mengingat "isi terakhir yang sudah sama dengan di akun" tanpa menyimpan salinannya
@@ -40,7 +41,7 @@ export const tahapKitab = (geser, k) => geser.reduce((t, g) => (g[0] === k ? Mat
 export function geserKunci(geser, k, sejak, o) {
   let x = objek(o);
   geser.filter(g => g[0] === k && g[1] > sejak).forEach(([, , dari, n]) => {
-    const y = {}; Object.keys(x).forEach(key => { const [i, ...j] = key.split("-"); y[[+i >= dari ? +i + n : +i, ...j].join("-")] = x[key]; }); x = y;
+    const y = {}; Object.keys(x).forEach(key => { const [i, ...j] = key.split("-"); if (isNaN(+i)) { y[key] = x[key]; return; } y[[+i >= dari ? +i + n : +i, ...j].join("-")] = x[key]; }); x = y;
   });
   return x;
 }

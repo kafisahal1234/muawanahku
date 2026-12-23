@@ -21,7 +21,7 @@ await env.withSecurityRulesDisabled(async c => { const d = c.firestore();
   for (const [id, v] of Object.entries(seed.staffEdit)) await setDoc(doc(d, "mk_staffEdit/" + id), JSON.parse(JSON.stringify(v, (k, x) => (Array.isArray(x) && x.some(Array.isArray) ? x.map(y => (Array.isArray(y) ? { _arr: y } : y)) : x))));
   for (const [id, v] of Object.entries(seed.santriEdit)) await setDoc(doc(d, "mk_santriEdit/" + id), v);
   await setDoc(doc(d, "mk_kalender/setelan"), { mulaiPakai: "2025-01-01", tp: "2026/2027", ganjilMulai: "2026-07-13", ganjilMid: "2026-09-26", ganjilSelesai: "2026-12-19", genapMulai: "2027-01-04", genapMid: "2027-03-27", genapSelesai: "2027-06-19" }); });
-const diAkun = async (p, k) => { let x; await env.withSecurityRulesDisabled(async c => { const s = await getDoc(doc(c.firestore(), `mk_coretan/${p}/kitab/${k}`)); x = s.exists() ? s.data() : null; }); return x && { v: x.v, stb: JSON.parse(x.stb), pena: JSON.parse(x.pena), tanda: JSON.parse(x.tanda), catat: JSON.parse(x.catat) }; };
+const diAkun = async (p, k) => { let x; await env.withSecurityRulesDisabled(async c => { const s = await getDoc(doc(c.firestore(), `mk_coretan/${p}/kitab/${k}`)); x = s.exists() ? s.data() : null; }); return x && { v: x.v, stb: JSON.parse(x.stb), pena: JSON.parse(x.pena), tanda: JSON.parse(x.tanda), catat: JSON.parse(x.catat), belajar: x.belajar }; };
 
 // 2) server berkas dist + peramban
 const MIME = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json", ".webmanifest": "application/manifest+json", ".png": "image/png", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".ttf": "font/ttf" };
