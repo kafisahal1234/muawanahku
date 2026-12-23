@@ -11,6 +11,7 @@ import { data, simpan, catatMain, getar, Kepala, Bintang, Bintang3, Angka, Rayak
 import { bunyi, bacaAyat, izinAyat, hentiAyat, TombolAyat, semangat, bicara } from "./kuis_suara.js";
 import { kataAyat, gameHariIni } from "./kuis_game.js";
 import { Lebah, Daun } from "./kebun.js";
+import { CariSemua } from "./cari.js";
 
 let _t = null;
 function useTeks() { const [, set] = useState(0), [err, setErr] = useState(""), sinyal = useSinyal(); useEffect(() => { if (_t) return; let hidup = true; setErr(""); siapkanArab().then(d => { _t = d.a; if (hidup) set(1); }).catch(e => hidup && setErr(e.message)); return () => { hidup = false; }; }, [sinyal]); return { T: _t, err }; }
@@ -95,6 +96,7 @@ function Selesai({ x, s, i, T }) {
       <dl><div><dt>Poin</dt><dd><${Angka} n=${x.poin} awal="+" /></dd></div><div><dt>Cara</dt><dd class="kc">${CARA[x.m][0]}</dd></div><div><dt>Total poin</dt><dd><${Angka} n=${data().poin} jeda=${900} /></dd></div></dl>
       ${h.ganda ? html`<p class="kl-naik misi">Pilihan hari ini, poinnya sudah 2 kali lipat</p>` : null}${h.misi ? html`<p class="kl-naik misi">Tugas kebun hari ini selesai: <b>+${HADIAH_MISI} poin</b></p>` : null}${h.naik ? html`<p class="kl-naik">Naik tingkat: <b>${h.naik}</b></p>` : null}</section>
     <div class="kl-aksi">${lagi ? html`<button type="button" class="kl-lanjut" onClick=${() => mulai(lagi[0], x.m, 1)}>${lagi[1]}</button>` : null}${!x.m ? html`<button type="button" class="kl-kedua" onClick=${() => mulai(x.k, 1, 1)}>Coba dari hafalan</button>` : h.b < 3 ? html`<button type="button" class="kl-kedua" onClick=${() => mulai(x.k, x.m, 1)}>Ulangi untuk 3 bintang</button>` : null}<button type="button" class="kl-kedua" onClick=${() => { _m = null; nav.back(); }}>Pilih surah lain</button></div>
+    <h2 class="kl-j">Jelajahi surah ini</h2><div class="sb-jlj">${[["book", "Baca di Al-Qur'an", () => nav.go("quranAyat", { s, a })], ["file", "Terjemah & tafsir", () => nav.go("tafsirAyat", { s, a })], ["search", "Cari yang berkaitan", () => { CariSemua.q = namaSurah(s); CariSemua.t = Date.now(); nav.go("cariSemua"); }]].map(([ic, t, go]) => html`<button type="button" key=${t} onClick=${go}><${Icon} n=${ic} s=${21} w=${2.2} /><span>${t}</span></button>`)}</div>
     <h2 class="kl-j">Dengarkan qari</h2><div class="sb-dgr">${x.ayat.map(q => html`<div key=${q.a}><p dir="rtl">${T[s - 1][q.a - 1]}</p><${TombolAyat} s=${s} a=${q.a} label=${"Ayat " + q.a} /></div>`)}</div></div></div>`;
 }
 if (typeof location !== "undefined" && location.hostname === "localhost") window.__kuisSambung = { susunSambung, bagian, isiJuz, teks: () => _t, sesi: () => _m, juzDari };
