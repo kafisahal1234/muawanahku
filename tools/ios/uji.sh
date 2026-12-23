@@ -31,14 +31,15 @@ uji() { # nama, perangkat, pilihan
   for i in 1 2 3; do
     rm -rf "hasil/$1.xcresult"
     if xcodebuild test-without-building "${UMUM[@]}" -destination "id=$2" -resultBundlePath "hasil/$1.xcresult" "${@:3}" > "hasil/$1.log" 2>&1; then break; fi
-    # diulang hanya bila simulatornya belum siap dan belum ada satu uji pun yang berjalan
-    if [ $i = 3 ] || grep -q "Test Case" "hasil/$1.log" || ! grep -q "failed to initialize for UI testing" "hasil/$1.log"; then KODE=1; break; fi
+    # diulang hanya bila simulatornya yang bermasalah: belum siap sebelum satu uji pun berjalan, atau tidak bisa memotret layar
+    if [ $i = 3 ]; then KODE=1; break; fi
+    if ! grep -q "Timed out while requesting screenshot" "hasil/$1.log" && { grep -q "Test Case" "hasil/$1.log" || ! grep -q "failed to initialize for UI testing" "hasil/$1.log"; }; then KODE=1; break; fi
     echo "Simulator belum siap diuji (percobaan $i)"; sleep 30
   done
   grep -E "error:|Test Case|\*\* " "hasil/$1.log" | grep -v started | head -60 || true
   if ! grep -qE "TEST (EXECUTE )?SUCCEEDED" "hasil/$1.log"; then tail -n 40 "hasil/$1.log" | cut -c1-600; fi
   if [ $KODE = 1 ]; then # bagian web berhenti sendiri? (penyebab layar kosong)
-    xcrun simctl spawn "$2" log show --last 15m --style compact --predicate '(process == "MuawanahQu" AND (eventMessage CONTAINS "MuawanahQu:")) OR (process == "SpringBoard" AND subsystem == "com.apple.UserNotifications" AND eventMessage CONTAINS "com.muawanahqu.app" AND NOT eventMessage CONTAINS "adzan-")' 2>/dev/null | cut -c1-300 | tail -n 60 || true
+    xcrun simctl spawn "$2" log show --last 15m --style compact --predicate '(process == "MuawanahQu" AND (eventMessage CONTAINS "MuawanahQu:"))' 2>/dev/null | cut -c1-300 | tail -n 60 || true
   fi
   mkdir -p "hasil/$1"; xcrun xcresulttool export attachments --path "hasil/$1.xcresult" --output-path "hasil/$1" >/dev/null || true
 }

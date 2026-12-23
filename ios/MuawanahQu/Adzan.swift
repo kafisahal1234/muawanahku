@@ -1,5 +1,5 @@
 import BackgroundTasks
-import Foundation
+import UIKit
 import UserNotifications
 
 /// Adzan = notifikasi terjadwal di iPhone, jadi tetap berbunyi saat aplikasi ditutup dan tanpa internet.
@@ -26,14 +26,27 @@ enum Adzan {
     @MainActor @discardableResult
     static func pasang() async -> Date? {
         let sebelumnya = antre
-        let ini = Task<Date?, Never> { _ = await sebelumnya?.value; return await pasangSekarang() }
+        let ini = Task<Date?, Never> { _ = await sebelumnya?.value; return await sampaiSelesai(pasangSekarang) }
         antre = ini
         return await ini.value
     }
 
+    /// Minta iPhone menunggu sampai pekerjaan ini selesai walau aplikasinya langsung ditutup.
+    @MainActor private static func sampaiSelesai<T>(_ kerja: () async -> T) async -> T {
+        var izin = UIBackgroundTaskIdentifier.invalid
+        izin = UIApplication.shared.beginBackgroundTask(withName: "adzan") {
+            UIApplication.shared.endBackgroundTask(izin)
+            izin = .invalid
+        }
+        let hasil = await kerja()
+        if izin != .invalid { UIApplication.shared.endBackgroundTask(izin) }
+        return hasil
+    }
+
     private static func pasangSekarang() async -> Date? {
         guard await diizinkan() else { return nil }
-        let lama = await pusat.pendingNotificationRequests().map(\.identifier).filter { $0.hasPrefix(awalan) }
+        let lama = await pusat.pendingNotificationRequests().filter { $0.identifier.hasPrefix(awalan) }
+        let terpasang = Dictionary(lama.map { ($0.identifier, $0.content.body) }, uniquingKeysWith: { a, _ in a })
         let jadwal = Sholat.berikut(sesudah: Date(), aktif: Sholat.nama.indices.map(aktif), jumlah: banyak)
         var baru = Set<String>(), terakhir: Date?
         for (urut, j) in jadwal.enumerated() {
@@ -42,12 +55,14 @@ enum Adzan {
             var k = Sholat.kalender.dateComponents([.year, .month, .day, .hour, .minute], from: j.saat)
             k.timeZone = Sholat.wib
             let id = awalan + String(Int(j.saat.timeIntervalSince1970))
-            if await tambah(UNNotificationRequest(identifier: id, content: isi, trigger: UNCalendarNotificationTrigger(dateMatching: k, repeats: false))) {
+            var ada = terpasang[id] == isi.body // yang sudah terpasang tidak dikirim ulang setiap aplikasi dibuka
+            if !ada { ada = await tambah(UNNotificationRequest(identifier: id, content: isi, trigger: UNCalendarNotificationTrigger(dateMatching: k, repeats: false))) }
+            if ada {
                 baru.insert(id)
                 terakhir = j.saat
             }
         }
-        pusat.removePendingNotificationRequests(withIdentifiers: lama.filter { !baru.contains($0) })
+        pusat.removePendingNotificationRequests(withIdentifiers: lama.map(\.identifier).filter { !baru.contains($0) })
         return terakhir
     }
 
@@ -69,11 +84,11 @@ enum Adzan {
     }
 
     /// Contoh bunyi, 5 detik lagi supaya sempat mengunci layar.
-    static func coba() async {
+    @MainActor static func coba() async {
         let ke = Sholat.berikut(sesudah: Date(), aktif: Array(repeating: true, count: 5), jumlah: 1)[0].ke
         let isi = isiNotifikasi(ke)
         isi.title = "Contoh adzan \(Sholat.nama[ke])"
-        let siap = await tambah(UNNotificationRequest(identifier: "coba", content: isi, trigger: UNTimeIntervalNotificationTrigger(timeInterval: 5, repeats: false)))
+        let siap = await sampaiSelesai { await tambah(UNNotificationRequest(identifier: "coba", content: isi, trigger: UNTimeIntervalNotificationTrigger(timeInterval: 5, repeats: false))) }
         if siap { NSLog("MuawanahQu: contoh adzan dijadwalkan") }
     }
 

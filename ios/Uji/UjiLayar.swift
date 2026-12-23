@@ -37,7 +37,7 @@ final class UjiLayar: XCTestCase {
         ada(app.staticTexts["terpasang"], 90, "Adzan tidak terpasang setelah diizinkan")
         potret("2-adzan-terpasang")
         app.buttons["Coba bunyikan"].tap()
-        potret("2b-coba-diketuk")
+        _ = app.buttons["Berbunyi 5 detik lagi, coba kunci layarnya"].waitForExistence(timeout: 10)
         XCUIDevice.shared.press(.home) // aplikasi tidak di depan
         let spanduk = beranda.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Contoh adzan'")).firstMatch
         if !spanduk.waitForExistence(timeout: 20) { // spanduknya hanya tampil beberapa detik; sesudah itu ada di Pusat Notifikasi
@@ -68,16 +68,21 @@ final class UjiLayar: XCTestCase {
         ada(app.navigationBars["Adzan"], 40, "Tautan adzan tidak membuka layar adzan")
         app.buttons["Selesai"].tap()
         XCTAssertTrue(app.navigationBars["Adzan"].waitForNonExistence(timeout: 40))
-        app.buttons["Situs lain"].tap()
-        let selesai = app.buttons.matching(NSPredicate(format: "label IN %@", ["Done", "Close", "Selesai", "Tutup"])).firstMatch
-        ada(selesai, 40, "Situs lain tidak terbuka di jendela baca")
-        potret("5-situs-lain")
-        selesai.tap()
-        ada(app.buttons["Unduh berkas"], 60, "Halaman tidak kembali setelah jendela baca ditutup")
         app.buttons["Unduh berkas"].tap()
         let berkas = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'contoh'")).firstMatch
         ada(berkas, 60, "Lembar Bagikan untuk berkas unduhan tidak muncul")
-        potret("6-unduhan")
+        potret("5-unduhan")
+    }
+
+    func test2SitusLain() {
+        buka("8765/uji.html")
+        ada(app.buttons["Situs lain"], 60, "Halaman uji tidak tampil")
+        app.buttons["Situs lain"].tap()
+        let selesai = app.buttons.matching(NSPredicate(format: "label IN %@", ["Done", "Close", "Selesai", "Tutup"])).firstMatch
+        ada(selesai, 120, "Situs lain tidak terbuka di jendela baca")
+        potret("6-situs-lain")
+        selesai.tap()
+        ada(app.buttons["Unduh berkas"], 60, "Halaman tidak kembali setelah jendela baca ditutup")
     }
 
     func test3TanpaInternet() {

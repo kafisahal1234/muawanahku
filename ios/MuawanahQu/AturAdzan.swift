@@ -78,7 +78,7 @@ struct AturAdzan: View {
 
     private var terpasang: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Button { Task { mencoba = true; await Adzan.coba(); try? await Task.sleep(for: .seconds(6)); mencoba = false } } label: {
+            Button { Task { await Adzan.coba(); mencoba = true; try? await Task.sleep(for: .seconds(6)); mencoba = false } } label: {
                 Text(mencoba ? "Berbunyi 5 detik lagi, coba kunci layarnya" : "Coba bunyikan").fontWeight(.semibold).foregroundStyle(Color.hijau)
                     .frame(maxWidth: .infinity, minHeight: 50).background(Color.kartu, in: RoundedRectangle(cornerRadius: 14))
             }
