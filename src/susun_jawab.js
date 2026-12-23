@@ -3,6 +3,7 @@
 // Bahan mentahnya teks ringan (**tebal**, "- butir", "1. langkah") supaya riwayat percakapan lama tetap terbaca.
 import { MAZHAB } from "./fiqih_peta.js";
 import { ISTILAH } from "./fiqih_isi.js";
+import { PENGINGAT } from "./pengingat.js";
 
 export const tanpaRujuk = s => String(s || "").replace(/\s*\[S\d+\]/g, "");
 const polos = s => tanpaRujuk(s).replace(/\*\*(.+?)\*\*/g, "$1").trim();
@@ -64,9 +65,30 @@ export function teksSoal(m, { ruj = "", lengkap } = {}) {
   return ist ? l + "\n\n" + ist : l;
 }
 
-// jawaban → pesan WhatsApp (tebal *begini*), dengan rujukan kitabnya. rujukan = ["Kitab, fasal", …]
-export function teksWa(tanya, t, rujukan, o) {
-  const isi = x => (x.tabel ? x.tabel.split("\n").filter(r => !/^\|[\s:|-]+\|$/.test(r)).map(r => "• " + r.replace(/^\||\|$/g, "").split("|").map(c => polos(c)).join(" | ")).join("\n") : (x.no ? x.no + ". " : x.btr || x.k ? "• " : "") + (x.k ? `${polos(x.k)}: ` : "") + polos(x.t));
-  const satu = p => { const s = susunJawab(p.t, o); return [`*${p.tanya || tanya}*`, polos(s.inti), ...s.bagian.map(b => `${b.j ? `*${b.j}*\n` : ""}${b.isi.map(isi).filter(Boolean).join("\n")}`)]; };
-  return [...pecahJawab(t).flatMap(satu), rujukan.length ? `*Rujukan*\n${rujukan.map((x, i) => `${i + 1}. ${x}`).join("\n")}` : "", "_Tanya Kitab, MuawanahQu. Bukan fatwa, pastikan ke ustadz bila ragu._"].filter(Boolean).join("\n\n");
+// vonis singkat dari kalimat inti ("Tidak batal. …" → Tidak batal). Hanya bila kata hukumnya berdiri sendiri di depan,
+// supaya "Wajib mandi ada enam" tidak ikut diberi cap. nada: ya (boleh/sah), tidak (dilarang/batal), awas (wajib/makruh)
+const VONIS = [["tidak", /^(tidak boleh|tidak sah|tidak halal|haram|dilarang|batal|membatalkan)/i], ["ya", /^(tidak batal|tidak membatalkan|boleh|sah|halal|sunnah|mubah|dianjurkan)/i], ["awas", /^(tidak wajib|wajib|makruh)/i]];
+export function vonisInti(inti) {
+  const s = polos(inti);
+  for (const [nada, r] of VONIS) { const m = r.exec(s); if (m && /^($|[.,;:]|\s+(menurut|asalkan|asal|selama|bila|jika)\b)/i.test(s.slice(m[0].length))) return { nada, t: m[0][0].toUpperCase() + m[0].slice(1).toLowerCase() }; }
+  return null;
 }
+export const kitabSumber = l => { const ada = new Map(); (l || []).forEach(s => { if (s && s.sb && !ada.has(s.sb)) ada.set(s.sb, s); }); return [...ada.values()]; };
+export const artiSumber = s => (s.asal && s.asal.tr) || s.arti || s.tr || "";
+
+// jawaban → pesan WhatsApp (tebal *begini*), lengkap dengan teks Arab dan arti dari kitabnya.
+// sumber = [{ sb, jd, ar, arti, tr }]. Teks Arab selalu utuh: yang tidak muat hanya disebut nama kitabnya.
+const GARIS_WA = "━━━━━━━━━━━━";
+const potongArti = t => { const x = String(t || "").replace(/\s*\n+\s*/g, " ").trim(); return x.length > 600 ? x.slice(0, 600).replace(/\s+\S*$/, "") + " …" : x; };
+export function teksWa(tanya, t, sumber = [], o = {}) {
+  const isi = x => (x.tabel ? x.tabel.split("\n").filter(r => !/^\|[\s:|-]+\|$/.test(r)).map(r => "• " + r.replace(/^\||\|$/g, "").split("|").map(c => polos(c)).join(" | ")).join("\n") : (x.no ? x.no + ". " : x.btr || x.k ? "• " : "") + (x.k ? `*${polos(x.k)}:* ` : "") + polos(x.t));
+  const utama = o.doa && sumber.find(s => s.ar);
+  const satu = (p, i) => { const s = susunJawab(p.t, o); return [`*${p.tanya || tanya}*`, s.inti ? `*${s.bagian.some(b => b.jenis === "simpul") ? "Jawaban singkat" : "Kesimpulan"}*\n> ${polos(s.inti)}` : "", !i && utama ? utama.ar.trim() : "",
+    ...s.bagian.map(b => `${b.j ? `▌*${b.j}*\n` : ""}${b.isi.map(isi).filter(Boolean).join("\n")}`)]; };
+  let muat = 3500;
+  const dalil = sumber.map((s, i) => { const kepala = `*${i + 1}. ${namaRujukan(s)}*`; if (s === utama) return [kepala, potongArti(artiSumber(s))].filter(Boolean).join("\n");
+    if (s.ar && (muat >= s.ar.length || muat === 3500)) { muat -= s.ar.length; return [kepala, s.ar.trim(), artiSumber(s) ? `_${potongArti(artiSumber(s)).replace(/_/g, " ")}_` : ""].filter(Boolean).join("\n"); }
+    return kepala; });
+  return ["*TANYA KITAB* · MuawanahQu (bukan fatwa)", GARIS_WA, ...pecahJawab(t).flatMap(satu), dalil.length ? `${GARIS_WA}\n*Dalil dari kitab*` : "", ...dalil, GARIS_WA, `_${PENGINGAT.isi}_\nlogin.muawanahqu.com`].filter(Boolean).join("\n\n");
+}
+export const namaRujukan = s => `${s.sb}${s.jd ? ", " + s.jd : ""}`;

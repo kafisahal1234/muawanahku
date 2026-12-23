@@ -1,0 +1,80 @@
+// v9.38 Papan juara di menu Kuis (permintaan pengguna 23 Des 2026): "Umum" (semua, termasuk tamu) dan "Pondok" (hanya akun ustadz & wali).
+// - Umum: mk_papanUmum/<uid HP>[_<pemain>], dibaca siapa saja. Hanya yang menekan "Ikut" yang tampil, dan hanya nama depannya (banyak pemain masih anak-anak).
+//   Kunci dokumen memakai uid acak HP, bukan id akun atau id santri.
+// - Pondok: mk_papanPondok/<pelaku>[_<pemain>], hanya dibaca akun pondok.
+// - urut = <Senin pekan ini tanpa strip> × 10.000.000 + poin pekan ini → papan pekanan cukup satu kueri tanpa indeks tambahan.
+import { useState, useEffect } from "preact/hooks";
+import { html, nav, useApp, Icon, Confirm } from "./ui.js";
+import { S, toast, segarkanTampilan } from "./store.js";
+import { tulisDoc, hapusDoc, transaksiDoc, dengarTerbaru, uidSaya } from "./cloud.js";
+import * as L from "./logic.js";
+import { pelaku } from "./kabar.js";
+import { data, simpan, padaPoin, pekanKuis } from "./kuis_dasar.js";
+import { namaPemain, idPemain, padaBuangPemain } from "./kuis_pemain.js";
+import { padaHapusTamu } from "./tamu_id.js";
+
+const akhiran = (id = idPemain()) => (id ? "_" + id : "");
+const namaDepan = n => (String(n || "").replace(/^(ustadz|ustadzah|ustdzh\.?|ust\.?|miss)\s+/i, "").trim().split(/\s+/)[0] || "Peserta").slice(0, 16);
+const dasar = d => { const w = pekanKuis(), pk = d.pk && d.pk.w === w ? d.pk.n : 0; return { poin: Math.min(1000000, d.poin || 0), pekan: w, urut: Number(w.replace(/-/g, "")) * 1e7 + Math.min(100000, pk), ts: Date.now() }; };
+
+// ---------- kirim ----------
+let _t = 0; const _terkirim = {};
+async function kirim() {
+  if (!S.cloud || !nav.user) return; const d = data(), p = pelaku(), r = dasar(d); if (!r.poin) return;
+  const kunci = JSON.stringify([p, idPemain(), namaPemain(), r.poin, r.urut, !!d.umum]); if (_terkirim[kunci]) return;
+  try {
+    if (p) await transaksiDoc("papanPondok", p + akhiran(), lama => { const x = { ...r, nama: namaPemain().slice(0, 24), peran: nav.user.kind === "wali" ? "wali" : "staff" };
+      // dua HP satu akun: angka yang lebih tinggi dipertahankan
+      return lama ? { ...x, poin: Math.max(x.poin, lama.poin || 0), urut: Math.max(x.urut, lama.urut || 0) } : x; });
+    const u = uidSaya(); if (d.umum && u) await tulisDoc("papanUmum", u + akhiran(), { ...r, nama: namaDepan(namaPemain()), peran: p ? "pondok" : "tamu" });
+    _terkirim[kunci] = 1;
+  } catch (e) { if (!e || e.code !== "permission-denied") console.warn("Papan juara belum terkirim", e && (e.code || e.message)); }
+}
+export const kirimNanti = () => { clearTimeout(_t); _t = setTimeout(kirim, 2500); };
+padaPoin(kirimNanti);
+const buangUmum = async id => { const u = uidSaya(); if (S.cloud && u) await hapusDoc("papanUmum", u + akhiran(id)).catch(() => { }); };
+padaBuangPemain(id => { buangUmum(id); const p = pelaku(); if (S.cloud && p) hapusDoc("papanPondok", p + akhiran(id)).catch(() => { }); });
+padaHapusTamu(() => { const d = data(); d.umum = false; simpan(); buangUmum(""); Object.keys(_terkirim).forEach(k => delete _terkirim[k]); });
+
+// ---------- baca ----------
+function useDaftar(papan, masa) {
+  const [x, setX] = useState({ l: null, galat: false });
+  useEffect(() => { setX({ l: null, galat: false }); if (!S.cloud) return;
+    return dengarTerbaru(papan === "pondok" ? "papanPondok" : "papanUmum", masa === "pekan" ? "urut" : "poin", 100, (l, e) => setX({ l: l || [], galat: !!e })); }, [papan, masa, S.cloud]);
+  if (!x.l) return x;
+  const w = pekanKuis(), l = x.l.filter(r => masa !== "pekan" || r.pekan === w).map(r => ({ ...r, n: masa === "pekan" ? r.urut % 1e7 : r.poin })).filter(r => r.n > 0).sort((a, b) => b.n - a.n || a.ts - b.ts);
+  return { l, galat: x.galat };
+}
+
+// ---------- tampilan ----------
+const WARNA = ["#0E6B5D", "#1F5E93", "#7A3B8F", "#A24A24", "#A03A5C", "#8A5A12"];
+const Huruf = ({ r, s = "" }) => html`<span class=${"jr-h " + s} style=${`--c:${WARNA[[...r.nama].reduce((a, c) => a + c.charCodeAt(0), 0) % WARNA.length]}`} aria-hidden="true">${r.nama.charAt(0).toLocaleUpperCase("id")}</span>`;
+const PERAN = { wali: "Wali", staff: "Ustadz", pondok: "Warga pondok", tamu: "" };
+const Mahkota = () => html`<svg class="jr-mk" width="34" height="24" viewBox="0 0 34 24" aria-hidden="true"><path d="M3 21L1 5l9 7 7-11 7 11 9-7-2 16z" fill="#F6C54B" stroke="#8A5A05" stroke-width="2" stroke-linejoin="round" /></svg>`;
+const angka = n => n.toLocaleString("id-ID");
+
+export function TabJuara({ main }) {
+  useApp(); const p = pelaku(), d = data(), [papan, setPapan] = useState(p ? "pondok" : "umum"), [masa, setMasa] = useState("pekan"), [hapus, setHapus] = useState(null);
+  const { l, galat } = useDaftar(papan, masa), u = uidSaya(), idSaya = papan === "pondok" ? p + akhiran() : (u || "") + akhiran();
+  useEffect(() => { kirimNanti(); }, [idPemain(), d.poin]);
+  const st = p && nav.user.kind === "staff" ? L.staffAman(nav.user.id) : null, admin = !!st && (st.roles || []).includes("admin");
+  const ikut = v => { d.umum = v; simpan(); Object.keys(_terkirim).forEach(k => delete _terkirim[k]); if (v) kirim(); else buangUmum(idPemain()); segarkanTampilan(); };
+  const saya = l ? l.findIndex(r => r.id === idSaya) : -1, tiga = l ? l.slice(0, 3) : [], sisa = l ? l.slice(3, 50) : [];
+  const buang = r => admin ? html`<button type="button" class="jr-x" aria-label=${"Hapus " + r.nama + " dari papan"} onClick=${() => setHapus(r)}><${Icon} n="x" s=${15} /></button>` : null;
+  const pilih = (label, nilai, set, items) => html`<div class="jr-pl" role="radiogroup" aria-label=${label} style=${`--n:${items.length};--i:${items.findIndex(x => x[0] === nilai)}`}><i aria-hidden="true"></i>${items.map(([k, t]) => html`<button type="button" key=${k} role="radio" aria-checked=${nilai === k} class=${nilai === k ? "on" : ""} onClick=${() => set(k)}>${t}</button>`)}</div>`;
+  return html`<div class="wrap kl-isi jr">
+    ${p ? pilih("Papan", papan, setPapan, [["pondok", "Pondok"], ["umum", "Umum"]]) : null}
+    ${pilih("Masa", masa, setMasa, [["pekan", "Pekan ini"], ["semua", "Sepanjang waktu"]])}
+    ${papan === "umum" && !d.umum ? html`<section class="jr-ikut"><b>Ikut papan juara umum?</b><p>Nama depanmu, <strong>${namaDepan(namaPemain())}</strong>, dan poinmu akan terlihat oleh semua orang.</p><button type="button" class="kl-lanjut" onClick=${() => ikut(true)}>Ikut</button></section>` : null}
+    ${!S.cloud ? html`<p class="jr-kosong">Papan juara tampil saat tersambung ke internet.</p>`
+      : galat ? html`<p class="jr-kosong">Papan juara belum aktif. Admin perlu memperbarui aturan database.</p>`
+      : !l ? html`<div class="jr-muat" aria-label="Memuat">${[0, 1, 2, 3].map(i => html`<i key=${i} style=${`--k:${i}`}></i>`)}</div>`
+      : !l.length ? html`<div class="jr-kosong"><${Mahkota} /><p>Belum ada juara ${masa === "pekan" ? "pekan ini" : ""}. Jadilah yang pertama.</p><button type="button" class="kl-lanjut" onClick=${main}>Main sekarang</button></div>`
+      : html`<div key=${papan + masa}><ol class="jr-podium">${[1, 0, 2].map(i => { const r = tiga[i]; return r ? html`<li key=${r.id} class=${"p" + (i + 1) + (r.id === idSaya ? " saya" : "")}>${i === 0 ? html`<${Mahkota} />` : null}<${Huruf} r=${r} s="besar" /><b>${r.nama}</b><small>${angka(r.n)}</small><span class="jr-tiang">${i + 1}</span>${buang(r)}</li>` : html`<li key=${"k" + i} class=${"kosong p" + (i + 1)}><span class="jr-tiang">${i + 1}</span></li>`; })}</ol>
+        ${sisa.length ? html`<ol class="jr-l" start="4">${sisa.map((r, i) => html`<li key=${r.id} class=${r.id === idSaya ? "saya" : ""} style=${`--k:${Math.min(i, 12)}`}><em>${i + 4}</em><${Huruf} r=${r} /><span><b>${r.nama}</b>${PERAN[r.peran] ? html`<small>${PERAN[r.peran]}</small>` : null}</span><strong>${angka(r.n)}</strong>${buang(r)}</li>`)}</ol>` : null}</div>`}
+    ${l && l.length ? html`<p class="jr-saya">${saya >= 0 ? html`Peringkatmu <b>#${saya + 1}</b> dari ${l.length}` : papan === "umum" && !d.umum ? "Tekan Ikut untuk masuk papan ini." : "Selesaikan satu permainan untuk masuk papan."}</p>` : null}
+    ${papan === "umum" && d.umum ? html`<button type="button" class="jr-keluar" onClick=${() => ikut(false)}>Namaku tampil sebagai ${namaDepan(namaPemain())}. Keluar dari papan umum</button>` : null}
+    ${p ? null : html`<p class="jr-ket">Papan Pondok khusus akun ustadz dan wali santri.</p>`}
+    <${Confirm} open=${!!hapus} danger title="Hapus dari papan?" text=${hapus ? `${hapus.nama} dihapus dari papan juara ini.` : ""} yes="Hapus" onNo=${() => setHapus(null)} onYes=${async () => { const r = hapus; setHapus(null); try { await hapusDoc(papan === "pondok" ? "papanPondok" : "papanUmum", r.id); toast("Sudah dihapus"); } catch (e) { toast("Belum bisa dihapus.", "err"); } }} />
+  </div>`;
+}
