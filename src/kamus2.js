@@ -1,9 +1,10 @@
 // Kamus tambahan (v5.0): teks antarmuka hasil pindai kode. "Indonesia": ["English", "العربية" atau "" = tetap Indonesia]
 export const KAMUS2 = {
-"Bukan fatwa": ["Not a fatwa", "ليست فتوى"],
-"Jawaban ini disusun dengan bantuan AI dari kitab, jadi bisa saja keliru. Sebelum diamalkan, cek kembali kitabnya dan konsultasikan kepada yang berwenang.": ["This answer was prepared from the books with AI help, so it may be wrong. Before acting on it, check the book again and consult someone qualified.", "أُعِدَّ هذا الجواب من الكتب بمساعدة الذكاء الاصطناعي، وقد يخطئ. راجع الكتاب واستشر أهل العلم قبل العمل به."],
+"Untuk diketahui": ["Good to know", "للعلم"],
+"Jawaban ini disusun dari kitab dengan bantuan AI, dan dalilnya bisa Anda cek langsung. Agar makin mantap, tanyakan juga kepada ahlinya, sebab ini bukan fatwa dan bisa saja ada yang keliru.": ["This answer was drawn from the books with AI help, and you can check its evidence yourself. To be fully sure, also consult someone qualified, since this is not a fatwa and something may be mistaken.", "أُعِدَّ هذا الجواب من الكتب بمساعدة الذكاء الاصطناعي، ويمكنك مراجعة أدلته بنفسك. ولمزيد من الطمأنينة استشر أهل العلم، فهذا ليس فتوى وقد يقع فيه خطأ."],
+"Jawaban ini disusun dengan bantuan AI tanpa rujukan kitab di aplikasi. Agar mantap, tanyakan kepada ahlinya, sebab ini bukan fatwa dan bisa saja ada yang keliru.": ["This answer was prepared with AI help without a book reference in the app. To be sure, consult someone qualified, since this is not a fatwa and something may be mistaken.", "أُعِدَّ هذا الجواب بمساعدة الذكاء الاصطناعي دون مرجع من كتب التطبيق. للاطمئنان استشر أهل العلم، فهذا ليس فتوى وقد يقع فيه خطأ."],
 "Kirim untuk dicek": ["Send to be checked", "أرسل للمراجعة"],
-"Baca dulu: ini bukan fatwa": ["Read first: this is not a fatwa", "اقرأ أولاً: هذا ليس فتوى"],
+"Sebelum membaca jawaban": ["Before reading the answer", "قبل قراءة الجواب"],
 "Saya sudah baca dan paham": ["I have read and understood", "قرأت وفهمت"],
 "Pengaturan": ["Settings", "الإعدادات"],
 "Mushaf, murottal, dan tajwid": ["Mushaf, recitation, and tajweed", "المصحف والتلاوة والتجويد"],

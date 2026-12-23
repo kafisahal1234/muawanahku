@@ -5,7 +5,8 @@ Aplikasi internal **Pondok Tahfidz Modern Kampung Qur'an Al Muawanah** (Metro, L
 - Produksi: https://login.muawanahqu.com (GitHub Pages, sudah pindah Des 2026; alamat lama `muawanahku.santripay.com` tidak dipakai lagi). Jangan ubah domain atau `CNAME` sebelum diminta.
 - Database: Firebase Firestore proyek `muawanahku-15687` (koleksi berawalan `mk_`). Kunci localStorage `muawanahku_demo_v1` sengaja tidak diganti.
 - Aplikasi **internal**: tidak ada pendaftaran; semua akun dibuat Admin.
-- v9.42, aturan pemilik: **setiap jawaban agama** wajib diberi pengingat bukan fatwa, bisa keliru, konsultasikan kepada yang berwenang (jangan tulis "ustadz berwenang"), dan pengguna harus membacanya (layar `WajibPaham` sekali per akun, strip `PengingatAtas`, kotak `Pengingat`, juga WhatsApp, Salin, PDF). Teksnya di `src/pengingat.js`, komponennya `Pengingat` di `src/jawab_tampil.js`; layar jawaban baru wajib memakainya.
+- v9.42, aturan pemilik: **setiap jawaban agama** wajib diberi pengingat bukan fatwa, bisa keliru, tanyakan kepada ahlinya (jangan pakai kata "berwenang"), dan pengguna harus membacanya (layar `WajibPaham` sekali per akun, strip `PengingatAtas`, kotak `Pengingat`, juga WhatsApp, Salin, PDF). Teksnya di `src/pengingat.js`, komponennya `Pengingat` di `src/jawab_tampil.js`; layar jawaban baru wajib memakainya.
+- v9.49, aturan pemilik: pengingat itu **jangan membuat pengguna ragu**; nadanya memantapkan tapi tetap tahu (judul "Untuk diketahui", warna hijau, bukan peringatan kuning).
 - Aturan pemilik: **jangan pernah** menulis bahwa terjemah atau jawaban "disusun tim pondok" (mereka tidak menyusunnya dan tidak mau dilibatkan). Cukup "disusun dengan bantuan AI".
 - Akun santri dan wali hanya dibuat pondok; wali **tidak boleh** mengganti kata sandi sendiri.
 
