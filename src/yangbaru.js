@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v9.27", tgl: "23 Des 2026", penting: false,
+    staf: ["Maktabah: Kitab Dzikir dan Doa dari Ihya' Ulumiddin lengkap, 39 halaman baru: keutamaan dzikir, adab berdoa, shalawat dan istighfar, doa para nabi dan salaf, serta doa untuk setiap keadaan (ke masjid, tidur, bangun, sakit, dan lainnya)."],
+    wali: ["Kitab Dzikir dan Doa dari Ihya' Ulumiddin kini bisa dibaca lengkap di Maktabah."] },
   { v: "v9.26", tgl: "23 Des 2026", penting: false,
     staf: ["Maktabah: Kitab Adab Membaca Al-Qur'an dari Ihya' Ulumiddin lengkap, 30 halaman baru: keutamaan Al-Qur'an, sepuluh adab lahir, sepuluh amalan batin ketika membaca, dan cara memahami maknanya."],
     wali: ["Kitab Adab Membaca Al-Qur'an dari Ihya' Ulumiddin kini bisa dibaca lengkap di Maktabah."] },

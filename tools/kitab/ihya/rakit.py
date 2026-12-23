@@ -88,7 +88,13 @@ BAG = [("muqad", "Muqaddimah", "خُطْبَةُ الْكِتَابِ"), ("ilmu1
        ("til1", "Adab Membaca Al-Qur'an, bab 1: Keutamaan Al-Qur'an dan ahlinya", "فَضْلُ الْقُرْآنِ وَأَهْلِهِ"),
        ("til2", "Adab Membaca Al-Qur'an, bab 2: Adab lahir", "ظَاهِرُ آدَابِ التِّلَاوَةِ"),
        ("til3", "Adab Membaca Al-Qur'an, bab 3: Amalan batin", "أَعْمَالُ الْبَاطِنِ فِي التِّلَاوَةِ"),
-       ("til4", "Adab Membaca Al-Qur'an, bab 4: Memahami dan menafsirkan", "فَهْمُ الْقُرْآنِ وَتَفْسِيْرُهُ")]
+       ("til4", "Adab Membaca Al-Qur'an, bab 4: Memahami dan menafsirkan", "فَهْمُ الْقُرْآنِ وَتَفْسِيْرُهُ"),
+       ("dzk0", "Kitab Dzikir dan Doa: pembuka", "كِتَابُ الْأَذْكَارِ وَالدَّعَوَاتِ"),
+       ("dzk1", "Dzikir dan Doa, bab 1: Keutamaan dzikir", "فَضِيْلَةُ الذِّكْرِ"),
+       ("dzk2", "Dzikir dan Doa, bab 2: Adab doa, shalawat, istighfar", "آدَابُ الدُّعَاءِ وَالصَّلَاةُ عَلَى النَّبِيِّ وَالِاسْتِغْفَارُ"),
+       ("dzk3", "Dzikir dan Doa, bab 3: Doa para nabi dan salaf", "أَدْعِيَةٌ مَأْثُوْرَةٌ إِلٰى أَرْبَابِهَا"),
+       ("dzk4", "Dzikir dan Doa, bab 4: Doa pilihan dan mohon perlindungan", "أَدْعِيَةٌ مُنْتَخَبَةٌ وَاسْتِعَاذَاتٌ"),
+       ("dzk5", "Dzikir dan Doa, bab 5: Doa untuk setiap keadaan", "الْأَدْعِيَةُ عِنْدَ كُلِّ حَادِثٍ")]
 d = {"id": "ihya", "judul": "Ihya' Ulumiddin", "ar": "إِحْيَاءُ عُلُوْمِ الدِّيْنِ", "satuan": "Halaman", "bagian": [{"id": i, "j": j, "ar": a, "fasal": [f["n"] for f in fasal if f["b"] == i]} for i, j, a in BAG if tulis[i]],
      "fasal": [{k: v for k, v in f.items() if k != "b"} for f in fasal]}
 OUT = os.path.join(D, "../../../src/kitab_ihya.js")
