@@ -1,15 +1,14 @@
 // v8.99/v9.2 Kuis Islami: simpanan kemajuan (di HP) dan bagian tampilan yang dipakai level kuis (kuis_level.js) dan permainan (kuis_game.js).
-// mq:kuis-main[:<akun>] {poin, b: {tema: {level: bintang}}, hari: {t, n}, lihat: {kunci: kali}, akhir: tema, misi: {t, l, g, r, ok}, g: {permainan: {tk, b, n}}, sm: Sambung Surah}. Tamu memakai kunci tanpa akun.
+// mq:kuis-main[:<akun>][#<pemain>] {poin, b: {tema: {level: bintang}}, hari: {t, n}, lihat: {kunci: kali}, akhir: tema, misi: {t, l, g, r, ok}, g: {permainan: {tk, b, n}}, sm: Sambung Surah}. Tamu memakai kunci tanpa akun.
 import { useState, useEffect } from "preact/hooks";
 import { html, nav, Icon } from "./ui.js";
 import * as L from "./logic.js";
-import { pelaku } from "./kabar.js";
+import { kunciMain, versiPemain } from "./kuis_pemain.js";
 import { bunyi, bicara, TombolSuara, useSuasana } from "./kuis_suara.js";
 import { Daun, Lebah, Kelopak } from "./kebun.js";
 
-let _d = null, _k = "";
-const kunci = () => "mq:kuis-main" + (pelaku() ? ":" + pelaku() : "");
-export const data = () => { const k = kunci(); if (!_d || _k !== k) { _k = k; _d = null; try { _d = JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { } _d = { poin: 0, b: {}, hari: { t: "", n: 0 }, lihat: {}, akhir: "", g: {}, ...(_d || {}) }; } return _d; };
+let _d = null, _k = "", _v = 0;
+export const data = () => { const k = kunciMain(), v = versiPemain(); if (!_d || _k !== k || _v !== v) { _k = k; _v = v; _d = null; try { _d = JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { } _d = { poin: 0, b: {}, hari: { t: "", n: 0 }, lihat: {}, akhir: "", g: {}, ...(_d || {}) }; } return _d; };
 export const simpan = () => { try { localStorage.setItem(_k, JSON.stringify(_d)); } catch (e) { } };
 export const beruntunHari = () => { const h = data().hari, k = L.today(); return h.t === k || h.t === L.addDays(k, -1) ? h.n : 0; };
 /** 7 hari terakhir sampai hari ini; hari main dihitung dari hari beruntun */
