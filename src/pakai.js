@@ -1,4 +1,4 @@
-// v9.29 Catatan pemakaian aplikasi (permintaan pengguna: siapa dan berapa yang aktif, saat ini dan per jangka waktu).
+// v9.32 Catatan pemakaian aplikasi (permintaan pengguna: siapa dan berapa yang aktif, saat ini dan per jangka waktu).
 //   mk_hadir/<uid HP>            = { pelaku, jenis staff|wali|tamu, on, sejak, ts, versi }: "sedang membuka aplikasi", diperbarui tiap 5 menit.
 //   mk_pakai/<pelaku>_<yyyy-mm>  = { pelaku, jenis, bln, ts, h: {<tgl>: {d detik, b kali dibuka}}, mn: {<menu>: kali}, tanya, ai: {<model>: {n, i, o}} }
 // Angka ditambahkan (increment), jadi beberapa HP satu akun terjumlah. Tamu = "t_<uid HP>". Hanya Admin yang membaca (src/pantauan_aplikasi.js).
