@@ -16,11 +16,16 @@ export const pekanMain = () => { const h = data().hari, k = L.today(), awal = h.
 const PANGKAT = [[0, "Pemula"], [150, "Rajin"], [400, "Terampil"], [900, "Mahir"], [1800, "Cemerlang"]];
 export const langkah = PANGKAT;
 export const pangkat = p => { const i = PANGKAT.reduce((a, x, j) => (p >= x[0] ? j : a), 0), n = PANGKAT[i + 1]; return { no: i + 1, nama: PANGKAT[i][1], ke: n && n[1], sisa: n ? n[0] - p : 0, isi: n ? (p - PANGKAT[i][0]) / (n[0] - PANGKAT[i][0]) : 1 }; };
+let _poin = null; export const padaPoin = f => { _poin = f; };
+/** Senin pekan ini (YYYY-MM-DD) */
+export const pekanKuis = () => { const t = L.today(), [y, m, d] = t.split("-").map(Number); return L.addDays(t, -((new Date(Date.UTC(y, m - 1, d)).getUTCDay() + 6) % 7)); };
 /** menambah poin + hari main; mengembalikan nama tingkat baru bila naik */
 export function catatMain(poin) {
   const d = data(), k = L.today(), dulu = pangkat(d.poin).nama; d.poin += poin;
+  const w = pekanKuis(); if (!d.pk || d.pk.w !== w) d.pk = { w, n: 0 }; d.pk.n += poin; // v9.38 poin pekan ini untuk papan juara
   if (d.hari.t !== k) d.hari = { t: k, n: d.hari.t === L.addDays(k, -1) ? d.hari.n + 1 : 1 };
-  simpan(); const kini = pangkat(d.poin).nama; return kini !== dulu ? kini : "";
+  d.maks = Math.max(d.maks || 0, d.hari.n); // hari beruntun terpanjang, untuk lencana
+  simpan(); if (_poin) _poin(); const kini = pangkat(d.poin).nama; return kini !== dulu ? kini : "";
 }
 // tugas kebun hari ini: lulus 1 level, main 2 permainan, 3 jawaban benar beruntun → +30 poin sekali sehari
 export const HADIAH_MISI = 30;
