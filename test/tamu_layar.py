@@ -11,7 +11,7 @@ def cek(ok, apa):
 def pasang(tema):  # pengunjung baru: buang tanda "pernah punya akun" yang dipasang data uji
     return ("(()=>{const L=localStorage;if(!L.getItem('mq:tamu-uji')){L.setItem('mq:tamu-uji','1');if(window.__mqMasuk)history.replaceState(null,'',location.pathname)}"
             f"L.setItem('mk_tema','{tema}');L.setItem('mq:adzan','0');L.setItem('mq:tj-sambut','1')}})()")
-# v9.29: milad santri tidak tampil untuk tamu → satu tasmi' contoh supaya Kabar tamu berisi
+# v9.30: milad santri tidak tampil untuk tamu → satu tasmi' contoh supaya Kabar tamu berisi
 TASMI = """(()=>{try{const K='muawanahku_demo_v1',d=JSON.parse(localStorage.getItem(K)||'{}');d.setoran=d.setoran||{};d.setoran.ujiTasmi={santri:Object.keys(d.santriEdit||{})[0],jenis:'tasmi',juz:30,lulus:true,nilai:90,tanggal:new Date().toISOString().slice(0,10),ts:Date.now()-6e4};localStorage.setItem(K,JSON.stringify(d));}catch(e){}})();"""
 async def baru(b, w, h, tema="terang"):
     hp = w < 1000

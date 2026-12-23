@@ -4,9 +4,9 @@ Catatan serah terima supaya siapa pun bisa meneruskan. Diperbarui setiap rilis.
 
 ## Posisi terakhir
 
-- Terbit: Muqaddimah, Kitab Ilmu, Qawa'idul 'Aqa'id, Asrar Thaharah, Shalat, Zakat, Puasa, Haji, Adab Tilawah Al-Qur'an, Dzikir & Doa, Tertib Wirid (rubu' ibadah lengkap) = halaman n 0–567 (`i05.txt`–`i67.txt`, bab 5 Kitab Ilmu di `i1.json`–`i4.json`).
-- **Berikutnya: Kitab Adab Makan**, baris OpenITI 14760–15556, n mulai 568, berkas mulai `i68.txt`.
-- Sesudahnya: Nikah 15557, Mencari Nafkah 17128, Halal Haram 18339, Persaudaraan 21424, 'Uzlah 24033, Safar 25087, Sama' 26202, Amar Ma'ruf 27991, Akhlak Nabi 30326, lalu rubu' muhlikat mulai 30923 (berkas sumber 69.625 baris).
+- Terbit: Muqaddimah, Kitab Ilmu, Qawa'idul 'Aqa'id, Asrar Thaharah, Shalat, Zakat, Puasa, Haji, Adab Tilawah Al-Qur'an, Dzikir & Doa, Tertib Wirid (rubu' ibadah lengkap), Adab Makan = halaman n 0–592 (`i05.txt`–`i70.txt`, bab 5 Kitab Ilmu di `i1.json`–`i4.json`).
+- **Berikutnya: Kitab Adab Nikah**, baris OpenITI 15557–17127, n mulai 593, berkas mulai `i71.txt`.
+- Sesudahnya: Mencari Nafkah 17128, Halal Haram 18339, Persaudaraan 21424, 'Uzlah 24033, Safar 25087, Sama' 26202, Amar Ma'ruf 27991, Akhlak Nabi 30326, lalu rubu' muhlikat mulai 30923 (berkas sumber 69.625 baris).
 - Setelah Ihya' selesai: Tafsir Jalalain juz 1–29 (lihat bagian bawah).
 
 ## Keputusan pemilik aplikasi

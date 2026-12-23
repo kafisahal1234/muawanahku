@@ -7695,5 +7695,5 @@ html[data-tema=gelap] .bjq .bl-pilih.mk button.salah{box-shadow:0 0 0 2px #E0645
 @media (max-width:380px){.bjr-tumpuk .bjr-lb+.bjr-lb{margin-left:-17px}}
 @media (max-width:1023px){html[data-tema=gelap] .bjr{min-height:100vh;background:#0E1712}}
 
-/* v9.29 Pemakaian Akun: tanda sandi awal */
+/* v9.30 Pemakaian Akun: tanda sandi awal */
 .pa-sandi{color:#B45309;font-weight:600}html[data-tema=gelap] .pa-sandi{color:#FBBF24}

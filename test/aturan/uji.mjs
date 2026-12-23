@@ -53,7 +53,7 @@ await cek("staf yang bukan admin mengaku sid admin tetap bukan admin", assertSuc
 const wl = env.authenticatedContext("wali1").firestore();
 await cek("sesi wali kode salah ditolak", assertFails(setDoc(doc(wl, "mk_sesi/wali1"), { jenis: "wali", kode: "ngawur999" })));
 await cek("sesi wali kode benar", assertSucceeds(setDoc(doc(wl, "mk_sesi/wali1"), { jenis: "wali", kode: "fulan010112384" })));
-// v9.29: kode tanpa NIS dan tanpa 3 angka acak mudah ditebak → tidak bisa dipakai masuk walau masih terdaftar
+// v9.30: kode tanpa NIS dan tanpa 3 angka acak mudah ditebak → tidak bisa dipakai masuk walau masih terdaftar
 await env.withSecurityRulesDisabled(async c => { const d = c.firestore(); for (const k of ["fulan010112", "fulan01012012", "undefined010112", "1001fulan010112"]) await setDoc(doc(d, "mk_kodeWali/" + k), { santri: "s001" }); await setDoc(doc(d, "mk_sesi/waliLama"), { jenis: "wali", kode: "fulan010112" }); });
 const wb = env.authenticatedContext("wali25").firestore(), wlama = env.authenticatedContext("waliLama").firestore();
 for (const k of ["fulan010112", "fulan01012012", "undefined010112"]) await cek("masuk dengan kode lama ditolak: " + k, assertFails(setDoc(doc(wb, "mk_sesi/wali25"), { jenis: "wali", kode: k })));
