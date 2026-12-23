@@ -24,6 +24,8 @@ import { IKON_IG, IKON_TIKTOK } from "./ikon_sosmed.js";
 import { dengarTerbaru, bacaDoc, tulisDoc, tulisPublik, hapusDoc, diStorage, sukaTamu, sudahSukaTamu } from "./cloud.js";
 import { VERSI } from "./s_system.js";
 import { AjakPasangTamu, perluPasang } from "./pasang.js";
+import { dariToko } from "./dalam_android.js";
+import { tampilIsi, LaporSheet } from "./lapor_isi.js";
 import { AjakNilai } from "./ulasan.js";
 import { KajianTamu } from "./video.js";
 import { KartuHariIni } from "./hariini.js";
@@ -139,10 +141,12 @@ function AjakMasuk({ apa, onClose }) {
       <button type="button" class="btn ghost full" onClick=${onClose}>Nanti saja</button></div></${Sheet}>`;
 }
 function KomenTamu({ x, onClose, onAjak }) {
-  const semua = (x.komen || []).slice().sort((a, b) => (b.p ? 1 : 0) - (a.p ? 1 : 0) || a.ts - b.ts), ids = new Set(semua.map(c => c.id));
+  const semua = (x.komen || []).filter(c => tampilIsi(c.id)).sort((a, b) => (b.p ? 1 : 0) - (a.p ? 1 : 0) || a.ts - b.ts), ids = new Set(semua.map(c => c.id));
   const induk = semua.filter(c => !c.b || !ids.has(c.b)), anak = id => semua.filter(c => c.b === id).sort((a, b) => a.ts - b.ts);
+  const [lapor, setLapor] = useState(null);
   const K = (c, kecil) => html`<div key=${c.id} class=${"ig-km" + (c.p ? " pin" : "") + (kecil ? " balasan" : "")}><${FotoAv} nama=${c.n} size=${kecil ? 26 : 34} />
-    <div class="ig-km-t"><p><b>${c.n}</b> <span class="ig-km-w">${KB.waktuRelatif(c.ts)}${c.p ? " · disematkan" : ""}</span></p><p class="ig-km-isi">${c.t}</p>${c.s ? html`<span class="ig-km-a"><span>${c.s} suka</span></span>` : null}</div></div>`;
+    <div class="ig-km-t"><p><b>${c.n}</b> <span class="ig-km-w">${KB.waktuRelatif(c.ts)}${c.p ? " · disematkan" : ""}</span></p><p class="ig-km-isi">${c.t}</p><span class="ig-km-a">${c.s ? html`<span>${c.s} suka</span>` : null}<button type="button" onClick=${() => setLapor(c)}>Laporkan</button></span></div></div>`;
+  if (lapor) return html`<${LaporSheet} x=${{ jenis: "komentar", target: lapor.id, kabar: x.id, isi: lapor.t, tamu: 1 }} onClose=${() => setLapor(null)} />`;
   return html`<${Sheet} open=${true} title=${`Komentar · ${semua.length}`} onClose=${onClose}>
     <div class="tm-komen">${induk.length ? induk.map(c => html`<div class="ig-kt">${K(c)}${anak(c.id).map(b => K(b, true))}</div>`)
       : html`<div class="ig-ks-kosong"><b>Belum ada komentar</b></div>`}</div>
@@ -271,8 +275,9 @@ export function InfoPondok() {
         <a class="btn primary full" href=${tautanPsb()} target="_blank" rel="noopener">Buka website pendaftaran</a></div></section>
       <section class="tm-b"><${Judul} t="Ikuti pondok" /><div class="tmp-l">${SOSMED.map(([j, t, h, u]) => html`<a class="tm-tautan" href=${u} target="_blank" rel="noopener"><span class=${"tm-tautan-ic m-" + j}><${IkonMerek} j=${j} /></span><span><b>${t}</b><small>${h}</small></span><${Icon} n="right" s=${18} /></a>`)}</div></section>
       <section class="tm-b"><${Judul} t="Aplikasi MuawanahQu" /><div class="tmp-l">
-        <button type="button" class="tm-tautan" onClick=${() => nav.go("pasangAplikasi")}><span class="tm-tautan-ic m-ps"><${Icon} n="download" s=${20} w=${2.2} /></span><span><b>Pasang aplikasi</b><small>${perluPasang() ? "Gratis, buka sekali ketuk dari layar HP" : "Sudah terpasang di HP ini"}</small></span><${Icon} n="right" s=${18} /></button>
-        <button type="button" class="tm-tautan" onClick=${() => nav.go("ulasan")}><span class="tm-tautan-ic m-ul"><${Icon} n="star" s=${20} w=${2.2} /></span><span><b>Beri penilaian</b><small>Bintang 1 sampai 5 dan ulasan</small></span><${Icon} n="right" s=${18} /></button></div></section>
+        ${dariToko() ? null : html`<button type="button" class="tm-tautan" onClick=${() => nav.go("pasangAplikasi")}><span class="tm-tautan-ic m-ps"><${Icon} n="download" s=${20} w=${2.2} /></span><span><b>Pasang aplikasi</b><small>${perluPasang() ? "Gratis, buka sekali ketuk dari layar HP" : "Sudah terpasang di HP ini"}</small></span><${Icon} n="right" s=${18} /></button>`}
+        <button type="button" class="tm-tautan" onClick=${() => nav.go("ulasan")}><span class="tm-tautan-ic m-ul"><${Icon} n="star" s=${20} w=${2.2} /></span><span><b>Beri penilaian</b><small>Bintang 1 sampai 5 dan ulasan</small></span><${Icon} n="right" s=${18} /></button>
+        <button type="button" class="tm-tautan" onClick=${() => nav.go("privasi")}><span class="tm-tautan-ic m-ul"><${Icon} n="shield" s=${20} w=${2.2} /></span><span><b>Kebijakan Privasi</b><small>Data yang disimpan dan cara menghapusnya</small></span><${Icon} n="right" s=${18} /></button></div></section>
       <section class="tm-b"><${Judul} t="Akun pondok" /><div class="tmp-l tmp-akun"><p>Akun dibuat oleh pondok. Ustadz masuk dengan username, wali santri dengan NIS ananda untuk melihat hafalan, kehadiran, dan rekapnya.</p>
         <button type="button" class="btn primary full" onClick=${keHalamanMasuk}>Masuk ke akun</button></div></section>
       <section class="tm-b"><${Judul} t="Tampilan" /><div class="tmp-l tmp-atur">

@@ -5,6 +5,7 @@
 import { useState } from "preact/hooks";
 import { html, nav, useApp, Icon, SubHeader } from "./ui.js";
 import { segarkanTampilan, toast } from "./store.js";
+import { dariToko } from "./dalam_android.js";
 
 let _tawar = null, _terpasang = false;
 const LS = "mq:pasang-tutup", ALAMAT = "login.muawanahqu.com";
@@ -14,8 +15,8 @@ if (typeof window !== "undefined") {
   window.addEventListener("appinstalled", () => { _tawar = null; _terpasang = true; segarkanTampilan(); });
 }
 export const sudahDiLayarUtama = () => { try { return matchMedia("(display-mode: standalone)").matches || matchMedia("(display-mode: fullscreen)").matches || navigator.standalone === true; } catch (e) { return false; } };
-export const bisaPasang = () => !!_tawar && !_terpasang && !sudahDiLayarUtama();
-export const perluPasang = () => !_terpasang && !sudahDiLayarUtama();
+export const bisaPasang = () => !!_tawar && !dariToko() && !_terpasang && !sudahDiLayarUtama();
+export const perluPasang = () => !_terpasang && !sudahDiLayarUtama() && !dariToko();
 export function jenisHp(u = typeof navigator === "undefined" ? "" : navigator.userAgent || "") {
   const ios = /iPhone|iPad|iPod/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1), dalam = /Instagram|FBAN|FBAV|FB_IAB|Line\/|TikTok|musical_ly|BytedanceWebview|; wv\)/i.test(u);
   return ios ? (dalam ? "ios-dalam" : /CriOS/.test(u) ? "ios-chrome" : "ios") : /Android/.test(u) ? (dalam ? "android-dalam" : "android") : "pc";
