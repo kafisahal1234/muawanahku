@@ -10,6 +10,7 @@ with sync_playwright() as p:
     g = b.new_context(viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True).new_page()
     g.on("pageerror", lambda e: cek(False, "galat " + str(e)[:200]))
     g.route("**/firebasevertexai.googleapis.com/**", lambda r: r.abort())
+    g.add_init_script("localStorage.setItem('mq:adzan','0')")  # layar adzan menutupi tombol bila uji jalan pas waktu sholat
     g.goto(URL); g.wait_for_selector(".tmh", timeout=20000); g.wait_for_timeout(3500)
     lebar = lambda: g.evaluate("document.documentElement.scrollWidth-innerWidth")
     g.evaluate("__nav.go('tanyaKitab',{q:'Apa saja rukun Islam?',bank:'p-rukun-islam',t:1})"); g.wait_for_selector(".sj-wajib", timeout=30000)
