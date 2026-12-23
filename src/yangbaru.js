@@ -10,7 +10,7 @@ import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
   { v: "v9.49", tgl: "23 Des 2026", penting: false,
-    staf: ["Catatan di bawah jawaban agama kini berbunyi: Semoga bermanfaat. Jawaban ini disusun dari kitab dengan bantuan AI, dan dalilnya bisa Anda periksa langsung. Ini bukan fatwa; bila ada yang keliru atau belum jelas, mohon tanyakan kepada orang yang lebih paham, seperti guru, ustadz, ulama, atau kiai yang Anda percaya."],
+    staf: ["Catatan di bawah jawaban agama kini berbunyi: Jawaban ini disusun dari kitab dengan bantuan AI, dan dalilnya dapat Anda periksa langsung. Ini bukan fatwa. Jika ada yang keliru atau belum jelas, silakan tanyakan kepada orang yang lebih paham, seperti guru, ustadz, ulama, atau kiai yang Anda percaya. Semoga bermanfaat."],
     wali: ["Catatan di bawah jawaban agama dibuat lebih santun. Tetap bukan fatwa."] },
   { v: "v9.48", tgl: "23 Des 2026", penting: false,
     staf: ["Khusus Admin: Data Master, Pantauan Aplikasi. Terlihat siapa yang sedang membuka aplikasi, siapa yang aktif dalam 7 hari, 30 hari, atau 3 bulan, serta biaya database dan AI tiap bulan.",
