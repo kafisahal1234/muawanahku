@@ -26,15 +26,23 @@ nyalakan() { # simulator di komputer GitHub kadang gagal menyala pada percobaan 
 }
 KODE=0
 UMUM=(-project MuawanahQu.xcodeproj -scheme MuawanahQu -derivedDataPath bangun CODE_SIGNING_ALLOWED=NO)
+gangguan() { # catatan uji
+  grep -qE "Timed out while requesting screenshot|process main thread busy" "$1" && return 0
+  ! grep -qE "\*\* TEST (EXECUTE )?(FAILED|SUCCEEDED)" "$1" && return 0
+  ! grep -q "Test Case" "$1" && grep -q "failed to initialize for UI testing" "$1"
+}
 uji() { # nama, perangkat, pilihan
   local i
   for i in 1 2 3; do
     rm -rf "hasil/$1.xcresult"
-    if xcodebuild test-without-building "${UMUM[@]}" -destination "id=$2" -resultBundlePath "hasil/$1.xcresult" "${@:3}" > "hasil/$1.log" 2>&1; then break; fi
-    # diulang hanya bila simulatornya yang bermasalah: belum siap sebelum satu uji pun berjalan, atau tidak bisa memotret layar
-    if [ $i = 3 ]; then KODE=1; break; fi
-    if ! grep -q "Timed out while requesting screenshot" "hasil/$1.log" && { grep -q "Test Case" "hasil/$1.log" || ! grep -q "failed to initialize for UI testing" "hasil/$1.log"; }; then KODE=1; break; fi
-    echo "Simulator belum siap diuji (percobaan $i)"; sleep 30
+    # paling lama 25 menit: xcodebuild kadang menunggu simulator yang macet tanpa akhir
+    if perl -e 'alarm shift; exec @ARGV' 1500 xcodebuild test-without-building "${UMUM[@]}" -destination "id=$2" -resultBundlePath "hasil/$1.xcresult" "${@:3}" > "hasil/$1.log" 2>&1; then break; fi
+    # diulang hanya bila simulatornya yang bermasalah: macet, belum siap sebelum satu uji pun berjalan, atau tidak menjawab alat uji
+    if [ $i = 3 ] || ! gangguan "hasil/$1.log"; then KODE=1; break; fi
+    echo "Simulator belum siap diuji (percobaan $i)"
+    xcrun simctl uninstall "$2" com.muawanahqu.app || true # izin notifikasi kembali seperti pertama kali dipasang
+    xcrun simctl shutdown "$2" || true
+    nyalakan "$2"
   done
   grep -E "error:|Test Case|\*\* " "hasil/$1.log" | grep -v started | head -60 || true
   if ! grep -qE "TEST (EXECUTE )?SUCCEEDED" "hasil/$1.log"; then tail -n 40 "hasil/$1.log" | cut -c1-600; fi
@@ -46,17 +54,18 @@ uji() { # nama, perangkat, pilihan
 # dibuat sebelum simulator menyala, supaya keduanya tidak berebut tenaga komputer
 if ! xcodebuild build-for-testing "${UMUM[@]}" -destination "generic/platform=iOS Simulator" > hasil/bangun.log 2>&1; then grep -E "error:|\*\* " hasil/bangun.log | head -40; tail -n 30 hasil/bangun.log | cut -c1-600; exit 1; fi
 nyalakan "$IPHONE"
-uji iphone "$IPHONE"
+uji iphone "$IPHONE" -skip-testing:Uji/UjiLayar/test5AdzanPertamaKali
+uji iphone-adzan "$IPHONE" -only-testing:Uji/UjiLayar/test5AdzanPertamaKali # sendiri, supaya bisa diulang tanpa uji lainnya
 xcrun simctl shutdown "$IPHONE" || true # satu perangkat pada satu waktu, supaya komputer uji tidak keberatan
 nyalakan "$IPAD"
 uji ipad "$IPAD" -only-testing:Uji/UjiLayar/test4Beranda
 python3 - <<'PY'
 import json, pathlib, shutil
-for a in ("iphone", "ipad"):
+for a in ("iphone", "iphone-adzan", "ipad"):
     m = pathlib.Path("hasil", a, "manifest.json")
     if not m.exists(): continue
     for t in json.loads(m.read_text()):
         for x in t["attachments"]:
-            if x["exportedFileName"].endswith(".png"): shutil.copy(m.parent / x["exportedFileName"], f"hasil/{a}-{x['suggestedHumanReadableName'].split('_')[0].removesuffix('.png')}.png")
+            if x["exportedFileName"].endswith(".png"): shutil.copy(m.parent / x["exportedFileName"], f"hasil/{a.split('-')[0]}-{x['suggestedHumanReadableName'].split('_')[0].removesuffix('.png')}.png")
 PY
 exit $KODE
