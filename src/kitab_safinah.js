@@ -2,7 +2,7 @@
 // rukun Islam, rukun iman, sampai bab terakhir; dari kitab kamu jelaskan, orang tidak bisa membaca kitabnya langsung").
 // • Matan = teks Safinatun Najah karya Syekh Salim bin Sumair Al-Hadhrami (w. 1271 H, bebas hak cipta), dicocokkan dengan matan yang
 //   tercetak di dalam Kasyifatus Saja cetakan Mesir 1298 H (berkas kitab di aplikasi). `ks` = halaman PDF Kasyifatus Saja.
-// • Terjemah & penjelasan ditulis tim pondok sendiri, meringkas syarah Syekh Nawawi Al-Bantani (Kasyifatus Saja) dan kaidah fiqih
+// • Terjemah & penjelasan disusun dengan bantuan AI, meringkas syarah Syekh Nawawi Al-Bantani (Kasyifatus Saja) dan kaidah fiqih
 //   Syafi'i yang diajarkan di pesantren. Bukan fatwa; bila ragu dalam amalan, tanyakan ustadz.
 // • Fasal tanpa `ar` = belum selesai disusun (tampil di daftar isi sebagai "segera"). v8.42: seluruh 67 fasal lengkap.
 // Bentuk: { n, j judul, ar matan, tr terjemah, poin [[arab singkat, judul, penjelasan]], jelas [[judul, teks]], ingat [teks],
