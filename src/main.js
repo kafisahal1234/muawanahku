@@ -88,6 +88,9 @@ import { Ikon, adaIkon, WARNA } from "./ikon.js";
 import { aiAda, panaskanAI } from "./ai.js";
 let _posterOto = false; let _ttdVer = -1;
 import { catatPerangkat, PemakaianAkun } from "./perangkat.js";
+import { pasangPakai } from "./pakai.js";
+import { PantauanAplikasi } from "./pantauan_aplikasi.js";
+pasangPakai();
 let _aiPanas = false, _hpAkun = "";
 import { LOGO as LOGO2 } from "./data.js";
 import { all } from "./store.js";
@@ -104,7 +107,7 @@ import * as UL from "./ulasan.js";
 import { terapkanTema, terapkanBahasa, terapkanUkuran, bahasa } from "./i18n.js";
 
 const SCREENS = {
-  pemakaianAkun: PemakaianAkun, pantauHafalan: PH.PantauHafalan, rencanaIsi: PH.RencanaIsi, piagam: Piagam,
+  pemakaianAkun: PemakaianAkun, pantauanAplikasi: PantauanAplikasi, pantauHafalan: PH.PantauHafalan, rencanaIsi: PH.RencanaIsi, piagam: Piagam,
   tahfidz: T.Tahfidz, absenHalaqah: T.AbsenHalaqah, setorList: T.SetorList, ziyadah: T.Ziyadah, murojaah: T.Murojaah, manzilList: T.ManzilList, manzil: T.Manzil,
   tasmiList: T.TasmiList, tasmi: T.Tasmi, ujianList: T.UjianList, ujian: T.Ujian, progres: T.Progres, izinGuru: T.IzinGuru,
   mutabaah: A.Mutabaah, izinCatatan: A.IzinCatatan, asramaSaya: A.AsramaSaya, khidmah: KH.Khidmah, khidmahRiwayat: KH.KhidmahRiwayat, rekapKhidmah: KH.RekapKhidmah, hafalanBulan: HB.RekapHafalanBulan, tandaTangan: TT.TandaTangan, ujianIqra: TS.UjianIqra, pesanWali: WA.PesanWali, daftarAkun: AK.DaftarAkun, profilAkun: AK.ProfilAkun, tim: AK.Tim, kontakUstadz: WA.KontakUstadz, tahsinList: TS.TahsinList, tahsin: TS.Tahsin, rekapTahsin: TS.RekapTahsin,

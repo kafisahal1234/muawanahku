@@ -5,6 +5,7 @@
 import { S } from "./store.js";
 import { nav } from "./ui.js";
 import { ymdWib as L_today, kini } from "./waktu.js";
+import { catatAI, catatTanya } from "./pakai.js";
 import { firebaseApp, V, imp, bacaDoc, tulisDoc } from "./cloud.js";
 
 // Urutan: cepat dulu. 3.6 Flash (pikir minimal) → 3.5 Flash-Lite (tercepat) → 3.8 Flash → 2.5 Flash
@@ -130,7 +131,7 @@ async function viaGemini({ teks, sistem, berkas, json }) {
       try {
         const gc = json ? { responseMimeType: "application/json", temperature: 0.1 } : { temperature: 0.5, ...(pakai ? { thinkingConfig: pk } : {}) };
         const model = ai.getGenerativeModel(inst, { model: m, ...(sistem ? { systemInstruction: sistem } : {}), generationConfig: gc });
-        const r = await model.generateContent(parts);
+        const r = await model.generateContent(parts); catatAI(m, r.response.usageMetadata);
         try { localStorage.setItem(LS, m); } catch (e) { }
         const t = r.response.text();
         return json ? bersihJSON(t) : t.trim();
@@ -157,7 +158,7 @@ function hitungAI() {
   if (d.t !== hari) d = { t: hari };
   const n = d[akun] || 0;
   if (n >= BATAS_AI[jenis]) throw Object.assign(new Error(`Batas ${BATAS_AI[jenis]} pertanyaan AI hari ini sudah tercapai. Silakan lanjutkan besok.`), { batas: true });
-  d[akun] = n + 1; try { localStorage.setItem(LS_HARI, JSON.stringify(d)); } catch (e) { }
+  catatTanya(); d[akun] = n + 1; try { localStorage.setItem(LS_HARI, JSON.stringify(d)); } catch (e) { }
 }
 // berkas: [{ mime, b64, blob? }] — dokumen/gambar yang ikut dibaca AI
 export async function tanyaAI({ teks, sistem = "", berkas = [], json = false }) {
@@ -210,7 +211,7 @@ async function chatGemini({ sistem, riwayat, teks, berkas, onTeks, berhenti, ala
             const r = await chat.sendMessageStream(kirim);
             for await (const ch of r.stream) { if (berhenti && berhenti()) break; let d = ""; try { d = ch.text(); } catch (e) { } if (d) { out += d; onTeks && onTeks(out); } }
             if (berhenti && berhenti()) break;
-            const resp = await r.response, calls = (resp.functionCalls && resp.functionCalls()) || [];
+            const resp = await r.response; catatAI(m, resp.usageMetadata); const calls = (resp.functionCalls && resp.functionCalls()) || [];
             if (!calls.length) { kirim = null; break; }
             if (alat.hanyaAkhir) out = ""; // kalimat pembuka sebelum membuka kitab lain bukan bagian jawaban
             kirim = [];
@@ -224,6 +225,7 @@ async function chatGemini({ sistem, riwayat, teks, berkas, onTeks, berhenti, ala
             const r = await ai.getGenerativeModel(inst, { model: m, ...(sistem ? { systemInstruction: sistem } : {}), generationConfig: gc, tools: alat.deklarasi(ai), toolConfig: { functionCallingConfig: { mode: "NONE" } } })
               .generateContentStream({ contents: [...await chat.getHistory(), { role: "function", parts: kirim }] });
             for await (const ch of r.stream) { if (berhenti && berhenti()) break; let d = ""; try { d = ch.text(); } catch (e) { } if (d) { out += d; onTeks && onTeks(out); } }
+            r.response.then(x => catatAI(m, x.usageMetadata)).catch(() => { });
           }
           ingat(m);
           return out.trim();
@@ -231,6 +233,7 @@ async function chatGemini({ sistem, riwayat, teks, berkas, onTeks, berhenti, ala
         const model = ai.getGenerativeModel(inst, { model: m, ...(sistem ? { systemInstruction: sistem } : {}), generationConfig: gc });
         const r = await model.generateContentStream({ contents });
         for await (const ch of r.stream) { if (berhenti && berhenti()) break; let d = ""; try { d = ch.text(); } catch (e) { } if (d) { out += d; onTeks && onTeks(out); } }
+            r.response.then(x => catatAI(m, x.usageMetadata)).catch(() => { });
         if (!cepat) ingat(m);
         return out.trim();
       } catch (e) {

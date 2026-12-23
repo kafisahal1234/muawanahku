@@ -24,6 +24,9 @@ Perkiraan biaya untuk ±200 akun: **Rp0 – ±Rp15 ribu per bulan** (sebagian be
    Sebelum dicentang, aplikasi menyimpan foto seperti dulu (aman walau rules belum di-Publish).
 7. **AI Logic** (opsional): Firebase Console → AI Logic → Settings → batas permintaan per pengguna.
 
+8. **Pantauan biaya di aplikasi** (Data Master → Pantauan Aplikasi → Biaya): jalankan `tools/blaze/pantau.sh` sekali di Cloud Shell.
+   Skrip itu memberi akun layanan izin membaca angka pemakaian (`roles/monitoring.viewer`) dan menyambungkan anggaran yang ada ke topik `anggaran-mq`.
+
 ## Rem darurat (opsional, mati bawaan)
 Fungsi `remAnggaran` mematikan penagihan bila biaya melewati anggaran. Akibatnya Functions/Storage berhenti sampai
 penagihan disambungkan lagi (Firestore tetap jalan di jatah gratis). Menyalakan: sambungkan anggaran ke topik Pub/Sub
