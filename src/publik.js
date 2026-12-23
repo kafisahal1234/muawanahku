@@ -42,7 +42,7 @@ const KOLOM = ["tipe", "label", "rubrik", "judul", "isi", "nama", "ayah", "kelas
 const sidik = o => L.hashTeks(JSON.stringify(o));
 // sidik foto disimpan sementara per teks foto (foto yang sama dipakai banyak posting → tidak dihitung ulang)
 const _sf = new Map(); const sidikTeks = t => { let h = _sf.get(t); if (!h) { h = L.hashTeks(t); if (_sf.size > 3000) _sf.clear(); _sf.set(t, h); } return h; };
-// v9.29: milad santri tidak ikut ke halaman umum (tanggal lahir dipakai pada kata sandi wali); akun pondok tetap melihatnya
+// v9.30: milad santri tidak ikut ke halaman umum (tanggal lahir dipakai pada kata sandi wali); akun pondok tetap melihatnya
 const miladSantri = id => String(id).startsWith("milad-santri-");
 export function bangunPublik() {
   const items = {}, foto = {};

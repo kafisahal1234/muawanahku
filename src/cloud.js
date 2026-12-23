@@ -43,7 +43,7 @@ export async function tulisSesi(data) {
   await pastikanAuth();
   await batasWaktu(FS.setDoc(FS.doc(DB, "mk_sesi", uidKu()), { ...data, ts: Date.now() }), 15000, "Koneksi lambat. Coba lagi saat sinyal lebih baik.");
 }
-// v9.29 penanda "hapus salinan data di perangkat ini" (dipasang saat keluar akun, dilepas bila masuk lagi)
+// v9.30 penanda "hapus salinan data di perangkat ini" (dipasang saat keluar akun, dilepas bila masuk lagi)
 const BERSIH = "mq:bersih-simpanan";
 const perluBersih = () => { try { const u = JSON.parse(localStorage.getItem("mk_user") || "null"); return localStorage.getItem(BERSIH) === "1" && (!u || u.kind === "tamu"); } catch (e) { return false; } };
 export function tandaiBersih(ya) { try { ya ? localStorage.setItem(BERSIH, "1") : localStorage.removeItem(BERSIH); } catch (e) { } }
@@ -147,7 +147,7 @@ export async function connectFirestore(cfg) {
   // v5.60: simpanan data di HP dipakai bersama bila aplikasi terbuka di beberapa tab (sebelumnya tab kedua kehilangan mode luring)
   let d; try { d = fs.initializeFirestore(app, EMU ? { experimentalForceLongPolling: true } : { localCache: fs.persistentLocalCache({ tabManager: fs.persistentMultipleTabManager() }) }); }
   catch (e) { d = fs.initializeFirestore(app, EMU ? { experimentalForceLongPolling: true } : { localCache: fs.persistentLocalCache() }); }
-  // v9.29: sesudah keluar akun, salinan data pondok di perangkat ini dihapus saat aplikasi dibuka lagi (HP pinjaman/dipakai bersama)
+  // v9.30: sesudah keluar akun, salinan data pondok di perangkat ini dihapus saat aplikasi dibuka lagi (HP pinjaman/dipakai bersama)
   if (!EMU && perluBersih()) { try { await batasWaktu(fs.clearIndexedDbPersistence(d), 3000, "timeout"); tandaiBersih(false); } catch (e) { console.warn("Simpanan lama belum terhapus", e && e.code); } }
   if (EMU) fs.connectFirestoreEmulator(d, EMU.fsHost, EMU.fsPort);
   APP = app; FS = fs; DB = d; AUTH = auth;

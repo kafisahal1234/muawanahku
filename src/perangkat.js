@@ -35,7 +35,7 @@ export function PemakaianAkun() {
   useApp(); const [l, setL] = useState(null), [gagal, setGagal] = useState(false), [tab, setTab] = useState("staf"), [q, setQ] = useState(""), [pilih, setPilih] = useState(null), [tanya, setTanya] = useState(null), [batas, setBatas] = useState(40);
   useEffect(() => { if (!S.cloud) { setL(bacaLokal()); return; } return dengarTerbaru("perangkat", "ts", 1500, (d, e) => { setGagal(!!e); setL(e ? [] : d || []); }); }, []);
   const isi = useMemo(() => inputTerakhir(), [S.ver]);
-  // v9.29: akun yang kata sandinya masih bawaan (nama panggilan + 123) ditandai, supaya Admin bisa mengingatkan
+  // v9.30: akun yang kata sandinya masih bawaan (nama panggilan + 123) ditandai, supaya Admin bisa mengingatkan
   const [bawaan, setBawaan] = useState({});
   useEffect(() => { let hidup = true; Promise.all(L.staffAktif().map(async s => { const o = s.username && L.akunOv(s.username), h = (o && o.hash) || s.sandiHash; return [s.id, !!h && h === await L.sha(s.username + ":" + L.sandiReset(s))]; }))
     .then(x => { if (hidup) setBawaan(Object.fromEntries(x)); }); return () => { hidup = false; }; }, [S.data.akun, S.data.staffEdit]);
