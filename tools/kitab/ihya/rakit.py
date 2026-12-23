@@ -75,7 +75,15 @@ BAG = [("muqad", "Muqaddimah", "خُطْبَةُ الْكِتَابِ"), ("ilmu1
        ("zak1", "Rahasia Zakat, fasal 1: Jenis-jenis zakat", "أَنْوَاعُ الزَّكَاةِ وَأَسْبَابُ وُجُوْبِهَا"),
        ("zak2", "Rahasia Zakat, fasal 2: Menunaikan zakat", "أَدَاءُ الزَّكَاةِ وَشُرُوْطُهُ"),
        ("zak3", "Rahasia Zakat, fasal 3: Penerima zakat", "الْقَابِضُ وَأَسْبَابُ اسْتِحْقَاقِهِ"),
-       ("zak4", "Rahasia Zakat, fasal 4: Sedekah sunnah", "صَدَقَةُ التَّطَوُّعِ")]
+       ("zak4", "Rahasia Zakat, fasal 4: Sedekah sunnah", "صَدَقَةُ التَّطَوُّعِ"),
+       ("sha0", "Rahasia Puasa: Pengantar", "أَسْرَارُ الصَّوْمِ"),
+       ("sha1", "Rahasia Puasa, fasal 1: Kewajiban dan sunnah lahir", "الْوَاجِبَاتُ وَالسُّنَنُ الظَّاهِرَةُ"),
+       ("sha2", "Rahasia Puasa, fasal 2: Rahasia dan syarat batin", "أَسْرَارُ الصَّوْمِ وَشُرُوْطُهُ الْبَاطِنَةُ"),
+       ("sha3", "Rahasia Puasa, fasal 3: Puasa sunnah", "التَّطَوُّعُ بِالصِّيَامِ"),
+       ("haj0", "Rahasia Haji: Pengantar", "أَسْرَارُ الْحَجِّ"),
+       ("haj1", "Rahasia Haji, bab 1: Keutamaan, rukun, dan syarat", "فَضَائِلُ الْحَجِّ وَأَرْكَانُهُ"),
+       ("haj2", "Rahasia Haji, bab 2: Tata cara dari berangkat sampai pulang", "تَرْتِيْبُ الْأَعْمَالِ الظَّاهِرَةِ"),
+       ("haj3", "Rahasia Haji, bab 3: Adab halus dan amalan batin", "الْآدَابُ الدَّقِيْقَةُ وَالْأَعْمَالُ الْبَاطِنَةُ")]
 d = {"id": "ihya", "judul": "Ihya' Ulumiddin", "ar": "إِحْيَاءُ عُلُوْمِ الدِّيْنِ", "satuan": "Halaman", "bagian": [{"id": i, "j": j, "ar": a, "fasal": [f["n"] for f in fasal if f["b"] == i]} for i, j, a in BAG if tulis[i]],
      "fasal": [{k: v for k, v in f.items() if k != "b"} for f in fasal]}
 OUT = os.path.join(D, "../../../src/kitab_ihya.js")
