@@ -32,7 +32,7 @@ const KEL = [
   ["Admin", "admin", ["dataMaster", "santriAdmin", "naikKelas", "akunAdmin", "pemakaianAkun", "halaqahAdmin", "impor", "berandaAtur", "sloganAdmin", "ulasanAdmin", "laporanGalat"]],
   ["Laporan & data", "staf", ["laporan", "raporList", "kinerja", "alumni", "logUbah", "asisten"]],
   ["Ananda", "wali", ["hafalan", "ananda", "ringkasBulan", "waliIzin", "waliProfil", "kontakUstadz", "saran"]],
-  ["Ibadah & belajar", "", ["quran", "tafsir", "dzikir", "sholat", "tajwid", "fiqih", "artikel", "video", "kuis"]],
+  ["Ibadah & belajar", "", ["quran", "tafsir", "dzikir", "sholat", "tajwid", "fiqih", "belajarKitab", "artikel", "video", "kuis"]],
   ["Umum", "", ["cari", "kabarTab", "dokumen", "notifikasi"]],
 ];
 export function PanduanMenu() {

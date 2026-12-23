@@ -25,6 +25,7 @@ import { Terkait } from "./terkait.js";
 import { daftarArtikel } from "./artikel.js";
 import { memuat, letakKata } from "./tajwid_cari.js";
 import { MaktabahIsi, Sampul } from "./maktabah.js";
+import { BelajarHariIni, sedangDipelajari } from "./belajar_kitab.js"; // v9.23
 import { cariKitab, BarisFasal, muatKitab, kitabSiap, isiKitab, semuaKitabSiap, pasangPembukaKitab } from "./kitab_baca.js";
 import { KITAB, kitabById, PENGARANG } from "./maktabah_data.js";
 import { useTemaKitab, TombolTema } from "./tema_kitab.js"; // v8.55
@@ -181,7 +182,8 @@ function TabBeranda({ keTab, siap }) {
       <section class="tq-bank"><h3>Sudah ada jawabannya</h3>
         <${PilihSoal} n=${5} onPilih=${bukaSoal} onSemua=${id => (id ? nav.go("fiqihBab", { id }) : keTab("belajar"))} /></section>
       <section class="tq-baca"><h3>Baca kitabnya</h3>
-        ${mAkhir ? html`<button type="button" class="tq-terus" onClick=${() => nav.go("maktabahBaca", { k: akhir.k, n: akhir.n })}><${Sampul} m=${mAkhir} /><span><small>Terakhir dibaca</small><b>${mAkhir.judul}</b><em>${akhir.j || ""}</em></span><${Icon} n="right" s=${17} /></button>` : null}
+        <${BelajarHariIni} />
+        ${mAkhir && !sedangDipelajari(akhir.k) ? html`<button type="button" class="tq-terus" onClick=${() => nav.go("maktabahBaca", { k: akhir.k, n: akhir.n })}><${Sampul} m=${mAkhir} /><span><small>Terakhir dibaca</small><b>${mAkhir.judul}</b><em>${akhir.j || ""}</em></span><${Icon} n="right" s=${17} /></button>` : null}
         <div class="fb-rak">${rak.map(m => html`<button type="button" onClick=${() => nav.go("maktabahKitab", { k: m.k })}><${Sampul} m=${m} /><b>${m.judul}</b></button>`)}</div>
         <button type="button" class="tq-semua" onClick=${() => keTab("kitab")}>Semua kitab<${Icon} n="right" s=${15} /></button></section>`}
     <p class="bt-catat">Jawaban disusun dari kitab yang dirujuk, bukan fatwa. Untuk amalan pribadi yang ragu, tanyakan ustadz.</p>
