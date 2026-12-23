@@ -42,10 +42,11 @@ padaBuangPemain(id => { buangUmum(id); const p = pelaku(); if (S.cloud && p) hap
 padaHapusTamu(() => { const d = data(); delete d.umum; delete d.umumTahu; simpan(); buangUmum(""); Object.keys(_terkirim).forEach(k => delete _terkirim[k]); });
 
 // ---------- baca ----------
+const uji = () => (typeof location !== "undefined" && location.hostname === "localhost" && window.__papan) || null; // baris papan contoh untuk pemeriksaan (hanya di localhost)
 const LANGKAH = 100; // banyaknya peringkat yang dibaca sekali tampil
 function useDaftar(papan, masa, n) {
   const [x, setX] = useState({ l: null, galat: false }), jenis = useRef("");
-  useEffect(() => { if (jenis.current !== papan + masa) { jenis.current = papan + masa; setX({ l: null, galat: false }); } if (!S.cloud) return; // batas bertambah: daftar lama tetap tampil
+  useEffect(() => { if (jenis.current !== papan + masa) { jenis.current = papan + masa; setX({ l: null, galat: false }); } if (uji()) return void setX({ l: uji().slice(0, n), galat: false }); if (!S.cloud) return; // batas bertambah: daftar lama tetap tampil
     return dengarTerbaru(papan === "pondok" ? "papanPondok" : "papanUmum", masa === "pekan" ? "urut" : "poin", n, (l, e) => setX({ l: l || [], galat: !!e })); }, [papan, masa, n, S.cloud]);
   if (!x.l) return x;
   const w = pekanKuis(), l = x.l.filter(r => masa !== "pekan" || r.pekan === w).map(r => ({ ...r, n: masa === "pekan" ? r.urut % 1e7 : r.poin })).filter(r => r.n > 0 && tampilIsi(papan + "." + r.id, "")).sort((a, b) => b.n - a.n || a.ts - b.ts);
@@ -73,7 +74,7 @@ export function TabJuara({ main }) {
     ${p ? pilih("Papan", papan, setPapan, [["umum", "Umum"], ["pondok", "Keluarga pondok"]]) : null}
     ${pilih("Masa", masa, setMasa, [["pekan", "Pekan ini"], ["semua", "Sepanjang waktu"]])}
     ${papan === "umum" && d.umum === false ? html`<section class="jr-ikut"><b>Namamu sedang disembunyikan</b><p>Tampilkan sebagai <strong>${namaDepan(namaPemain())}</strong> supaya peringkatmu terlihat.</p><button type="button" class="kl-lanjut" onClick=${() => ikut(true)}>Tampilkan namaku</button></section>` : papan === "umum" ? html`<${AjakPapan} />` : null}
-    ${!S.cloud ? html`<p class="jr-kosong">Papan juara tampil saat tersambung ke internet.</p>`
+    ${!S.cloud && !uji() ? html`<p class="jr-kosong">Papan juara tampil saat tersambung ke internet.</p>`
       : galat ? html`<p class="jr-kosong">Papan juara belum aktif. Admin perlu memperbarui aturan database.</p>`
       : !l ? html`<div class="jr-muat" aria-label="Memuat">${[0, 1, 2, 3].map(i => html`<i key=${i} style=${`--k:${i}`}></i>`)}</div>`
       : !l.length ? html`<div class="jr-kosong"><${Mahkota} /><p>Belum ada juara ${masa === "pekan" ? "pekan ini" : ""}. Jadilah yang pertama.</p><button type="button" class="kl-lanjut" onClick=${main}>Main sekarang</button></div>`

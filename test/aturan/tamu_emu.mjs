@@ -48,7 +48,7 @@ const LS = (pg, k) => pg.evaluate(k => localStorage.getItem(k), k);
 
 const A = await konteks();
 await buka(A.pg); await A.pg.locator(".tm-ubin .tile").first().click(); await A.pg.waitForSelector("#ti-nama");
-await A.pg.fill("#ti-nama", "Fulan Contoh"); await A.pg.locator(".ti-u button").nth(1).click(); await A.pg.click(".ti button[type=submit]");
+await A.pg.fill("#ti-nama", "Fulan Contoh"); await A.pg.click(".ti button[type=submit]");
 let t = await sampai(async () => { const x = await isiServer("mk_tamu"); return x.length && x; });
 cek("HP A: nama & umur tercatat di server", !!t && t.length === 1 && t[0].nama === "Fulan Contoh" && t[0].gol === "remaja" && !t[0].email, JSON.stringify(t));
 await A.pg.evaluate(() => { localStorage.setItem("mq:kuis-main", JSON.stringify({ poin: 50, b: { fiqih: { 1: 3 } } })); localStorage.setItem("mq:mk-tanda:safinah", JSON.stringify({ 3: 1 })); localStorage.setItem("mq:mk-tanda:safinah@syamsul", JSON.stringify({ 9: 1 })); localStorage.setItem("mq:kuis-main:syamsul", "{}"); });

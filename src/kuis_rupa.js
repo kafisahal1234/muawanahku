@@ -1,4 +1,4 @@
-// v9.49 Gambar di dalam kuis: gambar benda dan hewan (paket "kuis"), warna, dan bangun. Dipakai soal berhias gambar dan Main bergambar.
+// v9.50 Gambar di dalam kuis: gambar benda dan hewan (paket "kuis"), warna, dan bangun. Dipakai soal berhias gambar dan Main bergambar.
 import { useState, useEffect } from "preact/hooks";
 import { html, useSinyal } from "./ui.js";
 import { paket, muatPaket } from "./paket.js";
@@ -14,6 +14,9 @@ export function useKuis() {
   if (H && P && !H.kuis) Object.assign(H, P);
   return { H: H && P ? H : null, err: err || e2 };
 }
+
+/** memuat gambar saja (hiasan Beranda kuis), lalu menggambar ulang */
+export function usePaketGambar() { const [, u] = useState(0); useEffect(() => { if (paket("kuis")) return; let hidup = true; muatPaket("kuis").then(() => hidup && u(1)).catch(() => { }); return () => { hidup = false; }; }, []); }
 
 export const WARNA = { merah: "#E5342B", kuning: "#F8C81C", biru: "#2467D8", hijau: "#2E9E46", jingga: "#F5841F", ungu: "#7E3FB5", "merah muda": "#F48FB8", cokelat: "#7A4B2A", hitam: "#1E1E1E", putih: "#FFFFFF", "abu-abu": "#9AA0A6" };
 const segi = (n, r = 46, p = -90) => Array.from({ length: n }, (_, i) => { const a = (p + i * 360 / n) * Math.PI / 180; return `${(50 + r * Math.cos(a)).toFixed(1)},${(50 + r * Math.sin(a)).toFixed(1)}`; }).join(" ");

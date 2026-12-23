@@ -18,7 +18,7 @@ export function soalHitung(H, r, l) {
   }
   if (l === 2 || l === 3) {
     const op = l === 2 ? "+" : "−"; let a = l === 2 ? bil(r, 1, 8) : bil(r, 3, 10), b = l === 2 ? bil(r, 1, Math.min(6, 10 - a)) : bil(r, 1, a - 1); const n = op === "+" ? a + b : a - b;
-    if (v < 0.22) { const y = r() < 0.5, x = y ? n : n + (r() < 0.5 && n > 1 ? -1 : 1); return { k: "b", s: S_HIT, kunci: `hb${a}${op}${b}`, t: `${a} ${op} ${b} = ${x}`, y: y ? 1 : 0, j: `${a} ${op} ${b} = ${n}.` }; }
+    if (v < 0.22) { const y = r() < 0.5, x = y ? n : n + (r() < 0.5 && n > 1 ? -1 : 1); return { k: "b", rumus: 1, s: S_HIT, kunci: `hb${a}${op}${b}`, t: `${a} ${op} ${b} = ${x}`, y: y ? 1 : 0, j: `${a} ${op} ${b} = ${n}.` }; }
     return angka(r, n, { kunci: `hp${a}${op}${b}`, t: `${a} ${op} ${b} = ?`, ucap: ucapHitung(a, op, b), rumus: 1, j: `${a} ${op} ${b} = ${n}.` });
   }
   if (l === 4) {
