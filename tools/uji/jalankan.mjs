@@ -14,6 +14,7 @@ const UJI = {
     { nama: "Alur utama", cmd: ["python3", "test/flow.py"], env: PY, harus: /ERR \[\]/, ulang: 1 },
     { nama: "Buka tanpa internet", cmd: ["python3", "test/sw_luring.py"], harus: /tampil tanpa internet: True/, ulang: 1, server: true },
     { nama: "Kuis: tab, pemain, Sambung Ayat", cmd: ["python3", "test/kuis_cepat.py"], env: PY, harus: /KUIS SALAH 0\b/, ulang: 1, server: true },
+    { nama: "Tanya Kitab: kesimpulan, WhatsApp, PDF", cmd: ["python3", "test/tanya_cepat.py"], env: PY, harus: /TANYA SALAH 0\b/, ulang: 1, server: true },
   ],
 };
 const jalan = u => new Promise(res => {

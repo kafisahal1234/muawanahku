@@ -26,6 +26,9 @@ import { Terkait } from "./terkait.js";
 import { sedangBelajar, isiBelajar, tandaiSelesai, ringkasBelajar } from "./belajar_data.js"; // v9.23
 import { bagianKitab } from "./belajar_soal.js";
 import { bolehKelolaBuku } from "./buku_pdf.js";
+import { cariTanya, cocokTegas, cocokKira, cocokDekat } from "./tanya_kitab.js"; // v9.39 jawaban cepat di hasil cari
+import { kitabMasalah } from "./bank_tanya.js";
+import { vonisInti } from "./susun_jawab.js";
 import { useTemaKitab, TombolTema, PilihTema, temaKitab, setTemaKitab } from "./tema_kitab.js"; // v8.55
 
 const LS = { baca(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }, tulis(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } } };
@@ -129,7 +132,7 @@ export function MaktabahIsi({ tanam }) {
   const akhir = riwayat().filter(x => kitabById(x.k)).slice(0, 3);
   return html`<div class=${tanam ? "mk mk-tanam" : "wrap"}>
       <section class="mk-pustaka"><div><p>${daftarKitab().length} kitab dari ${nPg} pengarang</p><i dir="rtl">مَكْتَبَةُ الْمَعُوْنَةِ</i></div>
-        <label class="mk-cari"><${Icon} n="search" s=${18} /><input type="search" value=${q} onInput=${e => setQ(e.target.value)} aria-label="Cari di Maktabah" placeholder="Judul, pengarang, atau kalimat di kitab" />
+        <label class="mk-cari"><${Icon} n="search" s=${18} /><input type="search" value=${q} onInput=${e => setQ(e.target.value)} aria-label="Cari di Maktabah" placeholder="Judul, kalimat di kitab, atau pertanyaan" />
           ${q ? html`<button type="button" aria-label="Hapus" onClick=${() => setQ("")}><${Icon} n="x" s=${16} /></button>` : null}</label></section>
 
       ${hasil ? html`<${HasilCari} hasil=${hasil} q=${q} />` : html`
@@ -141,10 +144,25 @@ export function MaktabahIsi({ tanam }) {
       <p class="bt-catat">Teks kitab dari cetakan lama yang bebas hak cipta. Terjemah dan penjelasan disusun tim pondok (dibantu AI) dan perlu dicek ustadz. Bila ragu dalam amalan, tanyakan guru.</p>
     </div>`;
 }
+// v9.39 kalau yang diketik sebuah pertanyaan, jawabannya dari bank tanya jawab tampil di atas hasil kitab, lalu bisa diteruskan ke Tanya Kitab
+function jawabCepat(q) {
+  if (q.trim().length < 4 || /[\u0600-\u06FF]/.test(q)) return null;
+  const l = cariTanya(q, 6), x = l[0], m = x && (cocokTegas(x) || cocokKira(l)) ? x.m : null, dekat = l.filter(cocokDekat).map(y => y.m).filter(y => y !== m).slice(0, 3);
+  return m || dekat.length ? { m, dekat } : null;
+}
+function JawabCepat({ j, q }) {
+  const { m, dekat } = j, inti = m ? m.ringkas || (m.syafii || [])[0] || "" : "", v = inti ? vonisInti(inti) : null, k = m ? kitabMasalah(m) : [];
+  const buka = x => nav.go("fiqihMasalah", { id: x.id });
+  return html`<section class=${"mk-jawab" + (v ? " n-" + v.nada : "")}>
+    ${m ? html`<header><b>Kesimpulan</b>${v ? html`<span>${v.t}</span>` : null}</header><h3>${m.t}</h3><p>${inti}</p>${k.length ? html`<small>Dasarnya dari ${k.join(", ")}</small>` : null}` : html`<header><b>Mungkin maksud Anda</b></header>`}
+    ${dekat.map(x => html`<button type="button" class="mk-jawab-b" onClick=${() => buka(x)} key=${x.id}><span>${x.t}</span><${Icon} n="right" s=${15} /></button>`)}
+    <div>${m ? html`<button type="button" class="utama" onClick=${() => buka(m)}>Baca jawaban lengkap</button>` : null}<button type="button" onClick=${() => nav.go("tanyaKitab", { q: q.trim(), t: Date.now() })}>Tanya Kitab</button></div></section>`;
+}
 function HasilCari({ hasil, q }) {
-  const { kitab, pengarang, ibarat } = hasil;
-  if (!kitab.length && !pengarang.length && !ibarat.length) return html`<p class="bt-pet">Tidak ditemukan. Coba kata lain, atau ketik huruf Arab tanpa harakat.</p>`;
+  const { kitab, pengarang, ibarat } = hasil, jc = jawabCepat(q), atas = jc ? html`<${JawabCepat} j=${jc} q=${q} />` : null;
+  if (!kitab.length && !pengarang.length && !ibarat.length) return html`<div>${atas}<p class="bt-pet">Tidak ditemukan di judul dan isi kitab. Coba kata lain, atau ketik huruf Arab tanpa harakat.</p></div>`;
   return html`<div>
+    ${atas}
     ${kitab.length ? html`<p class="bt-label">Kitab</p><div class="mk-lebar-l">${kitab.map(m => html`<${KartuKitab} m=${m} lebar />`)}</div>` : null}
     ${pengarang.length ? html`<p class="bt-label">Pengarang</p><div class="bt-kartu">${pengarang.map(([id, p]) => html`<${BarisPengarang} id=${id} p=${p} />`)}</div>` : null}
     ${ibarat.length ? html`<p class="bt-label">Di dalam kitab</p><div class="bt-kartu">${ibarat.map(r => html`<button type="button" class="mk-ib-r" onClick=${() => nav.go("maktabahBaca", { k: r.m.k, n: r.h.n, cari: q })}>
