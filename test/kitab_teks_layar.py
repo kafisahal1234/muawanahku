@@ -28,13 +28,13 @@ async def main():
                 foto = lambda n: pg.screenshot(path=str(O / f"{nm}_{n}.png"))
                 minta = []; pg.on("request", lambda r: "/kitab/" in r.url and minta.append(r.url))
                 await pg.evaluate("window.__nav.go('fiqihBab', {id:'zakat'})"); await pg.wait_for_timeout(1200)
-                cek(nm + " topik: 3 kitab besar", await pg.locator(".fq-fasal-j", has_text="Nihayatuz Zain").count() == 1)
+                cek(nm + " topik: kitab besar", all([await pg.locator(".fq-fasal-j", has_text=x).count() == 1 for x in ("Nihayatuz Zain", "Al-Iqna'", "Al-Madzahib")]))
                 await pg.locator(".bt-label", has_text="Kitab besar").scroll_into_view_if_needed(); await foto("topik")
                 await pg.evaluate("window.__nav.go('maktabahKitab', {k:'r-ianah'})"); await pg.wait_for_timeout(900)
                 cek(nm + " info tanpa mengunduh kitab", not minta and await pg.locator(".mk-di button").count() == 22); await foto("info")
                 await pg.locator(".mk-btn", has_text="Baca kitab").click(); await pg.wait_for_selector(".mk-hal:not(.mk-kr)", timeout=15000); await pg.wait_for_timeout(700)
                 cek(nm + " terbaca, tanpa tombol terjemah", await pg.locator(".mk-blok").count() > 2 and await pg.locator("text=Terjemahkan").count() == 0); await foto("baca0")
-                for k, n in [("r-ianah", 543), ("r-nihayah", 112), ("r-bidayah", 164)]:
+                for k, n in [("r-ianah", 543), ("r-nihayah", 112), ("r-iqna", 208), ("r-jaziri", 299), ("r-jaziri", 300), ("r-bidayah", 164)]:
                     await pg.evaluate(f"window.__nav.go('maktabahBaca', {{k:'{k}', n:{n}}})"); await pg.wait_for_selector(f"#mkh-{n}", timeout=15000); await pg.wait_for_timeout(900)
                     cek(f"{nm} {k} hal {n}: tidak meluber", await luber(pg)); await foto(k + str(n))
                 await pg.locator("[aria-label='Daftar isi']").first.click(); await pg.wait_for_timeout(500); await foto("isi")

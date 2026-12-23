@@ -10,7 +10,7 @@ export function halamanDari(m, d) {
   if (m.src === "teks") { // v8.97 kitab besar: teks Arab lengkap per halaman cetakan, belum berharakat & belum diterjemah (tools/kitab/teks)
     return d.hal.map(([b, j, jAr, ke, cetak, isi], n) => { const [juz, hl] = cetak.includes("/") ? cetak.split("/") : ["", cetak];
       return { n, bab: d.bagian[b][0], babAr: d.bagian[b][1], kepala: d.bagian[b][1], judul: j, judulAr: ke ? "" : jAr, ke, polos: 1,
-        blok: isi.map(t => (t[0] === "§" ? { ar: t.slice(1).trim(), matan: 1 } : { ar: t })), sumber: `${juz ? `Juz ${juz}, h` : "H"}alaman ${hl} cetakan` }; });
+        blok: isi.map(t => (t[0] === "§" ? { ar: t.slice(1).trim(), matan: 1 } : t[0] === "#" ? { ar: t.slice(1), jd: 1 } : { ar: t })), sumber: `${juz ? `Juz ${juz}, h` : "H"}alaman ${hl} cetakan` }; });
   }
   if (m.src === "paket" && m.k === "safinah") {
     return d.bagian.flatMap(b => b.fasal.map(n => d.fasal.find(f => f.n === n)).filter(f => f && f.ar).map(f => ({

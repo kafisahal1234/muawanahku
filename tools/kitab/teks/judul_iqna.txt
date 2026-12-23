@@ -1,0 +1,136 @@
+// halaman Syamilah|1 = kitab, 2 = fasal|judul Indonesia[|judul Arab pengganti]
+1|1|Muqaddimah|مقدمة
+16|1|Kitab Thaharah (Bersuci)|كتاب الطهارة
+26|2|Penyamakan Kulit Bangkai|فصل في جلود الميتة
+32|2|Fasal: Siwak
+34|2|Fasal: Wudhu
+51|2|Fasal: Istinja'
+57|2|Fasal: Pembatal Wudhu
+62|2|Fasal: Penyebab Mandi Wajib
+66|2|Fasal: Hukum Mandi
+69|2|Fasal: Mandi Sunnah
+71|2|Fasal: Mengusap Khuf
+75|2|Fasal: Tayammum
+86|2|Fasal: Menghilangkan Najis
+93|2|Fasal: Haid, Nifas, dan Istihadhah
+104|1|Kitab Shalat
+111|2|Fasal: Siapa yang Wajib Shalat dan Shalat Sunnah
+118|2|Fasal: Syarat dan Sunnah Shalat
+126|2|Fasal: Rukun, Sunnah, dan Hai'at Shalat
+144|2|Fasal: Beda Shalat Laki-Laki dan Perempuan
+145|2|Fasal: Pembatal Shalat
+151|2|Fasal: Bilangan Isi Shalat
+153|2|Fasal: Sujud Sahwi
+159|2|Fasal: Waktu yang Makruh untuk Shalat
+160|2|Fasal: Shalat Berjamaah
+169|2|Fasal: Shalat Musafir (Qashar dan Jamak)
+174|2|Fasal: Shalat Jumat
+184|2|Fasal: Shalat Dua Hari Raya
+187|2|Fasal: Shalat Gerhana
+189|2|Fasal: Shalat Istisqa'
+193|2|Fasal: Shalat Khauf
+196|2|Fasal: Memakai Sutra
+197|2|Fasal: Jenazah
+209|1|Kitab Zakat|كتاب الزكاة
+213|2|Fasal: Nishab Unta
+214|2|Fasal: Nishab Sapi
+215|2|Fasal: Nishab Kambing
+216|2|Fasal: Zakat Ternak Gabungan
+217|2|Fasal: Zakat Emas dan Perak
+220|2|Fasal: Zakat Tanaman dan Buah
+222|2|Fasal: Zakat Perdagangan, Barang Tambang, dan Rikaz
+224|2|Fasal: Zakat Fitrah
+227|2|Fasal: Penerima Zakat
+232|1|Kitab Puasa
+244|2|Fasal: I'tikaf
+248|1|Kitab Haji
+257|2|Fasal: Larangan Ihram
+261|2|Fasal: Denda (Dam) Wajib|فصل في الدماء الواجبة
+271|1|Kitab Jual Beli dan Muamalah
+276|2|Fasal: Riba
+281|2|Fasal: Khiyar
+289|2|Fasal: Salam (Pesanan)
+295|2|Fasal: Gadai
+298|2|Fasal: Hajr (Pembatasan Bertransaksi)
+302|2|Fasal: Shulh (Perdamaian)
+307|2|Fasal: Hawalah (Pengalihan Utang)
+310|2|Fasal: Dhaman (Penjaminan)
+313|2|Fasal: Kafalah Badan
+314|2|Fasal: Syirkah (Kerja Sama)
+317|2|Fasal: Wakalah (Perwakilan)
+322|2|Fasal: Iqrar (Pengakuan)
+326|2|Fasal: 'Ariyah (Pinjam Pakai)
+330|2|Fasal: Ghashab
+333|2|Fasal: Syuf'ah
+339|2|Fasal: Qiradh (Bagi Hasil Usaha)
+342|2|Fasal: Musaqah (Bagi Hasil Kebun)
+345|2|Fasal: Ijarah (Sewa dan Upah)
+351|2|Fasal: Ju'alah (Sayembara)
+353|2|Fasal: Muzara'ah, Mukhabarah, dan Sewa Tanah
+354|2|Fasal: Menghidupkan Lahan Mati
+358|2|Fasal: Wakaf
+363|2|Fasal: Hibah
+367|2|Fasal: Barang Temuan (Luqathah)
+371|2|Fasal: Macam Barang Temuan dan Hukumnya
+373|2|Fasal: Anak Temuan (Laqith)
+375|2|Fasal: Wadi'ah (Titipan)
+379|1|Kitab Waris dan Wasiat|كتاب الفرائض والوصايا
+388|2|Terhalang Waris (Hajb)
+390|2|Fasal: Wasiat
+398|1|Kitab Nikah|كتاب النكاح
+406|2|Fasal: Rukun Nikah
+410|2|Fasal: Wali Nikah
+414|2|Fasal: Wanita yang Haram Dinikahi dan Khiyar Nikah
+420|2|Fasal: Mahar
+424|2|Fasal: Walimah
+426|2|Fasal: Giliran Istri dan Nusyuz
+432|2|Fasal: Khulu'
+435|2|Fasal: Talak
+439|2|Fasal: Talak Sunni dan Bid'i
+441|2|Fasal: Jumlah Talak
+446|2|Fasal: Rujuk
+447|2|Fasal: Syarat Halal Kembali Setelah Talak Tiga
+449|2|Fasal: Ila'
+453|2|Fasal: Zhihar
+457|2|Fasal: Li'an
+462|2|Cabang: Tuduhan Suami kepada Istri
+463|2|Fasal: Iddah
+468|2|Fasal: Hak dan Kewajiban Wanita Beriddah
+472|2|Fasal: Istibra'
+474|2|Fasal: Radha' (Persusuan)
+478|2|Fasal: Nafkah Kerabat, Hamba, dan Hewan
+481|2|Fasal: Nafkah Istri
+487|2|Fasal: Hadhanah (Pengasuhan Anak)
+492|1|Kitab Jinayat (Pidana)
+500|2|Fasal: Diyat
+513|2|Fasal: Qasamah
+518|1|Kitab Hudud|كتاب الحدود
+524|2|Fasal: Had Qadzaf
+528|2|Fasal: Had Peminum Khamr
+532|2|Fasal: Had Pencurian
+539|2|Fasal: Perampok Jalanan
+541|2|Fasal: Membela Diri dan Kerusakan oleh Hewan
+545|2|Fasal: Memerangi Pemberontak
+548|2|Fasal: Riddah
+551|2|Fasal: Orang yang Meninggalkan Shalat
+554|1|Kitab Jihad|كتاب أحكام الجهاد
+560|2|Fasal: Pembagian Ghanimah
+565|2|Fasal: Pembagian Fai'
+566|2|Fasal: Jizyah
+574|1|Kitab Berburu dan Sembelihan|كتاب الصيد والذبائح
+579|2|Fasal: Makanan
+585|2|Fasal: Kurban
+591|2|Fasal: Aqiqah
+594|1|Kitab Lomba dan Memanah|كتاب السبق والرمي
+598|1|Kitab Sumpah dan Nadzar|كتاب الأيمان والنذور
+605|2|Fasal: Nadzar
+610|1|Kitab Peradilan dan Kesaksian|كتاب الأقضية والشهادات
+621|2|Fasal: Pembagian Harta Bersama
+624|2|Fasal: Dakwaan dan Bukti
+629|2|Fasal: Kesaksian
+633|2|Fasal: Jumlah dan Jenis Saksi
+640|1|Kitab Memerdekakan Hamba
+645|2|Fasal: Wala'
+647|2|Fasal: Tadbir
+649|2|Fasal: Kitabah
+654|2|Fasal: Ummul Walad
