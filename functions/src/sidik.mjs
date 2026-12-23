@@ -1,4 +1,4 @@
-// v9.44 Masuk dengan Face ID / sidik jari (passkey, standar WebAuthn). Wajah & sidik jari tidak pernah keluar dari HP: HP hanya
+// v9.45 Masuk dengan Face ID / sidik jari (passkey, standar WebAuthn). Wajah & sidik jari tidak pernah keluar dari HP: HP hanya
 // menandatangani tantangan dengan kunci rahasianya, server memeriksa tanda tangan itu dengan kunci umum yang tersimpan.
 //   mk_sidikMinta/<uid HP>/m/<id>  permintaan dari HP (panas | daftar | masuk | ikat); server menulis `hasil`
 //   mk_sidik/<pemilik>/kunci/<id kunci>  kunci umum per akun (pemilik = id staf | w_<santri>), hanya ditulis server

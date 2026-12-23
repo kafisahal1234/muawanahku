@@ -514,7 +514,7 @@ await cek("staf tandai dirinya tidak dihapus? ubah status sendiri ditolak", asse
   await cek("coretan kolom asing ditolak", assertFails(setDoc(doc(st9, "mk_coretan/kaafi/kitab/riyadh"), { ...cr, lain: 1 })));
   await cek("coretan terlalu besar ditolak", assertFails(setDoc(doc(st9, "mk_coretan/kaafi/kitab/riyadh"), { ...cr, pena: "x".repeat(900001) })));
   await cek("coretan dihapus sendiri", assertSucceeds(deleteDoc(doc(st9, "mk_coretan/kaafi/kitab/riyadh")))); }
-// v9.44 Face ID & sidik jari: HP hanya menulis permintaan untuk dirinya, jawaban & kunci hanya ditulis server
+// v9.45 Face ID & sidik jari: HP hanya menulis permintaan untuk dirinya, jawaban & kunci hanya ditulis server
 { await env.withSecurityRulesDisabled(async c => { const d = c.firestore(); for (const p of ["kaafi", "w_s001", "w_s002"]) for (const k of ["k1", "k2"]) await setDoc(doc(d, `mk_sidik/${p}/kunci/${k}`), { pub: "x", uid: "u", ts: 1 }); });
   const mt = { aksi: "masuk", ts: 1, id: "k1", pemilik: "kaafi", cd: "a", ad: "b", sig: "c" };
   await cek("minta masuk dari HP sendiri", assertSucceeds(setDoc(doc(anon, "mk_sidikMinta/anon1/m/a1"), mt)));
@@ -611,6 +611,16 @@ await cek("staf tandai dirinya tidak dihapus? ubah status sendiri ditolak", asse
   await cek("wali baca papan pondok", assertSucceeds(getDocs(collection(wl, "mk_papanPondok"))));
   await cek("Admin hapus baris papan", assertSucceeds(deleteDoc(doc(ad, "mk_papanUmum/tamuJ_pab12"))));
   await cek("tamu menghapus barisnya", assertSucceeds(deleteDoc(doc(tj, "mk_papanUmum/tamuJ")))); }
+// v9.44 arsip santri
+{ const ar = { th: "2026", santri: "s001", nama: "Fulan", ts: 1 };
+  await cek("Admin simpan arsip", assertSucceeds(setDoc(doc(ad, "mk_arsip/2026__s001"), ar)));
+  await cek("id arsip tidak cocok ditolak", assertFails(setDoc(doc(ad, "mk_arsip/2026__s002"), ar)));
+  await cek("Admin baca arsip per tahun", assertSucceeds(getDocs(query(collection(ad, "mk_arsip"), where("th", "==", "2026")))));
+  await cek("Admin cek arsip yang belum ada", assertSucceeds(getDoc(doc(ad, "mk_arsip/2025__s001"))));
+  await cek("guru biasa baca arsip ditolak", assertFails(getDoc(doc(st9, "mk_arsip/2026__s001"))));
+  await cek("guru biasa tulis arsip ditolak", assertFails(setDoc(doc(st9, "mk_arsip/2026__s003"), { ...ar, santri: "s003" })));
+  await cek("wali baca arsip ditolak", assertFails(getDoc(doc(wl, "mk_arsip/2026__s001"))));
+  await cek("wali tulis arsip ditolak", assertFails(setDoc(doc(wl, "mk_arsip/2026__s001"), ar))); }
 await cek("keluar: hapus sesi sendiri", assertSucceeds(deleteDoc(doc(wl, "mk_sesi/wali1"))));
 await cek("setelah keluar, baca ditolak", assertFails(getDocs(collection(wl, "mk_setoran"))));
 console.log(`lulus ${lulus}, gagal ${gagal}`);

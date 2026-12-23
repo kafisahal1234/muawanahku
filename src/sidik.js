@@ -1,4 +1,4 @@
-// v9.44 Masuk dengan Face ID / sidik jari (passkey) + kunci aplikasi. Semua akun: staf & wali.
+// v9.45 Masuk dengan Face ID / sidik jari (passkey) + kunci aplikasi. Semua akun: staf & wali.
 // Wajah dan sidik jari diperiksa HP sendiri dan tidak pernah dikirim; server hanya memeriksa tanda tangan HP (functions/src/sidik.mjs).
 // Di HP: mq:sidik = [{ pemilik (id staf | w_<santri>), kunci, nama, ts, ikat }] · mq:kunci-app = { <pemilik>: 1 }
 import { useState, useEffect, useRef } from "preact/hooks";

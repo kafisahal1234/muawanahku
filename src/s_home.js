@@ -97,7 +97,7 @@ export function Login() {
   const kunciCek = () => { if (LOCK.until > Date.now()) { setErr(`Terlalu banyak percobaan. Coba lagi dalam ${Math.ceil((LOCK.until - Date.now()) / 1000)} detik.`); return true; } return false; };
   const gagal = e => { setGoyang(g => g + 1); LOCK.fails++; if (LOCK.fails >= 5) { LOCK.fails = 0; LOCK.until = Date.now() + 60000; setErr("5 kali salah. Demi keamanan, coba lagi 60 detik lagi."); } else setErr(e); };
   const selesai = r => { tandaiTerbuka(); LOCK.fails = 0; setErr(""); nav.setUser(r, { splash: true }); };
-  const sd = useMasukSidik({ selesai, setErr }), [carasd, setCarasd] = useState(false); // v9.44 Face ID / sidik jari
+  const sd = useMasukSidik({ selesai, setErr }), [carasd, setCarasd] = useState(false); // v9.45 Face ID / sidik jari
   const masukWali = async kk => { if (kunciCek()) return; setBusy(true); const r = await L.loginWali(kk); setBusy(false); if (r.err) return gagal(r.err); selesai(r); };
   const masuk = async () => {
     const j = jenisMasuk(u, p);
@@ -257,6 +257,8 @@ function tasksFor(st, pimpinan) {
     if (al.length) out.push([`${al.length} santri alpa berturut-turut`, al.slice(0, 2).map(x => `${x.s.panggilan || x.s.nama.split(" ")[0]} ${x.a.n} hari`).join(" · ") + (al.length > 2 ? " …" : ""), "coral", () => nav.go("alpaBeruntun")]); }
   if (pimpinan && r.some(x => ["mudir", "wadir_tahfidz", "wadir_kurikulum"].includes(x))) { const iz = L.izinTanpaPengganti(tgl).filter(bolehAturPengganti);
     if (iz.length) out.push([`${iz.length} ustadz izin belum ada pengganti`, iz.slice(0, 3).map(i => L.staffAman(i.guru).pendek).join(" · "), "gold", () => nav.go("rekapIzinGuru")]); }
+  // v9.44 pengingat tutup tahun: setelah semester genap selesai sampai tanggal tahun baru diisi
+  if (pimpinan && (st.rolesAsli || r).includes("admin")) { const se = L.setelan(), th = String(se.ganjilMulai).slice(0, 4); if (tgl > se.genapSelesai) out.push(["Tutup tahun pelajaran", (se.arsip || {})[th] ? "Lanjutkan kenaikan kelas dan tanggal tahun baru" : "Simpan arsip, lalu kenaikan kelas", "gold", () => nav.go("tutupTahun")]); }
   return pimpinan ? out : out.slice(0, 3);
 }
 
