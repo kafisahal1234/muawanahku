@@ -92,7 +92,7 @@ function susunSantri(ed) {
   const extra = Object.entries(ed).filter(([id]) => !DATA.santri.find(s => s.id === id)).map(([id, v]) => ({ id, awal: { selesai: [], aktif: 30, baris: 0 }, ...v }));
   return base.concat(extra).filter(s => !s.hapus).map(s => (s.halaqah && HALAQAH.some(h => h.id === s.halaqah) ? s : { ...s, halaqah: halaqahAsramaId(s.asrama) })).map(s => (typeof s.nama === "string" ? s : { ...s, nama: String(s.nama || "(tanpa nama)") })).sort((a, b) => a.nama.localeCompare(b.nama));
 }
-// v9.31 Arsip: santri yang sudah dikeluarkan (atau sudah naik kelas) tetap bisa dihitung memakai data `ubah` sementara, tanpa mengubah daftar santri.
+// v9.33 Arsip: santri yang sudah dikeluarkan (atau sudah naik kelas) tetap bisa dihitung memakai data `ubah` sementara, tanpa mengubah daftar santri.
 export const santriDari = (id, ubah) => { const d = { ...((S.data.santriEdit || {})[id] || {}), ...(ubah || {}) }; delete d.hapus; return susunSantri({ [id]: d }).find(s => s.id === id); };
 export function intipSantri(s, fn) { const p = daftarSantri().peta, ada = p.has(s.id), lama = p.get(s.id); p.set(s.id, s); try { return fn(s); } finally { if (ada) p.set(s.id, lama); else p.delete(s.id); } }
 function halaqahAsramaId(aid) { const a = ASRAMA.find(x => x.id === aid), h = a && HALAQAH.find(x => x.guru === a.musyrif); return h ? h.id : null; }

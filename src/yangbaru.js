@@ -9,7 +9,10 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
-  { v: "v9.31", tgl: "23 Des 2026", penting: false, staf: ["Admin: Data Master, Tutup Tahun menuntun akhir tahun pelajaran dari melengkapi nilai, menyimpan arsip, kenaikan kelas, sampai tanggal tahun baru.", "Arsip Santri menyimpan hafalan, nilai, kehadiran, dan prestasi tiap santri per tahun, termasuk yang lulus, pindah, atau berhenti. Bisa diunduh PDF dan Excel. Dibuka Admin, Mudir, dan para Wadir."], wali: [] },
+  { v: "v9.33", tgl: "23 Des 2026", penting: false, staf: ["Admin: Data Master, Tutup Tahun menuntun akhir tahun pelajaran dari melengkapi nilai, menyimpan arsip, kenaikan kelas, sampai tanggal tahun baru.", "Arsip Santri menyimpan hafalan, nilai, kehadiran, dan prestasi tiap santri per tahun, termasuk yang lulus, pindah, atau berhenti. Bisa diunduh PDF dan Excel. Dibuka Admin, Mudir, dan para Wadir."], wali: [] },
+  { v: "v9.31", tgl: "23 Des 2026", penting: true,
+    staf: ["Kabar: komentar atau story yang tidak pantas bisa dilaporkan. Ketuk Laporkan, pilih alasannya, lalu Admin dan Mudir yang memutuskan.", "Komentar berisi kata kasar tidak bisa dikirim.", "Akun yang mengganggu bisa disembunyikan dari Kabar Anda, dan ditampilkan lagi lewat menu Akun.", "Kebijakan Privasi diperbarui, lebih lengkap dan mudah dibaca."],
+    wali: ["Komentar atau story yang tidak pantas bisa dilaporkan ke pondok lewat tombol Laporkan.", "Akun yang mengganggu bisa disembunyikan dari Kabar Anda, dan ditampilkan lagi lewat menu Akun.", "Kebijakan Privasi diperbarui, lebih lengkap dan mudah dibaca."] },
   { v: "v9.30", tgl: "23 Des 2026", penting: false,
     staf: ["Keamanan data santri diperketat: kode akses wali model lama (tanpa NIS) tidak bisa dipakai masuk lagi, dan milad santri tidak lagi tampil di halaman umum.",
       "Admin: menu Pemakaian Akun menandai akun ustadz yang masih memakai sandi awal."],
