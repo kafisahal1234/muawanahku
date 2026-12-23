@@ -1,4 +1,4 @@
-# v9.17 Video & artikel terkait: jawaban Tanya Kitab, halaman soal, info kitab × ustadz/wali/tamu × HP/PC × terang/gelap,
+# v9.19 Video & artikel terkait: jawaban Tanya Kitab, halaman soal, info kitab × ustadz/wali/tamu × HP/PC × terang/gelap,
 # tombol "Tampilkan lagi", putar video lalu Kembali ke jawaban, tanpa sinyal → test/out/terkait/ (harus "GAGAL []" dan "ERR []")
 import asyncio, sys, subprocess, time
 from pathlib import Path
