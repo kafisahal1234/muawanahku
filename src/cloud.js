@@ -12,7 +12,8 @@ export const FIREBASE_CONFIG = {
 /* contoh:
 export const FIREBASE_CONFIG = { apiKey: "…", authDomain: "muawanahku.firebaseapp.com", projectId: "muawanahku", appId: "…" };
 */
-// Kunci situs reCAPTCHA v3 untuk App Check (kunci publik, aman ditaruh di kode). Kosong = App Check tidak dipakai.
+// Kunci situs reCAPTCHA Enterprise (Google Cloud: Fraud Defense) untuk App Check (kunci publik, aman ditaruh di kode).
+// Kosong = App Check tidak dipakai. Di Firebase Console → App Check, aplikasi web didaftarkan dengan penyedia yang sama.
 export const RECAPTCHA_SITE_KEY = "6Lf_niouAAAAAKFfLbbhqqlEmbb_8rvdO5eSYM4K";
 // Token debug App Check HANYA untuk uji di komputer sendiri (localhost). Jangan pernah dipakai di situs pondok:
 // repo ini publik, jadi token debug yang dipakai di produksi = siapa pun bisa melewati App Check.
@@ -124,10 +125,10 @@ export async function connectFirestore(cfg) {
   // uji otomatis dengan Firebase Emulator: proyek "demo-…" agar tidak pernah menyentuh data asli
   const app = initializeApp(typeof self !== "undefined" && self.__MQ_EMU && self.__MQ_EMU.project ? { ...cfg, projectId: self.__MQ_EMU.project } : cfg);
   if (RECAPTCHA_SITE_KEY && !(typeof self !== "undefined" && self.__MQ_EMU)) {
-    // Token debug hanya di localhost (lihat APPCHECK_TOKEN); situs pondok memakai reCAPTCHA v3
+    // Token debug hanya di localhost (lihat APPCHECK_TOKEN); situs pondok memakai reCAPTCHA Enterprise
     if (APPCHECK_TOKEN) self.FIREBASE_APPCHECK_DEBUG_TOKEN = APPCHECK_TOKEN;
     try { const ac = await imp(`https://www.gstatic.com/firebasejs/${V}/firebase-app-check.js`);
-      ac.initializeAppCheck(app, { provider: new ac.ReCaptchaV3Provider(RECAPTCHA_SITE_KEY), isTokenAutoRefreshEnabled: true }); }
+      ac.initializeAppCheck(app, { provider: new ac.ReCaptchaEnterpriseProvider(RECAPTCHA_SITE_KEY), isTokenAutoRefreshEnabled: true }); }
     catch (e) { console.warn("App Check gagal dimuat", e); }
   }
   const auth = au.getAuth(app);
@@ -211,7 +212,7 @@ export function akunTamu() {
   if (!TM) TM = (async () => {
     const [{ initializeApp }, fs, au] = await Promise.all(["app", "firestore", "auth"].map(m => imp(`https://www.gstatic.com/firebasejs/${V}/firebase-${m}.js`)));
     const app = initializeApp(APP.options, "tamu"), EMU = typeof self !== "undefined" && self.__MQ_EMU;
-    if (RECAPTCHA_SITE_KEY && !EMU) try { const ac = await imp(`https://www.gstatic.com/firebasejs/${V}/firebase-app-check.js`); ac.initializeAppCheck(app, { provider: new ac.ReCaptchaV3Provider(RECAPTCHA_SITE_KEY), isTokenAutoRefreshEnabled: true }); } catch (e) { }
+    if (RECAPTCHA_SITE_KEY && !EMU) try { const ac = await imp(`https://www.gstatic.com/firebasejs/${V}/firebase-app-check.js`); ac.initializeAppCheck(app, { provider: new ac.ReCaptchaEnterpriseProvider(RECAPTCHA_SITE_KEY), isTokenAutoRefreshEnabled: true }); } catch (e) { }
     const a = au.initializeAuth(app, { persistence: [au.indexedDBLocalPersistence, au.browserLocalPersistence], popupRedirectResolver: au.browserPopupRedirectResolver }); a.languageCode = "id";
     if (EMU) au.connectAuthEmulator(a, "http://" + EMU.auth, { disableWarnings: true });
     const d = fs.initializeFirestore(app, EMU ? { experimentalForceLongPolling: true } : {}); if (EMU) fs.connectFirestoreEmulator(d, EMU.fsHost, EMU.fsPort);
