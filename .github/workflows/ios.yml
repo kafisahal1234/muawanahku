@@ -18,6 +18,9 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: python3 -m pip install --quiet pillow
       - run: node test/sholat_ios.mjs
       - run: which xcodegen || brew install xcodegen
       - run: npm ci && python3 build.py
@@ -25,8 +28,7 @@ jobs:
       - name: Gambar hasil uji (ukuran kecil, tertulis di catatan)
         if: always()
         run: |
-          python3 -m venv /tmp/v && /tmp/v/bin/pip install -q pillow
-          /tmp/v/bin/python - <<'PY'
+          python3 - <<'PY'
           import base64, glob, io
           from PIL import Image
           for f in sorted(glob.glob("ios/hasil/*.png")):
