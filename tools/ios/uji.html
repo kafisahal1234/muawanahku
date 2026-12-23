@@ -17,8 +17,11 @@ function unduh() {
 }
 (async () => {
   await new Promise(r => setTimeout(r, 500));
-  const k = [/MuawanahQuiOS/.test(navigator.userAgent) && "ua", navigator.standalone === true && "standalone", !!navigator.share && "bagikan", parseFloat(getComputedStyle(document.body).paddingTop) > 20 && "tepi"];
+  const k = [/MuawanahQuiOS/.test(navigator.userAgent) && "ua", navigator.standalone === true && "standalone", !!navigator.share && "bagikan"];
   try { await navigator.serviceWorker.register("sw.js"); await navigator.serviceWorker.ready; k.push("luring"); } catch (e) { k.push("sw gagal: " + e); }
+  // jarak dari jam baru diketahui setelah layar pertama selesai digambar
+  for (let i = 0; i < 40 && !(parseFloat(getComputedStyle(document.body).paddingTop) > 20); i++) await new Promise(r => setTimeout(r, 250));
+  k.push(parseFloat(getComputedStyle(document.body).paddingTop) > 20 && "tepi");
   $("keadaan").textContent = "siap: " + k.filter(Boolean).join(" ");
 })();
 </script></html>
