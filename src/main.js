@@ -13,6 +13,7 @@ import * as TJA from "./tajwid_app.js";
 import * as FQ from "./fiqih.js";
 import * as MK from "./maktabah.js";
 import * as MKC from "./maktabah_coret.js"; // v8.50
+import { susulkanCoret } from "./coret_akun.js";
 import * as TK from "./s_tanya.js"; // v8.59
 import * as KB2 from "./kitab_baca.js";
 import { render, Component } from "preact";
@@ -226,7 +227,7 @@ function Splash() {
     <svg class="sp3-gel" viewBox="0 0 200 24" aria-hidden="true"><path d="M8 15 C52 2 92 25 136 11 S186 6 194 9" /><path d="M28 20 C66 12 104 25 144 17" /></svg></div>`;
 }
 try { if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) { window.__nav = nav; window.__mqS = S; } } catch (e) { } // hanya uji lokal
-try { if (self.__MQ_EMU) { window.__mqS = S; window.__mqL = L; window.__mqPotong = lengkapiFotoPoster; window.__mqKB = KB; window.__mqPB = PB; } } catch (e) { } // hanya uji emulator
+try { if (self.__MQ_EMU) { window.__nav = nav; window.__mqS = S; window.__mqL = L; window.__mqPotong = lengkapiFotoPoster; window.__mqKB = KB; window.__mqPB = PB; } } catch (e) { } // hanya uji emulator
 function App() {
   useApp(); const online = useOnline();
   // v6.16 akun staf menyusun salinan Kabar untuk tamu (mk_publik) — hanya yang berubah, paling sering 1 menit sekali
@@ -287,7 +288,7 @@ function App() {
   const wali = u.kind === "wali", top = nav.top;
   if (S.ready && nav.user && nav.user.kind === "staff" && _ttdVer !== S.ver) { _ttdVer = S.ver; setTimeout(() => { try { L.panaskanTtd(); TT.migrasiTtd(); siapkanStempel(segarkanTampilan); } catch (e) { } }, 1500); } // v6.25: tanda tangan selalu hitam
   if (!_posterOto && S.ready && S.cloud && nav.user && nav.user.kind === "staff") { _posterOto = true; setTimeout(() => { try { lengkapiFotoPoster(L.staffById(nav.user.id)); } catch (e) { } }, 20000); } // v6.47: foto poster tanpa latar dilengkapi otomatis
-  if (S.ready && nav.user && nav.user.kind !== "tamu" && _hpAkun !== nav.user.id) { _hpAkun = nav.user.id; setTimeout(() => { try { catatPerangkat(); } catch (e) { } }, 6000); }
+  if (S.ready && nav.user && nav.user.kind !== "tamu" && _hpAkun !== nav.user.id) { _hpAkun = nav.user.id; setTimeout(() => { try { catatPerangkat(); susulkanCoret(); } catch (e) { } }, 6000); } // v9.20: coretan kitab yang belum terkirim menyusul
   if (!_aiPanas && S.ready && S.cloud) { _aiPanas = true; setTimeout(() => { try { if (aiAda()) panaskanAI(); } catch (e) { } }, 5000); } // v6.4: SDK AI disiapkan saat HP luang
   const tabOk = wali || tabStaf(L.staffAman(u.id)).some(x => x[0] === nav.tab);
   const Screen = top ? SCREENS[top.screen] : (wali ? WALI_TABS : STAFF_TABS)[tabOk ? nav.tab : "home"];

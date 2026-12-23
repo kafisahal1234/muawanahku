@@ -9,6 +9,10 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v9.20", tgl: "23 Des 2026", penting: true,
+    staf: ["Stabilo, coretan pena, tanda halaman, dan catatan di kitab kini tersimpan di akun Anda, jadi tetap ada saat ganti HP atau membuka di laptop.",
+      "Tanpa sinyal tetap bisa mencoret. Isinya terkirim sendiri saat sinyal kembali."],
+    wali: ["Stabilo, tanda halaman, dan catatan di kitab kini tersimpan di akun Anda, jadi tetap ada saat ganti HP."] },
   { v: "v9.19", tgl: "23 Des 2026", penting: true,
     staf: ["Tanya jawab Fiqih, Kitab, dan Tajwid kini menjelaskan alasannya, bukan hanya hukumnya. Rinciannya dibagi per bagian supaya mudah dibaca.",
       "Di bawah jawaban ada video dan artikel yang membahas perkara yang sama, dari banyak channel dan situs.",
