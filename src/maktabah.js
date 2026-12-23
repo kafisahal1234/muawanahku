@@ -273,10 +273,10 @@ class Lembaran extends Component {
       <button type="button" class="mk-flag" aria-label="Laporkan salah ketik" onClick=${() => A().lapor(i)}><${Icon} n="flag" s=${17} w=${1.8} /></button>
       <button type="button" class="mk-tanda" aria-label=${tanda ? "Hapus tanda halaman" : "Tandai halaman"} onClick=${() => A().tanda(i)}><${Icon} n="bookmark" s=${20} w=${1.8} /></button>
       <div class="mk-hal-ats" dir="rtl"><span class="mk-hal-kitab">${hapusHarakat(m.ar)}</span><span class="mk-hal-bab">${h.kepala || h.babAr ? hapusHarakat(h.kepala || h.babAr) : h.bab}</span></div>
-      ${h.judulAr || (tr && !h.ke) ? html`<h2 class="mk-hal-jd">${h.judulAr ? html`<span dir="rtl">${hk ? h.judulAr : hapusHarakat(h.judulAr)}</span>` : null}${tr || h.polos ? html`<small>${h.judul}</small>` : null}</h2>` : null}
+      ${h.judulAr || ((tr || h.polos) && !h.ke) ? html`<h2 class="mk-hal-jd">${h.judulAr ? html`<span dir="rtl">${hk ? h.judulAr : hapusHarakat(h.judulAr)}</span>` : null}${tr || h.polos ? html`<small>${h.judul}</small>` : null}</h2>` : null}
       ${(h.pengantar || []).length && tr ? html`<div class="mk-pengantar">${h.pengantar.map(t => html`<p>${t}</p>`)}</div>` : null}
       ${h.blok.map((b, j) => { const key = i + "-" + j, wm = warna[key];
-        return html`<div class=${"mk-blok" + (b.matan ? " matan" : "")} data-k=${key}>
+        return html`<div class=${"mk-blok" + (b.matan ? " matan" : b.jd ? " jd" : "")} data-k=${key}>
           ${b.bait ? html`<div class=${"mk-bait" + (b.syair ? " syair" : "")} dir="rtl">${b.syair ? null : html`<span class="mk-no">${angkaArab(b.no)}</span>`}<span class="mk-sp"><${KataAr} t=${b.bait[0]} atur=${at} warna=${wm} rapat=${rapat} /></span><span class="mk-sp"><${KataAr} t=${b.bait[1]} atur=${at} warna=${wm} rapat=${rapat} mulai=${jumlahKata(b.bait[0])} /></span></div>`
             : tr && b.tr ? (() => { let o = 0, kb = 0; return paragraf(b.ar, b.tr).map(pp => { const mu = o, d0 = kb; o += jumlahKata(pp.ar); kb = sisaKurung(pp.ar) + d0;
                 return html`<div class="mk-pp"><p class="mk-ar" dir="rtl"><${KataAr} t=${pp.ar} atur=${at} warna=${wm} rapat=${rapat} mulai=${mu} dalam0=${d0} /></p><p class="mk-tr" lang="id">${pp.tr}</p></div>`; }); })()
