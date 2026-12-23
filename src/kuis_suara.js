@@ -159,6 +159,11 @@ export const Gelombang = () => html`<span class="ks-gel" aria-hidden="true"><i><
 export function TombolSuara() {
   const p = useSuara(), [buka, setBuka] = useState(false); return html`<button type="button" class="kl-x ks-t" aria-label=${p.on ? "Atur suara" : "Suara mati, atur suara"} onClick=${() => { bunyi("ketuk"); setBuka(true); }}><${Icon} n=${p.on ? "volume" : "volumeX"} s=${22} w=${2.2} /></button><${AturSuara} open=${buka} onClose=${() => setBuka(false)} />`;
 }
+/** membacakan soal dengan suara Indonesia di HP; tidak tampil bila HP tidak punya suaranya. Bila suara sedang mati, dinyalakan dulu (hanya suara orang) */
+export function TombolBacakan({ t, label = "Bacakan" }) {
+  useSuara(); if (!t || !bisaBicara()) return null;
+  return html`<button type="button" class="qz-baca" onClick=${() => { const p = pilihan(); if (!p.on) aturSuara({ on: 1, musik: 0, efek: 0, alam: 0, ayat: 0, bicara: 1 }); else if (!p.bicara) aturSuara({ bicara: 1 }); bicara(t); }}><${Icon} n="volume" s=${18} w=${2.2} />${label}</button>`;
+}
 export function TombolAyat({ s, a, label = "Dengarkan" }) {
   useSuara(); const [gagal, setGagal] = useState(false), main = _qari === `${s}:${a}`;
   return html`<button type="button" class=${main ? "main" : ""} onClick=${async () => { setGagal(false); if (main) hentiAyat(); else if (await bacaAyat(s, a) === "gagal") setGagal(true); }}>${main ? html`<${Gelombang} />` : html`<${Icon} n="volume" s=${18} />`}${main ? "Hentikan" : gagal ? "Perlu sinyal" : label}</button>`;

@@ -196,6 +196,19 @@ export async function sudahSukaTamu(kabar) { if (!uidKu()) return false; const x
 export const uidSaya = () => uidKu();
 export async function tulisUlasan(d) { if (!uidKu()) throw new Error("Belum tersambung. Periksa internet lalu coba lagi."); await batasWaktu(FS.setDoc(FS.doc(DB, "mk_ulasan", uidKu()), { ...d, ubah: FS.serverTimestamp() }), 15000, "Internet lambat. Coba lagi sebentar."); }
 export async function aturUlasan(id, d) { await batasWaktu(FS.updateDoc(FS.doc(DB, "mk_ulasan", id), { ...d, ubah: FS.serverTimestamp() }), 15000, "timeout"); }
+// Papan peringkat kuis: mk_papan/<Senin pekan | semua>/<golongan>/<idPemain> {nama, jenis, poin, ubah}. Poin hanya bisa bertambah (rules).
+const papanCol = (w, g) => FS.collection(DB, "mk_papan", w, g);
+export async function tambahPapan(w, g, id, d, poin) {
+  if (!FS || !DB || !uidKu()) throw new Error("belum tersambung");
+  const b = FS.writeBatch(DB); for (const k of [w, "semua"]) b.set(FS.doc(papanCol(k, g), id), { ...d, poin: FS.increment(poin), ubah: FS.serverTimestamp() }, { merge: true });
+  await batasWaktu(b.commit(), 15000, "timeout");
+}
+export async function atasPapan(w, g, n) { if (!FS || !DB) return null; const x = await batasWaktu(FS.getDocs(FS.query(papanCol(w, g), FS.orderBy("poin", "desc"), FS.limit(n))), 12000, "timeout"); return x.docs.map(y => ({ id: y.id, g, nama: y.data().nama, jenis: y.data().jenis, poin: y.data().poin })); }
+export async function letakPapan(w, g, id) {
+  if (!FS || !DB) return null; const x = await batasWaktu(FS.getDoc(FS.doc(papanCol(w, g), id)), 12000, "timeout"); if (!x.exists()) return null; const { poin, nama } = x.data();
+  const n = await batasWaktu(FS.getCountFromServer(FS.query(papanCol(w, g), FS.where("poin", ">", poin))), 12000, "timeout"); return { poin, nama, ke: n.data().count + 1 };
+}
+export async function hapusPapan(w, g, id) { await batasWaktu(FS.deleteDoc(FS.doc(papanCol(w, g), id)), 15000, "timeout"); }
 // salinan kabar disusun ulang oleh akun staf: jumlah suka tamu yang sudah ada tidak boleh hilang
 export async function tulisPublik(id, obj) {
   if (!FS || !DB) return; const ref = FS.doc(DB, "mk_publik", id);

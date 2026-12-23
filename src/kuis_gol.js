@@ -1,4 +1,4 @@
-// v9.25 Golongan umur pemain kuis (keputusan pengguna 23 Des 2026: untuk semua umur; cukup tiga pilihan: Anak-anak, Remaja, Dewasa. Balita ada di Anak-anak, orang tua di Dewasa),
+// v9.30 Golongan umur pemain kuis (keputusan pengguna 23 Des 2026: untuk semua umur; cukup tiga pilihan: Anak-anak, Remaja, Dewasa. Balita ada di Anak-anak, orang tua di Dewasa),
 // nama main, dan antrean poin untuk papan peringkat (dikirim oleh kuis_peringkat.js). Semua di HP:
 //   mq:kuis-gol[:<akun>] golongan · mq:kuis-nama[:<akun>] nama di papan · mq:kuis-antre[:<akun>] [{g, w (Senin pekan), p}]
 import * as L from "./logic.js";
@@ -17,8 +17,15 @@ const baca = (k, b) => { try { const v = JSON.parse(localStorage.getItem(k) || "
 const tulis = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } };
 const dariTamu = () => { const t = !pelaku() && identitasTamu(); return t ? gol(t.gol) : null; };
 /** golongan yang sedang bermain; null = belum pernah memilih */
-export const golKini = () => gol(baca("mq:kuis-gol" + akun(), "")) || dariTamu() || null;
-export const setGol = id => tulis("mq:kuis-gol" + akun(), id);
+let _g = {}; // simpanan bacaan per akun: golongan ditanya berkali-kali tiap layar digambar
+export const golKini = () => { const k = "mq:kuis-gol" + akun(); return _g[k] || (_g[k] = gol(baca(k, "")) || null) || dariTamu(); };
+export const setGol = id => { _g = {}; tulis("mq:kuis-gol" + akun(), id); };
+/** tema kuis per golongan (rinciannya di kuis_level.js) */
+export const PILIH_TEMA = {
+  anak: ["rukun", "sholatku", "adabku", "hurufku", "surahku", "doa", "asma", "quran"],
+  remaja: ["pergaulan", "fiqih", "quran", "tajwid", "adab", "asma", "doa"],
+  dewasa: ["harian", "fiqih", "bekal", "quran", "tajwid", "adab", "asma", "doa"],
+};
 export const idGol = () => (golKini() || GOL[2]).id;
 /** kemajuan anak disimpan terpisah dari orang dewasa yang memakai HP yang sama */
 export const akhiranGol = () => (idGol() === "anak" ? "~anak" : "");
