@@ -83,7 +83,12 @@ BAG = [("muqad", "Muqaddimah", "خُطْبَةُ الْكِتَابِ"), ("ilmu1
        ("haj0", "Rahasia Haji: Pengantar", "أَسْرَارُ الْحَجِّ"),
        ("haj1", "Rahasia Haji, bab 1: Keutamaan, rukun, dan syarat", "فَضَائِلُ الْحَجِّ وَأَرْكَانُهُ"),
        ("haj2", "Rahasia Haji, bab 2: Tata cara dari berangkat sampai pulang", "تَرْتِيْبُ الْأَعْمَالِ الظَّاهِرَةِ"),
-       ("haj3", "Rahasia Haji, bab 3: Adab halus dan amalan batin", "الْآدَابُ الدَّقِيْقَةُ وَالْأَعْمَالُ الْبَاطِنَةُ")]
+       ("haj3", "Rahasia Haji, bab 3: Adab halus dan amalan batin", "الْآدَابُ الدَّقِيْقَةُ وَالْأَعْمَالُ الْبَاطِنَةُ"),
+       ("til0", "Adab Membaca Al-Qur'an: Pengantar", "آدَابُ تِلَاوَةِ الْقُرْآنِ"),
+       ("til1", "Adab Membaca Al-Qur'an, bab 1: Keutamaan Al-Qur'an dan ahlinya", "فَضْلُ الْقُرْآنِ وَأَهْلِهِ"),
+       ("til2", "Adab Membaca Al-Qur'an, bab 2: Adab lahir", "ظَاهِرُ آدَابِ التِّلَاوَةِ"),
+       ("til3", "Adab Membaca Al-Qur'an, bab 3: Amalan batin", "أَعْمَالُ الْبَاطِنِ فِي التِّلَاوَةِ"),
+       ("til4", "Adab Membaca Al-Qur'an, bab 4: Memahami dan menafsirkan", "فَهْمُ الْقُرْآنِ وَتَفْسِيْرُهُ")]
 d = {"id": "ihya", "judul": "Ihya' Ulumiddin", "ar": "إِحْيَاءُ عُلُوْمِ الدِّيْنِ", "satuan": "Halaman", "bagian": [{"id": i, "j": j, "ar": a, "fasal": [f["n"] for f in fasal if f["b"] == i]} for i, j, a in BAG if tulis[i]],
      "fasal": [{k: v for k, v in f.items() if k != "b"} for f in fasal]}
 OUT = os.path.join(D, "../../../src/kitab_ihya.js")
