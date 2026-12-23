@@ -91,7 +91,7 @@ export const BANK_SHOLAT = [
     poin: [["Dilakukan karena", ["Tertinggal sunnah ab'adh, seperti tasyahhud awal atau qunut Shubuh.", "Lupa melakukan hal yang membatalkan bila disengaja, seperti berbicara sedikit.", "Membaca rukun ucapan bukan di tempatnya, seperti Al-Fatihah saat ruku'.", "Ragu jumlah rakaat."]]],
     src: [["sf", 39, "Sebab sujud sahwi ada empat"], ["as", 22, "Sujud sahwi hukumnya sunnah dan tempatnya sebelum salam"]] },
   { id: "b-sholat-kendaraan", bab: S, sub: "Safar", t: "Bolehkah sholat di atas kendaraan tidak menghadap kiblat?",
-    alias: "sholat di mobil|sholat di bus|sholat di pesawat|sholat di kereta|sholat di motor|kiblat di kendaraan",
+    alias: "sholat di bis|sholat di bis malam|sholat di mobil|sholat di bus|sholat di pesawat|sholat di kereta|sholat di motor|kiblat di kendaraan",
     ringkas: "Boleh untuk sholat sunnah dalam perjalanan. Untuk sholat fardhu, menghadap kiblat dan berdiri tetap wajib bagi yang mampu, jadi turun atau cari tempat yang memungkinkan.",
     src: [["as", 17, "Boleh tidak menghadap kiblat dalam dua keadaan"]] },
   { id: "b-jamaah", bab: S, sub: "Berjamaah", t: "Apa syarat sah menjadi makmum?",
