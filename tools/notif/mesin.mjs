@@ -108,13 +108,13 @@ export async function putaran({ db, fcm, I, now = new Date(), log = console.log,
   if (I.jendelaKinerja(now).nilai) cols.kinerjaNilai = await coba("kinerjaNilai");
   cols.simakRumah = await coba("simakRumah", r => r.where("ts", ">=", sejak)); cols.album = await coba("album", r => r.where("ts", ">=", sejak)); cols.story = await coba("story", r => r.where("ts", ">=", sejak));
   // v8.97 kotak saran (saran baru & tanggapan baru) dan survei wali
-  cols.saran = { ...(await coba("saran", r => r.where("ts", ">=", sejak))), ...(await coba("saran", r => r.where("balas.ts", ">=", sejak))) }; cols.survei = await coba("survei", r => r.where("ts", ">=", sejak));
+  cols.saran = { ...(await coba("saran", r => r.where("ts", ">=", sejak))), ...(await coba("saran", r => r.where("balas.ts", ">=", sejak))) }; cols.survei = await coba("survei", r => r.where("ts", ">=", sejak)); cols.laporIsi = await coba("laporIsi", r => r.where("ts", ">=", sejak));
   cols.kabarKomen = await coba("kabarKomen", r => r.where("ts", ">=", sejak)); cols.komenSuka = await coba("komenSuka", r => r.where("ts", ">=", sejak)); cols.kabarReaksi = await coba("kabarReaksi", r => r.where("ts", ">=", sejak));
   { const perlu = new Set([...Object.values(cols.kabarKomen).map(c => c.balas), ...Object.values(cols.komenSuka).map(x => x.komen)].filter(id => id && !cols.kabarKomen[id]));
     if (perlu.size) (await db.getAll(...[...perlu].slice(0, 200).map(id => db.collection("mk_kabarKomen").doc(id)))).forEach(d => { if (d.exists) cols.kabarKomen[d.id] = dec(d.data()); });
     const rujuk = new Set([...Object.values(cols.kabarReaksi).map(x => x.kabar), ...Object.values(cols.kabarKomen).map(x => x.kabar)].map(k => (String(k || "").match(/^(?:tasmi|khatam)-(.+)$/) || [])[1]).filter(id => id && !cols.setoran[id]));
     if (rujuk.size) (await db.getAll(...[...rujuk].slice(0, 200).map(id => db.collection("mk_setoran").doc(id)))).forEach(d => { if (d.exists) cols.setoran[d.id] = dec(d.data()); }); }
-  const adaKabar = ["album", "story", "kabarKomen", "komenSuka", "kabarReaksi", "kinerjaApresiasi", "saran", "survei"].some(c => Object.keys(cols[c] || {}).length);
+  const adaKabar = ["album", "story", "kabarKomen", "komenSuka", "kabarReaksi", "kinerjaApresiasi", "saran", "survei", "laporIsi"].some(c => Object.keys(cols[c] || {}).length);
   const adaBaru = Object.keys(baruIzin).length + Object.keys(kembali).length + Object.keys(cols.bap).length + Object.keys(cols.setoran).length + Object.keys(cols.dm).length + Object.keys(cols.izinAju).length + Object.keys(cols.simakRumah || {}).length > 0 || adaKabar;
   cols.pengumuman = await ambil("pengumuman", r => r.orderBy("ts", "desc").limit(5));
   const uji = await ambil("ujiNotif");
@@ -139,8 +139,8 @@ export async function putaran({ db, fcm, I, now = new Date(), log = console.log,
   const SIMPAN_KABAR = 913;
   if (now.getHours() === 3 && now.getMinutes() < 5) {
     // v6.11: umpan balik 👍/👎 Asisten AI > 90 hari ikut dibersihkan
-    for (const col of ["mk_kabarReaksi", "mk_kabarKomen", "mk_komenSuka", "mk_kabarAksi", "mk_album", "mk_albumFoto", "mk_izinAju", "mk_dm", "mk_umpanAI", "mk_galat", "mk_sukaTamu"]) { // v6.18 galat > 30 hari; sorotan TIDAK dihapus (permanen)
-      const hari = ["mk_izinAju", "mk_dm"].includes(col) ? 60 : col === "mk_umpanAI" ? 90 : col === "mk_galat" ? 30 : SIMPAN_KABAR;
+    for (const col of ["mk_kabarReaksi", "mk_kabarKomen", "mk_komenSuka", "mk_kabarAksi", "mk_album", "mk_albumFoto", "mk_izinAju", "mk_dm", "mk_umpanAI", "mk_galat", "mk_sukaTamu", "mk_laporIsi"]) { // v6.18 galat > 30 hari; sorotan TIDAK dihapus (permanen)
+      const hari = ["mk_izinAju", "mk_dm"].includes(col) ? 60 : ["mk_umpanAI", "mk_laporIsi"].includes(col) ? 90 : col === "mk_galat" ? 30 : SIMPAN_KABAR;
       try { const lama = (await db.collection(col).where("ts", "<", now.getTime() - hari * 864e5).limit(450).get()).docs;
         if (lama.length) { const bk = db.batch(); lama.forEach(d => bk.delete(d.ref)); await bk.commit(); log(`Data lama dihapus dari ${col}: ${lama.length}`); } }
       catch (e) { log("Gagal membersihkan " + col + ":", String(e.message || e).slice(0, 160)); }

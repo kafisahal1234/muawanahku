@@ -114,6 +114,7 @@ export const BANTUAN_LAYAR = {
   video: ["Video Islami", ["Pilih kategori atau cari judul dan nama ustadz.", "Video yang belum selesai ditonton muncul di Lanjutkan menonton."]],
   daftarTamu: ["Daftar tamu", ["Pengunjung tanpa akun yang sudah menulis nama dan umur sebelum membuka menu. Yang hanya melihat Beranda tidak tercatat.", "Satu perangkat dihitung satu tamu. Email hanya ada bila tamu memilih Simpan permanen.", "Banyak tamu masih anak-anak, jadi jangan bagikan daftarnya ke luar pondok."]],
   ulasanAdmin: ["Ulasan pengguna", ["Bintang langsung dihitung; tulisan baru tampil setelah Anda setujui."]],
+  laporanIsi: ["Laporan konten", ["Komentar atau story yang dilaporkan pembaca, dikumpulkan per isi.", "Hapus bila memang tidak pantas, atau biarkan tampil bila tidak ada masalah.", "Putuskan paling lambat 24 jam setelah dilaporkan."]],
   laporanGalat: ["Laporan galat", ["Kesalahan aplikasi yang terjadi di HP pengguna, dikelompokkan.", "Salin untuk Tim IT, lalu tandai selesai bila sudah diperbaiki."]],
   notifikasi: ["Notifikasi", ["Aktifkan supaya pengingat dan kabar masuk ke HP ini.", "iPhone: pasang aplikasi di layar utama dulu."]],
   pengetahuanAI: ["Pengetahuan AI", ["Tulis informasi pondok yang perlu diketahui Asisten AI."]],
