@@ -1,13 +1,14 @@
 // v9.7 Kenaikan kelas (Admin): semua santri dipindah sekaligus. Kelas 7 → 8, kelas 8 → 9A/9B (pindah asrama Pondok 21), kelas 9 → Data Alumni.
 // Rencana disimpan di HP (mq:naik-kelas) sampai dijalankan. Penempatan sebelumnya dicatat di santriEdit/<id>.naik {ts, kelas, asrama, halaqah},
 // alumni yang dibuat bertanda `naik: ts`, jadi seluruhnya bisa dibatalkan selama 30 hari.
-import { useMemo, useState } from "preact/hooks";
-import { html, useApp, Icon, SubHeader, Card, Empty, Btn, Sheet, Field, Seg, Confirm } from "./ui.js";
+import { useEffect, useMemo, useState } from "preact/hooks";
+import { html, nav, useApp, Icon, SubHeader, Card, Empty, Btn, Sheet, Field, Seg, Confirm } from "./ui.js";
 import { S, put, del, all, toast } from "./store.js";
 import * as L from "./logic.js";
 import { DATA } from "./data.js";
 import { me } from "./common.js";
 import { logUbah } from "./s_koreksi.js";
+import { muatArsip, catatHasil, sudahDiarsip, tahunIni } from "./arsip.js";
 
 const KUNCI = "mq:naik-kelas", HARI_BATAL = 30, LULUS = "lulus";
 const baca = () => { try { return JSON.parse(localStorage.getItem(KUNCI) || "{}") || {}; } catch (e) { return {}; } };
@@ -36,7 +37,8 @@ export function NaikKelas() {
   const [pilih, setP] = useState(baca), [tab, setTab] = useState("7"), [cek, setCek] = useState([]), [atur, setAtur] = useState(null), [tanya, setTanya] = useState(null), [proses, setProses] = useState(null);
   const simpan = o => { setP(o); tulis(o); };
   const semua = L.santriList(), rc = useMemo(() => new Map(semua.map(s => [s.id, rencana(s, pilih[s.id])])), [semua.length, pilih, S.data.santriEdit, S.data.asramaEdit, S.data.halaqahEdit]);
-  const adm = me().roles.includes("admin"); if (!adm) return html`<${SubHeader} title="Kenaikan Kelas" /><div class="wrap"><${Card}><${Empty} t="Hanya Admin yang bisa menjalankan kenaikan kelas." icon="lock" /></${Card}></div>`;
+  const adm = me().roles.includes("admin"); useEffect(() => { if (adm) muatArsip(tahunIni()); });
+  if (!adm) return html`<${SubHeader} title="Kenaikan Kelas" /><div class="wrap"><${Card}><${Empty} t="Hanya Admin yang bisa menjalankan kenaikan kelas." icon="lock" /></${Card}></div>`;
   const ambil = s => rc.get(s.id) || rencana(s, pilih[s.id]);
   const isi = semua.filter(s => tingkat(s.kelas) === tab).sort((a, b) => a.kelas.localeCompare(b.kelas) || a.nama.localeCompare(b.nama)), belum = semua.filter(s => ambil(s).kurang.length), siap = semua.length - belum.length;
   const st = L.setelan(), lalu = terakhir(), dini = L.today() < st.genapSelesai;
@@ -51,7 +53,8 @@ export function NaikKelas() {
         ok = await put("alumni", "al_" + s.id, { nama: s.nama, nis: s.nis || "", lulus, kelas: s.kelas, hafalan: L.fmtJumlah(L.hafalan(s)), lanjut: "", kota: "", hp: "", catatan: "", santri: s.id, naik: ts, ts });
         if (ok) ok = await put("santriEdit", s.id, { ...lama, hapus: true, naik });
       } else ok = await put("santriEdit", s.id, { ...lama, kelas: r.kelas, asrama: r.asrama, halaqah: r.halaqah, naik });
-      if (!ok) gagal.push(s.nama); setProses({ n: ++n, m: semua.length });
+      if (ok) await catatHasil(s.id, r.kelas === LULUS ? "Lulus" : r.kelas === s.kelas ? `Tetap di kelas ${r.kelas}` : `Naik ke kelas ${r.kelas}`);
+      else gagal.push(s.nama); setProses({ n: ++n, m: semua.length });
     }
     setProses(null); logUbah("ubah", "santriEdit", "naik-kelas", `Kenaikan kelas dijalankan untuk ${n - gagal.length} santri`);
     if (gagal.length) return toast(`${gagal.length} santri belum tersimpan: ${gagal.slice(0, 3).join(", ")}. Batalkan lalu jalankan lagi.`, "err");
@@ -62,7 +65,7 @@ export function NaikKelas() {
     for (const [id, d] of lalu.l) {
       const { naik, hapus, ...sisa } = d, ok = await put("santriEdit", id, { ...sisa, kelas: naik.kelas, asrama: naik.asrama, halaqah: naik.halaqah });
       if (ok && hapus) { const a = all("alumni").find(x => x.santri === id && x.naik === naik.ts); if (a) await del("alumni", a.id); }
-      if (!ok) gagal++; setProses({ n: ++n, m: lalu.l.length });
+      if (ok) await catatHasil(id, ""); else gagal++; setProses({ n: ++n, m: lalu.l.length });
     }
     setProses(null); logUbah("ubah", "santriEdit", "naik-kelas", `Kenaikan kelas dibatalkan untuk ${n - gagal} santri`);
     toast(gagal ? `${gagal} santri belum kembali. Tekan Batalkan sekali lagi.` : "Semua santri kembali ke kelas sebelumnya", gagal ? "err" : "ok");
@@ -73,6 +76,7 @@ export function NaikKelas() {
     <div class="wrap nk">
       ${lalu ? html`<${Card}><div class="nk-lalu"><div><b>Kenaikan kelas ${L.fmtTgl(L.ymd(new Date(lalu.ts)), false)}</b><small>${lalu.l.length} santri sudah dipindah. Bisa dibatalkan sampai ${L.fmtTgl(L.ymd(new Date(lalu.ts + HARI_BATAL * 864e5)), false)}.</small></div><${Btn} kind="outline" onClick=${() => setTanya("batal")}>Batalkan</${Btn}></div></${Card}>`
       : dini ? html`<p class="nk-ingat"><${Icon} n="info" s=${18} /><span>Semester genap baru selesai ${L.fmtTgl(st.genapSelesai, false)}. Pilihannya boleh disiapkan dulu, tetapi jalankan setelah rapor genap dicetak, karena rapor menulis kelas terbaru santri.</span></p>` : null}
+      ${lalu || dini || sudahDiarsip() ? null : html`<p class="nk-ingat"><${Icon} n="info" s=${18} /><span>Arsip tahun ini belum disimpan. <button type="button" class="ttp-link" onClick=${() => nav.go("tutupTahun")}>Buka Tutup Tahun</button></span></p>`}
       ${lalu ? null : html`<${Seg} items=${[["7", "Kelas 7"], ["8", "Kelas 8"], ["9", "Kelas 9"]]} value=${tab} onChange=${v => { setTab(v); setCek([]); }} />
       ${isi.length ? html`<${Card}><div class="nk-kep"><label><input type="checkbox" checked=${semuaCek} onChange=${() => setCek(semuaCek ? [] : isi.map(s => s.id))} /><span>${cek.length ? `${cek.length} dipilih` : "Pilih semua"}</span></label>
           <${Btn} kind=${cek.length ? "primary" : "outline"} full=${false} disabled=${!cek.length} onClick=${() => setAtur(cek)}>Atur</${Btn}></div>
@@ -86,7 +90,7 @@ export function NaikKelas() {
         ${belum.length ? html`<p class="small mt8">Lengkapi dulu semua santri di ketiga tab.</p>` : null}</${Card}>`}
     </div>
     ${atur ? html`<${Atur} l=${atur.map(id => L.santriById(id))} r=${ambil} onClose=${() => setAtur(null)} onSimpan=${terapkan} />` : null}
-    <${Confirm} open=${tanya === "jalan"} title="Jalankan kenaikan kelas?" text=${`${tj.map(([k, n]) => `${k}: ${n} santri`).join(". ")}. ${dini ? "Semester genap belum selesai: pastikan rapor sudah dicetak. " : ""}Akun wali santri yang lulus ditutup. Masih bisa dibatalkan selama ${HARI_BATAL} hari.`} yes="Jalankan" onYes=${jalankan} onNo=${() => setTanya(null)} />
+    <${Confirm} open=${tanya === "jalan"} title="Jalankan kenaikan kelas?" text=${`${sudahDiarsip() ? "" : "Arsip tahun ini belum disimpan. Sebaiknya simpan dulu di Tutup Tahun. "}${tj.map(([k, n]) => `${k}: ${n} santri`).join(". ")}. ${dini ? "Semester genap belum selesai: pastikan rapor sudah dicetak. " : ""}Akun wali santri yang lulus ditutup. Masih bisa dibatalkan selama ${HARI_BATAL} hari.`} yes="Jalankan" onYes=${jalankan} onNo=${() => setTanya(null)} />
     <${Confirm} open=${tanya === "batal"} danger title="Batalkan kenaikan kelas?" text=${`${lalu ? lalu.l.length : 0} santri kembali ke kelas, asrama, dan halaqah sebelumnya. Yang sudah lulus aktif lagi dan dihapus dari Data Alumni.`} yes="Batalkan kenaikan" onYes=${batalkan} onNo=${() => setTanya(null)} />`;
 }
 function Atur({ l, r, onClose, onSimpan }) {
