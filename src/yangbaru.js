@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v9.49", tgl: "23 Des 2026", penting: false,
+    staf: ["Catatan di bawah jawaban agama kini berbunyi: Jawaban ini disusun dari kitab dengan bantuan AI, dan dalilnya dapat Anda periksa langsung. Ini bukan fatwa. Jika ada yang keliru atau belum jelas, silakan tanyakan kepada orang yang lebih paham, seperti guru, ustadz, ulama, atau kiai yang Anda percaya. Semoga bermanfaat."],
+    wali: ["Catatan di bawah jawaban agama dibuat lebih santun. Tetap bukan fatwa."] },
   { v: "v9.48", tgl: "23 Des 2026", penting: false,
     staf: ["Khusus Admin: Data Master, Pantauan Aplikasi. Terlihat siapa yang sedang membuka aplikasi, siapa yang aktif dalam 7 hari, 30 hari, atau 3 bulan, serta biaya database dan AI tiap bulan.",
       "Khusus Admin: galat di HP pengguna dikirim sebagai notifikasi, jadi bisa diperbaiki tanpa menunggu laporan."],
@@ -27,7 +30,7 @@ export const RIWAYAT = [
     staf: ["Di laptop, kepala hijau penuh sampai tepi di semua halaman, dan isi menu, rekap, serta daftar lebih lebar.", "Daftar Rapor, Akun, Tim, dan Cari tampil dua kolom di laptop.", "Panel kiri menandai menu yang sedang dibuka, dan memuat semua menu akun Anda."],
     wali: ["Di laptop, tampilan halaman lebih lebar dan panel kiri menandai menu yang sedang dibuka."] },
   { v: "v9.42", tgl: "23 Des 2026", penting: true,
-    staf: ["Setiap jawaban Tanya Kitab dan tanya jawab fiqih kini diberi pengingat: bukan fatwa, bisa keliru, konsultasikan kepada yang berwenang. Wajib dibaca sekali, lalu selalu tampil di jawaban, dan ikut terbawa saat disalin, dikirim ke WhatsApp, atau dijadikan PDF.", "Tombol Kirim untuk dicek mengirim pertanyaan dan jawabannya lewat WhatsApp.", "Keterangan terjemah dan jawaban kini menyebut bantuan AI saja."],
+    staf: ["Setiap jawaban Tanya Kitab dan tanya jawab fiqih kini diberi pengingat: bukan fatwa, bisa keliru, tanyakan kepada orang yang lebih paham. Wajib dibaca sekali, lalu selalu tampil di jawaban, dan ikut terbawa saat disalin, dikirim ke WhatsApp, atau dijadikan PDF.", "Tombol Kirim untuk dicek mengirim pertanyaan dan jawabannya lewat WhatsApp.", "Keterangan terjemah dan jawaban kini menyebut bantuan AI saja."],
     wali: ["Setiap jawaban agama kini diberi pengingat bahwa itu bukan fatwa dan bisa keliru.", "Ketuk Kirim untuk dicek untuk mengirim jawabannya lewat WhatsApp."] },
   { v: "v9.41", tgl: "23 Des 2026", penting: false,
     staf: ["Maktabah: Kitab Adab Mencari Nafkah dari Ihya' Ulumiddin lengkap, 37 halaman baru: keutamaan bekerja, jual beli, riba, pesanan, upah, bagi hasil, kejujuran berdagang, utang, serta adab di pasar."],
