@@ -2,7 +2,7 @@
 // Satu bagian = beberapa ayat berurutan (±45 kata); pemain mengetuk kata berikutnya sampai bagian itu selesai. m: 0 = dengan bayangan, 1 = dari hafalan, 2 = isi potongan yang hilang (v9.36).
 // Teks = mushaf Kemenag (aset_quran/arab.json, tersimpan di HP). Bintang di HP: mq:kuis-main → sm {"<surah>.<bagian>.<m>": bintang}. Juz terakhir: smj, cara: smm.
 import { useState, useEffect, useRef } from "preact/hooks";
-import { html, nav, useApp, useSinyal, Icon, Kerangka } from "./ui.js";
+import { html, nav, useApp, useSinyal, Icon, Kerangka, Confirm } from "./ui.js";
 import { SURAH, JUZ } from "./quran_meta.js";
 import { pasangHuruf, siapkanArab } from "./quran.js";
 import { NAMA_AR } from "./quran_nama.js";
@@ -11,6 +11,7 @@ import { data, simpan, catatMain, getar, Kepala, Bintang, Bintang3, Angka, Rayak
 import { bunyi, bacaAyat, izinAyat, hentiAyat, TombolAyat, semangat, bicara } from "./kuis_suara.js";
 import { kataAyat, gameHariIni } from "./kuis_game.js";
 import { Lebah, Daun } from "./kebun.js";
+import { CariSemua } from "./cari.js";
 
 let _t = null;
 function useTeks() { const [, set] = useState(0), [err, setErr] = useState(""), sinyal = useSinyal(); useEffect(() => { if (_t) return; let hidup = true; setErr(""); siapkanArab().then(d => { _t = d.a; if (hidup) set(1); }).catch(e => hidup && setErr(e.message)); return () => { hidup = false; }; }, [sinyal]); return { T: _t, err }; }
@@ -36,20 +37,27 @@ export function susunSambung(T, s, i, seed) {
 }
 const GAYA = "--kw:#7A3B8F;--km:#F1E4F6";
 let _m = null; // permainan berjalan
-const mulai = (k, m, ganti) => { _m = null; izinAyat(); bunyi("pilih"); (ganti ? nav.replace : nav.go).call(nav, "kuisSambung", { k, m }); };
+const mulai = (k, m, ganti) => { _m = null; data().sbk = { k, m }; simpan(); izinAyat(); bunyi("pilih"); (ganti ? nav.replace : nav.go).call(nav, "kuisSambung", { k, m }); };
 const CARA = [["Ada bayangan", "Ayatnya terlihat samar"], ["Dari hafalan", "Tanpa bayangan, poin 2 kali"], ["Isi yang hilang", "Lengkapi potongan ayat yang disembunyikan"]];
 
 export function KuisSambung({ k, m }) { return k ? html`<${Main} k=${k} m=${m || 0} />` : html`<${Pilih} />`; }
 function Pilih() {
-  useApp(); pasangHuruf(); const { T, err } = useTeks(), d = data(), [j, setJ] = useState(d.smj || 30), [m, setM] = useState(d.smm || 0), [buka, setBuka] = useState(0), rel = useRef(null);
+  useApp(); pasangHuruf(); const { T, err } = useTeks(), d = data(), [j, setJ] = useState(d.smj || 30), [m, setM] = useState(d.smm || 0), [buka, setBuka] = useState(0), [ulang, setUlang] = useState(0), rel = useRef(null);
   useEffect(() => { const e = rel.current && rel.current.querySelector(".on"); if (e) rel.current.scrollLeft = e.offsetLeft - rel.current.clientWidth / 2 + e.clientWidth / 2; }, []);
   const l = T ? isiJuz(T, j) : [], semua = l.flatMap(x => x.b.map(b => bt(x.s, b.i, m))), dapat = semua.reduce((a, x) => a + x, 0);
-  return html`<div class="kl sbg" style=${GAYA}><${Kepala} judul="Sambung Surah" /><div class="wrap kl-isi">
-    <div class="sb-cara" role="radiogroup" aria-label="Cara bermain">${CARA.map(([n, ket], i) => html`<button type="button" key=${i} role="radio" aria-checked=${m === i} class=${m === i ? "on" : ""} onClick=${() => { setM(i); d.smm = i; simpan(); bunyi("ketuk"); }}><i aria-hidden="true" dir="rtl"><u></u><u></u><u class="s"></u></i><b>${n}</b><small>${ket}</small></button>`)}</div>
+  // v9.38 kemajuan juz = bagian yang sudah berbintang dari ketiga cara; "Lanjutkan" = permainan terakhir
+  const tiap = l.flatMap(x => x.b.flatMap(b => CARA.map((_, c) => (bt(x.s, b.i, c) ? 1 : 0)))), persen = tiap.length ? Math.round(tiap.reduce((a, x) => a + x, 0) / tiap.length * 100) : 0;
+  const akhir = d.sbk && T && bagian(T, +d.sbk.k.split(".")[0])[+d.sbk.k.split(".")[1]] ? d.sbk : null;
+  const punya = x => x.b.some(b => CARA.some((_, c) => bt(x.s, b.i, c)));
+  const hapusSurah = s => { Object.keys(d.sm || {}).forEach(k => { if (k.startsWith(s + ".")) delete d.sm[k]; }); simpan(); setUlang(0); };
+  return html`<div class="kl sbg" style=${GAYA}><${Kepala} judul="Sambung Ayat" /><div class="wrap kl-isi">
+    <section class="sb-hero"><span class="sb-cincin" style=${`--p:${persen}`} role="img" aria-label=${`Juz ${j} selesai ${persen} persen`}><b>${persen}%</b></span><div><h2>Juz ${j}</h2><p>Ketuk kata berikutnya sampai ayatnya lengkap. Tiga level tiap surah.</p></div></section>
+    ${akhir ? html`<button type="button" class="sb-lanjut" onClick=${() => mulai(akhir.k, akhir.m)}><${Icon} n="play" s=${22} /><span><b>Lanjutkan</b><small>${namaSurah(+akhir.k.split(".")[0])}, level ${akhir.m + 1}</small></span></button>` : null}
+    <div class="sb-cara" role="radiogroup" aria-label="Cara bermain">${CARA.map(([n, ket], i) => html`<button type="button" key=${i} role="radio" aria-checked=${m === i} class=${m === i ? "on" : ""} onClick=${() => { setM(i); d.smm = i; simpan(); bunyi("ketuk"); }}><i aria-hidden="true" dir="rtl"><u></u><u></u><u class="s"></u></i><em>Level ${i + 1}</em><b>${n}</b><small>${ket}</small></button>`)}</div>
     <div class="sb-juz" ref=${rel} role="group" aria-label="Pilih juz">${JUZ_URUT.map(x => html`<button type="button" key=${x} aria-pressed=${x === j} class=${x === j ? "on" : ""} onClick=${() => { setJ(x); setBuka(0); d.smj = x; simpan(); bunyi("ketuk"); }}><small>Juz</small><b>${x}</b></button>`)}</div>
     ${T ? html`<p class="sb-jml"><${Icon} n="star" s=${17} />${dapat} dari ${semua.length * 3} bintang di Juz ${j}</p><ul class="sb-dft" key=${j}>${l.map(x => { const satu = x.b.length === 1, nl = x.b.map(b => bt(x.s, b.i, m)), sd = nl.filter(Boolean).length, bk = buka === x.s;
-      return html`<li key=${x.s}><button type="button" class="sb-sr" aria-expanded=${satu ? null : bk} onClick=${() => { if (satu) mulai(`${x.s}.${x.b[0].i}`, m); else { bunyi("ketuk"); setBuka(bk ? 0 : x.s); } }}><span class="sb-no">${x.s}</span><span class="sb-nm"><b>${namaSurah(x.s)}</b>${satu ? html`<${Bintang} n=${nl[0]} s=${17} />` : html`<small>${sd} dari ${x.b.length} bagian selesai</small>`}</span><em dir="rtl">${NAMA_AR[x.s - 1]}</em></button>
-        ${bk && !satu ? html`<div class="sb-bg">${x.b.map((b, n) => html`<button type="button" key=${b.i} class=${nl[n] ? "ok" : ""} onClick=${() => mulai(`${x.s}.${b.i}`, m)}><b>${b.a === b.z ? `Ayat ${b.a}` : `Ayat ${b.a} sampai ${b.z}`}</b><${Bintang} n=${nl[n]} s=${15} /></button>`)}</div>` : null}</li>`; })}</ul>` : err ? html`<p class="kl-kosong">${err}</p>` : html`<${Kerangka} n=${6} />`}</div></div>`;
+      return html`<li key=${x.s}><button type="button" class="sb-sr" aria-expanded=${satu ? null : bk} onClick=${() => { if (satu) mulai(`${x.s}.${x.b[0].i}`, m); else { bunyi("ketuk"); setBuka(bk ? 0 : x.s); } }}><span class="sb-no">${x.s}</span><span class="sb-nm"><b>${namaSurah(x.s)}</b>${satu ? html`<${Bintang} n=${nl[0]} s=${17} />` : html`<small>${sd} dari ${x.b.length} bagian selesai</small>`}</span><span class="sb-lv" role="img" aria-label=${`Level selesai: ${CARA.filter((_, c) => x.b.every(b => bt(x.s, b.i, c))).length} dari 3`}>${CARA.map((_, c) => html`<i key=${c} class=${x.b.every(b => bt(x.s, b.i, c)) ? "ok" : x.b.some(b => bt(x.s, b.i, c)) ? "sbg" : ""}></i>`)}</span><em dir="rtl">${NAMA_AR[x.s - 1]}</em></button>${punya(x) ? html`<button type="button" class="sb-ulang" onClick=${() => setUlang(x.s)}>Ulang surah ini</button>` : null}
+        ${bk && !satu ? html`<div class="sb-bg">${x.b.map((b, n) => html`<button type="button" key=${b.i} class=${nl[n] ? "ok" : ""} onClick=${() => mulai(`${x.s}.${b.i}`, m)}><b>${b.a === b.z ? `Ayat ${b.a}` : `Ayat ${b.a} sampai ${b.z}`}</b><${Bintang} n=${nl[n]} s=${15} /></button>`)}</div>` : null}</li>`; })}</ul>` : err ? html`<p class="kl-kosong">${err}</p>` : html`<${Kerangka} n=${6} />`}<${Confirm} open=${!!ulang} danger title="Ulang surah ini?" text=${ulang ? `Bintang ${namaSurah(ulang)} dihapus. Poin tetap ada.` : ""} yes="Ulang" onNo=${() => setUlang(0)} onYes=${() => hapusSurah(ulang)} /></div></div>`;
 }
 function Main({ k, m }) {
   useApp(); pasangHuruf(); const { T, err } = useTeks(), [, ulang] = useState(0), segar = () => ulang(n => n + 1), [s, i] = k.split(".").map(Number), kini = useRef(null), w = useRef(0), [goyang, setGoyang] = useState("");
@@ -68,11 +76,13 @@ function Main({ k, m }) {
     izinAyat(); x.jeda = true; bunyi("benar", Math.min(4, x.n + 1)); segar();
     setTimeout(() => { if (_m !== x) return; x.jeda = false; if (x.n < x.ayat.length - 1) { x.n++; x.p = m === 2 ? x.ayat[x.n].g0 : 0; } else tutup(x, s, i); segar(); }, 700);
   };
+  // v9.38 Petunjuk: kata yang benar ditandai, dihitung satu kali dibantu
+  const petunjuk = () => { if (x.jeda || x.macet >= 2) return; x.macet = 2; x.keliru++; semangat(); segar(); };
   const dengar = async () => { if (m && x.bantu !== x.n) { x.bantu = x.n; x.keliru++; segar(); } if (await bacaAyat(s, y.a) === "gagal") { x.gagal = true; segar(); } };
   return html`<div class="kl kl-m sbg sb-main" style=${GAYA}><${Kepala} judul=${namaSurah(s)} kanan=${html`<span class="gm-tk">${CARA[m][0]}</span>`} />
     <div class="sb-maju" role="img" aria-label=${`${x.sudah} dari ${x.jml} kata`}><span><i style=${`transform:scaleX(${x.sudah / x.jml})`}></i></span><b style=${`transform:translateX(${x.sudah / x.jml * 100}%)`}><${Lebah} key=${x.n + "." + x.keliru} mood=${x.jeda ? "ok" : x.macet ? "no" : ""} s=${28} /></b></div>
     <div class="wrap kl-isi"><div class="sb-hal" dir="rtl">${x.ayat.slice(0, x.n + 1).map((q, n) => { const aktif = n === x.n, sel = !aktif || x.jeda; return html`<p key=${q.a} ref=${aktif ? kini : null} class=${aktif ? "kini" + (sel ? " jadi" : "") : ""}>${q.k.map((t, h) => (sel || h < x.p || (m === 2 && (h < q.g0 || h >= q.g1)) ? html`<span key=${"b" + h}>${t} </span>` : m === 2 ? html`<i key=${"k" + h} class=${h === x.p ? "" : "tunggu"} aria-hidden="true"></i>` : m ? (h === x.p ? html`<i key="i" aria-hidden="true"></i>` : null) : html`<em key=${"s" + h} class=${h === x.p ? "titik" : ""}>${t} </em>`))}<u aria-label=${"ayat " + q.a}>${sel ? q.a.toLocaleString("ar-EG", { useGrouping: false }) : ""}</u>${aktif && sel ? html`<${Daun} />` : null}</p>`; })}</div></div>
-    <div class="sb-kaki"><div><div class="sb-ket"><span>${x.gagal ? "Suara qari perlu sinyal." : x.macet >= 2 ? "Kata yang benar sudah ditandai." : m === 2 ? "Kata apa yang hilang?" : x.sudah ? "Kata berikutnya?" : "Ketuk kata pertama."}</span><button type="button" onClick=${dengar}><${Icon} n="volume" s=${17} w=${2.2} />Dengar${m ? " (bantuan)" : ""}</button></div>
+    <div class="sb-kaki"><div><div class="sb-ket"><span>${x.gagal ? "Suara qari perlu sinyal." : x.macet >= 2 ? "Kata yang benar sudah ditandai." : m === 2 ? "Kata apa yang hilang?" : x.sudah ? "Kata berikutnya?" : "Ketuk kata pertama."}</span><button type="button" class="sb-tunjuk" onClick=${petunjuk} disabled=${x.macet >= 2 || !!x.jeda}><${Icon} n="eye" s=${17} w=${2.2} />Petunjuk</button><button type="button" onClick=${dengar}><${Icon} n="volume" s=${17} w=${2.2} />Dengar${m ? " (bantuan)" : ""}</button></div>
       <div class="sb-op" dir="rtl" key=${x.n + "." + x.p}>${(y.o[Math.min(x.p, y.k.length - 1)] || []).map(v => html`<button type="button" key=${v} disabled=${!!x.jeda} class=${(goyang === v ? "goyang" : "") + (x.macet >= 2 && v === benar ? " bantu" : "") + (polos(v).length > 9 ? " pj" : "")} onClick=${() => pilih(v)}>${v}</button>`)}</div></div></div></div>`;
 }
 function tutup(x, s, i) {
@@ -82,10 +92,11 @@ function tutup(x, s, i) {
 }
 function Selesai({ x, s, i, T }) {
   const h = x.hasil, l = bagian(T, s), [a, z] = l[i], lagi = l[i + 1] ? [`${s}.${i + 1}`, `Lanjut ayat ${l[i + 1][0]}`] : s > 1 && s >= 78 ? [`${s - 1}.0`, `Lanjut ${namaSurah(s - 1)}`] : s < 114 ? [`${s + 1}.0`, `Lanjut ${namaSurah(s + 1)}`] : null;
-  return html`<div class="kl kl-m kl-hs" style=${GAYA}><${Kepala} judul="Sambung Surah" /><${Rayakan} h=${h} tingkat=${h.naik} /><div class="wrap kl-isi"><section class="kl-piala"><${Lebah} mood="ok" kelas="piala" s=${38} /><${Bintang3} b=${h.b} /><h2>${namaSurah(s)}${l.length > 1 ? ` ayat ${a} sampai ${z}` : ""} selesai</h2><p>${x.keliru ? `${x.jml} kata, ${x.keliru} kali keliru atau dibantu.` : `${x.jml} kata tanpa keliru.`}</p>
+  return html`<div class="kl kl-m kl-hs" style=${GAYA}><${Kepala} judul="Sambung Ayat" /><${Rayakan} h=${h} tingkat=${h.naik} /><div class="wrap kl-isi"><section class="kl-piala"><${Lebah} mood="ok" kelas="piala" s=${38} /><${Bintang3} b=${h.b} /><h2>${namaSurah(s)}${l.length > 1 ? ` ayat ${a} sampai ${z}` : ""} selesai</h2><p>${x.keliru ? `${x.jml} kata, ${x.keliru} kali keliru atau dibantu.` : `${x.jml} kata tanpa keliru.`}</p>
       <dl><div><dt>Poin</dt><dd><${Angka} n=${x.poin} awal="+" /></dd></div><div><dt>Cara</dt><dd class="kc">${CARA[x.m][0]}</dd></div><div><dt>Total poin</dt><dd><${Angka} n=${data().poin} jeda=${900} /></dd></div></dl>
       ${h.ganda ? html`<p class="kl-naik misi">Pilihan hari ini, poinnya sudah 2 kali lipat</p>` : null}${h.misi ? html`<p class="kl-naik misi">Tugas kebun hari ini selesai: <b>+${HADIAH_MISI} poin</b></p>` : null}${h.naik ? html`<p class="kl-naik">Naik tingkat: <b>${h.naik}</b></p>` : null}</section>
     <div class="kl-aksi">${lagi ? html`<button type="button" class="kl-lanjut" onClick=${() => mulai(lagi[0], x.m, 1)}>${lagi[1]}</button>` : null}${!x.m ? html`<button type="button" class="kl-kedua" onClick=${() => mulai(x.k, 1, 1)}>Coba dari hafalan</button>` : h.b < 3 ? html`<button type="button" class="kl-kedua" onClick=${() => mulai(x.k, x.m, 1)}>Ulangi untuk 3 bintang</button>` : null}<button type="button" class="kl-kedua" onClick=${() => { _m = null; nav.back(); }}>Pilih surah lain</button></div>
+    <h2 class="kl-j">Jelajahi surah ini</h2><div class="sb-jlj">${[["book", "Baca di Al-Qur'an", () => nav.go("quranAyat", { s, a })], ["file", "Terjemah & tafsir", () => nav.go("tafsirAyat", { s, a })], ["search", "Cari yang berkaitan", () => { CariSemua.q = namaSurah(s); CariSemua.t = Date.now(); nav.go("cariSemua"); }]].map(([ic, t, go]) => html`<button type="button" key=${t} onClick=${go}><${Icon} n=${ic} s=${21} w=${2.2} /><span>${t}</span></button>`)}</div>
     <h2 class="kl-j">Dengarkan qari</h2><div class="sb-dgr">${x.ayat.map(q => html`<div key=${q.a}><p dir="rtl">${T[s - 1][q.a - 1]}</p><${TombolAyat} s=${s} a=${q.a} label=${"Ayat " + q.a} /></div>`)}</div></div></div>`;
 }
 if (typeof location !== "undefined" && location.hostname === "localhost") window.__kuisSambung = { susunSambung, bagian, isiJuz, teks: () => _t, sesi: () => _m, juzDari };
