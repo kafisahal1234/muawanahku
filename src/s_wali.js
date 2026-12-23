@@ -186,6 +186,7 @@ export function Perkembangan({ s }) {
   const p = usePeriode("bulanan"), rg = p.rg;
   const kh = L.kehadiranHalaqah(s.id, rg).pct, kk = L.kehadiranKelas(s.id, undefined, rg).pct, mp = L.mutPersen(s.id, rg), x = L.tahfidzDalam(s.id, rg);
   const tgtBaris = Math.round(L.targetHal(p.jenis) * 15), iz = L.izinDalam(s.id, rg), pl = L.pelanggaranDalam(s.id, rg), jmlPl = pl.ringan + pl.sedang + pl.berat;
+  const nilai = DATA.mapel.map(m => { const d = get("nilaiMapel", L.nilaiKey(m.id, s.kelas)), v = d && d.projek ? d.projek[s.id] : null; return { m, v: v === "" || v == null ? null : Number(v) }; });
   const iq = L.santriIqra(s);
   return html`<div class="wl-per">${p.bar}</div>
     <section class="wl-card"><header class="wl-h"><div><small>Kehadiran</small><b>Disiplin hadir</b></div><span class="wl-hic hijau"><${Icon} n="users" s=${18} /></span></header>
@@ -199,6 +200,10 @@ export function Perkembangan({ s }) {
       ${!iq || x.zBaris ? html`<${Baris} lab="Hafalan baru" nilai=${x.zBaris ? L.fmtBaris(x.zBaris) : "–"} pct=${tgtBaris ? Math.round((x.zBaris / tgtBaris) * 100) : null} k=${x.zBaris >= tgtBaris ? ["Target tercapai", "hijau"] : x.zBaris ? ["Belum target", "emas"] : ["Belum ada", "mut"]} ket=${`Target ${L.fmtHal(L.targetHal(p.jenis))} untuk periode ini`} />` : null}
       ${!iq ? html`<${Baris} lab="Mengulang hafalan (murojaah)" nilai=${`${x.muroHal} halaman`} k=${x.muroHal ? ["Rutin", "hijau"] : ["Belum ada", "mut"]} />` : null}
       ${x.tasmiLulus.length ? html`<${Baris} lab="Lulus ujian tasmi'" nilai=${x.tasmiLulus.map(j => "Juz " + j).join(", ")} k=${["Alhamdulillah", "hijau"]} />` : null}</section>
+    <section class="wl-card"><header class="wl-h"><div><small>Sekolah</small><b>Nilai tugas projek</b></div><span class="wl-hic emas"><${Icon} n="award" s=${18} /></span></header>
+      ${nilai.some(x => x.v != null) ? nilai.map(x => html`<${Baris} lab=${x.m.nama} nilai=${x.v == null ? "–" : x.v} pct=${x.v} k=${x.v == null ? ["Belum dinilai", "mut"] : [nilaiKata(x.v), x.v >= 80 ? "hijau" : x.v >= L.KKM ? "emas" : "merah"]} />`)
+        : html`<p class="wl-note" style="margin:2px 0 6px">Belum ada nilai projek pada periode ini.</p>`}
+      <p class="wl-note">Nilai UTS, UAS, dan rapor dibagikan saat pembagian rapor.</p></section>
     <section class="wl-card"><header class="wl-h"><div><small>Kedisiplinan</small><b>${jmlPl ? `${jmlPl} catatan pelanggaran` : "Alhamdulillah, tidak ada catatan"}</b></div><span class=${"wl-hic " + (jmlPl ? "merah" : "hijau")}><${Icon} n="shield" s=${18} /></span></header>
       <${Baris} lab="Izin keluar/pulang" nilai=${iz.n ? `${iz.n} kali` : "Tidak ada"} k=${iz.telat ? [`${iz.telat}× terlambat kembali`, "merah"] : null} />
       ${jmlPl ? html`<${Baris} lab="Catatan pelanggaran" nilai=${`${jmlPl} catatan · ${pl.poinRingan + pl.poinSB} poin`} k=${["Mohon dibimbing", "merah"]} ket="Rinciannya ada di menu Izin" />` : null}</section>`;

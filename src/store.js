@@ -1,5 +1,5 @@
 // Penyimpanan: db bersama Claude (artifact) → Firebase (bila dikonfigurasi) → localStorage browser.
-import { FIREBASE_CONFIG, connectFirestore, bacaSesi, tulisSesi, hapusSesi, sudahTerkirim, tandaiBersih, dengarDoc } from "./cloud.js";
+import { FIREBASE_CONFIG, connectFirestore, bacaSesi, tulisSesi, hapusSesi, dengarDoc } from "./cloud.js";
 export const COLS = ["setoran", "absenHalaqah", "motd", "mutabaah", "izin", "bap", "absenKelas", "nilaiMapel", "nilaiTahfidz",
   "kesehatan", "prestasi", "jadwal", "izinGuru", "pengumuman", "dataAwal", "santriEdit", "target", "akun", "hapusAkun", "raporCatatan", "kalender", "log", "staffEdit", "asramaEdit", "halaqahEdit", "profil", "ttd", "tahsin", "tahsinAwal", "mutLibur", "khidmah", "umpanAI", "kabarReaksi", "kabarKomen", "kabarAksi", "album", "albumFoto", "izinAju", "sorotan", "alumni", "sorotan", "story", "storyLihat", "komenSuka", "slide", "simakRumah", "santriRingkas", "hafalanTitik", "dokumen", "kinerjaApresiasi", "rencana", "saran", "survei", "surveiJawab", "alumniKabar"];
 // fitur pelengkap: bila server menolak (rules belum di-Publish), fitur itu saja yang kosong — akun tidak dikeluarkan
@@ -91,7 +91,7 @@ let unsubs = [];
 const unsubKol = {}; // pendengar per koleksi (bisa dipasang ulang satu per satu)
 // v5.91 hemat kuota: akun wali hanya mengunduh catatan milik ananda (bukan seluruh pondok); catatan kerja staf tidak diunduh sama sekali.
 // Data di database tidak berubah/terhapus — hanya kueri pembacaannya yang disaring. Koleksi lain (master, Kabar, setoran untuk Kabar & peringkat) tetap penuh.
-const TANPA_WALI = ["nilaiMapel", "rencana", "log", "khidmah", "ttd", "kinerjaNilai", "kinerjaApresiasi"];
+const TANPA_WALI = ["rencana", "log", "khidmah", "ttd", "kinerjaNilai", "kinerjaApresiasi"];
 // v5.93: santriRingkas = data ringkas santri untuk akun wali (staf membaca mk_santriEdit lengkap, tidak perlu ringkasan)
 const KHUSUS_WALI = ["santriRingkas"]; // ttd = gambar tanda tangan pimpinan: wali tidak memerlukannya (rapor & surat dibuat staf)
 const SARING_WALI = { kesehatan: "santri", prestasi: "santri", mutabaah: "santri", izin: "santri", bap: "santri", raporCatatan: "santri", nilaiTahfidz: "santri", tahsin: "santri", absenHalaqah: "status", absenKelas: "status", motd: "status" };
@@ -265,7 +265,7 @@ const tungguDb = async (ms = 20000) => { for (let i = 0; i < ms / 250 && !(S.mod
 // Dipakai saat masuk: buat sesi di server (ditolak bila sandi/kode salah), lalu muat data pondok
 export async function masukSesi(data) {
   if (!(await tungguDb())) throw Object.assign(new Error("Belum tersambung ke database pondok. Periksa internet lalu coba lagi."), { code: "offline" });
-  await tulisSesi(data); tandaiBersih(false);
+  await tulisSesi(data);
   S.sesi = data; S.perluMasuk = false; S.sesiHabis = false; dengar(data.jenis); emit();
   await tungguSiap();
 }
@@ -276,7 +276,7 @@ export const sebelumKeluar = new Set(); // dijalankan selagi sesi masih sah (mis
 export async function keluarSesi() {
   if (!S.cloud) return;
   for (const f of sebelumKeluar) { try { await Promise.race([f(), new Promise(r => setTimeout(r, 4000))]); } catch (e) { } }
-  const sisa = S.antrean > 0 || !(await sudahTerkirim()); berhentiDengar(); await hapusSesi(); if (!sisa) tandaiBersih(true);
+  berhentiDengar(); await hapusSesi();
   S.sesi = null; S.perluMasuk = true; S.sesiHabis = false; COLS.forEach(c => (S.data[c] = {})); try { pesanUnsub && pesanUnsub(); } catch (e) { } pesanUnsub = null; pesanUntuk = ""; S.data.dm = {}; S.ready = true; emit();
 }
 export const pakaiSesi = () => S.mode === "db" && !!S.cloud;
@@ -330,10 +330,9 @@ export async function del(col, id) {
   const sblm = (S.data[col] || {})[id]; try { if (S.jejak && sblm) S.jejak("hapus", col, id, sblm, null); } catch (e) { console.error(e); }
   catatUrung(col, id, null);
   const o = { ...S.data[col] }; delete o[id]; S.data[col] = o; if (S.lama[col] && S.lama[col][id]) { const l = { ...S.lama[col] }; delete l[id]; S.lama[col] = l; } emit();
-  if (S.mode !== "db" && ONLINE()) { antre({ col, id, hapus: true, ts: Date.now() }); emit(); sambungUlang(); return true; }
-  if (S.mode === "db" && db) { try { await db.collection("mk_" + col).doc(id).delete(); } catch (e) { toast("Gagal menghapus.", "err"); return false; } }
+  if (S.mode !== "db" && ONLINE()) { antre({ col, id, hapus: true, ts: Date.now() }); emit(); sambungUlang(); return; }
+  if (S.mode === "db" && db) { try { await db.collection("mk_" + col).doc(id).delete(); } catch (e) { toast("Gagal menghapus.", "err"); } }
   else saveLocal();
-  return true;
 }
 export async function resetAll() {
   for (const c of COLS) {
