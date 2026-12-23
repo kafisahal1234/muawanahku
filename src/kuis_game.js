@@ -18,7 +18,7 @@ import { buatJejak, buatPanen, buatSimak, Jejak, Panen, Simak } from "./kuis_gam
 import { Daun, Lebah } from "./kebun.js";
 
 export const GAME = [
-  { id: "sambung", n: "Sambung Surah", ket: "Lengkapi surah pilihan Anda", w: "#7A3B8F", m: "#F1E4F6" },
+  { id: "sambung", n: "Sambung Ayat", ket: "Hafalan per surah, 3 level", w: "#7A3B8F", m: "#F1E4F6" },
   { id: "susun", n: "Susun Ayat", ket: "Susun kata menjadi ayat", w: "#1F5E93", m: "#DDEAF6" },
   { id: "jejak", n: "Jejak Ayat", ket: "Tarik jari mengikuti ayat", w: "#8A5A12", m: "#F8ECD3" },
   { id: "panen", n: "Panen Buah", ket: "Petik yang sesuai", w: "#2F7A3E", m: "#DFF1DD" },

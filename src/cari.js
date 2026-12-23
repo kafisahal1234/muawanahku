@@ -20,6 +20,7 @@ import { KITAB, PENGARANG } from "./maktabah_data.js";
 import { Ikon, adaIkon } from "./ikon.js";
 import { bolehSaran } from "./saran.js";
 import { bolehUnduhData } from "./excel.js";
+import { TEMA, bukaJuara } from "./kuis_level.js";
 
 const rapi = t => String(t || "").toLowerCase().replace(/['’`ʼ]/g, "").replace(/[^a-z0-9\u0600-\u06ff]+/g, " ").trim();
 const punya = (t, kata) => { const x = rapi(t), y = x.replace(/ /g, ""); return kata.every(w => x.includes(w) || y.includes(w)); };
@@ -75,6 +76,11 @@ function kelompok(q, dz) {
       ...dokumenTerlihat().filter(d => !punya(d.judul + " " + d.kategori, kata) && punya(d.isi, kata)).slice(0, 8).map(d => ({ t: d.judul, s: "Disebut di Info Pondok", ic: "file", go: lgk("dokumenBaca", { id: d.id }) }))]);
   }
   add("surah", "Al-Qur'an", SURAH.map((x, i) => ({ x, i })).filter(({ x }) => punya(`${x[0]} ${x[2]}`, kata) || (ejaan(q).length > 2 && ejaan(x[0]).includes(ejaan(q.replace(/^\s*(surah|surat|qs)\b\.?/i, ""))))).slice(0, 12).map(({ x, i }) => ({ t: x[0], s: `${x[2]}, ${x[3]} ayat`, no: i + 1, go: () => bukaSurah(i) })));
+  // v9.38 terhubung ke Kuis: surah → Sambung Ayat, tema → kebunnya, papan juara
+  add("kuis", "Kuis & hafalan", [
+    ...SURAH.map((x, i) => ({ x, i })).filter(({ x }) => punya(`${x[0]} ${x[2]}`, kata)).slice(0, 4).map(({ x, i }) => ({ t: x[0], s: "Hafalkan di Sambung Ayat", ic: "play", go: lgk("kuisSambung", { k: `${i + 1}.0`, m: 0 }) })),
+    ...TEMA.filter(t => punya("kuis " + t.n, kata)).map(t => ({ t: "Kuis " + t.n, s: "5 level", ic: "star", go: lgk("kuisTema", { t: t.id }) })),
+    ...(punya("papan juara peringkat leaderboard kuis", kata) ? [{ t: "Papan juara", s: "Peringkat kuis", ic: "star", go: bukaJuara }] : [])]);
   if (dz) { const l = [], ada = new Set(); dz.koleksi.forEach(ko => (ko.sub ? ko.sub.map(s => [s.id, s.isi, s.judul]) : [[undefined, ko.isi || [], ko.judul]]).forEach(([s, isi, jd]) => isi.forEach((it, i) => { const j = ko.id === "asmaul-husna" ? `${it.latin}${it.arti ? ", " + it.arti : ""}` : it.judul || ""; if (!j || ada.has(j) || !punya(`${j} ${ko.id === "arbain" ? "hadits" : ""}`, kata)) return; ada.add(j); l.push({ t: j, s: ko.sub ? `${ko.judul}, ${jd}` : ko.judul, ic: "bookopen", go: lgk("dzikirBaca", { k: ko.id, s, i }) }); })));
     add("doa", "Doa & hadits", l.slice(0, 40)); }
   const frasa = kata.filter(w => w.length > 2).length ? cariTanya(q, 12).filter(cocokDekat) : [];

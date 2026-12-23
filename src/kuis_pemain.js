@@ -41,7 +41,8 @@ export function simpanNama(id, teks) {
 }
 const buangKemajuan = id => { try { localStorage.removeItem(kunciMain(id));
   const awal = "mq:kuis:" + (pelaku() || "tamu") + (id ? "#" + id : "") + ":"; Object.keys(localStorage).filter(k => k.startsWith(awal)).forEach(k => localStorage.removeItem(k)); } catch (e) { } };
-export function hapusPemain(id) { if (!id) return; buangKemajuan(id); const o = baca(); delete o.l[id]; if (o.aktif === id) o.aktif = ""; tulis(o); }
+let _buang = null; export const padaBuangPemain = f => { _buang = f; };
+export function hapusPemain(id) { if (!id) return; if (_buang) _buang(id); buangKemajuan(id); const o = baca(); delete o.l[id]; if (o.aktif === id) o.aktif = ""; tulis(o); }
 export function ulangPemain() { try { localStorage.removeItem(kunciMain()); } catch (e) { } _versi++; segarkanTampilan(); }
 
 export function LembarPemain({ open, onClose }) {
