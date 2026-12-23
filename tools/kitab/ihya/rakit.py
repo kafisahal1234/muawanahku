@@ -105,7 +105,12 @@ BAG = [("muqad", "Muqaddimah", "خُطْبَةُ الْكِتَابِ"), ("ilmu1
        ("mkn2", "Adab Makan, bab 2: Makan bersama", "آدَابُ الِاجْتِمَاعِ عَلَى الْأَكْلِ"),
        ("mkn3", "Adab Makan, bab 3: Menghidangkan untuk saudara", "تَقْدِيْمُ الطَّعَامِ إِلَى الْإِخْوَانِ"),
        ("mkn4", "Adab Makan, bab 4: Undangan dan jamuan", "آدَابُ الضِّيَافَةِ"),
-       ("mkn5", "Adab Makan, penutup: Adab dan larangan lain", "آدَابٌ وَمَنَاهٍ مُتَفَرِّقَةٌ")]
+       ("mkn5", "Adab Makan, penutup: Adab dan larangan lain", "آدَابٌ وَمَنَاهٍ مُتَفَرِّقَةٌ"),
+       ("nik0", "Kitab Adab Nikah: pembuka", "كِتَابُ آدَابِ النِّكَاحِ"),
+       ("nik1", "Adab Nikah, bab 1: Menikah atau tidak", "التَّرْغِيْبُ فِي النِّكَاحِ وَعَنْهُ"),
+       ("nik2", "Adab Nikah, bab 2: Akad dan memilih istri", "شُرُوْطُ الْعَقْدِ وَأَحْوَالُ الْمَرْأَةِ"),
+       ("nik3", "Adab Nikah, bab 3: Kewajiban suami", "آدَابُ الْمُعَاشَرَةِ وَمَا عَلَى الزَّوْجِ"),
+       ("nik4", "Adab Nikah, bab 3: Kewajiban istri", "حُقُوْقُ الزَّوْجِ عَلَيْهَا")]
 d = {"id": "ihya", "judul": "Ihya' Ulumiddin", "ar": "إِحْيَاءُ عُلُوْمِ الدِّيْنِ", "satuan": "Halaman", "bagian": [{"id": i, "j": j, "ar": a, "fasal": [f["n"] for f in fasal if f["b"] == i]} for i, j, a in BAG if tulis[i]],
      "fasal": [{k: v for k, v in f.items() if k != "b"} for f in fasal]}
 OUT = os.path.join(D, "../../../src/kitab_ihya.js")
