@@ -1,0 +1,99 @@
+import XCTest
+
+/// Uji di simulator memakai dist/ dari komputer uji (localhost:8765), jadi tidak pernah tersambung ke database pondok.
+final class UjiLayar: XCTestCase {
+    private let app = XCUIApplication()
+    private let beranda = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+
+    override func setUp() { continueAfterFailure = false }
+
+    private func buka(_ jalur: String, sudahSambut: Bool = true) {
+        app.launchEnvironment["ALAMAT_UJI"] = "http://localhost:" + jalur
+        if sudahSambut { app.launchArguments = ["-adzan.sudah-ditawarkan", "YES"] }
+        app.launch()
+    }
+
+    private func potret(_ nama: String) {
+        let l = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        l.name = nama
+        l.lifetime = .keepAlways
+        add(l)
+    }
+
+    private func ada(_ e: XCUIElement, _ detik: TimeInterval = 20, _ pesan: String, baris: UInt = #line) {
+        if !e.waitForExistence(timeout: detik) { potret("gagal-\(baris)"); XCTFail(pesan, line: baris) }
+    }
+
+    private func teks(_ isi: String) -> XCUIElement { app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", isi)).firstMatch }
+
+    func test1AdzanPertamaKali() {
+        buka("8765/", sudahSambut: false)
+        ada(app.navigationBars["Adzan"], 60, "Layar adzan tidak ditawarkan saat pertama kali dibuka")
+        potret("1-adzan-belum-diizinkan")
+        app.buttons["Izinkan notifikasi"].tap()
+        let izinkan = beranda.buttons.matching(NSPredicate(format: "label IN %@", ["Allow", "Izinkan"])).firstMatch
+        ada(izinkan, 15, "iPhone tidak menanyakan izin notifikasi")
+        izinkan.tap()
+        ada(app.staticTexts["terpasang"], 20, "Adzan tidak terpasang setelah diizinkan")
+        potret("2-adzan-terpasang")
+        app.buttons["Coba bunyikan"].tap()
+        XCUIDevice.shared.press(.home) // aplikasi tidak di depan
+        let spanduk = beranda.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Contoh adzan'")).firstMatch
+        ada(spanduk, 25, "Notifikasi adzan tidak muncul")
+        potret("3-adzan-berbunyi")
+        app.activate()
+        app.buttons["Selesai"].tap()
+        XCTAssertTrue(app.navigationBars["Adzan"].waitForNonExistence(timeout: 10))
+        potret("4-beranda-tamu")
+    }
+
+    func test2BagianWeb() {
+        buka("8765/uji.html")
+        ada(teks("siap: ua standalone bagikan tepi luring"), 40, "Ciri aplikasi di web tidak lengkap")
+        app.buttons["Tanya"].tap()
+        ada(app.alerts.buttons["Ya"], 10, "Pertanyaan ya/batal tidak muncul")
+        app.alerts.buttons["Ya"].tap()
+        ada(teks("dijawab ya"), 10, "Jawaban ya tidak sampai ke web")
+        app.buttons["Isian"].tap()
+        ada(app.alerts.buttons["Simpan"], 10, "Kotak isian tidak muncul")
+        app.alerts.buttons["Simpan"].tap()
+        ada(teks("nama Fulan"), 10, "Isian tidak sampai ke web")
+        app.links["Atur adzan"].tap()
+        ada(app.navigationBars["Adzan"], 10, "Tautan adzan tidak membuka layar adzan")
+        app.buttons["Selesai"].tap()
+        XCTAssertTrue(app.navigationBars["Adzan"].waitForNonExistence(timeout: 10))
+        app.buttons["Situs lain"].tap()
+        let selesai = app.buttons.matching(NSPredicate(format: "label IN %@", ["Done", "Close", "Selesai", "Tutup"])).firstMatch
+        ada(selesai, 20, "Situs lain tidak terbuka di jendela baca")
+        potret("5-situs-lain")
+        selesai.tap()
+        app.buttons["Unduh berkas"].tap()
+        let berkas = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'contoh'")).firstMatch
+        ada(berkas, 25, "Lembar Bagikan untuk berkas unduhan tidak muncul")
+        potret("6-unduhan")
+    }
+
+    func test3TanpaInternet() {
+        buka("9/")
+        ada(app.buttons["Coba lagi"], 30, "Layar belum tersambung tidak muncul")
+        potret("7-tanpa-internet")
+        app.buttons["Atur adzan"].tap()
+        ada(app.navigationBars["Adzan"], 10, "Adzan tidak bisa diatur tanpa internet")
+    }
+
+    func test4Beranda() {
+        buka("8765/")
+        ada(teks("Jadwal Sholat"), 60, "Beranda tidak tampil")
+        sleep(6)
+        potret("8-beranda")
+        teks("Jadwal Sholat").tap()
+        ada(teks("Atur adzan"), 20, "Tombol Atur adzan tidak ada di Jadwal Sholat")
+        potret("9-jadwal-sholat")
+        teks("Atur adzan").tap()
+        ada(app.navigationBars["Adzan"], 10, "Atur adzan tidak membuka layar adzan")
+        XCUIDevice.shared.appearance = .dark
+        sleep(1)
+        potret("10-adzan-gelap")
+        XCUIDevice.shared.appearance = .light
+    }
+}
