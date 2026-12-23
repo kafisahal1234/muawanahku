@@ -8,7 +8,7 @@ export const tanpaRujuk = s => String(s || "").replace(/\s*\[S\d+\]/g, "");
 const polos = s => tanpaRujuk(s).replace(/\*\*(.+?)\*\*/g, "$1").trim();
 
 // jenis bagian dilihat dari judulnya, supaya boleh/tidak boleh dan langkah langsung terbaca tanpa membaca semuanya
-const JENIS = [["istilah", /^(arti )?istilah/i], ["mazhab", /^(pendapat|perbedaan|perbandingan|menurut)\b.*mazhab|^(4|empat) mazhab/i], ["indo", /^praktik di indonesia/i], ["contoh", /^contoh/i], ["simpul", /^(kesimpulan|kesimpulannya|ringkasnya|jadi)\b/i], ["fokus", /^untuk pertanyaan ini/i],
+const JENIS = [["istilah", /^(arti )?istilah/i], ["mazhab", /^(pendapat|perbedaan|perbandingan|menurut)\b.*mazhab|^(4|empat) mazhab/i], ["indo", /^(praktik di indonesia|menurut buku kemenag)/i], ["contoh", /^contoh/i], ["simpul", /^(kesimpulan|kesimpulannya|ringkasnya|jadi)\b/i], ["fokus", /^untuk pertanyaan ini/i],
   ["bukan", /^(yang )?(tidak (boleh|sah)\b(?! dan)|dilarang|dihindari|kesalahan yang dihindari|haram\b(?! atau| dan)|jangan)/i], ["ya", /^(yang )?(tetap )?(boleh\b(?! dan| atau| tidak)|dibolehkan|halal\b(?! dan| atau))/i]];
 const jenisJudul = j => (JENIS.find(x => x[1].test(j)) || ["biasa"])[0];
 const URUT = { fokus: 0, biasa: 1, ya: 1, bukan: 1, contoh: 2, mazhab: 3, indo: 4, simpul: 5, istilah: 6 };
@@ -48,6 +48,7 @@ export const istilahDalam = (teks, punya = [], maks = 4) => [...new Set([...puny
 const bagianIstilah = l => (l.length ? `**Arti istilah**\n${l.map(k => `- ${ISTILAH[k][0]}: ${ISTILAH[k][1]}`).join("\n")}` : "");
 
 // soal di bank / masalah fiqih → teks tersusun. ruj = tanda rujukan inti, lengkap = seluruh pendapat mazhab (halaman soal & PDF)
+export const judulIndo = m => (m.bab === "tajwid" ? "Menurut buku Kemenag" : "Praktik di Indonesia"); // rujukan resmi: bacaan dari Lajnah Pentashihan Mushaf, amalan dari NU/Muhammadiyah/MUI
 export function teksSoal(m, { ruj = "", lengkap } = {}) {
   const v = m.vonis || {}, mz = MAZHAB.filter(([k]) => v[k] || (lengkap && m.mazhab && m.mazhab[k])), daftar = (l, urut) => l.map((x, i) => `${urut ? i + 1 + "." : "-"} ${x}`).join("\n");
   const inti = m.ringkas || (m.syafii || [])[0] || "", jelas = (m.syafii || []).filter(x => x !== inti);
@@ -58,7 +59,7 @@ export function teksSoal(m, { ruj = "", lengkap } = {}) {
     m.dalil ? `**Dalilnya**\n${m.dalil}` : "",
     (m.contoh || []).length ? `**Contoh**\n${daftar(m.contoh)}` : "",
     mz.length > 1 ? `**Pendapat 4 mazhab**\n${mz.map(([k, n]) => `- ${n}: ${(lengkap && m.mazhab && m.mazhab[k]) || v[k]}`).join("\n")}` : "",
-    (m.indo || []).length ? `**Praktik di Indonesia**\n${m.indo.map(([o, x]) => `- ${o}: ${x}`).join("\n")}` : ""].filter(Boolean).join("\n\n");
+    (m.indo || []).length ? `**${judulIndo(m)}**\n${m.indo.map(([o, x]) => `- ${o}: ${x}`).join("\n")}` : ""].filter(Boolean).join("\n\n");
   const ist = bagianIstilah(istilahDalam(l, m.istilah || []));
   return ist ? l + "\n\n" + ist : l;
 }
