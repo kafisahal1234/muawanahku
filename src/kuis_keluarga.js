@@ -1,4 +1,4 @@
-// v9.30 Main bersama keluarga: 2 sampai 4 orang bergantian di satu HP, tiap pemain mendapat soal sesuai golongannya.
+// v9.47 Main bersama keluarga: 2 sampai 4 orang bergantian di satu HP, tiap pemain mendapat soal sesuai golongannya.
 // Yang dihitung adalah hasil bersama (tidak ada yang kalah). Nama pemain hanya disimpan di HP ini (mq:kuis-keluarga).
 import { useState, useEffect } from "preact/hooks";
 import { html, nav, useApp, Icon, Kerangka } from "./ui.js";
@@ -9,7 +9,7 @@ import { catatMain, klaimMisi, catatMisi, getar, puji, Panggung, Rayakan } from 
 import { Pohon } from "./kebun.js";
 import { GOL, rapikanNama } from "./kuis_gol.js";
 import { GambarGol } from "./kuis_papan.js";
-import { BarisPeringkat } from "./kuis_peringkat.js";
+import { BarisJuara } from "./kuis_juara.js";
 import { susunSoal, TanyaSoal, JawabSoal, useBacakan } from "./kuis_level.js";
 
 const KUNCI = "mq:kuis-keluarga", SOAL = 4, WARNA = ["#0E6B5D", "#B5476B", "#2F7FC1", "#A2561C"];
@@ -54,5 +54,5 @@ function Hasil({ k, segar }) {
   const n = k.jw.filter(j => j.ok).length, t = k.urut.length, per = i => k.urut.filter(x => x.p === i).length;
   return html`<div class="kl qz kl-hs" style="--kw:#2F6F8F"><${Panggung} judul="Hasil keluarga" onBack=${berhenti(segar)} kelas="hasil"><${Rayakan} h=${k.h} tingkat=${k.naik} /><div class="qk-hasil"><div class="qz-tumbuh"><${Pohon} t="rukun" bt=${[3, 3, k.h.b, k.h.b, k.h.b]} kelas="besar" /></div><h2>${n} dari ${t} benar</h2><p>${n === t ? "MasyaAllah, semua soal terjawab benar." : "Dikerjakan bersama-sama. Alhamdulillah."} +${k.poin} poin</p></div></${Panggung}>
     <div class="wrap qz-isi"><ul class="qk-skor">${k.p.map((p, i) => html`<li key=${i} style=${`--kw:${p.w}`}><${GambarGol} g=${p.g} s=${40} /><b>${p.n}</b><span aria-label=${`${p.ok} dari ${per(i)} benar`}>${Array.from({ length: per(i) }, (_, j) => html`<i key=${j} class=${j < p.ok ? "on" : ""}></i>`)}</span><em>${p.ok}/${per(i)}</em></li>`)}</ul>
-      <${BarisPeringkat} /><button type="button" class="kl-lanjut" onClick=${berhenti(segar)}>Main lagi</button><button type="button" class="kl-kedua" onClick=${() => { _k = null; nav.back(); }}>Kembali ke kuis</button></div></div>`;
+      <${BarisJuara} /><button type="button" class="kl-lanjut" onClick=${berhenti(segar)}>Main lagi</button><button type="button" class="kl-kedua" onClick=${() => { _k = null; nav.back(); }}>Kembali ke kuis</button></div></div>`;
 }

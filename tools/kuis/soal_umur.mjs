@@ -1,4 +1,4 @@
-// v9.30 — Soal Kuis Islami untuk Anak-anak (RUKUN, SHOLATKU, ADABKU), Remaja (PERGAULAN), dan Dewasa (HARIAN, BEKAL).
+// v9.47 — Soal Kuis Islami untuk Anak-anak (RUKUN, SHOLATKU, ADABKU), Remaja (PERGAULAN), dan Dewasa (HARIAN, BEKAL).
 // TIDAK dikarang: kolom kedua = id bank tanya jawab yang berdasar kitab, atau "sf:<n>" (Safinatun Najah) / "ks:<n>" (Kasyifatus Saja) halaman n.
 // Bentuk pembantu sama dengan soal.mjs. Setelah diubah: node tools/kuis/rakit.mjs (harus GALAT 0)
 const p = (l, id, t, o, s, j) => ({ l, id, k: "p", t, o: [o, ...s], j }), b = (l, id, t, y, j) => ({ l, id, k: "b", t, y: y ? 1 : 0, j });

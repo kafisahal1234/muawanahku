@@ -1,4 +1,4 @@
-// v9.30 Main bergambar: permainan untuk adik yang belum bisa membaca (golongan Anak-anak). Gambar besar, sedikit tulisan, tidak bisa kalah:
+// v9.47 Main bergambar: permainan untuk adik yang belum bisa membaca (golongan Anak-anak). Gambar besar, sedikit tulisan, tidak bisa kalah:
 // jawaban yang belum tepat cukup bergoyang lalu boleh dicoba lagi. Nama huruf hijaiyah tidak dibacakan suara HP; bacaan ayat memakai suara qari.
 import { useState, useEffect, useRef } from "preact/hooks";
 import { html, nav, useApp, Icon, Kerangka } from "./ui.js";

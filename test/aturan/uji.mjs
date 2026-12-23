@@ -199,6 +199,24 @@ await cek("staf tulis indeks publik", assertSucceeds(setDoc(doc(st9, "mk_publikI
   await cek("tamu batal suka", assertSucceeds(suka(tA, uA, -1)));
   await cek("jumlah suka tamu = 1", (async () => { const x = await getDoc(doc(tA, "mk_publik/tasmi-r1")); if (x.data().nTamu !== 1) throw new Error("nTamu " + x.data().nTamu); })());
   await cek("tanpa login suka ditolak", assertFails(updateDoc(doc(env.unauthenticatedContext().firestore(), "mk_publik/tasmi-r1"), { nTamu: 2 }))); }
+// v9.32 identitas tamu & simpan permanen
+{ const uA = "tamuU", tA = env.authenticatedContext(uA, { firebase: { sign_in_provider: "anonymous" } }).firestore(), T = { nama: "Fulan", gol: "anak", ts: 1, terakhir: 1 };
+  await cek("tamu menyimpan nama", assertSucceeds(setDoc(doc(tA, "mk_tamu/" + uA), T)));
+  await cek("tamu tanpa kelompok umur ditolak", assertFails(setDoc(doc(tA, "mk_tamu/" + uA), { nama: "Fulan", ts: 1, terakhir: 1 })));
+  await cek("tamu menulis kolom lain ditolak", assertFails(setDoc(doc(tA, "mk_tamu/" + uA), { ...T, peran: "admin" })));
+  await cek("tamu menulis atas nama HP lain ditolak", assertFails(setDoc(doc(tA, "mk_tamu/lain"), T)));
+  await cek("tamu baca nama sendiri", assertSucceeds(getDoc(doc(tA, "mk_tamu/" + uA))));
+  await cek("tamu baca tamu lain ditolak", assertFails(getDoc(doc(env.authenticatedContext("lain2").firestore(), "mk_tamu/" + uA))));
+  await cek("tamu baca daftar tamu ditolak", assertFails(getDocs(collection(tA, "mk_tamu"))));
+  await cek("ustadz bukan Admin baca daftar tamu ditolak", assertFails(getDocs(collection(st, "mk_tamu"))));
+  await cek("Admin baca daftar tamu", assertSucceeds(getDocs(collection(ad, "mk_tamu"))));
+  const P = { nama: "Fulan", gol: "anak", isi: "{}", hp: uA, ts: 1 }, tP = env.authenticatedContext("akunP", { firebase: { sign_in_provider: "google.com" } }).firestore();
+  await cek("tamu anonim simpan permanen ditolak", assertFails(setDoc(doc(tA, "mk_tamuSimpan/" + uA), P)));
+  await cek("akun tamu simpan permanen", assertSucceeds(setDoc(doc(tP, "mk_tamuSimpan/akunP"), P)));
+  await cek("akun tamu baca miliknya", assertSucceeds(getDoc(doc(tP, "mk_tamuSimpan/akunP"))));
+  await cek("orang lain baca simpanan ditolak", assertFails(getDoc(doc(tA, "mk_tamuSimpan/akunP"))));
+  await cek("Admin baca simpanan ditolak", assertFails(getDoc(doc(ad, "mk_tamuSimpan/akunP"))));
+  await cek("tamu menghapus namanya", assertSucceeds(deleteDoc(doc(tA, "mk_tamu/" + uA)))); }
 // v8.93 penilaian aplikasi
 { const { serverTimestamp } = await import("firebase/firestore"), uA = "tamuU", tA = env.authenticatedContext(uA).firestore(), U = { bintang: 5, teks: "Bagus", nama: "Tamu", jenis: "tamu", versi: "v8.93", status: "tunggu", ts: 1 }, isi = x => ({ ...U, ubah: serverTimestamp(), ...x });
   await cek("tamu menilai", assertSucceeds(setDoc(doc(tA, "mk_ulasan/" + uA), isi())));
@@ -215,31 +233,6 @@ await cek("staf tulis indeks publik", assertSucceeds(setDoc(doc(st9, "mk_publikI
   await cek("Admin mengubah bintang ditolak", assertFails(updateDoc(doc(ad, "mk_ulasan/" + uA), { bintang: 5, ubah: serverTimestamp() })));
   await cek("siapa saja baca ringkasan", assertSucceeds(getDoc(doc(env.unauthenticatedContext().firestore(), "mk_ulasanRingkas/ringkas"))));
   await cek("Admin tulis ringkasan ditolak", assertFails(setDoc(doc(ad, "mk_ulasanRingkas/ringkas"), { n: 1 }))); }
-// v9.30 papan peringkat kuis
-{ const { serverTimestamp, orderBy, limit, Timestamp } = await import("firebase/firestore"), uA = "tamuP", tA = env.authenticatedContext(uA).firestore(), hr = n => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10), W = hr(-3), isi = x => ({ nama: "Zaid", jenis: "tamu", poin: 50, ubah: serverTimestamp(), ...x }), ku = (db, id, w = W, g = "anak") => doc(db, "mk_papan", w, g, id);
-  await cek("tamu masuk papan pekan ini", assertSucceeds(setDoc(ku(tA, "t_" + uA), isi())));
-  await cek("tamu masuk papan semua waktu", assertSucceeds(setDoc(ku(tA, "t_" + uA, "semua"), isi())));
-  await cek("poin ditambah lagi sebelum 15 detik ditolak", assertFails(setDoc(ku(tA, "t_" + uA), isi({ poin: 60 }))));
-  await env.withSecurityRulesDisabled(async c => { await updateDoc(ku(c.firestore(), "t_" + uA), { ubah: Timestamp.fromMillis(Date.now() - 60000) }); });
-  await cek("poin naik terlalu banyak ditolak", assertFails(setDoc(ku(tA, "t_" + uA), isi({ poin: 900 }))));
-  await cek("poin turun ditolak", assertFails(setDoc(ku(tA, "t_" + uA), isi({ poin: 10 }))));
-  await cek("poin bertambah wajar", assertSucceeds(setDoc(ku(tA, "t_" + uA), isi({ poin: 120 }))));
-  await cek("poin pertama terlalu besar ditolak", assertFails(setDoc(ku(tA, "t_" + uA, W, "remaja"), isi({ poin: 5000 }))));
-  await cek("tamu memakai tempat orang lain ditolak", assertFails(setDoc(ku(tA, "t_lain"), isi())));
-  await cek("tamu mengaku ustadz ditolak", assertFails(setDoc(ku(tA, "t_" + uA, W, "remaja"), isi({ jenis: "staff" }))));
-  await cek("nama berisi nomor HP ditolak", assertFails(setDoc(ku(tA, "t_" + uA, W, "remaja"), isi({ nama: "0812345678" }))));
-  await cek("golongan lain ditolak", assertFails(setDoc(ku(tA, "t_" + uA, W, "balita"), isi())));
-  await cek("papan pekan lama ditolak", assertFails(setDoc(ku(tA, "t_" + uA, hr(-20)), isi())));
-  await cek("papan pekan depan ditolak", assertFails(setDoc(ku(tA, "t_" + uA, hr(5)), isi())));
-  await cek("jam HP dipalsukan ditolak (papan)", assertFails(setDoc(ku(tA, "t_" + uA, W, "remaja"), isi({ ubah: new Date(9e12) }))));
-  await cek("kolom tambahan ditolak", assertFails(setDoc(ku(tA, "t_" + uA, W, "remaja"), isi({ hp: "x" }))));
-  await cek("wali masuk papan", assertSucceeds(setDoc(ku(wl, "w_s001", W, "dewasa"), isi({ jenis: "wali" }))));
-  await cek("staf masuk papan", assertSucceeds(setDoc(ku(st9, "kaafi", W, "dewasa"), isi({ jenis: "staff" }))));
-  await cek("staf atas nama orang lain ditolak (papan)", assertFails(setDoc(ku(st9, "admin", W, "dewasa"), isi({ jenis: "staff" }))));
-  await cek("tamu membaca papan", assertSucceeds(getDocs(query(collection(tA, "mk_papan", W, "dewasa"), orderBy("poin", "desc"), limit(20)))));
-  await cek("tanpa sambungan akun baca papan ditolak", assertFails(getDocs(collection(env.unauthenticatedContext().firestore(), "mk_papan", W, "dewasa"))));
-  await cek("tamu menghapus dari papan ditolak", assertFails(deleteDoc(ku(tA, "w_s001", W, "dewasa"))));
-  await cek("Admin menghapus dari papan", assertSucceeds(deleteDoc(ku(ad, "w_s001", W, "dewasa")))); }
 await cek("staf hapus kabar publik", assertSucceeds(deleteDoc(doc(st9, "mk_publik/tasmi-r1"))));
 // v6.18 laporan galat
 const GL = { pesan: "Cannot read properties of null", lokasi: "app.js:1:2", stack: "x", layar: "tab:home", versi: "v6.18", jenis: "tamu", akun: "", hp: "iOS 18 · Safari", n: 1, ts: 1 };
@@ -543,8 +536,8 @@ await cek("staf tandai dirinya tidak dihapus? ubah status sendiri ditolak", asse
   await cek("laporan berkolom lain ditolak", assertFails(setDoc(doc(wl, "mk_laporIsi/komentar_k1__w_s001"), { ...lp, x: 1 })));
   await cek("tamu melapor", assertSucceeds(setDoc(doc(tm, "mk_laporIsi/komentar_k1__tamuLapor"), { ...lp, oleh: "tamu", dari: "" })));
   await cek("tamu melapor dengan id lain ditolak", assertFails(setDoc(doc(tm, "mk_laporIsi/komentar_k1__lain"), { ...lp, oleh: "tamu" })));
-  { const nm = { ...lp, jenis: "nama", target: "2026-12-21.dewasa.t_x", isi: "Nama Main", dari: "" };
-    await cek("tamu melapor nama di papan kuis", assertSucceeds(setDoc(doc(tm, "mk_laporIsi/nama_2026-12-21.dewasa.t_x__tamuLapor"), { ...nm, oleh: "tamu" })));
+  { const nm = { ...lp, jenis: "nama", target: "umum.t_x", isi: "Nama Main", dari: "" };
+    await cek("tamu melapor nama di papan kuis", assertSucceeds(setDoc(doc(tm, "mk_laporIsi/nama_umum.t_x__tamuLapor"), { ...nm, oleh: "tamu" })));
     await cek("tamu melapor story ditolak", assertFails(setDoc(doc(tm, "mk_laporIsi/story_k1__tamuLapor"), { ...lp, jenis: "story", oleh: "tamu", dari: "" }))); }
   await cek("wali baca laporan ditolak", assertFails(getDocs(collection(wl, "mk_laporIsi"))));
   await cek("guru biasa baca laporan ditolak", assertFails(getDocs(collection(st9, "mk_laporIsi"))));
@@ -580,6 +573,26 @@ await cek("staf tandai dirinya tidak dihapus? ubah status sendiri ditolak", asse
   await cek("guru biasa tulis kabar alumni ditolak", assertFails(setDoc(doc(st9, "mk_alumniKabar/k2"), ka)));
   await cek("wali baca kabar alumni", assertSucceeds(getDocs(collection(wl, "mk_alumniKabar"))));
   await cek("wali baca data alumni ditolak", assertFails(getDocs(collection(wl, "mk_alumni")))); }
+// v9.38 papan juara kuis
+{ const tj = env.authenticatedContext("tamuJ").firestore(), pj = { nama: "Fulan", peran: "tamu", poin: 40, pekan: "2026-12-21", urut: 202612210000040, ts: 1 };
+  await cek("tamu ikut papan umum", assertSucceeds(setDoc(doc(tj, "mk_papanUmum/tamuJ"), pj)));
+  await cek("nama pemain kedua di HP yang sama", assertSucceeds(setDoc(doc(tj, "mk_papanUmum/tamuJ_pab12"), { ...pj, nama: "Budi" })));
+  await cek("papan umum dibaca siapa saja", assertSucceeds(getDocs(collection(env.unauthenticatedContext().firestore(), "mk_papanUmum"))));
+  await cek("menulis atas nama HP lain ditolak", assertFails(setDoc(doc(tj, "mk_papanUmum/orang_lain"), pj)));
+  await cek("tamu mengaku warga pondok ditolak", assertFails(setDoc(doc(tj, "mk_papanUmum/tamuJ"), { ...pj, peran: "pondok" })));
+  await cek("poin di luar batas ditolak", assertFails(setDoc(doc(tj, "mk_papanUmum/tamuJ"), { ...pj, poin: 2000000 })));
+  await cek("urut tidak cocok pekan ditolak", assertFails(setDoc(doc(tj, "mk_papanUmum/tamuJ"), { ...pj, urut: 209912310000040 })));
+  await cek("pekan masa depan ditolak", assertFails(setDoc(doc(tj, "mk_papanUmum/tamuJ"), { ...pj, pekan: "2099-12-28", urut: 209912280000040 })));
+  await cek("kolom lain ditolak", assertFails(setDoc(doc(tj, "mk_papanUmum/tamuJ"), { ...pj, sid: "s001" })));
+  await cek("tamu baca papan pondok ditolak", assertFails(getDocs(collection(tj, "mk_papanPondok"))));
+  await cek("tamu tulis papan pondok ditolak", assertFails(setDoc(doc(tj, "mk_papanPondok/tamuJ"), { ...pj, peran: "wali" })));
+  await cek("ustadz masuk papan pondok", assertSucceeds(setDoc(doc(st9, "mk_papanPondok/kaafi"), { ...pj, peran: "staff" })));
+  await cek("wali masuk papan pondok", assertSucceeds(setDoc(doc(wl, "mk_papanPondok/w_s001"), { ...pj, peran: "wali" })));
+  await cek("wali atas nama santri lain ditolak", assertFails(setDoc(doc(wl, "mk_papanPondok/w_s002"), { ...pj, peran: "wali" })));
+  await cek("staf hapus baris orang lain ditolak", assertFails(deleteDoc(doc(st9, "mk_papanUmum/tamuJ"))));
+  await cek("wali baca papan pondok", assertSucceeds(getDocs(collection(wl, "mk_papanPondok"))));
+  await cek("Admin hapus baris papan", assertSucceeds(deleteDoc(doc(ad, "mk_papanUmum/tamuJ_pab12"))));
+  await cek("tamu menghapus barisnya", assertSucceeds(deleteDoc(doc(tj, "mk_papanUmum/tamuJ")))); }
 await cek("keluar: hapus sesi sendiri", assertSucceeds(deleteDoc(doc(wl, "mk_sesi/wali1"))));
 await cek("setelah keluar, baca ditolak", assertFails(getDocs(collection(wl, "mk_setoran"))));
 console.log(`lulus ${lulus}, gagal ${gagal}`);

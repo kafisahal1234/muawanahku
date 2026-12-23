@@ -12,7 +12,8 @@ export const FIREBASE_CONFIG = {
 /* contoh:
 export const FIREBASE_CONFIG = { apiKey: "…", authDomain: "muawanahku.firebaseapp.com", projectId: "muawanahku", appId: "…" };
 */
-// Kunci situs reCAPTCHA v3 untuk App Check (kunci publik, aman ditaruh di kode). Kosong = App Check tidak dipakai.
+// Kunci situs reCAPTCHA Enterprise (Google Cloud: Fraud Defense) untuk App Check (kunci publik, aman ditaruh di kode).
+// Kosong = App Check tidak dipakai. Di Firebase Console → App Check, aplikasi web didaftarkan dengan penyedia yang sama.
 export const RECAPTCHA_SITE_KEY = "6Lf_niouAAAAAKFfLbbhqqlEmbb_8rvdO5eSYM4K";
 // Token debug App Check HANYA untuk uji di komputer sendiri (localhost). Jangan pernah dipakai di situs pondok:
 // repo ini publik, jadi token debug yang dipakai di produksi = siapa pun bisa melewati App Check.
@@ -124,10 +125,10 @@ export async function connectFirestore(cfg) {
   // uji otomatis dengan Firebase Emulator: proyek "demo-…" agar tidak pernah menyentuh data asli
   const app = initializeApp(typeof self !== "undefined" && self.__MQ_EMU && self.__MQ_EMU.project ? { ...cfg, projectId: self.__MQ_EMU.project } : cfg);
   if (RECAPTCHA_SITE_KEY && !(typeof self !== "undefined" && self.__MQ_EMU)) {
-    // Token debug hanya di localhost (lihat APPCHECK_TOKEN); situs pondok memakai reCAPTCHA v3
+    // Token debug hanya di localhost (lihat APPCHECK_TOKEN); situs pondok memakai reCAPTCHA Enterprise
     if (APPCHECK_TOKEN) self.FIREBASE_APPCHECK_DEBUG_TOKEN = APPCHECK_TOKEN;
     try { const ac = await imp(`https://www.gstatic.com/firebasejs/${V}/firebase-app-check.js`);
-      ac.initializeAppCheck(app, { provider: new ac.ReCaptchaV3Provider(RECAPTCHA_SITE_KEY), isTokenAutoRefreshEnabled: true }); }
+      ac.initializeAppCheck(app, { provider: new ac.ReCaptchaEnterpriseProvider(RECAPTCHA_SITE_KEY), isTokenAutoRefreshEnabled: true }); }
     catch (e) { console.warn("App Check gagal dimuat", e); }
   }
   const auth = au.getAuth(app);
@@ -204,19 +205,35 @@ export async function sudahSukaTamu(kabar) { if (!uidKu()) return false; const x
 export const uidSaya = () => uidKu();
 export async function tulisUlasan(d) { if (!uidKu()) throw new Error("Belum tersambung. Periksa internet lalu coba lagi."); await batasWaktu(FS.setDoc(FS.doc(DB, "mk_ulasan", uidKu()), { ...d, ubah: FS.serverTimestamp() }), 15000, "Internet lambat. Coba lagi sebentar."); }
 export async function aturUlasan(id, d) { await batasWaktu(FS.updateDoc(FS.doc(DB, "mk_ulasan", id), { ...d, ubah: FS.serverTimestamp() }), 15000, "timeout"); }
-// Papan peringkat kuis: mk_papan/<Senin pekan | semua>/<golongan>/<idPemain> {nama, jenis, poin, ubah}. Poin hanya bisa bertambah (rules).
-const papanCol = (w, g) => FS.collection(DB, "mk_papan", w, g);
-export async function tambahPapan(w, g, id, d, poin) {
-  if (!FS || !DB || !uidKu()) throw new Error("belum tersambung");
-  const b = FS.writeBatch(DB); for (const k of [w, "semua"]) b.set(FS.doc(papanCol(k, g), id), { ...d, poin: FS.increment(poin), ubah: FS.serverTimestamp() }, { merge: true });
-  await batasWaktu(b.commit(), 15000, "timeout");
+// v9.30 akun "Simpan permanen" milik tamu: instans Firebase terpisah supaya sesi anonim database (dan sesi ustadz/wali di HP yang sama) tidak berubah
+let TM = null;
+export function akunTamu() {
+  if (!APP) return Promise.reject(Object.assign(new Error("Belum tersambung. Periksa internet lalu coba lagi."), { code: "offline" }));
+  if (!TM) TM = (async () => {
+    const [{ initializeApp }, fs, au] = await Promise.all(["app", "firestore", "auth"].map(m => imp(`https://www.gstatic.com/firebasejs/${V}/firebase-${m}.js`)));
+    const app = initializeApp(APP.options, "tamu"), EMU = typeof self !== "undefined" && self.__MQ_EMU;
+    if (RECAPTCHA_SITE_KEY && !EMU) try { const ac = await imp(`https://www.gstatic.com/firebasejs/${V}/firebase-app-check.js`); ac.initializeAppCheck(app, { provider: new ac.ReCaptchaEnterpriseProvider(RECAPTCHA_SITE_KEY), isTokenAutoRefreshEnabled: true }); } catch (e) { }
+    const a = au.initializeAuth(app, { persistence: [au.indexedDBLocalPersistence, au.browserLocalPersistence], popupRedirectResolver: au.browserPopupRedirectResolver }); a.languageCode = "id";
+    if (EMU) au.connectAuthEmulator(a, "http://" + EMU.auth, { disableWarnings: true });
+    const d = fs.initializeFirestore(app, EMU ? { experimentalForceLongPolling: true } : {}); if (EMU) fs.connectFirestoreEmulator(d, EMU.fsHost, EMU.fsPort);
+    await batasWaktu(a.authStateReady(), 8000, "timeout");
+    const ref = () => fs.doc(d, "mk_tamuSimpan", a.currentUser.uid);
+    return {
+      get saya() { return a.currentUser; },
+      google: () => { const p = new au.GoogleAuthProvider(); p.setCustomParameters({ prompt: "select_account" }); return au.signInWithPopup(a, p); },
+      daftar: (e, s) => au.createUserWithEmailAndPassword(a, e, s), masuk: (e, s) => au.signInWithEmailAndPassword(a, e, s), lupa: e => au.sendPasswordResetEmail(a, e), keluar: () => au.signOut(a),
+      baca: async () => { const x = await batasWaktu(fs.getDocFromServer(ref()), 15000, "timeout"); return x.exists() ? x.data() : null; },
+      tulis: o => batasWaktu(fs.setDoc(ref(), o), 20000, "timeout"), hapus: async () => { await batasWaktu(fs.deleteDoc(ref()), 15000, "timeout"); await batasWaktu(au.deleteUser(a.currentUser), 15000, "timeout"); }, // simpanan + akunnya; perlu baru saja masuk
+    };
+  })().catch(e => { TM = null; throw e; });
+  return TM;
 }
-export async function atasPapan(w, g, n) { if (!FS || !DB) return null; const x = await batasWaktu(FS.getDocs(FS.query(papanCol(w, g), FS.orderBy("poin", "desc"), FS.limit(n))), 12000, "timeout"); return x.docs.map(y => ({ id: y.id, g, nama: y.data().nama, jenis: y.data().jenis, poin: y.data().poin })); }
-export async function letakPapan(w, g, id) {
-  if (!FS || !DB) return null; const x = await batasWaktu(FS.getDoc(FS.doc(papanCol(w, g), id)), 12000, "timeout"); if (!x.exists()) return null; const { poin, nama } = x.data();
-  const n = await batasWaktu(FS.getCountFromServer(FS.query(papanCol(w, g), FS.where("poin", ">", poin))), 12000, "timeout"); return { poin, nama, ke: n.data().count + 1 };
+// cara masuk yang sudah dinyalakan pondok di Firebase Console (Authentication); yang belum menyala tidak ditawarkan kepada tamu
+export async function caraMasukTamu() {
+  if (typeof self !== "undefined" && self.__MQ_EMU) return { google: false, email: true };
+  const r = await batasWaktu(fetch(`https://www.googleapis.com/identitytoolkit/v3/relyingparty/getProjectConfig?key=${FIREBASE_CONFIG.apiKey}`), 10000, "timeout"), d = await r.json(); if (!r.ok) throw new Error("setelan");
+  return { google: !/MuawanahQuiOS/.test(navigator.userAgent) /* Google menolak masuk dari dalam aplikasi iPhone */ && (d.idpConfig || []).some(x => /google/i.test(x.provider || "") && x.enabled !== false) && (d.authorizedDomains || []).includes(location.hostname), email: !!d.allowPasswordUser };
 }
-export async function hapusPapan(w, g, id) { await batasWaktu(FS.deleteDoc(FS.doc(papanCol(w, g), id)), 15000, "timeout"); }
 // salinan kabar disusun ulang oleh akun staf: jumlah suka tamu yang sudah ada tidak boleh hilang
 export async function tulisPublik(id, obj) {
   if (!FS || !DB) return; const ref = FS.doc(DB, "mk_publik", id);

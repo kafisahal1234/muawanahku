@@ -17,10 +17,10 @@ import { bunyi, bicara, semangat, bacaNanti, izinAyat, hentiAyat, TombolAyat } f
 import { buatJejak, buatPanen, buatSimak, Jejak, Panen, Simak } from "./kuis_game2.js";
 import { Daun, Lebah } from "./kebun.js";
 import { PILIH_TEMA, idGol } from "./kuis_gol.js";
-import { BarisPeringkat } from "./kuis_peringkat.js";
+import { BarisJuara } from "./kuis_juara.js";
 
 export const GAME = [
-  { id: "sambung", n: "Sambung Surah", ket: "Lengkapi surah pilihan Anda", w: "#7A3B8F", m: "#F1E4F6" },
+  { id: "sambung", n: "Sambung Ayat", ket: "Hafalan per surah, 3 level", w: "#7A3B8F", m: "#F1E4F6" },
   { id: "susun", n: "Susun Ayat", ket: "Susun kata menjadi ayat", w: "#1F5E93", m: "#DDEAF6" },
   { id: "jejak", n: "Jejak Ayat", ket: "Tarik jari mengikuti ayat", w: "#8A5A12", m: "#F8ECD3" },
   { id: "panen", n: "Panen Buah", ket: "Petik yang sesuai", w: "#2F7A3E", m: "#DFF1DD" },
@@ -157,7 +157,7 @@ export function KuisGame({ g }) {
   const P = LAYAR[x.id], lagi = () => { _s = null; bunyi("pilih"); bicara("Ayo, main lagi."); if (x.id === "simak") izinAyat(); segar(); }, h = s.hasil;
   if (h) return html`<div class="kl kl-m kl-hs" style=${gaya}><${Kepala} judul=${x.n} /><${Rayakan} h=${h} tingkat=${h.naik} /><div class="wrap kl-isi"><section class="kl-piala"><${Lebah} mood=${h.b ? "ok" : ""} kelas="piala" s=${38} /><${Bintang3} b=${h.b} /><h2>${h.b === 3 ? "MasyaAllah, luar biasa" : h.b ? "Bagus, selesai" : "Sedikit lagi"}</h2><p>${x.id === "kartu" ? `${h.dari} pasangan dalam ${s.balik} kali membalik.` : `${h.n} dari ${h.dari} benar.`}</p>
       <dl><div><dt>Poin</dt><dd><${Angka} n=${s.poin} awal="+" /></dd></div><div><dt>Tingkat</dt><dd>${s.tk} dari ${MAKS_TK}</dd></div><div><dt>Total poin</dt><dd><${Angka} n=${data().poin} jeda=${900} /></dd></div></dl>
-      ${h.naikTk ? html`<p class="kl-naik">Tingkat ${s.tk + 1} terbuka</p>` : null}${h.ganda ? html`<p class="kl-naik misi">Pilihan hari ini, poinnya sudah 2 kali lipat</p>` : null}${h.misi ? html`<p class="kl-naik misi">Tugas kebun hari ini selesai: <b>+${HADIAH_MISI} poin</b></p>` : null}${h.naik ? html`<p class="kl-naik">Naik tingkat: <b>${h.naik}</b></p>` : null}</section><${BarisPeringkat} />
+      ${h.naikTk ? html`<p class="kl-naik">Tingkat ${s.tk + 1} terbuka</p>` : null}${h.ganda ? html`<p class="kl-naik misi">Pilihan hari ini, poinnya sudah 2 kali lipat</p>` : null}${h.misi ? html`<p class="kl-naik misi">Tugas kebun hari ini selesai: <b>+${HADIAH_MISI} poin</b></p>` : null}${h.naik ? html`<p class="kl-naik">Naik tingkat: <b>${h.naik}</b></p>` : null}</section><${BarisJuara} />
     <div class="kl-aksi"><button type="button" class="kl-lanjut" onClick=${lagi}>${h.naikTk ? `Main tingkat ${s.tk + 1}` : "Main lagi"}</button><button type="button" class="kl-kedua" onClick=${() => { _s = null; nav.back(); }}>Pilih permainan lain</button></div></div></div>`;
   return html`<div class=${"kl kl-m gm g-" + x.id} style=${gaya}><${Kepala} judul=${x.n} kanan=${s.run >= 2 ? html`<${Beruntun} n=${s.run} />` : html`<span class="gm-tk">Tingkat ${s.tk}</span>`} /><div class="wrap kl-isi"><${P} key=${s.no + "." + (x.id === "geser" ? 0 : s.i)} s=${s} segar=${segar} /></div></div>`;
 }

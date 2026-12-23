@@ -6,7 +6,7 @@ import { useEffect, useState } from "preact/hooks";
 import { html, nav, useApp, Icon, Sheet, SubHeader, Empty, Confirm } from "./ui.js";
 import { S, del, get, toast, segarkanTampilan } from "./store.js";
 import { me } from "./common.js";
-import { tulisDoc, dengarTerbaru, hapusDoc, uidKu, hapusBerkas, hapusPapan } from "./cloud.js";
+import { tulisDoc, dengarTerbaru, hapusDoc, uidKu, hapusBerkas } from "./cloud.js";
 import { infoPelaku, pelaku, waktuRelatif } from "./kabar.js";
 
 // ---------- saringan kata ----------
@@ -35,8 +35,8 @@ export function sembunyikanAkun(o, ya) { const l = baca("sembunyi").filter(x => 
 // ---------- lapor ----------
 const ALASAN = ["Kata kasar atau menghina", "Tidak pantas dilihat santri", "Fitnah atau berita bohong", "Memuat data pribadi", "Iklan atau penipuan", "Lainnya"];
 const SEBUT = { story: "Story", komentar: "Komentar", nama: "Nama di peringkat kuis" }, sebut = j => SEBUT[j] || SEBUT.komentar;
-// nama di papan kuis: target = "<pekan|semua>.<golongan>.<idPemain>"; dihapus dari papan itu dan dari papan semua waktu
-async function hapusNama(t) { const [w, g, ...i] = t.split("."), id = i.join("."); if (S.cloud) for (const p of new Set([w, "semua"])) await hapusPapan(p, g, id); }
+// nama di papan juara kuis: target = "<umum|pondok>.<id baris>"
+async function hapusNama(t) { const [p, ...i] = t.split("."); if (S.cloud) await hapusDoc(p === "pondok" ? "papanPondok" : "papanUmum", i.join(".")).catch(() => { }); }
 // x = {jenis: "komentar"|"story"|"nama", target, kabar?, isi, dari}
 export function LaporSheet({ x, onClose }) {
   const [alasan, setAlasan] = useState(""), [sibuk, setSibuk] = useState(false), p = pelaku(), akun = p && x.dari && !x.tamu;

@@ -2,16 +2,16 @@
 // pembukaan, makhraj, sifat, sampai akhir/khatam, penjelasannya mudah dipahami").
 // • Nazham Imam Muhammad bin Muhammad Ibnul Jazari (w. 833 H) — bebas hak cipta — 109 bait, penomoran dan teks dicocokkan baris demi
 //   baris dengan berkas kitab di menu Tajwid (`hal` = halaman berkas itu). Terjemah kitab di berkas itu TIDAK disalin.
-// • Terjemah dan penjelasan tiap bait ditulis tim pondok sendiri dari kaidah tajwid yang masyhur. Bukan pengganti talaqqi dengan guru.
+// • Terjemah dan penjelasan tiap bait disusun dengan bantuan AI dari kaidah tajwid yang masyhur. Bukan pengganti talaqqi dengan guru.
 // Bentuk unit: { n, j judul, bab judul Arab, hal, tj id bab pelajaran Tajwid, bait [{ no, a [shatr1, shatr2], t terjemah, j penjelasan }],
 //                jelas [[judul, teks]], ingat [teks], v pola judul video }
 export const JAZARIYAH = {
   id: "jazariyah", judul: "Muqaddimah Al-Jazariyah", ar: "المُقَدِّمَةُ الجَزَرِيَّة", kitab: "jazariyah", warna: "#8A5A1E",
   penulis: "Imam Muhammad bin Muhammad Ibnul Jazari (w. 833 H)",
-  syarah: "Terjemah & penjelasan ditulis tim pondok dari kaidah tajwid yang masyhur",
+  syarah: "Terjemah & penjelasan disusun dengan bantuan AI dari kaidah tajwid yang masyhur",
   satuan: "Bab", satuanJamak: "bab",
   ket: "Nazham 109 bait yang menjadi pegangan ilmu tajwid di pesantren: makhraj, sifat huruf, tafkhim-tarqiq, hukum nun dan mim, mad, waqaf, sampai tulisan mushaf. Dibaca bait demi bait dari pembukaan sampai penutup.",
-  catatan: "Terjemah dan penjelasan ditulis tim pondok untuk membantu memahami bait. Bacaan Al-Qur'an tetap harus dilatih langsung (talaqqi) bersama guru.",
+  catatan: "Terjemah dan penjelasan disusun dengan bantuan AI untuk membantu memahami bait. Bacaan Al-Qur'an tetap harus dilatih langsung (talaqqi) bersama guru.",
   labelKitab: f => `Muqaddimah Al-Jazariyah · halaman ${f.ks}`,
   bagian: [
     { id: "pembuka", j: "Pembukaan", ar: "المقدمة", fasal: [0] },
