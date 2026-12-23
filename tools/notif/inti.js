@@ -30,7 +30,7 @@ export const semuaAkun = () => ({ staff: L.STAFF.filter(g => !g.hapus && !g.nona
 export const namaAkun = (jenis, uid) => { if (jenis === "wali") { const s = L.santriById(uid); return s ? "Wali " + (s.panggilan || s.nama.split(" ")[0]) : "Wali"; } const g = L.staffById(uid); return g ? g.pendek || g.nama : uid; };
 export const perluSetoran = now => { const n = sekarang(now), zy = menit(L.setelan().jamHalaqah.Dhuha) + 75; return dalam(n, menit("20.45"), menit("21.45")) || dalam(n, zy, zy + 40); };
 
-// v9.44 notifikasi untuk Admin: galat baru di HP pengguna dan tagihan yang mendekati anggaran
+// v9.45 notifikasi untuk Admin: galat baru di HP pengguna dan tagihan yang mendekati anggaran
 const penerimaAdmin = () => L.STAFF.filter(g => !g.hapus && !g.nonaktif && (g.roles || []).includes("admin")).map(g => ({ jenis: "staff", uid: g.id }));
 export function acaraBiaya(lewat, biaya, batas, uang, now) {
   const rp = n => (uang === "IDR" || !uang ? "Rp" : uang + " ") + Math.round(n).toLocaleString("id-ID"), ke = penerimaAdmin(); if (!ke.length) return [];

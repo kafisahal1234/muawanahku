@@ -9,10 +9,11 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
-  { v: "v9.44", tgl: "23 Des 2026", penting: false,
+  { v: "v9.45", tgl: "23 Des 2026", penting: false,
     staf: ["Khusus Admin: Data Master, Pantauan Aplikasi. Terlihat siapa yang sedang membuka aplikasi, siapa yang aktif dalam 7 hari, 30 hari, atau 3 bulan, serta biaya database dan AI tiap bulan.",
       "Khusus Admin: galat di HP pengguna dikirim sebagai notifikasi, jadi bisa diperbaiki tanpa menunggu laporan."],
     wali: [] },
+  { v: "v9.44", tgl: "23 Des 2026", penting: false, staf: ["Admin: Data Master, Tutup Tahun menuntun akhir tahun pelajaran dari melengkapi nilai, menyimpan arsip, kenaikan kelas, sampai tanggal tahun baru.", "Arsip Santri menyimpan hafalan, nilai, kehadiran, dan prestasi tiap santri per tahun, termasuk yang lulus, pindah, atau berhenti. Bisa diunduh PDF dan Excel. Dibuka Admin, Mudir, dan para Wadir."], wali: [] },
   { v: "v9.43", tgl: "23 Des 2026", penting: false,
     staf: ["Di laptop, kepala hijau penuh sampai tepi di semua halaman, dan isi menu, rekap, serta daftar lebih lebar.", "Daftar Rapor, Akun, Tim, dan Cari tampil dua kolom di laptop.", "Panel kiri menandai menu yang sedang dibuka, dan memuat semua menu akun Anda."],
     wali: ["Di laptop, tampilan halaman lebih lebar dan panel kiri menandai menu yang sedang dibuka."] },

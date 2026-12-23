@@ -49,7 +49,7 @@ export const PRIVASI_HTML = `
 <p>Semua izin bisa dicabut kapan saja di Pengaturan HP. Notifikasi juga bisa dimatikan di Akun → Notifikasi.</p>
 <p>Aplikasi tidak mengakses kontak, SMS, atau riwayat panggilan.</p>
 <h4>Penyimpanan dan masa simpan</h4><ul>
-<li>Catatan pendidikan disimpan selama santri belajar di pondok dan sesuai ketentuan arsip pondok.</li>
+<li>Catatan pendidikan disimpan selama santri belajar di pondok dan sesuai ketentuan arsip pondok. Ringkasan tiap tahun pelajaran (hafalan, nilai, kehadiran, dan prestasi), termasuk santri yang lulus, pindah, atau berhenti, tetap disimpan dan hanya bisa dibuka Admin, Mudir, dan para Wadir.</li>
 <li>Posting Kabar beserta Barakallah dan komentarnya dihapus otomatis setelah 2,5 tahun; Story hilang setelah 24 jam. Laporan konten dihapus setelah 90 hari.</li>
 <li>Cadangan database dibuat otomatis untuk pemulihan bila terjadi kerusakan: cadangan harian disimpan 7 hari, cadangan pekanan 98 hari. Data yang dihapus ikut hilang dari cadangan setelah masa itu.</li>
 <li>Admin, Mudir, dan Wadir bisa mengunduh data bidangnya ke Excel untuk arsip pondok. Berkasnya dibuat di perangkat dan tidak dikirim ke layanan lain.</li>
