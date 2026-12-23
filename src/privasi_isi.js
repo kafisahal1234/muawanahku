@@ -21,7 +21,8 @@ export const PRIVASI_HTML = `
 <li><b>Riwayat perubahan data</b>: akun yang menambah, mengubah, atau menghapus data, waktunya, dan isi sebelum serta sesudahnya.</li>
 <li><b>Data tamu</b>: nama yang diisi tamu sebelum membuka menu Kuis, serta kapan terakhir membuka aplikasi. Bila tamu memilih Simpan permanen, disimpan juga email dan salinan kemajuannya (penanda, catatan, dan nilai latihan). Email dan kemajuan tidak wajib.</li>
 <li><b>Alamat notifikasi HP</b> (token push) bila Anda mengaktifkan notifikasi.</li>
-<li><b>Kunci masuk Face ID atau sidik jari</b> bila Anda mengaktifkannya: kode kunci umum, jenis perangkat, dan waktu terakhir dipakai. Data wajah dan sidik jari diperiksa oleh perangkat Anda sendiri, tidak pernah dikirim ke pondok.</li></ul>
+<li><b>Kunci masuk Face ID atau sidik jari</b> bila Anda mengaktifkannya: kode kunci umum, jenis perangkat, dan waktu terakhir dipakai. Data wajah dan sidik jari diperiksa oleh perangkat Anda sendiri, tidak pernah dikirim ke pondok.</li>
+<li><b>Nama akun terakhir</b>: username atau NIS dan nama akun yang terakhir masuk disimpan di perangkat Anda saja supaya tidak perlu diketik ulang, tanpa kata sandinya. Hapus dengan tombol Ganti akun di halaman masuk.</li></ul>
 <h4>Tujuan</h4><p>Data dipakai hanya untuk administrasi pendidikan dan pembinaan santri: rekap, rapor, notifikasi, dan informasi kepada wali. Data <b>tidak dipakai untuk iklan dan tidak dijual</b>. Data hanya diproses oleh layanan yang disebut di bawah, sebatas yang diperlukan untuk menjalankan aplikasi. Aplikasi tidak memuat iklan dan tidak memakai pelacak iklan.</p>
 <h4>Data anak</h4><p>Sebagian besar santri berusia di bawah 18 tahun. Datanya dikelola pondok sebagai lembaga pendidikan, dengan sepengetahuan wali. Santri tidak memiliki akun sendiri; aplikasi dipakai oleh orang dewasa (pengurus, ustadz, dan wali).</p>
 <h4>Siapa yang bisa melihat</h4><ul>

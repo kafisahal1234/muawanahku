@@ -20,6 +20,17 @@ const lupakan = p => { tulis(LS, diHP().filter(x => x.pemilik !== p)); const k =
 const namaAkun = () => { const u = nav.user; return u.kind === "wali" ? "Wali " + L.santriAman(u.id).nama : L.staffAman(u.id).nama; };
 const tandaSandi = () => String((S.sesi && S.sesi.h) || "").slice(0, 12); // hanya untuk tahu "kata sandi sudah berganti"
 
+// ---------- akun terakhir di perangkat ini: layar masuk cukup meminta kata sandi ----------
+// mq:akun-akhir = { u: username | NIS, nama }. Kata sandi dan kode akses wali tidak pernah disimpan.
+const LS_AKHIR = "mq:akun-akhir";
+export const akunAkhir = () => { const x = baca(LS_AKHIR, null); return x && x.u && x.nama ? x : null; };
+export const lupakanAkhir = () => { try { localStorage.removeItem(LS_AKHIR); } catch (e) { } };
+export function ingatAkun() {
+  const k = nav.user; if (!k || (k.kind !== "staff" && k.kind !== "wali")) return;
+  const d = k.kind === "wali" ? L.santriById(k.id) : L.staffById(k.id), u = d && String((k.kind === "wali" ? d.nis : d.username) || "").trim(); if (!u) return;
+  const b = { u, nama: namaAkun() }, a = akunAkhir(); if (!a || a.u !== b.u || a.nama !== b.nama) tulis(LS_AKHIR, b);
+}
+
 // ---------- alat di HP ini ----------
 const UA = navigator.userAgent || "", IPAD = /iPad/.test(UA) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1), IPHONE = /iPhone/.test(UA);
 export const DI_APP_IOS = /MuawanahQuiOS/.test(UA);
