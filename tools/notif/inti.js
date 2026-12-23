@@ -30,11 +30,28 @@ export const semuaAkun = () => ({ staff: L.STAFF.filter(g => !g.hapus && !g.nona
 export const namaAkun = (jenis, uid) => { if (jenis === "wali") { const s = L.santriById(uid); return s ? "Wali " + (s.panggilan || s.nama.split(" ")[0]) : "Wali"; } const g = L.staffById(uid); return g ? g.pendek || g.nama : uid; };
 export const perluSetoran = now => { const n = sekarang(now), zy = menit(L.setelan().jamHalaqah.Dhuha) + 75; return dalam(n, menit("20.45"), menit("21.45")) || dalam(n, zy, zy + 40); };
 
+// v9.48 notifikasi untuk Admin: galat baru di HP pengguna dan tagihan yang mendekati anggaran
+const penerimaAdmin = () => L.STAFF.filter(g => !g.hapus && !g.nonaktif && (g.roles || []).includes("admin")).map(g => ({ jenis: "staff", uid: g.id }));
+export function acaraBiaya(lewat, biaya, batas, uang, now) {
+  const rp = n => (uang === "IDR" || !uang ? "Rp" : uang + " ") + Math.round(n).toLocaleString("id-ID"), ke = penerimaAdmin(); if (!ke.length) return [];
+  return [{ kunci: `biaya:${L.ymd(now).slice(0, 7)}:${lewat}`, kat: "info", penerima: ke, judul: lewat >= 100 ? "Tagihan Google melewati anggaran" : `Tagihan Google sudah ${lewat}% dari anggaran`, isi: `${rp(biaya)} dari anggaran ${rp(batas)} bulan ini.`, buka: { s: "pantauanAplikasi", p: { tab: "biaya" } } }];
+}
+// cols.galat = semua catatan untuk jenis galat yang baru muncul; satu notifikasi per jenis galat per hari, paling banyak 3 sekaligus.
+// Layar lambat perlu 3 HP dan galat khusus tamu 2 HP dulu, supaya masalah satu HP tidak mengganggu. Malam hari ditunda sampai pukul 06.00.
+export function acaraGalat(now, T) {
+  const n = sekarang(now), ke = penerimaAdmin(); if (!ke.length || !dalam(n, menit("06.00"), menit("21.59"))) return [];
+  const g = {}; all("galat").forEach(d => (g[d.id.split("_")[0]] = g[d.id.split("_")[0]] || []).push(d));
+  return Object.entries(g).map(([sig, l]) => ({ sig, l, hp: new Set(l.map(d => d.id)).size, baru: Math.max(...l.map(d => d.ts || 0)) }))
+    .filter(x => x.hp >= (/^Layar lambat/.test(x.l[0].pesan) ? 3 : x.l.every(d => d.jenis === "tamu" || d.jenis === "masuk") ? 2 : 1)).sort((a, b) => b.hp - a.hp || b.baru - a.baru).slice(0, 3)
+    .map(x => ({ kunci: `galat:${x.sig}:${T}`, kat: "info", penerima: ke, judul: `Galat aplikasi di ${x.hp} HP`, isi: String(x.l[0].pesan || "").slice(0, 140), buka: { s: "pantauanAplikasi", p: { tab: "galat" } } }));
+}
+
 // Semua notifikasi yang SEHARUSNYA terkirim pada saat ini. Runner menyaring yang sudah pernah terkirim (kunci).
 // penerima: [{ jenis: "staff"|"wali", uid }] atau { semua: "staff" | "wali" }
 export function acara(now = new Date()) {
   const T = L.today(), n = sekarang(now), st = L.setelan(), out = [];
   const tambah = (kunci, kat, penerima, judul, isi, buka) => out.push({ kunci, kat, penerima, judul, isi, buka: buka || null });
+  out.push(...acaraGalat(now, T));
   // 1) Halaqah: saat mulai (bila belum diabsen) dan pengingat kedua 75 menit kemudian
   // v5.86: libur boleh khusus satu pondok → sesi dihitung per pondok halaqah
   L.SESI.forEach(se => {

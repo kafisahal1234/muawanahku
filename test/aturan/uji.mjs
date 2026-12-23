@@ -1,7 +1,7 @@
 import { initializeTestEnvironment, assertFails, assertSucceeds } from "@firebase/rules-unit-testing";
 import { readFileSync } from "fs";
 import { createHash } from "crypto";
-import { doc, getDoc, setDoc, updateDoc, getDocs, collection, deleteDoc, query, where } from "firebase/firestore";
+import { increment, doc, getDoc, setDoc, updateDoc, getDocs, collection, deleteDoc, query, where } from "firebase/firestore";
 const H = (u, p) => createHash("sha256").update(u + ":" + p).digest("hex");
 const env = await initializeTestEnvironment({ projectId: "demo-mq", firestore: { rules: readFileSync(new URL("../../firestore.rules", import.meta.url), "utf8"), host: "127.0.0.1", port: 8085 } });
 await env.clearFirestore();
@@ -624,6 +624,29 @@ await cek("staf tandai dirinya tidak dihapus? ubah status sendiri ditolak", asse
   await cek("guru biasa tulis arsip ditolak", assertFails(setDoc(doc(st9, "mk_arsip/2026__s003"), { ...ar, santri: "s003" })));
   await cek("wali baca arsip ditolak", assertFails(getDoc(doc(wl, "mk_arsip/2026__s001"))));
   await cek("wali tulis arsip ditolak", assertFails(setDoc(doc(wl, "mk_arsip/2026__s001"), ar))); }
+// v9.48 pantauan pemakaian dan biaya
+{ const hd = (p, j) => ({ pelaku: p, jenis: j, on: true, sejak: 1, ts: 2, versi: "v9.45" }), pk = (p, j, x) => ({ pelaku: p, jenis: j, bln: "2026-12", ts: 1, h: { "23": { d: 20, b: 1 } }, ...x });
+  const uidWl = "wali1", tm = env.authenticatedContext("tamu77").firestore(), sesiSt = (await getDoc(doc(st9, "mk_sesi/staf9"))).data();
+  await cek("wali tulis tanda aktif sendiri", assertSucceeds(setDoc(doc(wl, "mk_hadir/" + uidWl), hd("w_s001", "wali"))));
+  await cek("wali mengaku wali lain ditolak", assertFails(setDoc(doc(wl, "mk_hadir/" + uidWl), hd("w_s002", "wali"))));
+  await cek("tamu tulis tanda aktif", assertSucceeds(setDoc(doc(tm, "mk_hadir/tamu77"), hd("", "tamu"))));
+  await cek("tamu mengaku ustadz ditolak", assertFails(setDoc(doc(tm, "mk_hadir/tamu77"), hd(sesiSt.sid, "staff"))));
+  await cek("tulis tanda aktif HP lain ditolak", assertFails(setDoc(doc(tm, "mk_hadir/tamu78"), hd("", "tamu"))));
+  await cek("guru biasa baca yang aktif ditolak", assertFails(getDocs(collection(st9, "mk_hadir"))));
+  await cek("Admin baca yang aktif", assertSucceeds(getDocs(collection(ad, "mk_hadir"))));
+  await cek("wali tulis pemakaian sendiri", assertSucceeds(setDoc(doc(wl, "mk_pakai/w_s001_2026-12"), pk("w_s001", "wali", { h: { "23": { d: increment(20), b: increment(1) } }, mn: { quran: increment(1) } }), { merge: true })));
+  await cek("wali tambah pemakaian sendiri", assertSucceeds(setDoc(doc(wl, "mk_pakai/w_s001_2026-12"), pk("w_s001", "wali", { h: { "24": { d: increment(20) } }, tanya: increment(1), ai: { "gemini-3.6-flash": { n: increment(1), i: increment(100), o: increment(20) } } }), { merge: true })));
+  await cek("wali tulis pemakaian akun lain ditolak", assertFails(setDoc(doc(wl, "mk_pakai/w_s002_2026-12"), pk("w_s002", "wali"))));
+  await cek("ustadz tulis pemakaian sendiri", assertSucceeds(setDoc(doc(st9, `mk_pakai/${sesiSt.sid}_2026-12`), pk(sesiSt.sid, "staff"))));
+  await cek("tamu tulis pemakaian sendiri", assertSucceeds(setDoc(doc(tm, "mk_pakai/t_tamu77_2026-12"), pk("t_tamu77", "tamu"))));
+  await cek("bulan tidak cocok ditolak", assertFails(setDoc(doc(tm, "mk_pakai/t_tamu77_2026-11"), pk("t_tamu77", "tamu"))));
+  await cek("kolom asing ditolak", assertFails(setDoc(doc(tm, "mk_pakai/t_tamu77_2026-12"), pk("t_tamu77", "tamu", { nama: "x" }))));
+  await cek("guru biasa baca pemakaian ditolak", assertFails(getDocs(query(collection(st9, "mk_pakai"), where("bln", "in", ["2026-12"])))));
+  await cek("wali baca pemakaian ditolak", assertFails(getDoc(doc(wl, "mk_pakai/w_s001_2026-12"))));
+  await cek("Admin baca pemakaian", assertSucceeds(getDocs(query(collection(ad, "mk_pakai"), where("bln", "in", ["2026-12"])))));
+  await cek("Admin baca biaya", assertSucceeds(getDocs(collection(ad, "mk_biaya"))));
+  await cek("Admin tulis biaya ditolak", assertFails(setDoc(doc(ad, "mk_biaya/2026-12"), { ts: 1 })));
+  await cek("guru biasa baca biaya ditolak", assertFails(getDocs(collection(st9, "mk_biaya")))); }
 await cek("keluar: hapus sesi sendiri", assertSucceeds(deleteDoc(doc(wl, "mk_sesi/wali1"))));
 await cek("setelah keluar, baca ditolak", assertFails(getDocs(collection(wl, "mk_setoran"))));
 console.log(`lulus ${lulus}, gagal ${gagal}`);
