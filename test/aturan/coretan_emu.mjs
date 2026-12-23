@@ -86,6 +86,12 @@ if (TANPA) {
   console.log("  (HP A saat sinyal putus: " + (kali(sebelum) ? "belum" : "sudah") + " mengambil hapusan dari HP B)");
   cek("sinyal kembali: menyusul sendiri", !!d, JSON.stringify(await diAkun(p, K)));
   cek("HP A menerima catatan dari HP B", (await HP(A.pg, "catat", K, p))[Object.keys(d ? d.catat : { x: 1 })[0]] === "Faedah dari HP B", JSON.stringify(await HP(A.pg, "catat", K, p)));
+  // v9.23 belajar kitab tiap hari: target & bacaan dari HP A tampil di HP D (baru) tanpa membuka kitabnya dulu
+  await A.pg.evaluate(() => self.__nav.go("belajarKitab", { k: "talim" })); await A.pg.click(".bjr-mulai .mk-btn", { timeout: 20000 }); await A.pg.click(".bjr-hari .mk-btn"); await A.pg.click(".mk-sudah", { timeout: 20000 });
+  d = await sampai(async () => { const x = await diAkun(p, "talim"); return x && x.belajar && Object.keys(JSON.parse(x.belajar)).some(k => k[0] === "b") && x; });
+  cek("belajar: target & bacaan sampai di akun", !!d, JSON.stringify(await diAkun(p, "talim")));
+  const D = await konteks(); await masuk(D.pg, "syamsul"); await D.pg.evaluate(() => self.__nav.go("belajarKitab"));
+  cek("belajar: tampil di HP baru", await tunggu(D.pg, () => /Target hari ini selesai/.test((document.querySelector(".bjr") || {}).innerText || ""), 15000), JSON.stringify(await HP(D.pg, "belajar", "talim", p))); cek("HP D tanpa galat", !D.pg._err.length, D.pg._err.join(" | "));
   // akun lain di HP yang sama
   const lain = Object.values(seed.staffEdit).find(s => s.username && s.username !== "syamsul" && seed.akun[s.username] && !(s.roles || []).includes("admin")).username;
   await A.pg.evaluate(() => { localStorage.setItem("mq:mk-stb:uji", "{}"); }); const C = await konteks(); const p2 = await masuk(C.pg, lain); await buka(C.pg, K, 1); await C.pg.waitForTimeout(3000);
