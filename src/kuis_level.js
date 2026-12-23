@@ -98,6 +98,7 @@ const mainkan = (t, l) => { _sesi = null; bunyi("pilih"); bicara("Bismillah, ayo
 export function KuisPintu(p) { return p && p.bersama ? html`<${Kuis} />` : html`<${KuisRumah} />`; }
 // v9.3 (pengguna: "tampilan utamanya buat yang paling bagus"): layar permainan penuh dengan tiga tab. Tab terakhir diingat selama aplikasi terbuka.
 let _tab = "kebun";
+export const bukaJuara = () => { _tab = "juara"; nav.go("kuis"); }; // v9.38 loncat dari pencarian langsung ke papan juara
 function KuisRumah() {
   useApp(); const [tab, setTab] = useState(_tab), [pemain, setPemain] = useState(false), d = data(), g = pangkat(d.poin), h = beruntunHari(), w = waktuLangit(), m = misi(), sisa = m.ok ? 0 : TUGAS.filter(([k, n]) => m[k] < n).length;
   const ke = x => { if (x === tab) return; bunyi("ketuk"); _tab = x; setTab(x); window.scrollTo(0, 0); }, Isi = tab === "kebun" ? TabKebun : tab === "main" ? TabMain : tab === "juara" ? TabJuaraLayar : TabTugas;
@@ -117,7 +118,7 @@ function TabKebun({ d }) {
 function TabMain({ d }) {
   const gh = gameHariIni(), hs = hasilSaya(), ip = infoPutaran(), sm = Object.values(d.sm || {}).reduce((a, x) => a + x, 0);
   return html`<${Langit} kelas="lobi"><${Papan}>Permainan</${Papan}></${Langit}><div class="wrap kl-isi">
-    <${BagianSambung} besar=${true} /><div class="gm-rak">${[...GAME].sort((a, b) => (b.id === gh) - (a.id === gh)).map(x => { const s = (d.g || {})[x.id]; return html`<button type="button" key=${x.id} class=${"gm-k g-" + x.id + (x.id === gh ? " utama" : "")} onClick=${() => bukaGame(x.id)}><${GambarGame} g=${x.id} /><span>${x.id === gh ? html`<em>Hari ini poin 2 kali lipat</em>` : null}<b>${x.n}</b><small>${!s ? x.ket : x.id === "sambung" ? `${sm} bintang` : `Tingkat ${s.tk}`}</small></span></button>`; })}
+    <button type="button" class="kl-cari" onClick=${() => nav.go("cariSemua")}><${Icon} n="search" s=${19} w=${2.4} /><span>Cari surah, doa, fiqih, kitab…</span></button><${BagianSambung} besar=${true} /><div class="gm-rak">${[...GAME].sort((a, b) => (b.id === gh) - (a.id === gh)).map(x => { const s = (d.g || {})[x.id]; return html`<button type="button" key=${x.id} class=${"gm-k g-" + x.id + (x.id === gh ? " utama" : "")} onClick=${() => bukaGame(x.id)}><${GambarGame} g=${x.id} /><span>${x.id === gh ? html`<em>Hari ini poin 2 kali lipat</em>` : null}<b>${x.n}</b><small>${!s ? x.ket : x.id === "sambung" ? `${sm} bintang` : `Tingkat ${s.tk}`}</small></span></button>`; })}
       <button type="button" class="gm-k g-campur lebar" onClick=${() => mainkan("campur", 0)}><span><b>Main campuran</b><small>6 soal dari semua tema yang sudah terbuka</small></span><${Icon} n="play" s=${26} /></button>
       <button type="button" class="gm-k g-bersama lebar" onClick=${() => nav.go("kuis", { bersama: 1 })}><span><b>Kuis bersama</b><small>${hs ? `Skor Anda ${hs.skor} dari 5. Soal baru hari ${ip.baru}` : `5 soal yang sama untuk semua, sampai ${ip.sampai}`}</small></span><${Icon} n="users" s=${26} w=${2.2} /></button></div></div>`;
 }

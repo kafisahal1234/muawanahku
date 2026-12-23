@@ -27,6 +27,8 @@ with sync_playwright() as p:
         n += 1; g.wait_for_function("!__kuisSambung.sesi().jeda")
         if g.evaluate("!!__kuisSambung.sesi().hasil"): break
         g.evaluate("()=>{const s=__kuisSambung.sesi(),y=s.ayat[s.n].k[s.p];[...document.querySelectorAll('.sb-op button')].find(e=>e.textContent===y).click()}"); g.wait_for_timeout(60)
-    g.wait_for_selector(".kl-piala", timeout=10000)
+    g.wait_for_selector(".kl-piala", timeout=10000); cek(g.locator(".sb-jlj button").count() == 3, "jelajahi")
+    g.evaluate("__nav.go('cariSemua')"); g.wait_for_selector(".search input"); g.fill(".search input", "ikhlas"); g.wait_for_timeout(1500)
+    g.get_by_text("Hafalkan di Sambung Ayat").first.click(); g.wait_for_selector(".sb-op button", timeout=10000)
     b.close()
 print("KUIS SALAH", len(SALAH))
