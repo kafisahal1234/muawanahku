@@ -98,7 +98,7 @@ function soalQuran(H, r, l) {
 }
 const BUAT = { quran: soalQuran, asma: soalAsma, doa: soalDoa, surahku: soalSurahku, hurufku: soalHuruf };
 function dariBank(q, kunci, r) { // soal tulisan tangan → bentuk main
-  const d = { k: q.k, kunci, t: q.t, j: q.j, s: q.s, buka: q.kf ? ["kitabFasal", { k: q.kf[0], n: q.kf[1] }] : ["fiqihMasalah", { id: q.id }] };
+  const d = { k: q.k, kunci, t: q.t, j: q.j, s: q.s, buka: q.kf ? [q.kf[0] === "safinah" ? "kitabFasal" : "maktabahBaca", { k: q.kf[0], n: q.kf[1], tr: 1 }] : ["fiqihMasalah", { id: q.id }] };
   if (q.k === "p") { const { opsi, benar } = susun(r, q.o[0], q.o.slice(1)); return { ...d, opsi: opsi.map(t => ({ t })), benar }; }
   return q.k === "b" ? { ...d, y: q.y } : { ...d, o: q.o };
 }
@@ -145,13 +145,15 @@ function KuisRumah() {
     <nav class="lb-tab" aria-label="Bagian kuis">${TAB.map(([x, n]) => html`<button type="button" key=${x} class=${tab === x ? "on" : ""} aria-current=${tab === x ? "page" : null} onClick=${() => ke(x)}><${IkonTab} n=${x === "beranda" ? "kebun" : x} /><span>${n}</span>${x === "tugas" && sisa ? html`<em aria-label=${sisa + " tugas belum selesai"}>${sisa}</em>` : null}</button>`)}</nav>
     <${Sheet} open=${ganti} onClose=${() => setGanti(false)} title="Siapa yang main?"><${PilihGol} kini=${gl.id} onPilih=${() => { setGanti(false); segarkanTampilan(); }} /></${Sheet}></div>`;
 }
+// pohon yang sedang tumbuh di depan bayangan pohon jadinya
+const PohonTema = ({ t }) => { const n = lulus(t); return html`${n < 5 ? html`<${Pohon} t=${t} bt=${[3, 3, 3, 3, 3]} kelas="nanti" />` : null}<${Pohon} t=${t} bt=${semuaBintang(t)} />`; };
 function TabBeranda({ d, ke }) {
   const g = idGol(), T = temaGol(g), t = T.find(x => x.id === d.akhir && berikut(x.id)) || T.find(x => berikut(x.id)), l = t && berikut(t.id), baru = !T.some(x => lulus(x.id)), hs = hasilSaya(), ip = infoPutaran();
-  return html`${t ? html`<button type="button" class="qz-lanjut" style=${warna(t)} onClick=${() => mainkan(t.id, l)}><span><small>${baru ? "Mulai dari sini" : "Lanjutkan"}</small><b>${t.n}</b><em>Level ${l}: ${t.lv[l - 1]}</em><i><${Icon} n="play" s=${19} />${baru ? "Mulai main" : "Main"}</i></span><${Pohon} t=${t.id} bt=${semuaBintang(t.id)} /></button>`
+  return html`${t ? html`<button type="button" class="qz-lanjut" style=${warna(t)} onClick=${() => mainkan(t.id, l)}><span><small>${baru ? "Mulai dari sini" : "Lanjutkan"}</small><b>${t.n}</b><em>Level ${l}: ${t.lv[l - 1]}</em><i><${Icon} n="play" s=${19} />${baru ? "Mulai main" : "Main"}</i></span><${PohonTema} t=${t.id} /></button>`
       : html`<button type="button" class="qz-lanjut" style=${warna(CAMPUR)} onClick=${() => mainkan("campur", 0)}><span><small>Semua level sudah lulus</small><b>Main campuran</b><em>6 soal dari semua tema</em><i><${Icon} n="play" s=${19} />Main</i></span><${Pohon} t="doa" bt=${[3, 3, 3, 3, 3]} /></button>`}
     ${g === "anak" ? html`<button type="button" class="qz-balita" onClick=${() => { bunyi("pilih"); nav.go("kuisBalita", {}); }}><span><b>Main bergambar</b><small>Untuk adik yang belum bisa membaca</small></span><${GambarBalita} /></button>` : null}
     <h2 class="qz-j">Pilih tema</h2>
-    <div class="qz-tema">${T.map(x => { const n = lulus(x.id); return html`<button type="button" key=${x.id} style=${warna(x)} aria-label=${`${x.n}, ${n} dari 5 level lulus`} onClick=${() => { bunyi("daun"); nav.go("kuisTema", { t: x.id }); }}><b>${x.n}</b><i aria-hidden="true">${[1, 2, 3, 4, 5].map(k => html`<u class=${bintang(x.id, k) ? "on" : ""}></u>`)}</i><${Pohon} t=${x.id} bt=${semuaBintang(x.id)} /></button>`; })}
+    <div class="qz-tema">${T.map(x => { const n = lulus(x.id); return html`<button type="button" key=${x.id} style=${warna(x)} aria-label=${`${x.n}, ${n} dari 5 level lulus`} onClick=${() => { bunyi("daun"); nav.go("kuisTema", { t: x.id }); }}><b>${x.n}</b><i aria-hidden="true">${[1, 2, 3, 4, 5].map(k => html`<u class=${bintang(x.id, k) ? "on" : ""}></u>`)}</i><${PohonTema} t=${x.id} /></button>`; })}
       ${T.length % 2 ? html`<button type="button" class="campur" style=${warna(CAMPUR)} onClick=${() => mainkan("campur", 0)}><b>Campuran</b><small>Soal dari semua tema</small><${Pohon} t="doa" bt=${[1, 2, 3, 1, 2]} /></button>` : null}</div>
     <div class="qz-dua"><button type="button" onClick=${() => { bunyi("pilih"); nav.go("kuisKeluarga", {}); }}><svg width="54" height="40" viewBox="0 0 54 40" aria-hidden="true"><rect x="3" y="10" width="19" height="27" rx="5" fill="#F3BE52" transform="rotate(-9 12 23)" /><rect x="17" y="5" width="20" height="30" rx="5" fill="#2F7FC1" /><rect x="33" y="10" width="19" height="27" rx="5" fill="#E4572E" transform="rotate(9 42 23)" /><path d="M27 13l2.300 4.700 5.200.7-3.800 3.600.9 5.100-4.600-2.400-4.600 2.400.9-5.100-3.800-3.600 5.200-.7z" fill="#fff" /></svg><span><b>Main bersama keluarga</b><small>2 sampai 4 orang bergantian, soal sesuai umurnya</small></span></button>
       <button type="button" onClick=${() => { bunyi("pilih"); nav.go("kuis", { bersama: 1 }); }}><svg width="54" height="40" viewBox="0 0 54 40" aria-hidden="true"><rect x="6" y="5" width="42" height="32" rx="7" fill="#0E6B5D" /><path d="M13 14h18M13 21h13M13 28h16" stroke="#BFE8DC" stroke-width="3.500" stroke-linecap="round" /><circle cx="40" cy="25" r="9" fill="#F6B92C" /><path d="M36 25l3 3 5-6" stroke="#5B3B00" stroke-width="2.600" fill="none" stroke-linecap="round" stroke-linejoin="round" /></svg><span><b>Kuis bersama</b><small>${hs ? `Skor Anda ${hs.skor} dari 5. Soal baru hari ${ip.baru}` : `5 soal yang sama untuk semua, sampai ${ip.sampai}`}</small></span></button></div>
@@ -182,7 +184,7 @@ export function KuisTema({ t }) {
 // ---------- bermain ----------
 let _sesi = null; // disimpan di luar layar supaya kembali dari "Pelajari" tidak mengulang permainan
 function BenarSalah({ q, jw, onJawab }) {
-  return html`<div class="kl-bs">${[[0, "Salah"], [1, "Benar"]].map(([v, t]) => html`<button type="button" key=${v} class=${"kl-op" + (!jw ? "" : v === q.y ? " benar" : v === jw.i ? " salah" : " redup")} disabled=${!!jw} onClick=${() => onJawab({ ok: v === q.y, i: v })}><span>${t}</span>${jw && jw.ok && v === jw.i ? html`<${Daun} />` : null}</button>`)}</div>`;
+  return html`<div class="kl-bs">${[[0, "Salah"], [1, "Benar"]].map(([v, t]) => html`<button type="button" key=${v} class=${"kl-op" + (!jw ? "" : v === q.y ? " benar" : v === jw.i ? " salah" : " redup")} disabled=${!!jw} onClick=${() => onJawab({ ok: v === q.y, i: v })}><i class=${"tk" + (v ? "" : " s")} aria-hidden="true"><${Icon} n=${v ? "check" : "x"} s=${25} w=${3} /></i><span>${t}</span>${jw && jw.ok && v === jw.i ? html`<${Daun} />` : null}</button>`)}</div>`;
 }
 function Urutkan({ q, jw, onJawab }) {
   const [u, setU] = useState(jw ? jw.u : []), penuh = u.length === q.o.length;

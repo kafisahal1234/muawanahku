@@ -475,6 +475,24 @@ service cloud.firestore {
         && request.resource.data.ms is int && request.resource.data.ms >= 0 && request.resource.data.ms <= 3600000 && request.resource.data.ts is number;
       allow delete: if admin();
     }
+    // v9.30 Papan peringkat kuis semua pengguna (juga tamu): mk_papan/<Senin pekan | semua>/<golongan>/<idPemain>.
+    // Nama = nama main (bukan nama lengkap); poin hanya bisa bertambah sedikit demi sedikit; tamu = 't_' + uid anonim.
+    function papanPekan(w) { return w == 'semua' || (w.matches('20[0-9]{2}-[0-9]{2}-[0-9]{2}') && timestamp.date(int(w[0:4]), int(w[5:7]), int(w[8:10])) < request.time + duration.value(1, 'd') && timestamp.date(int(w[0:4]), int(w[5:7]), int(w[8:10])) > request.time - duration.value(10, 'd')); }
+    function papanIsi(id) {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['nama', 'jenis', 'poin', 'ubah']) && d.nama is string && d.nama.size() >= 2 && d.nama.size() <= 20 && !d.nama.matches('.*[0-9]{5,}.*')
+        && d.poin is int && d.ubah == request.time
+        && ((id == 't_' + request.auth.uid && d.jenis == 'tamu') || (masuk() && id == pelaku() && d.jenis == sesi().jenis));
+    }
+    match /mk_papan/{w}/{g}/{id} {
+      allow read: if request.auth != null && g in ['anak', 'remaja', 'dewasa'];
+      allow create: if request.auth != null && g in ['anak', 'remaja', 'dewasa'] && papanPekan(w) && papanIsi(id)
+        && request.resource.data.poin >= 1 && request.resource.data.poin <= 400;
+      allow update: if request.auth != null && g in ['anak', 'remaja', 'dewasa'] && papanPekan(w) && papanIsi(id)
+        && request.resource.data.poin >= resource.data.poin && request.resource.data.poin <= resource.data.poin + 400
+        && request.time > resource.data.ubah + duration.value(15, 's');
+      allow delete: if admin();
+    }
     // v7.5 Artikel Islami: judul & tautan artikel lembaga Islam resmi, disusun server (GitHub Actions) — dibaca siapa saja (juga tamu)
     // v8.6 Video Islami: "daftar" ditulis server; "manual" = video tambahan & video yang disembunyikan Admin
     match /mk_video/{id} {

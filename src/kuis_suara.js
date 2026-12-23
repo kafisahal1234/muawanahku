@@ -140,11 +140,13 @@ const senyap = () => { const n = 400, b = new Uint8Array(44 + n).fill(128), v = 
 export function izinAyat() { const p = pilihan(); if (_el || !p.on || !p.ayat) return; try { _el = new Audio(senyap()); const q = _el.play(); if (q && q.catch) q.catch(() => { }); } catch (e) { } }
 const tiga = n => String(n).padStart(3, "0"), alamat = (s, a) => `https://everyayah.com/data/${qoriKini().folder}/${tiga(s)}${tiga(a)}.mp3`;
 export const ayatMain = () => _qari;
+let _tuntas = ""; /** ayat terakhir yang benar-benar selesai dibacakan (bukan dihentikan atau gagal) */
+export const ayatTuntas = () => _tuntas;
 export function hentiAyat() { _no++; clearTimeout(_jd); if (!_qari) return; _qari = ""; try { _el.pause(); } catch (e) { } if (_url) { URL.revokeObjectURL(_url); _url = ""; } aturAlam(); kabari(); }
 /** membacakan satu ayat; hasil: "main" | "gagal" | "batal" */
 export async function bacaAyat(s, a) {
-  hentiAyat(); hentiBicara(); if (statusMurottal().main) jedaMurottal(); const no = ++_no; _qari = `${s}:${a}`; aturAlam(); kabari(); if (!_el) _el = new Audio(); const el = _el;
-  el.onended = () => { if (no === _no) hentiAyat(); }; el.onerror = null;
+  hentiAyat(); _tuntas = ""; hentiBicara(); if (statusMurottal().main) jedaMurottal(); const no = ++_no; _qari = `${s}:${a}`; aturAlam(); kabari(); if (!_el) _el = new Audio(); const el = _el;
+  el.onended = () => { if (no === _no) { _tuntas = `${s}:${a}`; hentiAyat(); } }; el.onerror = null;
   try {
     const q = qoriKini().id; let b = null; try { b = await UN.ayatLokal(q, s, a); } catch (e) { } if (no !== _no) return "batal";
     if (b) _url = URL.createObjectURL(b); el.src = b ? _url : alamat(s, a); await el.play(); return no === _no ? "main" : "batal";

@@ -6,7 +6,7 @@ import { rng, acak, useHarian } from "./hariini.js";
 import { pasangHuruf } from "./quran.js";
 import { HURUF } from "./buku_peta.js";
 import { SURAH } from "./quran_meta.js";
-import { bunyi, bicara, izinAyat, bacaAyat, hentiAyat, ayatMain, useSuara } from "./kuis_suara.js";
+import { bunyi, bicara, izinAyat, bacaAyat, hentiAyat, ayatMain, ayatTuntas, useSuara } from "./kuis_suara.js";
 import { catatMain, catatMisi, klaimMisi, getar, Panggung } from "./kuis_dasar.js";
 import { Kelopak } from "./kebun.js";
 
@@ -23,7 +23,7 @@ const GAMES = [
   { id: "huruf", n: "Huruf kembar", w: "#2F7FC1", ajak: "Cari huruf yang sama." },
   { id: "tulis", n: "Tulis huruf", w: "#C2542B", ajak: "Ikuti hurufnya dengan jari." },
   { id: "hitung", n: "Ayo berhitung", w: "#1E8A6B", ajak: "Ada berapa?" },
-  { id: "hewan", n: "Hewan dalam Al-Qur'an", w: "#7A5BC0", ajak: "Cari hewannya." },
+  { id: "hewan", n: "Hewan di Al-Qur'an", w: "#7A5BC0", ajak: "Cari hewannya." },
   { id: "bayang", n: "Cari bayangan", w: "#B5476B", ajak: "Ini bayangan apa?" },
   { id: "kembar", n: "Kartu kembar", w: "#9A6A0B", ajak: "Buka dua kartu yang sama." },
   { id: "dengar", n: "Dengar surah", w: "#0E6B5D", ajak: "Pilih surah, lalu dengarkan." }];
@@ -114,7 +114,7 @@ function Dengar({ g }) {
   useSuara(); const { H } = useHarian(), [s, setS] = useState(0), [a, setA] = useState(0), [jalan, setJalan] = useState(false), [gagal, setGagal] = useState(false), kini = ayatMain(), lalu = useRef(""), ini = useRef({});
   const ayat = s ? H.pendek[s] || [] : []; ini.current = { s, a, jalan, n: ayat.length };
   const putar = async (x, i) => { setGagal(false); setA(i); setJalan(true); if (await bacaAyat(x, i + 1) === "gagal") { setGagal(true); setJalan(false); } };
-  useEffect(() => { const c = ini.current, dulu = lalu.current; lalu.current = kini; if (!dulu || kini || !c.jalan || dulu !== `${c.s}:${c.a + 1}`) return; if (c.a < c.n - 1) putar(c.s, c.a + 1); else { setJalan(false); { catatMain(5); bunyi("lulus", 2); bicara("Alhamdulillah, selesai."); } } }, [kini]);
+  useEffect(() => { const c = ini.current, dulu = lalu.current; lalu.current = kini; if (!dulu || kini || !c.jalan || dulu !== `${c.s}:${c.a + 1}` || ayatTuntas() !== dulu) return; if (c.a < c.n - 1) putar(c.s, c.a + 1); else { setJalan(false); catatMain(5); bunyi("lulus", 2); bicara("Alhamdulillah, selesai."); } }, [kini]);
   useEffect(() => () => hentiAyat(), []);
   const pilih = x => { izinAyat(); setS(x); putar(x, 0); };
   if (!s) return html`<div class="kl qz qb" style=${`--kw:${g.w}`}><${Panggung} judul=${g.n}><div class="qb-tanya"><h2>${g.ajak}</h2><${Ulangi} t=${g.ajak} /></div></${Panggung}><div class="wrap qz-isi"><div class="qb-surah">${SURAT.filter(n => H.pendek[n]).map(n => html`<button type="button" key=${n} onClick=${() => pilih(n)}><i><${Icon} n="play" s=${22} /></i><b>${surahN(n)}</b><small>${H.pendek[n].length} ayat</small></button>`)}</div></div></div>`;

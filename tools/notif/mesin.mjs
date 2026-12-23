@@ -138,6 +138,10 @@ export async function putaran({ db, fcm, I, now = new Date(), log = console.log,
   // Pesan (DM) & pengajuan izin lama tetap 60 hari. Sekali sehari, pukul 03.00–03.04 WIB.
   const SIMPAN_KABAR = 913;
   if (now.getHours() === 3 && now.getMinutes() < 5) {
+    // v9.30: papan peringkat kuis pekan lama (9-12 pekan lalu) dihapus; papan semua waktu tidak
+    try { for (let k = 9; k <= 12; k++) { const t = new Date(now.getTime() - ((now.getDay() + 6) % 7 + k * 7) * 864e5), w = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
+      for (const g of ["anak", "remaja", "dewasa"]) { const x = (await db.collection(`mk_papan/${w}/${g}`).limit(450).get()).docs; if (x.length) { const bk = db.batch(); x.forEach(d => bk.delete(d.ref)); await bk.commit(); } } } }
+    catch (e) { log("Gagal membersihkan mk_papan:", String(e.message || e).slice(0, 160)); }
     // v6.11: umpan balik 👍/👎 Asisten AI > 90 hari ikut dibersihkan
     for (const col of ["mk_kabarReaksi", "mk_kabarKomen", "mk_komenSuka", "mk_kabarAksi", "mk_album", "mk_albumFoto", "mk_izinAju", "mk_dm", "mk_umpanAI", "mk_galat", "mk_sukaTamu"]) { // v6.18 galat > 30 hari; sorotan TIDAK dihapus (permanen)
       const hari = ["mk_izinAju", "mk_dm"].includes(col) ? 60 : col === "mk_umpanAI" ? 90 : col === "mk_galat" ? 30 : SIMPAN_KABAR;
