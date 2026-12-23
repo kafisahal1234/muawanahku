@@ -40,6 +40,7 @@ export const PRIVASI_HTML = `
 <li>Catatan pendidikan disimpan selama santri belajar di pondok dan sesuai ketentuan arsip pondok.</li>
 <li>Posting Kabar beserta Barakallah dan komentarnya dihapus otomatis setelah 2,5 tahun; Story hilang setelah 24 jam.</li>
 <li>Admin, Mudir, dan Wadir bisa mengunduh data bidangnya ke Excel untuk arsip pondok. Berkasnya dibuat di perangkat dan tidak dikirim ke layanan lain.</li>
+<li>Stabilo, coretan pena, tanda halaman, dan catatan di pembaca kitab disimpan di akun Anda supaya tidak hilang saat ganti HP. Isinya hanya bisa dibuka lewat akun Anda, dan bisa Anda hapus kapan saja.</li>
 <li>Penanda bacaan Al-Qur'an, hitungan dzikir, dan pengaturan tampilan hanya disimpan di HP Anda.</li></ul>
 <h4>Keamanan</h4><p>Setiap akun dilindungi kata sandi (wali santri masuk dengan NIS dan kata sandi) dan dibatasi sesuai perannya oleh aturan keamanan database. Kata sandi disimpan dalam bentuk acak (hash), bukan teks asli. Koneksi ke server selalu terenkripsi (HTTPS).</p>
 <h4 id="hapus-akun">Hak Anda dan penghapusan akun/data</h4><ul>

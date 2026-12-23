@@ -2,7 +2,7 @@
 // - Stabilo per kata (seret di atas kata) dengan 5 warna; Pena (garis/coretan bebas) 6 warna × 3 ketebalan.
 // - Bilah alat: Geser (menggulir halaman) · Stabilo/Pena · Hapus · Urung · Selesai.
 // - Bendera = laporkan salah ketik: ketuk kata yang salah → tulis perbaikan → mk_koreksiKitab (dibaca pengelola).
-// Disimpan di HP: mq:mk-stb:<k> {"i-j": {w: warna}}, mq:mk-pena:<k> {i: [{c, w, W, p:[[x,y]]}]}, mq:mk-lapor:<k> (riwayat laporan).
+// Disimpan di HP lalu ikut akun (coret_akun.js): mq:mk-stb:<k> {"i-j": {w: warna}}, mq:mk-pena:<k> {i: [{c, w, W, p:[[x,y]]}]}, mq:mk-lapor:<k> (riwayat laporan).
 import { useState, useEffect } from "preact/hooks";
 import { html, nav, useApp, Icon, Sheet, SubHeader, Confirm, Empty } from "./ui.js";
 import { S, toast } from "./store.js";
@@ -91,7 +91,7 @@ export function BilahAlat({ alat, mode, setMode, warna, setWarna, tebal, setTeba
 
 // ---------- laporkan salah ketik ----------
 const namaSaya = () => { const u = nav.user; if (!u) return ""; if (u.kind === "staff") { const m = me(); return (m && (m.nama || m.panggilan)) || "Ustadz"; } return u.kind === "wali" ? "Wali santri" : ""; };
-const pelakuSaya = () => { const u = nav.user; return !u || u.kind === "tamu" ? "" : u.kind === "wali" ? "w_" + u.id : u.id; };
+export const pelakuSaya = () => { const u = nav.user; return !u || u.kind === "tamu" ? "" : u.kind === "wali" ? "w_" + u.id : u.id; };
 export function LembarLapor({ m, k, h, i, tutup }) {
   const [pilih, setPilih] = useState({}), [langkah, setLangkah] = useState(1), [teks, setTeks] = useState(""), [kirim, setKirim] = useState(false);
   const blok = h.blok.map(b => (b.ar ? [b.ar] : b.bait || [])).flat();

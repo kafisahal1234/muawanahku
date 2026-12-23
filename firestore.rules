@@ -435,6 +435,15 @@ service cloud.firestore {
         && request.resource.data.oleh == pelaku() && request.resource.data.nama is string && request.resource.data.nama.size() <= 80
         && request.resource.data.ts is number && id.size() <= 80;
     }
+    // v9.21 stabilo, pena, tanda halaman, catatan, dan kemajuan belajar di pembaca kitab: satu dokumen per akun per kitab, hanya pemiliknya
+    match /mk_coretan/{p}/kitab/{k} {
+      function teks(f) { return request.resource.data[f] is string && request.resource.data[f].size() <= 900000; }
+      allow read, delete: if masuk() && p == pelaku();
+      allow create, update: if masuk() && p == pelaku() && k.size() <= 30
+        && request.resource.data.keys().hasOnly(['stb', 'pena', 'tanda', 'catat', 'belajar', 'v', 'ts'])
+        && (!('belajar' in request.resource.data) || teks('belajar')) && teks('stb') && teks('pena') && teks('tanda') && teks('catat')
+        && request.resource.data.v is int && request.resource.data.ts is int;
+    }
     // v6.18 laporan galat aplikasi: dikirim otomatis oleh HP mana pun yang membuka aplikasi (juga tamu), dibaca & dihapus Admin
     match /mk_galat/{id} {
       allow read, delete: if admin();
