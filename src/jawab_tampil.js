@@ -7,7 +7,7 @@ import { inlineAI, TeksAI } from "./s_ai.js";
 import { MAZHAB } from "./fiqih_peta.js";
 import { susunJawab, pecahJawab, teksWa, vonisInti, kitabSumber, namaRujukan } from "./susun_jawab.js";
 export { namaRujukan };
-import { PENGINGAT, mintaCek } from "./pengingat.js";
+import { PENGINGAT, isiPengingat, mintaCek } from "./pengingat.js";
 import { jawabanPdf } from "./pdf_jawab.js";
 import { simpanFile } from "./pdf.js";
 
@@ -76,10 +76,10 @@ export function TombolJawab({ data, onPdf }) {
 // pengingat "bukan fatwa": selalu tampil (tidak bisa ditutup). data = jawabannya, untuk dikirim minta dicek ustadz
 export function Pengingat({ data }) {
   const cek = () => kirimWa(mintaCek(teksWa(data.tanya, data.t, data.sumber || [], { kutipan: data.kutipan, doa: data.doa })));
-  return html`<aside class="sj-ingat" role="note"><i aria-hidden="true"><${Icon} n="info" s=${17} w=${2.4} /></i><div><b>${PENGINGAT.judul}</b><p>${PENGINGAT.isi}</p>${data ? html`<button type="button" onClick=${cek}>Kirim untuk dicek</button>` : null}</div></aside>`;
+  return html`<aside class="sj-ingat" role="note"><i aria-hidden="true"><${Icon} n="info" s=${17} w=${2.4} /></i><div><b>${PENGINGAT.judul}</b><p>${isiPengingat(data && (data.sumber || []))}</p>${data ? html`<button type="button" onClick=${cek}>Kirim untuk dicek</button>` : null}</div></aside>`;
 }
 // strip pendek di atas jawaban, supaya terbaca sebelum isinya
-export const PengingatAtas = () => html`<p class="sj-ingat-atas"><${Icon} n="info" s=${15} w=${2.6} /><b>${PENGINGAT.judul}.</b> Bisa keliru, baca pengingat di bawah jawaban.</p>`;
+export const PengingatAtas = () => html`<p class="sj-ingat-atas"><${Icon} n="info" s=${15} w=${2.6} /><span><b>${PENGINGAT.judul}:</b> bukan fatwa. Catatannya ada di bawah jawaban.</span></p>`;
 // wajib dibaca sekali per akun di HP ini, sebelum membaca jawaban agama
 const kunciPaham = () => "mq:paham-bukan-fatwa:" + (nav.user ? nav.user.kind + ":" + (nav.user.id || "") : "tamu");
 const sudahPaham = k => { try { return localStorage.getItem(k) === "1"; } catch (e) { return false; } };
@@ -88,7 +88,7 @@ export function WajibPaham() {
   if (lewat === k || sudahPaham(k)) return null;
   const paham = () => { try { localStorage.setItem(k, "1"); } catch (e) { } setLewat(k); segar(x => x + 1); };
   return html`<div class="sj-wajib" role="alertdialog" aria-modal="true" aria-labelledby="sj-wajib-j"><div>
-    <i aria-hidden="true"><${Icon} n="info" s=${24} w=${2.4} /></i><h2 id="sj-wajib-j">Baca dulu: ini bukan fatwa</h2>
+    <i aria-hidden="true"><${Icon} n="info" s=${24} w=${2.4} /></i><h2 id="sj-wajib-j">Sebelum membaca jawaban</h2>
     <p>${PENGINGAT.isi}</p>
     <button type="button" class="utama" onClick=${paham}>Saya sudah baca dan paham</button>
     <button type="button" onClick=${() => nav.back()}>Kembali</button></div></div>`;
