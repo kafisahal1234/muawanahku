@@ -1,5 +1,5 @@
 #!/bin/bash
-# Uji aplikasi iPhone di simulator: isi web dari dist/ di komputer ini, bukan dari situs pondok.
+# Uji aplikasi iPhone di simulator (bash uji.sh iphone|ipad): isi web dari dist/ di komputer ini, bukan dari situs pondok.
 set -eo pipefail
 cp tools/ios/uji.html dist/uji.html
 python3 -m http.server 8765 -d dist >/dev/null 2>&1 &
@@ -12,7 +12,6 @@ pilih() { xcrun simctl list devices available -j | python3 -c "
 import json, sys
 d = [x for k, v in sorted(json.load(sys.stdin)['devices'].items()) if 'iOS' in k for x in v if x['name'].startswith('$1')]
 print(d[-1]['udid'])"; }
-IPHONE=$(pilih 'iPhone 1'); IPAD=$(pilih 'iPad')
 nyalakan() { # simulator di komputer GitHub kadang gagal menyala pada percobaan pertama
   local i
   for i in 1 2 3; do
@@ -27,7 +26,7 @@ nyalakan() { # simulator di komputer GitHub kadang gagal menyala pada percobaan 
 KODE=0
 UMUM=(-project MuawanahQu.xcodeproj -scheme MuawanahQu -derivedDataPath bangun CODE_SIGNING_ALLOWED=NO)
 gangguan() { # catatan uji
-  grep -qE "Timed out while requesting screenshot|process main thread busy" "$1" && return 0
+  grep -qE "Timed out while requesting screenshot|Timed out while evaluating UI query|process main thread busy" "$1" && return 0
   ! grep -qE "\*\* TEST (EXECUTE )?(FAILED|SUCCEEDED)" "$1" && return 0
   ! grep -q "Test Case" "$1" && grep -q "failed to initialize for UI testing" "$1"
 }
@@ -53,12 +52,14 @@ uji() { # nama, perangkat, pilihan
 }
 # dibuat sebelum simulator menyala, supaya keduanya tidak berebut tenaga komputer
 if ! xcodebuild build-for-testing "${UMUM[@]}" -destination "generic/platform=iOS Simulator" > hasil/bangun.log 2>&1; then grep -E "error:|\*\* " hasil/bangun.log | head -40; tail -n 30 hasil/bangun.log | cut -c1-600; exit 1; fi
-nyalakan "$IPHONE"
-uji iphone "$IPHONE" -skip-testing:Uji/UjiLayar/test5AdzanPertamaKali
-uji iphone-adzan "$IPHONE" -only-testing:Uji/UjiLayar/test5AdzanPertamaKali # sendiri, supaya bisa diulang tanpa uji lainnya
-xcrun simctl shutdown "$IPHONE" || true # satu perangkat pada satu waktu, supaya komputer uji tidak keberatan
-nyalakan "$IPAD"
-uji ipad "$IPAD" -only-testing:Uji/UjiLayar/test4Beranda
+if [ "$1" = ipad ]; then
+  HP=$(pilih 'iPad'); nyalakan "$HP"
+  uji ipad "$HP" -only-testing:Uji/UjiLayar/test4Beranda
+else
+  HP=$(pilih 'iPhone 1'); nyalakan "$HP"
+  uji iphone "$HP" -skip-testing:Uji/UjiLayar/test5AdzanPertamaKali
+  uji iphone-adzan "$HP" -only-testing:Uji/UjiLayar/test5AdzanPertamaKali # sendiri, supaya bisa diulang tanpa uji lainnya
+fi
 python3 - <<'PY'
 import json, pathlib, shutil
 for a in ("iphone", "iphone-adzan", "ipad"):

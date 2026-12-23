@@ -81,11 +81,12 @@ final class UjiLayar: XCTestCase {
         let selesai = app.buttons.matching(NSPredicate(format: "label IN %@", ["Done", "Close", "Selesai", "Tutup"])).firstMatch
         ada(selesai, 120, "Situs lain tidak terbuka di jendela baca")
         potret("6-situs-lain")
-        for _ in 1...3 where selesai.exists { // ketukan pertama kadang tidak sampai selama situsnya masih dimuat di komputer uji
-            selesai.tap()
+        for ke in 1...4 where selesai.exists { // jendela ini milik Safari: ketukan lewat namanya kadang tidak sampai, maka bergantian dengan letaknya di layar
+            if ke % 2 == 1 { selesai.tap() } else { app.coordinate(withNormalizedOffset: CGVector(dx: 0.092, dy: 0.095)).tap() }
             if selesai.waitForNonExistence(timeout: 20) { break }
         }
-        ada(app.buttons["Unduh berkas"], 60, "Halaman tidak kembali setelah jendela baca ditutup")
+        let tombol = selesai.exists ? app.buttons.allElementsBoundByIndex.map { "\($0.label) \($0.frame)" }.joined(separator: "; ") : ""
+        ada(app.buttons["Unduh berkas"], 60, "Halaman tidak kembali setelah jendela baca ditutup. Tombol: \(tombol)")
     }
 
     func test3TanpaInternet() {
@@ -99,10 +100,13 @@ final class UjiLayar: XCTestCase {
     func test4Beranda() {
         buka("8765/")
         ada(teks("Jadwal Sholat"), 60, "Beranda tidak tampil")
-        sleep(6)
+        sleep(12) // animasi pembuka menutupi Beranda dan lebih lama di komputer uji
         potret("8-beranda")
-        teks("Jadwal Sholat").tap()
-        if app.textFields["Nama"].waitForExistence(timeout: 15) { // tamu mengisi nama sekali sebelum membuka menu
+        for _ in 1...3 where !app.textFields["Nama"].exists && !teks("Atur adzan").exists {
+            teks("Jadwal Sholat").tap()
+            if teks("Atur adzan").waitForExistence(timeout: 15) { break }
+        }
+        if app.textFields["Nama"].exists { // tamu mengisi nama sekali sebelum membuka menu
             app.textFields["Nama"].tap()
             app.textFields["Nama"].typeText("Fulan\n")
             app.buttons["Dewasa"].tap()

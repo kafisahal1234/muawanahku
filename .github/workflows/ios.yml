@@ -14,6 +14,9 @@ jobs:
   ios:
     runs-on: macos-26-intel
     timeout-minutes: 110
+    strategy:
+      fail-fast: false
+      matrix: { perangkat: [iphone, ipad] } # masing-masing di komputer sendiri, supaya tidak berebut tenaga
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -24,7 +27,7 @@ jobs:
       - run: node test/sholat_ios.mjs
       - run: bash tools/ios/xcodegen.sh
       - run: npm ci && python3 build.py
-      - run: bash tools/ios/uji.sh
+      - run: bash tools/ios/uji.sh ${{ matrix.perangkat }}
       - name: Gambar hasil uji (ukuran kecil, tertulis di catatan)
         if: always()
         run: |
@@ -38,7 +41,7 @@ jobs:
           PY
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: hasil-ios, path: "ios/hasil/*.png\nios/hasil/*.log", retention-days: 7 }
+        with: { name: "hasil-ios-${{ matrix.perangkat }}", path: "ios/hasil/*.png\nios/hasil/*.log", retention-days: 7 }
 
   toko:
     if: github.event_name == 'workflow_dispatch'

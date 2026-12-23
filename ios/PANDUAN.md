@@ -26,4 +26,4 @@ Setelah itu alur **Aplikasi iPhone** → Run workflow mengirim aplikasinya ke Ap
 Notifikasi pondok (izin, setoran, pengumuman) di dalam aplikasi iPhone perlu kunci APNs dari akun Apple Developer, jadi dikerjakan setelah akunnya ada. Adzan tidak memerlukannya.
 
 ## Uji
-`node test/sholat_ios.mjs` dan `bash tools/ios/uji.sh` (Mac), atau otomatis di GitHub pada setiap PR yang mengubah folder ini.
+`node test/sholat_ios.mjs` dan `bash tools/ios/uji.sh iphone` atau `ipad` (Mac), atau otomatis di GitHub pada setiap PR yang mengubah folder ini.
