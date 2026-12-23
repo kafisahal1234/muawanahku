@@ -67,7 +67,9 @@ BAG = [("muqad", "Muqaddimah", "خُطْبَةُ الْكِتَابِ"), ("ilmu1
        ("sal1", "Rahasia Shalat, bab 1: Keutamaan shalat", "فَضَائِلُ الصَّلَاةِ"),
        ("sal2", "Rahasia Shalat, bab 2: Tata cara lahir", "كَيْفِيَّةُ الْأَعْمَالِ الظَّاهِرَةِ"),
        ("sal3", "Rahasia Shalat, bab 3: Syarat batin", "الشُّرُوْطُ الْبَاطِنَةُ مِنْ أَعْمَالِ الْقَلْبِ"),
-       ("sal4", "Rahasia Shalat, bab 4: Imam dan makmum", "الْإِمَامَةُ وَالْقُدْوَةُ")]
+       ("sal4", "Rahasia Shalat, bab 4: Imam dan makmum", "الْإِمَامَةُ وَالْقُدْوَةُ"),
+       ("sal5", "Rahasia Shalat, bab 5: Hari dan shalat Jum'at", "فَضْلُ الْجُمُعَةِ وَآدَابُهَا"),
+       ("sal6", "Rahasia Shalat, bab 6: Masalah yang sering terjadi", "مَسَائِلُ مُتَفَرِّقَةٌ")]
 d = {"id": "ihya", "judul": "Ihya' Ulumiddin", "ar": "إِحْيَاءُ عُلُوْمِ الدِّيْنِ", "satuan": "Halaman", "bagian": [{"id": i, "j": j, "ar": a, "fasal": [f["n"] for f in fasal if f["b"] == i]} for i, j, a in BAG if tulis[i]],
      "fasal": [{k: v for k, v in f.items() if k != "b"} for f in fasal]}
 OUT = os.path.join(D, "../../../src/kitab_ihya.js")
