@@ -102,6 +102,8 @@ import { UnduhData } from "./excel.js";
 import { CariSemua } from "./cari.js";
 import { PanduanMenu, PetunjukApung } from "./petunjuk.js";
 import * as UL from "./ulasan.js";
+import { LembarTamu, mulaiTamu } from "./tamu_id.js";
+import { DaftarTamu } from "./tamu_admin.js";
 import { terapkanTema, terapkanBahasa, terapkanUkuran, bahasa } from "./i18n.js";
 
 const SCREENS = {
@@ -119,7 +121,7 @@ const SCREENS = {
   tajwid: TJA.TajwidApp, tajwidBab: TJA.TajwidBab, tajwidMateri: TJA.TajwidMateri, tajwidUji: TJA.TajwidUji, tajwidMain: TJA.TajwidMain, bukuTopik: BP.BukuTopik, bukuLatihan: BP.BukuLatihan, bacaPdf: BP.BacaPdf,
   iqra: () => html`<${TJA.TajwidApp} tab="iqra" />`, maktabah: () => html`<${FQ.FiqihApp} tab="kitab" />`, maktabahKitab: MK.MaktabahKitab, maktabahBaca: MK.MaktabahBaca, maktabahPengarang: MK.MaktabahPengarang, koreksiKitab: MKC.KoreksiKitab, jadwalSaya: HM.JadwalSaya, story: KB.StoryLihat, storyBaru: KB.StoryBaru, storyPotong: KB.StoryPotongBaru,
   kesehatan: CS.Kesehatan, prestasi: CS.Prestasi, alpaBeruntun: CS.AlpaBeruntun, pantauan: PT.PantauanSantri, gabung: GB.Gabung, riwayatSaya: HM.RiwayatSaya, yyTahfidz: YY.YyTahfidz, yyKurikulum: YY.YyKurikulum, yyKesantrian: YY.YyKesantrian, yySdm: YY.YySdm, santri: SA.SantriDetail, raporList: SA.RaporList, raporView: SA.RaporView, kinerjaAll: SA.KinerjaAll,
-  profil: PF.Profil, laporanGalat: GL.LaporanGalat, laporanIsi: LI.LaporanIsi, akunSembunyi: LI.AkunSembunyi, ringkasBulan: RB.RingkasBulan, dokumen: DK.Dokumen, artikel: AR.Artikel, artikelBaca: AR.ArtikelBaca, artikelWeb: AR.ArtikelWeb, video: VD.VideoSemua, videoTonton: VD.VideoTonton, kuis: KL.KuisPintu, kuisTema: KL.KuisTema, kuisMain: KL.KuisMain, kuisGame: KuisGame, kuisSambung: KuisSambung, pasangAplikasi: PasangAplikasi, ulasan: UL.Ulasan, ulasanAdmin: UL.UlasanAdmin, kinerja: KN.Kinerja, sloganAdmin: SG.SloganAdmin, dokumenBaca: DK.DokumenBaca, kirimRingkas: RB.KirimRingkas, keamanan: PF.Keamanan, waliProfil: PF.WaliProfil, biodataAsrama: PF.BiodataAsrama, biodataSantri: PF.WaliProfil, laporan: LP.Laporan, laporanBaca: LP.LaporanBaca, laporanBagian: LP.LaporanBagian, notifikasi: NT.Notifikasi, kotakNotif: NT.KotakNotif, pengetahuanAI: PG.PengetahuanAI, notifRinci: NotifRinci,
+  profil: PF.Profil, laporanGalat: GL.LaporanGalat, laporanIsi: LI.LaporanIsi, akunSembunyi: LI.AkunSembunyi, ringkasBulan: RB.RingkasBulan, dokumen: DK.Dokumen, artikel: AR.Artikel, artikelBaca: AR.ArtikelBaca, artikelWeb: AR.ArtikelWeb, video: VD.VideoSemua, videoTonton: VD.VideoTonton, kuis: KL.KuisPintu, kuisTema: KL.KuisTema, kuisMain: KL.KuisMain, kuisGame: KuisGame, kuisSambung: KuisSambung, pasangAplikasi: PasangAplikasi, ulasan: UL.Ulasan, ulasanAdmin: UL.UlasanAdmin, daftarTamu: DaftarTamu, kinerja: KN.Kinerja, sloganAdmin: SG.SloganAdmin, dokumenBaca: DK.DokumenBaca, kirimRingkas: RB.KirimRingkas, keamanan: PF.Keamanan, waliProfil: PF.WaliProfil, biodataAsrama: PF.BiodataAsrama, biodataSantri: PF.WaliProfil, laporan: LP.Laporan, laporanBaca: LP.LaporanBaca, laporanBagian: LP.LaporanBagian, notifikasi: NT.Notifikasi, kotakNotif: NT.KotakNotif, pengetahuanAI: PG.PengetahuanAI, notifRinci: NotifRinci,
   cariSemua: CariSemua, saran: SR.SaranWali, saranWali: SR.SaranPimpinan, surveiIsi: SR.SurveiIsi, surveiHasil: SR.SurveiHasil, unduhData: UnduhData, panduanMenu: PanduanMenu,
   halaqahAdmin: HQ.HalaqahAdmin, halaqahEdit: HQ.HalaqahEdit,
   rekap: RM.RekapPintu, waliRekap: RK.WaliRekap, rekapDetail: RM.RekapDetailPintu, rekapTahfidz: RM.RekapTahfidz, rekapMapel: RM.RekapMapel, rekapAsrama: RM.RekapAsrama, rekapKesantrian: RM.RekapKesantrian, kalender: RK.Kalender, logUbah: KO.LogPerubahan, riwayatModul: KO.RiwayatModul,
@@ -149,27 +151,43 @@ function BottomNav({ wali }) {
     : html`<button class=${nav.tab === k ? "on" : ""} aria-current=${nav.tab === k ? "page" : null} onClick=${() => nav.setTab(k)}><i><${Icon} n=${ic} s=${24} w=${2.1} /></i><em>${lab}</em></button>`)}</nav>`;
 }
 // Navigasi samping khusus layar laptop/PC (di HP/tablet disembunyikan lewat CSS)
+// v9.43: di PC menu, rekap, dan daftar selebar ±1280px; formulir isian & bacaan tetap ±920px (kelas "sempit") supaya nama dan isiannya tidak berjauhan
+const LAYAR_SEMPIT = /^(akun|absenHalaqah|absenKelas|ziyadah|murojaah|manzil|tasmi|ujian|izinGuru|mutabaah|izinCatatan|khidmah|tahsin|ujianIqra|jurnalKelas|nilaiMapel|suratIzin|izinView|catatKembali|formBap|bapView|surat|piagam|raporView|tandaTangan|rencanaIsi|impor\w*|santriAdmin|akunAdmin|naikKelas|pengumuman|ubahSandi|yangBaru|privasi|bantuan|tentang|sholat|kabar\w*|album\w*|berandaAtur|semuaMenu|waliIzin|profil|keamanan|waliProfil|biodataSantri|notifikasi|kotakNotif|notifRinci|artikelBaca|artikelWeb|dokumenBaca|asisten|quran\w*|dzikir\w*|tasbih|tafsir\w*|kitab\w*|belajar\w*|saran|surveiIsi|ulasan|pasangAplikasi|penyimpanan|ringkasBulan|sloganAdmin|laporanBaca|laporanBagian|kontakUstadz|panduanMenu)$/;
+// v9.43: layar tujuan sebuah menu, dibaca dengan menjalankan tombolnya sebentar tanpa benar-benar berpindah → panel kiri tahu menu mana yang sedang dibuka
+const keMana = go => { let k = null; const asli = nav.go; nav.go = (s, p = {}) => { k = { s, p }; }; try { go(); } catch (e) { } finally { nav.go = asli; } return k; };
+function menuAktif(menu, tetap) { // layar paling dekat di tumpukan yang punya tempat di panel kiri; bila tidak ada → tab asalnya
+  const tj = menu.map(t => [t.label, keMana(t.go)]).filter(x => x[1]);
+  for (const e of [...nav.stack].reverse()) {
+    const c = tj.filter(([, k]) => k.s === e.screen && Object.keys(k.p).every(x => String(k.p[x]) === String((e.params || {})[x]))).sort((a, b) => Object.keys(b[1].p).length - Object.keys(a[1].p).length)[0];
+    if (tetap.includes(e.screen)) return { tetap: e.screen }; if (c) return { menu: c[0] };
+  }
+  return { tetap: nav.tab };
+}
 function SideNav({ wali }) {
   const u = nav.user, nama = wali ? "Wali " + L.santriAman(u.id).nama : L.staffAman(u.id).nama;
   const peran = wali ? "Wali santri" : L.staffAman(u.id).roles.map(r => L.ROLE_LABEL[r]).join(" · ");
   const items = wali ? [["home", "Beranda", "home"], ["hafalan", "Hafalan", "bookopen"], ["kabarTab", "Kabar", "kabar"], ["ananda", "Ananda", "heart"], ["akun", "Akun", "user"]]
     : tabStaf(L.staffAman(u.id)).map(x => (x[0] === "cari" ? ["cari", "Cari", "search"] : x[0] === "kabarTab" ? ["kabarTab", "Kabar Pondok", "kabar"] : x));
-  const baru = NT.kotakBelum() || all("pengumuman").filter(p => Date.now() - p.ts < 7 * 864e5).length, aktif = !nav.top;
-  return html`<aside class="side" aria-label="Navigasi">
+  const baru = NT.kotakBelum() || all("pengumuman").filter(p => Date.now() - p.ts < 7 * 864e5).length, panel = useRef(null);
+  const ada = new Set([...items.map(x => x[1]), "Jadwal Sholat", "Asisten AI", "Cari", "Kabar Pondok"]);
+  // v9.43: sama dengan menu Beranda akun ini (dulu Admin hanya melihat sebagian: Kurikulum, Rapor, Laporan, dll. tidak ada di panel)
+  const semuaMenu = wali ? [...HM.menuBeranda(null).semua, { icon: "award", label: "Rekap Ananda", color: "gold", go: () => nav.go("waliRekap") }] : HM.menuBeranda(me()).semua;
+  const menu = semuaMenu.filter(t => { const k = keMana(t.go); return !ada.has(t.label) && !(k && items.some(x => x[0] === k.s)); }); // yang sudah jadi tab (mis. Pantauan) tidak diulang
+  const kini = menuAktif(menu, [...items.map(x => x[0]), "sholat", "kotakNotif", "asisten", "cariSemua"]), di = k => (kini.tetap === k ? "on" : "");
+  // menu yang sedang dibuka selalu terlihat di panel (daftarnya panjang)
+  useEffect(() => { const p = panel.current, b = p && p.querySelector("button.on"); if (!b) return; const r = b.getBoundingClientRect(), h = p.clientHeight; if (r.top < 8 || r.bottom > h - 8) p.scrollTop += r.top - h / 2; }, [kini.menu || kini.tetap]);
+  return html`<aside class="side" aria-label="Navigasi" ref=${panel}>
     <div class="side-brand"><span class="ht-logo applogo"><img src=${APP_LOGO} alt="" /></span><div><b>Muawanah<i>Qu</i></b><small>Kampung Qur'an Al Muawanah</small></div></div>
     <button class="side-user" onClick=${() => nav.setTab("akun")}><${FotoAv} src=${fotoUser(u)} nama=${nama} size=${44} /><span><b>${nama}</b><small>${peran}</small></span></button>
-    <nav class="side-nav">${items.map(([k, lab, ic]) => html`<button class=${aktif && nav.tab === k ? "on" : ""} onClick=${() => nav.setTab(k)}><${Icon} n=${ic} s=${21} w=${2.2} /><span>${lab}</span></button>`)}
+    <nav class="side-nav">${items.map(([k, lab, ic]) => html`<button class=${di(k)} onClick=${() => nav.setTab(k)}><${Icon} n=${ic} s=${21} w=${2.2} /><span>${lab}</span></button>`)}
       <hr />
-      ${wali ? html`<button class=${nav.top && nav.top.screen === "cariSemua" ? "on" : ""} onClick=${() => nav.go("cariSemua")}><${Icon} n="search" s=${21} w=${2.2} /><span>Cari</span></button>` : null}
-      <button class=${nav.top && nav.top.screen === "sholat" ? "on" : ""} onClick=${() => nav.go("sholat")}><${Icon} n="clock" s=${21} w=${2.2} /><span>Jadwal Sholat</span></button>
-      <button class=${nav.top && nav.top.screen === "kotakNotif" ? "on" : ""} onClick=${() => nav.go("kotakNotif")}><${Icon} n="bell" s=${21} w=${2.2} /><span>Notifikasi</span>${baru ? html`<b class="side-badge">${baru}</b>` : null}</button>
-      ${aiAda() ? html`<button class=${nav.top && nav.top.screen === "asisten" ? "on" : ""} onClick=${() => nav.go("asisten")}><${Icon} n="chat" s=${21} w=${2.2} /><span>Asisten AI</span></button>` : null}</nav>
-    ${/* v5.88: di PC semua menu akun tampil di panel samping — tanpa batas 8 menu, tanpa harus lewat Atur */ ""}
-    ${(() => { const ada = new Set([...items.map(x => x[1]), "Jadwal Sholat", "Asisten AI", "Cari", "Kabar Pondok"]);
-      const menu = wali ? [["quranI", "Al-Qur'an", "teal", () => nav.go("quran")], ["tafsirI", "Terjemah & Tafsir", "teal", () => nav.go("tafsir")], ["doaI", "Dzikir & Doa", "teal", () => nav.go("dzikir")], ["pintu", "Izin & Kedisiplinan", "orange", () => nav.go("waliIzin")], ["award", "Rekap Ananda", "gold", () => nav.go("waliRekap")], ["tajwidI", "Tajwid & Iqra", "teal", () => nav.go("tajwid")], ["fiqihI", "Fiqih & Kitab", "teal", () => nav.go("fiqih")]].map(([icon, label, color, go]) => ({ icon, label, color, go }))
-        : HM.tilesFor(L.staffAman(u.id)).filter(t => !ada.has(t.label));
-      return menu.length ? html`<div class="side-menu"><small class="side-judul">Semua menu</small>${menu.map(t => { const w = WARNA[t.color] || WARNA.emerald;
-        return html`<button type="button" onClick=${t.go}><span class="side-ic" style=${`background:${w[2]}`}>${adaIkon(t.icon) ? html`<${Ikon} n=${t.icon} warna=${t.color} s=${20} />` : html`<${Icon} n=${t.icon} s=${17} c=${w[1]} w=${2.3} />`}</span><span class="side-lb">${t.label}</span>${t.badge ? html`<b class="side-badge">${t.badge > 99 ? "99+" : t.badge}</b>` : null}</button>`; })}</div>` : null; })()}
+      ${wali ? html`<button class=${di("cariSemua")} onClick=${() => nav.go("cariSemua")}><${Icon} n="search" s=${21} w=${2.2} /><span>Cari</span></button>` : null}
+      <button class=${di("sholat")} onClick=${() => nav.go("sholat")}><${Icon} n="clock" s=${21} w=${2.2} /><span>Jadwal Sholat</span></button>
+      <button class=${di("kotakNotif")} onClick=${() => nav.go("kotakNotif")}><${Icon} n="bell" s=${21} w=${2.2} /><span>Notifikasi</span>${baru ? html`<b class="side-badge">${baru}</b>` : null}</button>
+      ${aiAda() ? html`<button class=${di("asisten")} onClick=${() => nav.go("asisten")}><${Icon} n="chat" s=${21} w=${2.2} /><span>Asisten AI</span></button>` : null}</nav>
+    ${/* v5.88: di PC semua menu akun tampil di panel samping */ ""}
+    ${menu.length ? html`<div class="side-menu"><small class="side-judul">Semua menu</small>${menu.map(t => { const w = WARNA[t.color] || WARNA.emerald, on = kini.menu === t.label;
+      return html`<button type="button" class=${on ? "on" : ""} aria-current=${on ? "page" : null} onClick=${t.go}><span class="side-ic" style=${`background:${w[2]}`}>${adaIkon(t.icon) ? html`<${Ikon} n=${t.icon} warna=${t.color} s=${20} />` : html`<${Icon} n=${t.icon} s=${17} c=${w[1]} w=${2.3} />`}</span><span class="side-lb">${t.label}</span>${t.badge ? html`<b class="side-badge">${t.badge > 99 ? "99+" : t.badge}</b>` : null}</button>`; })}</div>` : null}
     <small class="side-foot">MuawanahQu ${SY.VERSI}</small></aside>`;
 }
 // v5.61 tanda tanpa sinyal: hanya ikon kecil di pojok (tidak menutupi layar); ketuk = penjelasan singkat
@@ -268,11 +286,12 @@ function App() {
   // Database terkunci per sesi: pengguna lama tanpa sesi / sesi yang tidak lagi sah diminta masuk ulang
   // v6.16 tamu (tanpa akun): hanya fitur umum, tidak membaca database pondok
   if (u && u.kind === "tamu") {
+    if (S.cloud) mulaiTamu();
     const top = nav.top, bolehTop = top && PB.LAYAR_TAMU.has(top.screen), Screen = bolehTop ? SCREENS[top.screen] : PB.TAMU_TABS[PB.TAMU_TABS[nav.tab] ? nav.tab : "home"];
     const key = bolehTop ? top.screen + JSON.stringify(top.params) + nav.depth : "tab-" + nav.tab;
     if (bolehTop && top.screen === "masuk") return html`<div class="app nonav tamu"><${HM.Login} /><${ToastHost} /></div>`;
     return html`<div class=${"app tamu" + (bolehTop ? " sub" : "")}>${layarLebar() ? html`<${PB.SisiTamu} />` : null}${nav.splash ? html`<${Splash} />` : null}<div class=${"scr dir-" + nav.dir} key=${key}><${Boundary}>${Screen ? html`<${Screen} ...${bolehTop ? top.params : {}} />` : null}</${Boundary}></div>
-      ${!online ? html`<${TandaLuring} n=${0} />` : null}<${PilPembaruan} />${bolehTop ? null : html`<${PB.TamuNav} />`}<${VD.PemutarGlobal} tab=${!bolehTop} /><${SH.PengingatSholat} /><${ToastHost} /></div>`;
+      ${!online ? html`<${TandaLuring} n=${0} />` : null}<${PilPembaruan} />${bolehTop ? null : html`<${PB.TamuNav} />`}<${VD.PemutarGlobal} tab=${!bolehTop} /><${SH.PengingatSholat} /><${LembarTamu} /><${ToastHost} /></div>`;
   }
   const sesiBeda = u && S.sesi && ((u.kind === "staff") !== (S.sesi.jenis === "staff") || (S.sesi.sid && u.kind === "staff" && S.sesi.sid !== u.id));
   if (u && (S.perluMasuk || S.sesiHabis || sesiBeda)) {
@@ -297,7 +316,7 @@ function App() {
   const tabOk = wali || tabStaf(L.staffAman(u.id)).some(x => x[0] === nav.tab);
   const Screen = top ? SCREENS[top.screen] : (wali ? WALI_TABS : STAFF_TABS)[tabOk ? nav.tab : "home"];
   const key = top ? top.screen + JSON.stringify(top.params) + nav.depth : "tab-" + nav.tab;
-  return html`<div class=${"app" + (top ? " sub" : "")}>${sp}${layarLebar() ? html`<${SideNav} wali=${wali} />` : null}<div class=${"scr dir-" + nav.dir} key=${key}><${Boundary}>${Screen ? html`<${Screen} ...${top ? top.params : {}} />` : null}</${Boundary}></div>
+  return html`<div class=${"app" + (top ? " sub" : "")}>${sp}${layarLebar() ? html`<${SideNav} wali=${wali} />` : null}<div class=${"scr dir-" + nav.dir + (LAYAR_SEMPIT.test(top ? top.screen : nav.tab) ? " sempit" : "")} data-l=${top ? top.screen : nav.tab} key=${key}><${Boundary}>${Screen ? html`<${Screen} ...${top ? top.params : {}} />` : null}</${Boundary}></div>
     ${S.terputus && !online ? html`<${TandaLuring} n=${S.antrean} />` : S.terputus ? html`<div class="sync-bar" role="alert"><span><b>Belum tersambung ke database pondok.</b> ${S.antrean ? `${S.antrean} input tersimpan sementara di HP, dikirim otomatis saat tersambung.` : "Data yang tampil mungkin belum terbaru."}</span><button type="button" onClick=${() => sambungUlang()} disabled=${S.menyambung}>${S.menyambung ? "Menyambung…" : "Coba lagi"}</button></div>`
       : !online ? html`<${TandaLuring} n=${S.antrean} />`
       : !S.ready ? html`<div class="loadpill kecil tunda" role="status">Menyambungkan data…</div>`

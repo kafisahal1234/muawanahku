@@ -8,7 +8,7 @@ Perkiraan biaya untuk ±200 akun: **Rp0 – ±Rp15 ribu per bulan** (sebagian be
 | Foto story/album/sorotan & video Beranda | Cloud Storage (`storage.rules`), cadangan otomatis ke cara lama bila gagal | Rp0 (≤ 5 GB, unduhan disimpan di HP) |
 | Cadangan database harian 7 hari + pekanan 14 pekan | Firestore backups (`siapkan.sh` langkah 4) | ±Rp500 – 2 rb |
 | Hapus otomatis story, catatan dilihat, pesan 60 hari, catatan notifikasi | TTL field `hapusPada` | Rp0 |
-| App Check (reCAPTCHA v3) + batas 100/30 pertanyaan AI per hari (staf/wali) | `src/cloud.js`, `src/ai.js` | Rp0 |
+| App Check (reCAPTCHA Enterprise) + batas 100/30 pertanyaan AI per hari (staf/wali) | `src/cloud.js`, `src/ai.js` | Rp0 |
 | Anggaran + email peringatan | Billing → Budgets | Rp0 |
 
 ## Urutan menyalakan (sekali saja)
@@ -18,7 +18,7 @@ Perkiraan biaya untuk ±200 akun: **Rp0 – ±Rp15 ribu per bulan** (sebagian be
 4. **GitHub → Settings → Secrets and variables → Actions → Variables**: `BLAZE = ya`, `WILAYAH_FIRESTORE = <lokasi>`.
    Lalu Actions → "Deploy Cloud Functions & Storage (Blaze)" → Run workflow.
 5. **App Check**: Firebase Console → App Check → Apps → hapus token debug lama (pernah tertulis di repo publik),
-   pastikan kunci reCAPTCHA v3 mengizinkan domain `login.muawanahqu.com` (dan alamat lama `muawanahku.santripay.com`); setelah AI dicoba berjalan, **Enforce** untuk
+   pastikan kunci reCAPTCHA Enterprise (menu Fraud Defense) mengizinkan domain `login.muawanahqu.com` (dan alamat lama `muawanahku.santripay.com`); setelah AI dicoba berjalan, **Enforce** untuk
    Firebase AI Logic (dan Firestore/Storage bila metriknya sudah ±100% permintaan sah).
 6. **Nyalakan sakelar**: di aplikasi (akun Admin) → Akun → Notifikasi → Pengaturan Admin → centang **Fitur paket Blaze**.
    Sebelum dicentang, aplikasi menyimpan foto seperti dulu (aman walau rules belum di-Publish).

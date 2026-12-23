@@ -15,6 +15,8 @@ import { GAME, GambarGame, bukaGame, gameHariIni } from "./kuis_game.js";
 import { Papan, Guci, IkonTab } from "./kuis_papan.js";
 import { useHarian, rng, acak, namaSurah } from "./hariini.js";
 import { Kuis, ambil, pengecoh, susun, mirip, soalLanjut, soalSurah, hasilSaya, infoPutaran } from "./kuis.js";
+import { LembarPemain, namaPemain } from "./kuis_pemain.js";
+import { TabJuara } from "./kuis_juara.js";
 
 const rentang = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 export const TEMA = [
@@ -96,26 +98,38 @@ const mainkan = (t, l) => { _sesi = null; bunyi("pilih"); bicara("Bismillah, ayo
 export function KuisPintu(p) { return p && p.bersama ? html`<${Kuis} />` : html`<${KuisRumah} />`; }
 // v9.3 (pengguna: "tampilan utamanya buat yang paling bagus"): layar permainan penuh dengan tiga tab. Tab terakhir diingat selama aplikasi terbuka.
 let _tab = "kebun";
+export const bukaJuara = () => { _tab = "juara"; nav.go("kuis"); }; // v9.38 loncat dari pencarian langsung ke papan juara
 function KuisRumah() {
-  useApp(); const [tab, setTab] = useState(_tab), d = data(), g = pangkat(d.poin), h = beruntunHari(), w = waktuLangit(), m = misi(), sisa = m.ok ? 0 : TUGAS.filter(([k, n]) => m[k] < n).length;
-  const ke = x => { if (x === tab) return; bunyi("ketuk"); _tab = x; setTab(x); window.scrollTo(0, 0); }, Isi = tab === "kebun" ? TabKebun : tab === "main" ? TabMain : TabTugas;
-  return html`<div class=${"kl kbn lbi w-" + w}><${Kepala} judul=${html`<span class="lb-diri"><span class="lb-hex" aria-hidden="true"><svg viewBox="0 0 40 44"><path d="M20 2l17 10v20L20 42 3 32V12z" /></svg><b>${g.no}</b></span><span class="lb-nm"><b>${g.nama}</b><span class="lb-bar" role="img" aria-label=${g.ke ? `${g.sisa} poin lagi menuju ${g.ke}` : "Tingkat tertinggi"}><i style=${`transform:scaleX(${Math.max(0.04, g.isi)})`}></i></span></span></span>`} kanan=${html`<span class="lb-poin"><${Icon} n="star" s=${17} /><b>${d.poin.toLocaleString("id-ID")}</b><span class="kl-sr"> poin</span></span>`} />
-    <div class=${"lb-isi t-" + tab} key=${tab}><${Isi} d=${d} m=${m} h=${h} g=${g} /></div>
-    <nav class="lb-tab" aria-label="Bagian kuis">${[["kebun", "Kebun"], ["main", "Permainan"], ["tugas", "Tugas"]].map(([x, n]) => html`<button type="button" key=${x} class=${tab === x ? "on" : ""} aria-current=${tab === x ? "page" : null} onClick=${() => ke(x)}><${IkonTab} n=${x} /><span>${n}</span>${x === "tugas" && sisa ? html`<em aria-label=${sisa + " tugas belum selesai"}>${sisa}</em>` : null}</button>`)}</nav></div>`;
+  useApp(); const [tab, setTab] = useState(_tab), [pemain, setPemain] = useState(false), d = data(), g = pangkat(d.poin), h = beruntunHari(), w = waktuLangit(), m = misi(), sisa = m.ok ? 0 : TUGAS.filter(([k, n]) => m[k] < n).length;
+  const ke = x => { if (x === tab) return; bunyi("ketuk"); _tab = x; setTab(x); window.scrollTo(0, 0); }, Isi = tab === "kebun" ? TabKebun : tab === "main" ? TabMain : tab === "juara" ? TabJuaraLayar : TabTugas;
+  return html`<div class=${"kl kbn lbi w-" + w}><${Kepala} judul=${html`<button type="button" class="lb-diri" aria-label=${`Pemain ${namaPemain()}, tingkat ${g.nama}. Ganti atau tambah nama`} onClick=${() => { bunyi("ketuk"); setPemain(true); }}><span class="lb-hex" aria-hidden="true"><svg viewBox="0 0 40 44"><path d="M20 2l17 10v20L20 42 3 32V12z" /></svg><b>${g.no}</b></span><span class="lb-nm"><b><span>${namaPemain()}</span><${Icon} n="down" s=${15} w=${3} /></b><small>${g.nama}</small><span class="lb-bar" role="img" aria-label=${g.ke ? `${g.sisa} poin lagi menuju ${g.ke}` : "Tingkat tertinggi"}><i style=${`transform:scaleX(${Math.max(0.04, g.isi)})`}></i></span></span></button>`} kanan=${html`<span class="lb-poin"><${Icon} n="star" s=${17} /><b>${d.poin.toLocaleString("id-ID")}</b><span class="kl-sr"> poin</span></span>`} />
+    <div class=${"lb-isi t-" + tab} key=${tab}><${Isi} d=${d} m=${m} h=${h} g=${g} ke=${ke} /></div>
+    <nav class="lb-tab" aria-label="Bagian kuis">${[["kebun", "Kebun"], ["main", "Permainan"], ["juara", "Juara"], ["tugas", "Tugas"]].map(([x, n]) => html`<button type="button" key=${x} class=${tab === x ? "on" : ""} aria-current=${tab === x ? "page" : null} onClick=${() => ke(x)}><${IkonTab} n=${x} /><span>${n}</span>${x === "tugas" && sisa ? html`<em aria-label=${sisa + " tugas belum selesai"}>${sisa}</em>` : null}</button>`)}</nav><${LembarPemain} open=${pemain} onClose=${() => setPemain(false)} /></div>`;
 }
+// v9.38 (pengguna: "dipisahkan, tapi tetap di dalam Kuis"): pintu khusus Sambung Ayat di tab Kebun & Permainan
+const BagianSambung = ({ besar }) => html`<button type="button" class=${"sb-pintu" + (besar ? " besar" : "")} onClick=${() => bukaGame("sambung")}><svg viewBox="0 0 64 48" width="64" height="48" aria-hidden="true"><rect x="2" y="2" width="60" height="44" rx="9" fill="#FFF8E7" /><path d="M54 15H34M28 15H10M54 26H44M22 26H10M54 37H24" stroke="#7A3B8F" stroke-width="4.5" stroke-linecap="round" /><rect x="25" y="20" width="16" height="12" rx="4" fill="#F6C54B" stroke="#8A5A05" stroke-width="2" stroke-dasharray="3 2.5" /></svg><span><b>Sambung Ayat</b><small>Hafalan per surah, 3 level</small></span><${Icon} n="right" s=${20} /></button>`;
 function TabKebun({ d }) {
   const total = TEMA.reduce((a, t) => a + lulus(t.id), 0), t = TEMA.find(x => x.id === d.akhir && berikut(x.id)) || TEMA.find(x => berikut(x.id)), l = t && berikut(t.id);
   const petak = x => { const n = lulus(x.id), tn = TANAMAN[x.id]; return html`<button type="button" key=${x.id} class=${t && t.id === x.id ? "kini" : ""} aria-label=${`${x.n}, pohon ${tn.n}, ${n} dari 5 level lulus`} onClick=${() => { bunyi("daun"); nav.go("kuisTema", { t: x.id }); }}><${Pohon} t=${x.id} bt=${semuaBintang(x.id)} /><span class="kbn-papan"><b>${x.n}</b><i aria-hidden="true">${[1, 2, 3, 4, 5].map(k => html`<u class=${bintang(x.id, k) ? "on" : ""}></u>`)}</i></span></button>`; };
   return html`<${Langit} kelas="lobi"><${Papan}>Kebun Ilmu</${Papan}></${Langit}>
     <div class="kbn-lahan"><div class="kbn-baris r1"><${Bukit} k=${1} />${TEMA.slice(0, 3).map(petak)}</div><div class="kbn-baris r2"><${Bukit} k=${2} />${TEMA.slice(3).map(petak)}</div><${Lebah} kelas="jalan" s=${30} /><${Lebah} kelas="jalan b2" s=${24} /><${Kupu} k=${1} /><${Kupu} k=${2} /></div>
-    <div class="lb-aksi">${t ? html`<button type="button" class="kl-utama" onClick=${() => mainkan(t.id, l)}><${Icon} n="play" s=${24} /><span><b>${total ? "Lanjut main" : "Mulai main"}</b><small>${t.n}, level ${l}: ${t.lv[l - 1]}</small></span></button>` : html`<button type="button" class="kl-utama" onClick=${() => mainkan("campur", 0)}><${Icon} n="play" s=${24} /><span><b>Main campuran</b><small>Kebun sudah lengkap. 6 soal dari semua tema</small></span></button>`}</div>`;
+    <div class="lb-aksi">${t ? html`<button type="button" class="kl-utama" onClick=${() => mainkan(t.id, l)}><${Icon} n="play" s=${24} /><span><b>${total ? "Lanjut main" : "Mulai main"}</b><small>${t.n}, level ${l}: ${t.lv[l - 1]}</small></span></button>` : html`<button type="button" class="kl-utama" onClick=${() => mainkan("campur", 0)}><${Icon} n="play" s=${24} /><span><b>Main campuran</b><small>Kebun sudah lengkap. 6 soal dari semua tema</small></span></button>`}<${BagianSambung} /></div>`;
 }
 function TabMain({ d }) {
   const gh = gameHariIni(), hs = hasilSaya(), ip = infoPutaran(), sm = Object.values(d.sm || {}).reduce((a, x) => a + x, 0);
   return html`<${Langit} kelas="lobi"><${Papan}>Permainan</${Papan}></${Langit}><div class="wrap kl-isi">
-    <div class="gm-rak">${[...GAME].sort((a, b) => (b.id === gh) - (a.id === gh)).map(x => { const s = (d.g || {})[x.id]; return html`<button type="button" key=${x.id} class=${"gm-k g-" + x.id + (x.id === gh ? " utama" : "")} onClick=${() => bukaGame(x.id)}><${GambarGame} g=${x.id} /><span>${x.id === gh ? html`<em>Hari ini poin 2 kali lipat</em>` : null}<b>${x.n}</b><small>${!s ? x.ket : x.id === "sambung" ? `${sm} bintang` : `Tingkat ${s.tk}`}</small></span></button>`; })}
+    <button type="button" class="kl-cari" onClick=${() => nav.go("cariSemua")}><${Icon} n="search" s=${19} w=${2.4} /><span>Cari surah, doa, fiqih, kitab…</span></button><${BagianSambung} besar=${true} /><div class="gm-rak">${[...GAME].sort((a, b) => (b.id === gh) - (a.id === gh)).map(x => { const s = (d.g || {})[x.id]; return html`<button type="button" key=${x.id} class=${"gm-k g-" + x.id + (x.id === gh ? " utama" : "")} onClick=${() => bukaGame(x.id)}><${GambarGame} g=${x.id} /><span>${x.id === gh ? html`<em>Hari ini poin 2 kali lipat</em>` : null}<b>${x.n}</b><small>${!s ? x.ket : x.id === "sambung" ? `${sm} bintang` : `Tingkat ${s.tk}`}</small></span></button>`; })}
       <button type="button" class="gm-k g-campur lebar" onClick=${() => mainkan("campur", 0)}><span><b>Main campuran</b><small>6 soal dari semua tema yang sudah terbuka</small></span><${Icon} n="play" s=${26} /></button>
       <button type="button" class="gm-k g-bersama lebar" onClick=${() => nav.go("kuis", { bersama: 1 })}><span><b>Kuis bersama</b><small>${hs ? `Skor Anda ${hs.skor} dari 5. Soal baru hari ${ip.baru}` : `5 soal yang sama untuk semua, sampai ${ip.sampai}`}</small></span><${Icon} n="users" s=${26} w=${2.2} /></button></div></div>`;
+}
+function TabJuaraLayar({ ke }) { return html`<${Langit} kelas="lobi"><${Papan}>Papan Juara</${Papan}></${Langit}><${TabJuara} main=${() => ke("main")} />`; }
+// v9.38 lencana prestasi: dihitung dari kemajuan pemain ini, tidak pernah hilang (hari beruntun memakai rekor terpanjang)
+function Lencana({ d }) {
+  const sm = Object.keys(d.sm || {}), lv = Object.values(d.b || {}).flatMap(x => Object.values(x)), hari = Math.max(d.maks || 0, d.hari.n || 0);
+  const l = [["Langkah pertama", d.poin > 0 ? 1 : 0, 1], ["3 hari beruntun", hari, 3], ["7 hari beruntun", hari, 7], ["Hafal pertama", sm.filter(k => k.endsWith(".1")).length, 1],
+    ["10 bagian hafalan", sm.filter(k => k.endsWith(".1")).length, 10], ["500 poin", d.poin, 500], ["10 dahan tumbuh", lv.length, 10], ["10 level bintang 3", lv.filter(x => x === 3).length, 10]];
+  const dapat = l.filter(x => x[1] >= x[2]).length;
+  return html`<section class="lb-kt"><h2>Lencana ${dapat} dari ${l.length}</h2><ul class="ln">${l.map(([n, a, z], i) => html`<li key=${n} class=${a >= z ? "ok" : ""} style=${`--k:${i}`}><span class="ln-ic" aria-hidden="true"><${Icon} n=${a >= z ? "star" : "lock"} s=${22} w=${2.2} /></span><b>${n}</b><small>${a >= z ? "Diraih" : `${Math.min(a, z)} dari ${z}`}</small></li>`)}</ul></section>`;
 }
 function TabTugas({ d, m, h, g }) {
   const v = TUGAS.map(([k, n]) => Math.min(1, m[k] / n)), isi = v.reduce((a, x) => a + x, 0) / TUGAS.length;
@@ -123,6 +137,7 @@ function TabTugas({ d, m, h, g }) {
     <section class=${"ks-misi" + (m.ok ? " ok" : "")}><div class="lb-guci"><${Guci} isi=${m.ok ? 1 : isi} /><div><h2>${m.ok ? "Guci madu sudah penuh" : "Penuhi guci madu"}</h2><p>${m.ok ? `Hadiah ${HADIAH_MISI} poin sudah masuk. Besok ada tugas baru.` : `Selesaikan tiga tugas hari ini, hadiahnya ${HADIAH_MISI} poin.`}</p></div></div>
       <ul>${TUGAS.map(([k, n, tx], i) => { const x = Math.min(n, m[k]); return html`<li key=${k} class=${x >= n ? "ok" : ""}><i aria-hidden="true">${x >= n ? html`<${Icon} n="check" s=${15} w=${3.2} />` : null}</i><span>${tx}<u aria-hidden="true"><s style=${`transform:scaleX(${v[i]})`}></s></u></span><b>${x} dari ${n}</b></li>`; })}</ul></section>
     <section class="lb-kt"><h2>${h > 1 ? `${h} hari beruntun` : h ? "Sudah main hari ini" : "Main setiap hari"}</h2><div class="lb-pekan">${pekanMain().map(x => html`<span key=${x.t} class=${(x.main ? "on" : "") + (x.kini ? " kini" : "")}><i>${x.main ? html`<${Icon} n="check" s=${17} w=${3.2} />` : null}</i><small>${x.n}</small></span>`)}</div></section>
+    <${Lencana} d=${d} />
     <section class="lb-kt"><h2>Tingkat Anda</h2><ol class="lb-tk">${langkah.map(([p, n], i) => html`<li key=${n} class=${i + 1 < g.no ? "ok" : i + 1 === g.no ? "kini" : ""}><span class="lb-hex" aria-hidden="true"><svg viewBox="0 0 40 44"><path d="M20 2l17 10v20L20 42 3 32V12z" /></svg><b>${i + 1}</b></span><span><b>${n}</b><small>${i + 1 === g.no && g.ke ? `${g.sisa} poin lagi menuju ${g.ke}` : `${p.toLocaleString("id-ID")} poin`}</small></span></li>`)}</ol></section></div>`;
 }
 // jalur level: batu pijakan kiri-kanan bergantian menuju pohon temanya
