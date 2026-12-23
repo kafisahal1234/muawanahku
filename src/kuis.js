@@ -18,6 +18,7 @@ import { Ikon } from "./ikon.js";
 import { Kepala, Pilihan, Beruntun, Rayakan, Bintang3, catatMisi, getar, puji, bilang } from "./kuis_dasar.js";
 import { Tetes, Lebah } from "./kebun.js";
 import { bunyi, bicara, semangat, bacaNanti, izinAyat, hentiAyat, TombolAyat } from "./kuis_suara.js";
+import { idPemain } from "./kuis_pemain.js";
 
 const MUSHAF = "Mushaf Al-Qur'an Standar Indonesia (Kemenag RI)";
 export const JUMLAH = 5;
@@ -108,15 +109,16 @@ export function soalPekan(H, pk = putaranIni()) {
 }
 
 // ---------- skor ----------
-const kunciLokal = pk => `mq:kuis:${pelaku() || "tamu"}:${pk}`;
+// v9.36 nama tambahan (kuis_pemain.js) main sendiri di HP; hanya pemain utama yang masuk papan juara
+const kunciLokal = pk => `mq:kuis:${pelaku() || "tamu"}${idPemain() ? "#" + idPemain() : ""}:${pk}`;
 export function hasilSaya(pk = putaranIni()) {
   let lok = null; try { lok = JSON.parse(localStorage.getItem(kunciLokal(pk)) || "null"); } catch (e) { }
-  const p = pelaku(), d = p ? (S.data.kuis || {})[pk + "__" + p] : null;
+  const p = idPemain() ? "" : pelaku(), d = p ? (S.data.kuis || {})[pk + "__" + p] : null;
   if (lok) return lok; if (d) return { skor: d.skor, ms: d.ms, ts: d.ts }; return null;
 }
 async function simpanHasil(pk, h) {
   try { localStorage.setItem(kunciLokal(pk), JSON.stringify(h)); } catch (e) { }
-  const p = pelaku(); if (!p) return;
+  const p = pelaku(); if (!p || idPemain()) return;
   await put("kuis", pk + "__" + p, { pekan: pekanIni(pk), putaran: pk, oleh: p, skor: h.skor, ms: h.ms, ts: h.ts });
 }
 export function papan(pk) {

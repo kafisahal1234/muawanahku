@@ -1,4 +1,4 @@
-// v9.32 Pantauan Aplikasi (Admin): siapa yang aktif (sekarang dan per jangka waktu), galat di HP pengguna, dan biaya per bulan.
+// v9.44 Pantauan Aplikasi (Admin): siapa yang aktif (sekarang dan per jangka waktu), galat di HP pengguna, dan biaya per bulan.
 // Sumber: src/pakai.js (mk_hadir, mk_pakai), src/galat.js, dan tools/pantau/biaya.mjs (mk_biaya, ditulis server).
 import { useState, useEffect, useMemo } from "preact/hooks";
 import { html, nav, useApp, Icon, SubHeader, Seg, Card, Btn, Empty, Kerangka, SearchBox } from "./ui.js";

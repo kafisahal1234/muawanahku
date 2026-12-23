@@ -84,10 +84,11 @@ try {
     else if (N.user && N.tab !== "home") pindah("tab", () => { N.dir = "back"; N.tab = "home"; nemit(); });
   });
 } catch (e) { }
+let penjaga = null; export const pasangPenjaga = f => { penjaga = f; }; // v9.25: dipanggil sebelum layar dibuka; true = tahan (tamu mengisi nama dulu)
 export const nav = {
   get user() { return N.user; }, get tab() { return N.tab; }, get dir() { return N.dir; }, get splash() { return N.splash; }, get kembali() { return N.kembali; }, endSplash() { N.splash = false; nemit(); }, get top() { return N.stack[N.stack.length - 1]; }, get depth() { return N.stack.length; }, get stack() { return N.stack; },
   setUser(u, opt = {}) { try { pakaiAkun(u, !!opt.kembali || !!(u && localStorage.getItem("mq:panduan:" + (u.kind === "wali" ? "wali" : "staff")))); } catch (e) { } unwind(); TR.lupakanTab(); N.user = u; N.stack = []; N.tab = "home"; N.dir = "tab"; N.splash = !!(u && opt.splash); N.kembali = !!opt.kembali; try { if (u) { localStorage.setItem("mk_user", JSON.stringify(u)); if (u.kind !== "tamu") localStorage.setItem("mq:pernah-akun", "1"); } else { localStorage.removeItem("mk_user"); localStorage.removeItem("mk_kerangka_v1"); sessionStorage.removeItem("mk_user"); } } catch (e) { } nemit(); },
-  go(screen, params = {}) { pindah("fwd", () => { N.dir = "fwd"; const p = TR.bolehGerak() ? true : null; simpanTempat(null); /* v6.50: tanpa salinan layar (berat) — geser kembali sudah dihapus */ N.stack.push({ screen, params }); dorong(); nemit(); keAtas(); TR.maju(p); }); },
+  go(screen, params = {}) { if (penjaga && penjaga(screen, params)) return; pindah("fwd", () => { N.dir = "fwd"; const p = TR.bolehGerak() ? true : null; simpanTempat(null); /* v6.50: tanpa salinan layar (berat) — geser kembali sudah dihapus */ N.stack.push({ screen, params }); dorong(); nemit(); keAtas(); TR.maju(p); }); },
   replace(screen, params = {}) { pindah("fwd", () => { N.dir = "fwd"; N.stack[N.stack.length - 1] = { screen, params }; nemit(); keAtas(); }); },
   back() { const p = lepasPopup(); if (live > 0) { try { kembaliKode = true; history.go(-(p + 1)); return; } catch (e) { kembaliKode = false; } } else if (p) { try { abaikanSatu(); history.go(-p); } catch (e) { } } if (N.stack.length) popLayar(true); },
   home() { pindah("back", () => { unwind(); N.dir = "back"; N.stack = []; N.tab = "home"; nemit(); keAtas(); }); },

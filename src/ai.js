@@ -7,11 +7,25 @@ import { nav } from "./ui.js";
 import { ymdWib as L_today, kini } from "./waktu.js";
 import { catatAI, catatTanya } from "./pakai.js";
 import { firebaseApp, V, imp, bacaDoc, tulisDoc } from "./cloud.js";
+import { KONFIG_GRATIS, KUNCI_SITUS_GRATIS } from "./ai_gratis.js";
 
 // Urutan: cepat dulu. 3.6 Flash (pikir minimal) → 3.5 Flash-Lite (tercepat) → 3.8 Flash → 2.5 Flash
 const MODELS = ["gemini-3.6-flash", "gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-2.5-flash"];
 const MODEL_RINGAN = "gemini-3.5-flash-lite";
 const LS = "mk_ai_model_v2";
+// Jalur gratis (Tanya Kitab): proyek kedua tanpa penagihan. Jatah dan model pilihannya dicatat terpisah dari proyek utama.
+const MODELS_GRATIS = [...MODELS, "gemini-3.5-flash", "gemini-3.1-flash-lite"];
+export const adaGratis = () => !!(KONFIG_GRATIS.apiKey && KONFIG_GRATIS.projectId && KONFIG_GRATIS.appId && KUNCI_SITUS_GRATIS);
+let _gratis = null;
+function instansiGratis(ai) {
+  if (!_gratis) _gratis = (async () => {
+    const [{ initializeApp }, ac] = await Promise.all(["app", "app-check"].map(m => imp(`https://www.gstatic.com/firebasejs/${V}/firebase-${m}.js`)));
+    const app = initializeApp(KONFIG_GRATIS, "gratis");
+    ac.initializeAppCheck(app, { provider: new ac.ReCaptchaEnterpriseProvider(KUNCI_SITUS_GRATIS), isTokenAutoRefreshEnabled: true });
+    return ai.getAI(app, { backend: new ai.GoogleAIBackend() });
+  })().catch(e => { _gratis = null; throw e; });
+  return _gratis;
+}
 let sampleP = null, aiMod = null;
 // Kecepatan: model Gemini Flash bawaannya "berpikir" tingkat MEDIUM sebelum menjawab (bisa belasan detik).
 // Tanya-jawab & ringkasan cukup tingkat LOW; Gemini 2.5 Flash berpikirnya dimatikan. Impor data (JSON) tetap bawaan agar teliti.
@@ -86,9 +100,9 @@ function bersihJSON(t) {
 
 // v6.6 model yang kena batas (429) didinginkan sebentar → tidak dicoba lagi (hemat kuota & lebih cepat)
 const LS_DINGIN = "mq:ai-dingin";
-const bacaDingin = () => { try { return JSON.parse(localStorage.getItem(LS_DINGIN) || "{}"); } catch (e) { return {}; } };
+const bacaDingin = (k = LS_DINGIN) => { try { return JSON.parse(localStorage.getItem(k) || "{}"); } catch (e) { return {}; } };
 const jedaDari = e => { const m = String((e && e.message) || e || ""), a = m.match(/retry(?:Delay)?["\s:]*(?:in\s*)?"?([\d.]+)\s*s/i); return a ? Math.min(90, Math.ceil(Number(a[1]))) : 60; };
-function dinginkan(m, e) { const d = bacaDingin(); d[m] = Date.now() + jedaDari(e) * 1e3; try { localStorage.setItem(LS_DINGIN, JSON.stringify(d)); } catch (x) { } }
+function dinginkan(m, e, k = LS_DINGIN) { const d = bacaDingin(k); d[m] = Date.now() + jedaDari(e) * 1e3; try { localStorage.setItem(k, JSON.stringify(d)); } catch (x) { } }
 const kuotaPenuh = e => /\b429\b|quota|RESOURCE_EXHAUSTED/i.test(String((e && (e.message || e.code)) || e || ""));
 function pesanGalat(e) {
   const m = String((e && (e.message || e.code)) || e || ""), st = (m.match(/\[(\d{3})/) || [])[1] || "";
@@ -98,7 +112,7 @@ function pesanGalat(e) {
   if (typeof navigator !== "undefined" && navigator.onLine === false || /Failed to fetch|NetworkError|network/i.test(m)) return "Asisten AI butuh internet. Sambungkan HP ke internet lalu coba lagi — menu lain tetap bisa dipakai tanpa sinyal.";
   if (/app ?check|appcheck|UNAUTHENTICATED/i.test(m) || st === "401") return `AI ditolak pemeriksaan keamanan${kode}. Tutup lalu buka lagi aplikasi. Bila tetap begini, Admin perlu mendaftarkan alamat ${typeof location !== "undefined" ? location.hostname : "aplikasi"} di reCAPTCHA (kunci App Check).`;
   if (/api-not-enabled|SERVICE_DISABLED|has not been used|is disabled/i.test(m)) return "AI belum diaktifkan di Firebase" + kode + ". Admin perlu membuka Firebase → AI Logic → Get started (pilih Gemini Developer API).";
-  if (/429|quota|RESOURCE_EXHAUSTED/i.test(m)) return "Kuota AI gratis pondok sedang habis (dipakai bersama semua akun). Coba lagi 1 menit lagi. Bila sering terjadi, Admin bisa mengaktifkan paket berbayar di Firebase (biaya sangat kecil).";
+  if (/429|quota|RESOURCE_EXHAUSTED/i.test(m)) return "Jatah AI sedang habis atau belum aktif (dipakai bersama semua akun). Coba lagi nanti. Bila terus begini, Admin perlu memeriksa jatah dan saldo di Google AI Studio.";
   if (/not_granted/i.test(m)) return "Izin memakai AI belum diberikan.";
   if (st === "403") return "AI ditolak server" + kode + ": " + m.replace(/^.*\]\s*/, "").slice(0, 160);
   if (/Failed to fetch|NetworkError|network|offline/i.test(m)) return "Tidak tersambung ke internet. Periksa koneksi lalu coba lagi.";
@@ -173,20 +187,21 @@ export async function tanyaAI({ teks, sistem = "", berkas = [], json = false }) 
 
 // ---------- Percakapan bergaya Gemini: multi-giliran, jawaban mengalir (streaming), bisa dihentikan ----------
 // riwayat: [{ r: "u" | "a", t }] (tanpa pesan galat); berkas: lampiran giliran ini; onTeks(teksSejauhIni); berhenti() → true untuk menghentikan
-async function chatGemini({ sistem, riwayat, teks, berkas, onTeks, berhenti, alat, onTahap, cepat, suhu = 0.6 }) {
+async function chatGemini({ sistem, riwayat, teks, berkas, onTeks, berhenti, alat, onTahap, cepat, suhu = 0.6, gratis }) {
   const app = firebaseApp(); if (!app) throw new Error("Database belum tersambung, AI belum bisa dipakai.");
   if (!aiMod) aiMod = imp(`https://www.gstatic.com/firebasejs/${V}/firebase-ai.js`);
-  const ai = await aiMod, inst = instansi(ai, app);
+  const ai = await aiMod, inst = gratis ? await instansiGratis(ai) : instansi(ai, app);
+  const daftar = gratis ? MODELS_GRATIS : MODELS, kLS = gratis ? LS + "_gratis" : LS, kDingin = gratis ? LS_DINGIN + "-gratis" : LS_DINGIN;
   const contents = [];
   riwayat.forEach(x => { const role = x.r === "u" ? "user" : "model", last = contents[contents.length - 1]; if (last && last.role === role) last.parts[0].text += "\n\n" + x.t; else contents.push({ role, parts: [{ text: x.t }] }); });
   while (contents.length && contents[0].role !== "user") contents.shift();
   const parts = [{ text: teks }, ...(berkas || []).map(b => ({ inlineData: { mimeType: b.mime, data: b.b64 } }))], last = contents[contents.length - 1];
   if (last && last.role === "user") last.parts.push(...parts); else contents.push({ role: "user", parts });
-  const suka = localStorage.getItem(LS), urutBiasa = suka ? [suka, ...MODELS.filter(m => m !== suka)] : MODELS;
+  const suka = localStorage.getItem(kLS), urutBiasa = suka ? [suka, ...daftar.filter(m => m !== suka)] : daftar;
   // v6.4: pertanyaan umum (menulis, cara pakai, sapaan) → model teringan dulu tanpa alat database = jawaban mulai jauh lebih cepat
   const urutAwal = cepat ? [MODEL_RINGAN, ...urutBiasa.filter(m => m !== MODEL_RINGAN)] : urutBiasa;
   // v6.6: lewati model yang baru kena batas; bila semua sedang dingin, tunggu yang paling cepat pulih (maks. 25 dtk) lalu coba sekali
-  const dg = bacaDingin(), kini = Date.now();
+  const dg = bacaDingin(kDingin), kini = Date.now();
   let urut = urutAwal.filter(m => !(dg[m] > kini));
   if (!urut.length) {
     const m0 = urutAwal.reduce((a, b) => (dg[a] <= dg[b] ? a : b)), tunggu = Math.ceil((dg[m0] - kini) / 1e3);
@@ -195,7 +210,7 @@ async function chatGemini({ sistem, riwayat, teks, berkas, onTeks, berhenti, ala
     urut = [m0];
   }
   let akhir = null, penuh = false; // penuh = model sebelumnya hanya kena batas sementara → jangan jadikan model cadangan sebagai pilihan tetap
-  const ingat = m => { if (!penuh) try { localStorage.setItem(LS, m); } catch (e) { } };
+  const ingat = m => { if (!penuh) try { localStorage.setItem(kLS, m); } catch (e) { } };
   for (const m of urut) {
     const pk = cfgPikir(ai, m);
     for (const pakai of pk ? [true, false] : [false]) {
@@ -241,25 +256,26 @@ async function chatGemini({ sistem, riwayat, teks, berkas, onTeks, berhenti, ala
         if (out) return out.trim();
         if (pakai && galatPikir(e)) { catatTolak(m); continue; }
         if (/\b404\b|not found|is not supported|NOT_FOUND|unknown model|deprecated|retired/i.test(String(e && e.message))) break;
-        if (kuotaPenuh(e)) { dinginkan(m, e); penuh = true; break; } // batas per model → coba model berikutnya (kuotanya terpisah); v8.70: diistirahatkan dulu
+        if (kuotaPenuh(e)) { dinginkan(m, e, kDingin); penuh = true; break; } // batas per model → coba model berikutnya (kuotanya terpisah); v8.70: diistirahatkan dulu
         throw e;
       }
     }
   }
   throw akhir || new Error("Model AI tidak ditemukan.");
 }
-export async function ngobrolAI({ sistem = "", riwayat = [], teks, berkas = [], onTeks, berhenti, alat, onTahap, cepat, suhu }) {
+export async function ngobrolAI({ sistem = "", riwayat = [], teks, berkas = [], onTeks, berhenti, alat, onTahap, cepat, suhu, gratis }) {
   const mesin = aiMesin();
   try {
     if (mesin === "gemini") {
       hitungAI();
+      const pakaiGratis = !!gratis && adaGratis();
       // Alat database dipakai bila tidak pernah ditolak server; bila gagal, ulangi tanpa alat (konteks data tetap ada)
       const LS_ALAT = "mk_ai_alat_tolak", tolak = (() => { try { return Number(localStorage.getItem(LS_ALAT) || 0) > Date.now(); } catch (e) { return false; } })();
       if (alat && !tolak) {
-        try { return await chatGemini({ sistem, riwayat, teks, berkas, onTeks, berhenti, alat, onTahap, suhu }); }
+        try { return await chatGemini({ sistem, riwayat, teks, berkas, onTeks, berhenti, alat, onTahap, suhu, gratis: pakaiGratis }); }
         catch (e) { if (kuotaPenuh(e)) throw e; const g = String(e && e.message); if (/\b400\b|INVALID_ARGUMENT/i.test(g) && /function|tool/i.test(g)) try { localStorage.setItem(LS_ALAT, String(Date.now() + 36e5)); } catch (x) { } console.warn("AI dengan alat gagal, ulang tanpa alat", e); }
       }
-      return await chatGemini({ sistem, riwayat, teks, berkas, onTeks, berhenti, suhu, cepat: cepat || !alat });
+      return await chatGemini({ sistem, riwayat, teks, berkas, onTeks, berhenti, suhu, cepat: cepat || !alat, gratis: pakaiGratis });
     }
     const datar = riwayat.length ? `Percakapan sebelumnya:\n${riwayat.map(x => `${x.r === "u" ? "Pengguna" : "Asisten"}: ${x.t}`).join("\n")}\n\n` : "";
     let t;

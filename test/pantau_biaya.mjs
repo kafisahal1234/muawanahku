@@ -1,4 +1,4 @@
-// v9.32 Pantauan biaya dan notifikasi galat tanpa Google/Firebase: pembagian hari WIB, bulan, izin, pesan anggaran, batas jumlah HP. Harus "SALAH 0".
+// v9.44 Pantauan biaya dan notifikasi galat tanpa Google/Firebase: pembagian hari WIB, bulan, izin, pesan anggaran, batas jumlah HP. Harus "SALAH 0".
 import { build } from "esbuild";
 import { catatPakaiGoogle, catatTagihan, blnWib } from "../tools/pantau/biaya.mjs";
 let salah = 0; const sama = (n, a, b) => { if (JSON.stringify(a) !== JSON.stringify(b)) { salah++; console.log("SALAH", n, JSON.stringify(a), "≠", JSON.stringify(b)); } };

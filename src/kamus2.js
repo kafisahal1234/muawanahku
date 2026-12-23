@@ -1,5 +1,10 @@
 // Kamus tambahan (v5.0): teks antarmuka hasil pindai kode. "Indonesia": ["English", "العربية" atau "" = tetap Indonesia]
 export const KAMUS2 = {
+"Bukan fatwa": ["Not a fatwa", "ليست فتوى"],
+"Jawaban ini disusun dengan bantuan AI dari kitab, jadi bisa saja keliru. Sebelum diamalkan, cek kembali kitabnya dan konsultasikan kepada yang berwenang.": ["This answer was prepared from the books with AI help, so it may be wrong. Before acting on it, check the book again and consult someone qualified.", "أُعِدَّ هذا الجواب من الكتب بمساعدة الذكاء الاصطناعي، وقد يخطئ. راجع الكتاب واستشر أهل العلم قبل العمل به."],
+"Kirim untuk dicek": ["Send to be checked", "أرسل للمراجعة"],
+"Baca dulu: ini bukan fatwa": ["Read first: this is not a fatwa", "اقرأ أولاً: هذا ليس فتوى"],
+"Saya sudah baca dan paham": ["I have read and understood", "قرأت وفهمت"],
 "Pengaturan": ["Settings", "الإعدادات"],
 "Mushaf, murottal, dan tajwid": ["Mushaf, recitation, and tajweed", "المصحف والتلاوة والتجويد"],
 "Wirid, doa harian, dan hadits": ["Wird, daily prayers, and hadith", "الأوراد والأدعية والأحاديث"],
