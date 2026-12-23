@@ -34,7 +34,7 @@ export const notifPutaran = onSchedule({ schedule: "every 5 minutes", timeZone: 
   await db.collection("mk_notifLog").doc(DETAK).set({ ts: now.getTime(), kat: "detak" });
   const hasil = await putaran({ db, fcm, I, now, log });
   log("Hasil putaran:", hasil);
-  // v9.47 pemakaian database untuk Pantauan Aplikasi (Admin): tiap 3 jam, tidak mengganggu pengiriman notifikasi bila gagal
+  // v9.48 pemakaian database untuk Pantauan Aplikasi (Admin): tiap 3 jam, tidak mengganggu pengiriman notifikasi bila gagal
   if (now.getMinutes() < 5 && now.getHours() % 3 === 0) try {
     const { GoogleAuth } = await import("google-auth-library"), klien = await new GoogleAuth({ scopes: ["https://www.googleapis.com/auth/monitoring.read"] }).getClient();
     await catatPakaiGoogle({ db, now, log, ambil: pembacaMonitoring({ proyek: PROYEK, minta: async url => (await klien.request({ url })).data }) });
@@ -87,7 +87,7 @@ export const rawatHarian = onSchedule({ schedule: "10 3 * * *", timeZone: "Asia/
 export const remAnggaran = onMessagePublished({ topic: "anggaran-mq", retry: false }, async ev => {
   const d = ev.data.message.json || {}, biaya = Number(d.costAmount || 0), batas = Number(d.budgetAmount || 0);
   log(`Anggaran: biaya ${biaya} dari ${batas} ${d.currencyCode || ""}`);
-  // v9.47 tagihan dicatat untuk Pantauan Aplikasi; Admin diberi tahu saat melewati 50, 80, dan 100 persen anggaran
+  // v9.48 tagihan dicatat untuk Pantauan Aplikasi; Admin diberi tahu saat melewati 50, 80, dan 100 persen anggaran
   try { const now = new Date(), lewat = await catatTagihan({ db, d, now });
     if (lewat) { const cols = { ...(await muatMaster()) }; I.isiData(cols); await kirimEv({ db, fcm, I, ev: I.acaraBiaya(lewat, biaya, batas, d.currencyCode, now), cols, now, log }); } }
   catch (e) { log("Tagihan belum tercatat:", String(e.message || e).slice(0, 200)); }

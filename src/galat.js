@@ -43,7 +43,7 @@ export function pasangPemantau() {
   if (_pasang || typeof window === "undefined") return; _pasang = true;
   window.addEventListener("error", ev => { if (ev && ev.error) catatGalat(ev.error); else if (ev && ev.message) catatGalat({ message: ev.message, stack: (ev.filename || "") + ":" + (ev.lineno || 0) }); });
   window.addEventListener("unhandledrejection", ev => { const r = ev && ev.reason; catatGalat(r instanceof Error ? r : { message: "Promise ditolak: " + String((r && (r.message || r.code)) || r).slice(0, 200), stack: (r && r.stack) || "" }); });
-  // v9.47 simpanan yang ditolak server (mis. aturan database terbaru belum dipasang) ikut dilaporkan
+  // v9.48 simpanan yang ditolak server (mis. aturan database terbaru belum dipasang) ikut dilaporkan
   window.addEventListener("mq-gagal-tulis", ev => catatGalat({ message: `Data ditolak server saat menyimpan (${ev.koleksi || "?"}: ${ev.detail || "tanpa keterangan"})` }, { paksa: true }));
   pasangUkur();
 }

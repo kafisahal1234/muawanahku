@@ -1,4 +1,4 @@
-// v9.47 Harga acuan untuk PERKIRAAN biaya (dicek 23 Des 2026). Tagihan sebenarnya selalu dari Google. Ubah di sini bila harga berubah.
+// v9.48 Harga acuan untuk PERKIRAAN biaya (dicek 23 Des 2026). Tagihan sebenarnya selalu dari Google. Ubah di sini bila harga berubah.
 // Gemini: dolar per 1 juta token [masuk, keluar]; harga 3.6/3.8 Flash naik mulai 1 Januari 2027.
 const AI = { "gemini-3.6-flash": [0.75, 3.75, 1.5, 7.5], "gemini-3.8-flash": [0.75, 3.75, 1.5, 7.5], "gemini-3.5-flash-lite": [0.3, 2.5], "gemini-2.5-flash": [0.3, 2.5] };
 export const KURS = 18400; // rupiah per dolar, dibulatkan dari kurs BI pekan ketiga Desember 2026
