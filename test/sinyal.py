@@ -8,7 +8,7 @@ FAKE = {
  "firebase-app.js": "export const initializeApp = c => ({ name: '[DEFAULT]', options: c }); export const getApps = () => [];",
  "firebase-auth.js": "export const getAuth = () => (window.__auth ||= { currentUser: null, authStateReady: async () => {} }); export const signInAnonymously = async a => { a.currentUser = { uid: 'uji' }; }; export const initializeAuth = () => ({}); export const inMemoryPersistence = {};",
  "firebase-firestore.js": "export const initializeFirestore = () => ({}); export const persistentLocalCache = () => ({}); export const doc = (d, n, id) => ({ n, id }); export const collection = (d, n) => ({ n }); export const setDoc = async (r, v) => { (window.__writes ||= []).push([r.n, r.id]); }; export const deleteDoc = async r => { (window.__writes ||= []).push(['hapus', r.n, r.id]); }; export const onSnapshot = (q, o, cb) => { setTimeout(() => cb({ docs: [], metadata: { fromCache: false } }), 30); return () => {}; };",
- "firebase-app-check.js": "export const initializeAppCheck = () => ({}); export class ReCaptchaV3Provider { constructor() {} }",
+ "firebase-app-check.js": "export const initializeAppCheck = () => ({}); export class ReCaptchaEnterpriseProvider { constructor() {} }",
 }
 async def main():
     errs, notes = [], []

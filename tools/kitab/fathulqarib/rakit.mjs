@@ -60,7 +60,7 @@ const d = { id: "fathulqarib", judul: "Fathul Qarib Al-Mujib", ar: "فَتْحُ
   kitab: "fq-fathulqarib", fasal };
 const head = `// Fathul Qarib Al-Mujib fi Syarhi Alfazh At-Taqrib — Ibnu Qasim Al-Ghazzi (w. 918 H), syarah Matan Abi Syuja'.
 // Teks: korpus OpenITI (0918IbnQasimShamsDinGhazzi.FathQarib.Shamela0035120-ara1). Matan ditulis dalam kurung ( ).
-// Harakat & terjemah disusun tim pondok (dibantu AI) — perlu dicek ustadz. Dibangun: node tools/kitab/fathulqarib/rakit.mjs
+// Harakat & terjemah disusun dengan bantuan AI, perlu dicek kembali. Dibangun: node tools/kitab/fathulqarib/rakit.mjs
 export const FATHULQARIB = `;
 fs.writeFileSync("../../../src/kitab_fathulqarib.js", head + JSON.stringify(d) + ";\n");
 console.log("fasal", fasal.length, "ukuran", (fs.statSync("../../../src/kitab_fathulqarib.js").size / 1024).toFixed(0) + " KB");
