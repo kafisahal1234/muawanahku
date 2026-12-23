@@ -7695,6 +7695,7 @@ html[data-tema=gelap] .bjq .bl-pilih.mk button.salah{box-shadow:0 0 0 2px #E0645
 @media (max-width:380px){.bjr-tumpuk .bjr-lb+.bjr-lb{margin-left:-17px}}
 @media (max-width:1023px){html[data-tema=gelap] .bjr{min-height:100vh;background:#0E1712}}
 
+/* ================= v9.30 Kuis untuk semua umur: sistem tampilan baru =================
    Bagian atas berwarna (panggung) berisi soal, bagian bawah terang berisi jawaban. Satu warna kuat per tema (--kw), tombol utama kuning. */
 .qz{--latar:#F1F6F4;--kartu:#fff;--teks:#13231E;--redup:#50625C;--garis:#D9E4DF;--kn:#FFC83D;--kn2:#C98A0B;--knt:#3B2700;--sdt:20px}
 html[data-tema=gelap] .qz{--latar:#0E1A17;--kartu:#182723;--teks:#EAF3EF;--redup:#A3B6AE;--garis:#2A3D37;--ok:#58C98C;--okm:#143326;--no:#FF9384;--nom:#3B1E1B}
@@ -7741,7 +7742,7 @@ html[data-tema=gelap] .kl.qz{--wt:#8FD8C4}
 .sheet .qz-gols{padding-bottom:8px}.sheet .qz-gols button{display:flex;align-items:center;gap:12px;width:100%;min-height:92px;padding:10px 14px 10px 10px;border:0;border-radius:22px;background:var(--kw);color:#fff;font:inherit;text-align:left;box-shadow:inset 0 -5px 0 rgba(0,0,0,.2)}.sheet .qz-gols .on{outline:3px solid var(--kn);outline-offset:2px}.sheet .qz-gols b,.sheet .qz-gols small{color:#fff}
 /* beranda kuis */
 .qz-diri{position:relative;display:flex;align-items:center;gap:11px;max-width:680px;margin:0 auto;padding:8px 16px 2px}.qz-diri .nm{flex:1;min-width:0}.qz-diri .nm>b{display:block;font:700 19px/1.15 var(--jd)}.qz-diri .nm small{display:block;font-size:13px;font-weight:600}
-.qz-diri .bar{display:block;max-width:190px;height:8px;margin:4px 0 3px;border-radius:8px;background:rgba(255,255,255,.6);overflow:hidden}.w-malam .qz-diri .bar,html[data-tema=gelap] .qz-diri .bar{background:rgba(255,255,255,.22)}.qz-diri .bar i{display:block;height:100%;border-radius:8px;background:#E59A1C;transform-origin:0 50%}
+.qz-diri .blh{display:block;max-width:190px;height:8px;margin:4px 0 3px;border-radius:8px;background:rgba(255,255,255,.6);overflow:hidden}.w-malam .qz-diri .blh,html[data-tema=gelap] .qz-diri .blh{background:rgba(255,255,255,.22)}.qz-diri .blh i{display:block;height:100%;border-radius:8px;background:#E59A1C;transform-origin:0 50%}
 .kl .qz-chip{display:flex;align-items:center;gap:5px;flex:none;min-height:46px;padding:4px 10px 4px 7px;border:0;border-radius:99px;background:#fff;color:#13231E;font:700 15.5px/1 var(--jd);box-shadow:0 3px 0 rgba(10,30,40,.18)}
 .kl.lbi.qz{background:var(--latar)}.kl.lbi.qz .qz-isi{flex:1;padding-top:8px!important}.lbi.qz :is(.t-main,.t-tugas){background:none}
 .kl .qz-lanjut{position:relative;display:flex;align-items:flex-end;width:100%;min-height:186px;padding:18px 20px;border:0;border-radius:28px;background:var(--kw);color:#fff;text-align:left;box-shadow:inset 0 -6px 0 rgba(0,0,0,.2);overflow:hidden;transition:transform .14s}
@@ -7815,7 +7816,8 @@ html[data-tema=gelap] .kl.qz{--wt:#8FD8C4}
 @media (max-width:599px){.kl-m.qz .qz-pg{display:flex;flex-direction:column;min-height:38dvh}.kl-m.qz .qz-pg-isi{flex:1;display:flex;flex-direction:column;width:100%}.kl-m.qz .qz-pohon{flex:1;align-items:flex-end;min-height:76px;height:auto}.kl-m.qz .qz-pohon .kbn-pohon{width:112px}}
 .qb-c .qb-h.titik{padding-bottom:14px;font-size:36px}.qb-rak b{text-wrap:balance;hyphens:none}
 @media (max-width:599px){.kl-m.qb,.kl.qz.qb:not(:has(.qb-rak,.qb-surah)){display:flex;flex-direction:column;min-height:100dvh;padding-bottom:0}.qb:not(:has(.qb-rak,.qb-surah))>.qz-isi{flex:1;display:flex;flex-direction:column;justify-content:center;padding-bottom:9vh!important}.kl.qb .qz-isi.qb-putar{flex:none;padding-top:34px!important}}
-=======
+
+
 /* v9.30 Pemakaian Akun: tanda sandi awal */
 .pa-sandi{color:#B45309;font-weight:600}html[data-tema=gelap] .pa-sandi{color:#FBBF24}
 /* v9.31 Lapor isi & akun yang disembunyikan */
@@ -7839,5 +7841,6 @@ html[data-tema=gelap] .lpi-cat,html[data-tema=gelap] .lpi-a span{color:#A9B8B0}
 html[data-tema=gelap] .lpi-al i{border-color:#71857B}html[data-tema=gelap] .lpi-al .on i{border-color:#3FA57A}
 /* pemberitahuan selalu di atas lembar komentar dan story */
 .toast{z-index:200}.ig-kunci .toast,.sv-buka .toast{bottom:auto;top:calc(var(--safe-t,env(safe-area-inset-top,0px)) + 16px)}
-
-/* ================= v9.30 Kuis untuk semua umur: sistem tampilan baru ==========
+.qz-daftar .lp{color:var(--redup);opacity:.75}.qz-podium [role=button]{cursor:pointer}
+.qz-ruas,.qb-op{width:100%}.kl.qz .kl-bs .kl-op .tk svg{color:#fff}
+.kl .qb-op button.qb-h{padding-bottom:12%}.qb-besar.qb-h{padding-bottom:22px}
