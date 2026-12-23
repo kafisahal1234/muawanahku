@@ -7308,6 +7308,8 @@ html[data-tema=gelap] .wl-t.hijau :is(em,.wl-t-ic){color:#8FDDB3}html[data-tema=
 .mk-baca .mk-blok.matan{margin:2px 0 14px;padding:10px 12px;background:#F6F1E4;border-inline-start:3px solid #C99A2E;border-radius:4px}
 .mk-baca .mk-blok.matan+.mk-blok.matan{margin-top:-14px;padding-top:0}
 html[data-tema=gelap] .mk-baca .mk-blok.matan{background:#2A2719;border-color:#B98F33}
+.mk-baca .mk-blok.jd .mk-ar{margin:18px 0 6px;font-weight:700;font-size:calc(18.5px * var(--mk-uk,1));text-align:center;text-align-last:center;color:#7A4A12}
+html[data-tema=gelap] .mk-baca .mk-blok.jd .mk-ar{color:#E6BE6A}
 .mk-offline svg{flex:none}
 /* ===== v8.99 Kebun Ilmu & permainan (src/kebun.js, kuis_level.js, kuis_game.js): gerak hanya transform/opacity ===== */
 .kl-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
