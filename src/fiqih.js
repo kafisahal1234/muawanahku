@@ -22,7 +22,7 @@ import { BAB_FQ, KELOMPOK_FQ, MASALAH, MAZHAB, babFq, masalahFq, KITAB_FQ, label
 import { SOROT } from "./fiqih_sorot.js";
 import { daftarVideo, KartuV } from "./video.js";
 import { Terkait } from "./terkait.js";
-import { daftarArtikel, ArtikelItem } from "./artikel.js";
+import { daftarArtikel } from "./artikel.js";
 import { memuat, letakKata } from "./tajwid_cari.js";
 import { MaktabahIsi, Sampul } from "./maktabah.js";
 import { cariKitab, BarisFasal, muatKitab, kitabSiap, isiKitab, semuaKitabSiap, pasangPembukaKitab } from "./kitab_baca.js";
@@ -370,8 +370,8 @@ export function FiqihMasalah({ id }) {
         ${m.indo.map(([org, teks, url]) => html`<button type="button" class="fq-indo-r" onClick=${() => bukaLuar(url)}><span class="fq-org">${org}</span><span class="bt-tx"><small>${teks}</small><em>Baca sumbernya <${Icon} n="external" s=${12} /></em></span></button>`)}
       </section>` : null}
 
-      <${Terkait} id=${m.id} kategori=${m.bab === "tajwid" ? "tajwid" : "fiqih"} video=${video} artikel=${artikel} />
       ${pel ? html`<button type="button" class="tq-semua" onClick=${() => nav.go("tajwidMateri", pel)}>Pelajari lengkap di Pelajaran Tajwid<${Icon} n="right" s=${15} /></button>` : null}
+      <${Terkait} id=${m.id} kategori=${m.bab === "tajwid" ? "tajwid" : "fiqih"} video=${video} artikel=${artikel} />
       ${lain.length ? html`<section class="tq-terkait"><h3>Pertanyaan terkait</h3><div class="tq-l">${lain.map(x => html`<${BarisSoal} key=${x.id} m=${x} onPilih=${y => nav.replace("fiqihMasalah", { id: y.id })} />`)}</div></section>` : null}
       <p class="bt-catat">Jawaban disusun tim pondok (dibantu AI) dari kitab yang dirujuk, bukan fatwa. Bila ragu dalam amalan, tanyakan ustadz.</p>
     </div>`;

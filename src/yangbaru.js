@@ -9,6 +9,13 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v9.17", tgl: "23 Des 2026", penting: true,
+    staf: ["Tanya jawab Fiqih, Kitab, dan Tajwid kini menjelaskan alasannya, bukan hanya hukumnya. Rinciannya dibagi per bagian supaya mudah dibaca.",
+      "Di bawah jawaban ada video dan artikel yang membahas perkara yang sama, dari banyak channel dan situs.",
+      "34 soal tajwid baru, dan pertanyaan dengan bahasa sehari-hari lebih mudah dikenali."],
+    wali: ["Tanya jawab Fiqih dan Tajwid kini menjelaskan alasannya, dengan rincian yang mudah dibaca.",
+      "Di bawah jawaban ada video dan artikel yang membahas perkara yang sama.",
+      "Bertanya dengan bahasa sehari-hari lebih mudah dikenali."] },
   { v: "v9.15", tgl: "23 Des 2026", penting: false,
     staf: ["Maktabah: Kitab Asrar Shalat (rahasia shalat) dalam Ihya' Ulumiddin mulai tampil, 21 halaman: keutamaan adzan, shalat fardhu, jamaah, sujud, khusyuk, dan masjid, lalu tata cara shalat dari takbir sampai salam."],
     wali: ["Kitab Ihya' Ulumiddin bertambah: keutamaan shalat dan tata caranya."] },
