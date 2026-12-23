@@ -250,6 +250,8 @@ function App() {
     const me0 = nav.user && L.staffById(nav.user.id); if (me0 && (me0.roles || []).includes("admin")) L.STAFF.forEach(g => { if (g.id === "admin" || !g.username) return; const o = L.akunOv(g.username) || {};
       if (!!o.hapus !== !!g.hapus || !!o.nonaktif !== !!g.nonaktif) tandaiStatusStaf(g.id, { hapus: !!o.hapus, nonaktif: !!o.nonaktif }).catch(e => console.warn("Status akun belum tersalin", e)); });
   }, 2500); return () => clearTimeout(tm); }, [S.ver]);
+  // v9.30 sesi staf lama tanpa id akun dilengkapi (aturan riwayat perubahan mewajibkannya)
+  useEffect(() => { if (S.cloud && S.ready && S.sesi && S.sesi.jenis === "staff" && !S.sesi.sid && nav.user && nav.user.kind === "staff" && !App._sid) { App._sid = 1; perbaruiSesi({ sid: nav.user.id }).catch(() => { }); } }, [S.ver]);
   // v5.93 wali yang masih memakai kode lama: sesi dipindah otomatis ke kode baru (3 angka acak) agar tetap masuk setelah kode lama berakhir
   useEffect(() => { if (!(S.cloud && S.sesi && S.sesi.jenis === "wali" && nav.user && nav.user.kind === "wali")) return; const s = L.santriById(nav.user.id);
     if (!s || !L.kodeFormatBaru(s.kode) || S.sesi.kode === s.kode || S.sesi.kode === L.kodeNis(s) || (App._sk === s.kode && Date.now() - (App._skT || 0) < 60000)) return; App._sk = s.kode; App._skT = Date.now();
