@@ -14,7 +14,8 @@ export const PRIVASI_HTML = `
 <li><b>Saran wali</b>: hanya dibaca Mudir dan Admin beserta nama pengirimnya. <b>Jawaban survei</b> ditampilkan kepada Mudir dan Admin tanpa nama; penandanya disimpan agar satu wali mengisi satu kali.</li>
 <li><b>Data dan kabar alumni</b>: angkatan, kegiatan setelah lulus, kota, dan kontak, dikelola Admin dan dibaca ustadz. Kabar alumni tampil untuk umum hanya bila Admin menandai sudah diizinkan.</li>
 <li><b>Riwayat perubahan data</b>: akun yang menambah, mengubah, atau menghapus data, waktunya, dan isi sebelum serta sesudahnya.</li>
-<li><b>Alamat notifikasi HP</b> (token push) bila Anda mengaktifkan notifikasi.</li></ul>
+<li><b>Alamat notifikasi HP</b> (token push) bila Anda mengaktifkan notifikasi.</li>
+<li><b>Kunci masuk Face ID atau sidik jari</b> bila Anda mengaktifkannya: kode kunci umum, jenis perangkat, dan waktu terakhir dipakai. Data wajah dan sidik jari diperiksa oleh perangkat Anda sendiri, tidak pernah dikirim ke pondok.</li></ul>
 <h4>Tujuan</h4><p>Data dipakai hanya untuk administrasi pendidikan dan pembinaan santri: rekap, rapor, notifikasi, dan informasi kepada wali. Data <b>tidak dipakai untuk iklan, tidak dijual, dan tidak dibagikan</b> kepada pihak luar. Aplikasi tidak memuat iklan dan tidak memakai pelacak pihak ketiga.</p>
 <h4>Data anak</h4><p>Sebagian besar santri berusia di bawah 18 tahun. Datanya dikelola pondok sebagai lembaga pendidikan, dengan sepengetahuan wali. Santri tidak memiliki akun sendiri; aplikasi dipakai oleh orang dewasa (pengurus, ustadz, dan wali).</p>
 <h4>Siapa yang bisa melihat</h4><ul>
@@ -42,7 +43,7 @@ export const PRIVASI_HTML = `
 <li>Admin, Mudir, dan Wadir bisa mengunduh data bidangnya ke Excel untuk arsip pondok. Berkasnya dibuat di perangkat dan tidak dikirim ke layanan lain.</li>
 <li>Stabilo, coretan pena, tanda halaman, dan catatan di pembaca kitab disimpan di akun Anda supaya tidak hilang saat ganti HP. Isinya hanya bisa dibuka lewat akun Anda, dan bisa Anda hapus kapan saja.</li>
 <li>Penanda bacaan Al-Qur'an, hitungan dzikir, dan pengaturan tampilan hanya disimpan di HP Anda.</li></ul>
-<h4>Keamanan</h4><p>Setiap akun dilindungi kata sandi (wali santri masuk dengan NIS dan kata sandi) dan dibatasi sesuai perannya oleh aturan keamanan database. Kata sandi disimpan dalam bentuk acak (hash), bukan teks asli. Koneksi ke server selalu terenkripsi (HTTPS).</p>
+<h4>Keamanan</h4><p>Setiap akun dilindungi kata sandi (wali santri masuk dengan NIS dan kata sandi) dan dibatasi sesuai perannya oleh aturan keamanan database. Kata sandi disimpan dalam bentuk acak (hash), bukan teks asli. Face ID dan sidik jari bersifat pilihan, dan kuncinya bisa Anda hapus kapan saja di menu Akun. Koneksi ke server selalu terenkripsi (HTTPS).</p>
 <h4 id="hapus-akun">Hak Anda dan penghapusan akun/data</h4><ul>
 <li>Melihat data sesuai peran Anda dan meminta perbaikan data melalui Admin pondok.</li>
 <li>Akun dibuat dan dihapus oleh Admin pondok. Untuk <b>menghapus akun beserta datanya</b>, kirim permintaan ke Admin pondok atau Tim IT Pondok (lihat Kontak). Permintaan diproses paling lambat 30 hari. Akun wali otomatis terhapus saat data santri dihapus.</li>
