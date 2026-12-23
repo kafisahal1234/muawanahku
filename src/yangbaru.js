@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v9.45", tgl: "23 Des 2026", penting: false,
+    staf: ["Kabar milad santri tampil lagi untuk tamu, hanya tanggal dan bulannya, tanpa umur dan tahun lahir."],
+    wali: [] },
   { v: "v9.43", tgl: "23 Des 2026", penting: false,
     staf: ["Di laptop, kepala hijau penuh sampai tepi di semua halaman, dan isi menu, rekap, serta daftar lebih lebar.", "Daftar Rapor, Akun, Tim, dan Cari tampil dua kolom di laptop.", "Panel kiri menandai menu yang sedang dibuka, dan memuat semua menu akun Anda."],
     wali: ["Di laptop, tampilan halaman lebih lebar dan panel kiri menandai menu yang sedang dibuka."] },
