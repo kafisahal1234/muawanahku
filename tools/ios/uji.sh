@@ -25,12 +25,22 @@ nyalakan() { # simulator di komputer GitHub kadang gagal menyala pada percobaan 
   return 1
 }
 KODE=0
+UMUM=(-project MuawanahQu.xcodeproj -scheme MuawanahQu -derivedDataPath bangun CODE_SIGNING_ALLOWED=NO)
 uji() { # nama, perangkat, pilihan
-  xcodebuild test -project MuawanahQu.xcodeproj -scheme MuawanahQu -destination "id=$2" -derivedDataPath bangun -resultBundlePath "hasil/$1.xcresult" CODE_SIGNING_ALLOWED=NO "${@:3}" > "hasil/$1.log" 2>&1 || KODE=1
+  local i
+  for i in 1 2 3; do
+    rm -rf "hasil/$1.xcresult"
+    if xcodebuild test-without-building "${UMUM[@]}" -destination "id=$2" -resultBundlePath "hasil/$1.xcresult" "${@:3}" > "hasil/$1.log" 2>&1; then break; fi
+    # diulang hanya bila simulatornya belum siap dan belum ada satu uji pun yang berjalan
+    if [ $i = 3 ] || grep -q "Test Case" "hasil/$1.log" || ! grep -q "failed to initialize for UI testing" "hasil/$1.log"; then KODE=1; break; fi
+    echo "Simulator belum siap diuji (percobaan $i)"; sleep 30
+  done
   grep -E "error:|Test Case|\*\* " "hasil/$1.log" | grep -v started | head -60 || true
-  if ! grep -q "TEST SUCCEEDED" "hasil/$1.log"; then tail -n 40 "hasil/$1.log" | cut -c1-600; fi
+  if ! grep -qE "TEST (EXECUTE )?SUCCEEDED" "hasil/$1.log"; then tail -n 40 "hasil/$1.log" | cut -c1-600; fi
   mkdir -p "hasil/$1"; xcrun xcresulttool export attachments --path "hasil/$1.xcresult" --output-path "hasil/$1" >/dev/null || true
 }
+# dibuat sebelum simulator menyala, supaya keduanya tidak berebut tenaga komputer
+if ! xcodebuild build-for-testing "${UMUM[@]}" -destination "generic/platform=iOS Simulator" > hasil/bangun.log 2>&1; then grep -E "error:|\*\* " hasil/bangun.log | head -40; tail -n 30 hasil/bangun.log | cut -c1-600; exit 1; fi
 nyalakan "$IPHONE"
 uji iphone "$IPHONE"
 xcrun simctl shutdown "$IPHONE" || true # satu perangkat pada satu waktu, supaya komputer uji tidak keberatan
