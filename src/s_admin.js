@@ -29,10 +29,10 @@ export function DataMaster() {
       <${Tile} icon="image" label="Poster Tamu" color="purple" onClick=${() => nav.go("berandaAtur")} />
       <${Tile} icon="star" label="Slogan & Penyemangat" color="gold" onClick=${() => nav.go("sloganAdmin")} />
       <${Tile} icon="obrolan" label="Ulasan Pengguna" color="teal" onClick=${() => nav.go("ulasanAdmin")} />
+      <${Tile} icon="users" label="Daftar Tamu" color="blue" onClick=${() => nav.go("daftarTamu")} />
       <${Tile} icon="clipboard" label="Riwayat Perubahan" color="indigo" onClick=${() => nav.go("logUbah")} />
       <${Tile} icon="download" label="Unduh ke Excel" color="emerald" onClick=${() => nav.go("unduhData")} />
       <${Tile} icon="shield" label="Pemakaian Akun" color="blue" onClick=${() => nav.go("pemakaianAkun")} />
-      <${Tile} icon="flag" label="Laporan Konten" color="coral" onClick=${() => nav.go("laporanIsi")} />
       <${Tile} icon="alert" label="Laporan Galat" color="coral" onClick=${() => nav.go("laporanGalat")} />
       <${Tile} icon="edit" label="Data Awal Hafalan" color="emerald" onClick=${() => nav.go("dataAwal")} />
       <${Tile} icon="target" label="Target Hafalan" color="gold" onClick=${() => nav.go("targetHafalan")} />
