@@ -3,7 +3,7 @@
 import fs from "fs";
 import { fileURLToPath } from "url";
 const AKAR = fileURLToPath(new URL("../../", import.meta.url));
-const { BANK } = await import(AKAR + "src/bank/semua.js");
+const { BANK, RINCI } = await import(AKAR + "src/bank/semua.js");
 const { KITAB_BANK, dasarBank } = await import(AKAR + "src/bank_tanya.js");
 const { halamanDari } = await import(AKAR + "src/maktabah_isi.js");
 const { KITAB } = await import(AKAR + "src/maktabah_data.js");
@@ -31,5 +31,6 @@ for (const e of BANK) {
   }
   hitung[e.bab] = (hitung[e.bab] || 0) + 1;
 }
+for (const r of Object.keys(RINCI)) if (!id.has(r)) lapor(r, "rincian tanpa soal");
 console.log(BANK.length, "tanya jawab", hitung, "GALAT", galat);
 process.exit(galat ? 1 : 0);

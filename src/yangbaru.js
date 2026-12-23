@@ -9,9 +9,16 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
-  { v: "v9.19", tgl: "23 Des 2026", penting: false,
+  { v: "v9.20", tgl: "23 Des 2026", penting: false,
     staf: ["Maktabah: Ihya' Ulumiddin bertambah 33 halaman tentang keutamaan, syarat, adab, dan sunnah hari Jum'at, serta masalah yang sering terjadi dalam shalat (makmum masbuq, sujud sahwi, waswas dalam niat, mendahului imam)."],
     wali: ["Kitab Ihya' Ulumiddin bertambah: adab hari Jum'at dan masalah yang sering terjadi dalam shalat."] },
+  { v: "v9.19", tgl: "23 Des 2026", penting: true,
+    staf: ["Tanya jawab Fiqih, Kitab, dan Tajwid kini menjelaskan alasannya, bukan hanya hukumnya. Rinciannya dibagi per bagian supaya mudah dibaca.",
+      "Di bawah jawaban ada video dan artikel yang membahas perkara yang sama, dari banyak channel dan situs.",
+      "34 soal tajwid baru, dan pertanyaan dengan bahasa sehari-hari lebih mudah dikenali."],
+    wali: ["Tanya jawab Fiqih dan Tajwid kini menjelaskan alasannya, dengan rincian yang mudah dibaca.",
+      "Di bawah jawaban ada video dan artikel yang membahas perkara yang sama.",
+      "Bertanya dengan bahasa sehari-hari lebih mudah dikenali."] },
   { v: "v9.18", tgl: "23 Des 2026", penting: false,
     staf: ["Maktabah: Ihya' Ulumiddin bertambah 31 halaman tentang khusyuk dan hadirnya hati dalam shalat, cara menghilangkan pikiran yang mengganggu, kisah shalat orang-orang khusyuk, serta tugas imam dan makmum."],
     wali: ["Kitab Ihya' Ulumiddin bertambah: khusyuk dalam shalat, serta tugas imam dan makmum."] },

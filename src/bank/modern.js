@@ -77,7 +77,7 @@ export const MODERN = [
     ringkas: "Jual beli dan mencari barang hilang di dalam masjid dilarang; lakukan di luar masjid. Tidur dan makan boleh bagi yang membutuhkan, asalkan menjaga kebersihan dan tidak mengganggu yang ibadah.",
     src: [["rs", 310, "menjual"], ["rs", 311, "bawang"]] },
   // ---- makanan, obat, tubuh
-  { id: "b-kepiting", bab: M, sub: "Halal & haram", t: "Halalkah kepiting, udang, cumi, dan hewan laut lainnya?", alias: "kepiting|rajungan|kepiting halal|udang|lobster|cumi|gurita|kerang|hewan laut|ikan hiu|belut|kodok|katak|penyu|buaya|keong|siput|tutut|bekicot|hewan dua alam|seafood|sushi|ubur ubur",
+  { id: "b-kepiting", bab: M, sub: "Halal & haram", t: "Halalkah kepiting, udang, cumi, dan hewan laut lainnya?", alias: "kepiting|makan kepiting|rajungan|kepiting halal|udang|lobster|cumi|gurita|kerang|hewan laut|ikan hiu|belut|kodok|katak|penyu|buaya|keong|siput|tutut|bekicot|hewan dua alam|seafood|sushi|ubur ubur",
     ringkas: "Ikan dan hewan yang hanya hidup di air halal, dan bangkainya pun halal. Kepiting halal menurut fatwa MUI. Katak dan buaya haram dalam mazhab Syafi'i.",
     poin: [["Perbedaan pendapat tentang kepiting", ["Sebagian ulama mazhab Syafi'i tidak membolehkannya karena menganggapnya hidup di dua alam. Yang memilih tidak memakannya jangan mencela yang makan."]]],
     indo: [["MUI", "Fatwa 2002: kepiting halal dimakan selama tidak membahayakan kesehatan.", "https://mui.or.id/baca/berita/masih-bingung-hukum-makan-kepiting-halal-atau-haram-simak-fatwa-mui-berikut-ini"]], src: [["as", 114, "Dua bangkai yang halal"], ["bm", 0, "Laut itu airnya suci menyucikan"]] },

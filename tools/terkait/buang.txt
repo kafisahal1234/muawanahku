@@ -1,0 +1,217 @@
+# Hasil bacaan: tautan yang TIDAK cocok dengan soalnya. Bentuk: <id soal> | potongan judul ; potongan judul …   (v* = semua video, a* = semua artikel dari pencocokan judul)
+# Dibuang setelah 3 teratas dipilih, jadi tidak diganti yang belum pernah dibaca. Baris tanpa "|" = id video / alamat artikel yang tidak dipakai di soal mana pun.
+basmalah | v* ; Iqra’ (2) ; Tafsir Al-Fatihah Menurut
+jarak-qashar | Berjalan di Depan
+riba-barang | Pinjaman UMKM
+bagi-hasil | Pak Zaini ; Mahar
+b-air-bersuci | Laut Asin ; Terkena Air Hujan
+b-tidur-wudhu | a*
+b-usap-khuf | Kaos Kaki Bagi Wanita
+b-waktu-sholat | Jadwal Salat Abadi
+b-waktu-terlarang | v* ; 3 Larangan
+b-rukun-sholat | v*
+b-sholat-duduk | Kakek
+b-thumaninah | Masih Mau
+b-batal-sholat | Makan Dulu
+b-cara-sahwi | Sujud Syahwi
+b-sholat-kendaraan | Tanda Umat Belum
+b-jamaah | Pacar
+b-makmum-luar | v*
+b-dahului-imam | v* ; a*
+b-jamak-hujan | UAS Tetap ; Doa Saat Hujan
+b-syarat-qashar | Waktu Terus ; Konten Dakwah
+b-doa-indonesia | v* ; a*
+b-rukun-khutbah | v* ; Wakaf ; Urgensi
+b-sunnah-jumat | v*
+b-gerhana | 5 Larangan
+b-emas-laki | Cincin Tunangan
+b-wajib-jenazah | Corona
+b-kafan | Kain Ihram
+b-menguburkan | Pulang ke Kuburan
+b-menangisi | Gus Syaffa ; Kucing
+b-harta-zakat | apa mall
+b-zakat-fitrah | Agama Fitrah ; BATAL
+b-lupa-makan | Alkohol
+b-sahur-kesiangan | a*
+b-hutang-puasa | Mengqadha Puasa Sunnah
+b-haram-puasa | 3 Puasa Sunnah
+b-musafir-puasa | Malah Sakit
+b-awal-ramadhan | 1443
+b-rukun-haji | Hakikat Ibadah ; Umrah sebelum Haji ; Ingin Umrah
+b-barang-haram-jual | Barang Orang Lain ; Tak Tampak
+b-anak-belanja | Diperdagangkan ; Ibnul Jauzi
+b-jamin-utang | sholat subuh
+b-kongsi | Iran
+b-hibah | v* ; a*
+b-wakaf | Arifin Ilham ; Menjadi Cahaya
+b-lomba | Judi ; Perempuan Bukan
+b-bagian-waris | a*
+b-wasiat | a*
+b-lihat-calon | Syubhat ; Ekslusi
+b-saudara-susuan | a*
+b-syarat-akad | v* ; 2 Orang Wanita ; Luna
+b-mahar | Asnawi
+b-walimah | Khitan
+b-nafkah | Batin
+b-khamr | Ghuluw
+b-hewan-haram | Merasakan Rasa
+b-sembelih | Sebelum Waktunya
+b-potongan-hidup | a*
+b-kurban | Tidak Harus dengan Hewan
+b-daging-kurban | Pembagian Niat
+b-aqiqah | Adzan untuk Mayit ; 10 Hal ; Keadilan Untuk
+b-kafarat-sumpah | Waktu Ashar
+b-adab-hakim | a*
+b-quran-tanpa-wudhu | Ketika Shalat
+b-quran-siwak | a*
+b-taawudz | Ayat 6-8 ; Keistimewaan dan Kemuliaan
+b-tadabbur | Tidak Sakit Hati ; Kehalalan Obat
+b-bacaan-malam | Tata Cara ; Aturan Sholat ; 3 Waktu
+b-wirid-terlewat | a*
+b-ustadz-galak | a*
+b-adab-guru-quran | Ghibah ; Gosip
+b-pilih-guru-quran | a*
+b-keutamaan-quran | di HP
+b-niat-menghafal | Praktik
+b-minta-quran | v* ; a*
+b-sikap-pengajar | a*
+b-wajib-mengajar | a*
+b-akhlak-hafizh | Bangku
+b-enam-syarat | a*
+b-pilih-guru | a*
+b-pilih-teman | Nasyid
+b-hormat-guru | Tidak Selalu Benar
+b-terlalu-paksa | a*
+b-ukuran-pelajaran | a*
+b-diskusi | Vaksin ; Teroris ; Liberalisasi
+b-mencatat | a*
+b-kerja-belajar | a*
+b-risau-rezeki | a*
+b-dzikir-rezeki | v* ; Hutang Orang Tua ; Segunung
+b-musuh | Perang
+b-niat-buruk-gagal | v* ; a*
+b-batas-taubat | a*
+b-kehilangan | a*
+b-marah | v* ; Gaza
+b-jujur | Kunci Ketiga
+b-jaga-lisan | Sotoy
+b-dengki | v* ; Cemburu
+b-bully | Teroris
+b-tutup-aib | v* ; Sedekah Saat
+b-bahaya | a*
+b-sedekah-tanpa-uang | Haram ; Sedekah Subuh
+b-minta-allah | v* ; a*
+b-cinta-dunia | Agen Sosial
+b-bidah | a*
+b-beser | 5 Akibat
+b-lari-sholat | a*
+b-keutamaan-jamaah | Munfarid
+b-macet | v:Pengantin ; Jadi Pengantin ; Ketika Menjadi Pengantin
+b-syukrul-wudhu | Luka ; a*
+b-jawab-adzan | v*
+b-dzikir-sholat | Hanya 5 Bacaan ; Membaca Niat
+b-cium-puasa | Bukan Mahram
+b-dusta-puasa | Menangis ; Musik
+b-mandi-puasa | Mencicipi
+b-sahur | Alarm
+b-ziarah | Haul
+b-quran-hp | Transformasi
+b-mushaf-rusak | a*
+b-bohong | v* ; Ingkar
+b-hoaks | Teriak
+b-kata-kasar | Toxic
+b-orangtua | Lomba ; Mira ; Hak Nafkah ; Orang Tua Durhaka
+b-syukur | Rapat Daring ; Kurang Bersyukur
+b-jimat | Bacaan Doa Supaya
+b-pandangan | v* ; Saat Mandi
+b-musik | Konser
+b-qaza | a*
+b-mimpi-buruk | Arti Bermimpi
+b-game | Main Kartu ; Radikalisme
+b-ultah | Tahun Baru
+b-maulid | Nuzulul
+b-sholawat | Pasword
+b-natal | Berteman
+b-yatim | Mengadopsi
+b-sumpah-lain | Sumpah Palsu
+b-taaruf | Lesti
+b-hamil-nikah | Izinkan
+b-takut-mati | Socrates ; Mentajhiz
+b-paylater | Tantangan Modal
+b-beli-online | Doa
+b-untung | Keterbatasan
+b-uang-haram | Tak Punya Uang
+b-masjid-jualan | Bermain ; Bocil
+b-vaksin | Batalkan Puasa
+b-tj-arti | v* ; Mad Asli
+b-tj-makhraj | Bangau
+b-tj-mad-lazim | a*
+b-tj-kehabisan-napas | a*
+b-tj-lahn | v*
+b-tj-mulai | v*
+b-tj-sifat | Wanita
+b-tj-tanda-waqaf | Prof.
+b-tj-cara-waqaf | a*
+b-tj-ibtida | a*
+b-tj-maqthu | a*
+b-tj-gharib | Susah Tidur
+kitab:abisyuja | Sesuaikah
+kitab:riyadh | Jihad ; a*
+kitab:fathulqarib | a*
+kitab:bulugh | Disc
+kitab:tibyan | BAB AIR ; a*
+kitab:ihya | Mawat ; Award ; Menalar
+kitab:jazariyah | Insinyur
+kitab:jalalain | Wafat ; Rauhah
+# hasil pola judul (pola.mjs)
+b-cara-wudhu | Salju
+b-batal-wudhu | Balad ; Vagina
+b-cara-mandi | Pakai Debu
+b-rukun-sholat | 17 Rukun ; ke 10
+b-batal-sholat | Membatalkan Shalat Karena Ragu
+b-banyak-gerak | Sujud di Luar
+b-emas-laki | Majalah ; Katrin
+b-hibah | Ghibah ; Kasus
+b-bagian-waris | Sengketa
+b-saudara-susuan | Kisah Kasih
+b-syarat-akad | Mengajukan Syarat
+b-mahar | Fitnah ; Emas Digital
+b-kehilangan | Iddah
+b-dengki | Ciri-Ciri
+b-tj-mulai | Thaharah ; Anak-anak
+b-saham | Sertifikat
+b-hibah | Sungai Penuh
+# hasil pola tambahan
+lama-haid | dan sholat yang diqadha
+khiyar-majlis | Pernikahan
+b-barang-cacat | Pernikahan
+b-ragu-kentut | "Obat" ; “Obat”
+b-sebab-mandi | Disunnahkan
+b-cara-tayammum | Kendaraan
+b-larangan-haid | Hikmah
+b-larangan-junub | Anak Kecil
+b-istihadhah | Saat Puasa ; Belajar Tentang
+b-lama-nifas | Perbedaan Mandi ; Cara Mandi
+b-ingatkan-imam | Meninggalkan
+b-haid-haji | Mau niat
+b-pinjaman-rusak | Zubaidah ; Menggadaikan
+b-lafaz-talak | PULANG
+b-khulu | gono-gini ; Pudar
+b-quran-haid | Terjemah
+b-hafal-muda | Mad Wajib
+b-niat-belajar | Peserta
+b-sebab-lupa | TULUL
+b-dosa-berulang | PWR ; Tak Terampuni
+b-mungkar | Tower
+b-kuku-junub | Menyisir ; tanpa Membasuh ; Rontok
+b-junub-tidur | Haid
+b-pacaran | Dhanu ; Perkosaan ; Syariah dan
+b-poligami | Istri Kedua ; Memang Ada ; Empat Istri
+b-talak-marah | Mabuk
+b-talak-tiga | melalui WA
+b-hak-suami-istri | PODCAST ; Adhal ; Menaati
+b-vape | Kesehatan
+b-kb | Kucing
+b-dosa-besar | Berkarakter
+b-tj-ta-dal-tha | Nun Sukun
+# judul yang memancing

@@ -9,7 +9,7 @@ ASETV = _hv.hexdigest()[:10]
 # v6.43 paket aset besar terpisah (dimuat saat dibutuhkan): dok, kamus, poster → dist/<nama>.<hash>.js
 import json as _json, os as _os
 PAKET = {}
-for _p in ["dok", "kamus", "poster", "harian", "kitab", "hadits", "ihya"]:
+for _p in ["dok", "kamus", "poster", "harian", "kitab", "hadits", "ihya", "terkait"]:
     _r = subprocess.run(["npx", "esbuild", f"src/paket_{_p}.js", "--bundle", "--format=iife", "--minify", "--charset=utf8", "--target=es2019", f"--outfile=dist/_p_{_p}.js"], capture_output=True, text=True)
     if _r.returncode: print(_r.stderr); sys.exit(1)
     _b = open(f"dist/_p_{_p}.js", "rb").read(); _h = hashlib.sha1(_b).hexdigest()[:10]
@@ -107,7 +107,7 @@ self.addEventListener("install", e => { self.skipWaiting(); e.waitUntil(caches.o
 self.addEventListener("activate", e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C && k !== FB && k !== HURUF && k !== BERKAS && k !== "mk-lencana" && k !== "mk-notif" && k !== GBR).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 // v5.41: berkas berhash (app.<hash>.js/css) & aset bertanda ?v= tidak pernah berubah isinya → ambil dari HP dulu (instan, hemat kuota).
 // Halaman (index.html, ±5 KB) tetap dari jaringan dulu agar selalu versi terbaru, tapi bila sinyal lambat (> 3,5 detik) pakai simpanan HP.
-const TETAP = /\/(app|dok|kamus|poster|harian|kitab|hadits|ihya)\.[0-9a-f]{10}\.(js|css)$/;
+const TETAP = /\/(app|dok|kamus|poster|harian|kitab|hadits|ihya|terkait)\.[0-9a-f]{10}\.(js|css)$/;
 // v8.24: berkas aplikasi versi ini disimpan saat pemasangan → bisa dibuka tanpa sinyal walau belum pernah dimuat lewat service worker
 const PRA = __PRA__;
 // jenis berkas berhash = nama + akhiran (app.js, app.css, harian.js, …) — versi lama jenis yang SAMA saja yang dibuang

@@ -21,7 +21,8 @@ import { BUKU } from "./buku_peta.js";
 import { BAB_FQ, KELOMPOK_FQ, MASALAH, MAZHAB, babFq, masalahFq, KITAB_FQ, labelKitab, ISTILAH, SINONIM } from "./fiqih_peta.js";
 import { SOROT } from "./fiqih_sorot.js";
 import { daftarVideo, KartuV } from "./video.js";
-import { daftarArtikel, ArtikelItem } from "./artikel.js";
+import { Terkait } from "./terkait.js";
+import { daftarArtikel } from "./artikel.js";
 import { memuat, letakKata } from "./tajwid_cari.js";
 import { MaktabahIsi, Sampul } from "./maktabah.js";
 import { cariKitab, BarisFasal, muatKitab, kitabSiap, isiKitab, semuaKitabSiap, pasangPembukaKitab } from "./kitab_baca.js";
@@ -31,7 +32,7 @@ import { tanyakan, lanjutTanya, riwayatTanya, bukaRiwayatTanya } from "./s_tanya
 import { PilihSoal, BarisSoal, KotakTanya, Soal, Jawab, soalBab } from "./tanya_bagian.js"; // v8.61
 import { cariTanya, cocokDekat, terkaitBank } from "./tanya_kitab.js";
 import { dasarMasalah } from "./bank_tanya.js";
-import { teksSoal } from "./susun_jawab.js"; // v9.9 susunan jawaban, salin, WhatsApp, PDF
+import { teksSoal, judulIndo } from "./susun_jawab.js"; // v9.9 susunan jawaban, salin, WhatsApp, PDF
 import { SusunJawab, TombolJawab, LembarPdf } from "./jawab_tampil.js";
 import { muatDzikir } from "./dzikir.js";
 import { layarLebar } from "./common.js";
@@ -331,7 +332,7 @@ export function FiqihMasalah({ id }) {
   const b = babFq(m.bab), simpan = tersimpan(m.id);
   const video = cocok(m.cari, daftarVideo()).slice(0, 6), artikel = cocok(m.cari, daftarArtikel()).slice(0, 4);
   const lain = terkaitBank(m, 4), adaMz = m.mazhab && MAZHAB.some(([k]) => m.mazhab[k]);
-  const loncat = [m.kutip && ["fq-teks", "Teks kitab"], adaMz && ["fq-4mz", "4 mazhab"], m.indo && m.indo.length && ["fq-indo", "Di Indonesia"]].filter(Boolean), teks = teksSoal(m, { lengkap: 1 }), data = dataJawab(m, dasar, b);
+  const loncat = [m.kutip && ["fq-teks", "Teks kitab"], adaMz && ["fq-4mz", "4 mazhab"], m.indo && m.indo.length && ["fq-indo", m.bab === "tajwid" ? "Buku Kemenag" : "Di Indonesia"]].filter(Boolean), teks = teksSoal(m, { lengkap: 1 }), data = dataJawab(m, dasar, b);
   const pel = m.tj ? (([bab, mt]) => ({ bab, i: Math.max(0, babTajwid(bab).materi.findIndex(x => x.id === mt)) }))(m.tj.split("/")) : null; // v8.72 soal tajwid -> subbab pelajarannya
   const kanan = html`<span class="fq-kp"><${TombolTema} kelas="sempit" /><button type="button" class=${"tja-ib kecil" + (simpan ? " on" : "")} aria-label=${simpan ? "Hapus dari simpanan" : "Simpan masalah"} onClick=${() => { const a = togSimpan(m.id); toast(a ? "Disimpan di HP" : "Dihapus dari simpanan"); segar(x => x + 1); }}><${Icon} n="bookmark2" s=${19} w=${simpan ? 2.6 : 2} /></button></span>`;
   const geser = idx => { const el = document.getElementById(idx); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); };
@@ -365,13 +366,12 @@ export function FiqihMasalah({ id }) {
         <${RakIntip} l=${m.rujukBanding} />
       </section>` : null}
 
-      ${m.indo && m.indo.length ? html`<section class="fq-indo" id="fq-indo"><header><b>Praktik di Indonesia</b></header>
+      ${m.indo && m.indo.length ? html`<section class="fq-indo" id="fq-indo"><header><b>${judulIndo(m)}</b></header>
         ${m.indo.map(([org, teks, url]) => html`<button type="button" class="fq-indo-r" onClick=${() => bukaLuar(url)}><span class="fq-org">${org}</span><span class="bt-tx"><small>${teks}</small><em>Baca sumbernya <${Icon} n="external" s=${12} /></em></span></button>`)}
       </section>` : null}
 
-      ${video.length ? html`<p class="bt-label">Video kajian terkait</p><div class="vd-rak fq-video">${video.map(v => html`<${KartuV} v=${v} />`)}</div>` : null}
-      ${artikel.length ? html`<p class="bt-label">Artikel terkait</p><div class="fq-ar-l">${artikel.map(a => html`<${ArtikelItem} a=${a} kecil />`)}</div>` : null}
       ${pel ? html`<button type="button" class="tq-semua" onClick=${() => nav.go("tajwidMateri", pel)}>Pelajari lengkap di Pelajaran Tajwid<${Icon} n="right" s=${15} /></button>` : null}
+      <${Terkait} id=${m.id} kategori=${m.bab === "tajwid" ? "tajwid" : "fiqih"} video=${video} artikel=${artikel} />
       ${lain.length ? html`<section class="tq-terkait"><h3>Pertanyaan terkait</h3><div class="tq-l">${lain.map(x => html`<${BarisSoal} key=${x.id} m=${x} onPilih=${y => nav.replace("fiqihMasalah", { id: y.id })} />`)}</div></section>` : null}
       <p class="bt-catat">Jawaban disusun tim pondok (dibantu AI) dari kitab yang dirujuk, bukan fatwa. Bila ragu dalam amalan, tanyakan ustadz.</p>
     </div>`;
