@@ -1,9 +1,10 @@
 // Kamus tambahan (v5.0): teks antarmuka hasil pindai kode. "Indonesia": ["English", "العربية" atau "" = tetap Indonesia]
 export const KAMUS2 = {
-"Bukan fatwa": ["Not a fatwa", "ليست فتوى"],
-"Jawaban ini disusun dengan bantuan AI dari kitab, jadi bisa saja keliru. Sebelum diamalkan, cek kembali kitabnya dan konsultasikan kepada yang berwenang.": ["This answer was prepared from the books with AI help, so it may be wrong. Before acting on it, check the book again and consult someone qualified.", "أُعِدَّ هذا الجواب من الكتب بمساعدة الذكاء الاصطناعي، وقد يخطئ. راجع الكتاب واستشر أهل العلم قبل العمل به."],
+"Untuk diketahui": ["Good to know", "للعلم"],
+"Jawaban ini disusun dari kitab dengan bantuan AI, dan dalilnya dapat Anda periksa langsung. Ini bukan fatwa. Jika ada yang keliru atau belum jelas, silakan tanyakan kepada orang yang lebih paham, seperti guru, ustadz, ulama, atau kiai yang Anda percaya. Semoga bermanfaat.": ["May this be useful. This answer was drawn from the books with AI help, and you can check its evidence yourself. This is not a fatwa; if anything seems mistaken or unclear, please ask someone who knows better, such as a teacher, ustadz, scholar, or kiai you trust.", "نسأل الله أن ينفع به. أُعِدَّ هذا الجواب من الكتب بمساعدة الذكاء الاصطناعي، ويمكنك مراجعة أدلته بنفسك. هذا ليس فتوى، فإن وجدتم خطأ أو غموضًا فاسألوا من هو أعلم، كمعلم أو أستاذ أو عالم أو شيخ تثقون به."],
+"Jawaban ini disusun dengan bantuan AI dan tidak merujuk kitab di aplikasi. Ini bukan fatwa. Jika ada yang keliru atau belum jelas, silakan tanyakan kepada orang yang lebih paham, seperti guru, ustadz, ulama, atau kiai yang Anda percaya. Semoga bermanfaat.": ["May this be useful. This answer was prepared with AI help and does not cite a book in the app. This is not a fatwa; if anything seems mistaken or unclear, please ask someone who knows better, such as a teacher, ustadz, scholar, or kiai you trust.", "نسأل الله أن ينفع به. أُعِدَّ هذا الجواب بمساعدة الذكاء الاصطناعي دون رجوع إلى كتب التطبيق. هذا ليس فتوى، فإن وجدتم خطأ أو غموضًا فاسألوا من هو أعلم، كمعلم أو أستاذ أو عالم أو شيخ تثقون به."],
 "Kirim untuk dicek": ["Send to be checked", "أرسل للمراجعة"],
-"Baca dulu: ini bukan fatwa": ["Read first: this is not a fatwa", "اقرأ أولاً: هذا ليس فتوى"],
+"Sebelum membaca jawaban": ["Before reading the answer", "قبل قراءة الجواب"],
 "Saya sudah baca dan paham": ["I have read and understood", "قرأت وفهمت"],
 "Pengaturan": ["Settings", "الإعدادات"],
 "Mushaf, murottal, dan tajwid": ["Mushaf, recitation, and tajweed", "المصحف والتلاوة والتجويد"],
