@@ -3,9 +3,9 @@
 // WhatsApp, Salin, PDF, dan Asisten AI: ubah di sini saja.
 export const PENGINGAT = {
   judul: "Untuk diketahui",
-  isi: "Semoga bermanfaat. Jawaban ini disusun dari kitab dengan bantuan AI, dan dalilnya bisa Anda periksa langsung. Ini bukan fatwa; bila ada yang keliru atau belum jelas, mohon tanyakan kepada guru Anda.",
-  tanpaKitab: "Semoga bermanfaat. Jawaban ini disusun dengan bantuan AI dan tidak merujuk kitab di aplikasi. Ini bukan fatwa; bila ada yang keliru atau belum jelas, mohon tanyakan kepada guru Anda.",
-  singkat: "Bukan fatwa; bila ada yang keliru atau belum jelas, mohon tanyakan kepada guru Anda.",
+  isi: "Semoga bermanfaat. Jawaban ini disusun dari kitab dengan bantuan AI, dan dalilnya bisa Anda periksa langsung. Ini bukan fatwa; bila ada yang keliru atau belum jelas, mohon tanyakan kepada orang yang lebih paham.",
+  tanpaKitab: "Semoga bermanfaat. Jawaban ini disusun dengan bantuan AI dan tidak merujuk kitab di aplikasi. Ini bukan fatwa; bila ada yang keliru atau belum jelas, mohon tanyakan kepada orang yang lebih paham.",
+  singkat: "Bukan fatwa; bila ada yang keliru atau belum jelas, mohon tanyakan kepada orang yang lebih paham.",
 };
 // jawaban tanpa rujukan kitab tidak boleh disebut "disusun dari kitab"
 export const isiPengingat = sumber => (sumber && !sumber.length ? PENGINGAT.tanpaKitab : PENGINGAT.isi);
