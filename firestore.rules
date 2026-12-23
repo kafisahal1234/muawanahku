@@ -488,6 +488,19 @@ service cloud.firestore {
         && (!('belajar' in request.resource.data) || teks('belajar')) && teks('stb') && teks('pena') && teks('tanda') && teks('catat')
         && request.resource.data.v is int && request.resource.data.ts is int;
     }
+    // v9.45 masuk dengan Face ID / sidik jari: HP hanya mengirim permintaan untuk dirinya sendiri, diperiksa & dijawab server (functions/src/sidik.mjs)
+    match /mk_sidikMinta/{uid}/m/{id} {
+      function isi(f, n) { return !(f in request.resource.data) || (request.resource.data[f] is string && request.resource.data[f].size() <= n); }
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow create: if request.auth != null && request.auth.uid == uid && id.size() <= 40
+        && request.resource.data.keys().hasOnly(['aksi', 'ts', 'id', 'pemilik', 'cd', 'ad', 'sig', 'pub', 'hp'])
+        && request.resource.data.aksi in ['panas', 'daftar', 'masuk', 'ikat'] && request.resource.data.ts is int
+        && isi('id', 1400) && isi('pemilik', 64) && isi('cd', 3000) && isi('ad', 6000) && isi('sig', 1500) && isi('pub', 1500) && isi('hp', 80);
+    }
+    // kunci umum per akun: hanya server yang menulis; pemilik & Admin boleh melihat dan mencabut
+    match /mk_sidik/{p}/kunci/{id} {
+      allow read, delete: if admin() || (masuk() && p == pelaku());
+    }
     // v6.18 laporan galat aplikasi: dikirim otomatis oleh HP mana pun yang membuka aplikasi (juga tamu), dibaca & dihapus Admin
     match /mk_galat/{id} {
       allow read, delete: if admin();

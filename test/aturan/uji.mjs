@@ -514,6 +514,27 @@ await cek("staf tandai dirinya tidak dihapus? ubah status sendiri ditolak", asse
   await cek("coretan kolom asing ditolak", assertFails(setDoc(doc(st9, "mk_coretan/kaafi/kitab/riyadh"), { ...cr, lain: 1 })));
   await cek("coretan terlalu besar ditolak", assertFails(setDoc(doc(st9, "mk_coretan/kaafi/kitab/riyadh"), { ...cr, pena: "x".repeat(900001) })));
   await cek("coretan dihapus sendiri", assertSucceeds(deleteDoc(doc(st9, "mk_coretan/kaafi/kitab/riyadh")))); }
+// v9.45 Face ID & sidik jari: HP hanya menulis permintaan untuk dirinya, jawaban & kunci hanya ditulis server
+{ await env.withSecurityRulesDisabled(async c => { const d = c.firestore(); for (const p of ["kaafi", "w_s001", "w_s002"]) for (const k of ["k1", "k2"]) await setDoc(doc(d, `mk_sidik/${p}/kunci/${k}`), { pub: "x", uid: "u", ts: 1 }); });
+  const mt = { aksi: "masuk", ts: 1, id: "k1", pemilik: "kaafi", cd: "a", ad: "b", sig: "c" };
+  await cek("minta masuk dari HP sendiri", assertSucceeds(setDoc(doc(anon, "mk_sidikMinta/anon1/m/a1"), mt)));
+  await cek("minta dibaca sendiri", assertSucceeds(getDoc(doc(anon, "mk_sidikMinta/anon1/m/a1"))));
+  await cek("minta diubah ditolak", assertFails(updateDoc(doc(anon, "mk_sidikMinta/anon1/m/a1"), { ts: 2 })));
+  await cek("jawaban server dipalsukan ditolak", assertFails(setDoc(doc(anon, "mk_sidikMinta/anon1/m/a2"), { ...mt, hasil: { ok: true } })));
+  await cek("minta untuk HP lain ditolak", assertFails(setDoc(doc(anon, "mk_sidikMinta/lain/m/a1"), mt)));
+  await cek("minta HP lain dibaca ditolak", assertFails(getDoc(doc(st9, "mk_sidikMinta/anon1/m/a1"))));
+  await cek("minta aksi asing ditolak", assertFails(setDoc(doc(anon, "mk_sidikMinta/anon1/m/a3"), { ...mt, aksi: "admin" })));
+  await cek("minta terlalu besar ditolak", assertFails(setDoc(doc(anon, "mk_sidikMinta/anon1/m/a4"), { ...mt, cd: "x".repeat(3001) })));
+  await cek("kunci sendiri dibaca staf", assertSucceeds(getDocs(collection(st9, "mk_sidik/kaafi/kunci"))));
+  await cek("kunci sendiri dibaca wali", assertSucceeds(getDocs(collection(wl, "mk_sidik/w_s001/kunci"))));
+  await cek("kunci wali lain dibaca wali ditolak", assertFails(getDocs(collection(wl, "mk_sidik/w_s002/kunci"))));
+  await cek("kunci wali dibaca staf biasa ditolak", assertFails(getDocs(collection(st9, "mk_sidik/w_s001/kunci"))));
+  await cek("kunci tanpa akun ditolak", assertFails(getDocs(collection(anon, "mk_sidik/kaafi/kunci"))));
+  await cek("kunci ditulis pemilik ditolak", assertFails(setDoc(doc(st9, "mk_sidik/kaafi/kunci/palsu"), { pub: "x" })));
+  await cek("kunci ditulis Admin ditolak", assertFails(setDoc(doc(ad, "mk_sidik/kaafi/kunci/palsu"), { pub: "x" })));
+  await cek("kunci sendiri dihapus", assertSucceeds(deleteDoc(doc(wl, "mk_sidik/w_s001/kunci/k1"))));
+  await cek("kunci orang lain dihapus ditolak", assertFails(deleteDoc(doc(wl, "mk_sidik/w_s002/kunci/k1"))));
+  await cek("Admin mencabut HP", assertSucceeds(deleteDoc(doc(ad, "mk_sidik/w_s002/kunci/k1")))); }
 // v9.4 riwayat perubahan, kotak saran, survei, kabar alumni
 { await env.withSecurityRulesDisabled(async c => { const d = c.firestore();
     await setDoc(doc(d, "mk_saran/lain"), { santri: "s002", oleh: "w_s002", kat: "Makan", teks: "x", ts: 1, status: "baru" });

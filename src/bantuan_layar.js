@@ -106,6 +106,7 @@ export const BANTUAN_LAYAR = {
   santri: ["Catatan santri", ["Pindah bagian lewat pilihan di atas: hafalan, kehadiran, ibadah, izin, dan nilai."]],
   raporView: ["Pratinjau rapor", ["Pilih Tengah semester atau Akhir semester di atas.", "Bila ada nilai yang belum diisi, daftarnya muncul sebelum diunduh.", "Saat mencetak, pilih ukuran sebenarnya (100%)."]],
   profil: ["Ubah profil", ["Lengkapi biodata dan foto. Nama dan jabatan diatur Admin."]],
+  sidikJari: ["Face ID & sidik jari", ["Aktifkan sekali di setiap HP atau laptop yang Anda pakai, lalu masuk cukup dengan wajah atau sidik jari.", "Kunci aplikasi membuat MuawanahQu meminta wajah atau sidik jari setiap dibuka.", "HP hilang atau dijual? Buka layar ini dari HP lain, lalu hapus HP itu dari daftar."]],
   keamanan: ["Keamanan", ["Ganti username atau kata sandi Anda di sini."]],
   waliProfil: ["Biodata ananda", ["Lengkapi biodata ananda dan orang tua.", "Nama, NIS, tanggal lahir, dan nomor WhatsApp hanya bisa diubah Admin. Foto diatur wali asrama."]],
   biodataAsrama: ["Biodata santri", ["Lengkapi biodata dan foto santri asrama Anda.", "Cara masuk wali (NIS dan kata sandi) juga ada di sini."]],
