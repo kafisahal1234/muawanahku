@@ -18,7 +18,8 @@ async def lebar(b, errs, nama, w, h, tema):
     await masuk("ugi"); await muat(); K = "JSON.stringify(Object.entries(__mqS.data.absenHalaqah).filter(([k])=>k.includes('2026-12-16')))"
     awal = await g.evaluate(K); await g.evaluate("__nav.go('absenHalaqah',{sesi:'Dhuha'})"); await g.wait_for_timeout(500); await g.click(".sticky-act button"); await g.wait_for_timeout(400)
     isi = await g.evaluate(K); assert isi != awal; await foto("urungkan"); await g.click(".t-urung"); await g.wait_for_timeout(500); assert await g.evaluate(K) == awal, "absen baru tidak terurungkan"
-    log = await g.evaluate("Object.values(__mqS.data.log).filter(x=>(x.ket||'').startsWith('Diurungkan')).length"); print(nama, "urung ok, catatan", log)
+    await g.wait_for_timeout(1000)
+    log = await g.evaluate("Object.values(__mqS.data.log).filter(x=>(x.ket||'').startsWith('Diurungkan')).length"); assert log, "Urungkan tidak tercatat di riwayat"
     await g.evaluate("__nav.home()"); await g.wait_for_timeout(500); await g.evaluate("__nav.go('absenHalaqah',{sesi:'Dhuha'})"); await g.wait_for_timeout(500); await g.click(".sticky-act button"); await g.wait_for_timeout(300); assert await g.locator(".t-urung").count(); await g.wait_for_timeout(6800); assert not await g.locator(".t-urung").count(), "tombol Urungkan tidak hilang"
     # Hari Ini
     for u, s in [("syamsul", None), ("hidayat", None)] + ([("admin123", "contoh123")] if nama == "hp" else []):

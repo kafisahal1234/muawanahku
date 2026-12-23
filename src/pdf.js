@@ -76,7 +76,7 @@ export async function htmlKePdfVektor(docHtml, pilihHalaman) {
     const pdf = new jsPDF({ unit: "mm", format: "a4", compress: true });
     pdf.addFileToVFS("M-R.ttf", TTF.r); pdf.addFont("M-R.ttf", "Mont", "normal");
     pdf.addFileToVFS("M-B.ttf", TTF.b); pdf.addFont("M-B.ttf", "Mont", "bold");
-    const gambarKe = {};
+    const gambarKe = {}, webpKe = {};
     pages.forEach((pg, pi) => {
       if (pi) pdf.addPage();
       const R = pg.getBoundingClientRect(), K = 210 / R.width, X = x => (x - R.left) * K, Y = y => (y - R.top) * K;
@@ -84,7 +84,10 @@ export async function htmlKePdfVektor(docHtml, pilihHalaman) {
       pg.querySelectorAll("img").forEach(im => {
         const r = im.getBoundingClientRect(), src = im.currentSrc || im.src; if (!r.width || !src) return;
         const jenis = /^data:image\/png/.test(src) ? "PNG" : "JPEG";
-        try { pdf.addImage(src, jenis, X(r.left), Y(r.top), r.width * K, r.height * K, gambarKe[src] || (gambarKe[src] = "g" + Object.keys(gambarKe).length), "FAST"); } catch (e) { }
+        if (/^data:image\/webp/.test(src) && !webpKe[src]) { // jsPDF mengubah WebP bening jadi latar hitam → dialasi putih dulu
+          const c = d.createElement("canvas"); c.width = im.naturalWidth; c.height = im.naturalHeight; const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0); if (im.classList.contains("ft")) x.fillRect(0, 0, c.width, 1); /* tepi abu-abu bawaan gambar kaki */ webpKe[src] = c.toDataURL("image/jpeg", 0.93);
+        }
+        try { pdf.addImage(webpKe[src] || src, jenis, X(r.left), Y(r.top), r.width * K, r.height * K, gambarKe[src] || (gambarKe[src] = "g" + Object.keys(gambarKe).length), "FAST"); } catch (e) { }
       });
       // 2) latar & garis elemen (sel tabel, kotak, garis judul)
       pg.querySelectorAll("*").forEach(el => {
@@ -206,7 +209,7 @@ export async function tabelKePdf({ judul, sub, catatan, bagian, oleh, ttd }) {
 
 // Simpan file ke perangkat: unduhan biasa; di iPhone/iPad (aplikasi terpasang) memakai menu Bagikan → Simpan ke File
 export async function simpanFile(nama, blob) {
-  const word = /\.docx$/i.test(nama), jenis = word ? "File Word" : "PDF", mime = word ? "application/vnd.openxmlformats-officedocument.wordprocessingml.document" : "application/pdf";
+  const word = /\.docx$/i.test(nama), excel = /\.xlsx$/i.test(nama), jenis = word ? "File Word" : excel ? "File Excel" : "PDF", mime = word ? "application/vnd.openxmlformats-officedocument.wordprocessingml.document" : excel ? "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" : "application/pdf";
   const d = await getDownloads();
   if (d) { try { await d.save({ filename: nama, data: blob }); toast(`${jenis} diunduh.`); return; } catch (e) { if (e && e.code === "declined") return; } }
   const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);

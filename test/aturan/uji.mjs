@@ -67,7 +67,7 @@ await cek("wali ubah No. WA wali ditolak", assertFails(updateDoc(doc(wl, "mk_san
 await cek("wali buat dok santri baru ditolak", assertFails(setDoc(doc(wl, "mk_santriEdit/s001x"), { nama: "x" })));
 await cek("wali ubah biodata santri lain ditolak", assertFails(setDoc(doc(wl, "mk_santriEdit/s002"), { nama: "x" })));
 await cek("wali ubah foto profil anaknya ditolak (v5.87: diatur Admin & wali asrama)", assertFails(setDoc(doc(wl, "mk_profil/s_s001"), { foto: "x" })));
-await cek("wali tulis log", assertSucceeds(setDoc(doc(wl, "mk_log/l1"), { aksi: "ubah" })));
+await cek("wali tulis log", assertSucceeds(setDoc(doc(wl, "mk_log/l1"), { aksi: "ubah", oleh: "w:s001" })));
 await cek("wali ubah akun guru ditolak", assertFails(updateDoc(doc(wl, "mk_staffEdit/kaafi"), { nama: "x" })));
 await cek("wali tulis sesi palsu staf ditolak", assertFails(setDoc(doc(wl, "mk_sesi/wali1"), { jenis: "staff", u: "kafi", h: "x" })));
 // notifikasi HP (sesi staf baru karena sandi kafi sudah direset di atas)
@@ -469,6 +469,48 @@ await cek("staf tandai dirinya tidak dihapus? ubah status sendiri ditolak", asse
     await cek("wali tulis " + k + " ditolak", assertFails(setDoc(doc(wl, k + "/a1"), { santri: "s001" })));
     await cek("staf tulis " + k, assertSucceeds(setDoc(doc(s, k + "/a3"), { santri: "s001" }))); }
   for (const k of ["mk_rencana/s001_x", "mk_pengganti/p1"]) { await cek("wali baca " + k + " ditolak", assertFails(getDoc(doc(wl, k)))); await cek("staf baca " + k, assertSucceeds(getDoc(doc(s, k)))); } }
+// v9.4 riwayat perubahan, kotak saran, survei, kabar alumni
+{ await env.withSecurityRulesDisabled(async c => { const d = c.firestore();
+    await setDoc(doc(d, "mk_saran/lain"), { santri: "s002", oleh: "w_s002", kat: "Makan", teks: "x", ts: 1, status: "baru" });
+    await setDoc(doc(d, "mk_survei/v1"), { judul: "A", soal: [], ts: 1 }); await setDoc(doc(d, "mk_survei/v2"), { judul: "B", soal: [], ts: 1, tutup: true });
+    await setDoc(doc(d, "mk_surveiJawab/v1__s002"), { survei: "v1", santri: "s002", oleh: "w_s002", j: [5], ts: 1 }); await setDoc(doc(d, "mk_log/lg1"), { oleh: "kaafi", ts: 1 }); });
+  const sr = { santri: "s001", oleh: "w_s001", kat: "Makan", teks: "Mohon sayur ditambah", ts: 1, status: "baru" }, jw = { survei: "v1", santri: "s001", oleh: "w_s001", j: [5, "Sabtu"], ts: 1 };
+  await cek("log atas nama sendiri", assertSucceeds(setDoc(doc(st9, "mk_log/lg2"), { oleh: "kaafi", aksi: "ubah", ts: 2 })));
+  await cek("log atas nama orang lain ditolak", assertFails(setDoc(doc(st9, "mk_log/lg3"), { oleh: "admin", ts: 2 })));
+  await cek("log diubah ditolak", assertFails(updateDoc(doc(ad, "mk_log/lg1"), { oleh: "admin" })));
+  await cek("log dihapus Admin ditolak", assertFails(deleteDoc(doc(ad, "mk_log/lg1"))));
+  await cek("log wali atas nama sendiri", assertSucceeds(setDoc(doc(wl, "mk_log/lg4"), { oleh: "w:s001", ts: 2 })));
+  await cek("log wali atas nama lain ditolak", assertFails(setDoc(doc(wl, "mk_log/lg5"), { oleh: "w:s002", ts: 2 })));
+  await cek("wali baca log ditolak", assertFails(getDocs(collection(wl, "mk_log"))));
+  await cek("wali kirim saran", assertSucceeds(setDoc(doc(wl, "mk_saran/a"), sr)));
+  await cek("saran atas nama santri lain ditolak", assertFails(setDoc(doc(wl, "mk_saran/b"), { ...sr, santri: "s002" })));
+  await cek("saran terlalu panjang ditolak", assertFails(setDoc(doc(wl, "mk_saran/c"), { ...sr, teks: "x".repeat(1001) })));
+  await cek("wali baca saran sendiri", assertSucceeds(getDocs(query(collection(wl, "mk_saran"), where("santri", "==", "s001")))));
+  await cek("wali baca saran wali lain ditolak", assertFails(getDoc(doc(wl, "mk_saran/lain"))));
+  await cek("wali baca semua saran ditolak", assertFails(getDocs(collection(wl, "mk_saran"))));
+  await cek("guru biasa baca saran ditolak", assertFails(getDocs(collection(st9, "mk_saran"))));
+  await cek("Admin baca saran", assertSucceeds(getDocs(collection(ad, "mk_saran"))));
+  await cek("Admin menanggapi", assertSucceeds(updateDoc(doc(ad, "mk_saran/a"), { status: "selesai", balas: { teks: "Baik", ts: 2 } })));
+  await cek("Admin mengubah isi saran ditolak", assertFails(updateDoc(doc(ad, "mk_saran/a"), { teks: "lain" })));
+  await cek("wali menulis tanggapan sendiri ditolak", assertFails(updateDoc(doc(wl, "mk_saran/a"), { status: "selesai", balas: { teks: "y" } })));
+  await cek("wali tarik saran yang sudah ditanggapi ditolak", assertFails(deleteDoc(doc(wl, "mk_saran/a"))));
+  await cek("wali baca survei", assertSucceeds(getDocs(collection(wl, "mk_survei"))));
+  await cek("guru biasa buat survei ditolak", assertFails(setDoc(doc(st9, "mk_survei/v9"), { judul: "x" })));
+  await cek("wali buat survei ditolak", assertFails(setDoc(doc(wl, "mk_survei/v9"), { judul: "x" })));
+  await cek("Admin buat survei", assertSucceeds(setDoc(doc(ad, "mk_survei/v3"), { judul: "x", soal: [], ts: 1 })));
+  await cek("wali cek jawabannya yang belum ada", assertSucceeds(getDoc(doc(wl, "mk_surveiJawab/v1__s001"))));
+  await cek("wali jawab survei", assertSucceeds(setDoc(doc(wl, "mk_surveiJawab/v1__s001"), jw)));
+  await cek("jawaban diubah ditolak", assertFails(setDoc(doc(wl, "mk_surveiJawab/v1__s001"), { ...jw, j: [1] })));
+  await cek("jawab atas nama lain ditolak", assertFails(setDoc(doc(wl, "mk_surveiJawab/v3__s002"), { ...jw, survei: "v3", santri: "s002" })));
+  await cek("jawab survei yang ditutup ditolak", assertFails(setDoc(doc(wl, "mk_surveiJawab/v2__s001"), { ...jw, survei: "v2" })));
+  await cek("wali baca jawaban lain ditolak", assertFails(getDoc(doc(wl, "mk_surveiJawab/v1__s002"))));
+  await cek("guru biasa baca jawaban ditolak", assertFails(getDocs(query(collection(st9, "mk_surveiJawab"), where("survei", "==", "v1")))));
+  await cek("Admin baca jawaban", assertSucceeds(getDocs(query(collection(ad, "mk_surveiJawab"), where("survei", "==", "v1")))));
+  const ka = { alumni: "x", nama: "Fulan", judul: "Kabar", isi: "", publik: false, ts: 1, oleh: "admin" };
+  await cek("Admin tulis kabar alumni", assertSucceeds(setDoc(doc(ad, "mk_alumniKabar/k1"), ka)));
+  await cek("guru biasa tulis kabar alumni ditolak", assertFails(setDoc(doc(st9, "mk_alumniKabar/k2"), ka)));
+  await cek("wali baca kabar alumni", assertSucceeds(getDocs(collection(wl, "mk_alumniKabar"))));
+  await cek("wali baca data alumni ditolak", assertFails(getDocs(collection(wl, "mk_alumni")))); }
 await cek("keluar: hapus sesi sendiri", assertSucceeds(deleteDoc(doc(wl, "mk_sesi/wali1"))));
 await cek("setelah keluar, baca ditolak", assertFails(getDocs(collection(wl, "mk_setoran"))));
 console.log(`lulus ${lulus}, gagal ${gagal}`);
