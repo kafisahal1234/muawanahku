@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v9.28", tgl: "23 Des 2026", penting: false,
+    staf: ["Maktabah: Kitab Tertib Wirid dari Ihya' Ulumiddin lengkap, 38 halaman baru: wirid siang dan malam, adab tidur, pembagian waktu untuk pelajar dan pekerja, serta shalat malam dan cara agar mudah bangun. Bagian ibadah Ihya' (10 kitab) kini lengkap."],
+    wali: ["Kitab Tertib Wirid dari Ihya' Ulumiddin (amalan harian dan shalat malam) kini bisa dibaca lengkap di Maktabah."] },
   { v: "v9.27", tgl: "23 Des 2026", penting: false,
     staf: ["Maktabah: Kitab Dzikir dan Doa dari Ihya' Ulumiddin lengkap, 39 halaman baru: keutamaan dzikir, adab berdoa, shalawat dan istighfar, doa para nabi dan salaf, serta doa untuk setiap keadaan (ke masjid, tidur, bangun, sakit, dan lainnya)."],
     wali: ["Kitab Dzikir dan Doa dari Ihya' Ulumiddin kini bisa dibaca lengkap di Maktabah."] },
