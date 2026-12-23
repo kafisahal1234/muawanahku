@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v9.29", tgl: "23 Des 2026", penting: false,
+    staf: ["Maktabah: Kitab Adab Makan dari Ihya' Ulumiddin lengkap, 25 halaman baru: adab sebelum, ketika, dan sesudah makan, makan bersama, mengundang dan memenuhi undangan, serta menjamu tamu."],
+    wali: ["Kitab Adab Makan dari Ihya' Ulumiddin (adab makan, minum, dan menjamu tamu) kini bisa dibaca di Maktabah."] },
   { v: "v9.28", tgl: "23 Des 2026", penting: false,
     staf: ["Maktabah: Kitab Tertib Wirid dari Ihya' Ulumiddin lengkap, 38 halaman baru: wirid siang dan malam, adab tidur, pembagian waktu untuk pelajar dan pekerja, serta shalat malam dan cara agar mudah bangun. Bagian ibadah Ihya' (10 kitab) kini lengkap."],
     wali: ["Kitab Tertib Wirid dari Ihya' Ulumiddin (amalan harian dan shalat malam) kini bisa dibaca lengkap di Maktabah."] },
