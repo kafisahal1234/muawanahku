@@ -7695,6 +7695,9 @@ html[data-tema=gelap] .bjq .bl-pilih.mk button.salah{box-shadow:0 0 0 2px #E0645
 @media (max-width:380px){.bjr-tumpuk .bjr-lb+.bjr-lb{margin-left:-17px}}
 @media (max-width:1023px){html[data-tema=gelap] .bjr{min-height:100vh;background:#0E1712}}
 
+/* v9.30 Pemakaian Akun: tanda sandi awal */
+.pa-sandi{color:#B45309;font-weight:600}html[data-tema=gelap] .pa-sandi{color:#FBBF24}
+
 /* ===== v9.32 Face ID & sidik jari ===== */
 .l3-form .l3-sidik{min-height:58px;margin:0;gap:12px;text-align:left}
 .l3-sidik span{display:flex;flex-direction:column;gap:3px;min-width:0}.l3-sidik small{font-size:12.5px;font-weight:500;line-height:1.2;color:#D5EBDF;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:230px}
