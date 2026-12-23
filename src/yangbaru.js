@@ -9,6 +9,7 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v9.30", tgl: "23 Des 2026", penting: false, staf: ["Admin: Data Master, Tutup Tahun menuntun akhir tahun pelajaran dari melengkapi nilai, menyimpan arsip, kenaikan kelas, sampai tanggal tahun baru.", "Arsip Santri menyimpan hafalan, nilai, kehadiran, dan prestasi tiap santri per tahun, termasuk yang lulus, pindah, atau berhenti. Bisa diunduh PDF dan Excel. Dibuka Admin, Mudir, dan para Wadir."], wali: [] },
   { v: "v9.29", tgl: "23 Des 2026", penting: false,
     staf: ["Maktabah: Kitab Adab Makan dari Ihya' Ulumiddin lengkap, 25 halaman baru: adab sebelum, ketika, dan sesudah makan, makan bersama, mengundang dan memenuhi undangan, serta menjamu tamu."],
     wali: ["Kitab Adab Makan dari Ihya' Ulumiddin (adab makan, minum, dan menjamu tamu) kini bisa dibaca di Maktabah."] },

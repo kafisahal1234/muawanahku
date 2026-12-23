@@ -528,6 +528,16 @@ await cek("staf tandai dirinya tidak dihapus? ubah status sendiri ditolak", asse
   await cek("guru biasa tulis kabar alumni ditolak", assertFails(setDoc(doc(st9, "mk_alumniKabar/k2"), ka)));
   await cek("wali baca kabar alumni", assertSucceeds(getDocs(collection(wl, "mk_alumniKabar"))));
   await cek("wali baca data alumni ditolak", assertFails(getDocs(collection(wl, "mk_alumni")))); }
+// v9.30 arsip santri
+{ const ar = { th: "2026", santri: "s001", nama: "Fulan", ts: 1 };
+  await cek("Admin simpan arsip", assertSucceeds(setDoc(doc(ad, "mk_arsip/2026__s001"), ar)));
+  await cek("id arsip tidak cocok ditolak", assertFails(setDoc(doc(ad, "mk_arsip/2026__s002"), ar)));
+  await cek("Admin baca arsip per tahun", assertSucceeds(getDocs(query(collection(ad, "mk_arsip"), where("th", "==", "2026")))));
+  await cek("Admin cek arsip yang belum ada", assertSucceeds(getDoc(doc(ad, "mk_arsip/2025__s001"))));
+  await cek("guru biasa baca arsip ditolak", assertFails(getDoc(doc(st9, "mk_arsip/2026__s001"))));
+  await cek("guru biasa tulis arsip ditolak", assertFails(setDoc(doc(st9, "mk_arsip/2026__s003"), { ...ar, santri: "s003" })));
+  await cek("wali baca arsip ditolak", assertFails(getDoc(doc(wl, "mk_arsip/2026__s001"))));
+  await cek("wali tulis arsip ditolak", assertFails(setDoc(doc(wl, "mk_arsip/2026__s001"), ar))); }
 await cek("keluar: hapus sesi sendiri", assertSucceeds(deleteDoc(doc(wl, "mk_sesi/wali1"))));
 await cek("setelah keluar, baca ditolak", assertFails(getDocs(collection(wl, "mk_setoran"))));
 console.log(`lulus ${lulus}, gagal ${gagal}`);

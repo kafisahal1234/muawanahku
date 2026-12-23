@@ -233,7 +233,9 @@ export function Kalender() {
   useApp();
   const st = L.setelan(), lp = L.liburPondok(); const [ed, setEd] = useState(null); const [f, setF] = useState(null); const [th, setTh] = useState(L.today().slice(0, 4));
   const bisa = me().roles.some(r => ["admin", "mudir", "wadir_kurikulum"].includes(r));
-  const simpanSet = async () => { if (await put("kalender", "setelan", { ...st, ...f })) { logUbah("ubah", "kalender", "setelan", "Ubah tanggal semester"); toast("Kalender akademik disimpan"); setF(null); } };
+  // v9.30 pindah tahun pelajaran sebelum arsip disimpan → diingatkan sekali
+  const [tahunBaru, setTahunBaru] = useState(false), thLama = String(st.ganjilMulai || "").slice(0, 4), cekSet = () => (f && String(f.ganjilMulai).slice(0, 4) !== thLama && !(st.arsip || {})[thLama] ? setTahunBaru(true) : simpanSet());
+  const simpanSet = async () => { setTahunBaru(false); if (await put("kalender", "setelan", { ...st, ...f })) { logUbah("ubah", "kalender", "setelan", "Ubah tanggal semester"); toast("Kalender akademik disimpan"); setF(null); } };
   const togAbaikan = async tgl => { const ab = new Set(st.abaikan || []); ab.has(tgl) ? ab.delete(tgl) : ab.add(tgl); await put("kalender", "setelan", { ...st, abaikan: [...ab] }); };
   const fld = (k, lab) => html`<${Field} label=${lab}><input class="in" type="date" value=${(f || st)[k]} onInput=${e => setF({ ...(f || st), [k]: e.target.value })} /></${Field}>`;
   const nas = LIBUR_NASIONAL.filter(l => l.tgl.startsWith(th));
@@ -246,7 +248,7 @@ export function Kalender() {
       ${f ? html`<div class="btn-row">${fld("ganjilMulai", "Ganjil mulai")}${fld("ganjilMid", "Akhir mid ganjil")}</div><div class="btn-row">${fld("ganjilSelesai", "Ganjil selesai")}${fld("genapMulai", "Genap mulai")}</div>
           <div class="btn-row">${fld("genapMid", "Akhir mid genap")}${fld("genapSelesai", "Genap selesai")}</div>${fld("mulaiPakai", "Mulai pakai aplikasi")}
           <p class="small">Rekap hanya menghitung hari sejak aplikasi mulai dipakai, supaya hari sebelum ada aplikasi tidak dihitung 0.</p>
-          <div class="btn-row"><${Btn} kind="ghost" onClick=${() => setF(null)}>Batal</${Btn}><${Btn} onClick=${simpanSet}>Simpan</${Btn}></div>`
+          <div class="btn-row"><${Btn} kind="ghost" onClick=${() => setF(null)}>Batal</${Btn}><${Btn} onClick=${cekSet}>Simpan</${Btn}></div><${Confirm} open=${tahunBaru} title="Arsip belum disimpan" text=${`Setelah tanggalnya diganti, ringkasan tahun ${st.tp} tidak bisa disusun lagi. Admin menyimpannya di Data Master, Tutup Tahun.`} yes="Tetap ganti" onYes=${simpanSet} onNo=${() => setTahunBaru(false)} />`
         : html`<div class="kv"><span>Semester ganjil</span><b>${L.fmtTgl(st.ganjilMulai, false)} – ${L.fmtTgl(st.ganjilSelesai, false)}</b></div><div class="kv"><span>Mid ganjil sampai</span><b>${L.fmtTgl(st.ganjilMid, false)}</b></div>
           <div class="kv"><span>Semester genap</span><b>${L.fmtTgl(st.genapMulai, false)} – ${L.fmtTgl(st.genapSelesai, false)}</b></div><div class="kv"><span>Mid genap sampai</span><b>${L.fmtTgl(st.genapMid, false)}</b></div>
           <div class="kv"><span>Mulai pakai aplikasi</span><b>${L.fmtTgl(st.mulaiPakai, false)}</b></div>`}</${Card}>
