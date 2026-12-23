@@ -21,6 +21,7 @@ import { KataAr, LapisPena, BilahAlat, LembarLapor, pecahKata, jumlahKata, sisaK
 import { halamanDari, hapusHarakat, normAr, angkaArab } from "./maktabah_isi.js"; // v8.59
 export { hapusHarakat };
 import { paragraf } from "./paragraf.js"; // v8.51
+import { Terkait } from "./terkait.js";
 import { bolehKelolaBuku } from "./buku_pdf.js";
 import { useTemaKitab, TombolTema, PilihTema, temaKitab, setTemaKitab } from "./tema_kitab.js"; // v8.55
 
@@ -223,6 +224,8 @@ export function MaktabahKitab({ k }) {
           return tj ? html`<button type="button" onClick=${tj[2]}><b>${tj[1]}</b><small>${ket}</small><${Icon} n="right" s=${16} /></button>`
             : km ? html`<button type="button" onClick=${() => nav.go("maktabahKitab", { k: km.k })}><b>${km.judul}</b><small>${ket}</small><${Icon} n="right" s=${16} /></button>` : null; })}
         ${pdf && !tamu() ? html`<button type="button" onClick=${() => bukaKitab([pdf, 1])}><b>Cetakan asli</b><small>Foto halaman kitab cetakan lama</small><${Icon} n="right" s=${16} /></button>` : null}</div></section>` : null}
+
+      <${Terkait} id=${"kitab:" + k} maks=${6} />
 
       ${lain.length ? html`<p class="bt-label">Kitab lain di bidang ${f.j}</p><div class="mk-rak">${lain.map(x => html`<${KartuKitab} m=${x} />`)}</div>` : null}
     </div></div></div>`;
