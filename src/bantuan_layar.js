@@ -1,7 +1,7 @@
 // v5.48 Bantuan singkat per layar (tombol "?" di kepala layar). Bahasa sederhana, 2–4 poin.
 export const BANTUAN_LAYAR = {
   rankingPrestasi: ["Ranking Prestasi", ["Nilai peringkat = total hafalan 15% + ujian tahfidz 15% + target hafalan semester 15% + nilai mapel 40% + mutaba'ah 15%. Paling tinggi 100.", "Total hafalan dibandingkan dengan target kelas: Kelas 7 = 10 juz, Kelas 8 = 20 juz, Kelas 9 = 30 juz. Paling tinggi 100%.", "Pelanggaran sedang & berat mengurangi nilai: tiap 10 poin −1, paling banyak −5. Pelanggaran ringan tidak dihitung.", "Nilai mutaba'ah dipotong bila hari yang diisi kurang dari 80% hari yang seharusnya diisi (datanya dianggap kurang lengkap).", "Ketuk nama santri untuk melihat rincian nilainya.", "Santri yang datanya belum lengkap tampil di bagian bawah dan belum diberi peringkat."]],
-  semuaMenu: ["Semua Menu", ["Beranda memuat 7 menu (2 baris); menu ke-8 selalu \"Lainnya\" untuk membuka layar ini.", "Atur: pilih 7 menu untuk Beranda dan urutkan dengan menyeret pegangan ⋮⋮ atau tombol naik/turun."]],
+  semuaMenu: ["Semua Menu", ["Beranda memuat 2 baris menu: 7 di HP, 15 di laptop. Sisanya ada di tombol \"Lainnya\".", "Atur: pilih menu untuk Beranda dan urutkan dengan menyeret pegangan ⋮⋮ atau tombol naik/turun."]],
   berandaAtur: ["Poster Beranda Tamu", ["Poster di sini tampil di halaman yang dibuka siapa saja tanpa akun. Beranda ustadz dan wali tidak berubah.", "Poster dibuat di luar aplikasi (ukuran 16:9, 1080×608), lalu diunggah di sini dan tampil utuh.", "Isi tautan pendaftaran supaya poster PSB bisa diketuk.", "Isi tanggal mulai dan berakhir bila poster hanya tayang sebentar. Saklar mematikan tanpa menghapus."]],
   absenHalaqah: ["Absen halaqah", ["Semua santri otomatis Hadir. Ketuk S (sakit), I (izin), atau A (alpa) hanya untuk yang tidak hadir.", "Santri yang sedang izin keluar otomatis bertanda I.", "Pilih sesi (Shubuh/Dhuha/Malam) di atas, lalu tekan Simpan.", "Salah isi? Koreksi lewat menu Riwayat."]],
   absenKelas: ["Absen kelas", ["Semua santri otomatis Hadir. Ubah hanya yang tidak hadir, lalu Simpan.", "Jurnal mengajar diisi terpisah di menu Jurnal Mengajar.", "Tanpa sinyal tetap bisa disimpan; terkirim otomatis saat ada sinyal."]],
@@ -113,7 +113,9 @@ export const BANTUAN_LAYAR = {
   dokumen: ["Info Pondok", ["Aturan dan informasi pondok, langsung dibaca tanpa mengunduh.", "Isi dokumen juga bisa dicari."]],
   artikel: ["Artikel Islami", ["Pilih kategori di atas atau cari judul.", "Artikel dibuka di situs aslinya. Simpan untuk dibaca nanti."]],
   video: ["Video Islami", ["Pilih kategori atau cari judul dan nama ustadz.", "Video yang belum selesai ditonton muncul di Lanjutkan menonton."]],
+  daftarTamu: ["Daftar tamu", ["Pengunjung tanpa akun yang sudah menulis nama dan umur sebelum membuka menu. Yang hanya melihat Beranda tidak tercatat.", "Satu perangkat dihitung satu tamu. Email hanya ada bila tamu memilih Simpan permanen.", "Banyak tamu masih anak-anak, jadi jangan bagikan daftarnya ke luar pondok."]],
   ulasanAdmin: ["Ulasan pengguna", ["Bintang langsung dihitung; tulisan baru tampil setelah Anda setujui."]],
+  laporanIsi: ["Laporan konten", ["Komentar atau story yang dilaporkan pembaca, dikumpulkan per isi.", "Hapus bila memang tidak pantas, atau biarkan tampil bila tidak ada masalah.", "Putuskan paling lambat 24 jam setelah dilaporkan."]],
   laporanGalat: ["Laporan galat", ["Kesalahan aplikasi yang terjadi di HP pengguna, dikelompokkan.", "Salin untuk Tim IT, lalu tandai selesai bila sudah diperbaiki."]],
   notifikasi: ["Notifikasi", ["Aktifkan supaya pengingat dan kabar masuk ke HP ini.", "iPhone: pasang aplikasi di layar utama dulu."]],
   pengetahuanAI: ["Pengetahuan AI", ["Tulis informasi pondok yang perlu diketahui Asisten AI."]],

@@ -22,7 +22,7 @@ bagian.forEach(b => delete b.k);
 const n = fasal.reduce((a, f) => a + f.hadits.length, 0), d = { id: "bulugh", judul: "Bulughul Maram", ar: "بُلُوْغُ الْمَرَامِ", satuan: "Bab", satuanJamak: "bab", bagian, fasal };
 const head = `// Bulughul Maram min Adillatil Ahkam — Al-Hafizh Ibnu Hajar Al-'Asqalani (w. 852 H). Lengkap: muqaddimah, ${fasal.length - 1} bab, hadits 1–1568 (penomoran cetakan Dar Al-Falaq).
 // Teks: korpus OpenITI (0852IbnHajarCasqalani.BulughMaram.Sham19Y0017757-ara3), catatan kaki penyunting dibuang; ayat dari Mushaf Standar Indonesia (Kemenag).
-// Harakat & terjemah disusun tim pondok (dibantu AI) — perlu dicek ustadz. Dibangun: cd tools/kitab/bulugh && node rakit.mjs
+// Harakat & terjemah disusun dengan bantuan AI, perlu dicek kembali. Dibangun: cd tools/kitab/bulugh && node rakit.mjs
 export const BULUGH = `;
 fs.writeFileSync("../../../src/kitab_bulugh.js", head + JSON.stringify(d) + ";\n");
 console.log("bab", fasal.length, "hadits", n, "belum", belum, "bagian", bagian.map(b => b.j + " " + b.fasal.length).join(" · "), "ukuran", (fs.statSync("../../../src/kitab_bulugh.js").size / 1024).toFixed(0) + " KB");

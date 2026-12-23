@@ -105,12 +105,23 @@ BAG = [("muqad", "Muqaddimah", "خُطْبَةُ الْكِتَابِ"), ("ilmu1
        ("mkn2", "Adab Makan, bab 2: Makan bersama", "آدَابُ الِاجْتِمَاعِ عَلَى الْأَكْلِ"),
        ("mkn3", "Adab Makan, bab 3: Menghidangkan untuk saudara", "تَقْدِيْمُ الطَّعَامِ إِلَى الْإِخْوَانِ"),
        ("mkn4", "Adab Makan, bab 4: Undangan dan jamuan", "آدَابُ الضِّيَافَةِ"),
-       ("mkn5", "Adab Makan, penutup: Adab dan larangan lain", "آدَابٌ وَمَنَاهٍ مُتَفَرِّقَةٌ")]
+       ("mkn5", "Adab Makan, penutup: Adab dan larangan lain", "آدَابٌ وَمَنَاهٍ مُتَفَرِّقَةٌ"),
+       ("nik0", "Kitab Adab Nikah: pembuka", "كِتَابُ آدَابِ النِّكَاحِ"),
+       ("nik1", "Adab Nikah, bab 1: Menikah atau tidak", "التَّرْغِيْبُ فِي النِّكَاحِ وَعَنْهُ"),
+       ("nik2", "Adab Nikah, bab 2: Akad dan memilih istri", "شُرُوْطُ الْعَقْدِ وَأَحْوَالُ الْمَرْأَةِ"),
+       ("nik3", "Adab Nikah, bab 3: Kewajiban suami", "آدَابُ الْمُعَاشَرَةِ وَمَا عَلَى الزَّوْجِ"),
+       ("nik4", "Adab Nikah, bab 3: Kewajiban istri", "حُقُوْقُ الزَّوْجِ عَلَيْهَا"),
+       ("kas0", "Mencari Nafkah: Muqaddimah", "كِتَابُ آدَابِ الْكَسْبِ وَالْمَعَاشِ"),
+       ("kas1", "Mencari Nafkah, bab 1: Keutamaan bekerja", "فَضْلُ الْكَسْبِ وَالْحَثُّ عَلَيْهِ"),
+       ("kas2", "Mencari Nafkah, bab 2: Ilmu jual beli", "عِلْمُ الْكَسْبِ"),
+       ("kas3", "Mencari Nafkah, bab 3: Adil dan menjauhi zalim", "الْعَدْلُ وَاجْتِنَابُ الظُّلْمِ فِي الْمُعَامَلَةِ"),
+       ("kas4", "Mencari Nafkah, bab 4: Ihsan dalam muamalah", "الْإِحْسَانُ فِي الْمُعَامَلَةِ"),
+       ("kas5", "Mencari Nafkah, bab 5: Menjaga agama saat berdagang", "شَفَقَةُ التَّاجِرِ عَلٰى دِيْنِهِ")]
 d = {"id": "ihya", "judul": "Ihya' Ulumiddin", "ar": "إِحْيَاءُ عُلُوْمِ الدِّيْنِ", "satuan": "Halaman", "bagian": [{"id": i, "j": j, "ar": a, "fasal": [f["n"] for f in fasal if f["b"] == i]} for i, j, a in BAG if tulis[i]],
      "fasal": [{k: v for k, v in f.items() if k != "b"} for f in fasal]}
 OUT = os.path.join(D, "../../../src/kitab_ihya.js")
 open(OUT, "w", encoding="utf-8").write("""// Ihya' 'Ulumiddin — Imam Al-Ghazali (w. 505 H). Muqaddimah dan Kitab al-'Ilm (bertahap).
 // Teks: korpus OpenITI (0505Ghazali.IhyaCulumDin.Shamela0009472-ara1); derajat hadits dari takhrij Al-'Iraqi dalam cetakan yang sama; ayat dari Mushaf Standar Indonesia (Kemenag).
-// Harakat & terjemah disusun tim pondok (dibantu AI) — perlu dicek ustadz. Dibangun: python3 tools/kitab/ihya/rakit.py
+// Harakat & terjemah disusun dengan bantuan AI, perlu dicek kembali. Dibangun: python3 tools/kitab/ihya/rakit.py
 export const IHYA = """ + json.dumps(d, ensure_ascii=False, separators=(",", ":")) + ";\n")
 print("ukuran", os.path.getsize(OUT) // 1024, "KB")

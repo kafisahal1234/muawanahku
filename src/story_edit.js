@@ -3,6 +3,7 @@
 // bawah: "Cerita Anda" (semua akun) · "Hanya Ustadz" · tombol kirim. Teks, stiker & filter DIGAMBAR ke dalam foto
 // (kanvas) saat dibagikan → bentuk data story tidak berubah (mk_story {oleh, foto, teks, untuk, ts, exp}).
 // Tanpa musik/fitur berbayar (keputusan pengguna).
+import { tolakKasar } from "./lapor_isi.js";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { html, nav, useApp, Icon, Empty, Sheet, Btn } from "./ui.js";
 import { get, put, toast, uid } from "./store.js";
@@ -158,7 +159,7 @@ export function StoryEditor({ awal, onBatal, onSelesai }) {
     if (t) setLapis(l => [...l, { jenis: "teks", ...p, x: .5, y: .4, rot: 0 }]); };
   const tambahStiker = s => { setLapis(l => [...l, { jenis: "stiker", isi: s.isi, gaya: s.gaya, uk: s.gaya === "emoji" ? .09 : .055, x: .5, y: .5, rot: 0 }]); setStiker(false); setCari(""); };
   const kirim = async untuk => {
-    if (sibuk) return; setSibuk(untuk);
+    if (sibuk || tolakKasar(lapis.map(o => o.isi || "").join(" "))) return; setSibuk(untuk);
     try { const hasil = await susunFoto(foto, fi, lapis, coret), ringkas = lapis.filter(o => o.gaya !== "emoji").map(o => o.isi).join(" · ").slice(0, 200); await onSelesai(hasil, ringkas, untuk, tandai); }
     catch (e) { toast(e.message || "Story gagal dibuat.", "err"); }
     setSibuk("");

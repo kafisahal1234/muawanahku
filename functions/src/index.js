@@ -65,7 +65,7 @@ export const notifBalasan = onDocumentCreated({ document: "mk_kabarKomen/{id}", 
   await kirimSegera({ kabarKomen: { [d.id]: c, ...(induk.exists ? { [induk.id]: dec(induk.data()) } : {}) } }, `kabar-balas:${d.id}`);
 });
 
-// v9.32 permintaan daftar/masuk dengan Face ID atau sidik jari; jawabannya ditunggu HP, jadi boleh beberapa sekaligus
+// v9.44 permintaan daftar/masuk dengan Face ID atau sidik jari; jawabannya ditunggu HP, jadi boleh beberapa sekaligus
 export const sidikJari = onDocumentCreated({ document: "mk_sidikMinta/{uid}/m/{id}", retry: false, concurrency: 20, maxInstances: 3, timeoutSeconds: 30 }, async ev => {
   await olahSidik({ db, uid: ev.params.uid, id: ev.params.id, log });
 });
