@@ -9,6 +9,10 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v9.29", tgl: "23 Des 2026", penting: false,
+    staf: ["Keamanan data santri diperketat: kode akses wali model lama (tanpa NIS) tidak bisa dipakai masuk lagi, dan milad santri tidak lagi tampil di halaman umum.",
+      "Admin: menu Pemakaian Akun menandai akun ustadz yang masih memakai sandi awal."],
+    wali: ["Keamanan data ananda diperketat. Masuk memakai NIS dan kata sandi (nama panggilan + tanggal lahir). Yang sudah masuk tidak perlu masuk ulang."] },
   { v: "v9.28", tgl: "23 Des 2026", penting: false,
     staf: ["Maktabah: Kitab Tertib Wirid dari Ihya' Ulumiddin lengkap, 38 halaman baru: wirid siang dan malam, adab tidur, pembagian waktu untuk pelajar dan pekerja, serta shalat malam dan cara agar mudah bangun. Bagian ibadah Ihya' (10 kitab) kini lengkap."],
     wali: ["Kitab Tertib Wirid dari Ihya' Ulumiddin (amalan harian dan shalat malam) kini bisa dibaca lengkap di Maktabah."] },

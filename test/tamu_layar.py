@@ -11,10 +11,12 @@ def cek(ok, apa):
 def pasang(tema):  # pengunjung baru: buang tanda "pernah punya akun" yang dipasang data uji
     return ("(()=>{const L=localStorage;if(!L.getItem('mq:tamu-uji')){L.setItem('mq:tamu-uji','1');if(window.__mqMasuk)history.replaceState(null,'',location.pathname)}"
             f"L.setItem('mk_tema','{tema}');L.setItem('mq:adzan','0');L.setItem('mq:tj-sambut','1')}})()")
+# v9.29: milad santri tidak tampil untuk tamu → satu tasmi' contoh supaya Kabar tamu berisi
+TASMI = """(()=>{try{const K='muawanahku_demo_v1',d=JSON.parse(localStorage.getItem(K)||'{}');d.setoran=d.setoran||{};d.setoran.ujiTasmi={santri:Object.keys(d.santriEdit||{})[0],jenis:'tasmi',juz:30,lulus:true,nilai:90,tanggal:new Date().toISOString().slice(0,10),ts:Date.now()-6e4};localStorage.setItem(K,JSON.stringify(d));}catch(e){}})();"""
 async def baru(b, w, h, tema="terang"):
     hp = w < 1000
     ctx = await b.new_context(viewport={"width": w, "height": h}, has_touch=hp, is_mobile=hp)
-    await ctx.add_init_script(pasang(tema)); pg = await ctx.new_page(); n = f"{w}_{tema}"
+    await ctx.add_init_script(pasang(tema)); await ctx.add_init_script(TASMI); pg = await ctx.new_page(); n = f"{w}_{tema}"
     pg.on("pageerror", lambda e: cek(False, f"{n} galat: {str(e)[:200]}"))
     return ctx, pg, n
 async def lebar(pg, apa):
@@ -56,7 +58,7 @@ async def alur(b):
     await pg.reload(); await pg.wait_for_selector("a.pt-s[href='https://contoh.id/psb']", timeout=15000); await pg.wait_for_timeout(3600)
     await pg.locator(".pt-titik button").nth(1).click(); await pg.wait_for_timeout(1200); cek(await pg.locator(".pt-k").count() == 3 and await pg.locator(".psb-santri").count() == 0 and await pg.locator(".jdw").count() == 1, "susunan poster Admin"); await pg.screenshot(path=str(O / "alur_poster_admin.png"))
     await pg.locator(".pt-titik button").nth(0).click(); await pg.wait_for_timeout(900); cek(await pg.locator(".pt-titik .a").get_attribute("aria-label") == "Poster 1 dari 3", "titik poster"); await pg.screenshot(path=str(O / "alur_kenali.png"))
-    await pg.evaluate("__nav.setTab('kabarTab')"); await pg.wait_for_selector(".ig-post", timeout=8000)
+    await pg.evaluate("__nav.setTab('kabarTab')"); await pg.wait_for_selector(".ig-post", timeout=8000); cek(await pg.locator(".ig-post[data-id^='milad-santri-']").count() == 0, "milad santri tampil untuk tamu")
     await pg.evaluate("__nav.setTab('home')"); await pg.wait_for_timeout(500); await pg.evaluate("document.querySelector('.tm-dua').scrollIntoView({block:'end'})"); await pg.wait_for_selector(".tm-kb", timeout=8000); await pg.locator(".tm-kb").first.click(); await pg.wait_for_selector(".tm-satu .ig-post", timeout=8000)
     p = await pg.evaluate("__nav.top.params.id")
     ctx2, pg2, _ = await baru(b, 390, 844); await pg2.goto(URL + "#buka=" + quote(json.dumps({"s": "kabar", "p": {"id": p}}))); await pg2.wait_for_timeout(6500)     # tautan kabar yang dibagikan
