@@ -81,7 +81,10 @@ final class UjiLayar: XCTestCase {
         let selesai = app.buttons.matching(NSPredicate(format: "label IN %@", ["Done", "Close", "Selesai", "Tutup"])).firstMatch
         ada(selesai, 120, "Situs lain tidak terbuka di jendela baca")
         potret("6-situs-lain")
-        selesai.tap()
+        for _ in 1...3 where selesai.exists { // ketukan pertama kadang tidak sampai selama situsnya masih dimuat di komputer uji
+            selesai.tap()
+            if selesai.waitForNonExistence(timeout: 20) { break }
+        }
         ada(app.buttons["Unduh berkas"], 60, "Halaman tidak kembali setelah jendela baca ditutup")
     }
 
