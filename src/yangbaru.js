@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v9.41", tgl: "23 Des 2026", penting: false,
+    staf: ["Maktabah: Kitab Adab Mencari Nafkah dari Ihya' Ulumiddin lengkap, 37 halaman baru: keutamaan bekerja, jual beli, riba, pesanan, upah, bagi hasil, kejujuran berdagang, utang, serta adab di pasar."],
+    wali: ["Kitab Adab Mencari Nafkah dari Ihya' Ulumiddin (keutamaan bekerja, jujur berdagang, melunasi utang) kini bisa dibaca di Maktabah."] },
   { v: "v9.40", tgl: "23 Des 2026", penting: true,
     staf: ["Menu di Beranda kini dua baris: 7 menu di HP dan 15 di laptop. Sisanya ada di tombol Lainnya.", "Ketuk Atur di atas menu untuk memilih menu dan mengubah urutannya. Susunan di HP dan laptop disimpan sendiri-sendiri.", "Beranda di laptop sekarang selebar layar."],
     wali: ["Ketuk Atur di atas menu Beranda untuk memilih menu yang tampil dan mengubah urutannya.", "Beranda di laptop sekarang selebar layar."] },
