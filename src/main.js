@@ -12,6 +12,7 @@ import { Piagam } from "./piagam.js"; // v8.97
 import * as TJA from "./tajwid_app.js";
 import * as FQ from "./fiqih.js";
 import * as MK from "./maktabah.js";
+import * as BKT from "./belajar_kitab.js"; // v9.22
 import * as MKC from "./maktabah_coret.js"; // v8.50
 import { susulkanCoret } from "./coret_akun.js";
 import * as TK from "./s_tanya.js"; // v8.59
@@ -113,7 +114,7 @@ const SCREENS = {
   pengelolaan: W.Pengelolaan, dataAwal: W.DataAwal, targetHafalan: W.TargetHafalan, kinerjaTahfidz: W.KinerjaTahfidz, rekapHalaqah: W.RekapHalaqah, peringkat: W.Peringkat, rekapTasmi: W.RekapTasmi, bawahKkm: W.BawahKkm,
   naikKelas: NaikKelas, hariIni: HariIni, penyimpanan: PenyimpananHP, dataMaster: AD.DataMaster, santriAdmin: AD.SantriAdmin, akunAdmin: AD.AkunAdmin, asramaAdmin: AD.AsramaAdmin, kelasAdmin: AD.KelasAdmin, impor: AI.ImporSantri, imporAwal: AI.ImporAwal, asisten: AS.Asisten, imporJadwal: AI.ImporJadwal, pengumuman: AD.Pengumuman,
   ubahSandi: SY.UbahSandi, yangBaru: YangBaru, privasi: SY.Privasi, bantuan: SY.Bantuan, tentang: SY.Tentang, sholat: SH.JadwalSholat, kabar: KB.KabarBaca, kabarSemua: KB.KabarSemua, kabarProfil: KB.KabarProfil, kabarJelajah: KB.KabarJelajah, albumBaru: SE.AlbumBaru, izinAjuan: IA.IzinAjuan, alumni: AL.DataAlumni, berandaAtur: BA.BerandaAtur, kabarAktivitas: KB.KabarAktivitas, kabarPost: KB.KabarPost, semuaMenu: HM.SemuaMenu, waliIzin: HM.WaliIzin, quran: QR.Quran, quranHalaman: QR.QuranHalaman, quranAyat: QR.QuranAyat, quranSimpan: QR.QuranSimpan, quranCari: QR.QuranCari, tafsir: QR.TafsirCari, tafsirAyat: QR.TafsirAyat, quranAtur: QR.QuranAtur, quranUnduh: QR.QuranUnduh, quranTajwid: QR.QuranTajwid, dzikir: DZ.Dzikir, dzikirKoleksi: DZ.DzikirKoleksi, dzikirBaca: DZ.DzikirBaca, tasbih: DZ.Tasbih,
-  masuk: HM.Login, kabarTamu: PB.KabarTamuSatu, fiqih: FQ.FiqihApp, fiqihBab: FQ.FiqihBab, fiqihMasalah: FQ.FiqihMasalah, kitabDaftar: KB2.KitabDaftar, kitabFasal: KB2.KitabFasal, tanyaKitab: TK.TanyaKitab,
+  masuk: HM.Login, kabarTamu: PB.KabarTamuSatu, fiqih: FQ.FiqihApp, fiqihBab: FQ.FiqihBab, fiqihMasalah: FQ.FiqihMasalah, kitabDaftar: KB2.KitabDaftar, kitabFasal: KB2.KitabFasal, belajarKitab: BKT.BelajarKitab, belajarKuis: BKT.BelajarKuis, tanyaKitab: TK.TanyaKitab,
   tajwid: TJA.TajwidApp, tajwidBab: TJA.TajwidBab, tajwidMateri: TJA.TajwidMateri, tajwidUji: TJA.TajwidUji, tajwidMain: TJA.TajwidMain, bukuTopik: BP.BukuTopik, bukuLatihan: BP.BukuLatihan, bacaPdf: BP.BacaPdf,
   iqra: () => html`<${TJA.TajwidApp} tab="iqra" />`, maktabah: () => html`<${FQ.FiqihApp} tab="kitab" />`, maktabahKitab: MK.MaktabahKitab, maktabahBaca: MK.MaktabahBaca, maktabahPengarang: MK.MaktabahPengarang, koreksiKitab: MKC.KoreksiKitab, jadwalSaya: HM.JadwalSaya, story: KB.StoryLihat, storyBaru: KB.StoryBaru, storyPotong: KB.StoryPotongBaru,
   kesehatan: CS.Kesehatan, prestasi: CS.Prestasi, alpaBeruntun: CS.AlpaBeruntun, pantauan: PT.PantauanSantri, gabung: GB.Gabung, riwayatSaya: HM.RiwayatSaya, yyTahfidz: YY.YyTahfidz, yyKurikulum: YY.YyKurikulum, yyKesantrian: YY.YyKesantrian, yySdm: YY.YySdm, santri: SA.SantriDetail, raporList: SA.RaporList, raporView: SA.RaporView, kinerjaAll: SA.KinerjaAll,

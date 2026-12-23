@@ -126,6 +126,7 @@ export const BANTUAN_LAYAR = {
   sholat: ["Jadwal Sholat", ["Jadwal Kemenag untuk pondok. Lokasi bisa diganti ke kota lain atau posisi HP."]],
   tajwid: ["Tajwid & Iqra", ["Ikuti Pelajaran dari bab pertama, atau langsung tanyakan yang belum jelas.", "Latihan tersedia setelah tiap bab."]],
   fiqih: ["Fiqih & Kitab", ["Ketik pertanyaan sehari-hari, jawabannya disertai rujukan kitab.", "Kitab di Maktabah bisa dibaca dengan terjemah."]],
+  belajarKitab: ["Belajar kitab tiap hari", ["Pilih satu kitab, lalu tentukan berapa fasal, bab, atau hadits yang dibaca setiap hari.", "Setelah membaca satu halaman, ketuk Selesai dibaca supaya terhitung di target hari itu.", "Tiap bagian punya kuis 5 soal dari isi kitabnya. Jawaban yang belum tepat ditunjukkan halamannya."]],
   kuis: ["Kuis Islami", ["Enam pohon untuk enam tema. Tiap level yang lulus menumbuhkan satu dahan.", "Ada permainan, tugas harian, dan kuis bersama dengan papan juara.", "Sumber jawabannya ditampilkan setelah menjawab."]],
   hafalan: ["Hafalan", ["Juz yang sudah dihafal, setoran terbaru, dan lencana ananda.", "Selesai menyimak ananda di rumah? Catat di sini supaya ustadz mengetahuinya."]],
   ananda: ["Ananda", ["Perkembangan pekan ini dan rekap tiap bulan: kehadiran, ibadah, dan izin."]],

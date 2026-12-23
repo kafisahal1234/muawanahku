@@ -13,13 +13,14 @@ import { Kepala } from "./tajwid_game.js";
 import { normal } from "./buku_pdf.js";
 import { memuat, letakKata } from "./tajwid_cari.js";
 import { masalahFq, pasangBank } from "./fiqih_peta.js";
+import { sedangBelajar, tandaiSelesai } from "./belajar_data.js"; // v9.22
 import { useTemaKitab, TombolTema } from "./tema_kitab.js"; // v8.55
 import { daftarVideo, KartuV } from "./video.js";
 import { daftarArtikel, ArtikelItem } from "./artikel.js";
 
 const LS = { baca(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }, tulis(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } } };
 export const dibaca = k => LS.baca("mq:kb-baca:" + k, {});
-const tandai = (k, n) => { const o = dibaca(k); if (!o[n]) { o[n] = Date.now(); LS.tulis("mq:kb-baca:" + k, o); } };
+const tandai = (k, n) => { const o = dibaca(k); if (!o[n]) { o[n] = Date.now(); LS.tulis("mq:kb-baca:" + k, o); } if (sedangBelajar(k)) tandaiSelesai(k, n); };
 const akhir = k => LS.baca("mq:kb-akhir:" + k, null);
 
 // data kitab dari paket (null selama memuat)
@@ -82,6 +83,7 @@ export function KitabDaftar({ k }) {
         <div class="kb-bar"><i style=${`width:${km.ada ? km.sudah / km.ada * 100 : 0}%`}></i></div>
         <small>${km.sudah} dari ${km.ada} ${d.satuanJamak || "fasal"} sudah dibaca</small>
       </section>
+      <button type="button" class="mk-btn2 mk-bljr" onClick=${() => nav.go("belajarKitab", { k })}><${Icon} n="target" s=${17} />${sedangBelajar(k) ? "Target dan kuis kitab ini" : "Belajar tiap hari dengan kuis"}</button>
       ${d.bagian.map((b, bi) => { const l = b.fasal.map(n => fasalKe(d, n)).filter(Boolean), s = l.filter(f => o[f.n]).length;
         return html`<section class="kb-bag">
           <header><span class="kb-bag-no">${bi + 1}</span><span class="kb-bag-t"><b>${b.j}</b><small>${l.length} ${d.satuanJamak || "fasal"}${s ? ` · ${s} dibaca` : ""}</small></span><span class="kb-bag-ar" dir="rtl">${b.ar}</span></header>
