@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v9.17", tgl: "23 Des 2026", penting: false,
+    staf: ["Maktabah: Ihya' Ulumiddin bertambah 31 halaman tentang khusyuk dan hadirnya hati dalam shalat, cara menghilangkan pikiran yang mengganggu, kisah shalat orang-orang khusyuk, serta tugas imam dan makmum."],
+    wali: ["Kitab Ihya' Ulumiddin bertambah: khusyuk dalam shalat, serta tugas imam dan makmum."] },
   { v: "v9.15", tgl: "23 Des 2026", penting: false,
     staf: ["Maktabah: Kitab Asrar Shalat (rahasia shalat) dalam Ihya' Ulumiddin mulai tampil, 21 halaman: keutamaan adzan, shalat fardhu, jamaah, sujud, khusyuk, dan masjid, lalu tata cara shalat dari takbir sampai salam."],
     wali: ["Kitab Ihya' Ulumiddin bertambah: keutamaan shalat dan tata caranya."] },
