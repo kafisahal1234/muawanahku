@@ -22,7 +22,7 @@ with sync_playwright() as p:
     g.locator(".tk-asal>button").click(); cek(g.locator(".tk-asal li").count() == 4, "asal jawaban"); cek("tim pondok" not in g.locator(".tk-j").inner_text().lower(), "tanpa sebutan tim pondok")
     g.evaluate("()=>{navigator.share=undefined;window.open=u=>{window.__wa=u}}"); g.locator(".tk-bagi button.wa").click(); g.wait_for_timeout(300)
     wa = urllib.parse.unquote(g.evaluate("window.__wa||''")); cek(bool(re.search("[\u0600-\u06FF]{3}", wa)), "teks Arab di WhatsApp"); cek("Kesimpulan" in wa, "kesimpulan di WhatsApp")
-    cek("bukan fatwa" in wa and "tanyakan kepada orang yang lebih paham, seperti guru ngaji" in wa, "pengingat di WhatsApp")
+    cek("bukan fatwa" in wa and "tanyakan kepada orang yang lebih paham, seperti guru, ustadz, ulama" in wa, "pengingat di WhatsApp")
     g.evaluate("window.__wa=''"); g.locator(".tk-j .sj-ingat button").click(); g.wait_for_timeout(300); cek("Mohon dicek" in urllib.parse.unquote(g.evaluate("window.__wa||''")), "kirim untuk dicek")
     g.locator(".tk-bagi button.pdf").click(); g.wait_for_function("document.querySelector('.tk-pdf-k')&&/halaman|Gagal/.test(document.querySelector('.tk-pdf-k').textContent)", timeout=60000)
     cek("halaman" in g.locator(".tk-pdf-k").inner_text(), "PDF jadi"); g.locator(".sheet-h .icon-btn").click(); g.wait_for_timeout(500)
