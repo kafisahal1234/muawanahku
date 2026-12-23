@@ -45,7 +45,7 @@ const nos = fasal.flatMap(f => f.hadits.map(h => h.no)), nBab = fasal.filter(f =
 const d = { id: "riyadh", judul: "Riyadhus Shalihin", ar: "رِيَاضُ الصَّالِحِيْنَ", satuan: "Bab", satuanJamak: "bab", bagian, fasal };
 const head = `// Riyadhus Shalihin min Kalami Sayyidil Mursalin — Imam An-Nawawi (w. 676 H). ${nBab} bab, ${nos.length} hadits (${nos[0]}–${nos[nos.length - 1]}).
 // Teks: korpus OpenITI (0676Nawawi.RiyadSalihin.Shamela0002348-ara5), nomor catatan kaki penyunting dibuang; ayat dari Mushaf Standar Indonesia (Kemenag).
-// Harakat & terjemah disusun tim pondok (dibantu AI) — perlu dicek ustadz. Dibangun: cd tools/kitab/riyadh && node rakit.mjs
+// Harakat & terjemah disusun dengan bantuan AI, perlu dicek kembali. Dibangun: cd tools/kitab/riyadh && node rakit.mjs
 export const RIYADH = `;
 fs.writeFileSync("../../../src/kitab_riyadh.js", head + JSON.stringify(d) + ";\n");
 console.log("bab", nBab, "hadits", nos.length, "bagian", bagian.map(b => b.j + " " + b.fasal.length).join(" · "), "ukuran", (fs.statSync("../../../src/kitab_riyadh.js").size / 1024).toFixed(0) + " KB");

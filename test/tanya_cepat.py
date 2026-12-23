@@ -18,7 +18,7 @@ with sync_playwright() as p:
     cek("Kesimpulan".lower() in g.locator(".sj-inti header").inner_text().lower(), "kotak kesimpulan"); cek("Safinatun Najah" in g.locator(".sj-inti footer").inner_text(), "kitab dasar")
     cek(g.locator(".tk-j .sj-ingat").count() == 1 and "bukan fatwa" in g.locator(".tk-j .sj-ingat b").inner_text().lower(), "pengingat bukan fatwa")
     cek(g.locator(".tk-bagi button").count() == 3, "tiga tombol"); cek(lebar() <= 0, "jawaban meluber")
-    g.locator(".tk-asal>button").click(); cek(g.locator(".tk-asal li").count() == 4, "asal jawaban")
+    g.locator(".tk-asal>button").click(); cek(g.locator(".tk-asal li").count() == 4, "asal jawaban"); cek("tim pondok" not in g.locator(".tk-j").inner_text().lower(), "tanpa sebutan tim pondok")
     g.evaluate("()=>{navigator.share=undefined;window.open=u=>{window.__wa=u}}"); g.locator(".tk-bagi button.wa").click(); g.wait_for_timeout(300)
     wa = urllib.parse.unquote(g.evaluate("window.__wa||''")); cek(bool(re.search("[\u0600-\u06FF]{3}", wa)), "teks Arab di WhatsApp"); cek("Kesimpulan" in wa, "kesimpulan di WhatsApp")
     cek("(bukan fatwa)" in wa and "konsultasikan kepada yang berwenang" in wa, "pengingat di WhatsApp")

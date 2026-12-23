@@ -138,9 +138,9 @@ function idTerkait(m, tanya) {
 // v9.39 asal jawaban dijelaskan apa adanya: dari mana, siapa yang menyusun, dan cara melaporkan yang keliru
 function AsalJawaban({ m, onLapor }) {
   const n = (m.sumber || []).length, k = new Set((m.sumber || []).map(s => s.sb)).size, [buka, setBuka] = useState(false); if (!n) return null;
-  const asal = m.bank || (m.doa && m.lokal) ? "Diambil dari bank tanya jawab dan doa pondok, disusun tim pondok (dibantu AI)." : m.status === "kutipan" ? "Kutipan langsung terjemah kitab, belum dirangkum." : m.lokal ? "Disusun di HP ini dari bagian kitab yang cocok, tanpa AI." : "Penjelasannya ditulis AI hanya dari bagian kitab yang dirujuk. Bisa keliru.";
+  const asal = m.bank || (m.doa && m.lokal) ? "Diambil dari bank tanya jawab dan doa di aplikasi, disusun dengan bantuan AI." : m.status === "kutipan" ? "Kutipan langsung terjemah kitab, belum dirangkum." : m.lokal ? "Disusun di HP ini dari bagian kitab yang cocok, tanpa AI." : "Penjelasannya ditulis AI hanya dari bagian kitab yang dirujuk. Bisa keliru.";
   return html`<section class=${"tk-asal" + (buka ? " on" : "")}><button type="button" aria-expanded=${buka} onClick=${() => setBuka(x => !x)}><i aria-hidden="true"><${Icon} n="check" s=${14} w=${3.2} /></i><span><b>Dari mana jawaban ini?</b><small>${n} rujukan dari ${k} sumber</small></span><${Icon} n="down" s=${16} /></button>
-    ${buka ? html`<ul><li><b>Penyusun</b>${asal}</li><li><b>Teks Arab dalil</b>Diambil langsung dari teks di aplikasi, bukan ditulis AI.</li><li><b>Terjemah</b>Disusun tim pondok (dibantu AI), cocokkan dengan teks Arabnya.</li><li><b>Batasnya</b>${PENGINGAT.singkat}</li></ul>
+    ${buka ? html`<ul><li><b>Penyusun</b>${asal}</li><li><b>Teks Arab dalil</b>Diambil langsung dari teks di aplikasi, bukan ditulis AI.</li><li><b>Terjemah</b>Disusun dengan bantuan AI, cocokkan dengan teks Arabnya.</li><li><b>Batasnya</b>${PENGINGAT.singkat}</li></ul>
       ${onLapor ? html`<button type="button" class="tk-asal-l" onClick=${onLapor}>Ada yang keliru? Laporkan</button>` : null}` : null}</section>`;
 }
 function Jawaban({ m, tanya, akhir, lebar, onUmpan, onRujuk, onPdf }) {
@@ -150,7 +150,7 @@ function Jawaban({ m, tanya, akhir, lebar, onUmpan, onRujuk, onPdf }) {
   const data = { tanya: m.kira || (soal && !/^### /.test(m.t) && soal.t) || tanya.charAt(0).toUpperCase() + tanya.slice(1), t: m.t, sumber: sb, kutipan: m.status === "kutipan", doa: m.doa, topik: m.doa ? "Dzikir & Doa" : soal ? (babFq(soal.bab) || {}).nama : "" };
   return html`<article class=${"tk-j" + (m.id === C.segarId ? (m.lokal ? " baru" : " susul") : "")} aria-busy=${!!m.alir}>
     ${m.alir ? html`<p class="tk-st menulis"><i aria-hidden="true"></i>${/…$/.test(C.tahap) && C.tahap !== "Membaca kitab…" ? C.tahap : "Menulis jawaban…"}</p>` : st ? html`<p class=${"tk-st s-" + m.status}><${Icon} n=${st[0]} s=${14} w=${2.4} />${st[1]}</p>` : null}
-    ${m.lokal && m.sebab && m.status !== "pilihan" ? html`<p class="tk-lokal">${m.sebab} ${m.bank ? "Jawaban ini dari bank tanya jawab pondok." : m.status !== "kutipan" ? "" : "Ini kutipan yang paling dekat, belum dirangkum. Cocokkan dengan kitabnya."}</p>` : null}
+    ${m.lokal && m.sebab && m.status !== "pilihan" ? html`<p class="tk-lokal">${m.sebab} ${m.bank ? "Jawaban ini dari bank tanya jawab aplikasi." : m.status !== "kutipan" ? "" : "Ini kutipan yang paling dekat, belum dirangkum. Cocokkan dengan kitabnya."}</p>` : null}
     ${m.kira ? html`<p class="tk-kira">Dipahami sebagai: <b>${m.kira}</b></p>` : null}
     ${singkat ? null : html`<${PengingatAtas} />`}
     ${singkat ? html`<${TeksAI} t=${m.t} rujuk=${rujuk} />` : html`<${SusunJawab} t=${m.t} rujuk=${rujuk} kutipan=${m.status === "kutipan"} alir=${!!m.alir} sumber=${sb} onSumber=${onRujuk} sisip=${doa ? html`<p class="tk-ar doa" dir="rtl">${doa.ar}</p>` : null} />`}
