@@ -352,7 +352,7 @@ export function FiqihMasalah({ id }) {
   const isi = html`<div class="wrap fq-ms tq-hal">
       <h1 class="tq-tanya"><${Soal} /><span>${m.t}</span></h1>
       <div class="tq-jawab"><${Jawab} /><div>
-        <${SusunJawab} t=${teks} tanpa=${["mazhab", "indo"]} />
+        <${SusunJawab} t=${teks} tanpa=${["mazhab", "indo"]} sumber=${data.sumber} />
         <div class="tk-aksi"><${TombolJawab} data=${data} onPdf=${setPdf} /></div>
       </div></div>
       ${m.beda ? html`<p class="fq-ket-beda"><${TitikMz} />Ulama 4 mazhab berbeda pendapat</p>` : null}
