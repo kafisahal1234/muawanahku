@@ -124,7 +124,11 @@ BAG = [("muqad", "Muqaddimah", "خُطْبَةُ الْكِتَابِ"), ("ilmu1
        ("hal4", "Halal dan Haram, bab 4: Melepaskan diri dari harta zalim", "خُرُوْجُ التَّائِبِ عَنِ الْمَظَالِمِ الْمَالِيَّةِ"),
        ("hal5", "Halal dan Haram, bab 5: Pemberian penguasa", "إِدْرَارَاتُ السَّلَاطِيْنِ وَصِلَاتُهُمْ"),
        ("hal6", "Halal dan Haram, bab 6: Bergaul dengan penguasa zalim", "مُخَالَطَةُ السَّلَاطِيْنِ الظَّلَمَةِ"),
-       ("hal7", "Halal dan Haram, bab 7: Masalah lepas", "مَسَائِلُ مُتَفَرِّقَةٌ")]
+       ("hal7", "Halal dan Haram, bab 7: Masalah lepas", "مَسَائِلُ مُتَفَرِّقَةٌ"),
+       ("ulf0", "Persaudaraan: Muqaddimah", "كِتَابُ آدَابِ الْأُلْفَةِ وَالْأُخُوَّةِ"),
+       ("ulf1", "Persaudaraan, bab 1: Keutamaan dan syaratnya", "فَضِيْلَةُ الْأُلْفَةِ وَالْأُخُوَّةِ"),
+       ("ulf2", "Persaudaraan, bab 2: Hak-hak sahabat", "حُقُوْقُ الْأُخُوَّةِ وَالصُّحْبَةِ"),
+       ("ulf3", "Persaudaraan, bab 3: Hak muslim, tetangga, dan keluarga", "حَقُّ الْمُسْلِمِ وَالرَّحِمِ وَالْجِوَارِ")]
 d = {"id": "ihya", "judul": "Ihya' Ulumiddin", "ar": "إِحْيَاءُ عُلُوْمِ الدِّيْنِ", "satuan": "Halaman", "bagian": [{"id": i, "j": j, "ar": a, "fasal": [f["n"] for f in fasal if f["b"] == i]} for i, j, a in BAG if tulis[i]],
      "fasal": [{k: v for k, v in f.items() if k != "b"} for f in fasal]}
 OUT = os.path.join(D, "../../../src/kitab_ihya.js")
