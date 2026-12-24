@@ -47,7 +47,7 @@ function Main({ x, m, awal }) {
   const benar = (kata, lama) => { if (ok) return; setOk(true); getar(14); bunyi("benar", Math.min(5, s.i + 1)); const l = [].concat(kata || []).filter(Boolean); if (l.length) bicaraUrut(l, { hp: true }); else sorak("benar", 0.15); if (J.jeda && lama === undefined) return; jd.current = setTimeout(maju, lama || 1700); };
   const coba = id => { if (ok) return; kena.current++; setSalah(v => (v.includes(id) ? v : [...v, id])); getar(18); bunyi("salah"); };
   const mulai = l => { hentiBicara(); clearTimeout(jd.current); kena.current = 0; setTamat(null); setOk(false); setSalah([]); setS(baru(x, m, l)); };
-  const b = bintangGi(x.id, m), lagu = m === "balita" ? "adik" : adik ? "rumah" : "main", akar = `kl qz qb gi gi-${x.id} m-${m}`;
+  const b = bintangGi(x.id, m), lagu = m === "balita" ? "adik" : adik ? "rumah" : "main", akar = `kl qz qb gi gg-${x.id} m-${m}`;
   if (tamat) return html`<div class=${akar} style=${`--kw:${x.w}`}><${Panggung} lagu=${lagu} judul=${x.n} kelas="hebat"><${Kelopak} /><div class="gi-hebat"><${Bintang3} b=${tamat.b} /><h2>${adik ? "MasyaAllah, hebat!" : "Alhamdulillah, selesai"}</h2><p>${tamat.poin} poin untukmu</p></div></${Panggung}>
     <div class="wrap qz-isi qb-akhir">${s.l < 5 ? html`<button type="button" class="kl-lanjut" onClick=${() => { bunyi("tingkat"); mulai(s.l + 1); }}><${Icon} n="play" s=${22} />Lanjut ke level ${s.l + 1}</button>` : null}<button type="button" class=${s.l < 5 ? "kl-kedua" : "kl-lanjut"} onClick=${() => mulai(s.l)}><${Icon} n="repeat" s=${20} w=${2.4} />Main lagi</button><button type="button" class="kl-kedua" onClick=${() => nav.back()}>Pilih permainan lain</button></div></div>`;
   const Isi = J.Isi;
