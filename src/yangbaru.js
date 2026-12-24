@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v9.60", tgl: "24 Des 2026", penting: false,
+    staf: ["Tab Akun kembali ke susunan daftar semula. Menu yang jarang dipakai dikumpulkan di menu Lainnya."],
+    wali: ["Tab Akun kembali ke susunan semula. Menu yang jarang dipakai ada di menu Lainnya."] },
   { v: "v9.59", tgl: "24 Des 2026", penting: false,
     staf: ["Terjemah Nurul Yaqin bertambah: sampai hijrah ke Habasyah, pemboikotan, dan utusan Najran (53 dari 272 halaman)."],
     wali: ["Terjemah Nurul Yaqin bertambah: sampai hijrah ke Habasyah, pemboikotan, dan utusan Najran (53 dari 272 halaman)."] },
