@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v12.1", tgl: "24 Des 2026", penting: false,
+    staf: ["Maktabah: Minhajul 'Abidin karya Imam Al-Ghazali, mukadimah, Tanjakan Ilmu, dan Tanjakan Taubat, berharakat dan diterjemah. Lima tanjakan berikutnya menyusul. Disusun dengan bantuan AI, perlu dicek kembali."],
+    wali: ["Maktabah: Minhajul 'Abidin karya Imam Al-Ghazali, mukadimah, Tanjakan Ilmu, dan Tanjakan Taubat, berharakat dan diterjemah. Lima tanjakan berikutnya menyusul. Disusun dengan bantuan AI, perlu dicek kembali."] },
   { v: "v11.9", tgl: "24 Des 2026", penting: false,
     staf: ["Kitab Ihya' di Maktabah bertambah: Bahaya Lidah (dua puluh bencana lisan), 63 halaman berharakat dan diterjemah. Terjemahnya disusun dengan bantuan AI, perlu dicek kembali."],
     wali: ["Kitab Ihya' di Maktabah bertambah: Bahaya Lidah (dua puluh bencana lisan), 63 halaman berharakat dan diterjemah. Terjemahnya disusun dengan bantuan AI, perlu dicek kembali."] },
