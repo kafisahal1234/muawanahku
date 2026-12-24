@@ -20,7 +20,7 @@ for lama, baru in BETUL:
     else: print("TIDAK KENA", lama)
 KEL = [("mukadimah", "Mukadimah", "الْمُقَدِّمَةُ", [0]),
     ("akal", "Bab 1: Keutamaan Akal dan Celaan Hawa Nafsu", "فَضْلُ الْعَقْلِ وَذَمُّ الْهَوَى", list(range(1, 10)))]
-for no, id_, j_, ar_ in [(2, "ilmu", "Bab 2: Adab Ilmu", "أَدَبُ الْعِلْمِ")]:      # bab2 dst.: babN/jadi.json (susun.py)
+for no, id_, j_, ar_ in [(2, "ilmu", "Bab 2: Adab Ilmu", "أَدَبُ الْعِلْمِ"), (3, "agama", "Bab 3: Adab Agama", "أَدَبُ الدِّيْنِ")]:      # bab2 dst.: babN/jadi.json (susun.py)
     t = json.load(open(D + "bab%d/jadi.json" % no, encoding="utf-8"))
     for x in t:
         for q in x["isi"]: q["ar"] = re.sub("\\([\u06D6-\u06ED]\\s*", "(", q["ar"])     # tanda waqaf di awal kutipan
