@@ -36,7 +36,7 @@ def mushaf(m):
     return "(" + " ".join(ws[best[1]:best[2]]) + ")"
 isi = lambda t: re.sub(r"\{([\d:\-]+)\|([^}]*)\}", mushaf, t)
 fasal, tulis, bg = [], {k: [] for k in src}, ""
-kunci = lambda b: "lsn" if b.startswith("lsn") else "gdb" if b.startswith("gdb") else b  # Bahaya Lidah diperiksa sebagai satu sumber
+kunci = lambda b: "lsn" if b.startswith("lsn") else "gdb" if b.startswith("gdb") else "tbt" if b.startswith("tbt") else b  # Bahaya Lidah diperiksa sebagai satu sumber
 for r in baris:
     if r[0] == "#": bg = r[1]; fasal.append({"n": len(fasal), "b": bg, "j": r[2], "ar": r[3], "isi": []}); continue
     if r[0] == "~": tulis[kunci(bg)] += polos(r[1]) + polos(r[2]); fasal[-1]["isi"].append({"s": [r[1], r[2]], "tr": r[3]})
@@ -308,7 +308,11 @@ BAG = [("muqad", "Muqaddimah", "خُطْبَةُ الْكِتَابِ"), ("ilmu1
        ("kbr15", "Sombong dan Ujub: Macam-macam Ujub dan Pengobatannya", "بَيَانُ أَقْسَامِ مَا بِهِ الْعُجْبُ وَتَفْصِيْلِ عِلَاجِهِ"),
        ("ghr0", "Tipu Daya: Pembukaan", "خُطْبَةُ كِتَابِ ذَمِّ الْغُرُوْرِ"),
        ("ghr1", "Tipu Daya: Celaan, Hakikat, dan Contohnya", "بَيَانُ ذَمِّ الْغُرُوْرِ وَحَقِيْقَتِهِ"),
-       ("ghr2", "Tipu Daya: Golongan Orang Tertipu", "بَيَانُ أَصْنَافِ الْمُغْتَرِّيْنَ")]
+       ("ghr2", "Tipu Daya: Golongan Orang Tertipu", "بَيَانُ أَصْنَافِ الْمُغْتَرِّيْنَ"),
+       ("tbt1", "Taubat: Hakikat dan Kewajibannya", "حَقِيْقَةُ التَّوْبَةِ وَوُجُوْبُهَا"),
+       ("tbt2", "Taubat: Dosa-dosa yang Ditobati", "أَقْسَامُ الذُّنُوْبِ"),
+       ("tbt3", "Taubat: Kesempurnaan dan Langgengnya", "تَمَامُ التَّوْبَةِ وَدَوَامُهَا"),
+       ("tbt4", "Taubat: Obat Terus Berdosa", "دَوَاءُ الْإِصْرَارِ")]
 d = {"id": "ihya", "judul": "Ihya' Ulumiddin", "ar": "إِحْيَاءُ عُلُوْمِ الدِّيْنِ", "satuan": "Halaman", "bagian": [{"id": i, "j": j, "ar": a, "fasal": [f["n"] for f in fasal if f["b"] == i]} for i, j, a in BAG if any(f["b"] == i for f in fasal)],
      "fasal": [{k: v for k, v in f.items() if k != "b"} for f in fasal]}
 OUT = os.path.join(D, "../../../src/kitab_ihya.js")
