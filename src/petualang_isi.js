@@ -2,6 +2,7 @@
 // Tidak ada isi agama yang dikarang: setiap pelajaran menyebut sumbernya (s) yang ada di aplikasi, dan tombolnya membuka halaman itu. Cerita = kejadian sehari-hari rekaan; hikmahnya dari hadits yang disebut.
 // Langkah: ajar, buka (kartu dibuka satu per satu), pilih, pilah, urut, adegan (cerita bergambar, boleh berpilihan), peraga (gerakan berhenti lalu bertanya), wudhu, matahari, sujud, tulis, tiru, tindak.
 // u = ucapan lebah pemandu, dibacakan suara rekaman (tools/suara/kata.mjs): tulis kalimat biasa tanpa huruf Arab dan tanpa singkatan.
+import { CERITA_PONDOK } from "./cerita_pondok.js";
 const sf = (n, ket = "") => ({ t: `Safinatun Najah, fasal ${n}${ket}`, buka: ["kitabFasal", { k: "safinah", n }] });
 const rs = (no, n, r) => ({ t: `Riyadhus Shalihin no. ${no}, ${r}`, buka: ["maktabahBaca", { k: "riyadh", n, tr: 1 }] });
 const as = (n, t) => ({ t: `Matan Abi Syuja', ${t}`, buka: ["maktabahBaca", { k: "abisyuja", n, tr: 1 }] });
@@ -56,7 +57,7 @@ export const PETA = [
     pilah("fardhu"),
     { k: "tindak", t: "Berwudhulah sekarang, pelan-pelan. Minta seseorang melihat urutannya.", u: "Sekarang giliranmu berwudhu sungguhan." }] },
   { id: "batal", n: "Menjaga wudhu", w: "#1F7A8C", gb: "payung", s: [sf(12)], tk: "b-batal-wudhu", l: [
-    { k: "adegan", g: { l: "sekolah", i: [["o", "adik", 90, { pose: "duduk" }], ["o", "teman", 220, { balik: 1, pose: "tunjuk" }]] }, x: "Umar tertidur sambil duduk tegak, pantatnya rapat ke lantai. Temannya berkata, \"Wudhumu batal!\"", t: "Benarkah wudhunya batal?", u: "Menurutmu bagaimana?", o: [["Tidak batal", 1, "Benar. Tidur dalam keadaan duduk yang rapat ke lantai dikecualikan."], ["Batal", 0, "Tidur memang membatalkan, tetapi tidur duduk yang rapat ke lantai dikecualikan. Coba pilih lagi."]] },
+    { k: "adegan", g: { l: "sekolah", i: [["o", "adik", 90, { pose: "duduk" }], ["o", "teman", 220, { balik: 1, pose: "tunjuk" }]] }, x: "Umar tertidur sambil duduk tegak, pantatnya rapat ke lantai. Temannya berkata, \"Wudhumu batal!\"", d: [["narator", "Umar tertidur sambil duduk tegak, pantatnya rapat ke lantai. Hasan menepuk bahunya."], ["teman", "Mar, bangun! Wudhumu batal, tuh!"]], t: "Benarkah wudhunya batal?", u: "Menurutmu bagaimana?", o: [["Tidak batal", 1, "Benar. Tidur dalam keadaan duduk yang rapat ke lantai dikecualikan."], ["Batal", 0, "Tidur memang membatalkan, tetapi tidur duduk yang rapat ke lantai dikecualikan. Coba pilih lagi."]] },
     pilah("wudhu"),
     { k: "pilih", t: "Aisyah bersalaman dengan ibunya setelah berwudhu. Bagaimana wudhunya?", u: "Ingat, ibu adalah mahram.", o: ["Tetap sah", "Batal", "Harus mengulang basuhan tangan"], j: "Yang membatalkan adalah sentuhan kulit laki-laki dan perempuan dewasa yang bukan mahram." },
     { k: "tindak", t: "Coba jaga wudhumu dari sekarang sampai waktu sholat berikutnya.", u: "Berani mencoba menjaga wudhu?" }] },
@@ -120,9 +121,9 @@ export const PETA = [
 ];
 
 // ---------- cerita pilihan: remaja, dewasa, dan keluarga ----------
-export const CERITA = [
+export const CERITA = [...CERITA_PONDOK,
   { id: "pesan", n: "Pesan berantai", ket: "Kabar heboh masuk ke grup", w: "#2766B5", gb: "bola", kaver: { l: "kamar", i: [["o", "kakak", 180, { pose: "duduk" }]] }, s: [rs(1547, 262, MUS), rs(308, 39, MUA)], l: [
-    { k: "adegan", g: { l: "kamar", i: [["o", "kakak", 180, { pose: "duduk" }]] }, x: "Sebuah pesan masuk ke grup keluarga: \"SEBARKAN! Makanan ini beracun!\" Tidak ada sumbernya.", t: "Apa langkah pertama Aisyah?", u: "Jarimu juga berbicara.", o: [["Memeriksa sumbernya dulu", 1, "Aisyah mencari di situs resmi. Ternyata kabar itu lama dan sudah dibantah."], ["Meneruskan, siapa tahu benar", 0, "Dalam satu jam pesan itu sampai ke ratusan orang, dan pedagangnya merugi. Coba pilih lagi."]] },
+    { k: "adegan", g: { l: "kamar", i: [["o", "kakak", 180, { pose: "duduk" }]] }, x: "Sebuah pesan masuk ke grup keluarga: \"SEBARKAN! Makanan ini beracun!\" Tidak ada sumbernya.", d: [["narator", "Sebuah pesan masuk ke grup keluarga: Sebarkan! Makanan ini beracun! Tidak ada sumbernya sama sekali."], ["kakak", "Hmm, kok nggak ada sumbernya, ya?"]], t: "Apa langkah pertama Aisyah?", u: "Jarimu juga berbicara.", o: [["Memeriksa sumbernya dulu", 1, "Aisyah mencari di situs resmi. Ternyata kabar itu lama dan sudah dibantah."], ["Meneruskan, siapa tahu benar", 0, "Dalam satu jam pesan itu sampai ke ratusan orang, dan pedagangnya merugi. Coba pilih lagi."]] },
     { k: "adegan", g: { l: "kamar", i: [["o", "kakak", 120, {}], ["o", "ayah", 235, { balik: 1 }]] }, x: "Ayah sudah terlanjur meneruskannya ke grup lain.", t: "Bagaimana Aisyah memberi tahu?", u: "Benar saja belum cukup, caranya juga dijaga.", o: [["Berbicara pelan berdua, lalu membantu meralat", 1, "Ayah berterima kasih dan mengirim ralat."], ["Mengoreksi dengan keras di grup", 0, "Ayah malu di depan keluarga besar. Coba pilih lagi."]] },
     { k: "ajar", gb: "telinga", t: "Cukup untuk disebut berdusta", x: "«Cukuplah seseorang berdusta bila ia menceritakan setiap apa yang ia dengar.»", u: "Berhenti sejenak sebelum meneruskan." }] },
   { id: "dagang", n: "Timbangan Pak Salim", ket: "Jujur atau untung cepat", w: "#C2571A", gb: "apel", kaver: { l: "pasar", i: [["o", "ayah", 180, { pose: "ulur" }]] }, s: [rs(59, 4, MUA)], l: [
@@ -136,7 +137,7 @@ export const CERITA = [
     { k: "adegan", g: { l: "masjid", i: [["o", "adik", 110, {}], ["o", "ayah", 245, { balik: 1, pose: "marah" }], ["g", "air", 160, 150, 32]] }, x: "Seorang anak kecil menumpahkan minuman di karpet masjid. Beberapa jamaah mulai kesal.", t: "Apa yang kamu lakukan?", u: "Bagaimana supaya ia tetap senang ke masjid?", o: [["Menenangkan anak itu, lalu membersihkan bersama", 1, "Anak itu ikut mengelap sambil tersenyum. Besok ia datang lagi."], ["Memarahinya di depan orang", 0, "Ia menangis dan tidak mau ke masjid lagi. Coba pilih lagi."]] },
     { k: "ajar", gb: "air", t: "Diutus untuk memudahkan", x: "Ketika seorang Arab badui kencing di masjid dan orang-orang hendak memarahinya, Nabi bersabda: «Biarkanlah ia, dan siramkanlah setimba air. Sesungguhnya kalian diutus untuk memudahkan, bukan untuk menyulitkan.»", u: "Rasulullah mencontohkan kelembutan." }] },
   { id: "lisan", n: "Setelah rapat", ket: "Ketika teman mulai membicarakan orang", w: "#6B4BB0", gb: "telinga", kaver: { l: "sekolah", i: [["o", "guru", 130, {}], ["o", "ayah", 230, { balik: 1 }]] }, s: [rs(308, 39, MUA)], l: [
-    { k: "adegan", g: { l: "sekolah", i: [["o", "guru", 90, {}], ["o", "ayah", 180, {}], ["o", "ibu", 270, { balik: 1 }]] }, x: "Rapat selesai. Seseorang berbisik, \"Kalian tahu tidak, si Fulan itu …\"", t: "Apa yang kamu lakukan?", u: "Situasi ini sering terjadi, bukan?", o: [["Mengalihkan ke pembicaraan lain", 1, "Suasana tetap hangat dan tidak ada yang dijelekkan."], ["Ikut menambahkan cerita", 0, "Cerita itu sampai ke orangnya. Hubungan jadi rusak. Coba pilih lagi."]] },
+    { k: "adegan", g: { l: "sekolah", i: [["o", "guru", 90, {}], ["o", "ayah", 180, {}], ["o", "ibu", 270, { balik: 1 }]] }, x: "Rapat selesai. Seseorang berbisik, \"Kalian tahu tidak, si Fulan itu …\"", d: [["narator", "Rapat selesai. Seseorang mendekat dan berbisik,"], ["ayah", "Kalian tahu tidak, si Fulan itu…"]], t: "Apa yang kamu lakukan?", u: "Situasi ini sering terjadi, bukan?", o: [["Mengalihkan ke pembicaraan lain", 1, "Suasana tetap hangat dan tidak ada yang dijelekkan."], ["Ikut menambahkan cerita", 0, "Cerita itu sampai ke orangnya. Hubungan jadi rusak. Coba pilih lagi."]] },
     { k: "pilih", t: "Lengkapi: siapa beriman kepada Allah dan hari akhir, hendaklah ia …", u: "Hanya ada dua pilihan.", o: ["Berkata baik atau diam", "Berkata apa saja", "Selalu menjawab"], j: "«Siapa yang beriman kepada Allah dan hari Akhir, hendaklah ia berkata baik atau diam.»" },
     { k: "tindak", t: "Hari ini, tahan satu kalimat yang tidak perlu diucapkan.", u: "Satu kalimat saja. Kamu pasti bisa." }] },
 ];
@@ -151,5 +152,19 @@ export const TANTANGAN = [
   { id: "ibu", n: "Bantu orang tua", ket: "Satu kebaikan setiap hari untuk mereka", w: "#A03A5C", gb: "bunga", s: rs(316, 40, MUA) },
 ];
 export const PANDU = ["Bagus, lanjut!", "Belum tepat, coba yang lain.", "Pilih petualanganmu.", "Alhamdulillah, perhentian ini selesai!", "Tantangan dimulai hari ini. Semangat!", "Satu hari lagi selesai. Teruskan!", "Ayo kita lanjutkan perjalanannya.", "Assalamu'alaikum! Mau belajar apa hari ini?"];
+// v11.2 tokoh cerita: nama tampil dan suara rekamannya (Google Chirp 3 HD, tools/suara). narator = pencerita.
+export const TOKOH = {
+  narator: ["Pencerita", "Achird"], adik: ["Umar", "Puck"], teman: ["Hasan", "Fenrir"], santri: ["Fikri", "Sadachbia"], kakak: ["Aisyah", "Zephyr"],
+  ayah: ["Ayah", "Charon"], ibu: ["Ibu", "Sulafat"], guru: ["Ustadz Fahmi", "Sadaltager"], musyrif: ["Ustadz Musyrif", "Iapetus"], kakek: ["Kakek", "Algenib"], nenek: ["Nenek", "Gacrux"],
+};
+/** v11.2 dialog satu adegan [[tokoh, kalimat]]: d bila ditulis, bila tidak dipecah dari x (kalimat berkutip = tokoh di adegan menurut urutan, sisanya pencerita) */
+export function dialog(x) {
+  if (x.d) return x.d; if (!x.x) return [];
+  const org = ((x.g && x.g.i) || []).filter(o => o[0] === "o").map(o => o[1]).filter((v, i, a) => a.indexOf(v) === i), l = []; let k = 0;
+  String(x.x).split(/("[^"]+")/).map(s => s.trim()).filter(Boolean).forEach(s => { const q = /^".*"$/.test(s); const t = q ? s.slice(1, -1) : s; if (/[\p{L}\p{N}]/u.test(t)) l.push([q ? org[k++ % Math.max(1, org.length)] || "narator" : "narator", t]); });
+  return l;
+}
+/** semua kalimat tokoh dan akibat pilihan di cerita (dibacakan pencerita), untuk direkam: [tokoh, kalimat] */
+export const ucapanTokoh = () => { const l = []; [...PETA, ...CERITA].forEach(p => p.l.forEach(x => { if (x.k === "adegan") { dialog(x).forEach(d => l.push(d)); (x.o || []).forEach(o => o[2] && l.push(["narator", o[2]])); } })); return [...new Map(l.map(d => [d.join("|"), d])).values()]; };
 /** semua ucapan pemandu, untuk direkam (tools/suara) */
 export const ucapanPandu = () => [...new Set([...PANDU, ...[...PETA, ...CERITA].flatMap(p => p.l.map(x => x.u)), "Seret tiap kartu ke keranjang yang benar."].filter(Boolean))];
