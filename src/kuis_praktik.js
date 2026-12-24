@@ -29,7 +29,7 @@ const Sumber = ({ m }) => html`<p class="qz-ingat">Sumber: Safinatun Najah, fasa
 export const Pemandu = ({ children }) => html`<div class="pk-pandu"><${Lebah} s=${30} /><p>${children}</p></div>`;
 
 // ---------- pilih praktik ----------
-const daftarModul = () => (idGol() === "anak" ? MODUL.filter(m => m.id !== "jenazah") : MODUL);
+const daftarModul = () => (["balita", "anak"].includes(idGol()) ? MODUL.filter(m => m.id !== "jenazah") : MODUL);
 function Pilih() {
   return html`<${Bingkai} judul="Praktik" w="#0E6B5D" atas=${html`<div class="pk-intro"><${PeragaSholat} pose="takbir" label="Peraga takbir" /><p>Lihat gerakannya, susun urutannya, lalu kerjakan sendiri.</p></div>`}>
     <div class="pk-modul">${daftarModul().map(m => { const p = prak(m.id), n = ["tonton", "urut", "praktik"].filter(k => p[k]).length; return html`<button type="button" key=${m.id} style=${`--kw:${m.w}`} onClick=${() => { bunyi("pilih"); nav.go("kuisPraktik", { id: m.id }); }}><span><b>${m.n}</b><small>${m.ket}</small></span><em aria-label=${`${n} dari 3 tahap selesai`}>${[0, 1, 2].map(i => html`<i key=${i} class=${i < n ? "on" : ""}></i>`)}</em></button>`; })}</div></${Bingkai}>`;
