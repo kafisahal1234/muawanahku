@@ -1,0 +1,40 @@
+name: Hapus PDF yang sudah jadi bacaan teks
+
+# v10.1: berjalan saat tools/buku/hapus.json berubah. Dijalankan dengan tangan → bawaannya hanya melihat (tidak menghapus).
+on:
+  push:
+    branches: [main]
+    paths: ["tools/buku/hapus.json"]
+  workflow_dispatch:
+    inputs:
+      lihat:
+        description: "Hanya lihat, tidak menghapus"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: buku-masuk
+  cancel-in-progress: false
+
+jobs:
+  hapus:
+    if: vars.BLAZE == 'ya'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/520791575014/locations/global/workloadIdentityPools/github/providers/muawanahku
+          service_account: firebase-adminsdk-fbsvc@muawanahku-15687.iam.gserviceaccount.com
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install --no-save --no-audit --no-fund firebase-admin@13
+      - run: node tools/buku/hapus.mjs
+        env:
+          LIHAT: ${{ (github.event_name == 'workflow_dispatch' && inputs.lihat) && '1' || '' }}
