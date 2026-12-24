@@ -1,7 +1,7 @@
 [
 {
 "b": 0,
-"j": "Adab Dunia",
+"j": "Manusia dan Dunia",
 "ar": "أَدَبُ الدُّنْيَا",
 "isi": [
 {
@@ -79,7 +79,14 @@
 {
 "ar": "مِنْ شَرَفِ الدُّنْيَا وَمِنْ فَضْلِهَا * أَنْ بِهَا تُسْتَدْرَكُ الْآخِرَهْ.",
 "tr": "Di antara kemuliaan dan keutamaan dunia adalah dengannya akhirat dapat diraih.\""
+}
+]
 },
+{
+"b": 1,
+"j": "Dua Sisi Kebaikan Dunia",
+"ar": "مَا بِهِ صَلَاحُ الدُّنْيَا",
+"isi": [
 {
 "ar": "فَإِذَا قَدْ لَزِمَ بِمَا بَيَّنَّاهُ النَّظَرُ فِيْ أُمُوْرِ الدُّنْيَا فَوَجَبَ سَبْرُ أَحْوَالِهَا، وَالْكَشْفُ عَنْ جِهَةِ انْتِظَامِهَا وَاخْتِلَالِهَا، لِنَعْلَمَ أَسْبَابَ صَلَاحِهَا وَفَسَادِهَا، وَمَوَادَّ عُمْرَانِهَا وَخَرَابِهَا، لِتَنْتَفِيَ عَنْ أَهْلِهَا شُبَهُ الْحَيْرَةِ، وَتَنْجَلِيَ لَهُمْ أَسْبَابُ الْخِيَرَةِ، فَيَقْصِدُوا الْأُمُوْرَ مِنْ أَبْوَابِهَا، وَيَعْتَمِدُوْا صَلَاحَ قَوَاعِدِهَا وَأَسْبَابِهَا. وَاعْلَمْ أَنَّ صَلَاحَ الدُّنْيَا مُعْتَبَرٌ مِنْ وَجْهَيْنِ:",
 "tr": "Maka karena dengan apa yang kami jelaskan sudah seharusnya memperhatikan perkara dunia, wajiblah menyelidiki keadaan-keadaannya dan menyingkap sisi keteraturan dan kekacauannya, agar kita mengetahui sebab-sebab kebaikan dan kerusakannya serta bahan kemakmuran dan keruntuhannya; sehingga hilang dari penghuninya kesamaran kebingungan dan jelas bagi mereka sebab-sebab pilihan yang baik, lalu mereka menuju perkara dari pintunya dan bersandar pada benarnya kaidah serta sebabnya. Ketahuilah bahwa baiknya dunia dipandang dari dua sisi:"
@@ -119,7 +126,14 @@
 {
 "ar": "وَكَذَا إِذَا فَسَدَ الزَّمَانُ * جَرَى الْفَسَادُ عَلٰى رِجَالِهْ.",
 "tr": "Begitu pula bila zaman rusak, kerusakan mengalir kepada orang-orangnya.\""
+}
+]
 },
+{
+"b": 2,
+"j": "Sendi Pertama: Agama yang Diikuti",
+"ar": "الدِّيْنُ الْمُتَّبَعُ",
+"isi": [
 {
 "ar": "وَإِذْ قَدْ بَلَغَ بِنَا الْقَوْلُ إِلٰى ذٰلِكَ، فَسَنَبْدَأُ بِذِكْرِ مَا يُصْلِحُ الدُّنْيَا، ثُمَّ نَتْلُوْهُ بِوَصْفِ مَا يَصْلُحُ بِهِ حَالُ الْإِنْسَانِ فِيْهَا. اعْلَمْ أَنَّ مَا بِهِ تَصْلُحُ الدُّنْيَا حَتّٰى تَصِيْرَ أَحْوَالُهَا مُنْتَظِمَةً، وَأُمُوْرُهَا مُلْتَئِمَةً، سِتَّةُ أَشْيَاءَ هِيَ قَوَاعِدُهَا، وَإِنْ تَفَرَّعَتْ، وَهِيَ: دِيْنٌ مُتَّبَعٌ وَسُلْطَانٌ قَاهِرٌ وَعَدْلٌ شَامِلٌ وَأَمْنٌ عَامٌّ وَخِصْبٌ دَائِمٌ وَأَمَلٌ فَسِيْحٌ.",
 "tr": "Karena pembicaraan kami telah sampai kepada hal itu, maka kami akan mulai dengan menyebutkan apa yang memperbaiki dunia, kemudian menyusulnya dengan menggambarkan apa yang memperbaiki keadaan manusia di dalamnya. Ketahuilah bahwa apa yang dengannya dunia menjadi baik, hingga keadaannya teratur dan perkaranya padu, ada enam perkara; itulah pondasi-pondasinya, walaupun bercabang-cabang, yaitu: agama yang diikuti, penguasa yang berwibawa, keadilan yang menyeluruh, keamanan yang merata, kesuburan yang langgeng, dan harapan yang luas."
@@ -143,7 +157,14 @@
 {
 "ar": "مَا صِحَّةٌ أَبَدًا بِنَافِعَةٍ * حَتّٰى يَصِحَّ الدِّيْنُ وَالْخُلُقُ.",
 "tr": "\"Tidaklah kesehatan bermanfaat selamanya sampai agama dan akhlak menjadi baik.\""
+}
+]
 },
+{
+"b": 3,
+"j": "Sendi Kedua: Penguasa",
+"ar": "السُّلْطَانُ الْقَاهِرُ",
+"isi": [
 {
 "ar": "وَأَمَّا الْقَاعِدَةُ الثَّانِيَةُ: فَهِيَ سُلْطَانٌ قَاهِرٌ تَتَأَلَّفُ مِنْ رَهْبَتِهِ الْأَهْوَاءُ الْمُخْتَلِفَةُ، وَتَجْتَمِعُ لِهَيْبَتِهِ الْقُلُوْبُ الْمُتَفَرِّقَةُ، وَتَكُفُّ بِسَطْوَتِهِ الْأَيْدِي الْمُتَغَالِبَةُ، وَتَمْتَنِعُ مِنْ خَوْفِهِ النُّفُوْسُ الْعَادِيَةُ؛ لِأَنَّ فِيْ طِبَاعِ النَّاسِ مِنْ حُبِّ الْمُغَالَبَةِ عَلٰى مَا آثَرُوْهُ وَالْقَهْرِ لِمَنْ عَانَدُوْهُ، مَا لَا يَنْكَفُّوْنَ عَنْهُ إِلَّا بِمَانِعٍ قَوِيٍّ، وَرَادِعٍ مَلِيٍّ. وَقَدْ أَفْصَحَ الْمُتَنَبِّيْ بِذٰلِكَ فِيْ قَوْلِهِ:",
 "tr": "Adapun pondasi kedua: penguasa yang berwibawa, yang karena takut kepadanya hawa nafsu yang berbeda-beda menjadi rukun, karena wibawanya hati yang berserakan berkumpul, dengan kekuatannya tangan-tangan yang saling mengalahkan tertahan, dan karena takut kepadanya jiwa-jiwa yang suka melampaui batas tercegah. Sebab dalam tabiat manusia ada kecintaan untuk saling mengalahkan atas apa yang mereka utamakan dan menundukkan orang yang mereka musuhi, yang mereka tidak berhenti darinya kecuali dengan penghalang yang kuat dan pencegah yang mampu. Al-Mutanabbi telah mengungkapkan hal itu dalam syairnya:"
@@ -203,7 +224,14 @@
 {
 "ar": "وَذَهَبَ الْجُمْهُوْرُ إِلٰى أَنَّ إِقَامَةَ إِمَامَيْنِ فِيْ عَصْرٍ وَاحِدٍ لَا يَجُوْزُ شَرْعًا لِمَا رُوِيَ عَنِ النَّبِيِّ - صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ - أَنَّهُ قَالَ: «إِذَا بُوْيِعَ أَمِيْرَانِ فَاقْتُلُوْا أَحَدَهُمَا». وَرُوِيَ عَنِ النَّبِيِّ - صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ - أَنَّهُ قَالَ: «إِذَا وَلَّيْتُمْ أَبَا بَكْرٍ تَجِدُوْهُ قَوِيًّا فِيْ دِيْنِ اللهِ عَزَّ وَجَلَّ ضَعِيْفًا فِيْ بَدَنِهِ. وَإِذَا وَلَّيْتُمْ عُمَرَ تَجِدُوْهُ قَوِيًّا فِيْ دِيْنِ اللهِ عَزَّ وَجَلَّ قَوِيًّا فِيْ بَدَنِهِ، وَإِنْ وَلَّيْتُمْ عَلِيًّا تَجِدُوْهُ هَادِيًا مَهْدِيًّا». فَبَيَّنَ بِظَاهِرِ هٰذَا الْكَلَامِ أَنَّ إِقَامَةَ جَمِيْعِهِمْ فِيْ عَصْرٍ وَاحِدٍ لَا يَصِحُّ، وَلَوْ صَحَّ لَأَشَارَ إِلَيْهِ، وَلَنَبَّهَ عَلَيْهِ.",
 "tr": "Jumhur berpendapat bahwa mengangkat dua imam dalam satu masa tidak boleh menurut syariat, berdasarkan riwayat dari Nabi shallallahu 'alaihi wa sallam bahwa beliau bersabda, \"Apabila dua pemimpin dibai'at, maka bunuhlah salah satunya.\" Diriwayatkan dari Nabi shallallahu 'alaihi wa sallam bahwa beliau bersabda, \"Jika kalian mengangkat Abu Bakar, kalian akan mendapatinya kuat dalam agama Allah 'Azza wa Jalla, lemah badannya. Jika kalian mengangkat 'Umar, kalian akan mendapatinya kuat dalam agama Allah 'Azza wa Jalla, kuat badannya. Dan jika kalian mengangkat 'Ali, kalian akan mendapatinya pemberi petunjuk lagi mendapat petunjuk.\" Maka jelaslah dari zahir ucapan ini bahwa mengangkat mereka semua dalam satu masa tidak sah; seandainya sah, tentu beliau memberi isyarat kepadanya dan mengingatkannya."
+}
+]
 },
+{
+"b": 4,
+"j": "Kewajiban Penguasa",
+"ar": "وَاجِبَاتُ السُّلْطَانِ",
+"isi": [
 {
 "ar": "وَالَّذِيْ يَلْزَمُ سُلْطَانَ الْأُمَّةِ مِنْ أُمُوْرِهَا سَبْعَةُ أَشْيَاءَ: أَحَدُهَا: حِفْظُ الدِّيْنِ مِنْ تَبْدِيْلٍ فِيْهِ، وَالْحَثُّ عَلَى الْعَمَلِ بِهِ مِنْ غَيْرِ إِهْمَالٍ لَهُ. وَالثَّانِيْ: حِرَاسَةُ الْبَيْضَةِ وَالذَّبُّ عَنِ الْأُمَّةِ مِنْ عَدُوٍّ فِي الدِّيْنِ أَوْ بَاغِيْ نَفْسٍ أَوْ مَالٍ.",
 "tr": "Yang wajib bagi penguasa umat dari urusan-urusannya ada tujuh hal. Pertama: menjaga agama dari pengubahan padanya dan mendorong untuk mengamalkannya tanpa menyia-nyiakannya. Kedua: menjaga wilayah dan membela umat dari musuh dalam agama atau perampas jiwa atau harta."
@@ -275,7 +303,14 @@
 {
 "ar": "فَأُخْبِرَ الرَّشِيْدُ بِذٰلِكَ فَبَكٰى بُكَاءً شَدِيْدًا، وَدَعَا بِأَبِي الْعَتَاهِيَةِ فَاسْتَحَلَّهُ وَوَهَبَ لَهُ أَلْفَ دِيْنَارٍ وَأَطْلَقَهُ.",
 "tr": "Ar-Rasyid diberi tahu hal itu, lalu ia menangis dengan sangat, memanggil Abul 'Atahiyah, meminta dimaafkan, menghadiahinya seribu dinar, dan membebaskannya."
+}
+]
 },
+{
+"b": 5,
+"j": "Sendi Ketiga: Keadilan",
+"ar": "الْعَدْلُ الشَّامِلُ",
+"isi": [
 {
 "ar": "وَأَمَّا الْقَاعِدَةُ الثَّالِثَةُ: فَهِيَ عَدْلٌ شَامِلٌ يَدْعُوْ إِلَى الْأُلْفَةِ، وَيَبْعَثُ عَلَى الطَّاعَةِ، وَتَتَعَمَّرُ بِهِ الْبِلَادُ، وَتَنْمُوْ بِهِ الْأَمْوَالُ، وَيَكْثُرُ مَعَهُ النَّسْلُ، وَيَأْمَنُ بِهِ السُّلْطَانُ. فَقَدْ قَالَ الْمَرْزُبَانُ لِعُمَرَ، حِيْنَ رَآهُ وَقَدْ نَامَ مُتَبَذِّلًا: عَدَلْتَ فَأَمِنْتَ فَنِمْتَ. وَلَيْسَ شَيْءٌ أَسْرَعَ فِيْ خَرَابِ الْأَرْضِ وَلَا أَفْسَدَ لِضَمَائِرِ الْخَلْقِ مِنَ الْجَوْرِ؛ لِأَنَّهُ لَيْسَ يَقِفُ عَلٰى حَدٍّ وَلَا يَنْتَهِيْ إِلٰى غَايَةٍ، وَلِكُلِّ جُزْءٍ مِنْهُ قِسْطٌ مِنَ الْفَسَادِ حَتّٰى يَسْتَكْمِلَ. وَقَدْ رُوِيَ عَنِ النَّبِيِّ - صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ - أَنَّهُ قَالَ: «بِئْسَ الزَّادُ إِلَى الْمَعَادِ، الْعُدْوَانُ عَلَى الْعِبَادِ».",
 "tr": "Adapun pondasi ketiga: keadilan yang menyeluruh, yang mengajak kepada kerukunan, mendorong ketaatan, memakmurkan negeri, menumbuhkan harta, memperbanyak keturunan, dan membuat penguasa aman. Al-Marzuban berkata kepada 'Umar ketika melihatnya tidur dengan pakaian sederhana, \"Engkau berlaku adil, maka engkau aman, lalu engkau tidur.\" Tidak ada sesuatu yang lebih cepat merusak bumi dan lebih merusak hati manusia daripada kezaliman; karena ia tidak berhenti pada batas dan tidak berakhir pada tujuan, dan setiap bagian darinya punya andil kerusakan sampai ia sempurna. Diriwayatkan dari Nabi shallallahu 'alaihi wa sallam bahwa beliau bersabda, \"Seburuk-buruk bekal menuju tempat kembali adalah permusuhan terhadap hamba-hamba (Allah).\""
@@ -343,7 +378,14 @@
 {
 "ar": "وَإِذَا كَانَ مَا خَرَجَ عَنِ الِاعْتِدَالِ إِلٰى مَا لَيْسَ بِاعْتِدَالٍ خُرُوْجًا عَنِ الْعَدْلِ إِلٰى مَا لَيْسَ بِعَدْلٍ، فَالْأَوْلَى اجْتِنَابُهُ وَالْوُقُوْفُ مَعَ الْأَوْسَطِ اقْتِدَاءً بِالْحَدِيْثِ. وَقَالَ بَعْضُ الْبُلَغَاءِ: الْبَلَدُ السُّوْءُ يَجْمَعُ السِّفَلَ وَيُوْرِثُ الْعِلَلَ، وَالْوَلَدُ السُّوْءُ يَشِيْنُ السَّلَفَ وَيَهْدِمُ الشَّرَفَ، وَالْجَارُ السُّوْءُ يُفْشِي السِّرَّ وَيَهْتِكُ السِّتْرَ. فَجَعَلَ هٰذِهِ الْأَشْيَاءَ، بِخُرُوْجِهَا عَنِ الْأَوْلٰى إِلٰى مَا لَيْسَ بِأَوْلٰى، خُرُوْجًا عَنِ الْعَدْلِ إِلٰى مَا لَيْسَ بِعَدْلٍ. وَلَسْتَ تَجِدُ فَسَادًا إِلَّا وَسَبَبُ نَتِيْجَتِهِ الْخُرُوْجُ فِيْهِ مِنْ حَالِ الْعَدْلِ إِلٰى مَا لَيْسَ بِعَدْلٍ مِنْ حَالَتَيِ الزِّيَادَةِ وَالنُّقْصَانِ فَإِذَنْ لَا شَيْءَ أَنْفَعُ مِنَ الْعَدْلِ كَمَا لَا شَيْءَ أَضَرُّ مِمَّا لَيْسَ بِعَدْلٍ.",
 "tr": "Apabila apa yang keluar dari keseimbangan kepada yang tidak seimbang berarti keluar dari keadilan kepada yang bukan keadilan, maka yang lebih utama adalah menjauhinya dan berhenti pada yang pertengahan, meneladani hadits. Sebagian orang yang fasih berkata, \"Negeri yang buruk menghimpun orang-orang rendah dan mewariskan penyakit; anak yang buruk mencoreng para pendahulu dan meruntuhkan kemuliaan; dan tetangga yang buruk menyebarkan rahasia dan merobek tabir.\" Ia menjadikan hal-hal ini, karena keluarnya dari yang semestinya kepada yang tidak semestinya, sebagai keluar dari keadilan kepada yang bukan keadilan. Engkau tidak akan mendapati suatu kerusakan melainkan sebab hasilnya adalah keluar padanya dari keadaan adil kepada yang bukan adil, berupa keadaan berlebih atau berkurang. Maka tidak ada yang lebih bermanfaat daripada keadilan, sebagaimana tidak ada yang lebih membahayakan daripada yang bukan keadilan."
+}
+]
 },
+{
+"b": 6,
+"j": "Sendi Keempat dan Kelima: Aman dan Subur",
+"ar": "الْأَمْنُ وَالْخِصْبُ",
+"isi": [
 {
 "ar": "وَأَمَّا الْقَاعِدَةُ الرَّابِعَةُ: فَهِيَ أَمْنٌ عَامٌّ تَطْمَئِنُّ إِلَيْهِ النُّفُوْسُ وَتَنْتَشِرُ فِيْهِ الْهِمَمُ، وَيَسْكُنُ إِلَيْهِ الْبَرِيْءُ، وَيَأْنَسُ بِهِ الضَّعِيْفُ. فَلَيْسَ لِخَائِفٍ رَاحَةٌ، وَلَا لِحَاذِرٍ طُمَأْنِيْنَةٌ. وَقَدْ قَالَ بَعْضُ الْحُكَمَاءِ، الْأَمْنُ أَهْنَأُ عَيْشٍ، وَالْعَدْلُ أَقْوٰى جَيْشٍ؛ لِأَنَّ الْخَوْفَ يَقْبِضُ النَّاسَ عَنْ مَصَالِحِهِمْ، وَيَحْجِزُهُمْ عَنْ تَصَرُّفِهِمْ، وَيَكُفُّهُمْ عَنْ أَسْبَابِ الْمَوَادِّ الَّتِيْ بِهَا قِوَامُ أَوَدِهِمْ وَانْتِظَامُ جُمْلَتِهِمْ؛ لِأَنَّ الْأَمْنَ مِنْ نَتَائِجِ الْعَدْلِ، وَالْجَوْرَ مِنْ نَتَائِجِ مَا لَيْسَ بِعَدْلٍ.",
 "tr": "Adapun pondasi keempat: keamanan yang merata, yang jiwa merasa tenteram kepadanya, semangat tersebar di dalamnya, orang yang tidak bersalah merasa tenang kepadanya, dan orang lemah merasa nyaman dengannya. Orang yang takut tidak punya istirahat, dan orang yang waspada tidak punya ketenteraman. Sebagian ahli hikmah berkata, \"Aman adalah kehidupan yang paling nikmat, dan keadilan adalah pasukan yang paling kuat.\" Sebab rasa takut menahan manusia dari kemaslahatan mereka, menghalangi mereka dari bergerak, dan mencegah mereka dari sebab-sebab sumber penghidupan yang dengannya kebutuhan mereka tegak dan kehidupan mereka teratur; karena keamanan termasuk hasil keadilan, dan kezaliman termasuk hasil dari yang bukan keadilan."
@@ -399,7 +441,14 @@
 {
 "ar": "وَإِذَا كَانَ الْخِصْبُ يُحْدِثُ مِنْ أَسْبَابِ الصَّلَاحِ مَا وَصَفْتُ، كَانَ الْجَدْبُ يُحْدِثُ مِنْ أَسْبَابِ الْفَسَادِ مَا ضَادَّهَا. وَكَمَا أَنَّ صَلَاحَ الْخِصْبِ عَامٌّ، فَكَذٰلِكَ فَسَادُ الْجَدْبِ عَامٌّ، وَمَا عَمَّ بِهِ الصَّلَاحُ إِنْ وُجِدَ، وَمَا عَمَّ بِهِ الْفَسَادُ إِنْ فُقِدَ، فَأَحْرٰى أَنْ يَكُوْنَ مِنْ قَوَاعِدِ الصَّلَاحِ وَدَوَاعِي الِاسْتِقَامَةِ. وَالْخِصْبُ يَكُوْنُ مِنْ وَجْهَيْنِ: خِصْبٍ فِي الْمَكَاسِبِ، وَخِصْبٍ فِي الْمَوَادِّ. فَأَمَّا خِصْبُ الْمَكَاسِبِ فَقَدْ يَتَفَرَّعُ مِنْ خِصْبِ الْمَوَادِّ وَهُوَ مِنْ نَتَائِجِ الْأَمْنِ الْمُقْتَرِنِ بِهَا. وَأَمَّا خِصْبُ الْمَوَادِّ فَقَدْ يَتَفَرَّعُ عَنْ أَسْبَابٍ إِلٰهِيَّةٍ وَهُوَ مِنْ نَتَائِجِ الْعَدْلِ الْمُقْتَرِنِ بِهَا.",
 "tr": "Bila kesuburan menimbulkan sebab-sebab kebaikan seperti yang kami gambarkan, maka kekeringan menimbulkan sebab-sebab kerusakan kebalikannya. Sebagaimana baiknya kesuburan itu merata, demikian pula rusaknya kekeringan itu merata. Apa yang bila ada kebaikan menjadi merata dengannya, dan bila hilang kerusakan menjadi merata karenanya, sangat layak termasuk pondasi kebaikan dan pendorong kelurusan. Kesuburan itu dari dua sisi: kesuburan dalam usaha dan kesuburan dalam sumber bahan. Kesuburan usaha bercabang dari kesuburan bahan, dan ia termasuk hasil keamanan yang menyertainya. Adapun kesuburan bahan bercabang dari sebab-sebab ilahi, dan ia termasuk hasil keadilan yang menyertainya."
+}
+]
 },
+{
+"b": 7,
+"j": "Sendi Keenam: Harapan",
+"ar": "الْأَمَلُ الْفَسِيْحُ",
+"isi": [
 {
 "ar": "وَأَمَّا الْقَاعِدَةُ السَّادِسَةُ: فَهِيَ أَمَلٌ فَسِيْحٌ يَبْعَثُ عَلَى اقْتِنَاءِ مَا يَقْصُرُ الْعُمُرُ عَنِ اسْتِيْعَابِهِ وَيَبْعَثُ عَلَى اقْتِنَاءِ مَا لَيْسَ يُؤَمَّلُ فِيْ دَرْكِهِ بِحَيَاةِ أَرْبَابِهِ. وَلَوْلَا أَنَّ الثَّانِيَ يَرْتَفِقُ بِمَا أَنْشَأَهُ الْأَوَّلُ حَتّٰى يَصِيْرَ بِهِ مُسْتَغْنِيًا، لَافْتَقَرَ أَهْلُ كُلِّ عَصْرٍ إِلٰى إِنْشَاءِ مَا يَحْتَاجُوْنَ إِلَيْهِ مِنْ مَنَازِلِ السُّكْنٰى وَأَرَاضِي الْحَرْثِ، وَفِيْ ذٰلِكَ مِنَ الْإِعْوَازِ وَتَعَذُّرِ الْإِمْكَانِ مَا لَا خَفَاءَ بِهِ.",
 "tr": "Adapun pondasi keenam: harapan yang luas, yang mendorong untuk mengumpulkan apa yang umur terlalu pendek untuk menghabiskannya, dan mendorong untuk mengumpulkan apa yang tidak diharapkan diraih sepanjang hidup pemiliknya. Seandainya generasi kedua tidak memanfaatkan apa yang dibangun generasi pertama hingga menjadi cukup dengannya, niscaya setiap generasi perlu membangun sendiri apa yang mereka butuhkan berupa tempat tinggal dan lahan pertanian; dan dalam hal itu ada kekurangan dan ketidakmungkinan yang tidak samar."
@@ -443,7 +492,14 @@
 {
 "ar": "وَفَرْقُ مَا بَيْنَ الْآمَالِ وَالْأَمَانِيْ. أَنَّ الْآمَالَ مَا تَقَيَّدَتْ بِأَسْبَابٍ، وَالْأَمَانِيَّ مَا تَجَرَّدَتْ عَنْهَا.",
 "tr": "Perbedaan antara harapan (amal) dan angan-angan (amani): harapan terikat dengan sebab-sebab, sedangkan angan-angan lepas darinya."
+}
+]
 },
+{
+"b": 8,
+"j": "Jiwa yang Taat dan Kerukunan",
+"ar": "النَّفْسُ الْمُطِيْعَةُ وَالْأُلْفَةُ",
+"isi": [
 {
 "ar": "فَهٰذِهِ الْقَوَاعِدُ السِّتُّ الَّتِيْ تَصْلُحُ بِهَا أَحْوَالُ الدُّنْيَا، وَتَنْتَظِمُ أُمُوْرُ جُمْلَتِهَا، فَإِنْ كَمُلَتْ فِيْهَا كَمُلَ صَلَاحُهَا. وَبَعِيْدٌ أَنْ يَكُوْنَ أَمْرُ الدُّنْيَا تَامًّا كَامِلًا، وَأَنْ يَكُوْنَ صَلَاحُهَا عَامًّا شَامِلًا؛ لِأَنَّهَا مَوْضُوْعَةٌ عَلَى التَّغْيِيْرِ وَالْفَنَاءِ، مُنْشَأَةٌ عَلَى التَّصَرُّمِ وَالِانْقِضَاءِ. وَسَمِعَ بَعْضُ الْحُكَمَاءِ رَجُلًا يَقُوْلُ: قَلَبَ اللهُ الدُّنْيَا، قَالَ: فَإِذَنْ تَسْتَوِيْ؛ لِأَنَّهَا مَقْلُوْبَةٌ. وَقَالَ بَعْضُ الشُّعَرَاءِ:",
 "tr": "Inilah enam pondasi yang dengannya keadaan dunia menjadi baik dan perkaranya secara keseluruhan teratur. Bila semuanya sempurna di dalamnya, sempurnalah kebaikannya. Namun jauh kemungkinan perkara dunia menjadi utuh sempurna dan kebaikannya merata menyeluruh; karena ia diletakkan di atas perubahan dan kefanaan, dibangun di atas terputus dan berakhir. Seorang ahli hikmah mendengar seseorang berkata, \"Semoga Allah membalikkan dunia.\" Ia berkata, \"Kalau begitu ia akan lurus; karena ia memang sudah terbalik.\" Sebagian penyair berkata:"
@@ -499,7 +555,14 @@
 {
 "ar": "وَإِذَا كَانَتِ الْأُلْفَةُ بِمَا أَثْبَتَ تَجْمَعُ الشَّمْلَ وَتَمْنَعُ الذُّلَّ، اقْتَضَتِ الْحَالُ ذِكْرَ أَسْبَابِهَا. وَأَسْبَابُ الْأُلْفَةِ خَمْسَةٌ وَهِيَ: الدِّيْنُ وَالنَّسَبُ وَالْمُصَاهَرَةُ وَالْمَوَدَّةُ وَالْبِرُّ.",
 "tr": "Bila kerukunan, sebagaimana telah ditetapkan, menyatukan barisan dan mencegah kehinaan, maka keadaan menuntut disebutkan sebab-sebabnya. Sebab-sebab kerukunan ada lima: agama, nasab, hubungan perbesanan, kasih sayang, dan kebajikan."
+}
+]
 },
+{
+"b": 9,
+"j": "Sebab Kerukunan: Agama dan Nasab",
+"ar": "الدِّيْنُ وَالنَّسَبُ",
+"isi": [
 {
 "ar": "فَأَمَّا الدِّيْنُ: وَهُوَ الْأَوَّلُ مِنْ أَسْبَابِ الْأُلْفَةِ فَلِأَنَّهُ يَبْعَثُ عَلَى التَّنَاصُرِ، وَيَمْنَعُ مِنَ التَّقَاطُعِ وَالتَّدَابُرِ. وَبِمِثْلِ ذٰلِكَ وَصّٰى رَسُوْلُ اللهِ - صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ - أَصْحَابَهُ، فَرَوٰى سُفْيَانُ عَنِ الزُّهْرِيِّ عَنْ أَنَسٍ - رَضِيَ اللهُ عَنْهُ - قَالَ: قَالَ رَسُوْلُ اللهِ - صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ -: «لَا تَقَاطَعُوْا وَلَا تَدَابَرُوْا وَلَا تَحَاسَدُوْا وَكُوْنُوْا عِبَادَ اللهِ إِخْوَانًا لَا يَحِلُّ لِمُسْلِمٍ أَنْ يَهْجُرَ أَخَاهُ فَوْقَ ثَلَاثٍ».",
 "tr": "Adapun agama, sebab pertama dari sebab-sebab kerukunan: karena ia mendorong untuk saling menolong dan mencegah dari saling memutus hubungan dan saling membelakangi. Dengan hal seperti itu Rasulullah shallallahu 'alaihi wa sallam berwasiat kepada para sahabatnya. Sufyan meriwayatkan dari Az-Zuhri dari Anas radhiyallahu 'anhu, ia berkata: Rasulullah shallallahu 'alaihi wa sallam bersabda, \"Janganlah saling memutus hubungan, saling membelakangi, dan saling mendengki; jadilah hamba-hamba Allah yang bersaudara. Tidak halal bagi seorang muslim mendiamkan saudaranya lebih dari tiga (hari).\""
@@ -535,7 +598,14 @@
 {
 "ar": "وَإِذَا كَانَ النَّسَبُ بِهٰذِهِ الْمَنْزِلَةِ مِنَ الْأُلْفَةِ فَقَدْ تَعْرِضُ لَهُ عَوَارِضُ تَمْنَعُ مِنْهَا، وَتَبْعَثُ عَلَى الْفُرْقَةِ الْمُنَافِيَةِ لَهَا. فَإِذَنْ قَدْ لَزِمَ أَنْ نَصِفَ حَالَ الْأَنْسَابِ، وَمَا يَعْرِضُ لَهَا مِنَ الْأَسْبَابِ. فَجُمْلَةُ الْأَنْسَابِ أَنَّهَا تَنْقَسِمُ ثَلَاثَةَ أَقْسَامٍ: قِسْمٌ وَالِدُوْنَ، وَقِسْمٌ مَوْلُوْدُوْنَ، وَقِسْمٌ مُنَاسِبُوْنَ. وَلِكُلِّ قِسْمٍ مِنْهُمْ مَنْزِلَةٌ مِنَ الْبِرِّ وَالصِّلَةِ، وَعَارِضٌ يَطْرَأُ فَيَبْعَثُ عَلَى الْعُقُوْقِ وَالْقَطِيْعَةِ.",
 "tr": "Bila nasab berkedudukan demikian dalam kerukunan, maka terkadang ia dihampiri hal-hal yang menghalanginya dan mendorong kepada perpecahan yang meniadakannya. Karena itu kita harus menggambarkan keadaan nasab dan sebab-sebab yang menimpanya. Secara umum nasab terbagi tiga: orang tua, anak keturunan, dan kerabat. Masing-masing punya kedudukan dalam kebajikan dan silaturahim, serta penghalang yang datang lalu mendorong kepada kedurhakaan dan pemutusan hubungan."
+}
+]
 },
+{
+"b": 10,
+"j": "Orang Tua, Anak, dan Kerabat",
+"ar": "الْآبَاءُ وَالْأَوْلَادُ وَالْمُنَاسِبُوْنَ",
+"isi": [
 {
 "ar": "فَأَمَّا الْوَالِدُوْنَ فَهُمُ الْآبَاءُ وَالْأُمَّهَاتُ وَالْأَجْدَادُ وَالْجَدَّاتُ. وَهُمْ مَوْسُوْمُوْنَ مَعَ سَلَامَةِ أَحْوَالِهِمْ بِخُلُقَيْنِ: أَحَدُهُمَا لَازِمٌ بِالطَّبْعِ، وَالثَّانِيْ حَادِثٌ بِاكْتِسَابٍ. فَأَمَّا مَا كَانَ لَازِمًا بِالطَّبْعِ فَهُوَ الْحَذَرُ وَالْإِشْفَاقُ. وَذٰلِكَ لَا يَنْتَقِلُ عَنِ الْوَالِدِ بِحَالٍ، وَقَدْ رُوِيَ عَنِ النَّبِيِّ - صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ - أَنَّهُ قَالَ: «الْوَلَدُ مَبْخَلَةٌ مَجْهَلَةٌ مَجْبَنَةٌ مَحْزَنَةٌ».",
 "tr": "Adapun orang tua adalah para ayah, ibu, kakek, dan nenek. Bila keadaannya normal, mereka bercirikan dua perangai: yang satu melekat secara tabiat, yang lain timbul karena usaha. Adapun yang melekat secara tabiat adalah kekhawatiran dan kasih sayang. Itu tidak berpindah dari orang tua dalam keadaan apa pun. Diriwayatkan dari Nabi shallallahu 'alaihi wa sallam bahwa beliau bersabda, \"Anak itu penyebab kikir, penyebab kebodohan, penyebab pengecut, dan penyebab kesedihan.\""
@@ -607,7 +677,14 @@
 {
 "ar": "وَلَا يَسْتَوِيْ فِي الْحُكْمِ عَبْدَانِ: وَاصِلٌ * وَعَبْدٌ لِأَرْحَامِ الْقَرَابَةِ قَاطِعُ.",
 "tr": "Tidak sama dalam hukum dua hamba: yang menyambung, dan hamba yang memutus rahim kerabat.\""
+}
+]
 },
+{
+"b": 11,
+"j": "Perbesanan dan Memilih Pasangan",
+"ar": "الْمُصَاهَرَةُ",
+"isi": [
 {
 "ar": "وَأَمَّا الْمُصَاهَرَةُ: وَهِيَ الثَّالِثُ مِنْ أَسْبَابِ الْأُلْفَةِ فَلِأَنَّهَا اسْتِحْدَاثُ مُوَاصَلَةٍ، وَتَمَازُجُ مُنَاسَبَةٍ، صَدَرَا عَنْ رَغْبَةٍ وَاخْتِيَارٍ، انْعَقَدَا عَلٰى خَيْرٍ وَإِيْثَارٍ، فَاجْتَمَعَ فِيْهَا أَسْبَابُ الْأُلْفَةِ وَمَوَادُّ الْمُظَاهَرَةِ. قَالَ اللهُ تَعَالٰى: (وَمِنْ اٰيٰتِهٖٓ اَنْ خَلَقَ لَكُمْ مِّنْ اَنْفُسِكُمْ اَزْوَاجًا لِّتَسْكُنُوْٓا اِلَيْهَا وَجَعَلَ بَيْنَكُمْ مَّوَدَّةً وَّرَحْمَةً) [الرُّوْمِ: ٢١] يَعْنِيْ بِالْمَوَدَّةِ الْمَحَبَّةَ، وَبِالرَّحْمَةِ الْحُنُوَّ وَالشَّفَقَةَ، وَهُمَا مِنْ أَوْكَدِ أَسْبَابِ الْأُلْفَةِ.",
 "tr": "Adapun hubungan perbesanan, sebab ketiga dari sebab-sebab kerukunan: karena ia membuat hubungan baru dan percampuran kekerabatan, yang keduanya lahir dari keinginan dan pilihan, dan terikat atas kebaikan dan pengutamaan; maka terkumpul di dalamnya sebab-sebab kerukunan dan bahan saling menguatkan. Allah Ta'ala berfirman, \"Dan di antara tanda-tanda-Nya ialah Dia menciptakan pasangan-pasangan untuk kalian dari jenis kalian sendiri, agar kalian cenderung dan merasa tenteram kepadanya, dan Dia menjadikan di antara kalian rasa kasih dan sayang\" (Ar-Rum: 21). Yang dimaksud mawaddah adalah cinta, dan rahmah adalah belas kasih dan kelembutan; keduanya termasuk sebab kerukunan yang paling kuat."
@@ -695,7 +772,14 @@
 {
 "ar": "وَلِهٰذَا الْمَعْنٰى كَانَ النَّبِيُّ - صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ - يَقُوْلُ لِلْقُفَّالِ مِنْ غَزْوِهِمْ: «إِذَا أَفْضَيْتُمْ إِلٰى نِسَائِكُمْ فَالْكَيْسَ الْكَيْسَ». يَعْنِيْ فِيْ طَلَبِ الْوَلَدِ. فَلَزِمَ حِيْنَئِذٍ فِيْ عَقْدِ التَّعَفُّفِ تَحَكُّمُ الِاخْتِيَارِ فِيْهِ وَالْتِمَاسُ الْأَدْوَمِ مِنْ دَوَاعِيْهِ. وَهِيَ نَوْعَانِ: نَوْعٌ يُمْكِنُ حَصْرُ شُرُوْطِهِ، وَنَوْعٌ لَا يُمْكِنُ لِاخْتِلَافِ أَسْبَابِهِ وَتَغَايُرِ شُرُوْطِهِ.",
 "tr": "Karena makna inilah Nabi shallallahu 'alaihi wa sallam biasa bersabda kepada orang-orang yang pulang dari peperangan mereka, \"Bila kalian sampai kepada istri-istri kalian, maka bersikaplah cerdas, bersikaplah cerdas,\" yaitu dalam mencari anak. Maka dalam akad untuk menjaga kehormatan diri wajib menimbang pilihan dengan cermat dan mencari pendorong yang paling langgeng. Pendorong itu dua jenis: jenis yang syaratnya dapat dibatasi, dan jenis yang tidak dapat dibatasi karena berbedanya sebab dan berlainannya syarat."
+}
+]
 },
+{
+"b": 12,
+"j": "Sifat Pasangan dan Tujuan Nikah",
+"ar": "صِفَاتُ الزَّوْجَةِ وَأَغْرَاضُ النِّكَاحِ",
+"isi": [
 {
 "ar": "فَأَمَّا الشُّرُوْطُ الْمَحْصُوْرَةُ فِيْهِ فَثَلَاثَةُ شُرُوْطٍ: أَحَدُهَا: الدِّيْنُ الْمُفْضِيْ إِلَى السَّتْرِ وَالْعَفَافِ، وَالْمُؤَدِّيْ إِلَى الْقَنَاعَةِ وَالْكَفَافِ. قَالَ أَبُوْ هُرَيْرَةَ، - رَضِيَ اللهُ عَنْهُ -: لَا يَعْذِلُ مُؤْمِنٌ مُؤْمِنَةً، إِنْ كَرِهَ مِنْهَا خُلُقًا رَضِيَ مِنْهَا خُلُقًا. وَخَطَبَ رَجُلٌ مِنْ عَبْدِ اللهِ بْنِ عَبَّاسٍ - رَضِيَ اللهُ عَنْهُمَا - يَتِيْمَةً كَانَتْ عِنْدَهُ فَقَالَ: لَا أَرْضَاهَا لَكَ. قَالَ: وَلِمَ وَفِيْ دَارِكَ نَشَأَتْ؟ قَالَ: إِنَّهَا تَتَشَرَّفُ. قَالَ: لَا أُبَالِيْ. فَقَالَ: الْآنَ لَا أَرْضَاكَ لَهَا. وَفِيْ مَعْنٰى هٰذَا قَوْلُ بَعْضِ الْعُلَمَاءِ: مَنْ رَضِيَ بِصُحْبَةِ مَنْ لَا خَيْرَ فِيْهِ لَمْ يَرْضَ بِصُحْبَتِهِ مَنْ فِيْهِ خَيْرٌ.",
 "tr": "Adapun syarat yang terbatas ada tiga. Pertama: agama yang membawa kepada terjaganya aib dan kesucian diri, serta mengantar kepada qana'ah dan kecukupan. Abu Hurairah radhiyallahu 'anhu berkata, \"Janganlah seorang mukmin mencela seorang mukminah; bila ia tidak menyukai suatu perangainya, ia akan meridhai perangai yang lain.\" Seseorang melamar kepada 'Abdullah bin 'Abbas radhiyallahu 'anhuma seorang anak yatim perempuan yang berada dalam asuhannya. Ia berkata, \"Aku tidak meridhainya untukmu.\" Orang itu bertanya, \"Mengapa, padahal ia tumbuh di rumahmu?\" Ia menjawab, \"Ia suka mendongak (angkuh).\" Orang itu berkata, \"Aku tidak peduli.\" Ia berkata, \"Sekarang aku tidak meridhaimu untuknya.\" Semakna dengan ini ucapan sebagian ulama, \"Siapa ridha bersahabat dengan orang yang tidak ada kebaikannya, orang yang baik tidak akan ridha bersahabat dengannya.\""
@@ -795,7 +879,14 @@
 {
 "ar": "فَبَعْلٌ يُرَاعِيْهَا وَخِدْرٌ يُكِنُّهَا * وَقَبْرٌ يُوَارِيْهَا وَأَفْضَلُهَا الْقَبْرُ.",
 "tr": "suami yang menjaganya, tempat tertutup yang menaunginya, dan kubur yang menyembunyikannya; dan yang paling utama adalah kubur.\""
+}
+]
 },
+{
+"b": 13,
+"j": "Persaudaraan dan Tingkatannya",
+"ar": "الْمُؤَاخَاةُ وَمَرَاتِبُهَا",
+"isi": [
 {
 "ar": "فَصْلٌ وَأَمَّا الْمُؤَاخَاةُ بِالْمَوَدَّةِ، وَهِيَ الرَّابِعُ مِنْ أَسْبَابِ الْأُلْفَةِ؛ لِأَنَّهَا تُكْسِبُ بِصَادِقِ الْمَيْلِ إِخْلَاصًا وَمُصَافَاةً، وَيَحْدُثُ بِخُلُوْصِ الْمُصَافَاةِ وَفَاءٌ وَمُحَامَاةٌ. وَهٰذَا أَعْلٰى مَرَاتِبِ الْأُلْفَةِ، وَلِذٰلِكَ آخٰى رَسُوْلُ اللهِ - صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ - بَيْنَ أَصْحَابِهِ؛ لِتَزِيْدَ أُلْفَتُهُمْ، وَيَقْوٰى تَظَافُرُهُمْ. وَتَنَاصُرُهُمْ.",
 "tr": "Pasal. Adapun persaudaraan karena kasih sayang, itu sebab keempat dari sebab-sebab kerukunan; karena dengan kecenderungan yang tulus ia mendatangkan keikhlasan dan ketulusan, dan dengan murninya ketulusan timbul kesetiaan dan pembelaan. Inilah tingkatan kerukunan yang paling tinggi. Karena itu Rasulullah shallallahu 'alaihi wa sallam mempersaudarakan antara para sahabatnya, agar bertambah kerukunan mereka, dan menguat sikap saling membantu serta tolong-menolong mereka."
@@ -895,7 +986,14 @@
 {
 "ar": "وَهٰذِهِ حَالَةٌ لَا يُمْكِنُ حَصْرُ غَايَتِهَا، وَلَا الْوُقُوْفُ عِنْدَ نِهَايَتِهَا. وَقَدْ قَالَ الْكِنْدِيُّ: الصَّدِيْقُ إِنْسَانٌ هُوَ أَنْتَ إِلَّا أَنَّهُ غَيْرُكَ. وَمِثْلُ هٰذَا الْقَوْلِ الْمَرْوِيُّ عَنْ أَبِيْ بَكْرٍ الصِّدِّيْقِ - رَضِيَ اللهُ عَنْهُ - حِيْنَ أَقْطَعَ طَلْحَةَ بْنَ عُبَيْدِ اللهِ أَرْضًا وَكَتَبَ لَهُ بِهَا كِتَابًا، وَأَشْهَدَ فِيْهِ نَاسًا مِنْهُمْ عُمَرُ بْنُ الْخَطَّابِ، - رَضِيَ اللهُ عَنْهُ - فَأَتٰى طَلْحَةُ بِكِتَابِهِ إِلٰى عُمَرَ لِيَخْتِمَهُ، فَامْتَنَعَ عَلَيْهِ، فَرَجَعَ طَلْحَةُ مُغْضَبًا إِلٰى أَبِيْ بَكْرٍ، - رَضِيَ اللهُ عَنْهُ - وَقَالَ: وَاللهِ مَا أَدْرِيْ أَنْتَ الْخَلِيْفَةُ أَمْ عُمَرُ؟ فَقَالَ: بَلْ عُمَرُ، لٰكِنَّهُ أَنَا.",
 "tr": "Ini keadaan yang tidak dapat dibatasi puncaknya dan tidak dapat dihentikan pada ujungnya. Al-Kindi berkata, \"Teman adalah seseorang yang dia itu engkau, hanya saja ia bukan engkau.\" Semisal ucapan ini apa yang diriwayatkan dari Abu Bakar Ash-Shiddiq radhiyallahu 'anhu ketika memberikan sebidang tanah kepada Thalhah bin 'Ubaidillah, menuliskan untuknya surat, dan menghadirkan beberapa orang sebagai saksi, di antaranya 'Umar bin Al-Khaththab radhiyallahu 'anhu. Lalu Thalhah membawa suratnya kepada 'Umar agar distempel, namun 'Umar menolaknya. Thalhah kembali dengan marah kepada Abu Bakar radhiyallahu 'anhu dan berkata, \"Demi Allah, aku tidak tahu, engkau khalifahnya atau 'Umar?\" Abu Bakar berkata, \"Justru 'Umar, tetapi dia adalah aku.\""
+}
+]
 },
+{
+"b": 14,
+"j": "Memilih Teman",
+"ar": "اخْتِيَارُ الْإِخْوَانِ",
+"isi": [
 {
 "ar": "وَأَمَّا الْمُكْتَسَبَةُ بِالْقَصْدِ فَلَا بُدَّ لَهَا مِنْ دَاعٍ يَدْعُوْ إِلَيْهَا، وَبَاعِثٍ يَبْعَثُ عَلَيْهَا، وَذٰلِكَ مِنْ وَجْهَيْنِ: رَغْبَةٍ وَفَاقَةٍ. فَأَمَّا الرَّغْبَةُ فَهِيَ أَنْ يَظْهَرَ مِنَ الْإِنْسَانِ فَضَائِلُ تَبْعَثُ عَلٰى إِخَائِهِ، وَيُتَوَسَّمَ بِجَمِيْلٍ يَدْعُوْ إِلَى اصْطِفَائِهِ.",
 "tr": "Adapun persaudaraan yang diperoleh dengan sengaja, harus ada penyeru yang mengajak kepadanya dan pendorong yang mendorong untuknya. Itu dari dua sisi: keinginan dan kebutuhan. Keinginan adalah tampaknya pada seseorang keutamaan-keutamaan yang mendorong untuk bersaudara dengannya, dan terlihat padanya hal yang baik yang mengajak untuk memilihnya."
@@ -1015,7 +1113,14 @@
 {
 "ar": "فَحَمْدُكَ الْمَرْءَ مَا لَمْ تَبْلُهُ خَطَأٌ * وَذَمُّهُ بَعْدَ حَمْدٍ شَرُّ تَكْذِيْبِ.",
 "tr": "Pujianmu kepada orang yang belum engkau uji adalah keliru, dan celaanmu sesudah memujinya adalah seburuk-buruk mendustakan diri.\""
+}
+]
 },
+{
+"b": 15,
+"j": "Empat Sifat Teman",
+"ar": "خِصَالُ الْإِخْوَانِ",
+"isi": [
 {
 "ar": "وَإِذَا قَدْ لَزِمَ مِنْ هٰذَيْنِ الْوَجْهَيْنِ سَبْرُ الْإِخْوَانِ قَبْلَ إِخَائِهِمْ، وَخِبْرَةُ أَخْلَاقِهِمْ قَبْلَ اصْطِفَائِهِمْ. فَالْخِصَالُ الْمُعْتَبَرَةُ فِيْ إِخَائِهِمْ بَعْدَ الْمُجَانَسَةِ الَّتِيْ هِيَ أَصْلُ الِاتِّفَاقِ أَرْبَعُ خِصَالٍ: فَالْخَصْلَةُ الْأُوْلٰى: عَقْلٌ مَوْفُوْرٌ يَهْدِيْ إِلٰى مَرَاشِدِ الْأُمُوْرِ. فَإِنَّ الْحُمْقَ لَا تَثْبُتُ مَعَهُ مَوَدَّةٌ، وَلَا تَدُوْمُ لِصَاحِبِهِ اسْتِقَامَةٌ. وَقَدْ رُوِيَ عَنِ النَّبِيِّ - صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ - أَنَّهُ قَالَ: «الْبَذَاءُ لُؤْمٌ، وَصُحْبَةُ الْأَحْمَقِ شُؤْمٌ».",
 "tr": "Karena dari dua sisi ini sudah wajib menyelidiki saudara sebelum bersaudara dengan mereka dan mengenal akhlak mereka sebelum memilih mereka, maka perangai yang diperhitungkan dalam bersaudara dengan mereka, sesudah keserupaan yang merupakan pokok kesesuaian, ada empat. Perangai pertama: akal yang cukup yang menunjukkan kepada perkara yang lurus; karena kebodohan tidak membuat kasih sayang bertahan, dan pemiliknya tidak langgeng dalam kelurusan. Diriwayatkan dari Nabi shallallahu 'alaihi wa sallam bahwa beliau bersabda, \"Kata kotor itu kehinaan, dan bersahabat dengan orang dungu itu kesialan.\""
@@ -1123,7 +1228,14 @@
 {
 "ar": "وَمِنْهُمْ شَجَرٌ * أَفْضَلُ مَا يَحْمِلُ قَطْرَانُ.",
 "tr": "dan di antara mereka ada pohon yang sebaik-baik hasilnya hanyalah ter.\""
+}
+]
 },
+{
+"b": 16,
+"j": "Macam-macam Saudara",
+"ar": "أَصْنَافُ الْإِخْوَانِ",
+"isi": [
 {
 "ar": "وَمَنْ رَامَ إِخْوَانًا تَتَّفِقُ أَحْوَالُ جَمِيْعِهِمْ رَامَ مُتَعَذِّرًا، بَلْ لَوِ اتَّفَقُوْا لَكَانَ رُبَّمَا وَقَعَ بِهِ خَلَلٌ فِيْ نِظَامِهِ، إِذْ لَيْسَ الْوَاحِدُ مِنَ الْإِخْوَانِ يُمْكِنُ الِاسْتِعَانَةُ بِهِ فِيْ كُلِّ حَالٍ، وَلَا الْمَجْبُوْلُوْنَ عَلَى الْخُلُقِ الْوَاحِدِ يُمْكِنُ أَنْ يَتَصَرَّفُوْا فِيْ جَمِيْعِ الْأَعْمَالِ وَإِنَّمَا بِالِاخْتِلَافِ يَكُوْنُ الِائْتِلَافُ. وَقَدْ قَالَ بَعْضُ الْحُكَمَاءِ: لَيْسَ بِلَبِيْبٍ مَنْ لَمْ يُعَاشِرْ بِالْمَعْرُوْفِ مَنْ لَمْ يَجِدْ مِنْ مُعَاشَرَتِهِ بُدًّا.",
 "tr": "Siapa menginginkan saudara-saudara yang keadaan mereka semua sama, ia menginginkan hal yang sulit; bahkan andai mereka sama, boleh jadi timbul cacat dalam tatanannya, karena tidak setiap saudara dapat dimintai bantuan dalam setiap keadaan, dan orang-orang yang bertabiat satu tidak dapat menangani semua pekerjaan. Justru dengan perbedaan terjadilah kerukunan. Sebagian ahli hikmah berkata, \"Bukanlah orang cerdas yang tidak bergaul dengan baik dengan orang yang ia tidak bisa tidak bergaul dengannya.\""
@@ -1191,7 +1303,14 @@
 {
 "ar": "فَمَا اللُّجَجُ الْمِلَاحُ بِمُرْوِيَاتٍ * وَتَلْقَى الرِّيَّ فِي النُّطَفِ الْعِذَابِ.",
 "tr": "Gelombang laut yang asin tidak dapat menghilangkan dahaga, sedangkan kesegaran didapati pada tetesan air yang tawar.\""
+}
+]
 },
+{
+"b": 17,
+"j": "Banyak atau Sedikit Teman",
+"ar": "الِاسْتِكْثَارُ وَالْإِقْلَالُ",
+"isi": [
 {
 "ar": "وَقَالَ بَعْضُ الْبُلَغَاءِ: لِيَكُنْ غَرَضُكَ فِي اتِّخَاذِ الْإِخْوَانِ وَاصْطِنَاعِ النُّصَحَاءِ تَكْثِيْرَ الْعُدَّةِ لَا تَكْثِيْرَ الْعِدَّةِ، وَتَحْصِيْلَ النَّفْعِ لَا تَحْصِيْلَ الْجَمْعِ، فَوَاحِدٌ يَحْصُلُ بِهِ الْمُرَادُ خَيْرٌ مِنْ أَلْفٍ تُكَثِّرُ الْأَعْدَادَ. وَإِذَا كَانَ التَّجَانُسُ وَالتَّشَاكُلُ مِنْ قَوَاعِدِ الْأُخُوَّةِ وَأَسْبَابِ الْمَوَدَّةِ، كَانَ وُفُوْرُ الْعَقْلِ وَظُهُوْرُ الْفَضْلِ يَقْتَضِيْ مِنْ حَالِ صَاحِبِهِ قِلَّةَ إِخْوَانِهِ؛ لِأَنَّهُ يَرُوْمُ مِثْلَهُ، وَيَطْلُبُ شَكْلَهُ وَأَمْثَالُهُ مِنْ ذَوِي الْعَقْلِ وَالْفَضْلِ أَقَلُّ مِنْ أَضْدَادِهِ مِنْ ذَوِي الْحُمْقِ وَالنَّقْصِ؛ لِأَنَّ الْخِيَارَ فِيْ كُلِّ شَيْءٍ هُوَ الْأَقَلُّ، فَلِذٰلِكَ قَلَّ وُفُوْرُ الْعَقْلِ وَالْفَضْلِ. وَقَدْ قَالَ اللهُ تَعَالٰى: (اِنَّ الَّذِيْنَ يُنَادُوْنَكَ مِنْ وَّرَاۤءِ الْحُجُرٰتِ اَكْثَرُهُمْ لَا يَعْقِلُوْنَ) [الْحُجُرَاتِ: ٤].",
 "tr": "Sebagian orang yang fasih berkata, \"Hendaklah tujuanmu dalam mengambil saudara dan memilih penasihat adalah memperbanyak bekal (kekuatan), bukan memperbanyak jumlah; meraih manfaat, bukan meraih kumpulan. Satu orang yang dengannya tujuan tercapai lebih baik daripada seribu yang hanya memperbanyak bilangan.\" Bila keserupaan dan kemiripan termasuk pondasi persaudaraan dan sebab kasih sayang, maka cukupnya akal dan tampaknya keutamaan menuntut sedikitnya saudara pemiliknya; karena ia mencari yang semisalnya dan menginginkan yang serupa dengannya, sedangkan orang yang semisalnya dari ahli akal dan keutamaan lebih sedikit daripada lawannya dari orang dungu dan kurang; karena yang terbaik dari setiap sesuatu adalah yang paling sedikit; karena itu sedikit orang yang cukup akal dan keutamaannya. Allah Ta'ala berfirman, \"Sesungguhnya orang-orang yang memanggil engkau dari luar kamar(mu), kebanyakan mereka tidak mengerti\" (Al-Hujurat: 4)."
@@ -1299,7 +1418,14 @@
 {
 "ar": "مَا غُبِنَ الْمَغْبُوْنُ مِثْلَ عَقْلِهِ * مَنْ لَكَ يَوْمًا بِأَخِيْكَ كُلِّهِ.",
 "tr": "\"Tidak ada orang yang rugi seperti ruginya akalnya; siapa yang suatu hari dapat memberimu saudaramu seutuhnya?\""
+}
+]
 },
+{
+"b": 18,
+"j": "Memaklumi Kekurangan Teman",
+"ar": "الْإِغْضَاءُ عَنِ الْإِخْوَانِ",
+"isi": [
 {
 "ar": "؟ وَقَالَ بَعْضُ الْحُكَمَاءِ: طَلَبُ الْإِنْصَافِ مِنْ قِلَّةِ الْإِنْصَافِ. وَقَالَ بَعْضُ الْبُلَغَاءِ: لَا يُزَهِّدَنَّكَ فِيْ رَجُلٍ حَمِدْتَ سِيْرَتَهُ، وَارْتَضَيْتَ وَتِيْرَتَهُ، وَعَرَفْتَ فَضْلَهُ، وَبَطَنْتَ عَقْلَهُ عَيْبٌ تُحِيْطُ بِهِ كَثْرَةُ فَضَائِلِهِ، أَوْ ذَنْبٌ صَغِيْرٌ تَسْتَغْفِرُ لَهُ قُوَّةُ وَسَائِلِهِ.",
 "tr": "Sebagian ahli hikmah berkata, \"Menuntut keadilan sepenuhnya termasuk kurangnya sikap adil.\" Sebagian orang yang fasih berkata, \"Jangan sampai engkau meninggalkan orang yang engkau puji perilakunya, engkau ridhai jalannya, engkau ketahui keutamaannya, dan engkau kenali dalam akalnya, hanya karena suatu aib yang tertutup oleh banyaknya keutamaannya, atau dosa kecil yang diampunkan oleh kuatnya jasanya."
@@ -1459,7 +1585,14 @@
 {
 "ar": "فَأَدَّتْ حَلْيَ جَارَتِهَا إِلَيْهَا * وَقَدْ بَقِيَتْ بِأُذْنَيْهَا نُدُوْبُ.",
 "tr": "Lalu ia mengembalikan perhiasan tetangganya kepadanya, sedangkan di telinganya tertinggal bekas luka.\""
+}
+]
 },
+{
+"b": 19,
+"j": "Hak-hak Persaudaraan",
+"ar": "حُقُوْقُ الْإِخَاءِ",
+"isi": [
 {
 "ar": "وَإِذَا صَفَتْ لَهُ أَخْلَاقُ مَنْ سَبَرَهُ، وَتَمَهَّدَتْ لَدَيْهِ أَحْوَالُ مَنْ خَبَرَهُ، وَأَقْدَمَ عَلَى اصْطِفَائِهِ أَخًا، وَعَلَى اتِّخَاذِهِ خِدْنًا، لَزِمَتْهُ حِيْنَئِذٍ حُقُوْقُهُ، وَوَجَبَتْ عَلَيْهِ حُرُمَاتُهُ.",
 "tr": "Bila akhlak orang yang telah ia selidiki sudah jernih baginya, keadaan orang yang telah ia uji sudah mapan di hadapannya, dan ia sudah maju memilihnya sebagai saudara dan mengambilnya sebagai teman akrab, maka saat itu mengikatlah hak-haknya dan wajib menjaga kehormatannya."
@@ -1571,7 +1704,14 @@
 {
 "ar": "وَإِذَا تَوَانٰى عَنْ صِيَانَةِ نَفْسِهِ * رَجُلٌ تُنُقِّصَ وَاسْتُخِفَّ بِشَانِهِ.",
 "tr": "Bila seseorang lalai menjaga dirinya, ia akan direndahkan dan diremehkan kedudukannya.\""
+}
+]
 },
+{
+"b": 20,
+"j": "Menegur dengan Bijak",
+"ar": "الْعِتَابُ",
+"isi": [
 {
 "ar": "وَبِحَسَبِ ذٰلِكَ فَلْيَكُنْ فِيْ عِتَابِهِ فَإِنَّ كَثْرَةَ الْعِتَابِ سَبَبٌ لِلْقَطِيْعَةِ وَإِطْرَاحُ جَمِيْعِهِ دَلِيْلٌ عَلٰى قِلَّةِ الِاكْتِرَاثِ بِأَمْرِ الصَّدِيْقِ. وَقَدْ قِيْلَ: عِلَّةُ الْمُعَادَاةِ قِلَّةُ الْمُبَالَاةِ. بَلْ تَتَوَسَّطُ حَالَتَا تَرْكِهِ وَعِتَابِهِ فَيُسَامِحُ بِالْمُتَارَكَةِ وَيَسْتَصْلِحُ بِالْمُعَاتَبَةِ، فَإِنَّ الْمُسَامَحَةَ وَالِاسْتِصْلَاحَ إِذَا اجْتَمَعَا لَمْ يَلْبَثْ مَعَهُمَا نُفُوْرٌ، وَلَمْ يَبْقَ مَعَهُمَا وَجْدٌ.",
 "tr": "Sesuai itu pula hendaknya ia dalam menegur; karena banyak menegur adalah sebab putusnya hubungan, sedangkan meninggalkannya sama sekali tanda kurang peduli terhadap urusan teman. Dikatakan, \"Penyebab permusuhan adalah kurangnya perhatian.\" Hendaklah keadaan meninggalkan teguran dan menegur itu seimbang: ia memaafkan dengan membiarkan dan memperbaiki dengan teguran; karena bila kelapangan hati dan perbaikan berkumpul, tidak akan bertahan sikap lari bersamanya dan tidak tersisa rasa marah."
@@ -1723,7 +1863,14 @@
 {
 "ar": "مِنْ أَبٍ وَاحِدٍ وَأُمٍّ خُلِقْنَا * غَيْرَ أَنَّا فِي الْمَالِ أَوْلَادُ عَلَّهْ.",
 "tr": "Kita diciptakan dari satu bapak dan satu ibu, hanya saja dalam harta kita seperti anak-anak dari ibu yang berlainan.\""
+}
+]
 },
+{
+"b": 21,
+"j": "Merangkul Musuh",
+"ar": "تَأَلُّفُ الْأَعْدَاءِ",
+"isi": [
 {
 "ar": "وَمِمَّا يَتْبَعُ هٰذَا الْفَصْلَ تَأَلُّفُ الْأَعْدَاءِ بِمَا يُنْئِيْهِمْ عَنِ الْبَغْضَاءِ وَيَعْطِفُهُمْ عَلَى الْمَحَبَّةِ. وَذٰلِكَ قَدْ يَكُوْنُ بِصُنُوْفٍ مِنَ الْبِرِّ وَيَخْتَلِفُ بِسَبَبِ اخْتِلَافِ الْأَحْوَالِ. فَإِنَّ ذٰلِكَ مِنْ سِمَاتِ الْفَضْلِ وَشُرُوْطِ السُّؤْدُدِ، فَإِنَّهُ مَا أَحَدٌ يَعْدَمُ عَدُوًّا وَلَا يَفْقِدُ حَاسِدًا. وَبِحَسَبِ قَدْرِ النِّعْمَةِ تَكْثُرُ الْأَعْدَاءُ وَالْحَسَدَةُ، كَمَا قَالَ الْبُحْتُرِيُّ:",
 "tr": "Termasuk yang mengikuti pasal ini adalah merangkul musuh dengan apa yang menjauhkan mereka dari kebencian dan membelokkan mereka kepada kasih sayang. Itu bisa dengan berbagai kebaikan dan berbeda sesuai perbedaan keadaan. Itu termasuk tanda keutamaan dan syarat kepemimpinan; karena tidak ada seorang pun yang tidak punya musuh dan tidak pula kehilangan orang yang dengki. Sesuai kadar nikmat, bertambah banyak musuh dan pendengki, sebagaimana kata Al-Buhturi:"
@@ -1811,7 +1958,14 @@
 {
 "ar": "فَالنَّارُ بِالْمَاءِ الَّذِيْ هُوَ ضِدُّهَا * تُعْطِي النِّضَاجَ وَطَبْعُهَا الْإِحْرَاقُ.",
 "tr": "Sebab api, dengan air yang merupakan lawannya, menghasilkan kematangan, padahal tabiatnya membakar.\""
+}
+]
 },
+{
+"b": 22,
+"j": "Kebajikan dan Kedermawanan",
+"ar": "الْبِرُّ وَالسَّخَاءُ",
+"isi": [
 {
 "ar": "الْبِرُّ فَصْلٌ: وَأَمَّا الْبِرُّ، وَهُوَ الْخَامِسُ مِنْ أَسْبَابِ الْأُلْفَةِ فَلِأَنَّهُ يُوَصِّلُ إِلَى الْقُلُوْبِ أَلْطَافًا، وَيَثْنِيْهَا مَحَبَّةً وَانْعِطَافًا. وَلِذٰلِكَ نَدَبَ اللهُ تَعَالٰى إِلَى التَّعَاوُنِ بِهِ وَقَرَنَهُ بِالتَّقْوٰى لَهُ فَقَالَ: (وَتَعَاوَنُوْا عَلَى الْبِرِّ وَالتَّقْوٰىۖ) [الْمَائِدَةِ: ٢]",
 "tr": "Al-Birr (kebajikan). Pasal: adapun al-birr, yaitu sebab kelima dari sebab-sebab keakraban, maka karena ia menyampaikan kelembutan ke dalam hati dan membelokkannya kepada cinta dan kasih. Karena itu Allah Ta'ala menganjurkan tolong-menolong dengannya dan menggandengkannya dengan takwa kepada-Nya, lalu berfirman, \"Dan tolong-menolonglah kamu dalam (mengerjakan) kebajikan dan takwa\" (Al-Ma-idah: 2),"
@@ -1883,7 +2037,14 @@
 {
 "ar": "وَقَدْ وَرَدَ الْكِتَابُ بِذَمِّهِمَا وَجَاءَتِ السُّنَّةُ بِالنَّهْيِ عَنْهُمَا. وَإِذَا كَانَ السَّخَاءُ مَحْدُوْدًا فَمَنْ وَقَفَ عَلٰى حَدِّهِ سُمِّيَ كَرِيْمًا وَكَانَ لِلْحَمْدِ مُسْتَحِقًّا، وَمَنْ قَصَّرَ عَنْهُ بَخِيْلًا وَكَانَ لِلذَّمِّ مُسْتَوْجِبًا. وَقَدْ قَالَ اللهُ تَعَالٰى: (وَلَا يَحْسَبَنَّ الَّذِيْنَ يَبْخَلُوْنَ بِمَا آتَاهُمُ اللهُ مِنْ فَضْلِهِ هُوَ خَيْرًا لَهُمْ بَلْ هُوَ شَرٌّ لَهُمْ سَيُطَوَّقُوْنَ مَا بَخِلُوْا بِهِ يَوْمَ الْقِيَامَةِ) [آلِ عِمْرَانَ: ١٨٠]",
 "tr": "Al-Qur'an telah datang mencela keduanya, dan sunnah datang melarang keduanya. Bila kedermawanan itu berbatas, siapa berhenti pada batasnya disebut orang mulia dan berhak dipuji, dan siapa kurang darinya disebut kikir dan pantas dicela. Allah Ta'ala berfirman, \"Dan jangan sekali-kali orang-orang yang kikir dengan apa yang diberikan Allah kepada mereka dari karunia-Nya menyangka bahwa (kikir) itu baik bagi mereka. Padahal (kikir) itu buruk bagi mereka. Apa (harta) yang mereka kikirkan itu akan dikalungkan (di lehernya) pada hari Kiamat\" (Ali 'Imran: 180)."
+}
+]
 },
+{
+"b": 23,
+"j": "Celaan Kikir",
+"ar": "ذَمُّ الْبُخْلِ",
+"isi": [
 {
 "ar": "وَرُوِيَ عَنِ النَّبِيِّ - صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ - أَنَّهُ قَالَ: «أَقْسَمَ اللهُ بِعِزَّتِهِ لَا يُجَاوِرُهُ بَخِيْلٌ». وَرُوِيَ عَنْهُ - صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ - أَنَّهُ قَالَ: «طَعَامُ الْجَوَادِ دَوَاءٌ، وَطَعَامُ الْبَخِيْلِ دَاءٌ». «وَسَمِعَ رَسُوْلُ اللهِ - صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ - رَجُلًا يَقُوْلُ: الشَّحِيْحُ أَعْذَرُ مِنَ الظَّالِمِ، فَقَالَ: لَعَنَ اللهُ الشَّحِيْحَ وَلَعَنَ الظَّالِمَ».",
 "tr": "Diriwayatkan dari Nabi shallallahu 'alaihi wa sallam bahwa beliau bersabda, \"Allah bersumpah dengan kemuliaan-Nya bahwa orang kikir tidak akan bertetangga dengan-Nya.\" Diriwayatkan dari beliau shallallahu 'alaihi wa sallam bahwa beliau bersabda, \"Makanan orang dermawan adalah obat, dan makanan orang kikir adalah penyakit.\" Rasulullah shallallahu 'alaihi wa sallam mendengar seorang laki-laki berkata, \"Orang yang sangat kikir lebih dapat dimaklumi daripada orang zalim,\" lalu beliau bersabda, \"Allah melaknat orang yang sangat kikir dan melaknat orang zalim.\""
@@ -1955,7 +2116,14 @@
 {
 "ar": "وَقَدْ رُوِيَ عَنِ النَّبِيِّ - صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ - أَنَّهُ «قَالَ لِلْأَنْصَارِ: مَنْ سَيِّدُكُمْ؟ قَالُوْا: الْحُرُّ بْنُ قَيْسٍ عَلٰى بُخْلٍ فِيْهِ. فَقَالَ - صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ -: وَأَيُّ دَاءٍ أَدْوَأُ مِنَ الْبُخْلِ؟ قَالُوْا: وَكَيْفَ ذَاكَ يَا رَسُوْلَ اللهِ؟ فَقَالَ - صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ -: إِنَّ قَوْمًا نَزَلُوْا بِسَاحِلِ الْبَحْرِ فَكَرِهُوْا لِبُخْلِهِمْ نُزُوْلَ الْأَضْيَافِ بِهِمْ، فَقَالُوْا: لِيَبْعُدِ الرِّجَالُ مِنَّا عَنِ النِّسَاءِ حَتّٰى يَعْتَذِرَ الرِّجَالُ إِلَى الْأَضْيَافِ بِبُعْدِ النِّسَاءِ، وَتَعْتَذِرَ النِّسَاءُ بِبُعْدِ الرِّجَالِ، فَفَعَلُوْا وَطَالَ ذٰلِكَ بِهِمْ فَاشْتَغَلَ الرِّجَالُ بِالرِّجَالِ وَالنِّسَاءُ بِالنِّسَاءِ».",
 "tr": "Diriwayatkan dari Nabi shallallahu 'alaihi wa sallam bahwa beliau bertanya kepada kaum Anshar, \"Siapa pemimpin kalian?\" Mereka menjawab, \"Al-Hurr bin Qais, hanya saja ia agak kikir.\" Beliau shallallahu 'alaihi wa sallam bersabda, \"Penyakit mana yang lebih parah daripada kikir?\" Mereka bertanya, \"Bagaimana itu, wahai Rasulullah?\" Beliau shallallahu 'alaihi wa sallam bersabda, \"Ada suatu kaum tinggal di tepi laut. Karena kikir, mereka tidak suka tamu singgah kepada mereka, lalu berkata: hendaklah laki-laki kita menjauh dari perempuan, sehingga laki-laki beralasan kepada tamu dengan jauhnya perempuan, dan perempuan beralasan dengan jauhnya laki-laki. Mereka pun melakukannya, dan hal itu berlangsung lama, hingga laki-laki sibuk dengan sesama laki-laki dan perempuan dengan sesama perempuan.\""
+}
+]
 },
+{
+"b": 24,
+"j": "Boros dan Menghamburkan",
+"ar": "السَّرَفُ وَالتَّبْذِيْرُ",
+"isi": [
 {
 "ar": "وَأَمَّا السَّرَفُ وَالتَّبْذِيْرُ فَإِنَّ مَنْ زَادَ عَلٰى حَدِّ السَّخَاءِ فَهُوَ مُسْرِفٌ وَمُبَذِّرٌ، وَهُوَ بِالذَّمِّ جَدِيْرٌ. وَقَدْ قَالَ اللهُ تَعَالٰى: (وَلَا تُسْرِفُوْا ۗاِنَّهٗ لَا يُحِبُّ الْمُسْرِفِيْنَۙ) [الْأَعْرَافِ: ٣١]",
 "tr": "Adapun pemborosan (saraf) dan penghamburan (tabdzir): siapa melampaui batas kedermawanan, ia pemboros dan penghambur, dan ia pantas dicela. Allah Ta'ala berfirman, \"Dan janganlah berlebih-lebihan. Sungguh, Allah tidak menyukai orang yang berlebih-lebihan\" (Al-A'raf: 31)."
@@ -1995,7 +2163,14 @@
 {
 "ar": "أَعْطَاكَ قَبْلَ سُؤَالِهِ * وَكَفَاكَ مَكْرُوْهَ السُّؤَالِ.",
 "tr": "ia memberimu sebelum diminta, dan mencukupimu dari tidak enaknya meminta.\""
+}
+]
 },
+{
+"b": 25,
+"j": "Sebab-sebab Memberi",
+"ar": "أَسْبَابُ الْبَذْلِ",
+"isi": [
 {
 "ar": "وَهٰذَا النَّوْعُ مِنَ الْبَذْلِ قَدْ يَكُوْنُ لِتِسْعَةِ أَسْبَابٍ. فَالسَّبَبُ الْأَوَّلُ: أَنْ يَرٰى خَلَّةً يَقْدِرُ عَلٰى سَدِّهَا، وَفَاقَةً يَتَمَكَّنُ مِنْ إِزَالَتِهَا، فَلَا يَدَعُهُ الْكَرَمُ وَالتَّدَيُّنُ إِلَّا أَنْ يَكُوْنَ زَعِيْمَ صَلَاحِهَا، وَكَفِيْلَ نَجَاحِهَا، رَغْبَةً فِي الْأَجْرِ إِنْ تَدَيَّنَ وَفِي الشُّكْرِ إِنْ تَكَرَّمَ.",
 "tr": "Pemberian macam ini bisa karena sembilan sebab. Sebab pertama: ia melihat kekurangan yang sanggup ia tutup dan kemiskinan yang mampu ia hilangkan, maka kemurahan dan keagamaannya tidak membiarkannya kecuali ia menjadi penanggung perbaikannya dan penjamin keberhasilannya, karena mengharap pahala bila ia beragama dan syukur bila ia bermurah hati."
@@ -2187,7 +2362,14 @@
 {
 "ar": "قَالُوْا: وَلِأَنَّ الْعَطَاءَ وَالْمَنْعَ إِذَا كَانَا لِغَيْرِ عِلَّةٍ أَفْضَيَا إِلٰى ذَمِّ الْمَمْنُوْعِ وَقِلَّةِ شُكْرِ الْمُعْطٰى. أَمَّا الْمَمْنُوْعُ فَلِأَنَّهُ قَدْ فُضِّلَ عَلَيْهِ مَنْ سِوَاهُ، وَأَمَّا الْمُعْطٰى فَإِنَّهُ وَجَدَ ذٰلِكَ اتِّفَاقًا وَرُبَّمَا أَمَّلَ بِالِاتِّفَاقِ أَضْعَافًا، فَصَارَ ذٰلِكَ مُفْضِيًا إِلَى اجْتِلَابِ الذَّمِّ وَإِحْبَاطِ الشُّكْرِ. وَلَيْسَ فِيْمَا أَفْضٰى إِلٰى وَاحِدٍ مِنْهُمَا خَيْرٌ يُرْجٰى وَهُوَ جَدِيْرٌ أَنْ يَكُوْنَ شَرًّا يُتَّقٰى. وَلِمِثْلِ هٰذَا كَانَ مَنْعُ الْجَمِيْعِ إِرْضَاءً لِلْجَمِيْعِ وَعَطَاءٌ يَكُوْنُ الْمَنْعُ أَرْضٰى مِنْهُ خُسْرَانٌ مُبِيْنٌ. فَأَمَّا إِذَا كَانَ الْبَذْلُ وَالْعَطَاءُ عَنْ سُؤَالٍ فَشُرُوْطُهُ مُعْتَبَرَةٌ مِنْ وَجْهَيْنِ: أَحَدُهُمَا فِي السَّائِلِ، وَالثَّانِيْ فِي الْمَسْئُوْلِ.",
 "tr": "Mereka berkata: karena pemberian dan penahanan bila tanpa alasan berujung pada celaan orang yang dihalangi dan sedikitnya syukur orang yang diberi. Adapun yang dihalangi, karena orang lain diutamakan atasnya; dan adapun yang diberi, karena ia mendapatkannya secara kebetulan, dan boleh jadi ia mengharapkan berlipat-lipat dari kebetulan itu, sehingga hal itu membawa kepada mengundang celaan dan menggugurkan syukur. Apa yang berujung pada salah satu dari keduanya tidak ada kebaikan yang diharapkan, dan pantas menjadi keburukan yang dihindari. Karena yang seperti inilah menghalangi semua itu membuat semua ridha, sedangkan pemberian yang penahanannya lebih diridhai darinya adalah kerugian yang nyata. Adapun bila pencurahan dan pemberian karena permintaan, syarat-syaratnya diperhitungkan dari dua sisi: pertama pada yang meminta, kedua pada yang diminta."
+}
+]
 },
+{
+"b": 26,
+"j": "Adab Meminta",
+"ar": "شُرُوْطُ السُّؤَالِ",
+"isi": [
 {
 "ar": "فَأَمَّا مَا كَانَ مُعْتَبَرًا فِي السَّائِلِ فَثَلَاثَةُ شُرُوْطٍ: فَالشَّرْطُ الْأَوَّلُ: أَنْ يَكُوْنَ السُّؤَالُ لِسَبَبٍ، وَالطَّلَبُ لِمُوْجِبٍ. فَإِنْ كَانَ لِضَرُوْرَةٍ ارْتَفَعَ عَنْهُ الْحَرَجُ وَسَقَطَ عَنْهُ اللَّوْمُ. وَقَدْ قَالَ بَعْضُ الْحُكَمَاءِ: الضَّرُوْرَةُ تُوَقِّحُ الصُّوْرَةَ. وَقَالَ بَعْضُ الشُّعَرَاءِ:",
 "tr": "Adapun yang diperhitungkan pada yang meminta ada tiga syarat. Syarat pertama: permintaan itu karena suatu sebab dan pencarian itu karena suatu keharusan. Bila karena darurat, terangkatlah darinya keberatan dan gugur darinya celaan. Sebagian ahli hikmah berkata, \"Darurat membuat muka menjadi tebal.\" Sebagian penyair berkata:"
@@ -2307,7 +2489,14 @@
 {
 "ar": "فَلَقَدْ رَجَا أَنْ يَجْتَنِيْ * مِنْ عَوْسَجٍ رُطَبًا جَنِيَّا.",
 "tr": "sungguh ia berharap memetik kurma segar matang dari pohon 'ausaj.\""
+}
+]
 },
+{
+"b": 27,
+"j": "Adab Orang yang Diminta",
+"ar": "شُرُوْطُ الْمَسْئُوْلِ",
+"isi": [
 {
 "ar": "وَأَمَّا الشُّرُوْطُ الْمُعْتَبَرَةُ فِي الْمَسْئُوْلِ فَثَلَاثَةٌ. الشَّرْطُ الْأَوَّلُ: أَنْ يَكْتَفِيَ بِالتَّعْرِيْضِ وَلَا يُلْجَأَ إِلَى السُّؤَالِ الصَّرِيْحِ؛ لِيَصُوْنَ السَّائِلَ عَنْ ذُلِّ الطَّلَبِ فَإِنَّ الْحَالَ نَاطِقَةٌ وَالتَّعْرِيْضَ كَافٍ.",
 "tr": "Adapun syarat yang diperhitungkan pada yang diminta ada tiga. Syarat pertama: ia mencukupkan diri dengan sindiran sehingga peminta tidak dipaksa meminta secara terang, untuk menjaga peminta dari hinanya meminta; karena keadaan sudah berbicara dan sindiran sudah cukup."
@@ -2459,7 +2648,14 @@
 {
 "ar": "فَإِذَا ضَمِنْتَ لِصَاحِبٍ لَكَ حَاجَةً * فَاعْلَمْ بِأَنَّ تَمَامَهَا تَعْجِيْلُهَا.",
 "tr": "Bila engkau menjamin suatu keperluan bagi temanmu, ketahuilah bahwa sempurnanya adalah menyegerakannya.\""
+}
+]
 },
+{
+"b": 28,
+"j": "Menolak, Berjanji, dan Menepati",
+"ar": "الرَّدُّ وَالْوَعْدُ",
+"isi": [
 {
 "ar": "وَالْحَالُ الثَّانِيَةُ: أَنْ يَكُوْنَ السَّائِلُ غَيْرَ مُسْتَوْجِبٍ وَالْمَسْئُوْلُ غَيْرَ مُتَمَكِّنٍ. فَفِي الرَّدِّ فُسْحَةٌ وَفِي الْمَنْعِ عُذْرٌ. غَيْرَ أَنَّهُ يَلِيْنُ عِنْدَ الرَّدِّ لِيْنًا يَقِيْهِ الذَّمَّ، وَيُظْهِرُ عُذْرًا يَدْفَعُ عَنْهُ اللَّوْمَ. فَلَيْسَ كُلُّ مُقِلٍّ يُعْرَفُ وَلَا مَعْذُوْرٍ يُنْصَفُ. وَقَدْ قَالَ أَبُو الْعَتَاهِيَةِ يَصِفُ النَّاسَ:",
 "tr": "Keadaan kedua: peminta tidak berhak dan yang diminta tidak mampu. Maka dalam menolak ada kelapangan dan dalam menahan ada uzur. Hanya saja ia bersikap lembut ketika menolak dengan kelembutan yang menjaganya dari celaan, dan menampakkan uzur yang menolak darinya cercaan. Sebab tidak setiap orang yang sedikit hartanya diketahui dan tidak setiap orang yang punya uzur diperlakukan adil. Abul 'Atahiyah berkata menyifati manusia:"
@@ -2631,7 +2827,14 @@
 {
 "ar": "فَبَكٰى عُمَرُ - رَضِيَ اللهُ عَنْهُ - حَتَّى اخْضَلَّتْ لِحْيَتُهُ ثُمَّ قَالَ: يَا غُلَامُ أَعْطِهِ قَمِيْصِيْ هٰذَا لِذٰلِكَ الْيَوْمِ لَا لِشِعْرِهِ أَمَا وَاللهِ لَا أَمْلِكُ غَيْرَهُ.",
 "tr": "Maka 'Umar radhiyallahu 'anhu menangis hingga janggutnya basah, lalu berkata, \"Wahai pelayan, berikanlah kepadanya gamisku ini untuk hari itu, bukan karena syairnya. Demi Allah, aku tidak memiliki selainnya.\""
+}
+]
 },
+{
+"b": 29,
+"j": "Memberi karena Allah dan Ucapan Baik",
+"ar": "الْإِخْلَاصُ وَطِيْبُ الْكَلَامِ",
+"isi": [
 {
 "ar": "وَإِذَا كَانَ الْعَطَاءُ عَلٰى هٰذَا الْوَجْهِ خَلَا مِنْ طَلَبِ جَزَاءٍ وَشُكْرٍ، وَعَرِيَ عَنِ امْتِنَانٍ وَنَشْرٍ، فَكَانَ ذٰلِكَ أَشْرَفَ لِلْبَاذِلِ، وَأَهْنَأَ لِلْقَابِلِ. وَأَمَّا الْمُعْطِيْ إِذَا الْتَمَسَ بِعَطَائِهِ الْجَزَاءَ، وَطَلَبَ بِهِ الشُّكْرَ وَالثَّنَاءَ فَهُوَ خَارِجٌ بِعَطَائِهِ عَنْ حُكْمِ السَّخَاءِ؛ لِأَنَّهُ إِنْ طَلَبَ بِهِ الشُّكْرَ وَالثَّنَاءَ، كَانَ صَاحِبَ سُمْعَةٍ وَرِيَاءٍ، وَفِيْ هٰذَيْنِ مِنَ الذَّمِّ مَا يُنَافِي السَّخَاءَ. وَإِنْ طَلَبَ بِهِ الْجَزَاءَ كَانَ تَاجِرًا مُتَرَبِّحًا لَا يَسْتَحِقُّ حَمْدًا وَلَا مَدْحًا.",
 "tr": "Bila pemberian dengan cara ini, ia bersih dari menuntut balasan dan syukur, dan kosong dari mengungkit dan menyiarkan, maka hal itu lebih mulia bagi pemberi dan lebih nyaman bagi penerima. Adapun pemberi bila dengan pemberiannya mencari balasan dan menuntut syukur serta pujian, ia keluar dengan pemberiannya dari hukum kedermawanan; karena bila ia menuntut syukur dan pujian, ia orang yang ingin didengar dan dilihat (riya), dan pada keduanya ada celaan yang bertentangan dengan kedermawanan. Bila ia menuntut balasan, ia pedagang yang mencari untung, tidak berhak dipuji."
@@ -2715,7 +2918,14 @@
 {
 "ar": "وَكُلُّ مَنْ يَمْنَعُنِيْ بِشْرَهُ * فَقَلَّمَا يَنْفَعُنِيْ مَالُهْ.",
 "tr": "Dan setiap orang yang menahan dariku wajah cerianya, jarang hartanya bermanfaat bagiku.\""
+}
+]
 },
+{
+"b": 30,
+"j": "Berbuat Baik dan Syaratnya",
+"ar": "الْمَعْرُوْفُ وَشُرُوْطُهُ",
+"isi": [
 {
 "ar": "وَأَمَّا الْعَمَلُ فَهُوَ بَذْلُ الْجَاهِ وَالْإِسْعَادُ بِالنَّفْسِ وَالْمَعُوْنَةُ فِي النَّائِبَةِ.",
 "tr": "Adapun perbuatan adalah mencurahkan kedudukan, membantu dengan diri, dan menolong dalam musibah."
@@ -2959,7 +3169,14 @@
 {
 "ar": "فَمَزْرَعَةٌ طَابَتْ وَأَضْعَفَ نَبْتُهَا * وَمَزْرَعَةٌ أَكْدَتْ عَلٰى كُلِّ زَارِعِ.",
 "tr": "ada ladang yang subur dan berlipat tumbuhannya, dan ada ladang yang gersang bagi setiap penanam.\""
+}
+]
 },
+{
+"b": 31,
+"j": "Mensyukuri Kebaikan",
+"ar": "شُكْرُ الْمَعْرُوْفِ",
+"isi": [
 {
 "ar": "وَأَمَّا مَنْ أُسْدِيَ إِلَيْهِ الْمَعْرُوْفُ وَاصْطُنِعَ إِلَيْهِ الْإِحْسَانُ فَقَدْ صَارَ بِأَسْرِ الْمَعْرُوْفِ مَوْثُوْقًا، وَفِيْ مِلْكِ الْإِحْسَانِ مَرْقُوْقًا، وَلَزِمَهُ، إِنْ كَانَ مِنْ أَهْلِ الْمُكَافَأَةِ، أَنْ يُكَافِئَ عَلَيْهَا. وَإِنْ لَمْ يَكُنْ مِنْ أَهْلِهَا أَنْ يُقَابِلَ الْمَعْرُوْفَ بِنَشْرِهِ، وَيُقَابِلَ الْفَاعِلَ بِشُكْرِهِ. فَقَدْ رُوِيَ عَنِ النَّبِيِّ - صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ - أَنَّهُ قَالَ: «مَنْ أُوْدِعَ مَعْرُوْفًا فَلْيَنْشُرْهُ فَإِنْ نَشَرَهُ فَقَدْ شَكَرَهُ، وَإِنْ كَتَمَهُ فَقَدْ كَفَرَهُ». وَرَوَى الزُّهْرِيُّ عَنْ عُرْوَةَ عَنْ عَائِشَةَ - رَضِيَ اللهُ عَنْهَا - قَالَتْ: «دَخَلَ عَلَيَّ رَسُوْلُ اللهِ - صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ - وَأَنَا أَتَمَثَّلُ بِهٰذَيْنِ الْبَيْتَيْنِ:",
 "tr": "Adapun orang yang diberi kebaikan dan diperlakukan baik, ia telah menjadi terikat dengan ikatan kebaikan dan menjadi hamba dalam milik kebaikan. Wajib atasnya, bila termasuk orang yang mampu membalas, untuk membalasnya. Bila tidak mampu, hendaklah ia menyambut kebaikan dengan menyiarkannya dan menyambut pelakunya dengan mensyukurinya. Diriwayatkan dari Nabi shallallahu 'alaihi wa sallam bahwa beliau bersabda, \"Siapa dititipi kebaikan, hendaklah ia menyiarkannya; bila menyiarkannya, ia telah mensyukurinya, dan bila menyembunyikannya, ia telah mengingkarinya.\" Az-Zuhri meriwayatkan dari 'Urwah dari 'Aisyah radhiyallahu 'anha, ia berkata: Rasulullah shallallahu 'alaihi wa sallam masuk menemuiku ketika aku sedang membaca dua bait ini:"
@@ -3095,7 +3312,14 @@
 {
 "ar": "وَهٰذَا آخِرُ مَا يَتَعَلَّقُ بِالْقَاعِدَةِ الثَّانِيَةِ مِنْ أَسْبَابِ الْأُلْفَةِ الْجَامِعَةِ.",
 "tr": "Inilah akhir yang berkaitan dengan kaidah kedua dari sebab-sebab keakraban yang menghimpun."
+}
+]
 },
+{
+"b": 32,
+"j": "Sendi Kecukupan Harta",
+"ar": "الْمَادَّةُ الْكَافِيَةُ",
+"isi": [
 {
 "ar": "فَأَمَّا الْقَاعِدَةُ الثَّالِثَةُ: فَهِيَ الْمَادَّةُ الْكَافِيَةُ؛ لِأَنَّ حَاجَةَ الْإِنْسَانِ لَازِمَةٌ لَا يُعَرّٰى مِنْهَا بَشَرٌ. قَالَ اللهُ تَعَالٰى: (وَمَا جَعَلْنٰهُمْ جَسَدًا لَّا يَأْكُلُوْنَ الطَّعَامَ وَمَا كَانُوْا خٰلِدِيْنَ) [الْأَنْبِيَاءِ: ٨]",
 "tr": "Adapun kaidah ketiga adalah bekal hidup yang mencukupi; karena kebutuhan manusia itu melekat, tidak ada manusia yang lepas darinya. Allah Ta'ala berfirman, \"Dan Kami tidak menjadikan mereka (rasul-rasul) suatu tubuh yang tidak memakan makanan, dan mereka tidak (pula) hidup kekal\" (Al-Anbiya': 8)."
@@ -3147,7 +3371,14 @@
 {
 "ar": "أَحَدُهُمَا: تَقَلُّبٌ فِيْ تِجَارَةٍ. وَالثَّانِيْ: تَصَرُّفٌ فِيْ صِنَاعَةٍ. وَهٰذَانِ هُمَا فَرْعٌ لِوَجْهَيِ الْمَادَّةِ، فَصَارَتْ أَسْبَابُ الْمَوَادِّ الْمَأْلُوْفَةِ، وَجِهَاتُ الْمَكَاسِبِ الْمَعْرُوْفَةِ، مِنْ أَرْبَعَةِ أَوْجُهٍ: نَمَاءِ زِرَاعَةٍ، وَنِتَاجِ حَيَوَانٍ، وَرِبْحِ تِجَارَةٍ، وَكَسْبِ صِنَاعَةٍ. وَحَكَى الْحَسَنُ بْنُ رَجَاءٍ مِثْلَ ذٰلِكَ عَنِ الْمَأْمُوْنِ قَالَ: سَمِعْتُهُ يَقُوْلُ: مَعَايِشُ النَّاسِ عَلٰى أَرْبَعَةِ أَقْسَامٍ: زِرَاعَةٌ وَصِنَاعَةٌ وَتِجَارَةٌ وَإِمَارَةٌ. فَمَنْ خَرَجَ عَنْهَا كَانَ كَلًّا عَلَيْهَا. وَإِذْ قَدْ تَقَرَّرَتْ أَسْبَابُ الْمَوَادِّ بِمَا ذَكَرْنَاهُ فَسَنَصِفُ حَالَ كُلِّ وَاحِدٍ مِنْهَا بِقَوْلٍ مُوْجَزٍ.",
 "tr": "Pertama, berputar dalam perdagangan. Kedua, bergerak dalam kerajinan. Keduanya adalah cabang dari dua bentuk maddah, sehingga sebab-sebab bekal yang biasa dan arah-arah penghasilan yang dikenal menjadi empat: hasil pertanian, anak ternak, laba perdagangan, dan penghasilan kerajinan. Al-Hasan bin Raja' menceritakan semisal itu dari Al-Ma'mun, ia berkata: aku mendengarnya berkata, \"Penghidupan manusia ada empat bagian: pertanian, kerajinan, perdagangan, dan kepemimpinan. Siapa keluar darinya, ia menjadi beban atasnya.\" Setelah sebab-sebab bekal hidup ditetapkan dengan apa yang kami sebutkan, kami akan menyifati keadaan masing-masing dengan ucapan singkat."
+}
+]
 },
+{
+"b": 33,
+"j": "Pertanian, Ternak, Dagang, Kerajinan",
+"ar": "الزِّرَاعَةُ وَالتِّجَارَةُ وَالصِّنَاعَةُ",
+"isi": [
 {
 "ar": "أَمَّا الْأَوَّلُ مِنْ أَسْبَابِهَا وَهِيَ الزِّرَاعَةُ: فَهِيَ مَادَّةُ أَهْلِ الْحَضَرِ وَسُكَّانِ الْأَمْصَارِ وَالْمُدُنِ، وَالِاسْتِمْدَادُ بِهَا أَعَمُّ نَفْعًا، وَأَوْفٰى فَرْعًا. وَلِذٰلِكَ ضَرَبَ اللهُ تَعَالٰى بِهِ الْمَثَلَ فَقَالَ: (ࣖ مَثَلُ الَّذِيْنَ يُنْفِقُوْنَ اَمْوَالَهُمْ فِيْ سَبِيْلِ اللّٰهِ كَمَثَلِ حَبَّةٍ اَنْۢبَتَتْ سَبْعَ سَنَابِلَ فِيْ كُلِّ سُنْۢبُلَةٍ مِّائَةُ حَبَّةٍ ۗ وَاللّٰهُ يُضٰعِفُ لِمَنْ يَّشَاۤءُ) [الْبَقَرَةِ: ٢٦١].",
 "tr": "Yang pertama dari sebab-sebabnya adalah pertanian. Ia adalah bekal penduduk yang menetap serta penghuni negeri dan kota; dan mengambil bekal darinya paling merata manfaatnya dan paling banyak cabangnya. Karena itu Allah Ta'ala membuat perumpamaan dengannya, Dia berfirman, \"Perumpamaan orang yang menginfakkan hartanya di jalan Allah seperti sebutir biji yang menumbuhkan tujuh tangkai, pada setiap tangkai ada seratus biji. Allah melipatgandakan bagi siapa yang Dia kehendaki\" (Al-Baqarah: 261)."
@@ -3255,7 +3486,14 @@
 {
 "ar": "أَعْلَاهُمَا رُتْبَةً مَا كَانَتْ صِنَاعَةُ الْفِكْرِ أَغْلَبَ عَلَيْهَا وَالْعَمَلُ تَبَعًا لَهَا. فَهٰذِهِ أَحْوَالُ الْخَلْقِ الَّتِيْ رَكَّبَهُمُ اللهُ عَزَّ وَجَلَّ عَلَيْهَا فِي ارْتِيَادِ مَوَادِّهِمْ، وَوَكَلَهُمْ إِلٰى نَظَرِهِمْ فِيْ طَلَبِ مَكَاسِبِهِمْ، وَفَرَّقَ بَيْنَ هِمَمِهِمْ فِي الْتِمَاسِهِمْ؛ لِيَكُوْنَ ذٰلِكَ سَبَبًا لِأُلْفَتِهِمْ، فَسُبْحَانَ مَنْ تَفَرَّدَ فِيْنَا بِلُطْفِ حِكْمَتِهِ، وَأَظْهَرَ فِطَنَنَا بِعَزَائِمِ قُدْرَتِهِ.",
 "tr": "Yang paling tinggi tingkatannya adalah yang pikirnya lebih dominan dan kerja mengikutinya. Inilah keadaan makhluk yang Allah 'Azza wa Jalla tetapkan atas mereka dalam mencari bekal, Dia menyerahkan mereka kepada pertimbangan mereka dalam mencari penghasilan, dan membedakan cita-cita mereka dalam pencarian, agar hal itu menjadi sebab keakraban mereka. Maka Maha Suci Dzat yang sendiri memperlakukan kita dengan kelembutan hikmah-Nya dan menampakkan kecerdasan kita dengan keteguhan kekuasaan-Nya."
+}
+]
 },
+{
+"b": 34,
+"j": "Mencari Sekadar Cukup",
+"ar": "طَلَبُ الْكِفَايَةِ",
+"isi": [
 {
 "ar": "وَإِذْ قَدْ وَضَحَ الْقَوْلُ فِيْ أَسْبَابِ الْمَوَادِّ وَجِهَاتِ الْكَسْبِ، فَلَيْسَ يَخْلُوْ حَالُ الْإِنْسَانِ فِيْهَا مِنْ ثَلَاثَةِ أُمُوْرٍ:",
 "tr": "Setelah jelas ucapan tentang sebab-sebab bekal hidup dan arah-arah penghasilan, keadaan manusia di dalamnya tidak lepas dari tiga hal."
@@ -3315,7 +3553,14 @@
 {
 "ar": "فَالْفُقَرَاءُ مَوْتٰى إِلَّا مَنْ أَغْنَاهُ اللهُ بِعِزِّ الْقَنَاعَةِ، وَالْأَغْنِيَاءُ سُكَارٰى إِلَّا مَنْ عَصَمَهُ اللهُ تَعَالٰى بِتَوَقُّعِ الْغِيَرِ. وَأَكْثَرُ الْخَيْرِ مَعَ أَكْثَرِ الْأَوْسَاطِ، وَأَكْثَرُ الشَّرِّ مَعَ أَكْثَرِ الْفُقَرَاءِ وَالْأَغْنِيَاءِ؛ لِسُخْفِ الْفَقْرِ وَبَطَرِ الْغَنِيِّ.",
 "tr": "Orang miskin itu mati, kecuali yang Allah cukupkan dengan kemuliaan qana'ah. Orang kaya itu mabuk, kecuali yang Allah Ta'ala jaga dengan kewaspadaan terhadap perubahan. Kebanyakan kebaikan bersama kebanyakan orang pertengahan, dan kebanyakan keburukan bersama kebanyakan orang miskin dan kaya; karena lemahnya kemiskinan dan sombongnya kekayaan.\""
+}
+]
 },
+{
+"b": 35,
+"j": "Malas, Tawakal, dan Zuhud",
+"ar": "التَّقْصِيْرُ عَنِ الْكِفَايَةِ",
+"isi": [
 {
 "ar": "وَالْأَمْرُ الثَّانِيْ: أَنْ يُقَصِّرَ عَنْ طَلَبِ كِفَايَتِهِ، وَيَزْهَدَ فِي الْتِمَاسِ مَادَّتِهِ. وَهٰذَا التَّقْصِيْرُ قَدْ يَكُوْنُ عَلٰى ثَلَاثَةِ أَوْجُهٍ: فَيَكُوْنُ تَارَةً كَسَلًا، وَتَارَةً تَوَكُّلًا، وَتَارَةً زُهْدًا وَتَقَنُّعًا. فَإِنْ كَانَ تَقْصِيْرُهُ لِكَسَلٍ فَقَدْ حُرِمَ ثَرْوَةَ النَّشَاطِ، وَمَرَحَ الِاغْتِبَاطِ، فَلَنْ يَعْدَمَ أَنْ يَكُوْنَ كَلًّا قَصِيًّا، أَوْ ضَائِعًا شَقِيًّا.",
 "tr": "Perkara kedua: ia kurang dalam mencari kecukupannya dan tidak berminat mengusahakan bekalnya. Kekurangan ini bisa karena tiga hal: kadang karena malas, kadang karena tawakal, dan kadang karena zuhud dan qana'ah. Bila kekurangannya karena malas, ia terhalang dari kekayaan semangat dan kegembiraan hidup, sehingga tidak lepas dari menjadi beban yang dijauhi atau terlantar yang sengsara."
@@ -3399,7 +3644,14 @@
 {
 "ar": "فَأَمَّا مَنْ أَعْرَضَتْ نَفْسُهُ عَنْ قَبُوْلِ نُصْحِهِ، وَجَمَحَتْ بِهِ عَنْ قَنَاعَةِ زُهْدِهِ، فَلَيْسَ إِلٰى إِكْرَاهِهَا سَبِيْلٌ وَلَا لِلْحَمْلِ عَلَيْهَا وَجْهٌ إِلَّا بِالرِّيَاضَةِ وَالْمُرُوْءَةِ. وَأَنْ يَسْتَنْزِلَهَا إِلَى الْيَسِيْرِ الَّذِيْ لَا تَنْفِرُ مِنْهُ فَإِذَا اسْتَقَرَّتْ عَلَيْهِ أَنْزَلَهَا إِلٰى مَا هُوَ أَقَلُّ مِنْهُ؛ لِتَنْتَهِيَ بِالتَّدْرِيْجِ إِلَى الْغَايَةِ الْمَطْلُوْبَةِ وَتَسْتَقِرَّ بِالرِّيَاضَةِ وَالتَّمْرِيْنِ عَلَى الْحَالِ الْمَحْبُوْبَةِ. وَقَدْ تَقَدَّمَ قَوْلُ الْحُكَمَاءِ: إِنَّ الْمَكْرُوْهَ يَسْهُلُ بِالتَّمْرِيْنِ. فَهٰذَا حُكْمُ مَا فِي الْأَمْرِ الثَّانِيْ مِنَ التَّقْصِيْرِ عَنْ طَلَبِ الْكِفَايَةِ.",
 "tr": "Adapun orang yang dirinya berpaling dari menerima nasihatnya dan lari darinya dari sikap qana'ah zuhudnya, tidak ada jalan memaksanya dan tidak ada cara membebankannya kecuali dengan latihan dan muru'ah: ia menurunkannya kepada yang sedikit yang tidak membuatnya lari; bila sudah menetap padanya, ia turunkan lagi kepada yang lebih sedikit daripadanya, agar secara bertahap sampai kepada tujuan yang dicari dan dengan latihan dan pembiasaan menetap pada keadaan yang disukai. Telah lalu ucapan para ahli hikmah, \"Yang tidak disukai menjadi mudah dengan latihan.\" Inilah hukum perkara kedua tentang kurang dalam mencari kecukupan."
+}
+]
 },
+{
+"b": 36,
+"j": "Mencari Lebih",
+"ar": "طَلَبُ الزِّيَادَةِ",
+"isi": [
 {
 "ar": "وَأَمَّا الْأَمْرُ الثَّالِثُ: فَهُوَ أَنْ لَا يَقْنَعَ بِالْكِفَايَةِ وَيَطْلُبَ الزِّيَادَةَ وَالْكَثْرَةَ، فَقَدْ يَدْعُوْ إِلٰى ذٰلِكَ أَرْبَعَةُ أَسْبَابٍ: أَحَدُهَا: مُنَازَعَةُ الشَّهَوَاتِ الَّتِيْ لَا تُنَالُ إِلَّا بِزِيَادَةِ الْمَالِ وَكَثْرَةِ الْمَادَّةِ، فَإِذَا نَازَعَتْهُ الشَّهْوَةُ طَلَبَ مِنَ الْمَالِ مَا يُوَصِّلُهُ. وَلَيْسَ لِلشَّهَوَاتِ حَدٌّ مُتَنَاهٍ فَيَصِيْرُ ذٰلِكَ ذَرِيْعَةً إِلٰى أَنَّ مَا يَطْلُبُهُ مِنَ الزِّيَادَةِ غَيْرُ مُتَنَاهٍ.",
 "tr": "Adapun perkara ketiga: ia tidak qana'ah dengan kecukupan dan mencari tambahan dan banyaknya. Ada empat sebab yang mengajak kepada itu. Pertama: tarikan syahwat yang tidak tercapai kecuali dengan tambahan harta dan banyaknya bekal; bila syahwat menariknya, ia mencari harta yang menyampaikannya. Syahwat tidak punya batas akhir, sehingga menjadi jalan kepada tambahan yang dicarinya tidak berakhir."
@@ -3511,7 +3763,14 @@
 {
 "ar": "وَذَهَبَ آخَرُوْنَ إِلٰى تَفْضِيْلِ الْفَقْرِ عَلَى الْغِنٰى؛ لِأَنَّ الْفَقِيْرَ تَارِكٌ وَالْغَنِيَّ مُلَابِسٌ، وَتَرْكُ الدُّنْيَا أَفْضَلُ مِنْ مُلَابَسَتِهَا. وَهٰذَا مَذْهَبُ مَنْ غَلَبَ عَلَيْهِ حُبُّ السَّلَامَةِ. وَذَهَبَ آخَرُوْنَ إِلٰى تَفْضِيْلِ التَّوَسُّطِ بَيْنَ الْأَمْرَيْنِ بِأَنْ يَخْرُجَ عَنْ حَدِّ الْفَقْرِ إِلٰى أَدْنٰى مَرَاتِبِ الْغِنٰى؛ لِيَصِلَ إِلٰى فَضِيْلَةِ الْأَمْرَيْنِ، وَيَسْلَمَ مِنْ مَذَمَّةِ الْحَالَيْنِ، وَهٰذَا مَذْهَبُ مَنْ يَرٰى تَفْضِيْلَ الِاعْتِدَالِ، وَأَنَّ خِيَارَ الْأُمُوْرِ أَوْسَاطُهَا. وَقَدْ مَضٰى شَوَاهِدُ كُلِّ فَرِيْقٍ فِيْ مَوْضِعِهِ بِمَا أَغْنٰى عَنْ إِعَادَتِهِ.",
 "tr": "Yang lain berpendapat mengutamakan miskin atas kaya; karena orang miskin meninggalkan dan orang kaya bergelut, sedangkan meninggalkan dunia lebih utama daripada bergelut dengannya. Ini pendapat orang yang dikuasai cinta keselamatan. Yang lain lagi berpendapat mengutamakan pertengahan antara keduanya, yaitu keluar dari batas miskin ke tingkatan kaya yang paling rendah, agar sampai kepada keutamaan keduanya dan selamat dari celaan kedua keadaan itu. Ini pendapat orang yang memandang utama sikap seimbang dan bahwa sebaik-baik perkara adalah pertengahannya. Telah lalu dalil-dalil setiap kelompok pada tempatnya sehingga tidak perlu diulang."
+}
+]
 },
+{
+"b": 37,
+"j": "Menimbun untuk Ahli Waris",
+"ar": "جَمْعُ الْمَالِ لِلْوَرَثَةِ",
+"isi": [
 {
 "ar": "وَالسَّبَبُ الثَّالِثُ: أَنْ يَطْلُبَ الزِّيَادَةَ وَيَقْتَنِيَ الْأَمْوَالَ؛ لِيَدَّخِرَهَا لِوَلَدِهِ، وَيُخَلِّفَهَا عَلٰى وَرَثَتِهِ، مَعَ شِدَّةِ ضَنِّهِ عَلٰى نَفْسِهِ، وَكَفِّهِ عَنْ صَرْفِ ذٰلِكَ فِيْ حَقِّهِ، إِشْفَاقًا عَلَيْهِمْ مِنْ كَدْحِ الطَّلَبِ، وَسُوْءِ الْمُنْقَلَبِ، وَهٰذَا شَقِيٌّ بِجَمْعِهَا، مَأْخُوْذٌ بِوِزْرِهَا، قَدِ اسْتَحَقَّ اللَّوْمَ مِنْ وُجُوْهٍ لَا تَخْفٰى عَلٰى ذِيْ لُبٍّ.",
 "tr": "Sebab ketiga: ia mencari tambahan dan mengumpulkan harta untuk disimpan bagi anaknya dan ditinggalkan bagi ahli warisnya, padahal ia sangat kikir terhadap dirinya sendiri dan menahan diri dari membelanjakannya pada haknya, karena kasihan kepada mereka dari susah payah mencari dan buruknya keadaan. Orang ini sengsara karena mengumpulkannya, dituntut atas dosanya, dan berhak dicela dari beberapa sisi yang tidak tersembunyi bagi orang berakal."
@@ -3547,6 +3806,304 @@
 {
 "ar": "تَمَتَّعْ بِمَالِكَ قَبْلَ الْمَمَاتِ * وَإِلَّا فَلَا مَالَ إِنْ أَنْتَ مُتَّا.",
 "tr": "\"Nikmatilah hartamu sebelum mati, kalau tidak, tidak ada harta bagimu bila engkau sudah mati."
+},
+{
+"ar": "شَقِيْتَ بِهِ ثُمَّ خَلَّفْتَهُ * لِغَيْرِكَ بُعْدًا وَسُحْقًا وَمَقْتَا.",
+"tr": "Engkau sengsara karenanya lalu meninggalkannya untuk orang lain; jauh, binasa, dan dibenci."
+},
+{
+"ar": "فَجَادُوْا عَلَيْكَ بِزُوْرِ الْبُكَاءِ * وَجُدْتَ عَلَيْهِمْ بِمَا قَدْ جَمَعْتَا.",
+"tr": "Mereka bermurah kepadamu dengan tangisan palsu, sedangkan engkau bermurah kepada mereka dengan apa yang telah engkau kumpulkan."
+},
+{
+"ar": "وَأَرْهَنْتَهُمْ كُلَّ مَا فِيْ يَدَيْكَ * وَخَلَّوْكَ رَهْنًا بِمَا قَدْ كَسَبْتَا.",
+"tr": "Engkau menggadaikan kepada mereka semua yang ada di tanganmu, dan mereka membiarkanmu tergadai dengan apa yang telah engkau perbuat.\""
+},
+{
+"ar": "وَرُوِيَ أَنَّ «الْعَبَّاسَ بْنَ عَبْدِ الْمُطَّلِبِ جَاءَ إِلَى النَّبِيِّ - صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ - فَقَالَ يَا رَسُوْلَ اللهِ وَلِّنِيْ. فَقَالَ النَّبِيُّ - صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ -: يَا عَبَّاسُ يَا عَمَّ النَّبِيِّ - صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ - قَلِيْلٌ يَكْفِيْكَ خَيْرٌ مِنْ كَثِيْرٍ يُرْدِيْكَ، يَا عَبَّاسُ يَا عَمَّ النَّبِيِّ نَفْسٌ تُنَجِّيْهَا خَيْرٌ مِنْ إِمَارَةٍ لَا تُحْصِيْهَا، يَا عَبَّاسُ يَا عَمَّ النَّبِيِّ - صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ - إِنَّ الْإِمَارَةَ أَوَّلُهَا نَدَامَةٌ، وَأَوْسَطُهَا مَلَامَةٌ، وَآخِرُهَا خِزْيُ يَوْمِ الْقِيَامَةِ. فَقَالَ: يَا رَسُوْلَ اللهِ إِلَّا مَنْ عَدَلَ. فَقَالَ رَسُوْلُ اللهِ - صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ -: كَيْفَ تَعْدِلُوْنَ مَعَ الْأَقَارِبِ».",
+"tr": "Diriwayatkan bahwa Al-'Abbas bin 'Abdil Muththalib datang kepada Nabi shallallahu 'alaihi wa sallam lalu berkata, \"Wahai Rasulullah, angkatlah aku (menjadi pejabat).\" Nabi shallallahu 'alaihi wa sallam bersabda, \"Wahai 'Abbas, wahai paman Nabi shallallahu 'alaihi wa sallam, sedikit yang mencukupimu lebih baik daripada banyak yang membinasakanmu. Wahai 'Abbas, wahai paman Nabi, satu jiwa yang engkau selamatkan lebih baik daripada kepemimpinan yang tidak sanggup engkau tunaikan. Wahai 'Abbas, wahai paman Nabi shallallahu 'alaihi wa sallam, sungguh kepemimpinan itu awalnya penyesalan, tengahnya celaan, dan akhirnya kehinaan pada hari Kiamat.\" Ia berkata, \"Wahai Rasulullah, kecuali orang yang adil.\" Rasulullah shallallahu 'alaihi wa sallam bersabda, \"Bagaimana kalian berlaku adil bersama kerabat?\""
+},
+{
+"ar": "وَقَالَ رَجُلٌ لِلْحَسَنِ الْبَصْرِيِّ - رَحِمَهُ اللهُ -: إِنِّيْ أَخَافُ الْمَوْتَ وَأَكْرَهُهُ. فَقَالَ: إِنَّكَ خَلَّفْتَ مَالَكَ وَلَوْ قَدَّمْتَهُ لَسَرَّكَ اللُّحُوْقُ بِهِ. وَقِيْلَ فِيْ مَنْثُوْرِ الْحِكَمِ كَثْرَةُ مَالِ الْمَيِّتِ تُعَزِّيْ وَرَثَتَهُ عَنْهُ. فَأَخَذَ هٰذَا الْمَعْنَى ابْنُ الرُّوْمِيِّ فَقَالَ وَزَادَ:",
+"tr": "Seorang laki-laki berkata kepada Al-Hasan Al-Bashri rahimahullah, \"Sungguh aku takut mati dan membencinya.\" Ia menjawab, \"Engkau meninggalkan hartamu di belakang; andai engkau mendahulukannya, niscaya engkau senang menyusulnya.\" Dalam kata-kata hikmah dikatakan, \"Banyaknya harta mayit menghibur ahli warisnya atas (kepergian)nya.\" Ibnur Rumi mengambil makna ini dan berkata sambil menambahkan:"
+},
+{
+"ar": "أَبْقَيْتَ مَالَكَ مِيْرَاثًا لِوَارِثِهِ * فَلَيْتَ شِعْرِيَ مَا أَبْقٰى لَكَ الْمَالُ.",
+"tr": "\"Engkau meninggalkan hartamu sebagai warisan bagi ahli warisnya; andai aku tahu, apa yang harta itu tinggalkan untukmu?"
+},
+{
+"ar": "الْقَوْمُ بَعْدَكَ فِيْ حَالٍ تَسُرُّهُمُ * فَكَيْفَ بَعْدَهُمُ حَالَتْ بِكَ الْحَالُ.",
+"tr": "Orang-orang sepeninggalmu berada dalam keadaan yang menyenangkan mereka, maka bagaimana keadaan berubah bagimu sesudah mereka?"
+},
+{
+"ar": "مَلُّوا الْبُكَاءَ فَمَا يَبْكِيْكَ مِنْ أَحَدٍ * وَاسْتَحْكَمَ الْقَوْلُ فِي الْمِيْرَاثِ وَالْقَالُ.",
+"tr": "Mereka bosan menangis, maka tidak seorang pun menangisimu, dan yang ramai dibicarakan hanyalah soal warisan dan cerita.\""
+},
+{
+"ar": "وَلَّتْهُمُ عَنْكَ دُنْيَا أَقْبَلَتْ لَهُمُ * وَأَدْبَرَتْ عَنْكَ وَالْأَيَّامُ أَحْوَالُ.",
+"tr": "\"Dunia yang datang kepada mereka berpaling darimu, ia membelakangimu; dan hari-hari itu berganti keadaan.\""
+}
+]
+},
+{
+"b": 38,
+"j": "Loba dan Kikir",
+"ar": "الْحِرْصُ وَالشُّحُّ",
+"isi": [
+{
+"ar": "وَالسَّبَبُ الرَّابِعُ: أَنْ يَجْمَعَ الْمَالَ وَيَطْلُبَهُ اسْتِحْلَالًا لِجَمْعِهِ، وَشَغَفًا بِاحْتِرَازِهِ. فَهٰذَا أَسْوَأُ النَّاسِ حَالًا فِيْهِ، وَأَشَدُّهُمْ حُزْنًا لَهُ، قَدْ تَوَجَّهَتْ إِلَيْهِ سَائِرُ الْمَلَاوِمِ حَتّٰى صَارَ وَبَالًا عَلَيْهِ وَمَذَامَّ.",
+"tr": "Sebab keempat: ia mengumpulkan harta dan mencarinya karena menganggap manis mengumpulkannya dan sangat gandrung memilikinya. Inilah orang yang paling buruk keadaannya dalam hal harta dan paling sedih karenanya; seluruh celaan tertuju kepadanya sampai harta itu menjadi bencana dan celaan atasnya."
+},
+{
+"ar": "«وَفِيْ مِثْلِهِ قَالَ اللهُ تَعَالٰى: (ۗوَالَّذِيْنَ يَكْنِزُوْنَ الذَّهَبَ وَالْفِضَّةَ وَلَا يُنْفِقُوْنَهَا فِيْ سَبِيْلِ اللّٰهِ ۙفَبَشِّرْهُمْ بِعَذَابٍ اَلِيْمٍۙ) [التَّوْبَةِ: ٣٤] فَقَالَ النَّبِيُّ - صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ -: تَبًّا لِلذَّهَبِ تَبًّا لِلْفِضَّةِ. فَشَقَّ ذٰلِكَ عَلٰى أَصْحَابِ النَّبِيِّ - صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ - فَقَالُوْا: أَيَّ مَالٍ نَتَّخِذُ؟ فَقَالَ عُمَرُ - رَضِيَ اللهُ عَنْهُ -: أَنَا أَعْلَمُ لَكُمْ ذٰلِكَ، فَقَالَ: يَا رَسُوْلَ اللهِ إِنَّ أَصْحَابَكَ قَدْ شَقَّ عَلَيْهِمْ فَقَالُوْا: أَيَّ مَالٍ نَتَّخِذُ؟ فَقَالَ: لِسَانًا ذَاكِرًا، وَقَلْبًا شَاكِرًا، وَزَوْجَةً مُؤْمِنَةً تُعِيْنُ أَحَدَكُمْ عَلٰى دِيْنِهِ».",
+"tr": "Tentang orang seperti ini Allah Ta'ala berfirman, \"Dan orang-orang yang menyimpan emas dan perak dan tidak menafkahkannya di jalan Allah, maka beritahukanlah kepada mereka, (bahwa mereka akan mendapat) azab yang pedih\" (At-Taubah: 34). Lalu Nabi shallallahu 'alaihi wa sallam bersabda, \"Celakalah emas, celakalah perak.\" Hal itu memberatkan para sahabat Nabi shallallahu 'alaihi wa sallam, mereka berkata, \"Harta apa yang kami ambil?\" 'Umar radhiyallahu 'anhu berkata, \"Aku akan mengetahuinya untuk kalian.\" Ia berkata, \"Wahai Rasulullah, para sahabatmu merasa berat, mereka berkata: harta apa yang kami ambil?\" Beliau bersabda, \"Lisan yang berdzikir, hati yang bersyukur, dan istri beriman yang menolong salah seorang dari kalian atas agamanya.\""
+},
+{
+"ar": "وَرَوٰى شَهْرُ بْنُ حَوْشَبٍ عَنْ أَبِيْ أُمَامَةَ قَالَ: «مَاتَ رَجُلٌ مِنْ أَهْلِ الصُّفَّةِ فَوُجِدَ فِيْ مِئْزَرِهِ دِيْنَارٌ فَقَالَ النَّبِيُّ - صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ -: كَيَّةٌ. ثُمَّ مَاتَ آخَرُ فَوُجِدَ فِيْ مِئْزَرِهِ دِيْنَارَانِ، فَقَالَ - صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ - كَيَّتَانِ». وَإِنَّمَا ذَكَرَ ذٰلِكَ فِيْهِمَا، وَإِنْ كَانَ قَدْ مَاتَ عَلٰى عَهْدِهِ مَنْ تَرَكَ أَمْوَالًا جَمَّةً، وَأَحْوَالًا ضَخْمَةً، فَلَمْ يَكُنْ فِيْهِ مَا كَانَ فِيْ هٰذَيْنِ؛ لِأَنَّهُمَا تَظَاهَرَا بِالْقَنَاعَةِ وَاحْتَجَنَا مَا لَيْسَ بِهِمَا إِلَيْهِ حَاجَةٌ فَصَارَ مَا احْتَجَنَاهُ وِزْرًا عَلَيْهِمَا، وَعِقَابًا لَهُمَا. وَقَدْ قَالَ الشَّاعِرُ:",
+"tr": "Syahr bin Hausyab meriwayatkan dari Abu Umamah, ia berkata: seorang laki-laki dari ahlush shuffah meninggal, lalu didapati di kain sarungnya satu dinar, maka Nabi shallallahu 'alaihi wa sallam bersabda, \"Satu cap besi panas.\" Kemudian yang lain meninggal, didapati di sarungnya dua dinar, maka beliau shallallahu 'alaihi wa sallam bersabda, \"Dua cap besi panas.\" Beliau menyebutkan hal itu tentang keduanya, padahal pada masa beliau ada orang yang meninggal dengan meninggalkan harta yang banyak dan keadaan yang besar tetapi tidak disebutkan tentangnya seperti tentang dua orang ini, karena keduanya menampakkan qana'ah tetapi menyimpan apa yang tidak mereka butuhkan, sehingga yang mereka simpan menjadi dosa atas keduanya dan hukuman bagi keduanya. Seorang penyair berkata:"
+},
+{
+"ar": "إِذَا كُنْتَ ذَا مَالٍ وَلَمْ تَكُنْ ذَا نَدًى * فَأَنْتَ إِذًا وَالْمُقْتِرُوْنَ سَوَاءُ.",
+"tr": "\"Bila engkau punya harta tetapi tidak punya kedermawanan, maka engkau dan orang-orang yang kikir (atau miskin) sama saja."
+},
+{
+"ar": "عَلٰى أَنَّ فِي الْأَمْوَالِ يَوْمًا تِبَاعَةً * عَلٰى أَهْلِهَا وَالْمُقْتِرُوْنَ بَرَاءُ.",
+"tr": "Padahal pada harta suatu hari ada tuntutan atas pemiliknya, sedangkan orang-orang miskin bebas darinya.\""
+},
+{
+"ar": "وَأُنْشِدْتُ عَنِ الرَّبِيْعِ لِلشَّافِعِيِّ - رَضِيَ اللهُ عَنْهُ -:",
+"tr": "Dilantunkan kepadaku dari Ar-Rabi', karya Asy-Syafi'i radhiyallahu 'anhu:"
+},
+{
+"ar": "إِنَّ الَّذِيْ رُزِقَ الْيَسَارَ وَلَمْ يُصِبْ * حَمْدًا وَلَا أَجْرًا لَغَيْرُ مُوَفَّقِ.",
+"tr": "\"Sungguh orang yang diberi kelapangan harta tetapi tidak meraih pujian dan pahala adalah orang yang tidak diberi taufik."
+},
+{
+"ar": "وَالْجَدُّ يُدْنِيْ كُلَّ شَيْءٍ شَاسِعٍ * وَالْجَدُّ يَفْتَحُ كُلَّ بَابٍ مُغْلَقِ.",
+"tr": "Nasib baik mendekatkan setiap yang jauh, dan nasib baik membuka setiap pintu yang terkunci."
+},
+{
+"ar": "وَأَحَقُّ خَلْقِ اللهِ بِالْهَمِّ امْرُؤٌ * ذُوْ هِمَّةٍ عُلْيَا وَعَيْشٍ ضَيِّقِ.",
+"tr": "Makhluk Allah yang paling berhak merasa gelisah adalah orang yang bercita-cita tinggi sedangkan hidupnya sempit."
+},
+{
+"ar": "وَمِنَ الدَّلِيْلِ عَلَى الْقَضَاءِ وَكَوْنِهِ * بُؤْسُ اللَّبِيْبِ وَطِيْبُ عَيْشِ الْأَحْمَقِ.",
+"tr": "Termasuk dalil adanya ketetapan (qadha) adalah sengsaranya orang cerdas dan enaknya hidup orang dungu."
+},
+{
+"ar": "فَإِذَا سَمِعْتَ بِأَنَّ مَجْدُوْدًا حَوٰى * عُوْدًا فَأَوْرَقَ فِيْ يَدَيْهِ فَحَقِّقِ.",
+"tr": "Bila engkau mendengar bahwa orang beruntung memegang sebatang kayu lalu berdaun di tangannya, benarkanlah."
+},
+{
+"ar": "وَإِذَا سَمِعْتَ بِأَنَّ مَخْذُوْلًا أَتٰى * مَاءً لِيَشْرَبَهُ فَجَفَّ فَصَدِّقِ.",
+"tr": "Dan bila engkau mendengar bahwa orang yang terlantar mendatangi air untuk diminumnya lalu air itu kering, percayalah.\""
+},
+{
+"ar": "اللُّبُّ الْعَقْلُ. تَقُوْلُ: لَبِيْبٌ ذُوْ لُبٍّ. وَالْجَدُّ فِي اللُّغَةِ الْحَظُّ، وَهُوَ الْبَخْتُ، وَالْجَدُّ أَيْضًا الْعَظَمَةُ. وَمِنْهُ قَوْلُهُ تَعَالٰى: (وَّاَنَّهٗ تَعٰلٰى جَدُّ رَبِّنَا) [الْجِنِّ: ٣].",
+"tr": "Al-lubb adalah akal; engkau berkata labibun dzu lubb. Al-jadd dalam bahasa berarti nasib, yaitu keberuntungan; al-jadd juga berarti keagungan, di antaranya firman Allah Ta'ala, \"Dan sesungguhnya Maha Tinggi keagungan Tuhan kami\" (Al-Jinn: 3)."
+},
+{
+"ar": "وَالْجَدُّ مَصْدَرُ جَدَّ الشَّيْءَ إِذَا قَطَعَ وَالْجِدُّ بِالْكَسْرِ الِانْكِمَاشُ فِي الْأُمُوْرِ أَيِ الِاجْتِهَادُ فِيْهَا، وَهُوَ أَيْضًا الْحَقُّ ضِدَّ الْهَزْلِ. وَبِالْحَاءِ إِذَا مَنَعَ الرِّزْقَ وَمَجْدٌ مَجْدُوْدٌ لَا يُقَالُ فِيْهِمَا إِلَّا بِمَا لَمْ يُسَمَّ فَاعِلُهُ. وَآفَةُ مَنْ بُلِيَ بِالْجَمْعِ وَالِاسْتِكْثَارِ، وَمُنِيَ بِالْإِمْسَاكِ وَالِادِّخَارِ، حَتَّى انْصَرَفَ عَنْ رُشْدِهِ فَغَوٰى، وَانْحَرَفَ عَنْ سَنَنِ قَصْدِهِ فَهَوٰى، أَنْ يَسْتَوْلِيَ عَلَيْهِ حُبُّ الْمَالِ وَبُعْدُ الْأَمَلِ فَيَبْعَثَهُ حُبُّ الْمَالِ عَلَى الْحِرْصِ فِيْ طَلَبِهِ، وَيَدْعُوَهُ بُعْدُ الْأَمَلِ عَلَى الشُّحِّ بِهِ.",
+"tr": "Al-jadd juga mashdar dari jadda asy-syai' bila memotongnya; dan al-jidd dengan kasrah adalah bersungguh-sungguh dalam urusan, yaitu giat padanya, dan juga berarti sungguh-sungguh lawan dari main-main. Dengan huruf ha (al-hadd) bila rezeki terhalang; majd dan majdud tidak diucapkan kecuali dalam bentuk yang tidak disebutkan pelakunya. Bencana bagi orang yang diuji dengan mengumpulkan dan memperbanyak, dan ditimpa sikap menahan dan menimbun, sampai ia berpaling dari petunjuknya lalu tersesat dan menyimpang dari jalan lurusnya lalu jatuh, adalah dikuasai cinta harta dan panjang angan-angan; maka cinta harta mendorongnya untuk rakus mencarinya, dan panjang angan mengajaknya untuk kikir terhadapnya."
+},
+{
+"ar": "وَالْحِرْصُ وَالشُّحُّ أَصْلٌ لِكُلِّ ذَمٍّ، وَسَبَبٌ لِكُلِّ لُؤْمٍ؛ لِأَنَّ الشُّحَّ يَمْنَعُ مِنْ أَدَاءِ الْحُقُوْقِ، وَيَبْعَثُ عَلَى الْقَطِيْعَةِ وَالْعُقُوْقِ. وَلِذٰلِكَ قَالَ النَّبِيُّ - صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ -: «شَرُّ مَا أُعْطِيَ الْعَبْدُ شُحٌّ هَالِعٌ وَجُبْنٌ خَالِعٌ». وَقَالَ بَعْضُ الْحُكَمَاءِ: الْغَنِيُّ الْبَخِيْلُ كَالْقَوِيِّ الْجَبَانِ.",
+"tr": "Loba dan kikir adalah pangkal setiap celaan dan sebab setiap kehinaan; karena kikir menghalangi penunaian hak dan mendorong kepada pemutusan hubungan dan kedurhakaan. Karena itu Nabi shallallahu 'alaihi wa sallam bersabda, \"Seburuk-buruk yang diberikan kepada seorang hamba adalah kikir yang membuat gelisah dan pengecut yang melumpuhkan.\" Sebagian ahli hikmah berkata, \"Orang kaya yang kikir seperti orang kuat yang pengecut.\""
+},
+{
+"ar": "وَأَمَّا الْحِرْصُ فَيَسْلُبُ فَضَائِلَ النَّفْسِ؛ لِاسْتِيْلَائِهِ عَلَيْهَا، وَيَمْنَعُ مِنَ التَّوَفُّرِ عَلَى الْعِبَادَةِ؛ لِتَشَاغُلِهِ عَنْهَا، وَيَبْعَثُ عَلَى التَّوَرُّطِ فِي الشُّبُهَاتِ؛ لِقِلَّةِ تَحَرُّزِهِ مِنْهَا. وَهٰذِهِ الثَّلَاثُ خِصَالٍ هُنَّ جَامِعَاتُ الرَّذَائِلِ، سَالِبَاتُ الْفَضَائِلِ، مَعَ أَنَّ الْحَرِيْصَ لَا يَسْتَزِيْدُ بِحِرْصِهِ زِيَادَةً عَلٰى رِزْقِهِ سِوٰى إِذْلَالِ نَفْسِهِ، وَإِسْخَاطِ خَالِقِهِ. وَرُوِيَ عَنِ النَّبِيِّ - صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ - أَنَّهُ قَالَ: «الْحَرِيْصُ الْجَاهِدُ وَالْقَنُوْعُ الزَّائِدُ يَسْتَوْفِيَانِ أُكُلَهُمَا غَيْرَ مُنْتَقَصٍ مِنْهُ شَيْءٌ، فَعَلَامَ التَّهَافُتُ فِي النَّارِ».",
+"tr": "Adapun loba, ia merampas keutamaan jiwa karena menguasainya, menghalangi dari mencurahkan diri pada ibadah karena menyibukkannya, dan mendorong terjerumus dalam syubhat karena sedikit menjaga diri darinya. Ketiga perkara ini adalah penghimpun kehinaan dan perampas keutamaan; padahal orang yang loba tidak bertambah, dengan lobanya, rezeki selain menghinakan dirinya dan membuat murka Penciptanya. Diriwayatkan dari Nabi shallallahu 'alaihi wa sallam bahwa beliau bersabda, \"Orang yang loba lagi bersusah payah dan orang yang sangat qana'ah sama-sama mendapatkan bagian rezekinya tanpa berkurang sedikit pun, maka untuk apa berebut masuk ke dalam neraka?\""
+},
+{
+"ar": "وَقَالَ بَعْضُ الْحُكَمَاءِ: الْحِرْصُ مَفْسَدَةٌ لِلدِّيْنِ وَالْمُرُوْءَةِ، وَاللهِ مَا عَرَفْتُ مِنْ وَجْهِ رَجُلٍ حِرْصًا فَرَأَيْتُ أَنَّ فِيْهِ مُصْطَنَعًا. وَقَالَ آخَرُ: الْحَرِيْصُ أَسِيْرُ مَهَانَةٍ لَا يُفَكُّ أَسْرُهُ. وَقَالَ بَعْضُ الْبُلَغَاءِ: الْمَقَادِيْرُ الْغَالِبَةُ لَا تُنَالُ بِالْمُغَالَبَةِ، وَالْأَرْزَاقُ الْمَكْتُوْبَةُ لَا تُنَالُ بِالشِّدَّةِ وَالْمُطَالَبَةِ، فَذَلِّلْ لِلْمَقَادِيْرِ نَفْسَكَ وَاعْلَمْ بِأَنَّكَ غَيْرُ نَائِلٍ بِالْحِرْصِ إِلَّا حَظَّكَ. وَقَالَ بَعْضُ الْأُدَبَاءِ: رُبَّ حَظٍّ أَدْرَكَهُ غَيْرُ طَالِبِهِ، وَدُرٍّ أَحْرَزَهُ غَيْرُ جَالِبِهِ.",
+"tr": "Sebagian ahli hikmah berkata, \"Loba itu merusak agama dan muru'ah. Demi Allah, tidaklah aku mengetahui loba dari wajah seseorang lalu aku memandang ada kebaikan yang bisa diberikan padanya.\" Yang lain berkata, \"Orang loba adalah tawanan kehinaan yang tidak dibebaskan tawanannya.\" Sebagian orang yang fasih berkata, \"Takdir yang pasti menang tidak diraih dengan saling mengalahkan, dan rezeki yang tertulis tidak diperoleh dengan keras dan menuntut; maka tundukkanlah dirimu kepada takdir dan ketahuilah bahwa engkau dengan loba tidak memperoleh selain bagianmu.\" Sebagian ahli sastra berkata, \"Banyak bagian yang diperoleh bukan oleh pencarinya, dan mutiara yang dimiliki bukan oleh pengambilnya.\""
+},
+{
+"ar": "وَأَنْشَدَنِيْ بَعْضُ أَهْلِ الْأَدَبِ لِمُحَمَّدِ بْنِ حَازِمٍ:",
+"tr": "Sebagian ahli sastra melantunkan kepadaku karya Muhammad bin Hazim:"
+},
+{
+"ar": "يَا أَسِيْرَ الطَّمَعِ الْكَاذِبِ * فِيْ غُلِّ الْهَوَانِ.",
+"tr": "\"Wahai tawanan ketamakan yang dusta, dalam belenggu kehinaan,"
+},
+{
+"ar": "إِنَّ عِزَّ الْيَأْسِ خَيْرٌ * لَكَ مِنْ ذُلِّ الْأَمَانِيْ.",
+"tr": "sungguh kemuliaan berputus asa (dari manusia) lebih baik bagimu daripada hinanya angan-angan."
+},
+{
+"ar": "سَامِحِ الدَّهْرَ إِذَا عَزَّ * وَخُذْ صَفْوَ الزَّمَانِ.",
+"tr": "Berlapang dadalah kepada zaman bila ia keras, dan ambillah jernihnya waktu."
+},
+{
+"ar": "إِنَّمَا أَعْدَمَ ذُو الْحِرْصِ * وَأَثْرٰى ذُو التَّوَانِيْ.",
+"tr": "Orang yang loba hanya menjadi miskin, sedangkan orang yang santai menjadi kaya.\""
+},
+{
+"ar": "وَلَيْسَ لِلْحَرِيْصِ غَايَةٌ مَقْصُوْدَةٌ يَقِفُ عِنْدَهَا، وَلَا نِهَايَةٌ مَحْدُوْدَةٌ يَقْنَعُ بِهَا؛ لِأَنَّهُ إِذَا وَصَلَ بِالْحِرْصِ إِلٰى مَا أَمَّلَ أَغْرَاهُ ذٰلِكَ بِزِيَادَةِ الْحِرْصِ وَالْأَمَلِ، وَإِنْ لَمْ يَصِلْ رَأٰى إِضَاعَةَ الْغِنٰى لُؤْمًا، وَالصَّبْرَ عَلَيْهِ حَزْمًا، وَصَارَ بِمَا سَلَفَ مِنْ رَجَائِهِ أَقْوٰى رَجَاءً وَأَبْسَطَ أَمَلًا.",
+"tr": "Orang yang loba tidak punya tujuan yang ia berhenti padanya dan tidak punya batas yang ia qana'ah dengannya; karena bila ia sampai dengan loba kepada apa yang diangankan, hal itu merangsangnya untuk menambah loba dan angan-angan; dan bila tidak sampai, ia memandang menyia-nyiakan kekayaan sebagai kehinaan dan bersabar atasnya sebagai keteguhan, sehingga dengan harapannya yang telah lalu ia menjadi lebih kuat harapannya dan lebih panjang angannya."
+},
+{
+"ar": "وَقَدْ رُوِيَ عَنِ النَّبِيِّ - صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ - أَنَّهُ قَالَ «يَشِيْبُ ابْنُ آدَمَ وَيَبْقٰى مَعَهُ خَصْلَتَانِ الْحِرْصُ وَالْأَمَلُ». وَقِيْلَ لِلْمَسِيْحِ - عَلَيْهِ السَّلَامُ -: مَا بَالُ الْمَشَايِخِ أَحْرَصُ عَلَى الدُّنْيَا مِنَ الشَّبَابِ؟ قَالَ:؛ لِأَنَّهُمْ ذَاقُوْا مِنْ طَعْمِ الدُّنْيَا مَا لَمْ يَذُقْهُ الشَّبَابُ. وَلَوْ صَدَقَ الْحَرِيْصُ نَفْسَهُ وَاسْتَنْصَحَ عَقْلَهُ لَعَلِمَ أَنَّ مِنْ تَمَامِ السَّعَادَةِ وَحُسْنِ التَّوْفِيْقِ الرِّضَاءَ بِالْقَضَاءِ وَالْقَنَاعَةَ بِالْقَسْمِ.",
+"tr": "Diriwayatkan dari Nabi shallallahu 'alaihi wa sallam bahwa beliau bersabda, \"Anak Adam menua tetapi dua perkara tetap bersamanya: loba dan angan-angan.\" Ditanyakan kepada Al-Masih 'alaihis salam, \"Mengapa orang-orang tua lebih loba terhadap dunia daripada pemuda?\" Ia menjawab, \"Karena mereka telah merasakan dari rasa dunia apa yang belum dirasakan pemuda.\" Andai orang loba jujur kepada dirinya dan meminta nasihat akalnya, niscaya ia tahu bahwa termasuk kesempurnaan kebahagiaan dan bagusnya taufik adalah ridha dengan ketetapan dan qana'ah dengan pembagian."
+},
+{
+"ar": "وَرُوِيَ عَنِ النَّبِيِّ - صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ - أَنَّهُ قَالَ: «اقْتَصِدُوْا فِي الطَّلَبِ فَإِنَّ مَا رُزِقْتُمُوْهُ أَشَدُّ طَلَبًا لَكُمْ مِنْكُمْ لَهُ وَمَا حُرِمْتُمُوْهُ فَلَنْ تَنَالُوْهُ وَلَوْ حَرَصْتُمْ». وَرُوِيَ «أَنَّ جِبْرِيْلَ - عَلٰى نَبِيِّنَا وَعَلَيْهِ السَّلَامُ - هَبَطَ عَلَى النَّبِيِّ - صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ - فَقَالَ: إِنَّ اللهَ - تَبَارَكَ وَتَعَالٰى -",
+"tr": "Diriwayatkan dari Nabi shallallahu 'alaihi wa sallam bahwa beliau bersabda, \"Sederhanalah dalam mencari, karena apa yang direzekikan kepada kalian lebih kuat mencari kalian daripada kalian mencarinya; dan apa yang dihalangkan dari kalian tidak akan kalian peroleh walaupun kalian loba.\" Diriwayatkan bahwa Jibril, atas Nabi kita dan atasnya salam, turun kepada Nabi shallallahu 'alaihi wa sallam lalu berkata, \"Sesungguhnya Allah Tabaraka wa Ta'ala"
+},
+{
+"ar": "يَقْرَأُ عَلَيْكَ السَّلَامَ وَيَقُوْلُ لَكَ: اقْرَأْ بِسْمِ اللهِ الرَّحْمَنِ الرَّحِيْمِ: (وَلَا تَمُدَّنَّ عَيْنَيْكَ إِلٰى مَا مَتَّعْنَا بِهِ أَزْوَاجًا مِنْهُمْ زَهْرَةَ الْحَيَاةِ الدُّنْيَا لِنَفْتِنَهُمْ فِيْهِ وَرِزْقُ رَبِّكَ خَيْرٌ وَأَبْقٰى) [طَهَ: ١٣١]. فَأَمَرَ النَّبِيُّ - صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ - مُنَادِيًا يُنَادِيْ: مَنْ لَمْ يَتَأَدَّبْ بِأَدَبِ اللهِ تَعَالٰى تَقَطَّعَتْ نَفْسُهُ عَلَى الدُّنْيَا حَسَرَاتٍ».",
+"tr": "mengucapkan salam kepadamu dan berfirman kepadamu: bacalah, bismillahirrahmanirrahim, 'Dan janganlah engkau tujukan pandangan matamu kepada kenikmatan yang telah Kami berikan kepada beberapa golongan dari mereka, (sebagai) bunga kehidupan dunia, agar Kami uji mereka dengan (kesenangan) itu. Karunia Tuhanmu lebih baik dan lebih kekal'\" (Thaha: 131). Lalu Nabi shallallahu 'alaihi wa sallam memerintahkan seorang penyeru menyerukan, \"Siapa tidak beradab dengan adab Allah Ta'ala, jiwanya terpotong-potong karena penyesalan atas dunia.\""
+},
+{
+"ar": "وَقِيْلَ: مَكْتُوْبٌ فِيْ بَعْضِ الْكُتُبِ: رُدُّوْا أَبْصَارَكُمْ عَلَيْكُمْ فَإِنَّ لَكُمْ فِيْهَا شُغْلًا. وَقَالَ مُجَاهِدٌ فِيْ تَأْوِيْلِ قَوْلِهِ تَعَالٰى: (فَلَنُحْيِيَنَّهُ حَيَاةً طَيِّبَةً) [النَّحْلِ: ٩٧] قَالَ: بِالْقَنَاعَةِ.",
+"tr": "Dikatakan bahwa tertulis dalam sebagian kitab, \"Kembalikanlah pandangan kalian kepada diri kalian, karena pada diri kalian ada kesibukan.\" Mujahid berkata dalam menakwilkan firman Allah Ta'ala, \"Maka pasti akan Kami berikan kepadanya kehidupan yang baik\" (An-Nahl: 97): yaitu dengan qana'ah."
+},
+{
+"ar": "وَقَالَ أَكْثَمُ بْنُ صَيْفِيٍّ: مَنْ بَاعَ الْحِرْصَ بِالْقَنَاعَةِ ظَفِرَ بِالْغِنٰى وَالثَّرْوَةِ. وَقَالَ بَعْضُ السَّلَفِ: قَدْ يَخِيْبُ الْجَاهِدُ السَّاعِيْ، وَيَظْفَرُ الْوَادِعُ الْهَادِيْ. فَأَخَذَهُ الْبُحْتُرِيُّ فَقَالَ:",
+"tr": "Aktsam bin Shaifi berkata, \"Siapa menjual loba dengan qana'ah, ia beruntung dengan kekayaan dan harta.\" Sebagian ulama salaf berkata, \"Terkadang orang yang bersungguh-sungguh berusaha gagal dan orang yang tenang lagi santai berhasil.\" Lalu Al-Buhturi mengambilnya dan berkata:"
+},
+{
+"ar": "لَمْ أَلْقَ مَقْدُوْرًا عَلَى اسْتِحْقَاقِهِ * فِي الْحَظِّ إِمَّا نَاقِصًا أَوْ زَائِدَا.",
+"tr": "\"Aku tidak menjumpai sesuatu yang ditakdirkan sesuai kelayakannya dalam bagian, kecuali kurang atau lebih."
+},
+{
+"ar": "وَعَجِبْتُ لِلْمَحْدُوْدِ يُحْرَمُ نَاصِبًا * كَلِفًا وَلِلْمَجْدُوْدِ يَغْنَمُ قَاعِدَا.",
+"tr": "Aku heran terhadap orang yang terhalang, yang bersusah payah dengan gigih namun tidak dapat, dan terhadap orang beruntung yang memperoleh sambil duduk."
+},
+{
+"ar": "مَا خَطْبُ مَنْ حُرِمَ الْإِرَادَةَ قَاعِدًا * خَطْبَ الَّذِيْ حُرِمَ الْإِرَادَةَ جَاهِدَا.",
+"tr": "Perkara orang yang terhalang dari keinginannya sambil duduk tidaklah seberat perkara orang yang terhalang dari keinginannya padahal bersungguh-sungguh.\""
+},
+{
+"ar": "وَقَالَ بَعْضُ الْحُكَمَاءِ: إِنَّ مَنْ قَنِعَ كَانَ غَنِيًّا وَإِنْ كَانَ مُقْتِرًا، وَمَنْ لَمْ يَقْنَعْ كَانَ فَقِيْرًا وَإِنْ كَانَ مُكْثِرًا.",
+"tr": "Sebagian ahli hikmah berkata, \"Siapa qana'ah, ia kaya walaupun sempit hartanya; dan siapa tidak qana'ah, ia miskin walaupun banyak hartanya.\""
+},
+{
+"ar": "وَقَالَ بَعْضُ الْبُلَغَاءِ إِذَا طَلَبْتَ الْعِزَّ فَاطْلُبْهُ بِالطَّاعَةِ، وَإِذَا طَلَبْتَ الْغِنٰى فَاطْلُبْهُ بِالْقَنَاعَةِ، فَمَنْ أَطَاعَ اللهَ - عَزَّ وَجَلَّ - عَزَّ نَصْرُهُ، وَمَنْ لَزِمَ الْقَنَاعَةَ زَالَ فَقْرُهُ. وَقَالَ بَعْضُ الْأُدَبَاءِ: الْقَنَاعَةُ عِزُّ الْمُعْسِرِ، وَالصَّدَقَةُ حِرْزُ الْمُوْسِرِ. وَقَالَ بَعْضُ الْأُدَبَاءِ:",
+"tr": "Sebagian orang yang fasih berkata, \"Bila engkau mencari kemuliaan, carilah dengan ketaatan; dan bila engkau mencari kekayaan, carilah dengan qana'ah; karena siapa menaati Allah 'Azza wa Jalla, kuatlah pertolongan baginya; dan siapa melazimi qana'ah, hilanglah kemiskinannya.\" Sebagian ahli sastra berkata, \"Qana'ah adalah kemuliaan orang yang susah, dan sedekah adalah benteng orang yang lapang.\" Sebagian ahli sastra berkata:"
+},
+{
+"ar": "إِنِّيْ أَرٰى مَنْ لَهُ قُنُوْعٌ * يُدْرِكُ مَا نَالَ أَوْ تَمَنّٰى.",
+"tr": "\"Sungguh aku melihat orang yang punya qana'ah meraih apa yang ia capai atau ia angankan."
+},
+{
+"ar": "وَالرِّزْقُ يَأْتِيْ بِلَا عَنَاءٍ * وَرُبَّمَا فَاتَ مَنْ تَعَنّٰى.",
+"tr": "Rezeki datang tanpa susah payah, dan terkadang luput dari orang yang bersusah payah.\""
+}
+]
+},
+{
+"b": 39,
+"j": "Tingkatan Qana'ah",
+"ar": "مَنَازِلُ الْقَنَاعَةِ",
+"isi": [
+{
+"ar": "وَالْقَنَاعَةُ قَدْ تَكُوْنُ عَلٰى ثَلَاثَةِ أَوْجُهٍ. فَالْوَجْهُ الْأَوَّلُ: أَنْ يَقْنَعَ بِالْبُلْغَةِ مِنْ دُنْيَاهُ، وَيَصْرِفَ نَفْسَهُ عَنِ التَّعَرُّضِ لِمَا سِوَاهُ.",
+"tr": "Qana'ah ada tiga bentuk. Bentuk pertama: ia qana'ah dengan sekadar penyambung hidup dari dunianya dan memalingkan dirinya dari mencoba kepada selainnya."
+},
+{
+"ar": "وَهٰذَا أَعْلٰى مَنَازِلِ الْقَنَاعَةِ. وَقَالَ الشَّاعِرُ:",
+"tr": "Inilah tingkatan qana'ah yang paling tinggi. Seorang penyair berkata:"
+},
+{
+"ar": "إِذَا شِئْتَ أَنْ تَحْيَا غَنِيًّا فَلَا تَكُنْ * عَلٰى حَالَةٍ إِلَّا رَضِيْتَ بِدُوْنِهَا.",
+"tr": "\"Bila engkau ingin hidup kaya, janganlah berada pada suatu keadaan kecuali engkau ridha dengan yang di bawahnya.\""
+},
+{
+"ar": "وَقَالَ مَالِكُ بْنُ دِيْنَارٍ: أَزْهَدُ النَّاسِ مَنْ لَا تَتَجَاوَزُ رَغْبَتُهُ مِنَ الدُّنْيَا بُلْغَتَهُ. وَقَالَ بَعْضُ الْحُكَمَاءِ: الرِّضٰى بِالْكَفَافِ يُؤَدِّيْ إِلَى الْعَفَافِ. وَقَالَ بَعْضُ الْأُدَبَاءِ: يَا رُبَّ ضِيْقٍ أَفْضَلُ مِنْ سَعَةٍ، وَعَنَاءٍ خَيْرٌ مِنْ دَعَةٍ. وَأَنْشَدَنِيْ بَعْضُ أَهْلِ الْأَدَبِ، وَذَكَرَ أَنَّهُ لِعَلِيِّ بْنِ أَبِيْ طَالِبٍ - كَرَّمَ اللهُ وَجْهَهُ -:",
+"tr": "Malik bin Dinar berkata, \"Orang yang paling zuhud adalah yang keinginannya terhadap dunia tidak melampaui sekadar penyambung hidupnya.\" Sebagian ahli hikmah berkata, \"Ridha dengan kecukupan membawa kepada penjagaan diri.\" Sebagian ahli sastra berkata, \"Betapa banyak kesempitan yang lebih utama daripada kelapangan, dan susah payah yang lebih baik daripada santai.\" Sebagian ahli sastra melantunkan kepadaku, dan ia menyebutkan bahwa itu milik 'Ali bin Abi Thalib karramallahu wajhah:"
+},
+{
+"ar": "أَفَادَتْنِي الْقَنَاعَةُ كُلَّ عِزٍّ * وَأَيُّ غِنًى أَعَزُّ مِنَ الْقَنَاعَهْ.",
+"tr": "\"Qana'ah memberiku faedah berupa setiap kemuliaan, dan kekayaan mana yang lebih mulia daripada qana'ah?"
+},
+{
+"ar": "فَصَيِّرْهَا لِنَفْسِكَ رَأْسَ مَالٍ * وَصَيِّرْ بَعْدَهَا التَّقْوٰى بِضَاعَهْ.",
+"tr": "Maka jadikanlah ia modal bagi dirimu, dan sesudahnya jadikanlah takwa sebagai dagangan."
+},
+{
+"ar": "تَحَرَّزْ حِيْنَ تَغْنٰى عَنْ بَخِيْلٍ * وَتَنْعَمْ فِي الْجِنَانِ بِصَبْرِ سَاعَهْ.",
+"tr": "Engkau akan terjaga, ketika merasa cukup, dari orang kikir, dan engkau menikmati surga dengan kesabaran sesaat.\""
+},
+{
+"ar": "وَالْوَجْهُ الثَّانِيْ: أَنْ تَنْتَهِيَ بِهِ الْقَنَاعَةُ إِلَى الْكِفَايَةِ، وَيَحْذِفَ الْفُضُوْلَ وَالزِّيَادَةَ. وَهٰذِهِ أَوْسَطُ حَالِ الْمُقْتَنِعِ. وَقَدْ رُوِيَ عَنِ النَّبِيِّ - صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ - أَنَّهُ قَالَ: «مَا مِنْ عَبْدٍ إِلَّا بَيْنَهُ وَبَيْنَ رِزْقِهِ حِجَابٌ، فَإِنْ قَنِعَ وَاقْتَصَدَ أَتَاهُ رِزْقُهُ، وَإِنْ هَتَكَ الْحِجَابَ لَمْ يَزِدْ فِيْ رِزْقِهِ». وَقَالَ بَعْضُ الْحُكَمَاءِ: مَا فَوْقَ الْكَفَافِ إِسْرَافٌ. وَقَالَ بَعْضُ الْبُلَغَاءِ: مَنْ رَضِيَ بِالْمَقْدُوْرِ قَنِعَ بِالْمَيْسُوْرِ. وَقَالَ الْبُحْتُرِيُّ:",
+"tr": "Bentuk kedua: qana'ahnya berujung pada kecukupan dan membuang yang berlebih dan tambahan. Inilah keadaan pertengahan orang yang qana'ah. Diriwayatkan dari Nabi shallallahu 'alaihi wa sallam bahwa beliau bersabda, \"Tidak ada seorang hamba melainkan antara dia dan rezekinya ada tirai; bila ia qana'ah dan sederhana, datanglah rezekinya; dan bila ia mengoyak tirai itu, rezekinya tidak bertambah.\" Sebagian ahli hikmah berkata, \"Apa yang di atas kecukupan adalah berlebih-lebihan.\" Sebagian orang yang fasih berkata, \"Siapa ridha dengan yang ditakdirkan, ia qana'ah dengan yang mudah.\" Al-Buhturi berkata:"
+},
+{
+"ar": "تَطْلُبُ الْأَكْثَرَ فِي الدُّنْيَا وَقَدْ * تُبْلَغُ الْحَاجَةُ مِنْهَا بِالْأَقَلِّ.",
+"tr": "\"Engkau mencari yang lebih banyak di dunia, padahal kebutuhan darinya bisa tercapai dengan yang lebih sedikit.\""
+},
+{
+"ar": "وَأُنْشِدْتُ لِإِبْرَاهِيْمَ بْنِ الْمُدَبِّرِ:",
+"tr": "Dilantunkan kepadaku karya Ibrahim bin Al-Mudabbir:"
+},
+{
+"ar": "إِنَّ الْقَنَاعَةَ وَالْعَفَافَ * لَيُغْنِيَانِ عَنِ الْغِنٰى.",
+"tr": "\"Sungguh qana'ah dan menjaga kehormatan mencukupkan dari kekayaan."
+},
+{
+"ar": "فَإِذَا صَبَرْتَ عَنِ الْمُنٰى * فَاشْكُرْ فَقَدْ نِلْتَ الْمُنٰى.",
+"tr": "Bila engkau bersabar dari angan-angan, bersyukurlah, karena engkau telah meraih angan-angan.\""
+},
+{
+"ar": "وَالْوَجْهُ الثَّالِثُ: أَنْ تَنْتَهِيَ بِهِ الْقَنَاعَةُ إِلَى الْوُقُوْفِ عَلٰى مَا سَنَحَ فَلَا يَكْرَهُ مَا أَتَاهُ وَإِنْ كَانَ كَثِيْرًا، وَلَا يَطْلُبُ مَا تَعَذَّرَ وَإِنْ كَانَ يَسِيْرًا. وَهٰذِهِ الْحَالُ أَدْنٰى مَنَازِلِ أَهْلِ الْقَنَاعَةِ؛ لِأَنَّهَا مُشْتَرِكَةٌ بَيْنَ رَغْبَةٍ وَرَهْبَةٍ. أَمَّا الرَّغْبَةُ؛ فَلِأَنَّهُ لَا يَكْرَهُ الزِّيَادَةَ عَلَى الْكِفَايَةِ إِذَا سَنَحَتْ. وَأَمَّا الرَّهْبَةُ؛ فَلِأَنَّهُ لَا يَطْلُبُ الْمُتَعَذِّرَ عَنْ نُقْصَانِ الْمَادَّةِ إِذَا تَعَذَّرَتْ. وَفِيْ مِثْلِهِ قَالَ ذُو النُّوْنِ - رَحْمَةُ اللهِ عَلَيْهِ -:",
+"tr": "Bentuk ketiga: qana'ahnya berujung pada berhenti pada apa yang datang: ia tidak membenci apa yang datang kepadanya walaupun banyak, dan tidak mencari apa yang sulit walaupun sedikit. Keadaan ini tingkatan terendah ahli qana'ah; karena ia bercampur antara keinginan dan rasa takut. Adapun keinginan, karena ia tidak membenci tambahan atas kecukupan bila datang; adapun rasa takut, karena ia tidak mencari yang sulit ketika bekal berkurang bila sulit didapat. Tentang hal semacam itu Dzun Nun rahmatullahi 'alaih berkata:"
+},
+{
+"ar": "مَنْ كَانَتْ قَنَاعَتُهُ سَمِيْنَةً طَابَتْ لَهُ كُلُّ مَرَقَةٍ.",
+"tr": "\"Siapa yang qana'ahnya gemuk (kuat), semua kuah terasa enak baginya.\""
+},
+{
+"ar": "وَقَدْ رَوَى الْحَسَنُ بْنُ عَلِيٍّ عَنْ أَبِيْهِ، عَنْ جَدِّهِ - رَضِيَ اللهُ عَنْهُمْ - قَالَ: قَالَ رَسُوْلُ اللهِ - صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ -: «الدُّنْيَا دُوَلٌ فَمَا كَانَ مِنْهَا لَكَ أَتَاكَ عَلٰى ضَعْفِكَ، وَمَا كَانَ مِنْهَا عَلَيْكَ لَمْ تَدْفَعْهُ بِقُوَّتِكَ، وَمَنِ انْقَطَعَ رَجَاؤُهُ مِمَّا فَاتَ اسْتَرَاحَ بَدَنُهُ، وَمَنْ رَضِيَ بِمَا رَزَقَهُ اللهُ تَعَالٰى قَرَّتْ عَيْنُهُ». وَقَالَ أَبُوْ حَازِمٍ الْأَعْرَجُ وَجَدْتُ شَيْئَيْنِ: شَيْئًا هُوَ لِيْ لَنْ أُعَجِّلَهُ قَبْلَ أَجَلِهِ وَلَوْ طَلَبْتُهُ بِقُوَّةِ السَّمَوَاتِ وَالْأَرْضِ، وَشَيْئًا هُوَ لِغَيْرِيْ وَذٰلِكَ مِمَّا لَمْ أَنَلْهُ فِيْمَا مَضٰى وَلَا أَنَالُهُ فِيْمَا بَقِيَ يُمْنَعُ الَّذِيْ لِيْ مِنْ غَيْرِيْ كَمَا يُمْنَعُ الَّذِيْ لِغَيْرِيْ مِنِّيْ، فَفِيْ أَيِّ هٰذَيْنِ أُفْنِيْ عُمْرِيْ وَأُهْلِكُ نَفْسِيْ.",
+"tr": "Al-Hasan bin 'Ali meriwayatkan dari ayahnya dari kakeknya radhiyallahu 'anhum, ia berkata: Rasulullah shallallahu 'alaihi wa sallam bersabda, \"Dunia itu bergiliran; apa yang darinya menjadi milikmu akan datang kepadamu walaupun engkau lemah, dan apa yang darinya menimpamu tidak dapat engkau tolak dengan kekuatanmu. Siapa memutus harapan dari apa yang luput, badannya tenang; dan siapa ridha dengan apa yang Allah Ta'ala rezekikan, sejuklah matanya.\" Abu Hazim Al-A'raj berkata, \"Aku mendapati dua hal: satu hal yang menjadi milikku, tidak akan aku percepat sebelum waktunya walaupun aku mencarinya dengan kekuatan langit dan bumi; dan satu hal milik orang lain, itu yang belum aku peroleh di masa lalu dan tidak akan aku peroleh di masa yang tersisa. Milikku dijaga dari orang lain sebagaimana milik orang lain dijaga dariku. Maka pada yang mana dari keduanya aku habiskan umurku dan aku binasakan diriku?\""
+},
+{
+"ar": "وَقَالَ أَبُوْ تَمَّامٍ الطَّائِيُّ:",
+"tr": "Abu Tammam Ath-Tha'i berkata:"
+},
+{
+"ar": "لَا تَأْخُذُوْنِيْ بِالزَّمَانِ وَلَيْسَ لِيْ * تَبَعًا وَلَسْتُ عَلَى الزَّمَانِ كَفِيْلَا.",
+"tr": "\"Jangan menyalahkanku karena zaman, sedangkan zaman tidak mengikutiku dan aku bukan penjamin atas zaman."
+},
+{
+"ar": "مَنْ كَانَ مَرْعٰى عَزْمِهِ وَهُمُوْمِهِ * رَوْضَ الْأَمَانِيْ لَمْ يَزَلْ مَهْزُوْلَا.",
+"tr": "Siapa yang tempat gembalaan tekad dan cita-citanya adalah taman angan-angan, ia akan selalu kurus."
+},
+{
+"ar": "لَوْ جَارَ سُلْطَانُ الْقُنُوْعِ وَحُكْمُهُ * فِي الْخَلْقِ مَا كَانَ الْقَلِيْلُ قَلِيْلَا.",
+"tr": "Andai penguasa qana'ah dan hukumnya berlaku atas makhluk, yang sedikit tidak akan terasa sedikit."
+},
+{
+"ar": "الرِّزْقُ لَا تَكْمَدْ عَلَيْهِ فَإِنَّهُ * يَأْتِيْ وَلَمْ تَبْعَثْ عَلَيْهِ رَسُوْلَا.",
+"tr": "Rezeki itu jangan engkau bersedih atasnya, karena ia datang tanpa engkau mengirim utusan kepadanya.\""
+},
+{
+"ar": "وَأَنْشَدَنِيْ بَعْضُ أَهْلِ الْأَدَبِ لِابْنِ الرُّوْمِيِّ:",
+"tr": "Sebagian ahli sastra melantunkan kepadaku karya Ibnur Rumi:"
+},
+{
+"ar": "جَرٰى قَلَمُ الْقَضَاءِ بِمَا يَكُوْنُ * فَسِيَّانِ التَّحَرُّكُ وَالسُّكُوْنُ.",
+"tr": "\"Pena ketetapan telah berjalan dengan apa yang terjadi, maka sama saja bergerak dan diam."
+},
+{
+"ar": "جُنُوْنٌ مِنْكَ أَنْ تَسْعٰى لِرِزْقٍ * وَيُرْزَقُ فِيْ غِشَاوَتِهِ الْجَنِيْنُ.",
+"tr": "Termasuk kegilaan engkau bersusah payah demi rezeki, padahal janin pun diberi rezeki dalam selubungnya.\""
+},
+{
+"ar": "وَنَحْنُ نَسْأَلُ اللهَ تَعَالٰى أَكْرَمَ مَسْئُوْلٍ، وَأَفْضَلَ مَأْمُوْلٍ، أَنْ يُحْسِنَ إِلَيْنَا التَّوْفِيْقَ فِيْمَا مَنَحَ، وَيَصْرِفَ عَنَّا الرَّغْبَةَ فِيْمَا مَنَعَ؛ اسْتِكْفَافًا لِتَبِعَاتِ الثَّرْوَةِ، وَمُوْبِقَاتِ الشَّهْوَةِ. رَوٰى شَرِيْكُ بْنُ أَبِيْ نَمِرٍ، عَنْ أَبِي الْجَذَعِ، عَنْ أَعْمَامِهِ وَأَجْدَادِهِ، عَنِ النَّبِيِّ - صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ - أَنَّهُ قَالَ: «خَيْرُ أُمَّتِي الَّذِيْنَ لَمْ يُعْطَوْا حَتّٰى يَبْطَرُوْا، وَلَمْ يُقْتَرُوْا حَتّٰى يَسْأَلُوْا» وَقَالَ أَبُوْ تَمَّامٍ الطَّائِيُّ:",
+"tr": "Kami memohon kepada Allah Ta'ala, sebaik-baik yang diminta dan seutama-utama yang diharapkan, agar membaguskan taufik bagi kami dalam apa yang Dia anugerahkan dan memalingkan dari kami keinginan terhadap apa yang Dia tahan, untuk mencegah tanggungan harta dan hal-hal yang membinasakan dari syahwat. Syarik bin Abi Namir meriwayatkan dari Abul Jadz' dari paman-paman dan kakek-kakeknya dari Nabi shallallahu 'alaihi wa sallam bahwa beliau bersabda, \"Sebaik-baik umatku adalah orang-orang yang tidak diberi (berlimpah) sehingga sombong, dan tidak disempitkan sehingga meminta-minta.\" Abu Tammam Ath-Tha'i berkata:"
+},
+{
+"ar": "عِنْدِيْ مِنَ الْأَيَّامِ مَا لَوْ أَنَّهُ * أَضْحٰى بِشَارِبِ مُرْقِدٍ مَا غَمَّضَا.",
+"tr": "\"Padaku ada (pengalaman) dari hari-hari yang andai ia mengenai peminum obat tidur, ia tidak akan memejamkan mata."
+},
+{
+"ar": "لَا تَطْلُبَنَّ الرِّزْقَ بَعْدَ شِمَاسِهِ * فَتَرُوْمَهُ شِبَعًا إِذَا مَا غِيْضَا.",
+"tr": "Jangan mencari rezeki sesudah ia liar (sulit), engkau akan mengharapkannya sebagai kekenyangan padahal ia telah surut."
+},
+{
+"ar": "مَا عَوَّضَ الصَّبْرَ امْرُؤٌ إِلَّا رَأٰى * مَا فَاتَهُ دُوْنَ الَّذِيْ قَدْ عُوِّضَا.",
+"tr": "Tidaklah seseorang menukar dengan sabar melainkan ia melihat apa yang luput darinya lebih kecil daripada apa yang digantikan kepadanya.\""
 }
 ]
 }
