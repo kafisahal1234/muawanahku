@@ -867,6 +867,8 @@ v9.38 juga: menu **saling terhubung** — hasil Sambung Ayat → Al-Qur'an / taf
 
 **v16.3 (25 Des 2026), Minhajul 'Abidin tahap 16 (terakhir)**: Tanjakan Ketujuh (hamd dan syukur) dan penutup kitab, 11 bagian; kitab lengkap, 111 bagian, status `lengkap`. `betul_16.py`, `t16`. Ayat yang tidak dikenali `tulis.py` (16 tempat, termasuk 9 di tahap lama yang tampil tanpa teks mushaf) diganti teks mushaf langsung di `jadi_*.json`, dan tanda waqaf di awal kurung ayat dibuang; perubahan langsung ini hilang bila `tulis.py susun` diulang.
 
-**v16.4 (25 Des 2026), Ihya' Kitab At-Taubah**: n 1446-1526 (81 halaman), `je01`-`je26.txt`, bagian `tbt1`-`tbt4`, sumber JK000001 baris 55897-58468 (`potong_jk11.txt`). Satu kisah tentang memandang anak muda tidak dimuat (ada Catatan tim).
+**v16.4 (25 Des 2026), Ihya' Kitab At-Taubah**: n 1446-1526 (81 halaman), `je01`-`je26.txt`, bagian `tbt1`-`tbt4`, sumber JK000001 baris 55897-58468 (`potong_jk11.txt`).
 
 **v16.5 Sampul kitab, bagian depan, dan daftar per bidang** (permintaan pengguna 24 Des 2026): `src/sampul.js` menggambar sampul, warnanya hanya dari `FAN[].w` (`w` per kitab dihapus; `warnaKitab(m)` dipakai juga untuk `--wk`). `BagianDepan` di maktabah.js: sampul, halaman judul, kata pengantar (`src/pengantar_kitab.js`, 34 kitab), daftar isi, baru isi. `daftarKitab()` kini selalu urut per bidang (urutan `FAN`) lalu keadaan, jadi rak, Semua kitab, Fiqih, dan Belajar ikut; tab Semua kitab diberi kepala per bidang. Uji: `node tools/kitab/cek_pengantar.mjs` = SALAH 0.
+
+**v16.6 (25 Des 2026)**: kisah sufi Syam di Kitab At-Taubah (`je24`) dimuat lengkap atas pertanyaan pemilik; aturan v9.3 tetap: isi kitab dimuat utuh.
