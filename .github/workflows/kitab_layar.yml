@@ -3,7 +3,7 @@ on:
   push:
     branches: [claude/kitab-layar]
 permissions:
-  contents: read
+  contents: write
 jobs:
   layar:
     runs-on: ubuntu-latest
@@ -22,12 +22,9 @@ jobs:
       - name: Uji lama kitab teks
         if: always()
         run: PYTHONPATH=test/pwseed python3 test/kitab_teks_layar.py 2>&1 | tee test/out/hasil_teks.txt
-      - uses: actions/upload-artifact@v4
+      - name: Simpan hasil ke cabang claude/kitab-layar-hasil
         if: always()
-        with:
-          name: layar-kitab
-          path: |
-            test/out/kitab_harakat/*.png
-            test/out/kitab_teks/*.png
-            test/out/hasil_*.txt
-          retention-days: 3
+        run: |
+          mkdir -p /tmp/h && cp -r test/out/kitab_harakat /tmp/h/ 2>/dev/null; cp test/out/hasil_*.txt /tmp/h/ 2>/dev/null; cp -r test/out/kitab_teks /tmp/h/ 2>/dev/null
+          git config user.name "github-actions" && git config user.email "actions@github.com"
+          git checkout --orphan hasil && git rm -rqf . && cp -r /tmp/h/* . && git add -A && git commit -qm "hasil uji layar kitab" && git push -f origin hasil:claude/kitab-layar-hasil
