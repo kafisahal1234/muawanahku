@@ -58,3 +58,5 @@ Gaya harakat: sukun pada huruf mad (`فِيْ`, `الدِّيْنِ`), alif keci
 - Draf harakat bisa dibantu `tools/kitab/draf.py` dan `tools/kitab/tulis.py` seperti Fathul Qarib.
 - Terbit juga: Kitab Dzammil Ghurur / Tipu Daya (v16.1, n 1397–1445, `ghr0`–`ghr2`, `jd01`–`jd10`), sumber JK000001 baris 54210–55897, potongan di `potong_jk10.txt`. Rubu' al-muhlikat selesai. Berikutnya Kitab At-Taubah (rubu' al-munjiyat) mulai sekitar baris 55897, n mulai 1446.
 - Terbit juga: Kitab At-Taubah (v16.4, n 1446-1526, `tbt1`-`tbt4`, `je01`-`je26`), sumber JK000001 baris 55897-58468, potongan di `potong_jk11.txt`. Berikutnya Kitab Ash-Shabr wasy-Syukr mulai sekitar baris 58468, n mulai 1527.
+
+- Terbit juga: Kitab Ash-Shabr wasy-Syukr (v17.3, n 1527–1633, `sbr1`–`sbr3`, `jf01`–`jf30`), sumber JK000001 baris 58468–61991, potongan di `potong_jk12.txt`. Perhatian: jangan membuang segmen takhrij utuh saat menyiapkan sumber, karena matan sering menempel sesudahnya. Berikutnya Kitab al-Khauf war-Raja' mulai sekitar baris 61991, n mulai 1634.
