@@ -1,6 +1,7 @@
 """Minhajul 'Abidin -> src_N.json [{h, p}] (tahap demi tahap). Dari akar repo: python3 tools/kitab/minhaj/urai.py
    Tahap 1 (khutbah, rintangan ilmu dan taubat): sumber_1.txt = teks ketikan yang sudah dibersihkan dari hasil pindai
-   (github.com/manassa-study/manassa-study.github.io, books/minhaj-1/source/text.txt)."""
+   (github.com/manassa-study/manassa-study.github.io, books/minhaj-1/source/text.txt).
+   Tahap 2 dan seterusnya: sumber_N.txt dibuat ocr.py; jalankan dengan nomor tahap."""
 import json, re, sys, os
 D = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [os.path.join(D, ".."), os.path.join(D, "../riyadh")]
 def bersih(t):
@@ -37,9 +38,9 @@ def susun(P, H, keluar):
     json.dump(out, open(keluar, "w"), ensure_ascii=False, indent=0)
     for i, s in enumerate(out): print(i, s["h"], len(s["p"]), sum(len(p.split()) for p in s["p"]))
 if __name__ == "__main__":
-    P = baca(D + "/sumber_1.txt")
+    n = next((a for a in sys.argv[1:] if a.isdigit()), "1")     # nomor tahap
+    P = baca(f"{D}/sumber_{n}.txt")
     if "-p" in sys.argv:
         for i, p in enumerate(P): print(i, len(p.split()), p[:70])
     else:
-        H = json.load(open(D + "/judul_1.json"))
-        susun(P, H, D + "/src_1.json")
+        susun(P, json.load(open(f"{D}/judul_{n}.json")), f"{D}/src_{n}.json")
