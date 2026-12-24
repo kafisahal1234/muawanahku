@@ -61,3 +61,4 @@ Gaya harakat: sukun pada huruf mad (`فِيْ`, `الدِّيْنِ`), alif keci
 
 - Terbit juga: Kitab Ash-Shabr wasy-Syukr (v17.3, n 1527–1633, `sbr1`–`sbr3`, `jf01`–`jf30`), sumber JK000001 baris 58468–61991, potongan di `potong_jk12.txt`. Perhatian: jangan membuang segmen takhrij utuh saat menyiapkan sumber, karena matan sering menempel sesudahnya. Berikutnya Kitab al-Khauf war-Raja' mulai sekitar baris 61991, n mulai 1634.
 - Terbit juga: Kitab al-Khauf war-Raja' (v17.9, n 1634–1692, `khf1`–`khf2`, `jg01`–`jg17`), sumber JK000001 baris 61991–64195, potongan di `potong_jk13.txt`. Berikutnya Kitab al-Faqr waz-Zuhd mulai sekitar baris 64196, n mulai 1693.
+- Sedang dikerjakan (25 Des 2026, utas "Lanjutkan Ihya'"): Kitab al-Faqr waz-Zuhd, sumber JK000001 mulai sekitar baris 64196, n mulai 1693. Berkas `jh*.txt`. Jangan dikerjakan sesi lain.
