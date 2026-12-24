@@ -9,9 +9,15 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
-  { v: "v13.3", tgl: "24 Des 2026", penting: false,
+  { v: "v13.5", tgl: "24 Des 2026", penting: false,
     staf: ["Kitab Ihya' di Maktabah bertambah: Amarah, Dendam, dan Dengki (sebab dan obatnya), 50 halaman berharakat dan diterjemah. Terjemahnya disusun dengan bantuan AI, perlu dicek kembali."],
     wali: ["Kitab Ihya' di Maktabah bertambah: Amarah, Dendam, dan Dengki (sebab dan obatnya), 50 halaman berharakat dan diterjemah. Terjemahnya disusun dengan bantuan AI, perlu dicek kembali."] },
+  { v: "v13.4", tgl: "24 Des 2026", penting: false,
+    staf: ["Maktabah: Nashaihul 'Ibad Bab 10 bertambah syarah asli Syekh Nawawi sampai nasihat ke-16, beserta terjemahnya. Harakat dan terjemah disusun dengan bantuan AI, perlu dicek kembali."],
+    wali: ["Maktabah: Nashaihul 'Ibad Bab 10 bertambah syarah asli Syekh Nawawi sampai nasihat ke-16, beserta terjemahnya. Harakat dan terjemah disusun dengan bantuan AI, perlu dicek kembali."] },
+  { v: "v13.3", tgl: "24 Des 2026", penting: false,
+    staf: ["Maktabah: Nashaihul 'Ibad kini memuat syarah asli Syekh Nawawi sampai pertengahan Bab 10, beserta terjemahnya. Harakat dan terjemah disusun dengan bantuan AI, perlu dicek kembali."],
+    wali: ["Maktabah: Nashaihul 'Ibad kini memuat syarah asli Syekh Nawawi sampai pertengahan Bab 10, beserta terjemahnya. Harakat dan terjemah disusun dengan bantuan AI, perlu dicek kembali."] },
   { v: "v13.2", tgl: "24 Des 2026", penting: false,
     staf: ["Maktabah: Nashaihul 'Ibad kini memuat syarah asli Syekh Nawawi sampai akhir Bab 9, beserta terjemahnya. Harakat dan terjemah disusun dengan bantuan AI, perlu dicek kembali."],
     wali: ["Maktabah: Nashaihul 'Ibad kini memuat syarah asli Syekh Nawawi sampai akhir Bab 9, beserta terjemahnya. Harakat dan terjemah disusun dengan bantuan AI, perlu dicek kembali."] },
