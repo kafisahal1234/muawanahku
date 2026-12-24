@@ -16,16 +16,15 @@ export const MAZHAB = [["hanafi", "Hanafi", "#2E6DA4"], ["maliki", "Maliki", "#B
 export const KITAB_FQ = {
   "fq-kasyifah": { pendek: "Kasyifatus Saja", singkat: "Kasyifah", warna: "#0F7A4A", peran: "Syarah Safinatun Najah karya Syekh Nawawi Al-Bantani. Dasar mazhab Syafi'i: thaharah, sholat, jenazah, zakat, puasa. Cetakan Mesir 1298 H." },
   "fq-fathulqarib": { pendek: "Fathul Qarib", singkat: "F. Qarib", warna: "#2F7E6F", peran: "Syarah Matan Taqrib (Abu Syuja') karya Ibnu Qasim Al-Ghazzi. Fiqih Syafi'i lengkap dari thaharah sampai pembebasan budak. Cetakan Al-Halabi 1343 H." },
-  "fq-bajuri": { pendek: "Hasyiyah Al-Bajuri", singkat: "Bajuri", warna: "#2F5E4E", peran: "Hasyiyah atas Fathul Qarib karya Syekh Ibrahim Al-Bajuri (w. 1277 H), penjelas Fathul Qarib yang paling masyhur di pesantren. Cetakan 'Isa Al-Babi Al-Halabi." },
+  "fq-bajuri": { pendek: "Hasyiyah Al-Bajuri", singkat: "Bajuri", warna: "#2F5E4E", peran: "Hasyiyah atas Fathul Qarib karya Syekh Ibrahim Al-Bajuri (w. 1277 H), penjelas Fathul Qarib yang paling masyhur di pesantren." },
   "fq-nihayah": { pendek: "Nihayatuz Zain", singkat: "Nihayah", warna: "#3D6B2F", peran: "Syarah Qurratul 'Ain karya Syekh Nawawi Al-Bantani. Fiqih Syafi'i lengkap dengan bahasa yang mudah. Cetakan lama Al-Halabi." },
   "fq-ianah-1": { pendek: "I'anatut Thalibin · Juz 1", singkat: "I'anah 1", warna: "#5E4A1E", peran: "Hasyiyah Fathul Mu'in karya Sayyid Bakri Syatha (w. 1310 H), matan Fathul Mu'in ikut tercetak. Fiqih Syafi'i tingkat lanjut. Cetakan Mesir 1298 H (juz 1, 2, 4)." },
   "fq-ianah-2": { pendek: "I'anatut Thalibin · Juz 2", singkat: "I'anah 2", warna: "#5E4A1E", peran: "" },
   "fq-ianah-4": { pendek: "I'anatut Thalibin · Juz 4", singkat: "I'anah 4", warna: "#5E4A1E", peran: "" },
-  "fq-jaziri-1": { pendek: "Fiqih 4 Mazhab · Juz 1", singkat: "4 Mazhab juz 1", warna: "#8A5A2E", peran: "Al-Fiqh 'ala al-Madzahib al-Arba'ah karya Abdurrahman Al-Jaziri (w. 1941). Pendapat Hanafi, Maliki, Syafi'i, dan Hanbali di setiap masalah. Juz 1–5." },
+  "fq-jaziri-1": { pendek: "Fiqih 4 Mazhab · Juz 1", singkat: "4 Mazhab juz 1", warna: "#8A5A2E", peran: "Al-Fiqh 'ala al-Madzahib al-Arba'ah karya Abdurrahman Al-Jaziri (w. 1941). Pendapat Hanafi, Maliki, Syafi'i, dan Hanbali di setiap masalah. Juz 1–4." },
   "fq-jaziri-2": { pendek: "Fiqih 4 Mazhab · Juz 2", singkat: "4 Mazhab juz 2", warna: "#8A5A2E", peran: "" },
   "fq-jaziri-3": { pendek: "Fiqih 4 Mazhab · Juz 3", singkat: "4 Mazhab juz 3", warna: "#8A5A2E", peran: "" },
   "fq-jaziri-4": { pendek: "Fiqih 4 Mazhab · Juz 4", singkat: "4 Mazhab juz 4", warna: "#8A5A2E", peran: "" },
-  "fq-jaziri-5": { pendek: "Fiqih 4 Mazhab · Juz 5", singkat: "4 Mazhab juz 5", warna: "#8A5A2E", peran: "" },
   "fq-bidayah": { pendek: "Bidayatul Mujtahid", singkat: "Bidayah", warna: "#3A5A9A", peran: "Karya Ibnu Rusyd (w. 595 H). Menjelaskan sebab perbedaan pendapat ulama dan dalil tiap pendapat. Cetakan Mesir 1920." },
 };
 export const labelKitab = k => (KITAB_FQ[k] || {}).pendek || k;
@@ -58,7 +57,7 @@ export const BAB_FQ = [
   { id: "nikah", judul: "Nikah", ar: "النِّكَاح", ket: "Rukun nikah, wali, mahar, nafkah, talak, iddah, dan hadhanah.",
     syafii: [["fq-fathulqarib", 43, 52, "Kitab Nikah · hal. 43–52"]], banding: [["fq-jaziri-4", 1, null, "Juz 4"]] },
   { id: "jinayat", judul: "Jinayat & Hudud", ar: "الجِنَايَات", ket: "Qishash, diyat, dan hukuman had.",
-    syafii: [["fq-fathulqarib", 53, 57, "Jinayat & Hudud · hal. 53–57"]], banding: [["fq-jaziri-5", 1, null, "Juz 5"]] },
+    syafii: [["fq-fathulqarib", 53, 57, "Jinayat & Hudud · hal. 53–57"]] },
   { id: "makanan", judul: "Sembelihan & Makanan", ar: "الذَّبَائِح", ket: "Berburu, menyembelih, kurban, aqiqah, dan makanan halal.",
     syafii: [["fq-fathulqarib", 61, 63, "hal. 61–63"]], banding: [["fq-jaziri-1", 654, null, "Juz 1 · Kurban"]] },
   { id: "qadha", judul: "Sumpah, Peradilan & Kesaksian", ar: "الأَقْضِيَة", ket: "Sumpah dan nadzar, hakim, saksi, dan pembuktian.",
