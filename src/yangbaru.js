@@ -10,9 +10,9 @@ import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
   { v: "v9.52", tgl: "24 Des 2026", penting: true,
-    staf: ["Halaman masuk lebih lega. Tombol Face ID atau sidik jari kini berupa gambar di samping tombol Masuk.",
+    staf: ["Halaman masuk tampil baru dan lebih lega. Ketuk Masuk untuk mengisi kata sandi, atau ketuk gambar di sampingnya untuk Face ID atau sidik jari.",
       "Username teringat di HP ini dan disamarkan, jadi setelah keluar akun cukup mengisi kata sandi. Untuk akun lain, ketuk \"Ganti akun\"."],
-    wali: ["Halaman masuk lebih lega. Tombol Face ID atau sidik jari kini berupa gambar di samping tombol Masuk.",
+    wali: ["Halaman masuk tampil baru dan lebih lega. Ketuk Masuk untuk mengisi kata sandi, atau ketuk gambar di sampingnya untuk Face ID atau sidik jari.",
       "Username teringat di HP ini dan disamarkan, jadi setelah keluar akun cukup mengisi kata sandi. Username Anda tetap sama seperti sebelumnya."] },
   { v: "v9.51", tgl: "24 Des 2026", penting: false,
     staf: ["Persiapan aplikasi iPhone dan iPad untuk App Store, lengkap dengan adzan. Belum terbit, masih menunggu akun Apple Developer pondok."],
