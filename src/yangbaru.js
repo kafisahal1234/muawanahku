@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v17.1", tgl: "25 Des 2026", penting: false,
+    staf: ["Maktabah: halaman Al-Futuhat Al-Madaniyyah kini mulai dari 1, dan 16 halaman Nashaihul 'Ibad yang tadinya dipendekkan sudah dilengkapi."],
+    wali: ["Maktabah: halaman Al-Futuhat Al-Madaniyyah kini mulai dari 1, dan 16 halaman Nashaihul 'Ibad yang tadinya dipendekkan sudah dilengkapi."] },
   { v: "v16.10", tgl: "25 Des 2026", penting: false,
     staf: ["Maktabah: kitab baru Al-Futuhat Al-Madaniyyah karya Syekh Nawawi (cabang-cabang iman), lengkap dengan terjemah, halamannya mengikuti cetakan 179 sampai 202."],
     wali: ["Maktabah: kitab baru Al-Futuhat Al-Madaniyyah karya Syekh Nawawi (cabang-cabang iman), lengkap dengan terjemah, halamannya mengikuti cetakan 179 sampai 202."] },
