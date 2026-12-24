@@ -8189,3 +8189,15 @@ html[data-tema=gelap] .l3-akun .av{background:#20382D;color:#8FE0B5}html[data-te
 /* v9.55 layar tidak bisa bergoyang ke samping: di iPhone isi yang lebih lebar 1 px saja membuat seluruh halaman ikut bergeser saat disentuh.
    clip (bukan hidden) supaya kepala yang menempel tetap menempel; rak yang memang digeser ke samping tidak terpengaruh */
 @media (max-width:1023px){.app{overflow-x:clip}}
+
+/* v9.83 perbesar mudah di kitab: tombol A+/A- (huruf) dan +/− (buku PDF) */
+.mk-huruf-t,.bpv-zm{display:flex;flex-direction:column;gap:8px;z-index:26}
+.mk-huruf-t{position:fixed;right:14px;bottom:calc(20px + env(safe-area-inset-bottom,0px))}
+.mk-huruf-t button,.bpv-zm button{width:52px;height:52px;border:0;border-radius:50%;background:#fff;color:#1E2A44;font:inherit;font-size:19px;font-weight:800;box-shadow:0 6px 16px rgba(0,0,0,.18),0 0 0 1px rgba(0,0,0,.07);cursor:pointer;touch-action:manipulation}
+.mk-huruf-t button:active,.bpv-zm button:active{transform:scale(.94)}
+.mk-huruf-t button:disabled{opacity:.4}
+.bpv-zm{position:absolute;right:10px;bottom:12px}
+.bpv-zm button{font-size:26px;opacity:.92}
+.mk-alat-on .mk-huruf-t{display:none}
+.mk-pc~.mk-huruf-t{right:auto;left:28px}
+html[data-tema=gelap] .mk-huruf-t button,.bpv.gelap .bpv-zm button{background:#232A36;color:#E7E9EE}
