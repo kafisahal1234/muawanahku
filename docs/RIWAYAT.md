@@ -877,3 +877,5 @@ v9.38 juga: menu **saling terhubung** — hasil Sambung Ayat → Al-Qur'an / taf
 **v17.3 Ihya': Kitab Ash-Shabr wasy-Syukr** (25 Des 2026): n 1527–1633, `sbr1`–`sbr3`, `jf01`–`jf30`; matan yang menempel sesudah takhrij dipulihkan lewat `potong_jk12.txt`.
 
 **v17.7 (25 Des 2026), judul kalem** (permintaan pemilik): judul selalu memakai teks Arab; judul Indonesia hanya saat halaman diterjemahkan (kitab tanpa terjemah: keterangan kecil). Bingkai pita dan kotak dibuang, tulisan berwarna kitab dengan garis pendek.
+
+**v17.9 Ihya': Kitab al-Khauf war-Raja'** (25 Des 2026): n 1634–1692, `khf1`–`khf2`, `jg01`–`jg17`; matan yang menempel sesudah takhrij dipulihkan lewat `potong_jk13.txt`.
