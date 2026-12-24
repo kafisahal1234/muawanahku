@@ -56,12 +56,13 @@ const Ajar = ({ x }) => html`${x.g ? html`<div class="pt-gbr"><${Adegan} g=${x.g
 // v10.8 adegan cerita diputar seperti film: kalimat tiap tokoh dibacakan suaranya sendiri, teksnya muncul di layar, tokoh yang berbicara bergerak
 const namaTokoh = s => (TOKOH[s] || ["", ""])[0];
 function Cerita(p) {
-  const { x } = p, l = dialog(x), [i, setI] = useState(-1), [usai, setUsai] = useState(!l.length || !!p.jadi), stop = useRef(null), mati = useRef(false);
+  const { x } = p, l = dialog(x), [i, setI] = useState(-1), [usai, setUsai] = useState(!l.length || !!p.jadi), stop = useRef(null), mati = useRef(false), awal = useRef(0);
   const putar = () => { if (stop.current) stop.current(); setUsai(false); setI(0); stop.current = bacaDialog(l, k => { if (mati.current) return; if (k < 0) { stop.current = null; setUsai(true); } else setI(k); }); };
-  useEffect(() => { if (usai) return; let w, n = 0; const tunggu = () => { if (sedangBicara() && n++ < 30) w = setTimeout(tunggu, 150); else putar(); }; w = setTimeout(tunggu, 650); return () => { mati.current = true; clearTimeout(w); if (stop.current) stop.current(); }; }, []);
-  const lewati = () => { if (stop.current) stop.current(); stop.current = null; setUsai(true); }, kini = !usai && i >= 0 ? l[i] : null;
-  return html`<div class=${"pt-gbr pt-film" + (x.g.foto ? " foto" : "") + (usai ? "" : " main")}><${Adegan} g=${x.g} aktif=${kini ? kini[0] : ""} />${kini ? html`<p class=${"pt-sub" + (kini[0] === "narator" ? " nr" : "")} key=${i} aria-live="polite">${kini[0] === "narator" ? null : html`<b>${namaTokoh(kini[0])}</b>`}<span>${kini[1]}</span></p>` : null}
+  useEffect(() => { if (usai) return; let n = 0; const tunggu = () => { if (sedangBicara() && n++ < 30) awal.current = setTimeout(tunggu, 150); else putar(); }; awal.current = setTimeout(tunggu, 650); return () => { mati.current = true; clearTimeout(awal.current); if (stop.current) stop.current(); }; }, []);
+  const lewati = () => { clearTimeout(awal.current); if (stop.current) stop.current(); stop.current = null; setUsai(true); }, kini = !usai && i >= 0 ? l[i] : null;
+  return html`<div class=${"pt-gbr pt-film" + (x.g.foto ? " foto" : "") + (usai ? "" : " main")}><${Adegan} g=${x.g} aktif=${kini ? kini[0] : ""} />
       <button type="button" class="pt-film-t" aria-label=${usai ? "Putar adegan lagi" : "Lewati adegan"} onClick=${usai ? putar : lewati}>${usai ? html`<${Icon} n="play" s=${16} />Putar lagi` : html`Lewati<${Icon} n="right" s=${16} w=${2.6} />`}</button></div>
+    ${usai ? null : html`<p class=${"pt-sub" + (kini && kini[0] === "narator" ? " nr" : "")} key=${i} aria-live="polite">${kini && kini[0] !== "narator" ? html`<b>${namaTokoh(kini[0])}</b>` : null}<span>${kini ? kini[1] : "…"}</span></p>`}
     ${usai ? html`<div class="pt-dlg">${l.map((d, k) => html`<p key=${k} class=${d[0] === "narator" ? "nr" : "tk"}>${d[0] === "narator" ? null : html`<b>${namaTokoh(d[0])}</b>`}<span>${d[1]}</span></p>`)}</div>` : null}
     ${x.o && usai ? html`<${Soal} ...${p} cerita=${1} />` : null}`;
 }

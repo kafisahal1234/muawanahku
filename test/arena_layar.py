@@ -18,7 +18,7 @@ with sync_playwright() as p:
     if g.locator("#ti-nama").count(): g.fill("#ti-nama", "Fulan"); g.locator(".ti button[type=submit]").click()
     g.wait_for_selector(".lb-tab button"); tab = lambda i: (g.locator(".lb-tab button").nth(i).click(), g.wait_for_timeout(500))
     cek(g.locator(".lb-tab button").count() == 4, "empat bagian"); cek([x.strip() for x in g.locator(".lb-tab button span").all_inner_texts()] == ["Beranda", "Belajar", "Tantangan", "Juara"], "nama bagian")
-    g.wait_for_selector(".tg-hero"); cek(g.locator(".pt-ragam button").count() == 8, "delapan pilihan main"); foto("1_beranda")
+    g.wait_for_selector(".tg-hero"); cek(g.locator(".pt-ragam button").count() == 9, "sembilan pilihan main"); foto("1_beranda")
     # Tangga Juara: anak tangga 1 dari Beranda, lalu tombol anak tangga berikutnya di hasil
     g.locator(".tg-hero .kl-lanjut").click(); g.wait_for_selector(".pt-kartu")
     for q in range(8):
@@ -28,8 +28,8 @@ with sync_playwright() as p:
     g.locator(".tg-lanjut").click(); g.wait_for_selector(".pt-film", timeout=12000); g.wait_for_selector(".pt-sub", timeout=9000); g.wait_for_timeout(300); cek(g.locator(".pt-sub").count() == 1, "teks dialog di adegan"); foto("3_film_main", False)
     g.locator(".pt-film-t").click(); g.wait_for_timeout(400); cek(g.locator(".pt-dlg p").count() >= 2, "naskah dialog"); foto("4_film_naskah")
     g.evaluate("__nav.go('kuis')"); g.wait_for_selector(".lb-tab button")
-    tab(2); g.wait_for_selector(".tg-bb"); cek(g.locator(".tg-bb").count() == 5, "lima babak"); cek(g.locator(".tg-bb li").count() == 30, "30 anak tangga"); cek(g.locator(".tg-bb li.ok").count() == 1, "satu anak tangga selesai"); foto("5_tantangan")
-    g.locator(".tg-bb li.kunci button").last.click(); g.wait_for_timeout(300); cek(g.locator(".tg-bb").count() == 5, "anak tangga terkunci tidak dibuka")
+    tab(2); g.wait_for_selector(".tg-bb"); cek(g.locator(".tg-bb").count() == 5, "lima babak"); cek(g.locator(".tg-bb li").count() == 30, "30 anak tangga"); cek(g.locator(".tg-bb li.ok").count() == 1, "satu anak tangga selesai"); foto("5_tantangan"); g.locator(".tg-bb .tg-bh").nth(4).click(); g.wait_for_timeout(300); cek(g.locator(".tg-bb.buka").count() == 1, "satu babak terbuka"); foto("5b_babak5", False); g.locator(".tg-bb .tg-bh").nth(0).click(); g.wait_for_timeout(300)
+    g.locator(".tg-bb.buka li.kunci button").last.click(); g.wait_for_timeout(300); cek(g.locator(".tg-bb").count() == 5, "anak tangga terkunci tidak dibuka")
     tab(3); g.wait_for_selector(".pk-kt"); cek(g.locator(".pk-tangga li").count() == 10, "sepuluh pangkat"); foto("6_juara")
     tab(1); g.wait_for_selector(".bl-daftar-t button"); cek(g.locator(".bl-daftar-t button").count() == 14, "14 topik belajar"); foto("7_belajar")
     g.locator(".bl-daftar-t button", has_text="Ayo berwudhu").click(); g.wait_for_selector(".bl-kt"); cek(g.locator(".bl-seg button").count() == 3, "materi, video, lembar kerja"); foto("8_materi")
