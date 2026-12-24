@@ -38,7 +38,7 @@ const tamu = () => !nav.user || nav.user.kind === "tamu";
 // cetakan asli (PDF) hanya untuk akun pondok, jadi tidak ditampilkan kepada tamu
 export const daftarKitab = () => (tamu() ? KITAB.filter(m => m.status !== "rujukan") : KITAB);
 const bisaDibaca = m => m && (m.src === "paket" || m.src === "arbain" || m.src === "teks");
-export const satuan = m => ({ jazariyah: "bab", arbain: "hadits", talim: "halaman", ihya: "halaman", umdah: "bab", kasyifah: "halaman", aqidah: "bagian", baiquniyah: "bagian", waraqat: "bagian", nukhbah: "bagian", ajurumiyah: "bab", tashrif: "bagian", ayyuhal: "bagian", hikam: "bagian", hidayah: "bagian", jalalain: "surah", bulugh: "bab", riyadh: "bab" }[m.k] || (m.src === "teks" ? "halaman" : "fasal"));
+export const satuan = m => ({ jazariyah: "bab", arbain: "hadits", talim: "halaman", ihya: "halaman", umdah: "bab", kasyifah: "halaman", aqidah: "bagian", baiquniyah: "bagian", waraqat: "bagian", nukhbah: "bagian", ajurumiyah: "bab", tashrif: "bagian", ayyuhal: "bagian", hikam: "bagian", hidayah: "bagian", nashaih: "bagian", lubb: "bagian", adabdunya: "bagian", nawabigh: "bagian", jalalain: "surah", bulugh: "bab", riyadh: "bab" }[m.k] || (m.src === "teks" ? "halaman" : "fasal"));
 
 // ---------- pengaturan baca ----------
 const UK_MIN = 70, UK_MAKS = 240, batasUk = u => Math.max(UK_MIN, Math.min(UK_MAKS, u));
@@ -333,7 +333,8 @@ class Lembaran extends Component {
                 return html`<div class="mk-pp"><p class="mk-ar" dir="rtl"><${KataAr} t=${pp.ar} atur=${at} warna=${wm} rapat=${rapat} mulai=${mu} dalam0=${d0} /></p><p class="mk-tr" lang="id">${pp.tr}</p></div>`; }); })()
             : html`<p class="mk-ar" dir="rtl"><${KataAr} t=${b.ar} atur=${at} warna=${wm} rapat=${rapat} /></p>`}
           ${tr && b.tr && b.bait ? html`<p class="mk-tr" lang="id">${b.no ? html`<b>${b.no}. </b>` : null}${b.tr}</p>` : null}
-          ${tr && b.j ? html`<p class="mk-jl">${b.j}</p>` : null}</div>`; })}
+          ${tr && b.j ? html`<p class="mk-jl">${b.j}</p>` : null}
+          ${tr && b.r ? html`<p class="mk-jl mk-ringkas" lang="id"><b>Ringkasan penjelasan (bukan syarah Syekh Nawawi)</b><br />${b.r}</p>` : null}</div>`; })}
       ${tr && !h.polos ? html`<p class="mk-label">Terjemahan disusun dengan bantuan AI, bisa keliru. Rujuk teks Arabnya dan tanyakan gurumu.</p>` : null}
       ${h.sumber ? html`<p class="mk-sumber">${h.sumber}</p>` : null}
       ${catat ? html`<button type="button" class="mk-catat" onClick=${() => A().catat(i)}><b>Catatan saya</b><span>${catat}</span></button>` : null}

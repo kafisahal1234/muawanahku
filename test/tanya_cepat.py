@@ -32,7 +32,7 @@ with sync_playwright() as p:
     g.evaluate("__nav.go('tanyaKitab',{q:'apa saja yang membatalkan wudhu',t:2})"); g.wait_for_selector(".jk-buku", timeout=30000); g.wait_for_selector(".sj-inti", timeout=60000)
     g.evaluate("__nav.go('maktabah')"); g.wait_for_selector("input[aria-label='Cari di Maktabah']"); g.fill("input[aria-label='Cari di Maktabah']", "apa saja rukun iman")
     g.wait_for_selector(".mk-jawab", timeout=30000); cek(lebar() <= 0, "Maktabah meluber"); cek("Bukan fatwa" in g.locator(".mk-jawab-ingat").inner_text() and "orang yang lebih paham" in g.locator(".mk-jawab-ingat").inner_text(), "pengingat di Maktabah")
-    for k in ('baiquniyah', 'waraqat', 'nukhbah', 'hidayah', 'umdah'):  # kitab paket harus punya halaman info dan isi yang terbuka
+    for k in ('baiquniyah', 'waraqat', 'nukhbah', 'hidayah', 'umdah', 'nashaih', 'lubb', 'adabdunya'):  # kitab paket harus punya halaman info dan isi yang terbuka
         g.evaluate(f"__nav.go('maktabahKitab',{{k:'{k}'}})"); g.wait_for_selector(".mk-kartu", timeout=30000)
         g.evaluate(f"__nav.go('maktabahBaca',{{k:'{k}',n:0,tr:1}})"); g.wait_for_selector(".mk-bait, .mk-pp, .mk-blok", timeout=30000); cek(lebar() <= 0, "kitab meluber " + k)
     b.close()
