@@ -73,17 +73,19 @@ export function lingkup() {
 const ALIAS = { halaqah: "tahfidz", hafalan: "tahfidz", kbm: "mapel", motd: "pelanggaran", kes: "pelanggaran" };
 const pengampu = (mp, k) => (L.jadwalAll().find(j => j.mapel === mp && j.kelas === k) || {}).guru || ((L.pengampu(mp, k) || {}).id);
 const totalSemua = list => list.reduce((n, s) => n + L.barisTotal(L.hafalan(s)), 0);
+// v12.x penanda kelengkapan absen (rumus kehadiran tetap: hadir ÷ sesi yang sudah diabsen)
+const BL = l => (l.kurang ? " (data belum lengkap)" : "");
 
 // Tabel rekap (untuk unduhan): ringkasan per kelompok + rincian per santri
 function tabel(tab, lk, rg) {
   if (tab === "tahfidz") return { judul: "Rekap Tahfidz", ringkas: { kol: ["Halaqah", "Guru", "Santri", "Absen terisi (guru)", "Kehadiran santri", "Hafalan baru periode ini", "Rata total hafalan"], rows: lk.hqs.map(h => { const k = L.kinerjaHalaqah(h.id, rg), l = L.santriHalaqah(h.id), baru = l.reduce((n, s) => n + L.hafalanDalam(s.id, rg).baris, 0);
-      return [h.nama, (L.staffById(h.guru) || {}).nama || "—", l.length, `${k.isi}/${k.sesi} (${P2(k.pct)})`, P2(rata(l.map(s => L.kehadiranHalaqah(s.id, rg).pct))), L.fmtBaris(baru), L.fmtBaris(l.length ? Math.round(totalSemua(l) / l.length) : 0)]; }) },
+      return [h.nama, (L.staffById(h.guru) || {}).nama || "—", l.length, `${k.isi}/${k.sesi} (${P2(k.pct)})`, P2(rata(l.map(s => L.kehadiranHalaqah(s.id, rg).pct))) + BL(L.lengkapAbsen(k)), L.fmtBaris(baru), L.fmtBaris(l.length ? Math.round(totalSemua(l) / l.length) : 0)]; }) },
     rinci: { kol: ["Santri", "Halaqah", "H", "S", "I", "A", "Belum diabsen", "Kehadiran", "Hafalan baru", "Hari setor", "Tasmi' lulus", "Total hafalan"], rows: lk.hqs.flatMap(h => L.santriHalaqah(h.id).map(s => { const k = L.kehadiranHalaqah(s.id, rg), x = L.hafalanDalam(s.id, rg);
-      return [s.nama, h.nama, k.H, k.S, k.I, k.A, k.kosong, P2(k.pct), L.fmtBaris(x.baris), x.hari, x.tasmi.length ? "Juz " + x.tasmi.join(", ") : "—", L.fmtJumlah(L.hafalan(s))]; })) } };
+      return [s.nama, h.nama, k.H, k.S, k.I, k.A, k.kosong, P2(k.pct) + BL(L.lengkapAbsen(k)), L.fmtBaris(x.baris), x.hari, x.tasmi.length ? "Juz " + x.tasmi.join(", ") : "—", L.fmtJumlah(L.hafalan(s))]; })) } };
   if (tab === "mapel") return { judul: "Rekap Mapel", ringkas: { kol: ["Mapel", "Kelas", "Guru", "Pertemuan terlaksana", "Kehadiran santri", "Projek periode ini"], rows: lk.pairs.map(([mp, k]) => { const g = pengampu(mp, k), kj = L.kinerjaMapel(g, rg, k), pj = L.projekDalam(mp, k, rg);
-      return [L.mapelById(mp).nama, k, (L.staffById(g) || {}).nama || "—", `${kj.absen}/${kj.sesi} (${P2(kj.pct)})`, P2(rata(L.santriKelas(k).map(s => L.kehadiranKelas(s.id, mp, rg).pct))), pj.length ? pj.map(p => `${p.nama} (${L.fmtShort(p.tgl)}, rata ${p.rata ?? "—"})`).join("; ") : "—"]; }) },
-    rinci: { kol: ["Santri", "Mapel", "Kelas", "Hadir", "Pertemuan", "Kehadiran", "Nilai projek periode ini"], rows: lk.pairs.flatMap(([mp, k]) => { const pj = L.projekDalam(mp, k, rg); return L.santriKelas(k).map(s => { const kh = L.kehadiranKelas(s.id, mp, rg);
-      return [s.nama, L.mapelById(mp).nama, k, kh.H || 0, kh.sesi || 0, P2(kh.pct), pj.length ? pj.map(p => `${p.nama}: ${p.nilai[s.id] ?? "—"}`).join("; ") : "—"]; }); }) } };
+      return [L.mapelById(mp).nama, k, (L.staffById(g) || {}).nama || "—", `${kj.absen}/${kj.sesi} (${P2(kj.pct)})`, P2(rata(L.santriKelas(k).map(s => L.kehadiranKelas(s.id, mp, rg).pct))) + BL(L.lengkapAbsen(kj)), pj.length ? pj.map(p => `${p.nama} (${L.fmtShort(p.tgl)}, rata ${p.rata ?? "—"})`).join("; ") : "—"]; }) },
+    rinci: { kol: ["Santri", "Mapel", "Kelas", "Hadir", "Pertemuan diabsen", "Kehadiran", "Nilai projek periode ini"], rows: lk.pairs.flatMap(([mp, k]) => { const pj = L.projekDalam(mp, k, rg); return L.santriKelas(k).map(s => { const kh = L.kehadiranKelas(s.id, mp, rg);
+      return [s.nama, L.mapelById(mp).nama, k, kh.H || 0, `${kh.tot || 0} dari ${kh.sesi || 0}`, P2(kh.pct) + BL(L.lengkapAbsen(kh)), pj.length ? pj.map(p => `${p.nama}: ${p.nilai[s.id] ?? "—"}`).join("; ") : "—"]; }); }) } };
   if (tab === "pelanggaran") return { judul: "Rekap Pelanggaran", ringkas: { kol: ["Kelompok", "Santri", "Ringan (MOTD)", "Poin ringan", "Sedang", "Berat", "Poin sedang–berat"], rows: lk.kelPel.map(g => { const xs = g.list.map(s => L.pelanggaranDalam(s.id, rg)), sum = f => xs.reduce((n, x) => n + x[f], 0);
       return [g.nama, g.list.length, sum("ringan"), sum("poinRingan"), sum("sedang"), sum("berat"), sum("poinSB")]; }) },
     rinci: { kol: ["Santri", "Kelompok", "Alpa", "Masbuq", "Ringan", "Sedang", "Berat", "Poin total", "Pelanggaran BAP"], rows: lk.kelPel.flatMap(g => g.list.map(s => { const x = L.pelanggaranDalam(s.id, rg);
@@ -97,20 +99,20 @@ function unduhRekap(tab, lk, rg, fmt) {
   if (fmt === "excel") return unduhExcel(nama, [{ nama: "Ringkasan", judul: `${t.judul} · ${rg.label}`, ...t.ringkas }, { nama: "Rincian per santri", judul: `${t.judul} · ${rg.label}`, ...t.rinci }].map(({ nama, judul, kol, rows }) => ({ nama, judul, kol, rows })));
   const rh = L.rentangHitung(rg);
   if (fmt === "pdf") return unduhPdf(nama, () => tabelKePdf({ judul: t.judul, sub: `${rg.label}${rh.kosong ? "" : ` · dihitung ${L.fmtTgl(rh.dari, false)} – ${L.fmtTgl(rh.sampai, false)}`}`,
-    catatan: "Persentase = yang tercatat dibagi hari/sesi aktif. Hari tanpa input dihitung 0. Hafalan: 15 baris = 1 halaman, 20 halaman = 1 juz.",
+    catatan: "Kehadiran = hadir dibagi sesi/pertemuan yang sudah diabsen (yang belum diabsen tidak dihitung); \"data belum lengkap\" = kurang dari 80% sesi/pertemuan sudah diabsen. Mutaba'ah = dari hari yang diisi; bila hari terisi kurang dari 80%, nilai dipotong sebanding (paling banyak 40%). Hafalan: 15 baris = 1 halaman; Juz 30 = 23 halaman, juz lain 20 halaman.",
     oleh: `Dicetak oleh ${me().nama}, ${L.fmtTgl(L.today())} · MuawanahQu`, bagian: [{ judul: "Ringkasan", ...t.ringkas }, { judul: "Rincian per santri", ...t.rinci }],
     ttd: ttdUntukPdf({ tahfidz: "tahfidz", halaqah: "tahfidz", mapel: "mapel", kbm: "mapel", pelanggaran: "kesantrian", mut: "asrama", motd: "asrama" }[tab] || "") }));
   const tb = x => `<table><tr>${x.kol.map(k => `<th>${esc(k)}</th>`).join("")}</tr>${x.rows.map(r => `<tr>${r.map(v => `<td>${esc(v)}</td>`).join("")}</tr>`).join("")}</table>`;
   const body = `<h1>${esc(t.judul.toUpperCase())}<br><span class="small">${esc(rg.label)}${rh.kosong ? "" : ` · dihitung ${L.fmtTgl(rh.dari, false)} – ${L.fmtTgl(rh.sampai, false)}`}</span></h1>
-    <p class="small">Persentase = yang tercatat dibagi hari/sesi aktif. Hari tanpa input dihitung 0. Hafalan: 15 baris = 1 halaman, 20 halaman = 1 juz. Dicetak oleh ${esc(me().nama)}, ${L.fmtTgl(L.today())}.</p>
+    <p class="small">Kehadiran = hadir dibagi sesi/pertemuan yang sudah diabsen (yang belum diabsen tidak dihitung); &quot;data belum lengkap&quot; = kurang dari 80% sesi/pertemuan sudah diabsen. Mutaba'ah = dari hari yang diisi; bila hari terisi kurang dari 80%, nilai dipotong sebanding (paling banyak 40%). Hafalan: 15 baris = 1 halaman; Juz 30 = 23 halaman, juz lain 20 halaman. Dicetak oleh ${esc(me().nama)}, ${L.fmtTgl(L.today())}.</p>
     <h2>Ringkasan</h2>${tb(t.ringkas)}<h2>Rincian per santri</h2>${t.rinci.rows.length ? tb(t.rinci) : "<p>Tidak ada data.</p>"}`;
   return unduh(nama + ".html", docHtml(t.judul, body));
 }
 
-const HINT = { tahfidz: "Hafalan baru = ziyadah lulus dalam periode: 15 baris = 1 halaman, 20 halaman = 1 juz. Kehadiran = sesi tercatat hadir dibagi sesi aktif; sesi yang tidak diabsen dihitung 0.",
-  mapel: "Kehadiran dibagi pertemuan terjadwal pada hari KBM aktif. Projek dihitung dari tanggal projek di menu Input Nilai.",
+const HINT = { tahfidz: "Hafalan baru = ziyadah lulus dalam periode: 15 baris = 1 halaman (Juz 30 = 23 halaman, juz lain 20 halaman). Kehadiran = sesi hadir dibagi sesi yang sudah diabsen; sesi yang belum diabsen tidak dihitung. Di sampingnya ditulis berapa sesi yang sudah diabsen, dan \"data belum lengkap\" bila kurang dari 80%.",
+  mapel: "Kehadiran = hadir dibagi pertemuan yang sudah diabsen; pertemuan yang belum diabsen tidak dihitung. Di sampingnya ditulis berapa pertemuan yang sudah diabsen, dan \"data belum lengkap\" bila kurang dari 80%. Projek dihitung dari tanggal projek di menu Input Nilai.",
   pelanggaran: "Ringan = dari MOTD (alpa/masbuq): sifatnya teguran dan hukuman ringan. Sedang dan berat = dari BAP Kesantrian.",
-  mut: "Persentase = yang tercatat dibagi hari aktif asrama. Hari yang tidak diinput dihitung 0." };
+  mut: "Ibadah & adab dihitung dari hari yang diisi. Bila hari yang diisi kurang dari 80% hari yang harus diisi, nilainya dipotong sebanding (potongan paling banyak 40%). Hari wali asrama berhalangan atau santri izin tidak dihitung." };
 // Rekap dibuka dari menu masing-masing modul; tab dikunci sesuai modul (Tahfidz, Kurikulum/Mapel, Kesantrian, Asrama)
 const MODUL_TAB = { tahfidz: ["tahfidz"], mapel: ["mapel"], kurikulum: ["mapel"], kesantrian: ["pelanggaran", "mut"], asrama: ["pelanggaran", "mut"] };
 const MODUL_JUDUL = { tahfidz: "Rekap Tahfidz", mapel: "Rekap Kelas", kurikulum: "Rekap Kurikulum", kesantrian: "Rekap Kesantrian", asrama: "Rekap Asrama" };
@@ -140,7 +142,7 @@ function RekapTahfidzP({ hqs, rg }) {
   return html`${hqs.map(h => { const k = L.kinerjaHalaqah(h.id, rg), list = L.santriHalaqah(h.id), xs = list.map(s => L.hafalanDalam(s.id, rg)), baru = xs.reduce((n, x) => n + x.baris, 0);
     const kh = rata(list.map(s => L.kehadiranHalaqah(s.id, rg).pct)), tot = list.length ? Math.round(totalSemua(list) / list.length) : 0;
     return html`<${Kartu} title=${h.nama} sub=${`${list.length} santri · absen guru ${k.isi}/${k.sesi} sesi · ${xs.filter(x => x.setor).length} santri setor`} onClick=${() => nav.go("rekapDetail", { jenis: "tahfidz", hid: h.id, pj: rg })}
-      stats=${[["Absensi santri", kh], ["Hafalan baru periode ini", null, list.length ? `rata ${L.fmtBaris(Math.round(baru / list.length))}/santri` : null, L.fmtBaris(baru)], ["Total hafalan", null, "rata per santri", L.fmtBaris(tot)]]} />`; })}`;
+      stats=${[["Absensi santri", kh, L.lengkapAbsen(k).teks], ["Hafalan baru periode ini", null, list.length ? `rata ${L.fmtBaris(Math.round(baru / list.length))}/santri` : null, L.fmtBaris(baru)], ["Total hafalan", null, "rata per santri", L.fmtBaris(tot)]]} />`; })}`;
 }
 function RekapMapelP({ lk, rg }) {
   const mps = [...new Set(lk.pairs.map(([mp]) => mp))], milik = (lk.m.ajar || []).map(([mp]) => mp).find(x => mps.includes(x));
@@ -150,7 +152,7 @@ function RekapMapelP({ lk, rg }) {
   ${pairs.map(([mp, k]) => { const g = pengampu(mp, k), kj = L.kinerjaMapel(g, rg, k), pj = L.projekDalam(mp, k, rg), n = L.santriKelas(k).length;
     const kh = rata(L.santriKelas(k).map(s => L.kehadiranKelas(s.id, mp, rg).pct));
     return html`<${Kartu} title=${`${L.mapelById(mp).nama} · Kelas ${k}`} sub=${`${(L.staffById(g) || {}).pendek || "—"} · ${n} santri`} onClick=${() => nav.go("rekapDetail", { jenis: "mapel", mapel: mp, kelas: k, pj: rg })}
-      stats=${[["Absensi santri", kh], ["Pertemuan terlaksana", kj.pct, `${kj.absen}/${kj.sesi}`], ["Projek", null, "periode ini", String(pj.length)]]}>
+      stats=${[["Absensi santri", kh, L.lengkapAbsen(kj, "pertemuan").teks], ["Pertemuan terlaksana", kj.pct, `${kj.absen}/${kj.sesi}`], ["Projek", null, "periode ini", String(pj.length)]]}>
       ${pj.length ? html`<div class="rk-pj">${pj.map(p => html`<div><span><b>${p.nama}</b><small>${L.fmtTgl(p.tgl)} · ${p.dinilai}/${n} dinilai</small></span><em class=${p.rata == null ? "" : p.rata < L.KKM ? "t-red" : "t-green"}>${p.rata ?? "—"}</em></div>`)}</div>` : html`<p class="rk-kosong">Belum ada projek pada periode ini.</p>`}</${Kartu}>`; })}`;
 }
 function RekapPelP({ lk, rg }) {
@@ -176,9 +178,9 @@ export function RekapDetail({ jenis: j0, aid, hid, kelas, mapel, pondok, pj }) {
   const pjk = jenis === "mapel" ? L.projekDalam(mapel, kelas, rg) : [];
   const rows = list.map(s => {
     if (jenis === "tahfidz") { const k = L.kehadiranHalaqah(s.id, rg), x = L.hafalanDalam(s.id, rg);
-      return [s, k.pct, `Hadir ${P(k.pct)} (H ${k.H} · S ${k.S} · I ${k.I} · A ${k.A}${k.kosong ? ` · ${k.kosong} belum diabsen` : ""}) · total hafalan ${L.fmtJumlah(L.hafalan(s))}${x.tasmi.length ? " · tasmi' Juz " + x.tasmi.join(", ") : ""}`, L.fmtBaris(x.baris), x.baris]; }
+      return [s, k.pct, `${L.teksHadir(k)} (H ${k.H} · S ${k.S} · I ${k.I} · A ${k.A}) · total hafalan ${L.fmtJumlah(L.hafalan(s))}${x.tasmi.length ? " · tasmi' Juz " + x.tasmi.join(", ") : ""}`, L.fmtBaris(x.baris), x.baris]; }
     if (jenis === "mapel") { const k = L.kehadiranKelas(s.id, mapel, rg), nil = pjk.map(p => p.nilai[s.id]).filter(v => v !== "" && v != null).map(Number);
-      return [s, k.pct, `Hadir ${P(k.pct)} (${k.H || 0}/${k.sesi || 0} pertemuan)${pjk.length ? " · " + pjk.map(p => `${p.nama}: ${p.nilai[s.id] ?? "—"}`).join(" · ") : ""}`, nil.length ? "Projek " + Math.round(nil.reduce((a, b) => a + b, 0) / nil.length) : P(k.pct), k.pct ?? -1]; }
+      return [s, k.pct, `${L.teksHadir(k, "pertemuan")} (hadir ${k.H || 0}×)${pjk.length ? " · " + pjk.map(p => `${p.nama}: ${p.nilai[s.id] ?? "—"}`).join(" · ") : ""}`, nil.length ? "Projek " + Math.round(nil.reduce((a, b) => a + b, 0) / nil.length) : P(k.pct), k.pct ?? -1]; }
     if (jenis === "pelanggaran") { const x = L.pelanggaranDalam(s.id, rg), po = x.poinRingan + x.poinSB;
       return [s, null, `Ringan ${x.ringan} (alpa ${x.alpa} · masbuq ${x.masbuq}) · sedang ${x.sedang} · berat ${x.berat}${x.bap.length ? " · " + x.bap.map(b => b.pelanggaranNama).join(", ") : ""}`, `${po} poin`, -po]; }
     const k = L.mutPersen(s.id, rg); return [s, k.ibadah == null ? null : Math.round((k.ibadah + k.adab) / 2), `Ibadah ${P(k.ibadah)} · Adab ${P(k.adab)} · diinput ${k.isi}/${k.hari} hari${k.menyusul ? ` (${k.menyusul} menyusul)` : ""}${k.dikecualikan ? ` · ${k.dikecualikan} hari tidak dinilai` : ""}`];
@@ -187,7 +189,7 @@ export function RekapDetail({ jenis: j0, aid, hid, kelas, mapel, pondok, pj }) {
   return html`<${SubHeader} title=${judul} sub=${`${nm} · ${rg.label}`} />
     <div class="wrap">${pjk.length ? html`<${Card} title="Projek periode ini"><div class="rk-pj">${pjk.map(p => html`<div><span><b>${p.nama}</b><small>${L.fmtTgl(p.tgl)} · ${p.dinilai}/${list.length} dinilai</small></span><em class=${p.rata == null ? "" : p.rata < L.KKM ? "t-red" : "t-green"}>${p.rata ?? "—"}</em></div>`)}</div></${Card}>` : null}
     <${KartuAI} judul="Analisis AI" tombol="Analisis rekap ini" ket="AI merangkum temuan penting dan saran tindak lanjut dari data di bawah."
-      buat=${() => tanyaAI({ sistem: SISTEM_DASAR, teks: `Analisis rekap pondok berikut untuk pimpinan.\nJenis: ${judul}\nKelompok: ${nm}\nPeriode: ${rg.label}\nCatatan: hari/sesi tanpa input dihitung tidak terlaksana; 15 baris = 1 halaman, 20 halaman = 1 juz; pelanggaran ringan dari MOTD (teguran), sedang-berat dari BAP.\nData per santri (nama: nilai · rincian):\n${rows.map(([s, v, sub, teks]) => `${s.nama}: ${teks != null ? teks : v == null ? "belum ada data" : v + "%"} · ${sub}`).join("\n")}\n\nFormat jawaban: 1 kalimat kesimpulan umum, lalu butir "- " berisi: santri yang perlu perhatian (maks. 5 nama), pola yang terlihat, dan 2–3 saran tindak lanjut yang konkret. Maksimal 150 kata.` })} />
+      buat=${() => tanyaAI({ sistem: SISTEM_DASAR, teks: `Analisis rekap pondok berikut untuk pimpinan.\nJenis: ${judul}\nKelompok: ${nm}\nPeriode: ${rg.label}\nCatatan: kehadiran = hadir dibagi sesi/pertemuan yang sudah diabsen (yang belum diabsen tidak dihitung; bila kurang dari 80% sudah diabsen, datanya belum lengkap); 15 baris = 1 halaman, 20 halaman = 1 juz; pelanggaran ringan dari MOTD (teguran), sedang-berat dari BAP.\nData per santri (nama: nilai · rincian):\n${rows.map(([s, v, sub, teks]) => `${s.nama}: ${teks != null ? teks : v == null ? "belum ada data" : v + "%"} · ${sub}`).join("\n")}\n\nFormat jawaban: 1 kalimat kesimpulan umum, lalu butir "- " berisi: santri yang perlu perhatian (maks. 5 nama), pola yang terlihat, dan 2–3 saran tindak lanjut yang konkret. Maksimal 150 kata.` })} />
     <${Card}>${rows.length ? html`<div class="list">${rows.map(([s, v, sub, teks]) => html`<${Row} name=${s.nama} sub=${sub} right=${html`<${Pill} t=${teks != null ? teks : P(v)} tone=${nada(jenis, v, teks)} />`} onClick=${() => nav.go("santri", { sid: s.id })} />`)}</div>`
       : html`<${Empty} t=${jenis === "pelanggaran" ? "Tidak ada pelanggaran pada periode ini." : "Belum ada data."} icon="check" />`}</${Card}>
     <${Hint}>${HINT[jenis]}</${Hint}></div>`;
@@ -308,7 +310,7 @@ export function WaliRekap() {
 export function ringkasRekapWali(s, rg) {
   const kh = L.kehadiranHalaqah(s.id, rg), hf = L.hafalanDalam(s.id, rg), h = L.hafalan(s), c = L.capaianJuz(s), mp = L.mutPersen(s.id, rg), pl = L.pelanggaranDalam(s.id, rg);
   const kk = rata(DATA.mapel.map(m => L.kehadiranKelas(s.id, m.id, rg).pct)), r = L.rentangHitung(rg), nama = s.panggilan || s.nama.split(" ")[0];
-  const iz = r.kosong ? 0 : all("izin").filter(i => i.santri === s.id && i.keluar && i.keluar.slice(0, 10) >= r.dari && i.keluar.slice(0, 10) <= r.sampai).length;
+  const iz = r.kosong ? 0 : all("izin").filter(i => i.santri === s.id && i.keluar && L.tglWib(i.keluar) >= r.dari && L.tglWib(i.keluar) <= r.sampai).length;
   const catatan = pl.bap.length + pl.ringan + pl.sedang + pl.berat > 0;
   const kata = v => (v == null ? null : v >= 90 ? "Sangat baik" : v >= 75 ? "Baik" : v >= 60 ? "Cukup" : "Perlu bimbingan");
   const ibadah = rata([mp.ibadah, mp.adab]), hadir = rata([kh.pct, kk]);

@@ -111,7 +111,7 @@ export function NilaiPilih({ mapel }) {
   useApp();
   const st = me(), m = L.mapelById(mapel);
   return html`<${SubHeader} title="Input Nilai" sub=${m.nama} /><div class="wrap"><${Card}><div class="list">
-    ${kelasAjar(st, mapel).map(k => { const ss = L.santriKelas(k), kr = ss.filter(x => L.kurangNilai(x.id, mapel).length).length, kosong = ss.length && ss.every(x => L.kurangNilai(x.id, mapel).length >= 3);
+    ${kelasAjar(st, mapel).map(k => { const ss = L.santriKelas(k), kr = ss.filter(x => L.kurangNilai(x.id, mapel).length).length, kosong = ss.length && ss.every(x => L.nilaiKosong(x.id, mapel));
       return html`<${Row} name=${"Kelas " + k} sub=${ss.length ? `${ss.length} santri` : "Belum ada santri"} icon=${html`<${Icon} n="edit" s=${18} />`}
         right=${html`<${Pill} t=${!ss.length ? "—" : kosong ? "Belum diisi" : kr ? kr + " belum lengkap" : "Lengkap"} tone=${!kr ? "green" : kosong ? "muted" : "red"} />`} onClick=${() => nav.go("nilaiMapel", { mapel, kelas: k })} />`; })}</div></${Card}>
     <p class="fab-note">Nilai yang tidak diisi dihitung 0 di rapor. Pastikan semua sudah lengkap sebelum rapor dicetak.</p></div>`;
@@ -209,5 +209,5 @@ export function RekapKelas({ mapel, kelas }) {
     <div class="wrap rp-wrap">${p.bar}
       ${mapel ? html`<${Evaluasi} judulLuar=${false} ev=${denganLalu(x => evMapel([[mapel, kelas]], x, { nilai: p.jenis !== "bulanan" }), p.jenis, p.rg)} /><${SekatRinci} t="Rincian per santri" />` : null}
       <${Panel} ic="users" warna="hijau" judul="Kehadiran santri" ket="Dari pertemuan yang sudah diabsen" persen besar=${(v => (v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) + "%" : null))(list.map(s => L.kehadiranKelas(s.id, mapel, p.rg).pct).filter(x => x != null))}
-        rows=${list.map(s => { const k = L.kehadiranKelas(s.id, mapel, p.rg); return { nama: s.nama, sub: k.tot ? `${k.tot} pertemuan${k.A ? ` · alpa ${k.A}` : ""}` : "", nilai: k.pct, v: k.pct == null ? "—" : k.pct + "%" }; })} /></div>`;
+        rows=${list.map(s => { const k = L.kehadiranKelas(s.id, mapel, p.rg); return { nama: s.nama, sub: k.sesi ? `${L.lengkapAbsen(k, "pertemuan").teks}${k.A ? ` · alpa ${k.A}` : ""}` : "", nilai: k.pct, v: k.pct == null ? "—" : k.pct + "%" }; })} /></div>`;
 }
