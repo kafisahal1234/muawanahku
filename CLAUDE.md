@@ -67,7 +67,7 @@ Uji lain ada di `test/`; cara menjalankan dan hasil yang diharapkan tertulis di 
 - Terjemah tampil per paragraf pendek (±30 kata Arab), Arab lalu artinya.
 
 ### Judul, pembukaan, dan penutup
-Berlaku untuk semua kitab, supaya judul tidak terbaca sebagai isi:
+Berlaku untuk semua kitab, supaya judul tidak terbaca sebagai isi. Kodenya masuk lewat PR 166; bila `src/ujung_kitab.js` belum ada di `main`, PR itu belum digabung, jadi jangan membuat versi sendiri.
 
 | Bagian | Tampilan |
 |---|---|
@@ -76,7 +76,7 @@ Berlaku untuk semua kitab, supaya judul tidak terbaca sebagai isi:
 | Pembukaan (muqaddimah) dan penutup (khatimah) | bingkai emas |
 
 - Digambar `JudulHal` di `src/maktabah.js`; penandanya (`awalBab`, `jns`) dihitung `halamanDari` di `src/maktabah_isi.js`. Kitab baru ikut sendiri asalkan `bab` dan `judul` tiap halaman diisi benar. Jangan membuat gaya judul lain.
-- Judul Arab dan Indonesia selalu tampil. Judul yang terselip di dalam isi dipindah menjadi judul sesuai naskahnya.
+- Judul Arab dan Indonesia selalu tampil. Judul Kitab, Bab, atau Fasal yang tertulis di awal paragraf dibedakan tampilannya oleh `src/judul_dalam.js` tanpa mengubah teksnya (daftar `BUKAN` = yang bukan judul).
 - Setiap kitab sebaiknya punya pembukaan dan penutup, **tetapi hanya dari naskah asli pengarang atau pensyarahnya**. Yang belum ikut tersalin ditambahkan di `src/ujung_kitab.js` (`UJUNG`, wajib ber-`sumber`); penutup yang menyambung di halaman terakhir ditandai lewat `LETAK_TUTUP`.
 - Memang tidak ada di naskah sumber kita, jangan dikarang: penutup Nihayatuz Zain dan Nashaihul 'Ibad, muqaddimah Al-Amtsilah At-Tashrifiyah; Al-Ajurumiyah dan Al-Hikam langsung ke isi; Al-Jaziri hanya juz 1 sampai 4.
 - Kitab bertahap (Ihya', Adabud Dunya wad Din): penutup ditambahkan saat kitabnya selesai.
