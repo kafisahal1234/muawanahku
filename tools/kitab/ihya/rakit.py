@@ -156,7 +156,23 @@ BAG = [("muqad", "Muqaddimah", "خُطْبَةُ الْكِتَابِ"), ("ilmu1
        ("akh10", "Akhlak Nabi: Keberanian beliau", "بَيَانُ شَجَاعَتِهِ"),
        ("akh11", "Akhlak Nabi: Kerendahan hati beliau", "بَيَانُ تَوَاضُعِهِ"),
        ("akh12", "Akhlak Nabi: Rupa dan bentuk tubuh beliau", "بَيَانُ صُوْرَتِهِ وَخِلْقَتِهِ"),
-       ("akh13", "Akhlak Nabi: Mukjizat dan tanda kebenaran beliau", "بَيَانُ مُعْجِزَاتِهِ وَآيَاتِهِ الدَّالَّةِ عَلٰى صِدْقِهِ")]
+       ("akh13", "Akhlak Nabi: Mukjizat dan tanda kebenaran beliau", "بَيَانُ مُعْجِزَاتِهِ وَآيَاتِهِ الدَّالَّةِ عَلٰى صِدْقِهِ"),
+       ("qlb0", "Kitab Keajaiban Hati: pembukaan", "كِتَابُ شَرْحِ عَجَائِبِ الْقَلْبِ"),
+       ("qlb1", "Keajaiban Hati: Arti nafsu, ruh, hati, dan akal", "بَيَانُ مَعْنَى النَّفْسِ وَالرُّوْحِ وَالْقَلْبِ وَالْعَقْلِ"),
+       ("qlb2", "Keajaiban Hati: Tentara hati", "بَيَانُ جُنُوْدِ الْقَلْبِ"),
+       ("qlb3", "Keajaiban Hati: Perumpamaan hati dengan tentara batinnya", "بَيَانُ أَمْثِلَةِ الْقَلْبِ مَعَ جُنُوْدِهِ الْبَاطِنَةِ"),
+       ("qlb4", "Keajaiban Hati: Kekhususan hati manusia", "بَيَانُ خَاصِّيَّةِ قَلْبِ الْإِنْسَانِ"),
+       ("qlb5", "Keajaiban Hati: Kumpulan sifat hati", "بَيَانُ مَجَامِعِ أَوْصَافِ الْقَلْبِ وَأَمْثِلَتِهِ"),
+       ("qlb6", "Keajaiban Hati: Perumpamaan hati terhadap ilmu", "بَيَانُ مَثَلِ الْقَلْبِ بِالْإِضَافَةِ إِلَى الْعُلُوْمِ"),
+       ("qlb7", "Keajaiban Hati: Hati terhadap macam-macam ilmu", "بَيَانُ حَالِ الْقَلْبِ بِالْإِضَافَةِ إِلٰى أَقْسَامِ الْعُلُوْمِ"),
+       ("qlb8", "Keajaiban Hati: Beda ilham dan belajar", "بَيَانُ الْفَرْقِ بَيْنَ الْإِلْهَامِ وَالتَّعَلُّمِ"),
+       ("qlb9", "Keajaiban Hati: Beda dua kedudukan dengan perumpamaan", "بَيَانُ الْفَرْقِ بَيْنَ الْمَقَامَيْنِ بِمِثَالٍ مَحْسُوْسٍ"),
+       ("qlb10", "Keajaiban Hati: Dalil bagi jalan ahli tasawuf", "بَيَانُ شَوَاهِدِ الشَّرْعِ عَلٰى صِحَّةِ طَرِيْقِ أَهْلِ التَّصَوُّفِ"),
+       ("qlb11", "Keajaiban Hati: Waswas setan dan cara melawannya", "بَيَانُ تَسَلُّطِ الشَّيْطَانِ عَلَى الْقَلْبِ بِالْوَسْوَاسِ"),
+       ("qlb12", "Keajaiban Hati: Pintu masuk setan ke hati", "بَيَانُ تَفْصِيْلِ مَدَاخِلِ الشَّيْطَانِ إِلَى الْقَلْبِ"),
+       ("qlb13", "Keajaiban Hati: Bisikan hati yang dimaafkan dan yang dituntut", "بَيَانُ مَا يُؤَاخَذُ بِهِ الْعَبْدُ مِنْ وَسَاوِسِ الْقُلُوْبِ"),
+       ("qlb14", "Keajaiban Hati: Apakah waswas terputus saat zikir", "بَيَانُ أَنَّ الْوَسْوَاسَ هَلْ يَنْقَطِعُ عِنْدَ الذِّكْرِ"),
+       ("qlb15", "Keajaiban Hati: Hati yang berbolak-balik", "بَيَانُ سُرْعَةِ تَقَلُّبِ الْقَلْبِ")]
 d = {"id": "ihya", "judul": "Ihya' Ulumiddin", "ar": "إِحْيَاءُ عُلُوْمِ الدِّيْنِ", "satuan": "Halaman", "bagian": [{"id": i, "j": j, "ar": a, "fasal": [f["n"] for f in fasal if f["b"] == i]} for i, j, a in BAG if tulis[i]],
      "fasal": [{k: v for k, v in f.items() if k != "b"} for f in fasal]}
 OUT = os.path.join(D, "../../../src/kitab_ihya.js")
