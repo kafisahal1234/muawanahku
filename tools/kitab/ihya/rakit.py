@@ -142,7 +142,21 @@ BAG = [("muqad", "Muqaddimah", "خُطْبَةُ الْكِتَابِ"), ("ilmu1
        ("sam3", "Sama', bab 1: Dalil yang mengharamkan dan jawabannya", "حُجَجُ الْقَائِلِيْنَ بِالتَّحْرِيْمِ"),
        ("sam4", "Sama', bab 2: Memahami yang didengar", "الْمَقَامُ الْأَوَّلُ: الْفَهْمُ"),
        ("sam5", "Sama', bab 2: Wajd", "الْمَقَامُ الثَّانِيْ: الْوَجْدُ"),
-       ("sam6", "Sama', bab 2: Adab mendengarkan", "الْمَقَامُ الثَّالِثُ: آدَابُ السَّمَاعِ")]
+       ("sam6", "Sama', bab 2: Adab mendengarkan", "الْمَقَامُ الثَّالِثُ: آدَابُ السَّمَاعِ"),
+       ("akh0", "Akhlak Nabi: Pembukaan Kitab Adab Kehidupan dan Akhlak Kenabian", "خُطْبَةُ كِتَابِ آدَابِ الْمَعِيْشَةِ وَأَخْلَاقِ النُّبُوَّةِ"),
+       ("akh1", "Akhlak Nabi: Didikan Allah kepada Nabi dengan Al-Qur'an", "بَيَانُ تَأْدِيْبِ اللهِ تَعَالٰى حَبِيْبَهُ مُحَمَّدًا بِالْقُرْآنِ"),
+       ("akh2", "Akhlak Nabi: Himpunan keindahan akhlak beliau", "بَيَانُ جُمْلَةٍ مِنْ مَحَاسِنِ أَخْلَاقِهِ"),
+       ("akh3", "Akhlak Nabi: Sebagian lain dari adab dan akhlak beliau", "بَيَانُ جُمْلَةٍ أُخْرٰى مِنْ آدَابِهِ وَأَخْلَاقِهِ"),
+       ("akh4", "Akhlak Nabi: Cara bicara dan tertawa beliau", "بَيَانُ كَلَامِهِ وَضَحِكِهِ"),
+       ("akh5", "Akhlak Nabi: Akhlak dan adab beliau dalam makan", "بَيَانُ أَخْلَاقِهِ وَآدَابِهِ فِي الطَّعَامِ"),
+       ("akh6", "Akhlak Nabi: Akhlak dan adab beliau dalam berpakaian", "بَيَانُ آدَابِهِ وَأَخْلَاقِهِ فِي اللِّبَاسِ"),
+       ("akh7", "Akhlak Nabi: Pemberian maaf beliau padahal mampu membalas", "بَيَانُ عَفْوِهِ مَعَ قُدْرَتِهِ"),
+       ("akh8", "Akhlak Nabi: Sikap beliau memejamkan mata dari yang tidak disukai", "بَيَانُ إِغْضَائِهِ عَمَّا كَانَ يَكْرَهُهُ"),
+       ("akh9", "Akhlak Nabi: Kedermawanan beliau", "بَيَانُ سَخَاوَتِهِ وَجُوْدِهِ"),
+       ("akh10", "Akhlak Nabi: Keberanian beliau", "بَيَانُ شَجَاعَتِهِ"),
+       ("akh11", "Akhlak Nabi: Kerendahan hati beliau", "بَيَانُ تَوَاضُعِهِ"),
+       ("akh12", "Akhlak Nabi: Rupa dan bentuk tubuh beliau", "بَيَانُ صُوْرَتِهِ وَخِلْقَتِهِ"),
+       ("akh13", "Akhlak Nabi: Mukjizat dan tanda kebenaran beliau", "بَيَانُ مُعْجِزَاتِهِ وَآيَاتِهِ الدَّالَّةِ عَلٰى صِدْقِهِ")]
 d = {"id": "ihya", "judul": "Ihya' Ulumiddin", "ar": "إِحْيَاءُ عُلُوْمِ الدِّيْنِ", "satuan": "Halaman", "bagian": [{"id": i, "j": j, "ar": a, "fasal": [f["n"] for f in fasal if f["b"] == i]} for i, j, a in BAG if tulis[i]],
      "fasal": [{k: v for k, v in f.items() if k != "b"} for f in fasal]}
 OUT = os.path.join(D, "../../../src/kitab_ihya.js")
