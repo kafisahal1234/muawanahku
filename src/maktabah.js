@@ -240,7 +240,7 @@ export function MaktabahKitab({ k }) {
   const togSimpan = () => { const l = simpanan().filter(x => x !== k); if (!disimpan) l.unshift(k); LS.tulis("mq:mk-simpan", l); segar(x => x + 1); toast(disimpan ? "Dihapus dari simpanan" : "Kitab disimpan", "ok"); };
   const baca = () => { const a = riwayat().find(x => x.k === k); nav.go("maktabahBaca", { k, n: a ? a.n : hal && hal[0] ? hal[0].n : 0 }); };
   const pdf = m.pdf || (m.status === "segera" && m.asli);
-  const bab = T ? T.bagian.map(([j, ar, n, jml]) => [n, j, ar, jml]) : hal ? [...new Map(hal.map(h => [h.bab, h])).values()].map(h => [h.n, h.bab, h.babAr, hal.filter(x => x.bab === h.bab).length]) : [], jmlHal = T ? T.hal : hal ? hal.length : 0;
+  const bab = T ? T.bagian.map(([j, ar, n, jml]) => [n, j, ar, jml]) : hal ? [...new Map(hal.map(h => [h.bab, h])).values()].map(h => [h.n, h.bab, h.babAr, hal.filter(x => x.bab === h.bab).length]) : [], jmlHal = T ? T.hal : hal ? (k === "arbain" ? 42 : hal.length) : 0;
   const lain = daftarKitab().filter(x => x.k !== k && (x.fan === m.fan || x.pg === m.pg)).slice(0, 8);
   const info = [["Judul lengkap", m.jl], ["Judul Arab", m.jlAr, 1], ["Pengarang", p.nama], ["Wafat", p.wafat], ["Asal", p.asal], ["Bidang ilmu", f.j], ["Mazhab", m.mazhab], ["Jenis karya", m.jenis],
     ["Hubungan karya", m.hub], ["Bahasa", m.status === "rujukan" || (T && m.status !== "lengkap") ? "Arab" : "Arab, dengan terjemah Indonesia"], ["Isi", m.isi], ["Sumber teks", m.sumber],
@@ -297,7 +297,7 @@ export function MaktabahPengarang({ id }) {
 // ========== Pembaca kitab ==========
 // Muqaddimah disisipkan sebagai halaman pertama (Riyadhus Shalihin v8.67, Bulughul Maram v8.73) → tanda, catatan, dan coretan yang sudah ada digeser satu halaman (sekali saja)
 // Ihya' bertahap: bagian baru disisipkan di tempatnya. Tiap baris = [kitab, tahap, mulai indeks lama, jumlah halaman yang disisipkan]; dijalankan berurutan, sekali saja per HP (juga untuk coretan di akun)
-pasangGeser([["riyadh", 1, 0, 1], ["bulugh", 1, 0, 1], ["ihya", 1, 0, 19], ["ihya", 2, 19, 27], ["ihya", 3, 46, 22], ["ihya", 4, 68, 19],
+pasangGeser([["riyadh", 1, 0, 1], ["bulugh", 1, 0, 1], ["arbain", 1, 0, 1], ["ihya", 1, 0, 19], ["ihya", 2, 19, 27], ["ihya", 3, 46, 22], ["ihya", 4, 68, 19],
   ["ayyuhal", 1, "pecah", [4, 18, 9, 8, 11, 14, 13, 16, 8, 1], [0, 3, 4, 8, 10, 14, 18, 22, 24, 28, 31, 34, 39, 43, 46, 50, 52, 55, 58, 61, 64, 68, 70, 73, 77, 80, 86, 90, 93, 96, 100, 101]]]);
 // satu halaman kitab; digambar ulang hanya bila isinya sendiri berubah (menggulir, ganti nomor halaman, dan stabilo di halaman lain tidak menyentuhnya)
 // bait: ukuran huruf seragam per halaman agar dua belahan bait muat sebaris. Dipanggil sebelum layar digambar dan sebelum posisi gulir
@@ -487,7 +487,7 @@ export function MaktabahBaca({ k, n, cari, b: blok, tr: terj }) { // v8.59: b = 
   const aksi = { lapor: i => tamu() ? toast("Masuk dengan akun pondok untuk melaporkan salah ketik", "info") : setLembar({ lapor: i }), tanda: togTanda, catat: i => setLembar({ catat: i }), selesai: togSelesai, kuis: i => nav.go("belajarKuis", { k, b: kuisDi[hal[i].n].id }),
     buka: i => { tahan(); setTerbuka(o => ({ ...o, [i]: true })); }, tutup: i => { tahan(); atur.terj ? setAtur({ terj: 0 }) : setTerbuka(o => ({ ...o, [i]: false })); }, harakat: (i, v) => { tahan(); setHrk(o => ({ ...o, [i]: v })); } };
   return html`<div ref=${akar} class=${"mk mk-baca" + (alat ? " mk-alat-on" : "") + (alat && mode !== "geser" ? " mk-coret" : "")} style=${`--mk-uk:${atur.uk / 100};--mk-huruf:${huruf}`}>
-    <${Kepala} gelap judul=${m.judul} sub=${`${hal.length} ${satuan(m)} · ${(PENGARANG[m.pg] || {}).nama || ""}`} kanan=${kanan} />
+    <${Kepala} gelap judul=${m.judul} sub=${`${k === "arbain" ? 42 : hal.length} ${satuan(m)} · ${(PENGARANG[m.pg] || {}).nama || ""}`} kanan=${kanan} />
     <div class=${lebar ? "mk-pc" : "mk-hp"}>${lebar ? html`<${PanelIsi} hal=${hal} kini=${kini} ke=${ke} />` : null}<div class="mk-halaman">
       <i class="mk-ujung-a" aria-hidden="true"></i>
       ${jen && jen.a === 0 ? html`<div class="mk-sampul-hal"><${Sampul} m=${m} besar /></div>` : null}
