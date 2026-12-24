@@ -1,6 +1,6 @@
 name: Tangkapan layar Arena Ilmu
 
-# v10.8 Uji tampilan Arena Ilmu di HP dan laptop (terang dan gelap) pada cabang claude/arena-*, memakai data contoh.
+# v11.1 Uji tampilan Arena Ilmu di HP dan laptop (terang dan gelap) pada cabang claude/arena-*, memakai data contoh.
 # Hasil (gambar + catatan uji) disimpan ke cabang claude/arena-layar-hasil supaya bisa dilihat tanpa mengunduh artefak.
 on:
   push:

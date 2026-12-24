@@ -14,7 +14,7 @@ export const simpan = () => { try { localStorage.setItem(_k, JSON.stringify(_d))
 export const beruntunHari = () => { const h = data().hari, k = L.today(); return h.t === k || h.t === L.addDays(k, -1) ? h.n : 0; };
 /** 7 hari terakhir sampai hari ini; hari main dihitung dari hari beruntun */
 export const pekanMain = () => { const h = data().hari, k = L.today(), awal = h.t ? L.addDays(h.t, 1 - h.n) : ""; return [6, 5, 4, 3, 2, 1, 0].map(i => { const t = L.addDays(k, -i); return { t, kini: !i, main: !!h.t && t <= h.t && t >= awal, n: i ? ["Ahad", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"][L.hariDari(t)] : "Hari ini" }; }); };
-// v10.8 pangkat (pengguna: "buat rank atau apa gitu"): 10 pangkat dalam 4 kelas lencana, dihitung dari poin. Nama lama tetap ada.
+// v11.1 pangkat (pengguna: "buat rank atau apa gitu"): 10 pangkat dalam 4 kelas lencana, dihitung dari poin. Nama lama tetap ada.
 export const KELAS_PANGKAT = { perunggu: ["Perunggu", "#B4703A", "#F3C79B"], perak: ["Perak", "#6F7F8E", "#E3EAF0"], emas: ["Emas", "#B8860B", "#FFE08A"], berlian: ["Berlian", "#2B7FB8", "#B9E6FF"] };
 const PANGKAT = [[0, "Pemula", "perunggu"], [60, "Penjelajah", "perunggu"], [150, "Rajin", "perunggu"], [270, "Tekun", "perak"], [400, "Terampil", "perak"], [600, "Cekatan", "perak"], [900, "Mahir", "emas"], [1300, "Cemerlang", "emas"], [1800, "Bintang Ilmu", "berlian"], [2600, "Teladan", "berlian"]];
 export const langkah = PANGKAT;
