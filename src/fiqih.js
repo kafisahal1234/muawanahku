@@ -92,7 +92,7 @@ function cariSemua(q) {
   const istilah = Object.entries(ISTILAH).filter(([, [j]]) => semua.some(x => x.length >= 3 && memuat(normal(j), x))).slice(0, 6);
   const kitab = [];
   for (const k of ["fq-fathulqarib", "fq-kasyifah", "fq-jaziri-1", "fq-bidayah"]) for (const [t, h] of (BUKU[k] || {}).bab || []) if (vs.filter(g => g.some(x => memuat(normal(t), x))).length >= Math.ceil(vs.length * 0.6)) kitab.push([k, h, null, t]);
-  const video = daftarVideo().filter(v => { const t = normal(v.j); return vs.every(g => g.some(x => memuat(t, x))); }).slice(0, 4);
+  const video = [...layakVideo(false), ...layakVideo(true)].filter(v => { const t = " " + normal(v.j) + " "; return vs.every(g => g.some(x => (x.length < 4 ? t.includes(" " + x + " ") : t.includes(" " + x)))); }).slice(0, 4);
   const fasal = cariKitab("safinah", vs).slice(0, 8);
   const kitabMk = KITAB.filter(m => { const t = normal([m.k, m.judul, m.jl, (PENGARANG[m.pg] || {}).nama, m.jenis].join(" ")); return vs.every(g => g.some(x => memuat(t, x))); }).slice(0, 6);
   return { masalah, istilah, kitab: kitab.slice(0, 8), video, vs, fasal, kitabMk };
@@ -289,6 +289,9 @@ export function FiqihBab({ id, sub: subAwal }) {
 
 // ---------- satu masalah ----------
 const cocok = (re, l) => { if (!re) return []; let r; try { r = new RegExp(re, "i"); } catch (e) { return []; } return l.filter(x => r.test(x.j)); };
+// v9.91 video di bawah jawaban & hasil cari hanya dari kategori kajian yang sebidang, tanpa video berita
+const BERITA = /\b(bom|teror|teroris|perang|korupsi|politik|pilpres|pilkada|demo|kecelakaan|bencana|viral)\b/i;
+const layakVideo = tajwid => daftarVideo().filter(v => (tajwid ? v.k === "tajwid" : ["ibadah", "fiqih", "doa", "muamalah"].includes(v.k)) && !BERITA.test(v.j));
 function bukaLuar(u) { try { window.open(u, "_blank", "noopener"); } catch (e) { location.href = u; } }
 // v9.9 bahan tombol Salin, WhatsApp, dan PDF: jawaban lengkap + dalil dari kitabnya
 const namaRujuk = r => { const e = keEbook(r); return e ? { sb: e.sb, jd: e.jd } : { sb: labelKitab(r[0]), jd: r[3] || "" }; };
@@ -310,7 +313,7 @@ export function FiqihMasalah({ id }) {
   if (!m && !siap) return html`<div class="tja fq"><${Kepala} judul="Tanya jawab" kanan=${html`<${TombolTema} />`} /><div class="wrap"><${Kerangka} n=${5} /></div></div>`;
   if (!m) return html`<div class="tja fq"><${Kepala} judul="Fiqih & Kitab" kanan=${html`<${TombolTema} />`} /><div class="wrap"><div class="fq-kosong"><p>Masalah tidak ditemukan.</p></div></div></div>`;
   const b = babFq(m.bab), simpan = tersimpan(m.id);
-  const video = cocok(m.cari, daftarVideo()).slice(0, 6), artikel = cocok(m.cari, daftarArtikel()).slice(0, 4);
+  const video = cocok(m.cari, layakVideo(m.bab === "tajwid")).slice(0, 6), artikel = cocok(m.cari, daftarArtikel()).filter(a => !BERITA.test(a.j)).slice(0, 4);
   const lain = terkaitBank(m, 4), adaMz = m.mazhab && MAZHAB.some(([k]) => m.mazhab[k]);
   const loncat = [m.kutip && ["fq-teks", "Teks kitab"], adaMz && ["fq-4mz", "4 mazhab"], m.indo && m.indo.length && ["fq-indo", m.bab === "tajwid" ? "Buku Kemenag" : "Di Indonesia"]].filter(Boolean), teks = teksSoal(m, { lengkap: 1 }), data = dataJawab(m, dasar, b);
   const pel = m.tj ? (([bab, mt]) => ({ bab, i: Math.max(0, babTajwid(bab).materi.findIndex(x => x.id === mt)) }))(m.tj.split("/")) : null; // v8.72 soal tajwid -> subbab pelajarannya
