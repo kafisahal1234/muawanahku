@@ -31,5 +31,8 @@ HAL = [(1, "Jiwa Perlu Dididik", "أَدَبُ النَّفْسِ"),
        (486, "Syarat Keempat: Memilih Kata", "اخْتِيَارُ اللَّفْظِ"),
        (509, "Adab Berbicara", "آدَابُ الْكَلَامِ"),
        (521, "Menjaga Ucapan dan Pendengaran", "صَوْنُ اللِّسَانِ وَالسَّمْعِ"),
-       (534, "Perumpamaan", "الْأَمْثَالُ")]
+       (534, "Perumpamaan", "الْأَمْثَالُ"),
+       (546, "Sabar dan Keluh Kesah", "الصَّبْرُ وَالْجَزَعُ"),
+       (556, "Macam-macam Sabar", "أَقْسَامُ الصَّبْرِ"),
+       (578, "Sabar atas yang Dikhawatirkan", "الصَّبْرُ عَلَى الْمَخُوْفِ وَالْمَرْجُوِّ")]
 GANTI = {24: "فألهمها فجورها وتقواها"}
