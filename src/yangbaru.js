@@ -9,9 +9,12 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
-  { v: "v9.95", tgl: "24 Des 2026", penting: false,
+  { v: "v9.96", tgl: "24 Des 2026", penting: false,
     staf: ["Ayyuhal Walad di Maktabah kini dibagi menjadi 32 halaman pendek berjudul, isinya sama."],
     wali: ["Ayyuhal Walad di Maktabah kini dibagi menjadi 32 halaman pendek berjudul, isinya sama."] },
+  { v: "v9.95", tgl: "24 Des 2026", penting: false,
+    staf: ["Maktabah: dua kitab dari Ihya' Ulumiddin lengkap, 69 halaman baru. Kitab Adab Persaudaraan: memilih sahabat, delapan hak sahabat, serta hak sesama muslim, tetangga, kerabat, orang tua, dan anak. Kitab Adab 'Uzlah: manfaat menyendiri dan manfaat bergaul, serta kapan memilih yang mana."],
+    wali: ["Kitab Adab Persaudaraan (hak sahabat, tetangga, orang tua, dan anak) dan Kitab Adab 'Uzlah (menyendiri dan bergaul) dari Ihya' Ulumiddin kini bisa dibaca di Maktabah."] },
   { v: "v9.94", tgl: "24 Des 2026", penting: true, staf: ["Dzikir & Doa makin enak dipakai: beranda mengikuti waktu, baca satu per satu dengan penghitung tasbih, dan bacaan bisa disimpan.", "Ada 67 doa baru yang dikutip dari Riyadhus Shalihin dan Bulughul Maram, lengkap dengan haditsnya."], wali: ["Dzikir & Doa makin enak dipakai: beranda mengikuti waktu, baca satu per satu dengan penghitung tasbih, dan bacaan bisa disimpan.", "Ada 67 doa baru yang dikutip dari Riyadhus Shalihin dan Bulughul Maram, lengkap dengan haditsnya."] },
   { v: "v9.93", tgl: "24 Des 2026", penting: true, staf: ["Maktabah tampil baru: lemari kitab, sampul baru, saringan, dan pencarian pengarang.", "Tanya Kitab lebih rapi, dan video di bawah jawaban hanya yang sesuai pertanyaan."], wali: ["Maktabah tampil baru: lemari kitab, sampul baru, saringan, dan pencarian pengarang.", "Tanya Kitab lebih rapi, dan video di bawah jawaban hanya yang sesuai pertanyaan."] },
   { v: "v9.92", tgl: "24 Des 2026", penting: false,
