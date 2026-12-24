@@ -1,4 +1,4 @@
-// v12.x Status tindak lanjut per butir "Perlu tindak lanjut" (Rekap, Laporan Berkala, Rapat Evaluasi).
+// v17.0 Status tindak lanjut per butir "Perlu tindak lanjut" (Rekap, Laporan Berkala, Rapat Evaluasi).
 // mk_tindakLanjut/<periode>_<bidang>_<subjek>_<jenis>
 //   { bidang, subjek, jenis, nama, isu, periode, pondok, wadir, pj (id staf), tenggat (YYYY-MM-DD), status "belum"|"proses"|"selesai",
 //     catatan (≤200), oleh, ts, riwayat: [{ status, oleh, ts }] (10 terakhir) }

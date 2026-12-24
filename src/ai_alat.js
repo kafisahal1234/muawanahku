@@ -18,7 +18,7 @@ import { dokumenUntukAI } from "./dokumen.js";
 const PIMPINAN = ["wadir_tahfidz", "wadir_kurikulum", "wadir_kesantrian", "mudir", "yayasan", "admin"];
 const wali = () => nav.user && nav.user.kind === "wali";
 const pimpinan = () => { const m = me(); return !!m && (m.roles || []).some(r => PIMPINAN.includes(r)); };
-// v13 batas per peran (sama dengan layar): akun Yayasan saja = angka per pondok tanpa nama santri/guru; Mudir satu pondok = pondoknya saja
+// v17.0 batas per peran (sama dengan layar): akun Yayasan saja = angka per pondok tanpa nama santri/guru; Mudir satu pondok = pondoknya saja
 // untuk evaluasi & kinerja; biodata (No. HP orang tua, alamat) hanya pimpinan & wali asrama santri itu.
 const yayasanSaja = () => { const m = me(); return !!m && (m.roles || []).includes("yayasan") && (m.roles || []).every(r => r === "yayasan"); };
 const ALAT_YAYASAN = ["ringkasan_pondok", "struktur_pondok", "kalender", "pengumuman", "pengetahuan_pondok", "laporan_berkala", "jadwal"];
@@ -31,7 +31,7 @@ const P = v => (v == null ? null : v + "%");
 export function bacaPeriode(p) {
   const t = L.today(), s = String(p || "bulan_ini").trim().toLowerCase();
   const m = s.match(/^(\d{4}-\d{2}-\d{2})\s*(?:\.\.|s\/d|sampai|-|–)\s*(\d{4}-\d{2}-\d{2})$/);
-  // v12.x rentang tanggal bebas punya jenis sendiri: target ziyadah lewat L.targetBaris, pembanding = rentang sama panjang tepat sebelumnya
+  // v17.0 rentang tanggal bebas punya jenis sendiri: target ziyadah lewat L.targetBaris, pembanding = rentang sama panjang tepat sebelumnya
   if (m) return { jenis: "rentang", rg: { dari: m[1], sampai: m[2], label: `${L.fmtShort(m[1])} – ${L.fmtShort(m[2])}` } };
   if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return { jenis: "harian", rg: L.periodeRange("harian", s) };
   if (/^\d{4}-\d{2}$/.test(s)) return { jenis: "bulanan", rg: L.periodeRange("bulanan", s + "-01") };
@@ -114,7 +114,7 @@ const ALAT = {
       total_hafalan: L.fmtJumlah(h) };
   },
   evaluasi(a) {
-    const pm = pondokMudir(); if (pm && pm.length === 1) a = { ...a, pondok: pm[0] }; // v13 Mudir satu pondok
+    const pm = pondokMudir(); if (pm && pm.length === 1) a = { ...a, pondok: pm[0] }; // v17.0 Mudir satu pondok
     const { jenis, rg } = bacaPeriode(a.periode), b = a.bidang;
     if (wali()) { const s = L.santriById(nav.user.id); return { periode: labelRg(rg), ...kemas(denganLalu(x => evAnanda(s, x, { jenis }), jenis, rg)) }; }
     const ss = lingkupSantri(a);

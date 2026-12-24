@@ -40,7 +40,7 @@ function bidang(g, rg, ym) {
     out.kesantrian = { dampak: rata(ss.map(s => { const m = L.mutPersen(s.id, rg); return rata([m.ibadah, m.adab]); })),
       target: rata(L.ASRAMA.filter(a => a.musyrif && pk.includes(a.pondok)).map(a => rekapKhidmah(a.musyrif, rg).pct)) };
   }
-  // v12.x KBM dihitung per kelas pondok yang dipegang (Mudir Pondok 21 tidak lagi melihat angka Pondok 29)
+  // v17.0 KBM dihitung per kelas pondok yang dipegang (Mudir Pondok 21 tidak lagi melihat angka Pondok 29)
   if (KJ.punya(g, "wadir_kurikulum") || KJ.punya(g, "mudir")) { const ms = [...new Set(L.jadwalAll().map(j => j.kelas))].filter(k => pk.includes(L.pondokKelas(k))).map(k => L.kinerjaMapel(null, rg, k)), n = f => ms.reduce((a, m) => a + m[f], 0), sesi = n("sesi");
     out.kurikulum = { dampak: sesi ? Math.round((n("absen") / sesi) * 100) : null, target: sesi ? Math.round((n("jurnal") / sesi) * 100) : null }; }
   _cache.set(k, out); return out;

@@ -1,4 +1,4 @@
-// v12.x Lembar Rapat Evaluasi Bulanan (per pondok) — layar `rapatEvaluasi {p, bulan}` untuk Mudir, Wadir, Admin.
+// v17.0 Lembar Rapat Evaluasi Bulanan (per pondok) — layar `rapatEvaluasi {p, bulan}` untuk Mudir, Wadir, Admin.
 // Isi: angka utama tiap bidang (ev* yang sama dengan Laporan Berkala/Rekap, dibanding bulan lalu secara adil), paling banyak
 // 5 butir tindak lanjut per bidang beserta statusnya, ringkasan tindak lanjut bulan lalu, dan catatan "Keputusan rapat".
 // mk_rapat/<pondok>_<YYYY-MM> { pondok, bulan, keputusan: [{ teks, pj, tenggat }], hadir, oleh, ts }

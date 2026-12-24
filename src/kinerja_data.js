@@ -60,12 +60,12 @@ export function bisaMenilai(rater, x) {
   return false;
 }
 // akun yang punya kinerja (semua staf aktif kecuali Yayasan)
-// v13 akun yang hanya Petugas Kesehatan tidak dinilai (bukan ustadz pengajar/pengasuh)
+// v17.0 akun yang hanya Petugas Kesehatan tidak dinilai (bukan ustadz pengajar/pengasuh)
 const hanyaPetugas = g => peran(g).length > 0 && peran(g).every(r => r === "petugas_kesehatan");
 export const stafDinilai = () => aktif().filter(g => !punya(g, "yayasan") && !hanyaPetugas(g));
 export const bawahan = rater => stafDinilai().filter(x => bisaMenilai(rater, x));
 // Mudir umum, Yayasan, Admin melihat hasil semua ustadz; Wadir melihat bawahannya.
-// v12.x Mudir khusus satu pondok (mudirPondok) hanya melihat ustadz pondoknya (= bawahan lewat bisaMenilai).
+// v17.0 Mudir khusus satu pondok (mudirPondok) hanya melihat ustadz pondoknya (= bawahan lewat bisaMenilai).
 export const lihatSemua = st => ["yayasan", "admin"].some(r => punya(st, r)) || (punya(st, "mudir") && !st.mudirPondok);
 export const bolehLihat = (st, x) => st.id === x.id || lihatSemua(st) || bisaMenilai(st, x);
 export const nilaiDoc = (sid, ym) => get("kinerjaNilai", kunciBulan(sid, ym));

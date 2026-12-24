@@ -385,7 +385,7 @@ export function batasUnduh(t = today()) {
   return b > (s.mulaiPakai || "") ? b : "";
 }
 S.hitungBatas = batasUnduh; // dipakai store.js (store tidak mengimpor logic.js)
-// v13 peran akun staf yang sedang masuk, langsung dari data (belum menunggu STAFF diperbarui) — dipakai store.js untuk
+// v17.0 peran akun staf yang sedang masuk, langsung dari data (belum menunggu STAFF diperbarui) — dipakai store.js untuk
 // memasang pendengar koleksi khusus peran (PERAN_KOL, mis. mk_cekSehat). null = akunnya belum terbaca.
 S.peranStaf = () => {
   const ed = S.data.staffEdit || {}, ses = S.sesi || {};
@@ -583,7 +583,7 @@ export function materiUjian(s, jenis) {
 export const hafalanPada = (s, tgl) => (tgl < today() ? hitungHafalan(s, null, tgl) : hafalan(s)); // hafalan pada akhir suatu tanggal
 export const juzTasmiLulus = h => h.selesai.filter(j => !(h.belumTasmi || []).includes(j));
 export const barisTotal = h => h.selesai.reduce((a, j) => a + juzLines(j), 0) + (h.khatam ? 0 : h.baris || 0);
-// v12.x satuan seragam (Juz 30 = 345 baris = 23 halaman): halaman = jumlah baris ÷ 15; juz = per juz dibagi juzLines(juz).
+// v17.0 satuan seragam (Juz 30 = 345 baris = 23 halaman): halaman = jumlah baris ÷ 15; juz = per juz dibagi juzLines(juz).
 // Halaman hafalan dari sebuah posisi = seluruh baris yang sudah dihafal ÷ 15
 export const halPosisi = h => barisTotal(h) / 15;
 // Jumlah juz dari sebuah posisi: juz selesai + bagian juz yang sedang dihafal (dibagi panjang juz itu)
@@ -618,7 +618,7 @@ export const targetSemester = () => { const t = (S.data.target || {}).semester; 
 // target halaman per periode (berdasarkan target semester)
 export function targetHal(jenis) { const halSem = targetSemester() * 20, bln = halSem / BULAN_AKTIF, pk = bln / PEKAN_PER_BULAN;
   return { harian: pk / 5, pekanan: pk, bulanan: bln, mid: halSem / 2, semester: halSem, tahunan: halSem * 2 }[jenis] ?? pk; }
-// v12.x SATU aturan target ziyadah (Laporan Ziyadah, Perolehan Hafalan, Laporan Berkala/Evaluasi, Rekap Tahfidz, Pantau Hafalan, AI):
+// v17.0 SATU aturan target ziyadah (Laporan Ziyadah, Perolehan Hafalan, Laporan Berkala/Evaluasi, Rekap Tahfidz, Pantau Hafalan, AI):
 // target semester (setelan Target) dibagi rata ke hari halaqah aktif Senin–Jumat semester itu (libur Kalender per pondok tidak dihitung),
 // lalu dijumlah untuk hari aktif dalam rentang yang sudah berjalan (dipotong sampai hari ini). Hasil: { baris, hal, hari }.
 const hariZiyadah = (t, p) => { const d = hariDari(t); return d >= 1 && d <= 5 && hariAktif(t, "halaqah", p); };
@@ -645,7 +645,7 @@ export function capaianJuz(s) {
   const juz = adaAwalSem(aw) ? Math.max(0, juzPosisi(h) - juzPosisi(posisiDariHal(aw.awalSemHal))) : DATA.urutanJuz.reduce((x, j) => x + Math.max(0, b(j) - a(j)), 0), t = targetSemester();
   return { juz: Math.round(juz * 100) / 100, target: t, pct: Math.min(100, Math.round((juz / t) * 100)), tercapai: juz >= t, kurang: Math.max(0, Math.round((t - juz) * 10) / 10) };
 }
-// v13 hafalan baru dihitung dari KEMAJUAN POSISI: setoran ziyadah lulus santri diputar ulang menurut urutan input (ts);
+// v17.0 hafalan baru dihitung dari KEMAJUAN POSISI: setoran ziyadah lulus santri diputar ulang menurut urutan input (ts);
 // baris yang sudah pernah tercapai tidak dihitung lagi (setoran ganda dari dua HP / antrean luring / susulan). Satu-satunya
 // cara menjumlah hafalan baru dalam periode (rekap, laporan bulanan, Hari Ini, wali).
 let _bb = { ref: null, map: new Map() };
@@ -709,7 +709,7 @@ export function kunci(s, tgl = today()) {
   if (ziyadahHari(s.id, tgl).some(r => r.lulus)) return { kunci: true, sudah: true, alasan: tgl === today() ? "Sudah setor ziyadah hari ini" : `Sudah setor ziyadah untuk ${fmtTgl(tgl)}` };
   return { kunci: false };
 }
-// v13 ziyadah susulan: kemarin dan dua hari lalu (H-2) yang ada halaqah-nya, bukan Sabtu (khusus manzil), sejak aplikasi dipakai
+// v17.0 ziyadah susulan: kemarin dan dua hari lalu (H-2) yang ada halaqah-nya, bukan Sabtu (khusus manzil), sejak aplikasi dipakai
 export const SUSULAN_ZIYADAH_HARI = 2;
 export function tglSusulanZiyadah(p, tgl = today()) { const o = []; for (let i = 1; i <= SUSULAN_ZIYADAH_HARI; i++) { const t = addDays(tgl, -i); if (t >= (setelan().mulaiPakai || "") && !khususManzil(t) && adaHalaqah(t, p)) o.push(t); } return o; }
 
@@ -718,13 +718,13 @@ export function izinAktif(sid) {
   return all("izin").filter(i => (!sid || i.santri === sid) && i.status === "aktif");
 }
 export function sedangIzin(sid) { return izinAktif(sid).length > 0; }
-// v13 satu arti "sedang sakit": catatan Kesehatan yang mencakup tanggal itu (mulai ≤ tgl, belum sembuh atau sembuh sesudah tgl).
+// v17.0 satu arti "sedang sakit": catatan Kesehatan yang mencakup tanggal itu (mulai ≤ tgl, belum sembuh atau sembuh sesudah tgl).
 // Dipakai absen (otomatis S), mutaba'ah (hari kosong tidak dinilai), Hari Ini, Kesantrian, dan wali. Tidak lagi hilang sendiri
 // sesudah 7 hari: catatan > 7 hari tanpa tanda sembuh menjadi "perlu konfirmasi" (masih sakit atau sudah sembuh?) bagi pengurus.
 export const SAKIT_KONFIRMASI_HARI = 7;
 let _idxSakit = { ref: null, map: null };
 function indeksSakit() {
-  // v13 guru tanpa akses catatan sakit lengkap membaca cerminnya (mk_sakit: santri, mulai, sembuh, tanpa keluhan/obat)
+  // v17.0 guru tanpa akses catatan sakit lengkap membaca cerminnya (mk_sakit: santri, mulai, sembuh, tanpa keluhan/obat)
   const ref = S.data.kesehatan, ref2 = S.data.sakit; if (_idxSakit.ref !== ref || _idxSakit.ref2 !== ref2 || !_idxSakit.map) { const m = new Map(), kes = S.data.kesehatan || {};
     [...all("kesehatan"), ...all("sakit").filter(r => !kes[r.id])].forEach(r => { if (!r.santri || !r.mulai) return; let l = m.get(r.santri); if (!l) m.set(r.santri, (l = [])); l.push(r); });
     m.forEach(l => l.sort((a, b) => b.mulai.localeCompare(a.mulai) || (b.ts || 0) - (a.ts || 0))); _idxSakit = { ref, ref2, map: m }; }
@@ -735,7 +735,7 @@ export const sakitAktif = (sid, tgl = today()) => (indeksSakit().get(sid) || [])
 export const hariSakit = r => Math.round((parseYmd(today()) - parseYmd(r.dicek && r.dicek > r.mulai ? r.dicek : r.mulai)) / 864e5);
 export const sakitPerluKonfirmasi = r => !!r && !r.sembuh && hariSakit(r) > SAKIT_KONFIRMASI_HARI;
 export const sedangSakit = (sid, tgl) => !!sakitAktif(sid, tgl);
-// v13 izin pada tanggal absen: hari ini = izin yang masih berlaku & sudah dimulai; tanggal lampau = izin yang mencakup tanggal itu
+// v17.0 izin pada tanggal absen: hari ini = izin yang masih berlaku & sudah dimulai; tanggal lampau = izin yang mencakup tanggal itu
 const izinUntukAbsen = (sid, tgl) => (!tgl || tgl >= today() ? izinAktif(sid).some(i => !i.keluar || ymd(new Date(i.keluar)) <= (tgl || today())) : izinPadaTgl(sid, tgl));
 export const absenAwal = (sid, tgl) => (izinUntukAbsen(sid, tgl) ? "I" : sakitAktif(sid, tgl || today()) ? "S" : "H");
 export const absenKet = (sid, tgl) => { if (izinUntukAbsen(sid, tgl)) return "Sedang izin · otomatis"; const r = sakitAktif(sid, tgl || today());
@@ -855,7 +855,7 @@ export function kehadiranKelas(sid, mapel, rg = rgSemester()) {
   // hanya pertemuan yang absennya terisi yang dihitung (absen kosong ≠ alpa)
   return { ...c, tot: terisi, sesi, kosong: sesi - terisi, pct: terisi ? pct(c.H, terisi) : null };
 }
-// v12.x kelengkapan absen untuk staf. Rumus kehadiran TETAP = hadir ÷ sesi yang sudah diabsen; di sampingnya ditulis
+// v17.0 kelengkapan absen untuk staf. Rumus kehadiran TETAP = hadir ÷ sesi yang sudah diabsen; di sampingnya ditulis
 // berapa sesi yang sudah diabsen dari seluruh sesi, dan "data belum lengkap" bila kurang dari 80%. Tidak untuk tampilan wali.
 // xs = satu atau beberapa hasil kehadiranHalaqah / kehadiranKelas (tot), kinerjaHalaqah (isi), atau kinerjaMapel (absen) — dijumlah.
 export const BATAS_LENGKAP = 0.8;
@@ -913,11 +913,11 @@ export function kurangNilai(sid, mapel, periode = "smt") {
   if (periode === "mid") return ada(n.pts) ? [] : ["UTS"];
   if (!ada(n.pj)) out.push("projek"); if (!ada(n.pts)) out.push("UTS"); if (!ada(n.uas)) out.push("UAS");
   const ka = m.aspek.filter((_, i) => !ada((n.aspek || {})[i])).map(namaAspekPendek); if (ka.length) out.push(ka.length === m.aspek.length ? "aspek" : ka.join(", "));
-  // v12.x "belum dinilai sama sekali" hanya bila projek, UTS, UAS, dan SEMUA aspek kosong (dulu: asal 4 butir kurang, walau sebagian aspek sudah diisi)
+  // v17.0 "belum dinilai sama sekali" hanya bila projek, UTS, UAS, dan SEMUA aspek kosong (dulu: asal 4 butir kurang, walau sebagian aspek sudah diisi)
   return !ada(n.pj) && !ada(n.pts) && !ada(n.uas) && ka.length === m.aspek.length ? ["belum dinilai sama sekali"] : out;
 }
 export const nilaiKosong = (sid, mapel) => { const k = kurangNilai(sid, mapel); return k.length === 1 && k[0] === "belum dinilai sama sekali"; };
-// v12.x nilai dianggap lengkap bila projek, UTS, UAS, dan minimal satu aspek sudah diisi (hanya nilai lengkap yang dihitung "di bawah KKM")
+// v17.0 nilai dianggap lengkap bila projek, UTS, UAS, dan minimal satu aspek sudah diisi (hanya nilai lengkap yang dihitung "di bawah KKM")
 export function nilaiLengkap(sid, mapel) { const k = kurangNilai(sid, mapel, "smt"); return !k.some(x => ["projek", "UTS", "UAS", "aspek", "belum dinilai sama sekali"].includes(x)); }
 export function kurangRapor(sid, periode = "smt") { const s = santriById(sid); if (!s) return [];
   return mapelKelas(s.kelas).map(id => ({ id, nama: mapelById(id).nama, kurang: kurangNilai(sid, id, periode) })).filter(x => x.kurang.length); }
@@ -1084,11 +1084,11 @@ export function shalatDalam(sid, rg) {
   hariAktifDalam(rg, "asrama", pondokOfSantri(s)).forEach(t => WAKTU.forEach(([w]) => { const d = get("motd", motdKey(s.asrama, t, w)), v = d && d.status && d.status[sid]; if (v && c[v] != null) { c[v]++; isi++; } }));
   return { ...c, isi, pct: isi ? Math.round(((c.H + c.M) / isi) * 100) : null };
 }
-// v12.x tanggal (WIB) dari waktu yang disimpan sebagai ISO/UTC, mis. izin.keluar "2026-12-01T18:30:00.000Z" = 2 Des WIB
+// v17.0 tanggal (WIB) dari waktu yang disimpan sebagai ISO/UTC, mis. izin.keluar "2026-12-01T18:30:00.000Z" = 2 Des WIB
 export const tglWib = iso => { if (!iso) return null; const t = new Date(iso).getTime(); return Number.isFinite(t) ? ymdWib(t) : String(iso).slice(0, 10); };
 export function izinDalam(sid, rg) {
   const r = rentangHitung(rg); if (r.kosong) return { n: 0, telat: 0, list: [] };
-  // v13: skorsing (dari BAP) bukan izin keluar/pulang — sudah terhitung sebagai pelanggaran
+  // v17.0: skorsing (dari BAP) bukan izin keluar/pulang — sudah terhitung sebagai pelanggaran
   const list = all("izin").filter(i => i.santri === sid && i.jenis !== "Skorsing" && i.keluar && tglWib(i.keluar) >= r.dari && tglWib(i.keluar) <= r.sampai);
   return { n: list.length, telat: list.filter(i => i.telat || terlambat(i)).length, list };
 }

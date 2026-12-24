@@ -15,7 +15,7 @@ const nm = s => s.nama, urutNama = (a, b) => nm(a).localeCompare(nm(b));
 // santri yang boleh diisi akun ini
 export function santriUrusan(jenis) {
   const m = me(); if (!m) return [];
-  if (has("admin") || (jenis === "kesehatan" && has("petugas_kesehatan")) || (jenis === "prestasi" && (has("wadir_tahfidz") || has("wadir_kurikulum")))) return L.santriList(); // v13 petugas kesehatan: semua santri
+  if (has("admin") || (jenis === "kesehatan" && has("petugas_kesehatan")) || (jenis === "prestasi" && (has("wadir_tahfidz") || has("wadir_kurikulum")))) return L.santriList(); // v17.0 petugas kesehatan: semua santri
   const pd = new Set([...(has("mudir") ? L.mudirPondok(m) || [] : []), ...(has("wadir_kesantrian") && m.pondok ? [m.pondok] : [])]);
   const a = L.asramaOf(m.id), h = jenis === "prestasi" ? L.halaqahOf(m.id) : null;
   return L.santriList().filter(s => pd.has(L.pondokOfSantri(s)) || (a && s.asrama === a.id) || (h && s.halaqah === h.id));
@@ -79,7 +79,7 @@ function FormSehat({ f0, list, onClose }) {
 const teksSehat = r => [r.penanganan === "berobat" ? `Izin berobat${r.tempat ? " ke " + r.tempat : ""}` : "Istirahat di asrama", r.obat && "Obat: " + r.obat].filter(Boolean).join(" · ");
 const BarisSehat = ({ r, nama, onClick }) => html`<button type="button" class="row cs-br" disabled=${!onClick} onClick=${onClick}><span class="row-t"><b>${nama ? L.santriAman(r.santri).nama : r.keluhan}</b>
   <small>${nama ? r.keluhan + " · " : ""}sejak ${L.fmtTgl(r.mulai)}</small><small>${teksSehat(r)}</small>${L.sakitPerluKonfirmasi(r) ? html`<small class="t-red">Perlu dicek: masih sakit atau sudah sembuh?</small>` : null}</span><span class=${"cs-tanda " + (r.sembuh ? "baik" : "sakit")}>${r.sembuh ? `Sembuh, ${lamaSakit(r)}` : `Hari ke-${parseInt(lamaSakit(r), 10)}`}</span></button>`;
-// v13 konfirmasi sekali ketuk untuk catatan sakit > 7 hari: "Sudah sembuh" (hari ini) atau "Masih sakit" (dicek hari ini, ditanya lagi 7 hari lagi)
+// v17.0 konfirmasi sekali ketuk untuk catatan sakit > 7 hari: "Sudah sembuh" (hari ini) atau "Masih sakit" (dicek hari ini, ditanya lagi 7 hari lagi)
 async function konfirmasiSakit(r, sembuh) {
   const isi = sembuh ? { sembuh: L.today() } : { dicek: L.today() };
   if (await put("kesehatan", r.id, { ...isi, diubah: { oleh: me().id, ts: L.kini() } }, { gabung: true })) {
@@ -136,7 +136,7 @@ export function Prestasi({ p, aid }) {
 
 // ---------------- rincian santri (staf) & akun wali ----------------
 export function KartuCatatan({ s }) {
-  const k = kesehatanSantri(s.id), r = prestasiSantri(s.id), sk = !k.length && L.sakitAktif(s.id); // v13 tanpa akses rincian: hanya "sedang sakit" dari cermin
+  const k = kesehatanSantri(s.id), r = prestasiSantri(s.id), sk = !k.length && L.sakitAktif(s.id); // v17.0 tanpa akses rincian: hanya "sedang sakit" dari cermin
   return html`${sk ? html`<${Card} title="Kesehatan" cls="cs"><p class="small">Sedang sakit sejak ${L.fmtTgl(sk.mulai)}. Rincian keluhan dan obat hanya bisa dibuka pengurus kesehatan.</p></${Card}>` : null}${r.length ? html`<${Card} title="Prestasi" cls="cs"><div class="list">${r.map(x => html`<${BarisPrestasi} key=${x.id} r=${x} />`)}</div></${Card}>` : null}
     ${k.length ? html`<${Card} title="Kesehatan" cls="cs"><div class="list">${k.slice(0, 12).map(x => html`<${BarisSehat} key=${x.id} r=${x} />`)}</div></${Card}>` : null}`;
 }

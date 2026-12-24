@@ -7937,7 +7937,7 @@ export const KAMUS2 = {
 "Tampilkan sebagai daftar panjang": ["Show as a long list", ""],
 "Disimpan": ["Saved", ""],
 "Dihapus dari simpanan": ["Removed from saved", ""],
-// v13 satu sistem satu data
+// v17.0 satu sistem satu data
 "Pengajuan Wali": ["Parent Requests", "طلبات أولياء الأمور"],
 "Kirim pengajuan": ["Send request", "أرسل الطلب"],
 "Batalkan pengajuan": ["Cancel request", "إلغاء الطلب"],
@@ -7974,7 +7974,7 @@ export const KAMUS2 = {
 "Terlambat dihitung ulang dari jam tiba ini.": ["Lateness is recalculated from this arrival time.", "يُعاد حساب التأخر من وقت الوصول هذا."],
 "Ubah bila santri tiba lebih awal dari saat ini dicatat.": ["Change it if the student arrived earlier than now.", "غيّره إذا وصل الطالب قبل وقت التسجيل."],
 "Alhamdulillah, ditandai sembuh": ["Alhamdulillah, marked recovered", "الحمد لله، سُجّل أنه شُفي"],
-// v13 Cek Kesehatan Bulanan
+// v17.0 Cek Kesehatan Bulanan
 "Cek Kesehatan Bulanan": ["Monthly health check", "الفحص الصحي الشهري"],
 "Cek Kesehatan": ["Health check", "الفحص الصحي"],
 "Daftar santri": ["Student list", "قائمة الطلاب"],
@@ -8024,7 +8024,7 @@ export const KAMUS2 = {
 "IMT": ["BMI", "مؤشر كتلة الجسم"],
 "Belum dicek bulan ini.": ["Not checked this month.", "لم يُفحص هذا الشهر."],
 "Tulis singkat": ["Write briefly", "اكتب باختصار"],
-// v12.x Tindak lanjut & Rapat Evaluasi Bulanan
+// v17.0 Tindak lanjut & Rapat Evaluasi Bulanan
 "Lewat tenggat": ["Overdue", "متأخر عن الموعد"],
 "Penanggung jawab": ["Person in charge", "المسؤول"],
 "Tenggat": ["Due date", "الموعد النهائي"],

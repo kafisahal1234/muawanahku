@@ -159,7 +159,7 @@ export function NilaiMapel({ mapel, kelas }) {
   const rataProjek = id => { const xs = pl.map(p => (pn[p.id] || {})[id]).filter(x => x !== "" && x != null).map(Number); return xs.length ? Math.round(xs.reduce((a, b) => a + b, 0) / xs.length) : null; };
   const pjLama = id => (lama[id] || {}).projek, hitung = id => L.rumusNilai({ pj: rataProjek(id) ?? pjLama(id), uts: v.pts[id], uas: v.pas[id], aspek: m.aspek.map((_, i) => (asp[id] || {})[i]), hadir: L.kehadiranKelas(id, mapel).pct });
   const akhir = id => hitung(id).akhir;
-  // v13 satu data: yang dikirim hanya kotak nilai yang berubah dibanding isi saat layar dibuka (digabung per kotak di server),
+  // v17.0 satu data: yang dikirim hanya kotak nilai yang berubah dibanding isi saat layar dibuka (digabung per kotak di server),
   // jadi dua guru / dua HP yang mengisi kelas yang sama tidak saling menghapus nilai.
   const [buka] = useState(() => JSON.parse(JSON.stringify({ ts: ex.ts || 0, d: { projekList: ex.projekList, projekNilai: ex.projekNilai, projek: ex.projek, pts: ex.pts, pas: ex.pas, aspek: ex.aspek } })));
   const kini = get("nilaiMapel", key), diubahLain = !!kini && (kini.ts || 0) !== buka.ts;

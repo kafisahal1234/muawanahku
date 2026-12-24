@@ -21,7 +21,7 @@ const bolehLihat = (s, st = me()) => bolehPutus(s, st) || (L.asramaById(s.asrama
 export const ajuanMenunggu = (st = me()) => all("izinAju").filter(a => a.status === "menunggu" && bolehLihat(L.santriAman(a.santri), st));
 
 // ---------- WALI ----------
-// v5.52 pengajuan hanya lewat WhatsApp. v13 (keputusan pemilik 24 Des 2026): pengajuan DISIMPAN di aplikasi (mk_izinAju, status menunggu)
+// v5.52 pengajuan hanya lewat WhatsApp. v17.0 (keputusan pemilik 24 Des 2026): pengajuan DISIMPAN di aplikasi (mk_izinAju, status menunggu)
 // dan pesan berformat TETAP dibuka di WhatsApp Wadir Kesantrian sebagai pemberitahuan. Wali melihat statusnya di sini.
 const tglWa = v => { if (!v) return "-"; const d = new Date(v); return `${["Ahad", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"][d.getDay()]}, ${d.getDate()} ${["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"][d.getMonth()]} ${d.getFullYear()} pukul ${String(d.getHours()).padStart(2, "0")}.${String(d.getMinutes()).padStart(2, "0")}`; };
 const WARNA_WALI = { menunggu: "emas", disetujui: "hijau", ditolak: "merah" };
@@ -75,7 +75,7 @@ export function IzinAjuan() {
   const st = me(), [tab, setTab] = useState("menunggu"), [tolak, setTolak] = useState(null), [cat, setCat] = useState("");
   const semua = all("izinAju").filter(a => bolehLihat(L.santriAman(a.santri), st)).sort((a, b) => b.ts - a.ts);
   const l = semua.filter(a => (tab === "menunggu" ? a.status === "menunggu" : a.status !== "menunggu")).slice(0, 60);
-  // v13: "Setujui" sekali ketuk langsung membuat Surat Izin dari isi pengajuan (jenguk tanpa surat) dan menautkannya ke pengajuan.
+  // v17.0: "Setujui" sekali ketuk langsung membuat Surat Izin dari isi pengajuan (jenguk tanpa surat) dan menautkannya ke pengajuan.
   // Pengajuan hanya diubah kolom status/putusan/izin (aturan database), ditulis sebagian.
   const putus = async (a, status, catatan = "") => {
     const kini = get("izinAju", a.id); if (!kini || kini.status !== "menunggu") return toast("Pengajuan ini sudah dijawab.", "info");

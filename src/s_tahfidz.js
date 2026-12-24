@@ -87,7 +87,7 @@ function AbsenList({ sesi, a, tgl, ubah }) {
   const [awal] = useState(st); // isian saat layar dibuka: yang dikirim hanya status yang diubah di layar ini
   const cnt = k => Object.values(st).filter(v => v === k).length;
   const save = async () => {
-    // v13 satu data: dokumen dibaca ulang lalu hanya status santri yang diubah (atau belum ada di dokumen) yang ditulis, digabung per santri —
+    // v17.0 satu data: dokumen dibaca ulang lalu hanya status santri yang diubah (atau belum ada di dokumen) yang ditulis, digabung per santri —
     // guru dan guru pengganti / dua HP tidak saling menghapus isian
     const kini = get("absenHalaqah", key), status = {};
     list.forEach(s => { if (st[s.id] && (st[s.id] !== awal[s.id] || !kini || !(kini.status || {})[s.id])) status[s.id] = st[s.id]; });
@@ -110,7 +110,7 @@ function TidakAdaSetor({ title, tgl }) {
     <div class="wrap"><${Card}><${Empty} t=${sabtu ? `Hari Sabtu tidak ada ${title.toLowerCase()}. Halaqah Sabtu hanya Shubuh dan khusus setoran manzil.` : L.hariDari(tgl) === 0 ? `Hari Ahad libur halaqah, tidak ada ${title.toLowerCase()}.` : `Halaqah libur hari ini${(L.liburPada(tgl, pH())[0] || {}).nama ? ` (${L.liburPada(tgl, pH())[0].nama})` : ""}, tidak ada ${title.toLowerCase()}.`} icon="calendar" />
       ${sabtu ? html`<${Btn} icon="layers" onClick=${() => nav.go("manzilList")}>Buka Manzil</${Btn}>` : null}</${Card}></div>`;
 }
-// v13 pilihan tanggal ziyadah: hari ini (bila ada halaqah) + susulan kemarin / 2 hari lalu
+// v17.0 pilihan tanggal ziyadah: hari ini (bila ada halaqah) + susulan kemarin / 2 hari lalu
 // (hari "Semua libur" seluruh isian ditutup, termasuk susulan — sama dengan mutaba'ah, v6.74/v6.96)
 const tglZiyadah = () => (liburHq() ? [] : [...(!L.khususManzil() && L.adaHalaqah(L.today(), pH()) ? [L.today()] : []), ...L.tglSusulanZiyadah(pH())]);
 const labelTglZ = t => (t === L.today() ? "Hari ini" : t === L.addDays(L.today(), -1) ? "Kemarin" : L.fmtShort(t));
@@ -163,7 +163,7 @@ export function Ziyadah({ sid, edit, tgl: t0 }) {
   const [ask, setAsk] = useState(false);
   const save = async () => {
     setAsk(false);
-    // v13 susulan (kemarin / 2 hari lalu): tercatat pada tanggal yang dipilih, ditandai susulan & siapa yang mengisi
+    // v17.0 susulan (kemarin / 2 hari lalu): tercatat pada tanggal yang dipilih, ditandai susulan & siapa yang mengisi
     const rec = { santri: sid, jenis: "ziyadah", tanggal: tgl, sesi: ed ? ed.sesi : susul ? "Susulan" : L.sesiNow(), juz: h.aktif, sebelum: h.baris, sesudah: lulus ? sesudah : h.baris, baris: n, salah: Number(salah) || 0, ...isiSalah(salah, sj), nilai, lulus, guru: ed ? ed.guru : me().id, ts: ed ? ed.ts : Date.now(),
       ...(ed ? { diubah: { oleh: me().id, ts: Date.now() } } : susul ? { susulan: true, oleh: me().id } : {}) };
     if (await put("setoran", ed ? ed.id : uid("z"), rec)) {

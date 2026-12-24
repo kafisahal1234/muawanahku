@@ -35,7 +35,7 @@ export const LALU_LABEL = { harian: "kemarin", pekanan: "pekan lalu", bulanan: "
 const jarakHari = (a, b) => Math.round((L.parseYmd(b) - L.parseYmd(a)) / 864e5);
 export function rgSebelum(jenis, rg) {
   if (!rg || jenis === "tahunan") return null;
-  // v12.x rentang tanggal bebas (Asisten AI): pembandingnya rentang sama panjang tepat sebelumnya
+  // v17.0 rentang tanggal bebas (Asisten AI): pembandingnya rentang sama panjang tepat sebelumnya
   if (jenis === "rentang") { const n = jarakHari(rg.dari, rg.sampai), sampai = L.addDays(rg.dari, -1), dari = L.addDays(sampai, -n), p = { dari, sampai, label: `${L.fmtShort(dari)} – ${L.fmtShort(sampai)}` }; return L.rentangHitung(p).kosong ? null : p; }
   const p = L.periodeRange(jenis, L.addDays(rg.dari, -1));
   if (!p || p.dari === rg.dari || L.rentangHitung(p).kosong) return null;
@@ -49,7 +49,7 @@ export function porsiBerjalan(rg, jenis = "halaqah", saring = () => true) {
 }
 
 // ---------- pembanding dengan periode lalu ----------
-// v12.x angka JUMLAH (bukan persen) dibandingkan secara adil: selama periode ini masih berjalan, dibanding potongan periode lalu
+// v17.0 angka JUMLAH (bukan persen) dibandingkan secara adil: selama periode ini masih berjalan, dibanding potongan periode lalu
 // yang sama panjangnya (mis. 1–5 Des dibanding 1–5 Nov; mid/semester: jumlah hari yang sama dari awal). Angka persen tetap dibanding periode lalu utuh.
 const JUMLAH = new Set(["zi", "tz", "mu", "iz", "tl", "pl", "po"]);
 export function rgSebanding(rg, rl) {
@@ -95,7 +95,7 @@ export function tahfidzSantri(s, rg, jenis, ctx = {}) {
     if (!o || !o.z) { tanpaZ++; tglTanpaZ.push(t); }
     if (!o || !o.m) tanpaM++;
   });
-  // v12.x satu aturan target: L.targetBaris (target semester dibagi rata ke hari halaqah aktif Senin–Jumat pondok santri)
+  // v17.0 satu aturan target: L.targetBaris (target semester dibagi rata ke hari halaqah aktif Senin–Jumat pondok santri)
   const tgO = ctx.tgBaris != null ? null : ctx.tg ? ctx.tg(ps) : L.targetBaris(rg, ps), tg = ctx.tgBaris != null ? ctx.tgBaris : tgO.baris;
   return { s, x, iq, kh, hadir, tanpaZ, tanpaM, tanpaT, ulang, tglTanpaZ, tg, tgHari: tgO ? tgO.hari : null, capai: !iq && tg > 0 && x.zBaris >= tg, pctTarget: !iq && tg ? Math.min(999, Math.round((x.zBaris / tg) * 100)) : null };
 }
@@ -169,7 +169,7 @@ export function evAsrama(list, rg, { judul = "Mutaba'ah asrama", asrama = null }
   const asr = asrama || [...new Set(list.map(s => s.asrama))].map(L.asramaById).filter(Boolean);
   const ku = asr.map(a => L.kinerjaMut(a.id, rg)), terisi = pct(jml(ku, k => k.isi), jml(ku, k => k.target));
   const luput = {}; d.forEach(o => o.sering.forEach(([n, c]) => (luput[n] = (luput[n] || 0) + c)));
-  // v12.x mutaba'ah 2 pekan terakhir periode (14 hari sampai hari terakhir yang dihitung) di bawah 60%
+  // v17.0 mutaba'ah 2 pekan terakhir periode (14 hari sampai hari terakhir yang dihitung) di bawah 60%
   const rh = L.rentangHitung(rg), rg2 = rh.kosong ? null : { dari: L.addDays(rh.sampai, -13), sampai: rh.sampai }, dua = [];
   const hariIsi = jml(d, o => o.m.isi), seringAll = Object.entries(luput).sort((a, b) => b[1] - a[1]).slice(0, 3);
   const ev = { kunci: "asrama", judul, ikon: "moon", kosong: !hariIsi,
@@ -216,7 +216,7 @@ export function evKesantrian(list, rg, { judul = "Izin & pelanggaran", rinciBap 
   const rh = L.rentangHitung(rg), kes = new Map();
   if (!rh.kosong) all("kesehatan").forEach(k => { if (!k.santri || !k.mulai || k.mulai > rh.sampai) return; let l = kes.get(k.santri); if (!l) kes.set(k.santri, (l = [])); l.push(k); });
   const d = list.map(s => { const pl = L.pelanggaranDalam(s.id, rg), iz = L.izinDalam(s.id, rg), ks = kes.get(s.id) || [];
-    // v12.x sakit: kali sakit yang mulai dalam periode; sakit lebih dari 7 hari yang belum sembuh pada akhir periode
+    // v17.0 sakit: kali sakit yang mulai dalam periode; sakit lebih dari 7 hari yang belum sembuh pada akhir periode
     const sakit = ks.filter(k => k.mulai >= rh.dari).length, lama = ks.filter(k => !k.sembuh || k.sembuh > rh.sampai).map(k => jarakHari(k.mulai, rh.sampai)).filter(h => h > 7);
     const total = L.poinSantri(s.id).total;
     return { s, pl, iz, n: pl.ringan + pl.sedang + pl.berat, poin: pl.poinRingan + pl.poinSB, total, poinAkhir: rh.kosong ? 0 : rh.sampai >= L.today() ? total : poinSampai(s.id, rh.sampai), sakit, sakitLama: lama.length ? Math.max(...lama) : 0 }; });
@@ -273,7 +273,7 @@ function evMapelDi(pairs, rg, { judul = "Mapel & KBM", nilai = false } = {}) {
   const bawahPair = new Map(), belumPair = new Map(); // "mp|k" -> jumlah santri di bawah KKM / nilai belum lengkap (bahan tindak lanjut per kelas/mapel)
   const tambah = (m, key) => m.set(key, (m.get(key) || 0) + 1);
   per.forEach(p => p.ss.forEach(s => { const kh = khDari(s.id, p.mp), na = nilai ? L.nilaiAkhir(s.id, p.mp) : null, key = p.mp + "|" + p.k;
-    // v12.x hanya nilai yang LENGKAP (projek, UTS, UAS, minimal satu aspek) yang dihitung "di bawah KKM"; sisanya "belum lengkap"
+    // v17.0 hanya nilai yang LENGKAP (projek, UTS, UAS, minimal satu aspek) yang dihitung "di bawah KKM"; sisanya "belum lengkap"
     const lengkap = !!na && L.nilaiLengkap(s.id, p.mp);
     let o = santri.get(s.id); if (!o) santri.set(s.id, (o = { s, alpa: [], kh: [], bawah: [], belum: [], pj: [] }));
     if (kh.A) { o.alpa.push([namaMp(p.mp), kh.A]); o.pj.push(p.g); } if (kh.pct != null) o.kh.push(kh.pct);
@@ -405,7 +405,7 @@ export function evAnanda(s, rg, { jenis = "pekanan" } = {}) {
 }
 
 // ---------- pembungkus: hitung + bandingkan dengan periode lalu ----------
-// v12.x kunci periode untuk status tindak lanjut (mk_tindakLanjut): "<jenis>-<tanggal awal>", mis. "bulanan-2026-12-01"
+// v17.0 kunci periode untuk status tindak lanjut (mk_tindakLanjut): "<jenis>-<tanggal awal>", mis. "bulanan-2026-12-01"
 export const kunciPeriode = (jenis, rg) => (rg && jenis && jenis !== "rentang" ? `${jenis}-${rg.dari}` : null);
 export function denganLalu(fn, jenis, rg) {
   const ev = fn(rg), rl = rgSebelum(jenis, rg);

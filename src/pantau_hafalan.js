@@ -22,7 +22,7 @@ export function tertinggal(s) {
   const p = L.pondokOfSantri(s), kini = L.today(), mulai = L.setelan().mulaiPakai;
   const dari = [L.addDays(kini, 1 - RENTANG), mulai].sort().pop(), hari = hariSetor(dari, kini, p);
   if (hari.length < 5) return null;
-  // v12.x satu aturan target (L.targetBaris): sama dengan Laporan Berkala & Perolehan Hafalan
+  // v17.0 satu aturan target (L.targetBaris): sama dengan Laporan Berkala & Perolehan Hafalan
   const rg = { dari, sampai: kini }, tgO = L.targetBaris(rg, p), harian = tgO.hari ? tgO.baris / tgO.hari : 0;
   const o = tahfidzSantri(s, rg, "bulanan", { tgBaris: tgO.baris, tahsin: new Map() });
   const h = L.hafalan(s); if (h.khatam) return null;

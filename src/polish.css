@@ -8548,7 +8548,7 @@ html[data-tema=gelap] .mk-baca .mk-pengantar p{color:#C3CAD3}
 /* v13.8 tanda selesai di akhir kitab terbaca di mode gelap */
 html[data-tema=gelap] .mk-baca .mk-tamat span{color:#F2D27A}
 
-/* v13 Cek Kesehatan Bulanan (cek_sehat.js) */
+/* v17.0 Cek Kesehatan Bulanan (cek_sehat.js) */
 .ck-pil{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0 12px;margin-bottom:4px}
 .ck-dua{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
 .ck-td{display:flex;align-items:center;gap:8px}.ck-td .in{flex:1;min-width:0}.ck-td b{font-size:20px;color:var(--mut)}
@@ -8573,7 +8573,7 @@ html[data-tema=gelap] .ck-imt{background:#1f3a2b;border-color:#2c4c3a}html[data-
 html[data-tema=gelap] .ck-tanda li.merah,html[data-tema=gelap] .ck-t.merah{background:#42221e;color:#f6b1a9}html[data-tema=gelap] .ck-tanda li.kuning,html[data-tema=gelap] .ck-t.kuning{background:#3d321b;color:#f3cf86}
 html[data-tema=gelap] .ck-t{background:#26332b;color:#9DB3A6}html[data-tema=gelap] .ck-aman{color:#8fe0b4}html[data-tema=gelap] .ck-garis{color:#5FC79A}
 
-/* v12.x Tindak lanjut (status per butir "Perlu tindak lanjut") + Lembar Rapat Evaluasi Bulanan */
+/* v17.0 Tindak lanjut (status per butir "Perlu tindak lanjut") + Lembar Rapat Evaluasi Bulanan */
 .tl-pil{order:2;flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:2px;margin-left:auto;max-width:46%}
 .tl-pil .pill{font-size:11.5px;padding:2px 9px;white-space:nowrap}
 .tl-pil small{font-size:11px;color:var(--mut);text-align:right;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}

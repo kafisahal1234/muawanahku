@@ -11,7 +11,7 @@ COLS.forEach(c => (S.data[c] = {}));
 const subs = new Set();
 export function segarkanTampilan() { emit(); }
 export function subscribe(fn) { subs.add(fn); return () => subs.delete(fn); }
-// v12.x koleksi "ringan" (status tindak lanjut, catatan rapat): perubahannya tidak membuat hasil evaluasi dihitung ulang.
+// v17.0 koleksi "ringan" (status tindak lanjut, catatan rapat): perubahannya tidak membuat hasil evaluasi dihitung ulang.
 // verInti() = versi data tanpa perubahan koleksi ringan — dipakai sebagai kunci simpanan hasil evaluasi.
 const RINGAN = new Set(["tindakLanjut", "rapat"]);
 S.verRingan = 0;
@@ -43,7 +43,7 @@ export const ONLINE = () => !!FIREBASE_CONFIG && /^https?:$/.test(location.proto
 const OUTBOX = "mk_antrean_v1";
 const bacaAntrean = () => { try { return JSON.parse(localStorage.getItem(OUTBOX) || "[]"); } catch (e) { return []; } };
 const tulisAntrean = l => { try { l.length ? localStorage.setItem(OUTBOX, JSON.stringify(l)) : localStorage.removeItem(OUTBOX); } catch (e) { } };
-// v13 satu data: tulisan sebagian (put … {gabung: true}) — hanya kolom yang diubah dikirim (Firestore merge), kolom milik orang lain
+// v17.0 satu data: tulisan sebagian (put … {gabung: true}) — hanya kolom yang diubah dikirim (Firestore merge), kolom milik orang lain
 // tidak tertimpa. Objek digabung per kunci (rekursif); nilai HAPUS membuang kolom itu; larik (array) selalu diganti utuh.
 const objekPolos = v => !!v && typeof v === "object" && !Array.isArray(v);
 export function gabungDalam(lama, tambal) {
@@ -123,7 +123,7 @@ function mulaiDb(got, cloud) {
   });
 }
 // koleksi yang hanya boleh dibaca staf (sidik kata sandi, permintaan hapus akun)
-const KHUSUS_STAF = ["akun", "hapusAkun", "umpanAI", "izinAju", "alumni", "simakRumah", "tindakLanjut", "rapat"]; // v12.x tindak lanjut & rapat evaluasi: hanya staf // izinAju: wali memakai kueri tersaring (dengarAju)
+const KHUSUS_STAF = ["akun", "hapusAkun", "umpanAI", "izinAju", "alumni", "simakRumah", "tindakLanjut", "rapat"]; // v17.0 tindak lanjut & rapat evaluasi: hanya staf // izinAju: wali memakai kueri tersaring (dengarAju)
 // v8.97: didengar terpisah lewat dengarKhusus (kueri tersaring), hanya oleh akun yang berhak
 const TERSARING = ["saran", "surveiJawab", "arsip"]; // tidak diunduh saat dibuka; dibaca lewat dengarKhusus
 let unsubs = [];
@@ -134,13 +134,13 @@ const TANPA_WALI = ["sakit", "nilaiMapel", "rencana", "log", "khidmah", "ttd", "
 // v5.93: santriRingkas = data ringkas santri untuk akun wali (staf membaca mk_santriEdit lengkap, tidak perlu ringkasan)
 const KHUSUS_WALI = ["santriRingkas"]; // ttd = gambar tanda tangan pimpinan: wali tidak memerlukannya (rapor & surat dibuat staf)
 const SARING_WALI = { cekSehat: "santri", kesehatan: "santri", prestasi: "santri", mutabaah: "santri", izin: "santri", bap: "santri", raporCatatan: "santri", nilaiTahfidz: "santri", tahsin: "santri", absenHalaqah: "status", absenKelas: "status", motd: "status" };
-// v13 koleksi yang hanya didengar staf berperan tertentu (aturan database menolak yang lain). Staf tanpa peran itu TIDAK
+// v17.0 koleksi yang hanya didengar staf berperan tertentu (aturan database menolak yang lain). Staf tanpa peran itu TIDAK
 // memasang pendengar sama sekali. Peran dibaca dari mk_staffEdit akun yang masuk (S.peranStaf dari logic.js); Admin = "admin".
 // Wali tetap lewat kueri tersaring ananda (SARING_WALI). Harus sama dengan firestore.rules.
 const PERAN_SEHAT = ["admin", "mudir", "wadir_kesantrian", "musyrif", "petugas_kesehatan"];
 export const PERAN_KOL = { cekSehat: PERAN_SEHAT, kesehatan: PERAN_SEHAT,
   bap: ["admin", "mudir", "wadir_kesantrian", "wadir_tahfidz", "wadir_kurikulum", "yayasan", "musyrif"] };
-// v13 cermin catatan sakit tanpa rincian (keluhan/obat) untuk semua staf: absen otomatis "S" & mutaba'ah tidak dinilai
+// v17.0 cermin catatan sakit tanpa rincian (keluhan/obat) untuk semua staf: absen otomatis "S" & mutaba'ah tidak dinilai
 export const cerminSakit = r => ({ santri: r.santri || "", mulai: r.mulai || "", sembuh: r.sembuh || "", dicek: r.dicek || "", ts: r.ts || Date.now() });
 const peranStaf = () => { try { return typeof S.peranStaf === "function" ? S.peranStaf() : null; } catch (e) { return null; } }; // null = belum diketahui
 const bolehKolPeran = c => { const r = peranStaf(); return !!r && r.some(x => PERAN_KOL[c].includes(x)); };
@@ -150,7 +150,7 @@ let waliAktif = "";
 // v5.97 hemat kuota tahap 2: catatan harian hanya diunduh sejak awal semester lalu (batas dari logic.js lewat S.hitungBatas;
 // "" = tanpa batas, mis. sampai Juli 2027 karena aplikasi baru dipakai Nov 2026). Data lama tetap di database dan dimuat saat dibuka (mintaLama).
 // Setoran hanya dibatasi bila titik awal hafalan dari server (mk_hafalanTitik) sudah ada — tanpa itu hitungan hafalan tidak lengkap.
-// v13: BAP tidak dibatasi (dokumennya kecil) — poin pelanggaran & saran tindakan memakai akumulasi sejak awal, jadi semua BAP harus terunduh
+// v17.0: BAP tidak dibatasi (dokumennya kecil) — poin pelanggaran & saran tindakan memakai akumulasi sejak awal, jadi semua BAP harus terunduh
 const SARING_TGL = { setoran: "tanggal", absenHalaqah: "tanggal", absenKelas: "tanggal", motd: "tanggal", mutabaah: "tanggal", khidmah: "tanggal", izinGuru: "tanggal", mutLibur: "tanggal", izin: "ts", log: "ts" };
 const nilaiBatas = (c, b) => (SARING_TGL[c] === "ts" ? new Date(b + "T00:00:00+07:00").getTime() : b);
 let batasAktif = "", batasMuat = "", lamaJanji = null, lamaWaliSetoran = false;
@@ -283,11 +283,11 @@ function dengar(jenis) {
     });
     if (typeof u === "function") unsubKol[c] = u;
   };
-  // v13 lengkapi cermin mk_sakit dari catatan sakit lengkap (dijalankan akun pengurus kesehatan; data lama sebelum v13 belum bercermin)
+  // v17.0 lengkapi cermin mk_sakit dari catatan sakit lengkap (dijalankan akun pengurus kesehatan; data lama sebelum v17.0 belum bercermin)
   function cerminSemua() { const kes = S.data.kesehatan || {}, sk = S.data.sakit || {}, sama = (a, b) => !!b && ["santri", "mulai", "sembuh", "dicek"].every(k => (a[k] || "") === (b[k] || ""));
     let n = 0; Object.entries(kes).forEach(([id, r]) => { if (n < 40 && !sama(cerminSakit(r), sk[id])) { n++; put("sakit", id, cerminSakit(r)); } });
     if (unsubKol.kesehatan) Object.keys(sk).forEach(id => { if (!kes[id] && n < 40) { n++; del("sakit", id); } }); }
-  // v13 pendengar per peran: dipasang bila peran akun mengizinkan, dilepas (dan datanya dikosongkan) bila peran itu dicabut
+  // v17.0 pendengar per peran: dipasang bila peran akun mengizinkan, dilepas (dan datanya dikosongkan) bila peran itu dicabut
   function pasangPeran() { kolPeran.forEach(c => {
     const r = peranStaf(); if (!r) return;
     if (bolehKolPeran(c)) { if (!unsubKol[c]) pasang(c); }
@@ -401,7 +401,7 @@ export async function put(col, id, obj, opsi) {
       return false;
     }
   } else saveLocal();
-  if (col === "kesehatan" && S.cloud) put("sakit", id, cerminSakit(clean)); // v13 cermin tanpa rincian
+  if (col === "kesehatan" && S.cloud) put("sakit", id, cerminSakit(clean)); // v17.0 cermin tanpa rincian
   return catat();
 }
 export async function del(col, id) {
@@ -411,7 +411,7 @@ export async function del(col, id) {
   if (S.mode !== "db" && ONLINE()) { antre({ col, id, hapus: true, ts: Date.now() }); tandaRingan(col); emit(); sambungUlang(); return true; }
   if (S.mode === "db" && db) { try { await db.collection("mk_" + col).doc(id).delete(); } catch (e) { toast("Gagal menghapus.", "err"); return false; } }
   else saveLocal();
-  if (col === "kesehatan" && S.cloud && (S.data.sakit || {})[id]) del("sakit", id); // v13 cermin ikut terhapus
+  if (col === "kesehatan" && S.cloud && (S.data.sakit || {})[id]) del("sakit", id); // v17.0 cermin ikut terhapus
   return true;
 }
 export async function resetAll() {

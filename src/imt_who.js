@@ -1,15 +1,14 @@
-// v13 Cek kesehatan bulanan: acuan IMT menurut umur (WHO 2007 BMI-for-age, 5–19 tahun).
+// v17.0 Cek kesehatan bulanan: acuan IMT menurut umur (WHO 2007 BMI-for-age, 5–19 tahun).
 // Baris tabel = [umur dalam bulan, L, M, S]. Nilai di antara dua baris dihitung lurus (interpolasi linear).
 // z = ((IMT / M)^L − 1) / (L × S); bila L = 0: z = ln(IMT / M) / S.
 // Kategori: z < −3 sangat kurus, z < −2 kurus, z > +1 gemuk (berisiko lebih), z > +2 obesitas, selain itu normal.
 // Batas kategori tidak terpengaruh koreksi WHO untuk |z| > 3 (koreksi itu hanya menggeser angka di luar ±3).
 //
-// PENTING: tabel SENGAJA KOSONG. Nilai L, M, S harus disalin dari berkas resmi WHO, bukan dari ingatan.
-// Isi dengan alat `node tools/sehat/lms_who.mjs <laki.csv> <perempuan.csv>` dari tabel WHO
-// "BMI-for-age (5-19 years), z-scores, expanded tables" (kolom Month, L, M, S), lalu cocokkan contoh yang dicetak alat itu
-// dengan tabel PDF WHO. Selama kosong, aplikasi hanya menampilkan angka IMT dengan keterangan "kategori belum bisa dihitung".
+// Nilai L, M, S disalin dari data resmi WHO (repo WorldHealthOrganization/anthroplus, data-raw/growthstandards/bfawho2007.txt)
+// lewat `node tools/sehat/lms_who.mjs <laki.csv> <perempuan.csv> --dari 108 --sampai 228`, lalu dicocokkan dengan tabel WHO
+// (mis. laki-laki 13 tahun: median 18,2; −2 SD 14,9; +1 SD 20,8; +2 SD 24,8). Jangan diubah dari ingatan.
 export const SUMBER = "WHO Growth Reference 2007, BMI-for-age 5–19 tahun (bulan 108–228)";
-export const TERVERIFIKASI = true; // v13 disalin dari data resmi WHO (repo WorldHealthOrganization/anthroplus, bfawho2007.txt); median 10, 13, 15 tahun cocok dengan tabel WHO
+export const TERVERIFIKASI = true; // v17.0 disalin dari data resmi WHO (repo WorldHealthOrganization/anthroplus, bfawho2007.txt); median 10, 13, 15 tahun cocok dengan tabel WHO
 export const LMS = {
   L: [
     [108, -1.6318, 16.049, 0.10038],
