@@ -1,4 +1,4 @@
-# tb34 | Taubat: Tingkatan Orang yang Bertobat | أَقْسَامُ الْعِبَادِ فِيْ دَوَامِ التَّوْبَةِ
+# tbt3 | Taubat: Tingkatan Orang yang Bertobat | أَقْسَامُ الْعِبَادِ فِيْ دَوَامِ التَّوْبَةِ
 اِعْلَمْ أَنَّ التَّائِبِيْنَ فِي التَّوْبَةِ عَلٰى أَرْبَعِ طَبَقَاتٍ. اَلطَّبَقَةُ الْأُوْلٰى أَنْ يَتُوْبَ الْعَاصِيْ وَيَسْتَقِيْمَ عَلَى التَّوْبَةِ إِلٰى آخِرِ عُمُرِهِ،
 Ketahuilah bahwa orang yang bertobat terbagi dalam empat tingkat. Tingkat pertama: pelaku maksiat bertobat dan lurus di atas tobat sampai akhir umurnya,
 فَيَتَدَارَكُ مَا فَرَطَ مِنْ أَمْرِهِ وَلَا يُحَدِّثُ نَفْسَهُ بِالْعَوْدِ إِلٰى ذُنُوْبِهِ إِلَّا الزَّلَّاتِ الَّتِيْ لَا يَنْفَكُّ الْبَشَرُ عَنْهَا فِي الْعَادَاتِ مَهْمَا لَمْ يَكُنْ فِيْ رُتْبَةِ النُّبُوَّةِ.
@@ -31,7 +31,7 @@ Tetapi tidak semestinya murid yang lemah menempuh jalan ini, membangkitkan syahw
 karena tidak dijamin kendali syahwat tidak lepas dari pilihannya, lalu ia bermaksiat dan membatalkan tobatnya.
 بَلْ طَرِيْقُهَا الْفِرَارُ مِنِ ابْتِدَاءِ أَسْبَابِهِ الْمُيَسِّرَةِ لَهُ حَتّٰى يَسُدَّ طُرُقَهَا عَلٰى نَفْسِهِ، وَيَسْعٰى مَعَ ذٰلِكَ فِيْ كَسْرِ شَهْوَتِهِ بِمَا يَقْدِرُ عَلَيْهِ، فَبِهِ تَسْلَمُ تَوْبَتُهُ فِي الِابْتِدَاءِ.
 Jalannya ialah lari dari awal sebab-sebab yang memudahkannya sampai menutup jalannya atas dirinya, sekaligus berusaha mematahkan syahwatnya semampunya; dengan itu tobatnya selamat pada permulaan.
-# tb35 | Taubat: Tingkat Kedua, Jiwa yang Mencela | الطَّبَقَةُ الثَّانِيَةُ
+# tbt3 | Taubat: Tingkat Kedua, Jiwa yang Mencela | الطَّبَقَةُ الثَّانِيَةُ
 اَلطَّبَقَةُ الثَّانِيَةُ: تَائِبٌ سَلَكَ طَرِيْقَ الِاسْتِقَامَةِ فِيْ أُمَّهَاتِ الطَّاعَاتِ وَتَرْكِ كَبَائِرِ الْفَوَاحِشِ كُلِّهَا، إِلَّا أَنَّهُ لَيْسَ يَنْفَكُّ عَنْ ذُنُوْبٍ تَعْتَرِيْهِ،
 Tingkat kedua: orang yang bertobat menempuh jalan lurus dalam ketaatan pokok dan meninggalkan seluruh kekejian besar, hanya saja tidak lepas dari dosa yang menimpanya,
 لَا عَنْ عَمْدٍ وَتَجْرِيْدِ قَصْدٍ، وَلٰكِنْ يُبْتَلٰى بِهَا فِيْ مَجَارِيْ أَحْوَالِهِ مِنْ غَيْرِ أَنْ يُقَدِّمَ عَزْمًا عَلَى الْإِقْدَامِ عَلَيْهَا،
@@ -68,7 +68,7 @@ Itu menunjukkan kekurangan tabib dan ahli fiqih. Orang yang paham agama ialah ya
 Nabi shallallahu 'alaihi wasallam bersabda: «Setiap anak Adam banyak bersalah, dan sebaik-baik yang banyak bersalah ialah yang banyak bertobat dan memohon ampun».
 وَقَالَ تَعَالٰى: {28:54|أولئك يؤتون أجرهم مرتين بما صبروا ويدرءون بالحسنة السيئة}، فَمَا وَصَفَهُمْ بِعَدَمِ السَّيِّئَةِ أَصْلًا.
 Allah Ta'ala berfirman: «Mereka itu diberi pahala dua kali karena kesabaran mereka dan mereka menolak kejahatan dengan kebaikan». Allah tidak menyifati mereka sama sekali tanpa keburukan.
-# tb36 | Taubat: Tingkat Ketiga, Jiwa yang Menghias | الطَّبَقَةُ الثَّالِثَةُ
+# tbt3 | Taubat: Tingkat Ketiga, Jiwa yang Menghias | الطَّبَقَةُ الثَّالِثَةُ
 اَلطَّبَقَةُ الثَّالِثَةُ: أَنْ يَتُوْبَ وَيَسْتَمِرَّ عَلَى الِاسْتِقَامَةِ مُدَّةً ثُمَّ تَغْلِبُهُ الشَّهَوَاتُ فِيْ بَعْضِ الذُّنُوْبِ فَيُقْدِمُ عَلَيْهَا عَنْ صِدْقٍ وَقَصْدِ شَهْوَةٍ لِعَجْزِهِ عَنْ قَهْرِ الشَّهْوَةِ،
 Tingkat ketiga: bertobat dan lurus beberapa lama, lalu syahwat mengalahkannya dalam sebagian dosa, maka ia melakukannya dengan sungguh-sungguh dan niat syahwat karena tidak sanggup menundukkannya.
 إِلَّا أَنَّهُ مَعَ ذٰلِكَ مُوَاظِبٌ عَلَى الطَّاعَاتِ وَتَارِكٌ جُمْلَةً مِنَ الذُّنُوْبِ مَعَ الْقُدْرَةِ وَالشَّهْوَةِ، وَإِنَّمَا قَهَرَتْهُ هٰذِهِ الشَّهْوَةُ الْوَاحِدَةُ أَوِ الشَّهْوَتَانِ.
