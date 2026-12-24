@@ -1,4 +1,4 @@
-# sbr1 | Sabar: Manusia di Antara Dua Pasukan | بَاعِثُ الدِّيْنِ وَبَاعِثُ الْهَوٰى
+# sbr1 | Sabar: Manusia di Antara Dua Pasukan (bagian 1) | بَاعِثُ الدِّيْنِ وَبَاعِثُ الْهَوٰى
 وَأَمَّا الْإِنْسَانُ فَإِنَّهُ خُلِقَ فِي ابْتِدَاءِ الصِّبَا نَاقِصًا مِثْلَ الْبَهِيْمَةِ، لَمْ يُخْلَقْ فِيْهِ إِلَّا شَهْوَةُ الْغِذَاءِ الَّذِيْ هُوَ مُحْتَاجٌ إِلَيْهِ،
 Adapun manusia, ia diciptakan pada awal masa kanak-kanak dalam keadaan kurang seperti hewan, tidak ada padanya kecuali syahwat makan yang dibutuhkannya,
 ثُمَّ تَظْهَرُ فِيْهِ شَهْوَةُ اللَّعِبِ وَالزِّيْنَةِ، ثُمَّ شَهْوَةُ النِّكَاحِ عَلَى التَّرْتِيْبِ، وَلَيْسَ لَهُ قُوَّةُ الصَّبْرِ أَلْبَتَّةَ،
@@ -41,13 +41,14 @@ Meninggalkan perbuatan yang diinginkan adalah amal yang dibuahkan oleh keadaan y
 Teguhnya pendorong agama adalah keadaan yang dibuahkan oleh pengetahuan tentang permusuhan syahwat dan pertentangannya dengan sebab kebahagiaan dunia dan akhirat.
 فَإِذَا قَوِيَ يَقِيْنُهُ، أَعْنِي الْمَعْرِفَةَ الَّتِيْ تُسَمّٰى إِيْمَانًا، وَهُوَ الْيَقِيْنُ بِكَوْنِ الشَّهْوَةِ عَدُوًّا قَاطِعًا لِطَرِيْقِ اللهِ تَعَالٰى، قَوِيَ ثَبَاتُ بَاعِثِ الدِّيْنِ.
 Bila keyakinannya kuat, maksud saya pengetahuan yang disebut iman, yaitu yakin bahwa syahwat musuh yang memutus jalan Allah Ta'ala, maka teguhnya pendorong agama menjadi kuat.
+# sbr1 | Sabar: Manusia di Antara Dua Pasukan (bagian 2) | بَاعِثُ الدِّيْنِ وَبَاعِثُ الْهَوٰى
 وَإِذَا قَوِيَ ثَبَاتُهُ تَمَّتِ الْأَفْعَالُ عَلٰى خِلَافِ مَا تَتَقَاضَاهُ الشَّهْوَةُ، فَلَا يَتِمُّ تَرْكُ الشَّهْوَةِ إِلَّا بِقُوَّةِ بَاعِثِ الدِّيْنِ الْمُضَادِّ لِبَاعِثِ الشَّهْوَةِ،
 Bila keteguhannya kuat, sempurnalah perbuatan yang berlawanan dengan tuntutan syahwat. Meninggalkan syahwat tidak sempurna kecuali dengan kekuatan pendorong agama yang melawan pendorong syahwat,
 وَقُوَّةُ الْمَعْرِفَةِ وَالْإِيْمَانِ تُقَبِّحُ مَغَبَّةَ الشَّهَوَاتِ وَسُوْءَ عَاقِبَتِهَا.
 dan kuatnya pengetahuan serta iman membuat akibat syahwat dan buruknya ujungnya tampak jelek.
 وَهٰذَانِ الْمَلَكَانِ هُمَا الْمُتَكَفِّلَانِ بِهٰذَيْنِ الْجُنْدَيْنِ بِإِذْنِ اللهِ تَعَالٰى وَتَسْخِيْرِهِ إِيَّاهُمَا، وَهُمَا مِنَ الْكِرَامِ الْكَاتِبِيْنَ، وَهُمَا الْمَلَكَانِ الْمُوَكَّلَانِ بِكُلِّ شَخْصٍ مِنَ الْآدَمِيِّيْنَ.
 Dua malaikat itu menanggung dua pasukan ini dengan izin Allah Ta'ala dan penundukan-Nya. Keduanya termasuk malaikat mulia pencatat, yaitu dua malaikat yang ditugaskan pada setiap manusia.
-وَإِذَا عَرَفْتَ أَنَّ رُتْبَةَ الْمَلَكِ الْهَادِيْ أَعْلٰى مِنْ رُتْبَةِ الْمَلَكِ الْمُقَوِّيْ لَمْ يَخْفَ عَلَيْكَ أَنَّ جَانِبَ الْيَمِيْنِ هُوَ أَشْرَفُ الْجَانِبَيْنِ الَّذِيْ يَنْبَغِيْ أَنْ يَكُوْنَ مُسَلَّمًا لَهُ، فَهُوَ إِذَنْ صَاحِبُ الْيَمِيْنِ وَالْآخَرُ صَاحِبُ الشِّمَالِ.
+وَإِذَا عَرَفْتَ أَنَّ رُتْبَةَ الْمَلَكِ الْهَادِيْ أَعْلٰى مِنْ رُتْبَةِ الْمَلَكِ الْمُقَوِّيْ لَمْ يَخْفَ عَلَيْكَ أَنَّ جَانِبَ الْيَمِيْنِ هُوَ أَشْرَفُ الْجَانِبَيْنِ مِنْ جَنْبَتَيِ الدَّسْتِ الَّذِيْ يَنْبَغِيْ أَنْ يَكُوْنَ مُسَلَّمًا لَهُ، فَهُوَ إِذَنْ صَاحِبُ الْيَمِيْنِ وَالْآخَرُ صَاحِبُ الشِّمَالِ.
 Bila engkau tahu derajat malaikat pemberi petunjuk lebih tinggi daripada malaikat penguat, jelas bagimu bahwa sisi kanan adalah sisi yang paling mulia yang layak diserahkan kepadanya; jadi ia penghuni sisi kanan dan yang lain sisi kiri.
 وَلِلْعَبْدِ طَوْرَانِ فِي الْغَفْلَةِ وَالْفِكْرِ وَفِي الِاسْتِرْسَالِ وَالْمُجَاهَدَةِ، فَهُوَ بِالْغَفْلَةِ مُعْرِضٌ عَنْ صَاحِبِ الْيَمِيْنِ وَمُسِيْءٌ إِلَيْهِ فَيَكْتُبُ إِعْرَاضَهُ سَيِّئَةً،
 Hamba mengalami dua keadaan: lalai atau berpikir, menurut hawa nafsu atau berjuang. Dengan lalai ia berpaling dari penghuni kanan dan berbuat buruk kepadanya, maka berpalingnya dicatat sebagai keburukan,
@@ -81,6 +82,7 @@ Engkau tahu bila gempa menimpa suatu negeri, benar dikatakan: bumi mereka bergun
 bahkan bila rumah seseorang saja yang berguncang, gempa telah terjadi baginya, karena saat seluruh bumi berguncang ia hanya dirugikan oleh guncangan rumahnya, bukan rumah orang lain. Jadi bagiannya dari gempa sempurna tanpa kurang.
 وَاعْلَمْ أَنَّكَ أَرْضِيٌّ مَخْلُوْقٌ مِنَ التُّرَابِ، وَحَظُّكَ الْخَاصُّ مِنَ التُّرَابِ بَدَنُكَ فَقَطْ، فَأَمَّا بَدَنُ غَيْرِكَ فَلَيْسَ بِحَظِّكَ.
 Ketahuilah engkau makhluk bumi yang diciptakan dari tanah, dan bagianmu yang khusus dari tanah hanyalah badanmu; badan orang lain bukan bagianmu.
+# sbr1 | Sabar: Manusia di Antara Dua Pasukan (bagian 3) | بَاعِثُ الدِّيْنِ وَبَاعِثُ الْهَوٰى
 وَالْأَرْضُ الَّتِيْ أَنْتَ جَالِسٌ عَلَيْهَا بِالْإِضَافَةِ إِلٰى بَدَنِكَ ظَرْفٌ وَمَكَانٌ، وَإِنَّمَا تَخَافُ مِنْ تَزَلْزُلِهِ أَنْ يَتَزَلْزَلَ بَدَنُكَ بِسَبَبِهِ،
 Bumi tempat engkau duduk, dibandingkan badanmu, hanyalah wadah dan tempat. Engkau takut ia berguncang hanya karena badanmu ikut berguncang karenanya.
 وَإِلَّا فَالْهَوَاءُ أَبَدًا مُتَزَلْزِلٌ وَأَنْتَ لَا تَخْشَاهُ إِذْ لَيْسَ يَتَزَلْزَلُ بِهِ بَدَنُكَ، فَحَظُّكَ مِنْ زَلْزَلَةِ الْأَرْضِ كُلِّهَا زَلْزَلَةُ بَدَنِكَ فَقَطْ.
@@ -123,6 +125,7 @@ dan perbandingan luasnya alam yang didatangi hamba dengan kematian dengan luasny
 Maka kiaskan akhirat dengan dunia: penciptaan dan kebangkitan kalian hanyalah seperti satu jiwa, dan penciptaan kedua hanya menurut kias penciptaan pertama,
 بَلْ أَعْدَادُ النَّشَآتِ لَيْسَتْ مَحْصُوْرَةً فِي اثْنَتَيْنِ، وَإِلَيْهِ الْإِشَارَةُ بِقَوْلِهِ تَعَالٰى: {56:61|وننشئكم في ما لا تعلمون}.
 bahkan jumlah penciptaan tidak terbatas pada dua, dan itu diisyaratkan firman-Nya Ta'ala: «dan membangkitkan kamu kelak dalam (rupa) yang tidak kamu ketahui».
+# sbr1 | Sabar: Manusia di Antara Dua Pasukan (bagian 4) | بَاعِثُ الدِّيْنِ وَبَاعِثُ الْهَوٰى
 فَالْمُقِرُّ بِالْقِيَامَتَيْنِ مُؤْمِنٌ بِعَالَمِ الْغَيْبِ وَالشَّهَادَةِ وَمُوْقِنٌ بِالْمُلْكِ وَالْمَلَكُوْتِ، وَالْمُقِرُّ بِالْقِيَامَةِ الصُّغْرٰى دُوْنَ الْكُبْرٰى نَاظِرٌ بِالْعَيْنِ الْعَوْرَاءِ إِلٰى أَحَدِ الْعَالَمَيْنِ،
 Orang yang mengakui dua kiamat beriman kepada alam gaib dan nyata serta yakin pada alam kerajaan dan malakut. Yang mengakui kiamat kecil tanpa kiamat besar melihat satu dari dua alam dengan mata yang cacat,
 وَذٰلِكَ هُوَ الْجَهْلُ وَالضَّلَالُ وَالِاقْتِدَاءُ بِالْأَعْوَرِ الدَّجَّالِ.

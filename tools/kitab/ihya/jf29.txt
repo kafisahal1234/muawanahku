@@ -1,4 +1,4 @@
-# sbr3 | Nikmat Lebih Utama daripada Bala | فَضْلُ النِّعْمَةِ عَلَى الْبَلَاءِ
+# sbr3 | Nikmat Lebih Utama daripada Bala (bagian 1) | فَضْلُ النِّعْمَةِ عَلَى الْبَلَاءِ
 بَيَانُ فَضْلِ النِّعْمَةِ عَلَى الْبَلَاءِ: لَعَلَّكَ تَقُوْلُ: هٰذِهِ الْأَخْبَارُ تَدُلُّ عَلٰى أَنَّ الْبَلَاءَ خَيْرٌ فِي الدُّنْيَا مِنَ النِّعَمِ، فَهَلْ لَنَا أَنْ نَسْأَلَ اللهَ الْبَلَاءَ؟
 Penjelasan keutamaan nikmat daripada bala: barangkali engkau berkata riwayat-riwayat ini menunjukkan bala di dunia lebih baik daripada nikmat, maka bolehkah kita meminta bala kepada Allah?
 فَأَقُوْلُ: لَا وَجْهَ لِذٰلِكَ لِمَا رُوِيَ عَنْ رَسُوْلِ اللهِ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ أَنَّهُ كَانَ يَسْتَعِيْذُ فِيْ دُعَائِهِ مِنْ بَلَاءِ الدُّنْيَا وَبَلَاءِ الْآخِرَةِ،
@@ -33,6 +33,7 @@ Aku tidak punya bagian pada selain Engkau, maka ujilah aku sekehendak-Mu.
 Ini permintaan bala dari mereka. Ketahuilah, diceritakan bahwa Sumnun Al-Muhibb rahimahullah sesudah bait ini diuji dengan penyakit tertahan kencing.
 فَكَانَ بَعْدَ ذٰلِكَ يَدُوْرُ عَلٰى أَبْوَابِ الْمَكَاتِبِ وَيَقُوْلُ لِلصِّبْيَانِ: اُدْعُوْا لِعَمِّكُمُ الْكَذَّابِ.
 Sesudah itu ia berkeliling ke pintu-pintu sekolah dan berkata kepada anak-anak: doakanlah paman kalian si pendusta.
+# sbr3 | Nikmat Lebih Utama daripada Bala (bagian 2) | فَضْلُ النِّعْمَةِ عَلَى الْبَلَاءِ
 وَأَمَّا مَحَبَّةُ الْإِنْسَانِ لِيَكُوْنَ هُوَ فِي النَّارِ دُوْنَ سَائِرِ الْخَلْقِ فَغَيْرُ مُمْكِنَةٍ، وَلٰكِنْ قَدْ تَغْلِبُ الْمَحَبَّةُ عَلَى الْقَلْبِ حَتّٰى يَظُنَّ الْمُحِبُّ بِنَفْسِهِ حُبًّا لِمِثْلِ ذٰلِكَ.
 Kecintaan seseorang untuk di neraka sendirian menggantikan semua makhluk tidak mungkin, tetapi cinta bisa menguasai hati sampai pencinta menyangka dirinya mencintai hal semacam itu.
 فَمَنْ شَرِبَ كَأْسَ الْمَحَبَّةِ سَكِرَ، وَمَنْ سَكِرَ تَوَسَّعَ فِي الْكَلَامِ، وَلَوْ زَايَلَهُ سُكْرُهُ عَلِمَ أَنَّ مَا غَلَبَ عَلَيْهِ كَانَ حَالَةً لَا حَقِيْقَةَ لَهَا.
@@ -94,8 +95,14 @@ Dalam kabar: «Didatangkan orang paling bersyukur di bumi lalu Allah membalasnya
 Allah Ta'ala berfirman: tidak; Aku beri ia nikmat lalu ia bersyukur, Aku uji engkau lalu engkau bersabar, akan Kulipatgandakan pahalamu atasnya. Lalu ia diberi berlipat dari balasan orang bersyukur».
 وَقَدْ قَالَ اللهُ تَعَالٰى: {39:10|إنما يوفى الصابرون أجرهم بغير حساب}.
 Allah Ta'ala berfirman: «Sesungguhnya hanya orang-orang yang bersabarlah yang disempurnakan pahalanya tanpa perhitungan».
-وَأَمَّا قَوْلُهُ: «اَلطَّاعِمُ الشَّاكِرُ بِمَنْزِلَةِ الصَّائِمِ الصَّابِرِ» فَكَقَوْلِهِ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ: «شَارِبُ الْخَمْرِ كَعَابِدِ الْوَثَنِ»، وَأَبَدًا الْمُشَبَّهُ بِهِ يَنْبَغِيْ أَنْ يَكُوْنَ أَعْلٰى رُتْبَةً.
-Adapun sabda beliau: «Orang makan yang bersyukur setingkat orang puasa yang bersabar», itu seperti sabdanya shallallahu 'alaihi wasallam: «Peminum khamr seperti penyembah berhala»; yang dijadikan pembanding selalu lebih tinggi derajatnya.
+وَأَمَّا قَوْلُهُ: «اَلطَّاعِمُ الشَّاكِرُ بِمَنْزِلَةِ الصَّائِمِ الصَّابِرِ»
+Adapun sabda beliau: «Orang makan yang bersyukur setingkat orang puasa yang bersabar».
+فَهُوَ دَلِيْلٌ عَلٰى أَنَّ الْفَضِيْلَةَ فِي الصَّبْرِ، إِذْ ذَكَرَ ذٰلِكَ فِيْ مَعْرِضِ الْمُبَالَغَةِ لِرَفْعِ دَرَجَةِ الشُّكْرِ فَأَلْحَقَهُ بِالصَّبْرِ، فَكَانَ هٰذَا مُنْتَهٰى دَرَجَتِهِ.
+Ini menjadi dalil bahwa keutamaan ada pada sabar, karena beliau menyebutnya dalam rangka meninggikan derajat syukur secara sangat, lalu menyusulkannya kepada sabar; maka itulah puncak derajat syukur.
+وَلَوْلَا أَنَّهُ فُهِمَ مِنَ الشَّرْعِ عُلُوُّ دَرَجَةِ الصَّبْرِ لَمَا كَانَ إِلْحَاقُ الشُّكْرِ بِهِ مُبَالَغَةً فِي الشُّكْرِ، وَهُوَ كَقَوْلِهِ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ: «اَلْجُمُعَةُ حَجُّ الْمَسَاكِيْنِ، وَجِهَادُ الْمَرْأَةِ حُسْنُ التَّبَعُّلِ».
+Seandainya dari syariat tidak dipahami tingginya derajat sabar, tentu menyamakan syukur dengannya tidak berarti meninggikan syukur. Ini seperti sabda beliau shallallahu 'alaihi wasallam: «Shalat Jumat adalah haji orang-orang miskin, dan jihad perempuan adalah berbakti dengan baik kepada suaminya».
+وَكَقَوْلِهِ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ: «شَارِبُ الْخَمْرِ كَعَابِدِ الْوَثَنِ»، وَأَبَدًا الْمُشَبَّهُ بِهِ يَنْبَغِيْ أَنْ يَكُوْنَ أَعْلٰى رُتْبَةً.
+Ini juga seperti sabdanya shallallahu 'alaihi wasallam: «Peminum khamr seperti penyembah berhala»; yang dijadikan pembanding selalu lebih tinggi derajatnya.
 فَكَذٰلِكَ قَوْلُهُ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ: «اَلصَّبْرُ نِصْفُ الْإِيْمَانِ» لَا يَدُلُّ عَلٰى أَنَّ الشُّكْرَ مِثْلُهُ،
 Demikian sabdanya shallallahu 'alaihi wasallam: «Sabar separuh iman» tidak menunjukkan syukur setara dengannya,
 وَهُوَ كَقَوْلِهِ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ: «اَلصَّوْمُ نِصْفُ الصَّبْرِ»، فَإِنَّ كُلَّ مَا يَنْقَسِمُ قِسْمَيْنِ يُسَمّٰى أَحَدُهُمَا نِصْفًا وَإِنْ كَانَ بَيْنَهُمَا تَفَاوُتٌ،
@@ -114,7 +121,7 @@ Dalam kabar: «Semua pintu surga berdaun dua kecuali pintu sabar, daunnya satu; 
 Semua riwayat keutamaan kefakiran menunjukkan keutamaan sabar, karena sabar keadaan orang fakir dan syukur keadaan orang kaya.
 فَهٰذَا هُوَ الْمَقَامُ الَّذِيْ يُقْنِعُ الْعَوَامَّ وَيَكْفِيْهِمْ فِي الْوَعْظِ اللَّائِقِ وَالتَّعْرِيْفِ لِمَا فِيْهِ صَلَاحُ دِيْنِهِمْ.
 Inilah tingkat yang memuaskan orang awam dan mencukupi mereka dalam nasihat yang layak serta pengenalan apa yang memperbaiki agama mereka.
-# sbr3 | Penjelasan Hakiki untuk Ahli Ilmu | الْمَقَامُ الثَّانِيْ
+# sbr3 | Penjelasan Hakiki untuk Ahli Ilmu (bagian 1) | الْمَقَامُ الثَّانِيْ
 اَلْمَقَامُ الثَّانِيْ هُوَ الْبَيَانُ الَّذِيْ نَقْصِدُ بِهِ تَعْرِيْفَ أَهْلِ الْعِلْمِ وَالِاسْتِبْصَارِ بِحَقَائِقِ الْأُمُوْرِ بِطَرِيْقِ الْكَشْفِ وَالْإِيْضَاحِ.
 Tingkat kedua ialah penjelasan untuk memperkenalkan hakikat perkara kepada ahli ilmu dan basirah dengan cara penyingkapan dan penerangan.
 فَنَقُوْلُ فِيْهِ: كُلُّ أَمْرَيْنِ مُبْهَمَيْنِ لَا تُمْكِنُ الْمُوَازَنَةُ بَيْنَهُمَا مَعَ الْإِبْهَامِ مَا لَمْ يُكْشَفْ عَنْ حَقِيْقَةِ كُلِّ وَاحِدٍ مِنْهُمَا،
@@ -157,6 +164,7 @@ sebagian pengetahuan mengantar pada sebagian lain lewat satu atau banyak peranta
 Keadaan yang kami maksud ialah keadaan hati dalam dibersihkan dari kotoran dunia dan kesibukan makhluk, sampai bila suci dan jernih, tampak baginya hakikat kebenaran.
 فَإِذَنْ فَضَائِلُ الْأَحْوَالِ بِقَدْرِ تَأْثِيْرِهَا فِيْ إِصْلَاحِ الْقَلْبِ وَتَطْهِيْرِهِ وَإِعْدَادِهِ لِأَنْ تَحْصُلَ لَهُ عُلُوْمُ الْمُكَاشَفَةِ.
 Jadi keutamaan keadaan sekadar pengaruhnya dalam memperbaiki, menyucikan, dan menyiapkan hati untuk memperoleh ilmu mukasyafah.
+# sbr3 | Penjelasan Hakiki untuk Ahli Ilmu (bagian 2) | الْمَقَامُ الثَّانِيْ
 وَكَمَا أَنَّ تَصْقِيْلَ الْمِرْآةِ يَحْتَاجُ إِلٰى أَنْ يَتَقَدَّمَ عَلٰى تَمَامِهِ أَحْوَالٌ لِلْمِرْآةِ بَعْضُهَا أَقْرَبُ إِلَى الصَّقَالَةِ مِنْ بَعْضٍ فَكَذٰلِكَ أَحْوَالُ الْقَلْبِ،
 Sebagaimana mengilapkan cermin butuh tahap-tahap yang sebagiannya lebih dekat pada kilap daripada lainnya, demikian keadaan hati:
 فَالْحَالَةُ الْقَرِيْبَةُ أَوِ الْمُقَرِّبَةُ مِنْ صَفَاءِ الْقَلْبِ هِيَ أَفْضَلُ مِمَّا دُوْنَهَا لَا مَحَالَةَ بِسَبَبِ الْقُرْبِ مِنَ الْمَقْصُوْدِ.
