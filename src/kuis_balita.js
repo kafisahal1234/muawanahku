@@ -61,7 +61,7 @@ function Rak() {
   useEffect(() => { const w = setTimeout(() => bicara("Mau main apa?"), 500); return () => clearTimeout(w); }, []);
   const G2 = { hitung: ["apel", "apel", "apel"], beda: ["kucing", "kucing", "singa"], hewan: ["gajah"], bayang: ["kucing"], kembar: ["bulan", "bulan"], dengar: ["masjid"] };
   return html`<div class="kl qz qb" style="--kw:#2F7FC1"><${Panggung} lagu="adik" judul="Main bergambar"><p class="qb-ajak">Mau main apa?</p></${Panggung}>
-    <div class="wrap qz-isi"><div class="qb-rak">${GAMES.map(x => html`<button type="button" key=${x.id} class=${"g-" + x.id} style=${`--kw:${x.w}`} onClick=${() => { bunyi("pilih"); nav.go("kuisBalita", { g: x.id }); }}><span class="qb-c">${contoh[x.id] || G2[x.id].map((n, i) => html`<${Gb} key=${i} n=${n} kelas=${x.id === "bayang" ? "hitam" : ""} />`)}</span><b>${x.n}</b></button>`)}</div>
+    <div class="wrap qz-isi"><div class="qb-rak">${GAMES.filter(x => ["huruf", "hewan", "dengar"].includes(x.id)).map(x => html`<button type="button" key=${x.id} class=${"g-" + x.id} style=${`--kw:${x.w}`} onClick=${() => { bunyi("pilih"); nav.go("kuisBalita", { g: x.id }); }}><span class="qb-c">${contoh[x.id] || G2[x.id].map((n, i) => html`<${Gb} key=${i} n=${n} kelas=${x.id === "bayang" ? "hitam" : ""} />`)}</span><b>${x.n}</b></button>`)}</div>
       <p class="qz-ket">Gambar besar dan dibacakan, untuk adik yang belum bisa membaca. Gambar: Noto Emoji (Apache-2.0).</p></div></div>`;
 }
 const Ulangi = ({ t }) => html`<button type="button" class="qb-ulang" aria-label=${"Bacakan lagi: " + t} onClick=${() => bicara(t)}><${Icon} n="volume" s=${28} w=${2.2} /></button>`;

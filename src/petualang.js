@@ -1,4 +1,4 @@
-// v10.4 Petualangan di Arena Ilmu (permintaan pengguna 24 Des 2026: "isinya bukan hanya pertanyaan, bervariasi, terasa dipandu").
+// v10.4 Petualangan di Games Islami (permintaan pengguna 24 Des 2026: "isinya bukan hanya pertanyaan, bervariasi, terasa dipandu").
 // Satu pemain langkah untuk semua: peta 14 perhentian (kuisPeta), Cerita Pilihan (kuisCerita), dan Pilah (kuisPilah); isinya di petualang_isi.js, gambarnya di adegan.js.
 // Keliru tidak menghentikan permainan: dijelaskan lalu dicoba lagi. Bintang dari jumlah keliru. Kemajuan di HP (kuis_dasar.js): data().pt = { "<j>.<id>": bintang }.
 import { useState, useEffect, useRef } from "preact/hooks";
@@ -151,7 +151,7 @@ export function KuisLangkah({ j, id }) {
     ${s.jadi ? html`<div class="kl-kaki ok" role="status"><div><div class="kl-kaki-j"><b>${s.kena.includes(s.i) ? "Akhirnya tepat" : "Tepat sekali"}</b></div>${s.jadi.k ? html`<p>${s.jadi.k}</p>` : null}<button type="button" class="kl-lanjut" onClick=${lanjut}>${akhir ? "Selesai" : "Lanjut"}</button></div></div><div class="pt-ganjal" aria-hidden="true"></div>`
       : bebas(x) ? html`<div class="pt-bawah"><button type="button" class="kl-lanjut" onClick=${lanjut}>${x.k === "tindak" ? "Siap, saya kerjakan" : akhir ? "Selesai" : "Lanjut"}</button></div>` : null}</div>`;
 }
-const tantang = async m => { const t = `Aku baru menyelesaikan "${m.judul}" di Arena Ilmu MuawanahQu. Coba kamu juga: https://login.muawanahqu.com`; try { if (navigator.share) { await navigator.share({ text: t }); return; } } catch (e) { if (e && e.name === "AbortError") return; } window.open("https://wa.me/?text=" + encodeURIComponent(t), "_blank", "noopener"); };
+const tantang = async m => { const t = `Aku baru menyelesaikan "${m.judul}" di Games Islami MuawanahQu. Coba kamu juga: https://login.muawanahqu.com`; try { if (navigator.share) { await navigator.share({ text: t }); return; } } catch (e) { if (e && e.name === "AbortError") return; } window.open("https://wa.me/?text=" + encodeURIComponent(t), "_blank", "noopener"); };
 function Hasil({ j, m, h, ulang }) {
   const tg = sesudahTangga(j, m.id), n = j === "peta" ? PETA[PETA.findIndex(p => p.id === m.id) + 1] || perhentian() : null, l = j === "cerita" ? CERITA : j === "sim" ? Object.keys(SIMULASI).map(x => muat("sim", x)) : PILAH, lain = j === "peta" ? n : l.find(x => !bintangPt(j, x.id)) || l[(l.findIndex(x => x.id === m.id) + 1) % l.length];
   useEffect(() => { if (j === "peta") { const w = setTimeout(() => bicara("Alhamdulillah, perhentian ini selesai!"), 900); return () => clearTimeout(w); } }, []);

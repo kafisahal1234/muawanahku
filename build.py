@@ -54,7 +54,7 @@ for src, dst in [("vendor/pdf.min.mjs", "pdf.min.mjs"), ("vendor/pdf.worker.min.
 try:  # Mode Gelap: dibuat ulang otomatis bila tinycss2 tersedia; bila tidak, pakai src/dark.css yang tersimpan
     import subprocess, sys; subprocess.run([sys.executable, "tools/buat_gelap.py"], check=True, capture_output=True)
 except Exception: pass
-css = open("src/theme.css").read() + open("src/skin.css").read() + open("src/dark.css").read() + open("src/dark_manual.css").read() + open("src/polish.css").read() + open("src/praktik.css").read() + open("src/petualang.css").read() + open("src/arena.css").read() + open("src/sholat.css").read() + open("src/poles.css").read()
+css = open("src/theme.css").read() + open("src/skin.css").read() + open("src/dark.css").read() + open("src/dark_manual.css").read() + open("src/polish.css").read() + open("src/praktik.css").read() + open("src/petualang.css").read() + open("src/arena.css").read() + open("src/gamesislami.css").read() + open("src/sholat.css").read() + open("src/poles.css").read()
 # v5.65: latar hijau polos (sama dengan latar animasi sambutan) tampil di index.html sebelum aplikasi termuat — tanpa animasi tambahan
 # v5.41: aplikasi & tampilan jadi berkas terpisah bernama hash (app.<hash>.js / app.<hash>.css). index.html jadi kecil (±5 KB),
 # berkas berhash disimpan permanen di HP oleh service worker → buka aplikasi tidak mengunduh ulang 2 MB setiap kali.

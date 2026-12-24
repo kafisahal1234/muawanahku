@@ -1,4 +1,4 @@
-# v11.2 Arena Ilmu: empat bagian, Tangga Juara, pangkat, Belajar + Lembar Kerja, cerita seperti film, penggeser keras suara (server dist :8765).
+# v11.2 Games Islami: empat bagian, Tangga Juara, pangkat, Belajar + Lembar Kerja, cerita seperti film, penggeser keras suara (server dist :8765).
 # python3 test/arena_layar.py [390|1440] [gelap]  → test/out/arena/*.png, harus "ARENA SALAH 0"
 import os, sys
 from playwright.sync_api import sync_playwright

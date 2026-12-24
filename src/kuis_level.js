@@ -13,15 +13,15 @@ import { pasangHuruf } from "./quran.js";
 import { data, simpan, beruntunHari, pangkat, catatMain, getar, arabSaja, puji, tenang, Kepala, Panggung, Bintang, Bintang3, Angka, Pilihan, Beruntun, Rayakan, misi, catatMisi, klaimMisi, TUGAS, HADIAH_MISI, langkah, pekanMain } from "./kuis_dasar.js";
 import { TANAMAN, Pohon, Daun, Lebah, Langit, Bukit, waktuLangit } from "./kebun.js";
 import { GAME, GambarGame, bukaGame, gameHariIni } from "./kuis_game.js";
-import { Guci, IkonTab, GambarGol } from "./kuis_papan.js";
-import { PILIHAN, golKini, idGol, setGol, PILIH_TEMA, RAK, UMUM, ADIK, AWAL } from "./kuis_gol.js";
+import { Guci, IkonTab } from "./kuis_papan.js";
+import { ModePilih, PilihAwal, MainHariIni, RakFilm, RuangMain, RuangQuran, JudulRuang } from "./gi_rumah.js";
+import { golKini, idGol, sudahPilih, PILIH_TEMA, RAK, UMUM, AWAL } from "./kuis_gol.js";
 import { useKuis, usePaketGambar, Rupa, Gb } from "./kuis_rupa.js";
 import { BUAT_ANAK } from "./kuis_anak.js";
 import { LembarPemain, namaPemain } from "./kuis_pemain.js";
 import { TabJuara, CuplikanJuara, BarisJuara, tabKuis, bukaJuara, kirimNanti } from "./kuis_juara.js";
 export { bukaJuara };
 import { PENGINGAT } from "./pengingat.js";
-import { GambarBalita } from "./kuis_balita.js";
 import { PintuJalan, PintuPraktik, MisiNyata } from "./kuis_praktik.js";
 import { PintuPetualang, RagamMain, RagamSimulasi, Tantangan7, sisaTantangan, Kotak, mainkanLangkah } from "./petualang.js";
 import { PintuTangga, TanggaJuara, KartuPangkat, Emblem, tanggaKini } from "./arena_tangga.js";
@@ -149,17 +149,17 @@ export const mainkanKuis = mainkan; // v11.2 dipakai Tangga Juara
 export const bintangKuis = (t, l) => bintang(t, l);
 export function KuisPintu(p) { useApp(); return p && p.bersama ? html`<${Kuis} />` : html`<${KuisRumah} />`; }
 /** Semua, Anak, Remaja, Dewasa: selalu terlihat, sekali ketuk langsung ganti */
-const PilihIsi = () => { const kini = idGol(); return html`<div class="qz-seg" role="group" aria-label="Pilih isi kuis">${PILIHAN.map(g => html`<button type="button" key=${g.id} class=${kini === g.id ? "on" : ""} style=${`--kw:${g.w}`} aria-pressed=${kini === g.id} onClick=${() => { if (kini === g.id) return; setGol(g.id); bunyi("pilih"); bicara(g.n); segarkanTampilan(); }}><${GambarGol} g=${g.id} s=${50} /><b>${g.n}</b></button>`)}</div>`; };
 // v11.2 (pengguna: "dirapikan, biar gak kebanyakan bagian, gak membingungkan"): empat bagian. Permainan dan Kuis bertingkat pindah ke layar sendiri dari Beranda.
 const TAB = [["beranda", "Beranda"], ["belajar", "Belajar"], ["tugas", "Tantangan"], ["juara", "Juara"]];
 function KuisRumah() {
-  useApp(); const [tab, setTab] = useState(TAB.some(x => x[0] === tabKuis.v) ? tabKuis.v : "beranda"), [pemain, setPemain] = useState(false), d = data(), g = pangkat(d.poin), h = beruntunHari(), m = misi(), sisa = m.ok ? 0 : TUGAS.filter(([k, n]) => m[k] < n).length, perlu = sisa + sisaTantangan(), gl = golKini();
-  useEffect(() => { kirimNanti(); }, []);
+  useApp(); const [tab, setTab] = useState(TAB.some(x => x[0] === tabKuis.v) ? tabKuis.v : "beranda"), [pemain, setPemain] = useState(false), d = data(), g = pangkat(d.poin), h = beruntunHari(), m = misi(), sisa = m.ok ? 0 : TUGAS.filter(([k, n]) => m[k] < n).length, perlu = sisa + sisaTantangan(), gl = golKini(), kecil = gl.id === "balita", bagian = kecil ? TAB.filter(x => x[0] === "beranda" || x[0] === "juara") : TAB; // balita: cukup bermain dan papan juara
+  useEffect(() => { kirimNanti(); }, []); useEffect(() => { if (!bagian.some(x => x[0] === tab)) { tabKuis.v = "beranda"; setTab("beranda"); } }, [gl.id]);
   const ke = x => { if (x === tab) return; bunyi("ketuk"); tabKuis.v = x; setTab(x); window.scrollTo(0, 0); }, Isi = tab === "beranda" ? TabBeranda : tab === "belajar" ? TabBelajar : tab === "juara" ? TabJuaraLayar : TabTugas;
-  return html`<div class=${"kl kbn lbi qz w-" + waktuLangit()}><${Langit} kelas=${"qz-hero" + (tab === "beranda" ? "" : " kecil")}><${Kepala} judul=${tab === "beranda" ? "Arena Ilmu" : TAB.find(x => x[0] === tab)[1]} />
+  if (!sudahPilih()) return html`<div class=${"kl kbn lbi qz w-" + waktuLangit()}><${Langit} kelas="qz-hero kecil"><${Kepala} judul="Games Islami" /><${Bukit} k=${1} /></${Langit}><div class="wrap qz-isi"><${PilihAwal} /></div></div>`;
+  return html`<div class=${"kl kbn lbi qz m-" + gl.id + " w-" + waktuLangit()}><${Langit} kelas=${"qz-hero" + (tab === "beranda" ? "" : " kecil")}><${Kepala} judul=${tab === "beranda" ? "Games Islami" : TAB.find(x => x[0] === tab)[1]} />
       ${tab === "beranda" ? html`<div class="qz-diri"><button type="button" class="qz-siapa" aria-label=${`Pemain ${namaPemain()}, pangkat ${g.nama}. Ganti atau tambah nama`} onClick=${() => { bunyi("ketuk"); setPemain(true); }}><span class="lb-em" aria-hidden="true"><${Emblem} no=${g.no} kelas=${g.kelas} s=${46} /></span><span class="nm"><b><span>${namaPemain()}</span><${Icon} n="down" s=${16} w=${2.8} /></b><span class="blh" role="img" aria-label=${g.ke ? `${g.sisa} poin lagi menuju ${g.ke}` : "Tingkat tertinggi"}><i style=${`transform:scaleX(${Math.max(0.04, g.isi)})`}></i></span><small>${g.nama}, ${d.poin.toLocaleString("id-ID")} poin</small></span></button></div>` : null}<${Bukit} k=${1} /></${Langit}>
     <div class=${"wrap qz-isi t-" + tab} key=${tab + gl.id}><${Isi} d=${d} m=${m} h=${h} g=${g} ke=${ke} /></div>
-    <nav class="lb-tab" aria-label="Bagian kuis">${TAB.map(([x, n]) => html`<button type="button" key=${x} class=${tab === x ? "on" : ""} aria-current=${tab === x ? "page" : null} onClick=${() => ke(x)}><${IkonTab} n=${x === "beranda" ? "kebun" : x} /><span>${n}</span>${x === "tugas" && perlu ? html`<em aria-label=${perlu + " belum selesai hari ini"}>${perlu}</em>` : null}</button>`)}</nav>
+    <nav class="lb-tab" aria-label="Bagian Games Islami" style=${kecil ? "grid-template-columns:repeat(2,minmax(0,160px));justify-content:center" : null}>${bagian.map(([x, n]) => html`<button type="button" key=${x} class=${tab === x ? "on" : ""} aria-current=${tab === x ? "page" : null} onClick=${() => ke(x)}><${IkonTab} n=${x === "beranda" ? "kebun" : x} /><span>${n}</span>${x === "tugas" && perlu ? html`<em aria-label=${perlu + " belum selesai hari ini"}>${perlu}</em>` : null}</button>`)}</nav>
     <${LembarPemain} open=${pemain} onClose=${() => setPemain(false)} /></div>`;
 }
 const TabJuaraLayar = ({ ke, d }) => html`<${KartuPangkat} /><${TabJuara} main=${() => ke("beranda")} /><${Lencana} d=${d} />`;
@@ -173,7 +173,7 @@ const GAMBAR_TEMA = { hitungku: ["apel", "balon"], hewanku: ["singa", "kupu"], w
 const HiasTema = ({ t }) => { const g = GAMBAR_TEMA[t]; usePaketGambar(); return g ? html`<span class="qz-hias" aria-hidden="true"><${Gb} n=${g[0]} /><${Gb} n=${g[1]} /></span>` : html`<${PohonTema} t=${t} />`; };
 // v11.2 Beranda ringkas: Tangga Juara, lalu satu kotak pilihan main. Kuis bertingkat dan Permainan masing-masing satu layar.
 function TabBeranda({ ke }) {
-  usePaketGambar(); const hs = hasilSaya();
+  usePaketGambar(); const hs = hasilSaya(), m = idGol(), adik = m === "balita" || m === "anak";
   const l = [["Petualangan", "14 perhentian dipandu", html`<${Gb} n="masjid" />`, "#1E7564", () => { bunyi("pilih"); nav.go("kuisPeta", {}); }],
     ["Cerita Pilihan", "Kisah pondok, kamu yang memilih", html`<${Adegan} g=${CERITA[0].kaver} />`, "#7A3B62", () => { bunyi("pilih"); nav.go("kuisCerita", {}); }],
     ["Kuis bertingkat", "Tema dan level", html`<${Pohon} t="fiqih" bt=${[3, 3, 2, 1, 0]} />`, "#0E6B5D", () => { bunyi("pilih"); nav.go("kuisRak", {}); }],
@@ -181,9 +181,10 @@ function TabBeranda({ ke }) {
     ["Permainan", "Simulasi dan permainan lain", html`<${Gb} n="bola" />`, "#2766B5", () => { bunyi("pilih"); nav.go("kuisPermainan", {}); }],
     ["Pilah Kartu", "Seret ke keranjang", html`<span class="tiga"><i></i><i></i><i><${Icon} n="check" s=${24} w=${3} /></i></span>`, "#C2571A", () => { bunyi("pilih"); nav.go("kuisPilah", {}); }],
     ["Praktik ibadah", "Tonton, tirukan", html`<span class="or"><${PeragaSholat} pose="ruku" label="" /></span>`, "#0E6B5D", () => { bunyi("pilih"); nav.go("kuisPraktik", {}); }],
-    ["Main bersama", "2 sampai 4 orang", html`<${Gb} n="rumah" />`, "#B0432B", () => { bunyi("pilih"); nav.go("kuisKeluarga", {}); }],
-    ["Untuk si kecil", "Main bergambar", html`<${GambarBalita} />`, "#2F7FC1", () => { bunyi("pilih"); nav.go("kuisBalita", {}); }]];
-  return html`<${PintuTangga} /><h2 class="qz-j">Mau main apa?</h2><${Kotak} l=${l} />
+    ["Main bersama", "2 sampai 4 orang", html`<${Gb} n="rumah" />`, "#B0432B", () => { bunyi("pilih"); nav.go("kuisKeluarga", {}); }]];
+  if (m === "balita") return html`<${ModePilih} /><${MainHariIni} m=${m} /><${RakFilm} m=${m} /><${RuangMain} m=${m} /><${RuangQuran} /><p class="qz-ket">Gambar: Noto Emoji (Apache-2.0).</p>`;
+  const Islam = html`<${JudulRuang} t="Islam dan Al-Qur'an" w="#0E6B5D" /><${Kotak} l=${l} />`;
+  return html`<${ModePilih} />${adik ? html`<${MainHariIni} m=${m} /><${RakFilm} m=${m} /><${RuangMain} m=${m} /><${RuangQuran} />${Islam}<${PintuTangga} />` : html`<${PintuTangga} />${Islam}<${RakFilm} m=${m} /><${RuangMain} m=${m} />`}
     <button type="button" class="qz-bersama" onClick=${() => { bunyi("pilih"); nav.go("kuis", { bersama: 1 }); }}><svg width="46" height="36" viewBox="0 0 54 40" aria-hidden="true"><rect x="6" y="5" width="42" height="32" rx="7" fill="#0E6B5D" /><path d="M13 14h18M13 21h13M13 28h16" stroke="#BFE8DC" stroke-width="3.500" stroke-linecap="round" /><circle cx="40" cy="25" r="9" fill="#F6B92C" /><path d="M36 25l3 3 5-6" stroke="#5B3B00" stroke-width="2.600" fill="none" stroke-linecap="round" stroke-linejoin="round" /></svg><span><b>Kuis bersama hari ini</b><small>${hs ? `Skor Anda ${hs.skor} dari 5` : "Lima soal yang sama untuk semua"}</small></span><${Icon} n="right" s=${20} /></button>
     <${CuplikanJuara} onBuka=${() => ke("juara")} />`;
 }
@@ -191,7 +192,7 @@ function TabBeranda({ ke }) {
 export function KuisRak() {
   useApp(); const d = data(), g = idGol(), T = temaGol(g), baru = !T.some(x => lulus(x.id)), t = T.find(x => x.id === d.akhir && berikut(x.id)) || (baru && tema(AWAL[g])) || T.find(x => berikut(x.id)), l = t && berikut(t.id);
   return html`<div class="kl kbn qz" style="--kw:#0E6B5D"><${Panggung} judul="Kuis bertingkat" lagu="rumah"><p class="qz-pg-k">Pilih isinya, lalu naiki levelnya satu per satu.</p></${Panggung}><div class="wrap qz-isi" key=${g}>
-    <${PilihIsi} />${t ? html`<button type="button" class="qz-lanjut" style=${warna(t)} onClick=${() => mainkan(t.id, l)}><span><small>${baru ? "Mulai dari sini" : "Lanjutkan"}</small><b>${t.n}</b><em>Level ${l}: ${t.lv[l - 1]}</em><i><${Icon} n="play" s=${19} />${baru ? "Mulai main" : "Main"}</i></span><${PohonTema} t=${t.id} /></button>`
+    <${ModePilih} />${t ? html`<button type="button" class="qz-lanjut" style=${warna(t)} onClick=${() => mainkan(t.id, l)}><span><small>${baru ? "Mulai dari sini" : "Lanjutkan"}</small><b>${t.n}</b><em>Level ${l}: ${t.lv[l - 1]}</em><i><${Icon} n="play" s=${19} />${baru ? "Mulai main" : "Main"}</i></span><${PohonTema} t=${t.id} /></button>`
       : html`<button type="button" class="qz-lanjut" style=${warna(CAMPUR)} onClick=${() => mainkan("campur", 0)}><span><small>Semua level sudah lulus</small><b>Main campuran</b><em>6 soal dari semua tema</em><i><${Icon} n="play" s=${19} />Main</i></span><${Pohon} t="doa" bt=${[3, 3, 3, 3, 3]} /></button>`}
     ${RAK[g].map(([judul, isi]) => html`<section key=${judul}><h3 class="qz-j kc">${judul}</h3>
     <div class="qz-tema geser">${isi.map(tema).map(x => { const n = lulus(x.id); return html`<button type="button" key=${x.id} style=${warna(x)} aria-label=${`${x.n}, ${n} dari 5 level lulus`} onClick=${() => { bunyi("daun"); nav.go("kuisTema", { t: x.id }); }}><b>${x.n}</b><i aria-hidden="true">${[1, 2, 3, 4, 5].map(k => html`<u class=${bintang(x.id, k) ? "on" : ""}></u>`)}</i><${HiasTema} t=${x.id} /></button>`; })}
@@ -273,7 +274,7 @@ export function useBacakan(q, aktif) { useEffect(() => { if (!q || !aktif) retur
 export function KuisMain({ t, l }) {
   useApp(); pasangHuruf(); const { H, err } = useKuis(), x = tema(t), [, ulang] = useState(0), segar = () => ulang(n => n + 1);
   if (H && (!_sesi || _sesi.t !== t || _sesi.l !== l)) _sesi = { t, l, q: susunSoal(H, t, l, Date.now() & 0x7fffffff), i: 0, jw: [], run: 0, maks: 0, poin: 0, bantu: true, hilang: [], hasil: null };
-  const s = H ? _sesi : null; useBacakan(s && !s.hasil && !s.jw[s.i] ? s.q[s.i] : null, ADIK.includes(t) || idGol() === "anak"); useEffect(() => { if (s && s.q[s.i + 1]) siapkanKata(ucapan(s.q[s.i + 1])); }, [s && s.i]);
+  const s = H ? _sesi : null; useBacakan(s && !s.hasil && !s.jw[s.i] ? s.q[s.i] : null, true); useEffect(() => { if (s && s.q[s.i + 1]) siapkanKata(ucapan(s.q[s.i + 1])); }, [s && s.i]);
   useEffect(() => { window.scrollTo(0, 0); }, [s && s.i, s && !!s.hasil, t, l]);
   if (!s) return html`<div class="kl kl-m qz" style=${warna(x)}><${Panggung} judul=${x.n} /><div class="wrap qz-isi">${err ? html`<p class="kl-kosong">${err}</p>` : html`<${Kerangka} n=${4} />`}</div></div>`;
   if (s.hasil) return html`<${Hasil} s=${s} x=${x} />`;

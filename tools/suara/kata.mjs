@@ -25,7 +25,7 @@ const TETAP = ["Mau main apa?", "Cari huruf yang sama.", "Ikuti hurufnya dengan 
   "Satu", "Dua", "Tiga", "Empat", "Lima", "Enam", "Tujuh", "Delapan", "Sembilan", "Sepuluh", ...BENDA.map(b => `Ada berapa ${b}?`), ...HEWAN.map(h => `Mana ${h}?`),
   // Main bergambar: balon, warna, pola, yang beda; nama pilihan permainan
   ...NAMA_WARNA.map(w => `Pecahkan balon ${w}!`), "Mana yang beda?", "Mana yang paling banyak?", "Mana yang paling besar?", "Mana yang paling kecil?", ...[...NAMA_WARNA, ...NAMA_BANGUN].map(x => x[0].toUpperCase() + x.slice(1) + "."),
-  "Remaja.", "Dewasa.", "Giliran berikutnya!", "Waktunya habis! Hebat, kamu cepat sekali!"];
+  "Balita.", "Anak-anak.", "Remaja.", "Dewasa.", "Siapa yang mau main hari ini?", "Giliran berikutnya!", "Waktunya habis! Hebat, kamu cepat sekali!"];
 const HURUF_AR = /[\u0600-\u06FF]/;
 // pembaca soal tiap tema; tema untuk anak ikut membacakan pilihan jawabannya
 const PEMBACA = { fiqih: "cerita3", tajwid: "cerita4", adab: "kakak", rukun: "kakak", sholatku: "ibu", adabku: "kakak", pergaulan: "muda", harian: "dewasa", bekal: "cerita1", hewanku: "teman", tahukah: "cerita2" }, ADIK = ["rukun", "sholatku", "adabku", "hewanku", "tahukah"];

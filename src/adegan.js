@@ -1,4 +1,4 @@
-// v10.4 Gambar adegan untuk Petualangan dan Cerita Pilihan di Arena Ilmu: latar tempat dan orang tanpa wajah, seluruhnya buatan sendiri.
+// v10.4 Gambar adegan untuk Petualangan dan Cerita Pilihan di Games Islami: latar tempat dan orang tanpa wajah, seluruhnya buatan sendiri.
 // Kanvas 360 × 210, lantai y = 190. Isi: ["o", siapa, x, {pose, balik, s}], ["g", nama gambar, x, y, ukuran], ["meja", x], ["paku", x].
 import { html } from "./ui.js";
 import { alamatGambar, usePaketGambar } from "./kuis_rupa.js";
