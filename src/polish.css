@@ -8456,3 +8456,56 @@ html[data-tema=gelap] .dz-hasil{color:#EDEDED;border-color:#333}
 html[data-tema=gelap] .dz-hasil-t small{color:#6FD8A6}
 html[data-tema=gelap] .dz-hasil-t span,html[data-tema=gelap] .dz-h em{color:#A9B5AE}
 .hi-ar{-webkit-text-stroke:.4px currentColor}
+
+/* ===== v10.0 Ebook Tajwid & Iqro' (src/ebook.js) ===== */
+.eb-rak{display:grid;gap:9px;margin:0 0 12px}
+.eb-rak>button{display:flex;align-items:center;gap:12px;width:100%;padding:12px;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.eb-rak>button:active{transform:scale(.99)}
+.eb-rak .bt-tx{flex:1;min-width:0}
+.eb-rak .bt-tx b{display:block;font-size:15px;line-height:1.35}
+.eb-rak .bt-tx small{display:block;margin-top:2px;font-size:13px;line-height:1.45;color:var(--mut);white-space:normal}
+.eb-rak .bt-tx em{display:block;margin-top:4px;font-style:normal;font-size:12.5px;font-weight:600;color:var(--g-teks,#0B6B46)}
+.eb-sampul{flex:none;width:42px;height:56px;border-radius:4px 9px 9px 4px;background:var(--w);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:inset 5px 0 0 rgba(0,0,0,.18)}
+.eb-isi{font-size:16px;line-height:1.7}
+.eb-isi>.eb-p{margin:0 0 12px;max-width:70ch}
+.eb-ar{font-family:"LPMQ","Amiri",serif;font-size:1.32em;line-height:1.5;unicode-bidi:isolate}
+.kb-f-t .eb-ar,.kb-judul .eb-ar{font-weight:400}
+.eb-h{margin:22px 0 8px;font-size:18px;line-height:1.35;font-weight:700}
+.eb-l{margin:0 0 14px;padding-left:27px;max-width:70ch}
+.eb-l li{margin:6px 0}
+.eb-besar{margin:2px 0 14px;text-align:center;font-family:"LPMQ","Amiri",serif;font-size:calc(var(--uk-ar,26px)*2.3);line-height:1.75;color:var(--ink)}
+.eb-lafaz{margin:10px 0 14px;padding:12px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.eb-lafaz p{margin:0;font-family:"LPMQ","Amiri",serif;font-size:var(--uk-ar,26px);line-height:2;text-align:center}
+.eb-lafaz small{display:block;margin-top:6px;font-size:14px;line-height:1.55;color:var(--mut);text-align:center}
+.eb-tb{margin:8px 0 16px;overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.eb-tb table{width:100%;border-collapse:collapse;font-size:14.5px;line-height:1.5}
+.eb-tb th{padding:9px 11px;text-align:left;font-size:13px;color:var(--mut);background:rgba(14,124,102,.07)}
+.eb-tb td{padding:9px 11px;vertical-align:top;border-top:1px solid var(--line)}
+.eb-tb tbody tr:first-child td{border-top:0}
+.eb-tb thead+tbody tr:first-child td{border-top:1px solid var(--line)}
+.eb-tb td.j{font-weight:600}
+.eb-tb td.ar{font-family:"LPMQ","Amiri",serif;font-size:calc(var(--uk-ar,26px)*.85);line-height:1.7;white-space:nowrap;text-align:center}
+.eb-tb td.ar .eb-ar{font-size:1em;line-height:inherit}
+.eb-sifat{margin:6px 0 14px;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:2px 14px}
+.eb-sifat>div{padding:9px 0;border-top:1px solid var(--line)}
+.eb-sifat>div:first-child{border-top:0}
+.eb-sifat dt{font-weight:700;font-size:15px}
+.eb-sifat dd{margin:1px 0 0;font-size:14.5px;line-height:1.55;color:var(--mut)}
+.eb-pola{display:grid;gap:1px;margin:8px 0 14px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--line)}
+.eb-pola>div{display:grid;grid-template-columns:repeat(3,1fr);gap:1px}
+.eb-pola span,.eb-pasang span{padding:4px 6px;background:var(--card);text-align:center;font-family:"LPMQ","Amiri",serif;font-size:calc(var(--uk-ar,26px)*1.1);line-height:1.95}
+.eb-pasang{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:8px 0 14px}
+.eb-pasang span{flex:0 1 auto;min-width:58px;padding:4px 12px;border:1px solid var(--line);border-radius:12px}
+.eb-ke{display:flex;align-items:center;gap:11px;width:100%;margin:8px 0;padding:10px 13px;min-height:52px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.eb-ke>span{flex:1;min-width:0}
+.eb-ke small{display:block;font-size:12.5px;color:var(--mut)}
+.eb-ke b{display:block;font-size:14.5px;line-height:1.35}
+.eb-ke svg{flex:none;color:var(--g-teks,#0B6B46)}
+.eb-hf>div{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:8px;margin-bottom:14px}
+.eb-hf button{height:56px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-family:"LPMQ","Amiri",serif;font-size:26px;line-height:1;cursor:pointer}
+html[data-tema=gelap] .eb-tb th{background:rgba(120,200,170,.09)}
+html[data-tema=gelap] .eb-sampul{filter:saturate(.85) brightness(.9)}
+@media (min-width:1024px){.eb-rak{grid-template-columns:repeat(2,1fr)}}
+.kb .bt-mulai+.kb-bag{margin-top:14px}
+@media (max-width:640px){.eb .tk-btn.sempit span{display:none}.eb .tk-btn.sempit{padding:0;width:34px;justify-content:center}}
+@media (min-width:641px){.eb-isi svg.tgp{max-width:460px;margin-inline:auto;display:block}}

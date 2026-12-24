@@ -14,13 +14,14 @@ import { BAB, LABEL_HUKUM, KELOMPOK_HUKUM, materiDari, babById, rinci } from "./
 import { CONTOH } from "./tajwid_contoh.js";
 import { SOAL } from "./tajwid_soal.js";
 import { PetaMakhraj, diamkan, tambahXP, infoXP, namaLevel, POIN_LEVEL, simpanSkor, skorTerbaik, VideoDaftar, KREDIT_PETA } from "./tajwid_alat.js";
-import { IqraIsi, RakPdf, Sampul as SampulPdf, Lanjutkan, PenandaDaftar, IsiTab, TAB, FihrisTema, normal, bukaRujukan, daftarBuku } from "./buku_pdf.js";
+import { IqraIsi, RakPdf, Lanjutkan, PenandaDaftar, IsiTab, TAB, FihrisTema, normal } from "./buku_pdf.js";
+import { RakEbook, LanjutEbook } from "./ebook.js"; // v10.0
 import { kelompokAyat, putarContoh } from "./quran.js";
 import { SURAH } from "./quran_meta.js";
 import { daftarVideo, KartuV } from "./video.js";
 import { PosisiMulut, gambarMateri, LatihRekam } from "./tajwid_gambar.js";
 import { cariMateri, kataCari, memuat } from "./tajwid_cari.js";
-import { cariKitab, BarisFasal, muatKitab, unitBait, pasangPembukaTajwid } from "./kitab_baca.js";
+import { cariKitab, BarisFasal, muatKitab, bukaBait, pasangPembukaTajwid } from "./kitab_baca.js";
 import { LS, acak, getar, Kepala, useArab, AyatSorot, isiKata, catatHarian, harian, TARGET, targetTercapai, Pemburu, Sortir, Harakat, namaAyat } from "./tajwid_game.js";
 import { BarisSoal, PilihSoal, KotakTanya, soalBab as soalBank } from "./tanya_bagian.js";
 import { cariTanya, cocokDekat } from "./tanya_kitab.js";
@@ -31,12 +32,10 @@ import { kitabById } from "./maktabah_data.js";
 import { MASALAH } from "./fiqih_peta.js";
 import { TombolTema } from "./tema_kitab.js";
 
-// v8.43 dalil Jazariyah dibuka di e-book (bait demi bait) — cadangan: halaman PDF
+// v8.43 dalil Jazariyah dibuka di e-book, tepat di baitnya
 pasangPembukaTajwid(id => nav.go("tajwidBab", { id }));
 const noBait = t => { const m = /(\d+)/.exec(t || ""); return m ? +m[1] : null; };
-function bukaDalil(bait, hal) { const no = noBait(bait), n = no != null ? unitBait("jazariyah", no) : null;
-  if (n != null) return nav.go("kitabFasal", { k: "jazariyah", n, b: no });
-  muatKitab().then(() => { const n2 = no != null ? unitBait("jazariyah", no) : null; n2 != null ? nav.go("kitabFasal", { k: "jazariyah", n: n2, b: no }) : hal ? bukaRujukan(["jazariyah", hal]) : null; }); }
+const bukaDalil = bait => { const no = noBait(bait); if (no != null) bukaBait(no); };
 
 // ---------- kemajuan jalur belajar ----------
 const materiDibaca = () => LS.baca("mq:tj-materi", {});
@@ -106,7 +105,7 @@ function HasilCari({ h, q }) {
 const BukaJazariyah = () => { const m = kitabById("jazariyah");
   return m ? html`<button type="button" class="tq-terus" onClick=${() => nav.go("kitabDaftar", { k: "jazariyah" })}><${Sampul} m=${m} /><span><b>${m.judul}</b><em class="tj-em">109 bait dengan terjemah dan penjelasan</em></span><${Icon} n="right" s=${17} /></button>` : null; };
 function TabBeranda({ tamu, keTab }) {
-  const [q, setQ] = useState(""), [cari, setCari] = useState(""), rak = tamu ? [] : [...daftarBuku("tajwid"), ...daftarBuku("iqra")];
+  const [q, setQ] = useState(""), [cari, setCari] = useState("");
   useEffect(() => { if (!q.trim()) return setCari(""); const t = setTimeout(() => setCari(q), 130); return () => clearTimeout(t); }, [q]);
   const hasil = useMemo(() => cariSemua(cari), [cari, MASALAH.length]);
   return html`<div class=${"tq-rumah" + (hasil ? " cari" : "")}>
@@ -117,7 +116,7 @@ function TabBeranda({ tamu, keTab }) {
         <${PilihSoal} jenis="tajwid" n=${5} onPilih=${bukaSoal} onSemua=${s => nav.go("fiqihBab", { id: "tajwid", sub: s })} /></section>
       <section class="tq-baca"><h3>Belajar berurutan</h3>
         <${KartuLanjut} />${sedangDipelajari("jazariyah") ? html`<${BelajarHariIni} hanya=${["jazariyah"]} />` : html`<${BukaJazariyah} />`}
-        ${rak.length ? html`<h3 class="tj-h3">Buku bergambar</h3><div class="fb-rak">${rak.map(b => html`<button type="button" key=${b.id} onClick=${() => nav.go("bacaPdf", { id: b.id })}><span class="tj-pdf"><${SampulPdf} b=${b} /></span><b>${b.judul}</b></button>`)}</div>` : null}
+        ${tamu ? null : html`<h3 class="tj-h3">Buku bacaan</h3><${RakEbook} menu="tajwid" />`}
         <button type="button" class="tq-semua" onClick=${() => keTab("jalur")}>Semua ${BAB.length} bab pelajaran<${Icon} n="right" s=${15} /></button></section>
       <section class="tj-peta-s"><h3>Tempat keluar huruf</h3><${PetaInteraktif} /></section>`}
     <p class="bt-catat">Pelafalan huruf tetap dipelajari langsung dari guru (talaqqi). Contoh bacaan memakai suara qari.</p>
@@ -185,7 +184,7 @@ function Subbab({ b, m, i, no, tamu }) {
     ${r.awas ? html`<div class="tjbk-box awas"><p class="tjbk-bl">Kesalahan yang sering terjadi</p><ul>${r.awas.map(p => html`<li>${p}</li>`)}</ul></div>` : null}
     ${m.lihat === "quranTajwid" ? html`<button type="button" class="tjb-dalil" onClick=${() => nav.go("quranTajwid")}><${Icon} n="quran" s=${20} /><span class="bt-tx"><b>Lihat tanda waqaf di mushaf</b><small>Panduan tajwid Al-Qur'an, bagian Waqaf</small></span><${Icon} n="right" s=${16} /></button>` : null}
     <div class="tjbk-kaki">
-      ${m.bait && noBait(m.bait) ? html`<button type="button" onClick=${() => bukaDalil(m.bait, b.hal)}><${Icon} n="book" s=${15} />Dalil: ${m.bait}</button>` : null}
+      ${m.bait && noBait(m.bait) ? html`<button type="button" onClick=${() => bukaDalil(m.bait)}><${Icon} n="book" s=${15} />Dalil: ${m.bait}</button>` : null}
       ${tm && !tamu ? html`<button type="button" onClick=${() => nav.go("bukuTopik", { id: tm.id })}><${Icon} n="bookopen" s=${15} />Baca di buku</button>` : null}
       ${bank.length ? html`<button type="button" class=${coba ? "on" : ""} onClick=${() => setCoba(!coba)}><${Icon} n="target" s=${15} />Latihan singkat</button>` : null}</div>
     ${coba ? html`<${CobaTemukan} bank=${bank} judul=${m.judul} />` : null}
@@ -387,8 +386,8 @@ function TabMain() {
 }
 
 // ---------- Buku ----------
-const TabBuku = () => html`<div class="tja-buku"><${Lanjutkan} menu="tajwid" /><${RakPdf} menu="tajwid" /><${PenandaDaftar} menu="tajwid" />
-    <p class="bt-catat">Buku ditampilkan dari aslinya. Sekali dibuka, halaman tersimpan di HP dan bisa dibaca tanpa internet.</p></div>`;
+const TabBuku = () => html`<div class="tja-buku"><${LanjutEbook} menu="tajwid" /><${RakEbook} menu="tajwid" /><${BukaJazariyah} /><${Lanjutkan} menu="tajwid" /><${RakPdf} menu="tajwid" /><${PenandaDaftar} menu="tajwid" />
+    <p class="bt-catat">Bacaan disusun dengan bantuan AI dari buku yang dipakai pondok, tersimpan di HP dan bisa dibaca tanpa internet.</p></div>`;
 
 // ---------- Permainan ----------
 export function TajwidMain({ g }) {
