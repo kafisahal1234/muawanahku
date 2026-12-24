@@ -1,7 +1,7 @@
 // Layar Laporan Berkala + komponen Evaluasi (dipakai juga di semua layar Rekap)
 import { useState, useEffect, useMemo } from "preact/hooks";
 import { html, nav, useApp, Icon, SubHeader, Btn, Empty, Sheet, Kerangka } from "./ui.js";
-import { S } from "./store.js";
+import { verInti } from "./store.js";
 import * as L from "./logic.js";
 import { me } from "./common.js";
 import { unduhPdf, tabelKePdf } from "./pdf.js";
@@ -9,6 +9,7 @@ import { selisihTeks, selisihBaik, JENIS_LABEL } from "./evaluasi.js";
 import { daftarTerbit, cariLaporan, susunLaporan, belumDibaca, sudahDibaca, tandaiDibaca, bolehLaporan, teksLaporan, JENIS_IKON, JADWAL_TEKS, jadwalBerikut, KELOMPOK } from "./laporan.js";
 import { Banding } from "./s_yayasan.js";
 import { aiAda } from "./ai.js";
+import { konteksTL, PilTL, LembarTL, LaluTL, hitungTL, docTL, statusTL, STATUS_TL, namaPj } from "./tindak_lanjut.js";
 
 const HARI = ["Ahad", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
 const fmtTerbit = d => (d ? `${HARI[d.getDay()]}, ${L.fmtTgl(L.ymd(d), false)} pukul ${String(d.getHours()).padStart(2, "0")}.${String(d.getMinutes()).padStart(2, "0")}` : "");
@@ -16,21 +17,24 @@ const singkatTgl = d => `${d.getDate()} ${["Jan", "Feb", "Mar", "Apr", "Mei", "J
 const rentang = rg => { const rh = L.rentangHitung(rg); return rh.kosong ? rg.label : `${L.fmtShort(rh.dari)} – ${L.fmtShort(rh.sampai)}`; };
 
 // ---------- satu angka ringkas + perbandingan ----------
-function Angka({ r, laluLabel }) {
+export function Angka({ r, laluLabel }) {
   const baik = selisihBaik(r), teks = selisihTeks(r, laluLabel);
   const d = r.lalu != null && r.v != null ? Math.round((r.v - r.lalu) * 10) / 10 : null;
   return html`<div class=${"evx-t " + (r.nada || "")}><small>${r.label}</small><b>${r.teks}</b>
     ${d != null ? html`<em class=${d === 0 ? "sama" : baik ? "naik" : "turun"} title=${teks} aria-label=${teks}>${d === 0 ? "= tetap" : `${d > 0 ? "▲" : "▼"} ${Math.abs(d).toLocaleString("id-ID")}${r.sat === "%" ? " poin" : r.satLalu || ""}`}</em>` : r.ket ? html`<span class="evx-ket">${r.ket}</span>` : null}
     ${d != null && r.ket ? html`<span class="evx-ket">${r.ket}</span>` : null}</div>`;
 }
-function Daftar({ judul, nada, items, isi, link, awal = 4 }) {
-  const [semua, setSemua] = useState(false), tampil = semua ? items : items.slice(0, awal);
+// tl = konteksTL(ev): baris "perlu tindak lanjut" memuat status + PJ; ketuk → lembar tindak lanjut (staf). Yayasan: hanya jumlah selesai di kepala daftar (daftar tetap seperti biasa).
+export function Daftar({ judul, nada, items, isi, link, awal = 4, tl }) {
+  const [semua, setSemua] = useState(false), [pilih, setPilih] = useState(null), tampil = semua ? items : items.slice(0, awal);
   if (!items.length) return null;
-  return html`<div class=${"evx-grp " + nada}><div class="evx-gh"><i></i><span>${judul}</span><em>${items.length}</em></div>
-    <ul class="evx-ls">${tampil.map(p => { const buka = link && p.id && (p.jenis === "santri" || p.jenis === "guru") ? () => nav.go("profilAkun", { jenis: p.jenis, id: p.id }) : null;
-      const dalam = html`<span class="evx-nm"><b>${p.nama}</b>${p.sub ? html`<small>${p.sub}</small>` : null}</span>${isi(p)}`;
-      return html`<li>${buka ? html`<button type="button" class="evx-row" onClick=${buka}>${dalam}<${Icon} n="right" s=${16} c="#9AB0A5" /></button>` : html`<div class="evx-row">${dalam}</div>`}</li>`; })}</ul>
-    ${items.length > awal ? html`<button type="button" class="evx-more" onClick=${() => setSemua(!semua)}>${semua ? "Ringkas" : `Lihat semua ${items.length}`}</button>` : null}</div>`;
+  const pakaiTL = !!tl && tl.mode === "penuh", h = tl ? hitungTL(tl.periode, tl.bidang, items) : null;
+  return html`<div class=${"evx-grp " + nada}><div class="evx-gh"><i></i><span>${judul}</span><em>${items.length}</em>${h && h.selesai ? html`<em class="tl-hit">${h.selesai} selesai</em>` : null}</div>
+    <ul class="evx-ls">${tampil.map(p => { const buka = pakaiTL ? () => setPilih(p) : link && p.id && (p.jenis === "santri" || p.jenis === "guru") ? () => nav.go("profilAkun", { jenis: p.jenis, id: p.id }) : null;
+      const dalam = html`<span class="evx-nm"><b>${p.nama}</b>${p.sub ? html`<small>${p.sub}</small>` : null}</span>${pakaiTL ? html`<${PilTL} periode=${tl.periode} bidang=${tl.bidang} it=${p} />` : null}${isi(p)}`;
+      return html`<li>${buka ? html`<button type="button" class="evx-row" onClick=${buka}>${dalam}${pakaiTL ? null : html`<${Icon} n="right" s=${16} c="#9AB0A5" />`}</button>` : html`<div class="evx-row">${dalam}</div>`}</li>`; })}</ul>
+    ${items.length > awal ? html`<button type="button" class="evx-more" onClick=${() => setSemua(!semua)}>${semua ? "Ringkas" : `Lihat semua ${items.length}`}</button>` : null}
+    ${pilih && pakaiTL ? html`<${LembarTL} periode=${tl.periode} bidang=${tl.bidang} it=${pilih} link=${!!link} onClose=${() => setPilih(null)} />` : null}</div>`;
 }
 // Blok evaluasi: angka → kesimpulan → perlu tindak lanjut → kabar baik → rincian
 // v5.47 vonis satu kalimat di paling atas: baik / cukup / perlu perhatian (dari warna angka utama)
@@ -46,16 +50,17 @@ export function vonis(ev) {
 export function Evaluasi({ ev, link = false, buka = true, judulLuar, tanpaRinci }) {
   const [rinci, setRinci] = useState(false), [kesAll, setKesAll] = useState(false);
   if (!ev) return null;
-  const v = vonis(ev), kes = kesAll ? ev.kesimpulan : ev.kesimpulan.slice(0, 2);
+  const v = vonis(ev), kes = kesAll ? ev.kesimpulan : ev.kesimpulan.slice(0, 2), tl = konteksTL(ev);
   return html`<section class="evx" id=${"evx-" + ev.kunci}>
     ${judulLuar === false ? null : html`<header class="evx-h"><span class="evx-ic"><${Icon} n=${ev.ikon || "chart"} s=${19} /></span><div><h3>${ev.judul}</h3>${ev.lingkup ? html`<small>${ev.lingkup}</small>` : null}</div></header>`}
     ${v ? html`<p class=${"evx-vonis " + v.nada}><${Icon} n=${v.nada === "hijau" ? "check" : "alert"} s=${18} /><span>${v.t}</span></p>` : null}
+    <${LaluTL} ev=${ev} link=${!!link} />
     ${ev.banding ? html`<div class="evx-bd">${ev.banding.map(b => html`<${Banding} t=${b.t} v=${[b.v["29"], b.v["21"]]} fmt=${b.f} rendahBaik=${b.rendahBaik} maks=${/%|capaian|Kehadiran|Ibadah|Adab|terisi|terlaksana/i.test(b.t) ? 100 : undefined} />`)}</div>`
       : ev.ringkas.length ? html`<div class=${"evx-ang n" + Math.min(4, ev.ringkas.length)}>${ev.ringkas.map(r => html`<${Angka} r=${r} laluLabel=${ev.laluLabel} />`)}</div>` : null}
     ${ev.kesimpulan.length ? html`<div class="evx-kes"><p class="evx-lb">Kesimpulan</p><ul>${kes.map(k => html`<li>${k}</li>`)}</ul>
       ${ev.kesimpulan.length > 2 ? html`<button type="button" class="evx-kes-more" onClick=${() => setKesAll(!kesAll)}>${kesAll ? "Ringkas" : `Selengkapnya (${ev.kesimpulan.length - 2} lagi)`}</button>` : null}</div>` : null}
     ${buka !== false ? html`
-      <${Daftar} judul=${ev.labelPerhatian || "Perlu ditindak"} nada="merah" items=${ev.perhatian} link=${link} awal=${3} isi=${p => html`<span class="evx-isu">${p.isu.map(t => html`<span>${t}</span>`)}</span>`} />
+      <${Daftar} judul=${ev.labelPerhatian || "Perlu ditindak"} nada="merah" items=${ev.perhatian} link=${link} awal=${3} tl=${tl} isi=${p => html`<span class="evx-isu">${p.isu.map(t => html`<span>${t}</span>`)}</span>`} />
       <${Daftar} judul=${ev.labelBaik || "Kabar baik"} nada="hijau" items=${ev.baik} link=${link} awal=${2} isi=${p => html`<span class="evx-isu baik"><span>${p.t}</span></span>`} />
       ${!ev.perhatian.length && !ev.kosong && !ev.banding && !ev.tanpaAman ? html`<p class="evx-aman"><${Icon} n="check" s=${16} /> Tidak ada yang perlu ditindaklanjuti.</p>` : null}` : null}
     ${!tanpaRinci && ev.rinci && ev.rinci.rows.length ? html`<button type="button" class=${"evx-rb" + (rinci ? " on" : "")} aria-expanded=${rinci} onClick=${() => setRinci(!rinci)}>
@@ -69,9 +74,10 @@ export function Evaluasi({ ev, link = false, buka = true, judulLuar, tanpaRinci 
 // v5.47 hasil disimpan sementara (kunci + versi data) → membuka rekap yang sama lagi langsung tampil tanpa hitung ulang
 const SIMPAN_EV = new Map();
 export function EvaluasiTunda({ buat, kunci, ...rest }) {
-  const kk = (nav.user ? nav.user.id : "") + "|" + kunci, c = SIMPAN_EV.get(kk), [ev, setEv] = useState(c && c.ver === S.ver ? c.ev : null);
-  useEffect(() => { const c = SIMPAN_EV.get(kk); if (c && c.ver === S.ver) { setEv(c.ev); return; }
-    let batal = false; const r = requestAnimationFrame(() => setTimeout(() => { if (!batal) { try { const e = buat(); SIMPAN_EV.set(kk, { ver: S.ver, ev: e }); if (SIMPAN_EV.size > 40) SIMPAN_EV.delete(SIMPAN_EV.keys().next().value); setEv(e); } catch (e) { console.warn(e); } } }, 0)); return () => { batal = true; cancelAnimationFrame(r); }; }, [kunci, S.ver]);
+  // v12.x versi data tanpa status tindak lanjut (verInti): menandai tindak lanjut tidak membuat evaluasi dihitung ulang
+  const kk = (nav.user ? nav.user.id : "") + "|" + kunci, vi = verInti(), c = SIMPAN_EV.get(kk), [ev, setEv] = useState(c && c.ver === vi ? c.ev : null);
+  useEffect(() => { const c = SIMPAN_EV.get(kk); if (c && c.ver === vi) { setEv(c.ev); return; }
+    let batal = false; const r = requestAnimationFrame(() => setTimeout(() => { if (!batal) { try { const e = buat(); SIMPAN_EV.set(kk, { ver: vi, ev: e }); if (SIMPAN_EV.size > 40) SIMPAN_EV.delete(SIMPAN_EV.keys().next().value); setEv(e); } catch (e) { console.warn(e); } } }, 0)); return () => { batal = true; cancelAnimationFrame(r); }; }, [kunci, vi]);
   return ev ? html`<${Evaluasi} ev=${ev} ...${rest} />` : html`<div class="evx evx-kr"><${Kerangka} n=${3} jenis="teks" /></div>`;
 }
 
@@ -90,11 +96,13 @@ export function bagianPdf(bagian, { rinci = false } = {}) {
     { judul: bagian.length > 1 ? `${b.judul}${b.lingkup ? " · " + b.lingkup : ""}` : "Angka utama", kol: b.banding ? ["Aspek", "Pondok 29", "Pondok 21"] : ["Aspek", "Nilai", b.laluLabel ? `Dibanding ${b.laluLabel}` : "Keterangan"],
       rows: b.banding ? b.banding.map(x => [x.t, x.f(x.v["29"]), x.f(x.v["21"])]) : b.ringkas.map(r => [r.label, r.teks, [selisihTeks(r, b.laluLabel), r.ket].filter(Boolean).join(" · ")]) },
     { judul: "Kesimpulan", kol: ["No", "Kesimpulan"], rows: b.kesimpulan.map((k, i) => [i + 1, k]) },
-    ...(b.perhatian.length ? [{ judul: `${b.labelPerhatian || "Perlu tindak lanjut"} (${b.perhatian.length})`, kol: ["No", "Nama", "Keterangan", "Catatan"], rows: b.perhatian.map((p, i) => [i + 1, p.nama, p.sub || "", p.isu.join("; ")]) }] : []),
+    ...(b.perhatian.length ? [(tl => ({ judul: `${b.labelPerhatian || "Perlu tindak lanjut"} (${b.perhatian.length})`, kol: ["No", "Nama", "Keterangan", "Catatan", ...(tl ? ["Tindak lanjut"] : [])],
+      rows: b.perhatian.map((p, i) => [i + 1, p.nama, p.sub || "", p.isu.join("; "), ...(tl ? [teksTL(tl, p)] : [])]) }))(konteksTL(b) && konteksTL(b).mode === "penuh" ? konteksTL(b) : null)] : []),
     ...(b.baik.length ? [{ judul: `${b.labelBaik || "Kabar baik"} (${b.baik.length})`, kol: ["No", "Nama", "Keterangan", "Capaian"], rows: b.baik.map((p, i) => [i + 1, p.nama, p.sub || "", p.t]) }] : []),
     ...(rinci && b.rinci && b.rinci.rows.length ? [{ judul: "Rincian lengkap", kol: b.rinci.kol, rows: b.rinci.rows }] : []),
   ]);
 }
+const teksTL = (tl, p) => { const d = docTL(tl.periode, tl.bidang, p), pj = namaPj((d && d.pj) || p.pj); return `${STATUS_TL[statusTL(d)][0]}${pj ? " · PJ " + pj : ""}`; };
 // bagian: satu bagian (PDF per bidang) atau semua (PDF gabungan)
 export function unduhLaporan(lap, bagian, { satu = false } = {}) {
   const m = me(), b0 = bagian[0], judul = satu ? `${lap.judul} · ${b0.judul}` : lap.judul, nama = `${judul} - ${lap.label}`.replace(/[\/:·]/g, "-").replace(/\s+-\s+/g, " - ");
@@ -144,7 +152,7 @@ export function Laporan() {
 
 // ---------- hitung bagian (disimpan sementara agar pindah blok ↔ rincian tidak menghitung ulang) ----------
 const _hasil = new Map();
-const kunciHasil = (id, i) => `${id}|${nav.user ? nav.user.kind + nav.user.id : ""}|${S.ver}|${i}`;
+const kunciHasil = (id, i) => `${id}|${nav.user ? nav.user.kind + nav.user.id : ""}|${verInti()}|${i}`;
 function hitungBagian(id, tugas, i) {
   const k = kunciHasil(id, i); if (_hasil.has(k)) return _hasil.get(k);
   if (_hasil.size > 80) _hasil.clear();
@@ -157,7 +165,7 @@ function kelompokkan(tugas) {
   return [...g.entries()].sort((a, b) => ((KEL[a[0]] || { i: 99 }).i - (KEL[b[0]] || { i: 99 }).i));
 }
 function useTugas(lap) {
-  return useMemo(() => (lap ? susunLaporan(lap.jenis, lap.rg, { tunda: true }) : []), [lap && lap.id, S.ver, nav.user && nav.user.id]);
+  return useMemo(() => (lap ? susunLaporan(lap.jenis, lap.rg, { tunda: true }) : []), [lap && lap.id, verInti(), nav.user && nav.user.id]);
 }
 // Satu blok bidang di halaman laporan
 function Blok({ x, ev, onBuka }) {
@@ -245,7 +253,7 @@ export function LaporanBagian({ id, i, tunggal }) {
           ${ev.perhatian.length ? html`<button type="button" class="merah" onClick=${() => setTab("perlu")}><b>${ev.perhatian.length}</b><span>${ev.labelPerhatian || "Perlu tindak lanjut"}</span><${Icon} n="right" s=${16} /></button>` : null}
           ${ev.baik.length ? html`<button type="button" class="hijau" onClick=${() => setTab("baik")}><b>${ev.baik.length}</b><span>${ev.labelBaik || "Kabar baik"}</span><${Icon} n="right" s=${16} /></button>` : null}</div>` : null}
         ${!ev.banding && !ev.perhatian.length && !ev.kosong ? html`<p class="evx-aman"><${Icon} n="check" s=${16} /> Tidak ada yang perlu ditindaklanjuti.</p>` : null}`
-      : tab === "perlu" ? html`<section class="evx">${ev.perhatian.length ? html`<${Daftar} judul=${ev.labelPerhatian || "Perlu tindak lanjut"} nada="merah" items=${ev.perhatian} link=${!wali} awal=${999} isi=${p => html`<span class="evx-isu">${p.isu.map(t => html`<span>${t}</span>`)}</span>`} />` : html`<p class="evx-aman"><${Icon} n="check" s=${16} /> Tidak ada yang perlu ditindaklanjuti.</p>`}</section>`
+      : tab === "perlu" ? html`<section class="evx"><${LaluTL} ev=${ev} link=${!wali} />${ev.perhatian.length ? html`<${Daftar} judul=${ev.labelPerhatian || "Perlu tindak lanjut"} nada="merah" items=${ev.perhatian} link=${!wali} awal=${999} tl=${konteksTL(ev)} isi=${p => html`<span class="evx-isu">${p.isu.map(t => html`<span>${t}</span>`)}</span>`} />` : html`<p class="evx-aman"><${Icon} n="check" s=${16} /> Tidak ada yang perlu ditindaklanjuti.</p>`}</section>`
       : tab === "baik" ? html`<section class="evx">${ev.baik.length ? html`<${Daftar} judul=${ev.labelBaik || "Kabar baik"} nada="hijau" items=${ev.baik} link=${!wali} awal=${999} isi=${p => html`<span class="evx-isu baik"><span>${p.t}</span></span>`} />` : html`<p class="lap-kosong">Belum ada catatan kabar baik pada periode ini.</p>`}</section>`
       : html`<section class="evx"><div class="evx-tb lb-tb"><table><thead><tr>${ev.rinci.kol.map(k => html`<th>${k}</th>`)}</tr></thead><tbody>${ev.rinci.rows.map(r => html`<tr>${r.map(v => html`<td>${v}</td>`)}</tr>`)}</tbody></table></div>${ev.catatan ? html`<p class="evx-cat">${ev.catatan}</p>` : null}</section>`}
       <div class="lap-aksi">

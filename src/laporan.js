@@ -44,6 +44,17 @@ const stafPondok = p => L.staffAktif().filter(st => st.id !== "admin" && L.pondo
 const punyaTugas = st => L.HALAQAH.some(h => h.guru === st.id) || L.ASRAMA.some(a => a.musyrif === st.id) || (st.ajar || []).length;
 const nilaiIkut = jenis => ["mid", "semester", "tahunan"].includes(jenis);
 
+// Bidang evaluasi satu pondok (dipakai laporan Mudir dan Lembar Rapat Evaluasi Bulanan) — satu sumber
+export function bidangPondok(p, jenis, lk = "") {
+  const ss = santriPondok(p);
+  return [
+    { kelompok: "tahfidz", judul: `Tahfidz${lk}`, lingkup: `Seluruh halaqah Pondok ${p}`, fn: x => evTahfidz(ss, x, { jenis, kinerjaHalaqah: L.HALAQAH.filter(h => L.pondokHalaqah(h) === p).map(h => h.id) }) },
+    { kelompok: "kbm", judul: `KBM & nilai${lk}`, lingkup: `Seluruh kelas Pondok ${p}`, fn: x => evMapel(pasanganSemua().filter(([, k]) => L.pondokKelas(k) === p), x, { nilai: nilaiIkut(jenis) }) },
+    { kelompok: "asrama", judul: `Mutaba'ah${lk}`, lingkup: `Seluruh asrama Pondok ${p}`, fn: x => evAsrama(ss, x, { asrama: L.ASRAMA.filter(a => a.pondok === p) }) },
+    { kelompok: "kesantrian", judul: `Kesantrian${lk}`, lingkup: `Seluruh santri Pondok ${p}`, fn: x => evKesantrian(ss, x) },
+    { kelompok: "kinerja", judul: `Kinerja ustadz${lk}`, lingkup: `Seluruh ustadz Pondok ${p}`, fn: x => evKinerja(stafPondok(p).filter(punyaTugas), x) },
+  ];
+}
 // Susun bagian laporan untuk akun yang sedang masuk. Setiap bagian = hasil ev* + periode lalu.
 // { tunda: true } → kembalikan tugas { judul, tunda() } agar layar bisa menghitung bertahap (tidak membeku)
 export function susunLaporan(jenis, rg, { tunda = false } = {}) {
@@ -62,14 +73,7 @@ export function susunLaporan(jenis, rg, { tunda = false } = {}) {
     ev(x => evKesantrian(ss, x), { kelompok: "kesantrian", judul: `Izin & pelanggaran Asrama ${a.nama}`, lingkup: "Asrama binaan Anda" }); });
   if ((m.ajar || []).length) ev(x => evMapel(m.ajar.map(p => [...p]), x, { nilai: nilaiIkut(jenis) }), { kelompok: "kbm", judul: "Kelas yang Anda ajar", lingkup: (m.ajar || []).map(([mp2, k]) => `${(L.mapelById(mp2) || {}).nama} ${k}`).join(", ") });
   // pimpinan
-  if (mp) mp.forEach(p => {
-    const ss = santriPondok(p), lk = mp.length > 1 ? ` · Pondok ${p}` : "";
-    ev(x => evTahfidz(ss, x, { jenis, kinerjaHalaqah: L.HALAQAH.filter(h => L.pondokHalaqah(h) === p).map(h => h.id) }), { kelompok: "tahfidz", judul: `Tahfidz${lk}`, lingkup: `Seluruh halaqah Pondok ${p}` });
-    ev(x => evMapel(pasanganSemua().filter(([, k]) => L.pondokKelas(k) === p), x, { nilai: nilaiIkut(jenis) }), { kelompok: "kbm", judul: `KBM & nilai${lk}`, lingkup: `Seluruh kelas Pondok ${p}` });
-    ev(x => evAsrama(ss, x, { asrama: L.ASRAMA.filter(a => a.pondok === p) }), { kelompok: "asrama", judul: `Mutaba'ah${lk}`, lingkup: `Seluruh asrama Pondok ${p}` });
-    ev(x => evKesantrian(ss, x), { kelompok: "kesantrian", judul: `Kesantrian${lk}`, lingkup: `Seluruh santri Pondok ${p}` });
-    ev(x => evKinerja(stafPondok(p).filter(punyaTugas), x), { kelompok: "kinerja", judul: `Kinerja ustadz${lk}`, lingkup: `Seluruh ustadz Pondok ${p}` });
-  });
+  if (mp) mp.forEach(p => bidangPondok(p, jenis, mp.length > 1 ? ` · Pondok ${p}` : "").forEach(({ fn, ...meta }) => ev(fn, meta)));
   if (!mp && r.includes("wadir_tahfidz")) {
     ev(x => evTahfidz(L.santriList(), x, { jenis, kinerjaHalaqah: L.HALAQAH.map(h => h.id) }), { kelompok: "tahfidz", judul: "Tahfidz seluruh halaqah", lingkup: `${L.HALAQAH.length} halaqah` });
     ev(x => evKinerja(L.staffAktif().filter(st => L.HALAQAH.some(h => h.guru === st.id)), x), { kelompok: "kinerja", judul: "Kinerja guru halaqah", lingkup: "Absen halaqah per sesi" });

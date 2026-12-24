@@ -7,6 +7,7 @@ import { me, MenuEvaluasi } from "./common.js";
 import { AwalSheet } from "./s_ai.js";
 import { usePeriode } from "./s_rekap.js";
 import { Evaluasi } from "./s_laporan.js";
+import { bolehRapat } from "./tindak_lanjut.js";
 import { evKinerja, denganLalu } from "./evaluasi.js";
 
 const koma = (v, n) => v.toFixed(n).replace(".", ",");
@@ -36,7 +37,8 @@ export function Pengelolaan({ ro }) {
       { ic: "star", w: "gold", t: "Peringkat & Tasmi'", d: "Urutan hafalan santri per kelas, dan hasil ujian tasmi' (lulus / ulang).", n: [...all("setoran"), ...L.prestasiLama()].filter(r => r.jenis === "tasmi" && r.lulus && dipP(r.santri)).length, nl: "lulus tasmi'", go: () => nav.go("gabung", { jenis: "peringkatTasmi" }) },
       { ic: "target", w: "blue", t: "Pantau Hafalan", d: "Juz lama yang tidak diulang, santri yang mulai tertinggal beserta sebabnya, dan rencana setoran pekan ini.", go: () => nav.go("pantauHafalan") },
       { ic: "iqro", w: "emerald", t: "Tahsin (Iqro')", d: "Santri yang masih belajar Iqro': jilid, halaman, dan yang siap ujian kenaikan.", n: L.santriList().filter(x => L.santriIqra(x) && dipP(x.id)).length, nl: "santri", go: () => nav.go("rekapTahsin") },
-      { ic: "alert", w: "coral", t: "Perlu perhatian", d: "Setoran hari ini yang nilainya di bawah KKM.", n: gagal, nl: "hari ini", tone: gagal ? "red" : "", go: () => nav.go("bawahKkm") }]} />`
+      { ic: "alert", w: "coral", t: "Perlu perhatian", d: "Setoran hari ini yang nilainya di bawah KKM.", n: gagal, nl: "hari ini", tone: gagal ? "red" : "", go: () => nav.go("bawahKkm") },
+      bolehRapat() ? { ic: "clipboard", w: "indigo", t: "Rapat Evaluasi Bulanan", d: "Lembar rapat per pondok: angka utama tiap bidang, tindak lanjut beserta statusnya, dan keputusan rapat. Bisa diunduh PDF.", go: () => nav.go("rapatEvaluasi", { p: mp && mp.length === 1 ? mp[0] : undefined }) } : null]} />`
     : html`<${Card} title="Menu Pengelolaan"><div class="tiles">
       ${!ro ? html`<${Tile} icon="edit" label="Data Awal Hafalan" color="emerald" onClick=${() => nav.go("dataAwal")} />
       <${Tile} icon="target" label="Target Hafalan" color="orange" onClick=${() => nav.go("targetHafalan")} />
@@ -47,6 +49,7 @@ export function Pengelolaan({ ro }) {
       <${Tile} icon="star" label="Peringkat Santri" color="gold" onClick=${() => nav.go("peringkat")} />
       <${Tile} icon="mic" label="Rekap Tasmi'" color="teal" onClick=${() => nav.go("rekapTasmi")} />
       <${Tile} icon="alert" label="Di bawah KKM" color="coral" badge=${gagal || null} onClick=${() => nav.go("bawahKkm")} />
+      ${bolehRapat() ? html`<${Tile} icon="clipboard" label="Rapat Evaluasi" color="indigo" onClick=${() => nav.go("rapatEvaluasi")} />` : null}
       ${!ro ? html`<${Tile} icon="clock" label="Koreksi Input Tahfidz" color="slate" onClick=${() => nav.go("riwayatModul", { modul: "tahfidz" })} />` : null}</div></${Card}>`}
     <${Card} title="Capaian per halaqah" right=${html`<small>vs target semester</small>`}><div class="list">${HQ.map(a => { const st = halaqahStat(a), g = L.staffById(a.guru) || { pendek: "—" };
       return html`<button class="row" onClick=${() => nav.go("progres", { hid: a.id })}><span class="av">${L.initials(g.pendek.replace(/^Ust\.\s*/, ""))}</span><span class="row-t"><b>${a.nama}</b>
