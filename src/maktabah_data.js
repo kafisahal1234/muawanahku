@@ -5,16 +5,16 @@
 // asli (menu buku PDF, hanya akun pondok); "aplikasi" = sudah ada sebagai menu lain di aplikasi (dibuka di sana).
 // src: "paket" (paket kitab: safinah, jazariyah) | "arbain" (data Dzikir & Doa) | "pdf" (kunci buku_peta) | "layar" (menu lain).
 export const FAN = [
-  { id: "aqidah", j: "Aqidah", ar: "العقيدة", ket: "Pokok-pokok keimanan" },
-  { id: "fiqih", j: "Fiqih", ar: "الفقه", ket: "Hukum ibadah dan muamalah mazhab Syafi'i" },
-  { id: "tajwid", j: "Tajwid", ar: "التجويد", ket: "Cara membaca Al-Qur'an dengan benar" },
-  { id: "ushul", j: "Ushul Fiqih", ar: "أصول الفقه", ket: "Kaidah memahami dalil dan menetapkan hukum" },
-  { id: "hadits", j: "Hadits", ar: "الحديث", ket: "Sabda dan teladan Rasulullah ﷺ" },
-  { id: "tafsir", j: "Tafsir", ar: "التفسير", ket: "Penjelasan makna ayat Al-Qur'an" },
-  { id: "tasawuf", j: "Akhlak & Tasawuf", ar: "التصوف", ket: "Penyucian hati dan akhlak mulia" },
-  { id: "lughah", j: "Nahwu & Sharaf", ar: "النحو والصرف", ket: "Ilmu alat untuk membaca kitab" },
-  { id: "sirah", j: "Sirah Nabawiyah", ar: "السيرة", ket: "Perjalanan hidup Rasulullah ﷺ" },
-  { id: "adab", j: "Adab Menuntut Ilmu", ar: "الأدب", ket: "Adab santri, guru, dan ilmu" },
+  { id: "aqidah", j: "Aqidah", ar: "العقيدة", w: "#7A2233", ket: "Pokok-pokok keimanan" },
+  { id: "fiqih", j: "Fiqih", ar: "الفقه", w: "#14593F", ket: "Hukum ibadah dan muamalah mazhab Syafi'i" },
+  { id: "tajwid", j: "Tajwid", ar: "التجويد", w: "#0E6470", ket: "Cara membaca Al-Qur'an dengan benar" },
+  { id: "ushul", j: "Ushul Fiqih", ar: "أصول الفقه", w: "#555A1F", ket: "Kaidah memahami dalil dan menetapkan hukum" },
+  { id: "hadits", j: "Hadits", ar: "الحديث", w: "#1F4A85", ket: "Sabda dan teladan Rasulullah ﷺ" },
+  { id: "tafsir", j: "Tafsir", ar: "التفسير", w: "#8A610F", ket: "Penjelasan makna ayat Al-Qur'an" },
+  { id: "tasawuf", j: "Akhlak & Tasawuf", ar: "التصوف", w: "#543780", ket: "Penyucian hati dan akhlak mulia" },
+  { id: "lughah", j: "Nahwu & Sharaf", ar: "النحو والصرف", w: "#8A2F5B", ket: "Ilmu alat untuk membaca kitab" },
+  { id: "sirah", j: "Sirah Nabawiyah", ar: "السيرة", w: "#96441E", ket: "Perjalanan hidup Rasulullah ﷺ" },
+  { id: "adab", j: "Adab Menuntut Ilmu", ar: "الأدب", w: "#5F4128", ket: "Adab santri, guru, dan ilmu" },
 ];
 export const fanById = id => FAN.find(f => f.id === id) || FAN.find(f => f.id === "fiqih");
 

@@ -4,6 +4,7 @@
 // Dzikir & Doa (Arba'in), dan Al-Qur'an/Tafsir.
 // Layar: maktabah (Beranda · Katalog · Pengarang), maktabahKitab {k} (info kitab), maktabahBaca {k, n, cari} (pembaca kitab).
 // Disimpan di HP: mq:mk-atur2 (pengaturan baca), mq:mk-akhir (riwayat), mq:mk-simpan, mq:mk-tanda:<k>, mq:mk-stabilo:<k>.
+import { PENGANTAR } from "./pengantar_kitab.js";
 import { pasangCubitHuruf } from "./cubit_huruf.js";
 import { Component } from "preact";
 import { useState, useEffect, useLayoutEffect, useRef, useMemo } from "preact/hooks";
@@ -474,7 +475,7 @@ export function MaktabahBaca({ k, n, cari, b: blok, tr: terj, awal }) { // v8.59
     <button type="button" class="mk-ib" aria-label="Daftar isi" onClick=${() => setLembar("isi")}><${Icon} n="list" s=${20} /></button></span>`;
   const lebar = layarLebar(), kr = html`<div class="mk-halaman" aria-busy="true"><div class="mk-hal mk-kr">${[88, 96, 92, 70, 95, 90, 97, 60].map(w => html`<i style=${`width:${w}%`}></i>`)}</div></div>`;
   if (!siap) return html`<div class="mk mk-baca"><${Kepala} gelap judul=${m.judul} sub=${(PENGARANG[m.pg] || {}).nama || ""} kanan=${kanan} />${err ? html`<div class="wrap"><p class="bt-pet">${err}</p></div>` : m.src === "teks" && !hal ? html`<div class="wrap"><p class="bt-pet">Mengambil kitab (${String(KITAB_TEKS[m.teks].mb).replace(".", ",")} MB). Cukup sekali, sesudah ini tersimpan di HP.</p></div>${kr}` : lebar ? html`<div class="mk-pc"><nav class="mk-panel"></nav>${kr}</div>` : kr}</div>`;
-  const ke = i => { setLembar(null); tuju.current = { i, sorot: 1, paksa: 1 }; setJen(j => (j && i >= j.a && i <= j.b ? { ...j } : buka(i))); };
+  const ke = (i, blok) => { setLembar(null); tuju.current = { i, blok: blok || undefined, sorot: 1, paksa: 1 }; setJen(j => (j && i >= j.a && i <= j.b ? { ...j } : buka(i))); };
   const togTanda = i => { const o = LS.baca(KT, {}); if (o[i]) delete o[i]; else o[i] = Date.now(); LS.tulis(KT, o); ubah(); toast(o[i] ? "Halaman ditandai" : "Tanda dihapus", "ok"); };
   const simpanCatat = (i, t) => { const o = LS.baca(KC, {}); if (t.trim()) o[i] = t.trim().slice(0, 1000); else delete o[i]; LS.tulis(KC, o); ubah(); };
   const bukaAlat = a => { if (alat === a) { setAlat(null); return; } setAlat(a); setMode("pakai");
@@ -552,8 +553,13 @@ function LembarCatat({ k, awal, judul, simpan, tutup }) {
 function BagianDepan({ m, hal, ke }) {
   const p = PENGARANG[m.pg] || {}, [buka, setBuka] = useState(""), [semua, setSemua] = useState(false);
   const bab = useMemo(() => { const x = new Map(); hal.forEach((h, i) => { if (h.ke) return; if (!x.has(h.bab)) x.set(h.bab, { j: h.bab, ar: h.babAr, l: [] }); x.get(h.bab).l.push(i); }); return [...x.values()]; }, [hal]);
+  // pembukaan dan penutup diberi tanda sendiri; penutup yang berada di dalam bab terakhir (UJUNG/LETAK_TUTUP di ujung_kitab.js) ditulis sebagai baris tersendiri
+  const buka0 = hal[0] && hal[0].jns === "buka" ? hal[0].bab : "";
+  const tutup = useMemo(() => { for (let i = hal.length - 1; i >= 0 && i >= hal.length - 3; i--) { if (hal[i].ke) continue; const j = hal[i].blok.findIndex(b => b.tutup); if (j >= 0) return { i, j }; if (hal[i].jns === "tutup" && !/^penutup bab/i.test(hal[i].judul)) return { i, j: 0, bab: /^penutup/i.test(hal[i].bab) ? hal[i].bab : "" }; } return null; }, [hal]);
+  const tanda = b => (b.j === buka0 && !/^pembukaan/i.test(b.j) ? "Pembukaan" : "");
   const satu = bab.length === 1, tampil = semua || bab.length <= 24 ? bab : bab.slice(0, 20); // kitab tanpa pembagian bab: langsung daftar fasalnya
   const anak = l => l.map(i => html`<button type="button" key=${i} onClick=${() => ke(i)}><span>${hal[i].judul}</span><span>${i + 1}</span></button>`);
+  const g = PENGANTAR[m.k], letak = g && g.b && /^(aqidah)$/.test(m.k) ? "penutup" : "pembukaan"; // kata pengantar dari aplikasi, bukan muqaddimah pengarang
   const lompat = () => { const el = document.getElementById("mk-daftar-isi"); if (el) el.scrollIntoView({ block: "start" }); };
   const ket = [["Jenis karya", [m.jenis, m.mazhab && "mazhab " + m.mazhab].filter(Boolean).join(", ")], ["Tentang kitab", m.hub], ["Pengarang wafat", [p.wafat, p.asal].filter(Boolean).join(", ")], ["Sumber teks", m.sumber]].filter(x => x[1]);
   return html`<div style=${`--w:${warnaKitab(m)}`}>
@@ -562,12 +568,17 @@ function BagianDepan({ m, hal, ke }) {
     <section class="mk-dp mk-dp-judul" data-depan="1"><h2 dir="rtl" lang="ar">${m.jlAr || m.ar}</h2><h3>${m.jl || m.judul}</h3>
       ${p.nama ? html`<p class="talif" dir="rtl" lang="ar">تأليف</p><p class="pga" dir="rtl" lang="ar">${p.ar}</p><p class="pgl">${p.nama}</p>` : null}
       <dl>${ket.map(([a, b]) => html`<div><dt>${a}</dt><dd>${b}</dd></div>`)}</dl></section>
+    ${g ? html`<section class="mk-dp mk-dp-kata" data-depan="1"><header><h2>Kata pengantar</h2><span dir="rtl" lang="ar">تَمْهِيْدٌ</span></header>
+      <p>${g.a}</p>${g.b ? html`<p>${g.b}</p>` : null}
+      ${g.q ? html`<blockquote><p>${g.q}</p><footer>${p.nama ? p.nama.replace(/\s*\(.*$/, "") : m.judul}, ${letak}</footer></blockquote>` : null}
+      <p class="ket">${g.b ? `Alasan penulisan diringkas dari ${letak} kitab ini. ` : ""}${m.src === "teks" && !g.q ? "Isi kitab ditampilkan dalam teks Arab tanpa terjemah." : "Terjemahnya disusun dengan bantuan AI."} Bila ada yang belum jelas, tanyakan kepada guru.</p></section>` : null}
     <section class="mk-dp mk-dp-isi" data-depan="1" id="mk-daftar-isi"><header><h2>Daftar isi</h2><span dir="rtl" lang="ar">الفهرس</span></header>
       ${satu ? html`<div class="mk-dp-anak">${anak(semua ? bab[0].l : bab[0].l.slice(0, 40))}</div>` : tampil.map(b => { const on = buka === b.j, byk = b.l.length > 1;
-        return html`<div key=${b.j}><button type="button" class="mk-dp-b" aria-expanded=${byk ? on : null} onClick=${() => (byk ? setBuka(on ? "" : b.j) : ke(b.l[0]))}>
-          ${b.ar ? html`<span class="ar" dir="rtl" lang="ar">${b.ar}</span>` : null}<b>${b.j}</b><span class="no">${b.l[0] + 1}${byk ? html`<${Icon} n="right" s=${15} />` : null}</span></button>
+        return html`<div key=${b.j}><button type="button" class=${"mk-dp-b" + (b.j === buka0 || (tutup && tutup.bab === b.j) ? " emas" : "")} aria-expanded=${byk ? on : null} onClick=${() => (byk ? setBuka(on ? "" : b.j) : ke(b.l[0]))}>
+          ${b.ar ? html`<span class="ar" dir="rtl" lang="ar">${b.ar}</span>` : null}<b>${b.j}${tanda(b) ? html`<em>${tanda(b)}</em>` : null}</b><span class="no">${b.l[0] + 1}${byk ? html`<${Icon} n="right" s=${15} />` : null}</span></button>
           ${on ? html`<div class="mk-dp-anak">${anak(b.l)}</div>` : null}</div>`; })}
-      ${!semua && (satu ? bab[0].l.length > 40 : tampil.length < bab.length) ? html`<button type="button" class="mk-dp-lagi" onClick=${() => setSemua(true)}>Tampilkan semua (${satu ? bab[0].l.length : bab.length})</button>` : null}</section></div>`;
+      ${!semua && (satu ? bab[0].l.length > 40 : tampil.length < bab.length) ? html`<button type="button" class="mk-dp-lagi" onClick=${() => setSemua(true)}>Tampilkan semua (${satu ? bab[0].l.length : bab.length})</button>` : null}
+      ${tutup && !tutup.bab ? html`<button type="button" class="mk-dp-b emas" onClick=${() => ke(tutup.i, tutup.j)}><span class="ar" dir="rtl" lang="ar">خَاتِمَةٌ</span><b>Penutup kitab</b><span class="no">${tutup.i + 1}</span></button>` : null}</section></div>`;
 }
 function PanelIsi({ hal, kini, ke }) {
   const el = useRef(null), bab = useMemo(() => { const m = new Map(); hal.forEach((h, i) => { if (h.ke) return; if (!m.has(h.bab)) m.set(h.bab, []); m.get(h.bab).push(i); }); return [...m]; }, [hal]);
