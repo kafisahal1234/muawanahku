@@ -9,7 +9,7 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
-  { v: "v11.2", tgl: "24 Des 2026", penting: false,
+  { v: "v11.3", tgl: "24 Des 2026", penting: false,
     staf: ["Kitab Ihya' di Maktabah bertambah: Latihan Jiwa (memperbaiki akhlak, penyakit hati, dan mendidik anak), 43 halaman berharakat dan diterjemah. Terjemahnya disusun dengan bantuan AI, perlu dicek kembali."],
     wali: ["Kitab Ihya' di Maktabah bertambah: Latihan Jiwa (memperbaiki akhlak, penyakit hati, dan mendidik anak), 43 halaman berharakat dan diterjemah. Terjemahnya disusun dengan bantuan AI, perlu dicek kembali."] },
   { v: "v11.1", tgl: "24 Des 2026", penting: false,
