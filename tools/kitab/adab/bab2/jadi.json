@@ -538,7 +538,7 @@
 },
 {
 "b": 7,
-"j": "Cara Belajar",
+"j": "Urutan dalam Belajar",
 "ar": "التَّعَلُّمُ",
 "isi": [
 {
@@ -684,7 +684,14 @@
 {
 "ar": "فَكَمْ جَامِعٍ لِلْكُتْبِ فِيْ كُلِّ مَذْهَبٍ * يَزِيْدُ مَعَ الْأَيَّامِ فِيْ جَمْعِهِ عَمٰى.",
 "tr": "Betapa banyak pengumpul kitab dalam setiap mazhab yang semakin hari, seiring bertambahnya koleksinya, justru bertambah buta.\""
+}
+]
 },
+{
+"b": 8,
+"j": "Mengapa Ucapan Sulit Dipahami",
+"ar": "تَعَذُّرُ الْفَهْمِ",
+"isi": [
 {
 "ar": "وَإِنْ لَمْ يَفْهَمْ مَعَانِيَ مَا سَمِعَ كَشَفَ عَنِ السَّبَبِ الْمَانِعِ مِنْهَا لِيَعْلَمَ الْعِلَّةَ فِيْ تَعَذُّرِ فَهْمِهَا فَإِنَّهُ بِمَعْرِفَةِ أَسْبَابِ الْأَشْيَاءِ وَعِلَلِهَا يَصِلُ إِلٰى تَلَافِيْ مَا شَذَّ وَصَلَاحِ مَا فَسَدَ.",
 "tr": "Jika ia tidak memahami makna apa yang didengarnya, hendaklah ia mencari tahu sebab yang menghalanginya, agar mengetahui penyebab sulitnya memahaminya; karena dengan mengetahui sebab dan penyebab sesuatu, ia dapat menyusul yang luput dan memperbaiki yang rusak."
@@ -724,7 +731,14 @@
 {
 "ar": "وَأَمَّا الْخَاصَّةُ فَمُوَاضَعَةُ الْوَاحِدِ يَقْصِدُ بِبَاطِنِ كَلَامِهِ غَيْرَ ظَاهِرِهِ. فَإِذَا كَانَتْ فِي الْكَلَامِ كَانَتْ رَمْزًا، وَإِنْ كَانَتْ فِي الشِّعْرِ كَانَتْ لُغْزًا.",
 "tr": "Adapun istilah khusus adalah kesepakatan seseorang yang bermaksud dengan batin ucapannya selain zahirnya. Jika itu dalam ucapan biasa, ia disebut rumuz (isyarat), dan jika dalam syair, ia disebut teka-teki."
+}
+]
 },
+{
+"b": 9,
+"j": "Rumuz dan Teka-teki",
+"ar": "الرَّمْزُ وَاللُّغْزُ",
+"isi": [
 {
 "ar": "فَأَمَّا الرَّمْزُ فَلَسْتَ تَجِدُهُ فِيْ عِلْمٍ مَعْنَوِيٍّ، وَلَا فِيْ كَلَامٍ لُغَوِيٍّ وَإِنَّمَا يَخْتَصُّ غَالِبًا بِأَحَدِ شَيْئَيْنِ: إِمَّا بِمَذْهَبٍ شَنِيْعٍ يُخْفِيْهِ مُعْتَقِدُهُ وَيَجْعَلُ الرَّمْزَ سَبَبًا لِتَطَلُّعِ النُّفُوْسِ إِلَيْهِ وَاحْتِمَالَ التَّأْوِيْلِ فِيْهِ سَبَبًا لِدَفْعِ التُّهْمَةِ عَنْهُ. وَإِمَّا لِمَا يَدَّعِيْ أَرْبَابُهُ أَنَّهُ عِلْمٌ مُعْوِزٌ، وَأَنَّ إِدْرَاكَهُ بَدِيْعٌ مُعْجِزٌ، كَالصَّنْعَةِ الَّتِيْ وَضَعَهَا أَرْبَابُهَا اسْمًا لِعِلْمِ الْكِيْمِيَاءِ فَرَمَزُوْا بِأَوْصَافِهِ، وَأَخْفَوْا مَعَانِيَهُ؛ لِيُوْهِمُوا الشُّحَّ بِهِ وَالْأَسَفَ عَلَيْهِ خَدِيْعَةً لِلْعُقُوْلِ الْوَاهِيَةِ وَالْآرَاءِ الْفَاسِدَةِ.",
 "tr": "Adapun rumuz, engkau tidak mendapatinya dalam ilmu yang bersifat makna, tidak pula dalam pembicaraan bahasa; ia biasanya khusus pada salah satu dari dua hal: yaitu mazhab yang keji yang disembunyikan penganutnya, lalu rumuz dijadikan sebab agar jiwa ingin mengetahuinya, dan kemungkinan takwil di dalamnya menjadi sebab untuk menolak tuduhan darinya. Atau pada apa yang diklaim pemiliknya sebagai ilmu yang langka dan bahwa memahaminya adalah keajaiban yang melemahkan, seperti kerajinan yang diberi nama ilmu kimia (al-kimiya) oleh para pelakunya, lalu mereka membuat rumuz untuk sifat-sifatnya dan menyembunyikan maknanya, untuk memberi kesan bahwa mereka kikir dengannya dan menyayangkannya, sebagai tipuan bagi akal yang lemah dan pendapat yang rusak."
@@ -788,7 +802,14 @@
 {
 "ar": "فَهٰذَا تَعْلِيْلُ مَا فِي الْكَلَامِ مِنَ الْأَسْبَابِ الْمَانِعَةِ مِنْ فَهْمِ مَعَانِيْهِ حَتّٰى خَرَجَ بِنَا الِاسْتِيْفَاءُ وَالْكَشْفُ إِلَى الْإِغْمَاضِ.",
 "tr": "Inilah penjelasan sebab-sebab pada ucapan yang menghalangi pemahaman maknanya, hingga kelengkapan dan penyingkapan membawa kami kepada pembahasan yang rumit."
+}
+]
 },
+{
+"b": 10,
+"j": "Penghalang pada Makna dan Pendengar",
+"ar": "مَوَانِعُ الْفَهْمِ",
+"isi": [
 {
 "ar": "وَأَمَّا الْقِسْمُ الثَّانِيْ: وَهُوَ أَنْ يَكُوْنَ السَّبَبُ الْمَانِعُ مِنْ فَهْمِ السَّامِعِ لِعِلَّةٍ فِي الْمَعْنَى الْمُسْتَوْدَعِ فَلَا يَخْلُوْ حَالُ الْمَعْنٰى مِنْ ثَلَاثَةِ أَقْسَامٍ: إِمَّا أَنْ يَكُوْنَ مُسْتَقِلًّا بِنَفْسِهِ، أَوْ يَكُوْنَ مُقَدِّمَةً لِغَيْرِهِ، أَوْ يَكُوْنَ نَتِيْجَةً مِنْ غَيْرِهِ.",
 "tr": "Adapun bagian kedua, yaitu bila sebab yang menghalangi pemahaman pendengar adalah cacat pada makna yang tersimpan, maka keadaan makna tidak lepas dari tiga bagian: bisa berdiri sendiri, atau menjadi pendahuluan bagi yang lain, atau menjadi kesimpulan dari yang lain."
@@ -858,7 +879,7 @@
 "tr": "Terkadang pelajar memperhatikan hafalan tanpa membayangkan dan memahami, sehingga ia menghafal lafaz-lafaz makna dan pandai membacakannya, padahal ia tidak membayangkannya dan tidak memahami kandungannya; ia meriwayatkan tanpa merenungkan dan mengabarkan tanpa pengalaman."
 },
 {
-"ar": "فهو كالكتاب الذي لا يدفع شبهة، ولا يؤيد حجة. وقد روي عن النبي - صلى الله عليه وسلم - أنه قال: «همة السفهاء الرواية وهمة العلماء الرعاية». وقال ابن مسعود - رضي الله عنه -: كونوا للعلم رعاة، ولا تكونوا له رواة، فقد يرعوي من لا يروي، ويروي من لا يرعوي. وحدث الحسن البصري بحديث فقال له رجل: يا أبا سعيد، عمن؟ قال: ما تصنع بعمن، أما أنت فقد نالتك عظته، وقامت عليك حجته. وربما اعتمد على حفظه وتصوره، وأغفل تقييد العلم في كتبه ثقة بما استقر في ذهنه وهذا خطأ منه؛ لَأن الشكل معترض والنسيان طارق.",
+"ar": "فَهُوَ كَالْكِتَابِ الَّذِيْ لَا يَدْفَعُ شُبْهَةً، وَلَا يُؤَيِّدُ حُجَّةً. وَقَدْ رُوِيَ عَنِ النَّبِيِّ - صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ - أَنَّهُ قَالَ: «هِمَّةُ السُّفَهَاءِ الرِّوَايَةُ وَهِمَّةُ الْعُلَمَاءِ الرِّعَايَةُ». وَقَالَ ابْنُ مَسْعُوْدٍ - رَضِيَ اللهُ عَنْهُ -: كُوْنُوْا لِلْعِلْمِ رُعَاةً، وَلَا تَكُوْنُوْا لَهُ رُوَاةً، فَقَدْ يَرْعَوِيْ مَنْ لَا يَرْوِيْ، وَيَرْوِيْ مَنْ لَا يَرْعَوِيْ. وَحَدَّثَ الْحَسَنُ الْبَصْرِيُّ بِحَدِيْثٍ فَقَالَ لَهُ رَجُلٌ: يَا أَبَا سَعِيْدٍ، عَمَّنْ؟ قَالَ: مَا تَصْنَعُ بِعَمَّنْ، أَمَّا أَنْتَ فَقَدْ نَالَتْكَ عِظَتُهُ، وَقَامَتْ عَلَيْكَ حُجَّتُهُ. وَرُبَّمَا اعْتَمَدَ عَلٰى حِفْظِهِ وَتَصَوُّرِهِ، وَأَغْفَلَ تَقْيِيْدَ الْعِلْمِ فِيْ كُتُبِهِ ثِقَةً بِمَا اسْتَقَرَّ فِيْ ذِهْنِهِ وَهٰذَا خَطَأٌ مِنْهُ؛ لِأَنَّ الشَّكَّ مُعْتَرِضٌ وَالنِّسْيَانَ طَارِقٌ.",
 "tr": "Ia seperti kitab yang tidak dapat menolak kerancuan dan tidak dapat menguatkan hujjah. Diriwayatkan dari Nabi shallallahu 'alaihi wa sallam bahwa beliau bersabda, \"Cita-cita orang-orang pandir adalah meriwayatkan, sedangkan cita-cita para ulama adalah memelihara.\" Ibnu Mas'ud radhiyallahu 'anhu berkata, \"Jadilah pemelihara ilmu, jangan hanya menjadi perawinya; karena bisa jadi orang yang tidak meriwayatkan justru sadar dan memperbaiki diri, dan orang yang meriwayatkan justru tidak sadar.\" Al-Hasan Al-Bashri menyampaikan sebuah hadits, lalu seorang lelaki berkata kepadanya, \"Wahai Abu Sa'id, dari siapa?\" Ia menjawab, \"Apa yang akan engkau lakukan dengan 'dari siapa'? Adapun engkau, nasihatnya telah sampai kepadamu dan hujjahnya telah tegak atasmu.\" Terkadang pelajar mengandalkan hafalan dan pembayangannya, lalu lalai mencatat ilmu dalam kitab-kitabnya karena percaya pada apa yang menetap di pikirannya. Ini kesalahan darinya, karena keraguan bisa datang dan lupa bisa menimpa."
 },
 {
@@ -896,7 +917,14 @@
 {
 "ar": "وَقَالَ بَعْضُ الْحُكَمَاءِ: إِنَّ لِهٰذِهِ الْقُلُوْبِ تَنَافُرًا كَتَنَافُرِ الْوَحْشِ فَتَأَلَّفُوْهَا بِالِاقْتِصَادِ فِي التَّعْلِيْمِ، وَالتَّوَسُّطِ فِي التَّقْدِيْمِ؛ لِتَحْسُنَ طَاعَتُهَا، وَيَدُوْمَ نَشَاطُهَا. فَهٰذَا تَعْلِيْلُ مَا فِي الْمُسْتَمِعِ مِنَ الْأَسْبَابِ الْمَانِعَةِ مِنْ فَهْمِ الْمَعَانِيْ.",
 "tr": "Sebagian ahli hikmah berkata, \"Sesungguhnya hati-hati ini bisa lari seperti larinya binatang liar, maka jinakkanlah dengan sederhana dalam mengajar dan pertengahan dalam menyodorkan, agar baik ketaatannya dan langgeng semangatnya.\" Inilah penjelasan sebab-sebab pada pendengar yang menghalangi pemahaman makna."
+}
+]
 },
+{
+"b": 11,
+"j": "Tulisan dan Keindahan Khat",
+"ar": "الْخَطُّ",
+"isi": [
 {
 "ar": "وَهَا هُنَا قِسْمٌ رَابِعٌ يَمْنَعُ مِنْ مَعْرِفَةِ الْكَلَامِ وَفَهْمِ مَعَانِيْهِ. وَلٰكِنَّهُ قَدْ يَعْرٰى مِنْ بَعْضِ الْكَلَامِ، فَلِذٰلِكَ لَمْ يَدْخُلْ فِيْ جُمْلَةِ أَقْسَامِهِ، وَلَمْ نَسْتَجِزِ الْإِخْلَالَ بِذِكْرِهِ؛ لِأَنَّ مِنَ الْكَلَامِ مَا كَانَ مَسْمُوْعًا لَا يَحْتَاجُ فِيْ فَهْمِهِ إِلٰى تَأَمُّلِ الْخَطِّ بِهِ.",
 "tr": "Di sini ada bagian keempat yang menghalangi pengetahuan tentang ucapan dan pemahaman maknanya. Akan tetapi ia bisa tidak ada pada sebagian ucapan, karena itu ia tidak dimasukkan ke dalam bagian-bagiannya; namun kami tidak membolehkan diri melewatkan penyebutannya; karena di antara ucapan ada yang didengar, yang untuk memahaminya tidak perlu memperhatikan tulisan."
@@ -956,6 +984,184 @@
 {
 "ar": "وَلِذٰلِكَ قَالَتِ الْعَرَبُ: حُسْنُ الْخَطِّ أَحَدُ الْفَصَاحَتَيْنِ. وَكَمَا أَنَّهُ لَا يُعْذَرُ مَنْ أَرَادَ التَّقَدُّمَ فِي الْكَلَامِ أَنْ يَطْرَحَ الْفَصَاحَةَ وَالْإِعْرَابَ وَإِنْ فَهِمَ، وَأَفْهَمَ. كَذٰلِكَ لَا يُعْذَرُ مَنْ أَرَادَ التَّقَدُّمَ فِي الْخَطِّ أَنْ يَطْرَحَ تَصْحِيْحَ الْحُرُوْفِ وَتَحْسِيْنَ الصُّوْرَةِ، وَإِنْ فَهِمَ، وَأَفْهَمَ. وَرُبَّمَا تَقَدَّمَ بِالْخَطِّ مَنْ كَانَ الْخَطُّ مِنْ جُلِّ فَضَائِلِهِ، وَأَشْرَفِ خَصَائِلِهِ، حَتّٰى صَارَ عَالِمًا مَشْهُوْرًا، وَسَيِّدًا مَذْكُوْرًا.",
 "tr": "Karena itu orang Arab berkata, \"Tulisan yang indah adalah salah satu dari dua kefasihan.\" Sebagaimana tidak dimaafkan orang yang ingin maju dalam berbicara bila ia membuang kefasihan dan i'rab, walaupun ia paham dan memahamkan, demikian pula tidak dimaafkan orang yang ingin maju dalam tulisan bila ia membuang pembetulan huruf dan keindahan bentuk, walaupun ia paham dan memahamkan. Terkadang seseorang maju karena tulisannya, ketika tulisan menjadi bagian besar dari keutamaannya dan sifatnya yang paling mulia, hingga ia menjadi orang berilmu yang masyhur dan pemuka yang disebut-sebut."
+},
+{
+"ar": "غَيْرَ أَنَّ الْعُلَمَاءَ أَطْرَحُوْا صَرْفَ الْهِمَّةِ إِلٰى تَحْسِيْنِ الْخَطِّ؛ لِأَنَّهُ يَشْغَلُهُمْ عَنِ الْعِلْمِ وَيَقْطَعُهُمْ عَنِ التَّوَفُّرِ عَلَيْهِ. وَلِذٰلِكَ تَجِدُ خُطُوْطَ الْعُلَمَاءِ فِي الْأَغْلَبِ رَدِيْئَةً لَا يَخُطُّ إِلَّا مَنْ أَسْعَدَهُ الْقَضَاءُ. وَقَدْ قَالَ الْفَضْلُ بْنُ سَهْلٍ: مِنْ سَعَادَةِ الْمَرْءِ أَنْ يَكُوْنَ رَدِيْءَ الْخَطِّ؛ لِأَنَّ الزَّمَانَ الَّذِيْ يُفْنِيْهِ بِالْكِتَابَةِ يَشْغَلُهُ بِالْحِفْظِ وَالنَّظَرِ. وَلَيْسَتْ رَدَاءَةُ الْخَطِّ هِيَ السَّعَادَةَ، وَإِنَّمَا السَّعَادَةُ أَنْ لَا يَكُوْنَ لَهُ صَارِفٌ عَنِ الْعِلْمِ. وَعَادَةُ ذِي الْخَطِّ الْحَسَنِ أَنْ يَتَشَاغَلَ بِتَحْسِيْنِ خَطِّهِ عَنِ الْعِلْمِ فَمِنْ هٰذَا الْوَجْهِ صَارَ بِرَدَاءَةِ خَطِّهِ سَعِيْدًا، وَإِنْ لَمْ تَكُنْ رَدَاءَةُ الْخَطِّ سَعَادَةً.",
+"tr": "Hanya saja para ulama tidak mencurahkan perhatian untuk memperindah tulisan, karena hal itu menyibukkan mereka dari ilmu dan memutus mereka dari mencurahkan diri kepadanya. Karena itu engkau dapati tulisan para ulama pada umumnya buruk; tidak menulis indah kecuali orang yang dibahagiakan oleh takdir. Al-Fadhl bin Sahl berkata, \"Termasuk kebahagiaan seseorang adalah buruk tulisannya; karena waktu yang ia habiskan untuk menulis ia gunakan untuk menghafal dan menelaah.\" Buruknya tulisan bukanlah kebahagiaan itu sendiri; kebahagiaan adalah bila tidak ada yang memalingkannya dari ilmu. Kebiasaan orang yang indah tulisannya adalah sibuk memperindah tulisannya sehingga lalai dari ilmu. Dari sisi inilah seseorang menjadi bahagia dengan buruknya tulisannya, walaupun buruknya tulisan bukanlah kebahagiaan."
+}
+]
+},
+{
+"b": 12,
+"j": "Sebab Tulisan Sulit Dibaca",
+"ar": "مَوَانِعُ قِرَاءَةِ الْخَطِّ",
+"isi": [
+{
+"ar": "وَإِذَا كَانَ ذٰلِكَ كَذٰلِكَ فَقَدْ يَعْرِضُ لِلْخَطِّ أَسْبَابٌ تَمْنَعُ مِنْ قِرَاءَتِهِ وَمَعْرِفَتِهِ كَمَا يَعْرِضُ لِلْكَلَامِ أَسْبَابٌ تَمْنَعُ مِنْ فَهْمِهِ وَصِحَّتِهِ. وَالْأَسْبَابُ الْمَانِعَةُ مِنْ قِرَاءَةِ الْخَطِّ وَفَهْمِ مَا تَضَمَّنَهُ قَدْ تَكُوْنُ مِنْ ثَمَانِيَةِ أَوْجُهٍ: أَحَدُهَا: إِسْقَاطُهُ أَلْفَاظٍ مِنْ أَثْنَاءِ الْكَلَامِ يَصِيْرُ الْبَاقِيْ بِهَا مَبْتُوْرًا لَا يُعْرَفُ اسْتِخْرَاجُهُ، وَلَا يُفْهَمُ مَعْنَاهُ. وَهٰذَا يَكُوْنُ إِمَّا مِنْ سَهْوِ الْكَاتِبِ أَوْ مِنْ فَسَادِ نَقْلِهِ.",
+"tr": "Jika demikian, tulisan pun bisa terkena sebab-sebab yang menghalangi pembacaan dan pengenalannya, sebagaimana ucapan terkena sebab-sebab yang menghalangi pemahaman dan kebenarannya. Sebab-sebab yang menghalangi pembacaan tulisan dan pemahaman kandungannya bisa dari delapan sisi. Pertama: penulis menggugurkan lafaz-lafaz di tengah ucapan sehingga sisanya menjadi terputus, tidak diketahui cara menggalinya dan tidak dipahami maknanya. Ini terjadi entah karena kelalaian penulis atau rusaknya penyalinannya."
+},
+{
+"ar": "وَهٰذَا يَسْهُلُ اسْتِنْبَاطُهُ عَلٰى مَنْ كَانَ مُرْتَاضًا بِذٰلِكَ النَّوْعِ فَيَسْتَدِلُّ بِحَوَاشِي الْكَلَامِ وَمَا سَلِمَ مِنْهُ عَلٰى مَا سَقَطَ أَوْ فَسَدَ، لَا سِيَّمَا إِذَا قَلَّ؛ لِأَنَّ الْكَلِمَةَ تَسْتَدْعِيْ مَا يَلِيْهَا وَمَعْرِفَةُ الْمَعْنٰى تُوَضِّحُ عَنِ الْكَلَامِ الْمُتَرْجِمِ عَنْهُ.",
+"tr": "Hal ini mudah disimpulkan oleh orang yang terlatih dalam jenis itu; ia menjadikan sisi-sisi ucapan dan yang selamat darinya sebagai petunjuk atas yang gugur atau rusak, terlebih bila sedikit; karena satu kata menuntut kata sesudahnya, dan mengetahui makna menjelaskan ucapan yang mengungkapkannya."
+},
+{
+"ar": "فَأَمَّا مَنْ كَانَ قَلِيْلَ الِارْتِيَاضِ بِذٰلِكَ النَّوْعِ فَإِنَّهُ يَصْعُبُ عَلَيْهِ اسْتِنْبَاطُ الْمَعْنٰى مِنْهُ، لَا سِيَّمَا إِذَا كَانَ كَثِيْرًا؛ لِأَنَّهُ يَحْتَاجُ فِيْ فَهْمِ الْمَعَانِيْ إِلَى الْفِكْرَةِ وَالرَّوِيَّةِ فِيْمَا قَدِ اسْتَخْرَجَهُ بِالْكِتَابَةِ. فَإِذَا هُوَ لَمْ يَعْرِفْ تَمَامَ الْكَلَامِ الْمُتَرْجِمِ عَنِ الْمَعْنٰى قَصُرَ فَهْمُهُ عَنْ إِدْرَاكِهِ وَضَلَّ فِكْرُهُ عَنِ اسْتِنْبَاطِهِ.",
+"tr": "Adapun orang yang sedikit latihannya dalam jenis itu, sulit baginya menyimpulkan maknanya, terlebih bila banyak; karena ia memerlukan pemikiran dan perenungan dalam memahami makna yang telah ia gali dari tulisan. Jika ia tidak mengetahui kelengkapan ucapan yang mengungkapkan makna, pemahamannya gagal mencapainya dan pikirannya tersesat dalam menyimpulkannya."
+},
+{
+"ar": "وَالْوَجْهُ الثَّانِيْ: زِيَادَةُ أَلْفَاظٍ فِيْ أَثْنَاءِ الْكَلَامِ يُشْكِلُ بِهَا مَعْرِفَةُ الصَّحِيْحِ غَيْرِ الزَّائِدِ مِنْ مَعْرِفَةِ السَّقِيْمِ الزَّائِدِ فَيَصِيْرُ الْكُلُّ مُشْكِلًا.",
+"tr": "Sisi kedua: tambahan lafaz di tengah ucapan yang menyulitkan pengenalan yang benar dan bukan tambahan dari pengenalan yang cacat dan tambahan, sehingga semuanya menjadi rumit."
+},
+{
+"ar": "وَهٰذَا لَا يَكَادُ يُوْجَدُ كَثِيْرًا إِلَّا أَنْ يَقْصِدَ الْكَاتِبُ تَعْمِيَةَ كَلَامِهِ فَيُدْخِلَ فِيْ أَثْنَائِهِ مَا يَمْنَعُ مِنْ فَهْمِهِ، فَيَصِيْرَ ذٰلِكَ رَمْزًا يُعْرَفُ بِالْمُوَاضَعَةِ. فَأَمَّا وُقُوْعُهُ سَهْوًا فَقَدْ يَكُوْنُ بِالْكَلِمَةِ وَالْكَلِمَتَيْنِ وَذٰلِكَ لَا يَمْنَعُ مِنْ فَهْمِهِ عَلَى الْمُرْتَاضِ وَغَيْرِهِ.",
+"tr": "Hal ini hampir tidak banyak terjadi kecuali bila penulis sengaja menyamarkan ucapannya, lalu memasukkan di tengahnya apa yang menghalangi pemahamannya, sehingga menjadi rumuz yang diketahui dengan kesepakatan istilah. Adapun yang terjadi karena lalai, biasanya hanya satu atau dua kata, dan itu tidak menghalangi pemahamannya bagi orang yang terlatih maupun yang lain."
+},
+{
+"ar": "وَالْوَجْهُ الثَّالِثُ: إِسْقَاطُ حُرُوْفٍ مِنْ أَثْنَاءِ الْكَلِمَةِ يَمْنَعُ مِنِ اسْتِخْرَاجِهَا عَلَى الصِّحَّةِ وَقَدْ يَكُوْنُ هٰذَا تَارَةً مِنَ السَّهْوِ فَيَقِلُّ، وَتَارَةً مِنْ ضَعْفِ الْهِجَاءِ فَيَكْثُرُ. وَالْقَوْلُ فِيْهِ كَالْقَوْلِ فِي الْوَجْهِ الْأَوَّلِ.",
+"tr": "Sisi ketiga: gugurnya huruf dari tengah kata yang menghalangi penggaliannya secara benar. Ini kadang karena lalai, maka sedikit; dan kadang karena lemahnya mengeja, maka banyak. Pembahasannya seperti pembahasan pada sisi pertama."
+},
+{
+"ar": "وَالْوَجْهُ الرَّابِعُ: زِيَادَةُ حُرُوْفٍ فِيْ أَثْنَاءِ الْكَلِمَةِ يُشْكِلُ بِهَا مَعْرِفَةُ الصَّحِيْحِ مِنْ حُرُوْفِهَا. وَهٰذَا يَكُوْنُ تَارَةً مِنْ سَهْوِ الْكَاتِبِ فَيَقِلُّ فَلَا يَمْنَعُ مِنِ اسْتِخْرَاجِ الصَّحِيْحِ، وَيَكُوْنُ تَارَةً لِتَعْمِيَةٍ وَمُوَاضَعَةٍ يَقْصِدُ بِهَا الْكَاتِبُ إِخْفَاءَ غَرَضِهِ فَيَكْثُرُ كَالتَّرَاجِمِ. وَيَكُوْنُ الْقَوْلُ فِيْهِ كَالْقَوْلِ فِي الْوَجْهِ الثَّانِيْ.",
+"tr": "Sisi keempat: tambahan huruf di tengah kata yang menyulitkan pengenalan huruf-hurufnya yang benar. Ini kadang karena kelalaian penulis, maka sedikit dan tidak menghalangi penggalian yang benar; dan kadang untuk penyamaran dan istilah yang dengannya penulis bermaksud menyembunyikan tujuannya, maka banyak, seperti dalam terjemahan sandi. Pembahasannya seperti pembahasan pada sisi kedua."
+},
+{
+"ar": "وَالْوَجْهُ الْخَامِسُ: وَصْلُ الْحُرُوْفِ الْمَفْصُوْلَةِ وَفَصْلُ الْحُرُوْفِ الْمَوْصُوْلَةِ، فَيَدْعُوْ ذٰلِكَ إِلَى الْإِشْكَالِ؛ لِأَنَّ الْكَلِمَةَ يُنَبِّهُ عَلَيْهَا وَصْلُ حُرُوْفِهَا وَيَمْنَعُ فَصْلُهَا مِنْ مُشَارَكَةِ غَيْرِهَا. فَإِنْ كَانَ ذٰلِكَ مِنْ سَهْوٍ قَلَّ فَسَهُلَ اسْتِخْرَاجُهُ، وَإِنْ كَانَ ذٰلِكَ مِنْ قِلَّةِ مَعْرِفَةٍ بِالْخَطِّ أَوْ مَشْقًا تَشْبَقُ بِهِ الْيَدُ كَثِيْرًا فَصَعْبٌ اسْتِخْرَاجُهُ إِلَّا عَلَى الْمُرْتَاضِ بِهِ، وَلِذٰلِكَ قَالَ عُمَرُ بْنُ الْخَطَّابِ - رَضِيَ اللهُ عَنْهُ -: شَرُّ الْكِتَابَةِ الشَّبَقُ كَمَا أَنَّ شَرَّ الْقِرَاءَةِ الْهٰذْرَمَةُ. وَإِنْ كَانَ لِلتَّعْمِيَةِ وَالرَّمْزِ لَمْ يُعْرَفْ إِلَّا بِالْمُوَاضَعَةِ.",
+"tr": "Sisi kelima: menyambung huruf yang terpisah dan memisahkan huruf yang tersambung, sehingga menimbulkan kerumitan; karena suatu kata dikenali dengan tersambung hurufnya, dan terpisahnya menghalangi dari bercampur dengan yang lain. Jika itu karena lalai, ia sedikit dan mudah digali. Jika karena sedikitnya pengetahuan tentang tulisan, atau karena tulisan cepat yang banyak dibiasakan tangan, sulit menggalinya kecuali bagi orang yang terlatih. Karena itu 'Umar bin Al-Khaththab radhiyallahu 'anhu berkata, \"Seburuk-buruk tulisan adalah yang tergesa-gesa, sebagaimana seburuk-buruk bacaan adalah yang terburu-buru.\" Jika untuk penyamaran dan rumuz, ia tidak diketahui kecuali dengan kesepakatan istilah."
+},
+{
+"ar": "وَالْوَجْهُ السَّادِسُ: تَغْيِيْرُ الْحُرُوْفِ عَنْ أَشْكَالِهَا وَإِبْدَالُهَا بِأَغْيَارِهَا حَتّٰى يَكْتُبَ الْحَاءَ عَلٰى شَكْلِ الْبَاءِ، وَالصَّادَ عَلٰى شَكْلِ الرَّاءِ. وَهٰذَا يَكُوْنُ فِيْ رُمُوْزِ التَّرَاجِمِ وَلَا يُوْقَفُ عَلَيْهِ إِلَّا بِالْمُوَاضَعَةِ إِلَّا لِمَنْ قَدْ زَادَ فِيْهِ الذَّكَاءُ فَقَدَرَ عَلَى اسْتِخْرَاجِ الْمَعْنٰى.",
+"tr": "Sisi keenam: mengubah huruf dari bentuknya dan menggantinya dengan bentuk lain, hingga ha ditulis dengan bentuk ba dan shad dengan bentuk ra. Ini terjadi dalam rumuz sandi dan tidak diketahui kecuali dengan kesepakatan istilah, kecuali bagi orang yang sangat cerdas sehingga mampu menggali maknanya."
+},
+{
+"ar": "وَالْوَجْهُ السَّابِعُ: ضَعْفُ الْخَطِّ عَنْ تَقْوِيْمِ الْحُرُوْفِ عَلَى الْأَشْكَالِ الصَّحِيْحَةِ وَإِثْبَاتِهَا عَلَى الْأَوْصَافِ الْحَقِيْقِيَّةِ حَتّٰى لَا تَكَادَ الْحُرُوْفُ تَمْتَازُ عَنْ أَغْيَارِهَا حَتّٰى تَصِيْرَ الْعَيْنُ الْمَوْصُوْلَةُ كَالْفَاءِ وَالْمَفْصُوْلَةُ كَالْحَاءِ. وَهٰذَا يَكُوْنُ مِنْ رَدَاءَةِ الْخَطِّ وَضَعْفِ الْيَدِ، وَاسْتِخْرَاجُ ذٰلِكَ مُمْكِنٌ بِفَضْلِ الْمُعَانَاةِ وَشِدَّةِ التَّأَمُّلِ، وَرُبَّمَا أَضْجَرَ قَارِئَهُ، وَأَوْهٰى مَعَانِيَهُ، وَلِذٰلِكَ قِيْلَ: إِنَّ الْخَطَّ الْحَسَنَ لَيَزِيْدُ الْحَقَّ وُضُوْحًا.",
+"tr": "Sisi ketujuh: lemahnya tulisan dalam membentuk huruf sesuai bentuk yang benar dan menetapkannya menurut sifat yang sebenarnya, hingga huruf-huruf hampir tidak dapat dibedakan dari yang lain, hingga 'ain yang tersambung menjadi seperti fa dan yang terpisah seperti ha. Ini disebabkan buruknya tulisan dan lemahnya tangan. Menggalinya mungkin dengan usaha lebih dan perenungan yang sungguh-sungguh, tetapi bisa membuat pembacanya jemu dan melemahkan maknanya. Karena itu dikatakan, \"Tulisan yang indah menambah kejelasan kebenaran.\""
+},
+{
+"ar": "وَالْوَجْهُ الثَّامِنُ: إِغْفَالُ النُّقَطِ وَالْأَشْكَالِ الَّتِيْ تَتَمَيَّزُ بِهَا الْحُرُوْفُ الْمُشْتَبِهَةُ. وَهٰذَا أَيْسَرُ أَمْرًا، وَأَخَفُّ حَالًا؛ لِأَنَّ مَنْ كَانَ مُمَيِّزًا بِصِحَّةِ الِاسْتِخْرَاجِ وَمَعْرِفَةِ الْخَطِّ لَمْ تَخْفَ عَلَيْهِ مَعْرِفَةُ الْخَطِّ وَفَهْمُ مَا تَضَمَّنَهُ مَعَ إِغْفَالِ النُّقَطِ وَالْأَشْكَالِ، بَلِ اسْتَقْبَحَ الْكُتَّابُ ذٰلِكَ فِي الْمُكَاتَبَاتِ وَرَأَوْهُ مِنْ تَقْصِيْرِ الْكَاتِبِ أَوْ سُوْءِ ظَنِّهِ بِفَهْمِ الْمُكَاتَبِ، وَإِنْ كَانَ اسْتِقْبَاحُهُمْ لَهُ فِيْ مُكَاتَبَةِ الرُّؤَسَاءِ أَكْثَرَ.",
+"tr": "Sisi kedelapan: mengabaikan titik dan harakat yang membedakan huruf-huruf yang serupa. Ini perkara yang paling mudah dan keadaannya paling ringan; karena orang yang mampu membedakan dengan benarnya penggalian dan mengenal tulisan tidak akan samar baginya pengenalan tulisan dan pemahaman kandungannya walaupun titik dan harakat diabaikan. Bahkan para juru tulis memandang buruk hal itu dalam surat-menyurat dan menganggapnya sebagai kelalaian penulis atau buruk sangkanya terhadap pemahaman penerima surat, walaupun pandangan buruk mereka terhadapnya dalam surat kepada para pemimpin lebih besar."
+},
+{
+"ar": "حَكٰى قُدَامَةُ بْنُ جَعْفَرٍ أَنَّ بَعْضَ كُتَّابِ الدَّوَاوِيْنِ حَاسَبَ عَامِلًا فَشَكَا الْعَامِلُ مِنْهُ إِلٰى عُبَيْدِ اللهِ بْنِ سُلَيْمَانَ وَكَتَبَ رُقْعَةً يَذْكُرُ فِيْهَا احْتِجَاجًا لِصِحَّةِ دَعْوَاهُ، وَوُضُوْحِ شَكْوَاهُ. فَوَقَّعَ فِيْهَا عُبَيْدُ اللهِ بْنُ سُلَيْمَانَ هٰذَا، هٰذَا، فَأَخَذَهَا الْعَامِلُ وَقَرَأَهَا فَظَنَّ أَنَّ عُبَيْدَ اللهِ أَرَادَ بِهٰذَا هٰذَا إِثْبَاتًا لِصِحَّةِ دَعْوَاهُ وَصِدْقِ قَوْلِهِ، كَمَا يُقَالُ فِيْ إِثْبَاتِ الشَّيْءِ هُوَ هُوَ، فَحَمَلَ الرُّقْعَةَ إِلٰى كَاتِبِ الدِّيْوَانِ، وَأَرَاهُ خَطَّ عُبَيْدِ اللهِ وَقَالَ لَهُ: إِنَّ عُبَيْدَ اللهِ قَدْ صَدَّقَ قَوْلِيْ، وَصَحَّحَ مَا ذَكَرْتُ.",
+"tr": "Qudamah bin Ja'far menceritakan bahwa seorang juru tulis diwan memeriksa perhitungan seorang petugas, lalu petugas itu mengadukannya kepada 'Ubaidullah bin Sulaiman dan menulis surat yang menyebut hujjah atas kebenaran klaimnya dan jelasnya aduannya. 'Ubaidullah bin Sulaiman membubuhkan pada surat itu: \"Ini, ini.\" Petugas itu mengambilnya, membacanya, dan menyangka bahwa 'Ubaidullah dengan \"ini, ini\" hendak menetapkan benarnya klaimnya dan jujurnya ucapannya, sebagaimana dalam menegaskan sesuatu dikatakan \"memang begitu\". Maka ia membawa surat itu kepada juru tulis diwan, memperlihatkan tulisan 'Ubaidullah, dan berkata kepadanya, \"'Ubaidullah telah membenarkan ucapanku dan mengesahkan apa yang aku sebutkan.\""
+},
+{
+"ar": "فَخَفِيَ عَلَى الْكَاتِبِ ذٰلِكَ، وَأُطِيْفَ بِهِ عَلٰى كُتَّابِ الدَّوَاوِيْنِ فَلَمْ يَقِفُوْا عَلٰى مُرَادِ عُبَيْدِ اللهِ. وَرُدَّ إِلَيْهِ لِيُسْأَلَ عَنْ مُرَادِهِ بِهِ فَشَدَّدَ عُبَيْدُ اللهِ الْكَلِمَةَ الثَّانِيَةَ وَكَتَبَ تَحْتَهَا وَاللهُ الْمُسْتَعَانُ اسْتِعْظَامًا مِنْهُ لِتَقْصِيْرِهِمْ فِي اسْتِخْرَاجِ مُرَادِهِ حَتَّى احْتَاجَ إِلٰى إِبَانَتِهِ بِالشَّكْلِ. فَهٰذِهِ حَالُ الْكُتَّابِ فِي اسْتِقْبَاحِهِمْ إِعْجَامَ الْمُكَاتَبَاتِ بِالنُّقَطِ وَالْأَشْكَالِ.",
+"tr": "Juru tulis itu pun tidak memahaminya. Surat itu diedarkan kepada para juru tulis diwan, tetapi mereka tidak mengetahui maksud 'Ubaidullah. Surat itu dikembalikan kepadanya untuk ditanyakan maksudnya. Maka 'Ubaidullah memberi tasydid pada kata yang kedua dan menulis di bawahnya, \"Hanya Allah tempat meminta pertolongan,\" karena merasa berat atas lalainya mereka dalam menggali maksudnya hingga ia perlu menjelaskannya dengan harakat. (Maksudnya: \"Ini, ngawur.\") Inilah keadaan para juru tulis dalam memandang buruk pemberian titik dan harakat dalam surat-menyurat."
+},
+{
+"ar": "فَأَمَّا غَيْرُ الْمُكَاتَبَاتِ مِنْ سَائِرِ الْعُلُوْمِ فَلَمْ يَرَوْهُ قَبِيْحًا بَلِ اسْتَحْسَنُوْهُ لَا سِيَّمَا فِيْ كُتُبِ الْأَدَبِ الَّتِيْ يُقْصَدُ بِهَا مَعْرِفَةُ صِيْغَةِ الْأَلْفَاظِ وَكَيْفِيَّةُ مَخَارِجِهَا مِثْلُ كُتُبِ النَّحْوِ وَاللُّغَةِ وَالشِّعْرِ الْغَرِيْبِ فَإِنَّ الْحَاجَةَ إِلٰى ضَبْطِهَا بِالشَّكْلِ وَالْإِعْجَامِ أَكْثَرُ، وَهِيَ فِيْمَا سِوَاهُ مِنَ الْعُلُوْمِ أَيْسَرُ.",
+"tr": "Adapun selain surat-menyurat, yaitu ilmu-ilmu yang lain, mereka tidak memandangnya buruk, bahkan menganggapnya baik, terlebih dalam kitab-kitab adab yang dimaksudkan untuk mengetahui bentuk lafaz dan cara pengucapannya, seperti kitab nahwu, bahasa, dan syair yang asing; karena kebutuhan menandainya dengan harakat dan titik lebih besar, sedangkan dalam ilmu-ilmu lain lebih ringan."
+},
+{
+"ar": "وَقَدْ قَالَ النُّوْرِيُّ: الْخُطُوْطُ الْمُعْجَمَةُ كَالْبُرُوْدِ الْمُعْلَمَةِ. وَقَالَ بَعْضُ الْبُلَغَاءِ: إِعْجَامُ الْخَطِّ يَمْنَعُ مِنِ اسْتِعْجَامِهِ، وَشَكْلُهُ يُؤَمِّنُ مِنْ إِشْكَالِهِ.",
+"tr": "An-Nuri berkata, \"Tulisan yang diberi titik seperti kain yang bersulam tanda.\" Sebagian ahli balaghah berkata, \"Memberi titik pada tulisan mencegahnya dari menjadi asing, dan memberi harakatnya mengamankan dari kerumitannya.\""
+},
+{
+"ar": "وَقَالَ بَعْضُ الْأُدَبَاءِ: رُبَّ عِلْمٍ لَمْ تُعْجَمْ فُصُوْلُهُ فَاسْتَعْجَمَ مَحْصُوْلُهُ. وَكَمَا اسْتَقْبَحَ الْكُتَّابُ الشَّكْلَ وَالْإِعْجَامَ فِي الْمُكَاتَبَاتِ، وَإِنْ كَانَ فِيْ كُتُبِ الْعُلُوْمِ مُسْتَحْسَنًا، فَكَذٰلِكَ اسْتَحْسَنُوْا مَشْقَ الْخَطِّ فِي الْمُكَاتَبَاتِ وَإِنْ كَانَ فِيْ كُتُبِ الْعُلُوْمِ مُسْتَقْبَحًا.",
+"tr": "Sebagian ahli sastra berkata, \"Betapa banyak ilmu yang tidak diberi titik pada bagian-bagiannya sehingga menjadi asing hasilnya.\" Sebagaimana para juru tulis memandang buruk harakat dan titik dalam surat-menyurat, walaupun dalam kitab ilmu dianggap baik, demikian pula mereka menganggap baik tulisan cepat dalam surat-menyurat, walaupun dalam kitab ilmu dianggap buruk."
+},
+{
+"ar": "وسبب ذلك أنهم لفرط إِدلالهم في الصنعة وتقدمهم في الكتابة يكتفون بالْإشارة ويقتصرون على التلويح، ويرون الحاجة إِلى استيفاء شروط الْإبانة تقصيرا ولفصل ما يعتقدونه من التقدم بهذا الحال رأوا ما نبه عليه من سواد الْمِدَادِ أَثَرًا جَمِيْلًا، وَعَلَى الْفَضْلِ وَالتَّخْصِيْصِ دَلِيْلًا. حُكِيَ أَنَّ عُبَيْدَ اللهِ بْنَ سُلَيْمَانَ رَأٰى عَلٰى بَعْضِ ثِيَابِهِ أَثَرَ صُفْرَةٍ فَأَخَذَ مِنْ مِدَادِ الدَّوَاةِ فَطَلَاهُ بِهِ ثُمَّ قَالَ: الْمِدَادُ بِنَا أَحْسَنُ مِنَ الزَّعْفَرَانِ، وَأَنْشَدَ:",
+"tr": "Sebabnya, karena sangat percaya diri mereka dalam keterampilan dan unggulnya mereka dalam menulis, mereka cukup dengan isyarat dan membatasi pada petunjuk, serta memandang kebutuhan untuk memenuhi syarat-syarat kejelasan sebagai kekurangan. Dan karena apa yang mereka yakini sebagai keunggulan dengan keadaan ini, mereka memandang bekas hitam tinta yang tampak padanya sebagai bekas yang indah dan petunjuk atas keutamaan dan kekhususan. Diceritakan bahwa 'Ubaidullah bin Sulaiman melihat pada sebagian pakaiannya bekas warna kuning, lalu ia mengambil tinta dari tempatnya dan melumurkannya, kemudian berkata, \"Tinta lebih pantas bagi kami daripada za'faran,\" dan ia melantunkan:"
+},
+{
+"ar": "إِنَّمَا الزَّعْفَرَانُ عِطْرُ الْعَذَارٰى * وَمِدَادُ الدُّوِيِّ عِطْرُ الرِّجَالِ.",
+"tr": "\"Sesungguhnya za'faran adalah wewangian para gadis, sedangkan tinta tempat tinta adalah wewangian para lelaki.\""
+},
+{
+"ar": "فَهٰذِهِ جُمْلَةٌ كَافِيَةٌ فِي الْإِبَانَةِ عَلَى الْأَسْبَابِ الْمَانِعَةِ مِنْ فَهْمِ الْكَلَامِ وَمَعْرِفَةِ مَعَانِيْهِ لَفْظًا كَانَ أَوْ خَطًّا، وَاللهُ وَلِيُّ التَّوْفِيْقِ.",
+"tr": "Ini keterangan yang cukup untuk menjelaskan sebab-sebab yang menghalangi pemahaman ucapan dan pengetahuan maknanya, baik lisan maupun tulisan. Allah-lah pemberi taufik."
+}
+]
+},
+{
+"b": 13,
+"j": "Mengatur Diri dan Syarat Ilmu",
+"ar": "سِيَاسَةُ النَّفْسِ وَشُرُوْطُ الْعِلْمِ",
+"isi": [
+{
+"ar": "فَيَنْبَغِيْ لِطَالِبِ الْعِلْمِ أَنْ يَكْشِفَ عَنِ الْأَسْبَابِ الْمَانِعَةِ عَنْ فَهْمِ الْمَعْنٰى لِيَسْهُلَ عَلَيْهِ الْوُصُوْلُ إِلَيْهِ، ثُمَّ يَكُوْنَ مِنْ بَعْدِ ذٰلِكَ سَائِسًا لِنَفْسِهِ مُدَبِّرًا لَهَا فِيْ حَالِ تَعَلُّمِهِ. فَإِنَّ لِلنَّفْسِ نُفُوْرًا يُفْضِيْ إِلٰى تَقْصِيْرٍ وَوُفُوْرًا يَئُوْلُ إِلٰى سَرَفٍ وَقِيَادُهَا عَسِرٌ وَلَهَا أَحْوَالٌ ثَلَاثٌ: فَحَالُ عَدْلٍ وَإِنْصَافٍ، وَحَالُ غُلُوٍّ وَإِسْرَافٍ، وَحَالُ تَقْصِيْرٍ وَإِجْحَافٍ.",
+"tr": "Maka penuntut ilmu sepatutnya mencari tahu sebab-sebab yang menghalangi pemahaman makna agar mudah baginya sampai kepadanya; kemudian setelah itu hendaklah ia menjadi pengatur dan pengelola dirinya saat belajar. Sebab jiwa mempunyai keengganan yang membawa kepada kekurangan, dan semangat berlebih yang berujung pada berlebihan; mengendalikannya sulit. Jiwa mempunyai tiga keadaan: keadaan adil dan seimbang, keadaan berlebihan dan melampaui batas, dan keadaan kurang dan menzalimi."
+},
+{
+"ar": "فَأَمَّا حَالُ الْعَدْلِ وَالْإِنْصَافِ فَهِيَ أَنْ تَخْتَلِفَ قُوَى النَّفْسِ مِنْ جِهَتَيْنِ مُتَقَابِلَتَيْنِ: طَاعَةٌ مُسْعِدَةٌ وَشَفَقَةٌ كَافَّةٌ. فَطَاعَتُهَا تَمْنَعُ التَّقْصِيْرَ، وَشَفَقَتُهَا تَرُدُّ عَنِ السَّرَفِ وَالتَّبْذِيْرِ. وَهٰذِهِ أَحْمَدُ الْأَحْوَالِ؛ لِأَنَّ مَا مَنَعَ مِنَ التَّقْصِيْرِ نَمَا، وَمَا صَدَّ عَنِ السَّرَفِ مُسْتَدِيْمٌ. وَالنُّمُوُّ إِذَا اسْتَدَامَ فَأَخْلِقْ بِهِ أَنْ يَسْتَكْمِلَ.",
+"tr": "Keadaan adil dan seimbang adalah bila kekuatan jiwa berbeda dari dua arah yang berhadapan: ketaatan yang membantu dan rasa sayang yang menahan. Ketaatannya mencegah kekurangan, dan rasa sayangnya menolak berlebih-lebihan dan pemborosan. Ini keadaan yang paling terpuji; karena apa yang dicegah dari kekurangan akan berkembang, dan apa yang dihalangi dari berlebihan akan berlangsung terus. Pertumbuhan yang berlangsung terus sangat layak mencapai kesempurnaan."
+},
+{
+"ar": "وَقَالَ بَعْضُ الْحُكَمَاءِ: إِيَّاكَ وَمُفَارَقَةَ الِاعْتِدَالِ، فَإِنَّ الْمُسْرِفَ مِثْلُ الْمُقَصِّرِ فِي الْخُرُوْجِ عَنِ الْحَدِّ.",
+"tr": "Sebagian ahli hikmah berkata, \"Jauhilah meninggalkan sikap seimbang, karena orang yang berlebihan sama dengan orang yang kurang dalam keluar dari batas.\""
+},
+{
+"ar": "وَأَمَّا حَالُ الْغُلُوِّ وَالْإِسْرَافِ فَهِيَ أَنْ تَخْتَصَّ النَّفْسُ بِقُوَى الطَّاعَةِ وَتَقْدَمَ قُوَى الشَّفَقَةِ فَيَبْعَثَهَا اخْتِصَاصُ الطَّاعَةِ عَلٰى إِفْرَاغِ الْجُهْدِ، وَيُفْضِيَ إِفْرَاغُ الْجُهْدِ إِلٰى عَجْزِ الْكَلَالِ، فَيُؤَدِّيَ عَجْزُ الْكَلَالِ إِلَى التَّرْكِ وَالْإِهْمَالِ، فَتَصِيْرُ الزِّيَادَةُ نُقْصَانًا، وَالرِّبْحُ خُسْرَانًا. وَقَدْ قَالَتِ الْحُكَمَاءُ: طَالِبُ الْعِلْمِ وَعَامِلُ الْبِرِّ كَآكِلِ الطَّعَامِ إِنْ أَخَذَ مِنْهُ قُوْتًا عَصَمَهُ، وَإِنْ أَسْرَفَ فِيْهِ أَبْشَمَهُ.",
+"tr": "Adapun keadaan berlebihan dan melampaui batas adalah bila jiwa hanya dikuasai kekuatan ketaatan dan kekuatan rasa sayang tertinggal, sehingga ketaatan yang sendirian itu mendorongnya menguras tenaga, dan menguras tenaga berujung pada lemahnya kelelahan, lalu lemahnya kelelahan berujung pada meninggalkan dan mengabaikan; maka tambahan menjadi kekurangan dan keuntungan menjadi kerugian. Para ahli hikmah berkata, \"Penuntut ilmu dan pelaku kebaikan seperti orang makan: jika ia mengambil darinya sekadar makanan pokok, makanan itu menjaganya; jika berlebihan, ia membuatnya sakit perut.\""
+},
+{
+"ar": "وَرُبَّمَا كَانَ فِيْهِ مَنِيَّتُهُ كَأَخْذِ الْأَدْوِيَةِ الَّتِيْ فِيْهَا شِفَاءٌ وَمُجَاوَزَةُ الْقَصْدِ فِيْهَا السُّمُّ الْمُمِيْتُ، وَأَمَّا حَالُ التَّقْصِيْرِ وَالْإِجْحَافِ فَهِيَ أَنْ تَخْتَصَّ النَّفْسُ بِقُوَى الشَّفَقَةِ وَتَعْدَمَ قُوَى الطَّاعَةِ فَيَدْعُوْهَا الْإِشْفَاقُ إِلَى الْمَعْصِيَةِ، وَتَمْنَعُهَا الْمَعْصِيَةُ مِنَ الْإِجَابَةِ فَلَا تَطْلُبَ شَارِدًا، وَلَا تَقْبَلَ عَائِدًا، وَلَا تَحْفَظَ مُسْتَوْدَعًا.",
+"tr": "Bahkan boleh jadi di dalamnya ada kematiannya, seperti mengambil obat yang di dalamnya ada kesembuhan, tetapi melampaui takaran di dalamnya adalah racun yang mematikan. Adapun keadaan kurang dan menzalimi adalah bila jiwa dikuasai kekuatan rasa sayang dan kehilangan kekuatan ketaatan, sehingga rasa sayang itu mengajaknya kepada maksiat, dan maksiat mencegahnya dari memenuhi ajakan; maka ia tidak mencari yang lari, tidak menerima yang kembali, dan tidak menjaga yang dititipkan."
+},
+{
+"ar": "وَمَنْ لَمْ يَطْلُبِ الشَّارِدَ، وَيَقْبَلِ الْعَائِدَ، وَيَحْفَظِ الْمُسْتَوْدَعَ فَقَدَ الْمَوْجُوْدَ، وَلَمْ يَجِدِ الْمَفْقُوْدَ.",
+"tr": "Siapa yang tidak mencari yang lari, tidak menerima yang kembali, dan tidak menjaga yang dititipkan, ia kehilangan yang ada dan tidak menemukan yang hilang."
+},
+{
+"ar": "وَمَنْ فَقَدَ مَا وَجَدَ فَهُوَ مُصَابٌ مَحْزُوْنٌ، وَمَنْ لَمْ يَجِدْ مَا فَقَدَ فَهُوَ خَائِبٌ مَغْبُوْنٌ. وَقَدْ قَالَ بَعْضُ الْحُكَمَاءِ: الْعَجْزُ مَعَ الْوَانِيْ، وَالْفَوْتُ مَعَ التَّوَانِيْ. وَقَدْ يَكُوْنُ لِلنَّفْسِ مَعَ الْأَحْوَالِ الثَّلَاثِ حَالَتَانِ مُشْتَرِكَتَانِ بِغَلَبَةِ إِحْدَى الْقُوَّتَيْنِ، فَيَكُوْنُ لِلنَّفْسِ طَاعَةٌ وَإِشْفَاقٌ، وَأَحَدُهُمَا أَغْلَبُ مِنَ الْآخَرِ. فَإِنْ كَانَتِ الطَّاعَةُ أَغْلَبَ كَانَتْ إِلَى الْوُفُوْرِ أَمْيَلَ، وَإِنْ كَانَ الْإِشْفَاقُ أَغْلَبَ كَانَتْ إِلَى التَّقْصِيْرِ أَقْرَبَ.",
+"tr": "Siapa yang kehilangan apa yang telah ia temukan, ia tertimpa musibah dan bersedih; dan siapa yang tidak menemukan apa yang hilang, ia kecewa dan rugi. Sebagian ahli hikmah berkata, \"Kelemahan menyertai orang yang lamban, dan kehilangan menyertai sikap bermalas-malasan.\" Jiwa, bersama tiga keadaan itu, bisa mempunyai dua keadaan bersama dengan dominannya salah satu dari dua kekuatan: ia punya ketaatan dan rasa sayang, salah satunya lebih dominan. Jika ketaatan lebih dominan, ia lebih condong kepada semangat berlebih, dan jika rasa sayang lebih dominan, ia lebih dekat kepada kekurangan."
+},
+{
+"ar": "فَإِذَا عَرَفَ مِنْ نَفْسِهِ قَدْرَ طَاعَتِهَا، وَخَبَرَ مِنْهَا كُنْهَ إِشْفَاقِهَا رَاضَ نَفْسَهُ لِتَثْبُتَ عَلٰى أَحَدِ حَالَاتِهَا.",
+"tr": "Apabila seseorang mengetahui kadar ketaatan jiwanya dan mengenal hakikat rasa sayangnya, hendaklah ia melatih jiwanya agar tetap pada salah satu keadaannya."
+},
+{
+"ar": "وَقَدْ أَشَارَ إِلٰى مَا وَصَفْنَا مِنْ حَالِ النَّفْسِ الْفَرَزْدَقُ فِيْ قَوْلِهِ:",
+"tr": "Al-Farazdaq telah mengisyaratkan keadaan jiwa yang kami gambarkan dalam ucapannya:"
+},
+{
+"ar": "لِكُلِّ امْرِئٍ نَفْسَانِ نَفْسٌ كَرِيْمَةٌ * وَأُخْرٰى يُعَاصِيْهَا الْفَتٰى وَيُطِيْعُهَا.",
+"tr": "\"Setiap orang mempunyai dua jiwa: jiwa yang mulia, dan jiwa lain yang ditentang dan ditaati oleh seorang pemuda."
+},
+{
+"ar": "وَنَفْسُكَ مِنْ نَفْسَيْكَ تَشْفَعُ لِلنَّدٰى * إِذَا قَلَّ مِنْ إِحْرَازِهِنَّ شَفِيْعُهَا.",
+"tr": "Dan jiwamu dari kedua jiwamu itu memberi syafaat untuk kedermawanan, bila sedikit pembela yang menjaga keduanya.\""
+},
+{
+"ar": "وَإِنْ أَهْمَلَ سِيَاسَتَهَا، فَأَغْفَلَ رِيَاضَتَهَا، وَرَامَ أَنْ يَأْخُذَهَا بِالْعُنْفِ، وَيَقْهَرَهَا بِالْعَسْفِ، اسْتَشَاطَتْ نَافِرَةً وَلَحَّتْ مُعَانِدَةً فَلَمْ تَنْقَدْ إِلٰى طَاعَةٍ وَلَمْ تَنْكَفَّ عَنْ مَعْصِيَةٍ وَقَالَ سَابِقٌ الْبَرْبَرِيُّ:",
+"tr": "Jika ia mengabaikan pengaturannya, melalaikan latihannya, dan ingin mengambilnya dengan kekerasan serta menundukkannya dengan paksaan, jiwa itu akan memberontak lari dan membangkang, sehingga tidak tunduk kepada ketaatan dan tidak berhenti dari maksiat. Sabiq Al-Barbari berkata:"
+},
+{
+"ar": "إِذَا زَجَرْتَ لَجُوْجًا زِدْتَهُ عَلَقًا * وَلَجَّتِ النَّفْسُ مِنْهُ فِيْ تَمَادِيْهَا.",
+"tr": "\"Apabila engkau menghardik orang keras kepala, engkau justru menambah keterikatannya, dan jiwa bertambah keras dalam kesesatannya."
+},
+{
+"ar": "فَعُدْ عَلَيْهِ إِذَا مَا نَفْسُهُ جَنَحَتْ * بِاللِّيْنِ مِنْكَ فَإِنَّ اللِّيْنَ يَثْنِيْهَا.",
+"tr": "Maka kembalilah kepadanya, bila jiwanya condong, dengan kelembutan darimu, karena kelembutan membelokkannya.\""
+},
+{
+"ar": "فَإِذَا اسْتَصْعَبَ عَلَيْهِ قِيَادُ نَفْسِهِ وَدَامَ مِنْهُ نُفُوْرُ قَلْبِهِ مَعَ سِيَاسَتِهَا، وَمُعَانَاةِ رِيَاضَتِهَا، تَرَكَهَا تَرْكَ رَاحَةٍ، ثُمَّ عَاوَدَهَا بَعْدَ الِاسْتِرَاحَةِ، فَإِنَّ إِجَابَتَهَا تُسْرِعُ، وَطَاعَتَهَا تَرْجِعُ. وَقَدْ رُوِيَ عَنِ النَّبِيِّ - صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ - أَنَّهُ قَالَ: «إِنَّ الْقَلْبَ يَمُوْتُ وَيَحْيٰى وَلَوْ بَعْدَ حِيْنٍ».",
+"tr": "Jika ia merasa sulit mengendalikan jiwanya dan hatinya terus enggan walaupun sudah diatur dan dilatih, hendaklah ia meninggalkannya sejenak untuk beristirahat, lalu kembali kepadanya setelah beristirahat; maka ia akan cepat menyambut dan ketaatannya akan kembali. Diriwayatkan dari Nabi shallallahu 'alaihi wa sallam bahwa beliau bersabda, \"Sesungguhnya hati itu mati dan hidup kembali, walaupun setelah beberapa lama.\""
+},
+{
+"ar": "وَقَالَ ابْنُ مَسْعُوْدٍ: لِلْقُلُوْبِ شَهْوَةٌ وَإِقْبَالٌ وَفَتْرَةٌ وَإِدْبَارٌ فَأْتُوْهَا مِنْ قِبَلِ شَهْوَتِهَا وَلَا تَأْتُوْهَا مِنْ قِبَلِ فَتْرَتِهَا.",
+"tr": "Ibnu Mas'ud berkata, \"Hati mempunyai saat berminat dan menghadap, serta saat lesu dan berpaling; maka datangilah ia saat berminat, dan jangan datangi ia saat lesu.\""
+},
+{
+"ar": "وَقَالَ الشَّاعِرُ:",
+"tr": "Penyair berkata:"
+},
+{
+"ar": "وَمَا سُمِّيَ الْإِنْسَانُ إِلَّا لِأُنْسِهِ * وَلَا الْقَلْبُ إِلَّا أَنَّهُ يَتَقَلَّبُ.",
+"tr": "\"Tidaklah manusia dinamai insan kecuali karena kejinakannya (uns), dan tidaklah hati dinamai qalbu kecuali karena ia berbolak-balik.\""
+},
+{
+"ar": "فَأَمَّا الشُّرُوْطُ الَّتِيْ يَتَوَفَّرُ بِهَا عِلْمُ الطَّالِبِ وَيَنْتَهِيْ مَعَهَا كَمَالُ الرَّاغِبِ مَعَ مَا يُلَاحَظُ بِهِ مِنَ التَّوْفِيْقِ وَيُمَدُّ بِهِ مِنَ الْمَعُوْنَةِ فَتِسْعَةُ شُرُوْطٍ: أَحَدُهَا: الْعَقْلُ الَّذِيْ يُدْرَكُ بِهِ حَقَائِقُ الْأُمُوْرِ. وَالثَّانِيْ: الْفِطْنَةُ الَّتِيْ يُتَصَوَّرُ بِهَا غَوَامِضُ الْعُلُوْمِ. وَالثَّالِثُ: الذَّكَاءُ الَّذِيْ يَسْتَقِرُّ بِهِ حِفْظُ مَا تَصَوَّرَهُ وَفَهْمُ مَا عَلِمَهُ. وَالرَّابِعُ: الشَّهْوَةُ الَّتِيْ يَدُوْمُ بِهَا الطَّلَبُ وَلَا يُسْرِعُ إِلَيْهِ الْمَلَلُ.",
+"tr": "Adapun syarat-syarat yang dengannya ilmu seorang penuntut menjadi melimpah dan kesempurnaan orang yang berminat tercapai, di samping taufik yang dilimpahkan kepadanya dan pertolongan yang diberikan kepadanya, ada sembilan syarat. Pertama: akal yang dengannya ia memahami hakikat perkara. Kedua: kecerdasan yang dengannya ia membayangkan ilmu-ilmu yang rumit. Ketiga: ketajaman yang dengannya mantap hafalan atas apa yang ia bayangkan dan pemahaman atas apa yang ia ketahui. Keempat: minat yang dengannya pencarian terus berlangsung dan tidak cepat dihinggapi rasa bosan."
+},
+{
+"ar": "وَالْخَامِسُ: الِاكْتِفَاءُ بِمَادَّةٍ تُغْنِيْهِ عَنْ كُلَفِ الطَّلَبِ. وَالسَّادِسُ: الْفَرَاغُ الَّذِيْ يَكُوْنُ مَعَهُ التَّوَفُّرُ وَيَحْصُلُ بِهِ الِاسْتِكْثَارُ. وَالسَّابِعُ: عَدَمُ الْقَوَاطِعِ الْمُذْهِلَةِ مِنْ هُمُوْمٍ، وَأَمْرَاضٍ. وَالثَّامِنُ: طُوْلُ الْعُمُرِ وَاتِّسَاعُ الْمُدَّةِ؛ لِيَنْتَهِيَ بِالِاسْتِكْثَارِ إِلٰى مَرَاتِبِ الْكَمَالِ. وَالتَّاسِعُ: الظَّفَرُ بِعَالِمٍ سَمْحٍ بِعِلْمِهِ مُتَأَنٍّ فِيْ تَعْلِيْمِهِ.",
+"tr": "Kelima: merasa cukup dengan bekal yang membebaskannya dari beban mencari nafkah. Keenam: waktu luang yang dengannya ia dapat mencurahkan diri dan memperbanyak ilmu. Ketujuh: tidak adanya pemutus yang melalaikan berupa kegundahan dan penyakit. Kedelapan: panjang umur dan luasnya masa, agar dengan memperbanyak ia sampai ke tingkat kesempurnaan. Kesembilan: memperoleh guru yang murah hati dengan ilmunya dan sabar dalam mengajarnya."
+},
+{
+"ar": "فَإِذَا اسْتَكْمَلَ هٰذِهِ الشُّرُوْطَ التِّسْعَةَ فَهُوَ أَسْعَدُ طَالِبٍ، وَأَنْجَحُ مُتَعَلِّمٍ. وَقَدْ قَالَ الْإِسْكَنْدَرُ: يَحْتَاجُ طَالِبُ الْعِلْمِ إِلٰى أَرْبَعٍ: مُدَّةٍ وَجِدَةٍ وَقَرِيْحَةٍ وَشَهْوَةٍ. وَتَمَامُهَا فِي الْخَامِسَةِ مُعَلِّمٌ نَاصِحٌ.",
+"tr": "Apabila ia telah menyempurnakan sembilan syarat ini, ialah penuntut yang paling bahagia dan pelajar yang paling berhasil. Iskandar berkata, \"Penuntut ilmu membutuhkan empat hal: waktu, bekal, bakat, dan minat. Dan penyempurnanya pada yang kelima: guru yang tulus menasihati.\""
 }
 ]
 }

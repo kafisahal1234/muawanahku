@@ -6,4 +6,12 @@ HAL = [(1, "Kemuliaan Ilmu", "شَرَفُ الْعِلْمِ"),
        (67, "Penghalang karena Usia dan Nafkah", "مَوَانِعُ طَلَبِ الْعِلْمِ"),
        (80, "Merasa Sulit dan Takut Miskin", "تَوَهُّمُ صُعُوْبَةِ الْعِلْمِ"),
        (111, "Niat Menuntut Ilmu", "النِّيَّةُ فِي طَلَبِ الْعِلْمِ"),
-       (133, "Cara Belajar", "التَّعَلُّمُ")]
+       (133, "Urutan dalam Belajar", "التَّعَلُّمُ"),
+       (174, "Mengapa Ucapan Sulit Dipahami", "تَعَذُّرُ الْفَهْمِ"),
+       (184, "Rumuz dan Teka-teki", "الرَّمْزُ وَاللُّغْزُ"),
+       (201, "Penghalang pada Makna dan Pendengar", "مَوَانِعُ الْفَهْمِ"),
+       (231, "Tulisan dan Keindahan Khat", "الْخَطُّ"),
+       (250, "Sebab Tulisan Sulit Dibaca", "مَوَانِعُ قِرَاءَةِ الْخَطِّ"),
+       (272, "Mengatur Diri dan Syarat Ilmu", "سِيَاسَةُ النَّفْسِ وَشُرُوْطُ الْعِلْمِ"),
+       (295, "Adab Pelajar", "أَدَبُ الْمُتَعَلِّمِ"),
+       (324, "Kritis, Bertanya, dan Memilih Guru", "السُّؤَالُ وَالْأَخْذُ عَنِ الْعُلَمَاءِ")]
