@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v11.4", tgl: "24 Des 2026", penting: false,
+    staf: ["Kitab baru di Maktabah: Nashaihul 'Ibad. Matan lengkap sampai bab sepuluh perkara; syarah Syekh Nawawi sampai awal bab tiga."],
+    wali: ["Kitab baru di Maktabah: Nashaihul 'Ibad. Matan lengkap sampai bab sepuluh perkara; syarah Syekh Nawawi sampai awal bab tiga."] },
   { v: "v11.3", tgl: "24 Des 2026", penting: false,
     staf: ["Kitab Ihya' di Maktabah bertambah: Latihan Jiwa (memperbaiki akhlak, penyakit hati, dan mendidik anak), 43 halaman berharakat dan diterjemah. Terjemahnya disusun dengan bantuan AI, perlu dicek kembali."],
     wali: ["Kitab Ihya' di Maktabah bertambah: Latihan Jiwa (memperbaiki akhlak, penyakit hati, dan mendidik anak), 43 halaman berharakat dan diterjemah. Terjemahnya disusun dengan bantuan AI, perlu dicek kembali."] },
