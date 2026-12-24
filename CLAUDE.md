@@ -327,7 +327,7 @@ Preact + htm, dibundel esbuild; CSS = `theme.css + skin.css + dark.css + dark_ma
 
 **Gerak & kinerja (v5.2, target 120 Hz)**: animasi hanya `transform`/`opacity` (jangan animasikan width, background-position, box-shadow terus-menerus); lapis gerak ada di blok "v5.2 Gerak halus" di `polish.css` (tekan membal, lembar naik, bilah isi dengan scaleX, `content-visibility` di daftar panjang, hormati `prefers-reduced-motion`). Listener sentuh di dokumen harus pasif; yang perlu `preventDefault` dipasang hanya saat gestur berlangsung (lihat `tarik.js`, `zoom.js`). Hitungan berat disimpan sementara dengan kunci identitas objek data (`L.hafalan`, indeks di `s_khidmah.js`) — `put()` mengganti objek koleksi sehingga cache otomatis basi. Cek dengan CPU diperlambat 4x: tiap pindah layar < 200 ms.
 
-**v9.90 Poles seluruh aplikasi** (permintaan pengguna 24 Des 2026: cek UI/desain/sistem, pasang langsung): judul kepala layar boleh 2 baris, tombol ? mudah diketuk, nama panjang di Kirim ringkasan turun baris, cari Kabar & ringkasan Iqro' muat di HP 320, baris saring Artikel/Video senada di mode gelap, kartu Halaqah Mudir menyebut nama liburnya, rata hafalan pakai koma. CSS di akhir `poles.css`.
+**v9.91 Poles seluruh aplikasi** (permintaan pengguna 24 Des 2026: cek UI/desain/sistem, pasang langsung): judul kepala layar boleh 2 baris, tombol ? mudah diketuk, nama panjang di Kirim ringkasan turun baris, cari Kabar & ringkasan Iqro' muat di HP 320, baris saring Artikel/Video senada di mode gelap, kartu Halaqah Mudir menyebut nama liburnya, rata hafalan pakai koma. CSS di akhir `poles.css`.
 
 ## Cara kerja dengan pengguna
 - Permintaan revisi teks/format = ubah teks saja, bukan sistem.
