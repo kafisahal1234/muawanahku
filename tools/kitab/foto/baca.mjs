@@ -40,6 +40,9 @@ for (const [kunci, rentang] of Object.entries(minta)) {
     }))));
     writeFileSync(`${dir}/${h}.json`, JSON.stringify(kata));
   };
+  // contoh gambar untuk memeriksa hasil baca (tidak ikut digabung ke main)
+  mkdirSync("foto/lihat", { recursive: true });
+  for (const h of [8, 20, 21, 57, 133, 211, 304, 387, 388, 430, 512, 566, 640, 719, 795]) execFileSync("pdftoppm", ["-gray", "-jpeg", "-jpegopt", "quality=60", "-singlefile", "-f", String(h), "-l", String(h), "-scale-to", "2000", "/tmp/k.pdf", `foto/lihat/${kunci}-${h}`]);
   let i = 0;
   await Promise.all(Array.from({ length: 6 }, async () => { while (i < perlu.length) await satu(perlu[i++]); }));
   console.log(kunci, readdirSync(dir).length, "halaman; dipakai", dipakai);
