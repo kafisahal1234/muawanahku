@@ -317,6 +317,12 @@ function JudulHal({ h, hk }) {
   const pita = h.awalBab ? html`<div class="mk-hal-pita">${ar(h.babAr)}<small>${h.bab}</small></div>` : null;
   return html`${pita && sama ? html`<h2 class="mk-pita-h">${pita}</h2>` : pita}${pita && sama ? null : html`<h2 class="mk-hal-jd">${pita && arSama ? null : ar(h.judulAr)}<small>${h.judul}</small></h2>`}`;
 }
+// v12.6 judul yang tertulis di awal paragraf: kj = jumlah kata judulnya (judul_dalam.js). Nomor kata tetap, jadi stabilo tidak bergeser.
+function ArJudul({ t, kj, mulai = 0, dalam0 = 0, ...p }) {
+  if (!kj) return html`<${KataAr} t=${t} mulai=${mulai} dalam0=${dalam0} ...${p} />`;
+  const bagian = t.trim().split(/(\s+)/), kepala = bagian.slice(0, kj * 2 - 1).join(""), sisa = bagian.slice(kj * 2).join("");
+  return html`<span class="mk-kj"><${KataAr} t=${kepala} mulai=${mulai} dalam0=${dalam0} ...${p} /></span>${sisa ? html`<${KataAr} t=${sisa} mulai=${mulai + jumlahKata(kepala)} dalam0=${dalam0 + sisaKurung(kepala)} ...${p} />` : null}`;
+}
 const TETAP_SAMA = ["i", "h", "tr", "hk", "uk", "huruf", "tanda", "catat", "lw", "garis", "rapat", "bel", "kuis"];
 class Lembaran extends Component {
   shouldComponentUpdate(b) { const a = this.props; this.aksi = b.aksi; return TETAP_SAMA.some(x => a[x] !== b[x]) || JSON.stringify(a.warna) !== JSON.stringify(b.warna) || JSON.stringify(a.pena) !== JSON.stringify(b.pena); }
@@ -337,8 +343,8 @@ class Lembaran extends Component {
         return html`<div class=${"mk-blok" + (b.matan ? " matan" : b.jd ? " jd" : "")} data-k=${key}>${b.tutup ? html`<p class="mk-tutup-l"><span>Penutup kitab</span></p>` : null}
           ${b.bait ? html`<div class=${"mk-bait" + (b.syair ? " syair" : "")} dir="rtl">${b.syair ? null : html`<span class="mk-no">${angkaArab(b.no)}</span>`}<span class="mk-sp"><${KataAr} t=${b.bait[0]} atur=${at} warna=${wm} rapat=${rapat} /></span><span class="mk-sp"><${KataAr} t=${b.bait[1]} atur=${at} warna=${wm} rapat=${rapat} mulai=${jumlahKata(b.bait[0])} /></span></div>`
             : tr && b.tr ? (() => { let o = 0, kb = 0; return paragraf(b.ar, b.tr).map(pp => { const mu = o, d0 = kb; o += jumlahKata(pp.ar); kb = sisaKurung(pp.ar) + d0;
-                return html`<div class="mk-pp"><p class="mk-ar" dir="rtl"><${KataAr} t=${pp.ar} atur=${at} warna=${wm} rapat=${rapat} mulai=${mu} dalam0=${d0} /></p><p class="mk-tr" lang="id">${pp.tr}</p></div>`; }); })()
-            : html`<p class="mk-ar" dir="rtl"><${KataAr} t=${b.ar} atur=${at} warna=${wm} rapat=${rapat} /></p>`}
+                return html`<div class="mk-pp"><p class="mk-ar" dir="rtl"><${ArJudul} t=${pp.ar} kj=${mu ? 0 : b.kj} atur=${at} warna=${wm} rapat=${rapat} mulai=${mu} dalam0=${d0} /></p><p class="mk-tr" lang="id">${pp.tr}</p></div>`; }); })()
+            : html`<p class="mk-ar" dir="rtl"><${ArJudul} t=${b.ar} kj=${b.kj} atur=${at} warna=${wm} rapat=${rapat} /></p>`}
           ${tr && b.tr && b.bait ? html`<p class="mk-tr" lang="id">${b.no ? html`<b>${b.no}. </b>` : null}${b.tr}</p>` : null}
           ${tr && b.j ? html`<p class="mk-jl">${b.j}</p>` : null}
           ${tr && b.r ? html`<p class="mk-jl mk-ringkas" lang="id"><b>Ringkasan penjelasan (bukan syarah Syekh Nawawi)</b><br />${b.r}</p>` : null}</div>`; })}
