@@ -791,3 +791,5 @@ v9.38 juga: menu **saling terhubung** — hasil Sambung Ayat → Al-Qur'an / taf
 **v10.8 Ihya' Kitab Akhlak Nabi lengkap** (24 halaman, n 900–923; bagian `akh0`–`akh13`, `j23.txt`–`j28.txt`). Rubu' adat selesai kecuali Amar Ma'ruf (sesi akun lain). Berikutnya rubu' muhlikat: Kitab 'Aja'ibul Qalb (baris OpenITI 30923).
 
 **v11.0 Ihya' Kitab 'Aja'ibul Qalb lengkap** (60 halaman, n 924–983; bagian `qlb0`–`qlb15`, `j29.txt`–`j45.txt`): sumber teks edisi JK000001 (Shamela kehilangan banyak paragraf), potongan matan sesudah takhrij di `potong_jk.txt`. Berikutnya Riyadhatun Nafs (JK000001 baris 39089).
+
+**v11.2 Ihya' Kitab Riyadhatun Nafs (Latihan Jiwa) lengkap** (43 halaman, n 984–1026; bagian `rdh0`–`rdh11`, `j46.txt`–`j56.txt`, sumber edisi JK000001 lewat `dari_jk` di `urai.py`). Berikutnya Kitab Kasrusy Syahwatain (baris OpenITI 34048, JK000001 40474, n mulai 1027).
