@@ -4,7 +4,7 @@ Catatan serah terima supaya siapa pun bisa meneruskan. Diperbarui setiap rilis.
 
 ## Posisi terakhir
 
-**24 Des 2026, sore (dikerjakan akun/sesi lain):** isi cabang `claude/project-thread-w4p06s` (Persaudaraan & 'Uzlah, n 0–824) disalin ke cabang `claude/ihya-persaudaraan-uzlah`, digabung dengan main v9.92, menjadi **v9.95**. PR #124 lama tidak perlu digabung lagi. Kitab Adab Safar **selesai** (n 825–848, `saf0`–`saf3`, `j03.txt`–`j13.txt`), cabang `claude/ihya-safar`, v9.97; dipasang bila pemilik setuju. Cek main dan PR terbuka sebelum melanjutkan supaya tidak dikerjakan dua kali. Sudah terpasang atau belum: lihat `VERSI` di `src/s_system.js` pada main.
+**24 Des 2026, sore (dikerjakan akun/sesi lain):** isi cabang `claude/project-thread-w4p06s` (Persaudaraan & 'Uzlah, n 0–824) disalin ke cabang `claude/ihya-persaudaraan-uzlah`, digabung dengan main v9.92, menjadi **v9.95**. PR #124 lama tidak perlu digabung lagi. Kitab Adab Safar **selesai** (n 825–848, `saf0`–`saf3`, `j03.txt`–`j13.txt`), cabang `claude/ihya-safar`, v9.98; dipasang bila pemilik setuju. Cek main dan PR terbuka sebelum melanjutkan supaya tidak dikerjakan dua kali. Sudah terpasang atau belum: lihat `VERSI` di `src/s_system.js` pada main.
 
 - Terbit: Muqaddimah, Kitab Ilmu, Qawa'idul 'Aqa'id, Asrar Thaharah, Shalat, Zakat, Puasa, Haji, Adab Tilawah Al-Qur'an, Dzikir & Doa, Tertib Wirid (rubu' ibadah lengkap), Adab Makan, Adab Nikah, Mencari Nafkah, Halal dan Haram, Adab Persaudaraan, Adab 'Uzlah, Adab Safar = halaman n 0–848 (`i05.txt`–`i99.txt`, `j00.txt`–`j13.txt`, bab 5 Kitab Ilmu di `i1.json`–`i4.json`).
 - **Berikutnya: Kitab Adab Sama' dan Wajd**, baris OpenITI 26202–27990, n mulai 849, berkas mulai `j14.txt`.
