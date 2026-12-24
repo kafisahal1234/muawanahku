@@ -816,3 +816,5 @@ v9.38 juga: menu **saling terhubung** — hasil Sambung Ayat → Al-Qur'an / taf
 **v13.6 (24 Des 2026), Minhajul 'Abidin tahap 1**: mukadimah, Tanjakan Ilmu, dan Tanjakan Taubat (`src/kitab_minhajul.js`, alat `tools/kitab/minhaj`, status `bertahap`). Teks tahap ini dari ketikan bersih manassa-study (hanya sampai hlm 64); tahap berikutnya dari OCR OpenITI `0505Ghazali.MinhajCabidin`, yang harus diperiksa kata demi kata sambil menerjemahkan.
 
 **v13.7 Ihya' Kitab Dzammil Ghadhab wal Hiqd wal Hasad lengkap** (50 halaman, n 1123–1172; bagian `gdb0`–`gdb18`, `j80.txt`–`j93.txt`, sumber JK000001, potongan `potong_jk5.txt`). Berikutnya Kitab Dzammid Dunya (JK000001 mulai baris 45890, n mulai 1173).
+
+**v13.8 Ihya' Kitab Dzammil Ghadhab wal Hiqd wal Hasad lengkap** (50 halaman, n 1123–1172; bagian `gdb0`–`gdb18`, `j80.txt`–`j93.txt`, sumber JK000001, potongan `potong_jk5.txt`). Berikutnya Kitab Dzammid Dunya (JK000001 mulai baris 45890, n mulai 1173).
