@@ -12,3 +12,4 @@ HAL = [(1, "Hikmah Perintah dan Larangan Allah", "حِكْمَةُ التَّك�
        (117, "Riya", "الرِّيَاءُ"),
        (130, "Meneladani Orang Saleh", "الِاقْتِدَاءُ بِالْأَخْيَارِ"),
        (138, "Amal Sunnah dan Keistiqamahan", "الدَّوَامُ عَلَى الْعَمَلِ")]
+GANTI = {120: "إن الله يأمر بالعدل والإحسان وإيتاء ذي القربى وينهى عن الفحشاء والمنكر والبغي"}  # An-Nahl 90, ejaan beda dengan mushaf
