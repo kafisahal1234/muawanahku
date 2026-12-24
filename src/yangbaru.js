@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v9.75", tgl: "24 Des 2026", penting: false,
+    staf: ["Nurul Yaqin: halaman 1 sampai 173 kini punya harakat dan terjemah."],
+    wali: ["Nurul Yaqin: halaman 1 sampai 173 kini punya harakat dan terjemah."] },
   { v: "v9.74", tgl: "24 Des 2026", penting: false,
     staf: ["Nurul Yaqin: halaman 1 sampai 165 kini punya harakat dan terjemah."],
     wali: ["Nurul Yaqin: halaman 1 sampai 165 kini punya harakat dan terjemah."] },
