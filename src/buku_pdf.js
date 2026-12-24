@@ -18,15 +18,19 @@ import { muatPDF } from "./berkas.js";
 import { tambahXP, simpanSkor, diamkan, PetaMakhraj, VideoDaftar, subHuruf, KREDIT_PETA } from "./tajwid_alat.js";
 import { PosisiHuruf } from "./tajwid_gambar.js";
 import { Kepala } from "./tajwid_game.js";
-import { BUKU, KUNCI_JUDUL, TEMA, GRUP, HURUF, PERAN_PENDEK, MAKHRAJ, WARNA_MAKHRAJ, temaById, temaHalaman, rujukanHalaman, babDari, rapiHalaman, kunciIqro } from "./buku_peta.js";
+import { RakEbook, LanjutEbook, bukaEbook } from "./ebook.js"; // v10.1
+import { bukaBait } from "./kitab_baca.js";
+import { BUKU, KUNCI_JUDUL, TEMA, GRUP, HURUF, PERAN_PENDEK, MAKHRAJ, WARNA_MAKHRAJ, temaById, temaHalaman, rujukanHalaman, babDari, rapiHalaman, kunciIqro, EBOOK, SUDAH_EBOOK, normal } from "./buku_peta.js";
 
 const PENGELOLA = ["admin", "mudir", "wadir_tahfidz", "wadir_kurikulum"];
 const MAKS = 40 * 1024 * 1024;
 const NAMA_MENU = { iqra: "Buku Iqra", tajwid: "Tajwid", fiqih: "Fiqih" };
 export const bolehKelolaBuku = () => { const m = nav.user && nav.user.kind === "staff" && me(); return !!m && (m.roles || []).some(r => PENGELOLA.includes(r)); };
 const setelanKal = () => (S.data.kalender || {}).setelan || {};
-const semuaBuku = () => (Array.isArray(setelanKal().bukuPdf) ? setelanKal().bukuPdf : []);
+const mentahBuku = () => (Array.isArray(setelanKal().bukuPdf) ? setelanKal().bukuPdf : []);
+// v10.1: PDF yang isinya sudah menjadi ebook tidak ditampilkan (berkasnya dihapus lewat tools/buku/hapus.json)
 export const kunciDari = b => (b && (b.kunci || KUNCI_JUDUL[b.judul] || (b.menu === "iqra" && kunciIqro(b.judul)))) || null;
+const semuaBuku = () => mentahBuku().filter(b => !SUDAH_EBOOK.includes(kunciDari(b)));
 const urutBuku = l => l.map((b, i) => [b, i]).sort((x, y) => ((BUKU[kunciDari(x[0])] || {}).urut || 99) - ((BUKU[kunciDari(y[0])] || {}).urut || 99) || x[1] - y[1]).map(x => x[0]);
 export const daftarBuku = menu => urutBuku(semuaBuku().filter(b => b.menu === menu));
 export const bukuKunci = k => semuaBuku().find(b => kunciDari(b) === k) || null;
@@ -52,10 +56,15 @@ export const sudah = id => !!sudahSemua()[id];
 export const tandaiTopik = id => { const o = sudahSemua(); if (!o[id]) { o[id] = Date.now(); LS.tulis("mq:bt-lihat", o); } };
 // buka halaman buku lain dari rujukan [kunci, hal, …]
 export function bukaRujukan(r) {
+  if (r[0] === "jz") return bukaBait(r[1]);
+  if (r[0].startsWith("eb:")) return bukaEbook(r[0].slice(3), r[1]);
   const b = bukuKunci(r[0]);
   if (!b) return toast("Buku ini belum tersedia di aplikasi.", "err");
   nav.go("bacaPdf", { id: b.id, hal: r[1] });
 }
+const metaRef = r => r[0] === "jz" ? { judul: "Muqaddimah Al-Jazariyah", pendek: "Dalil", warna: "#A66A1E", dalil: 1 } : r[0].startsWith("eb:") ? EBOOK[r[0].slice(3)] : BUKU[r[0]] || {};
+const peranRef = r => { const m = metaRef(r); return m.pendek || PENDEK(m.peran) || "Buku"; };
+const adaRef = r => r[0] === "jz" || (nav.user && nav.user.kind !== "tamu" && (r[0].startsWith("eb:") || !!bukuKunci(r[0]))); // ebook & PDF: akun pondok
 const labelRef = r => r[3] || babDari(r[0], r[1]) || (r[2] > r[1] ? `Hal. ${r[1]}–${r[2]}` : `Hal. ${r[1]}`);
 
 // sampul (halaman 1) + jumlah halaman, dibaca di HP dari berkas yang dipilih (Tambah PDF)
@@ -98,14 +107,14 @@ export function RakPdf({ menu }) {
       const id = uid("bk");
       const url = await unggahBesar(`buku/${id}.pdf`, b.f, "application/pdf", p => setBaru(x => x && { ...x, p: p * 0.96 }));
       const sampul = await unggahBesar(`buku/${id}.jpg`, b.sampul, "image/jpeg");
-      if (!(await simpanDaftar([...semuaBuku(), { id, menu, judul: judul.slice(0, 120), url, sampul, b: b.f.size, hal: b.hal, oleh: me().id, ts: Date.now() }]))) throw new Error("simpan");
+      if (!(await simpanDaftar([...mentahBuku(), { id, menu, judul: judul.slice(0, 120), url, sampul, b: b.f.size, hal: b.hal, oleh: me().id, ts: Date.now() }]))) throw new Error("simpan");
       if (b.pratinjau) URL.revokeObjectURL(b.pratinjau);
       setBaru(null); toast("Buku ditambahkan untuk semua akun pondok");
     } catch (e) { setBaru(x => x && { ...x, jalan: false }); toast(pesanGagal(e), "err"); }
   };
-  const ubah = async (b, perubahan) => { const l2 = semuaBuku().map(x => (x.id === b.id ? { ...x, ...perubahan } : x)); if (await simpanDaftar(l2)) { setAtur(null); toast("Tersimpan"); } };
-  const buang = async b => { if (await simpanDaftar(semuaBuku().filter(x => x.id !== b.id))) { hapusBerkas(b.url); hapusBerkas(b.sampul); setHapus(null); setAtur(null); toast("Buku dihapus"); } };
-  if (!l.length && !kelola) return html`<div class="bp-kosong"><${Icon} n="book" s=${22} /><span>Buku sedang disiapkan. Coba buka lagi nanti.</span></div>`;
+  const ubah = async (b, perubahan) => { const l2 = mentahBuku().map(x => (x.id === b.id ? { ...x, ...perubahan } : x)); if (await simpanDaftar(l2)) { setAtur(null); toast("Tersimpan"); } };
+  const buang = async b => { if (await simpanDaftar(mentahBuku().filter(x => x.id !== b.id))) { hapusBerkas(b.url); hapusBerkas(b.sampul); setHapus(null); setAtur(null); toast("Buku dihapus"); } };
+  if (!l.length && !kelola) return menu === "fiqih" ? html`<div class="bp-kosong"><${Icon} n="book" s=${22} /><span>Buku sedang disiapkan. Coba buka lagi nanti.</span></div>` : null;
   return html`<section class="bp-rak">
     ${l.length ? html`<div class="bp-grid">${l.map(b => { const m = BUKU[kunciDari(b)] || {};
       return html`<div class="bp-kartu" key=${b.id}>
@@ -117,7 +126,6 @@ export function RakPdf({ menu }) {
         ${kelola ? html`<button type="button" class="bp-atur" aria-label=${"Atur " + b.judul} onClick=${() => setAtur({ ...b, judulBaru: b.judul })}><${Icon} n="dots" s=${18} /></button>` : null}
       </div>`; })}</div>` : null}
     ${kelola ? html`<button type="button" class="bp-tambah" onClick=${() => inp.current && inp.current.click()}><${Icon} n="plus" s=${16} w=${2.6} />Tambah PDF</button>` : null}
-    ${kelola && menu === "iqra" && !l.some(b => /^iqro-\d/.test(kunciDari(b) || "")) ? html`<p class="bp-saran">Buku Iqro' jilid 1–6 belum ada. Tambahkan PDF tiap jilid dengan judul <b>Iqro Jilid 1</b>, <b>Iqro Jilid 2</b>, dan seterusnya — otomatis tersambung ke materi tiap jilid.</p>` : null}
     <input ref=${inp} type="file" accept="application/pdf,.pdf" hidden onChange=${pilihBerkas} />
     <${Sheet} open=${!!baru} title=${"Tambah PDF ke " + NAMA_MENU[menu]} onClose=${() => !(baru && baru.jalan) && setBaru(null)}>${baru ? html`<div class="bp-baru">
       <div class="bp-pratinjau">${baru.pratinjau ? html`<img src=${baru.pratinjau} alt="Halaman pertama" />` : html`<${Kerangka} n=${1} jenis="teks" />`}</div>
@@ -147,7 +155,7 @@ export function Sampul({ b }) {
 // ---------- layar menu: Tajwid / Buku Iqra ----------
 const PENDEK = p => PERAN_PENDEK[p] || p || "";
 export const namaPendek = n => n.split(" (")[0];
-export const normal = t => (t || "").toLowerCase().normalize("NFKD").replace(/[̀-ͯ'’`ʼ\-]/g, "").replace(/\s+/g, " ").trim();
+export { normal };
 export const TAB = {
   tajwid: [["huruf", "Huruf"], ["makhraj", "Makhraj"], ["hukum", "Hukum"], ["dasar", "Dasar"]],
 };
@@ -188,13 +196,13 @@ export function IqraIsi() {
   if (!nav.user || nav.user.kind === "tamu") return html`<div class="bp-kosong"><${Icon} n="lock" s=${22} /><span>Buku Iqra khusus akun pondok. Masuk dengan akun ustadz atau wali untuk membaca.</span></div>`;
   const grup = g => TEMA.filter(t => t.grup === g);
   return html`<div class="tj-iqra">
-    <${Lanjutkan} menu="iqra" />
+    <${LanjutEbook} menu="iqra" />
     <${FihrisTema} judul="Materi tiap jilid" l=${grup("jilid")} />
     <${FihrisTema} judul="Cara mengajar" l=${grup("iqra")} />
-    <section class="tj-rak"><h3>Buku panduan</h3><${RakPdf} menu="iqra" /></section>
+    <section class="tj-rak"><h3>Buku panduan mengajar</h3><${RakEbook} menu="iqra" /><${RakPdf} menu="iqra" /></section>
     <${FihrisTema} judul="Hukum tajwid yang dikenalkan di Iqro'" l=${KAIT_IQRA.map(temaById).filter(Boolean)} />
     <${PenandaDaftar} menu="iqra" />
-    <p class="bt-catat">Buku ditampilkan dari PDF aslinya. Sekali dibuka, buku tersimpan di HP dan bisa dibaca tanpa internet.</p></div>`;
+    <p class="bt-catat">Bacaan disusun dengan bantuan AI dari buku panduan yang dipakai pondok. Halaman latihan Iqro' tetap memakai buku cetaknya.</p></div>`;
 }
 
 // ---------- v6.87 Latihan: Tebak makhraj & Kenali huruf (soal dari peta huruf sendiri, nilai terbaik disimpan di HP) ----------
@@ -252,7 +260,7 @@ export function BukuTopik({ id }) {
   const t = temaById(id);
   if (!t) return html`<div class="tja fq tj"><${Kepala} judul="Topik" /><div class="wrap"><p class="tq-kosong">Topik tidak ditemukan.</p></div></div>`;
   const ke = (t.ke || []).map(temaById).filter(Boolean), sdr = TEMA.filter(x => x.grup === t.grup), i = sdr.indexOf(t);
-  const sebelum = sdr[i - 1], sesudah = sdr[i + 1], ada = t.ref.filter(r => bukuKunci(r[0])), urut = ada.length > 1;
+  const sebelum = sdr[i - 1], sesudah = sdr[i + 1], ada = t.ref.filter(adaRef), urut = ada.length > 1;
   const huruf = t.grup === "huruf" && HURUF.find(h => h.id === t.id), mk = huruf && temaById("m-" + huruf.makhraj);
   return html`<div class="tja fq tj bt"><${Kepala} judul=${t.judul} sub=${GRUP[t.grup] || ""} />
     <div class="wrap">
@@ -263,12 +271,12 @@ export function BukuTopik({ id }) {
       ${ada.length ? html`<button type="button" class="bt-mulai" onClick=${() => { tandaiTopik(t.id); bukaRujukan(ada[0]); }}><${Icon} n="bookopen" s=${19} />Mulai belajar</button>` : null}
       <p class="bt-label" hidden=${!ada.length}>${urut ? "Urutan belajar" : "Dibahas di"}</p>
       ${ada.length || !nav.user || nav.user.kind === "tamu" ? null : html`<div class="bp-kosong"><${Icon} n="book" s=${22} /><span>Buku untuk topik ini sedang disiapkan.</span></div>`}
-      <div class="bt-kartu" hidden=${!ada.length}>${ada.map((r, j) => { const m = BUKU[r[0]] || {}, b = bukuKunci(r[0]), n = Math.min(r[2], (b && b.hal) || r[2]) - r[1] + 1;
-        return html`<button type="button" class=${"bt-ref" + (b ? "" : " mati")} onClick=${() => { tandaiTopik(t.id); bukaRujukan(r); }}>
+      <div class="bt-kartu" hidden=${!ada.length}>${ada.map((r, j) => { const m = metaRef(r), b = bukuKunci(r[0]);
+        return html`<button type="button" class="bt-ref" onClick=${() => { tandaiTopik(t.id); bukaRujukan(r); }}>
           ${urut ? html`<span class="bt-no kecil" style=${`--w:${m.warna || "#2E8B6E"}`}>${j + 1}</span>` : null}
-          <span class="bt-ref-s"><${Sampul} b=${b} /></span>
-          <span class="bt-tx"><i class="bp-peran" style=${`--w:${m.warna || "#2E8B6E"}`}>${PENDEK(m.peran) || "Buku"}</i><b>${labelRef(r)}</b><small>${(b && b.judul) || m.judul || r[0]}${b ? "" : " · belum tersedia"}</small></span>
-          <span class="bt-hal">hal. ${r[1]}${n > 1 ? html`<small>${n} hal</small>` : null}</span></button>`; })}</div>
+          ${b ? html`<span class="bt-ref-s"><${Sampul} b=${b} /></span>` : null}
+          <span class="bt-tx"><i class="bp-peran" style=${`--w:${m.warna || "#2E8B6E"}`}>${peranRef(r)}</i><b>${labelRef(r)}</b><small>${(b && b.judul) || m.judul}</small></span>
+          <${Icon} n="right" s=${16} c="#9AB0A5" /></button>`; })}</div>
       <${VideoDaftar} tema=${t.id} />
       ${ke.length ? html`<p class="bt-label">Topik terkait</p><div class="bt-chips">${ke.map(x => html`<button type="button" onClick=${() => nav.go("bukuTopik", { id: x.id })}>${x.ar ? html`<span dir="rtl">${x.ar}</span>` : null}${x.judul.replace(/^Huruf /, "")}</button>`)}</div>` : null}
       ${sebelum || sesudah ? html`<div class="bt-antar">
@@ -421,8 +429,8 @@ export function BacaPdf({ id, hal, sorot }) {
   const ke = h => { const p = pager.current; if (!p) return; h = Math.max(1, Math.min(n, Math.round(h))); p.scrollTo({ left: (h - 1) * p.clientWidth, behavior: Math.abs(h - kini) > 2 ? "auto" : "smooth" }); if (Math.abs(h - kini) > 2) setKini(h); };
   useEffect(() => { const f = e => { if (lembar) return; if (e.key === "ArrowRight") ke(kini + 1); else if (e.key === "ArrowLeft") ke(kini - 1); }; addEventListener("keydown", f); return () => removeEventListener("keydown", f); }, [kini, n, lembar]);
   if (!b) return html`<div><${SubHeader} title="Buku PDF" /><div class="wrap"><${Card}><p class="small" style="margin:0">Buku ini sudah tidak tersedia.</p></${Card}></div></div>`;
-  const rujuk = siap ? rujukanHalaman(k, kini, 20).filter(r => bukuKunci(r.ref[0])).slice(0, 10) : [], tema = siap ? temaHalaman(k, kini) : [], ditanda = adaTanda(id, kini);
-  const utama = rujuk.find(r => (BUKU[r.ref[0]] || {}).peran === "Dalil (nazham)") || rujuk[0];
+  const rujuk = siap ? rujukanHalaman(k, kini, 20).filter(r => adaRef(r.ref)).slice(0, 10) : [], tema = siap ? temaHalaman(k, kini) : [], ditanda = adaTanda(id, kini);
+  const utama = rujuk.find(r => metaRef(r.ref).dalil) || rujuk[0];
   const babKini = (meta.bab || []).filter(x => x[1] <= kini).slice(-1)[0];
   return html`<div class=${"bpv" + (polos ? " polos" : "") + (malam ? " gelap" : "")}>
     <header class="bpv-top"><button type="button" class="bpv-ib" aria-label="Kembali" onClick=${() => nav.back()}><${Icon} n="left" s=${24} /></button>
@@ -441,7 +449,7 @@ export function BacaPdf({ id, hal, sorot }) {
     ${siap ? html`<footer class="bpv-bawah">
       ${sorot && sorot.r ? (tanda && kini === sorot.h ? html`<div class="bpv-tanda"><i></i><span><b>Bagian yang dibahas diberi bingkai kuning</b><small>${sorot.ket || "Baca bagian yang terang"} · ketuk halaman untuk menutup tanda</small></span><button type="button" onClick=${() => setTanda(false)}>Tutup</button></div>`
         : html`<button type="button" class="bpv-tanda kembali" onClick=${() => { setTanda(true); ke(sorot.h); }}><i></i><span><b>Tampilkan lagi bagian yang dibahas</b><small>hal. ${sorot.h}${sorot.ket ? " · " + sorot.ket : ""}</small></span><${Icon} n="right" s=${16} /></button>`) : null}
-      ${utama && !(sorot && tanda) ? html`<div class="bpv-rujuk"><button type="button" class="bpv-r1" onClick=${() => bukaRujukan(utama.ref)}><i class="bp-peran" style=${`--w:${(BUKU[utama.ref[0]] || {}).warna || "#2E8B6E"}`}>${PENDEK((BUKU[utama.ref[0]] || {}).peran)}</i><span><b>${labelRef(utama.ref)}</b><small>${(BUKU[utama.ref[0]] || {}).judul || ""} · hal. ${utama.ref[1]}</small></span><${Icon} n="right" s=${16} /></button>
+      ${utama && !(sorot && tanda) ? html`<div class="bpv-rujuk"><button type="button" class="bpv-r1" onClick=${() => bukaRujukan(utama.ref)}><i class="bp-peran" style=${`--w:${metaRef(utama.ref).warna || "#2E8B6E"}`}>${peranRef(utama.ref)}</i><span><b>${labelRef(utama.ref)}</b><small>${metaRef(utama.ref).judul || ""}</small></span><${Icon} n="right" s=${16} /></button>
         ${rujuk.length > 1 ? html`<button type="button" class="bpv-rn" onClick=${() => setLembar("terkait")}>+${rujuk.length - 1}<small>terkait</small></button>` : null}</div>` : null}
       <div class="bpv-nav"><button type="button" class="bpv-ib" aria-label="Halaman sebelumnya" disabled=${kini <= 1} onClick=${() => ke(kini - 1)}><${Icon} n="left" s=${20} /></button>
         <input type="range" min="1" max=${n} value=${geserNo || kini} aria-label="Geser ke halaman" onInput=${e => setGeserNo(+e.target.value)} onChange=${e => { setGeserNo(null); ke(+e.target.value); }} />
@@ -455,8 +463,8 @@ export function BacaPdf({ id, hal, sorot }) {
     <${Sheet} open=${lembar === "terkait"} title=${"Terkait halaman " + kini} onClose=${() => setLembar(null)}>${lembar === "terkait" ? html`<div class="bpv-terkait">
       ${tema.map(t => { const r = rujuk.filter(x => x.tema === t); if (!r.length) return null;
         return html`<h4><button type="button" onClick=${() => { setLembar(null); nav.go("bukuTopik", { id: t.id }); }}>${t.ar ? html`<span dir="rtl">${t.ar}</span>` : null}${t.judul}<${Icon} n="right" s=${14} /></button></h4>
-          ${r.map(x => { const m = BUKU[x.ref[0]] || {}; return html`<button type="button" class="bt-ref" onClick=${() => { setLembar(null); bukaRujukan(x.ref); }}>
-            <span class="bt-tx"><i class="bp-peran" style=${`--w:${m.warna || "#2E8B6E"}`}>${PENDEK(m.peran)}</i><b>${labelRef(x.ref)}</b><small>${m.judul || ""}</small></span><span class="bt-hal">hal. ${x.ref[1]}</span></button>`; })}`; })}</div>` : null}</${Sheet}>
+          ${r.map(x => { const m = metaRef(x.ref); return html`<button type="button" class="bt-ref" onClick=${() => { setLembar(null); bukaRujukan(x.ref); }}>
+            <span class="bt-tx"><i class="bp-peran" style=${`--w:${m.warna || "#2E8B6E"}`}>${peranRef(x.ref)}</i><b>${labelRef(x.ref)}</b><small>${m.judul || ""}</small></span></button>`; })}`; })}</div>` : null}</${Sheet}>
     <${Sheet} open=${lembar === "pergi"} title="Pergi ke halaman" onClose=${() => setLembar(null)}>${lembar === "pergi" ? html`<${PergiHal} n=${n} kini=${kini} onPergi=${h => { setLembar(null); setTimeout(() => ke(h), 60); }} />` : null}</${Sheet}>
     <${Sheet} open=${lembar === "tentang"} title="Tentang buku ini" onClose=${() => setLembar(null)}>${lembar === "tentang" ? html`<div class="bpv-tentang">
       <div class="bpv-tt-atas"><span class="bp-sampul"><${Sampul} b=${b} /></span><div><i class="bp-peran" style=${`--w:${meta.warna || "#2E8B6E"}`}>${meta.peran || NAMA_MENU[b.menu]}</i><b>${b.judul}</b><small>${n} halaman · ${mb(b.b || 0)}</small></div></div>
