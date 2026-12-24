@@ -19,6 +19,7 @@ for h in json.load(open(D + "jadi.json", encoding="utf-8")):
     for x in h["isi"]:
         ar, tr = rapi(x["ar"]), x["tr"]
         if isi and isi[-1]["tr"] == tr: continue          # paragraf tertulis dua kali di sumber
+        if any(p["ar"] == ar and p["tr"] == tr for p in isi): continue   # sekelompok paragraf tersusun dua kali
         isi.append({"ar": ar, "tr": tr})
     fasal.append({"n": len(fasal), "j": h["j"], "ar": h["ar"], "isi": isi, "b": h["b"]})
 a, c = [next(f["n"] for f in fasal if f["b"] == b) for b in (17, 38)]
