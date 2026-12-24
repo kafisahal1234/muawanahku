@@ -77,7 +77,7 @@ export function SloganAdmin() {
       <${Card} title="Hari ini tampil"><div class="sg-kini">
         <div><small>Ustadz & staf</small><p>${kini.staf ? kini.staf.t : "—"}</p></div>
         <div><small>Wali santri</small><p>${kini.wali ? kini.wali.t : "—"}</p></div></div>
-        <p class="small" style="margin:8px 2px 0">Muncul di layar masuk (slogan untuk Semua), dan menu Kinerja (budaya kerja).</p></${Card}>
+        <p class="small" style="margin:8px 2px 0">Muncul di menu Kinerja (budaya kerja). Halaman masuk tidak lagi menampilkan slogan.</p></${Card}>
       ${l.length ? html`<div class="sg-list">${l.map((x, i) => html`<div class=${"sg-i" + (x.on === false ? " mati" : "")}>
         <button type="button" class="sg-isi" onClick=${() => setForm(x)}><p>${x.t}</p><small>${[x.s, label(JENIS, x.j), "Untuk " + label(UNTUK, x.u).toLowerCase(), x.on === false ? "Disembunyikan" : ""].filter(Boolean).join(" · ")}</small></button>
         <div class="sg-alat">
