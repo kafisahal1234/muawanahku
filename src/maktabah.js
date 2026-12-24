@@ -297,6 +297,7 @@ export function MaktabahPengarang({ id }) {
 // Ihya' bertahap: bagian baru disisipkan di tempatnya. Tiap baris = [kitab, tahap, mulai indeks lama, jumlah halaman yang disisipkan]; dijalankan berurutan, sekali saja per HP (juga untuk coretan di akun)
 pasangGeser([["jalalain", 1, 0, 1], ["riyadh", 1, 0, 1], ["bulugh", 1, 0, 1], ["arbain", 1, 0, 1], ["ihya", 1, 0, 19], ["ihya", 2, 19, 27], ["ihya", 3, 46, 22], ["ihya", 4, 68, 19],
   ["nashaih", 1, "pecah", [8, 2, 3, 10, 11, 5, 10, 10, 11, 13, 9, 13, 11, 11, 13, 11, 13, 15, 12, 9, 8, 10, 5, 5, 9, 9, 12], [...Array(258).keys()]],
+  ["nashaih", 2, "pecah", Array(258).fill(1), [0,3,8,10,13,14,19,24,28,33,37,39,46,52,54,59,63,66,70,73,76,79,81,85,87,90,92,95,97,100,105,105,109,110,112,114,117,119,122,124,127,127,128,129,131,132,133,136,138,138,140,141,143,145,146,148,150,151,153,154,156,158,160,163,164,165,167,168,169,170,172,173,173,175,177,179,179,179,180,181,182,183,184,186,186,187,189,190,191,191,192,193,194,194,195,196,198,199,201,202,203,204,205,205,207,208,208,209,210,211,213,214,216,217,218,219,220,221,222,223,223,224,225,225,226,227,228,229,230,230,231,232,233,234,235,236,237,238,238,239,241,242,243,243,245,245,246,247,247,247,248,249,249,250,251,251,251,251,252,252,253,254,255,256,257,257,257,258,258,258,258,258,258]],
   ["ayyuhal", 1, "pecah", [4, 18, 9, 8, 11, 14, 13, 16, 8, 1], [0, 3, 4, 8, 10, 14, 18, 22, 24, 28, 31, 34, 39, 43, 46, 50, 52, 55, 58, 61, 64, 68, 70, 73, 77, 80, 86, 90, 93, 96, 100, 101]]]);
 // satu halaman kitab; digambar ulang hanya bila isinya sendiri berubah (menggulir, ganti nomor halaman, dan stabilo di halaman lain tidak menyentuhnya)
 // bait: ukuran huruf seragam per halaman agar dua belahan bait muat sebaris. Dipanggil sebelum layar digambar dan sebelum posisi gulir
@@ -354,7 +355,7 @@ class Lembaran extends Component {
       ${tr && !h.polos ? html`<p class="mk-label">Terjemahan disusun dengan bantuan AI, bisa keliru. Rujuk teks Arabnya dan tanyakan gurumu.</p>` : null}
       ${h.sumber ? html`<p class="mk-sumber">${h.sumber}</p>` : null}
       ${catat ? html`<button type="button" class="mk-catat" onClick=${() => A().catat(i)}><b>Catatan saya</b><span>${catat}</span></button>` : null}
-      <p class="mk-nohal">- ${angkaArab(i + 1)} -</p>
+      <p class="mk-nohal">- ${angkaArab(h.hlm || i + 1)} -</p>
       <${LapisPena} garis=${pena} lw=${lw} kini=${garis} />
       ${h.polos ? (h.tanpaHarakat ? null : html`<div class="mk-aksi1"><button type="button" class="mk-tb2 hijau" onClick=${() => A().harakat(i, !hk)}>${hk ? "Tanpa harakat" : "Beri harakat"}</button></div>`) : tr ? html`<div class="mk-aksi1"><button type="button" class="mk-tb2 biru penuh" onClick=${() => A().tutup(i)}>Teks Arab</button></div>`
         : html`<div class="mk-aksi2"><button type="button" class="mk-tb2 biru" onClick=${() => A().buka(i)}>Terjemahkan</button>
@@ -482,6 +483,8 @@ export function MaktabahBaca({ k, n, cari, b: blok, tr: terj, awal }) { // v8.59
     <button type="button" class="mk-ib" aria-label="Cari ibarat" onClick=${() => setLembar("cari")}><${Icon} n="search" s=${19} /></button>
     <button type="button" class="mk-ib" aria-label="Pengaturan baca" onClick=${() => setLembar("atur")}><b class="mk-aa">T</b></button>
     <button type="button" class="mk-ib" aria-label="Daftar isi" onClick=${() => setLembar("isi")}><${Icon} n="list" s=${20} /></button></span>`;
+  // kitab yang halamannya mengikuti cetakan menampilkan nomor halaman cetaknya
+  const posisi = hal && hal[kini] && hal[kini].hlm ? `Hal. ${hal[kini].hlm} / ${hal[hal.length - 1].hlm}` : hal ? `${kini + 1} / ${hal.length}` : "";
   const lebar = layarLebar(), kr = html`<div class="mk-halaman" aria-busy="true"><div class="mk-hal mk-kr">${[88, 96, 92, 70, 95, 90, 97, 60].map(w => html`<i style=${`width:${w}%`}></i>`)}</div></div>`;
   if (!siap) return html`<div class="mk mk-baca"><${Kepala} gelap judul=${m.judul} sub=${(PENGARANG[m.pg] || {}).nama || ""} kanan=${kanan} />${err ? html`<div class="wrap"><p class="bt-pet">${err}</p></div>` : m.src === "teks" && !hal ? html`<div class="wrap"><p class="bt-pet">Mengambil kitab (${String(KITAB_TEKS[m.teks].mb).replace(".", ",")} MB). Cukup sekali, sesudah ini tersimpan di HP.</p></div>${kr}` : lebar ? html`<div class="mk-pc"><nav class="mk-panel"></nav>${kr}</div>` : kr}</div>`;
   const ke = (i, blok) => { setLembar(null); tuju.current = { i, blok: blok || undefined, sorot: 1, paksa: 1 }; setJen(j => (j && i >= j.a && i <= j.b ? { ...j } : buka(i))); };
@@ -515,7 +518,7 @@ export function MaktabahBaca({ k, n, cari, b: blok, tr: terj, awal }) { // v8.59
       ${jen && jen.b === hal.length - 1 ? html`<div class="mk-tamat"><span dir="rtl">تَمَّتْ بِحَمْدِ اللهِ</span><small>Selesai · ${m.judul}</small>
         <button type="button" class="mk-btn2" onClick=${() => nav.go("maktabahKitab", { k })}>Info kitab & kitab terkait</button></div>` : null}
     </div></div>
-    <div class="mk-pil" aria-live="polite" data-hal=${`${kini + 1} / ${hal.length}`}>${kini + 1} / ${hal.length}</div>
+    <div class="mk-pil" aria-live="polite" data-hal=${posisi}>${posisi}</div>
     ${alat ? html`<${BilahAlat} alat=${alat} mode=${mode} setMode=${setMode} warna=${alat === "stabilo" ? wS : wP} setWarna=${alat === "stabilo" ? setWS : setWP} tebal=${tb} setTebal=${setTb}
         bisaUrung=${undo.current.length > 0} urung=${urung} selesai=${() => { setAlat(null); setPv(null); setGaris(null); }} />`
       : html`<div class="mk-huruf-t" role="group" aria-label="Ukuran huruf">
