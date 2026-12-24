@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v14.9", tgl: "24 Des 2026", penting: false,
+    staf: ["Maktabah: Minhajul 'Abidin bertambah pembahasan halal yang berlebihan serta cara menghadapi dunia, setan, manusia, dan nafsu. Disusun dengan bantuan AI, perlu dicek kembali."],
+    wali: ["Maktabah: Minhajul 'Abidin bertambah pembahasan halal yang berlebihan serta cara menghadapi dunia, setan, manusia, dan nafsu. Disusun dengan bantuan AI, perlu dicek kembali."] },
   { v: "v14.8", tgl: "24 Des 2026", penting: false,
     staf: ["Maktabah: Minhajul 'Abidin bertambah pasal menjaga perut: makanan haram dan syubhat, bahaya banyak makan, dan wara'. Disusun dengan bantuan AI, perlu dicek kembali."],
     wali: ["Maktabah: Minhajul 'Abidin bertambah pasal menjaga perut: makanan haram dan syubhat, bahaya banyak makan, dan wara'. Disusun dengan bantuan AI, perlu dicek kembali."] },
