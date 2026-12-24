@@ -76,9 +76,12 @@ export function halamanDari(m, d) {
   }
   if (m.src === "arbain" && d) {
     const ko = d.koleksi.find(x => x.id === "arbain"); if (!ko) return [];
-    let i = 0;
-    return ko.sub.flatMap(s => s.isi.map((it, j) => ({ n: i++, bab: "Hadits " + s.judul.replace("Hadits ", ""), babAr: "", judul: it.judul, judulAr: "الْحَدِيْثُ " + angkaArab(it.no || i),
-      blok: [{ ar: it.arab, tr: it.arti }], sumber: it.sumber, dz: { k: "arbain", s: s.id, i: j } })));
+    let i = 0; const blok = l => (l || []).map(x => ({ ar: x.arab, tr: x.arti }));
+    // v9.99: muqaddimah & penutup An-Nawawi; nomor n hadits tetap 0–41 (dipakai bank soal dan pencarian); ib = nilai kuis bagian pertama tetap di nomor lama
+    const muka = ko.muka ? [{ n: 42, ib: 0, bab: "Muqaddimah", babAr: "", judul: "Muqaddimah Imam An-Nawawi", judulAr: "الْمُقَدِّمَةُ", blok: blok(ko.muka) }] : [];
+    const tutup = ko.tutup ? [{ n: 43, bab: "Penutup", babAr: "", judul: "Penutup", judulAr: "الْخَاتِمَةُ", blok: blok(ko.tutup) }] : [];
+    return [...muka, ...ko.sub.flatMap(s => s.isi.map((it, j) => ({ n: i++, bab: "Hadits " + s.judul.replace("Hadits ", ""), babAr: "", judul: it.judul, judulAr: "الْحَدِيْثُ " + angkaArab(it.no || i),
+      blok: [{ ar: it.arab, tr: it.arti }, ...blok(it.lanjut)], sumber: it.sumber, dz: { k: "arbain", s: s.id, i: j } }))), ...tutup];
   }
   return [];
 }

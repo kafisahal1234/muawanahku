@@ -21,6 +21,15 @@ def isi(lst):
 M = lambda w, k: isi(doa.matsurat(w, k))
 AR = json.load(open(os.path.join(os.path.dirname(__file__), "arbain_ar.json")))
 assert len(AR) == 42
+# v9.99 muqaddimah, penutup, dan keterangan An-Nawawi (tools/dzikir/arbain_lengkap.py)
+import arbain_lengkap
+def _ayat(t, l):
+    return re.sub(r"\{(\d+):(\d+)-(\d+)\}", lambda m: (lambda q: f"﴿{q}﴾" if l == "ar" else f"\"{q}\"")(" ".join((Q if l == "ar" else [[bersih(x) for x in y] for y in T])[int(m[1]) - 1][int(m[2]) - 1:int(m[3])])), t)
+_blok = lambda l: [{"arab": _ayat(a, "ar"), "arti": _ayat(t, "id")} for a, t in l]
+LANJUT = {}
+for no, l in arbain_lengkap.LANJUT.items():
+    if l[0][1] is None: AR[no - 1] += ". " + l[0][0]
+    else: LANJUT[no] = _blok(l)
 out = {"versi": 2, "koleksi": [
     {"id": "matsurat", "judul": "Al-Ma'tsurat", "ket": "Dzikir pagi & petang susunan Imam Hasan Al-Banna", "ikon": "sun", "sub": [
         {"id": "sugro-pagi", "judul": "Sugro · Pagi", "ket": "Ringkas · setelah Subuh", "isi": M("pagi", False)},
@@ -33,9 +42,10 @@ out = {"versi": 2, "koleksi": [
      "sub": [{"id": k, "judul": j, "ket": ket, "isi": isi(lst)} for k, j, ket, lst in kumpulan.KATEGORI]},
     {"id": "santri", "judul": "Doa Santri", "ket": "Belajar, membaca Al-Qur'an, orang tua, guru", "ikon": "book", "isi": isi(doa.SANTRI)},
     {"id": "arbain", "judul": "Hadits Arba'in Nawawi", "ket": "42 hadits pilihan Imam An-Nawawi", "ikon": "kitab",
+     "muka": _blok(arbain_lengkap.MUKA), "tutup": _blok(arbain_lengkap.TUTUP),
      "rujuk": "Matan Al-Arba'in An-Nawawiyah karya Imam An-Nawawi. Teks Arab dari data CC BY 4.0 (@kazishariar/nawawi-40-hadith-data), diperiksa ulang. Terjemah disusun dengan bantuan AI, bisa keliru.",
      "sub": [{"id": f"h{a}", "judul": f"Hadits {a}–{b}", "ket": " · ".join(hadits.H[i][0] for i in range(a - 1, min(a + 2, b))) + " …",
-              "isi": [{"no": i + 1, "judul": hadits.H[i][0], "arab": AR[i], "arti": hadits.H[i][1], "sumber": hadits.H[i][2], "ulang": 1, "hadits": 1} for i in range(a - 1, b)]}
+              "isi": [{"no": i + 1, "judul": hadits.H[i][0], "arab": AR[i], "arti": hadits.H[i][1], "sumber": hadits.H[i][2], "ulang": 1, "hadits": 1, **({"lanjut": LANJUT[i + 1]} if i + 1 in LANJUT else {})} for i in range(a - 1, b)]}
              for a, b in [(1, 10), (11, 20), (21, 30), (31, 42)]]},
     {"id": "asmaul-husna", "judul": "Asmaul Husna", "ket": "99 nama Allah yang indah", "ikon": "sparkle", "isi": [{"judul": f"{i+1}. {l}", "arab": a, "latin": l, "arti": t, "ulang": 1} for i, (a, l, t) in enumerate(AH)]},
     {"id": "sholawat", "judul": "Sholawat", "ket": "Sholawat kepada Nabi ﷺ", "ikon": "heart", "isi": isi(doa.SHOLAWAT)},

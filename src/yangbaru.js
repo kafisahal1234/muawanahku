@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v9.99", tgl: "24 Des 2026", penting: false,
+    staf: ["Hadits Arba'in kini lengkap dengan muqaddimah, keterangan sesudah hadits, dan penutup dari Imam An-Nawawi.", "Beberapa kutipan ayat di kitab teks Arab dan satu bagian Fathul Qarib bab sholat dibetulkan."],
+    wali: ["Hadits Arba'in kini lengkap dengan muqaddimah, keterangan sesudah hadits, dan penutup dari Imam An-Nawawi."] },
   { v: "v9.98", tgl: "24 Des 2026", penting: false,
     staf: ["Maktabah: Kitab Adab Safar dari Ihya' Ulumiddin lengkap, 24 halaman baru. Manfaat dan niat bepergian, adab musafir, keringanan shalat dan puasa saat safar, serta cara mengetahui arah kiblat."],
     wali: ["Kitab Adab Safar dari Ihya' Ulumiddin (adab bepergian dan keringanan ibadah saat perjalanan) kini bisa dibaca di Maktabah."] },
