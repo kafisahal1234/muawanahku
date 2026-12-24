@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v10.7", tgl: "24 Des 2026", penting: false,
+    staf: ["Maktabah: Bidayatul Hidayah karya Imam Al-Ghazali, berharakat dan diterjemah"],
+    wali: ["Maktabah: Bidayatul Hidayah karya Imam Al-Ghazali, berharakat dan diterjemah"] },
   { v: "v10.6", tgl: "24 Des 2026", penting: false,
     staf: ["Kitab Ihya' di Maktabah bertambah: Adab Sama' dan Wajd (mendengarkan lantunan dan getaran hati), 51 halaman berharakat dan diterjemah. Terjemahnya disusun dengan bantuan AI, perlu dicek kembali."],
     wali: ["Kitab Ihya' di Maktabah bertambah: Adab Sama' dan Wajd (mendengarkan lantunan dan getaran hati), 51 halaman berharakat dan diterjemah. Terjemahnya disusun dengan bantuan AI, perlu dicek kembali."] },
