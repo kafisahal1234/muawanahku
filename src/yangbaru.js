@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v9.92", tgl: "24 Des 2026", penting: false,
+    staf: ["Kitab baru di Maktabah: Al-Hikam, berharakat dan diterjemah. Terjemahnya disusun dengan bantuan AI, perlu dicek kembali."],
+    wali: ["Kitab baru di Maktabah: Al-Hikam, berharakat dan diterjemah. Terjemahnya disusun dengan bantuan AI, perlu dicek kembali."] },
   { v: "v9.91", tgl: "24 Des 2026", penting: false, staf: ["Tampilan dirapikan: judul layar dan nama panjang tidak terpotong, lebih pas di HP kecil dan mode gelap."], wali: ["Tampilan dirapikan: judul layar dan nama panjang tidak terpotong, lebih pas di HP kecil dan mode gelap."] },
   { v: "v9.90", tgl: "24 Des 2026", penting: true, staf: ["Kuis kini bernama Arena Ilmu. Ada Praktik ibadah: tonton gerakan wudhu, tayammum, dan sholat, susun urutannya, lalu praktikkan.", "Jalan hari ini memandu 4 langkah, ditambah misi nyata setiap hari."], wali: ["Kuis kini bernama Arena Ilmu. Ada Praktik ibadah: tonton gerakan wudhu, tayammum, dan sholat, susun urutannya, lalu praktikkan.", "Jalan hari ini memandu 4 langkah, ditambah misi nyata setiap hari."] },
   { v: "v9.89", tgl: "24 Des 2026", penting: false, staf: ["Al-Amtsilah At-Tashrifiyah dilengkapi: wazan mazid untuk bina' selain shahih."], wali: ["Al-Amtsilah At-Tashrifiyah dilengkapi: wazan mazid untuk bina' selain shahih."] },
