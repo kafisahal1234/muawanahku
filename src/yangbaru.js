@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v9.96", tgl: "24 Des 2026", penting: false,
+    staf: ["Ayyuhal Walad di Maktabah kini dibagi menjadi 32 halaman pendek berjudul, isinya sama."],
+    wali: ["Ayyuhal Walad di Maktabah kini dibagi menjadi 32 halaman pendek berjudul, isinya sama."] },
   { v: "v9.95", tgl: "24 Des 2026", penting: false,
     staf: ["Maktabah: dua kitab dari Ihya' Ulumiddin lengkap, 69 halaman baru. Kitab Adab Persaudaraan: memilih sahabat, delapan hak sahabat, serta hak sesama muslim, tetangga, kerabat, orang tua, dan anak. Kitab Adab 'Uzlah: manfaat menyendiri dan manfaat bergaul, serta kapan memilih yang mana."],
     wali: ["Kitab Adab Persaudaraan (hak sahabat, tetangga, orang tua, dan anak) dan Kitab Adab 'Uzlah (menyendiri dan bergaul) dari Ihya' Ulumiddin kini bisa dibaca di Maktabah."] },
