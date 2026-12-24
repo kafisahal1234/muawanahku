@@ -9,9 +9,12 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
-  { v: "v14.9", tgl: "25 Des 2026", penting: false,
+  { v: "v14.10", tgl: "25 Des 2026", penting: false,
     staf: ["Maktabah: Adabud Dunya wad Din kini lengkap. Bab 5 (adab jiwa: sombong, akhlak, malu, marah, jujur, dengki, bicara, sabar, musyawarah, rahasia, gurau, muru'ah, dan adab sehari-hari) sudah berharakat dan diterjemah sampai penutup. Harakat dan terjemah disusun dengan bantuan AI, perlu dicek kembali."],
     wali: ["Maktabah: Adabud Dunya wad Din kini lengkap. Bab 5 (adab jiwa: sombong, akhlak, malu, marah, jujur, dengki, bicara, sabar, musyawarah, rahasia, gurau, muru'ah, dan adab sehari-hari) sudah berharakat dan diterjemah sampai penutup. Harakat dan terjemah disusun dengan bantuan AI, perlu dicek kembali."] },
+  { v: "v14.9", tgl: "24 Des 2026", penting: false,
+    staf: ["Maktabah: Minhajul 'Abidin bertambah pembahasan halal yang berlebihan serta cara menghadapi dunia, setan, manusia, dan nafsu. Disusun dengan bantuan AI, perlu dicek kembali."],
+    wali: ["Maktabah: Minhajul 'Abidin bertambah pembahasan halal yang berlebihan serta cara menghadapi dunia, setan, manusia, dan nafsu. Disusun dengan bantuan AI, perlu dicek kembali."] },
   { v: "v14.8", tgl: "24 Des 2026", penting: false,
     staf: ["Maktabah: Minhajul 'Abidin bertambah pasal menjaga perut: makanan haram dan syubhat, bahaya banyak makan, dan wara'. Disusun dengan bantuan AI, perlu dicek kembali."],
     wali: ["Maktabah: Minhajul 'Abidin bertambah pasal menjaga perut: makanan haram dan syubhat, bahaya banyak makan, dan wara'. Disusun dengan bantuan AI, perlu dicek kembali."] },
