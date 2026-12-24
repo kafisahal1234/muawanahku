@@ -20,7 +20,8 @@ import { HIKAM } from "./kitab_hikam.js";
 import { HIDAYAH } from "./kitab_hidayah.js";
 import { NASHAIH } from "./kitab_nashaih.js";
 import { LUBB } from "./kitab_lubb.js";
+import { ADAB } from "./kitab_adabdunya.js";
 import { BANK } from "./bank/semua.js"; // v8.61 tanya jawab
 import { JAJAR_KITAB } from "./jajar_kitab.js"; // v8.74
 import { SOAL_KITAB } from "./soal_kitab.js"; // v9.23 kuis tiap bab (tools/kuis/rakit_kitab.mjs)
-window.__P_kitab = { safinah: SAFINAH, jazariyah: JAZARIYAH, abisyuja: ABISYUJA, talim: TALIM, jalalain: JALALAIN, fathulqarib: FATHULQARIB, kasyifah: KASYIFAH, tibyan: TIBYAN, aqidah: AQIDATULAWAM, baiquniyah: BAIQUNIYAH, waraqat: WARAQAT, nukhbah: NUKHBAH, ajurumiyah: AJURUMIYAH, tashrif: TASHRIF, ayyuhal: AYYUHALWALAD, hikam: HIKAM, hidayah: HIDAYAH, nashaih: NASHAIH, lubb: LUBB, bank: BANK, jajar: JAJAR_KITAB, soal: SOAL_KITAB };
+window.__P_kitab = { safinah: SAFINAH, jazariyah: JAZARIYAH, abisyuja: ABISYUJA, talim: TALIM, jalalain: JALALAIN, fathulqarib: FATHULQARIB, kasyifah: KASYIFAH, tibyan: TIBYAN, aqidah: AQIDATULAWAM, baiquniyah: BAIQUNIYAH, waraqat: WARAQAT, nukhbah: NUKHBAH, ajurumiyah: AJURUMIYAH, tashrif: TASHRIF, ayyuhal: AYYUHALWALAD, hikam: HIKAM, hidayah: HIDAYAH, nashaih: NASHAIH, lubb: LUBB, adabdunya: ADAB, bank: BANK, jajar: JAJAR_KITAB, soal: SOAL_KITAB };
