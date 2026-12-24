@@ -1,0 +1,540 @@
+[
+{
+"b": 0,
+"j": "Mukadimah Penulis",
+"ar": "مُقَدِّمَةُ الْمُؤَلِّفِ",
+"isi": [
+{
+"ar": "مُقَدِّمَةِ الْمُؤَلِّفِ الْحَمْدُ لِلّٰهِ ذِي الطُّوْلِ وَالْآلَاءِ، وَصَلَّى اللهُ عَلٰى سَيِّدِنَا مُحَمَّدٍ خَاتَمِ الرُّسُلِ وَالْأَنْبِيَاءِ، وَعَلٰى آلِهِ وَأَصْحَابِهِ الْأَتْقِيَاءِ. أَمَّا بَعْدُ فَإِنَّ شَرَفَ الْمَطْلُوْبِ بِشَرَفِ نَتَائِجِهِ، وَعِظَمِ خَطَرِهِ بِكَثْرَةِ مَنَافِعِهِ، وَبِحَسَبِ مَنَافِعِهِ تَجِبُ الْعِنَايَةُ بِهِ، وَعَلٰى قَدْرِ الْعِنَايَةِ بِهِ يَكُوْنُ اجْتِنَاءُ ثَمَرَتِهِ، وَأَعْظَمُ الْأُمُوْرِ خَطَرًا وَقَدْرًا وَأَعَمُّهَا نَفْعًا وَرِفْدًا مَا اسْتَقَامَ بِهِ الدِّيْنُ وَالدُّنْيَا وَانْتَظَمَ بِهِ صَلَاحُ الْآخِرَةِ وَالْأُوْلٰى؛ لِأَنَّ بِاسْتِقَامَةِ الدِّيْنِ تَصِحُّ الْعِبَادَةُ، وَبِصَلَاحِ الدُّنْيَا تَتِمُّ السَّعَادَةُ. وَقَدْ تَوَخَّيْت بِهٰذَا الْكِتَابِ الْإِشَارَةَ إِلٰى آدَابِهِمَا، وَتَفْصِيْلِ مَا أُجْمِلَ مِنْ أَحْوَالِهِمَا، عَلٰى أَعْدَلِ الْأَمْرَيْنِ مِنْ إِيْجَازٍ وَبَسْطٍ أَجْمَعُ فِيْهِ بَيْنَ تَحْقِيْقِ الْفُقَهَاءِ، وَتَرْقِيْقِ الْأُدَبَاءِ، فَلَا يَنْبُوْ عَنْ فَهْمٍ، وَلَا يَدُقُّ فِيْ وَهْمٍ، مُسْتَشْهِدًا مِنْ كِتَابِ اللهِ - جَلَّ اسْمُهُ - بِمَا يَقْتَضِيْهِ، وَمِنْ سُنَنِ رَسُوْلِ اللهِ - صَلَوَاتُ اللهِ عَلَيْهِ - بِمَا يُضَاهِيْهِ، ثُمَّ مُتَّبِعًا ذٰلِكَ بِأَمْثَالِ الْحُكَمَاءِ، وَآدَابِ الْبُلَغَاءِ، وَأَقْوَالِ الشُّعَرَاءِ؛ لِأَنَّ الْقُلُوْبَ تَرْتَاحُ إِلَى الْفُنُوْنِ الْمُخْتَلِفَةِ وَتَسْأَمُ مِنَ الْفَنِّ الْوَاحِدِ.",
+"tr": "(Mukadimah penulis) Segala puji bagi Allah, Pemilik karunia dan nikmat. Semoga Allah melimpahkan shalawat kepada junjungan kita Muhammad, penutup para rasul dan nabi, serta kepada keluarga dan para sahabatnya yang bertakwa. Amma ba'du. Kemuliaan sesuatu yang dicari sebanding dengan kemuliaan hasilnya, kebesaran kedudukannya sebanding dengan banyaknya manfaatnya, perhatian kepadanya wajib sesuai kadar manfaatnya, dan buahnya dipetik sesuai kadar perhatian itu. Perkara yang paling besar nilai dan kedudukannya, serta paling luas manfaat dan pertolongannya, adalah perkara yang dengannya tegak agama dan dunia dan teratur kebaikan akhirat dan kehidupan sekarang; sebab dengan lurusnya agama sahlah ibadah, dan dengan baiknya dunia sempurnalah kebahagiaan. Dalam kitab ini aku bermaksud menunjukkan adab keduanya dan merinci keadaan keduanya yang masih global, dengan jalan tengah antara ringkas dan panjang. Aku gabungkan di dalamnya ketelitian para ahli fiqih dan kehalusan para sastrawan, sehingga tidak sulit dipahami dan tidak samar dalam pikiran, dengan mengambil dalil dari Kitab Allah, Mahamulia nama-Nya, yang sesuai, dan dari sunnah Rasulullah yang selaras dengannya, kemudian mengiringinya dengan perumpamaan para ahli hikmah, adab para ahli balaghah, dan ucapan para penyair; karena hati senang dengan ragam yang berbeda-beda dan bosan dengan satu ragam saja."
+},
+{
+"ar": "وَقَدْ قَالَ عَلِيُّ بْنُ أَبِيْ طَالِبٍ - رَضِيَ اللهُ عَنْهُ -: أَنَّ الْقُلُوْبَ تَمَلُّ كَمَا تَمَلُّ الْأَبْدَانُ فَاهْدُوْا إِلَيْهَا طَرَائِفَ الْحِكْمَةِ. فَكَانَ هٰذَا الْأُسْلُوْبَ، يُحِبُّ التَّنَقُّلَ فِي الْمَطْلُوْبِ، مِنْ مَكَانٍ إِلٰى مَكَانٍ وَكَانَ الْمَأْمُوْنُ - رَحِمَهُ اللهُ تَعَالٰى -، يَتَنَقَّلُ كَثِيْرًا فِيْ دَارِهِ مِنْ مَكَانٍ إِلٰى مَكَانٍ وَيُنْشِدُ قَوْلَ أَبِي الْعَتَاهِيَةِ:",
+"tr": "'Ali bin Abi Thalib radhiyallahu 'anhu berkata, \"Hati bisa jemu sebagaimana badan jemu, maka hadiahkanlah kepadanya hikmah-hikmah yang menyegarkan.\" Cara ini pun menyukai perpindahan dalam pembahasan dari satu tempat ke tempat lain. Al-Ma'mun rahimahullah sering berpindah-pindah tempat di istananya sambil melantunkan syair Abul 'Atahiyah:"
+},
+{
+"ar": "لَا يَصلُحُ النَّفْسَ إِذْ كَانَتْ مُدَبَّرَةً * إِلَّا التَّنَقُّلُ مِنْ حَالٍ إِلٰى حَالٍ وَجَعَلْت مَا تَضَمَّنَهُ هٰذَا الْكِتَابُ خَمْسَةَ أَبْوَابٍ:",
+"tr": "\"Jiwa yang sedang lesu tidak menjadi baik kecuali dengan berpindah dari satu keadaan ke keadaan lain.\" Aku susun isi kitab ini dalam lima bab:"
+},
+{
+"ar": "الْبَابُ الْأَوَّلُ: فِيْ فَضْلِ الْعَقْلِ وَذَمِّ الْهَوٰى.",
+"tr": "Bab pertama: tentang keutamaan akal dan celaan terhadap hawa nafsu."
+},
+{
+"ar": "الْبَابُ الثَّانِيْ: فِيْ أَدَبِ الْعِلْمِ.",
+"tr": "Bab kedua: tentang adab ilmu."
+},
+{
+"ar": "الْبَابُ الثَّالِثُ: فِيْ أَدَبِ الدِّيْنِ.",
+"tr": "Bab ketiga: tentang adab agama."
+},
+{
+"ar": "الْبَابُ الرَّابِعُ: فِيْ أَدَبِ الدُّنْيَا.",
+"tr": "Bab keempat: tentang adab dunia."
+},
+{
+"ar": "الْبَابُ الْخَامِسُ: فِيْ أَدَبِ النَّفْسِ. وَإِنَّمَا أَسْتَمِدُّ مِنَ اللهِ تَعَالٰى حُسْنَ مَعُوْنَتِهِ، وَأَسْتَوْدِعُهُ حِفَاظَ مَوْهِبَتِهِ، بِحَوْلِهِ وَمَشِيْئَتِهِ، وَهُوَ حَسْبِيْ مِنْ مُعِيَّنٍ وَحَفِيْظٍ.",
+"tr": "Bab kelima: tentang adab jiwa. Hanya kepada Allah Ta'ala aku memohon pertolongan yang baik, dan kepada-Nya aku titipkan penjagaan atas pemberian-Nya, dengan daya dan kehendak-Nya. Cukuplah Dia bagiku sebagai Penolong dan Penjaga."
+}
+]
+},
+{
+"b": 1,
+"j": "Keutamaan Akal",
+"ar": "فَضْلُ الْعَقْلِ",
+"isi": [
+{
+"ar": "اعْلَمْ أَنَّ لِكُلِّ فَضِيْلَةٍ أُسًّا وَلِكُلِّ أَدَبٍ يَنْبُوْعًا، وَأُسُّ الْفَضَائِلِ وَيَنْبُوْعُ الْآدَابِ هُوَ الْعَقْلُ الَّذِيْ جَعَلَهُ اللهُ تَعَالٰى لِلدِّيْنِ أَصْلًا وَلِلدُّنْيَا عِمَادًا، فَأَوْجَبَ الدِّيْنَ بِكَمَالِهِ وَجَعَلَ الدُّنْيَا مُدَبِّرَةً بِأَحْكَامِهِ، وَأَلَّفَ بِهِ بَيْنَ خَلْقِهِ مَعَ اخْتِلَافِ هِمَمِهِمْ وَمَآرِبِهِمْ، وَتَبَايُنِ أَغْرَاضِهِمْ وَمَقَاصِدِهِمْ، وَجَعَلَ مَا تَعَبَّدَهُمْ بِهِ قِسْمَيْنِ: قِسْمًا وَجَبَ بِالْعَقْلِ فَوَكَّدَهُ الشَّرْعُ، وَقِسْمًا جَازَ فِي الْعَقْلِ فَأَوْجَبَهُ الشَّرْعُ فَكَانَ الْعَقْلُ لَهُمَا عِمَادًا.",
+"tr": "Ketahuilah bahwa setiap keutamaan mempunyai pondasi dan setiap adab mempunyai mata air. Pondasi segala keutamaan dan mata air segala adab ialah akal, yang Allah Ta'ala jadikan sebagai pokok bagi agama dan tiang bagi dunia. Dia mewajibkan agama ketika akal sempurna, menjadikan dunia diatur dengan hukum-hukum akal, mempersatukan makhluk-Nya dengannya padahal cita-cita dan keperluan mereka berbeda serta tujuan dan maksud mereka berlainan, dan Dia menjadikan apa yang Dia bebankan kepada mereka sebagai ibadah dua macam: yang wajib menurut akal lalu dikuatkan oleh syariat, dan yang boleh menurut akal lalu diwajibkan oleh syariat. Maka akal menjadi tiang bagi keduanya."
+},
+{
+"ar": "وَرُوِيَ عَنِ النَّبِيِّ - صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ - أَنَّهُ قَالَ: «مَا اكْتَسَبَ الْمَرْءُ مِثْلَ عَقْلٍ يَهْدِيْ صَاحِبَهُ إِلٰى هُدًى، أَوْ يَرُدُّهُ عَنْ رَدًى». وَرُوِيَ عَنِ النَّبِيِّ - صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ - أَنَّهُ قَالَ: «لِكُلِّ شَيْءٍ عَمِلَ دِعَامَةٌ وَدِعَامَةُ عَمَلِ الْمَرْءِ عَقْلُهُ فَبِقَدْرِ عَقْلِهِ تَكُوْنُ عِبَادَتُهُ لِرَبِّهِ أَمَا سَمِعْتُمْ قَوْلَ الْفُجَّارِ (لَوْ كُنَّا نَسْمَعُ اَوْ نَعْقِلُ مَا كُنَّا فِيْٓ اَصْحٰبِ السَّعِيْرِ) [الْمُلْكُ: ١٠]».",
+"tr": "Diriwayatkan dari Nabi shallallahu 'alaihi wa sallam bahwa beliau bersabda, \"Tidak ada yang diperoleh seseorang yang seperti akal, yang menuntun pemiliknya kepada petunjuk atau mengembalikannya dari kebinasaan.\" Diriwayatkan pula dari Nabi shallallahu 'alaihi wa sallam bahwa beliau bersabda, \"Segala sesuatu mempunyai penopang, dan penopang amal seseorang adalah akalnya; maka setingkat akalnya itulah ibadahnya kepada Rabbnya. Tidakkah kalian mendengar ucapan orang-orang durhaka: 'Sekiranya kami mendengarkan atau menggunakan akal, niscaya kami tidak termasuk penghuni neraka Sa'ir' (Al-Mulk: 10).\""
+},
+{
+"ar": "وَقَالَ عُمَرُ بْنُ الْخَطَّابِ - رَضِيَ اللهُ عَنْهُ -: أَصْلُ الرَّجُلِ عَقْلُهُ، وَحَسَبُهُ دِيْنُهُ، وَمُرُوْءَتُهُ خُلُقُهُ. وَقَالَ الْحَسَنُ الْبَصْرِيُّ: مَا اسْتَوْدَعَ اللهُ أَحَدًا عَقْلًا إِلَّا اسْتَنْقَذَهُ بِهِ يَوْمًا مَا. وَقَالَ بَعْضُ الْحُكَمَاءِ: الْعَقْلُ أَفْضَلُ مَرْجُوٌّ، وَالْجَهْلُ أَنْكٰى عَدُوٍّ. وَقَالَ بَعْضُ الْأُدَبَاءِ: صَدِيْقُ كُلِّ امْرِئٍ عَقْلُهُ وَعَدُوُّهُ جَهْلُهُ.",
+"tr": "'Umar bin Al-Khaththab radhiyallahu 'anhu berkata, \"Pokok seseorang adalah akalnya, kemuliaannya adalah agamanya, dan kehormatannya adalah akhlaknya.\" Al-Hasan Al-Bashri berkata, \"Tidaklah Allah menitipkan akal kepada seseorang, kecuali suatu hari Dia akan menyelamatkannya dengan akal itu.\" Sebagian ahli hikmah berkata, \"Akal adalah harapan yang paling utama, dan kebodohan adalah musuh yang paling ganas.\" Sebagian sastrawan berkata, \"Sahabat setiap orang adalah akalnya, dan musuhnya adalah kebodohannya.\""
+},
+{
+"ar": "وَقَالَ بَعْضُ الْبُلَغَاءِ: خَيْرُ الْمَوَاهِبِ الْعَقْلُ، وَشَرُّ الْمَصَائِبِ الْجَهْلُ. وَقَالَ بَعْضُ الشُّعَرَاءِ، وَهُوَ إِبْرَاهِيْمُ بْنُ حَسَّانَ:",
+"tr": "Sebagian ahli balaghah berkata, \"Sebaik-baik pemberian adalah akal, dan seburuk-buruk musibah adalah kebodohan.\" Seorang penyair, yaitu Ibrahim bin Hassan, berkata:"
+},
+{
+"ar": "يُزَيِّنُ الْفَتٰى فِي النَّاسِ صِحَّةَ عَقْلِهِ * وَإِنْ كَانَ مَحْظُوْرًا عَلَيْهِ مَكَاسِبُهْ يَشِيْنُ الْفَتٰى فِي النَّاسِ قِلّةُ عَقْلِهِ * وَإِنْ كَرُمَتْ أَعْرَاقُهُ وَمُنَاسِبُهْ يَعِيْشُ الْفَتٰى بِالْعَقْلِ فِي النَّاسِ إِنَّهُ * عَلَى الْعَقْلِ يَجْرِيْ عِلْمُهُ وَتَجَارِبُهُ وَأَفْضَلُ قَسْمِ اللهِ لِلْمَرْءِ عَقْلُهُ * فَلَيْسَ مِنَ الْأَشْيَاءِ شَيْءٌ يُقَارِبُهْ إِذَا أَكْمَلَ الرَّحْمَنُ لِلْمَرْءِ عَقْلَهُ * فَقَدْ كَمُلَتْ أَخْلَاقُهُ وَمَآرِبُهُ وَاعْلَمْ أَنَّ بِالْعَقْلِ تُعْرَفُ حَقَائِقُ الْأُمُوْرِ وَيُفْصَلُ بَيْنَ الْحَسَنَاتِ وَالسَّيِّئَاتِ.",
+"tr": "\"Sehatnya akal menghiasi pemuda di tengah manusia, sekalipun jalan penghasilannya tertutup.\" \"Sedikitnya akal mencela pemuda di tengah manusia, sekalipun keturunan dan asal-usulnya mulia.\" \"Pemuda hidup dengan akalnya di tengah manusia; di atas akallah berjalan ilmu dan pengalamannya.\" \"Pembagian Allah yang paling utama bagi seseorang adalah akalnya; tidak ada sesuatu pun yang mendekatinya.\" \"Bila Ar-Rahman menyempurnakan akal seseorang, sempurnalah akhlak dan cita-citanya.\" Ketahuilah bahwa dengan akal diketahui hakikat segala perkara dan dibedakan antara kebaikan dan keburukan."
+}
+]
+},
+{
+"b": 2,
+"j": "Akal Bawaan dan Hakikatnya",
+"ar": "الْعَقْلُ الْغَرِيزِيُّ",
+"isi": [
+{
+"ar": "وَقَدْ يَنْقَسِمُ قِسْمَيْنِ: غَرِيْزِيٌّ وَمُكْتَسَبٌ. فَالْغَرِيْزِيُّ هُوَ الْعَقْلُ الْحَقِيْقِيُّ. وَلَهُ حَدِّ يَتَعَلَّقُ بِهِ التَّكْلِيْفُ لَا يُجَاوِزُهُ إِلٰى زِيَادَةٍ وَلَا يَقْصُرُ عَنْهُ إِلٰى نُقْصَانٍ. وَبِهِ يَمْتَازُ الْإِنْسَانُ عَنْ سَائِرِ الْحَيَوَانِ، فَإِذَا تَمَّ فِي الْإِنْسَانِ سُمِّيَ عَاقِلًا وَخَرَجَ بِهِ إِلٰى حَدٍّ الْكَمَالِ كَمَا قَالَ صَالِحُ بْنُ عَبْدِ الْقُدُّوْسِ:",
+"tr": "Akal terbagi dua: bawaan (gharizi) dan yang diusahakan (muktasab). Akal bawaan adalah akal yang hakiki. Ia memiliki batas yang dengannya taklif (beban syariat) berkaitan, tidak lebih dan tidak kurang. Dengannya manusia berbeda dari hewan lain. Bila akal itu sempurna pada seseorang, ia disebut orang berakal dan keluar menuju batas kesempurnaan, sebagaimana kata Shalih bin 'Abdil Quddus:"
+},
+{
+"ar": "إِذَا تَمَّ عَقْلُ الْمَرْءِ تَمَّتْ أُمُوْرُهُ * وَتَمَّتْ أَمَانِيُّهُ وَتَمَّ بِنَاؤُهُ وَرَوَى الضَّحَّاكُ فِيْ قَوْلِهِ تَعَالٰى: (ۙ لِّيُنْذِرَ مَنْ كَانَ حَيًّا) [يٰسٓ: ٧٠] أَيْ مَنْ كَانَ عَاقِلًا وَاخْتَلَفَ النَّاسُ فِيْهِ وَفِيْ صِفَتِهِ عَلٰى مَذَاهِبَ شَتّٰى. فَقَالَ قَوْمٌ: هُوَ جَوْهَرٌ لَطِيْفٌ يُفْصَلُ بِهِ بَيْنَ حَقَائِقِ الْمَعْلُوْمَاتِ. وَمَنْ قَالَ بِهٰذَا الْقَوْلِ اخْتَلَفُوْا فِيْ مَحَلِّهِ. فَقَالَتْ طَائِفَةٌ مِنْهُمْ مَحَلُّهُ الدِّمَاغُ؛ لِأَنَّ الدِّمَاغَ مَحَلُّ الْحِسِّ.",
+"tr": "\"Bila akal seseorang sempurna, sempurnalah urusannya, sempurnalah cita-citanya, dan sempurnalah bangunannya.\" Adh-Dhahhak meriwayatkan tentang firman Allah Ta'ala, \"agar ia memberi peringatan kepada orang yang hidup\" (Yasin: 70), maksudnya orang yang berakal. Manusia berbeda pendapat tentang akal dan sifatnya dengan bermacam-macam mazhab. Sekelompok orang berkata: akal adalah jauhar (zat) halus yang memisahkan antara hakikat-hakikat yang diketahui. Orang yang berpendapat demikian berbeda pula tentang tempatnya. Segolongan dari mereka berkata: tempatnya di otak, karena otak adalah tempat indra."
+},
+{
+"ar": "وَقَالَتْ طَائِفَةٌ أُخْرٰى مِنْهُمْ مَحَلُّهُ الْقَلْبُ؛ لِأَنَّ الْقَلْبَ مَعْدِنُ الْحَيَاةِ وَمَادَّةُ الْحَوَاسِّ. وَهٰذَا الْقَوْلُ فِي الْعَقْلِ بِأَنَّهُ جَوْهَرٌ لَطِيْفٌ فَاسِدٌ مِنْ وَجْهَيْنِ:",
+"tr": "Segolongan lain berkata: tempatnya di hati, karena hati adalah sumber kehidupan dan pangkal indra. Pendapat bahwa akal adalah jauhar halus ini rusak dari dua sisi:"
+},
+{
+"ar": "أَحَدُهُمَا: إِنَّ الْجَوَاهِرَ مُتَمَاثِلَةٌ فَلَا يَصِحُّ أَنْ يُوْجِبَ بَعْضُهَا مَا لَا يُوْجِبُ سَائِرُهَا. وَلَوْ أَوْجَبَ سَائِرُهَا مَا يُوْجِبُ بَعْضَهَا لَاسْتَغْنَى الْعَاقِلُ بِوُجُوْدِ نَفْسِهِ عَنْ وُجُوْدِ عَقْلِهِ. وَالثَّانِيْ: أَنَّ الْجَوْهَرَ يَصِحُّ قِيَامُهُ بِذَاتِهِ.",
+"tr": "Pertama: jauhar-jauhar itu serupa, maka tidak sah sebagiannya menimbulkan apa yang tidak ditimbulkan oleh yang lain. Seandainya seluruhnya menimbulkan apa yang ditimbulkan sebagiannya, niscaya orang berakal cukup dengan adanya dirinya tanpa perlu adanya akalnya. Kedua: jauhar itu bisa berdiri sendiri."
+},
+{
+"ar": "فَلَوْ كَانَ الْعَقْلُ جَوْهَرًا لَجَازَ أَنْ يَكُوْنَ عَقْلٌ بِغَيْرِ عَاقِلٍ كَمَا جَازَ أَنْ يَكُوْنَ جِسْمٌ بِغَيْرِ عَقْلٍ فَامْتَنَعَ بِهٰذَيْنِ أَنْ يَكُوْنَ الْعَقْلُ جَوْهَرًا. وَقَالَ آخَرُوْنَ: الْعَقْلُ هُوَ الْمُدْرِكُ لِلْأَشْيَاءِ عَلٰى مَا هِيَ عَلَيْهِ مِنْ حَقَائِقِ الْمَعْنٰى. وَهٰذَا الْقَوْلُ وَإِنْ كَانَ أَقْرَبَ مِمَّا قَبْلَهُ فَبَعِيْدٌ مِنَ الصَّوَابِ مِنْ وَجْهٍ وَاحِدٍ وَهُوَ أَنَّ الْإِدْرَاكَ مِنْ صِفَاتِ الْحَيِّ، وَالْعَقْلُ عَرَضٌ يَسْتَحِيْلُ ذٰلِكَ مِنْهُ كَمَا يَسْتَحِيْلُ أَنْ يَكُوْنَ مُتَلَذِّذًا أَوْ آلِمًا أَوْ مُشْتَهِيًا.",
+"tr": "Seandainya akal itu jauhar, niscaya boleh ada akal tanpa orang yang berakal, sebagaimana boleh ada jisim tanpa akal. Maka dengan dua alasan ini mustahil akal itu jauhar. Yang lain berkata: akal adalah yang menangkap segala sesuatu menurut hakikat maknanya. Pendapat ini, sekalipun lebih dekat daripada sebelumnya, tetap jauh dari kebenaran dari satu sisi, yaitu bahwa menangkap adalah sifat makhluk hidup, sedangkan akal adalah 'aradh (sifat yang menumpang), sehingga mustahil hal itu darinya, sebagaimana mustahil ia merasa nikmat, sakit, atau berselera."
+},
+{
+"ar": "وَقَالَ آخَرُوْنَ مِنَ الْمُتَكَلِّمِيْنَ الْعَقْلُ هُوَ جُمْلَةُ عُلُوْمٍ ضَرُوْرِيَّةٍ وَهٰذَا الْحَدُّ غَيْرُ مَحْصُوْرٍ لِمَا تَضَمَّنَهُ مِنَ الْإِجْمَالِ، وَيَتَنَاوَلُهُ مِنَ الِاحْتِمَالِ. وَالْحَدُّ إِنَّمَا هُوَ بَيَانُ الْمَحْدُوْدِ بِمَا يَنْفِيْ عَنْهُ الْإِجْمَالَ وَالِاحْتِمَالَ. وَقَالَ آخَرُوْنَ، وَهُوَ الْقَوْلُ الصَّحِيْحُ: أَنَّ الْعَقْلَ هُوَ الْعِلْمُ بِالْمُدْرَكَاتِ الضَّرُوْرِيَّةِ. وَذٰلِكَ نَوْعَانِ:",
+"tr": "Yang lain dari kalangan ahli kalam berkata: akal adalah sekumpulan ilmu yang bersifat dharuri (diketahui dengan sendirinya). Definisi ini tidak terbatas, karena mengandung keumuman dan mencakup berbagai kemungkinan, padahal definisi adalah penjelasan tentang yang didefinisikan dengan meniadakan keumuman dan kemungkinan. Yang lain berkata, dan inilah pendapat yang sahih: akal adalah mengetahui hal-hal yang ditangkap secara dharuri. Itu ada dua macam:"
+},
+{
+"ar": "أَحَدُهُمَا مَا وَقَعَ عَنْ دَرْكِ الْحَوَاسِّ.",
+"tr": "Pertama: yang berasal dari penangkapan indra."
+},
+{
+"ar": "وَالثَّانِيْ: مَا كَانَ مُبْتَدِئًا فِي النُّفُوْسِ.",
+"tr": "Kedua: yang sudah ada sejak awal di dalam jiwa."
+},
+{
+"ar": "فَأَمَّا مَا كَانَ وَاقِعًا عَنْ دَرْكِ الْحَوَاسِّ فَمَثَلُ الْمَرْئِيَّاتِ الْمُدْرَكَةِ بِالنَّظَرِ، وَالْأَصْوَاتِ الْمُدْرَكَةِ بِالسَّمْعِ، وَالطُّعُوْمِ الْمُدْرَكَةِ بِالذَّوْقِ، وَالرَّوَائِحِ الْمُدْرَكَةِ بِالشَّمِّ، وَالْأَجْسَامِ الْمُدْرَكَةِ بِاللَّمْسِ، فَإِذَا كَانَ الْإِنْسَانُ مِمَّنْ لَوْ أَدْرَكَ بِحَوَاسِّهِ هٰذِهِ الْأَشْيَاءَ ثَبَتَ لَهُ هٰذَا النَّوْعُ مِنَ الْعِلْمِ؛ لِأَنَّ خُرُوْجَهُ فِيْ حَالِ تَغْمِيْضِ عَيْنَيْهِ مِنْ أَنْ يُدْرِكَ بِهِمَا وَيَعْلَمَ لَا يُخْرِجُهُ مِنْ أَنْ يَكُوْنَ كَامِلَ الْعَقْلِ مِنْ حَيْثُ عَلِمَ مِنْ حَالِهِ أَنَّهُ لَوْ أَدْرَكَ لَعَلِمَ.",
+"tr": "Adapun yang berasal dari penangkapan indra, seperti benda terlihat yang ditangkap dengan pandangan, suara yang ditangkap dengan pendengaran, rasa yang ditangkap dengan pengecapan, bau yang ditangkap dengan penciuman, dan benda yang ditangkap dengan rabaan. Bila seseorang termasuk yang seandainya menangkap semua ini dengan indranya akan mendapatkannya, tetaplah baginya jenis ilmu ini; karena keadaannya yang sedang memejamkan mata sehingga tidak melihat dan tidak tahu tidak mengeluarkannya dari kesempurnaan akal, sebab diketahui bahwa seandainya ia melihat, ia akan tahu."
+},
+{
+"ar": "وَأَمَّا مَا كَانَ مُبْتَدِئًا فِي النُّفُوْسِ فَكَالْعِلْمِ بِأَنَّ الشَّيْءَ لَا يَخْلُوْ مِنْ وُجُوْدٍ أَوْ عَدَمٍ، وَأَنَّ الْمَوْجُوْدَ لَا يَخْلُوْ مِنْ حُدُوْثٍ أَوْ قِدَمٍ، وَأَنَّ مِنَ الْمُحَالِ اجْتِمَاعَ الضِّدَّيْنِ، وَأَنَّ الْوَاحِدَ أَقَلُّ مِنَ الِاثْنَيْنِ. وَهٰذَا النَّوْعُ مِنَ الْعِلْمِ لَا يَجُوْزُ أَنْ يَنْتَفِيَ عَنِ الْعَاقِلِ مَعَ سَلَامَةِ حَالِهِ، وَكَمَالِ عَقْلِهِ، فَإِذَا صَارَ عَالِمًا بِالْمُدْرِكَاتِ الضَّرُوْرِيَّةِ مِنْ هٰذَيْنِ النَّوْعَيْنِ فَهُوَ كَامِلُ الْعَقْلِ وَسُمِّيَ بِذٰلِكَ تَشْبِيْهًا بِعِقْلِ النَّاقَةِ؛ لِأَنَّ الْعَقْلَ يَمْنَعُ الْإِنْسَانَ مِنَ الْإِقْدَامِ عَلٰى شَهَوَاتِهِ إِذَا قَبُحَتْ، كَمَا يَمْنَعُ الْعَقْلُ النَّاقَةَ مِنَ الشُّرُوْدِ إِذَا نَفَرْت.",
+"tr": "Adapun yang sudah ada sejak awal dalam jiwa, seperti mengetahui bahwa sesuatu tidak lepas dari ada atau tidak ada, bahwa yang ada tidak lepas dari baharu atau qadim, bahwa mustahil berkumpul dua hal yang berlawanan, dan bahwa satu lebih sedikit daripada dua. Jenis ilmu ini tidak mungkin hilang dari orang berakal selama keadaannya sehat dan akalnya sempurna. Bila ia telah mengetahui hal-hal dharuri dari dua jenis ini, ia sempurna akalnya. Akal dinamai demikian karena diserupakan dengan tali pengikat ('aql) unta: akal mencegah manusia menuruti syahwatnya bila syahwat itu buruk, sebagaimana tali pengikat mencegah unta lari bila ia hendak kabur."
+},
+{
+"ar": "وَلِذٰلِكَ قَالَ عَامِرُ بْنُ قَيْسٍ: إِذَا عَقَلَكَ عَقْلُكَ عَمَّا لَا يَنْبَغِيْ فَأَنْتَ عَاقِلٌ. وَقَدْ جَاءَتِ السُّنَّةُ بِمَا يُؤَيِّدُ هٰذَا الْقَوْلَ فِي الْعَقْلِ وَهُوَ مَا رُوِيَ عَنِ النَّبِيِّ - صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ - أَنَّهُ قَالَ «الْعَقْلُ نُوْرٌ فِي الْقَلْبِ يُفَرِّقُ بَيْنَ الْحَقِّ وَالْبَاطِلِ». وَكُلُّ مَنْ نَفٰى أَنْ يَكُوْنَ الْعَقْلُ جَوْهَرًا أُثْبِتَ مَحَلَّهُ فِي الْقَلْبِ؛ لِأَنَّ الْقَلْبَ مَحَلُّ الْعُلُوْمِ كُلِّهَا. قَالَ اللهُ تَعَالٰى:",
+"tr": "Karena itu 'Amir bin Qais berkata, \"Bila akalmu mengikatmu dari yang tidak pantas, engkau orang berakal.\" Sunnah datang menguatkan pendapat ini tentang akal, yaitu yang diriwayatkan dari Nabi shallallahu 'alaihi wa sallam bahwa beliau bersabda, \"Akal adalah cahaya di hati yang membedakan antara yang benar dan yang batil.\" Setiap orang yang menolak bahwa akal itu jauhar menetapkan tempatnya di hati, karena hati adalah tempat semua ilmu. Allah Ta'ala berfirman,"
+},
+{
+"ar": "(اَفَلَمْ يَسِيْرُوْا فِى الْاَرْضِ فَتَكُوْنَ لَهُمْ قُلُوْبٌ يَّعْقِلُوْنَ بِهَآ) [الْحُجَّ: ٤٦].",
+"tr": "\"Tidakkah mereka berjalan di bumi sehingga mereka mempunyai hati yang dengannya mereka memahami\" (Al-Hajj: 46)."
+},
+{
+"ar": "فَدَلَّتْ هٰذِهِ الْآيَةُ عَلٰى أَمْرَيْنِ:",
+"tr": "Ayat ini menunjukkan dua hal:"
+},
+{
+"ar": "أَحَدُهُمَا: أَنَّ الْعَقْلَ عِلْمٌ، وَالثَّانِيْ: أَنَّ مَحَلَّهُ الْقَلْبُ. وَفِيْ قَوْلِهِ تَعَالٰى: (يَّعْقِلُوْنَ بِهَآ) [الْحَجَّ: ٤٦]، تَأْوِيْلَانِ: أَحَدُهُمَا: يَعْلَمُوْنَ بِهَا، وَالثَّانِيْ يَعْتَبِرُوْنَ بِهَا. فَهٰذِهِ جُمْلَةُ الْقَوْلِ فِي الْعَقْلِ الْغَرِيْزِيِّ.",
+"tr": "pertama, bahwa akal adalah ilmu; kedua, bahwa tempatnya adalah hati. Tentang firman-Nya, \"yang dengannya mereka memahami\", ada dua tafsir: pertama, mereka mengetahui dengannya; kedua, mereka mengambil pelajaran dengannya. Inilah ringkasan pembicaraan tentang akal bawaan."
+}
+]
+},
+{
+"b": 3,
+"j": "Akal yang Diusahakan",
+"ar": "الْعَقْلُ الْمُكْتَسَبُ",
+"isi": [
+{
+"ar": "وَأَمَّا الْعَقْلُ الْمُكْتَسَبُ فَهُوَ نَتِيْجَةُ الْعَقْلِ الْغَرِيْزِيِّ وَهُوَ نِهَايَةُ الْمَعْرِفَةِ، وَصِحَّةِ السِّيَاسَةِ، وَإِصَابَةِ الْفِكْرَةِ. وَلَيْسَ لِهٰذَا حَدٌّ؛ لِأَنَّهُ يَنْمُوْ إِنِ اسْتُعْمِلَ وَيَنْقُصُ أَنْ أُهْمِلَ. وَنَمَاؤُهُ يَكُوْنُ بِأَحَدِ وَجْهَيْنِ: أَمَّا بِكَثْرَةِ الِاسْتِعْمَالِ إِذَا لَمْ يُعَارِضُهُ مَانِعٌ مِنْ هَوًى وَلَا صَادٌ مِنْ شَهْوَةٍ، كَالَّذِيْ يَحْصُلُ لِذَوِي الْأَسْنَانِ مِنَ الْحُنْكَةِ وَصِحَّةِ الرَّوِيَّةِ بِكَثْرَةِ التَّجَارِبِ وَمُمَارَسَةِ الْأُمُوْرِ. وَلِذٰلِكَ حَمِدَتِ الْعَرَبُ آرَاءَ الشُّيُوْخِ حَتّٰى قَالَ بَعْضُهُمْ: الْمَشَايِخُ أَشْجَارُ الْوَقَارِ، وَمَنَاجِعُ الْأَخْبَارِ، لَا يَطِيْشُ لَهُمْ سَهْمٌ، وَلَا يَسْقُطُ لَهُمْ وَهُمٌ، أَنْ رَأَوْك فِيْ قَبِيْحٍ صَدُّوْك، وَإِنْ أَبْصَرُوْك عَلٰى جَمِيْلِ أَمَدُّوْكَ.",
+"tr": "Adapun akal yang diusahakan, ia adalah hasil dari akal bawaan, yaitu puncak pengetahuan, benarnya pengaturan, dan tepatnya pemikiran. Ia tidak mempunyai batas, karena ia tumbuh bila digunakan dan berkurang bila diabaikan. Pertumbuhannya melalui salah satu dari dua jalan. Pertama: dengan banyak digunakan, selama tidak dihalangi oleh hawa nafsu atau dirintangi oleh syahwat, seperti yang dicapai orang-orang lanjut usia berupa kematangan dan benarnya pertimbangan karena banyaknya pengalaman dan lamanya menangani urusan. Karena itu orang Arab memuji pendapat orang tua, sampai sebagian mereka berkata, \"Para sesepuh adalah pohon kewibawaan dan sumber berita; anak panah mereka tidak meleset dan dugaan mereka tidak jatuh. Bila mereka melihatmu dalam keburukan, mereka mencegahmu; bila mereka melihatmu dalam kebaikan, mereka mendukungmu.\""
+},
+{
+"ar": "وَقِيْلَ: عَلَيْكُمْ بِآراءِ الشُّيُوْخِ فَإِنَّهُمْ إِنْ فَقَدُوْا ذَكَاءَ الطَّبْعِ فَقَدْ مَرَّتْ عَلٰى عُيُوْنِهِمْ وُجُوْهُ الْعِبْرِ، وَتَصَدَّتْ لِأَسْمَاعِهِمْ آثَارَ الْغَيْرِ.",
+"tr": "Dikatakan pula, \"Berpeganglah pada pendapat orang tua, karena sekalipun mereka telah kehilangan ketajaman tabiat, wajah-wajah pelajaran telah lewat di depan mata mereka, dan jejak perubahan zaman telah sampai ke telinga mereka.\""
+},
+{
+"ar": "وَقِيْلَ فِيْ مَنْثُوْرِ الْحِكَمِ: مَنْ طَالَ عُمُرُهُ نَقَصَتْ قُوَّةُ بَدَنِهِ وَزَادَتْ قُوَّةُ عَقْلِهِ. وَقِيْلَ فِيْهِ: لَا تَدَعُ الْأَيَّامَ جَاهِلًا إِلَّا أَدَّبْتهُ. وَقَالَ بَعْضُ الْحُكَمَاءِ: كَفٰى بِالتَّجَارِبِ تَأَدُّبًا وَبِتَقَلُّبِ الْأَيَّامِ عِظَةً. وَقَالَ بَعْضُ الْبُلَغَاءِ: التَّجْرِبَةُ مِرْآةُ الْعَقْلِ، وَالْغُرَّةُ ثَمَرَةُ الْجَهْلِ.",
+"tr": "Disebut dalam kumpulan hikmah, \"Siapa panjang umurnya, berkurang kekuatan badannya dan bertambah kekuatan akalnya.\" Dikatakan pula di dalamnya, \"Hari-hari tidak membiarkan orang bodoh kecuali mendidiknya.\" Sebagian ahli hikmah berkata, \"Cukuplah pengalaman sebagai pendidik, dan bergantinya hari sebagai nasihat.\" Sebagian ahli balaghah berkata, \"Pengalaman adalah cermin akal, dan kelengahan adalah buah kebodohan.\""
+},
+{
+"ar": "وَقَالَ بَعْضُ الْأُدَبَاءِ: كَفٰى مُخْبِرًا عَمَّا بَقِيَ مَا مَضٰى وَكَفٰى عِبَرًا لِّاُوْلِى الَْالْبَابِ مَا جَرَّبُوْا. وَقَالَ بَعْضُ الشُّعَرَاءِ:",
+"tr": "Sebagian sastrawan berkata, \"Cukuplah masa lalu memberi kabar tentang yang akan datang, dan cukuplah apa yang telah dialami menjadi pelajaran bagi orang-orang yang berakal.\" Seorang penyair berkata:"
+},
+{
+"ar": "اَلَمْ تَرَ أَنَّ الْعَقْلَ زَيْنٌ لِأَهْلِهِ * وَلٰكِنَّ تَمَامَ الْعَقْلِ طُوْلُ التَّجَارِبِ وَقَالَ آخَرُ:",
+"tr": "\"Tidakkah engkau lihat bahwa akal adalah perhiasan bagi pemiliknya, tetapi kesempurnaan akal adalah dengan panjangnya pengalaman.\" Yang lain berkata:"
+},
+{
+"ar": "إِذَا طَالَ عُمْرُ الْمَرْءِ فِيْ غَيْرِ آفَةٍ * أَفَادَتْ لَهُ الْأَيَّامُ فِيْ كَرِّها عَقْلًا وَأَمَّا الْوَجْهُ الثَّانِيْ فَقَدْ يَكُوْنُ بِفَرْطِ الذَّكَاءِ وَحُسْنِ الْفِطِنَةِ. وَذٰلِكَ جَوْدَةُ الْحَدْسِ فِيْ زَمَانٍ غَيْرِ مُهْمِلٍ لِلْحَدْسِ، فَإِذَا امْتَزَجَ بِالْعَقْلِ الْغَرِيْزِيِّ صَارَتْ نَتِيْجَتُهُمَا نُمُوَّ الْعَقْلِ الْمُكْتَسَبِ كَالَّذِيْ يَكُوْنُ فِي الْأَحْدَاثِ مِنْ وُفُوْرِ الْعَقْلِ وَجَوْدَةِ الرَّأْيِ، حَتّٰى قَالَ هَرِمُ بْنُ قُطْبَةَ حِيْنَ تَنَافَرَ إِلَيْهِ عَامِرُ بْنُ الطُّفَيْلِ وَعَلْقَمَةُ بْنُ عُلَاثَةَ: عَلَيْكُمْ بِالْحَدِيْثِ السِّنِّ، الْحَدِيْدِ الذِّهْنِ. وَلَعَلَّ هَرِمًا أَرَادَ أَنْ يَدْفَعَهُمَا عَنْ نَفْسِهِ فَاعْتَذَرَ بِمَا قَالَ. لٰكِنْ لَمْ يُنْكَرَا قَوْلَهُ إِذْعَانًا لِلْحَقِّ فَصَارَا إِلٰى أَبِيْ جَهْلٍ لِحَدَاثَةِ سِنِّهِ، وَحِدَةِ ذِهْنِهِ، فَأَبٰى أَنْ يَحْكُمَ بَيْنَهُمَا فَرَجَعَا إِلٰى هَرِمٍ فَحَكَمَ بَيْنَهُمَا.",
+"tr": "\"Bila umur seseorang panjang tanpa tertimpa penyakit, hari-hari dalam perputarannya memberinya akal.\" Adapun jalan kedua, bisa dengan tajamnya kecerdasan dan baiknya pemahaman, yaitu jitunya firasat pada waktu yang tidak membiarkan firasat berlalu. Bila ia bercampur dengan akal bawaan, maka hasil keduanya adalah tumbuhnya akal yang diusahakan, seperti yang terdapat pada anak-anak muda berupa akal yang matang dan pendapat yang jitu. Sampai-sampai Harim bin Quthbah berkata, ketika 'Amir bin Ath-Thufail dan 'Alqamah bin 'Ulatsah mengadukan perselisihan kepadanya, \"Datangilah orang yang muda usianya dan tajam pikirannya.\" Barangkali Harim hendak menolak keduanya dari dirinya, lalu beralasan dengan ucapan itu. Namun keduanya tidak mengingkari ucapannya karena tunduk kepada kebenaran. Lalu keduanya pergi kepada Abu Jahl karena muda usianya dan tajam pikirannya, tetapi ia enggan memutuskan di antara keduanya, maka keduanya kembali kepada Harim, lalu ia memutuskan di antara keduanya."
+},
+{
+"ar": "وَفِيْهِ قَالَ لَبِيْدٌ:",
+"tr": "Tentang dia Labid berkata:"
+},
+{
+"ar": "يَا هَرِمُ ابْنَ الْأَكْرَمِيْنَ مَنْصِبًا * إِنَّكَ قَدْ أُوْتِيْتَ حُكْمًا مُعْجِبَا وَقَدْ قَالَتِ الْعَرَبُ عَلَيْكُمْ بِمُشَاوَرَةِ الشَّبَابِ فَإِنَّهُمْ يُنْتِجُوْنَ رَأْيًا لَمْ يَنَلْهُ طُوْلُ الْقِدَمِ، وَلَا اسْتَوْلَتْ عَلَيْهِ رُطُوْبَةُ الْهَرَمِ.",
+"tr": "\"Wahai Harim putra orang yang paling mulia kedudukannya, sungguh engkau telah diberi hikmah yang mengagumkan.\" Orang Arab berkata, \"Bermusyawarahlah dengan para pemuda, karena mereka menghasilkan pendapat yang belum dimakan lamanya waktu dan belum dikuasai kelembapan usia tua.\""
+},
+{
+"ar": "وَقَدْ قَالَ الشَّاعِرُ:",
+"tr": "Seorang penyair berkata:"
+},
+{
+"ar": "رَأَيْتُ الْعَقْلَ لَمْ يَكُنِ انْتِهَابًا * وَلَمْ يُقْسَمْ عَلٰى عَدَدِ السِّنِيْنَا وَلَوْ أَنَّ السِّنِيْنَ تَقَاسَمَتْهُ * حَوَى الْآبَاءِ أَنْصِبَةَ الْبَنِيْنَا وَحَكَى الْأَصْمَعِيُّ - رَحِمَهُ اللهُ - قَالَ: قُلْتُ لِغُلَامٍ حَدَثٍ مِنْ أَوْلَادِ الْعَرَبِ كَانَ يُحَادِثُنِيْ فَأَمْتَعَنِيْ بِفَصَاحَةٍ وَمَلَاحَةٍ: أَيَسُرُّك أَنْ يَكُوْنَ لَكَ مِائَةُ أَلْفِ دِرْهَمٍ، وَأَنْتَ أَحْمَقُ؟ قَالَ: لَا وَاللهِ. قَالَ: فَقُلْت: وَلِمَ؟ قَالَ: أَخَافُ أَنْ يَجْنِيَ عَلَيَّ حُمْقِيْ جِنَايَةً تَذْهَبُ بِمَالِيْ وَيَبْقٰى عَلَيَّ حُمْقِيْ. فَانْظُرْ إِلٰى هٰذَا الصَّبِيِّ كَيْفَ اسْتَخْرَجَ بِفَرْطِ ذَكَائِهِ، وَاسْتَنْبَطَ بِجَوْدَةِ قَرِيْحَتِهِ مَا لَعَلَّهُ يَدُقُّ عَلٰى مَنْ هُوَ أَكْبَرُ مِنْهُ سِنًّا، وَأَكْثَرُ تَجْرِبَةً.",
+"tr": "\"Aku melihat akal bukan barang rampasan, dan tidak dibagi menurut jumlah tahun.\" \"Seandainya tahun-tahun yang membaginya, niscaya para ayah menguasai bagian anak-anaknya.\" Al-Ashma'i rahimahullah mengisahkan: aku berkata kepada seorang anak muda dari anak-anak Arab yang sedang berbincang denganku dan menyenangkanku dengan kefasihan dan kemanisan bicaranya, \"Senangkah engkau mempunyai seratus ribu dirham sedang engkau dungu?\" Ia menjawab, \"Tidak, demi Allah.\" Aku bertanya, \"Mengapa?\" Ia berkata, \"Aku takut kedunguanku mendatangkan kesalahan yang menghabiskan hartaku, sedang kedunguanku tetap ada padaku.\" Lihatlah anak ini, bagaimana dengan tajamnya kecerdasannya ia mengeluarkan, dan dengan baiknya bakatnya ia menyimpulkan sesuatu yang barangkali samar bagi orang yang lebih tua dan lebih banyak pengalamannya darinya."
+}
+]
+},
+{
+"b": 4,
+"j": "Kisah Kecerdasan dan Ketangkasan",
+"ar": "حِكَايَاتٌ فِي الذَّكَاءِ وَالْفِطْنَةِ",
+"isi": [
+{
+"ar": "وَأَحْسَنُ مِنْ هٰذَا الذَّكَاءِ وَالْفَطِنَةِ مَا حَكَى ابْنُ قُتَيْبَةَ أَنَّ عُمَرَ بْنَ الْخَطَّابِ - رَضِيَ اللهُ عَنْهُ - مَرَّ بِصِبْيَانٍ يَلْعَبُوْنَ وَفِيْهِمْ عَبْدُ اللهِ بنِ الزُّبَيْرِ فَهَرَبُوْا مِنْهُ إِلَّا عَبْدَ اللهِ. فَقَالَ لَهُ عُمَرُ - رَضِيَ اللهُ عَنْهُ -: مَا لَكَ؟ لِمَ لَا تَهرَبُ مَعَ أَصْحَابِك؟ فَقَالَ: يَا أَمِيْرَ الْمُؤْمِنِيْنَ لَمْ أَكُنْ عَلٰى رِيْبَةٍ فَأَخافَك، وَلَمْ يَكُنِ الطَّرِيْقُ ضَيِّقًا فَأُوَسِّعَ لَك. فَانْظُرْ مَا تَضَمَّنَهُ هٰذَا الْجَوَابُ مِنَ الْفِطْنَةِ وَقُوَّةِ الْمِنَّةِ وَحُسْنِ الْبَدِيْهَةِ. كَيْفَ نَفٰى عَنْهُ اللَّوْمَ، وَأَثْبَتَ لَهُ الْحُجَّةَ فَلَيْسَ لِلذَّكَاءِ غَايَةٌ، وَلَا لِجَوْدَةِ الْقَرِيْحَةِ نِهَايَةٌ.",
+"tr": "Yang lebih indah dari kecerdasan dan pemahaman ini ialah yang dikisahkan Ibnu Qutaibah: 'Umar bin Al-Khaththab radhiyallahu 'anhu melewati anak-anak yang sedang bermain, di antara mereka 'Abdullah bin Az-Zubair. Mereka lari darinya kecuali 'Abdullah. 'Umar radhiyallahu 'anhu bertanya kepadanya, \"Mengapa engkau tidak lari bersama teman-temanmu?\" Ia menjawab, \"Wahai Amirul Mukminin, aku tidak berbuat salah sehingga takut kepadamu, dan jalan ini tidak sempit sehingga aku harus melapangkannya untukmu.\" Lihatlah apa yang dikandung jawaban ini berupa pemahaman, kekuatan hati, dan bagusnya spontanitas: bagaimana ia menolak celaan dari dirinya dan menegakkan alasannya. Maka kecerdasan tidak mempunyai puncak, dan bagusnya bakat tidak mempunyai batas akhir."
+},
+{
+"ar": "وَحُكِيَ أَنَّ سُلَيْمَانَ بْنُ عَبْدِ الْمَلِكِ أَمَرَ الْفَرَزْدَقَ بِضَرْبِ أَعْنَاقِ أُسَارٰى مِنَ الرُّوْمِ فَاسْتَعْفَاهُ الْفَرَزْدَقُ فَلَمْ يَفْعَلْ، وَأَعْطَاهُ سَيْفًا لَا يَقْطَعُ شَيْئًا فَقَالَ الْفَرَزْدَقُ بَلْ أَضرِبُهُم بِسَيْفِ أَبِيْ رَغْوَانَ مُجَاشِعٍ، يَعْنِيْ سَيْفَ نَفْسِهِ، فَقَامَ فَضَرَبَ بِهِ عُنُقَ رُوْمِيٍّ مِنْهُمْ فَنَبَا السَّيْفُ عَنْهُ، فَضَحِكَ سُلَيْمَانُ وَمَنْ حَوْلَهُ فَقَالَ الْفَرَزْدَقُ:",
+"tr": "Dikisahkan bahwa Sulaiman bin 'Abdil Malik menyuruh Al-Farazdaq memenggal leher para tawanan Romawi. Al-Farazdaq meminta dibebaskan dari tugas itu, tetapi Sulaiman tidak mengabulkan, dan memberinya pedang yang tidak memotong apa pun. Al-Farazdaq berkata, \"Aku akan memukul mereka dengan pedang Abu Raghwan Mujasyi',\" maksudnya pedangnya sendiri. Lalu ia berdiri dan menebas leher seorang Romawi di antara mereka, tetapi pedang itu meleset, sehingga Sulaiman dan orang-orang di sekitarnya tertawa. Maka Al-Farazdaq berkata:"
+},
+{
+"ar": "أَيُعْجِبُ النّاسُ أَنْ أَضحَكْتُ سَيِّدَهُمْ * خَلِيْفَةَ اللهِ يُسْتَسْقٰى بِهِ الْمَطَرُ لَمْ يَنُبْ سَيْفِيْ مِنْ رُعْبٍ وَلَا دَهَشٍ * عَنِ الْأَسِيْرِ وَلٰكِنْ أَخَّرَ الْقَدَرُ وَلَنْ يُقَدِّمَ نَفْسًا قَبْلَ مَيْتَتِهَا * جَمْعُ الْيَدَيْنِ وَلَا الصَّمْصَامَةُ الذَّكَرُ ثُمَّ غَمَدَ سَيْفَهُ وَهُوَ يَقُوْلُ:",
+"tr": "\"Apakah orang-orang heran bahwa aku membuat junjungan mereka tertawa, khalifah Allah yang dengannya hujan dimohon?\" \"Pedangku tidak meleset dari tawanan karena takut atau gentar, tetapi takdirlah yang menunda.\" \"Gabungan kedua tangan dan pedang yang tajam tidak akan memajukan suatu jiwa sebelum ajalnya.\" Kemudian ia menyarungkan pedangnya sambil berkata:"
+},
+{
+"ar": "مَا إِنْ يُعَابُ سَيّدٌ إِذَا صَبَا * وَلَا يُعَابُ صَارِمٌ إِذَا نَبَا وَلَا يُعَابُ شَاعِرٌ إِذَا كَبَا ثُمَّ جَلَسَ وَهُوَ يَقُوْلُ: كَأَنْ بِابْنِ الْمُرَاغَةِ قَدْ هَجَانِيْ فَقَالَ:",
+"tr": "\"Seorang tuan tidak tercela bila ia condong, dan pedang tajam tidak tercela bila meleset,\" \"dan seorang penyair tidak tercela bila ia tersandung.\" Kemudian ia duduk sambil berkata, \"Seakan-akan putra Al-Maraghah (Jarir) telah mencelaku dengan berkata:\""
+},
+{
+"ar": "بِسَيْفِ أَبِيْ رَغْوَانَ سَيْفِ مُجَاشِعٍ * ضَرَبَتْ وَلَمْ تَضْرِبْ بِسَيْفِ ابْنِ ظَالِمِ ثُمَّ قَامَ فَانْصَرَفَ وَحَضَرَ جَرِيْرٌ وَخُبِّرَ بِالْخَبَرِ وَلَمْ يُنْشَدْ لَهُ الشِّعْرُ فَأَنْشَأَ يَقُوْلُ:",
+"tr": "\"Dengan pedang Abu Raghwan, pedang Mujasyi', engkau menebas, dan engkau tidak menebas dengan pedang Ibnu Zhalim.\" Kemudian ia bangkit dan pergi. Lalu Jarir datang dan diberi tahu kejadian itu, tetapi syair Al-Farazdaq belum dibacakan kepadanya. Maka ia langsung berkata:"
+},
+{
+"ar": "بِسَيْفِ أَبِيْ رَغْوَانَ سَيْفِ مُجَاشِعٍ * ضَرَبَتْ وَلَمْ تَضْرِبْ بِسَيْفِ ابْنِ ظَالِمِ ثُمَّ قَالَ: يَا أَمِيْرَ الْمُؤْمِنِيْنَ كَأَنْ بِابْنِ الْقَيْنِ وَقَدْ أَجَابَنِيْ فَقَالَ:",
+"tr": "\"Dengan pedang Abu Raghwan, pedang Mujasyi', engkau menebas, dan engkau tidak menebas dengan pedang Ibnu Zhalim.\" Kemudian ia berkata, \"Wahai Amirul Mukminin, seakan-akan putra tukang pandai besi itu (Al-Farazdaq) telah menjawabku dengan berkata:\""
+},
+{
+"ar": "وَلَا نَقْتُلُ الْأَسْرٰى وَلٰكِنْ نَفُكّهُمْ * إِذَا أَثْقَلُ الْأَعْنَاقِ حَمْلُ الْمَغَارِمِ فَاسْتَحْسَنَ سُلَيْمَانُ حَدْسَ الْفَرَزْدَقِ عَلٰى جَرِيْرٍ ثُمَّ أُخْبِرَ الْفَرَزدَقُ بِشِعْرِ جَرِيْرٍ وَلَمْ يُخْبِرُهُ بِحَدْسِهِ فَقَالَ الْفَرَزْدَقُ:",
+"tr": "\"Kami tidak membunuh para tawanan, tetapi kami membebaskan mereka, bila memikul tanggungan utang memberatkan leher.\" Sulaiman kagum pada tepatnya firasat Al-Farazdaq tentang Jarir. Kemudian ia memberi tahu Al-Farazdaq syair Jarir tanpa memberi tahunya tentang firasat Jarir. Maka Al-Farazdaq berkata:"
+},
+{
+"ar": "كَذَاكَ سُيُوْفُ الْهِنْدِ تَنْبُوْ ظُبَاتُهَا * وَتَقَطَعُ أَحْيَانًا مَنَاطَ التّمَائِمِ وَلَنْ نَقْتُلَ الْأَسْرٰى وَلٰكِنْ نَفُكّهُمْ * إِذَا أَثْقَلُ الْأَعْنَاقِ حَمْلُ الْمَغَارِمِ وَهَلْ ضَرْبَةُ الرّومِيّ جَاعِلَةٌ لَكُمْ * أَبًا عَنْ كُلَيْبٍ أَوْ أَخًا مِثْلَ دَارِمِ فَشَاعَ حَدِيْثُ الْفَرَزْدَقِ بِهٰذَا حَتّٰى حُكِيَ أَنَّ الْمَهْدِيَّ أُتِيَ بِأَسرى مِنَ الرُّوْمِ فَأَمَرَ بِقَتْلِهِمْ وَكَانَ عِنْدَهُ شَبِيْبُ بْنُ شَيْبَةَ فَقَالَ لَهُ: اضرِب عُنُقَ هٰذَا الْعِلْجِ.",
+"tr": "\"Demikianlah pedang-pedang India, matanya bisa meleset, dan terkadang ia memutus tali gantungan jimat.\" \"Kami tidak akan membunuh para tawanan, tetapi kami membebaskan mereka, bila memikul tanggungan utang memberatkan leher.\" \"Apakah tebasan seorang Romawi menjadikan bagi kalian seorang ayah selain Kulaib, atau seorang saudara seperti Darim?\" Lalu kisah Al-Farazdaq ini tersebar, sampai dikisahkan bahwa Al-Mahdi didatangkan tawanan Romawi lalu memerintahkan agar mereka dibunuh. Di sisinya ada Syabib bin Syaibah. Al-Mahdi berkata kepadanya, \"Penggallah leher orang kafir ini.\""
+},
+{
+"ar": "فَقَالَ: يَا أَمِيْرَ الْمُؤْمِنِيْنَ قَدْ عَلِمْت مَا ابْتُلِيَ بِهِ الْفَرَزْدَقُ فَعُيِّرَ بِهِ قَوْمٌ إِلَى الْيَوْمِ.",
+"tr": "Ia menjawab, \"Wahai Amirul Mukminin, engkau sudah tahu cobaan yang menimpa Al-Farazdaq, sehingga kaumnya dicela karenanya sampai hari ini.\""
+},
+{
+"ar": "فَقَالَ: إِنَّمَا أَرَدْت تَشْرِيْفَك وَقَدْ أَعْفَيْتُك. وَكَانَ أَبُو الْهَوْلِ الشَّاعِرُ حَاضِرًا فَقَالَ:",
+"tr": "Al-Mahdi berkata, \"Aku hanya ingin memuliakanmu, dan aku telah membebaskanmu.\" Abul Haul sang penyair hadir, lalu berkata:"
+},
+{
+"ar": "جَزِعْتُ مِنَ الرُّوْمِيِّ وَهُوَ مُقَيَّدٌ * فَكَيْفَ وَلَوْ لَاقَيْتَهُ وَهُوَ مُطلَقُ دَعَاكَ أَمِيْرُ الْمُؤْمِنِيْنَ لِقَتْلِهِ * فَكَادَ شَبِيْبٌ عِنْدَ ذٰلِكَ يَفْرَقُ تَنَحَّ شَبيبًا عَنْ قِرَاعٍ كَتِيْبَةٍ * وادنُ شَبيبًا مِنْ كَلَامٍ يُلَفِقُ وَلَيْسَ الْعَجَبُ مِنْ كَلَامِ الْفَرَزْدَقِ إِنْ صَحَّ مِنْ جَوْدَةِ الْقَرِيْحَتَيْنِ وَلٰكِنْ مِنِ اتِّفَاقِ الْخَاطِرَيْنِ.",
+"tr": "\"Engkau takut kepada orang Romawi padahal ia terikat, lalu bagaimana seandainya engkau berhadapan dengannya dalam keadaan lepas?\" \"Amirul Mukminin memanggilmu untuk membunuhnya, lalu Syabib hampir gemetar ketakutan karenanya.\" \"Menjauhlah, wahai Syabib, dari beradu dengan pasukan, dan mendekatlah, wahai Syabib, kepada kata-kata yang dirangkai.\" Yang menakjubkan dari ucapan Al-Farazdaq, bila kisah itu sahih, bukanlah dari bagusnya dua bakat, melainkan dari samanya dua lintasan pikiran."
+}
+]
+},
+{
+"b": 5,
+"j": "Jawaban Cerdas dan Batas Kecerdasan",
+"ar": "سُرْعَةُ الْجَوَابِ وَكَمَالُ الْعَقْلِ",
+"isi": [
+{
+"ar": "وَلِمِثْلِ ذٰلِكَ قَالَتِ الْحُكَمَاءُ: آيَةُ الْعَقْلِ سُرْعَةُ الْفَهْمِ، وَغَايَتُهُ إِصابةُ الْوَهمِ، وَلَيْسَ لِمَنْ مُنِحَ جَوْدَةُ الْقَرِيْحَةِ وَسُرْعَةُ الْخَاطِرِ عَجْزٌ عَنْ جَوَابٍ وَإِنْ أُعْضِلَ، كَمَا قِيْلَ لِعَلِيٍّ - رَضِيَ اللهُ عَنْهُ -: كَيْفَ يُحَاسِبُ اللهُ الْعِبَادَ عَلٰى كَثْرَةِ عَدَدِهِمْ؟ قَالَ: كَمَا يَرْزُقُهُمْ عَلٰى كَثْرَةِ عَدَدِهِمْ.",
+"tr": "Karena hal seperti itu para ahli hikmah berkata, \"Tanda akal adalah cepatnya pemahaman, dan puncaknya adalah tepatnya dugaan.\" Orang yang dianugerahi bakat yang bagus dan pikiran yang cepat tidak akan kehabisan jawaban sekalipun pertanyaannya sulit. Seperti ketika 'Ali radhiyallahu 'anhu ditanya, \"Bagaimana Allah menghisab hamba-hamba padahal jumlah mereka sangat banyak?\" Ia menjawab, \"Sebagaimana Dia memberi mereka rezeki padahal jumlah mereka sangat banyak.\""
+},
+{
+"ar": "وَقِيْلَ لِعَبْدِ اللهِ بْنِ عَبَّاسٍ: أَيْنَ تَذْهَبُ الْأَرْوَاحُ إِذَا فَارَقَتِ الْأَجْسَادَ؟ قَالَ: أَيْنَ تَذْهَبُ نَارُ الْمَصَابِيْحِ عِنْدَ فِنَاءِ الْأَدْهَانِ؟ وَهٰذَانِ الْجَوَابَانِ جَوَابَا إِسْكَاتٍ تَضَمَّنَا دَلِيْلَيْ إِذْعَانٍ وَحُجَّتَيْ قَهْرٍ.",
+"tr": "'Abdullah bin 'Abbas ditanya, \"Ke mana perginya ruh bila berpisah dari jasad?\" Ia menjawab, \"Ke mana perginya nyala pelita ketika minyaknya habis?\" Kedua jawaban ini adalah jawaban yang membungkam, mengandung dua dalil yang menundukkan dan dua hujah yang mengalahkan."
+},
+{
+"ar": "وَمِنْ غَيْرِ هٰذَا الْفَنِّ وَإِنْ كَانَ مَسْكِتًا مَا حُكِيَ عَنْ إِبْلِيْسَ - لَعَنَهُ اللهُ - أَنَّهُ حِيْنَ ظَهَرَ لِعِيْسَى ابْنِ مَرْيَمَ - عَلَيْهِ السَّلَامُ - فَقَالَ: أَلَسْت تَقُوْلُ أَنَّهُ لَنْ يُصِيْبَك إِلَّا مَا كَتَبَهُ اللهُ عَلَيْكَ؟ قَالَ: نَعَمْ. قَالَ: فَارْمِ نَفْسَكَ مِنْ ذُرْوَةِ هٰذَا الْجَبَلِ فَإِنَّهُ إِنْ يُقَدَّرْ لَك السَّلَامَةَ تَسلَمْ. فَقَالَ لَهُ: يَا مَلْعُوْنُ إِنَّ لِلّٰهِ أَنْ يَخْتَبِرَ عِبَادَهُ وَلَيْسَ لِلْعَبْدِ أَنْ يَخْتَبِرَ رَبَّهُ.",
+"tr": "Yang di luar jenis ini, sekalipun juga membungkam, ialah kisah tentang Iblis, semoga Allah melaknatnya, ketika ia menampakkan diri kepada 'Isa putra Maryam 'alaihis salam lalu berkata, \"Bukankah engkau mengatakan bahwa tidak akan menimpamu kecuali yang telah Allah tetapkan atasmu?\" 'Isa menjawab, \"Ya.\" Iblis berkata, \"Maka lemparkanlah dirimu dari puncak gunung ini; jika keselamatan ditakdirkan bagimu, engkau akan selamat.\" 'Isa berkata kepadanya, \"Hai makhluk terlaknat, Allah berhak menguji hamba-hamba-Nya, sedangkan hamba tidak berhak menguji Rabbnya.\""
+},
+{
+"ar": "وَمِثْلُ هٰذَا الْجَوَابِ لَا يُسْتَغْرَبُ مِنْ أَنْبِيَاءِ اللهِ تَعَالَى الَّذِيْنَ أَمَدَّهُمْ بِوَحْيِهِ، وَأَيَّدَهُمْ بِنَصْرِهِ، وَإِنَّمَا يُسْتَغْرَبُ مِمَّنْ يَلْجَأُ إِلٰى خَاطِرِهِ وَيُعَوِّلُ عَلٰى بَدِيْهَتِهِ.",
+"tr": "Jawaban seperti ini tidak dianggap aneh dari para nabi Allah Ta'ala yang Dia bekali dengan wahyu-Nya dan Dia kuatkan dengan pertolongan-Nya. Yang dianggap menakjubkan hanyalah bila datang dari orang yang bersandar pada pikirannya sendiri dan mengandalkan spontanitasnya."
+},
+{
+"ar": "وَرَوٰى قُثَمُ بْنُ الْعَبَّاسِ - رَضِيَ اللهُ عَنْهُمَا - قَالَ: قِيْلَ لِعَلِيِّ بْنِ أَبِيْ طَالِبٍ - رَضِيَ اللهُ عَنْهُ -: كَمْ بَيْنَ السَّمَاءِ وَالْأَرْضِ؟ قَالَ: دَعْوَةٌ مُسْتَجَابَةٌ. قِيْلَ: فَكَمْ بَيْنَ الْمَشْرِقِ وَالْمَغْرِبِ؟ قَالَ: مَسِيْرَةُ يَوْمٍ لِلشَّمْسِ. فَكَانَ هٰذَا السُّؤَالُ مِنْ سَائِلِهِ إِمَّا اخْتِبَارًا، وَإِمَّا اسْتِبْصَارًا فَصَدَرَ عَنْهُ مِنَ الْجَوَابِ مَا أَسْكَتَ.",
+"tr": "Qutsam bin Al-'Abbas radhiyallahu 'anhuma meriwayatkan: 'Ali bin Abi Thalib radhiyallahu 'anhu ditanya, \"Berapa jarak antara langit dan bumi?\" Ia menjawab, \"Sejauh satu doa yang dikabulkan.\" Ditanya lagi, \"Berapa jarak antara timur dan barat?\" Ia menjawab, \"Perjalanan matahari sehari.\" Pertanyaan itu dari si penanya bisa jadi untuk menguji, bisa jadi untuk mencari pengertian, lalu keluarlah darinya jawaban yang membuatnya diam."
+},
+{
+"ar": "فَأَمَّا إِذَا اجْتَمَعَ هٰذَانِ الْوَجْهَانِ فِي الْعَقْلِ الْمُكْتَسَبِ وَهُوَ مَا يُنَمِّيْهِ فَرْطُ الذَّكَاءِ بِجَوْدَةِ الْحَدْسِ وَصِحَّةِ الْقَرِيْحَةِ بِحُسْنِ الْبَدِيْهَةِ، مَعَ مَا يُنَمِّيْهِ الِاسْتِعْمَالُ بِطُوْلِ التَّجَارِبِ وَمُرُوْرِ الزَّمَانِ بِكَثْرَةِ الِاخْتِبَارِ، فَهُوَ الْعَقْلُ الْكَامِلُ عَلَى الْإِطْلَاقِ فِي الرَّجُلِ الْفَاضِلِ الِاسْتِحْقَاقَ. رَوٰى أَنَسِ بْنِ مَالِكٍ - رَضِيَ اللهُ عَنْهُ - قَالَ: «أُثنِيَ عَلى رَجُلٍ عِنْدَ رَسُوْلِ اللهِ - صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ - بِخَيْرٍ فَقَالَ: كَيْفَ عَقَلَهُ؟ قَالُوْا: يَا رَسُوْلَ اللهِ إِنَّ مِنْ عِبَادَتِهِ، إِنَّ مِنْ خُلُقِهِ، أَنْ مِنْ فَضْلِهِ، إِنَّ مِنْ أَدَبِهِ. فَقَالَ: كَيْفَ عَقْلُهُ؟ قَالُوْا: يَا رَسُوْلَ اللهِ نُثْنِيْ عَلَيْهِ بِالْعِبَادَةِ، وَأَصْنَافِ الْخَيْرِ وَتَسْأَلُنَا عَنْ عَقْلِهِ؟ فَقَالَ رَسُوْلُ اللهِ - صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ -: إِنَّ الْأَحْمَقَ الْعَابِدَ يُصِيْبُ بِجَهْلِهِ أَعْظَمَ مِنْ فُجُوْرِ الْفَاجِرِ وَإِنَّمَا يُقَرِّبُ النَّاسُ مِنْ رَبِّهِمْ بِالزُّلَفِ عَلٰى قَدْرِ عُقُوْلِهِمْ».",
+"tr": "Adapun bila kedua jalan ini berkumpul pada akal yang diusahakan, yaitu yang ditumbuhkan oleh tajamnya kecerdasan dengan jitunya firasat, sehatnya bakat dengan bagusnya spontanitas, beserta yang ditumbuhkan oleh penggunaan dengan panjangnya pengalaman dan berlalunya waktu dengan banyaknya percobaan, maka itulah akal yang sempurna secara mutlak pada orang yang utama dan layak. Anas bin Malik radhiyallahu 'anhu meriwayatkan: \"Ada seorang lelaki dipuji dengan kebaikan di hadapan Rasulullah shallallahu 'alaihi wa sallam. Beliau bertanya, 'Bagaimana akalnya?' Mereka berkata, 'Wahai Rasulullah, sungguh di antara ibadahnya (begini), di antara akhlaknya (begini), di antara keutamaannya (begini), di antara adabnya (begini).' Beliau bertanya, 'Bagaimana akalnya?' Mereka berkata, 'Wahai Rasulullah, kami memujinya karena ibadah dan berbagai kebaikan, sedang engkau bertanya tentang akalnya?' Maka Rasulullah shallallahu 'alaihi wa sallam bersabda, 'Sesungguhnya orang dungu yang rajin beribadah bisa menimpakan dengan kebodohannya sesuatu yang lebih besar daripada kedurhakaan orang durhaka. Manusia hanya mendekat kepada Rabb mereka dengan kedudukan yang dekat menurut kadar akal mereka.'\""
+},
+{
+"ar": "وَاخْتَلَفَ النَّاسُ فِي الْعَقْلِ الْمُكْتَسَبِ إِذَا تَنَاهِيْ وَزَادَ هَلْ يَكُوْنُ فَضِيْلَةً أَمْ لَا فَقَالَ قَوْمٌ: لَا يَكُوْنُ فَضِيْلَةً؛ لِأَنَّ الْفَضَائِلَ هَيْئَاتٌ مُتَوَسِّطَةٌ بَيْنَ فَضِيْلَتَيْنِ نَاقِصَتَيْنِ، كَمَا أَنَّ الْخَيْرَ تَوَسَّطَ بَيْنَ رَذِيْلَتَيْنِ فَمَا جَاوَزَ التَّوَسُّطَ خَرَجَ عَنْ حَدِّ الْفَضِيْلَةِ. وَقَدْ قَالَتِ الْحُكَمَاءُ لِلْإِسْكَنْدَرِ: أَيُّهَا الْمَلِكُ عَلَيْك بِالِاعْتِدَالِ فِيْ كُلِّ الْأُمُوْرِ، فَإِنَّ الزِّيَادَةَ عَيْبٌ وَالنُّقْصَانَ عَجْزٌ. هٰذَا مَعَ مَا وَرَدَتْ بِهِ السُّنَّةُ عَنْ رَسُوْلِ اللهِ - صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ - أَنَّهُ قَالَ: «خَيْرُ الْأُمُوْرِ أَوْسَاطُهَا». وَقَالَ عَلِيُّ بْنُ أَبِيْ طَالِبٍ - رَضِيَ اللهُ عَنْهُ -: خَيْرُ الْأُمُوْرِ النَّمَطُ الْأَوْسَطُ، إِلَيْهِ يَرْجِعُ الْعَالِيْ، وَمِنْهُ يَلْحَقُ التَّالِيْ.",
+"tr": "Manusia berbeda pendapat tentang akal yang diusahakan bila mencapai puncak dan bertambah, apakah itu keutamaan atau bukan. Sekelompok orang berkata: itu bukan keutamaan, karena keutamaan adalah keadaan pertengahan di antara dua kekurangan, sebagaimana kebaikan berada di tengah antara dua kehinaan; yang melewati pertengahan keluar dari batas keutamaan. Para ahli hikmah berkata kepada Iskandar, \"Wahai raja, hendaklah engkau bersikap seimbang dalam segala perkara, karena berlebihan adalah cacat dan kekurangan adalah kelemahan.\" Ini beserta sunnah dari Rasulullah shallallahu 'alaihi wa sallam bahwa beliau bersabda, \"Sebaik-baik perkara adalah yang pertengahan.\" 'Ali bin Abi Thalib radhiyallahu 'anhu berkata, \"Sebaik-baik perkara adalah jalan yang tengah; kepadanya kembali yang berlebihan, dan dengannya menyusul yang tertinggal.\""
+},
+{
+"ar": "وَقَالَ الشَّاعِرُ:",
+"tr": "Seorang penyair berkata:"
+},
+{
+"ar": "لَا تَذْهَبَنّ فِي الْأُمُوْرِ فَرَطًا * لَا تَسْأَلَنّ إِنْ سَأَلْتَ شَطَطًا وَكُنْ مِنَ النَّاسِ جَمِيْعًا وَسَطًا قَالُوْا: لِأَنَّ زِيَادَةَ الْعَقْلِ تُفْضِيْ بِصَاحِبِهَا إِلَى الدَّهَاءِ وَالْمَكْرِ وَذٰلِكَ مَذْمُوْمٌ وَصَاحِبُهُ مَلُوْمٌ. وَقَدْ أَمَرَ عُمَرُ بْنُ الْخَطَّابِ - رَضِيَ اللهُ عَنْهُ - أَبَا مُوْسَى الْأَشْعَرِيَّ أَنْ يَعْزِلَ زِيَادًا عَنْ وِلَايَتِهِ فَقَالَ زِيَادٌ: يَا أَمِيْرَ الْمُؤْمِنِيْنَ أَعَنْ مَوْجِدةٍ أَوْ خِيَانَةً؟ فَقَالَ: لَا عَنْ وَاحِدَةٍ مِنْهُمَا، وَلٰكِنْ خِفْت أَنْ أَحْمِلَ عَلَى النَّاسِ فَضْلَ عَقْلِك. وَلِأَجْلِ هٰذَا الْمَحْكِيِّ عَنْ عُمَرَ مَا قِيْلَ قَدِيْمًا: إِفْرَاطٌ الْعَقْلُ مُضَرٌّ بِالْجَسَدِ. وَقَالَ بَعْضُ الْحُكَمَاءِ: كَفَاك مِنْ عَقْلِك مَا دَلَّك عَلٰى سَبِيْلِ رُشْدِك. وَقَالَ بَعْضُ الْبُلَغَاءِ: قَلِيْلٌ يَكْفِيْ خَيْرٌ مِنْ كَثِيْرٍ يُطْغِيْ. وَقَالَ آخَرُوْنَ، وَهُوَ أَصَحُّ الْقَوْلَيْنِ: زِيَادَةُ الْعَقْلِ فَضِيْلَةٌ؛ لِأَنَّ الْمُكْتَسَبَ غَيْرُ مَحْدُوْدٍ، وَإِنَّمَا تَكُوْنُ زِيَادَةُ الْفَضَائِلِ الْمَحْمُوْدَةِ نَقْصًا مَذْمُوْمًا؛ لِأَنَّ مَا جَاوَزَ الْحَدَّ لَا يُسَمّٰى فَضِيْلَةً كَالشُّجَاعِ إِذَا زَادَ عَلٰى حَدِّ الشَّجَاعَةِ نُسِبَ إِلَى التَّهَوُّرِ، وَالسَّخِيُّ إِذَا زَادَ عَلٰى حَدِّ السَّخَاءِ نُسِبَ إِلَى التَّبْذِيْرِ.",
+"tr": "\"Jangan engkau melampaui batas dalam segala urusan, dan bila meminta, jangan meminta yang berlebihan.\" \"Jadilah engkau di tengah-tengah dari seluruh manusia.\" Mereka berkata: karena akal yang berlebih membawa pemiliknya kepada kelicikan dan tipu daya, dan itu tercela, pelakunya disalahkan. 'Umar bin Al-Khaththab radhiyallahu 'anhu pernah menyuruh Abu Musa Al-Asy'ari memberhentikan Ziyad dari jabatannya. Ziyad bertanya, \"Wahai Amirul Mukminin, apakah karena marah atau karena khianat?\" 'Umar menjawab, \"Bukan karena salah satunya, tetapi aku khawatir membebani manusia dengan kelebihan akalmu.\" Karena kisah dari 'Umar inilah sejak dahulu dikatakan, \"Berlebihnya akal membahayakan badan.\" Sebagian ahli hikmah berkata, \"Cukuplah bagimu dari akalmu apa yang menunjukkanmu kepada jalan petunjukmu.\" Sebagian ahli balaghah berkata, \"Sedikit yang mencukupi lebih baik daripada banyak yang membuat melampaui batas.\" Yang lain berkata, dan inilah yang lebih sahih dari dua pendapat: akal yang bertambah adalah keutamaan, karena akal yang diusahakan tidak terbatas. Bertambahnya keutamaan yang terpuji menjadi kekurangan yang tercela hanyalah karena yang melewati batas tidak lagi disebut keutamaan, seperti pemberani yang melewati batas keberanian disebut nekat, dan pemurah yang melewati batas kemurahan disebut pemboros."
+},
+{
+"ar": "وَلَيْسَ كَذٰلِكَ حَالَ الْعَقْلِ الْمُكْتَسَبِ؛ لِأَنَّ الزِّيَادَةَ فِيْهِ زِيَادَةُ عِلْمٍ بِالْأُمُوْرِ وَحُسْنُ إِصَابَةٍ بِالظُّنُوْنِ وَمَعْرِفَةُ مَا لَمْ يَكُنْ إِلٰى مَا يَكُوْنُ، وَذٰلِكَ فَضِيْلَةٌ لَا نَقْصٌ. وَقَدْ رُوِيَ عَنِ النَّبِيِّ - صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ - أَنَّهُ قَالَ: «أَفْضَلُ النَّاسِ أَعْقَلُ النَّاسِ». وَرُوِيَ عَنْهُ - صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ - أَنَّهُ قَالَ: «الْعَقْلُ حَيْثُ كَانَ مَأْلُوْفٌ».",
+"tr": "Akal yang diusahakan tidak demikian keadaannya, karena bertambahnya adalah bertambahnya pengetahuan tentang segala urusan, tepatnya dugaan, dan mengenali apa yang belum terjadi dari apa yang akan terjadi; itu adalah keutamaan, bukan kekurangan. Diriwayatkan dari Nabi shallallahu 'alaihi wa sallam bahwa beliau bersabda, \"Manusia paling utama adalah yang paling berakal.\" Diriwayatkan pula dari beliau shallallahu 'alaihi wa sallam bahwa beliau bersabda, \"Akal, di mana pun ia berada, disukai.\""
+},
+{
+"ar": "وَقَدْ قِيْلَ فِيْ تَأْوِيْلِ قَوْلِهِ تَعَالٰى: (قُلْ كُلٌّ يَّعْمَلُ عَلٰى شَاكِلَتِهٖۗ) [الْإِسْرَاءُ: ٨٤] أَيْ بِحَسَبِ عَقْلِهِ. وَقَالَ الْقَاسِمُ بْنُ مُحَمَّدٍ كَانَتِ الْعَرَبُ تَقُوْلُ: مَنْ لَمْ يَكُنْ عَقْلُهُ أَغْلَبَ خِصَالِ الْخَيْرِ عَلَيْهِ، كَانَ حَتْفُهُ فِيْ أَغْلَبِ خِصَالِ الْخَيْرِ عَلَيْهِ. وَقِيْلَ فِيْ مَنْثُوْرِ الْحِكَمِ: كُلُّ شَيْءٍ إِذَا كَثُرَ رَخُصَ إِلَّا الْعَقْلَ فَإِنَّهُ إِذَا كَثُرَ غَلَا.",
+"tr": "Tentang tafsir firman Allah Ta'ala, \"Katakanlah: setiap orang berbuat menurut keadaannya masing-masing\" (Al-Isra': 84), dikatakan: menurut kadar akalnya. Al-Qasim bin Muhammad berkata: dahulu orang Arab mengatakan, \"Siapa yang akalnya tidak menjadi sifat kebaikan yang paling menguasai dirinya, kebinasaannya ada pada sifat kebaikan yang paling menguasai dirinya.\" Disebut dalam kumpulan hikmah, \"Segala sesuatu bila banyak menjadi murah, kecuali akal; bila banyak ia menjadi mahal.\""
+},
+{
+"ar": "وَقَالَ بَعْضُ الْبُلَغَاءِ: أَنَّ الْعَاقِلَ مَنْ عَقْلُهُ فِيْ إِرْشَادٍ، وَمَنْ رَأْيُهُ فِيْ أَمْدَادٍ، فَقَوْلُهُ سَدِيْدٌ، وَفِعْلُهُ حَمِيْدٌ، وَالْجَاهِلُ مَنْ جَهْلُهُ فِيْ إِغْوَاءٍ، وَمَنْ هَوَاهُ فِيْ إِغْرَاءٍ، فَقَوْلُهُ سَقِيْمٌ، وَفِعْلُهُ ذَمِيْمٌ، وَأَنْشَدَنِي ابْنُ لَنْكَكٍ لِأَبِيْهِ.",
+"tr": "Sebagian ahli balaghah berkata, \"Orang berakal adalah orang yang akalnya membimbing dan pendapatnya mendapat bantuan, maka ucapannya lurus dan perbuatannya terpuji. Orang bodoh adalah orang yang kebodohannya menyesatkan dan hawa nafsunya menggoda, maka ucapannya sakit dan perbuatannya tercela.\" Ibnu Lankak membacakan kepadaku syair ayahnya:"
+},
+{
+"ar": "مَنْ لَمْ يَكُنْ أَكْثَرُ عَقْلِهِ * أَهْلَكَهُ أَكْثَرُ مَا فِيْهِ فَأَمَّا الدَّهَاءُ وَالْمَكْرُ فَهُوَ مَذْمُوْمٌ؛ لِأَنَّ صَاحِبَهُ صَرَفَ فَضْلَ عَقْلِهِ إِلَى الشَّرِّ وَلَوْ صَرَفَهُ إِلَى الْخَيْرِ لَكَانَ مَحْمُوْدًا.",
+"tr": "\"Siapa yang sifat terbanyaknya bukan akalnya, ia akan dibinasakan oleh sifat terbanyak yang ada padanya.\" Adapun kelicikan dan tipu daya, itu tercela, karena pelakunya memalingkan kelebihan akalnya kepada keburukan; seandainya ia memalingkannya kepada kebaikan, niscaya ia terpuji."
+},
+{
+"ar": "وَقَدْ ذَكَرَ الْمُغِيْرَةُ بْنُ شُعْبَةَ عُمَرَ بْنَ الْخَطَّابِ فَقَالَ: كَانَ وَاللهِ أَفْضَلَ مِنْ أَنْ يَخْدَعَ، وَأَعْقَلَ مِنْ أَنْ يَخْدَعَ. وَقَالَ عُمَرُ: لَسْتُ بِالْخِبِّ وَلَا يَخْدَعَنِيْ الْخِبُّ. وَاخْتَلَفَ النَّاسُ فِيْمَنْ صَرَفَ فَضْلَ عَقْلِهِ إِلَى الشَّرِّ كَزِيَادٍ، وَأَشْبَاهِهِ مِنَ الدُّهَاةِ، هَلْ يُسَمَّى الدَّاهِيَةُ مِنْهُمْ عَاقِلًا أَمْ لَا.",
+"tr": "Al-Mughirah bin Syu'bah menyebut 'Umar bin Al-Khaththab, lalu berkata, \"Demi Allah, ia terlalu mulia untuk menipu dan terlalu berakal untuk ditipu.\" 'Umar berkata, \"Aku bukan penipu, dan penipu tidak dapat menipuku.\" Manusia berbeda pendapat tentang orang yang memalingkan kelebihan akalnya kepada keburukan, seperti Ziyad dan orang-orang licik semacamnya, apakah si licik itu disebut orang berakal atau tidak."
+},
+{
+"ar": "فَقَالَ بَعْضُهُمْ: أُسَمِّيْهِ عَاقِلًا؛ لِوُجُوْدِ الْعَقْلِ مِنْهُ. وَقَالَ آخَرُوْنَ: لَا أُسَمِّيْهِ عَاقِلًا حَتّٰى يَكُوْنَ خَيْرًا دِيْنًا؛ لِأَنَّ الْخَيْرَ وَالدِّيْنَ مِنْ مُوْجِبَاتِ الْعَقْلِ. فَأَمَّا الشِّرِّيْرُ فَلَا أُسَمِّيْهِ عَاقِلًا وَإِنَّمَا أُسَمِّيْهِ صَاحِبَ رَوِيَّةٍ وَفِكْرٍ.",
+"tr": "Sebagian berkata: aku menyebutnya berakal, karena akal ada padanya. Yang lain berkata: aku tidak menyebutnya berakal sampai ia baik dan beragama, karena kebaikan dan agama termasuk tuntutan akal. Adapun orang jahat, aku tidak menyebutnya berakal, hanya menyebutnya orang yang punya pertimbangan dan pikiran."
+},
+{
+"ar": "وَقَدْ قِيْلَ: الْعَاقِلُ مَنْ عَقَلَ عَنِ اللهِ أَمْرَهُ وَنَهْيَهُ حَتّٰى قَالَ أَصْحَابُ الشَّافِعِيِّ - رَضِيَ اللهُ عَنْهُ - فِيْمَنْ أَوْصٰى بِثُلُثِ مَالِهِ لِأَعْقَلِ النَّاسِ أَنَّهُ يَكُوْنُ مَصْرُوْفًا فِي الزُّهَّادِ؛ لِأَنَّهُمُ انْقَادُوْا لِلْعَقْلِ وَلَمْ يَغْتَرُّوْا بِالْأَمَلِ.",
+"tr": "Dikatakan pula, \"Orang berakal adalah yang memahami dari Allah perintah dan larangan-Nya.\" Sampai para pengikut Asy-Syafi'i radhiyallahu 'anhu berkata tentang orang yang berwasiat sepertiga hartanya untuk manusia yang paling berakal, bahwa harta itu diberikan kepada orang-orang zuhud, karena merekalah yang tunduk kepada akal dan tidak terpedaya angan-angan."
+},
+{
+"ar": "وَرَوٰى لُقْمَانُ بْنُ أَبِيْ عَامِرٍ عَنْ أَبِي الدَّرْدَاءِ أَنَّ رَسُوْلَ اللهِ - صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ - قَالَ: «يَا عُوَيْمِرُ ازْدَدْ عَقْلًا تَزْدَدْ مِنْ رَبِّكَ قُرْبًا. قُلْتُ: بِأَبِيْ أَنْتَ وَأُمِّيْ، وَمَنْ لِيْ بِالْعَقْلِ؟ قَالَ: اجْتَنِبْ مَحَارِمَ اللهِ، وَأَدِّ فَرَائِضَ اللهِ تَكُنْ عَاقِلًا ثُمَّ تَنَفَّلْ بِصَالِحَاتِ الْأَعْمَالِ تَزْدَدْ فِي الدُّنْيَا عَقْلًا وَتَزْدَدْ مِنْ رَبِّكَ قُرْبًا وَبِهِ عِزًّا».",
+"tr": "Luqman bin Abi 'Amir meriwayatkan dari Abud Darda' bahwa Rasulullah shallallahu 'alaihi wa sallam bersabda, \"Wahai 'Uwaimir, tambahlah akalmu, niscaya engkau bertambah dekat kepada Rabbmu.\" Aku berkata, \"Ayah dan ibuku menjadi tebusanmu, bagaimana aku memperoleh akal?\" Beliau bersabda, \"Jauhilah larangan-larangan Allah dan tunaikan kewajiban-kewajiban dari Allah, niscaya engkau menjadi orang berakal. Kemudian tambahkan amalan sunnah yang baik, niscaya engkau bertambah akal di dunia, bertambah dekat kepada Rabbmu, dan mulia karenanya.\""
+},
+{
+"ar": "وَأَنْشَدَنِيْ بَعْضُ أَهْلِ الْأَدَبِ هٰذِهِ الْأَبْيَاتَ، وَذَكَرَ أَنَّهَا لِعَلِيِّ بْنِ أَبِيْ طَالِبٍ - رَضِيَ اللهُ عَنْهُ -:",
+"tr": "Sebagian ahli sastra membacakan kepadaku bait-bait ini dan menyebutkan bahwa ia karya 'Ali bin Abi Thalib radhiyallahu 'anhu:"
+},
+{
+"ar": "إِنَّ الْمَكَارِمَ أَخْلَاقٌ مُطَهَّرَةٌ * فَالْعَقْلُ أَوَّلُهَا وَالدِّيْنُ ثَانِيْهَا وَالْعِلْمُ ثَالِثُهَا وَالْحِلْمُ رَابِعُهَا * وَالْجُوْدُ خَامِسُهَا وَالْعُرْفُ سادِيْها وَالْبِرُّ سَابِعُهَا وَالصَّبْرُ ثَامِنُهَا * وَالشُّكْرُ تَاسِعُهَا وَاللِّيْنُ عَاشِيْهَا وَالنَّفْسُ تَعْلَمُ أَنِّيْ لَا أُصَدِّقُهَا * وَلَسْتُ أَرْشُدُ إِلَّا حِيْنَ أَعْصِيْهَا وَالْعَيْنُ تَعلَمُ فِيْ عَيْنَيْ مُحْدِثِهَا * مَنْ كَانَ مِنْ حِزْبِهَا أَوْ مِنْ أَعَادِيْهَا عَيْنَاكَ قَدْ دَلَّتَا عَيْنَيَّ مِنْكَ عَلٰى * أَشْيَاءَ لَوْلَاهُمَا مَا كُنْتَ تُبْدِيْهَا",
+"tr": "\"Sesungguhnya kemuliaan adalah akhlak yang disucikan; akal yang pertama dan agama yang kedua.\" \"Ilmu yang ketiga, santun yang keempat, kedermawanan yang kelima, dan perbuatan baik yang keenam.\" \"Kebajikan yang ketujuh, sabar yang kedelapan, syukur yang kesembilan, dan kelembutan yang kesepuluh.\" \"Jiwa tahu bahwa aku tidak membenarkannya, dan aku tidak mendapat petunjuk kecuali ketika menyelisihinya.\" \"Mata mengetahui dari kedua mata orang yang mengajaknya bicara, siapa yang termasuk kelompoknya atau termasuk musuhnya.\" \"Kedua matamu telah menunjukkan kepada kedua mataku hal-hal darimu yang seandainya bukan karena keduanya tidak akan engkau tampakkan.\""
+}
+]
+},
+{
+"b": 6,
+"j": "Orang Berakal dan Orang Dungu",
+"ar": "الْعَاقِلُ وَالْأَحْمَقُ",
+"isi": [
+{
+"ar": "وَاعْلَمْ أَنَّ الْعَقْلَ الْمُكْتَسَبَ لَا يَنْفَكُّ عَنِ الْعَقْلِ الْغَرِيْزِيِّ؛ لِأَنَّهُ نَتِيْجَةٌ مِنْهُ. وَقَدْ يَنْفَكُّ الْعَقْلُ الْغَرِيْزِيُّ عَنِ الْعَقْلِ الْمُكْتَسَبِ فَيَكُوْنُ صَاحِبُهُ مَسْلُوْبَ الْفَضَائِلِ، مَوْفُوْرَ الرَّذَائِلِ، كَالْأَنْوَكِ الَّذِيْ لَا يَجِدُ لَهُ فَضِيْلَةً، وَالْأَحْمَقُ الَّذِيْ قَلَّ مَا يَخْلُوْ مِنْ رَذِيْلَةٍ.",
+"tr": "Ketahuilah bahwa akal yang diusahakan tidak terlepas dari akal bawaan, karena ia hasil darinya. Namun akal bawaan bisa terlepas dari akal yang diusahakan, sehingga pemiliknya kosong dari keutamaan dan penuh dengan kehinaan, seperti orang pandir yang tidak didapati padanya satu keutamaan pun, dan orang dungu yang jarang sekali lepas dari suatu kehinaan."
+},
+{
+"ar": "وَقَدْ رُوِيَ عَنِ النَّبِيِّ - صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ - أَنَّهُ قَالَ: «الْأَحْمَقُ كَالْفَخَّارِ لَا يُرَقَّعُ وَلَا يُشَعَّبُ». وَرُوِيَ عَنِ النَّبِيِّ - صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ - أَنَّهُ قَالَ: «الْأَحْمَقُ أَبْغَضُ خَلْقِ اللهِ إِلَيْهِ، إِذْ حَرَّمَهُ أَعَزُّ الْأَشْيَاءِ عَلَيْهِ». وَقَالَ بَعْضُ الْحُكَمَاءِ: الْحَاجَةُ إِلَى الْعَقْلِ أَقْبَحُ مِنَ الْحَاجَةِ إِلَى الْمَالِ، وَقَالَ بَعْضُ الْبُلَغَاءِ: دَوْلَةُ الْجَاهِلِ عِبْرَةُ الْعَاقِلِ، وَقَالَ أَنُوْشِرْوَانَ لِبَزَرْجَمْهَرَ: أَيُّ الْأَشْيَاءِ خَيْرٌ لِلْمَرْءِ؟ قَالَ: عَقْلٌ يَعِيْشُ بِهِ. قَالَ: فَإِنْ لَمْ يَكُنْ؟ قَالَ:",
+"tr": "Diriwayatkan dari Nabi shallallahu 'alaihi wa sallam bahwa beliau bersabda, \"Orang dungu itu seperti tembikar, tidak bisa ditambal dan tidak bisa disambung.\" Diriwayatkan dari Nabi shallallahu 'alaihi wa sallam bahwa beliau bersabda, \"Orang dungu adalah makhluk Allah yang paling dibenci-Nya, karena Dia tidak memberinya sesuatu yang paling mulia di sisi-Nya.\" Sebagian ahli hikmah berkata, \"Membutuhkan akal lebih buruk daripada membutuhkan harta.\" Sebagian ahli balaghah berkata, \"Berkuasanya orang bodoh adalah pelajaran bagi orang berakal.\" Anusyirwan bertanya kepada Buzurjumuhr, \"Apa yang paling baik bagi seseorang?\" Ia menjawab, \"Akal yang dengannya ia hidup.\" Anusyirwan bertanya, \"Jika tidak ada?\" Ia menjawab,"
+},
+{
+"ar": "فَإِخْوَانٌ يَسْتُرُوْنَ عَيْبَهُ. قَالَ: فَإِنْ لَمْ يَكُنْ؟ قَالَ: فَمَالٌ يَتَحَبَّبُ بِهِ إِلَى النَّاسِ. قَالَ: فَإِنْ لَمْ يَكُنْ؟ قَالَ: فَعِيٌّ صَامِتٌ. قَالَ: فَإِنْ لَمْ يَكُنْ؟ قَالَ: فَمَوْتٌ جَارِفٌ.",
+"tr": "\"Saudara-saudara yang menutupi cacatnya.\" \"Jika tidak ada?\" \"Harta yang membuatnya disukai manusia.\" \"Jika tidak ada?\" \"Ketidakfasihan yang membuatnya diam.\" \"Jika tidak ada?\" \"Kematian yang menyapu.\""
+},
+{
+"ar": "وَقَالَ سَابُوْرُ بْنُ أَرْدَشِيْرَ: الْعَقْلُ نَوْعَانِ: أَحَدُهُمَا مَطْبُوْعٌ، وَالْآخَرُ مَسْمُوْعٌ. وَلَا يَصْلُحُ وَاحِدٌ مِنْهُمَا إِلَّا بِصَاحِبِهِ، فَأَخَذَ ذٰلِكَ بَعْضُ الشُّعَرَاءِ فَقَالَ:",
+"tr": "Sabur bin Ardasyir berkata, \"Akal ada dua macam: yang pertama bawaan, yang kedua yang didengar (dipelajari), dan salah satunya tidak baik kecuali dengan yang lain.\" Sebagian penyair mengambil makna itu lalu berkata:"
+},
+{
+"ar": "رَأَيْتُ الْعَقْلَ نَوْعَيْنِ * فَمَسْمُوْعٌ وَمَطْبُوْعٌ وَلَا يَنْفَعُ مَسْمُوْعٌ * إِذَا لَمْ يَكُ مَطْبُوْعُ كَمَا لَا تَنْفَعُ الشَّمْسُ * وَضَوْءُ الْعَيْنِ مَمْنُوْعُ وَقَدْ وَصَفَ بَعْضُ الْأُدَبَاءِ الْعَاقِلَ بِمَا فِيْهِ مِنَ الْفَضَائِلِ، وَالْأَحْمَقَ بِمَا فِيْهِ مِنَ الرَّذَائِلِ، فَقَالَ: الْعَاقِلُ إِذَا والٰى بَذَلَ فِي الْمَوَدَّةِ نَصَرَهُ، وَإِذَا عَادٰى رَفَعَ عَنِ الظُّلْمِ قَدْرَهُ، فَيُسْعِدُ مَوَالِيَهُ بِعَقْلِهِ، وَيَعْتَصِمُ مُعَادِيَهُ بِعَدْلِهِ. إِنْ أَحْسَنَ إِلٰى أَحَدٍ تَرَكَ الْمُطَالَبَةَ بِالشُّكْرِ، وَإِنْ أَسَاءَ إِلَيْهِ مُسِيْءٌ سَبَبَ لَهُ أَسْبَابَ الْعُذْرِ، أَوْ مَنَحَهُ الصَّفْحَ وَالْعَفْوَ.",
+"tr": "\"Aku melihat akal ada dua macam: yang didengar dan yang bawaan.\" \"Yang didengar tidak bermanfaat bila tidak ada yang bawaan,\" \"sebagaimana matahari tidak bermanfaat bila cahaya mata terhalang.\" Sebagian sastrawan menyifati orang berakal dengan keutamaan yang ada padanya dan orang dungu dengan kehinaan yang ada padanya. Ia berkata: Orang berakal bila berteman, ia curahkan pertolongannya dalam kasih sayang; bila bermusuhan, ia angkat dirinya dari berbuat zalim. Temannya berbahagia dengan akalnya, dan musuhnya terlindung dengan keadilannya. Bila berbuat baik kepada seseorang, ia tidak menuntut terima kasih; bila ada orang berbuat buruk kepadanya, ia carikan alasan baginya, atau ia beri maaf dan ampunan."
+},
+{
+"ar": "وَالْأَحْمَقُ ضَالٌّ مُضِلٌّ إِنْ أونِسَ تَكَبَّرَ، وَإِنْ أُوْحِشَ تَكَدَّرَ، وَإِنِ اسْتُنْطِقَ تَخَلَّفَ، وَإِنْ تَرَكَ تَكَلَّفَ. مُجَالَسَتِهِ مِهْنَةً، وَمُعَاتَبَتُهُ مِحْنَةً، وَمُحَاوَرَتُهُ تُعِرُّ، وَمُوَالَاتُهُ تَضُرُّ، وَمُقَارَبَتُهُ عَمًى، وَمُقَارَنَتُهُ شَقَاءِ.",
+"tr": "Orang dungu itu sesat lagi menyesatkan. Bila diakrabi ia sombong, bila dijauhi ia keruh, bila diajak bicara ia tertinggal, bila dibiarkan ia memaksakan diri. Duduk bersamanya adalah kehinaan, menegurnya adalah ujian, berbincang dengannya memalukan, berteman dengannya merugikan, mendekatinya adalah kebutaan, dan menyertainya adalah kesengsaraan."
+},
+{
+"ar": "وَكَانَتْ مُلُوْكُ الْفُرْسِ إِذَا غَضِبَتْ عَلٰى عَاقِلٍ حَبَسَتْهُ مَعَ جَاهِلٍ. وَالْأَحْمَقُ يُسِيْءُ إِلٰى غَيْرِهِ وَيَظُنُّ أَنَّهُ قَدْ أَحْسَنَ إِلَيْهِ فَيُطَالِبُهُ بِالشُّكْرِ، وَيُحْسِنُ إِلَيْهِ فَيَظُنُّ أَنَّهُ قَدْ أَسَاءَ فَيُطَالِبُهُ بِالْوِتْرِ. فَمَسَاوِئُ الْأَحْمَقِ لَا تَنْقَضِيْ وَعُيُوْبُهُ لَا تَتَنَاهٰى وَلَا يَقِفُ النَّظَرُ مِنْهَا إِلٰى غَايَةٍ إِلَّا لُوَّحَتْ مَا وَرَاءَهَا مِمَّا هُوَ أَدْنٰى مِنْهَا، وَأَرْدٰى، وَأَمَرُّ، وَأَدْهٰى.",
+"tr": "Raja-raja Persia dahulu bila marah kepada orang berakal, mereka memenjarakannya bersama orang bodoh. Orang dungu berbuat buruk kepada orang lain dan mengira telah berbuat baik kepadanya, lalu menuntut terima kasih; dan bila orang berbuat baik kepadanya, ia mengira orang itu berbuat buruk, lalu menuntut balas. Keburukan orang dungu tidak habis dan cacatnya tidak berujung; pandangan tidak berhenti pada satu batas darinya kecuali tampak di belakangnya yang lebih rendah, lebih hina, lebih pahit, dan lebih parah."
+},
+{
+"ar": "فَمَا أَكْثَرَ الْعِبَرَ لِمَنْ نَظَرَ، وَأَنْفَعَهَا لِمَنِ اعْتَبَرَ. وَقَالَ الْأَحْنَفُ بْنُ قَيْسٍ: مِنْ كُلِّ شَيْءٍ يُحْفَظُ الْأَحمَقُ إِلَّا مِنْ نَفْسِهِ. وَقَالَ بَعْضُ الْبُلَغَاءِ: إِنَّ الدُّنْيَا رُبَّمَا أَقْبَلَتْ عَلَى الْجَاهِلِ بِالِاتِّفَاقِ، وَأَدْبَرَتْ عَنِ الْعَاقِلِ بِالِاسْتِحْقَاقِ. فَإِنْ أَتَتْكَ مِنْهَا سُهْمَةٌ مَعَ جَهْلٍ، أَوْ فَاتَتْكَ مِنْهَا بُغْيَةٌ مَعَ عَقْلٍ، فَلَا يَحْمِلَنَّكَ ذٰلِكَ عَلَى الرَّغْبَةِ فِي الْجَهْلِ، وَالزُّهْدِ فِي الْعَقْلِ. فَدَوْلَةُ الْجَاهِلِ مِنَ الْمُمْكِنَاتِ، وَدَوْلَةُ الْعَاقِلِ مِنَ الْوَاجِبَاتِ. وَلَيْسَ مَنْ أَمْكَنَهُ شَيْءٌ مِنْ ذَاتِهِ، كَمَنِ اسْتَوْجَبَهُ بِآلَتِهِ، وَأَدَوَاتِهِ.",
+"tr": "Alangkah banyak pelajaran bagi yang memperhatikan, dan alangkah bermanfaatnya bagi yang mengambil pelajaran. Al-Ahnaf bin Qais berkata, \"Orang dungu bisa dijaga dari segala sesuatu kecuali dari dirinya sendiri.\" Sebagian ahli balaghah berkata, \"Dunia terkadang mendatangi orang bodoh secara kebetulan dan meninggalkan orang berakal padahal ia berhak. Jika datang kepadamu suatu bagian darinya disertai kebodohan, atau luput darimu suatu keinginan darinya disertai akal, janganlah itu membawamu menginginkan kebodohan dan meninggalkan akal. Kejayaan orang bodoh termasuk hal yang mungkin terjadi, sedangkan kejayaan orang berakal termasuk hal yang semestinya. Orang yang mendapat sesuatu karena kebetulan tidak sama dengan orang yang berhak atasnya karena bekal dan kemampuannya.\""
+},
+{
+"ar": "وَبَعْدُ فَدَوْلَةُ الْجَاهِلِ كَالْغَرِيْبِ الَّذِيْ يَحِنُّ إِلَى النُّقْلَةِ، وَدَوْلَةُ الْعَاقِلِ كَالنَّسِيْبِ الَّذِيْ يَحِنُّ إِلَى الْوَصْلَةِ. فَلَا يَفْرَحُ الْمَرءُ بِحالةٍ جَلِيْلَةٍ نَالَهَا بِغَيْرِ عَقْلٍ، وَمَنْزِلَةٍ رَفِيْعَةٍ حَلَّهَا بِغَيْرِ فَضْلٍ. فَإِنَّ الْجَهْلَ يُنَزِّلُهُ مِنْهَا، وَيُزِيْلُهُ عَنْهَا، وَيَحُطُّهُ إِلٰى رُتْبَتِهِ، وَيَرُدُّهُ إِلٰى قِيْمَتِهِ، بَعْدَ أَنْ تَظْهَرَ عُيُوْبُهُ، وَتَكْثُرَ ذُنُوْبُهُ، وَيَصِيْرَ مَادِحُهُ هَاجِيًا، وَوَلِيُّهُ مُعَادِيًا.",
+"tr": "Selanjutnya, kejayaan orang bodoh seperti orang asing yang rindu untuk pindah, sedangkan kejayaan orang berakal seperti kerabat yang rindu untuk bersambung. Maka janganlah bergembira seseorang dengan keadaan agung yang ia peroleh tanpa akal, dan kedudukan tinggi yang ia tempati tanpa keutamaan; karena kebodohan akan menurunkannya darinya, menyingkirkannya darinya, menjatuhkannya ke derajatnya, dan mengembalikannya kepada nilainya, setelah tampak cacat-cacatnya dan banyak dosa-dosanya, sehingga pemujinya menjadi pencelanya dan sahabatnya menjadi musuhnya."
+},
+{
+"ar": "وَاعْلَمْ أَنَّهُ بِحَسَبِ مَا يُنْشَرُ مِنْ فَضَائِلِ الْعَاقِلِ، كَذٰلِكَ يَظْهَرُ مِنْ رَذَائِلِ الْجَاهِلِ، حَتّٰى يَصِيْرَ مَثَلًا فِي الْغَابِرِيْنَ، وَحَدِيْثًا فِي الْأُخِرِيْنَ، مَعَ هَتْكِهِ فِيْ عَصْرِهِ، وَقُبْحِ ذِكْرِهِ فِيْ دَهْرِهِ، كَالَّذِيْ رَوَاهُ عَطَاءٌ عَنْ جَابِرٍ قَالَ: كَانَ فِيْ بَنِيْ إِسْرَائِيْلَ رَجُلٌ لَهُ حِمَارٍ. فَقَالَ: يَا رَبِّ لَوْ كَانَ لَكَ حِمَارٌ لَعَلَفْتُهُ مَعَ حِمَارِيْ. فَهَمَّ بِهِ نَبِيٌّ مِنْ أَنْبِيَاءِ اللهِ، فَأَوْحَى اللهُ إِلَيْهِ: إِنَّمَا أُثِيْبَ كُلَّ إِنْسَانٍ عَلٰى قَدْرِ عَقْلِهِ.",
+"tr": "Ketahuilah bahwa sebanyak keutamaan orang berakal disebarkan, sebanyak itu pula kehinaan orang bodoh tampak, sehingga ia menjadi perumpamaan bagi generasi yang lalu dan cerita bagi generasi yang kemudian, di samping terbongkar aibnya pada masanya dan buruk sebutannya pada zamannya. Seperti yang diriwayatkan 'Atha' dari Jabir, ia berkata: \"Di kalangan Bani Israil ada seorang lelaki yang mempunyai keledai. Ia berkata, 'Wahai Rabbku, seandainya Engkau mempunyai keledai, niscaya aku beri makan bersama keledaiku.' Seorang nabi Allah hendak bertindak terhadapnya, lalu Allah mewahyukan kepadanya, 'Aku hanya memberi balasan kepada setiap manusia menurut kadar akalnya.'\""
+},
+{
+"ar": "وَاسْتَعْمَلَ مُعَاوِيَةُ رَجُلًا مِنْ كَلْبٍ فَذُكِرَ الْمَجُوْسُ يَوْمًا عِنْدَهُ فَقَالَ: لَعَنَ اللهُ الْمَجُوْسَ يَنْكِحُوْنَ أُمَّهَاتِهِمْ، وَاللهِ لَوْ أُعْطِيْت عَشَرَةَ آلَافِ دِرْهَمٍ مَا نَكَحَتْ أُمِّيْ. فَبَلَغَ ذٰلِكَ مُعَاوِيَةَ فَقَالَ: - قَبَّحَهُ اللهُ - أَتَرَوْنَهُ لَوْ زَادُوْهُ فَعَلَ؟ وَعَزَلَهُ وَوَلَّى الرَّبِيْعَ الْعَامِرِيَّ - وَكَانَ مِنَ النَّوْكٰى - عَلٰى سَائِرِ الْيَمَامَةِ فَأَقَادَ كَلْبًا بِكَلْبٍ فَقَالَ فِيْهِ الشَّاعِرُ:",
+"tr": "Mu'awiyah mengangkat seorang lelaki dari suku Kalb sebagai pejabat. Suatu hari orang Majusi disebut di sisinya, lalu ia berkata, \"Semoga Allah melaknat orang Majusi, mereka menikahi ibu mereka. Demi Allah, seandainya aku diberi sepuluh ribu dirham, aku tidak akan menikahi ibuku.\" Hal itu sampai kepada Mu'awiyah, lalu ia berkata, \"Semoga Allah memburukkannya! Menurut kalian, seandainya mereka menambahnya, apakah ia akan melakukannya?\" Lalu Mu'awiyah memberhentikannya. Ia juga mengangkat Ar-Rabi' Al-'Amiri, yang termasuk orang pandir, atas seluruh Yamamah, lalu ia menjatuhkan qishash atas seekor anjing dengan seekor anjing. Maka seorang penyair berkata tentangnya:"
+},
+{
+"ar": "شَهِدْتُ بِأَنّ اللهَ حَقّا لِقَاؤُهُ * وَأَنّ الرّبِيْعَ الْعَامِرِيّ رَقِيْعُ أَقَادَ لَنَا كَلْبًا بِكَلْبِ وَلَمْ يَدَعْ * دِماءَ كِلابِ الْمُسْلِمِيْنَ تَضِيْعُ وَلَيْسَ لِمُعَارِ الْجَهْلِ غَايَةٌ، وَلَا لِمَضَارِّ الْحُمْقِ نِهَايَةٌ.",
+"tr": "\"Aku bersaksi bahwa pertemuan dengan Allah itu benar, dan bahwa Ar-Rabi' Al-'Amiri itu pandir.\" \"Ia menjatuhkan qishash untuk kami atas seekor anjing dengan seekor anjing, dan tidak membiarkan darah anjing kaum muslimin tersia-sia.\" Kebodohan yang melekat tidak mempunyai puncak, dan bahaya kedunguan tidak mempunyai batas akhir."
+},
+{
+"ar": "قَالَ الشَّاعِرُ:",
+"tr": "Seorang penyair berkata:"
+},
+{
+"ar": "لِكُلِّ دَاءٍ دَوَاءٌ يُسْتَطَبُّ بِهِ * إِلَّا الْحَمَاقَةَ أَعْيَتْ مَنْ يُدَاوِيْهَا",
+"tr": "\"Setiap penyakit ada obat yang dapat menyembuhkannya, kecuali kedunguan; ia melelahkan orang yang mengobatinya.\""
+}
+]
+},
+{
+"b": 7,
+"j": "Mencela Hawa Nafsu",
+"ar": "ذَمُّ الْهَوَى",
+"isi": [
+{
+"ar": "الْهَوٰى فَصْلٌ: وَأَمَّا الْهَوٰى فَهُوَ عَنِ الْخَيْرِ صَادٌ، وَلِلْعَقْلِ مُضَادٌّ؛ لِأَنَّهُ يُنْتِجُ مِنَ الْأَخْلَاقِ قَبَائِحَهَا، وَيُظْهِرُ مِنَ الْأَفْعَالِ فَضَائِحَهَا، وَيَجْعَلُ سِتْرَ الْمُرُوْءَةِ مَهْتُوْكًا، وَمَدْخَلَ الشَّرِّ مَسْلُوْكًا. قَالَ عَبْدُ اللهِ بْنِ عَبَّاسٍ - رَضِيَ اللهُ عَنْهُمَا -: الْهَوٰى إِلٰهٌ يُعْبَدُ مِنْ دُوْنِ اللهِ. ثُمَّ تَلَا: (أَفَرَأَيْتَ مَنِ اتَّخَذَ إِلٰهَهُ هَوَاهُ) [الْجَاثِيَةَ: ٢٣] وَقَالَ عِكْرِمَةُ فِيْ قَوْلِهِ تَعَالٰى: (وَلٰكِنَّكُمْ فَتَنْتُمْ اَنْفُسَكُمْ) [الْحَدِيْدَ: ١٤] يَعْنِيْ بِالشَّهَوَاتِ (وَتَرَبَّصْتُمْ) [الْحَدِيْدَ: ١٤] يَعْنِيْ بِالتَّوْبَةِ (وَارْتَبْتُمْ) [الْحَدِيْدَ: ١٤] يَعْنِيْ فِيْ أَمْرِ اللهِ (وَغَرَّتْكُمُ الْاَمَانِيُّ) [الْحَدِيْدُ: ١٤] يَعْنِيْ بِالتَّسْوِيْفِ (حَتّٰى جَاۤءَ اَمْرُ اللّٰهِ) [الْحَدِيْدِ: ١٤] يَعْنِي الْمَوْتَ (وَغَرَّكُمْ بِاللّٰهِ الْغَرُوْرُ) [الْحَدِيْدَ: ١٤] يَعْنِي الشَّيْطَانَ.",
+"tr": "(Hawa nafsu) Pasal: Adapun hawa nafsu, ia menghalangi dari kebaikan dan berlawanan dengan akal; karena ia melahirkan akhlak yang paling buruk, menampakkan perbuatan yang paling memalukan, merobek tirai kehormatan diri, dan menjadikan pintu keburukan dilalui. 'Abdullah bin 'Abbas radhiyallahu 'anhuma berkata, \"Hawa nafsu adalah tuhan yang disembah selain Allah.\" Kemudian ia membaca, \"Maka pernahkah engkau melihat orang yang menjadikan hawa nafsunya sebagai tuhannya?\" (Al-Jatsiyah: 23). Tentang firman Allah Ta'ala, \"Tetapi kamu mencelakakan dirimu sendiri\" (Al-Hadid: 14), 'Ikrimah berkata: yaitu dengan syahwat; \"dan kamu menunggu\" yaitu menunda tobat; \"dan kamu ragu\" yaitu ragu tentang urusan Allah; \"dan kamu ditipu oleh angan-angan kosong\" yaitu dengan menunda-nunda; \"sampai datang ketetapan Allah\" yaitu kematian; \"dan penipu telah memperdayakan kamu tentang Allah\" yaitu setan."
+},
+{
+"ar": "وَرُوِيَ عَنِ النَّبِيِّ - صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ - أَنَّهُ قَالَ: «طَاعَةُ الشَّهْوَةِ دَاءٌ، وَعِصْيَانُهَا دَوَاءٌ». وَقَالَ عُمَرُ بْنُ الْخَطَّابِ - رَضِيَ اللهُ عَنْهُ -: اقْدَعُوْا هٰذِهِ النُّفُوْسَ عَنْ شَهَوَاتِهَا فَإِنَّهَا طَلَّاعَةٌ تَنْزِعُ إِلٰى شَرِّ غَايَةٍ. إِنَّ هٰذَا الْحَقَّ ثَقِيْلٌ مُرِيٌّ، وَإِنَّ الْبَاطِلَ خَفِيْفٌ وَبِيٌّ، وَتَرْكُ الْخَطِيْئَةِ خَيْرٌ مِنْ مُعَالَجَةِ التَّوْبَةِ وَرُبَّ نَظْرَةٍ زَرَعَتْ شَهْوَةً، وَشَهْوَةٍ سَاعَةٍ أَوْرَثَتْ حُزْنًا طَوِيْلًا.",
+"tr": "Diriwayatkan dari Nabi shallallahu 'alaihi wa sallam bahwa beliau bersabda, \"Menaati syahwat adalah penyakit, dan menentangnya adalah obat.\" 'Umar bin Al-Khaththab radhiyallahu 'anhu berkata, \"Kekanglah jiwa-jiwa ini dari syahwatnya, karena ia suka melongok, condong kepada tujuan yang paling buruk. Kebenaran ini berat tetapi enak akibatnya, sedangkan kebatilan ringan tetapi membawa penyakit. Meninggalkan kesalahan lebih baik daripada mengobatinya dengan tobat. Berapa banyak satu pandangan menanamkan syahwat, dan syahwat sesaat mewariskan kesedihan yang panjang.\""
+},
+{
+"ar": "وَقَالَ عَلِيُّ بْنُ أَبِيْ طَالِبٍ - رَضِيَ اللهُ عَنْهُ -: أَخَافُ عَلَيْكُمُ اثْنَيْنِ: اتِّبَاعَ الْهَوٰى وَطُوْلَ الْأَمَلِ. فَإِنَّ اتِّبَاعَ الْهَوٰى يَصُدُّ عَنِ الْحَقِّ وَطُوْلَ الْأَمَلِ يُنْسِي الْآخِرَةَ. وَقَالَ الشَّعْبِيُّ: إِنَّمَا سُمِّيَ الْهَوٰى هَوًى؛ لِأَنَّهُ يَهْوِيْ بِصَاحِبِهِ.",
+"tr": "'Ali bin Abi Thalib radhiyallahu 'anhu berkata, \"Aku mengkhawatirkan dua hal atas kalian: mengikuti hawa nafsu dan panjang angan-angan. Mengikuti hawa nafsu menghalangi dari kebenaran, dan panjang angan-angan membuat lupa akhirat.\" Asy-Sya'bi berkata, \"Hawa nafsu disebut hawa karena ia menjatuhkan pemiliknya.\""
+},
+{
+"ar": "وَقَالَ أَعْرَابِيٌّ: الْهَوٰى هَوَانٌ وَلٰكِنْ غَلِطَ بِاسْمِهِ، فَأَخَذَهُ الشَّاعِرُ وَقَالَ:",
+"tr": "Seorang Arab Badui berkata, \"Hawa (nafsu) adalah hawan (kehinaan), hanya namanya yang keliru.\" Seorang penyair mengambil ucapan itu lalu berkata:"
+},
+{
+"ar": "إِنَّ الْهَوَانَ هُوَ الْهَوٰى قُلِبَ اسْمَهُ * فَإِذَا هَوِيْتَ فَقَدْ لَقِيْتَ هَوَانَا وَقِيْلَ فِيْ مَنْثُوْرِ الْحِكَمِ: مَنْ أَطَاعَ هَوَاهُ، أَعْطٰى عَدُوَّهُ مُناهُ. وَقَالَ بَعْضُ الْحُكَمَاءِ: الْعَقْلُ صَدِيْقٌ مَقْطُوْعٌ، وَالْهَوٰى عَدُوٌّ مَتْبُوْعٌ.",
+"tr": "\"Sesungguhnya kehinaan itulah hawa nafsu, hanya namanya yang dibalik; bila engkau menuruti hawa, sungguh engkau telah menemui kehinaan.\" Disebut dalam kumpulan hikmah, \"Siapa menaati hawa nafsunya, ia memberi musuhnya apa yang diangankannya.\" Sebagian ahli hikmah berkata, \"Akal adalah sahabat yang diputus hubungannya, dan hawa nafsu adalah musuh yang diikuti.\""
+},
+{
+"ar": "وَقَالَ بَعْضُ الْبُلَغَاءُ أَفْضَلُ النَّاسِ مَنْ عَصٰى هَوَاهُ، وَأَفْضَلُ مِنْهُ مَنْ رَفَضَ دُنْيَاهُ. وَقَالَ هِشامُ بنُ عَبْدِ الْمَلِكِ بْنِ مَرْوَانَ:",
+"tr": "Sebagian ahli balaghah berkata, \"Manusia paling utama adalah yang menentang hawa nafsunya, dan yang lebih utama darinya adalah yang menolak dunianya.\" Hisyam bin 'Abdil Malik bin Marwan berkata:"
+},
+{
+"ar": "إِذَا أَنْتَ لَمْ تَعْصِ الْهَوٰى قَادَكَ الْهَوٰى * إِلٰى كُلِّ مَا فِيْهِ عَلَيْكَ مَقَالُ قَالَ ابْنُ الْمُعْتَزّ - رَحِمَهُ اللهُ -: لَمْ يَقُلْ هِشامُ بنُ عَبْدِ الْمَلِكِ سِوى هٰذا الْبَيْتَ. وَقَالَ الشَّاعِرُ:",
+"tr": "\"Bila engkau tidak menentang hawa nafsu, hawa nafsu akan menuntunmu kepada segala yang membuatmu menjadi bahan omongan.\" Ibnul Mu'tazz rahimahullah berkata, \"Hisyam bin 'Abdil Malik tidak pernah mengucapkan syair selain bait ini.\" Seorang penyair berkata:"
+},
+{
+"ar": "إِذَا مَا رَأَيْتَ الْمَرْءَ يَعْتَادُهُ الْهَوٰى * فَقَدْ ثَكِلَتْهُ عِنْدَ ذَاكَ ثَوَاكِلُهُ وَقَدْ أَشْمَتَ الْأَعْدَاء جَهْلا بِنَفْسِهِ * وَقَدْ وَجَدَتْ فِيْهِ مَقَالا عَوَاذِلُهُ وَمَا يَرْدَعُ النَّفْسَ اللَّجوجَ عَنِ الْهَوٰى * مِنَ النَّاسِ إِلَّا حَازِمُ الرَّأْيِ كَامِلُهُ فَلَمَّا كَانَ الْهَوٰى غَالِبًا وَإِلٰى سَبِيْلِ الْمَهَالِكِ مَوْرِدًا جَعَلَ الْعَقْلَ عَلَيْهِ رَقِيْبًا مُجَاهِدًا يُلَاحِظُ عَثْرَةَ غَفْلَتِهِ، وَيَدْفَعُ بَادِرَةَ سَطْوَتِهِ، وَيَدْفَعُ خِدَاعَ حِيْلَتِهِ؛ لِأَنَّ سُلْطَانَ الْهَوٰى قَوِيٌّ، وَمُدْخِلٌ مَكرِهِ خَفِيٌّ. وَمِنْ هٰذَيْنِ الْوَجْهَيْنِ يُؤْتَى الْعَاقِلُ حَتّٰى تَنْفُذَ أَحْكَامُ الْهَوٰى عَلَيْهِ أَعْنِيْ بِأَحَدِ الْوَجْهَيْنِ: قُوَّةَ سُلْطَانِهِ وَبِالْآخَرِ خَفاءُ مَكْرِهِ.",
+"tr": "\"Bila engkau melihat seseorang dibiasakan oleh hawa nafsu, maka saat itu para peratapnya telah kehilangan dia.\" \"Karena kebodohannya terhadap dirinya, ia telah membuat musuh-musuh gembira, dan para pencelanya mendapat bahan omongan tentangnya.\" \"Tidak ada yang dapat menahan jiwa yang keras kepala dari hawanya di antara manusia kecuali orang yang teguh dan sempurna pendapatnya.\" Karena hawa nafsu itu dominan dan mengantarkan ke jalan kebinasaan, Allah menjadikan akal sebagai pengawas yang berjuang menghadapinya: memperhatikan ketergelinciran saat ia lengah, menolak serangan mendadaknya, dan menangkis tipu dayanya; karena kekuasaan hawa nafsu itu kuat dan jalan masuk tipunya tersembunyi. Dari dua sisi inilah orang berakal didatangi sampai hukum-hukum hawa berlaku atasnya, maksudku: salah satunya kuatnya kekuasaannya, dan yang lain halusnya tipu dayanya."
+},
+{
+"ar": "فَأَمَّا الْوَجْهُ الْأَوَّلُ فَهُوَ أَنْ يَقْوٰى سُلْطَانُ الْهَوٰى بِكَثْرَةِ دَوَاعِيْهِ حَتّٰى يَسْتَوْلِيَ عَلَيْهِ مُغَالَبَةُ الشَّهَوَاتِ فَيَكِلُّ الْعَقْلُ عَنْ دَفْعِهَا، وَيَضْعُفُ عَنْ مَنْعِهَا، مَعَ وُضُوْحِ قُبْحِهَا فِي الْعَقْلِ الْمَقْهُوْرِ بِهَا، وَهٰذَا يَكُوْنُ فِي الْأَحْدَاثِ أَكْثَرَ وَعَلَى الشَّبَابِ أَغْلَبَ؛ لِقُوَّةِ شَهَوَاتِهِمْ؛ وَكَثْرَةِ دَوَاعِي الْهَوَى الْمُتَسَلِّطِ عَلَيْهِمْ وَإِنَّهُمْ رُبَّمَا جَعَلُوا الشَّبَابَ عُذْرًا لَهُمْ، كَمَا قَالَ مُحَمَّدُ بْنُ بَشِيْرٍ:",
+"tr": "Adapun sisi pertama, yaitu kekuasaan hawa menjadi kuat karena banyaknya pendorongnya sampai ia dikuasai oleh desakan syahwat; akal pun lelah menolaknya dan lemah mencegahnya, padahal keburukannya jelas bagi akal yang dikalahkan olehnya. Ini lebih banyak pada anak muda dan lebih dominan pada para pemuda, karena kuatnya syahwat mereka dan banyaknya pendorong hawa yang menguasai mereka. Terkadang mereka menjadikan masa muda sebagai alasan, sebagaimana kata Muhammad bin Basyir:"
+},
+{
+"ar": "كُلٌّ يَرٰى أَنَّ الشَّبَابَ لَهُ * فِيْ كُلِّ مَبْلَغٍ لَذَّةٍ عُذْرًا وَلِذٰلِكَ قَالَ بَعْضُ الْحُكَمَاءِ: الْهَوٰى مَلَكٌ غَشُوْمٌ، وَمُتَسَلِّطٌ ظَلُوْمٌ. وَقَالَ بَعْضُ الْأُدَبَاءِ: الْهَوٰى عَسُوْفٌ، وَالْعَدْلُ مَأْلُوْفٌ. وَقَالَ بَعْضُ الشُّعَرَاءِ:",
+"tr": "\"Setiap orang memandang bahwa masa muda menjadi alasan baginya pada setiap puncak kelezatan.\" Karena itu sebagian ahli hikmah berkata, \"Hawa nafsu adalah raja yang sewenang-wenang dan penguasa yang zalim.\" Sebagian sastrawan berkata, \"Hawa nafsu itu serampangan, sedangkan keadilan itu disukai.\" Seorang penyair berkata:"
+},
+{
+"ar": "يَا عَاقِلًا أَرْدَى الْهَوٰى عَقْلَهُ * مَا لَكَ قَد سُدَّتْ عَلَيْكَ الْأُمُوْرُ أَتَجْعَلُ الْعَقْلَ أَسِيْرَ الْهَوٰى * إِنَّمَا الْعَقْلُ عَلَيْهِ أَمِيْرُ وَحَسْمُ ذٰلِكَ أَنْ يَسْتَعِيْنَ بِالْعَقْلِ عَلَى النَّفْسِ النُّفُوْرَةِ فَيُشْعِرُهَا مَا فِيْ عَوَاقِبِ الْهَوٰى مِنْ شِدَّةِ الضَّرَرِ، وَقُبْحِ الْأَثَرِ، وَكَثْرَةِ الْإِجْرَامِ، وَتَرَاكُمِ الْآثَامِ. فَقَدْ قَالَ النَّبِيُّ - صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ -: «حُفَّتِ الْجَنَّةُ بِالْمَكَارِهِ وَحُفَّتِ النَّارُ بِالشَّهَوَاتِ». أَخْبَرَ أَنَّ الطَّرِيْقَ إِلَى الْجَنَّةِ احْتِمَالُ الْمَكَارِهِ، وَالطَّرِيْقُ إِلَى النَّارِ اتِّبَاعُ الشَّهَوَاتِ.",
+"tr": "\"Wahai orang berakal yang akalnya dibinasakan hawa nafsu, mengapa segala urusan tertutup bagimu?\" \"Apakah engkau menjadikan akal tawanan hawa nafsu? Sesungguhnya akallah pemimpin atasnya.\" Memutus hal itu ialah dengan meminta bantuan akal menghadapi jiwa yang liar, lalu menyadarkannya tentang apa yang ada pada akibat hawa nafsu berupa besarnya bahaya, buruknya bekas, banyaknya kejahatan, dan bertumpuknya dosa. Nabi shallallahu 'alaihi wa sallam bersabda, \"Surga dikelilingi hal-hal yang tidak disukai, dan neraka dikelilingi syahwat.\" Beliau memberitakan bahwa jalan ke surga adalah menanggung hal yang tidak disukai, dan jalan ke neraka adalah mengikuti syahwat."
+}
+]
+},
+{
+"b": 8,
+"j": "Cara Menundukkan Hawa Nafsu",
+"ar": "قَهْرُ الْهَوَى",
+"isi": [
+{
+"ar": "قَالَ عَلِيُّ بْنُ أَبِيْ طَالِبٍ - رَضِيَ اللهُ عَنْهُ -: إِيَّاكُمْ وَتَحْكِيْمَ الشَّهَوَاتِ عَلٰى أَنْفُسِكُمْ فَإِنَّ عَاجِلَهَا ذَمِيْمٌ، وَآجِلَهَا وَخِيْمٌ، فَإِنْ لَمْ تَرَهَا تَنْقَادُ بِالتَّحْذِيْرِ وَالْإِرْهَابِ، فَسَوِّفْهَا بِالتَّأْمِيْلِ وَالْإِرْغَابِ، فَإِنَّ الرَّغْبَةَ وَالرَّهْبَةَ إِذَا اجْتَمَعَا عَلَى النَّفْسِ ذَلَّتْ لَهُمَا وَانْقَادَتْ. وَقَدْ قَالَ ابْنُ السَّمَّاكِ: كُنْ لِهَوَاكَ مُسَوِّفًا، وَلِعَقْلِك مُسْعِفًا، وَانْظُرْ إِلٰى مَا تَسوءُ عَاقِبَتُهُ فَوَطِّنْ نَفْسَك عَلٰى مُجَانَبَتِهِ فَإِنْ تَرَكَ النَّفْسَ وَمَا تَهْوٰى دَاؤُهَا، وَتَرَكَ مَا تَهْوٰى دَوَاؤُهَا، فَاصْبِرْ عَلَى الدَّوَاءِ، كَمَا تَخَافُ مِنَ الدَّاءِ.",
+"tr": "'Ali bin Abi Thalib radhiyallahu 'anhu berkata, \"Jangan kalian jadikan syahwat sebagai hakim atas diri kalian, karena yang disegerakannya tercela dan yang ditangguhkannya membinasakan. Jika engkau tidak melihat jiwa tunduk dengan peringatan dan ancaman, bujuklah ia dengan harapan dan rangsangan; sebab bila harapan dan takut berkumpul pada jiwa, ia akan merendah dan tunduk kepada keduanya.\" Ibnus Sammak berkata, \"Terhadap hawa nafsumu, jadilah orang yang menunda; terhadap akalmu, jadilah orang yang menolong. Lihatlah apa yang akibatnya buruk, lalu mantapkan dirimu untuk menjauhinya; karena membiarkan jiwa bersama yang diinginkannya adalah penyakitnya, dan meninggalkan yang diinginkannya adalah obatnya. Maka bersabarlah atas obat sebagaimana engkau takut kepada penyakit.\""
+},
+{
+"ar": "وَقَالَ الشَّاعِرُ:",
+"tr": "Seorang penyair berkata:"
+},
+{
+"ar": "صَبَرْتُ عَلَى الْأَيَّامِ حَتّٰى تَوَلَّتْ * وَأَلْزَمْتُ نَفْسِيْ صَبْرَهَا فَاسْتَمَرَّتْ وَمَا النّفْسُ إِلَّا حَيْثُ يَجْعَلُهَا الْفَتٰى * فَإِنْ طُمِّعَتْ تَاقَتْ وَإِلَّا تَسَلّتْ فَإِذَا انْقَادَتِ النَّفْسُ لِلْعَقْلِ بِمَا قَدْ أُشعِرَتْ مِنْ عَوَاقِبِ الْهَوٰى لَمْ يَلْبَثِ الْهَوٰى أَنْ يَصِيْرَ بِالْعَقْلِ مَدْحُوْرًا، وَبِالنَّفْسِ مَقْهُوْرًا، ثُمَّ لَهُ الْحَظُّ الْأَوْفٰى فِيْ ثَوَابِ الْخَالِقِ وَثَنَاءِ الْمَخْلُوْقِيْنَ.",
+"tr": "\"Aku bersabar menghadapi hari-hari sampai ia berlalu, dan aku haruskan jiwaku bersabar, maka ia pun terus bersabar.\" \"Jiwa hanyalah sebagaimana pemuda menempatkannya; bila diberi harapan ia rindu, bila tidak ia terhibur.\" Bila jiwa telah tunduk kepada akal karena sudah disadarkan tentang akibat hawa nafsu, tidak lama kemudian hawa terusir oleh akal dan terkalahkan oleh jiwa. Setelah itu ia mendapat bagian yang paling sempurna berupa pahala Sang Pencipta dan pujian makhluk."
+},
+{
+"ar": "قَالَ اللهُ تَعَالٰى: (وَاَمَّا مَنْ خَافَ مَقَامَ رَبِّهٖ وَنَهَى النَّفْسَ عَنِ الْهَوٰىۙ) [النَّازِعَاتُ: ٤٠] (فَاِنَّ الْجَنَّةَ هِيَ الْمَأْوٰىۗ) [النَّازِعَاتُ: ٤١] وَقَالَ الْحَسَنُ الْبَصْرِيُّ: أَفْضَلُ الْجِهَادِ جِهَادُ الْهَوٰى. وَقَالَ بَعْضُ الْحُكَمَاءِ: أَعَزُّ الْعِزِّ الِامْتِنَاعُ مِنْ مِلكِ الْهَوٰى. وَقَالَ بَعْضُ الْبُلَغَاءِ: خَيْرُ النَّاسِ مَنْ أَخْرَجَ الشَّهْوَةَ مِنْ قَلْبِهِ، وَعَصٰى هَوَاهُ فِيْ طَاعَةِ رَبِّهِ. وَقَالَ بَعْضُ الْأُدَبَاءِ: مَنْ أَمَاتَ شَهْوَتَهُ، فَقَدْ أَحيا مُرُوْءَتَهُ.",
+"tr": "Allah Ta'ala berfirman, \"Adapun orang yang takut akan kebesaran Rabbnya dan menahan diri dari keinginan hawa nafsunya, maka sungguh surgalah tempat tinggalnya\" (An-Nazi'at: 40-41). Al-Hasan Al-Bashri berkata, \"Jihad paling utama adalah jihad melawan hawa nafsu.\" Sebagian ahli hikmah berkata, \"Kemuliaan yang paling mulia adalah terbebas dari kekuasaan hawa nafsu.\" Sebagian ahli balaghah berkata, \"Manusia terbaik adalah yang mengeluarkan syahwat dari hatinya dan menentang hawa nafsunya demi menaati Rabbnya.\" Sebagian sastrawan berkata, \"Siapa mematikan syahwatnya, sungguh ia telah menghidupkan kehormatan dirinya.\""
+},
+{
+"ar": "وَقَالَ بَعْضُ الْعُلَمَاءِ: رَكَّبَ اللهُ الْمَلَائِكَةَ مِنْ عَقْلٍ بِلَا شَهْوَةٍ، وَرَكَّبَ الْبَهَائِمَ مِنْ شَهْوَةٍ بِلَا عَقْلٍ، وَرَكَّبَ ابْنَ آدَمَ مِنْ كِلَيْهِمَا؛ فَمَنْ غَلَبَ عَقْلُهُ عَلٰى شَهْوَتِهِ فَهُوَ خَيْرٌ مِنَ الْمَلَائِكَةِ، وَمَنْ غَلَبَتْ شَهْوَتُهُ عَلٰى عَقْلِهِ فَهُوَ شَرٌّ مِنَ الْبَهَائِمِ. وَقِيْلَ لِبَعْضِ الْحُكَمَاءِ: مَنْ أَشْجَعُ النَّاسِ، وَأَحْرَاهُمْ بِالظَّفَرِ فِيْ مُجَاهَدَتِهِ؟ قَالَ: مَنْ جَاهَدَ الْهَوٰى طَاعَةً لِرَبِّهِ، وَاحْتَرَسَ فِيْ مُجَاهَدَتِهِ مِنْ وُرُوْدِ خَوَاطِرِ الْهَوٰى عَلٰى قَلْبِهِ. وَقَالَ بَعْضُ الشُّعَرَاءِ:",
+"tr": "Sebagian ulama berkata, \"Allah menyusun para malaikat dari akal tanpa syahwat, menyusun binatang dari syahwat tanpa akal, dan menyusun anak Adam dari keduanya. Siapa yang akalnya mengalahkan syahwatnya, ia lebih baik daripada malaikat; dan siapa yang syahwatnya mengalahkan akalnya, ia lebih buruk daripada binatang.\" Sebagian ahli hikmah ditanya, \"Siapa manusia yang paling berani dan paling layak menang dalam perjuangannya?\" Ia menjawab, \"Yang berjuang melawan hawa nafsu demi menaati Rabbnya, dan dalam perjuangannya berjaga dari masuknya bisikan-bisikan hawa ke hatinya.\" Seorang penyair berkata:"
+},
+{
+"ar": "قَدْ يُدْرِكُ الْحَازِمُ ذُو الرَّأْيِ الْمُنٰى * بِطَاعَةِ الْحَزْمِ وَعِصْيَانِ الْهَوٰى وَأَمَّا الْوَجْهُ الثَّانِيْ: فَهُوَ أَنْ يُخْفِيَ الْهَوٰى مَكرِهِ حَتّى تَتَمَّوَّهَ أَفْعَالُهُ عَلَى الْعَقْلِ فَيَتَصَوَّرَ الْقَبِيْحَ حَسَنًا وَالضَّرَرَ نَفْعًا. وَهٰذَا يَدْعُوْ إِلَيْهِ أَحَدُ شَيْئَيْنِ: إِمَّا أَنْ يَكُوْنَ لِلنَّفْسِ مَيْلٌ إِلٰى ذٰلِكَ الشَّيْءِ فَيَخْفٰى عَنْهَا الْقَبِيْحُ لِحُسْنِ ظَنِّهَا وَتَتَصَوَّرُهُ حَسَنًا لِشِدَّةِ مَيْلِهَا. وَلِذٰلِكَ قَالَ النَّبِيُّ - صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ -؛ «حُبُّكَ الشَّيْءَ يُعْمِيْ وَيُصِمُّ». أَيْ يُعْمِيْ عَنِ الرُّشْدِ وَيُصِمُّ عَنِ الْمَوْعِظَةِ.",
+"tr": "\"Orang yang teguh dan punya pendapat bisa mencapai cita-citanya dengan menaati keteguhan dan menentang hawa nafsu.\" Adapun sisi kedua, yaitu hawa menyembunyikan tipu dayanya sampai perbuatannya tersamar di hadapan akal, sehingga yang buruk tergambar baik dan yang merugikan tergambar bermanfaat. Hal ini didorong oleh salah satu dari dua hal. Pertama: jiwa mempunyai kecenderungan kepada sesuatu itu, sehingga keburukannya tersembunyi darinya karena baik sangkanya, dan ia menggambarkannya baik karena kuatnya kecenderungan. Karena itu Nabi shallallahu 'alaihi wa sallam bersabda, \"Cintamu kepada sesuatu bisa membutakan dan menulikan.\" Maksudnya membutakan dari petunjuk dan menulikan dari nasihat."
+},
+{
+"ar": "وَقَالَ عَلِيٌّ - رَضِيَ اللهُ عَنْهُ -: الْهَوٰى عَمًى. قَالَ الشَّاعِرُ:",
+"tr": "'Ali radhiyallahu 'anhu berkata, \"Hawa nafsu adalah kebutaan.\" Seorang penyair berkata:"
+},
+{
+"ar": "حَسَنٌ فِيْ كُلِّ عَيْنٍ مَنْ تَوَدُّ وَقَالَ عُبَيْدُ اللهِ بْنِ مُعَاوِيَةَ بْنِ عَبْدِ اللهِ بْنِ جَعْفَرٍ بْنِ أَبِيْ طَالِبٍ - رَضِيَ اللهُ عَنْهُ -:",
+"tr": "\"Baik di setiap mata orang yang engkau cintai.\" 'Ubaidullah bin Mu'awiyah bin 'Abdillah bin Ja'far bin Abi Thalib radhiyallahu 'anhu berkata:"
+},
+{
+"ar": "وَلَسْتَ بِراءٍ عَيْبَ ذِي الْوُدِّ كُلِّهِ * وَلَا بَعْضَ مَا فِيْهِ إِذَا كُنْتَ رَاضِيًا فَعَيْنُ الرّضٰى عَنْ كُلِّ عَيْبٍ كَلِيْلَةٌ * وَلٰكِنَّ عَيْنَ السُّخْطِ تُبْدِي الْمَسَاوِيَا وَأَمَّا السَّبَبُ الثَّانِيْ: فَهُوَ اشْتِغَالُ الْفِكْرِ فِيْ تَمْيِيْزِ مَا اشْتَبَهَ فَيَطْلُبُ الرَّاحَةَ فِي اتِّبَاعِ مَا اسْتَسْهَلَ حَتّٰى يَظُنَّ أَنَّ ذٰلِكَ أَوْفَقُ أَمْرَيْهِ، وَأَحْمَدُ حَالَيْهِ، اغْتِرَارًا بِأَنَّ الْأَسْهَلَ مَحْمُوْدٌ وَالْأَعْسَرَ مَذْمُوْمٌ فَلَنْ يَعْدَمَ أَنْ يَتَوَرَّطَ بِخِدَعِ الْهَوٰى وَرِيْبَةِ الْمَكْرِ فِيْ كُلِّ مَخُوْفٍ حَذِرٍ، وَمَكْرُوْهٍ عَسِرٍ.",
+"tr": "\"Engkau tidak melihat semua cacat orang yang engkau cintai, tidak pula sebagian yang ada padanya, bila engkau sedang ridha.\" \"Mata keridhaan tumpul terhadap setiap cacat, tetapi mata kebencian menampakkan segala keburukan.\" Adapun sebab kedua, yaitu pikiran sibuk memilah perkara yang samar, lalu mencari istirahat dengan mengikuti apa yang dianggapnya mudah, sampai ia mengira bahwa itulah yang paling sesuai dari dua urusannya dan paling terpuji dari dua keadaannya, karena tertipu bahwa yang lebih mudah itu terpuji dan yang lebih sulit itu tercela. Maka tidak mustahil ia terjerumus oleh tipuan hawa dan samarnya tipu daya ke dalam setiap hal menakutkan yang harus diwaspadai dan hal tidak disukai yang sulit."
+},
+{
+"ar": "وَلِذٰلِكَ قَالَ عَامِرُ بْنُ الظَّرِبِ: الْهَوٰى يَقْظَانُ وَالْعَقْلُ رَاقِدٌ فَمِنْ ثَمَّ غَلَبَ. وَقَالَ سُلَيْمَانُ بْنُ وَهْبٍ: الْهَوٰى أَمْنَعُ، وَالرَّأْيُ أَنْفَعُ. وَقِيْلَ فِي الْمَثَلِ: الْعَقْلُ وَزِيْرٌ نَاصِحٌ، وَالْهَوٰى وَكِيْلٌ فَاضِحٌ.",
+"tr": "Karena itu 'Amir bin Azh-Zharib berkata, \"Hawa nafsu itu terjaga sedangkan akal tidur, maka karena itulah ia menang.\" Sulaiman bin Wahb berkata, \"Hawa lebih sulit ditembus, sedangkan pendapat lebih bermanfaat.\" Dikatakan dalam peribahasa, \"Akal adalah menteri yang tulus, dan hawa adalah wakil yang membongkar aib.\""
+},
+{
+"ar": "وَقَالَ الشَّاعِرُ:",
+"tr": "Seorang penyair berkata:"
+},
+{
+"ar": "إِذَا الْمَرْءُ أَعْطٰى نَفْسَهُ كُلَّمَا * اشْتَهَتْ وَلَمْ يَنْهَهَا تَاقَتْ إِلٰى كُلِّ بَاطِلٍ وَسَاقَتْ إِلَيْهِ الْإِثْمَ وَالْعَارَ بَِالَّذِيْ * دَعَتْهُ إِلَيْهِ مِنْ حَلَاوَةِ عَاجِلِ وَحَسْمُ السَّبَبِ الْأَوَّلِ أَنْ يَجْعَلَ فِكْرَ قَلْبِهِ حَكْمًا عَلٰى نَظَرِ عَيْنِهِ. فَإِنَّ الْعَيْنَ رَائِدُ الشَّهْوَةِ، وَالشَّهْوَةَ مِنْ دَوَاعِي الْهَوٰى، وَالْقَلْبَ رَائِدُ الْحَقِّ وَالْحَقَّ مِنْ دَوَاعِي الْعَقْلِ.",
+"tr": "\"Bila seseorang memberi jiwanya segala yang diinginkannya dan tidak melarangnya, jiwa itu akan rindu kepada setiap kebatilan,\" \"dan menggiring kepadanya dosa dan aib karena manisnya kesenangan segera yang mengajaknya.\" Memutus sebab pertama ialah dengan menjadikan pikiran hatinya sebagai hakim atas pandangan matanya. Mata adalah perintis syahwat, syahwat termasuk pendorong hawa; hati adalah perintis kebenaran, dan kebenaran termasuk pendorong akal."
+},
+{
+"ar": "وَقَالَ بَعْضُ الْحُكَمَاءِ: نَظَرُ الْجَاهِلِ بِعَيْنِهِ وَنَاظِرِهِ، وَنَظَرُ العاقِلِ بِقَلْبِهِ وَخَاطِرِهِ. ثُمَّ يَتَّهِمُ نَفْسَهُ فِيْ صَوَابِ مَا أَحَبَّتْ وَتَحْسِيْنِ مَا اشْتَهَتْ؛ لِيَصِحَّ لَهُ الصَّوَابُ وَيَتَبَيَّنَ لَهُ الْحَقُّ، فَإِنَّ الْحَقَّ أَثْقَلُ مَحْمَلًا، وَأَصْعَبُ مَرْكَبًا فَإِنْ أَشْكَلَ عَلَيْهِ أَمْرَانِ اجتَنَبَ أَحَبَّهُمَا إِلَيْهِ، وَتَرَكَ أَسْهَلَهُمَا عَلَيْهِ.",
+"tr": "Sebagian ahli hikmah berkata, \"Pandangan orang bodoh adalah dengan matanya dan penglihatannya, sedangkan pandangan orang berakal dengan hati dan pikirannya.\" Kemudian hendaklah ia mencurigai dirinya tentang benarnya apa yang ia cintai dan baiknya apa yang ia inginkan, agar kebenaran menjadi jelas baginya; karena kebenaran lebih berat dipikul dan lebih sulit ditunggangi. Bila dua perkara samar baginya, ia jauhi yang paling ia sukai dan ia tinggalkan yang paling mudah baginya."
+},
+{
+"ar": "فَإِنَّ النَّفْسَ عَنِ الْحَقِّ أَنْفَرُ، وَلِلْهَوٰى آثَرُ. وَقَدْ قَالَ الْعَبَّاسُ بْنُ عَبْدِ الْمُطَّلِبِ: إِذَا اشْتَبَهَ عَلَيْك أَمْرَانِ فَدَعْ أَحَبَّهُمَا إِلَيْك، وَخُذْ أَثْقَلَهُمَا عَلَيْك. وَعِلَّةُ هٰذَا الْقَوْلِ هُوَ أَنَّ الثَّقِيْلَ يُبْطِئُ النَّفْسَ عَنِ التَّسَرُّعِ إِلَيْهِ فَيَتَّضِحُ مَعَ الْإِبْطَاءِ وَتَطَاوُلِ الزَّمَانِ صَوَابُ مَا اسْتَعْجَمَ، وَظُهُوْرُ مَا اسْتَبْهَمَ. وَقَدْ قَالَ عَلِيُّ بْنُ أَبِيْ طَالِبٍ: مَنْ تَفَكَّرَ أَبْصَرَ وَالْمَحْبُوْبُ أَسْهَلُ شَيْءٍ تُسْرِعُ النَّفْسُ إِلَيْهِ، وَتَعَجَّلُ بِالْإِقْدَامِ عَلَيْهِ، فَيَقْصُرُ الزَّمَانُ عَنْ تَصَفُّحِهِ وَيَفُوْتُ اسْتِدْرَاكُهُ لِتَقْصِيْرِ فِعْلِهِ فَلَا يَنْفَعُ التَّصَفُّحُ بَعْدَ الْعَمَلِ وَلَا الِاسْتِبَانَةُ بَعْدَ الْفَوْتِ.",
+"tr": "Jiwa lebih lari dari kebenaran dan lebih memilih hawa. Al-'Abbas bin 'Abdil Muththalib berkata, \"Bila dua perkara samar bagimu, tinggalkan yang paling engkau sukai dan ambil yang paling berat bagimu.\" Alasan ucapan ini ialah bahwa yang berat memperlambat jiwa untuk bersegera kepadanya, sehingga bersama kelambatan dan panjangnya waktu menjadi jelas yang benar dari yang samar dan tampak yang tersembunyi. 'Ali bin Abi Thalib berkata, \"Siapa berpikir, ia melihat.\" Hal yang disukai adalah hal yang paling cepat didatangi jiwa dan paling segera dikerjakan, sehingga waktu tidak cukup untuk menelitinya dan hilang kesempatan memperbaikinya karena singkatnya tindakan; maka penelitian tidak berguna setelah perbuatan, dan penjelasan tidak berguna setelah terlambat."
+},
+{
+"ar": "وَقَالَ بَعْضُ الْحُكَمَاءِ: مَا كَانَ عَنْك مُعْرِضًا، فَلَا تَكُنْ بِهِ مُتَعَرِّضًا. وَقَالَ الشَّاعِرُ:",
+"tr": "Sebagian ahli hikmah berkata, \"Apa yang berpaling darimu, jangan engkau hadang.\" Seorang penyair berkata:"
+},
+{
+"ar": "أَلَيْسَ طِلابُ مَا قَدْ فَاتَ جَهْلًا * وَذِكْرُ الْمَرْءِ مَا لَا يَسْتَطِيْعُ وَلَقَدْ وَصَفَ بَعْضُ الْبُلَغَاءِ حَالَ الْهَوٰى وَمَا يُقَارِنُهُ مِنْ مِحَنِ الدُّنْيَا فَقَالَ: الْهَوٰى مَطِيَّةُ الْفِتْنَةِ، وَالدُّنْيَا دَارُ الْمِحْنَةِ، فَانْزِلْ عَنِ الْهَوٰى تَسْلَمْ، وَاعْرِضْ عَنِ الدُّنْيَا تَغْنَمْ، وَلَا يَغُرَّنَّك هَوَاك بِطَيْبِ الْمَلَاهِيْ وَلَا تَفْتِنْك دُنْيَاك بِحُسْنِ الْعَوَارِيْ.",
+"tr": "\"Bukankah mencari apa yang telah luput adalah kebodohan, begitu pula seseorang menyebut apa yang tidak mampu ia capai?\" Sebagian ahli balaghah menggambarkan keadaan hawa nafsu dan ujian dunia yang menyertainya. Ia berkata, \"Hawa nafsu adalah tunggangan fitnah, dan dunia adalah negeri ujian. Turunlah dari hawa nafsu niscaya engkau selamat, dan berpalinglah dari dunia niscaya engkau beruntung. Jangan hawa nafsumu menipumu dengan sedapnya hiburan, dan jangan duniamu memikatmu dengan indahnya barang pinjaman.\""
+},
+{
+"ar": "فَمُدَّةُ اللَّهْوِ تَنْقَطِعُ وَعَارِيَّةُ الدَّهْرِ تُرْتَجَعُ، وَيَبْقٰى عَلَيْك مَا تَرْتَكِبُهُ مِنَ الْمَحَارِمِ، وَتَكْتَسِبُهُ مِنَ الْمَآثِمِ.",
+"tr": "\"Masa bersenang-senang akan terputus dan pinjaman zaman akan diambil kembali, sedangkan yang tersisa padamu adalah larangan yang engkau langgar dan dosa yang engkau kerjakan.\""
+},
+{
+"ar": "وَقَالَ عَلِيُّ بْنُ عَبْدِ اللهِ الْجَعْفَرِيُّ: سَمِعَتْنِي امْرَأَةٌ بِالطَّوَافِ، وَأَنَا أُنْشِدُ:",
+"tr": "'Ali bin 'Abdillah Al-Ja'fari berkata: seorang perempuan mendengarku ketika thawaf sedang melantunkan:"
+},
+{
+"ar": "أَهْوٰى هَوَى الدِّيْنِ وَاللَّذَّاتِ تُعْجِبُنِيْ * فَكَيْفَ لِيْ بِهَوَى اللَّذَّاتِ وَالدِّيْنِ فَقَالَتْ: هُمَا ضَرَّتَانِ فَذَرْ أَيَّهُمَا شِئْت وَخُذِ الْأُخْرٰى. فَأَمَّا فَرْقُ مَا بَيْنَ الْهَوٰى وَالشَّهْوَةِ مَعَ اجْتِمَاعِهِمَا فِي الْعِلَّةِ وَالْمَعْلُوْلِ، وَاتِّفَاقِهِمَا فِي الدَّلَالَةِ وَالْمَدْلُوْلِ، فَهُوَ أَنَّ الْهَوٰى مُخْتَصٌّ بِالْآرَاءِ وَالِاعْتِقَادَاتِ، وَالشَّهْوَةُ مُخْتَصَّةٌ بِنَيْلِ اللَّذَّةِ. فَصَارَتِ الشَّهْوَةُ مِنْ نَتَائِجِ الْهَوٰى وَهِيَ أَخَصُّ، وَالْهَوٰى أَصْلٌ هُوَ أَعَمُّ.",
+"tr": "\"Aku menyukai tuntutan agama, dan kelezatan pun menarik hatiku; bagaimana aku bisa mendapatkan keinginan akan kelezatan sekaligus agama?\" Perempuan itu berkata, \"Keduanya seperti dua madu; tinggalkan mana yang engkau mau dan ambil yang lain.\" Adapun perbedaan antara hawa dan syahwat, padahal keduanya sama dalam sebab dan akibat serta sepakat dalam petunjuk dan yang ditunjuk, ialah bahwa hawa khusus pada pendapat dan keyakinan, sedangkan syahwat khusus pada meraih kelezatan. Maka syahwat termasuk hasil dari hawa dan lebih khusus, sedangkan hawa adalah pokok yang lebih umum."
+}
+]
+},
+{
+"b": 9,
+"j": "Mengamalkan Nasihat",
+"ar": "الْعَمَلُ بِالْمَوْعِظَةِ",
+"isi": [
+{
+"ar": "وَنَحْنُ نَسْأَلُ اللهَ تَعَالٰى أَنْ يَكْفِيْنَا دَوَاعِيَ الْهَوٰى، وَيَصْرِفَ عَنَّا سُبُلَ الرَّدٰى، وَيَجْعَلَ التَّوْفِيْقَ لَنَا قَائِدًا، وَالْعَقْلَ لَنَا مُرْشِدًا. فَقَدْ رُوِيَ أَنَّ اللهَ تَعَالٰى أَوْحٰى إِلٰى عِيْسٰى - عَلَيْهِ السَّلَامُ -: عَظَ نَفْسَكَ فَإِنِ اتَّعَظَتْ فَعِظِ النَّاسَ وَإِلَّا فَاسْتَحْيِ مِنِّيْ.",
+"tr": "Kami memohon kepada Allah Ta'ala agar melindungi kami dari pendorong-pendorong hawa nafsu, memalingkan kami dari jalan kebinasaan, menjadikan taufik sebagai penuntun kami dan akal sebagai pembimbing kami. Diriwayatkan bahwa Allah Ta'ala mewahyukan kepada 'Isa 'alaihis salam: \"Nasihatilah dirimu; jika engkau telah menerima nasihat, nasihatilah manusia; jika tidak, malulah kepada-Ku.\""
+},
+{
+"ar": "وَقَالَ مُحَمَّدُ بْنُ كُنَاسَةَ:",
+"tr": "Muhammad bin Kunasah berkata:"
+},
+{
+"ar": "مَا مَنْ رَوٰى أَدَبًا فَلَمْ يَعْمَلْ بِهِ * وَيَكُفَّ عَنْ زَيْغِ الْهَوٰى بِأَدِيْبِ حَتّٰى يَكُوْنَ بِمَا تَعَلَّمَ عَامِلا * مِنْ صَالِحٍ فَيَكُوْنَ غَيْرَ مَعِيْبِ وَلَقَلَّمَا تُغني إِصابةُ قَائِلٍ * أَفْعَالُهُ أَفْعَالَ غَيْرِ مُصِيْبٍ وَقَالَ آخَرُ:",
+"tr": "\"Orang yang meriwayatkan adab lalu tidak mengamalkannya dan tidak menahan diri dari penyimpangan hawa bukanlah orang beradab,\" \"sampai ia mengamalkan kebaikan yang ia pelajari, sehingga ia tidak bercela.\" \"Sungguh jarang berguna tepatnya ucapan seseorang yang perbuatannya adalah perbuatan orang yang tidak tepat.\" Yang lain berkata:"
+},
+{
+"ar": "يَا أَيُّهَا الرَّجُلُ الْمُعَلِّمُ غَيْرَهُ * هَلَّا لِنَفْسِكَ كَانَ ذَا التَّعْلِيْمِ تَصِفُ الدّوَاءَ لِذِي السّقَامِ وَذِي الضَّنٰى * كَيْمَا يَصِحّ بِهِ وَأَنْتَ سَقِيْمُ ابْدَأْ بِنَفْسِك فَانْهَهَا عَنْ غَيِّهَا * فَإِذَا انْتَهَتْ عَنْهُ فَأَنْتَ حَكِيْمٌ فَهُنَاكَ تُعْذَرُ إِنْ وَعَظْت وَيُقْتَدٰى * بِالْقَوْلِ مِنْك وَيُقْبَلُ التَّعْلِيْمُ لَا تَنْهَ عَنْ خُلُقٍ وَتَأْتِيَ مِثْلَهُ * عَارٌ عَلَيْكَ إِذَا فَعَلْتَ عَظِيْمُ حَكٰى أَبُوْ فَرْوَةَ أَنَّ طَارِقًا صَاحِبَ شُرْطَةِ خَالِدٍ الْقَسْرِيِّ مَرَّ بِابْنِ شُبْرُمَةَ وَطَارِقٍ فِيْ مَوْكِبِهِ فَقَالَ ابْنُ شُبْرُمَةَ:",
+"tr": "\"Wahai orang yang mengajari orang lain, mengapa pengajaran itu tidak untuk dirimu sendiri?\" \"Engkau menjelaskan obat untuk yang sakit dan menderita agar ia sembuh dengannya, sedangkan engkau sendiri sakit.\" \"Mulailah dari dirimu, cegahlah ia dari kesesatannya; bila ia berhenti darinya, barulah engkau orang bijak.\" \"Saat itulah engkau diterima bila menasihati, ucapanmu diteladani, dan pengajaranmu diterima.\" \"Jangan engkau melarang suatu perangai lalu engkau mengerjakan yang serupa; aib besar atasmu bila engkau berbuat demikian.\" Abu Farwah mengisahkan bahwa Thariq, kepala polisi Khalid Al-Qasri, lewat bersama iring-iringannya di dekat Ibnu Syubrumah, lalu Ibnu Syubrumah berkata:"
+},
+{
+"ar": "أَرَاهَا وَإِنْ كَانَتْ تَخُبّ كَأَنَّهَا * سَحَابَةُ صَيْفٍ عَنْ قَرِيْبٍ تَقْشَعُ اَللّٰهُمَّ لِيْ دِيْنِيْ وَلَهُمْ دُنْيَاهُمْ. فَاسْتُعْمَلَ ابْنُ شُبْرُمَةَ بَعْدَ ذٰلِكَ عَلَى الْقَضَاءِ فَقَالَ لَهُ ابْنُهُ أَبُوْ بَكْرٍ: أَتَذْكُرُ قَوْلَك يَوْمَ كَذَا إِذْ مَرَّ بِك طَارِقٌ فِيْ مَوْكِبِهِ؟ فَقَالَ: يَا بُنَيَّ أَنَّهُمْ يَجِدُوْنَ مِثْلَ أَبِيْكَ وَلا يَجِدُ أَبُوْكَ مِثْلَهُمْ. إِنَّ آبَاءَكَ أَكَلَ مِنْ حَلاوَتِهِمْ، فَحَطَّ فِيْ أَهْوَائِهِمْ.",
+"tr": "\"Aku melihatnya, sekalipun berlari kencang, seperti awan musim panas yang sebentar lagi akan tersibak.\" \"Ya Allah, bagiku agamaku dan bagi mereka dunia mereka.\" Setelah itu Ibnu Syubrumah diangkat menjadi qadhi. Anaknya, Abu Bakar, berkata kepadanya, \"Ingatkah ucapan ayah pada hari itu, ketika Thariq lewat bersama iring-iringannya?\" Ia menjawab, \"Wahai anakku, mereka bisa mendapatkan orang seperti ayahmu, tetapi ayahmu tidak mendapatkan orang seperti mereka. Sesungguhnya ayahmu telah memakan manisan mereka, lalu turun mengikuti keinginan mereka.\""
+},
+{
+"ar": "أَمَا تَرٰى هٰذَا الدِّيْنَ الْفَاضِلَ كَيْفَ عُوْجِلَ بِالتَّقْرِيْعِ وَقُوْبِلَ بِالتَّوْبِيْخِ مِنْ أَخَصِّ ذَوِيْهِ، وَلَعَلَّهُ مِنْ أَبَرِّ بَنِيْهِ. فَكَيْفَ بِنَا وَنَحْنُ أَطْلَقُ مِنْهُ عِنَانًا، وَأَقْلَقُ مِنْهُ جِنَانًا. إِذَا رَمَقَتْنَا أَعْيُنُ الْمُتَتَبِّعِيْنَ، وَتَنَاوَلَتْنَا أَلْسُنُ الْمُتَعَتِّبِيْنَ. هَلْ نَجِدُ غَيْرَ تَوْفِيْقِ اللهِ تَعَالٰى مَلَاذًا، وَسِوٰى عِصْمَتِهِ مُعَاذًا؟",
+"tr": "Tidakkah engkau lihat orang beragama yang utama ini, bagaimana ia segera mendapat teguran dan dihadapi dengan celaan dari orang yang paling dekat dengannya, dan barangkali anaknya yang paling berbakti? Lalu bagaimana dengan kita, padahal kita lebih lepas tali kekangnya daripada dia dan lebih gelisah hatinya daripada dia, ketika mata orang-orang yang mencari kesalahan memandang kita dan lisan para pencela membicarakan kita? Adakah kita dapati tempat berlindung selain taufik Allah Ta'ala, dan tempat bernaung selain penjagaan-Nya?"
+}
+]
+}
+]
