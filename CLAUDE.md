@@ -786,4 +786,4 @@ v9.38 juga: menu **saling terhubung** — hasil Sambung Ayat → Al-Qur'an / taf
 
 **v10.3 Kasyifatus Saja dilengkapi, foto kitab fiqih dicabut** (permintaan pengguna 24 Des 2026: "ubah ke ebook dulu, baru hapus PDF-nya"): bagian "…" di Kasyifatus Saja dibaca dari cetakannya dan dimuat (menggantikan daftar "tidak dimuat" di v8.63–8.65); yang tetap "…" hanya rincian yang menyangkut anak kecil/amrad (k07, k11, k23, k24) dan kata yang rusak di cetakan (k11, k21). Tombol "Halaman asli", penanda `fiqih_sorot.js`, dan `pdf:` kitab yang sudah berupa teks dihapus. Foto hanya tersisa untuk Hasyiyah Al-Bajuri dan juz 5 Al-Jaziri. Kunci di `src/fiqih_peta.js` (`fq-…`) tetap dipakai sebagai alamat rujukan ke bacaan teks (`rujuk_ebook.js`).
 
-**v10.5 Ihya' Kitab Adab Sama' dan Wajd lengkap** (51 halaman, n 849–899; bagian `sam0`–`sam6`, `j14.txt`–`j22.txt`). Kitab Amar Ma'ruf dikerjakan sesi akun lain; sesudahnya Akhlak Nabi (baris OpenITI 30326).
+**v10.6 Ihya' Kitab Adab Sama' dan Wajd lengkap** (51 halaman, n 849–899; bagian `sam0`–`sam6`, `j14.txt`–`j22.txt`). Kitab Amar Ma'ruf dikerjakan sesi akun lain; sesudahnya Akhlak Nabi (baris OpenITI 30326).
