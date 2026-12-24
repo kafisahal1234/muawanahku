@@ -5,16 +5,16 @@
 // asli (menu buku PDF, hanya akun pondok); "aplikasi" = sudah ada sebagai menu lain di aplikasi (dibuka di sana).
 // src: "paket" (paket kitab: safinah, jazariyah) | "arbain" (data Dzikir & Doa) | "pdf" (kunci buku_peta) | "layar" (menu lain).
 export const FAN = [
-  { id: "aqidah", j: "Aqidah", ar: "العقيدة", w: "#7A2233", ket: "Pokok-pokok keimanan" },
-  { id: "fiqih", j: "Fiqih", ar: "الفقه", w: "#14593F", ket: "Hukum ibadah dan muamalah mazhab Syafi'i" },
-  { id: "tajwid", j: "Tajwid", ar: "التجويد", w: "#0E6470", ket: "Cara membaca Al-Qur'an dengan benar" },
-  { id: "ushul", j: "Ushul Fiqih", ar: "أصول الفقه", w: "#555A1F", ket: "Kaidah memahami dalil dan menetapkan hukum" },
-  { id: "hadits", j: "Hadits", ar: "الحديث", w: "#1F4A85", ket: "Sabda dan teladan Rasulullah ﷺ" },
-  { id: "tafsir", j: "Tafsir", ar: "التفسير", w: "#8A610F", ket: "Penjelasan makna ayat Al-Qur'an" },
-  { id: "tasawuf", j: "Akhlak & Tasawuf", ar: "التصوف", w: "#543780", ket: "Penyucian hati dan akhlak mulia" },
-  { id: "lughah", j: "Nahwu & Sharaf", ar: "النحو والصرف", w: "#8A2F5B", ket: "Ilmu alat untuk membaca kitab" },
-  { id: "sirah", j: "Sirah Nabawiyah", ar: "السيرة", w: "#96441E", ket: "Perjalanan hidup Rasulullah ﷺ" },
-  { id: "adab", j: "Adab Menuntut Ilmu", ar: "الأدب", w: "#5F4128", ket: "Adab santri, guru, dan ilmu" },
+  { id: "aqidah", j: "Aqidah", ar: "العقيدة", ket: "Pokok-pokok keimanan" },
+  { id: "fiqih", j: "Fiqih", ar: "الفقه", ket: "Hukum ibadah dan muamalah mazhab Syafi'i" },
+  { id: "tajwid", j: "Tajwid", ar: "التجويد", ket: "Cara membaca Al-Qur'an dengan benar" },
+  { id: "ushul", j: "Ushul Fiqih", ar: "أصول الفقه", ket: "Kaidah memahami dalil dan menetapkan hukum" },
+  { id: "hadits", j: "Hadits", ar: "الحديث", ket: "Sabda dan teladan Rasulullah ﷺ" },
+  { id: "tafsir", j: "Tafsir", ar: "التفسير", ket: "Penjelasan makna ayat Al-Qur'an" },
+  { id: "tasawuf", j: "Akhlak & Tasawuf", ar: "التصوف", ket: "Penyucian hati dan akhlak mulia" },
+  { id: "lughah", j: "Nahwu & Sharaf", ar: "النحو والصرف", ket: "Ilmu alat untuk membaca kitab" },
+  { id: "sirah", j: "Sirah Nabawiyah", ar: "السيرة", ket: "Perjalanan hidup Rasulullah ﷺ" },
+  { id: "adab", j: "Adab Menuntut Ilmu", ar: "الأدب", ket: "Adab santri, guru, dan ilmu" },
 ];
 export const fanById = id => FAN.find(f => f.id === id) || FAN.find(f => f.id === "fiqih");
 
@@ -128,7 +128,7 @@ export const KITAB = [
   { k: "hidayah", jl: "Bidayatul Hidayah", jlAr: "بداية الهداية", hub: "Adab sehari-hari, menjauhi maksiat, dan pergaulan", src: "paket", fan: "tasawuf", status: "lengkap", judul: "Bidayatul Hidayah", ar: "بِدَايَةُ الْهِدَايَة", pg: "ghazali", mazhab: "Syafi'i",
     jenis: "Adab dan akhlak", isi: "Adab dari bangun tidur sampai tidur lagi, shalat, Jum'at, dan puasa; menjaga anggota badan dan hati; adab bergaul", sumber: "Teks dari korpus OpenITI (Shamela 12718). Harakat & terjemah disusun dengan bantuan AI, perlu dicek kembali. Beberapa salah ketik di teks sumber diluruskan", link: [["ayyuhal", "Ayyuhal Walad: nasihat singkat Al-Ghazali"], ["ihya", "Pembahasan hati yang lebih luas"], ["hikam", "Al-Hikam: hikmah tentang hati"]] },
   { k: "nashaih", jl: "Nashaihul 'Ibad fi Bayani Alfazhi Al-Munabbihat", jlAr: "نصائح العباد في بيان ألفاظ المنبهات", hub: "Nasihat tersusun dari dua sampai sepuluh perkara, syarah Syekh Nawawi Al-Bantani", src: "paket", fan: "tasawuf", status: "lengkap", judul: "Nashaihul 'Ibad", ar: "نَصَائِحُ الْعِبَادِ", pg: "nawawibanten", mazhab: "Syafi'i",
-    jenis: "Nasihat", isi: "Matan lengkap dari bab dua sampai bab sepuluh perkara, berharakat dan diterjemah. Syarah Arab Syekh Nawawi sudah sampai nasihat ke-32 bab tiga dan terus ditambah. Sesudahnya untuk sementara ada ringkasan penjelasan singkat, bukan syarah beliau", sumber: "Teks dari berkas PDF yang dikirim. Harakat, terjemah, dan ringkasan penjelasan disusun dengan bantuan AI, perlu dicek kembali. Sebagian salah ketik di teks sumber diluruskan", link: [["hidayah", "Bidayatul Hidayah: adab sehari-hari"], ["hikam", "Al-Hikam: hikmah tentang hati"]] },
+    jenis: "Nasihat", isi: "Matan lengkap dari bab dua sampai bab sepuluh perkara, berharakat dan diterjemah. Syarah Arab Syekh Nawawi sudah lengkap sampai akhir bab enam dan terus ditambah. Sesudahnya untuk sementara ada ringkasan penjelasan singkat, bukan syarah beliau", sumber: "Teks dari berkas PDF yang dikirim. Harakat, terjemah, dan ringkasan penjelasan disusun dengan bantuan AI, perlu dicek kembali. Sebagian salah ketik di teks sumber diluruskan", link: [["hidayah", "Bidayatul Hidayah: adab sehari-hari"], ["hikam", "Al-Hikam: hikmah tentang hati"]] },
   { k: "adabdunya", jl: "Adabud Dunya wad Din", jlAr: "أدب الدنيا والدين", hub: "Akal, hawa nafsu, ilmu, agama, dan adab hidup", src: "paket", fan: "tasawuf", status: "bertahap", judul: "Adabud Dunya wad Din", ar: "أَدَبُ الدُّنْيَا وَالدِّيْنِ", pg: "mawardi", mazhab: "Syafi'i",
     jenis: "Adab dan hikmah", isi: "Yang sudah ada: mukadimah penulis, Bab 1 (keutamaan akal dan celaan hawa nafsu), Bab 2 (adab ilmu: adab pelajar dan ulama), dan Bab 3 (adab agama: ibadah, riya, zuhud, dan mengingat mati), berharakat dan diterjemah. Bab dunia dan jiwa menyusul", sumber: "Teks dari korpus OpenITI (Shamela 765). Harakat & terjemah disusun dengan bantuan AI, perlu dicek kembali. Sebagian salah ketik di teks sumber diluruskan", link: [["hidayah", "Bidayatul Hidayah: adab sehari-hari"], ["nashaih", "Nashaihul 'Ibad: nasihat tersusun"]] },
   { k: "nawabigh", jl: "Al-Kalim An-Nawabigh", jlAr: "الكلم النوابغ", hub: "Kata-kata mutiara pendek tentang ilmu, akhlak, dan kehidupan", src: "paket", fan: "tasawuf", status: "bertahap", judul: "Nawabighul Kalim", ar: "نَوَابِغُ الْكَلِمِ", pg: "zamakhsyari", mazhab: "Hanafi",
