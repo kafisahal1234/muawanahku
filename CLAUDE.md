@@ -798,4 +798,4 @@ v9.38 juga: menu **saling terhubung** — hasil Sambung Ayat → Al-Qur'an / taf
 
 **v11.5 Ihya' Kitab Kasrusy Syahwatain (Dua Syahwat) lengkap** (33 halaman, n 1027–1059; bagian `syh0`–`syh8`, `j57.txt`–`j62.txt`, sumber JK000001 lewat `potong_jk3.txt`). Rincian tentang memandang anak laki-laki (amrad) tidak dimuat, diberi Catatan tim. Berikutnya Kitab Afatul Lisan (JK000001 baris 41685, n mulai 1060).
 
-**v11.8 Ihya' Kitab Afatul Lisan / Bahaya Lidah lengkap** (63 halaman, n 1060–1122; bagian `lsn0`–`lsn32`, `j63.txt`–`j79.txt`, sumber JK000001, potongan `potong_jk4.txt`). Berikutnya Kitab Dzammil Ghadhab (JK000001 mulai baris 44227, n mulai 1123).
+**v11.9 Ihya' Kitab Afatul Lisan / Bahaya Lidah lengkap** (63 halaman, n 1060–1122; bagian `lsn0`–`lsn32`, `j63.txt`–`j79.txt`, sumber JK000001, potongan `potong_jk4.txt`). Berikutnya Kitab Dzammil Ghadhab (JK000001 mulai baris 44227, n mulai 1123).
