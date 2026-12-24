@@ -4,6 +4,7 @@
 // Dzikir & Doa (Arba'in), dan Al-Qur'an/Tafsir.
 // Layar: maktabah (Beranda · Katalog · Pengarang), maktabahKitab {k} (info kitab), maktabahBaca {k, n, cari} (pembaca kitab).
 // Disimpan di HP: mq:mk-atur2 (pengaturan baca), mq:mk-akhir (riwayat), mq:mk-simpan, mq:mk-tanda:<k>, mq:mk-stabilo:<k>.
+import { pasangCubitHuruf } from "./cubit_huruf.js";
 import { Component } from "preact";
 import { useState, useEffect, useLayoutEffect, useRef, useMemo } from "preact/hooks";
 import { html, nav, useApp, useSinyal, Icon, Sheet, Seg, Kerangka } from "./ui.js";
@@ -40,6 +41,7 @@ const bisaDibaca = m => m && (m.src === "paket" || m.src === "arbain" || m.src =
 export const satuan = m => ({ jazariyah: "bab", arbain: "hadits", talim: "halaman", ihya: "halaman", kasyifah: "halaman", aqidah: "bagian", ajurumiyah: "bab", tashrif: "bagian", ayyuhal: "bagian", jalalain: "surah", bulugh: "bab", riyadh: "bab" }[m.k] || (m.src === "teks" ? "halaman" : "fasal"));
 
 // ---------- pengaturan baca ----------
+const UK_MIN = 70, UK_MAKS = 240, batasUk = u => Math.max(UK_MIN, Math.min(UK_MAKS, u));
 const ATUR0 = { uk: 100, harakat: 1, huruf: "naskh", malam: 0, terj: 0 };
 const HURUF = [["naskh", "Naskh", '"Noto Naskh Arabic","Geeza Pro","LPMQ",serif'], ["lpmq", "Kemenag", '"LPMQ","Amiri",serif'], ["amiri", "Amiri", '"Amiri","LPMQ",serif']];
 const bacaAtur = () => { const a = { ...ATUR0, ...LS.baca("mq:mk-atur2", {}) };
@@ -422,6 +424,13 @@ export function MaktabahBaca({ k, n, cari, b: blok, tr: terj }) { // v8.59: b = 
     (akar.current || document).querySelectorAll(".mk-hal").forEach(el => io.observe(el));
     return () => io.disconnect();
   }, [jen]);
+  // cubit di halaman = ukuran huruf (selama tidak sedang memakai pena/stabilo)
+  const ukRef = useRef(atur.uk); ukRef.current = atur.uk;
+  const simpanUk = useRef(null); simpanUk.current = u => setAtur({ uk: u });
+  useEffect(() => { const el = akar.current; if (!el || !siap || alat) return;
+    return pasangCubitHuruf(el, { gulir: gulirEl, ambil: () => ukRef.current,
+      coba: u => { el.style.setProperty("--mk-uk", batasUk(u) / 100); const p = el.querySelector(".mk-pil"); if (p) p.textContent = "Huruf " + batasUk(u) + "%"; },
+      selesai: u => { const p = el.querySelector(".mk-pil"); if (p) p.textContent = p.dataset.hal; simpanUk.current(batasUk(u)); } }); }, [siap, alat, k]);
   if (!m) return html`<div class="mk"><${Kepala} judul="Maktabah" /></div>`;
   const kanan = html`<span class="mk-alat">
     <button type="button" class="mk-ib" aria-label="Cari ibarat" onClick=${() => setLembar("cari")}><${Icon} n="search" s=${19} /></button>
@@ -460,10 +469,13 @@ export function MaktabahBaca({ k, n, cari, b: blok, tr: terj }) { // v8.59: b = 
       ${jen && jen.b === hal.length - 1 ? html`<div class="mk-tamat"><span dir="rtl">تَمَّتْ بِحَمْدِ اللهِ</span><small>Selesai · ${m.judul}</small>
         <button type="button" class="mk-btn2" onClick=${() => nav.go("maktabahKitab", { k })}>Info kitab & kitab terkait</button></div>` : null}
     </div></div>
-    <div class="mk-pil" aria-live="polite">${kini + 1} / ${hal.length}</div>
+    <div class="mk-pil" aria-live="polite" data-hal=${`${kini + 1} / ${hal.length}`}>${kini + 1} / ${hal.length}</div>
     ${alat ? html`<${BilahAlat} alat=${alat} mode=${mode} setMode=${setMode} warna=${alat === "stabilo" ? wS : wP} setWarna=${alat === "stabilo" ? setWS : setWP} tebal=${tb} setTebal=${setTb}
         bisaUrung=${undo.current.length > 0} urung=${urung} selesai=${() => { setAlat(null); setPv(null); setGaris(null); }} />`
-      : html`<button type="button" class="mk-fab putih" aria-label="Pena: garis atau coret" onClick=${() => bukaAlat("pena")}><${Icon} n="pen" s=${23} w=${2} /></button>
+      : html`<div class="mk-huruf-t" role="group" aria-label="Ukuran huruf">
+        <button type="button" aria-label="Perbesar huruf" disabled=${atur.uk >= UK_MAKS} onClick=${() => { tahan(); setAtur({ uk: batasUk(atur.uk + 20) }); }}>A+</button>
+        <button type="button" aria-label="Perkecil huruf" disabled=${atur.uk <= UK_MIN} onClick=${() => { tahan(); setAtur({ uk: batasUk(atur.uk - 20) }); }}>A-</button></div>
+    <button type="button" class="mk-fab putih" aria-label="Pena: garis atau coret" onClick=${() => bukaAlat("pena")}><${Icon} n="pen" s=${23} w=${2} /></button>
     <button type="button" class="mk-fab" aria-label="Stabilo" onClick=${() => bukaAlat("stabilo")}><${Icon} n="stabilo" s=${24} w=${2} /></button>`}
     ${lembar === "atur" ? html`<${LembarAtur} atur=${atur} setAtur=${o => { tahan(); setAtur(o); }} tutup=${() => setLembar(null)} />` : null}
     ${lembar === "isi" ? html`<${LembarIsi} m=${m} hal=${hal} k=${k} ke=${ke} tutup=${() => setLembar(null)} />` : null}
@@ -478,9 +490,9 @@ function LembarAtur({ atur, setAtur, tutup }) {
     <p class="mk-atur-ket">Berlaku untuk semua kitab di Maktabah.</p>
     <div class="mk-pratinjau" dir="rtl" style=${`font-family:${huruf};font-size:${24 * atur.uk / 100}px`}>${atur.harakat ? "بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيْمِ" : "بسم الله الرحمن الرحيم"}<br />${atur.harakat ? "الْحَمْدُ لِلّٰهِ رَبِّ الْعَالَمِيْنَ" : "الحمد لله رب العالمين"}</div>
     <p class="mk-atur-l">Ukuran huruf</p>
-    <div class="mk-uk"><button type="button" onClick=${() => setAtur({ uk: Math.max(70, atur.uk - 10) })}>A-</button>
-      <input type="range" min="70" max="180" step="10" value=${atur.uk} onInput=${e => setAtur({ uk: +e.target.value })} aria-label="Ukuran huruf" />
-      <button type="button" onClick=${() => setAtur({ uk: Math.min(180, atur.uk + 10) })}>A+</button><b>${atur.uk}%</b></div>
+    <div class="mk-uk"><button type="button" onClick=${() => setAtur({ uk: batasUk(atur.uk - 10) })}>A-</button>
+      <input type="range" min=${UK_MIN} max=${UK_MAKS} step="10" value=${atur.uk} onInput=${e => setAtur({ uk: +e.target.value })} aria-label="Ukuran huruf" />
+      <button type="button" onClick=${() => setAtur({ uk: batasUk(atur.uk + 10) })}>A+</button><b>${atur.uk}%</b></div>
     <p class="mk-atur-l">Harakat</p>
     <div class="mk-pil2">${[[1, "Dengan harakat", "بَ"], [0, "Tanpa harakat", "ب"]].map(([v, t, c]) => html`<button type="button" class=${atur.harakat === v ? "on" : ""} onClick=${() => setAtur({ harakat: v })}><b>${t}</b><span dir="rtl">${c}</span></button>`)}</div>
     <p class="mk-atur-l">Jenis huruf</p>
