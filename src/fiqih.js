@@ -19,7 +19,6 @@ import { Kepala } from "./tajwid_game.js";
 import { RakPdf, Lanjutkan, PenandaDaftar, normal, bukuKunci } from "./buku_pdf.js";
 import { BUKU } from "./buku_peta.js";
 import { BAB_FQ, KELOMPOK_FQ, MASALAH, MAZHAB, babFq, masalahFq, KITAB_FQ, labelKitab, ISTILAH, SINONIM } from "./fiqih_peta.js";
-import { SOROT } from "./fiqih_sorot.js";
 import { daftarVideo, KartuV } from "./video.js";
 import { Terkait } from "./terkait.js";
 import { daftarArtikel } from "./artikel.js";
@@ -49,12 +48,11 @@ const riwayat = () => LS.baca("mq:fq-riwayat", []);
 const catatRiwayat = id => LS.tulis("mq:fq-riwayat", [id, ...riwayat().filter(x => x !== id)].slice(0, 30));
 const warnaMz = k => (MAZHAB.find(m => m[0] === k) || [])[2] || "#0F7A4A";
 
-// ---------- buka halaman kitab (dengan penanda bagian yang dibahas) ----------
+// ---------- buka foto halaman kitab (hanya kitab yang belum ada bacaan teksnya) ----------
 export function bukaKitab(r) {
   const b = bukuKunci(r[0]);
   if (!b) return toast("Kitab ini sedang disiapkan. Coba lagi nanti.", "err");
-  const s = r[4] && SOROT[r[4]];
-  nav.go("bacaPdf", { id: b.id, hal: s ? s.h : r[1], sorot: s ? { h: s.h, r: s.r, ket: r[3] || "" } : null });
+  nav.go("bacaPdf", { id: b.id, hal: r[1] });
 }
 // v9.39 rujukan dibuka di kitab versi e-book (teks), bukan foto halaman PDF lama
 export function bukaRujukan(r) { const e = keEbook(r); if (!e) return bukaKitab(r); nav.go("maktabahBaca", e.k.startsWith("r-") ? { k: e.k, n: e.n } : { k: e.k, n: e.n, tr: 1 }); }
@@ -209,7 +207,7 @@ function TabBelajar() {
 function TabKitab() {
   return html`<div>
     <${Lanjutkan} menu="fiqih" />
-    <p class="bt-label">Cetakan asli kitab fiqih</p><p class="fq-pengantar small">Foto halaman kitab cetakan lama, tanpa catatan modern. Geser kiri-kanan untuk berpindah halaman.</p>
+    <p class="bt-label">Kitab yang masih berupa foto</p><p class="fq-pengantar small">Belum ada bacaan teksnya. Geser kiri-kanan untuk berpindah halaman.</p>
     <${RakPdf} menu="fiqih" />
     <p class="bt-label">Peran tiap kitab</p>
     <div class="bt-kartu fq-peran">${Object.entries(KITAB_FQ).filter(([k, m]) => m.peran).map(([k, m]) => html`<div class="fq-peran-r">
