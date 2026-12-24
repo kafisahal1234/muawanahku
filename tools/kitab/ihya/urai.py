@@ -226,4 +226,5 @@ D = os.path.dirname(os.path.abspath(__file__))
 src = {k: ambil(a, b) for k, (a, b) in BATAS.items() if not k.startswith("qlb")}
 src.update({f"qlb{i}": t for i, t in enumerate(dari_jk())})
 src.update({f"rdh{i}": t for i, t in enumerate(dari_jk(39088, 40473, "potong_jk2.txt", "كتاب رياضة النفس", 12))})
+src.update({f"syh{i}": t for i, t in enumerate(dari_jk(40473, 41684, "potong_jk3.txt", "كتاب كسر الشهوتين", 9))})
 json.dump(src, open(os.path.join(D, "src.json"), "w"), ensure_ascii=False, indent=0)

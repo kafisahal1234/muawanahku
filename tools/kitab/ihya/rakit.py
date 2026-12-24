@@ -184,7 +184,16 @@ BAG = [("muqad", "Muqaddimah", "خُطْبَةُ الْكِتَابِ"), ("ilmu1
        ("rdh8", "Latihan Jiwa: Meninggalkan syahwat", "شَوَاهِدُ النَّقْلِ فِيْ تَرْكِ الشَّهَوَاتِ"),
        ("rdh9", "Latihan Jiwa: Tanda akhlak yang baik", "عَلَامَاتُ حُسْنِ الْخُلُقِ"),
        ("rdh10", "Latihan Jiwa: Mendidik anak", "رِيَاضَةُ الصِّبْيَانِ"),
-       ("rdh11", "Latihan Jiwa: Syarat iradah dan mujahadah", "شُرُوْطُ الْإِرَادَةِ وَمُقَدِّمَاتُ الْمُجَاهَدَةِ")]
+       ("rdh11", "Latihan Jiwa: Syarat iradah dan mujahadah", "شُرُوْطُ الْإِرَادَةِ وَمُقَدِّمَاتُ الْمُجَاهَدَةِ"),
+       ("syh0", "Dua Syahwat: pembukaan", "خُطْبَةُ كِتَابِ كَسْرِ الشَّهْوَتَيْنِ"),
+       ("syh1", "Dua Syahwat: keutamaan lapar", "فَضِيْلَةُ الْجُوْعِ وَذَمُّ الشِّبَعِ"),
+       ("syh2", "Dua Syahwat: faedah lapar", "فَوَائِدُ الْجُوْعِ وَآفَاتُ الشِّبَعِ"),
+       ("syh3", "Dua Syahwat: melatih perut", "طَرِيْقُ الرِّيَاضَةِ فِيْ كَسْرِ شَهْوَةِ الْبَطْنِ"),
+       ("syh4", "Dua Syahwat: pertengahan", "اخْتِلَافُ حُكْمِ الْجُوْعِ وَفَضِيْلَتِهِ"),
+       ("syh5", "Dua Syahwat: bahaya riya", "آفَةُ الرِّيَاءِ"),
+       ("syh6", "Dua Syahwat: syahwat kemaluan", "الْقَوْلُ فِيْ شَهْوَةِ الْفَرْجِ"),
+       ("syh7", "Dua Syahwat: menikah dan menjaga pandangan", "الْمُرِيْدُ وَالتَّزْوِيْجُ"),
+       ("syh8", "Dua Syahwat: keutamaan menahan diri", "فَضِيْلَةُ مَنْ يُخَالِفُ شَهْوَةَ الْفَرْجِ وَالْعَيْنِ")]
 d = {"id": "ihya", "judul": "Ihya' Ulumiddin", "ar": "إِحْيَاءُ عُلُوْمِ الدِّيْنِ", "satuan": "Halaman", "bagian": [{"id": i, "j": j, "ar": a, "fasal": [f["n"] for f in fasal if f["b"] == i]} for i, j, a in BAG if tulis[i]],
      "fasal": [{k: v for k, v in f.items() if k != "b"} for f in fasal]}
 OUT = os.path.join(D, "../../../src/kitab_ihya.js")
