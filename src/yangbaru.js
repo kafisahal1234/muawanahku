@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v10.1", tgl: "24 Des 2026", penting: false,
+    staf: ["Al-Baiquniyah sekarang muncul di daftar Maktabah (bidang Hadits)."],
+    wali: ["Al-Baiquniyah sekarang muncul di daftar Maktabah (bidang Hadits)."] },
   { v: "v10.0", tgl: "24 Des 2026", penting: false,
     staf: ["Kitab baru di Maktabah: Al-Baiquniyah (ilmu hadits), 34 bait berharakat dan diterjemah. Terjemahnya disusun dengan bantuan AI, perlu dicek kembali."],
     wali: ["Kitab baru di Maktabah: Al-Baiquniyah (ilmu hadits), berharakat dan diterjemah. Terjemahnya disusun dengan bantuan AI, perlu dicek kembali."] },
