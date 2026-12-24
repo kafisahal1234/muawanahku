@@ -9,9 +9,12 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
-  { v: "v9.98", tgl: "24 Des 2026", penting: false,
+  { v: "v9.99", tgl: "24 Des 2026", penting: false,
     staf: ["Kitab baru di Maktabah: Al-Baiquniyah (ilmu hadits), 34 bait berharakat dan diterjemah. Terjemahnya disusun dengan bantuan AI, perlu dicek kembali."],
     wali: ["Kitab baru di Maktabah: Al-Baiquniyah (ilmu hadits), berharakat dan diterjemah. Terjemahnya disusun dengan bantuan AI, perlu dicek kembali."] },
+  { v: "v9.98", tgl: "24 Des 2026", penting: false,
+    staf: ["Maktabah: Kitab Adab Safar dari Ihya' Ulumiddin lengkap, 24 halaman baru. Manfaat dan niat bepergian, adab musafir, keringanan shalat dan puasa saat safar, serta cara mengetahui arah kiblat."],
+    wali: ["Kitab Adab Safar dari Ihya' Ulumiddin (adab bepergian dan keringanan ibadah saat perjalanan) kini bisa dibaca di Maktabah."] },
   { v: "v9.97", tgl: "24 Des 2026", penting: true,
     staf: ["Dzikir & Doa: huruf Arab lebih tebal seperti mushaf, dan bacaan panjang dipisah per ayat atau per kalimat.", "Pencarian lebih pintar: ketik seperti biasa, misalnya “doa mau tidur” atau “doa hutang”.", "Doa dari kitab kini ada di dalam kategori Doa; yang sama memakai lafaz dari kitab.", "Kartu Hari ini: bacaan dari seluruh Dzikir & Doa, dan tab baru Kalam berisi nukilan dari kitab."],
     wali: ["Dzikir & Doa: huruf Arab lebih tebal seperti mushaf, dan bacaan panjang dipisah per ayat atau per kalimat.", "Pencarian lebih pintar: ketik seperti biasa, misalnya “doa mau tidur” atau “doa hutang”.", "Doa dari kitab kini ada di dalam kategori Doa; yang sama memakai lafaz dari kitab.", "Kartu Hari ini: bacaan dari seluruh Dzikir & Doa, dan tab baru Kalam berisi nukilan dari kitab."] },
