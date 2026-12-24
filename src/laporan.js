@@ -120,7 +120,7 @@ export function teksLaporan(lap, bagian) {
   const baris = [`${lap.judul} · ${lap.label}${lap.rg ? ` (${L.fmtShort(lap.rg.dari)} – ${L.fmtShort(L.rentangHitung(lap.rg).sampai)})` : ""}`];
   bagian.forEach(b => {
     baris.push("", `## ${b.judul}${b.lingkup ? ` (${b.lingkup})` : ""}`);
-    if (b.ringkas.length) baris.push("Angka: " + b.ringkas.map(r => `${r.label} ${r.teks}${r.lalu != null ? ` (${b.laluLabel || "lalu"}: ${r.lalu}${r.sat || r.satLalu || ""})` : ""}${r.ket ? `, ${r.ket}` : ""}`).join("; "));
+    if (b.ringkas.length) baris.push("Angka: " + b.ringkas.map(r => `${r.label} ${r.teks}${r.lalu != null ? ` (${r.laluLabel || b.laluLabel || "lalu"}: ${r.lalu}${r.sat || r.satLalu || ""})` : ""}${r.ket ? `, ${r.ket}` : ""}`).join("; "));
     if (b.banding) baris.push(...b.banding.map(x => `${x.t}: Pondok 29 ${x.f(x.v["29"])}, Pondok 21 ${x.f(x.v["21"])}`));
     b.kesimpulan.forEach(k => baris.push("- " + k));
     if (b.perhatian.length) baris.push(`Perlu tindak lanjut (${b.perhatian.length}):`, ...b.perhatian.slice(0, 25).map(p => `  • ${p.nama} (${p.sub}): ${p.isu.join("; ")}`));

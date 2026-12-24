@@ -2,7 +2,8 @@
 // Tiap halaman membandingkan Pondok 29 (kelas 7–8) dan Pondok 21 (kelas 9A–9B) untuk periode Bulan ini / Semester ini.
 import { useState } from "preact/hooks";
 import { html, useApp, Icon, SubHeader, Seg } from "./ui.js";
-import { all, get } from "./store.js";
+import { S, all, get } from "./store.js";
+import { evTahfidz, evMapel, evKesantrian } from "./evaluasi.js";
 import { DATA } from "./data.js";
 import * as L from "./logic.js";
 import { Evaluasi } from "./s_laporan.js";
@@ -19,39 +20,46 @@ function konteks(p, jenis) {
   const ss = L.santriList().filter(x => L.pondokOfSantri(x) === p), ids = new Set(ss.map(x => x.id));
   return { p, rg, rh, dalam, ss, ids };
 }
+// v12.x angka Yayasan memakai mesin evaluasi yang SAMA dengan Mudir/Wadir (evTahfidz/evMapel/evKesantrian per pondok); yang diambil hanya jumlahnya, tanpa nama.
+let _ev = { ver: null, map: new Map() };
+function evPondok(jenisEv, p, rg) {
+  if (_ev.ver !== S.ver) _ev = { ver: S.ver, map: new Map() };
+  const k = `${jenisEv}|${p}|${rg.dari}|${rg.sampai}|${L.today()}`; let v = _ev.map.get(k); if (v) return v;
+  const ss = L.santriList().filter(x => L.pondokOfSantri(x) === p);
+  if (jenisEv === "tahfidz") v = evTahfidz(ss, rg, { kinerjaHalaqah: L.HALAQAH.filter(h => L.pondokHalaqah(h) === p).map(h => h.id) });
+  else if (jenisEv === "mapel") v = evMapel([...new Map(L.jadwalAll().filter(j => L.pondokKelas(j.kelas) === p).map(j => [`${j.mapel}|${j.kelas}`, [j.mapel, j.kelas]])).values()], rg);
+  else v = evKesantrian(ss, rg, { rinciBap: false });
+  _ev.map.set(k, v); return v;
+}
+const angkaEv = (ev, k) => { const r = ev.ringkas.find(x => x.k === k); return r ? r.v : null; };
 // ---------- angka per modul ----------
 export function angkaTahfidz(p, jenis) {
-  const { rg, dalam, ss, ids } = konteks(p, jenis);
-  let h = 0, n = 0; all("absenHalaqah").filter(d => dalam(d.tanggal)).forEach(d => Object.entries(d.status || {}).forEach(([sid, v]) => { if (!ids.has(sid)) return; n++; if (v === "H") h++; }));
+  const { rg, ss } = konteks(p, jenis), ev = evPondok("tahfidz", p, rg);
   const haf = ss.map(x => L.hafalan(x)), baru = ss.map(x => L.hafalanDalam(x.id, rg));
   const sebaran = [["< 1 juz", 0, 1], ["1–2 juz", 1, 3], ["3–5 juz", 3, 6], ["6–10 juz", 6, 11], ["> 10 juz", 11, 99]].map(([l, a, b]) => [l, haf.filter(x => x.jumlah >= a && x.jumlah < b).length]);
   return {
-    santri: ss.length, hadir: pct(h, n), rataHafalan: rata(haf.map(x => x.jumlah)),
+    santri: ss.length, hadir: angkaEv(ev, "kh"), absenGuru: angkaEv(ev, "ag"), rataHafalan: rata(haf.map(x => x.jumlah)),
     hafalanBaru: baru.reduce((a, x) => a + x.baris, 0) / 15 / 20, rataBaruHal: rata(baru.map(x => x.baris / 15)),
     capaian: ss.length ? Math.round(rata(ss.map(x => L.capaianJuz(x).pct))) : null, tercapai: ss.filter(x => L.capaianJuz(x).tercapai).length,
     tasmi: baru.reduce((a, x) => a + x.tasmi.length, 0), iqro: ss.filter(L.santriIqra).length, sebaran,
   };
 }
 export function angkaKurikulum(p, jenis) {
-  const { rg, dalam, ids } = konteks(p, jenis);
-  let sl = 0, ok = 0, jurnal = 0, h = 0, n = 0;
-  L.hariAktifDalam(rg, "kbm").forEach(t => { const hr = L.HARI_ID[L.hariDari(t)];
-    L.jadwalAll().filter(j => j.hari === hr && L.pondokKelas(j.kelas) === p).forEach(j => { sl++; const d = get("absenKelas", L.absenKelasKey(j.id, t)); if (!d) return; ok++; if (d.materi) jurnal++;
-      Object.entries(d.status || {}).forEach(([sid, v]) => { if (!ids.has(sid)) return; n++; if (v === "H") h++; }); }); });
+  const { rg, dalam, ids } = konteks(p, jenis), ev = evPondok("mapel", p, rg);
   const mapel = DATA.mapel.map(m => { const v = [...ids].map(sid => (L.nilaiAkhir(sid, m.id) || {}).akhir).filter(x => x != null); return [m.nama, v.length ? Math.round(rata(v)) : null]; });
   const guru = new Set(L.staffAktif().filter(st => L.pondokStaff(st).includes(p)).map(st => st.id));
   const izinGuru = all("izinGuru").filter(i => dalam(i.tanggal) && guru.has(i.guru)).length;
-  return { sesi: sl, kbm: pct(ok, sl), jurnal: pct(jurnal, ok), hadirKelas: pct(h, n), mapel, izinGuru };
+  return { kbm: angkaEv(ev, "tl"), jurnal: angkaEv(ev, "ju"), hadirKelas: angkaEv(ev, "kh"), mapel, izinGuru };
 }
 export function angkaKesantrian(p, jenis) {
-  const { rg, dalam, ss, ids } = konteks(p, jenis);
-  const iz = all("izin").filter(i => ids.has(i.santri) && i.jenis !== "Skorsing" && dalam(i.keluar)); // v13 skorsing bukan izin keluar
-  const bap = all("bap").filter(b => ids.has(b.santri) && dalam(b.tanggal));
-  const tingkat = ["Ringan", "Sedang", "Berat"].map(t => [t, bap.filter(b => (b.tingkat || "Ringan") === t).length]);
+  const { rg, ss, ids } = konteks(p, jenis), ev = evPondok("kesantrian", p, rg), d = ev.data || [];
+  // izin per tanggal keluar (WIB) & pelanggaran per tingkat dari hitungan yang sama dengan evaluasi (BAP tanpa tingkat = Sedang, seperti L.pelanggaranDalam)
+  const iz = d.flatMap(o => o.iz.list), jml = f => d.reduce((n, o) => n + (f(o) || 0), 0);
+  const tingkat = [["Ringan", "ringan"], ["Sedang", "sedang"], ["Berat", "berat"]].map(([t, k]) => [t, jml(o => o.pl[k])]);
   const mut = ss.map(x => L.mutPersen(x.id, rg));
   return {
-    izin: iz.length, pulang: iz.filter(i => i.jenis === "Perpulangan").length, telat: iz.filter(i => i.telat || L.terlambat(i)).length,
-    luar: L.izinAktif().filter(i => ids.has(i.santri)).length, pel: bap.length, tingkat, santriPel: new Set(bap.map(b => b.santri)).size,
+    izin: iz.length, pulang: iz.filter(i => i.jenis === "Perpulangan").length, telat: jml(o => o.iz.telat),
+    luar: L.izinAktif().filter(i => ids.has(i.santri)).length, pel: jml(o => o.n), tingkat, santriPel: d.filter(o => o.n).length,
     ibadah: (v => (v == null ? null : Math.round(v)))(rata(mut.map(m => m.ibadah).filter(x => x != null))), adab: (v => (v == null ? null : Math.round(v)))(rata(mut.map(m => m.adab).filter(x => x != null))),
   };
 }
@@ -59,11 +67,9 @@ export function angkaSdm(p, jenis) {
   const { rg, dalam } = konteks(p, jenis);
   const st = L.staffAktif().filter(x => x.id !== "admin" && L.pondokStaff(x).includes(p));
   const hit = r => st.filter(x => (x.roles || []).includes(r)).length;
-  const HQ = L.HALAQAH.filter(h => h.pondok === p); let harus = 0, ada = 0;
-  L.hariAktifDalam(rg, "halaqah").forEach(t => { HQ.forEach(h => L.sesiAktif(t, L.pondokHalaqah(h) || undefined).forEach(se => { harus++; if (get("absenHalaqah", L.halaqahKey(h.id, t, se))) ada++; })); });
   const ids = new Set(st.map(x => x.id));
   return { total: st.length, musyrif: hit("musyrif"), halaqah: hit("guru_tahfidz"), mapel: st.filter(x => (x.ajar || []).length).length,
-    absenHalaqah: pct(ada, harus), izinGuru: all("izinGuru").filter(i => dalam(i.tanggal) && ids.has(i.guru)).length };
+    absenHalaqah: angkaEv(evPondok("tahfidz", p, rg), "ag"), izinGuru: all("izinGuru").filter(i => dalam(i.tanggal) && ids.has(i.guru)).length };
 }
 
 // ---------- tampilan ----------
@@ -111,7 +117,7 @@ export function YyKurikulum() {
       <${Evaluasi} judulLuar=${false} ev=${yayasanBagian("yy_kurikulum", j)} />
       <${Kelompok} ic="calendar" t="Kegiatan belajar mengajar">
         <${Banding} t="KBM terlaksana" ket="dari jadwal pada hari KBM" v=${A.map(a => a.kbm)} maks=${100} />
-        <${Banding} t="Jurnal mengajar terisi" ket="dari KBM yang terlaksana" v=${A.map(a => a.jurnal)} maks=${100} />
+        <${Banding} t="Jurnal mengajar terisi" ket="dari jadwal pada hari KBM" v=${A.map(a => a.jurnal)} maks=${100} />
         <${Banding} t="Kehadiran santri di kelas" v=${A.map(a => a.hadirKelas)} maks=${100} />
         <${Banding} t="Izin guru tidak mengajar" v=${A.map(a => a.izinGuru)} fmt=${x => x + " kali"} rendahBaik=${true} /></${Kelompok}>
       <${Kelompok} ic="award" t="Rata-rata nilai mapel">

@@ -452,7 +452,7 @@ export function tahsinStatus(s) {
   const st = { tingkat: (aw && aw.tingkat) || "iqra", jilid: aw ? aw.jilid || null : 1, hal: (aw && aw.hal) || 0, siapUjian: !!(aw && aw.ujian), ket: (aw && aw.ket) || "", gagal: false, terakhir: null };
   let lantai = 0; // jilid terendah setelah lulus ujian: bacaan jilid lama yang tercatat sesudahnya tidak menurunkan posisi
   for (const r of rec) {
-    if (aw && aw.ts && r.ts && r.ts < aw.ts && aw.awalSem) continue; // posisi impor terbaru sudah mencakup catatan sebelumnya
+    if (aw && aw.ts && r.ts && r.ts < aw.ts) continue; // posisi yang diatur/diimpor sudah mencakup catatan sebelumnya (catatan lebih lama tidak dihitung)
     st.terakhir = r;
     if (r.jenis === "baca") {
       if (r.tingkat === "quran") { st.tingkat = "quran"; if (r.posisi) st.ket = r.posisi; continue; }
@@ -538,20 +538,20 @@ export function hitungTitik(s, batas, simpanHari = 913) {
   const ambil = r => { const o = {}; ["id", "santri", "jenis", "juz", "tanggal", "ts", "nilai", "penguji", "catatan", "sebelum", "sesudah"].forEach(k => { if (r[k] != null && r[k] !== "") o[k] = r[k]; }); o.lulus = true; return o; };
   const prestasi = l.filter(r => r.lulus === true && (r.jenis === "tasmi" || selesaiJuzRec(r)) && (Number(r.ts) || 0) >= tsMin).map(ambil);
   return { selesai: h.selesai, aktif: h.aktif ?? null, baris: h.baris || 0, khatam: !!h.khatam, belumTasmi: h.belumTasmi || [], nZiyadah: zl.length,
-    zAkhir: zAll.map(r => r.tanggal).sort().pop() || null, ist: istiqamahDari([...new Set(zl.map(r => r.tanggal))].sort()), prestasi, dibuat: Date.now() };
+    zAkhir: zAll.map(r => r.tanggal).sort().pop() || null, ist: istiqamahDari([...new Set(zl.map(r => r.tanggal))].sort(), null, pondokOfSantri(s)), prestasi, dibuat: Date.now() };
 }
-// hari setor ziyadah berturut-turut (Sabtu & Ahad tidak memutus); `awal` = lanjutan dari titik awal hafalan
-export function istiqamahDari(tg, awal) {
+// hari setor ziyadah berturut-turut (Sabtu, Ahad, dan hari tanpa halaqah — libur Kalender pondok `p` — tidak memutus); `awal` = lanjutan dari titik awal hafalan
+export function istiqamahDari(tg, awal, p) {
   let best = (awal && awal.best) || 0, cur = (awal && awal.cur) || 0, prev = (awal && awal.akhir) || null;
   tg.forEach(t => { if (prev) { let ok = true; const d = new Date(prev + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + 1);
-      while (d.toISOString().slice(0, 10) < t) { const w = d.getUTCDay(); if (w !== 0 && w !== 6) { ok = false; break; } d.setUTCDate(d.getUTCDate() + 1); }
+      while (d.toISOString().slice(0, 10) < t) { const w = d.getUTCDay(); if (w !== 0 && w !== 6 && adaHalaqah(d.toISOString().slice(0, 10), p)) { ok = false; break; } d.setUTCDate(d.getUTCDate() + 1); }
       cur = ok ? cur + 1 : 1; } else cur = 1; best = Math.max(best, cur); prev = t; });
   return { best, cur, akhir: prev };
 }
 // setoran milik santri yang belum tercakup titik awal (dipakai hitungan sepanjang masa: lencana, jumlah setoran)
 const setoranSesudahTitik = (s, tt) => setoranSantri(s.id).filter(r => !(tt && r.tanggal && r.tanggal < tt.batas));
 export function jumlahZiyadahLulus(s) { const tt = titikHafalan(s); return setoranSesudahTitik(s, tt).filter(r => r.jenis === "ziyadah" && r.lulus).length + ((tt && tt.nZiyadah) || 0); }
-export function istiqamahSantri(s) { const tt = titikHafalan(s); return istiqamahDari([...new Set(setoranSesudahTitik(s, tt).filter(r => r.jenis === "ziyadah" && r.lulus && r.tanggal).map(r => r.tanggal))].sort(), tt && tt.ist).best; }
+export function istiqamahSantri(s) { const tt = titikHafalan(s); return istiqamahDari([...new Set(setoranSesudahTitik(s, tt).filter(r => r.jenis === "ziyadah" && r.lulus && r.tanggal).map(r => r.tanggal))].sort(), tt && tt.ist, pondokOfSantri(s)).best; }
 export function ziyadahTerakhir(s) { const z = setoranSantri(s.id).filter(r => r.jenis === "ziyadah" && r.tanggal).map(r => r.tanggal).sort(); if (z.length) return z[z.length - 1]; const tt = titikHafalan(s); return (tt && tt.zAkhir) || null; }
 // Tasmi' lulus & selesai juz yang lebih tua dari setoran yang diunduh (dari titik awal) — untuk Kabar & daftar tasmi'
 export function prestasiLama() {
@@ -583,13 +583,24 @@ export function materiUjian(s, jenis) {
 export const hafalanPada = (s, tgl) => (tgl < today() ? hitungHafalan(s, null, tgl) : hafalan(s)); // hafalan pada akhir suatu tanggal
 export const juzTasmiLulus = h => h.selesai.filter(j => !(h.belumTasmi || []).includes(j));
 export const barisTotal = h => h.selesai.reduce((a, j) => a + juzLines(j), 0) + (h.khatam ? 0 : h.baris || 0);
-// Halaman hafalan dari sebuah posisi (juz selesai × 20 + halaman di juz yang sedang dihafal)
-export const halPosisi = h => (h.selesai || []).length * 20 + (h.khatam ? 0 : (h.baris || 0) / 15);
+// v12.x satuan seragam (Juz 30 = 345 baris = 23 halaman): halaman = jumlah baris ÷ 15; juz = per juz dibagi juzLines(juz).
+// Halaman hafalan dari sebuah posisi = seluruh baris yang sudah dihafal ÷ 15
+export const halPosisi = h => barisTotal(h) / 15;
+// Jumlah juz dari sebuah posisi: juz selesai + bagian juz yang sedang dihafal (dibagi panjang juz itu)
+export const juzPosisi = h => (h.selesai || []).length + (h.khatam || !h.aktif ? 0 : Math.min(1, (h.baris || 0) / juzLines(h.aktif)));
+// "Hafalan awal semester" diisi sebagai juz + halaman (mis. "7 juz 5 hal" = 145). Diubah menjadi posisi menurut urutan hafalan
+// (Juz 30, 29, 1, 2, …) supaya bisa dibandingkan dengan posisi sekarang dalam baris & juz yang sama.
+export function posisiDariHal(n) {
+  const v = Math.max(0, Number(n) || 0), u = DATA.urutanJuz, penuh = Math.min(u.length, Math.floor(v / 20));
+  if (penuh >= u.length) return { selesai: [...u], aktif: null, baris: 0, khatam: true };
+  const aktif = u[penuh]; return { selesai: u.slice(0, penuh), aktif, baris: Math.min(juzLines(aktif), Math.round((v - penuh * 20) * 15)), khatam: false };
+}
 // Hafalan baru semester ini dalam halaman. Bila data awal mencatat "hafalan awal semester" (awalSemHal),
 // hitungan = posisi sekarang − awal semester (termasuk hafalan sebelum aplikasi dipakai). Bila tidak, = setoran sejak data awal.
+const adaAwalSem = aw => aw.dataAwal && aw.awalSemHal != null && !isNaN(aw.awalSemHal);
 export function halSemester(s) {
   const aw = posisiAwalSemester(s), h = hafalan(s);
-  if (aw.dataAwal && aw.awalSemHal != null && !isNaN(aw.awalSemHal)) return Math.max(0, halPosisi(h) - Number(aw.awalSemHal));
+  if (adaAwalSem(aw)) return Math.max(0, barisTotal(h) - barisTotal(posisiDariHal(aw.awalSemHal))) / 15;
   return Math.max(0, barisTotal(h) - barisTotal({ selesai: aw.selesai || [], baris: aw.baris || 0, khatam: !!aw.khatam })) / 15;
 }
 export function capaianSemester(s) {
@@ -607,11 +618,31 @@ export const targetSemester = () => { const t = (S.data.target || {}).semester; 
 // target halaman per periode (berdasarkan target semester)
 export function targetHal(jenis) { const halSem = targetSemester() * 20, bln = halSem / BULAN_AKTIF, pk = bln / PEKAN_PER_BULAN;
   return { harian: pk / 5, pekanan: pk, bulanan: bln, mid: halSem / 2, semester: halSem, tahunan: halSem * 2 }[jenis] ?? pk; }
+// v12.x SATU aturan target ziyadah (Laporan Ziyadah, Perolehan Hafalan, Laporan Berkala/Evaluasi, Rekap Tahfidz, Pantau Hafalan, AI):
+// target semester (setelan Target) dibagi rata ke hari halaqah aktif Senin–Jumat semester itu (libur Kalender per pondok tidak dihitung),
+// lalu dijumlah untuk hari aktif dalam rentang yang sudah berjalan (dipotong sampai hari ini). Hasil: { baris, hal, hari }.
+const hariZiyadah = (t, p) => { const d = hariDari(t); return d >= 1 && d <= 5 && hariAktif(t, "halaqah", p); };
+let _hzs = { kal: null, map: new Map() };
+function hariZiyadahSemester(sm, p) {
+  if (_hzs.kal !== S.data.kalender) _hzs = { kal: S.data.kalender, map: new Map() };
+  const k = sm.mulai + "|" + sm.selesai + "|" + (p || ""); let n = _hzs.map.get(k);
+  if (n == null) { n = 0; if (sm.mulai && sm.selesai) for (let t = sm.mulai; t <= sm.selesai; t = addDays(t, 1)) if (hariZiyadah(t, p)) n++; _hzs.map.set(k, n); }
+  return n;
+}
+// target satu hari ziyadah (baris) pada tanggal tgl untuk pondok p
+export function targetHarian(p, tgl = today()) { const sm = semesterKini(tgl), n = sm.mulai && tgl >= sm.mulai && tgl <= sm.selesai ? hariZiyadahSemester(sm, p) : 0; return n ? (targetSemester() * 20 * 15) / n : 0; }
+export function targetBaris(rg, p) {
+  const r = rentangHitung(rg); if (r.kosong) return { baris: 0, hal: 0, hari: 0 };
+  let b = 0, hari = 0;
+  for (let t = r.dari; t <= r.sampai; t = addDays(t, 1)) { if (!hariZiyadah(t, p)) continue; const x = targetHarian(p, t); if (!x) continue; hari++; b += x; }
+  return { baris: Math.round(b), hal: Math.round(b / 15 * 10) / 10, hari };
+}
+export const teksTarget = tg => `target ${(tg.hal || 0).toLocaleString("id-ID")} halaman (${tg.hari} hari aktif)`;
 export const fmtHal = h => { const r = Math.round(h * 10) / 10; return r >= 20 ? `${(r / 20).toLocaleString("id-ID", { maximumFractionDigits: 2 })} juz` : `${r.toLocaleString("id-ID")} hal`; };
 export function capaianJuz(s) {
   const aw = posisiAwalSemester(s), h = hafalan(s), prog = (sel, akt, br) => j => (sel.includes(j) ? 1 : j === akt ? Math.min(1, (br || 0) / juzLines(j)) : 0);
   const a = prog(aw.selesai || [], aw.khatam ? null : aw.aktif, aw.baris), b = prog(h.selesai, h.khatam ? null : h.aktif, h.baris);
-  const juz = aw.dataAwal && aw.awalSemHal != null ? halSemester(s) / 20 : DATA.urutanJuz.reduce((x, j) => x + Math.max(0, b(j) - a(j)), 0), t = targetSemester();
+  const juz = adaAwalSem(aw) ? Math.max(0, juzPosisi(h) - juzPosisi(posisiDariHal(aw.awalSemHal))) : DATA.urutanJuz.reduce((x, j) => x + Math.max(0, b(j) - a(j)), 0), t = targetSemester();
   return { juz: Math.round(juz * 100) / 100, target: t, pct: Math.min(100, Math.round((juz / t) * 100)), tercapai: juz >= t, kurang: Math.max(0, Math.round((t - juz) * 10) / 10) };
 }
 // v13 hafalan baru dihitung dari KEMAJUAN POSISI: setoran ziyadah lulus santri diputar ulang menurut urutan input (ts);
@@ -641,7 +672,7 @@ export function hafalanDalam(sid, rg) {
 export function kesantrianDalam(sid, rg) {
   const r = rentangHitung(rg), inR = t => t && t.slice(0, 10) >= r.dari && t.slice(0, 10) <= r.sampai;
   if (r.kosong) return { izin: 0, telat: 0, bap: 0, poinBap: 0, poinMotd: 0 };
-  const iz = all("izin").filter(i => i.santri === sid && i.jenis !== "Skorsing" && inR(i.keluar)), bap = all("bap").filter(b => b.santri === sid && inR(b.tanggal));
+  const iz = all("izin").filter(i => i.santri === sid && i.jenis !== "Skorsing" && i.keluar && inR(tglWib(i.keluar))), bap = all("bap").filter(b => b.santri === sid && inR(b.tanggal));
   const pm = motdCatatan(sid).filter(c => inR(c.tanggal)).reduce((n, c) => n + c.poin, 0);
   return { izin: iz.length, telat: iz.filter(i => i.telat || terlambat(i)).length, bap: bap.length, poinBap: bap.reduce((n, b) => n + (b.poin || 0), 0), poinMotd: pm };
 }
@@ -824,6 +855,17 @@ export function kehadiranKelas(sid, mapel, rg = rgSemester()) {
   // hanya pertemuan yang absennya terisi yang dihitung (absen kosong ≠ alpa)
   return { ...c, tot: terisi, sesi, kosong: sesi - terisi, pct: terisi ? pct(c.H, terisi) : null };
 }
+// v12.x kelengkapan absen untuk staf. Rumus kehadiran TETAP = hadir ÷ sesi yang sudah diabsen; di sampingnya ditulis
+// berapa sesi yang sudah diabsen dari seluruh sesi, dan "data belum lengkap" bila kurang dari 80%. Tidak untuk tampilan wali.
+// xs = satu atau beberapa hasil kehadiranHalaqah / kehadiranKelas (tot), kinerjaHalaqah (isi), atau kinerjaMapel (absen) — dijumlah.
+export const BATAS_LENGKAP = 0.8;
+const nAbsen = k => (k.tot != null ? k.tot : k.isi != null ? k.isi : k.absen || 0);
+export function lengkapAbsen(xs, sat = "sesi") {
+  const a = [].concat(xs).filter(Boolean), isi = a.reduce((n, k) => n + nAbsen(k), 0), sesi = a.reduce((n, k) => n + (k.sesi || 0), 0), kurang = sesi > 0 && isi / sesi < BATAS_LENGKAP;
+  return { isi, sesi, kurang, teks: sesi ? `${isi} dari ${sesi} ${sat} diabsen${kurang ? " · data belum lengkap" : ""}` : "", pendek: sesi ? `${isi}/${sesi} diabsen${kurang ? ", belum lengkap" : ""}` : "" };
+}
+// "Hadir 92% · 96 dari 120 sesi diabsen" (+ " · data belum lengkap")
+export const teksHadir = (xs, sat = "sesi", p) => { const l = lengkapAbsen(xs, sat), v = p !== undefined ? p : [].concat(xs)[0] && [].concat(xs)[0].pct; return `Hadir ${v == null ? "—" : v + "%"}${l.teks ? " · " + l.teks : ""}`; };
 // kinerja guru mapel: pertemuan terlaksana (absen) & jurnal / jadwal pada hari aktif KBM
 export function kinerjaMapel(guruId, rg, kelas) {
   let sesi = 0, absen = 0, jurnal = 0;
@@ -871,8 +913,12 @@ export function kurangNilai(sid, mapel, periode = "smt") {
   if (periode === "mid") return ada(n.pts) ? [] : ["UTS"];
   if (!ada(n.pj)) out.push("projek"); if (!ada(n.pts)) out.push("UTS"); if (!ada(n.uas)) out.push("UAS");
   const ka = m.aspek.filter((_, i) => !ada((n.aspek || {})[i])).map(namaAspekPendek); if (ka.length) out.push(ka.length === m.aspek.length ? "aspek" : ka.join(", "));
-  return out.length >= 4 ? ["belum dinilai sama sekali"] : out;
+  // v12.x "belum dinilai sama sekali" hanya bila projek, UTS, UAS, dan SEMUA aspek kosong (dulu: asal 4 butir kurang, walau sebagian aspek sudah diisi)
+  return !ada(n.pj) && !ada(n.pts) && !ada(n.uas) && ka.length === m.aspek.length ? ["belum dinilai sama sekali"] : out;
 }
+export const nilaiKosong = (sid, mapel) => { const k = kurangNilai(sid, mapel); return k.length === 1 && k[0] === "belum dinilai sama sekali"; };
+// v12.x nilai dianggap lengkap bila projek, UTS, UAS, dan minimal satu aspek sudah diisi (hanya nilai lengkap yang dihitung "di bawah KKM")
+export function nilaiLengkap(sid, mapel) { const k = kurangNilai(sid, mapel, "smt"); return !k.some(x => ["projek", "UTS", "UAS", "aspek", "belum dinilai sama sekali"].includes(x)); }
 export function kurangRapor(sid, periode = "smt") { const s = santriById(sid); if (!s) return [];
   return mapelKelas(s.kelas).map(id => ({ id, nama: mapelById(id).nama, kurang: kurangNilai(sid, id, periode) })).filter(x => x.kurang.length); }
 
@@ -1038,10 +1084,12 @@ export function shalatDalam(sid, rg) {
   hariAktifDalam(rg, "asrama", pondokOfSantri(s)).forEach(t => WAKTU.forEach(([w]) => { const d = get("motd", motdKey(s.asrama, t, w)), v = d && d.status && d.status[sid]; if (v && c[v] != null) { c[v]++; isi++; } }));
   return { ...c, isi, pct: isi ? Math.round(((c.H + c.M) / isi) * 100) : null };
 }
+// v12.x tanggal (WIB) dari waktu yang disimpan sebagai ISO/UTC, mis. izin.keluar "2026-12-01T18:30:00.000Z" = 2 Des WIB
+export const tglWib = iso => { if (!iso) return null; const t = new Date(iso).getTime(); return Number.isFinite(t) ? ymdWib(t) : String(iso).slice(0, 10); };
 export function izinDalam(sid, rg) {
   const r = rentangHitung(rg); if (r.kosong) return { n: 0, telat: 0, list: [] };
   // v13: skorsing (dari BAP) bukan izin keluar/pulang — sudah terhitung sebagai pelanggaran
-  const list = all("izin").filter(i => i.santri === sid && i.jenis !== "Skorsing" && i.keluar && ymd(new Date(i.keluar)) >= r.dari && ymd(new Date(i.keluar)) <= r.sampai);
+  const list = all("izin").filter(i => i.santri === sid && i.jenis !== "Skorsing" && i.keluar && tglWib(i.keluar) >= r.dari && tglWib(i.keluar) <= r.sampai);
   return { n: list.length, telat: list.filter(i => i.telat || terlambat(i)).length, list };
 }
 

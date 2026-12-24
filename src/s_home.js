@@ -252,12 +252,14 @@ function tasksFor(st, pimpinan) {
     if (ts) out.push([`${ts} santri siap tasmi'`, "Selesai satu juz", "gold", () => nav.go("tasmiList")]); }
   if (!pimpinan && r.includes("guru_mapel")) { const sl = L.jadwalHari(tgl).filter(j => j.guru === st.id && !(get("absenKelas", L.absenKelasKey(j.id, tgl)) || {}).materi);
     if (sl.length) out.push([`${sl.length} jurnal belum diisi hari ini`, sl.map(j => `${L.mapelById(j.mapel).nama} ${j.kelas}`).join(" · "), "blue", () => nav.go("jurnalPilih", { mapel: sl[0].mapel })]); }
-  if (r.includes("wadir_kurikulum") || r.includes("mudir")) { const jh = L.jadwalHari(tgl), sl = jh.filter(j => slotStatus(j, tgl)[0] !== "Lengkap");
+  // v12.x Mudir khusus satu pondok hanya melihat jadwal & halaqah pondoknya (Wadir tetap semua)
+  const mpK = !r.includes("wadir_kurikulum") && st.mudirPondok ? L.mudirPondok(st) : null, mpT = !r.includes("wadir_tahfidz") && st.mudirPondok ? L.mudirPondok(st) : null;
+  if (r.includes("wadir_kurikulum") || r.includes("mudir")) { const jh = L.jadwalHari(tgl).filter(j => !mpK || mpK.includes(L.pondokKelas(j.kelas))), sl = jh.filter(j => slotStatus(j, tgl)[0] !== "Lengkap");
     if (sl.length || (pimpinan && jh.length)) out.push([sl.length ? `${sl.length} jadwal belum lengkap` : "Jadwal kelas hari ini", sl.length ? "Absen atau jurnal kelas" : "Semua absen & jurnal lengkap", "gold", () => nav.go("kurikulum", { ro: !r.includes("wadir_kurikulum") }), !sl.length]); }
   if (r.includes("wadir_kesantrian") || r.includes("mudir")) { const mp = L.mudirPondok(st) || [], pk = new Set([...mp, ...(r.includes("wadir_kesantrian") ? [st.pondok] : [])]);
     const l = L.izinAktif().filter(i => { const s = L.santriById(i.santri); return L.terlambat(i) && s && pk.has(L.pondokOfSantri(s)); });
     if (l.length || pimpinan) out.push([l.length ? `${l.length} santri belum kembali` : "Izin santri", l.length ? "Izin melewati batas waktu" : "Tidak ada yang terlambat kembali", "coral", () => (r.includes("mudir") ? nav.go("pantauan") : nav.go("kesantrian", { pondok: st.pondok })), !l.length]); }
-  if ((r.includes("wadir_tahfidz") || r.includes("mudir")) && L.adaHalaqah(tgl)) { const sesi = L.sesiNow(); const bl = L.HALAQAH.filter(h => !get("absenHalaqah", L.halaqahKey(h.id, tgl, sesi)));
+  if ((r.includes("wadir_tahfidz") || r.includes("mudir")) && L.adaHalaqah(tgl, mpT ? mpT[0] : undefined)) { const sesi = L.sesiNow(); const bl = L.HALAQAH.filter(h => (!mpT || mpT.includes(L.pondokHalaqah(h))) && !get("absenHalaqah", L.halaqahKey(h.id, tgl, sesi)));
     if (bl.length || pimpinan) out.push([bl.length ? `${bl.length} guru tahfidz belum absen ${sesi}` : `Absen halaqah ${sesi}`, bl.slice(0, 3).map(h => (L.staffById(h.guru) || {}).pendek).join(" · ") + (bl.length > 3 ? " …" : "") || "Semua guru sudah absen", "coral", () => nav.go("kinerjaTahfidz"), !bl.length]); }
   // v9.4 alpa berturut-turut (18) & ustadz izin tanpa pengganti (17)
   if (pimpinan && r.some(x => ["mudir", "wadir_tahfidz", "wadir_kurikulum", "wadir_kesantrian", "musyrif"].includes(x))) { const al = santriAlpa(lingkupAlpa(st));

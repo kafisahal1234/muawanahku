@@ -14,7 +14,7 @@ const juzUrut = l => [...l].sort((a, b) => a - b).join(", ");
 // angka satu bulan
 function bulanan(s, rg) {
   const t = L.tahfidzDalam(s.id, rg), m = L.mutPersen(s.id, rg), r = L.rentangHitung(rg);
-  const izin = r.kosong ? 0 : all("izin").filter(i => i.santri === s.id && i.jenis !== "Skorsing" && i.keluar && i.keluar.slice(0, 10) >= r.dari && i.keluar.slice(0, 10) <= r.sampai).length;
+  const izin = r.kosong ? 0 : all("izin").filter(i => i.santri === s.id && i.jenis !== "Skorsing" && i.keluar && L.tglWib(i.keluar) >= r.dari && L.tglWib(i.keluar) <= r.sampai).length;
   return { hal: t.zBaris / 15, hari: t.zHari, muro: t.muroHal, tasmi: t.tasmiLulus, hq: t.kh.pct, kls: L.kehadiranKelas(s.id, null, rg).pct, ibadah: m.ibadah, adab: m.adab, izin, kosong: r.kosong };
 }
 const CSS = `<style>

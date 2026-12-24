@@ -64,8 +64,9 @@ export function bisaMenilai(rater, x) {
 const hanyaPetugas = g => peran(g).length > 0 && peran(g).every(r => r === "petugas_kesehatan");
 export const stafDinilai = () => aktif().filter(g => !punya(g, "yayasan") && !hanyaPetugas(g));
 export const bawahan = rater => stafDinilai().filter(x => bisaMenilai(rater, x));
-// Mudir, Yayasan, Admin melihat hasil semua ustadz; Wadir melihat bawahannya
-export const lihatSemua = st => ["mudir", "yayasan", "admin"].some(r => punya(st, r));
+// Mudir umum, Yayasan, Admin melihat hasil semua ustadz; Wadir melihat bawahannya.
+// v12.x Mudir khusus satu pondok (mudirPondok) hanya melihat ustadz pondoknya (= bawahan lewat bisaMenilai).
+export const lihatSemua = st => ["yayasan", "admin"].some(r => punya(st, r)) || (punya(st, "mudir") && !st.mudirPondok);
 export const bolehLihat = (st, x) => st.id === x.id || lihatSemua(st) || bisaMenilai(st, x);
 export const nilaiDoc = (sid, ym) => get("kinerjaNilai", kunciBulan(sid, ym));
 export const apresiasiKe = sid => all("kinerjaApresiasi").filter(a => a.ke === sid).sort((a, b) => b.ts - a.ts);

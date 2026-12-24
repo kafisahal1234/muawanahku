@@ -185,7 +185,7 @@ function Baris({ lab, nilai, pct, k, ket }) {
 export function Perkembangan({ s }) {
   const p = usePeriode("bulanan"), rg = p.rg;
   const kh = L.kehadiranHalaqah(s.id, rg).pct, kk = L.kehadiranKelas(s.id, undefined, rg).pct, mp = L.mutPersen(s.id, rg), x = L.tahfidzDalam(s.id, rg);
-  const tgtBaris = Math.round(L.targetHal(p.jenis) * 15), iz = L.izinDalam(s.id, rg), pl = L.pelanggaranDalam(s.id, rg), jmlPl = pl.ringan + pl.sedang + pl.berat;
+  const tgtBaris = L.targetBaris(rg, L.pondokOfSantri(s)).baris, iz = L.izinDalam(s.id, rg), pl = L.pelanggaranDalam(s.id, rg), jmlPl = pl.ringan + pl.sedang + pl.berat;
   const iq = L.santriIqra(s);
   return html`<div class="wl-per">${p.bar}</div>
     <section class="wl-card"><header class="wl-h"><div><small>Kehadiran</small><b>Disiplin hadir</b></div><span class="wl-hic hijau"><${Icon} n="users" s=${18} /></span></header>
