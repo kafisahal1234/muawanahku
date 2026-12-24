@@ -26,7 +26,7 @@ async def main():
                         await pg.wait_for_selector(f"#mkh-{x['i']} .mk-blok", timeout=20000); await pg.wait_for_timeout(700); n += 1
                         for m in await pg.evaluate(UKUR, x["i"]): salah.append(f"{x['k']} n={x['n']} {w} {tema}: {m}")
                         if x.get("foto"): await pg.evaluate("(i) => { const h = document.getElementById('mkh-' + i); (h.querySelector('.mk-tutup-l, .mk-kj') || h).scrollIntoView({block: 'center'}) }", x["i"]); await pg.wait_for_timeout(300)
-                        if x["k"] in FOTO or x.get("foto"): await pg.screenshot(path=f"test/out/judul/{x['k']}-{x['n']}-{w}-{tema}.jpg", type="jpeg", quality=60)
+                        if x["k"] in FOTO or x.get("foto"): await pg.screenshot(path=f"test/out/judul/{x['k']}-{x['n']}-{x.get('tr', 0)}-{w}-{tema}.jpg", type="jpeg", quality=60)
                     except Exception as e: salah.append(f"{x['k']} n={x['n']} {w} {tema}: galat {str(e)[:120]}")
                     await pg.evaluate("window.__nav.back()"); await pg.wait_for_timeout(150)
                 await c.close()
