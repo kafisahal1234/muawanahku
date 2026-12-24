@@ -7,7 +7,7 @@ URL = "http://localhost:8765/"
 O = OUT / "v69"; O.mkdir(parents=True, exist_ok=True)
 async def masuk(pg, u):
     await pg.evaluate("sessionStorage.clear(); localStorage.removeItem('mk_user'); localStorage.setItem('mq:adzan','0')"); await pg.goto(URL); await pg.wait_for_timeout(1500)
-    await pg.fill(".login input.in", u); await pg.fill(".login input[type=password]", u + "123"); await pg.click(".l3-masuk"); await pg.wait_for_timeout(3800)
+    await pg.fill(".l3-form input.in", u); await pg.fill(".l3-form input[type=password]", u + "123"); await pg.click(".l3-masuk"); await pg.wait_for_timeout(3800)
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(); err = []

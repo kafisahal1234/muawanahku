@@ -10,7 +10,7 @@ async def main():
             ctx = await b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2); pg = await ctx.new_page()
             await pg.goto(URL); await pg.wait_for_function("(JSON.parse(localStorage.getItem('muawanahku_demo_v1')||'{}').santriEdit)", timeout=20000)
             await pg.evaluate(f"localStorage.removeItem('mk_user'); localStorage.removeItem('mq:galat-lokal'); localStorage.setItem('mk_tema','{tema}'); localStorage.setItem('mq:adzan','0')"); await pg.goto(URL); await pg.wait_for_timeout(2500)
-            await pg.fill(".login input.in", "admin123"); await pg.fill(".login input[type=password]", "contoh123"); await pg.click(".l3-masuk"); await pg.wait_for_timeout(5000)
+            await pg.fill(".l3-form input.in", "admin123"); await pg.fill(".l3-form input[type=password]", "contoh123"); await pg.click(".l3-masuk"); await pg.wait_for_timeout(5000)
             await pg.evaluate("setTimeout(() => { null.isiBiodata(); }, 0); Promise.reject(new Error('Uji galat janji')); setTimeout(() => { throw new Error('Failed to fetch') }, 0)"); await pg.wait_for_timeout(800)
             await pg.evaluate("setTimeout(() => { null.isiBiodata(); }, 0)"); await pg.wait_for_timeout(500)
             n = await pg.evaluate("JSON.parse(localStorage.getItem('mq:galat-lokal')||'[]').length"); print(tema, "galat tercatat (harus 2):", n)

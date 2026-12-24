@@ -191,10 +191,10 @@ export const kodeNis = s => (nisBersih(s.nis) ? nisBersih(s.nis) + kodeHitung(s)
 export const normSandi = p => { const k = normKode(p), m = k.match(/^(.*[a-z])(\d{2})(\d{2})(\d{4})$/); return m ? m[1] + m[2] + m[3] + m[4].slice(2) : k; };
 export const cocokNis = (s, nis, p) => !!nisBersih(s.nis) && nisBersih(s.nis) === nisBersih(nis) && kodeHitung(s) === normSandi(p);
 const PESAN_KODE = "Kode akses tidak dikenal. Periksa kembali kode dari wali asrama atau Admin pondok.";
-const PESAN_KODE_LAMA = "Kode lama tidak dipakai lagi. Masuk dengan NIS dan kata sandi: nama panggilan + tanggal lahir santri.";
+const PESAN_KODE_LAMA = "Kode lama tidak dipakai lagi. Tanyakan username dan kata sandi ke wali asrama.";
 export async function loginNis(nis, sandi) {
-  const n = nisBersih(nis), p = normSandi(sandi); if (!n || !p) return { err: "Isi NIS dan kata sandi." };
-  return loginWali(n + p, "NIS atau kata sandi salah.");
+  const n = nisBersih(nis), p = normSandi(sandi); if (!n || !p) return { err: "Isi username dan kata sandi." };
+  return loginWali(n + p, "Username atau kata sandi salah.");
 }
 export async function loginWali(kode, pesanSalah = PESAN_KODE) {
   const PESAN_KODE_ = pesanSalah;
