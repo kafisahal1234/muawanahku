@@ -39,12 +39,12 @@ import { useTemaKitab, TombolTema, PilihTema, temaKitab, setTemaKitab } from "./
 const LS = { baca(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }, tulis(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } } };
 const tamu = () => !nav.user || nav.user.kind === "tamu";
 // cetakan asli (PDF) hanya untuk akun pondok, jadi tidak ditampilkan kepada tamu
-// v13.5 urutan kitab di semua daftar: per bidang (urutan FAN), lalu yang lengkap lebih dulu
+// v16.4 urutan kitab di semua daftar: per bidang (urutan FAN), lalu yang lengkap lebih dulu
 const URUT_ST = { lengkap: 0, aplikasi: 0, bertahap: 1, teks: 2, rujukan: 3, segera: 4 }, nomorFan = m => FAN.findIndex(f => f.id === m.fan);
 const KITAB_URUT = [...KITAB].sort((a, b) => nomorFan(a) - nomorFan(b) || URUT_ST[a.status] - URUT_ST[b.status]);
 export const daftarKitab = () => (tamu() ? KITAB_URUT.filter(m => m.status !== "rujukan") : KITAB_URUT);
 const bisaDibaca = m => m && (m.src === "paket" || m.src === "arbain" || m.src === "teks");
-export const satuan = m => ({ jazariyah: "bab", arbain: "hadits", talim: "halaman", ihya: "halaman", umdah: "bab", kasyifah: "halaman", aqidah: "bagian", baiquniyah: "bagian", waraqat: "bagian", nukhbah: "bagian", ajurumiyah: "bab", tashrif: "bagian", ayyuhal: "bagian", hikam: "bagian", hidayah: "bagian", nashaih: "bagian", lubb: "bagian", adabdunya: "bagian", nawabigh: "bagian", jalalain: "surah", bulugh: "bab", riyadh: "bab" }[m.k] || (m.src === "teks" ? "halaman" : "fasal"));
+export const satuan = m => ({ jazariyah: "bab", arbain: "hadits", talim: "halaman", ihya: "halaman", umdah: "bab", kasyifah: "halaman", aqidah: "bagian", baiquniyah: "bagian", waraqat: "bagian", nukhbah: "bagian", ajurumiyah: "bab", tashrif: "bagian", ayyuhal: "bagian", hikam: "bagian", hidayah: "bagian", nashaih: "bagian", lubb: "bagian", adabdunya: "bagian", nawabigh: "bagian", minhajul: "bagian", jalalain: "surah", bulugh: "bab", riyadh: "bab" }[m.k] || (m.src === "teks" ? "halaman" : "fasal"));
 
 // ---------- pengaturan baca ----------
 const UK_MIN = 70, UK_MAKS = 240, batasUk = u => Math.max(UK_MIN, Math.min(UK_MAKS, u));
@@ -318,6 +318,10 @@ function JudulHal({ h, hk }) {
 // v13.1 judul yang tertulis di awal paragraf: kj = jumlah kata judulnya (judul_dalam.js). Nomor kata tetap, jadi stabilo tidak bergeser.
 function ArJudul({ t, kj, mulai = 0, dalam0 = 0, ...p }) {
   if (!kj) return html`<${KataAr} t=${t} mulai=${mulai} dalam0=${dalam0} ...${p} />`;
+  if (Array.isArray(kj)) { // judul di tengah paragraf: [kata ke-, jumlah kata]
+    const b = t.trim().split(/(\s+)/), depan = b.slice(0, kj[0] * 2 - 1).join(""), lanjut = b.slice(kj[0] * 2).join("");
+    return html`<${KataAr} t=${depan} mulai=${mulai} dalam0=${dalam0} ...${p} /><${ArJudul} t=${lanjut} kj=${kj[1]} mulai=${mulai + jumlahKata(depan)} dalam0=${dalam0 + sisaKurung(depan)} ...${p} />`;
+  }
   const bagian = t.trim().split(/(\s+)/), kepala = bagian.slice(0, kj * 2 - 1).join(""), sisa = bagian.slice(kj * 2).join("");
   return html`<span class="mk-kj"><${KataAr} t=${kepala} mulai=${mulai} dalam0=${dalam0} ...${p} /></span>${sisa ? html`<${KataAr} t=${sisa} mulai=${mulai + jumlahKata(kepala)} dalam0=${dalam0 + sisaKurung(kepala)} ...${p} />` : null}`;
 }

@@ -7672,7 +7672,10 @@ export const KAMUS2 = {
 "Bintang 1 sampai 5 dan ulasan": ["1 to 5 stars and a review", "من نجمة إلى خمس نجوم مع تعليق"],
 "Penilaian aplikasi": ["App rating", "تقييم التطبيق"],
 "Ulasan Pengguna": ["User reviews", "آراء المستخدمين"],
-"Arena Ilmu": ["Knowledge Arena",  "ميدان العلم"],
+
+"Games Islami": ["Islamic Games",  "ألعاب إسلامية"],
+"Film pendek": ["Short films",  "أفلام قصيرة"],
+"Balita": ["Toddler",  "طفل صغير"],
 "Kuis Islami": ["Islamic Quiz",  "مسابقة إسلامية"],
 "Kuis Islami pekan ini": ["This week's Islamic quiz",  "مسابقة هذا الأسبوع"],
 "Kuis pekan ini": ["This week's quiz",  "مسابقة هذا الأسبوع"],

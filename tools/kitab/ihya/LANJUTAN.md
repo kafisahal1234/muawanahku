@@ -13,7 +13,11 @@ Catatan serah terima supaya siapa pun bisa meneruskan. Diperbarui setiap rilis.
 - Terbit juga: Kitab Riyadhatun Nafs / Latihan Jiwa (v11.3, n 984–1026, `rdh0`–`rdh11`, `j46`–`j56`). Sumber JK000001 baris 39089–40473, potongan matan sesudah takhrij di `potong_jk2.txt`.
 - Terbit juga: Kitab Kasrusy Syahwatain / Dua Syahwat (v11.5, n 1027–1059, `syh0`–`syh8`, `j57`–`j62`). Sumber JK000001 baris 40474–41684, potongan di `potong_jk3.txt`.
 - Terbit juga: Kitab Afatul Lisan / Bahaya Lidah (v11.9, n 1060–1122, `lsn0`–`lsn32`, `j63`–`j79`). Sumber JK000001 baris 41685–44226, potongan di `potong_jk4.txt`; diperiksa sebagai satu sumber `lsn` (`kunci` di `rakit.py`).
-- Sesudahnya: Kitab Dzammil Ghadhab (JK000001 mulai baris 44227).
+- Terbit juga: Kitab Dzammil Ghadhab wal Hiqd wal Hasad / Amarah, Dendam, dan Dengki (v13.8, n 1123–1172, `gdb0`–`gdb18`, `j80`–`j93`). Sumber JK000001 baris 44227–45889, potongan di `potong_jk5.txt`; diperiksa sebagai satu sumber `gdb`.
+- Terbit juga: Kitab Dzammid Dunya / Celaan Dunia (v14.4, n 1173–1210, `dny0`–`dny5`, `j94`–`j99`). Sumber JK000001 baris 45889–47225, potongan di `potong_jk6.txt`. Nama berkas `j` sudah habis: berikutnya perlu pola nama baru di `rakit.py` (nomor n tidak boleh bergeser).
+- Terbit juga: Kitab Dzammil Bukhl wa Hubbil Mal / Celaan Kikir dan Cinta Harta (v14.10, n 1211–1261, `bkh0`–`bkh12`, `ja01`–`ja13`; berkas diurutkan `[ij]NN` lalu `jaNN`, `jbNN`). Sumber JK000001 baris 47225–49259, potongan di `potong_jk7.txt`. Berikutnya Kitab Dzammil Jah war Riya' mulai baris 49260, n mulai 1262.
+- Terbit juga: Kitab Dzammil Jah war Riya' / Cinta Kedudukan dan Riya' (v15.5, n 1262–1342, `jah0`–`jah23`, `jb01`–`jb21`). Sumber JK000001 baris 49260–52169, potongan di `potong_jk8.txt`.
+- Terbit juga: Kitab Dzammil Kibr wal 'Ujb / Sombong dan Ujub (v15.7, n 1343–1396, `kbr0`–`kbr15`, `jc01`–`jc15`). Sumber JK000001 baris 52170–54210, potongan di `potong_jk9.txt`. Berikutnya Kitab Dzammil Ghurur mulai baris 54210, n mulai 1397.
 - Tafsir Jalalain juz 1–29: **dilewati dulu, jangan dikerjakan sampai pemilik aplikasi memintanya** (keputusan 23 Des 2026).
 
 ## Keputusan pemilik aplikasi
@@ -52,3 +56,4 @@ Gaya harakat: sukun pada huruf mad (`فِيْ`, `الدِّيْنِ`), alif keci
 - Terbit baru Juz 30 (surah 78–114). Sumber: `OpenITI/0925AH`, `0911Suyuti.TafsirJalalayn.Shamela0012876-ara1`.
 - `tools/kitab/jalalain/urai.py` dan `rakit.mjs` masih dibuat untuk surah 78 ke atas, dan `src/maktabah_isi.js` menulis "Juz 30" langsung; keduanya perlu dibuat berlaku untuk semua juz dulu. Setelah besar, pindahkan ke paket sendiri seperti `src/paket_ihya.js`.
 - Draf harakat bisa dibantu `tools/kitab/draf.py` dan `tools/kitab/tulis.py` seperti Fathul Qarib.
+- Terbit juga: Kitab Dzammil Ghurur / Tipu Daya (v16.1, n 1397–1445, `ghr0`–`ghr2`, `jd01`–`jd10`), sumber JK000001 baris 54210–55897, potongan di `potong_jk10.txt`. Rubu' al-muhlikat selesai. Berikutnya Kitab At-Taubah (rubu' al-munjiyat) mulai sekitar baris 55897, n mulai 1446.

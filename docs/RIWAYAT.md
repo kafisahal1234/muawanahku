@@ -810,4 +810,61 @@ v9.38 juga: menu **saling terhubung** — hasil Sambung Ayat → Al-Qur'an / taf
 
 **v13.1 Pembeda judul kitab, pembukaan dan penutup** (permintaan pengguna 24 Des 2026): `JudulHal` di maktabah.js: awal bab = pita berwarna sampul kitab (`--wk` = `m.w`), fasal = bingkai muda, pembukaan & penutup = bingkai emas; judul Indonesia selalu tampil. Penandanya (`awalBab`, `jns`) dihitung `halamanDari` untuk semua kitab, jadi kitab baru ikut sendiri. `src/ujung_kitab.js`: `UJUNG` = pembukaan/penutup yang ditambahkan (Safinah n 67, Bulugh n 108, Jalalain n 37 paling awal & 38 paling akhir), `LETAK_TUTUP` = paragraf tempat penutup dimulai di halaman bab terakhir. **Yang tidak ada di naskah sumbernya jangan dikarang**: Nihayatuz Zain dan Nashaihul 'Ibad tanpa penutup pensyarah, Tashrif tanpa muqaddimah, Ajurumiyah dan Hikam memang langsung ke isi, Al-Jaziri belum tamat (juz 5). Ihya' dan Adabud Dunya: tambahkan penutup saat kitabnya selesai; Jalalain: bila juz lain masuk, penutup As-Suyuthi pindah ke akhir Al-Isra'. Judul Kitab/Bab/Fasal yang tertulis di awal paragraf dipisah tampilannya oleh `src/judul_dalam.js` (teks tidak diubah); daftar `BUKAN` = yang bukan judul.
 
-**v13.5 Sampul kitab, bagian depan, dan daftar per bidang** (permintaan pengguna 24 Des 2026): `src/sampul.js` menggambar sampul, warnanya hanya dari `FAN[].w` (`w` per kitab dihapus; `warnaKitab(m)` dipakai juga untuk `--wk`). `BagianDepan` di maktabah.js: sampul, halaman judul, kata pengantar (`src/pengantar_kitab.js`, 33 kitab), daftar isi, baru isi. `daftarKitab()` kini selalu urut per bidang (urutan `FAN`) lalu keadaan, jadi rak, Semua kitab, Fiqih, dan Belajar ikut; tab Semua kitab diberi kepala per bidang. Uji: `node tools/kitab/cek_pengantar.mjs` = SALAH 0.
+**v13.3 Ihya' Kitab Dzammil Ghadhab wal Hiqd wal Hasad lengkap** (50 halaman, n 1123–1172; bagian `gdb0`–`gdb18`, `j80.txt`–`j93.txt`, sumber JK000001, potongan `potong_jk5.txt`). Berikutnya Kitab Dzammid Dunya (JK000001 mulai baris 45890, n mulai 1173).
+
+**v13.5 Ihya' Kitab Dzammil Ghadhab wal Hiqd wal Hasad lengkap** (50 halaman, n 1123–1172; bagian `gdb0`–`gdb18`, `j80.txt`–`j93.txt`, sumber JK000001, potongan `potong_jk5.txt`). Berikutnya Kitab Dzammid Dunya (JK000001 mulai baris 45890, n mulai 1173).
+**v13.6 (24 Des 2026), Minhajul 'Abidin tahap 1**: mukadimah, Tanjakan Ilmu, dan Tanjakan Taubat (`src/kitab_minhajul.js`, alat `tools/kitab/minhaj`, status `bertahap`). Teks tahap ini dari ketikan bersih manassa-study (hanya sampai hlm 64); tahap berikutnya dari OCR OpenITI `0505Ghazali.MinhajCabidin`, yang harus diperiksa kata demi kata sambil menerjemahkan.
+
+**v13.7 Ihya' Kitab Dzammil Ghadhab wal Hiqd wal Hasad lengkap** (50 halaman, n 1123–1172; bagian `gdb0`–`gdb18`, `j80.txt`–`j93.txt`, sumber JK000001, potongan `potong_jk5.txt`). Berikutnya Kitab Dzammid Dunya (JK000001 mulai baris 45890, n mulai 1173).
+
+**v13.8 Ihya' Kitab Dzammil Ghadhab wal Hiqd wal Hasad lengkap** (50 halaman, n 1123–1172; bagian `gdb0`–`gdb18`, `j80.txt`–`j93.txt`, sumber JK000001, potongan `potong_jk5.txt`). Berikutnya Kitab Dzammid Dunya (JK000001 mulai baris 45890, n mulai 1173).
+
+**v13.9 (24 Des 2026), Minhajul 'Abidin tahap 2**: penghalang dunia dan manusia (Tanjakan Ketiga). Teks dari OCR OpenITI cabang `pre-clean` (cabang utamanya membuang sebagian halaman), dibersihkan `tools/kitab/minhaj/ocr.py` + `betul_2.py`; terjemah di `tools/kitab/minhaj/t2`. Sisa tahap: setan, nafsu, 'awaridh, bawa'its, qawadih, syukur dan khatimah.
+
+**v13.10 (24 Des 2026), Minhajul 'Abidin tahap 3**: penghalang setan. Sumber dan alat sama dengan tahap 2 (`betul_3.py`, `t3`). Sisa tahap: nafsu, 'awaridh, bawa'its, qawadih, syukur dan khatimah.
+
+**v14.1 (24 Des 2026), Adabud Dunya wad Din bab 4**: Bab 4 (adab dunia) berharakat dan diterjemah (tools/kitab/adab/bab4). Sekaligus membetulkan harakat lafaz Allah yang keliru rafa' dari makro %t (35 tempat di bab 2-3, 19 di bab 4 sebelum pasang). Lain kali tulis اللهَ / اللهِ langsung bila bukan rafa'.
+
+**v14.2 (24 Des 2026), Minhajul 'Abidin tahap 4**: penghalang nafsu bagian pertama (nafsu sebagai musuh, takwa). `betul_4.py`, `t4`. Sisa tahap: penjagaan anggota badan dan sisa nafsu, 'awaridh, bawa'its, qawadih, syukur dan khatimah.
+
+**v14.3 (24 Des 2026), Minhajul 'Abidin tahap 5**: menjaga mata, telinga, lisan. `betul_5.py`, `t5`. Sisa tahap: hati dan sisa nafsu, 'awaridh, bawa'its, qawadih, syukur dan khatimah.
+
+**v14.4 Ihya' Kitab Dzammid Dunya lengkap** (38 halaman, n 1173–1210; bagian `dny0`–`dny5`, `j94.txt`–`j99.txt`, sumber JK000001, potongan `potong_jk6.txt`). Berikutnya Kitab Dzammil Bukhl wa Hubbil Mal (JK000001 mulai baris 47225, n mulai 1211); nama berkas `j` sudah habis.
+
+**v14.6 (24 Des 2026), Minhajul 'Abidin tahap 6**: menjaga hati, panjang angan-angan. `betul_6.py`, `t6`. Sisa tahap: sisa nafsu, 'awaridh, bawa'its, qawadih, syukur dan khatimah.
+
+**v14.5 (24 Des 2026), sisa tanda judul**: judul di tengah paragraf (`TENGAH` di `judul_dalam.js`: Al-Bajuri 717), rincian Bidayah yang keliru ditandai judul dikembalikan (`BUKAN`), "باب" yang terpisah dari namanya ikut ditandai, penutup Ta'lim dan Nukhbah dipisah (`PECAH_TUTUP` di `ujung_kitab.js`). Al-Bajuri: awal juz 2 (judul "فصل في أحكام الإقرار" dan paragraf pembukanya) tidak ada di teks hasil baca mesin; jangan dikarang.
+
+**v14.7 (24 Des 2026), Minhajul 'Abidin tahap 7**: dengki, tergesa-gesa, sombong. `betul_7.py`, `t7`. Sisa tahap: sisa nafsu, 'awaridh, bawa'its, qawadih, syukur dan khatimah.
+
+**v14.8 (24 Des 2026), Minhajul 'Abidin tahap 8**: menjaga perut. `betul_8.py`, `t8`. Sisa tahap: sisa nafsu, 'awaridh, bawa'its, qawadih, syukur dan khatimah.
+
+**v14.9 (24 Des 2026), Minhajul 'Abidin tahap 9**: halal berlebihan, mengobati dunia, setan, manusia, nafsu. `betul_9.py`, `t9`. Sisa tahap: sisa nafsu, 'awaridh, bawa'its, qawadih, syukur dan khatimah.
+
+**v14.10 (24 Des 2026), Ihya' Kitab Celaan Kikir dan Cinta Harta**: n 1211–1261, `bkh0`–`bkh12`, `ja01`–`ja13`.
+
+**v15.1 (24 Des 2026), Minhajul 'Abidin tahap 10**: rekap empat anggota dan sifat, rangkuman dunia, manusia, setan, nafsu; Tanjakan Ketiga lengkap. `betul_10.py`, `t10`. Sisa tahap: 'awaridh, bawa'its, qawadih, syukur dan khatimah.
+
+**v15.2 (25 Des 2026), Adabud Dunya wad Din bab 5, kitab lengkap**: Bab 5 (adab jiwa) berharakat dan diterjemah sampai penutup (tools/kitab/adab/bab5); penutup dibingkai emas lewat `PECAH_TUTUP`; status `lengkap`.
+
+**v15.3 (24 Des 2026), Minhajul 'Abidin tahap 11**: Tanjakan Keempat: tawakal dan rezeki, mencari rezeki, bekal di perjalanan, awal kekhawatiran. `betul_11.py`, `t11`. Sisa tahap: sisa 'awaridh (tafwidh, rida, sabar), bawa'its, qawadih, syukur dan khatimah.
+
+**v15.5 (25 Des 2026), Ihya' Kitab Dzammil Jah war Riya' lengkap**: 24 bagian (`jah0`–`jah23`, `jb01`–`jb21`), n 1262–1342, teks JK000001 baris 49260–52169, derajat hadits dari takhrij Al-'Iraqi. Berikutnya Kitab Dzammil Kibr wal 'Ujb.
+**v15.4 (24 Des 2026), Minhajul 'Abidin tahap 12**: tafwidh, khatar, rida pada qadha', sabar (manfaat). `betul_12.py`, `t12`. Perbaikan salah baca lama: tahap 2 (ad-dunya, an-naja') dan tahap 6 (hadza). Sisa tahap: hakikat sabar, bawa'its, qawadih, syukur dan khatimah.
+
+**v15.6 (24 Des 2026), Minhajul 'Abidin tahap 13**: hakikat sabar, catatan jaminan rezeki, tafwidh, rida, sabar, dan penutup Tanjakan Keempat. `betul_13.py`, `t13`; `ocr.py` kini punya BUANG (buang catatan kaki di tengah halaman). Satu kalimat di sumber tidak terbaca, ditandai di terjemah. Sisa tahap: bawa'its, qawadih, syukur dan khatimah.
+
+**v15.7 (24 Des 2026), Ihya' Kitab Sombong dan Ujub**: n 1343–1396, `kbr0`–`kbr15`, `jc01`–`jc15`. Takhrij yang tertinggal di matan dibuang di `urai.py`.
+
+**v15.8 (24 Des 2026), Minhajul 'Abidin tahap 14**: Tanjakan Kelima (bawa'its: takut dan harap) lengkap, 9 bagian. `betul_14.py`, `t14`. Di bagian lama dibetulkan langsung di `jadi_*.json` salah harakat yang berulang (hamzah kasrah berfathah, "billah" berharakat ganda) dan beberapa i'rab; akibat `=` di `tulis.py` mengenai kata pertama yang cocok tanpa membedakan hamzah, jadi periksa hasilnya. Sisa tahap: qawadih, syukur dan khatimah.
+
+**v16.1 Ihya' Kitab Tipu Daya (Dzammil Ghurur)** (25 Des 2026): halaman 1397–1445 berharakat dan diterjemah lengkap (celaan dan hakikat tipu daya; golongan yang tertipu: ulama, ahli ibadah, kaum sufi, pemilik harta; cara selamat). Derajat hadits dari takhrij Al-'Iraqi. Dengan ini rubu' al-muhlikat selesai; berikutnya Kitab Taubat, n mulai 1446. Disusun dengan bantuan AI, perlu dicek kembali.
+**v15.9 (25 Des 2026), Minhajul 'Abidin tahap 15**: Tanjakan Keenam (qawadih: riya' dan 'ujub) lengkap, 10 bagian. `betul_15.py`, `t15`. Sebagian harakat dibetulkan langsung di `jadi_15.json` sesudah `banding_harakat.py` (hilang bila `tulis.py susun` diulang). Sisa tahap: syukur dan khatimah.
+
+**v15.10 (25 Des 2026), Games Islami**: menu Arena Ilmu berganti nama (permintaan pemilik 24 Des 2026) dan beranda kuis menjadi empat mode (`kuis_gol.js`, `gi_rumah.js`), menggantikan pilihan Semua/Anak/Remaja/Dewasa v9.50. Satu mesin permainan `gi_main.js` dengan lima level yang semuanya boleh langsung dibuka; permainannya di `gi_gambar.js`, `gi_gerak.js`, `gi_pikir.js`; bahan, tokoh suara, dan film di `gi_isi.js`; film pendek `gi_film.js`; sirah Nabi `sirah.js`. Gambar tokoh dan tempat dirender Blender di alur "Gambar adegan" (`tools/adegan/`) ke `aset_adegan/`, lalu dirapikan `tools/rapikan_adegan.py`. Rekaman suara dibuat ulang tanpa olahan nada yang berat (`tools/suara/lagak.py`). Setiap permainan muat satu layar HP. `test/kuis_layar.py` masih menguji susunan lama. Aturan database tidak berubah.
+
+**v16.2 (25 Des 2026), batas judul semua kitab**: `src/judul_tepat.js` (`TEPAT`) memuat kata judul yang disalin dari naskah, jadi judul yang tadinya hanya bertanda "فصل" atau "الباب الأول" kini utuh, dan judul yang belum bertanda ikut bertanda. Dicocokkan dengan teks, bukan nomor paragraf, supaya tidak meleset bila halaman bertambah. Ditambah tanda untuk خاتمة di awal paragraf (semua kitab), مبحث (Al-Jaziri), الكتاب (Lubbul Ushul), dan baris nomor bagian (Bidayah). Daftar isi di dalam pembahasan Bidayah dan Ihya' masuk `BUKAN`. تنبيه, فرع, فائدة, تتمة sengaja tidak ditandai.
+
+**v16.3 (25 Des 2026), Minhajul 'Abidin tahap 16 (terakhir)**: Tanjakan Ketujuh (hamd dan syukur) dan penutup kitab, 11 bagian; kitab lengkap, 111 bagian, status `lengkap`. `betul_16.py`, `t16`. Ayat yang tidak dikenali `tulis.py` (16 tempat, termasuk 9 di tahap lama yang tampil tanpa teks mushaf) diganti teks mushaf langsung di `jadi_*.json`, dan tanda waqaf di awal kurung ayat dibuang; perubahan langsung ini hilang bila `tulis.py susun` diulang.
+
+**v16.4 Sampul kitab, bagian depan, dan daftar per bidang** (permintaan pengguna 24 Des 2026): `src/sampul.js` menggambar sampul, warnanya hanya dari `FAN[].w` (`w` per kitab dihapus; `warnaKitab(m)` dipakai juga untuk `--wk`). `BagianDepan` di maktabah.js: sampul, halaman judul, kata pengantar (`src/pengantar_kitab.js`, 34 kitab), daftar isi, baru isi. `daftarKitab()` kini selalu urut per bidang (urutan `FAN`) lalu keadaan, jadi rak, Semua kitab, Fiqih, dan Belajar ikut; tab Semua kitab diberi kepala per bidang. Uji: `node tools/kitab/cek_pengantar.mjs` = SALAH 0.
