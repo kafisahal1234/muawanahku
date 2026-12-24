@@ -857,3 +857,5 @@ v9.38 juga: menu **saling terhubung** — hasil Sambung Ayat → Al-Qur'an / taf
 **v15.7 (24 Des 2026), Ihya' Kitab Sombong dan Ujub**: n 1343–1396, `kbr0`–`kbr15`, `jc01`–`jc15`. Takhrij yang tertinggal di matan dibuang di `urai.py`.
 
 **v15.8 (24 Des 2026), Minhajul 'Abidin tahap 14**: Tanjakan Kelima (bawa'its: takut dan harap) lengkap, 9 bagian. `betul_14.py`, `t14`. Di bagian lama dibetulkan langsung di `jadi_*.json` salah harakat yang berulang (hamzah kasrah berfathah, "billah" berharakat ganda) dan beberapa i'rab; akibat `=` di `tulis.py` mengenai kata pertama yang cocok tanpa membedakan hamzah, jadi periksa hasilnya. Sisa tahap: qawadih, syukur dan khatimah.
+
+**v15.9 (25 Des 2026), Minhajul 'Abidin tahap 15**: Tanjakan Keenam (qawadih: riya' dan 'ujub) lengkap, 10 bagian. `betul_15.py`, `t15`. Sebagian harakat dibetulkan langsung di `jadi_15.json` sesudah `banding_harakat.py` (hilang bila `tulis.py susun` diulang). Sisa tahap: syukur dan khatimah.
