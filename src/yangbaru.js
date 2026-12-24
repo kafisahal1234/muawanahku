@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v10.2", tgl: "24 Des 2026", penting: true,
+    staf: ["Arena Ilmu (Kuis) kini bukan hanya soal. Petualangan memandu 14 perhentian: menyusun, menyeret kartu, menulis huruf, menirukan bacaan, dan memilih akhir cerita.", "Ada simulasi wudhu, matahari dan waktu sholat, serta tujuh anggota sujud.", "Lima Cerita Pilihan tentang akhlak, delapan permainan Pilah Kartu, dan Tantangan 7 hari untuk membiasakan kebaikan.", "Tampilan utamanya baru: satu tombol mulai, sisanya tinggal dipilih."],
+    wali: ["Arena Ilmu (Kuis) kini bukan hanya soal. Petualangan memandu 14 perhentian: menyusun, menyeret kartu, menulis huruf, menirukan bacaan, dan memilih akhir cerita.", "Ada simulasi wudhu, matahari dan waktu sholat, serta tujuh anggota sujud.", "Lima Cerita Pilihan tentang akhlak, delapan permainan Pilah Kartu, dan Tantangan 7 hari untuk membiasakan kebaikan.", "Tampilan utamanya baru: satu tombol mulai, sisanya tinggal dipilih."] },
   { v: "v10.1", tgl: "24 Des 2026", penting: true,
     staf: ["Buku Tajwid dan panduan mengajar Iqro' yang dulu PDF kini menjadi bacaan biasa: ringan, hurufnya bisa dibesarkan, dan terbuka tanpa internet.", "Ada kartu untuk tiap huruf hijaiyah, latihan ayat, dan tautan ke dalilnya di Al-Jazariyah.", "Info Pondok: dokumen langsung tampil sebagai bacaan. Tampilan aslinya tetap bisa dipilih."],
     wali: ["Buku Tajwid dan panduan Iqro' yang dulu PDF kini menjadi bacaan biasa: ringan, hurufnya bisa dibesarkan, dan terbuka tanpa internet."] },
