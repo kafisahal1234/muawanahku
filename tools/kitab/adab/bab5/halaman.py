@@ -29,5 +29,7 @@ HAL = [(1, "Jiwa Perlu Dididik", "أَدَبُ النَّفْسِ"),
        (446, "Syarat Pertama: Ada Keperluan", "الدَّاعِيْ إِلَى الْكَلَامِ"),
        (461, "Syarat Kedua dan Ketiga", "مَوْضِعُ الْكَلَامِ وَقَدْرُهُ"),
        (486, "Syarat Keempat: Memilih Kata", "اخْتِيَارُ اللَّفْظِ"),
-       (509, "Adab Berbicara", "آدَابُ الْكَلَامِ")]
+       (509, "Adab Berbicara", "آدَابُ الْكَلَامِ"),
+       (521, "Menjaga Ucapan dan Pendengaran", "صَوْنُ اللِّسَانِ وَالسَّمْعِ"),
+       (534, "Perumpamaan", "الْأَمْثَالُ")]
 GANTI = {24: "فألهمها فجورها وتقواها"}
