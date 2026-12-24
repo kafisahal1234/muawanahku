@@ -23,5 +23,11 @@ HAL = [(1, "Jiwa Perlu Dididik", "أَدَبُ النَّفْسِ"),
        (364, "Adu Domba dan Pengaduan", "النَّمِيْمَةُ وَالسِّعَايَةُ"),
        (371, "Fasal 6: Dengki dan Berlomba", "الْحَسَدُ وَالْمُنَافَسَةُ"),
        (392, "Pendorong Dengki", "دَوَاعِي الْحَسَدِ"),
-       (406, "Mengobati Dengki", "عِلَاجُ الْحَسَدِ")]
+       (406, "Mengobati Dengki", "عِلَاجُ الْحَسَدِ"),
+       (422, "Akibat Dengki yang Dibiarkan", "مَذَامُّ الْحَسَدِ"),
+       (434, "Berbicara dan Diam", "الْكَلَامُ وَالصَّمْتُ"),
+       (446, "Syarat Pertama: Ada Keperluan", "الدَّاعِيْ إِلَى الْكَلَامِ"),
+       (461, "Syarat Kedua dan Ketiga", "مَوْضِعُ الْكَلَامِ وَقَدْرُهُ"),
+       (486, "Syarat Keempat: Memilih Kata", "اخْتِيَارُ اللَّفْظِ"),
+       (509, "Adab Berbicara", "آدَابُ الْكَلَامِ")]
 GANTI = {24: "فألهمها فجورها وتقواها"}
