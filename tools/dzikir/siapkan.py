@@ -29,11 +29,11 @@ out = {"versi": 2, "koleksi": [
         {"id": "kubro-petang", "judul": "Kubro · Petang", "ket": "Lengkap · setelah Ashar", "isi": M("petang", True)}]},
     {"id": "setelah-sholat", "judul": "Wirid Setelah Sholat", "ket": "Dzikir & doa setelah sholat fardhu", "ikon": "clock", "isi": isi(doa.WIRID)},
     {"id": "doa", "judul": "Kumpulan Doa", "ket": "18 kategori: doa mustajab, keseharian, rezeki, ilmu, perjalanan, sholat, dan lainnya", "ikon": "hands",
-     "rujuk": "Lafaz dari hadits & Al-Qur'an (sumber di tiap bacaan). Latin dan arti disusun Tim MuawanahQu. Keterangan keutamaan, dalil, dan cara membaca diringkas dari dalil yang disebut serta artikel NU Online, Muhammadiyah, MUI, dan Kemenag yang tautannya dicantumkan. Ayat & terjemah: Al-Qur'an Kemenag.",
+     "rujuk": "Lafaz dari hadits & Al-Qur'an (sumber di tiap bacaan). Latin dan arti disusun dengan bantuan AI, bisa keliru. Keterangan keutamaan, dalil, dan cara membaca diringkas dari dalil yang disebut serta artikel NU Online, Muhammadiyah, MUI, dan Kemenag yang tautannya dicantumkan. Ayat & terjemah: Al-Qur'an Kemenag.",
      "sub": [{"id": k, "judul": j, "ket": ket, "isi": isi(lst)} for k, j, ket, lst in kumpulan.KATEGORI]},
     {"id": "santri", "judul": "Doa Santri", "ket": "Belajar, membaca Al-Qur'an, orang tua, guru", "ikon": "book", "isi": isi(doa.SANTRI)},
     {"id": "arbain", "judul": "Hadits Arba'in Nawawi", "ket": "42 hadits pilihan Imam An-Nawawi", "ikon": "kitab",
-     "rujuk": "Matan Al-Arba'in An-Nawawiyah karya Imam An-Nawawi. Teks Arab dari data CC BY 4.0 (@kazishariar/nawawi-40-hadith-data), diperiksa ulang. Terjemah: Tim MuawanahQu.",
+     "rujuk": "Matan Al-Arba'in An-Nawawiyah karya Imam An-Nawawi. Teks Arab dari data CC BY 4.0 (@kazishariar/nawawi-40-hadith-data), diperiksa ulang. Terjemah disusun dengan bantuan AI, bisa keliru.",
      "sub": [{"id": f"h{a}", "judul": f"Hadits {a}–{b}", "ket": " · ".join(hadits.H[i][0] for i in range(a - 1, min(a + 2, b))) + " …",
               "isi": [{"no": i + 1, "judul": hadits.H[i][0], "arab": AR[i], "arti": hadits.H[i][1], "sumber": hadits.H[i][2], "ulang": 1, "hadits": 1} for i in range(a - 1, b)]}
              for a, b in [(1, 10), (11, 20), (21, 30), (31, 42)]]},
@@ -63,6 +63,25 @@ def _lengkapi():
     print("tanpa tautan:", tanpa)
 _lengkapi()
 os.makedirs("aset_dzikir", exist_ok=True)
+# v9.94 pemeriksaan sumber (dicocokkan dengan teks kitab hadits): hanya keterangan sumber yang dibetulkan, lafaz tidak diubah.
+def koreksi(ko, it):
+    j, src = it.get("judul", ""), it.get("sumber", "")
+    if j == "Sholawat Ibrahimiyah" and src == "HR. Muslim":
+        it["sumber"] = "Asal: HR. Al-Bukhari dan Muslim; kata “sayyidina” tambahan bacaan"
+    elif j == "Doa sebelum tidur" and src == "HR. Al-Bukhari" and "وَبِاسْمِكَ" in it["arab"]:
+        it["sumber"] = "HR. Muslim (urutan katanya sedikit berbeda); semakna dengan HR. Al-Bukhari"
+    elif j == "Doa ketika turun hujan" and src == "HR. Al-Bukhari":
+        it["sumber"] = "HR. Al-Bukhari (di sana tanpa kata “Allahumma”)"
+    elif j in ("Niat umrah", "Niat haji") and src == "HR. Muslim":
+        it["sumber"] = "Lafaz niat yang lazim; asalnya HR. Muslim"
+    elif j == "Menyambut Rajab dan Sya'ban":
+        it["ket"] = (it.get("ket", "") + " Imam An-Nawawi dalam Al-Adzkar menyebut sanad hadits ini lemah.").strip()
+    if not it.get("sumber") and not it.get("quran") and j != "Ta'awudz":
+        it["sumber"] = "Susunan Al-Ma'tsurat" if ko == "matsurat" else "Doa atau sholawat yang masyhur diamalkan"
+for k in out["koleksi"]:
+    if k["id"] not in ("asmaul-husna", "arbain"):
+        for daftar in ([x["isi"] for x in k["sub"]] if k.get("sub") else [k["isi"]]):
+            for it in daftar: koreksi(k["id"], it)
 json.dump(out, open("aset_dzikir/dzikir.json", "w"), ensure_ascii=False, separators=(",", ":"))
 n = lambda k: sum(len(s["isi"]) for s in k["sub"]) if "sub" in k else len(k["isi"])
 print("ok", " ".join(f'{k["id"]}:{n(k)}' for k in out["koleksi"]), os.path.getsize("aset_dzikir/dzikir.json") // 1024, "KB")
