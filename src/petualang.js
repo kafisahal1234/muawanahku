@@ -1,4 +1,4 @@
-// v10.4 Petualangan di Arena Ilmu (permintaan pengguna 24 Des 2026: "isinya bukan hanya pertanyaan, bervariasi, terasa dipandu").
+// v10.4 Petualangan di Games Islami (permintaan pengguna 24 Des 2026: "isinya bukan hanya pertanyaan, bervariasi, terasa dipandu").
 // Satu pemain langkah untuk semua: peta 14 perhentian (kuisPeta), Cerita Pilihan (kuisCerita), dan Pilah (kuisPilah); isinya di petualang_isi.js, gambarnya di adegan.js.
 // Keliru tidak menghentikan permainan: dijelaskan lalu dicoba lagi. Bintang dari jumlah keliru. Kemajuan di HP (kuis_dasar.js): data().pt = { "<j>.<id>": bintang }.
 import { useState, useEffect, useRef } from "preact/hooks";
@@ -6,10 +6,10 @@ import { html, nav, useApp, Icon } from "./ui.js";
 import { toast } from "./store.js";
 import * as L from "./logic.js";
 import { data, simpan, catatMain, catatMisi, klaimMisi, HADIAH_MISI, getar, tenang, Panggung, Bintang, Bintang3, Angka, Rayakan } from "./kuis_dasar.js";
-import { bunyi, bicara, sorakBenar, semangat, hentiBicara, hentiAyat, TombolBacakan, bacaDialog, sedangBicara } from "./kuis_suara.js";
+import { bunyi, bicara, bicaraUrut, sorakBenar, semangat, hentiBicara, hentiAyat, TombolBacakan, bacaDialog, sedangBicara } from "./kuis_suara.js";
 import { PETA, CERITA, PILAH, TANTANGAN, TOKOH, dialog } from "./petualang_isi.js";
 import { sesudah as sesudahTangga, mainTangga } from "./arena_tangga.js";
-import { Adegan, TubuhWudhu, TubuhSujud, URUT_WUDHU, TITIK_SUJUD } from "./adegan.js";
+import { Adegan, kamera, TubuhWudhu, TubuhSujud, URUT_WUDHU, TITIK_SUJUD } from "./adegan.js";
 import { PeragaSholat } from "./peraga.js";
 import { Gb, useKuis, usePaketGambar } from "./kuis_rupa.js";
 import { IsiTulis } from "./kuis_balita.js";
@@ -60,9 +60,9 @@ function Cerita(p) {
   const putar = () => { if (stop.current) stop.current(); setUsai(false); setI(0); stop.current = bacaDialog(l, k => { if (mati.current) return; if (k < 0) { stop.current = null; setUsai(true); } else setI(k); }); };
   useEffect(() => { if (usai) return; let n = 0; const tunggu = () => { if (sedangBicara() && n++ < 30) awal.current = setTimeout(tunggu, 150); else putar(); }; awal.current = setTimeout(tunggu, 650); return () => { mati.current = true; clearTimeout(awal.current); if (stop.current) stop.current(); }; }, []);
   const lewati = () => { clearTimeout(awal.current); if (stop.current) stop.current(); stop.current = null; setUsai(true); }, kini = !usai && i >= 0 ? l[i] : null;
-  return html`<div class=${"pt-gbr pt-film" + (x.g.foto ? " foto" : "") + (usai ? "" : " main")}><${Adegan} g=${x.g} aktif=${kini ? kini[0] : ""} />
+  return html`<div class=${"pt-gbr pt-film" + (x.g.foto ? " foto" : "") + (usai ? "" : " main")}><div class="pt-kam kam" style=${kini ? kamera(x.g, kini[0], i) : null}><${Adegan} g=${x.g} aktif=${kini ? kini[0] : ""} /></div>
       <button type="button" class="pt-film-t" aria-label=${usai ? "Putar adegan lagi" : "Lewati adegan"} onClick=${usai ? putar : lewati}>${usai ? html`<${Icon} n="play" s=${16} />Putar lagi` : html`Lewati<${Icon} n="right" s=${16} w=${2.6} />`}</button></div>
-    ${usai ? null : html`<p class=${"pt-sub" + (kini && kini[0] === "narator" ? " nr" : "")} key=${i} aria-live="polite">${kini && kini[0] !== "narator" ? html`<b>${namaTokoh(kini[0])}</b>` : null}<span>${kini ? kini[1] : "…"}</span></p>`}
+    ${usai ? null : html`<p class=${"pt-sub" + ((kini || l[0])[0] === "narator" ? " nr" : "")} key=${Math.max(0, i)} aria-live="polite">${(kini || l[0])[0] !== "narator" ? html`<b>${namaTokoh((kini || l[0])[0])}</b>` : null}<span>${(kini || l[0])[1]}</span></p>`}
     ${usai ? html`<div class="pt-dlg">${l.map((d, k) => html`<p key=${k} class=${d[0] === "narator" ? "nr" : "tk"}>${d[0] === "narator" ? null : html`<b>${namaTokoh(d[0])}</b>`}<span>${d[1]}</span></p>`)}</div>` : null}
     ${x.o && usai ? html`<${Soal} ...${p} cerita=${1} />` : null}`;
 }
@@ -138,7 +138,7 @@ let _s = null; // di luar layar: kembali dari sumber atau jadwal tidak mengulang
 export function KuisLangkah({ j, id }) {
   useApp(); const m = muat(j, id), [, u] = useState(0), kunci = `${j}.${id}`; if (!_s || _s.kunci !== kunci) _s = { kunci, i: 0, salah: 0, kena: [], jadi: null, h: null, nonce: benih() }; const s = _s, x = m && m.l[s.i];
   const segar = () => u(n => n + 1);
-  useEffect(() => { if (!m || s.h) return; const w = setTimeout(() => bicara(x.u), 350); return () => clearTimeout(w); }, [s.i, s.kunci, s.nonce, !!s.h]);
+  useEffect(() => { if (!m || s.h) return; const w = setTimeout(() => (x.k === "adegan" ? bicara(x.u) : bicaraUrut([x.u, x.x])), 350); return () => clearTimeout(w); }, [s.i, s.kunci, s.nonce, !!s.h]);
   useEffect(() => () => { hentiBicara(); hentiAyat(); }, []);
   if (!m) return null;
   const selesai = k => { if (s.jadi) return; s.jadi = { k }; bunyi("benar", 3); getar(16); hentiBicara(); if (x.k !== "buka") sorakBenar(1); segar(); };
@@ -151,7 +151,7 @@ export function KuisLangkah({ j, id }) {
     ${s.jadi ? html`<div class="kl-kaki ok" role="status"><div><div class="kl-kaki-j"><b>${s.kena.includes(s.i) ? "Akhirnya tepat" : "Tepat sekali"}</b></div>${s.jadi.k ? html`<p>${s.jadi.k}</p>` : null}<button type="button" class="kl-lanjut" onClick=${lanjut}>${akhir ? "Selesai" : "Lanjut"}</button></div></div><div class="pt-ganjal" aria-hidden="true"></div>`
       : bebas(x) ? html`<div class="pt-bawah"><button type="button" class="kl-lanjut" onClick=${lanjut}>${x.k === "tindak" ? "Siap, saya kerjakan" : akhir ? "Selesai" : "Lanjut"}</button></div>` : null}</div>`;
 }
-const tantang = async m => { const t = `Aku baru menyelesaikan "${m.judul}" di Arena Ilmu MuawanahQu. Coba kamu juga: https://login.muawanahqu.com`; try { if (navigator.share) { await navigator.share({ text: t }); return; } } catch (e) { if (e && e.name === "AbortError") return; } window.open("https://wa.me/?text=" + encodeURIComponent(t), "_blank", "noopener"); };
+const tantang = async m => { const t = `Aku baru menyelesaikan "${m.judul}" di Games Islami MuawanahQu. Coba kamu juga: https://login.muawanahqu.com`; try { if (navigator.share) { await navigator.share({ text: t }); return; } } catch (e) { if (e && e.name === "AbortError") return; } window.open("https://wa.me/?text=" + encodeURIComponent(t), "_blank", "noopener"); };
 function Hasil({ j, m, h, ulang }) {
   const tg = sesudahTangga(j, m.id), n = j === "peta" ? PETA[PETA.findIndex(p => p.id === m.id) + 1] || perhentian() : null, l = j === "cerita" ? CERITA : j === "sim" ? Object.keys(SIMULASI).map(x => muat("sim", x)) : PILAH, lain = j === "peta" ? n : l.find(x => !bintangPt(j, x.id)) || l[(l.findIndex(x => x.id === m.id) + 1) % l.length];
   useEffect(() => { if (j === "peta") { const w = setTimeout(() => bicara("Alhamdulillah, perhentian ini selesai!"), 900); return () => clearTimeout(w); } }, []);

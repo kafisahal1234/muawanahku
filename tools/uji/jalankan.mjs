@@ -17,7 +17,7 @@ const UJI = {
     { nama: "Buka tanpa internet", cmd: ["python3", "test/sw_luring.py"], harus: /tampil tanpa internet: True/, ulang: 1, server: true },
     { nama: "Kuis: tab, pemain, Sambung Ayat", cmd: ["python3", "test/kuis_cepat.py"], env: PY, harus: /KUIS SALAH 0\b/, ulang: 1, server: true },
     { nama: "Petualangan: langkah sampai hasil", cmd: ["python3", "test/petualang_layar.py", "390", "peta.wudhu", "peta.waktu", "peta.huruf", "cerita.pesan", "pilah.hidup"], env: PY, harus: /MASALAH 0\b/, ulang: 1, server: true },
-    { nama: "Arena Ilmu: empat bagian, tangga, belajar, lembar kerja", cmd: ["python3", "test/arena_layar.py", "390"], env: PY, harus: /ARENA SALAH 0\b/, ulang: 1, server: true },
+    { nama: "Games Islami: empat bagian, tangga, belajar, lembar kerja", cmd: ["python3", "test/arena_layar.py", "390"], env: PY, harus: /ARENA SALAH 0\b/, ulang: 1, server: true },
     { nama: "Tanya Kitab: kesimpulan, WhatsApp, PDF", cmd: ["python3", "test/tanya_cepat.py"], env: PY, harus: /TANYA SALAH 0\b/, ulang: 1, server: true },
   ],
 };

@@ -1,4 +1,4 @@
-// v11.2 Belajar di Arena Ilmu (permintaan pengguna 24 Des 2026: "buat pembelajaran, belajar, ada work sheet dll").
+// v11.2 Belajar di Games Islami (permintaan pengguna 24 Des 2026: "buat pembelajaran, belajar, ada work sheet dll").
 // Satu topik = satu perhentian Petualangan: Materi (disusun dari langkah perhentian itu, tanpa isi agama baru), Video terkait (bila ada),
 // dan Lembar Kerja (pilihan ganda, benar atau salah, mengurutkan, praktik) yang bisa dikerjakan di HP atau diunduh PDF berkop pondok untuk dicetak.
 // Nilai lembar kerja di HP: data().lk = { <topik>: nilai 0–100 }; poin hanya sekali per topik.
@@ -102,7 +102,7 @@ const GAYA = `<style>.lk1 h1{font-size:16pt;text-align:center;margin:0 0 1mm;col
 .lk1 .gr{border-bottom:.3mm dotted #777;height:8mm}.lk1 .kj{color:#B3261E;font-weight:700}.lk1 .ing{font-size:8.5pt;color:#555;margin-top:4mm}</style>`;
 function htmlLk(p, kunci) {
   const lk = lembarKerja(p), k = t => (kunci ? ` <span class="kj">(${esc(t)})</span>` : ""), bag = [];
-  let s1 = `${GAYA}<div class="lk1"><h1>Lembar Kerja: ${esc(p.n)}</h1><div class="sub">Arena Ilmu MuawanahQu${kunci ? " · KUNCI JAWABAN" : ""}</div><div class="id"><span>Nama:</span><span>Kelas:</span><span>Tanggal:</span></div>`;
+  let s1 = `${GAYA}<div class="lk1"><h1>Lembar Kerja: ${esc(p.n)}</h1><div class="sub">Games Islami MuawanahQu${kunci ? " · KUNCI JAWABAN" : ""}</div><div class="id"><span>Nama:</span><span>Kelas:</span><span>Tanggal:</span></div>`;
   if (lk.A.length) s1 += `<h2>A. Pilih jawaban yang paling tepat</h2><ol>${lk.A.map(q => `<li>${esc(q.t)}${k(ABC[q.o.indexOf(q.b)])}<div class="op">${q.o.map((o, i) => `<span>${ABC[i]}. ${esc(o)}</span>`).join("")}</div></li>`).join("")}</ol>`;
   if (lk.B.length) s1 += `<h2>B. Tulis B bila benar, S bila salah</h2><ol>${lk.B.map(q => `<li><span class="${q.ar ? "ar" : ""}">${esc(q.t)}</span> termasuk <b>${esc(q.kat)}</b>. <span class="bs">( ${kunci ? `<span class="kj">${q.b ? "B" : "S"}</span>` : "&nbsp;&nbsp;&nbsp;"} )</span></li>`).join("")}</ol>`;
   s1 += "</div>"; bag.push(s1);
@@ -129,7 +129,7 @@ export function KuisMateri({ id, bag = "materi" }) {
         ${p.s && p.s.length ? html`<section class="pt-sumber"><h2>Pelajari dari sumbernya</h2>${p.s.map(x => html`<button type="button" key=${x.t} onClick=${() => ke(x.buka[0], x.buka[1])}><span>${x.t}</span><${Icon} n="right" s=${18} w=${2.4} /></button>`)}<p class="qz-ingat">${PENGINGAT.singkat}</p></section>` : null}`
       : sel === "video" ? html`<${Terkait} id=${p.tk} maks=${6} buka=${6} />` : html`<${LembarKerja} p=${p} key=${id} />`}</div></div>`;
 }
-/** tab Belajar di Arena Ilmu: topik berkelompok */
+/** tab Belajar di Games Islami: topik berkelompok */
 export function TabBelajar() {
   usePaketGambar(); const lk = data().lk || {}, dikerjakan = Object.keys(lk).length;
   return html`<div class="bl-rumah"><p class="bl-intro">Baca materinya, tonton videonya, lalu kerjakan lembar kerjanya. ${dikerjakan ? `${dikerjakan} lembar kerja sudah kamu kerjakan.` : "Lembar kerja bisa juga diunduh untuk dicetak."}</p>
