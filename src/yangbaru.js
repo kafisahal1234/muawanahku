@@ -9,9 +9,18 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v13.6", tgl: "24 Des 2026", penting: false,
+    staf: ["Maktabah: Adabud Dunya wad Din kini memuat Bab 4 (adab dunia: sendi kebaikan hidup, keluarga, persahabatan, kedermawanan, dan mencari rezeki), berharakat dan diterjemah. Beberapa harakat lafaz Allah di Bab 2 dan 3 juga dibetulkan. Harakat dan terjemah disusun dengan bantuan AI, perlu dicek kembali."],
+    wali: ["Maktabah: Adabud Dunya wad Din kini memuat Bab 4 (adab dunia: sendi kebaikan hidup, keluarga, persahabatan, kedermawanan, dan mencari rezeki), berharakat dan diterjemah. Beberapa harakat lafaz Allah di Bab 2 dan 3 juga dibetulkan. Harakat dan terjemah disusun dengan bantuan AI, perlu dicek kembali."] },
+  { v: "v13.5", tgl: "24 Des 2026", penting: false,
+    staf: ["Maktabah: Nashaihul 'Ibad Bab 10 bertambah syarah asli Syekh Nawawi sampai nasihat ke-24, beserta terjemahnya. Harakat dan terjemah disusun dengan bantuan AI, perlu dicek kembali."],
+    wali: ["Maktabah: Nashaihul 'Ibad Bab 10 bertambah syarah asli Syekh Nawawi sampai nasihat ke-24, beserta terjemahnya. Harakat dan terjemah disusun dengan bantuan AI, perlu dicek kembali."] },
+  { v: "v13.4", tgl: "24 Des 2026", penting: false,
+    staf: ["Maktabah: Nashaihul 'Ibad Bab 10 bertambah syarah asli Syekh Nawawi sampai nasihat ke-16, beserta terjemahnya. Harakat dan terjemah disusun dengan bantuan AI, perlu dicek kembali."],
+    wali: ["Maktabah: Nashaihul 'Ibad Bab 10 bertambah syarah asli Syekh Nawawi sampai nasihat ke-16, beserta terjemahnya. Harakat dan terjemah disusun dengan bantuan AI, perlu dicek kembali."] },
   { v: "v13.3", tgl: "24 Des 2026", penting: false,
-    staf: ["Maktabah: Adabud Dunya wad Din kini memuat Bab 4 (adab dunia: sendi kebaikan hidup, keluarga, persahabatan, kedermawanan, dan mencari rezeki), berharakat dan diterjemah. Harakat dan terjemah disusun dengan bantuan AI, perlu dicek kembali."],
-    wali: ["Maktabah: Adabud Dunya wad Din kini memuat Bab 4 (adab dunia: sendi kebaikan hidup, keluarga, persahabatan, kedermawanan, dan mencari rezeki), berharakat dan diterjemah. Harakat dan terjemah disusun dengan bantuan AI, perlu dicek kembali."] },
+    staf: ["Maktabah: Nashaihul 'Ibad kini memuat syarah asli Syekh Nawawi sampai pertengahan Bab 10, beserta terjemahnya. Harakat dan terjemah disusun dengan bantuan AI, perlu dicek kembali."],
+    wali: ["Maktabah: Nashaihul 'Ibad kini memuat syarah asli Syekh Nawawi sampai pertengahan Bab 10, beserta terjemahnya. Harakat dan terjemah disusun dengan bantuan AI, perlu dicek kembali."] },
   { v: "v13.2", tgl: "24 Des 2026", penting: false,
     staf: ["Maktabah: Nashaihul 'Ibad kini memuat syarah asli Syekh Nawawi sampai akhir Bab 9, beserta terjemahnya. Harakat dan terjemah disusun dengan bantuan AI, perlu dicek kembali."],
     wali: ["Maktabah: Nashaihul 'Ibad kini memuat syarah asli Syekh Nawawi sampai akhir Bab 9, beserta terjemahnya. Harakat dan terjemah disusun dengan bantuan AI, perlu dicek kembali."] },
