@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v11.0", tgl: "24 Des 2026", penting: false,
+    staf: ["Kitab baru di Maktabah: Nukhbatul Fikar (ilmu hadits), Arab berharakat dan terjemah"],
+    wali: ["Kitab baru di Maktabah: Nukhbatul Fikar (ilmu hadits), Arab berharakat dan terjemah"] },
   { v: "v10.9", tgl: "24 Des 2026", penting: false,
     staf: ["Maktabah: 'Umdatul Ahkam, 423 hadits hukum berharakat dan diterjemah"],
     wali: ["Maktabah: 'Umdatul Ahkam, 423 hadits hukum berharakat dan diterjemah"] },
