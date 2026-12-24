@@ -104,3 +104,13 @@
 @media (max-width:599px){.kl.gi .gi-isi{align-items:stretch}.kl.gi:not(.gf) .qz-pg{padding-bottom:18px}.kl.qb.gi>.gi-isi{padding-bottom:24px!important}}
 @media (max-width:360px){.gi-lv{gap:6px}.kl .gi-mode button{font-size:12.500px}.kl .gi-huruf button{width:54px;height:54px}}
 @media (prefers-reduced-motion:reduce){.gi *,.gf *,.gi-mode *,.gi-awal *{animation-duration:.01s!important;animation-iteration-count:1!important;animation-delay:0s!important}}
+/* Kartu Ayo main: tulisan mendapat dua pertiga lebar, gambar menempel di kanan bawah */
+.kl.qz .qz-lanjut.gi-kini>span{flex:1 1 64%;padding-right:0;max-width:66%}.kl .qz-lanjut.gi-kini b{font-size:27px;text-wrap:balance}
+.qz-lanjut.gi-kini .gi-gb{position:absolute;right:0;bottom:16px;width:min(38%,150px);justify-content:center;flex:none;z-index:1;flex-wrap:wrap}.qz-lanjut.gi-kini .gi-gb .qb-g{width:92px;height:92px}.qz-lanjut.gi-kini .gi-gb b{min-width:88px;height:88px;border-radius:24px;font-size:44px}
+.kl .gi-mode{margin-bottom:16px}
+/* Baris terakhir yang tidak penuh dibagi rata, jadi tidak ada lubang */
+@media (max-width:599px){
+.gi-ruang,.m-balita .gi-ruang{display:flex;flex-wrap:wrap}
+.kl .gi-ruang button{flex:1 1 calc(33.33% - 7px)}.kl.m-balita .gi-ruang button{flex:1 1 calc(50% - 6px)}
+}
+.kl.qz .t-beranda .pt-ragam+.tg-hero{margin-top:18px}
