@@ -1,0 +1,46 @@
+# Pembukaan | المُقَدِّمَة
+أَبْدَأُ بِالْحَمْدِ مُصَلِّيًا عَلَى | مُحَمَّدٍ خَيْرِ نَبِيٍّ أُرْسِلَا | Aku memulai dengan pujian kepada Allah, seraya bershalawat atas Muhammad, sebaik-baik nabi yang diutus.
+وَذِي مِنَ اقْسَامِ الْحَدِيثِ عِدَّهْ | وَكُلُّ وَاحِدٍ أَتَى وَحَدَّهْ | Inilah sejumlah pembagian hadits, masing-masing disertai batasan pengertiannya.
+# Shahih, hasan, dan dha'if | الصَّحِيحُ وَالْحَسَنُ وَالضَّعِيفُ
+أَوَّلُهَا الصَّحِيحُ وَهْوَ مَا اتَّصَلْ | إِسْنَادُهُ وَلَمْ يَشِذَّ أَوْ يُعَلّْ | Yang pertama adalah hadits shahih, yaitu yang sanadnya bersambung, tidak syadz, dan tidak memiliki cacat tersembunyi,
+يَرْوِيهِ عَدْلٌ ضَابِطٌ عَنْ مِثْلِهِ | مُعْتَمَدٌ فِي ضَبْطِهِ وَنَقْلِهِ | diriwayatkan oleh perawi yang adil dan kuat hafalannya dari perawi yang sepertinya, yang dapat dipercaya hafalan dan penukilannya.
+وَالْحَسَنُ الْمَعْرُوفُ طُرْقًا وَغَدَتْ | رِجَالُهُ لَا كَالصَّحِيحِ اشْتَهَرَتْ | Hadits hasan adalah yang diketahui jalur-jalurnya, tetapi kemasyhuran para perawinya tidak setingkat perawi hadits shahih.
+وَكُلُّ مَا عَنْ رُتْبَةِ الْحُسْنِ قَصُرْ | فَهْوَ الضَّعِيفُ وَهْوَ أَقْسَامًا كَثُرْ | Setiap hadits yang tidak mencapai derajat hasan adalah hadits dha'if, dan macamnya banyak.
+# Marfu', maqthu', musnad, muttashil | الْمَرْفُوعُ وَالْمَقْطُوعُ وَالْمُسْنَدُ وَالْمُتَّصِلُ
+وَمَا أُضِيفَ لِلنَّبِي الْمَرْفُوعُ | وَمَا لِتَابِعٍ هُوَ الْمَقْطُوعُ | Yang disandarkan kepada Nabi disebut marfu', dan yang disandarkan kepada tabi'in disebut maqthu'.
+وَالْمُسْنَدُ الْمُتَّصِلُ الْإِسْنَادِ مِنْ | رَاوِيهِ حَتَّى الْمُصْطَفَى وَلَمْ يَبِنْ | Musnad adalah hadits yang sanadnya bersambung dari perawinya sampai kepada Nabi Al-Mushthafa tanpa terputus.
+وَمَا بِسَمْعِ كُلِّ رَاوٍ يَتَّصِلْ | إِسْنَادُهُ لِلْمُصْطَفَى فَالْمُتَّصِلْ | Yang sanadnya bersambung sampai Al-Mushthafa karena setiap perawi mendengar langsung disebut muttashil.
+# Musalsal, 'aziz, dan masyhur | الْمُسَلْسَلُ وَالْعَزِيزُ وَالْمَشْهُورُ
+مُسَلْسَلٌ قُلْ مَا عَلَى وَصْفٍ أَتَى | مِثْلُ أَمَا وَاللهِ أَنْبَانِي الْفَتَى | Sebutlah musalsal hadits yang diriwayatkan dengan satu sifat yang sama, seperti ucapan "Demi Allah, pemuda itu telah mengabariku",
+كَذَاكَ قَدْ حَدَّثَنِيهِ قَائِمَا | أَوْ بَعْدَ أَنْ حَدَّثَنِي تَبَسَّمَا | atau "ia menceritakannya kepadaku sambil berdiri", atau "setelah menceritakannya kepadaku ia tersenyum".
+عَزِيزُ مَرْوِي اثْنَيْنِ أَوْ ثَلَاثَهْ | مَشْهُورُ مَرْوِي فَوْقَ مَا ثَلَاثَهْ | 'Aziz adalah hadits yang diriwayatkan dua atau tiga orang, sedangkan masyhur diriwayatkan lebih dari tiga orang.
+# Mu'an'an, mubham, 'ali, nazil, mauquf | الْمُعَنْعَنُ وَالْمُبْهَمُ وَالْعَالِي وَالنَّازِلُ وَالْمَوْقُوفُ
+مُعَنْعَنٌ كَعَنْ سَعِيدٍ عَنْ كَرَمْ | وَمُبْهَمٌ مَا فِيهِ رَاوٍ لَمْ يُسَمّْ | Mu'an'an seperti "dari Sa'id, dari Karam", sedangkan mubham adalah hadits yang di dalamnya ada perawi yang tidak disebut namanya.
+وَكُلُّ مَا قَلَّتْ رِجَالُهُ عَلَا | وَضِدُّهُ ذَاكَ الَّذِي قَدْ نَزَلَا | Setiap hadits yang sedikit jumlah perawinya disebut 'ali (tinggi), dan kebalikannya disebut nazil (rendah).
+وَمَا أَضَفْتَهُ إِلَى الْأَصْحَابِ مِنْ | قَوْلٍ وَفِعْلٍ فَهْوَ مَوْقُوفٌ زُكِنْ | Perkataan atau perbuatan yang engkau sandarkan kepada para sahabat dikenal sebagai mauquf.
+# Mursal, gharib, munqathi', mu'dhal | الْمُرْسَلُ وَالْغَرِيبُ وَالْمُنْقَطِعُ وَالْمُعْضَلُ
+وَمُرْسَلٌ مِنْهُ الصَّحَابِيُّ سَقَطْ | وَقُلْ غَرِيبٌ مَا رَوَى رَاوٍ فَقَطْ | Mursal adalah hadits yang gugur darinya (nama) sahabat, dan sebutlah gharib hadits yang hanya diriwayatkan oleh satu perawi.
+وَكُلُّ مَا لَمْ يَتَّصِلْ بِحَالِ | إِسْنَادُهُ مُنْقَطِعُ الْأَوْصَالِ | Setiap hadits yang sanadnya tidak bersambung dengan cara apa pun disebut munqathi', yang terputus sambungannya.
+وَالْمُعْضَلُ السَّاقِطُ مِنْهُ اثْنَانِ | وَمَا أَتَى مُدَلَّسًا نَوْعَانِ | Mu'dhal adalah yang gugur darinya dua perawi (berurutan), dan hadits mudallas ada dua macam.
+# Mudallas | الْمُدَلَّسُ
+الْأَوَّلُ الْإِسْقَاطُ لِلشَّيْخِ وَأَنْ | يَنْقُلَ عَمَّنْ فَوْقَهُ بِعَنْ وَأَنْ | Pertama, menggugurkan gurunya lalu menukil dari orang di atasnya dengan lafal "'an" (dari) atau "anna" (bahwa).
+وَالثَّانِ لَا يُسْقِطُهُ لَكِنْ يَصِفْ | أَوْصَافَهُ بِمَا بِهِ لَا يَنْعَرِفْ | Kedua, tidak menggugurkannya, tetapi menyifatinya dengan sifat yang membuatnya tidak dikenali.
+# Syadz, maqlub, dan fard | الشَّاذُّ وَالْمَقْلُوبُ وَالْفَرْدُ
+وَمَا يُخَالِفْ ثِقَةٌ بِهِ الْمَلَا | فَالشَّاذُّ وَالْمَقْلُوبُ قِسْمَانِ تَلَا | Riwayat perawi tsiqah yang menyelisihi orang banyak disebut syadz. Adapun maqlub ada dua macam:
+إِبْدَالُ رَاوٍ مَا بِرَاوٍ قِسْمُ | وَقَلْبُ إِسْنَادٍ لِمَتْنٍ قِسْمُ | mengganti seorang perawi dengan perawi lain adalah satu macam, dan menukar sanad suatu matan adalah satu macam lagi.
+وَالْفَرْدُ مَا قَيَّدْتَهُ بِثِقَةِ | أَوْ جَمْعٍ اوْ قَصْرٍ عَلَى رِوَايَةِ | Fard adalah riwayat tunggal yang engkau batasi pada seorang perawi tsiqah, pada suatu kelompok, atau pada satu jalur riwayat tertentu.
+# Mu'allal, mudhtharib, mudraj | الْمُعَلَّلُ وَالْمُضْطَرِبُ وَالْمُدْرَجُ
+وَمَا بِعِلَّةٍ غُمُوضٍ أَوْ خَفَا | مُعَلَّلٌ عِنْدَهُمُ قَدْ عُرِفَا | Hadits yang mengandung cacat yang samar atau tersembunyi dikenal di kalangan ahli hadits sebagai mu'allal.
+وَذُو اخْتِلَافِ سَنَدٍ أَوْ مَتْنِ | مُضْطَرِبٌ عِنْدَ أُهَيْلِ الْفَنِّ | Hadits yang sanad atau matannya berbeda-beda (dan tidak bisa dikuatkan salah satunya) disebut mudhtharib oleh para ahli ilmu ini.
+وَالْمُدْرَجَاتُ فِي الْحَدِيثِ مَا أَتَتْ | مِنْ بَعْضِ أَلْفَاظِ الرُّوَاةِ اتَّصَلَتْ | Mudraj dalam hadits adalah sebagian lafal perawi yang tersambung dengan matan hadits.
+# Mudabbaj, muttafiq, mu'talif | الْمُدَبَّجُ وَالْمُتَّفِقُ وَالْمُؤْتَلِفُ
+وَمَا رَوَى كُلُّ قَرِينٍ عَنْ أَخِهْ | مُدَبَّجٌ فَاعْرِفْهُ حَقًّا وَانْتَخِهْ | Riwayat dua perawi sebaya yang masing-masing meriwayatkan dari yang lain disebut mudabbaj. Kenalilah dengan sungguh-sungguh dan berbanggalah dengannya.
+مُتَّفِقٌ لَفْظًا وَخَطًّا مُتَّفِقْ | وَضِدُّهُ فِيمَا ذَكَرْنَا الْمُفْتَرِقْ | Nama-nama yang sama lafal dan tulisannya disebut muttafiq, dan lawannya, yang berbeda orangnya, disebut muftariq.
+مُؤْتَلِفٌ مُتَّفِقُ الْخَطِّ فَقَطْ | وَضِدُّهُ مُخْتَلِفٌ فَاخْشَ الْغَلَطْ | Nama yang sama tulisannya saja disebut mu'talif, dan lawannya (berbeda lafalnya) disebut mukhtalif. Maka waspadailah kekeliruan.
+# Munkar, matruk, dan maudhu' | الْمُنْكَرُ وَالْمَتْرُوكُ وَالْمَوْضُوعُ
+وَالْمُنْكَرُ الْفَرْدُ بِهِ رَاوٍ غَدَا | تَعْدِيلُهُ لَا يَحْمِلُ التَّفَرُّدَا | Munkar adalah riwayat tunggal seorang perawi yang keadilannya belum cukup kuat untuk menanggung kesendiriannya.
+مَتْرُوكُهُ مَا وَاحِدٌ بِهِ انْفَرَدْ | وَأَجْمَعُوا لِضَعْفِهِ فَهْوَ كَرَدّْ | Matruk adalah hadits yang hanya diriwayatkan oleh seorang perawi yang disepakati kelemahannya, sehingga ia seperti tertolak.
+وَالْكَذِبُ الْمُخْتَلَقُ الْمَصْنُوعُ | عَلَى النَّبِي فَذَلِكَ الْمَوْضُوعُ | Kebohongan yang diada-adakan dan dibuat-buat atas nama Nabi, itulah hadits maudhu'.
+# Penutup | الْخَاتِمَة
+وَقَدْ أَتَتْ كَالْجَوْهَرِ الْمَكْنُونِ | سَمَّيْتُهَا مَنْظُومَةَ الْبَيْقُونِي | Nazham ini telah hadir laksana permata yang tersimpan, kunamai Manzhumah Al-Baiquni.
+فَوْقَ الثَّلَاثِينَ بِأَرْبَعٍ أَتَتْ | أَقْسَامُهَا تَمَّتْ بِخَيْرٍ خُتِمَتْ | Macam-macamnya ada tiga puluh empat, telah sempurna dan ditutup dengan kebaikan.
