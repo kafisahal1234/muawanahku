@@ -45,4 +45,4 @@ export const UJUNG = {
 export const LETAK_TUTUP = { nawabigh: [12, 16], fathulqarib: [170, 4], tibyan: [125, 2], riyadh: [372, 25], lubb: [18, 3], hidayah: [42, 15], umdah: [80, 5], "r-nurulyaqin": [271, 5], "r-iqna": [659, 2], "r-bajuri": [905, 7], "r-ianah": [1550, 1], "r-bidayah": [659, 20] };
 
 // v13.4 kalimat penutup pengarang yang menyatu di akhir paragraf terakhir: [halaman, blok, dua kata Arab pertama penutup (tanpa harakat), awal terjemahnya]
-export const PECAH_TUTUP = { talim: [48, 1, "والحمد لله", "Segala puji bagi Allah atas selesainya"], nukhbah: [17, 6, "والله الموفق", "Allah-lah yang memberi taufik"] };
+export const PECAH_TUTUP = { adabdunya: [191, 9, "أعاننا الله،", "Semoga Allah menolong kami"], talim: [48, 1, "والحمد لله", "Segala puji bagi Allah atas selesainya"], nukhbah: [17, 6, "والله الموفق", "Allah-lah yang memberi taufik"] };
