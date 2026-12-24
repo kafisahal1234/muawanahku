@@ -7873,4 +7873,18 @@ export const KAMUS2 = {
 "Data santri": ["Student data", "بيانات الطالب"],
 "Arsip belum disimpan": ["Archive not saved yet", "لم يُحفظ الأرشيف بعد"],
 "Tidak ada data yang dihapus. Setoran, absen, dan nilai lama tetap tersimpan.": ["No data is deleted. Old memorization, attendance, and grades remain stored.", "لا تُحذف أي بيانات، وتبقى السجلات القديمة محفوظة."],
+"Rak bidang": ["Shelves", "الرفوف"],
+"Lemari kitab": ["Book cabinet", "خزانة الكتب"],
+"Jenis karya": ["Type of work", "نوع المؤلَّف"],
+"Keadaan": ["Availability", "الحالة"],
+"Hapus saringan": ["Clear filters", "مسح التصفية"],
+"Tampilan sampul": ["Cover view", "عرض الأغلفة"],
+"Tampilan daftar": ["List view", "عرض القائمة"],
+"Cari nama pengarang": ["Search author name", "ابحث باسم المؤلف"],
+"Kitab terbanyak": ["Most books", "الأكثر كتبًا"],
+"A sampai Z": ["A to Z", "أبجديًا"],
+"Ketuk punggung kitab untuk membukanya. Geser untuk melihat rak berikutnya.": ["Tap a book spine to open it. Swipe for more shelves.", ""],
+"Mau tanya apa hari ini?": ["What would you like to ask?", "ماذا تريد أن تسأل؟"],
+"Tanya lagi": ["Ask again", "اسأل مرة أخرى"],
+"Lompat ke bagian": ["Jump to section", "انتقل إلى القسم"]
 };
