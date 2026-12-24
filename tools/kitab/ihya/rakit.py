@@ -172,7 +172,19 @@ BAG = [("muqad", "Muqaddimah", "خُطْبَةُ الْكِتَابِ"), ("ilmu1
        ("qlb12", "Keajaiban Hati: Pintu masuk setan ke hati", "بَيَانُ تَفْصِيْلِ مَدَاخِلِ الشَّيْطَانِ إِلَى الْقَلْبِ"),
        ("qlb13", "Keajaiban Hati: Bisikan hati yang dimaafkan dan yang dituntut", "بَيَانُ مَا يُؤَاخَذُ بِهِ الْعَبْدُ مِنْ وَسَاوِسِ الْقُلُوْبِ"),
        ("qlb14", "Keajaiban Hati: Apakah waswas terputus saat zikir", "بَيَانُ أَنَّ الْوَسْوَاسَ هَلْ يَنْقَطِعُ عِنْدَ الذِّكْرِ"),
-       ("qlb15", "Keajaiban Hati: Hati yang berbolak-balik", "بَيَانُ سُرْعَةِ تَقَلُّبِ الْقَلْبِ")]
+       ("qlb15", "Keajaiban Hati: Hati yang berbolak-balik", "بَيَانُ سُرْعَةِ تَقَلُّبِ الْقَلْبِ"),
+       ("rdh0", "Latihan Jiwa: pembukaan", "خُطْبَةُ كِتَابِ رِيَاضَةِ النَّفْسِ"),
+       ("rdh1", "Latihan Jiwa: Keutamaan akhlak baik", "فَضِيْلَةُ حُسْنِ الْخُلُقِ وَمَذَمَّةُ سُوْءِ الْخُلُقِ"),
+       ("rdh2", "Latihan Jiwa: Hakikat akhlak", "حَقِيْقَةُ حُسْنِ الْخُلُقِ وَسُوْءِ الْخُلُقِ"),
+       ("rdh3", "Latihan Jiwa: Akhlak bisa diubah", "قَبُوْلُ الْأَخْلَاقِ لِلتَّغْيِيْرِ"),
+       ("rdh4", "Latihan Jiwa: Sebab diperolehnya akhlak baik", "السَّبَبُ الَّذِيْ بِهِ يُنَالُ حُسْنُ الْخُلُقِ"),
+       ("rdh5", "Latihan Jiwa: Cara memperbaiki akhlak", "تَفْصِيْلُ الطَّرِيْقِ إِلٰى تَهْذِيْبِ الْأَخْلَاقِ"),
+       ("rdh6", "Latihan Jiwa: Tanda penyakit hati", "عَلَامَاتُ أَمْرَاضِ الْقُلُوْبِ"),
+       ("rdh7", "Latihan Jiwa: Mengenal aib diri", "الطَّرِيْقُ الَّذِيْ يَعْرِفُ بِهِ الْإِنْسَانُ عُيُوْبَ نَفْسِهِ"),
+       ("rdh8", "Latihan Jiwa: Meninggalkan syahwat", "شَوَاهِدُ النَّقْلِ فِيْ تَرْكِ الشَّهَوَاتِ"),
+       ("rdh9", "Latihan Jiwa: Tanda akhlak yang baik", "عَلَامَاتُ حُسْنِ الْخُلُقِ"),
+       ("rdh10", "Latihan Jiwa: Mendidik anak", "رِيَاضَةُ الصِّبْيَانِ"),
+       ("rdh11", "Latihan Jiwa: Syarat iradah dan mujahadah", "شُرُوْطُ الْإِرَادَةِ وَمُقَدِّمَاتُ الْمُجَاهَدَةِ")]
 d = {"id": "ihya", "judul": "Ihya' Ulumiddin", "ar": "إِحْيَاءُ عُلُوْمِ الدِّيْنِ", "satuan": "Halaman", "bagian": [{"id": i, "j": j, "ar": a, "fasal": [f["n"] for f in fasal if f["b"] == i]} for i, j, a in BAG if tulis[i]],
      "fasal": [{k: v for k, v in f.items() if k != "b"} for f in fasal]}
 OUT = os.path.join(D, "../../../src/kitab_ihya.js")

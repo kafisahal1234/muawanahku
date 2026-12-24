@@ -10,7 +10,8 @@ Catatan serah terima supaya siapa pun bisa meneruskan. Diperbarui setiap rilis.
 - **SEDANG DIKERJAKAN (jangan dikerjakan dobel): Kitab Amar Ma'ruf Nahi Munkar**, baris OpenITI 27991–30325, bagian `amr0` dst., berkas `k00.txt` dst., cabang `claude/project-thread-w4p06s` (mulai 24 Des ±17.10 WIB, sesi yang menulis Persaudaraan & 'Uzlah). Nomor `n` mengikuti yang terbit lebih dulu.
 - Terbit juga: Akhlak Nabi (v10.8, n 900–923, `j23`–`j28`).
 - Terbit juga: Kitab 'Aja'ibul Qalb / Keajaiban Hati (v11.0, n 924–983, `qlb0`–`qlb15`, `j29`–`j45`). Sumber teksnya edisi JK000001 (baris 36941–39088) karena edisi Shamela kehilangan banyak paragraf; potongan matan sesudah takhrij dicatat di `potong_jk.txt`.
-- Sesudahnya: Kitab Riyadhatun Nafs, baris OpenITI 32772 (JK000001 mulai baris 39089).
+- Terbit juga: Kitab Riyadhatun Nafs / Latihan Jiwa (v11.3, n 984–1026, `rdh0`–`rdh11`, `j46`–`j56`). Sumber JK000001 baris 39089–40473, potongan matan sesudah takhrij di `potong_jk2.txt`.
+- Sesudahnya: Kitab Kasrusy Syahwatain, baris OpenITI 34048.
 - Tafsir Jalalain juz 1–29: **dilewati dulu, jangan dikerjakan sampai pemilik aplikasi memintanya** (keputusan 23 Des 2026).
 
 ## Keputusan pemilik aplikasi
