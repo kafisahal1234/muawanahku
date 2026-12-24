@@ -821,4 +821,6 @@ v9.38 juga: menu **saling terhubung** — hasil Sambung Ayat → Al-Qur'an / taf
 
 **v13.9 (24 Des 2026), Minhajul 'Abidin tahap 2**: penghalang dunia dan manusia (Tanjakan Ketiga). Teks dari OCR OpenITI cabang `pre-clean` (cabang utamanya membuang sebagian halaman), dibersihkan `tools/kitab/minhaj/ocr.py` + `betul_2.py`; terjemah di `tools/kitab/minhaj/t2`. Sisa tahap: setan, nafsu, 'awaridh, bawa'its, qawadih, syukur dan khatimah.
 
-**v13.10 (24 Des 2026), Adabud Dunya wad Din bab 4**: Bab 4 (adab dunia) berharakat dan diterjemah (tools/kitab/adab/bab4). Sekaligus membetulkan harakat lafaz Allah yang keliru rafa' dari makro %t (35 tempat di bab 2-3, 19 di bab 4 sebelum pasang). Lain kali tulis اللهَ / اللهِ langsung bila bukan rafa'.
+**v13.10 (24 Des 2026), Minhajul 'Abidin tahap 3**: penghalang setan. Sumber dan alat sama dengan tahap 2 (`betul_3.py`, `t3`). Sisa tahap: nafsu, 'awaridh, bawa'its, qawadih, syukur dan khatimah.
+
+**v14.1 (24 Des 2026), Adabud Dunya wad Din bab 4**: Bab 4 (adab dunia) berharakat dan diterjemah (tools/kitab/adab/bab4). Sekaligus membetulkan harakat lafaz Allah yang keliru rafa' dari makro %t (35 tempat di bab 2-3, 19 di bab 4 sebelum pasang). Lain kali tulis اللهَ / اللهِ langsung bila bukan rafa'.
