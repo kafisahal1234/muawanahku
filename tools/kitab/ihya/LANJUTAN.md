@@ -8,7 +8,8 @@ Catatan serah terima supaya siapa pun bisa meneruskan. Diperbarui setiap rilis.
 
 - Terbit: Muqaddimah, Kitab Ilmu, Qawa'idul 'Aqa'id, Asrar Thaharah, Shalat, Zakat, Puasa, Haji, Adab Tilawah Al-Qur'an, Dzikir & Doa, Tertib Wirid (rubu' ibadah lengkap), Adab Makan, Adab Nikah, Mencari Nafkah, Halal dan Haram, Adab Persaudaraan, Adab 'Uzlah, Adab Safar = halaman n 0–848 (`i05.txt`–`i99.txt`, `j00.txt`–`j13.txt`, bab 5 Kitab Ilmu di `i1.json`–`i4.json`).
 - **SEDANG DIKERJAKAN (jangan dikerjakan dobel): Kitab Adab Sama' dan Wajd**, baris OpenITI 26202–27990, n mulai 849, berkas mulai `j14.txt`, cabang `claude/ihya-sama` (mulai 24 Des ±16.45 WIB, sesi yang memasang v9.95 dan v9.98). Akun lain: kerjakan hal lain atau hubungi pemilik dulu.
-- Sesudahnya: Amar Ma'ruf 27991, Akhlak Nabi 30326, lalu rubu' muhlikat mulai 30923 (berkas sumber 69.625 baris).
+- **SEDANG DIKERJAKAN (jangan dikerjakan dobel): Kitab Amar Ma'ruf Nahi Munkar**, baris OpenITI 27991–30325, bagian `amr0` dst., berkas `k00.txt` dst., cabang `claude/project-thread-w4p06s` (mulai 24 Des ±17.10 WIB, sesi yang menulis Persaudaraan & 'Uzlah). Nomor `n` mengikuti yang terbit lebih dulu.
+- Sesudahnya: Akhlak Nabi 30326, lalu rubu' muhlikat mulai 30923 (berkas sumber 69.625 baris).
 - Tafsir Jalalain juz 1–29: **dilewati dulu, jangan dikerjakan sampai pemilik aplikasi memintanya** (keputusan 23 Des 2026).
 
 ## Keputusan pemilik aplikasi
