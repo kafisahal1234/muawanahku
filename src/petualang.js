@@ -6,7 +6,7 @@ import { html, nav, useApp, Icon } from "./ui.js";
 import { toast } from "./store.js";
 import * as L from "./logic.js";
 import { data, simpan, catatMain, catatMisi, klaimMisi, HADIAH_MISI, getar, tenang, Panggung, Bintang, Bintang3, Angka, Rayakan } from "./kuis_dasar.js";
-import { bunyi, bicara, sorakBenar, semangat, hentiBicara, hentiAyat, TombolBacakan, bacaDialog, sedangBicara } from "./kuis_suara.js";
+import { bunyi, bicara, bicaraUrut, sorakBenar, semangat, hentiBicara, hentiAyat, TombolBacakan, bacaDialog, sedangBicara } from "./kuis_suara.js";
 import { PETA, CERITA, PILAH, TANTANGAN, TOKOH, dialog } from "./petualang_isi.js";
 import { sesudah as sesudahTangga, mainTangga } from "./arena_tangga.js";
 import { Adegan, TubuhWudhu, TubuhSujud, URUT_WUDHU, TITIK_SUJUD } from "./adegan.js";
@@ -138,7 +138,7 @@ let _s = null; // di luar layar: kembali dari sumber atau jadwal tidak mengulang
 export function KuisLangkah({ j, id }) {
   useApp(); const m = muat(j, id), [, u] = useState(0), kunci = `${j}.${id}`; if (!_s || _s.kunci !== kunci) _s = { kunci, i: 0, salah: 0, kena: [], jadi: null, h: null, nonce: benih() }; const s = _s, x = m && m.l[s.i];
   const segar = () => u(n => n + 1);
-  useEffect(() => { if (!m || s.h) return; const w = setTimeout(() => bicara(x.u), 350); return () => clearTimeout(w); }, [s.i, s.kunci, s.nonce, !!s.h]);
+  useEffect(() => { if (!m || s.h) return; const w = setTimeout(() => (x.k === "adegan" ? bicara(x.u) : bicaraUrut([x.u, x.x])), 350); return () => clearTimeout(w); }, [s.i, s.kunci, s.nonce, !!s.h]);
   useEffect(() => () => { hentiBicara(); hentiAyat(); }, []);
   if (!m) return null;
   const selesai = k => { if (s.jadi) return; s.jadi = { k }; bunyi("benar", 3); getar(16); hentiBicara(); if (x.k !== "buka") sorakBenar(1); segar(); };
