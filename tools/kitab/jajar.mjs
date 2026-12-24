@@ -6,6 +6,7 @@ import fs from "fs";
 import { fileURLToPath } from "url";
 const AKAR = fileURLToPath(new URL("../../", import.meta.url));
 const { halamanDari, hapusHarakat } = await import(AKAR + "src/maktabah_isi.js");
+const { halamanCetak, cetakan } = await import(AKAR + "src/halaman_cetak.js");
 const { KITAB } = await import(AKAR + "src/maktabah_data.js");
 const { sidikTeks, PAKET_LAIN, PAKET_KITAB } = await import(AKAR + "src/paragraf.js");
 const grup = k => PAKET_LAIN[k] || "kitab", MIN = 30;   // blok ≤ 30 kata Arab tidak dibagi
@@ -16,6 +17,7 @@ let L = [];
 for (const m of KITAB.filter(x => x.src === "paket" && x.k !== "jazariyah")) {
   const d = (await import(`${AKAR}src/kitab_${m.k}.js`))[m.k.toUpperCase()]; if (!d) continue;
   for (const h of halamanDari(m, d)) h.blok.forEach((b, i) => { if (b.ar && b.tr) L.push({ k: m.k, n: h.n, i, ar: b.ar, tr: b.tr }); });
+  if (cetakan(m.k)) for (const h of halamanCetak(m.k, halamanDari(m, d))) h.blok.forEach((b, i) => { if (b.ar && b.tr && (b.asal[2] || b.ar.split(/\s+/).length > 30)) L.push({ k: m.k, n: h.n, i, ar: b.ar, tr: b.tr }); }); // potongan halaman cetak
 }
 // ---------- kata ----------
 const normA = w => hapusHarakat(w).replace(/[أإآٱ]/g, "ا").replace(/[ىئ]/g, "ي").replace(/ؤ/g, "و").replace(/ة/g, "ه").replace(/[^\u0621-\u064A\u0660-\u0669]/g, "");
