@@ -9,9 +9,12 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
-  { v: "v12.4", tgl: "24 Des 2026", penting: true,
+  { v: "v12.5", tgl: "24 Des 2026", penting: true,
     staf: ["Judul di semua kitab Maktabah kini mudah dibedakan dari isinya: awal bab memakai pita sewarna sampul kitabnya, setiap fasal diberi bingkai, pembukaan dan penutup berbingkai emas. Nama fasal dalam bahasa Indonesia selalu tampil.", "Safinatun Najah dan Bulughul Maram dilengkapi penutup pengarangnya, Tafsir Jalalain dilengkapi muqaddimah dan penutup As-Suyuthi."],
     wali: ["Judul bab dan fasal di kitab-kitab Maktabah kini diberi warna dan bingkai, jadi lebih mudah dibaca."] },
+  { v: "v12.4", tgl: "24 Des 2026", penting: false,
+    staf: ["Maktabah: Adabud Dunya wad Din kini memuat Bab 3 (adab agama: ibadah, riya, zuhud terhadap dunia, dan mengingat kematian), berharakat dan diterjemah. Harakat dan terjemah disusun dengan bantuan AI, perlu dicek kembali."],
+    wali: ["Maktabah: Adabud Dunya wad Din kini memuat Bab 3 (adab agama: ibadah, riya, zuhud terhadap dunia, dan mengingat kematian), berharakat dan diterjemah. Harakat dan terjemah disusun dengan bantuan AI, perlu dicek kembali."] },
   { v: "v12.3", tgl: "24 Des 2026", penting: false,
     staf: ["Maktabah: Nashaihul 'Ibad kini memuat syarah asli Syekh Nawawi sampai nasihat ke-32 Bab 3, beserta terjemahnya. Harakat dan terjemah disusun dengan bantuan AI, perlu dicek kembali."],
     wali: ["Maktabah: Nashaihul 'Ibad kini memuat syarah asli Syekh Nawawi sampai nasihat ke-32 Bab 3, beserta terjemahnya. Harakat dan terjemah disusun dengan bantuan AI, perlu dicek kembali."] },
