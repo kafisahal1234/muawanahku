@@ -46,6 +46,19 @@ if luput: print("TIDAK KENA", luput)
 for l in open(D + "ringkasan.txt", encoding="utf-8").read().splitlines():
     if not l.strip(): continue
     k, t = l.split(" ", 1); a, b = map(int, k.split(".")); h[a]["isi"][b]["r"] = t
+# syarah asli Syekh Nawawi (disalin dari pindaian kiriman pemilik) menggantikan matan: "@halaman awal jumlah" lalu baris A (Arab) & T (terjemah)
+import glob
+ganti_syarah = []
+for fn in sorted(glob.glob(D + "syarah_*.txt")):
+    for l in open(fn, encoding="utf-8").read().splitlines():
+        if l.startswith("@"): ganti_syarah.append((*map(int, l[1:].split()), []))
+        elif l.startswith("A "): ganti_syarah[-1][3].append({"ar": l[2:]})
+        elif l.startswith("T "): ganti_syarah[-1][3][-1]["tr"] = l[2:]
+for n, awal, jumlah, baru in ganti_syarah:
+    h[n]["isi"][awal:awal + jumlah] = baru
+CATATAN = "(Catatan, bukan isi kitab: syarah Arab Syekh Nawawi yang sudah disalin baru sampai di sini. Mulai di sini yang ada matannya, disertai ringkasan penjelasan yang disusun dengan bantuan AI, bukan syarah beliau.) "
+x = next((p for f in h for p in f["isi"] if "r" in p), None)   # paragraf pertama yang masih berupa ringkasan
+if x: x["tr"] = CATATAN + x["tr"]
 ARAB = ["", "", "الثُّنَائِيِّ", "الثُّلَاثِيِّ", "الرُّبَاعِيِّ", "الْخُمَاسِيِّ", "السُّدَاسِيِّ", "السُّبَاعِيِّ", "الثُّمَانِيِّ", "التُّسَاعِيِّ", "الْعُشَارِيِّ"]
 JUDUL = ["", "", "Dua Perkara", "Tiga Perkara", "Empat Perkara", "Lima Perkara", "Enam Perkara", "Tujuh Perkara", "Delapan Perkara", "Sembilan Perkara", "Sepuluh Perkara"]
 fasal, bagian = [], []
