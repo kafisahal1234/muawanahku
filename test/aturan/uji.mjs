@@ -441,7 +441,12 @@ await cek("wali baca tanda tangan ditolak", assertFails(getDoc(doc(wl, "mk_ttd/a
 await cek("wali baca ceklis musyrif ditolak", assertFails(getDocs(collection(wl, "mk_khidmah"))));
 await cek("wali baca catatan perubahan ditolak", assertFails(getDocs(collection(wl, "mk_log"))));
 await cek("wali tetap baca setoran & master", assertSucceeds(getDocs(collection(wl, "mk_setoran"))));
-await cek("staf baca BAP semua", assertSucceeds(getDocs(collection(st9, "mk_bap"))));
+// v13 BAP hanya pimpinan & wali asrama
+await cek("guru halaqah baca BAP ditolak (v13)", assertFails(getDocs(collection(st9, "mk_bap"))));
+await cek("guru halaqah baca satu BAP ditolak (v13)", assertFails(getDoc(doc(st9, "mk_bap/b1"))));
+await cek("guru halaqah tulis BAP ditolak (v13)", assertFails(setDoc(doc(st9, "mk_bap/b9"), { santri: "s001", poin: 5 })));
+await cek("admin baca BAP semua", assertSucceeds(getDocs(collection(ad, "mk_bap"))));
+await cek("admin tulis BAP", assertSucceeds(setDoc(doc(ad, "mk_bap/b9"), { santri: "s001", poin: 5 })));
 await cek("staf baca log", assertSucceeds(getDocs(collection(st9, "mk_log"))));
 await cek("staf baca tanda tangan", assertSucceeds(getDoc(doc(st9, "mk_ttd/admin"))));
 await cek("staf mengaku sid ustadz lain ditolak", assertFails(setDoc(doc(st9, "mk_sesi/staf9"), { jenis: "staff", u: "kafi", h: H("kafi", "baru123"), sid: "admin" })));
@@ -495,7 +500,29 @@ await cek("staf tandai dirinya tidak dihapus? ubah status sendiri ditolak", asse
     await cek("wali kueri " + k + " ananda", assertSucceeds(getDocs(query(collection(wl, k), where("santri", "==", "s001")))));
     await cek("wali baca semua " + k + " ditolak", assertFails(getDocs(collection(wl, k))));
     await cek("wali tulis " + k + " ditolak", assertFails(setDoc(doc(wl, k + "/a1"), { santri: "s001" })));
-    await cek("staf tulis " + k, assertSucceeds(setDoc(doc(s, k + "/a3"), { santri: "s001" }))); }
+    if (k === "mk_kesehatan") { // v13 catatan sakit hanya pengurus kesehatan
+      await cek("guru biasa baca mk_kesehatan ditolak (v13)", assertFails(getDocs(collection(s, k))));
+      await cek("guru biasa tulis mk_kesehatan ditolak (v13)", assertFails(setDoc(doc(s, k + "/a3"), { santri: "s001" })));
+      await cek("admin tulis mk_kesehatan", assertSucceeds(setDoc(doc(ad, k + "/a3"), { santri: "s001" })));
+      await cek("admin baca mk_kesehatan", assertSucceeds(getDocs(collection(ad, k))));
+    } else await cek("staf tulis " + k, assertSucceeds(setDoc(doc(s, k + "/a3"), { santri: "s001" }))); }
+  // v13 cek kesehatan bulanan & cermin sakit tanpa rincian
+  await env.withSecurityRulesDisabled(async c => { const d = c.firestore(); await setDoc(doc(d, "mk_cekSehat/s001_2026-12"), { santri: "s001", bb: 40 }); await setDoc(doc(d, "mk_cekSehat/s002_2026-12"), { santri: "s002", bb: 41 });
+    await setDoc(doc(d, "mk_staffEdit/petugas"), { username: "petugas", roles: ["petugas_kesehatan"], nama: "Petugas" }); await setDoc(doc(d, "mk_akun/petugas"), { hash: H("petugas", "petugas123") }); });
+  const pt = env.authenticatedContext("ptg1").firestore();
+  await cek("sesi petugas kesehatan", assertSucceeds(setDoc(doc(pt, "mk_sesi/ptg1"), { jenis: "staff", u: "petugas", h: H("petugas", "petugas123"), sid: "petugas" })));
+  await cek("petugas baca cek kesehatan", assertSucceeds(getDocs(collection(pt, "mk_cekSehat"))));
+  await cek("petugas tulis cek kesehatan", assertSucceeds(setDoc(doc(pt, "mk_cekSehat/s001_2027-01"), { santri: "s001", bb: 40.5 })));
+  await cek("petugas tulis catatan sakit", assertSucceeds(setDoc(doc(pt, "mk_kesehatan/a4"), { santri: "s002", mulai: "2026-12-01" })));
+  await cek("petugas tulis cermin sakit", assertSucceeds(setDoc(doc(pt, "mk_sakit/a4"), { santri: "s002", mulai: "2026-12-01", sembuh: "", dicek: "", ts: 1 })));
+  await cek("cermin sakit dengan keluhan ditolak", assertFails(setDoc(doc(pt, "mk_sakit/a5"), { santri: "s002", mulai: "2026-12-01", keluhan: "demam" })));
+  await cek("petugas baca BAP ditolak", assertFails(getDocs(collection(pt, "mk_bap"))));
+  await cek("guru biasa baca cek kesehatan ditolak", assertFails(getDocs(collection(s, "mk_cekSehat"))));
+  await cek("guru biasa baca cermin sakit", assertSucceeds(getDocs(collection(s, "mk_sakit"))));
+  await cek("guru biasa tulis cermin sakit ditolak", assertFails(setDoc(doc(s, "mk_sakit/a6"), { santri: "s001", mulai: "2026-12-01", sembuh: "", dicek: "", ts: 1 })));
+  await cek("wali kueri cek kesehatan ananda", assertSucceeds(getDocs(query(collection(wl, "mk_cekSehat"), where("santri", "==", "s001")))));
+  await cek("wali baca cek kesehatan santri lain ditolak", assertFails(getDoc(doc(wl, "mk_cekSehat/s002_2026-12"))));
+  await cek("wali baca cermin sakit ditolak", assertFails(getDocs(collection(wl, "mk_sakit"))));
   for (const k of ["mk_rencana/s001_x", "mk_pengganti/p1"]) { await cek("wali baca " + k + " ditolak", assertFails(getDoc(doc(wl, k)))); await cek("staf baca " + k, assertSucceeds(getDoc(doc(s, k)))); } }
 // v9.21 coretan kitab per akun
 { const cr = { stb: '{"0-0":{"1":0}}', pena: "{}", tanda: "{}", catat: "{}", v: 0, ts: 1 };

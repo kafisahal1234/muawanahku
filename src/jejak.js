@@ -55,6 +55,8 @@ function judul(col, id, r) {
   if (col === "nilaiTahfidz") return `Nilai ujian tahfidz ${s || ""}`;
   if (col === "raporCatatan") return `Catatan rapor ${s || ""}`;
   if (col === "kesehatan") return `Catatan kesehatan ${s || ""}`;
+  if (col === "bap") return `Berita acara pelanggaran ${s || ""}`;
+  if (col === "cekSehat") return `Cek kesehatan ${s || ""}`;
   if (col === "prestasi") return `Prestasi ${s || ""}`;
   if (col === "mutLibur") return "Hari mutaba'ah tidak dinilai";
   const e = entriRiwayat(col, [r]); return `${e.jud}${e.det ? " · " + e.det : ""}`;
@@ -74,7 +76,12 @@ S.jejak = (aksi, col, id, lama, baru) => {
   antre.push({ aksi, col, id, lama, r: { ...(lama || {}), ...(baru || {}) }, beda, ur });
   clearTimeout(jam); jam = setTimeout(kosongkan, 900);
 };
-const tulis = o => put("log", uid("l"), { ...o, oleh: pelaku() || "?", ts: Date.now() });
+// v13 riwayat perubahan bisa dibaca semua staf: untuk data sensitif hanya dicatat SIAPA mengubah APA (nama kolom), tanpa isi
+// (keluhan, obat, kronologi pelanggaran), dan salinan data yang dihapus tidak disimpan.
+const RAHASIA = new Set(["kesehatan", "bap", "cekSehat"]);
+const samarkan = o => { if (!RAHASIA.has(o.col)) return o; const { data, ...x } = o;
+  return { ...x, ket: (o.n ? `${o.n} ` : "") + judul(o.col, o.id, { santri: o.santri }), beda: (o.beda || []).map(b => ({ k: String(b.k).replace(/^@[^|]*\|/, ""), a: "(dirahasiakan)", b: "(dirahasiakan)" })) }; };
+const tulis = o => put("log", uid("l"), { ...samarkan(o), oleh: pelaku() || "?", ts: Date.now() });
 const pokok = x => { const sid = santriDariData(x.col, x.id, x.r); return { pemilik: x.r.guru || x.r.pencatat || (x.lama && x.lama.oleh) || "", santri: sid, pondok: pondokDari(x.r, sid) }; };
 const potong = b => ({ beda: b.slice(0, 40), nBeda: b.length });
 const tanda = x => (x.ur ? "Diurungkan: " : "");

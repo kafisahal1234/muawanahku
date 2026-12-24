@@ -693,9 +693,10 @@ export function sedangIzin(sid) { return izinAktif(sid).length > 0; }
 export const SAKIT_KONFIRMASI_HARI = 7;
 let _idxSakit = { ref: null, map: null };
 function indeksSakit() {
-  const ref = S.data.kesehatan; if (_idxSakit.ref !== ref || !_idxSakit.map) { const m = new Map();
-    all("kesehatan").forEach(r => { if (!r.santri || !r.mulai) return; let l = m.get(r.santri); if (!l) m.set(r.santri, (l = [])); l.push(r); });
-    m.forEach(l => l.sort((a, b) => b.mulai.localeCompare(a.mulai) || (b.ts || 0) - (a.ts || 0))); _idxSakit = { ref, map: m }; }
+  // v13 guru tanpa akses catatan sakit lengkap membaca cerminnya (mk_sakit: santri, mulai, sembuh, tanpa keluhan/obat)
+  const ref = S.data.kesehatan, ref2 = S.data.sakit; if (_idxSakit.ref !== ref || _idxSakit.ref2 !== ref2 || !_idxSakit.map) { const m = new Map(), kes = S.data.kesehatan || {};
+    [...all("kesehatan"), ...all("sakit").filter(r => !kes[r.id])].forEach(r => { if (!r.santri || !r.mulai) return; let l = m.get(r.santri); if (!l) m.set(r.santri, (l = [])); l.push(r); });
+    m.forEach(l => l.sort((a, b) => b.mulai.localeCompare(a.mulai) || (b.ts || 0) - (a.ts || 0))); _idxSakit = { ref, ref2, map: m }; }
   return _idxSakit.map;
 }
 export const sakitAktif = (sid, tgl = today()) => (indeksSakit().get(sid) || []).find(r => r.mulai <= tgl && (!r.sembuh || r.sembuh > tgl)) || null;

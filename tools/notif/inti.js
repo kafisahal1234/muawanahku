@@ -139,7 +139,7 @@ export function acara(now = new Date()) {
       tambah(`ajw:${a.id}:${a.status}`, "info", [{ jenis: "wali", uid: s.id }], a.status === "disetujui" ? "Pengajuan izin disetujui" : "Pengajuan izin belum disetujui",
         `Pengajuan ${String(a.jenis || "izin").toLowerCase()} untuk ${panggil(s)} ${a.status === "disetujui" ? "disetujui" : "belum disetujui"}${a.putusan.catatan ? ": " + a.putusan.catatan : "."}`, null); });
   all("bap").filter(baru).forEach(b => { const s = L.santriById(b.santri); if (!s) return;
-    tambah(`bap:${b.id}`, "izin", pengurusSantri(s).filter(x => x.uid !== b.oleh), `BAP: ${s.nama}`, `${b.pelanggaranNama || b.pelanggaran || "Pelanggaran"}${b.tingkat ? ` (${String(b.tingkat).toLowerCase()})` : ""} · Kelas ${s.kelas}, Asrama ${L.asramaAman(s.asrama).nama}.`, { s: "bapView", p: { id: b.id } });
+    tambah(`bap:${b.id}`, "izin", pengurusSantri(s).filter(x => x.uid !== b.oleh), `Ada BAP baru · Asrama ${L.asramaAman(s.asrama).nama}`, `Kelas ${s.kelas}. Buka aplikasi untuk melihat nama dan rinciannya.`, { s: "bapView", p: { id: b.id } });
     tambah(`bapw:${b.id}`, "info", [{ jenis: "wali", uid: s.id }], "Catatan kedisiplinan ananda", `Ada catatan kedisiplinan untuk ${panggil(s)}. Silakan buka aplikasi atau hubungi wali asrama untuk penjelasan.`, null);
   });
   all("izinGuru").filter(baru).forEach(i => { const g = L.staffById(i.guru); if (!g) return;
