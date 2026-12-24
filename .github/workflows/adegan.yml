@@ -1,0 +1,66 @@
+name: Gambar adegan
+
+# Gambar tokoh dan tempat Games Islami (tools/adegan, Blender). Berjalan saat alatnya berubah, hasilnya masuk ke cabang yang sama.
+on:
+  push:
+    branches: ["claude/**"]
+    paths: ["tools/adegan/**", ".github/workflows/adegan.yml"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: adegan
+  cancel-in-progress: true
+
+jobs:
+  gambar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        bagian: [tempat asrama asramaMalam halaqah, tempat jalan sekolah masjid malam, tempat kamar dapur makan pasar, tempat wudhu makkah gua, tempat padang madinah, orang adik, orang teman, orang santri, orang musyrif, orang guru, orang ayah, orang kakek, orang kakak, orang ibu, orang putri, orang ustadzah, orang nenek]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxkbcommon0 libgl1 libegl1 libsm6 libxrender1 >/dev/null
+          pip install -q bpy==5.3.1 numpy pillow
+          pip download -q anny==0.6.2 --no-deps -d /tmp/ad && mkdir -p /tmp/ad/isi && unzip -q -o /tmp/ad/anny*.whl -d /tmp/ad/isi
+      - env:
+          MPFB: /tmp/ad/isi/anny/data/mpfb2
+          PX: "300"
+        run: |
+          set -- ${{ matrix.bagian }}
+          alat=$1; shift
+          python -W ignore tools/adegan/$alat.py /tmp/png "$@" | grep -v render
+          python tools/adegan/jadi.py /tmp/png /tmp/webp
+      - id: nama
+        run: echo "n=$(echo '${{ matrix.bagian }}' | tr ' ' '-')" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: adegan-${{ steps.nama.outputs.n }}
+          path: /tmp/webp
+          retention-days: 3
+  simpan:
+    needs: gambar
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: adegan-*
+          path: aset_adegan
+          merge-multiple: true
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add aset_adegan
+          git diff --cached --quiet && exit 0
+          git commit -m "Gambar adegan Games Islami"
+          git pull --rebase origin "$GITHUB_REF_NAME"
+          git push origin "HEAD:$GITHUB_REF_NAME"
