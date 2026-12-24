@@ -166,7 +166,7 @@ export function tilesFor(st) {
   if (r.includes("wadir_tahfidz")) { add("sliders", "Pengelolaan Tahfidz", "emerald", () => nav.go("pengelolaan")); add("award", "Rapor", "gold", () => nav.go("raporList")); }
   if (r.includes("wadir_kurikulum")) add("calendar", "Kurikulum", "orange", () => nav.go("kurikulum"));
   if (r.includes("wadir_kesantrian")) add("shield", "Kesantrian", "coral", () => nav.go("kesantrian"), L.izinAktif().filter(i => L.pondokOfSantri(L.santriById(i.santri)) === st.pondok).length || null);
-  if (r.includes("admin")) add("grid", "Data Master", "slate", () => nav.go("dataMaster")); // v9.56: Daftar Akun tidak dobel lagi, ada di Data Master → Akun
+  if (r.includes("admin")) add("grid", "Data Master", "slate", () => nav.go("dataMaster")); // v9.57: Daftar Akun tidak dobel lagi, ada di Data Master → Akun
   if (r.includes("guru_tahfidz") && hq) {
     const belum = L.adaHalaqah() && !L.khususManzil() ? L.santriHalaqah(hq.id).filter(s => !L.kunci(s).sudah).length : 0;
     add("bookopen", r.includes("mudir") || r.includes("wadir_tahfidz") ? "Halaqah Saya" : "Tahfidz", "emerald", () => nav.go("tahfidz"), belum || null);

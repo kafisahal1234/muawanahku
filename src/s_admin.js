@@ -12,7 +12,7 @@ import { KeluarkanSantri } from "./arsip.js";
 
 // "Karakter 7, Karakter 8, Karakter 9A" → ["Karakter 7, 8, 9A"] (satu pil per mapel, tidak memanjang ke samping)
 const ringkasAjar = ajar => { const g = {}; ajar.forEach(([m, k]) => { const n = L.mapelById(m).nama.replace("Pendidikan ", "").replace("Bahasa ", "B. "); (g[n] = g[n] || []).push(k); }); return Object.entries(g).map(([n, k]) => `${n} ${k.join(", ")}`); };
-// v9.56 (keputusan pemilik: "pusing lihatnya"): 20 tombol dalam satu kotak → 9 baris dalam 3 kelompok + kotak cari.
+// v9.57 (keputusan pemilik: "pusing lihatnya"): 20 tombol dalam satu kotak → 9 baris dalam 3 kelompok + kotak cari.
 // Menu yang mirip digabung jadi halaman bertab (s_gabung_admin.js); tidak ada fitur yang dihapus.
 // Baris: [ikon, warna, judul, keterangan, jenis gabungan (atau null), isi: [[layar, nama, kata cari]]]
 const MENU_DATA = [
