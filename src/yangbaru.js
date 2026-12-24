@@ -9,9 +9,12 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
-  { v: "v15.10", tgl: "25 Des 2026", penting: false,
+  { v: "v16.1", tgl: "25 Des 2026", penting: false,
     staf: ["Maktabah: Ihya' bertambah, Kitab Tipu Daya sudah berharakat dan diterjemah lengkap. Dengan ini seperempat hal-hal yang membinasakan selesai. Disusun dengan bantuan AI, perlu dicek kembali."],
     wali: ["Maktabah: Ihya' bertambah, Kitab Tipu Daya sudah berharakat dan diterjemah lengkap. Dengan ini seperempat hal-hal yang membinasakan selesai. Disusun dengan bantuan AI, perlu dicek kembali."] },
+  { v: "v15.10", tgl: "25 Des 2026", penting: true,
+    staf: ["Arena Ilmu kini bernama Games Islami, dengan empat mode: Balita, Anak-anak, Remaja, dan Dewasa. Tiap permainan punya lima level, dari yang termudah sampai tersulit.", "Isinya bukan hanya soal: mewarnai, menggambar, menulis huruf, puzzle, labirin, warung, dapur warna, percobaan, dan banyak lagi.", "Ada film pendek bergambar tiga dimensi: cerita sehari-hari di pondok dan sirah Nabi beserta sumbernya.", "Suara lebih luwes dan beragam. Soal dibacakan sendiri, dan musik berhenti selama ada yang dibacakan."],
+    wali: ["Arena Ilmu kini bernama Games Islami, dengan empat mode: Balita, Anak-anak, Remaja, dan Dewasa. Tiap permainan punya lima level, dari yang termudah sampai tersulit.", "Isinya bukan hanya soal: mewarnai, menggambar, menulis huruf, puzzle, labirin, warung, dapur warna, percobaan, dan banyak lagi.", "Ada film pendek bergambar tiga dimensi: cerita sehari-hari di pondok dan sirah Nabi beserta sumbernya.", "Suara lebih luwes dan beragam. Soal dibacakan sendiri, dan musik berhenti selama ada yang dibacakan."] },
   { v: "v15.9", tgl: "25 Des 2026", penting: false,
     staf: ["Maktabah: Minhajul 'Abidin, Tanjakan Keenam lengkap: hal yang merusak amal, yaitu riya' dan 'ujub, beserta cara menyelamatkan diri darinya. Disusun dengan bantuan AI, perlu dicek kembali."],
     wali: ["Maktabah: Minhajul 'Abidin, Tanjakan Keenam lengkap: hal yang merusak amal, yaitu riya' dan 'ujub, beserta cara menyelamatkan diri darinya. Disusun dengan bantuan AI, perlu dicek kembali."] },
