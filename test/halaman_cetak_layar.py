@@ -22,13 +22,15 @@ with sync_playwright() as p:
         for k, (awal, akhir, jml, n, hn) in KITAB.items():
             t = f"{nama}_{k}"
             g.evaluate(f"__nav.go('maktabahBaca', {{k:'{k}', awal:1}})"); g.wait_for_selector(".mk-hal:not(.mk-kr)", timeout=20000); g.wait_for_timeout(900)
-            cek(t + " jumlah halaman", f"{jml} halaman" in g.inner_text(".mk-baca"), g.inner_text(".mk-baca")[:120])
+            cek(t + " pil halaman cetak", (g.get_attribute(".mk-pil", "data-hal") or "").endswith(f"/ {akhir}"), g.get_attribute(".mk-pil", "data-hal"))
+            cek(t + " jumlah halaman", g.locator(".mk-hal").count() >= 3)
             cek(t + " nomor halaman pertama", angka(awal) in g.locator("#mkh-0 .mk-nohal").inner_text(), g.locator("#mkh-0 .mk-nohal").inner_text())
             g.screenshot(path=str(O / f"cetak_{t}_depan.png"))
             g.evaluate(f"__nav.go('maktabahBaca', {{k:'{k}', n:{n}}})"); g.wait_for_timeout(1400)
             hal = g.locator(".mk-hal", has=g.locator(".mk-nohal", has_text=f"- {angka(hn)} -"))
             cek(t + f" fasal {n} ada di halaman {hn}", hal.count() == 1 and hal.first.bounding_box()["y"] < h, hal.count())
             g.screenshot(path=str(O / f"cetak_{t}_baca.png"))
+            if nama == "hp": print("ISI", k, hn, " | ".join(hal.first.inner_text().split("\n"))[:600])
             hal.first.locator("button", has_text="Terjemahkan").click(); g.wait_for_timeout(700)
             cek(t + " terjemah tampil", hal.first.locator(".mk-tr").count() > 0 and hal.first.locator(".mk-ar").count() > 0)
             g.screenshot(path=str(O / f"cetak_{t}_terjemah.png"))
