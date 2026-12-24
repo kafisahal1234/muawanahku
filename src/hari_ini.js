@@ -8,6 +8,7 @@ import { me } from "./common.js";
 import { slotStatus } from "./s_kurikulum.js";
 import { santriAlpa, santriUrusan } from "./catatan_santri.js";
 import { ajuanMenunggu } from "./izin_aju.js";
+import { ringkasSehat, bolehLihatSehat, labelBulan } from "./sehat_data.js"; // v13
 
 export const pimpinanHarian = st => !!st && (st.roles || []).some(r => ["mudir", "wadir_tahfidz", "wadir_kurikulum", "wadir_kesantrian"].includes(r));
 const menit = j => { const m = String(j || "").match(/(\d{1,2})[.:](\d{2})/); return m ? +m[1] * 60 + +m[2] : 9999; };
@@ -40,6 +41,12 @@ export function keadaanHariIni(st, pd) {
   const keSehat = l => (l.every(r => bolehSehat.has(r.santri)) ? () => nav.go("kesehatan", { p: pd.length === 1 ? pd[0] : "all" }) : null), cek = skR.filter(L.sakitPerluKonfirmasi), sk = skR.filter(r => !L.sakitPerluKonfirmasi(r));
   if (cek.length) tambah(true, "Sakit lebih dari 7 hari, perlu dicek", cek.length, sebut(cek.map(r => `${pgl(ada.get(r.santri))} sejak ${L.fmtShort(r.mulai)}`)) + ". Masih sakit atau sudah sembuh?", keSehat(cek));
   if (sk.length) tambah(false, "Santri sakit", sk.length, sebut(sk.map(r => pgl(ada.get(r.santri)))), keSehat(sk));
+  // v13 cek kesehatan bulanan (hanya akun yang memegangnya: Mudir, Wadir Kesantrian, Admin). Tanda = penyaringan, bukan diagnosis.
+  if (bolehLihatSehat(st)) { const rs = ringkasSehat(st, pd), nmS = x => pgl(x.s), keCek = () => nav.go("cekSehat", { tab: "rekap" });
+    if (rs.merah.length) tambah(true, "Cek kesehatan: perlu diperiksa tenaga kesehatan", rs.merah.length, sebut(rs.merah.map(nmS)), keCek);
+    const kuning = rs.ditandai.filter(x => x.nada !== "merah"); if (kuning.length) tambah(false, "Cek kesehatan: perlu dicek ulang", kuning.length, sebut(kuning.map(nmS)), keCek);
+    if (rs.total && rs.belum && rs.sisaHari <= 5) tambah(true, `Cek kesehatan ${labelBulan(rs.b)} belum lengkap`, rs.belum, `${rs.dicek} dari ${rs.total} santri sudah dicek, ${rs.sisaHari ? rs.sisaHari + " hari lagi" : "hari terakhir"}`, () => nav.go("cekSehat"));
+    else if (rs.total && rs.dicek) tambah(false, `Cek kesehatan ${labelBulan(rs.b)}`, `${Math.round((rs.dicek / rs.total) * 100)}%`, `${rs.dicek} dari ${rs.total} santri sudah dicek`, () => nav.go("cekSehat")); }
   const bap = all("bap").filter(b => b.tanggal === tgl && ada.has(b.santri)); if (bap.length) tambah(true, "Pelanggaran hari ini", bap.length, sebut(bap.map(nm)), keIzin);
   // ustadz
   const ig = all("izinGuru").filter(i => i.tanggal === tgl), tanpa = new Set(L.izinTanpaPengganti(tgl).map(i => i.id)), a = ig.filter(i => tanpa.has(i.id)), b = ig.filter(i => !tanpa.has(i.id)), nu = i => L.staffAman(i.guru).pendek;
