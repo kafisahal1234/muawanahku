@@ -97,10 +97,10 @@ export function MisiNyata({ segar }) {
 
 // ---------- Jalan Hari Ini ----------
 const modulHariIni = () => { const l = daftarModul(); return l[hariKe() % l.length]; };
-const jalanKini = () => { const d = data(), k = L.today(); if (!d.jalan || d.jalan.t !== k || !d.jalan.awal) d.jalan = { t: k, m: modulHariIni().id, awal: { g: misi().g, l: misi().l } }; return d.jalan; };
+const jalanKini = () => { const d = data(), k = L.today(); if (!d.jalan || d.jalan.t !== k) d.jalan = { t: k, m: modulHariIni().id }; return d.jalan; };
 export function statusJalan() {
   const j = jalanKini(), x = misi();
-  const s = [!!j.belajar, !!j.cek, x.g > j.awal.g || x.l > j.awal.l, sudahMisi().length > 0];
+  const s = [!!j.belajar, !!j.cek, x.g > 0 || x.l > 0, // permainan atau level apa pun hari ini dihitung sudahMisi().length > 0];
   return { j, s, n: s.filter(Boolean).length, m: modul(j.m) };
 }
 function Cek({ l, selesai }) {

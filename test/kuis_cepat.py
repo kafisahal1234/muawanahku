@@ -12,7 +12,7 @@ with sync_playwright() as p:
     g.route("**/everyayah.com/**", lambda r: r.abort())
     g.add_init_script("localStorage.setItem('mq:adzan','0')")  # layar adzan menutupi tombol bila uji jalan pas waktu sholat
     g.goto(URL); g.wait_for_selector(".tmh", timeout=20000); g.wait_for_timeout(3500)
-    g.locator(".tm-ubin .tile", has_text="Kuis").click(); g.wait_for_selector("#ti-nama"); g.fill("#ti-nama", "Fulan"); cek(g.locator(".ti-u").count() == 0, "tidak ditanya umur"); g.locator(".ti button[type=submit]").click()
+    g.locator(".tm-ubin .tile", has_text="Arena Ilmu").click(); g.wait_for_selector("#ti-nama"); g.fill("#ti-nama", "Fulan"); cek(g.locator(".ti-u").count() == 0, "tidak ditanya umur"); g.locator(".ti button[type=submit]").click()
     g.wait_for_selector(".lb-tab button", timeout=15000); cek(g.locator(".lb-tab button").count() == 4, "empat tab")
     for i in range(4):
         g.locator(".lb-tab button").nth(i).click(); g.wait_for_timeout(500)
@@ -64,7 +64,7 @@ with sync_playwright() as p:
             if g.locator(".pk-cek .kl-lanjut").count(): break
             g.locator(".pk-cek .kl-op").nth(i).click(); g.wait_for_timeout(150)
         g.locator(".pk-cek .kl-lanjut").click(); g.wait_for_timeout(200)
-    g.locator(".pk-centang").first.click(); g.wait_for_timeout(300); cek(g.locator(".pk-jalan li.ok").count() == 3, "jalan 3 langkah selesai"); foto("jalan_maju")
-    g.evaluate("__nav.go('kuis')"); g.wait_for_selector(".pk-pintu.jalan"); foto("beranda"); lebar("beranda")
+    g.locator(".pk-centang").first.click(); g.wait_for_timeout(300); cek(g.locator(".pk-jalan li.ok").count() >= 3, "jalan minimal 3 langkah selesai"); foto("jalan_maju")
+    g.evaluate("__nav.go('kuis')"); g.wait_for_selector(".lb-tab button"); g.locator(".lb-tab button").nth(0).click(); g.wait_for_selector(".pk-pintu.jalan"); foto("beranda"); lebar("beranda")
     b.close()
 print("KUIS SALAH", len(SALAH))

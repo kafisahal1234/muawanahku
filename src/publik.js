@@ -215,11 +215,11 @@ export function KabarTamuSatu({ id }) {
 export const MENU = () => [
   ["Ibadah", [["quranI", "Al-Qur'an", "quran"], ["tafsirI", "Tafsir", "tafsir"], ["doaI", "Dzikir & Doa", "dzikir"], ["jamI", "Jadwal Sholat", "sholat"]]],
   ["Belajar", [["tajwidI", "Tajwid", "tajwid"], ["fiqihI", "Fiqih", "fiqih"], ["maktabahI", "Kitab", "maktabah"], ["obrolan", "Tanya Kitab", "tanyaKitab"]]],
-  ["Kajian", [["videoI", "Video", "video"], ["artikelI", "Artikel", "artikel"], ["iqra", "Hadits", "maktabahKitab", { k: "arbain" }], ["bintang", "Kuis Islami", "kuis"]]],
+  ["Kajian", [["videoI", "Video", "video"], ["artikelI", "Artikel", "artikel"], ["iqra", "Hadits", "maktabahKitab", { k: "arbain" }], ["bintang", "Arena Ilmu", "kuis"]]],
 ];
 const warnaMenu = ic => (ic === "bintang" ? "gold" : "teal");
 // urutan bawaan di Beranda: Video & Artikel tidak didahulukan karena sudah ada raknya sendiri di bagian Kajian
-const URUT_TAMU = ["Al-Qur'an", "Dzikir & Doa", "Jadwal Sholat", "Tajwid", "Fiqih", "Kitab", "Kuis Islami", "Tafsir", "Tanya Kitab", "Hadits", "Video", "Artikel"], letakTamu = l => { const i = URUT_TAMU.indexOf(l); return i < 0 ? 99 : i; };
+const URUT_TAMU = ["Al-Qur'an", "Dzikir & Doa", "Jadwal Sholat", "Tajwid", "Fiqih", "Kitab", "Arena Ilmu", "Tafsir", "Tanya Kitab", "Hadits", "Video", "Artikel"], letakTamu = l => { const i = URUT_TAMU.indexOf(l); return i < 0 ? 99 : i; };
 export const menuTamu = () => MENU().flatMap(x => x[1]).sort((a, b) => letakTamu(a[1]) - letakTamu(b[1])).map(([icon, label, ke, p]) => ({ icon, label, color: warnaMenu(icon), go: () => nav.go(ke, p || {}) }));
 
 // ---------------- kepala Beranda tamu (v8.80): foto/poster bersih → nama pondok → waktu sholat sederhana (v8.81: tanpa gambar, keputusan pengguna) ----------------
