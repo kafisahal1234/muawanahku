@@ -187,6 +187,8 @@ export function RaporView({ sid }) {
   const simpan = async () => { if (await put("raporCatatan", key, { santri: sid, periode, sem: dg(() => L.kodeSemester()), teks, oleh: m.id, ts: Date.now() })) toast("Catatan wali asrama tersimpan"); };
   const [aiBusy, aiRun] = useAIRun();
   const kurang = dg(() => L.kurangRapor(sid, periode)), [tanya, setTanya] = useState(null);
+  // v12.x khusus staf: kelengkapan absen halaqah (rapor tetap menulis persen saja = hadir ÷ sesi yang sudah diabsen)
+  const lkHq = nav.user && nav.user.kind === "staff" ? dg(() => L.lengkapAbsen(L.kehadiranHalaqah(sid, L.periodeRange(periode === "mid" ? "mid" : "semester")))) : null;
   const [, setDok] = useState(!!paket("dok")); const [, setSt] = useState(0); useEffect(() => { if (!paket("dok")) muatPaket("dok").then(() => setDok(true), () => { }); siapkanStempel(() => setSt(x => x + 1)); }, [useSinyal()]);
   const cekDulu = f => (kurang.length ? setTanya(() => f) : f()); // v6.37: peringatan sebelum unduh bila nilai belum lengkap
   return html`<${SubHeader} title="Rapor" sub=${s.nama}><${Seg} items=${[["mid", "Tengah semester"], ["smt", "Akhir semester"]]} value=${periode} onChange=${setPeriode} />${adaLalu ? html`<${Seg} small items=${[["g", "Genap"], ["l", "Ganjil"]]} value=${lalu ? "l" : "g"} onChange=${v => setLalu(v === "l")} />` : null}</${SubHeader}>
@@ -194,6 +196,7 @@ export function RaporView({ sid }) {
       ${bolehCatat ? html`<${Card} title=${periode === "mid" ? "Catatan wali asrama · tengah semester" : "D. Catatan wali asrama · akhir semester"}><${Field} label="Catatan untuk rapor"><textarea class="in" maxLength="400" value=${teks} placeholder="Misal: Alhamdulillah hafalan lancar, perlu meningkatkan murojaah." onInput=${e => setTeks(e.target.value)}></textarea></${Field}>
         <${AiBtn} kecil label="Tulis draf dengan AI" busy=${aiBusy} onClick=${() => aiRun(async () => { setTeks(await tulisCatatanRapor(s, periode)); toast("Draf catatan dibuat. Periksa lalu simpan."); })} />
         <${Btn} kind="ghost" onClick=${simpan}>Simpan catatan</${Btn}></${Card}>` : null}
+      ${lkHq && lkHq.kurang ? html`<div class="rp-kurang" role="status"><b>⚠ Absen halaqah belum lengkap</b><div>Kehadiran halaqah di rapor dihitung dari ${lkHq.isi} dari ${lkHq.sesi} sesi yang sudah diabsen. Sesi yang belum diabsen tidak dihitung.</div></div>` : null}
       ${kurang.length ? html`<div class="rp-kurang" role="status"><b>⚠ Nilai belum lengkap (yang kosong dihitung 0)</b>${kurang.map(x => html`<div>${x.nama}: ${x.kurang[0] === "belum dinilai sama sekali" ? "belum dinilai sama sekali" : x.kurang.join(", ") + " belum diisi"}</div>`)}</div>` : null}
       <div style="display:flex;justify-content:space-between;align-items:center;margin:0 2px 8px"><b style="font-size:14px">Pratinjau rapor · ${hal} halaman</b>
         <button class="link" onClick=${() => setZoom(!zoom)}>${zoom ? "Muat ke layar" : "Perbesar"}</button></div>
