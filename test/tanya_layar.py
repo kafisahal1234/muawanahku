@@ -48,6 +48,7 @@ async def main():
                 cek(f"{nm}: fasal terbuka dengan terjemah", await pg.locator(".mk-hal .mk-tr").count() > 0)
                 await pg.evaluate("window.__nav.back()"); await pg.wait_for_timeout(500)
                 await pg.evaluate("window.__nav.go('tanyaKitab')"); await pg.wait_for_timeout(2500)
+                if await pg.locator(".sj-wajib").count(): await pg.locator(".sj-wajib button").first.click(); await pg.wait_for_timeout(400)
                 await foto(pg, nm + "_tanya_kosong"); cek(f"{nm}: kosong tidak luber", await luber(pg))
                 await pg.locator(".tk-dock textarea").fill("Sudah wudhu lalu salaman dengan sepupu lawan jenis, batal tidak?"); await pg.locator(".tk-dock button[type=submit]").click()
                 await pg.wait_for_timeout(250); await foto(pg, nm + "_tunggu"); await pg.locator(".tk-aksi").wait_for(timeout=15000); await pg.wait_for_timeout(900)

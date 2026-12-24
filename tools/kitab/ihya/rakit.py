@@ -116,7 +116,15 @@ BAG = [("muqad", "Muqaddimah", "خُطْبَةُ الْكِتَابِ"), ("ilmu1
        ("kas2", "Mencari Nafkah, bab 2: Ilmu jual beli", "عِلْمُ الْكَسْبِ"),
        ("kas3", "Mencari Nafkah, bab 3: Adil dan menjauhi zalim", "الْعَدْلُ وَاجْتِنَابُ الظُّلْمِ فِي الْمُعَامَلَةِ"),
        ("kas4", "Mencari Nafkah, bab 4: Ihsan dalam muamalah", "الْإِحْسَانُ فِي الْمُعَامَلَةِ"),
-       ("kas5", "Mencari Nafkah, bab 5: Menjaga agama saat berdagang", "شَفَقَةُ التَّاجِرِ عَلٰى دِيْنِهِ")]
+       ("kas5", "Mencari Nafkah, bab 5: Menjaga agama saat berdagang", "شَفَقَةُ التَّاجِرِ عَلٰى دِيْنِهِ"),
+       ("hal0", "Halal dan Haram: Muqaddimah", "كِتَابُ الْحَلَالِ وَالْحَرَامِ"),
+       ("hal1", "Halal dan Haram, bab 1: Keutamaan yang halal", "فَضِيْلَةُ الْحَلَالِ وَمَذَمَّةُ الْحَرَامِ"),
+       ("hal2", "Halal dan Haram, bab 2: Tingkatan syubhat", "مَرَاتِبُ الشُّبُهَاتِ وَمَثَارَاتُهَا"),
+       ("hal3", "Halal dan Haram, bab 3: Menyelidiki dan bertanya", "الْبَحْثُ وَالسُّؤَالُ"),
+       ("hal4", "Halal dan Haram, bab 4: Melepaskan diri dari harta zalim", "خُرُوْجُ التَّائِبِ عَنِ الْمَظَالِمِ الْمَالِيَّةِ"),
+       ("hal5", "Halal dan Haram, bab 5: Pemberian penguasa", "إِدْرَارَاتُ السَّلَاطِيْنِ وَصِلَاتُهُمْ"),
+       ("hal6", "Halal dan Haram, bab 6: Bergaul dengan penguasa zalim", "مُخَالَطَةُ السَّلَاطِيْنِ الظَّلَمَةِ"),
+       ("hal7", "Halal dan Haram, bab 7: Masalah lepas", "مَسَائِلُ مُتَفَرِّقَةٌ")]
 d = {"id": "ihya", "judul": "Ihya' Ulumiddin", "ar": "إِحْيَاءُ عُلُوْمِ الدِّيْنِ", "satuan": "Halaman", "bagian": [{"id": i, "j": j, "ar": a, "fasal": [f["n"] for f in fasal if f["b"] == i]} for i, j, a in BAG if tulis[i]],
      "fasal": [{k: v for k, v in f.items() if k != "b"} for f in fasal]}
 OUT = os.path.join(D, "../../../src/kitab_ihya.js")
