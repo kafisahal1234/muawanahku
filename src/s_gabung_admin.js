@@ -1,4 +1,4 @@
-// v9.57 (keputusan pemilik: menu Admin dirapikan, yang mirip digabung): layar Data Master yang mirip
+// v9.58 (keputusan pemilik: menu Admin dirapikan, yang mirip digabung): layar Data Master yang mirip
 // dijadikan satu halaman bertab. Layar aslinya dipakai apa adanya; judul & deret tab dititipkan lewat konteks Gabungan.
 import { useState } from "preact/hooks";
 import { html, nav, useApp, Seg, Gabungan } from "./ui.js";
