@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v16.2", tgl: "25 Des 2026", penting: false,
+    staf: ["Maktabah: judul Kitab, Bab, Fasal, dan penutup bab yang masih tampil seperti isi biasa kini diberi tanda judul, di sebelas kitab. Teks kitabnya tidak diubah."],
+    wali: ["Maktabah: judul Kitab, Bab, Fasal, dan penutup bab yang masih tampil seperti isi biasa kini diberi tanda judul, di sebelas kitab. Teks kitabnya tidak diubah."] },
   { v: "v16.1", tgl: "25 Des 2026", penting: false,
     staf: ["Maktabah: Ihya' bertambah, Kitab Tipu Daya sudah berharakat dan diterjemah lengkap. Dengan ini seperempat hal-hal yang membinasakan selesai. Disusun dengan bantuan AI, perlu dicek kembali."],
     wali: ["Maktabah: Ihya' bertambah, Kitab Tipu Daya sudah berharakat dan diterjemah lengkap. Dengan ini seperempat hal-hal yang membinasakan selesai. Disusun dengan bantuan AI, perlu dicek kembali."] },
