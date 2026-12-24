@@ -67,7 +67,7 @@ Uji lain ada di `test/`; cara menjalankan dan hasil yang diharapkan tertulis di 
 - Terjemah tampil per paragraf pendek (±30 kata Arab), Arab lalu artinya.
 
 ### Judul, pembukaan, dan penutup
-Berlaku untuk semua kitab, supaya judul tidak terbaca sebagai isi. Kodenya masuk lewat PR 166; bila `src/ujung_kitab.js` belum ada di `main`, PR itu belum digabung, jadi jangan membuat versi sendiri.
+Berlaku untuk semua kitab, supaya judul tidak terbaca sebagai isi.
 
 | Bagian | Tampilan |
 |---|---|
@@ -85,6 +85,7 @@ Berlaku untuk semua kitab, supaya judul tidak terbaca sebagai isi. Kodenya masuk
 Permintaan pemilik 24 Des 2026: kitab dibuka seperti buku, tidak langsung ke isi.
 - Urutannya: **sampul → halaman judul → kata pengantar → daftar isi → pembukaan → isi → penutup** (`BagianDepan` di `src/maktabah.js`). Yang melanjutkan bacaan langsung ke halaman terakhirnya.
 - Sampul digambar aplikasi (`src/sampul.js`), bukan foto cetakan: judul Arab, judul Latin, pengarang, bidang.
+- Semua daftar kitab **berkelompok per bidang** menurut urutan `FAN`, lalu yang lengkap lebih dulu (`daftarKitab()`).
 - **Warna menurut bidang ilmu**, ditulis sekali di `FAN[].w` (`src/maktabah_data.js`). Jangan menulis `w` per kitab. Bidang baru perlu `w` dan jumlah sudut bintang di `SUDUT`.
 - Kitab baru: sampul dan daftar isi terbentuk sendiri; tulis kata pengantarnya di `src/pengantar_kitab.js`. Alasan penulisan hanya dari muqaddimah kitab itu sendiri, kutipan sama persis dengan terjemahnya; bila tidak ada, cukup keterangan kitab. Periksa: `node tools/kitab/cek_pengantar.mjs` harus "SALAH 0".
 

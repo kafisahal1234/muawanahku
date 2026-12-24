@@ -23,7 +23,7 @@ import { daftarVideo, KartuV } from "./video.js";
 import { Terkait } from "./terkait.js";
 import { daftarArtikel } from "./artikel.js";
 import { memuat, letakKata } from "./tajwid_cari.js";
-import { MaktabahIsi, Sampul } from "./maktabah.js";
+import { MaktabahIsi, Sampul, daftarKitab } from "./maktabah.js";
 import { BelajarHariIni, sedangDipelajari } from "./belajar_kitab.js"; // v9.23
 import { keEbook } from "./rujuk_ebook.js"; // v9.39
 import { cariKitab, BarisFasal, muatKitab, kitabSiap, isiKitab, semuaKitabSiap } from "./kitab_baca.js";
@@ -144,7 +144,7 @@ function useKitab() { // salah satu paket gagal (tanpa sinyal) → pakai yang ad
   return semuaKitabSiap() || (coba > 0 && !!kitabSiap("safinah"));
 }
 const rwMk = () => LS.baca("mq:mk-akhir", []).filter(x => kitabById(x.k));
-const siapBaca = () => KITAB.filter(m => m.src === "paket" || m.src === "arbain" || m.src === "teks");
+const siapBaca = () => daftarKitab().filter(m => m.src === "paket" || m.src === "arbain" || m.src === "teks");
 function TabBeranda({ keTab, siap }) {
   const [q, setQ] = useState(""), [istilah, setIstilah] = useState(null);
   const [cari, setCari] = useState(""); useEffect(() => { if (!q.trim()) return setCari(""); const t = setTimeout(() => setCari(q), 130); return () => clearTimeout(t); }, [q]); // hasil dihitung setelah jari berhenti mengetik
