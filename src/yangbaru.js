@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v16.4", tgl: "25 Des 2026", penting: false,
+    staf: ["Maktabah: Ihya' bertambah, Kitab Taubat sudah berharakat dan diterjemah lengkap. Disusun dengan bantuan AI, perlu dicek kembali."],
+    wali: ["Maktabah: Ihya' bertambah, Kitab Taubat sudah berharakat dan diterjemah. Disusun dengan bantuan AI, perlu dicek kembali."] },
   { v: "v16.3", tgl: "25 Des 2026", penting: false,
     staf: ["Maktabah: Minhajul 'Abidin karya Al-Ghazali sudah lengkap: mukadimah, tujuh tanjakan jalan ibadah, sampai penutup. Harakat dan terjemah disusun dengan bantuan AI, perlu dicek kembali. Sebagian ayat di tahap sebelumnya juga dibetulkan."],
     wali: ["Maktabah: Minhajul 'Abidin karya Al-Ghazali sudah lengkap: mukadimah, tujuh tanjakan jalan ibadah, sampai penutup. Harakat dan terjemah disusun dengan bantuan AI, perlu dicek kembali. Sebagian ayat di tahap sebelumnya juga dibetulkan."] },
