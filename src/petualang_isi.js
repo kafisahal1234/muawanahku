@@ -152,12 +152,12 @@ export const TANTANGAN = [
   { id: "ibu", n: "Bantu orang tua", ket: "Satu kebaikan setiap hari untuk mereka", w: "#A03A5C", gb: "bunga", s: rs(316, 40, MUA) },
 ];
 export const PANDU = ["Bagus, lanjut!", "Belum tepat, coba yang lain.", "Pilih petualanganmu.", "Alhamdulillah, perhentian ini selesai!", "Tantangan dimulai hari ini. Semangat!", "Satu hari lagi selesai. Teruskan!", "Ayo kita lanjutkan perjalanannya.", "Assalamu'alaikum! Mau belajar apa hari ini?"];
-// v11.1 tokoh cerita: nama tampil dan suara rekamannya (Google Chirp 3 HD, tools/suara). narator = pencerita.
+// v11.2 tokoh cerita: nama tampil dan suara rekamannya (Google Chirp 3 HD, tools/suara). narator = pencerita.
 export const TOKOH = {
   narator: ["Pencerita", "Achird"], adik: ["Umar", "Puck"], teman: ["Hasan", "Fenrir"], santri: ["Fikri", "Sadachbia"], kakak: ["Aisyah", "Zephyr"],
   ayah: ["Ayah", "Charon"], ibu: ["Ibu", "Sulafat"], guru: ["Ustadz Fahmi", "Sadaltager"], musyrif: ["Ustadz Musyrif", "Iapetus"], kakek: ["Kakek", "Algenib"], nenek: ["Nenek", "Gacrux"],
 };
-/** v11.1 dialog satu adegan [[tokoh, kalimat]]: d bila ditulis, bila tidak dipecah dari x (kalimat berkutip = tokoh di adegan menurut urutan, sisanya pencerita) */
+/** v11.2 dialog satu adegan [[tokoh, kalimat]]: d bila ditulis, bila tidak dipecah dari x (kalimat berkutip = tokoh di adegan menurut urutan, sisanya pencerita) */
 export function dialog(x) {
   if (x.d) return x.d; if (!x.x) return [];
   const org = ((x.g && x.g.i) || []).filter(o => o[0] === "o").map(o => o[1]).filter((v, i, a) => a.indexOf(v) === i), l = []; let k = 0;

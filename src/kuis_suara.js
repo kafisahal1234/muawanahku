@@ -9,7 +9,7 @@ import { sidikKata, idTokoh } from "./kuis_kata.js";
 import { qoriKini, status as statusMurottal, jeda as jedaMurottal } from "./murottal.js";
 import * as UN from "./murottal_unduh.js";
 
-// v11.1 (pengguna: "volume suara musiknya bisa custom"): keras tiap saluran 0–1 (vMusik, vBicara, vEfek); keras keseluruhan tetap tombol volume HP
+// v11.2 (pengguna: "volume suara musiknya bisa custom"): keras tiap saluran 0–1 (vMusik, vBicara, vEfek); keras keseluruhan tetap tombol volume HP
 const KUNCI = "mq:kuis-suara", BAWAAN = { on: 1, musik: 1, bicara: 1, efek: 1, ayat: 1, vMusik: 0.6, vBicara: 1, vEfek: 0.8 };
 const kv = k => { const v = Number(pilihan()[k]); return isFinite(v) ? Math.max(0, Math.min(1, v)) : 1; };
 let _p = null; export const pilihan = () => { if (!_p) { try { _p = { ...BAWAAN, ...JSON.parse(localStorage.getItem(KUNCI) || "{}") }; } catch (e) { _p = { ...BAWAAN }; } } return _p; };
@@ -81,14 +81,14 @@ const boleh = () => { const p = pilihan(); return p.on && p.bicara && !tenangDul
 const usaiBicara = no => () => { if (no === _nb && _bicara) { _bicara = 0; _orang = null; clearTimeout(_bj); aturMusik(); } };
 function putarKata(id, jeda = 0) {
   const A = mesin(); if (!A) return false; hentiBicara(); const no = ++_nb, usai = usaiBicara(no); _bicara = no; _bj = setTimeout(usai, 2500 + jeda * 1000);
-  ambil(`kata/${id}.mp3`).then(b => { if (no !== _nb) return; if (!b || !boleh()) return usai(); try { aturMusik(); _orang = putar(b, { v: 1.25 * kv("vBicara"), jeda }); /* v11.1 tanpa dipercepat */ _orang.s.onended = usai; clearTimeout(_bj); _bj = setTimeout(usai, (b.duration + jeda) * 1000 + 500); } catch (e) { usai(); } }); return true;
+  ambil(`kata/${id}.mp3`).then(b => { if (no !== _nb) return; if (!b || !boleh()) return usai(); try { aturMusik(); _orang = putar(b, { v: 1.25 * kv("vBicara"), jeda }); /* v11.2 tanpa dipercepat */ _orang.s.onended = usai; clearTimeout(_bj); _bj = setTimeout(usai, (b.duration + jeda) * 1000 + 500); } catch (e) { usai(); } }); return true;
 }
 /** mengucapkan satu kalimat. Tanpa rekaman: diam, kecuali hp = true (pengguna sendiri yang meminta dibacakan) */
 export function bicara(t, hp = false, jeda = 0) {
   if (!t || !boleh()) return false; const id = punyaRekaman(t); if (id) return putarKata(id, jeda); if (!hp || !(_hp || cariHp())) { if (!_kata) muatKata(); return false; }
   try { hentiBicara(); const no = ++_nb, u = new SpeechSynthesisUtterance(t.replace(/MasyaAllah/g, "Masya Allah")), usai = usaiBicara(no); u.voice = _hp; u.lang = _hp.lang; u.rate = 1.02; u.pitch = 1.05; u.volume = kv("vBicara"); u.onend = u.onerror = usai; _bicara = no; aturMusik(); speechSynthesis.speak(u); _u = u; _bj = setTimeout(usai, 1500 + t.length * 95); return true; } catch (e) { _bicara = 0; return false; }
 }
-/** v11.1 membacakan dialog cerita baris demi baris dengan suara tiap tokoh. l = [[tokoh, kalimat]]; kini(i) dipanggil saat baris i mulai, kini(-1) saat selesai.
+/** v11.2 membacakan dialog cerita baris demi baris dengan suara tiap tokoh. l = [[tokoh, kalimat]]; kini(i) dipanggil saat baris i mulai, kini(-1) saat selesai.
  *  Baris tanpa rekaman, atau suara orang dimatikan: tetap berjalan menurut panjang kalimat supaya teksnya bisa diikuti. Hasil: fungsi untuk menghentikan. */
 export function bacaDialog(l, kini) {
   hentiBicara(); const no = ++_nb; let i = -1, w = 0, mati = false; const A = mesin();
@@ -163,7 +163,7 @@ export function TombolAyat({ s, a, label = "Dengarkan" }) {
 const SAKLAR = [["musik", "Musik", "Lagu riang selama bermain"], ["bicara", "Suara orang", "Pemandu, tokoh cerita, dan sorakan"], ["efek", "Bunyi permainan", "Ketukan, lonceng, terompet, dan tepuk tangan"], ["ayat", "Bacaan ayat otomatis", "Dibacakan qari setelah jawaban benar. Perlu sinyal, kecuali sudah diunduh"]];
 export function AturSuara({ open, onClose }) {
   const p = useSuara(), tombol = (k, n, ket, on, f, kelas) => html`<button type="button" key=${k} class=${kelas} role="switch" aria-checked=${on} onClick=${f}><span><b>${n}</b><small>${ket}</small></span><i class=${on ? "on" : ""} aria-hidden="true"></i></button>`;
-  // v11.1 penggeser keras di bawah tiap saklar yang menyala; dicoba langsung saat dilepas
+  // v11.2 penggeser keras di bawah tiap saklar yang menyala; dicoba langsung saat dilepas
   const KERAS_K = { musik: "vMusik", bicara: "vBicara", efek: "vEfek" }, coba = k => { if (k === "bicara") sorak("benar"); else if (k === "efek") bunyi("bintang", 1); };
   const geser = k => { const v = KERAS_K[k]; if (!v || !(p.on && p[k])) return null; const n = Math.round(kv(v) * 100);
     return html`<label class="ks-vol" key=${v}><span aria-hidden="true">${n ? "Pelan" : "Senyap"}</span><input type="range" data-tanpa-tarik min="0" max="100" step="5" value=${n} aria-label=${`Keras ${k === "musik" ? "musik" : k === "bicara" ? "suara orang" : "bunyi permainan"}`} aria-valuetext=${n + " persen"} onInput=${e => aturSuara({ [v]: +e.currentTarget.value / 100 })} onChange=${() => coba(k)} /><b>${n}%</b></label>`; };

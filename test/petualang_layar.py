@@ -30,7 +30,7 @@ with sync_playwright() as p:
                 L=m.get("l") or [{"k":"pilah","i":m["i"]}]
                 for i,x in enumerate(L):
                     k=x["k"]; ambil(f"{nm}.{i}{k}")
-                    if k=="adegan" and g.locator(".pt-film.main .pt-film-t").count(): g.wait_for_timeout(500); ambil(f"{nm}.{i}film"); g.locator(".pt-film-t").click(); g.wait_for_timeout(150)  # v11.1 adegan diputar seperti film: lewati
+                    if k=="adegan" and g.locator(".pt-film.main .pt-film-t").count(): g.wait_for_timeout(500); ambil(f"{nm}.{i}film"); g.locator(".pt-film-t").click(); g.wait_for_timeout(150)  # v11.2 adegan diputar seperti film: lewati
                     if k=="buka":
                         for q in range(len(x["i"])): g.locator(".pt-buka button").nth(q).click()
                     elif k=="pilih": g.locator(".kl-ops button").nth(0).click(); g.evaluate("t=>{const b=[...document.querySelectorAll('.kl-ops button')].find(x=>x.textContent===t);b&&!b.disabled&&b.click()}",x["o"][0])
