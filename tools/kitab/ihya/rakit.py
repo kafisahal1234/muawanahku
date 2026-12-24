@@ -252,7 +252,20 @@ BAG = [("muqad", "Muqaddimah", "خُطْبَةُ الْكِتَابِ"), ("ilmu1
        ('dny2', 'Celaan Dunia: Nasihat tentang Dunia', 'بَيَانُ الْمَوَاعِظِ فِيْ ذَمِّ الدُّنْيَا'),
        ('dny3', 'Celaan Dunia: Perumpamaan Dunia', 'بَيَانُ صِفَةِ الدُّنْيَا بِالْأَمْثِلَةِ'),
        ('dny4', 'Celaan Dunia: Hakikat Dunia bagi Hamba', 'بَيَانُ حَقِيْقَةِ الدُّنْيَا فِيْ حَقِّ الْعَبْدِ'),
-       ('dny5', 'Celaan Dunia: Hakikat Dunia dan Kesibukannya', 'بَيَانُ حَقِيْقَةِ الدُّنْيَا فِيْ نَفْسِهَا وَأَشْغَالِهَا')]
+       ('dny5', 'Celaan Dunia: Hakikat Dunia dan Kesibukannya', 'بَيَانُ حَقِيْقَةِ الدُّنْيَا فِيْ نَفْسِهَا وَأَشْغَالِهَا'),
+       ("bkh0", "Cinta Harta dan Kikir: Pembukaan", "خُطْبَةُ الْكِتَابِ"),
+       ("bkh1", "Cinta Harta dan Kikir: Celaan Harta", "ذَمُّ الْمَالِ"),
+       ("bkh2", "Cinta Harta dan Kikir: Pujian Harta", "مَدْحُ الْمَالِ"),
+       ("bkh3", "Cinta Harta dan Kikir: Bahaya dan Manfaat Harta", "آفَاتُ الْمَالِ وَفَوَائِدُهُ"),
+       ("bkh4", "Cinta Harta dan Kikir: Rakus dan Qana'ah", "ذَمُّ الْحِرْصِ وَمَدْحُ الْقَنَاعَةِ"),
+       ("bkh5", "Cinta Harta dan Kikir: Obat Tamak", "عِلَاجُ الْحِرْصِ وَالطَّمَعِ"),
+       ("bkh6", "Cinta Harta dan Kikir: Keutamaan Kedermawanan", "فَضِيْلَةُ السَّخَاءِ"),
+       ("bkh7", "Cinta Harta dan Kikir: Celaan Kikir", "ذَمُّ الْبُخْلِ"),
+       ("bkh8", "Cinta Harta dan Kikir: Itsar", "الْإِيْثَارُ وَفَضْلُهُ"),
+       ("bkh9", "Cinta Harta dan Kikir: Batas Dermawan dan Kikir", "حَدُّ السَّخَاءِ وَالْبُخْلِ"),
+       ("bkh10", "Cinta Harta dan Kikir: Obat Kikir", "عِلَاجُ الْبُخْلِ"),
+       ("bkh11", "Cinta Harta dan Kikir: Tugas terhadap Harta", "وَظَائِفُ الْعَبْدِ فِيْ مَالِهِ"),
+       ("bkh12", "Cinta Harta dan Kikir: Celaan Kekayaan dan Pujian Kefakiran", "ذَمُّ الْغِنٰى وَمَدْحُ الْفَقْرِ")]
 d = {"id": "ihya", "judul": "Ihya' Ulumiddin", "ar": "إِحْيَاءُ عُلُوْمِ الدِّيْنِ", "satuan": "Halaman", "bagian": [{"id": i, "j": j, "ar": a, "fasal": [f["n"] for f in fasal if f["b"] == i]} for i, j, a in BAG if any(f["b"] == i for f in fasal)],
      "fasal": [{k: v for k, v in f.items() if k != "b"} for f in fasal]}
 OUT = os.path.join(D, "../../../src/kitab_ihya.js")
