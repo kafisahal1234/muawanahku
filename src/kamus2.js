@@ -1,5 +1,6 @@
 // Kamus tambahan (v5.0): teks antarmuka hasil pindai kode. "Indonesia": ["English", "العربية" atau "" = tetap Indonesia]
 export const KAMUS2 = {
+"Penilaian, yang baru, penyimpanan, privasi, tentang": ["Rating, what's new, storage, privacy, about", ""],
 "Bantuan & aplikasi": ["Help & app", "المساعدة والتطبيق"],
 "Data": ["Data", "البيانات"],
 "Biodata & foto": ["Biodata & photo", ""],

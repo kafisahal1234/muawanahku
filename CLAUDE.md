@@ -118,7 +118,7 @@ Preact + htm, dibundel esbuild; CSS = `theme.css + skin.css + dark.css + dark_ma
 
 **Data Master (v9.58, keputusan pemilik: menu Admin jangan bikin pusing)**: daftar 9 baris dalam 3 kelompok + kotak cari; menu yang mirip jadi satu halaman bertab `adminGabung` (`src/s_gabung_admin.js`). Menu Admin baru masuk ke salah satu kelompok/tab (`MENU_DATA` di `s_admin.js`), jangan kembali ke kotak-kotak tanpa kelompok. Daftar Akun ada di Data Master → Akun.
 
-**Tab Akun (v9.58, keputusan pemilik)**: enam pintu (Profil, Keamanan, Notifikasi, Tampilan & bahasa, Data, Bantuan & aplikasi) + Keluar di atas dan bawah; isi pintu di `isiAkun` (`s_home.js`), menu baru dimasukkan ke salah satu pintu.
+**Tab Akun (v9.61, keputusan pemilik)**: daftar biasa berkelompok (bukan pintu-pintu seperti v9.58, sudah dicoba lalu diminta kembali). Yang jarang dipakai **jangan dihapus**, taruh di menu "Lainnya" (`AkunLainnya`, `s_home.js`).
 
 **Tab bawah per peran** (`src/tab_peran.js`): Beranda–Cari–Akun tetap; posisi 2 & 4: Mudir = Pantauan + Jadwal/Tim; Admin = Data Master + Daftar Akun; guru = Jadwal + Riwayat; Yayasan = Tim + Kalender. Menu beranda yang sudah ada di tab bawah disembunyikan. Riwayat untuk Mudir ada di Akun → Riwayat input saya.
 
