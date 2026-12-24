@@ -824,3 +824,17 @@ v9.38 juga: menu **saling terhubung** — hasil Sambung Ayat → Al-Qur'an / taf
 **v13.10 (24 Des 2026), Minhajul 'Abidin tahap 3**: penghalang setan. Sumber dan alat sama dengan tahap 2 (`betul_3.py`, `t3`). Sisa tahap: nafsu, 'awaridh, bawa'its, qawadih, syukur dan khatimah.
 
 **v14.1 (24 Des 2026), Adabud Dunya wad Din bab 4**: Bab 4 (adab dunia) berharakat dan diterjemah (tools/kitab/adab/bab4). Sekaligus membetulkan harakat lafaz Allah yang keliru rafa' dari makro %t (35 tempat di bab 2-3, 19 di bab 4 sebelum pasang). Lain kali tulis اللهَ / اللهِ langsung bila bukan rafa'.
+
+**v14.2 (24 Des 2026), Minhajul 'Abidin tahap 4**: penghalang nafsu bagian pertama (nafsu sebagai musuh, takwa). `betul_4.py`, `t4`. Sisa tahap: penjagaan anggota badan dan sisa nafsu, 'awaridh, bawa'its, qawadih, syukur dan khatimah.
+
+**v14.3 (24 Des 2026), Minhajul 'Abidin tahap 5**: menjaga mata, telinga, lisan. `betul_5.py`, `t5`. Sisa tahap: hati dan sisa nafsu, 'awaridh, bawa'its, qawadih, syukur dan khatimah.
+
+**v14.4 Ihya' Kitab Dzammid Dunya lengkap** (38 halaman, n 1173–1210; bagian `dny0`–`dny5`, `j94.txt`–`j99.txt`, sumber JK000001, potongan `potong_jk6.txt`). Berikutnya Kitab Dzammil Bukhl wa Hubbil Mal (JK000001 mulai baris 47225, n mulai 1211); nama berkas `j` sudah habis.
+
+**v14.6 (24 Des 2026), Minhajul 'Abidin tahap 6**: menjaga hati, panjang angan-angan. `betul_6.py`, `t6`. Sisa tahap: sisa nafsu, 'awaridh, bawa'its, qawadih, syukur dan khatimah.
+
+**v14.5 (24 Des 2026), sisa tanda judul**: judul di tengah paragraf (`TENGAH` di `judul_dalam.js`: Al-Bajuri 717), rincian Bidayah yang keliru ditandai judul dikembalikan (`BUKAN`), "باب" yang terpisah dari namanya ikut ditandai, penutup Ta'lim dan Nukhbah dipisah (`PECAH_TUTUP` di `ujung_kitab.js`). Al-Bajuri: awal juz 2 (judul "فصل في أحكام الإقرار" dan paragraf pembukanya) tidak ada di teks hasil baca mesin; jangan dikarang.
+
+**v14.7 (24 Des 2026), Minhajul 'Abidin tahap 7**: dengki, tergesa-gesa, sombong. `betul_7.py`, `t7`. Sisa tahap: sisa nafsu, 'awaridh, bawa'its, qawadih, syukur dan khatimah.
+
+**v14.8 (24 Des 2026), Minhajul 'Abidin tahap 8**: menjaga perut. `betul_8.py`, `t8`. Sisa tahap: sisa nafsu, 'awaridh, bawa'its, qawadih, syukur dan khatimah.
