@@ -9,6 +9,7 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v9.90", tgl: "24 Des 2026", penting: true, staf: ["Kuis kini bernama Arena Ilmu. Ada Praktik ibadah: tonton gerakan wudhu, tayammum, dan sholat, susun urutannya, lalu praktikkan.", "Jalan hari ini memandu 4 langkah, ditambah misi nyata setiap hari."], wali: ["Kuis kini bernama Arena Ilmu. Ada Praktik ibadah: tonton gerakan wudhu, tayammum, dan sholat, susun urutannya, lalu praktikkan.", "Jalan hari ini memandu 4 langkah, ditambah misi nyata setiap hari."] },
   { v: "v9.89", tgl: "24 Des 2026", penting: false, staf: ["Al-Amtsilah At-Tashrifiyah dilengkapi: wazan mazid untuk bina' selain shahih."], wali: ["Al-Amtsilah At-Tashrifiyah dilengkapi: wazan mazid untuk bina' selain shahih."] },
   { v: "v9.88", tgl: "24 Des 2026", penting: true, staf: ["Membaca kitab: cubit dua jari untuk memperbesar huruf, atau ketuk tombol A+ dan A-. Di buku PDF ada tombol + dan −."], wali: ["Membaca kitab: cubit dua jari untuk memperbesar huruf, atau ketuk tombol A+ dan A-. Di buku PDF ada tombol + dan −."] },
   { v: "v9.87", tgl: "24 Des 2026", penting: false, staf: ["Al-Amtsilah At-Tashrifiyah ditambah: bina' selain shahih, fi'il majhul dan nahi, serta tashrif isim."], wali: ["Al-Amtsilah At-Tashrifiyah ditambah: bina' selain shahih, fi'il majhul dan nahi, serta tashrif isim."] },
