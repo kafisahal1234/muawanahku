@@ -1,5 +1,5 @@
 // v9.39 Rujukan yang dulu membuka foto halaman (PDF lama) sekarang membuka kitab versi e-book di Maktabah (teks ketikan).
-// Kunci = "kitab PDF|halaman cetakan" → halaman e-book. Kitab yang belum ada e-booknya (Bajuri, Juz 5 Al-Jaziri) tidak ditawarkan.
+// Kunci = "kitab PDF|halaman cetakan" → halaman e-book. Rujukan yang tidak ada di tabel ini tidak ditawarkan.
 const JUDUL = { fathulqarib: "Fathul Qarib Al-Mujib", kasyifah: "Kasyifatus Saja", "r-jaziri": "Al-Fiqh 'ala Al-Madzahib Al-Arba'ah", "r-bidayah": "Bidayatul Mujtahid" };
 const FQ = { 3: 1, 4: 6, 5: 6, 6: 9, 13: 35, 14: 36, 15: 37, 22: 58, 24: 65, 25: 67, 26: 70, 27: 72, 32: 83, 37: 97, 38: 99, 41: 108, 43: 111, 44: 113, 53: 134, 61: 153, 64: 159 };
 const KS = { 28: 29, 29: 31, 38: 40, 41: 40, 64: 54, 65: 55, 72: 61, 92: 76, 96: 79, 118: 90, 120: 92, 132: 99, 142: 108, 148: 113, 151: 115, 155: 118 };
