@@ -320,6 +320,10 @@ function JudulHal({ h, hk }) {
 // v13.1 judul yang tertulis di awal paragraf: kj = jumlah kata judulnya (judul_dalam.js). Nomor kata tetap, jadi stabilo tidak bergeser.
 function ArJudul({ t, kj, mulai = 0, dalam0 = 0, ...p }) {
   if (!kj) return html`<${KataAr} t=${t} mulai=${mulai} dalam0=${dalam0} ...${p} />`;
+  if (Array.isArray(kj)) { // judul di tengah paragraf: [kata ke-, jumlah kata]
+    const b = t.trim().split(/(\s+)/), depan = b.slice(0, kj[0] * 2 - 1).join(""), lanjut = b.slice(kj[0] * 2).join("");
+    return html`<${KataAr} t=${depan} mulai=${mulai} dalam0=${dalam0} ...${p} /><${ArJudul} t=${lanjut} kj=${kj[1]} mulai=${mulai + jumlahKata(depan)} dalam0=${dalam0 + sisaKurung(depan)} ...${p} />`;
+  }
   const bagian = t.trim().split(/(\s+)/), kepala = bagian.slice(0, kj * 2 - 1).join(""), sisa = bagian.slice(kj * 2).join("");
   return html`<span class="mk-kj"><${KataAr} t=${kepala} mulai=${mulai} dalam0=${dalam0} ...${p} /></span>${sisa ? html`<${KataAr} t=${sisa} mulai=${mulai + jumlahKata(kepala)} dalam0=${dalam0 + sisaKurung(kepala)} ...${p} />` : null}`;
 }

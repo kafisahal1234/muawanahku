@@ -229,4 +229,5 @@ src.update({f"rdh{i}": t for i, t in enumerate(dari_jk(39088, 40473, "potong_jk2
 src.update({f"syh{i}": t for i, t in enumerate(dari_jk(40473, 41684, "potong_jk3.txt", "كتاب كسر الشهوتين", 9))})
 src["lsn"] = " ".join(dari_jk(41684, 44226, "potong_jk4.txt", "كتاب آفات اللسان", 13))
 src["gdb"] = " ".join(dari_jk(44226, 45889, "potong_jk5.txt", "كتاب ذم الغضب", 15))
+src.update({f"dny{i}": t for i, t in enumerate(dari_jk(45889, 47225, "potong_jk6.txt", "كتاب ذم الدنيا", 6))})
 json.dump(src, open(os.path.join(D, "src.json"), "w"), ensure_ascii=False, indent=0)
