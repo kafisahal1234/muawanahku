@@ -131,7 +131,11 @@ BAG = [("muqad", "Muqaddimah", "خُطْبَةُ الْكِتَابِ"), ("ilmu1
        ("ulf3", "Persaudaraan, bab 3: Hak muslim, tetangga, dan keluarga", "حَقُّ الْمُسْلِمِ وَالرَّحِمِ وَالْجِوَارِ"),
        ("uzl0", "'Uzlah: Muqaddimah", "كِتَابُ آدَابِ الْعُزْلَةِ"),
        ("uzl1", "'Uzlah, bab 1: Pendapat ulama dan alasannya", "نَقْلُ الْمَذَاهِبِ وَالْحُجَجِ"),
-       ("uzl2", "'Uzlah, bab 2: Manfaat, bahaya, dan adabnya", "فَوَائِدُ الْعُزْلَةِ وَغَوَائِلُهَا")]
+       ("uzl2", "'Uzlah, bab 2: Manfaat, bahaya, dan adabnya", "فَوَائِدُ الْعُزْلَةِ وَغَوَائِلُهَا"),
+       ("saf0", "Safar: Muqaddimah", "كِتَابُ آدَابِ السَّفَرِ"),
+       ("saf1", "Safar, bab 1: Manfaat dan niat safar", "فَوَائِدُ السَّفَرِ وَنِيَّتُهُ"),
+       ("saf2", "Safar, bab 1: Adab musafir", "آدَابُ الْمُسَافِرِ"),
+       ("saf3", "Safar, bab 2: Keringanan safar, kiblat, dan waktu shalat", "رُخَصُ السَّفَرِ وَأَدِلَّةُ الْقِبْلَةِ وَالْأَوْقَاتِ")]
 d = {"id": "ihya", "judul": "Ihya' Ulumiddin", "ar": "إِحْيَاءُ عُلُوْمِ الدِّيْنِ", "satuan": "Halaman", "bagian": [{"id": i, "j": j, "ar": a, "fasal": [f["n"] for f in fasal if f["b"] == i]} for i, j, a in BAG if tulis[i]],
      "fasal": [{k: v for k, v in f.items() if k != "b"} for f in fasal]}
 OUT = os.path.join(D, "../../../src/kitab_ihya.js")
