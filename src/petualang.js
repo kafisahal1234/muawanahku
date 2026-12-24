@@ -6,8 +6,9 @@ import { html, nav, useApp, Icon } from "./ui.js";
 import { toast } from "./store.js";
 import * as L from "./logic.js";
 import { data, simpan, catatMain, catatMisi, klaimMisi, HADIAH_MISI, getar, tenang, Panggung, Bintang, Bintang3, Angka, Rayakan } from "./kuis_dasar.js";
-import { bunyi, bicara, sorakBenar, semangat, hentiBicara, hentiAyat, TombolBacakan } from "./kuis_suara.js";
-import { PETA, CERITA, PILAH, TANTANGAN } from "./petualang_isi.js";
+import { bunyi, bicara, sorakBenar, semangat, hentiBicara, hentiAyat, TombolBacakan, bacaDialog, sedangBicara } from "./kuis_suara.js";
+import { PETA, CERITA, PILAH, TANTANGAN, TOKOH, dialog } from "./petualang_isi.js";
+import { sesudah as sesudahTangga, mainTangga } from "./arena_tangga.js";
 import { Adegan, TubuhWudhu, TubuhSujud, URUT_WUDHU, TITIK_SUJUD } from "./adegan.js";
 import { PeragaSholat } from "./peraga.js";
 import { Gb, useKuis, usePaketGambar } from "./kuis_rupa.js";
@@ -25,10 +26,11 @@ import { PENGINGAT } from "./pengingat.js";
 const pt = () => { const d = data(); return d.pt || (d.pt = {}); };
 export const bintangPt = (j, id) => pt()[`${j}.${id}`] || 0;
 // simulasi yang bisa dibuka langsung, langkahnya diambil dari perhentian di peta
-const SIMULASI = { wudhu: ["Simulasi wudhu", "#1C7FA6", "air", "wudhu", "wudhu"], matahari: ["Cari waktu sholat", "#B4530E", "matahari", "waktu", "matahari"], sujud: ["Tujuh anggota sujud", "#2F6B8F", "masjid", "gerakan", "sujud"] };
+export const SIMULASI = { wudhu: ["Simulasi wudhu", "#1C7FA6", "air", "wudhu", "wudhu"], matahari: ["Cari waktu sholat", "#B4530E", "matahari", "waktu", "matahari"], sujud: ["Tujuh anggota sujud", "#2F6B8F", "masjid", "gerakan", "sujud"] };
 const benih = () => Math.floor(Math.random() * 1e9);
 const ke = (l, p) => { bunyi("pilih"); nav.go(l, p); };
 const mainkan = (j, id) => { _s = null; ke("kuisLangkah", { j, id }); };
+export const mainkanLangkah = mainkan;
 /** perhentian berikutnya; null bila semuanya selesai */
 export const perhentian = () => PETA.find(p => !bintangPt("peta", p.id)) || null;
 const selesaiPeta = () => PETA.filter(p => bintangPt("peta", p.id)).length;
@@ -42,14 +44,28 @@ function muat(j, id) {
 
 // ---------- macam-macam langkah: selesai(kabar) sekali tuntas, keliru() tiap salah ----------
 const Pilih = ({ o, benar, onKetuk, salah, jadi }) => html`<div class="kl-ops">${o.map((x, i) => html`<button type="button" key=${x} disabled=${jadi} class=${"kl-op" + (jadi ? (i === benar ? " benar" : " redup") : salah.includes(i) ? " salah" : "")} onClick=${() => onKetuk(i)}><span>${x}</span>${jadi && i === benar ? html`<${Icon} n="check" s=${20} w=${2.8} />` : null}</button>`)}</div>`;
-function Soal({ x, jadi, selesai, keliru }) { // x.o: [teks, benar?, akibat]
-  const [u] = useState(() => acak(x.o, benih())), [salah, setSalah] = useState([]), [akibat, setAkibat] = useState("");
-  const ketuk = i => { const p = u[i]; if (jadi || salah.includes(i)) return; if (p[1]) { setAkibat(""); selesai(p[2]); } else { setSalah([...salah, i]); setAkibat(p[2]); keliru(); } };
+function Soal({ x, jadi, selesai, keliru, cerita }) { // x.o: [teks, benar?, akibat]; cerita: akibat dibacakan pencerita (v11.2)
+  const [u] = useState(() => acak(x.o, benih())), [salah, setSalah] = useState([]), [akibat, setAkibat] = useState(""), stop = useRef(null);
+  useEffect(() => () => stop.current && stop.current(), []);
+  const ceritakan = (t, ms) => { if (!cerita || !t) return; setTimeout(() => { if (stop.current) stop.current(); stop.current = bacaDialog([["narator", t]], () => { }); }, ms); };
+  const ketuk = i => { const p = u[i]; if (jadi || salah.includes(i)) return; if (p[1]) { setAkibat(""); selesai(p[2]); ceritakan(p[2], 1300); } else { setSalah([...salah, i]); setAkibat(p[2]); keliru(); ceritakan(p[2], 1100); } };
   return html`<h2 class="pt-t">${x.t}</h2><${Pilih} o=${u.map(p => p[0])} benar=${u.findIndex(p => p[1])} salah=${salah} jadi=${jadi} onKetuk=${ketuk} />${akibat && !jadi ? html`<p class="pt-akibat" role="status" key=${akibat}>${akibat}</p>` : null}`;
 }
 const dariPilih = x => ({ t: x.t, o: x.o.map((t, i) => [t, i ? 0 : 1, i ? "Belum tepat. Coba pilih lagi." : x.j]) });
 const Ajar = ({ x }) => html`${x.g ? html`<div class="pt-gbr"><${Adegan} g=${x.g} /></div>` : x.gb ? html`<div class="pt-benda"><${Gb} n=${x.gb} /></div>` : null}<div class="pt-kt"><h2 class="pt-t">${x.t}</h2><p>${x.x}</p><${TombolBacakan} t=${x.x} panjang=${x.x} /></div>`;
-const Cerita = p => html`<div class="pt-gbr"><${Adegan} g=${p.x.g} /></div><div class="pt-kt cerita"><p>${p.x.x}</p><${TombolBacakan} t=${p.x.x} panjang=${p.x.x} /></div>${p.x.o ? html`<${Soal} ...${p} />` : null}`;
+// v11.2 adegan cerita diputar seperti film: kalimat tiap tokoh dibacakan suaranya sendiri, teksnya muncul di layar, tokoh yang berbicara bergerak
+const namaTokoh = s => (TOKOH[s] || ["", ""])[0];
+function Cerita(p) {
+  const { x } = p, l = dialog(x), [i, setI] = useState(-1), [usai, setUsai] = useState(!l.length || !!p.jadi), stop = useRef(null), mati = useRef(false), awal = useRef(0);
+  const putar = () => { if (stop.current) stop.current(); setUsai(false); setI(0); stop.current = bacaDialog(l, k => { if (mati.current) return; if (k < 0) { stop.current = null; setUsai(true); } else setI(k); }); };
+  useEffect(() => { if (usai) return; let n = 0; const tunggu = () => { if (sedangBicara() && n++ < 30) awal.current = setTimeout(tunggu, 150); else putar(); }; awal.current = setTimeout(tunggu, 650); return () => { mati.current = true; clearTimeout(awal.current); if (stop.current) stop.current(); }; }, []);
+  const lewati = () => { clearTimeout(awal.current); if (stop.current) stop.current(); stop.current = null; setUsai(true); }, kini = !usai && i >= 0 ? l[i] : null;
+  return html`<div class=${"pt-gbr pt-film" + (x.g.foto ? " foto" : "") + (usai ? "" : " main")}><${Adegan} g=${x.g} aktif=${kini ? kini[0] : ""} />
+      <button type="button" class="pt-film-t" aria-label=${usai ? "Putar adegan lagi" : "Lewati adegan"} onClick=${usai ? putar : lewati}>${usai ? html`<${Icon} n="play" s=${16} />Putar lagi` : html`Lewati<${Icon} n="right" s=${16} w=${2.6} />`}</button></div>
+    ${usai ? null : html`<p class=${"pt-sub" + (kini && kini[0] === "narator" ? " nr" : "")} key=${i} aria-live="polite">${kini && kini[0] !== "narator" ? html`<b>${namaTokoh(kini[0])}</b>` : null}<span>${kini ? kini[1] : "…"}</span></p>`}
+    ${usai ? html`<div class="pt-dlg">${l.map((d, k) => html`<p key=${k} class=${d[0] === "narator" ? "nr" : "tk"}>${d[0] === "narator" ? null : html`<b>${namaTokoh(d[0])}</b>`}<span>${d[1]}</span></p>`)}</div>` : null}
+    ${x.o && usai ? html`<${Soal} ...${p} cerita=${1} />` : null}`;
+}
 function Buka({ x, jadi, selesai }) {
   const [b, setB] = useState([]), ketuk = i => { if (b.includes(i)) return; bunyi("kata", b.length); getar(10); const n = [...b, i]; setB(n); if (n.length === x.i.length) selesai("Semuanya sudah kamu buka."); };
   return html`<h2 class="pt-t">${x.t}</h2><ol class="pt-buka">${x.i.map(([n, k], i) => html`<li key=${n}><button type="button" class=${b.includes(i) || jadi ? "on" : ""} aria-expanded=${b.includes(i)} onClick=${() => ketuk(i)}><i aria-hidden="true">${i + 1}</i><span><b>${n}</b>${b.includes(i) || jadi ? html`<small>${k}</small>` : null}</span>${b.includes(i) || jadi ? null : html`<${Icon} n="down" s=${20} w=${2.6} />`}</button></li>`)}</ol>`;
@@ -92,7 +108,7 @@ function Sujud({ jadi, selesai, keliru }) {
   return html`<div class="pt-wudhu"><div class="pt-minta" role="status"><b>${jadi ? "Tujuh anggota sujud lengkap" : "Bagian mana yang menempel ketika sujud?"}</b><span class="ang">${jadi ? 7 : d.length} dari 7</span></div><${TubuhSujud} dapat=${jadi ? Object.keys(TITIK_SUJUD) : d} salah=${salah} onKetuk=${ketuk} />${ket && !jadi ? html`<p class=${"pt-akibat" + (salah ? "" : " ok")} role="status">${ket}</p>` : null}</div>`;
 }
 // matahari digeser; batas waktu menurut letak matahari dan bayangan (terbit 100, istiwa 450, bayangan sepanjang benda 625, terbenam 800)
-const WAKTU = [["Shubuh", 0, 100, "Shubuh mulai ketika fajar shadiq terbit sampai matahari terbit."], ["", 100, 456, ""], ["Zhuhur", 456, 625, "Zhuhur mulai ketika matahari tergelincir ke barat."], ["Ashar", 625, 800, "Ashar mulai ketika bayangan benda lebih panjang dari bendanya, sampai matahari terbenam."], ["Maghrib", 800, 880, "Maghrib mulai ketika matahari terbenam sampai mega merah hilang."], ["Isya", 880, 1001, "Isya mulai ketika mega merah hilang sampai fajar shadiq."]];
+export const WAKTU = [["Shubuh", 0, 100, "Shubuh mulai ketika fajar shadiq terbit sampai matahari terbit."], ["", 100, 456, ""], ["Zhuhur", 456, 625, "Zhuhur mulai ketika matahari tergelincir ke barat."], ["Ashar", 625, 800, "Ashar mulai ketika bayangan benda lebih panjang dari bendanya, sampai matahari terbenam."], ["Maghrib", 800, 880, "Maghrib mulai ketika matahari terbenam sampai mega merah hilang."], ["Isya", 880, 1001, "Isya mulai ketika mega merah hilang sampai fajar shadiq."]];
 const TANYA = ["Zhuhur", "Ashar", "Maghrib", "Isya", "Shubuh"];
 const LGT = [[0, [38, 52, 104], [240, 170, 120]], [100, [120, 170, 215], [255, 205, 140]], [230, [120, 200, 236], [205, 238, 248]], [640, [120, 200, 236], [215, 238, 240]], [770, [110, 130, 190], [250, 170, 90]], [810, [70, 60, 120], [225, 95, 75]], [880, [32, 40, 86], [70, 60, 110]], [1000, [16, 24, 58], [30, 42, 84]]];
 const campur = p => { const i = Math.max(1, LGT.findIndex(x => x[0] >= p)), a = LGT[i - 1], b = LGT[i], f = Math.min(1, Math.max(0, (p - a[0]) / (b[0] - a[0]))), m = k => `rgb(${a[k].map((v, j) => Math.round(v + (b[k][j] - v) * f)).join()})`; return [m(1), m(2)]; };
@@ -137,11 +153,11 @@ export function KuisLangkah({ j, id }) {
 }
 const tantang = async m => { const t = `Aku baru menyelesaikan "${m.judul}" di Arena Ilmu MuawanahQu. Coba kamu juga: https://login.muawanahqu.com`; try { if (navigator.share) { await navigator.share({ text: t }); return; } } catch (e) { if (e && e.name === "AbortError") return; } window.open("https://wa.me/?text=" + encodeURIComponent(t), "_blank", "noopener"); };
 function Hasil({ j, m, h, ulang }) {
-  const n = j === "peta" ? PETA[PETA.findIndex(p => p.id === m.id) + 1] || perhentian() : null, l = j === "cerita" ? CERITA : j === "sim" ? Object.keys(SIMULASI).map(x => muat("sim", x)) : PILAH, lain = j === "peta" ? n : l.find(x => !bintangPt(j, x.id)) || l[(l.findIndex(x => x.id === m.id) + 1) % l.length];
+  const tg = sesudahTangga(j, m.id), n = j === "peta" ? PETA[PETA.findIndex(p => p.id === m.id) + 1] || perhentian() : null, l = j === "cerita" ? CERITA : j === "sim" ? Object.keys(SIMULASI).map(x => muat("sim", x)) : PILAH, lain = j === "peta" ? n : l.find(x => !bintangPt(j, x.id)) || l[(l.findIndex(x => x.id === m.id) + 1) % l.length];
   useEffect(() => { if (j === "peta") { const w = setTimeout(() => bicara("Alhamdulillah, perhentian ini selesai!"), 900); return () => clearTimeout(w); } }, []);
   return html`<div class="kl kl-m kl-hs kbn qz pt" style=${`--kw:${m.w}`}><${Rayakan} h=${h} tingkat=${h.naik} /><${Panggung} judul=${m.judul} kelas="hasil"><section class="kl-piala"><span class="pt-hadiah" aria-hidden="true"><${Gb} n=${m.gb} /></span><${Bintang3} b=${h.b} /><h2>${h.b === 3 ? "Tanpa keliru, MasyaAllah" : "Alhamdulillah, selesai"}</h2><p>${j === "peta" ? `${selesaiPeta()} dari ${PETA.length} perhentian sudah kamu lewati.` : h.b === 3 ? "Kamu sudah menguasainya." : "Ulangi kapan saja untuk tiga bintang."}</p><p class="pt-poin"><${Angka} n=${h.poin} awal="+" /> poin</p></section></${Panggung}>
     <div class="wrap qz-isi">${h.naik ? html`<p class="kl-naik">Naik tingkat: <b>${h.naik}</b></p>` : null}${h.misi ? html`<p class="kl-naik misi">Guci madu penuh: <b>+${HADIAH_MISI} poin</b></p>` : null}
-      <div class="pt-aksi">${lain ? html`<button type="button" class="kl-lanjut" onClick=${() => { _s = null; bunyi("pilih"); nav.replace("kuisLangkah", { j, id: lain.id }); window.scrollTo(0, 0); }}>${j === "peta" ? "Perhentian berikutnya" : "Berikutnya"}: ${lain.n}</button>` : null}<button type="button" class="kl-kedua" onClick=${() => tantang(m)}>Ajak teman mencoba</button><button type="button" class="kl-kedua" onClick=${ulang}>Ulangi</button></div>
+      <div class="pt-aksi">${tg ? html`<button type="button" class="kl-lanjut tg-lanjut" onClick=${() => { _s = null; nav.back(); setTimeout(() => mainTangga(tg), 60); }}><${Icon} n="up" s=${18} w=${2.6} />Anak tangga ${tg.no}: ${tg.nama}</button>` : null}${lain ? html`<button type="button" class=${tg ? "kl-kedua" : "kl-lanjut"} onClick=${() => { _s = null; bunyi("pilih"); nav.replace("kuisLangkah", { j, id: lain.id }); window.scrollTo(0, 0); }}>${j === "peta" ? "Perhentian berikutnya" : "Berikutnya"}: ${lain.n}</button>` : null}<button type="button" class="kl-kedua" onClick=${() => tantang(m)}>Ajak teman mencoba</button><button type="button" class="kl-kedua" onClick=${ulang}>Ulangi</button></div>
       <${BarisJuara} />${m.tk ? html`<${Terkait} id=${m.tk} maks=${2} />` : null}
       ${m.umum ? null : html`<section class="pt-sumber"><h2>Pelajari dari sumbernya</h2>${m.s.map(x => html`<button type="button" key=${x.t} onClick=${() => ke(x.buka[0], x.buka[1])}><span>${x.t}</span><${Icon} n="right" s=${18} w=${2.4} /></button>`)}<p class="qz-ingat">${PENGINGAT.singkat}</p></section>`}</div></div>`;
 }
@@ -179,7 +195,7 @@ export function RagamMain({ lain = [] }) {
   return html`<${Kotak} l=${l} />`;
 }
 export function RagamSimulasi() { usePaketGambar(); return html`<${Kotak} l=${Object.entries(SIMULASI).map(([id, [n, w, gb]]) => [n, "", html`<${Gb} n=${gb} />`, w, () => mainkan("sim", id)])} />`; }
-function Kotak({ l }) {
+export function Kotak({ l }) {
   return html`<div class="pt-ragam">${l.map(([n, k, g, w, f]) => html`<button type="button" key=${n} style=${`--kw:${w}`} onClick=${f}><span class="gb" aria-hidden="true">${g}</span><b>${n}</b>${k ? html`<small>${k}</small>` : null}</button>`)}</div>`;
 }
 

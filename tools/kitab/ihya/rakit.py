@@ -36,10 +36,11 @@ def mushaf(m):
     return "(" + " ".join(ws[best[1]:best[2]]) + ")"
 isi = lambda t: re.sub(r"\{([\d:\-]+)\|([^}]*)\}", mushaf, t)
 fasal, tulis, bg = [], {k: [] for k in src}, ""
+kunci = lambda b: "lsn" if b.startswith("lsn") else b  # Bahaya Lidah diperiksa sebagai satu sumber
 for r in baris:
     if r[0] == "#": bg = r[1]; fasal.append({"n": len(fasal), "b": bg, "j": r[2], "ar": r[3], "isi": []}); continue
-    if r[0] == "~": tulis[bg] += polos(r[1]) + polos(r[2]); fasal[-1]["isi"].append({"s": [r[1], r[2]], "tr": r[3]})
-    else: tulis[bg] += polos(r[0]); fasal[-1]["isi"].append({"ar": isi(r[0]), "tr": r[1]})
+    if r[0] == "~": tulis[kunci(bg)] += polos(r[1]) + polos(r[2]); fasal[-1]["isi"].append({"s": [r[1], r[2]], "tr": r[3]})
+    else: tulis[kunci(bg)] += polos(r[0]); fasal[-1]["isi"].append({"ar": isi(r[0]), "tr": r[1]})
 beda = 0
 for k in [k for k in src if tulis[k]]:
     A = polos(src[k]); B = tulis[k]; ja, jb = "".join(A), "".join(B)
@@ -172,8 +173,62 @@ BAG = [("muqad", "Muqaddimah", "خُطْبَةُ الْكِتَابِ"), ("ilmu1
        ("qlb12", "Keajaiban Hati: Pintu masuk setan ke hati", "بَيَانُ تَفْصِيْلِ مَدَاخِلِ الشَّيْطَانِ إِلَى الْقَلْبِ"),
        ("qlb13", "Keajaiban Hati: Bisikan hati yang dimaafkan dan yang dituntut", "بَيَانُ مَا يُؤَاخَذُ بِهِ الْعَبْدُ مِنْ وَسَاوِسِ الْقُلُوْبِ"),
        ("qlb14", "Keajaiban Hati: Apakah waswas terputus saat zikir", "بَيَانُ أَنَّ الْوَسْوَاسَ هَلْ يَنْقَطِعُ عِنْدَ الذِّكْرِ"),
-       ("qlb15", "Keajaiban Hati: Hati yang berbolak-balik", "بَيَانُ سُرْعَةِ تَقَلُّبِ الْقَلْبِ")]
-d = {"id": "ihya", "judul": "Ihya' Ulumiddin", "ar": "إِحْيَاءُ عُلُوْمِ الدِّيْنِ", "satuan": "Halaman", "bagian": [{"id": i, "j": j, "ar": a, "fasal": [f["n"] for f in fasal if f["b"] == i]} for i, j, a in BAG if tulis[i]],
+       ("qlb15", "Keajaiban Hati: Hati yang berbolak-balik", "بَيَانُ سُرْعَةِ تَقَلُّبِ الْقَلْبِ"),
+       ("rdh0", "Latihan Jiwa: pembukaan", "خُطْبَةُ كِتَابِ رِيَاضَةِ النَّفْسِ"),
+       ("rdh1", "Latihan Jiwa: Keutamaan akhlak baik", "فَضِيْلَةُ حُسْنِ الْخُلُقِ وَمَذَمَّةُ سُوْءِ الْخُلُقِ"),
+       ("rdh2", "Latihan Jiwa: Hakikat akhlak", "حَقِيْقَةُ حُسْنِ الْخُلُقِ وَسُوْءِ الْخُلُقِ"),
+       ("rdh3", "Latihan Jiwa: Akhlak bisa diubah", "قَبُوْلُ الْأَخْلَاقِ لِلتَّغْيِيْرِ"),
+       ("rdh4", "Latihan Jiwa: Sebab diperolehnya akhlak baik", "السَّبَبُ الَّذِيْ بِهِ يُنَالُ حُسْنُ الْخُلُقِ"),
+       ("rdh5", "Latihan Jiwa: Cara memperbaiki akhlak", "تَفْصِيْلُ الطَّرِيْقِ إِلٰى تَهْذِيْبِ الْأَخْلَاقِ"),
+       ("rdh6", "Latihan Jiwa: Tanda penyakit hati", "عَلَامَاتُ أَمْرَاضِ الْقُلُوْبِ"),
+       ("rdh7", "Latihan Jiwa: Mengenal aib diri", "الطَّرِيْقُ الَّذِيْ يَعْرِفُ بِهِ الْإِنْسَانُ عُيُوْبَ نَفْسِهِ"),
+       ("rdh8", "Latihan Jiwa: Meninggalkan syahwat", "شَوَاهِدُ النَّقْلِ فِيْ تَرْكِ الشَّهَوَاتِ"),
+       ("rdh9", "Latihan Jiwa: Tanda akhlak yang baik", "عَلَامَاتُ حُسْنِ الْخُلُقِ"),
+       ("rdh10", "Latihan Jiwa: Mendidik anak", "رِيَاضَةُ الصِّبْيَانِ"),
+       ("rdh11", "Latihan Jiwa: Syarat iradah dan mujahadah", "شُرُوْطُ الْإِرَادَةِ وَمُقَدِّمَاتُ الْمُجَاهَدَةِ"),
+       ("syh0", "Dua Syahwat: pembukaan", "خُطْبَةُ كِتَابِ كَسْرِ الشَّهْوَتَيْنِ"),
+       ("syh1", "Dua Syahwat: keutamaan lapar", "فَضِيْلَةُ الْجُوْعِ وَذَمُّ الشِّبَعِ"),
+       ("syh2", "Dua Syahwat: faedah lapar", "فَوَائِدُ الْجُوْعِ وَآفَاتُ الشِّبَعِ"),
+       ("syh3", "Dua Syahwat: melatih perut", "طَرِيْقُ الرِّيَاضَةِ فِيْ كَسْرِ شَهْوَةِ الْبَطْنِ"),
+       ("syh4", "Dua Syahwat: pertengahan", "اخْتِلَافُ حُكْمِ الْجُوْعِ وَفَضِيْلَتِهِ"),
+       ("syh5", "Dua Syahwat: bahaya riya", "آفَةُ الرِّيَاءِ"),
+       ("syh6", "Dua Syahwat: syahwat kemaluan", "الْقَوْلُ فِيْ شَهْوَةِ الْفَرْجِ"),
+       ("syh7", "Dua Syahwat: menikah dan menjaga pandangan", "الْمُرِيْدُ وَالتَّزْوِيْجُ"),
+       ("syh8", "Dua Syahwat: keutamaan menahan diri", "فَضِيْلَةُ مَنْ يُخَالِفُ شَهْوَةَ الْفَرْجِ وَالْعَيْنِ"),
+       ("lsn0", 'Bahaya Lidah: Pembukaan Kitab Bahaya Lidah', 'خُطْبَةُ كِتَابِ آفَاتِ اللِّسَانِ'),
+       ("lsn1", 'Bahaya Lidah: Besarnya Bahaya Lidah dan Keutamaan Diam', 'بَيَانُ عَظِيْمِ خَطَرِ اللِّسَانِ وَفَضِيْلَةِ الصَّمْتِ'),
+       ("lsn2", 'Bahaya Lidah: Bencana Pertama: Bicara yang Tidak Berguna', 'الْآفَةُ الْأُوْلٰى: الْكَلَامُ فِيْمَا لَا يَعْنِيْكَ'),
+       ("lsn3", 'Bahaya Lidah: Bencana Kedua: Berlebihan dalam Bicara', 'الْآفَةُ الثَّانِيَةُ: فُضُوْلُ الْكَلَامِ'),
+       ("lsn4", 'Bahaya Lidah: Bencana Ketiga: Ikut Membicarakan Kebatilan', 'الْآفَةُ الثَّالِثَةُ: الْخَوْضُ فِي الْبَاطِلِ'),
+       ("lsn5", 'Bahaya Lidah: Bencana Keempat: Berbantah dan Berdebat', 'الْآفَةُ الرَّابِعَةُ: الْمِرَاءُ وَالْجِدَالُ'),
+       ("lsn6", 'Bahaya Lidah: Bencana Kelima: Pertengkaran', 'الْآفَةُ الْخَامِسَةُ: الْخُصُوْمَةُ'),
+       ("lsn7", 'Bahaya Lidah: Bencana Keenam: Memfasih-fasihkan Ucapan', 'الْآفَةُ السَّادِسَةُ: التَّقَعُّرُ فِي الْكَلَامِ'),
+       ("lsn8", 'Bahaya Lidah: Bencana Ketujuh: Ucapan Keji dan Caci Maki', 'الْآفَةُ السَّابِعَةُ: الْفُحْشُ وَالسَّبُّ وَبَذَاءَةُ اللِّسَانِ'),
+       ("lsn9", 'Bahaya Lidah: Bencana Kedelapan: Melaknat', 'الْآفَةُ الثَّامِنَةُ: اللَّعْنُ'),
+       ("lsn10", 'Bahaya Lidah: Bencana Kesembilan: Nyanyian dan Syair', 'الْآفَةُ التَّاسِعَةُ: الْغِنَاءُ وَالشِّعْرُ'),
+       ("lsn11", 'Bahaya Lidah: Bencana Kesepuluh: Senda Gurau', 'الْآفَةُ الْعَاشِرَةُ: الْمُزَاحُ'),
+       ("lsn12", 'Bahaya Lidah: Bencana Kesebelas: Mengejek dan Memperolok', 'الْآفَةُ الْحَادِيَةَ عَشْرَةَ: السُّخْرِيَةُ وَالِاسْتِهْزَاءُ'),
+       ("lsn13", 'Bahaya Lidah: Bencana Kedua Belas: Membocorkan Rahasia', 'الْآفَةُ الثَّانِيَةَ عَشْرَةَ: إِفْشَاءُ السِّرِّ'),
+       ("lsn14", 'Bahaya Lidah: Bencana Ketiga Belas: Janji Dusta', 'الْآفَةُ الثَّالِثَةَ عَشْرَةَ: الْوَعْدُ الْكَاذِبُ'),
+       ("lsn15", 'Bahaya Lidah: Bencana Keempat Belas: Dusta dalam Ucapan dan Sumpah', 'الْآفَةُ الرَّابِعَةَ عَشْرَةَ: الْكَذِبُ فِي الْقَوْلِ وَالْيَمِيْنِ'),
+       ("lsn16", 'Bahaya Lidah: Penjelasan tentang Dusta yang Diberi Keringanan', 'بَيَانُ مَا رُخِّصَ فِيْهِ مِنَ الْكَذِبِ'),
+       ("lsn17", 'Bahaya Lidah: Penjelasan tentang Berhati-hati dari Berdusta dengan Kata Berkias', 'بَيَانُ الْحَذَرِ مِنَ الْكَذِبِ بِالْمَعَارِيْضِ'),
+       ("lsn18", 'Bahaya Lidah: Bencana Kelima Belas: Ghibah dan Celaannya', 'الْآفَةُ الْخَامِسَةَ عَشْرَةَ: الْغِيْبَةُ'),
+       ("lsn19", 'Bahaya Lidah: Penjelasan Arti Ghibah dan Batasannya', 'بَيَانُ مَعْنَى الْغِيْبَةِ وَحُدُوْدِهَا'),
+       ("lsn20", 'Bahaya Lidah: Penjelasan bahwa Ghibah Tidak Terbatas pada Lisan', 'بَيَانُ أَنَّ الْغِيْبَةَ لَا تَقْتَصِرُ عَلَى اللِّسَانِ'),
+       ("lsn21", 'Bahaya Lidah: Penjelasan Sebab-sebab yang Mendorong Ghibah', 'بَيَانُ الْأَسْبَابِ الْبَاعِثَةِ عَلَى الْغِيْبَةِ'),
+       ("lsn22", 'Bahaya Lidah: Penjelasan Obat yang Mencegah Lisan dari Ghibah', 'بَيَانُ الْعِلَاجِ الَّذِيْ يَمْنَعُ اللِّسَانَ عَنِ الْغِيْبَةِ'),
+       ("lsn23", 'Bahaya Lidah: Penjelasan Haramnya Ghibah dengan Hati', 'بَيَانُ تَحْرِيْمِ الْغِيْبَةِ بِالْقَلْبِ'),
+       ("lsn24", 'Bahaya Lidah: Penjelasan Uzur yang Membolehkan Ghibah', 'بَيَانُ الْأَعْذَارِ الْمُرَخِّصَةِ فِي الْغِيْبَةِ'),
+       ("lsn25", 'Bahaya Lidah: Penjelasan Kafarat Ghibah', 'بَيَانُ كَفَّارَةِ الْغِيْبَةِ'),
+       ("lsn26", 'Bahaya Lidah: Bencana Keenam Belas: Namimah (Adu Domba)', 'الْآفَةُ السَّادِسَةَ عَشْرَةَ: النَّمِيْمَةُ'),
+       ("lsn27", 'Bahaya Lidah: Penjelasan Batasan Namimah dan Kewajiban Menolaknya', 'بَيَانُ حَدِّ النَّمِيْمَةِ وَمَا يَجِبُ فِيْ رَدِّهَا'),
+       ("lsn28", 'Bahaya Lidah: Bencana Ketujuh Belas: Ucapan Orang Bermuka Dua', 'الْآفَةُ السَّابِعَةَ عَشْرَةَ: كَلَامُ ذِي اللِّسَانَيْنِ'),
+       ("lsn29", 'Bahaya Lidah: Bencana Kedelapan Belas: Pujian', 'الْآفَةُ الثَّامِنَةَ عَشْرَةَ: الْمَدْحُ'),
+       ("lsn30", 'Bahaya Lidah: Penjelasan Kewajiban Orang yang Dipuji', 'بَيَانُ مَا عَلَى الْمَمْدُوْحِ'),
+       ("lsn31", 'Bahaya Lidah: Bencana Kesembilan Belas: Lalai dari Kesalahan Halus dalam Ucapan', 'الْآفَةُ التَّاسِعَةَ عَشْرَةَ: الْغَفْلَةُ عَنْ دَقَائِقِ الْخَطَإِ فِيْ فَحْوَى الْكَلَامِ'),
+       ("lsn32", 'Bahaya Lidah: Bencana Kedua Puluh: Orang Awam Bertanya tentang Sifat Allah', 'الْآفَةُ الْعِشْرُوْنَ: سُؤَالُ الْعَوَامِّ عَنْ صِفَاتِ اللهِ تَعَالٰى')]
+d = {"id": "ihya", "judul": "Ihya' Ulumiddin", "ar": "إِحْيَاءُ عُلُوْمِ الدِّيْنِ", "satuan": "Halaman", "bagian": [{"id": i, "j": j, "ar": a, "fasal": [f["n"] for f in fasal if f["b"] == i]} for i, j, a in BAG if any(f["b"] == i for f in fasal)],
      "fasal": [{k: v for k, v in f.items() if k != "b"} for f in fasal]}
 OUT = os.path.join(D, "../../../src/kitab_ihya.js")
 open(OUT, "w", encoding="utf-8").write("""// Ihya' 'Ulumiddin — Imam Al-Ghazali (w. 505 H). Muqaddimah dan Kitab al-'Ilm (bertahap).

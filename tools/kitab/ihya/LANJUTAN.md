@@ -10,7 +10,10 @@ Catatan serah terima supaya siapa pun bisa meneruskan. Diperbarui setiap rilis.
 - **SEDANG DIKERJAKAN (jangan dikerjakan dobel): Kitab Amar Ma'ruf Nahi Munkar**, baris OpenITI 27991–30325, bagian `amr0` dst., berkas `k00.txt` dst., cabang `claude/project-thread-w4p06s` (mulai 24 Des ±17.10 WIB, sesi yang menulis Persaudaraan & 'Uzlah). Nomor `n` mengikuti yang terbit lebih dulu.
 - Terbit juga: Akhlak Nabi (v10.8, n 900–923, `j23`–`j28`).
 - Terbit juga: Kitab 'Aja'ibul Qalb / Keajaiban Hati (v11.0, n 924–983, `qlb0`–`qlb15`, `j29`–`j45`). Sumber teksnya edisi JK000001 (baris 36941–39088) karena edisi Shamela kehilangan banyak paragraf; potongan matan sesudah takhrij dicatat di `potong_jk.txt`.
-- Sesudahnya: Kitab Riyadhatun Nafs, baris OpenITI 32772 (JK000001 mulai baris 39089).
+- Terbit juga: Kitab Riyadhatun Nafs / Latihan Jiwa (v11.3, n 984–1026, `rdh0`–`rdh11`, `j46`–`j56`). Sumber JK000001 baris 39089–40473, potongan matan sesudah takhrij di `potong_jk2.txt`.
+- Terbit juga: Kitab Kasrusy Syahwatain / Dua Syahwat (v11.5, n 1027–1059, `syh0`–`syh8`, `j57`–`j62`). Sumber JK000001 baris 40474–41684, potongan di `potong_jk3.txt`.
+- Terbit juga: Kitab Afatul Lisan / Bahaya Lidah (v11.9, n 1060–1122, `lsn0`–`lsn32`, `j63`–`j79`). Sumber JK000001 baris 41685–44226, potongan di `potong_jk4.txt`; diperiksa sebagai satu sumber `lsn` (`kunci` di `rakit.py`).
+- Sesudahnya: Kitab Dzammil Ghadhab (JK000001 mulai baris 44227).
 - Tafsir Jalalain juz 1–29: **dilewati dulu, jangan dikerjakan sampai pemilik aplikasi memintanya** (keputusan 23 Des 2026).
 
 ## Keputusan pemilik aplikasi
