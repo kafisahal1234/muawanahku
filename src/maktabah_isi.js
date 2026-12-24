@@ -15,7 +15,7 @@ export function halamanDari(m, d) {
   if (m.src === "paket" && m.k === "safinah") {
     return d.bagian.flatMap(b => b.fasal.map(n => d.fasal.find(f => f.n === n)).filter(f => f && f.ar).map(f => ({
       n: f.n, bab: b.j, babAr: b.ar, judul: f.j, judulAr: f.n === 0 ? "مُقَدِّمَةٌ" : "فَصْلٌ",
-      blok: [{ ar: f.ar, tr: f.tr }], jelas: { k: m.k, n: f.n }, asli: d.kitab ? [d.kitab, f.ks, null, f.j] : null, cari: f.cari,
+      blok: [{ ar: f.ar, tr: f.tr }], jelas: { k: m.k, n: f.n }, cari: f.cari,
       kait: SYARAH_SAFINAH[f.n] == null ? null : { k: "kasyifah", n: SYARAH_SAFINAH[f.n], t: "Syarah Kasyifatus Saja" } })));
   }
   if (m.src === "paket" && m.k === "abisyuja") {
@@ -24,7 +24,7 @@ export function halamanDari(m, d) {
   }
   if (m.src === "paket" && m.k === "fathulqarib") { // v8.56: syarah per fasal, matan dalam kurung (tebal)
     return d.bagian.flatMap(b => b.fasal.map(n => d.fasal.find(f => f.n === n)).filter(Boolean).map(f => ({
-      n: f.n, bab: b.j, babAr: b.ar, judul: f.j, judulAr: f.ar, asli: d.kitab && f.ks ? [d.kitab, f.ks, null, f.j] : null,
+      n: f.n, bab: b.j, babAr: b.ar, judul: f.j, judulAr: f.ar,
       blok: f.isi.map(x => ({ ar: x.ar, tr: x.tr })) })));
   }
   if (m.src === "paket" && m.k === "bulugh") { // v8.57: satu halaman = satu bab, satu blok = satu hadits (nomor tebal)
@@ -48,7 +48,7 @@ export function halamanDari(m, d) {
   }
   if (m.src === "paket" && m.k === "kasyifah") { // v8.62: syarah Safinah per pokok bahasan, matan dalam kurung (tebal)
     return d.bagian.flatMap(b => b.fasal.map(n => d.fasal.find(f => f.n === n)).filter(Boolean).map(f => ({
-      n: f.n, bab: b.j, babAr: b.ar, judul: f.j, judulAr: f.ar, asli: ["fq-kasyifah", f.ks, null, f.j], kait: { k: "safinah", n: f.f, t: "Matan Safinah" },
+      n: f.n, bab: b.j, babAr: b.ar, judul: f.j, judulAr: f.ar, kait: { k: "safinah", n: f.f, t: "Matan Safinah" },
       blok: f.isi.map(x => x.s ? { bait: x.s, tr: x.tr, syair: 1 } : { ar: x.ar, tr: x.tr }) })));
   }
   if (m.src === "paket" && ["aqidah", "baiquniyah", "ajurumiyah", "tashrif", "hikam"].includes(m.k)) { // v9.52: satu halaman = satu bab
@@ -72,7 +72,7 @@ export function halamanDari(m, d) {
     return d.bagian.flatMap(b => b.fasal.map(n => d.fasal.find(f => f.n === n)).filter(f => f && f.bait).map(f => ({
       n: f.n, bab: b.j, babAr: b.ar, judul: f.j, judulAr: f.bab,
       blok: f.bait.map(x => ({ bait: x.a, no: x.no, tr: x.t, j: x.j })), pengantar: (f.jelas || []).map(x => x.join(": ")),
-      jelas: { k: m.k, n: f.n }, asli: ["jazariyah", f.ks], tj: f.tj })));
+      jelas: { k: m.k, n: f.n }, tj: f.tj })));
   }
   if (m.src === "arbain" && d) {
     const ko = d.koleksi.find(x => x.id === "arbain"); if (!ko) return [];
