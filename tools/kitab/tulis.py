@@ -9,7 +9,7 @@
 #   s salah > benar       salah ketik sumber (kata polos > kata berharakat)
 #   p teks > teks         ganti tanda baca pada hasil akhir (teks berharakat apa adanya)
 #   x awal .. akhir       potongan yang tidak dimuat (diganti "…"); awal & akhir = kata polos
-import sys, os, re, json, glob
+import sys, os, re, json, glob, unicodedata
 sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), "riyadh"), os.path.dirname(os.path.abspath(__file__))]
 import harakat as H
 K = H.kunci
@@ -116,6 +116,9 @@ def susun(S, R, folder, keluar):
         for jn, x in kor:
             if jn == "p":
                 a, b = x.split(" > ")
+                if a not in ar:                                   # urutan tanda (tasydid/harakat) bisa berbeda
+                    nf = lambda t: unicodedata.normalize("NFC", t)
+                    if nf(a) in nf(ar): ar, a, b = nf(ar), nf(a), nf(b)
                 if a not in ar: print("TANDA BACA?", id_, a); salah += 1
                 ar = ar.replace(a, b, 1)
         jadi[id_] = [ar, tr]
