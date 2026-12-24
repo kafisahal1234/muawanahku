@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v11.5", tgl: "24 Des 2026", penting: false,
+    staf: ["Maktabah: kitab Lubbul Ushul (ushul fiqih lanjutan) berharakat dan diterjemah"],
+    wali: ["Maktabah: kitab Lubbul Ushul (ushul fiqih lanjutan) berharakat dan diterjemah"] },
   { v: "v11.4", tgl: "24 Des 2026", penting: false,
     staf: ["Kitab baru di Maktabah: Nashaihul 'Ibad. Matan lengkap sampai bab sepuluh perkara; syarah Syekh Nawawi sampai awal bab tiga."],
     wali: ["Kitab baru di Maktabah: Nashaihul 'Ibad. Matan lengkap sampai bab sepuluh perkara; syarah Syekh Nawawi sampai awal bab tiga."] },
