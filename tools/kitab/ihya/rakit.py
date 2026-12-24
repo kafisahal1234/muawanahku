@@ -246,7 +246,13 @@ BAG = [("muqad", "Muqaddimah", "خُطْبَةُ الْكِتَابِ"), ("ilmu1
        ('gdb15', 'Amarah dan Dengki: Mengapa Dengki Banyak di Antara yang Sebanding', 'سَبَبُ كَثْرَةِ الْحَسَدِ بَيْنَ الْأَمْثَالِ'),
        ('gdb16', 'Amarah dan Dengki: Obat Dengki: Ilmu', 'دَوَاءُ الْحَسَدِ بِالْعِلْمِ'),
        ('gdb17', 'Amarah dan Dengki: Obat Dengki: Amal', 'دَوَاءُ الْحَسَدِ بِالْعَمَلِ'),
-       ('gdb18', 'Amarah dan Dengki: Batas Wajib Menolak Dengki', 'الْقَدْرُ الْوَاجِبُ فِيْ نَفْيِ الْحَسَدِ')]
+       ('gdb18', 'Amarah dan Dengki: Batas Wajib Menolak Dengki', 'الْقَدْرُ الْوَاجِبُ فِيْ نَفْيِ الْحَسَدِ'),
+       ('dny0', 'Celaan Dunia: Pembukaan Kitab', 'خُطْبَةُ كِتَابِ ذَمِّ الدُّنْيَا'),
+       ('dny1', 'Celaan Dunia: Celaan terhadap Dunia', 'بَيَانُ ذَمِّ الدُّنْيَا'),
+       ('dny2', 'Celaan Dunia: Nasihat tentang Dunia', 'بَيَانُ الْمَوَاعِظِ فِيْ ذَمِّ الدُّنْيَا'),
+       ('dny3', 'Celaan Dunia: Perumpamaan Dunia', 'بَيَانُ صِفَةِ الدُّنْيَا بِالْأَمْثِلَةِ'),
+       ('dny4', 'Celaan Dunia: Hakikat Dunia bagi Hamba', 'بَيَانُ حَقِيْقَةِ الدُّنْيَا فِيْ حَقِّ الْعَبْدِ'),
+       ('dny5', 'Celaan Dunia: Hakikat Dunia dan Kesibukannya', 'بَيَانُ حَقِيْقَةِ الدُّنْيَا فِيْ نَفْسِهَا وَأَشْغَالِهَا')]
 d = {"id": "ihya", "judul": "Ihya' Ulumiddin", "ar": "إِحْيَاءُ عُلُوْمِ الدِّيْنِ", "satuan": "Halaman", "bagian": [{"id": i, "j": j, "ar": a, "fasal": [f["n"] for f in fasal if f["b"] == i]} for i, j, a in BAG if any(f["b"] == i for f in fasal)],
      "fasal": [{k: v for k, v in f.items() if k != "b"} for f in fasal]}
 OUT = os.path.join(D, "../../../src/kitab_ihya.js")
