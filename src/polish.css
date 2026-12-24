@@ -8201,3 +8201,141 @@ html[data-tema=gelap] .l3-akun .av{background:#20382D;color:#8FE0B5}html[data-te
 .mk-alat-on .mk-huruf-t{display:none}
 .mk-pc~.mk-huruf-t{right:auto;left:28px}
 html[data-tema=gelap] .mk-huruf-t button,.bpv.gelap .bpv-zm button{background:#232A36;color:#E7E9EE}
+
+/* ===== v9.94 rombak Dzikir & Doa: suasana mengikuti waktu + untaian biji tasbih ===== */
+.dz .dz-isi{padding:4px 16px 32px}
+.dz-isi>.dz-cari,.dz-isi>.dz-daftar,.dz-isi>.dz-ket,.dz-isi>.dz-rujuk{margin-left:0;margin-right:0}
+.dz-waktu{padding:20px 18px 16px;border-radius:26px 26px 26px 8px;color:#fff;background:linear-gradient(150deg,#0B4A37,#0E7A4C)}
+.dz-waktu.pagi{background:linear-gradient(155deg,#0B4F4A 0%,#1B7560 52%,#B8742F 115%)}
+.dz-waktu.siang{background:linear-gradient(155deg,#075A43 0%,#0E7A5E 60%,#1C83A0 115%)}
+.dz-waktu.petang{background:linear-gradient(155deg,#3A2760 0%,#7A3A62 58%,#C0623A 115%)}
+.dz-waktu.malam{background:linear-gradient(155deg,#0C1634 0%,#1B2F5E 62%,#35508A 115%)}
+.dz-waktu h2{margin:0;font-size:26px;font-weight:700;letter-spacing:-.02em;color:#fff}
+.dz-waktu p{margin:2px 0 14px;font-size:14px;color:rgba(255,255,255,.88)}
+.dz-untai{display:flex;flex-wrap:wrap;gap:4px}
+.dz-untai i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.28)}
+.dz-untai i.on{background:#F6CF6B}
+.dz-waktu-k{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;font-size:13.5px;font-weight:600}
+.dz-waktu-k button{min-height:44px;padding:0 24px;border:0;border-radius:22px;background:#fff;color:#14261D;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.dz-pintas{display:flex;gap:10px;margin:12px 0}
+.dz-pintas button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;border:1px solid #DFE7E3;border-radius:14px;background:#fff;color:#1F3D30;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.dz-pintas button.on{border-color:#0E7A4C;background:#EAF5EF}
+.dz-pintas em{font-style:normal;min-width:20px;padding:0 6px;border-radius:10px;background:#F6CF6B;color:#3B2A00;font-size:12px}
+.dz-akhir{display:grid;grid-template-columns:1fr auto;column-gap:10px;align-items:center;width:100%;margin:0 0 12px;padding:10px 14px;border:0;border-left:3px solid #D9A441;border-radius:4px 12px 12px 4px;background:#fff;color:#1F2A24;font:inherit;text-align:left;cursor:pointer}
+.dz-akhir span{grid-column:1;font-size:12px;color:#66736C}
+.dz-akhir b{grid-column:1;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dz-akhir .ic{grid-column:2;grid-row:1/3}
+.dz-isi>.dz-seg{display:flex;margin:14px 0 12px;padding:4px;gap:2px;border-radius:14px;background:#E6EDE9}
+.dz-isi>.dz-seg button{flex:1;min-height:38px;padding:0 4px;border:0;border-radius:11px;background:none;color:#4A5A52;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.dz-isi>.dz-seg button.on{background:#fff;color:#0B4A37;box-shadow:0 1px 3px rgba(16,40,28,.14)}
+.dz-h{margin:14px 2px 8px;font-size:15px;font-weight:700;color:#24342C}
+.dz-grup{border-radius:18px;background:#fff;overflow:hidden}
+.dz-wirid{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border:0;border-bottom:1px solid #EDF1EF;background:none;color:#1F2A24;font:inherit;text-align:left;cursor:pointer}
+.dz-wirid:last-child{border-bottom:0}
+.dz-wirid-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.dz-wirid-t b{font-size:15px}.dz-wirid-t small{font-size:12.5px;color:#66736C}
+.dz-petak-ic{width:38px;height:38px;flex:none;border-radius:50%;background:#EAF5EF;color:#0E7A4C;display:inline-flex;align-items:center;justify-content:center}
+.dz-petak-l{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dz-petak{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0;padding:14px;border:0;border-radius:18px;background:#fff;color:#1F2A24;font:inherit;text-align:left;cursor:pointer}
+.dz-petak b{margin-top:6px;font-size:14.5px;line-height:1.3}
+.dz-petak small{font-size:12.5px;color:#66736C}
+.dz-urut{width:100%;min-height:48px;margin:0 0 10px;border:0;border-radius:14px;background:#0E7A4C;color:#fff;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+/* baca satu per satu */
+.dz-satu{min-height:100dvh;padding-bottom:calc(150px + env(safe-area-inset-bottom))}
+.dz-satu .qr-ib.dz-on svg{fill:#D9A441;stroke:#D9A441}
+.dz-jalan{display:flex;align-items:center;gap:10px;padding:4px 18px 8px}
+.dz-jalan span{flex:1;height:4px;border-radius:2px;background:#DDE6E1;overflow:hidden}
+.dz-jalan i{display:block;height:100%;background:#D9A441;transition:width .25s}
+.dz-jalan small{font-size:12.5px;font-weight:600;color:#66736C;font-variant-numeric:tabular-nums}
+.dz-satu .dz-satu-h{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 24px 12px;text-align:center}
+.dz-satu .dz-satu-h h2{margin:0;font-size:18px;line-height:1.35}
+.dz-satu .dz-item.tunggal .dz-ar{text-align:center}
+.dz-satu .dz-item.tunggal .dz-lt,.dz-satu .dz-item.tunggal>.dz-ti{text-align:center}
+.dz-satu>.dz-rujuk{margin:14px 18px 0;text-align:center}
+.dz-dok{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;align-items:center;justify-content:center;gap:28px;padding:22px 16px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(rgba(244,247,245,0),#F4F7F5 32%);max-width:720px;margin:0 auto}
+.dz-pindah{width:48px;height:48px;border:1px solid #DFE7E3;border-radius:50%;background:#fff;color:#1F3D30;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.dz-pindah:disabled{opacity:.35;cursor:default}
+.dz-biji{position:relative;width:104px;height:104px;flex:none;border:0;border-radius:50%;padding:0;background:#fff;color:#0B4A37;font:inherit;cursor:pointer;box-shadow:0 8px 22px -10px rgba(11,74,55,.55);-webkit-tap-highlight-color:transparent;transition:transform .08s}
+.dz-biji:active{transform:scale(.95)}
+.dz-biji svg{position:absolute;inset:0;width:100%;height:100%}
+.dz-biji circle{fill:#D5E2DB}.dz-biji circle.on{fill:#D9A441}
+.dz-biji span{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15}
+.dz-biji b{font-size:28px;font-variant-numeric:tabular-nums}.dz-biji small{font-size:12px;font-weight:600}
+.dz-biji.beres{background:#0E7A4C;color:#fff}.dz-biji.beres circle{fill:#F6CF6B}
+.dz-usai{display:flex;flex-direction:column;align-items:center;gap:10px;padding:60px 28px;text-align:center}
+.dz-usai .dz-untai{justify-content:center}.dz-usai .dz-untai i{background:#D9A441}
+.dz-usai h2{margin:8px 0 0;font-size:26px}.dz-usai p{margin:0 0 14px;color:#4A5A52}
+.dz-usai button{width:100%;max-width:280px;min-height:48px;border:0;border-radius:14px;background:none;color:#0E7A4C;font:inherit;font-weight:700;cursor:pointer}
+.dz-usai button.utama{background:#0E7A4C;color:#fff}
+.dz-hadits{margin-top:12px;border-top:1px dashed #DDE6E1}
+.dz-hadits summary{padding:12px 0 4px;font-size:14px;font-weight:700;color:#0E7A4C;cursor:pointer}
+.dz-hadits .dz-ar{font-size:calc(var(--dz-uk,28px) * .8);text-align:right!important}
+.dz-buka{display:flex;align-items:center;gap:10px;width:100%;margin-top:10px;padding:10px 12px;border:1px solid #DFE7E3;border-radius:12px;background:none;color:inherit;font:inherit;font-size:14px;font-weight:600;text-align:left;cursor:pointer}
+.dz-buka span{flex:1;display:flex;flex-direction:column}.dz-buka small{font-weight:400;font-size:12px;color:#66736C}
+@media (prefers-reduced-motion:reduce){.dz-biji,.dz-jalan i{transition:none}}
+html[data-tema=gelap] .dz-pintas button,html[data-tema=gelap] .dz-akhir,html[data-tema=gelap] .dz-grup,html[data-tema=gelap] .dz-petak,html[data-tema=gelap] .dz-pindah,html[data-tema=gelap] .dz-biji{background:#1E1E1E;color:#EDEDED;border-color:#333}
+html[data-tema=gelap] .dz-akhir{border-left-color:#D9A441}
+html[data-tema=gelap] .dz-pintas button.on,html[data-tema=gelap] .dz-petak-ic{background:#20352A;color:#5FD39A}
+html[data-tema=gelap] .dz-isi>.dz-seg{background:#232625}
+html[data-tema=gelap] .dz-isi>.dz-seg button{color:#B9C4BE}
+html[data-tema=gelap] .dz-isi>.dz-seg button.on{background:#333A36;color:#fff}
+html[data-tema=gelap] .dz-h{color:#E4EAE7}
+html[data-tema=gelap] .dz-wirid{color:#EDEDED;border-color:#333}
+html[data-tema=gelap] .dz-wirid-t small,html[data-tema=gelap] .dz-petak small,html[data-tema=gelap] .dz-akhir span,html[data-tema=gelap] .dz-buka small,html[data-tema=gelap] .dz-jalan small,html[data-tema=gelap] .dz-usai p{color:#A9B5AE}
+html[data-tema=gelap] .dz-dok{background:linear-gradient(rgba(18,18,18,0),#121212 32%)}
+html[data-tema=gelap] .dz-biji.beres{background:#1F8A57}
+html[data-tema=gelap] .dz-biji circle{fill:#38423D}html[data-tema=gelap] .dz-biji circle.on,html[data-tema=gelap] .dz-biji.beres circle{fill:#E2B453}
+html[data-tema=gelap] .dz-jalan span{background:#333}
+html[data-tema=gelap] .dz-buka,html[data-tema=gelap] .dz-hadits{border-color:#333}
+html[data-tema=gelap] .dz-hadits summary,html[data-tema=gelap] .dz-usai button:not(.utama){color:#5FD39A}
+.dz-satu .qr-top>b{font-size:15.5px;line-height:1.25;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+/* pemandangan langit */
+.dz-waktu{position:relative;overflow:hidden;min-height:196px;box-shadow:0 14px 30px -18px rgba(11,40,40,.6)}
+.dz-waktu>*{position:relative;z-index:1}
+.dz-waktu>.dz-langit{position:absolute;right:0;top:0;z-index:0;width:62%;height:100%}
+.dz-langit .masjid{fill:#04241D;opacity:.3}
+.dz-langit .surya{fill:#FFD98A;opacity:.95}.dz-langit .halo{fill:#FFD98A;opacity:.18}
+.dz-langit .bulan{fill:#F8E7B0}.dz-langit .bintang{fill:#fff;opacity:.8}
+.dz-waktu h2,.dz-waktu p{text-shadow:0 1px 8px rgba(0,0,0,.28);max-width:74%}
+.dz-waktu p{max-width:66%}
+.dz-waktu .dz-untai{flex-wrap:nowrap;gap:2px;margin-top:22px}
+.dz-waktu .dz-untai i{flex:1;min-width:0;width:auto;height:auto;aspect-ratio:1;max-width:9px}
+.dz-waktu-k span{text-shadow:0 1px 6px rgba(0,0,0,.45)}
+/* petak berwarna */
+.dz-petak.hijau{--p:#0E7A4C;--pl:#E6F4EC}.dz-petak.toska{--p:#0B6E80;--pl:#E2F2F5}.dz-petak.emas{--p:#8A5A06;--pl:#FBF0D6}
+.dz-petak.nila{--p:#44489E;--pl:#EBECF9}.dz-petak.mawar{--p:#9C3A58;--pl:#F9E8ED}
+.dz-petak{position:relative;overflow:hidden;box-shadow:0 1px 2px rgba(16,40,28,.06),0 8px 20px -16px rgba(16,40,28,.35)}
+.dz-petak::after{content:"";position:absolute;right:-22px;top:-22px;width:68px;height:68px;background:var(--pl);clip-path:polygon(50% 0,62% 18%,85% 15%,82% 38%,100% 50%,82% 62%,85% 85%,62% 82%,50% 100%,38% 82%,15% 85%,18% 62%,0 50%,18% 38%,15% 15%,38% 18%)}
+.dz-petak .dz-petak-ic{background:var(--pl);color:var(--p)}
+/* baris bernomor: kartu dengan nomor dalam bintang delapan */
+.dz .dz-daftar{display:flex;flex-direction:column;gap:8px;border:0}
+.dz .dz-baris{background:#fff;border:0;border-radius:16px;padding:12px 14px;box-shadow:0 1px 2px rgba(16,40,28,.06)}
+.dz .dz-baris-no{width:36px;height:36px;flex:none;display:inline-flex;align-items:center;justify-content:center;background:#EAF5EF;font-size:13px;clip-path:polygon(50% 0,64% 15%,85% 15%,85% 36%,100% 50%,85% 64%,85% 85%,64% 85%,50% 100%,36% 85%,15% 85%,15% 64%,0 50%,15% 36%,15% 15%,36% 15%)}
+/* bacaan satu per satu */
+.dz-satu .dz-list{min-height:calc(100dvh - 330px);justify-content:center}
+.dz-satu .dz-item.tunggal{position:relative;padding:22px 18px 14px;border-radius:24px}
+.dz-satu .dz-item.tunggal::before{content:"";position:absolute;inset:7px;border:1px solid rgba(184,137,58,.34);border-radius:18px;pointer-events:none}
+.dz-satu .dz-item.tunggal>*{position:relative}
+.dz-pisah{display:flex;align-items:center;gap:10px;margin:8px 12px 14px}
+.dz-pisah::before,.dz-pisah::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(184,137,58,.55))}
+.dz-pisah::after{transform:scaleX(-1)}
+.dz-pisah i{width:11px;height:11px;background:#C99A3E;clip-path:polygon(50% 0,64% 15%,85% 15%,85% 36%,100% 50%,85% 64%,85% 85%,64% 85%,50% 100%,36% 85%,15% 85%,15% 64%,0 50%,15% 36%,15% 15%,36% 15%)}
+/* untaian melingkar */
+.dz-usai-l{position:relative;width:132px;height:132px;display:flex;align-items:center;justify-content:center;color:#0E7A4C}
+.dz-usai-l .dz-lingkar{position:absolute;inset:0;width:100%;height:100%}
+.dz-usai-l circle{fill:#D9A441}
+.tb-bulat{position:relative}
+.tb-bulat .dz-lingkar{position:absolute;inset:-28px;width:calc(100% + 56px);height:calc(100% + 56px);pointer-events:none}
+.tb-bulat circle{fill:#D5E2DB}.tb-bulat circle.on{fill:#D9A441}
+/* Asmaul Husna: dua kolom */
+.dz .dz-ah-list{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0;padding:4px 14px;background:none}
+.dz .dz-ah{position:relative;flex-direction:column;justify-content:flex-start;gap:4px;padding:14px 10px 12px;border:0;border-radius:18px;background:#fff;text-align:center;box-shadow:0 1px 2px rgba(16,40,28,.06)}
+.dz .dz-ah-no{position:absolute;left:8px;top:8px;width:24px;height:24px;border:0;background:#FBF0D6;color:#8A5A06;font-size:10.5px;border-radius:50%}
+.dz .dz-ah-ar{order:-1;max-width:100%;margin:14px 0 0;text-align:center}
+.dz .dz-ah-t{flex:none;align-items:center}
+html[data-tema=gelap] .dz .dz-baris,html[data-tema=gelap] .dz .dz-ah{background:#1E1E1E;box-shadow:none}
+html[data-tema=gelap] .dz .dz-baris-no{background:#20352A}
+html[data-tema=gelap] .dz-petak{--pl:#2A2F2C!important;box-shadow:none}
+html[data-tema=gelap] .dz-petak.hijau{--p:#6FD8A6}html[data-tema=gelap] .dz-petak.toska{--p:#6FCBDC}html[data-tema=gelap] .dz-petak.emas{--p:#E8BE66}html[data-tema=gelap] .dz-petak.nila{--p:#AEB2F5}html[data-tema=gelap] .dz-petak.mawar{--p:#F0A0B8}
+html[data-tema=gelap] .dz .dz-ah-no{background:#2A2416;color:#E2C27A}
+html[data-tema=gelap] .tb-bulat circle{fill:#38423D}html[data-tema=gelap] .tb-bulat circle.on{fill:#E2B453}
