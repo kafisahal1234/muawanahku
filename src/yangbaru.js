@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v17.9", tgl: "25 Des 2026", penting: false,
+    staf: ["Maktabah: Ihya' 'Ulumiddin bertambah Kitab Takut dan Harap, 59 halaman berharakat dan diterjemah. Disusun dengan bantuan AI, perlu dicek kembali."],
+    wali: ["Maktabah: Ihya' 'Ulumiddin bertambah Kitab Takut dan Harap, 59 halaman berharakat dan diterjemah. Disusun dengan bantuan AI, perlu dicek kembali."] },
   { v: "v17.8", tgl: "25 Des 2026", penting: false,
     staf: ["Nashaihul 'Ibad: beberapa kata syarah yang terlewat di dua halaman ditambahkan"],
     wali: ["Nashaihul 'Ibad: beberapa kata syarah yang terlewat di dua halaman ditambahkan"] },
