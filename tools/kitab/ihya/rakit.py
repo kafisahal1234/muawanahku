@@ -135,7 +135,14 @@ BAG = [("muqad", "Muqaddimah", "خُطْبَةُ الْكِتَابِ"), ("ilmu1
        ("saf0", "Safar: Muqaddimah", "كِتَابُ آدَابِ السَّفَرِ"),
        ("saf1", "Safar, bab 1: Manfaat dan niat safar", "فَوَائِدُ السَّفَرِ وَنِيَّتُهُ"),
        ("saf2", "Safar, bab 1: Adab musafir", "آدَابُ الْمُسَافِرِ"),
-       ("saf3", "Safar, bab 2: Keringanan safar, kiblat, dan waktu shalat", "رُخَصُ السَّفَرِ وَأَدِلَّةُ الْقِبْلَةِ وَالْأَوْقَاتِ")]
+       ("saf3", "Safar, bab 2: Keringanan safar, kiblat, dan waktu shalat", "رُخَصُ السَّفَرِ وَأَدِلَّةُ الْقِبْلَةِ وَالْأَوْقَاتِ"),
+       ("sam0", "Kitab Sama' dan Wajd: muqaddimah", "كِتَابُ آدَابِ السَّمَاعِ وَالْوَجْدِ"),
+       ("sam1", "Sama', bab 1: Pendapat para ulama", "أَقَاوِيْلُ الْعُلَمَاءِ فِي السَّمَاعِ"),
+       ("sam2", "Sama', bab 1: Dalil bolehnya dan sebab yang mengharamkan", "الدَّلِيْلُ عَلٰى إِبَاحَةِ السَّمَاعِ"),
+       ("sam3", "Sama', bab 1: Dalil yang mengharamkan dan jawabannya", "حُجَجُ الْقَائِلِيْنَ بِالتَّحْرِيْمِ"),
+       ("sam4", "Sama', bab 2: Memahami yang didengar", "الْمَقَامُ الْأَوَّلُ: الْفَهْمُ"),
+       ("sam5", "Sama', bab 2: Wajd", "الْمَقَامُ الثَّانِيْ: الْوَجْدُ"),
+       ("sam6", "Sama', bab 2: Adab mendengarkan", "الْمَقَامُ الثَّالِثُ: آدَابُ السَّمَاعِ")]
 d = {"id": "ihya", "judul": "Ihya' Ulumiddin", "ar": "إِحْيَاءُ عُلُوْمِ الدِّيْنِ", "satuan": "Halaman", "bagian": [{"id": i, "j": j, "ar": a, "fasal": [f["n"] for f in fasal if f["b"] == i]} for i, j, a in BAG if tulis[i]],
      "fasal": [{k: v for k, v in f.items() if k != "b"} for f in fasal]}
 OUT = os.path.join(D, "../../../src/kitab_ihya.js")
