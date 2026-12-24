@@ -1,4 +1,4 @@
-// v12.7 Judul Kitab/Bab/Fasal yang tertulis di awal paragraf naskah: ditampilkan terpisah dengan tanda judul. Teks tidak diubah, hanya jumlah kata judulnya yang dicatat.
+// v12.8 Judul Kitab/Bab/Fasal yang tertulis di awal paragraf naskah: ditampilkan terpisah dengan tanda judul. Teks tidak diubah, hanya jumlah kata judulnya yang dicatat.
 // Bukan judul (daftar isi di mukadimah, kalimat biasa atau sambungan halaman yang kebetulan diawali kata itu):
 const BUKAN = {
   talim: ["0.2"], adabdunya: ["0.3", "0.4", "0.5", "0.6", "0.7"],
