@@ -50,3 +50,14 @@ html[data-tema=gelap] .ht-tgl{color:#F6DA92}
 @keyframes kilau{to{transform:translateX(260%)}}
 @keyframes kartuNaik{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @keyframes khatimMuncul{from{transform:rotate(-180deg) scale(.2);opacity:0}to{transform:none;opacity:1}}
+
+/* v9.91 poles seluruh aplikasi: kepala layar, nama panjang, HP kecil, mode gelap */
+.sub-h .sub-row{padding-top:5px;padding-bottom:5px}
+.sub-h:not(.bigt) .sub-t h1{white-space:normal;line-height:1.22;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sub-tanya{position:relative}
+.sub-tanya::after{content:"";position:absolute;inset:-7px}
+.rb-t b{white-space:normal;overflow-wrap:anywhere}
+.ig-top .ij-cari{min-width:0}
+.iq-ringkas{grid-template-columns:repeat(6,minmax(0,1fr)) minmax(0,1.6fr)}
+@media (max-width:340px){.iq-ringkas{gap:3px}.iq-ringkas span small{font-size:9.5px;letter-spacing:-.02em}}
+html[data-tema=gelap] .ar-chips.lengket{background:#272f2a}

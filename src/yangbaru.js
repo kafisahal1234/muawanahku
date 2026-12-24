@@ -9,9 +9,15 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
-  { v: "v9.89", tgl: "24 Des 2026", penting: false,
+  { v: "v9.93", tgl: "24 Des 2026", penting: false,
     staf: ["Maktabah: dua kitab dari Ihya' Ulumiddin lengkap, 69 halaman baru. Kitab Adab Persaudaraan: memilih sahabat, delapan hak sahabat, serta hak sesama muslim, tetangga, kerabat, orang tua, dan anak. Kitab Adab 'Uzlah: manfaat menyendiri dan manfaat bergaul, serta kapan memilih yang mana."],
     wali: ["Kitab Adab Persaudaraan (hak sahabat, tetangga, orang tua, dan anak) dan Kitab Adab 'Uzlah (menyendiri dan bergaul) dari Ihya' Ulumiddin kini bisa dibaca di Maktabah."] },
+  { v: "v9.92", tgl: "24 Des 2026", penting: false,
+    staf: ["Kitab baru di Maktabah: Al-Hikam, berharakat dan diterjemah. Terjemahnya disusun dengan bantuan AI, perlu dicek kembali."],
+    wali: ["Kitab baru di Maktabah: Al-Hikam, berharakat dan diterjemah. Terjemahnya disusun dengan bantuan AI, perlu dicek kembali."] },
+  { v: "v9.91", tgl: "24 Des 2026", penting: false, staf: ["Tampilan dirapikan: judul layar dan nama panjang tidak terpotong, lebih pas di HP kecil dan mode gelap."], wali: ["Tampilan dirapikan: judul layar dan nama panjang tidak terpotong, lebih pas di HP kecil dan mode gelap."] },
+  { v: "v9.90", tgl: "24 Des 2026", penting: true, staf: ["Kuis kini bernama Arena Ilmu. Ada Praktik ibadah: tonton gerakan wudhu, tayammum, dan sholat, susun urutannya, lalu praktikkan.", "Jalan hari ini memandu 4 langkah, ditambah misi nyata setiap hari."], wali: ["Kuis kini bernama Arena Ilmu. Ada Praktik ibadah: tonton gerakan wudhu, tayammum, dan sholat, susun urutannya, lalu praktikkan.", "Jalan hari ini memandu 4 langkah, ditambah misi nyata setiap hari."] },
+  { v: "v9.89", tgl: "24 Des 2026", penting: false, staf: ["Al-Amtsilah At-Tashrifiyah dilengkapi: wazan mazid untuk bina' selain shahih."], wali: ["Al-Amtsilah At-Tashrifiyah dilengkapi: wazan mazid untuk bina' selain shahih."] },
   { v: "v9.88", tgl: "24 Des 2026", penting: true, staf: ["Membaca kitab: cubit dua jari untuk memperbesar huruf, atau ketuk tombol A+ dan A-. Di buku PDF ada tombol + dan −."], wali: ["Membaca kitab: cubit dua jari untuk memperbesar huruf, atau ketuk tombol A+ dan A-. Di buku PDF ada tombol + dan −."] },
   { v: "v9.87", tgl: "24 Des 2026", penting: false, staf: ["Al-Amtsilah At-Tashrifiyah ditambah: bina' selain shahih, fi'il majhul dan nahi, serta tashrif isim."], wali: ["Al-Amtsilah At-Tashrifiyah ditambah: bina' selain shahih, fi'il majhul dan nahi, serta tashrif isim."] },
   { v: "v9.86", tgl: "24 Des 2026", penting: false, staf: ["Nurul Yaqin kini lengkap: 272 halaman berharakat dan berterjemah."], wali: ["Nurul Yaqin kini lengkap: 272 halaman berharakat dan berterjemah."] },
