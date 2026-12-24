@@ -297,21 +297,22 @@ def rumah_arab(x, y, l, d, t, benih=0, putar=0, w="#D9B486"):
 def makkah():
     """kota lama di lembah gunung, dengan Ka'bah"""
     gundukan(PASIR(), -5, 30, 60, .12, 1.6); [gunung(x, y, l, t, s) for x, y, l, t, s in ((-14, 34, 14, 10, 1), (8, 38, 17, 12, 2), (24, 32, 13, 9, 3), (-30, 36, 15, 10, 4))]
-    h = bahan("#17171A", .85, "kain", "#1E1E22"); em = bahan("#D6A73A", .35, kilau=.8); kotak(0, 9.5, 0, 2.9, 2.9, 3.3, h, .02); kotak(0, 9.5, 2.3, 2.93, 2.93, .26, em, .004); kotak(.75, 8.03, .55, .55, .04, 1.15, em, .01); kotak(0, 9.5, -.02, 3.4, 3.4, .22, bahan("#E9DFCB", .7, "kasar", "#D8CBB2", 2))
+    h = bahan("#17171A", .85, "kain", "#1E1E22"); kotak(0, 9.5, 0, 2.9, 2.9, 3.3, h, .02); kotak(.75, 8.03, .55, .55, .04, 1.15, bahan("#8A5A2E", .6, "kayut", "#5E3A1E"), .01); kotak(0, 9.5, -.02, 3.4, 3.4, .22, bahan("#E9DFCB", .7, "kasar", "#D8CBB2", 2))
     for i, (x, y, l, t) in enumerate(((-4.6, 8, 2.2, 1.9), (-7.4, 10, 2.4, 2.3), (-3.9, 12.8, 2, 1.8), (4.7, 8.4, 2.3, 2.0), (7.4, 10.8, 2.5, 2.4), (4.2, 13.4, 2.2, 1.9), (-9.5, 14, 2.4, 2.1), (9.6, 15, 2.6, 2.3))): rumah_arab(x, y, l, 2, t, i)
-    kurma(-2.75, 4.2, 2.5, 1); kurma(3.0, 5.0, 2.7, 2); langit("#6DB4E4", "#F3E3C4", 1.05); awan(3, 7, y=90); sinar(-8, -6, 9, 3.6, 1.5, "#FFE9C4", "SUN", (0, 3, 0))
+    kurma(-2.75, 4.2, 2.5, 1); kurma(3.0, 5.0, 2.7, 2); langit("#46A3E6", "#F3E3C4", 1.05); awan(3, 7, y=90); sinar(-8, -6, 9, 3.6, 1.5, "#FFE9C4", "SUN", (0, 3, 0))
 def gua():
     """Jabal Nur menjelang malam: mulut gua dan kota di kejauhan"""
     gundukan(bahan("#8F7560", .95, "kasar", "#6E5847", 1, .1), -5, 8, 40, .35, .9); b = bahan("#86705F", .95, "kasar", "#5E4C40", 1.2, .1); R = random.Random(4)
     for i in range(26):
         a = R.uniform(0, 1); x = -3.6 + a * 2.6 + R.uniform(-.5, .5); y = 2.0 + R.uniform(0, 1.4); bola(x - .4, y, R.uniform(0, 2.1) * (1 - a * .4), R.uniform(.45, .85), b, (1.1, 1, .85), .6)
     bola(-1.45, 1.35, 1.75, .75, b, (1.35, 1, .5), .6); bola(-1.75, 1.42, .55, .62, bahan("#120C0A", 1, kilau=0), (.75, .4, 1.15)); [bola(R.uniform(1.2, 3.6), R.uniform(1.4, 3), .02, R.uniform(.12, .38), b, (1.2, 1, .8), .6) for _ in range(12)]
-    [gunung(x, y, l, t, s, "#5B5672", "#454058") for x, y, l, t, s in ((10, 60, 20, 11, 2), (-8, 70, 24, 13, 5), (34, 64, 18, 10, 3))]; R2 = random.Random(9); [bola(R2.uniform(1, 16), 45, R2.uniform(-.6, .8), .09, bahan("#FFCB6B", 1, pijar=8)) for _ in range(38)]
-    langit("#10204A", "#C98463", .75); [bola(R.uniform(-17, 17), 80, R.uniform(14, 32), R.uniform(.06, .15), bahan("#FFF6D8", 1, pijar=9)) for _ in range(60)]; sinar(8, 9, 5, 1.4, 4, "#FFB98A", "SUN", (0, 0, 0)); sinar(-2, -4, 4, 120, 2.5, "#9DB0E8"); sinar(-1.75, 1.0, .8, 5, .2, "#FFD9A0", "POINT")
+    [gunung(x, y, l, t, s, "#5B5672", "#454058") for x, y, l, t, s in ((10, 60, 20, 11, 2), (-8, 70, 24, 13, 5), (34, 64, 18, 10, 3))]; R2 = random.Random(9); [bola(R2.uniform(1, 16), 45, R2.uniform(.1, .9), .09, bahan("#FFCB6B", 1, pijar=8)) for _ in range(38)]
+    kotak(0, 50, -.5, 200, 90, .1, bahan("#5B4A42", 1), 0); langit("#1B3A86", "#E79A6B", 1.25); [bola(R.uniform(-17, 17), 80, R.uniform(14, 32), R.uniform(.06, .15), bahan("#FFF6D8", 1, pijar=9)) for _ in range(60)]; sinar(8, 9, 5, 1.4, 4, "#FFB98A", "SUN", (0, 0, 0)); sinar(-2, -4, 4, 520, 2.5, "#B4C4F5"); sinar(-1.75, .9, .8, 40, .2, "#FFC67A", "POINT")
 def padang():
     """jalan hijrah: padang pasir, kurma, dan gunung batu"""
+    kotak(0, 120, -.6, 400, 200, .1, PASIR(), 0)
     gundukan(PASIR(), -5, 40, 90, 1.0, 5.5, z=-.28); kotak(0, -.6, -.1, 40, 4.6, .1, PASIR(), 0); [gunung(x, y, l, t, s, "#B98A62", "#91684A") for x, y, l, t, s in ((-22, 60, 20, 10, 1), (20, 64, 24, 12, 2), (0, 75, 18, 7, 6))]; kurma(-2.7, 4.2, 2.9, 1); kurma(-3.7, 5.6, 3.3, 3); kurma(3.2, 7, 3.2, 5)
-    b = bahan("#A9805C", .95, "kasar", "#81603F", 1.2, .1); [bola(x, y, .05, r, b, (1.3, 1, .8), .6) for x, y, r in ((2.4, 2.2, .32), (2.95, 2.5, .22), (-1.2, 3.4, .2), (1.4, 4.6, .3))]; langit("#5BA9E2", "#FBE6BE", 1.1); awan(3, 5, y=90); sinar(-9, -5, 7, 3.6, 1.2, "#FFE4B5", "SUN", (0, 2, 0))
+    b = bahan("#A9805C", .95, "kasar", "#81603F", 1.2, .1); [bola(x, y, .05, r, b, (1.3, 1, .8), .6) for x, y, r in ((2.4, 2.2, .32), (2.95, 2.5, .22), (-1.2, 3.4, .2), (1.4, 4.6, .3))]; langit("#3FA0E8", "#FBE6BE", 1.1); awan(3, 5, y=90); sinar(-9, -5, 7, 3.6, 1.2, "#FFE4B5", "SUN", (0, 2, 0))
 def madinah():
     """kebun kurma, rumah tanah, dan masjid sederhana beratap pelepah"""
     gundukan(PASIR(), -5, 30, 60, .10, 1.6); b = bahan("#CFA574", .95, "bata", "#BE9260", 2.2, .1); kotak(0, 6.4, 0, 5.2, .35, 1.75, b, .03); kotak(-2.5, 8, 0, .3, 3.4, 1.75, b, .03); kotak(2.5, 8, 0, .3, 3.4, 1.75, b, .03); bidang([lengkung(0, .95, 0, 1.45, runcing=.06)], bahan("#3A2616", .9), .04, 6.19)
@@ -319,14 +320,14 @@ def madinah():
     o = kotak(0, 5.9, 1.8, 5.5, 1.25, .06, bahan("#8A8A48", .95, "kasar", "#A9995A", 3)); R = random.Random(3)
     for i in range(170): o = kotak(R.uniform(-2.8, 2.8), R.uniform(5.25, 6.5), 1.85 + R.uniform(0, .05), R.uniform(.5, .9), .05, .012, bahan(R.choice(["#7C8A45", "#98985A", "#B2A162"]), .9), 0, R.uniform(50, 130))
     rumah_arab(-5.2, 8.5, 2.3, 2, 1.8, 1); rumah_arab(5.4, 9, 2.4, 2, 2.0, 2); rumah_arab(8.4, 12, 2.4, 2, 2.0, 3); [kurma(x, y, t, i) for i, (x, y, t) in enumerate(((-2.9, 3.8, 2.7), (3.1, 4.0, 2.9), (-4.2, 10.5, 4), (4.0, 12, 4.4), (-7, 12, 4.2), (1.2, 14, 4.6), (-1.6, 13, 4.3), (7, 8, 3.6)))]; rumput(-3.6, -2, 3.2, 4.4, 900, 3, "#7FA24E", "#B2BE6B", .14); rumput(2.4, 3.9, 3.4, 4.6, 900, 4, "#7FA24E", "#B2BE6B", .14)
-    [gunung(x, y, l, t, s, "#B98A62", "#91684A") for x, y, l, t, s in ((-20, 60, 20, 9, 1), (18, 64, 24, 10, 2))]; langit("#5BA9E2", "#FBE9C8", 1.1); awan(4, 5, y=90); sinar(-8, -6, 9, 3.6, 1.5, "#FFEBCB", "SUN", (0, 3, 0))
+    [gunung(x, y, l, t, s, "#B98A62", "#91684A") for x, y, l, t, s in ((-20, 60, 20, 9, 1), (18, 64, 24, 10, 2))]; langit("#3FA0E8", "#FBE9C8", 1.1); awan(4, 5, y=90); sinar(-8, -6, 9, 3.6, 1.5, "#FFEBCB", "SUN", (0, 3, 0))
 
 
 TEMPAT = {"asrama": asrama, "asramaMalam": lambda: asrama(True), "halaqah": halaqah, "jalan": jalan, "sekolah": sekolah, "masjid": masjid, "malam": malam, "kamar": kamar, "dapur": dapur, "makan": makan, "pasar": pasar, "wudhu": wudhu, "makkah": makkah, "gua": gua, "padang": padang, "madinah": madinah}
 
 
 def gambar(k, keluar, cepat):
-    t0 = time.time(); _B.clear(); bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; r = sc.render; r.engine = "CYCLES"; sc.cycles.samples = 24 if cepat else 96; sc.cycles.use_denoising = True; sc.cycles.max_bounces = 6; r.threads_mode = "FIXED"; r.threads = os.cpu_count(); sc.view_settings.view_transform = "AgX"; sc.view_settings.look = "AgX - Punchy"; sc.view_settings.exposure = .45
+    t0 = time.time(); _B.clear(); bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; r = sc.render; r.engine = "CYCLES"; sc.cycles.samples = 24 if cepat else 56; sc.cycles.use_denoising = True; sc.cycles.max_bounces = 6; r.threads_mode = "FIXED"; r.threads = os.cpu_count(); sc.view_settings.view_transform = "AgX"; sc.view_settings.look = "AgX - Punchy"; sc.view_settings.exposure = .45
     w = bpy.data.worlds.new("w"); sc.world = w; w.use_nodes = True; TEMPAT[k]()
     c = bpy.data.cameras.new("c"); o = bpy.data.objects.new("c", c); bpy.context.collection.objects.link(o); sc.camera = o; r.resolution_x, r.resolution_y = (720, 420) if cepat else (1440, 840); c.sensor_fit = "HORIZONTAL"; c.sensor_width = 36; c.lens = 36 / LEBAR * JARAK; o.location = (0, -JARAK, MATA); o.rotation_euler = (math.pi / 2, 0, 0); c.shift_y = -(MATA - (TINGGI / 2 - DASAR)) / LEBAR; c.clip_end = 400
     c.dof.use_dof = True; c.dof.focus_distance = JARAK + 1; c.dof.aperture_fstop = 5.6; r.filepath = os.path.abspath(f"{keluar}/{k}.png"); r.image_settings.file_format = "PNG"; bpy.ops.render.render(write_still=True); print(k, round(time.time() - t0), "detik", flush=True)
