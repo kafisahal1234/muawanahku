@@ -71,7 +71,7 @@ Berlaku untuk semua kitab, supaya judul tidak terbaca sebagai isi.
 
 | Bagian | Tampilan |
 |---|---|
-| Awal kitab atau bab (كتاب, باب) | pita penuh berwarna sampul kitab (`w` di `maktabah_data.js`) |
+| Awal kitab atau bab (كتاب, باب) | pita penuh berwarna sampul kitab (`warnaKitab(m)` di `src/sampul.js`) |
 | Fasal (فصل) dan judul halaman | bingkai muda dari warna yang sama |
 | Pembukaan (muqaddimah) dan penutup (khatimah) | bingkai emas |
 
@@ -80,6 +80,14 @@ Berlaku untuk semua kitab, supaya judul tidak terbaca sebagai isi.
 - Setiap kitab sebaiknya punya pembukaan dan penutup, **tetapi hanya dari naskah asli pengarang atau pensyarahnya**. Yang belum ikut tersalin ditambahkan di `src/ujung_kitab.js` (`UJUNG`, wajib ber-`sumber`); penutup yang menyambung di halaman terakhir ditandai lewat `LETAK_TUTUP`.
 - Memang tidak ada di naskah sumber kita, jangan dikarang: penutup Nihayatuz Zain dan Nashaihul 'Ibad, muqaddimah Al-Amtsilah At-Tashrifiyah; Al-Ajurumiyah dan Al-Hikam langsung ke isi; Al-Jaziri hanya juz 1 sampai 4.
 - Kitab bertahap (Ihya', Adabud Dunya wad Din): penutup ditambahkan saat kitabnya selesai.
+
+### Sampul dan bagian depan
+Permintaan pemilik 24 Des 2026: kitab dibuka seperti buku, tidak langsung ke isi.
+- Urutannya: **sampul → halaman judul → kata pengantar → daftar isi → pembukaan → isi → penutup** (`BagianDepan` di `src/maktabah.js`). Yang melanjutkan bacaan langsung ke halaman terakhirnya.
+- Sampul digambar aplikasi (`src/sampul.js`), bukan foto cetakan: judul Arab, judul Latin, pengarang, bidang.
+- Semua daftar kitab **berkelompok per bidang** menurut urutan `FAN`, lalu yang lengkap lebih dulu (`daftarKitab()`).
+- **Warna menurut bidang ilmu**, ditulis sekali di `FAN[].w` (`src/maktabah_data.js`). Jangan menulis `w` per kitab. Bidang baru perlu `w` dan jumlah sudut bintang di `SUDUT`.
+- Kitab baru: sampul dan daftar isi terbentuk sendiri; tulis kata pengantarnya di `src/pengantar_kitab.js`. Alasan penulisan hanya dari muqaddimah kitab itu sendiri, kutipan sama persis dengan terjemahnya; bila tidak ada, cukup keterangan kitab. Periksa: `node tools/kitab/cek_pengantar.mjs` harus "SALAH 0".
 
 ### Menambah atau melanjutkan kitab
 1. Sumber dan alat di `tools/kitab/<k>/`, hasilnya `src/kitab_<k>.js`. Contoh ringkas: `tools/kitab/nawabigh/`; kitab panjang: `tools/kitab/ihya/LANJUTAN.md`; kitab tanpa harakat: `tools/kitab/draf.py` dan `tulis.py`; teks Arab saja: `tools/kitab/teks/`.
