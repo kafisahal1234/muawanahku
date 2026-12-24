@@ -1,7 +1,8 @@
 // v11.3 Games Islami, bagian seni: Mewarnai, Papan gambar, Hubungkan titik, Tulis ABC, Tulis hijaiyah, Gosok dan tebak.
 // Hasil gambar tidak dikirim ke mana pun; disimpan hanya bila tombol Simpan ditekan.
 import { useState, useEffect, useRef } from "preact/hooks";
-import { html, Icon, toast } from "./ui.js";
+import { html, Icon } from "./ui.js";
+import { toast } from "./store.js";
 import { Gb, WARNA, alamatGambar } from "./kuis_rupa.js";
 import { bunyi, bicara } from "./kuis_suara.js";
 import { getar } from "./kuis_dasar.js";

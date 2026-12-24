@@ -1,3 +1,4 @@
+// v11.3b tambahan: ide menggambar, abjad, pilihan jawaban film dan cuaca hati
 // v11.3 Tiap kalimat punya tokoh (s, daftar TOKOH di src/gi_isi.js) supaya suaranya beragam dan berlagak.
 // v9.49 Daftar kalimat yang direkam untuk kuis (Google Cloud Text-to-Speech, suara Indonesia).
 //  k = kelompok (sorak, dipilih acak di aplikasi) atau "" (kalimat tetap, dicari lewat sidik teksnya)
