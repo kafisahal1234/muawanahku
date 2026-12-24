@@ -40,5 +40,9 @@ HAL = [(1, "Jiwa Perlu Dididik", "أَدَبُ النَّفْسِ"),
        (651, "Ujian sebagai Tanda Keutamaan", "الْمِحَنُ دَلِيْلُ الْفَضْلِ"),
        (668, "Mengenal Watak Dunia", "مَعْرِفَةُ الدُّنْيَا"),
        (683, "Yang Memperberat Kesedihan", "أَسْبَابُ الْجَزَعِ"),
-       (707, "Menanti Kelapangan", "انْتِظَارُ الْفَرَجِ")]
+       (707, "Menanti Kelapangan", "انْتِظَارُ الْفَرَجِ"),
+       (731, "Fasal 3: Musyawarah", "الْمَشُوْرَةُ"),
+       (739, "Lima Sifat Penasihat", "خِصَالُ أَهْلِ الْمَشُوْرَةِ"),
+       (759, "Keutamaan dan Cara Bermusyawarah", "آدَابُ الْمُشَاوَرَةِ"),
+       (779, "Kewajiban Pemberi Saran", "حَقُّ الْمُسْتَشِيْرِ")]
 GANTI = {24: "فألهمها فجورها وتقواها", 686: "لكيلا تأسوا على ما فاتكم ولا تفرحوا بما آتاكم"}
