@@ -1,4 +1,4 @@
-# Uji menu Dzikir (v9.94: beranda menurut waktu, tab Wirid/Doa/Kitab/Hadits, baca satu per satu, simpan, doa dari kitab),
+# Uji menu Dzikir (v9.96: beranda menurut waktu, tab Wirid/Doa/Hadits, cari pintar, baca satu per satu, simpan, doa dari kitab),
 # lanjut otomatis, mode daftar, selesai, Asmaul Husna, cari, mode gelap, layar 320.
 # Mode demo (data fiktif), tidak menulis ke Firebase. Perlu server http di dist (fetch dzikir.json): python3 -m http.server 8765 -d dist
 import asyncio, sys; sys.path.insert(0, "test")
@@ -33,13 +33,18 @@ async def main():
         await kembali(); await foto("dz6_beranda_lanjut")
         await pg.locator(".dz-pintas button:has-text('Tersimpan')").click(); await pg.wait_for_timeout(300); print("tersimpan:", await pg.locator(".dz-baris").count())
         await pg.locator('.dz-seg button:has-text("Doa")').click(); await pg.wait_for_timeout(300); print("kategori:", await pg.locator(".dz-petak").count()); await foto("dz7_doa")
-        await pg.locator('.dz-seg button:has-text("Kitab")').click(); await pg.wait_for_timeout(300); print("kitab:", await pg.locator(".dz-petak").count()); await foto("dz8_kitab")
-        await pg.locator('.dz-petak:has-text("Bepergian")').click(); await pg.wait_for_timeout(600); await foto("dz9_kitab_daftar")
-        await pg.locator(".dz-baris").first.click(); await pg.wait_for_timeout(1200); await foto("dz10_kitab_baca")
+        print("tab kitab:", await pg.locator('.dz-seg button:has-text("Kitab")').count())
+        await pg.locator('.dz-petak:has-text("Perjalanan")').click(); await pg.wait_for_timeout(600); await foto("dz9_kitab_daftar")
+        print("perjalanan:", await pg.locator(".dz-baris-t b").all_inner_texts())
+        await pg.locator(".dz-baris:has-text('safar')").first.click(); await pg.wait_for_timeout(1200); await foto("dz10_kitab_baca")
         await pg.locator(".dz-buka").click(); await pg.wait_for_timeout(2500); await foto("dz11_di_kitab")
         await pg.go_back(); await pg.wait_for_timeout(700); await kembali(); await kembali()
         await pg.locator('.dz-seg button:has-text("Hadits")').click(); await pg.wait_for_timeout(300); print("hadits:", await pg.locator(".dz-baris").count())
-        await pg.locator(".dz-cari input").fill("kesembuhan"); await pg.wait_for_timeout(300); print("cari:", await pg.locator(".dz-baris").count()); await pg.locator(".dz-cari input").fill("")
+        for i, q in enumerate(["doa apa kalau mau tidur", "doa orang sakit", "doa hutang", "doa orang tua", "do'a mau ujian", "doa hujan", "sholat duha", "rejeki", "doa naik motor", "kesembuhan", "doa sedih banget", "xyzzy"]):
+            await pg.locator(".dz-cari input").fill(q); await pg.wait_for_timeout(250)
+            print("cari", q, "->", await pg.locator(".dz-hasil").count(), (await pg.locator(".dz-hasil-t b").all_inner_texts())[:5])
+            if i == 0: await foto("dz18_cari")
+        await pg.locator(".dz-cari input").fill("")
         await pg.locator('.dz-seg button:has-text("Wirid")').click(); await pg.wait_for_timeout(300)
         await pg.locator('.dz-wirid:has-text("Asmaul Husna")').click(); await pg.wait_for_timeout(800); print("asmaul:", await pg.locator(".dz-ah").count()); await foto("dz16_asmaul"); await kembali()
         await pg.locator(".dz-pintas button:has-text('Tasbih')").click(); await pg.wait_for_timeout(500)
@@ -61,6 +66,14 @@ async def main():
         await pg.locator("[aria-label='Ganti terang / gelap']").first.click(); await pg.wait_for_timeout(400); await foto("dz13_gelap")
         await pg.locator('.dz-wirid:has-text("Sugro Petang")').click(); await pg.wait_for_timeout(900); await foto("dz14_fokus_gelap")
         await pg.set_viewport_size({"width": 320, "height": 640}); await pg.wait_for_timeout(300); await foto("dz15_kecil")
+        await pg.set_viewport_size({"width": 390, "height": 844}); await pg.goto(_demo.URL_DIST); await pg.wait_for_timeout(1500)
+        for _ in range(12):
+            if await pg.locator(".hi-tab").count(): break
+            await pg.mouse.move(195, 500); await pg.mouse.wheel(0, 500); await pg.wait_for_timeout(400)
+        await pg.wait_for_timeout(1200)
+        for t in ["Ayat", "Doa", "Kalam"]:
+            await pg.locator(f'.hi-tab button:text-is("{t}")').click(); await pg.wait_for_timeout(700); await pg.locator(".hi").screenshot(path=f"{OUT}/dz19_{t}.png")
+        await pg.locator(".hi-b.utama").click(); await pg.wait_for_timeout(3000); await foto("dz20_kitab_kalam")
         print("lebar:", await pg.evaluate("document.documentElement.scrollWidth"))
         print("galat:", errs); await br.close()
 asyncio.run(main())

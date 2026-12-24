@@ -8420,3 +8420,39 @@ html[data-tema=gelap] .dz-petak{--pl:#2A2F2C!important;box-shadow:none}
 html[data-tema=gelap] .dz-petak.hijau{--p:#6FD8A6}html[data-tema=gelap] .dz-petak.toska{--p:#6FCBDC}html[data-tema=gelap] .dz-petak.emas{--p:#E8BE66}html[data-tema=gelap] .dz-petak.nila{--p:#AEB2F5}html[data-tema=gelap] .dz-petak.mawar{--p:#F0A0B8}
 html[data-tema=gelap] .dz .dz-ah-no{background:#2A2416;color:#E2C27A}
 html[data-tema=gelap] .tb-bulat circle{fill:#38423D}html[data-tema=gelap] .tb-bulat circle.on{fill:#E2B453}
+
+/* ===== v9.96 Dzikir & Doa: huruf Arab seperti mushaf, lebih mudah dibaca, hasil pencarian ===== */
+.dz .dz-isi>.dz-cari{height:52px;margin:2px 0 12px;border-radius:16px;box-shadow:0 8px 20px -18px rgba(16,40,28,.5)}
+.dz-contoh{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+.dz-contoh button{min-height:40px;padding:0 16px;border:1px solid #D5E2DB;border-radius:20px;background:#fff;color:#14503A;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.dz-h em{margin-left:8px;font-style:normal;font-size:12.5px;font-weight:600;color:#66736C}
+.dz-hasil{display:flex;align-items:flex-start;gap:12px;width:100%;padding:13px 14px;border:0;border-bottom:1px solid #EDF1EF;background:none;color:#1F2A24;font:inherit;text-align:left;cursor:pointer}
+.dz-hasil:last-child{border-bottom:0}
+.dz-hasil-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.dz-hasil-t b{font-size:15.5px;line-height:1.35}
+.dz-hasil-t small{font-size:12px;font-weight:600;color:#0E7A4C}
+.dz-hasil-t span{font-size:13.5px;line-height:1.5;color:#55645C;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* huruf Arab: LPMQ ditebalkan seperti mushaf, rata kanan-kiri */
+.dz .dz-ar,.dz-atur~.dz-ar{-webkit-text-stroke:.45px currentColor;color:#101A14;line-height:2.15;text-align:justify;text-align-last:right}
+.dz .dz-ar.pecah>span{display:block;text-align:justify;text-align-last:right;padding:1px 0}
+.dz .dz-ar.pecah>span+span{border-top:1px solid rgba(184,137,58,.18)}
+.dz .dz-ah-ar{text-align:center;text-align-last:center}
+.dz-ayat>div{padding:4px 0 10px}
+.dz-ayat>div+div{border-top:1px solid rgba(184,137,58,.28)}
+.dz-ayat .dz-ar{margin:8px 0 4px}
+.dz .dz-lt{font-size:15px;line-height:1.7;color:#0B6B43;margin:8px 0}
+.dz .dz-ti{font-size:16px;line-height:1.7;color:#27332C;margin:8px 0;text-align:left}
+.dz-satu .dz-list{justify-content:flex-start;min-height:0;padding:0 12px}
+.dz-satu .dz-item.tunggal{padding:14px 16px 12px;border-radius:20px}
+.dz-satu .dz-item.tunggal::before{display:none}
+.dz-satu .dz-item.tunggal .dz-ar{text-align:justify;text-align-last:center}
+.dz-satu .dz-item.tunggal .dz-ar.pecah>span,.dz-satu .dz-item.tunggal .dz-ayat .dz-ar{text-align-last:right}
+.dz-satu .dz-item.tunggal .dz-lt,.dz-satu .dz-item.tunggal>.dz-ti,.dz-satu .dz-item.tunggal .dz-ayat .dz-ti{text-align:left}
+html[data-tema=gelap] .dz .dz-ar{color:#F4F1EA;-webkit-text-stroke-width:.38px}
+html[data-tema=gelap] .dz .dz-lt{color:#6FD8A6}
+html[data-tema=gelap] .dz .dz-ti{color:#DADFDC}
+html[data-tema=gelap] .dz-contoh button{background:#1E1E1E;border-color:#333;color:#8FE0B6}
+html[data-tema=gelap] .dz-hasil{color:#EDEDED;border-color:#333}
+html[data-tema=gelap] .dz-hasil-t small{color:#6FD8A6}
+html[data-tema=gelap] .dz-hasil-t span,html[data-tema=gelap] .dz-h em{color:#A9B5AE}
+.hi-ar{-webkit-text-stroke:.4px currentColor}
