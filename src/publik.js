@@ -140,7 +140,7 @@ function AjakMasuk({ apa, onClose }) {
   return html`<${Sheet} open=${true} title="Khusus akun pondok" onClose=${onClose}>
     <div class="tm-ajak"><span class="tm-ajak-ic"><${Icon} n="heart" s=${26} w=${2.2} /></span>
       <p>${apa} hanya untuk ustadz dan wali santri yang sudah punya akun.</p>
-      <p class="small">Wali santri masuk dengan NIS ananda dan kata sandi dari pondok.</p>
+      <p class="small">Wali santri masuk dengan username dan kata sandi dari pondok.</p>
       <button type="button" class="btn primary full" onClick=${() => { onClose(); keHalamanMasuk(); }}>Masuk ke akun</button>
       <button type="button" class="btn ghost full" onClick=${onClose}>Nanti saja</button></div></${Sheet}>`;
 }
@@ -286,7 +286,7 @@ export function InfoPondok() {
         <button type="button" class="tm-tautan" onClick=${() => nav.go("ulasan")}><span class="tm-tautan-ic m-ul"><${Icon} n="star" s=${20} w=${2.2} /></span><span><b>Beri penilaian</b><small>Bintang 1 sampai 5 dan ulasan</small></span><${Icon} n="right" s=${18} /></button>
         <button type="button" class="tm-tautan" onClick=${() => nav.go("privasi")}><span class="tm-tautan-ic m-ul"><${Icon} n="shield" s=${20} w=${2.2} /></span><span><b>Kebijakan Privasi</b><small>Data yang disimpan dan cara menghapusnya</small></span><${Icon} n="right" s=${18} /></button></div></section>
       ${identitasTamu() ? html`<section class="tm-b"><${Judul} t="Data Anda" /><${DataTamu} /></section>` : html`<${DataTamu} />`}
-      <section class="tm-b"><${Judul} t="Akun pondok" /><div class="tmp-l tmp-akun"><p>Akun dibuat oleh pondok. Ustadz masuk dengan username, wali santri dengan NIS ananda untuk melihat hafalan, kehadiran, dan rekapnya.</p>
+      <section class="tm-b"><${Judul} t="Akun pondok" /><div class="tmp-l tmp-akun"><p>Akun dibuat oleh pondok. Ustadz dan wali santri masuk dengan username dan kata sandi dari pondok. Wali bisa melihat hafalan, kehadiran, dan rekap ananda.</p>
         <button type="button" class="btn primary full" onClick=${keHalamanMasuk}>Masuk ke akun</button></div></section>
       <section class="tm-b"><${Judul} t="Tampilan" /><div class="tmp-l tmp-atur">
         <div><b>Warna layar</b><${Seg} items=${[["terang", "Terang"], ["gelap", "Gelap"], ["sistem", "Ikuti HP"]]} value=${temaSaatIni()} onChange=${v => { setTema(v); segar(); }} /></div>

@@ -20,6 +20,19 @@ const lupakan = p => { tulis(LS, diHP().filter(x => x.pemilik !== p)); const k =
 const namaAkun = () => { const u = nav.user; return u.kind === "wali" ? "Wali " + L.santriAman(u.id).nama : L.staffAman(u.id).nama; };
 const tandaSandi = () => String((S.sesi && S.sesi.h) || "").slice(0, 12); // hanya untuk tahu "kata sandi sudah berganti"
 
+// ---------- akun terakhir di perangkat ini: layar masuk cukup meminta kata sandi ----------
+// mq:akun-akhir = { u: username | NIS, nama } (nama hanya untuk staf; nama santri bagian kata sandi wali, jadi tidak disimpan). Kata sandi tidak pernah disimpan.
+const LS_AKHIR = "mq:akun-akhir";
+export const akunAkhir = () => { const x = baca(LS_AKHIR, null); return x && x.u ? x : null; };
+// yang tampil hanya sebagian: sya•••• / ••••029 (angka depan NIS sama untuk semua santri, jadi yang tampil angka belakang)
+export const samarkanAkun = u => { const t = String(u || ""), n = Math.min(3, Math.floor(t.length / 2)); return /^\d+$/.test(t) ? "••••" + t.slice(t.length - n) : t.slice(0, n) + "••••"; };
+export const lupakanAkhir = () => { try { localStorage.removeItem(LS_AKHIR); } catch (e) { } };
+export function ingatAkun() {
+  const k = nav.user; if (!k || (k.kind !== "staff" && k.kind !== "wali")) return;
+  const d = k.kind === "wali" ? L.santriById(k.id) : L.staffById(k.id), u = d && String((k.kind === "wali" ? d.nis : d.username) || "").trim(); if (!u) return;
+  const b = { u, nama: k.kind === "wali" ? "" : namaAkun() }, a = akunAkhir(); if (!a || a.u !== b.u || a.nama !== b.nama) tulis(LS_AKHIR, b);
+}
+
 // ---------- alat di HP ini ----------
 const UA = navigator.userAgent || "", IPAD = /iPad/.test(UA) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1), IPHONE = /iPhone/.test(UA);
 export const DI_APP_IOS = /MuawanahQuiOS/.test(UA);
@@ -160,10 +173,10 @@ function AjakIsi({ onTutup }) {
 export function useMasukSidik({ selesai, setErr }) {
   const alat = useAlat(), [sibuk, setSibuk] = useState(false), l = diHP(), bisa = !!alat && !!S.cloud;
   const mulai = async () => { if (sibuk) return; setErr(""); setSibuk(true); try { selesai(await masukSidik()); } catch (e) { setErr(pesanHP(e, true)); setSibuk(false); } };
-  return { bisa, ada: bisa && l.length > 0, nama: l.length === 1 ? l[0].nama : "", sibuk, mulai };
+  return { bisa, ada: bisa && l.length > 0, sibuk, mulai };
 }
-export const TombolSidik = ({ sd }) => html`<button type="button" class="l3-masuk l3-sidik" disabled=${sd.sibuk} onClick=${sd.mulai}><${Icon} n=${IKON} s=${26} w=${1.8} /><span>${sd.sibuk ? "Memeriksa…" : `Masuk dengan ${CARA}`}${sd.nama ? html`<small data-asli>${sd.nama}</small>` : null}</span></button>
-  <p class="l3-atau"><span>atau dengan kata sandi</span></p>`;
+// Tombol gambar muka / sidik jari di samping "Masuk". Belum aktif di perangkat ini → onBelum (lembar cara mengaktifkan).
+export const TombolSidik = ({ sd, onBelum }) => html`<button type="button" class=${"l3-sidik" + (sd.sibuk ? " sibuk" : "")} disabled=${sd.sibuk} aria-label=${sd.sibuk ? "Memeriksa…" : `Masuk dengan ${CARA}`} title=${`Masuk dengan ${CARA}`} onClick=${sd.ada ? sd.mulai : onBelum}><${Icon} n=${IKON} s=${28} w=${1.9} /></button>`;
 export const LembarSidik = ({ sd, onClose }) => html`<${Sheet} open title=${`Masuk dengan ${CARA}`} onClose=${onClose}><div class="sd-lembar">
   <p>Aktifkan dulu satu kali di perangkat ini:</p><ol><li>Masuk dengan kata sandi seperti biasa.</li><li>Buka menu <b>Akun</b>, lalu <b>Face ID & sidik jari</b>.</li><li>Ketuk <b>Aktifkan</b> dan ikuti petunjuk di layar.</li></ol>
   <p>Sudah pernah mengaktifkannya?</p><${Btn} icon=${IKON} onClick=${() => { onClose(); sd.mulai(); }}>Coba sekarang</${Btn}></div></${Sheet}>`;
