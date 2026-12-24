@@ -12,7 +12,8 @@ Catatan serah terima supaya siapa pun bisa meneruskan. Diperbarui setiap rilis.
 - Terbit juga: Kitab 'Aja'ibul Qalb / Keajaiban Hati (v11.0, n 924–983, `qlb0`–`qlb15`, `j29`–`j45`). Sumber teksnya edisi JK000001 (baris 36941–39088) karena edisi Shamela kehilangan banyak paragraf; potongan matan sesudah takhrij dicatat di `potong_jk.txt`.
 - Terbit juga: Kitab Riyadhatun Nafs / Latihan Jiwa (v11.3, n 984–1026, `rdh0`–`rdh11`, `j46`–`j56`). Sumber JK000001 baris 39089–40473, potongan matan sesudah takhrij di `potong_jk2.txt`.
 - Terbit juga: Kitab Kasrusy Syahwatain / Dua Syahwat (v11.5, n 1027–1059, `syh0`–`syh8`, `j57`–`j62`). Sumber JK000001 baris 40474–41684, potongan di `potong_jk3.txt`.
-- Sesudahnya: Kitab Afatul Lisan (JK000001 mulai baris 41685, n mulai 1060).
+- **SEDANG DIKERJAKAN (jangan dikerjakan dobel): Kitab Afatul Lisan / Bahaya Lidah** (JK000001 baris 41685–44226, n mulai 1060, bagian `lsn0` dst., cabang `claude/ihya-lisan`, mulai 24 Des ±20.50 WIB).
+- Sesudahnya: Kitab Dzammil Ghadhab (JK000001 mulai baris 44227).
 - Tafsir Jalalain juz 1–29: **dilewati dulu, jangan dikerjakan sampai pemilik aplikasi memintanya** (keputusan 23 Des 2026).
 
 ## Keputusan pemilik aplikasi
