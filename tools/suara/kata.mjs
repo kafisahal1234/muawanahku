@@ -1,10 +1,10 @@
-// v11.2 Tiap kalimat punya tokoh (s, daftar TOKOH di src/gi_isi.js) supaya suaranya beragam dan berlagak.
+// v11.3 Tiap kalimat punya tokoh (s, daftar TOKOH di src/gi_isi.js) supaya suaranya beragam dan berlagak.
 // v9.49 Daftar kalimat yang direkam untuk kuis (Google Cloud Text-to-Speech, suara Indonesia).
 //  k = kelompok (sorak, dipilih acak di aplikasi) atau "" (kalimat tetap, dicari lewat sidik teksnya)
 import { KUIS } from "../../src/kuis_soal.js";
-import { ucapanPandu, PETA, CERITA } from "../../src/petualang_isi.js";
+import { ucapanPandu, ucapanTokoh, PETA, CERITA } from "../../src/petualang_isi.js";
 import { ucapanGi } from "../../src/gi_isi.js";
-import { sidikKata } from "../../src/kuis_kata.js";
+import { sidikKata, idTokoh } from "../../src/kuis_kata.js";
 import { kalimatAnak, kataInggris, NAMA_WARNA, NAMA_BANGUN } from "../../src/kuis_anak.js";
 
 const SORAK = {
@@ -40,7 +40,8 @@ export const daftar = () => {
     if (ADIK.includes(tm) && q.k === "p") q.o.forEach(o => masuk(o.replace(/^#/, "") + ".", PEMBACA[tm]));
   }
   ucapanPandu().forEach(t => masuk(t, "lebah")); // lebah pemandu di Petualangan
-  [...PETA, ...CERITA].forEach((p, i) => p.l.forEach(x => masuk(x.x, BERGILIR[i % BERGILIR.length])));
+  [...PETA, ...CERITA].forEach((p, i) => p.l.forEach(x => x.k !== "adegan" && masuk(x.x, BERGILIR[i % BERGILIR.length])));
+  ucapanTokoh().forEach(([s, t]) => l.push({ id: idTokoh(s, t), k: "", t, s: "t_" + s })); // dialog cerita, satu suara per tokoh
   kalimatAnak().forEach((t, i) => masuk(t, KAKAK[i % KAKAK.length]));
   kataInggris().forEach(t => l.push({ id: sidikKata("en " + t), k: "", t, en: 1, s: "kakak" })); // dibacakan suara berbahasa Inggris
   return [...new Map(l.map(x => [x.id, x])).values()];

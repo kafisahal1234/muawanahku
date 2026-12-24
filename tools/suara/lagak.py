@@ -1,4 +1,4 @@
-# v11.2 Membuat rekaman lebih berlagak: naik-turun nada diperlebar (x) dan tinggi suara digeser (st, setengah nada) dengan PSOLA Praat.
+# v11.3 Membuat rekaman lebih berlagak: naik-turun nada diperlebar (x) dan tinggi suara digeser (st, setengah nada) dengan PSOLA Praat.
 # Bacaan tidak lagi datar, dan satu daftar suara bisa menjadi banyak tokoh (adik, kakek, lebah). Pakai: lagak.py masuk.wav keluar.wav <x> <st>
 import sys
 import numpy as np

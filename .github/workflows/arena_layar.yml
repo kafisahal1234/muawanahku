@@ -1,0 +1,52 @@
+name: Tangkapan layar Arena Ilmu
+
+# v11.2 Uji tampilan Arena Ilmu di HP dan laptop (terang dan gelap) pada cabang claude/arena-*, memakai data contoh.
+# Hasil (gambar + catatan uji) disimpan ke cabang claude/arena-layar-hasil supaya bisa dilihat tanpa mengunduh artefak.
+on:
+  push:
+    branches: ["claude/arena-**"]
+    paths: ["src/**", "test/**", "tools/suara/**", ".github/workflows/arena_layar.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: arena-layar
+  cancel-in-progress: true
+
+jobs:
+  layar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: npm ci --no-audit --no-fund
+      - run: python3 -m pip install --quiet pillow playwright && python3 -m playwright install --with-deps chromium
+      - run: python3 build.py
+      - name: Uji dan tangkapan layar
+        env: { PYTHONPATH: test/pwseed }
+        run: |
+          python3 -m http.server 8765 -d dist >/dev/null 2>&1 &
+          sleep 2
+          mkdir -p test/out/arena
+          { for a in "390" "1440" "390 gelap" "360"; do echo "== arena $a"; timeout 300 python3 test/arena_layar.py $a 2>&1 | tail -25; done
+            echo "== petualang"; timeout 400 python3 test/petualang_layar.py 390 cerita.antre cerita.setoran cerita.temuan cerita.rindu cerita.pesan peta.islam peta.wudhu pilah.hidup 2>&1 | tail -15
+            echo "== kuis cepat"; timeout 300 python3 test/kuis_cepat.py 2>&1 | tail -15; } > test/out/arena/catatan.txt
+          cat test/out/arena/catatan.txt
+          cp test/out/kuis_juara.png test/out/beranda.png test/out/arena/ 2>/dev/null || true
+      - name: Simpan ke cabang claude/arena-layar-hasil
+        if: always()
+        run: |
+          mkdir -p /tmp/hasil && cp -r test/out/arena/. /tmp/hasil/ && cp test/out/petualang/*.png /tmp/hasil/ 2>/dev/null || true
+          cd /tmp/hasil && git init -q && git checkout -q -b hasil
+          git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "Tangkapan layar Arena Ilmu ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" hasil:claude/arena-layar-hasil

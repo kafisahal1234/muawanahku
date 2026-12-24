@@ -5,6 +5,8 @@ export const TOKOH = {
   lebah: ["Zephyr", 1.4, 1.5, 1], sorak1: ["Fenrir", 1.4, 1, 1.08], sorak2: ["Zephyr", 1.5, 2, 1.08], sorak3: ["Sadachbia", 1.4, 1, 1.06], sorak4: ["Leda", 1.45, 3, 1.06], sorak5: ["Puck", 1.4, 2, 1.08],
   adik: ["Leda", 1.4, 4, 1], teman: ["Puck", 1.35, 4, 1], kakak: ["Autonoe", 1.3, 1, 1.02], ibu: ["Vindemiatrix", 1.2, 0, 1], ayah: ["Achird", 1.2, 0, 1], kakek: ["Charon", 1.3, -1, 0.95], besar: ["Charon", 1.45, -3, 0.92], mungil: ["Leda", 1.5, 6, 1.08], lucu: ["Fenrir", 1.5, 4, 1.04],
   cerita1: ["Callirrhoe", 1.3, 0, 0.98], cerita2: ["Sadachbia", 1.25, 0, 1], cerita3: ["Kore", 1.2, 0, 1], cerita4: ["Achird", 1.2, -0.5, 0.98], muda: ["Sadachbia", 1.25, 0.5, 1.05], dewasa: ["Sulafat", 1.2, 0, 1.02],
+  // tokoh cerita Petualangan (petualang_isi.js), suara dasarnya sama supaya tetap dikenali
+  t_narator: ["Achird", 1.25, 0, 1], t_adik: ["Puck", 1.35, 4, 1], t_teman: ["Fenrir", 1.35, 3, 1.03], t_santri: ["Sadachbia", 1.3, 3, 1], t_kakak: ["Zephyr", 1.3, 1, 1.02], t_ayah: ["Charon", 1.3, 0, 1], t_ibu: ["Sulafat", 1.3, 0, 1], t_guru: ["Sadaltager", 1.3, 0, 1], t_musyrif: ["Iapetus", 1.35, 0, 1.02], t_kakek: ["Algenib", 1.35, -1, 0.95], t_nenek: ["Gacrux", 1.35, 1, 0.95],
 };
 export const RUANG = [["seni", "Gambar dan tulis", "#D9468A"], ["gerak", "Gerak jari", "#E2703A"], ["pikir", "Pikir dan ingat", "#5B4A9E"], ["tebak", "Tebak-tebakan", "#2F7FC1"], ["angka", "Angka dan kata", "#1E8A6B"], ["hati", "Hati dan sahabat", "#B5476B"], ["coba", "Coba dan temukan", "#0E7490"]];
 /** id, nama, ruang, warna, ajakan (dibacakan), mode yang memakainya */
