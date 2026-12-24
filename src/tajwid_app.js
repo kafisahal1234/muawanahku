@@ -201,12 +201,12 @@ const KATA_VIDEO = { pengantar: /tajwid|tahsin|cara membaca|belajar (membaca|bac
   ghunnah: /ghunnah|gunnah|musyaddadah|tasydid/i, mim: /mim (mati|sukun)|syafawi|mimi/i, nun: /nun (mati|sukun)|tanwin|izhar|idzhar|ikhfa|iqlab|idgham/i,
   "alif-lam": /alif lam|qamariyah|syamsiyah/i, mad: /\bmad\b|panjang pendek|harakat/i, waqaf: /waqaf|wakaf|ibtida|berhenti/i, maqthu: /maqthu|maushul/i, ta: /ta'? marbuthah|ta'? ta'?nits|ha'?\s?ta'?nits/i, hamzah: /hamzah|washal/i };
 // v8.37 video guru tajwid per subbab: judul video memuat nama hukum/huruf subbab itu (maks. 4, beragam channel dulu)
-const KATA_MATERI = { jauf: /jauf|huruf mad/i, halq: /halq|tenggorokan|huruf (ain|'ain|ha|kha|ghain|hamzah)|ع|ح|غ|خ/i, lisan: /lisan|lidah|huruf (qaf|kaf|jim|syin|dhad|dlod|lam|nun|ra|tha|dal|ta|shad|sin|zay|tsa|dzal|zha)/i,
+const KATA_MATERI = { jauf: /jauf|huruf mad/i, halq: /halq[iu]?\b|tenggorokan|huruf (ain|'ain|ha|kha|ghain|hamzah)\b/i, lisan: /lisan|lidah|huruf (qaf|kaf|jim|syin|dhad|dlod|lam|nun|ra|tha|dal|ta|shad|sin|zay|tsa|dzal|zha)/i,
   syafatain: /syafatain|bibir|huruf (fa|ba|mim|wau|waw)/i, khaisyum: /khaisyum|ghunnah|dengung/i, jahr: /jahr|hams/i, syiddah: /syiddah|rakhawah|tawassuth/i, istila: /isti'?la|istifal/i,
   ithbaq: /ithbaq|infitah/i, "qalqalah-sughra": /qalqalah|qolqolah/i, "qalqalah-kubra": /qalqalah|qolqolah/i, "ra-tebal": /\bra\b|huruf ra|tafkhim/i, "ra-tipis": /\bra\b|huruf ra|tarqiq/i,
   "jalalah-tebal": /lafa[dz]h? (allah|jalalah)/i, "jalalah-tipis": /lafa[dz]h? (allah|jalalah)/i, mutamatsilain: /mutamatsilain|mitslain|mutamas/i, mutajanisain: /mutajanisain/i, mutaqaribain: /mutaqaribain/i,
   beda: /dhad|dlod|zha|dho|ض|ظ/i, ghunnah: /ghunnah|gunnah|musyaddad/i, "ikhfa-syafawi": /ikhfa'?\s?syafawi/i, "idgham-mimi": /idgh?a?m (mimi|mitsl)/i, "izhar-syafawi": /i[dz]h?har syafawi/i,
-  "izhar-halqi": /i[dz]h?har( halqi)?/i, "idgham-bighunnah": /idgh?[ao]m bi ?gh?unnah/i, "idgham-bilaghunnah": /idgh?[ao]m bila ?gh?unnah/i, iqlab: /iqlab/i, ikhfa: /ikhfa'?( haqiqi)?\b/i,
+  "izhar-halqi": /^(?!.*syafawi).*i[dz]h?har/i, "idgham-bighunnah": /idgh?[ao]m bi ?gh?unnah/i, "idgham-bilaghunnah": /idgh?[ao]m bila ?gh?unnah/i, iqlab: /iqlab/i, ikhfa: /ikhfa'?( haqiqi)?\b/i,
   "lam-qamariyah": /qamariyah|qomariyah/i, "lam-syamsiyah": /syamsiyah/i, "mad-thabii": /mad (thabi|asli)/i, "mad-wajib": /mad wajib/i, "mad-jaiz": /mad jaiz/i, "mad-lazim": /mad lazim/i,
   "mad-aridh": /mad 'ari?dh?|aridh/i, "mad-lin": /mad lin/i, "mad-iwadh": /mad 'iwadh|iwadh/i, "shilah-qashirah": /shilah|silah/i, "shilah-thawilah": /shilah|silah/i, cara: /waqaf|wakaf/i, tanda: /tanda waqaf|waqaf/i,
   ibtida: /ibtida/i, maqthu: /maqthu|maushul/i, "ta-marbuthah": /ta'? marbuthah/i, "ta-maftuhah": /ta'? maftuhah/i, "hamzah-washal": /hamzah washal|washal/i, lahn: /lahn|kesalahan membaca/i };
