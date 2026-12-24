@@ -27,7 +27,7 @@ Inilah membicarakan kebatilan; ia berbeda dari ghibah, adu domba, ucapan keji, d
 Termasuk juga membicarakan kisah bid'ah dan mazhab yang rusak, serta menceritakan peperangan yang terjadi di antara para sahabat dengan cara yang mengesankan celaan terhadap sebagian mereka. Semua itu batil, dan membicarakannya termasuk membicarakan kebatilan.
 نَسْأَلُ اللهَ حُسْنَ الْعَوْنِ بِلُطْفِهِ وَكَرَمِهِ.
 Kami memohon kepada Allah pertolongan yang baik dengan kelembutan dan kemurahan-Nya.
-# lsn5 | Bencana Keempat: Berbantah dan Berdebat | الْآفَةُ الرَّابِعَةُ: الْمِرَاءُ وَالْجِدَالُ
+# lsn5 | Bencana Keempat: Berbantah dan Berdebat (bagian 1) | الْآفَةُ الرَّابِعَةُ: الْمِرَاءُ وَالْجِدَالُ
 وَذٰلِكَ مَنْهِيٌّ عَنْهُ، قَالَ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ: «لَا تُمَارِ أَخَاكَ وَلَا تُمَازِحْهُ وَلَا تَعِدْهُ مَوْعِدًا فَتُخْلِفَهُ».
 Itu dilarang. Nabi shallallahu 'alaihi wa sallam bersabda, "Jangan berbantah dengan saudaramu, jangan bercanda (berlebihan) dengannya, dan jangan menjanjikan sesuatu kepadanya lalu engkau mengingkarinya." (Al-'Iraqi: riwayat At-Tirmidzi.)
 وَقَالَ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ: «ذَرُوا الْمِرَاءَ، فَإِنَّهُ لَا تُفْهَمُ حِكْمَتُهُ وَلَا تُؤْمَنُ فِتْنَتُهُ».
@@ -56,6 +56,7 @@ Sufyan berkata, "Seandainya aku menyelisihi saudaraku tentang sebuah delima, ia 
 Ibnu Abi Laila berkata, "Aku tidak berbantah dengan sahabatku, karena pasti aku akan mendustakannya atau membuatnya marah." Abu Ad-Darda' berkata, "Cukuplah dosa bagimu bahwa engkau selalu berbantah." Nabi shallallahu 'alaihi wa sallam bersabda, "Penebus setiap pertengkaran ialah dua rakaat." (Al-'Iraqi: sanadnya lemah.)
 وَقَالَ عُمَرُ رَضِيَ اللهُ عَنْهُ: لَا تَتَعَلَّمِ الْعِلْمَ لِثَلَاثٍ وَلَا تَتْرُكْهُ لِثَلَاثٍ: لَا تَتَعَلَّمْهُ لِتُمَارِيَ بِهِ، وَلَا لِتُبَاهِيَ بِهِ، وَلَا لِتُرَائِيَ بِهِ، وَلَا تَتْرُكْهُ حَيَاءً مِنْ طَلَبِهِ، وَلَا زَهَادَةً فِيْهِ، وَلَا رِضًا بِالْجَهْلِ مِنْهُ.
 'Umar radhiyallahu 'anhu berkata, "Jangan menuntut ilmu karena tiga hal dan jangan meninggalkannya karena tiga hal: jangan menuntutnya untuk berbantah, untuk berbangga, atau untuk pamer; dan jangan meninggalkannya karena malu mencarinya, tidak berminat padanya, atau rela dengan kebodohan."
+# lsn5 | Bencana Keempat: Berbantah dan Berdebat (bagian 2) | الْآفَةُ الرَّابِعَةُ: الْمِرَاءُ وَالْجِدَالُ
 وَقَالَ عِيْسٰى عَلَيْهِ السَّلَامُ: مَنْ كَثُرَ كَذِبُهُ ذَهَبَ جَمَالُهُ، وَمَنْ لَاحَى الرِّجَالَ سَقَطَتْ مُرُوْءَتُهُ، وَمَنْ كَثُرَ هَمُّهُ سَقِمَ جِسْمُهُ، وَمَنْ سَاءَ خُلُقُهُ عَذَّبَ نَفْسَهُ.
 'Isa 'alaihis salam berkata, "Siapa banyak dustanya, hilang keelokannya; siapa bertengkar dengan orang, jatuh kehormatan dirinya; siapa banyak kesusahannya, sakit badannya; dan siapa buruk akhlaknya, menyiksa dirinya."
 وَقِيْلَ لِمَيْمُوْنِ بْنِ مِهْرَانَ: مَا لَكَ لَا تَتْرُكُ أَخَاكَ عَنْ قِلًى؟ قَالَ: لِأَنِّيْ لَا أُشَارِيْهِ وَلَا أُمَارِيْهِ. وَمَا وَرَدَ فِيْ ذَمِّ الْمِرَاءِ وَالْجِدَالِ أَكْثَرُ مِنْ أَنْ يُحْصٰى.
@@ -84,6 +85,7 @@ Tidak ada keselamatan dari ini kecuali diam dari setiap hal yang bila didiamkan 
 Keduanya syahwat batin yang kuat pada jiwa. Menampakkan kelebihan termasuk memuji diri; itu dorongan sikap melampaui batas pada hamba berupa pengakuan tinggi dan sombong, padahal kesombongan termasuk sifat ketuhanan.
 وَأَمَّا تَنْقِيْصُ الْآخَرِ فَهُوَ مِنْ مُقْتَضٰى طَبْعِ السَّبُعِيَّةِ، فَإِنَّهُ يَقْتَضِيْ أَنْ يُمَزِّقَ غَيْرَهُ وَيَقْصِمَهُ وَيَصْدِمَهُ وَيُؤْذِيَهُ.
 Merendahkan orang lain ialah dorongan tabiat binatang buas, yang mendorong untuk mencabik, mematahkan, menghantam, dan menyakiti orang lain.
+# lsn5 | Bencana Keempat: Berbantah dan Berdebat (bagian 3) | الْآفَةُ الرَّابِعَةُ: الْمِرَاءُ وَالْجِدَالُ
 وَهَاتَانِ صِفَتَانِ مَذْمُوْمَتَانِ مُهْلِكَتَانِ، وَإِنَّمَا قُوَّتُهُمَا الْمِرَاءُ وَالْجِدَالُ، فَالْمُوَاظِبُ عَلَى الْمِرَاءِ وَالْجِدَالِ مُقَوٍّ لِهٰذِهِ الصِّفَاتِ الْمُهْلِكَةِ.
 Keduanya sifat tercela yang membinasakan, dan makanannya ialah berbantah dan debat. Orang yang terus-menerus berbantah berarti menguatkan sifat-sifat yang membinasakan itu.
 وَهٰذَا مُجَاوِزٌ حَدَّ الْكَرَاهَةِ، بَلْ هُوَ مَعْصِيَةٌ مَهْمَا حَصَلَ فِيْهِ إِيْذَاءُ الْغَيْرِ. وَلَا تَنْفَكُّ الْمُمَارَاةُ عَنِ الْإِيْذَاءِ وَتَهْيِيْجِ الْغَضَبِ وَحَمْلِ الْمُعْتَرَضِ عَلَيْهِ عَلٰى أَنْ يَعُوْدَ فَيَنْصُرَ كَلَامَهُ بِمَا يُمْكِنُهُ مِنْ حَقٍّ أَوْ بَاطِلٍ،
