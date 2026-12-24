@@ -289,7 +289,23 @@ BAG = [("muqad", "Muqaddimah", "خُطْبَةُ الْكِتَابِ"), ("ilmu1
        ("jah20", "Cinta Kedudukan dan Riya': Keringanan Menyembunyikan Dosa", "بَيَانُ الرُّخْصَةِ فِيْ كِتْمَانِ الذُّنُوْبِ"),
        ("jah21", "Cinta Kedudukan dan Riya': Meninggalkan Ketaatan karena Takut Riya'", "بَيَانُ تَرْكِ الطَّاعَاتِ خَوْفًا مِنَ الرِّيَاءِ وَدُخُوْلِ الْآفَاتِ"),
        ("jah22", "Cinta Kedudukan dan Riya': Semangat Ibadah karena Dilihat Orang", "بَيَانُ مَا يَصِحُّ مِنْ نَشَاطِ الْعَبْدِ لِلْعِبَادَةِ بِسَبَبِ رُؤْيَةِ الْخَلْقِ وَمَا لَا يَصِحُّ"),
-       ("jah23", "Cinta Kedudukan dan Riya': Menjaga Hati Sebelum, Saat, dan Sesudah Amal", "بَيَانُ مَا يَنْبَغِيْ لِلْمُرِيْدِ أَنْ يُلْزِمَ قَلْبَهُ قَبْلَ الْعَمَلِ وَبَعْدَهُ وَفِيْهِ")]
+       ("jah23", "Cinta Kedudukan dan Riya': Menjaga Hati Sebelum, Saat, dan Sesudah Amal", "بَيَانُ مَا يَنْبَغِيْ لِلْمُرِيْدِ أَنْ يُلْزِمَ قَلْبَهُ قَبْلَ الْعَمَلِ وَبَعْدَهُ وَفِيْهِ"),
+       ("kbr0", "Sombong dan Ujub: Pembukaan", "خُطْبَةُ الْكِتَابِ"),
+       ("kbr1", "Sombong dan Ujub: Celaan terhadap Kesombongan", "بَيَانُ ذَمِّ الْكِبْرِ"),
+       ("kbr2", "Sombong dan Ujub: Celaan Berlagak Angkuh dan Menyeret Pakaian", "بَيَانُ ذَمِّ الِاخْتِيَالِ وَإِظْهَارِ آثَارِ الْكِبْرِ فِي الْمَشْيِ وَجَرِّ الثِّيَابِ"),
+       ("kbr3", "Sombong dan Ujub: Keutamaan Tawadhu'", "بَيَانُ فَضِيْلَةِ التَّوَاضُعِ"),
+       ("kbr4", "Sombong dan Ujub: Hakikat Sombong dan Bencananya", "بَيَانُ حَقِيْقَةِ الْكِبْرِ وَآفَتِهِ"),
+       ("kbr5", "Sombong dan Ujub: Kepada Siapa Manusia Sombong dan Derajatnya", "بَيَانُ الْمُتَكَبَّرِ عَلَيْهِ وَدَرَجَاتِهِ وَأَقْسَامِهِ وَثَمَرَاتِ الْكِبْرِ فِيْهِ"),
+       ("kbr6", "Sombong dan Ujub: Hal yang Disombongkan", "بَيَانُ مَا بِهِ التَّكَبُّرُ"),
+       ("kbr7", "Sombong dan Ujub: Pendorong dan Pemicu Sombong", "بَيَانُ الْبَوَاعِثِ عَلَى التَّكَبُّرِ وَأَسْبَابِهِ الْمُهَيِّجَةِ لَهُ"),
+       ("kbr8", "Sombong dan Ujub: Akhlak Orang Tawadhu'", "بَيَانُ أَخْلَاقِ الْمُتَوَاضِعِيْنَ وَمَجَامِعِ مَا يَظْهَرُ فِيْهِ أَثَرُ التَّوَاضُعِ وَالتَّكَبُّرِ"),
+       ("kbr9", "Sombong dan Ujub: Cara Mengobati Sombong", "بَيَانُ الطَّرِيْقِ فِيْ مُعَالَجَةِ الْكِبْرِ وَاكْتِسَابِ التَّوَاضُعِ لَهُ"),
+       ("kbr10", "Sombong dan Ujub: Batas Latihan dalam Tawadhu'", "بَيَانُ غَايَةِ الرِّيَاضَةِ فِيْ خُلُقِ التَّوَاضُعِ"),
+       ("kbr11", "Sombong dan Ujub: Celaan Ujub dan Bencananya", "بَيَانُ ذَمِّ الْعُجْبِ وَآفَاتِهِ"),
+       ("kbr12", "Sombong dan Ujub: Bencana Ujub", "بَيَانُ آفَةِ الْعُجْبِ"),
+       ("kbr13", "Sombong dan Ujub: Hakikat Ujub dan Idlal", "بَيَانُ حَقِيْقَةِ الْعُجْبِ وَالْإِدْلَالِ وَحَدِّهِمَا"),
+       ("kbr14", "Sombong dan Ujub: Pengobatan Ujub Secara Garis Besar", "بَيَانُ عِلَاجِ الْعُجْبِ عَلَى الْجُمْلَةِ"),
+       ("kbr15", "Sombong dan Ujub: Macam-macam Ujub dan Pengobatannya", "بَيَانُ أَقْسَامِ مَا بِهِ الْعُجْبُ وَتَفْصِيْلِ عِلَاجِهِ")]
 d = {"id": "ihya", "judul": "Ihya' Ulumiddin", "ar": "إِحْيَاءُ عُلُوْمِ الدِّيْنِ", "satuan": "Halaman", "bagian": [{"id": i, "j": j, "ar": a, "fasal": [f["n"] for f in fasal if f["b"] == i]} for i, j, a in BAG if any(f["b"] == i for f in fasal)],
      "fasal": [{k: v for k, v in f.items() if k != "b"} for f in fasal]}
 OUT = os.path.join(D, "../../../src/kitab_ihya.js")
