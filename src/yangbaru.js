@@ -9,11 +9,15 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
-  { v: "v9.52", tgl: "24 Des 2026", penting: true,
+  { v: "v9.53", tgl: "24 Des 2026", penting: true,
     staf: ["Halaman masuk tampil baru dan lebih lega. Ketuk Masuk untuk mengisi kata sandi, atau ketuk gambar di sampingnya untuk Face ID atau sidik jari.",
       "Username teringat di HP ini dan disamarkan, jadi setelah keluar akun cukup mengisi kata sandi. Untuk akun lain, ketuk \"Ganti akun\"."],
     wali: ["Halaman masuk tampil baru dan lebih lega. Ketuk Masuk untuk mengisi kata sandi, atau ketuk gambar di sampingnya untuk Face ID atau sidik jari.",
       "Username teringat di HP ini dan disamarkan, jadi setelah keluar akun cukup mengisi kata sandi. Username Anda tetap sama seperti sebelumnya."] },
+  { v: "v9.52", tgl: "24 Des 2026", penting: true,
+    staf: ["Lima kitab baru di Maktabah: 'Aqidatul 'Awam, Al-Ajurumiyah, Al-Amtsilah At-Tashrifiyah, Nurul Yaqin, dan Ayyuhal Walad.",
+      "Nurul Yaqin masih teks Arab saja. Tabel Tashrif disusun dengan bantuan AI dan belum lengkap, cocokkan dengan kitab cetak."],
+    wali: ["Lima kitab baru di Maktabah: akidah, nahwu, sharaf, sirah Nabi, dan adab."] },
   { v: "v9.51", tgl: "24 Des 2026", penting: false,
     staf: ["Persiapan aplikasi iPhone dan iPad untuk App Store, lengkap dengan adzan. Belum terbit, masih menunggu akun Apple Developer pondok."],
     wali: [] },

@@ -13,7 +13,6 @@ import { DATA } from "./data.js";
 import * as L from "./logic.js";
 import * as KH from "./s_khidmah.js";
 import { tugasKinerja } from "./kinerja.js";
-import { sloganHariIni } from "./slogan.js";
 import * as TSH from "./s_tahsin.js";
 import * as WA from "./s_wa.js";
 import * as WL from "./s_wali.js";
@@ -111,7 +110,6 @@ export function Login() {
   };
   const walis = L.santriList().filter(s => s.nama.toLowerCase().includes(q.toLowerCase()) || String(s.wali || L.kodeAkses(s) || "").includes(q.toLowerCase())).slice(0, 40);
   const pc = layarLebar(), muka = sd.bisa ? html`<${TombolSidik} sd=${sd} onBelum=${() => setCarasd(true)} />` : null, salah = err ? html`<div class="note red" role="alert"><${Icon} n="alert" s=${18} />${err}</div>` : null;
-  const slogan = sloganHariIni({ untuk: "umum", jenis: ["pondok", "dalil"] });
   const isian = html`<form class=${"l3-form" + (goyang ? (goyang % 2 ? " goyang1" : " goyang2") : "")} onSubmit=${e => { e.preventDefault(); masuk(); }}>
       ${akhir ? html`<div class="l3-akun"><span class="av" aria-hidden="true">${!akhir.nama ? html`<${Icon} n="user" s=${21} />` : L.initials(akhir.nama.replace(/^(Wali|Ust\.|Ustz\.|Ustadz|Ustadzah)\s+/i, ""))}</span><span class="l3-akun-n" data-asli><b>${akhir.nama || "Wali santri"}</b><small>${samarkanAkun(akhir.u)}</small></span><button type="button" class="link" onClick=${gantiAkun}>Ganti akun</button><input class="sr-only" type="text" autocomplete="username" value=${akhir.u} readonly tabindex="-1" aria-hidden="true" /></div>` : html`<label class="l3-isi"><${Icon} n="user" s=${19} /><input class="in" aria-label="Username" autocomplete="username" autocapitalize="none" spellcheck="false" value=${u} placeholder="Username" onInput=${e => { setU(e.target.value); setErr(""); }} /></label>`}
       <div class="l3-isi sandi"><${Icon} n="lock" s=${19} /><${PassInput} value=${p} placeholder=${jenis === "kode" ? "Tidak perlu diisi" : "Kata sandi"} onInput=${e => { setP(e.target.value); setErr(""); }} /></div>
@@ -125,8 +123,7 @@ export function Login() {
       ${dariTamu ? html`<button type="button" class="l3-balik" onClick=${() => nav.back()}><${Icon} n="left" s=${19} w=${2.4} />Kembali</button>` : null}
       <div class="l3-merek"><${Logo} s=${60} /><h1 class="sr-only">MuawanahQu</h1>
         <p class="l3-sapa" aria-hidden="true">${SAPA.map((t, i) => html`<span key=${i} style=${`--i:${i}`}>${t}</span>`)}</p><p class="l3-nama">Kampung Qur'an Al Muawanah</p></div></div>
-    <div class="l3-panel">${slogan && slogan.t.length <= 90 ? html`<p class="l3-slogan">${slogan.t}</p>` : null}
-      ${pc ? isian : html`${buka ? null : salah}<div class="l3-aksi"><button type="button" class="l3-buka" onClick=${() => { setErr(""); setBuka(true); }}>Masuk</button>${muka}</div>`}
+    <div class=${"l3-panel" + (muka ? " dgmuka" : "")}>${pc ? isian : html`${buka ? null : salah}<div class="l3-aksi"><button type="button" class="l3-buka" onClick=${() => { setErr(""); setBuka(true); }}>Masuk</button>${muka}</div>`}
       <button type="button" class="link l3-luar" onClick=${() => (dariTamu ? nav.back() : nav.setUser({ kind: "tamu", id: "tamu" }))}>Lanjut tanpa akun</button>
       <p class="l3-kaki">MuawanahQu ${VERSI} · ${TIM_IT.label}${S.mode !== "db" ? " · mode uji" : ""} · <button type="button" class="link" onClick=${() => setPriv(true)}>Kebijakan Privasi</button>${S.cloudErr ? html`<br /><small style="color:#B3261E">Database: ${S.cloudErr}</small>` : null}</p></div>
     <${Sheet} open=${buka && !pc} title="Masuk" onClose=${() => { setBuka(false); setErr(""); }}>${isian}</${Sheet}>
