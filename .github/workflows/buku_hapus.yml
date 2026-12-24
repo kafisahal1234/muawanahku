@@ -1,6 +1,6 @@
 name: Hapus PDF yang sudah jadi bacaan teks
 
-# v10.0: berjalan saat tools/buku/hapus.json berubah. Dijalankan dengan tangan → bawaannya hanya melihat (tidak menghapus).
+# v10.1: berjalan saat tools/buku/hapus.json berubah. Dijalankan dengan tangan → bawaannya hanya melihat (tidak menghapus).
 on:
   push:
     branches: [main]

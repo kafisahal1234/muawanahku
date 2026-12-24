@@ -15,7 +15,7 @@ import { CONTOH } from "./tajwid_contoh.js";
 import { SOAL } from "./tajwid_soal.js";
 import { PetaMakhraj, diamkan, tambahXP, infoXP, namaLevel, POIN_LEVEL, simpanSkor, skorTerbaik, VideoDaftar, KREDIT_PETA } from "./tajwid_alat.js";
 import { IqraIsi, RakPdf, Lanjutkan, PenandaDaftar, IsiTab, TAB, FihrisTema, normal } from "./buku_pdf.js";
-import { RakEbook, LanjutEbook } from "./ebook.js"; // v10.0
+import { RakEbook, LanjutEbook } from "./ebook.js"; // v10.1
 import { kelompokAyat, putarContoh } from "./quran.js";
 import { SURAH } from "./quran_meta.js";
 import { daftarVideo, KartuV } from "./video.js";

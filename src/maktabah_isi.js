@@ -51,9 +51,9 @@ export function halamanDari(m, d) {
       n: f.n, bab: b.j, babAr: b.ar, judul: f.j, judulAr: f.ar, asli: ["fq-kasyifah", f.ks, null, f.j], kait: { k: "safinah", n: f.f, t: "Matan Safinah" },
       blok: f.isi.map(x => x.s ? { bait: x.s, tr: x.tr, syair: 1 } : { ar: x.ar, tr: x.tr }) })));
   }
-  if (m.src === "paket" && ["aqidah", "ajurumiyah", "tashrif", "hikam"].includes(m.k)) { // v9.52: satu halaman = satu bab
+  if (m.src === "paket" && ["aqidah", "baiquniyah", "ajurumiyah", "tashrif", "hikam"].includes(m.k)) { // v9.52: satu halaman = satu bab
     return d.fasal.map(f => ({ n: f.n, bab: f.j, babAr: f.ar, judul: f.j, judulAr: f.ar,
-      blok: f.isi.map((x, i) => x.s ? { bait: x.s, no: m.k === "aqidah" ? d.fasal.slice(0, f.n).reduce((a, y) => a + y.isi.length, 0) + i + 1 : 0, syair: m.k === "aqidah" ? 0 : 1, tr: x.tr } : { ar: x.ar, tr: x.tr }) }));
+      blok: f.isi.map((x, i) => x.s ? { bait: x.s, no: m.k === "aqidah" || m.k === "baiquniyah" ? d.fasal.slice(0, f.n).reduce((a, y) => a + y.isi.length, 0) + i + 1 : 0, syair: m.k === "aqidah" || m.k === "baiquniyah" ? 0 : 1, tr: x.tr } : { ar: x.ar, tr: x.tr }) }));
   }
   if (m.src === "paket" && m.k === "ayyuhal") { // halaman pendek berjudul, dikelompokkan per pokok nasihat
     return d.bagian.flatMap(b => b.fasal.map(n => d.fasal.find(f => f.n === n)).filter(Boolean).map(f => ({

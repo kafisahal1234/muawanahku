@@ -1,4 +1,4 @@
-// v10.0 Memilih ayat latihan tiap huruf dari teks Mushaf Standar Indonesia (aset_quran/arab.json) → src/ebook_latihan.js.
+// v10.1 Memilih ayat latihan tiap huruf dari teks Mushaf Standar Indonesia (aset_quran/arab.json) → src/ebook_latihan.js.
 // Ayat pendek (3–8 kata) yang paling banyak memuat huruf itu; diutamakan yang memuatnya dalam keadaan sukun/bertasydid, surah berbeda, juz akhir dulu.
 // Jalankan: node tools/ebook/latihan.mjs
 import { readFileSync, writeFileSync } from "fs";

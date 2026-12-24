@@ -1,4 +1,4 @@
-// v10.0 paket "ebook": bacaan yang menggantikan PDF Tajwid & Iqro' (dimuat saat dibuka, tersimpan di HP)
+// v10.1 paket "ebook": bacaan yang menggantikan PDF Tajwid & Iqro' (dimuat saat dibuka, tersimpan di HP)
 import dasar from "./ebook_dasar.js";
 import tilawah from "./ebook_tilawah.js";
 import huruf, { SIFAT } from "./ebook_huruf.js";

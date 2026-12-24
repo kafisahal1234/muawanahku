@@ -1,4 +1,4 @@
-// v10.0 Bacaan "Pengantar Ilmu Tajwid & Makharijul Huruf". Ditulis ulang dengan kalimat sendiri; bahan disebut di `sumber`.
+// v10.1 Bacaan "Pengantar Ilmu Tajwid & Makharijul Huruf". Ditulis ulang dengan kalimat sendiri; bahan disebut di `sumber`.
 // Jenis blok: lihat src/ebook.js (Blok).
 const TA = "اَعُوْذُ بِاللّٰهِ مِنَ الشَّيْطٰنِ الرَّجِيْمِ", BS = "بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ";
 export default {

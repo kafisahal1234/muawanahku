@@ -1,4 +1,4 @@
-# v10.0 Ebook Tajwid & Iqro': rak di menu, daftar isi, SEMUA halaman dibuka (tanpa galat, tidak meluber), dalil & topik, tanda dibaca.
+# v10.1 Ebook Tajwid & Iqro': rak di menu, daftar isi, SEMUA halaman dibuka (tanpa galat, tidak meluber), dalil & topik, tanda dibaca.
 # PYTHONPATH=test/pwseed python3 test/ebook_layar.py — server http dist :8765. Gambar → test/out/ebook/. Harus "GAGAL []" dan "ERR []".
 import asyncio, sys
 from pathlib import Path

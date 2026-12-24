@@ -22,6 +22,8 @@ const P = (nama, ar, wafat, asal, bio) => ({ nama, ar, wafat, asal, bio });
 export const PENGARANG = {
   marzuqi: P("Sayyid Ahmad bin Muhammad Al-Marzuqi", "أحمد بن محمد المرزوقي", "abad ke-13 H (tahunnya diperselisihkan)", "Makkah",
     "Ulama Makkah, ahli qira'at dan mufti mazhab Maliki. Nazham 'Aqidatul 'Awam yang disusunnya tahun 1258 H menjadi bekal akidah pertama santri."),
+  baiquni: P("Syekh 'Umar (Thaha) bin Muhammad bin Futuh Al-Baiquni", "عمر بن محمد بن فتوح البيقوني", "sekitar 1080 H", "Damaskus",
+    "Ahli hadits bermazhab Syafi'i yang sedikit diketahui riwayat hidupnya. Nazhamnya tentang ilmu hadits menjadi bacaan pertama para penuntut ilmu mushthalah."),
   ajurrum: P("Imam Muhammad bin Muhammad bin Dawud Ash-Shanhaji (Ibnu Ajurrum)", "محمد بن محمد بن داود الصنهاجي ابن آجروم", "723 H", "Fas, Maroko",
     "Ahli nahwu dari Fas. Matan Al-Ajurumiyah yang disusunnya menjadi pintu pertama belajar nahwu di seluruh dunia Islam."),
   masum: P("KH. Muhammad Ma'shum bin Ali", "محمد معصوم بن علي", "1933 M", "Jombang, Jawa Timur",

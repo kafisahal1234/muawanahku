@@ -1,4 +1,4 @@
-// v10.0 Menghapus PDF buku/kitab yang sudah menjadi bacaan teks (permintaan pengguna 24 Des 2026: "biar enteng").
+// v10.1 Menghapus PDF buku/kitab yang sudah menjadi bacaan teks (permintaan pengguna 24 Des 2026: "biar enteng").
 // Daftar kunci: tools/buku/hapus.json. Tiap kunci: buku/<id>.pdf, buku/<id>.jpg, folder buku/<id>/, dan entrinya di kalender/setelan.bukuPdf.
 // Hanya berkas yang dimasukkan otomatis (oleh "sistem"). Berkas yang diunggah orang lewat tombol "Tambah PDF" tidak disentuh, hanya dihitung.
 // LIHAT=1 → hanya menampilkan jumlah berkas & ukuran (log Actions terbuka untuk umum: tidak mencetak nama pengunggah atau judul unggahan).

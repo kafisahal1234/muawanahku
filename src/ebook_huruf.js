@@ -1,4 +1,4 @@
-// v10.0 Bacaan "Karakteristik Huruf Hijaiyah": 28 huruf, huruf mad, dan bentuk-bentuk alif.
+// v10.1 Bacaan "Karakteristik Huruf Hijaiyah": 28 huruf, huruf mad, dan bentuk-bentuk alif.
 // Ditulis ulang dengan kalimat sendiri (bahan: kartu huruf Ma'had Tahfizh Mush'ab bin 'Umair, disebut di `sumber`), bukan salinan kartunya.
 // HRF: [id (tanpa "h-"), huruf, nama, makhraj, cara [kalimat], sifat [kunci SIFAT], kesalahan [kalimat], catatan?]
 export const SIFAT = {

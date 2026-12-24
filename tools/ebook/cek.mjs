@@ -1,4 +1,4 @@
-// v10.0 Memeriksa ebook Tajwid & Iqro': semua rujukan (topik, tautan halaman, bait) menunjuk halaman yang ada, jumlah halaman cocok, ayat latihan ada. Harus "SALAH 0".
+// v10.1 Memeriksa ebook Tajwid & Iqro': semua rujukan (topik, tautan halaman, bait) menunjuk halaman yang ada, jumlah halaman cocok, ayat latihan ada. Harus "SALAH 0".
 import { writeFileSync, rmSync, readFileSync } from "fs";
 import { execFileSync } from "child_process";
 const muat = async (src, nama) => { const out = `/tmp/_cek_${nama}.mjs`; execFileSync("npx", ["esbuild", src, "--bundle", "--format=esm", "--outfile=" + out, "--log-level=error"]); const m = await import(out); rmSync(out); return m; };

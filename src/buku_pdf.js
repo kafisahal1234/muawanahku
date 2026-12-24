@@ -18,7 +18,7 @@ import { muatPDF } from "./berkas.js";
 import { tambahXP, simpanSkor, diamkan, PetaMakhraj, VideoDaftar, subHuruf, KREDIT_PETA } from "./tajwid_alat.js";
 import { PosisiHuruf } from "./tajwid_gambar.js";
 import { Kepala } from "./tajwid_game.js";
-import { RakEbook, LanjutEbook, bukaEbook } from "./ebook.js"; // v10.0
+import { RakEbook, LanjutEbook, bukaEbook } from "./ebook.js"; // v10.1
 import { bukaBait } from "./kitab_baca.js";
 import { BUKU, KUNCI_JUDUL, TEMA, GRUP, HURUF, PERAN_PENDEK, MAKHRAJ, WARNA_MAKHRAJ, temaById, temaHalaman, rujukanHalaman, babDari, rapiHalaman, kunciIqro, EBOOK, SUDAH_EBOOK, normal } from "./buku_peta.js";
 
@@ -28,7 +28,7 @@ const NAMA_MENU = { iqra: "Buku Iqra", tajwid: "Tajwid", fiqih: "Fiqih" };
 export const bolehKelolaBuku = () => { const m = nav.user && nav.user.kind === "staff" && me(); return !!m && (m.roles || []).some(r => PENGELOLA.includes(r)); };
 const setelanKal = () => (S.data.kalender || {}).setelan || {};
 const mentahBuku = () => (Array.isArray(setelanKal().bukuPdf) ? setelanKal().bukuPdf : []);
-// v10.0: PDF yang isinya sudah menjadi ebook tidak ditampilkan (berkasnya dihapus lewat tools/buku/hapus.json)
+// v10.1: PDF yang isinya sudah menjadi ebook tidak ditampilkan (berkasnya dihapus lewat tools/buku/hapus.json)
 export const kunciDari = b => (b && (b.kunci || KUNCI_JUDUL[b.judul] || (b.menu === "iqra" && kunciIqro(b.judul)))) || null;
 const semuaBuku = () => mentahBuku().filter(b => !SUDAH_EBOOK.includes(kunciDari(b)));
 const urutBuku = l => l.map((b, i) => [b, i]).sort((x, y) => ((BUKU[kunciDari(x[0])] || {}).urut || 99) - ((BUKU[kunciDari(y[0])] || {}).urut || 99) || x[1] - y[1]).map(x => x[0]);

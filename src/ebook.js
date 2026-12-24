@@ -1,4 +1,4 @@
-// v10.0 Ebook Tajwid & Iqro' (permintaan pengguna 24 Des 2026: "semua jenis PDF dibuat ebook agar enteng aplikasinya") — pengganti
+// v10.1 Ebook Tajwid & Iqro' (permintaan pengguna 24 Des 2026: "semua jenis PDF dibuat ebook agar enteng aplikasinya") — pengganti
 // enam PDF bawaan. Isi ditulis ulang di src/ebook_*.js (paket "ebook", tersimpan di HP), keterangan menunya di EBOOK (buku_peta.js).
 // Layar: ebook {k} = daftar isi, ebookBaca {k, id} = satu halaman. Kemajuan & halaman terakhir di HP saja: mq:eb-baca:<k>, mq:eb-akhir:<menu>.
 // Jenis blok halaman: teks | h | ul | ol | tb {k, r} | ay [surah, ayat] | ar+tr | g [titik] | ph huruf | peta | ingat | awas | sifat |

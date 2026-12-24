@@ -8457,7 +8457,7 @@ html[data-tema=gelap] .dz-hasil-t small{color:#6FD8A6}
 html[data-tema=gelap] .dz-hasil-t span,html[data-tema=gelap] .dz-h em{color:#A9B5AE}
 .hi-ar{-webkit-text-stroke:.4px currentColor}
 
-/* ===== v10.0 Ebook Tajwid & Iqro' (src/ebook.js) ===== */
+/* ===== v10.1 Ebook Tajwid & Iqro' (src/ebook.js) ===== */
 .eb-rak{display:grid;gap:9px;margin:0 0 12px}
 .eb-rak>button{display:flex;align-items:center;gap:12px;width:100%;padding:12px;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
 .eb-rak>button:active{transform:scale(.99)}

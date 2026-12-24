@@ -1,4 +1,4 @@
-// v10.0 Dua bacaan untuk pengajar Iqro': "Tahapan Mengajar" dan "Penanaman Konsep". Ditulis ulang dengan kalimat sendiri.
+// v10.1 Dua bacaan untuk pengajar Iqro': "Tahapan Mengajar" dan "Penanaman Konsep". Ditulis ulang dengan kalimat sendiri.
 // Halaman latihan di buku Iqro' (KH. As'ad Humam) TIDAK disalin: masih dilindungi hak cipta. Contohnya dari mushaf atau suku kata umum.
 const SURAH = [["1", "An-Nas, Al-Falaq, Al-Ikhlas, Al-Lahab"], ["2", "An-Nasr, Al-Kafirun, Al-Kausar, Al-Ma'un"], ["3", "Quraisy, Al-Fil, Al-Humazah, Al-'Asr"], ["4", "At-Takasur, Al-Qari'ah, Al-'Adiyat, Az-Zalzalah"], ["5", "Al-Bayyinah, Al-Qadr, Al-'Alaq"], ["6", "At-Tin, Asy-Syarh, Ad-Duha"]];
 const hafal = n => ["Hafalan surah pendek pendamping jilid ini: " + SURAH[n - 1][1] + "."];

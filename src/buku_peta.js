@@ -2,7 +2,7 @@
 // Isinya HANYA nomor halaman + judul/keterangan singkat tulisan sendiri (bukan salinan isi buku), dipakai untuk:
 // Daftar Isi tiap buku, "Belajar per topik" di menu, dan rujukan silang antarbuku di layar baca
 // (mis. halaman makhraj huruf Qaf → kartu huruf Qaf → slide latihan Qaf → dalilnya di Muqaddimah Al-Jazariyah bait 12).
-// v10.0: rujukan ke enam PDF Tajwid & Iqro' dialihkan ke ebook (EBOOK) dan kitab Al-Jazariyah; yang tersisa sebagai PDF hanya unggahan pondok dan kitab Fiqih.
+// v10.1: rujukan ke enam PDF Tajwid & Iqro' dialihkan ke ebook (EBOOK) dan kitab Al-Jazariyah; yang tersisa sebagai PDF hanya unggahan pondok dan kitab Fiqih.
 // Buku dikenali lewat `kunci` (setelan.bukuPdf[].kunci, cadangan: judul). Halaman dihitung dari 1 (= halaman PDF).
 
 export const BUKU = {
@@ -55,7 +55,7 @@ export const PERAN_PENDEK = { "Mazhab Syafi'i · dasar": "Syafi'i · dasar", "Ma
 for (let n = 1; n <= 6; n++) BUKU["iqro-" + n] = { menu: "iqra", urut: n / 10, judul: "Buku Iqro' Jilid " + n, peran: "Buku Iqro'", warna: "#0E7C66",
   ket: "Halaman latihan membaca jilid " + n + ".", sumber: "KH. As'ad Humam (metode Iqro')" };
 export const kunciIqro = judul => { const m = /iqr[oa]'?\s*(?:jilid|jld\.?)?\s*([1-6])(?!\d)/i.exec(judul || ""); return m ? "iqro-" + m[1] : null; };
-// v10.0 (permintaan pengguna 24 Des 2026: PDF bawaan menjadi ebook agar aplikasi ringan) — enam PDF ini sudah menjadi bacaan (src/ebook*.js;
+// v10.1 (permintaan pengguna 24 Des 2026: PDF bawaan menjadi ebook agar aplikasi ringan) — enam PDF ini sudah menjadi bacaan (src/ebook*.js;
 // Al-Jazariyah di kitab Maktabah), jadi tidak ditampilkan lagi. Judul dipakai mengenali entri lama yang belum punya `kunci`.
 export const KUNCI_JUDUL = {
   "Pengantar Ilmu Tajwid & Makharijul Huruf": "tajwid-dasar", "Dasar-Dasar Tilawah Shahihah": "tilawah", "Karakteristik Huruf Hijaiyah": "karakteristik",

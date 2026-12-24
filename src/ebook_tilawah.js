@@ -1,4 +1,4 @@
-// v10.0 Bacaan "Dasar-Dasar Tilawah Shahihah". Ditulis ulang dengan kalimat sendiri; bahan disebut di `sumber`.
+// v10.1 Bacaan "Dasar-Dasar Tilawah Shahihah". Ditulis ulang dengan kalimat sendiri; bahan disebut di `sumber`.
 export default {
   judul: "Dasar-Dasar Tilawah Shahihah", ar: "اُسُسُ التِّلَاوَةِ الصَّحِيْحَةِ",
   sumber: "Bahan: slide pelajaran tilawah Markaz Qur'an Ibnu Al-Jazary yang dipakai pondok.",

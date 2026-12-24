@@ -92,7 +92,7 @@ export function DokumenBaca({ id }) {
     } catch (e) { toast(e.message || "Berkas gagal disimpan.", "err"); }
     setSibuk(false);
   };
-  // v10.0: bacaan teks dulu (ringan); berkas aslinya baru diunduh bila "Tampilan asli" dipilih
+  // v10.1: bacaan teks dulu (ringan); berkas aslinya baru diunduh bila "Tampilan asli" dipilih
   const adaHal = !!d.namaFile, adaTeks = !!(d.isi || "").trim(), lihatHal = adaHal && (!adaTeks || mode === "hal");
   const kanan = [adaHal ? html`<button type="button" class="sub-tanya" aria-label="Simpan PDF ke HP" disabled=${sibuk} onClick=${simpanPdf}><${Icon} n="download" s=${18} /></button>` : null,
     kelola ? html`<button type="button" class="sub-tanya" aria-label="Ubah" onClick=${() => setUbah(true)}><${Icon} n="edit" s=${18} /></button>` : null].filter(Boolean);
