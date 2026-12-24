@@ -9,9 +9,12 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
-  { v: "v14.1", tgl: "24 Des 2026", penting: false,
+  { v: "v14.2", tgl: "24 Des 2026", penting: false,
     staf: ["Maktabah: judul yang menyatu di dalam paragraf (Hasyiyah Al-Bajuri, Bidayatul Mujtahid) kini diberi tanda, rincian yang keliru ditandai sebagai judul sudah dikembalikan, dan penutup Ta'limul Muta'allim serta Nukhbatul Fikar dipisahkan."],
     wali: ["Maktabah: judul dan penutup di beberapa kitab kini lebih rapi dibedakan."] },
+  { v: "v14.1", tgl: "24 Des 2026", penting: false,
+    staf: ["Maktabah: Adabud Dunya wad Din kini memuat Bab 4 (adab dunia: sendi kebaikan hidup, keluarga, persahabatan, kedermawanan, dan mencari rezeki), berharakat dan diterjemah. Beberapa harakat lafaz Allah di Bab 2 dan 3 juga dibetulkan. Harakat dan terjemah disusun dengan bantuan AI, perlu dicek kembali."],
+    wali: ["Maktabah: Adabud Dunya wad Din kini memuat Bab 4 (adab dunia: sendi kebaikan hidup, keluarga, persahabatan, kedermawanan, dan mencari rezeki), berharakat dan diterjemah. Beberapa harakat lafaz Allah di Bab 2 dan 3 juga dibetulkan. Harakat dan terjemah disusun dengan bantuan AI, perlu dicek kembali."] },
   { v: "v13.10", tgl: "24 Des 2026", penting: false,
     staf: ["Maktabah: Minhajul 'Abidin bertambah penghalang ketiga, yaitu setan: cara memeranginya, lintasan hati, dan tipu dayanya, berharakat dan diterjemah. Sisanya menyusul. Disusun dengan bantuan AI, perlu dicek kembali."],
     wali: ["Maktabah: Minhajul 'Abidin bertambah penghalang ketiga, yaitu setan: cara memeranginya, lintasan hati, dan tipu dayanya, berharakat dan diterjemah. Sisanya menyusul. Disusun dengan bantuan AI, perlu dicek kembali."] },
