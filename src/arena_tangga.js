@@ -1,4 +1,4 @@
-// v10.8 Tangga Juara dan pangkat di Arena Ilmu (permintaan pengguna 24 Des 2026: "buat tantangan dari yang termudah sampai tersulit", "buat rank atau apa gitu").
+// v11.1 Tangga Juara dan pangkat di Arena Ilmu (permintaan pengguna 24 Des 2026: "buat tantangan dari yang termudah sampai tersulit", "buat rank atau apa gitu").
 // Tangga = 5 babak × 6 anak tangga, dari permainan yang sudah ada (Petualangan, Cerita, Pilah, Simulasi, Kuis level 1), diurutkan dari yang paling ringan.
 // Anak tangga terbuka satu per satu; yang sudah selesai boleh diulang. Kemajuan dibaca dari bintang permainan itu sendiri (tidak ada data baru),
 // kecuali hadiah babak yang sudah diberikan: data().tgb = [nomor babak]. Pangkat dari poin (kuis_dasar.js PANGKAT).

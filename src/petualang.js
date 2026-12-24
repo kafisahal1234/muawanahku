@@ -44,7 +44,7 @@ function muat(j, id) {
 
 // ---------- macam-macam langkah: selesai(kabar) sekali tuntas, keliru() tiap salah ----------
 const Pilih = ({ o, benar, onKetuk, salah, jadi }) => html`<div class="kl-ops">${o.map((x, i) => html`<button type="button" key=${x} disabled=${jadi} class=${"kl-op" + (jadi ? (i === benar ? " benar" : " redup") : salah.includes(i) ? " salah" : "")} onClick=${() => onKetuk(i)}><span>${x}</span>${jadi && i === benar ? html`<${Icon} n="check" s=${20} w=${2.8} />` : null}</button>`)}</div>`;
-function Soal({ x, jadi, selesai, keliru, cerita }) { // x.o: [teks, benar?, akibat]; cerita: akibat dibacakan pencerita (v10.8)
+function Soal({ x, jadi, selesai, keliru, cerita }) { // x.o: [teks, benar?, akibat]; cerita: akibat dibacakan pencerita (v11.1)
   const [u] = useState(() => acak(x.o, benih())), [salah, setSalah] = useState([]), [akibat, setAkibat] = useState(""), stop = useRef(null);
   useEffect(() => () => stop.current && stop.current(), []);
   const ceritakan = (t, ms) => { if (!cerita || !t) return; setTimeout(() => { if (stop.current) stop.current(); stop.current = bacaDialog([["narator", t]], () => { }); }, ms); };
@@ -53,7 +53,7 @@ function Soal({ x, jadi, selesai, keliru, cerita }) { // x.o: [teks, benar?, aki
 }
 const dariPilih = x => ({ t: x.t, o: x.o.map((t, i) => [t, i ? 0 : 1, i ? "Belum tepat. Coba pilih lagi." : x.j]) });
 const Ajar = ({ x }) => html`${x.g ? html`<div class="pt-gbr"><${Adegan} g=${x.g} /></div>` : x.gb ? html`<div class="pt-benda"><${Gb} n=${x.gb} /></div>` : null}<div class="pt-kt"><h2 class="pt-t">${x.t}</h2><p>${x.x}</p><${TombolBacakan} t=${x.x} panjang=${x.x} /></div>`;
-// v10.8 adegan cerita diputar seperti film: kalimat tiap tokoh dibacakan suaranya sendiri, teksnya muncul di layar, tokoh yang berbicara bergerak
+// v11.1 adegan cerita diputar seperti film: kalimat tiap tokoh dibacakan suaranya sendiri, teksnya muncul di layar, tokoh yang berbicara bergerak
 const namaTokoh = s => (TOKOH[s] || ["", ""])[0];
 function Cerita(p) {
   const { x } = p, l = dialog(x), [i, setI] = useState(-1), [usai, setUsai] = useState(!l.length || !!p.jadi), stop = useRef(null), mati = useRef(false), awal = useRef(0);
