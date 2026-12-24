@@ -2,13 +2,15 @@
 //  k = kelompok (sorak, dipilih acak di aplikasi) atau "" (kalimat tetap, dicari lewat sidik teksnya)
 //  g = gaya bicara untuk suara ekspresif; tanpa g = suara biasa (pembaca soal)
 import { KUIS } from "../../src/kuis_soal.js";
-import { ucapanPandu } from "../../src/petualang_isi.js";
-import { sidikKata } from "../../src/kuis_kata.js";
+import { ucapanPandu, ucapanTokoh, TOKOH } from "../../src/petualang_isi.js";
+import { sidikKata, idTokoh } from "../../src/kuis_kata.js";
 import { kalimatAnak, kataInggris, NAMA_WARNA, NAMA_BANGUN } from "../../src/kuis_anak.js";
 
 const RIANG = "Bicara dalam bahasa Indonesia seperti kakak pembawa acara kuis anak yang sangat riang, penuh tenaga, tersenyum lebar, dan cepat:";
 const HEBOH = "Bicara dalam bahasa Indonesia seperti pembawa acara lomba yang bersorak kegirangan, suara keras, naik, dan penuh semangat:";
 const HANGAT = "Bicara dalam bahasa Indonesia seperti kakak yang ceria dan hangat menyemangati adiknya, tetap riang dan cepat:";
+// v10.8 (pengguna: "suaranya seru, menyenangkan, tidak kaku"): pemandu dan sorakan memakai suara yang lebih riang
+export const PANDU = "Laomedeia";
 const SORAK = {
   benar: [RIANG, ["Yes, benar!", "Mantap!", "Wah, keren!", "Betul sekali!", "Hebat!", "Pintar!", "Tepat!", "Asyik, benar!", "Nah, itu dia!", "Alhamdulillah, benar!"]],
   runtun: [HEBOH, ["Wow, beruntun!", "Luar biasa! Lanjut terus!", "Masya Allah, hebat banget!", "Keren banget! Jangan berhenti!", "Nggak ada yang bisa menghentikanmu!", "Wuih, jago banget!"]],
@@ -32,7 +34,8 @@ export const daftar = () => {
   const l = []; for (const [k, [g, isi]] of Object.entries(SORAK)) isi.forEach((t, i) => l.push({ id: `${k}-${i}`, k, t, g }));
   TETAP.forEach(t => l.push({ id: sidikKata(t), k: "", t, g: RIANG }));
   for (const tm of Object.values(KUIS)) for (const lv of tm) for (const q of lv) if (q.t && !HURUF_AR.test(q.t)) l.push({ id: sidikKata(q.t), k: "", t: q.t, tanya: q.k === "b" ? " Benar, atau salah?" : "" });
-  ucapanPandu().forEach(t => l.push({ id: sidikKata(t), k: "", t, g: HANGAT })); // lebah pemandu di Petualangan
+  ucapanPandu().forEach(t => l.push({ id: sidikKata(t), k: "", t, g: HANGAT, v: PANDU, laju: 1.04 })); // lebah pemandu di Petualangan (v10.8: suara lebih ceria)
+  ucapanTokoh().forEach(([s, t]) => l.push({ id: idTokoh(s, t), k: "", t, v: TOKOH[s][1], laju: s === "narator" ? 1 : 1.03, cadang: ["ibu", "kakak", "nenek"].includes(s) ? "Leda" : "Puck" })); // v10.8 dialog cerita, satu suara per tokoh
   kalimatAnak().forEach(t => l.push({ id: sidikKata(t), k: "", t, g: RIANG }));
   kataInggris().forEach(t => l.push({ id: sidikKata("en " + t), k: "", t, en: 1 })); // dibacakan suara berbahasa Inggris
   return [...new Map(l.map(x => [x.id, x])).values()];
