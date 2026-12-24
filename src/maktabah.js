@@ -15,6 +15,8 @@ import { gulirEl } from "./gulir.js";
 import { layarLebar } from "./common.js";
 import { muatDzikir } from "./dzikir.js";
 import { muatKitab, kitabSiap } from "./kitab_baca.js";
+import { Sampul, warnaKitab } from "./sampul.js";
+export { Sampul };
 import { KITAB_TEKS } from "./kitab_teks.js"; // v8.97
 import { bukaKitab } from "./fiqih.js";
 import { FAN, fanById, PENGARANG, KITAB, kitabById, STATUS } from "./maktabah_data.js";
@@ -77,15 +79,6 @@ function TeksAr({ t, atur }) {
   return bag.map((x, i) => (i % 2 ? html`<b class="mk-matan">${x}</b>` : x));
 }
 
-// ---------- sampul kitab (gaya pondok: lengkung mihrab, lis emas) ----------
-export function Sampul({ m, besar }) {
-  const f = fanById(m.fan);
-  return html`<span class=${"mk-sampul" + (besar ? " besar" : "") + (m.status === "segera" ? " segera" : "")} style=${`--w:${m.w || f.w}`} aria-hidden="true">
-    <span class="mk-sp-fan">${f.j}</span><i class="mk-sp-pita">۞</i>
-    <span class="mk-sp-lengkung"><span dir="rtl">${m.ar}</span></span>
-    <span class="mk-sp-lat">${m.judul}</span>
-    ${besar ? html`<span class="mk-sp-pg">${(PENGARANG[m.pg] || {}).nama || ""}</span>` : null}</span>`;
-}
 function Lencana({ m }) {
   const [t, c] = STATUS[m.status] || ["", ""];
   return html`<span class=${"mk-st " + c}>${t}</span>`;
@@ -177,7 +170,7 @@ const kitabBidang = id => daftarKitab().filter(m => m.fan === id).sort((a, b) =>
 const tinggiPunggung = m => (/Matan|Nazham|Risalah/.test(m.jenis || "") ? 112 : /Syarah|Hasyiyah|Perbandingan/.test(m.jenis || "") ? 146 : 130);
 function Lemari() {
   return html`<div class="mk-lemari" role="list" aria-label="Lemari kitab">${FAN.map(f => { const l = kitabBidang(f.id); return l.length ? html`<div class="mk-lm-bid" role="listitem" key=${f.id} style=${`--w:${f.w}`}>
-    <div class="mk-lm-buku">${l.map(m => html`<button type="button" key=${m.k} class="mk-punggung" style=${`--w:${m.w || f.w};height:${tinggiPunggung(m)}px`} aria-label=${m.judul} title=${m.judul} onClick=${() => nav.go("maktabahKitab", { k: m.k })}><i aria-hidden="true">۞</i><span dir="rtl" lang="ar">${hapusHarakat(m.ar)}</span></button>`)}</div>
+    <div class="mk-lm-buku">${l.map(m => html`<button type="button" key=${m.k} class="mk-punggung" style=${`--w:${warnaKitab(m)};height:${tinggiPunggung(m)}px`} aria-label=${m.judul} title=${m.judul} onClick=${() => nav.go("maktabahKitab", { k: m.k })}><i aria-hidden="true">۞</i><span dir="rtl" lang="ar">${hapusHarakat(m.ar)}</span></button>`)}</div>
     <small>${f.j.split(" ")[0]}</small></div>` : null; })}</div>`;
 }
 function TabBeranda({ keBidang }) {
@@ -213,7 +206,7 @@ function TabKatalog({ fan, setFan }) {
 function BarisPengarang({ id, p }) {
   const [buka, setBuka] = useState(false), l = daftarKitab().filter(m => m.pg === id);
   return html`<div class=${"mk-pg" + (buka ? " buka" : "")}>
-    <button type="button" class="mk-pg-h" aria-expanded=${buka} onClick=${() => setBuka(!buka)}><span class="mk-pg-tumpuk" aria-hidden="true">${l.slice(0, 3).map(m => html`<i style=${`--w:${m.w || fanById(m.fan).w}`} />`)}</span>
+    <button type="button" class="mk-pg-h" aria-expanded=${buka} onClick=${() => setBuka(!buka)}><span class="mk-pg-tumpuk" aria-hidden="true">${l.slice(0, 3).map(m => html`<i style=${`--w:${warnaKitab(m)}`} />`)}</span>
       <span class="mk-pg-t"><b>${p.nama}</b><small dir="rtl">${p.ar}</small><small>${[p.wafat && "w. " + p.wafat, p.asal, l.length + " kitab"].filter(Boolean).join(" · ")}</small></span><${Icon} n=${buka ? "up" : "down"} s=${17} c="#9AB0A5" /></button>
     ${buka ? html`<div class="mk-pg-isi"><p>${p.bio}</p><div class="mk-rak">${l.map(m => html`<${KartuKitab} m=${m} />`)}</div></div>` : null}</div>`;
 }
@@ -238,7 +231,7 @@ export function MaktabahKitab({ k }) {
   if (!m) return html`<div class="mk"><${Kepala} judul="Maktabah" /><div class="wrap"><p class="bt-pet">Kitab tidak ditemukan.</p></div></div>`;
   const p = PENGARANG[m.pg] || {}, f = fanById(m.fan), disimpan = simpanan().includes(k);
   const togSimpan = () => { const l = simpanan().filter(x => x !== k); if (!disimpan) l.unshift(k); LS.tulis("mq:mk-simpan", l); segar(x => x + 1); toast(disimpan ? "Dihapus dari simpanan" : "Kitab disimpan", "ok"); };
-  const baca = () => { const a = riwayat().find(x => x.k === k); nav.go("maktabahBaca", { k, n: a ? a.n : hal && hal[0] ? hal[0].n : 0 }); };
+  const baca = () => { const a = riwayat().find(x => x.k === k); nav.go("maktabahBaca", a ? { k, n: a.n } : { k, awal: 1 }); }; // pertama kali: dari sampul; sesudahnya: langsung ke halaman terakhir
   const pdf = m.pdf; // hanya kitab yang belum ada bacaan teksnya
   const bab = T ? T.bagian.map(([j, ar, n, jml]) => [n, j, ar, jml]) : hal ? [...new Map(hal.map(h => [h.bab, h])).values()].map(h => [h.n, h.bab, h.babAr, hal.filter(x => x.bab === h.bab).length]) : [], jmlHal = T ? T.hal : hal ? (k === "arbain" ? 42 : hal.length) : 0;
   const lain = daftarKitab().filter(x => x.k !== k && (x.fan === m.fan || x.pg === m.pg)).slice(0, 8);
@@ -248,7 +241,7 @@ export function MaktabahKitab({ k }) {
   return html`<div class="mk">
     <${Kepala} judul=${m.judul} sub=${f.j} kanan=${html`<button type="button" class="mk-ib" aria-label="Cari" onClick=${() => nav.go("maktabah")}><${Icon} n="search" s=${20} /></button>`} />
     <div class="wrap mk-info"><div class="mk-info-kiri">
-      <div class="mk-info-h"><${Sampul} m=${m} besar /></div>
+      <div class="mk-info-h">${bisaDibaca(m) ? html`<button type="button" aria-label="Buka kitab dari sampul" onClick=${() => nav.go("maktabahBaca", { k, awal: 1 })}><${Sampul} m=${m} besar /></button>` : html`<${Sampul} m=${m} besar />`}</div>
       <h1>${m.judul}</h1><p class="mk-info-ar" dir="rtl">${m.jlAr || m.ar}</p>
       <button type="button" class="mk-info-pg" onClick=${() => nav.go("maktabahPengarang", { id: m.pg })}>${p.nama}</button>
       <div class="mk-chip-l"><span>${f.j}</span>${m.mazhab ? html`<span>${m.mazhab}</span>` : null}${m.jenis ? html`<span>${m.jenis}</span>` : null}${jmlHal ? html`<span>${jmlHal} ${satuan(m)}</span>` : null}<${Lencana} m=${m} /></div>
@@ -349,7 +342,7 @@ class Lembaran extends Component {
     </article>`;
   }
 }
-export function MaktabahBaca({ k, n, cari, b: blok, tr: terj }) { // v8.59: b = indeks paragraf yang dituju (terjemah dibuka & disorot), tr = buka terjemahnya (larik = nomor n halaman lain yang ikut dibuka)
+export function MaktabahBaca({ k, n, cari, b: blok, tr: terj, awal }) { // v8.59: b = indeks paragraf yang dituju (terjemah dibuka & disorot), tr = buka terjemahnya (larik = nomor n halaman lain yang ikut dibuka)
   useApp();
   const { m, hal, err } = useIsi(k);
   const [atur, setAtur0] = useState(bacaAtur), hurufSt = useHurufKitab(atur.huruf), siap = !!hal && hurufSt !== "tunggu", [terbuka, setTerbuka] = useState({}), [hrk, setHrk] = useState({}), [kini, setKini] = useState(0), [lembar, setLembar] = useState(null), [, segar] = useState(0);
@@ -418,10 +411,10 @@ export function MaktabahBaca({ k, n, cari, b: blok, tr: terj }) { // v8.59: b = 
   // v8.70 hanya beberapa halaman di sekitar tempat membaca yang digambar (dulu semua halaman sekaligus: kitab 125 halaman membuat
   // HP diam beberapa detik). Halaman berikutnya & sebelumnya ditambahkan sebelum pembaca sampai ke sana; bila ditambahkan di atas,
   // posisi gulir disesuaikan pada saat yang sama sehingga baris yang sedang dibaca tidak bergeser.
-  const [jen, setJen] = useState(null), tuju = useRef(null), jangkar = useRef(null), buka = i => ({ a: Math.max(0, i - 1), b: Math.min(hal.length - 1, i + 2) });
+  const [depan, setDepan] = useState(!!awal), [jen, setJen] = useState(null), tuju = useRef(null), jangkar = useRef(null), buka = i => ({ a: Math.max(0, i - 1), b: Math.min(hal.length - 1, i + 2) });
   useLayoutEffect(() => { if (!siap) return; const i = Math.max(0, hal.findIndex(h => h.n === n)); setKini(i);
     if (terj || blok != null) setTerbuka(o => { const x = { ...o, [i]: true }; if (Array.isArray(terj)) hal.forEach((h, j) => { if (terj.includes(h.n)) x[j] = true; }); return x; });
-    tuju.current = { i, blok, sorot: cari || blok != null }; setJen(buka(i)); }, [siap, n]);
+    tuju.current = { i, blok, sorot: cari || blok != null, paksa: !awal }; setJen(buka(i)); }, [siap, n]);
   useLayoutEffect(() => {
     if (!jen || !akar.current) return;
     pasBait(akar.current);
@@ -450,8 +443,8 @@ export function MaktabahBaca({ k, n, cari, b: blok, tr: terj }) { // v8.59: b = 
   // halaman yang sedang dibaca
   useEffect(() => {
     if (!jen || typeof IntersectionObserver === "undefined") return;
-    const io = new IntersectionObserver(es => { es.forEach(e => { if (e.isIntersecting) { const i = +e.target.dataset.i; setKini(i); const h = hal[i]; if (h) catatAkhir(k, h.n, h.judul); } }); }, { rootMargin: "-22% 0px -74% 0px" });
-    (akar.current || document).querySelectorAll(".mk-hal").forEach(el => io.observe(el));
+    const io = new IntersectionObserver(es => { es.forEach(e => { if (e.isIntersecting) { if (e.target.dataset.depan) { setDepan(true); return; } setDepan(false); const i = +e.target.dataset.i; setKini(i); const h = hal[i]; if (h) catatAkhir(k, h.n, h.judul); } }); }, { rootMargin: "-22% 0px -74% 0px" });
+    (akar.current || document).querySelectorAll(".mk-hal,[data-depan]").forEach(el => io.observe(el));
     return () => io.disconnect();
   }, [jen]);
   // cubit di halaman = ukuran huruf (selama tidak sedang memakai pena/stabilo)
@@ -486,11 +479,11 @@ export function MaktabahBaca({ k, n, cari, b: blok, tr: terj }) { // v8.59: b = 
   const tahan = () => { const l = akar.current ? [...akar.current.querySelectorAll(".mk-blok")] : [], el = l.find(x => x.getBoundingClientRect().bottom > 90); if (el) jangkar.current = { el, y: el.getBoundingClientRect().top }; };
   const aksi = { lapor: i => tamu() ? toast("Masuk dengan akun pondok untuk melaporkan salah ketik", "info") : setLembar({ lapor: i }), tanda: togTanda, catat: i => setLembar({ catat: i }), selesai: togSelesai, kuis: i => nav.go("belajarKuis", { k, b: kuisDi[hal[i].n].id }),
     buka: i => { tahan(); setTerbuka(o => ({ ...o, [i]: true })); }, tutup: i => { tahan(); atur.terj ? setAtur({ terj: 0 }) : setTerbuka(o => ({ ...o, [i]: false })); }, harakat: (i, v) => { tahan(); setHrk(o => ({ ...o, [i]: v })); } };
-  return html`<div ref=${akar} class=${"mk mk-baca" + (alat ? " mk-alat-on" : "") + (alat && mode !== "geser" ? " mk-coret" : "")} style=${`--mk-uk:${atur.uk / 100};--mk-huruf:${huruf}`}>
+  return html`<div ref=${akar} class=${"mk mk-baca" + (alat ? " mk-alat-on" : "") + (alat && mode !== "geser" ? " mk-coret" : "") + (depan && !alat ? " mk-di-depan" : "")} style=${`--mk-uk:${atur.uk / 100};--mk-huruf:${huruf}`}>
     <${Kepala} gelap judul=${m.judul} sub=${`${k === "arbain" ? 42 : hal.length} ${satuan(m)} · ${(PENGARANG[m.pg] || {}).nama || ""}`} kanan=${kanan} />
     <div class=${lebar ? "mk-pc" : "mk-hp"}>${lebar ? html`<${PanelIsi} hal=${hal} kini=${kini} ke=${ke} />` : null}<div class="mk-halaman">
       <i class="mk-ujung-a" aria-hidden="true"></i>
-      ${jen && jen.a === 0 ? html`<div class="mk-sampul-hal"><${Sampul} m=${m} besar /></div>` : null}
+      ${jen && jen.a === 0 ? html`<${BagianDepan} m=${m} hal=${hal} ke=${ke} />` : null}
       ${jen ? hal.slice(jen.a, jen.b + 1).map((h, x) => { const i = jen.a + x;
         return html`<${Lembaran} key=${i} i=${i} h=${h} m=${m} tr=${!!(atur.terj || terbuka[i])} hk=${!!(hrk[i] == null ? atur.harakat : hrk[i])} uk=${atur.uk} huruf=${huruf} tanda=${!!tanda[i]} catat=${catat[i] || ""}
           warna=${warnaHal(i)} pena=${pena[i]} lw=${pena[i] || garis ? lw : 0} garis=${garis && garis.i === i ? garis : null} rapat=${rapat}
@@ -542,6 +535,27 @@ function LembarCatat({ k, awal, judul, simpan, tutup }) {
     <div class="mk-aksi2"><button type="button" class="mk-tb2 hijau" onClick=${() => simpan("")}>${awal ? "Hapus" : "Batal"}</button><button type="button" class="mk-tb2 biru penuh" onClick=${() => simpan(t)}>Simpan</button></div></div></${Sheet}>`;
 }
 // v8.70 PC: daftar isi selalu terbuka di samping halaman; bagian yang sedang dibaca disorot
+// Bagian depan kitab, seperti buku cetak: sampul → halaman judul → daftar isi. Tampil di atas halaman pertama.
+function BagianDepan({ m, hal, ke }) {
+  const p = PENGARANG[m.pg] || {}, [buka, setBuka] = useState(""), [semua, setSemua] = useState(false);
+  const bab = useMemo(() => { const x = new Map(); hal.forEach((h, i) => { if (h.ke) return; if (!x.has(h.bab)) x.set(h.bab, { j: h.bab, ar: h.babAr, l: [] }); x.get(h.bab).l.push(i); }); return [...x.values()]; }, [hal]);
+  const satu = bab.length === 1, tampil = semua || bab.length <= 24 ? bab : bab.slice(0, 20); // kitab tanpa pembagian bab: langsung daftar fasalnya
+  const anak = l => l.map(i => html`<button type="button" key=${i} onClick=${() => ke(i)}><span>${hal[i].judul}</span><span>${i + 1}</span></button>`);
+  const lompat = () => { const el = document.getElementById("mk-daftar-isi"); if (el) el.scrollIntoView({ block: "start" }); };
+  const ket = [["Jenis karya", [m.jenis, m.mazhab && "mazhab " + m.mazhab].filter(Boolean).join(", ")], ["Tentang kitab", m.hub], ["Pengarang wafat", [p.wafat, p.asal].filter(Boolean).join(", ")], ["Sumber teks", m.sumber]].filter(x => x[1]);
+  return html`<div style=${`--w:${warnaKitab(m)}`}>
+    <section class="mk-dp-sampul" data-depan="1" aria-label=${"Sampul " + m.judul}><${Sampul} m=${m} besar />
+      <div class="mk-dp-aksi"><button type="button" class="mk-btn2" onClick=${lompat}><${Icon} n="list" s=${18} />Daftar isi</button><button type="button" class="mk-btn" onClick=${() => ke(0)}><${Icon} n="bookopen" s=${18} />Mulai baca</button></div></section>
+    <section class="mk-dp mk-dp-judul" data-depan="1"><h2 dir="rtl" lang="ar">${m.jlAr || m.ar}</h2><h3>${m.jl || m.judul}</h3>
+      ${p.nama ? html`<p class="talif" dir="rtl" lang="ar">تأليف</p><p class="pga" dir="rtl" lang="ar">${p.ar}</p><p class="pgl">${p.nama}</p>` : null}
+      <dl>${ket.map(([a, b]) => html`<div><dt>${a}</dt><dd>${b}</dd></div>`)}</dl></section>
+    <section class="mk-dp mk-dp-isi" data-depan="1" id="mk-daftar-isi"><header><h2>Daftar isi</h2><span dir="rtl" lang="ar">الفهرس</span></header>
+      ${satu ? html`<div class="mk-dp-anak">${anak(semua ? bab[0].l : bab[0].l.slice(0, 40))}</div>` : tampil.map(b => { const on = buka === b.j, byk = b.l.length > 1;
+        return html`<div key=${b.j}><button type="button" class="mk-dp-b" aria-expanded=${byk ? on : null} onClick=${() => (byk ? setBuka(on ? "" : b.j) : ke(b.l[0]))}>
+          ${b.ar ? html`<span class="ar" dir="rtl" lang="ar">${b.ar}</span>` : null}<b>${b.j}</b><span class="no">${b.l[0] + 1}${byk ? html`<${Icon} n="right" s=${15} />` : null}</span></button>
+          ${on ? html`<div class="mk-dp-anak">${anak(b.l)}</div>` : null}</div>`; })}
+      ${!semua && (satu ? bab[0].l.length > 40 : tampil.length < bab.length) ? html`<button type="button" class="mk-dp-lagi" onClick=${() => setSemua(true)}>Tampilkan semua (${satu ? bab[0].l.length : bab.length})</button>` : null}</section></div>`;
+}
 function PanelIsi({ hal, kini, ke }) {
   const el = useRef(null), bab = useMemo(() => { const m = new Map(); hal.forEach((h, i) => { if (h.ke) return; if (!m.has(h.bab)) m.set(h.bab, []); m.get(h.bab).push(i); }); return [...m]; }, [hal]);
   let aktif = kini; while (aktif > 0 && hal[aktif].ke) aktif--; // halaman lanjutan → fasal induknya
