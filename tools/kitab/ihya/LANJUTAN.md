@@ -56,3 +56,4 @@ Gaya harakat: sukun pada huruf mad (`فِيْ`, `الدِّيْنِ`), alif keci
 - Terbit baru Juz 30 (surah 78–114). Sumber: `OpenITI/0925AH`, `0911Suyuti.TafsirJalalayn.Shamela0012876-ara1`.
 - `tools/kitab/jalalain/urai.py` dan `rakit.mjs` masih dibuat untuk surah 78 ke atas, dan `src/maktabah_isi.js` menulis "Juz 30" langsung; keduanya perlu dibuat berlaku untuk semua juz dulu. Setelah besar, pindahkan ke paket sendiri seperti `src/paket_ihya.js`.
 - Draf harakat bisa dibantu `tools/kitab/draf.py` dan `tools/kitab/tulis.py` seperti Fathul Qarib.
+- **SEDANG DIKERJAKAN (jangan dikerjakan dobel): Kitab Dzammil Ghurur / Tipu Daya** (JK000001 mulai baris 54210, n mulai 1397, bagian `ghr0` dst., berkas `jd01.txt` dst., cabang `claude/ihya-ghr`).
