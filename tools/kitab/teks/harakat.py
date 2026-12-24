@@ -26,11 +26,15 @@ C = os.path.join(KERJA, f"{k}_draf.json")
 if os.path.exists(C): R = json.load(open(C, encoding="utf8"))
 else:
     R = draf.buat(P, sys.argv[2] if len(sys.argv) > 2 else "/tmp/catt"); json.dump(R, open(C, "w", encoding="utf8"), ensure_ascii=False)
+LONGGAR = k in ("bajuri",)                                          # teks hasil baca mesin: hamzah alif sering tidak tertulis
+ALIF = lambda c: "ا" if c in "أإآا" else c
 HURUF = re.compile("([\u0621-\u064A\u0671])([\u064B-\u0652\u0670]*)")
 def gabung(asli, baru):
     """harakat sumber dipertahankan huruf demi huruf (termasuk sukun); huruf yang tidak berharakat di sumber diisi dari draf"""
     A, Bh = HURUF.findall(N(asli.replace("\u0640", ""))), HURUF.findall(N(baru.replace("\u0640", "")))
-    if [x[0] for x in A] != [y[0] for y in Bh]: return asli          # draf mengganti huruf (mis. بحرا → بحراء): sumber tetap dipakai
+    if [x[0] for x in A] != [y[0] for y in Bh]:                      # draf mengganti huruf (mis. بحرا → بحراء): sumber tetap dipakai,
+        if LONGGAR and [ALIF(x[0]) for x in A] == [ALIF(y[0]) for y in Bh]: return baru   # kecuali hamzah alif yang tidak ditulis hasil baca mesin (اسقاط → إِسْقَاطُ)
+        return asli
     if not re.search("[\u064B-\u0652]", asli): return baru
     def satu(ha, hb):
         if not ha: return hb
