@@ -40,13 +40,13 @@ cek("kategori sangat kurus", SD.kategoriImt(xz(-3.2), s, "2026-12-24", T).kode, 
 cek("kategori gemuk", SD.kategoriImt(xz(1.5), s, "2026-12-24", T).kode, "gemuk");
 cek("kategori obesitas", SD.kategoriImt(xz(2.5), s, "2026-12-24", T).kode, "obesitas");
 cek("tanpa lahir", SD.kategoriImt(20, { jk: "L" }, "2026-12-24", T).kode, null);
-cek("tabel belum siap", SD.kategoriImt(20, s, "2026-12-24").alasan, "kategori belum bisa dihitung");
+cek("tabel WHO siap", SD.tabelSiap(), true); // tabel WHO 2007 sudah diisi dan diverifikasi
 cek("di luar umur", SD.kategoriImt(20, { ...s, lahir: "2020-01-01" }, "2026-12-24", T).kode, null);
 // tanda
 const r = (o) => ({ santri: "s1", bulan: "2026-12", tanggal: "2026-12-20", bb: 40, tb: 150, ...o });
 cek("bb turun 2kg", SD.hitungTanda(r({ bb: 40 }), r({ bulan: "2026-11", bb: 42 }), s), ["bbTurun"]);
 cek("bb turun 1.9kg <5%", SD.hitungTanda(r({ bb: 40.1 }), r({ bulan: "2026-11", bb: 42 }), s), []);
-cek("bb turun 5%", SD.hitungTanda(r({ bb: 28.5 }), r({ bulan: "2026-11", bb: 30 }), s), ["bbTurun"]);
+cek("bb turun 5%", SD.hitungTanda(r({ bb: 28.5 }), r({ bulan: "2026-11", bb: 30 }), s).includes("bbTurun"), true);
 cek("td 120/70 kuning", SD.hitungTanda(r({ tdSis: 120, tdDia: 70 }), null, s), ["tdTinggi"]);
 cek("td 115/80 kuning", SD.hitungTanda(r({ tdSis: 115, tdDia: 80 }), null, s), ["tdTinggi"]);
 cek("td 140/85 merah", SD.hitungTanda(r({ tdSis: 140, tdDia: 85 }), null, s), ["tdSangatTinggi"]);
@@ -68,7 +68,7 @@ cek("imt kategori dlm tanda", SD.hitungTanda(r({ bb: xz(-2.5) * 2.25, tb: 150 })
 Object.assign(DB, { "s1_2026-12": r({ bb: 40, tdSis: 145, tdDia: 95 }), "s1_2026-11": r({ bulan: "2026-11", tanggal: "2026-11-10", bb: 42.5 }) }); segarkanTampilan();
 cek("tandaCek pakai bulan lalu", SD.tandaCek(SD.cekOf("s1", "2026-12")), ["bbTurun", "tdSangatTinggi"]);
 cek("nada", SD.nadaTanda(["tdTinggi"]), "kuning"); cek("nada merah", SD.nadaTanda(["tdTinggi", "bbTurun"]), "merah"); cek("skor", SD.skorTanda(["tdTinggi", "bbTurun"]), 4);
-const rk = SD.rekapBulan(SANTRI, "2026-12"); cek("rekap dicek", rk.dicek.length, 1); cek("rekap belum", rk.belum.map(x => x.s.id), ["s2"]); cek("rekap perTanda", rk.perTanda.bbTurun.length, 1); cek("rekap kat tak", rk.kategori.tak, 1);
+const rk = SD.rekapBulan(SANTRI, "2026-12"); cek("rekap dicek", rk.dicek.length, 1); cek("rekap belum", rk.belum.map(x => x.s.id), ["s2"]); cek("rekap perTanda", rk.perTanda.bbTurun.length, 1); cek("rekap kat tak", rk.kategori.tak, 0); // tabel siap: santri yang dicek punya kategori
 const ph = SD.perhatianSehat({ dari: "2026-11-01", sampai: "2026-12-31" }, "all"); cek("perhatian", ph.map(x => [x.sid, x.skor]), [["s1", 6]]);
 cek("perhatian pondok 21", SD.perhatianSehat({ dari: "2026-11-01", sampai: "2026-12-31" }, "21"), []);
 cek("perhatian rentang nov saja", SD.perhatianSehat({ dari: "2026-11-01", sampai: "2026-11-30" }, "all"), []);

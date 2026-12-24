@@ -92,7 +92,7 @@ function KeputusanRapat({ p, bulan, rapat }) {
         <label><span>Tenggat</span><input type="date" class="in" value=${k.tenggat || ""} onInput=${e => setK(i, "tenggat", e.target.value)} /></label></div></div>`)}
     <button type="button" class="rpt-tambah" onClick=${tambah}><${Icon} n="plus" s=${17} /> Tambah keputusan</button>
     <${Field} label="Yang hadir (boleh dikosongkan)"><input class="in" maxlength="300" placeholder="Misal: Mudir, Wadir Tahfidz, Wadir Kesantrian, wali asrama" value=${f.hadir} onInput=${e => { setUbah(true); setF(o => ({ ...o, hadir: e.target.value })); }} /></${Field}>
-    <${Btn} icon="check" onClick=${simpan} disabled=${sibuk || !ubah}>${ubah ? "Simpan keputusan" : "Tersimpan"}</${Btn}>
+    <${Btn} icon="check" onClick=${simpan} disabled=${sibuk || !ubah}>${ubah || !rapat ? "Simpan keputusan" : "Tersimpan"}</${Btn}>
   </section>`;
 }
 

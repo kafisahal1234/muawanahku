@@ -15,7 +15,7 @@ const nm = s => s.nama, urutNama = (a, b) => nm(a).localeCompare(nm(b));
 // santri yang boleh diisi akun ini
 export function santriUrusan(jenis) {
   const m = me(); if (!m) return [];
-  if (has("admin") || (jenis === "kesehatan" && has("petugas_kesehatan")) || (jenis === "prestasi" && (has("wadir_tahfidz") || has("wadir_kurikulum")))) return L.santriList(); // v17.0 petugas kesehatan: semua santri
+  if (has("admin") || (jenis === "kesehatan" && has("petugas_kesehatan")) || (has("wadir_kesantrian") && !m.pondok) || (jenis === "prestasi" && (has("wadir_tahfidz") || has("wadir_kurikulum")))) return L.santriList(); // v17.0 petugas kesehatan & Wadir Kesantrian tanpa pondok: semua santri
   const pd = new Set([...(has("mudir") ? L.mudirPondok(m) || [] : []), ...(has("wadir_kesantrian") && m.pondok ? [m.pondok] : [])]);
   const a = L.asramaOf(m.id), h = jenis === "prestasi" ? L.halaqahOf(m.id) : null;
   return L.santriList().filter(s => pd.has(L.pondokOfSantri(s)) || (a && s.asrama === a.id) || (h && s.halaqah === h.id));
