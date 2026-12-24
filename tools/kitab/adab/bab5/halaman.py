@@ -11,5 +11,11 @@ HAL = [(1, "Jiwa Perlu Dididik", "أَدَبُ النَّفْسِ"),
        (177, "Tiga Sisi Rasa Malu", "أَوْجُهُ الْحَيَاءِ"),
        (208, "Fasal 4: Santun dan Marah", "الْحِلْمُ وَالْغَضَبُ"),
        (214, "Sepuluh Sebab Santun", "أَسْبَابُ الْحِلْمِ"),
-       (239, "Sebab Santun (Lanjutan)", "تَتِمَّةُ أَسْبَابِ الْحِلْمِ")]
+       (239, "Sebab Santun (Lanjutan)", "تَتِمَّةُ أَسْبَابِ الْحِلْمِ"),
+       (263, "Santun yang Tidak Berarti Lemah", "الْحِلْمُ وَفَقْدُ الْغَضَبِ"),
+       (285, "Bahaya Marah", "آفَةُ الْغَضَبِ"),
+       (289, "Cara Meredakan Marah", "تَسْكِيْنُ الْغَضَبِ"),
+       (307, "Fasal 5: Jujur dan Dusta", "الصِّدْقُ وَالْكَذِبُ"),
+       (318, "Pendorong Kejujuran", "دَوَاعِي الصِّدْقِ"),
+       (331, "Pendorong Dusta", "دَوَاعِي الْكَذِبِ")]
 GANTI = {24: "فألهمها فجورها وتقواها"}
