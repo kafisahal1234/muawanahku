@@ -26,7 +26,7 @@ UKUR = """() => { const de = document.documentElement, vw = de.clientWidth, lebi
 async def masuk(pg, u):
     await pg.goto(URL); await pg.evaluate(RIWAYAT)
     if u == "tamu": await pg.evaluate("localStorage.setItem('mq:tamu-uji','1')")
-    await pg.goto(URL.replace("index.html", "index.html#masuk") if u != "tamu" else URL); await pg.wait_for_timeout(700)
+    await pg.goto(URL); await pg.wait_for_timeout(900)
     if u == "tamu":
         await pg.evaluate("window.__nav.user || (location.hash = '')"); await pg.wait_for_timeout(1500); return
     if u == "wali":

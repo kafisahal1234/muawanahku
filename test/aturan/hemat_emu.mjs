@@ -59,8 +59,8 @@ const hafalBenar = x => JSON.stringify(x.h) === JSON.stringify({ selesai: [30, 2
 
 // 3) staf
 { const { cx, pg } = await konteks();
-  await pg.goto(URL_APP + "#masuk"); await pg.waitForSelector("input[autocomplete=username]", { timeout: 30000 }); await tunggu(pg, () => self.__mqUji && self.__mqUji.S.mode === "db" && self.__mqUji.S.perluMasuk); await pg.waitForTimeout(800);
-  await pg.fill("input[autocomplete=username]", "syamsul"); await pg.fill("input[type=password]", "syamsul123"); await pg.click("button[type=submit]"); 
+  await pg.goto(URL_APP + "#masuk"); await pg.waitForSelector(".l3-panel", { timeout: 30000 }); await tunggu(pg, () => self.__mqUji && self.__mqUji.S.mode === "db" && self.__mqUji.S.perluMasuk); await pg.waitForTimeout(800);
+  if (await pg.locator(".l3-buka").count()) await pg.click(".l3-buka"); await pg.fill("input[autocomplete=username]", "syamsul"); await pg.fill("input[type=password]", "syamsul123"); await pg.click("button[type=submit]"); 
   await tunggu(pg, () => self.__mqUji && self.__mqUji.S.ready && Object.keys(self.__mqUji.S.data.hafalanTitik || {}).length && localStorage.getItem("mk_titik_ok"));
   let x = await st(pg);
   cek("staf masuk pertama: batas unduh " + B, x.batasData === B, JSON.stringify(x));
@@ -93,8 +93,8 @@ const hafalBenar = x => JSON.stringify(x.h) === JSON.stringify({ selesai: [30, 2
 
 // 4) wali
 { const { cx, pg } = await konteks();
-  await pg.goto(URL_APP + "#masuk"); await pg.waitForSelector("input[autocomplete=username]", { timeout: 30000 }); await tunggu(pg, () => self.__mqUji && self.__mqUji.S.mode === "db" && self.__mqUji.S.perluMasuk); await pg.waitForTimeout(800);
-  await pg.fill("form input.in", "ibrahim040911275"); await pg.click("button[type=submit]");
+  await pg.goto(URL_APP + "#masuk"); await pg.waitForSelector(".l3-panel", { timeout: 30000 }); await tunggu(pg, () => self.__mqUji && self.__mqUji.S.mode === "db" && self.__mqUji.S.perluMasuk); await pg.waitForTimeout(800);
+  if (await pg.locator(".l3-buka").count()) await pg.click(".l3-buka"); await pg.fill("form input.in", "ibrahim040911275"); await pg.click("button[type=submit]");
   await tunggu(pg, () => self.__mqUji && self.__mqUji.S.ready && self.__mqUji.S.sesi && localStorage.getItem("mk_titik_ok") && localStorage.getItem("mk_user")); // tunggu masuk selesai sebelum muat ulang
   await pg.reload(); await tunggu(pg, () => self.__mqUji && self.__mqUji.S.ready && self.__mqUji.S.data.setoran && self.__mqUji.S.data.setoran.N1 && self.__mqUji.S.data.hafalanTitik.t001);
   // tangkapan layar: tab Hafalan wali dengan tombol "Tampilkan catatan sebelum …"
