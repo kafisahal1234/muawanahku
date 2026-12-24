@@ -311,11 +311,14 @@ function pasBait(akar) {
     .forEach(([a, r, fs]) => { if (r < 1) a.style.setProperty("--mk-bfs", Math.max(10, Math.floor(fs * r * 0.97 * 4) / 4) + "px"); });
 }
 // v13.1 pembeda judul: pita warna kitab = awal bab, bingkai = fasal, bingkai emas = pembukaan & penutup. Judul Indonesia selalu tampil.
-function JudulHal({ h, hk }) {
+// Judul selalu memakai teks Arabnya; judul Indonesia menyertai saat halaman diterjemahkan (atau bila kitabnya belum punya terjemah).
+function JudulHal({ h, hk, tr }) {
   const ar = t => (t ? html`<span dir="rtl">${hk ? t : hapusHarakat(t)}</span>` : null), sama = h.bab === h.judul, arSama = hapusHarakat(h.judulAr) === hapusHarakat(h.babAr);
-  if (h.jns && (h.awalBab || h.jns === "tutup")) return html`<h2 class="mk-hal-jd emas"><em>${h.jns === "buka" ? "Pembukaan" : "Penutup"}</em>${ar(h.judulAr || h.babAr)}${/^(pembukaan|penutup|muqaddimah|mukadimah)$/i.test(h.judul) ? null : html`<small>${h.judul}</small>`}</h2>`;
-  const pita = h.awalBab ? html`<div class="mk-hal-pita">${ar(h.babAr)}<small>${h.bab}</small></div>` : null;
-  return html`${pita && sama ? html`<h2 class="mk-pita-h">${pita}</h2>` : pita}${pita && sama ? null : html`<h2 class="mk-hal-jd">${pita && arSama ? null : ar(h.judulAr)}<small>${h.judul}</small></h2>`}`;
+  const idn = t => (tr || h.polos ? html`<small>${t}</small>` : null);
+  if (h.jns && (h.awalBab || h.jns === "tutup")) return html`<h2 class="mk-hal-jd emas"><em>${h.jns === "buka" ? "Pembukaan" : "Penutup"}</em>${ar(h.judulAr || h.babAr)}${/^(pembukaan|penutup|muqaddimah|mukadimah)$/i.test(h.judul) ? null : idn(h.judul)}</h2>`;
+  const isiPita = h.awalBab ? [ar(h.babAr), idn(h.bab)] : [], pita = isiPita.some(Boolean) ? html`<div class="mk-hal-pita">${isiPita}</div>` : null;
+  const isi = pita && sama ? [] : [h.awalBab && h.babAr && arSama ? null : ar(h.judulAr), idn(h.judul)];
+  return html`${pita && sama ? html`<h2 class="mk-pita-h">${pita}</h2>` : pita}${isi.some(Boolean) ? html`<h2 class="mk-hal-jd">${isi}</h2>` : null}`;
 }
 // v13.1 judul yang tertulis di awal paragraf: kj = jumlah kata judulnya (judul_dalam.js). Nomor kata tetap, jadi stabilo tidak bergeser.
 function ArJudul({ t, kj, mulai = 0, dalam0 = 0, ...p }) {
@@ -341,7 +344,7 @@ class Lembaran extends Component {
       <button type="button" class="mk-flag" aria-label="Laporkan salah ketik" onClick=${() => A().lapor(i)}><${Icon} n="flag" s=${17} w=${1.8} /></button>
       <button type="button" class="mk-tanda" aria-label=${tanda ? "Hapus tanda halaman" : "Tandai halaman"} onClick=${() => A().tanda(i)}><${Icon} n="bookmark" s=${20} w=${1.8} /></button>
       <div class="mk-hal-ats" dir="rtl"><span class="mk-hal-kitab">${hapusHarakat(m.ar)}</span><span class="mk-hal-bab">${h.kepala || h.babAr ? hapusHarakat(h.kepala || h.babAr) : h.bab}</span></div>
-      ${h.ke ? null : html`<${JudulHal} h=${h} hk=${hk} />`}
+      ${h.ke ? null : html`<${JudulHal} h=${h} hk=${hk} tr=${tr} />`}
       ${(h.pengantar || []).length && tr ? html`<div class="mk-pengantar">${h.pengantar.map(t => html`<p>${t}</p>`)}</div>` : null}
       ${h.blok.map((b, j) => { const key = i + "-" + j, wm = warna[key];
         return html`<div class=${"mk-blok" + (b.matan ? " matan" : b.jd ? " jd" : "")} data-k=${key}>${b.tutup ? html`<p class="mk-tutup-l"><span>Penutup kitab</span></p>` : null}
