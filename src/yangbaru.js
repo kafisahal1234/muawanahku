@@ -9,6 +9,8 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v9.83", tgl: "24 Des 2026", penting: false, staf: ["Nurul Yaqin: halaman 1 sampai 230 kini punya harakat dan terjemah."], wali: ["Nurul Yaqin: halaman 1 sampai 230 kini punya harakat dan terjemah."] },
+  { v: "v9.82", tgl: "24 Des 2026", penting: false, staf: ["Nurul Yaqin: halaman 1 sampai 220 kini punya harakat dan terjemah."], wali: ["Nurul Yaqin: halaman 1 sampai 220 kini punya harakat dan terjemah."] },
   { v: "v9.81", tgl: "24 Des 2026", penting: false,
     staf: ["Maktabah: Kitab Halal dan Haram dari Ihya' Ulumiddin lengkap, 70 halaman baru: empat tingkatan wara', syubhat, harta yang bercampur, taubat dari harta haram, pemberian penguasa, serta beda suap dan hadiah."],
     wali: ["Kitab Halal dan Haram dari Ihya' Ulumiddin (menjaga makanan dan harta yang halal) kini bisa dibaca di Maktabah."] },
