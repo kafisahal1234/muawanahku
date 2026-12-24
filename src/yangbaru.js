@@ -9,9 +9,18 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
-  { v: "v16.4", tgl: "25 Des 2026", penting: true,
+  { v: "v16.7", tgl: "25 Des 2026", penting: true,
     staf: ["Kitab fiqih besar di Maktabah kini berharakat: Al-Iqna', I'anatut Thalibin, Nihayatuz Zain, Al-Fiqh 'ala Al-Madzahib Al-Arba'ah, Bidayatul Mujtahid, dan Hasyiyah Al-Bajuri. Al-Iqna' juga sudah diterjemah untuk Kitab Thaharah, Shalat, Zakat, Puasa, dan Haji; terjemah kitab lain menyusul bertahap. Harakat dan terjemah dibuat dengan bantuan AI, perlu dicek kembali."],
     wali: ["Kitab fiqih besar di Maktabah kini berharakat: Al-Iqna', I'anatut Thalibin, Nihayatuz Zain, Al-Fiqh 'ala Al-Madzahib Al-Arba'ah, Bidayatul Mujtahid, dan Hasyiyah Al-Bajuri. Al-Iqna' juga sudah diterjemah untuk Kitab Thaharah, Shalat, Zakat, Puasa, dan Haji; terjemah kitab lain menyusul bertahap. Harakat dan terjemah dibuat dengan bantuan AI, perlu dicek kembali."] },
+  { v: "v16.6", tgl: "25 Des 2026", penting: false,
+    staf: ["Maktabah: satu kisah di Kitab Taubat (Ihya') yang tadinya belum dimuat sekarang sudah ada."],
+    wali: [] },
+  { v: "v16.5", tgl: "25 Des 2026", penting: true,
+    staf: ["Semua kitab Maktabah kini punya sampul baru dengan warna menurut bidang ilmunya, misalnya hijau untuk fiqih dan biru untuk hadits.", "Kitab dibuka seperti buku: sampul, halaman judul, kata pengantar, dan daftar isi dulu, baru isinya. Yang sudah pernah membaca langsung diantar ke halaman terakhirnya.", "Daftar kitab kini dikelompokkan per bidang ilmu supaya lebih rapi dan mudah dicari."],
+    wali: ["Kitab-kitab Maktabah kini punya sampul berwarna menurut bidang ilmunya, dan dibuka seperti buku: ada kata pengantar dan daftar isi sebelum isinya.", "Daftar kitab dikelompokkan per bidang ilmu supaya mudah dicari."] },
+  { v: "v16.4", tgl: "25 Des 2026", penting: false,
+    staf: ["Maktabah: Ihya' bertambah, Kitab Taubat sudah berharakat dan diterjemah lengkap. Disusun dengan bantuan AI, perlu dicek kembali."],
+    wali: ["Maktabah: Ihya' bertambah, Kitab Taubat sudah berharakat dan diterjemah. Disusun dengan bantuan AI, perlu dicek kembali."] },
   { v: "v16.3", tgl: "25 Des 2026", penting: false,
     staf: ["Maktabah: Minhajul 'Abidin karya Al-Ghazali sudah lengkap: mukadimah, tujuh tanjakan jalan ibadah, sampai penutup. Harakat dan terjemah disusun dengan bantuan AI, perlu dicek kembali. Sebagian ayat di tahap sebelumnya juga dibetulkan."],
     wali: ["Maktabah: Minhajul 'Abidin karya Al-Ghazali sudah lengkap: mukadimah, tujuh tanjakan jalan ibadah, sampai penutup. Harakat dan terjemah disusun dengan bantuan AI, perlu dicek kembali. Sebagian ayat di tahap sebelumnya juga dibetulkan."] },
