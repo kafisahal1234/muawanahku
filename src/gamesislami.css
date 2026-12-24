@@ -114,3 +114,21 @@
 .kl .gi-ruang button{flex:1 1 calc(33.33% - 7px)}.kl.m-balita .gi-ruang button{flex:1 1 calc(50% - 6px)}
 }
 .kl.qz .t-beranda .pt-ragam+.tg-hero{margin-top:18px}
+
+/* v12.2 tokoh dan tempat 3D: bernapas, tangan bergerak saat bicara, burung, debu cahaya, air */
+.ad-napas{transform-box:fill-box;transform-origin:50% 94%}@keyframes adNapas{to{transform:scale(1.006,1.012)}}
+.ad-p1{animation:adGanti1 1.7s ease-in-out infinite}.ad-p2{opacity:0;animation:adGanti2 1.7s ease-in-out infinite}
+@keyframes adGanti1{0%,42%{opacity:1}52%,90%{opacity:0}100%{opacity:1}}@keyframes adGanti2{0%,40%{opacity:0}50%,92%{opacity:1}100%{opacity:0}}
+.ad-lt{animation:adMuncul .5s ease-out}@keyframes adMuncul{from{opacity:0}}
+.ad-burung{animation:adBurung 17s linear infinite}@keyframes adBurung{from{transform:translate(-50px,34px)}50%{transform:translate(170px,16px)}to{transform:translate(400px,30px)}}
+.ad-burung .sy{transform-box:fill-box;transform-origin:50% 100%;animation:adSayap .42s ease-in-out calc(var(--i)*-.13s) infinite alternate}@keyframes adSayap{to{transform:scaleY(.2)}}
+.ad-debu{opacity:0;animation:adDebu 6s ease-in-out calc(var(--i)*-.8s) infinite}@keyframes adDebu{0%{opacity:0;transform:translateY(14px)}50%{opacity:.75}100%{opacity:0;transform:translateY(-22px)}}
+@media (prefers-reduced-motion:reduce){.ad-p1,.ad-lt,.ad-burung,.ad-burung .sy,.ad-debu{animation:none}.ad-p2,.ad-burung{display:none}}
+/* v12.2 Sirah Nabi */
+.ad-air{animation:adAir .5s linear infinite;animation-delay:calc(var(--i) * -.13s)}@keyframes adAir{to{stroke-dashoffset:-14}}
+.fa-kawan{animation:faKawan 2.6s ease-in-out infinite alternate;animation-delay:calc(var(--i) * -.31s)}@keyframes faKawan{from{transform:translate(-9px,3px)}to{transform:translate(11px,-5px)}}
+.fa-batu{animation:faBatu 1.5s ease-in infinite;animation-delay:calc(var(--i) * -.27s)}@keyframes faBatu{to{transform:translateY(118px);opacity:.2}}
+.gi-ingat{font-size:14px;line-height:1.5;opacity:.8;text-align:center;margin:4px 6px 12px}
+.gi-garis{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:10px 16px;margin:10px 0 4px;border:0;border-radius:18px;background:#8A5520;color:#fff;font:inherit;text-align:left}
+.gi-garis b{flex:1;font-size:17px}.gi-garis span{display:flex;align-items:center;gap:7px;position:relative}.gi-garis span:before{content:"";position:absolute;left:4px;right:4px;top:50%;height:3px;margin-top:-1.5px;background:rgba(255,255,255,.45)}.gi-garis span i{width:12px;height:12px;border-radius:50%;background:#FFD978;position:relative}
+@media (prefers-reduced-motion:reduce){.ad-air,.fa-kawan,.fa-batu{animation:none}}

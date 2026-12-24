@@ -1,3 +1,4 @@
+# v12.2 Suara dewasa dibiarkan apa adanya karena olahan nada membuatnya terdengar kaku; hanya anak, kakek, dan lebah yang digeser tipis.
 # v11.3 Membuat rekaman lebih berlagak: naik-turun nada diperlebar (x) dan tinggi suara digeser (st, setengah nada) dengan PSOLA Praat.
 # Bacaan tidak lagi datar, dan satu daftar suara bisa menjadi banyak tokoh (adik, kakek, lebah). Pakai: lagak.py masuk.wav keluar.wav <x> <st>
 import sys
@@ -6,6 +7,10 @@ import parselmouth
 from parselmouth.praat import call
 
 masuk, keluar, x, st = sys.argv[1], sys.argv[2], float(sys.argv[3]), float(sys.argv[4])
+if x == 1 and st == 0:  # rekaman apa adanya: paling alami
+    import shutil
+    shutil.copy(masuk, keluar)
+    sys.exit()
 s = parselmouth.Sound(masuk)
 f = s.to_pitch(time_step=0.01, pitch_floor=75, pitch_ceiling=600).selected_array["frequency"]
 f = f[f > 0]
