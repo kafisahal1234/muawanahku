@@ -308,7 +308,7 @@ export function WaliRekap() {
 export function ringkasRekapWali(s, rg) {
   const kh = L.kehadiranHalaqah(s.id, rg), hf = L.hafalanDalam(s.id, rg), h = L.hafalan(s), c = L.capaianJuz(s), mp = L.mutPersen(s.id, rg), pl = L.pelanggaranDalam(s.id, rg);
   const kk = rata(DATA.mapel.map(m => L.kehadiranKelas(s.id, m.id, rg).pct)), r = L.rentangHitung(rg), nama = s.panggilan || s.nama.split(" ")[0];
-  const iz = r.kosong ? 0 : all("izin").filter(i => i.santri === s.id && i.keluar && i.keluar.slice(0, 10) >= r.dari && i.keluar.slice(0, 10) <= r.sampai).length;
+  const iz = r.kosong ? 0 : all("izin").filter(i => i.santri === s.id && i.jenis !== "Skorsing" && i.keluar && i.keluar.slice(0, 10) >= r.dari && i.keluar.slice(0, 10) <= r.sampai).length;
   const catatan = pl.bap.length + pl.ringan + pl.sedang + pl.berat > 0;
   const kata = v => (v == null ? null : v >= 90 ? "Sangat baik" : v >= 75 ? "Baik" : v >= 60 ? "Cukup" : "Perlu bimbingan");
   const ibadah = rata([mp.ibadah, mp.adab]), hadir = rata([kh.pct, kk]);

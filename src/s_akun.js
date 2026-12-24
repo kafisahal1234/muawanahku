@@ -11,7 +11,7 @@ import { BIODATA } from "./biodata.js";
 
 const fotoStaf = st => (get("profil", st.id) || {}).foto || null;
 const hpTampil = v => { let d = String(v || "").replace(/\D/g, ""); if (d.startsWith("62")) d = "0" + d.slice(2); return d ? d.replace(/^(\d{4})(\d{4})(\d+)$/, "$1 $2 $3") : ""; };
-const URUT_PERAN = ["yayasan", "mudir", "wadir_kurikulum", "wadir_tahfidz", "wadir_kesantrian", "admin", "musyrif", "guru_tahfidz", "guru_mapel"];
+const URUT_PERAN = ["yayasan", "mudir", "wadir_kurikulum", "wadir_tahfidz", "wadir_kesantrian", "admin", "musyrif", "guru_tahfidz", "guru_mapel", "petugas_kesehatan"];
 
 // jabatan/profesi yang mudah dibaca, urut dari jabatan tertinggi
 export function jabatanStaf(st) {
@@ -166,7 +166,7 @@ export function ProfilAkun({ jenis, id }) {
 const KELOMPOK = [["yayasan", "Yayasan", st => st.roles.includes("yayasan")], ["mudir", "Mudir", st => st.roles.includes("mudir")],
   ["wadir", "Wakil Mudir", st => st.roles.some(r => r.startsWith("wadir_"))], ["admin", "Admin Pondok", st => st.roles.includes("admin")],
   ["musyrif", "Wali Asrama", st => st.roles.includes("musyrif")], ["halaqah", "Guru Halaqah", st => st.roles.includes("guru_tahfidz")],
-  ["mapel", "Guru Mapel", st => st.roles.includes("guru_mapel") || (st.ajar || []).length], ["lain", "Lainnya", () => true]];
+  ["mapel", "Guru Mapel", st => st.roles.includes("guru_mapel") || (st.ajar || []).length], ["sehat", "Petugas Kesehatan", st => st.roles.includes("petugas_kesehatan")], ["lain", "Lainnya", () => true]];
 export function Tim() {
   useApp();
   const [q, setQ] = useState(""), k = q.trim().toLowerCase();

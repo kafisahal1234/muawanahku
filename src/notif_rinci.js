@@ -3,7 +3,7 @@
 import { html, nav, useApp, Icon, Card, SubHeader, Btn } from "./ui.js";
 import { all, get } from "./store.js";
 import * as L from "./logic.js";
-import { me } from "./common.js";
+import { me, bolehBap } from "./common.js";
 
 const wali = () => nav.user && nav.user.kind === "wali";
 const HARI = ["Ahad", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
@@ -46,12 +46,6 @@ function rinciIzin(i) {
   r.push(["Status", i.status === "kembali" ? (i.telat ? "Sudah kembali (terlambat)" : "Sudah kembali") : L.terlambat(i) ? "Belum kembali, melewati batas" : "Masih izin"]);
   if (i.penjemput) r.push(["Penjemput", i.penjemput]);
   return r;
-}
-const PIMPINAN = ["wadir_tahfidz", "wadir_kurikulum", "wadir_kesantrian", "mudir", "yayasan", "admin"];
-function bolehBap(s) {
-  if (wali()) return nav.user.id === s.id;
-  const m = me(); if (!m) return false;
-  return (m.roles || []).some(r => PIMPINAN.includes(r)) || L.ASRAMA.some(a => a.musyrif === m.id && a.id === s.asrama);
 }
 function rinciBap(b) {
   if (!b) return [["Pelanggaran", "Data tidak ditemukan"]];

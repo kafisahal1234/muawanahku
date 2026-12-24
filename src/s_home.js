@@ -4,6 +4,8 @@ import { pimpinanHarian } from "./hari_ini.js";
 import * as RB from "./ringkas_bulan.js";
 import { tugasPengganti, bolehAturPengganti } from "./pengganti.js";
 import { santriAlpa, lingkupAlpa, PrestasiWali, KesehatanWali } from "./catatan_santri.js";
+import { CekSehatWali } from "./cek_sehat.js"; // v13
+import { ringkasSehat, bolehLihatSehat, labelBulan } from "./sehat_data.js";
 import { TIM_IT } from "./libur.js";
 import { useRef, useState, useEffect } from "preact/hooks";
 import { html, nav, useApp, Icon, Kerangka, Tile, Card, Stat, Row, Pill, Btn, Empty, Field, Seg, Section, Sheet, SearchBox, Logo, Confirm, PassInput, SubHeader, TILE, Tunda } from "./ui.js";
@@ -166,6 +168,9 @@ export function tilesFor(st) {
   if (r.includes("wadir_tahfidz")) { add("sliders", "Pengelolaan Tahfidz", "emerald", () => nav.go("pengelolaan")); add("award", "Rapor", "gold", () => nav.go("raporList")); }
   if (r.includes("wadir_kurikulum")) add("calendar", "Kurikulum", "orange", () => nav.go("kurikulum"));
   if (r.includes("wadir_kesantrian")) add("shield", "Kesantrian", "coral", () => nav.go("kesantrian"), L.izinAktif().filter(i => L.pondokOfSantri(L.santriById(i.santri)) === st.pondok).length || null);
+  if (r.includes("petugas_kesehatan")) { const rs = ringkasSehat(st); // v13 Petugas Kesehatan: cek bulanan & catatan sakit semua santri
+    add("sehat", "Cek Kesehatan", "emerald", () => nav.go("cekSehat"), (rs.sisaHari <= 7 ? rs.belum : rs.merah.length) || null);
+    add("sehat", "Kesehatan Santri", "teal", () => nav.go("kesehatan"), L.santriList().filter(s => L.sakitAktif(s.id)).length || null); }
   if (r.includes("admin")) add("grid", "Data Master", "slate", () => nav.go("dataMaster")); // v9.58: Daftar Akun tidak dobel lagi, ada di Data Master → Akun
   if (r.includes("guru_tahfidz") && hq) {
     const belum = L.adaHalaqah() && !L.khususManzil() ? L.santriHalaqah(hq.id).filter(s => !L.kunci(s).sudah).length : 0;
@@ -180,8 +185,9 @@ export function tilesFor(st) {
   }
   // v6.31: Kalender Wadir Kurikulum & Mudir ada di dalam menu Kurikulum
   if (r.some(x => ["admin", "yayasan"].includes(x))) add("cal2", "Kalender", "pink", () => nav.go("kalender"));
-  if (r.some(x => x !== "admin")) add("grafik", "Laporan", "indigo", () => nav.go("laporan"), belumDibaca().length || null);
-  add("target", "Kinerja", "indigo", () => nav.go("kinerja")); // v6.98 Kinerja Ustadz (semua staf termasuk Yayasan)
+  const hanyaPetugas = r.length > 0 && r.every(x => x === "petugas_kesehatan"); // v13 akun Petugas Kesehatan saja: tanpa Laporan & Kinerja ustadz
+  if (r.some(x => x !== "admin") && !hanyaPetugas) add("grafik", "Laporan", "indigo", () => nav.go("laporan"), belumDibaca().length || null);
+  if (!hanyaPetugas) add("target", "Kinerja", "indigo", () => nav.go("kinerja")); // v6.98 Kinerja Ustadz (semua staf termasuk Yayasan)
   if (pimpinanHarian(st)) add("clipboard", "Hari Ini", "emerald", () => nav.go("hariIni")); // v9.8
   if (aiAda()) add("obrolan", "Asisten AI", "purple", () => nav.go("asisten"));
   if (bolehSaran()) add("obrolan", "Saran & Survei Wali", "teal", () => nav.go("saranWali"), jumlahSaranBaru() || null); // v8.97
@@ -233,6 +239,9 @@ function Summary({ st }) {
     const sl = L.jadwalHari(tgl).filter(j => j.guru === st.id);
     return html`<${Card} title="Hari ini" right=${html`<small class="sum-date">${tanggalRingkasan}</small>`}><div class="stats"><${Stat} label="Jadwal" value=${sl.length} /><${Stat} label="Absen kelas" value=${`${sl.filter(j => get("absenKelas", L.absenKelasKey(j.id, tgl))).length}/${sl.length}`} /><${Stat} label="Jurnal" value=${`${sl.filter(j => (get("absenKelas", L.absenKelasKey(j.id, tgl)) || {}).materi).length}/${sl.length}`} /></div></${Card}>`;
   }
+  if (r.includes("petugas_kesehatan")) { const rs = ringkasSehat(st), sakit = L.santriList().filter(s => L.sakitAktif(s.id)).length; // v13
+    return html`<${Card} title="Kesehatan santri" right=${html`<small class="sum-date">${tanggalRingkasan}</small>`}><div class="stats"><${Stat} label="Sudah dicek" value=${`${rs.dicek}/${rs.total}`} sub=${labelBulan(rs.b)} /><${Stat} label="Perlu diperiksa" value=${rs.merah.length} sub="tanda merah" tone=${rs.merah.length ? "red" : ""} /><${Stat} label="Sedang sakit" value=${sakit} sub="santri" tone=${sakit ? "gold" : ""} /></div></${Card}>`;
+  }
   return null;
 }
 
@@ -281,6 +290,11 @@ export function daftarTugas(st) {
   if (a && !L.liburMutabaah(tgl, a.pondok)) { const l = L.santriAsrama(a.id), belum = l.filter(x => !get("mutabaah", L.mutKey(x.id, tgl)) && !L.alasanTidakDinilai(x.id, tgl)).length;
     out.push({ t: "Mutaba'ah santri", s: belum ? `${l.length - belum} dari ${l.length} santri terisi` : `Semua ${l.length} santri terisi`, jam: L.setelan().jamMutabaah, ok: !belum, go: () => nav.go("mutabaah", { tgl }) });
     out.push({ t: "Ceklis musyrif", s: `Asrama ${a.nama}`, jam: "21.00", ok: !!get("khidmah", KH.khKey(st.id, tgl)), go: () => nav.go("khidmah") }); }
+  // v13 cek kesehatan bulanan (pengisi: wali asrama, petugas kesehatan, Wadir Kesantrian): pengingat ringan sepanjang bulan,
+  // menjadi tugas wajib 5 hari terakhir; santri bertanda merah ditampilkan sebagai info. Tanpa notifikasi HP.
+  if (r.some(x => ["musyrif", "petugas_kesehatan", "wadir_kesantrian"].includes(x)) && bolehLihatSehat(st)) { const rs = ringkasSehat(st);
+    if (rs.total && (rs.belum || rs.sisaHari <= 5)) out.push({ t: `Cek kesehatan ${labelBulan(rs.b)}`, s: rs.belum ? `${rs.dicek} dari ${rs.total} santri sudah dicek` : `Semua ${rs.total} santri sudah dicek`, ok: !rs.belum, info: rs.sisaHari > 5, jam: "97.00", go: () => nav.go("cekSehat") });
+    if (rs.merah.length) out.push({ t: `${rs.merah.length} santri perlu diperiksa tenaga kesehatan`, s: rs.merah.slice(0, 3).map(x => x.s.panggilan || x.s.nama.split(" ")[0]).join(" · ") + (rs.merah.length > 3 ? " …" : ""), info: true, jam: "97.10", go: () => nav.go("cekSehat", { tab: "rekap" }) }); }
   // pimpinan: yang perlu dipantau (tetap seperti kartu lama), selesai bila tidak ada lagi
   tasksFor(st, true).forEach(([t, sub, , go, ok]) => out.push({ t, s: sub, ok, go, jam: "98.00" }));
   tugasKinerja(st).forEach(x => out.push(x));
@@ -664,5 +678,5 @@ export function WaliAnanda() {
 export function WaliIzin() {
   useApp(); const s = L.santriById(nav.user.id);
   return html`<${SubHeader} title="Izin & Kedisiplinan" sub=${s.nama} />
-    <div class="wrap wl-wrap"><${KesehatanWali} s=${s} /><${WL.IzinWali} s=${s} /></div>`;
+    <div class="wrap wl-wrap"><${KesehatanWali} s=${s} /><${CekSehatWali} s=${s} /><${WL.IzinWali} s=${s} /></div>`;
 }
