@@ -848,3 +848,5 @@ v9.38 juga: menu **saling terhubung** — hasil Sambung Ayat → Al-Qur'an / taf
 **v15.2 (25 Des 2026), Adabud Dunya wad Din bab 5, kitab lengkap**: Bab 5 (adab jiwa) berharakat dan diterjemah sampai penutup (tools/kitab/adab/bab5); penutup dibingkai emas lewat `PECAH_TUTUP`; status `lengkap`.
 
 **v15.3 (24 Des 2026), Minhajul 'Abidin tahap 11**: Tanjakan Keempat: tawakal dan rezeki, mencari rezeki, bekal di perjalanan, awal kekhawatiran. `betul_11.py`, `t11`. Sisa tahap: sisa 'awaridh (tafwidh, rida, sabar), bawa'its, qawadih, syukur dan khatimah.
+
+**v15.4 (24 Des 2026), Minhajul 'Abidin tahap 12**: tafwidh, khatar, rida pada qadha', sabar (manfaat). `betul_12.py`, `t12`. Perbaikan salah baca lama: tahap 2 (ad-dunya, an-naja') dan tahap 6 (hadza). Sisa tahap: hakikat sabar, bawa'its, qawadih, syukur dan khatimah.
