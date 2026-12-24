@@ -1,0 +1,33 @@
+name: Uji layar kitab berharakat (sementara)
+on:
+  push:
+    branches: [claude/kitab-layar]
+permissions:
+  contents: read
+jobs:
+  layar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: npm ci --no-audit --no-fund
+      - run: python3 -m pip install --quiet pillow playwright && python3 -m playwright install --with-deps chromium
+      - run: python3 build.py
+      - name: Kitab berharakat dan terjemah bertahap
+        run: PYTHONPATH=test/pwseed python3 test/kitab_harakat_layar.py 2>&1 | tee test/out/hasil_harakat.txt
+      - name: Uji lama kitab teks
+        if: always()
+        run: PYTHONPATH=test/pwseed python3 test/kitab_teks_layar.py 2>&1 | tee test/out/hasil_teks.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: layar-kitab
+          path: |
+            test/out/kitab_harakat/*.png
+            test/out/kitab_teks/*.png
+            test/out/hasil_*.txt
+          retention-days: 3
