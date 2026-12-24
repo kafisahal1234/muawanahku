@@ -29,7 +29,7 @@ async def main():
                 foto = lambda n: pg.screenshot(path=str(O / f"{nm}_{n}.png"))
                 await pg.evaluate("window.__nav.go('maktabah')"); await pg.wait_for_timeout(1200); await foto("rak")
                 await pg.evaluate("window.__nav.go('maktabahKitab', {k:'r-iqna'})"); await pg.wait_for_timeout(900)
-                cek(nm + " info Al-Iqna': harakat & terjemah bertahap", await pg.locator("text=Seluruh teksnya sudah berharakat").count() == 1 and await pg.locator("text=Kitab Thaharah, Shalat, Zakat").count() >= 1)
+                cek(nm + " info Al-Iqna': harakat & terjemah bertahap", await pg.locator("text=Seluruh teksnya sudah berharakat").count() == 1 and await pg.locator("text=Kitab Thaharah, Shalat, Zakat, Puasa, dan Haji").count() >= 1)
                 cek(nm + " info: tidak meluber", await luber(pg)); await foto("info_iqna")
                 await pg.evaluate("window.__nav.go('maktabahBaca', {k:'r-iqna', n:19})"); await pg.wait_for_selector("#mkh-19", timeout=20000); await pg.wait_for_timeout(1000)
                 h = pg.locator("#mkh-19")
