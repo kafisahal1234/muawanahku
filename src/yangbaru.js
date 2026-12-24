@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v11.1", tgl: "24 Des 2026", penting: false,
+    staf: ["Kitab baru di Maktabah: Nukhbatul Fikar (ilmu hadits), Arab berharakat dan terjemah"],
+    wali: ["Kitab baru di Maktabah: Nukhbatul Fikar (ilmu hadits), Arab berharakat dan terjemah"] },
   { v: "v11.0", tgl: "24 Des 2026", penting: false,
     staf: ["Kitab Ihya' di Maktabah bertambah: Keajaiban Hati (hati, ilham, waswas setan, dan bisikan hati), 60 halaman berharakat dan diterjemah. Terjemahnya disusun dengan bantuan AI, perlu dicek kembali."],
     wali: ["Kitab Ihya' di Maktabah bertambah: Keajaiban Hati (hati, ilham, waswas setan, dan bisikan hati), 60 halaman berharakat dan diterjemah. Terjemahnya disusun dengan bantuan AI, perlu dicek kembali."] },
