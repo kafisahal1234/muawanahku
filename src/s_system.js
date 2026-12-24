@@ -11,7 +11,7 @@ import { APP_LOGO } from "./logo_app.js";
 import * as L from "./logic.js";
 import { me, has } from "./common.js";
 
-// Versi aplikasi: naikkan angka belakang untuk pembaruan biasa (v1.5 → v1.6), angka depan untuk perubahan besar (v2.0)
+// Versi aplikasi: angka belakang 1–10, lalu angka depan naik (v11.9 → v11.10 → v12.1). Tanpa .0 / .11. Lihat CLAUDE.md.
 export const VERSI = "v11.6";
 const BUILD = typeof __BUILD__ !== "undefined" ? __BUILD__ : "";
 // tanggal pembaruan dari kode build (DDMMYY.HHMM) → "27 Nov 2026"; dipakai untuk memastikan aplikasi sudah versi terbaru
