@@ -21,19 +21,21 @@ export const BABAK = [
 const HADIAH_BABAK = 50;
 const cari = (l, id) => l.find(x => x.id === id) || {};
 /** satu anak tangga → { no, b, j, id, t, l, nama, macam, gb, w } */
-export const TANGGA = BABAK.flatMap((b, bi) => b.l.map(([j, id, lv], i) => {
+// dihitung saat pertama dipakai: modul ini saling impor dengan petualang.js dan kuis_level.js
+let _tg = null;
+export const tangga = () => _tg || (_tg = BABAK.flatMap((b, bi) => b.l.map(([j, id, lv], i) => {
   const x = j === "peta" ? cari(PETA, id) : j === "cerita" ? cari(CERITA, id) : j === "pilah" ? cari(PILAH, id) : j === "sim" ? { n: SIMULASI[id][0], gb: SIMULASI[id][2] } : null;
   const tm = j === "kuis" ? tema(id) : null;
   return { no: bi * 6 + i + 1, b: bi, j, id, l: lv, nama: tm ? `${tm.n}: ${tm.lv[lv - 1]}` : x.n, macam: { peta: "Petualangan", cerita: "Cerita", pilah: "Pilah kartu", sim: "Simulasi", kuis: "Kuis" }[j], gb: tm ? "bintang" : x.gb || "bintang", w: b.w };
-}));
+})));
 export const sudah = x => (x.j === "kuis" ? bintangKuis(x.id, x.l) : bintangPt(x.j, x.id)) > 0;
 export const bintangTangga = x => (x.j === "kuis" ? bintangKuis(x.id, x.l) : bintangPt(x.j, x.id));
 /** anak tangga berikutnya yang belum selesai, berurutan; null bila semuanya selesai */
-export const tanggaKini = () => TANGGA.find(x => !sudah(x)) || null;
-const terbuka = x => x.no === 1 || sudah(TANGGA[x.no - 2]);
-export const jmlSelesai = () => TANGGA.filter(sudah).length;
+export const tanggaKini = () => tangga().find(x => !sudah(x)) || null;
+const terbuka = x => x.no === 1 || sudah(tangga()[x.no - 2]);
+export const jmlSelesai = () => tangga().filter(sudah).length;
 /** sesudah satu permainan selesai: anak tangga berikutnya bila permainan itu bagian dari tangga */
-export const sesudah = (j, id) => { const i = TANGGA.findIndex(x => x.j === j && x.id === id); return i < 0 ? null : TANGGA.slice(i + 1).find(x => !sudah(x)) || null; };
+export const sesudah = (j, id) => { const i = tangga().findIndex(x => x.j === j && x.id === id); return i < 0 ? null : tangga().slice(i + 1).find(x => !sudah(x)) || null; };
 export function mainTangga(x) {
   if (!terbuka(x)) { bunyi("batal"); getar(20); toast(`Selesaikan dulu anak tangga ${x.no - 1}`, "info"); return; }
   if (x.j === "kuis") mainkanKuis(x.id, x.l); else mainkanLangkah(x.j, x.id);
@@ -41,7 +43,7 @@ export function mainTangga(x) {
 /** hadiah sekali untuk setiap babak yang tuntas */
 function hadiahBabak() {
   const d = data(), sdh = d.tgb || []; BABAK.forEach((b, i) => {
-    if (sdh.includes(i) || !TANGGA.filter(x => x.b === i).every(sudah)) return;
+    if (sdh.includes(i) || !tangga().filter(x => x.b === i).every(sudah)) return;
     d.tgb = [...(d.tgb || []), i]; simpan(); catatMain(HADIAH_BABAK); toast(`Babak ${b.n} tuntas. +${HADIAH_BABAK} poin`, "info"); bunyi("lulus", 3, 0.3); bicara("Selamat! Kamu naik tingkat!");
   });
 }
@@ -56,8 +58,8 @@ const Simpul = ({ x, kini }) => {
 /** layar Tantangan: seluruh tangga, babak demi babak */
 export function TanggaJuara() {
   usePaketGambar(); hadiahBabak(); const kini = tanggaKini(), n = jmlSelesai();
-  return html`<section class="tg"><div class="tg-kp"><h2>Tangga Juara</h2><p>${n === TANGGA.length ? "MasyaAllah, semua anak tangga sudah kamu naiki." : `Dari yang paling mudah sampai paling sulit. ${n} dari ${TANGGA.length} anak tangga.`}</p><span class="tg-bar" aria-hidden="true"><i style=${`transform:scaleX(${n / TANGGA.length})`}></i></span></div>
-    ${BABAK.map((b, bi) => { const l = TANGGA.filter(x => x.b === bi), dn = l.filter(sudah).length, buka = terbuka(l[0]);
+  return html`<section class="tg"><div class="tg-kp"><h2>Tangga Juara</h2><p>${n === tangga().length ? "MasyaAllah, semua anak tangga sudah kamu naiki." : `Dari yang paling mudah sampai paling sulit. ${n} dari ${tangga().length} anak tangga.`}</p><span class="tg-bar" aria-hidden="true"><i style=${`transform:scaleX(${n / tangga().length})`}></i></span></div>
+    ${BABAK.map((b, bi) => { const l = tangga().filter(x => x.b === bi), dn = l.filter(sudah).length, buka = terbuka(l[0]);
       return html`<div key=${bi} class=${"tg-bb" + (dn === l.length ? " tuntas" : buka ? "" : " tutup")} style=${`--kw:${b.w}`}><div class="tg-bh"><span class="tg-no">${bi + 1}</span><div><b>Babak ${bi + 1}: ${b.n}</b><small>${b.k} · ${dn === l.length ? `tuntas, +${HADIAH_BABAK} poin` : `${dn} dari ${l.length}`}</small></div></div>
         <ol>${l.map(x => html`<${Simpul} key=${x.no} x=${x} kini=${kini && kini.no === x.no} />`)}</ol></div>`; })}</section>`;
 }
@@ -65,8 +67,8 @@ export function TanggaJuara() {
 export function PintuTangga() {
   usePaketGambar(); hadiahBabak(); const x = tanggaKini(), n = jmlSelesai(), b = x ? BABAK[x.b] : BABAK[4];
   return html`<section class="tg-hero" style=${`--kw:${b.w}`}><div class="tg-hero-gb" aria-hidden="true"><span><${Gb} n=${x ? x.gb : "bintang"} /></span><svg viewBox="0 0 120 70" preserveAspectRatio="none"><path d="M0 70V58h24V46h24V34h24V22h24V10h24v60z" fill="rgba(255,255,255,.16)" /></svg></div>
-    <div class="tg-hero-is"><small>${x ? `Babak ${x.b + 1} · ${b.k} · anak tangga ${x.no} dari ${TANGGA.length}` : "Tangga Juara tuntas"}</small><h2>${x ? x.nama : "Semua babak selesai"}</h2><p>${x ? `${x.macam} berikutnya di Tangga Juara.` : "Ulangi yang mana saja untuk tiga bintang."}</p>
-      <span class="tg-bar" aria-hidden="true"><i style=${`transform:scaleX(${n / TANGGA.length})`}></i></span>
+    <div class="tg-hero-is"><small>${x ? `Babak ${x.b + 1} · ${b.k} · anak tangga ${x.no} dari ${tangga().length}` : "Tangga Juara tuntas"}</small><h2>${x ? x.nama : "Semua babak selesai"}</h2><p>${x ? `${x.macam} berikutnya di Tangga Juara.` : "Ulangi yang mana saja untuk tiga bintang."}</p>
+      <span class="tg-bar" aria-hidden="true"><i style=${`transform:scaleX(${n / tangga().length})`}></i></span>
       <div class="tb">${x ? html`<button type="button" class="kl-lanjut" onClick=${() => mainTangga(x)}><${Icon} n="play" s=${19} />${n ? "Lanjutkan" : "Mulai"}</button>` : null}</div></div></section>`;
 }
 
