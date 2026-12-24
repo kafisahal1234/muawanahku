@@ -184,12 +184,12 @@ def ambil(a, b):
     # takhrij hadits Sa'd yang masuk ke tengah kalimat (Qawa'idul 'Aqa'id fasal 4)
     return re.sub(r"حديث سعد أعطى رجلا عطاء.*?أخرجاه بنحوه // ", "", t)
 # Kitab 'Aja'ibul Qalb diambil dari OpenITI JK000001 (teks Shamela untuk kitab ini banyak paragraf yang hilang tertimpa takhrij)
-def dari_jk():
+def dari_jk(a=36940, b=39088, potong="potong_jk.txt", judul="كتاب شرح عجائب القلب", jumlah=16):
     import glob
     p = [x for x in glob.glob(os.path.join(os.path.dirname(sys.argv[1]), "..", "*", "*JK000001-ara1*")) if not x.endswith("yml")][0]
-    J = open(p, encoding="utf-8").read().split("\n")[36940:39088]
+    J = open(p, encoding="utf-8").read().split("\n")[a:b]
     lanjut = {}
-    for l in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "potong_jk.txt"), encoding="utf-8"):
+    for l in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), potong), encoding="utf-8"):
         if l[:1].isdigit():
             k, m = l.strip().split(" ", 1)
             lanjut[int(k)] = m
@@ -215,14 +215,17 @@ def dari_jk():
     for l in J:
         l = re.sub(r"PageV\d+P\d+|ms\d+|@Q[BE]@", "", l)
         if l.startswith("# |"):
-            if "كتاب شرح عجائب القلب" not in l: tutup()
+            if judul not in l: tutup()
         elif l.startswith("~~"):
             if P: P[-1] += " " + l[2:].strip()  # tanpa paragraf = sambungan baris judul
         elif l.strip(): P.append(l.strip())
     tutup()
-    assert len(out) == 16 and not lanjut, (len(out), lanjut)
+    assert len(out) == jumlah and not lanjut, (len(out), lanjut)
     return out
 D = os.path.dirname(os.path.abspath(__file__))
 src = {k: ambil(a, b) for k, (a, b) in BATAS.items() if not k.startswith("qlb")}
 src.update({f"qlb{i}": t for i, t in enumerate(dari_jk())})
+src.update({f"rdh{i}": t for i, t in enumerate(dari_jk(39088, 40473, "potong_jk2.txt", "كتاب رياضة النفس", 12))})
+src.update({f"syh{i}": t for i, t in enumerate(dari_jk(40473, 41684, "potong_jk3.txt", "كتاب كسر الشهوتين", 9))})
+src["lsn"] = " ".join(dari_jk(41684, 44226, "potong_jk4.txt", "كتاب آفات اللسان", 13))
 json.dump(src, open(os.path.join(D, "src.json"), "w"), ensure_ascii=False, indent=0)

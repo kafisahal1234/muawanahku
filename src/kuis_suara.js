@@ -5,14 +5,16 @@
 // Pilihan di HP: mq:kuis-suara {on, musik, bicara, efek, ayat}.
 import { useState, useEffect } from "preact/hooks";
 import { html, Icon, Sheet } from "./ui.js";
-import { sidikKata } from "./kuis_kata.js";
+import { sidikKata, idTokoh } from "./kuis_kata.js";
 import { qoriKini, status as statusMurottal, jeda as jedaMurottal } from "./murottal.js";
 import * as UN from "./murottal_unduh.js";
 
-const KUNCI = "mq:kuis-suara", BAWAAN = { on: 1, musik: 1, bicara: 1, efek: 1, ayat: 1 };
+// v11.2 (pengguna: "volume suara musiknya bisa custom"): keras tiap saluran 0–1 (vMusik, vBicara, vEfek); keras keseluruhan tetap tombol volume HP
+const KUNCI = "mq:kuis-suara", BAWAAN = { on: 1, musik: 1, bicara: 1, efek: 1, ayat: 1, vMusik: 0.6, vBicara: 1, vEfek: 0.8 };
+const kv = k => { const v = Number(pilihan()[k]); return isFinite(v) ? Math.max(0, Math.min(1, v)) : 1; };
 let _p = null; export const pilihan = () => { if (!_p) { try { _p = { ...BAWAAN, ...JSON.parse(localStorage.getItem(KUNCI) || "{}") }; } catch (e) { _p = { ...BAWAAN }; } } return _p; };
 const kabari = () => { try { dispatchEvent(new Event("mq-kuis-suara")); } catch (e) { } };
-export function aturSuara(x) { _p = { ...pilihan(), ...x }; try { localStorage.setItem(KUNCI, JSON.stringify(_p)); } catch (e) { } if (!_p.on || !_p.ayat) hentiAyat(); if (!_p.on || !_p.bicara) hentiBicara(); aturMusik(); kabari(); }
+export function aturSuara(x) { _p = { ...pilihan(), ...x }; if (_orang && _orang.g && "vBicara" in x) try { _orang.g.gain.value = 1.25 * kv("vBicara"); } catch (e) { } try { localStorage.setItem(KUNCI, JSON.stringify(_p)); } catch (e) { } if (!_p.on || !_p.ayat) hentiAyat(); if (!_p.on || !_p.bicara) hentiBicara(); aturMusik(); kabari(); }
 export function useSuara() { const [, set] = useState(0); useEffect(() => { const f = () => set(n => n + 1); addEventListener("mq-kuis-suara", f); return () => removeEventListener("mq-kuis-suara", f); }, []); return pilihan(); }
 
 // ---------- mesin dan berkas ----------
@@ -46,7 +48,7 @@ const berkasEfek = () => [...Object.keys(EFEK).filter(k => typeof EFEK[k] === "n
 export function bunyi(n, i = 0, jeda = 0) {
   const p = pilihan(); if (!p.on || !p.efek || tenangDulu() || document.hidden) return; const A = mesin(), e = EFEK[n]; if (!A || !e) return;
   const [f, v, laju = 1] = typeof e === "function" ? e(i) : [n, e], t0 = A.c.currentTime; if (n === "lulus" || n === "tingkat" || n === "kurang") redamMusik(jeda + 3.2);
-  ambil(`efek/${f}.mp3`).then(b => { if (!b || tenangDulu()) return; const telat = A.c.currentTime - t0; if (telat < 0.4 + jeda) try { putar(b, { v, laju, jeda: Math.max(0, jeda - telat) }); } catch (x) { } });
+  ambil(`efek/${f}.mp3`).then(b => { if (!b || tenangDulu()) return; const telat = A.c.currentTime - t0; if (telat < 0.4 + jeda) try { putar(b, { v: v * kv("vEfek"), laju, jeda: Math.max(0, jeda - telat) }); } catch (x) { } });
 }
 
 // ---------- musik ----------
@@ -57,7 +59,7 @@ const redamMusik = dtk => { const a = Date.now() + dtk * 1000; if (a < _redam) r
 function berhentiMusik() { const x = _musik; _musik = null; if (!x || !x.s) return; try { x.g.gain.cancelScheduledValues(0); x.g.gain.setTargetAtTime(0, _a.c.currentTime, 0.12); x.s.stop(_a.c.currentTime + 0.7); } catch (e) { } }
 function aturMusik() {
   const p = pilihan(), l = _mau.length ? _mau[_mau.length - 1].l : "", jalan = _layar > 0 && l && p.on && p.musik && !tenangDulu() && !document.hidden && _a;
-  if (!jalan) return berhentiMusik(); const v = KERAS[l] * (_bicara ? 0.3 : Date.now() < _redam ? 0.35 : 1);
+  if (!jalan) return berhentiMusik(); const v = KERAS[l] * 1.6 * kv("vMusik") * (_bicara ? 0.3 : Date.now() < _redam ? 0.35 : 1);
   if (_musik && _musik.l === l) { if (_musik.g) _musik.g.gain.setTargetAtTime(v, _a.c.currentTime, _bicara ? 0.06 : 0.25); return; }
   berhentiMusik(); const m = _musik = { l }; Object.keys(PUTARAN).forEach(k => { if (k !== l) _isi.delete(`musik/${k}.mp3`); }); // satu lagu saja di memori
   ambil(`musik/${l}.mp3`).then(b => {
@@ -79,13 +81,29 @@ const boleh = () => { const p = pilihan(); return p.on && p.bicara && !tenangDul
 const usaiBicara = no => () => { if (no === _nb && _bicara) { _bicara = 0; _orang = null; clearTimeout(_bj); aturMusik(); } };
 function putarKata(id, jeda = 0) {
   const A = mesin(); if (!A) return false; hentiBicara(); const no = ++_nb, usai = usaiBicara(no); _bicara = no; _bj = setTimeout(usai, 2500 + jeda * 1000);
-  ambil(`kata/${id}.mp3`).then(b => { if (no !== _nb) return; if (!b || !boleh()) return usai(); try { aturMusik(); _orang = putar(b, { v: 1.25, jeda, laju: _kata && _kata[id] && _kata[id].k ? 1.06 : 1 }); _orang.s.onended = usai; clearTimeout(_bj); _bj = setTimeout(usai, (b.duration + jeda) * 1000 + 500); } catch (e) { usai(); } }); return true;
+  ambil(`kata/${id}.mp3`).then(b => { if (no !== _nb) return; if (!b || !boleh()) return usai(); try { aturMusik(); _orang = putar(b, { v: 1.25 * kv("vBicara"), jeda }); /* v11.2 tanpa dipercepat */ _orang.s.onended = usai; clearTimeout(_bj); _bj = setTimeout(usai, (b.duration + jeda) * 1000 + 500); } catch (e) { usai(); } }); return true;
 }
 /** mengucapkan satu kalimat. Tanpa rekaman: diam, kecuali hp = true (pengguna sendiri yang meminta dibacakan) */
 export function bicara(t, hp = false, jeda = 0) {
   if (!t || !boleh()) return false; const id = punyaRekaman(t); if (id) return putarKata(id, jeda); if (!hp || !(_hp || cariHp())) { if (!_kata) muatKata(); return false; }
-  try { hentiBicara(); const no = ++_nb, u = new SpeechSynthesisUtterance(t.replace(/MasyaAllah/g, "Masya Allah")), usai = usaiBicara(no); u.voice = _hp; u.lang = _hp.lang; u.rate = 1.08; u.pitch = 1.15; u.onend = u.onerror = usai; _bicara = no; aturMusik(); speechSynthesis.speak(u); _u = u; _bj = setTimeout(usai, 1500 + t.length * 95); return true; } catch (e) { _bicara = 0; return false; }
+  try { hentiBicara(); const no = ++_nb, u = new SpeechSynthesisUtterance(t.replace(/MasyaAllah/g, "Masya Allah")), usai = usaiBicara(no); u.voice = _hp; u.lang = _hp.lang; u.rate = 1.02; u.pitch = 1.05; u.volume = kv("vBicara"); u.onend = u.onerror = usai; _bicara = no; aturMusik(); speechSynthesis.speak(u); _u = u; _bj = setTimeout(usai, 1500 + t.length * 95); return true; } catch (e) { _bicara = 0; return false; }
 }
+/** v11.2 membacakan dialog cerita baris demi baris dengan suara tiap tokoh. l = [[tokoh, kalimat]]; kini(i) dipanggil saat baris i mulai, kini(-1) saat selesai.
+ *  Baris tanpa rekaman, atau suara orang dimatikan: tetap berjalan menurut panjang kalimat supaya teksnya bisa diikuti. Hasil: fungsi untuk menghentikan. */
+export function bacaDialog(l, kini) {
+  hentiBicara(); const no = ++_nb; let i = -1, w = 0, mati = false; const A = mesin();
+  const henti = () => { mati = true; clearTimeout(w); if (_nb === no) hentiBicara(); };
+  const lanjut = () => {
+    if (mati || no !== _nb) return; i++; if (i >= l.length) { _bicara = 0; _orang = null; aturMusik(); kini(-1); return; } kini(i);
+    const [s, t] = l[i], id = idTokoh(s, t), ada = _kata && _kata[id], cadang = () => { w = setTimeout(lanjut, 700 + t.length * 55); };
+    if (!ada || !boleh() || !A) return cadang();
+    _bicara = no; aturMusik(); ambil(`kata/${id}.mp3`).then(b => { if (mati || no !== _nb) return; if (!b) return cadang(); try { if (_orang) try { _orang.s.stop(); } catch (e) { } _orang = putar(b, { v: 1.25 * kv("vBicara"), jeda: 0.05 }); _orang.s.onended = () => { if (!mati && no === _nb) w = setTimeout(lanjut, 260); }; } catch (e) { cadang(); } });
+    if (l[i + 1]) { const n = idTokoh(...l[i + 1]); if (_kata && _kata[n]) ambil(`kata/${n}.mp3`); }
+  };
+  muatKata().then(() => { if (!mati && no === _nb) lanjut(); }); return henti;
+}
+export const sedangBicara = () => !!_bicara;
+export const adaDialog = l => !!(_kata && l.some(([s, t]) => _kata[idTokoh(s, t)]));
 /** sorakan acak dari satu kelompok (benar, runtun, salah, mulai, menang, selesai, gagal, naik, lagi, surah); tidak mengulang yang baru saja diucapkan */
 export function sorak(k, jeda = 0) { const l = _jadwal[k]; if (!boleh()) return false; if (!l) { muatKata(); return false; } const p = l.filter(x => x !== _akhir[k]), id = (p.length ? p : l)[Math.floor(Math.random() * (p.length || l.length))]; _akhir[k] = id; return putarKata(id, jeda); }
 /** setelah jawaban benar: selalu di awal dan saat beruntun, selebihnya diselingi supaya tidak bosan */
@@ -142,10 +160,15 @@ export function TombolAyat({ s, a, label = "Dengarkan" }) {
   useSuara(); const [gagal, setGagal] = useState(false), main = _qari === `${s}:${a}`;
   return html`<button type="button" class=${main ? "main" : ""} onClick=${async () => { setGagal(false); if (main) hentiAyat(); else if (await bacaAyat(s, a) === "gagal") setGagal(true); }}>${main ? html`<${Gelombang} />` : html`<${Icon} n="volume" s=${18} />`}${main ? "Hentikan" : gagal ? "Perlu sinyal" : label}</button>`;
 }
-const SAKLAR = [["musik", "Musik", "Lagu riang selama bermain"], ["bicara", "Suara orang", "Bersorak saat benar, menyemangati saat keliru"], ["efek", "Bunyi permainan", "Ketukan, lonceng, terompet, dan tepuk tangan"], ["ayat", "Bacaan ayat otomatis", "Dibacakan qari setelah jawaban benar. Perlu sinyal, kecuali sudah diunduh"]];
+const SAKLAR = [["musik", "Musik", "Lagu riang selama bermain"], ["bicara", "Suara orang", "Pemandu, tokoh cerita, dan sorakan"], ["efek", "Bunyi permainan", "Ketukan, lonceng, terompet, dan tepuk tangan"], ["ayat", "Bacaan ayat otomatis", "Dibacakan qari setelah jawaban benar. Perlu sinyal, kecuali sudah diunduh"]];
 export function AturSuara({ open, onClose }) {
   const p = useSuara(), tombol = (k, n, ket, on, f, kelas) => html`<button type="button" key=${k} class=${kelas} role="switch" aria-checked=${on} onClick=${f}><span><b>${n}</b><small>${ket}</small></span><i class=${on ? "on" : ""} aria-hidden="true"></i></button>`;
+  // v11.2 penggeser keras di bawah tiap saklar yang menyala; dicoba langsung saat dilepas
+  const KERAS_K = { musik: "vMusik", bicara: "vBicara", efek: "vEfek" }, coba = k => { if (k === "bicara") sorak("benar"); else if (k === "efek") bunyi("bintang", 1); };
+  const geser = k => { const v = KERAS_K[k]; if (!v || !(p.on && p[k])) return null; const n = Math.round(kv(v) * 100);
+    return html`<label class="ks-vol" key=${v}><span aria-hidden="true">${n ? "Pelan" : "Senyap"}</span><input type="range" data-tanpa-tarik min="0" max="100" step="5" value=${n} aria-label=${`Keras ${k === "musik" ? "musik" : k === "bicara" ? "suara orang" : "bunyi permainan"}`} aria-valuetext=${n + " persen"} onInput=${e => aturSuara({ [v]: +e.currentTarget.value / 100 })} onChange=${() => coba(k)} /><b>${n}%</b></label>`; };
   return html`<${Sheet} open=${open} onClose=${onClose} title="Suara kuis"><div class="ks-atur">${tombol("on", "Semua suara", p.on ? "Matikan untuk main tanpa suara" : "Sekarang tanpa suara", !!p.on, () => { aturSuara({ on: p.on ? 0 : 1 }); bunyi("bintang"); }, "semua")}
-    ${SAKLAR.map(([k, n, ket]) => tombol(k, n, ket, !!(p.on && p[k]), () => { aturSuara(p.on ? { [k]: p[k] ? 0 : 1 } : { on: 1, musik: 0, bicara: 0, efek: 0, ayat: 0, [k]: 1 }); if (k === "bicara") sorak("mulai"); else bunyi("pilih"); }, ""))}</div></${Sheet}>`;
+    ${SAKLAR.map(([k, n, ket]) => html`${tombol(k, n, ket, !!(p.on && p[k]), () => { aturSuara(p.on ? { [k]: p[k] ? 0 : 1 } : { on: 1, musik: 0, bicara: 0, efek: 0, ayat: 0, [k]: 1 }); if (k === "bicara") sorak("mulai"); else bunyi("pilih"); }, "")}${geser(k)}`)}
+    <p class="ks-catat">Keras-pelan keseluruhan tetap mengikuti tombol volume HP. Suara orang adalah rekaman, jadi terdengar sama di semua HP.</p></div></${Sheet}>`;
 }
 if (typeof location !== "undefined" && location.hostname === "localhost") window.__kuisSuara = { EFEK, berkasEfek, ambil, mesin, bunyi, pilihan, sorak, bicara, musik: () => (_musik && _musik.s ? _musik.l : ""), kata: () => _kata, muatKata, qari: ayatMain, bacaAyat, layar: () => _layar, bicaraKini: () => !!_bicara };
