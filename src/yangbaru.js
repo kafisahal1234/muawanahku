@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v17.7", tgl: "25 Des 2026", penting: false,
+    staf: ["Nashaihul 'Ibad: beberapa kata syarah yang terlewat di dua halaman ditambahkan"],
+    wali: ["Nashaihul 'Ibad: beberapa kata syarah yang terlewat di dua halaman ditambahkan"] },
   { v: "v17.6", tgl: "25 Des 2026", penting: false,
     staf: ["Nashaihul 'Ibad: sisa halaman dicek dengan cetakan dan bagian yang terlewat dilengkapi"],
     wali: ["Nashaihul 'Ibad: sisa halaman dicek dengan cetakan dan bagian yang terlewat dilengkapi"] },
