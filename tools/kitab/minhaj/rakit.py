@@ -1,8 +1,8 @@
 """Rakit Minhajul 'Abidin: jadi.json (hasil tools/kitab/tulis.py susun dari t_*.txt) -> src/kitab_minhajul.js.
-   urai.py: teks sumber -> src_1.json; draf.py + lekat.py: draf harakat. Dari akar repo: python3 tools/kitab/minhaj/rakit.py"""
+   urai.py: teks sumber -> src_N.json (tahap 1: teks ketikan; tahap 2: OCR dibersihkan ocr.py); draf.py + lekat.py: draf harakat. Dari akar repo: python3 tools/kitab/minhaj/rakit.py"""
 import json, re, unicodedata
 D = "tools/kitab/minhaj/"
-h = json.load(open(D + "jadi.json", encoding="utf-8"))
+h = json.load(open(D + "jadi.json", encoding="utf-8")) + json.load(open(D + "jadi_2.json", encoding="utf-8"))
 BETUL = [("مُحَمَّدِ الغزالي", "مُحَمَّدٍ الْغَزَالِيُّ"), ("هذا الكتاب، وهو آخر", "هٰذَا الْكِتَابَ، وَهُوَ آخِرُ"), ("ولا صفاوة", "وَلَا صَفَاوَةَ"), ("لذكر الله", "لِذِكْرِ اللّٰهِ"),
          ("يقرب للمناجاة", "يُقَرَّبُ لِلْمُنَاجَاةِ"), ("وحدها", "وَحَدُّهَا"), ("لا يعود إلى الذنب البتة", "لَا يَعُوْدُ إِلَى الذَّنْبِ اَلْبَتَّةَ")]
 HAR = "[\u064B-\u0652\u0670]"
@@ -30,9 +30,10 @@ def rapi(s):
 fasal = []
 for n, x in enumerate(h):
     fasal.append({"n": n, "j": x["j"], "ar": x["ar"], "isi": [{"ar": rapi(p["ar"]), "tr": p["tr"]} for p in x["isi"]]})
-assert len(fasal) == 20, len(fasal)
+assert len(fasal) == 30, len(fasal)
 KEL = [("mukadimah", "Mukadimah", "الْمُقَدِّمَةُ", list(range(0, 7))), ("ilmu", "Tanjakan Pertama: Ilmu", "الْعَقَبَةُ الْأُوْلَى: عَقَبَةُ الْعِلْمِ", list(range(7, 13))),
-       ("taubat", "Tanjakan Kedua: Taubat", "الْعَقَبَةُ الثَّانِيَةُ: عَقَبَةُ التَّوْبَةِ", list(range(13, 20)))]
+       ("taubat", "Tanjakan Kedua: Taubat", "الْعَقَبَةُ الثَّانِيَةُ: عَقَبَةُ التَّوْبَةِ", list(range(13, 20))),
+       ("penghalang", "Tanjakan Ketiga: Penghalang (Dunia dan Manusia)", "الْعَقَبَةُ الثَّالِثَةُ: عَقَبَةُ الْعَوَائِقِ", list(range(20, 30)))]
 bagian = [{"id": i, "j": j, "ar": a, "fasal": f} for i, j, a, f in KEL]
 K = {"id": "minhajul", "judul": "Minhajul 'Abidin", "ar": "مِنْهَاجُ الْعَابِدِيْنَ", "satuan": "Bagian", "satuanJamak": "bagian", "bagian": bagian, "fasal": fasal}
 open("src/kitab_minhajul.js", "w", encoding="utf-8").write(
