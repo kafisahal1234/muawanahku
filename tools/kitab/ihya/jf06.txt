@@ -29,7 +29,7 @@ Aku melihat dalam Injil: 'Isa putra Maryam 'alaihissalam berkata: dahulu dikatak
 tetapi siapa menampar pipi kananmu, hadapkan kepadanya pipi kiri; siapa mengambil selendangmu, berikan kepadanya kainmu; dan siapa memaksamu berjalan bersamanya satu mil, berjalanlah bersamanya dua mil. (Catatan tim: kutipan dari Injil ini dinukil penulis sebagai nasihat tentang sabar; hukum Islam tetap membolehkan menuntut hak secara adil dengan cara yang sah.)
 وَكُلُّ ذٰلِكَ أَمْرٌ بِالصَّبْرِ عَلَى الْأَذٰى، فَالصَّبْرُ عَلٰى أَذَى النَّاسِ مِنْ أَعْلٰى مَرَاتِبِ الصَّبْرِ، لِأَنَّهُ يَتَعَاوَنُ فِيْهِ بَاعِثُ الدِّيْنِ وَبَاعِثُ الشَّهْوَةِ وَالْغَضَبِ جَمِيْعًا.
 Semuanya perintah bersabar atas gangguan. Sabar atas gangguan manusia termasuk tingkat sabar yang paling tinggi, karena di dalamnya pendorong agama berhadapan dengan pendorong syahwat dan amarah sekaligus.
-# sbr1 | Sabar atas Musibah | اَلصَّبْرُ عَلَى الْمَصَائِبِ
+# sbr1 | Sabar atas Musibah (bagian 1) | اَلصَّبْرُ عَلَى الْمَصَائِبِ
 اَلْقِسْمُ الثَّالِثُ: مَا لَا يَدْخُلُ تَحْتَ حَصْرِ الِاخْتِيَارِ أَوَّلُهُ وَآخِرُهُ كَالْمَصَائِبِ، مِثْلُ مَوْتِ الْأَعِزَّةِ وَهَلَاكِ الْأَمْوَالِ وَزَوَالِ الصِّحَّةِ بِالْمَرَضِ وَعَمَى الْعَيْنِ وَفَسَادِ الْأَعْضَاءِ،
 Bagian ketiga: yang awal dan akhirnya tidak masuk dalam pilihan sama sekali, seperti musibah: kematian orang yang dicintai, binasanya harta, hilangnya kesehatan karena sakit, butanya mata, dan rusaknya anggota badan,
 وَبِالْجُمْلَةِ سَائِرُ أَنْوَاعِ الْبَلَاءِ. فَالصَّبْرُ عَلٰى ذٰلِكَ مِنْ أَعْلٰى مَقَامَاتِ الصَّبْرِ.
@@ -80,6 +80,7 @@ Sebagian orang arif menyimpan secarik tulisan di sakunya yang dikeluarkan dan di
 Dikatakan istri Fath Al-Mushili tersandung sampai kukunya terlepas lalu tertawa. Ditanyakan: tidakkah engkau merasa sakit? Ia berkata: lezatnya pahalanya menghilangkan dari hatiku pahitnya sakitnya.
 وَقَالَ دَاوُدُ لِسُلَيْمَانَ عَلَيْهِمَا السَّلَامُ: يُسْتَدَلُّ عَلٰى تَقْوَى الْمُؤْمِنِ بِثَلَاثٍ: حُسْنِ التَّوَكُّلِ فِيْمَا لَمْ يَنَلْ، وَحُسْنِ الرِّضَا فِيْمَا قَدْ نَالَ، وَحُسْنِ الصَّبْرِ فِيْمَا قَدْ فَاتَ.
 Dawud berkata kepada Sulaiman 'alaihimassalam: ketakwaan orang beriman diketahui dari tiga hal: tawakal yang baik pada yang belum diraih, ridha yang baik pada yang sudah diraih, dan sabar yang baik pada yang telah luput.
+# sbr1 | Sabar atas Musibah (bagian 2) | اَلصَّبْرُ عَلَى الْمَصَائِبِ
 وَقَالَ نَبِيُّنَا صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ: «مِنْ إِجْلَالِ اللهِ وَمَعْرِفَةِ حَقِّهِ أَنْ لَا تَشْكُوَ وَجَعَكَ وَلَا تَذْكُرَ مُصِيْبَتَكَ».
 Nabi kita shallallahu 'alaihi wasallam bersabda: «Termasuk mengagungkan Allah dan mengenal hak-Nya: engkau tidak mengeluhkan sakitmu dan tidak menyebut musibahmu».
 وَيُرْوٰى عَنْ بَعْضِ الصَّالِحِيْنَ أَنَّهُ خَرَجَ يَوْمًا وَفِيْ كُمِّهِ صُرَّةٌ فَافْتَقَدَهَا فَإِذَا هِيَ قَدْ أُخِذَتْ مِنْ كُمِّهِ، فَقَالَ: بَارَكَ اللهُ لَهُ فِيْهَا، لَعَلَّهُ أَحْوَجُ إِلَيْهَا مِنِّيْ.
@@ -134,7 +135,7 @@ ketahuilah pahala orang sabar atas apa yang menimpa mereka lebih besar daripada 
 Jadi bila ia menolak rasa benci dengan memikirkan nikmat Allah Ta'ala atasnya berupa pahala, ia meraih derajat orang sabar.
 نَعَمْ، مِنْ كَمَالِ الصَّبْرِ كِتْمَانُ الْمَرَضِ وَالْفَقْرِ وَسَائِرِ الْمَصَائِبِ، وَقَدْ قِيْلَ: مِنْ كُنُوْزِ الْبِرِّ كِتْمَانُ الْمَصَائِبِ وَالْأَوْجَاعِ وَالصَّدَقَةِ.
 Benar, termasuk kesempurnaan sabar menyembunyikan sakit, kefakiran, dan musibah lain. Dikatakan: termasuk perbendaharaan kebajikan menyembunyikan musibah, rasa sakit, dan sedekah.
-# sbr1 | Sabar di Saat Menyendiri | وُجُوْبُ الصَّبْرِ فِيْ جَمِيْعِ الْأَحْوَالِ
+# sbr1 | Sabar di Saat Menyendiri (bagian 1) | وُجُوْبُ الصَّبْرِ فِيْ جَمِيْعِ الْأَحْوَالِ
 فَقَدْ ظَهَرَ لَكَ بِهٰذِهِ التَّقْسِيْمَاتِ أَنَّ وُجُوْبَ الصَّبْرِ عَامٌّ فِيْ جَمِيْعِ الْأَحْوَالِ وَالْأَفْعَالِ.
 Dengan pembagian ini tampak bagimu bahwa wajibnya sabar umum pada semua keadaan dan perbuatan.
 فَإِنَّ الَّذِيْ كُفِيَ الشَّهَوَاتِ كُلَّهَا وَاعْتَزَلَ وَحْدَهُ لَا يَسْتَغْنِيْ عَنِ الصَّبْرِ عَلَى الْعُزْلَةِ وَالِانْفِرَادِ ظَاهِرًا، وَعَنِ الصَّبْرِ عَنْ وَسَاوِسِ الشَّيْطَانِ بَاطِنًا،
@@ -169,6 +170,7 @@ Karena si terlaknat tidak sujud kepada bapak kita Adam, tidak semestinya diharap
 Bila ia menahan dari hati waswas, permusuhan, terbang, dan putarannya, berarti ia menampakkan ketundukan, dan ketundukan itu sujud darinya,
 فَهُوَ رُوْحُ السُّجُوْدِ، وَإِنَّمَا وَضْعُ الْجَبْهَةِ عَلَى الْأَرْضِ قَالَبُهُ وَعَلَامَتُهُ الدَّالَّةُ عَلَيْهِ بِالِاصْطِلَاحِ.
 itulah ruh sujud, sedangkan meletakkan dahi di bumi hanya bentuknya dan tanda yang menunjukkannya menurut kesepakatan.
+# sbr1 | Sabar di Saat Menyendiri (bagian 2) | وُجُوْبُ الصَّبْرِ فِيْ جَمِيْعِ الْأَحْوَالِ
 وَلَوْ جُعِلَ وَضْعُ الْجَبْهَةِ عَلَى الْأَرْضِ عَلَامَةَ اسْتِخْفَافٍ بِالِاصْطِلَاحِ لَتُصُوِّرَ ذٰلِكَ، كَمَا أَنَّ الِانْبِطَاحَ بَيْنَ يَدَيِ الْمُعَظَّمِ الْمُحْتَرَمِ يُرٰى اسْتِخْفَافًا بِالْعَادَةِ.
 Seandainya meletakkan dahi di bumi dijadikan tanda meremehkan menurut kesepakatan, itu pun terbayang, seperti telungkup di hadapan orang yang diagungkan dianggap meremehkan menurut kebiasaan.
 فَلَا يَنْبَغِيْ أَنْ يُدْهِشَكَ صَدَفُ الْجَوْهَرِ عَنِ الْجَوْهَرِ، وَقَالَبُ الرُّوْحِ عَنِ الرُّوْحِ، وَقِشْرُ اللُّبِّ عَنِ اللُّبِّ، فَتَكُوْنَ مِمَّنْ قَيَّدَهُ عَالَمُ الشَّهَادَةِ بِالْكُلِّيَّةِ عَنْ عَالَمِ الْغَيْبِ.
