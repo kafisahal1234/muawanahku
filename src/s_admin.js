@@ -1,5 +1,5 @@
 import { useState } from "preact/hooks";
-import { html, nav, useApp, Icon, Tile, Card, SubHeader, Stat, Row, Pill, Btn, Empty, Field, Seg, Section, Sheet, SearchBox, Confirm, Hint, PassInput } from "./ui.js";
+import { html, nav, useApp, Icon, Card, SubHeader, Stat, Row, Pill, Btn, Empty, Field, Seg, Section, Sheet, SearchBox, Confirm, Hint, PassInput } from "./ui.js";
 import { S, all, get, put, del, toast, uid } from "./store.js";
 import { DATA } from "./data.js";
 import * as L from "./logic.js";
@@ -12,34 +12,39 @@ import { KeluarkanSantri } from "./arsip.js";
 
 // "Karakter 7, Karakter 8, Karakter 9A" → ["Karakter 7, 8, 9A"] (satu pil per mapel, tidak memanjang ke samping)
 const ringkasAjar = ajar => { const g = {}; ajar.forEach(([m, k]) => { const n = L.mapelById(m).nama.replace("Pendidikan ", "").replace("Bahasa ", "B. "); (g[n] = g[n] || []).push(k); }); return Object.entries(g).map(([n, k]) => `${n} ${k.join(", ")}`); };
+// v9.55 (keputusan pemilik: "pusing lihatnya"): 20 tombol dalam satu kotak → 9 baris dalam 3 kelompok + kotak cari.
+// Menu yang mirip digabung jadi halaman bertab (s_gabung_admin.js); tidak ada fitur yang dihapus.
+// Baris: [ikon, warna, judul, keterangan, jenis gabungan (atau null), isi: [[layar, nama, kata cari]]]
+const MENU_DATA = [
+  ["Santri & akun", [
+    ["users", "green", "Santri", "Tambah, ubah, dan kode akses wali", null, [["santriAdmin", "Santri", "data santri wali kode kelas pindah keluarkan"]]],
+    ["user", "blue", "Akun", "Kelola guru dan daftar semua akun", "akun", [["akunAdmin", "Guru & akun", "ustadz peran jabatan sandi username"], ["daftarAkun", "Daftar akun", "wali guru cara masuk"]]],
+    ["upload", "purple", "Impor & Unduh", "Masukkan data, unduh ke Excel", "berkas", [["impor", "Impor data", "word pdf foto biodata"], ["unduhData", "Unduh ke Excel", "xlsx ekspor"]]],
+    ["calendar", "gold", "Akhir Tahun", "Naik kelas, tutup tahun, arsip", "tahun", [["naikKelas", "Kenaikan kelas", "naik lulus"], ["tutupTahun", "Tutup tahun", "akhir tahun ajaran"], ["arsipSantri", "Arsip santri", "alumni pindah keluar lulus"]]],
+  ]],
+  ["Asrama & hafalan", [
+    ["home2", "teal", "Asrama & Kelas", "Asrama, halaqah, dan kelas", "pondok", [["asramaAdmin", "Asrama", "musyrif wali asrama"], ["halaqahAdmin", "Halaqah", "guru tahfidz"], ["kelasAdmin", "Kelas", ""]]],
+    ["target", "green", "Hafalan", "Data awal dan target hafalan", "hafalan", [["dataAwal", "Data awal hafalan", "juz sebelum masuk"], ["targetHafalan", "Target hafalan", "juz semester"]]],
+  ]],
+  ["Tamu & aplikasi", [
+    ["image", "purple", "Poster & Slogan", "Tampilan halaman tamu dan penyemangat", "tampilan", [["berandaAtur", "Poster tamu", "banner slide psb beranda"], ["sloganAdmin", "Slogan & penyemangat", "kalimat motivasi"]]],
+    ["obrolan", "teal", "Tamu & Ulasan", "Daftar tamu dan penilaian aplikasi", "tamu", [["daftarTamu", "Daftar tamu", "pengunjung"], ["ulasanAdmin", "Ulasan pengguna", "bintang penilaian"]]],
+    ["shield", "blue", "Pantauan & Riwayat", "Pengguna, galat, riwayat, laporan", "pantau", [["pantauanAplikasi", "Pantauan aplikasi", "pengguna aktif galat biaya hp"], ["logUbah", "Riwayat perubahan", "log siapa mengubah"], ["laporanIsi", "Laporan konten", "komentar story dilaporkan"]]],
+  ]],
+];
 export function DataMaster() {
   useApp();
-  const ss = L.santriList();
+  const ss = L.santriList(), [q, setQ] = useState("");
+  const buka = (jenis, layar) => jenis ? nav.go("adminGabung", { jenis, ...(layar ? { k: layar } : {}) }) : nav.go(layar);
+  const baris = (ic, warna, t, ket, go) => html`<button class="menu-row" key=${t} onClick=${go}><span class=${"mr-ic " + warna}><${Icon} n=${ic} s=${20} /></span><span class="mr-t">${t}<small>${ket}</small></span><${Icon} n="right" s=${18} /></button>`;
+  const x = q.trim().toLowerCase();
+  const hasil = x ? MENU_DATA.flatMap(([, l]) => l.flatMap(([ic, warna, t, , jenis, isi]) => isi.filter(([, n, kata]) => `${t} ${n} ${kata}`.toLowerCase().includes(x)).map(([layar, n]) => baris(ic, warna, n, "Di menu " + t, () => buka(jenis, layar))))) : null;
   return html`<${SubHeader} title="Data Master" sub=${`Admin · ${me().nama}`} />
     <div class="wrap">
     <${Card}><div class="stats"><${Stat} label="Santri" value=${ss.length} /><${Stat} label="Asrama" value=${L.ASRAMA.length} /><${Stat} label="Akun guru" value=${L.STAFF.length} /></div></${Card}>
-    <${Card} title="Menu Data Master"><div class="tiles">
-      <${Tile} icon="users" label="Santri" color="emerald" onClick=${() => nav.go("santriAdmin")} />
-      <${Tile} icon="user" label="Guru & Akun" color="blue" onClick=${() => nav.go("akunAdmin")} />
-      <${Tile} icon="users" label="Daftar Akun" color="teal" onClick=${() => nav.go("daftarAkun")} />
-      <${Tile} icon="home2" label="Asrama" color="orange" onClick=${() => nav.go("asramaAdmin")} />
-      <${Tile} icon="bookopen" label="Halaqah" color="teal" onClick=${() => nav.go("halaqahAdmin")} />
-      <${Tile} icon="grid" label="Kelas" color="indigo" onClick=${() => nav.go("kelasAdmin")} />
-      <${Tile} icon="chart" label="Kenaikan Kelas" color="emerald" onClick=${() => nav.go("naikKelas")} />
-      <${Tile} icon="calendar" label="Tutup Tahun" color="gold" onClick=${() => nav.go("tutupTahun")} />
-      <${Tile} icon="file" label="Arsip Santri" color="indigo" onClick=${() => nav.go("arsipSantri")} />
-      <${Tile} icon="upload" label="Impor Data" color="purple" onClick=${() => nav.go("impor")} />
-      <${Tile} icon="image" label="Poster Tamu" color="purple" onClick=${() => nav.go("berandaAtur")} />
-      <${Tile} icon="star" label="Slogan & Penyemangat" color="gold" onClick=${() => nav.go("sloganAdmin")} />
-      <${Tile} icon="obrolan" label="Ulasan Pengguna" color="teal" onClick=${() => nav.go("ulasanAdmin")} />
-      <${Tile} icon="users" label="Daftar Tamu" color="blue" onClick=${() => nav.go("daftarTamu")} />
-      <${Tile} icon="clipboard" label="Riwayat Perubahan" color="indigo" onClick=${() => nav.go("logUbah")} />
-      <${Tile} icon="download" label="Unduh ke Excel" color="emerald" onClick=${() => nav.go("unduhData")} />
-      <${Tile} icon="shield" label="Pantauan Aplikasi" color="blue" onClick=${() => nav.go("pantauanAplikasi")} />
-      <${Tile} icon="flag" label="Laporan Konten" color="coral" onClick=${() => nav.go("laporanIsi")} />
-      <${Tile} icon="edit" label="Data Awal Hafalan" color="emerald" onClick=${() => nav.go("dataAwal")} />
-      <${Tile} icon="target" label="Target Hafalan" color="gold" onClick=${() => nav.go("targetHafalan")} />
-</div></${Card}>
+    <${SearchBox} value=${q} onInput=${setQ} ph="Cari menu" />
+    ${hasil ? (hasil.length ? html`<div class="group mt12">${hasil}</div>` : html`<${Card}><${Empty} t="Menu tidak ditemukan." /></${Card}>`)
+      : MENU_DATA.map(([judul, l]) => html`<${Section} t=${judul} /><div class="group">${l.map(([ic, warna, t, ket, jenis, isi]) => baris(ic, warna, t, ket, () => buka(jenis, jenis ? null : isi[0][0])))}</div>`)}
     </div>`;
 }
 

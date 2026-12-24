@@ -1,10 +1,10 @@
 import { BANTUAN_LAYAR } from "./bantuan_layar.js";
 import { pakaiAkun, baruDisini, simpanPetunjuk } from "./petunjuk_data.js";
-import { h } from "preact";
+import { h, createContext } from "preact";
 import { keAtas, gulirEl } from "./gulir.js";
 import * as TR from "./transisi.js";
 import { createPortal } from "preact/compat";
-import { useState, useEffect, useRef } from "preact/hooks";
+import { useState, useEffect, useRef, useContext } from "preact/hooks";
 import htm from "htm";
 import { S, subscribe, onToast, ambilUrung, urungkan } from "./store.js";
 import { LOGO } from "./data.js";
@@ -217,10 +217,13 @@ export function CentangSemua({ n, dari, semua, onClick, disabled }) {
 export function Card({ title, right, children, cls = "" }) {
   return html`<section class=${"card " + cls}>${title ? html`<div class="card-h"><h3>${title}</h3>${right || null}</div>` : null}${children}</section>`;
 }
+// v9.55 halaman gabungan bertab (s_gabung_admin.js): judul halaman, deret tab, dan kunci bantuan layar yang sedang tampil
+export const Gabungan = createContext(null);
 export function SubHeader({ title, sub, right, children }) {
-  const b = nav.top ? BANTUAN_LAYAR[nav.top.screen] : null, [tanya, setTanya] = useState(false), [baru, setBaru] = useState(() => !!b && baruDisini(nav.top.screen));
-  useEffect(() => { if (baru && nav.top) simpanPetunjuk(nav.top.screen); }, []); // v8.97 petunjuk pengguna baru: sekali per menu
-  return html`<header class=${"sub-h" + (nav.top ? "" : " akar")}><div class="sub-row">${nav.top ? html`<button class="back" aria-label="Kembali" onClick=${() => nav.back()}><${Icon} n="left" s=${24} /></button>` : null}<div class="sub-t"><h1>${title}</h1>${sub ? html`<p>${sub}</p>` : null}</div>${right || null}${b ? html`<button type="button" class="sub-tanya" aria-label="Bantuan layar ini" onClick=${() => setTanya(true)}>?</button>` : null}</div>${children || null}</header>
+  const g = useContext(Gabungan), layar = g ? g.layar : nav.top && nav.top.screen;
+  const b = nav.top ? BANTUAN_LAYAR[layar] : null, [tanya, setTanya] = useState(false), [baru, setBaru] = useState(() => !!b && baruDisini(layar));
+  useEffect(() => { if (baru && nav.top) simpanPetunjuk(layar); }, []); // v8.97 petunjuk pengguna baru: sekali per menu
+  return html`<header class=${"sub-h" + (nav.top ? "" : " akar")}><div class="sub-row">${nav.top ? html`<button class="back" aria-label="Kembali" onClick=${() => nav.back()}><${Icon} n="left" s=${24} /></button>` : null}<div class="sub-t"><h1>${g ? g.t : title}</h1>${sub ? html`<p>${sub}</p>` : null}</div>${right || null}${b ? html`<button type="button" class="sub-tanya" aria-label="Bantuan layar ini" onClick=${() => setTanya(true)}>?</button>` : null}</div>${g ? g.seg : null}${children || null}</header>
     ${baru ? html`<aside class="ptj" aria-label=${"Petunjuk " + b[0]}><p>${b[1][0]}</p><div class="ptj-aksi">${b[1].length > 1 ? html`<button type="button" onClick=${() => setTanya(true)}>Selengkapnya</button>` : null}<button type="button" class="ya" onClick=${() => setBaru(false)}>Mengerti</button></div></aside>` : null}
     ${b ? html`<${Sheet} open=${tanya} title=${b[0]} onClose=${() => setTanya(false)}><ul class="bl-list">${b[1].map(t => html`<li>${t}</li>`)}</ul><p class="small" style="margin:10px 2px 0">Masih bingung? Buka Akun → Bantuan untuk menghubungi Tim IT.</p></${Sheet}>` : null}`;
 }
