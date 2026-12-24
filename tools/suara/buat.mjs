@@ -16,6 +16,11 @@ async function minta(isi) {
 await nyalakan("texttospeech.googleapis.com"); await nyalakan("aiplatform.googleapis.com");
 let ekspresif = "gemini-2.5-flash-tts"; const SUARA = ["Leda", "Puck"];
 try { const b = await minta({ input: { text: "Hebat!", prompt: "Bicara dengan riang:" }, voice: { languageCode: "id-ID", name: "Leda", modelName: ekspresif }, audioConfig: { audioEncoding: "LINEAR16" } }); console.log("suara ekspresif bisa", b.length); } catch (e) { console.log("suara ekspresif tidak bisa:", e.message); ekspresif = ""; }
+if (process.env.CONTOH || existsSync("tools/suara/contoh.json")) { // contoh suara untuk dibandingkan
+  const c = JSON.parse(readFileSync("tools/suara/contoh.json", "utf8")); mkdirSync("aset_suara/uji", { recursive: true });
+  for (const v of c.v) for (const [i, t] of c.t.entries()) try { writeFileSync(`/tmp/c.wav`, await minta({ input: { text: t }, voice: { languageCode: "id-ID", name: `id-ID-Chirp3-HD-${v}` }, audioConfig: { audioEncoding: "LINEAR16", speakingRate: 1.05 } })); execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", "/tmp/c.wav", "-ar", "24000", "-ac", "1", "-b:a", "40k", `aset_suara/uji/${v}-${i}.mp3`]); } catch (e) { console.log("GAGAL", v, e.message.slice(0, 120)); }
+  process.exit(0);
+}
 mkdirSync(DIR, { recursive: true }); const lama = existsSync("aset_suara/kata.json") ? JSON.parse(readFileSync("aset_suara/kata.json", "utf8")) : { l: {} }, l = {}, semua = daftar(); let baru = 0, gagal = 0;
 async function satu(x, n) {
   const nama = x.g && x.k && n % 2 ? SUARA[1] : SUARA[0], ucap = (x.t + (x.tanya || "")).replace(/MasyaAllah/g, "Masya Allah"), sidik = [ucap, nama, x.g ? ekspresif : "c", 1].join("|"), f = `${DIR}/${x.id}.mp3`;
