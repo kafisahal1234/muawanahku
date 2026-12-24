@@ -6007,7 +6007,6 @@ html[data-tema=gelap] .kb-pp-tr{border-color:#3C5277;color:#D5D8DF}
 .mk-lanjut2>button>.mk-sampul *{display:none}
 .mk-lanjut2 b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mk-lanjut.mk-lanjut2{margin:0 -12px 12px;padding:2px 12px 4px;scroll-padding-left:12px}
-.mk-tanam .mk-lanjut.mk-lanjut2{margin:0 -16px 12px;padding:2px 16px 4px;scroll-padding-left:16px}
 /* kepala Maktabah lebih ringkas: tanpa paragraf keterangan */
 .mk-hero{padding:14px 14px 12px}
 .mk-hero>p:not(.mk-hero-ar){display:none}
@@ -8187,3 +8186,6 @@ html[data-tema=gelap] .l3-kaki{color:#8FA89A}
 html[data-tema=gelap] .l3-isi{background:#15201B;border-color:#2B3B32}html[data-tema=gelap] .l3-isi:focus-within{background:#1A2620;border-color:#2FA36B}html[data-tema=gelap] .l3-isi>svg{color:#8FA89A}
 html[data-tema=gelap] .l3-akun .av{background:#20382D;color:#8FE0B5}html[data-tema=gelap] .l3-akun-n b{color:#E6F2EB}html[data-tema=gelap] .l3-akun-n small{color:#A3B8AD}
 @media (prefers-reduced-motion:reduce){.l3-form{animation:none!important}.l3-sapa span{animation:none}.l3-sapa span:first-child{opacity:1}}
+/* v9.55 layar tidak bisa bergoyang ke samping: di iPhone isi yang lebih lebar 1 px saja membuat seluruh halaman ikut bergeser saat disentuh.
+   clip (bukan hidden) supaya kepala yang menempel tetap menempel; rak yang memang digeser ke samping tidak terpengaruh */
+@media (max-width:1023px){.app{overflow-x:clip}}
