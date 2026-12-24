@@ -232,4 +232,7 @@ src["gdb"] = " ".join(dari_jk(44226, 45889, "potong_jk5.txt", "كتاب ذم ا�
 src.update({f"dny{i}": t for i, t in enumerate(dari_jk(45889, 47225, "potong_jk6.txt", "كتاب ذم الدنيا", 6))})
 src.update({f"bkh{i}": t for i, t in enumerate(dari_jk(47225, 49259, "potong_jk7.txt", "كتاب ذم البخل", 13))})
 src.update({f"jah{i}": t for i, t in enumerate(dari_jk(49259, 52169, "potong_jk8.txt", "كتاب ذم الجاه", 24))})
+src.update({f"kbr{i}": t for i, t in enumerate(dari_jk(52169, 54210, "potong_jk9.txt", "كتاب ذم الكبر", 16))})
+_t = "وقال أحمد حسن الحديث ورواه أبو منصور الديلمي في مسند الفردوس من حديث أبي سعيد بسند ضعيف جدا "  # takhrij tersisa di matan
+assert _t in src["kbr11"]; src["kbr11"] = src["kbr11"].replace(_t, "")
 json.dump(src, open(os.path.join(D, "src.json"), "w"), ensure_ascii=False, indent=0)
