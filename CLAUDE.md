@@ -796,4 +796,4 @@ v9.38 juga: menu **saling terhubung** — hasil Sambung Ayat → Al-Qur'an / taf
 
 **v11.3 Ihya' Kitab Riyadhatun Nafs (Latihan Jiwa) lengkap** (43 halaman, n 984–1026; bagian `rdh0`–`rdh11`, `j46.txt`–`j56.txt`, sumber edisi JK000001 lewat `dari_jk` di `urai.py`). Berikutnya Kitab Kasrusy Syahwatain (baris OpenITI 34048, JK000001 40474, n mulai 1027).
 
-**v11.4 Ihya' Kitab Kasrusy Syahwatain (Dua Syahwat) lengkap** (33 halaman, n 1027–1059; bagian `syh0`–`syh8`, `j57.txt`–`j62.txt`, sumber JK000001 lewat `potong_jk3.txt`). Rincian tentang memandang anak laki-laki (amrad) tidak dimuat, diberi Catatan tim. Berikutnya Kitab Afatul Lisan (JK000001 baris 41685, n mulai 1060).
+**v11.5 Ihya' Kitab Kasrusy Syahwatain (Dua Syahwat) lengkap** (33 halaman, n 1027–1059; bagian `syh0`–`syh8`, `j57.txt`–`j62.txt`, sumber JK000001 lewat `potong_jk3.txt`). Rincian tentang memandang anak laki-laki (amrad) tidak dimuat, diberi Catatan tim. Berikutnya Kitab Afatul Lisan (JK000001 baris 41685, n mulai 1060).
