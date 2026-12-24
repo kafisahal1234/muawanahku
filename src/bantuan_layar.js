@@ -86,7 +86,7 @@ export const BANTUAN_LAYAR = {
   peringkat: ["Peringkat santri", ["Urutan menurut total hafalan. Jumlah sama berarti nomornya sama.", "Pilih kelas di atas untuk melihat peringkat per tingkat."]],
   rekapTasmi: ["Rekap tasmi'", ["Hasil tasmi' semua santri, yang lulus dan yang perlu mengulang."]],
   bawahKkm: ["Di bawah KKM", ["Setoran hari ini yang nilainya belum mencapai KKM dan perlu diulang."]],
-  dataMaster: ["Data Master", ["Tempat Admin mengatur santri, akun ustadz, asrama, halaqah, dan kelas.", "Memindah santri ke kelas atau halaqah lain tidak menghapus catatannya.", "Riwayat Perubahan menampilkan siapa mengubah apa dan kapan."]],
+  dataMaster: ["Data Master", ["Tempat Admin mengatur santri, akun ustadz, asrama, halaqah, dan kelas.", "Menu yang mirip digabung jadi satu halaman bertab. Pakai kotak Cari menu bila lupa letaknya.", "Memindah santri ke kelas atau halaqah lain tidak menghapus catatannya.", "Riwayat Perubahan menampilkan siapa mengubah apa dan kapan."]],
   akunAdmin: ["Guru & akun", ["Tambah akun, atur jabatan, atau setel ulang kata sandi.", "Setelah disetel ulang, kata sandi menjadi nama panggilan + 123."]],
   asramaAdmin: ["Asrama", ["Pilih wali asrama dan santri tiap asrama."]],
   halaqahAdmin: ["Halaqah", ["Pilih guru dan santri tiap halaqah.", "Setoran lama tetap ikut santri walau halaqahnya berganti."]],
