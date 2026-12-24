@@ -9,9 +9,18 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
-  { v: "v13.2", tgl: "24 Des 2026", penting: true,
+  { v: "v13.5", tgl: "24 Des 2026", penting: true,
     staf: ["Semua kitab Maktabah kini punya sampul baru dengan warna menurut bidang ilmunya, misalnya hijau untuk fiqih dan biru untuk hadits.", "Kitab dibuka seperti buku: sampul, halaman judul, kata pengantar, dan daftar isi dulu, baru isinya. Yang sudah pernah membaca langsung diantar ke halaman terakhirnya.", "Daftar kitab kini dikelompokkan per bidang ilmu supaya lebih rapi dan mudah dicari."],
     wali: ["Kitab-kitab Maktabah kini punya sampul berwarna menurut bidang ilmunya, dan dibuka seperti buku: ada kata pengantar dan daftar isi sebelum isinya.", "Daftar kitab dikelompokkan per bidang ilmu supaya mudah dicari."] },
+  { v: "v13.4", tgl: "24 Des 2026", penting: false,
+    staf: ["Maktabah: Nashaihul 'Ibad Bab 10 bertambah syarah asli Syekh Nawawi sampai nasihat ke-16, beserta terjemahnya. Harakat dan terjemah disusun dengan bantuan AI, perlu dicek kembali."],
+    wali: ["Maktabah: Nashaihul 'Ibad Bab 10 bertambah syarah asli Syekh Nawawi sampai nasihat ke-16, beserta terjemahnya. Harakat dan terjemah disusun dengan bantuan AI, perlu dicek kembali."] },
+  { v: "v13.3", tgl: "24 Des 2026", penting: false,
+    staf: ["Maktabah: Nashaihul 'Ibad kini memuat syarah asli Syekh Nawawi sampai pertengahan Bab 10, beserta terjemahnya. Harakat dan terjemah disusun dengan bantuan AI, perlu dicek kembali."],
+    wali: ["Maktabah: Nashaihul 'Ibad kini memuat syarah asli Syekh Nawawi sampai pertengahan Bab 10, beserta terjemahnya. Harakat dan terjemah disusun dengan bantuan AI, perlu dicek kembali."] },
+  { v: "v13.2", tgl: "24 Des 2026", penting: false,
+    staf: ["Maktabah: Nashaihul 'Ibad kini memuat syarah asli Syekh Nawawi sampai akhir Bab 9, beserta terjemahnya. Harakat dan terjemah disusun dengan bantuan AI, perlu dicek kembali."],
+    wali: ["Maktabah: Nashaihul 'Ibad kini memuat syarah asli Syekh Nawawi sampai akhir Bab 9, beserta terjemahnya. Harakat dan terjemah disusun dengan bantuan AI, perlu dicek kembali."] },
   { v: "v13.1", tgl: "24 Des 2026", penting: true,
     staf: ["Judul di semua kitab Maktabah kini mudah dibedakan dari isinya: awal bab memakai pita sewarna sampul kitabnya, setiap fasal diberi bingkai, pembukaan dan penutup berbingkai emas. Nama fasal dalam bahasa Indonesia selalu tampil.", "Safinatun Najah dan Bulughul Maram dilengkapi penutup pengarangnya, Tafsir Jalalain dilengkapi muqaddimah dan penutup As-Suyuthi."],
     wali: ["Judul bab dan fasal di kitab-kitab Maktabah kini diberi warna dan bingkai, jadi lebih mudah dibaca."] },

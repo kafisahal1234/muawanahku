@@ -39,7 +39,7 @@ import { useTemaKitab, TombolTema, PilihTema, temaKitab, setTemaKitab } from "./
 const LS = { baca(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }, tulis(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } } };
 const tamu = () => !nav.user || nav.user.kind === "tamu";
 // cetakan asli (PDF) hanya untuk akun pondok, jadi tidak ditampilkan kepada tamu
-// v13.2 urutan kitab di semua daftar: per bidang (urutan FAN), lalu yang lengkap lebih dulu
+// v13.5 urutan kitab di semua daftar: per bidang (urutan FAN), lalu yang lengkap lebih dulu
 const URUT_ST = { lengkap: 0, aplikasi: 0, bertahap: 1, teks: 2, rujukan: 3, segera: 4 }, nomorFan = m => FAN.findIndex(f => f.id === m.fan);
 const KITAB_URUT = [...KITAB].sort((a, b) => nomorFan(a) - nomorFan(b) || URUT_ST[a.status] - URUT_ST[b.status]);
 export const daftarKitab = () => (tamu() ? KITAB_URUT.filter(m => m.status !== "rujukan") : KITAB_URUT);
