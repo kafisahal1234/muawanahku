@@ -12,6 +12,8 @@ export const RIWAYAT = [
   { v: "v17.4", tgl: "25 Des 2026", penting: false,
     staf: ["Maktabah: halaman Al-Ajurumiyah kini mengikuti halaman cetakan Dar Ash-Shumai'i (hal. 5 sampai 23). Daftar isi tetap per bab."],
     wali: ["Maktabah: halaman Al-Ajurumiyah kini mengikuti halaman cetakan Dar Ash-Shumai'i (hal. 5 sampai 23). Daftar isi tetap per bab."] },
+    staf: ["Nashaihul 'Ibad: bagian syarah yang dipendekkan di 23 halaman lagi dilengkapi sesuai cetakan, beserta terjemahannya."],
+    wali: ["Nashaihul 'Ibad: bagian syarah yang dipendekkan di 23 halaman lagi dilengkapi sesuai cetakan, beserta terjemahannya."] },
   { v: "v17.3", tgl: "25 Des 2026", penting: false,
     staf: ["Maktabah: Ihya' 'Ulumiddin bertambah Kitab Sabar dan Syukur, 107 halaman berharakat dan diterjemah. Disusun dengan bantuan AI, perlu dicek kembali."],
     wali: ["Maktabah: Ihya' 'Ulumiddin bertambah Kitab Sabar dan Syukur, 107 halaman berharakat dan diterjemah. Disusun dengan bantuan AI, perlu dicek kembali."] },
