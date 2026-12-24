@@ -9,9 +9,15 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
-  { v: "v17.2", tgl: "25 Des 2026", penting: false,
+  { v: "v17.4", tgl: "25 Des 2026", penting: false,
     staf: ["Maktabah: halaman Al-Ajurumiyah kini mengikuti halaman cetakan Dar Ash-Shumai'i (hal. 5 sampai 23). Daftar isi tetap per bab."],
     wali: ["Maktabah: halaman Al-Ajurumiyah kini mengikuti halaman cetakan Dar Ash-Shumai'i (hal. 5 sampai 23). Daftar isi tetap per bab."] },
+  { v: "v17.3", tgl: "25 Des 2026", penting: false,
+    staf: ["Maktabah: Ihya' 'Ulumiddin bertambah Kitab Sabar dan Syukur, 107 halaman berharakat dan diterjemah. Disusun dengan bantuan AI, perlu dicek kembali."],
+    wali: ["Maktabah: Ihya' 'Ulumiddin bertambah Kitab Sabar dan Syukur, 107 halaman berharakat dan diterjemah. Disusun dengan bantuan AI, perlu dicek kembali."] },
+  { v: "v17.2", tgl: "25 Des 2026", penting: false,
+    staf: ["Maktabah: Nashaihul 'Ibad dilengkapi, 26 halaman lagi yang tadinya dipendekkan kini disalin utuh dari cetakan beserta terjemahnya."],
+    wali: ["Maktabah: Nashaihul 'Ibad dilengkapi, 26 halaman lagi yang tadinya dipendekkan kini disalin utuh dari cetakan beserta terjemahnya."] },
   { v: "v17.1", tgl: "25 Des 2026", penting: false,
     staf: ["Maktabah: halaman Al-Futuhat Al-Madaniyyah kini mulai dari 1, dan 16 halaman Nashaihul 'Ibad yang tadinya dipendekkan sudah dilengkapi."],
     wali: ["Maktabah: halaman Al-Futuhat Al-Madaniyyah kini mulai dari 1, dan 16 halaman Nashaihul 'Ibad yang tadinya dipendekkan sudah dilengkapi."] },
