@@ -62,7 +62,7 @@ cd test/aturan && npm run test:storage && npm run test:fungsi   # storage.rules 
 
 - Akun uji lokal: guru `<username>` / `<username>123` (mis. `syamsul` / `syamsul123`), admin `admin123` / `contoh123`, wali lewat "Lihat semua akun demo" di layar masuk.
 - **Rilis** = push ke `main` → GitHub Actions "Deploy ke GitHub Pages" (`.github/workflows/deploy.yml`). Cek dengan `gh run list --limit 2`.
-- Setiap rilis: naikkan `VERSI` di `src/s_system.js` (format pendek `v3.0`, `v3.1`, …) dan perbarui `TGL_PEMBARUAN` bila ada.
+- Setiap rilis: naikkan `VERSI` di `src/s_system.js` dan perbarui `TGL_PEMBARUAN` bila ada. **Pola nomor** (keputusan pengguna 24 Des 2026): angka belakang hanya **1–10**, sesudah `.10` angka depan naik satu dan angka belakang mulai dari `.1` lagi: `v11.9` → `v11.10` → `v12.1`. Jangan pakai `.0` atau `.11`. Cek nomor terakhir di `main` tepat sebelum menggabung.
 - Bila `firestore.rules` berubah, **ingatkan pengguna** untuk menempel isi terbaru di Firebase Console → Firestore Database → Rules → **Publish** (tidak otomatis ikut deploy).
 - Lihat hasil secara visual (tangkapan layar) sebelum melapor; pengguna sangat memperhatikan tampilan.
 
@@ -797,3 +797,5 @@ v9.38 juga: menu **saling terhubung** — hasil Sambung Ayat → Al-Qur'an / taf
 **v11.3 Ihya' Kitab Riyadhatun Nafs (Latihan Jiwa) lengkap** (43 halaman, n 984–1026; bagian `rdh0`–`rdh11`, `j46.txt`–`j56.txt`, sumber edisi JK000001 lewat `dari_jk` di `urai.py`). Berikutnya Kitab Kasrusy Syahwatain (baris OpenITI 34048, JK000001 40474, n mulai 1027).
 
 **v11.5 Ihya' Kitab Kasrusy Syahwatain (Dua Syahwat) lengkap** (33 halaman, n 1027–1059; bagian `syh0`–`syh8`, `j57.txt`–`j62.txt`, sumber JK000001 lewat `potong_jk3.txt`). Rincian tentang memandang anak laki-laki (amrad) tidak dimuat, diberi Catatan tim. Berikutnya Kitab Afatul Lisan (JK000001 baris 41685, n mulai 1060).
+
+**v11.8 Ihya' Kitab Afatul Lisan / Bahaya Lidah lengkap** (63 halaman, n 1060–1122; bagian `lsn0`–`lsn32`, `j63.txt`–`j79.txt`, sumber JK000001, potongan `potong_jk4.txt`). Berikutnya Kitab Dzammil Ghadhab (JK000001 mulai baris 44227, n mulai 1123).
