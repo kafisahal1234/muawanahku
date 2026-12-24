@@ -128,7 +128,7 @@ export const BANTUAN_LAYAR = {
   kabarTab: ["Kabar", ["Kabar pondok, tasmi', dan foto kegiatan. Ketuk dua kali untuk memberi Barakallah.", "Bulatan di atas adalah story yang hilang setelah 24 jam."]],
   quran: ["Al-Qur'an", ["Pilih surah atau juz, lalu baca per halaman mushaf atau per ayat dengan terjemah.", "Ketuk ayat untuk menyimpan, mendengar, atau membuka tafsirnya.", "Suara bisa diunduh supaya terdengar tanpa sinyal."]],
   tafsir: ["Tafsir", ["Terjemah dan tafsir Kemenag untuk setiap ayat.", "Cari satu kata untuk menemukan ayat yang membahasnya."]],
-  dzikir: ["Dzikir & Doa", ["Tab Wirid, Doa, dan Hadits di atas. Kotak cari menemukan doa dari judulnya.", "Ketuk tombol hitung setiap selesai satu bacaan."]],
+  dzikir: ["Dzikir & Doa", ["Kotak cari mengerti kalimat biasa, misalnya doa mau tidur atau doa orang tua.", "Tab Wirid, Doa, dan Hadits ada di bawahnya.", "Ketuk tombol hitung setiap selesai satu bacaan."]],
   sholat: ["Jadwal Sholat", ["Jadwal Kemenag untuk pondok. Lokasi bisa diganti ke kota lain atau posisi HP."]],
   tajwid: ["Tajwid & Iqra", ["Ikuti Pelajaran dari bab pertama, atau langsung tanyakan yang belum jelas.", "Latihan tersedia setelah tiap bab."]],
   fiqih: ["Fiqih & Kitab", ["Ketik pertanyaan sehari-hari, jawabannya disertai rujukan kitab.", "Kitab di Maktabah bisa dibaca dengan terjemah."]],

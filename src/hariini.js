@@ -1,4 +1,4 @@
-// v7.8 Kartu "Hari ini" (keputusan pengguna 17 Des 2026): di Beranda semua akun (staf, wali, tamu) — 1 ayat + 1 doa + 1 artikel pilihan,
+// v7.8 Kartu "Hari ini" (keputusan pengguna 17 Des 2026): di Beranda semua akun (staf, wali, tamu) — ayat, doa/dzikir, dan kalam dari kitab,
 // berganti tiap hari (sama untuk semua akun, menurut tanggal WIB). Tanpa notifikasi.
 // Bahan TIDAK dikarang: ayat = teks & terjemah Mushaf Standar Indonesia Kemenag; doa = Kumpulan Doa aplikasi (lafaz + sumber hadits/Al-Qur'an);
 // artikel = daftar Artikel Islami (lembaga Islam resmi). Bahan ayat & doa ada di paket "harian" (tools/harian/siapkan.py), dimuat saat dibutuhkan.
@@ -30,6 +30,9 @@ export const namaSurah = s => (SURAH[s - 1] || ["Surah"])[0];
 export const labelAyat = x => `QS. ${namaSurah(x[0])}: ${x[1]}${x[2] > x[1] ? "–" + x[2] : ""}`;
 export const ayatHariIni = H => H.ayat[pilih(H.ayat.length, 11)];
 export const doaHariIni = H => H.doa[pilih(H.doa.length, 29)];
+// v9.96 kartu: bacaan dari seluruh menu Dzikir & Doa, dan kalam (kalimat mutiara) dari kitab
+export const bacaanHariIni = H => H.bacaan[pilih(H.bacaan.length, 29)];
+export const kalamHariIni = H => H.kalam[pilih(H.kalam.length, 47)];
 // artikel pilihan: dari 40 terbaru, yang "nilai harinya" tertinggi → berganti tiap hari, tetap sepanjang hari
 export function artikelHariIni() {
   const l = daftarArtikel().slice(0, 40); if (!l.length) return null; const h = hariKe();
@@ -46,7 +49,7 @@ async function bagikanTeks(judul, teks) {
   try { if (navigator.share) { await navigator.share({ title: judul, text: teks }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
   try { await navigator.clipboard.writeText(teks); toast("Teks disalin"); } catch (e) { toast("Belum bisa dibagikan dari HP ini.", "err"); }
 }
-const TAB = [["ayat", "Ayat"], ["doa", "Doa"]]; // v8.38: video & artikel cukup di kartu Kajian Islami
+const TAB = [["ayat", "Ayat"], ["doa", "Doa"], ["kalam", "Kalam"]]; // v8.38: video & artikel cukup di kartu Kajian Islami
 const tglPendek = () => { const d = L.parseYmd(L.today()); return L.hariIni() + ", " + d.getDate() + " " + L.BULAN[d.getMonth()]; };
 
 function IsiAyat({ x }) {
@@ -59,14 +62,23 @@ function IsiAyat({ x }) {
       <button type="button" class="hi-b" aria-label="Bagikan ayat" onClick=${() => bagikanTeks(labelAyat(x), teks)}><${Icon} n="share" s=${17} /></button></div></div>`;
 }
 function IsiDoa({ x }) {
-  const [s, i, judul, ar, lt, arti, sumber] = x, teks = `${judul}\n\n${ar}\n\n${lt}\n\nArtinya: "${arti}"\n(${sumber})\n\nDibagikan dari MuawanahQu`;
+  const [k, s, i, judul, ar, lt, arti, sumber] = x, teks = `${judul}\n\n${ar}\n\n${lt}\n\nArtinya: "${arti}"\n(${sumber})\n\nDibagikan dari MuawanahQu`;
   return html`<div class="hi-isi">
     <p class="hi-judul">${judul}</p>
     <p class="hi-ar" dir="rtl">${ar}</p>
     <p class="hi-tr">${arti}</p>
     <p class="hi-sumber">${sumber}</p>
-    <div class="hi-aksi"><button type="button" class="hi-b utama" onClick=${() => nav.go("dzikirBaca", { k: "doa", s, i })}><${Icon} n="bookopen" s=${17} />Buka doa lengkap</button>
+    <div class="hi-aksi"><button type="button" class="hi-b utama" onClick=${() => nav.go("dzikirBaca", { k, s: s || undefined, i })}><${Icon} n="bookopen" s=${17} />Buka bacaannya</button>
       <button type="button" class="hi-b" aria-label="Bagikan doa" onClick=${() => bagikanTeks(judul, teks)}><${Icon} n="share" s=${17} /></button></div></div>`;
+}
+function IsiKalam({ x }) {
+  const [k, n, i, ar, arti, kitab, pg] = x, teks = `${ar}\n\n"${arti}"\n(${kitab}, ${pg})\n\nDibagikan dari MuawanahQu`;
+  return html`<div class="hi-isi">
+    <p class="hi-ar" dir="rtl">${ar}</p>
+    <p class="hi-tr">${arti}</p>
+    <p class="hi-sumber">${kitab} · ${pg}. Terjemah disusun dengan bantuan AI.</p>
+    <div class="hi-aksi"><button type="button" class="hi-b utama" onClick=${() => nav.go("maktabahBaca", { k, n, b: i, tr: 1 })}><${Icon} n="bookopen" s=${17} />Baca di kitabnya</button>
+      <button type="button" class="hi-b" aria-label="Bagikan kalam" onClick=${() => bagikanTeks(`Kalam dari ${kitab}`, teks)}><${Icon} n="share" s=${17} /></button></div></div>`;
 }
 function IsiArtikel({ a }) {
   if (!a) return html`<div class="hi-isi"><p class="hi-kosong">Artikel pilihan belum bisa dimuat. Periksa internet lalu buka lagi.</p></div>`;
@@ -90,6 +102,6 @@ export function KartuHariIni() {
     <div class="hi-tab" role="tablist">${TAB.map(([k, t]) => html`<button type="button" role="tab" aria-selected=${tab === k} class=${tab === k ? "on" : ""} onClick=${() => setTab(k)}>${t}</button>`)}</div>
     ${tab === "artikel" ? html`<${IsiArtikel} a=${a} />` : tab === "video" ? html`<${IsiVideo} v=${videoHariIni()} />`
       : !H ? (err ? html`<div class="hi-isi"><p class="hi-kosong">${err}</p></div>` : html`<div class="hi-isi"><${Kerangka} n=${3} /></div>`)
-      : tab === "ayat" ? html`<${IsiAyat} x=${ayatHariIni(H)} />` : html`<${IsiDoa} x=${doaHariIni(H)} />`}
+      : tab === "ayat" ? html`<${IsiAyat} x=${ayatHariIni(H)} />` : tab === "kalam" ? html`<${IsiKalam} x=${kalamHariIni(H)} />` : html`<${IsiDoa} x=${bacaanHariIni(H)} />`}
   </section>`;
 }

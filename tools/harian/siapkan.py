@@ -40,8 +40,56 @@ print("doa", len(doa))
 
 asma = [[re.sub(r"^\d+\.\s*", "", x["latin"]), x["arab"], x["arti"]] for x in ko["asmaul-husna"]["isi"]]
 print("asma", len(asma))
+# v9.96 kartu Hari ini tab Doa: semua bacaan menu Dzikir & Doa (wirid, sholawat, doa santri, doa, doa dari kitab) yang bersumber
+KT = json.load(open("aset_dzikir/kitab.json"))
+src_js = open("src/dzikir.js").read()
+blok = src_js[src_js.index("const DOBEL = {"):src_js.index("};\nfunction gabung")]
+diganti = {z for l in re.findall(r": \[(.*?)\]", blok) for z in re.findall(r'"(.*?)"', l)}  # doa lama yang diganti versi kitab
+bacaan, lihat2 = [], set()
+def tambah(k, s, isi):
+  for i, it in enumerate(isi):
+    ar, arti = it.get("arab", ""), it.get("arti", "")
+    sidik = re.sub(r"[^\u0621-\u064A]", "", ar)
+    if not it.get("sumber") or not ar or not arti or len(ar) > 300 or len(arti) > 340 or sidik in lihat2: continue
+    if k == "doa" and f"{s}/{it['judul']}" in diganti: continue
+    lihat2.add(sidik); bacaan.append([k, s, i, it["judul"], ar, it.get("latin", ""), arti, it["sumber"]])
+for g in KT["sub"]: tambah("kitab", g["id"], g["isi"])
+for c in ("doa", "santri", "setelah-sholat", "sholawat", "matsurat"):
+  for sb in ko[c].get("sub") or [{"id": "", "isi": ko[c].get("isi", [])}]: tambah(c, sb["id"], sb["isi"])
+print("bacaan", len(bacaan))
+
+# v9.96 tab Kalam: kalimat mutiara yang disalin apa adanya dari kitab di Maktabah (hanya nomor urut di depannya yang dibuang).
+# Pilihan dibaca satu per satu; kunci = "halaman.blok" di kitab itu.
+KALAM = {
+  "hikam": ("Al-Hikam", "Ibnu 'Athaillah", "0.9 1.1 1.7 2.6 3.1 4.2 4.3 5.9 6.3 7.1 7.2 7.5 7.7 10.1 10.8 11.3 14.2 14.3 14.8 19.2 19.7 19.8 20.8 22.5 23.1 23.2 24.1"),
+  "ayyuhal": ("Ayyuhal Walad", "Imam Al-Ghazali", "5.3 6.0 8.0 8.2 11.1 20.1 22.0 28.2 29.1"),
+  "tibyan": ("At-Tibyan", "Imam An-Nawawi", "2.1"),
+  "talim": ("Ta'limul Muta'allim", "Az-Zarnuji", "1.0 7.5 10.1 11.0 42.2 2.2 2.3 2.4 6.2 6.6 7.1 10.2 10.5 10.8 11.1 11.2 11.4 11.8 12.2 17.4 18.1 19.1 19.2 19.3 19.4 19.12 20.2 20.5 20.6 21.3 21.4 21.13 21.15 22.2 22.5 22.7 23.5 25.4 25.5 25.6 25.9 37.4 39.2 42.3 46.3 46.5 46.6"),
+}
+kalam = []
+for k, (judul, pg, ids) in KALAM.items():
+  t = open(f"src/kitab_{k}.js").read(); t = t[t.index("= {", t.index("export const")) + 2:].rstrip().rstrip(";")
+  fasal = {f["n"]: f for f in json.JSONDecoder().raw_decode(t)[0]["fasal"]}
+  for z in ids.split():
+    n, i = map(int, z.split(".")); b = fasal[n]["isi"][i]
+    ar = b.get("ar") or "  ".join(b["s"])
+    ar = re.sub(r"^\([\u0660-\u0669\d]+\)\s*", "", ar); tr = re.sub(r"^\d+\.\s*", "", b["tr"])
+    kalam.append([k, n, i, ar, tr, judul, pg])
+# hadits pendek riwayat Muslim/Bukhari dari Riyadhus Shalihin (kunci = "bab.nomor hadits")
+t = open("src/kitab_riyadh.js").read(); t = t[t.index("= {", t.index("export const")) + 2:]
+fasal = {f["n"]: f for f in json.JSONDecoder().raw_decode(t)[0]["fasal"]}
+for z in "2.17 6.71 12.116 13.121 28.240 55.469 74.634 74.637 180.996 210.1149 241.1381 244.1428 254.1527 262.1547 264.1552".split():
+  n, no = map(int, z.split(".")); f = fasal[n]; i = len(f.get("intro", []))
+  for h in f["hadits"]:
+    if h["no"] == no: break
+    i += len(h["isi"])
+  assert h["no"] == no and len(h["isi"]) == 1, z
+  b = h["isi"][0]; ar = re.sub(r"^\([\u0660-\u0669\d]+\)\s*", "", b["ar"])
+  kalam.append(["riyadh", n, i, ar, b["tr"], f"Riyadhus Shalihin no. {no}", "Imam An-Nawawi"])
+print("kalam", len(kalam))
+
 # surah pendek untuk "lanjutkan ayat": Al-Fatihah + An-Naba' s.d. An-Nas
 pendek = {s: A[s-1] for s in [1] + list(range(78, 115))}
-out = {"ayat": ayat, "doa": doa, "asma": asma, "pendek": pendek}
+out = {"ayat": ayat, "doa": doa, "asma": asma, "pendek": pendek, "bacaan": bacaan, "kalam": kalam}
 open("src/harian_data.js", "w").write("// dibuat otomatis oleh tools/harian/siapkan.py — jangan diubah tangan\nexport const HARIAN = " + json.dumps(out, ensure_ascii=False, separators=(",", ":")) + ";\n")
 import os; print("ukuran", os.path.getsize("src/harian_data.js"))
