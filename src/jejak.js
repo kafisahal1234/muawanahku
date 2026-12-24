@@ -107,7 +107,7 @@ export function logUbah(aksi, col, id, ket, data) {
 export const BIDANG = {
   santri: { n: "Santri & akun", cols: ["santriEdit", "staffEdit", "akun", "profil", "ttd", "alumni", "asramaEdit", "halaqahEdit"], w: ["wadir_tahfidz", "wadir_kesantrian"] },
   tahfidz: { n: "Tahfidz", cols: ["setoran", "tahsin", "tahsinAwal", "dataAwal", "target", "absenHalaqah", "nilaiTahfidz"], w: ["wadir_tahfidz"] },
-  mapel: { n: "Mapel & jadwal", cols: ["absenKelas", "nilaiMapel", "jadwal", "izinGuru"], w: ["wadir_kurikulum"] },
+  mapel: { n: "Mapel & jadwal", cols: ["absenKelas", "nilaiMapel", "jadwal", "izinGuru", "silabus"], w: ["wadir_kurikulum"] },
   asrama: { n: "Asrama & kesantrian", cols: ["mutabaah", "motd", "mutLibur", "izin", "bap", "raporCatatan", "kesehatan", "prestasi"], w: ["wadir_kesantrian"] },
   info: { n: "Kalender & info", cols: ["kalender", "pengumuman", "dokumen", "slide"], w: ["wadir_kurikulum"] },
 };

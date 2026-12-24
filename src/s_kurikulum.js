@@ -28,6 +28,8 @@ export function Kurikulum({ ro }) {
   return html`<${SubHeader} title="Kurikulum" sub=${ro ? "Pemantauan Mudir" + (((L.mudirPondok(me()) || []).length === 1) ? " · Pondok " + L.mudirPondok(me())[0] : "") : `Wadir Kurikulum · ${me().pendek}`} />
     <div class="wrap"><${Card}><div class="stats"><${Stat} label="Terlaksana" value=${`${ok}/${slots.length}`} sub=${hari} /><${Stat} label="Jurnal kosong" value=${kosong} tone=${kosong ? "red" : ""} /><${Stat} label="Guru izin" value=${izin} tone=${izin ? "gold" : ""} /></div></${Card}>
     ${ro ? html`<${MenuEvaluasi} ket="Pilih yang ingin dievaluasi" items=${[
+      { ic: "checksq", w: "indigo", t: "Papan Kelengkapan", d: "Absen kelas, jurnal, nilai, dan progres silabus tiap mapel & kelas. Ingatkan guru lewat WhatsApp.", go: () => nav.go("papanKelengkapan") },
+      { ic: "file", w: "blue", t: "Silabus", d: "Daftar materi tiap mapel per semester, persetujuan, dan kemajuannya menurut jurnal.", go: () => nav.go("silabus") },
       { ic: "chart", w: "teal", t: "Rekap KBM & Jurnal", d: "Keterlaksanaan KBM, kehadiran santri di kelas, dan isi jurnal mengajar per guru & mapel.", go: () => nav.go("rekapMapel", { modul: "kurikulum" }) },
       { ic: "award", w: "gold", t: "Rekap Nilai", d: "Nilai projek, UTS, UAS, PAS, dan nilai akhir per mapel dan per kelas.", go: () => nav.go("rekapNilai") },
       { ic: "star", w: "emerald", t: "Ranking Prestasi", d: "Peringkat santri gabungan tahfidz, nilai mapel, mutaba'ah, dan kehadiran. Umum dan per kelas.", go: () => nav.go("rankingPrestasi") },
@@ -39,6 +41,8 @@ export function Kurikulum({ ro }) {
       ${!ro ? html`<${Tile} icon="clock" label="Jam Pelajaran" color="teal" onClick=${() => nav.go("jamPelajaran")} />` : null}
       <${Tile} icon="calendar" label="Jadwal Mengajar" color="orange" onClick=${() => nav.go("jadwal", { ro })} />
       <${Tile} icon="layers" label="Mapel & Pengampu" color="blue" onClick=${() => nav.go("pengampu")} />
+      <${Tile} icon="checksq" label="Papan Kelengkapan" color="indigo" onClick=${() => nav.go("papanKelengkapan")} />
+      <${Tile} icon="file" label="Silabus" color="blue" onClick=${() => nav.go("silabus")} />
       <${Tile} icon="chart" label="Rekap KBM" color="teal" onClick=${() => nav.go("rekapMapel", { modul: "kurikulum" })} />
       <${Tile} icon="award" label="Rekap Nilai" color="gold" onClick=${() => nav.go("rekapNilai")} />
       <${Tile} icon="star" label="Ranking Prestasi" color="emerald" onClick=${() => nav.go("rankingPrestasi")} />
