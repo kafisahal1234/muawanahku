@@ -77,7 +77,7 @@ export const PENGARANG = {
     "Lembaga resmi Kemenag yang menyusun Mushaf Standar Indonesia, Terjemah Al-Qur'an Edisi Penyempurnaan 2019, serta Tafsir Tahlili dan Tafsir Wajiz."),
 };
 
-// w = warna sampul; susun = bab yang sudah jadi / rencana; link = menu terkait (sinkron)
+// warna sampul ikut bidangnya (FAN[].w); susun = bab yang sudah jadi / rencana; link = menu terkait (sinkron)
 export const KITAB = [
   { k: "safinah", jl: "Safinatun Najah fima Yajibu 'ala Al-'Abdi li Maulah", jlAr: "سفينة النجا فيما يجب على العبد لمولاه", hub: "Matan. Disyarah oleh Syekh Nawawi Al-Bantani dalam Kasyifatus Saja", src: "paket", fan: "fiqih", status: "lengkap", judul: "Safinatun Najah", ar: "سَفِيْنَةُ النَّجَا", pg: "sumair",
     jenis: "Matan", mazhab: "Syafi'i", isi: "Pembukaan sampai penutup: rukun Islam & iman, bersuci, sholat, jenazah, zakat, puasa",

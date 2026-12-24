@@ -39,7 +39,10 @@ import { useTemaKitab, TombolTema, PilihTema, temaKitab, setTemaKitab } from "./
 const LS = { baca(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }, tulis(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } } };
 const tamu = () => !nav.user || nav.user.kind === "tamu";
 // cetakan asli (PDF) hanya untuk akun pondok, jadi tidak ditampilkan kepada tamu
-export const daftarKitab = () => (tamu() ? KITAB.filter(m => m.status !== "rujukan") : KITAB);
+// v13.2 urutan kitab di semua daftar: per bidang (urutan FAN), lalu yang lengkap lebih dulu
+const URUT_ST = { lengkap: 0, aplikasi: 0, bertahap: 1, teks: 2, rujukan: 3, segera: 4 }, nomorFan = m => FAN.findIndex(f => f.id === m.fan);
+const KITAB_URUT = [...KITAB].sort((a, b) => nomorFan(a) - nomorFan(b) || URUT_ST[a.status] - URUT_ST[b.status]);
+export const daftarKitab = () => (tamu() ? KITAB_URUT.filter(m => m.status !== "rujukan") : KITAB_URUT);
 const bisaDibaca = m => m && (m.src === "paket" || m.src === "arbain" || m.src === "teks");
 export const satuan = m => ({ jazariyah: "bab", arbain: "hadits", talim: "halaman", ihya: "halaman", umdah: "bab", kasyifah: "halaman", aqidah: "bagian", baiquniyah: "bagian", waraqat: "bagian", nukhbah: "bagian", ajurumiyah: "bab", tashrif: "bagian", ayyuhal: "bagian", hikam: "bagian", hidayah: "bagian", nashaih: "bagian", lubb: "bagian", adabdunya: "bagian", nawabigh: "bagian", jalalain: "surah", bulugh: "bab", riyadh: "bab" }[m.k] || (m.src === "teks" ? "halaman" : "fasal"));
 
@@ -165,8 +168,7 @@ function HasilCari({ hasil, q }) {
     ${ibarat.length ? html`<p class="bt-label">Di dalam kitab</p><div class="bt-kartu">${ibarat.map(r => html`<button type="button" class="mk-ib-r" onClick=${() => nav.go("maktabahBaca", { k: r.m.k, n: r.h.n, cari: q })}>
       <span class="mk-ib-k">${r.m.judul}, ${r.h.judul}</span>${r.ar ? html`<span class="mk-ib-ar" dir="rtl">…${r.ar}…</span>` : null}${r.tr ? html`<small>…${r.tr}…</small>` : null}</button>`)}</div>` : null}</div>`;
 }
-const URUT_ST = { lengkap: 0, aplikasi: 0, bertahap: 1, teks: 2, rujukan: 3, segera: 4 };
-const kitabBidang = id => daftarKitab().filter(m => m.fan === id).sort((a, b) => URUT_ST[a.status] - URUT_ST[b.status]);
+const kitabBidang = id => daftarKitab().filter(m => m.fan === id);
 // Lemari pondok: semua kitab berdiri sebagai punggung buku, dikelompokkan per bidang. Matan & nazham tipis-pendek, syarah & hasyiyah lebih tinggi.
 const tinggiPunggung = m => (/Matan|Nazham|Risalah/.test(m.jenis || "") ? 112 : /Syarah|Hasyiyah|Perbandingan/.test(m.jenis || "") ? 146 : 130);
 function Lemari() {
@@ -193,14 +195,16 @@ function TabKatalog({ fan, setFan }) {
   const nilai = { fan, jenis, st }, ubah = { fan: setFan, jenis: setJenis, st: setSt };
   // lolos semua saringan kecuali yang dikecualikan → dipakai juga untuk menghitung angka di tiap pilihan
   const saring = kecuali => daftarKitab().filter(m => SARINGAN.every(x => x.id === kecuali || nilai[x.id] === "semua" || x.cocok(m, nilai[x.id])));
-  const l = saring().sort((a, b) => URUT_ST[a.status] - URUT_ST[b.status]), aktif = SARINGAN.filter(x => nilai[x.id] !== "semua").length;
+  const l = saring(), rak = FAN.map(f => [f, l.filter(m => m.fan === f.id)]).filter(x => x[1].length), aktif = SARINGAN.filter(x => nilai[x.id] !== "semua").length;
   const S = SARINGAN.find(x => x.id === buka), dasar = S ? saring(S.id) : [];
   return html`<div>
     <div class="mk-saring">${SARINGAN.map(x => { const v = nilai[x.id], p = x.pil().find(y => y[0] === v); return html`<button type="button" key=${x.id} class=${p ? "on" : ""} aria-haspopup="dialog" onClick=${() => setBuka(x.id)}><small>${x.t}</small><b><span>${p ? p[1] : "Semua"}</span><${Icon} n="down" s=${15} /></b></button>`; })}</div>
     <div class="mk-jml-b"><p class="mk-jml" aria-live="polite">${l.length} kitab${aktif ? html` <button type="button" onClick=${() => { setFan("semua"); setJenis("semua"); setSt("semua"); }}>Hapus saringan</button>` : null}</p>
       <div class="mk-tampil" role="group" aria-label="Tampilan">${[["rak", "grid", "Tampilan sampul"], ["daftar", "list", "Tampilan daftar"]].map(([v, ic, t]) => html`<button type="button" class=${tampil === v ? "on" : ""} aria-pressed=${tampil === v} aria-label=${t} onClick=${() => setTampil(v)}><${Icon} n=${ic} s=${18} /></button>`)}</div></div>
     ${!l.length ? html`<p class="bt-pet">Belum ada kitab dengan saringan ini. Hapus salah satu saringan.</p>`
-      : tampil === "rak" ? html`<div class="mk-grid">${l.map(m => html`<${KartuKitab} m=${m} />`)}</div>` : html`<div class="mk-lebar-l">${l.map(m => html`<${KartuKitab} m=${m} lebar />`)}</div>`}
+      : html`<div class="mk-rakan semua">${rak.map(([f, k]) => html`<section key=${f.id} style=${`--w:${f.w}`} aria-label=${"Kitab " + f.j}>
+        <header><span><b>${f.j}</b><small>${k.length} kitab</small></span><i dir="rtl" aria-hidden="true">${f.ar}</i></header>
+        <div class=${tampil === "rak" ? "mk-grid" : "mk-lebar-l"}>${k.map(m => html`<${KartuKitab} m=${m} lebar=${tampil !== "rak"} key=${m.k} />`)}</div></section>`)}</div>`}
     <${Sheet} open=${!!S} title=${S ? S.t : ""} onClose=${() => setBuka("")}>${S ? html`<div class="mk-pilihan">${[["semua", "Semua"], ...S.pil()].map(([v, t]) => { const n = v === "semua" ? dasar.length : dasar.filter(m => S.cocok(m, v)).length;
       return n || nilai[S.id] === v ? html`<button type="button" key=${v} class=${nilai[S.id] === v ? "on" : ""} aria-pressed=${nilai[S.id] === v} onClick=${() => { ubah[S.id](v); setBuka(""); }}><i aria-hidden="true"></i><span>${t}</span><small>${n}</small></button>` : null; })}</div>` : null}</${Sheet}></div>`;
 }
@@ -304,14 +308,14 @@ function pasBait(akar) {
   b.map(([a, sp]) => { let r = 1; sp.forEach(e => { if (e.scrollWidth > e.clientWidth + 1) r = Math.min(r, e.clientWidth / e.scrollWidth); }); return [a, r, r < 1 ? parseFloat(getComputedStyle(sp[0]).fontSize) || 17 : 0]; })
     .forEach(([a, r, fs]) => { if (r < 1) a.style.setProperty("--mk-bfs", Math.max(10, Math.floor(fs * r * 0.97 * 4) / 4) + "px"); });
 }
-// v12.8 pembeda judul: pita warna kitab = awal bab, bingkai = fasal, bingkai emas = pembukaan & penutup. Judul Indonesia selalu tampil.
+// v13.1 pembeda judul: pita warna kitab = awal bab, bingkai = fasal, bingkai emas = pembukaan & penutup. Judul Indonesia selalu tampil.
 function JudulHal({ h, hk }) {
   const ar = t => (t ? html`<span dir="rtl">${hk ? t : hapusHarakat(t)}</span>` : null), sama = h.bab === h.judul, arSama = hapusHarakat(h.judulAr) === hapusHarakat(h.babAr);
   if (h.jns && (h.awalBab || h.jns === "tutup")) return html`<h2 class="mk-hal-jd emas"><em>${h.jns === "buka" ? "Pembukaan" : "Penutup"}</em>${ar(h.judulAr || h.babAr)}${/^(pembukaan|penutup|muqaddimah|mukadimah)$/i.test(h.judul) ? null : html`<small>${h.judul}</small>`}</h2>`;
   const pita = h.awalBab ? html`<div class="mk-hal-pita">${ar(h.babAr)}<small>${h.bab}</small></div>` : null;
   return html`${pita && sama ? html`<h2 class="mk-pita-h">${pita}</h2>` : pita}${pita && sama ? null : html`<h2 class="mk-hal-jd">${pita && arSama ? null : ar(h.judulAr)}<small>${h.judul}</small></h2>`}`;
 }
-// v12.8 judul yang tertulis di awal paragraf: kj = jumlah kata judulnya (judul_dalam.js). Nomor kata tetap, jadi stabilo tidak bergeser.
+// v13.1 judul yang tertulis di awal paragraf: kj = jumlah kata judulnya (judul_dalam.js). Nomor kata tetap, jadi stabilo tidak bergeser.
 function ArJudul({ t, kj, mulai = 0, dalam0 = 0, ...p }) {
   if (!kj) return html`<${KataAr} t=${t} mulai=${mulai} dalam0=${dalam0} ...${p} />`;
   const bagian = t.trim().split(/(\s+)/), kepala = bagian.slice(0, kj * 2 - 1).join(""), sisa = bagian.slice(kj * 2).join("");

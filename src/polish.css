@@ -8548,7 +8548,8 @@ html[data-tema=gelap] .mk-dp-kata :is(.ket,blockquote footer),html[data-tema=gel
 html[data-tema=gelap] .mk-dp-kata .ket{border-color:#2E3542}
 html[data-tema=gelap] .mk-dp-b.emas :is(b,.ar){color:#E8C878}
 @media (min-width:1024px){.mk-dp{padding:36px 44px 34px}.mk-info-h .mk-sampul.besar{width:220px}}
-/* ===== v12.8 Pembeda judul di kitab: pita warna kitab = awal bab, bingkai = fasal, emas = pembukaan & penutup (--wk = warna sampul kitab) ===== */
+/* ===== v13.1 Pembeda judul di kitab: pita warna kitab = awal bab, bingkai = fasal, emas = pembukaan & penutup (--wk = warna sampul kitab) ===== */
+/* ===== v13.1 Pembeda judul di kitab: pita warna kitab = awal bab, bingkai = fasal, emas = pembukaan & penutup (--wk = warna sampul kitab) ===== */
 .mk-pita-h{margin:0}
 .mk-hal-pita{position:relative;margin:16px 0 12px;padding:14px 20px 13px;border-radius:10px;background:var(--wk);color:#fff;text-align:center;box-shadow:inset 0 0 0 4px var(--wk),inset 0 0 0 5px rgba(243,214,140,.75)}
 .mk-hal-pita span,.mk-baca .mk-hal-jd span{display:block;font:700 calc(21px * var(--mk-uk,1))/1.75 var(--mk-huruf),serif;text-align:center;text-wrap:balance}
@@ -8583,3 +8584,9 @@ html[data-tema=gelap] .kb-jd.emas{background:#2C2515;border-color:#B98F33}
 html[data-tema=gelap] .mk-panel h3{background:#2C2515;color:#F0CD82}
 html[data-tema=gelap] .mk-baca .mk-pengantar p{color:#C3CAD3}
 .mk-baca .mk-kj{display:block;margin-top:6px}
+
+/* v13.2 Semua kitab: berkelompok per bidang, satu bidang satu baris penuh */
+.mk-rakan.semua{display:block}
+.mk-rakan.semua>section{margin-bottom:26px}
+.mk-rakan.semua header{margin-bottom:14px}
+@media (min-width:1024px){.mk-rakan.semua .mk-lebar-l{grid-template-columns:1fr 1fr}}
