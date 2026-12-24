@@ -851,3 +851,5 @@ v9.38 juga: menu **saling terhubung** — hasil Sambung Ayat → Al-Qur'an / taf
 
 **v15.5 (25 Des 2026), Ihya' Kitab Dzammil Jah war Riya' lengkap**: 24 bagian (`jah0`–`jah23`, `jb01`–`jb21`), n 1262–1342, teks JK000001 baris 49260–52169, derajat hadits dari takhrij Al-'Iraqi. Berikutnya Kitab Dzammil Kibr wal 'Ujb.
 **v15.4 (24 Des 2026), Minhajul 'Abidin tahap 12**: tafwidh, khatar, rida pada qadha', sabar (manfaat). `betul_12.py`, `t12`. Perbaikan salah baca lama: tahap 2 (ad-dunya, an-naja') dan tahap 6 (hadza). Sisa tahap: hakikat sabar, bawa'its, qawadih, syukur dan khatimah.
+
+**v15.6 (24 Des 2026), Minhajul 'Abidin tahap 13**: hakikat sabar, catatan jaminan rezeki, tafwidh, rida, sabar, dan penutup Tanjakan Keempat. `betul_13.py`, `t13`; `ocr.py` kini punya BUANG (buang catatan kaki di tengah halaman). Satu kalimat di sumber tidak terbaca, ditandai di terjemah. Sisa tahap: bawa'its, qawadih, syukur dan khatimah.
