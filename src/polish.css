@@ -8563,22 +8563,6 @@ html[data-tema=gelap] .mk-dp-b.emas :is(b,.ar){color:#E8C878}
 .mk-tutup-l:before,.mk-tutup-l:after{content:"";flex:1;height:1px;background:color-mix(in srgb,#C99A2E 45%,transparent)}
 .mk-tutup-l span{padding:1px 10px;color:#8A5A12;font-size:11.5px;font-weight:600}
 .mk-baca .mk-blok.jd .mk-ar,.mk-baca .mk-kj{padding:0;background:none;color:var(--wk);font-size:calc(18px * var(--mk-uk,1))}
-.mk-pita-h{margin:0}
-.mk-hal-pita{position:relative;margin:16px 0 12px;padding:14px 20px 13px;border-radius:10px;background:var(--wk);color:#fff;text-align:center;box-shadow:inset 0 0 0 4px var(--wk),inset 0 0 0 5px rgba(243,214,140,.75)}
-.mk-hal-pita span,.mk-baca .mk-hal-jd span{display:block;font:700 calc(21px * var(--mk-uk,1))/1.75 var(--mk-huruf),serif;text-align:center;text-wrap:balance}
-.mk-hal-pita span{color:#FBE9BD}
-.mk-hal-pita small,.mk-baca .mk-hal-jd small{display:block;font:700 calc(15.5px * var(--mk-uk,1))/1.4 Georgia,"Noto Serif","Times New Roman",serif;text-wrap:balance}
-.mk-hal-pita small{color:#fff}
-.mk-baca .mk-hal-jd{display:block;margin:14px 0 12px;padding:9px 16px 11px;border-radius:10px;text-align:center;background:color-mix(in srgb,var(--wk) 9%,#fff);border:1.5px solid color-mix(in srgb,var(--wk) 45%,#fff);border-inline-width:5px;border-inline-color:var(--wk)}
-.mk-baca .mk-hal-jd span{color:var(--wk);font-size:calc(20px * var(--mk-uk,1))}
-.mk-baca .mk-hal-jd small{color:#22272F}
-.mk-baca .mk-hal-jd.emas{padding:13px 18px 14px;background:#FDF6E3;border:1.5px solid #C99A2E;box-shadow:inset 0 0 0 4px #FDF6E3,inset 0 0 0 5px #E5C878}
-.mk-baca .mk-hal-jd.emas span{color:#7A4A12}
-.mk-hal-jd em{display:inline-block;margin:0 0 4px;padding:3px 12px;border-radius:99px;background:#8A5A12;color:#fff;font:700 12px/1.4 Inter,system-ui,sans-serif}
-.mk-tutup-l{display:flex;align-items:center;gap:10px;margin:20px 0 8px}
-.mk-tutup-l:before,.mk-tutup-l:after{content:"";flex:1;height:1.5px;background:#D9B65E}
-.mk-tutup-l span{padding:4px 14px;border-radius:99px;background:#FDF6E3;border:1.5px solid #C99A2E;color:#7A4A12;font-size:12.5px;font-weight:700}
-.mk-baca .mk-blok.jd .mk-ar,.mk-baca .mk-kj{padding:4px 12px;border-radius:8px;background:#F8F0DC}
 .mk-isi-bab{padding-left:9px;border-left:4px solid #C99A2E;font-size:13px}
 .kb-jd{margin:2px 0 12px;padding:0 0 10px;border-bottom:1px solid color-mix(in srgb,var(--wk) 30%,transparent)}
 .kb-jd .kb-judul{margin:0}.kb-jd .kb-lbl{margin:0 0 3px;color:var(--wk)}.kb-jd .kb-lbl span{color:#4C5A53}.kb-jd .kb-bab-ar{margin:4px 0 0}
