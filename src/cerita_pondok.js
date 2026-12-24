@@ -1,4 +1,4 @@
-// v11.1 Cerita kehidupan pondok untuk Arena Ilmu (permintaan pengguna 24 Des 2026: "cerita nya lebih realistis", "gambar tambahkan video dll", "seru, betah").
+// v11.2 Cerita kehidupan pondok untuk Arena Ilmu (permintaan pengguna 24 Des 2026: "cerita nya lebih realistis", "gambar tambahkan video dll", "seru, betah").
 // Kejadian sehari-hari di asrama yang dikarang, dialognya dibacakan suara rekaman per tokoh (d: [[tokoh, kalimat]], tokoh di TOKOH petualang_isi.js).
 // Pelajaran agamanya hanya dari hadits yang disebut sumbernya (s), dan tombolnya membuka hadits itu di Riyadhus Shalihin.
 // Adegan bisa berupa foto pondok sendiri (g.foto = nama berkas di aset_tamu) atau gambar buatan sendiri (adegan.js).

@@ -145,12 +145,12 @@ const acakBeda = (l, r) => { for (let i = 0; i < 9; i++) { const a = acak(l, Mat
 
 // ---------- layar utama ----------
 const mainkan = (t, l) => { _sesi = null; bunyi("pilih"); sorak("mulai"); nav.go("kuisMain", { t, l }); };
-export const mainkanKuis = mainkan; // v11.1 dipakai Tangga Juara
+export const mainkanKuis = mainkan; // v11.2 dipakai Tangga Juara
 export const bintangKuis = (t, l) => bintang(t, l);
 export function KuisPintu(p) { useApp(); return p && p.bersama ? html`<${Kuis} />` : html`<${KuisRumah} />`; }
 /** Semua, Anak, Remaja, Dewasa: selalu terlihat, sekali ketuk langsung ganti */
 const PilihIsi = () => { const kini = idGol(); return html`<div class="qz-seg" role="group" aria-label="Pilih isi kuis">${PILIHAN.map(g => html`<button type="button" key=${g.id} class=${kini === g.id ? "on" : ""} style=${`--kw:${g.w}`} aria-pressed=${kini === g.id} onClick=${() => { if (kini === g.id) return; setGol(g.id); bunyi("pilih"); bicara(g.n); segarkanTampilan(); }}><${GambarGol} g=${g.id} s=${50} /><b>${g.n}</b></button>`)}</div>`; };
-// v11.1 (pengguna: "dirapikan, biar gak kebanyakan bagian, gak membingungkan"): empat bagian. Permainan dan Kuis bertingkat pindah ke layar sendiri dari Beranda.
+// v11.2 (pengguna: "dirapikan, biar gak kebanyakan bagian, gak membingungkan"): empat bagian. Permainan dan Kuis bertingkat pindah ke layar sendiri dari Beranda.
 const TAB = [["beranda", "Beranda"], ["belajar", "Belajar"], ["tugas", "Tantangan"], ["juara", "Juara"]];
 function KuisRumah() {
   useApp(); const [tab, setTab] = useState(TAB.some(x => x[0] === tabKuis.v) ? tabKuis.v : "beranda"), [pemain, setPemain] = useState(false), d = data(), g = pangkat(d.poin), h = beruntunHari(), m = misi(), sisa = m.ok ? 0 : TUGAS.filter(([k, n]) => m[k] < n).length, perlu = sisa + sisaTantangan(), gl = golKini();
@@ -171,7 +171,7 @@ const PohonTema = ({ t }) => { const n = lulus(t); return html`${n < 5 ? html`<$
 // tema pengetahuan umum bergambar benda, tema lain bergambar pohonnya
 const GAMBAR_TEMA = { hitungku: ["apel", "balon"], hewanku: ["singa", "kupu"], warnaku: ["pelangi", "balon"], inggris: ["buku", "bus"], tahukah: ["roket", "bumi"] };
 const HiasTema = ({ t }) => { const g = GAMBAR_TEMA[t]; usePaketGambar(); return g ? html`<span class="qz-hias" aria-hidden="true"><${Gb} n=${g[0]} /><${Gb} n=${g[1]} /></span>` : html`<${PohonTema} t=${t} />`; };
-// v11.1 Beranda ringkas: Tangga Juara, lalu satu kotak pilihan main. Kuis bertingkat dan Permainan masing-masing satu layar.
+// v11.2 Beranda ringkas: Tangga Juara, lalu satu kotak pilihan main. Kuis bertingkat dan Permainan masing-masing satu layar.
 function TabBeranda({ ke }) {
   usePaketGambar(); const hs = hasilSaya();
   const l = [["Petualangan", "14 perhentian dipandu", html`<${Gb} n="masjid" />`, "#1E7564", () => { bunyi("pilih"); nav.go("kuisPeta", {}); }],
@@ -187,7 +187,7 @@ function TabBeranda({ ke }) {
     <button type="button" class="qz-bersama" onClick=${() => { bunyi("pilih"); nav.go("kuis", { bersama: 1 }); }}><svg width="46" height="36" viewBox="0 0 54 40" aria-hidden="true"><rect x="6" y="5" width="42" height="32" rx="7" fill="#0E6B5D" /><path d="M13 14h18M13 21h13M13 28h16" stroke="#BFE8DC" stroke-width="3.500" stroke-linecap="round" /><circle cx="40" cy="25" r="9" fill="#F6B92C" /><path d="M36 25l3 3 5-6" stroke="#5B3B00" stroke-width="2.600" fill="none" stroke-linecap="round" stroke-linejoin="round" /></svg><span><b>Kuis bersama hari ini</b><small>${hs ? `Skor Anda ${hs.skor} dari 5` : "Lima soal yang sama untuk semua"}</small></span><${Icon} n="right" s=${20} /></button>
     <${CuplikanJuara} onBuka=${() => ke("juara")} />`;
 }
-/** v11.1 layar Kuis bertingkat (dulu bagian Beranda) */
+/** v11.2 layar Kuis bertingkat (dulu bagian Beranda) */
 export function KuisRak() {
   useApp(); const d = data(), g = idGol(), T = temaGol(g), baru = !T.some(x => lulus(x.id)), t = T.find(x => x.id === d.akhir && berikut(x.id)) || (baru && tema(AWAL[g])) || T.find(x => berikut(x.id)), l = t && berikut(t.id);
   return html`<div class="kl kbn qz" style="--kw:#0E6B5D"><${Panggung} judul="Kuis bertingkat" lagu="rumah"><p class="qz-pg-k">Pilih isinya, lalu naiki levelnya satu per satu.</p></${Panggung}><div class="wrap qz-isi" key=${g}>
@@ -197,7 +197,7 @@ export function KuisRak() {
     <div class="qz-tema geser">${isi.map(tema).map(x => { const n = lulus(x.id); return html`<button type="button" key=${x.id} style=${warna(x)} aria-label=${`${x.n}, ${n} dari 5 level lulus`} onClick=${() => { bunyi("daun"); nav.go("kuisTema", { t: x.id }); }}><b>${x.n}</b><i aria-hidden="true">${[1, 2, 3, 4, 5].map(k => html`<u class=${bintang(x.id, k) ? "on" : ""}></u>`)}</i><${HiasTema} t=${x.id} /></button>`; })}
       ${judul === RAK[g][0][0] ? html`<button type="button" class="campur" style=${warna(CAMPUR)} onClick=${() => mainkan("campur", 0)}><b>Campuran</b><small>Soal dari semua tema</small><${Pohon} t="doa" bt=${[1, 2, 3, 1, 2]} /></button>` : null}</div></section>`)}</div></div>`;
 }
-/** v11.1 layar Permainan (dulu tab Permainan) */
+/** v11.2 layar Permainan (dulu tab Permainan) */
 export function KuisPermainan() { useApp(); const d = data(); return html`<div class="kl kbn qz" style="--kw:#6E3A86"><${Panggung} judul="Permainan" lagu="rumah" /><div class="wrap qz-isi"><${TabMain} d=${d} /></div></div>`; }
 
 function TabMain({ d }) {

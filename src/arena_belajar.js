@@ -1,4 +1,4 @@
-// v11.1 Belajar di Arena Ilmu (permintaan pengguna 24 Des 2026: "buat pembelajaran, belajar, ada work sheet dll").
+// v11.2 Belajar di Arena Ilmu (permintaan pengguna 24 Des 2026: "buat pembelajaran, belajar, ada work sheet dll").
 // Satu topik = satu perhentian Petualangan: Materi (disusun dari langkah perhentian itu, tanpa isi agama baru), Video terkait (bila ada),
 // dan Lembar Kerja (pilihan ganda, benar atau salah, mengurutkan, praktik) yang bisa dikerjakan di HP atau diunduh PDF berkop pondok untuk dicetak.
 // Nilai lembar kerja di HP: data().lk = { <topik>: nilai 0–100 }; poin hanya sekali per topik.

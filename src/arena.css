@@ -1,4 +1,4 @@
-/* v11.1 Arena Ilmu: adegan seperti film, Tangga Juara, pangkat, Belajar dan Lembar Kerja, penggeser keras suara */
+/* v11.2 Arena Ilmu: adegan seperti film, Tangga Juara, pangkat, Belajar dan Lembar Kerja, penggeser keras suara */
 /* adegan foto & film */
 .ad-foto{position:relative;overflow:hidden;width:100%;height:100%;background:#2B3B5E}.ad-foto img{display:block;width:100%;height:100%;object-fit:cover;transform-origin:60% 50%;animation:adKamera 14s ease-in-out infinite alternate}@keyframes adKamera{from{transform:scale(1.02) translate(0,0)}to{transform:scale(1.14) translate(-3%,-2%)}}
 .ad-tempat{position:absolute;left:12px;top:12px;padding:6px 11px;border-radius:12px;background:rgba(10,20,30,.62);color:#fff;font:700 13.5px/1.2 Inter,system-ui,sans-serif;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
