@@ -8129,7 +8129,7 @@ html[data-tema=gelap] .sd-ajak .an-t b{color:#E6EFEA}html[data-tema=gelap] .sd-a
 .gj{grid-template-rows:repeat(var(--b),clamp(64px,12.5dvh,112px))}.kl .gm .gm-ayat,.kl.gm .gm-ayat{min-height:clamp(104px,17dvh,164px);display:block}.kl .gm-ayat.kecil{min-height:clamp(76px,12dvh,110px)}.kl .gm-empat .kl-op,.kl.gm .gm-empat .kl-op{min-height:clamp(68px,10.5dvh,92px);font-size:20px}
 @media (min-width:600px){.qb-rak{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
-/* ===== v9.53 Layar masuk seperti BRImo: gambar + tombol Masuk; isian muncul dari bawah ===== */
+/* ===== v9.54 Layar masuk seperti BRImo: gambar + tombol Masuk; isian muncul dari bawah ===== */
 html.lg3-kunci,html.lg3-kunci body{overflow:hidden;overscroll-behavior:none;height:100%}
 .login.lg3{--dasar:#fff;position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;min-height:0;padding:0;background:var(--dasar)!important;color:#10291D;overflow:hidden;touch-action:manipulation}
 .app.nonav .login.lg3{width:auto;max-width:none;margin:0;border-radius:0;box-shadow:none}
