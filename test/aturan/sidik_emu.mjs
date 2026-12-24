@@ -48,14 +48,14 @@ async function hp({ ua = IOS, w = 390, h = 844, gelap = false, alat = true } = {
 }
 const tunggu = async (pg, fn, ms = 20000) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { try { if (await pg.evaluate(fn)) return true; } catch (e) { } await pg.waitForTimeout(200); } return false; };
 const foto = (x, n) => x.pg.waitForTimeout(700).then(() => x.pg.screenshot({ path: join(OUT, n + ".png") }));
-const layarMasuk = async x => { await x.pg.goto("about:blank"); await x.pg.goto(URL_APP + "#masuk"); await x.pg.waitForSelector("input[autocomplete=username]", { timeout: 30000 }); await tunggu(x.pg, () => self.__mqS && self.__mqS.mode === "db" && self.__mqS.perluMasuk); await x.pg.waitForTimeout(500); };
+const layarMasuk = async x => { await x.pg.goto("about:blank"); await x.pg.goto(URL_APP + "#masuk"); await x.pg.waitForSelector(".l3-panel", { timeout: 30000 }); await tunggu(x.pg, () => self.__mqS && self.__mqS.mode === "db" && self.__mqS.perluMasuk); await x.pg.waitForTimeout(500); };
 const akun = x => x.pg.evaluate(() => (self.__nav.user ? self.__nav.user.kind + ":" + self.__nav.user.id : ""));
 const sudah = (x, jenis) => tunggu(x.pg, `self.__mqS.ready && self.__mqS.sesi && self.__nav.user && self.__nav.user.kind === "${jenis}"`);
-const lain = async x => { const g = x.pg.locator("button", { hasText: /^Ganti akun$/ }); if (await g.count()) await g.click(); }; // akun terakhir teringat → kosongkan dulu
+const lain = async x => { if (await x.pg.locator(".l3-buka").count() && !(await x.pg.locator(".l3-form").count())) await x.pg.click(".l3-buka"); const g = x.pg.locator("button", { hasText: /^Ganti akun$/ }); if (await g.count()) await g.click(); }; // akun terakhir teringat → kosongkan dulu
 const sandi = async (x, u, p, jenis = "staff") => { await lain(x); await x.pg.fill("input[autocomplete=username]", u); await x.pg.fill("input[type=password]", p); await x.pg.click(".l3-form button[type=submit]"); await sudah(x, jenis); await x.pg.waitForTimeout(3500); return akun(x); };
 const keluar = async x => { await x.pg.evaluate(() => { self.__nav.unwind && self.__nav.unwind(); self.__nav.setTab("akun"); }); await x.pg.click(".akun-keluar"); await x.pg.locator("button", { hasText: /^Keluar$/ }).last().click(); await tunggu(x.pg, () => !self.__nav.user); await x.pg.waitForTimeout(600); };
 const ke = async (x, l) => { await x.pg.evaluate(l => self.__nav.go(l), l); await x.pg.waitForTimeout(900); };
-const isiErr = x => x.pg.locator(".l3-form .note.red").innerText({ timeout: 30000 }).catch(() => "(tanpa pesan)");
+const isiErr = x => x.pg.locator(".l3-panel .note.red").innerText({ timeout: 30000 }).catch(() => "(tanpa pesan)");
 const uidHP = x => x.pg.evaluate(() => self.__mqS.sesi && 1).then(() => bebas(async d => (await getDocs(collection(d, "mk_sesi"))).docs.map(y => ({ id: y.id, ...y.data() }))));
 
 const A = await hp(); await layarMasuk(A);
@@ -71,7 +71,7 @@ if (TANPA) {
   await A.pg.click("text=Aktifkan Face ID"); await A.pg.waitForSelector(".sd-atas.on", { timeout: 30000 }).catch(() => { }); cek("aktif di HP ini", (await A.pg.locator(".sd-atas.on").count()) === 1, await A.pg.locator(".sd").innerText()); await foto(A, "5-layar-aktif");
   let k = await kunci(p); cek("server menyimpan kunci umum saja", k.length === 1 && k[0].pub && k[0].uid && !Object.values(k[0]).includes(seed.akun.syamsul.hash), JSON.stringify(k));
   await A.pg.evaluate(() => self.__nav.back()); cek("ajakan hilang setelah aktif", !(await A.pg.locator(".sd-ajak").count())); await keluar(A); await layarMasuk(A); await foto(A, "6-masuk");
-  for (const [w, h] of [[360, 640], [320, 568]]) { await A.pg.setViewportSize({ width: w, height: h }); await A.pg.waitForTimeout(500); await A.pg.screenshot({ path: join(OUT, `6-masuk-${w}.png`) }); const b = await A.pg.evaluate(() => { const r = document.querySelector(".l3-bawah").getBoundingClientRect(), t = document.querySelector(".l3-form").getBoundingClientRect(); return [Math.round(t.top), Math.round(r.bottom), innerHeight]; }); cek(`layar masuk muat di ${w}x${h}`, b[0] >= 0 && b[1] <= b[2], b.join()); } await A.pg.setViewportSize({ width: 390, height: 844 });
+  for (const [w, h] of [[360, 640], [320, 568]]) { await A.pg.setViewportSize({ width: w, height: h }); await A.pg.waitForTimeout(500); await A.pg.screenshot({ path: join(OUT, `6-masuk-${w}.png`) }); const b = await A.pg.evaluate(() => { const r = document.querySelector(".l3-panel").getBoundingClientRect(), t = document.querySelector(".l3-merek").getBoundingClientRect(); return [Math.round(t.top), Math.round(r.bottom), innerHeight]; }); cek(`layar masuk muat di ${w}x${h}`, b[0] >= 0 && b[1] <= b[2], b.join()); } await A.pg.setViewportSize({ width: 390, height: 844 });
   cek("sesi terhapus setelah keluar", !(await uidHP(A)).length); await A.pg.click(".l3-sidik"); await sudah(A, "staff"); cek("masuk dengan Face ID", (await akun(A)) === "staff:" + p, (await akun(A)) + " " + (await A.pg.evaluate(() => document.body.innerText.slice(0, 200))));
   const ss = (await uidHP(A))[0]; cek("sesi dari server sah", ss.jenis === "staff" && ss.sid === p && ss.h === seed.akun.syamsul.hash, JSON.stringify(ss));
   await A.pg.waitForTimeout(3500);
