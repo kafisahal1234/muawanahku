@@ -13,7 +13,7 @@ Catatan serah terima supaya siapa pun bisa meneruskan. Diperbarui setiap rilis.
 - Terbit juga: Kitab Riyadhatun Nafs / Latihan Jiwa (v11.3, n 984–1026, `rdh0`–`rdh11`, `j46`–`j56`). Sumber JK000001 baris 39089–40473, potongan matan sesudah takhrij di `potong_jk2.txt`.
 - Terbit juga: Kitab Kasrusy Syahwatain / Dua Syahwat (v11.5, n 1027–1059, `syh0`–`syh8`, `j57`–`j62`). Sumber JK000001 baris 40474–41684, potongan di `potong_jk3.txt`.
 - Terbit juga: Kitab Afatul Lisan / Bahaya Lidah (v11.9, n 1060–1122, `lsn0`–`lsn32`, `j63`–`j79`). Sumber JK000001 baris 41685–44226, potongan di `potong_jk4.txt`; diperiksa sebagai satu sumber `lsn` (`kunci` di `rakit.py`).
-- Terbit juga: Kitab Dzammil Ghadhab wal Hiqd wal Hasad / Amarah, Dendam, dan Dengki (v12.10, n 1123–1172, `gdb0`–`gdb18`, `j80`–`j93`). Sumber JK000001 baris 44227–45889, potongan di `potong_jk5.txt`; diperiksa sebagai satu sumber `gdb`.
+- Terbit juga: Kitab Dzammil Ghadhab wal Hiqd wal Hasad / Amarah, Dendam, dan Dengki (v13.3, n 1123–1172, `gdb0`–`gdb18`, `j80`–`j93`). Sumber JK000001 baris 44227–45889, potongan di `potong_jk5.txt`; diperiksa sebagai satu sumber `gdb`.
 - Sesudahnya: Kitab Dzammid Dunya (JK000001 mulai baris 45890, n mulai 1173).
 - Tafsir Jalalain juz 1–29: **dilewati dulu, jangan dikerjakan sampai pemilik aplikasi memintanya** (keputusan 23 Des 2026).
 
@@ -44,7 +44,7 @@ Gaya harakat: sukun pada huruf mad (`فِيْ`, `الدِّيْنِ`), alif keci
 ## Setiap rilis
 
 1. `node tools/kitab/jajar.mjs --baru && node tools/bank/kata.mjs && node tools/bank/cek.mjs` (GALAT 0).
-2. `src/maktabah_data.js` (isi kitab `ihya`), `BAB_FASAL` di `src/fiqih.js` bila menyangkut fiqih, `VERSI`, `RIWAYAT` di `src/yangbaru.js`, paragraf versi di `CLAUDE.md`, dan catatan ini.
+2. `src/maktabah_data.js` (isi kitab `ihya`), `BAB_FASAL` di `src/fiqih.js` bila menyangkut fiqih, `VERSI`, `RIWAYAT` di `src/yangbaru.js`, paragraf versi di akhir `docs/RIWAYAT.md`, dan catatan ini.
 3. `python3 build.py`, server `dist` di :8765, lalu `test/ihya_layar.py <n…>` (gambar di `test/out/ihya/`), `tanya_layar`, `fiqih_layar`, `belajar_layar`, `sw_luring`, `flow`.
 4. Periksa `origin/main` tepat sebelum rilis: pekerjaan lain bisa sudah memakai nomor versi yang sama.
 
