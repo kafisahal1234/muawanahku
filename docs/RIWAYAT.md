@@ -826,3 +826,7 @@ v9.38 juga: menu **saling terhubung** — hasil Sambung Ayat → Al-Qur'an / taf
 **v14.1 (24 Des 2026), Adabud Dunya wad Din bab 4**: Bab 4 (adab dunia) berharakat dan diterjemah (tools/kitab/adab/bab4). Sekaligus membetulkan harakat lafaz Allah yang keliru rafa' dari makro %t (35 tempat di bab 2-3, 19 di bab 4 sebelum pasang). Lain kali tulis اللهَ / اللهِ langsung bila bukan rafa'.
 
 **v14.2 (24 Des 2026), Minhajul 'Abidin tahap 4**: penghalang nafsu bagian pertama (nafsu sebagai musuh, takwa). `betul_4.py`, `t4`. Sisa tahap: penjagaan anggota badan dan sisa nafsu, 'awaridh, bawa'its, qawadih, syukur dan khatimah.
+
+**v14.3 (24 Des 2026), Minhajul 'Abidin tahap 5**: menjaga mata, telinga, lisan. `betul_5.py`, `t5`. Sisa tahap: hati dan sisa nafsu, 'awaridh, bawa'its, qawadih, syukur dan khatimah.
+
+**v14.4 Ihya' Kitab Dzammid Dunya lengkap** (38 halaman, n 1173–1210; bagian `dny0`–`dny5`, `j94.txt`–`j99.txt`, sumber JK000001, potongan `potong_jk6.txt`). Berikutnya Kitab Dzammil Bukhl wa Hubbil Mal (JK000001 mulai baris 47225, n mulai 1211); nama berkas `j` sudah habis.
