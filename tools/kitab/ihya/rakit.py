@@ -8,7 +8,7 @@ src = json.load(open(os.path.join(D, "src.json")))
 baris = [r for f in sorted(glob.glob(os.path.join(D, "i?.json"))) for r in json.load(open(f))]
 # iNN.txt (sejak bagian ke-5): "# bagian | judul | judul Arab" = halaman baru · baris Arab lalu baris terjemah · "~ shatr1 ~ shatr2" lalu terjemah.
 # Nomor halaman n mengikuti urutan berkas dan TIDAK boleh bergeser (dirujuk bank & BAB_FASAL); urutan baca diatur BAG.
-for f in sorted(glob.glob(os.path.join(D, "[ij][0-9][0-9].txt"))):
+for f in sorted(glob.glob(os.path.join(D, "[ij][0-9][0-9].txt"))) + sorted(glob.glob(os.path.join(D, "j[a-z][0-9][0-9].txt"))):
     T = [x.strip() for x in open(f, encoding="utf-8") if x.strip()]; i = 0
     while i < len(T):
         if T[i][0] == "#": baris.append(["#"] + [x.strip() for x in T[i][1:].split("|")]); i += 1; continue
@@ -252,7 +252,20 @@ BAG = [("muqad", "Muqaddimah", "خُطْبَةُ الْكِتَابِ"), ("ilmu1
        ('dny2', 'Celaan Dunia: Nasihat tentang Dunia', 'بَيَانُ الْمَوَاعِظِ فِيْ ذَمِّ الدُّنْيَا'),
        ('dny3', 'Celaan Dunia: Perumpamaan Dunia', 'بَيَانُ صِفَةِ الدُّنْيَا بِالْأَمْثِلَةِ'),
        ('dny4', 'Celaan Dunia: Hakikat Dunia bagi Hamba', 'بَيَانُ حَقِيْقَةِ الدُّنْيَا فِيْ حَقِّ الْعَبْدِ'),
-       ('dny5', 'Celaan Dunia: Hakikat Dunia dan Kesibukannya', 'بَيَانُ حَقِيْقَةِ الدُّنْيَا فِيْ نَفْسِهَا وَأَشْغَالِهَا')]
+       ('dny5', 'Celaan Dunia: Hakikat Dunia dan Kesibukannya', 'بَيَانُ حَقِيْقَةِ الدُّنْيَا فِيْ نَفْسِهَا وَأَشْغَالِهَا'),
+       ("bkh0", "Cinta Harta dan Kikir: Pembukaan", "خُطْبَةُ الْكِتَابِ"),
+       ("bkh1", "Cinta Harta dan Kikir: Celaan Harta", "ذَمُّ الْمَالِ"),
+       ("bkh2", "Cinta Harta dan Kikir: Pujian Harta", "مَدْحُ الْمَالِ"),
+       ("bkh3", "Cinta Harta dan Kikir: Bahaya dan Manfaat Harta", "آفَاتُ الْمَالِ وَفَوَائِدُهُ"),
+       ("bkh4", "Cinta Harta dan Kikir: Rakus dan Qana'ah", "ذَمُّ الْحِرْصِ وَمَدْحُ الْقَنَاعَةِ"),
+       ("bkh5", "Cinta Harta dan Kikir: Obat Tamak", "عِلَاجُ الْحِرْصِ وَالطَّمَعِ"),
+       ("bkh6", "Cinta Harta dan Kikir: Keutamaan Kedermawanan", "فَضِيْلَةُ السَّخَاءِ"),
+       ("bkh7", "Cinta Harta dan Kikir: Celaan Kikir", "ذَمُّ الْبُخْلِ"),
+       ("bkh8", "Cinta Harta dan Kikir: Itsar", "الْإِيْثَارُ وَفَضْلُهُ"),
+       ("bkh9", "Cinta Harta dan Kikir: Batas Dermawan dan Kikir", "حَدُّ السَّخَاءِ وَالْبُخْلِ"),
+       ("bkh10", "Cinta Harta dan Kikir: Obat Kikir", "عِلَاجُ الْبُخْلِ"),
+       ("bkh11", "Cinta Harta dan Kikir: Tugas terhadap Harta", "وَظَائِفُ الْعَبْدِ فِيْ مَالِهِ"),
+       ("bkh12", "Cinta Harta dan Kikir: Celaan Kekayaan dan Pujian Kefakiran", "ذَمُّ الْغِنٰى وَمَدْحُ الْفَقْرِ")]
 d = {"id": "ihya", "judul": "Ihya' Ulumiddin", "ar": "إِحْيَاءُ عُلُوْمِ الدِّيْنِ", "satuan": "Halaman", "bagian": [{"id": i, "j": j, "ar": a, "fasal": [f["n"] for f in fasal if f["b"] == i]} for i, j, a in BAG if any(f["b"] == i for f in fasal)],
      "fasal": [{k: v for k, v in f.items() if k != "b"} for f in fasal]}
 OUT = os.path.join(D, "../../../src/kitab_ihya.js")
