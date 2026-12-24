@@ -818,3 +818,5 @@ v9.38 juga: menu **saling terhubung** — hasil Sambung Ayat → Al-Qur'an / taf
 **v13.7 Ihya' Kitab Dzammil Ghadhab wal Hiqd wal Hasad lengkap** (50 halaman, n 1123–1172; bagian `gdb0`–`gdb18`, `j80.txt`–`j93.txt`, sumber JK000001, potongan `potong_jk5.txt`). Berikutnya Kitab Dzammid Dunya (JK000001 mulai baris 45890, n mulai 1173).
 
 **v13.8 Ihya' Kitab Dzammil Ghadhab wal Hiqd wal Hasad lengkap** (50 halaman, n 1123–1172; bagian `gdb0`–`gdb18`, `j80.txt`–`j93.txt`, sumber JK000001, potongan `potong_jk5.txt`). Berikutnya Kitab Dzammid Dunya (JK000001 mulai baris 45890, n mulai 1173).
+
+**v13.9 (24 Des 2026), Minhajul 'Abidin tahap 2**: penghalang dunia dan manusia (Tanjakan Ketiga). Teks dari OCR OpenITI cabang `pre-clean` (cabang utamanya membuang sebagian halaman), dibersihkan `tools/kitab/minhaj/ocr.py` + `betul_2.py`; terjemah di `tools/kitab/minhaj/t2`. Sisa tahap: setan, nafsu, 'awaridh, bawa'its, qawadih, syukur dan khatimah.
