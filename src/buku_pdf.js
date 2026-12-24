@@ -8,6 +8,7 @@
 // • Layar: menu (tajwid/iqra) = lanjutkan membaca + kotak buku + belajar per topik + penanda; bukuTopik = semua halaman tentang satu topik
 //   dari semua buku; bacaPdf = pembaca geser kiri-kanan per halaman (pdf.js) + daftar isi, penanda, terkait (dalil/penjelasan/latihan),
 //   perbesar (ketuk dua kali / cubit), mode malam, lompat halaman, ingat halaman terakhir, tersimpan di HP setelah sekali dibuka.
+import { PEKA } from "./cubit_huruf.js";
 import { useState, useEffect, useRef, useLayoutEffect } from "preact/hooks";
 import { html, nav, useApp, Icon, SubHeader, Btn, Sheet, Field, Confirm, Kerangka } from "./ui.js";
 import { S, put, toast, uid } from "./store.js";
@@ -300,7 +301,7 @@ const _posisi = new Map(); // halaman terakhir per layar di tumpukan (kembali da
 export const urlHal = (b, n) => { if (b.gambar && b.gambar.dasar) return b.gambar.dasar + n + ".jpg"; const m = /\/v0\/b\/([^/]+)\//.exec(b.url || ""); return m && b.gambar ? `https://firebasestorage.googleapis.com/v0/b/${m[1]}/o/${encodeURIComponent(`buku/${b.id}/${n}.jpg`)}?alt=media&token=${b.gambar.tok}` : null; };
 function Halaman({ doc, buku, kunci, n, aktif, kini, uk, malam, onTap, onZoom, sr }) {
   const gb = buku && buku.gambar && urlHal(buku, n);
-  const box = useRef(), cv = useRef(), z = useRef({ s: 1, x: 0, y: 0, W: 0, H: 0 }), [mutu, setMutu] = useState(1);
+  const box = useRef(), cv = useRef(), z = useRef({ s: 1, x: 0, y: 0, W: 0, H: 0 }), [mutu, setMutu] = useState(1), [, segarZ] = useState(0);
   const terap = () => { const c = cv.current; if (c) c.style.transform = `translate(${z.current.x}px,${z.current.y}px) scale(${z.current.s})`; };
   const batas = () => { const q = z.current, bw = box.current ? box.current.clientWidth : q.W, bh = box.current ? box.current.clientHeight : q.H;
     const mx = Math.max(0, (q.W * q.s - bw) / 2), my = Math.max(0, (q.H * q.s - bh) / 2); q.x = Math.max(-mx, Math.min(mx, q.x)); q.y = Math.max(-my, Math.min(my, q.y)); };
@@ -357,7 +358,7 @@ function Halaman({ doc, buku, kunci, n, aktif, kini, uk, malam, onTap, onZoom, s
     s.mulai = [e.clientX, e.clientY]; };
   const gerak = e => { const s = g.current; if (!s.pts.has(e.pointerId)) return; s.pts.set(e.pointerId, [e.clientX, e.clientY]);
     if (s.mulai && Math.hypot(e.clientX - s.mulai[0], e.clientY - s.mulai[1]) > 8) s.gerak = true;
-    if (s.cubit && s.pts.size === 2) { const [a, b] = [...s.pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), [cx, cy] = rel((a[0] + b[0]) / 2, (a[1] + b[1]) / 2), k = d / s.cubit.d, ns = Math.max(1, Math.min(4, s.cubit.s * k)), r = ns / s.cubit.s;
+    if (s.cubit && s.pts.size === 2) { const [a, b] = [...s.pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), [cx, cy] = rel((a[0] + b[0]) / 2, (a[1] + b[1]) / 2), k = Math.pow(d / s.cubit.d, PEKA), ns = Math.max(1, Math.min(4, s.cubit.s * k)), r = ns / s.cubit.s;
       setZ(ns, s.cubit.cx + (s.cubit.x - s.cubit.cx) * r + (cx - s.cubit.cx), s.cubit.cy + (s.cubit.y - s.cubit.cy) * r + (cy - s.cubit.cy)); s.gerak = true; }
     else if (s.geser && z.current.s > 1) setZ(z.current.s, s.geser.ox + e.clientX - s.geser.x, s.geser.oy + e.clientY - s.geser.y); };
   const naik = e => { const s = g.current; if (!s.pts.has(e.pointerId)) return; s.pts.delete(e.pointerId);
@@ -368,9 +369,15 @@ function Halaman({ doc, buku, kunci, n, aktif, kini, uk, malam, onTap, onZoom, s
           if (z.current.s > 1) setZ(1, 0, 0, true); else { const [px, py] = rel(e.clientX, e.clientY), ns = 2.5; setZ(ns, px * (1 - ns), py * (1 - ns), true); } }
         else { s.tapT = t; s.tapXY = [e.clientX, e.clientY]; clearTimeout(s.timer); s.timer = setTimeout(onTap, 300); } }
       else if (s.gerak && z.current.s > 1) setZ(z.current.s, z.current.x, z.current.y, true); } };
+  // tombol besar + / − : memperbesar tanpa cubit (sentuhannya tidak ikut dianggap ketukan halaman)
+  const kali = f => { const q = z.current, s = Math.max(1, Math.min(4, q.s * f)), r = s / q.s; setZ(s, q.x * r, q.y * r, true); segarZ(v => v + 1); };
+  const diam = e => e.stopPropagation();
   return html`<div class=${"bpv-hal" + (kini && z.current.s > 1 ? " zoom" : "")} ref=${box} data-n=${n} onPointerDown=${turun} onPointerMove=${gerak} onPointerUp=${naik} onPointerCancel=${naik}>
     ${gb ? (aktif ? html`<div ref=${cv} class=${"bpv-gb" + (malam ? " malam" : "")}><${GambarHal} src=${gb} rp=${rapiHalaman(kunci, n)} sr=${sr} onSiap=${() => { if (box.current) box.current.classList.add("siap"); fokus(); }} /></div>` : null)
-      : html`<canvas ref=${cv} class=${malam ? "malam" : ""}></canvas>`}<span class="bpv-no">${n}</span></div>`;
+      : html`<canvas ref=${cv} class=${malam ? "malam" : ""}></canvas>`}<span class="bpv-no">${n}</span>
+    ${kini ? html`<div class="bpv-zm" role="group" aria-label="Perbesar halaman" onPointerDown=${diam} onPointerUp=${diam} onPointerMove=${diam}>
+      <button type="button" aria-label="Perbesar" onClick=${() => kali(1.5)}>+</button>
+      <button type="button" aria-label="Perkecil" onClick=${() => kali(1 / 1.5)}>−</button></div>` : null}</div>`;
 }
 
 // v8.36 kotak-kotak penanda [x, y, l, t] → satu kotak gabungan [x0, y0, x1, y1] (pecahan halaman), diberi sedikit ruang
