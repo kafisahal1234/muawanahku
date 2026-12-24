@@ -126,9 +126,18 @@ export function acara(now = new Date()) {
       tambah(`izb:${i.id}`, "info", [{ jenis: "wali", uid: s.id }], `Izin ${String(i.jenis || "keluar").toLowerCase()} ananda`, `${panggil(s)} izin ${String(i.jenis || "keluar").toLowerCase()} mulai ${L.fmtDT(i.keluar)}, kembali paling lambat ${L.fmtDT(i.kembali)}.`, null);
       tambah(`izs:${i.id}`, "izin", pengurusSantri(s).filter(x => x.uid !== i.oleh), "Izin santri baru", `${s.nama} (Kelas ${s.kelas}) izin ${String(i.jenis || "keluar").toLowerCase()} sampai ${L.fmtDT(i.kembali)}.`, { s: "izinView", p: { id: i.id } });
     }
-    if (i.status === "kembali" && i.kembaliAktual && new Date(i.kembaliAktual).getTime() >= sejak)
+    // v13 jam tiba bisa diisi mundur: waktu pencatatan (kembaliTs) yang dipakai bila ada
+    if (i.status === "kembali" && i.kembaliAktual && (i.kembaliTs || new Date(i.kembaliAktual).getTime()) >= sejak)
       tambah(`izk:${i.id}`, "info", [{ jenis: "wali", uid: s.id }], "Ananda sudah kembali", `Alhamdulillah, ${panggil(s)} sudah kembali ke pondok ${L.fmtDT(i.kembaliAktual)}${i.telat ? " (melewati batas waktu)" : ""}.`, null);
   });
+  // v13 pengajuan izin wali lewat aplikasi: pengajuan baru → Wadir Kesantrian pondok santri & Mudir; jawaban → wali
+  // (disetujui dengan surat izin cukup memakai pemberitahuan "Izin … ananda" dari surat izinnya)
+  all("izinAju").forEach(a => { const s = L.santriById(a.santri); if (!s) return; const p = L.pondokOfSantri(s);
+    if (baru(a) && a.status === "menunggu") tambah(`aju:${a.id}`, "izin", L.STAFF.filter(g => ((g.roles || []).includes("wadir_kesantrian") && (!g.pondok || g.pondok === p)) || (L.mudirPondok(g) || []).includes(p)).map(g => ({ jenis: "staff", uid: g.id })),
+      "Pengajuan izin dari wali", `${s.nama} (Kelas ${s.kelas}): ${String(a.jenis || "izin").toLowerCase()} ${L.fmtDT(a.keluar)}. Ketuk untuk menjawab.`, { s: "izinAjuan" });
+    if (a.putusan && (a.putusan.ts || 0) >= sejak && (a.status === "ditolak" || (a.status === "disetujui" && !a.izin)))
+      tambah(`ajw:${a.id}:${a.status}`, "info", [{ jenis: "wali", uid: s.id }], a.status === "disetujui" ? "Pengajuan izin disetujui" : "Pengajuan izin belum disetujui",
+        `Pengajuan ${String(a.jenis || "izin").toLowerCase()} untuk ${panggil(s)} ${a.status === "disetujui" ? "disetujui" : "belum disetujui"}${a.putusan.catatan ? ": " + a.putusan.catatan : "."}`, null); });
   all("bap").filter(baru).forEach(b => { const s = L.santriById(b.santri); if (!s) return;
     tambah(`bap:${b.id}`, "izin", pengurusSantri(s).filter(x => x.uid !== b.oleh), `BAP: ${s.nama}`, `${b.pelanggaranNama || b.pelanggaran || "Pelanggaran"}${b.tingkat ? ` (${String(b.tingkat).toLowerCase()})` : ""} · Kelas ${s.kelas}, Asrama ${L.asramaAman(s.asrama).nama}.`, { s: "bapView", p: { id: b.id } });
     tambah(`bapw:${b.id}`, "info", [{ jenis: "wali", uid: s.id }], "Catatan kedisiplinan ananda", `Ada catatan kedisiplinan untuk ${panggil(s)}. Silakan buka aplikasi atau hubungi wali asrama untuk penjelasan.`, null);
@@ -245,7 +254,7 @@ export function ringkasPekan(s, T) {
   const d = L.parseYmd(T), senin = L.ymd(new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7)));
   const set = L.setoranSantri(s.id).filter(x => x.tanggal >= senin && x.tanggal <= T);
   if (!set.length && !L.sesiHari(T, L.pondokOfSantri(s)).some(se => get("absenHalaqah", L.halaqahKey(s.halaqah, T, se)))) return null;
-  const baris = set.filter(x => x.jenis === "ziyadah" && x.lulus).reduce((a, x) => a + Math.max(0, (x.sesudah || 0) - (x.sebelum || 0)), 0);
+  const baris = L.jumlahBarisBaru(set.filter(x => x.jenis === "ziyadah" && x.lulus));
   return baris ? `Alhamdulillah, pekan ini hafalan ananda bertambah ${halTeks(baris)}. Ketuk untuk melihat perkembangan ananda.`
     : "Pekan ini belum ada tambahan hafalan baru yang tercatat. Ketuk untuk melihat perkembangan ananda, atau tanyakan kepada ustadz.";
 }
@@ -256,7 +265,7 @@ export function kabarHarian(s, T) {
   const bag = [], H = hadir.filter(([, v]) => v === "H").map(([se]) => se), tidak = hadir.filter(([, v]) => v !== "H");
   if (H.length) bag.push(`hadir halaqah ${H.join(", ")}`);
   if (tidak.length) bag.push(`tidak hadir halaqah ${tidak.map(([se, v]) => `${se} (${{ S: "sakit", I: "izin", A: "tanpa keterangan" }[v] || v})`).join(", ")}`);
-  const baris = z.reduce((a, x) => a + Math.max(0, (x.sesudah || 0) - (x.sebelum || 0)), 0);
+  const baris = L.jumlahBarisBaru(z);
   if (z.length) bag.push(`setor hafalan baru ${halTeks(baris)}${z[0].juz ? ` (Juz ${z[0].juz})` : ""}`);
   else if (H.length && L.hariAktif(T, "halaqah", ps) && L.parseYmd(T).getDay() !== 6) bag.push("belum setor hafalan baru");
   if (m.length) bag.push(`murojaah ${m.reduce((a, x) => a + Math.max(1, (Number(x.halSampai) || 0) - (Number(x.halDari) || 0) + 1), 0)} halaman`);

@@ -140,7 +140,7 @@ const BLN = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt
 export function GrafikHafalan({ s }) {
   const T = L.parseYmd(L.today()), bulan = [];
   for (let i = 5; i >= 0; i--) { const d = new Date(T.getFullYear(), T.getMonth() - i, 1); bulan.push({ k: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`, t: BLN[d.getMonth()], b: 0 }); }
-  L.setoranSantri(s.id).forEach(x => { if (x.jenis !== "ziyadah" || !x.lulus) return; const m = bulan.find(b => String(x.tanggal || "").startsWith(b.k)); if (m) m.b += Math.max(0, (x.sesudah || 0) - (x.sebelum || 0)); });
+  L.setoranSantri(s.id).forEach(x => { if (x.jenis !== "ziyadah" || !x.lulus) return; const m = bulan.find(b => String(x.tanggal || "").startsWith(b.k)); if (m) m.b += L.barisBaru(x); });
   const hal = b => Math.round((b / 15) * 10) / 10, maks = Math.max(1, ...bulan.map(b => hal(b.b))), total = hal(bulan.reduce((a, b) => a + b.b, 0));
   return html`<section class="wl-card"><header class="wl-h"><div><small>Hafalan baru per bulan</small><b>${total ? `${total.toLocaleString("id-ID")} halaman dalam 6 bulan` : "Belum ada hafalan baru"}</b></div></header>
     <div class="gh" role="img" aria-label=${bulan.map(b => `${b.t}: ${hal(b.b)} halaman`).join(", ")}>${bulan.map((b, i) => { const v = hal(b.b);
