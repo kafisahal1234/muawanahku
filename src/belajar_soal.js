@@ -20,7 +20,7 @@ export function bagianKitab(hal) {
   if (sisa.length) { if (r.length) r[r.length - 1].push(...sisa); else r.push(sisa); }
   return r.flatMap(l => {
     const n = l.length > 12 ? Math.ceil(l.length / 10) : 1, out = []; let a = 0;
-    for (let i = 0; i < n; i++) { const b = Math.round((i + 1) * l.length / n), h = l.slice(a, b); out.push({ id: h[0].n, judul: namaBagian(h), ke: n > 1 ? i + 1 : 0, dari: n, hal: h }); a = b; }
+    for (let i = 0; i < n; i++) { const b = Math.round((i + 1) * l.length / n), h = l.slice(a, b); out.push({ id: h[0].ib ?? h[0].n, judul: namaBagian(h), ke: n > 1 ? i + 1 : 0, dari: n, hal: h }); a = b; }
     return out;
   });
 }

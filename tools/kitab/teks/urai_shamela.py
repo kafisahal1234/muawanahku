@@ -4,7 +4,7 @@
 # Judul Indonesia: judul_<k>.txt "<halaman Syamilah>|<tingkat 1/2>|<judul Indonesia>[|judul Arab bagian]".
 # jaziri: hanya juz 1–4 (halaman 1–1821). Juz 5 terbit setelah penulisnya wafat dengan tambahan orang lain, jadi tidak dimuat.
 #   Catatan di bawah garis adalah rincian tiap mazhab yang ditulis Al-Jaziri sendiri, bukan catatan penyunting.
-import html, json, os, re, sys
+import difflib, html, json, os, re, sys
 SN = os.path.dirname(os.path.abspath(__file__)); AK = os.path.join(SN, "../../..")
 k, src = sys.argv[1], sys.argv[2]
 AKHIR = {"jaziri": 1821, "iqna": 661}[k]
@@ -25,15 +25,24 @@ for s, S in enumerate(Q):
             awal[pos] = len(kata); kata.append((s + 1, a + 1, w)); buf.append(x); pos += len(x); ujung[pos] = len(kata) - 1
     buf.append("|"); pos += 1
 MUS = "".join(buf); st = {"ayat": 0, "tidak": 0}
+def rasm(w):
+    """huruf kata termasuk alif (alif kecil mushaf dihitung alif), untuk memilih di antara tempat yang kerangkanya sama"""
+    w = HR.sub("", w.replace("\u0670", "ا")).replace("ى", "ي").replace("ة", "ه").replace("ؤ", "و").replace("ئ", "ي")
+    return re.sub("[^\u0621-\u064A]|ء", "", re.sub("[أإآٱ]", "ا", w))
+def ujung_alif(w): w = rasm(w); return w[-1:] == "ا"
+def beda(t, m): return round(1 - difflib.SequenceMatcher(None, "".join(map(rasm, t.split())), "".join(map(rasm, m.split())), False).ratio(), 4)
 def kutip(t):
     """teks mushaf bila huruf & batas katanya sama persis; kalau tidak, kutipan dibiarkan apa adanya"""
     f = "".join(sk(w) for w in t.split()); n = len([w for w in t.split() if sk(w)])
-    i = MUS.find(f) if len(f) >= 4 else -1
+    i = MUS.find(f) if len(f) >= 4 else -1; r = []
     while i >= 0:
         if i in awal and i + len(f) in ujung:
             a, b = awal[i], ujung[i + len(f)]
-            if kata[a][0] == kata[b][0] and abs((b - a + 1) - n) <= 2: st["ayat"] += 1; return "﴿" + " ".join(x[2] for x in kata[a:b + 1]) + "﴾"
+            if kata[a][0] == kata[b][0] and abs((b - a + 1) - n) <= 2:
+                m = " ".join(x[2] for x in kata[a:b + 1])
+                if n > 2 or ujung_alif(m) == ujung_alif(t): r.append(m)
         i = MUS.find(f, i + 1)
+    if r: st["ayat"] += 1; return "﴿" + min(r, key=lambda m: beda(t, m)) + "﴾"      # yang alifnya paling sama, bukan yang pertama ketemu
     st["tidak"] += 1; return "«" + t.strip() + "»"
 
 def rapi(t):
