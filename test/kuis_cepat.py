@@ -65,6 +65,6 @@ with sync_playwright() as p:
             g.locator(".pk-cek .kl-op").nth(i).click(); g.wait_for_timeout(150)
         g.locator(".pk-cek .kl-lanjut").click(); g.wait_for_timeout(200)
     g.locator(".pk-centang").first.click(); g.wait_for_timeout(300); cek(g.locator(".pk-jalan li.ok").count() >= 3, "jalan minimal 3 langkah selesai"); foto("jalan_maju")
-    g.evaluate("__nav.go('kuis')"); g.wait_for_selector(".lb-tab button"); g.locator(".lb-tab button").nth(0).click(); g.wait_for_selector(".pk-pintu.jalan"); foto("beranda"); lebar("beranda")
+    g.evaluate("__nav.go('kuis')"); g.wait_for_selector(".lb-tab button"); g.locator(".lb-tab button").nth(0).click(); g.wait_for_selector(".pt-hero .kl-lanjut"); foto("beranda"); lebar("beranda")
     b.close()
 print("KUIS SALAH", len(SALAH))

@@ -111,7 +111,7 @@ function IsiKembar({ q, ok, benar }) {
   return html`<div class="qb-kartu" data-n=${q.kartu.length}>${q.kartu.map((n, i) => { const b = buka.includes(i) || jadi.includes(i); return html`<button type="button" key=${i} class=${(b ? "buka" : "") + (jadi.includes(i) ? " jadi" : "")} aria-label=${b ? n : `Kartu ${i + 1}, tertutup`} onClick=${() => ketuk(i)}><span class="blk" aria-hidden="true"><svg viewBox="0 0 24 24" width="44%"><path d="M12 2l2.900 4.100L20 5l-1.100 5L23 12l-4.100 2 1.100 5-5.100-1.100L12 22l-2.900-4.100L4 19l1.100-5L1 12l4.100-2L4 5l5.100 1.100z" fill="#fff" opacity=".55" /></svg></span><span class="dpn"><${Gb} n=${n} /></span></button>`; })}</div>`;
 }
 // menulis huruf: jari mewarnai huruf besar; selesai bila hampir seluruh huruf terisi
-function IsiTulis({ q, ok, benar }) {
+export function IsiTulis({ q, ok, benar }) {
   const kv = useRef(null), st = useRef(null), [isi, setIsi] = useState(0);
   useEffect(() => { let mati = false; const c = kv.current, S = 300; if (!c) return; c.width = c.height = S; const x = c.getContext("2d");
     const siap = () => { if (mati) return; const m = document.createElement("canvas"); m.width = m.height = S; const y = m.getContext("2d", { willReadFrequently: true }); let u = 210; y.direction = "rtl"; y.textAlign = "center"; y.textBaseline = "alphabetic";
