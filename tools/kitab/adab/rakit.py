@@ -1,5 +1,5 @@
 """Rakit Adabud Dunya wad Din: jadi.json (hasil tools/kitab/tulis.py susun dari t_*.txt) -> src/kitab_adabdunya.js.
-   urai.py, bagi.py: teks OpenITI -> src.json. Dari akar repo: python3 tools/kitab/adab/rakit.py"""
+   urai.py, bagi.py: teks OpenITI -> src.json (mukadimah & bab 1). Bab 2 dst.: susun.py N -> babN/jadi.json. Dari akar repo: python3 tools/kitab/adab/rakit.py"""
 import json, re, unicodedata
 D = "tools/kitab/adab/"
 h = json.load(open(D + "jadi.json", encoding="utf-8"))
@@ -20,6 +20,11 @@ for lama, baru in BETUL:
     else: print("TIDAK KENA", lama)
 KEL = [("mukadimah", "Mukadimah", "الْمُقَدِّمَةُ", [0]),
     ("akal", "Bab 1: Keutamaan Akal dan Celaan Hawa Nafsu", "فَضْلُ الْعَقْلِ وَذَمُّ الْهَوَى", list(range(1, 10)))]
+for no, id_, j_, ar_ in [(2, "ilmu", "Bab 2: Adab Ilmu", "أَدَبُ الْعِلْمِ")]:      # bab2 dst.: babN/jadi.json (susun.py)
+    t = json.load(open(D + "bab%d/jadi.json" % no, encoding="utf-8"))
+    for x in t:
+        for q in x["isi"]: q["ar"] = re.sub("\\([\u06D6-\u06ED]\\s*", "(", q["ar"])     # tanda waqaf di awal kutipan
+    KEL.append((id_, j_, ar_, list(range(len(h), len(h) + len(t))))); h += t
 fasal = [{"n": n, "j": x["j"], "ar": x["ar"], "isi": [{"ar": p["ar"], "tr": p["tr"]} for p in x["isi"]]} for n, x in enumerate(h)]
 bagian = [{"id": i, "j": j, "ar": a, "fasal": f} for i, j, a, f in KEL]
 K = {"id": "adabdunya", "judul": "Adabud Dunya wad Din", "ar": "أَدَبُ الدُّنْيَا وَالدِّيْنِ", "satuan": "Bagian", "satuanJamak": "bagian", "bagian": bagian, "fasal": fasal}
