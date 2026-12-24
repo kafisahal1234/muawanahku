@@ -9,9 +9,12 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
-  { v: "v13.7", tgl: "24 Des 2026", penting: false,
+  { v: "v13.8", tgl: "24 Des 2026", penting: false,
     staf: ["Maktabah: judul yang menyatu di dalam paragraf (Hasyiyah Al-Bajuri, Bidayatul Mujtahid) kini diberi tanda, rincian yang keliru ditandai sebagai judul sudah dikembalikan, dan penutup Ta'limul Muta'allim serta Nukhbatul Fikar dipisahkan."],
     wali: ["Maktabah: judul dan penutup di beberapa kitab kini lebih rapi dibedakan."] },
+  { v: "v13.7", tgl: "24 Des 2026", penting: false,
+    staf: ["Maktabah: Nashaihul 'Ibad selesai, syarah Syekh Nawawi kini sampai akhir kitab beserta terjemahnya, dan ringkasan sementara sudah tidak ada. Harakat dan terjemah disusun dengan bantuan AI, perlu dicek kembali."],
+    wali: ["Maktabah: Nashaihul 'Ibad selesai, syarah Syekh Nawawi kini sampai akhir kitab beserta terjemahnya, dan ringkasan sementara sudah tidak ada. Harakat dan terjemah disusun dengan bantuan AI, perlu dicek kembali."] },
   { v: "v13.6", tgl: "24 Des 2026", penting: false,
     staf: ["Maktabah: Minhajul 'Abidin karya Imam Al-Ghazali, mukadimah, Tanjakan Ilmu, dan Tanjakan Taubat, berharakat dan diterjemah. Lima tanjakan berikutnya menyusul. Disusun dengan bantuan AI, perlu dicek kembali."],
     wali: ["Maktabah: Minhajul 'Abidin karya Imam Al-Ghazali, mukadimah, Tanjakan Ilmu, dan Tanjakan Taubat, berharakat dan diterjemah. Lima tanjakan berikutnya menyusul. Disusun dengan bantuan AI, perlu dicek kembali."] },
