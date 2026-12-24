@@ -8136,11 +8136,9 @@ html.lg3-kunci,html.lg3-kunci body{overflow:hidden;overscroll-behavior:none;heig
 .l3-hero{flex:1;min-height:0;position:relative;overflow:hidden;background:#0B5D3B}
 .l3-gb{position:absolute;inset:0}
 .l3-gedung{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:60% 100%;background-size:cover;background-position:60% 100%}
-.l3-gb:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,48,31,.9) 0,rgba(5,58,37,.74) 34%,rgba(6,66,42,.1) 66%,transparent)}
-/* potongan bawah foto santri miring; sapuan putih bergaris emas menutupinya. Keduanya memakai lebar yang sama (--w) */
+.l3-gb:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,48,31,.86) 0,rgba(5,58,37,.55) 32%,transparent 58%)}
+/* --w = tinggi sapuan putih bergaris emas di bawah foto */
 .l3-gb{--w:min(100vw,62vh,560px)}
-.l3-santri{position:absolute;z-index:1;bottom:0;left:50%;width:var(--w);height:auto;transform:translateX(-50%);animation:l3santri .7s .05s cubic-bezier(.2,.8,.2,1) both}
-@keyframes l3santri{from{opacity:0;transform:translate(-50%,22px)}}
 .l3-sapuan{position:absolute;z-index:2;left:0;bottom:-1px;width:100%;height:calc(var(--w) * .25)}
 .l3-sapuan .e{fill:#E9B949}.l3-sapuan .i{fill:var(--dasar)}
 .l3-merek{position:relative;z-index:2;pointer-events:none;display:flex;flex-direction:column;align-items:center;text-align:center;padding:calc(20px + env(safe-area-inset-top,0px)) 20px 0;color:#fff}
@@ -8184,8 +8182,8 @@ html.lg3-kunci,html.lg3-kunci body{overflow:hidden;overscroll-behavior:none;heig
 .login.lg3.pc .l3-merek{padding-top:5vh}
 .login.lg3.pc .l3-panel{flex:1;align-self:center;max-width:none;margin:0;padding:24px max(40px,4vw)}.login.lg3.pc .l3-panel>*{max-width:400px;margin-left:auto;margin-right:auto}
 .login.lg3.pc .l3-slogan{margin-bottom:26px;font-size:15px}
-html[data-tema=gelap] .login.lg3{--dasar:#141B17}html[data-tema=gelap] .l3-gedung,html[data-tema=gelap] .l3-santri{filter:brightness(.86)}
+html[data-tema=gelap] .login.lg3{--dasar:#141B17}html[data-tema=gelap] .l3-gedung{filter:brightness(.86)}
 html[data-tema=gelap] .l3-slogan{color:#B4C6BB}html[data-tema=gelap] .l3-kaki{color:#8FA89A}
 html[data-tema=gelap] .l3-isi{background:#15201B;border-color:#2B3B32}html[data-tema=gelap] .l3-isi:focus-within{background:#1A2620;border-color:#2FA36B}html[data-tema=gelap] .l3-isi>svg{color:#8FA89A}
 html[data-tema=gelap] .l3-akun .av{background:#20382D;color:#8FE0B5}html[data-tema=gelap] .l3-akun-n b{color:#E6F2EB}html[data-tema=gelap] .l3-akun-n small{color:#A3B8AD}
-@media (prefers-reduced-motion:reduce){.l3-santri,.l3-form{animation:none!important}.l3-sapa span{animation:none}.l3-sapa span:first-child{opacity:1}}
+@media (prefers-reduced-motion:reduce){.l3-form{animation:none!important}.l3-sapa span{animation:none}.l3-sapa span:first-child{opacity:1}}
