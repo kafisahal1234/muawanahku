@@ -1,5 +1,16 @@
 // Kamus tambahan (v5.0): teks antarmuka hasil pindai kode. "Indonesia": ["English", "العربية" atau "" = tetap Indonesia]
 export const KAMUS2 = {
+"Bantuan & aplikasi": ["Help & app", "المساعدة والتطبيق"],
+"Data": ["Data", "البيانات"],
+"Biodata & foto": ["Biodata & photo", ""],
+"Ganti username atau sandi": ["Change username or password", ""],
+"Biodata, foto, tanda tangan, privasi": ["Biodata, photo, signature, privacy", ""],
+"Biodata, foto, privasi": ["Biodata, photo, privacy", ""],
+"Username, sandi, Face ID": ["Username, password, Face ID", ""],
+"Tema, ukuran huruf, bahasa": ["Theme, text size, language", ""],
+"Riwayat perubahan, unduh Excel": ["Change history, Excel download", ""],
+"Riwayat perubahan dan input": ["Change and entry history", ""],
+"Bantuan, yang baru, penilaian, penyimpanan": ["Help, what's new, rating, storage", ""],
 "Santri & akun": ["Students & accounts", "الطلاب والحسابات"],
 "Asrama & hafalan": ["Dorms & memorisation", "السكن والحفظ"],
 "Tamu & aplikasi": ["Guests & app", "الزوار والتطبيق"],
