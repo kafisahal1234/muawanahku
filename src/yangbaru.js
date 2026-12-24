@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v9.59", tgl: "24 Des 2026", penting: false,
+    staf: ["Terjemah Nurul Yaqin bertambah: sampai hijrah ke Habasyah, pemboikotan, dan utusan Najran (53 dari 272 halaman)."],
+    wali: ["Terjemah Nurul Yaqin bertambah: sampai hijrah ke Habasyah, pemboikotan, dan utusan Najran (53 dari 272 halaman)."] },
   { v: "v9.58", tgl: "24 Des 2026", penting: false,
     staf: ["Menu Data Master (Admin) dirapikan: 20 tombol jadi 9 menu dalam 3 kelompok, menu yang mirip digabung jadi tab, ada kotak cari menu.",
       "Daftar Akun pindah ke Data Master, menu Akun.",
