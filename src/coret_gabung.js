@@ -48,10 +48,20 @@ function pecahKunci(x, lama, baru) {
   });
   return y;
 }
+// halaman mengikuti cetakan: `peta` per halaman lama = [halaman baru untuk tanda/catatan/coretan, [[halaman, paragraf] tiap paragraf lama]]
+function petaKunci(x, peta) {
+  const y = {};
+  Object.keys(x).forEach(key => {
+    const [i, j, ...sisa] = key.split("-"), p = isNaN(+i) ? null : peta[+i]; if (!p) { y[key] = x[key]; return; }
+    y[j === undefined ? p[0] : [...(p[1][+j] || [p[0], j]), ...sisa].join("-")] = x[key];
+  });
+  return y;
+}
 export function geserKunci(geser, k, sejak, o) {
   let x = objek(o);
   geser.filter(g => g[0] === k && g[1] > sejak).forEach(([, , dari, n, baru]) => {
     if (dari === "pecah") { x = pecahKunci(x, n, baru); return; }
+    if (dari === "peta") { x = petaKunci(x, n); return; }
     const y = {}; Object.keys(x).forEach(key => { const [i, ...j] = key.split("-"); if (isNaN(+i)) { y[key] = x[key]; return; } y[[+i >= dari ? +i + n : +i, ...j].join("-")] = x[key]; }); x = y;
   });
   return x;
