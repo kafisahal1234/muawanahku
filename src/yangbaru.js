@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v17.5", tgl: "25 Des 2026", penting: false,
+    staf: ["Nashaihul 'Ibad: bagian syarah yang dipendekkan di 33 halaman lagi dilengkapi sesuai cetakan, beserta terjemahannya."],
+    wali: ["Nashaihul 'Ibad: bagian syarah yang dipendekkan di 33 halaman lagi dilengkapi sesuai cetakan, beserta terjemahannya."] },
   { v: "v17.4", tgl: "25 Des 2026", penting: false,
     staf: ["Nashaihul 'Ibad: bagian syarah yang dipendekkan di 23 halaman lagi dilengkapi sesuai cetakan, beserta terjemahannya."],
     wali: ["Nashaihul 'Ibad: bagian syarah yang dipendekkan di 23 halaman lagi dilengkapi sesuai cetakan, beserta terjemahannya."] },
