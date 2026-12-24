@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v12.5", tgl: "24 Des 2026", penting: false,
+    staf: ["Kitab Ihya' di Maktabah bertambah: Amarah, Dendam, dan Dengki (sebab dan obatnya), 50 halaman berharakat dan diterjemah. Terjemahnya disusun dengan bantuan AI, perlu dicek kembali."],
+    wali: ["Kitab Ihya' di Maktabah bertambah: Amarah, Dendam, dan Dengki (sebab dan obatnya), 50 halaman berharakat dan diterjemah. Terjemahnya disusun dengan bantuan AI, perlu dicek kembali."] },
   { v: "v12.4", tgl: "24 Des 2026", penting: false,
     staf: ["Maktabah: Adabud Dunya wad Din kini memuat Bab 3 (adab agama: ibadah, riya, zuhud terhadap dunia, dan mengingat kematian), berharakat dan diterjemah. Harakat dan terjemah disusun dengan bantuan AI, perlu dicek kembali."],
     wali: ["Maktabah: Adabud Dunya wad Din kini memuat Bab 3 (adab agama: ibadah, riya, zuhud terhadap dunia, dan mengingat kematian), berharakat dan diterjemah. Harakat dan terjemah disusun dengan bantuan AI, perlu dicek kembali."] },
