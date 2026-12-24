@@ -12,7 +12,7 @@ with sync_playwright() as p:
     g.route("**/everyayah.com/**", lambda r: r.abort())
     g.add_init_script("localStorage.setItem('mq:adzan','0')")  # layar adzan menutupi tombol bila uji jalan pas waktu sholat
     g.goto(URL); g.wait_for_selector(".tmh", timeout=20000); g.wait_for_timeout(3500)
-    g.locator(".tm-ubin .tile", has_text="Kuis").click(); g.wait_for_selector("#ti-nama"); g.fill("#ti-nama", "Fulan"); cek(g.locator(".ti-u").count() == 0, "tidak ditanya umur"); g.locator(".ti button[type=submit]").click()
+    g.locator(".tm-ubin .tile", has_text="Arena Ilmu").click(); g.wait_for_selector("#ti-nama"); g.fill("#ti-nama", "Fulan"); cek(g.locator(".ti-u").count() == 0, "tidak ditanya umur"); g.locator(".ti button[type=submit]").click()
     g.wait_for_selector(".lb-tab button", timeout=15000); cek(g.locator(".lb-tab button").count() == 4, "empat tab")
     for i in range(4):
         g.locator(".lb-tab button").nth(i).click(); g.wait_for_timeout(500)
@@ -36,5 +36,35 @@ with sync_playwright() as p:
     g.wait_for_selector(".kl-piala", timeout=10000); cek(g.locator(".sb-jlj button").count() == 3, "jelajahi")
     g.evaluate("__nav.go('cariSemua')"); g.wait_for_selector(".search input"); g.fill(".search input", "ikhlas"); g.wait_for_timeout(1500)
     g.get_by_text("Hafalkan di Sambung Ayat").first.click(); g.wait_for_selector(".sb-op button", timeout=10000)
+    # Praktik dan Jalan hari ini
+    def lebar(apa): cek(g.evaluate("document.documentElement.scrollWidth-innerWidth") <= 0, apa + " meluber")
+    def foto(n): g.wait_for_timeout(900); g.screenshot(path=f"test/out/{n}.png", full_page=True)
+    g.evaluate("__nav.go('kuisPraktik',{})"); g.wait_for_selector(".pk-modul button"); foto("praktik_pilih"); lebar("praktik")
+    for mid in ["wudhu", "sholat"]:
+        g.evaluate("id=>__nav.go('kuisPraktik',{id})", mid); g.wait_for_selector(".pk-kendali", timeout=15000)
+        for i in range(4): g.locator(".pk-kendali button").nth(2).click()
+        foto(f"praktik_{mid}_tonton"); lebar(mid)
+    n = 0
+    while g.locator(".pk-kendali button").nth(2).is_enabled() and n < 20: g.locator(".pk-kendali button").nth(2).click(); n += 1
+    g.locator(".pk-tab button").nth(1).click(); g.wait_for_selector(".pk-pilih button")
+    urut = ["Niat", "Takbiratul ihram", "Berdiri", "Membaca Al-Fatihah", "Ruku'", "I'tidal", "Sujud pertama", "Duduk di antara dua sujud", "Sujud yang kedua", "Tasyahhud akhir dan duduknya", "Sholawat kepada Nabi ﷺ", "Salam"]
+    for t in urut: g.locator(".pk-pilih button").get_by_text(t, exact=True).click()
+    cek(g.locator(".pk-pilih button").count() == 0, "susun selesai"); foto("praktik_susun")
+    g.locator(".pk-tab button").nth(2).click(); g.wait_for_selector(".pk-teks"); foto("praktik_praktikkan")
+    for i in range(12): g.locator(".kl-lanjut").click()
+    cek(g.locator(".pk-pandu").count() == 1, "praktik selesai")
+    g.evaluate("__nav.go('kuisJalan',{})"); g.wait_for_selector(".pk-jalan"); foto("jalan_awal"); lebar("jalan")
+    g.locator(".pk-jalan .kl-lanjut").first.click(); g.wait_for_selector(".pk-kendali", timeout=15000)
+    n = 0
+    while g.locator(".pk-kendali button").nth(2).is_enabled() and n < 20: g.locator(".pk-kendali button").nth(2).click(); n += 1
+    g.get_by_role("button", name="Sudah paham").click(); g.locator(".pk-jalan .kl-lanjut").first.click(); g.wait_for_selector(".pk-cek")
+    foto("jalan_cek")
+    for q in range(2):
+        for i in range(3):
+            if g.locator(".pk-cek .kl-lanjut").count(): break
+            g.locator(".pk-cek .kl-op").nth(i).click(); g.wait_for_timeout(150)
+        g.locator(".pk-cek .kl-lanjut").click(); g.wait_for_timeout(200)
+    g.locator(".pk-centang").first.click(); g.wait_for_timeout(300); cek(g.locator(".pk-jalan li.ok").count() >= 3, "jalan minimal 3 langkah selesai"); foto("jalan_maju")
+    g.evaluate("__nav.go('kuis')"); g.wait_for_selector(".lb-tab button"); g.locator(".lb-tab button").nth(0).click(); g.wait_for_selector(".pk-pintu.jalan"); foto("beranda"); lebar("beranda")
     b.close()
 print("KUIS SALAH", len(SALAH))
