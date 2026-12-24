@@ -9,6 +9,15 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v11.8", tgl: "24 Des 2026", penting: false,
+    staf: ["Kitab Ihya' di Maktabah bertambah: Bahaya Lidah (dua puluh bencana lisan), 63 halaman berharakat dan diterjemah. Terjemahnya disusun dengan bantuan AI, perlu dicek kembali."],
+    wali: ["Kitab Ihya' di Maktabah bertambah: Bahaya Lidah (dua puluh bencana lisan), 63 halaman berharakat dan diterjemah. Terjemahnya disusun dengan bantuan AI, perlu dicek kembali."] },
+  { v: "v11.7", tgl: "24 Des 2026", penting: false,
+    staf: ["Maktabah: Nashaihul 'Ibad bab 3 sampai 10 kini disertai ringkasan penjelasan singkat (bukan syarah Syekh Nawawi). Disusun dengan bantuan AI, perlu dicek kembali."],
+    wali: ["Maktabah: Nashaihul 'Ibad bab 3 sampai 10 kini disertai ringkasan penjelasan singkat (bukan syarah Syekh Nawawi). Disusun dengan bantuan AI, perlu dicek kembali."] },
+  { v: "v11.6", tgl: "24 Des 2026", penting: false,
+    staf: ["Maktabah: kitab Lubbul Ushul (ushul fiqih lanjutan) berharakat dan diterjemah"],
+    wali: ["Maktabah: kitab Lubbul Ushul (ushul fiqih lanjutan) berharakat dan diterjemah"] },
   { v: "v11.5", tgl: "24 Des 2026", penting: false,
     staf: ["Kitab Ihya' di Maktabah bertambah: Dua Syahwat (mengatur makan dan menjaga syahwat serta pandangan), 33 halaman berharakat dan diterjemah. Terjemahnya disusun dengan bantuan AI, perlu dicek kembali."],
     wali: ["Kitab Ihya' di Maktabah bertambah: Dua Syahwat (mengatur makan dan menjaga syahwat serta pandangan), 33 halaman berharakat dan diterjemah. Terjemahnya disusun dengan bantuan AI, perlu dicek kembali."] },
