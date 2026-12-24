@@ -14,7 +14,7 @@ Catatan serah terima supaya siapa pun bisa meneruskan. Diperbarui setiap rilis.
 - Terbit juga: Kitab Kasrusy Syahwatain / Dua Syahwat (v11.5, n 1027–1059, `syh0`–`syh8`, `j57`–`j62`). Sumber JK000001 baris 40474–41684, potongan di `potong_jk3.txt`.
 - Terbit juga: Kitab Afatul Lisan / Bahaya Lidah (v11.9, n 1060–1122, `lsn0`–`lsn32`, `j63`–`j79`). Sumber JK000001 baris 41685–44226, potongan di `potong_jk4.txt`; diperiksa sebagai satu sumber `lsn` (`kunci` di `rakit.py`).
 - Terbit juga: Kitab Dzammil Ghadhab wal Hiqd wal Hasad / Amarah, Dendam, dan Dengki (v13.8, n 1123–1172, `gdb0`–`gdb18`, `j80`–`j93`). Sumber JK000001 baris 44227–45889, potongan di `potong_jk5.txt`; diperiksa sebagai satu sumber `gdb`.
-- Sesudahnya: Kitab Dzammid Dunya (JK000001 mulai baris 45890, n mulai 1173).
+- **SEDANG DIKERJAKAN (jangan dikerjakan dobel): Kitab Dzammid Dunya / Celaan Dunia** (JK000001 mulai baris 45890, n mulai 1173, bagian `dny0` dst., berkas `j94` dst., cabang `claude/ihya-dunya`).
 - Tafsir Jalalain juz 1–29: **dilewati dulu, jangan dikerjakan sampai pemilik aplikasi memintanya** (keputusan 23 Des 2026).
 
 ## Keputusan pemilik aplikasi
