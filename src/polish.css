@@ -8544,3 +8544,6 @@ html[data-tema=gelap] .kb-jd.emas{background:#2C2515;border-color:#B98F33}
 html[data-tema=gelap] .mk-panel h3{background:#2C2515;color:#F0CD82}
 html[data-tema=gelap] .mk-baca .mk-pengantar p{color:#C3CAD3}
 .mk-baca .mk-kj{display:block;margin-top:6px}
+
+/* v13.8 tanda selesai di akhir kitab terbaca di mode gelap */
+html[data-tema=gelap] .mk-baca .mk-tamat span{color:#F2D27A}
