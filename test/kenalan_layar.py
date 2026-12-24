@@ -14,7 +14,7 @@ async def satu(b, w, h, tema):
     await pg.goto(URL); await pg.wait_for_selector(".tmh", timeout=20000); await pg.wait_for_timeout(3700); cek(await pg.locator(".ti").count() == 0, n + " formulir muncul sebelum menu dibuka")
     await pg.evaluate("__nav.setTab('kabarTab')"); await pg.wait_for_timeout(500); await pg.evaluate("__nav.setTab('info')"); await pg.wait_for_timeout(500); cek(await pg.locator(".ti").count() == 0, n + " Kabar/Pondok harus bebas")
     await pg.evaluate("__nav.setTab('home')"); await pg.wait_for_timeout(500)
-    kuis = pg.locator(".tm-ubin .tile", has_text="Kuis"); lain = pg.locator(".tm-ubin .tile").filter(has_not_text="Kuis").first
+    kuis = pg.locator(".tm-ubin .tile", has_text="Arena Ilmu"); lain = pg.locator(".tm-ubin .tile").filter(has_not_text="Arena Ilmu").first
     await lain.click(); await pg.wait_for_timeout(900); cek(await pg.locator(".ti").count() == 0, n + " menu selain Kuis harus langsung terbuka"); await pg.evaluate("__nav.home()"); await pg.wait_for_timeout(500)
     await kuis.click(); await pg.wait_for_selector(".ti"); await pg.wait_for_timeout(600); await foto("1_isi")
     await pg.locator(".ti button[type=submit]").click(); cek(await pg.locator(".ti-e").count() == 1, n + " pesan isian kosong"); await pg.wait_for_timeout(200); await foto("2_salah")
