@@ -90,7 +90,7 @@ Permintaan pemilik 24 Des 2026: kitab dibuka seperti buku, tidak langsung ke isi
 - Kitab baru: sampul dan daftar isi terbentuk sendiri; tulis kata pengantarnya di `src/pengantar_kitab.js`. Alasan penulisan hanya dari muqaddimah kitab itu sendiri, kutipan sama persis dengan terjemahnya; bila tidak ada, cukup keterangan kitab. Periksa: `node tools/kitab/cek_pengantar.mjs` harus "SALAH 0".
 
 ### Menambah atau melanjutkan kitab
-1. Sumber dan alat di `tools/kitab/<k>/`, hasilnya `src/kitab_<k>.js`. Contoh ringkas: `tools/kitab/nawabigh/`; kitab panjang: `tools/kitab/ihya/LANJUTAN.md`; kitab tanpa harakat: `tools/kitab/draf.py` dan `tulis.py`; teks Arab saja: `tools/kitab/teks/`.
+1. Sumber dan alat di `tools/kitab/<k>/`, hasilnya `src/kitab_<k>.js`. Contoh ringkas: `tools/kitab/nawabigh/`; kitab panjang: `tools/kitab/ihya/LANJUTAN.md`; kitab tanpa harakat: `tools/kitab/draf.py` dan `tulis.py`; teks Arab saja: `tools/kitab/teks/` (harakat otomatis `harakat.py`, koreksi `<k>/betul*.txt`, terjemah bertahap `<k>/tr_*.txt` → `terjemah.py`).
 2. **Nomor halaman `n` yang sudah terbit tidak boleh bergeser**: rujukan bank soal, coretan, dan `BAB_FASAL` memakainya. Halaman baru mendapat `n` paling belakang. Bila tampil di depan atau di tengah, tambah satu baris di `pasangGeser` (`src/maktabah.js`).
 3. Daftarkan di `src/paket_kitab.js` (atau `paket_hadits.js`, `paket_ihya.js`), `KITAB` dan `PENGARANG` di `src/maktabah_data.js`, daftar kitab di `src/maktabah_isi.js`, `satuan` di `src/maktabah.js`, dan `BAB_FASAL` di `src/fiqih.js` bila menyangkut fiqih. Status `lengkap`, `bertahap`, atau `teks` harus jujur.
 4. Periksa harakat: `tools/kitab/riyadh/cek_pola.py` dan `tools/kitab/banding_harakat.py`; hasilnya dibaca satu per satu karena model sering keliru.
