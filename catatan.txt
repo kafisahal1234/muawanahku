@@ -1,0 +1,12 @@
+== arena 390
+ARENA SALAH 0
+== arena 1440
+ARENA SALAH 0
+== arena 390 gelap
+ARENA SALAH 0
+== arena 360
+ARENA SALAH 0
+== petualang
+tamat 8 | MASALAH 0
+== kuis cepat
+KUIS SALAH 0
