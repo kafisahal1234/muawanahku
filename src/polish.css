@@ -8529,6 +8529,24 @@ html[data-tema=gelap] .mk-dp-isi>header{border-color:color-mix(in srgb,var(--w) 
 html[data-tema=gelap] .mk-dp :is(.talif,dt,.ar,.no),html[data-tema=gelap] .mk-dp-anak button span:last-child{color:#A9B2BE}
 html[data-tema=gelap] .mk-dp :is(dl,.mk-dp-b,.mk-dp-anak),html[data-tema=gelap] .mk-dp-anak{border-color:#2E3542}
 html[data-tema=gelap] .mk-dp-lagi{color:#8FD6B5}
+/* kata pengantar + tanda pembukaan & penutup di daftar isi */
+.mk-dp-kata>header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding-bottom:10px;margin-bottom:16px;border-bottom:2px solid var(--w)}
+.mk-dp-kata>header h2{margin:0;font-size:18px}
+.mk-dp-kata>header span{font:700 21px/1.4 "Amiri","LPMQ",serif;color:color-mix(in srgb,var(--w) 85%,#000)}
+.mk-dp-kata p{margin:0 0 14px;font-size:16px;line-height:1.7;text-wrap:pretty}
+.mk-dp-kata blockquote{margin:20px 0;padding:14px 16px;background:color-mix(in srgb,var(--w) 7%,#fff);border-radius:3px}
+.mk-dp-kata blockquote p{margin:0;font:italic 400 16.5px/1.65 Georgia,"Noto Serif",serif}
+.mk-dp-kata blockquote p:before{content:"“"}.mk-dp-kata blockquote p:after{content:"”"}
+.mk-dp-kata blockquote footer{margin-top:8px;font-size:13.5px;color:#5B6670}
+.mk-dp-kata .ket{margin:0;padding-top:14px;border-top:1px solid #E1E5EA;font-size:13.5px;line-height:1.6;color:#5B6670}
+.mk-dp-b.emas b,.mk-dp-b.emas .ar{color:#7A5710}
+.mk-dp-b em{display:block;margin-top:1px;font-size:12.5px;font-style:normal;font-weight:500;color:#5B6670}
+html[data-tema=gelap] .mk-dp-kata>header{border-color:color-mix(in srgb,var(--w) 60%,#fff)}
+html[data-tema=gelap] .mk-dp-kata>header span{color:color-mix(in srgb,var(--w) 42%,#fff)}
+html[data-tema=gelap] .mk-dp-kata blockquote{background:color-mix(in srgb,var(--w) 26%,#1B2029)}
+html[data-tema=gelap] .mk-dp-kata :is(.ket,blockquote footer),html[data-tema=gelap] .mk-dp-b em{color:#A9B2BE}
+html[data-tema=gelap] .mk-dp-kata .ket{border-color:#2E3542}
+html[data-tema=gelap] .mk-dp-b.emas :is(b,.ar){color:#E8C878}
 @media (min-width:1024px){.mk-dp{padding:36px 44px 34px}.mk-info-h .mk-sampul.besar{width:220px}}
 /* ===== v12.8 Pembeda judul di kitab: pita warna kitab = awal bab, bingkai = fasal, emas = pembukaan & penutup (--wk = warna sampul kitab) ===== */
 .mk-pita-h{margin:0}
