@@ -166,7 +166,7 @@ export function tilesFor(st) {
   if (r.includes("wadir_tahfidz")) { add("sliders", "Pengelolaan Tahfidz", "emerald", () => nav.go("pengelolaan")); add("award", "Rapor", "gold", () => nav.go("raporList")); }
   if (r.includes("wadir_kurikulum")) add("calendar", "Kurikulum", "orange", () => nav.go("kurikulum"));
   if (r.includes("wadir_kesantrian")) add("shield", "Kesantrian", "coral", () => nav.go("kesantrian"), L.izinAktif().filter(i => L.pondokOfSantri(L.santriById(i.santri)) === st.pondok).length || null);
-  if (r.includes("admin")) add("grid", "Data Master", "slate", () => nav.go("dataMaster")); // v9.57: Daftar Akun tidak dobel lagi, ada di Data Master → Akun
+  if (r.includes("admin")) add("grid", "Data Master", "slate", () => nav.go("dataMaster")); // v9.58: Daftar Akun tidak dobel lagi, ada di Data Master → Akun
   if (r.includes("guru_tahfidz") && hq) {
     const belum = L.adaHalaqah() && !L.khususManzil() ? L.santriHalaqah(hq.id).filter(s => !L.kunci(s).sudah).length : 0;
     add("bookopen", r.includes("mudir") || r.includes("wadir_tahfidz") ? "Halaqah Saya" : "Tahfidz", "emerald", () => nav.go("tahfidz"), belum || null);
@@ -515,7 +515,7 @@ function PrivatKabar({ st, pr }) {
     <span><b>Sembunyikan dari wali</b><small>${on ? "Wali tidak melihat jabatan dan story Anda di Kabar." : "Wali bisa melihat jabatan dan story Anda di Kabar."}</small></span>
     <input type="checkbox" class="sw" checked=${on} disabled=${sibuk} onChange=${ubah} aria-label="Sembunyikan akun dari wali di Kabar" /></label></div>`;
 }
-// v9.57 (keputusan pemilik: tab Akun "banyak banget"): enam pintu + Keluar. Isi tiap pintu dibuka di layar `akunMenu`;
+// v9.58 (keputusan pemilik: tab Akun "banyak banget"): enam pintu + Keluar. Isi tiap pintu dibuka di layar `akunMenu`;
 // pintu yang isinya hanya satu langsung membuka layarnya. Tidak ada fitur yang dihapus.
 const itemAkun = (ic, t, sub, go, tone) => html`<button class="menu-row" key=${t} onClick=${go}><span class=${"mr-ic " + (tone || "")}><${Icon} n=${ic} s=${20} /></span><span class="mr-t">${t}${sub ? html`<small>${sub}</small>` : null}</span><${Icon} n="right" s=${18} /></button>`;
 const statusNotif = () => ({ aktif: "Aktif di HP ini", diblokir: "Diblokir di pengaturan HP", "ios-pasang": "Pasang aplikasi dulu", "app-ios": "Dibaca dari lonceng Beranda", "tidak-didukung": "Tidak didukung browser ini", "belum-siap": "Menunggu Admin" }[statusPush()] || "Belum aktif");
