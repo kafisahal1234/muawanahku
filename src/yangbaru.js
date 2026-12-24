@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v14.2", tgl: "24 Des 2026", penting: false,
+    staf: ["Maktabah: Ihya' Ulumiddin kini memuat Kitab Celaan Dunia: hadits dan nasihat tentang dunia, perumpamaannya, dunia yang tercela, dan kesibukan yang melalaikan. Berharakat dan diterjemah, disusun dengan bantuan AI, perlu dicek kembali."],
+    wali: ["Di menu Kitab, Ihya' Ulumiddin kini memuat Kitab Celaan Dunia, berharakat dan diterjemah."] },
   { v: "v14.1", tgl: "24 Des 2026", penting: false,
     staf: ["Maktabah: Adabud Dunya wad Din kini memuat Bab 4 (adab dunia: sendi kebaikan hidup, keluarga, persahabatan, kedermawanan, dan mencari rezeki), berharakat dan diterjemah. Beberapa harakat lafaz Allah di Bab 2 dan 3 juga dibetulkan. Harakat dan terjemah disusun dengan bantuan AI, perlu dicek kembali."],
     wali: ["Maktabah: Adabud Dunya wad Din kini memuat Bab 4 (adab dunia: sendi kebaikan hidup, keluarga, persahabatan, kedermawanan, dan mencari rezeki), berharakat dan diterjemah. Beberapa harakat lafaz Allah di Bab 2 dan 3 juga dibetulkan. Harakat dan terjemah disusun dengan bantuan AI, perlu dicek kembali."] },
