@@ -1,0 +1,65 @@
+# Proyek Xcode dibuat dari berkas ini: `cd ios && xcodegen` (berkas .xcodeproj tidak disimpan di repo).
+name: MuawanahQu
+options:
+  bundleIdPrefix: com.muawanahqu
+  deploymentTarget: { iOS: "16.0" }
+  developmentLanguage: id
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    CODE_SIGN_STYLE: Automatic
+targets:
+  MuawanahQu:
+    type: application
+    platform: iOS
+    sources: [MuawanahQu]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.muawanahqu.app # jangan diganti setelah terbit di App Store
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        SUPPORTS_MACCATALYST: false
+        SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: false
+    info:
+      path: MuawanahQu/Info.plist
+      properties:
+        CFBundleDisplayName: MuawanahQu
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDevelopmentRegion: id
+        CFBundleLocalizations: [id]
+        LSApplicationCategoryType: public.app-category.education
+        ITSAppUsesNonExemptEncryption: false
+        CFBundleURLTypes: [{ CFBundleURLName: com.muawanahqu.app, CFBundleURLSchemes: [muawanahqu] }]
+        WKAppBoundDomains: [login.muawanahqu.com]
+        BGTaskSchedulerPermittedIdentifiers: [com.muawanahqu.app.adzan]
+        UIBackgroundModes: [audio, fetch] # audio: murottal tetap terdengar saat layar terkunci
+        UILaunchScreen: { UIColorName: Pembuka }
+        UIApplicationSceneManifest: { UIApplicationSupportsMultipleScenes: false }
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        NSCameraUsageDescription: Kamera dipakai saat Anda memotret foto profil, kabar, story, atau tanda tangan.
+        NSMicrophoneUsageDescription: Mikrofon dipakai saat Anda merekam bacaan di latihan Tajwid, bertanya dengan suara, atau merekam video.
+        NSSpeechRecognitionUsageDescription: Ucapan Anda diubah menjadi tulisan saat Anda bertanya dengan suara.
+        NSLocationWhenInUseUsageDescription: Lokasi dipakai untuk menghitung jadwal sholat di tempat Anda dan tidak dikirim ke mana pun.
+        NSPhotoLibraryAddUsageDescription: Poster, piagam, dan foto yang Anda simpan ditaruh di galeri.
+        NSFaceIDUsageDescription: Face ID dipakai untuk masuk ke akun tanpa mengetik kata sandi.
+    entitlements:
+      path: MuawanahQu/MuawanahQu.entitlements
+      properties:
+        com.apple.developer.associated-domains: ["webcredentials:login.muawanahqu.com"]
+        com.apple.developer.usernotifications.time-sensitive: true
+  Uji:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [Uji]
+    dependencies: [{ target: MuawanahQu }]
+    settings:
+      base: { GENERATE_INFOPLIST_FILE: true, PRODUCT_BUNDLE_IDENTIFIER: com.muawanahqu.app.uji }
+schemes:
+  MuawanahQu:
+    build: { targets: { MuawanahQu: all, Uji: [test] } }
+    test: { targets: [Uji] }
+    archive: { config: Release }

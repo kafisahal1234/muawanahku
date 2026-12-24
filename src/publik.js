@@ -25,7 +25,7 @@ import { IKON_IG, IKON_TIKTOK } from "./ikon_sosmed.js";
 import { dengarTerbaru, bacaDoc, tulisDoc, tulisPublik, hapusDoc, diStorage, sukaTamu, sudahSukaTamu } from "./cloud.js";
 import { VERSI } from "./s_system.js";
 import { AjakPasangTamu, perluPasang } from "./pasang.js";
-import { dariToko } from "./dalam_android.js";
+import { dariToko, posterDiAtas } from "./dalam_android.js";
 import { tampilIsi, LaporSheet } from "./lapor_isi.js";
 import { AjakNilai } from "./ulasan.js";
 import { KajianTamu } from "./video.js";
@@ -228,9 +228,9 @@ function KepalaTamu() {
   // selama foto masih di bawah jam & baterai HP, penutup status bar dilepas supaya foto penuh sampai atas; warnanya mengikuti langit foto
   useEffect(() => {
     const h = document.documentElement, el = ref.current && ref.current.querySelector(".pt"), m = document.querySelector('meta[name="theme-color"]'), lama = m && m.content; let ob = 0;
-    const atur = ya => { h.classList.toggle("tm-foto", ya); h.classList.toggle("tm-gulir", !ya); if (m) m.content = "#0B6A5D"; }; atur(true);
+    const atur = ya => { h.classList.toggle("tm-foto", ya); h.classList.toggle("tm-gulir", !ya); if (m) m.content = "#0B6A5D"; posterDiAtas(ya); }; atur(true);
     if (el && window.IntersectionObserver) { ob = new IntersectionObserver(e => atur(e[e.length - 1].isIntersecting), { rootMargin: "-60px 0px 0px 0px" }); ob.observe(el); }
-    return () => { if (ob) ob.disconnect(); h.classList.remove("tm-foto", "tm-gulir"); if (m) m.content = lama; };
+    return () => { if (ob) ob.disconnect(); h.classList.remove("tm-foto", "tm-gulir"); posterDiAtas(false); if (m) m.content = lama; };
   }, []);
   return html`<button type="button" class="tmb" aria-label="Kembali ke atas" onClick=${() => window.scrollTo({ top: 0, behavior: "smooth" })}><span class="tmb-k"><img src="tamu/lambang.webp?v=1" alt="" /><b>Kampung Qur'an <u>Al Muawanah</u></b><span><strong>${s.nx} ${s.jamNx.replace(":", ".")} ${s.zona}</strong><small><${Mundur} lok=${lok} /></small></span></span></button>
   <header class="tmh" ref=${ref}>
