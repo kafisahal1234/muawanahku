@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v12.4", tgl: "24 Des 2026", penting: false,
+    staf: ["Maktabah: Adabud Dunya wad Din kini memuat Bab 3 (adab agama: ibadah, riya, zuhud terhadap dunia, dan mengingat kematian), berharakat dan diterjemah. Harakat dan terjemah disusun dengan bantuan AI, perlu dicek kembali."],
+    wali: ["Maktabah: Adabud Dunya wad Din kini memuat Bab 3 (adab agama: ibadah, riya, zuhud terhadap dunia, dan mengingat kematian), berharakat dan diterjemah. Harakat dan terjemah disusun dengan bantuan AI, perlu dicek kembali."] },
   { v: "v12.3", tgl: "24 Des 2026", penting: false,
     staf: ["Maktabah: Nashaihul 'Ibad kini memuat syarah asli Syekh Nawawi sampai nasihat ke-32 Bab 3, beserta terjemahnya. Harakat dan terjemah disusun dengan bantuan AI, perlu dicek kembali."],
     wali: ["Maktabah: Nashaihul 'Ibad kini memuat syarah asli Syekh Nawawi sampai nasihat ke-32 Bab 3, beserta terjemahnya. Harakat dan terjemah disusun dengan bantuan AI, perlu dicek kembali."] },
