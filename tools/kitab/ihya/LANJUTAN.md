@@ -16,6 +16,7 @@ Catatan serah terima supaya siapa pun bisa meneruskan. Diperbarui setiap rilis.
 - Terbit juga: Kitab Dzammil Ghadhab wal Hiqd wal Hasad / Amarah, Dendam, dan Dengki (v13.8, n 1123–1172, `gdb0`–`gdb18`, `j80`–`j93`). Sumber JK000001 baris 44227–45889, potongan di `potong_jk5.txt`; diperiksa sebagai satu sumber `gdb`.
 - Terbit juga: Kitab Dzammid Dunya / Celaan Dunia (v14.4, n 1173–1210, `dny0`–`dny5`, `j94`–`j99`). Sumber JK000001 baris 45889–47225, potongan di `potong_jk6.txt`. Nama berkas `j` sudah habis: berikutnya perlu pola nama baru di `rakit.py` (nomor n tidak boleh bergeser).
 - Terbit juga: Kitab Dzammil Bukhl wa Hubbil Mal / Celaan Kikir dan Cinta Harta (v14.10, n 1211–1261, `bkh0`–`bkh12`, `ja01`–`ja13`; berkas diurutkan `[ij]NN` lalu `jaNN`, `jbNN`). Sumber JK000001 baris 47225–49259, potongan di `potong_jk7.txt`. Berikutnya Kitab Dzammil Jah war Riya' mulai baris 49260, n mulai 1262.
+- Terbit juga: Kitab Dzammil Jah war Riya' / Cinta Kedudukan dan Riya' (v15.5, n 1262–1342, `jah0`–`jah23`, `jb01`–`jb21`). Sumber JK000001 baris 49260–52169, potongan di `potong_jk8.txt`. Berikutnya Kitab Dzammil Kibr wal 'Ujb mulai baris 52170, n mulai 1343.
 - Tafsir Jalalain juz 1–29: **dilewati dulu, jangan dikerjakan sampai pemilik aplikasi memintanya** (keputusan 23 Des 2026).
 
 ## Keputusan pemilik aplikasi
