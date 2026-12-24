@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v10.0", tgl: "24 Des 2026", penting: false,
+    staf: ["Kitab baru di Maktabah: Al-Baiquniyah (ilmu hadits), 34 bait berharakat dan diterjemah. Terjemahnya disusun dengan bantuan AI, perlu dicek kembali."],
+    wali: ["Kitab baru di Maktabah: Al-Baiquniyah (ilmu hadits), berharakat dan diterjemah. Terjemahnya disusun dengan bantuan AI, perlu dicek kembali."] },
   { v: "v9.99", tgl: "24 Des 2026", penting: false,
     staf: ["Hadits Arba'in kini lengkap dengan muqaddimah, keterangan sesudah hadits, dan penutup dari Imam An-Nawawi.", "Beberapa kutipan ayat di kitab teks Arab dan satu bagian Fathul Qarib bab sholat dibetulkan."],
     wali: ["Hadits Arba'in kini lengkap dengan muqaddimah, keterangan sesudah hadits, dan penutup dari Imam An-Nawawi."] },
