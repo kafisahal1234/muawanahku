@@ -1,4 +1,4 @@
-# v11.2 Arena Ilmu: empat bagian, Tangga Juara, pangkat, Belajar + Lembar Kerja, cerita seperti film, penggeser keras suara (server dist :8765).
+# v11.2 Games Islami: empat bagian, Tangga Juara, pangkat, Belajar + Lembar Kerja, cerita seperti film, penggeser keras suara (server dist :8765).
 # python3 test/arena_layar.py [390|1440] [gelap]  → test/out/arena/*.png, harus "ARENA SALAH 0"
 import os, sys
 from playwright.sync_api import sync_playwright
@@ -16,9 +16,10 @@ with sync_playwright() as p:
     def foto(n, penuh=True): g.wait_for_timeout(700); g.screenshot(path=OUT + n + ".png", full_page=penuh); lebar(n)
     g.evaluate("__nav.go('kuis')"); g.wait_for_timeout(800)
     if g.locator("#ti-nama").count(): g.fill("#ti-nama", "Fulan"); g.locator(".ti button[type=submit]").click()
+    g.wait_for_selector(".gi-awal .rk button"); foto("0_pilih_mode"); g.locator(".gi-awal .rk button").nth(2).click()
     g.wait_for_selector(".lb-tab button"); tab = lambda i: (g.locator(".lb-tab button").nth(i).click(), g.wait_for_timeout(500))
     cek(g.locator(".lb-tab button").count() == 4, "empat bagian"); cek([x.strip() for x in g.locator(".lb-tab button span").all_inner_texts()] == ["Beranda", "Belajar", "Tantangan", "Juara"], "nama bagian")
-    g.wait_for_selector(".tg-hero"); cek(g.locator(".pt-ragam button").count() == 9, "sembilan pilihan main"); foto("1_beranda")
+    g.wait_for_selector(".tg-hero"); cek(g.locator(".pt-ragam button").count() == 8, "delapan pilihan main"); foto("1_beranda")
     # Tangga Juara: anak tangga 1 dari Beranda, lalu tombol anak tangga berikutnya di hasil
     g.locator(".tg-hero .kl-lanjut").click(); g.wait_for_selector(".pt-kartu")
     for q in range(8):
@@ -46,7 +47,7 @@ with sync_playwright() as p:
     g.evaluate("__nav.go('kuisMateri',{id:'islam'})"); g.wait_for_selector(".bl-kt"); cek(g.locator(".bl-seg button").count() == 2, "tanpa video bila tidak ada"); foto("12_materi_islam")
     g.evaluate("__nav.go('kuisRak',{})"); g.wait_for_selector(".qz-tema button"); foto("13_kuis_bertingkat")
     g.evaluate("__nav.go('kuisPermainan',{})"); g.wait_for_selector(".sb-pintu"); foto("14_permainan")
-    g.evaluate("__nav.go('kuisCerita',{})"); g.wait_for_selector(".pt-cerita button"); cek(g.locator(".pt-cerita button").count() == 9, "sembilan cerita"); foto("15_cerita")
+    g.evaluate("__nav.go('kuisCerita',{})"); g.wait_for_selector(".pt-cerita button"); cek(g.locator(".pt-cerita button").count() == 11, "sebelas cerita: ada " + str(g.locator(".pt-cerita button").count())); foto("15_cerita")
     g.evaluate("__nav.go('kuisLangkah',{j:'cerita',id:'temuan'})"); g.wait_for_selector(".pt-film"); g.wait_for_timeout(1500); foto("16_cerita_temuan", False)
     g.evaluate("__nav.go('kuis')"); g.wait_for_selector(".ks-t"); g.locator(".ks-t").click(); g.wait_for_selector(".ks-atur"); cek(g.locator(".ks-vol input").count() == 3, "tiga penggeser keras")
     g.locator(".ks-vol input").first.fill("30"); g.wait_for_timeout(200); cek(abs(g.evaluate("JSON.parse(localStorage.getItem('mq:kuis-suara')).vMusik") - 0.3) < 0.01, "keras musik tersimpan"); foto("17_suara", False)

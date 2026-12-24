@@ -43,7 +43,7 @@ function Giliran({ k, segar }) {
   return html`<div class="kl qz qk-g" style=${`--kw:${p.w}`}><${Panggung} judul="Main bersama keluarga" onBack=${berhenti(segar)} ruas=${ruas(k)} label=${`Soal ${k.i + 1} dari ${k.urut.length}`}><div class="qk-giliran"><${GambarGol} g=${p.g} s=${120} /><p>Giliran</p><h2>${p.n}</h2><button type="button" class="qz-kuning" onClick=${() => { bunyi("ketuk"); k.fase = "main"; segar(); }}>Siap</button></div></${Panggung}></div>`;
 }
 function Main({ k, segar }) {
-  const { p: ip, q } = k.urut[k.i], p = k.p[ip], jw = k.jw[k.i]; useBacakan(jw ? null : q, p.g === "anak");
+  const { p: ip, q } = k.urut[k.i], p = k.p[ip], jw = k.jw[k.i]; useBacakan(jw ? null : q, true);
   const jawab = j => { if (k.jw[k.i]) return; k.jw[k.i] = j; if (j.ok) { p.ok++; k.poin += 10; getar(12); bunyi("benar", Math.min(5, p.ok)); if (!(q.sebut && bicara(q.sebut, false, 0.35))) sorakBenar(1); } else { getar(20); bunyi("salah"); semangat(); } segar(); };
   const lanjut = () => { hentiAyat(); bunyi("ketuk"); if (k.i < k.urut.length - 1) { k.i++; k.fase = "giliran"; } else { const n = k.jw.filter(j => j.ok).length, t = k.urut.length; k.fase = "hasil"; k.naik = catatMain(k.poin); catatMisi("g"); klaimMisi(); k.h = { b: n >= t * 0.85 ? 3 : n >= t * 0.6 ? 2 : 1 }; } segar(); };
   return html`<div class="kl kl-m qz" style=${`--kw:${p.w}`}><${Panggung} judul=${`Giliran ${p.n}`} onBack=${berhenti(segar)} ruas=${ruas(k)} label=${`Soal ${k.i + 1} dari ${k.urut.length}`}><${TanyaSoal} q=${q} jw=${jw} /></${Panggung}>
