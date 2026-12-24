@@ -297,7 +297,7 @@ export function MaktabahPengarang({ id }) {
 // ========== Pembaca kitab ==========
 // Muqaddimah disisipkan sebagai halaman pertama (Riyadhus Shalihin v8.67, Bulughul Maram v8.73) → tanda, catatan, dan coretan yang sudah ada digeser satu halaman (sekali saja)
 // Ihya' bertahap: bagian baru disisipkan di tempatnya. Tiap baris = [kitab, tahap, mulai indeks lama, jumlah halaman yang disisipkan]; dijalankan berurutan, sekali saja per HP (juga untuk coretan di akun)
-pasangGeser([["riyadh", 1, 0, 1], ["bulugh", 1, 0, 1], ["arbain", 1, 0, 1], ["ihya", 1, 0, 19], ["ihya", 2, 19, 27], ["ihya", 3, 46, 22], ["ihya", 4, 68, 19],
+pasangGeser([["jalalain", 1, 0, 1], ["riyadh", 1, 0, 1], ["bulugh", 1, 0, 1], ["arbain", 1, 0, 1], ["ihya", 1, 0, 19], ["ihya", 2, 19, 27], ["ihya", 3, 46, 22], ["ihya", 4, 68, 19],
   ["ayyuhal", 1, "pecah", [4, 18, 9, 8, 11, 14, 13, 16, 8, 1], [0, 3, 4, 8, 10, 14, 18, 22, 24, 28, 31, 34, 39, 43, 46, 50, 52, 55, 58, 61, 64, 68, 70, 73, 77, 80, 86, 90, 93, 96, 100, 101]]]);
 // satu halaman kitab; digambar ulang hanya bila isinya sendiri berubah (menggulir, ganti nomor halaman, dan stabilo di halaman lain tidak menyentuhnya)
 // bait: ukuran huruf seragam per halaman agar dua belahan bait muat sebaris. Dipanggil sebelum layar digambar dan sebelum posisi gulir
@@ -310,6 +310,19 @@ function pasBait(akar) {
   b.map(([a, sp]) => { let r = 1; sp.forEach(e => { if (e.scrollWidth > e.clientWidth + 1) r = Math.min(r, e.clientWidth / e.scrollWidth); }); return [a, r, r < 1 ? parseFloat(getComputedStyle(sp[0]).fontSize) || 17 : 0]; })
     .forEach(([a, r, fs]) => { if (r < 1) a.style.setProperty("--mk-bfs", Math.max(10, Math.floor(fs * r * 0.97 * 4) / 4) + "px"); });
 }
+// v13.1 pembeda judul: pita warna kitab = awal bab, bingkai = fasal, bingkai emas = pembukaan & penutup. Judul Indonesia selalu tampil.
+function JudulHal({ h, hk }) {
+  const ar = t => (t ? html`<span dir="rtl">${hk ? t : hapusHarakat(t)}</span>` : null), sama = h.bab === h.judul, arSama = hapusHarakat(h.judulAr) === hapusHarakat(h.babAr);
+  if (h.jns && (h.awalBab || h.jns === "tutup")) return html`<h2 class="mk-hal-jd emas"><em>${h.jns === "buka" ? "Pembukaan" : "Penutup"}</em>${ar(h.judulAr || h.babAr)}${/^(pembukaan|penutup|muqaddimah|mukadimah)$/i.test(h.judul) ? null : html`<small>${h.judul}</small>`}</h2>`;
+  const pita = h.awalBab ? html`<div class="mk-hal-pita">${ar(h.babAr)}<small>${h.bab}</small></div>` : null;
+  return html`${pita && sama ? html`<h2 class="mk-pita-h">${pita}</h2>` : pita}${pita && sama ? null : html`<h2 class="mk-hal-jd">${pita && arSama ? null : ar(h.judulAr)}<small>${h.judul}</small></h2>`}`;
+}
+// v13.1 judul yang tertulis di awal paragraf: kj = jumlah kata judulnya (judul_dalam.js). Nomor kata tetap, jadi stabilo tidak bergeser.
+function ArJudul({ t, kj, mulai = 0, dalam0 = 0, ...p }) {
+  if (!kj) return html`<${KataAr} t=${t} mulai=${mulai} dalam0=${dalam0} ...${p} />`;
+  const bagian = t.trim().split(/(\s+)/), kepala = bagian.slice(0, kj * 2 - 1).join(""), sisa = bagian.slice(kj * 2).join("");
+  return html`<span class="mk-kj"><${KataAr} t=${kepala} mulai=${mulai} dalam0=${dalam0} ...${p} /></span>${sisa ? html`<${KataAr} t=${sisa} mulai=${mulai + jumlahKata(kepala)} dalam0=${dalam0 + sisaKurung(kepala)} ...${p} />` : null}`;
+}
 const TETAP_SAMA = ["i", "h", "tr", "hk", "uk", "huruf", "tanda", "catat", "lw", "garis", "rapat", "bel", "kuis"];
 class Lembaran extends Component {
   shouldComponentUpdate(b) { const a = this.props; this.aksi = b.aksi; return TETAP_SAMA.some(x => a[x] !== b[x]) || JSON.stringify(a.warna) !== JSON.stringify(b.warna) || JSON.stringify(a.pena) !== JSON.stringify(b.pena); }
@@ -320,18 +333,18 @@ class Lembaran extends Component {
       h.dz ? ["Buka di Dzikir & Doa", () => nav.go("dzikirBaca", h.dz)] : null,
       h.tj ? ["Pelajaran Tajwid", () => nav.go("tajwidBab", { id: h.tj })] : null,
       h.qs ? ["Baca di Al-Qur'an", () => nav.go("quranAyat", { s: h.qs, a: 1 })] : null, h.qs ? ["Tafsir Kemenag", () => nav.go("tafsirAyat", { s: h.qs, a: 1 })] : null, [catat ? "Ubah catatan" : "Tulis catatan", () => A().catat(i)]].filter(Boolean);
-    return html`<article class=${"mk-hal" + (tanda ? " ditandai" : "")} id=${"mkh-" + i} data-i=${i} data-pas=${[uk, huruf, hk, tr, rapat].join("|")}>
+    return html`<article class=${"mk-hal" + (tanda ? " ditandai" : "")} id=${"mkh-" + i} data-i=${i} data-pas=${[uk, huruf, hk, tr, rapat].join("|")} style=${`--wk:${m.w || "#2E5E4A"}`}>
       <button type="button" class="mk-flag" aria-label="Laporkan salah ketik" onClick=${() => A().lapor(i)}><${Icon} n="flag" s=${17} w=${1.8} /></button>
       <button type="button" class="mk-tanda" aria-label=${tanda ? "Hapus tanda halaman" : "Tandai halaman"} onClick=${() => A().tanda(i)}><${Icon} n="bookmark" s=${20} w=${1.8} /></button>
       <div class="mk-hal-ats" dir="rtl"><span class="mk-hal-kitab">${hapusHarakat(m.ar)}</span><span class="mk-hal-bab">${h.kepala || h.babAr ? hapusHarakat(h.kepala || h.babAr) : h.bab}</span></div>
-      ${h.judulAr || ((tr || h.polos) && !h.ke) ? html`<h2 class="mk-hal-jd">${h.judulAr ? html`<span dir="rtl">${hk ? h.judulAr : hapusHarakat(h.judulAr)}</span>` : null}${tr || h.polos ? html`<small>${h.judul}</small>` : null}</h2>` : null}
+      ${h.ke ? null : html`<${JudulHal} h=${h} hk=${hk} />`}
       ${(h.pengantar || []).length && tr ? html`<div class="mk-pengantar">${h.pengantar.map(t => html`<p>${t}</p>`)}</div>` : null}
       ${h.blok.map((b, j) => { const key = i + "-" + j, wm = warna[key];
-        return html`<div class=${"mk-blok" + (b.matan ? " matan" : b.jd ? " jd" : "")} data-k=${key}>
+        return html`<div class=${"mk-blok" + (b.matan ? " matan" : b.jd ? " jd" : "")} data-k=${key}>${b.tutup ? html`<p class="mk-tutup-l"><span>Penutup kitab</span></p>` : null}
           ${b.bait ? html`<div class=${"mk-bait" + (b.syair ? " syair" : "")} dir="rtl">${b.syair ? null : html`<span class="mk-no">${angkaArab(b.no)}</span>`}<span class="mk-sp"><${KataAr} t=${b.bait[0]} atur=${at} warna=${wm} rapat=${rapat} /></span><span class="mk-sp"><${KataAr} t=${b.bait[1]} atur=${at} warna=${wm} rapat=${rapat} mulai=${jumlahKata(b.bait[0])} /></span></div>`
             : tr && b.tr ? (() => { let o = 0, kb = 0; return paragraf(b.ar, b.tr).map(pp => { const mu = o, d0 = kb; o += jumlahKata(pp.ar); kb = sisaKurung(pp.ar) + d0;
-                return html`<div class="mk-pp"><p class="mk-ar" dir="rtl"><${KataAr} t=${pp.ar} atur=${at} warna=${wm} rapat=${rapat} mulai=${mu} dalam0=${d0} /></p><p class="mk-tr" lang="id">${pp.tr}</p></div>`; }); })()
-            : html`<p class="mk-ar" dir="rtl"><${KataAr} t=${b.ar} atur=${at} warna=${wm} rapat=${rapat} /></p>`}
+                return html`<div class="mk-pp"><p class="mk-ar" dir="rtl"><${ArJudul} t=${pp.ar} kj=${mu ? 0 : b.kj} atur=${at} warna=${wm} rapat=${rapat} mulai=${mu} dalam0=${d0} /></p><p class="mk-tr" lang="id">${pp.tr}</p></div>`; }); })()
+            : html`<p class="mk-ar" dir="rtl"><${ArJudul} t=${b.ar} kj=${b.kj} atur=${at} warna=${wm} rapat=${rapat} /></p>`}
           ${tr && b.tr && b.bait ? html`<p class="mk-tr" lang="id">${b.no ? html`<b>${b.no}. </b>` : null}${b.tr}</p>` : null}
           ${tr && b.j ? html`<p class="mk-jl">${b.j}</p>` : null}
           ${tr && b.r ? html`<p class="mk-jl mk-ringkas" lang="id"><b>Ringkasan penjelasan (bukan syarah Syekh Nawawi)</b><br />${b.r}</p>` : null}</div>`; })}
