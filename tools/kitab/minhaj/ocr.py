@@ -25,6 +25,10 @@ for awal, akhir, isi in B.get("SYAIR", []):
     i = x.find(awal); j = x.find(akhir, i) + len(akhir)
     if i < 0 or j < len(akhir): print("SYAIR TIDAK KENA:", awal); continue
     x = x[:i] + "\n" + " * ".join(isi) + "\n" + x[j:]
+for awal, akhir, ganti in B.get("BUANG", []):           # catatan kaki yang menyelip di tengah halaman
+    i = x.find(awal); j = x.find(akhir, i) + len(akhir)
+    if i < 0 or j < len(akhir): print("BUANG TIDAK KENA:", awal); continue
+    x = x[:i] + ganti + x[j:]
 for lama, baru in B["BETUL"]:
     if lama not in x: print("TIDAK KENA:", lama)
     x = x.replace(lama, baru)
