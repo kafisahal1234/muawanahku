@@ -70,6 +70,10 @@ for x in h:
     fasal.append({"n": len(fasal), "j": x["j"], "ar": x["ar"], "isi": [{"ar": p["ar"], "tr": p["tr"], **({"r": p["r"]} if "r" in p else {})} for p in x["isi"]]})
 assert len({b["id"] for b in bagian}) == len(bagian)
 K = {"id": "nashaih", "judul": "Nashaihul 'Ibad", "ar": "نَصَائِحُ الْعِبَادِ", "satuan": "Bagian", "satuanJamak": "bagian", "bagian": bagian, "fasal": fasal}
+import importlib.util
+_s = importlib.util.spec_from_file_location("halaman", D + "halaman.py"); _m = importlib.util.module_from_spec(_s); _s.loader.exec_module(_m)
+K["hlm"], _taksir = _m.potong(fasal, D + "halaman.txt")
+print("halaman", len(K["hlm"]), "ditaksir", _taksir)
 open("src/kitab_nashaih.js", "w", encoding="utf-8").write(
     "// Nashaihul 'Ibad — Syekh Nawawi Al-Bantani, syarah Al-Munabbihat. Teks dari PDF kiriman; harakat & terjemah dengan bantuan AI.\n"
     "export const NASHAIH = " + json.dumps(K, ensure_ascii=False, separators=(",", ":")) + ";\n")
