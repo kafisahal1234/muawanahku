@@ -9,9 +9,12 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
-  { v: "v10.4", tgl: "24 Des 2026", penting: false,
+  { v: "v10.5", tgl: "24 Des 2026", penting: false,
     staf: ["Kitab Ihya' di Maktabah bertambah: Adab Sama' dan Wajd (mendengarkan lantunan dan getaran hati), 51 halaman berharakat dan diterjemah. Terjemahnya disusun dengan bantuan AI, perlu dicek kembali."],
     wali: ["Kitab Ihya' di Maktabah bertambah: Adab Sama' dan Wajd (mendengarkan lantunan dan getaran hati), 51 halaman berharakat dan diterjemah. Terjemahnya disusun dengan bantuan AI, perlu dicek kembali."] },
+  { v: "v10.4", tgl: "24 Des 2026", penting: true,
+    staf: ["Arena Ilmu (Kuis) kini bukan hanya soal. Petualangan memandu 14 perhentian: menyusun, menyeret kartu, menulis huruf, menirukan bacaan, dan memilih akhir cerita.", "Ada simulasi wudhu, matahari dan waktu sholat, serta tujuh anggota sujud.", "Lima Cerita Pilihan tentang akhlak, delapan permainan Pilah Kartu, dan Tantangan 7 hari untuk membiasakan kebaikan.", "Tampilan utamanya baru: satu tombol mulai, sisanya tinggal dipilih."],
+    wali: ["Arena Ilmu (Kuis) kini bukan hanya soal. Petualangan memandu 14 perhentian: menyusun, menyeret kartu, menulis huruf, menirukan bacaan, dan memilih akhir cerita.", "Ada simulasi wudhu, matahari dan waktu sholat, serta tujuh anggota sujud.", "Lima Cerita Pilihan tentang akhlak, delapan permainan Pilah Kartu, dan Tantangan 7 hari untuk membiasakan kebaikan.", "Tampilan utamanya baru: satu tombol mulai, sisanya tinggal dipilih."] },
   { v: "v10.3", tgl: "24 Des 2026", penting: false,
     staf: ["Kasyifatus Saja dilengkapi: bagian yang dulu ditandai titik-titik kini dimuat dengan terjemahnya.", "Kitab fiqih yang sudah menjadi bacaan teks tidak lagi menampilkan foto halaman lama, jadi aplikasi lebih ringan."],
     wali: [] },
