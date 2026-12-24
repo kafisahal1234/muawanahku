@@ -38,9 +38,20 @@ export const samaIsi = (a, b) => BIDANG.every(f => { const x = objek(a[f]), y = 
 
 // halaman baru yang disisipkan di tengah kitab menggeser nomor halaman (daftar `geser`: [kitab, tahap, mulai indeks lama, jumlah halaman])
 export const tahapKitab = (geser, k) => geser.reduce((t, g) => (g[0] === k ? Math.max(t, g[1]) : t), 0);
+// halaman lama dipecah: `lama` = jumlah paragraf tiap halaman lama, `baru` = paragraf pertama tiap halaman baru (nomor urut sekitab)
+function pecahKunci(x, lama, baru) {
+  const awal = lama.reduce((a, n) => [...a, a[a.length - 1] + n], [0]), y = {};
+  Object.keys(x).forEach(key => {
+    const [i, ...j] = key.split("-"); if (isNaN(+i) || awal[+i] === undefined) { y[key] = x[key]; return; }
+    const p = awal[+i] + (j.length ? +j[0] : 0); let h = 0; while (h + 1 < baru.length && baru[h + 1] <= p) h++;
+    y[j.length ? [h, p - baru[h], ...j.slice(1)].join("-") : h] = x[key];
+  });
+  return y;
+}
 export function geserKunci(geser, k, sejak, o) {
   let x = objek(o);
-  geser.filter(g => g[0] === k && g[1] > sejak).forEach(([, , dari, n]) => {
+  geser.filter(g => g[0] === k && g[1] > sejak).forEach(([, , dari, n, baru]) => {
+    if (dari === "pecah") { x = pecahKunci(x, n, baru); return; }
     const y = {}; Object.keys(x).forEach(key => { const [i, ...j] = key.split("-"); if (isNaN(+i)) { y[key] = x[key]; return; } y[[+i >= dari ? +i + n : +i, ...j].join("-")] = x[key]; }); x = y;
   });
   return x;

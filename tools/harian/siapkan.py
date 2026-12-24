@@ -62,7 +62,7 @@ print("bacaan", len(bacaan))
 # Pilihan dibaca satu per satu; kunci = "halaman.blok" di kitab itu.
 KALAM = {
   "hikam": ("Al-Hikam", "Ibnu 'Athaillah", "0.9 1.1 1.7 2.6 3.1 4.2 4.3 5.9 6.3 7.1 7.2 7.5 7.7 10.1 10.8 11.3 14.2 14.3 14.8 19.2 19.7 19.8 20.8 22.5 23.1 23.2 24.1"),
-  "ayyuhal": ("Ayyuhal Walad", "Imam Al-Ghazali", "1.13 1.14 2.2 2.4 3.4 6.1 6.6 8.2 8.4"),
+  "ayyuhal": ("Ayyuhal Walad", "Imam Al-Ghazali", "5.3 6.0 8.0 8.2 11.1 20.1 22.0 28.2 29.1"),
   "tibyan": ("At-Tibyan", "Imam An-Nawawi", "2.1"),
   "talim": ("Ta'limul Muta'allim", "Az-Zarnuji", "1.0 7.5 10.1 11.0 42.2 2.2 2.3 2.4 6.2 6.6 7.1 10.2 10.5 10.8 11.1 11.2 11.4 11.8 12.2 17.4 18.1 19.1 19.2 19.3 19.4 19.12 20.2 20.5 20.6 21.3 21.4 21.13 21.15 22.2 22.5 22.7 23.5 25.4 25.5 25.6 25.9 37.4 39.2 42.3 46.3 46.5 46.6"),
 }
