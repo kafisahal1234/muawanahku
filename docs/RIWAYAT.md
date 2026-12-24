@@ -834,3 +834,5 @@ v9.38 juga: menu **saling terhubung** — hasil Sambung Ayat → Al-Qur'an / taf
 **v14.6 (24 Des 2026), Minhajul 'Abidin tahap 6**: menjaga hati, panjang angan-angan. `betul_6.py`, `t6`. Sisa tahap: sisa nafsu, 'awaridh, bawa'its, qawadih, syukur dan khatimah.
 
 **v14.5 (24 Des 2026), sisa tanda judul**: judul di tengah paragraf (`TENGAH` di `judul_dalam.js`: Al-Bajuri 717), rincian Bidayah yang keliru ditandai judul dikembalikan (`BUKAN`), "باب" yang terpisah dari namanya ikut ditandai, penutup Ta'lim dan Nukhbah dipisah (`PECAH_TUTUP` di `ujung_kitab.js`). Al-Bajuri: awal juz 2 (judul "فصل في أحكام الإقرار" dan paragraf pembukanya) tidak ada di teks hasil baca mesin; jangan dikarang.
+
+**v14.7 (24 Des 2026), Minhajul 'Abidin tahap 7**: dengki, tergesa-gesa, sombong. `betul_7.py`, `t7`. Sisa tahap: sisa nafsu, 'awaridh, bawa'its, qawadih, syukur dan khatimah.
