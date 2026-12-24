@@ -7,7 +7,7 @@ import { UJUNG, LETAK_TUTUP } from "./ujung_kitab.js";
 import { SYARAH_SAFINAH } from "./kasyifah_peta.js"; export { SYARAH_SAFINAH };
 export const halCetakKs = p => p < 13 ? p - 5 : p <= 128 ? p - 7 : p - 9; // cetakan 1298 H: PDF 11–12 ganda dengan 13–14, PDF 129–130 ganda dengan 127–128
 
-// v12.5 halaman kitab + pembukaan/penutup tambahan + penanda tampilan: awalBab = halaman pertama sebuah bab, jns = "buka" (muqaddimah) | "tutup" (penutup)
+// v12.6 halaman kitab + pembukaan/penutup tambahan + penanda tampilan: awalBab = halaman pertama sebuah bab, jns = "buka" (muqaddimah) | "tutup" (penutup)
 const MUKA = /^(muqaddimah|mukadimah|pembukaan|khutbah kitab)( (penulis|juz \d+))?$/i;
 export function halamanDari(m, d) {
   const u = (m.src === "paket" && UJUNG[m.k]) || {}, hal = isiHalaman(m, d); if (!hal) return hal;
