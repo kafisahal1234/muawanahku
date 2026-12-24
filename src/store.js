@@ -1,5 +1,6 @@
 // Penyimpanan: db bersama Claude (artifact) → Firebase (bila dikonfigurasi) → localStorage browser.
-import { FIREBASE_CONFIG, connectFirestore, bacaSesi, tulisSesi, hapusSesi, sudahTerkirim, tandaiBersih, dengarDoc } from "./cloud.js";
+import { FIREBASE_CONFIG, connectFirestore, bacaSesi, tulisSesi, hapusSesi, sudahTerkirim, tandaiBersih, dengarDoc, HAPUS } from "./cloud.js";
+export { HAPUS };
 export const COLS = ["setoran", "absenHalaqah", "motd", "mutabaah", "izin", "bap", "absenKelas", "nilaiMapel", "nilaiTahfidz",
   "kesehatan", "prestasi", "jadwal", "izinGuru", "pengumuman", "dataAwal", "santriEdit", "target", "akun", "hapusAkun", "raporCatatan", "kalender", "log", "staffEdit", "asramaEdit", "halaqahEdit", "profil", "ttd", "tahsin", "tahsinAwal", "mutLibur", "khidmah", "umpanAI", "kabarReaksi", "kabarKomen", "kabarAksi", "album", "albumFoto", "izinAju", "sorotan", "alumni", "sorotan", "story", "storyLihat", "komenSuka", "slide", "simakRumah", "santriRingkas", "hafalanTitik", "dokumen", "kinerjaApresiasi", "rencana", "saran", "survei", "surveiJawab", "alumniKabar", "arsip"];
 // fitur pelengkap: bila server menolak (rules belum di-Publish), fitur itu saja yang kosong — akun tidak dikeluarkan
@@ -36,11 +37,43 @@ export const ONLINE = () => !!FIREBASE_CONFIG && /^https?:$/.test(location.proto
 const OUTBOX = "mk_antrean_v1";
 const bacaAntrean = () => { try { return JSON.parse(localStorage.getItem(OUTBOX) || "[]"); } catch (e) { return []; } };
 const tulisAntrean = l => { try { l.length ? localStorage.setItem(OUTBOX, JSON.stringify(l)) : localStorage.removeItem(OUTBOX); } catch (e) { } };
-function antre(op) { const l = bacaAntrean().filter(x => !(x.col === op.col && x.id === op.id)); l.push(op); tulisAntrean(l); S.antrean = l.length; }
+// v13 satu data: tulisan sebagian (put … {gabung: true}) — hanya kolom yang diubah dikirim (Firestore merge), kolom milik orang lain
+// tidak tertimpa. Objek digabung per kunci (rekursif); nilai HAPUS membuang kolom itu; larik (array) selalu diganti utuh.
+const objekPolos = v => !!v && typeof v === "object" && !Array.isArray(v);
+export function gabungDalam(lama, tambal) {
+  const o = objekPolos(lama) ? { ...lama } : {};
+  Object.entries(tambal || {}).forEach(([k, v]) => { if (v === HAPUS) delete o[k]; else if (objekPolos(v) && Object.keys(v).length) o[k] = gabungDalam(o[k], v); else o[k] = v; });
+  return o;
+}
+// dua tambalan berurutan → satu tambalan (penanda HAPUS dipertahankan)
+const gabungTambal = (a, b) => { const o = { ...(a || {}) }; Object.entries(b || {}).forEach(([k, v]) => { o[k] = objekPolos(v) && Object.keys(v).length && objekPolos(o[k]) ? gabungTambal(o[k], v) : v; }); return o; };
+// tambalan dari `awal` ke `kini`: hanya yang berubah; kunci yang hilang = HAPUS; kosong ("" / null / tidak ada) dianggap sama
+const kosongNilai = v => v == null || v === "";
+export function bedaTambal(awal, kini) {
+  const a = objekPolos(awal) ? awal : {}, b = objekPolos(kini) ? kini : {}, o = {};
+  new Set([...Object.keys(a), ...Object.keys(b)]).forEach(k => {
+    const x = a[k], y = b[k];
+    if (objekPolos(y) && (objekPolos(x) || kosongNilai(x))) { const t = bedaTambal(x, y); if (Object.keys(t).length) o[k] = t; return; }
+    if (y === undefined) { if (!kosongNilai(x)) o[k] = HAPUS; return; }
+    if ((kosongNilai(x) && kosongNilai(y)) || JSON.stringify(x) === JSON.stringify(y)) return;
+    o[k] = y;
+  });
+  return o;
+}
+function antre(op) {
+  const l = bacaAntrean(), i = l.findIndex(x => x.col === op.col && x.id === op.id);
+  if (i >= 0 && op.gabung) { const p = l[i]; op = p.hapus ? { ...op, gabung: false, obj: gabungDalam({}, op.obj) } : p.gabung ? { ...op, obj: gabungTambal(p.obj, op.obj) } : { ...op, gabung: false, obj: gabungDalam(p.obj, op.obj) }; }
+  const sisa = l.filter(x => !(x.col === op.col && x.id === op.id)); sisa.push(op); tulisAntrean(sisa); S.antrean = sisa.length;
+}
+// isi antrean HP ditempelkan ke data koleksi c (tulisan sebagian digabung ke dokumen yang ada)
+function terapAntrean(c) {
+  bacaAntrean().filter(x => !c || x.col === c).forEach(x => { const o = { ...S.data[x.col] };
+    if (x.hapus) delete o[x.id]; else o[x.id] = x.gabung ? gabungDalam(o[x.id], x.obj) : x.obj; S.data[x.col] = o; });
+}
 async function kirimAntrean() {
   const l = bacaAntrean(); if (!l.length || !db) return;
   let ok = 0; const sisa = [];
-  for (const x of l) { try { if (x.hapus) await db.collection("mk_" + x.col).doc(x.id).delete(); else await db.collection("mk_" + x.col).doc(x.id).set(x.obj); ok++; } catch (e) { sisa.push(x); } }
+  for (const x of l) { try { if (x.hapus) await db.collection("mk_" + x.col).doc(x.id).delete(); else if (x.gabung && S.cloud) await db.collection("mk_" + x.col).doc(x.id).set(x.obj, { merge: true }); else await db.collection("mk_" + x.col).doc(x.id).set(x.gabung ? gabungDalam((S.data[x.col] || {})[x.id], x.obj) : x.obj); ok++; } catch (e) { sisa.push(x); } }
   tulisAntrean(sisa); S.antrean = sisa.length; emit();
   if (ok) toast(`${ok} data yang tertunda sudah tersimpan ke database pondok`);
 }
@@ -54,7 +87,7 @@ export async function sambungUlang() {
 }
 export async function initStore() {
   if (!ONLINE()) loadLocal();
-  else { muatKerangka(); bacaAntrean().forEach(x => { if (x.hapus) { const o = { ...S.data[x.col] }; delete o[x.id]; S.data[x.col] = o; } else S.data[x.col] = { ...S.data[x.col], [x.id]: x.obj }; }); }
+  else { muatKerangka(); terapAntrean(); }
   S.antrean = bacaAntrean().length; emit();
   S.mode = "local"; S.note = "Data tersimpan di browser ini saja.";
   let got = null;
@@ -101,7 +134,8 @@ let waliAktif = "";
 // v5.97 hemat kuota tahap 2: catatan harian hanya diunduh sejak awal semester lalu (batas dari logic.js lewat S.hitungBatas;
 // "" = tanpa batas, mis. sampai Juli 2027 karena aplikasi baru dipakai Nov 2026). Data lama tetap di database dan dimuat saat dibuka (mintaLama).
 // Setoran hanya dibatasi bila titik awal hafalan dari server (mk_hafalanTitik) sudah ada — tanpa itu hitungan hafalan tidak lengkap.
-const SARING_TGL = { setoran: "tanggal", absenHalaqah: "tanggal", absenKelas: "tanggal", motd: "tanggal", mutabaah: "tanggal", khidmah: "tanggal", izinGuru: "tanggal", bap: "tanggal", mutLibur: "tanggal", izin: "ts", log: "ts" };
+// v13: BAP tidak dibatasi (dokumennya kecil) — poin pelanggaran & saran tindakan memakai akumulasi sejak awal, jadi semua BAP harus terunduh
+const SARING_TGL = { setoran: "tanggal", absenHalaqah: "tanggal", absenKelas: "tanggal", motd: "tanggal", mutabaah: "tanggal", khidmah: "tanggal", izinGuru: "tanggal", mutLibur: "tanggal", izin: "ts", log: "ts" };
 const nilaiBatas = (c, b) => (SARING_TGL[c] === "ts" ? new Date(b + "T00:00:00+07:00").getTime() : b);
 let batasAktif = "", batasMuat = "", lamaJanji = null, lamaWaliSetoran = false;
 const kolBatas = {}; // koleksi → batas yang dipakai pendengarnya ("" = penuh)
@@ -210,7 +244,7 @@ function dengar(jenis) {
       if (!snap.metadata.fromCache) pending.delete(c);
       if (snap.docs.length) adaIsi = true; belumAda.delete(c); cekCepat();
       if (S.cloud && KOL_KERANGKA.includes(c) && !snap.metadata.fromCache) simpanKerangka();
-      bacaAntrean().filter(x => x.col === c).forEach(x => { if (x.hapus) { const o2 = { ...S.data[c] }; delete o2[x.id]; S.data[c] = o2; } else S.data[c] = { ...S.data[c], [x.id]: x.obj }; });
+      terapAntrean(c);
       if (pending.size === 0 && !S.ready) { S.ready = true; clearTimeout(timer); }
       if (c === "hafalanTitik" && !snap.metadata.fromCache) { titikDariServer = true; if (B) cekTitik(); }
       if (c === "kalender" && !snap.metadata.fromCache && hitungBatas() !== batasAktif) gantiBatas();
@@ -259,7 +293,7 @@ export function dengarWali(sid) {
       err => { console.warn("Biodata ananda belum bisa dibaca:", err && (err.code || err.message)); }); if (typeof u === "function") unsubs.push(u); } }
   Object.keys(SARING_WALI).forEach(c => { const kol = db.collection("mk_" + c); if (typeof kol.where !== "function") return;
     const u = kueriWali(kol, c, sid).onSnapshot(snap => { const o = {}; snap.docs.forEach(d => { o[d.id] = d.data(); }); S.data[c] = o;
-      bacaAntrean().filter(x => x.col === c).forEach(x => { if (x.hapus) { const o2 = { ...S.data[c] }; delete o2[x.id]; S.data[c] = o2; } else S.data[c] = { ...S.data[c], [x.id]: x.obj }; }); emit(); },
+      terapAntrean(c); emit(); },
       err => { console.warn("Catatan ananda belum bisa dibaca (" + c + "):", err && (err.code || err.message)); });
     if (typeof u === "function") unsubs.push(u); });
 }
@@ -318,15 +352,20 @@ export async function urungkan(u) {
   } finally { _sedangUrung = S.sedangUrung = false; }
   toast(lewat ? "Sebagian sudah diubah lagi, jadi tidak dikembalikan." : "Dikembalikan seperti semula", lewat ? "err" : "info");
 }
-export async function put(col, id, obj) {
-  const clean = JSON.parse(JSON.stringify(obj)), sblm = (S.data[col] || {})[id]; delete clean.id; catatUrung(col, id, clean);
+// opsi.gabung: hanya kolom di `obj` yang ditulis (digabung ke dokumen di server); nilai HAPUS membuang kolom.
+// Dipakai bila beberapa orang mengisi bagian berbeda dari dokumen yang sama (absen per santri, nilai per kotak, izin).
+export async function put(col, id, obj, opsi) {
+  const gabung = !!(opsi && opsi.gabung), tambal = JSON.parse(JSON.stringify(obj)), sblm = (S.data[col] || {})[id]; delete tambal.id;
+  const clean = gabung ? gabungDalam(sblm, tambal) : tambal; catatUrung(col, id, clean);
   const catat = () => { try { if (S.jejak) S.jejak(sblm ? "ubah" : "tambah", col, id, sblm, clean); } catch (e) { console.error(e); } return true; }; // v8.97 jejak perubahan otomatis (jejak.js)
   S.data[col] = { ...S.data[col], [id]: clean }; if (S.lama[col] && S.lama[col][id]) S.lama[col] = { ...S.lama[col], [id]: clean }; emit();
-  if (S.mode !== "db" && ONLINE()) { antre({ col, id, obj: clean, ts: Date.now() }); emit(); if (!S._peringatan) { S._peringatan = true; toast("Belum tersambung ke database. Data disimpan sementara di HP dan dikirim otomatis saat tersambung.", "err"); } sambungUlang(); return catat(); }
+  if (S.mode !== "db" && ONLINE()) { antre(gabung ? { col, id, obj: tambal, gabung: true, ts: Date.now() } : { col, id, obj: clean, ts: Date.now() }); emit(); if (!S._peringatan) { S._peringatan = true; toast("Belum tersambung ke database. Data disimpan sementara di HP dan dikirim otomatis saat tersambung.", "err"); } sambungUlang(); return catat(); }
   if (S.mode === "db" && db) {
-    try { await db.collection("mk_" + col).doc(id).set(clean); }
+    // db Claude (artefak) tidak mengenal merge: dokumen hasil gabungan di HP ditulis utuh
+    const tulis = () => (gabung && S.cloud ? db.collection("mk_" + col).doc(id).set(tambal, { merge: true }) : db.collection("mk_" + col).doc(id).set(clean));
+    try { await tulis(); }
     catch (e) {
-      if (e && e.code === "unavailable") { try { await new Promise(r => setTimeout(r, 600 + Math.random() * 600)); await db.collection("mk_" + col).doc(id).set(clean); return catat(); } catch (e2) { } }
+      if (e && e.code === "unavailable") { try { await new Promise(r => setTimeout(r, 600 + Math.random() * 600)); await tulis(); return catat(); } catch (e2) { } }
       if (e && e.code === "quota_exceeded") toast("Penyimpanan demo penuh. Hapus data demo lewat menu Akun.", "err");
       else if (e && e.code === "invalid_argument") { S.readonly = true; toast("Akun Anda hanya bisa melihat, tidak bisa menyimpan.", "err"); }
       else toast("Gagal menyimpan ke server. Coba lagi.", "err");

@@ -12,7 +12,7 @@ const namaBulan = b => { const [y, m] = b.split("-"); return `${BLN[+m - 1]} ${y
 const dk = (n, d) => n.toFixed(d).replace(".", ",");
 export function perolehanBulan(sid, bulan) {
   const recs = L.setoranSantri(sid).filter(r => r.tanggal && r.tanggal.startsWith(bulan));
-  const z = recs.filter(r => r.jenis === "ziyadah" && r.lulus !== false), baris = z.reduce((n, r) => n + (Number(r.baris) || 0), 0);
+  const z = recs.filter(r => r.jenis === "ziyadah" && r.lulus !== false), baris = z.reduce((n, r) => n + (r.lulus ? L.barisBaru(r) : Number(r.baris) || 0), 0); // v13 setoran ganda tidak dihitung dua kali
   return { baris, hal: baris / 15, juz: baris / 300, hari: new Set(z.map(r => r.tanggal)).size, muro: recs.filter(r => r.jenis === "murojaah").length,
     tasmi: recs.filter(r => r.jenis === "tasmi" && r.lulus).map(r => r.juz) };
 }
@@ -70,7 +70,7 @@ export function ziyadahLaporan(s, dari, sampai, tgBaris) {
     else if (L.hafalan(s).siapTasmi) ket.push("Siap ujian kenaikan juz");
     return { juz: "—", jumlah: "—", dari: "—", sampai: "—", ket: ket.join(" · ") || "Belum ada ziyadah", baris: 0 };
   }
-  const baris = z.reduce((n, r) => n + Math.max(0, (r.sesudah || 0) - (r.sebelum || 0)), 0), juzs = [...new Set(z.map(r => r.juz))];
+  const baris = L.jumlahBarisBaru(z), juzs = [...new Set(z.map(r => r.juz))];
   const a = z[0], b = z[z.length - 1];
   if (tasmi.length) ket.push(`Lulus tasmi' Juz ${tasmi.join(", ")}`);
   else if (L.hafalan(s).siapTasmi) ket.push("Siap ujian kenaikan juz");

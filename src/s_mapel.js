@@ -1,6 +1,6 @@
 import { useState, useMemo } from "preact/hooks";
 import { html, nav, useApp, Icon, Tile, LiburTutup, Card, SubHeader, Stat, Row, Pill, Btn, Empty, Field, Seg, StatusPick, Section, Sheet, Bar, AbsenItem, Counts, Hint, AbsenPetunjuk, labelSimpanAbsen } from "./ui.js";
-import { S, all, get, put, toast } from "./store.js";
+import { S, all, get, put, toast, bedaTambal, HAPUS } from "./store.js";
 import { DATA } from "./data.js";
 import * as L from "./logic.js";
 import { AbsenSelesai } from "./common.js";
@@ -50,7 +50,7 @@ export function AbsenKelasPilih({ mapel }) {
 export function AbsenKelas({ jid, kelas, mapel, tgl: t0, ubah }) {
   useApp();
   const tgl = t0 || L.today(), key = L.absenKelasKey(jid, tgl), ex = get("absenKelas", key), list = L.santriKelas(kelas), m = L.mapelById(mapel);
-  const [st, setSt] = useState(() => { const o = {}; list.forEach(s => (o[s.id] = (ex && ex.status[s.id]) || L.absenAwal(s.id))); return o; });
+  const [st, setSt] = useState(() => { const o = {}; list.forEach(s => (o[s.id] = (ex && ex.status[s.id]) || L.absenAwal(s.id, tgl))); return o; });
   const save = async () => {
     const rec = { jadwal: jid, kelas, mapel, guru: (ex && ex.guru) || me().id, tanggal: tgl, status: st, materi: ex ? ex.materi || "" : "", target: ex ? ex.target || "" : "", ts: ex ? ex.ts : Date.now(), ...(ex ? { diubah: { oleh: me().id, ts: Date.now() } } : {}) };
     if (await put("absenKelas", key, rec)) {
@@ -65,7 +65,7 @@ export function AbsenKelas({ jid, kelas, mapel, tgl: t0, ubah }) {
       extra=${html`<${Card} title="Jurnal mengajar" cls="kv-card" right=${html`<button class="link" onClick=${() => nav.go("jurnalKelas", { jid, kelas, mapel, tgl })}>${ex.materi ? "Ubah" : "Isi jurnal"}</button>`}><div class="kv"><span>Materi</span><b class=${ex.materi ? "" : "kosong"}>${ex.materi || "Belum diisi"}</b></div><div class="kv"><span>Target</span><b class=${ex.target ? "" : "kosong"}>${ex.target || "Belum diisi"}</b></div></${Card}>`} />`;
   return html`<${SubHeader} title=${(ex ? "Koreksi Absen Kelas " : "Absen Kelas ") + kelas} sub=${`${m.nama} · ${L.fmtTgl(tgl)}`} />
     <div class="wrap">${ex ? null : html`<${AbsenPetunjuk} />`}<div class="mb8"><${Counts} st=${st} /></div>
-    <${Card} title=${`${list.length} santri`}>${list.map(s => html`<${AbsenItem} s=${s} sub=${L.absenKet(s.id)} value=${st[s.id]} onChange=${v => setSt({ ...st, [s.id]: v })} />`)}</${Card}>
+    <${Card} title=${`${list.length} santri`}>${list.map(s => html`<${AbsenItem} s=${s} sub=${L.absenKet(s.id, tgl)} value=${st[s.id]} onChange=${v => setSt({ ...st, [s.id]: v })} />`)}</${Card}>
     <div class="sticky-act"><${Btn} onClick=${save} icon="check">${ex ? "Simpan perubahan" : labelSimpanAbsen(st)}</${Btn}></div></div>`;
 }
 
@@ -137,8 +137,19 @@ export function NilaiMapel({ mapel, kelas }) {
   const rataProjek = id => { const xs = pl.map(p => (pn[p.id] || {})[id]).filter(x => x !== "" && x != null).map(Number); return xs.length ? Math.round(xs.reduce((a, b) => a + b, 0) / xs.length) : null; };
   const pjLama = id => (lama[id] || {}).projek, hitung = id => L.rumusNilai({ pj: rataProjek(id) ?? pjLama(id), uts: v.pts[id], uas: v.pas[id], aspek: m.aspek.map((_, i) => (asp[id] || {})[i]), hadir: L.kehadiranKelas(id, mapel).pct });
   const akhir = id => hitung(id).akhir;
+  // v13 satu data: yang dikirim hanya kotak nilai yang berubah dibanding isi saat layar dibuka (digabung per kotak di server),
+  // jadi dua guru / dua HP yang mengisi kelas yang sama tidak saling menghapus nilai.
+  const [buka] = useState(() => JSON.parse(JSON.stringify({ ts: ex.ts || 0, d: { projekList: ex.projekList, projekNilai: ex.projekNilai, projek: ex.projek, pts: ex.pts, pas: ex.pas, aspek: ex.aspek } })));
+  const kini = get("nilaiMapel", key), diubahLain = !!kini && (kini.ts || 0) !== buka.ts;
   const save = async () => { const projek = {}; list.forEach(s => { const r = rataProjek(s.id) ?? pjLama(s.id); if (r != null) projek[s.id] = r; });
-    if (await put("nilaiMapel", key, { mapel, kelas, sem: L.kodeSemester(), projekList: pl.map(x => (x.tgl ? x : { ...x, tgl: L.today() })), projekNilai: pn, projek, ...v, aspek: asp, guru: me().id, ts: Date.now() })) { toast("Nilai tersimpan"); nav.back(); } };
+    // nilai santri yang tidak ada di kelas ini lagi (pindah kelas) tidak ikut terhapus: hanya santri di daftar yang dibandingkan
+    const ids = new Set(list.map(x => x.id)), diKelas = o => Object.fromEntries(Object.entries(o || {}).filter(([k]) => ids.has(k)));
+    const lamaD = buka.d, awal = { projekList: lamaD.projekList, projekNilai: Object.fromEntries(Object.entries(lamaD.projekNilai || {}).map(([k, o]) => [k, diKelas(o)])), projek: diKelas(lamaD.projek), pts: diKelas(lamaD.pts), pas: diKelas(lamaD.pas), aspek: diKelas(lamaD.aspek) };
+    const baru = { projekList: pl.map(x => (x.tgl ? x : { ...x, tgl: L.today() })), projekNilai: Object.fromEntries(Object.entries(pn).map(([k, o]) => [k, diKelas(o)])), projek, pts: diKelas(v.pts), pas: diKelas(v.pas), aspek: diKelas(asp) };
+    const tambal = bedaTambal(awal, baru);
+    // projek yang dihapus: seluruh nilainya dibuang (bukan hanya santri di daftar)
+    Object.keys(lamaD.projekNilai || {}).forEach(k => { if (!pn[k]) tambal.projekNilai = { ...(tambal.projekNilai || {}), [k]: HAPUS }; });
+    if (await put("nilaiMapel", key, { mapel, kelas, sem: L.kodeSemester(), ...tambal, guru: me().id, ts: Date.now() }, { gabung: true })) { toast("Nilai tersimpan"); nav.back(); } };
   const tambah = () => { const id = "p" + (Math.max(0, ...pl.map(p => Number(p.id.slice(1)) || 0)) + 1); setEd({ id, nama: `Projek ${pl.length + 1}`, tgl: L.today(), baru: true }); };
   const simpanP = () => { if (!ed.nama.trim()) return; const tgl = ed.tgl || L.today(); if (ed.baru) { setPl([...pl, { id: ed.id, nama: ed.nama.trim(), tgl }]); setPa(ed.id); } else setPl(pl.map(p => (p.id === ed.id ? { ...p, nama: ed.nama.trim(), tgl } : p))); setEd(null); };
   const hapusP = () => { const np = pl.filter(p => p.id !== ed.id), nn = { ...pn }; delete nn[ed.id]; setPl(np); setPn(nn); setPa(np[0] ? np[0].id : null); setEd(null); };
@@ -175,7 +186,7 @@ export function NilaiMapel({ mapel, kelas }) {
         <label><span>UAS</span>${inp(v.pas[s.id], "UAS " + s.nama, x => set("pas", s.id, x))}</label>
         ${m.aspek.map((t, i) => html`<label><span title=${t}>${pend(t)}</span>${inp((asp[s.id] || {})[i], t + " " + s.nama, x => setA(s.id, i, x))}</label>`)}</div></div>`; };
   return html`<${SubHeader} title=${`Nilai ${m.nama} · ${kelas}`} sub=${`${list.length} santri`}><${Seg} items=${[["projek", lbl("Projek", nP)], ["uts", lbl("Tengah Smt", nT)], ["akhir", lbl("Akhir Smt", nA)]]} value=${tab} onChange=${t => { setTab(t); setSaring(false); }} /></${SubHeader}>
-    <div class="wrap nm7"><button class="nm7-impor" onClick=${() => setImp(true)}><${Icon} n="upload" s=${17} /> Isi dari dokumen <small>Excel · foto · PDF</small></button>
+    <div class="wrap nm7">${diubahLain ? html`<div class="note"><${Icon} n="alert" s=${18} /><span><b>Nilai sudah diubah orang lain sejak layar dibuka.</b> Saat disimpan, hanya kotak yang Anda ubah yang ditulis; nilai lain tetap. <button type="button" class="link" onClick=${() => nav.replace("nilaiMapel", { mapel, kelas, muat: Date.now() })}>Muat ulang isian terbaru</button> (isian Anda yang belum disimpan hilang).</span></div>` : null}<button class="nm7-impor" onClick=${() => setImp(true)}><${Icon} n="upload" s=${17} /> Isi dari dokumen <small>Excel · foto · PDF</small></button>
     ${imp ? html`<${ImporNilai} mapel=${mapel} kelas=${kelas} onClose=${() => setImp(false)} onHasil=${pakaiImpor} />` : null}
     ${tab === "projek" ? html`<p class="nm7-ket">Nilai projek = rata-rata projek yang dikerjakan santri. Belum ada nilai projek sama sekali = 0.</p>
       <div class="proj-chips">${pl.map(p => html`<button type="button" class=${"pchip " + (p.id === pa ? "on" : "")} aria-pressed=${p.id === pa} onClick=${() => (p.id === pa ? setEd({ ...p }) : setPa(p.id))}>${p.nama}${p.tgl ? html` <small style="opacity:.7">${L.fmtShort(p.tgl)}</small>` : null}${p.id === pa ? html` <${Icon} n="edit" s=${14} />` : null}</button>`)}

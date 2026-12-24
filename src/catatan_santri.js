@@ -78,7 +78,16 @@ function FormSehat({ f0, list, onClose }) {
 }
 const teksSehat = r => [r.penanganan === "berobat" ? `Izin berobat${r.tempat ? " ke " + r.tempat : ""}` : "Istirahat di asrama", r.obat && "Obat: " + r.obat].filter(Boolean).join(" · ");
 const BarisSehat = ({ r, nama, onClick }) => html`<button type="button" class="row cs-br" disabled=${!onClick} onClick=${onClick}><span class="row-t"><b>${nama ? L.santriAman(r.santri).nama : r.keluhan}</b>
-  <small>${nama ? r.keluhan + " · " : ""}sejak ${L.fmtTgl(r.mulai)}</small><small>${teksSehat(r)}</small></span><span class=${"cs-tanda " + (r.sembuh ? "baik" : "sakit")}>${r.sembuh ? `Sembuh, ${lamaSakit(r)}` : `Hari ke-${parseInt(lamaSakit(r), 10)}`}</span></button>`;
+  <small>${nama ? r.keluhan + " · " : ""}sejak ${L.fmtTgl(r.mulai)}</small><small>${teksSehat(r)}</small>${L.sakitPerluKonfirmasi(r) ? html`<small class="t-red">Perlu dicek: masih sakit atau sudah sembuh?</small>` : null}</span><span class=${"cs-tanda " + (r.sembuh ? "baik" : "sakit")}>${r.sembuh ? `Sembuh, ${lamaSakit(r)}` : `Hari ke-${parseInt(lamaSakit(r), 10)}`}</span></button>`;
+// v13 konfirmasi sekali ketuk untuk catatan sakit > 7 hari: "Sudah sembuh" (hari ini) atau "Masih sakit" (dicek hari ini, ditanya lagi 7 hari lagi)
+async function konfirmasiSakit(r, sembuh) {
+  const isi = sembuh ? { sembuh: L.today() } : { dicek: L.today() };
+  if (await put("kesehatan", r.id, { ...isi, diubah: { oleh: me().id, ts: L.kini() } }, { gabung: true })) {
+    await logUbah("ubah", "kesehatan", r.id, `Kesehatan ${L.santriAman(r.santri).nama}: ${sembuh ? "sudah sembuh" : "masih sakit"}`, r);
+    toast(sembuh ? "Alhamdulillah, ditandai sembuh" : "Tercatat masih sakit");
+  }
+}
+const KonfirmasiSakit = ({ r }) => html`<div class="btn-row cs-konf" style="margin:-2px 0 10px"><${Btn} kind="ghost" onClick=${() => konfirmasiSakit(r, false)}>Masih sakit</${Btn}><${Btn} icon="check" onClick=${() => konfirmasiSakit(r, true)}>Sudah sembuh</${Btn}></div>`;
 
 export function Kesehatan({ p, aid }) {
   useApp();
@@ -87,9 +96,9 @@ export function Kesehatan({ p, aid }) {
   return html`<${SubHeader} title="Kesehatan Santri" sub=${aid ? "Asrama " + L.asramaAman(aid).nama : p && p !== "all" ? "Pondok " + p : "Semua santri"}>
       <${Seg} items=${[["kini", `Sedang sakit (${sakit.length})`], ["lalu", "Sudah sembuh"]]} value=${tab} onChange=${setTab} /></${SubHeader}>
     <div class="wrap cs"><${Btn} icon="plus" onClick=${() => setF({ santri: "", mulai: L.today(), keluhan: "", penanganan: "istirahat", tempat: "", obat: "", sembuh: "" })}>Catat santri sakit</${Btn}>
-      <${Card}>${tampil.length ? html`<div class="list">${tampil.slice(0, 100).map(r => html`<${BarisSehat} key=${r.id} r=${r} nama=${true} onClick=${() => setF({ ...r })} />`)}</div>`
+      <${Card}>${tampil.length ? html`<div class="list">${tampil.slice(0, 100).map(r => html`<${BarisSehat} key=${r.id} r=${r} nama=${true} onClick=${() => setF({ ...r })} />${L.sakitPerluKonfirmasi(r) ? html`<${KonfirmasiSakit} key=${r.id + "k"} r=${r} />` : null}`)}</div>`
         : html`<${Empty} t=${tab === "kini" ? "Alhamdulillah, tidak ada santri yang sakit." : "Belum ada riwayat."} icon="check" />`}</${Card}>
-      <p class="cs-ket">Selama belum ditandai sembuh, santri ini otomatis berstatus Sakit saat guru membuka absen (paling lama 7 hari sejak catatan terakhir). Guru tetap bisa mengubahnya.</p></div>
+      <p class="cs-ket">Selama belum ditandai sembuh, santri ini otomatis berstatus Sakit saat guru membuka absen, dan mutaba'ah yang kosong pada hari sakit tidak dinilai. Guru tetap bisa mengubah absennya. Catatan lebih dari 7 hari tanpa tanda sembuh perlu dicek: masih sakit atau sudah sembuh?</p></div>
     ${f ? html`<${FormSehat} f0=${f} list=${list} onClose=${() => setF(null)} />` : null}`;
 }
 
@@ -133,7 +142,7 @@ export function KartuCatatan({ s }) {
 }
 export function KesehatanWali({ s }) {
   const l = kesehatanSantri(s.id); if (!l.length) return null;
-  const kini = l.find(r => !r.sembuh);
+  const kini = L.sakitAktif(s.id); // wali: catatan yang belum ditandai sembuh tetap "Belum sembuh" (tanpa tanda perlu dicek)
   return html`<section class="wl-card cs"><header class="wl-h"><div><small>Kesehatan</small><b>${kini ? "Ananda sedang sakit" : "Alhamdulillah, ananda sehat"}</b></div></header>
     <div class="wl-list">${l.slice(0, 10).map(r => html`<div key=${r.id} class="wl-row"><span class=${"wl-ic " + (r.sembuh ? "hijau" : "emas")}><${Icon} n=${r.sembuh ? "check" : "alert"} s=${18} /></span>
       <span class="wl-kt"><b>${r.keluhan}</b><small>${L.fmtTgl(r.mulai)} · ${teksSehat(r)}</small></span><em class=${r.sembuh ? "hijau" : "emas"}>${r.sembuh ? "Sembuh" : "Belum sembuh"}</em></div>`)}</div></section>`;

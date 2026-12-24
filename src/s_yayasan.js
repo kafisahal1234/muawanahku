@@ -45,7 +45,7 @@ export function angkaKurikulum(p, jenis) {
 }
 export function angkaKesantrian(p, jenis) {
   const { rg, dalam, ss, ids } = konteks(p, jenis);
-  const iz = all("izin").filter(i => ids.has(i.santri) && dalam(i.keluar));
+  const iz = all("izin").filter(i => ids.has(i.santri) && i.jenis !== "Skorsing" && dalam(i.keluar)); // v13 skorsing bukan izin keluar
   const bap = all("bap").filter(b => ids.has(b.santri) && dalam(b.tanggal));
   const tingkat = ["Ringan", "Sedang", "Berat"].map(t => [t, bap.filter(b => (b.tingkat || "Ringan") === t).length]);
   const mut = ss.map(x => L.mutPersen(x.id, rg));

@@ -602,18 +602,34 @@ export function capaianJuz(s) {
   const juz = aw.dataAwal && aw.awalSemHal != null ? halSemester(s) / 20 : DATA.urutanJuz.reduce((x, j) => x + Math.max(0, b(j) - a(j)), 0), t = targetSemester();
   return { juz: Math.round(juz * 100) / 100, target: t, pct: Math.min(100, Math.round((juz / t) * 100)), tercapai: juz >= t, kurang: Math.max(0, Math.round((t - juz) * 10) / 10) };
 }
+// v13 hafalan baru dihitung dari KEMAJUAN POSISI: setoran ziyadah lulus santri diputar ulang menurut urutan input (ts);
+// baris yang sudah pernah tercapai tidak dihitung lagi (setoran ganda dari dua HP / antrean luring / susulan). Satu-satunya
+// cara menjumlah hafalan baru dalam periode (rekap, laporan bulanan, Hari Ini, wali).
+let _bb = { ref: null, map: new Map() };
+export function barisBaru(r) {
+  if (!r || r.jenis !== "ziyadah" || !r.lulus) return 0;
+  if (_bb.ref !== S.data.setoran) _bb = { ref: S.data.setoran, map: new Map() };
+  let m = _bb.map.get(r.santri);
+  if (!m) { m = new Map(); const maks = {};
+    setoranSantri(r.santri).forEach(x => { if (x.jenis !== "ziyadah" || !x.lulus || !x.juz) return;
+      const atas = Math.min(juzLines(x.juz), Number(x.sesudah) || 0), dari = Math.max(maks[x.juz] || 0, Number(x.sebelum) || 0);
+      m.set(x.id, Math.max(0, atas - dari)); maks[x.juz] = Math.max(maks[x.juz] || 0, atas); });
+    _bb.map.set(r.santri, m); }
+  return m.has(r.id) ? m.get(r.id) : Math.max(0, (Number(r.sesudah) || 0) - (Number(r.sebelum) || 0));
+}
+export const jumlahBarisBaru = l => l.reduce((n, r) => n + barisBaru(r), 0);
 // Perkembangan hafalan dalam periode: dari setoran ziyadah lulus & tasmi' lulus bertanggal dalam rentang
 export function hafalanDalam(sid, rg) {
   const r = rentangHitung(rg); if (r.kosong) return { baris: 0, setor: 0, tasmi: [], hari: 0 };
   const l = setoranSantri(sid).filter(x => x.tanggal >= r.dari && x.tanggal <= r.sampai);
   const z = l.filter(x => x.jenis === "ziyadah" && x.lulus), hariSetor = new Set(z.map(x => x.tanggal)).size;
-  return { baris: z.reduce((n, x) => n + Math.max(0, (x.sesudah || 0) - (x.sebelum || 0)), 0), setor: z.length, hari: hariSetor, tasmi: l.filter(x => x.jenis === "tasmi" && x.lulus).map(x => x.juz) };
+  return { baris: jumlahBarisBaru(z), setor: z.length, hari: hariSetor, tasmi: l.filter(x => x.jenis === "tasmi" && x.lulus).map(x => x.juz) };
 }
 // Kesantrian dalam periode: izin, terlambat kembali, BAP, poin MOTD
 export function kesantrianDalam(sid, rg) {
   const r = rentangHitung(rg), inR = t => t && t.slice(0, 10) >= r.dari && t.slice(0, 10) <= r.sampai;
   if (r.kosong) return { izin: 0, telat: 0, bap: 0, poinBap: 0, poinMotd: 0 };
-  const iz = all("izin").filter(i => i.santri === sid && inR(i.keluar)), bap = all("bap").filter(b => b.santri === sid && inR(b.tanggal));
+  const iz = all("izin").filter(i => i.santri === sid && i.jenis !== "Skorsing" && inR(i.keluar)), bap = all("bap").filter(b => b.santri === sid && inR(b.tanggal));
   const pm = motdCatatan(sid).filter(c => inR(c.tanggal)).reduce((n, c) => n + c.poin, 0);
   return { izin: iz.length, telat: iz.filter(i => i.telat || terlambat(i)).length, bap: bap.length, poinBap: bap.reduce((n, b) => n + (b.poin || 0), 0), poinMotd: pm };
 }
@@ -647,19 +663,39 @@ export function kunci(s, tgl = today()) {
   if (h.siapTasmi) return { kunci: true, alasan: `Tasmi' Juz ${h.aktif} dulu` };
   const prev = addDays(weekStart(tgl), -7), m = manzilWeek(s, prev);
   if (m && !m.lulus) return { kunci: true, alasan: "Manzil pekan lalu belum lulus" };
-  if (ziyadahHari(s.id, tgl).some(r => r.lulus)) return { kunci: true, sudah: true, alasan: "Sudah setor ziyadah hari ini" };
+  if (ziyadahHari(s.id, tgl).some(r => r.lulus)) return { kunci: true, sudah: true, alasan: tgl === today() ? "Sudah setor ziyadah hari ini" : `Sudah setor ziyadah untuk ${fmtTgl(tgl)}` };
   return { kunci: false };
 }
+// v13 ziyadah susulan: kemarin dan dua hari lalu (H-2) yang ada halaqah-nya, bukan Sabtu (khusus manzil), sejak aplikasi dipakai
+export const SUSULAN_ZIYADAH_HARI = 2;
+export function tglSusulanZiyadah(p, tgl = today()) { const o = []; for (let i = 1; i <= SUSULAN_ZIYADAH_HARI; i++) { const t = addDays(tgl, -i); if (t >= (setelan().mulaiPakai || "") && !khususManzil(t) && adaHalaqah(t, p)) o.push(t); } return o; }
 
 // ---------------- izin ----------------
 export function izinAktif(sid) {
   return all("izin").filter(i => (!sid || i.santri === sid) && i.status === "aktif");
 }
 export function sedangIzin(sid) { return izinAktif(sid).length > 0; }
-// v9.4: santri yang tercatat sakit (menu Kesehatan) otomatis berstatus S di absen, paling lama 7 hari sejak catatan terakhir
-export const sedangSakit = sid => all("kesehatan").some(r => r.santri === sid && !r.sembuh && r.mulai <= today() && kini() - Math.max(r.ts || 0, (r.diubah || {}).ts || 0) < 7 * 864e5);
-export const absenAwal = sid => (sedangIzin(sid) ? "I" : sedangSakit(sid) ? "S" : "H");
-export const absenKet = sid => (sedangIzin(sid) ? "Sedang izin · otomatis" : sedangSakit(sid) ? "Tercatat sakit · otomatis" : null);
+// v13 satu arti "sedang sakit": catatan Kesehatan yang mencakup tanggal itu (mulai ≤ tgl, belum sembuh atau sembuh sesudah tgl).
+// Dipakai absen (otomatis S), mutaba'ah (hari kosong tidak dinilai), Hari Ini, Kesantrian, dan wali. Tidak lagi hilang sendiri
+// sesudah 7 hari: catatan > 7 hari tanpa tanda sembuh menjadi "perlu konfirmasi" (masih sakit atau sudah sembuh?) bagi pengurus.
+export const SAKIT_KONFIRMASI_HARI = 7;
+let _idxSakit = { ref: null, map: null };
+function indeksSakit() {
+  const ref = S.data.kesehatan; if (_idxSakit.ref !== ref || !_idxSakit.map) { const m = new Map();
+    all("kesehatan").forEach(r => { if (!r.santri || !r.mulai) return; let l = m.get(r.santri); if (!l) m.set(r.santri, (l = [])); l.push(r); });
+    m.forEach(l => l.sort((a, b) => b.mulai.localeCompare(a.mulai) || (b.ts || 0) - (a.ts || 0))); _idxSakit = { ref, map: m }; }
+  return _idxSakit.map;
+}
+export const sakitAktif = (sid, tgl = today()) => (indeksSakit().get(sid) || []).find(r => r.mulai <= tgl && (!r.sembuh || r.sembuh > tgl)) || null;
+// belum ditandai sembuh dan sudah lebih dari 7 hari sejak mulai (atau sejak terakhir dikonfirmasi "masih sakit")
+export const hariSakit = r => Math.round((parseYmd(today()) - parseYmd(r.dicek && r.dicek > r.mulai ? r.dicek : r.mulai)) / 864e5);
+export const sakitPerluKonfirmasi = r => !!r && !r.sembuh && hariSakit(r) > SAKIT_KONFIRMASI_HARI;
+export const sedangSakit = (sid, tgl) => !!sakitAktif(sid, tgl);
+// v13 izin pada tanggal absen: hari ini = izin yang masih berlaku & sudah dimulai; tanggal lampau = izin yang mencakup tanggal itu
+const izinUntukAbsen = (sid, tgl) => (!tgl || tgl >= today() ? izinAktif(sid).some(i => !i.keluar || ymd(new Date(i.keluar)) <= (tgl || today())) : izinPadaTgl(sid, tgl));
+export const absenAwal = (sid, tgl) => (izinUntukAbsen(sid, tgl) ? "I" : sakitAktif(sid, tgl || today()) ? "S" : "H");
+export const absenKet = (sid, tgl) => { if (izinUntukAbsen(sid, tgl)) return "Sedang izin · otomatis"; const r = sakitAktif(sid, tgl || today());
+  return r ? (sakitPerluKonfirmasi(r) ? `Tercatat sakit sejak ${fmtShort(r.mulai)} · perlu dicek` : "Tercatat sakit · otomatis") : null; };
 // v9.4 guru pengganti: izin ustadz lain pada tanggal itu yang ditugaskan ke akun ini (izinGuru.pengganti)
 export const isiPengganti = (lama, id) => (id ? { pengganti: id, penggantiTs: lama && lama.pengganti === id ? lama.penggantiTs || kini() : kini() } : { pengganti: "" });
 export const izinGuruPada = tgl => all("izinGuru").filter(i => i.tanggal === tgl).map(i => i.guru);
@@ -864,7 +900,7 @@ export const izinPadaTgl = (sid, tgl) => (indeksIzin().get(sid) || []).some(([a,
 // alasan sah sebuah hari kosong tidak dihitung untuk santri (null = tetap dihitung)
 export function alasanTidakDinilai(sid, tgl) {
   const s = santriById(sid); const b = s && mutTidakDinilai(s.asrama, tgl); if (b) return b.alasan;
-  return izinPadaTgl(sid, tgl) ? "Santri sedang izin" : null;
+  return izinPadaTgl(sid, tgl) ? "Santri sedang izin" : sakitAktif(sid, tgl) ? "Santri sakit" : null;
 }
 export function hariMutSantri(sid, rg) {
   const sn = santriById(sid), semua = hariAktifDalam(rg, "mutabaah", sn ? pondokOfSantri(sn) : undefined), dinilai = semua.filter(t => get("mutabaah", mutKey(sid, t)) || !alasanTidakDinilai(sid, t));
@@ -975,7 +1011,7 @@ export function tahfidzDalam(sid, rg) {
   if (r.kosong) return o;
   const dlm = x => x.tanggal >= r.dari && x.tanggal <= r.sampai, l = setoranSantri(sid).filter(dlm);
   const z = l.filter(x => x.jenis === "ziyadah" && x.lulus), m = l.filter(x => x.jenis === "murojaah"), n = l.filter(x => x.jenis === "manzil"), t = l.filter(x => x.jenis === "tasmi");
-  o.zBaris = z.reduce((a, x) => a + Math.max(0, (x.sesudah || 0) - (x.sebelum || 0)), 0); o.zSetor = z.length; o.zHari = new Set(z.map(x => x.tanggal)).size;
+  o.zBaris = jumlahBarisBaru(z); o.zSetor = z.length; o.zHari = new Set(z.map(x => x.tanggal)).size;
   o.muro = m.length; o.muroHal = m.reduce((a, x) => a + Math.max(1, (Number(x.halSampai) || 0) - (Number(x.halDari) || 0) + 1), 0); o.muroNilai = rata0(m.map(x => x.nilai));
   o.manzil = n.length; o.manzilNilai = rata0(n.map(x => x.nilai));
   o.tasmiUji = t.length; o.tasmiLulus = t.filter(x => x.lulus).map(x => x.juz);
@@ -991,7 +1027,8 @@ export function shalatDalam(sid, rg) {
 }
 export function izinDalam(sid, rg) {
   const r = rentangHitung(rg); if (r.kosong) return { n: 0, telat: 0, list: [] };
-  const list = all("izin").filter(i => i.santri === sid && i.keluar && ymd(new Date(i.keluar)) >= r.dari && ymd(new Date(i.keluar)) <= r.sampai);
+  // v13: skorsing (dari BAP) bukan izin keluar/pulang — sudah terhitung sebagai pelanggaran
+  const list = all("izin").filter(i => i.santri === sid && i.jenis !== "Skorsing" && i.keluar && ymd(new Date(i.keluar)) >= r.dari && ymd(new Date(i.keluar)) <= r.sampai);
   return { n: list.length, telat: list.filter(i => i.telat || terlambat(i)).length, list };
 }
 
