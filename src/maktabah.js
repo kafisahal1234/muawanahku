@@ -46,7 +46,7 @@ const URUT_ST = { lengkap: 0, aplikasi: 0, bertahap: 1, teks: 2, rujukan: 3, seg
 const KITAB_URUT = [...KITAB].sort((a, b) => nomorFan(a) - nomorFan(b) || URUT_ST[a.status] - URUT_ST[b.status]);
 export const daftarKitab = () => (tamu() ? KITAB_URUT.filter(m => m.status !== "rujukan") : KITAB_URUT);
 const bisaDibaca = m => m && (m.src === "paket" || m.src === "arbain" || m.src === "teks");
-export const satuan = m => ({ jazariyah: "bab", arbain: "hadits", talim: "halaman", ihya: "halaman", umdah: "bab", kasyifah: "halaman", aqidah: "bagian", baiquniyah: "bagian", waraqat: "bagian", nukhbah: "bagian", ajurumiyah: "bab", tashrif: "bagian", ayyuhal: "bagian", hikam: "bagian", hidayah: "bagian", nashaih: "halaman", lubb: "bagian", adabdunya: "bagian", nawabigh: "bagian", minhajul: "bagian", jalalain: "surah", bulugh: "bab", riyadh: "bab" }[m.k] || (m.src === "teks" ? "halaman" : "fasal"));
+export const satuan = m => ({ jazariyah: "bab", arbain: "hadits", talim: "halaman", ihya: "halaman", umdah: "bab", kasyifah: "halaman", aqidah: "bagian", baiquniyah: "bagian", waraqat: "bagian", nukhbah: "bagian", ajurumiyah: "bab", tashrif: "bagian", ayyuhal: "bagian", hikam: "bagian", hidayah: "bagian", nashaih: "halaman", futuhat: "halaman", lubb: "bagian", adabdunya: "bagian", nawabigh: "bagian", minhajul: "bagian", jalalain: "surah", bulugh: "bab", riyadh: "bab" }[m.k] || (m.src === "teks" ? "halaman" : "fasal"));
 
 // ---------- pengaturan baca ----------
 const UK_MIN = 70, UK_MAKS = 240, batasUk = u => Math.max(UK_MIN, Math.min(UK_MAKS, u));
