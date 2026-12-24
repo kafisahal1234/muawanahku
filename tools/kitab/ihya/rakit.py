@@ -8,7 +8,7 @@ src = json.load(open(os.path.join(D, "src.json")))
 baris = [r for f in sorted(glob.glob(os.path.join(D, "i?.json"))) for r in json.load(open(f))]
 # iNN.txt (sejak bagian ke-5): "# bagian | judul | judul Arab" = halaman baru · baris Arab lalu baris terjemah · "~ shatr1 ~ shatr2" lalu terjemah.
 # Nomor halaman n mengikuti urutan berkas dan TIDAK boleh bergeser (dirujuk bank & BAB_FASAL); urutan baca diatur BAG.
-for f in sorted(glob.glob(os.path.join(D, "i[0-9][0-9].txt"))):
+for f in sorted(glob.glob(os.path.join(D, "[ij][0-9][0-9].txt"))):
     T = [x.strip() for x in open(f, encoding="utf-8") if x.strip()]; i = 0
     while i < len(T):
         if T[i][0] == "#": baris.append(["#"] + [x.strip() for x in T[i][1:].split("|")]); i += 1; continue
@@ -124,7 +124,14 @@ BAG = [("muqad", "Muqaddimah", "خُطْبَةُ الْكِتَابِ"), ("ilmu1
        ("hal4", "Halal dan Haram, bab 4: Melepaskan diri dari harta zalim", "خُرُوْجُ التَّائِبِ عَنِ الْمَظَالِمِ الْمَالِيَّةِ"),
        ("hal5", "Halal dan Haram, bab 5: Pemberian penguasa", "إِدْرَارَاتُ السَّلَاطِيْنِ وَصِلَاتُهُمْ"),
        ("hal6", "Halal dan Haram, bab 6: Bergaul dengan penguasa zalim", "مُخَالَطَةُ السَّلَاطِيْنِ الظَّلَمَةِ"),
-       ("hal7", "Halal dan Haram, bab 7: Masalah lepas", "مَسَائِلُ مُتَفَرِّقَةٌ")]
+       ("hal7", "Halal dan Haram, bab 7: Masalah lepas", "مَسَائِلُ مُتَفَرِّقَةٌ"),
+       ("ulf0", "Persaudaraan: Muqaddimah", "كِتَابُ آدَابِ الْأُلْفَةِ وَالْأُخُوَّةِ"),
+       ("ulf1", "Persaudaraan, bab 1: Keutamaan dan syaratnya", "فَضِيْلَةُ الْأُلْفَةِ وَالْأُخُوَّةِ"),
+       ("ulf2", "Persaudaraan, bab 2: Hak-hak sahabat", "حُقُوْقُ الْأُخُوَّةِ وَالصُّحْبَةِ"),
+       ("ulf3", "Persaudaraan, bab 3: Hak muslim, tetangga, dan keluarga", "حَقُّ الْمُسْلِمِ وَالرَّحِمِ وَالْجِوَارِ"),
+       ("uzl0", "'Uzlah: Muqaddimah", "كِتَابُ آدَابِ الْعُزْلَةِ"),
+       ("uzl1", "'Uzlah, bab 1: Pendapat ulama dan alasannya", "نَقْلُ الْمَذَاهِبِ وَالْحُجَجِ"),
+       ("uzl2", "'Uzlah, bab 2: Manfaat, bahaya, dan adabnya", "فَوَائِدُ الْعُزْلَةِ وَغَوَائِلُهَا")]
 d = {"id": "ihya", "judul": "Ihya' Ulumiddin", "ar": "إِحْيَاءُ عُلُوْمِ الدِّيْنِ", "satuan": "Halaman", "bagian": [{"id": i, "j": j, "ar": a, "fasal": [f["n"] for f in fasal if f["b"] == i]} for i, j, a in BAG if tulis[i]],
      "fasal": [{k: v for k, v in f.items() if k != "b"} for f in fasal]}
 OUT = os.path.join(D, "../../../src/kitab_ihya.js")
