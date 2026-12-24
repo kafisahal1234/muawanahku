@@ -6,6 +6,7 @@ import { toast } from "./store.js";
 import { pelakuSaya } from "./maktabah_coret.js";
 import { pasangHurufKitab } from "./huruf_kitab.js";
 import { muatPaket } from "./paket.js";
+import { warnaKitab } from "./sampul.js";
 import { Kepala, Sampul, useIsi, satuan, riwayat, daftarKitab } from "./maktabah.js";
 import { bagianKitab, soalBagian } from "./belajar_soal.js";
 import { pantauCoret, tarikCoret, bukaCoret, tutupCoret } from "./coret_akun.js";
@@ -79,7 +80,7 @@ function BelajarSatu({ k }) {
   if (!bisa(m)) return html`<div class="mk"><${Kepala} judul="Belajar kitab" /><div class="wrap"><p class="bt-pet">Kitab ini belum bisa dipelajari dengan target harian.</p></div></div>`;
   const o = isiBelajar(k), r = hal && ringkasBelajar(k, hal, o);
   return html`<div class="mk bjr"><${Kepala} judul=${m.judul} sub="Belajar tiap hari" />
-    ${!hal ? html`<div class="wrap">${err ? html`<p class="bt-pet">${err}</p>` : html`<${Kerangka} n=${6} />`}</div>` : html`<div class="wrap bjr-isi" style=${`--w:${m.w || "#0F6B4A"}`}>
+    ${!hal ? html`<div class="wrap">${err ? html`<p class="bt-pet">${err}</p>` : html`<${Kerangka} n=${6} />`}</div>` : html`<div class="wrap bjr-isi" style=${`--w:${warnaKitab(m)}`}>
       <div class="bjr-kiri">
         ${r.t ? html`<${HariIni} m=${m} hal=${hal} r=${r} /><${TujuhHari} m=${m} r=${r} />` : html`<${MulaiBelajar} m=${m} hal=${hal} onMulai=${(t, n) => { mulaiBelajar(k, t, n); segar(); window.scrollTo(0, 0); }} />`}
         ${r.t ? html`<section class="mk-kartu bjr-atur"><p><b>${r.sudah} dari ${hal.length} ${satuan(m)}</b> sudah dibaca</p><i style=${`--isi:${r.sudah / hal.length}`}></i>
