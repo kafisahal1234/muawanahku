@@ -9,9 +9,12 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
-  { v: "v12.8", tgl: "24 Des 2026", penting: false,
+  { v: "v12.9", tgl: "24 Des 2026", penting: false,
     staf: ["Maktabah: Minhajul 'Abidin karya Imam Al-Ghazali, mukadimah, Tanjakan Ilmu, dan Tanjakan Taubat, berharakat dan diterjemah. Lima tanjakan berikutnya menyusul. Disusun dengan bantuan AI, perlu dicek kembali."],
     wali: ["Maktabah: Minhajul 'Abidin karya Imam Al-Ghazali, mukadimah, Tanjakan Ilmu, dan Tanjakan Taubat, berharakat dan diterjemah. Lima tanjakan berikutnya menyusul. Disusun dengan bantuan AI, perlu dicek kembali."] },
+  { v: "v12.8", tgl: "24 Des 2026", penting: false,
+    staf: ["Maktabah diperbaiki: paragraf yang tampil dua kali di Bidayatul Hidayah dibuang, dan terjemah yang terpotong di 'Umdatul Ahkam, Fathul Qarib, dan Al-Ajurumiyah dilengkapi."],
+    wali: ["Maktabah diperbaiki: paragraf yang tampil dua kali di Bidayatul Hidayah dibuang, dan terjemah yang terpotong di 'Umdatul Ahkam, Fathul Qarib, dan Al-Ajurumiyah dilengkapi."] },
   { v: "v12.7", tgl: "24 Des 2026", penting: false,
     staf: ["Maktabah: Nashaihul 'Ibad kini memuat syarah asli Syekh Nawawi sampai akhir Bab 5, beserta terjemahnya. Harakat dan terjemah disusun dengan bantuan AI, perlu dicek kembali."],
     wali: ["Maktabah: Nashaihul 'Ibad kini memuat syarah asli Syekh Nawawi sampai akhir Bab 5, beserta terjemahnya. Harakat dan terjemah disusun dengan bantuan AI, perlu dicek kembali."] },
