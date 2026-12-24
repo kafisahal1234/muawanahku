@@ -14,4 +14,7 @@ HAL = [(1, "Kemuliaan Ilmu", "شَرَفُ الْعِلْمِ"),
        (250, "Sebab Tulisan Sulit Dibaca", "مَوَانِعُ قِرَاءَةِ الْخَطِّ"),
        (272, "Mengatur Diri dan Syarat Ilmu", "سِيَاسَةُ النَّفْسِ وَشُرُوْطُ الْعِلْمِ"),
        (295, "Adab Pelajar", "أَدَبُ الْمُتَعَلِّمِ"),
-       (324, "Kritis, Bertanya, dan Memilih Guru", "السُّؤَالُ وَالْأَخْذُ عَنِ الْعُلَمَاءِ")]
+       (326, "Kritis, Bertanya, dan Memilih Guru", "السُّؤَالُ وَالْأَخْذُ عَنِ الْعُلَمَاءِ"),
+       (350, "Adab Ulama: Rendah Hati", "تَوَاضُعُ الْعُلَمَاءِ"),
+       (368, "Berani Berkata Tidak Tahu", "قَوْلُ لَا أَدْرِيْ"),
+       (389, "Mengamalkan Ilmu", "الْعَمَلُ بِالْعِلْمِ")]
