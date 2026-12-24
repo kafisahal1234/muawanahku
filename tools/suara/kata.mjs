@@ -1,4 +1,4 @@
-// v10.8 rekam ulang: suara per tokoh cerita, pemandu dan sorakan lebih riang
+// v10.8 rekam ulang: suara per tokoh cerita, pemandu dan sorakan lebih riang (dua kalimat Inggris yang tertunda ikut dilengkapi)
 // v9.49 Daftar kalimat yang direkam untuk kuis (Google Cloud Text-to-Speech, suara Indonesia).
 //  k = kelompok (sorak, dipilih acak di aplikasi) atau "" (kalimat tetap, dicari lewat sidik teksnya)
 //  g = gaya bicara untuk suara ekspresif; tanpa g = suara biasa (pembaca soal)

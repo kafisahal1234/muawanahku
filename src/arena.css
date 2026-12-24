@@ -65,3 +65,4 @@ html[data-tema=gelap] .pt-dlg b{color:#9CD9C6}
 @media (min-width:700px){.kl .t-beranda .pt-ragam{grid-template-columns:repeat(3,1fr)}}
 @media (min-width:900px){.tg-bb ol{grid-template-columns:1fr 1fr}.bl-daftar-t{grid-template-columns:1fr 1fr}.pk-tangga{grid-template-columns:repeat(5,1fr)}.pk-tangga li{flex-direction:column;text-align:center}.tg-hero{padding:20px 24px}}
 @media (prefers-reduced-motion:reduce){.ad-foto img,.pt-film>svg.ad,.ad-aktif,.tg-hero-gb span,.tg-main{animation:none}}
+.pt-ragam .gb{overflow:hidden}.pt-ragam .gb>svg:not(.ad),.pt-ragam .gb>img{max-height:66px;width:auto;max-width:100%}.pt-ragam .gb .kbn-pohon{height:74px;width:auto}
