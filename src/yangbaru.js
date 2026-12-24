@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v10.9", tgl: "24 Des 2026", penting: false,
+    staf: ["Maktabah: 'Umdatul Ahkam, 423 hadits hukum berharakat dan diterjemah"],
+    wali: ["Maktabah: 'Umdatul Ahkam, 423 hadits hukum berharakat dan diterjemah"] },
   { v: "v10.8", tgl: "24 Des 2026", penting: false,
     staf: ["Kitab Ihya' di Maktabah bertambah: Akhlak Nabi (akhlak, adab, rupa, dan mukjizat Rasulullah), 24 halaman berharakat dan diterjemah. Terjemahnya disusun dengan bantuan AI, perlu dicek kembali."],
     wali: ["Kitab Ihya' di Maktabah bertambah: Akhlak Nabi (akhlak, adab, rupa, dan mukjizat Rasulullah), 24 halaman berharakat dan diterjemah. Terjemahnya disusun dengan bantuan AI, perlu dicek kembali."] },
