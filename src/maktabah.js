@@ -229,7 +229,7 @@ export function MaktabahKitab({ k }) {
         <button type="button" class=${"mk-btn2" + (disimpan ? " on" : "")} onClick=${togSimpan}><${Icon} n="bookmark" s=${17} />${disimpan ? "Disimpan" : "Simpan"}</button></div>
       ${m.src === "paket" || m.src === "arbain" ? html`<button type="button" class="mk-btn2 mk-bljr" onClick=${() => nav.go("belajarKitab", { k })}><${Icon} n="target" s=${17} />${sedangBelajar(k) ? "Target dan kuis kitab ini" : "Belajar tiap hari dengan kuis"}</button>` : null}
       ${m.status === "segera" ? html`<p class="mk-segera">Kitab ini sedang disusun: teks Arab berharakat dan terjemah dikerjakan bertahap, ${m.k === "jalalain" ? "dimulai Juz 30" : "bab demi bab"}. Bagian yang selesai langsung muncul di sini.${pdf && !tamu() ? " Sementara itu, cetakan aslinya bisa dibaca." : ""}</p>` : null}
-      ${T ? html`<p class="mk-segera">Teks Arabnya lengkap, bisa digulir, dicari, distabilo, dan diberi catatan. Belum berharakat dan belum ada terjemahnya.</p>
+      ${T ? html`<p class="mk-segera">Teks Arabnya lengkap, bisa digulir, dicari, distabilo, dan diberi catatan. Belum berharakat ${m.terjemah ? `dan terjemahnya dipasang bertahap: ${m.terjemah}. Ketuk Terjemahkan di bawah halaman` : "dan belum ada terjemahnya"}.</p>
         <p class="mk-offline"><${Icon} n="download" s=${15} w=${2.4} />Unduh sekali (${String(T.mb).replace(".", ",")} MB) saat dibuka, sesudah itu bisa dibaca tanpa internet</p>` : null}
       ${bisaDibaca(m) && !T ? html`<p class="mk-offline"><${Icon} n="check" s=${15} w=${3} />Bisa dibaca tanpa internet</p>` : null}
       </div><div class="mk-info-kanan">
@@ -310,7 +310,7 @@ class Lembaran extends Component {
       <${LapisPena} garis=${pena} lw=${lw} kini=${garis} />
       ${h.polos ? null : tr ? html`<div class="mk-aksi1"><button type="button" class="mk-tb2 biru penuh" onClick=${() => A().tutup(i)}>Teks Arab</button></div>`
         : html`<div class="mk-aksi2"><button type="button" class="mk-tb2 biru" onClick=${() => A().buka(i)}>Terjemahkan</button>
-          <button type="button" class="mk-tb2 hijau" onClick=${() => A().harakat(i, !hk)}>${hk ? "Tanpa harakat" : "Beri harakat"}</button></div>`}
+          ${h.tanpaHarakat ? null : html`<button type="button" class="mk-tb2 hijau" onClick=${() => A().harakat(i, !hk)}>${hk ? "Tanpa harakat" : "Beri harakat"}</button>`}</div>`}
       ${bel ? html`<div class="mk-bel"><button type="button" class=${"mk-sudah" + (bel === 2 ? " on" : "")} aria-pressed=${bel === 2} onClick=${() => A().selesai(i)}><${Icon} n="check" s=${18} w=${3} />${bel === 2 ? "Sudah dibaca" : "Selesai dibaca"}</button>
         ${kuis ? html`<button type="button" class="mk-kuis" onClick=${() => A().kuis(i)}><span><b>Kuis ${kuis}</b><small>Bagian ini sudah selesai dibaca</small></span><${Icon} n="right" s=${17} /></button>` : null}</div>` : null}
       ${lain.length ? html`<div class="mk-lain">${lain.map(([t, f]) => html`<button type="button" onClick=${f}>${t}</button>`)}</div>` : null}
