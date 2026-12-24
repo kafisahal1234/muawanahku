@@ -24,6 +24,9 @@ P = [re.sub(r"</?span[^>]*>", " ", re.sub(r"PageV\d+P\d+|ms\d+", "", x)) for x i
 P = [re.sub(r"\s*\.\.\.\s*", " * ", re.sub(r"\s+", " ", x)).strip() for x in P]
 P = [x for x in P if x]
 P = [x if x.count("{") == x.count("}") else x.replace("{", "(").replace("}", ")") for x in P]
+for i, x in globals().get("GANTI", {}).items():  # ayat yang tidak ketemu di mushaf: ditulis sendiri
+    assert "{" + x + "}" in P[i], i
+    P[i] = P[i].replace("{" + x + "}", "(" + x + ")")
 isi = {}
 for f in sorted(glob.glob(D + "bab%s/kerja/*.txt" % sys.argv[1])):
     n = None

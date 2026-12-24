@@ -17,4 +17,10 @@ HAL = [(1, "Kemuliaan Ilmu", "شَرَفُ الْعِلْمِ"),
        (326, "Kritis, Bertanya, dan Memilih Guru", "السُّؤَالُ وَالْأَخْذُ عَنِ الْعُلَمَاءِ"),
        (350, "Adab Ulama: Rendah Hati", "تَوَاضُعُ الْعُلَمَاءِ"),
        (368, "Berani Berkata Tidak Tahu", "قَوْلُ لَا أَدْرِيْ"),
-       (389, "Mengamalkan Ilmu", "الْعَمَلُ بِالْعِلْمِ")]
+       (389, "Mengamalkan Ilmu", "الْعَمَلُ بِالْعِلْمِ"),
+       (401, "Selaras antara Ucapan dan Perbuatan", "مُوَافَقَةُ الْقَوْلِ الْعَمَلَ"),
+       (418, "Tidak Kikir dalam Mengajar", "بَذْلُ الْعِلْمِ"),
+       (427, "Membaca Kesiapan Pelajar", "تَوَسُّمُ الْمُتَعَلِّمِيْنَ"),
+       (447, "Ulama di Hadapan Penguasa", "الْعَالِمُ وَالسُّلْطَانُ"),
+       (453, "Kehormatan dan Keikhlasan Ulama", "نَزَاهَةُ الْعُلَمَاءِ")]
+GANTI = {378: "إنما يخشى الله من عباده العلماء", 389: "مثل الذين حملوا التوراة ثم لم يحملوها كمثل الحمار يحمل أسفارا"}
