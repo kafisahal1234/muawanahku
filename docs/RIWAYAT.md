@@ -840,3 +840,5 @@ v9.38 juga: menu **saling terhubung** — hasil Sambung Ayat → Al-Qur'an / taf
 **v14.8 (24 Des 2026), Minhajul 'Abidin tahap 8**: menjaga perut. `betul_8.py`, `t8`. Sisa tahap: sisa nafsu, 'awaridh, bawa'its, qawadih, syukur dan khatimah.
 
 **v14.9 (24 Des 2026), Minhajul 'Abidin tahap 9**: halal berlebihan, mengobati dunia, setan, manusia, nafsu. `betul_9.py`, `t9`. Sisa tahap: sisa nafsu, 'awaridh, bawa'its, qawadih, syukur dan khatimah.
+
+**v14.10 (24 Des 2026), Minhajul 'Abidin tahap 10**: rekap empat anggota dan sifat, rangkuman dunia, manusia, setan, nafsu; Tanjakan Ketiga lengkap. `betul_10.py`, `t10`. Sisa tahap: 'awaridh, bawa'its, qawadih, syukur dan khatimah.
