@@ -36,7 +36,7 @@ def mushaf(m):
     return "(" + " ".join(ws[best[1]:best[2]]) + ")"
 isi = lambda t: re.sub(r"\{([\d:\-]+)\|([^}]*)\}", mushaf, t)
 fasal, tulis, bg = [], {k: [] for k in src}, ""
-kunci = lambda b: "lsn" if b.startswith("lsn") else b  # Bahaya Lidah diperiksa sebagai satu sumber
+kunci = lambda b: "lsn" if b.startswith("lsn") else "gdb" if b.startswith("gdb") else b  # Bahaya Lidah diperiksa sebagai satu sumber
 for r in baris:
     if r[0] == "#": bg = r[1]; fasal.append({"n": len(fasal), "b": bg, "j": r[2], "ar": r[3], "isi": []}); continue
     if r[0] == "~": tulis[kunci(bg)] += polos(r[1]) + polos(r[2]); fasal[-1]["isi"].append({"s": [r[1], r[2]], "tr": r[3]})
@@ -227,7 +227,26 @@ BAG = [("muqad", "Muqaddimah", "خُطْبَةُ الْكِتَابِ"), ("ilmu1
        ("lsn29", 'Bahaya Lidah: Bencana Kedelapan Belas: Pujian', 'الْآفَةُ الثَّامِنَةَ عَشْرَةَ: الْمَدْحُ'),
        ("lsn30", 'Bahaya Lidah: Penjelasan Kewajiban Orang yang Dipuji', 'بَيَانُ مَا عَلَى الْمَمْدُوْحِ'),
        ("lsn31", 'Bahaya Lidah: Bencana Kesembilan Belas: Lalai dari Kesalahan Halus dalam Ucapan', 'الْآفَةُ التَّاسِعَةَ عَشْرَةَ: الْغَفْلَةُ عَنْ دَقَائِقِ الْخَطَإِ فِيْ فَحْوَى الْكَلَامِ'),
-       ("lsn32", 'Bahaya Lidah: Bencana Kedua Puluh: Orang Awam Bertanya tentang Sifat Allah', 'الْآفَةُ الْعِشْرُوْنَ: سُؤَالُ الْعَوَامِّ عَنْ صِفَاتِ اللهِ تَعَالٰى')]
+       ("lsn32", 'Bahaya Lidah: Bencana Kedua Puluh: Orang Awam Bertanya tentang Sifat Allah', 'الْآفَةُ الْعِشْرُوْنَ: سُؤَالُ الْعَوَامِّ عَنْ صِفَاتِ اللهِ تَعَالٰى'),
+       ('gdb0', 'Amarah dan Dengki: Pembukaan Kitab Amarah, Dendam, dan Dengki', 'خُطْبَةُ كِتَابِ ذَمِّ الْغَضَبِ وَالْحِقْدِ وَالْحَسَدِ'),
+       ('gdb1', 'Amarah dan Dengki: Celaan terhadap Amarah', 'بَيَانُ ذَمِّ الْغَضَبِ'),
+       ('gdb2', 'Amarah dan Dengki: Hakikat Amarah', 'بَيَانُ حَقِيْقَةِ الْغَضَبِ'),
+       ('gdb3', 'Amarah dan Dengki: Apakah Amarah Bisa Dihilangkan', 'هَلْ يُمْكِنُ إِزَالَةُ الْغَضَبِ بِالرِّيَاضَةِ'),
+       ('gdb4', 'Amarah dan Dengki: Sebab yang Membangkitkan Amarah', 'الْأَسْبَابُ الْمُهَيِّجَةُ لِلْغَضَبِ'),
+       ('gdb5', 'Amarah dan Dengki: Obat Amarah saat Bergejolak', 'عِلَاجُ الْغَضَبِ بَعْدَ هَيَجَانِهِ'),
+       ('gdb6', 'Amarah dan Dengki: Keutamaan Menahan Geram', 'فَضِيْلَةُ كَظْمِ الْغَيْظِ'),
+       ('gdb7', 'Amarah dan Dengki: Keutamaan Santun', 'فَضِيْلَةُ الْحِلْمِ'),
+       ('gdb8', 'Amarah dan Dengki: Batas Ucapan untuk Membela Diri', 'الْقَدْرُ الَّذِيْ يَجُوْزُ الِانْتِصَارُ بِهِ مِنَ الْكَلَامِ'),
+       ('gdb9', 'Amarah dan Dengki: Dendam dan Akibatnya', 'مَعْنَى الْحِقْدِ وَنَتَائِجُهُ'),
+       ('gdb10', 'Amarah dan Dengki: Memaafkan dan Berbuat Baik', 'فَضِيْلَةُ الْعَفْوِ وَالْإِحْسَانِ'),
+       ('gdb11', 'Amarah dan Dengki: Lemah Lembut', 'فَضِيْلَةُ الرِّفْقِ'),
+       ('gdb12', 'Amarah dan Dengki: Celaan terhadap Dengki', 'بَيَانُ ذَمِّ الْحَسَدِ'),
+       ('gdb13', 'Amarah dan Dengki: Hakikat, Hukum, dan Tingkat Dengki', 'بَيَانُ حَقِيْقَةِ الْحَسَدِ وَحُكْمِهِ وَمَرَاتِبِهِ'),
+       ('gdb14', 'Amarah dan Dengki: Sebab-sebab Dengki', 'بَيَانُ أَسْبَابِ الْحَسَدِ'),
+       ('gdb15', 'Amarah dan Dengki: Mengapa Dengki Banyak di Antara yang Sebanding', 'سَبَبُ كَثْرَةِ الْحَسَدِ بَيْنَ الْأَمْثَالِ'),
+       ('gdb16', 'Amarah dan Dengki: Obat Dengki: Ilmu', 'دَوَاءُ الْحَسَدِ بِالْعِلْمِ'),
+       ('gdb17', 'Amarah dan Dengki: Obat Dengki: Amal', 'دَوَاءُ الْحَسَدِ بِالْعَمَلِ'),
+       ('gdb18', 'Amarah dan Dengki: Batas Wajib Menolak Dengki', 'الْقَدْرُ الْوَاجِبُ فِيْ نَفْيِ الْحَسَدِ')]
 d = {"id": "ihya", "judul": "Ihya' Ulumiddin", "ar": "إِحْيَاءُ عُلُوْمِ الدِّيْنِ", "satuan": "Halaman", "bagian": [{"id": i, "j": j, "ar": a, "fasal": [f["n"] for f in fasal if f["b"] == i]} for i, j, a in BAG if any(f["b"] == i for f in fasal)],
      "fasal": [{k: v for k, v in f.items() if k != "b"} for f in fasal]}
 OUT = os.path.join(D, "../../../src/kitab_ihya.js")
