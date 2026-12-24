@@ -13,7 +13,8 @@ import { AQIDATULAWAM } from "./kitab_aqidah.js"; // v9.52
 import { AJURUMIYAH } from "./kitab_ajurumiyah.js";
 import { TASHRIF } from "./kitab_tashrif.js";
 import { AYYUHALWALAD } from "./kitab_ayyuhal.js";
+import { HIKAM } from "./kitab_hikam.js";
 import { BANK } from "./bank/semua.js"; // v8.61 tanya jawab
 import { JAJAR_KITAB } from "./jajar_kitab.js"; // v8.74
 import { SOAL_KITAB } from "./soal_kitab.js"; // v9.23 kuis tiap bab (tools/kuis/rakit_kitab.mjs)
-window.__P_kitab = { safinah: SAFINAH, jazariyah: JAZARIYAH, abisyuja: ABISYUJA, talim: TALIM, jalalain: JALALAIN, fathulqarib: FATHULQARIB, kasyifah: KASYIFAH, tibyan: TIBYAN, aqidah: AQIDATULAWAM, ajurumiyah: AJURUMIYAH, tashrif: TASHRIF, ayyuhal: AYYUHALWALAD, bank: BANK, jajar: JAJAR_KITAB, soal: SOAL_KITAB };
+window.__P_kitab = { safinah: SAFINAH, jazariyah: JAZARIYAH, abisyuja: ABISYUJA, talim: TALIM, jalalain: JALALAIN, fathulqarib: FATHULQARIB, kasyifah: KASYIFAH, tibyan: TIBYAN, aqidah: AQIDATULAWAM, ajurumiyah: AJURUMIYAH, tashrif: TASHRIF, ayyuhal: AYYUHALWALAD, hikam: HIKAM, bank: BANK, jajar: JAJAR_KITAB, soal: SOAL_KITAB };
