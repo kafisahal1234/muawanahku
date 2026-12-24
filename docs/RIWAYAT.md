@@ -873,3 +873,7 @@ v9.38 juga: menu **saling terhubung** — hasil Sambung Ayat → Al-Qur'an / taf
 **v16.5 Sampul kitab, bagian depan, dan daftar per bidang** (permintaan pengguna 24 Des 2026): `src/sampul.js` menggambar sampul, warnanya hanya dari `FAN[].w` (`w` per kitab dihapus; `warnaKitab(m)` dipakai juga untuk `--wk`). `BagianDepan` di maktabah.js: sampul, halaman judul, kata pengantar (`src/pengantar_kitab.js`, 34 kitab), daftar isi, baru isi. `daftarKitab()` kini selalu urut per bidang (urutan `FAN`) lalu keadaan, jadi rak, Semua kitab, Fiqih, dan Belajar ikut; tab Semua kitab diberi kepala per bidang. Uji: `node tools/kitab/cek_pengantar.mjs` = SALAH 0.
 
 **v16.6 (25 Des 2026)**: kisah sufi Syam di Kitab At-Taubah (`je24`) dimuat lengkap atas pertanyaan pemilik; aturan v9.3 tetap: isi kitab dimuat utuh.
+
+**v17.3 Ihya': Kitab Ash-Shabr wasy-Syukr** (25 Des 2026): n 1527–1633, `sbr1`–`sbr3`, `jf01`–`jf30`; matan yang menempel sesudah takhrij dipulihkan lewat `potong_jk12.txt`.
+
+**v17.6 (25 Des 2026), judul kalem** (permintaan pemilik): judul selalu memakai teks Arab; judul Indonesia hanya saat halaman diterjemahkan (kitab tanpa terjemah: keterangan kecil). Bingkai pita dan kotak dibuang, tulisan berwarna kitab dengan garis pendek.
