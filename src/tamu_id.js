@@ -21,7 +21,7 @@ export const identitasTamu = () => { const d = isi(); return d ? { nama: d.nama,
 
 // ---------- penjaga menu ----------
 // v9.36 (permintaan pengguna 23 Des 2026): nama hanya diminta di menu Kuis; menu lain langsung terbuka
-const PERLU = new Set(["kuis", "kuisTema", "kuisMain", "kuisGame", "kuisSambung", "kuisBalita", "kuisKeluarga", "kuisPraktik", "kuisJalan"]);
+const PERLU = new Set(["kuis", "kuisTema", "kuisMain", "kuisGame", "kuisSambung", "kuisBalita", "kuisKeluarga", "kuisPraktik", "kuisJalan", "kuisPeta", "kuisLangkah", "kuisCerita", "kuisPilah"]);
 let lembar = null; // {jenis: "isi"|"ubah"|"simpan"|"ambil"|"hapus", lanjut}
 const buka = o => { lembar = o; segarkanTampilan(); };
 export const mintaIdentitas = lanjut => buka({ jenis: "isi", lanjut });

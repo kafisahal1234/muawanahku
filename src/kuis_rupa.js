@@ -5,7 +5,9 @@ import { paket, muatPaket } from "./paket.js";
 import { useHarian } from "./hariini.js";
 
 const gambar = n => { const P = paket("kuis"); return P && P.gambar[n]; };
-export const Gb = ({ n, alt = "", kelas = "" }) => (gambar(n) ? html`<img class=${"qb-g " + kelas} alt=${alt} draggable=${false} src=${"data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">${gambar(n)}</svg>`)} />` : null);
+/** alamat gambar untuk dipakai di dalam SVG lain */
+export const alamatGambar = n => (gambar(n) ? "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">${gambar(n)}</svg>`) : "");
+export const Gb = ({ n, alt = "", kelas = "" }) => (gambar(n) ? html`<img class=${"qb-g " + kelas} alt=${alt} draggable=${false} src=${alamatGambar(n)} />` : null);
 
 /** data harian + soal dan gambar kuis; H kosong sampai keduanya siap */
 export function useKuis() {
