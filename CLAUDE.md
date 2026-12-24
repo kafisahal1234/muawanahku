@@ -67,7 +67,7 @@ Uji lain ada di `test/`; cara menjalankan dan hasil yang diharapkan tertulis di 
 - Terjemah tampil per paragraf pendek (±30 kata Arab), Arab lalu artinya.
 
 ### Judul, pembukaan, dan penutup
-Berlaku untuk semua kitab, supaya judul tidak terbaca sebagai isi. Kodenya masuk lewat PR 166; bila `src/ujung_kitab.js` belum ada di `main`, PR itu belum digabung, jadi jangan membuat versi sendiri.
+Berlaku untuk semua kitab, supaya judul tidak terbaca sebagai isi.
 
 | Bagian | Tampilan |
 |---|---|
