@@ -5609,22 +5609,6 @@ html[data-tema=gelap] .kb-bt-j{color:#C9D6CF;border-color:#3DAF80}
 .mk-angka b{font-size:15px;color:#F2D27A;margin-right:3px}
 .mk-seg{margin:4px 0 10px}
 .mk-jml{font-size:12.5px;color:#6E8378;margin:4px 2px 8px}
-/* sampul kitab */
-.mk-sampul{--w:#2F7E6F;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;width:96px;aspect-ratio:3/4.1;padding:10px 8px;border-radius:5px 10px 10px 5px;color:#FDF3DC;
-  background:linear-gradient(90deg,rgba(0,0,0,.28) 0 6px,rgba(255,255,255,.08) 6px 7px,transparent 7px),radial-gradient(90% 60% at 50% 30%,rgba(255,255,255,.14),transparent 70%),var(--w);
-  box-shadow:0 6px 14px rgba(40,25,10,.22),inset 0 0 0 1px rgba(0,0,0,.12);overflow:hidden;flex:none}
-.mk-sampul:after{content:"";position:absolute;inset:5px 5px 5px 10px;border:1.2px solid rgba(242,210,122,.75);border-radius:3px 7px 7px 3px;pointer-events:none}
-.mk-sp-fan{position:absolute;top:8px;left:13px;right:8px;font-size:8px;font-weight:800;letter-spacing:.02em;color:#F2D27A;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mk-sp-pita{position:absolute;top:0;right:12px;width:7px;height:20px;background:#C23324;clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%)}
-.mk-sp-lengkung{display:grid;place-items:center;width:78%;min-height:46%;margin-top:6px;padding:8px 4px 6px;border:1.2px solid rgba(242,210,122,.8);border-radius:40px 40px 4px 4px;background:rgba(0,0,0,.14)}
-.mk-sp-lengkung span{font:700 13px/1.45 "LPMQ","Amiri",serif;text-align:center;color:#FFF3D0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.mk-sp-lat{margin-top:6px;font-size:8.5px;font-weight:700;text-align:center;line-height:1.25;opacity:.9;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.mk-sp-pg{margin-top:5px;font-size:8.5px;opacity:.8;text-align:center;line-height:1.2}
-.mk-sampul.besar{width:150px}
-.mk-sampul.besar .mk-sp-lengkung span{font-size:20px}
-.mk-sampul.besar .mk-sp-fan{font-size:10px;top:11px}
-.mk-sampul.besar .mk-sp-lat{font-size:11px}
-.mk-sampul.segera{filter:saturate(.75)}
 /* kartu kitab & rak */
 .mk-rak{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 10px;margin:0 -2px;scrollbar-width:none}
 .mk-rak::-webkit-scrollbar{display:none}
@@ -5651,7 +5635,6 @@ html[data-tema=gelap] .kb-bt-j{color:#C9D6CF;border-color:#3DAF80}
 .mk-lanjut{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
 .mk-lanjut>button{display:flex;align-items:center;gap:12px;padding:8px 12px 8px 8px;border:0;border-radius:16px;background:var(--card,#fff);box-shadow:0 1px 0 rgba(16,40,28,.06),0 0 0 1px rgba(16,40,28,.06);font:inherit;text-align:left;color:inherit;cursor:pointer}
 .mk-lanjut .mk-sampul{width:46px;padding:4px}
-.mk-lanjut .mk-sampul *{display:none}
 .mk-lanjut>button>span{flex:1;min-width:0;display:flex;flex-direction:column}
 .mk-lanjut b{font-size:14px}.mk-lanjut small{font-size:12px;color:#6E8378;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mk-chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0 8px}
@@ -5721,7 +5704,6 @@ html[data-tema=gelap] .kb-bt-j{color:#C9D6CF;border-color:#3DAF80}
 /* pembaca */
 .mk-baca{background:#EFE6D2;min-height:100vh;padding-bottom:90px}
 .mk-halaman{max-width:720px;margin:0 auto;padding:10px 10px 0}
-.mk-sampul-hal{display:flex;justify-content:center;padding:18px 0 8px}
 .mk-hal{position:relative;margin:12px 0;padding:16px 16px 12px;border-radius:6px;background:var(--mk-kertas);box-shadow:0 1px 3px rgba(60,40,10,.14),0 0 0 1px rgba(120,90,40,.12);scroll-margin-top:70px}
 .mk-hal.ditandai:before{content:"";position:absolute;top:0;right:22px;width:10px;height:26px;background:#C23324;clip-path:polygon(0 0,100% 0,100% 100%,50% 76%,0 100%)}
 .mk-hal.mk-sorot{box-shadow:0 0 0 3px #E0A526,0 6px 18px rgba(60,40,10,.2)}
@@ -5879,7 +5861,6 @@ html[data-tema=gelap] .mk-lanjut>button{box-shadow:0 0 0 1px rgba(255,255,255,.0
 .mk-fab{position:fixed;left:16px;bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:26;width:56px;height:56px;border:0;border-radius:50%;background:#F5CB3C;color:#3B2F07;display:grid;place-items:center;box-shadow:0 6px 16px rgba(0,0,0,.22);cursor:pointer}
 .mk-fab.on{background:#1E2A44;color:#fff}
 .mk-fab:active{transform:scale(.94)}
-.mk-baca .mk-sampul-hal{padding:16px 0 4px}
 .mk-baca .mk-tamat span{color:#111;font-family:"Noto Naskh Arabic",serif}
 /* malam */
 .mk-baca.mk-malam{background:#0F131B}
@@ -6185,7 +6166,6 @@ button.tk-no::after{content:"";position:absolute;inset:-10px -5px}
 .fq-fasal-j{display:flex;align-items:center;gap:12px;width:100%;padding:9px 13px;border:0;background:none;text-align:left;font:inherit;color:inherit;cursor:pointer}
 .fq-fasal-j .mk-sampul{width:34px;height:46px;flex:none;padding:0;border-radius:3px 6px 6px 3px;display:block}
 .fq-fasal-j .mk-sampul *,.fb-hk .mk-sampul *{display:none}
-.fq-fasal-j .mk-sampul:after,.fb-hk .mk-sampul:after{inset:3px 3px 3px 7px}
 .fq-fasal-j>svg{color:#7A8A83;transition:transform .18s}
 .fq-fasal-j[aria-expanded=true]>svg{transform:rotate(90deg)}
 .fq-fasal-l{padding:0 13px 8px 59px}
@@ -6327,7 +6307,6 @@ html[data-tema=gelap] .tq-kotak textarea::placeholder{color:#8C9C95}
 .mk-lebar-l{display:grid;gap:10px}
 .mk-kk.lebar{flex-direction:row;align-items:flex-start;gap:13px;width:100%;padding:11px;border:1px solid #DDE5E1;border-radius:16px;background:#fff}
 .mk-kk.lebar .mk-sampul{width:72px;flex:none;padding:5px}
-.mk-kk.lebar .mk-sp-lat,.mk-kk.lebar .mk-sp-fan{display:none}
 .mk-kk.lebar .mk-kk-t{flex:1;gap:3px;align-items:flex-start}
 .mk-kk.lebar .mk-kk-t b{font-size:15px}
 .mk-kk.lebar .mk-kk-t small{font-size:13px;color:#5B6A63}
@@ -7508,13 +7487,6 @@ html[data-tema=gelap] .tr{--g:var(--tk-garis,#2A3732);--r:var(--tk-redup,#A3B2AB
 .bjr-pk>span:nth-child(2){flex:1;min-width:0}
 .bjr-pk b{display:block;font-size:15px;line-height:1.35}
 .bjr-pk small{display:block;font-size:13px;line-height:1.4;color:var(--tk-redup)}
-/* sampul mini 42px: judul Arab saja di dalam lengkungnya, nama bidang & judul latin sekecil itu tidak terbaca */
-.tq-terus .mk-sampul,.bjr-pk .mk-sampul,.fb-hk .mk-sampul{padding:4px 3px 4px 6px}
-.tq-terus .mk-sp-fan,.tq-terus .mk-sp-lat,.bjr-pk .mk-sp-fan,.bjr-pk .mk-sp-lat,.fb-hk .mk-sp-fan,.fb-hk .mk-sp-lat{display:none}
-.tq-terus .mk-sampul:after,.bjr-pk .mk-sampul:after,.fb-hk .mk-sampul:after{inset:3px 3px 3px 6px;border-width:1px}
-.tq-terus .mk-sp-pita,.bjr-pk .mk-sp-pita,.fb-hk .mk-sp-pita{right:7px;width:4px;height:9px}
-.tq-terus .mk-sp-lengkung,.bjr-pk .mk-sp-lengkung,.fb-hk .mk-sp-lengkung{width:27px;min-height:34px;margin:3px 0 0;padding:4px 1px 2px;border-width:.8px;border-radius:14px 14px 2px 2px}
-.tq-terus .mk-sp-lengkung span,.bjr-pk .mk-sp-lengkung span,.fb-hk .mk-sp-lengkung span{font-size:6.5px;line-height:1.4}
 .bjr-ajak>i{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:#FBF0D6;color:#7A4E0B}
 .tq-terus.bjr-ajak em{white-space:normal}
 /* pembaca kitab & info kitab */
@@ -8204,17 +8176,6 @@ html[data-tema=gelap] .l3-akun .av{background:#20382D;color:#8FE0B5}html[data-te
 html[data-tema=gelap] .mk-huruf-t button,.bpv.gelap .bpv-zm button{background:#232A36;color:#E7E9EE}
 
 /* v9.91 Maktabah: sampul kitab kuning (punggung di kanan, label judul), lemari kitab, saringan, pengarang */
-.mk-sampul{border-radius:10px 4px 4px 10px;background:linear-gradient(270deg,rgba(0,0,0,.34) 0 7px,rgba(255,255,255,.16) 7px 8px,transparent 8px),var(--w)!important}
-.mk-sampul:after{inset:5px 11px 5px 5px;border:3px double rgba(246,226,170,.7);border-radius:6px 2px 2px 6px}
-.mk-sp-fan{top:auto;bottom:9px;left:10px;right:15px;color:#F6E2AA}
-.mk-sampul .mk-sp-pita{position:absolute;top:9px;left:0;right:6px;width:auto;height:auto;background:none;clip-path:none;font:400 13px/1 "LPMQ","Amiri",serif;font-style:normal;text-align:center;color:#F6E2AA}
-.mk-sp-lengkung{width:80%;margin:-2px 6px 0 0;min-height:42%;border:0;border-radius:3px;background:#FBF3DC;box-shadow:0 0 0 1px rgba(0,0,0,.18),inset 0 0 0 2px #FBF3DC,inset 0 0 0 3px rgba(120,86,30,.45)}
-.mk-sampul .mk-sp-lengkung span{color:#2A1C0C}
-.mk-sampul .mk-sp-lat{margin:6px 6px 8px 0}
-.mk-sampul:not(.besar) .mk-sp-lat{display:none}
-.mk-sampul.besar .mk-sp-fan{top:auto;bottom:12px}
-.tq-terus .mk-sp-pita,.bjr-pk .mk-sp-pita,.fb-hk .mk-sp-pita,.mk-lanjut .mk-sp-pita{display:none!important}
-.tq-terus .mk-sp-lengkung,.bjr-pk .mk-sp-lengkung,.fb-hk .mk-sp-lengkung{border-radius:2px;margin:0 3px 0 0}
 
 .mk-lemari{display:flex;align-items:flex-end;gap:14px;overflow-x:auto;scrollbar-width:none;margin:0 -12px;padding:14px 14px 0;background:linear-gradient(#EFE6D3,#E6D8BC)}
 .mk-lemari::-webkit-scrollbar{display:none}
@@ -8510,6 +8471,85 @@ html[data-tema=gelap] .eb-sampul{filter:saturate(.85) brightness(.9)}
 .kb .bt-mulai+.kb-bag{margin-top:14px}
 @media (max-width:640px){.eb .tk-btn.sempit span{display:none}.eb .tk-btn.sempit{padding:0;width:34px;justify-content:center}}
 @media (min-width:641px){.eb-isi svg.tgp{max-width:460px;margin-inline:auto;display:block}}
+
+/* Sampul kitab: warna per bidang, hiasan dari src/sampul.js. Semua ukuran di dalamnya mengikuti lebar sampul (cqw) */
+.mk-sampul{position:relative;display:block;flex:none;width:96px;aspect-ratio:300/410;padding:0;border-radius:3px 2px 2px 3px;overflow:hidden;container-type:inline-size;color:#FFF6DF;
+  background:var(--hias) 0 0/100% 100%,var(--w);box-shadow:0 1px 2px rgba(20,14,4,.3),0 7px 16px -4px rgba(20,14,4,.36)}
+.mk-sampul.besar{width:190px}
+.mk-sampul.segera{filter:saturate(.6)}
+.sp-ar{position:absolute;left:8cqw;right:15.4cqw;top:52cqw;height:47cqw;display:grid;place-items:center;text-align:center;font:700 17cqw/1.32 "Amiri","LPMQ",serif;text-wrap:balance}
+.sp-ar.m{font-size:14.6cqw}
+.sp-ar.s{font-size:11.6cqw;line-height:1.4}
+.sp-kaki{position:absolute;left:9cqw;right:16.4cqw;bottom:13cqw;display:flex;flex-direction:column;align-items:center;gap:2cqw;text-align:center}
+.sp-kaki>.sp-lat,.sp-kaki>.sp-pg{display:none}
+.sp-fan{font-size:7cqw;line-height:1.25;font-weight:600;color:#F3D99B}
+@container (min-width:140px){
+  .sp-ar{top:51cqw;height:42cqw}
+  .sp-kaki{bottom:9.5cqw;gap:1.6cqw}
+  .sp-kaki>.sp-lat{display:block;font-size:6.6cqw;line-height:1.25;font-weight:700;color:#FFF6DF}
+  .sp-kaki>.sp-pg{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-wrap:balance;font-size:5cqw;line-height:1.35;color:#F3D99B}
+  .sp-kaki>.sp-fan{display:none}
+}
+@container (max-width:80px){.sp-kaki{display:none}.sp-ar{height:72cqw;font-size:19cqw}.sp-ar.m{font-size:17cqw}.sp-ar.s{font-size:14cqw}}
+@container (max-width:56px){.sp-ar{display:none}}
+html[data-tema=gelap] .mk-sampul{box-shadow:0 0 0 1px rgba(255,255,255,.09),0 8px 18px -4px rgba(0,0,0,.6)}
+
+/* Bagian depan kitab di pembaca: sampul, halaman judul, daftar isi, baru isi */
+.mk-dp-sampul{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;min-height:calc(100dvh - 84px);padding:14px 0 22px}
+.mk-dp-sampul .mk-sampul.besar{width:min(76vw,310px,calc((100dvh - 230px)*.73))}
+.mk-dp-aksi{display:flex;gap:10px;width:min(100%,340px)}
+.mk-dp-aksi button{flex:1;min-height:48px;justify-content:center}
+.mk-dp{position:relative;margin:12px 0;padding:26px 20px 24px;border-radius:3px;background:#fff;color:#1E2A33;box-shadow:0 1px 2px rgba(20,30,50,.12),0 0 0 1px rgba(20,30,50,.05);scroll-margin-top:70px}
+.mk-dp-judul{text-align:center}
+.mk-dp-judul h2{margin:0;font:700 27px/1.6 "Amiri","LPMQ",serif;color:color-mix(in srgb,var(--w) 85%,#000);text-wrap:balance}
+.mk-dp-judul h3{margin:6px 0 0;font-size:16px;line-height:1.45;font-weight:700;text-wrap:balance}
+.mk-dp-judul .talif{margin:24px 0 2px;font:400 17px/1.6 "Amiri","LPMQ",serif;color:#5B6670}
+.mk-dp-judul .pga{margin:0;font:700 20px/1.6 "Amiri","LPMQ",serif}
+.mk-dp-judul .pgl{text-wrap:balance;margin:4px 0 0;font-size:14.5px;line-height:1.5}
+.mk-dp-judul dl{margin:24px 0 0;padding-top:16px;border-top:1px solid #E1E5EA;text-align:left;display:grid;gap:12px}
+.mk-dp-judul dt{font-size:12.5px;color:#5B6670}
+.mk-dp-judul dd{margin:1px 0 0;font-size:14.5px;line-height:1.55}
+.mk-dp-isi>header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding-bottom:10px;border-bottom:2px solid var(--w)}
+.mk-dp-isi>header h2{margin:0;font-size:18px}
+.mk-dp-isi>header span{font:700 21px/1.4 "Amiri","LPMQ",serif;color:color-mix(in srgb,var(--w) 85%,#000)}
+.mk-dp-b{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;align-items:center;width:100%;min-height:52px;padding:9px 0;border:0;border-bottom:1px solid #EAEDF0;background:none;font:inherit;text-align:left;color:inherit;cursor:pointer}
+.mk-dp-b .ar{grid-column:1;font:700 17px/1.6 "Amiri","LPMQ",serif;color:#5B6670}
+.mk-dp-b b{grid-column:1;font-size:15px;line-height:1.4;font-weight:600}
+.mk-dp-b .no{grid-column:2;grid-row:1/3;display:flex;align-items:center;gap:6px;font-size:14px;font-variant-numeric:tabular-nums;color:#5B6670}
+.mk-dp-b[aria-expanded] .no svg{transition:transform .18s}
+.mk-dp-b[aria-expanded=true] .no svg{transform:rotate(90deg)}
+.mk-dp-anak{padding:2px 0 8px 14px;border-bottom:1px solid #EAEDF0}
+.mk-dp-anak button{display:flex;justify-content:space-between;gap:14px;width:100%;min-height:44px;align-items:center;padding:7px 0;border:0;background:none;font:inherit;font-size:14px;line-height:1.4;text-align:left;color:inherit;cursor:pointer}
+.mk-dp-anak button span:last-child{color:#5B6670;font-variant-numeric:tabular-nums}
+.mk-dp-lagi{width:100%;min-height:48px;margin-top:10px;border:0;background:none;font:inherit;font-size:14.5px;font-weight:700;color:var(--g-teks,#0F6B4A);cursor:pointer}
+.mk-di-depan .mk-fab,.mk-di-depan .mk-huruf-t,.mk-di-depan .mk-pil{visibility:hidden}
+.mk-info-h button{padding:0;border:0;background:none;cursor:pointer}
+html[data-tema=gelap] .mk-dp{background:#1B2029;color:#E7E9EE;box-shadow:0 0 0 1px rgba(255,255,255,.06)}
+html[data-tema=gelap] .mk-dp-judul h2,html[data-tema=gelap] .mk-dp-isi>header span{color:color-mix(in srgb,var(--w) 42%,#fff)}
+html[data-tema=gelap] .mk-dp-isi>header{border-color:color-mix(in srgb,var(--w) 60%,#fff)}
+html[data-tema=gelap] .mk-dp :is(.talif,dt,.ar,.no),html[data-tema=gelap] .mk-dp-anak button span:last-child{color:#A9B2BE}
+html[data-tema=gelap] .mk-dp :is(dl,.mk-dp-b,.mk-dp-anak),html[data-tema=gelap] .mk-dp-anak{border-color:#2E3542}
+html[data-tema=gelap] .mk-dp-lagi{color:#8FD6B5}
+/* kata pengantar + tanda pembukaan & penutup di daftar isi */
+.mk-dp-kata>header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding-bottom:10px;margin-bottom:16px;border-bottom:2px solid var(--w)}
+.mk-dp-kata>header h2{margin:0;font-size:18px}
+.mk-dp-kata>header span{font:700 21px/1.4 "Amiri","LPMQ",serif;color:color-mix(in srgb,var(--w) 85%,#000)}
+.mk-dp-kata p{margin:0 0 14px;font-size:16px;line-height:1.7;text-wrap:pretty}
+.mk-dp-kata blockquote{margin:20px 0;padding:14px 16px;background:color-mix(in srgb,var(--w) 7%,#fff);border-radius:3px}
+.mk-dp-kata blockquote p{margin:0;font:italic 400 16.5px/1.65 Georgia,"Noto Serif",serif}
+.mk-dp-kata blockquote p:before{content:"“"}.mk-dp-kata blockquote p:after{content:"”"}
+.mk-dp-kata blockquote footer{margin-top:8px;font-size:13.5px;color:#5B6670}
+.mk-dp-kata .ket{margin:0;padding-top:14px;border-top:1px solid #E1E5EA;font-size:13.5px;line-height:1.6;color:#5B6670}
+.mk-dp-b.emas b,.mk-dp-b.emas .ar{color:#7A5710}
+.mk-dp-b em{display:block;margin-top:1px;font-size:12.5px;font-style:normal;font-weight:500;color:#5B6670}
+html[data-tema=gelap] .mk-dp-kata>header{border-color:color-mix(in srgb,var(--w) 60%,#fff)}
+html[data-tema=gelap] .mk-dp-kata>header span{color:color-mix(in srgb,var(--w) 42%,#fff)}
+html[data-tema=gelap] .mk-dp-kata blockquote{background:color-mix(in srgb,var(--w) 26%,#1B2029)}
+html[data-tema=gelap] .mk-dp-kata :is(.ket,blockquote footer),html[data-tema=gelap] .mk-dp-b em{color:#A9B2BE}
+html[data-tema=gelap] .mk-dp-kata .ket{border-color:#2E3542}
+html[data-tema=gelap] .mk-dp-b.emas :is(b,.ar){color:#E8C878}
+@media (min-width:1024px){.mk-dp{padding:36px 44px 34px}.mk-info-h .mk-sampul.besar{width:220px}}
+/* ===== v13.1 Pembeda judul di kitab: pita warna kitab = awal bab, bingkai = fasal, emas = pembukaan & penutup (--wk = warna sampul kitab) ===== */
 /* ===== v13.1 Pembeda judul di kitab: pita warna kitab = awal bab, bingkai = fasal, emas = pembukaan & penutup (--wk = warna sampul kitab) ===== */
 .mk-pita-h{margin:0}
 .mk-hal-pita{position:relative;margin:16px 0 12px;padding:14px 20px 13px;border-radius:10px;background:var(--wk);color:#fff;text-align:center;box-shadow:inset 0 0 0 4px var(--wk),inset 0 0 0 5px rgba(243,214,140,.75)}
@@ -8548,3 +8588,9 @@ html[data-tema=gelap] .mk-baca .mk-pengantar p{color:#C3CAD3}
 
 /* v13.8 tanda selesai di akhir kitab terbaca di mode gelap */
 html[data-tema=gelap] .mk-baca .mk-tamat span{color:#F2D27A}
+
+/* v16.5 Semua kitab: berkelompok per bidang, satu bidang satu baris penuh */
+.mk-rakan.semua{display:block}
+.mk-rakan.semua>section{margin-bottom:26px}
+.mk-rakan.semua header{margin-bottom:14px}
+@media (min-width:1024px){.mk-rakan.semua .mk-lebar-l{grid-template-columns:1fr 1fr}}
