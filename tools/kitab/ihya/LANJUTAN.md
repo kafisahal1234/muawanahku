@@ -4,11 +4,11 @@ Catatan serah terima supaya siapa pun bisa meneruskan. Diperbarui setiap rilis.
 
 ## Posisi terakhir
 
-**24 Des 2026, sore (dikerjakan akun/sesi lain):** isi cabang `claude/project-thread-w4p06s` (Persaudaraan & 'Uzlah, n 0–824) disalin ke cabang `claude/ihya-persaudaraan-uzlah`, digabung dengan main v9.92, menjadi **v9.95**. PR #124 lama tidak perlu digabung lagi. Kitab Adab Safar **sedang dikerjakan** di cabang `claude/ihya-safar` (baris 25087–26201, n mulai 825): `j03.txt`–`j11.txt` = sumber lihat.py (25087–26201) paragraf 0–332, belum didaftarkan di `urai.py`/`rakit.py`, belum terpasang. Jangan dikerjakan dobel. Cek main dan PR terbuka sebelum melanjutkan supaya tidak dikerjakan dua kali. Sudah terpasang atau belum: lihat `VERSI` di `src/s_system.js` pada main.
+**24 Des 2026, sore (dikerjakan akun/sesi lain):** isi cabang `claude/project-thread-w4p06s` (Persaudaraan & 'Uzlah, n 0–824) disalin ke cabang `claude/ihya-persaudaraan-uzlah`, digabung dengan main v9.92, menjadi **v9.95**. PR #124 lama tidak perlu digabung lagi. Kitab Adab Safar **selesai** (n 825–848, `saf0`–`saf3`, `j03.txt`–`j13.txt`), cabang `claude/ihya-safar`, v9.97; dipasang bila pemilik setuju. Cek main dan PR terbuka sebelum melanjutkan supaya tidak dikerjakan dua kali. Sudah terpasang atau belum: lihat `VERSI` di `src/s_system.js` pada main.
 
-- Terbit: Muqaddimah, Kitab Ilmu, Qawa'idul 'Aqa'id, Asrar Thaharah, Shalat, Zakat, Puasa, Haji, Adab Tilawah Al-Qur'an, Dzikir & Doa, Tertib Wirid (rubu' ibadah lengkap), Adab Makan, Adab Nikah, Mencari Nafkah, Halal dan Haram, Adab Persaudaraan, Adab 'Uzlah = halaman n 0–824 (`i05.txt`–`i99.txt`, `j00.txt`–`j02.txt`, bab 5 Kitab Ilmu di `i1.json`–`i4.json`).
-- **Berikutnya: Kitab Adab Safar**, baris OpenITI 25087–26201, n mulai 825, berkas mulai `j03.txt`.
-- Sesudahnya: Sama' 26202, Amar Ma'ruf 27991, Akhlak Nabi 30326, lalu rubu' muhlikat mulai 30923 (berkas sumber 69.625 baris).
+- Terbit: Muqaddimah, Kitab Ilmu, Qawa'idul 'Aqa'id, Asrar Thaharah, Shalat, Zakat, Puasa, Haji, Adab Tilawah Al-Qur'an, Dzikir & Doa, Tertib Wirid (rubu' ibadah lengkap), Adab Makan, Adab Nikah, Mencari Nafkah, Halal dan Haram, Adab Persaudaraan, Adab 'Uzlah, Adab Safar = halaman n 0–848 (`i05.txt`–`i99.txt`, `j00.txt`–`j13.txt`, bab 5 Kitab Ilmu di `i1.json`–`i4.json`).
+- **Berikutnya: Kitab Adab Sama' dan Wajd**, baris OpenITI 26202–27990, n mulai 849, berkas mulai `j14.txt`.
+- Sesudahnya: Amar Ma'ruf 27991, Akhlak Nabi 30326, lalu rubu' muhlikat mulai 30923 (berkas sumber 69.625 baris).
 - Tafsir Jalalain juz 1–29: **dilewati dulu, jangan dikerjakan sampai pemilik aplikasi memintanya** (keputusan 23 Des 2026).
 
 ## Keputusan pemilik aplikasi
