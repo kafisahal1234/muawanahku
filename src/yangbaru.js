@@ -9,9 +9,12 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
-  { v: "v14.3", tgl: "24 Des 2026", penting: false,
+  { v: "v14.4", tgl: "24 Des 2026", penting: false,
     staf: ["Maktabah: Ihya' Ulumiddin kini memuat Kitab Celaan Dunia: hadits dan nasihat tentang dunia, perumpamaannya, dunia yang tercela, dan kesibukan yang melalaikan. Berharakat dan diterjemah, disusun dengan bantuan AI, perlu dicek kembali."],
     wali: ["Maktabah: Ihya' Ulumiddin kini memuat Kitab Celaan Dunia: hadits dan nasihat tentang dunia, perumpamaannya, dunia yang tercela, dan kesibukan yang melalaikan. Berharakat dan diterjemah, disusun dengan bantuan AI, perlu dicek kembali."] },
+  { v: "v14.3", tgl: "24 Des 2026", penting: false,
+    staf: ["Maktabah: Minhajul 'Abidin bertambah cara menjaga mata, telinga, dan lisan (penghalang nafsu), berharakat dan diterjemah. Sisanya menyusul. Disusun dengan bantuan AI, perlu dicek kembali."],
+    wali: ["Maktabah: Minhajul 'Abidin bertambah cara menjaga mata, telinga, dan lisan (penghalang nafsu), berharakat dan diterjemah. Sisanya menyusul. Disusun dengan bantuan AI, perlu dicek kembali."] },
   { v: "v14.2", tgl: "24 Des 2026", penting: false,
     staf: ["Maktabah: Minhajul 'Abidin bertambah penghalang keempat bagian pertama, yaitu nafsu dan takwa, berharakat dan diterjemah. Sisanya menyusul. Disusun dengan bantuan AI, perlu dicek kembali."],
     wali: ["Maktabah: Minhajul 'Abidin bertambah penghalang keempat bagian pertama, yaitu nafsu dan takwa, berharakat dan diterjemah. Sisanya menyusul. Disusun dengan bantuan AI, perlu dicek kembali."] },
