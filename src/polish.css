@@ -5871,6 +5871,7 @@ html[data-tema=gelap] .mk-lanjut>button{box-shadow:0 0 0 1px rgba(255,255,255,.0
 .mk-tb2.biru{background:#EEF4FF;border-color:#C7D7F4;color:#2B4F9C}
 .mk-tb2.hijau{background:#F0F8EE;border-color:#C4E2C0;color:#2E6A2E}
 .mk-tb2.biru.penuh{background:#2D56B3;border-color:#2D56B3;color:#fff;padding:0 26px}
+.mk-aksi1 .mk-tb2.hijau{padding:0 26px}
 .mk-tb2:active{transform:scale(.97)}
 .mk-lain{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 16px;margin-top:12px}
 .mk-lain button{border:0;background:none;padding:4px 2px;font:inherit;font-size:13px;font-weight:700;color:#2B6E55;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
