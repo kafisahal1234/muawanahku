@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v17.4", tgl: "25 Des 2026", penting: false,
+    staf: ["Nashaihul 'Ibad: bagian syarah yang dipendekkan di 23 halaman lagi dilengkapi sesuai cetakan, beserta terjemahannya."],
+    wali: ["Nashaihul 'Ibad: bagian syarah yang dipendekkan di 23 halaman lagi dilengkapi sesuai cetakan, beserta terjemahannya."] },
   { v: "v17.3", tgl: "25 Des 2026", penting: false,
     staf: ["Maktabah: Ihya' 'Ulumiddin bertambah Kitab Sabar dan Syukur, 107 halaman berharakat dan diterjemah. Disusun dengan bantuan AI, perlu dicek kembali."],
     wali: ["Maktabah: Ihya' 'Ulumiddin bertambah Kitab Sabar dan Syukur, 107 halaman berharakat dan diterjemah. Disusun dengan bantuan AI, perlu dicek kembali."] },
