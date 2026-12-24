@@ -1,0 +1,71 @@
+name: Aplikasi iPhone
+
+# Membuat dan menguji aplikasi iPhone & iPad (folder ios/). Tidak menyentuh situs maupun database pondok.
+# Dikirim ke App Store Connect hanya bila rahasia APPLE_* sudah diisi di GitHub (lihat ios/PANDUAN.md).
+on:
+  pull_request:
+    paths: ["ios/**", "tools/ios/**", ".github/workflows/ios.yml", "src/sholat.js", "src/dalam_android.js", "test/sholat_ios.mjs"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ios:
+    runs-on: macos-26-intel
+    timeout-minutes: 110
+    strategy:
+      fail-fast: false
+      matrix: { perangkat: [iphone, ipad] } # masing-masing di komputer sendiri, supaya tidak berebut tenaga
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: python3 -m pip install --quiet pillow
+      - run: node test/sholat_ios.mjs
+      - run: bash tools/ios/xcodegen.sh
+      - run: npm ci && python3 build.py
+      - run: bash tools/ios/uji.sh ${{ matrix.perangkat }}
+      - name: Gambar hasil uji (ukuran kecil, tertulis di catatan)
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import base64, glob, io
+          from PIL import Image
+          for f in sorted(glob.glob("ios/hasil/*.png")):
+              g = Image.open(f).convert("RGB"); g.thumbnail((540, 1200)); b = io.BytesIO(); g.save(b, "JPEG", quality=72)
+              t = base64.b64encode(b.getvalue()).decode()
+              for i in range(0, len(t), 4000): print("GAMBAR", f[10:-4], t[i:i + 4000])
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "hasil-ios-${{ matrix.perangkat }}", path: "ios/hasil/*.png\nios/hasil/*.log", retention-days: 7 }
+
+  toko:
+    if: github.event_name == 'workflow_dispatch'
+    needs: ios
+    runs-on: macos-26-intel
+    timeout-minutes: 40
+    env:
+      KUNCI: ${{ secrets.APPLE_KUNCI_P8 }}
+      KUNCI_ID: ${{ secrets.APPLE_KUNCI_ID }}
+      PENERBIT: ${{ secrets.APPLE_PENERBIT_ID }}
+      TIM: ${{ secrets.APPLE_TIM_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash tools/ios/xcodegen.sh
+      - name: Buat dan kirim ke App Store Connect
+        run: |
+          if [ -z "$KUNCI" ] || [ -z "$KUNCI_ID" ] || [ -z "$PENERBIT" ] || [ -z "$TIM" ]; then echo "Rahasia APPLE_* belum lengkap (lihat ios/PANDUAN.md)."; exit 1; fi
+          printf '%s\n' "$KUNCI" > "$RUNNER_TEMP/kunci.p8"
+          cd ios && xcodegen
+          MASUK=(-allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/kunci.p8" -authenticationKeyID "$KUNCI_ID" -authenticationKeyIssuerID "$PENERBIT")
+          xcodebuild archive -quiet -project MuawanahQu.xcodeproj -scheme MuawanahQu -destination generic/platform=iOS -archivePath "$RUNNER_TEMP/m.xcarchive" DEVELOPMENT_TEAM="$TIM" CURRENT_PROJECT_VERSION="${{ github.run_number }}" "${MASUK[@]}"
+          cat > "$RUNNER_TEMP/kirim.plist" <<PL
+          <?xml version="1.0" encoding="UTF-8"?>
+          <plist version="1.0"><dict><key>method</key><string>app-store-connect</string><key>destination</key><string>upload</string><key>teamID</key><string>$TIM</string></dict></plist>
+          PL
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/m.xcarchive" -exportOptionsPlist "$RUNNER_TEMP/kirim.plist" -exportPath "$RUNNER_TEMP/kirim" "${MASUK[@]}"
+          rm -f "$RUNNER_TEMP/kunci.p8"
