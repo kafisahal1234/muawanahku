@@ -1,4 +1,4 @@
-# tb45 | Taubat: Nasihat Sesuai Keadaan | الْوَعْظُ بِحَسَبِ حَالِ السَّائِلِ
+# tbt4 | Taubat: Nasihat Sesuai Keadaan | الْوَعْظُ بِحَسَبِ حَالِ السَّائِلِ
 بَلْ يَنْبَغِيْ أَنْ يَكُوْنَ الْعَالِمُ كَالطَّبِيْبِ الْحَاذِقِ، فَيَسْتَدِلُّ أَوَّلًا بِالنَّبْضِ وَالسَّحْنَةِ وَوُجُوْدِ الْحَرَكَاتِ عَلَى الْعِلَلِ الْبَاطِنَةِ وَيَشْتَغِلُ بِعِلَاجِهَا،
 Semestinya orang alim seperti tabib mahir: lebih dulu menyimpulkan penyakit batin dari denyut nadi, rupa, dan gerak-gerik, lalu sibuk mengobatinya.
 فَيَسْتَدِلُّ بِقَرَائِنِ الْأَحْوَالِ عَلٰى خَفَايَا الصِّفَاتِ، وَلْيَتَعَرَّضْ لِمَا وَقَفَ عَلَيْهِ اقْتِدَاءً بِرَسُوْلِ اللهِ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ،
@@ -41,7 +41,7 @@ Bila engkau berkata: bila penasihat berbicara di hadapan banyak orang atau dimin
 Ketahuilah bahwa caranya ialah menasihati dengan apa yang dibutuhkan bersama oleh seluruh manusia, secara umum atau kebanyakan.
 فَإِنَّ فِيْ عُلُوْمِ الشَّرْعِ أَغْذِيَةً وَأَدْوِيَةً، فَالْأَغْذِيَةُ لِلْكَافَّةِ وَالْأَدْوِيَةُ لِأَرْبَابِ الْعِلَلِ.
 Sebab dalam ilmu syariat ada makanan dan obat; makanan untuk semua dan obat untuk pemilik penyakit.
-# tb46 | Taubat: Wasiat-Wasiat Umum | مَوَاعِظُ عَامَّةٌ
+# tbt4 | Taubat: Wasiat-Wasiat Umum | مَوَاعِظُ عَامَّةٌ
 وَمِثَالُهُ مَا رُوِيَ أَنَّ رَجُلًا قَالَ لِأَبِيْ سَعِيْدٍ الْخُدْرِيِّ: أَوْصِنِيْ. قَالَ: عَلَيْكَ بِتَقْوَى اللهِ عَزَّ وَجَلَّ فَإِنَّهَا رَأْسُ كُلِّ خَيْرٍ،
 Contohnya riwayat bahwa seseorang berkata kepada Abu Sa'id Al-Khudri: berilah aku wasiat. Ia berkata: hendaklah engkau bertakwa kepada Allah 'azza wa jalla karena itu pangkal segala kebaikan,
 وَعَلَيْكَ بِالْجِهَادِ فَإِنَّهُ رَهْبَانِيَّةُ الْإِسْلَامِ، وَعَلَيْكَ بِالْقُرْآنِ فَإِنَّهُ نُوْرٌ لَكَ فِيْ أَهْلِ الْأَرْضِ وَذِكْرٌ لَكَ فِيْ أَهْلِ السَّمَاءِ،
@@ -70,7 +70,7 @@ Seseorang berkata kepada Muhammad bin Karram: berilah aku wasiat. Ia berkata: be
 Seseorang berkata kepada Hamid Al-Laffaf: berilah aku wasiat. Ia berkata: buatlah sampul bagi agamamu seperti sampul mushaf agar tidak dikotori bencana.
 قَالَ: وَمَا غِلَافُ الدِّيْنِ؟ قَالَ: تَرْكُ طَلَبِ الدُّنْيَا إِلَّا مَا لَا بُدَّ مِنْهُ، وَتَرْكُ كَثْرَةِ الْكَلَامِ إِلَّا فِيْمَا لَا بُدَّ مِنْهُ، وَتَرْكُ مُخَالَطَةِ النَّاسِ إِلَّا فِيْمَا لَا بُدَّ مِنْهُ.
 Orang itu bertanya: apa sampul agama? Jawabnya: meninggalkan mencari dunia kecuali yang harus, meninggalkan banyak bicara kecuali yang harus, dan meninggalkan bergaul dengan manusia kecuali yang harus.
-# tb47 | Taubat: Surat-Surat Nasihat | رَسَائِلُ الْمَوْعِظَةِ
+# tbt4 | Taubat: Surat-Surat Nasihat | رَسَائِلُ الْمَوْعِظَةِ
 وَكَتَبَ الْحَسَنُ إِلٰى عُمَرَ بْنِ عَبْدِ الْعَزِيْزِ رَحِمَهُمُ اللهُ تَعَالٰى: أَمَّا بَعْدُ، فَخَفْ مِمَّا خَوَّفَكَ اللهُ، وَاحْذَرْ مِمَّا حَذَّرَكَ اللهُ، وَخُذْ مِمَّا فِيْ يَدَيْكَ لِمَا بَيْنَ يَدَيْكَ، فَعِنْدَ الْمَوْتِ يَأْتِيْكَ الْخَبَرُ الْيَقِيْنُ، وَالسَّلَامُ.
 Al-Hasan menulis kepada 'Umar bin 'Abdul 'Aziz, semoga Allah Ta'ala merahmati mereka: amma ba'du, takutlah pada yang Allah takuti engkau dengannya, waspadalah pada yang Allah peringatkan, ambillah dari yang ada di tanganmu untuk yang di hadapanmu, karena ketika maut datang kabar yang pasti mendatangimu. Wassalam.
 وَكَتَبَ عُمَرُ بْنُ عَبْدِ الْعَزِيْزِ إِلَى الْحَسَنِ يَسْأَلُ أَنْ يَعِظَهُ، فَكَتَبَ إِلَيْهِ: أَمَّا بَعْدُ، فَإِنَّ الْهَوْلَ الْأَعْظَمَ وَالْأُمُوْرَ الْمُفْظِعَاتِ أَمَامَكَ،
@@ -103,7 +103,7 @@ sehingga wibawa mereka jatuh dari hati orang awam, dan ucapan mereka tidak kelua
 bahkan yang bicara membual dan yang mendengar memaksakan diri, keduanya berpaling dan tertinggal.
 فَإِذَنْ كَانَ طَلَبُ الطَّبِيْبِ أَوَّلَ عِلَاجِ الْمَرْضٰى، وَطَلَبُ الْعُلَمَاءِ أَوَّلَ عِلَاجِ الْعَاصِيْنَ، فَهٰذَا أَحَدُ أَرْكَانِ الْعِلَاجِ وَأُصُوْلِهِ.
 Jadi mencari tabib adalah awal pengobatan orang sakit, dan mencari ulama adalah awal pengobatan pelaku maksiat. Ini satu rukun dan pokok pengobatan.
-# tb48 | Taubat: Sabar sebagai Obat | الْأَصْلُ الثَّانِي: الصَّبْرُ
+# tbt4 | Taubat: Sabar sebagai Obat | الْأَصْلُ الثَّانِي: الصَّبْرُ
 اَلْأَصْلُ الثَّانِي: الصَّبْرُ. وَوَجْهُ الْحَاجَةِ إِلَيْهِ أَنَّ الْمَرِيْضَ إِنَّمَا يَطُوْلُ مَرَضُهُ لِتَنَاوُلِهِ مَا يَضُرُّهُ،
 Pokok kedua: sabar. Alasan ia dibutuhkan: sakit orang sakit hanya berlangsung lama karena ia memakan yang membahayakannya,
 وَإِنَّمَا يَتَنَاوَلُ ذٰلِكَ إِمَّا لِغَفْلَتِهِ عَنْ مَضَرَّتِهِ وَإِمَّا لِشِدَّةِ غَلَبَةِ شَهْوَتِهِ، فَلَهُ سَبَبَانِ.

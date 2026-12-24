@@ -1,4 +1,4 @@
-# tb6 | Taubat: Tobat yang Sah Pasti Diterima | بَيَانُ أَنَّ التَّوْبَةَ إِذَا اسْتَجْمَعَتْ شَرَائِطَهَا فَهِيَ مَقْبُوْلَةٌ
+# tbt1 | Taubat: Tobat yang Sah Pasti Diterima (bagian 1) | بَيَانُ أَنَّ التَّوْبَةَ إِذَا اسْتَجْمَعَتْ شَرَائِطَهَا فَهِيَ مَقْبُوْلَةٌ
 اِعْلَمْ أَنَّكَ إِذَا فَهِمْتَ مَعْنَى الْقَبُوْلِ لَمْ تَشُكَّ فِيْ أَنَّ كُلَّ تَوْبَةٍ صَحِيْحَةٍ فَهِيَ مَقْبُوْلَةٌ.
 Ketahuilah bahwa bila engkau memahami makna diterima, engkau tidak ragu bahwa setiap tobat yang sah pasti diterima.
 فَالنَّاظِرُوْنَ بِنُوْرِ الْبَصَائِرِ، اَلْمُسْتَمِدُّوْنَ مِنْ أَنْوَارِ الْقُرْآنِ، عَلِمُوْا أَنَّ كُلَّ قَلْبٍ سَلِيْمٍ مَقْبُوْلٌ عِنْدَ اللهِ وَمُتَنَعِّمٌ فِي الْآخِرَةِ فِيْ جِوَارِ اللهِ تَعَالٰى،
@@ -33,6 +33,7 @@ Siapa bodoh akan dirinya, ia lebih bodoh lagi akan selainnya. Yang saya maksud d
 Orang yang menyangka tobat sah tetapi tidak diterima seperti orang yang menyangka matahari terbit tetapi gelap tidak hilang, atau baju dicuci dengan sabun tetapi kotorannya tidak hilang,
 إِلَّا أَنْ يَغُوْصَ الْوَسَخُ لِطُوْلِ تَرَاكُمِهِ فِيْ تَجَاوِيْفِ الثَّوْبِ وَخَلَلِهِ فَلَا يَقْوَى الصَّابُوْنُ عَلٰى قَلْعِهِ.
 kecuali bila kotoran, karena lama menumpuk, meresap ke rongga dan celah baju sehingga sabun tidak sanggup mencabutnya.
+# tbt1 | Taubat: Tobat yang Sah Pasti Diterima (bagian 2) | بَيَانُ أَنَّ التَّوْبَةَ إِذَا اسْتَجْمَعَتْ شَرَائِطَهَا فَهِيَ مَقْبُوْلَةٌ
 فَمِثَالُ ذٰلِكَ أَنْ تَتَرَاكَمَ الذُّنُوْبُ حَتّٰى تَصِيْرَ طَبْعًا وَرَيْنًا عَلَى الْقَلْبِ، فَمِثْلُ هٰذَا الْقَلْبِ لَا يَرْجِعُ وَلَا يَتُوْبُ.
 Perumpamaannya ialah dosa yang menumpuk sampai menjadi tabiat dan karat pada hati. Hati seperti ini tidak kembali dan tidak bertobat.
 نَعَمْ، قَدْ يَقُوْلُ بِاللِّسَانِ: تُبْتُ، فَيَكُوْنُ ذٰلِكَ كَقَوْلِ الْقَصَّارِ بِلِسَانِهِ: قَدْ غَسَلْتُ الثَّوْبَ، وَذٰلِكَ لَا يُنَظِّفُ الثَّوْبَ أَصْلًا مَا لَمْ يُغَيِّرْ صِفَةَ الثَّوْبِ بِاسْتِعْمَالِ مَا يُضَادُّ الْوَصْفَ الْمُتَمَكِّنَ بِهِ.
@@ -61,7 +62,7 @@ Diriwayatkan bahwa seorang Habasyi berkata: wahai Rasulullah, dahulu aku berbuat
 Diriwayatkan bahwa ketika Allah 'azza wa jalla melaknat Iblis, ia meminta penangguhan, lalu Dia menangguhkannya sampai hari kiamat. Iblis berkata: demi kemuliaan-Mu, aku tidak akan keluar dari hati anak Adam selama ruh ada padanya. Allah Ta'ala berfirman: demi kemuliaan dan keagungan-Ku, Aku tidak akan menutup tobat darinya selama ruh ada padanya.
 وَقَالَ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ: «إِنَّ الْحَسَنَاتِ يُذْهِبْنَ السَّيِّئَاتِ كَمَا يُذْهِبُ الْمَاءُ الْوَسَخَ». وَالْأَخْبَارُ فِيْ هٰذَا لَا تُحْصٰى.
 Beliau shallallahu 'alaihi wasallam bersabda: «Sesungguhnya kebaikan-kebaikan menghilangkan keburukan-keburukan sebagaimana air menghilangkan kotoran». Hadits tentang ini tidak terhitung.
-# tb7 | Taubat: Atsar tentang Diterimanya Tobat | آثَارٌ فِيْ قَبُوْلِ التَّوْبَةِ
+# tbt1 | Taubat: Atsar tentang Diterimanya Tobat (bagian 1) | آثَارٌ فِيْ قَبُوْلِ التَّوْبَةِ
 وَأَمَّا الْآثَارُ فَقَدْ قَالَ سَعِيْدُ بْنُ الْمُسَيَّبِ: أُنْزِلَ قَوْلُهُ تَعَالٰى: {17:25|إنه كان للأوابين غفورا} فِي الرَّجُلِ يُذْنِبُ ثُمَّ يَتُوْبُ ثُمَّ يُذْنِبُ ثُمَّ يَتُوْبُ.
 Adapun atsar, Sa'id bin Al-Musayyab berkata: firman Allah Ta'ala «Sesungguhnya Dia Maha Pengampun bagi orang-orang yang selalu kembali» turun tentang orang yang berdosa lalu bertobat, lalu berdosa lagi lalu bertobat.
 وَقَالَ الْفُضَيْلُ: قَالَ اللهُ تَعَالٰى: بَشِّرِ الْمُذْنِبِيْنَ بِأَنَّهُمْ إِنْ تَابُوْا قَبِلْتُ مِنْهُمْ، وَحَذِّرِ الصِّدِّيْقِيْنَ أَنِّيْ إِنْ وَضَعْتُ عَلَيْهِمْ عَدْلِيْ عَذَّبْتُهُمْ.
@@ -96,6 +97,7 @@ Diriwayatkan bahwa di kalangan Bani Israil ada seorang pemuda yang beribadah kep
 lalu berkata: ya Tuhanku, aku taat kepada-Mu dua puluh tahun lalu mendurhakai-Mu dua puluh tahun. Bila aku kembali kepada-Mu, apakah Engkau menerimaku? Ia mendengar suara yang berkata, sedang ia tidak melihat siapa pun:
 أَحْبَبْتَنَا فَأَحْبَبْنَاكَ، وَتَرَكْتَنَا فَتَرَكْنَاكَ، وَعَصَيْتَنَا فَأَمْهَلْنَاكَ، وَإِنْ رَجَعْتَ إِلَيْنَا قَبِلْنَاكَ.
 engkau mencintai Kami maka Kami mencintaimu, engkau meninggalkan Kami maka Kami meninggalkanmu, engkau mendurhakai Kami maka Kami menangguhkanmu, dan bila engkau kembali kepada Kami, Kami menerimamu.
+# tbt1 | Taubat: Atsar tentang Diterimanya Tobat (bagian 2) | آثَارٌ فِيْ قَبُوْلِ التَّوْبَةِ
 وَقَالَ ذُو النُّوْنِ الْمِصْرِيُّ رَحِمَهُ اللهُ تَعَالٰى: إِنَّ لِلّٰهِ عِبَادًا نَصَبُوْا أَشْجَارَ الْخَطَايَا نُصْبَ رَوَامِقِ الْقُلُوْبِ، وَسَقَوْهَا بِمَاءِ التَّوْبَةِ، فَأَثْمَرَتْ نَدَمًا وَحُزْنًا،
 Dzun Nun Al-Mishri rahimahullah berkata: sesungguhnya Allah punya hamba-hamba yang menegakkan pohon-pohon kesalahan di hadapan pandangan hati mereka, lalu menyiraminya dengan air tobat, maka berbuahlah penyesalan dan kesedihan.
 فَجُنُّوْا مِنْ غَيْرِ جُنُوْنٍ، وَتَبَلَّدُوْا مِنْ غَيْرِ عِيٍّ وَلَا بَكَمٍ، وَإِنَّهُمْ هُمُ الْبُلَغَاءُ الْفُصَحَاءُ الْعَارِفُوْنَ بِاللهِ وَرَسُوْلِهِ،
@@ -130,7 +132,7 @@ Saya jawab: keraguannya tentang penerimaan seperti keraguannya apakah syarat sah
 seperti orang yang ragu apakah obat pencahar yang ia minum akan bekerja, karena ragu apakah syarat-syarat kerja obat terpenuhi menurut keadaan, waktu, cara mencampur dan memasaknya, serta mutu bahan-bahannya.
 فَهٰذَا وَأَمْثَالُهُ مُوْجِبٌ لِلْخَوْفِ بَعْدَ التَّوْبَةِ وَمُوْجِبٌ لِلشَّكِّ فِيْ قَبُوْلِهَا لَا مَحَالَةَ، عَلٰى مَا سَيَأْتِيْ فِيْ شُرُوْطِهَا إِنْ شَاءَ اللهُ تَعَالٰى.
 Hal ini dan yang semisalnya menimbulkan rasa takut sesudah tobat dan pasti menimbulkan keraguan tentang penerimaannya, sebagaimana akan dijelaskan pada syarat-syaratnya, insya Allah Ta'ala.
-# tb8 | Taubat: Rukun Kedua, Dosa | الرُّكْنُ الثَّانِيْ فِيْمَا عَنْهُ التَّوْبَةُ
+# tbt2 | Taubat: Rukun Kedua, Dosa | الرُّكْنُ الثَّانِيْ فِيْمَا عَنْهُ التَّوْبَةُ
 اِعْلَمْ أَنَّ التَّوْبَةَ تَرْكُ الذَّنْبِ، وَلَا يُمْكِنُ تَرْكُ الشَّيْءِ إِلَّا بَعْدَ مَعْرِفَتِهِ. وَإِذَا كَانَتِ التَّوْبَةُ وَاجِبَةً كَانَ مَا لَا يُتَوَصَّلُ إِلَيْهَا إِلَّا بِهِ وَاجِبًا، فَمَعْرِفَةُ الذُّنُوْبِ إِذَنْ وَاجِبَةٌ.
 Ketahuilah bahwa tobat adalah meninggalkan dosa, dan sesuatu tidak mungkin ditinggalkan kecuali sesudah diketahui. Karena tobat itu wajib, apa yang tobat tidak tercapai kecuali dengannya juga wajib. Jadi mengenal dosa itu wajib.
 وَالذَّنْبُ عِبَارَةٌ عَنْ كُلِّ مَا هُوَ مُخَالِفٌ لِأَمْرِ اللهِ تَعَالٰى فِيْ تَرْكٍ أَوْ فِعْلٍ، وَتَفْصِيْلُ ذٰلِكَ يَسْتَدْعِيْ شَرْحَ التَّكْلِيْفَاتِ مِنْ أَوَّلِهَا إِلٰى آخِرِهَا، وَلَيْسَ ذٰلِكَ مِنْ غَرَضِنَا،

@@ -1,4 +1,4 @@
-# tb24 | Taubat: Hak Sesama Manusia | مَظَالِمُ الْعِبَادِ
+# tbt3 | Taubat: Hak Sesama Manusia | مَظَالِمُ الْعِبَادِ
 وَأَمَّا مَظَالِمُ الْعِبَادِ فَفِيْهَا أَيْضًا مَعْصِيَةٌ وَجِنَايَةٌ عَلٰى حَقِّ اللهِ تَعَالٰى، فَإِنَّ اللهَ تَعَالٰى نَهٰى عَنْ ظُلْمِ الْعِبَادِ أَيْضًا.
 Adapun kezaliman kepada hamba, di dalamnya juga ada maksiat dan pelanggaran terhadap hak Allah Ta'ala, karena Allah Ta'ala juga melarang menzalimi hamba.
 فَمَا يَتَعَلَّقُ مِنْهُ بِحَقِّ اللهِ تَعَالٰى تَدَارُكُهُ بِالنَّدَمِ وَالتَّحَسُّرِ وَتَرْكِ مِثْلِهِ فِي الْمُسْتَقْبَلِ وَالْإِتْيَانِ بِالْحَسَنَاتِ الَّتِيْ هِيَ أَضْدَادُهَا.
@@ -13,14 +13,13 @@ dan membunuh jiwa ditebus dengan memerdekakan budak, karena itu menghidupkan; se
 sehingga peniadaan dibalas dengan pengadaan. Dengan ini engkau tahu bahwa cara menempuh jalan berlawanan dalam penebusan dan penghapusan yang kami sebut disaksikan syariat, sebab pembunuhan ditebus dengan memerdekakan budak.
 ثُمَّ إِذَا فَعَلَ ذٰلِكَ كُلَّهُ لَمْ يَكْفِهِ مَا لَمْ يَخْرُجْ عَنْ مَظَالِمِ الْعِبَادِ. وَمَظَالِمُ الْعِبَادِ إِمَّا فِي النُّفُوْسِ أَوِ الْأَمْوَالِ أَوِ الْأَعْرَاضِ أَوِ الْقُلُوْبِ، أَعْنِيْ بِهِ الْإِيْذَاءَ الْمَحْضَ.
 Kemudian bila ia melakukan itu semua, belum cukup selama ia belum keluar dari kezaliman kepada hamba. Kezaliman kepada hamba ada pada jiwa, harta, kehormatan, atau hati, yaitu gangguan semata.
-# tb25 | Taubat: Utang Jiwa | جِنَايَةُ النُّفُوْسِ
+# tbt3 | Taubat: Utang Jiwa | جِنَايَةُ النُّفُوْسِ
 أَمَّا النُّفُوْسُ فَإِنْ جَرٰى عَلَيْهِ قَتْلٌ خَطَأٌ فَتَوْبَتُهُ بِتَسْلِيْمِ الدِّيَةِ وَوُصُوْلِهَا إِلَى الْمُسْتَحِقِّ، إِمَّا مِنْهُ أَوْ مِنْ عَاقِلَتِهِ، وَهُوَ فِيْ عُهْدَةِ ذٰلِكَ قَبْلَ الْوُصُوْلِ.
 Adapun jiwa, bila terjadi pembunuhan tersalah olehnya, tobatnya dengan menyerahkan diyat dan sampainya kepada yang berhak, baik darinya maupun dari 'aqilahnya, dan ia tetap menanggungnya sebelum sampai.
 وَإِنْ كَانَ عَمْدًا مُوْجِبًا لِلْقِصَاصِ فَبِالْقِصَاصِ. فَإِنْ لَمْ يُعْرَفْ فَيَجِبُ عَلَيْهِ أَنْ يَتَعَرَّفَ عِنْدَ وَلِيِّ الدَّمِ وَيُحَكِّمَهُ فِيْ رُوْحِهِ،
 Bila sengaja dan mewajibkan qishash, maka dengan qishash. Bila ia tidak diketahui sebagai pelakunya, ia wajib memperkenalkan diri kepada wali korban dan menyerahkan keputusan tentang nyawanya kepadanya,
 فَإِنْ شَاءَ عَفَا عَنْهُ وَإِنْ شَاءَ قَتَلَهُ، وَلَا تَسْقُطُ عُهْدَتُهُ إِلَّا بِهٰذَا، وَلَا يَجُوْزُ لَهُ الْإِخْفَاءُ.
-bila mau wali memaafkannya, bila mau membunuhnya, dan tanggungannya hanya gugur dengan itu; ia tidak boleh menyembunyikannya.
-(Catatan tim: di negara hukum, pelaku menyerahkan diri kepada penegak hukum; hukuman tidak dijalankan sendiri oleh keluarga korban.)
+bila mau wali memaafkannya, bila mau membunuhnya, dan tanggungannya hanya gugur dengan itu; ia tidak boleh menyembunyikannya. (Catatan tim: di negara hukum, pelaku menyerahkan diri kepada penegak hukum; hukuman tidak dijalankan sendiri oleh keluarga korban.)
 وَلَيْسَ هٰذَا كَمَا لَوْ زَنٰى أَوْ شَرِبَ أَوْ سَرَقَ أَوْ قَطَعَ الطَّرِيْقَ أَوْ بَاشَرَ مَا يَجِبُ عَلَيْهِ فِيْهِ حَدُّ اللهِ تَعَالٰى، فَإِنَّهُ لَا يَلْزَمُهُ فِي التَّوْبَةِ أَنْ يَفْضَحَ نَفْسَهُ وَيَهْتِكَ سِتْرَهُ وَيَلْتَمِسَ مِنَ الْوَالِي اسْتِيْفَاءَ حَقِّ اللهِ تَعَالٰى،
 Ini berbeda dengan bila ia berzina, minum, mencuri, merampok, atau melakukan apa yang mewajibkan had Allah Ta'ala atasnya; dalam tobat ia tidak wajib membuka aibnya, merobek penutupnya, dan meminta penguasa menunaikan hak Allah Ta'ala,
 بَلْ عَلَيْهِ أَنْ يَسْتَتِرَ بِسِتْرِ اللهِ تَعَالٰى وَيُقِيْمَ حَدَّ اللهِ عَلٰى نَفْسِهِ بِأَنْوَاعِ الْمُجَاهَدَةِ وَالتَّعْذِيْبِ، فَالْعَفْوُ فِيْ مَحْضِ حُقُوْقِ اللهِ تَعَالٰى قَرِيْبٌ مِنَ التَّائِبِيْنَ النَّادِمِيْنَ.
@@ -49,7 +48,7 @@ Rasulullah shallallahu 'alaihi wasallam mendengar cacian itu, lalu bersabda: «T
 Kemudian beliau memerintahkan agar ia dishalatkan, beliau menshalatkannya, dan ia dikuburkan.
 وَأَمَّا الْقِصَاصُ وَحَدُّ الْقَذْفِ فَلَا بُدَّ مِنْ تَحْلِيْلِ صَاحِبِهِ الْمُسْتَحِقِّ فِيْهِ.
 Adapun qishash dan had menuduh zina, harus ada penghalalan dari pemilik hak yang berhak atasnya.
-# tb26 | Taubat: Hak Harta | مَظَالِمُ الْأَمْوَالِ
+# tbt3 | Taubat: Hak Harta | مَظَالِمُ الْأَمْوَالِ
 وَإِنْ كَانَ الْمُتَنَاوَلُ مَالًا تَنَاوَلَهُ بِغَصْبٍ أَوْ خِيَانَةٍ أَوْ غَبْنٍ فِيْ مُعَامَلَةٍ بِنَوْعِ تَلْبِيْسٍ، كَتَرْوِيْجِ زَائِفٍ أَوْ سَتْرِ عَيْبٍ مِنَ الْمَبِيْعِ أَوْ نَقْصِ أُجْرَةِ أَجِيْرٍ أَوْ مَنْعِ أُجْرَتِهِ،
 Bila yang diambil adalah harta, ia mengambilnya dengan merampas, berkhianat, atau menipu dalam muamalah dengan kecurangan, seperti mengedarkan uang palsu, menyembunyikan cacat barang, mengurangi upah pekerja, atau menahan upahnya,
 فَكُلُّ ذٰلِكَ يَجِبُ أَنْ يُفَتِّشَ عَنْهُ لَا مِنْ حَدِّ بُلُوْغِهِ، بَلْ مِنْ أَوَّلِ مُدَّةِ وُجُوْدِهِ، فَإِنَّ مَا يَجِبُ فِيْ مَالِ الصَّبِيِّ يَجِبُ عَلَى الصَّبِيِّ إِخْرَاجُهُ بَعْدَ الْبُلُوْغِ إِنْ كَانَ الْوَلِيُّ قَدْ قَصَّرَ فِيْهِ،

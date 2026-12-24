@@ -1,4 +1,4 @@
-# tb32 | Taubat: Siapa yang Lebih Utama | أَيُّ التَّائِبَيْنِ أَفْضَلُ
+# tbt3 | Taubat: Siapa yang Lebih Utama | أَيُّ التَّائِبَيْنِ أَفْضَلُ
 فَإِنْ قُلْتَ: إِذَا فَرَضْنَا تَائِبَيْنِ أَحَدُهُمَا سَكَنَتْ نَفْسُهُ عَنِ النُّزُوْعِ إِلَى الذَّنْبِ وَالْآخَرُ بَقِيَ فِيْ نَفْسِهِ نُزُوْعٌ إِلَيْهِ وَهُوَ يُجَاهِدُهَا وَيَمْنَعُهَا، فَأَيُّهُمَا أَفْضَلُ؟
 Bila engkau berkata: andaikan ada dua orang yang bertobat, yang satu jiwanya sudah tenang dari rindu kepada dosa, yang lain masih ada kerinduan kepadanya dan ia melawan serta menahannya, mana yang lebih utama?
 فَاعْلَمْ أَنَّ هٰذَا مِمَّا اخْتَلَفَ الْعُلَمَاءُ فِيْهِ. فَقَالَ أَحْمَدُ بْنُ أَبِي الْحَوَارِيِّ وَأَصْحَابُ أَبِيْ سُلَيْمَانَ الدَّارَانِيِّ: إِنَّ الْمُجَاهِدَ أَفْضَلُ، لِأَنَّ لَهُ مَعَ التَّوْبَةِ فَضْلَ الْجِهَادِ.
@@ -45,7 +45,7 @@ Sekelompok orang tergelincir dalam hal ini, menyangka jihad adalah tujuan tertin
 Yang lain menyangka memadamkan dan menghilangkan syahwat sama sekali adalah tujuan, sampai sebagian mereka mencoba pada dirinya lalu tidak sanggup, kemudian berkata: ini mustahil,
 فَكَذَّبَ بِالشَّرْعِ وَسَلَكَ سَبِيْلَ الْإِبَاحَةِ وَاسْتَرْسَلَ فِي اتِّبَاعِ الشَّهَوَاتِ، وَكُلُّ ذٰلِكَ جَهْلٌ وَضَلَالٌ، وَقَدْ قَرَّرْنَا ذٰلِكَ فِيْ كِتَابِ رِيَاضَةِ النَّفْسِ مِنْ رُبُعِ الْمُهْلِكَاتِ.
 lalu mendustakan syariat, menempuh jalan serba boleh, dan hanyut mengikuti syahwat. Semuanya kebodohan dan kesesatan. Kami telah menetapkannya dalam Kitab Latihan Jiwa dari seperempat yang membinasakan.
-# tb33 | Taubat: Ingat atau Lupa Dosa | نِسْيَانُ الذَّنْبِ أَوْ تَذَكُّرُهُ
+# tbt3 | Taubat: Ingat atau Lupa Dosa (bagian 1) | نِسْيَانُ الذَّنْبِ أَوْ تَذَكُّرُهُ
 فَإِنْ قُلْتَ: فَمَا قَوْلُكَ فِيْ تَائِبَيْنِ أَحَدُهُمَا نَسِيَ الذَّنْبَ وَلَمْ يَشْتَغِلْ بِالتَّفَكُّرِ فِيْهِ، وَالْآخَرُ جَعَلَهُ نُصْبَ عَيْنِهِ وَلَا يَزَالُ يَتَفَكَّرُ فِيْهِ وَيَحْتَرِقُ نَدَمًا عَلَيْهِ، فَأَيُّهُمَا أَفْضَلُ؟
 Bila engkau berkata: apa pendapatmu tentang dua orang yang bertobat, yang satu melupakan dosanya dan tidak sibuk memikirkannya, yang lain menjadikannya di depan mata, terus memikirkannya, dan terbakar menyesalinya, mana yang lebih utama?
 فَاعْلَمْ أَنَّ هٰذَا أَيْضًا قَدِ اخْتَلَفُوْا فِيْهِ. فَقَالَ بَعْضُهُمْ: حَقِيْقَةُ التَّوْبَةِ أَنْ تَنْصِبَ ذَنْبَكَ بَيْنَ عَيْنَيْكَ، وَقَالَ آخَرُ: حَقِيْقَةُ التَّوْبَةِ أَنْ تَنْسٰى ذَنْبَكَ.
@@ -74,6 +74,7 @@ Bahkan seandainya musafir menuju suatu negeri dihalangi sungai dan ia lama bersu
 lalu sesudah menyeberang ia duduk di tepi sungai menangis menyesali merusak jembatan, itu rintangan lain yang ia sibuki sesudah selesai dari rintangan tadi.
 نَعَمْ، إِنْ لَمْ يَكُنِ الْوَقْتُ وَقْتَ الرَّحِيْلِ، بِأَنْ كَانَ لَيْلًا فَتَعَذَّرَ السُّلُوْكُ، أَوْ كَانَ عَلٰى طَرِيْقِهِ أَنْهَارٌ وَهُوَ يَخَافُ عَلٰى نَفْسِهِ أَنْ يَمُرَّ بِهَا، فَلْيُطِلْ بِاللَّيْلِ بُكَاءَهُ وَحُزْنَهُ عَلٰى تَخْرِيْبِ الْجِسْرِ لِيَتَأَكَّدَ بِطُوْلِ الْحُزْنِ عَزْمُهُ عَلٰى أَنْ لَا يَعُوْدَ إِلٰى مِثْلِهِ.
 Memang, bila bukan waktu berangkat, misalnya malam sehingga tidak bisa berjalan, atau di jalannya ada sungai-sungai yang ia khawatir akan dirinya melewatinya, hendaklah ia memanjangkan tangis dan sedihnya di malam hari atas rusaknya jembatan agar tekadnya tidak mengulanginya makin kuat.
+# tbt3 | Taubat: Ingat atau Lupa Dosa (bagian 2) | نِسْيَانُ الذَّنْبِ أَوْ تَذَكُّرُهُ
 فَإِنْ حَصَلَ لَهُ مِنَ التَّنَبُّهِ مَا وَثِقَ بِنَفْسِهِ أَنَّهُ لَا يَعُوْدُ إِلٰى مِثْلِهِ، فَسُلُوْكُ الطَّرِيْقِ أَوْلٰى بِهِ مِنَ الِاشْتِغَالِ بِذِكْرِ تَخْرِيْبِ الْجِسْرِ وَالْبُكَاءِ عَلَيْهِ.
 Bila ia sadar sehingga yakin dirinya tidak mengulanginya, menempuh jalan lebih utama baginya daripada sibuk mengingat rusaknya jembatan dan menangisinya.
 وَهٰذَا لَا يَعْرِفُهُ إِلَّا مَنْ عَرَفَ الطَّرِيْقَ وَالْمَقْصِدَ وَالْعَائِقَ وَطَرِيْقَ السُّلُوْكِ، وَقَدْ أَشَرْنَا إِلٰى تَلْوِيْحَاتٍ مِنْهُ فِيْ كِتَابِ الْعِلْمِ وَفِيْ رُبُعِ الْمُهْلِكَاتِ.

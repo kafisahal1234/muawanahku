@@ -1,4 +1,4 @@
-# tb11 | Taubat: Dosa Kecil, Akhirat, dan Kesaksian | أَحْكَامُ الْكَبَائِرِ وَالصَّغَائِرِ
+# tbt2 | Taubat: Dosa Kecil, Akhirat, dan Kesaksian | أَحْكَامُ الْكَبَائِرِ وَالصَّغَائِرِ
 فَإِنْ قُلْتَ: فَهٰذَا إِقَامَةُ بُرْهَانٍ عَلَى اسْتِحَالَةِ مَعْرِفَةِ حَدِّهَا، فَكَيْفَ يَرِدُ الشَّرْعُ بِمَا يَسْتَحِيْلُ مَعْرِفَةُ حَدِّهِ؟
 Bila engkau berkata: ini berarti menegakkan bukti bahwa mustahil mengetahui batasnya, lalu bagaimana syariat datang membawa sesuatu yang mustahil diketahui batasnya?
 فَاعْلَمْ أَنَّ كُلَّ مَا لَا يَتَعَلَّقُ بِهِ حُكْمٌ فِي الدُّنْيَا فَيَجُوْزُ أَنْ يَتَطَرَّقَ إِلَيْهِ الْإِبْهَامُ، لِأَنَّ دَارَ التَّكْلِيْفِ هِيَ دَارُ الدُّنْيَا،
@@ -59,7 +59,7 @@ Kemudian masing-masing dosa kecil yang tidak membuat kesaksian ditolak itu, bila
 Dosa kecil menjadi besar karena dilakukan terus, sebagaimana yang mubah menjadi dosa kecil karena dilakukan terus, seperti bermain catur dan bersenandung lagu terus-menerus, dan sebagainya.
 فَهٰذَا بَيَانُ حُكْمِ الصَّغَائِرِ وَالْكَبَائِرِ.
 Inilah penjelasan hukum dosa kecil dan dosa besar.
-# tb12 | Taubat: Derajat Akhirat dan Perumpamaannya | كَيْفِيَّةُ تَوَزُّعِ الدَّرَجَاتِ وَالدَّرَكَاتِ فِي الْآخِرَةِ
+# tbt2 | Taubat: Derajat Akhirat dan Perumpamaannya (bagian 1) | كَيْفِيَّةُ تَوَزُّعِ الدَّرَجَاتِ وَالدَّرَكَاتِ فِي الْآخِرَةِ
 اِعْلَمْ أَنَّ الدُّنْيَا مِنْ عَالَمِ الْمُلْكِ وَالشَّهَادَةِ، وَالْآخِرَةَ مِنْ عَالَمِ الْغَيْبِ وَالْمَلَكُوْتِ، وَأَعْنِيْ بِالدُّنْيَا حَالَتَكَ قَبْلَ الْمَوْتِ، وَبِالْآخِرَةِ حَالَتَكَ بَعْدَ الْمَوْتِ.
 Ketahuilah bahwa dunia termasuk alam nyata dan yang disaksikan, sedangkan akhirat termasuk alam gaib dan malakut. Yang saya maksud dunia ialah keadaanmu sebelum mati, dan akhirat keadaanmu sesudah mati.
 فَدُنْيَاكَ وَآخِرَتُكَ صِفَاتُكَ وَأَحْوَالُكَ، يُسَمَّى الْقَرِيْبُ الدَّانِيْ مِنْهَا دُنْيَا وَالْمُتَأَخِّرُ آخِرَةً.
@@ -94,6 +94,7 @@ Bila ia melihat maknanya, ia mendapatinya benar, karena darinya keluar ruh dan m
 Para nabi tidak berbicara dengan manusia kecuali dengan membuat perumpamaan, karena mereka diperintahkan berbicara kepada manusia sesuai kadar akal mereka,
 وَقَدْرُ عُقُوْلِهِمْ أَنَّهُمْ فِي النَّوْمِ، وَالنَّائِمُ لَا يُكْشَفُ لَهُ عَنْ شَيْءٍ إِلَّا بِمَثَلٍ، فَإِذَا مَاتُوا انْتَبَهُوْا وَعَرَفُوْا أَنَّ الْمَثَلَ صَادِقٌ.
 dan kadar akal mereka ialah bahwa mereka sedang tidur, padahal orang tidur hanya disingkapkan sesuatu dengan perumpamaan. Bila mereka mati, mereka terjaga dan tahu bahwa perumpamaan itu benar.
+# tbt2 | Taubat: Derajat Akhirat dan Perumpamaannya (bagian 2) | كَيْفِيَّةُ تَوَزُّعِ الدَّرَجَاتِ وَالدَّرَكَاتِ فِي الْآخِرَةِ
 وَلِذٰلِكَ قَالَ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ: «قَلْبُ الْمُؤْمِنِ بَيْنَ أُصْبُعَيْنِ مِنْ أَصَابِعِ الرَّحْمٰنِ»، وَهُوَ مِنَ الْمِثَالِ الَّذِيْ لَا يَعْقِلُهُ إِلَّا الْعَالِمُوْنَ.
 Karena itu beliau shallallahu 'alaihi wasallam bersabda: «Hati orang mukmin berada di antara dua jari dari jari-jari Ar-Rahman», dan ini termasuk perumpamaan yang hanya dipahami orang berilmu.
 فَأَمَّا الْجَاهِلُ فَلَا يُجَاوِزُ قَدْرُهُ ظَاهِرَ الْمِثَالِ لِجَهْلِهِ بِالتَّفْسِيْرِ الَّذِيْ يُسَمّٰى تَأْوِيْلًا، كَمَا يُسَمّٰى تَفْسِيْرُ مَا يُرٰى مِنَ الْأَمْثِلَةِ فِي النَّوْمِ تَعْبِيْرًا،

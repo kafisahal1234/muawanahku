@@ -1,4 +1,4 @@
-# tb30 | Taubat: Bertobat dari Sebagian Dosa | التَّوْبَةُ عَنْ بَعْضِ الذُّنُوْبِ
+# tbt3 | Taubat: Bertobat dari Sebagian Dosa | التَّوْبَةُ عَنْ بَعْضِ الذُّنُوْبِ
 وَقَدْ قَالَ بَعْضُ النَّاسِ: إِنَّ هٰذِهِ التَّوْبَةَ لَا تَصِحُّ، وَقَالَ قَائِلُوْنَ: تَصِحُّ. وَلَفْظُ الصِّحَّةِ فِيْ هٰذَا الْمَقَامِ مُجْمَلٌ،
 Sebagian orang berkata bahwa tobat seperti ini tidak sah, dan sebagian berkata sah. Kata «sah» dalam masalah ini masih samar.
 بَلْ نَقُوْلُ لِمَنْ قَالَ: لَا تَصِحُّ: إِنْ عَنَيْتَ بِهِ أَنَّ تَرْكَهُ بَعْضَ الذُّنُوْبِ لَا يُفِيْدُ أَصْلًا بَلْ وُجُوْدُهُ كَعَدَمِهِ، فَمَا أَعْظَمَ خَطَأَكَ!
@@ -33,7 +33,7 @@ Penjelasannya: buah meninggalkan semata ialah terputusnya hukuman atas yang diti
 Berhenti mencuri tidak menghapus pencurian, melainkan penyesalan atasnya; dan penyesalan hanya terbayang karena ia maksiat, dan itu mencakup semua maksiat.
 وَهُوَ كَلَامٌ مَفْهُوْمٌ وَاقِعٌ يَسْتَنْطِقُ الْمُنْصِفَ بِتَفْصِيْلٍ بِهِ يَنْكَشِفُ الْغِطَاءُ.
 Ini ucapan yang dipahami dan tepat, yang mengundang orang yang adil untuk memerincinya sehingga tutup tersingkap.
-# tb31 | Taubat: Rincian Tobat Sebagian | تَفْصِيْلُ التَّوْبَةِ عَنْ بَعْضِ الذُّنُوْبِ
+# tbt3 | Taubat: Rincian Tobat Sebagian (bagian 1) | تَفْصِيْلُ التَّوْبَةِ عَنْ بَعْضِ الذُّنُوْبِ
 فَنَقُوْلُ: اَلتَّوْبَةُ عَنْ بَعْضِ الذُّنُوْبِ لَا تَخْلُوْ إِمَّا أَنْ تَكُوْنَ عَنِ الْكَبَائِرِ دُوْنَ الصَّغَائِرِ، أَوْ عَنِ الصَّغَائِرِ دُوْنَ الْكَبَائِرِ، أَوْ عَنْ كَبِيْرَةٍ دُوْنَ كَبِيْرَةٍ.
 Kami katakan: tobat dari sebagian dosa tidak lepas dari: dari dosa besar saja tanpa dosa kecil, dari dosa kecil saja tanpa dosa besar, atau dari satu dosa besar tanpa dosa besar lain.
 أَمَّا التَّوْبَةُ عَنِ الْكَبَائِرِ دُوْنَ الصَّغَائِرِ فَأَمْرٌ مُمْكِنٌ، لِأَنَّهُ يَعْلَمُ أَنَّ الْكَبَائِرَ أَعْظَمُ عِنْدَ اللهِ وَأَجْلَبُ لِسَخَطِ اللهِ وَمَقْتِهِ، وَالصَّغَائِرُ أَقْرَبُ إِلٰى تَطَرُّقِ الْعَفْوِ إِلَيْهَا،
@@ -68,6 +68,7 @@ Sebab kemungkinannya: tidak ada mukmin kecuali ia takut karena maksiatnya dan me
 Tetapi kelezatan jiwanya pada maksiat itu lebih kuat daripada sakit hatinya karena takut, disebabkan hal-hal yang melemahkan takut seperti kebodohan dan kelalaian, serta hal-hal yang menguatkan syahwat,
 فَيَكُوْنُ النَّدَمُ مَوْجُوْدًا وَلٰكِنْ لَا يَكُوْنُ مَلِيًّا بِتَحْرِيْكِ الْعَزْمِ وَلَا قَوِيًّا عَلَيْهِ.
 sehingga penyesalan ada tetapi tidak cukup menggerakkan tekad dan tidak kuat atasnya.
+# tbt3 | Taubat: Rincian Tobat Sebagian (bagian 2) | تَفْصِيْلُ التَّوْبَةِ عَنْ بَعْضِ الذُّنُوْبِ
 فَإِنْ سَلِمَ عَنْ شَهْوَةٍ أَقْوٰى مِنْهُ، بِأَنْ لَمْ يُعَارِضْهُ إِلَّا مَا هُوَ أَضْعَفُ، قَهَرَ الْخَوْفُ الشَّهْوَةَ وَغَلَبَهَا وَأَوْجَبَ ذٰلِكَ تَرْكَ الْمَعْصِيَةِ.
 Bila ia selamat dari syahwat yang lebih kuat, yaitu hanya dihadang yang lebih lemah, rasa takut menundukkan dan mengalahkan syahwat sehingga menyebabkan meninggalkan maksiat.
 وَقَدْ تَشْتَدُّ ضَرَاوَةُ الْفَاسِقِ بِالْخَمْرِ فَلَا يَقْدِرُ عَلَى الصَّبْرِ عَنْهُ، وَتَكُوْنُ لَهُ ضَرَاوَةٌ مَا بِالْغِيْبَةِ وَثَلْبِ النَّاسِ وَالنَّظَرِ إِلٰى غَيْرِ الْمَحْرَمِ،
@@ -106,3 +107,26 @@ Dari sini diperoleh bahwa tidak mungkin ia bertobat dari sesuatu dan tidak berto
 Bila perbedaan ini ada dalam keyakinan orang yang bertobat, terbayang berbedanya keadaannya dalam takut dan penyesalan, sehingga terbayang berbeda pula dalam meninggalkan.
 فَنَدَمُهُ عَلٰى ذٰلِكَ الذَّنْبِ وَوَفَاؤُهُ بِعَزْمِهِ عَلَى التَّرْكِ يُلْحِقُهُ بِمَنْ لَمْ يُذْنِبْ، وَإِنْ لَمْ يَكُنْ قَدْ أَطَاعَ اللهَ فِيْ جَمِيْعِ الْأَوَامِرِ وَالنَّوَاهِيْ.
 Penyesalannya atas dosa itu dan kesetiaannya pada tekad meninggalkan menggolongkannya dengan orang yang tidak berdosa, walaupun ia belum taat pada seluruh perintah dan larangan.
+# tbt3 | Taubat: Tobat Orang yang Sudah Tidak Mampu | تَوْبَةُ الْعِنِّيْنِ
+فَإِنْ قُلْتَ: هَلْ تَصِحُّ تَوْبَةُ الْعِنِّيْنِ مِنَ الزِّنَا الَّذِيْ قَارَفَهُ قَبْلَ طَرَيَانِ الْعُنَّةِ؟
+Bila engkau berkata: sahkah tobat orang lemah syahwat dari zina yang dilakukannya sebelum menimpanya kelemahan itu?
+فَأَقُوْلُ: لَا، لِأَنَّ التَّوْبَةَ عِبَارَةٌ عَنْ نَدَمٍ يَبْعَثُ الْعَزْمَ عَلَى التَّرْكِ فِيْمَا يُقْدَرُ عَلٰى فِعْلِهِ، وَمَا لَا يُقْدَرُ عَلٰى فِعْلِهِ فَقَدِ انْعَدَمَ بِنَفْسِهِ لَا بِتَرْكِهِ إِيَّاهُ.
+Saya katakan: tidak, karena tobat adalah penyesalan yang membangkitkan tekad meninggalkan apa yang mampu dilakukan; yang tidak mampu dilakukan sudah tiada dengan sendirinya, bukan karena ia meninggalkannya.
+وَلٰكِنِّيْ أَقُوْلُ: لَوْ طَرَأَ عَلَيْهِ بَعْدَ الْعُنَّةِ كَشْفٌ وَمَعْرِفَةٌ تَحَقَّقَ بِهِ ضَرَرُ الزِّنَا الَّذِيْ قَارَفَهُ، وَثَارَ مِنْهُ احْتِرَاقٌ وَتَحَسُّرٌ وَنَدَمٌ،
+Tetapi saya katakan: seandainya sesudah lemah syahwat datang kepadanya ketersingkapan dan pengetahuan yang membuatnya yakin bahaya zina yang dilakukannya, lalu bangkit darinya rasa terbakar, sedih, dan sesal,
+بِحَيْثُ لَوْ كَانَتْ شَهْوَةُ الْوِقَاعِ بِهِ بَاقِيَةً لَكَانَتْ حُرْقَةُ النَّدَمِ تَقْمَعُ تِلْكَ الشَّهْوَةَ وَتَغْلِبُهَا، فَإِنِّيْ أَرْجُوْ أَنْ يَكُوْنَ ذٰلِكَ مُكَفِّرًا لِذَنْبِهِ وَمَاحِيًا عَنْهُ سَيِّئَتَهُ،
+sehingga seandainya syahwat itu masih ada tentu panasnya penyesalan menundukkan dan mengalahkannya, saya berharap itu menghapus dosanya dan menghilangkan keburukannya,
+إِذْ لَا خِلَافَ فِيْ أَنَّهُ لَوْ تَابَ قَبْلَ طَرَيَانِ الْعُنَّةِ وَمَاتَ عَقِيْبَ التَّوْبَةِ كَانَ مِنَ التَّائِبِيْنَ، وَإِنْ لَمْ يَطْرَأْ عَلَيْهِ حَالَةٌ تَهِيْجُ فِيْهَا الشَّهْوَةُ وَتَتَيَسَّرُ أَسْبَابُ قَضَاءِ الشَّهْوَةِ،
+karena tidak diperselisihkan bahwa bila ia bertobat sebelum lemah itu lalu mati sesudah tobat, ia termasuk orang bertobat, walaupun tidak datang keadaan yang membangkitkan syahwat dan memudahkan sebab memenuhinya.
+وَلٰكِنَّهُ تَائِبٌ بِاعْتِبَارِ أَنَّ نَدَمَهُ بَلَغَ مَبْلَغًا أَوْجَبَ صَرْفَ قَصْدِهِ عَنِ الزِّنَا لَوْ ظَهَرَ قَصْدُهُ.
+Ia bertobat dengan pertimbangan bahwa penyesalannya sampai pada kadar yang memalingkan niatnya dari zina seandainya niat itu muncul.
+فَإِذَنْ لَا يَسْتَحِيْلُ أَنْ تَبْلُغَ قُوَّةُ النَّدَمِ فِيْ حَقِّ الْعِنِّيْنِ هٰذَا الْمَبْلَغَ، إِلَّا أَنَّهُ لَا يَعْرِفُهُ مِنْ نَفْسِهِ، فَإِنَّ كُلَّ مَنْ لَا يَشْتَهِيْ شَيْئًا يُقَدِّرُ نَفْسَهُ قَادِرًا عَلٰى تَرْكِهِ بِأَدْنٰى خَوْفٍ،
+Jadi tidak mustahil kuatnya penyesalan orang itu mencapai kadar ini, hanya ia tidak mengetahuinya dari dirinya, sebab setiap orang yang tidak menginginkan sesuatu menyangka mampu meninggalkannya dengan rasa takut sedikit saja.
+وَاللهُ تَعَالٰى مُطَّلِعٌ عَلٰى ضَمِيْرِهِ وَعَلٰى مِقْدَارِ نَدَمِهِ فَعَسَاهُ يَقْبَلُهُ مِنْهُ، بَلِ الظَّاهِرُ أَنَّهُ يَقْبَلُهُ.
+Allah Ta'ala mengetahui batinnya dan kadar penyesalannya, mudah-mudahan menerimanya, bahkan yang tampak Dia menerimanya.
+وَالْحَقِيْقَةُ فِيْ هٰذَا كُلِّهِ تَرْجِعُ إِلٰى أَنَّ ظُلْمَةَ الْمَعْصِيَةِ تَنْمَحِيْ عَنِ الْقَلْبِ بِشَيْئَيْنِ: أَحَدُهُمَا حُرْقَةُ النَّدَمِ، وَالْآخَرُ شِدَّةُ الْمُجَاهَدَةِ بِالتَّرْكِ فِي الْمُسْتَقْبَلِ.
+Hakikat semua ini kembali kepada bahwa gelapnya maksiat terhapus dari hati dengan dua hal: panasnya penyesalan dan kerasnya perjuangan meninggalkan di masa datang.
+وَقَدِ امْتَنَعَتِ الْمُجَاهَدَةُ بِزَوَالِ الشَّهْوَةِ، وَلٰكِنْ لَيْسَ مُحَالًا أَنْ يَقْوَى النَّدَمُ بِحَيْثُ يَقْوٰى عَلٰى مَحْوِهَا دُوْنَ الْمُجَاهَدَةِ.
+Perjuangan memang terhalang karena syahwat hilang, tetapi tidak mustahil penyesalan menjadi kuat sehingga mampu menghapusnya tanpa perjuangan.
+وَلَوْلَا هٰذَا لَقُلْنَا: إِنَّ التَّوْبَةَ لَا تُقْبَلُ مَا لَمْ يَعِشِ التَّائِبُ بَعْدَ التَّوْبَةِ مُدَّةً يُجَاهِدُ نَفْسَهُ فِيْ عَيْنِ تِلْكَ الشَّهْوَةِ مَرَّاتٍ كَثِيْرَةً، وَذٰلِكَ مِمَّا لَا يَدُلُّ ظَاهِرُ الشَّرْعِ عَلَى اشْتِرَاطِهِ أَصْلًا.
+Seandainya tidak begitu, tentu kami katakan tobat tidak diterima selama orang bertobat tidak hidup sesudah tobat beberapa lama sambil melawan jiwanya pada syahwat itu berkali-kali, padahal lahir syariat sama sekali tidak menunjukkan syarat itu.

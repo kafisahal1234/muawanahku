@@ -1,4 +1,4 @@
-# tb13 | Taubat: Empat Golongan di Akhirat | أَصْنَافُ النَّاسِ فِي الْآخِرَةِ
+# tbt2 | Taubat: Empat Golongan di Akhirat | أَصْنَافُ النَّاسِ فِي الْآخِرَةِ
 فَنَقُوْلُ: اَلنَّاسُ فِي الْآخِرَةِ يَنْقَسِمُوْنَ أَصْنَافًا، وَتَتَفَاوَتُ دَرَجَاتُهُمْ وَدَرَكَاتُهُمْ فِي السَّعَادَةِ وَالشَّقَاوَةِ تَفَاوُتًا لَا يَدْخُلُ تَحْتَ الْحَصْرِ، كَمَا تَفَاوَتُوْا فِيْ سَعَادَةِ الدُّنْيَا وَشَقَاوَتِهَا،
 Kami katakan: manusia di akhirat terbagi menjadi beberapa golongan, dan derajat serta tingkat mereka dalam kebahagiaan dan kesengsaraan berbeda-beda tanpa terhitung, sebagaimana mereka berbeda dalam kebahagiaan dan kesengsaraan dunia.
 وَلَا تُفَارِقُ الْآخِرَةُ فِيْ هٰذَا الْمَعْنٰى أَصْلًا أَلْبَتَّةَ، فَإِنَّ مُدَبِّرَ الْمُلْكِ وَالْمَلَكُوْتِ وَاحِدٌ لَا شَرِيْكَ لَهُ، وَسُنَّتُهُ الصَّادِرَةُ عَنْ إِرَادَتِهِ الْأَزَلِيَّةِ مُطَّرِدَةٌ لَا تَبْدِيْلَ لَهَا.
@@ -29,7 +29,7 @@ Yang beruntung terbagi menjadi yang menempati surga 'Adn, surga Ma'wa, atau surg
 dan itulah orang terakhir yang keluar dari neraka sebagaimana disebut dalam khabar. Begitu pula yang binasa dan putus asa dari rahmat Allah, tingkat mereka berbeda-beda.
 وَهٰذِهِ الدَّرَجَاتُ بِحَسَبِ اخْتِلَافِ الطَّاعَاتِ وَالْمَعَاصِيْ، فَلْنَذْكُرْ كَيْفِيَّةَ تَوَزُّعِهَا عَلَيْهَا.
 Derajat-derajat ini menurut perbedaan ketaatan dan maksiat, maka marilah kami sebutkan cara pembagiannya.
-# tb14 | Taubat: Golongan yang Binasa | رُتْبَةُ الْهَالِكِيْنَ
+# tbt2 | Taubat: Golongan yang Binasa (bagian 1) | رُتْبَةُ الْهَالِكِيْنَ
 اَلرُّتْبَةُ الْأُوْلٰى، وَهِيَ رُتْبَةُ الْهَالِكِيْنَ، وَنَعْنِيْ بِالْهَالِكِيْنَ الْآيِسِيْنَ مِنْ رَحْمَةِ اللهِ تَعَالٰى،
 Tingkatan pertama ialah tingkatan orang yang binasa. Yang kami maksud orang binasa ialah mereka yang putus harapan dari rahmat Allah Ta'ala,
 إِذِ الَّذِيْ قَتَلَهُ الْمَلِكُ فِي الْمِثَالِ الَّذِيْ ضَرَبْنَاهُ آيِسٌ مِنْ رِضَا الْمَلِكِ وَإِكْرَامِهِ، فَلَا تَغْفَلْ عَنْ مَعَانِي الْمِثَالِ.
@@ -70,6 +70,7 @@ Kebinasaan oleh api dan pedang hanyalah karena ia memisahkan dua bagian yang sat
 Maka yang memisahkan antara hati dan kekasihnya, yang terikat dengannya oleh ikatan yang lebih kokoh daripada susunan benda, tentu lebih menyakitkan, bila engkau termasuk pemilik mata hati dan pemilik hati.
 وَلَا يَبْعُدُ أَنْ لَا يُدْرِكَ مَنْ لَا قَلْبَ لَهُ شِدَّةَ هٰذَا الْأَلَمِ وَيَسْتَحْقِرَهُ بِالْإِضَافَةِ إِلٰى أَلَمِ الْجِسْمِ.
 Tidak mustahil orang yang tidak berhati tidak menangkap beratnya sakit ini dan menganggapnya remeh dibandingkan sakit badan.
+# tbt2 | Taubat: Golongan yang Binasa (bagian 2) | رُتْبَةُ الْهَالِكِيْنَ
 فَالصَّبِيُّ لَوْ خُيِّرَ بَيْنَ أَلَمِ الْحِرْمَانِ مِنَ الْكُرَةِ وَالصَّوْلَجَانِ وَبَيْنَ أَلَمِ الْحِرْمَانِ مِنْ رُتْبَةِ السُّلْطَانِ لَمْ يُحِسَّ بِأَلَمِ الْحِرْمَانِ مِنْ رُتْبَةِ السُّلْطَانِ أَصْلًا وَلَمْ يَعُدَّ ذٰلِكَ أَلَمًا،
 Anak kecil bila disuruh memilih antara sakitnya tidak mendapat bola dan tongkat pemukul dengan sakitnya kehilangan kedudukan raja, sama sekali tidak merasakan sakit kehilangan kedudukan raja dan tidak menganggapnya sakit,
 وَقَالَ: اَلْعَدْوُ فِي الْمَيْدَانِ مَعَ الصَّوْلَجَانِ أَحَبُّ إِلَيَّ مِنْ أَلْفِ سَرِيْرٍ لِلسُّلْطَانِ مَعَ الْجُلُوْسِ عَلَيْهِ.

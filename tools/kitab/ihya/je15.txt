@@ -1,4 +1,4 @@
-# tb23 | Taubat: Zakat, Haji, dan Dosa | قَضَاءُ الزَّكَاةِ وَالْحَجِّ وَتَفْتِيْشُ الْمَعَاصِيْ
+# tbt3 | Taubat: Zakat, Haji, dan Dosa (bagian 1) | قَضَاءُ الزَّكَاةِ وَالْحَجِّ وَتَفْتِيْشُ الْمَعَاصِيْ
 وَأَمَّا الزَّكَاةُ فَيَحْسُبُ جَمِيْعَ مَالِهِ وَعَدَدَ السِّنِيْنَ مِنْ أَوَّلِ مِلْكِهِ لَا مِنْ زَمَانِ الْبُلُوْغِ، فَإِنَّ الزَّكَاةَ وَاجِبَةٌ فِيْ مَالِ الصَّبِيِّ،
 Adapun zakat, ia menghitung seluruh hartanya dan jumlah tahun sejak awal memilikinya, bukan sejak balig, karena zakat wajib pada harta anak kecil,
 فَيُؤَدِّيْ مَا عَلِمَ بِغَالِبِ الظَّنِّ أَنَّهُ فِيْ ذِمَّتِهِ.
@@ -14,8 +14,7 @@ Bila ia tidak mampu karena bangkrut, ia wajib mencari nafkah halal sekadar bekal
 فَإِنْ لَمْ يَكُنْ لَهُ كَسْبٌ وَلَا مَالٌ فَعَلَيْهِ أَنْ يَسْأَلَ النَّاسَ لِيُصْرَفَ إِلَيْهِ الزَّكَاةُ أَوِ الصَّدَقَاتُ مَا يَحُجُّ بِهِ،
 Bila ia tidak punya usaha dan harta, ia meminta kepada manusia agar disalurkan kepadanya zakat atau sedekah yang cukup untuk berhaji.
 فَإِنَّهُ إِنْ مَاتَ قَبْلَ الْحَجِّ مَاتَ عَاصِيًا، قَالَ عَلَيْهِ السَّلَامُ: «مَنْ مَاتَ وَلَمْ يَحُجَّ فَلْيَمُتْ إِنْ شَاءَ يَهُوْدِيًّا وَإِنْ شَاءَ نَصْرَانِيًّا».
-Sebab bila ia mati sebelum haji, ia mati dalam keadaan maksiat. Beliau 'alaihis salam bersabda: «Siapa mati tanpa berhaji, silakan ia mati sebagai orang Yahudi bila mau atau Nasrani bila mau».
-(Catatan tim: hadits ini diriwayatkan At-Tirmidzi dengan sanad yang diperselisihkan; mayoritas ulama memahaminya sebagai ancaman keras, bukan vonis kafir bagi yang belum haji.)
+Sebab bila ia mati sebelum haji, ia mati dalam keadaan maksiat. Beliau 'alaihis salam bersabda: «Siapa mati tanpa berhaji, silakan ia mati sebagai orang Yahudi bila mau atau Nasrani bila mau». (Catatan tim: hadits ini diriwayatkan At-Tirmidzi dengan sanad yang diperselisihkan; mayoritas ulama memahaminya sebagai ancaman keras, bukan vonis kafir bagi yang belum haji.)
 وَالْعَجْزُ الطَّارِئُ بَعْدَ الْقُدْرَةِ لَا يُسْقِطُ عَنْهُ الْحَجَّ، فَهٰذَا طَرِيْقُ تَفْتِيْشِهِ عَنِ الطَّاعَاتِ وَتَدَارُكِهَا.
 Ketidakmampuan yang datang sesudah mampu tidak menggugurkan haji darinya. Inilah cara ia memeriksa ketaatan dan menebusnya.
 وَأَمَّا الْمَعَاصِيْ فَيَجِبُ أَنْ يُفَتِّشَ مِنْ أَوَّلِ بُلُوْغِهِ عَنْ سَمْعِهِ وَبَصَرِهِ وَلِسَانِهِ وَبَطْنِهِ وَيَدِهِ وَرِجْلِهِ وَفَرْجِهِ وَسَائِرِ جَوَارِحِهِ،
@@ -32,6 +31,7 @@ tobatnya dengan menyesali dan merasa rugi atasnya, serta memperhitungkan kadarny
 lalu mencari untuk setiap maksiat itu kebaikan yang sebanding dengannya, sehingga ia mengerjakan kebaikan sebanyak keburukan itu,
 أَخْذًا مِنْ قَوْلِهِ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ: «اِتَّقِ اللهَ حَيْثُمَا كُنْتَ وَأَتْبِعِ السَّيِّئَةَ الْحَسَنَةَ تَمْحُهَا»، بَلْ مِنْ قَوْلِهِ تَعَالٰى: {11:114|إن الحسنات يذهبن السيئات}.
 berpegang pada sabda beliau shallallahu 'alaihi wasallam: «Bertakwalah kepada Allah di mana pun engkau berada dan iringilah keburukan dengan kebaikan, niscaya ia menghapusnya», bahkan pada firman-Nya: «Sungguh, kebaikan-kebaikan itu menghapus keburukan-keburukan».
+# tbt3 | Taubat: Zakat, Haji, dan Dosa (bagian 2) | قَضَاءُ الزَّكَاةِ وَالْحَجِّ وَتَفْتِيْشُ الْمَعَاصِيْ
 فَيُكَفِّرُ سَمَاعَ الْمَلَاهِيْ بِسَمَاعِ الْقُرْآنِ وَبِمَجَالِسِ الذِّكْرِ، وَيُكَفِّرُ الْقُعُوْدَ فِي الْمَسْجِدِ جُنُبًا بِالِاعْتِكَافِ فِيْهِ مَعَ الِاشْتِغَالِ بِالْعِبَادَةِ،
 Mendengarkan alat hiburan ditebus dengan mendengarkan Al-Qur'an dan menghadiri majelis dzikir, duduk di masjid dalam keadaan junub ditebus dengan i'tikaf di dalamnya sambil beribadah,
 وَيُكَفِّرُ مَسَّ الْمُصْحَفِ مُحْدِثًا بِإِكْرَامِ الْمُصْحَفِ وَكَثْرَةِ قِرَاءَةِ الْقُرْآنِ مِنْهُ وَكَثْرَةِ تَقْبِيْلِهِ، وَبِأَنْ يَكْتُبَ مُصْحَفًا وَيَجْعَلَهُ وَقْفًا،

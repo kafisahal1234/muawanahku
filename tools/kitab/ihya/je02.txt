@@ -1,4 +1,4 @@
-# tb2 | Taubat: Wajibnya Tobat dan Keutamaannya | بَيَانُ وُجُوْبِ التَّوْبَةِ وَفَضْلِهَا
+# tbt1 | Taubat: Wajibnya Tobat dan Keutamaannya (bagian 1) | بَيَانُ وُجُوْبِ التَّوْبَةِ وَفَضْلِهَا
 اِعْلَمْ أَنَّ وُجُوْبَ التَّوْبَةِ ظَاهِرٌ بِالْأَخْبَارِ وَالْآيَاتِ، وَهُوَ وَاضِحٌ بِنُوْرِ الْبَصِيْرَةِ عِنْدَ مَنِ انْفَتَحَتْ بَصِيْرَتُهُ وَشَرَحَ اللهُ بِنُوْرِ الْإِيْمَانِ صَدْرَهُ،
 Ketahuilah bahwa wajibnya tobat tampak jelas dalam hadits dan ayat. Ia juga terang dengan cahaya basirah bagi orang yang mata hatinya terbuka dan dadanya dilapangkan Allah dengan cahaya iman, (Al-'Iraqi: hadits yang menunjukkan wajibnya tobat, di antaranya diriwayatkan Muslim dari Al-Agharr Al-Muzani: «Wahai manusia, bertobatlah kepada Allah...»; dan Ibnu Majah dari Jabir: «Wahai manusia, bertobatlah kepada Tuhan kalian sebelum kalian mati...», sanadnya lemah.)
 حَتّٰى اقْتَدَرَ عَلٰى أَنْ يَسْعٰى بِنُوْرِهِ الَّذِيْ بَيْنَ يَدَيْهِ فِيْ ظُلُمَاتِ الْجَهْلِ مُسْتَغْنِيًا عَنْ قَائِدٍ يَقُوْدُهُ فِيْ كُلِّ خُطْوَةٍ.
@@ -37,6 +37,7 @@ dan tahu bahwa dosa, yaitu berpaling dari Allah dan mengikuti hal-hal yang disuk
 maka ia tidak ragu bahwa berpaling dari jalan yang menjauhkan itu wajib agar sampai kepada kedekatan. Berpaling itu hanya sempurna dengan ilmu, penyesalan, dan tekad,
 فَإِنَّهُ مَا لَمْ يَعْلَمْ أَنَّ الذُّنُوْبَ أَسْبَابُ الْبُعْدِ عَنِ الْمَحْبُوْبِ لَمْ يَنْدَمْ وَلَمْ يَتَوَجَّعْ بِسَبَبِ سُلُوْكِهِ فِيْ طَرِيْقِ الْبُعْدِ، وَمَا لَمْ يَتَوَجَّعْ فَلَا يَرْجِعُ.
 karena selama ia tidak tahu bahwa dosa adalah sebab jauhnya dari kekasih, ia tidak menyesal dan tidak merasa sakit karena menempuh jalan yang menjauhkan, dan selama ia tidak merasa sakit ia tidak akan kembali.
+# tbt1 | Taubat: Wajibnya Tobat dan Keutamaannya (bagian 2) | بَيَانُ وُجُوْبِ التَّوْبَةِ وَفَضْلِهَا
 وَمَعْنَى الرُّجُوْعِ التَّرْكُ وَالْعَزْمُ، فَلَا يَشُكُّ فِيْ أَنَّ الْمَعَانِيَ الثَّلَاثَةَ ضَرُوْرِيَّةٌ فِي الْوُصُوْلِ إِلَى الْمَحْبُوْبِ. وَهٰكَذَا يَكُوْنُ الْإِيْمَانُ الْحَاصِلُ عَنْ نُوْرِ الْبَصِيْرَةِ.
 Dan makna kembali ialah meninggalkan dan bertekad. Maka ia tidak ragu bahwa ketiga makna itu diperlukan untuk sampai kepada kekasih. Seperti inilah iman yang lahir dari cahaya basirah.
 وَأَمَّا مَنْ لَمْ يَتَرَشَّحْ لِمِثْلِ هٰذَا الْمَقَامِ الْمُرْتَفِعِ ذِرْوَتُهُ عَنْ حُدُوْدِ أَكْثَرِ الْخَلْقِ فَفِي التَّقْلِيْدِ وَالِاتِّبَاعِ لَهُ مَجَالٌ رَحْبٌ يَتَوَصَّلُ بِهِ إِلَى النَّجَاةِ مِنَ الْهَلَاكِ،
@@ -77,7 +78,7 @@ Di antara maknanya pula meninggalkan maksiat saat ini, bertekad meninggalkannya 
 Adapun menyesali dan bersedih atas yang telah lalu juga wajib; itulah ruh tobat dan dengannya perbaikan menjadi sempurna. Bagaimana mungkin tidak wajib?
 بَلْ هُوَ نَوْعُ أَلَمٍ يَحْصُلُ لَا مَحَالَةَ عَقِيْبَ حَقِيْقَةِ الْمَعْرِفَةِ بِمَا فَاتَ مِنَ الْعُمْرِ وَضَاعَ فِيْ سَخَطِ اللهِ.
 Bahkan ia sejenis rasa sakit yang pasti timbul sesudah benar-benar mengetahui umur yang telah lewat dan terbuang dalam kemurkaan Allah.
-# tb3 | Taubat: Penyesalan, Ikhtiar, dan Qadar | بَيَانُ وُجُوْبِ النَّدَمِ وَمَعْنَى الِاخْتِيَارِ
+# tbt1 | Taubat: Penyesalan, Ikhtiar, dan Qadar (bagian 1) | بَيَانُ وُجُوْبِ النَّدَمِ وَمَعْنَى الِاخْتِيَارِ
 فَإِنْ قُلْتَ: تَأَلُّمُ الْقَلْبِ أَمْرٌ ضَرُوْرِيٌّ لَا يَدْخُلُ تَحْتَ الِاخْتِيَارِ فَكَيْفَ يُوْصَفُ بِالْوُجُوْبِ؟ فَاعْلَمْ أَنَّ سَبَبَهُ تَحْقِيْقُ الْعِلْمِ بِفَوَاتِ الْمَحْبُوْبِ، وَلَهُ سَبِيْلٌ إِلٰى تَحْصِيْلِ سَبَبِهِ،
 Bila engkau berkata: rasa sakit hati itu terjadi dengan sendirinya, tidak di bawah pilihan, bagaimana ia disebut wajib? Ketahuilah bahwa sebabnya ialah memastikan pengetahuan tentang hilangnya yang dicintai, dan ada jalan untuk mendatangkan sebab itu.
 وَبِمِثْلِ هٰذَا الْمَعْنٰى دَخَلَ الْعِلْمُ تَحْتَ الْوُجُوْبِ، لَا بِمَعْنٰى أَنَّ الْعِلْمَ يَخْلُقُهُ الْعَبْدُ وَيُحْدِثُهُ فِيْ نَفْسِهِ، فَإِنَّ ذٰلِكَ مُحَالٌ،
@@ -110,6 +111,7 @@ Allah tidak menciptakan gerak tangan yang menulis dengan teratur selama Dia belu
 Dia tidak menciptakan kehendak yang mantap selama belum menciptakan selera dan kecenderungan pada jiwa, dan kecenderungan ini tidak bangkit sempurna selama Dia belum menciptakan pengetahuan bahwa hal itu cocok bagi jiwa, sekarang atau kelak.
 وَلَا يُخْلَقُ الْعِلْمُ أَيْضًا إِلَّا بِأَسْبَابٍ أُخَرَ تَرْجِعُ إِلٰى حَرَكَةٍ وَإِرَادَةٍ وَعِلْمٍ.
 Ilmu pun tidak diciptakan kecuali lewat sebab-sebab lain yang kembali kepada gerak, kehendak, dan ilmu.
+# tbt1 | Taubat: Penyesalan, Ikhtiar, dan Qadar (bagian 2) | بَيَانُ وُجُوْبِ النَّدَمِ وَمَعْنَى الِاخْتِيَارِ
 فَالْعِلْمُ وَالْمَيْلُ الطَّبِيْعِيُّ أَبَدًا يَسْتَتْبِعُ الْإِرَادَةَ الْجَازِمَةَ، وَالْقُدْرَةُ وَالْإِرَادَةُ أَبَدًا تَسْتَرْدِفُ الْحَرَكَةَ، وَهٰكَذَا التَّرْتِيْبُ فِيْ كُلِّ فِعْلٍ،
 Jadi ilmu dan kecenderungan tabiat selalu diikuti kehendak yang mantap, kemampuan dan kehendak selalu diikuti gerak. Begitulah susunannya pada setiap perbuatan,
 وَالْكُلُّ مِنِ اخْتِرَاعِ اللهِ تَعَالٰى، وَلٰكِنَّ بَعْضَ مَخْلُوْقَاتِهِ شَرْطٌ لِبَعْضٍ، فَلِذٰلِكَ يَجِبُ تَقَدُّمُ الْبَعْضِ وَتَأَخُّرُ الْبَعْضِ،
@@ -142,6 +144,7 @@ lalu berkata: wahai orang, engkau telah bergerak, melempar, dan menulis. Dan dis
 «Maka bukan kamu yang membunuh mereka, tetapi Allah yang membunuh mereka». «Perangilah mereka, niscaya Allah menyiksa mereka dengan tangan-tanganmu».
 وَعِنْدَ هٰذَا تَتَحَيَّرُ عُقُوْلُ الْقَاعِدِيْنَ فِيْ بُحْبُوْحَةِ عَالَمِ الشَّهَادَةِ، فَمِنْ قَائِلٍ: إِنَّهُ جَبْرٌ مَحْضٌ، وَمِنْ قَائِلٍ: إِنَّهُ اخْتِرَاعٌ صِرْفٌ، وَمِنْ مُتَوَسِّطٍ مَائِلٍ إِلٰى أَنَّهُ كَسْبٌ.
 Di titik ini bingunglah akal orang-orang yang duduk di tengah-tengah alam nyata. Ada yang berkata: itu paksaan murni; ada yang berkata: itu penciptaan murni dari hamba; dan ada yang di tengah, condong bahwa itu kasab (usaha).
+# tbt1 | Taubat: Penyesalan, Ikhtiar, dan Qadar (bagian 3) | بَيَانُ وُجُوْبِ النَّدَمِ وَمَعْنَى الِاخْتِيَارِ
 وَلَوْ فُتِحَ لَهُمْ أَبْوَابُ السَّمَاءِ فَنَظَرُوْا إِلٰى عَالَمِ الْغَيْبِ وَالْمَلَكُوْتِ لَظَهَرَ لَهُمْ أَنَّ كُلَّ وَاحِدٍ صَادِقٌ مِنْ وَجْهٍ، وَأَنَّ الْقُصُوْرَ شَامِلٌ لِجَمِيْعِهِمْ،
 Seandainya pintu-pintu langit dibuka bagi mereka lalu mereka melihat alam gaib, tentu tampak bagi mereka bahwa masing-masing benar dari satu sisi dan keterbatasan meliputi mereka semua,
 فَلَمْ يُدْرِكْ وَاحِدٌ مِنْهُمْ كُنْهَ هٰذَا الْأَمْرِ وَلَمْ يُحِطْ عِلْمُهُ بِجَوَانِبِهِ، وَتَمَامُ عِلْمِهِ يُنَالُ بِإِشْرَاقِ النُّوْرِ مِنْ كُوَّةٍ نَافِذَةٍ إِلٰى عَالَمِ الْغَيْبِ،
