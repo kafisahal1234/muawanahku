@@ -9,9 +9,18 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
-  { v: "v13.8", tgl: "24 Des 2026", penting: false,
+  { v: "v14.1", tgl: "24 Des 2026", penting: false,
     staf: ["Maktabah: judul yang menyatu di dalam paragraf (Hasyiyah Al-Bajuri, Bidayatul Mujtahid) kini diberi tanda, rincian yang keliru ditandai sebagai judul sudah dikembalikan, dan penutup Ta'limul Muta'allim serta Nukhbatul Fikar dipisahkan."],
     wali: ["Maktabah: judul dan penutup di beberapa kitab kini lebih rapi dibedakan."] },
+  { v: "v13.10", tgl: "24 Des 2026", penting: false,
+    staf: ["Maktabah: Minhajul 'Abidin bertambah penghalang ketiga, yaitu setan: cara memeranginya, lintasan hati, dan tipu dayanya, berharakat dan diterjemah. Sisanya menyusul. Disusun dengan bantuan AI, perlu dicek kembali."],
+    wali: ["Maktabah: Minhajul 'Abidin bertambah penghalang ketiga, yaitu setan: cara memeranginya, lintasan hati, dan tipu dayanya, berharakat dan diterjemah. Sisanya menyusul. Disusun dengan bantuan AI, perlu dicek kembali."] },
+  { v: "v13.9", tgl: "24 Des 2026", penting: false,
+    staf: ["Maktabah: Minhajul 'Abidin bertambah dua penghalang pertama di Tanjakan Ketiga, yaitu dunia dan manusia, berharakat dan diterjemah. Sisanya menyusul. Disusun dengan bantuan AI, perlu dicek kembali."],
+    wali: ["Maktabah: Minhajul 'Abidin bertambah dua penghalang pertama di Tanjakan Ketiga, yaitu dunia dan manusia, berharakat dan diterjemah. Sisanya menyusul. Disusun dengan bantuan AI, perlu dicek kembali."] },
+  { v: "v13.8", tgl: "24 Des 2026", penting: false,
+    staf: ["Kitab Ihya' di Maktabah bertambah: Amarah, Dendam, dan Dengki (sebab dan obatnya), 50 halaman berharakat dan diterjemah. Terjemahnya disusun dengan bantuan AI, perlu dicek kembali."],
+    wali: ["Kitab Ihya' di Maktabah bertambah: Amarah, Dendam, dan Dengki (sebab dan obatnya), 50 halaman berharakat dan diterjemah. Terjemahnya disusun dengan bantuan AI, perlu dicek kembali."] },
   { v: "v13.7", tgl: "24 Des 2026", penting: false,
     staf: ["Maktabah: Nashaihul 'Ibad selesai, syarah Syekh Nawawi kini sampai akhir kitab beserta terjemahnya, dan ringkasan sementara sudah tidak ada. Harakat dan terjemah disusun dengan bantuan AI, perlu dicek kembali."],
     wali: ["Maktabah: Nashaihul 'Ibad selesai, syarah Syekh Nawawi kini sampai akhir kitab beserta terjemahnya, dan ringkasan sementara sudah tidak ada. Harakat dan terjemah disusun dengan bantuan AI, perlu dicek kembali."] },
