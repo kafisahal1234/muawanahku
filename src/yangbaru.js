@@ -9,9 +9,12 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
-  { v: "v12.2", tgl: "24 Des 2026", penting: true,
+  { v: "v12.3", tgl: "24 Des 2026", penting: true,
     staf: ["Judul di semua kitab Maktabah kini mudah dibedakan dari isinya: awal bab memakai pita sewarna sampul kitabnya, setiap fasal diberi bingkai, pembukaan dan penutup berbingkai emas. Nama fasal dalam bahasa Indonesia selalu tampil.", "Safinatun Najah dan Bulughul Maram dilengkapi penutup pengarangnya, Tafsir Jalalain dilengkapi muqaddimah dan penutup As-Suyuthi."],
     wali: ["Judul bab dan fasal di kitab-kitab Maktabah kini diberi warna dan bingkai, jadi lebih mudah dibaca."] },
+  { v: "v12.2", tgl: "24 Des 2026", penting: false,
+    staf: ["Hasyiyah Al-Bajuri di Maktabah kini berupa teks: ringan, bisa dicari, dan bisa dibaca tanpa internet setelah sekali dibuka. Teksnya dibaca mesin dari foto cetakan, jadi masih mungkin ada kata yang salah; ketuk bendera untuk melaporkannya."],
+    wali: ["Hasyiyah Al-Bajuri di Maktabah kini berupa teks: ringan, bisa dicari, dan bisa dibaca tanpa internet setelah sekali dibuka. Teksnya dibaca mesin dari foto cetakan, jadi masih mungkin ada kata yang salah."] },
   { v: "v12.1", tgl: "24 Des 2026", penting: false,
     staf: ["Maktabah: Adabud Dunya wad Din bertambah Bab 2 (adab ilmu: adab pelajar dan ulama), berharakat dan diterjemah. Disusun dengan bantuan AI, perlu dicek kembali."],
     wali: ["Maktabah: Adabud Dunya wad Din bertambah Bab 2 (adab ilmu: adab pelajar dan ulama), berharakat dan diterjemah. Disusun dengan bantuan AI, perlu dicek kembali."] },
