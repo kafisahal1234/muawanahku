@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v17.2", tgl: "25 Des 2026", penting: false,
+    staf: ["Maktabah: Nashaihul 'Ibad dilengkapi, 26 halaman lagi yang tadinya dipendekkan kini disalin utuh dari cetakan beserta terjemahnya."],
+    wali: ["Maktabah: Nashaihul 'Ibad dilengkapi, 26 halaman lagi yang tadinya dipendekkan kini disalin utuh dari cetakan beserta terjemahnya."] },
   { v: "v17.1", tgl: "25 Des 2026", penting: false,
     staf: ["Maktabah: halaman Al-Futuhat Al-Madaniyyah kini mulai dari 1, dan 16 halaman Nashaihul 'Ibad yang tadinya dipendekkan sudah dilengkapi."],
     wali: ["Maktabah: halaman Al-Futuhat Al-Madaniyyah kini mulai dari 1, dan 16 halaman Nashaihul 'Ibad yang tadinya dipendekkan sudah dilengkapi."] },

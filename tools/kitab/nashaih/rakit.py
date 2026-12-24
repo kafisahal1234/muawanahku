@@ -81,10 +81,11 @@ for _f in sorted(_g.glob(D + "penuh_*.txt")):
     _b = None
     for _l in open(_f, encoding="utf-8").read().split("\n"):
         if _l.startswith("@"): _b = K["penuh"][_l[1:].strip()] = []
+        elif _l.startswith("J "): _b.append({"ar": _l[2:].strip(), "jd": 1})
         elif _l.startswith("A "): _b.append({"ar": _l[2:].strip()})
         elif _l.startswith("T "): assert "tr" not in _b[-1]; _b[-1]["tr"] = _l[2:].strip()
         else: assert not _l.strip(), _l[:60]
-    assert all("tr" in x for v in K["penuh"].values() for x in v)
+    assert all("tr" in x or x.get("jd") for v in K["penuh"].values() for x in v)
 print("halaman disalin utuh", len(K["penuh"]))
 open("src/kitab_nashaih.js", "w", encoding="utf-8").write(
     "// Nashaihul 'Ibad — Syekh Nawawi Al-Bantani, syarah Al-Munabbihat. Teks dari PDF kiriman; harakat & terjemah dengan bantuan AI.\n"
