@@ -4,6 +4,7 @@ export const hapusHarakat = t => (t || "").replace(/[\u0610-\u061A\u064B-\u065F\
 export const normAr = t => hapusHarakat(t).replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/ـ/g, "");
 
 import { UJUNG, LETAK_TUTUP } from "./ujung_kitab.js";
+import { panjangJudul } from "./judul_dalam.js";
 import { SYARAH_SAFINAH } from "./kasyifah_peta.js"; export { SYARAH_SAFINAH };
 export const halCetakKs = p => p < 13 ? p - 5 : p <= 128 ? p - 7 : p - 9; // cetakan 1298 H: PDF 11–12 ganda dengan 13–14, PDF 129–130 ganda dengan 127–128
 
@@ -16,6 +17,7 @@ export function halamanDari(m, d) {
   hal.forEach((h, i) => {
     h.awalBab = !h.ke && (i === 0 || hal[i - 1].bab !== h.bab);
     h.jns = MUKA.test(h.bab) || (i === 0 && /muqad|mukad|pembuk|khutbah/i.test(h.judul)) ? "buka" : /^penutup/i.test(h.bab) || /^penutup/i.test(h.judul) ? "tutup" : "";
+    h.blok.forEach((b, j) => { if (b.ar && !b.jd) { const kj = panjangJudul(m.k, h.n, j, b.ar); if (kj) h.blok[j] = { ...b, kj }; } });
     if (lt && h.n === lt[0] && h.blok[lt[1]]) h.blok[lt[1]] = { ...h.blok[lt[1]], tutup: 1 };
   });
   return hal;
