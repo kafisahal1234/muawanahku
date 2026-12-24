@@ -1,0 +1,46 @@
+name: Foto kitab menjadi teks
+
+# Foto halaman kitab cetakan lama → teks per kata (tools/kitab/foto/baca.mjs) → cabang kitab-foto. Berjalan bila minta.json berubah.
+on:
+  push:
+    branches: ["claude/**"]
+    paths: ["tools/kitab/foto/minta.json"]
+
+permissions:
+  contents: write
+  id-token: write
+
+concurrency:
+  group: baca-foto
+  cancel-in-progress: false
+
+jobs:
+  baca:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - id: auth
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/520791575014/locations/global/workloadIdentityPools/github/providers/muawanahku
+          service_account: firebase-adminsdk-fbsvc@muawanahku-15687.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/cloud-platform
+          create_credentials_file: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: sudo apt-get install -y -qq poppler-utils >/dev/null
+      - name: Cabang penampung hasil (folder foto)
+        run: |
+          git fetch -q origin kitab-foto && git worktree add -q -B kitab-foto foto FETCH_HEAD || git worktree add -q --orphan -b kitab-foto foto
+      - env:
+          TOKEN: ${{ steps.auth.outputs.access_token }}
+        run: node tools/kitab/foto/baca.mjs
+      - name: Simpan hasil
+        working-directory: foto
+        run: |
+          git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git diff --cached --quiet && exit 0
+          git commit -qm "teks foto kitab" && git push -q origin kitab-foto
