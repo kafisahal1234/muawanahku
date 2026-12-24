@@ -94,7 +94,7 @@ function FormCek({ s, b, st }) {
   const [sibuk, setSibuk] = useState(false), set = (k, v) => setF(o => ({ ...o, [k]: v }));
   const togK = k => set("keluhan", f.keluhan.includes(k) ? f.keluhan.filter(x => x !== k) : [...f.keluhan, k]);
   const draf = { santri: s.id, bulan: b, tanggal: f.tanggal, bb: angka(f.bb), tb: angka(f.tb), tdSis: angka(f.tdSis), tdDia: angka(f.tdDia), gds: angka(f.gds), gdsJenis: f.gdsJenis, keluhan: f.keluhan, keluhanLain: f.keluhanLain };
-  const imt = SD.imtDari(draf.bb, draf.tb), kat = SD.kategoriImt(imt, s, f.tanggal), tanda = SD.hitungTanda(draf, lalu, s);
+  const imt = SD.imtDari(draf.bb, draf.tb), kat = SD.kategoriImt(imt, s, f.tanggal || akhirBulan(b)), tanda = SD.hitungTanda(draf, lalu, s);
   const ket = (k, sat) => (lalu && angka(lalu[k]) != null ? `Bulan lalu: ${fmtAngka(angka(lalu[k]))} ${sat}` : null);
   const minT = b + "-01", maxT = [akhirBulan(b), L.today()].sort()[0];
   const urutA = L.santriAsrama(s.asrama).filter(x => SD.bolehIsiSehat(st, x)).sort(urutNama), berikut = urutA.find(x => x.nama.localeCompare(s.nama) > 0 && !cekOf(x.id, b) && x.id !== s.id) || urutA.find(x => !cekOf(x.id, b) && x.id !== s.id);

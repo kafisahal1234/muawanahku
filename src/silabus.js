@@ -155,7 +155,7 @@ export function SilabusEdit({ mapel, kelas }) {
           <span class="sil-m"><small>${b.jp || 1} JP</small><small>${b.pekan ? "Pekan " + b.pekan : "± pekan " + rp}</small></span></button></li>`; })}</ol></${Card}>`
       : html`<${Card}><${Empty} t=${boleh ? "Belum ada materi. Ketuk + Materi atau Tempel daftar." : "Belum ada materi."} icon="file" /></${Card}>`}
       ${boleh ? html`<p class="fab-note">Ceklis hijau = sudah tuntas menurut jurnal. Kuning = baru sebagian. Merah = sudah lewat rencana pekannya tetapi belum tuntas.</p>
-        <div class="sticky-act"><${Btn} icon="check" disabled=${sibuk || !ubah} onClick=${() => simpan()}>${ubah ? "Simpan silabus" : "Tersimpan"}</${Btn}></div>` : null}
+        <div class="sticky-act"><${Btn} icon="check" disabled=${sibuk || !ubah} onClick=${() => simpan()}>${ubah || !ex ? "Simpan silabus" : "Tersimpan"}</${Btn}></div>` : null}
     </div>
     <${Sheet} open=${!!ed} title=${ed && ed.baru ? "Tambah materi" : "Ubah materi"} onClose=${() => setEd(null)}>${ed ? html`
       <${Field} label="Bab / tema" hint="Boleh kosong"><input class="in" value=${ed.bab} placeholder="Misal: Bab 2 Thaharah" onInput=${e => setEd({ ...ed, bab: e.target.value })} /></${Field}>

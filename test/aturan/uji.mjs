@@ -517,6 +517,16 @@ await cek("staf tandai dirinya tidak dihapus? ubah status sendiri ditolak", asse
   await cek("petugas tulis cermin sakit", assertSucceeds(setDoc(doc(pt, "mk_sakit/a4"), { santri: "s002", mulai: "2026-12-01", sembuh: "", dicek: "", ts: 1 })));
   await cek("cermin sakit dengan keluhan ditolak", assertFails(setDoc(doc(pt, "mk_sakit/a5"), { santri: "s002", mulai: "2026-12-01", keluhan: "demam" })));
   await cek("petugas baca BAP ditolak", assertFails(getDocs(collection(pt, "mk_bap"))));
+  // v17.0 Wadir Kesantrian: BAP dan catatan sakit memang tugasnya
+  await env.withSecurityRulesDisabled(async c => { const d = c.firestore(); await setDoc(doc(d, "mk_staffEdit/wksan"), { username: "wksan", roles: ["wadir_kesantrian"], nama: "Wadir Kesantrian" }); await setDoc(doc(d, "mk_akun/wksan"), { hash: H("wksan", "wksan123") }); });
+  const wk = env.authenticatedContext("wks1").firestore();
+  await cek("sesi Wadir Kesantrian", assertSucceeds(setDoc(doc(wk, "mk_sesi/wks1"), { jenis: "staff", u: "wksan", h: H("wksan", "wksan123"), sid: "wksan" })));
+  await cek("Wadir Kesantrian baca BAP", assertSucceeds(getDocs(collection(wk, "mk_bap"))));
+  await cek("Wadir Kesantrian tulis BAP", assertSucceeds(setDoc(doc(wk, "mk_bap/wk1"), { santri: "s001", tanggal: "2026-12-01" })));
+  await cek("Wadir Kesantrian baca catatan sakit", assertSucceeds(getDocs(collection(wk, "mk_kesehatan"))));
+  await cek("Wadir Kesantrian tulis catatan sakit", assertSucceeds(setDoc(doc(wk, "mk_kesehatan/wk1"), { santri: "s001", mulai: "2026-12-01" })));
+  await cek("Wadir Kesantrian baca cek kesehatan", assertSucceeds(getDocs(collection(wk, "mk_cekSehat"))));
+  await cek("Wadir Kesantrian tulis cek kesehatan", assertSucceeds(setDoc(doc(wk, "mk_cekSehat/s002_2027-01"), { santri: "s002", bb: 41 })));
   await cek("guru biasa baca cek kesehatan ditolak", assertFails(getDocs(collection(s, "mk_cekSehat"))));
   await cek("guru biasa baca cermin sakit", assertSucceeds(getDocs(collection(s, "mk_sakit"))));
   await cek("guru biasa tulis cermin sakit ditolak", assertFails(setDoc(doc(s, "mk_sakit/a6"), { santri: "s001", mulai: "2026-12-01", sembuh: "", dicek: "", ts: 1 })));

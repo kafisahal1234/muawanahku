@@ -122,16 +122,16 @@ const peran = st => (st && st.roles) || [];
 export const bolehLihatSehat = st => peran(st).some(r => PERAN_SEHAT.includes(r));
 export function santriLingkupSehat(st) {
   const r = peran(st); if (!bolehLihatSehat(st)) return [];
-  if (r.includes("admin") || r.includes("petugas_kesehatan")) return L.santriList();
+  if (r.includes("admin") || r.includes("petugas_kesehatan") || (r.includes("wadir_kesantrian") && !st.pondok)) return L.santriList(); // Wadir Kesantrian tanpa pondok: semua santri
   const pd = new Set([...(r.includes("mudir") ? L.mudirPondok(st) || [] : []), ...(r.includes("wadir_kesantrian") && st.pondok ? [st.pondok] : [])]);
   const a = r.includes("musyrif") ? L.asramaOf(st.id) : null;
   return L.santriList().filter(s => pd.has(L.pondokOfSantri(s)) || (a && s.asrama === a.id));
 }
-// Mudir hanya memantau; yang mengisi: Admin, Petugas Kesehatan (semua santri), Wadir Kesantrian (pondoknya), Wali Asrama (asramanya)
+// Mudir hanya memantau; yang mengisi: Admin, Petugas Kesehatan (semua santri), Wadir Kesantrian (pondoknya, atau semua bila tanpa pondok), Wali Asrama (asramanya)
 export function bolehIsiSehat(st, s) {
   const r = peran(st); if (!st || !s) return false;
   if (r.includes("admin") || r.includes("petugas_kesehatan")) return true;
-  if (r.includes("wadir_kesantrian") && st.pondok && L.pondokOfSantri(s) === st.pondok) return true;
+  if (r.includes("wadir_kesantrian") && (!st.pondok || L.pondokOfSantri(s) === st.pondok)) return true;
   const a = r.includes("musyrif") ? L.asramaOf(st.id) : null;
   return !!a && s.asrama === a.id;
 }
