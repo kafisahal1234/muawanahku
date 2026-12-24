@@ -42,6 +42,10 @@ for n, x in enumerate(h):
             if m == n and N(lama) in N(p["ar"]): p["ar"] = N(p["ar"]).replace(N(lama), N(baru)); kena.add(("H", k))
 luput = [b for k, b in enumerate(BETUL) if ("B", k) not in kena] + [b for k, b in enumerate(HARAKAT) if ("H", k) not in kena]
 if luput: print("TIDAK KENA", luput)
+# ringkasan penjelasan (kalimat sendiri, bukan syarah): baris "halaman.paragraf teks"
+for l in open(D + "ringkasan.txt", encoding="utf-8").read().splitlines():
+    if not l.strip(): continue
+    k, t = l.split(" ", 1); a, b = map(int, k.split(".")); h[a]["isi"][b]["r"] = t
 ARAB = ["", "", "الثُّنَائِيِّ", "الثُّلَاثِيِّ", "الرُّبَاعِيِّ", "الْخُمَاسِيِّ", "السُّدَاسِيِّ", "السُّبَاعِيِّ", "الثُّمَانِيِّ", "التُّسَاعِيِّ", "الْعُشَارِيِّ"]
 JUDUL = ["", "", "Dua Perkara", "Tiga Perkara", "Empat Perkara", "Lima Perkara", "Enam Perkara", "Tujuh Perkara", "Delapan Perkara", "Sembilan Perkara", "Sepuluh Perkara"]
 fasal, bagian = [], []
@@ -50,7 +54,7 @@ for x in h:
     i = ("mukadimah", "Mukadimah", "مُقَدِّمَةٌ") if not b else (f"bab{b}", f"Bab {b}: {JUDUL[b]}", "بَابُ " + ARAB[b])
     if not bagian or bagian[-1]["id"] != i[0]: bagian.append({"id": i[0], "j": i[1], "ar": i[2], "fasal": []})
     bagian[-1]["fasal"].append(len(fasal))
-    fasal.append({"n": len(fasal), "j": x["j"], "ar": x["ar"], "isi": [{"ar": p["ar"], "tr": p["tr"]} for p in x["isi"]]})
+    fasal.append({"n": len(fasal), "j": x["j"], "ar": x["ar"], "isi": [{"ar": p["ar"], "tr": p["tr"], **({"r": p["r"]} if "r" in p else {})} for p in x["isi"]]})
 assert len({b["id"] for b in bagian}) == len(bagian)
 K = {"id": "nashaih", "judul": "Nashaihul 'Ibad", "ar": "نَصَائِحُ الْعِبَادِ", "satuan": "Bagian", "satuanJamak": "bagian", "bagian": bagian, "fasal": fasal}
 open("src/kitab_nashaih.js", "w", encoding="utf-8").write(
