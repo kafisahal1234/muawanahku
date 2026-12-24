@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v17.7", tgl: "25 Des 2026", penting: false,
+    staf: ["Maktabah: judul bab dan fasal kini selalu tampil dengan tulisan Arabnya, terjemah judul muncul saat menekan Terjemahkan, dan bingkai tebalnya diganti tulisan berwarna yang lebih kalem."],
+    wali: ["Maktabah: judul bab dan fasal kini selalu tampil dengan tulisan Arabnya, terjemah judul muncul saat menekan Terjemahkan, dan bingkai tebalnya diganti tulisan berwarna yang lebih kalem."] },
   { v: "v17.6", tgl: "25 Des 2026", penting: false,
     staf: ["Nashaihul 'Ibad: sisa halaman dicek dengan cetakan dan bagian yang terlewat dilengkapi"],
     wali: ["Nashaihul 'Ibad: sisa halaman dicek dengan cetakan dan bagian yang terlewat dilengkapi"] },
