@@ -231,4 +231,5 @@ src["lsn"] = " ".join(dari_jk(41684, 44226, "potong_jk4.txt", "كتاب آفات
 src["gdb"] = " ".join(dari_jk(44226, 45889, "potong_jk5.txt", "كتاب ذم الغضب", 15))
 src.update({f"dny{i}": t for i, t in enumerate(dari_jk(45889, 47225, "potong_jk6.txt", "كتاب ذم الدنيا", 6))})
 src.update({f"bkh{i}": t for i, t in enumerate(dari_jk(47225, 49259, "potong_jk7.txt", "كتاب ذم البخل", 13))})
+src.update({f"jah{i}": t for i, t in enumerate(dari_jk(49259, 52169, "potong_jk8.txt", "كتاب ذم الجاه", 24))})
 json.dump(src, open(os.path.join(D, "src.json"), "w"), ensure_ascii=False, indent=0)
