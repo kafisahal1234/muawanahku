@@ -4,7 +4,7 @@
 #   tingkat 1 = bagian besar (daftar isi), 2 = fasal, - = bukan judul (disambung ke isi).
 # Kutipan ayat dicocokkan huruf demi huruf dengan Mushaf Standar Indonesia; yang sama persis ditulis dengan teks mushaf dalam ﴿ ﴾,
 # yang tidak sama dibiarkan apa adanya dalam « » (tidak ditebak).
-import json, os, re, sys
+import difflib, json, os, re, sys
 AK = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../.."); SN = os.path.dirname(os.path.abspath(__file__))
 k, src = sys.argv[1], sys.argv[2]
 L = open(src, encoding="utf-8").read().split("#META#Header#End#")[1].split("\n")
@@ -33,22 +33,45 @@ for i, (s, a, w) in enumerate(kata):
 NAMA = re.findall(r'"([^"]+)"', open(os.path.join(AK, "src/quran_nama.js"), encoding="utf-8").read().split("NAMA_AR = [")[1].split("]")[0])
 NAMA = [HR.sub("", n) for n in NAMA]
 st = {"ayat": 0, "tidak": 0}
-def ayat(t, minta=None):
-    """teks mushaf bila huruf & batas katanya sama persis (juga jumlah kata), kalau tidak None"""
-    f = "".join(sk(w) for w in t.split()); n = len([w for w in t.split() if sk(w)])
-    if len(f) < 4: return None
+def rasm(w):
+    """huruf kata termasuk alif (alif kecil mushaf dihitung alif), untuk memilih di antara tempat yang kerangkanya sama"""
+    w = HR.sub("", w.replace("\u0670", "ا")).replace("ى", "ي").replace("ة", "ه").replace("ؤ", "و").replace("ئ", "ي")
+    return re.sub("[^\u0621-\u064A]|ء", "", re.sub("[أإآٱ]", "ا", w))
+def ujung_alif(w): w = rasm(w); return w[-1:] == "ا"
+def beda(t, m): return round(1 - difflib.SequenceMatcher(None, "".join(map(rasm, t.split())), "".join(map(rasm, m.split())), False).ratio(), 4)
+def semua_ayat(t):
+    """semua tempat di mushaf yang huruf & batas katanya sama persis (juga jumlah kata)"""
+    f = "".join(sk(w) for w in t.split()); n = len([w for w in t.split() if sk(w)]); r = []
+    if len(f) < 4: return r
     i = MUS.find(f)
     while i >= 0:
         if i in awal and i + len(f) in ujung:
             a, b = awal[i], ujung[i + len(f)]
-            if kata[a][0] == kata[b][0] and abs((b - a + 1) - n) <= 2 and (not minta or kata[a][0] == minta):
-                return " ".join(x[2] for x in kata[a:b + 1]), kata[a][0], kata[a][1], kata[b][1]
+            if kata[a][0] == kata[b][0] and abs((b - a + 1) - n) <= (2 if n > 2 else 1 if n == 2 else 0):
+                r.append((" ".join(x[2] for x in kata[a:b + 1]), kata[a][0], kata[a][1], kata[b][1]))
         i = MUS.find(f, i + 1)
-    return None
-def kutip(t):
-    r = ayat(t)
+    r = [x for x in r if ujung_alif(x[0].split()[-1]) == ujung_alif(t.split()[-1]) or n > 2]      # "تنزيل" bukan "تنزيلا"
+    b = [beda(t, x[0]) for x in r]
+    return [x for _, x in sorted(zip(b, r), key=lambda z: z[0])]
+def ayat(t, minta=None):
+    """satu tempat saja; minta = (surah, ayat awal, ayat akhir) yang ditulis kitabnya. Kalimat yang ada di beberapa surah tidak ditebak surahnya."""
+    r = semua_ayat(t)
+    if minta:
+        s, y, z = minta; c = [x for x in r if x[1] == s]
+        if c: return next((x for x in c if y and x[2] <= z and x[3] >= y), None) or next((x for x in c if x[2] >= y), c[0])      # "… sampai firman-Nya" = ayat sesudahnya
+    if not r: return None
+    r = [x for x in r if beda(t, x[0]) == beda(t, r[0][0])]
+    return r[0] if len({x[1:] for x in r}) == 1 else (r[0][0], None, None, None)
+def kutip(t, minta=None):
+    r = ayat(t, minta)
     if r: st["ayat"] += 1; return f"﴿{r[0]}﴾", r
     st["tidak"] += 1; return "«" + t.strip() + "»", None
+def rujuk(t):
+    """rujukan "[البقرة: 222]" yang ditulis tepat sesudah kutipan"""
+    m = re.match(r"\s*\[(?:سورة )?([^\]:\d]+?)\s*:?\s*(\d+)(?:\s*-\s*(\d+))?\]", t)
+    if not m or m[1].strip() not in NOMOR: return None
+    return NOMOR[m[1].strip()], int(m[2]), int(m[3] or m[2])
+NOMOR = {n: i + 1 for i, n in enumerate(NAMA)}
 def rapi(t):
     t = re.sub(r"\bms\d+\b", " ", t); t = re.sub(r"PageV\d+P\d+", " ", t); t = re.sub(r"<[^>]*>", " ", t)
     t = re.sub(r"\s+", " ", t)
@@ -58,11 +81,14 @@ def rapi(t):
         t = re.sub(r"\*\s*\(", "«", t); t = re.sub(r"\)\s*(\(\d\))?\s*\*", "»", t); t = re.sub(r"([»﴾]:?)\s*\(\d\)", r"\1", t)   # kutipan yang terpotong halaman
         t = re.sub(r"^\((\d)\)\s*", "", t); t = t.replace(" * * ", " ۞ ").replace("* *", "۞")
     if k == "nihayah":
+        t = t.replace("59 {الحشر}", "59 الحشر الآية 22")      # nomor ayatnya terpisah ke catatan halaman berikut
         def g(m):
-            x, r = kutip(m[1]); return x + (f" [{NAMA[r[1]-1]}: {r[2]}" + (f"-{r[3]}" if r[3] != r[2] else "") + "]" if r else (m[2] or "")) + " "
-        t = re.sub(r"\{([^{}]+)\}(\s*\d+ (?:[\u0621-\u064A]+ ){1,3}الآية \d+(?: \d+)?)?", g, t)
+            d = [int(x) for x in re.findall(r"\d+", m[2] or "")]
+            x, r = kutip(m[1], (d[0], d[1] if len(d) > 1 else 0, d[-1] if len(d) > 1 else 0) if d else None)
+            return x + (f" [{NAMA[r[1]-1]}: {r[2]}" + (f"-{r[3]}" if r[3] != r[2] else "") + "]" if r and r[1] else (m[2] or "")) + " "
+        t = re.sub(r"\{([^{}]+)\}(\s*(?:##? \| )?\d+ (?:- )?(?:[\u0621-\u064A]+ ){1,3}\(?الآية(?: \d+)?(?: \d+)?|\s*[\u0621-\u064A]+ \(\d+ الآية \d+(?: \d+)?\))?", g, t)
     if k == "bidayah":
-        t = re.sub(r"\{([^{}]+)\}", lambda m: kutip(m[1])[0], t); t = t.replace(" ;", "؛").replace(";", "؛")
+        t = re.sub(r"\{([^{}]+)\}", lambda m: kutip(m[1], rujuk(m.string[m.end():]))[0], t); t = t.replace(" ;", "؛").replace(";", "؛")
     t = re.sub(r"\s+([.،؛:؟)\]»﴾])", r"\1", t); t = re.sub(r"([(\[«﴿])\s+", r"\1", t)
     return re.sub(r"\s+", " ", t).strip()
 
