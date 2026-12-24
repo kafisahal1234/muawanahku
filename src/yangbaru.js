@@ -9,6 +9,11 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v9.52", tgl: "24 Des 2026", penting: true,
+    staf: ["Halaman masuk lebih lega. Tombol Face ID atau sidik jari kini berupa gambar di samping tombol Masuk.",
+      "Username teringat di HP ini dan disamarkan, jadi setelah keluar akun cukup mengisi kata sandi. Untuk akun lain, ketuk \"Ganti akun\"."],
+    wali: ["Halaman masuk lebih lega. Tombol Face ID atau sidik jari kini berupa gambar di samping tombol Masuk.",
+      "Username teringat di HP ini dan disamarkan, jadi setelah keluar akun cukup mengisi kata sandi. Username Anda tetap sama seperti sebelumnya."] },
   { v: "v9.50", tgl: "24 Des 2026", penting: true,
     staf: ["Kuis tampil baru: huruf saat main lebih besar, gambar lebih banyak, dan suara orang serta musiknya diganti rekaman yang lebih ceria.",
       "Pilihan Semua, Anak, Remaja, dan Dewasa ada di bagian atas Kuis dan bisa diganti kapan saja. Untuk anak ada berhitung, hewan, warna, bahasa Inggris, dan pengetahuan umum.",

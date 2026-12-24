@@ -8102,9 +8102,6 @@ html .app.tamu .tm-ubin .ubin{gap:6px}html .app.tamu .tm-ubin .tiles{gap:6px 0!i
 html[data-tema=gelap] .ttp-l.ok .ttp-k>i{background:#4FBF8F;border-color:#4FBF8F;color:#08251A}html[data-tema=gelap] .ttp-ok{background:#16352A;color:#BFE9D5}
 
 /* ===== v9.45 Face ID & sidik jari ===== */
-.l3-form .l3-sidik{min-height:58px;margin:0;gap:12px;text-align:left}
-.l3-sidik span{display:flex;flex-direction:column;gap:3px;min-width:0}.l3-sidik small{font-size:12.5px;font-weight:500;line-height:1.2;color:#D5EBDF;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:230px}
-.l3-sidik:hover svg,.l3-sidik:focus-visible svg{transform:none}
 .sd-atas{display:flex;align-items:center;gap:16px;margin:4px 0 16px;padding:18px 16px;border-radius:20px;background:var(--card);border:1px solid var(--line,#E3EAE6)}
 .sd-ik{flex:none;display:grid;place-items:center;width:68px;height:68px;border-radius:20px;background:#EDF2EF;color:#4E6259}.sd-atas.on .sd-ik{background:#0F6B4A;color:#fff}
 .sd-atas h2{margin:0 0 4px;font-size:17px;font-weight:700;line-height:1.3}.sd-atas p{margin:0;font-size:14px;line-height:1.5;color:var(--mut,#56695F)}
@@ -8245,13 +8242,15 @@ html[data-tema=gelap] .sd-ajak .an-t b{color:#E6EFEA}html[data-tema=gelap] .sd-a
 .login.lg3{grid-template-rows:minmax(0,1fr) auto auto auto}
 .l3-luar{grid-row:3;display:flex;justify-content:center;padding-top:10px}.l3-luar .link{min-height:44px;padding:0 14px;font-size:14px}
 .l3-kaki{grid-row:4;padding-top:2px}
-.login.lg3.cepat .l3-hero{margin-bottom:-64px}
-.login.lg3.cepat .l3-form{padding:18px 16px 8px}
 .l3-bawah{gap:4px 22px}
 @media (max-width:380px){.l3-bawah{gap:4px 14px}.l3-bawah .link{font-size:13px;white-space:nowrap}}
-@media (min-width:900px){.login.lg3{grid-template-rows:1fr auto auto auto 1fr}.l3-luar{grid-row:4;position:relative;z-index:1}.l3-luar .link{color:#fff}.l3-kaki{grid-row:5}.login.lg3.cepat .l3-hero{margin:0}}
+@media (min-width:900px){.login.lg3{grid-template-rows:1fr auto auto auto 1fr}.l3-luar{grid-row:4;position:relative;z-index:1}.l3-luar .link{color:#fff}.l3-kaki{grid-row:5}}
 .l3-akun{display:flex;align-items:center;gap:12px;min-height:50px;margin:0 0 12px;position:relative}
 .l3-akun .av{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#E3F2EA;color:#0B5D3B;font-weight:700;font-size:15px}
 .l3-akun-n{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.l3-akun-n b{font-size:15px;font-weight:700;line-height:1.3;color:#10291D;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.l3-akun-n small{font-size:13px;color:#56695F}
 .l3-akun .link{flex:none;min-height:44px;font-size:13.5px}
 html[data-tema=gelap] .l3-akun .av{background:#20382D;color:#8FE0B5}html[data-tema=gelap] .l3-akun-n b{color:#E6F2EB}html[data-tema=gelap] .l3-akun-n small{color:#A3B8AD}
+.l3-aksi{display:flex;gap:10px;margin-top:4px}.l3-aksi .l3-masuk{flex:1;min-width:0;margin:0}
+.l3-sidik{flex:none;width:58px;min-height:52px;padding:0;display:grid;place-items:center;border:1.5px solid #B9D8C8;border-radius:15px;background:#E9F5EE;color:#0B5D3B;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.l3-sidik:active{background:#D5EBDF}.l3-sidik.sibuk svg{animation:l3sidik .8s ease-in-out infinite alternate}@keyframes l3sidik{to{opacity:.35}}
+html[data-tema=gelap] .l3-sidik{background:#20382D;border-color:#34584A;color:#8FE0B5}html[data-tema=gelap] .l3-sidik:active{background:#2A4A3B}
