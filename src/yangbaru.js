@@ -9,9 +9,10 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
-  { v: "v9.88", tgl: "24 Des 2026", penting: false,
+  { v: "v9.89", tgl: "24 Des 2026", penting: false,
     staf: ["Maktabah: dua kitab dari Ihya' Ulumiddin lengkap, 69 halaman baru. Kitab Adab Persaudaraan: memilih sahabat, delapan hak sahabat, serta hak sesama muslim, tetangga, kerabat, orang tua, dan anak. Kitab Adab 'Uzlah: manfaat menyendiri dan manfaat bergaul, serta kapan memilih yang mana."],
     wali: ["Kitab Adab Persaudaraan (hak sahabat, tetangga, orang tua, dan anak) dan Kitab Adab 'Uzlah (menyendiri dan bergaul) dari Ihya' Ulumiddin kini bisa dibaca di Maktabah."] },
+  { v: "v9.88", tgl: "24 Des 2026", penting: true, staf: ["Membaca kitab: cubit dua jari untuk memperbesar huruf, atau ketuk tombol A+ dan A-. Di buku PDF ada tombol + dan −."], wali: ["Membaca kitab: cubit dua jari untuk memperbesar huruf, atau ketuk tombol A+ dan A-. Di buku PDF ada tombol + dan −."] },
   { v: "v9.87", tgl: "24 Des 2026", penting: false, staf: ["Al-Amtsilah At-Tashrifiyah ditambah: bina' selain shahih, fi'il majhul dan nahi, serta tashrif isim."], wali: ["Al-Amtsilah At-Tashrifiyah ditambah: bina' selain shahih, fi'il majhul dan nahi, serta tashrif isim."] },
   { v: "v9.86", tgl: "24 Des 2026", penting: false, staf: ["Nurul Yaqin kini lengkap: 272 halaman berharakat dan berterjemah."], wali: ["Nurul Yaqin kini lengkap: 272 halaman berharakat dan berterjemah."] },
   { v: "v9.85", tgl: "24 Des 2026", penting: false, staf: ["Nurul Yaqin: halaman 1 sampai 254 kini punya harakat dan terjemah."], wali: ["Nurul Yaqin: halaman 1 sampai 254 kini punya harakat dan terjemah."] },

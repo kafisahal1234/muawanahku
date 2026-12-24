@@ -13,6 +13,8 @@ import { Kepala } from "./tajwid_game.js";
 import { normal } from "./buku_pdf.js";
 import { memuat, letakKata } from "./tajwid_cari.js";
 import { masalahFq, pasangBank } from "./fiqih_peta.js";
+import { pasangCubitHuruf } from "./cubit_huruf.js";
+import { gulirEl } from "./gulir.js";
 import { sedangBelajar, tandaiSelesai } from "./belajar_data.js"; // v9.23
 import { useTemaKitab, TombolTema } from "./tema_kitab.js"; // v8.55
 import { daftarVideo, KartuV } from "./video.js";
@@ -98,6 +100,7 @@ export function KitabDaftar({ k }) {
 const cocokPola = (v, l) => { if (!v) return []; let re; try { re = new RegExp(v, "i"); } catch (e) { return []; } return l.filter(x => re.test(x.j)); };
 
 // ---------- satu fasal ----------
+const UK_MIN = 20, UK_MAKS = 56;
 export function KitabFasal({ k, n, b }) {
   useApp(); useTemaKitab();
   const d = useKitab(k), ujung = useRef(null), [ukAr, setUkAr] = useState(() => LS.baca("mq:kb-ukar", 26));
@@ -110,18 +113,23 @@ export function KitabFasal({ k, n, b }) {
     const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { tandai(k, n); io.disconnect(); } }, { threshold: 0.6 });
     io.observe(el); return () => io.disconnect();
   }, [n, !!d]);
+  // cubit di halaman = ukuran huruf Arab
+  const isiRef = useRef(null), ukRef = useRef(ukAr); ukRef.current = ukAr;
+  useEffect(() => { const el = isiRef.current; if (!el) return; const batas = v => Math.max(UK_MIN, Math.min(UK_MAKS, v));
+    return pasangCubitHuruf(el, { gulir: gulirEl, ambil: () => ukRef.current, coba: v => el.style.setProperty("--uk-ar", batas(v) + "px"),
+      selesai: v => { setUkAr(batas(v)); LS.tulis("mq:kb-ukar", batas(v)); } }); }, [n, !!d]);
   if (!d) return html`<div class="tja kb"><${Kepala} judul="Kitab" kanan=${html`<${TombolTema} />`} /><div class="wrap">${d === undefined ? html`<${Kerangka} n=${6} />` : html`<p class="fq-kosong">Kitab tidak ditemukan.</p>`}</div></div>`;
   const f = fasalKe(d, n), u = urutan(d).filter(x => ada(fasalKe(d, x))), i = u.indexOf(n), sb = u[i - 1], ss = u[i + 1], bag = bagianDari(d, n);
   if (!ada(f)) return html`<div class="tja kb"><${Kepala} judul=${d.judul} kanan=${html`<${TombolTema} />`} /><div class="wrap"><div class="fq-kosong"><p>Fasal ini sedang disusun.</p><button type="button" class="fq-btn2" onClick=${() => nav.replace("kitabDaftar", { k })}>Ke daftar isi</button></div></div></div>`;
   const masalah = (f.m || []).map(masalahFq).filter(Boolean), video = cocokPola(f.v, daftarVideo()).slice(0, 6), artikel = cocokPola(f.v, daftarArtikel()).slice(0, 3);
   const ganti = x => { tandai(k, n); nav.replace("kitabFasal", { k, n: x }); };
-  const uk = v => { const z = Math.max(20, Math.min(40, v)); setUkAr(z); LS.tulis("mq:kb-ukar", z); };
+  const uk = v => { const z = Math.max(UK_MIN, Math.min(UK_MAKS, v)); setUkAr(z); LS.tulis("mq:kb-ukar", z); };
   const kanan = html`<span class="fq-kp"><${TombolTema} kelas="sempit" /><button type="button" class="tja-ib kecil" aria-label="Huruf Arab lebih kecil" onClick=${() => uk(ukAr - 3)}>A-</button><button type="button" class="tja-ib kecil" aria-label="Huruf Arab lebih besar" onClick=${() => uk(ukAr + 3)}>A+</button><button type="button" class="tja-ib kecil" aria-label="Daftar isi" onClick=${() => nav.go("kitabDaftar", { k })}><${Icon} n="list" s=${19} /></button></span>`;
   const pos = u.length ? Math.round((i + 1) / u.length * 100) : 0;
   return html`<div class="tja kb">
     <${Kepala} judul=${d.judul} sub=${`${labelFasal(d, n)} · ${bag ? bag.j : ""}`} kanan=${kanan} />
     <div class="kb-maju" aria-hidden="true"><i style=${`width:${pos}%`}></i></div>
-    <div class="wrap kb-isi" style=${`--uk-ar:${ukAr}px`}>
+    <div class="wrap kb-isi" ref=${isiRef} style=${`--uk-ar:${ukAr}px`}>
       <p class="kb-lbl">${labelFasal(d, n)}${bag ? html` · <span>${bag.j}</span>` : null}</p>
       <h1 class="kb-judul">${f.j}</h1>
       ${f.bab ? html`<p class="kb-bab-ar" dir="rtl">${f.bab}</p>` : null}
