@@ -4,7 +4,7 @@ import { S, all, get, mintaLama } from "./store.js";
 import { DATA } from "./data.js";
 import * as L from "./logic.js";
 import { KoreksiSheet } from "./s_koreksi.js";
-import { me } from "./common.js";
+import { me, bolehBap } from "./common.js";
 import { target } from "./s_wadir.js";
 import { useDownloads, unduh, docHtml, esc } from "./s_system.js";
 import { KartuAI, ringkasStaf } from "./s_ai.js";
@@ -53,8 +53,10 @@ export function KehadiranCard({ s }) {
 
 export function CatatanCard({ s }) {
   const iz = all("izin").filter(i => i.santri === s.id).sort((a, b) => b.ts - a.ts);
-  const bap = all("bap").filter(b => b.santri === s.id).sort((a, b) => b.ts - a.ts), mt = L.motdCatatan(s.id), p = L.poinSantri(s.id);
-  return html`<${Card} title="Izin & catatan" right=${html`<${Pill} t=${p.total + " poin"} tone=${p.total ? "red" : "green"} />`}>
+  const boleh = bolehBap(s), bap = boleh ? all("bap").filter(b => b.santri === s.id).sort((a, b) => b.ts - a.ts) : [], mt = L.motdCatatan(s.id), p = L.poinSantri(s.id);
+  // v13 rincian & poin pelanggaran hanya pimpinan dan wali asrama santri ini (aturan database mk_bap)
+  return html`<${Card} title="Izin & catatan" right=${boleh ? html`<${Pill} t=${p.total + " poin"} tone=${p.total ? "red" : "green"} />` : null}>
+    ${boleh ? null : html`<p class="small mb8">Catatan pelanggaran hanya bisa dibuka pimpinan dan wali asrama santri ini.</p>`}
     ${!iz.length && !bap.length && !mt.length ? html`<${Empty} t="Tidak ada izin atau catatan pelanggaran." icon="check" />` : null}
     <div class="list">${iz.map(i => html`<${Row} name=${i.jenis === "Skorsing" ? "Skorsing" : `Izin ${i.jenis}`} sub=${`${L.fmtDT(i.keluar)} → ${L.fmtDT(i.kembali)} · ${i.alasan}`} icon=${html`<${Icon} n="door" s=${18} />`} right=${html`<${Pill} t=${i.status === "aktif" ? (L.terlambat(i) ? "Terlambat" : "Aktif") : "Kembali"} tone=${i.status === "aktif" ? "gold" : "green"} />`} onClick=${() => nav.go("izinView", { id: i.id })} />`)}
     ${bap.map(b => html`<${Row} name=${b.pelanggaranNama} sub=${`${L.fmtTgl(b.tanggal)} · ${b.tingkat || ""} · ketuk untuk kronologi & bukti`} icon=${html`<${Icon} n="clipboard" s=${18} />`} right=${html`<${Pill} t=${b.poin + " poin"} tone="red" />`} onClick=${() => nav.go("bapView", { id: b.id })} />`)}

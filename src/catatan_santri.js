@@ -136,8 +136,8 @@ export function Prestasi({ p, aid }) {
 
 // ---------------- rincian santri (staf) & akun wali ----------------
 export function KartuCatatan({ s }) {
-  const k = kesehatanSantri(s.id), r = prestasiSantri(s.id);
-  return html`${r.length ? html`<${Card} title="Prestasi" cls="cs"><div class="list">${r.map(x => html`<${BarisPrestasi} key=${x.id} r=${x} />`)}</div></${Card}>` : null}
+  const k = kesehatanSantri(s.id), r = prestasiSantri(s.id), sk = !k.length && L.sakitAktif(s.id); // v13 tanpa akses rincian: hanya "sedang sakit" dari cermin
+  return html`${sk ? html`<${Card} title="Kesehatan" cls="cs"><p class="small">Sedang sakit sejak ${L.fmtTgl(sk.mulai)}. Rincian keluhan dan obat hanya bisa dibuka pengurus kesehatan.</p></${Card}>` : null}${r.length ? html`<${Card} title="Prestasi" cls="cs"><div class="list">${r.map(x => html`<${BarisPrestasi} key=${x.id} r=${x} />`)}</div></${Card}>` : null}
     ${k.length ? html`<${Card} title="Kesehatan" cls="cs"><div class="list">${k.slice(0, 12).map(x => html`<${BarisSehat} key=${x.id} r=${x} />`)}</div></${Card}>` : null}`;
 }
 export function KesehatanWali({ s }) {

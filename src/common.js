@@ -18,6 +18,14 @@ const penuhkan = st => {
 };
 export const me = () => (nav.user && nav.user.kind === "staff" ? penuhkan(staffById(nav.user.id)) : null);
 export const has = r => { const m = me(); return !!m && m.roles.includes(r); };
+// v13 rincian BAP (kronologi, bukti, jenis pelanggaran): pimpinan & wali asrama santri itu; wali santri hanya ananda.
+// Sama dengan aturan database mk_bap (wali asrama di database boleh membaca semua asrama; layar membatasi ke asramanya).
+export const PIMPINAN_BAP = ["wadir_tahfidz", "wadir_kurikulum", "wadir_kesantrian", "mudir", "yayasan", "admin"];
+export function bolehBap(s) {
+  if (!s) return false; if (nav.user && nav.user.kind === "wali") return nav.user.id === s.id;
+  const m = me(); if (!m) return false;
+  return (m.roles || []).some(r => PIMPINAN_BAP.includes(r)) || L.ASRAMA.some(a => a.musyrif === m.id && a.id === s.asrama);
+}
 
 export function SantriPicker({ list, value, onChange, label = "Pilih santri" }) {
   const [open, setOpen] = useState(false); const [q, setQ] = useState("");
