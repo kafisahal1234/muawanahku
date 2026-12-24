@@ -1,4 +1,4 @@
-# ghr2 | Golongan Orang Tertipu: Ahli Ibadah | بَيَانُ أَصْنَافِ الْمُغْتَرِّيْنَ: أَرْبَابُ الْعِبَادَةِ
+# ghr2 | Golongan Orang Tertipu: Ahli Ibadah (bagian 1) | بَيَانُ أَصْنَافِ الْمُغْتَرِّيْنَ: أَرْبَابُ الْعِبَادَةِ
 اَلصِّنْفُ الثَّانِيْ: أَرْبَابُ الْعِبَادَةِ وَالْعَمَلِ. وَالْمَغْرُوْرُوْنَ مِنْهُمْ فِرَقٌ كَثِيْرَةٌ،
 Kelompok kedua: para ahli ibadah dan amal. Yang tertipu di antara mereka banyak golongan.
 فَمِنْهُمْ مَنْ غُرُوْرُهُ فِي الصَّلَاةِ، وَمِنْهُمْ مَنْ غُرُوْرُهُ فِيْ تِلَاوَةِ الْقُرْآنِ، وَمِنْهُمْ فِي الْحَجِّ، وَمِنْهُمْ فِي الْغَزْوِ، وَمِنْهُمْ فِي الزُّهْدِ،
@@ -41,6 +41,7 @@ sehingga terus berhati-hati pada tasydid, membedakan dhad dan zha', serta membet
 tidak peduli selainnya dan tidak memikirkan yang lain, lalai dari makna Al-Qur'an, mengambil pelajaran darinya, dan mengarahkan pemahaman kepada rahasianya.
 وَهٰذَا مِنْ أَقْبَحِ أَنْوَاعِ الْغُرُوْرِ، فَإِنَّهُ لَمْ يُكَلَّفِ الْخَلْقُ فِيْ تِلَاوَةِ الْقُرْآنِ مِنْ تَحْقِيْقِ مَخَارِجِ الْحُرُوْفِ إِلَّا بِمَا جَرَتْ بِهِ عَادَتُهُمْ فِي الْكَلَامِ.
 Ini termasuk jenis tipu daya paling buruk, sebab manusia tidak dibebani dalam membaca Al-Qur'an untuk merinci makhraj huruf kecuali sebagaimana kebiasaan mereka berbicara.
+# ghr2 | Golongan Orang Tertipu: Ahli Ibadah (bagian 2) | بَيَانُ أَصْنَافِ الْمُغْتَرِّيْنَ: أَرْبَابُ الْعِبَادَةِ
 وَمِثَالُ هٰؤُلَاءِ مِثَالُ مَنْ حَمَلَ رِسَالَةً إِلٰى مَجْلِسِ سُلْطَانٍ وَأُمِرَ أَنْ يُؤَدِّيَهَا عَلٰى وَجْهِهَا،
 Perumpamaan mereka seperti orang yang membawa surat ke majelis penguasa dan diperintah menyampaikannya sebagaimana adanya,
 فَأَخَذَ يُؤَدِّي الرِّسَالَةَ وَيَتَأَنَّقُ فِيْ مَخَارِجِ الْحُرُوْفِ وَيُكَرِّرُهَا وَيُعِيْدُهَا مَرَّةً بَعْدَ أُخْرٰى، وَهُوَ فِيْ ذٰلِكَ غَافِلٌ عَنْ مَقْصُوْدِ الرِّسَالَةِ وَمُرَاعَاةِ حُرْمَةِ الْمَجْلِسِ،
@@ -71,6 +72,7 @@ Golongan lain tertipu dengan puasa. Mungkin mereka berpuasa sepanjang masa atau 
 perut dari yang haram saat berbuka, dan lisan dari ocehan berbagai hal tak perlu sepanjang siang,
 وَهُوَ مَعَ ذٰلِكَ يَظُنُّ بِنَفْسِهِ الْخَيْرَ، فَيُهْمِلُ الْفَرَائِضَ وَيَطْلُبُ النَّفْلَ ثُمَّ لَا يَقُوْمُ بِحَقِّهِ، وَذٰلِكَ غَايَةُ الْغُرُوْرِ.
 namun bersama itu menyangka dirinya baik, sehingga menelantarkan yang wajib, mengejar yang sunnah, lalu tidak menunaikan haknya. Itu puncak tipu daya.
+# ghr2 | Golongan Orang Tertipu: Ahli Ibadah (bagian 3) | بَيَانُ أَصْنَافِ الْمُغْتَرِّيْنَ: أَرْبَابُ الْعِبَادَةِ
 وَفِرْقَةٌ أُخْرٰى اغْتَرُّوْا بِالْحَجِّ، فَيَخْرُجُوْنَ إِلَى الْحَجِّ مِنْ غَيْرِ خُرُوْجٍ عَنِ الْمَظَالِمِ وَقَضَاءِ الدُّيُوْنِ وَاسْتِرْضَاءِ الْوَالِدَيْنِ وَطَلَبِ الزَّادِ الْحَلَالِ،
 Golongan lain tertipu dengan haji. Mereka berangkat haji tanpa keluar dari kezaliman, melunasi utang, meminta ridha kedua orang tua, dan mencari bekal halal,
 وَقَدْ يَفْعَلُوْنَ ذٰلِكَ بَعْدَ سُقُوْطِ حَجَّةِ الْإِسْلَامِ، وَيُضَيِّعُوْنَ فِي الطَّرِيْقِ الصَّلَاةَ وَالْفَرَائِضَ،
