@@ -56,8 +56,9 @@ for fn in sorted(glob.glob(D + "syarah_*.txt")):
         elif l.startswith("T "): ganti_syarah[-1][3][-1]["tr"] = l[2:]
 for n, awal, jumlah, baru in ganti_syarah:
     h[n]["isi"][awal:awal + jumlah] = baru
-CATATAN = "(Catatan, bukan isi kitab: syarah Arab Syekh Nawawi yang sudah disalin baru sampai nasihat ke-32 Bab 3. Mulai di sini yang ada matannya, disertai ringkasan penjelasan yang disusun dengan bantuan AI, bukan syarah beliau.) "
-h[11]["isi"][7]["tr"] = CATATAN + h[11]["isi"][7]["tr"]
+CATATAN = "(Catatan, bukan isi kitab: syarah Arab Syekh Nawawi yang sudah disalin baru sampai di sini. Mulai di sini yang ada matannya, disertai ringkasan penjelasan yang disusun dengan bantuan AI, bukan syarah beliau.) "
+x = next((p for f in h for p in f["isi"] if "r" in p), None)   # paragraf pertama yang masih berupa ringkasan
+if x: x["tr"] = CATATAN + x["tr"]
 ARAB = ["", "", "الثُّنَائِيِّ", "الثُّلَاثِيِّ", "الرُّبَاعِيِّ", "الْخُمَاسِيِّ", "السُّدَاسِيِّ", "السُّبَاعِيِّ", "الثُّمَانِيِّ", "التُّسَاعِيِّ", "الْعُشَارِيِّ"]
 JUDUL = ["", "", "Dua Perkara", "Tiga Perkara", "Empat Perkara", "Lima Perkara", "Enam Perkara", "Tujuh Perkara", "Delapan Perkara", "Sembilan Perkara", "Sepuluh Perkara"]
 fasal, bagian = [], []
