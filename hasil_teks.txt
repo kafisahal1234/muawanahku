@@ -1,0 +1,45 @@
+OK  syamsul_terang topik: kitab besar
+OK  syamsul_terang info tanpa mengunduh kitab
+OK  syamsul_terang terbaca, tanpa tombol terjemah
+OK  syamsul_terang r-bajuri hal 0: tidak meluber
+OK  syamsul_terang r-bajuri hal 60: tidak meluber
+OK  syamsul_terang r-ianah hal 543: tidak meluber
+OK  syamsul_terang r-nihayah hal 112: tidak meluber
+OK  syamsul_terang r-iqna hal 208: tidak meluber
+OK  syamsul_terang r-jaziri hal 299: tidak meluber
+OK  syamsul_terang r-jaziri hal 300: tidak meluber
+OK  syamsul_terang r-bidayah hal 164: tidak meluber
+OK  syamsul_terang daftar isi
+OK  syamsul_terang cari ibarat Arab
+OK  syamsul_terang buka hasil cari
+OK  wali_gelap topik: kitab besar
+OK  wali_gelap info tanpa mengunduh kitab
+OK  wali_gelap terbaca, tanpa tombol terjemah
+OK  wali_gelap r-bajuri hal 0: tidak meluber
+OK  wali_gelap r-bajuri hal 60: tidak meluber
+OK  wali_gelap r-ianah hal 543: tidak meluber
+OK  wali_gelap r-nihayah hal 112: tidak meluber
+OK  wali_gelap r-iqna hal 208: tidak meluber
+OK  wali_gelap r-jaziri hal 299: tidak meluber
+OK  wali_gelap r-jaziri hal 300: tidak meluber
+OK  wali_gelap r-bidayah hal 164: tidak meluber
+OK  wali_gelap daftar isi
+OK  wali_gelap cari ibarat Arab
+OK  wali_gelap buka hasil cari
+OK  tamu_terang_pc topik: kitab besar
+OK  tamu_terang_pc info tanpa mengunduh kitab
+OK  tamu_terang_pc terbaca, tanpa tombol terjemah
+OK  tamu_terang_pc r-bajuri hal 0: tidak meluber
+OK  tamu_terang_pc r-bajuri hal 60: tidak meluber
+OK  tamu_terang_pc r-ianah hal 543: tidak meluber
+OK  tamu_terang_pc r-nihayah hal 112: tidak meluber
+OK  tamu_terang_pc r-iqna hal 208: tidak meluber
+OK  tamu_terang_pc r-jaziri hal 299: tidak meluber
+OK  tamu_terang_pc r-jaziri hal 300: tidak meluber
+OK  tamu_terang_pc r-bidayah hal 164: tidak meluber
+OK  tamu_terang_pc daftar isi
+OK  tamu_terang_pc cari ibarat Arab
+OK  tamu_terang_pc buka hasil cari
+OK  tanpa sinyal: kitab yang pernah dibuka
+OK  tanpa sinyal: kitab yang belum dibuka diberi tahu
+ERR [] GAGAL []

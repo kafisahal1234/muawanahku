@@ -1,0 +1,41 @@
+OK  syamsul_terang info Al-Iqna': harakat & terjemah bertahap
+OK  syamsul_terang info: tidak meluber
+OK  syamsul_terang hal 19 berharakat
+OK  syamsul_terang hal 19 terjemah tampil
+OK  syamsul_terang terjemah: tidak meluber
+OK  syamsul_terang hal 300 tanpa terjemah: ada tombol harakat, tanpa Terjemahkan
+OK  syamsul_terang hal 300: harakat bisa dilepas
+OK  syamsul_terang r-nihayah hal 40: berharakat, tidak meluber
+OK  syamsul_terang r-bidayah hal 100: berharakat, tidak meluber
+OK  syamsul_terang r-jaziri hal 300: berharakat, tidak meluber
+OK  syamsul_gelap info Al-Iqna': harakat & terjemah bertahap
+OK  syamsul_gelap info: tidak meluber
+OK  syamsul_gelap hal 19 berharakat
+OK  syamsul_gelap hal 19 terjemah tampil
+OK  syamsul_gelap terjemah: tidak meluber
+OK  syamsul_gelap hal 300 tanpa terjemah: ada tombol harakat, tanpa Terjemahkan
+OK  syamsul_gelap hal 300: harakat bisa dilepas
+OK  syamsul_gelap r-nihayah hal 40: berharakat, tidak meluber
+OK  syamsul_gelap r-bidayah hal 100: berharakat, tidak meluber
+OK  syamsul_gelap r-jaziri hal 300: berharakat, tidak meluber
+OK  tamu_terang_pc info Al-Iqna': harakat & terjemah bertahap
+OK  tamu_terang_pc info: tidak meluber
+OK  tamu_terang_pc hal 19 berharakat
+OK  tamu_terang_pc hal 19 terjemah tampil
+OK  tamu_terang_pc terjemah: tidak meluber
+OK  tamu_terang_pc hal 300 tanpa terjemah: ada tombol harakat, tanpa Terjemahkan
+OK  tamu_terang_pc hal 300: harakat bisa dilepas
+OK  tamu_terang_pc r-nihayah hal 40: berharakat, tidak meluber
+OK  tamu_terang_pc r-bidayah hal 100: berharakat, tidak meluber
+OK  tamu_terang_pc r-jaziri hal 300: berharakat, tidak meluber
+OK  syamsul_gelap_pc info Al-Iqna': harakat & terjemah bertahap
+OK  syamsul_gelap_pc info: tidak meluber
+OK  syamsul_gelap_pc hal 19 berharakat
+OK  syamsul_gelap_pc hal 19 terjemah tampil
+OK  syamsul_gelap_pc terjemah: tidak meluber
+OK  syamsul_gelap_pc hal 300 tanpa terjemah: ada tombol harakat, tanpa Terjemahkan
+OK  syamsul_gelap_pc hal 300: harakat bisa dilepas
+OK  syamsul_gelap_pc r-nihayah hal 40: berharakat, tidak meluber
+OK  syamsul_gelap_pc r-bidayah hal 100: berharakat, tidak meluber
+OK  syamsul_gelap_pc r-jaziri hal 300: berharakat, tidak meluber
+ERR [] GAGAL []
