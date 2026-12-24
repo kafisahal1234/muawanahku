@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v9.94", tgl: "24 Des 2026", penting: false,
+    staf: ["Ayyuhal Walad di Maktabah kini dibagi menjadi 32 halaman pendek berjudul, isinya sama."],
+    wali: ["Ayyuhal Walad di Maktabah kini dibagi menjadi 32 halaman pendek berjudul, isinya sama."] },
   { v: "v9.93", tgl: "24 Des 2026", penting: true, staf: ["Maktabah tampil baru: lemari kitab, sampul baru, saringan, dan pencarian pengarang.", "Tanya Kitab lebih rapi, dan video di bawah jawaban hanya yang sesuai pertanyaan."], wali: ["Maktabah tampil baru: lemari kitab, sampul baru, saringan, dan pencarian pengarang.", "Tanya Kitab lebih rapi, dan video di bawah jawaban hanya yang sesuai pertanyaan."] },
   { v: "v9.92", tgl: "24 Des 2026", penting: false,
     staf: ["Kitab baru di Maktabah: Al-Hikam, berharakat dan diterjemah. Terjemahnya disusun dengan bantuan AI, perlu dicek kembali."],
