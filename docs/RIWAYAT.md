@@ -857,3 +857,5 @@ v9.38 juga: menu **saling terhubung** — hasil Sambung Ayat → Al-Qur'an / taf
 **v15.7 (24 Des 2026), Ihya' Kitab Sombong dan Ujub**: n 1343–1396, `kbr0`–`kbr15`, `jc01`–`jc15`. Takhrij yang tertinggal di matan dibuang di `urai.py`.
 
 **v15.8 (24 Des 2026), Minhajul 'Abidin tahap 14**: Tanjakan Kelima (bawa'its: takut dan harap) lengkap, 9 bagian. `betul_14.py`, `t14`. Di bagian lama dibetulkan langsung di `jadi_*.json` salah harakat yang berulang (hamzah kasrah berfathah, "billah" berharakat ganda) dan beberapa i'rab; akibat `=` di `tulis.py` mengenai kata pertama yang cocok tanpa membedakan hamzah, jadi periksa hasilnya. Sisa tahap: qawadih, syukur dan khatimah.
+
+**v15.9 Ihya' Kitab Tipu Daya (Dzammil Ghurur)** (24 Des 2026): halaman 1397–1445 berharakat dan diterjemah lengkap (celaan dan hakikat tipu daya; golongan yang tertipu: ulama, ahli ibadah, kaum sufi, pemilik harta; cara selamat). Derajat hadits dari takhrij Al-'Iraqi. Dengan ini rubu' al-muhlikat selesai; berikutnya Kitab Taubat, n mulai 1446. Disusun dengan bantuan AI, perlu dicek kembali.
