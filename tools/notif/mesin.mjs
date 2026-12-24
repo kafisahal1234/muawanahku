@@ -124,7 +124,7 @@ export async function putaran({ db, fcm, I, now = new Date(), log = console.log,
   const uji = await ambil("ujiNotif");
   I.isiData(cols);
   if (adaBaru || I.perluSantri(now)) { cols.santriEdit = await ambil("santriEdit"); cols.mutabaah = await ambil("mutabaah", r => r.where("tanggal", "==", T));
-    // v13 santri yang sedang sakit (belum ditandai sembuh) tidak dihitung "belum diisi" di pengingat mutaba'ah — hanya dibaca
+    // v17.0 santri yang sedang sakit (belum ditandai sembuh) tidak dihitung "belum diisi" di pengingat mutaba'ah — hanya dibaca
     cols.kesehatan = await coba("kesehatan", r => r.where("sembuh", "==", "")); }
   // milad: sekali sehari begitu jendela 06.00–21.59 terbuka; penanda mk_notifLog/milad_<T> mencegah membaca profil tiap 5 menit
   const miladRef = db.collection("mk_notifLog").doc("milad_" + T), cekMilad = I.perluProfil(now) && !(await miladRef.get()).exists;

@@ -9,7 +9,7 @@ import * as BP from "./buku_pdf.js";
 import * as EB from "./ebook.js"; // v10.0
 import * as PH from "./pantau_hafalan.js"; // v8.97
 import * as CS from "./catatan_santri.js"; // v9.4
-import * as CK from "./cek_sehat.js"; // v13 cek kesehatan bulanan
+import * as CK from "./cek_sehat.js"; // v17.0 cek kesehatan bulanan
 import { Piagam } from "./piagam.js"; // v8.97
 import * as TJA from "./tajwid_app.js";
 import * as FQ from "./fiqih.js";

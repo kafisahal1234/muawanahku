@@ -187,7 +187,7 @@ export function RaporView({ sid }) {
   const simpan = async () => { if (await put("raporCatatan", key, { santri: sid, periode, sem: dg(() => L.kodeSemester()), teks, oleh: m.id, ts: Date.now() })) toast("Catatan wali asrama tersimpan"); };
   const [aiBusy, aiRun] = useAIRun();
   const kurang = dg(() => L.kurangRapor(sid, periode)), [tanya, setTanya] = useState(null);
-  // v12.x khusus staf: kelengkapan absen halaqah (rapor tetap menulis persen saja = hadir ÷ sesi yang sudah diabsen)
+  // v17.0 khusus staf: kelengkapan absen halaqah (rapor tetap menulis persen saja = hadir ÷ sesi yang sudah diabsen)
   const lkHq = nav.user && nav.user.kind === "staff" ? dg(() => L.lengkapAbsen(L.kehadiranHalaqah(sid, L.periodeRange(periode === "mid" ? "mid" : "semester")))) : null;
   const [, setDok] = useState(!!paket("dok")); const [, setSt] = useState(0); useEffect(() => { if (!paket("dok")) muatPaket("dok").then(() => setDok(true), () => { }); siapkanStempel(() => setSt(x => x + 1)); }, [useSinyal()]);
   const cekDulu = f => (kurang.length ? setTanya(() => f) : f()); // v6.37: peringatan sebelum unduh bila nilai belum lengkap

@@ -12,9 +12,9 @@ const namaBulan = b => { const [y, m] = b.split("-"); return `${BLN[+m - 1]} ${y
 const dk = (n, d) => n.toFixed(d).replace(".", ",");
 export function perolehanBulan(sid, bulan) {
   const recs = L.setoranSantri(sid).filter(r => r.tanggal && r.tanggal.startsWith(bulan));
-  const bb = r => (r.lulus ? L.barisBaru(r) : Number(r.baris) || 0); // v13 setoran ganda tidak dihitung dua kali
+  const bb = r => (r.lulus ? L.barisBaru(r) : Number(r.baris) || 0); // v17.0 setoran ganda tidak dihitung dua kali
   const z = recs.filter(r => r.jenis === "ziyadah" && r.lulus !== false), baris = z.reduce((n, r) => n + bb(r), 0);
-  // v12.x juz dihitung per juz (Juz 30 = 345 baris, juz lain 300 baris)
+  // v17.0 juz dihitung per juz (Juz 30 = 345 baris, juz lain 300 baris)
   return { baris, hal: baris / 15, juz: z.reduce((n, r) => n + bb(r) / L.juzLines(Number(r.juz) || 1), 0), hari: new Set(z.map(r => r.tanggal)).size, muro: recs.filter(r => r.jenis === "murojaah").length,
     tasmi: recs.filter(r => r.jenis === "tasmi" && r.lulus).map(r => r.juz) };
 }
@@ -33,7 +33,7 @@ export function RekapHafalanBulan() {
   const grup = kelompok();
   if (!grup.length) return html`<${SubHeader} title="Perolehan Hafalan" /><div class="wrap"><${Card}><${Empty} t="Akun ini belum memegang halaqah atau asrama." icon="bookopen" /></${Card}></div>`;
   const data = grup.map(g => ({ ...g, rows: g.list.map(s => ({ s, p: perolehanBulan(s.id, bulan) })).sort((x, y) => y.p.baris - x.p.baris) }));
-  // v12.x satu aturan target (L.targetBaris): target semester dibagi rata ke hari halaqah aktif Senin–Jumat pondok santri, dalam bulan ini
+  // v17.0 satu aturan target (L.targetBaris): target semester dibagi rata ke hari halaqah aktif Senin–Jumat pondok santri, dalam bulan ini
   const rgB = L.periodeRange("bulanan", bulan + "-01"), tgM = new Map(), tgP = p => { let v = tgM.get(p); if (!v) tgM.set(p, (v = L.targetBaris(rgB, p))); return v; }, tgS = s => tgP(L.pondokOfSantri(s)).baris;
   const semuaRows = data.flatMap(g => g.rows), tot = semuaRows.reduce((n, x) => n + x.p.baris, 0), aktif = semuaRows.filter(x => x.p.baris > 0).length;
   const pd = [...new Set(semuaRows.map(x => L.pondokOfSantri(x.s)))].sort().reverse(), tgT = pd.length === 1 ? L.teksTarget(tgP(pd[0])) : pd.map(p => `Pondok ${p} ${L.teksTarget(tgP(p))}`).join(", ");
@@ -83,7 +83,7 @@ export function ziyadahLaporan(s, dari, sampai, tgBaris) {
   return { juz: juzs.map(j => "Juz " + j).join(", "), jumlah: jumlahTeks(baris), dari: titikAyat(a.juz, (a.sebelum || 0) + 1), sampai: titikAyat(b.juz, b.sesudah), ket: ket.join(" · "), baris };
 }
 export async function unduhLaporanZiyadah(hqs, rg, jenis) {
-  // v12.x satu aturan target (L.targetBaris) per pondok halaqah
+  // v17.0 satu aturan target (L.targetBaris) per pondok halaqah
   const rh = L.rentangHitung(rg), tgM = new Map(), tgP = p => { let v = tgM.get(p); if (!v) tgM.set(p, (v = L.targetBaris(rg, p))); return v; };
   const wadir = L.STAFF.find(st => (st.roles || []).includes("wadir_tahfidz"));
   const ttdDari = st => (st && L.ttdData(st.id)) || {};

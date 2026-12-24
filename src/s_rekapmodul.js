@@ -19,7 +19,7 @@ const rata = xs => { const v = xs.filter(x => x != null); return v.length ? Math
 const jml = (xs, f) => xs.reduce((n, x) => n + (f(x) || 0), 0);
 const hal = baris => { if (!baris) return "0"; const h = baris / 15; return h >= 20 ? `${(h / 20).toLocaleString("id-ID", { maximumFractionDigits: 1 })} juz` : `${h.toLocaleString("id-ID", { maximumFractionDigits: 1 })} hal`; };
 const pendek = n => String(n || "").split(" ").slice(0, 3).join(" ");
-// v12.x kehadiran tetap = hadir ÷ sesi yang sudah diabsen; kelengkapan absen ditulis di sampingnya (khusus staf)
+// v17.0 kehadiran tetap = hadir ÷ sesi yang sudah diabsen; kelengkapan absen ditulis di sampingnya (khusus staf)
 const BL = l => (l.kurang ? " (data belum lengkap)" : "");
 const CAT_HADIR = "Kehadiran = hadir dibagi sesi/pertemuan yang sudah diabsen; yang belum diabsen tidak dihitung. \"Data belum lengkap\" = kurang dari 80% sesi/pertemuan sudah diabsen.";
 
@@ -127,7 +127,7 @@ const namaMapel = mp => L.mapelById(mp).nama;
 function dataKelas(mp, k, rg) {
   const g = pengampu(mp, k), kj = L.kinerjaMapel(g, rg, k), pj = L.projekDalam(mp, k, rg), list = L.santriKelas(k);
   const d = list.map(s => { const kh = L.kehadiranKelas(s.id, mp, rg), nil = pj.map(p => p.nilai[s.id]).filter(v => v !== "" && v != null).map(Number); return { s, kh, pj: nil.length ? Math.round(nil.reduce((a, b) => a + b, 0) / nil.length) : null, na: L.nilaiAkhir(s.id, mp) }; });
-  // v12.x hanya nilai LENGKAP (projek, UTS, UAS, minimal satu aspek) yang dihitung di bawah KKM; sisanya "belum lengkap"
+  // v17.0 hanya nilai LENGKAP (projek, UTS, UAS, minimal satu aspek) yang dihitung di bawah KKM; sisanya "belum lengkap"
   d.forEach(o => { o.lengkap = !!(o.na && o.na.akhir != null && L.nilaiLengkap(o.s.id, mp)); });
   const naAda = d.filter(o => o.lengkap), naBawah = naAda.filter(o => o.na.akhir < L.KKM).length;
   return { g, kj, pj, d, kh: rata(d.map(o => o.kh.pct)), lk: L.lengkapAbsen(kj, "pertemuan"), naAda: naAda.length, naBelum: d.length - naAda.length, naBawah, naRata: rata(naAda.map(o => o.na.akhir)) };

@@ -9,6 +9,16 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v17.0", tgl: "25 Des 2026", penting: true,
+    staf: ["Data pelanggaran dan catatan sakit santri kini hanya bisa dibuka pimpinan, wali asrama, dan petugas kesehatan.",
+      "Cek Kesehatan Bulanan: berat, tinggi, IMT, tekanan darah, gula darah, dan keluhan santri, dengan tanda otomatis bila perlu perhatian.",
+      "Silabus per mapel dan kelas. Jurnal mengajar cukup memilih materi dari silabus, dan progresnya terlihat langsung.",
+      "Tindak lanjut di rekap kini punya penanggung jawab, tenggat, dan status. Ada Lembar Rapat Evaluasi Bulanan per pondok.",
+      "Persen kehadiran ditulis bersama jumlah sesi yang diabsen. Panah naik/turun membandingkan jumlah hari yang sama.",
+      "Ziyadah bisa diisi susulan sampai 2 hari. Isian dari dua HP tidak lagi saling menghapus.",
+      "Wali bisa mengajukan izin di aplikasi. Wadir Kesantrian menyetujui sekali ketuk, surat izin langsung jadi."],
+    wali: ["Ayah/Bunda bisa mengajukan izin ananda langsung di aplikasi dan melihat statusnya.",
+      "Hasil cek kesehatan bulanan ananda (berat, tinggi, tekanan darah, gula darah) bisa dilihat di menu Izin."] },
   { v: "v16.1", tgl: "25 Des 2026", penting: false,
     staf: ["Maktabah: Ihya' bertambah, Kitab Tipu Daya sudah berharakat dan diterjemah lengkap. Dengan ini seperempat hal-hal yang membinasakan selesai. Disusun dengan bantuan AI, perlu dicek kembali."],
     wali: ["Maktabah: Ihya' bertambah, Kitab Tipu Daya sudah berharakat dan diterjemah lengkap. Dengan ini seperempat hal-hal yang membinasakan selesai. Disusun dengan bantuan AI, perlu dicek kembali."] },

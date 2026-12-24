@@ -126,11 +126,11 @@ export function acara(now = new Date()) {
       tambah(`izb:${i.id}`, "info", [{ jenis: "wali", uid: s.id }], `Izin ${String(i.jenis || "keluar").toLowerCase()} ananda`, `${panggil(s)} izin ${String(i.jenis || "keluar").toLowerCase()} mulai ${L.fmtDT(i.keluar)}, kembali paling lambat ${L.fmtDT(i.kembali)}.`, null);
       tambah(`izs:${i.id}`, "izin", pengurusSantri(s).filter(x => x.uid !== i.oleh), "Izin santri baru", `${s.nama} (Kelas ${s.kelas}) izin ${String(i.jenis || "keluar").toLowerCase()} sampai ${L.fmtDT(i.kembali)}.`, { s: "izinView", p: { id: i.id } });
     }
-    // v13 jam tiba bisa diisi mundur: waktu pencatatan (kembaliTs) yang dipakai bila ada
+    // v17.0 jam tiba bisa diisi mundur: waktu pencatatan (kembaliTs) yang dipakai bila ada
     if (i.status === "kembali" && i.kembaliAktual && (i.kembaliTs || new Date(i.kembaliAktual).getTime()) >= sejak)
       tambah(`izk:${i.id}`, "info", [{ jenis: "wali", uid: s.id }], "Ananda sudah kembali", `Alhamdulillah, ${panggil(s)} sudah kembali ke pondok ${L.fmtDT(i.kembaliAktual)}${i.telat ? " (melewati batas waktu)" : ""}.`, null);
   });
-  // v13 pengajuan izin wali lewat aplikasi: pengajuan baru → Wadir Kesantrian pondok santri & Mudir; jawaban → wali
+  // v17.0 pengajuan izin wali lewat aplikasi: pengajuan baru → Wadir Kesantrian pondok santri & Mudir; jawaban → wali
   // (disetujui dengan surat izin cukup memakai pemberitahuan "Izin … ananda" dari surat izinnya)
   all("izinAju").forEach(a => { const s = L.santriById(a.santri); if (!s) return; const p = L.pondokOfSantri(s);
     if (baru(a) && a.status === "menunggu") tambah(`aju:${a.id}`, "izin", L.STAFF.filter(g => ((g.roles || []).includes("wadir_kesantrian") && (!g.pondok || g.pondok === p)) || (L.mudirPondok(g) || []).includes(p)).map(g => ({ jenis: "staff", uid: g.id })),

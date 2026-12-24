@@ -14,7 +14,7 @@ import { LencanaAnanda } from "./lencana.js";
 import { KartuPantau } from "./pantau_hafalan.js";
 import { SimakRumah } from "./simak.js";
 import { KartuCatatan } from "./catatan_santri.js";
-import { KartuCekSehat } from "./cek_sehat.js"; // v13
+import { KartuCekSehat } from "./cek_sehat.js"; // v17.0
 
 export function HafalanCard({ s }) {
   const h = L.hafalan(s), cj = L.capaianJuz(s);
@@ -44,7 +44,7 @@ export function RiwayatSetoran({ sid, n = 12, koreksi }) {
 export function KehadiranCard({ s }) {
   const [j, setJ] = useState("bulanan"), rg = L.periodeRange(j);
   const kh = L.kehadiranHalaqah(s.id, rg), kk = L.kehadiranKelas(s.id, null, rg), mp = L.mutPersen(s.id, rg);
-  // v12.x staf melihat kelengkapan absen (persen = hadir ÷ yang sudah diabsen); wali tetap ringkas
+  // v17.0 staf melihat kelengkapan absen (persen = hadir ÷ yang sudah diabsen); wali tetap ringkas
   const staf = nav.user && nav.user.kind === "staff", sub = k => (!k.sesi ? "belum ada hari aktif" : staf ? L.lengkapAbsen(k).teks : `${k.sesi} sesi${k.kosong ? ` · ${k.kosong} belum diabsen` : ""}`);
   return html`<${Card} title="Kehadiran & mutaba'ah" right=${html`<small>${rg.label}</small>`}>
     <div class="seg small mb8">${[["pekanan", "Pekan"], ["bulanan", "Bulan"], ["mid", "Mid"], ["semester", "Semester"], ["tahunan", "Tahun"]].map(([k, t]) => html`<button class=${k === j ? "on" : ""} onClick=${() => setJ(k)}>${t}</button>`)}</div>
@@ -55,7 +55,7 @@ export function KehadiranCard({ s }) {
 export function CatatanCard({ s }) {
   const iz = all("izin").filter(i => i.santri === s.id).sort((a, b) => b.ts - a.ts);
   const boleh = bolehBap(s), bap = boleh ? all("bap").filter(b => b.santri === s.id).sort((a, b) => b.ts - a.ts) : [], mt = L.motdCatatan(s.id), p = L.poinSantri(s.id);
-  // v13 rincian & poin pelanggaran hanya pimpinan dan wali asrama santri ini (aturan database mk_bap)
+  // v17.0 rincian & poin pelanggaran hanya pimpinan dan wali asrama santri ini (aturan database mk_bap)
   return html`<${Card} title="Izin & catatan" right=${boleh ? html`<${Pill} t=${p.total + " poin"} tone=${p.total ? "red" : "green"} />` : null}>
     ${boleh ? null : html`<p class="small mb8">Catatan pelanggaran hanya bisa dibuka pimpinan dan wali asrama santri ini.</p>`}
     ${!iz.length && !bap.length && !mt.length ? html`<${Empty} t="Tidak ada izin atau catatan pelanggaran." icon="check" />` : null}

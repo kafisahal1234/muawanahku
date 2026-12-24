@@ -601,7 +601,7 @@ service cloud.firestore {
     match /mk_publikIndeks/{id} {
       allow read, write: if staf();
     }
-    // v13 data sensitif per peran (sama dengan PERAN_KOL di src/store.js). Staf lain tidak memasang pendengar sama sekali.
+    // v17.0 data sensitif per peran (sama dengan PERAN_KOL di src/store.js). Staf lain tidak memasang pendengar sama sekali.
     // BAP: rincian pelanggaran hanya pimpinan (Admin, Mudir, Wadir, Yayasan untuk hitungan) dan wali asrama; wali santri hanya ananda.
     match /mk_bap/{id} {
       allow read: if punyaPeran(['admin', 'mudir', 'wadir_kesantrian', 'wadir_tahfidz', 'wadir_kurikulum', 'yayasan', 'musyrif'])

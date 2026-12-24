@@ -1,4 +1,4 @@
-// v13 Cek kesehatan bulanan: IMT, kategori IMT (rumus LMS dengan tabel UJI palsu, bukan nilai WHO), tanda penyaringan, lingkup akun.
+// v17.0 Cek kesehatan bulanan: IMT, kategori IMT (rumus LMS dengan tabel UJI palsu, bukan nilai WHO), tanda penyaringan, lingkup akun.
 // Jalankan: TZ=Asia/Jakarta node test/cek_sehat.mjs   (harus "SALAH 0")
 import { build } from "esbuild";
 import { fileURLToPath, pathToFileURL } from "url";
