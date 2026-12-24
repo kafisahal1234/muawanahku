@@ -3,21 +3,31 @@ export const angkaArab = n => String(n).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨�
 export const hapusHarakat = t => (t || "").replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]/g, "");
 export const normAr = t => hapusHarakat(t).replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/ـ/g, "");
 
-import { UJUNG, LETAK_TUTUP } from "./ujung_kitab.js";
+import { UJUNG, LETAK_TUTUP, PECAH_TUTUP } from "./ujung_kitab.js";
 import { panjangJudul } from "./judul_dalam.js";
 import { SYARAH_SAFINAH } from "./kasyifah_peta.js"; export { SYARAH_SAFINAH };
 export const halCetakKs = p => p < 13 ? p - 5 : p <= 128 ? p - 7 : p - 9; // cetakan 1298 H: PDF 11–12 ganda dengan 13–14, PDF 129–130 ganda dengan 127–128
 
+function pecahTutup(h, [, j, awal, awalTr]) {
+  const b = h.blok[j]; if (!b || !b.ar || !b.tr) return;
+  const w = b.ar.split(/\s+/), p = w.map(x => x.replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]/g, ""));
+  const [a, c] = awal.split(" "), i = p.findIndex((x, n) => x === a && p[n + 1] === c), t = b.tr.indexOf(awalTr);
+  if (i < 1 || t < 1) return;
+  h.blok.splice(j, 1, { ...b, ar: w.slice(0, i).join(" "), tr: b.tr.slice(0, t).trim() }, { ...b, ar: w.slice(i).join(" "), tr: b.tr.slice(t), tutup: 1 });
+}
 // v13.1 halaman kitab + pembukaan/penutup tambahan + penanda tampilan: awalBab = halaman pertama sebuah bab, jns = "buka" (muqaddimah) | "tutup" (penutup)
 const MUKA = /^(muqaddimah|mukadimah|pembukaan|khutbah kitab)( (penulis|juz \d+))?$/i;
 export function halamanDari(m, d) {
   const u = (m.src === "paket" && UJUNG[m.k]) || {}, hal = isiHalaman(m, d); if (!hal) return hal;
   if (u.muka) hal.unshift({ ...u.muka }); if (u.tutup) hal.push({ ...u.tutup });
-  const lt = LETAK_TUTUP[m.k];
+  const lt = LETAK_TUTUP[m.k], pt = PECAH_TUTUP[m.k];
   hal.forEach((h, i) => {
     h.awalBab = !h.ke && (i === 0 || hal[i - 1].bab !== h.bab);
     h.jns = MUKA.test(h.bab) || (i === 0 && /muqad|mukad|pembuk|khutbah/i.test(h.judul)) ? "buka" : /^penutup/i.test(h.bab) || /^penutup/i.test(h.judul) ? "tutup" : "";
     h.blok.forEach((b, j) => { if (b.ar && !b.jd) { const kj = panjangJudul(m.k, h.n, j, b.ar); if (kj) h.blok[j] = { ...b, kj }; } });
+    // "باب" yang berdiri sendiri: nama babnya ada di baris berikutnya
+    h.blok.forEach((b, j) => { const x = h.blok[j + 1]; if (b.kj === 1 && x && x.ar && !x.jd && !x.kj && b.ar.trim().split(/\s+/).length === 1) { const w = x.ar.trim().split(/\s+/); if (w.length <= 6 && /^ف/.test(w[0])) h.blok[j + 1] = { ...x, kj: w.length }; } });
+    if (pt && h.n === pt[0]) pecahTutup(h, pt);
     if (lt && h.n === lt[0] && h.blok[lt[1]]) h.blok[lt[1]] = { ...h.blok[lt[1]], tutup: 1 };
   });
   return hal;
