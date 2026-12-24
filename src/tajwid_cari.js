@@ -1,7 +1,7 @@
 // v8.43 Pencarian Tajwid yang luas: kata sehari-hari, ejaan beragam (idgam/idghom, qolqolah, makhroj, dengung…), nama huruf,
 // lalu dicocokkan ke 15 bab pelajaran (judul, arti, isi, cara membaca, kesalahan umum) dan bait Muqaddimah Al-Jazariyah.
 import { BAB, rinci } from "./tajwid_kurikulum.js";
-import { normal } from "./buku_pdf.js";
+import { normal } from "./buku_peta.js";
 
 export const SINONIM_TJ = [
   ["tajwid", "tajwiid", "ilmu tajwid", "tajweed"], ["tahsin", "memperbaiki bacaan", "perbaiki bacaan", "membaguskan"],
