@@ -66,7 +66,7 @@ export const halaqahSantri = s => halaqahById(s.halaqah) || null;
 export const namaHalaqah = s => { const h = halaqahSantri(s); return h ? h.nama : "Belum ada halaqah"; };
 export const guruHalaqah = s => { const h = halaqahSantri(s); return h ? staffById(h.guru) : null; };
 export const ROLE_LABEL = { yayasan: "Yayasan", mudir: "Mudir", wadir_tahfidz: "Wadir Tahfidz", wadir_kurikulum: "Wadir Kurikulum", wadir_kesantrian: "Wadir Kesantrian",
-  guru_tahfidz: "Guru Tahfidz", musyrif: "Wali Asrama", guru_mapel: "Guru Mapel", admin: "Admin", wali: "Wali Santri" };
+  guru_tahfidz: "Guru Tahfidz", musyrif: "Wali Asrama", guru_mapel: "Guru Mapel", admin: "Admin", petugas_kesehatan: "Petugas Kesehatan", wali: "Wali Santri" };
 
 // v5.93 akun wali hanya membaca biodata ananda; santri lain dari data ringkas (mk_santriRingkas: nama, kelas, asrama, halaqah, ayah, milad)
 let _rk = { src: null, ed: null, out: null };
@@ -385,6 +385,18 @@ export function batasUnduh(t = today()) {
   return b > (s.mulaiPakai || "") ? b : "";
 }
 S.hitungBatas = batasUnduh; // dipakai store.js (store tidak mengimpor logic.js)
+// v13 peran akun staf yang sedang masuk, langsung dari data (belum menunggu STAFF diperbarui) — dipakai store.js untuk
+// memasang pendengar koleksi khusus peran (PERAN_KOL, mis. mk_cekSehat). null = akunnya belum terbaca.
+S.peranStaf = () => {
+  const ed = S.data.staffEdit || {}, ses = S.sesi || {};
+  let id = ses.sid || "";
+  if (!id) { try { const u = JSON.parse(localStorage.getItem("mk_user") || "null"); if (u && u.kind === "staff") id = u.id; } catch (e) { } }
+  if (!id && ses.u) { const un = String(ses.u).toLowerCase(), cocok = x => String((x && x.username) || "").toLowerCase() === un;
+    id = (Object.entries(ed).find(([, v]) => cocok(v)) || [])[0] || (DATA.staff.find(cocok) || {}).id || ""; }
+  if (!id) return null;
+  const st = ed[id] ? { ...(DATA.staff.find(x => x.id === id) || {}), ...ed[id] } : DATA.staff.find(x => x.id === id);
+  return st ? st.roles || [] : null;
+};
 // Tanggal titik awal hafalan yang disiapkan server: batas sekarang + awal semester berjalan (= batas semester depan)
 export function tanggalTitik(t = today()) { const s = setelan(); return [...new Set([batasUnduh(t), semesterKini(t).mulai])].filter(b => b && b > (s.mulaiPakai || "") && b <= t).sort(); }
 export function hariAktifDalam(rg, jenis, p) { const r = rentangHitung(rg); return r.kosong ? [] : hariRentang(r.dari, r.sampai).filter(t => hariAktif(t, jenis, p)); }
