@@ -11,7 +11,7 @@ import { VERSI } from "./s_system.js";
 export const RIWAYAT = [
   { v: "v12.2", tgl: "24 Des 2026", penting: false,
     staf: ["Maktabah: Minhajul 'Abidin karya Imam Al-Ghazali, mukadimah, Tanjakan Ilmu, dan Tanjakan Taubat, berharakat dan diterjemah. Lima tanjakan berikutnya menyusul. Disusun dengan bantuan AI, perlu dicek kembali."],
-    wali: ["Maktabah: Minhajul 'Abidin karya Imam Al-Ghazali, mukadimah, Tanjakan Ilmu, dan Tanjakan Taubat, berharakat dan diterjemah. Lima tanjakan berikutnya menyusul. Disusun dengan bantuan AI, perlu dicek kembali."] }, },
+    wali: ["Maktabah: Minhajul 'Abidin karya Imam Al-Ghazali, mukadimah, Tanjakan Ilmu, dan Tanjakan Taubat, berharakat dan diterjemah. Lima tanjakan berikutnya menyusul. Disusun dengan bantuan AI, perlu dicek kembali."] },
   { v: "v12.1", tgl: "24 Des 2026", penting: false,
     staf: ["Maktabah: Adabud Dunya wad Din bertambah Bab 2 (adab ilmu: adab pelajar dan ulama), berharakat dan diterjemah. Disusun dengan bantuan AI, perlu dicek kembali."],
     wali: ["Maktabah: Adabud Dunya wad Din bertambah Bab 2 (adab ilmu: adab pelajar dan ulama), berharakat dan diterjemah. Disusun dengan bantuan AI, perlu dicek kembali."] },
