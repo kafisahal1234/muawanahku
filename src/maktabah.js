@@ -310,7 +310,7 @@ function pasBait(akar) {
   b.map(([a, sp]) => { let r = 1; sp.forEach(e => { if (e.scrollWidth > e.clientWidth + 1) r = Math.min(r, e.clientWidth / e.scrollWidth); }); return [a, r, r < 1 ? parseFloat(getComputedStyle(sp[0]).fontSize) || 17 : 0]; })
     .forEach(([a, r, fs]) => { if (r < 1) a.style.setProperty("--mk-bfs", Math.max(10, Math.floor(fs * r * 0.97 * 4) / 4) + "px"); });
 }
-// v12.5 pembeda judul: pita warna kitab = awal bab, bingkai = fasal, bingkai emas = pembukaan & penutup. Judul Indonesia selalu tampil.
+// v12.6 pembeda judul: pita warna kitab = awal bab, bingkai = fasal, bingkai emas = pembukaan & penutup. Judul Indonesia selalu tampil.
 function JudulHal({ h, hk }) {
   const ar = t => (t ? html`<span dir="rtl">${hk ? t : hapusHarakat(t)}</span>` : null), sama = h.bab === h.judul, arSama = hapusHarakat(h.judulAr) === hapusHarakat(h.babAr);
   if (h.jns && (h.awalBab || h.jns === "tutup")) return html`<h2 class="mk-hal-jd emas"><em>${h.jns === "buka" ? "Pembukaan" : "Penutup"}</em>${ar(h.judulAr || h.babAr)}${/^(pembukaan|penutup|muqaddimah|mukadimah)$/i.test(h.judul) ? null : html`<small>${h.judul}</small>`}</h2>`;

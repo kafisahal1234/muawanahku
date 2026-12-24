@@ -1,4 +1,4 @@
-// v12.5 Pembukaan dan penutup kitab yang belum ikut tersalin (permintaan pengguna 24 Des 2026), ditambahkan oleh halamanDari() di maktabah_isi.js.
+// v12.6 Pembukaan dan penutup kitab yang belum ikut tersalin (permintaan pengguna 24 Des 2026), ditambahkan oleh halamanDari() di maktabah_isi.js.
 // Hanya kalimat pengarangnya sendiri yang ada sumbernya; tidak ada yang dikarang. Harakat & terjemah disusun dengan bantuan AI.
 // • safinah  : khatimah matan, dari matan dalam kurung di Kasyifatus Saja cetakan 1298 H (halaman terakhirnya).
 // • bulugh   : catatan akhir Ibnu Hajar pada naskah tulisan tangan, dikutip di akhir teks OpenITI.
