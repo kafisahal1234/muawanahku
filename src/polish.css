@@ -8585,7 +8585,7 @@ html[data-tema=gelap] .mk-panel h3{background:#2C2515;color:#F0CD82}
 html[data-tema=gelap] .mk-baca .mk-pengantar p{color:#C3CAD3}
 .mk-baca .mk-kj{display:block;margin-top:6px}
 
-/* v13.2 Semua kitab: berkelompok per bidang, satu bidang satu baris penuh */
+/* v13.5 Semua kitab: berkelompok per bidang, satu bidang satu baris penuh */
 .mk-rakan.semua{display:block}
 .mk-rakan.semua>section{margin-bottom:26px}
 .mk-rakan.semua header{margin-bottom:14px}
