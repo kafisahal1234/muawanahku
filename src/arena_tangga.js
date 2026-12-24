@@ -2,6 +2,7 @@
 // Tangga = 5 babak × 6 anak tangga, dari permainan yang sudah ada (Petualangan, Cerita, Pilah, Simulasi, Kuis level 1), diurutkan dari yang paling ringan.
 // Anak tangga terbuka satu per satu; yang sudah selesai boleh diulang. Kemajuan dibaca dari bintang permainan itu sendiri (tidak ada data baru),
 // kecuali hadiah babak yang sudah diberikan: data().tgb = [nomor babak]. Pangkat dari poin (kuis_dasar.js PANGKAT).
+import { useState } from "preact/hooks";
 import { html, nav, Icon } from "./ui.js";
 import { toast } from "./store.js";
 import { data, simpan, catatMain, pangkat, langkah, KELAS_PANGKAT, getar } from "./kuis_dasar.js";
@@ -57,10 +58,10 @@ const Simpul = ({ x, kini }) => {
 };
 /** layar Tantangan: seluruh tangga, babak demi babak */
 export function TanggaJuara() {
-  usePaketGambar(); hadiahBabak(); const kini = tanggaKini(), n = jmlSelesai();
+  usePaketGambar(); hadiahBabak(); const kini = tanggaKini(), n = jmlSelesai(), [buka, setBuka] = useState(kini ? kini.b : 4); // hanya satu babak terbuka supaya tidak panjang
   return html`<section class="tg"><div class="tg-kp"><h2>Tangga Juara</h2><p>${n === tangga().length ? "MasyaAllah, semua anak tangga sudah kamu naiki." : `Dari yang paling mudah sampai paling sulit. ${n} dari ${tangga().length} anak tangga.`}</p><span class="tg-bar" aria-hidden="true"><i style=${`transform:scaleX(${n / tangga().length})`}></i></span></div>
-    ${BABAK.map((b, bi) => { const l = tangga().filter(x => x.b === bi), dn = l.filter(sudah).length, buka = terbuka(l[0]);
-      return html`<div key=${bi} class=${"tg-bb" + (dn === l.length ? " tuntas" : buka ? "" : " tutup")} style=${`--kw:${b.w}`}><div class="tg-bh"><span class="tg-no">${bi + 1}</span><div><b>Babak ${bi + 1}: ${b.n}</b><small>${b.k} · ${dn === l.length ? `tuntas, +${HADIAH_BABAK} poin` : `${dn} dari ${l.length}`}</small></div></div>
+    ${BABAK.map((b, bi) => { const l = tangga().filter(x => x.b === bi), dn = l.filter(sudah).length, bukaB = terbuka(l[0]);
+      return html`<div key=${bi} class=${"tg-bb" + (dn === l.length ? " tuntas" : bukaB ? "" : " tutup") + (buka === bi ? " buka" : "")} style=${`--kw:${b.w}`}><button type="button" class="tg-bh" aria-expanded=${buka === bi} onClick=${() => { bunyi("ketuk"); setBuka(buka === bi ? -1 : bi); }}><span class="tg-no">${dn === l.length ? html`<${Icon} n="check" s=${20} w=${3.2} />` : bukaB ? bi + 1 : html`<${Icon} n="lock" s=${18} w=${2.4} />`}</span><div><b>Babak ${bi + 1}: ${b.n}</b><small>${b.k} · ${dn === l.length ? `tuntas, +${HADIAH_BABAK} poin` : `${dn} dari ${l.length}`}</small></div>${buka === bi ? html`<${Icon} n="up" s=${20} w=${2.4} />` : html`<span class="tg-ttk" aria-hidden="true">${l.map(x => html`<i key=${x.no} class=${sudah(x) ? "on" : ""}></i>`)}</span>`}</button>
         <ol>${l.map(x => html`<${Simpul} key=${x.no} x=${x} kini=${kini && kini.no === x.no} />`)}</ol></div>`; })}</section>`;
 }
 /** kartu besar di Beranda: anak tangga berikutnya */
