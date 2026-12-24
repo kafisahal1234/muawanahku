@@ -33,7 +33,7 @@ const bersihNo = p => ({ ...p, ar: p.ar.replace(/^\([٠-٩\s\-–مُكَرَّ�
 const jmlKata = t => t.split(/\s+/).filter(Boolean).length;
 // dibaca santri & wali, dan kalimat lepas mudah disalahpahami: yang intim dan yang tentang membunuh tidak dijadikan soal
 const PEKA = /zakar|kemaluan|syahwat|setubuh|senggama|gauli|bersenang-senang|jima['’]|\bzina|\bmani\b|bunuh|perangi/i;
-const rapi = t => !PEKA.test(t) && /^["'“‘(]?[A-Z]/.test(t) && /[.!?;:,]["'”’)]*$/.test(t) && !/…|\[|\?["'”’)]*$|Catatan tim|Al-'Iraqi|^(Diri|Ri)wayat /.test(t) && t.split("(").length === t.split(")").length && (t.match(/["“”]/g) || []).length % 2 === 0;
+const rapi = t => !PEKA.test(t) && /^["'“‘(]?[A-Z]/.test(t) && /[.!?;:,]["'”’)]*$/.test(t) && !/…|\[|\?["'”’)]*$|Catatan tim|Catatan, bukan isi|Al-'Iraqi|^(Diri|Ri)wayat /.test(t) && t.split("(").length === t.split(")").length && (t.match(/["“”]/g) || []).length % 2 === 0;
 const utuh = t => rapi(t) && /[.!?]["'”’)]*$/.test(t); // satu kalimat penuh, tanpa bagian yang dipotong
 // longgar: untuk kitab yang kalimatnya panjang, dipakai hanya bila potongan pendek tidak cukup
 export function potongan(h, longgar) {
