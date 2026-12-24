@@ -17,6 +17,7 @@ import { pasangCubitHuruf } from "./cubit_huruf.js";
 import { gulirEl } from "./gulir.js";
 import { sedangBelajar, tandaiSelesai } from "./belajar_data.js"; // v9.23
 import { useTemaKitab, TombolTema } from "./tema_kitab.js"; // v8.55
+import { kitabById } from "./maktabah_data.js";
 import { daftarVideo, KartuV } from "./video.js";
 import { daftarArtikel, ArtikelItem } from "./artikel.js";
 
@@ -132,9 +133,10 @@ export function KitabFasal({ k, n, b }) {
     <${Kepala} judul=${d.judul} sub=${`${labelFasal(d, n)} · ${bag ? bag.j : ""}`} kanan=${kanan} />
     <div class="kb-maju" aria-hidden="true"><i style=${`width:${pos}%`}></i></div>
     <div class="wrap kb-isi" ref=${isiRef} style=${`--uk-ar:${ukAr}px`}>
-      <p class="kb-lbl">${labelFasal(d, n)}${bag ? html` · <span>${bag.j}</span>` : null}</p>
-      <h1 class="kb-judul">${f.j}</h1>
-      ${f.bab ? html`<p class="kb-bab-ar" dir="rtl">${f.bab}</p>` : null}
+      <header class=${"kb-jd" + (/^(pembukaan|penutup)/i.test(f.j) ? " emas" : "")} style=${`--wk:${(kitabById(k) || {}).w || "#2E5E4A"}`}>
+        <p class="kb-lbl">${labelFasal(d, n)}${bag && bag.j !== labelFasal(d, n) ? html` · <span>${bag.j}</span>` : null}</p>
+        <h1 class="kb-judul">${f.j}</h1>
+        ${f.bab ? html`<p class="kb-bab-ar" dir="rtl">${f.bab}</p>` : null}</header>
 
       ${baitObj(f) ? html`
       ${(f.jelas || []).map(([j, t]) => html`<section class="kb-pengantar"><header>${j}</header><p>${t}</p></section>`)}
