@@ -67,3 +67,11 @@ export function TubuhSujud({ dapat, salah, onKetuk }) {
     <path d="M112 100Q150 78 188 100L194 200Q150 222 106 200z" fill="#F4F8F6" /><circle cx="150" cy="70" r="25" fill=${KULIT} /><path d="M125 74a25 25 0 0 1 50 0Q150 88 125 74z" fill="#1F2933" />
     ${Object.entries(TITIK_SUJUD).map(([k, v]) => titik(k, v, true))}${Object.entries(LAIN_SUJUD).map(([k, v]) => titik(k, v, false))}</svg>`;
 }
+/** kamera adegan: sesekali mendekat ke yang sedang berbicara supaya gambarnya tidak diam. ke = urutan kalimat pada gambar yang sama */
+export function kamera(g, siapa, ke) {
+  const o = ((g && g.i) || []).filter(x => x[0] === "o"), t = o.find(x => x[1] === siapa);
+  if (!(ke > 0) || (g && g.foto)) return "";
+  if (!t || ke % 3 === 2) return `scale:1.14;transform-origin:${ke % 2 ? 40 : 60}% 80%`;
+  const s = (t[3] && t[3].pose) === "duduk" ? 1.62 : 1.48;
+  return `scale:${s};transform-origin:${Math.round(Math.max(0, Math.min(1, (t[2] / 360 - 0.5 / s) / (1 - 1 / s))) * 100)}% 88%`;
+}
