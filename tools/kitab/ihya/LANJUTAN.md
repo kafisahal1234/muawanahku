@@ -9,7 +9,8 @@ Catatan serah terima supaya siapa pun bisa meneruskan. Diperbarui setiap rilis.
 - Terbit: Muqaddimah, Kitab Ilmu, Qawa'idul 'Aqa'id, Asrar Thaharah, Shalat, Zakat, Puasa, Haji, Adab Tilawah Al-Qur'an, Dzikir & Doa, Tertib Wirid (rubu' ibadah lengkap), Adab Makan, Adab Nikah, Mencari Nafkah, Halal dan Haram, Adab Persaudaraan, Adab 'Uzlah, Adab Safar, Adab Sama' dan Wajd = halaman n 0–899 (`i05.txt`–`i99.txt`, `j00.txt`–`j22.txt`, bab 5 Kitab Ilmu di `i1.json`–`i4.json`).
 - **SEDANG DIKERJAKAN (jangan dikerjakan dobel): Kitab Amar Ma'ruf Nahi Munkar**, baris OpenITI 27991–30325, bagian `amr0` dst., berkas `k00.txt` dst., cabang `claude/project-thread-w4p06s` (mulai 24 Des ±17.10 WIB, sesi yang menulis Persaudaraan & 'Uzlah). Nomor `n` mengikuti yang terbit lebih dulu.
 - Terbit juga: Akhlak Nabi (v10.8, n 900–923, `j23`–`j28`).
-- Sesudahnya: rubu' muhlikat mulai 30923 (Kitab 'Aja'ibul Qalb) (berkas sumber 69.625 baris).
+- Terbit juga: Kitab 'Aja'ibul Qalb / Keajaiban Hati (v11.0, n 924–983, `qlb0`–`qlb15`, `j29`–`j45`). Sumber teksnya edisi JK000001 (baris 36941–39088) karena edisi Shamela kehilangan banyak paragraf; potongan matan sesudah takhrij dicatat di `potong_jk.txt`.
+- Sesudahnya: Kitab Riyadhatun Nafs, baris OpenITI 32772 (JK000001 mulai baris 39089).
 - Tafsir Jalalain juz 1–29: **dilewati dulu, jangan dikerjakan sampai pemilik aplikasi memintanya** (keputusan 23 Des 2026).
 
 ## Keputusan pemilik aplikasi

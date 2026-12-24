@@ -28,7 +28,9 @@ BATAS = {"muqad": (39, 151), "ilmu1": (153, 511), "ilmu2": (512, 1202), "ilmu3":
          "uzl0": (24034, 24049), "uzl1": (24051, 24223), "uzl2": (24225, 25086),
          "saf0": (25087, 25130), "saf1": (25131, 25444), "saf2": (25445, 25713), "saf3": (25714, 26201),
          # Kitab Adab Sama' dan Wajd
-         "sam0": (26202, 26231), "sam1": (26232, 26316), "sam2": (26317, 26968), "sam3": (26969, 27110), "sam4": (27111, 27313), "sam5": (27314, 27773), "sam6": (27774, 27990), "akh0": (30326, 30357), "akh1": (30358, 30420), "akh2": (30421, 30473), "akh3": (30474, 30516), "akh4": (30517, 30548), "akh5": (30549, 30600), "akh6": (30601, 30643), "akh7": (30644, 30680), "akh8": (30681, 30702), "akh9": (30703, 30720), "akh10": (30721, 30732), "akh11": (30733, 30752), "akh12": (30753, 30805), "akh13": (30806, 30922)}
+         "sam0": (26202, 26231), "sam1": (26232, 26316), "sam2": (26317, 26968), "sam3": (26969, 27110), "sam4": (27111, 27313), "sam5": (27314, 27773), "sam6": (27774, 27990), "akh0": (30326, 30357), "akh1": (30358, 30420), "akh2": (30421, 30473), "akh3": (30474, 30516), "akh4": (30517, 30548), "akh5": (30549, 30600), "akh6": (30601, 30643), "akh7": (30644, 30680), "akh8": (30681, 30702), "akh9": (30703, 30720), "akh10": (30721, 30732), "akh11": (30733, 30752), "akh12": (30753, 30805), "akh13": (30806, 30922),
+         # Kitab Syarh 'Aja'ibil Qalb
+         "qlb0": (30923, 30964), "qlb1": (30965, 31059), "qlb2": (31060, 31124), "qlb3": (31125, 31177), "qlb4": (31178, 31299), "qlb5": (31300, 31406), "qlb6": (31407, 31567), "qlb7": (31568, 31662), "qlb8": (31663, 31747), "qlb9": (31748, 31878), "qlb10": (31879, 32000), "qlb11": (32001, 32161), "qlb12": (32162, 32495), "qlb13": (32496, 32569), "qlb14": (32570, 32652), "qlb15": (32653, 32771)}
 L = open(sys.argv[1], encoding="utf-8").read().split("\n")
 HILANG6 = "وفي بعض الكتب السالفة يا بني إسرائيل لا تقولوا العلم في السماء من ينزل به إلى الأرض ولا في تخوم الأرض من يصعد به ولا من وراء البحار من يعبر به العلم مجعول في قلوبكم تأدبوا بين يدي بآداب الروحانيين وتخلقوا لي بأخلاق الصديقين أظهر العلم في قلوبكم حتى يغطيكم ويغمركم وقال سهل بن عبد الله التستري رحمه الله خرج العلماء والعباد والزهاد من الدنيا وقلوبهم مقفلة ولم تفتح إلا قلوب الصديقين والشهداء ثم تلا قوله تعالى وعنده مفاتح الغيب لا يعلمها إلا هو الآية ولولا أن إدراك قلب من له قلب بالنور الباطن حاكم على علم الظاهر لما قال صلى الله عليه وسلم استفت قلبك وإن أفتوك وأفتوك وأفتوك وقال صلى الله عليه وسلم فيما يرويه عن ربه تعالى لا يزال العبد يتقرب إلي بالنوافل حتى أحبه فإذا أحببته كنت سمعه الذي يسمع به الحديث"
 SIWAK = "لولا أن أشق على أمتي لأمرتهم بالسواك عند كل صلاة ما لي أراكم تدخلون علي قلحا استاكوا كان يستاك من الليل مرارا ابن عباس لم يزل يأمرنا رسول الله صلى الله عليه وسلم بالسواك حتى ظننا أنه سينزل عليه فيه شيء"
@@ -181,5 +183,46 @@ def ambil(a, b):
     if a == 7663: t = re.sub(r"// حديث من مات يوم الجمعة.*?في النوادر ", "", t)  # takhrij yang masuk ke teks
     # takhrij hadits Sa'd yang masuk ke tengah kalimat (Qawa'idul 'Aqa'id fasal 4)
     return re.sub(r"حديث سعد أعطى رجلا عطاء.*?أخرجاه بنحوه // ", "", t)
+# Kitab 'Aja'ibul Qalb diambil dari OpenITI JK000001 (teks Shamela untuk kitab ini banyak paragraf yang hilang tertimpa takhrij)
+def dari_jk():
+    import glob
+    p = [x for x in glob.glob(os.path.join(os.path.dirname(sys.argv[1]), "..", "*", "*JK000001-ara1*")) if not x.endswith("yml")][0]
+    J = open(p, encoding="utf-8").read().split("\n")[36940:39088]
+    lanjut = {}
+    for l in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "potong_jk.txt"), encoding="utf-8"):
+        if l[:1].isdigit():
+            k, m = l.strip().split(" ", 1)
+            lanjut[int(k)] = m
+    out, P, no = [], [], [0]
+    def tutup():
+        t = []
+        for q in P:
+            q = re.sub(r"\s+", " ", q.lstrip("# |"))
+            bag = re.split(r"\s*\+\s*", q)
+            simpan = bag[:1]
+            for x in bag[1:]:
+                if re.match(r"(حديث|وحديث|أثر)", x):
+                    m = lanjut.pop(no[0], None)
+                    if m:
+                        assert m in x, (no[0], m)
+                        simpan.append(x[x.index(m):])
+                    no[0] += 1
+                elif not re.match(r"(متفق عليه|أخرجه|إسناده)", x):
+                    simpan.append(x)
+            t.append(" ".join(simpan))
+        out.append(re.sub(r"\s+", " ", " ".join(t).replace("...", " ").replace("{", " ").replace("}", " ")).strip())
+        P.clear()
+    for l in J:
+        l = re.sub(r"PageV\d+P\d+|ms\d+|@Q[BE]@", "", l)
+        if l.startswith("# |"):
+            if "كتاب شرح عجائب القلب" not in l: tutup()
+        elif l.startswith("~~"):
+            if P: P[-1] += " " + l[2:].strip()  # tanpa paragraf = sambungan baris judul
+        elif l.strip(): P.append(l.strip())
+    tutup()
+    assert len(out) == 16 and not lanjut, (len(out), lanjut)
+    return out
 D = os.path.dirname(os.path.abspath(__file__))
-json.dump({k: ambil(a, b) for k, (a, b) in BATAS.items()}, open(os.path.join(D, "src.json"), "w"), ensure_ascii=False, indent=0)
+src = {k: ambil(a, b) for k, (a, b) in BATAS.items() if not k.startswith("qlb")}
+src.update({f"qlb{i}": t for i, t in enumerate(dari_jk())})
+json.dump(src, open(os.path.join(D, "src.json"), "w"), ensure_ascii=False, indent=0)
