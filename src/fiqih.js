@@ -289,7 +289,7 @@ export function FiqihBab({ id, sub: subAwal }) {
 
 // ---------- satu masalah ----------
 const cocok = (re, l) => { if (!re) return []; let r; try { r = new RegExp(re, "i"); } catch (e) { return []; } return l.filter(x => r.test(x.j)); };
-// v9.89 video di bawah jawaban & hasil cari hanya dari kategori kajian yang sebidang, tanpa video berita
+// v9.91 video di bawah jawaban & hasil cari hanya dari kategori kajian yang sebidang, tanpa video berita
 const BERITA = /\b(bom|teror|teroris|perang|korupsi|politik|pilpres|pilkada|demo|kecelakaan|bencana|viral)\b/i;
 const layakVideo = tajwid => daftarVideo().filter(v => (tajwid ? v.k === "tajwid" : ["ibadah", "fiqih", "doa", "muamalah"].includes(v.k)) && !BERITA.test(v.j));
 function bukaLuar(u) { try { window.open(u, "_blank", "noopener"); } catch (e) { location.href = u; } }

@@ -8202,7 +8202,7 @@ html[data-tema=gelap] .l3-akun .av{background:#20382D;color:#8FE0B5}html[data-te
 .mk-pc~.mk-huruf-t{right:auto;left:28px}
 html[data-tema=gelap] .mk-huruf-t button,.bpv.gelap .bpv-zm button{background:#232A36;color:#E7E9EE}
 
-/* v9.89 Maktabah: sampul kitab kuning (punggung di kanan, label judul), lemari kitab, saringan, pengarang */
+/* v9.91 Maktabah: sampul kitab kuning (punggung di kanan, label judul), lemari kitab, saringan, pengarang */
 .mk-sampul{border-radius:10px 4px 4px 10px;background:linear-gradient(270deg,rgba(0,0,0,.34) 0 7px,rgba(255,255,255,.16) 7px 8px,transparent 8px),var(--w)!important}
 .mk-sampul:after{inset:5px 11px 5px 5px;border:3px double rgba(246,226,170,.7);border-radius:6px 2px 2px 6px}
 .mk-sp-fan{top:auto;bottom:9px;left:10px;right:15px;color:#F6E2AA}
@@ -8263,7 +8263,7 @@ html[data-tema=gelap] .mk-tampil button.on{background:#1F6B4C;border-color:#1F6B
 @media(min-width:900px){.mk-lemari{margin:0;border-radius:16px}}
 @media(prefers-reduced-motion:reduce){.mk-punggung{transition:none}}
 
-/* v9.89 Tanya Kitab: pertanyaan jadi kartu soal, jawaban selebar layar, tombol lompat */
+/* v9.91 Tanya Kitab: pertanyaan jadi kartu soal, jawaban selebar layar, tombol lompat */
 .tk-q{align-items:flex-start;padding:13px 14px;border-radius:16px;background:#FBF3DC;border:1px solid #EADCB4;color:#5B2A1C;font-size:17px}
 .tk-bungkus{display:block}
 .tk-bungkus>.tq-j{display:block;width:auto;margin:0 0 4px;font-size:30px;text-align:left}
