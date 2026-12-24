@@ -57,3 +57,4 @@ Gaya harakat: sukun pada huruf mad (`فِيْ`, `الدِّيْنِ`), alif keci
 - `tools/kitab/jalalain/urai.py` dan `rakit.mjs` masih dibuat untuk surah 78 ke atas, dan `src/maktabah_isi.js` menulis "Juz 30" langsung; keduanya perlu dibuat berlaku untuk semua juz dulu. Setelah besar, pindahkan ke paket sendiri seperti `src/paket_ihya.js`.
 - Draf harakat bisa dibantu `tools/kitab/draf.py` dan `tools/kitab/tulis.py` seperti Fathul Qarib.
 - Terbit juga: Kitab Dzammil Ghurur / Tipu Daya (v16.1, n 1397–1445, `ghr0`–`ghr2`, `jd01`–`jd10`), sumber JK000001 baris 54210–55897, potongan di `potong_jk10.txt`. Rubu' al-muhlikat selesai. Berikutnya Kitab At-Taubah (rubu' al-munjiyat) mulai sekitar baris 55897, n mulai 1446.
+- Terbit juga: Kitab At-Taubah (v16.4, n 1446-1526, `tbt1`-`tbt4`, `je01`-`je26`), sumber JK000001 baris 55897-58468, potongan di `potong_jk11.txt`. Berikutnya Kitab Ash-Shabr wasy-Syukr mulai sekitar baris 58468, n mulai 1527.

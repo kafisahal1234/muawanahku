@@ -236,4 +236,5 @@ src.update({f"kbr{i}": t for i, t in enumerate(dari_jk(52169, 54210, "potong_jk9
 _t = "وقال أحمد حسن الحديث ورواه أبو منصور الديلمي في مسند الفردوس من حديث أبي سعيد بسند ضعيف جدا "  # takhrij tersisa di matan
 assert _t in src["kbr11"]; src["kbr11"] = src["kbr11"].replace(_t, "")
 src.update({f"ghr{i}": t for i, t in enumerate(dari_jk(54210, 55897, "potong_jk10.txt", "كتاب ذم الغرور", 3))})
+src["tbt"] = " ".join(dari_jk(55897, 58468, "potong_jk11.txt", "كتاب التوبة", 12))
 json.dump(src, open(os.path.join(D, "src.json"), "w"), ensure_ascii=False, indent=0)
