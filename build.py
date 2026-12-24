@@ -27,7 +27,7 @@ os.makedirs("dist/vendor", exist_ok=True)
 # Al-Qur'an (teks Kemenag + terjemah + huruf LPMQ): berkas terpisah, dimuat saat menu Al-Qur'an dibuka
 os.makedirs("dist/quran", exist_ok=True)
 for _q in ["arab.json", "terjemah.json", "catatan.json", "lpmq.woff2", "baris.json"]: shutil.copy("aset_quran/" + _q, "dist/quran/" + _q)
-os.makedirs("dist/dzikir", exist_ok=True); shutil.copy("aset_dzikir/dzikir.json", "dist/dzikir/dzikir.json")
+os.makedirs("dist/dzikir", exist_ok=True); shutil.copy("aset_dzikir/dzikir.json", "dist/dzikir/dzikir.json"); shutil.copy("aset_dzikir/kitab.json", "dist/dzikir/kitab.json")
 if os.path.isdir("aset_tafsir"): shutil.copytree("aset_tafsir", "dist/tafsir", dirs_exist_ok=True)  # v8.9 Tafsir Kemenag per surah
 if os.path.isdir("aset_kitab"): shutil.rmtree("dist/kitab", ignore_errors=True); shutil.copytree("aset_kitab", "dist/kitab")  # v8.97 kitab besar (teks Arab), dimuat saat dibuka
 os.makedirs("dist/huruf", exist_ok=True)  # v8.70 huruf pembaca kitab (Naskh, Amiri) di hosting sendiri, bukan Google Fonts
