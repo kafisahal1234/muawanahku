@@ -1,4 +1,4 @@
-# v10.3 memainkan semua Petualangan, Cerita, dan Pilah di Arena Ilmu sampai layar hasil (server dist :8765): python3 test/petualang_layar.py [360|390|1440] [gelap] [foto] [peta.wudhu ...]; harus "MASALAH 0"
+# v10.4 memainkan semua Petualangan, Cerita, dan Pilah di Arena Ilmu sampai layar hasil (server dist :8765): python3 test/petualang_layar.py [360|390|1440] [gelap] [foto] [peta.wudhu ...]; harus "MASALAH 0"
 import sys,json,subprocess,os,tempfile
 AKAR=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); OUT=AKAR+"/test/out/petualang/"; os.makedirs(OUT,exist_ok=True)
 MJS=tempfile.gettempdir()+"/petualang_isi.mjs"; subprocess.check_call(["npx","esbuild",AKAR+"/src/petualang_isi.js","--bundle","--format=esm","--outfile="+MJS,"--log-level=error"],cwd=AKAR)

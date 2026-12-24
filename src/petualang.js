@@ -1,4 +1,4 @@
-// v10.3 Petualangan di Arena Ilmu (permintaan pengguna 24 Des 2026: "isinya bukan hanya pertanyaan, bervariasi, terasa dipandu").
+// v10.4 Petualangan di Arena Ilmu (permintaan pengguna 24 Des 2026: "isinya bukan hanya pertanyaan, bervariasi, terasa dipandu").
 // Satu pemain langkah untuk semua: peta 14 perhentian (kuisPeta), Cerita Pilihan (kuisCerita), dan Pilah (kuisPilah); isinya di petualang_isi.js, gambarnya di adegan.js.
 // Keliru tidak menghentikan permainan: dijelaskan lalu dicoba lagi. Bintang dari jumlah keliru. Kemajuan di HP (kuis_dasar.js): data().pt = { "<j>.<id>": bintang }.
 import { useState, useEffect, useRef } from "preact/hooks";

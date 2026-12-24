@@ -1,4 +1,4 @@
-/* v10.3 Arena Ilmu: Petualangan, Cerita Pilihan, Pilah Kartu, tantangan 7 hari */
+/* v10.4 Arena Ilmu: Petualangan, Cerita Pilihan, Pilah Kartu, tantangan 7 hari */
 .ad{display:block;width:100%;height:100%}.ad-napas{animation:adNapas 3.2s ease-in-out infinite alternate}@keyframes adNapas{to{transform:translateY(-1.5px)}}.ad-sapa{transform-origin:10px -70px;animation:adSapa .7s ease-in-out 4 alternate}@keyframes adSapa{to{transform:rotate(-16deg)}}
 .ad-kelip{animation:adKelip 2.4s ease-in-out infinite alternate;animation-delay:calc(var(--i) * .3s)}@keyframes adKelip{to{opacity:.35}}
 .ad-kk{font:700 14px/1 Inter,system-ui,sans-serif;fill:var(--redup);text-anchor:middle}

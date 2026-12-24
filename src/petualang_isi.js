@@ -1,4 +1,4 @@
-// v10.3 Isi Petualangan, Cerita Pilihan, Pilah, dan tantangan 7 hari di Arena Ilmu.
+// v10.4 Isi Petualangan, Cerita Pilihan, Pilah, dan tantangan 7 hari di Arena Ilmu.
 // Tidak ada isi agama yang dikarang: setiap pelajaran menyebut sumbernya (s) yang ada di aplikasi, dan tombolnya membuka halaman itu. Cerita = kejadian sehari-hari rekaan; hikmahnya dari hadits yang disebut.
 // Langkah: ajar, buka (kartu dibuka satu per satu), pilih, pilah, urut, adegan (cerita bergambar, boleh berpilihan), peraga (gerakan berhenti lalu bertanya), wudhu, matahari, sujud, tulis, tiru, tindak.
 // u = ucapan lebah pemandu, dibacakan suara rekaman (tools/suara/kata.mjs): tulis kalimat biasa tanpa huruf Arab dan tanpa singkatan.
