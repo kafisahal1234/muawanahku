@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v9.85", tgl: "24 Des 2026", penting: false,
+    staf: ["Maktabah: Kitab Adab Persaudaraan dari Ihya' Ulumiddin lengkap, 50 halaman baru: memilih sahabat, delapan hak sahabat, serta hak sesama muslim, tetangga, kerabat, orang tua, dan anak."],
+    wali: ["Kitab Adab Persaudaraan dari Ihya' Ulumiddin (hak sahabat, tetangga, orang tua, dan anak) kini bisa dibaca di Maktabah."] },
   { v: "v9.83", tgl: "24 Des 2026", penting: false, staf: ["Nurul Yaqin: halaman 1 sampai 230 kini punya harakat dan terjemah."], wali: ["Nurul Yaqin: halaman 1 sampai 230 kini punya harakat dan terjemah."] },
   { v: "v9.82", tgl: "24 Des 2026", penting: false, staf: ["Nurul Yaqin: halaman 1 sampai 220 kini punya harakat dan terjemah."], wali: ["Nurul Yaqin: halaman 1 sampai 220 kini punya harakat dan terjemah."] },
   { v: "v9.81", tgl: "24 Des 2026", penting: false,

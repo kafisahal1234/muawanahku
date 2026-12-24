@@ -8,7 +8,7 @@ src = json.load(open(os.path.join(D, "src.json")))
 baris = [r for f in sorted(glob.glob(os.path.join(D, "i?.json"))) for r in json.load(open(f))]
 # iNN.txt (sejak bagian ke-5): "# bagian | judul | judul Arab" = halaman baru · baris Arab lalu baris terjemah · "~ shatr1 ~ shatr2" lalu terjemah.
 # Nomor halaman n mengikuti urutan berkas dan TIDAK boleh bergeser (dirujuk bank & BAB_FASAL); urutan baca diatur BAG.
-for f in sorted(glob.glob(os.path.join(D, "i[0-9][0-9].txt"))):
+for f in sorted(glob.glob(os.path.join(D, "[ij][0-9][0-9].txt"))):
     T = [x.strip() for x in open(f, encoding="utf-8") if x.strip()]; i = 0
     while i < len(T):
         if T[i][0] == "#": baris.append(["#"] + [x.strip() for x in T[i][1:].split("|")]); i += 1; continue
