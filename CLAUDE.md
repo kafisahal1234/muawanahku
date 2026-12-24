@@ -62,7 +62,7 @@ cd test/aturan && npm run test:storage && npm run test:fungsi   # storage.rules 
 
 - Akun uji lokal: guru `<username>` / `<username>123` (mis. `syamsul` / `syamsul123`), admin `admin123` / `contoh123`, wali lewat "Lihat semua akun demo" di layar masuk.
 - **Rilis** = push ke `main` → GitHub Actions "Deploy ke GitHub Pages" (`.github/workflows/deploy.yml`). Cek dengan `gh run list --limit 2`.
-- Setiap rilis: naikkan `VERSI` di `src/s_system.js` (format pendek `v3.0`, `v3.1`, …) dan perbarui `TGL_PEMBARUAN` bila ada.
+- Setiap rilis: naikkan `VERSI` di `src/s_system.js` dan perbarui `TGL_PEMBARUAN` bila ada. **Pola nomor** (keputusan pengguna 24 Des 2026): angka belakang hanya **1–10**, sesudah `.10` angka depan naik satu dan angka belakang mulai dari `.1` lagi: `v11.9` → `v11.10` → `v12.1`. Jangan pakai `.0` atau `.11`. Cek nomor terakhir di `main` tepat sebelum menggabung.
 - Bila `firestore.rules` berubah, **ingatkan pengguna** untuk menempel isi terbaru di Firebase Console → Firestore Database → Rules → **Publish** (tidak otomatis ikut deploy).
 - Lihat hasil secara visual (tangkapan layar) sebelum melapor; pengguna sangat memperhatikan tampilan.
 
