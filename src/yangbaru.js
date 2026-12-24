@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v10.2", tgl: "24 Des 2026", penting: false,
+    staf: ["Kasyifatus Saja dilengkapi: bagian yang dulu ditandai titik-titik kini dimuat dengan terjemahnya.", "Kitab fiqih yang sudah menjadi bacaan teks tidak lagi menampilkan foto halaman lama, jadi aplikasi lebih ringan."],
+    wali: [] },
   { v: "v10.1", tgl: "24 Des 2026", penting: true,
     staf: ["Buku Tajwid dan panduan mengajar Iqro' yang dulu PDF kini menjadi bacaan biasa: ringan, hurufnya bisa dibesarkan, dan terbuka tanpa internet.", "Ada kartu untuk tiap huruf hijaiyah, latihan ayat, dan tautan ke dalilnya di Al-Jazariyah.", "Info Pondok: dokumen langsung tampil sebagai bacaan. Tampilan aslinya tetap bisa dipilih."],
     wali: ["Buku Tajwid dan panduan Iqro' yang dulu PDF kini menjadi bacaan biasa: ringan, hurufnya bisa dibesarkan, dan terbuka tanpa internet."] },
