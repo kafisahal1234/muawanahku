@@ -71,7 +71,7 @@ for k, p in P.items():
         if x in q: q = q.replace(x, y)
         else: gagal.append((k, x))
     jadi[k] = q
-SAMPAI = 220          # halaman 0..SAMPAI-1 sudah diperiksa; sisanya tetap gundul sampai diperiksa
+SAMPAI = 230          # halaman 0..SAMPAI-1 sudah diperiksa; sisanya tetap gundul sampai diperiksa
 for i, h in enumerate(d["hal"]): h[5] = [jadi[f"{i}.{j}"] for j in range(len(ASLI[i]))] if i < SAMPAI else ASLI[i]
 json.dump(d, open(f, "w", encoding="utf8"), ensure_ascii=False, separators=(",", ":"))
 json.dump({"jadi": {k: [v, ""] for k, v in jadi.items()}}, open("/home/claude/kerja/nur/jadi.json", "w"), ensure_ascii=False)
