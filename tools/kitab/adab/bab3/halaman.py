@@ -11,5 +11,20 @@ HAL = [(1, "Hikmah Perintah dan Larangan Allah", "حِكْمَةُ التَّك�
        (108, "Meremehkan Kewajiban", "التَّقْصِيْرُ فِي الْفَرَائِضِ"),
        (117, "Riya", "الرِّيَاءُ"),
        (130, "Meneladani Orang Saleh", "الِاقْتِدَاءُ بِالْأَخْيَارِ"),
-       (138, "Amal Sunnah dan Keistiqamahan", "الدَّوَامُ عَلَى الْعَمَلِ")]
+       (138, "Amal Sunnah dan Keistiqamahan", "الدَّوَامُ عَلَى الْعَمَلِ"),
+       (146, "Melatih Jiwa: Umur yang Singkat", "رِيَاضَةُ النَّفْسِ"),
+       (153, "Memalingkan Cinta Dunia dari Hati", "صَرْفُ حُبِّ الدُّنْيَا"),
+       (163, "Syair dan Nasihat tentang Dunia", "مَوَاعِظُ فِي الدُّنْيَا"),
+       (177, "Buah Melepaskan Cinta Dunia", "ثَمَرَاتُ الزُّهْدِ"),
+       (188, "Fananya Dunia", "فَنَاءُ الدُّنْيَا"),
+       (201, "Jujur terhadap Pemberian Dunia", "مُحَاسَبَةُ النَّفْسِ فِي الْمَالِ"),
+       (210, "Meletakkan Harta pada Haknya", "إِنْفَاقُ الْمَالِ فِيْ حَقِّهِ"),
+       (221, "Syair Abul 'Atahiyah untuk Ar-Rasyid", "مَوْعِظَةُ الرَّشِيْدِ"),
+       (232, "Mengingat Ajal", "ذِكْرُ الْأَجَلِ"),
+       (245, "Nasihat Singkat tentang Kematian", "مَوَاعِظُ فِي الْمَوْتِ"),
+       (256, "Buah Mengingat Kematian", "ثَمَرَاتُ ذِكْرِ الْمَوْتِ"),
+       (269, "Berbekal Sebelum Mati", "التَّزَوُّدُ لِلْآخِرَةِ"),
+       (290, "Kemarin, Hari Ini, dan Esok", "أَمْسِ وَالْيَوْمَ وَغَدًا"),
+       (311, "Khutbah Nabi dan Ziarah Kubur", "زِيَارَةُ الْقُبُوْرِ"),
+       (325, "Penutup Bab: Menuju Dua Negeri", "خَاتِمَةُ الْبَابِ")]
 GANTI = {120: "إن الله يأمر بالعدل والإحسان وإيتاء ذي القربى وينهى عن الفحشاء والمنكر والبغي"}  # An-Nahl 90, ejaan beda dengan mushaf
