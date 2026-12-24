@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v13.8", tgl: "24 Des 2026", penting: false,
+    staf: ["Maktabah: Minhajul 'Abidin bertambah dua penghalang pertama di Tanjakan Ketiga, yaitu dunia dan manusia, berharakat dan diterjemah. Sisanya menyusul. Disusun dengan bantuan AI, perlu dicek kembali."],
+    wali: ["Maktabah: Minhajul 'Abidin bertambah dua penghalang pertama di Tanjakan Ketiga, yaitu dunia dan manusia, berharakat dan diterjemah. Sisanya menyusul. Disusun dengan bantuan AI, perlu dicek kembali."] },
   { v: "v13.7", tgl: "24 Des 2026", penting: false,
     staf: ["Maktabah: Nashaihul 'Ibad selesai, syarah Syekh Nawawi kini sampai akhir kitab beserta terjemahnya, dan ringkasan sementara sudah tidak ada. Harakat dan terjemah disusun dengan bantuan AI, perlu dicek kembali."],
     wali: ["Maktabah: Nashaihul 'Ibad selesai, syarah Syekh Nawawi kini sampai akhir kitab beserta terjemahnya, dan ringkasan sementara sudah tidak ada. Harakat dan terjemah disusun dengan bantuan AI, perlu dicek kembali."] },
