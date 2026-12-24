@@ -96,6 +96,13 @@ function isiHalaman(m, d) {
       return { n: ke ? 1000 + hlm : f.n, hlm, bab: f.j, babAr: f.ar, judul: f.j, judulAr: kepala ? f.ar : "", ke, blok, sumber: `Halaman ${hlm} cetakan` };
     });
   }
+  if (m.src === "paket" && m.k === "futuhat") { // satu halaman = satu halaman cetakan
+    return d.hal.map((h, i) => {
+      const [bab, babAr] = h.hlm < 181 ? ["Mukadimah pensyarah", "مُقَدِّمَةُ الشَّارِحِ"] : ["Cabang-cabang iman", "الْفُتُوْحَاتُ الْمَدَنِيَّةُ فِي الشُّعَبِ الْإِيْمَانِيَّةِ"];
+      const ke = h.hlm === 179 || h.hlm === 181 ? 0 : 1;
+      return { n: i + 1, hlm: h.hlm, bab, babAr, judul: bab, judulAr: "", ke, blok: h.blok, sumber: `Halaman ${h.hlm} cetakan` };
+    });
+  }
   if (m.src === "paket" && m.k === "ayyuhal") { // halaman pendek berjudul, dikelompokkan per pokok nasihat
     return d.bagian.flatMap(b => b.fasal.map(n => d.fasal.find(f => f.n === n)).filter(Boolean).map(f => ({
       n: f.n, bab: b.j, babAr: b.ar, judul: f.j, judulAr: f.ar, blok: f.isi.map(x => ({ ar: x.ar, tr: x.tr })) })));
