@@ -515,7 +515,7 @@ function PrivatKabar({ st, pr }) {
     <span><b>Sembunyikan dari wali</b><small>${on ? "Wali tidak melihat jabatan dan story Anda di Kabar." : "Wali bisa melihat jabatan dan story Anda di Kabar."}</small></span>
     <input type="checkbox" class="sw" checked=${on} disabled=${sibuk} onChange=${ubah} aria-label="Sembunyikan akun dari wali di Kabar" /></label></div>`;
 }
-// v9.60 (keputusan pemilik): tab Akun kembali ke susunan daftar semula. Yang jarang dipakai tidak dihapus,
+// v9.61 (keputusan pemilik): tab Akun kembali ke susunan daftar semula. Yang jarang dipakai tidak dihapus,
 // tetapi dipindah ke layar `akunLainnya`. Pasang aplikasi tetap di depan selama belum terpasang.
 const barisAkun = (ic, t, sub, go, tone) => html`<button class="menu-row" onClick=${go}><span class=${"mr-ic " + (tone || "")}><${Icon} n=${ic} s=${20} /></span><span class="mr-t">${t}${sub ? html`<small>${sub}</small>` : null}</span><${Icon} n="right" s=${18} /></button>`;
 export function AkunLainnya() {
