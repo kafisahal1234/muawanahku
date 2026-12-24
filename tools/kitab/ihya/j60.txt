@@ -1,4 +1,4 @@
-# syh3 | Tugas ketiga: jenis makanan | نَوْعُ الطَّعَامِ وَتَرْكُ الْإِدَامِ
+# syh3 | Tugas ketiga: jenis makanan (bagian 1) | نَوْعُ الطَّعَامِ وَتَرْكُ الْإِدَامِ
 الْوَظِيْفَةُ الثَّالِثَةُ: فِيْ نَوْعِ الطَّعَامِ وَتَرْكِ الْإِدَامِ. وَأَعْلَى الطَّعَامِ مُخُّ الْبُرِّ، فَإِنْ نُخِلَ فَهُوَ غَايَةُ التَّرَفُّهِ، وَأَوْسَطُهُ شَعِيْرٌ مَنْخُوْلٌ، وَأَدْنَاهُ شَعِيْرٌ لَمْ يُنْخَلْ.
 Tugas ketiga: tentang jenis makanan dan meninggalkan lauk. Makanan tertinggi ialah inti gandum, bila diayak itu puncak kemewahan. Yang pertengahan jelai yang diayak, dan yang terendah jelai yang tidak diayak.
 وَأَعْلَى الْأُدْمِ اللَّحْمُ وَالْحَلَاوَةُ، وَأَدْنَاهُ الْمِلْحُ وَالْخَلُّ، وَأَوْسَطُهُ الْمُزَوَّرَاتُ بِالْأَدْهَانِ مِنْ غَيْرِ لَحْمٍ.
@@ -49,6 +49,7 @@ Pelayan berkata kepada peminta: maukah engkau menerima satu dirham dan meninggal
 seraya berkata: sudah kuberi satu dirham dan kuambil darinya. Ia berkata: bungkus dan berikan kepadanya, jangan ambil dirham itu darinya,
 فَإِنِّيْ سَمِعْتُ رَسُوْلَ اللهِ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ يَقُوْلُ: «أَيُّمَا امْرِئٍ اشْتَهٰى شَهْوَةً فَرَدَّ شَهْوَتَهُ وَآثَرَ بِهَا عَلٰى نَفْسِهِ غَفَرَ اللهُ لَهُ».
 karena aku mendengar Rasulullah shallallahu 'alaihi wa sallam bersabda, "Siapa saja mengingini sesuatu lalu menolak keinginannya dan mengutamakan orang lain atas dirinya, Allah mengampuninya." (Al-'Iraqi: diriwayatkan Abusy Syaikh, sanadnya sangat lemah, dan Ibnul Jauzi memasukkannya dalam hadits palsu).
+# syh3 | Tugas ketiga: jenis makanan (bagian 2) | نَوْعُ الطَّعَامِ وَتَرْكُ الْإِدَامِ
 وَقَالَ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ: «إِذَا سَدَدْتَ كَلَبَ الْجُوْعِ بِرَغِيْفٍ وَكُوْزٍ مِنَ الْمَاءِ الْقَرَاحِ فَعَلَى الدُّنْيَا وَأَهْلِهَا الدَّمَارُ».
 Beliau shallallahu 'alaihi wa sallam bersabda, "Bila engkau sudah menyumbat ganasnya lapar dengan sepotong roti dan secangkir air jernih, biarlah dunia dan penghuninya binasa." (Al-'Iraqi: diriwayatkan Ad-Dailami dari Abu Hurairah, sanadnya lemah).
 أَشَارَ إِلٰى أَنَّ الْمَقْصُوْدَ رَدُّ أَلَمِ الْجُوْعِ وَالْعَطَشِ وَدَفْعُ ضَرَرِهِمَا دُوْنَ التَّنَعُّمِ بِلَذَّاتِ الدُّنْيَا.
@@ -93,7 +94,7 @@ Diriwayatkan Malik bin Dinar empat puluh tahun mengingini susu dan tidak memakan
 Ahmad bin Abil Hawari berkata: Abu Sulaiman Ad-Darani ingin roti hangat dengan garam, kubawakan, ia menggigit satu gigitan lalu meletakkannya dan menangis,
 وَقَالَ: عَجَّلْتَ إِلٰى شَهْوَتِيْ بَعْدَ إِطَالَةِ جُهْدِيْ وَاشِقْوَتِيْ، قَدْ عَزَمْتُ عَلَى التَّوْبَةِ فَأَقِلْنِيْ. قَالَ أَحْمَدُ: فَمَا رَأَيْتُهُ أَكَلَ الْمِلْحَ حَتّٰى لَقِيَ اللهَ تَعَالٰى.
 seraya berkata: Engkau menyegerakan keinginanku sesudah panjang perjuanganku, celakalah aku. Aku bertekad bertobat, ampunilah aku. Ahmad berkata: aku tidak melihatnya memakan garam sampai bertemu Allah Ta'ala.
-# syh3 | Kisah orang dahulu menahan keinginan makan | أَخْبَارُ السَّلَفِ فِيْ تَرْكِ الشَّهَوَاتِ
+# syh3 | Kisah orang dahulu menahan keinginan makan (bagian 1) | أَخْبَارُ السَّلَفِ فِيْ تَرْكِ الشَّهَوَاتِ
 وَقَالَ مَالِكُ بْنُ ضَيْغَمٍ: مَرَرْتُ بِالْبَصْرَةِ فِي السُّوْقِ فَنَظَرْتُ إِلَى الْبَقْلِ فَقَالَتْ لِيْ نَفْسِيْ: لَوْ أَطْعَمْتَنِي اللَّيْلَةَ مِنْ هٰذَا، فَأَقْسَمْتُ أَنْ لَا أُطْعِمَهَا إِيَّاهُ أَرْبَعِيْنَ لَيْلَةً.
 Malik bin Dhaigham berkata: aku melewati pasar Bashrah dan memandang sayur, jiwaku berkata: andai engkau memberiku ini malam ini. Aku bersumpah tidak akan memberikannya empat puluh malam.
 وَمَكَثَ مَالِكُ بْنُ دِيْنَارٍ بِالْبَصْرَةِ خَمْسِيْنَ سَنَةً مَا أَكَلَ رُطَبَةً لِأَهْلِ الْبَصْرَةِ وَلَا بُسْرَةً قَطُّ،
@@ -126,6 +127,7 @@ Suatu hari 'Utbah Al-Ghulam berkata kepada 'Abdul Wahid bin Zaid: si fulan mence
 'Utbah bertanya: bila aku meninggalkan kurma, apakah aku mengenal kedudukan itu? Ia berkata: ya, bahkan lainnya. 'Utbah pun menangis. Sebagian kawannya berkata: semoga Allah tidak membuat matamu menangis, karena kurmakah engkau menangis?
 فَقَالَ عَبْدُ الْوَاحِدِ: دَعْهُ فَإِنَّ نَفْسَهُ قَدْ عَرَفَتْ صِدْقَ عَزْمِهِ فِي التَّرْكِ، وَهُوَ إِذَا تَرَكَ شَيْئًا لَمْ يُعَاوِدْهُ.
 'Abdul Wahid berkata: biarkan, jiwanya sudah tahu kesungguhan tekadnya meninggalkan, dan bila ia meninggalkan sesuatu ia tidak kembali padanya.
+# syh3 | Kisah orang dahulu menahan keinginan makan (bagian 2) | أَخْبَارُ السَّلَفِ فِيْ تَرْكِ الشَّهَوَاتِ
 وَقَالَ جَعْفَرُ بْنُ نَصْرٍ: أَمَرَنِي الْجُنَيْدُ أَنْ أَشْتَرِيَ لَهُ التِّيْنَ الْوَزِيْرِيَّ، فَلَمَّا اشْتَرَيْتُهُ أَخَذَ وَاحِدَةً عِنْدَ الْفَطُوْرِ فَوَضَعَهَا فِيْ فَمِهِ ثُمَّ أَلْقَاهَا وَجَعَلَ يَبْكِيْ،
 Ja'far bin Nashr berkata: Al-Junaid menyuruhku membelikan buah tin Waziri. Sesudah kubeli, saat berbuka ia mengambil satu, memasukkannya ke mulut, lalu membuangnya dan menangis,
 ثُمَّ قَالَ: احْمِلْهُ، فَقُلْتُ لَهُ فِيْ ذٰلِكَ، فَقَالَ: هَتَفَ بِيْ هَاتِفٌ: أَمَا تَسْتَحِيْ؟ تَرَكْتَهُ مِنْ أَجْلِيْ ثُمَّ تَعُوْدُ إِلَيْهِ؟
