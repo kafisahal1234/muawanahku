@@ -26,6 +26,7 @@ async def masuk(pg, u, tema):
 async def jalan(b, nm, w, h, tema, u):
     c = await b.new_context(viewport={"width": w, "height": h}); pg = await c.new_page(); pc = w >= 1024
     pg.on("pageerror", lambda e: err.append(nm + ": " + str(e)[:200]))
+    await pg.add_locator_handler(pg.locator(".sj-wajib"), lambda: pg.locator(".sj-wajib button.utama").click())  # layar wajib paham (v9.42)
     kind = await masuk(pg, u, tema); cek(f"{nm}: masuk sebagai {kind}", (kind != "staff") == (u == "wali"))
     async def foto(n):
         await pg.screenshot(path=str(O / f"{nm}_{n}.png"), full_page=True)
@@ -72,4 +73,4 @@ async def main():
     finally:
         if srv: srv.terminate()
     print("ERR", err); print("GAGAL", gagal)
-asyncio.run(main())
+if __name__ == "__main__": asyncio.run(main())

@@ -25,7 +25,7 @@ const LAYAR_ISIAN = /^(adminGabung|absen|ziyadah|murojaah|tasmi|manzil|nilai|mut
 // — sering tepat setelah pengguna mengetuk sesuatu, jadi terasa "diketuk lalu refresh". Kini saat aplikasi terlihat hanya dimuat
 // ulang bila pengguna diam ≥ 45 dtk dan tidak sedang membaca (buku PDF, Al-Qur'an, dzikir); selain itu menunggu aplikasi ditutup /
 // pindah aplikasi (tak terlihat) atau pengguna mengetuk pil "Versi baru siap · Perbarui".
-const LAYAR_BACA = /^(bacaPdf|bukuTopik|tajwid|iqra|fiqih|tanyaKitab|maktabah|kitab|belajarKitab|quran|dzikir|tasbih|tafsir|laporanBagian|kabar|story|artikel|video|kuis)/i;
+const LAYAR_BACA = /^(bacaPdf|ebook|bukuTopik|tajwid|iqra|fiqih|tanyaKitab|maktabah|kitab|belajarKitab|quran|dzikir|tasbih|tafsir|laporanBagian|kabar|story|artikel|video|kuis)/i;
 const DIAM_MS = 45e3;
 let gerakTerakhir = Date.now();
 const tandaiGerak = () => { gerakTerakhir = Date.now(); };

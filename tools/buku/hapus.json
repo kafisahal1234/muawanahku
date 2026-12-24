@@ -1,0 +1,4 @@
+{
+  "//": "Kunci buku/kitab PDF yang isinya sudah menjadi bacaan teks di aplikasi. Kunci di sini dihapus dari penyimpanan oleh buku_hapus.yml dan tidak dimasukkan lagi oleh masuk.mjs.",
+  "kunci": []
+}
