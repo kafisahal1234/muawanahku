@@ -77,7 +77,7 @@ function buatKartu(H, tk, r) {
   return { jenis: tk % 2 ? "Nama surah dan artinya" : "Asmaul Husna dan artinya", pas, kartu: acakR(pas.flatMap((p, i) => [{ i, t: p[0], ar: p[2] }, { i, t: p[1], arti: 1 }]), r) };
 }
 function buatGeser(H, tk, r) {
-  const lihat = data().lihat, bank = Object.entries(H.kuis || {}).filter(([t]) => PILIH_TEMA[idGol()].includes(t)).flatMap(([t, lv]) => lv.flatMap((l, i) => l.map((q, j) => ({ q, kunci: `${t}${i + 1}.${j}` })))).filter(x => x.q.k === "b").map(x => ({ ...x, z: (lihat[x.kunci] || 0) + r() * 0.9 })).sort((a, b) => a.z - b.z);
+  const lihat = data().lihat, bank = Object.entries(H.kuis || {}).filter(([t]) => PILIH_TEMA[idGol() === "balita" ? "anak" : idGol()].includes(t)).flatMap(([t, lv]) => lv.flatMap((l, i) => l.map((q, j) => ({ q, kunci: `${t}${i + 1}.${j}` })))).filter(x => x.q.k === "b").map(x => ({ ...x, z: (lihat[x.kunci] || 0) + r() * 0.9 })).sort((a, b) => a.z - b.z);
   const out = bank.slice(0, 5).map(x => ({ kunci: x.kunci, t: x.q.t, y: x.q.y, j: x.q.j, s: x.q.s })), set = tk < 3 ? [1, ...rentang(93, 114)] : [1, 2, 12, 18, 36, 55, 56, 67, ...rentang(78, 114)];
   acakR(["arti", "ayat", "jenis"], r).forEach(jn => { const s = ambil(r, set.filter(v => !out.some(o => o.sr === v))), [, , arti, n, gol] = SURAH[s - 1], y = r() < 0.5 ? 1 : 0, nm = "Surah " + namaSurah(s);
     if (jn === "arti") { const lain = ambil(r, set.filter(v => !mirip(SURAH[v - 1][2], arti) && SURAH[v - 1][2] !== arti)); out.push({ sr: s, t: `${nm} artinya "${y ? arti : SURAH[lain - 1][2]}".`, y, j: `${nm} artinya "${arti}".`, s: MUSHAF }); }

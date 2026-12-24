@@ -14,6 +14,7 @@ with sync_playwright() as p:
     if dark: g.evaluate("document.documentElement.dataset.tema='gelap'")
     g.evaluate("__nav.go('kuis')"); g.wait_for_timeout(800)
     if g.locator("#ti-nama").count(): g.fill("#ti-nama","Fulan"); g.locator(".ti button[type=submit]").click()
+    g.wait_for_selector(".gi-awal .rk button"); g.locator(".gi-awal .rk button").nth(2).click()
     g.wait_for_selector(".lb-tab button")
     def ambil(nm):
         global n
