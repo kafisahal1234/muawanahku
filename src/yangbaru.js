@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v9.56", tgl: "24 Des 2026", penting: false,
+    staf: ["Nurul Yaqin mulai bisa diterjemahkan: muqaddimah sampai sebelum awal wahyu. Bab lain menyusul bertahap. Terjemah disusun dengan bantuan AI."],
+    wali: ["Nurul Yaqin di Maktabah mulai ada terjemahnya, bab awal dulu."] },
   { v: "v9.55", tgl: "24 Des 2026", penting: false,
     staf: ["Halaman Kitab di menu Fiqih & Kitab tidak lagi bergoyang ke kiri dan kanan saat disentuh."],
     wali: ["Halaman Kitab di menu Fiqih & Kitab tidak lagi bergoyang ke kiri dan kanan saat disentuh."] },
