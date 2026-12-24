@@ -2,6 +2,7 @@
 //  k = kelompok (sorak, dipilih acak di aplikasi) atau "" (kalimat tetap, dicari lewat sidik teksnya)
 //  g = gaya bicara untuk suara ekspresif; tanpa g = suara biasa (pembaca soal)
 import { KUIS } from "../../src/kuis_soal.js";
+import { ucapanPandu } from "../../src/petualang_isi.js";
 import { sidikKata } from "../../src/kuis_kata.js";
 import { kalimatAnak, kataInggris, NAMA_WARNA, NAMA_BANGUN } from "../../src/kuis_anak.js";
 
@@ -31,6 +32,7 @@ export const daftar = () => {
   const l = []; for (const [k, [g, isi]] of Object.entries(SORAK)) isi.forEach((t, i) => l.push({ id: `${k}-${i}`, k, t, g }));
   TETAP.forEach(t => l.push({ id: sidikKata(t), k: "", t, g: RIANG }));
   for (const tm of Object.values(KUIS)) for (const lv of tm) for (const q of lv) if (q.t && !HURUF_AR.test(q.t)) l.push({ id: sidikKata(q.t), k: "", t: q.t, tanya: q.k === "b" ? " Benar, atau salah?" : "" });
+  ucapanPandu().forEach(t => l.push({ id: sidikKata(t), k: "", t, g: HANGAT })); // lebah pemandu di Petualangan
   kalimatAnak().forEach(t => l.push({ id: sidikKata(t), k: "", t, g: RIANG }));
   kataInggris().forEach(t => l.push({ id: sidikKata("en " + t), k: "", t, en: 1 })); // dibacakan suara berbahasa Inggris
   return [...new Map(l.map(x => [x.id, x])).values()];
