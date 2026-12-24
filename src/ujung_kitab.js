@@ -1,4 +1,4 @@
-// v12.2 Pembukaan dan penutup kitab yang belum ikut tersalin (permintaan pengguna 24 Des 2026), ditambahkan oleh halamanDari() di maktabah_isi.js.
+// v12.3 Pembukaan dan penutup kitab yang belum ikut tersalin (permintaan pengguna 24 Des 2026), ditambahkan oleh halamanDari() di maktabah_isi.js.
 // Hanya kalimat pengarangnya sendiri yang ada sumbernya; tidak ada yang dikarang. Harakat & terjemah disusun dengan bantuan AI.
 // • safinah  : khatimah matan, dari matan dalam kurung di Kasyifatus Saja cetakan 1298 H (halaman terakhirnya).
 // • bulugh   : catatan akhir Ibnu Hajar pada naskah tulisan tangan, dikutip di akhir teks OpenITI.
@@ -42,4 +42,4 @@ export const UJUNG = {
           tr: "Penyusunannya selesai pada hari Ahad, tanggal sepuluh Syawal tahun delapan ratus tujuh puluh (870 H). Penulisannya dimulai pada hari Rabu, awal Ramadhan tahun itu juga. Salinan bersihnya selesai pada hari Rabu, tanggal enam Shafar tahun delapan ratus tujuh puluh satu (871 H). Dan Allah lebih mengetahui." }] } },
 };
 // Kitab yang kalimat penutupnya menyambung di halaman bab terakhir: [nomor halaman, paragraf tempat penutup dimulai] → diberi label "Penutup kitab"
-export const LETAK_TUTUP = { nawabigh: [12, 16], fathulqarib: [170, 4], tibyan: [125, 2], riyadh: [372, 25], lubb: [18, 3], hidayah: [42, 15], umdah: [80, 5], "r-nurulyaqin": [271, 5], "r-iqna": [659, 2], "r-ianah": [1550, 1], "r-bidayah": [659, 20] };
+export const LETAK_TUTUP = { nawabigh: [12, 16], fathulqarib: [170, 4], tibyan: [125, 2], riyadh: [372, 25], lubb: [18, 3], hidayah: [42, 15], umdah: [80, 5], "r-nurulyaqin": [271, 5], "r-iqna": [659, 2], "r-bajuri": [905, 7], "r-ianah": [1550, 1], "r-bidayah": [659, 20] };
