@@ -829,4 +829,6 @@ v9.38 juga: menu **saling terhubung** — hasil Sambung Ayat → Al-Qur'an / taf
 
 **v14.3 (24 Des 2026), Minhajul 'Abidin tahap 5**: menjaga mata, telinga, lisan. `betul_5.py`, `t5`. Sisa tahap: hati dan sisa nafsu, 'awaridh, bawa'its, qawadih, syukur dan khatimah.
 
-**v14.4 (24 Des 2026), Minhajul 'Abidin tahap 6**: menjaga hati, panjang angan-angan. `betul_6.py`, `t6`. Sisa tahap: sisa nafsu, 'awaridh, bawa'its, qawadih, syukur dan khatimah.
+**v14.4 Ihya' Kitab Dzammid Dunya lengkap** (38 halaman, n 1173–1210; bagian `dny0`–`dny5`, `j94.txt`–`j99.txt`, sumber JK000001, potongan `potong_jk6.txt`). Berikutnya Kitab Dzammil Bukhl wa Hubbil Mal (JK000001 mulai baris 47225, n mulai 1211); nama berkas `j` sudah habis.
+
+**v14.5 (24 Des 2026), Minhajul 'Abidin tahap 6**: menjaga hati, panjang angan-angan. `betul_6.py`, `t6`. Sisa tahap: sisa nafsu, 'awaridh, bawa'its, qawadih, syukur dan khatimah.
