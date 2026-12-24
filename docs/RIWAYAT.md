@@ -822,3 +822,5 @@ v9.38 juga: menu **saling terhubung** — hasil Sambung Ayat → Al-Qur'an / taf
 **v13.9 (24 Des 2026), Minhajul 'Abidin tahap 2**: penghalang dunia dan manusia (Tanjakan Ketiga). Teks dari OCR OpenITI cabang `pre-clean` (cabang utamanya membuang sebagian halaman), dibersihkan `tools/kitab/minhaj/ocr.py` + `betul_2.py`; terjemah di `tools/kitab/minhaj/t2`. Sisa tahap: setan, nafsu, 'awaridh, bawa'its, qawadih, syukur dan khatimah.
 
 **v13.10 (24 Des 2026), Minhajul 'Abidin tahap 3**: penghalang setan. Sumber dan alat sama dengan tahap 2 (`betul_3.py`, `t3`). Sisa tahap: nafsu, 'awaridh, bawa'its, qawadih, syukur dan khatimah.
+
+**v14.1 (24 Des 2026), Minhajul 'Abidin tahap 4**: penghalang nafsu bagian pertama (nafsu sebagai musuh, takwa). `betul_4.py`, `t4`. Sisa tahap: penjagaan anggota badan dan sisa nafsu, 'awaridh, bawa'its, qawadih, syukur dan khatimah.
