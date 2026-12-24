@@ -4,13 +4,13 @@ import re, sys, os, runpy
 D = os.path.dirname(os.path.abspath(__file__))
 t = open(sys.argv[1], encoding="utf8").read(); N = sys.argv[2]
 B = runpy.run_path(f"{D}/betul_{N}.py")
-FN = re.compile(r"^(?:# |~~)?\s*[\(\[]\s*\d+\s*[\)\]]\s*(أخرج|أخرح|اخرج|أحرج|خرج|رواه|روى|ذكره|أورده|انظر|أي|في |كذا|هو |الحديث|يشير|تقدم|سبق|البيت|الأبيات|أورد)")
+FN = re.compile(r"^(?:# |~~)?\s*[\(\[]\s*\d+\s*[\)\]]\s*(أخرج|أخرح|اخرج|أحرج|خرج|رواه|روى|ذكره|أورده|انظر|أي|اي|في |كذا|هو |الحديث|يشير|تقدم|سبق|البيت|الأبيات|أورد|استزلالا|في جميع)")
 out = []
 for p in re.split(r"\n\s*PageV\d+P\d+\s*\n", t):          # catatan kaki dibuang sampai akhir halaman
     L = p.split("\n")
     for i, l in enumerate(L):
         if FN.match(l.strip()): L = L[:i]; break
-    out += [l for l in L if l.strip() and not l.startswith(("~~====", "###", "#META")) and not re.fullmatch(r"(~~|# )?\s*(\(\d+\)\d*)+\s*", l)]
+    out += [l for l in L if l.strip() and not l.startswith(("~~====", "# ====", "###", "#META")) and not re.fullmatch(r"(~~|# )?\s*(\(\d+\)\d*)+\s*", l)]
 a = next(i for i, l in enumerate(out) if B["AWAL"] in l); b = next(i for i in range(a, len(out)) if B["AKHIR"] in out[i])
 P = []
 for l in out[a:b]:
