@@ -60,7 +60,9 @@ export function bisaMenilai(rater, x) {
   return false;
 }
 // akun yang punya kinerja (semua staf aktif kecuali Yayasan)
-export const stafDinilai = () => aktif().filter(g => !punya(g, "yayasan"));
+// v13 akun yang hanya Petugas Kesehatan tidak dinilai (bukan ustadz pengajar/pengasuh)
+const hanyaPetugas = g => peran(g).length > 0 && peran(g).every(r => r === "petugas_kesehatan");
+export const stafDinilai = () => aktif().filter(g => !punya(g, "yayasan") && !hanyaPetugas(g));
 export const bawahan = rater => stafDinilai().filter(x => bisaMenilai(rater, x));
 // Mudir, Yayasan, Admin melihat hasil semua ustadz; Wadir melihat bawahannya
 export const lihatSemua = st => ["mudir", "yayasan", "admin"].some(r => punya(st, r));

@@ -18,6 +18,12 @@ import { dokumenUntukAI } from "./dokumen.js";
 const PIMPINAN = ["wadir_tahfidz", "wadir_kurikulum", "wadir_kesantrian", "mudir", "yayasan", "admin"];
 const wali = () => nav.user && nav.user.kind === "wali";
 const pimpinan = () => { const m = me(); return !!m && (m.roles || []).some(r => PIMPINAN.includes(r)); };
+// v13 batas per peran (sama dengan layar): akun Yayasan saja = angka per pondok tanpa nama santri/guru; Mudir satu pondok = pondoknya saja
+// untuk evaluasi & kinerja; biodata (No. HP orang tua, alamat) hanya pimpinan & wali asrama santri itu.
+const yayasanSaja = () => { const m = me(); return !!m && (m.roles || []).includes("yayasan") && (m.roles || []).every(r => r === "yayasan"); };
+const ALAT_YAYASAN = ["ringkasan_pondok", "struktur_pondok", "kalender", "pengumuman", "pengetahuan_pondok", "laporan_berkala", "jadwal"];
+const pondokMudir = () => { const m = me(); return m && !m.adminPenuh && (m.roles || []).includes("mudir") && !(m.roles || []).some(r => /^wadir_(tahfidz|kurikulum)$/.test(r)) ? L.mudirPondok(m) : null; };
+const bioBoleh = s => { if (wali()) return s && s.id === nav.user.id; const m = me(); if (!m) return false; if ((m.roles || []).some(r => r !== "yayasan" && PIMPINAN.includes(r))) return true; return L.ASRAMA.some(a => a.musyrif === m.id && a.id === s.asrama); };
 const norm = s => String(s || "").toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
 const P = v => (v == null ? null : v + "%");
 
@@ -73,7 +79,7 @@ function lingkupSantri(a) {
   if (a.asrama) { const n = norm(a.asrama).replace(/^asrama /, ""); const as = L.ASRAMA.filter(x => norm(x.nama).includes(n) || norm((L.staffById(x.musyrif) || {}).nama).includes(n)); l = l.filter(s => as.some(x => x.id === s.asrama)); }
   return l;
 }
-const bapBoleh = s => { if (pimpinan()) return true; const m = me(); return !!m && L.ASRAMA.some(a => a.musyrif === m.id && a.id === s.asrama); };
+const bapBoleh = s => { if (pimpinan() && !yayasanSaja()) return true; const m = me(); return !!m && L.ASRAMA.some(a => a.musyrif === m.id && a.id === s.asrama); };
 
 // ---------- pelaksana ----------
 const ALAT = {
@@ -107,6 +113,7 @@ const ALAT = {
       total_hafalan: L.fmtJumlah(h) };
   },
   evaluasi(a) {
+    const pm = pondokMudir(); if (pm && pm.length === 1) a = { ...a, pondok: pm[0] }; // v13 Mudir satu pondok
     const { jenis, rg } = bacaPeriode(a.periode), b = a.bidang;
     if (wali()) { const s = L.santriById(nav.user.id); return { periode: labelRg(rg), ...kemas(denganLalu(x => evAnanda(s, x, { jenis }), jenis, rg)) }; }
     const ss = lingkupSantri(a);
@@ -197,14 +204,14 @@ Object.assign(ALAT, {
     if (has("masih_tahsin")) l = l.filter(s => { const t = L.tahsinStatus(s); return !!(t && !t.quran) === !!a.masih_tahsin; });
     if (has("sedang_izin")) l = l.filter(s => L.sedangIzin(s.id) === !!a.sedang_izin);
     if (has("poin_min")) l = l.filter(s => L.poinSantri(s.id).total >= Number(a.poin_min));
-    if (has("teks_biodata")) { const n = norm(a.teks_biodata); l = l.filter(s => norm(Object.values(bioSantri(s)).join(" ")).includes(n)); }
+    if (has("teks_biodata")) { const n = norm(a.teks_biodata); l = l.filter(s => bioBoleh(s) && norm(Object.values(bioSantri(s)).join(" ")).includes(n)); }
     const nilaiUrut = { hafalan: s => juzAngka(L.hafalan(s)), poin: s => L.poinSantri(s.id).total, umur: s => { const t = L.lahirSantri(s); return t.contoh ? -1 : -Date.parse(t.tgl); }, nama: s => s.nama, kelas: s => s.kelas + s.nama };
     const f = nilaiUrut[a.urut] || nilaiUrut.nama, turun = a.arah ? a.arah === "turun" : ["hafalan", "poin", "umur"].includes(a.urut);
     l = [...l].sort((x, y) => { const p = f(x), q = f(y); return (p > q ? 1 : p < q ? -1 : 0) * (turun ? -1 : 1); });
     const kol = String(a.kolom || "").split(/[,\s]+/).filter(Boolean), maks = Math.min(Number(a.maks) || 60, 200);
     return { jumlah: l.length, dipotong: l.length > maks, santri: l.slice(0, maks).map(s => { const o = ringkasSantri(s); delete o.id; const t = L.lahirSantri(s);
       o.jenis_kelamin = s.jk || null; o.tanggal_lahir = t.contoh ? null : t.tgl; o.umur = t.contoh ? null : umurTh(t.tgl); o.hafalan_juz = juzAngka(L.hafalan(s)); o.poin_pelanggaran = L.poinSantri(s.id).total; o.sedang_izin = L.sedangIzin(s.id);
-      if (kol.length) { const b = bioSantri(s); kol.forEach(k => { if (k === "tahsin") o.tahsin = tahsinTeks(s); else if (b[k] != null) o[k] = b[k]; }); }
+      if (kol.length && bioBoleh(s)) { const b = bioSantri(s); kol.forEach(k => { if (k === "tahsin") o.tahsin = tahsinTeks(s); else if (b[k] != null) o[k] = b[k]; }); }
       return o; }), kolom_biodata_tersedia: BIO_KUNCI.concat("tahsin").join(", ") };
   },
   peringkat(a) {
@@ -235,7 +242,7 @@ Object.assign(ALAT, {
     const r = satuSantri(a.santri); if (!r.s) return r; const s = r.s, t = L.lahirSantri(s);
     const ujian = L.nilaiUjian(s.id); const uj = {}; Object.entries(ujian).forEach(([k, v]) => { if (!["santri", "ts", "sem"].includes(k)) uj[k] = v; });
     const cat = all("raporCatatan").filter(c => c.santri === s.id).map(c => ({ periode: c.periode, catatan: c.teks, oleh: L.staffAman(c.oleh).nama }));
-    return { santri: ringkasSantri(s), biodata: bioSantri(s), umur: t.contoh ? null : umurTh(t.tgl), tanggal_lahir_belum_diisi: !!t.contoh,
+    return { santri: ringkasSantri(s), biodata: bioBoleh(s) ? bioSantri(s) : "Biodata (No. HP orang tua, alamat) hanya untuk pimpinan dan wali asrama santri ini.", umur: t.contoh ? null : umurTh(t.tgl), tanggal_lahir_belum_diisi: !!t.contoh,
       wali_asrama: (L.staffById((L.asramaById(s.asrama) || {}).musyrif) || {}).nama || null, guru_halaqah: (L.staffById((L.HALAQAH.find(h => h.id === s.halaqah) || {}).guru) || {}).nama || null,
       tahsin: tahsinTeks(s), nilai_ujian_tahfidz: Object.keys(uj).length ? uj : null, catatan_rapor: cat };
   },
@@ -360,6 +367,7 @@ function pangkas(o) {
 }
 export async function jalankanAlat(nama, args) {
   const f = ALAT[nama]; if (!f) return { galat: "Alat tidak dikenal." };
+  if (!wali() && yayasanSaja() && !ALAT_YAYASAN.includes(nama)) return { galat: "Untuk akun Yayasan, Asisten AI hanya memberi angka per pondok tanpa nama santri atau ustadz. Pakai ringkasan_pondok atau laporan_berkala." };
   try { let r = f(args || {}); const lama = tungguLama(); if (lama) { await lama; r = f(args || {}); } // v5.97: periode lama → tunggu data lama dimuat lalu hitung ulang
     return pangkas(JSON.parse(JSON.stringify(r))); } catch (e) { console.warn("alat AI", nama, e); return { galat: "Gagal membaca data: " + (e && e.message ? e.message : e) }; }
 }
