@@ -57,7 +57,7 @@ function halus([ar, tr], maks) {
 // v8.74 titik potong yang sudah dihitung sebelumnya (tools/kitab/jajar.mjs: dicocokkan per kata, bukan menurut panjang saja), ikut paket kitab
 export function sidikTeks(ar, tr) { let h = 0x811c9dc5, g = 0x01000193; for (const s of [ar, "|", tr]) for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); h = Math.imul(h ^ c, 16777619); g = Math.imul(g + c, 0x5bd1e995) ^ (g >>> 13); } return (h >>> 0).toString(36) + ((g >>> 0) & 0xffff).toString(36); }
 // paket berisi kitab; kitab di luar daftar PAKET_LAIN ada di paket "kitab"
-export const PAKET_LAIN = { bulugh: "hadits", riyadh: "hadits", ihya: "ihya" }, PAKET_KITAB = ["kitab", "hadits", "ihya"];
+export const PAKET_LAIN = { bulugh: "hadits", riyadh: "hadits", umdah: "hadits", ihya: "ihya" }, PAKET_KITAB = ["kitab", "hadits", "ihya"];
 const _p = new Map(), petaPaket = () => PAKET_KITAB.map(k => (globalThis["__P_" + k] || {}).jajar).filter(Boolean);
 function dariPeta(ar, tr) {
   if (kata(ar) <= 30) return null;
