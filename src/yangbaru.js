@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v12.3", tgl: "24 Des 2026", penting: true,
+    staf: ["Kitab fiqih besar di Maktabah kini berharakat: Al-Iqna', I'anatut Thalibin, Nihayatuz Zain, Al-Fiqh 'ala Al-Madzahib Al-Arba'ah, Bidayatul Mujtahid, dan Hasyiyah Al-Bajuri. Al-Iqna' juga sudah diterjemah untuk Kitab Thaharah, Shalat, Zakat, dan Puasa; terjemah kitab lain menyusul bertahap. Harakat dan terjemah dibuat dengan bantuan AI, perlu dicek kembali."],
+    wali: ["Kitab fiqih besar di Maktabah kini berharakat: Al-Iqna', I'anatut Thalibin, Nihayatuz Zain, Al-Fiqh 'ala Al-Madzahib Al-Arba'ah, Bidayatul Mujtahid, dan Hasyiyah Al-Bajuri. Al-Iqna' juga sudah diterjemah untuk Kitab Thaharah, Shalat, Zakat, dan Puasa; terjemah kitab lain menyusul bertahap. Harakat dan terjemah dibuat dengan bantuan AI, perlu dicek kembali."] },
   { v: "v12.2", tgl: "24 Des 2026", penting: false,
     staf: ["Hasyiyah Al-Bajuri di Maktabah kini berupa teks: ringan, bisa dicari, dan bisa dibaca tanpa internet setelah sekali dibuka. Teksnya dibaca mesin dari foto cetakan, jadi masih mungkin ada kata yang salah; ketuk bendera untuk melaporkannya."],
     wali: ["Hasyiyah Al-Bajuri di Maktabah kini berupa teks: ringan, bisa dicari, dan bisa dibaca tanpa internet setelah sekali dibuka. Teksnya dibaca mesin dari foto cetakan, jadi masih mungkin ada kata yang salah."] },
