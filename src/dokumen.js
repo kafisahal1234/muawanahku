@@ -83,7 +83,7 @@ function FormDokumen({ awal, onClose }) {
 export function DokumenBaca({ id }) {
   useApp();
   const d = get("dokumen", id), [hapus, setHapus] = useState(false), [ubah, setUbah] = useState(false), [sibuk, setSibuk] = useState(false), kelola = bolehKelola();
-  const [mode, setMode] = useState("hal");
+  const [mode, setMode] = useState("teks");
   if (!d || (wali() && d.untuk !== "semua")) return html`<${SubHeader} title="Informasi" /><div class="wrap"><${Card}><${Empty} t="Informasi tidak ditemukan." icon="bookopen" /></${Card}></div>`;
   const simpanPdf = async () => {
     setSibuk(true);
@@ -92,6 +92,7 @@ export function DokumenBaca({ id }) {
     } catch (e) { toast(e.message || "Berkas gagal disimpan.", "err"); }
     setSibuk(false);
   };
+  // v10.1: bacaan teks dulu (ringan); berkas aslinya baru diunduh bila "Tampilan asli" dipilih
   const adaHal = !!d.namaFile, adaTeks = !!(d.isi || "").trim(), lihatHal = adaHal && (!adaTeks || mode === "hal");
   const kanan = [adaHal ? html`<button type="button" class="sub-tanya" aria-label="Simpan PDF ke HP" disabled=${sibuk} onClick=${simpanPdf}><${Icon} n="download" s=${18} /></button>` : null,
     kelola ? html`<button type="button" class="sub-tanya" aria-label="Ubah" onClick=${() => setUbah(true)}><${Icon} n="edit" s=${18} /></button>` : null].filter(Boolean);
@@ -99,7 +100,7 @@ export function DokumenBaca({ id }) {
     <div class="wrap dk2-baca">
       <h1 class="dk2-judul">${d.judul}</h1>
       <p class="dk2-meta">${d.ts ? "Diperbarui " + tglTeks(d.ts) : ""}${!wali() ? (d.untuk === "semua" ? " · Untuk ustadz, staf & wali" : " · Khusus ustadz & staf") : ""}</p>
-      ${adaHal && adaTeks ? html`<div class="dk2-seg"><${Seg} small items=${[["hal", "Tampilan asli"], ["teks", "Teks saja"]]} value=${mode} onChange=${setMode} /></div>` : null}
+      ${adaHal && adaTeks ? html`<div class="dk2-seg"><${Seg} small items=${[["teks", "Bacaan"], ["hal", "Tampilan asli"]]} value=${mode} onChange=${setMode} /></div>` : null}
       ${lihatHal ? html`<${HalamanPdf} id=${d.id} />` : adaTeks ? html`<article class="dk2-isi"><${IsiRapi} t=${d.isi} /></article>` : null}
       ${kelola ? html`<button type="button" class="link dk-hapus" onClick=${() => setHapus(true)}>Hapus</button>` : null}</div>
     ${ubah ? html`<${FormDokumen} awal=${d} onClose=${() => setUbah(false)} />` : null}
