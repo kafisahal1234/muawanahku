@@ -9,9 +9,15 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
-  { v: "v16.2", tgl: "25 Des 2026", penting: true,
+  { v: "v16.4", tgl: "25 Des 2026", penting: true,
     staf: ["Kitab fiqih besar di Maktabah kini berharakat: Al-Iqna', I'anatut Thalibin, Nihayatuz Zain, Al-Fiqh 'ala Al-Madzahib Al-Arba'ah, Bidayatul Mujtahid, dan Hasyiyah Al-Bajuri. Al-Iqna' juga sudah diterjemah untuk Kitab Thaharah, Shalat, Zakat, Puasa, dan Haji; terjemah kitab lain menyusul bertahap. Harakat dan terjemah dibuat dengan bantuan AI, perlu dicek kembali."],
     wali: ["Kitab fiqih besar di Maktabah kini berharakat: Al-Iqna', I'anatut Thalibin, Nihayatuz Zain, Al-Fiqh 'ala Al-Madzahib Al-Arba'ah, Bidayatul Mujtahid, dan Hasyiyah Al-Bajuri. Al-Iqna' juga sudah diterjemah untuk Kitab Thaharah, Shalat, Zakat, Puasa, dan Haji; terjemah kitab lain menyusul bertahap. Harakat dan terjemah dibuat dengan bantuan AI, perlu dicek kembali."] },
+  { v: "v16.3", tgl: "25 Des 2026", penting: false,
+    staf: ["Maktabah: Minhajul 'Abidin karya Al-Ghazali sudah lengkap: mukadimah, tujuh tanjakan jalan ibadah, sampai penutup. Harakat dan terjemah disusun dengan bantuan AI, perlu dicek kembali. Sebagian ayat di tahap sebelumnya juga dibetulkan."],
+    wali: ["Maktabah: Minhajul 'Abidin karya Al-Ghazali sudah lengkap: mukadimah, tujuh tanjakan jalan ibadah, sampai penutup. Harakat dan terjemah disusun dengan bantuan AI, perlu dicek kembali. Sebagian ayat di tahap sebelumnya juga dibetulkan."] },
+  { v: "v16.2", tgl: "25 Des 2026", penting: false,
+    staf: ["Maktabah: judul Kitab, Bab, Fasal, dan penutup bab yang masih tampil seperti isi biasa kini diberi tanda judul, di sebelas kitab. Teks kitabnya tidak diubah."],
+    wali: ["Maktabah: judul Kitab, Bab, Fasal, dan penutup bab yang masih tampil seperti isi biasa kini diberi tanda judul, di sebelas kitab. Teks kitabnya tidak diubah."] },
   { v: "v16.1", tgl: "25 Des 2026", penting: false,
     staf: ["Maktabah: Ihya' bertambah, Kitab Tipu Daya sudah berharakat dan diterjemah lengkap. Dengan ini seperempat hal-hal yang membinasakan selesai. Disusun dengan bantuan AI, perlu dicek kembali."],
     wali: ["Maktabah: Ihya' bertambah, Kitab Tipu Daya sudah berharakat dan diterjemah lengkap. Dengan ini seperempat hal-hal yang membinasakan selesai. Disusun dengan bantuan AI, perlu dicek kembali."] },
