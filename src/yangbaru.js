@@ -9,9 +9,12 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
-  { v: "v17.6", tgl: "25 Des 2026", penting: false,
+  { v: "v17.7", tgl: "25 Des 2026", penting: false,
     staf: ["Maktabah: halaman Al-Ajurumiyah kini mengikuti halaman cetakan Dar Ash-Shumai'i (hal. 5 sampai 23). Daftar isi tetap per bab."],
     wali: ["Maktabah: halaman Al-Ajurumiyah kini mengikuti halaman cetakan Dar Ash-Shumai'i (hal. 5 sampai 23). Daftar isi tetap per bab."] },
+  { v: "v17.6", tgl: "25 Des 2026", penting: false,
+    staf: ["Nashaihul 'Ibad: sisa halaman dicek dengan cetakan dan bagian yang terlewat dilengkapi"],
+    wali: ["Nashaihul 'Ibad: sisa halaman dicek dengan cetakan dan bagian yang terlewat dilengkapi"] },
   { v: "v17.5", tgl: "25 Des 2026", penting: false,
     staf: ["Nashaihul 'Ibad: bagian syarah yang dipendekkan di 33 halaman lagi dilengkapi sesuai cetakan, beserta terjemahannya."],
     wali: ["Nashaihul 'Ibad: bagian syarah yang dipendekkan di 33 halaman lagi dilengkapi sesuai cetakan, beserta terjemahannya."] },
