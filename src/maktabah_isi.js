@@ -3,10 +3,24 @@ export const angkaArab = n => String(n).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨�
 export const hapusHarakat = t => (t || "").replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]/g, "");
 export const normAr = t => hapusHarakat(t).replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/ـ/g, "");
 
+import { UJUNG, LETAK_TUTUP } from "./ujung_kitab.js";
 import { SYARAH_SAFINAH } from "./kasyifah_peta.js"; export { SYARAH_SAFINAH };
 export const halCetakKs = p => p < 13 ? p - 5 : p <= 128 ? p - 7 : p - 9; // cetakan 1298 H: PDF 11–12 ganda dengan 13–14, PDF 129–130 ganda dengan 127–128
 
+// v12.2 halaman kitab + pembukaan/penutup tambahan + penanda tampilan: awalBab = halaman pertama sebuah bab, jns = "buka" (muqaddimah) | "tutup" (penutup)
+const MUKA = /^(muqaddimah|mukadimah|pembukaan|khutbah kitab)( (penulis|juz \d+))?$/i;
 export function halamanDari(m, d) {
+  const u = (m.src === "paket" && UJUNG[m.k]) || {}, hal = isiHalaman(m, d); if (!hal) return hal;
+  if (u.muka) hal.unshift({ ...u.muka }); if (u.tutup) hal.push({ ...u.tutup });
+  const lt = LETAK_TUTUP[m.k];
+  hal.forEach((h, i) => {
+    h.awalBab = !h.ke && (i === 0 || hal[i - 1].bab !== h.bab);
+    h.jns = MUKA.test(h.bab) || (i === 0 && /muqad|mukad|pembuk|khutbah/i.test(h.judul)) ? "buka" : /^penutup/i.test(h.bab) || /^penutup/i.test(h.judul) ? "tutup" : "";
+    if (lt && h.n === lt[0] && h.blok[lt[1]]) h.blok[lt[1]] = { ...h.blok[lt[1]], tutup: 1 };
+  });
+  return hal;
+}
+function isiHalaman(m, d) {
   if (m.src === "teks") { // v8.97 kitab besar: teks Arab lengkap per halaman cetakan, belum berharakat & belum diterjemah (tools/kitab/teks)
     return d.hal.map(([b, j, jAr, ke, cetak, isi, tr], n) => { const [juz, hl] = cetak.includes("/") ? cetak.split("/") : ["", cetak];
       return { n, bab: d.bagian[b][0], babAr: d.bagian[b][1], kepala: d.bagian[b][1], judul: j, judulAr: ke ? "" : jAr, ke, polos: tr ? 0 : 1, tanpaHarakat: /[\u064B-\u0652]/.test([].concat(isi).join(" ")) ? 0 : 1,
