@@ -45,7 +45,9 @@ async function simpan(jalur, data, jenis) {
   return `https://firebasestorage.googleapis.com/v0/b/${BUCKET}/o/${encodeURIComponent(jalur)}?alt=media&token=${tok}`;
 }
 
-const daftar = JSON.parse(readFileSync("tools/buku/masuk.json", "utf8"));
+// v10.1 yang sudah menjadi bacaan teks (tools/buku/hapus.json) tidak dimasukkan lagi
+const sudahTeks = new Set(JSON.parse(readFileSync("tools/buku/hapus.json", "utf8")).kunci);
+const daftar = JSON.parse(readFileSync("tools/buku/masuk.json", "utf8")).filter(x => !sudahTeks.has(x.kunci));
 const ref = db.doc("mk_kalender/setelan"), awal = ((await ref.get()).data() || {}).bukuPdf || [];
 const ada = new Set(awal.map(b => b.menu + "|" + b.judul)), baru = [];
 // v8.33 kitab bersumber tautan yang tautannya diganti (cetakan lain) → diunduh ulang & menggantikan entri lama (kunci sama)

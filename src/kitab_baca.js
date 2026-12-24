@@ -10,7 +10,7 @@ import { useState, useEffect, useRef } from "preact/hooks";
 import { html, nav, useApp, Icon, Kerangka } from "./ui.js";
 import { muatPaket, paket } from "./paket.js";
 import { Kepala } from "./tajwid_game.js";
-import { normal } from "./buku_pdf.js";
+import { normal } from "./buku_peta.js";
 import { memuat, letakKata } from "./tajwid_cari.js";
 import { masalahFq, pasangBank } from "./fiqih_peta.js";
 import { pasangCubitHuruf } from "./cubit_huruf.js";
@@ -44,6 +44,8 @@ const fasalAda = d => d.fasal.filter(ada);
 const baitObj = f => !!(f.bait && f.bait.length && f.bait[0] && f.bait[0].no);
 // unit (bab) yang memuat bait nomor no — dipakai Tajwid untuk membuka dalil tepat di baitnya
 export function unitBait(k, no) { const d = kitabSiap(k); if (!d) return null; const f = d.fasal.find(x => baitObj(x) && x.bait.some(b => b.no === no)); return f ? f.n : null; }
+// buka Al-Jazariyah tepat di bait nomor `no` (Tajwid, topik, ebook)
+export const bukaBait = no => muatKitab("jazariyah").then(() => { const n = unitBait("jazariyah", no); if (n != null) nav.go("kitabFasal", { k: "jazariyah", n, b: no }); });
 const bagianDari = (d, n) => d.bagian.find(b => b.fasal.includes(n));
 const urutan = d => d.bagian.flatMap(b => b.fasal);
 const fasalKe = (d, n) => d.fasal.find(f => f.n === n);
