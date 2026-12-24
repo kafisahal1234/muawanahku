@@ -8,6 +8,7 @@ const UJI = {
     { nama: "Nilai per semester", cmd: ["node", "test/semester_nilai.mjs"], env: { TZ: "Asia/Jakarta" }, harus: /SALAH 0\b/ },
     { nama: "Titik awal hafalan", cmd: ["node", "test/titik_hafalan.mjs"], harus: /BEDA 0\b/ },
     { nama: "Coretan kitab dua HP", cmd: ["node", "test/coretan_gabung.mjs"], harus: /SALAH 0\b/ },
+    { nama: "Daftar Maktabah lengkap", cmd: ["node", "test/maktabah_daftar.mjs"], harus: /HILANG 0\b/ },
     { nama: "Bank tanya jawab", cmd: ["node", "tools/bank/cek.mjs"], harus: /GALAT 0\b/ },
     { nama: "Pantauan biaya dan galat", cmd: ["node", "test/pantau_biaya.mjs"], env: { TZ: "Asia/Jakarta" }, harus: /SALAH 0\b/ },
   ],
