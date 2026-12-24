@@ -12,6 +12,7 @@ import { tanyaAI, SISTEM_DASAR } from "./ai.js";
 import { TombolKoreksi } from "./s_koreksi.js";
 import { TombolKabarIzin, TombolKabarBap } from "./s_wa.js";
 import { Evaluasi } from "./s_laporan.js";
+import { bolehRapat } from "./tindak_lanjut.js";
 import { evKesantrian, denganLalu } from "./evaluasi.js";
 import { logUbah, hapusData } from "./s_koreksi.js";
 import { siapkanStempel } from "./stempel.js";
@@ -36,7 +37,8 @@ export function Kesantrian({ pondok }) {
       { ic: "sehat", w: "emerald", t: "Kesehatan Santri", d: "Santri yang sedang sakit, penanganan, obat, dan izin berobat.", n: all("kesehatan").filter(r => !r.sembuh && inPondok(p, r.santri)).length, nl: "sedang sakit", go: () => nav.go("kesehatan", { p }) },
       { ic: "award", w: "gold", t: "Prestasi & Lomba", d: "Capaian santri di dalam dan luar pondok, bisa ditulis di rapor.", go: () => nav.go("prestasi", { p }) },
       { ic: "user", w: "blue", t: "Histori Santri", d: "Cari satu santri: poin, riwayat izin, BAP, dan catatannya.", go: () => nav.go("histori", { pondok: p }) },
-      me().roles.includes("mudir") ? { ic: "clipboard", w: "emerald", t: "Ceklis Musyrif", d: "Tugas harian wali asrama: yang sudah dan belum dikerjakan.", go: () => nav.go("rekapKhidmah", { pondok: p || "all" }) } : null]} />`
+      me().roles.includes("mudir") ? { ic: "clipboard", w: "emerald", t: "Ceklis Musyrif", d: "Tugas harian wali asrama: yang sudah dan belum dikerjakan.", go: () => nav.go("rekapKhidmah", { pondok: p || "all" }) } : null,
+      bolehRapat() ? { ic: "clipboard", w: "indigo", t: "Rapat Evaluasi Bulanan", d: "Lembar rapat per pondok: angka utama tiap bidang, tindak lanjut beserta statusnya, dan keputusan rapat. Bisa diunduh PDF.", go: () => nav.go("rapatEvaluasi", { p: p || undefined }) } : null]} />`
     : html`<${Card} title="Menu Kesantrian"><div class="tiles">
       ${!ro ? html`<${Tile} icon="file" label="Surat Izin" color="coral" onClick=${() => nav.go("suratIzin")} />
       <${Tile} icon="door" label="Catat Kembali" color="emerald" badge=${iz.length || null} onClick=${() => nav.go("catatKembali")} />
@@ -50,6 +52,7 @@ export function Kesantrian({ pondok }) {
       <${Tile} icon="calendar" label="Rekap Izin" color="teal" onClick=${() => nav.go("rekapIzin", { pondok: p })} />
       <${Tile} icon="alert" label="Rekap Pelanggaran" color="pink" onClick=${() => nav.go("rekapPelanggaran", { pondok: p })} />
       ${me().roles.includes("mudir") ? html`<${Tile} icon="clipboard" label="Ceklis Musyrif" color="emerald" onClick=${() => nav.go("rekapKhidmah", { pondok: p || "all" })} />` : null}
+      ${bolehRapat() ? html`<${Tile} icon="clipboard" label="Rapat Evaluasi" color="indigo" onClick=${() => nav.go("rapatEvaluasi", { p: p || undefined })} />` : null}
 </div></${Card}>`}
     <${Card} title="Santri sedang izin" right=${html`<${Pill} t=${iz.length + " santri"} tone="gold" />`}>${iz.length ? html`<div class="list">${iz.map(i => { const s = L.santriAman(i.santri);
       return html`<${Row} name=${s.nama} sub=${`Kelas ${s.kelas} · ${i.jenis} · kembali ${L.fmtDT(i.kembali)}`} right=${html`<${Pill} t=${L.terlambat(i) ? "Terlambat" : i.jenis === "Keluar" ? "Keluar" : i.jenis === "Skorsing" ? "Skorsing" : "Di rumah"} tone=${L.terlambat(i) || i.jenis === "Skorsing" ? "red" : "gold"} />`} onClick=${() => nav.go("izinView", { id: i.id })} />`; })}</div>`
