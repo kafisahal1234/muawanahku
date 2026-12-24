@@ -828,3 +828,5 @@ v9.38 juga: menu **saling terhubung** — hasil Sambung Ayat → Al-Qur'an / taf
 **v14.2 (24 Des 2026), Minhajul 'Abidin tahap 4**: penghalang nafsu bagian pertama (nafsu sebagai musuh, takwa). `betul_4.py`, `t4`. Sisa tahap: penjagaan anggota badan dan sisa nafsu, 'awaridh, bawa'its, qawadih, syukur dan khatimah.
 
 **v14.3 (24 Des 2026), Minhajul 'Abidin tahap 5**: menjaga mata, telinga, lisan. `betul_5.py`, `t5`. Sisa tahap: hati dan sisa nafsu, 'awaridh, bawa'its, qawadih, syukur dan khatimah.
+
+**v14.4 (24 Des 2026), Minhajul 'Abidin tahap 6**: menjaga hati, panjang angan-angan. `betul_6.py`, `t6`. Sisa tahap: sisa nafsu, 'awaridh, bawa'its, qawadih, syukur dan khatimah.
