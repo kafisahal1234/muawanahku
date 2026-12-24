@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v16.7", tgl: "25 Des 2026", penting: true,
+    staf: ["Kitab fiqih besar di Maktabah kini berharakat: Al-Iqna', I'anatut Thalibin, Nihayatuz Zain, Al-Fiqh 'ala Al-Madzahib Al-Arba'ah, Bidayatul Mujtahid, dan Hasyiyah Al-Bajuri. Al-Iqna' juga sudah diterjemah untuk Kitab Thaharah, Shalat, Zakat, Puasa, dan Haji; terjemah kitab lain menyusul bertahap. Harakat dan terjemah dibuat dengan bantuan AI, perlu dicek kembali."],
+    wali: ["Kitab fiqih besar di Maktabah kini berharakat: Al-Iqna', I'anatut Thalibin, Nihayatuz Zain, Al-Fiqh 'ala Al-Madzahib Al-Arba'ah, Bidayatul Mujtahid, dan Hasyiyah Al-Bajuri. Al-Iqna' juga sudah diterjemah untuk Kitab Thaharah, Shalat, Zakat, Puasa, dan Haji; terjemah kitab lain menyusul bertahap. Harakat dan terjemah dibuat dengan bantuan AI, perlu dicek kembali."] },
   { v: "v16.6", tgl: "25 Des 2026", penting: false,
     staf: ["Maktabah: satu kisah di Kitab Taubat (Ihya') yang tadinya belum dimuat sekarang sudah ada."],
     wali: [] },
