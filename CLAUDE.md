@@ -118,6 +118,8 @@ Preact + htm, dibundel esbuild; CSS = `theme.css + skin.css + dark.css + dark_ma
 
 **Data Master (v9.57, keputusan pemilik: menu Admin jangan bikin pusing)**: daftar 9 baris dalam 3 kelompok + kotak cari; menu yang mirip jadi satu halaman bertab `adminGabung` (`src/s_gabung_admin.js`). Menu Admin baru masuk ke salah satu kelompok/tab (`MENU_DATA` di `s_admin.js`), jangan kembali ke kotak-kotak tanpa kelompok. Daftar Akun ada di Data Master → Akun.
 
+**Tab Akun (v9.57, keputusan pemilik)**: enam pintu (Profil, Keamanan, Notifikasi, Tampilan & bahasa, Data, Bantuan & aplikasi) + Keluar di atas dan bawah; isi pintu di `isiAkun` (`s_home.js`), menu baru dimasukkan ke salah satu pintu.
+
 **Tab bawah per peran** (`src/tab_peran.js`): Beranda–Cari–Akun tetap; posisi 2 & 4: Mudir = Pantauan + Jadwal/Tim; Admin = Data Master + Daftar Akun; guru = Jadwal + Riwayat; Yayasan = Tim + Kalender. Menu beranda yang sudah ada di tab bawah disembunyikan. Riwayat untuk Mudir ada di Akun → Riwayat input saya.
 
 **Bahasa (English / العربية)**: seperti pengaturan bahasa di HP — hanya sistem (menu, tombol, judul, label, pesan) yang berganti; **isi tetap Bahasa Indonesia** (nama, catatan, pengumuman, jenis pelanggaran, nama mapel/aspek, rapor & surat). Kamus: `src/kamus.js` (lama) + `src/kamus2.js` (hasil pindai, Arab kosong = tetap Indonesia); pola angka/nama di `POLA`/`SATUAN` `src/i18n.js`; area `data-asli` tidak diterjemahkan (pratinjau rapor). **Semua keluaran (rapor, surat, PDF, Word, rekap unduhan, pesan WA) selalu Bahasa Indonesia**, tidak ikut ganti bahasa; hanya penilaian mapel Bahasa Inggris yang memang berbahasa Inggris. Teks antarmuka baru → tambahkan terjemahannya ke `kamus2.js`. Wadir = Vice Mudir (bukan Director).
