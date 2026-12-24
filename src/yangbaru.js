@@ -9,9 +9,12 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
-  { v: "v10.3", tgl: "24 Des 2026", penting: false,
+  { v: "v10.4", tgl: "24 Des 2026", penting: false,
     staf: ["Kitab baru di Maktabah: Al-Waraqat (ushul fiqih), berharakat dan diterjemah. Terjemahnya disusun dengan bantuan AI, perlu dicek kembali."],
     wali: ["Kitab baru di Maktabah: Al-Waraqat (ushul fiqih), berharakat dan diterjemah. Terjemahnya disusun dengan bantuan AI, perlu dicek kembali."] },
+  { v: "v10.3", tgl: "24 Des 2026", penting: false,
+    staf: ["Kasyifatus Saja dilengkapi: bagian yang dulu ditandai titik-titik kini dimuat dengan terjemahnya.", "Kitab fiqih yang sudah menjadi bacaan teks tidak lagi menampilkan foto halaman lama, jadi aplikasi lebih ringan."],
+    wali: [] },
   { v: "v10.2", tgl: "24 Des 2026", penting: false,
     staf: ["Al-Baiquniyah sekarang muncul di daftar Maktabah (bidang Hadits)."],
     wali: ["Al-Baiquniyah sekarang muncul di daftar Maktabah (bidang Hadits)."] },
