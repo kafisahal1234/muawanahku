@@ -1,4 +1,4 @@
-# ghr2 | Golongan Orang Tertipu: Ahli Ibadah (lanjutan) | أَرْبَابُ الْعِبَادَةِ: الزُّهَّادُ وَأَصْحَابُ النَّوَافِلِ
+# ghr2 | Golongan Orang Tertipu: Ahli Ibadah (lanjutan) (bagian 1) | أَرْبَابُ الْعِبَادَةِ: الزُّهَّادُ وَأَصْحَابُ النَّوَافِلِ
 الَّتِيْ رَتَّبْنَاهَا فِيْهَا، وَإِنَّمَا الْغَرَضُ الْآنَ الْإِشَارَةُ إِلٰى مَجَامِعِ مَا سَبَقَ فِي الْكُتُبِ.
 yang kami susun di dalamnya. Tujuan sekarang hanyalah menunjuk kepada ringkasan apa yang telah lalu dalam kitab-kitab itu.
 وَفِرْقَةٌ أُخْرٰى زَهِدَتْ فِي الْمَالِ وَقَنِعَتْ مِنَ اللِّبَاسِ وَالطَّعَامِ بِالدُّوْنِ وَمِنَ الْمَسْكَنِ بِالْمَسَاجِدِ، وَظَنَّتْ أَنَّهَا أَدْرَكَتْ رُتْبَةَ الزُّهَّادِ، وَهُوَ مَعَ ذٰلِكَ رَاغِبٌ فِي الرِّيَاسَةِ وَالْجَاهِ إِمَّا بِالْعِلْمِ أَوْ بِالْوَعْظِ أَوْ بِمُجَرَّدِ الزُّهْدِ،
@@ -27,6 +27,7 @@ dan menyangka ibadah lahir memberatkan timbangan kebaikannya. Alangkah jauhnya. 
 Kemudian orang tertipu ini, dengan buruk akhlaknya kepada manusia, kasarnya, dan kotornya batin, tidak lepas dari riya' dan cinta pujian. Bila dikatakan kepadanya, "Engkau pasak bumi, wali Allah, dan kekasih-Nya," ia gembira, membenarkannya, dan bertambah tertipu,
 وَظَنَّ أَنَّ تَزْكِيَةَ النَّاسِ لَهُ دَلِيْلٌ عَلٰى كَوْنِهِ مَرْضِيًّا عِنْدَ اللهِ، وَلَا يَدْرِيْ أَنَّ ذٰلِكَ لِجَهْلِ النَّاسِ بِخَبَائِثِ بَاطِنِهِ.
 menyangka pujian orang kepadanya dalil bahwa ia diridhai Allah, tanpa tahu itu karena manusia tidak tahu keburukan batinnya.
+# ghr2 | Golongan Orang Tertipu: Ahli Ibadah (lanjutan) (bagian 2) | أَرْبَابُ الْعِبَادَةِ: الزُّهَّادُ وَأَصْحَابُ النَّوَافِلِ
 وَفِرْقَةٌ أُخْرٰى حَرَصَتْ عَلَى النَّوَافِلِ وَلَمْ يَعْظُمِ اعْتِدَادُهَا بِالْفَرَائِضِ، تَرٰى أَحَدَهُمْ يَفْرَحُ بِصَلَاةِ الضُّحٰى وَبِصَلَاةِ اللَّيْلِ وَأَمْثَالِ هٰذِهِ النَّوَافِلِ،
 Golongan lain bersemangat pada yang sunnah dan tidak begitu menghargai yang fardhu. Engkau melihat salah seorang mereka gembira dengan shalat Dhuha, shalat malam, dan sunnah semacam itu,
 وَلَا يَجِدُ لِلْفَرِيْضَةِ لَذَّةً وَلَا يَشْتَدُّ حِرْصُهُ عَلَى الْمُبَادَرَةِ بِهَا فِيْ أَوَّلِ الْوَقْتِ، وَيَنْسٰى قَوْلَهُ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ فِيْمَا يَرْوِيْهِ عَنْ رَبِّهِ: «مَا تَقَرَّبَ الْمُتَقَرِّبُوْنَ إِلَيَّ بِمِثْلِ أَدَاءِ مَا افْتَرَضْتُ عَلَيْهِمْ».
@@ -59,7 +60,7 @@ Termasuk darinya sibuk dengan mazhab dan khilafiyah fiqih bagi orang yang masih 
 sebab maksud fiqih ialah mengetahui apa yang diperlukan orang lain dalam urusannya, sedang mengetahui apa yang ia sendiri perlukan pada hatinya lebih utama baginya.
 إِلَّا أَنَّ حُبَّ الرِّيَاسَةِ وَالْجَاهِ وَلَذَّةَ الْمُبَاهَاةِ وَقَهْرَ الْأَقْرَانِ وَالتَّقَدُّمَ عَلَيْهِمْ يُعْمِيْ عَلَيْهِ حَتّٰى يَغْتَرَّ بِهِ مَعَ نَفْسِهِ، وَيَظُنَّ أَنَّهُ مَشْغُوْلٌ بِهَمِّ دِيْنِهِ.
 Hanya saja cinta kepemimpinan dan kedudukan, lezatnya berbangga, mengalahkan rekan, dan mendahului mereka membutakannya sehingga ia tertipu olehnya bersama dirinya dan menyangka sibuk dengan urusan agamanya.
-# ghr2 | Golongan Orang Tertipu: Kaum Sufi | الصِّنْفُ الثَّالِثُ: الْمُتَصَوِّفَةُ
+# ghr2 | Golongan Orang Tertipu: Kaum Sufi (bagian 1) | الصِّنْفُ الثَّالِثُ: الْمُتَصَوِّفَةُ
 الصِّنْفُ الثَّالِثُ: الْمُتَصَوِّفَةُ. وَمَا أَغْلَبَ الْغُرُوْرَ عَلَيْهِمْ، وَالْمُغْتَرُّوْنَ مِنْهُمْ فِرَقٌ كَثِيْرَةٌ.
 Kelompok ketiga: orang-orang yang mengaku sufi. Betapa dominannya tipu daya atas mereka, dan yang tertipu di antara mereka banyak golongan.
 فَفِرْقَةٌ مِنْهُمْ، وَهُمْ مُتَصَوِّفَةُ أَهْلِ الزَّمَانِ إِلَّا مَنْ عَصَمَهُ اللهُ، اغْتَرُّوْا بِالزِّيِّ وَالْهَيْئَةِ وَالْمَنْطِقِ،
@@ -100,6 +101,7 @@ tetapi ingin menampakkan tasawuf dan tidak bisa tidak harus berhias dengan pakai
 dan memakai pakaian yang lebih mewah daripada sutra. Salah seorang mereka menyangka bersama itu ia sufi hanya karena warna baju dan tambalannya,
 وَنَسِيَ أَنَّهُمْ إِنَّمَا لَوَّنُوا الثِّيَابَ لِئَلَّا يَطُوْلَ عَلَيْهِمْ غَسْلُهَا كُلَّ سَاعَةٍ لِإِزَالَةِ الْوَسَخِ، وَإِنَّمَا لَبِسُوا الْمُرَقَّعَاتِ إِذْ كَانَتْ ثِيَابُهُمْ مُخَرَّقَةً فَكَانُوْا يُرَقِّعُوْنَهَا وَلَا يَلْبَسُوْنَ الْجَدِيْدَ.
 dan lupa bahwa para sufi mewarnai pakaian agar tidak repot sering mencucinya untuk menghilangkan kotoran, dan memakai tambalan karena pakaian mereka robek lalu ditambal, bukan memakai yang baru.
+# ghr2 | Golongan Orang Tertipu: Kaum Sufi (bagian 2) | الصِّنْفُ الثَّالِثُ: الْمُتَصَوِّفَةُ
 فَأَمَّا تَقْطِيْعُ الْفُوَطِ الرَّقِيْقَةِ قِطْعَةً قِطْعَةً وَخِيَاطَةُ الْمُرَقَّعَاتِ مِنْهَا فَمِنْ أَيْنَ يُشْبِهُ مَا اعْتَادُوْهُ؟
 Adapun memotong-motong kain halus lalu menjahit baju tambalan darinya, di mana miripnya dengan kebiasaan mereka?
 فَهٰؤُلَاءِ أَظْهَرُ حَمَاقَةً مِنْ كَافَّةِ الْمَغْرُوْرِيْنَ، فَإِنَّهُمْ يَتَنَعَّمُوْنَ بِنَفِيْسِ الثِّيَابِ وَلَذِيْذِ الْأَطْعِمَةِ وَيَطْلُبُوْنَ رَغَدَ الْعَيْشِ،
@@ -138,6 +140,7 @@ Kami terjun ke dunia hanya dengan badan, sedang hati kami menetap di hadirat rub
 Mereka mengaku telah naik dari derajat awam, tidak perlu lagi memperbaiki jiwa dengan amal badan, dan syahwat tidak menghalangi mereka dari jalan Allah karena kuatnya mereka,
 وَيَرْفَعُوْنَ دَرَجَةَ أَنْفُسِهِمْ عَلٰى دَرَجَةِ الْأَنْبِيَاءِ عَلَيْهِمُ الصَّلَاةُ وَالسَّلَامُ، إِذْ كَانَتْ تَصُدُّهُمْ عَنْ طَرِيْقِ اللهِ خَطِيْئَةٌ وَاحِدَةٌ حَتّٰى كَانُوْا يَبْكُوْنَ عَلَيْهَا وَيَنُوْحُوْنَ سِنِيْنَ مُتَوَالِيَةً.
 serta mengangkat derajat diri di atas derajat para nabi 'alaihimush shalatu was salam, karena para nabi dihalangi dari jalan Allah oleh satu kesalahan sampai menangisinya dan meratap bertahun-tahun berturut-turut.
+# ghr2 | Golongan Orang Tertipu: Kaum Sufi (bagian 3) | الصِّنْفُ الثَّالِثُ: الْمُتَصَوِّفَةُ
 وَأَصْنَافُ غُرُوْرِ أَهْلِ الْإِبَاحَةِ مِنَ الْمُتَشَبِّهِيْنَ بِالصُّوْفِيَّةِ لَا تُحْصٰى، وَكُلُّ ذٰلِكَ بِنَاءٌ عَلٰى أَغَالِيْطَ وَوَسَاوِسَ يَخْدَعُهُمُ الشَّيْطَانُ بِهَا لِاشْتِغَالِهِمْ بِالْمُجَاهَدَةِ قَبْلَ إِحْكَامِ الْعِلْمِ،
 Jenis tipu daya penganut serba boleh yang menyerupai sufi tidak terhitung, dan semuanya dibangun atas kekeliruan dan was-was yang dengannya setan menipu mereka, karena mereka sibuk mujahadah sebelum mematangkan ilmu,
 وَمِنْ غَيْرِ اقْتِدَاءٍ بِشَيْخٍ مُتْقِنٍ فِي الدِّيْنِ وَالْعِلْمِ صَالِحٍ لِلِاقْتِدَاءِ بِهِ، وَإِحْصَاءُ أَصْنَافِهِمْ يَطُوْلُ.
@@ -180,6 +183,7 @@ Kemudian mereka mengumpulkan dari yang haram dan syubhat lalu membelanjakannya u
 Sebagian mengambil harta penguasa untuk membelanjai mereka, sebagian mengambilnya untuk membelanjai kaum sufi di jalan haji seraya mengaku tujuannya kebajikan dan infak,
 وَبَاعِثُ جَمِيْعِهِمُ الرِّيَاءُ وَالسُّمْعَةُ. وَآيَةُ ذٰلِكَ إِهْمَالُهُمْ لِجَمِيْعِ أَوَامِرِ اللهِ تَعَالٰى عَلَيْهِمْ ظَاهِرًا وَبَاطِنًا وَرِضَاهُمْ بِأَخْذِ الْحَرَامِ وَالْإِنْفَاقِ مِنْهُ.
 padahal pendorong semuanya riya' dan ingin dikenal. Tandanya mereka menelantarkan seluruh perintah Allah Ta'ala atas diri mereka, lahir dan batin, serta rela mengambil yang haram dan berinfak darinya.
+# ghr2 | Golongan Orang Tertipu: Kaum Sufi (bagian 4) | الصِّنْفُ الثَّالِثُ: الْمُتَصَوِّفَةُ
 وَمِثَالُ مَنْ يُنْفِقُ الْحَرَامَ فِيْ طَرِيْقِ الْحَجِّ لِإِرَادَةِ الْخَيْرِ كَمَنْ يَعْمُرُ مَسَاجِدَ اللهِ فَيُطَيِّنُهَا بِالْعَذِرَةِ وَيَزْعُمُ أَنَّ قَصْدَهُ الْعِمَارَةُ.
 Perumpamaan orang yang membelanjakan harta haram di jalan haji dengan maksud kebaikan seperti orang yang memakmurkan masjid Allah lalu melumurinya dengan kotoran manusia seraya mengaku bermaksud memakmurkan.
 وَفِرْقَةٌ أُخْرَى اشْتَغَلُوْا بِالْمُجَاهَدَةِ وَتَهْذِيْبِ الْأَخْلَاقِ وَتَطْهِيْرِ النَّفْسِ مِنْ عُيُوْبِهَا، وَصَارُوْا يَتَعَمَّقُوْنَ فِيْهَا،
@@ -220,6 +224,7 @@ Maka Ibrahim 'alaihis salam ketika melihat kerajaan langit, sebagaimana firman-N
 Pada awal setiap yang ditemuinya terbayang baginya bahwa ia telah sampai, lalu disingkapkan bahwa di baliknya ada perkara lain, maka ia naik kepadanya dan berkata telah sampai, lalu disingkapkan yang di baliknya,
 حَتّٰى وَصَلَ إِلَى الْحِجَابِ الْأَقْرَبِ الَّذِيْ لَا وُصُوْلَ إِلَّا بَعْدَهُ، فَقَالَ: {6:78|هذا أكبر}.
 sampai ia sampai pada hijab terdekat yang tidak ada sampai kecuali sesudahnya, lalu ia berkata, «Ini lebih besar.»
+# ghr2 | Golongan Orang Tertipu: Kaum Sufi (bagian 5) | الصِّنْفُ الثَّالِثُ: الْمُتَصَوِّفَةُ
 فَلَمَّا ظَهَرَ لَهُ أَنَّهُ مَعَ عِظَمِهِ غَيْرُ خَالٍ عَنِ الْهُوِيِّ فِيْ حَضِيْضِ النَّقْصِ وَالِانْحِطَاطِ عَنْ ذُرْوَةِ الْكَمَالِ قَالَ: {6:76|لا أحب الآفلين}، إِلٰى أَنْ قَالَ: {6:79|إني وجهت وجهي للذي فطر السماوات والأرض}.
 Ketika tampak baginya bahwa dengan kebesarannya ia tidak lepas dari jatuh ke lembah kekurangan dan turun dari puncak kesempurnaan, ia berkata, «Aku tidak suka kepada yang terbenam,» sampai berkata, «Aku hadapkan wajahku (hanya) kepada Yang menciptakan langit dan bumi.»
 وَسَالِكُ هٰذِهِ الطَّرِيْقِ قَدْ يَغْتَرُّ فِي الْوُقُوْفِ عَلٰى بَعْضِ هٰذِهِ الْحُجُبِ، وَقَدْ يَغْتَرُّ بِالْحِجَابِ الْأَوَّلِ.

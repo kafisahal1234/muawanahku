@@ -1,4 +1,4 @@
-# ghr2 | Golongan Orang Tertipu: Para Ulama (lanjutan) | أَهْلُ الْعِلْمِ (تَابِعٌ)
+# ghr2 | Golongan Orang Tertipu: Para Ulama (lanjutan) (bagian 1) | أَهْلُ الْعِلْمِ (تَابِعٌ)
 وَلَقَدْ كَانَ فِيْ غُنْيَةٍ عَنِ الطَّعْنِ فِيْهِ. وَلَعَلَّهُ يَحْكِيْ مِنَ الْكَلَامِ الْمُزَيَّفِ مَا يَزِيْدُ تَزْيِيْفَهُ فَيَعْزِيْهِ إِلٰى قَائِلِهِ، وَمَا يَسْتَحْسِنُهُ فَلَعَلَّهُ لَا يَعْزِيْهِ إِلَيْهِ لِيُظَنَّ أَنَّهُ مِنْ كَلَامِهِ،
 Padahal ia tidak perlu mencelanya. Mungkin ia menukil ucapan yang lemah, yang kelemahannya bertambah, lalu menyandarkannya kepada pengucapnya, sedang yang ia anggap bagus mungkin tidak ia sandarkan agar disangka ucapannya sendiri,
 فَيَنْقُلُهُ بِعَيْنِهِ كَالسَّارِقِ لَهُ، أَوْ يُغَيِّرُهُ أَدْنٰى تَغْيِيْرٍ كَالَّذِيْ يَسْرِقُ قَمِيْصًا فَيَتَّخِذُهُ قَبَاءً حَتّٰى لَا يُعْرَفَ أَنَّهُ مَسْرُوْقٌ.
@@ -33,6 +33,7 @@ Siapa gembira dengan kebaikannya dan sedih dengan keburukannya, keadaannya dihar
 Kita berlindung kepada Allah dari lalai dan tertipu, serta dari mengetahui aib tersembunyi tetapi membiarkannya. Inilah tipu daya orang yang meraih ilmu penting tetapi kurang dalam mengamalkan ilmu.
 وَلْنَذْكُرِ الْآنَ غُرُوْرَ الَّذِيْنَ قَنِعُوْا مِنَ الْعُلُوْمِ بِمَا لَا يُهِمُّهُمْ وَتَرَكُوا الْمُهِمَّ وَهُمْ بِهِ مُغْتَرُّوْنَ إِمَّا لِاسْتِغْنَائِهِمْ عَنْ أَصْلِ ذٰلِكَ الْعِلْمِ وَإِمَّا لِاقْتِصَارِهِمْ عَلَيْهِ.
 Sekarang marilah kita sebut tipu daya orang yang puas dengan ilmu yang tidak penting bagi mereka, meninggalkan yang penting, dan tertipu olehnya, entah karena tidak memerlukan pokok ilmu itu atau karena membatasi diri padanya.
+# ghr2 | Golongan Orang Tertipu: Para Ulama (lanjutan) (bagian 2) | أَهْلُ الْعِلْمِ (تَابِعٌ)
 فَمِنْهُمْ فِرْقَةٌ اقْتَصَرُوْا عَلٰى عِلْمِ الْفَتَاوِيْ فِي الْحُكُوْمَاتِ وَالْخُصُوْمَاتِ وَتَفَاصِيْلِ الْمُعَامَلَاتِ الدُّنْيَوِيَّةِ الْجَارِيَةِ بَيْنَ الْخَلْقِ لِمَصَالِحِ الْعِبَادِ،
 Di antara mereka ada golongan yang membatasi diri pada ilmu fatwa dalam perkara hukum, persengketaan, dan rincian muamalah dunia yang berlaku di antara manusia demi kemaslahatan hamba,
 وَخَصَّصُوا اسْمَ الْفِقْهِ بِهَا وَسَمَّوْهُ الْفِقْهَ وَعِلْمَ الْمَذَاهِبِ، وَرُبَّمَا ضَيَّعُوْا مَعَ ذٰلِكَ الْأَعْمَالَ الظَّاهِرَةَ وَالْبَاطِنَةَ،
@@ -83,6 +84,7 @@ sedang ia tidak tahu bahwa fiqih itu ialah pemahaman tentang Allah, mengenal sif
 sebab Allah Ta'ala berfirman, «Mengapa sebagian dari setiap golongan di antara mereka tidak pergi untuk memperdalam pengetahuan agama mereka dan untuk memberi peringatan kepada kaumnya apabila mereka telah kembali, agar mereka dapat menjaga dirinya?» Sedang yang menghasilkan peringatan bukan ilmu ini,
 فَإِنَّ مَقْصُوْدَ هٰذَا الْعِلْمِ حِفْظُ الْأَمْوَالِ بِشُرُوْطِ الْمُعَامَلَاتِ، وَحِفْظُ الْأَبْدَانِ بِالْأَمْوَالِ وَبِدَفْعِ الْقَتْلِ وَالْجِرَاحَاتِ.
 sebab tujuan ilmu ini menjaga harta dengan syarat muamalah, serta menjaga badan dengan harta dan dengan menolak pembunuhan serta luka.
+# ghr2 | Golongan Orang Tertipu: Para Ulama (lanjutan) (bagian 3) | أَهْلُ الْعِلْمِ (تَابِعٌ)
 وَالْمَالُ فِيْ طَرِيْقِ اللهِ آلَةٌ، وَالْبَدَنُ مَرْكَبٌ، وَإِنَّمَا الْعِلْمُ الْمُهِمُّ هُوَ مَعْرِفَةُ سُلُوْكِ الطَّرِيْقِ وَقَطْعِ عَقَبَاتِ الْقَلْبِ الَّتِيْ هِيَ الصِّفَاتُ الْمَذْمُوْمَةُ،
 Dalam jalan menuju Allah harta adalah alat dan badan adalah kendaraan. Ilmu yang penting ialah mengetahui cara menempuh jalan dan melewati rintangan hati, yaitu sifat-sifat tercela,
 فَهِيَ الْحِجَابُ بَيْنَ الْعَبْدِ وَبَيْنَ اللهِ تَعَالٰى، وَإِذَا مَاتَ مُلَوَّثًا بِتِلْكَ الصِّفَاتِ كَانَ مَحْجُوْبًا عَنِ اللهِ.
@@ -131,6 +133,7 @@ Mereka terperdaya karena tidak mencurigai pendapatnya sendiri dan tidak lebih du
 Adapun golongan yang benar, tipu dayanya karena menyangka debat adalah perkara terpenting dan pendekatan paling utama dalam agama Allah,
 وَزَعَمَتْ أَنَّهُ لَا يَتِمُّ لِأَحَدٍ دِيْنُهُ مَا لَمْ يَفْحَصْ وَيَبْحَثْ، وَأَنَّ مَنْ صَدَّقَ اللهَ وَرَسُوْلَهُ مِنْ غَيْرِ بَحْثٍ وَتَحْرِيْرِ دَلِيْلٍ فَلَيْسَ بِمُؤْمِنٍ أَوْ لَيْسَ كَامِلَ الْإِيْمَانِ وَلَا مُقَرَّبٍ عِنْدَ اللهِ.
 dan mengaku agama seseorang tidak sempurna selama tidak meneliti dan membahas, dan orang yang membenarkan Allah serta Rasul-Nya tanpa pembahasan dan merumuskan dalil bukan mukmin, atau tidak sempurna imannya, dan tidak dekat di sisi Allah.
+# ghr2 | Golongan Orang Tertipu: Para Ulama (lanjutan) (bagian 4) | أَهْلُ الْعِلْمِ (تَابِعٌ)
 فَلِهٰذَا الظَّنِّ الْفَاسِدِ قَطَعَتْ أَعْمَارَهَا فِيْ تَعَلُّمِ الْجَدَلِ وَالْبَحْثِ عَنِ الْمَقَالَاتِ وَهَذَيَانَاتِ الْمُبْتَدِعَةِ وَمُنَاقَضَاتِهِمْ،
 Karena sangkaan rusak ini mereka menghabiskan umur mempelajari debat, meneliti pendapat, ocehan ahli bid'ah, dan pertentangannya,
 وَأَهْمَلُوْا أَنْفُسَهُمْ وَقُلُوْبَهُمْ حَتّٰى عَمِيَتْ عَلَيْهِمْ ذُنُوْبُهُمْ وَخَطَايَاهُمُ الظَّاهِرَةُ وَالْبَاطِنَةُ،
@@ -187,6 +190,7 @@ Golongan lain sibuk dengan nasihat dan peringatan. Yang tertinggi di antara mere
 Mereka tertipu, menyangka bahwa bila membicarakan sifat ini dan mengajak manusia kepadanya, mereka telah bersifat dengannya,
 وَهُمْ مُنْفَكُّوْنَ عَنْهَا عِنْدَ اللهِ إِلَّا عَنْ قَدْرٍ يَسِيْرٍ لَا يَنْفَكُّ عَنْهُ عَوَامُّ الْمُسْلِمِيْنَ.
 padahal di sisi Allah mereka kosong darinya kecuali sedikit yang tidak lepas dari kaum muslimin awam.
+# ghr2 | Golongan Orang Tertipu: Para Ulama (lanjutan) (bagian 5) | أَهْلُ الْعِلْمِ (تَابِعٌ)
 وَغُرُوْرُ هٰؤُلَاءِ أَشَدُّ الْغُرُوْرِ لِأَنَّهُمْ يُعْجَبُوْنَ بِأَنْفُسِهِمْ غَايَةَ الْإِعْجَابِ، وَيَظُنُّوْنَ أَنَّهُمْ مَا تَبَحَّرُوْا فِيْ عِلْمِ الْمَحَبَّةِ إِلَّا وَهُمْ مُحِبُّوْنَ لِلّٰهِ،
 Tipu daya mereka paling berat karena mereka sangat ujub dengan diri dan menyangka tidaklah mendalami ilmu cinta melainkan karena mereka mencintai Allah,
 وَمَا قَدَرُوْا عَلٰى تَحْقِيْقِ دَقَائِقِ الْإِخْلَاصِ إِلَّا وَهُمْ مُخْلِصُوْنَ، وَمَا وَقَعُوْا عَلٰى خَفَايَا عُيُوْبِ النَّفْسِ إِلَّا وَهُمْ عَنْهَا مُنَزَّهُوْنَ،
@@ -235,6 +239,7 @@ Orang cerdas menguji diri dengan sifat ini, menuntutnya dengan hakikat, dan tida
 sedang orang tertipu berbaik sangka pada dirinya. Bila tutup disingkap di akhirat, mereka dipermalukan, bahkan dicampakkan ke neraka lalu ususnya terburai, salah seorang berputar membawanya seperti keledai berputar pada penggilingan,
 كَمَا وَرَدَ بِهِ الْخَبَرُ، لِأَنَّهُمْ يَأْمُرُوْنَ بِالْخَيْرِ وَلَا يَأْتُوْنَهُ وَيَنْهَوْنَ عَنِ الشَّرِّ وَيَأْتُوْنَهُ.
 sebagaimana disebut dalam khabar, sebab mereka menyuruh kebaikan tetapi tidak mengerjakannya dan melarang keburukan tetapi mengerjakannya.
+# ghr2 | Golongan Orang Tertipu: Para Ulama (lanjutan) (bagian 6) | أَهْلُ الْعِلْمِ (تَابِعٌ)
 وَإِنَّمَا وَقَعَ الْغُرُوْرُ لِهٰؤُلَاءِ مِنْ حَيْثُ إِنَّهُمْ يُصَادِفُوْنَ فِيْ قُلُوْبِهِمْ شَيْئًا ضَعِيْفًا مِنْ أُصُوْلِ هٰذِهِ الْمَعَانِيْ، وَهُوَ حُبُّ اللهِ وَالْخَوْفُ مِنْهُ وَالرِّضَا بِفِعْلِهِ،
 Tipu daya terjadi pada mereka karena mereka menemukan dalam hati sesuatu yang lemah dari pokok makna ini, yaitu cinta kepada Allah, takut kepada-Nya, dan ridha dengan perbuatan-Nya,
 ثُمَّ قَدَرُوْا مَعَ ذٰلِكَ عَلٰى وَصْفِ الْمَنَازِلِ الْعَالِيَةِ فِيْ هٰذِهِ الْمَعَانِيْ، فَظَنُّوْا أَنَّهُمْ مَا قَدَرُوْا عَلٰى وَصْفِ ذٰلِكَ وَمَا رَزَقَهُمُ اللهُ عِلْمَهُ وَمَا نَفَعَ النَّاسَ بِكَلَامِهِمْ فِيْهَا إِلَّا لِاتِّصَافِهِمْ بِهَا،

@@ -305,7 +305,10 @@ BAG = [("muqad", "Muqaddimah", "خُطْبَةُ الْكِتَابِ"), ("ilmu1
        ("kbr12", "Sombong dan Ujub: Bencana Ujub", "بَيَانُ آفَةِ الْعُجْبِ"),
        ("kbr13", "Sombong dan Ujub: Hakikat Ujub dan Idlal", "بَيَانُ حَقِيْقَةِ الْعُجْبِ وَالْإِدْلَالِ وَحَدِّهِمَا"),
        ("kbr14", "Sombong dan Ujub: Pengobatan Ujub Secara Garis Besar", "بَيَانُ عِلَاجِ الْعُجْبِ عَلَى الْجُمْلَةِ"),
-       ("kbr15", "Sombong dan Ujub: Macam-macam Ujub dan Pengobatannya", "بَيَانُ أَقْسَامِ مَا بِهِ الْعُجْبُ وَتَفْصِيْلِ عِلَاجِهِ")]
+       ("kbr15", "Sombong dan Ujub: Macam-macam Ujub dan Pengobatannya", "بَيَانُ أَقْسَامِ مَا بِهِ الْعُجْبُ وَتَفْصِيْلِ عِلَاجِهِ"),
+       ("ghr0", "Tipu Daya: Pembukaan", "خُطْبَةُ كِتَابِ ذَمِّ الْغُرُوْرِ"),
+       ("ghr1", "Tipu Daya: Celaan, Hakikat, dan Contohnya", "بَيَانُ ذَمِّ الْغُرُوْرِ وَحَقِيْقَتِهِ"),
+       ("ghr2", "Tipu Daya: Golongan Orang Tertipu", "بَيَانُ أَصْنَافِ الْمُغْتَرِّيْنَ")]
 d = {"id": "ihya", "judul": "Ihya' Ulumiddin", "ar": "إِحْيَاءُ عُلُوْمِ الدِّيْنِ", "satuan": "Halaman", "bagian": [{"id": i, "j": j, "ar": a, "fasal": [f["n"] for f in fasal if f["b"] == i]} for i, j, a in BAG if any(f["b"] == i for f in fasal)],
      "fasal": [{k: v for k, v in f.items() if k != "b"} for f in fasal]}
 OUT = os.path.join(D, "../../../src/kitab_ihya.js")

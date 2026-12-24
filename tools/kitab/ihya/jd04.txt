@@ -1,4 +1,4 @@
-# ghr2 | Golongan Orang Tertipu: Para Ulama | بَيَانُ أَصْنَافِ الْمُغْتَرِّيْنَ: أَهْلُ الْعِلْمِ
+# ghr2 | Golongan Orang Tertipu: Para Ulama (bagian 1) | بَيَانُ أَصْنَافِ الْمُغْتَرِّيْنَ: أَهْلُ الْعِلْمِ
 اَلصِّنْفُ الْأَوَّلُ: أَهْلُ الْعِلْمِ. وَالْمُغْتَرُّوْنَ مِنْهُمْ فِرَقٌ. فَفِرْقَةٌ أَحْكَمُوا الْعُلُوْمَ الشَّرْعِيَّةَ وَالْعَقْلِيَّةَ وَتَعَمَّقُوْا فِيْهَا وَاشْتَغَلُوْا بِهَا، وَأَهْمَلُوْا تَفَقُّدَ الْجَوَارِحِ وَحِفْظَهَا عَنِ الْمَعَاصِيْ وَإِلْزَامَهَا الطَّاعَاتِ،
 Kelompok pertama: ahli ilmu. Yang tertipu di antara mereka beberapa golongan. Satu golongan menguasai ilmu syariat dan akal, mendalaminya dan sibuk dengannya, tetapi tidak memeriksa anggota badan, tidak menjaganya dari maksiat, dan tidak mengharuskannya taat.
 وَاغْتَرُّوْا بِعِلْمِهِمْ وَظَنُّوْا أَنَّهُمْ عِنْدَ اللهِ بِمَكَانٍ، وَأَنَّهُمْ قَدْ بَلَغُوْا مِنَ الْعِلْمِ مَبْلَغًا لَا يُعَذِّبُ اللهُ مِثْلَهُمْ بَلْ يَقْبَلُ فِي الْخَلْقِ شَفَاعَتَهُمْ، وَأَنَّهُ لَا يُطَالِبُهُمْ بِذُنُوْبِهِمْ وَخَطَايَاهُمْ لِكَرَامَتِهِمْ عَلَى اللهِ.
@@ -37,6 +37,7 @@ Bila ia cerdas, ia berkata kepada setan, "Kau ingatkan aku keutamaan orang alim 
 Seperti firman-Nya Ta'ala, «maka perumpamaannya seperti anjing,» dan firman-Nya, «Perumpamaan orang-orang yang diberi tugas membawa Taurat, kemudian mereka tidak membawanya (tidak mengamalkannya) adalah seperti keledai yang membawa kitab-kitab yang tebal.»
 فَأَيُّ خِزْيٍ أَعْظَمُ مِنَ التَّمْثِيْلِ بِالْكَلْبِ وَالْحِمَارِ؟
 Kehinaan mana yang lebih besar daripada diumpamakan anjing dan keledai?
+# ghr2 | Golongan Orang Tertipu: Para Ulama (bagian 2) | بَيَانُ أَصْنَافِ الْمُغْتَرِّيْنَ: أَهْلُ الْعِلْمِ
 وَقَدْ قَالَ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ: «مَنِ ازْدَادَ عِلْمًا وَلَمْ يَزْدَدْ هُدًى لَمْ يَزْدَدْ مِنَ اللهِ إِلَّا بُعْدًا».
 Beliau shallallahu 'alaihi wa sallam bersabda, «Siapa bertambah ilmunya tetapi tidak bertambah petunjuknya, ia hanya bertambah jauh dari Allah.» (Al-'Iraqi: telah disebut dalam Kitab Ilmu.)
 وَقَالَ أَيْضًا: «يُلْقَى الْعَالِمُ فِي النَّارِ فَتَنْدَلِقُ أَقْتَابُهُ فَيَدُوْرُ بِهَا فِي النَّارِ كَمَا يَدُوْرُ الْحِمَارُ فِي الرَّحٰى».
@@ -77,6 +78,7 @@ Memang, orang yang hanya tahu warna, rupa, dan nama singa mungkin tidak takut ke
 Siapa mengenal Allah Ta'ala tahu dari sifat-Nya bahwa Dia dapat membinasakan seluruh alam tanpa peduli, dan tahu dirinya tunduk di bawah kuasa Zat yang andai membinasakan ribuan orang seperti dirinya dan mengekalkan siksa atas mereka selama-lamanya, itu tidak berpengaruh sedikit pun pada-Nya, tidak diliputi iba dan tidak gelisah karenanya.
 وَلِذٰلِكَ قَالَ تَعَالٰى: {35:28|إنما يخشى الله من عباده العلماء}، وَفَاتِحَةُ الزَّبُوْرِ: رَأْسُ الْحِكْمَةِ خَشْيَةُ اللهِ.
 Karena itu Allah Ta'ala berfirman, «Sesungguhnya yang takut kepada Allah di antara hamba-hamba-Nya hanyalah para ulama,» dan pembuka Zabur, "Pangkal hikmah ialah takut kepada Allah."
+# ghr2 | Golongan Orang Tertipu: Para Ulama (bagian 3) | بَيَانُ أَصْنَافِ الْمُغْتَرِّيْنَ: أَهْلُ الْعِلْمِ
 وَقَالَ ابْنُ مَسْعُوْدٍ: كَفٰى بِخَشْيَةِ اللهِ عِلْمًا وَكَفٰى بِالِاغْتِرَارِ بِاللهِ جَهْلًا.
 Ibnu Mas'ud berkata, "Cukuplah takut kepada Allah sebagai ilmu, dan cukuplah tertipu tentang Allah sebagai kebodohan."
 وَاسْتَفْتَى الْحَسَنُ عَنْ مَسْأَلَةٍ فَأَجَابَ فَقِيْلَ لَهُ: إِنَّ فُقَهَاءَنَا لَا يَقُوْلُوْنَ ذٰلِكَ. فَقَالَ: وَهَلْ رَأَيْتَ فَقِيْهًا قَطُّ؟ اَلْفَقِيْهُ: اَلْقَائِمُ لَيْلَهُ، اَلصَّائِمُ نَهَارَهُ، اَلزَّاهِدُ فِي الدُّنْيَا.
@@ -117,6 +119,7 @@ Sebab persemaian maksiat ialah akhlak tercela di hati. Siapa tidak membersihkan 
 Bahkan ia seperti orang sakit kudis yang disuruh mengoles salep dan meminum obat. Salep untuk menghilangkan yang di luar, obat untuk memutus sumbernya dari dalam,
 فَقَنِعَ بِالطِّلَاءِ وَتَرَكَ الدَّوَاءَ وَبَقِيَ يَتَنَاوَلُ مَا يَزِيْدُ فِي الْمَادَّةِ، فَلَا يَزَالُ يَطْلِي الظَّاهِرَ وَالْجَرَبُ دَائِمٌ بِهِ يَتَفَجَّرُ مِنَ الْمَادَّةِ الَّتِيْ فِي الْبَاطِنِ.
 tetapi ia puas dengan salep, meninggalkan obat, dan terus memakan yang menambah sumbernya, sehingga ia terus mengoles bagian luar sedang kudisnya terus ada, memancar dari sumber di dalam.
+# ghr2 | Golongan Orang Tertipu: Para Ulama (bagian 4) | بَيَانُ أَصْنَافِ الْمُغْتَرِّيْنَ: أَهْلُ الْعِلْمِ
 وَفِرْقَةٌ أُخْرٰى عَلِمُوْا أَنَّ هٰذِهِ الْأَخْلَاقَ الْبَاطِنَةَ مَذْمُوْمَةٌ مِنْ جِهَةِ الشَّرْعِ، إِلَّا أَنَّهُمْ لِعُجْبِهِمْ بِأَنْفُسِهِمْ يَظُنُّوْنَ أَنَّهُمْ مُنْفَكُّوْنَ عَنْهَا،
 Golongan lain tahu bahwa akhlak batin ini tercela menurut syariat, tetapi karena ujub mereka menyangka dirinya bebas darinya,
 وَأَنَّهُمْ أَرْفَعُ عِنْدَ اللهِ مِنْ أَنْ يَبْتَلِيَهُمْ بِذٰلِكَ، وَإِنَّمَا يَبْتَلِيْ بِهِ الْعَوَامَّ دُوْنَ مَنْ بَلَغَ مَبْلَغَهُمْ فِي الْعِلْمِ، فَأَمَّا هُمْ فَأَعْظَمُ عِنْدَ اللهِ مِنْ أَنْ يَبْتَلِيَهُمْ.
@@ -153,6 +156,7 @@ Andai tujuannya kebaikan manusia, ia gembira dengan kebaikan mereka di tangan si
 Mungkin hal ini diingatkan kepadanya, tetapi setan tetap tidak membiarkannya dan berkata, "Itu karena bila mereka mendapat petunjuk lewat aku, pahala dan ganjaran untukku. Gembiraku hanya karena pahala Allah, bukan karena manusia menerima ucapanku."
 هٰذَا مَا يَظُنُّهُ بِنَفْسِهِ، وَاللهُ مُطَّلِعٌ مِنْ ضَمِيْرِهِ عَلٰى أَنَّهُ لَوْ أَخْبَرَهُ نَبِيٌّ بِأَنَّ ثَوَابَهُ فِي الْخُمُوْلِ وَإِخْفَاءِ الْعِلْمِ أَكْثَرُ مِنْ ثَوَابِهِ فِي الْإِظْهَارِ، وَحُبِسَ مَعَ ذٰلِكَ فِيْ سِجْنٍ وَقُيِّدَ بِالسَّلَاسِلِ، لَاحْتَالَ فِيْ هَدْمِ السِّجْنِ وَحَلِّ السَّلَاسِلِ حَتّٰى يَرْجِعَ إِلٰى مَوْضِعِهِ الَّذِيْ بِهِ تَظْهَرُ رِيَاسَتُهُ مِنْ تَدْرِيْسٍ أَوْ وَعْظٍ أَوْ غَيْرِهِ.
 Itulah sangkaannya tentang dirinya, padahal Allah melihat dari isi hatinya bahwa andai seorang nabi mengabarinya pahalanya dalam tidak dikenal dan menyembunyikan ilmu lebih banyak daripada menampakkannya, lalu ia dipenjara dan dirantai, niscaya ia mencari akal merobohkan penjara dan melepas rantai agar kembali ke tempat yang menampakkan kepemimpinannya, seperti mengajar, memberi nasihat, atau lainnya.
+# ghr2 | Golongan Orang Tertipu: Para Ulama (bagian 5) | بَيَانُ أَصْنَافِ الْمُغْتَرِّيْنَ: أَهْلُ الْعِلْمِ
 وَكَذٰلِكَ يَدْخُلُ عَلَى السُّلْطَانِ وَيَتَوَدَّدُ إِلَيْهِ وَيُثْنِيْ عَلَيْهِ وَيَتَوَاضَعُ لَهُ، وَإِذَا خَطَرَ لَهُ أَنَّ التَّوَاضُعَ لِلسَّلَاطِيْنِ الظَّلَمَةِ حَرَامٌ قَالَ لَهُ الشَّيْطَانُ: هَيْهَاتَ! إِنَّمَا ذٰلِكَ عِنْدَ الطَّمَعِ فِيْ مَالِهِمْ،
 Demikian pula ia masuk menemui penguasa, mencari kasih sayangnya, memujinya, dan merendah kepadanya. Bila terlintas bahwa merendah kepada penguasa zalim haram, setan berkata, "Jauh sekali! Itu hanya bila mengharap hartanya.
 فَأَمَّا أَنْتَ فَغَرَضُكَ أَنْ تَشْفَعَ لِلْمُسْلِمِيْنَ وَتَدْفَعَ الضَّرَرَ عَنْهُمْ وَتَدْفَعَ شَرَّ أَعْدَائِكَ عَنْ نَفْسِكَ.
@@ -195,6 +199,7 @@ Perumpamaannya seperti orang yang ingin membersihkan tanaman dari rumput, ia ber
 padahal dari akar rumput tumbuh cabang halus yang menjalar di bawah tanah, yang dibiarkannya seraya menyangka telah dicabut,
 فَإِذَا هُوَ بِهَا فِيْ غَفْلَتِهِ وَقَدْ نَبَتَتْ وَقَوِيَتْ وَأَفْسَدَتْ أُصُوْلَ الزَّرْعِ مِنْ حَيْثُ لَا يَدْرِيْ.
 lalu tiba-tiba dalam kelalaiannya rumput itu tumbuh, menguat, dan merusak akar tanaman tanpa ia ketahui.
+# ghr2 | Golongan Orang Tertipu: Para Ulama (bagian 6) | بَيَانُ أَصْنَافِ الْمُغْتَرِّيْنَ: أَهْلُ الْعِلْمِ
 فَكَذٰلِكَ الْعَالِمُ قَدْ يَفْعَلُ جَمِيْعَ ذٰلِكَ وَيَذْهَلُ عَنِ الْمُرَاقَبَةِ لِلْخَفَايَا وَالتَّفَقُّدِ لِلدَّفَائِنِ، فَتَرَاهُ يُسْهِرُ لَيْلَهُ وَنَهَارَهُ فِيْ جَمْعِ الْعُلُوْمِ وَتَرْتِيْبِهَا وَتَحْسِيْنِ أَلْفَاظِهَا وَجَمْعِ التَّصَانِيْفِ فِيْهَا،
 Demikian pula orang alim bisa mengerjakan semua itu tetapi lalai mengawasi yang tersembunyi dan memeriksa yang terpendam, sehingga engkau melihatnya begadang siang malam menghimpun ilmu, menyusunnya, memperindah lafaznya, dan mengumpulkan karangan tentangnya,
 وَهُوَ يَرٰى أَنَّ بَاعِثَهُ الْحِرْصُ عَلٰى إِظْهَارِ دِيْنِ اللهِ وَنَشْرِ شَرِيْعَتِهِ، وَلَعَلَّ بَاعِثَهُ الْخَفِيَّ هُوَ طَلَبُ الذِّكْرِ وَانْتِشَارِ الصِّيْتِ فِي الْأَطْرَافِ وَكَثْرَةِ الرِّحْلَةِ إِلَيْهِ مِنَ الْآفَاقِ،

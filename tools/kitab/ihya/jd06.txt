@@ -1,4 +1,4 @@
-# ghr2 | Golongan Orang Tertipu: Ahli Hadits, Bahasa, dan Fiqih | أَهْلُ الْعِلْمِ: الْمُحَدِّثُوْنَ وَاللُّغَوِيُّوْنَ
+# ghr2 | Golongan Orang Tertipu: Ahli Hadits, Bahasa, dan Fiqih (bagian 1) | أَهْلُ الْعِلْمِ: الْمُحَدِّثُوْنَ وَاللُّغَوِيُّوْنَ
 وَفِرْقَةٌ أُخْرٰى اسْتَغْرَقُوْا أَوْقَاتَهُمْ فِيْ عِلْمِ الْحَدِيْثِ، أَعْنِيْ فِيْ سَمَاعِهِ وَجَمْعِ الرِّوَايَاتِ الْكَثِيْرَةِ مِنْهُ وَطَلَبِ الْأَسَانِيْدِ الْغَرِيْبَةِ الْعَالِيَةِ،
 Golongan lain menghabiskan waktunya pada ilmu hadits, maksudku pada mendengarnya, menghimpun banyak riwayatnya, dan mencari sanad yang gharib lagi tinggi.
 فَهِمَّةُ أَحَدِهِمْ أَنْ يَدُوْرَ فِي الْبِلَادِ وَيَرَى الشُّيُوْخَ لِيَقُوْلَ: أَنَا أَرْوِيْ عَنْ فُلَانٍ، وَلَقَدْ رَأَيْتُ فُلَانًا، وَمَعِيْ مِنَ الْإِسْنَادِ مَا لَيْسَ مَعَ غَيْرِيْ.
@@ -37,6 +37,7 @@ Jadi hadits terjaga dengan hatimu atau dengan kitabmu. Kitabmu mengingatkan apa 
 Bila engkau tidak menghafal dengan hati maupun kitab, hanya lewat di telingamu suara tanpa makna lalu engkau meninggalkan majelis, kemudian melihat naskah syekh itu dan memungkinkan isinya telah diubah atau berbeda satu huruf dari naskah yang kaudengar,
 لَمْ يَجُزْ لَكَ أَنْ تَقُوْلَ: سَمِعْتُ هٰذَا الْكِتَابَ، فَإِنَّكَ لَا تَدْرِيْ لَعَلَّكَ لَمْ تَسْمَعْ مَا فِيْهِ، بَلْ سَمِعْتَ شَيْئًا يُخَالِفُ مَا فِيْهِ وَلَوْ فِيْ كَلِمَةٍ.
 engkau tidak boleh berkata, "Aku mendengar kitab ini," sebab engkau tidak tahu barangkali engkau tidak mendengar isinya, bahkan mendengar sesuatu yang menyelisihi isinya walau pada satu kata.
+# ghr2 | Golongan Orang Tertipu: Ahli Hadits, Bahasa, dan Fiqih (bagian 2) | أَهْلُ الْعِلْمِ: الْمُحَدِّثُوْنَ وَاللُّغَوِيُّوْنَ
 فَإِذَا لَمْ يَكُنْ مَعَكَ حِفْظٌ بِقَلْبِكَ وَلَا نُسْخَةٌ صَحِيْحَةٌ اسْتَوْثَقْتَ عَلَيْهَا لِتُقَابِلَ بِهَا فَمِنْ أَيْنَ تَعْلَمُ أَنَّكَ سَمِعْتَ ذٰلِكَ؟ وَقَدْ قَالَ اللهُ تَعَالٰى: {17:36|ولا تقف ما ليس لك به علم}.
 Bila engkau tidak punya hafalan dan tidak punya naskah sahih yang kaujaga untuk dicocokkan, dari mana engkau tahu bahwa engkau mendengarnya? Allah Ta'ala berfirman, «Dan janganlah kamu mengikuti sesuatu yang tidak kamu ketahui.»
 وَقَوْلُ الشُّيُوْخِ كُلِّهِمْ فِيْ هٰذَا الزَّمَانِ: إِنَّا سَمِعْنَا مَا فِيْ هٰذَا الْكِتَابِ، إِذَا لَمْ يُوْجَدِ الشَّرْطُ الَّذِيْ ذَكَرْنَاهُ فَهُوَ كَذِبٌ صَرِيْحٌ.
@@ -77,6 +78,7 @@ Andai mereka mendengar sesuai syarat, mereka tetap tertipu karena membatasi diri
 Bahkan orang yang dari hadits bermaksud menempuh jalan akhirat dan menempuh jalannya mungkin cukup dengan satu hadits seumur hidupnya.
 كَمَا رُوِيَ عَنْ بَعْضِ الشُّيُوْخِ أَنَّهُ حَضَرَ مَجْلِسَ السَّمَاعِ فَكَانَ أَوَّلَ حَدِيْثٍ رُوِيَ قَوْلُهُ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ: «مِنْ حُسْنِ إِسْلَامِ الْمَرْءِ تَرْكُهُ مَا لَا يَعْنِيْهِ»، فَقَامَ وَقَالَ: يَكْفِيْنِيْ هٰذَا حَتّٰى أَفْرُغَ مِنْهُ ثُمَّ أَسْمَعَ غَيْرَهُ.
 Sebagaimana diriwayatkan dari seorang syekh bahwa ia hadir di majelis hadits dan hadits pertama yang diriwayatkan ialah sabda beliau shallallahu 'alaihi wa sallam, «Di antara baiknya Islam seseorang ialah meninggalkan yang tidak penting baginya,» (Al-'Iraqi: diriwayatkan At-Tirmidzi, ia berkata gharib, dan Ibnu Majah dari Abu Hurairah.) lalu ia berdiri dan berkata, "Ini cukup bagiku sampai aku selesai darinya, baru aku mendengar yang lain."
+# ghr2 | Golongan Orang Tertipu: Ahli Hadits, Bahasa, dan Fiqih (bagian 3) | أَهْلُ الْعِلْمِ: الْمُحَدِّثُوْنَ وَاللُّغَوِيُّوْنَ
 فَهٰكَذَا يَكُوْنُ سَمَاعُ الْأَكْيَاسِ الَّذِيْنَ يَحْذَرُوْنَ الْغُرُوْرَ.
 Demikianlah mendengarnya orang cerdas yang waspada dari tipu daya.
 وَفِرْقَةٌ أُخْرٰى اشْتَغَلُوْا بِعِلْمِ النَّحْوِ وَاللُّغَةِ وَالشِّعْرِ وَغَرِيْبِ اللُّغَةِ وَاغْتَرُّوْا بِهِ، وَزَعَمُوْا أَنَّهُمْ قَدْ غُفِرَ لَهُمْ وَأَنَّهُمْ مِنْ عِمَادِ الْأُمَّةِ، إِذْ قِوَامُ الدِّيْنِ بِالْكِتَابِ وَالسُّنَّةِ وَقِوَامُ الْكِتَابِ وَالسُّنَّةِ بِعِلْمِ اللُّغَةِ وَالنَّحْوِ،
@@ -115,6 +117,7 @@ lalu melampauinya kepada yang di baliknya sampai mencapai inti amal, menuntut ha
 Inilah tujuan yang dilayani oleh seluruh ilmu syariat. Ilmu lainnya pelayan, sarana, kulit, dan tempat singgah baginya,
 وَكُلُّ مَنْ لَمْ يَبْلُغِ الْمَقْصِدَ فَقَدْ خَابَ سَوَاءٌ كَانَ فِي الْمَنْزِلِ الْقَرِيْبِ أَوْ فِي الْمَنْزِلِ الْبَعِيْدِ.
 dan siapa tidak sampai tujuan telah gagal, baik ia di tempat singgah yang dekat maupun jauh.
+# ghr2 | Golongan Orang Tertipu: Ahli Hadits, Bahasa, dan Fiqih (bagian 4) | أَهْلُ الْعِلْمِ: الْمُحَدِّثُوْنَ وَاللُّغَوِيُّوْنَ
 وَهٰذِهِ الْعُلُوْمُ لَمَّا كَانَتْ مُتَعَلِّقَةً بِعُلُوْمِ الشَّرْعِ اغْتَرَّ بِهَا أَرْبَابُهَا، فَأَمَّا عِلْمُ الطِّبِّ وَالْحِسَابِ وَالصِّنَاعَاتِ وَمَا يُعْلَمُ أَنَّهُ لَيْسَ مِنْ عُلُوْمِ الشَّرْعِ فَلَا يَعْتَقِدُ أَصْحَابُهَا أَنَّهُمْ يَنَالُوْنَ الْمَغْفِرَةَ بِهَا مِنْ حَيْثُ إِنَّهَا عُلُوْمٌ،
 Ilmu-ilmu ini karena berkaitan dengan ilmu syariat, pemiliknya tertipu dengannya. Adapun ilmu kedokteran, hitung, industri, dan yang diketahui bukan ilmu syariat, pemiliknya tidak meyakini mendapat ampunan karenanya sebagai ilmu,
 فَكَانَ الْغُرُوْرُ بِهَا أَقَلَّ مِنَ الْغُرُوْرِ بِعُلُوْمِ الشَّرْعِ، لِأَنَّ الْعُلُوْمَ الشَّرْعِيَّةَ مُشْتَرِكَةٌ فِيْ أَنَّهَا مَحْمُوْدَةٌ كَمَا يُشَارِكُ الْقِشْرُ اللُّبَّ فِيْ كَوْنِهِ مَحْمُوْدًا،
@@ -155,6 +158,7 @@ maka tidak ada bedanya antara ini dan pemerasan, sebab arti pemerasan ialah meny
 Meminta di tempat yang menimbulkan malu dan riya' adalah memukul hati dengan cambuk, dan tidak ada beda antara memukul batin dan memukul lahir di sisi Allah Ta'ala, sebab batin di sisi Allah Ta'ala adalah lahir.
 وَإِنَّمَا حَاكِمُ الدُّنْيَا هُوَ الَّذِيْ يَحْكُمُ بِالْمِلْكِ بِظَاهِرِ قَوْلِهِ: وَهَبْتُ، لِأَنَّهُ لَا يُمْكِنُهُ الْوُقُوْفُ عَلٰى مَا فِي الْقَلْبِ.
 Hakim dunialah yang memutuskan kepemilikan dengan lahir ucapan "aku hibahkan", karena ia tidak bisa mengetahui isi hati.
+# ghr2 | Golongan Orang Tertipu: Ahli Hadits, Bahasa, dan Fiqih (bagian 5) | أَهْلُ الْعِلْمِ: الْمُحَدِّثُوْنَ وَاللُّغَوِيُّوْنَ
 وَكَذٰلِكَ مَنْ يُعْطِي اتِّقَاءً لِشَرِّ لِسَانِهِ أَوْ لِشَرِّ سِعَايَتِهِ فَهُوَ حَرَامٌ عَلَيْهِ، وَكَذٰلِكَ كُلُّ مَالٍ يُؤْخَذُ عَلٰى هٰذَا الْوَجْهِ فَهُوَ حَرَامٌ.
 Demikian pula orang yang memberi demi menghindari kejahatan lisan atau aduannya, itu haram bagi penerimanya, dan setiap harta yang diambil dengan cara ini haram.
 أَلَا تَرٰى مَا جَاءَ فِيْ قِصَّةِ دَاوُدَ عَلَيْهِ السَّلَامُ حَيْثُ قَالَ بَعْدَ أَنْ غُفِرَ لَهُ: يَا رَبِّ كَيْفَ لِيْ بِخَصْمِيْ؟ فَأُمِرَ بِالِاسْتِحْلَالِ مِنْهُ وَكَانَ مَيْتًا،
