@@ -842,3 +842,5 @@ v9.38 juga: menu **saling terhubung** — hasil Sambung Ayat → Al-Qur'an / taf
 **v14.9 (24 Des 2026), Minhajul 'Abidin tahap 9**: halal berlebihan, mengobati dunia, setan, manusia, nafsu. `betul_9.py`, `t9`. Sisa tahap: sisa nafsu, 'awaridh, bawa'its, qawadih, syukur dan khatimah.
 
 **v14.10 (24 Des 2026), Ihya' Kitab Celaan Kikir dan Cinta Harta**: n 1211–1261, `bkh0`–`bkh12`, `ja01`–`ja13`.
+
+**v15.1 (24 Des 2026), Minhajul 'Abidin tahap 10**: rekap empat anggota dan sifat, rangkuman dunia, manusia, setan, nafsu; Tanjakan Ketiga lengkap. `betul_10.py`, `t10`. Sisa tahap: 'awaridh, bawa'its, qawadih, syukur dan khatimah.
