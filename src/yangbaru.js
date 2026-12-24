@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v11.9", tgl: "24 Des 2026", penting: false,
+    staf: ["Maktabah diperbaiki: paragraf yang tampil dua kali di Bidayatul Hidayah dibuang, dan terjemah yang terpotong di 'Umdatul Ahkam, Fathul Qarib, dan Al-Ajurumiyah dilengkapi."],
+    wali: ["Maktabah diperbaiki: paragraf yang tampil dua kali di Bidayatul Hidayah dibuang, dan terjemah yang terpotong di 'Umdatul Ahkam, Fathul Qarib, dan Al-Ajurumiyah dilengkapi."] },
   { v: "v11.8", tgl: "24 Des 2026", penting: false,
     staf: ["Maktabah: Adabud Dunya wad Din, mukadimah dan bab 1 (akal dan hawa nafsu), berharakat dan diterjemah. Bab berikutnya menyusul."],
     wali: ["Maktabah: Adabud Dunya wad Din, mukadimah dan bab 1 (akal dan hawa nafsu), berharakat dan diterjemah. Bab berikutnya menyusul."] },
