@@ -24,6 +24,8 @@ import { FAN, fanById, PENGARANG, KITAB, kitabById, STATUS } from "./maktabah_da
 import { KataAr, LapisPena, BilahAlat, LembarLapor, pecahKata, jumlahKata, sisaKurung, WARNA_STB, TEBAL } from "./maktabah_coret.js"; // v8.50
 import { kunciCoret, pasangGeser, siapkanCoret, coretBerubah, bukaCoret, tutupCoret, pantauCoret, ketCoret } from "./coret_akun.js"; // v9.21
 import { halamanDari, hapusHarakat, normAr, angkaArab } from "./maktabah_isi.js"; // v8.59
+import { cetakan, halamanCetak, cariHalaman } from "./halaman_cetak.js"; // v16.10
+import { GESER_CETAK } from "./halaman_cetak_isi.js";
 export { hapusHarakat };
 import { paragraf } from "./paragraf.js"; // v8.51
 import { Terkait } from "./terkait.js";
@@ -54,7 +56,7 @@ const bacaAtur = () => { const a = { ...ATUR0, ...LS.baca("mq:mk-atur2", {}) };
   if (a.malam) { if (!temaKitab()) setTemaKitab("gelap"); a.malam = 0; LS.tulis("mq:mk-atur2", a); } return a; };
 // ---------- riwayat & simpanan ----------
 export const riwayat = () => LS.baca("mq:mk-akhir", []);
-function catatAkhir(k, n, judul) { const l = riwayat().filter(x => x.k !== k); l.unshift({ k, n, j: judul, t: Date.now() }); LS.tulis("mq:mk-akhir", l.slice(0, 8)); }
+function catatAkhir(k, n, judul, s) { const l = riwayat().filter(x => x.k !== k); l.unshift({ k, n, s, j: judul, t: Date.now() }); LS.tulis("mq:mk-akhir", l.slice(0, 8)); }
 const simpanan = () => LS.baca("mq:mk-simpan", []);
 
 // ---------- isi kitab → halaman ----------
@@ -241,7 +243,7 @@ export function MaktabahKitab({ k }) {
   const bab = T ? T.bagian.map(([j, ar, n, jml]) => [n, j, ar, jml]) : hal ? [...new Map(hal.map(h => [h.bab, h])).values()].map(h => [h.n, h.bab, h.babAr, hal.filter(x => x.bab === h.bab).length]) : [], jmlHal = T ? T.hal : hal ? (k === "arbain" ? 42 : hal.length) : 0;
   const lain = daftarKitab().filter(x => x.k !== k && (x.fan === m.fan || x.pg === m.pg)).slice(0, 8);
   const info = [["Judul lengkap", m.jl], ["Judul Arab", m.jlAr, 1], ["Pengarang", p.nama], ["Wafat", p.wafat], ["Asal", p.asal], ["Bidang ilmu", f.j], ["Mazhab", m.mazhab], ["Jenis karya", m.jenis],
-    ["Hubungan karya", m.hub], ["Bahasa", m.status === "rujukan" || (T && m.status !== "lengkap" && !m.terjemah) ? "Arab" : T && m.status !== "lengkap" ? "Arab, terjemah Indonesia dipasang bertahap" : "Arab, dengan terjemah Indonesia"], ["Isi", m.isi], ["Sumber teks", m.sumber],
+    ["Hubungan karya", m.hub], ["Halaman", ketCetak(cetakan(m.k))], ["Bahasa", m.status === "rujukan" || (T && m.status !== "lengkap" && !m.terjemah) ? "Arab" : T && m.status !== "lengkap" ? "Arab, terjemah Indonesia dipasang bertahap" : "Arab, dengan terjemah Indonesia"], ["Isi", m.isi], ["Sumber teks", m.sumber],
     ["Hak distribusi", m.k === "tafsirkemenag" ? "Data resmi Kementerian Agama RI" : T && m.status !== "lengkap" ? "Karya ulama klasik, bebas hak cipta" : "Karya ulama klasik, bebas hak cipta. Terjemah & penjelasan disusun dengan bantuan AI."]].filter(x => x[1]);
   return html`<div class="mk">
     <${Kepala} judul=${m.judul} sub=${f.j} kanan=${html`<button type="button" class="mk-ib" aria-label="Cari" onClick=${() => nav.go("maktabah")}><${Icon} n="search" s=${20} /></button>`} />
@@ -298,7 +300,9 @@ export function MaktabahPengarang({ id }) {
 pasangGeser([["jalalain", 1, 0, 1], ["riyadh", 1, 0, 1], ["bulugh", 1, 0, 1], ["arbain", 1, 0, 1], ["ihya", 1, 0, 19], ["ihya", 2, 19, 27], ["ihya", 3, 46, 22], ["ihya", 4, 68, 19],
   ["nashaih", 1, "pecah", [8, 2, 3, 10, 11, 5, 10, 10, 11, 13, 9, 13, 11, 11, 13, 11, 13, 15, 12, 9, 8, 10, 5, 5, 9, 9, 12], [...Array(258).keys()]],
   ["nashaih", 2, "pecah", Array(258).fill(1), [0,3,8,10,13,14,19,24,28,33,37,39,46,52,54,59,63,66,70,73,76,79,81,85,87,90,92,95,97,100,105,105,109,110,112,114,117,119,122,124,127,127,128,129,131,132,133,136,138,138,140,141,143,145,146,148,150,151,153,154,156,158,160,163,164,165,167,168,169,170,172,173,173,175,177,179,179,179,180,181,182,183,184,186,186,187,189,190,191,191,192,193,194,194,195,196,198,199,201,202,203,204,205,205,207,208,208,209,210,211,213,214,216,217,218,219,220,221,222,223,223,224,225,225,226,227,228,229,230,230,231,232,233,234,235,236,237,238,238,239,241,242,243,243,245,245,246,247,247,247,248,249,249,250,251,251,251,251,252,252,253,254,255,256,257,257,257,258,258,258,258,258,258]],
-  ["ayyuhal", 1, "pecah", [4, 18, 9, 8, 11, 14, 13, 16, 8, 1], [0, 3, 4, 8, 10, 14, 18, 22, 24, 28, 31, 34, 39, 43, 46, 50, 52, 55, 58, 61, 64, 68, 70, 73, 77, 80, 86, 90, 93, 96, 100, 101]]]);
+  ["ayyuhal", 1, "pecah", [4, 18, 9, 8, 11, 14, 13, 16, 8, 1], [0, 3, 4, 8, 10, 14, 18, 22, 24, 28, 31, 34, 39, 43, 46, 50, 52, 55, 58, 61, 64, 68, 70, 73, 77, 80, 86, 90, 93, 96, 100, 101]], ...GESER_CETAK]);
+const ketCetak = c => (c ? `Mengikuti cetakan ${c.ed}, halaman ${c.hal[0][0]}–${c.hal[c.hal.length - 1][0]}` : "");
+const Pengantar = ({ h, tr }) => ((h.pengantar || []).length && tr ? html`<div class="mk-pengantar">${h.pengantar.map(t => html`<p>${t}</p>`)}</div>` : null);
 // satu halaman kitab; digambar ulang hanya bila isinya sendiri berubah (menggulir, ganti nomor halaman, dan stabilo di halaman lain tidak menyentuhnya)
 // bait: ukuran huruf seragam per halaman agar dua belahan bait muat sebaris. Dipanggil sebelum layar digambar dan sebelum posisi gulir
 // ditetapkan, jadi halaman tidak berubah tinggi di depan mata. Semua ukuran dibaca dulu, baru ditulis (tidak bolak-balik).
@@ -332,19 +336,20 @@ class Lembaran extends Component {
   shouldComponentUpdate(b) { const a = this.props; this.aksi = b.aksi; return TETAP_SAMA.some(x => a[x] !== b[x]) || JSON.stringify(a.warna) !== JSON.stringify(b.warna) || JSON.stringify(a.pena) !== JSON.stringify(b.pena); }
   render({ i, h, m, tr, hk, uk, huruf, tanda, catat, warna, pena, lw, garis, rapat, bel, kuis, aksi }) {
     this.aksi = aksi; const at = { harakat: hk }, A = () => this.aksi;
-    const lain = [h.jelas ? ["Penjelasan lengkap", () => nav.go("kitabFasal", { k: h.jelas.k, n: h.jelas.n })] : null,
+    const isi = h.di || [h], untuk = (u, t) => (isi.length > 1 ? `${t}: ${u.judul}` : t); // halaman cetak bisa memuat beberapa fasal
+    const lain = [...isi.map(u => (u.jelas ? [untuk(u, "Penjelasan lengkap"), () => nav.go("kitabFasal", { k: u.jelas.k, n: u.jelas.n })] : null)),
       h.kait ? [h.kait.t, () => nav.go("maktabahBaca", { k: h.kait.k, n: h.kait.n })] : null,
       h.dz ? ["Buka di Dzikir & Doa", () => nav.go("dzikirBaca", h.dz)] : null,
-      h.tj ? ["Pelajaran Tajwid", () => nav.go("tajwidBab", { id: h.tj })] : null,
+      ...isi.map(u => (u.tj ? [untuk(u, "Pelajaran Tajwid"), () => nav.go("tajwidBab", { id: u.tj })] : null)),
       h.qs ? ["Baca di Al-Qur'an", () => nav.go("quranAyat", { s: h.qs, a: 1 })] : null, h.qs ? ["Tafsir Kemenag", () => nav.go("tafsirAyat", { s: h.qs, a: 1 })] : null, [catat ? "Ubah catatan" : "Tulis catatan", () => A().catat(i)]].filter(Boolean);
     return html`<article class=${"mk-hal" + (tanda ? " ditandai" : "")} id=${"mkh-" + i} data-i=${i} data-pas=${[uk, huruf, hk, tr, rapat].join("|")} style=${`--wk:${warnaKitab(m)}`}>
       <button type="button" class="mk-flag" aria-label="Laporkan salah ketik" onClick=${() => A().lapor(i)}><${Icon} n="flag" s=${17} w=${1.8} /></button>
       <button type="button" class="mk-tanda" aria-label=${tanda ? "Hapus tanda halaman" : "Tandai halaman"} onClick=${() => A().tanda(i)}><${Icon} n="bookmark" s=${20} w=${1.8} /></button>
       <div class="mk-hal-ats" dir="rtl"><span class="mk-hal-kitab">${hapusHarakat(m.ar)}</span><span class="mk-hal-bab">${h.kepala || h.babAr ? hapusHarakat(h.kepala || h.babAr) : h.bab}</span></div>
       ${h.ke ? null : html`<${JudulHal} h=${h} hk=${hk} />`}
-      ${(h.pengantar || []).length && tr ? html`<div class="mk-pengantar">${h.pengantar.map(t => html`<p>${t}</p>`)}</div>` : null}
+      <${Pengantar} h=${h} tr=${tr} />
       ${h.blok.map((b, j) => { const key = i + "-" + j, wm = warna[key];
-        return html`<div class=${"mk-blok" + (b.matan ? " matan" : b.jd ? " jd" : "")} data-k=${key}>${b.tutup ? html`<p class="mk-tutup-l"><span>Penutup kitab</span></p>` : null}
+        return html`<div class=${"mk-blok" + (b.matan ? " matan" : b.jd ? " jd" : "")} data-k=${key}>${b.kpl ? html`<${JudulHal} h=${b.kpl} hk=${hk} /><${Pengantar} h=${b.kpl} tr=${tr} />` : null}${b.tutup ? html`<p class="mk-tutup-l"><span>Penutup kitab</span></p>` : null}
           ${b.bait ? html`<div class=${"mk-bait" + (b.syair ? " syair" : "")} dir="rtl">${b.syair ? null : html`<span class="mk-no">${angkaArab(b.no)}</span>`}<span class="mk-sp"><${KataAr} t=${b.bait[0]} atur=${at} warna=${wm} rapat=${rapat} /></span><span class="mk-sp"><${KataAr} t=${b.bait[1]} atur=${at} warna=${wm} rapat=${rapat} mulai=${jumlahKata(b.bait[0])} /></span></div>`
             : tr && b.tr ? (() => { let o = 0, kb = 0; return paragraf(b.ar, b.tr).map(pp => { const mu = o, d0 = kb; o += jumlahKata(pp.ar); kb = sisaKurung(pp.ar) + d0;
                 return html`<div class="mk-pp"><p class="mk-ar" dir="rtl"><${ArJudul} t=${pp.ar} kj=${mu ? 0 : b.kj} atur=${at} warna=${wm} rapat=${rapat} mulai=${mu} dalam0=${d0} /></p><p class="mk-tr" lang="id">${pp.tr}</p></div>`; }); })()
@@ -368,9 +373,10 @@ class Lembaran extends Component {
 }
 export function MaktabahBaca({ k, n, cari, b: blok, tr: terj, awal }) { // v8.59: b = indeks paragraf yang dituju (terjemah dibuka & disorot), tr = buka terjemahnya (larik = nomor n halaman lain yang ikut dibuka)
   useApp();
-  const { m, hal, err } = useIsi(k);
+  // v16.10 `hal` = halaman yang digambar (mengikuti cetakan bila kitabnya punya), `asli` = satuan fasal/bab untuk daftar isi, kuis, dan tautan
+  const { m, hal: asli, err } = useIsi(k), cet = cetakan(k), hal = useMemo(() => halamanCetak(k, asli), [asli]);
   const [atur, setAtur0] = useState(bacaAtur), hurufSt = useHurufKitab(atur.huruf), siap = !!hal && hurufSt !== "tunggu", [terbuka, setTerbuka] = useState({}), [hrk, setHrk] = useState({}), [kini, setKini] = useState(0), [lembar, setLembar] = useState(null), [, segar] = useState(0);
-  const akar = useRef(null), bagian = useMemo(() => (hal && sedangBelajar(k) ? bagianKitab(hal) : []), [hal, k]);
+  const akar = useRef(null), bagian = useMemo(() => (asli && sedangBelajar(k) ? bagianKitab(asli) : []), [asli, k]);
   const setAtur = o => { const x = { ...atur, ...o }; setAtur0(x); LS.tulis("mq:mk-atur2", x); };
   useMemo(() => siapkanCoret(k), [k]);
   const KS = kunciCoret("stb", k), KP = kunciCoret("pena", k), KT = kunciCoret("tanda", k), KC = kunciCoret("catat", k);
@@ -436,9 +442,9 @@ export function MaktabahBaca({ k, n, cari, b: blok, tr: terj, awal }) { // v8.59
   // HP diam beberapa detik). Halaman berikutnya & sebelumnya ditambahkan sebelum pembaca sampai ke sana; bila ditambahkan di atas,
   // posisi gulir disesuaikan pada saat yang sama sehingga baris yang sedang dibaca tidak bergeser.
   const [depan, setDepan] = useState(!!awal), [jen, setJen] = useState(null), tuju = useRef(null), jangkar = useRef(null), buka = i => ({ a: Math.max(0, i - 1), b: Math.min(hal.length - 1, i + 2) });
-  useLayoutEffect(() => { if (!siap) return; const i = Math.max(0, hal.findIndex(h => h.n === n)); setKini(i);
-    if (terj || blok != null) setTerbuka(o => { const x = { ...o, [i]: true }; if (Array.isArray(terj)) hal.forEach((h, j) => { if (terj.includes(h.n)) x[j] = true; }); return x; });
-    tuju.current = { i, blok, sorot: cari || blok != null, paksa: !awal }; setJen(buka(i)); }, [siap, n]);
+  useLayoutEffect(() => { if (!siap) return; const t = cariHalaman(hal, asli, n, blok), i = t.i; setKini(i);
+    if (terj || blok != null) setTerbuka(o => { const x = { ...o, [i]: true }; if (Array.isArray(terj)) hal.forEach((h, j) => { if (terj.includes(h.n) || (h.di || []).some(u => terj.includes(u.n))) x[j] = true; }); return x; });
+    tuju.current = { i, blok: t.blok, sorot: cari || blok != null, paksa: !awal }; setJen(buka(i)); }, [siap, n]);
   useLayoutEffect(() => {
     if (!jen || !akar.current) return;
     pasBait(akar.current);
@@ -467,7 +473,7 @@ export function MaktabahBaca({ k, n, cari, b: blok, tr: terj, awal }) { // v8.59
   // halaman yang sedang dibaca
   useEffect(() => {
     if (!jen || typeof IntersectionObserver === "undefined") return;
-    const io = new IntersectionObserver(es => { es.forEach(e => { if (e.isIntersecting) { if (e.target.dataset.depan) { setDepan(true); return; } setDepan(false); const i = +e.target.dataset.i; setKini(i); const h = hal[i]; if (h) catatAkhir(k, h.n, h.judul); } }); }, { rootMargin: "-22% 0px -74% 0px" });
+    const io = new IntersectionObserver(es => { es.forEach(e => { if (e.isIntersecting) { if (e.target.dataset.depan) { setDepan(true); return; } setDepan(false); const i = +e.target.dataset.i; setKini(i); const h = hal[i]; if (h) catatAkhir(k, h.n, h.judul, h.di && h.di[0].n); } }); }, { rootMargin: "-22% 0px -74% 0px" });
     (akar.current || document).querySelectorAll(".mk-hal,[data-depan]").forEach(el => io.observe(el));
     return () => io.disconnect();
   }, [jen]);
@@ -496,24 +502,30 @@ export function MaktabahBaca({ k, n, cari, b: blok, tr: terj, awal }) { // v8.59
   // v9.23 kitab yang sedang dipelajari: tombol "Selesai dibaca" di bawah halaman, ajakan kuis di halaman terakhir bagian yang sudah selesai
   const belajar = isiBelajar(k), aktif = !!belajar.t && m.src !== "teks", kuisDi = {};
   if (aktif) bagian.forEach(b => { if (b.hal.every(h => belajar["b" + h.n])) kuisDi[b.hal[b.hal.length - 1].n] = b; });
-  const togSelesai = i => { const h = hal[i], ya = !belajar["b" + h.n]; tandaiSelesai(k, h.n, ya); const r = ringkasBelajar(k, hal); segar(x => x + 1);
+  // halaman cetak: yang dicatat "sudah dibaca" adalah fasal/bab yang SELESAI di halaman itu
+  const tamatDi = h => (h.selesai || [h.n]), sudah = h => tamatDi(h).every(x => belajar["b" + x]), kuisHal = h => tamatDi(h).map(x => kuisDi[x]).find(Boolean);
+  const togSelesai = i => { const h = hal[i], ya = !sudah(h); tamatDi(h).forEach(x => tandaiSelesai(k, x, ya)); const r = ringkasBelajar(k, asli); segar(x => x + 1);
     if (ya && (r.tamat || r.hariIni.length === r.t)) toast(r.tamat ? "Alhamdulillah, seluruh kitab sudah dibaca" : "Target hari ini selesai", "ok"); };
   const huruf = hurufSt === "cadangan" ? HURUF[1][2] : (HURUF.find(h => h[0] === atur.huruf) || HURUF[0])[2], rapat = !alat;
   // warna stabilo satu halaman (hanya yang ada isinya)
   const warnaHal = i => { const o = {}; Object.keys(stb).forEach(key => { if (key.startsWith(i + "-")) o[key] = warnaBlok(key); }); if (pv && pv.key.startsWith(i + "-")) o[pv.key] = warnaBlok(pv.key); return o; };
   // isi berubah tinggi (terjemah dibuka, harakat, ukuran huruf): paragraf yang sedang terlihat tetap di tempatnya
   const tahan = () => { const l = akar.current ? [...akar.current.querySelectorAll(".mk-blok")] : [], el = l.find(x => x.getBoundingClientRect().bottom > 90); if (el) jangkar.current = { el, y: el.getBoundingClientRect().top }; };
-  const aksi = { lapor: i => tamu() ? toast("Masuk dengan akun pondok untuk melaporkan salah ketik", "info") : setLembar({ lapor: i }), tanda: togTanda, catat: i => setLembar({ catat: i }), selesai: togSelesai, kuis: i => nav.go("belajarKuis", { k, b: kuisDi[hal[i].n].id }),
+  const aksi = { lapor: i => tamu() ? toast("Masuk dengan akun pondok untuk melaporkan salah ketik", "info") : setLembar({ lapor: i }), tanda: togTanda, catat: i => setLembar({ catat: i }), selesai: togSelesai, kuis: i => nav.go("belajarKuis", { k, b: kuisHal(hal[i]).id }),
     buka: i => { tahan(); setTerbuka(o => ({ ...o, [i]: true })); }, tutup: i => { tahan(); atur.terj ? setAtur({ terj: 0 }) : setTerbuka(o => ({ ...o, [i]: false })); }, harakat: (i, v) => { tahan(); setHrk(o => ({ ...o, [i]: v })); } };
+  // daftar isi: per fasal/bab (asli); di kitab berhalaman cetak, ketukannya menuju halaman & paragraf awal fasal itu
+  const awalDi = x => cariHalaman(hal, asli, asli[x].n, 0), keIsi = cet ? (x, j) => { const t = awalDi(x); if (j) { const u = cariHalaman(hal, asli, asli[x].n, j); ke(u.i, u.blok); } else ke(t.i, t.blok); } : ke;
+  const nomorIsi = cet ? x => hal[awalDi(x).i].hlm : null;
+  const kiniIsi = cet ? Math.max(0, asli.indexOf((hal[kini] && hal[kini].di[0]) || asli[0])) : kini;
   return html`<div ref=${akar} class=${"mk mk-baca" + (alat ? " mk-alat-on" : "") + (alat && mode !== "geser" ? " mk-coret" : "") + (depan && !alat ? " mk-di-depan" : "")} style=${`--mk-uk:${atur.uk / 100};--mk-huruf:${huruf}`}>
-    <${Kepala} gelap judul=${m.judul} sub=${`${k === "arbain" ? 42 : hal.length} ${satuan(m)} · ${(PENGARANG[m.pg] || {}).nama || ""}`} kanan=${kanan} />
-    <div class=${lebar ? "mk-pc" : "mk-hp"}>${lebar ? html`<${PanelIsi} hal=${hal} kini=${kini} ke=${ke} />` : null}<div class="mk-halaman">
+    <${Kepala} gelap judul=${m.judul} sub=${`${k === "arbain" ? 42 : hal.length} ${cet ? "halaman" : satuan(m)} · ${(PENGARANG[m.pg] || {}).nama || ""}`} kanan=${kanan} />
+    <div class=${lebar ? "mk-pc" : "mk-hp"}>${lebar ? html`<${PanelIsi} hal=${asli} kini=${kiniIsi} ke=${keIsi} nomor=${nomorIsi} />` : null}<div class="mk-halaman">
       <i class="mk-ujung-a" aria-hidden="true"></i>
-      ${jen && jen.a === 0 ? html`<${BagianDepan} m=${m} hal=${hal} ke=${ke} />` : null}
+      ${jen && jen.a === 0 ? html`<${BagianDepan} m=${m} hal=${asli} ke=${keIsi} nomor=${nomorIsi} cet=${cet} />` : null}
       ${jen ? hal.slice(jen.a, jen.b + 1).map((h, x) => { const i = jen.a + x;
         return html`<${Lembaran} key=${i} i=${i} h=${h} m=${m} tr=${!!(atur.terj || terbuka[i])} hk=${!!(hrk[i] == null ? atur.harakat : hrk[i])} uk=${atur.uk} huruf=${huruf} tanda=${!!tanda[i]} catat=${catat[i] || ""}
           warna=${warnaHal(i)} pena=${pena[i]} lw=${pena[i] || garis ? lw : 0} garis=${garis && garis.i === i ? garis : null} rapat=${rapat}
-          bel=${aktif ? (belajar["b" + h.n] ? 2 : 1) : 0} kuis=${kuisDi[h.n] ? kuisDi[h.n].judul : ""} aksi=${aksi} />`; }) : null}
+          bel=${aktif && tamatDi(h).length ? (sudah(h) ? 2 : 1) : 0} kuis=${aktif && kuisHal(h) ? kuisHal(h).judul : ""} aksi=${aksi} />`; }) : null}
       <i class="mk-ujung-b" aria-hidden="true"></i>
       ${jen && jen.b === hal.length - 1 ? html`<div class="mk-tamat"><span dir="rtl">تَمَّتْ بِحَمْدِ اللهِ</span><small>Selesai · ${m.judul}</small>
         <button type="button" class="mk-btn2" onClick=${() => nav.go("maktabahKitab", { k })}>Info kitab & kitab terkait</button></div>` : null}
@@ -527,7 +539,7 @@ export function MaktabahBaca({ k, n, cari, b: blok, tr: terj, awal }) { // v8.59
     <button type="button" class="mk-fab putih" aria-label="Pena: garis atau coret" onClick=${() => bukaAlat("pena")}><${Icon} n="pen" s=${23} w=${2} /></button>
     <button type="button" class="mk-fab" aria-label="Stabilo" onClick=${() => bukaAlat("stabilo")}><${Icon} n="stabilo" s=${24} w=${2} /></button>`}
     ${lembar === "atur" ? html`<${LembarAtur} atur=${atur} setAtur=${o => { tahan(); setAtur(o); }} tutup=${() => setLembar(null)} />` : null}
-    ${lembar === "isi" ? html`<${LembarIsi} m=${m} hal=${hal} k=${k} ke=${ke} tutup=${() => setLembar(null)} />` : null}
+    ${lembar === "isi" ? html`<${LembarIsi} m=${m} hal=${hal} asli=${asli} k=${k} ke=${ke} keIsi=${keIsi} nomor=${nomorIsi} tutup=${() => setLembar(null)} />` : null}
     ${lembar && lembar.catat != null ? html`<${LembarCatat} k=${k} awal=${catat[lembar.catat] || ""} judul=${hal[lembar.catat] ? hal[lembar.catat].judul : ""} simpan=${t => { simpanCatat(lembar.catat, t); setLembar(null); }} tutup=${() => setLembar(null)} />` : null}
     ${lembar && lembar.lapor != null && hal[lembar.lapor] ? html`<${LembarLapor} m=${m} k=${k} h=${hal[lembar.lapor]} i=${lembar.lapor} tutup=${() => setLembar(null)} />` : null}
     ${lembar === "cari" ? html`<${LembarCari} hal=${hal} ke=${ke} awal=${cari} tutup=${() => setLembar(null)} />` : null}
@@ -562,7 +574,8 @@ function LembarCatat({ k, awal, judul, simpan, tutup }) {
 }
 // v8.70 PC: daftar isi selalu terbuka di samping halaman; bagian yang sedang dibaca disorot
 // Bagian depan kitab, seperti buku cetak: sampul → halaman judul → daftar isi. Tampil di atas halaman pertama.
-function BagianDepan({ m, hal, ke }) {
+function BagianDepan({ m, hal, ke, nomor, cet }) {
+  const no = i => (nomor ? nomor(i) : i + 1);
   const p = PENGARANG[m.pg] || {}, [buka, setBuka] = useState(""), [semua, setSemua] = useState(false);
   const bab = useMemo(() => { const x = new Map(); hal.forEach((h, i) => { if (h.ke) return; if (!x.has(h.bab)) x.set(h.bab, { j: h.bab, ar: h.babAr, l: [] }); x.get(h.bab).l.push(i); }); return [...x.values()]; }, [hal]);
   // pembukaan dan penutup diberi tanda sendiri; penutup yang berada di dalam bab terakhir (UJUNG/LETAK_TUTUP di ujung_kitab.js) ditulis sebagai baris tersendiri
@@ -570,10 +583,10 @@ function BagianDepan({ m, hal, ke }) {
   const tutup = useMemo(() => { for (let i = hal.length - 1; i >= 0 && i >= hal.length - 3; i--) { if (hal[i].ke) continue; const j = hal[i].blok.findIndex(b => b.tutup); if (j >= 0) return { i, j }; if (hal[i].jns === "tutup" && !/^penutup bab/i.test(hal[i].judul)) return { i, j: 0, bab: /^penutup/i.test(hal[i].bab) ? hal[i].bab : "" }; } return null; }, [hal]);
   const tanda = b => (b.j === buka0 && !/^pembukaan/i.test(b.j) ? "Pembukaan" : "");
   const satu = bab.length === 1, tampil = semua || bab.length <= 24 ? bab : bab.slice(0, 20); // kitab tanpa pembagian bab: langsung daftar fasalnya
-  const anak = l => l.map(i => html`<button type="button" key=${i} onClick=${() => ke(i)}><span>${hal[i].judul}</span><span>${i + 1}</span></button>`);
+  const anak = l => l.map(i => html`<button type="button" key=${i} onClick=${() => ke(i)}><span>${hal[i].judul}</span><span>${no(i)}</span></button>`);
   const g = PENGANTAR[m.k], letak = g && g.b && /^(aqidah)$/.test(m.k) ? "penutup" : "pembukaan"; // kata pengantar dari aplikasi, bukan muqaddimah pengarang
   const lompat = () => { const el = document.getElementById("mk-daftar-isi"); if (el) el.scrollIntoView({ block: "start" }); };
-  const ket = [["Jenis karya", [m.jenis, m.mazhab && "mazhab " + m.mazhab].filter(Boolean).join(", ")], ["Tentang kitab", m.hub], ["Pengarang wafat", [p.wafat, p.asal].filter(Boolean).join(", ")], ["Sumber teks", m.sumber]].filter(x => x[1]);
+  const ket = [["Jenis karya", [m.jenis, m.mazhab && "mazhab " + m.mazhab].filter(Boolean).join(", ")], ["Tentang kitab", m.hub], ["Pengarang wafat", [p.wafat, p.asal].filter(Boolean).join(", ")], ["Halaman", ketCetak(cet)], ["Sumber teks", m.sumber]].filter(x => x[1]);
   return html`<div style=${`--w:${warnaKitab(m)}`}>
     <section class="mk-dp-sampul" data-depan="1" aria-label=${"Sampul " + m.judul}><${Sampul} m=${m} besar />
       <div class="mk-dp-aksi"><button type="button" class="mk-btn2" onClick=${lompat}><${Icon} n="list" s=${18} />Daftar isi</button><button type="button" class="mk-btn" onClick=${() => ke(0)}><${Icon} n="bookopen" s=${18} />Mulai baca</button></div></section>
@@ -587,22 +600,23 @@ function BagianDepan({ m, hal, ke }) {
     <section class="mk-dp mk-dp-isi" data-depan="1" id="mk-daftar-isi"><header><h2>Daftar isi</h2><span dir="rtl" lang="ar">الفهرس</span></header>
       ${satu ? html`<div class="mk-dp-anak">${anak(semua ? bab[0].l : bab[0].l.slice(0, 40))}</div>` : tampil.map(b => { const on = buka === b.j, byk = b.l.length > 1;
         return html`<div key=${b.j}><button type="button" class=${"mk-dp-b" + (b.j === buka0 || (tutup && tutup.bab === b.j) ? " emas" : "")} aria-expanded=${byk ? on : null} onClick=${() => (byk ? setBuka(on ? "" : b.j) : ke(b.l[0]))}>
-          ${b.ar ? html`<span class="ar" dir="rtl" lang="ar">${b.ar}</span>` : null}<b>${b.j}${tanda(b) ? html`<em>${tanda(b)}</em>` : null}</b><span class="no">${b.l[0] + 1}${byk ? html`<${Icon} n="right" s=${15} />` : null}</span></button>
+          ${b.ar ? html`<span class="ar" dir="rtl" lang="ar">${b.ar}</span>` : null}<b>${b.j}${tanda(b) ? html`<em>${tanda(b)}</em>` : null}</b><span class="no">${no(b.l[0])}${byk ? html`<${Icon} n="right" s=${15} />` : null}</span></button>
           ${on ? html`<div class="mk-dp-anak">${anak(b.l)}</div>` : null}</div>`; })}
       ${!semua && (satu ? bab[0].l.length > 40 : tampil.length < bab.length) ? html`<button type="button" class="mk-dp-lagi" onClick=${() => setSemua(true)}>Tampilkan semua (${satu ? bab[0].l.length : bab.length})</button>` : null}
-      ${tutup && !tutup.bab ? html`<button type="button" class="mk-dp-b emas" onClick=${() => ke(tutup.i, tutup.j)}><span class="ar" dir="rtl" lang="ar">خَاتِمَةٌ</span><b>Penutup kitab</b><span class="no">${tutup.i + 1}</span></button>` : null}</section></div>`;
+      ${tutup && !tutup.bab ? html`<button type="button" class="mk-dp-b emas" onClick=${() => ke(tutup.i, tutup.j)}><span class="ar" dir="rtl" lang="ar">خَاتِمَةٌ</span><b>Penutup kitab</b><span class="no">${no(tutup.i)}</span></button>` : null}</section></div>`;
 }
-function PanelIsi({ hal, kini, ke }) {
+function PanelIsi({ hal, kini, ke, nomor }) {
   const el = useRef(null), bab = useMemo(() => { const m = new Map(); hal.forEach((h, i) => { if (h.ke) return; if (!m.has(h.bab)) m.set(h.bab, []); m.get(h.bab).push(i); }); return [...m]; }, [hal]);
   let aktif = kini; while (aktif > 0 && hal[aktif].ke) aktif--; // halaman lanjutan → fasal induknya
   useEffect(() => { const p = el.current, a = p && p.querySelector(".on"); if (a && (a.offsetTop < p.scrollTop + 60 || a.offsetTop > p.scrollTop + p.clientHeight - 100)) p.scrollTop = a.offsetTop - p.clientHeight * 0.4; }, [kini]);
   return html`<nav class="mk-panel" aria-label="Daftar isi" ref=${el}><header><b>Daftar isi</b><small>${kini + 1} dari ${hal.length}</small></header>
-    ${bab.map(([b, l]) => html`<section key=${b}><h3>${b}</h3>${l.map(i => html`<button type="button" key=${i} class=${i === aktif ? "on" : ""} aria-current=${i === aktif ? "true" : null} onClick=${() => ke(i)}><span>${angkaArab(hal[i].no != null ? hal[i].no : i + 1)}</span>${hal[i].judul}</button>`)}</section>`)}</nav>`;
+    ${bab.map(([b, l]) => html`<section key=${b}><h3>${b}</h3>${l.map(i => html`<button type="button" key=${i} class=${i === aktif ? "on" : ""} aria-current=${i === aktif ? "true" : null} onClick=${() => ke(i)}><span>${angkaArab(nomor ? nomor(i) : hal[i].no != null ? hal[i].no : i + 1)}</span>${hal[i].judul}</button>`)}</section>`)}</nav>`;
 }
-function LembarIsi({ m, hal, k, ke, tutup }) {
+function LembarIsi({ m, hal, asli, k, ke, keIsi, nomor: noCetak, tutup }) {
+  const lab = i => angkaArab(hal[i].hlm || i + 1); // tanda, stabilo, dan catatan dinomori menurut halaman yang tampil
   const [tab, setTab] = useState("isi"), tanda = LS.baca(kunciCoret("tanda", k), {}), sto = LS.baca(kunciCoret("stb", k), {}), pn = LS.baca(kunciCoret("pena", k), {}), lp = LS.baca("mq:mk-lapor:" + k, []), ct = LS.baca(kunciCoret("catat", k), {});
   const [cr, setCr] = useState(""), nc = normal(cr), cocokJ = h => !h.ke && (!nc || normal(h.judul).includes(nc) || String(h.no) === cr.trim() || normal(h.bab).includes(nc));
-  const bab = [...new Set(hal.filter(cocokJ).map(h => h.bab))], nomor = i => (hal[i].no != null ? hal[i].no : i + 1); // v8.67: kitab ratusan bab → bisa dicari, nomor = nomor babnya
+  const bab = [...new Set(asli.filter(cocokJ).map(h => h.bab))], nomor = i => (noCetak ? noCetak(i) : asli[i].no != null ? asli[i].no : i + 1); // v8.67: kitab ratusan bab → bisa dicari, nomor = nomor babnya
   // stabilo per kata → potongan berurutan per warna
   const lStab = [];
   Object.keys(sto).forEach(key => { const [i, j] = key.split("-").map(Number), b = hal[i] && hal[i].blok[j]; if (!b) return;
@@ -614,13 +628,13 @@ function LembarIsi({ m, hal, k, ke, tutup }) {
   return html`<${Sheet} open=${true} title=${m.judul} onClose=${tutup}><div class="mk-isi">
     <${Seg} items=${[["isi", "Daftar isi"], ["tanda", `Ditandai (${Object.keys(tanda).length})`], ["stabilo", `Stabilo (${lStab.length})`], ["lain", `Lainnya`]]} value=${tab} onChange=${setTab} small />
     ${tab === "isi" ? null : html`<p class="mk-atur-ket">${ketCoret(k)}</p>`}
-    ${tab === "isi" && hal.length > 60 ? html`<label class="mk-cari"><${Icon} n="search" s=${18} /><input type="search" value=${cr} onInput=${e => setCr(e.target.value)} placeholder="Cari judul" aria-label="Cari judul atau nomor bab" /></label>` : null}
-    ${tab === "isi" ? bab.map(b => html`<p class="mk-isi-bab">${b}</p>${hal.map((h, i) => h.bab === b && cocokJ(h) ? html`<button type="button" class="mk-isi-r" onClick=${() => ke(i)}><span>${angkaArab(nomor(i))}</span><b>${h.judul}</b>${tanda[i] ? html`<${Icon} n="bookmark" s=${14} />` : null}</button>` : null)}`)
-      : tab === "tanda" ? (Object.keys(tanda).length ? Object.keys(tanda).map(Number).sort((a, b) => a - b).map(i => hal[i] ? html`<button type="button" class="mk-isi-r" onClick=${() => ke(i)}><span>${angkaArab(i + 1)}</span><b>${hal[i].judul}</b></button>` : null) : html`<p class="bt-pet">Belum ada halaman yang ditandai. Ketuk ikon penanda di pojok halaman.</p>`)
-      : tab === "lain" ? html`<p class="mk-isi-bab">Catatan saya</p>${Object.keys(ct).length ? Object.keys(ct).map(Number).sort((a, b) => a - b).map(i => hal[i] ? html`<button type="button" class="mk-isi-r" onClick=${() => ke(i)}><span>${angkaArab(i + 1)}</span><b>${hal[i].judul}</b><small>${ct[i].slice(0, 90)}</small></button>` : null) : html`<p class="bt-pet">Belum ada. Ketuk "Tulis catatan" di bawah halaman.</p>`}
-        <p class="mk-isi-bab">Coretan pena</p>${hPena.length ? hPena.map(i => html`<button type="button" class="mk-isi-r" onClick=${() => ke(i)}><span>${angkaArab(i + 1)}</span><b>${hal[i].judul}</b><small>${pn[i].length} coretan</small></button>`) : html`<p class="bt-pet">Belum ada. Ketuk tombol pena putih.</p>`}
-        <p class="mk-isi-bab">Laporan salah ketik yang saya kirim</p>${lp.length ? lp.map(r => hal[r.i] ? html`<button type="button" class="mk-isi-r" onClick=${() => ke(r.i)}><span>${angkaArab(r.i + 1)}</span><b dir=${r.kata && r.kata.length ? "rtl" : null}>${(r.kata || []).join(" ") || hal[r.i].judul}</b><small>${r.teks}</small></button>` : null) : html`<p class="bt-pet">Belum ada. Ketuk ikon bendera di pojok halaman bila menemukan salah ketik.</p>`}`
-      : (lStab.length ? lStab.map(r => html`<button type="button" class="mk-isi-r stb" onClick=${() => ke(r.i)}><span>${angkaArab(r.i + 1)}</span><b dir="rtl"><i class="mk-stb-dot" style=${"background:" + WARNA_STB[r.c][1]}></i>${hapusHarakat(r.t.join(" ")).slice(0, 90)}</b></button>`)
+    ${tab === "isi" && asli.length > 60 ? html`<label class="mk-cari"><${Icon} n="search" s=${18} /><input type="search" value=${cr} onInput=${e => setCr(e.target.value)} placeholder="Cari judul" aria-label="Cari judul atau nomor bab" /></label>` : null}
+    ${tab === "isi" ? bab.map(b => html`<p class="mk-isi-bab">${b}</p>${asli.map((h, i) => h.bab === b && cocokJ(h) ? html`<button type="button" class="mk-isi-r" onClick=${() => keIsi(i)}><span>${angkaArab(nomor(i))}</span><b>${h.judul}</b>${!noCetak && tanda[i] ? html`<${Icon} n="bookmark" s=${14} />` : null}</button>` : null)}`)
+      : tab === "tanda" ? (Object.keys(tanda).length ? Object.keys(tanda).map(Number).sort((a, b) => a - b).map(i => hal[i] ? html`<button type="button" class="mk-isi-r" onClick=${() => ke(i)}><span>${lab(i)}</span><b>${hal[i].judul}</b></button>` : null) : html`<p class="bt-pet">Belum ada halaman yang ditandai. Ketuk ikon penanda di pojok halaman.</p>`)
+      : tab === "lain" ? html`<p class="mk-isi-bab">Catatan saya</p>${Object.keys(ct).length ? Object.keys(ct).map(Number).sort((a, b) => a - b).map(i => hal[i] ? html`<button type="button" class="mk-isi-r" onClick=${() => ke(i)}><span>${lab(i)}</span><b>${hal[i].judul}</b><small>${ct[i].slice(0, 90)}</small></button>` : null) : html`<p class="bt-pet">Belum ada. Ketuk "Tulis catatan" di bawah halaman.</p>`}
+        <p class="mk-isi-bab">Coretan pena</p>${hPena.length ? hPena.map(i => html`<button type="button" class="mk-isi-r" onClick=${() => ke(i)}><span>${lab(i)}</span><b>${hal[i].judul}</b><small>${pn[i].length} coretan</small></button>`) : html`<p class="bt-pet">Belum ada. Ketuk tombol pena putih.</p>`}
+        <p class="mk-isi-bab">Laporan salah ketik yang saya kirim</p>${lp.length ? lp.map(r => hal[r.i] ? html`<button type="button" class="mk-isi-r" onClick=${() => ke(r.i)}><span>${lab(r.i)}</span><b dir=${r.kata && r.kata.length ? "rtl" : null}>${(r.kata || []).join(" ") || hal[r.i].judul}</b><small>${r.teks}</small></button>` : null) : html`<p class="bt-pet">Belum ada. Ketuk ikon bendera di pojok halaman bila menemukan salah ketik.</p>`}`
+      : (lStab.length ? lStab.map(r => html`<button type="button" class="mk-isi-r stb" onClick=${() => ke(r.i)}><span>${lab(r.i)}</span><b dir="rtl"><i class="mk-stb-dot" style=${"background:" + WARNA_STB[r.c][1]}></i>${hapusHarakat(r.t.join(" ")).slice(0, 90)}</b></button>`)
         : html`<p class="bt-pet">Belum ada stabilo. Ketuk tombol stabilo kuning, lalu seret jari di atas kata.</p>`)}
   </div></${Sheet}>`;
 }
@@ -635,6 +649,6 @@ function LembarCari({ hal, ke, awal, tutup }) {
     <label class="mk-cari"><${Icon} n="search" s=${18} /><input type="search" value=${q} onInput=${e => setQ(e.target.value)} placeholder=${hal[0] && hal[0].polos ? "Ketik ibarat Arab atau judul fasal" : "Ketik ibarat Arab atau kata Indonesia"} /></label>
     <p class="mk-atur-ket">Pencarian langsung di dalam kitab, tanpa AI. Huruf Arab boleh tanpa harakat.</p>
     ${hasil.map(o => { const tt = o.t, pos = o.pos;
-      return html`<button type="button" class="mk-isi-r" onClick=${() => ke(o.i)}><span>${angkaArab(o.i + 1)}</span><b>${o.h.judul}</b><small dir=${ar ? "rtl" : null} class=${ar ? "ar" : ""}>${pos >= 0 ? "…" + tt.slice(Math.max(0, pos - 30), pos + 60) + "…" : ""}</small></button>`; })}
+      return html`<button type="button" class="mk-isi-r" onClick=${() => ke(o.i)}><span>${angkaArab(o.h.hlm || o.i + 1)}</span><b>${o.h.judul}</b><small dir=${ar ? "rtl" : null} class=${ar ? "ar" : ""}>${pos >= 0 ? "…" + tt.slice(Math.max(0, pos - 30), pos + 60) + "…" : ""}</small></button>`; })}
     ${qc.trim().length >= 2 && !hasil.length ? html`<p class="bt-pet">Tidak ditemukan.</p>` : null}</div></${Sheet}>`;
 }
