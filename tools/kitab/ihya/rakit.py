@@ -8,7 +8,7 @@ src = json.load(open(os.path.join(D, "src.json")))
 baris = [r for f in sorted(glob.glob(os.path.join(D, "i?.json"))) for r in json.load(open(f))]
 # iNN.txt (sejak bagian ke-5): "# bagian | judul | judul Arab" = halaman baru · baris Arab lalu baris terjemah · "~ shatr1 ~ shatr2" lalu terjemah.
 # Nomor halaman n mengikuti urutan berkas dan TIDAK boleh bergeser (dirujuk bank & BAB_FASAL); urutan baca diatur BAG.
-for f in sorted(glob.glob(os.path.join(D, "[ij][0-9][0-9].txt"))):
+for f in sorted(glob.glob(os.path.join(D, "[ij][0-9][0-9].txt"))) + sorted(glob.glob(os.path.join(D, "j[a-z][0-9][0-9].txt"))):
     T = [x.strip() for x in open(f, encoding="utf-8") if x.strip()]; i = 0
     while i < len(T):
         if T[i][0] == "#": baris.append(["#"] + [x.strip() for x in T[i][1:].split("|")]); i += 1; continue
@@ -36,7 +36,7 @@ def mushaf(m):
     return "(" + " ".join(ws[best[1]:best[2]]) + ")"
 isi = lambda t: re.sub(r"\{([\d:\-]+)\|([^}]*)\}", mushaf, t)
 fasal, tulis, bg = [], {k: [] for k in src}, ""
-kunci = lambda b: "lsn" if b.startswith("lsn") else b  # Bahaya Lidah diperiksa sebagai satu sumber
+kunci = lambda b: "lsn" if b.startswith("lsn") else "gdb" if b.startswith("gdb") else b  # Bahaya Lidah diperiksa sebagai satu sumber
 for r in baris:
     if r[0] == "#": bg = r[1]; fasal.append({"n": len(fasal), "b": bg, "j": r[2], "ar": r[3], "isi": []}); continue
     if r[0] == "~": tulis[kunci(bg)] += polos(r[1]) + polos(r[2]); fasal[-1]["isi"].append({"s": [r[1], r[2]], "tr": r[3]})
@@ -227,7 +227,88 @@ BAG = [("muqad", "Muqaddimah", "خُطْبَةُ الْكِتَابِ"), ("ilmu1
        ("lsn29", 'Bahaya Lidah: Bencana Kedelapan Belas: Pujian', 'الْآفَةُ الثَّامِنَةَ عَشْرَةَ: الْمَدْحُ'),
        ("lsn30", 'Bahaya Lidah: Penjelasan Kewajiban Orang yang Dipuji', 'بَيَانُ مَا عَلَى الْمَمْدُوْحِ'),
        ("lsn31", 'Bahaya Lidah: Bencana Kesembilan Belas: Lalai dari Kesalahan Halus dalam Ucapan', 'الْآفَةُ التَّاسِعَةَ عَشْرَةَ: الْغَفْلَةُ عَنْ دَقَائِقِ الْخَطَإِ فِيْ فَحْوَى الْكَلَامِ'),
-       ("lsn32", 'Bahaya Lidah: Bencana Kedua Puluh: Orang Awam Bertanya tentang Sifat Allah', 'الْآفَةُ الْعِشْرُوْنَ: سُؤَالُ الْعَوَامِّ عَنْ صِفَاتِ اللهِ تَعَالٰى')]
+       ("lsn32", 'Bahaya Lidah: Bencana Kedua Puluh: Orang Awam Bertanya tentang Sifat Allah', 'الْآفَةُ الْعِشْرُوْنَ: سُؤَالُ الْعَوَامِّ عَنْ صِفَاتِ اللهِ تَعَالٰى'),
+       ('gdb0', 'Amarah dan Dengki: Pembukaan Kitab Amarah, Dendam, dan Dengki', 'خُطْبَةُ كِتَابِ ذَمِّ الْغَضَبِ وَالْحِقْدِ وَالْحَسَدِ'),
+       ('gdb1', 'Amarah dan Dengki: Celaan terhadap Amarah', 'بَيَانُ ذَمِّ الْغَضَبِ'),
+       ('gdb2', 'Amarah dan Dengki: Hakikat Amarah', 'بَيَانُ حَقِيْقَةِ الْغَضَبِ'),
+       ('gdb3', 'Amarah dan Dengki: Apakah Amarah Bisa Dihilangkan', 'هَلْ يُمْكِنُ إِزَالَةُ الْغَضَبِ بِالرِّيَاضَةِ'),
+       ('gdb4', 'Amarah dan Dengki: Sebab yang Membangkitkan Amarah', 'الْأَسْبَابُ الْمُهَيِّجَةُ لِلْغَضَبِ'),
+       ('gdb5', 'Amarah dan Dengki: Obat Amarah saat Bergejolak', 'عِلَاجُ الْغَضَبِ بَعْدَ هَيَجَانِهِ'),
+       ('gdb6', 'Amarah dan Dengki: Keutamaan Menahan Geram', 'فَضِيْلَةُ كَظْمِ الْغَيْظِ'),
+       ('gdb7', 'Amarah dan Dengki: Keutamaan Santun', 'فَضِيْلَةُ الْحِلْمِ'),
+       ('gdb8', 'Amarah dan Dengki: Batas Ucapan untuk Membela Diri', 'الْقَدْرُ الَّذِيْ يَجُوْزُ الِانْتِصَارُ بِهِ مِنَ الْكَلَامِ'),
+       ('gdb9', 'Amarah dan Dengki: Dendam dan Akibatnya', 'مَعْنَى الْحِقْدِ وَنَتَائِجُهُ'),
+       ('gdb10', 'Amarah dan Dengki: Memaafkan dan Berbuat Baik', 'فَضِيْلَةُ الْعَفْوِ وَالْإِحْسَانِ'),
+       ('gdb11', 'Amarah dan Dengki: Lemah Lembut', 'فَضِيْلَةُ الرِّفْقِ'),
+       ('gdb12', 'Amarah dan Dengki: Celaan terhadap Dengki', 'بَيَانُ ذَمِّ الْحَسَدِ'),
+       ('gdb13', 'Amarah dan Dengki: Hakikat, Hukum, dan Tingkat Dengki', 'بَيَانُ حَقِيْقَةِ الْحَسَدِ وَحُكْمِهِ وَمَرَاتِبِهِ'),
+       ('gdb14', 'Amarah dan Dengki: Sebab-sebab Dengki', 'بَيَانُ أَسْبَابِ الْحَسَدِ'),
+       ('gdb15', 'Amarah dan Dengki: Mengapa Dengki Banyak di Antara yang Sebanding', 'سَبَبُ كَثْرَةِ الْحَسَدِ بَيْنَ الْأَمْثَالِ'),
+       ('gdb16', 'Amarah dan Dengki: Obat Dengki: Ilmu', 'دَوَاءُ الْحَسَدِ بِالْعِلْمِ'),
+       ('gdb17', 'Amarah dan Dengki: Obat Dengki: Amal', 'دَوَاءُ الْحَسَدِ بِالْعَمَلِ'),
+       ('gdb18', 'Amarah dan Dengki: Batas Wajib Menolak Dengki', 'الْقَدْرُ الْوَاجِبُ فِيْ نَفْيِ الْحَسَدِ'),
+       ('dny0', 'Celaan Dunia: Pembukaan Kitab', 'خُطْبَةُ كِتَابِ ذَمِّ الدُّنْيَا'),
+       ('dny1', 'Celaan Dunia: Celaan terhadap Dunia', 'بَيَانُ ذَمِّ الدُّنْيَا'),
+       ('dny2', 'Celaan Dunia: Nasihat tentang Dunia', 'بَيَانُ الْمَوَاعِظِ فِيْ ذَمِّ الدُّنْيَا'),
+       ('dny3', 'Celaan Dunia: Perumpamaan Dunia', 'بَيَانُ صِفَةِ الدُّنْيَا بِالْأَمْثِلَةِ'),
+       ('dny4', 'Celaan Dunia: Hakikat Dunia bagi Hamba', 'بَيَانُ حَقِيْقَةِ الدُّنْيَا فِيْ حَقِّ الْعَبْدِ'),
+       ('dny5', 'Celaan Dunia: Hakikat Dunia dan Kesibukannya', 'بَيَانُ حَقِيْقَةِ الدُّنْيَا فِيْ نَفْسِهَا وَأَشْغَالِهَا'),
+       ("bkh0", "Cinta Harta dan Kikir: Pembukaan", "خُطْبَةُ الْكِتَابِ"),
+       ("bkh1", "Cinta Harta dan Kikir: Celaan Harta", "ذَمُّ الْمَالِ"),
+       ("bkh2", "Cinta Harta dan Kikir: Pujian Harta", "مَدْحُ الْمَالِ"),
+       ("bkh3", "Cinta Harta dan Kikir: Bahaya dan Manfaat Harta", "آفَاتُ الْمَالِ وَفَوَائِدُهُ"),
+       ("bkh4", "Cinta Harta dan Kikir: Rakus dan Qana'ah", "ذَمُّ الْحِرْصِ وَمَدْحُ الْقَنَاعَةِ"),
+       ("bkh5", "Cinta Harta dan Kikir: Obat Tamak", "عِلَاجُ الْحِرْصِ وَالطَّمَعِ"),
+       ("bkh6", "Cinta Harta dan Kikir: Keutamaan Kedermawanan", "فَضِيْلَةُ السَّخَاءِ"),
+       ("bkh7", "Cinta Harta dan Kikir: Celaan Kikir", "ذَمُّ الْبُخْلِ"),
+       ("bkh8", "Cinta Harta dan Kikir: Itsar", "الْإِيْثَارُ وَفَضْلُهُ"),
+       ("bkh9", "Cinta Harta dan Kikir: Batas Dermawan dan Kikir", "حَدُّ السَّخَاءِ وَالْبُخْلِ"),
+       ("bkh10", "Cinta Harta dan Kikir: Obat Kikir", "عِلَاجُ الْبُخْلِ"),
+       ("bkh11", "Cinta Harta dan Kikir: Tugas terhadap Harta", "وَظَائِفُ الْعَبْدِ فِيْ مَالِهِ"),
+       ("bkh12", "Cinta Harta dan Kikir: Celaan Kekayaan dan Pujian Kefakiran", "ذَمُّ الْغِنٰى وَمَدْحُ الْفَقْرِ"),
+       ("jah0", "Cinta Kedudukan dan Riya': Cinta Kedudukan dan Riya': Pembukaan", "خُطْبَةُ الْكِتَابِ"),
+       ("jah1", "Cinta Kedudukan dan Riya': Celaan terhadap Ketenaran", "بَيَانُ ذَمِّ الشُّهْرَةِ وَانْتِشَارِ الصِّيْتِ"),
+       ("jah2", "Cinta Kedudukan dan Riya': Keutamaan Tidak Dikenal", "بَيَانُ فَضِيْلَةِ الْخُمُوْلِ"),
+       ("jah3", "Cinta Kedudukan dan Riya': Celaan Cinta Kedudukan", "بَيَانُ ذَمِّ حُبِّ الْجَاهِ"),
+       ("jah4", "Cinta Kedudukan dan Riya': Makna dan Hakikat Kedudukan", "بَيَانُ مَعْنَى الْجَاهِ وَحَقِيْقَتِهِ"),
+       ("jah5", "Cinta Kedudukan dan Riya': Sebab Kedudukan Dicintai Melebihi Harta", "بَيَانُ سَبَبِ كَوْنِ الْجَاهِ مَحْبُوْبًا بِالطَّبْعِ"),
+       ("jah6", "Cinta Kedudukan dan Riya': Kesempurnaan yang Hakiki dan yang Semu", "بَيَانُ الْكَمَالِ الْحَقِيْقِيِّ وَالْكَمَالِ الْوَهْمِيِّ"),
+       ("jah7", "Cinta Kedudukan dan Riya': Cinta Kedudukan yang Terpuji dan yang Tercela", "بَيَانُ مَا يُحْمَدُ مِنْ حُبِّ الْجَاهِ وَمَا يُذَمُّ"),
+       ("jah8", "Cinta Kedudukan dan Riya': Sebab Manusia Suka Dipuji dan Benci Dicela", "بَيَانُ السَّبَبِ فِيْ حُبِّ الْمَدْحِ وَكَرَاهَةِ الذَّمِّ"),
+       ("jah9", "Cinta Kedudukan dan Riya': Obat Cinta Kedudukan", "بَيَانُ عِلَاجِ حُبِّ الْجَاهِ"),
+       ("jah10", "Cinta Kedudukan dan Riya': Obat Cinta Pujian", "بَيَانُ وَجْهِ الْعِلَاجِ لِحُبِّ الْمَدْحِ وَكَرَاهَةِ الذَّمِّ"),
+       ("jah11", "Cinta Kedudukan dan Riya': Obat Benci Celaan", "بَيَانُ عِلَاجِ كَرَاهَةِ الذَّمِّ"),
+       ("jah12", "Cinta Kedudukan dan Riya': Perbedaan Keadaan Manusia terhadap Pujian dan Celaan", "بَيَانُ اخْتِلَافِ أَحْوَالِ النَّاسِ فِي الْمَدْحِ وَالذَّمِّ"),
+       ("jah13", "Cinta Kedudukan dan Riya': Celaan terhadap Riya'", "بَيَانُ ذَمِّ الرِّيَاءِ"),
+       ("jah14", "Cinta Kedudukan dan Riya': Hakikat Riya' dan Apa yang Dipamerkan", "بَيَانُ حَقِيْقَةِ الرِّيَاءِ وَمَا يُرَاءٰى بِهِ"),
+       ("jah15", "Cinta Kedudukan dan Riya': Derajat-Derajat Riya'", "بَيَانُ دَرَجَاتِ الرِّيَاءِ"),
+       ("jah16", "Cinta Kedudukan dan Riya': Riya' yang Tersembunyi", "بَيَانُ الرِّيَاءِ الْخَفِيِّ"),
+       ("jah17", "Cinta Kedudukan dan Riya': Riya' yang Menggugurkan Amal dan yang Tidak", "بَيَانُ مَا يُحْبِطُ الْعَمَلَ مِنَ الرِّيَاءِ وَمَا لَا يُحْبِطُ"),
+       ("jah18", "Cinta Kedudukan dan Riya': Obat Riya' dan Cara Mengobatinya", "بَيَانُ دَوَاءِ الرِّيَاءِ وَطَرِيْقِ مُعَالَجَةِ الْقَلْبِ فِيْهِ"),
+       ("jah19", "Cinta Kedudukan dan Riya': Keringanan Menampakkan Ketaatan", "بَيَانُ الرُّخْصَةِ فِيْ قَصْدِ إِظْهَارِ الطَّاعَاتِ"),
+       ("jah20", "Cinta Kedudukan dan Riya': Keringanan Menyembunyikan Dosa", "بَيَانُ الرُّخْصَةِ فِيْ كِتْمَانِ الذُّنُوْبِ"),
+       ("jah21", "Cinta Kedudukan dan Riya': Meninggalkan Ketaatan karena Takut Riya'", "بَيَانُ تَرْكِ الطَّاعَاتِ خَوْفًا مِنَ الرِّيَاءِ وَدُخُوْلِ الْآفَاتِ"),
+       ("jah22", "Cinta Kedudukan dan Riya': Semangat Ibadah karena Dilihat Orang", "بَيَانُ مَا يَصِحُّ مِنْ نَشَاطِ الْعَبْدِ لِلْعِبَادَةِ بِسَبَبِ رُؤْيَةِ الْخَلْقِ وَمَا لَا يَصِحُّ"),
+       ("jah23", "Cinta Kedudukan dan Riya': Menjaga Hati Sebelum, Saat, dan Sesudah Amal", "بَيَانُ مَا يَنْبَغِيْ لِلْمُرِيْدِ أَنْ يُلْزِمَ قَلْبَهُ قَبْلَ الْعَمَلِ وَبَعْدَهُ وَفِيْهِ"),
+       ("kbr0", "Sombong dan Ujub: Pembukaan", "خُطْبَةُ الْكِتَابِ"),
+       ("kbr1", "Sombong dan Ujub: Celaan terhadap Kesombongan", "بَيَانُ ذَمِّ الْكِبْرِ"),
+       ("kbr2", "Sombong dan Ujub: Celaan Berlagak Angkuh dan Menyeret Pakaian", "بَيَانُ ذَمِّ الِاخْتِيَالِ وَإِظْهَارِ آثَارِ الْكِبْرِ فِي الْمَشْيِ وَجَرِّ الثِّيَابِ"),
+       ("kbr3", "Sombong dan Ujub: Keutamaan Tawadhu'", "بَيَانُ فَضِيْلَةِ التَّوَاضُعِ"),
+       ("kbr4", "Sombong dan Ujub: Hakikat Sombong dan Bencananya", "بَيَانُ حَقِيْقَةِ الْكِبْرِ وَآفَتِهِ"),
+       ("kbr5", "Sombong dan Ujub: Kepada Siapa Manusia Sombong dan Derajatnya", "بَيَانُ الْمُتَكَبَّرِ عَلَيْهِ وَدَرَجَاتِهِ وَأَقْسَامِهِ وَثَمَرَاتِ الْكِبْرِ فِيْهِ"),
+       ("kbr6", "Sombong dan Ujub: Hal yang Disombongkan", "بَيَانُ مَا بِهِ التَّكَبُّرُ"),
+       ("kbr7", "Sombong dan Ujub: Pendorong dan Pemicu Sombong", "بَيَانُ الْبَوَاعِثِ عَلَى التَّكَبُّرِ وَأَسْبَابِهِ الْمُهَيِّجَةِ لَهُ"),
+       ("kbr8", "Sombong dan Ujub: Akhlak Orang Tawadhu'", "بَيَانُ أَخْلَاقِ الْمُتَوَاضِعِيْنَ وَمَجَامِعِ مَا يَظْهَرُ فِيْهِ أَثَرُ التَّوَاضُعِ وَالتَّكَبُّرِ"),
+       ("kbr9", "Sombong dan Ujub: Cara Mengobati Sombong", "بَيَانُ الطَّرِيْقِ فِيْ مُعَالَجَةِ الْكِبْرِ وَاكْتِسَابِ التَّوَاضُعِ لَهُ"),
+       ("kbr10", "Sombong dan Ujub: Batas Latihan dalam Tawadhu'", "بَيَانُ غَايَةِ الرِّيَاضَةِ فِيْ خُلُقِ التَّوَاضُعِ"),
+       ("kbr11", "Sombong dan Ujub: Celaan Ujub dan Bencananya", "بَيَانُ ذَمِّ الْعُجْبِ وَآفَاتِهِ"),
+       ("kbr12", "Sombong dan Ujub: Bencana Ujub", "بَيَانُ آفَةِ الْعُجْبِ"),
+       ("kbr13", "Sombong dan Ujub: Hakikat Ujub dan Idlal", "بَيَانُ حَقِيْقَةِ الْعُجْبِ وَالْإِدْلَالِ وَحَدِّهِمَا"),
+       ("kbr14", "Sombong dan Ujub: Pengobatan Ujub Secara Garis Besar", "بَيَانُ عِلَاجِ الْعُجْبِ عَلَى الْجُمْلَةِ"),
+       ("kbr15", "Sombong dan Ujub: Macam-macam Ujub dan Pengobatannya", "بَيَانُ أَقْسَامِ مَا بِهِ الْعُجْبُ وَتَفْصِيْلِ عِلَاجِهِ"),
+       ("ghr0", "Tipu Daya: Pembukaan", "خُطْبَةُ كِتَابِ ذَمِّ الْغُرُوْرِ"),
+       ("ghr1", "Tipu Daya: Celaan, Hakikat, dan Contohnya", "بَيَانُ ذَمِّ الْغُرُوْرِ وَحَقِيْقَتِهِ"),
+       ("ghr2", "Tipu Daya: Golongan Orang Tertipu", "بَيَانُ أَصْنَافِ الْمُغْتَرِّيْنَ")]
 d = {"id": "ihya", "judul": "Ihya' Ulumiddin", "ar": "إِحْيَاءُ عُلُوْمِ الدِّيْنِ", "satuan": "Halaman", "bagian": [{"id": i, "j": j, "ar": a, "fasal": [f["n"] for f in fasal if f["b"] == i]} for i, j, a in BAG if any(f["b"] == i for f in fasal)],
      "fasal": [{k: v for k, v in f.items() if k != "b"} for f in fasal]}
 OUT = os.path.join(D, "../../../src/kitab_ihya.js")

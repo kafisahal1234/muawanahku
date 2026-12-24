@@ -43,7 +43,7 @@ cd test/aturan && npm install && npm test                 # firestore.rules di e
 | Tampilan apa pun | `goyang_layar` (GOYANG 0), `jelajah` (MASALAH 0), `pc_layar`, `akun_layar` |
 | Rapor, surat | `rapor_layar`, `surat_check` |
 | Tajwid, ebook | `tajwid_layar`, `ebook_layar`, `node tools/ebook/cek.mjs` |
-| Kuis (Arena Ilmu) | `kuis_cepat`, `petualang_layar`, `arena_layar` |
+| Games Islami (kuis) | `kuis_cepat`, `petualang_layar`, `arena_layar` |
 | Tamu, wali, menu | `tamu_layar`, `wali_layar`, `menu_beranda` |
 | Mushaf | `mushaf_rapi`, `quran_layar` |
 
@@ -76,7 +76,7 @@ Berlaku untuk semua kitab, supaya judul tidak terbaca sebagai isi.
 | Pembukaan (muqaddimah) dan penutup (khatimah) | bingkai emas |
 
 - Digambar `JudulHal` di `src/maktabah.js`; penandanya (`awalBab`, `jns`) dihitung `halamanDari` di `src/maktabah_isi.js`. Kitab baru ikut sendiri asalkan `bab` dan `judul` tiap halaman diisi benar. Jangan membuat gaya judul lain.
-- Judul Arab dan Indonesia selalu tampil. Judul Kitab, Bab, atau Fasal yang tertulis di awal paragraf dibedakan tampilannya oleh `src/judul_dalam.js` tanpa mengubah teksnya (daftar `BUKAN` = yang bukan judul).
+- Judul Arab dan Indonesia selalu tampil. Judul Kitab, Bab, atau Fasal yang tertulis di awal paragraf dibedakan tampilannya oleh `src/judul_dalam.js` tanpa mengubah teksnya (daftar `BUKAN` = yang bukan judul; judul yang batasnya keliru ditulis di `src/judul_tepat.js`).
 - Setiap kitab sebaiknya punya pembukaan dan penutup, **tetapi hanya dari naskah asli pengarang atau pensyarahnya**. Yang belum ikut tersalin ditambahkan di `src/ujung_kitab.js` (`UJUNG`, wajib ber-`sumber`); penutup yang menyambung di halaman terakhir ditandai lewat `LETAK_TUTUP`.
 - Memang tidak ada di naskah sumber kita, jangan dikarang: penutup Nihayatuz Zain dan Nashaihul 'Ibad, muqaddimah Al-Amtsilah At-Tashrifiyah; Al-Ajurumiyah dan Al-Hikam langsung ke isi; Al-Jaziri hanya juz 1 sampai 4.
 - Kitab bertahap (Ihya', Adabud Dunya wad Din): penutup ditambahkan saat kitabnya selesai.
@@ -125,7 +125,7 @@ Preact + htm, dibundel esbuild. CSS: `theme`, `skin`, `dark`, `dark_manual`, `po
 | `src/maktabah*.js`, `src/kitab_*.js`, `src/fiqih*.js`, `src/bank/` | kitab, fiqih, bank tanya jawab |
 | `src/tanya_kitab.js`, `src/paham.js`, `src/ai.js`, `src/ai_alat.js` | Tanya Kitab dan Asisten AI |
 | `src/tajwid_*.js`, `src/ebook*.js`, `src/quran.js`, `src/dzikir.js` | tajwid, ebook, mushaf, dzikir |
-| `src/kuis*.js`, `src/arena_*.js`, `src/petualang*.js` | Arena Ilmu |
+| `src/gi_*.js`, `src/sirah.js`, `src/kuis*.js`, `src/arena_*.js`, `src/petualang*.js` | Games Islami (dulu Arena Ilmu) |
 | `src/publik.js` | tamu (`MENU()`, `LAYAR_TAMU`) |
 | `src/pdf.js`, `src/word.js`, `src/surat.js` | rapor, surat, laporan |
 | `tools/notif/`, `functions/` | pengirim notifikasi dan fungsi server |
@@ -155,6 +155,13 @@ Layar baru: daftarkan di `SCREENS`, `BANTUAN_LAYAR` (`bantuan_layar.js`), `HALAM
 - Mutaba'ah yang terisi kurang dari 80% dipotong otomatis. Bobot Ranking Prestasi: total hafalan 15, ujian tahfidz 15, target semester 15, mapel 40, mutaba'ah 15, dikurangi pelanggaran.
 - Rapor: isi di tengah (tepi kiri = kanan 77px, lebar 640px), garis hitam tipis, PDF vektor, Word harus sama dengan PDF. Tanda tangan hitam lewat `L.ttdOf`; stempel = logo asli pondok, otomatis di kolom Mudir. Semua keluaran selalu Bahasa Indonesia.
 - Rekap hanya Bulanan, Tengah semester, dan Semester; kehadiran selalu persen; data kosong = "Belum ada data". Kinerja ustadz dihitung otomatis dari isian, tanpa penilaian atasan.
+
+**Games Islami**
+- Empat mode Balita, Anak-anak, Remaja, Dewasa. Pembagian umurnya tidak ditulis dan tidak ditanyakan. Balita dan Anak-anak: isinya beragam, bukan hanya agama.
+- Suara tidak boleh kaku (olahan nada tipis saja), soal dibacakan otomatis, musik diam selama ada yang dibacakan, semuanya bisa dimatikan. Tanpa nyawa dan konfeti; hanya Kilat yang berwaktu.
+- **Nabi dan para sahabat tidak digambar dan tidak disuarakan.** Tiap kisah sirah menyebut sumbernya (`sb`).
+- Nama tokoh cukup nama depan; nama lengkap, kelas, dan data lain santri tidak boleh masuk repo.
+- Kalimat baru direkam alur "Suara kuis", gambar tokoh dan tempat oleh alur "Gambar adegan" (`tools/adegan/`, setelah itu `python3 tools/rapikan_adegan.py`).
 
 **Tampilan**
 - Berlaku untuk **semua akun** (staf semua peran dan wali) kecuali disebut khusus. Menyesuaikan HP, tablet, dan PC, terang dan gelap.
