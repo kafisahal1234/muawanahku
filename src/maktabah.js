@@ -297,7 +297,8 @@ export function MaktabahPengarang({ id }) {
 // ========== Pembaca kitab ==========
 // Muqaddimah disisipkan sebagai halaman pertama (Riyadhus Shalihin v8.67, Bulughul Maram v8.73) → tanda, catatan, dan coretan yang sudah ada digeser satu halaman (sekali saja)
 // Ihya' bertahap: bagian baru disisipkan di tempatnya. Tiap baris = [kitab, tahap, mulai indeks lama, jumlah halaman yang disisipkan]; dijalankan berurutan, sekali saja per HP (juga untuk coretan di akun)
-pasangGeser([["riyadh", 1, 0, 1], ["bulugh", 1, 0, 1], ["ihya", 1, 0, 19], ["ihya", 2, 19, 27], ["ihya", 3, 46, 22], ["ihya", 4, 68, 19]]);
+pasangGeser([["riyadh", 1, 0, 1], ["bulugh", 1, 0, 1], ["ihya", 1, 0, 19], ["ihya", 2, 19, 27], ["ihya", 3, 46, 22], ["ihya", 4, 68, 19],
+  ["ayyuhal", 1, "pecah", [4, 18, 9, 8, 11, 14, 13, 16, 8, 1], [0, 3, 4, 8, 10, 14, 18, 22, 24, 28, 31, 34, 39, 43, 46, 50, 52, 55, 58, 61, 64, 68, 70, 73, 77, 80, 86, 90, 93, 96, 100, 101]]]);
 // satu halaman kitab; digambar ulang hanya bila isinya sendiri berubah (menggulir, ganti nomor halaman, dan stabilo di halaman lain tidak menyentuhnya)
 // bait: ukuran huruf seragam per halaman agar dua belahan bait muat sebaris. Dipanggil sebelum layar digambar dan sebelum posisi gulir
 // ditetapkan, jadi halaman tidak berubah tinggi di depan mata. Semua ukuran dibaca dulu, baru ditulis (tidak bolak-balik).
