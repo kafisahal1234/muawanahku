@@ -65,6 +65,7 @@ export function lembarKerja(p) {
     if (x.k === "wudhu" && !C.length) C.push({ t: "Urutkan langkah wudhu berikut", i: URUT_WUDHU.slice(0, 6).map(w => besar(w[1])), u: acakR(URUT_WUDHU.slice(0, 6).map(w => besar(w[1]))) });
     if (x.k === "tindak") D.push(x.t);
   });
+  p.l.filter(x => x.k === "pilah" && !x.ar).forEach(x => [0, 1].forEach(k => { if (A.length >= 4) return; const ya = x.i.filter(y => y[1] === k), tdk = x.i.filter(y => y[1] !== k); if (ya.length < 1 || tdk.length < 2) return; const pilihan = [acakR(ya)[0][0], ...acakR(tdk).slice(0, 2).map(y => y[0])]; A.push({ t: `Manakah yang termasuk ${k ? x.b : x.a}?`, o: acakR(pilihan), b: pilihan[0] }); }));
   if (!B.length) p.l.filter(x => x.k === "buka").forEach(x => x.i.slice(0, 4).forEach(([n, k], i) => { const salah = i % 2 === 1, lain = x.i[(i + 2) % x.i.length]; B.push({ t: n, kat: salah ? lain[1] : k, b: !salah, j: `${n}: ${k}` }); }));
   return { A: A.slice(0, 5), B: B.slice(0, 6), C, D };
 }
