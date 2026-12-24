@@ -308,12 +308,14 @@ export function VideoTonton({ i }) {
   const [saring, setSaring] = useState(() => sr ? "seri" : "semua");
   const atas = useRef(null);
   const lainSemua = v ? semua.filter(x => x.i !== i) : [];
+  // dibuka dari jawaban: daftar "Terkait" dan putar otomatis hanya video yang memang dipilih untuk pertanyaan itu, bukan video terbaru apa saja
+  const sejalan = dariJawaban ? titip.filter(x => x.i !== i) : lainSemua;
   const urut = l => l.sort((a, b) => sudahDitonton(a.i) - sudahDitonton(b.i) || titip.includes(b) - titip.includes(a) || (b.s === v.s) - (a.s === v.s) || (b.k === v.k) - (a.k === v.k) || b.t - a.t);
   const mode = saring === "seri" && !sr ? "semua" : saring;
-  const daftar = !v ? [] : mode === "seri" ? sr.map(x => x.v) : mode === "channel" ? lainSemua.filter(x => x.s === v.s && (x.sn || "") === (v.sn || "")) : mode === "kat" ? lainSemua.filter(x => x.k === v.k) : mode === "simpan" ? videoTersimpan().filter(x => x.i !== i) : urut(lainSemua.slice());
+  const daftar = !v ? [] : mode === "seri" ? sr.map(x => x.v) : mode === "channel" ? lainSemua.filter(x => x.s === v.s && (x.sn || "") === (v.sn || "")) : mode === "kat" ? lainSemua.filter(x => x.k === v.k) : mode === "simpan" ? videoTersimpan().filter(x => x.i !== i) : urut(sejalan.slice());
   // berikutnya: bagian seri sesudahnya dulu, selain itu video terkait yang belum ditonton
   const posSeri = sr ? sr.findIndex(x => x.v.i === i) : -1;
-  const berikut = !v ? null : sr && posSeri >= 0 && sr[posSeri + 1] ? sr[posSeri + 1].v : urut(lainSemua.filter(x => !sr || !sr.some(y => y.v.i === x.i)))[0];
+  const berikut = !v ? null : sr && posSeri >= 0 && sr[posSeri + 1] ? sr[posSeri + 1].v : urut(sejalan.filter(x => !sr || !sr.some(y => y.v.i === x.i)))[0];
   useEffect(() => {
     const el = atas.current; if (!el) return;
     // v8.21 seperti YouTube: tanpa kepala hijau, video di paling atas; pita saringan menempel tepat di bawah video

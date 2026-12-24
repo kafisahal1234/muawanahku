@@ -27,7 +27,7 @@ const IKON_B = { ya: "check", bukan: "x", contoh: "star", mazhab: "list", indo: 
 function Kesimpulan({ inti, tulis, sumber, label, onSumber }) {
   const v = inti ? vonisInti(inti) : null, k = kitabSumber(sumber);
   return html`<section class=${"sj-inti" + (v ? " n-" + v.nada : "")}>
-    <header><i aria-hidden="true"><${Icon} n=${v && v.nada === "tidak" ? "x" : inti ? "check" : "book"} s=${15} w=${3} /></i><b>${inti ? label : "Kutipan dari kitab"}</b>${v ? html`<span class="sj-vonis">${v.t}</span>` : null}${k.length ? html`<em class="sj-cap" aria-hidden="true">Bersumber<br />kitab</em>` : null}</header>
+    <header><i aria-hidden="true"><${Icon} n=${v && v.nada === "tidak" ? "x" : inti ? "check" : "book"} s=${15} w=${3} /></i><b>${inti ? label : "Kutipan dari kitab"}</b>${v ? html`<span class="sj-vonis">${v.t}</span>` : null}</header>
     ${inti ? html`<p class="tq-inti">${tulis(inti)}</p>` : null}
     ${k.length ? html`<footer><small>Dasarnya dari ${k.length > 1 ? k.length + " kitab" : "kitab"}</small>${k.map(s => (onSumber ? html`<button type="button" onClick=${() => onSumber(s)} key=${s.sb}><${Icon} n="bookopen" s=${13} />${s.sb}</button>` : html`<span key=${s.sb}><${Icon} n="bookopen" s=${13} />${s.sb}</span>`))}</footer>` : null}
   </section>`;
