@@ -43,7 +43,7 @@ Gaya harakat: sukun pada huruf mad (`فِيْ`, `الدِّيْنِ`), alif keci
 ## Setiap rilis
 
 1. `node tools/kitab/jajar.mjs --baru && node tools/bank/kata.mjs && node tools/bank/cek.mjs` (GALAT 0).
-2. `src/maktabah_data.js` (isi kitab `ihya`), `BAB_FASAL` di `src/fiqih.js` bila menyangkut fiqih, `VERSI`, `RIWAYAT` di `src/yangbaru.js`, paragraf versi di `CLAUDE.md`, dan catatan ini.
+2. `src/maktabah_data.js` (isi kitab `ihya`), `BAB_FASAL` di `src/fiqih.js` bila menyangkut fiqih, `VERSI`, `RIWAYAT` di `src/yangbaru.js`, paragraf versi di akhir `docs/RIWAYAT.md`, dan catatan ini.
 3. `python3 build.py`, server `dist` di :8765, lalu `test/ihya_layar.py <n…>` (gambar di `test/out/ihya/`), `tanya_layar`, `fiqih_layar`, `belajar_layar`, `sw_luring`, `flow`.
 4. Periksa `origin/main` tepat sebelum rilis: pekerjaan lain bisa sudah memakai nomor versi yang sama.
 
