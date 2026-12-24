@@ -31,7 +31,8 @@ const P = v => (v == null ? null : v + "%");
 export function bacaPeriode(p) {
   const t = L.today(), s = String(p || "bulan_ini").trim().toLowerCase();
   const m = s.match(/^(\d{4}-\d{2}-\d{2})\s*(?:\.\.|s\/d|sampai|-|–)\s*(\d{4}-\d{2}-\d{2})$/);
-  if (m) return { jenis: "bulanan", rg: { dari: m[1], sampai: m[2], label: `${L.fmtShort(m[1])} – ${L.fmtShort(m[2])}` } };
+  // v12.x rentang tanggal bebas punya jenis sendiri: target ziyadah lewat L.targetBaris, pembanding = rentang sama panjang tepat sebelumnya
+  if (m) return { jenis: "rentang", rg: { dari: m[1], sampai: m[2], label: `${L.fmtShort(m[1])} – ${L.fmtShort(m[2])}` } };
   if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return { jenis: "harian", rg: L.periodeRange("harian", s) };
   if (/^\d{4}-\d{2}$/.test(s)) return { jenis: "bulanan", rg: L.periodeRange("bulanan", s + "-01") };
   const peta = { hari_ini: ["harian", t], kemarin: ["harian", L.addDays(t, -1)], pekan_ini: ["pekanan", t], pekan_lalu: ["pekanan", L.addDays(t, -7)], bulan_ini: ["bulanan", t],
@@ -67,7 +68,7 @@ const jabatan = st => (st.roles || []).map(r => L.ROLE_LABEL[r] || r).join(", ")
 
 // ---------- evaluasi ringkas untuk AI ----------
 const kemas = (ev, maks = 30) => ({ judul: ev.judul, periode_lalu: ev.laluLabel || null,
-  angka: ev.ringkas.map(r => ({ aspek: r.label, nilai: r.teks, periode_lalu: r.lalu ?? null, keterangan: r.ket || null })), kesimpulan: ev.kesimpulan,
+  angka: ev.ringkas.map(r => ({ aspek: r.label, nilai: r.teks, periode_lalu: r.lalu ?? null, ...(r.laluLabel ? { dibanding: r.laluLabel } : {}), keterangan: r.ket || null })), kesimpulan: ev.kesimpulan,
   perlu_tindak_lanjut: ev.perhatian.slice(0, maks).map(p => ({ nama: p.nama, keterangan: p.sub, masalah: p.isu })), jumlah_perlu_tindak_lanjut: ev.perhatian.length,
   kabar_baik: ev.baik.slice(0, 15).map(p => ({ nama: p.nama, capaian: p.t })), cara_hitung: ev.catatan });
 
@@ -105,7 +106,7 @@ const ALAT = {
     const setoran = L.setoranSantri(s.id).slice(-12).reverse().map(x => ({ tanggal: x.tanggal, jenis: x.jenis, juz: x.juz || null, baris: x.jenis === "ziyadah" ? Math.max(0, (x.sesudah || 0) - (x.sebelum || 0)) : null, halaman: x.jenis === "murojaah" ? `${x.halDari}-${x.halSampai}` : null, nilai: x.nilai ?? null, lulus: x.lulus !== false }));
     return { santri: ringkasSantri(s), periode: labelRg(rg),
       tahfidz: { tahsin: ts ? ts.label : null, capaian_target_semester: `${c.juz} dari ${c.target} juz (${c.pct}%)`, kehadiran_halaqah: P(t.kh.pct), hadir: t.kh.H, sakit: t.kh.S, izin: t.kh.I, alpa: t.kh.A, sesi_belum_diabsen: t.kh.kosong,
-        ziyadah_periode: L.fmtHal(t.x.zBaris / 15), target_periode: t.iq ? null : L.fmtHal(t.tg / 15), hari_hadir: t.hadir, hari_tidak_setor_ziyadah: t.iq ? null : t.tanpaZ, tanggal_tidak_setor: t.tglTanpaZ.slice(-10),
+        ziyadah_periode: L.fmtHal(t.x.zBaris / 15), target_periode: t.iq ? null : `${L.fmtHal(t.tg / 15)}${t.tgHari != null ? ` (${t.tgHari} hari aktif)` : ""}`, hari_hadir: t.hadir, hari_tidak_setor_ziyadah: t.iq ? null : t.tanpaZ, tanggal_tidak_setor: t.tglTanpaZ.slice(-10),
         hari_tanpa_murojaah: t.iq ? null : t.tanpaM, murojaah_halaman: t.x.muroHal, ziyadah_diulang: t.ulang, manzil: t.x.manzil, tasmi_lulus_juz: t.x.tasmiLulus, setoran_terakhir: setoran },
       mutabaah: { ibadah: P(m.m.ibadah), adab: P(m.m.adab), hari_diisi: m.m.isi, hari_kosong: m.m.kosong, sering_terlewat: m.sering.slice(0, 5).map(([n, k]) => `${n} (${k}x)`) },
       kelas, kesantrian: { izin_keluar: iz.n, terlambat_kembali: iz.telat, sedang_izin: L.sedangIzin(s.id), pelanggaran: { ringan: pl.ringan, sedang: pl.sedang, berat: pl.berat, poin_periode: pl.poinRingan + pl.poinSB, total_poin: L.poinSantri(s.id).total },
@@ -169,7 +170,7 @@ const ALAT = {
   izin_pelanggaran(a) {
     const { rg } = bacaPeriode(a.periode || "bulan_ini"), rh = L.rentangHitung(rg);
     let ss = wali() ? [L.santriById(nav.user.id)] : a.santri ? cariSantriNama(a.santri) : lingkupSantri(a); const ids = new Set(ss.map(s => s.id));
-    const izin = all("izin").filter(i => ids.has(i.santri) && i.keluar && L.ymd(new Date(i.keluar)) >= rh.dari && L.ymd(new Date(i.keluar)) <= rh.sampai).map(i => ({ santri: L.santriAman(i.santri).nama, jenis: i.jenis, keluar: L.fmtDT(i.keluar), kembali: L.fmtDT(i.kembali), status: i.status, terlambat: !!(i.telat || L.terlambat(i)), alasan: i.alasan || null }));
+    const izin = all("izin").filter(i => ids.has(i.santri) && i.keluar && L.tglWib(i.keluar) >= rh.dari && L.tglWib(i.keluar) <= rh.sampai).map(i => ({ santri: L.santriAman(i.santri).nama, jenis: i.jenis, keluar: L.fmtDT(i.keluar), kembali: L.fmtDT(i.kembali), status: i.status, terlambat: !!(i.telat || L.terlambat(i)), alasan: i.alasan || null }));
     const bap = all("bap").filter(b => ids.has(b.santri) && b.tanggal >= rh.dari && b.tanggal <= rh.sampai);
     const bapOut = bap.map(b => { const s = L.santriById(b.santri); return s && bapBoleh(s) && !wali() ? { santri: s.nama, tanggal: b.tanggal, pelanggaran: b.pelanggaranNama || b.pelanggaran, tingkat: b.tingkat || null, poin: b.poin || 0 } : { santri: L.santriAman(b.santri).nama, tanggal: b.tanggal, tingkat: b.tingkat || null, catatan: "rincian hanya untuk pimpinan / wali asrama" }; });
     return { periode: labelRg(rg), izin_aktif_sekarang: L.izinAktif().filter(i => ids.has(i.santri)).length, izin, pelanggaran: bapOut };

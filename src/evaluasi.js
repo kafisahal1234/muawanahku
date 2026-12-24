@@ -21,9 +21,12 @@ const daftarNama = (xs, n = 3) => xs.slice(0, n).map(x => `${nmPendek(x.nama)} (
 // ---------- periode ----------
 import { JENIS_LABEL } from "./terbit.js";
 export { JENIS_LABEL };
-export const LALU_LABEL = { harian: "kemarin", pekanan: "pekan lalu", bulanan: "bulan lalu", mid: "mid semester lalu", semester: "semester lalu" };
+export const LALU_LABEL = { harian: "kemarin", pekanan: "pekan lalu", bulanan: "bulan lalu", mid: "mid semester lalu", semester: "semester lalu", rentang: "rentang sebelumnya" };
+const jarakHari = (a, b) => Math.round((L.parseYmd(b) - L.parseYmd(a)) / 864e5);
 export function rgSebelum(jenis, rg) {
   if (!rg || jenis === "tahunan") return null;
+  // v12.x rentang tanggal bebas (Asisten AI): pembandingnya rentang sama panjang tepat sebelumnya
+  if (jenis === "rentang") { const n = jarakHari(rg.dari, rg.sampai), sampai = L.addDays(rg.dari, -1), dari = L.addDays(sampai, -n), p = { dari, sampai, label: `${L.fmtShort(dari)} – ${L.fmtShort(sampai)}` }; return L.rentangHitung(p).kosong ? null : p; }
   const p = L.periodeRange(jenis, L.addDays(rg.dari, -1));
   if (!p || p.dari === rg.dari || L.rentangHitung(p).kosong) return null;
   return p;
@@ -36,14 +39,26 @@ export function porsiBerjalan(rg, jenis = "halaqah", saring = () => true) {
 }
 
 // ---------- pembanding dengan periode lalu ----------
-function tempelLalu(ev, evLalu) {
+// v12.x angka JUMLAH (bukan persen) dibandingkan secara adil: selama periode ini masih berjalan, dibanding potongan periode lalu
+// yang sama panjangnya (mis. 1–5 Des dibanding 1–5 Nov; mid/semester: jumlah hari yang sama dari awal). Angka persen tetap dibanding periode lalu utuh.
+const JUMLAH = new Set(["zi", "tz", "mu", "iz", "tl", "pl", "po"]);
+export function rgSebanding(rg, rl) {
+  const t = L.today(); if (!rl || !rg || !(rg.sampai > t) || rg.dari > t) return null;
+  const sampai = L.addDays(rl.dari, jarakHari(rg.dari, t)); if (sampai >= rl.sampai) return null;
+  return { dari: rl.dari, sampai, label: `${L.fmtShort(rl.dari)} – ${L.fmtShort(sampai)}` };
+}
+// evPotong = false: potongan periode lalu jatuh sebelum aplikasi dipakai → angka jumlah tidak dibandingkan (daripada tidak adil)
+function tempelLalu(ev, evLalu, evPotong, labelPotong) {
   if (!evLalu) return ev;
-  const m = new Map(evLalu.ringkas.map(r => [r.k, r]));
-  ev.ringkas.forEach(r => { const l = m.get(r.k); if (l && l.v != null && r.v != null) r.lalu = l.v; });
+  const m = new Map(evLalu.ringkas.map(r => [r.k, r])), mp = evPotong ? new Map(evPotong.ringkas.map(r => [r.k, r])) : null;
+  ev.ringkas.forEach(r => { const jumlah = r.sat !== "%" && JUMLAH.has(r.k); if (jumlah && evPotong === false) return;
+    const potong = mp && jumlah, l = (potong ? mp : m).get(r.k);
+    if (l && l.v != null && r.v != null) { r.lalu = l.v; if (potong) r.laluLabel = labelPotong; } });
   return ev;
 }
 export function selisihTeks(r, laluLabel = "periode lalu") {
   if (r.lalu == null || r.v == null) return null;
+  if (r.laluLabel) laluLabel = r.laluLabel;
   const d = Math.round((r.v - r.lalu) * 10) / 10; if (!d) return `sama dengan ${laluLabel}`;
   const sat = r.sat === "%" ? " poin" : r.satLalu || "";
   return `${d > 0 ? "naik" : "turun"} ${Math.abs(d).toLocaleString("id-ID")}${sat} dari ${laluLabel}`;
@@ -70,20 +85,21 @@ export function tahfidzSantri(s, rg, jenis, ctx = {}) {
     if (!o || !o.z) { tanpaZ++; tglTanpaZ.push(t); }
     if (!o || !o.m) tanpaM++;
   });
-  const tg = ctx.tgBaris != null ? ctx.tgBaris : Math.round(L.targetHal(jenis || "pekanan") * 15 * porsiBerjalan(rg, "halaqah", t => dowJS(t) !== 6));
-  return { s, x, iq, kh, hadir, tanpaZ, tanpaM, tanpaT, ulang, tglTanpaZ, tg, capai: !iq && tg > 0 && x.zBaris >= tg, pctTarget: !iq && tg ? Math.min(999, Math.round((x.zBaris / tg) * 100)) : null };
+  // v12.x satu aturan target: L.targetBaris (target semester dibagi rata ke hari halaqah aktif Senin–Jumat pondok santri)
+  const tgO = ctx.tgBaris != null ? null : ctx.tg ? ctx.tg(ps) : L.targetBaris(rg, ps), tg = ctx.tgBaris != null ? ctx.tgBaris : tgO.baris;
+  return { s, x, iq, kh, hadir, tanpaZ, tanpaM, tanpaT, ulang, tglTanpaZ, tg, tgHari: tgO ? tgO.hari : null, capai: !iq && tg > 0 && x.zBaris >= tg, pctTarget: !iq && tg ? Math.min(999, Math.round((x.zBaris / tg) * 100)) : null };
 }
 export function evTahfidz(list, rg, { jenis = "bulanan", judul = "Tahfidz", lalu = true, kinerjaHalaqah = null } = {}) {
-  const ctx = { tahsin: indeksTahsin() };
-  const tgBaris = Math.round(L.targetHal(jenis) * 15 * porsiBerjalan(rg, "halaqah", t => dowJS(t) !== 6)); ctx.tgBaris = tgBaris;
+  const tgMemo = new Map(), ctx = { tahsin: indeksTahsin(), tg: p => { let v = tgMemo.get(p); if (!v) tgMemo.set(p, (v = L.targetBaris(rg, p))); return v; } };
   const d = list.map(s => tahfidzSantri(s, rg, jenis, ctx)), q = d.filter(o => !o.iq), iqro = d.filter(o => o.iq);
+  const pq = [...new Set(q.map(o => L.pondokOfSantri(o.s)))], tgTeks = pq.length === 1 ? L.teksTarget(ctx.tg(pq[0])) : pq.map(p => `Pondok ${p} ${L.teksTarget(ctx.tg(p))}`).join("; ");
   const kh = rata(d.map(o => o.kh.pct)), baris = jml(q, o => o.x.zBaris), capai = q.filter(o => o.capai).length;
   const tz = jml(q, o => o.tanpaZ), tm = jml(q, o => o.tanpaM), alpa = jml(d, o => o.kh.A), muro = jml(q, o => o.x.muroHal), tasmi = jml(d, o => o.x.tasmiLulus.length);
   const hqs = kinerjaHalaqah || [...new Set(list.map(s => s.halaqah).filter(Boolean))];
-  const kin = hqs.map(h => L.kinerjaHalaqah(h, rg)), absenGuru = pct(jml(kin, k => k.isi), jml(kin, k => k.sesi));
+  const kin = hqs.map(h => L.kinerjaHalaqah(h, rg)), absenGuru = pct(jml(kin, k => k.isi), jml(kin, k => k.sesi)), lkKh = L.lengkapAbsen(kin, "sesi");
   const ev = { kunci: "tahfidz", judul, ikon: "book", kosong: !d.some(o => o.hadir || o.kh.tot),
     ringkas: [
-      { k: "kh", label: "Kehadiran halaqah", v: kh, teks: P(kh), sat: "%", nada: nadaPct(kh) },
+      { k: "kh", label: "Kehadiran halaqah", v: kh, teks: P(kh), sat: "%", ket: lkKh.teks || undefined, nada: nadaPct(kh) },
       q.length ? { k: "zi", label: "Ziyadah", v: Math.round(baris / 15 * 10) / 10, teks: hal(baris), satLalu: " hal", ket: `${capai}/${q.length} santri capai target` , nada: q.length && capai / q.length >= 0.75 ? "hijau" : capai ? "emas" : "merah" } : null,
       q.length ? { k: "tz", label: "Tidak setor ziyadah", v: tz, teks: `${tz}×`, satLalu: "×", naikBaik: false, ket: "hari hadir tanpa ziyadah", nada: tz ? "merah" : "hijau" } : null,
       q.length ? { k: "mu", label: "Murojaah", v: muro, teks: `${muro} hal`, satLalu: " hal", ket: `${tm}× hari tanpa murojaah`, nada: "biru" } : null,
@@ -112,19 +128,19 @@ export function evTahfidz(list, rg, { jenis = "bulanan", judul = "Tahfidz", lalu
   if (ev.kosong) K.push("Belum ada absen maupun setoran yang tercatat pada periode ini.");
   else {
     K.push(`Kehadiran halaqah ${P(kh)}${alpa ? `, dengan ${alpa} sesi alpa` : ", tanpa alpa"}.`);
-    if (q.length) K.push(`${capai} dari ${q.length} santri mencapai target ziyadah ${L.fmtHal(tgBaris / 15)} untuk periode ini; total hafalan baru ${hal(baris)}.`);
+    if (q.length) K.push(`${capai} dari ${q.length} santri mencapai target ziyadah periode ini (${tgTeks}); total hafalan baru ${hal(baris)}.`);
     const tidakSetor = q.filter(o => o.tanpaZ >= 2).sort((a, b) => b.tanpaZ - a.tanpaZ).map(o => ({ nama: o.s.nama, v: o.tanpaZ + "×" }));
     if (tidakSetor.length) K.push(`${tidakSetor.length} santri tidak setor ziyadah 2 hari atau lebih: ${daftarNama(tidakSetor)}.`);
     else if (q.length) K.push("Tidak ada santri yang tidak setor ziyadah 2 hari atau lebih.");
     const tanpaMuro = q.filter(o => o.tanpaM >= 2 && o.tanpaM / Math.max(1, o.hadir) >= 0.4).length;
     if (tanpaMuro) K.push(`${tanpaMuro} santri jarang murojaah (lebih dari 40% hari hadir tanpa murojaah).`);
     if (iqro.length) K.push(`${iqro.length} santri masih Iqro'; ${iqro.filter(o => o.tanpaT >= 2).length} di antaranya tidak membaca 2 hari atau lebih.`);
-    if (absenGuru != null && absenGuru < 90) K.push(`Absen halaqah oleh guru baru terisi ${absenGuru}% sesi; sesi kosong membuat kehadiran santri tampak lebih rendah.`);
+    if (absenGuru != null && absenGuru < 90) K.push(`Absen halaqah oleh guru baru terisi ${absenGuru}% sesi (${lkKh.teks}). Sesi yang belum diabsen tidak ikut dihitung, jadi persen kehadiran santri hanya menggambarkan sesi yang sudah diabsen.`);
     if (tasmi) K.push(`Alhamdulillah, ${tasmi} juz lulus tasmi' pada periode ini.`);
   }
   ev.rinci = { kol: ["Santri", "Kelas", "Halaqah", "Hadir", "Alpa", "Ziyadah", "Target", "Tidak setor", "Tidak murojaah", "Murojaah", "Diulang", "Tasmi'"],
     rows: d.map(o => [o.s.nama, o.s.kelas, L.namaHalaqah(o.s), P(o.kh.pct), o.kh.A, o.iq ? "Iqro'" : hal(o.x.zBaris), o.iq ? "—" : L.fmtHal(o.tg / 15), o.iq ? `${o.tanpaT}× (Iqro')` : `${o.tanpaZ}×`, o.iq ? "—" : `${o.tanpaM}×`, o.iq ? "—" : `${o.x.muroHal} hal`, o.ulang, o.x.tasmiLulus.length ? "Juz " + o.x.tasmiLulus.join(", ") : "—"]) };
-  ev.catatan = "Tidak setor = hari halaqah Senin–Jumat ketika santri hadir tetapi tidak ada setoran ziyadah/murojaah. Hari santri sakit, izin, atau alpa tidak dihitung di sini (alpa dicatat tersendiri). Target dibagi rata sesuai hari aktif yang sudah berjalan. 15 baris = 1 halaman, 20 halaman = 1 juz.";
+  ev.catatan = "Kehadiran = hadir dibagi sesi yang sudah diabsen (sesi yang belum diabsen tidak dihitung); jumlah sesi yang sudah diabsen ditulis di sampingnya, dan \"data belum lengkap\" bila kurang dari 80%. Tidak setor = hari halaqah Senin–Jumat ketika santri hadir tetapi tidak ada setoran ziyadah/murojaah. Hari santri sakit, izin, atau alpa tidak dihitung di sini (alpa dicatat tersendiri). Target = target semester dibagi rata ke hari halaqah aktif Senin–Jumat (libur tidak dihitung), sebanyak hari aktif yang sudah berjalan. 15 baris = 1 halaman; Juz 30 = 23 halaman, juz lain 20 halaman.";
   ev.data = d;
   return ev;
 }
@@ -167,7 +183,7 @@ export function evAsrama(list, rg, { judul = "Mutaba'ah asrama", asrama = null }
     if (seringAll.length) K.push(`Amalan yang paling sering terlewat: ${seringAll.map(([n, c]) => `${singkatIbadah(n)} (${c}×)`).join(", ")}.`);
     const rendah = d.filter(o => o.m.ibadah != null && o.m.ibadah < 75).length;
     K.push(rendah ? `${rendah} santri ibadahnya di bawah 75%.` : "Semua santri ibadahnya 75% ke atas.");
-    if (terisi != null && terisi < 90) K.push(`Mutaba'ah baru terisi ${terisi}% dari hari yang harus diisi; hari kosong menurunkan nilai santri.`);
+    if (terisi != null && terisi < 90) K.push(`Mutaba'ah baru terisi ${terisi}% dari hari yang harus diisi. Nilai dihitung dari hari yang diisi; bila hari terisi seorang santri kurang dari 80%, nilai ibadah dan adabnya dipotong sebanding (paling banyak 40%).`);
   }
   ev.rinci = { kol: ["Santri", "Kelas", "Asrama", "Ibadah", "Adab", "Hari diisi", "Hari kosong", "Sering terlewat"],
     rows: d.map(o => [o.s.nama, o.s.kelas, L.asramaAman(o.s.asrama).nama, P(o.m.ibadah), P(o.m.adab), o.m.isi, o.m.kosong, o.sering.slice(0, 2).map(([n, c]) => `${singkatIbadah(n)} ${c}×`).join(", ") || "—"]) };
@@ -222,21 +238,24 @@ export const evMapel = (pairs, rg, o) => L.denganSemester(rg.sampai < L.today() 
 function evMapelDi(pairs, rg, { judul = "Mapel & KBM", nilai = false } = {}) {
   const per = pairs.map(([mp, k]) => { const g = pengampuDari(mp, k), kj = L.kinerjaMapel(g, rg, k); return { mp, k, g, kj, ss: L.santriKelas(k) }; });
   const santri = new Map(), khMemo = new Map(), khDari = (sid, mp) => { const k = sid + "|" + mp; let v = khMemo.get(k); if (!v) khMemo.set(k, (v = L.kehadiranKelas(sid, mp, rg))); return v; };
-  const bawahPair = new Map(); // "mp|k" -> jumlah santri di bawah KKM (bahan tindak lanjut per kelas/mapel)
-  per.forEach(p => p.ss.forEach(s => { const kh = khDari(s.id, p.mp), na = nilai ? L.nilaiAkhir(s.id, p.mp) : null;
-    let o = santri.get(s.id); if (!o) santri.set(s.id, (o = { s, alpa: [], kh: [], bawah: [], kosong: [] }));
+  const bawahPair = new Map(), belumPair = new Map(); // "mp|k" -> jumlah santri di bawah KKM / nilai belum lengkap (bahan tindak lanjut per kelas/mapel)
+  const tambah = (m, key) => m.set(key, (m.get(key) || 0) + 1);
+  per.forEach(p => p.ss.forEach(s => { const kh = khDari(s.id, p.mp), na = nilai ? L.nilaiAkhir(s.id, p.mp) : null, key = p.mp + "|" + p.k;
+    // v12.x hanya nilai yang LENGKAP (projek, UTS, UAS, minimal satu aspek) yang dihitung "di bawah KKM"; sisanya "belum lengkap"
+    const lengkap = !!na && L.nilaiLengkap(s.id, p.mp);
+    let o = santri.get(s.id); if (!o) santri.set(s.id, (o = { s, alpa: [], kh: [], bawah: [], belum: [] }));
     if (kh.A) o.alpa.push([namaMp(p.mp), kh.A]); if (kh.pct != null) o.kh.push(kh.pct);
-    if (na && na.akhir != null && na.akhir < L.KKM) { o.bawah.push([namaMp(p.mp), na.akhir]); const key = p.mp + "|" + p.k; bawahPair.set(key, (bawahPair.get(key) || 0) + 1); }
-    if (na && (na.uts == null || na.uts === "") ) o.kosong.push(namaMp(p.mp)); }));
+    if (lengkap && na.akhir != null && na.akhir < L.KKM) { o.bawah.push([namaMp(p.mp), na.akhir]); tambah(bawahPair, key); }
+    if (na && !lengkap) { o.belum.push(namaMp(p.mp)); tambah(belumPair, key); } }));
   const sesi = jml(per, p => p.kj.sesi), absen = jml(per, p => p.kj.absen), jur = jml(per, p => p.kj.jurnal);
   const khAll = rata([...santri.values()].map(o => rata(o.kh))), alpa = jml([...santri.values()], o => jml(o.alpa, a => a[1]));
-  const bawahN = jml([...santri.values()], o => o.bawah.length);
+  const bawahN = jml([...santri.values()], o => o.bawah.length), belumN = jml([...santri.values()], o => o.belum.length), lkKh = L.lengkapAbsen(per.map(p => p.kj), "pertemuan");
   const ev = { kunci: "mapel", judul, ikon: "clipboard", kosong: !absen,
     ringkas: [
-      { k: "kh", label: "Kehadiran kelas", v: khAll, teks: P(khAll), sat: "%", nada: nadaPct(khAll) },
+      { k: "kh", label: "Kehadiran kelas", v: khAll, teks: P(khAll), sat: "%", ket: lkKh.teks || undefined, nada: nadaPct(khAll) },
       { k: "tl", label: "Pertemuan terlaksana", v: pct(absen, sesi), teks: P(pct(absen, sesi)), sat: "%", ket: `${absen} dari ${sesi}`, nada: nadaPct(pct(absen, sesi)) },
       { k: "ju", label: "Jurnal terisi", v: pct(jur, sesi), teks: P(pct(jur, sesi)), sat: "%", nada: nadaPct(pct(jur, sesi)) },
-      nilai ? { k: "kk", label: "Nilai di bawah KKM", v: bawahN, teks: String(bawahN), satLalu: "", naikBaik: false, nada: bawahN ? "merah" : "hijau" } : null,
+      nilai ? { k: "kk", label: "Nilai di bawah KKM", v: bawahN, teks: String(bawahN), satLalu: "", naikBaik: false, ket: belumN ? `${belumN} nilai belum lengkap` : undefined, nada: bawahN ? "merah" : "hijau" } : null,
     ].filter(Boolean), kesimpulan: [], perhatian: [], baik: [] };
   santri.forEach(o => {
     const isu = []; let skor = 0;
@@ -245,9 +264,10 @@ function evMapelDi(pairs, rg, { judul = "Mapel & KBM", nilai = false } = {}) {
     if (isu.length) ev.perhatian.push({ id: o.s.id, jenis: "santri", nama: o.s.nama, sub: `Kelas ${o.s.kelas}`, isu, skor });
   });
   // pertemuan yang belum diabsen / jurnal kosong / nilai banyak di bawah KKM, per kelas-mapel (bahan evaluasi & tindak lanjut pengampu)
-  per.forEach(p => { const kurang = p.kj.sesi - p.kj.absen, jk = p.kj.absen - p.kj.jurnal, bw = bawahPair.get(p.mp + "|" + p.k) || 0, isu = [];
+  per.forEach(p => { const kurang = p.kj.sesi - p.kj.absen, jk = p.kj.absen - p.kj.jurnal, bw = bawahPair.get(p.mp + "|" + p.k) || 0, bl = belumPair.get(p.mp + "|" + p.k) || 0, isu = [];
     if (kurang > 0) isu.push(`${kurang} pertemuan belum diabsen`); if (jk > 0) isu.push(`${jk} jurnal kosong`);
     if (bw) isu.push(`${bw} dari ${p.ss.length} santri nilai akhir di bawah KKM ${L.KKM}`);
+    if (bl) isu.push(`${bl} santri nilainya belum lengkap`);
     if (isu.length && (kurang >= 2 || jk >= 2 || bw >= 3)) ev.perhatian.push({ id: p.g, jenis: "kelas", nama: `${namaMp(p.mp)} · Kelas ${p.k}`, sub: (L.staffById(p.g) || {}).nama || "Belum ada pengampu", isu, skor: kurang * 2 + jk + bw * 3 }); });
   ev.perhatian.sort((a, b) => b.skor - a.skor);
   per.filter(p => p.kj.sesi >= 2 && p.kj.absen === p.kj.sesi && p.kj.jurnal === p.kj.sesi).forEach(p => ev.baik.push({ id: p.g, jenis: "kelas", nama: `${namaMp(p.mp)} · Kelas ${p.k}`, sub: (L.staffById(p.g) || {}).nama || "", t: "Semua pertemuan terlaksana dan jurnal lengkap" }));
@@ -255,16 +275,17 @@ function evMapelDi(pairs, rg, { judul = "Mapel & KBM", nilai = false } = {}) {
   if (ev.kosong) K.push("Belum ada pertemuan yang diabsen pada periode ini.");
   else {
     K.push(`${absen} dari ${sesi} pertemuan terjadwal sudah terlaksana (${P(pct(absen, sesi))}); jurnal terisi ${P(pct(jur, sesi))}.`);
-    K.push(`Kehadiran santri di kelas ${P(khAll)}${alpa ? `, dengan ${alpa} kali alpa` : ", tanpa alpa"}.`);
+    K.push(`Kehadiran santri di kelas ${P(khAll)}${alpa ? `, dengan ${alpa} kali alpa` : ", tanpa alpa"}${lkKh.sesi ? ` (${lkKh.teks})` : ""}.`);
     const sering = [...santri.values()].map(o => ({ nama: o.s.nama, n: jml(o.alpa, a => a[1]) })).filter(x => x.n >= 2).sort((a, b) => b.n - a.n).map(x => ({ nama: x.nama, v: x.n + "×" }));
     if (sering.length) K.push(`Santri yang alpa 2 kali atau lebih: ${daftarNama(sering)}.`);
     if (nilai) { if (bawahN) { const top = [...bawahPair.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([key, n]) => { const [mp, k] = key.split("|"); return `${namaMp(mp)} Kelas ${k} (${n})`; });
-        K.push(`${bawahN} nilai akhir masih di bawah KKM ${L.KKM}, terbanyak di ${top.join(", ")}.`); } else K.push(`Semua nilai akhir yang sudah ada mencapai KKM ${L.KKM}.`); }
+        K.push(`${bawahN} nilai akhir yang sudah lengkap masih di bawah KKM ${L.KKM}, terbanyak di ${top.join(", ")}.`); } else K.push(`Semua nilai akhir yang sudah lengkap mencapai KKM ${L.KKM}.`);
+      if (belumN) K.push(`${belumN} nilai belum lengkap (projek, UTS, UAS, atau aspek belum diisi), jadi belum dihitung di bawah KKM atau tidak.`); }
   }
   ev.rinci = { kol: ["Mapel", "Kelas", "Pengampu", "Terlaksana", "Jurnal", "Kehadiran santri", "Alpa", ...(nilai ? ["Di bawah KKM"] : [])],
     rows: per.map(p => { const ks = p.ss.map(s => khDari(s.id, p.mp)); const baris = [namaMp(p.mp), p.k, (L.staffById(p.g) || {}).nama || "—", `${p.kj.absen}/${p.kj.sesi}`, `${p.kj.jurnal}/${p.kj.sesi}`, P(rata(ks.map(x => x.pct))), jml(ks, x => x.A)];
-      if (nilai) baris.push(`${bawahPair.get(p.mp + "|" + p.k) || 0}/${p.ss.length}`); return baris; }) };
-  ev.catatan = `Terlaksana = pertemuan yang sudah diabsen dibanding jadwal pada hari KBM aktif. Kehadiran santri hanya dari pertemuan yang diabsen.${nilai ? ` Nilai akhir = 50% PAS + 35% rata-rata aspek + 15% kehadiran; KKM ${L.KKM}.` : ""}`;
+      if (nilai) { const bl = belumPair.get(p.mp + "|" + p.k) || 0; baris.push(`${bawahPair.get(p.mp + "|" + p.k) || 0}/${p.ss.length}${bl ? ` (${bl} belum lengkap)` : ""}`); } return baris; }) };
+  ev.catatan = `Terlaksana = pertemuan yang sudah diabsen dibanding jadwal pada hari KBM aktif. Kehadiran santri = hadir dibagi pertemuan yang sudah diabsen (pertemuan yang belum diabsen tidak dihitung); jumlah pertemuan yang sudah diabsen ditulis di sampingnya, dan "data belum lengkap" bila kurang dari 80%.${nilai ? ` Nilai akhir = 50% PAS + 35% rata-rata aspek + 15% kehadiran; KKM ${L.KKM}. Hanya nilai yang lengkap (projek, UTS, UAS, dan minimal satu aspek) yang dihitung di bawah KKM; yang lain ditulis "belum lengkap".` : ""}`;
   return ev;
 }
 
@@ -351,7 +372,8 @@ export function evAnanda(s, rg, { jenis = "pekanan" } = {}) {
 // ---------- pembungkus: hitung + bandingkan dengan periode lalu ----------
 export function denganLalu(fn, jenis, rg) {
   const ev = fn(rg), rl = rgSebelum(jenis, rg);
-  if (rl) { try { tempelLalu(ev, fn(rl)); ev.laluLabel = LALU_LABEL[jenis] || "periode lalu"; } catch (e) { } }
+  if (rl) { try { const lb = LALU_LABEL[jenis] || "periode lalu", rs = rgSebanding(rg, rl), rh = rs && L.rentangHitung(rs), utuh = rs && !rh.kosong && rh.dari === rs.dari;
+    tempelLalu(ev, fn(rl), rs ? (utuh ? fn(rs) : false) : null, rs ? `${rs.label} (${lb}, hari yang sama)` : null); ev.laluLabel = lb; } catch (e) { } }
   return ev;
 }
 export { DATA };

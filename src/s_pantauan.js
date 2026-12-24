@@ -32,7 +32,7 @@ export function PantauanSantri() {
   const luar = L.izinAktif().filter(i => masuk(i.santri)).sort((a, b) => (L.terlambat(b) - L.terlambat(a)) || String(a.kembali).localeCompare(String(b.kembali)));
   const telat = luar.filter(L.terlambat).length;
   // 2. riwayat izin/pulang pada periode (sudah kembali)
-  const riwayat = all("izin").filter(i => i.status !== "aktif" && masuk(i.santri) && dalam(i.keluar)).sort((a, b) => String(b.keluar).localeCompare(String(a.keluar)));
+  const riwayat = all("izin").filter(i => i.status !== "aktif" && masuk(i.santri) && dalam(L.tglWib(i.keluar))).sort((a, b) => String(b.keluar).localeCompare(String(a.keluar)));
   // 3. pelanggaran (BAP) pada periode
   const bap = all("bap").filter(b => masuk(b.santri) && dalam(b.tanggal)).sort((a, b) => String(b.tanggal).localeCompare(String(a.tanggal)) || b.ts - a.ts);
   const terlibat = new Set(bap.map(b => b.santri)).size;
