@@ -310,14 +310,14 @@ function pasBait(akar) {
   b.map(([a, sp]) => { let r = 1; sp.forEach(e => { if (e.scrollWidth > e.clientWidth + 1) r = Math.min(r, e.clientWidth / e.scrollWidth); }); return [a, r, r < 1 ? parseFloat(getComputedStyle(sp[0]).fontSize) || 17 : 0]; })
     .forEach(([a, r, fs]) => { if (r < 1) a.style.setProperty("--mk-bfs", Math.max(10, Math.floor(fs * r * 0.97 * 4) / 4) + "px"); });
 }
-// v12.7 pembeda judul: pita warna kitab = awal bab, bingkai = fasal, bingkai emas = pembukaan & penutup. Judul Indonesia selalu tampil.
+// v12.8 pembeda judul: pita warna kitab = awal bab, bingkai = fasal, bingkai emas = pembukaan & penutup. Judul Indonesia selalu tampil.
 function JudulHal({ h, hk }) {
   const ar = t => (t ? html`<span dir="rtl">${hk ? t : hapusHarakat(t)}</span>` : null), sama = h.bab === h.judul, arSama = hapusHarakat(h.judulAr) === hapusHarakat(h.babAr);
   if (h.jns && (h.awalBab || h.jns === "tutup")) return html`<h2 class="mk-hal-jd emas"><em>${h.jns === "buka" ? "Pembukaan" : "Penutup"}</em>${ar(h.judulAr || h.babAr)}${/^(pembukaan|penutup|muqaddimah|mukadimah)$/i.test(h.judul) ? null : html`<small>${h.judul}</small>`}</h2>`;
   const pita = h.awalBab ? html`<div class="mk-hal-pita">${ar(h.babAr)}<small>${h.bab}</small></div>` : null;
   return html`${pita && sama ? html`<h2 class="mk-pita-h">${pita}</h2>` : pita}${pita && sama ? null : html`<h2 class="mk-hal-jd">${pita && arSama ? null : ar(h.judulAr)}<small>${h.judul}</small></h2>`}`;
 }
-// v12.7 judul yang tertulis di awal paragraf: kj = jumlah kata judulnya (judul_dalam.js). Nomor kata tetap, jadi stabilo tidak bergeser.
+// v12.8 judul yang tertulis di awal paragraf: kj = jumlah kata judulnya (judul_dalam.js). Nomor kata tetap, jadi stabilo tidak bergeser.
 function ArJudul({ t, kj, mulai = 0, dalam0 = 0, ...p }) {
   if (!kj) return html`<${KataAr} t=${t} mulai=${mulai} dalam0=${dalam0} ...${p} />`;
   const bagian = t.trim().split(/(\s+)/), kepala = bagian.slice(0, kj * 2 - 1).join(""), sisa = bagian.slice(kj * 2).join("");
