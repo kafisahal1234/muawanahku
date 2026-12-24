@@ -26,7 +26,7 @@ function useSafinah() {
 const Peraga = ({ m, x }) => (m.depan ? html`<${PeragaDepan} sorot=${x.g} debu=${m.debu} label=${x.n} />` : html`<${PeragaSholat} pose=${x.g} label=${x.n} />`);
 const Bingkai = ({ judul, w, kanan, children, atas }) => html`<div class="kl qz pk" style=${`--kw:${w}`}><${Panggung} judul=${judul} kanan=${kanan}>${atas}</${Panggung}><div class="wrap qz-isi">${children}</div></div>`;
 const Sumber = ({ m }) => html`<p class="qz-ingat">Sumber: Safinatun Najah, fasal ${m.fasal}. ${PENGINGAT.singkat}</p><button type="button" class="kl-kedua" onClick=${() => nav.go("kitabFasal", { k: "safinah", n: m.fasal })}>Baca fasalnya di kitab</button>`;
-const Pemandu = ({ children }) => html`<div class="pk-pandu"><${Lebah} s=${30} /><p>${children}</p></div>`;
+export const Pemandu = ({ children }) => html`<div class="pk-pandu"><${Lebah} s=${30} /><p>${children}</p></div>`;
 
 // ---------- pilih praktik ----------
 const daftarModul = () => (idGol() === "anak" ? MODUL.filter(m => m.id !== "jenazah") : MODUL);
@@ -97,7 +97,7 @@ export function MisiNyata({ segar }) {
 
 // ---------- Jalan Hari Ini ----------
 const modulHariIni = () => { const l = daftarModul(); return l[hariKe() % l.length]; };
-const jalanKini = () => { const d = data(), k = L.today(); if (!d.jalan || d.jalan.t !== k) d.jalan = { t: k, m: modulHariIni().id }; return d.jalan; };
+const jalanKini = () => { const d = data(), k = L.today(); if (!d.jalan || d.jalan.t !== k) d.jalan = { t: k, m: d.jalan ? modulHariIni().id : "wudhu" }; return d.jalan; };
 export function statusJalan() {
   const j = jalanKini(), x = misi();
   const s = [!!j.belajar, !!j.cek, x.g > 0 || x.l > 0, sudahMisi().length > 0]; // permainan atau level apa pun hari ini dihitung
