@@ -9,9 +9,12 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
-  { v: "v15.2", tgl: "24 Des 2026", penting: false,
+  { v: "v15.3", tgl: "24 Des 2026", penting: false,
     staf: ["Maktabah: Minhajul 'Abidin bertambah, Tanjakan Keempat tentang rezeki, tawakal, bekal perjalanan, dan awal pembahasan kekhawatiran. Disusun dengan bantuan AI, perlu dicek kembali."],
     wali: ["Maktabah: Minhajul 'Abidin bertambah, Tanjakan Keempat tentang rezeki, tawakal, bekal perjalanan, dan awal pembahasan kekhawatiran. Disusun dengan bantuan AI, perlu dicek kembali."] },
+  { v: "v15.2", tgl: "25 Des 2026", penting: false,
+    staf: ["Maktabah: Adabud Dunya wad Din kini lengkap. Bab 5 (adab jiwa: sombong, akhlak, malu, marah, jujur, dengki, bicara, sabar, musyawarah, rahasia, gurau, muru'ah, dan adab sehari-hari) sudah berharakat dan diterjemah sampai penutup. Harakat dan terjemah disusun dengan bantuan AI, perlu dicek kembali."],
+    wali: ["Maktabah: Adabud Dunya wad Din kini lengkap. Bab 5 (adab jiwa: sombong, akhlak, malu, marah, jujur, dengki, bicara, sabar, musyawarah, rahasia, gurau, muru'ah, dan adab sehari-hari) sudah berharakat dan diterjemah sampai penutup. Harakat dan terjemah disusun dengan bantuan AI, perlu dicek kembali."] },
   { v: "v15.1", tgl: "24 Des 2026", penting: false,
     staf: ["Maktabah: Tanjakan Ketiga di Minhajul 'Abidin sekarang lengkap, ditutup rangkuman tentang mata, lisan, perut, hati, dunia, manusia, setan, dan nafsu. Disusun dengan bantuan AI, perlu dicek kembali."],
     wali: ["Maktabah: Tanjakan Ketiga di Minhajul 'Abidin sekarang lengkap, ditutup rangkuman tentang mata, lisan, perut, hati, dunia, manusia, setan, dan nafsu. Disusun dengan bantuan AI, perlu dicek kembali."] },
