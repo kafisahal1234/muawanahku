@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v9.55", tgl: "24 Des 2026", penting: false,
+    staf: ["Halaman Kitab di menu Fiqih & Kitab tidak lagi bergoyang ke kiri dan kanan saat disentuh."],
+    wali: ["Halaman Kitab di menu Fiqih & Kitab tidak lagi bergoyang ke kiri dan kanan saat disentuh."] },
   { v: "v9.54", tgl: "24 Des 2026", penting: true,
     staf: ["Halaman masuk tampil baru dan lebih lega. Ketuk Masuk untuk mengisi kata sandi, atau ketuk gambar di sampingnya untuk Face ID atau sidik jari.",
       "Username teringat di HP ini dan disamarkan, jadi setelah keluar akun cukup mengisi kata sandi. Untuk akun lain, ketuk \"Ganti akun\"."],

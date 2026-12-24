@@ -254,7 +254,7 @@ function Splash() {
     ${[..."MuawanahQu"].map((c, i) => html`<span class=${"sp3-h" + (i >= 8 ? " q" : "")} aria-hidden="true">${c}</span>`)}
     <svg class="sp3-gel" viewBox="0 0 200 24" aria-hidden="true"><path d="M8 15 C52 2 92 25 136 11 S186 6 194 9" /><path d="M28 20 C66 12 104 25 144 17" /></svg></div>`;
 }
-try { if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) { window.__nav = nav; window.__mqS = S; } } catch (e) { } // hanya uji lokal
+try { if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) { window.__nav = nav; window.__mqS = S; window.__layar = Object.keys(SCREENS); } } catch (e) { } // hanya uji lokal
 try { if (self.__MQ_EMU) { window.__nav = nav; window.__mqS = S; window.__mqL = L; window.__mqPotong = lengkapiFotoPoster; window.__mqKB = KB; window.__mqPB = PB; } } catch (e) { } // hanya uji emulator
 function App() {
   useApp(); const online = useOnline();
