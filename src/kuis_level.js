@@ -153,7 +153,7 @@ export function KuisPintu(p) { useApp(); return p && p.bersama ? html`<${Kuis} /
 const TAB = [["beranda", "Beranda"], ["belajar", "Belajar"], ["tugas", "Tantangan"], ["juara", "Juara"]];
 function KuisRumah() {
   useApp(); const [tab, setTab] = useState(TAB.some(x => x[0] === tabKuis.v) ? tabKuis.v : "beranda"), [pemain, setPemain] = useState(false), d = data(), g = pangkat(d.poin), h = beruntunHari(), m = misi(), sisa = m.ok ? 0 : TUGAS.filter(([k, n]) => m[k] < n).length, perlu = sisa + sisaTantangan(), gl = golKini(), kecil = gl.id === "balita", bagian = kecil ? TAB.filter(x => x[0] === "beranda" || x[0] === "juara") : TAB; // balita: cukup bermain dan papan juara
-  useEffect(() => { kirimNanti(); }, []); useEffect(() => { if (!bagian.some(x => x[0] === tab)) { tabKuis.v = "beranda"; setTab("beranda"); } }, [gl.id]);
+  useEffect(() => { kirimNanti(); }, []); useEffect(() => { if (!sudahPilih()) setPemain(false); }, [sudahPilih()]); useEffect(() => { if (!bagian.some(x => x[0] === tab)) { tabKuis.v = "beranda"; setTab("beranda"); } }, [gl.id]);
   const ke = x => { if (x === tab) return; bunyi("ketuk"); tabKuis.v = x; setTab(x); window.scrollTo(0, 0); }, Isi = tab === "beranda" ? TabBeranda : tab === "belajar" ? TabBelajar : tab === "juara" ? TabJuaraLayar : TabTugas;
   if (!sudahPilih()) return html`<div class=${"kl kbn lbi qz w-" + waktuLangit()}><${Langit} kelas="qz-hero kecil"><${Kepala} judul="Games Islami" /><${Bukit} k=${1} /></${Langit}><div class="wrap qz-isi"><${PilihAwal} /></div></div>`;
   return html`<div class=${"kl kbn lbi qz m-" + gl.id + " w-" + waktuLangit()}><${Langit} kelas=${"qz-hero" + (tab === "beranda" ? "" : " kecil")}><${Kepala} judul=${tab === "beranda" ? "Games Islami" : TAB.find(x => x[0] === tab)[1]} />

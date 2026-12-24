@@ -160,3 +160,5 @@ html[data-tema=gelap] .kl.gi.m-balita,html[data-tema=gelap] .kl.gi.m-anak{backgr
 @media (min-width:600px){.kl.gi .gi-isi{align-items:center}.kl.gi.gg-hati .gi-panel{width:min(100%,440px)}.kl.gi .gi-cuaca{max-width:480px}}
 html[data-tema=gelap] .kl.gi:is(.m-balita,.m-anak){--kartu:#21364B;--garis:#33495F}
 .kl.gi .gi-isi>*{margin-inline:auto}
+.kl .gi-garis b{color:#fff}@media (min-width:1024px){.gi-rak{display:grid;grid-template-columns:repeat(3,1fr)}.kl .gi-film{width:auto}}
+@media (max-width:599px){.kl.pt p.pt-sub{margin:12px 0 0}}
