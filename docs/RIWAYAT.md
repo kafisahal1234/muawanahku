@@ -838,3 +838,5 @@ v9.38 juga: menu **saling terhubung** — hasil Sambung Ayat → Al-Qur'an / taf
 **v14.7 (24 Des 2026), Minhajul 'Abidin tahap 7**: dengki, tergesa-gesa, sombong. `betul_7.py`, `t7`. Sisa tahap: sisa nafsu, 'awaridh, bawa'its, qawadih, syukur dan khatimah.
 
 **v14.8 (24 Des 2026), Minhajul 'Abidin tahap 8**: menjaga perut. `betul_8.py`, `t8`. Sisa tahap: sisa nafsu, 'awaridh, bawa'its, qawadih, syukur dan khatimah.
+
+**v14.9 (25 Des 2026), Adabud Dunya wad Din bab 5, kitab lengkap**: Bab 5 (adab jiwa) berharakat dan diterjemah sampai penutup (tools/kitab/adab/bab5); penutup dibingkai emas lewat `PECAH_TUTUP`; status `lengkap`.
