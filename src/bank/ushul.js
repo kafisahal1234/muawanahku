@@ -4,7 +4,7 @@ const u = b("ushul"), h = b("hadits");
 const HK = "Hukum syariat", LF = "Memahami dalil", DL = "Sumber hukum", IJ = "Ijtihad dan fatwa";
 const D = "Derajat hadits", S = "Sandaran hadits", J = "Jumlah perawi", P = "Sanad terputus", C = "Cacat hadits", R = "Perawi dan periwayatan";
 export const BANK_USHUL = [
-  u("us-ushul", HK, "Apa itu ushul fiqih?", "pengertian ushul fiqih|ushul fikih|ushul fiqh adalah|beda fiqih dan ushul fiqih|definisi ushul fiqih|ilmu ushul|apa itu fiqih|pengertian fiqih",
+  u("us-ushul", HK, "Apa itu ushul fiqih?", "pengertian ushul fiqih|ushul fikih|ushul fiqh adalah|beda fiqih dan ushul fiqih|definisi ushul fiqih|ilmu ushul",
     "Ushul fiqih adalah ilmu tentang dalil-dalil fiqih secara umum dan cara mengambil hukum darinya. Fiqih adalah mengetahui hukum syariat yang diperoleh lewat ijtihad.",
     [["Bedanya", ["Fiqih menjawab: apa hukumnya?", "Ushul fiqih menjawab: bagaimana hukum itu diambil dari dalil?"]]],
     [["wq", 2, "Ilmu ushul fiqih ialah"], ["wq", 0, "Fiqih ialah mengetahui"]], ["\"Sholat itu wajib\" adalah fiqih. \"Kalimat perintah pada asalnya menunjukkan wajib\" adalah ushul fiqih."]),
