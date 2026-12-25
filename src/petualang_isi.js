@@ -3,6 +3,7 @@
 // Langkah: ajar, buka (kartu dibuka satu per satu), pilih, pilah, urut, adegan (cerita bergambar, boleh berpilihan), peraga (gerakan berhenti lalu bertanya), wudhu, matahari, sujud, tulis, tiru, tindak.
 // u = ucapan lebah pemandu, dibacakan suara rekaman (tools/suara/kata.mjs): tulis kalimat biasa tanpa huruf Arab dan tanpa singkatan.
 import { CERITA_PONDOK } from "./cerita_pondok.js";
+import { denganSoal } from "./cerita_soal.js";
 const sf = (n, ket = "") => ({ t: `Safinatun Najah, fasal ${n}${ket}`, buka: ["kitabFasal", { k: "safinah", n }] });
 const rs = (no, n, r) => ({ t: `Riyadhus Shalihin no. ${no}, ${r}`, buka: ["maktabahBaca", { k: "riyadh", n, tr: 1 }] });
 const qs = (t, s, a) => ({ t, buka: ["quranAyat", { s, a }] });
@@ -147,7 +148,7 @@ export const CERITA = [...CERITA_PONDOK,
     { k: "ajar", g: { l: "madinah" }, t: "Tahun demi tahun di Madinah", x: "Badar tahun kedua, Uhud tahun ketiga, Khandaq tahun kelima, Hudaibiyah tahun keenam, Fathu Makkah tahun kedelapan, dan haji Wada' tahun kesepuluh Hijriah.", u: "Sekarang kita pindah ke Madinah. Coba ingat urutannya, ya." },
     { k: "urut", t: "Susun peristiwa setelah hijrah", u: "Yang ini lebih sulit. Pelan-pelan saja.", o: ["Perang Badar", "Perang Uhud", "Perang Khandaq", "Perjanjian Hudaibiyah", "Fathu Makkah", "Haji Wada'"] },
     { k: "pilih", t: "Peristiwa apa yang menjadi awal hitungan tahun Hijriah?", u: "Satu pertanyaan terakhir!", o: ["Hijrah Nabi ke Madinah", "Turunnya wahyu pertama", "Fathu Makkah"], j: "Tahun Hijriah dihitung dari hijrah Nabi dari Makkah ke Madinah." }] },
-];
+].map(denganSoal);
 // ---------- tantangan 7 hari ----------
 export const TANTANGAN = [
   { id: "waktu", n: "Sholat di awal waktu", ket: "Satu sholat sehari, tepat setelah adzan", w: "#0E6B5D", gb: "masjid", s: rs(312, 40, MUA) },

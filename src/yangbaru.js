@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v18.5", tgl: "25 Des 2026", penting: true,
+    staf: ["Beranda Games Islami ditata ulang supaya lega: satu ajakan main hari ini dan enam pintu besar (Gambar dan tulis, Permainan, Film dan cerita, Al-Qur'an dan ibadah, Kuis, Lembar kerja).", "Dua puluh film dan kisah sirah ditulis ulang lebih panjang dan seru. Soal sesudahnya menjadi 5 sampai 7 dengan bentuk beragam: memilih gambar, memilih jawaban, benar atau salah, dan menyusun urutan cerita. Cerita Pilihan juga mendapat soal tambahan."],
+    wali: ["Beranda Games Islami kini lebih lega dan mudah dipilih: satu ajakan main hari ini dan enam pintu besar.", "Film dan kisah sirah lebih panjang dan seru. Soal sesudahnya lebih banyak dan beragam: memilih gambar, benar atau salah, dan menyusun urutan cerita."] },
   { v: "v18.4", tgl: "25 Des 2026", penting: true,
     staf: ["Menggambar dan menulis di Games Islami dibuat ulang: kuas pelangi, krayon, neon, kilau, ember warna, dan stiker. Setelah selesai, gambarnya bisa melompat, terbang, dan berjalan.", "Permainan baru: Belajar menggambar langkah demi langkah, Bikin komik, Tulis cerita, dan Kaligrafi. Semua hasil masuk Karyaku dan bisa disimpan sebagai PDF, satu halaman atau satu buku."],
     wali: ["Menggambar dan menulis di Games Islami kini jauh lebih seru: gambar ananda bisa bergerak, ada belajar menggambar, bikin komik, tulis cerita, dan kaligrafi.", "Semua hasil tersimpan di Karyaku pada perangkat ananda, dan bisa dijadikan PDF, satu halaman atau satu buku."] },

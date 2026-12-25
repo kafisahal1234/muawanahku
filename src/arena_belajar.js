@@ -130,5 +130,5 @@ export function TabBelajar() {
   return html`<div class="bl-rumah"><p class="bl-intro">Baca materinya, tonton videonya, lalu kerjakan lembar kerjanya. ${dikerjakan ? `${dikerjakan} lembar kerja sudah kamu kerjakan.` : "Setiap topik juga punya lembar kerja bergambar untuk dicetak."}</p>
     ${KELOMPOK.map(([n, l]) => html`<section key=${n}><h2 class="qz-j">${n}</h2><div class="bl-daftar-t">${l.map(topik).filter(Boolean).map(p => html`<button type="button" key=${p.id} style=${`--kw:${p.w}`} onClick=${() => ke("kuisMateri", { id: p.id })}><span class="gb" aria-hidden="true"><${Gb} n=${p.gb} /></span><span class="nm"><b>${p.n}</b><small>${p.tk ? "Materi · video · lembar kerja" : "Materi · lembar kerja"}</small></span>${lk[p.id] != null ? html`<em class=${lk[p.id] >= 80 ? "ok" : ""}>${lk[p.id]}</em>` : html`<${Icon} n="right" s=${18} w=${2.4} />`}</button>`)}</div></section>`)}<${RakCetak} m=${idGol()} topik=${KELOMPOK.flatMap(x => x[1]).map(topik)} lkDari=${lembarKerja} /></div>`;
 }
-/** rak yang sama di Beranda balita (tab Belajar tidak tampil di sana) */
-export const RakCetakBalita = () => html`<${RakCetak} m="balita" topik=${KELOMPOK.flatMap(x => x[1]).map(topik)} lkDari=${lembarKerja} />`;
+/** rak yang sama di ruang Lembar kerja */
+export const RakCetakBalita = ({ m = "balita" }) => html`<${RakCetak} m=${m} topik=${KELOMPOK.flatMap(x => x[1]).map(topik)} lkDari=${lembarKerja} />`;

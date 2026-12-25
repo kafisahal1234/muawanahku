@@ -14,24 +14,20 @@ import { data, simpan, beruntunHari, pangkat, catatMain, getar, arabSaja, puji, 
 import { TANAMAN, Pohon, Daun, Lebah, Langit, Bukit, waktuLangit } from "./kebun.js";
 import { GAME, GambarGame, bukaGame, gameHariIni } from "./kuis_game.js";
 import { Guci, IkonTab } from "./kuis_papan.js";
-import { ModePilih, PilihAwal, MainHariIni, RakFilm, RakSirah, RuangMain, RuangQuran, JudulRuang } from "./gi_rumah.js";
+import { ModePilih, PilihAwal, MainHariIni, Pintu } from "./gi_rumah.js";
 import { golKini, idGol, sudahPilih, PILIH_TEMA, RAK, UMUM, AWAL } from "./kuis_gol.js";
 import { useKuis, usePaketGambar, Rupa, Gb } from "./kuis_rupa.js";
 import { BUAT_ANAK } from "./kuis_anak.js";
 import { LembarPemain, namaPemain } from "./kuis_pemain.js";
-import { TabJuara, CuplikanJuara, BarisJuara, tabKuis, bukaJuara, kirimNanti } from "./kuis_juara.js";
+import { TabJuara, BarisJuara, tabKuis, bukaJuara, kirimNanti } from "./kuis_juara.js";
 export { bukaJuara };
 import { PENGINGAT } from "./pengingat.js";
 import { PintuJalan, PintuPraktik, MisiNyata } from "./kuis_praktik.js";
-import { PintuPetualang, RagamMain, RagamSimulasi, Tantangan7, sisaTantangan, Kotak, mainkanLangkah } from "./petualang.js";
+import { RagamSimulasi, Tantangan7, sisaTantangan } from "./petualang.js";
 import { PintuTangga, TanggaJuara, KartuPangkat, Emblem, tanggaKini } from "./arena_tangga.js";
-import { RakKarya } from "./gi_karya.js";
-import { TabBelajar, RakCetakBalita } from "./arena_belajar.js";
-import { Adegan } from "./adegan.js";
-import { CERITA } from "./petualang_isi.js";
-import { PeragaSholat } from "./peraga.js";
+import { TabBelajar } from "./arena_belajar.js";
 import { rng, acak, namaSurah } from "./hariini.js";
-import { Kuis, ambil, pengecoh, susun, mirip, soalLanjut, soalSurah, hasilSaya, infoPutaran } from "./kuis.js";
+import { Kuis, ambil, pengecoh, susun, mirip, soalLanjut, soalSurah } from "./kuis.js";
 
 const rentang = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 export const TEMA = [
@@ -172,22 +168,9 @@ const PohonTema = ({ t }) => { const n = lulus(t); return html`${n < 5 ? html`<$
 // tema pengetahuan umum bergambar benda, tema lain bergambar pohonnya
 const GAMBAR_TEMA = { hitungku: ["apel", "balon"], hewanku: ["singa", "kupu"], warnaku: ["pelangi", "balon"], inggris: ["buku", "bus"], tahukah: ["roket", "bumi"] };
 const HiasTema = ({ t }) => { const g = GAMBAR_TEMA[t]; usePaketGambar(); return g ? html`<span class="qz-hias" aria-hidden="true"><${Gb} n=${g[0]} /><${Gb} n=${g[1]} /></span>` : html`<${PohonTema} t=${t} />`; };
-// v11.2 Beranda ringkas: Tangga Juara, lalu satu kotak pilihan main. Kuis bertingkat dan Permainan masing-masing satu layar.
-function TabBeranda({ ke }) {
-  usePaketGambar(); const hs = hasilSaya(), m = idGol(), adik = m === "balita" || m === "anak";
-  const l = [["Petualangan", "14 perhentian dipandu", html`<${Gb} n="masjid" />`, "#1E7564", () => { bunyi("pilih"); nav.go("kuisPeta", {}); }],
-    ["Cerita Pilihan", "Kisah pondok, kamu yang memilih", html`<${Adegan} g=${CERITA[0].kaver} />`, "#7A3B62", () => { bunyi("pilih"); nav.go("kuisCerita", {}); }],
-    ["Kuis bertingkat", "Tema dan level", html`<${Pohon} t="fiqih" bt=${[3, 3, 2, 1, 0]} />`, "#0E6B5D", () => { bunyi("pilih"); nav.go("kuisRak", {}); }],
-    ["Sambung Ayat", "Hafalan per surah", html`<${IkonSambung} />`, "#6E3A86", () => bukaGame("sambung")],
-    ["Permainan", "Simulasi dan permainan lain", html`<${Gb} n="bola" />`, "#2766B5", () => { bunyi("pilih"); nav.go("kuisPermainan", {}); }],
-    ["Pilah Kartu", "Seret ke keranjang", html`<span class="tiga"><i></i><i></i><i><${Icon} n="check" s=${24} w=${3} /></i></span>`, "#C2571A", () => { bunyi("pilih"); nav.go("kuisPilah", {}); }],
-    ["Praktik ibadah", "Tonton, tirukan", html`<span class="or"><${PeragaSholat} pose="ruku" label="" /></span>`, "#0E6B5D", () => { bunyi("pilih"); nav.go("kuisPraktik", {}); }],
-    ["Main bersama", "2 sampai 4 orang", html`<${Gb} n="rumah" />`, "#B0432B", () => { bunyi("pilih"); nav.go("kuisKeluarga", {}); }]];
-  if (m === "balita") return html`<${ModePilih} /><${MainHariIni} m=${m} /><${RakFilm} m=${m} /><${RakSirah} m=${m} /><${RuangMain} m=${m} /><${RuangQuran} /><${RakKarya} /><${RakCetakBalita} /><p class="qz-ket">Gambar: Noto Emoji (Apache-2.0).</p>`;
-  const Islam = html`<${JudulRuang} t="Islam dan Al-Qur'an" w="#0E6B5D" /><${Kotak} l=${l} />`;
-  return html`<${ModePilih} />${adik ? html`<${MainHariIni} m=${m} /><${RakFilm} m=${m} /><${RakSirah} m=${m} /><${RuangMain} m=${m} /><${RuangQuran} />${Islam}<${PintuTangga} />` : html`<${PintuTangga} />${Islam}<${RakFilm} m=${m} /><${RakSirah} m=${m} /><${RuangMain} m=${m} />`}
-    <${RakKarya} /><button type="button" class="qz-bersama" onClick=${() => { bunyi("pilih"); nav.go("kuis", { bersama: 1 }); }}><svg width="46" height="36" viewBox="0 0 54 40" aria-hidden="true"><rect x="6" y="5" width="42" height="32" rx="7" fill="#0E6B5D" /><path d="M13 14h18M13 21h13M13 28h16" stroke="#BFE8DC" stroke-width="3.500" stroke-linecap="round" /><circle cx="40" cy="25" r="9" fill="#F6B92C" /><path d="M36 25l3 3 5-6" stroke="#5B3B00" stroke-width="2.600" fill="none" stroke-linecap="round" stroke-linejoin="round" /></svg><span><b>Kuis bersama hari ini</b><small>${hs ? `Skor Anda ${hs.skor} dari 5` : "Lima soal yang sama untuk semua"}</small></span><${Icon} n="right" s=${20} /></button>
-    <${CuplikanJuara} onBuka=${() => ke("juara")} />`;
+// v18.5 Beranda lega: mode, satu ajakan main, lalu enam pintu. Isinya di gi_ruang.js.
+function TabBeranda() {
+  const m = idGol(); return html`<${ModePilih} />${m === "balita" || m === "anak" ? html`<${MainHariIni} m=${m} />` : html`<${PintuTangga} />`}<${Pintu} m=${m} />`;
 }
 /** v11.2 layar Kuis bertingkat (dulu bagian Beranda) */
 export function KuisRak() {
