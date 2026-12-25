@@ -250,5 +250,5 @@ html[data-tema=gelap] .gi-lab .lt{fill:#2B4A2E}html[data-tema=gelap] .gi-lab .pg
 @media (prefers-reduced-motion:reduce){.gi-nada .qb-g{transition:none}}
 .kl .lb-pil{--kw:#0E6B5D}.kl .lb-pil button{flex:1 1 auto}
 /* v18.6 peraga ibadah 3D */
-.pg-baru{animation:pgBaru .45s ease-out both}@keyframes pgBaru{from{opacity:0}}
-@media (prefers-reduced-motion:reduce){.pg-baru{animation:none}}
+.pg-baru{animation:pgBaru .28s ease-out both}@keyframes pgBaru{from{opacity:0}}.pg-lama{animation:pgLama .4s ease-in both}@keyframes pgLama{to{opacity:0}}
+@media (prefers-reduced-motion:reduce){.pg-baru{animation:none}.pg-lama{opacity:0;animation:none}}

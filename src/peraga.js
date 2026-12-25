@@ -8,8 +8,8 @@ const SHOLAT = ["berdiri", "takbir", "ruku", "itidal", "sujud", "duduk"], SUCI =
 /** gambar lama tetap di bawah sampai gambar baru muncul, supaya tidak berkedip */
 function Gerak({ n }) {
   const [l, setL] = useState([n]);
-  useEffect(() => { if (l[l.length - 1] === n) return; setL([l[l.length - 1], n]); }, [n]);
-  return l.map((x, i) => html`<image key=${x} class=${i ? "pg-baru" : ""} href=${alamatAdegan("peraga_" + x)} x="0" y="0" width="170" height="200" />`);
+  useEffect(() => { if (l[l.length - 1] === n) return; setL([l[l.length - 1], n]); const t = setTimeout(() => setL([n]), 420); return () => clearTimeout(t); }, [n]);
+  return l.map((x, i) => html`<image key=${x} class=${l.length > 1 ? (i ? "pg-baru" : "pg-lama") : ""} href=${alamatAdegan("peraga_" + x)} x="0" y="0" width="170" height="200" />`);
 }
 const Bingkai = ({ kotak, label, children }) => html`<svg class="pg" viewBox=${kotak} role="img" aria-label=${label} preserveAspectRatio="xMidYMax meet">${children}</svg>`;
 export function PeragaSholat({ pose = "berdiri", label }) {
