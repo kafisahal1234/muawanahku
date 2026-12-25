@@ -33,7 +33,7 @@ async def main():
                 async def foto(n): await pg.screenshot(path=str(O / f"{nm}_{n}.png")); cek(f"{nm} {n}: tidak luber", await pg.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"))
                 t = await tanya("assalamualaikum ustadz"); cek(f"{nm}: salam dibalas tanpa AI", "Wa'alaikumussalam" in t and not await pg.evaluate("window.__ai"), t); await foto("salam")
                 t = await tanya("klo ikutan jumatan tp telat khotbah nya udah kelar sah ga ya"); await foto("bahasa_harian"); print("   ", t[:160].replace("\n", " "))
-                t = await tanya("imam batal wudhu di tengah sholat"); n = await pg.locator(".tk-pilih .tq-b").count(); cek(f"{nm}: menawarkan pilihan", n >= 1, t); await foto("pilihan")
+                t = await tanya("cara mendapat ridha allah"); n = await pg.locator(".tk-pilih .tq-b").count(); cek(f"{nm}: menawarkan pilihan", n >= 1, t); await foto("pilihan")
                 if n:
                     await pg.locator(".tk-pilih .tq-b").first.click(); await pg.wait_for_timeout(8000); cek(f"{nm}: pilihan dijawab", await pg.locator(".tk-dl > div").count() >= 1); await foto("pilihan_dijawab")
                 t = await tanya("gmn cara ngilangin sifat sombong"); cek(f"{nm}: singkatan dipahami", "Sombong adalah" in t, t); await foto("singkatan")

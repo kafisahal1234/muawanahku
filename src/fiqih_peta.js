@@ -179,7 +179,7 @@ export const MASALAH = [
       hanbali: "Mubah karena safar, sakit yang memberatkan, menyusui, istihadhah, takut atas diri atau harta, dan pekerja yang sangat kesulitan; Maghrib-Isya boleh karena hujan, salju, lumpur, atau angin dingin." },
     rujukBanding: [J(448, 452, "Juz 1 · hal. 428–432"), B(180, "Masalah jamak")],
     cari: "jamak|jama' |menjamak" },
-  { id: "niat-puasa", bab: "puasa", sub: "Niat", t: "Kapan niat puasa Ramadhan? Cukupkah sekali untuk sebulan?", beda: true, alias: ["niat puasa ramadhan", "lupa niat puasa malam", "niat puasa sebulan", "niat puasa sunnah pagi hari", "niat puasa sunnah siang hari", "lupa niat puasa", "niat puasa siang hari", "niat puasa sebulan penuh", "niat puasa sunnah"],
+  { id: "niat-puasa", bab: "puasa", sub: "Niat", t: "Kapan niat puasa Ramadhan? Cukupkah sekali untuk sebulan?", beda: true, alias: ["niat puasa ramadhan", "lupa niat puasa malam", "niat puasa sebulan", "niat puasa sunnah pagi hari", "niat puasa sunnah siang hari", "lupa niat puasa", "niat puasa siang hari", "niat puasa sebulan penuh", "niat puasa sunnah", "niat puasa satu bulan", "niat puasa mazhab maliki", "niat ramadhan sekaligus", "taklid imam malik niat"],
     syafii: ["Niat puasa wajib dilakukan pada malam hari (sejak terbenam matahari sampai sebelum fajar) dan diulang setiap malam, karena setiap hari Ramadhan ibadah tersendiri.",
       "Puasa sunnah boleh diniatkan pada siang hari sebelum tergelincir matahari, selama belum makan dan minum."],
     rujukSyafii: [["fq-fathulqarib", 25, null, "Fardhu puasa · hal. 25"], ["fq-kasyifah", 155, null, "Niat di malam hari · hal. 146"]],
