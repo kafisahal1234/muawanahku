@@ -9,6 +9,12 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v18.2", tgl: "25 Des 2026", penting: true,
+    staf: ["Tanya Kitab lebih luas: tanya jawab siap pakai bertambah dari 514 menjadi 784, termasuk aqidah, sirah, ushul fiqih, ilmu hadits, dan nahwu sharaf.", "Banyak jawaban kini memuat Penjelasan di kitab lain, jadi tidak hanya dari satu atau dua kitab.", "Lebih paham bahasa sehari-hari dan singkatan. Bisa juga bertanya siapa pengarang kitab, atau minta ayat dan hadits tentang suatu hal.", "Kitab terlihat dibuka dulu sekitar 5 detik sebelum jawaban tanpa AI tampil. Tambahan ini disusun dengan bantuan AI, perlu dicek kembali."],
+    wali: ["Tanya Kitab lebih luas: tanya jawab siap pakai bertambah dari 514 menjadi 784, termasuk aqidah, sirah, ushul fiqih, ilmu hadits, dan nahwu sharaf.", "Banyak jawaban kini memuat Penjelasan di kitab lain, jadi tidak hanya dari satu atau dua kitab.", "Lebih paham bahasa sehari-hari dan singkatan. Bisa juga bertanya siapa pengarang kitab, atau minta ayat dan hadits tentang suatu hal.", "Kitab terlihat dibuka dulu sekitar 5 detik sebelum jawaban tanpa AI tampil. Tambahan ini disusun dengan bantuan AI, perlu dicek kembali."] },
+  { v: "v18.1", tgl: "25 Des 2026", penting: false,
+    staf: ["Maktabah: Ihya' 'Ulumiddin bertambah Kitab Tauhid dan Tawakal, 64 halaman berharakat dan diterjemah. Disusun dengan bantuan AI, perlu dicek kembali."],
+    wali: ["Maktabah: Ihya' 'Ulumiddin bertambah Kitab Tauhid dan Tawakal, 64 halaman berharakat dan diterjemah. Disusun dengan bantuan AI, perlu dicek kembali."] },
   { v: "v17.10", tgl: "25 Des 2026", penting: false,
     staf: ["Maktabah: Ihya' 'Ulumiddin bertambah Kitab Fakir dan Zuhud, 64 halaman berharakat dan diterjemah. Disusun dengan bantuan AI, perlu dicek kembali."],
     wali: ["Maktabah: Ihya' 'Ulumiddin bertambah Kitab Fakir dan Zuhud, 64 halaman berharakat dan diterjemah. Disusun dengan bantuan AI, perlu dicek kembali."] },
