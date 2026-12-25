@@ -241,4 +241,6 @@ src["sbr"] = " ".join(dari_jk(58468, 61991, "potong_jk12.txt", "كتاب الص�
 src["khf"] = " ".join(dari_jk(61991, 64195, "potong_jk13.txt", "كتاب الخوف والرجاء", 13))
 src["fqr"] = " ".join(dari_jk(64196, 66632, "potong_jk14.txt", "كتاب الفقر والزهد", 16))
 src["twk"] = " ".join(dari_jk(66632, 68845, "potong_jk15.txt", "كتاب التوحيد والتوكل", 12))
+_mhb = dari_jk(68845, 71885, "potong_jk16.txt", "كتاب المحبة", 21)
+src["mhb"] = " ".join(_mhb)
 json.dump(src, open(os.path.join(D, "src.json"), "w"), ensure_ascii=False, indent=0)
