@@ -170,7 +170,6 @@ export function AsramaSaya() {
         <${Tile} icon="checksq" label="Mutaba'ah" color="teal" onClick=${() => nav.go("mutabaah")} />
         <${Tile} icon="clipboard" label="Ceklis Musyrif" color="emerald" badge=${(() => { const k = KH.hasilKhidmah(m.id, tgl); return L.hariAktif(tgl, "mutabaah", a.pondok) && k.pct < 100 ? k.units.length - k.selesai.size : null; })() || null} onClick=${() => nav.go("khidmah")} />
         ${!m.roles.includes("wadir_kesantrian") ? html`<${Tile} icon="door" label="Izin & Catatan" color="coral" badge=${izin || null} onClick=${() => nav.go("izinCatatan")} />` : null}
-        <${Tile} icon="sehat" label="Kesehatan Santri" color="emerald" badge=${[...ids].filter(id => L.sakitAktif(id)).length || null} onClick=${() => nav.go("kesehatan", { aid: a.id })} />
         <${Tile} icon="sehat" label="Cek Kesehatan" color="teal" onClick=${() => nav.go("cekSehat", { aid: a.id })} />
         <${Tile} icon="award" label="Prestasi & Lomba" color="gold" onClick=${() => nav.go("prestasi", { aid: a.id })} />
         <${Tile} icon="user" label="Biodata Santri" color="blue" onClick=${() => nav.go("biodataAsrama")} />
