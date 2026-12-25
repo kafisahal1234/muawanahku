@@ -2,8 +2,10 @@
 // Uang masuk langsung ke pemilik QRIS; aplikasi tidak mengetahui dan tidak mencatat siapa yang membayar.
 // Tampil untuk ustadz dan wali saja: tidak untuk tamu, dan tidak di aplikasi toko (aturan pembayaran Google Play dan App Store).
 import { useState, useEffect } from "preact/hooks";
-import { html, nav, Icon, Card, SubHeader, Btn, Section, Empty } from "./ui.js";
+import { html, nav, useApp, Icon, Card, SubHeader, Btn, Section, Empty, Sheet } from "./ui.js";
 import { toast } from "./store.js";
+import { idGol, sudahPilih } from "./kuis_gol.js";
+import { ymdWib } from "./waktu.js";
 import { dariToko, diIos } from "./dalam_android.js";
 
 export const MIN = 10000, PILIHAN = [20000, 50000, 100000, 150000, 200000, 250000];
@@ -33,4 +35,29 @@ export function Infaq() {
     <div class="inf-pilih" role="group" aria-label="Pilih nominal">${PILIHAN.map(x => html`<button type="button" key=${x} class=${nominal === x ? "on" : ""} aria-pressed=${nominal === x} onClick=${() => setTeks(x.toLocaleString("id-ID"))}>${x.toLocaleString("id-ID")}</button>`)}</div>
     <${Btn} disabled=${!sah} onClick=${() => ke("bayar")}>Lanjut Pembayaran</${Btn}>
     <p class="fab-note">Sukarela, tidak memengaruhi layanan atau penilaian santri.</p></div>`;
+}
+
+// ---------- supaya mudah ditemukan (permintaan pengguna 25 Des 2026) ----------
+// Beranda: kartu di bawah Menu, bila ditutup muncul lagi besok. Games, Kitab, Tajwid: pop-up saat menunya dibuka, paling banyak 3 kali sehari untuk ketiganya.
+const LS_HARI = "mq:infaq-tutup", LOKAL = typeof location !== "undefined" && location.hostname === "localhost";
+const ditutupHariIni = () => { try { return localStorage.getItem(LS_HARI) === ymdWib(); } catch (e) { return false; } };
+export function KartuInfaq() {
+  const [tutup, setTutup] = useState(ditutupHariIni); if (tutup || !infaqTampil()) return null;
+  return html`<div class="inf-kartu"><button type="button" class="inf-buka" onClick=${() => nav.go("infaq")}><span class="inf-ic"><${Icon} n="heart" s=${20} /></span><span><b>Bantu pengembangan MuawanahQu</b><small>Infaq sukarela lewat QRIS</small></span></button>
+    <button type="button" class="inf-x" aria-label="Tutup, tampilkan lagi besok" onClick=${() => { try { localStorage.setItem(LS_HARI, ymdWib()); } catch (e) { } setTutup(true); }}><${Icon} n="x" s=${18} /></button></div>`;
+}
+const LS_KALI = "mq:infaq-kali", MAKS = 3; // jumlah pop-up hari ini di perangkat ini: "2026-12-25:2"
+const kaliIni = () => { try { const [h, n] = (localStorage.getItem(LS_KALI) || "").split(":"); return h === ymdWib() ? Number(n) || 0 : 0; } catch (e) { return MAKS; } };
+const MENU = ["kuis", "fiqih", "tajwid"], sudah = new WeakSet(); // satu kali tiap menu dibuka; kembali dari halaman di dalamnya tidak dihitung membuka lagi
+const kecil = () => { const g = idGol(); return !sudahPilih() || g === "balita" || g === "anak"; }; // Games mode Balita dan Anak-anak: tanpa ajakan
+export function LembarInfaq() {
+  useApp(); const [buka, setBuka] = useState(false), t = nav.top, boleh = !!t && MENU.includes(t.screen) && !sudah.has(t) && kaliIni() < MAKS && infaqTampil() && !(t.screen === "kuis" && kecil()) && (!LOKAL || window.__ujiInfaq);
+  useEffect(() => {
+    if (!boleh) return; const w = setTimeout(() => { if (nav.top !== t || document.querySelector(".sheet-bg,.pd-bg")) return; sudah.add(t); try { localStorage.setItem(LS_KALI, ymdWib() + ":" + (kaliIni() + 1)); } catch (e) { } setBuka(true); }, 700);
+    return () => clearTimeout(w);
+  }, [boleh, t]);
+  if (!buka) return null; const tutup = () => setBuka(false);
+  return html`<${Sheet} open=${true} title="Bantu pengembangan MuawanahQu" onClose=${tutup}><div class="inf-ajak"><span class="inf-ic"><${Icon} n="heart" s=${28} /></span>
+    <p>Aplikasi ini gratis untuk semua. Bila berkenan, infaq Anda membantu kami terus mengembangkannya.</p>
+    <${Btn} onClick=${() => { tutup(); nav.go("infaq"); }}>Infaq sekarang</${Btn}><button type="button" class="link inf-ganti" onClick=${tutup}>Nanti saja</button></div></${Sheet}>`;
 }

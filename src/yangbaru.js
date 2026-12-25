@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v18.10", tgl: "25 Des 2026", penting: false,
+    staf: ["Infaq Pengembangan MuawanahQu kini mudah ditemukan: ada di Menu Beranda, di kartu di bawahnya (bisa ditutup, muncul lagi besok), dan ditawarkan saat membuka Games Islami, Fiqih & Kitab, dan Tajwid & Iqra. Sifatnya sukarela."],
+    wali: ["Infaq Pengembangan MuawanahQu kini mudah ditemukan: ada di Menu Beranda, di kartu di bawahnya (bisa ditutup, muncul lagi besok), dan ditawarkan saat membuka Games Islami, Fiqih & Kitab, dan Tajwid & Iqra. Sifatnya sukarela."] },
   { v: "v18.9", tgl: "25 Des 2026", penting: false,
     staf: ["Menu baru di tab Akun: Infaq Pengembangan MuawanahQu, sukarela lewat QRIS. Aplikasi tetap gratis untuk semua."],
     wali: ["Menu baru di tab Akun: Infaq Pengembangan MuawanahQu, sukarela lewat QRIS. Aplikasi tetap gratis untuk semua."] },
