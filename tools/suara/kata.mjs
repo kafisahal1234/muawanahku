@@ -1,3 +1,4 @@
+// v18.5 tambahan: naskah film dan sirah yang lebih panjang, soal benar atau salah dan mengurutkan
 // v18.4 tambahan: ajakan Belajar menggambar, Bikin komik, Tulis cerita, dan Kaligrafi
 // v11.3b tambahan: ide menggambar, abjad, pilihan jawaban film dan cuaca hati
 // v11.3 Tiap kalimat punya tokoh (s, daftar TOKOH di src/gi_isi.js) supaya suaranya beragam dan berlagak.

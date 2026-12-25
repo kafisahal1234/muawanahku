@@ -19,7 +19,7 @@ with sync_playwright() as p:
     g.wait_for_selector(".gi-awal .rk button"); foto("0_pilih_mode"); g.locator(".gi-awal .rk button").nth(2).click()
     g.wait_for_selector(".lb-tab button"); tab = lambda i: (g.locator(".lb-tab button").nth(i).click(), g.wait_for_timeout(500))
     cek(g.locator(".lb-tab button").count() == 4, "empat bagian"); cek([x.strip() for x in g.locator(".lb-tab button span").all_inner_texts()] == ["Beranda", "Belajar", "Tantangan", "Juara"], "nama bagian")
-    g.wait_for_selector(".tg-hero"); cek(g.locator(".pt-ragam button").count() == 8, "delapan pilihan main"); foto("1_beranda")
+    g.wait_for_selector(".tg-hero"); cek(g.locator(".gi-pintu button").count() == 6, "enam pintu"); foto("1_beranda")
     # Tangga Juara: anak tangga 1 dari Beranda, lalu tombol anak tangga berikutnya di hasil
     g.locator(".tg-hero .kl-lanjut").click(); g.wait_for_selector(".pt-kartu")
     for q in range(8):
