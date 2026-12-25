@@ -12,7 +12,7 @@ import { MAKAN, kalimatAntar } from "./gi_isi.js";
 const urut = (n, f) => Array.from({ length: n }, (_, i) => f(i)), kd = (k, ...v) => v[Math.min(v.length, Math.max(1, k)) - 1];
 
 // ---------- Jalan berliku ----------
-function buatLabirin(w, h, r) {
+export function buatLabirin(w, h, r) {
   const buka = new Set(), lihat = new Set(["0,0"]), tumpuk = [[0, 0]], jauh = { "0,0": 0 }; // jalan yang terbuka: "x,y>x2,y2"
   while (tumpuk.length) { const [x, y] = tumpuk[tumpuk.length - 1], t = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, b]) => [x + a, y + b]).filter(([a, b]) => a >= 0 && b >= 0 && a < w && b < h && !lihat.has(a + "," + b)); if (!t.length) { tumpuk.pop(); continue; }
     const c = t[Math.floor(r() * t.length)], s = c.join(); lihat.add(s); jauh[s] = tumpuk.length; buka.add(`${x},${y}>${s}`); buka.add(`${s}>${x},${y}`); tumpuk.push(c); }
