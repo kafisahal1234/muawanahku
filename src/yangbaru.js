@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v19.1", tgl: "25 Des 2026", penting: false,
+    staf: ["Infaq Pengembangan MuawanahQu kini mudah ditemukan: ada di Menu Beranda, di kartu di bawahnya (bisa ditutup, muncul lagi besok), dan ditawarkan saat membuka Games Islami, Fiqih & Kitab, dan Tajwid & Iqra. Sifatnya sukarela."],
+    wali: ["Infaq Pengembangan MuawanahQu kini mudah ditemukan: ada di Menu Beranda, di kartu di bawahnya (bisa ditutup, muncul lagi besok), dan ditawarkan saat membuka Games Islami, Fiqih & Kitab, dan Tajwid & Iqra. Sifatnya sukarela."] },
   { v: "v18.10", tgl: "25 Des 2026", penting: false,
     staf: ["Tanya Kitab tanpa AI: bank soal bertambah dari 1.197 menjadi 2.016 tanya jawab. Yang baru dari Nurul Yaqin, Al-Iqna', Bulughul Maram, At-Tibyan, Ta'limul Muta'allim, Bidayatul Hidayah, Kasyifatus Saja, Lubbul Ushul, Al-Ajurumiyah, Adabud Dunya wad Din, dan 'Umdatul Ahkam. Lebih banyak bahasa sehari-hari yang dimengerti. Ringkasannya disusun dengan bantuan AI dan perlu dicek ustadz."],
     wali: ["Tanya Kitab: bank soal bertambah menjadi 2.016 tanya jawab, dan lebih banyak bahasa sehari-hari yang dimengerti."] },
