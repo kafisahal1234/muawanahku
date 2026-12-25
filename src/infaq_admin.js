@@ -1,5 +1,5 @@
 // Data infaq pengembangan aplikasi (Admin): daftar pemberi dan pendapatan. Permintaan pengguna 25 Des 2026.
-// mk_infaq/<id> {nama ≤60, hp ≤20, ket ≤200, jml, ts, peran wali|staff|admin, status baru|masuk|tidak}
+// mk_infaq/<id> {nama ≤60, hp ≤20, ket ≤200, jml, ts, peran wali|staff|tamu|admin, status baru|masuk|tidak}
 // QRIS-nya statis, jadi aplikasi tidak tahu uangnya sudah masuk: pemberi mengirim konfirmasi (status "baru"), Admin mencocokkan dengan GoPay Merchant.
 // Pendapatan = yang berstatus "masuk" saja. Identitas akun pengirim sengaja tidak disimpan, supaya nama yang dikosongkan memang tanpa nama.
 import { useState } from "preact/hooks";
@@ -12,6 +12,7 @@ import { rp, angkaInput } from "./infaq.js";
 
 export const TANPA_NAMA = "Hamba Allah";
 const STATUS = { baru: ["Perlu dicek", "gold"], masuk: ["Masuk", "green"], tidak: ["Tidak masuk", "red"] };
+const DARI = { wali: "Wali santri", staff: "Ustadz", tamu: "Tamu", admin: "Dicatat Admin" };
 const tgl = ts => L.ymd(new Date(ts)), bulan = ts => tgl(ts).slice(0, 7), stt = x => STATUS[x.status] || STATUS.baru;
 const jumlah = l => l.filter(x => x.status === "masuk").reduce((a, x) => a + (Number(x.jml) || 0), 0);
 const NB = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"], namaBulan = b => `${NB[Number(b.slice(5)) - 1]} ${b.slice(0, 4)}`;
@@ -48,10 +49,10 @@ export function InfaqAdmin() {
   return html`<${SubHeader} title="Infaq" sub="Pengembangan MuawanahQu"><${Seg} small items=${[["semua", "Semua"], ["baru", `Perlu dicek${cek ? ` (${cek})` : ""}`], ["masuk", "Masuk"]]} value=${k} onChange=${v => { setK(v); setN(60); }} /></${SubHeader}><div class="wrap ia">
     <${Card} title="Pendapatan"><div class="ia-uang"><div><small>Bulan ini</small><b>${rp(jumlah(semua.filter(x => bulan(x.ts) === ini)))}</b></div><div><small>Seluruhnya</small><b>${rp(jumlah(semua))}</b></div></div>
       <p class="ia-ket">Yang dihitung hanya yang sudah ditandai masuk. Cocokkan dulu dengan riwayat di aplikasi GoPay Merchant.</p></${Card}>
-    <div class="btn-row mb8"><${Btn} kind="ghost" icon="plus" onClick=${() => setEd({})}>Catat infaq</${Btn}>${semua.length ? html`<${Btn} kind="ghost" icon="download" onClick=${() => unduhExcel("Infaq MuawanahQu", [{ nama: "Infaq", kol: ["Tanggal", "Nama", "Nomor HP", "Jumlah", "Status", "Pesan"], rows: semua.map(x => [tgl(x.ts), x.nama || TANPA_NAMA, x.hp || "", Number(x.jml) || 0, stt(x)[0], x.ket || ""]) }])}>Excel</${Btn}>` : null}</div>
+    <div class="btn-row mb8"><${Btn} kind="ghost" icon="plus" onClick=${() => setEd({})}>Catat infaq</${Btn}>${semua.length ? html`<${Btn} kind="ghost" icon="download" onClick=${() => unduhExcel("Infaq MuawanahQu", [{ nama: "Infaq", kol: ["Tanggal", "Nama", "Nomor HP", "Dari", "Jumlah", "Status", "Pesan"], rows: semua.map(x => [tgl(x.ts), x.nama || TANPA_NAMA, x.hp || "", DARI[x.peran] || "", Number(x.jml) || 0, stt(x)[0], x.ket || ""]) }])}>Excel</${Btn}>` : null}</div>
     ${khususGalat("infaq") ? html`<${Card}><${Empty} t="Daftar belum bisa dibuka. Pastikan aturan database terbaru sudah di-Publish." /></${Card}>`
       : !l.length ? html`<${Card}><${Empty} t=${k === "semua" ? "Belum ada infaq yang tercatat." : "Tidak ada di bagian ini."} icon="heart" /></${Card}>`
-      : bln.map(b => html`<div key=${b}><${Section} t=${`${namaBulan(b)} · ${rp(jumlah(l.filter(x => bulan(x.ts) === b)))}`} /><${Card}><div class="ia-daftar">${tampil.filter(x => bulan(x.ts) === b).map(x => html`<button type="button" class="ia-baris" key=${x.id} onClick=${() => setEd(x)}><span class="ia-t"><b data-asli>${x.nama || TANPA_NAMA}</b><small>${L.fmtShort(tgl(x.ts))}${x.hp ? " · " + x.hp : ""}</small>${x.ket ? html`<small data-asli class="ia-psn">${x.ket}</small>` : null}</span><span class="ia-r"><b>${rp(x.jml)}</b><${Pill} t=${stt(x)[0]} tone=${stt(x)[1]} /></span></button>`)}</div></${Card}></div>`)}
+      : bln.map(b => html`<div key=${b}><${Section} t=${`${namaBulan(b)} · ${rp(jumlah(l.filter(x => bulan(x.ts) === b)))}`} /><${Card}><div class="ia-daftar">${tampil.filter(x => bulan(x.ts) === b).map(x => html`<button type="button" class="ia-baris" key=${x.id} onClick=${() => setEd(x)}><span class="ia-t"><b data-asli>${x.nama || TANPA_NAMA}</b><small>${L.fmtShort(tgl(x.ts))}${DARI[x.peran] ? " · " + DARI[x.peran] : ""}${x.hp ? " · " + x.hp : ""}</small>${x.ket ? html`<small data-asli class="ia-psn">${x.ket}</small>` : null}</span><span class="ia-r"><b>${rp(x.jml)}</b><${Pill} t=${stt(x)[0]} tone=${stt(x)[1]} /></span></button>`)}</div></${Card}></div>`)}
     ${l.length > n ? html`<${Btn} kind="ghost" onClick=${() => setN(n + 100)}>Tampilkan lagi</${Btn}>` : null}
     ${ed ? html`<${LembarUbah} key=${ed.id || "baru"} x=${ed} onClose=${() => setEd(null)} />` : null}</div>`;
 }
