@@ -1,0 +1,38 @@
+# Menu Infaq pengembangan aplikasi (QRIS) → test/out/infaq/   Harus "SALAH 0"
+# Perlu: python3 build.py, lalu python3 -m http.server 8765 -d dist
+import asyncio, json
+from _jalur import OUT
+from playwright.async_api import async_playwright
+URL = "http://localhost:8765/index.html"
+D = OUT / "infaq"; D.mkdir(exist_ok=True); salah = []
+def cek(n, ok, x=""):
+    if not ok: salah.append((n, x))
+async def main():
+    async with async_playwright() as p:
+        b = await p.chromium.launch()
+        async def buka(w, h, tema, kind, uid, ua=None):
+            c = await b.new_context(viewport={"width": w, "height": h}, reduced_motion="reduce", **({"user_agent": ua} if ua else {})); g = await c.new_page(); g.set_default_timeout(12000)
+            g.on("pageerror", lambda e: salah.append(("JS", str(e)[:200])))
+            await g.add_init_script("localStorage.setItem('mk_user',JSON.stringify(%s));localStorage.setItem('mq:adzan','0');localStorage.setItem('mk_tema','%s');localStorage.setItem('mq:panduan-lewati','1')" % (json.dumps({"kind": kind, "id": uid}), tema))
+            await g.goto(URL); await g.wait_for_timeout(1500); return c, g
+        async def alur(nama, w, h, tema, kind, uid):
+            c, g = await buka(w, h, tema, kind, uid)
+            async def foto(f):
+                await g.wait_for_timeout(350); await g.screenshot(path=str(D / f"{nama}_{f}.png"), full_page=f != "0_akun")
+                lu = await g.evaluate("document.documentElement.scrollWidth-innerWidth"); cek(f"{nama} {f} meluber", lu <= 1, lu)
+            await g.evaluate("__nav.setTab('akun')"); await g.wait_for_timeout(500); baris = g.locator("button.menu-row", has_text="Infaq Pengembangan MuawanahQu"); cek(nama + " baris di Akun", await baris.count() == 1); await baris.scroll_into_view_if_needed(); await foto("0_akun")
+            await baris.click(); await g.wait_for_selector(".inf-pilih"); t = await g.locator(".inf-pilih button").all_inner_texts(); cek(nama + " nominal", t == ["20.000", "50.000", "100.000", "150.000", "200.000", "250.000"], t); await foto("1_pilih")
+            lanjut = g.locator(".inf .btn", has_text="Lanjut"); cek(nama + " kosong tertahan", await lanjut.is_disabled()); await g.click(".inf-pilih button >> nth=1"); cek(nama + " tombol mengisi nominal", await g.input_value(".inf input") == "50.000"); await foto("1b_tekan"); await g.fill(".inf input", "9999"); cek(nama + " di bawah 10 ribu tertahan", await lanjut.is_disabled())
+            await g.fill(".inf input", "75000"); cek(nama + " titik ribuan", await g.input_value(".inf input") == "75.000"); await foto("2_sendiri")
+            await lanjut.click(); await g.wait_for_selector(".inf-qris"); await g.wait_for_timeout(500); cek(nama + " gambar QRIS tampil", await g.evaluate("document.querySelector('.inf-qris').naturalWidth") == 1080); cek(nama + " nominal di langkah", await g.locator(".inf-cara", has_text="Rp75.000").count() == 1); await foto("3_bayar")
+            async with g.expect_download() as u: await g.click("text=Simpan gambar QRIS")
+            cek(nama + " gambar tersimpan", (await u.value).suggested_filename == "QRIS Infaq MuawanahQu.png", (await u.value).suggested_filename)
+            await g.click("text=Saya sudah berinfaq"); await g.wait_for_selector("text=Jazakumullahu khairan"); await foto("4_selesai"); await c.close()
+        async def tertutup(n, kind, uid, ua=None):
+            c, g = await buka(390, 844, "terang", kind, uid, ua); await g.evaluate("__nav.setTab('akun')"); await g.wait_for_timeout(500); cek("tersembunyi: " + n, await g.locator("text=Infaq Pengembangan MuawanahQu").count() == 0)
+            await g.evaluate("__nav.go('infaq')"); await g.wait_for_timeout(400); cek("layar tertutup: " + n, await g.locator(".inf-pilih").count() == 0); await c.close()
+        await asyncio.gather(alur("hp", 390, 844, "terang", "wali", "t002"), alur("hp_gelap", 390, 844, "gelap", "staff", "ugi"), alur("kecil", 320, 640, "terang", "wali", "t002"), alur("pc", 1366, 860, "terang", "staff", "admin"), alur("pc_gelap", 1366, 860, "gelap", "wali", "t002"),
+            tertutup("tamu", "tamu", "tamu"), tertutup("aplikasi iPhone", "wali", "t002", "Mozilla/5.0 (iPhone) MuawanahQuiOS"))
+        await b.close()
+    print("SALAH", len(salah)); [print(x) for x in salah]
+asyncio.run(main())

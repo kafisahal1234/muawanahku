@@ -46,6 +46,7 @@ import { KabarPondok, StoryBar } from "./kabar.js";
 import { AjakNotif, statusPush, kotakBelum, mulaiKotak } from "./notif.js";
 import { KartuPasang, perluPasang } from "./pasang.js";
 import { dariToko } from "./dalam_android.js";
+import { infaqTampil } from "./infaq.js";
 import { akunSembunyi } from "./lapor_isi.js";
 import { KartuKajian } from "./video.js";
 import { KartuHariIni } from "./hariini.js";
@@ -537,7 +538,7 @@ export function Akun() {
       ${st ? html`<${PrivatKabar} st=${st} pr=${pr} />` : null}
       <div class="group mt8">${item("clipboard", "Riwayat perubahan data", st ? "Siapa mengubah data apa dan kapan" : "Perubahan biodata ananda", () => nav.go("logUbah"), "gold")}${st && bolehUnduhData() ? item("download", "Unduh data ke Excel", "Santri, hafalan, nilai, dan lainnya", () => nav.go("unduhData"), "green") : null}</div>
       <${Section} t="Tampilan & bahasa" /><div class="group">${item(tema === "gelap" ? "moon" : "sun", "Tema", { terang: "Mode terang", gelap: "Mode gelap", sistem: "Ikuti pengaturan HP" }[tema], () => setPilih("tema"), "indigo")}${item("eye", "Ukuran huruf", (UKURAN.find(x => x[0] === uk) || UKURAN[0])[1], () => setPilih("ukuran"), "green")}${item("globe", "Bahasa", (BAHASA.find(x => x[0] === bahasa()) || BAHASA[0])[1], () => setPilih("bahasa"), "teal")}</div>
-      <${Section} t="Informasi" /><div class="group">${sa ? item("bookopen", "Info Pondok", "Aturan & informasi untuk santri", () => nav.go("dokumen"), "slate") : null}${dariToko() || !perluPasang() ? null : item("download", "Pasang aplikasi", "Gratis, buka sekali ketuk dari layar HP", () => nav.go("pasangAplikasi"), "green")}${item("bookopen", "Bantuan", null, () => nav.go("bantuan"), "teal")}${item("grid", "Lainnya", "Penilaian, yang baru, penyimpanan, privasi, tentang", () => nav.go("akunLainnya"), "slate")}</div>
+      <${Section} t="Informasi" /><div class="group">${sa ? item("bookopen", "Info Pondok", "Aturan & informasi untuk santri", () => nav.go("dokumen"), "slate") : null}${dariToko() || !perluPasang() ? null : item("download", "Pasang aplikasi", "Gratis, buka sekali ketuk dari layar HP", () => nav.go("pasangAplikasi"), "green")}${infaqTampil() ? item("heart", "Infaq Pengembangan MuawanahQu", "Sukarela, lewat QRIS", () => nav.go("infaq"), "green") : null}${item("bookopen", "Bantuan", null, () => nav.go("bantuan"), "teal")}${item("grid", "Lainnya", "Penilaian, yang baru, penyimpanan, privasi, tentang", () => nav.go("akunLainnya"), "slate")}</div>
       <div class="group mt12"><button class="menu-row out" onClick=${() => setAsk(true)}><span class="mr-ic red"><${Icon} n="logout" s=${20} /></span><span class="mr-t">Keluar</span></button></div>
       <p class="fab-note">Muawanah<b style="color:#E2A93B">Qu</b> ${VERSI} · Pondok Tahfidz Modern Kampung Qur'an Al Muawanah</p>
     <${Sheet} open=${!!pilih} title=${pilih === "tema" ? "Tema" : pilih === "ukuran" ? "Ukuran huruf" : "Bahasa"} onClose=${() => setPilih(null)}>
