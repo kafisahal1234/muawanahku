@@ -122,16 +122,17 @@ service cloud.firestore {
         || (wali() && resource.data.santri == santriWali() && request.resource.data == resource.data);
       allow delete: if pemoderasi() || (wali() && resource.data.santri == santriWali() && resource.data.status == 'baru');
     }
-    // Konfirmasi infaq pengembangan aplikasi: dikirim ustadz atau wali (nama & nomor HP boleh kosong), hanya Admin yang membaca & menandai uangnya masuk
+    // Konfirmasi infaq pengembangan aplikasi: dikirim ustadz, wali, atau tamu (nama & nomor HP boleh kosong), hanya Admin yang membaca & menandai uangnya masuk
     match /mk_infaq/{id} {
       function isiInfaq(d) {
         return d.keys().hasOnly(['nama', 'hp', 'ket', 'jml', 'ts', 'peran', 'status'])
           && d.nama is string && d.nama.size() <= 60 && d.hp is string && d.hp.size() <= 20 && d.ket is string && d.ket.size() <= 200
-          && d.jml is int && d.jml > 0 && d.jml <= 99999999 && d.ts is number && d.status in ['baru', 'masuk', 'tidak'] && d.peran in ['wali', 'staff', 'admin'];
+          && d.jml is int && d.jml > 0 && d.jml <= 99999999 && d.ts is number && d.status in ['baru', 'masuk', 'tidak'] && d.peran in ['wali', 'staff', 'tamu', 'admin'];
       }
       allow read, delete: if admin();
       allow create: if isiInfaq(request.resource.data) && (admin()
-        || (masuk() && request.resource.data.status == 'baru' && request.resource.data.jml >= 10000 && request.resource.data.peran == sesi().jenis));
+        || (request.auth != null && request.resource.data.status == 'baru' && request.resource.data.jml >= 10000
+          && (request.resource.data.peran == 'tamu' || (masuk() && request.resource.data.peran == sesi().jenis))));
       // kiriman ulang antrean = isi yang sama persis
       allow update: if (admin() && isiInfaq(request.resource.data)) || (masuk() && request.resource.data == resource.data);
     }

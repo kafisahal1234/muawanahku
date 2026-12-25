@@ -603,7 +603,13 @@ await cek("staf tandai dirinya tidak dihapus? ubah status sendiri ditolak", asse
   await cek("infaq di bawah 10 ribu ditolak", assertFails(setDoc(doc(wl, "mk_infaq/i3"), { ...f, jml: 5000 })));
   await cek("infaq mengaku staf ditolak", assertFails(setDoc(doc(wl, "mk_infaq/i3"), { ...f, peran: "staff" })));
   await cek("infaq berkolom lain ditolak", assertFails(setDoc(doc(wl, "mk_infaq/i3"), { ...f, x: 1 })));
-  await cek("tamu kirim infaq ditolak", assertFails(setDoc(doc(env.authenticatedContext("tamuInf").firestore(), "mk_infaq/i3"), f)));
+  { const tm = env.authenticatedContext("tamuInf").firestore();
+    await cek("tamu kirim infaq", assertSucceeds(setDoc(doc(tm, "mk_infaq/i5"), { ...f, peran: "tamu" })));
+    await cek("tamu mengaku wali di infaq ditolak", assertFails(setDoc(doc(tm, "mk_infaq/i6"), f)));
+    await cek("tamu menandai infaq masuk ditolak", assertFails(setDoc(doc(tm, "mk_infaq/i6"), { ...f, peran: "tamu", status: "masuk" })));
+    await cek("tamu ubah infaq ditolak", assertFails(updateDoc(doc(tm, "mk_infaq/i5"), { jml: 90000 })));
+    await cek("tamu baca infaq ditolak", assertFails(getDocs(collection(tm, "mk_infaq"))));
+    await cek("infaq tanpa masuk sama sekali ditolak", assertFails(setDoc(doc(env.unauthenticatedContext().firestore(), "mk_infaq/i7"), { ...f, peran: "tamu" }))); }
   await cek("wali baca infaq ditolak", assertFails(getDoc(doc(wl, "mk_infaq/i1"))));
   await cek("guru biasa baca infaq ditolak", assertFails(getDocs(collection(st9, "mk_infaq"))));
   await cek("wali ubah infaq ditolak", assertFails(setDoc(doc(wl, "mk_infaq/i1"), { ...f, jml: 50000 })));
