@@ -183,3 +183,28 @@ export const JAZARIYAH = [
   [16, "Orang yang membaguskan tajwid akan mendapat …", "Petunjuk", ["Harta", "Gelar", "Pujian manusia"], "Bait 107.", "ia akan mendapat petunjuk"],
   [16, "Nazham ini ditutup dengan apa?", "Pujian kepada Allah dan sholawat", ["Daftar isi", "Kisah penulis", "Ayat Kursi"], "Ditutup seperti dibuka.", "segala puji bagi allah sebagai penutupnya"],
 ];
+
+// v19.10 Tuhfatul Athfal (dasar = kalimat yang tertulis di bab itu, src/kitab_tuhfah.js)
+export const TUHFAH = [
+  [0, "Siapa penyusun Tuhfatul Athfal?", "Sulaiman Al-Jamzuri", ["Ibnul Jazari", "Imam Asy-Syathibi", "Imam An-Nawawi"], "Beliau menyebut namanya di bait pertama.", "sulaiman al-jamzuri"],
+  [0, "Dari siapa isi nazham ini diambil?", "Guru penulis, Syaikh Al-Mihi", ["Imam Hafsh", "Imam 'Ashim", "Ibnul Jazari"], "Disebut di bait 4.", "guru penulis, syaikh nuruddin 'ali al-mihi"],
+  [1, "Ada berapa hukum nun sukun dan tanwin?", "Empat", ["Tiga", "Lima", "Dua"], "Bait 6: empat hukum.", "nun mati dan tanwin punya empat hukum"],
+  [1, "Huruf idgham terkumpul dalam kata …", "يَرْمُلُونَ", ["يَنْمُو", "اِبْغِ حَجَّكَ", "قُطْبُ جَدٍّ"], "Bait 9.", "hurufnya: ي ر م ل و ن"],
+  [1, "Nun sukun bertemu ل atau ر dibaca …", "Idgham tanpa dengung", ["Ikhfa'", "Iqlab", "Izhar"], "Bait 12: idgham bilaghunnah.", "dilebur sempurna tanpa dengung"],
+  [1, "Kenapa دُنْيَا tidak diidghamkan?", "Nun sukun dan hurufnya ada dalam satu kata", ["Karena hurufnya huruf halqi", "Karena ada tanda waqaf", "Karena dibaca panjang"], "Bait 11.", "bila nun sukun dan huruf ي/و ada dalam satu kata, dibaca jelas"],
+  [1, "Berapa jumlah huruf ikhfa'?", "Lima belas", ["Enam", "Empat", "Empat belas"], "Bait 15 dan 16.", "jumlah huruf ikhfa' 15"],
+  [2, "Nun dan mim bertasydid dibaca …", "Dengan dengung sempurna", ["Jelas tanpa dengung", "Dipantulkan", "Dipanjangkan 6 harakat"], "Bait 17.", "ditahan dengan dengung dari pangkal hidung"],
+  [3, "Mim sukun bertemu ب hukumnya …", "Ikhfa' syafawi", ["Izhar syafawi", "Idgham mimi", "Iqlab"], "Bait 20.", "ikhfa' syafawi: mim sukun bertemu ب"],
+  [3, "Di depan huruf apa mim sukun harus dijaga jelas?", "Wau dan fa", ["Ba dan mim", "Lam dan ra", "Nun dan ya"], "Bait 23.", "mim sukun di depan و dan ف sering keliru disamarkan"],
+  [4, "Huruf qamariyah dikumpulkan dalam kalimat …", "اِبْغِ حَجَّكَ وَخَفْ عَقِيمَهُ", ["طِبْ ثُمَّ صِلْ رُحْمًا", "يَرْمُلُونَ", "كَمْ عَسَلْ نَقَصْ"], "Bait 25.", "huruf qamariyah (14)"],
+  [4, "Pada lafaz الشَّمْسُ, lam dibaca …", "Dileburkan (syamsiyah)", ["Jelas (qamariyah)", "Dipantulkan", "Dipanjangkan"], "Bait 26 sampai 28.", "lam dileburkan ke huruf sesudahnya, disebut idgham syamsiyah"],
+  [5, "Dua huruf yang sama makhraj dan sifatnya disebut …", "Mitslain", ["Mutajanisain", "Mutaqaribain", "Mad lazim"], "Bait 30.", "mitslain: dua huruf yang sama persis"],
+  [5, "Bila huruf pertama sukun, pertemuan dua huruf disebut …", "Shaghir", ["Kabir", "Mutlaq", "Lazim"], "Bait 33.", "bila huruf pertama sukun, disebut shaghir"],
+  [6, "Huruf mad terkumpul dalam kata …", "وَايٍ", ["يَنْمُو", "قُطْبُ جَدٍّ", "حَيٌّ طَاهِرٌ"], "Bait 39.", "huruf mad: و ا ي"],
+  [6, "Mad thabi'i dipanjangkan …", "2 harakat", ["4 harakat", "6 harakat", "Tidak dipanjangkan"], "Bait 36 dan 37.", "panjangnya 2 harakat"],
+  [7, "Huruf mad dan hamzah dalam satu kata disebut …", "Mad wajib muttashil", ["Mad jaiz munfashil", "Mad badal", "Mad 'aridh lissukun"], "Bait 43.", "mad wajib muttashil: huruf mad dan hamzah ada dalam satu kata"],
+  [7, "آمَنُوا adalah contoh mad …", "Badal", ["Lazim", "Wajib", "Lin"], "Bait 46.", "mad badal: hamzah datang sebelum huruf mad"],
+  [8, "Berapa harakat panjang mad lazim?", "6 harakat", ["2 harakat", "4 harakat", "Boleh 2 atau 4"], "Bait 47 dan 54.", "dibaca 6 harakat"],
+  [8, "Huruf pembuka surah yang dibaca 6 harakat terkumpul dalam …", "كَمْ عَسَلْ نَقَصْ", ["حَيٌّ طَاهِرٌ", "صِلْهُ سُحَيْرًا", "وَايٍ"], "Bait 54.", "delapan huruf: ك م ع س ل ن ق ص"],
+  [9, "Berapa jumlah bait Tuhfatul Athfal?", "61 bait", ["109 bait", "34 bait", "1000 bait"], "Bait 61: نَدٌّ بَدَا.", "61 bait"],
+];

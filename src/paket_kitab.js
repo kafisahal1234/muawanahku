@@ -1,6 +1,7 @@
 // v8.41 Paket kitab (dimuat saat dibutuhkan): Safinatun Najah (Fiqih) + v8.43 Muqaddimah Al-Jazariyah (Tajwid).
 import { SAFINAH } from "./kitab_safinah.js";
 import { JAZARIYAH } from "./kitab_jazariyah.js";
+import { TUHFAH } from "./kitab_tuhfah.js"; // v19.10
 import { ABISYUJA } from "./kitab_abisyuja.js"; // v8.48
 import { TALIM } from "./kitab_talim.js"; // v8.49
 import { JALALAIN } from "./kitab_jalalain.js"; // v8.54
@@ -27,4 +28,4 @@ import { MINHAJUL } from "./kitab_minhajul.js";
 import { BANK } from "./bank/semua.js"; // v8.61 tanya jawab
 import { JAJAR_KITAB } from "./jajar_kitab.js"; // v8.74
 import { SOAL_KITAB } from "./soal_kitab.js"; // v9.23 kuis tiap bab (tools/kuis/rakit_kitab.mjs)
-window.__P_kitab = { safinah: SAFINAH, jazariyah: JAZARIYAH, abisyuja: ABISYUJA, talim: TALIM, jalalain: JALALAIN, fathulqarib: FATHULQARIB, kasyifah: KASYIFAH, tibyan: TIBYAN, aqidah: AQIDATULAWAM, baiquniyah: BAIQUNIYAH, waraqat: WARAQAT, nukhbah: NUKHBAH, ajurumiyah: AJURUMIYAH, tashrif: TASHRIF, ayyuhal: AYYUHALWALAD, hikam: HIKAM, hidayah: HIDAYAH, nashaih: NASHAIH, futuhat: FUTUHAT, lubb: LUBB, adabdunya: ADAB, nawabigh: NAWABIGH, minhajul: MINHAJUL, bank: BANK, jajar: JAJAR_KITAB, soal: SOAL_KITAB };
+window.__P_kitab = { safinah: SAFINAH, jazariyah: JAZARIYAH, tuhfah: TUHFAH, abisyuja: ABISYUJA, talim: TALIM, jalalain: JALALAIN, fathulqarib: FATHULQARIB, kasyifah: KASYIFAH, tibyan: TIBYAN, aqidah: AQIDATULAWAM, baiquniyah: BAIQUNIYAH, waraqat: WARAQAT, nukhbah: NUKHBAH, ajurumiyah: AJURUMIYAH, tashrif: TASHRIF, ayyuhal: AYYUHALWALAD, hikam: HIKAM, hidayah: HIDAYAH, nashaih: NASHAIH, futuhat: FUTUHAT, lubb: LUBB, adabdunya: ADAB, nawabigh: NAWABIGH, minhajul: MINHAJUL, bank: BANK, jajar: JAJAR_KITAB, soal: SOAL_KITAB };
