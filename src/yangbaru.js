@@ -9,6 +9,13 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v19.10", tgl: "25 Des 2026", penting: true,
+    staf: ["Menu Tajwid kini dibuka dengan jalur belajar: kemajuan Anda, tombol Lanjutkan, dan peta 15 bab yang bisa langsung diketuk.",
+      "Peta Hukum Tajwid: bagan bergambar untuk nun sukun, mim sukun, mad, alif lam, qalqalah, ra', dan pertemuan huruf, lengkap dengan huruf, warna di mushaf, contoh ayat, dan suara qari.",
+      "Kitab Tuhfatul Athfal masuk Maktabah: 61 bait dengan terjemah, penjelasan, kuis, dan tersambung ke pelajaran Tajwid.",
+      "Cari tajwid lebih mudah dengan pilihan topik sekali ketuk, dan hasilnya juga memuat peta hukum, bait kitab, dan video guru tajwid.",
+      "Di Pantauan hafalan, santri yang sering salah tajwid atau makhraj langsung punya tautan ke pelajarannya."],
+    wali: ["Menu Tajwid lebih mudah diikuti: jalur belajar, peta hukum bergambar, dan kitab Tuhfatul Athfal untuk belajar bersama ananda."] },
   { v: "v19.9", tgl: "25 Des 2026", penting: true,
     staf: ["Menu Kesehatan Santri dihapus. Santri yang sakit cukup dicatat Sakit (S) saat absen, dan pemeriksaan kesehatan memakai Cek Kesehatan Bulanan.",
       "Mudir dan Yayasan kini menerima rekap angka pelanggaran dan cek kesehatan per pondok, tanpa nama santri. Rinciannya dipegang para Wadir dan wali asrama."],
