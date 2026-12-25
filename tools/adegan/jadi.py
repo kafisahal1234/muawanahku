@@ -1,5 +1,5 @@
 """PNG hasil Blender → WebP kecil di aset_adegan/: jadi.py <folder png> <folder tujuan>. Tokoh dipangkas warnanya sedikit lebih hangat, tempat lebih cerah."""
-import glob, os, sys
+import glob, os, shutil, sys
 from PIL import Image, ImageEnhance
 
 dari, ke = sys.argv[1:3]; os.makedirs(ke, exist_ok=True)
@@ -11,3 +11,4 @@ for f in sorted(glob.glob(dari + "/**/*.png", recursive=True)):
         gelap = n in ("malam", "asramaMalam", "gua"); g = g.convert("RGB").resize((1200, 700), Image.LANCZOS)
         g = ImageEnhance.Brightness(ImageEnhance.Color(g).enhance(1.12 if gelap else 1.28)).enhance(1.12 if gelap else 1.09)
     g.save(f"{ke}/{n}.webp", quality=82, method=6)
+for f in glob.glob(dari + "/muka_*.json"): shutil.copy(f, ke)   # letak potongan wajah untuk gerak mulut dan kedipan

@@ -1,10 +1,12 @@
 """Menggambar tokoh Games Islami dalam bentuk 3D (Blender/bpy, Cycles).
 python3 tools/adegan/orang.py <folder hasil> [tokoh[.pose] ...] [--cepat]"""
-import math, os, sys, time
+import json, math, os, sys, time
 import numpy as np
 import bpy, bmesh
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import badan as B
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "film"))
+import boneka as K
 
 PX = int(os.environ.get("PX", 400))          # piksel per meter
 RAS = (("asian", 0.75), ("african", 0.12), ("caucasian", 0.13))
@@ -44,6 +46,10 @@ POSE = {
     "doa": {**KAKI, "upperarm_l": n(.18, -.42, -.9), "lowerarm_l": n(-.12, -.75, .62), "upperarm_r": n(-.18, -.42, -.9), "lowerarm_r": n(.12, -.75, .62), "head": S([1, 0, 0], 7)},
     "jalan": {"thigh_l": n(.03, -.38, -1), "calf_l": n(.02, .05, -1), "thigh_r": n(-.03, .30, -1), "calf_r": n(-.02, .62, -1), "foot_r": n(-.05, -.5, -.9), "upperarm_l": n(.2, .38, -1), "lowerarm_l": n(.05, .05, -1), "upperarm_r": n(-.2, -.38, -1), "lowerarm_r": n(-.05, -.75, -.8)},
 }
+
+# raut muka per sikap: mulut, lirik (samping, atas), kedip, sipit, alis (naik, miring)
+RAUT = {"diam": ("senyum", (0, 0), 0, 0, (.2, -.28)), "sapa": ("tawa", (0, 2), 0, .15, (.55, -.3)), "tunjuk": ("a", (-10, 2), 0, 0, (.45, -.2)), "ulur": ("e", (0, -2), 0, .1, (.35, -.3)), "marah": ("cemberut", (0, 0), 0, .25, (-.45, .75)),
+        "duduk": ("senyum", (0, -3), 0, .05, (.2, -.28)), "senang": ("tawa", (0, 5), 0, .45, (.7, -.32)), "doa": ("m", (0, -14), .35, 0, (.2, -.35)), "jalan": ("senyum", (0, 0), 0, 0, (.25, -.28))}
 
 
 def rgb(h):
@@ -130,52 +136,18 @@ def muka_poli(me):
 
 def buat(k, pose):
     T = TOKOH[k]; v = B.ke_blender(B.bentuk(T.get("jk", "male"), T["umur"], T.get("tinggi", 0), T.get("berat", 0), RAS, T.get("lain", ())))
-    v = besarkan_kepala(v, T.get("kepala", 1.42 if T["umur"].get("child", 0) > .5 else 1.22))
+    anak = T["umur"].get("child", 0); kk = T.get("kepala", .164 + .012 * anak)
     W = B.BOBOT; J = B.sendi(v); P = POSE[pose]; G = B.kerangka(v, P); gerak = lambda X, w: B.kulitkan(X, w, G)
     dom = W.argmax(1); nm = np.array(B.URUT)[dom]; ini = lambda *p: np.array([any(x.startswith(q) for q in p) for x in nm])
     fb = [f for f, g in zip(B.F, B.FG) if g == "body"]; ft = [f for f, g in zip(B.F, B.FG) if g == "helper-tights"]; fs = [f for f, g in zip(B.F, B.FG) if g == "helper-skirt"]; fh = [f for f, g in zip(B.F, B.FG) if g == "helper-hair"]
     cw = T.get("kerudung"); obj = []; zn = J["neck_01"][0][2]; zp, zl, zk = J["pelvis"][0][2], J["calf_l"][0][2], J["foot_l"][0][2]; tb = (v[:13380, 2].max() - v[:13380, 2].min()) / 1.7
-    # ---- kulit & wajah ----
-    bagian = ("head", "neck", "hand", "index", "middle", "ring", "pinky", "thumb", "foot", "ball", "lowerarm")
-    kulitF = [f for f in fb if nm[f[0]].split("_")[0] in bagian or (nm[f[0]].startswith(("spine", "clavicle")) and v[f[0]][2] > zn - .05) or (nm[f[0]].startswith("calf") and v[f[0]][2] < zk + .16 * tb)]
-    o, pk = jala("kulit", v, kulitF, 2); me = terap(o); R = titik(me)
-    mata = {s: v[B.anggota(f"helper-{s}-eye")].mean(0) for s in "lr"}; jm = abs(mata["l"][0] - mata["r"][0]); mu = jm / .062; ew = np.ptp(v[B.anggota("helper-l-eye")][:, 0]); mul = np.average(v, 0, BIBIR)
-    C = np.tile(n(*rgb(T.get("kulit", "#AE7448"))[:3]), (len(R), 1)); muka = (R[:, 2] > zn) & (R[:, 1] < J["head"][0][1] + .01)
-    def campur(m, w): C[:] = C * (1 - m[:, None]) + n(*rgb(w)[:3]) * m[:, None]
-    ax = np.abs(R[:, 0]); zm = mata["l"][2]
-    campur(np.exp(-(((ax - jm * .66) / (.017 * mu)) ** 2 + ((R[:, 2] - (zm - .032 * mu)) / (.013 * mu)) ** 2)) * muka * .32, "#D0553F")
-    dz = R[:, 2] - mul[2]; bb = lembut(1 - ((R[:, 0] / (.023 * mu)) ** 2 + (dz / (.0085 * mu)) ** 2), 0, .5) * muka * (np.abs(R[:, 1] - mul[1]) < .05); campur(bb * .6, "#A4483F")
-    xm = np.clip((ax - jm * .18) / (jm * .62), 0, 1); za = zm + (.0240 + .0045 * np.sin(xm * math.pi * .7) - .0065 * xm) * mu; tbl = (.0034 - .002 * xm) * mu * (1.25 if not cw else .85)
-    campur(lembut(1 - np.abs(R[:, 2] - za) / tbl, 0, .7) * (ax > jm * .17) * (ax < jm * .81) * muka * .85, "#8D857B" if T.get("uban") else "#1C1310")
-    zz = (R[:, 2] - zm) / mu; yy = (R[:, 1] - mata["l"][1]) / mu; tk = v[:13380, 2].max(); jg = T.get("jenggot", 0); jb = np.zeros(len(R)); wr = "#D9D5CC" if T.get("uban") else "#1D1410"
-    if jg:
-        jb = np.exp(-(ax / (.034 * mu)) ** 4) * (R[:, 2] < mul[2] - .010 * mu) * (R[:, 2] > zn + .02) * muka * lembut(-(R[:, 2] - mul[2]), .008 * mu, .020 * mu) * lembut(-R[:, 1], -mul[1] * .5, -mul[1] * .75); campur(np.clip(jb * .45, 0, 1), wr)
-    if cw: campur(lembut(-R[:, 2], -zk - .10 * tb, -zk - .09 * tb), "#EADFCB")   # kaus kaki
-    if not cw:   # pangkal rambut
-        garis = np.where(yy < .045, .055, np.where(yy < .088, .055 - (yy - .045) * 1.6, -.05)); tel = (ax > .064 * mu) & (zz > -.045) & (zz < .025) & (yy > .05) & (yy < .115); rb = lembut(zz - garis, -.002, .010) * (R[:, 2] > zn + .03) * (~tel); campur(rb * .97, "#C9C5BC" if T.get("uban") else "#0F0B09")
-    WR = tetangga(R, v[pk], W[pk], 3); warnai(me, "wk", C); me.materials.clear(); me.materials.append(bahan("kulit", (1, 1, 1, 1), .5, .15, 0, 0, "wk", .35)); obj.append(o)
-    NK = normal(me); poli = muka_poli(me); atur(me, gerak(R, WR))
-    def lapis(nama, m, tebal, batas, warna, turun=0):
-        fr = [f for f in poli if m[f].min() > batas]
-        if not fr: return
-        h = gerak(R + NK * (m * tebal)[:, None] - np.outer(m * turun, [0, 0, 1]), WR); hr, _ = jala(nama, h, fr, 0, bahan(nama, rgb(warna), .6, 0, 1, 0, None, .35)); obj.append(hr)
-    if not cw: lapis("rambut", rb, .0035 * mu, .02, "#C9C5BC" if T.get("uban") else "#0F0B09")
-    if jg:   # jenggot dan kumis: helai demi helai
-        rng = np.random.default_rng(7); Xp = titik(me); Np = normal(me); cu = bpy.data.curves.new("jgt", "CURVE"); cu.dimensions = "3D"; cu.bevel_depth = .00055 * mu; cu.bevel_resolution = 0; km = np.exp(-((dz - .0135 * mu) / (.0035 * mu)) ** 2) * (ax < .024 * mu) * muka * .5
-        for m, pj, jatuh in ((np.clip(jb, 0, 1), .034 * jg, 1.1), (km, .009, .6)):
-            f4 = [f for f in poli if len(f) == 4 and m[f].min() > .12]
-            for i in rng.integers(0, max(1, len(f4)), int(2600 * (1 if jatuh > 1 else .3))) if f4 else ():
-                w = rng.dirichlet(np.ones(4)); p = w @ Xp[f4[i]]; nn = w @ Np[f4[i]]; mm = w @ m[f4[i]]; L_ = pj * mu * (.35 + .65 * mm) * rng.uniform(.7, 1.1); d = nn * .55 + n(0, 0, -jatuh) + rng.normal(0, .16, 3); d /= np.linalg.norm(d); s3 = cu.splines.new("POLY"); s3.points.add(3)
-                for j, t in enumerate((0, .33, .67, 1)): s3.points[j].co = (*(p - nn * .001 + (nn * t * (1 - t) * .8 + d * t) * L_), 1); s3.points[j].radius = 1 - .75 * t
-        cu.materials.append(bahan("jgt", rgb(wr), .5, 0, 0, 0, None, .4)); hj = bpy.data.objects.new("jgt", cu); bpy.context.collection.objects.link(hj); obj.append(hj)
-    # ---- mata ----
-    for s_ in "lr":
-        g = B.anggota(f"helper-{s_}-eye"); st = set(g); eo, pe = jala("mata", v, [f for f in B.F if f[0] in st], 4); em = terap(eo); r0 = titik(em); c = mata[s_]; rad = ew / 2
-        u = np.hypot(r0[:, 0] - c[0], r0[:, 2] - c[2]) / rad; dp = r0[:, 1] < c[1]; E = np.tile(n(.87, .85, .82), (len(r0), 1))
-        for bt, wn in ((.70, (.035, .014, .008)), (.60, (.085, .034, .014)), (.34, (.003, .002, .002))):
-            q_ = (lembut(-u, -bt, -bt + .05) * dp)[:, None]; E = E * (1 - q_) + n(*wn) * q_
-        kl = np.hypot(r0[:, 0] - c[0] + .26 * rad, r0[:, 2] - c[2] - .26 * rad) / rad; q_ = (lembut(-kl, -.19, -.12) * dp)[:, None]; E = E * (1 - q_) + q_ * 1.6
-        warnai(em, "wk", E); em.materials.clear(); em.materials.append(bahan("mata", (1, 1, 1, 1), .16, 0, 0, 0, "wk", .22)); obj.append(eo); w1 = np.zeros((len(r0), W.shape[1])); w1[:, B.URUT.index("head")] = 1; atur(em, gerak(r0, w1))
+    # ---- kulit badan (kepalanya dari tools/film/boneka.py) ----
+    bagian = ("neck", "hand", "index", "middle", "ring", "pinky", "thumb", "foot", "ball", "lowerarm")
+    kulitF = [f for f in fb if max(v[i][2] for i in f) < zn + .085 * tb and (nm[f[0]].split("_")[0] in bagian + ("head",) or (nm[f[0]].startswith(("spine", "clavicle")) and v[f[0]][2] > zn - .05) or (nm[f[0]].startswith("calf") and v[f[0]][2] < zk + .16 * tb))]
+    kp = K.Boneka(k, 1.4, badan=False, k=kk); warna = kp.sk; o, pk = jala("kulit", v, kulitF, 2); me = terap(o); R = titik(me); C = np.tile(warna, (len(R), 1))
+    if cw: q_ = lembut(-R[:, 2], -zk - .10 * tb, -zk - .09 * tb)[:, None]; C = C * (1 - q_) + n(*rgb("#EADFCB")[:3]) * q_   # kaus kaki
+    warnai(me, "wr", C); me.materials.clear(); me.materials.append(K.bahan("kulit" + k, None, .46, .22)); obj.append(o); atur(me, gerak(R, tetangga(R, v[pk], W[pk], 3)))
+    pkp = n(0, J["head"][0][1] - .10 * kk, zn + .93 * kk + .012); mulut, lirik, kedip, sipit, alis = RAUT[pose]; kp.raut(mulut, lirik, kedip, sipit, alis)
     # ---- pakaian: dijahit pada sikap dasar, dipotong rapi, lalu ikut gerak badan ----
     ts = B.anggota("helper-tights"); sk = B.anggota("helper-skirt"); hh = B.anggota("helper-hair"); tmp, pp = jala("t", v, ft + fs + fh); N = np.zeros_like(v); N[pp] = normal(tmp.data); bpy.data.objects.remove(tmp)
     bagW = lambda *p: W[:, [i for i, b in enumerate(B.URUT) if b.startswith(p)]].sum(1); wl, wb, wk = bagW("upperarm", "lowerarm"), bagW("lowerarm"), bagW("thigh", "calf")
@@ -233,18 +205,12 @@ def buat(k, pose):
         for zc in (-.03, -.08, -.13):
             h = bv.ray_cast((0, -.6, zn + zc * tb), (0, 1, 0))[0]
             if h: bpy.ops.mesh.primitive_uv_sphere_add(radius=.0065 * tb, location=tuple(Ri @ np.array(h) + Ti)); kc = bpy.context.object; kc.data.materials.append(bahan("kancing", rgb("#C99A3B"), .3, 0, 0, 0, None, .6)); obj.append(kc)
-    # ---- peci / kerudung ----
-    Rh, Th = G[B.URUT.index("head")]
-    if T.get("peci"):
-        z0 = zm + .044 * mu; hb = R[(R[:, 2] > z0 - .012 * mu) & (R[:, 2] < z0 + .02 * mu)]; cy = (hb[:, 1].max() + hb[:, 1].min()) / 2; rx, ry = np.ptp(hb[:, 0]) / 2 + .007 * mu, np.ptp(hb[:, 1]) / 2 + .008 * mu; tg = max(tk - z0 + .012 * mu, .085 * mu); Q, Fp, ns = [], [], 72
-        for (t, s1) in ((0, .985), (0, 1), (.03, 1.008), (.5, .985), (.94, .955), (.985, .945), (1, .92), (1.0, .6), (.985, .25)):
-            for i in range(ns): a = i / ns * 2 * math.pi; y = math.sin(a); Q.append([math.cos(a) * rx * s1, cy + y * ry * s1, z0 + t * tg - .016 * mu * y * (1 - t * .5)])
-        for a in range(8):
-            for i in range(ns): j = (i + 1) % ns; Fp.append([a * ns + i, a * ns + j, (a + 1) * ns + j, (a + 1) * ns + i])
-        Fp.append([8 * ns + i for i in range(ns)]); po, _ = jala("peci", np.array(Q) @ Rh.T + Th, Fp, 1, bahan("peci", rgb(T["peci"]), .95, 0, .8, 0, None, .15)); obj.append(po)
+    # ---- kepala dan kerudung ----
+    Rh, Th = G[B.URUT.index("head")]; from mathutils import Matrix, Vector
+    M = Matrix([list(map(float, r)) for r in Rh]).to_4x4(); M.translation = Vector([float(q) for q in np.array(Rh) @ pkp + np.array(Th)]); kp.kepala.parent = None; kp.kepala.matrix_world = M @ Matrix.Rotation(math.radians(-15), 4, "Z") @ Matrix.Diagonal((kk, kk, kk, 1)); obj.append(kp.kepala); T["_kp"] = kp
     if cw:
         from mathutils.bvhtree import BVHTree
-        fbd = [f for f in fb if max(v[i][2] for i in f) > zp and all(abs(v[i][0]) < .24 * tb * 1.2 for i in f)]; bv = BVHTree.FromPolygons([tuple(q) for q in v], fbd); c = n(0, J["head"][0][1] + .012 * mu, zm + .012 * mu); ns = 96; Q = []
+        fbd = [f for f in fb if zp < max(v[i][2] for i in f) < zn + .06 * tb and all(abs(v[i][0]) < .24 * tb * 1.2 for i in f)]; kv, kf = K.dari_rumus(lambda P: K.gabung(K.telur(P, (0, .06, .24), (.86, .90, .80)), K.telur(P, (0, -.10, -.36), (.72, .68, .62)), .25), (-1.1,) * 3, (1.1,) * 3, .06); kv = kv * kk + pkp; kf = kf.tolist(); bv = BVHTree.FromPolygons([tuple(q) for q in v] + [tuple(q) for q in kv], fbd + [[i + len(v) for i in f] for f in kf]); mu = kk / .115; zm = pkp[2]; dagu = pkp[2] - .93 * kk; c = pkp + n(0, .06, .10) * kk; ns = 96; Q = []
         def jauh(asal, d, bawaan):
             h = bv.ray_cast(tuple(asal + d * .5), tuple(-d))[0]; return (np.array(h) - asal) @ d if h else bawaan
         for e in np.linspace(89, 0, 18):   # tempurung kepala
@@ -252,12 +218,12 @@ def buat(k, pose):
             for i in range(ns): a = i / ns * 2 * math.pi; d = n(math.cos(a) * math.cos(el), math.sin(a) * math.cos(el), math.sin(el)); Q.append(c + d * (jauh(c, d, .09 * mu) + .016 * mu))
         r0 = np.array([np.hypot(*(p - c)[:2]) for p in Q[-ns:]]); bawah = zn - .29 * tb; zs = np.linspace(c[2], bawah, 30)[1:]; r1 = r0.copy(); turun = zs[0] - zs[1]
         for z in zs:   # jatuh menutup leher, bahu, dan dada
-            as_ = n(0, c[1], z); r2 = np.array([jauh(as_, n(math.cos(i / ns * 2 * math.pi), math.sin(i / ns * 2 * math.pi), 0), 0) for i in range(ns)]); dag = z < mul[2] - .035 * mu
+            as_ = n(0, c[1], z); r2 = np.array([jauh(as_, n(math.cos(i / ns * 2 * math.pi), math.sin(i / ns * 2 * math.pi), 0), 0) for i in range(ns)]); dag = z < dagu + .06 * kk
             r1 = np.maximum(r2 + (.018 if not dag else .034) * tb, r1 - turun * (.12 if not dag else -.10)); r1 = np.minimum(r1, .245 * tb)
             for _ in range(3): r1 = (np.roll(r1, 1) + 2 * r1 + np.roll(r1, -1)) / 4
             for i in range(ns): a = i / ns * 2 * math.pi; lp = 1 + .022 * lembut(zn + .05 - z, 0, .12) * math.sin(a * 11 + 1.3); Q.append(as_ + n(math.cos(a), math.sin(a), 0) * r1[i] * lp)
-        Q = np.array(Q); nb = len(Q) // ns; dg = zm - .020 * mu   # bukaan wajah lonjong
-        el = ((Q[:, 0]) / (.056 * mu)) ** 2 + ((Q[:, 2] - dg) / np.where(Q[:, 2] > dg, .066 * mu, .074 * mu)) ** 2; dpn = Q[:, 1] < c[1]
+        Q = np.array(Q); nb = len(Q) // ns; dg = zm - .08 * kk   # bukaan wajah lonjong
+        el = ((Q[:, 0]) / (.675 * kk)) ** 2 + ((Q[:, 2] - dg) / np.where(Q[:, 2] > dg, .70 * kk, .86 * kk)) ** 2; dpn = Q[:, 1] < c[1]
         for i in np.where(dpn & (el < 1.35))[0]:   # tepi merapat ke pipi, lalu melipat ke dalam
             d = Q[i] - n(0, 0, 0); h = bv.ray_cast((Q[i][0], -1, Q[i][2]), (0, 1, 0))[0]
             if h: Q[i][1] += (h[1] - .006 * mu - Q[i][1]) * lembut(1.35 - el[i], 0, .35)
@@ -267,14 +233,15 @@ def buat(k, pose):
             tp = {q: None for e in bm.edges if e.is_boundary for q in e.verts}
             for q in tp: nb_ = [e.other_vert(q).co for e in q.link_edges if e.is_boundary]; tp[q] = (q.co * 2 + nb_[0] + nb_[1]) / 4 if len(nb_) == 2 else q.co.copy()
             for q, p in tp.items(): q.co = p
-        bm.to_mesh(m4); bm.free(); X = titik(m4); hd = np.zeros(W.shape[1]); hd[B.URUT.index("head")] = 1; wt = tetangga(X, v[:13380], W[:13380], 12); wh = lembut(X[:, 2], mul[2] - .05 * mu, mul[2] - .01 * mu)[:, None]; wt = wt * (1 - wh) + hd * wh
+        bm.to_mesh(m4); bm.free(); X = titik(m4); hd = np.zeros(W.shape[1]); hd[B.URUT.index("head")] = 1; wt = tetangga(X, v[:13380], W[:13380], 12); wh = lembut(X[:, 2], dagu - .15 * kk, dagu + .35 * kk)[:, None]; wt = wt * (1 - wh) + hd * wh
+        put = np.radians(-15) * wh[:, 0]; Y = X - pkp; X = np.c_[Y[:, 0] * np.cos(put) - Y[:, 1] * np.sin(put), Y[:, 0] * np.sin(put) + Y[:, 1] * np.cos(put), Y[:, 2]] + pkp   # ikut menoleh bersama kepala
         lg = [i for i, b_ in enumerate(B.URUT) if b_.startswith(("upperarm", "lowerarm"))]; s3 = B.URUT.index("spine_03"); wt[:, s3] += wt[:, lg].sum(1) * .55; wt[:, lg] *= .45; atur(m4, gerak(X, wt))
         so = ob.modifiers.new("so", "SOLIDIFY"); so.thickness = .004; su = ob.modifiers.new("s", "SUBSURF"); su.levels = 1; terap(ob).materials.append(bahan("kerudung", rgb(cw), .85, 0, .4, .25, None, .2)); obj.append(ob)
     return obj
 
 
 def panggung(cepat):
-    bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; sc.render.engine = "CYCLES"; sc.cycles.device = "CPU"; sc.cycles.samples = 16 if cepat else 64; sc.cycles.use_denoising = True; sc.render.threads_mode = "FIXED"; sc.render.threads = os.cpu_count(); sc.render.film_transparent = True
+    bpy.ops.wm.read_factory_settings(use_empty=True); K._B.clear(); sc = bpy.context.scene; sc.render.engine = "CYCLES"; sc.cycles.device = "CPU"; sc.cycles.samples = 16 if cepat else 64; sc.cycles.use_denoising = True; sc.render.threads_mode = "FIXED"; sc.render.threads = os.cpu_count(); sc.render.film_transparent = True
     sc.view_settings.view_transform = "AgX"; sc.view_settings.look = "AgX - Punchy"; sc.view_settings.exposure = .4
     w = bpy.data.worlds.new("w"); sc.world = w; w.use_nodes = True; w.node_tree.nodes["Background"].inputs[0].default_value = (.80, .88, 1, 1); w.node_tree.nodes["Background"].inputs[1].default_value = .55
     for nm, loc, e, sz, c in (("kunci", (-2.2, -3, 3.2), 230, 1.6, (1, .94, .85)), ("isi", (3, -2.5, 1.5), 60, 2.5, (.85, .92, 1)), ("tepi", (1.5, 2.6, 2.6), 170, 1.2, (1, .95, .88))):
@@ -293,6 +260,20 @@ def gambar(k, pose, keluar, cepat=False, putar=28):
     lebar, tinggi = 1.7, 2.0; jarak = 6.2; sc.render.resolution_x, sc.render.resolution_y = int(lebar * PX), int(tinggi * PX); cam.data.type = "PERSP"; cam.data.sensor_fit = "VERTICAL"; cam.data.sensor_height = 24; cam.data.lens = 24 / tinggi * jarak
     cam.location = (0, -jarak, 1.15); cam.rotation_euler = (math.radians(90), 0, 0); cam.data.shift_y = -(1.15 - (tinggi / 2 - .12)) / tinggi
     sc.render.filepath = os.path.abspath(f"{keluar}/{k}_{pose}.png"); sc.render.image_settings.file_format = "PNG"; sc.render.image_settings.color_mode = "RGBA"; bpy.ops.render.render(write_still=True)
+    gerak_muka(k, pose, keluar, sc, cam, lebar, tinggi)
+
+
+def gerak_muka(k, pose, keluar, sc, cam, lebar, tinggi):
+    """empat potongan wajah (mulut a, o, tertutup, lalu mata berkedip) supaya tokoh di aplikasi tampak berbicara dan berkedip; letaknya dicatat di muka_<tokoh>.json"""
+    from bpy_extras.object_utils import world_to_camera_view; from PIL import Image, ImageFilter
+    kp = TOKOH[k]["_kp"]; bpy.context.view_layer.update(); W_, H_ = sc.render.resolution_x, sc.render.resolution_y; M = kp.kepala.matrix_world; q = lambda *a: world_to_camera_view(sc, cam, M @ __import__("mathutils").Vector(a)); m, a, b = q(0, -.75, -.10), q(-.85, -.5, .55), q(.85, -.5, -1.02)
+    r = int(1.02 * PX * kp.k) + 4; cx, cy = int(m.x * W_), int((1 - m.y) * H_); x0, y0 = cx - r, cy - r; mulut, lirik, kedip, sipit, alis = RAUT[pose]; lembar = Image.new("RGBA", (8 * r, 2 * r)); R_ = sc.render; asal = R_.filepath
+    R_.use_border = True; R_.use_crop_to_border = False; R_.border_min_x, R_.border_max_x, R_.border_min_y, R_.border_max_y = x0 / W_, (x0 + 2 * r) / W_, 1 - (y0 + 2 * r) / H_, 1 - y0 / H_
+    for i, (ml, kd) in enumerate((("a", kedip), ("o", kedip), ("m" if mulut != "cemberut" else "lurus", kedip), (mulut, 1))):
+        kp.raut(ml, lirik, kd, sipit, alis); R_.filepath = f"/tmp/_muka_{k}.png"; bpy.ops.render.render(write_still=True); gb = Image.open(R_.filepath).convert("RGBA").crop((x0, y0, x0 + 2 * r, y0 + 2 * r))
+        tepi = Image.new("L", gb.size); from PIL import ImageDraw; d = ImageDraw.Draw(tepi); pm, pe = q(0, -.75, -.50), q(0, -.55, .06); px_, py_ = (pm.x * W_ - x0, (1 - pm.y) * H_ - y0) if i < 3 else (pe.x * W_ - x0, (1 - pe.y) * H_ - y0); rx, ry = ((.56, .30) if i < 3 else (.76, .33)); u = PX * kp.k; d.ellipse((px_ - rx * u, py_ - ry * u, px_ + rx * u, py_ + ry * u), fill=255); tepi = tepi.filter(ImageFilter.GaussianBlur(max(1.5, .035 * u)))
+        al = np.minimum(np.array(gb.getchannel("A")), np.array(tepi)); gb.putalpha(Image.fromarray(al)); lembar.paste(gb, (i * 2 * r, 0))
+    lembar.save(f"{keluar}/{k}_{pose}_m.png"); R_.use_border = False; R_.filepath = asal; jf = f"{keluar}/muka_{k}.json"; J_ = json.load(open(jf)) if os.path.exists(jf) else {}; J_[pose] = [round(x0 / W_, 4), round(y0 / H_, 4), round(2 * r / W_, 4), round(2 * r / H_, 4)]; json.dump(J_, open(jf, "w"), sort_keys=True)
 
 
 if __name__ == "__main__":
