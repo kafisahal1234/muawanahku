@@ -116,7 +116,7 @@ import { CariSemua } from "./cari.js";
 import { PanduanMenu, PetunjukApung } from "./petunjuk.js";
 import { TutupTahun, ArsipSantri, ArsipRinci } from "./arsip.js";
 import * as UL from "./ulasan.js";
-import { Infaq } from "./infaq.js";
+import { Infaq, LembarInfaq } from "./infaq.js";
 import { SidikJari, KunciAplikasi, selaraskanSidik, ingatAkun } from "./sidik.js";
 import { LembarTamu, mulaiTamu } from "./tamu_id.js";
 import { DaftarTamu } from "./tamu_admin.js";
@@ -338,7 +338,7 @@ function App() {
     ${S.terputus && !online ? html`<${TandaLuring} n=${S.antrean} />` : S.terputus ? html`<div class="sync-bar" role="alert"><span><b>Belum tersambung ke database pondok.</b> ${S.antrean ? `${S.antrean} input tersimpan sementara di HP, dikirim otomatis saat tersambung.` : "Data yang tampil mungkin belum terbaru."}</span><button type="button" onClick=${() => sambungUlang()} disabled=${S.menyambung}>${S.menyambung ? "Menyambung…" : "Coba lagi"}</button></div>`
       : !online ? html`<${TandaLuring} n=${S.antrean} />`
       : !S.ready ? html`<div class="loadpill kecil tunda" role="status">Menyambungkan data…</div>`
-      : S.antrean ? html`<div class="loadpill kecil" role="status">Mengirim ${S.antrean} input…</div>` : null}<${PilPembaruan} />${top ? null : html`<${BottomNav} wali=${wali} />`}<${VD.PemutarGlobal} tab=${!top} /><${SH.PengingatSholat} /><${KB.ProfilKabarHost} /><${Panduan} /><${PetunjukApung} /><${LembarBaru} /><${ToastHost} /><${KunciAplikasi} /></div>`;
+      : S.antrean ? html`<div class="loadpill kecil" role="status">Mengirim ${S.antrean} input…</div>` : null}<${PilPembaruan} />${top ? null : html`<${BottomNav} wali=${wali} />`}<${VD.PemutarGlobal} tab=${!top} /><${SH.PengingatSholat} /><${KB.ProfilKabarHost} /><${Panduan} /><${PetunjukApung} /><${LembarBaru} /><${LembarInfaq} /><${ToastHost} /><${KunciAplikasi} /></div>`;
 }
 // iOS (mode aplikasi/PWA): setelah keyboard ditutup, tinggi layar kadang tidak kembali sehingga navigasi bawah
 // (position:fixed) ikut terangkat ke tengah layar. Paksa browser menghitung ulang tata letak setelah keyboard tertutup.

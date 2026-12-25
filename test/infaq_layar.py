@@ -31,6 +31,28 @@ async def main():
         async def tertutup(n, kind, uid, ua=None):
             c, g = await buka(390, 844, "terang", kind, uid, ua); await g.evaluate("__nav.setTab('akun')"); await g.wait_for_timeout(500); cek("tersembunyi: " + n, await g.locator("text=Infaq Pengembangan MuawanahQu").count() == 0)
             await g.evaluate("__nav.go('infaq')"); await g.wait_for_timeout(400); cek("layar tertutup: " + n, await g.locator(".inf-pilih").count() == 0); await c.close()
+        # kartu Beranda (ditutup → besok lagi), menu Infaq, dan pop-up tiap membuka Games/Kitab/Tajwid
+        async def ajakan(nama, w, h, tema, kind, uid):
+            c, g = await buka(w, h, tema, kind, uid); await g.evaluate("window.__ujiInfaq=1"); lb = g.locator(".inf-ajak"); kt = g.locator(".inf-kartu")
+            async def foto(f): await g.wait_for_timeout(450); await g.screenshot(path=str(D / f"{nama}_{f}.png")); cek(f"{nama} {f} meluber", await g.evaluate("document.documentElement.scrollWidth-innerWidth") <= 1)
+            cek(nama + " kartu di Beranda", await kt.count() == 1); cek(nama + " menu Infaq", await g.locator(".home-menu .tile", has_text="Infaq").count() == 1 or await g.evaluate("[...document.querySelectorAll('.home-menu button')].some(b=>b.innerText.trim()==='Infaq')")); await foto("beranda")
+            await g.click(".inf-x"); await g.wait_for_timeout(200); await g.evaluate("__nav.setTab('akun')"); await foto("akun"); await g.evaluate("__nav.setTab('home')"); await g.wait_for_timeout(500); cek(nama + " kartu tertutup hari ini", await kt.count() == 0)
+            await g.evaluate("localStorage.setItem('mq:infaq-tutup','2020-01-01');__nav.setTab('akun')"); await g.wait_for_timeout(200); await g.evaluate("__nav.setTab('home')"); await g.wait_for_timeout(500); cek(nama + " kartu muncul lagi besok", await kt.count() == 1); cek(nama + " Beranda tanpa pop-up", await lb.count() == 0)
+            for m in ["fiqih", "tajwid", "fiqih"]: # dibuka dua kali = muncul dua kali
+                await g.evaluate(f"__nav.go('{m}')"); await lb.wait_for(timeout=6000); await foto(m); await g.click("text=Nanti saja"); await g.wait_for_timeout(500); cek(f"{nama} {m} pop-up tertutup", await lb.count() == 0)
+                await g.evaluate("__nav.go('tentang')"); await g.wait_for_timeout(300); await g.evaluate("__nav.back()"); await g.wait_for_timeout(1300); cek(f"{nama} {m} kembali dari dalam tidak muncul lagi", await lb.count() == 0); await g.evaluate("__nav.back()"); await g.wait_for_timeout(400)
+            await g.evaluate("__nav.go('tajwid')"); await g.wait_for_timeout(1500); cek(nama + " keempat kalinya tidak muncul", await lb.count() == 0); await g.evaluate("__nav.back()"); await g.wait_for_timeout(400)
+            for m, n in [("dewasa", 1), ("balita", 0), ("anak", 0), ("remaja", 1)]:
+                await g.evaluate("localStorage.removeItem('mq:infaq-kali')"); await g.evaluate("__nav.go('kuis')"); await g.wait_for_timeout(1300)
+                if await lb.count(): await g.click("text=Nanti saja"); await g.wait_for_timeout(500)
+                await g.locator(".gi-awal button, .gi-mode button").nth(["balita", "anak", "remaja", "dewasa"].index(m)).click(); await g.wait_for_timeout(500)
+                if await lb.count(): await g.click("text=Nanti saja"); await g.wait_for_timeout(500)
+                await g.evaluate("__nav.back()"); await g.wait_for_timeout(400); await g.evaluate("__nav.go('kuis')"); await g.wait_for_timeout(1500); k = await lb.count(); cek(f"{nama} Games {m}", k == n, k)
+                if m == "dewasa": await foto("games")
+                if k: await g.click("text=Infaq sekarang"); await g.wait_for_selector(".inf-pilih"); await g.evaluate("__nav.back()"); await g.wait_for_timeout(1300); cek(f"{nama} kembali dari infaq tidak muncul lagi", await lb.count() == 0)
+                await g.evaluate("__nav.home()"); await g.wait_for_timeout(500)
+            await c.close()
+        await asyncio.gather(ajakan("hp", 390, 844, "terang", "wali", "t002"), ajakan("hp_gelap", 390, 844, "gelap", "staff", "ugi"), ajakan("pc", 1366, 860, "terang", "staff", "admin"))
         await asyncio.gather(alur("hp", 390, 844, "terang", "wali", "t002"), alur("hp_gelap", 390, 844, "gelap", "staff", "ugi"), alur("kecil", 320, 640, "terang", "wali", "t002"), alur("pc", 1366, 860, "terang", "staff", "admin"), alur("pc_gelap", 1366, 860, "gelap", "wali", "t002"),
             tertutup("tamu", "tamu", "tamu"), tertutup("aplikasi iPhone", "wali", "t002", "Mozilla/5.0 (iPhone) MuawanahQuiOS"))
         await b.close()
