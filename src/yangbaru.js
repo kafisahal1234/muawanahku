@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v19.9", tgl: "25 Des 2026", penting: false,
+    staf: ["Menu Kesehatan Santri dihapus. Santri yang sakit cukup dicatat Sakit (S) saat absen, dan pemeriksaan kesehatan memakai Cek Kesehatan Bulanan."],
+    wali: [] },
   { v: "v19.8", tgl: "25 Des 2026", penting: true,
     staf: ["Data pelanggaran dan catatan sakit santri kini hanya bisa dibuka pimpinan (termasuk Wadir Kesantrian), wali asrama, dan petugas kesehatan.",
       "Cek Kesehatan Bulanan: berat, tinggi, IMT, tekanan darah, gula darah, dan keluhan santri, dengan tanda otomatis bila perlu perhatian.",
