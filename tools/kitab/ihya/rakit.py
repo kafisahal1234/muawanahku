@@ -36,7 +36,7 @@ def mushaf(m):
     return "(" + " ".join(ws[best[1]:best[2]]) + ")"
 isi = lambda t: re.sub(r"\{([\d:\-]+)\|([^}]*)\}", mushaf, t)
 fasal, tulis, bg = [], {k: [] for k in src}, ""
-kunci = lambda b: "lsn" if b.startswith("lsn") else "gdb" if b.startswith("gdb") else "tbt" if b.startswith("tbt") else "sbr" if b.startswith("sbr") else "khf" if b.startswith("khf") else b  # Bahaya Lidah diperiksa sebagai satu sumber
+kunci = lambda b: "lsn" if b.startswith("lsn") else "gdb" if b.startswith("gdb") else "tbt" if b.startswith("tbt") else "sbr" if b.startswith("sbr") else "khf" if b.startswith("khf") else "fqr" if b.startswith("fqr") else b  # Bahaya Lidah diperiksa sebagai satu sumber
 for r in baris:
     if r[0] == "#": bg = r[1]; fasal.append({"n": len(fasal), "b": bg, "j": r[2], "ar": r[3], "isi": []}); continue
     if r[0] == "~": tulis[kunci(bg)] += polos(r[1]) + polos(r[2]); fasal[-1]["isi"].append({"s": [r[1], r[2]], "tr": r[3]})
@@ -317,7 +317,9 @@ BAG = [("muqad", "Muqaddimah", "خُطْبَةُ الْكِتَابِ"), ("ilmu1
        ("sbr2", "Sabar dan Syukur: Syukur", "فِي الشُّكْرِ"),
        ("sbr3", "Sabar dan Syukur: Keduanya Bersatu", "فِيْمَا يَشْتَرِكُ فِيْهِ الصَّبْرُ وَالشُّكْرُ"),
        ("khf1", "Takut dan Harap: Harap", "فِي الرَّجَاءِ"),
-       ("khf2", "Takut dan Harap: Takut", "فِي الْخَوْفِ")]
+       ("khf2", "Takut dan Harap: Takut", "فِي الْخَوْفِ"),
+       ("fqr1", "Fakir dan Zuhud: Fakir", "فِي الْفَقْرِ"),
+       ("fqr2", "Fakir dan Zuhud: Zuhud", "فِي الزُّهْدِ")]
 d = {"id": "ihya", "judul": "Ihya' Ulumiddin", "ar": "إِحْيَاءُ عُلُوْمِ الدِّيْنِ", "satuan": "Halaman", "bagian": [{"id": i, "j": j, "ar": a, "fasal": [f["n"] for f in fasal if f["b"] == i]} for i, j, a in BAG if any(f["b"] == i for f in fasal)],
      "fasal": [{k: v for k, v in f.items() if k != "b"} for f in fasal]}
 OUT = os.path.join(D, "../../../src/kitab_ihya.js")
