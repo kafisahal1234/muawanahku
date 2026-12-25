@@ -39,7 +39,7 @@ export function Infaq() {
 
 // ---------- supaya mudah ditemukan (permintaan pengguna 25 Des 2026) ----------
 // Beranda: kartu di bawah Menu, bila ditutup muncul lagi besok. Games, Kitab, Tajwid: pop-up saat menunya dibuka, paling banyak 3 kali sehari untuk ketiganya.
-const LS_HARI = "mq:infaq-tutup", LOKAL = typeof location !== "undefined" && /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+const LS_HARI = "mq:infaq-tutup", LOKAL = typeof location !== "undefined" && /^(localhost|127\.0\.0\.1|)$/.test(location.hostname);
 const ditutupHariIni = () => { try { return localStorage.getItem(LS_HARI) === ymdWib(); } catch (e) { return false; } };
 export function KartuInfaq() {
   const [tutup, setTutup] = useState(ditutupHariIni); if (tutup || !infaqTampil()) return null;
