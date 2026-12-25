@@ -17,7 +17,7 @@ const TANYA_PENGARANG = /\b(pengarang\w*|penulis\w*|karangan\w*|karya|dikarang|d
 const BUKAN_SINI = /\b(imam|syekh|syaikh) (syafii|syafi i|malik|maliki|hanafi|abu hanifah|ahmad|hambali|hanbali|bukhari|muslim|tirmidzi|abu dawud|nasai|asyari|maturidi)\b/;
 const jawab = (k, g) => { const p = PENGARANG[k.pg], a = PENGANTAR[k.k], karya = KITAB.filter(x => x.pg === k.pg && x.k !== k.k).map(x => x.judul);
   const penulis = p ? `**Pengarangnya**\n${p.nama}${p.wafat ? `, wafat ${p.wafat}` : ""}${p.asal ? ` (${p.asal})` : ""}. ${p.bio || ""}` : "", isi = `**Tentang kitab ini**\n${(a && a.a) || k.isi || ""}${a && a.b ? "\n" + a.b : ""}`;
-  return { t: [g ? `**${k.judul} dikarang oleh ${p ? p.nama : "-"}.**` : `**${k.judul}: ${k.isi}.**`.replace("..", "."), ...(g ? [penulis, isi] : [isi, penulis]), karya.length ? `**Karya lain di Maktabah**\n${karya.map(x => "- " + x).join("\n")}` : ""].filter(Boolean).join("\n\n"),
+  return { t: [g ? `**${k.judul} dikarang oleh ${p ? p.nama : "-"}.**` : `**${k.judul}: ${k.isi.replace(/\.+$/, "")}.**`, ...(g ? [penulis, isi] : [isi, penulis]), karya.length ? `**Karya lain di Maktabah**\n${karya.map(x => "- " + x).join("\n")}` : ""].filter(Boolean).join("\n\n"),
     status: "langsung", lanjut: [], lokal: 1, sumber: [{ sb: k.judul, jd: "Keterangan kitab di Maktabah", bab: "", ar: "", arti: "", latin: "", tr: k.isi || "", jn: k.fan, sumber: k.sumber || "", buka: ["maktabahKitab", { k: k.k }] }] }; };
 export function tentangKitab(tanya) {
   const x = bersih(tanya); if (x.split(" ").length > 12) return null;
