@@ -1,4 +1,4 @@
-// v17.0 Cek kesehatan bulanan santri: hitungan (tanpa tampilan) — IMT, kategori IMT menurut umur, tanda penyaringan, lingkup akun.
+// v19.8 Cek kesehatan bulanan santri: hitungan (tanpa tampilan) — IMT, kategori IMT menurut umur, tanda penyaringan, lingkup akun.
 // mk_cekSehat/<santri>_<YYYY-MM> {santri, bulan, tanggal, asrama, pondok, bb (kg), tb (cm), tdSis, tdDia (mmHg), gds (mg/dL),
 //   gdsJenis "sewaktu"|"puasa", keluhan [kode], keluhanLain (≤120), catatan (≤200, hanya staf), tanda [kode], oleh, ts, diubah?}
 // `tanda` disimpan saat menyimpan, tetapi tampilan selalu menghitung ulang dari angka (tandaCek) agar tetap benar bila bulan lalu diubah.
@@ -147,7 +147,7 @@ export function rekapBulan(list, b) {
   return { b, total: list.length, baris, dicek, belum: baris.filter(x => !x.r), perTanda, kategori, ditandai: dicek.filter(x => x.t.length).sort((p, q) => skorTanda(q.t) - skorTanda(p.t) || p.s.nama.localeCompare(q.s.nama)) };
 }
 
-// v17.0 untuk evaluasi/tindak lanjut (dipasang lead nanti): santri bertanda pada pemeriksaan terakhir di dalam rentang rg {dari, sampai}
+// v19.8 untuk evaluasi/tindak lanjut (dipasang lead nanti): santri bertanda pada pemeriksaan terakhir di dalam rentang rg {dari, sampai}
 // pondok: "29" | "21" | "all"/kosong. Hanya terisi untuk akun yang memang memuat mk_cekSehat (peran di PERAN_SEHAT).
 export function perhatianSehat(rg, pondok) {
   if (!rg || !rg.dari || !rg.sampai) return [];

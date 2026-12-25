@@ -4,7 +4,7 @@ from playwright.async_api import async_playwright
 from _jalur import OUT
 URL = "http://localhost:8765/"
 O = OUT / "tamu"; O.mkdir(parents=True, exist_ok=True)
-MENU = 12
+MENU = 13
 SALAH = []
 def cek(ok, apa):
     if not ok: SALAH.append(apa); print("SALAH", apa)

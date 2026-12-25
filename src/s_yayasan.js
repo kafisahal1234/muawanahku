@@ -20,7 +20,7 @@ function konteks(p, jenis) {
   const ss = L.santriList().filter(x => L.pondokOfSantri(x) === p), ids = new Set(ss.map(x => x.id));
   return { p, rg, rh, dalam, ss, ids };
 }
-// v17.0 angka Yayasan memakai mesin evaluasi yang SAMA dengan Mudir/Wadir (evTahfidz/evMapel/evKesantrian per pondok); yang diambil hanya jumlahnya, tanpa nama.
+// v19.8 angka Yayasan memakai mesin evaluasi yang SAMA dengan Mudir/Wadir (evTahfidz/evMapel/evKesantrian per pondok); yang diambil hanya jumlahnya, tanpa nama.
 let _ev = { ver: null, map: new Map() };
 function evPondok(jenisEv, p, rg) {
   if (_ev.ver !== S.ver) _ev = { ver: S.ver, map: new Map() };

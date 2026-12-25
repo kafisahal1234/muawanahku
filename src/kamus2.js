@@ -19,6 +19,21 @@ export const KAMUS2 = {
 "Main bersama": ["Play together", "العب معًا"],
 "Untuk si kecil": ["For little ones", "للصغار"],
 "Kuis bersama hari ini": ["Today's group quiz", "مسابقة اليوم الجماعية"],
+"Infaq Pengembangan MuawanahQu": ["Support app development", "دعم تطوير التطبيق"],
+"Bantu pengembangan MuawanahQu": ["Help develop MuawanahQu", "ساهم في تطوير MuawanahQu"],
+"Infaq": ["Give", "تبرع"],
+"Infaq sukarela lewat QRIS": ["Voluntary, via QRIS", "تطوعي عبر QRIS"],
+"Infaq untuk MuawanahQu": ["Give to MuawanahQu", "تبرع لـ MuawanahQu"],
+"Bantu aplikasi tetap gratis": ["Help keep the app free", "ساعد على بقاء التطبيق مجانيا"],
+"Infaq sekarang": ["Give now", "تبرع الآن"],
+"Sukarela, lewat QRIS": ["Voluntary, via QRIS", "تطوعي عبر QRIS"],
+"Nominal infaq": ["Amount", "المبلغ"],
+"Ketik nominal": ["Type an amount", "اكتب المبلغ"],
+"Lanjut Pembayaran": ["Continue to payment", "متابعة الدفع"],
+"Simpan gambar QRIS": ["Save QRIS image", "حفظ صورة QRIS"],
+"Saya sudah berinfaq": ["I have paid", "لقد تبرعت"],
+"Ganti nominal": ["Change amount", "تغيير المبلغ"],
+"Cara membayar": ["How to pay", "طريقة الدفع"],
 "Penilaian, yang baru, penyimpanan, privasi, tentang": ["Rating, what's new, storage, privacy, about", ""],
 "Bantuan & aplikasi": ["Help & app", "المساعدة والتطبيق"],
 "Data": ["Data", "البيانات"],
@@ -7937,7 +7952,7 @@ export const KAMUS2 = {
 "Tampilkan sebagai daftar panjang": ["Show as a long list", ""],
 "Disimpan": ["Saved", ""],
 "Dihapus dari simpanan": ["Removed from saved", ""],
-// v17.0 satu sistem satu data
+// v19.8 satu sistem satu data
 "Pengajuan Wali": ["Parent Requests", "طلبات أولياء الأمور"],
 "Kirim pengajuan": ["Send request", "أرسل الطلب"],
 "Batalkan pengajuan": ["Cancel request", "إلغاء الطلب"],
@@ -7974,7 +7989,7 @@ export const KAMUS2 = {
 "Terlambat dihitung ulang dari jam tiba ini.": ["Lateness is recalculated from this arrival time.", "يُعاد حساب التأخر من وقت الوصول هذا."],
 "Ubah bila santri tiba lebih awal dari saat ini dicatat.": ["Change it if the student arrived earlier than now.", "غيّره إذا وصل الطالب قبل وقت التسجيل."],
 "Alhamdulillah, ditandai sembuh": ["Alhamdulillah, marked recovered", "الحمد لله، سُجّل أنه شُفي"],
-// v17.0 Cek Kesehatan Bulanan
+// v19.8 Cek Kesehatan Bulanan
 "Cek Kesehatan Bulanan": ["Monthly health check", "الفحص الصحي الشهري"],
 "Cek Kesehatan": ["Health check", "الفحص الصحي"],
 "Daftar santri": ["Student list", "قائمة الطلاب"],
@@ -8024,7 +8039,7 @@ export const KAMUS2 = {
 "IMT": ["BMI", "مؤشر كتلة الجسم"],
 "Belum dicek bulan ini.": ["Not checked this month.", "لم يُفحص هذا الشهر."],
 "Tulis singkat": ["Write briefly", "اكتب باختصار"],
-// v17.0 Tindak lanjut & Rapat Evaluasi Bulanan
+// v19.8 Tindak lanjut & Rapat Evaluasi Bulanan
 "Lewat tenggat": ["Overdue", "متأخر عن الموعد"],
 "Penanggung jawab": ["Person in charge", "المسؤول"],
 "Tenggat": ["Due date", "الموعد النهائي"],

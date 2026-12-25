@@ -117,7 +117,7 @@ export const BANK_KELUARGA = [
     src: [["as", 103, "Tangan pencuri dipotong dengan tiga syarat"], ["as", 62, "wajib mengembalikannya"]] },
 
   { id: "b-hewan-haram", bab: MK, sub: "Halal & haram", t: "Hewan apa saja yang haram dimakan?",
-    alias: "makan kodok|makan ular|elang|binatang buas|bertaring|kucing dimakan|cicak|makan cicak",
+    alias: "makan kodok|makan ular|elang|binatang buas|bertaring",
     ringkas: "Binatang buas bertaring kuat, burung berkuku tajam untuk menyerang, hewan yang dipandang menjijikkan, dan yang diharamkan syariat.",
     src: [["as", 114, "Haram binatang buas yang bertaring"]] },
   { id: "b-bangkai-halal", bab: MK, sub: "Halal & haram", t: "Bangkai dan darah apa yang halal?",

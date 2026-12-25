@@ -8,12 +8,12 @@ const { KITAB_BANK, dasarBank } = await import(AKAR + "src/bank_tanya.js");
 const { halamanDari } = await import(AKAR + "src/maktabah_isi.js");
 const { KITAB } = await import(AKAR + "src/maktabah_data.js");
 const { BAB_FQ } = await import(AKAR + "src/fiqih_peta.js");
-for (const g of ["hadits", "kitab", "ihya"]) globalThis["__P_" + g] = { jajar: (await import(`${AKAR}src/jajar_${g}.js`))["JAJAR_" + g.toUpperCase()] };   // titik potong paragraf, sama dengan di aplikasi
+globalThis.window = globalThis; globalThis.__ASETV__ = "x"; globalThis.__PAKET__ = {}; // pengganti lingkungan aplikasi
+globalThis.document = { hidden: true, addEventListener() { }, documentElement: { classList: { add() { }, remove() { } } } }; globalThis.localStorage = { getItem() { return null; }, setItem() { } };
+for (const p of ["kitab", "hadits", "ihya"]) await import(`${AKAR}src/paket_${p}.js`); // paket yang sama dengan di aplikasi, termasuk titik potong paragrafnya
+const SEMUA = { ...window.__P_kitab, ...window.__P_hadits, ...window.__P_ihya }, baca = f => JSON.parse(fs.readFileSync(AKAR + f));
 const HAL = {};
-for (const [kode, k] of Object.entries(KITAB_BANK)) {
-  const d = k === "arbain" ? JSON.parse(fs.readFileSync(AKAR + "aset_dzikir/dzikir.json")) : (await import(`${AKAR}src/kitab_${k}.js`))[k.toUpperCase()];
-  HAL[kode] = halamanDari(KITAB.find(m => m.k === k), d);
-}
+for (const [kode, k] of Object.entries(KITAB_BANK)) { const m = KITAB.find(x => x.k === k); HAL[kode] = halamanDari(m, m.src === "arbain" ? baca("aset_dzikir/dzikir.json") : m.src === "teks" ? baca(`aset_kitab/${m.teks}.json`) : SEMUA[k]); }
 let galat = 0; const lapor = (id, x) => { galat++; console.log("✗", id, x); };
 const id = new Set(), hitung = {}, panjang = process.argv.includes("--panjang");
 for (const e of BANK) {
@@ -32,5 +32,11 @@ for (const e of BANK) {
   hitung[e.bab] = (hitung[e.bab] || 0) + 1;
 }
 for (const r of Object.keys(RINCI)) if (!id.has(r)) lapor(r, "rincian tanpa soal");
+const { PADANAN } = await import(AKAR + "src/bank/padanan.js");
+for (const p of Object.keys(PADANAN)) if (!id.has(p)) lapor(p, "padanan tanpa soal");
+const { LUAS } = await import(AKAR + "src/bank/luas.js"); // keterangan dari kitab lain
+for (const [i, l] of Object.entries(LUAS)) { if (!id.has(i)) lapor(i, "keterangan kitab lain tanpa soal");
+  const m = BANK.find(e => e.id === i) || {}, pokok = (m.src || []).map(s => HAL[s[0]] && dasarBank(s, HAL[s[0]])).filter(Boolean).map(d => `${d.k}|${d.n}|${d.tr}`);
+  for (const s of l) { const d = HAL[s[0]] && dasarBank(s, HAL[s[0]]); if (!d) lapor(i, "keterangan kitab lain tidak ketemu: " + JSON.stringify(s)); else if (pokok.includes(`${d.k}|${d.n}|${d.tr}`)) lapor(i, "keterangan kitab lain sama dengan dasarnya: " + JSON.stringify(s)); else if (panjang) console.log("≈", i, "·", m.t, "·", s[0], s[1], "·", d.tr); } }
 console.log(BANK.length, "tanya jawab", hitung, "GALAT", galat);
 process.exit(galat ? 1 : 0);

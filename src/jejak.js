@@ -76,7 +76,7 @@ S.jejak = (aksi, col, id, lama, baru) => {
   antre.push({ aksi, col, id, lama, r: { ...(lama || {}), ...(baru || {}) }, beda, ur });
   clearTimeout(jam); jam = setTimeout(kosongkan, 900);
 };
-// v17.0 riwayat perubahan bisa dibaca semua staf: untuk data sensitif hanya dicatat SIAPA mengubah APA (nama kolom), tanpa isi
+// v19.8 riwayat perubahan bisa dibaca semua staf: untuk data sensitif hanya dicatat SIAPA mengubah APA (nama kolom), tanpa isi
 // (keluhan, obat, kronologi pelanggaran), dan salinan data yang dihapus tidak disimpan.
 const RAHASIA = new Set(["kesehatan", "bap", "cekSehat"]);
 const samarkan = o => { if (!RAHASIA.has(o.col)) return o; const { data, ...x } = o;
