@@ -44,12 +44,14 @@ POSE = {
     "duduk": {**SILA},
     "senang": {**KAKI, "upperarm_l": n(.72, -.35, -.42), "lowerarm_l": n(.34, -.3, 1), "upperarm_r": n(-.72, -.35, -.42), "lowerarm_r": n(-.34, -.3, 1), "head": S([1, 0, 0], -6)},
     "doa": {**KAKI, "upperarm_l": n(.18, -.42, -.9), "lowerarm_l": n(-.12, -.75, .62), "upperarm_r": n(-.18, -.42, -.9), "lowerarm_r": n(.12, -.75, .62), "head": S([1, 0, 0], 7)},
+    "sedih": {**KAKI, "upperarm_l": n(.17, -.06, -1), "lowerarm_l": n(-.10, -.30, -1), "upperarm_r": n(-.17, -.06, -1), "lowerarm_r": n(.10, -.30, -1), "head": S([1, 0, 0], 13)},
+    "kaget": {**KAKI, "upperarm_l": n(.50, -.30, -.75), "lowerarm_l": n(-.22, -.38, 1), "upperarm_r": n(-.50, -.30, -.75), "lowerarm_r": n(.22, -.38, 1), "head": S([1, 0, 0], -5)},
     "jalan": {"thigh_l": n(.03, -.38, -1), "calf_l": n(.02, .05, -1), "thigh_r": n(-.03, .30, -1), "calf_r": n(-.02, .62, -1), "foot_r": n(-.05, -.5, -.9), "upperarm_l": n(.2, .38, -1), "lowerarm_l": n(.05, .05, -1), "upperarm_r": n(-.2, -.38, -1), "lowerarm_r": n(-.05, -.75, -.8)},
 }
 
 # raut muka per sikap: mulut, lirik (samping, atas), kedip, sipit, alis (naik, miring)
 RAUT = {"diam": ("senyum", (0, 0), 0, 0, (.2, -.28)), "sapa": ("tawa", (0, 2), 0, .15, (.55, -.3)), "tunjuk": ("a", (-10, 2), 0, 0, (.45, -.2)), "ulur": ("e", (0, -2), 0, .1, (.35, -.3)), "marah": ("cemberut", (0, 0), 0, .25, (-.45, .75)),
-        "duduk": ("senyum", (0, -3), 0, .05, (.2, -.28)), "senang": ("tawa", (0, 5), 0, .45, (.7, -.32)), "doa": ("m", (0, -14), .35, 0, (.2, -.35)), "jalan": ("senyum", (0, 0), 0, 0, (.25, -.28))}
+        "duduk": ("senyum", (0, -3), 0, .05, (.2, -.28)), "senang": ("tawa", (0, 5), 0, .45, (.7, -.32)), "doa": ("m", (0, -14), .35, 0, (.2, -.35)), "sedih": ("sedih", (0, -16), 0, .15, (.35, -1.15)), "kaget": ("kaget", (0, 0), -.22, 0, (1, -.25)), "jalan": ("senyum", (0, 0), 0, 0, (.25, -.28))}
 
 
 def rgb(h):
@@ -269,7 +271,7 @@ def gerak_muka(k, pose, keluar, sc, cam, lebar, tinggi):
     kp = TOKOH[k]["_kp"]; bpy.context.view_layer.update(); W_, H_ = sc.render.resolution_x, sc.render.resolution_y; M = kp.kepala.matrix_world; q = lambda *a: world_to_camera_view(sc, cam, M @ __import__("mathutils").Vector(a)); m, a, b = q(0, -.75, -.10), q(-.85, -.5, .55), q(.85, -.5, -1.02)
     r = int(1.02 * PX * kp.k) + 4; cx, cy = int(m.x * W_), int((1 - m.y) * H_); x0, y0 = cx - r, cy - r; mulut, lirik, kedip, sipit, alis = RAUT[pose]; lembar = Image.new("RGBA", (8 * r, 2 * r)); R_ = sc.render; asal = R_.filepath
     R_.use_border = True; R_.use_crop_to_border = False; R_.border_min_x, R_.border_max_x, R_.border_min_y, R_.border_max_y = x0 / W_, (x0 + 2 * r) / W_, 1 - (y0 + 2 * r) / H_, 1 - y0 / H_
-    for i, (ml, kd) in enumerate((("a", kedip), ("o", kedip), ("m" if mulut != "cemberut" else "lurus", kedip), (mulut, 1))):
+    for i, (ml, kd) in enumerate((("a", kedip), ("o", kedip), ("lurus" if mulut in ("cemberut", "sedih", "kaget") else "m", kedip), (mulut, 1))):
         kp.raut(ml, lirik, kd, sipit, alis); R_.filepath = f"/tmp/_muka_{k}.png"; bpy.ops.render.render(write_still=True); gb = Image.open(R_.filepath).convert("RGBA").crop((x0, y0, x0 + 2 * r, y0 + 2 * r))
         tepi = Image.new("L", gb.size); from PIL import ImageDraw; d = ImageDraw.Draw(tepi); pm, pe = q(0, -.75, -.50), q(0, -.55, .06); px_, py_ = (pm.x * W_ - x0, (1 - pm.y) * H_ - y0) if i < 3 else (pe.x * W_ - x0, (1 - pe.y) * H_ - y0); rx, ry = ((.56, .30) if i < 3 else (.76, .33)); u = PX * kp.k; d.ellipse((px_ - rx * u, py_ - ry * u, px_ + rx * u, py_ + ry * u), fill=255); tepi = tepi.filter(ImageFilter.GaussianBlur(max(1.5, .035 * u)))
         al = np.minimum(np.array(gb.getchannel("A")), np.array(tepi)); gb.putalpha(Image.fromarray(al)); lembar.paste(gb, (i * 2 * r, 0))
