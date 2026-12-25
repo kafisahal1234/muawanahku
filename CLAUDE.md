@@ -162,6 +162,7 @@ Layar baru: daftarkan di `SCREENS`, `BANTUAN_LAYAR` (`bantuan_layar.js`), `HALAM
 - Suara tidak boleh kaku (olahan nada tipis saja), soal dibacakan otomatis, musik diam selama ada yang dibacakan, semuanya bisa dimatikan. Tanpa nyawa dan konfeti; hanya Kilat yang berwaktu.
 - **Nabi dan para sahabat tidak digambar dan tidak disuarakan.** Tiap kisah sirah menyebut sumbernya (`sb`).
 - Nama tokoh cukup nama depan; nama lengkap, kelas, dan data lain santri tidak boleh masuk repo.
+- Lembar kerja cetak (`src/lk_cetak.js`) tanpa identitas pondok, kop, kaki halaman, dan logo; nama aplikasi boleh sebagai teks. PDF dilihat dulu dan tersimpan hanya saat ditekan, layar tidak berpindah.
 - Kalimat baru direkam alur "Suara kuis", gambar tokoh dan tempat oleh alur "Gambar adegan" (`tools/adegan/`, setelah itu `python3 tools/rapikan_adegan.py`).
 
 **Tampilan**

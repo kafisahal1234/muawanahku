@@ -25,7 +25,7 @@ import { PENGINGAT } from "./pengingat.js";
 import { PintuJalan, PintuPraktik, MisiNyata } from "./kuis_praktik.js";
 import { PintuPetualang, RagamMain, RagamSimulasi, Tantangan7, sisaTantangan, Kotak, mainkanLangkah } from "./petualang.js";
 import { PintuTangga, TanggaJuara, KartuPangkat, Emblem, tanggaKini } from "./arena_tangga.js";
-import { TabBelajar } from "./arena_belajar.js";
+import { TabBelajar, RakCetakBalita } from "./arena_belajar.js";
 import { Adegan } from "./adegan.js";
 import { CERITA } from "./petualang_isi.js";
 import { PeragaSholat } from "./peraga.js";
@@ -182,7 +182,7 @@ function TabBeranda({ ke }) {
     ["Pilah Kartu", "Seret ke keranjang", html`<span class="tiga"><i></i><i></i><i><${Icon} n="check" s=${24} w=${3} /></i></span>`, "#C2571A", () => { bunyi("pilih"); nav.go("kuisPilah", {}); }],
     ["Praktik ibadah", "Tonton, tirukan", html`<span class="or"><${PeragaSholat} pose="ruku" label="" /></span>`, "#0E6B5D", () => { bunyi("pilih"); nav.go("kuisPraktik", {}); }],
     ["Main bersama", "2 sampai 4 orang", html`<${Gb} n="rumah" />`, "#B0432B", () => { bunyi("pilih"); nav.go("kuisKeluarga", {}); }]];
-  if (m === "balita") return html`<${ModePilih} /><${MainHariIni} m=${m} /><${RakFilm} m=${m} /><${RakSirah} m=${m} /><${RuangMain} m=${m} /><${RuangQuran} /><p class="qz-ket">Gambar: Noto Emoji (Apache-2.0).</p>`;
+  if (m === "balita") return html`<${ModePilih} /><${MainHariIni} m=${m} /><${RakFilm} m=${m} /><${RakSirah} m=${m} /><${RuangMain} m=${m} /><${RuangQuran} /><${RakCetakBalita} /><p class="qz-ket">Gambar: Noto Emoji (Apache-2.0).</p>`;
   const Islam = html`<${JudulRuang} t="Islam dan Al-Qur'an" w="#0E6B5D" /><${Kotak} l=${l} />`;
   return html`<${ModePilih} />${adik ? html`<${MainHariIni} m=${m} /><${RakFilm} m=${m} /><${RakSirah} m=${m} /><${RuangMain} m=${m} /><${RuangQuran} />${Islam}<${PintuTangga} />` : html`<${PintuTangga} />${Islam}<${RakFilm} m=${m} /><${RakSirah} m=${m} /><${RuangMain} m=${m} />`}
     <button type="button" class="qz-bersama" onClick=${() => { bunyi("pilih"); nav.go("kuis", { bersama: 1 }); }}><svg width="46" height="36" viewBox="0 0 54 40" aria-hidden="true"><rect x="6" y="5" width="42" height="32" rx="7" fill="#0E6B5D" /><path d="M13 14h18M13 21h13M13 28h16" stroke="#BFE8DC" stroke-width="3.500" stroke-linecap="round" /><circle cx="40" cy="25" r="9" fill="#F6B92C" /><path d="M36 25l3 3 5-6" stroke="#5B3B00" stroke-width="2.600" fill="none" stroke-linecap="round" stroke-linejoin="round" /></svg><span><b>Kuis bersama hari ini</b><small>${hs ? `Skor Anda ${hs.skor} dari 5` : "Lima soal yang sama untuk semua"}</small></span><${Icon} n="right" s=${20} /></button>
