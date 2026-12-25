@@ -26,13 +26,13 @@ import { memuat, letakKata } from "./tajwid_cari.js";
 import { MaktabahIsi, Sampul, daftarKitab } from "./maktabah.js";
 import { BelajarHariIni, sedangDipelajari } from "./belajar_kitab.js"; // v9.23
 import { keEbook } from "./rujuk_ebook.js"; // v9.39
-import { cariKitab, BarisFasal, muatKitab, kitabSiap, isiKitab, semuaKitabSiap } from "./kitab_baca.js";
+import { cariKitab, BarisFasal, muatKitab, kitabSiap, isiKitab, semuaKitabSiap, muatTeks, teksSiap } from "./kitab_baca.js";
 import { KITAB, kitabById, PENGARANG } from "./maktabah_data.js";
 import { useTemaKitab, TombolTema } from "./tema_kitab.js"; // v8.55
 import { tanyakan, lanjutTanya, riwayatTanya, bukaRiwayatTanya } from "./s_tanya.js"; // v8.59
 import { PilihSoal, BarisSoal, KotakTanya, Soal, Jawab, soalBab } from "./tanya_bagian.js"; // v8.61
 import { cariTanya, cocokDekat, terkaitBank } from "./tanya_kitab.js";
-import { dasarMasalah } from "./bank_tanya.js";
+import { dasarMasalah, luasMasalah, teksSoalPerlu } from "./bank_tanya.js";
 import { teksSoal, judulIndo } from "./susun_jawab.js"; // v9.9 susunan jawaban, salin, WhatsApp, PDF
 import { SusunJawab, TombolJawab, LembarPdf, Pengingat, PengingatAtas, WajibPaham } from "./jawab_tampil.js";
 import { PENGINGAT } from "./pengingat.js";
@@ -296,8 +296,8 @@ const namaRujuk = r => { const e = keEbook(r); return e ? { sb: e.sb, jd: e.jd }
 const dataJawab = (m, dasar, b) => ({ tanya: m.t, t: teksSoal(m, { lengkap: 1 }), topik: b ? b.judul : "", sumber: m.bank ? dasar.map(d => ({ sb: (kitabById(d.k) || {}).judul, jd: d.judul, ar: d.ar, tr: d.tr, sumber: d.sumber || "" }))
   : [...(m.kutip && m.kutip.ref ? [{ ...namaRujuk(m.kutip.ref), ar: m.kutip.ar, tr: m.kutip.arti }] : []), ...(m.rujukSyafii || []).filter(r => !m.kutip || !m.kutip.ref || r[0] !== m.kutip.ref[0] || r[1] !== m.kutip.ref[1]).map(namaRujuk)] });
 // teks kitab yang menjadi dasar jawaban, diambil langsung dari kitabnya
-function DasarKitab({ l }) {
-  return html`<section class="tq-dasar"><h3>Dasarnya di kitab</h3>${l.map(d => { const k = kitabById(d.k); return html`<article key=${d.k + d.n + d.b}>
+function DasarKitab({ l, judul = "Dasarnya di kitab" }) {
+  return html`<section class="tq-dasar"><h3>${judul}</h3>${l.map(d => { const k = kitabById(d.k); return html`<article key=${d.k + d.n + d.b}>
     <header><${Sampul} m=${k} /><span><b>${k.judul}</b><small>${d.judul}</small></span></header>
     <p class="tk-ar" dir="rtl">${d.ar}</p><p class="tk-tr">${d.tr}</p>${d.sumber ? html`<p class="tq-riwayat">${d.sumber}</p>` : null}
     <button type="button" onClick=${() => nav.go("maktabahBaca", { k: d.k, n: d.n, b: d.b, tr: 1 })}>Baca di ${k.judul}<${Icon} n="right" s=${15} /></button></article>`; })}</section>`;
@@ -307,17 +307,19 @@ export function FiqihMasalah({ id }) {
   const siap = useKitab(), m = masalahFq(id), [dz, setDz] = useState(null), [, segar] = useState(0), [pdf, setPdf] = useState(null);
   useEffect(() => { if (m) catatRiwayat(m.id); if (m && (m.src || []).some(x => x[0] === "ar") && !dz) muatDzikir().then(setDz).catch(() => { }); }, [id, !!m]);
   const perluDz = !!m && (m.src || []).some(x => x[0] === "ar") && !dz, lebar = layarLebar(); // dasar ditampilkan sekaligus, bukan menyusul satu per satu
-  const dasar = useMemo(() => (m && m.bank && siap && !perluDz ? dasarMasalah(m, { kitab: isiKitab(), dzikir: dz }) : []), [id, siap, semuaKitabSiap(), dz]);
+  const besar = teksSoalPerlu(m).filter(k => !teksSiap(k)), [gagal, setGagal] = useState(false), nanti = besar.length > 0 && !gagal; // v18.2 dalil dari Nurul Yaqin / Al-Iqna'
+  useEffect(() => { setGagal(false); if (!besar.length) return; let on = true; Promise.all(besar.map(muatTeks)).then(() => on && segar(x => x + 1), () => on && setGagal(true)); return () => { on = false; }; }, [id, !!m]);
+  const { dasar, luas } = useMemo(() => { if (!(m && m.bank && siap && !perluDz && !nanti)) return { dasar: [], luas: [] }; const isi = { kitab: isiKitab(), dzikir: dz }, dasar = dasarMasalah(m, isi); return { dasar, luas: luasMasalah(m, isi, dasar) }; }, [id, siap, semuaKitabSiap(), dz, nanti]);
   if (!m && !siap) return html`<div class="tja fq"><${Kepala} judul="Tanya jawab" kanan=${html`<${TombolTema} />`} /><div class="wrap"><${Kerangka} n=${5} /></div></div>`;
   if (!m) return html`<div class="tja fq"><${Kepala} judul="Fiqih & Kitab" kanan=${html`<${TombolTema} />`} /><div class="wrap"><div class="fq-kosong"><p>Masalah tidak ditemukan.</p></div></div></div>`;
   const b = babFq(m.bab), simpan = tersimpan(m.id);
   const video = cocok(m.cari, layakVideo(m.bab === "tajwid")).slice(0, 6), artikel = cocok(m.cari, daftarArtikel()).filter(a => !BERITA.test(a.j)).slice(0, 4);
   const lain = terkaitBank(m, 4), adaMz = m.mazhab && MAZHAB.some(([k]) => m.mazhab[k]);
-  const loncat = [m.kutip && ["fq-teks", "Teks kitab"], adaMz && ["fq-4mz", "4 mazhab"], m.indo && m.indo.length && ["fq-indo", m.bab === "tajwid" ? "Buku Kemenag" : "Di Indonesia"]].filter(Boolean), teks = teksSoal(m, { lengkap: 1 }), data = dataJawab(m, dasar, b);
+  const loncat = [m.kutip && ["fq-teks", "Teks kitab"], adaMz && ["fq-4mz", "4 mazhab"], m.indo && m.indo.length && ["fq-indo", m.bab === "tajwid" ? "Buku Kemenag" : "Di Indonesia"]].filter(Boolean), teks = teksSoal(m, { lengkap: 1 }), data = dataJawab(m, [...dasar, ...luas], b);
   const pel = m.tj ? (([bab, mt]) => ({ bab, i: Math.max(0, babTajwid(bab).materi.findIndex(x => x.id === mt)) }))(m.tj.split("/")) : null; // v8.72 soal tajwid -> subbab pelajarannya
   const kanan = html`<span class="fq-kp"><${TombolTema} kelas="sempit" /><button type="button" class=${"tja-ib kecil" + (simpan ? " on" : "")} aria-label=${simpan ? "Hapus dari simpanan" : "Simpan masalah"} onClick=${() => { const a = togSimpan(m.id); toast(a ? "Disimpan di HP" : "Dihapus dari simpanan"); segar(x => x + 1); }}><${Icon} n="bookmark2" s=${19} w=${simpan ? 2.6 : 2} /></button></span>`;
   const geser = idx => { const el = document.getElementById(idx); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); };
-  const dasarEl = m.bank ? (dasar.length ? html`<${DasarKitab} l=${dasar} />` : perluDz || !siap ? html`<div class="tq-dasar-kr" style=${`min-height:${Math.max(1, (m.src || []).length) * (lebar ? 230 : 400)}px`}><${Kerangka} n=${2} /></div>` : null) : null;
+  const dasarEl = m.bank ? (dasar.length ? html`<${DasarKitab} l=${dasar} />${luas.length ? html`<${DasarKitab} l=${luas} judul="Penjelasan di kitab lain" />` : null}` : perluDz || nanti || !siap ? html`<div class="tq-dasar-kr" style=${`min-height:${Math.max(1, (m.src || []).length) * (lebar ? 230 : 400)}px`}><${Kerangka} n=${2} /></div>` : null) : null;
   const teksEl = html`
       ${m.kutip ? html`<section class="fq-teks" id="fq-teks"><header><${Icon} n="book" s=${15} /> Teks di kitab</header>
         <p class="fq-ar" dir="rtl">${m.kutip.ar}</p>
