@@ -16,6 +16,10 @@ export const RUANG = [["seni", "Gambar dan tulis", "#D9468A"], ["gerak", "Gerak 
 export const MAIN = [
   { id: "warnai", n: "Mewarnai", r: "seni", w: "#D9468A", a: "Pilih warna, lalu ketuk gambarnya!", m: "balita anak remaja dewasa" },
   { id: "gambar", n: "Papan gambar", r: "seni", w: "#C2542B", a: "Ayo menggambar sesukamu!", m: "balita anak remaja dewasa" },
+  { id: "langkah", n: "Belajar menggambar", r: "seni", w: "#0E7490", a: "Ikuti garisnya, satu per satu!", m: "balita anak remaja dewasa" },
+  { id: "komik", n: "Bikin komik", r: "seni", w: "#7A3B62", a: "Ayo bikin komikmu sendiri!", m: "anak remaja dewasa" },
+  { id: "cerita", n: "Tulis cerita", r: "seni", w: "#9A6A0B", a: "Lihat gambarnya, lalu tulis ceritamu!", m: "anak remaja dewasa" },
+  { id: "kaligrafi", n: "Kaligrafi", r: "seni", w: "#1E4D45", a: "Ikuti hurufnya pelan-pelan dengan pena.", m: "anak remaja dewasa" },
   { id: "titik", n: "Hubungkan titik", r: "seni", w: "#2F7FC1", a: "Ketuk titiknya berurutan!", m: "balita anak" },
   { id: "abc", n: "Tulis ABC dan 123", r: "seni", w: "#1E8A6B", a: "Ikuti bentuknya dengan jari!", m: "balita anak" },
   { id: "tulis", n: "Tulis hijaiyah", r: "seni", w: "#7A5BC0", a: "Ikuti hurufnya dengan jari.", m: "balita anak" },

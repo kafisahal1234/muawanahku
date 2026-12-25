@@ -1,5 +1,6 @@
 // v9.47 Main bergambar: permainan untuk adik yang belum bisa membaca (pilihan Anak dan Semua). Gambar besar, sedikit tulisan, tidak bisa kalah:
 // jawaban yang belum tepat cukup bergoyang lalu boleh dicoba lagi. Suara orang = rekaman; nama huruf hijaiyah tidak dibacakan; bacaan ayat memakai suara qari. v9.50: pecah balon, yang beda, lanjutkan pola.
+import { IsiTulis } from "./tulis_huruf.js";
 import { useState, useEffect, useRef } from "preact/hooks";
 import { html, nav, useApp, Icon, Kerangka } from "./ui.js";
 import { rng, acak } from "./hariini.js";
@@ -110,24 +111,7 @@ function IsiKembar({ q, ok, benar }) {
     if (q.kartu[b[0]] === q.kartu[b[1]]) { const j = [...jadi, ...b]; setJadi(j); setBuka([]); getar(12); if (j.length === q.kartu.length) benar("Hebat, semua ketemu."); else { bunyi("benar", j.length / 2); bicara("Sama."); } } else tunda.current = setTimeout(() => { setBuka([]); }, 950); };
   return html`<div class="qb-kartu" data-n=${q.kartu.length}>${q.kartu.map((n, i) => { const b = buka.includes(i) || jadi.includes(i); return html`<button type="button" key=${i} class=${(b ? "buka" : "") + (jadi.includes(i) ? " jadi" : "")} aria-label=${b ? n : `Kartu ${i + 1}, tertutup`} onClick=${() => ketuk(i)}><span class="blk" aria-hidden="true"><svg viewBox="0 0 24 24" width="44%"><path d="M12 2l2.900 4.100L20 5l-1.100 5L23 12l-4.100 2 1.100 5-5.100-1.100L12 22l-2.900-4.100L4 19l1.100-5L1 12l4.100-2L4 5l5.100 1.100z" fill="#fff" opacity=".55" /></svg></span><span class="dpn"><${Gb} n=${n} /></span></button>`; })}</div>`;
 }
-// menulis huruf: jari mewarnai huruf besar; selesai bila hampir seluruh huruf terisi
-export function IsiTulis({ q, ok, benar }) {
-  const kv = useRef(null), st = useRef(null), [isi, setIsi] = useState(0);
-  useEffect(() => { let mati = false; const c = kv.current, S = 300; if (!c) return; c.width = c.height = S; const x = c.getContext("2d");
-    const siap = () => { if (mati) return; const m = document.createElement("canvas"); m.width = m.height = S; const y = m.getContext("2d", { willReadFrequently: true }); let u = 210; y.direction = q.lt ? "ltr" : "rtl"; y.textAlign = "center"; y.textBaseline = "alphabetic";
-      const ukur = () => { y.font = q.lt ? `700 ${u}px Baloo, Inter, sans-serif` : `${u}px LPMQ, Amiri, serif`; return y.measureText(q.a); }; let k = ukur(); const t = () => k.actualBoundingBoxAscent + k.actualBoundingBoxDescent, l = () => k.actualBoundingBoxLeft + k.actualBoundingBoxRight; u = Math.min(420, u * Math.min(230 / t(), 240 / l())); k = ukur();
-      const px = S / 2 + (k.actualBoundingBoxLeft - k.actualBoundingBoxRight) / 2, py = S / 2 + (k.actualBoundingBoxAscent - k.actualBoundingBoxDescent) / 2; y.fillStyle = "#000"; y.strokeStyle = "#000"; y.lineWidth = 9; y.lineJoin = "round"; y.fillText(q.a, px, py); y.strokeText(q.a, px, py);
-      const d = y.getImageData(0, 0, S, S).data, titik = []; for (let j = 4; j < S; j += 6) for (let i = 4; i < S; i += 6) if (d[(j * S + i) * 4 + 3] > 120) titik.push([i, j, 0]);
-      st.current = { m, titik, x, kena: 0, lalu: null }; const gb = document.createElement("canvas"); gb.width = gb.height = S; st.current.cat = gb; gambar(); };
-    if (document.fonts && document.fonts.load) document.fonts.load(q.lt ? "700 80px Baloo" : "80px LPMQ", q.a).then(siap, siap); else siap(); return () => { mati = true; }; }, [q.a]);
-  const warnai = (ctx, m, w) => { const t = document.createElement("canvas"); t.width = t.height = 300; const y = t.getContext("2d"); y.drawImage(m, 0, 0); y.globalCompositeOperation = "source-in"; y.fillStyle = w; y.fillRect(0, 0, 300, 300); ctx.drawImage(t, 0, 0); };
-  const gambar = () => { const s = st.current; if (!s) return; s.x.clearRect(0, 0, 300, 300); const gelap = document.documentElement.dataset.tema === "gelap"; if (!s.dasar) { s.dasar = document.createElement("canvas"); s.dasar.width = s.dasar.height = 300; warnai(s.dasar.getContext("2d"), s.m, gelap ? "#3A4652" : "#DCE3E8"); s.isi = document.createElement("canvas"); s.isi.width = s.isi.height = 300; }
-    s.x.drawImage(s.dasar, 0, 0); const y = s.isi.getContext("2d"); y.globalCompositeOperation = "source-over"; y.clearRect(0, 0, 300, 300); y.drawImage(s.cat, 0, 0); y.globalCompositeOperation = "source-in"; y.drawImage(s.m, 0, 0); y.globalCompositeOperation = "source-in"; y.fillStyle = "#E2703A"; y.fillRect(0, 0, 300, 300); s.x.drawImage(s.isi, 0, 0); };
-  const letak = e => { const r = kv.current.getBoundingClientRect(); return [(e.clientX - r.left) * 300 / r.width, (e.clientY - r.top) * 300 / r.height]; };
-  const gores = e => { const s = st.current; if (!s || ok) return; const p = letak(e), a = s.lalu || p, y = s.cat.getContext("2d"); y.lineWidth = 46; y.lineCap = "round"; y.strokeStyle = "#000"; y.beginPath(); y.moveTo(a[0], a[1]); y.lineTo(p[0] + 0.01, p[1]); y.stroke();
-    const dx = p[0] - a[0], dy = p[1] - a[1], pj = dx * dx + dy * dy || 1; for (const t of s.titik) if (!t[2]) { const k = Math.max(0, Math.min(1, ((t[0] - a[0]) * dx + (t[1] - a[1]) * dy) / pj)), ex = t[0] - a[0] - k * dx, ey = t[1] - a[1] - k * dy; if (ex * ex + ey * ey < 24 * 24) { t[2] = 1; s.kena++; } } s.lalu = p; gambar(); const n = s.kena / s.titik.length; setIsi(n); if (n > 0.9) { s.cat.getContext("2d").fillRect(0, 0, 300, 300); gambar(); benar(q.kata || "Hebat, hurufnya jadi."); } };
-  return html`<div class=${"qb-tulis" + (ok ? " jadi" : "")}><canvas ref=${kv} role="img" aria-label=${"Huruf " + q.a + ", warnai dengan jari"} onPointerDown=${e => { try { e.currentTarget.setPointerCapture(e.pointerId); } catch (x) { } if (st.current) st.current.lalu = null; gores(e); }} onPointerMove=${e => { if (e.buttons || e.pointerType === "touch") gores(e); }} onPointerUp=${() => { if (st.current) st.current.lalu = null; }}></canvas></div><div class="qb-isi" aria-hidden="true"><i style=${`transform:scaleX(${Math.min(1, isi / 0.9)})`}></i></div>`;
-}
+export { IsiTulis };
 // surah pendek dibacakan qari ayat demi ayat; ayat yang dibaca diperbesar
 function Dengar({ g }) {
   useSuara(); const { H } = useKuis(), [s, setS] = useState(0), [a, setA] = useState(0), [jalan, setJalan] = useState(false), [gagal, setGagal] = useState(false), kini = ayatMain(), lalu = useRef(""), ini = useRef({});

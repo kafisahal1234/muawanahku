@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v18.4", tgl: "25 Des 2026", penting: true,
+    staf: ["Menggambar dan menulis di Games Islami dibuat ulang: kuas pelangi, krayon, neon, kilau, ember warna, dan stiker. Setelah selesai, gambarnya bisa melompat, terbang, dan berjalan.", "Permainan baru: Belajar menggambar langkah demi langkah, Bikin komik, Tulis cerita, dan Kaligrafi. Semua hasil masuk Karyaku dan bisa disimpan sebagai PDF, satu halaman atau satu buku."],
+    wali: ["Menggambar dan menulis di Games Islami kini jauh lebih seru: gambar ananda bisa bergerak, ada belajar menggambar, bikin komik, tulis cerita, dan kaligrafi.", "Semua hasil tersimpan di Karyaku pada perangkat ananda, dan bisa dijadikan PDF, satu halaman atau satu buku."] },
   { v: "v18.3", tgl: "25 Des 2026", penting: true,
     staf: ["Lembar kerja di Games Islami kini berupa buku kegiatan bergambar: komik yang dilanjutkan sendiri, buru kata, teka-teki silang, labirin, gunting tempel, mewarnai, dan tantangan tujuh hari.", "Tersedia versi Balita, Anak-anak, Remaja, dan Dewasa, bisa disertai kunci jawaban. Halamannya dilihat dulu, dan tersimpan hanya ketika Simpan PDF ditekan."],
     wali: ["Lembar kerja di Games Islami kini berupa buku kegiatan bergambar untuk dicetak: mewarnai, komik, teka-teki, labirin, dan gunting tempel. Pilih versi yang cocok untuk ananda, lihat dulu halamannya, lalu tekan Simpan PDF."] },
