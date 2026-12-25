@@ -1,24 +1,18 @@
-// v11.3 Games Islami, bagian seni: Mewarnai, Papan gambar, Hubungkan titik, Tulis ABC, Tulis hijaiyah, Gosok dan tebak.
-// Hasil gambar tidak dikirim ke mana pun; disimpan hanya bila tombol Simpan ditekan.
+// v11.3 Games Islami, bagian seni: Mewarnai, Hubungkan titik, Tulis ABC, Tulis hijaiyah, Gosok dan tebak.
+// v18.4: papan gambar, belajar menggambar, dan kaligrafi di gi_studio.js; komik dan cerita di gi_tulis.js. Hasilnya masuk Karyaku di perangkat ini (gi_karya.js), tidak dikirim ke mana pun.
 import { useState, useEffect, useRef } from "preact/hooks";
 import { html, Icon } from "./ui.js";
-import { toast } from "./store.js";
-import { Gb, WARNA, alamatGambar } from "./kuis_rupa.js";
+import { Gb, alamatGambar } from "./kuis_rupa.js";
 import { bunyi, bicara } from "./kuis_suara.js";
 import { getar } from "./kuis_dasar.js";
 import { IsiTulis, HURUF_AR, BAYANG } from "./kuis_balita.js";
-import { TITIK, IDE, ABJAD } from "./gi_isi.js";
+import { TITIK, IDE, ABJAD, KATA } from "./gi_isi.js";
+import { CAT, Palet, Papan, TombolPentas } from "./gi_studio.js";
+import { Komik, Cerita, buatKomik, buatCeritaku } from "./gi_tulis.js";
+import { PEMANDANGAN, LANGKAH, KALIGRAFI } from "./gi_rupa_gambar.js";
+import { simpanKarya } from "./gi_karya.js";
 
 const urut = (n, f) => Array.from({ length: n }, (_, i) => f(i)), kd = (k, ...v) => v[Math.min(v.length, Math.max(1, k)) - 1];
-const CAT = ["#E5493B", "#F59A2F", "#F8D24A", "#5DB84E", "#1F8F7A", "#4FB3DF", "#2F62C1", "#8A4FB8", "#F08DB5", "#8B5A33", "#2B3440", "#FFFFFF"];
-
-async function simpanPng(blob) {
-  const f = new File([blob], "gambarku.png", { type: "image/png" });
-  if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }); return; } catch (e) { if (e && e.name === "AbortError") return; } }
-  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); toast("Gambar disimpan");
-}
-const TombolSeni = ({ simpan, selesai, boleh, ok }) => html`<div class="gi-akhir"><button type="button" class="kl-kedua" onClick=${simpan}><${Icon} n="download" s=${19} w=${2.4} />Simpan gambar</button><button type="button" class="kl-lanjut" disabled=${!boleh || ok} onClick=${selesai}>Selesai</button></div>`;
-const Palet = ({ w, setW, daftar = CAT }) => html`<div class="gi-palet" role="group" aria-label="Pilih warna">${daftar.map(c => html`<button type="button" key=${c} class=${w === c ? "on" : ""} style=${`--wb:${c}`} aria-label=${"Warna " + c} aria-pressed=${w === c} onClick=${() => { bunyi("ketuk"); setW(c); }}></button>`)}</div>`;
 
 // ---------- Mewarnai ----------
 const L = (x, y, r) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0z`;
@@ -41,32 +35,24 @@ export function mozaik(n, lapis) {
     if (j === 1) d.push(`M150 150L${p(rm, a - s / 2)}L${p(r1, a)}L${p(rm, a + s / 2)}z`); else { d.push(`M${p(r0, a)}L${p(rm, a - s / 2)}L${p(r1, a)}L${p(rm, a + s / 2)}z`); d.push(`M${p(r1, a)}L${p(rm, a + s / 2)}L${p(r1, a + s)}A${r1.toFixed(1)} ${r1.toFixed(1)} 0 0 0 ${p(r1, a)}z`); } } }
   return ["Mozaik bintang", d, ""];
 }
-function Warnai({ q, m, ok, benar }) {
-  const [w, setW] = useState(CAT[0]), [isi, setIsi] = useState({}), [riwayat, setRiwayat] = useState([]), sv = useRef(null), n = q.g[1].length, jml = Object.keys(isi).length;
-  const cat = i => { if (ok) return; setRiwayat([...riwayat.slice(-40), isi]); const b = { ...isi }; if (b[i] === w) delete b[i]; else b[i] = w; setIsi(b); bunyi("petik", 1 + i % 6); getar(8); };
-  const simpan = async () => { try { const c = document.createElement("canvas"); c.width = c.height = 1000; const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, 1000, 1000); const s = sv.current.cloneNode(true); s.setAttribute("width", 1000); s.setAttribute("height", 1000); s.setAttribute("xmlns", "http://www.w3.org/2000/svg"); s.querySelectorAll("path").forEach(p => { p.setAttribute("stroke", "#2B3440"); p.setAttribute("stroke-width", "3.5"); p.setAttribute("stroke-linejoin", "round"); }); const g = new Image(); await new Promise((y, t) => { g.onload = y; g.onerror = t; g.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(new XMLSerializer().serializeToString(s)); }); x.drawImage(g, 0, 0, 1000, 1000); c.toBlob(b => simpanPng(b)); } catch (e) { toast("Gambar belum bisa disimpan di perangkat ini"); } };
-  return html`<div class="gi-kertas"><svg ref=${sv} viewBox="0 0 300 300" role="group" aria-label=${"Gambar " + q.g[0]}>${q.g[1].map((d, i) => html`<path key=${i} d=${d} fill=${isi[i] || "#fff"} role="button" tabindex="0" aria-label=${`Bagian ${i + 1} dari ${n}`} onClick=${() => cat(i)} onKeyDown=${e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); cat(i); } }} />`)}<path d=${q.g[2] || "M0 0"} fill="none" pointer-events="none" stroke-linecap="round" /></svg>
-      <button type="button" class="gi-urung" disabled=${!riwayat.length || ok} aria-label="Batalkan warna terakhir" onClick=${() => { bunyi("batal"); setIsi(riwayat[riwayat.length - 1]); setRiwayat(riwayat.slice(0, -1)); }}><${Icon} n="undo" s=${20} w=${2.4} /></button></div>
-    <${Palet} w=${w} setW=${setW} /><${TombolSeni} simpan=${simpan} ok=${ok} boleh=${jml >= Math.min(n, m === "balita" ? 3 : Math.ceil(n * 0.6))} selesai=${() => benar("Wah, berwarna sekali! Aku suka!", 2600)} />`;
-}
-
-// ---------- Papan gambar ----------
-const STIKER = ["bintang", "bulan", "matahari", "bunga", "kupu", "awan", "pohon", "ikan", "kucing", "mobil"];
-function Papan({ q, ok, benar, m }) {
-  const kv = useRef(null), st = useRef({ r: [], lalu: null }), [w, setW] = useState(CAT[6]), [alat, setAlat] = useState("kuas"), [tebal, setTebal] = useState(m === "balita" ? 26 : 14), [ada, setAda] = useState(0), [stiker, setStiker] = useState("bintang"), S = 720;
-  useEffect(() => { const c = kv.current; c.width = c.height = S; const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, S, S); st.current = { r: [], lalu: null }; }, []);
-  const letak = e => { const r = kv.current.getBoundingClientRect(); return [(e.clientX - r.left) * S / r.width, (e.clientY - r.top) * S / r.height]; };
-  // satu goresan ditiru menurut simetri papan: 1 biasa, 2 cermin, 6 dan 8 kaleidoskop
-  const tiru = f => { const x = kv.current.getContext("2d"), n = q.s; if (n === 1) return f(x); if (n === 2) { f(x); x.save(); x.translate(S, 0); x.scale(-1, 1); f(x); x.restore(); return; } for (let i = 0; i < n; i++) { x.save(); x.translate(S / 2, S / 2); x.rotate(i * Math.PI * 2 / n); if (i % 2) x.scale(1, -1); x.translate(-S / 2, -S / 2); f(x); x.restore(); } };
-  const gores = p => { const a = st.current.lalu || p; st.current.lalu = p; tiru(x => { x.strokeStyle = alat === "hapus" ? "#fff" : w; x.lineWidth = alat === "hapus" ? tebal * 2.4 : tebal; x.lineCap = "round"; x.beginPath(); x.moveTo(a[0], a[1]); x.lineTo(p[0] + 0.01, p[1]); x.stroke(); }); };
-  const simpanRiwayat = () => { const c = document.createElement("canvas"); c.width = c.height = S; c.getContext("2d").drawImage(kv.current, 0, 0); st.current.r = [...st.current.r.slice(-7), c]; };
-  const turun = e => { if (ok) return; try { e.currentTarget.setPointerCapture(e.pointerId); } catch (x) { } simpanRiwayat(); setAda(ada + 1); const p = letak(e); if (alat === "stiker") { const g = new Image(); g.onload = () => tiru(x => x.drawImage(g, p[0] - 60, p[1] - 60, 120, 120)); g.src = alamatGambar(stiker); bunyi("pilih"); getar(8); return; } st.current.lalu = null; gores(p); };
-  const urung = () => { const r = st.current.r; if (!r.length) return; bunyi("batal"); kv.current.getContext("2d").drawImage(r[r.length - 1], 0, 0); st.current.r = r.slice(0, -1); setAda(Math.max(0, ada - 1)); };
-  const T = ({ id, n, l }) => html`<button type="button" class=${alat === id ? "on" : ""} aria-pressed=${alat === id} onClick=${() => { bunyi("ketuk"); setAlat(id); }}>${n}<span>${l}</span></button>`;
-  return html`<div class="gi-kertas"><canvas ref=${kv} role="img" aria-label="Papan gambar" onPointerDown=${turun} onPointerMove=${e => { if (st.current.lalu && (e.buttons || e.pointerType === "touch")) gores(letak(e)); }} onPointerUp=${() => { st.current.lalu = null; }} onPointerCancel=${() => { st.current.lalu = null; }}></canvas>${q.s > 1 && !ada ? html`<span class="gi-sim" data-s=${q.s} aria-hidden="true"></span>` : null}<button type="button" class="gi-urung" disabled=${!ada || ok} aria-label="Batalkan goresan terakhir" onClick=${urung}><${Icon} n="undo" s=${20} w=${2.4} /></button></div>
-    <div class="gi-alat"><${T} id="kuas" n=${html`<${Icon} n="edit" s=${20} w=${2.4} />`} l="Kuas" />${q.st ? html`<${T} id="stiker" n=${html`<${Gb} n=${stiker} />`} l="Stiker" />` : null}<${T} id="hapus" n=${html`<i class="hps"></i>`} l="Hapus" /><span class="tb">${[8, 16, 30].map(t => html`<button type="button" key=${t} class=${Math.abs(tebal - t) < 5 ? "on" : ""} aria-label=${{ 8: "Kuas tipis", 16: "Kuas sedang", 30: "Kuas tebal" }[t]} onClick=${() => { bunyi("ketuk"); setTebal(t); }}><i style=${`width:${t * 0.7 + 4}px;height:${t * 0.7 + 4}px`}></i></button>`)}</span></div>
-    ${alat === "stiker" ? html`<div class="gi-stiker">${STIKER.map(s => html`<button type="button" key=${s} class=${stiker === s ? "on" : ""} aria-label=${s} onClick=${() => { bunyi("ketuk"); setStiker(s); }}><${Gb} n=${s} /></button>`)}</div>` : html`<${Palet} w=${w} setW=${c => { setW(c); if (alat === "hapus") setAlat("kuas"); }} />`}
-    <${TombolSeni} simpan=${() => kv.current.toBlob(b => simpanPng(b))} ok=${ok} boleh=${ada >= 3} selesai=${() => benar("MasyaAllah, bagus sekali gambarnya!", 2800)} />`;
+const MOTIF = [["polos", "Polos"], ["gradasi", "Gradasi"], ["titik", "Titik"], ["garis", "Garis"], ["bintang", "Bintang"], ["sisik", "Sisik"]];
+const muda = (w, p) => { const n = parseInt(w.slice(1), 16), c = [n >> 16, (n >> 8) & 255, n & 255], putih = c[0] + c[1] + c[2] > 620; return "#" + c.map(v => Math.round(putih ? v * (1 - p * 0.45) : v + (255 - v) * p).toString(16).padStart(2, "0")).join(""); };
+/** satu motif sebagai pola SVG */
+const Pola = ({ w, mt }) => { const id = `${mt}-${w.slice(1)}`, a = muda(w, 0.55); if (mt === "gradasi") return html`<linearGradient id=${id} x1="0" y1="0" x2="0.300" y2="1"><stop offset="0" stop-color=${muda(w, 0.7)} /><stop offset="1" stop-color=${w} /></linearGradient>`;
+  return html`<pattern id=${id} width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill=${w} />${mt === "titik" ? html`<circle cx="4" cy="4" r="2.600" fill=${a} /><circle cx="12" cy="12" r="2.600" fill=${a} />` : mt === "garis" ? html`<path d="M-4 4L4 -4M0 16L16 0M12 20L20 12" stroke=${a} stroke-width="4" />` : mt === "bintang" ? html`<path d="M8 2.500l1.600 3.700 4 .4-3 2.700.9 4L8 11.200l-3.500 2.100.9-4-3-2.700 4-.4z" fill=${a} />` : html`<path d="M0 0a8 8 0 0 0 16 0M-8 8a8 8 0 0 0 16 0a8 8 0 0 0 16 0" fill="none" stroke=${a} stroke-width="2.200" />`}</pattern>`; };
+function Warnai({ q, m, ok, benar, maju }) {
+  const [w, setW] = useState(CAT[0]), [mt, setMt] = useState("polos"), [isi, setIsi] = useState({}), [riwayat, setRiwayat] = useState([]), [karya, setKarya] = useState(null), sv = useRef(null), n = q.g[1].length, jml = Object.keys(isi).length, bg = q.g[3], tarik = useRef(null);
+  const warna = i => { const v = isi[i]; return !v ? "#fff" : v[1] === "polos" ? v[0] : `url(#${v[1]}-${v[0].slice(1)})`; }, pola = [...new Set(Object.values(isi).filter(v => v[1] !== "polos").map(v => v.join("|")))].map(x => x.split("|"));
+  const cat = i => { if (ok || karya) return; const v = isi[i]; if (tarik.current === null) setRiwayat([...riwayat.slice(-40), isi]); if (tarik.current !== null && v && v[0] === w && v[1] === mt) return; const b = { ...isi }; if (v && v[0] === w && v[1] === mt) delete b[i]; else b[i] = [w, mt]; setIsi(b); bunyi("petik", 1 + i % 6); getar(8); };
+  const daerah = e => { const el = document.elementFromPoint(e.clientX, e.clientY); const i = el && el.getAttribute && el.getAttribute("data-i"); return i === null || i === undefined || i === false ? -1 : +i; };
+  const selesai = async () => { bunyi("pilih"); try { const c = document.createElement("canvas"); c.width = c.height = 1000; const x = c.getContext("2d"), s = sv.current.cloneNode(true); s.setAttribute("width", 1000); s.setAttribute("height", 1000); s.setAttribute("xmlns", "http://www.w3.org/2000/svg"); s.querySelectorAll("path[data-i],path.hias").forEach(p => { p.setAttribute("stroke", "#2B3440"); p.setAttribute("stroke-width", "3"); p.setAttribute("stroke-linejoin", "round"); }); x.fillStyle = "#fff"; x.fillRect(0, 0, 1000, 1000);
+      const g = new Image(); await new Promise((y, t) => { g.onload = y; g.onerror = t; g.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(new XMLSerializer().serializeToString(s)); }); x.drawImage(g, 0, 0, 1000, 1000); setKarya(await simpanKarya(c, q.g[0], "warna")); } catch (e) { setKarya({ gagal: 1 }); } benar("Wah, berwarna sekali! Aku suka!"); };
+  const Bagian = (a, b) => q.g[1].slice(a, b).map((d, j) => { const i = a + j; return html`<path key=${i} data-i=${i} d=${d} fill=${warna(i)} role="button" tabindex="0" aria-label=${`Bagian ${i + 1} dari ${n}`} onKeyDown=${e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); cat(i); } }} />`; });
+  return html`<div class=${"gi-kertas warna" + (karya ? " hidup" : "")} onPointerDown=${e => { const i = daerah(e); if (i < 0) return; try { e.currentTarget.releasePointerCapture(e.pointerId); } catch (x) { } cat(i); tarik.current = i; }} onPointerMove=${e => { if (tarik.current === null || !(e.buttons || e.pointerType === "touch")) return; const i = daerah(e); if (i >= 0 && i !== tarik.current) { tarik.current = i; cat(i); } }} onPointerUp=${() => { tarik.current = null; }} onPointerCancel=${() => { tarik.current = null; }}><svg ref=${sv} viewBox="0 0 300 300" role="group" aria-label=${"Gambar " + q.g[0]}><defs>${pola.map(([c, p]) => html`<${Pola} key=${p + c} w=${c} mt=${p} />`)}</defs>${bg ? bg.map(([k, a, b, x, y, g], i) => html`<g key=${i} class=${k ? "hd-" + k : ""} style=${`--i:${i};transform-origin:${x || 0}px ${y || 0}px`}>${Bagian(a, b)}${g ? html`<path class="hias" d=${g} fill="none" stroke-linecap="round" />` : null}</g>`) : html`<g class="hd-utuh">${Bagian(0, n)}<path class="hias" d=${q.g[2] || "M0 0"} fill="none" stroke-linecap="round" /></g>`}${bg && q.g[2] ? html`<path class="hias" d=${q.g[2]} fill="none" stroke-linecap="round" />` : null}</svg>
+      ${karya ? null : html`<button type="button" class="gi-urung" disabled=${!riwayat.length || ok} aria-label="Batalkan warna terakhir" onPointerDown=${e => e.stopPropagation()} onClick=${() => { bunyi("batal"); setIsi(riwayat[riwayat.length - 1]); setRiwayat(riwayat.slice(0, -1)); }}><${Icon} n="undo" s=${20} w=${2.4} /></button>`}</div>
+    ${karya ? (karya.gagal ? html`<div class="gi-akhir satu"><button type="button" class="kl-lanjut" onClick=${maju}>Lanjut</button></div>` : html`<${TombolPentas} k=${karya} maju=${maju} />`) : html`<${Palet} w=${w} setW=${setW} />
+    <div class="gs-motif" role="group" aria-label="Pilih motif">${MOTIF.map(([id, l]) => html`<button type="button" key=${id} class=${mt === id ? "on" : ""} aria-label=${"Motif " + l} aria-pressed=${mt === id} onClick=${() => { bunyi("ketuk"); setMt(id); }}><svg viewBox="0 0 32 32" aria-hidden="true"><defs><${Pola} w=${w === "#FFFFFF" ? "#DCE3E8" : w} mt=${id === "polos" ? "gradasi" : id} /></defs><circle cx="16" cy="16" r="15" fill=${id === "polos" ? w : `url(#${id}-${(w === "#FFFFFF" ? "#DCE3E8" : w).slice(1)})`} /></svg></button>`)}</div>
+    <div class="gi-akhir satu"><button type="button" class="kl-lanjut" disabled=${jml < Math.min(n, m === "balita" ? 3 : Math.ceil(n * 0.5)) || ok} onClick=${selesai}>Hidupkan gambarku</button></div>`}`;
 }
 
 // ---------- Hubungkan titik ----------
@@ -92,11 +78,29 @@ function Gosok({ q, ok, salah, benar, coba }) {
 
 const ABC = [["A", "I", "L", "T", "H", "O"], ["1", "2", "3", "4", "5", "7", "0"], ["B", "C", "D", "E", "F", "J", "K", "M", "N", "P", "U", "V"], ["6", "8", "9", "G", "Q", "R", "S", "W", "X", "Y", "Z"], ["a", "b", "d", "e", "g", "k", "m", "n", "r", "s", "t", "u"]], NAMA_ANGKA = ["Nol", ...ANGKA_T.slice(0, 9)];
 const TULIS_L = [["ا", "ب", "ت", "ث", "ن"], ["د", "ذ", "ر", "ز", "و", "ل"], ["ج", "ح", "خ", "س", "ش", "ك"], ["ص", "ض", "ط", "ظ", "ف", "ق"], ["ع", "غ", "م", "ه", "ي"]];
+// huruf yang sudah ditulis dikumpulkan; setelah huruf terakhir menjadi satu lembar di Karyaku
+let _tulisan = [];
+function Menulis(p) {
+  const { q } = p, jadi = kv => { if (!q.i) _tulisan = []; const c = document.createElement("canvas"); c.width = kv.width; c.height = kv.height; c.getContext("2d").drawImage(kv, 0, 0); _tulisan.push([c, q.gb]); if (q.i === q.n - 1) lembarTulis(_tulisan, q.lt).catch(() => { }); };
+  return html`<${IsiTulis} ...${p} jadi=${jadi} />`;
+}
+async function lembarTulis(l, lt) {
+  const kata = l[0][0].width > l[0][0].height, kol = kata ? 1 : l.length > 3 ? 2 : 1, brs = Math.ceil(l.length / kol), W = 900, sw = (W - 60) / kol, sh = kata ? 260 : Math.min(sw, 330), c = document.createElement("canvas"); c.width = W; c.height = 60 + brs * sh; const x = c.getContext("2d"); x.fillStyle = "#FFFDF6"; x.fillRect(0, 0, W, c.height); x.strokeStyle = "#CFE3EE"; x.lineWidth = 2; for (let y = 60; y < c.height; y += 52) { x.beginPath(); x.moveTo(0, y); x.lineTo(W, y); x.stroke(); }
+  for (let i = 0; i < l.length; i++) { const [k, g] = l[i], a = 30 + (i % kol) * sw, b = 30 + Math.floor(i / kol) * sh, gt = g && alamatGambar(g), lg = gt ? sw * 0.34 : 0, s = Math.min((sw - lg - 20) / k.width, (sh - 20) / k.height), tw = k.width * s + (gt ? lg * 0.8 : 0), ax = a + (sw - tw) / 2; x.drawImage(k, ax, b + (sh - k.height * s) / 2, k.width * s, k.height * s);
+    if (gt) { const im = new Image(); await new Promise(y => { im.onload = im.onerror = y; im.src = gt.replace("%3Csvg%20", "%3Csvg%20width%3D%22300%22%20height%3D%22300%22%20"); }); const u = Math.min(lg * 0.75, sh * 0.6); try { x.drawImage(im, ax + k.width * s + 8, b + (sh - u) / 2, u, u); } catch (e) { } } }
+  await simpanKarya(c, kata ? "Kata yang kutulis" : lt ? "Aku bisa menulis" : "Tulisan hijaiyahku", "tulis");
+}
+// gambar yang baru saja muncul tidak keluar lagi pada giliran berikutnya
+const _lalu = {}, giliran = (kunci, l, nama) => { const s = l.filter(x => !(_lalu[kunci] || []).includes(nama(x))), a = s.length ? s : l, x = a[Math.floor(Math.random() * a.length)]; _lalu[kunci] = [nama(x), ...(_lalu[kunci] || [])].slice(0, Math.min(3, l.length - 1)); return x; };
 export const SENI = {
-  warnai: { Isi: Warnai, buat: (k, r, ak) => [{ g: k < 6 ? (k < 4 ? ak(LEMBAR[k - 1])[0] : mozaik(...kd(k - 3, [6, 3], [8, 3]))) : mozaik(...kd(k - 5, [8, 4], [10, 4], [12, 5], [16, 6])) }] },
-  gambar: { Isi: Papan, tanya: q => q.a, ucap: q => [q.a], buat: (k, r, ak, m, l) => [{ a: ak(IDE[m])[0], s: [1, 1, 2, 6, 8][l - 1], st: l >= 2 || m === "balita" }] },
+  warnai: { Isi: Warnai, jeda: 1, buat: (k, r, ak) => [{ g: k < 3 ? giliran("lembar" + k, LEMBAR[k], x => x[0]) : k < 6 || r() < 0.5 ? giliran("pandang", PEMANDANGAN, x => x[0]) : mozaik(...kd(k - 5, [8, 4], [10, 4], [12, 5], [16, 6])) }] },
+  gambar: { Isi: Papan, jeda: 1, tanya: q => q.a, ucap: q => [q.a], buat: (k, r, ak, m, l) => [{ a: giliran("ide" + m, IDE[m], x => x), s: [1, 1, 2, 6, 8][l - 1] }] },
+  langkah: { Isi: Papan, jeda: 1, tanya: q => "Belajar menggambar " + q.nm.toLowerCase(), ucap: () => ["Ikuti garisnya, satu per satu!"], buat: (k, r, ak, m, l) => [giliran("langkah" + l, LANGKAH.filter(x => x[1] === l), x => x[0])].map(x => ({ nm: x[0], lk: x[2] })) },
+  kaligrafi: { Isi: Papan, jeda: 1, tanya: q => q.pena.arti, ucap: () => ["Ikuti hurufnya pelan-pelan dengan pena."], buat: (k, r, ak, m, l) => [giliran("kaligrafi" + l, KALIGRAFI[l - 1], x => x[0])].map(([t, arti]) => ({ pena: { t, arti } })) },
+  komik: { Isi: Komik, jeda: 1, tanya: q => q.a, ucap: () => ["Ayo bikin komikmu sendiri!"], buat: buatKomik },
+  cerita: { Isi: Cerita, jeda: 1, ucap: () => ["Lihat gambarnya, lalu tulis ceritamu!"], buat: buatCeritaku },
   titik: { Isi: Titik, buat: (k, r, ak) => { const a = k <= 1 ? [0, 2] : k === 2 ? [0, 4] : k === 3 ? [2, 6] : k < 6 ? [4, 8] : [5, 10]; return ak(TITIK.slice(...a)).slice(0, 2).map(([n, t], i) => ({ n, t: pecah(t, kd(k, 0, 0, 8, 12, 16, 20, 24)), x: k >= 7 ? 5 : k >= 6 ? 2 : 1, w: ["#F6B92C", "#4FB3DF", "#F08DB5", "#5DB84E"][Math.floor(r() * 4)] })); } },
-  abc: { Isi: IsiTulis, buat: (k, r, ak, m, l) => ak(ABC[l - 1]).slice(0, m === "balita" ? 3 : 5).map(a => ({ a, lt: 1, kata: /\d/.test(a) ? NAMA_ANGKA[+a] : ABJAD[a.toUpperCase()] })) },
-  tulis: { Isi: IsiTulis, buat: (k, r, ak, m, l) => ak(TULIS_L[l - 1].filter(a => HURUF_AR.includes(a) || a === "ا")).slice(0, m === "balita" ? 3 : 5).map(a => ({ a })) },
+  abc: { Isi: Menulis, buat: (k, r, ak, m, l) => { const kata = m === "anak" && l >= 4 ? KATA.filter(x => (l === 4 ? x[1].length < 5 : x[1].length === 5)) : null; return (kata ? ak(kata).slice(0, 3).map(([gb, a]) => ({ a, lt: 1, gb, kata: a[0] + a.slice(1).toLowerCase() + "!" })) : ak(ABC[l - 1]).slice(0, m === "balita" ? 3 : 5).map(a => { const t = /\d/.test(a) ? "" : ABJAD[a.toUpperCase()]; return { a, lt: 1, kata: t || NAMA_ANGKA[+a], gb: t ? t.replace(/.* |\.$/g, "") : null }; })).map((q, i, s) => ({ ...q, i, n: s.length })); } },
+  tulis: { Isi: Menulis, buat: (k, r, ak, m, l) => ak(TULIS_L[l - 1].filter(a => HURUF_AR.includes(a) || a === "ا")).slice(0, m === "balita" ? 3 : 5).map((a, i, s) => ({ a, i, n: s.length })) },
   gosok: { Isi: Gosok, buat: (k, r, ak) => ak(BAYANG).slice(0, 5).map(a => ({ a, t: kd(k, 80, 66, 54, 44, 34, 28, 24), op: ak([a, ...ak(BAYANG.filter(x => x !== a)).slice(0, kd(k, 1, 2, 2, 3, 3, 5, 5))]) })) },
 };
