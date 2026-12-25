@@ -15,7 +15,7 @@ import { pasangHurufKitab, useHurufKitab } from "./huruf_kitab.js"; // v8.70
 import { gulirEl } from "./gulir.js";
 import { layarLebar } from "./common.js";
 import { muatDzikir } from "./dzikir.js";
-import { muatKitab, kitabSiap } from "./kitab_baca.js";
+import { muatKitab, kitabSiap, muatTeks, teksSiap } from "./kitab_baca.js";
 import { Sampul, warnaKitab } from "./sampul.js";
 export { Sampul };
 import { KITAB_TEKS } from "./kitab_teks.js"; // v8.97
@@ -60,9 +60,6 @@ const simpanan = () => LS.baca("mq:mk-simpan", []);
 // ---------- isi kitab → halaman ----------
 let _arbain = null;
 // v8.97 kitab besar (teks Arab): satu berkas per kitab, diunduh saat kitabnya dibuka lalu tersimpan di HP
-const _teks = {};
-const muatTeks = k => _teks[k] || (_teks[k] = fetch(`kitab/${k}.json?v=${KITAB_TEKS[k].v}`).then(r => { if (!r.ok) throw 0; return r.json(); }).then(d => (_teks[k].isi = d), e => { delete _teks[k]; throw e; }));
-const teksSiap = k => (_teks[k] && _teks[k].isi) || null;
 export function useIsi(k, info) { // info = layar info kitab: kitab besar tidak perlu diunduh, daftar isinya sudah ada di KITAB_TEKS
   const m = kitabById(k), sinyal = useSinyal(), [, segar] = useState(0), [err, setErr] = useState("");
   useEffect(() => { // gagal dimuat → dicoba lagi sendiri saat sinyal kembali

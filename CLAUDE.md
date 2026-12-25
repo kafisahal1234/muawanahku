@@ -108,6 +108,7 @@ Tafsir Jalalain juz 1 sampai 29 **dilewati** sampai pemilik memintanya.
 ### Jawaban agama
 - Setiap jawaban agama memakai pengingat dari `src/pengingat.js` (layar, WhatsApp, Salin, PDF): judul "Untuk diketahui", hijau, tidak membuat ragu. Jangan memakai kata "berwenang", "ahli", atau "makin mantap".
 - Bank tanya jawab (`src/bank/`): tiap entri wajib bersumber dari kitab di aplikasi, atau `indo` bertautan resmi (Kemenag, MUI, NU, Muhammadiyah). Teks Arab tidak pernah ditulis AI. Lebih baik menawarkan pilihan daripada menjawab salah sasaran.
+- Tanya Kitab tanpa AI: jawabannya sengaja terbuka 5 detik setelah bertanya (`LAMA_BUKA`), dan sumbernya diusahakan dari beberapa kitab (`src/bank/luas.js`), bukan kitab yang itu-itu saja.
 - Video dan artikel hanya judul dan tautan dari sumber resmi atau channel yang disetujui; isinya tidak disalin.
 
 ## 4. Struktur kode
