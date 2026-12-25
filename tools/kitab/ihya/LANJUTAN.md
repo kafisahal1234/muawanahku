@@ -63,3 +63,4 @@ Gaya harakat: sukun pada huruf mad (`فِيْ`, `الدِّيْنِ`), alif keci
 - Terbit juga: Kitab al-Khauf war-Raja' (v17.9, n 1634–1692, `khf1`–`khf2`, `jg01`–`jg17`), sumber JK000001 baris 61991–64195, potongan di `potong_jk13.txt`. Berikutnya Kitab al-Faqr waz-Zuhd mulai sekitar baris 64196, n mulai 1693.
 - Terbit juga: Kitab al-Faqr waz-Zuhd / Fakir dan Zuhud (v17.10, n 1693–1756, `fqr1`–`fqr2`, `jh01`–`jh12`). Sumber JK000001 baris 64196–66632, potongan di `potong_jk14.txt`. Berikutnya Kitab at-Tauhid wat-Tawakkul mulai baris 66633, n mulai 1757.
 - Terbit juga: Kitab at-Tauhid wat-Tawakkul / Tauhid dan Tawakal (v18.1, n 1757–1820, `twk1`–`twk2`, `ji01`–`ji20`). Sumber JK000001 baris 66633–68845, potongan di `potong_jk15.txt`. Berikutnya Kitab al-Mahabbah mulai baris 68846, n mulai 1821.
+- Sedang dikerjakan (25 Des 2026, utas "Lanjutkan Ihya'"): Kitab al-Mahabbah, sumber JK000001 mulai baris 68846, n mulai 1821. Berkas `jjNN`.
