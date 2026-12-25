@@ -117,6 +117,7 @@ import { PanduanMenu, PetunjukApung } from "./petunjuk.js";
 import { TutupTahun, ArsipSantri, ArsipRinci } from "./arsip.js";
 import * as UL from "./ulasan.js";
 import { Infaq, LembarInfaq } from "./infaq.js";
+import { InfaqAdmin } from "./infaq_admin.js";
 import { SidikJari, KunciAplikasi, selaraskanSidik, ingatAkun } from "./sidik.js";
 import { LembarTamu, mulaiTamu } from "./tamu_id.js";
 import { DaftarTamu } from "./tamu_admin.js";
@@ -124,7 +125,7 @@ import { AdminGabung } from "./s_gabung_admin.js";
 import { terapkanTema, terapkanBahasa, terapkanUkuran, bahasa } from "./i18n.js";
 
 const SCREENS = {
-  sidikJari: SidikJari, infaq: Infaq,
+  sidikJari: SidikJari, infaq: Infaq, infaqAdmin: InfaqAdmin,
   pemakaianAkun: PemakaianAkun, pantauanAplikasi: PantauanAplikasi, pantauHafalan: PH.PantauHafalan, rencanaIsi: PH.RencanaIsi, piagam: Piagam,
   tahfidz: T.Tahfidz, absenHalaqah: T.AbsenHalaqah, setorList: T.SetorList, ziyadah: T.Ziyadah, murojaah: T.Murojaah, manzilList: T.ManzilList, manzil: T.Manzil,
   tasmiList: T.TasmiList, tasmi: T.Tasmi, ujianList: T.UjianList, ujian: T.Ujian, progres: T.Progres, izinGuru: T.IzinGuru,

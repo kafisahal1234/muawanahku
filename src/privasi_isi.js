@@ -2,7 +2,7 @@
 // lembar "Kebijakan Privasi" di layar masuk, dan halaman publik dist/privasi.html (dibuat build.py) yang
 // alamatnya dicantumkan di Google Play Console & App Store Connect. Ubah teks di sini saja.
 // Data atau layanan luar baru di aplikasi = tambahkan kalimatnya di sini pada rilis yang sama (v9.31).
-export const PRIVASI_TGL = "23 Desember 2026";
+export const PRIVASI_TGL = "25 Desember 2026";
 export const PRIVASI_HTML = `
 <p>Kebijakan ini berlaku untuk situs login.muawanahqu.com serta aplikasi MuawanahQu di Android dan iPhone. MuawanahQu adalah aplikasi internal Pondok Tahfidz Modern Kampung Qur'an Al Muawanah (Metro, Lampung) untuk mencatat kegiatan belajar santri. Catatan santri hanya bisa dibuka pengurus, ustadz/guru, dan wali santri yang diberi akun oleh pondok. Tidak ada pendaftaran akun dari dalam aplikasi. Menu umum (Al-Qur'an, tafsir, dzikir dan doa, jadwal sholat, tajwid, fiqih dan kitab, video, artikel, kuis, dan Kabar Pondok) bisa dibuka siapa saja tanpa akun. Tanpa akun, pilihan dan riwayat baca hanya disimpan di perangkat Anda.</p>
 <h4>Data yang dikumpulkan</h4><ul>
@@ -17,6 +17,7 @@ export const PRIVASI_HTML = `
 <li><b>Laporan dari pengguna</b>: komentar atau story yang dilaporkan, salah ketik kitab, umpan balik jawaban AI, dan penilaian aplikasi, beserta nama akun yang mengirimnya.</li>
 <li><b>Pemakaian aplikasi</b>: akun, jenis HP, versi aplikasi, dan waktu terakhir dibuka, serta jumlah pertanyaan AI per hari. Dipakai Admin untuk membantu akun yang bermasalah dan mengeluarkan HP yang hilang.</li>
 <li><b>Saran wali</b>: hanya dibaca Mudir dan Admin beserta nama pengirimnya. <b>Jawaban survei</b> ditampilkan kepada Mudir dan Admin tanpa nama; penandanya disimpan agar satu wali mengisi satu kali.</li>
+<li><b>Konfirmasi infaq</b> (sukarela): jumlah, waktu, serta nama, nomor HP, dan pesan bila Anda mengisinya. Hanya dibaca Admin. Pembayarannya sendiri berlangsung di aplikasi bank atau dompet digital Anda, bukan di MuawanahQu.</li>
 <li><b>Data dan kabar alumni</b>: angkatan, kegiatan setelah lulus, kota, dan kontak, dikelola Admin dan dibaca ustadz. Kabar alumni tampil untuk umum hanya bila Admin menandai sudah diizinkan.</li>
 <li><b>Riwayat perubahan data</b>: akun yang menambah, mengubah, atau menghapus data, waktunya, dan isi sebelum serta sesudahnya.</li>
 <li><b>Data tamu</b>: nama yang diisi tamu sebelum membuka menu Kuis, serta kapan terakhir membuka aplikasi. Bila tamu memilih Simpan permanen, disimpan juga email dan salinan kemajuannya (penanda, catatan, dan nilai latihan). Email dan kemajuan tidak wajib.</li>
