@@ -48,8 +48,8 @@ export const useSaran = (q, n = 4) => useMemo(() => (q.trim().length < 4 ? [] : 
 
 const SR = typeof window !== "undefined" && (window.SpeechRecognition || window.webkitSpeechRecognition);
 // kotak tulis asisten. besar = di Beranda (dua baris, tombol di bawah tulisan)
-export function KotakTanya({ onKirim, sibuk, onStop, petunjuk, besar, onKetik }) {
-  const [q, setQ0] = useState(""), [dengar, setDengar] = useState(false), inp = useRef(null), rec = useRef(null);
+export function KotakTanya({ onKirim, sibuk, onStop, petunjuk, besar, onKetik, awal }) {
+  const [q, setQ0] = useState(awal || ""), [dengar, setDengar] = useState(false), inp = useRef(null), rec = useRef(null);
   const setQ = v => { setQ0(v); if (onKetik) onKetik(v); };
   useEffect(() => () => { if (rec.current) try { rec.current.stop(); } catch (e) { } }, []);
   useEffect(() => { const el = inp.current; if (el) { el.style.height = "auto"; el.style.height = Math.min(besar ? 168 : 132, el.scrollHeight) + "px"; } }, [q]);

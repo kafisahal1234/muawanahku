@@ -116,7 +116,7 @@ function isiHalaman(m, d) {
     return d.fasal.map(f => ({ n: f.n, bab: "Juz 30", babAr: "الْجُزْءُ الثَّلَاثُوْنَ", judul: f.j, judulAr: f.ar, qs: f.s,
       blok: f.blok.map(b => ({ ar: b.ar, tr: b.a + ". " + b.tr, a: b.a })) }));
   }
-  if (m.src === "paket" && m.k === "jazariyah") {
+  if (m.src === "paket" && (m.k === "jazariyah" || m.k === "tuhfah")) { // v19.10 Tuhfatul Athfal sebentuk dengan Al-Jazariyah
     return d.bagian.flatMap(b => b.fasal.map(n => d.fasal.find(f => f.n === n)).filter(f => f && f.bait).map(f => ({
       n: f.n, bab: b.j, babAr: b.ar, judul: f.j, judulAr: f.bab,
       blok: f.bait.map(x => ({ bait: x.a, no: x.no, tr: x.t, j: x.j })), pengantar: (f.jelas || []).map(x => x.join(": ")),

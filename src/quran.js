@@ -11,6 +11,7 @@ import { BarMurottal, PilihQori, useMurottal, putar, bukaBar, berhenti, masukLay
 import * as UN from "./murottal_unduh.js";
 import { NAMA_AR } from "./quran_nama.js";
 import { tajwidAyat, JENIS as JENIS_TJ } from "./tajwid.js";
+import { BAB as BAB_TJ } from "./tajwid_kurikulum.js"; // v19.10
 
 // ---------- data ----------
 let _data = null, _janji = null, _terj = null, _janjiT = null, _cat = null;
@@ -271,6 +272,12 @@ const PANDUAN = {
     ["wo", "Larangan berhenti (لا)", ["Jangan berhenti di tanda ini, kecuali di akhir ayat (bila berhenti di akhir ayat, tidak perlu mengulang)."], [[93, 1, "\u06D9"]]],
   ],
 };
+// v19.10 tiap warna di panduan tersambung ke subbab pelajarannya di menu Tajwid (id materi di tajwid_kurikulum.js)
+const PELAJARI = { "Ghunnah": "ghunnah", "Idgham bighunnah": "idgham-bighunnah", "Idgham bilaghunnah": "idgham-bilaghunnah", "Idgham mutamatsilain": "mutamatsilain",
+  "Idgham mutajanisain": "mutajanisain", "Idgham mutaqaribain": "mutaqaribain", "Ikhfa' haqiqi": "ikhfa", "Iqlab": "iqlab", "Idgham mimi": "idgham-mimi", "Ikhfa' syafawi": "ikhfa-syafawi",
+  "Qalqalah": "qalqalah-sughra", "Huruf tidak dibaca": "lam-syamsiyah", "Mad thabi'i (mad asli)": "mad-thabii", "Mad wajib muttashil": "mad-wajib", "Mad jaiz munfashil": "mad-jaiz", "Mad lazim": "mad-lazim",
+  "Waqaf lazim (مـ)": "tanda", "Al-waqfu aula (قلى)": "tanda", "Washlu aula (صلى)": "tanda", "Jaiz (ج)": "tanda", "Mu'anaqah (∴)": "tanda", "Larangan berhenti (لا)": "tanda" };
+const bukaPelajaran = id => { for (const b of BAB_TJ) { const i = b.materi.findIndex(m => m.id === id || m.contoh === id); if (i >= 0) return nav.go("tajwidMateri", { bab: b.id, i }); } };
 let _contoh = null;
 function putarContoh(s, a) {
   try { if (_contoh) _contoh.pause(); const q = qoriKini(), t = n => String(n).padStart(3, "0");
@@ -296,7 +303,8 @@ export function QuranTajwid() {
       ${PANDUAN[tab].map(([k, j, ps, cs]) => html`<section class="tjp-b" key=${j}>
         <h3 class=${"tjp-h" + (k ? " h-" + k : "")}>${j}</h3>
         ${ps.map(t => html`<p class="tjp-p">${t}</p>`)}
-        ${cs.map(c => html`<${ContohAyat} c=${c} />`)}</section>`)}
+        ${cs.map(c => html`<${ContohAyat} c=${c} />`)}
+        ${PELAJARI[j] ? html`<button type="button" class="tjp-pel" onClick=${() => bukaPelajaran(PELAJARI[j])}>Pelajari di menu Tajwid<${Icon} n="right" s=${15} /></button>` : null}</section>`)}
       <p class="qr-atur-p" style="margin:8px 16px 28px">Warna tajwid dihitung otomatis dari teks Mushaf Standar Indonesia untuk hukum-hukum dasar. Untuk belajar tajwid lengkap, tetap talaqqi dengan ustadz.</p>
     </div>`}</div>`;
 }

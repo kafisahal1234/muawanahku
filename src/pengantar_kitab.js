@@ -3,6 +3,8 @@
 // Kitab yang muqaddimahnya tidak menyebut alasan penulisan: cukup a, jangan dikarang. Periksa dengan: node tools/kitab/cek_pengantar.mjs (harus "SALAH 0").
 export const PENGANTAR = {
   safinah: { a: "Safinatun Najah berarti perahu keselamatan. Isinya fiqih dasar mazhab Syafi'i yang ditulis berupa hitungan: rukun, syarat, dan pembatalnya disebut satu per satu, sehingga mudah dihafal oleh orang yang baru mulai belajar. Uraian tiap fasalnya bisa dibaca di syarahnya, Kasyifatus Saja." },
+  tuhfah: { a: "Tuhfatul Athfal adalah nazham pendek 61 bait yang biasa dipelajari sebelum Al-Jazariyah. Isinya hukum nun sukun dan tanwin, mim sukun, ghunnah, alif lam, pertemuan dua huruf, dan hukum mad. Tiap bait diberi terjemah, penjelasan, dan tautan ke pelajaran Tajwid.",
+    b: "Dalam pembukaannya Syaikh Al-Jamzuri menyebut bahwa nazham ini tentang nun, tanwin, dan mad, diambil dari gurunya, Syaikh Al-Mihi, dan beliau berharap dapat memberi manfaat kepada para penuntut ilmu.", n: 0, q: "Dengannya aku berharap dapat memberi manfaat kepada para penuntut ilmu" },
   jazariyah: { a: "Nazham ini memuat dasar ilmu tajwid: tempat keluar huruf, sifatnya, hukum bacaan, tempat berhenti, dan cara penulisan kata dalam mushaf. Bentuknya bait supaya mudah dihafal, lalu dipraktikkan bersama guru.",
     b: "Dalam pembukaannya Ibnul Jazari menyebut bahwa isinya adalah hal yang wajib diketahui pembaca Al-Qur'an sebelum mulai membaca.", n: 0, q: "agar mereka mengucapkan dengan bahasa yang paling fasih" },
   arbain: { a: "Kitab ini menghimpun hadits-hadits pokok yang menjadi dasar ajaran agama. Haditsnya pendek dan ditulis tanpa rangkaian sanad, sehingga cocok dihafal dan diulang setiap hari.",

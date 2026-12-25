@@ -83,7 +83,9 @@ export function KartuPantau({ s }) {
     ${al.n >= 2 ? html`<p class="ph-awas"><${Icon} n="alert" s=${17} />Alpa ${al.n} hari berturut-turut sejak ${L.fmtShort(al.dari)}</p>` : null}
     ${r ? html`<h5>Rencana pekan ini</h5><${IsiRencana} s=${s} r=${r} />` : null}
     ${lama.length ? html`<h5>Paling lama tidak diulang</h5><div class="ph-jz">${lama.map(x => html`<${JuzUlang} s=${s} x=${x} />`)}</div>` : null}
-    ${sl.n ? html`<h5>Kesalahan 30 hari terakhir</h5><p class="ph-ket">${sl.urut.map(x => `${x.t} ${x.n} kali`).join(", ")}</p>` : null}</${Card}>`;
+    ${sl.n ? html`<h5>Kesalahan 30 hari terakhir</h5><p class="ph-ket">${sl.urut.map(x => `${x.t} ${x.n} kali`).join(", ")}</p>
+      ${sl.urut.some(x => x.k === "tajwid" || x.k === "makhraj") ? html`<div class="ph-tj">${sl.urut.some(x => x.k === "makhraj") ? html`<button type="button" onClick=${() => nav.go("tajwidBab", { id: "makhraj" })}><${Icon} n="bookopen" s=${15} />Pelajaran makhraj huruf</button>` : null}
+        ${sl.urut.some(x => x.k === "tajwid") ? html`<button type="button" onClick=${() => nav.go("tajwidPeta")}><${Icon} n="layers" s=${15} />Peta hukum tajwid</button>` : null}</div>` : null}` : null}</${Card}>`;
 }
 
 // ---------------- layar utama ----------------

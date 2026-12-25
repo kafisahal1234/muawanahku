@@ -31,6 +31,7 @@ import { BelajarHariIni, sedangDipelajari } from "./belajar_kitab.js"; // v9.23
 import { kitabById } from "./maktabah_data.js";
 import { MASALAH } from "./fiqih_peta.js";
 import { TombolTema } from "./tema_kitab.js";
+import { PETA, PETA_BAB, PetaHukum, PetaInteraktif, videoPeta, RakVideo } from "./tajwid_peta.js"; // v19.10
 
 // v8.43 dalil Jazariyah dibuka di e-book, tepat di baitnya
 pasangPembukaTajwid(id => nav.go("tajwidBab", { id }));
@@ -91,34 +92,90 @@ function cariSemua(q) {
   if (normal(q).length < 2) return null;
   const vs = kataCari(q), bank = cariTanya(q, 40).filter(o => o.m.bab === "tajwid" && cocokDekat(o)).slice(0, 5).map(o => o.m), materi = cariMateri(q), penuh = materi.filter(o => o.c === vs.length);
   const tema = TEMA.filter(t => (t.ar && t.ar.includes(q.trim())) || vs.every(v => v.some(x => memuat(normal(t.judul + " " + t.ket), x)))).slice(0, 5);
-  return { vs, bank, materi: (penuh.length ? penuh : materi).slice(0, 6), tema, bait: cariKitab("jazariyah", vs).slice(0, 4) };
+  // v19.10 juga peta hukum dan video guru tajwid yang judulnya memuat semua kata yang dicari
+  const peta = PETA.filter(p => vs.every(v => v.some(x => memuat(normal(p.judul + " " + p.tanya + " " + p.kel.flatMap(k => k[1].map(id => LABEL_HUKUM[id] || id)).join(" ")), x)))).slice(0, 3);
+  const video = videoPeta({ test: j => vs.every(v => v.some(x => memuat(normal(j), x))) }, 6);
+  return { vs, bank, materi: (penuh.length ? penuh : materi).slice(0, 6), tema, peta, video, bait: cariKitab("jazariyah", vs).slice(0, 4), tuhfah: cariKitab("tuhfah", vs).slice(0, 4) };
 }
 function HasilCari({ h, q }) {
-  if (!h.bank.length && !h.materi.length && !h.tema.length && !h.bait.length) return html`<div class="fq-kosong"><${Icon} n="search" s=${26} /><p>Tidak ada materi yang cocok dengan "${q.trim()}".</p><p class="small">Ketuk tombol kirim agar dicarikan jawabannya di semua kitab.</p></div>`;
+  if (!h.bank.length && !h.materi.length && !h.tema.length && !h.bait.length && !h.peta.length && !h.video.length && !h.tuhfah.length) return html`<div class="fq-kosong"><${Icon} n="search" s=${26} /><p>Tidak ada materi yang cocok dengan "${q.trim()}".</p><p class="small">Ketuk tombol kirim agar dicarikan jawabannya di semua kitab.</p></div>`;
   return html`<div class="fq-hasil">
     ${h.bank.length ? html`<p class="bt-label">Sudah ada jawabannya</p><div class="tq-l">${h.bank.map(m => html`<${BarisSoal} key=${m.id} m=${m} ket=${m.ringkas} onPilih=${bukaSoal} />`)}</div>` : null}
     ${h.materi.length ? html`<p class="bt-label">Pelajaran</p><div class="tq-fihris"><section><div>${h.materi.map(o => html`<button type="button" key=${o.b.id + o.m.id} onClick=${() => nav.go("tajwidMateri", { bab: o.b.id, i: o.i })}><span><b>${o.m.judul}</b><small>Bab ${BAB.indexOf(o.b) + 1}, ${o.b.judul}</small></span>${o.m.ar ? html`<i dir="rtl">${o.m.ar}</i>` : null}</button>`)}</div></section></div>` : null}
+    ${h.peta.length ? html`<p class="bt-label">Peta hukum bergambar</p><div class="tjh-hpeta">${h.peta.map(p => html`<button type="button" key=${p.id} onClick=${() => nav.go("tajwidPeta", { id: p.id })}>
+      <span dir="rtl">${p.awal.join(" ")}</span><b>${p.judul}</b><small>${p.kel.reduce((n, k) => n + k[1].length, 0)} hukum</small><${Icon} n="right" s=${15} /></button>`)}</div>` : null}
     ${h.tema.length ? html`<p class="bt-label">Huruf, topik, dan jilid Iqro'</p><${FihrisTema} l=${h.tema} />` : null}
     ${h.bait.length ? html`<p class="bt-label">Di kitab Muqaddimah Al-Jazariyah</p><div class="bt-kartu">${h.bait.map(o => html`<${BarisFasal} k="jazariyah" o=${o} vs=${h.vs} />`)}</div>` : null}
+    ${h.tuhfah.length ? html`<p class="bt-label">Di kitab Tuhfatul Athfal</p><div class="bt-kartu">${h.tuhfah.map(o => html`<${BarisFasal} k="tuhfah" o=${o} vs=${h.vs} />`)}</div>` : null}
+    ${h.video.length ? html`<${RakVideo} l=${h.video} />` : null}
   </div>`;
 }
+// v19.10 Tuhfatul Athfal: kartu kitab + dalil per bab (bab pelajaran → unit kitab dan rentang baitnya)
+const TUHFAH_BAB = { nun: [1, 6, 16], ghunnah: [2, 17, 17], mim: [3, 18, 23], "alif-lam": [4, 24, 29], "idgham-huruf": [5, 30, 34], mad: [6, 35, 57] };
+const bukaTuhfah = (n, b) => muatKitab("tuhfah").then(() => nav.go("kitabFasal", { k: "tuhfah", n, b }));
+const BukaTuhfah = () => { const m = kitabById("tuhfah");
+  return m ? html`<button type="button" class="tq-terus" onClick=${() => nav.go("kitabDaftar", { k: "tuhfah" })}><${Sampul} m=${m} /><span><b>${m.judul}</b><em class="tj-em">61 bait untuk pemula, dengan terjemah dan penjelasan</em></span><${Icon} n="right" s=${17} /></button>` : null; };
 const BukaJazariyah = () => { const m = kitabById("jazariyah");
   return m ? html`<button type="button" class="tq-terus" onClick=${() => nav.go("kitabDaftar", { k: "jazariyah" })}><${Sampul} m=${m} /><span><b>${m.judul}</b><em class="tj-em">109 bait dengan terjemah dan penjelasan</em></span><${Icon} n="right" s=${17} /></button>` : null; };
+// v19.10 Beranda = jalur belajar dulu (permintaan pengguna 25 Des 2026: "belum membantu user dalam belajar, memahami ilmunya",
+// "mudahkan lagi mencari informasi", "tambah gambar", "video terkait"): kartu kemajuan + lanjutkan, cari dengan topik populer,
+// alat belajar (peta hukum, tempat keluar huruf, latihan, kitab, warna tajwid di mushaf, tanya), peta jalur 15 bab, tanya jawab, video.
+const TOPIK = [["Nun mati & tanwin", "nun mati"], ["Mim mati", "mim mati"], ["Mad", "mad"], ["Qalqalah", "qalqalah"], ["Makhraj", "makhraj"], ["Alif lam", "alif lam"], ["Ra' tebal tipis", "ra tebal"], ["Waqaf", "waqaf"]];
+function Cincin({ p }) { const r = 26, k = 2 * Math.PI * r;
+  return html`<svg class="tjh-cincin" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r=${r} /><circle class="isi" cx="32" cy="32" r=${r} style=${`stroke-dasharray:${k};stroke-dashoffset:${k * (1 - p)}`} /><text x="32" y="37">${Math.round(p * 100)}%</text></svg>`; }
+function KartuJalur() {
+  const l = babBerikut(), p = persenJalur(), x = infoXP(), total = BAB.reduce((a, b) => a + b.materi.length, 0), dibaca = Object.keys(materiDibaca()).length, lulus = BAB.filter(b => lulusBab(b.id)).length;
+  const buka = () => (l && l.b ? (l.m ? nav.go("tajwidMateri", { bab: l.b.id, i: l.i }) : nav.go("tajwidUji", { bab: l.b.id })) : nav.go("tajwid", { tab: "jalur" }));
+  return html`<section class="tjh-hero">
+    <div class="tjh-atas"><${Cincin} p=${p} /><div class="tjh-tx"><small>${p === 0 ? "Mulai dari sini" : l && l.b ? "Lanjutkan belajar" : "Semua bab selesai"}</small>
+      <b>${l && l.b ? (l.m ? l.m.judul : "Latihan bab " + l.b.judul) : "Ulangi dari bab mana saja"}</b>${l && l.b ? html`<em>Bab ${BAB.indexOf(l.b) + 1}, ${l.b.judul}</em>` : null}</div></div>
+    <button type="button" class="tjh-mulai" onClick=${buka}>${p === 0 ? "Mulai belajar" : "Lanjutkan"}<${Icon} n="right" s=${17} /></button>
+    <dl class="tjh-angka"><div><dt>Materi</dt><dd>${dibaca}/${total}</dd></div><div><dt>Bab lulus</dt><dd>${lulus}/${BAB.length}</dd></div><div><dt>Berturut-turut</dt><dd>${x.runtun || 0} hari</dd></div></dl>
+  </section>`;
+}
+const keBagian = id => { const el = document.getElementById(id); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 70, behavior: "smooth" }); };
+const ALAT = tamu => [
+  ["layers", "Peta hukum", "Bagan tiap hukum bacaan", () => nav.go("tajwidPeta"), "#0E7C66"],
+  ["target", "Latihan", "Soal dengan ayat asli", () => nav.go("tajwid", { tab: "main" }), "#C2553F"],
+  ["quran", "Warna di mushaf", "Arti tiap warna tajwid", () => nav.go("quranTajwid"), "#3E7CB1"],
+  ["book", "Kitab tajwid", "Tuhfatul Athfal & Al-Jazariyah", () => keBagian("tjh-kitab"), "#8A5A1E"],
+  ["play", "Video guru", "Praktik dari ustadz tajwid", () => keBagian("tjh-video"), "#8A5CC2"],
+  ["chat", "Tanya", "Jawaban dari kitab", () => tanyakan(), "#2F8F86"],
+];
+// peta jalur: 15 bab dalam 4 tahap, bulatan bernomor (selesai = penuh, sedang = cincin)
+function PetaJalur() {
+  const l = babBerikut(), kini = l && l.b ? l.b.id : null;
+  return html`<div class="tjh-jalur">${KELOMPOK_BAB.map(([j, ids], ti) => html`<div class="tjh-tahap" key=${j}><p><span>Tahap ${ti + 1}</span>${j}</p>
+    <div class="tjh-node">${ids.map(babById).map(b => { const st = statusBab(b), no = BAB.indexOf(b) + 1;
+      return html`<button type="button" key=${b.id} class=${(st.selesai ? "ok" : st.mulai ? "mulai" : "") + (b.id === kini ? " kini" : "")} style=${`--w:${b.warna}`} onClick=${() => nav.go("tajwidBab", { id: b.id })}
+        aria-label=${`Bab ${no}, ${b.judul}${st.selesai ? ", selesai" : ""}`}><i>${st.selesai ? html`<${Icon} n="check" s=${16} w=${3} />` : no}</i><small>${b.judul}</small></button>`; })}</div></div>`)}</div>`;
+}
 function TabBeranda({ tamu, keTab }) {
-  const [q, setQ] = useState(""), [cari, setCari] = useState("");
+  const [q, setQ] = useState(""), [cari, setCari] = useState(""), [ulang, setUlang] = useState(0);
   useEffect(() => { if (!q.trim()) return setCari(""); const t = setTimeout(() => setCari(q), 130); return () => clearTimeout(t); }, [q]);
   const hasil = useMemo(() => cariSemua(cari), [cari, MASALAH.length]);
-  return html`<div class=${"tq-rumah" + (hasil ? " cari" : "")}>
-    <section class="tq-buka"><h2>Apa yang ingin Anda pelajari?</h2>
-      <${KotakTanya} besar petunjuk="Misalnya: kapan nun sukun dibaca dengung?" onKetik=${setQ} onKirim=${tanyakan} /></section>
+  const pilihTopik = t => { setQ(t); setCari(t); setUlang(x => x + 1); };
+  const video = videoPeta(/./, 8);
+  return html`<div class=${"tq-rumah tjh" + (hasil ? " cari" : "")}>
+    <div class="tjh-atas2">${hasil ? null : html`<${KartuJalur} />`}
+    <section class="tq-buka tjh-cari"><h2>${hasil ? "Hasil pencarian" : "Cari atau tanyakan"}</h2>
+      <${KotakTanya} besar key=${ulang} awal=${q} petunjuk="Misalnya: kapan nun sukun dibaca dengung?" onKetik=${setQ} onKirim=${tanyakan} />
+      <div class="tjh-topik">${TOPIK.map(([t, k]) => html`<button type="button" key=${k} class=${cari === k ? "on" : ""} onClick=${() => pilihTopik(cari === k ? "" : k)}>${t}</button>`)}</div></section></div>
     ${hasil ? html`<${HasilCari} h=${hasil} q=${q} />` : html`
+      <section class="tjh-alat-s"><h3>Alat belajar</h3><div class="tjh-alat">${ALAT(tamu).map(([ic, j, k, f, w]) => html`<button type="button" key=${j} style=${`--w:${w}`} onClick=${f}>
+        <span><${Icon} n=${ic} s=${22} w=${2.1} /></span><b>${j}</b><small>${k}</small></button>`)}</div></section>
+      <div class="tjh-dua"><div>
+      <section class="tjh-jalur-s"><h3>Jalur belajar <small>${BAB.length} bab, urut Muqaddimah Al-Jazariyah</small></h3><${PetaJalur} />
+        <button type="button" class="tq-semua" onClick=${() => keTab("jalur")}>Daftar isi lengkap<${Icon} n="right" s=${15} /></button></section>
+      <section class="tjh-peta-s"><h3>Peta hukum: nun sukun & tanwin</h3><${PetaHukum} id="nun" ringkas />
+        <button type="button" class="tq-semua" onClick=${() => nav.go("tajwidPeta")}>Semua peta hukum (${PETA.length})<${Icon} n="right" s=${15} /></button></section>
       <section class="tq-bank"><h3>Sudah ada jawabannya</h3>
-        <${PilihSoal} jenis="tajwid" n=${5} onPilih=${bukaSoal} onSemua=${s => nav.go("fiqihBab", { id: "tajwid", sub: s })} /></section>
-      <section class="tq-baca"><h3>Belajar berurutan</h3>
-        <${KartuLanjut} />${sedangDipelajari("jazariyah") ? html`<${BelajarHariIni} hanya=${["jazariyah"]} />` : html`<${BukaJazariyah} />`}
-        ${tamu ? null : html`<h3 class="tj-h3">Buku bacaan</h3><${RakEbook} menu="tajwid" />`}
-        <button type="button" class="tq-semua" onClick=${() => keTab("jalur")}>Semua ${BAB.length} bab pelajaran<${Icon} n="right" s=${15} /></button></section>
-      <section class="tj-peta-s"><h3>Tempat keluar huruf</h3><${PetaInteraktif} /></section>`}
+        <${PilihSoal} jenis="tajwid" n=${5} onPilih=${bukaSoal} onSemua=${s => nav.go("fiqihBab", { id: "tajwid", sub: s })} /></section></div><div>
+      <section class="tj-peta-s"><h3>Tempat keluar huruf</h3><${PetaInteraktif} /></section>
+      <div id="tjh-video">${video.length ? html`<${RakVideo} l=${video} judul="Video dari guru tajwid" />` : null}</div>
+      <section class="tq-baca" id="tjh-kitab"><h3>Kitab dan buku bacaan</h3>
+        <${BukaTuhfah} />${sedangDipelajari("jazariyah") ? html`<${BelajarHariIni} hanya=${["jazariyah"]} />` : html`<${BukaJazariyah} />`}
+        ${tamu ? null : html`<${RakEbook} menu="tajwid" />`}</section></div></div>`}
     <p class="bt-catat">Pelafalan huruf tetap dipelajari langsung dari guru (talaqqi). Contoh bacaan memakai suara qari.</p>
   </div>`;
 }
@@ -240,9 +297,12 @@ export function TajwidBab({ id, fokus }) {
   return html`<div class="tja fq tj"><${Kepala} judul=${`${no}. ${b.judul}`} sub="Pelajaran Tajwid" />
     <div class="wrap tjbk" key=${b.id}>
       <header class="tq-bab-j"><i dir="rtl">${b.ar}</i><p>${b.ket}</p>
-        ${b.hal ? html`<p class="tjbk-dalil">Pembahasan ini ada dalam Muqaddimah Al-Jazariyah, ${b.bait}. <button type="button" onClick=${() => bukaDalil(b.bait, b.hal)}>Baca baitnya</button></p>` : null}</header>
+        ${b.hal ? html`<p class="tjbk-dalil">Pembahasan ini ada dalam Muqaddimah Al-Jazariyah, ${b.bait}. <button type="button" onClick=${() => bukaDalil(b.bait, b.hal)}>Baca baitnya</button></p>` : null}
+        ${TUHFAH_BAB[b.id] ? html`<p class="tjbk-dalil">Untuk pemula: Tuhfatul Athfal, bait ${TUHFAH_BAB[b.id][1]}${TUHFAH_BAB[b.id][2] > TUHFAH_BAB[b.id][1] ? "–" + TUHFAH_BAB[b.id][2] : ""}. <button type="button" onClick=${() => bukaTuhfah(TUHFAH_BAB[b.id][0], TUHFAH_BAB[b.id][1])}>Baca baitnya</button></p>` : null}</header>
       <nav class="tjbk-isi"><p class="tjbk-bl">Isi bab</p>${b.materi.map((m, i) => html`<button type="button" onClick=${() => { const el = document.getElementById("sb-" + i); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 76, behavior: "smooth" }); }}>
         <span>${no}.${i + 1}</span>${m.judul}${sudahMateri(b.id, m.id) ? html`<${Icon} n="check" s=${14} w=${3} c="#0E9F7E" />` : null}</button>`)}</nav>
+      ${PETA_BAB[b.id] ? html`<section class="tjbk-peta"><p class="tjbk-bl">Gambaran bab ini</p><${PetaHukum} id=${PETA_BAB[b.id]} ringkas />
+        <button type="button" class="tq-semua" onClick=${() => nav.go("tajwidPeta", { id: PETA_BAB[b.id] })}>Buka peta dengan contoh ayat<${Icon} n="right" s=${15} /></button></section>` : null}
       ${b.materi.map((m, i) => html`<${Subbab} key=${m.id} b=${b} m=${m} i=${i} no=${no} tamu=${tamu} />`)}
       ${b.materi.length > 1 ? html`<div class="tjbk-box rangkum"><p class="tjbk-bl">Rangkuman Bab ${no}</p>
         <table><tbody>${b.materi.map(m => html`<tr><th>${m.judul}</th><td>${m.inti.split(/(?<=\.)\s/)[0]}</td></tr>`)}</tbody></table></div>` : null}
@@ -254,7 +314,25 @@ export function TajwidBab({ id, fokus }) {
       <div class="bt-antar">
         ${seb ? html`<button type="button" onClick=${() => nav.replace("tajwidBab", { id: seb.id })}><${Icon} n="left" s=${16} /><span><small>Bab ${no - 1}</small><b>${seb.judul}</b></span></button>` : html`<span></span>`}
         ${ses ? html`<button type="button" class="kn" onClick=${() => nav.replace("tajwidBab", { id: ses.id })}><span><small>Bab ${no + 1}</small><b>${ses.judul}</b></span><${Icon} n="right" s=${16} /></button>` : null}</div>
+      ${b.materi.length > 1 ? html`<${NavSubbab} b=${b} no=${no} />` : null}
     </div></div>`;
+}
+// v19.10 bilah lengket di bawah halaman bab: subbab yang sedang dibaca, kemajuan, dan lompat ke subbab sebelum/berikutnya
+const keSubbab = i => { const el = document.getElementById("sb-" + i); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 76, behavior: "smooth" }); };
+function NavSubbab({ b, no }) {
+  const [i, setI] = useState(-1), n = b.materi.length;
+  useEffect(() => {
+    let raf = 0;
+    const cek = () => { raf = 0; let k = -1; for (let j = 0; j < n; j++) { const el = document.getElementById("sb-" + j); if (el && el.getBoundingClientRect().top < innerHeight * 0.45) k = j; } setI(k); };
+    const f = () => { if (!raf) raf = requestAnimationFrame(cek); };
+    addEventListener("scroll", f, { passive: true }); cek(); return () => { removeEventListener("scroll", f); if (raf) cancelAnimationFrame(raf); };
+  }, [b.id]);
+  if (i < 0) return null;
+  const m = b.materi[i];
+  return html`<nav class="tjbk-nav" aria-label="Pindah subbab">
+    <button type="button" aria-label="Subbab sebelumnya" disabled=${i === 0} onClick=${() => keSubbab(i - 1)}><${Icon} n="left" s=${18} /></button>
+    <div><small>${no}.${i + 1} dari ${n}</small><b>${m.judul}</b><i class="tjbk-nav-bar"><i style=${`transform:scaleX(${(i + 1) / n})`}></i></i></div>
+    <button type="button" aria-label="Subbab berikutnya" disabled=${i === n - 1} onClick=${() => keSubbab(i + 1)}><${Icon} n="right" s=${18} /></button></nav>`;
 }
 export const TajwidMateri = ({ bab, i = 0 }) => html`<${TajwidBab} id=${bab} fokus=${i} />`;
 
@@ -326,23 +404,6 @@ export function TajwidUji({ bab }) {
     ujung=${ses ? html`<button type="button" class="tjb-dalil" onClick=${() => nav.replace("tajwidBab", { id: ses.id })}><span class="bt-tx"><b>Bab berikutnya</b><small>${ses.judul}</small></span><${Icon} n="right" s=${16} /></button>` : null} />`;
 }
 
-// ---------- peta makhraj: ketuk bagian gambar ----------
-const ZONA = Object.keys(MAKHRAJ);
-function PetaInteraktif() {
-  const [z, setZ] = useState("halq"), [sub, setSub] = useState(null);
-  const pilih = k => { setZ(k); setSub(null); };
-  const hs = z === "jauf" ? [{ ar: "ا", id: "h-alif" }, { ar: "و", id: "h-waw" }, { ar: "ي", id: "h-ya" }] : HURUF.filter(h => h.makhraj === z);
-  const HALQ = [["halq1", "Pangkal (aqshal halq)", "ءه"], ["halq2", "Tengah (wasathul halq)", "عح"], ["halq3", "Ujung (adnal halq)", "غخ"]];
-  const buka = id => () => nav.go("bukuTopik", { id });
-  return html`<div class="tjpi" style=${`--w:${WARNA_MAKHRAJ[z]}`}>
-    <div class="tjpi-g"><${PetaMakhraj} aktif=${z} sub=${sub} onPilih=${pilih} /></div>
-    <div class="tjpi-t"><small>Ketuk bagian gambar</small><b><span dir="rtl">${MAKHRAJ[z][1]}</span> ${MAKHRAJ[z][0]}</b><p>${MAKHRAJ[z][2]}</p>
-      ${z === "halq" ? html`<div class="tjpi-sub">${HALQ.map(([k, t, h]) => html`<button type="button" class=${sub === k ? "on" : ""} onClick=${() => { setSub(sub === k ? null : k); }}><span dir="rtl">${[...h].join(" ")}</span><small>${t}</small></button>`)}</div>`
-        : html`<div class="tjpi-h" dir="rtl">${hs.map(h => html`<button type="button" onClick=${buka(h.id)}>${h.ar}</button>`)}</div>`}</div>
-    <div class="tjpi-z">${ZONA.map(k => html`<button type="button" class=${k === z ? "on" : ""} style=${`--w:${WARNA_MAKHRAJ[k]}`} onClick=${() => pilih(k)}>${MAKHRAJ[k][0].replace(/^A[ls]-|^Asy-/, "")}</button>`)}</div>
-    <small class="tjpi-kredit">${KREDIT_PETA}</small>
-  </div>`;
-}
 // ---------- Latihan & kemajuan ----------
 const PERMAINAN = [
   { id: "buru", judul: "Cari Hukum di Ayat", ket: "Ketuk kata di ayat yang dibaca dengan hukum tertentu.", ic: "أَيْنَ", buka: () => nav.go("tajwidMain", { g: "buru" }), skor: "buru" },
