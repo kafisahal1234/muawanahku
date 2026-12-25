@@ -118,6 +118,8 @@ export const diStorage = url => typeof url === "string" && url.startsWith(ALAMAT
 const enc = v => (v instanceof Date ? v : Array.isArray(v) ? v.map(x => (Array.isArray(x) ? { _arr: enc(x) } : enc(x))) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, k === "hapusPada" && typeof x === "number" ? new Date(x) : enc(x)])) : v);
 // "hapusPada" (angka ms di aplikasi) disimpan sebagai Timestamp agar dihapus otomatis oleh kebijakan TTL Firestore
 const dec = v => (Array.isArray(v) ? v.map(dec) : v && typeof v === "object" ? (typeof v.toMillis === "function" ? v.toMillis() : Object.keys(v).length === 1 && Array.isArray(v._arr) ? dec(v._arr) : Object.fromEntries(Object.entries(v).map(([k, x]) => [k, dec(x)]))) : v);
+// v19.8 penanda "hapus kolom ini" untuk tulisan sebagian (put … {gabung: true}); di Firestore menjadi deleteField()
+export const HAPUS = "__mq_hapus__";
 // Adaptor berbentuk sama dengan db Claude: collection(n).doc(id).set/delete, collection(n).onSnapshot(cb, err)
 export async function connectFirestore(cfg) {
   const [{ initializeApp }, fs, au] = await Promise.all([
@@ -152,6 +154,7 @@ export async function connectFirestore(cfg) {
   if (!EMU && perluBersih()) { try { await batasWaktu(fs.clearIndexedDbPersistence(d), 3000, "timeout"); tandaiBersih(false); } catch (e) { console.warn("Simpanan lama belum terhapus", e && e.code); } }
   if (EMU) fs.connectFirestoreEmulator(d, EMU.fsHost, EMU.fsPort);
   APP = app; FS = fs; DB = d; AUTH = auth;
+  const encG = v => (v === HAPUS ? fs.deleteField() : v && typeof v === "object" && !Array.isArray(v) && !(v instanceof Date) ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, k === "hapusPada" && typeof x === "number" ? new Date(x) : encG(x)])) : enc(v));
   const tulisCepat = (p, col) => { let lewat = false;
     p.catch(e => { if (lewat && e && e.code !== "unavailable") try { window.dispatchEvent(Object.assign(new CustomEvent("mq-gagal-tulis", { detail: e.code || "" }), { koleksi: col })); } catch (x) { } });
     return Promise.race([p, new Promise(r => setTimeout(() => { lewat = true; r(); }, typeof navigator !== "undefined" && navigator.onLine === false ? 0 : 700))]); };
@@ -160,7 +163,8 @@ export async function connectFirestore(cfg) {
       // saat offline, tulisan diantre di perangkat dan dikirim otomatis begitu online; jangan menunggu server terlalu lama
       // v5.92 tombol simpan terasa ringan: tanpa sinyal langsung lanjut (tulisan sudah tersimpan di HP & dikirim otomatis saat online);
       // bersinyal tunggu konfirmasi server maks. 0,7 dtk (dulu 2,5 dtk). Penolakan server yang datang belakangan tetap diberitahukan.
-      doc: id => ({ set: obj => tulisCepat(fs.setDoc(fs.doc(d, name, id), enc(obj)), name), delete: () => tulisCepat(fs.deleteDoc(fs.doc(d, name, id)), name),
+      // set(obj, {merge: true}) = hanya kolom yang dikirim yang berubah (peta digabung per kunci, HAPUS → deleteField)
+      doc: id => ({ set: (obj, o) => tulisCepat(o && o.merge ? fs.setDoc(fs.doc(d, name, id), encG(obj), { merge: true }) : fs.setDoc(fs.doc(d, name, id), enc(obj)), name), delete: () => tulisCepat(fs.deleteDoc(fs.doc(d, name, id)), name),
         // satu dokumen (v5.93: akun sendiri, biodata ananda) — bentuk hasil sama dengan kueri: {docs, metadata}
         onSnapshot: (cb, err) => fs.onSnapshot(fs.doc(d, name, id), { includeMetadataChanges: true }, x => cb({ docs: x.exists() ? [{ id: x.id, data: () => dec(x.data()) }] : [], metadata: { fromCache: x.metadata.fromCache } }), err) }),
       onSnapshot: (cb, err) => fs.onSnapshot(fs.collection(d, name), { includeMetadataChanges: true }, snap => cb({ docs: snap.docs.map(x => ({ id: x.id, data: () => dec(x.data()) })), metadata: { fromCache: snap.metadata.fromCache } }), err),

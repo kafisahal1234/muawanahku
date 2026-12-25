@@ -224,7 +224,8 @@ export function ImporAwal() {
   };
   // ringkasan capaian semester sebelum disimpan
   const tg = L.targetSemester() * 20;
-  const capai = a => { if (a.awalSemHal == null) return null; const now = a.selesai.length * 20 + a.baris / 15, g = Math.max(0, now - a.awalSemHal); return { now, g, ok: g >= tg }; };
+  // v19.8 satuan seragam dengan L.capaianJuz: juz dihitung per panjang juz (Juz 30 = 345 baris), ditampilkan sebagai setara halaman (1 juz = 20)
+  const capai = a => { if (a.awalSemHal == null) return null; const now = L.juzPosisi(a) * 20, aw = L.juzPosisi(L.posisiDariHal(a.awalSemHal)) * 20, g = Math.max(0, now - aw); return { now, g, ok: g >= tg - 0.01 }; };
   const posIq = (j, h) => (j - 1) * L.IQRA_HAL + (h || 0);
   return html`<${SubHeader} title="Unggah Data Awal" sub="Dari pesan, dokumen, atau foto" />
     <div class="wrap">${!rows ? html`<${Hint}>Tempel pesan pendataan hafalan dari WhatsApp (bisa beberapa halaqah sekaligus), atau unggah Excel, Word, PDF, foto. Santri Al-Qur'an masuk ke Data Awal Hafalan, santri Iqro' masuk ke Tahsin.</${Hint}>

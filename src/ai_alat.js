@@ -18,6 +18,12 @@ import { dokumenUntukAI } from "./dokumen.js";
 const PIMPINAN = ["wadir_tahfidz", "wadir_kurikulum", "wadir_kesantrian", "mudir", "yayasan", "admin"];
 const wali = () => nav.user && nav.user.kind === "wali";
 const pimpinan = () => { const m = me(); return !!m && (m.roles || []).some(r => PIMPINAN.includes(r)); };
+// v19.8 batas per peran (sama dengan layar): akun Yayasan saja = angka per pondok tanpa nama santri/guru; Mudir satu pondok = pondoknya saja
+// untuk evaluasi & kinerja; biodata (No. HP orang tua, alamat) hanya pimpinan & wali asrama santri itu.
+const yayasanSaja = () => { const m = me(); return !!m && (m.roles || []).includes("yayasan") && (m.roles || []).every(r => r === "yayasan"); };
+const ALAT_YAYASAN = ["ringkasan_pondok", "struktur_pondok", "kalender", "pengumuman", "pengetahuan_pondok", "laporan_berkala", "jadwal"];
+const pondokMudir = () => { const m = me(); return m && !m.adminPenuh && (m.roles || []).includes("mudir") && !(m.roles || []).some(r => /^wadir_(tahfidz|kurikulum)$/.test(r)) ? L.mudirPondok(m) : null; };
+const bioBoleh = s => { if (wali()) return s && s.id === nav.user.id; const m = me(); if (!m) return false; if ((m.roles || []).some(r => r !== "yayasan" && PIMPINAN.includes(r))) return true; return L.ASRAMA.some(a => a.musyrif === m.id && a.id === s.asrama); };
 const norm = s => String(s || "").toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
 const P = v => (v == null ? null : v + "%");
 
@@ -25,7 +31,8 @@ const P = v => (v == null ? null : v + "%");
 export function bacaPeriode(p) {
   const t = L.today(), s = String(p || "bulan_ini").trim().toLowerCase();
   const m = s.match(/^(\d{4}-\d{2}-\d{2})\s*(?:\.\.|s\/d|sampai|-|–)\s*(\d{4}-\d{2}-\d{2})$/);
-  if (m) return { jenis: "bulanan", rg: { dari: m[1], sampai: m[2], label: `${L.fmtShort(m[1])} – ${L.fmtShort(m[2])}` } };
+  // v19.8 rentang tanggal bebas punya jenis sendiri: target ziyadah lewat L.targetBaris, pembanding = rentang sama panjang tepat sebelumnya
+  if (m) return { jenis: "rentang", rg: { dari: m[1], sampai: m[2], label: `${L.fmtShort(m[1])} – ${L.fmtShort(m[2])}` } };
   if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return { jenis: "harian", rg: L.periodeRange("harian", s) };
   if (/^\d{4}-\d{2}$/.test(s)) return { jenis: "bulanan", rg: L.periodeRange("bulanan", s + "-01") };
   const peta = { hari_ini: ["harian", t], kemarin: ["harian", L.addDays(t, -1)], pekan_ini: ["pekanan", t], pekan_lalu: ["pekanan", L.addDays(t, -7)], bulan_ini: ["bulanan", t],
@@ -61,7 +68,7 @@ const jabatan = st => (st.roles || []).map(r => L.ROLE_LABEL[r] || r).join(", ")
 
 // ---------- evaluasi ringkas untuk AI ----------
 const kemas = (ev, maks = 30) => ({ judul: ev.judul, periode_lalu: ev.laluLabel || null,
-  angka: ev.ringkas.map(r => ({ aspek: r.label, nilai: r.teks, periode_lalu: r.lalu ?? null, keterangan: r.ket || null })), kesimpulan: ev.kesimpulan,
+  angka: ev.ringkas.map(r => ({ aspek: r.label, nilai: r.teks, periode_lalu: r.lalu ?? null, ...(r.laluLabel ? { dibanding: r.laluLabel } : {}), keterangan: r.ket || null })), kesimpulan: ev.kesimpulan,
   perlu_tindak_lanjut: ev.perhatian.slice(0, maks).map(p => ({ nama: p.nama, keterangan: p.sub, masalah: p.isu })), jumlah_perlu_tindak_lanjut: ev.perhatian.length,
   kabar_baik: ev.baik.slice(0, 15).map(p => ({ nama: p.nama, capaian: p.t })), cara_hitung: ev.catatan });
 
@@ -73,7 +80,7 @@ function lingkupSantri(a) {
   if (a.asrama) { const n = norm(a.asrama).replace(/^asrama /, ""); const as = L.ASRAMA.filter(x => norm(x.nama).includes(n) || norm((L.staffById(x.musyrif) || {}).nama).includes(n)); l = l.filter(s => as.some(x => x.id === s.asrama)); }
   return l;
 }
-const bapBoleh = s => { if (pimpinan()) return true; const m = me(); return !!m && L.ASRAMA.some(a => a.musyrif === m.id && a.id === s.asrama); };
+const bapBoleh = s => { if (pimpinan() && !yayasanSaja()) return true; const m = me(); return !!m && L.ASRAMA.some(a => a.musyrif === m.id && a.id === s.asrama); };
 
 // ---------- pelaksana ----------
 const ALAT = {
@@ -99,7 +106,7 @@ const ALAT = {
     const setoran = L.setoranSantri(s.id).slice(-12).reverse().map(x => ({ tanggal: x.tanggal, jenis: x.jenis, juz: x.juz || null, baris: x.jenis === "ziyadah" ? Math.max(0, (x.sesudah || 0) - (x.sebelum || 0)) : null, halaman: x.jenis === "murojaah" ? `${x.halDari}-${x.halSampai}` : null, nilai: x.nilai ?? null, lulus: x.lulus !== false }));
     return { santri: ringkasSantri(s), periode: labelRg(rg),
       tahfidz: { tahsin: ts ? ts.label : null, capaian_target_semester: `${c.juz} dari ${c.target} juz (${c.pct}%)`, kehadiran_halaqah: P(t.kh.pct), hadir: t.kh.H, sakit: t.kh.S, izin: t.kh.I, alpa: t.kh.A, sesi_belum_diabsen: t.kh.kosong,
-        ziyadah_periode: L.fmtHal(t.x.zBaris / 15), target_periode: t.iq ? null : L.fmtHal(t.tg / 15), hari_hadir: t.hadir, hari_tidak_setor_ziyadah: t.iq ? null : t.tanpaZ, tanggal_tidak_setor: t.tglTanpaZ.slice(-10),
+        ziyadah_periode: L.fmtHal(t.x.zBaris / 15), target_periode: t.iq ? null : `${L.fmtHal(t.tg / 15)}${t.tgHari != null ? ` (${t.tgHari} hari aktif)` : ""}`, hari_hadir: t.hadir, hari_tidak_setor_ziyadah: t.iq ? null : t.tanpaZ, tanggal_tidak_setor: t.tglTanpaZ.slice(-10),
         hari_tanpa_murojaah: t.iq ? null : t.tanpaM, murojaah_halaman: t.x.muroHal, ziyadah_diulang: t.ulang, manzil: t.x.manzil, tasmi_lulus_juz: t.x.tasmiLulus, setoran_terakhir: setoran },
       mutabaah: { ibadah: P(m.m.ibadah), adab: P(m.m.adab), hari_diisi: m.m.isi, hari_kosong: m.m.kosong, sering_terlewat: m.sering.slice(0, 5).map(([n, k]) => `${n} (${k}x)`) },
       kelas, kesantrian: { izin_keluar: iz.n, terlambat_kembali: iz.telat, sedang_izin: L.sedangIzin(s.id), pelanggaran: { ringan: pl.ringan, sedang: pl.sedang, berat: pl.berat, poin_periode: pl.poinRingan + pl.poinSB, total_poin: L.poinSantri(s.id).total },
@@ -107,6 +114,7 @@ const ALAT = {
       total_hafalan: L.fmtJumlah(h) };
   },
   evaluasi(a) {
+    const pm = pondokMudir(); if (pm && pm.length === 1) a = { ...a, pondok: pm[0] }; // v19.8 Mudir satu pondok
     const { jenis, rg } = bacaPeriode(a.periode), b = a.bidang;
     if (wali()) { const s = L.santriById(nav.user.id); return { periode: labelRg(rg), ...kemas(denganLalu(x => evAnanda(s, x, { jenis }), jenis, rg)) }; }
     const ss = lingkupSantri(a);
@@ -162,7 +170,7 @@ const ALAT = {
   izin_pelanggaran(a) {
     const { rg } = bacaPeriode(a.periode || "bulan_ini"), rh = L.rentangHitung(rg);
     let ss = wali() ? [L.santriById(nav.user.id)] : a.santri ? cariSantriNama(a.santri) : lingkupSantri(a); const ids = new Set(ss.map(s => s.id));
-    const izin = all("izin").filter(i => ids.has(i.santri) && i.keluar && L.ymd(new Date(i.keluar)) >= rh.dari && L.ymd(new Date(i.keluar)) <= rh.sampai).map(i => ({ santri: L.santriAman(i.santri).nama, jenis: i.jenis, keluar: L.fmtDT(i.keluar), kembali: L.fmtDT(i.kembali), status: i.status, terlambat: !!(i.telat || L.terlambat(i)), alasan: i.alasan || null }));
+    const izin = all("izin").filter(i => ids.has(i.santri) && i.keluar && L.tglWib(i.keluar) >= rh.dari && L.tglWib(i.keluar) <= rh.sampai).map(i => ({ santri: L.santriAman(i.santri).nama, jenis: i.jenis, keluar: L.fmtDT(i.keluar), kembali: L.fmtDT(i.kembali), status: i.status, terlambat: !!(i.telat || L.terlambat(i)), alasan: i.alasan || null }));
     const bap = all("bap").filter(b => ids.has(b.santri) && b.tanggal >= rh.dari && b.tanggal <= rh.sampai);
     const bapOut = bap.map(b => { const s = L.santriById(b.santri); return s && bapBoleh(s) && !wali() ? { santri: s.nama, tanggal: b.tanggal, pelanggaran: b.pelanggaranNama || b.pelanggaran, tingkat: b.tingkat || null, poin: b.poin || 0 } : { santri: L.santriAman(b.santri).nama, tanggal: b.tanggal, tingkat: b.tingkat || null, catatan: "rincian hanya untuk pimpinan / wali asrama" }; });
     return { periode: labelRg(rg), izin_aktif_sekarang: L.izinAktif().filter(i => ids.has(i.santri)).length, izin, pelanggaran: bapOut };
@@ -197,14 +205,14 @@ Object.assign(ALAT, {
     if (has("masih_tahsin")) l = l.filter(s => { const t = L.tahsinStatus(s); return !!(t && !t.quran) === !!a.masih_tahsin; });
     if (has("sedang_izin")) l = l.filter(s => L.sedangIzin(s.id) === !!a.sedang_izin);
     if (has("poin_min")) l = l.filter(s => L.poinSantri(s.id).total >= Number(a.poin_min));
-    if (has("teks_biodata")) { const n = norm(a.teks_biodata); l = l.filter(s => norm(Object.values(bioSantri(s)).join(" ")).includes(n)); }
+    if (has("teks_biodata")) { const n = norm(a.teks_biodata); l = l.filter(s => bioBoleh(s) && norm(Object.values(bioSantri(s)).join(" ")).includes(n)); }
     const nilaiUrut = { hafalan: s => juzAngka(L.hafalan(s)), poin: s => L.poinSantri(s.id).total, umur: s => { const t = L.lahirSantri(s); return t.contoh ? -1 : -Date.parse(t.tgl); }, nama: s => s.nama, kelas: s => s.kelas + s.nama };
     const f = nilaiUrut[a.urut] || nilaiUrut.nama, turun = a.arah ? a.arah === "turun" : ["hafalan", "poin", "umur"].includes(a.urut);
     l = [...l].sort((x, y) => { const p = f(x), q = f(y); return (p > q ? 1 : p < q ? -1 : 0) * (turun ? -1 : 1); });
     const kol = String(a.kolom || "").split(/[,\s]+/).filter(Boolean), maks = Math.min(Number(a.maks) || 60, 200);
     return { jumlah: l.length, dipotong: l.length > maks, santri: l.slice(0, maks).map(s => { const o = ringkasSantri(s); delete o.id; const t = L.lahirSantri(s);
       o.jenis_kelamin = s.jk || null; o.tanggal_lahir = t.contoh ? null : t.tgl; o.umur = t.contoh ? null : umurTh(t.tgl); o.hafalan_juz = juzAngka(L.hafalan(s)); o.poin_pelanggaran = L.poinSantri(s.id).total; o.sedang_izin = L.sedangIzin(s.id);
-      if (kol.length) { const b = bioSantri(s); kol.forEach(k => { if (k === "tahsin") o.tahsin = tahsinTeks(s); else if (b[k] != null) o[k] = b[k]; }); }
+      if (kol.length && bioBoleh(s)) { const b = bioSantri(s); kol.forEach(k => { if (k === "tahsin") o.tahsin = tahsinTeks(s); else if (b[k] != null) o[k] = b[k]; }); }
       return o; }), kolom_biodata_tersedia: BIO_KUNCI.concat("tahsin").join(", ") };
   },
   peringkat(a) {
@@ -235,7 +243,7 @@ Object.assign(ALAT, {
     const r = satuSantri(a.santri); if (!r.s) return r; const s = r.s, t = L.lahirSantri(s);
     const ujian = L.nilaiUjian(s.id); const uj = {}; Object.entries(ujian).forEach(([k, v]) => { if (!["santri", "ts", "sem"].includes(k)) uj[k] = v; });
     const cat = all("raporCatatan").filter(c => c.santri === s.id).map(c => ({ periode: c.periode, catatan: c.teks, oleh: L.staffAman(c.oleh).nama }));
-    return { santri: ringkasSantri(s), biodata: bioSantri(s), umur: t.contoh ? null : umurTh(t.tgl), tanggal_lahir_belum_diisi: !!t.contoh,
+    return { santri: ringkasSantri(s), biodata: bioBoleh(s) ? bioSantri(s) : "Biodata (No. HP orang tua, alamat) hanya untuk pimpinan dan wali asrama santri ini.", umur: t.contoh ? null : umurTh(t.tgl), tanggal_lahir_belum_diisi: !!t.contoh,
       wali_asrama: (L.staffById((L.asramaById(s.asrama) || {}).musyrif) || {}).nama || null, guru_halaqah: (L.staffById((L.HALAQAH.find(h => h.id === s.halaqah) || {}).guru) || {}).nama || null,
       tahsin: tahsinTeks(s), nilai_ujian_tahfidz: Object.keys(uj).length ? uj : null, catatan_rapor: cat };
   },
@@ -360,6 +368,7 @@ function pangkas(o) {
 }
 export async function jalankanAlat(nama, args) {
   const f = ALAT[nama]; if (!f) return { galat: "Alat tidak dikenal." };
+  if (!wali() && yayasanSaja() && !ALAT_YAYASAN.includes(nama)) return { galat: "Untuk akun Yayasan, Asisten AI hanya memberi angka per pondok tanpa nama santri atau ustadz. Pakai ringkasan_pondok atau laporan_berkala." };
   try { let r = f(args || {}); const lama = tungguLama(); if (lama) { await lama; r = f(args || {}); } // v5.97: periode lama → tunggu data lama dimuat lalu hitung ulang
     return pangkas(JSON.parse(JSON.stringify(r))); } catch (e) { console.warn("alat AI", nama, e); return { galat: "Gagal membaca data: " + (e && e.message ? e.message : e) }; }
 }

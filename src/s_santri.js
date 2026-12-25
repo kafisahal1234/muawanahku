@@ -4,7 +4,7 @@ import { S, all, get, mintaLama } from "./store.js";
 import { DATA } from "./data.js";
 import * as L from "./logic.js";
 import { KoreksiSheet } from "./s_koreksi.js";
-import { me } from "./common.js";
+import { me, bolehBap } from "./common.js";
 import { target } from "./s_wadir.js";
 import { useDownloads, unduh, docHtml, esc } from "./s_system.js";
 import { KartuAI, ringkasStaf } from "./s_ai.js";
@@ -14,6 +14,7 @@ import { LencanaAnanda } from "./lencana.js";
 import { KartuPantau } from "./pantau_hafalan.js";
 import { SimakRumah } from "./simak.js";
 import { KartuCatatan } from "./catatan_santri.js";
+import { KartuCekSehat } from "./cek_sehat.js"; // v19.8
 
 export function HafalanCard({ s }) {
   const h = L.hafalan(s), cj = L.capaianJuz(s);
@@ -43,7 +44,8 @@ export function RiwayatSetoran({ sid, n = 12, koreksi }) {
 export function KehadiranCard({ s }) {
   const [j, setJ] = useState("bulanan"), rg = L.periodeRange(j);
   const kh = L.kehadiranHalaqah(s.id, rg), kk = L.kehadiranKelas(s.id, null, rg), mp = L.mutPersen(s.id, rg);
-  const sub = k => (k.sesi ? `${k.sesi} sesi${k.kosong ? ` · ${k.kosong} belum diabsen` : ""}` : "belum ada hari aktif");
+  // v19.8 staf melihat kelengkapan absen (persen = hadir ÷ yang sudah diabsen); wali tetap ringkas
+  const staf = nav.user && nav.user.kind === "staff", sub = k => (!k.sesi ? "belum ada hari aktif" : staf ? L.lengkapAbsen(k).teks : `${k.sesi} sesi${k.kosong ? ` · ${k.kosong} belum diabsen` : ""}`);
   return html`<${Card} title="Kehadiran & mutaba'ah" right=${html`<small>${rg.label}</small>`}>
     <div class="seg small mb8">${[["pekanan", "Pekan"], ["bulanan", "Bulan"], ["mid", "Mid"], ["semester", "Semester"], ["tahunan", "Tahun"]].map(([k, t]) => html`<button class=${k === j ? "on" : ""} onClick=${() => setJ(k)}>${t}</button>`)}</div>
     <div class="stats"><${Stat} label="Halaqah" value=${kh.pct == null ? "—" : kh.pct + "%"} sub=${sub(kh)} /><${Stat} label="Kelas" value=${kk.pct == null ? "—" : kk.pct + "%"} sub=${sub(kk)} />
@@ -52,8 +54,10 @@ export function KehadiranCard({ s }) {
 
 export function CatatanCard({ s }) {
   const iz = all("izin").filter(i => i.santri === s.id).sort((a, b) => b.ts - a.ts);
-  const bap = all("bap").filter(b => b.santri === s.id).sort((a, b) => b.ts - a.ts), mt = L.motdCatatan(s.id), p = L.poinSantri(s.id);
-  return html`<${Card} title="Izin & catatan" right=${html`<${Pill} t=${p.total + " poin"} tone=${p.total ? "red" : "green"} />`}>
+  const boleh = bolehBap(s), bap = boleh ? all("bap").filter(b => b.santri === s.id).sort((a, b) => b.ts - a.ts) : [], mt = L.motdCatatan(s.id), p = L.poinSantri(s.id);
+  // v19.8 rincian & poin pelanggaran hanya pimpinan dan wali asrama santri ini (aturan database mk_bap)
+  return html`<${Card} title="Izin & catatan" right=${boleh ? html`<${Pill} t=${p.total + " poin"} tone=${p.total ? "red" : "green"} />` : null}>
+    ${boleh ? null : html`<p class="small mb8">Catatan pelanggaran hanya bisa dibuka pimpinan dan wali asrama santri ini.</p>`}
     ${!iz.length && !bap.length && !mt.length ? html`<${Empty} t="Tidak ada izin atau catatan pelanggaran." icon="check" />` : null}
     <div class="list">${iz.map(i => html`<${Row} name=${i.jenis === "Skorsing" ? "Skorsing" : `Izin ${i.jenis}`} sub=${`${L.fmtDT(i.keluar)} → ${L.fmtDT(i.kembali)} · ${i.alasan}`} icon=${html`<${Icon} n="door" s=${18} />`} right=${html`<${Pill} t=${i.status === "aktif" ? (L.terlambat(i) ? "Terlambat" : "Aktif") : "Kembali"} tone=${i.status === "aktif" ? "gold" : "green"} />`} onClick=${() => nav.go("izinView", { id: i.id })} />`)}
     ${bap.map(b => html`<${Row} name=${b.pelanggaranNama} sub=${`${L.fmtTgl(b.tanggal)} · ${b.tingkat || ""} · ketuk untuk kronologi & bukti`} icon=${html`<${Icon} n="clipboard" s=${18} />`} right=${html`<${Pill} t=${b.poin + " poin"} tone="red" />`} onClick=${() => nav.go("bapView", { id: b.id })} />`)}
@@ -68,7 +72,7 @@ export function SantriDetail({ sid, tab: t0 }) {
   return html`<${SubHeader} title=${s.nama} sub=${`Kelas ${s.kelas} · ${L.asramaAman(s.asrama).nama} · ${L.namaHalaqah(s)}`}>
     <${Seg} small items=${[["hafalan", "Hafalan"], ["hadir", "Kehadiran"], ...(canNilai ? [["nilai", "Nilai"]] : []), ["catatan", "Catatan"]]} value=${tab} onChange=${setTab} /></${SubHeader}>
     <div class="wrap">${nav.user && nav.user.kind === "staff" ? html`<${KontakWali} s=${s} />` : null}${tab === "hafalan" ? html`<${TahsinCard} s=${s} aksi=${L.tahsinStatus(s) && me() && L.halaqahSantri(s) && L.halaqahSantri(s).guru === me().id ? html`<${Btn} kind="ghost" icon="book" onClick=${() => nav.go("tahsin", { sid: s.id })}>Catat bacaan tahsin</${Btn}>` : null} /><${HafalanCard} s=${s} />${m ? html`<${KartuPantau} s=${s} />` : null}<${SimakRumah} s=${s} /><${LencanaAnanda} s=${s} />${m ? html`<${KartuAI} judul="Ringkasan AI" tombol="Ringkas kondisi santri" buat=${() => ringkasStaf(s)} />` : null}<${Section} t="Riwayat setoran" /><${Card}><${RiwayatSetoran} sid=${s.id} koreksi=${!!me()} /></${Card}>`
-      : tab === "hadir" ? html`<${KehadiranCard} s=${s} />` : tab === "nilai" ? html`<${NilaiCard} s=${s} />` : html`<${KartuCatatan} s=${s} /><${CatatanCard} s=${s} />`}</div>`;
+      : tab === "hadir" ? html`<${KehadiranCard} s=${s} />` : tab === "nilai" ? html`<${NilaiCard} s=${s} />` : html`<${KartuCatatan} s=${s} /><${KartuCekSehat} s=${s} /><${CatatanCard} s=${s} />`}</div>`;
 }
 
 function NilaiCard({ s }) {

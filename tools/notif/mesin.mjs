@@ -93,7 +93,8 @@ export async function putaran({ db, fcm, I, now = new Date(), log = console.log,
   cols.izin = await ambil("izin", r => r.where("status", "==", "aktif"));
   // kejadian baru 20 menit terakhir (izin, santri kembali, BAP, izin guru, setoran tasmi')
   const sejak = now.getTime() - 20 * 60e3, sejakIso = new Date(sejak).toISOString();
-  const baruIzin = await ambil("izin", r => r.where("ts", ">=", sejak)), kembali = await ambil("izin", r => r.where("kembaliAktual", ">=", sejakIso));
+  const coba0 = async (c, q) => { try { return await ambil(c, q); } catch (e) { log("Lewati " + c + ":", e.code || e.message); return {}; } };
+  const baruIzin = await ambil("izin", r => r.where("ts", ">=", sejak)), kembali = { ...(await ambil("izin", r => r.where("kembaliAktual", ">=", sejakIso))), ...(await coba0("izin", r => r.where("kembaliTs", ">=", sejak))) };
   cols.izin = { ...cols.izin, ...baruIzin, ...kembali };
   cols.bap = await ambil("bap", r => r.where("ts", ">=", sejak));
   try { cols.izinAju = { ...(await ambil("izinAju", r => r.where("ts", ">=", sejak))), ...(await ambil("izinAju", r => r.where("putusan.ts", ">=", sejak))) }; } catch (e) { log("Lewati izinAju:", e.code || e.message); cols.izinAju = {}; }
@@ -122,7 +123,9 @@ export async function putaran({ db, fcm, I, now = new Date(), log = console.log,
   cols.pengumuman = await ambil("pengumuman", r => r.orderBy("ts", "desc").limit(5));
   const uji = await ambil("ujiNotif");
   I.isiData(cols);
-  if (adaBaru || I.perluSantri(now)) { cols.santriEdit = await ambil("santriEdit"); cols.mutabaah = await ambil("mutabaah", r => r.where("tanggal", "==", T)); }
+  if (adaBaru || I.perluSantri(now)) { cols.santriEdit = await ambil("santriEdit"); cols.mutabaah = await ambil("mutabaah", r => r.where("tanggal", "==", T));
+    // v19.8 santri yang sedang sakit (belum ditandai sembuh) tidak dihitung "belum diisi" di pengingat mutaba'ah — hanya dibaca
+    cols.kesehatan = await coba("kesehatan", r => r.where("sembuh", "==", "")); }
   // milad: sekali sehari begitu jendela 06.00–21.59 terbuka; penanda mk_notifLog/milad_<T> mencegah membaca profil tiap 5 menit
   const miladRef = db.collection("mk_notifLog").doc("milad_" + T), cekMilad = I.perluProfil(now) && !(await miladRef.get()).exists;
   if (cekMilad) { cols.profil = {}; (await db.collection("mk_profil").select("tglLahir").get()).forEach(d => (cols.profil[d.id] = d.data())); if (!cols.santriEdit) cols.santriEdit = await ambil("santriEdit"); }
