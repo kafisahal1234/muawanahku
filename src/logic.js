@@ -722,8 +722,10 @@ export function sedangIzin(sid) { return izinAktif(sid).length > 0; }
 // Dipakai absen (otomatis S), mutaba'ah (hari kosong tidak dinilai), Hari Ini, Kesantrian, dan wali. Tidak lagi hilang sendiri
 // sesudah 7 hari: catatan > 7 hari tanpa tanda sembuh menjadi "perlu konfirmasi" (masih sakit atau sudah sembuh?) bagi pengurus.
 export const SAKIT_KONFIRMASI_HARI = 7;
-let _idxSakit = { ref: null, map: null };
+let _idxSakit = { ref: null, map: null }; const KOSONG_SAKIT = new Map();
+export const CATATAN_SAKIT = false; // v19.9 menu Kesehatan Santri dihapus atas permintaan pengguna: sakit dicatat langsung di absen (S), kesehatan lewat Cek Kesehatan Bulanan
 function indeksSakit() {
+  if (!CATATAN_SAKIT) return KOSONG_SAKIT;
   // v19.8 guru tanpa akses catatan sakit lengkap membaca cerminnya (mk_sakit: santri, mulai, sembuh, tanpa keluhan/obat)
   const ref = S.data.kesehatan, ref2 = S.data.sakit; if (_idxSakit.ref !== ref || _idxSakit.ref2 !== ref2 || !_idxSakit.map) { const m = new Map(), kes = S.data.kesehatan || {};
     [...all("kesehatan"), ...all("sakit").filter(r => !kes[r.id])].forEach(r => { if (!r.santri || !r.mulai) return; let l = m.get(r.santri); if (!l) m.set(r.santri, (l = [])); l.push(r); });

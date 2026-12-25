@@ -2,9 +2,9 @@
 import { FIREBASE_CONFIG, connectFirestore, bacaSesi, tulisSesi, hapusSesi, sudahTerkirim, tandaiBersih, dengarDoc, HAPUS } from "./cloud.js";
 export { HAPUS };
 export const COLS = ["setoran", "absenHalaqah", "motd", "mutabaah", "izin", "bap", "absenKelas", "nilaiMapel", "nilaiTahfidz",
-  "kesehatan", "sakit", "prestasi", "jadwal", "izinGuru", "pengumuman", "dataAwal", "santriEdit", "target", "akun", "hapusAkun", "raporCatatan", "kalender", "log", "staffEdit", "asramaEdit", "halaqahEdit", "profil", "ttd", "tahsin", "tahsinAwal", "mutLibur", "khidmah", "umpanAI", "kabarReaksi", "kabarKomen", "kabarAksi", "album", "albumFoto", "izinAju", "sorotan", "alumni", "sorotan", "story", "storyLihat", "komenSuka", "slide", "simakRumah", "santriRingkas", "hafalanTitik", "dokumen", "kinerjaApresiasi", "rencana", "saran", "survei", "surveiJawab", "alumniKabar", "arsip", "infaq", "infaqTampil", "infaqBukti", "cekSehat", "tindakLanjut", "rapat", "silabus"];
+  "kesehatan", "sakit", "prestasi", "jadwal", "izinGuru", "pengumuman", "dataAwal", "santriEdit", "target", "akun", "hapusAkun", "raporCatatan", "kalender", "log", "staffEdit", "asramaEdit", "halaqahEdit", "profil", "ttd", "tahsin", "tahsinAwal", "mutLibur", "khidmah", "umpanAI", "kabarReaksi", "kabarKomen", "kabarAksi", "album", "albumFoto", "izinAju", "sorotan", "alumni", "sorotan", "story", "storyLihat", "komenSuka", "slide", "simakRumah", "santriRingkas", "hafalanTitik", "dokumen", "kinerjaApresiasi", "rencana", "saran", "survei", "surveiJawab", "alumniKabar", "arsip", "infaq", "infaqTampil", "infaqBukti", "cekSehat", "tindakLanjut", "rapat", "silabus", "rekapPimpinan"];
 // fitur pelengkap: bila server menolak (rules belum di-Publish), fitur itu saja yang kosong — akun tidak dikeluarkan
-const PELENGKAP = ["silabus", "tindakLanjut", "rapat", "arsip", "infaq", "infaqTampil", "infaqBukti", "cekSehat", "kesehatan", "sakit", "bap", "prestasi", "saran", "survei", "surveiJawab", "alumniKabar", "rencana", "kinerjaNilai", "kinerjaApresiasi", "dokumen", "santriRingkas", "hafalanTitik", "ttd", "simakRumah", "slide", "kabarReaksi", "kabarKomen", "kabarAksi", "album", "albumFoto", "izinAju", "sorotan", "alumni", "story", "storyLihat", "komenSuka"];
+const PELENGKAP = ["rekapPimpinan", "silabus", "tindakLanjut", "rapat", "arsip", "infaq", "infaqTampil", "infaqBukti", "cekSehat", "kesehatan", "sakit", "bap", "prestasi", "saran", "survei", "surveiJawab", "alumniKabar", "rencana", "kinerjaNilai", "kinerjaApresiasi", "dokumen", "santriRingkas", "hafalanTitik", "ttd", "simakRumah", "slide", "kabarReaksi", "kabarKomen", "kabarAksi", "album", "albumFoto", "izinAju", "sorotan", "alumni", "story", "storyLihat", "komenSuka"];
 const LSKEY = "muawanahku_demo_v1"; // nama lama sengaja dipertahankan (aplikasi kini MuawanahQu) agar data lokal & antrean tidak hilang
 export const S = { ready: false, mode: "local", note: "", data: {}, ver: 0, readonly: false };
 COLS.forEach(c => (S.data[c] = {}));
@@ -130,16 +130,19 @@ let unsubs = [];
 const unsubKol = {}; // pendengar per koleksi (bisa dipasang ulang satu per satu)
 // v5.91 hemat kuota: akun wali hanya mengunduh catatan milik ananda (bukan seluruh pondok); catatan kerja staf tidak diunduh sama sekali.
 // Data di database tidak berubah/terhapus — hanya kueri pembacaannya yang disaring. Koleksi lain (master, Kabar, setoran untuk Kabar & peringkat) tetap penuh.
-const TANPA_WALI = ["sakit", "nilaiMapel", "rencana", "log", "khidmah", "ttd", "kinerjaNilai", "kinerjaApresiasi", "silabus"];
+const TANPA_WALI = ["rekapPimpinan", "sakit", "nilaiMapel", "rencana", "log", "khidmah", "ttd", "kinerjaNilai", "kinerjaApresiasi", "silabus"];
 // v5.93: santriRingkas = data ringkas santri untuk akun wali (staf membaca mk_santriEdit lengkap, tidak perlu ringkasan)
 const KHUSUS_WALI = ["santriRingkas"]; // ttd = gambar tanda tangan pimpinan: wali tidak memerlukannya (rapor & surat dibuat staf)
 const SARING_WALI = { cekSehat: "santri", kesehatan: "santri", prestasi: "santri", mutabaah: "santri", izin: "santri", bap: "santri", raporCatatan: "santri", nilaiTahfidz: "santri", tahsin: "santri", absenHalaqah: "status", absenKelas: "status", motd: "status" };
 // v19.8 koleksi yang hanya didengar staf berperan tertentu (aturan database menolak yang lain). Staf tanpa peran itu TIDAK
 // memasang pendengar sama sekali. Peran dibaca dari mk_staffEdit akun yang masuk (S.peranStaf dari logic.js); Admin = "admin".
 // Wali tetap lewat kueri tersaring ananda (SARING_WALI). Harus sama dengan firestore.rules.
-const PERAN_SEHAT = ["admin", "mudir", "wadir_kesantrian", "musyrif", "petugas_kesehatan"];
+// v19.9 (pengguna): "Yayasan dan Mudir hanya menerima rekapan. Yang punya data detail ada di Wadir2" → Mudir & Yayasan tidak memuat rincian
+// BAP / cek kesehatan; mereka membaca mk_rekapPimpinan (angka per pondok per bulan, rekap_pimpinan.js).
+const PERAN_SEHAT = ["admin", "wadir_kesantrian", "musyrif", "petugas_kesehatan"];
 export const PERAN_KOL = { cekSehat: PERAN_SEHAT, kesehatan: PERAN_SEHAT,
-  bap: ["admin", "mudir", "wadir_kesantrian", "wadir_tahfidz", "wadir_kurikulum", "yayasan", "musyrif"] };
+  bap: ["admin", "wadir_kesantrian", "wadir_tahfidz", "wadir_kurikulum", "musyrif"],
+  rekapPimpinan: ["admin", "mudir", "yayasan", "wadir_kesantrian", "wadir_tahfidz", "wadir_kurikulum", "musyrif", "petugas_kesehatan"] };
 // v19.8 cermin catatan sakit tanpa rincian (keluhan/obat) untuk semua staf: absen otomatis "S" & mutaba'ah tidak dinilai
 export const cerminSakit = r => ({ santri: r.santri || "", mulai: r.mulai || "", sembuh: r.sembuh || "", dicek: r.dicek || "", ts: r.ts || Date.now() });
 const peranStaf = () => { try { return typeof S.peranStaf === "function" ? S.peranStaf() : null; } catch (e) { return null; } }; // null = belum diketahui
@@ -266,6 +269,7 @@ function dengar(jenis) {
       if (c === "hafalanTitik" && !snap.metadata.fromCache) { titikDariServer = true; if (B) cekTitik(); }
       if (c === "kalender" && !snap.metadata.fromCache && hitungBatas() !== batasAktif) gantiBatas();
       if (c === "staffEdit" && kolPeran.length) pasangPeran();
+      if (jenis !== "wali" && !snap.metadata.fromCache && S.setelahServer) { try { S.setelahServer(c); } catch (e) { console.error(e); } } // v19.9 rekap pimpinan
       if (c === "kesehatan" && jenis !== "wali" && S.cloud && !snap.metadata.fromCache) { clearTimeout(S._tCermin); S._tCermin = setTimeout(cerminSemua, 4000); }
       emit();
     }, err => {
@@ -386,7 +390,7 @@ export async function urungkan(u) {
 export async function put(col, id, obj, opsi) {
   const gabung = !!(opsi && opsi.gabung), tambal = JSON.parse(JSON.stringify(obj)), sblm = (S.data[col] || {})[id]; delete tambal.id;
   const clean = gabung ? gabungDalam(sblm, tambal) : tambal; catatUrung(col, id, clean); tandaRingan(col);
-  const catat = () => { try { if (S.jejak) S.jejak(sblm ? "ubah" : "tambah", col, id, sblm, clean); } catch (e) { console.error(e); } return true; }; // v8.97 jejak perubahan otomatis (jejak.js)
+  const catat = () => { try { if (S.jejak) S.jejak(sblm ? "ubah" : "tambah", col, id, sblm, clean); } catch (e) { console.error(e); } try { if (S.setelahUbah) S.setelahUbah(col, id, clean, sblm); } catch (e) { console.error(e); } return true; }; // v8.97 jejak perubahan otomatis (jejak.js)
   S.data[col] = { ...S.data[col], [id]: clean }; if (S.lama[col] && S.lama[col][id]) S.lama[col] = { ...S.lama[col], [id]: clean }; emit();
   if (S.mode !== "db" && ONLINE()) { antre(gabung ? { col, id, obj: tambal, gabung: true, ts: Date.now() } : { col, id, obj: clean, ts: Date.now() }); tandaRingan(col); emit(); if (!S._peringatan) { S._peringatan = true; toast("Belum tersambung ke database. Data disimpan sementara di HP dan dikirim otomatis saat tersambung.", "err"); } sambungUlang(); return catat(); }
   if (S.mode === "db" && db) {
@@ -406,6 +410,7 @@ export async function put(col, id, obj, opsi) {
 }
 export async function del(col, id) {
   const sblm = (S.data[col] || {})[id]; try { if (S.jejak && sblm) S.jejak("hapus", col, id, sblm, null); } catch (e) { console.error(e); }
+  try { if (S.setelahUbah && sblm) S.setelahUbah(col, id, null, sblm); } catch (e) { console.error(e); } // v19.9 rekap pimpinan
   catatUrung(col, id, null); tandaRingan(col);
   const o = { ...S.data[col] }; delete o[id]; S.data[col] = o; if (S.lama[col] && S.lama[col][id]) { const l = { ...S.lama[col] }; delete l[id]; S.lama[col] = l; } emit();
   if (S.mode !== "db" && ONLINE()) { antre({ col, id, hapus: true, ts: Date.now() }); tandaRingan(col); emit(); sambungUlang(); return true; }
