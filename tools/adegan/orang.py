@@ -49,9 +49,30 @@ POSE = {
     "jalan": {"thigh_l": n(.03, -.38, -1), "calf_l": n(.02, .05, -1), "thigh_r": n(-.03, .30, -1), "calf_r": n(-.02, .62, -1), "foot_r": n(-.05, -.5, -.9), "upperarm_l": n(.2, .38, -1), "lowerarm_l": n(.05, .05, -1), "upperarm_r": n(-.2, -.38, -1), "lowerarm_r": n(-.05, -.75, -.8)},
 }
 
+# v18.6 peraga praktik ibadah (adik, tampak samping untuk sholat, tampak depan untuk bersuci): peraga_<nama>
+SEDEKAP = {"upperarm_l": n(.22, -.05, -1), "lowerarm_l": n(-.95, -.62, .12), "upperarm_r": n(-.22, -.05, -1), "lowerarm_r": n(.95, -.70, .16)}
+PERAGA = {
+    "berdiri": {**KAKI, **SEDEKAP, "head": S([1, 0, 0], 12)},
+    "takbir": {**KAKI, "upperarm_l": n(.62, -.18, -.62), "lowerarm_l": n(.02, -.22, 1), "upperarm_r": n(-.62, -.18, -.62), "lowerarm_r": n(-.02, -.22, 1), "head": S([1, 0, 0], 6)},
+    "ruku": {**KAKI, "spine_01": n(0, -1, .02), "upperarm_l": n(.14, .50, -1), "lowerarm_l": n(-.12, .60, -1), "upperarm_r": n(-.14, .50, -1), "lowerarm_r": n(.12, .60, -1)},
+    "itidal": {**KAKI, "upperarm_l": n(.12, .02, -1), "lowerarm_l": n(.04, -.08, -1), "upperarm_r": n(-.12, .02, -1), "lowerarm_r": n(-.04, -.08, -1), "head": S([1, 0, 0], 8)},
+    "sujud": {"thigh_l": n(.10, -.05, -1), "calf_l": n(0, 1, .30), "thigh_r": n(-.10, -.05, -1), "calf_r": n(0, 1, .30), "foot_l": n(0, -.42, -.90), "foot_r": n(0, -.42, -.90), "spine_01": n(0, -1, -.70), "neck_01": n(0, -1, -.52), "head": S([1, 0, 0], -14),
+              "upperarm_l": n(.62, .10, -.42), "lowerarm_l": n(.02, -.80, -.44), "hand_l": n(0, -1, -.02), "upperarm_r": n(-.62, .10, -.42), "lowerarm_r": n(-.02, -.80, -.44), "hand_r": n(0, -1, -.02)},
+    "duduk": {"thigh_l": n(.16, -1, -.16), "calf_l": n(-.12, 1, .04), "thigh_r": n(-.16, -1, -.16), "calf_r": n(.02, 1, .27), "foot_l": n(-.5, .8, -.1), "foot_r": n(0, -.25, -1), "upperarm_l": n(.14, -.05, -1), "lowerarm_l": n(.02, -.88, -.62), "upperarm_r": n(-.14, -.05, -1), "lowerarm_r": n(-.02, -.88, -.62), "head": S([1, 0, 0], 14)},
+    "diam": {**KAKI, **JATUH}, "niat": {**KAKI, **JATUH, "upperarm_r": n(-.22, -.05, -1), "lowerarm_r": n(.85, -.75, .42)},
+    "wajah": {**KAKI, "upperarm_l": n(.42, -.80, -.02), "lowerarm_l": n(-.50, -.02, 1), "upperarm_r": n(-.42, -.80, -.02), "lowerarm_r": n(.50, -.02, 1)},
+    "siku": {**KAKI, "upperarm_l": n(.10, -.42, -.85), "lowerarm_l": n(-.62, -.85, .10), "upperarm_r": n(-.10, -.52, -.75), "lowerarm_r": n(.95, -.55, .05), "head": S([1, 0, 0], 12)},
+    "kepala": {**KAKI, "upperarm_l": n(.42, -1, .62), "lowerarm_l": n(-.42, .06, 1), "upperarm_r": n(-.42, -1, .62), "lowerarm_r": n(.42, .06, 1)},
+    "kaki": {"thigh_l": n(.34, -.95, .30), "calf_l": n(-.06, .60, -1), "thigh_r": n(-.34, -.95, .30), "calf_r": n(.06, .60, -1), "spine_01": n(0, -.80, 1), "upperarm_l": n(-.05, -.50, -1), "lowerarm_l": n(-.35, -.30, -1), "upperarm_r": n(.05, -.50, -1), "lowerarm_r": n(.10, -.30, -1), "head": S([1, 0, 0], 4)},
+    "tepuk": {"thigh_l": n(.34, -.95, .30), "calf_l": n(-.06, .60, -1), "thigh_r": n(-.34, -.95, .30), "calf_r": n(.06, .60, -1), "spine_01": n(0, -.80, 1), "upperarm_l": n(.02, -.85, -1), "lowerarm_l": n(-.10, -.60, -1), "hand_l": n(0, -1, -.1), "upperarm_r": n(-.02, -.85, -1), "lowerarm_r": n(.10, -.60, -1), "hand_r": n(0, -1, -.1), "head": S([1, 0, 0], 4)},
+}
+SAMPING = ("berdiri", "takbir", "ruku", "itidal", "sujud", "duduk")
+POSE.update({"p_" + q: v for q, v in PERAGA.items()})
 # raut muka per sikap: mulut, lirik (samping, atas), kedip, sipit, alis (naik, miring)
 RAUT = {"diam": ("senyum", (0, 0), 0, 0, (.2, -.28)), "sapa": ("tawa", (0, 2), 0, .15, (.55, -.3)), "tunjuk": ("a", (-10, 2), 0, 0, (.45, -.2)), "ulur": ("e", (0, -2), 0, .1, (.35, -.3)), "marah": ("cemberut", (0, 0), 0, .25, (-.45, .75)),
         "duduk": ("senyum", (0, -3), 0, .05, (.2, -.28)), "senang": ("tawa", (0, 5), 0, .45, (.7, -.32)), "doa": ("m", (0, -14), .35, 0, (.2, -.35)), "sedih": ("sedih", (0, -16), 0, .15, (.35, -1.15)), "kaget": ("kaget", (0, 0), -.22, 0, (1, -.25)), "jalan": ("senyum", (0, 0), 0, 0, (.25, -.28))}
+
+RAUT.update({"p_" + q: ("m", (0, -14), .28 if q in SAMPING else 0, 0, (.45, -.55)) for q in PERAGA})
 
 
 def rgb(h):
@@ -144,7 +165,8 @@ def buat(k, pose):
     fb = [f for f, g in zip(B.F, B.FG) if g == "body"]; ft = [f for f, g in zip(B.F, B.FG) if g == "helper-tights"]; fs = [f for f, g in zip(B.F, B.FG) if g == "helper-skirt"]; fh = [f for f, g in zip(B.F, B.FG) if g == "helper-hair"]
     cw = T.get("kerudung"); obj = []; zn = J["neck_01"][0][2]; zp, zl, zk = J["pelvis"][0][2], J["calf_l"][0][2], J["foot_l"][0][2]; tb = (v[:13380, 2].max() - v[:13380, 2].min()) / 1.7
     # ---- kulit badan (kepalanya dari tools/film/boneka.py) ----
-    bagian = ("neck", "hand", "index", "middle", "ring", "pinky", "thumb", "foot", "ball", "lowerarm")
+    suci = pose.startswith("p_") and pose[2:] not in SAMPING   # bersuci: tanpa peci, lengan baju digulung di atas siku
+    bagian = (("upperarm",) if suci else ()) + ("neck", "hand", "index", "middle", "ring", "pinky", "thumb", "foot", "ball", "lowerarm")
     kulitF = [f for f in fb if max(v[i][2] for i in f) < zn + .085 * tb and (nm[f[0]].split("_")[0] in bagian + ("head",) or (nm[f[0]].startswith(("spine", "clavicle")) and v[f[0]][2] > zn - .05) or (nm[f[0]].startswith("calf") and v[f[0]][2] < zk + .16 * tb))]
     kp = K.Boneka(k, 1.4, badan=False, k=kk); warna = kp.sk; o, pk = jala("kulit", v, kulitF, 2); me = terap(o); R = titik(me); C = np.tile(warna, (len(R), 1))
     if cw: q_ = lembut(-R[:, 2], -zk - .10 * tb, -zk - .09 * tb)[:, None]; C = C * (1 - q_) + n(*rgb("#EADFCB")[:3]) * q_   # kaus kaki
@@ -178,13 +200,13 @@ def buat(k, pose):
         X = titik(me); wt = tetangga(X, v[pk], W[pk], 6); atur(me, gerak(X, wt))
         sm = ob.modifiers.new("h", "SMOOTH"); sm.factor = .5; sm.iterations = 3; dp = ob.modifiers.new("d", "DISPLACE"); tx = bpy.data.textures.new(nama, "CLOUDS"); tx.noise_scale = .10; tx.noise_depth = 1; dp.texture = tx; dp.strength = .012 * kerut / .35; dp.mid_level = .5; dp.texture_coords = "GLOBAL"
         me = terap(ob); me.materials.clear(); me.materials.append(bahan(nama, rgb(warna), .85, 0, .5, kerut, None, .2)); obj.append(ob); return ob
-    def ujung(s_, u=1.03): a, b = J["lowerarm_" + s_]; return ("lowerarm_" + s_, "hand_" + s_), a + (b - a) * u, b - a
+    def ujung(s_, u=1.03): a, b = J[("upperarm_" if suci else "lowerarm_") + s_]; return ("lowerarm_" + s_, "hand_" + s_) + (("upperarm_" + s_, "index", "middle", "ring", "pinky", "thumb") if suci else ()), a + (b - a) * (.74 if suci else u), b - a
     ats = ini("spine", "clavicle", "upperarm", "lowerarm", "neck", "pelvis", "head"); atas = [f for f in ft if all(ats[i] for i in f)]; leher = (("neck", "head", "spine_03"), n(0, J["neck_01"][0][1], zn + .030 * tb), n(0, -.35, 1))
     off = np.zeros(len(v)); off[ts] = .010 + .004 * wl[ts] + .006 * wb[ts]; semua = tuple(B.URUT)
     if T["jenis"] == "gamis":
         off[sk] = .016; jahit("gamis", atas + fs, off, T["baju"], (ujung("l"), ujung("r"), leher, (semua, n(0, 0, v[:13380, 2].min() + .012 * tb), n(0, 0, -1))), ulang=9, buang=lambda X: (X[:, 2] > zn - .225 * tb) & (np.abs(X[:, 0]) < .215 * tb))
     else:
-        o2 = off.copy(); o2[sk] = .030; hem = zp - .23 * tb; jahit("baju", atas + fs, o2, T["baju"], (ujung("l"), ujung("r"), leher, (("pelvis", "thigh", "calf", "foot", "spine_01"), n(0, 0, hem if pose != "duduk" else zp - .05 * tb), n(0, 0, -1))), ulang=10)
+        o2 = off.copy(); o2[sk] = .030; hem = zp - .23 * tb; jahit("baju", atas + fs, o2, T["baju"], (ujung("l"), ujung("r"), leher, (("pelvis", "thigh", "calf", "foot", "spine_01"), n(0, 0, hem if pose not in ("duduk", "p_sujud", "p_duduk", "p_kaki") else zp - .05 * tb), n(0, 0, -1))), ulang=10)
         if T["jenis"] == "sarung": o3 = off * 0; o3[sk] = .008; jahit("sarung", fs, o3, T["kain"], ((semua, n(0, 0, v[:13380, 2].min() + .07 * tb), n(0, 0, -1)),), ulang=9)
         else: o3 = off * 0; o3[ts] = .008 + .012 * wk[ts]; bw = ini("thigh", "calf", "pelvis", "foot"); jahit("celana", [f for f in ft if all(bw[i] for i in f)], o3, T["kain"], ((("calf_l", "foot_l"), n(0, 0, zk + .02 * tb), n(0, 0, -1)), (("calf_r", "foot_r"), n(0, 0, zk + .02 * tb), n(0, 0, -1))))
     if T["jenis"] != "gamis":
@@ -209,7 +231,10 @@ def buat(k, pose):
             if h: bpy.ops.mesh.primitive_uv_sphere_add(radius=.0065 * tb, location=tuple(Ri @ np.array(h) + Ti)); kc = bpy.context.object; kc.data.materials.append(bahan("kancing", rgb("#C99A3B"), .3, 0, 0, 0, None, .6)); obj.append(kc)
     # ---- kepala dan kerudung ----
     Rh, Th = G[B.URUT.index("head")]; from mathutils import Matrix, Vector
-    M = Matrix([list(map(float, r)) for r in Rh]).to_4x4(); M.translation = Vector([float(q) for q in np.array(Rh) @ pkp + np.array(Th)]); kp.kepala.parent = None; kp.kepala.matrix_world = M @ Matrix.Rotation(math.radians(-15), 4, "Z") @ Matrix.Diagonal((kk, kk, kk, 1)); obj.append(kp.kepala); T["_kp"] = kp
+    M = Matrix([list(map(float, r)) for r in Rh]).to_4x4(); M.translation = Vector([float(q) for q in np.array(Rh) @ pkp + np.array(Th)]); kp.kepala.parent = None; kp.kepala.matrix_world = M @ Matrix.Rotation(math.radians(0 if pose.startswith("p_") else -15), 4, "Z") @ Matrix.Diagonal((kk, kk, kk, 1)); obj.append(kp.kepala)
+    if suci:
+        for a_ in kp.kepala.children: a_.hide_render = a_.hide_render or a_.name.startswith("peci")
+    T["_kp"] = kp
     if cw:
         from mathutils.bvhtree import BVHTree
         fbd = [f for f in fb if zp < max(v[i][2] for i in f) < zn + .06 * tb and all(abs(v[i][0]) < .24 * tb * 1.2 for i in f)]; kv, kf = K.dari_rumus(lambda P: K.gabung(K.telur(P, (0, .06, .24), (.86, .90, .80)), K.telur(P, (0, -.10, -.36), (.72, .68, .62)), .25), (-1.1,) * 3, (1.1,) * 3, .06); kv = kv * kk + pkp; kf = kf.tolist(); bv = BVHTree.FromPolygons([tuple(q) for q in v] + [tuple(q) for q in kv], fbd + [[i + len(v) for i in f] for f in kf]); mu = kk / .115; zm = pkp[2]; dagu = pkp[2] - .93 * kk; c = pkp + n(0, .06, .10) * kk; ns = 96; Q = []
@@ -255,14 +280,15 @@ def panggung(cepat):
 def gambar(k, pose, keluar, cepat=False, putar=28):
     t0 = time.time(); sc, cam = panggung(cepat); obj = buat(k, pose); print("jahit", round(time.time() - t0, 1), flush=True); induk = bpy.data.objects.new("i", None); bpy.context.collection.objects.link(induk)
     a = titik(obj[0].data); zmin = a[:, 2].min()
+    if pose.startswith("p_"): zmin = min(titik(o.data)[:, 2].min() for o in obj if o.type == "MESH"); putar = 80 if pose[2:] in SAMPING else 0
     for o in obj: o.parent = induk
     induk.location = (0, 0, -zmin); induk.rotation_euler = (0, 0, math.radians(putar))
     # bayangan di lantai
     me = bpy.data.meshes.new("l"); me.from_pydata([(-3, -3, 0), (3, -3, 0), (3, 3, 0), (-3, 3, 0)], [], [(0, 1, 2, 3)]); l = bpy.data.objects.new("l", me); l.is_shadow_catcher = True; bpy.context.collection.objects.link(l)
     lebar, tinggi = 1.7, 2.0; jarak = 6.2; sc.render.resolution_x, sc.render.resolution_y = int(lebar * PX), int(tinggi * PX); cam.data.type = "PERSP"; cam.data.sensor_fit = "VERTICAL"; cam.data.sensor_height = 24; cam.data.lens = 24 / tinggi * jarak
     cam.location = (0, -jarak, 1.15); cam.rotation_euler = (math.radians(90), 0, 0); cam.data.shift_y = -(1.15 - (tinggi / 2 - .12)) / tinggi
-    sc.render.filepath = os.path.abspath(f"{keluar}/{k}_{pose}.png"); sc.render.image_settings.file_format = "PNG"; sc.render.image_settings.color_mode = "RGBA"; bpy.ops.render.render(write_still=True)
-    gerak_muka(k, pose, keluar, sc, cam, lebar, tinggi)
+    sc.render.filepath = os.path.abspath(f"{keluar}/{k}_{pose}.png" if not pose.startswith("p_") else f"{keluar}/peraga_{pose[2:]}.png"); sc.render.image_settings.file_format = "PNG"; sc.render.image_settings.color_mode = "RGBA"; bpy.ops.render.render(write_still=True)
+    if not pose.startswith("p_"): gerak_muka(k, pose, keluar, sc, cam, lebar, tinggi)
 
 
 def gerak_muka(k, pose, keluar, sc, cam, lebar, tinggi):
@@ -282,4 +308,6 @@ if __name__ == "__main__":
     a = [x for x in sys.argv[1:] if not x.startswith("--")]; cepat = "--cepat" in sys.argv; os.makedirs(a[0], exist_ok=True)
     for x in a[1:] or TOKOH:
         k, _, p = x.partition(".")
-        for ps in ([p] if p else POSE): gambar(k, ps, a[0], cepat)
+        if k == "peraga": k = "adik"; pilihan_ = ["p_" + p] if p else [q for q in POSE if q.startswith("p_")]
+        else: pilihan_ = [p] if p else [q for q in POSE if not q.startswith("p_")]
+        for ps in pilihan_: gambar(k, ps, a[0], cepat)

@@ -20,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        bagian: [tempat asrama asramaMalam halaqah, tempat jalan sekolah masjid malam, tempat kamar dapur makan pasar, tempat wudhu makkah gua, tempat padang madinah, orang adik, orang teman, orang santri, orang musyrif, orang guru, orang ayah, orang kakek, orang kakak, orang ibu, orang putri, orang ustadzah, orang nenek]
+        bagian: [tempat asrama asramaMalam halaqah, tempat jalan sekolah masjid malam, tempat kamar dapur makan pasar, tempat wudhu makkah gua, tempat padang madinah, orang adik, orang teman, orang santri, orang musyrif, orang guru, orang ayah, orang kakek, orang kakak, orang ibu, orang putri, orang ustadzah, orang nenek, orang peraga]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

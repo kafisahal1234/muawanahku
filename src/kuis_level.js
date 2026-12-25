@@ -198,16 +198,17 @@ function Lencana({ d }) {
   const dapat = l.filter(x => x[1] >= x[2]).length;
   return html`<section class="lb-kt"><h2>Lencana ${dapat} dari ${l.length}</h2><ul class="ln">${l.map(([n, a, z], i) => html`<li key=${n} class=${a >= z ? "ok" : ""} style=${`--k:${i}`}><span class="ln-ic" aria-hidden="true"><${Icon} n=${a >= z ? "star" : "lock"} s=${22} w=${2.2} /></span><b>${n}</b><small>${a >= z ? "Diraih" : `${Math.min(a, z)} dari ${z}`}</small></li>`)}</ul></section>`;
 }
+// v18.6 satu kelompok sekali tampil: Hari ini, Tangga Juara, atau 7 hari
+let _tg = "hari";
 function TabTugas({ d, m, h, g }) {
+  const [k, setK] = useState(_tg), pilih = x => { bunyi("ketuk"); _tg = x; setK(x); };
   const v = TUGAS.map(([k, n]) => Math.min(1, m[k] / n)), isi = v.reduce((a, x) => a + x, 0) / TUGAS.length;
   return html`<div>
-    <${TanggaJuara} />
-    <section class=${"ks-misi" + (m.ok ? " ok" : "")}><div class="lb-guci"><${Guci} isi=${m.ok ? 1 : isi} /><div><h2>${m.ok ? "Guci madu sudah penuh" : "Penuhi guci madu"}</h2><p>${m.ok ? `Hadiah ${HADIAH_MISI} poin sudah masuk. Besok ada tugas baru.` : `Selesaikan tiga tugas hari ini, hadiahnya ${HADIAH_MISI} poin.`}</p></div></div>
+    <div class="gr-pil lb-pil" role="tablist" data-tanpa-tarik>${[["hari", "Hari ini"], ["tangga", "Tangga Juara"], ["tujuh", "7 hari"]].map(([id, n]) => html`<button type="button" role="tab" key=${id} aria-selected=${k === id} class=${k === id ? "on" : ""} onClick=${() => pilih(id)}>${n}</button>`)}</div>
+    ${k === "tangga" ? html`<${TanggaJuara} />` : k === "tujuh" ? html`<${PintuJalan} /><${Tantangan7} />` : html`<section class=${"ks-misi" + (m.ok ? " ok" : "")}><div class="lb-guci"><${Guci} isi=${m.ok ? 1 : isi} /><div><h2>${m.ok ? "Guci madu sudah penuh" : "Penuhi guci madu"}</h2><p>${m.ok ? `Hadiah ${HADIAH_MISI} poin sudah masuk. Besok ada tugas baru.` : `Selesaikan tiga tugas hari ini, hadiahnya ${HADIAH_MISI} poin.`}</p></div></div>
       <ul>${TUGAS.map(([k, n, tx], i) => { const x = Math.min(n, m[k]); return html`<li key=${k} class=${x >= n ? "ok" : ""}><i aria-hidden="true">${x >= n ? html`<${Icon} n="check" s=${15} w=${3.2} />` : null}</i><span>${tx}<u aria-hidden="true"><s style=${`transform:scaleX(${v[i]})`}></s></u></span><b>${x} dari ${n}</b></li>`; })}</ul></section>
-    <${PintuJalan} />
-    <${Tantangan7} />
     <section class="lb-kt"><h2>${h > 1 ? `${h} hari beruntun` : h ? "Sudah main hari ini" : "Main setiap hari"}</h2><div class="lb-pekan">${pekanMain().map(x => html`<span key=${x.t} class=${(x.main ? "on" : "") + (x.kini ? " kini" : "")}><i>${x.main ? html`<${Icon} n="check" s=${17} w=${3.2} />` : null}</i><small>${x.n}</small></span>`)}</div></section>
-    <${MisiNyata} />
+    <${MisiNyata} />`}
     </div>`;
 }
 // daftar level satu tema: pohon di atas, lima kartu level di bawah

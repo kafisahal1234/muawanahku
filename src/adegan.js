@@ -9,12 +9,18 @@ const garis = (d, w, c) => html`<path d=${d} stroke=${c} stroke-width=${w} fill=
 export const alamatAdegan = n => `adegan/${n}.webp?v=${__ADEGANV__}`;
 const M = 360 / 4.865, LB = 1.7 * M, TG = 2 * M, DS = 0.12 * M;
 // pose yang ada tiap tokoh; yang tidak ada diganti yang paling dekat
-const POSE = ["diam", "sapa", "duduk", "tunjuk", "ulur", "senang", "jalan", "marah", "doa"], SIAPA = ["adik", "teman", "santri", "musyrif", "guru", "ayah", "kakek", "kakak", "ibu", "putri", "ustadzah", "nenek"];
+const POSE = ["diam", "sapa", "duduk", "tunjuk", "ulur", "senang", "jalan", "marah", "doa", "sedih", "kaget"], SIAPA = ["adik", "teman", "santri", "musyrif", "guru", "ayah", "kakek", "kakak", "ibu", "putri", "ustadzah", "nenek"];
 // saat berbicara tangannya ikut bergerak: gambar kedua yang bergantian muncul
-const LAWAN = { diam: "ulur", sapa: "diam", ulur: "diam", tunjuk: "diam", senang: "sapa" };
+const LAWAN = { diam: "ulur", sapa: "diam", ulur: "diam", tunjuk: "diam", senang: "sapa", kaget: "ulur" };
+// v18.6 wajah yang hidup: selembar gambar berisi empat potongan (mulut a, o, tertutup, mata terpejam) digeser di atas wajah; letaknya dari __MUKA__ (build.py)
+const LETAK = __MUKA__;
+function Muka({ n, ps, bicara, jeda }) {
+  const q = (LETAK[n] || {})[ps]; if (!q) return null; const w = q[2] * LB, h = q[3] * TG, kotak = { x: -LB / 2 + q[0] * LB, y: DS - TG + q[1] * TG, width: w, height: h, viewBox: "0 0 1 1", preserveAspectRatio: "none" }, gb = kls => html`<svg ...${kotak} class=${kls} style=${`--d:${-((Math.abs(jeda) * 37) % 41) / 10}s`}><image href=${alamatAdegan(`${n}_${ps}_m`)} x=${kls === "ad-kedip" ? -3 : 0} width="4" height="1" preserveAspectRatio="none" /></svg>`;
+  return html`${bicara ? gb("ad-mulut") : null}${gb("ad-kedip")}`;
+}
 function Orang({ k, x, pose = "diam", balik, s = 1, y = 190, aktif }) {
   const n = SIAPA.includes(k) ? k : "adik", p = POSE.includes(pose) ? pose : "diam", l = aktif ? LAWAN[p] : null;
-  const gbr = (ps, kls) => html`<image key=${ps} class=${kls} href=${alamatAdegan(`${n}_${ps}`)} x=${-LB / 2} y=${DS - TG} width=${LB} height=${TG} />`;
+  const gbr = (ps, kls) => html`<g key=${ps} class=${kls}><image href=${alamatAdegan(`${n}_${ps}`)} x=${-LB / 2} y=${DS - TG} width=${LB} height=${TG} /><${Muka} n=${n} ps=${ps} bicara=${aktif} jeda=${x} /></g>`;
   return html`<g transform=${`translate(${x} ${y}) scale(${(balik ? -1 : 1) * s} ${s})`}><g class=${aktif ? "ad-aktif" : "ad-napas"}>${gbr(p, l ? "ad-p1" : null)}${l ? gbr(l, "ad-p2") : null}</g></g>`;
 }
 // ---------- tempat ----------

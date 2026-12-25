@@ -56,7 +56,7 @@ export const DASAR = { balita: 0, anak: 2, remaja: 4, dewasa: 4 };
 export const SIAPA = [
   ["gajah", "gajah", "besar", ["Badanku besar sekali!", "Telingaku lebar, hidungku panjang.", "Dum, dum, dum! Siapa aku?"], ["semut", "kucing", "burung", "bebek", "kuda"]],
   ["lebah", "lebah", "mungil", ["Zzz, zzz! Aku terbang ke bunga.", "Aku membuat madu yang manis.", "Siapa aku?"], ["gajah", "ikan", "ayam", "siput", "kupu"]],
-  ["ayam", "ayam", "lucu", ["Kukuruyuk! Ayo bangun pagi!", "Aku suka makan jagung.", "Siapa aku?"], ["ular", "unta", "ikan", "bebek", "burung"]],
+  ["ayam", "ayam", "lucu", ["Ciap, ciap, ciap! Aku baru menetas.", "Buluku kuning dan lembut.", "Siapa aku?"], ["ular", "unta", "ikan", "bebek", "burung"]],
   ["kelinci", "kelinci", "adik", ["Hop, hop, hop! Aku suka melompat.", "Telingaku panjang, makananku wortel.", "Siapa aku?"], ["sapi", "katak", "siput", "kucing", "domba"]],
   ["sapi", "sapi", "besar", ["Mooo! Aku makan rumput.", "Susuku diminum banyak anak.", "Siapa aku?"], ["ayam", "lebah", "singa", "kambing", "kuda"]],
   ["kucing", "kucing", "adik", ["Meong! Aku suka dielus.", "Aku berjalan pelan dan suka ikan.", "Siapa aku?"], ["gajah", "katak", "ikan", "harimau", "kelinci"]],

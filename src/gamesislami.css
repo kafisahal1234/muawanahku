@@ -228,3 +228,27 @@ html[data-tema=gelap] .gf-maju i.kini{background:#E0A82E}
 html[data-tema=gelap] .gf-maju i.ok{background:#38B27F}
 .gf-soal .gf-maju{margin:12px 0 8px}
 .qz.gi .gf-soal h2+.gi-ket{background:none;box-shadow:none;border:0;padding:0;margin:4px 0 12px;text-align:center;font-size:15px}
+
+/* v18.6 wajah tokoh: mulut bergerak saat berbicara, mata berkedip */
+.ad-mulut,.ad-kedip{overflow:hidden}
+.ad-mulut image{animation:adMulut 1.5s step-end var(--d) infinite}
+@keyframes adMulut{0%{transform:translateX(0)}9%{transform:translateX(-2px)}17%{transform:translateX(-1px)}27%{transform:translateX(0)}37%{transform:translateX(-2px)}46%{transform:translateX(0)}55%{transform:translateX(-1px)}65%{transform:translateX(-2px)}74%{transform:translateX(0)}84%{transform:translateX(-1px)}93%{transform:translateX(-2px)}}
+.ad-kedip{opacity:0;animation:adKedip 4.1s step-end var(--d) infinite}
+@keyframes adKedip{0%{opacity:0}94%{opacity:1}97.500%{opacity:0}}
+.jeda .ad-mulut image,.jeda .ad-kedip{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){.ad-mulut,.ad-kedip{display:none}}
+
+.gr-vd{display:grid;gap:14px}
+@media (min-width:600px){.gr-vd{grid-template-columns:1fr 1fr}}
+@media (min-width:1000px){.gr-vd{grid-template-columns:repeat(3,1fr)}}
+
+/* v18.6 permainan lama diperbarui: taman berpagar, hewan bernyanyi, tutup gosok berwarna, punggung kartu bermotif */
+.gi-lab .lt{fill:#D8EFB4}.gi-lab .pg{stroke:#3E8E46;stroke-width:7}.gi-lab .jl{stroke:#F2C14A}
+html[data-tema=gelap] .gi-lab .lt{fill:#2B4A2E}html[data-tema=gelap] .gi-lab .pg{stroke:#7CC47F}html[data-tema=gelap] .gi-lab .rp{opacity:.55}
+.gi-nada button{display:grid;place-items:center}.gi-nada .qb-g{width:62%;height:62%;pointer-events:none;transition:transform .16s cubic-bezier(.3,1.6,.6,1)}.gi-nada .on .qb-g{transform:translateY(-12%) scale(1.16)}
+.gi-kembar .blk{background-image:radial-gradient(circle at 50% 50%,rgba(255,255,255,.18) 0 34%,transparent 35%),repeating-linear-gradient(45deg,rgba(255,255,255,.10) 0 6px,transparent 6px 14px)}
+@media (prefers-reduced-motion:reduce){.gi-nada .qb-g{transition:none}}
+.kl .lb-pil{--kw:#0E6B5D}.kl .lb-pil button{flex:1 1 auto}
+/* v18.6 peraga ibadah 3D */
+.pg-baru{animation:pgBaru .45s ease-out both}@keyframes pgBaru{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){.pg-baru{animation:none}}
