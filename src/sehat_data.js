@@ -9,7 +9,7 @@ import { LMS, TERVERIFIKASI } from "./imt_who.js";
 
 export const KOL = "cekSehat";
 // peran yang boleh membuka cek kesehatan (sama dengan pendengar mk_cekSehat di store.js; Admin penuh termasuk admin)
-export const PERAN_SEHAT = ["admin", "mudir", "wadir_kesantrian", "musyrif", "petugas_kesehatan"];
+export const PERAN_SEHAT = ["admin", "wadir_kesantrian", "musyrif", "petugas_kesehatan"]; // v19.9 Mudir & Yayasan: rekap saja (rekap_pimpinan.js)
 export const KELUHAN = [["pusing", "Pusing"], ["perut", "Sakit perut/maag"], ["batuk", "Batuk lebih dari 2 pekan"], ["sesak", "Sesak napas"], ["tidur", "Sulit tidur"], ["lelah", "Mudah lelah"], ["lain", "Lainnya"]];
 export const namaKeluhan = k => (KELUHAN.find(x => x[0] === k) || [k, k])[1];
 // [teks pendek, teks lengkap, nada]
@@ -123,7 +123,7 @@ export const bolehLihatSehat = st => peran(st).some(r => PERAN_SEHAT.includes(r)
 export function santriLingkupSehat(st) {
   const r = peran(st); if (!bolehLihatSehat(st)) return [];
   if (r.includes("admin") || r.includes("petugas_kesehatan") || (r.includes("wadir_kesantrian") && !st.pondok)) return L.santriList(); // Wadir Kesantrian tanpa pondok: semua santri
-  const pd = new Set([...(r.includes("mudir") ? L.mudirPondok(st) || [] : []), ...(r.includes("wadir_kesantrian") && st.pondok ? [st.pondok] : [])]);
+  const pd = new Set(r.includes("wadir_kesantrian") && st.pondok ? [st.pondok] : []); // v19.9 Mudir tidak memegang rincian
   const a = r.includes("musyrif") ? L.asramaOf(st.id) : null;
   return L.santriList().filter(s => pd.has(L.pondokOfSantri(s)) || (a && s.asrama === a.id));
 }

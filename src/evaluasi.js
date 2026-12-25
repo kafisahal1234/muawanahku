@@ -8,6 +8,7 @@ import { DATA } from "./data.js";
 import * as L from "./logic.js";
 import { rekapKhidmah } from "./s_khidmah.js";
 import { AMBANG, tindakanById } from "./surat.js";
+import { aksesBap, bapRentang, akhirRentang } from "./rekap_pimpinan.js";
 
 export const pct = (a, b) => (b ? Math.round((a / b) * 100) : null);
 export const rata = xs => { const v = xs.filter(x => x != null && !isNaN(x)); return v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : null; };
@@ -215,12 +216,18 @@ function ambangBerikut(poin) { const a = AMBANG.filter(([n]) => n > poin).sort((
 export function evKesantrian(list, rg, { judul = "Izin & pelanggaran", rinciBap = true } = {}) {
   const rh = L.rentangHitung(rg), kes = new Map();
   if (!rh.kosong) all("kesehatan").forEach(k => { if (!k.santri || !k.mulai || k.mulai > rh.sampai) return; let l = kes.get(k.santri); if (!l) kes.set(k.santri, (l = [])); l.push(k); });
+  const tanpaBap = !aksesBap(); // v19.9 akun tanpa rincian BAP: BAP per santri tidak dipakai sama sekali (angkanya dari rekap di bawah)
   const d = list.map(s => { const pl = L.pelanggaranDalam(s.id, rg), iz = L.izinDalam(s.id, rg), ks = kes.get(s.id) || [];
+    if (tanpaBap && pl.bap.length) { pl.bap.forEach(b => { const t = String(b.tingkat || "Sedang").toLowerCase(); if (t === "ringan") { pl.ringan--; pl.poinRingan -= b.poin || 0; } else { pl[t === "berat" ? "berat" : "sedang"]--; pl.poinSB -= b.poin || 0; } }); pl.bap = []; }
     // v19.8 sakit: kali sakit yang mulai dalam periode; sakit lebih dari 7 hari yang belum sembuh pada akhir periode
     const sakit = ks.filter(k => k.mulai >= rh.dari).length, lama = ks.filter(k => !k.sembuh || k.sembuh > rh.sampai).map(k => jarakHari(k.mulai, rh.sampai)).filter(h => h > 7);
     const total = L.poinSantri(s.id).total;
     return { s, pl, iz, n: pl.ringan + pl.sedang + pl.berat, poin: pl.poinRingan + pl.poinSB, total, poinAkhir: rh.kosong ? 0 : rh.sampai >= L.today() ? total : poinSampai(s.id, rh.sampai), sakit, sakitLama: lama.length ? Math.max(...lama) : 0 }; });
-  const izin = jml(d, o => o.iz.n), telat = jml(d, o => o.iz.telat), pel = jml(d, o => o.n), sb = jml(d, o => o.pl.sedang + o.pl.berat), poin = jml(d, o => o.poin);
+  const izin = jml(d, o => o.iz.n), telat = jml(d, o => o.iz.telat); let pel = jml(d, o => o.n), sb = jml(d, o => o.pl.sedang + o.pl.berat), poin = jml(d, o => o.poin);
+  // v19.9 Mudir & Yayasan tidak memuat rincian BAP: angka BAP diambil dari rekap otomatis per pondok (tanpa nama santri)
+  const pdList = [...new Set(list.map(s => L.pondokOfSantri(s)).filter(Boolean))];
+  const rb = tanpaBap && !rh.kosong ? bapRentang(pdList, rh) : null, ra = tanpaBap && !rh.kosong ? akhirRentang(pdList, rh) : null;
+  if (rb) { pel += rb.n; sb += rb.sedang + rb.berat; poin += rb.poin; }
   const aktif = L.izinAktif().filter(i => list.some(s => s.id === i.santri)), belumKembali = aktif.filter(L.terlambat);
   const nSakit = d.filter(o => o.sakit >= 3).length, nLama = d.filter(o => o.sakitLama).length, nSp = [];
   const ev = { kunci: "kesantrian", judul, ikon: "shield", kosong: !izin && !pel && !d.some(o => o.sakit || o.sakitLama),
@@ -238,8 +245,8 @@ export function evKesantrian(list, rg, { judul = "Izin & pelanggaran", rinciBap 
     if (o.pl.ringan) { isu.push(`${o.pl.ringan} pelanggaran ringan`); skor += o.pl.ringan; }
     if (rinciBap && o.pl.bap.length) isu.push(o.pl.bap.map(b => b.pelanggaranNama || b.pelanggaran).filter(Boolean).slice(0, 3).join(", "));
     if (o.iz.n >= 3) { isu.push(`Izin ${o.iz.n}× dalam periode ini`); skor += 1; }
-    if (o.total >= 50) { isu.push(`Total poin ${o.total}`); skor += 2; }
-    const ab = o.poinAkhir > 0 ? ambangBerikut(o.poinAkhir) : null;
+    if (!tanpaBap && o.total >= 50) { isu.push(`Total poin ${o.total}`); skor += 2; }
+    const ab = !tanpaBap && o.poinAkhir > 0 ? ambangBerikut(o.poinAkhir) : null;
     if (ab && ab.n - o.poinAkhir <= 10) { isu.push(`Poin ${o.poinAkhir}, ${ab.n - o.poinAkhir} lagi menuju ${ab.t}`); skor += 3; nSp.push(o); }
     if (o.sakit >= 3) { isu.push(`Sakit ${o.sakit}× dalam periode ini`); skor += 3; }
     if (o.sakitLama) { isu.push(`Sakit ${o.sakitLama} hari, belum sembuh`); skor += 5; }
@@ -247,17 +254,18 @@ export function evKesantrian(list, rg, { judul = "Izin & pelanggaran", rinciBap 
   });
   ev.perhatian.sort((a, b) => b.skor - a.skor);
   const bersih = d.filter(o => !o.n && !o.iz.telat).length;
-  if (d.length && bersih === d.length) ev.baik.push({ id: null, jenis: "grup", nama: "Semua santri", sub: `${d.length} santri`, t: "Tidak ada pelanggaran maupun keterlambatan" });
+  if (d.length && bersih === d.length && !(rb && rb.n)) ev.baik.push({ id: null, jenis: "grup", nama: "Semua santri", sub: `${d.length} santri`, t: "Tidak ada pelanggaran maupun keterlambatan" });
   const K = ev.kesimpulan;
   K.push(`${izin} izin keluar${telat ? `, ${telat} di antaranya terlambat kembali` : ", semuanya kembali tepat waktu"}.`);
-  K.push(pel ? `${pel} pelanggaran tercatat dari ${d.filter(o => o.n).length} santri${sb ? `, ${sb} di antaranya sedang/berat` : ""}.` : "Alhamdulillah, tidak ada pelanggaran tercatat.");
+  K.push(pel ? `${pel} pelanggaran tercatat${tanpaBap ? "" : ` dari ${d.filter(o => o.n).length} santri`}${sb ? `, ${sb} di antaranya sedang/berat` : ""}.` : "Alhamdulillah, tidak ada pelanggaran tercatat.");
   if (belumKembali.length) K.push(`Saat ini ${belumKembali.length} santri melewati batas waktu izin dan belum kembali.`);
   if (aktif.length) K.push(`${aktif.length} santri sedang izin di luar pondok.`);
+  if (ra && ra.spDekat) K.push(`${ra.spDekat} santri poinnya tinggal 10 atau kurang dari batas surat peringatan berikutnya. Namanya ada di akun Wadir Kesantrian.`);
   if (nSp.length) K.push(`${nSp.length} santri poinnya tinggal 10 atau kurang dari batas surat peringatan berikutnya: ${daftarNama(nSp.map(o => ({ nama: o.s.nama, v: o.poinAkhir + " poin" })))}.`);
   if (nSakit || nLama) K.push([nSakit ? `${nSakit} santri sakit 3 kali atau lebih pada periode ini` : "", nLama ? `${nLama} santri sakit lebih dari 7 hari dan belum sembuh` : ""].filter(Boolean).join("; ") + ".");
-  ev.rinci = { kol: ["Santri", "Kelas", "Asrama", "Izin", "Terlambat", "Ringan", "Sedang", "Berat", "Poin periode", "Total poin"],
+  ev.rinci = tanpaBap ? null : { kol: ["Santri", "Kelas", "Asrama", "Izin", "Terlambat", "Ringan", "Sedang", "Berat", "Poin periode", "Total poin"],
     rows: d.filter(o => o.n || o.iz.n || o.total).sort((a, b) => b.poin - a.poin || b.iz.n - a.iz.n).map(o => [o.s.nama, o.s.kelas, L.asramaAman(o.s.asrama).nama, o.iz.n, o.iz.telat, o.pl.ringan, o.pl.sedang, o.pl.berat, o.poin, o.total]) };
-  ev.catatan = "Pelanggaran berasal dari BAP Kesantrian. Izin dihitung dari tanggal keluar. Total poin = akumulasi sejak awal pemakaian aplikasi. Batas surat peringatan: 25, 50, 75, dan 100 poin. Sakit dihitung dari catatan Kesehatan Santri (tanggal mulai sakit).";
+  ev.catatan = "Pelanggaran berasal dari BAP Kesantrian. Izin dihitung dari tanggal keluar. Total poin = akumulasi sejak awal pemakaian aplikasi. Batas surat peringatan: 25, 50, 75, dan 100 poin. Sakit dihitung dari catatan Kesehatan Santri (tanggal mulai sakit)." + (tanpaBap ? " Rincian BAP dan nama santri dipegang para Wadir; angka BAP di sini berasal dari rekap otomatis per pondok." : "");
   ev.data = d;
   return ev;
 }
