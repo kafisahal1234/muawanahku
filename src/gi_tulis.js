@@ -16,7 +16,7 @@ function baris(x, t, lebar) { const l = []; let b = ""; for (const k of t.split(
 // ---------- komik ----------
 const TEMPAT = [["jalan", "Halaman"], ["asrama", "Asrama"], ["kamar", "Kamar"], ["dapur", "Dapur"], ["makan", "Ruang makan"], ["pasar", "Pasar"], ["sekolah", "Kelas"], ["masjid", "Masjid"], ["malam", "Malam"], ["padang", "Padang"]];
 const TOKOH = [["adik", "Adik"], ["teman", "Teman"], ["santri", "Santri"], ["putri", "Putri"], ["kakak", "Kakak"], ["ibu", "Ibu"], ["ayah", "Ayah"], ["ustadzah", "Ustadzah"], ["guru", "Guru"], ["musyrif", "Musyrif"], ["nenek", "Nenek"], ["kakek", "Kakek"]];
-const GAYA = [["diam", "Berdiri"], ["sapa", "Menyapa"], ["senang", "Gembira"], ["marah", "Kesal"], ["tunjuk", "Menunjuk"], ["ulur", "Memberi"], ["jalan", "Berjalan"], ["duduk", "Duduk"], ["doa", "Berdoa"]];
+const GAYA = [["diam", "Berdiri"], ["sapa", "Menyapa"], ["senang", "Gembira"], ["marah", "Kesal"], ["sedih", "Sedih"], ["kaget", "Kaget"], ["tunjuk", "Menunjuk"], ["ulur", "Memberi"], ["jalan", "Berjalan"], ["duduk", "Duduk"], ["doa", "Berdoa"]];
 const IDE = {
   anak: ["Sandal yang tertukar", "Kucing masuk kelas", "Bekal untuk teman", "Hujan di tengah jalan", "Rahasia kotak biru"],
   remaja: ["Pesan yang salah kirim", "Piket yang terlupa", "Teman baru di asrama", "Lomba tinggal satu hari", "Uang yang ditemukan"],

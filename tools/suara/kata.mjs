@@ -1,3 +1,4 @@
+// v18.6 tambahan: tebakan anak ayam yang menetas
 // v18.5 tambahan: naskah film dan sirah yang lebih panjang, soal benar atau salah dan mengurutkan
 // v18.4 tambahan: ajakan Belajar menggambar, Bikin komik, Tulis cerita, dan Kaligrafi
 // v11.3b tambahan: ide menggambar, abjad, pilihan jawaban film dan cuaca hati

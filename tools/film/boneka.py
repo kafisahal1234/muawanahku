@@ -85,12 +85,14 @@ MULUT = {"tutup": (.27, 0, .5, 0), "lurus": (.21, 0, .05, 0), "cemberut": (.20, 
 
 
 class Boneka:
-    def __init__(s, nama, halusnya=1.0):
-        s.nama = nama; T = s.T = TOKOH[nama]; s.k = T["k"]; s.g = T.get("gemuk", 0); s.u = T["umur"]; s.pr = T.get("pr"); s.h = .030 / halusnya; s.sk = rgb(T["kulit"]); s.o = {}; s.muka = {}
+    def __init__(s, nama, halusnya=1.0, badan=True, k=None):
+        """badan=False: hanya kepala (untuk dipasang di badan tools/adegan/orang.py); k = setengah tinggi kepala"""
+        s.nama = nama; T = s.T = TOKOH[nama]; s.k = k or T["k"]; s.badan = badan; s.g = T.get("gemuk", 0); s.u = T["umur"]; s.pr = T.get("pr"); s.h = .030 / halusnya; s.sk = rgb(T["kulit"]); s.o = {}; s.muka = {}
         tua = min(1, max(0, s.u)); s.leher = T["t"] - 1.86 * s.k; s.bahu = s.leher - (.03 + .02 * tua); s.pinggul = s.leher * (.40 if s.pr or T.get("bawah") == "sarung" else .42); s.lb = (.105 + .075 * tua) * (1 + .5 * s.g); s.tebal = s.lb * .80
-        s.mata = V(.345 - .015 * tua, -.585, .02 + .02 * tua); s.rm = .275 - .055 * tua
+        s.mata = V(.345 - .015 * tua, -.585, .02 + .02 * tua); s.rm = .258 - .050 * tua
         s.induk = bpy.data.objects.new(nama, None); bpy.context.scene.collection.objects.link(s.induk); s.kepala = bpy.data.objects.new(nama + "_k", None); bpy.context.scene.collection.objects.link(s.kepala); s.kepala.parent = s.induk; s.kepala.scale = (s.k,) * 3
-        s._mata(); s._alis(); s._tutup_kepala(); s._badan(); s._tangan(); s.sikap()
+        s._mata(); s._alis(); s._tutup_kepala()
+        if badan: s._badan(); s._tangan(); s.sikap()
 
     # ----- wajah: satu jala per bentuk mulut, dibuat saat dipakai -----
     def _rumus(s, P, m):
@@ -169,7 +171,7 @@ class Boneka:
         """naik: -1..1; miring: + marah, - sedih"""
         for q, sp in s.alis:
             for i in range(6):
-                t = i / 5; x = .13 + t * .44; z = s.mata[2] + s.rm + .10 + naik * .09 + .075 * math.sin(t * math.pi * .85) + miring * (t - .45) * .26; P = V(q * x, 0, z)
+                t = i / 5; x = .13 + t * .44; z = s.mata[2] + s.rm + .085 + naik * .09 + .075 * math.sin(t * math.pi * .85) + miring * (t - .45) * .26; P = V(q * x, 0, z)
                 y = -(max(0, 1 - (x / .83) ** 2 - ((z - .24) / .80) ** 2)) ** .5 * .90 + .045 + .08 * (z < .1); y = min(y, -.50 + .1 * t) - .035; sp.points[i].co = (P[0], y, P[2], 1); sp.points[i].radius = (.75, 1.1, 1.12, .95, .65, .3)[i]
 
     # ----- rambut, peci, kerudung -----
@@ -178,14 +180,14 @@ class Boneka:
         if not s.pr:
             w = "#C9C5BD" if T.get("uban") else "#17100D"
             def rmb(P):
-                x, y, z = P[..., 0], P[..., 1], P[..., 2]; d = kep(P, .055); d = d - .012 * np.sin(np.arctan2(x, y + .001) * 34) * np.clip(1 - np.abs(z), 0, 1); bt = np.where(y < -.05, .40 - .1 * np.abs(x), np.where(y < .14, .40 - (y + .05) * 1.9, -.62)); cam = (np.abs(x) > .60) & (y < .02) & (y > -.30); bt = np.where(cam, -.02 + .9 * np.abs(y + .12), bt); d = np.maximum(d, (bt - z) * .7)
+                x, y, z = P[..., 0], P[..., 1], P[..., 2]; d = kep(P, .055); d = d - .012 * np.sin(np.arctan2(x, y + .001) * 34) * np.clip(1 - np.abs(z), 0, 1); bt = np.where(y < -.05, .68 - .34 * np.abs(x), np.where(y < .14, .42 - (y + .05) * 1.9, -.62)); cam = (np.abs(x) > .60) & (y < .02) & (y > -.30); bt = np.where(cam, -.02 + .9 * np.abs(y + .12), bt); d = np.maximum(d, (bt - z) * .7)
                 for q in (-1, 1): d = kurang(d, telur(P, (q * .90, .10, -.05), (.20, .23, .27)), .03)
                 return d
             X, F = dari_rumus(rmb, (-1, -1, -.8), (1, 1.1, 1.2), .028); o = jala("rambut", X, F, bahan("rambut" + w, rgb(w), .45, 0, 0, .3)); o.parent = s.kepala
         if T.get("peci"):
             def pc(P):
-                q = P - V(0, .07, .52); c, si = math.cos(-.10), math.sin(-.10); y = q[..., 1] * c - q[..., 2] * si; z = q[..., 1] * si + q[..., 2] * c; r = np.hypot(q[..., 0] / (.865 - .05 * tua), y / .925); return np.maximum((r - 1 + .045 * np.clip(z, 0, 1)) * .87, np.abs(z - .27) - .27) - .02
-            X, F = dari_rumus(pc, (-1.1, -1.1, .2), (1.1, 1.25, 1.5), .026); o = jala("peci", X, F, bh(T["peci"])); o.parent = s.kepala
+                q = P - V(0, .07, .66); c, si = math.cos(-.10), math.sin(-.10); y = q[..., 1] * c - q[..., 2] * si; z = q[..., 1] * si + q[..., 2] * c; r = np.hypot(q[..., 0] / (.865 - .05 * tua), y / .925); return np.maximum((r - 1 + .045 * np.clip(z, 0, 1)) * .87, np.abs(z - .27) - .27) - .02
+            X, F = dari_rumus(pc, (-1.1, -1.1, .2), (1.1, 1.25, 1.6), .026); o = jala("peci", X, F, bh(T["peci"])); o.parent = s.kepala
         j, km = T.get("jenggot", 0), T.get("kumis", 0)
         if j or km:
             w = "#E3E0D9" if T.get("uban") else "#1D130E"
@@ -197,14 +199,14 @@ class Boneka:
                 return d
             X, F = dari_rumus(jg, (-.8, -1.05, -1.5), (.8, .1, -.2), .022); o = jala("jgt", X, F, bahan("jgt" + w, rgb(w), .7, 0, 0, .5)); o.parent = s.kepala
         s.krd = None
-        if s.pr:   # kerudung: menutup kepala lalu jatuh di bahu dan dada; bagian atas ikut kepala, bagian bawah ikut badan
+        if s.pr and s.badan:   # kerudung: menutup kepala lalu jatuh di bahu dan dada; bagian atas ikut kepala, bagian bawah ikut badan
             k = s.k; zb = (s.bahu - s.leher) / k - .92; lb = s.lb / k
             def kr(P):
                 x, y, z = P[..., 0], P[..., 1], P[..., 2]; d = kep(P, .10); d = gabung(d, telur(P, (0, .02, -.62), (.68, .66, .55)), .30); a = np.arctan2(x, -y); lp = .035 * np.sin(a * 9 + 1.3 * np.sin(z * 2)) * halus(-z, .9, 1.9)
                 r = np.hypot(x / (lb * 1.32), y / (lb * 1.12)); bs = (r - .52 - .52 * halus(-z, .95, 2.0) - lp) * lb * .9; bs = np.maximum(bs, z + .95); d = gabung(d, bs, .34); d = np.maximum(d, zb - .62 + .10 * np.cos(a) - z)
                 m = np.sqrt((x / (.665 - .03 * tua)) ** 2 + ((z + .10) / (.76 + .03 * tua)) ** 2 + (np.clip(z - .1, 0, 9) * x * .35) ** 2) - 1; d = kurang(d, np.maximum(m * .6, y + .05), .055); dalam = np.minimum(kep(P, .035), telur(P, (0, .02, -.6), (.6, .58, .5))); d = kurang(d, np.maximum(dalam, np.where(y < .1, -9., -9.)), .01); bd = np.maximum((r - .46 - .52 * halus(-z, .95, 2.0) - lp) * lb * .9, z + 1.02); return kurang(d, bd, .02)
             X, F = dari_rumus(kr, (-lb * 1.75 - .1, -lb * 1.6 - .3, zb - .8), (lb * 1.75 + .1, lb * 1.6 + .4, 1.25), .034); s.krd = jala("kerudung", X, F, bh(T["kerudung"])); s.krd0 = X; s.krd.parent = s.induk
-            # kain dalam menempel di dahi
+        if s.pr:   # kain dalam menempel di dahi
             def dl(P): m = np.sqrt((P[..., 0] / .645) ** 2 + ((P[..., 2] + .10) / .70) ** 2) - 1; return np.maximum(np.maximum(np.abs(kep(P, .045)) - .012, -m * .5), P[..., 1] + .02)
             X, F = dari_rumus(dl, (-1, -1.05, -.9), (1, .1, 1.2), .026); o = jala("ciput", X, F, bh("#" + "".join(f"{int(int(T['baju'][i:i+2],16)*.72):02x}" for i in (1, 3, 5)))); o.parent = s.kepala
 
@@ -251,6 +253,15 @@ class Boneka:
         T_ = np.asarray(titik_); u = np.linspace(0, len(T_) - 1, 7); i = np.minimum(u.astype(int), len(T_) - 2); P = T_[i] + (T_[i + 1] - T_[i]) * (u - i)[:, None]; r = np.interp(u, np.arange(len(jari)), jari)
         for a in range(7): sp.points[a].co = (*P[a], 1); sp.points[a].radius = r[a]
 
+    def raut(s, mulut="tutup", lirik=(0, 0), kedip=0, sipit=0, alis=(0, 0)):
+        for n, l in s.muka.items():
+            for o in l: o.hide_render = n != mulut
+        for o in s.wajah(mulut): o.hide_render = False
+        for o in s.bola: o.rotation_euler = (math.radians(-lirik[1]), 0, math.radians(lirik[0]))
+        for q, (at, bw) in zip((-1, 1), s.kel):
+            bk = 43 - 7 * max(0, s.u - 1); d = (1 - kedip) * (bk - 26 * sipit); at.rotation_euler = (math.radians(-d - 4 + min(0, lirik[1]) * -.4), math.radians(q * -4), 0); bw.rotation_euler = (math.radians((1 - kedip) * (40 - 22 * sipit) + 4 * (1 - kedip)), 0, 0)
+        s._atur_alis(*alis)
+
     # ----- sikap: dipanggil tiap gambar -----
     def sikap(s, pos=(0, 0), arah=0, kep=(0, 0, 0), lirik=(0, 0), kedip=0, sipit=0, mulut="tutup", alis=(0, 0), kiri=None, kanan=None, tk="santai", tn="santai", rk=None, rn=None, langkah=None, condong=0, lompat=0, sila=False, napas=0, goyang=0):
         """kep = (toleh, angguk, miring) derajat; kiri/kanan = letak pergelangan tangan dari tengah bahu, satuan panjang lengan; langkah = fase 0..1"""
@@ -259,13 +270,7 @@ class Boneka:
         miring = lambda z: -cd * max(0, z - (s.pinggul - turun)); np_ = 1 + .012 * math.sin(napas * 2 * math.pi)
         # kepala
         hz = s.leher + .80 * s.k - turun; s.kepala.location = (gx(hz), miring(hz) - .010, hz + .004 * math.sin(napas * 2 * math.pi)); R = Matrix.Rotation(math.radians(kep[0]), 3, "Z") @ Matrix.Rotation(math.radians(kep[1] + condong * .5), 3, "X") @ Matrix.Rotation(math.radians(kep[2] + goyang), 3, "Y"); s.kepala.rotation_euler = R.to_euler()
-        for n, l in s.muka.items():
-            for o in l: o.hide_render = n != mulut
-        for o in s.wajah(mulut): o.hide_render = False
-        for o in s.bola: o.rotation_euler = (math.radians(-lirik[1]), 0, math.radians(lirik[0]))
-        for q, (at, bw) in zip((-1, 1), s.kel):
-            bk = 52 - 10 * max(0, s.u - 1); d = (1 - kedip) * (bk - 26 * sipit); at.rotation_euler = (math.radians(-d - 4 + min(0, lirik[1]) * -.4), math.radians(q * -4), 0); bw.rotation_euler = (math.radians((1 - kedip) * (40 - 22 * sipit) + 4 * (1 - kedip)), 0, 0)
-        s._atur_alis(*alis)
+        s.raut(mulut, lirik, kedip, sipit, alis)
         # pakaian
         fold = lambda k_, z, n1=8, f=0: 1 + k_ * np.sin(a * n1 + f + 1.2 * math.sin(z * 9)); L1 = 0 if langkah is None else math.sin(langkah * 2 * math.pi); hem = s.leher * .20 if False else None
         X = []; bz = .035 if s.pr else s.pinggul - (.145 if not sila else .02) * (.75 + .4 * tua); top = s.bahu + .035
