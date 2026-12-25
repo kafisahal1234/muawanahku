@@ -61,7 +61,7 @@ export function Infaq() {
     <div class="inf-pilih" role="group" aria-label="Pilih nominal">${PILIHAN.map(x => html`<button type="button" key=${x} class=${nominal === x ? "on" : ""} aria-pressed=${nominal === x} onClick=${() => setTeks(x.toLocaleString("id-ID"))}>${x.toLocaleString("id-ID")}</button>`)}</div>
     <${Section} t="Atas nama" /><${Card}><${Field} label=${html`Nama <i class="inf-wajib">*</i>`}><input class="in" maxlength="60" autocomplete="name" placeholder="Tulis nama" value=${f.nama} onInput=${isi("nama")} /></${Field}>
       <label class="inf-cek"><input type="checkbox" checked=${f.sembunyi} onChange=${e => setF({ ...f, sembunyi: e.target.checked })} /><span>Sembunyikan nama saya</span></label>
-      <p class="inf-ket">${f.sembunyi ? "Di aplikasi tertulis Hamba Allah. Nama Anda hanya dilihat Admin." : "Setelah infaq diterima, nama dan jumlahnya tampil di Beranda ustadz dan wali."}</p></${Card}>
+      ${f.sembunyi ? html`<p class="inf-ket">Di aplikasi tertulis Hamba Allah. Nama Anda hanya dilihat Admin.</p>` : null}</${Card}>
     <${Section} t="Kontak (boleh kosong)" /><${Card}><${Field} label="Nomor HP"><input class="in" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="Tulis nomor HP" value=${f.hp} onInput=${isi("hp")} /></${Field}>
       <${Field} label="Email"><input class="in" type="email" inputmode="email" autocomplete="email" maxlength="120" placeholder="Tulis email" value=${f.email} onInput=${isi("email")} /></${Field}><p class="inf-ket">Hanya dilihat Admin.</p></${Card}>
     <${Btn} disabled=${!sah} onClick=${lanjut}>Lanjut Pembayaran</${Btn}>
