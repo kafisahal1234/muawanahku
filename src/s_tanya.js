@@ -18,7 +18,7 @@ import { SusunJawab, TombolJawab, LembarPdf, Pengingat, PengingatAtas, WajibPaha
 import { PENGINGAT } from "./pengingat.js";
 import { Terkait, siapkanTerkait } from "./terkait.js";
 import { kirimUmpan, UmpanTurun } from "./s_pengetahuan.js";
-import { susunBertahap, susulKitab, tanyaKitabAI, jawabLokal, jawabanTetap, sapaan, buangRujukan, labelSumber, cariBank, kataDicari, cariTanya, cocokTegas, cocokTepat, cocokKira } from "./tanya_kitab.js";
+import { susunBertahap, susulKitab, tanyaKitabAI, jawabLokal, jawabanTetap, sapaan, buangRujukan, labelSumber, kataDicari, cariTanya, cocokTegas, cocokTepat, cocokKira } from "./tanya_kitab.js";
 import { MASALAH, masalahFq, babFq } from "./fiqih_peta.js";
 import { PilihSoal, BarisSoal, KotakTanya, Soal, Jawab, useSaran } from "./tanya_bagian.js"; // v8.61
 import { fmtTgl } from "./logic.js";
@@ -101,7 +101,7 @@ async function kirimTanya(teks, bank, ganti) {
     else {
     const [ix, sisa0] = await Promise.all([siapkanBank(), mauAI ? cekJatah() : 0]), pakaiAI = mauAI && sisa0 > 0; if (!masih()) return;
     susulTeks(); if (bank && !pakaiAI) await tungguDalil(masalahFq(bank)); if (!masih()) return;
-    if (!pakaiAI) jejak({ dapat: bank && masalahFq(bank) ? jawabanTetap(ix, masalahFq(bank), _isi).sumber : cariBank(ix, t, { maks: 6 }).map(x => x.d) });
+    if (!pakaiAI && bank && masalahFq(bank)) jejak({ dapat: jawabanTetap(ix, masalahFq(bank), _isi).sumber }); // yang terbuka hanya kitab yang menjawab
     let sebab = bank ? "" : sebabTanpaAI();
     if (pakaiAI) {
       try {
