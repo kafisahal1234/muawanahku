@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v18.6", tgl: "25 Des 2026", penting: false,
+    staf: ["Tanya Kitab: jawaban lebih pas dengan pertanyaannya. Kitab hanya dikutip bila isinya memang menjawab. Bila belum dibahas di kitab aplikasi, dikatakan apa adanya."],
+    wali: ["Tanya Kitab: jawaban lebih pas dengan pertanyaannya. Kitab hanya dikutip bila isinya memang menjawab."] },
   { v: "v18.5", tgl: "25 Des 2026", penting: true,
     staf: ["Beranda Games Islami ditata ulang supaya lega: satu ajakan main hari ini dan enam pintu besar (Gambar dan tulis, Permainan, Film dan cerita, Al-Qur'an dan ibadah, Kuis, Lembar kerja).", "Dua puluh film dan kisah sirah ditulis ulang lebih panjang dan seru. Soal sesudahnya menjadi 5 sampai 7 dengan bentuk beragam: memilih gambar, memilih jawaban, benar atau salah, dan menyusun urutan cerita. Cerita Pilihan juga mendapat soal tambahan."],
     wali: ["Beranda Games Islami kini lebih lega dan mudah dipilih: satu ajakan main hari ini dan enam pintu besar.", "Film dan kisah sirah lebih panjang dan seru. Soal sesudahnya lebih banyak dan beragam: memilih gambar, benar atau salah, dan menyusun urutan cerita."] },
