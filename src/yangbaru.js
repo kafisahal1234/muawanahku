@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v18.3", tgl: "25 Des 2026", penting: true,
+    staf: ["Lembar kerja di Games Islami kini berupa buku kegiatan bergambar: komik yang dilanjutkan sendiri, buru kata, teka-teki silang, labirin, gunting tempel, mewarnai, dan tantangan tujuh hari.", "Tersedia versi Balita, Anak-anak, Remaja, dan Dewasa, bisa disertai kunci jawaban. Halamannya dilihat dulu, dan tersimpan hanya ketika Simpan PDF ditekan."],
+    wali: ["Lembar kerja di Games Islami kini berupa buku kegiatan bergambar untuk dicetak: mewarnai, komik, teka-teki, labirin, dan gunting tempel. Pilih versi yang cocok untuk ananda, lihat dulu halamannya, lalu tekan Simpan PDF."] },
   { v: "v18.2", tgl: "25 Des 2026", penting: true,
     staf: ["Tanya Kitab lebih luas: tanya jawab siap pakai bertambah dari 514 menjadi 784, termasuk aqidah, sirah, ushul fiqih, ilmu hadits, dan nahwu sharaf.", "Banyak jawaban kini memuat Penjelasan di kitab lain, jadi tidak hanya dari satu atau dua kitab.", "Lebih paham bahasa sehari-hari dan singkatan. Bisa juga bertanya siapa pengarang kitab, atau minta ayat dan hadits tentang suatu hal.", "Kitab terlihat dibuka dulu sekitar 5 detik sebelum jawaban tanpa AI tampil. Tambahan ini disusun dengan bantuan AI, perlu dicek kembali."],
     wali: ["Tanya Kitab lebih luas: tanya jawab siap pakai bertambah dari 514 menjadi 784, termasuk aqidah, sirah, ushul fiqih, ilmu hadits, dan nahwu sharaf.", "Banyak jawaban kini memuat Penjelasan di kitab lain, jadi tidak hanya dari satu atau dua kitab.", "Lebih paham bahasa sehari-hari dan singkatan. Bisa juga bertanya siapa pengarang kitab, atau minta ayat dan hadits tentang suatu hal.", "Kitab terlihat dibuka dulu sekitar 5 detik sebelum jawaban tanpa AI tampil. Tambahan ini disusun dengan bantuan AI, perlu dicek kembali."] },

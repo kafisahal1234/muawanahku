@@ -23,7 +23,7 @@ const Palet = ({ w, setW, daftar = CAT }) => html`<div class="gi-palet" role="gr
 // ---------- Mewarnai ----------
 const L = (x, y, r) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0z`;
 // tiap lembar: [nama, daerah yang bisa diwarnai, garis hiasan]
-const LEMBAR = [
+export const LEMBAR = [
   [["Ikan", ["M205 150L282 92Q262 150 282 208z", "M30 150Q80 70 160 84Q210 96 222 150Q210 204 160 216Q80 230 30 150z", "M120 88Q140 40 186 62Q176 82 178 92z", "M96 92Q76 150 96 208Q42 190 30 150Q42 110 96 92z", "M130 150Q160 124 176 150Q160 176 130 150z"], "M66 134a7 7 0 1 0 .1 0M44 168q12 8 22 2"],
     ["Balon", ["M96 24Q160 24 160 100Q156 160 96 172Q36 160 32 100Q32 24 96 24z", "M210 76Q262 76 262 138Q258 188 210 198Q162 188 158 138Q158 76 210 76z", "M86 172h20l8 14H78z", "M202 198h16l6 12h-28z", L(66, 66, 14)], "M96 186q-20 40 10 96M210 210q18 34 -14 74"],
     ["Matahari", [...urut(8, i => { const a = i * Math.PI / 4, p = (r, d) => `${(150 + r * Math.cos(a + d)).toFixed(1)} ${(150 + r * Math.sin(a + d)).toFixed(1)}`; return `M${p(88, -0.26)}L${p(136, 0)}L${p(88, 0.26)}z`; }), L(150, 150, 74)], "M122 138v10M178 138v10M118 172q32 28 64 0"]],
@@ -35,7 +35,7 @@ const LEMBAR = [
     ["Perahu", ["M30 200h240l-34 58H66z", "M146 34v154H54z", "M160 60l78 128h-78z", "M0 250q25-16 50 0t50 0 50 0 50 0 50 0 50 0v50H0z", L(248, 52, 28), "M146 34h14v166h-14z", "M108 214h84v14h-84z"], "M84 156h62M160 156h58"]],
 ];
 /** mozaik bintang: makin tinggi tingkatnya makin banyak kepingnya */
-function mozaik(n, lapis) {
+export function mozaik(n, lapis) {
   const p = (r, a) => `${(150 + r * Math.cos(a)).toFixed(1)} ${(150 + r * Math.sin(a)).toFixed(1)}`, d = [], s = Math.PI * 2 / n, R = 138;
   for (let j = lapis; j >= 1; j--) { const a0 = j % 2 ? 0 : s / 2, r0 = R * (j - 1) / lapis + (j === 1 ? 0 : 0), r1 = R * j / lapis, rm = (r0 + r1) / 2; for (let i = 0; i < n; i++) { const a = a0 + i * s - Math.PI / 2;
     if (j === 1) d.push(`M150 150L${p(rm, a - s / 2)}L${p(r1, a)}L${p(rm, a + s / 2)}z`); else { d.push(`M${p(r0, a)}L${p(rm, a - s / 2)}L${p(r1, a)}L${p(rm, a + s / 2)}z`); d.push(`M${p(r1, a)}L${p(rm, a + s / 2)}L${p(r1, a + s)}A${r1.toFixed(1)} ${r1.toFixed(1)} 0 0 0 ${p(r1, a)}z`); } } }
@@ -79,7 +79,7 @@ function Titik({ q, ok, benar, coba }) {
     <svg viewBox="-4 -4 108 108" role="img" aria-label=${habis ? q.n : `${t.length} titik, titik berikutnya nomor ${(n + 1) * q.x}`}>${habis ? html`<path class="jadi" d=${"M" + t.map(p => p.join(" ")).join("L") + "z"} fill=${q.w} />` : null}<path d=${n ? "M" + t.slice(0, n).map(p => p.join(" ")).join("L") : "M0 0"} class="gr" />
       ${habis ? null : t.map((p, i) => { const dx = p[0] - 50, dy = p[1] - 50, d = Math.hypot(dx, dy) || 1, a = 6.4; return html`<g key=${i} class=${i < n ? "ok" : i === n ? "kini" : ""}><circle cx=${p[0]} cy=${p[1]} r=${i === n ? 3.6 : 2.4} /><text x=${Math.max(0, Math.min(100, p[0] - dx / d * a))} y=${Math.max(2, Math.min(99, p[1] - dy / d * a)) + 2} text-anchor="middle">${(i + 1) * q.x}</text></g>`; })}</svg></div>`;
 }
-const pecah = (t, n) => { let l = t.map(p => [...p]); while (l.length < n) { let j = 0, m = 0; l.forEach((p, i) => { const b = l[(i + 1) % l.length], d = Math.hypot(b[0] - p[0], b[1] - p[1]); if (d > m) { m = d; j = i; } }); if (m < 13) break; const a = l[j], b = l[(j + 1) % l.length]; l.splice(j + 1, 0, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]); } return l; };
+export const pecah = (t, n) => { let l = t.map(p => [...p]); while (l.length < n) { let j = 0, m = 0; l.forEach((p, i) => { const b = l[(i + 1) % l.length], d = Math.hypot(b[0] - p[0], b[1] - p[1]); if (d > m) { m = d; j = i; } }); if (m < 13) break; const a = l[j], b = l[(j + 1) % l.length]; l.splice(j + 1, 0, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]); } return l; };
 
 // ---------- Gosok dan tebak ----------
 function Gosok({ q, ok, salah, benar, coba }) {
