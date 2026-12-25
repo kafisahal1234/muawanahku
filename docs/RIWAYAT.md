@@ -881,3 +881,5 @@ v9.38 juga: menu **saling terhubung** — hasil Sambung Ayat → Al-Qur'an / taf
 **v17.9 Ihya': Kitab al-Khauf war-Raja'** (25 Des 2026): n 1634–1692, `khf1`–`khf2`, `jg01`–`jg17`; matan yang menempel sesudah takhrij dipulihkan lewat `potong_jk13.txt`.
 
 **v17.10 Ihya': Kitab al-Faqr waz-Zuhd** (25 Des 2026): n 1693–1756, `fqr1`–`fqr2`, `jh01`–`jh12`; potongan matan di `potong_jk14.txt`.
+
+**v18.1 Ihya': Kitab at-Tauhid wat-Tawakkul** (25 Des 2026): n 1757–1820, `twk1`–`twk2`, `ji01`–`ji20`; potongan matan di `potong_jk15.txt`.
