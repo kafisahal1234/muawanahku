@@ -879,3 +879,5 @@ v9.38 juga: menu **saling terhubung** — hasil Sambung Ayat → Al-Qur'an / taf
 **v17.7 (25 Des 2026), judul kalem** (permintaan pemilik): judul selalu memakai teks Arab; judul Indonesia hanya saat halaman diterjemahkan (kitab tanpa terjemah: keterangan kecil). Bingkai pita dan kotak dibuang, tulisan berwarna kitab dengan garis pendek.
 
 **v17.9 Ihya': Kitab al-Khauf war-Raja'** (25 Des 2026): n 1634–1692, `khf1`–`khf2`, `jg01`–`jg17`; matan yang menempel sesudah takhrij dipulihkan lewat `potong_jk13.txt`.
+
+**v17.10 Ihya': Kitab al-Faqr waz-Zuhd** (25 Des 2026): n 1693–1756, `fqr1`–`fqr2`, `jh01`–`jh12`; potongan matan di `potong_jk14.txt`.
