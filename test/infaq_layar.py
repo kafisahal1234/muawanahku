@@ -65,7 +65,7 @@ async def main():
             await g.evaluate("__nav.home()"); await g.evaluate("__nav.go('infaqAdmin')"); await g.wait_for_timeout(500); cek(nama + " tamu: data infaq tertutup", await g.locator(".ia").count() == 0); await c.close()
         await asyncio.gather(tamu("hp", 390, 844, "terang"), tamu("gelap", 360, 740, "gelap"), tamu("pc", 1366, 860, "terang"))
         await asyncio.gather(ajakan("hp", 390, 844, "terang", "wali", "t002"), ajakan("hp_gelap", 390, 844, "gelap", "staff", "ugi"), ajakan("pc", 1366, 860, "terang", "staff", "admin"))
-        await asyncio.gather(alur("hp", 390, 844, "terang", "wali", "t002"), alur("hp_gelap", 390, 844, "gelap", "staff", "ugi"), alur("kecil", 320, 640, "terang", "wali", "t002"), alur("pc", 1366, 860, "terang", "staff", "admin"), alur("pc_gelap", 1366, 860, "gelap", "wali", "t002"),
+        await asyncio.gather(alur("hp", 390, 844, "terang", "wali", "t002"), alur("hp_gelap", 390, 844, "gelap", "staff", "ugi"), alur("kecil", 320, 640, "terang", "wali", "t002"), alur("pc", 1366, 860, "terang", "staff", "ugi"), alur("pc_gelap", 1366, 860, "gelap", "wali", "t002"),
             tertutup("aplikasi iPhone", "wali", "t002", "Mozilla/5.0 (iPhone) MuawanahQuiOS"))
         await b.close()
     print("SALAH", len(salah)); [print(x) for x in salah]
