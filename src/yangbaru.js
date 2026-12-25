@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v18.9", tgl: "25 Des 2026", penting: false,
+    staf: ["Menu baru di tab Akun: Infaq Pengembangan MuawanahQu, sukarela lewat QRIS. Aplikasi tetap gratis untuk semua."],
+    wali: ["Menu baru di tab Akun: Infaq Pengembangan MuawanahQu, sukarela lewat QRIS. Aplikasi tetap gratis untuk semua."] },
   { v: "v18.8", tgl: "25 Des 2026", penting: false,
     staf: ["Tanya Kitab tanpa AI: bank soal bertambah dari 784 menjadi 1.197 tanya jawab, dengan ribuan cara bertanya baru. Yang baru banyak dari Fathul Qarib dan Riyadhus Shalihin: thaharah, sholat, zakat, puasa, haji, jual beli, nikah, jenazah, adab, dan akhlak. Ringkasannya disusun dengan bantuan AI dan perlu dicek ustadz."],
     wali: ["Tanya Kitab: bank soal bertambah menjadi 1.197 tanya jawab, dan lebih banyak cara bertanya yang dimengerti."] },
