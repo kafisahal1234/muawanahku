@@ -5,7 +5,7 @@ import { useState, useEffect } from "preact/hooks";
 import { html } from "./ui.js";
 
 export const gerakDiam = () => typeof matchMedia === "undefined" || matchMedia("(prefers-reduced-motion:reduce)").matches;
-const TIAP = 1650; // ms per bagian: lembarnya sempat terlihat membalik (1,05 dtk) lalu terbaca sebentar
+const TIAP = 1250; // ms per bagian (v18.2 sedikit lebih cepat): lembarnya membalik 0,82 dtk lalu terbaca sebentar
 // teks satu bagian: halaman kanan (awal) lalu halaman kiri (lanjutan); teks pendek cukup di halaman kanan
 function duaHalaman(d) {
   const w = String((d && d.ar) || "").replace(/\s+/g, " ").trim().split(" ").filter(Boolean).slice(0, 110), t = w.length > 56 ? 56 : w.length > 14 ? Math.ceil(w.length / 2) : w.length;
@@ -46,14 +46,14 @@ export const ringkasJejak = j => (j && j.dapat.length ? { n: j.dapat.length, k: 
 // Jawaban AI datang bergumpal; ditulis per kata dengan tempo rata supaya terbaca seperti tulisan yang mengalir.
 const rapiAlir = s => { s = s.replace(/\[S?\d*$/, ""); return (s.match(/\*\*/g) || []).length % 2 ? s + "**" : s; };
 export function pengalir(tulis, mulai) {
-  let penuh = "", n = 0, t = 0, cepat = 7;
+  let penuh = "", n = 0, t = 0, cepat = 5.5;
   const langkah = () => {
     if (document.hidden) { if (n < penuh.length) { n = penuh.length; tulis(rapiAlir(penuh)); } return; }
     if (n >= penuh.length || Date.now() < mulai) return;
     n = Math.min(penuh.length, n + Math.max(8, Math.ceil((penuh.length - n) / cepat))); const sp = penuh.slice(n).search(/\s/); n = sp < 0 ? penuh.length : n + sp; tulis(rapiAlir(penuh.slice(0, n)));
   };
   return {
-    isi(s) { s = s || ""; if (!s) { if (n) { n = 0; tulis(""); } penuh = ""; return; } if (n && !s.startsWith(penuh.slice(0, n))) n = 0; penuh = s; if (gerakDiam()) { n = s.length; return tulis(rapiAlir(s)); } if (!t) t = setInterval(langkah, 70); },
+    isi(s) { s = s || ""; if (!s) { if (n) { n = 0; tulis(""); } penuh = ""; return; } if (n && !s.startsWith(penuh.slice(0, n))) n = 0; penuh = s; if (gerakDiam()) { n = s.length; return tulis(rapiAlir(s)); } if (!t) t = setInterval(langkah, 60); },
     async habis() { cepat = 3; for (let i = 0; i < 24 && n < penuh.length && !document.hidden; i++) await new Promise(r => setTimeout(r, 70)); clearInterval(t); },
     henti() { clearInterval(t); }
   };

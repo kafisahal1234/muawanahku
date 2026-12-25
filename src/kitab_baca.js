@@ -18,6 +18,7 @@ import { gulirEl } from "./gulir.js";
 import { sedangBelajar, tandaiSelesai } from "./belajar_data.js"; // v9.23
 import { useTemaKitab, TombolTema } from "./tema_kitab.js"; // v8.55
 import { kitabById } from "./maktabah_data.js";
+import { KITAB_TEKS } from "./kitab_teks.js";
 import { warnaKitab } from "./sampul.js";
 import { daftarVideo, KartuV } from "./video.js";
 import { daftarArtikel, ArtikelItem } from "./artikel.js";
@@ -37,7 +38,13 @@ export function useKitab(k) {
 }
 export const kitabSiap = k => { const p = paket(paketDari(k)); return p ? p[k] : null; };
 // v8.67: kitab tersebar di beberapa paket (PAKET_KITAB di paragraf.js). muatKitab(k) = paket kitab itu saja; tanpa k = semuanya.
-export const isiKitab = () => Object.assign({}, ...PAKET_KITAB.map(n => paket(n) || {}));
+const _teks = {};
+export const muatTeks = k => _teks[k] || (_teks[k] = fetch(`kitab/${k}.json?v=${KITAB_TEKS[k].v}`).then(r => { if (!r.ok) throw 0; return r.json(); }).then(d => (_teks[k].isi = d), e => { delete _teks[k]; throw e; }));
+export const teksSiap = k => (_teks[k] && _teks[k].isi) || null;
+// kitab besar yang ikut dibaca Tanya Kitab (yang sudah diterjemahkan): kunci = id kitab di Maktabah
+export const TEKS_TANYA = { "r-nurulyaqin": "nurulyaqin", "r-iqna": "iqna" };
+const teksTanya = () => Object.fromEntries(Object.entries(TEKS_TANYA).map(([k, t]) => [k, teksSiap(t)]).filter(x => x[1]));
+export const isiKitab = () => Object.assign({}, ...PAKET_KITAB.map(n => paket(n) || {}), teksTanya());
 export const semuaKitabSiap = () => PAKET_KITAB.every(n => paket(n));
 export const muatKitab = k => Promise.all((k ? [paketDari(k)] : PAKET_KITAB).map(n => muatPaket(n).then(p => { if (p.bank) pasangBank(p.bank); return p; }).catch(() => null))).then(isiKitab);
 

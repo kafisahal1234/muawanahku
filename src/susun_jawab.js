@@ -9,10 +9,10 @@ export const tanpaRujuk = s => String(s || "").replace(/\s*\[S\d+\]/g, "");
 const polos = s => tanpaRujuk(s).replace(/\*\*(.+?)\*\*/g, "$1").trim();
 
 // jenis bagian dilihat dari judulnya, supaya boleh/tidak boleh dan langkah langsung terbaca tanpa membaca semuanya
-const JENIS = [["istilah", /^(arti )?istilah/i], ["mazhab", /^(pendapat|perbedaan|perbandingan|menurut)\b.*mazhab|^(4|empat) mazhab/i], ["indo", /^(praktik di indonesia|menurut buku kemenag)/i], ["contoh", /^contoh/i], ["simpul", /^(kesimpulan|kesimpulannya|ringkasnya|jadi)\b/i], ["fokus", /^untuk pertanyaan ini/i],
+const JENIS = [["istilah", /^(arti )?istilah/i], ["mazhab", /^(pendapat|perbedaan|perbandingan|menurut)\b.*mazhab|^(4|empat) mazhab/i], ["indo", /^(praktik di indonesia|menurut buku kemenag)/i], ["contoh", /^contoh/i], ["luas", /^penjelasan di kitab lain/i], ["simpul", /^(kesimpulan|kesimpulannya|ringkasnya|jadi)\b/i], ["fokus", /^untuk pertanyaan ini/i],
   ["bukan", /^(yang )?(tidak (boleh|sah)\b(?! dan)|dilarang|dihindari|kesalahan yang dihindari|haram\b(?! atau| dan)|jangan)/i], ["ya", /^(yang )?(tetap )?(boleh\b(?! dan| atau| tidak)|dibolehkan|halal\b(?! dan| atau))/i]];
 const jenisJudul = j => (JENIS.find(x => x[1].test(j)) || ["biasa"])[0];
-const URUT = { fokus: 0, biasa: 1, ya: 1, bukan: 1, contoh: 2, mazhab: 3, indo: 4, simpul: 5, istilah: 6 };
+const URUT = { fokus: 0, biasa: 1, ya: 1, bukan: 1, contoh: 2, luas: 2.5, mazhab: 3, indo: 4, simpul: 5, istilah: 6 };
 
 // teks → { inti, bagian: [{ j, jenis, isi: [{ t, no?, anak?, k? }] }] }; k = nama di depan titik dua (mazhab, istilah, lembaga)
 // kutipan = potongan kitab tanpa inti (tiap judul nama kitabnya); alir = masih ditulis AI, urutannya jangan dipindah-pindah
@@ -32,7 +32,7 @@ export function susunJawab(t, { kutipan, alir } = {}) {
   }
   if (!inti && !kutipan && bagian.length && !bagian[0].j && bagian[0].isi[0] && bagian[0].isi[0].t && !bagian[0].isi[0].btr) inti = bagian[0].isi.shift().t;
   const utuh = bagian.filter(x => x.isi.length);
-  for (const x of utuh) { const bernama = x.isi.every(y => y.t && /^\**[^:.]{2,48}:\**\s/.test(y.t)); if (/^(istilah|mazhab|indo)$/.test(x.jenis) || (x.jenis !== "contoh" && bernama && x.isi.length > 1 && !x.isi.some(y => y.no))) { x.isi = x.isi.map(y => { const m = /^\**([^:]{2,60}?)\**:\**\s+(.*)$/.exec(y.t || ""); return m ? { ...y, k: m[1], t: m[2] } : y; }); if (x.jenis === "biasa" && x.isi.every(y => y.k)) x.jenis = "pasangan"; } }
+  for (const x of utuh) { const bernama = x.isi.every(y => y.t && /^\**[^:.]{2,48}:\**\s/.test(y.t)); if (/^(istilah|mazhab|indo|luas)$/.test(x.jenis) || (x.jenis !== "contoh" && bernama && x.isi.length > 1 && !x.isi.some(y => y.no))) { x.isi = x.isi.map(y => { const m = /^\**([^:]{2,140}?)\**:\**\s+(.*)$/.exec(y.t || ""); return m ? { ...y, k: m[1], t: m[2] } : y; }); if (x.jenis === "biasa" && x.isi.every(y => y.k)) x.jenis = "pasangan"; } }
   return { inti: inti.replace(/^\*\*(.+?)\*\*(?=\s*(\[S\d+\]\s*)*$)/, "$1"), bagian: utuh.map((x, i) => [x, i]).sort((p, q) => (alir ? 0 : (URUT[p[0].jenis] ?? 1) - (URUT[q[0].jenis] ?? 1)) || p[1] - q[1]).map(x => x[0]) };
 }
 
@@ -50,13 +50,14 @@ const bagianIstilah = l => (l.length ? `**Arti istilah**\n${l.map(k => `- ${ISTI
 
 // soal di bank / masalah fiqih → teks tersusun. ruj = tanda rujukan inti, lengkap = seluruh pendapat mazhab (halaman soal & PDF)
 export const judulIndo = m => (m.bab === "tajwid" ? "Menurut buku Kemenag" : "Praktik di Indonesia"); // rujukan resmi: bacaan dari Lajnah Pentashihan Mushaf, amalan dari NU/Muhammadiyah/MUI
-export function teksSoal(m, { ruj = "", lengkap } = {}) {
+export function teksSoal(m, { ruj = "", lengkap, luas = [] } = {}) {
   const v = m.vonis || {}, mz = MAZHAB.filter(([k]) => v[k] || (lengkap && m.mazhab && m.mazhab[k])), daftar = (l, urut) => l.map((x, i) => `${urut ? i + 1 + "." : "-"} ${x}`).join("\n");
   const inti = m.ringkas || (m.syafii || [])[0] || "", jelas = (m.syafii || []).filter(x => x !== inti);
   const l = [`**${inti}**${ruj ? " " + ruj : ""}`,
     jelas.length ? `**Penjelasan mazhab Syafi'i**\n${jelas.join("\n")}` : "",
     (m.rinci || []).length ? `**Rinciannya**\n${m.rinci.map(([j, t]) => `- ${j.replace(/:/g, ",")}: ${t}`).join("\n")}` : "",
     ...(m.poin || []).map(([j, x, urut]) => `**${j}**\n${daftar(x, urut)}`),
+    luas.length ? `**Penjelasan di kitab lain**\n${luas.map(([j, t]) => `- ${j.replace(/:/g, ",")}: ${t}`).join("\n")}` : "",
     m.dalil ? `**Dalilnya**\n${m.dalil}` : "",
     (m.contoh || []).length ? `**Contoh**\n${daftar(m.contoh)}` : "",
     mz.length > 1 ? `**Pendapat 4 mazhab**\n${mz.map(([k, n]) => `- ${n}: ${(lengkap && m.mazhab && m.mazhab[k]) || v[k]}`).join("\n")}` : "",
