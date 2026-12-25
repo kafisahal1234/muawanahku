@@ -8593,7 +8593,7 @@ html[data-tema=gelap] .mk-baca .mk-tamat span{color:#F2D27A}
 .sj-luas dt{font-size:13.5px;line-height:1.45;font-weight:700;color:var(--tk-hijau)}
 .sj-luas dd{margin:3px 0 0}
 
-/* v18.8 infaq pengembangan aplikasi */
+/* v18.9 infaq pengembangan aplikasi */
 .inf-awal{display:flex;gap:12px;align-items:center}.inf-awal p{margin:0;line-height:1.5}
 .inf-ic{flex:none;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:#E3F3EA;color:#0B7A45}
 .inf-isi{display:flex;align-items:center;gap:8px;min-height:60px;padding:0 16px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font-size:21px;font-weight:700}.inf-isi:focus-within{border-color:#0B7A45}.inf-isi.kurang{border-color:#C9500D}.inf-isi span{color:var(--mut)}.inf-isi input{flex:1;min-width:0;border:0;outline:0;background:none;color:inherit;font:inherit;padding:12px 0}.inf-isi input::placeholder{font-weight:500;font-size:16px;color:var(--mut)}
