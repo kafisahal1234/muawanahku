@@ -18,6 +18,8 @@ import { logUbah, hapusData } from "./s_koreksi.js";
 import { siapkanStempel } from "./stempel.js";
 import { ajuanMenunggu } from "./izin_aju.js";
 import { ringkasSehat, bolehLihatSehat } from "./sehat_data.js"; // v19.8 cek kesehatan bulanan
+import { aksesBap, bapRentang, sehatBulan } from "./rekap_pimpinan.js"; // v19.9 Mudir & Yayasan: rekap saja
+import { rekapPimpinan } from "./cek_sehat.js";
 import { TINDAKAN, tindakanById, namaTindakan, saranTindakan, suratUntukBap, buatSurat, siapSurat, nomorIzin, nomorBap, selesaiSkorsing } from "./surat.js";
 
 const inPondok = (p, sid) => { const s = L.santriById(sid); return s && (!p || L.pondokOfSantri(s) === p); };
@@ -28,7 +30,7 @@ export function Kesantrian({ pondok }) {
   const p = pondok === "all" ? null : (pondok || pondokSaya());
   const iz = L.izinAktif().filter(i => inPondok(p, i.santri));
   const lambat = iz.filter(L.terlambat);
-  const bln = L.today().slice(0, 7), bap = all("bap").filter(b => inPondok(p, b.santri) && (b.tanggal || "").startsWith(bln));
+  const bln = L.today().slice(0, 7), bap = aksesBap() ? all("bap").filter(b => inPondok(p, b.santri) && (b.tanggal || "").startsWith(bln)) : { length: bapRentang(p ? [p] : null, { dari: bln + "-01", sampai: L.today() }).n };
   const ro = !me().adminPenuh && (!p || !me().roles.includes("wadir_kesantrian"));
   const aju = ajuanMenunggu().filter(a => inPondok(p, a.santri)).length; // v19.8 pengajuan izin wali lewat aplikasi
   // v19.8 satu arti "sedang sakit" (L.sakitAktif); catatan > 7 hari tanpa tanda sembuh perlu dikonfirmasi
@@ -39,6 +41,7 @@ export function Kesantrian({ pondok }) {
       { ic: "chart", w: "purple", t: "Rekap Kesantrian", d: "Ringkasan izin, pelanggaran, mutaba'ah, dan MOTD. Bulanan, tengah semester, semester.", go: () => nav.go("rekapKesantrian", { pondok: p }) },
       { ic: "door", w: "coral", t: "Izin & Pelanggaran", d: "Daftar izin / pulang santri (aktif & selesai), poin pelanggaran, dan BAP terbaru.", n: iz.length, nl: "sedang izin", tone: lambat.length ? "red" : iz.length ? "gold" : "", go: () => nav.go("gabung", { jenis: "izinPelanggaran", pondok: p }) },
       { ic: "moon", w: "indigo", t: "Asrama & Mutaba'ah", d: "Ibadah, adab, dan ceklis musyrif per asrama.", go: () => nav.go("rekapAsrama") },
+      !bolehLihatSehat(me()) && rekapPimpinan(me()) ? (() => { const r = sehatBulan(p ? [p] : null, bln); return { ic: "sehat", w: "teal", t: "Cek Kesehatan Bulanan", d: "Rekap angka tiap bulan, tanpa nama santri.", n: r.ada ? r.merah + r.kuning : null, nl: r.ada ? `perlu perhatian · ${r.dicek} dari ${r.total} dicek` : "", tone: r.merah ? "red" : r.kuning ? "gold" : "", go: () => nav.go("cekSehat") }; })() : null,
       bolehLihatSehat(me()) ? (() => { const rs = ringkasSehat(me(), p ? [p] : null); return { ic: "sehat", w: "teal", t: "Cek Kesehatan Bulanan", d: "Berat, tinggi, IMT, tekanan darah, gula darah, dan keluhan santri tiap bulan.", n: rs.ditandai.length, nl: `perlu perhatian · ${rs.dicek} dari ${rs.total} dicek`, tone: rs.merah.length ? "red" : rs.ditandai.length ? "gold" : "", go: () => nav.go("cekSehat", { tab: "rekap" }) }; })() : null,
       { ic: "award", w: "gold", t: "Prestasi & Lomba", d: "Capaian santri di dalam dan luar pondok, bisa ditulis di rapor.", go: () => nav.go("prestasi", { p }) },
       { ic: "user", w: "blue", t: "Histori Santri", d: "Cari satu santri: poin, riwayat izin, BAP, dan catatannya.", go: () => nav.go("histori", { pondok: p }) },
@@ -278,8 +281,10 @@ export function RekapPelanggaran({ pondok, gabung: g }) {
   return html`<${SubHeader} title=${g ? g.t : "Rekap Pelanggaran"} sub=${pondok ? "Dari BAP · Pondok " + pondok : "Dari BAP · semua pondok"}>${g ? g.seg : null}</${SubHeader}><div class="wrap">
     <p class="rp-sekat">Evaluasi ${L.periodeRange("bulanan").label}</p>
     <${Evaluasi} judulLuar=${false} ev=${denganLalu(x => evKesantrian(L.santriList().filter(s => !pondok || L.pondokOfSantri(s) === pondok), x), "bulanan", L.periodeRange("bulanan"))} />
-    <${Section} t="Poin tertinggi" /><${Card}>${rows.length ? html`<div class="list">${rows.map(({ s, p }) => html`<${Row} name=${s.nama} sub=${`BAP ${p.bap} poin · MOTD ${p.motd} poin`} right=${html`<${Pill} t=${p.total + " poin"} tone="red" />`} onClick=${() => nav.go("santri", { sid: s.id, tab: "catatan" })} />`)}</div>` : html`<${Empty} t="Belum ada pelanggaran tercatat." icon="check" />`}</${Card}>
-    <${Section} t="BAP terbaru" /><${Card}>${bap.length ? html`<div class="list">${bap.map(b => html`<${Row} name=${L.santriAman(b.santri).nama} sub=${`${b.pelanggaranNama} · ${L.fmtTgl(b.tanggal)}`} right=${html`<${Pill} t=${b.poin + " poin"} tone="red" />`} onClick=${() => nav.go("bapView", { id: b.id })} />`)}</div>` : html`<${Empty} t="Belum ada BAP." />`}</${Card}></div>`;
+    ${!aksesBap() ? html`<${Card}><p class="small">Nama santri, poin per santri, dan rincian BAP dipegang para Wadir dan wali asrama. Di akun ini tampil rekap angkanya saja.</p></${Card}>` : null}
+    ${aksesBap() ? html`<${Section} t="Poin tertinggi" />` : null}${aksesBap() ? html`<${Card}>${rows.length ? html`<div class="list">${rows.map(({ s, p }) => html`<${Row} name=${s.nama} sub=${`BAP ${p.bap} poin · MOTD ${p.motd} poin`} right=${html`<${Pill} t=${p.total + " poin"} tone="red" />`} onClick=${() => nav.go("santri", { sid: s.id, tab: "catatan" })} />`)}</div>` : html`<${Empty} t="Belum ada pelanggaran tercatat." icon="check" />`}</${Card}>` : null}
+    ${aksesBap() ? html`<${Section} t="BAP terbaru" /><${Card}>${bap.length ? html`<div class="list">${bap.map(b => html`<${Row} name=${L.santriAman(b.santri).nama} sub=${`${b.pelanggaranNama} · ${L.fmtTgl(b.tanggal)}`} right=${html`<${Pill} t=${b.poin + " poin"} tone="red" />`} onClick=${() => nav.go("bapView", { id: b.id })} />`)}</div>` : html`<${Empty} t="Belum ada BAP." />`}</${Card}>` : null}
+    </div>`;
 }
 
 export function RekapMotd({ pondok }) {

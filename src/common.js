@@ -20,7 +20,8 @@ export const me = () => (nav.user && nav.user.kind === "staff" ? penuhkan(staffB
 export const has = r => { const m = me(); return !!m && m.roles.includes(r); };
 // v19.8 rincian BAP (kronologi, bukti, jenis pelanggaran): pimpinan & wali asrama santri itu; wali santri hanya ananda.
 // Sama dengan aturan database mk_bap (wali asrama di database boleh membaca semua asrama; layar membatasi ke asramanya).
-export const PIMPINAN_BAP = ["wadir_tahfidz", "wadir_kurikulum", "wadir_kesantrian", "mudir", "yayasan", "admin"];
+// v19.9 (pengguna): Mudir & Yayasan hanya menerima rekap; rincian BAP dipegang para Wadir.
+export const PIMPINAN_BAP = ["wadir_tahfidz", "wadir_kurikulum", "wadir_kesantrian", "admin"];
 export function bolehBap(s) {
   if (!s) return false; if (nav.user && nav.user.kind === "wali") return nav.user.id === s.id;
   const m = me(); if (!m) return false;

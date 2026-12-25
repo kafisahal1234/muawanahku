@@ -76,6 +76,7 @@ import * as TS from "./s_tahsin.js";
 import * as KH from "./s_khidmah.js";
 import * as LP from "./s_laporan.js";
 import * as RPT from "./s_rapat.js";
+import "./rekap_pimpinan.js"; // v19.9 rekap angka untuk Mudir & Yayasan (ditulis otomatis oleh akun pemegang rincian)
 import * as NT from "./notif.js";
 import { siapkanStempel } from "./stempel.js";
 import { lengkapiFotoPoster } from "./potong.js";

@@ -527,6 +527,27 @@ await cek("staf tandai dirinya tidak dihapus? ubah status sendiri ditolak", asse
   await cek("Wadir Kesantrian tulis catatan sakit", assertSucceeds(setDoc(doc(wk, "mk_kesehatan/wk1"), { santri: "s001", mulai: "2026-12-01" })));
   await cek("Wadir Kesantrian baca cek kesehatan", assertSucceeds(getDocs(collection(wk, "mk_cekSehat"))));
   await cek("Wadir Kesantrian tulis cek kesehatan", assertSucceeds(setDoc(doc(wk, "mk_cekSehat/s002_2027-01"), { santri: "s002", bb: 41 })));
+  // v19.9 Mudir & Yayasan hanya menerima rekap: rincian BAP/cek kesehatan ditolak, mk_rekapPimpinan boleh dibaca
+  await env.withSecurityRulesDisabled(async c => { const d = c.firestore();
+    await setDoc(doc(d, "mk_staffEdit/mdr"), { username: "mdr", roles: ["mudir"], nama: "Mudir" }); await setDoc(doc(d, "mk_akun/mdr"), { hash: H("mdr", "mdr123") });
+    await setDoc(doc(d, "mk_staffEdit/yys"), { username: "yys", roles: ["yayasan"], nama: "Yayasan" }); await setDoc(doc(d, "mk_akun/yys"), { hash: H("yys", "yys123") });
+    await setDoc(doc(d, "mk_rekapPimpinan/29_2026-12"), { pondok: "29", bulan: "2026-12", bap: { hari: {}, asrama: {}, santri: 0 }, ts: 1 }); });
+  const md = env.authenticatedContext("mdr1").firestore(), yy = env.authenticatedContext("yys1").firestore();
+  await cek("sesi Mudir", assertSucceeds(setDoc(doc(md, "mk_sesi/mdr1"), { jenis: "staff", u: "mdr", h: H("mdr", "mdr123"), sid: "mdr" })));
+  await cek("sesi Yayasan", assertSucceeds(setDoc(doc(yy, "mk_sesi/yys1"), { jenis: "staff", u: "yys", h: H("yys", "yys123"), sid: "yys" })));
+  await cek("Mudir baca BAP ditolak (v19.9)", assertFails(getDocs(collection(md, "mk_bap"))));
+  await cek("Mudir tulis BAP ditolak (v19.9)", assertFails(setDoc(doc(md, "mk_bap/md1"), { santri: "s001", tanggal: "2026-12-01" })));
+  await cek("Yayasan baca BAP ditolak (v19.9)", assertFails(getDocs(collection(yy, "mk_bap"))));
+  await cek("Mudir baca cek kesehatan ditolak (v19.9)", assertFails(getDocs(collection(md, "mk_cekSehat"))));
+  await cek("Mudir baca catatan sakit ditolak (v19.9)", assertFails(getDocs(collection(md, "mk_kesehatan"))));
+  await cek("Mudir baca rekap pimpinan", assertSucceeds(getDocs(collection(md, "mk_rekapPimpinan"))));
+  await cek("Yayasan baca rekap pimpinan", assertSucceeds(getDocs(collection(yy, "mk_rekapPimpinan"))));
+  await cek("Mudir tulis rekap pimpinan ditolak", assertFails(setDoc(doc(md, "mk_rekapPimpinan/29_2026-11"), { pondok: "29", bulan: "2026-11", ts: 1 })));
+  await cek("Wadir Kesantrian tulis rekap pimpinan", assertSucceeds(setDoc(doc(wk, "mk_rekapPimpinan/29_2026-11"), { pondok: "29", bulan: "2026-11", bap: { hari: { "2026-11-02": [1, 0, 0, 5] } }, ts: 1 })));
+  await cek("rekap pimpinan berisi nama ditolak", assertFails(setDoc(doc(wk, "mk_rekapPimpinan/29_2026-10"), { pondok: "29", bulan: "2026-10", nama: ["x"], ts: 1 })));
+  await cek("petugas tulis rekap pimpinan", assertSucceeds(setDoc(doc(pt, "mk_rekapPimpinan/29_2026-09"), { pondok: "29", bulan: "2026-09", sehat: { total: 1, dicek: 1 }, ts: 1 })));
+  await cek("guru biasa baca rekap pimpinan ditolak", assertFails(getDocs(collection(s, "mk_rekapPimpinan"))));
+  await cek("wali baca rekap pimpinan ditolak", assertFails(getDocs(collection(wl, "mk_rekapPimpinan"))));
   await cek("guru biasa baca cek kesehatan ditolak", assertFails(getDocs(collection(s, "mk_cekSehat"))));
   await cek("guru biasa baca cermin sakit", assertSucceeds(getDocs(collection(s, "mk_sakit"))));
   await cek("guru biasa tulis cermin sakit ditolak", assertFails(setDoc(doc(s, "mk_sakit/a6"), { santri: "s001", mulai: "2026-12-01", sembuh: "", dicek: "", ts: 1 })));

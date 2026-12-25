@@ -9,8 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
-  { v: "v19.9", tgl: "25 Des 2026", penting: false,
-    staf: ["Menu Kesehatan Santri dihapus. Santri yang sakit cukup dicatat Sakit (S) saat absen, dan pemeriksaan kesehatan memakai Cek Kesehatan Bulanan."],
+  { v: "v19.9", tgl: "25 Des 2026", penting: true,
+    staf: ["Menu Kesehatan Santri dihapus. Santri yang sakit cukup dicatat Sakit (S) saat absen, dan pemeriksaan kesehatan memakai Cek Kesehatan Bulanan.",
+      "Mudir dan Yayasan kini menerima rekap angka pelanggaran dan cek kesehatan per pondok, tanpa nama santri. Rinciannya dipegang para Wadir dan wali asrama."],
     wali: [] },
   { v: "v19.8", tgl: "25 Des 2026", penting: true,
     staf: ["Data pelanggaran dan catatan sakit santri kini hanya bisa dibuka pimpinan (termasuk Wadir Kesantrian), wali asrama, dan petugas kesehatan.",
