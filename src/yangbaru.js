@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v19.5", tgl: "25 Des 2026", penting: false,
+    staf: ["Kalimat di halaman Infaq dibuat lebih umum dan ringkas."],
+    wali: [] },
   { v: "v19.4", tgl: "25 Des 2026", penting: false,
     staf: ["Halaman infaq: nama wajib ditulis dan bisa disembunyikan, nomor HP dan email boleh kosong, dan bukti pembayaran bisa diunggah.", "Infaq yang sudah diterima tampil di Beranda semua ustadz dan wali.", "Khusus Admin: bukti pembayaran dibaca AI, lalu diberi tanda Bukti cocok atau Bukti berbeda."],
     wali: ["Halaman infaq: nama bisa disembunyikan, nomor HP dan email boleh kosong, dan bukti pembayaran bisa diunggah.", "Infaq yang sudah diterima tampil di Beranda."] },
