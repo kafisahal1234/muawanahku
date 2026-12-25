@@ -176,8 +176,9 @@ export function KuisPeta() {
 }
 
 // ---------- daftar cerita dan pilah ----------
+export const DaftarCerita = () => html`<div class="pt-cerita">${CERITA.map(c => { const b = bintangPt("cerita", c.id); return html`<button type="button" key=${c.id} style=${`--kw:${c.w}`} onClick=${() => mainkan("cerita", c.id)}><span class="gb"><${Adegan} g=${c.kaver} /></span><span class="nm"><b>${c.n}</b><small>${c.ket}</small>${b ? html`<${Bintang} n=${b} s=${17} />` : null}</span></button>`; })}</div>`;
 export function KuisCerita() {
-  useApp(); return html`<div class="kl qz pt" style="--kw:#7A3B62"><${Panggung} judul="Cerita Pilihan"><${Pemandu}>Kamu yang menentukan jalan ceritanya.</${Pemandu}></${Panggung}><div class="wrap qz-isi"><div class="pt-cerita">${CERITA.map(c => { const b = bintangPt("cerita", c.id); return html`<button type="button" key=${c.id} style=${`--kw:${c.w}`} onClick=${() => mainkan("cerita", c.id)}><span class="gb"><${Adegan} g=${c.kaver} /></span><span class="nm"><b>${c.n}</b><small>${c.ket}</small>${b ? html`<${Bintang} n=${b} s=${17} />` : null}</span></button>`; })}</div></div></div>`;
+  useApp(); return html`<div class="kl qz pt" style="--kw:#7A3B62"><${Panggung} judul="Cerita Pilihan"><${Pemandu}>Kamu yang menentukan jalan ceritanya.</${Pemandu}></${Panggung}><div class="wrap qz-isi"><${DaftarCerita} /></div></div>`;
 }
 export function KuisPilah() {
   useApp(); usePaketGambar(); return html`<div class="kl qz pt" style="--kw:#C2571A"><${Panggung} judul="Pilah Kartu"><${Pemandu}>Seret tiap kartu ke keranjang yang benar.</${Pemandu}></${Panggung}><div class="wrap qz-isi"><div class="pt-rak">${PILAH.map(c => { const b = bintangPt("pilah", c.id); return html`<button type="button" key=${c.id} style=${`--kw:${c.w}`} onClick=${() => mainkan("pilah", c.id)}><span class="gb" aria-hidden="true"><${Gb} n=${c.gb} /></span><b>${c.n}</b>${b ? html`<${Bintang} n=${b} s=${15} />` : html`<small>${c.i.length} kartu</small>`}</button>`; })}</div></div></div>`;

@@ -58,3 +58,8 @@ Gaya harakat: sukun pada huruf mad (`فِيْ`, `الدِّيْنِ`), alif keci
 - Draf harakat bisa dibantu `tools/kitab/draf.py` dan `tools/kitab/tulis.py` seperti Fathul Qarib.
 - Terbit juga: Kitab Dzammil Ghurur / Tipu Daya (v16.1, n 1397–1445, `ghr0`–`ghr2`, `jd01`–`jd10`), sumber JK000001 baris 54210–55897, potongan di `potong_jk10.txt`. Rubu' al-muhlikat selesai. Berikutnya Kitab At-Taubah (rubu' al-munjiyat) mulai sekitar baris 55897, n mulai 1446.
 - Terbit juga: Kitab At-Taubah (v16.4, n 1446-1526, `tbt1`-`tbt4`, `je01`-`je26`), sumber JK000001 baris 55897-58468, potongan di `potong_jk11.txt`. Berikutnya Kitab Ash-Shabr wasy-Syukr mulai sekitar baris 58468, n mulai 1527.
+
+- Terbit juga: Kitab Ash-Shabr wasy-Syukr (v17.3, n 1527–1633, `sbr1`–`sbr3`, `jf01`–`jf30`), sumber JK000001 baris 58468–61991, potongan di `potong_jk12.txt`. Perhatian: jangan membuang segmen takhrij utuh saat menyiapkan sumber, karena matan sering menempel sesudahnya. Berikutnya Kitab al-Khauf war-Raja' mulai sekitar baris 61991, n mulai 1634.
+- Terbit juga: Kitab al-Khauf war-Raja' (v17.9, n 1634–1692, `khf1`–`khf2`, `jg01`–`jg17`), sumber JK000001 baris 61991–64195, potongan di `potong_jk13.txt`. Berikutnya Kitab al-Faqr waz-Zuhd mulai sekitar baris 64196, n mulai 1693.
+- Terbit juga: Kitab al-Faqr waz-Zuhd / Fakir dan Zuhud (v17.10, n 1693–1756, `fqr1`–`fqr2`, `jh01`–`jh12`). Sumber JK000001 baris 64196–66632, potongan di `potong_jk14.txt`. Berikutnya Kitab at-Tauhid wat-Tawakkul mulai baris 66633, n mulai 1757.
+- Terbit juga: Kitab at-Tauhid wat-Tawakkul / Tauhid dan Tawakal (v18.1, n 1757–1820, `twk1`–`twk2`, `ji01`–`ji20`). Sumber JK000001 baris 66633–68845, potongan di `potong_jk15.txt`. Berikutnya Kitab al-Mahabbah mulai baris 68846, n mulai 1821.

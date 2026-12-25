@@ -73,7 +73,7 @@ export function lingkup() {
 const ALIAS = { halaqah: "tahfidz", hafalan: "tahfidz", kbm: "mapel", motd: "pelanggaran", kes: "pelanggaran" };
 const pengampu = (mp, k) => (L.jadwalAll().find(j => j.mapel === mp && j.kelas === k) || {}).guru || ((L.pengampu(mp, k) || {}).id);
 const totalSemua = list => list.reduce((n, s) => n + L.barisTotal(L.hafalan(s)), 0);
-// v17.0 penanda kelengkapan absen (rumus kehadiran tetap: hadir ÷ sesi yang sudah diabsen)
+// v19.8 penanda kelengkapan absen (rumus kehadiran tetap: hadir ÷ sesi yang sudah diabsen)
 const BL = l => (l.kurang ? " (data belum lengkap)" : "");
 
 // Tabel rekap (untuk unduhan): ringkasan per kelompok + rincian per santri

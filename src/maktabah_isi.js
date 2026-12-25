@@ -77,9 +77,31 @@ function isiHalaman(m, d) {
       n: f.n, bab: b.j, babAr: b.ar, judul: f.j, judulAr: f.ar, kait: { k: "safinah", n: f.f, t: "Matan Safinah" },
       blok: f.isi.map(x => x.s ? { bait: x.s, tr: x.tr, syair: 1 } : { ar: x.ar, tr: x.tr }) })));
   }
-  if (m.src === "paket" && ["aqidah", "baiquniyah", "waraqat", "nukhbah", "ajurumiyah", "tashrif", "hikam", "hidayah", "umdah", "nashaih", "lubb", "adabdunya", "nawabigh", "minhajul"].includes(m.k)) { // v9.52: satu halaman = satu bab
+  if (m.src === "paket" && ["aqidah", "baiquniyah", "waraqat", "nukhbah", "ajurumiyah", "tashrif", "hikam", "hidayah", "umdah", "lubb", "adabdunya", "nawabigh", "minhajul"].includes(m.k)) { // v9.52: satu halaman = satu bab
     return d.fasal.map(f => ({ n: f.n, bab: f.j, babAr: f.ar, judul: f.j, judulAr: f.ar,
       blok: f.isi.map((x, i) => x.s ? { bait: x.s, no: m.k === "aqidah" || m.k === "baiquniyah" ? d.fasal.slice(0, f.n).reduce((a, y) => a + y.isi.length, 0) + i + 1 : 0, syair: m.k === "aqidah" || m.k === "baiquniyah" ? 0 : 1, tr: x.tr } : { ar: x.ar, tr: x.tr, ...(x.r ? { r: x.r } : null) }) }));
+  }
+  if (m.src === "paket" && m.k === "nashaih") { // satu halaman = satu halaman cetakan (d.hlm: [halaman, paragraf, kata ke-, huruf terjemah ke-])
+    const par = d.fasal.flatMap(f => f.isi.map((x, i) => ({ ...x, f, i }))), dipakai = new Set();
+    return d.hlm.map(([hlm, p, w, c], x) => {
+      const [, q, wq, cq] = d.hlm[x + 1] || [0, par.length, 0, 0], blok = []; let kepala = null, mulai = null;
+      for (let j = p; j <= q && j < par.length; j++) {
+        if (j === q && !wq) break;
+        const y = par[j], kata = y.ar.split(/\s+/), dari = j === p ? w : 0, ke = j === q ? wq : kata.length, td = j === p ? c : 0, tk = j === q ? cq : y.tr.length;
+        if (!dari && !y.i) { mulai = y.f; if (blok.length) blok.push({ ar: y.f.ar, jd: 1 }); else kepala = y.f; }
+        blok.push({ ar: kata.slice(dari, ke).join(" "), tr: y.tr.slice(td, tk).trim() });
+      }
+      const f = mulai || par[p].f, ke = mulai && !dipakai.has(f.n) ? 0 : 1;
+      if (mulai) dipakai.add(f.n);
+      return { n: ke ? 1000 + hlm : f.n, hlm, bab: f.j, babAr: f.ar, judul: f.j, judulAr: kepala ? f.ar : "", ke, blok: (d.penuh && d.penuh[hlm]) || blok, sumber: `Halaman ${hlm} cetakan` };
+    });
+  }
+  if (m.src === "paket" && m.k === "futuhat") { // satu halaman = satu halaman cetakan, dinomori dari 1
+    return d.hal.map((h, i) => {
+      const [bab, babAr] = h.hlm < 181 ? ["Mukadimah pensyarah", "مُقَدِّمَةُ الشَّارِحِ"] : ["Cabang-cabang iman", "الْفُتُوْحَاتُ الْمَدَنِيَّةُ فِي الشُّعَبِ الْإِيْمَانِيَّةِ"];
+      const ke = h.hlm === 179 || h.hlm === 181 ? 0 : 1;
+      return { n: i + 1, bab, babAr, judul: bab, judulAr: "", ke, blok: h.blok };
+    });
   }
   if (m.src === "paket" && m.k === "ayyuhal") { // halaman pendek berjudul, dikelompokkan per pokok nasihat
     return d.bagian.flatMap(b => b.fasal.map(n => d.fasal.find(f => f.n === n)).filter(Boolean).map(f => ({

@@ -18,8 +18,8 @@ export const soalBab = id => MASALAH.filter(m => m.bab === id);
 export const SUB_TAJWID = ["Nun, mim, dan dengung", "Panjang bacaan (mad)", "Makhraj dan sifat", "Tebal dan tipis", "Berhenti dan memulai", "Idgham antarhuruf", "Dasar tajwid"];
 const judulBab = id => (BAB_FQ.find(x => x.id === id) || {}).judul;
 const JENIS = {
-  fiqih: { chip: ["sholat", "thaharah", "adabquran", "tajwid", "adabilmu", "hati", "puasa", "muamalah", "nikah", "makanan", "zakat", "jenazah", "haji", "waris", "qadha", "jinayat"], nama: judulBab, ambil: soalBab,
-    harian: ["sholat", "thaharah", "adabquran", "hati", "puasa", "muamalah", "adabilmu", "nikah", "makanan", "zakat"], simpan: "mq:fq-harian", jumlah: () => MASALAH.length },
+  fiqih: { chip: ["sholat", "thaharah", "adabquran", "tajwid", "adabilmu", "hati", "aqidah", "sirah", "puasa", "muamalah", "nikah", "makanan", "zakat", "jenazah", "haji", "waris", "ushul", "hadits", "lughah", "qadha", "jinayat"], nama: judulBab, ambil: soalBab,
+    harian: ["sholat", "thaharah", "adabquran", "hati", "puasa", "muamalah", "adabilmu", "nikah", "aqidah", "makanan", "sirah", "zakat"], simpan: "mq:fq-harian", jumlah: () => MASALAH.length },
   tajwid: { chip: SUB_TAJWID, nama: s => s.replace(/ \(.*/, ""), ambil: s => soalBab("tajwid").filter(m => m.sub === s), harian: SUB_TAJWID, simpan: "mq:tj-tanya", jumlah: () => soalBab("tajwid").length },
 };
 // lima soal yang berganti tiap hari, masing-masing dari topik berbeda

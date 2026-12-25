@@ -83,7 +83,7 @@ export function TombolKabarIzin({ i }) {
   return html`<div class="mt12"><${Btn} kind=${telat ? "danger" : "outline"} icon="chat" onClick=${() => bukaWaWali(s.hpWali, teks)}>${i.status !== "aktif" ? "Kabari wali: sudah kembali" : telat ? "Tanyakan wali: belum kembali" : "Kabari wali tentang izin ini"}</${Btn}></div>`;
 }
 export function TombolKabarBap({ b }) {
-  const s = L.santriById(b.santri); if (!s || !me() || !adaWa(s) || !bolehBap(s)) return null; // v17.0 hanya pimpinan & wali asrama
+  const s = L.santriById(b.santri); if (!s || !me() || !adaWa(s) || !bolehBap(s)) return null; // v19.8 hanya pimpinan & wali asrama
   return html`<div class="mt12"><${Btn} kind="outline" icon="chat" onClick=${() => bukaWaWali(s.hpWali, pesan.bap(s, b))}>Kabari wali tentang pelanggaran ini</${Btn}></div>`;
 }
 

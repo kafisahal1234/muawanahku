@@ -1,4 +1,4 @@
-// v17.0 Cek Kesehatan Bulanan santri (permintaan pemilik: BB, TB, tekanan darah, gula darah, keluhan; IMT dihitung otomatis).
+// v19.8 Cek Kesehatan Bulanan santri (permintaan pemilik: BB, TB, tekanan darah, gula darah, keluhan; IMT dihitung otomatis).
 // Layar: cekSehat {aid?, bulan?, tab?} (daftar & rekap per bulan), cekSehatIsi {sid, bulan} (isian satu santri),
 // KartuCekSehat (rincian santri, tab Catatan), CekSehatWali (menu Izin akun wali). Hitungan di sehat_data.js.
 // Terpisah dari catatan sakit (mk_kesehatan). Catatan petugas tidak pernah tampil untuk wali. Tanpa notifikasi berisi data kesehatan.

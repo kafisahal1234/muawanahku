@@ -5,7 +5,8 @@ import { html, nav, useApp, Icon, Sheet, Confirm } from "./ui.js";
 import { toast, uid } from "./store.js";
 import { Kepala } from "./tajwid_game.js";
 import { useTemaKitab, TombolTema } from "./tema_kitab.js";
-import { muatKitab, kitabSiap, isiKitab } from "./kitab_baca.js";
+import { muatKitab, kitabSiap, isiKitab, muatTeks, teksSiap, TEKS_TANYA } from "./kitab_baca.js";
+import { teksSoalPerlu } from "./bank_tanya.js";
 import { layarLebar } from "./common.js";
 import { siapkanHurufKitab } from "./huruf_kitab.js";
 import { JejakKitab, catatJejak, ringkasJejak, pengalir, gerakDiam } from "./jejak_kitab.js"; // v8.70
@@ -17,7 +18,7 @@ import { SusunJawab, TombolJawab, LembarPdf, Pengingat, PengingatAtas, WajibPaha
 import { PENGINGAT } from "./pengingat.js";
 import { Terkait, siapkanTerkait } from "./terkait.js";
 import { kirimUmpan, UmpanTurun } from "./s_pengetahuan.js";
-import { susunBertahap, tanyaKitabAI, jawabLokal, jawabanTetap, sapaan, buangRujukan, labelSumber, cariBank, kataDicari, cariTanya, cocokTegas, cocokKira } from "./tanya_kitab.js";
+import { susunBertahap, susulKitab, tanyaKitabAI, jawabLokal, jawabanTetap, sapaan, buangRujukan, labelSumber, kataDicari, cariTanya, cocokTegas, cocokTepat, cocokKira } from "./tanya_kitab.js";
 import { MASALAH, masalahFq, babFq } from "./fiqih_peta.js";
 import { PilihSoal, BarisSoal, KotakTanya, Soal, Jawab, useSaran } from "./tanya_bagian.js"; // v8.61
 import { fmtTgl } from "./logic.js";
@@ -40,15 +41,34 @@ export function siapkanBank() {
     const [, dzikir, terjemah] = await Promise.all([muatKitab(), muatDzikir().catch(() => null), muatTerjemah().catch(() => null)]);
     if (!kitabSiap("safinah")) throw new Error("Kitab belum bisa dimuat. Periksa internet lalu coba lagi.");
     _isi = { kitab: isiKitab(), dzikir }; const ix = await susunBertahap({ ..._isi, terjemah });
-    if (dzikir && terjemah && kitabSiap("riyadh")) _bank = ix; // belum lengkap → disusun lagi lain kali
+    if (dzikir && terjemah && kitabSiap("riyadh")) { _bank = ix; susulTeks(); } // belum lengkap → disusun lagi lain kali
     return ix;
   })().finally(() => { _janji = null; }));
 }
+
+// v18.2 Nurul Yaqin dan Al-Iqna' besar: diunduh setelah bank utama siap, lalu ikut dicari. Gagal (tanpa sinyal) → dicoba lagi saat bertanya berikutnya
+let _susul = null, _lengkap = false;
+function susulTeks() {
+  if (_susul || _lengkap || !_bank || luring()) return; const l = Object.values(TEKS_TANYA);
+  _susul = Promise.all(l.map(k => muatTeks(k).catch(() => null))).then(async h => { _isi.kitab = isiKitab(); await susulKitab(_bank, { ..._isi, terjemah: null }); _lengkap = h.every(Boolean); }).catch(() => { }).finally(() => { _susul = null; });
+}
+// v18.2 bank tanya jawab bisa menjawab sebelum indeks pencarian selesai disusun (di HP lambat bisa puluhan detik).
+// Pertanyaan yang meminta doa, ayat, atau hadits tetap menunggu indeks karena jawabannya dicari di sana.
+const KOSONG = { D: [], pos: new Map(), len: new Float32Array(0), rata: 1 }, BUTUH_INDEKS = /\b(doa|do'a|dzikir|zikir|bacaan|bacaannya|niat|ayat|had[ie](ts|st|s|th)|dalil|sur(ah|at)|qs)\b/i;
+async function jawabAwal(t, m) {
+  if (_bank || (!m && BUTUH_INDEKS.test(t))) return null; siapkanBank().catch(() => { });
+  const [, dzikir] = await Promise.all([muatKitab(), muatDzikir().catch(() => null)]); if (!kitabSiap("safinah")) return null; _isi = _isi || { kitab: isiKitab(), dzikir };
+  const coba = () => (m ? jawabanTetap(KOSONG, m, _isi) : jawabLokal(KOSONG, t, _isi)); let h = coba(); const s = m || (h.bank && masalahFq(h.bank)); if (s && await tungguDalil(s)) h = coba();
+  return h.status === "langsung" && h.sumber.length ? h : null;
+}
+// dalil soal ini ada di kitab besar yang belum terunduh: ditunggu sebentar, paling lama 6 detik
+async function tungguDalil(m) { const l = teksSoalPerlu(m).filter(k => !teksSiap(k)); if (!l.length || luring()) return false; await Promise.race([Promise.all(l.map(k => muatTeks(k).catch(() => null))), tunggu(6000)]); _isi.kitab = isiKitab(); return l.some(teksSiap); }
 
 // ---------- percakapan (di luar layar, agar tidak putus saat membuka kitab) ----------
 // jejak = yang sedang dicari & dibaca (JejakKitab); segarId = jawaban yang baru saja jadi (bagiannya muncul berurutan)
 const C = { akun: "", id: null, msgs: [], sibuk: false, tahap: "", stop: false, ke: 0, jejak: null, segarId: "" };
 const jejakBaru = kata => ({ mulai: Date.now(), kata: kata || [], dapat: [] });
+const LAMA_BUKA = 5000;
 const tunggu = ms => new Promise(r => setTimeout(r, ms));
 const pendengar = new Set(); const segar = () => pendengar.forEach(f => f());
 const cekAkun = () => { if (C.akun !== akun()) { C.ke++; Object.assign(C, { akun: akun(), id: null, msgs: [], sibuk: false, tahap: "", stop: false }); } };
@@ -63,6 +83,7 @@ const SAMBUNG = /^\s*(kalau|kalo|klo|bagaimana kalau|gimana kalau|terus|trus|lal
 // bank = id soal di bank tanya jawab: dijawab saat itu juga dari kitabnya, tanpa memakai jatah AI
 const soalPas = t => MASALAH.find(m => m.t === t);
 // ganti = id jawaban "Pilih yang dimaksud": jawaban pilihan menggantikannya di bawah pertanyaan asli, tidak menambah giliran baru
+const sebabTanpaAI = () => (!aiKitab() ? (nav.user && nav.user.kind === "tamu" ? "Dijawab tanpa AI." : "Jawaban AI belum tersedia di sini.") : luring() ? "Sedang tanpa sinyal." : sisaJatah() <= 0 ? "Jatah jawaban AI hari ini sudah habis." : "");
 async function kirimTanya(teks, bank, ganti) {
   const t = String(teks || "").trim().slice(0, 1200); if (!t || C.sibuk) return;
   cekAkun(); const giliran = ++C.ke, masih = () => giliran === C.ke;
@@ -75,13 +96,17 @@ async function kirimTanya(teks, bank, ganti) {
   let hasil;
   if (sp) { await tunggu(gerakDiam() ? 0 : 350); if (!masih()) return; C.sibuk = false; C.tahap = ""; C.jejak = null; isi({ ...sp, alir: undefined }); return simpan(); } // sapaan & terima kasih: tidak perlu mencari di kitab
   try {
+    const awal = !mauAI && (!bank || (masalahFq(bank) || {}).bank) && !lama.length ? await jawabAwal(t, bank && masalahFq(bank)) : null; if (!masih()) return;
+    if (awal) { jejak({ dapat: awal.sumber.filter(x => x.ar) }); hasil = { ...awal, sebab: bank ? "" : sebabTanpaAI() }; const sisa = gerakDiam() || document.hidden ? 0 : C.jejak.mulai + LAMA_BUKA - Date.now(); if (sisa > 0) await tunggu(sisa); if (!masih()) return; }
+    else {
     const [ix, sisa0] = await Promise.all([siapkanBank(), mauAI ? cekJatah() : 0]), pakaiAI = mauAI && sisa0 > 0; if (!masih()) return;
-    if (!pakaiAI) jejak({ dapat: bank && masalahFq(bank) ? jawabanTetap(ix, masalahFq(bank), _isi).sumber : cariBank(ix, t, { maks: 6 }).map(x => x.d) });
-    let sebab = bank ? "" : !aiKitab() ? (nav.user && nav.user.kind === "tamu" ? "Dijawab tanpa AI." : "Jawaban AI belum tersedia di sini.") : luring() ? "Sedang tanpa sinyal." : sisaJatah() <= 0 ? "Jatah jawaban AI hari ini sudah habis." : "";
+    susulTeks(); if (bank && !pakaiAI) await tungguDalil(masalahFq(bank)); if (!masih()) return;
+    if (!pakaiAI && bank && masalahFq(bank)) jejak({ dapat: jawabanTetap(ix, masalahFq(bank), _isi).sumber }); // yang terbuka hanya kitab yang menjawab
+    let sebab = bank ? "" : sebabTanpaAI();
     if (pakaiAI) {
       try {
         C.tahap = "Membaca kitab…"; segar();
-        const alir = pengalir(s => { if (masih()) isi({ t: s }); }, C.jejak.mulai + (gerakDiam() ? 0 : 900));
+        const alir = pengalir(s => { if (masih()) isi({ t: s }); }, C.jejak.mulai + (gerakDiam() ? 0 : 600));
         const h = await tanyaKitabAI({ ix, tanya: t, riwayat: lama, ngobrol: o => ngobrolAI({ ...o, gratis: true }), muatTafsir, berhenti: () => C.stop || !masih(), onTahap: s => { if (masih()) { C.tahap = s; segar(); } }, onJejak: o => { if (o.cari) alir.isi(""); jejak(o); }, onTeks: s => { if (masih()) alir.isi(s); } }).catch(e => { alir.henti(); throw e; });
         if (C.stop || !masih()) alir.henti(); else await alir.habis();
         if (!masih()) return;
@@ -90,11 +115,13 @@ async function kirimTanya(teks, bank, ganti) {
         pakaiJatah();
       } catch (e) { if (!masih()) return; if (C.stop) hasil = { t: "_Jawaban dihentikan._", status: "henti", sumber: [], lanjut: [], henti: 1 }; else { sebab = bolehKelolaBuku() && e && e.asli ? "Jawaban AI belum bisa dipakai. " + e.message.replace(/[^.!?]$/, "$&.") : "Jawaban AI sedang tidak tersedia."; if (e && e.asli) catatGalat(e.asli, { layar: "tanyaKitab" }); } }
     }
-    if (!hasil) { const m = bank && masalahFq(bank), lalu = [...lama].reverse().find(x => x.r === "u"); hasil = m ? jawabanTetap(ix, m, _isi) : jawabLokal(ix, t, _isi);
-      if (!m && lalu && !hasil.bank && !sapaan(lalu.t)) { const h = jawabLokal(ix, lalu.t + " " + t, _isi); if (h.status === "langsung" && (!h.kira || SAMBUNG.test(t))) hasil = h; } // "kalau perempuan bagaimana?" → digabung dengan pertanyaan sebelumnya
+    if (!hasil) { const m = bank && masalahFq(bank), lalu = [...lama].reverse().find(x => x.r === "u"); const jawab = () => { hasil = m ? jawabanTetap(ix, m, _isi) : jawabLokal(ix, t, _isi);
+      if (!m && lalu && !hasil.bank && !sapaan(lalu.t)) { const h = jawabLokal(ix, lalu.t + " " + t, _isi); if (h.status === "langsung" && (!h.kira || SAMBUNG.test(t))) hasil = h; } }; // "kalau perempuan bagaimana?" → digabung dengan pertanyaan sebelumnya
+      jawab(); if (!m && hasil.bank && await tungguDalil(masalahFq(hasil.bank))) jawab(); if (!masih()) return;
+      if (!m) jejak({ dapat: hasil.sumber.filter(x => x.ar) }); // kitab yang menjadi jawabannya ikut terbuka
       hasil = { ...hasil, sebab };
-      // kitabnya sempat terlihat dibaca; jawaban dari HP sebenarnya sudah jadi, jadi cukup sebentar
-      const sisa = gerakDiam() || document.hidden ? 0 : C.jejak.mulai + (m ? 1700 : 2500) - Date.now(); if (sisa > 0) await tunggu(sisa); if (!masih()) return; }
+      // v18.2 permintaan pemilik: jawaban tanpa AI terbuka 5 detik setelah bertanya, supaya kitabnya terlihat dibaca dulu; pilihan soal lebih singkat
+      const sisa = gerakDiam() || document.hidden ? 0 : C.jejak.mulai + (hasil.status === "pilihan" ? 2500 : LAMA_BUKA) - Date.now(); if (sisa > 0) await tunggu(sisa); if (!masih()) return; } }
   } catch (e) { if (!masih()) return; hasil = { t: (e && e.message) || "Kitab belum bisa dibuka. Coba lagi.", err: 1, sumber: [], lanjut: [] }; }
   const baca = !bank && !hasil.err ? ringkasJejak(C.jejak) : null;
   C.sibuk = false; C.tahap = ""; C.jejak = null; C.segarId = idA; isi({ ...hasil, alir: undefined, ...(dipilih ? { kira: t } : {}), ...(baca ? { baca } : {}) }); simpan();
@@ -106,7 +133,7 @@ export const lanjutTanya = (id, q) => nav.go("tanyaKitab", { q, dari: id, t: Dat
 async function mulaiDari(id, q) {
   baru(); cekAkun(); const giliran = C.ke, m = masalahFq(id), idA = uid("m"); if (!m) return kirimTanya(q);
   Object.assign(C, { sibuk: true, tahap: "Membuka kitab…", jejak: jejakBaru(kataDicari(m.t)), msgs: [{ id: uid("m"), r: "u", t: m.t }, { id: idA, r: "a", t: "", alir: 1 }] }); segar();
-  try { const ix = await siapkanBank(); if (giliran !== C.ke) return; C.msgs = C.msgs.map(x => (x.id === idA ? { ...x, ...jawabanTetap(ix, m, _isi), alir: undefined } : x)); }
+  try { const ix = await siapkanBank(); await tungguDalil(m); if (giliran !== C.ke) return; C.msgs = C.msgs.map(x => (x.id === idA ? { ...x, ...jawabanTetap(ix, m, _isi), alir: undefined } : x)); }
   catch (e) { if (giliran !== C.ke) return; C.msgs = []; }
   C.sibuk = false; kirimTanya(q);
 }
@@ -134,7 +161,7 @@ function Dalil({ m, samping, tutup, onRujuk }) {
 const _idT = new Map();
 function idTerkait(m, tanya) {
   if (m.bank) return m.bank; if (m.lokal || m.henti || !/^(langsung|penerapan)$/.test(m.status || "")) return "";
-  if (!_idT.has(tanya)) { const l = cariTanya(tanya); _idT.set(tanya, l[0] && (cocokTegas(l[0]) || cocokKira(l)) ? l[0].m.id : ""); }
+  if (!_idT.has(tanya)) { const l = cariTanya(tanya); _idT.set(tanya, l[0] && (cocokTegas(l[0]) || cocokTepat(l) || cocokKira(l)) ? l[0].m.id : ""); }
   return _idT.get(tanya);
 }
 // v9.39 asal jawaban dijelaskan apa adanya: dari mana, siapa yang menyusun, dan cara melaporkan yang keliru

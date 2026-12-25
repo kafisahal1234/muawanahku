@@ -17,7 +17,7 @@ import { evKesantrian, denganLalu } from "./evaluasi.js";
 import { logUbah, hapusData } from "./s_koreksi.js";
 import { siapkanStempel } from "./stempel.js";
 import { ajuanMenunggu } from "./izin_aju.js";
-import { ringkasSehat, bolehLihatSehat } from "./sehat_data.js"; // v17.0 cek kesehatan bulanan
+import { ringkasSehat, bolehLihatSehat } from "./sehat_data.js"; // v19.8 cek kesehatan bulanan
 import { TINDAKAN, tindakanById, namaTindakan, saranTindakan, suratUntukBap, buatSurat, siapSurat, nomorIzin, nomorBap, selesaiSkorsing } from "./surat.js";
 
 const inPondok = (p, sid) => { const s = L.santriById(sid); return s && (!p || L.pondokOfSantri(s) === p); };
@@ -30,8 +30,8 @@ export function Kesantrian({ pondok }) {
   const lambat = iz.filter(L.terlambat);
   const bln = L.today().slice(0, 7), bap = all("bap").filter(b => inPondok(p, b.santri) && (b.tanggal || "").startsWith(bln));
   const ro = !me().adminPenuh && (!p || !me().roles.includes("wadir_kesantrian"));
-  const aju = ajuanMenunggu().filter(a => inPondok(p, a.santri)).length; // v17.0 pengajuan izin wali lewat aplikasi
-  // v17.0 satu arti "sedang sakit" (L.sakitAktif); catatan > 7 hari tanpa tanda sembuh perlu dikonfirmasi
+  const aju = ajuanMenunggu().filter(a => inPondok(p, a.santri)).length; // v19.8 pengajuan izin wali lewat aplikasi
+  // v19.8 satu arti "sedang sakit" (L.sakitAktif); catatan > 7 hari tanpa tanda sembuh perlu dikonfirmasi
   const sakit = [...new Set(all("kesehatan").filter(r => inPondok(p, r.santri)).map(r => r.santri))].map(id => L.sakitAktif(id)).filter(Boolean), cekSakit = sakit.filter(L.sakitPerluKonfirmasi).length;
   return html`<${SubHeader} title=${p ? "Kesantrian · Pondok " + p : "Kesantrian · Semua pondok"} sub=${ro ? "Pemantauan" : "Wadir Kesantrian · " + me().pendek} />
     <div class="wrap"><${Card}><div class="stats"><${Stat} label="Izin aktif" value=${iz.length} sub="santri" /><${Stat} label="Belum kembali" value=${lambat.length} sub="terlambat" tone=${lambat.length ? "red" : ""} /><${Stat} label="BAP bulan ini" value=${bap.length} tone="gold" /></div></${Card}>
@@ -84,12 +84,12 @@ export function SuratIzin({ edit, aju: ajuId }) {
     return n; });
   const sw = f.santri ? L.santriAman(f.santri) : null;
   const [ask, setAsk] = useState(false);
-  // v17.0 izin lain milik santri ini yang masih berlaku dan waktunya bertumpuk dengan izin yang sedang diisi
+  // v19.8 izin lain milik santri ini yang masih berlaku dan waktunya bertumpuk dengan izin yang sedang diisi
   const tumpuk = f.santri && f.keluar && f.kembali ? L.izinAktif(f.santri).filter(i => i.id !== edit && new Date(i.keluar) < new Date(f.kembali) && new Date(f.keluar) < new Date(i.kembali)) : [];
   const save = async () => {
     setAsk(false);
     if (ed) {
-      // v17.0: hanya kolom isian surat yang ditulis (digabung); terlambat dihitung ulang dari jam tiba bila santri sudah kembali
+      // v19.8: hanya kolom isian surat yang ditulis (digabung); terlambat dihitung ulang dari jam tiba bila santri sudah kembali
       const { tiba, ...isi } = f, kembali = new Date(f.kembali).toISOString(), aktual = ed.kembaliAktual ? (tiba ? new Date(tiba).toISOString() : ed.kembaliAktual) : null;
       const baru = { ...isi, keluar: new Date(f.keluar).toISOString(), kembali, ...(aktual ? { kembaliAktual: aktual, telat: telatTiba({ kembali }, aktual) } : {}), diubah: { oleh: me().id, ts: Date.now() } };
       if (await put("izin", edit, baru, { gabung: true })) { await logUbah("ubah", "izin", edit, `Surat izin ${L.santriAman(f.santri).nama}`, ed); toast("Surat izin diperbarui. Surat ikut menyesuaikan."); nav.back(); }
@@ -129,7 +129,7 @@ export function IzinView({ id }) {
     <${TombolKoreksi} col="izin" rec=${i} label=${sk ? "Ubah / hapus skorsing" : "Ubah / hapus izin ini"} /></div>`;
 }
 
-// v17.0 jam tiba bisa diatur (bawaan: sekarang; tidak boleh sebelum jam keluar); terlambat = tiba sesudah batas kembali
+// v19.8 jam tiba bisa diatur (bawaan: sekarang; tidak boleh sebelum jam keluar); terlambat = tiba sesudah batas kembali
 export const telatTiba = (i, tiba) => !!(i && i.kembali && tiba && new Date(tiba).getTime() > new Date(i.kembali).getTime());
 export function CatatKembali() {
   useApp();
@@ -242,7 +242,7 @@ Jawab JSON: {"kronologi":"","pelanggaran_id":null}` });
 
 export function BapView({ id }) {
   useApp();
-  const b0 = get("bap", id), b = b0 && bolehBap(L.santriAman(b0.santri)) ? b0 : null; // v17.0 rincian BAP: pimpinan, wali asrama santri itu, wali santri sendiri if (!b) return html`<${SubHeader} title="BAP" /><div class="wrap"><${Empty} t="Data tidak ditemukan." /></div>`;
+  const b0 = get("bap", id), b = b0 && bolehBap(L.santriAman(b0.santri)) ? b0 : null; // v19.8 rincian BAP: pimpinan, wali asrama santri itu, wali santri sendiri if (!b) return html`<${SubHeader} title="BAP" /><div class="wrap"><${Empty} t="Data tidak ditemukan." /></div>`;
   const s = L.santriAman(b.santri), wali = nav.user && nav.user.kind === "wali", daftar = suratUntukBap(b, wali);
   return html`<${SubHeader} title="Berita Acara Pelanggaran" sub=${L.fmtTgl(b.tanggal)} />
     <div class="wrap"><${Card} title="Surat otomatis" right=${html`<${Pill} t=${daftar.length + " surat"} tone="gold" />`}><div class="list">${daftar.map(d => html`<${Row} name=${d.nama} sub=${d.ket} icon=${html`<${Icon} n="file" s=${18} />`} onClick=${() => nav.go("surat", { jenis: d.jenis, id: b.id })} />`)}</div></${Card}>

@@ -29,6 +29,7 @@ const MENU_DATA = [
   ["Tamu & aplikasi", [
     ["image", "purple", "Poster & Slogan", "Tampilan halaman tamu dan penyemangat", "tampilan", [["berandaAtur", "Poster tamu", "banner slide psb beranda"], ["sloganAdmin", "Slogan & penyemangat", "kalimat motivasi"]]],
     ["obrolan", "teal", "Tamu & Ulasan", "Daftar tamu dan penilaian aplikasi", "tamu", [["daftarTamu", "Daftar tamu", "pengunjung"], ["ulasanAdmin", "Ulasan pengguna", "bintang penilaian"]]],
+    ["heart", "green", "Data Infaq", "Pemberi, konfirmasi, dan pendapatan", null, [["infaqAdmin", "Data Infaq", "donasi pendapatan qris pemberi uang"]]],
     ["shield", "blue", "Pantauan & Riwayat", "Pengguna, galat, riwayat, laporan", "pantau", [["pantauanAplikasi", "Pantauan aplikasi", "pengguna aktif galat biaya hp"], ["logUbah", "Riwayat perubahan", "log siapa mengubah"], ["laporanIsi", "Laporan konten", "komentar story dilaporkan"]]],
   ]],
 ];
@@ -152,7 +153,7 @@ export function AkunAdmin() {
     <${Confirm} open=${!!baruSandi} title="Kata sandi awal" text=${baruSandi ? `Username ${baruSandi.u}, kata sandi awal ${baruSandi.pw}. Catat dan sampaikan langsung ke pemilik akun, lalu minta ia menggantinya lewat Akun → Ubah kata sandi. Sandi ini tidak bisa dilihat lagi setelah jendela ditutup.` : ""} yes="Sudah dicatat" onYes=${() => setBaruSandi(null)} onNo=${() => setBaruSandi(null)} />
     <${Confirm} open=${!!ask} danger title="Hapus akun ini?" text=${ask ? `${ask.nama} (${ask.username}) tidak akan bisa masuk lagi. Data yang pernah dicatatnya tetap tersimpan. Admin bisa memulihkannya.` : ""} yes="Hapus akun" onYes=${() => hapusAkun(ask)} onNo=${() => setAsk(null)} /></div>`;
 }
-const PERAN = ["yayasan", "mudir", "wadir_tahfidz", "wadir_kurikulum", "wadir_kesantrian", "guru_tahfidz", "musyrif", "guru_mapel", "petugas_kesehatan", "admin"]; // v17.0 petugas_kesehatan: cek kesehatan bulanan & catatan sakit semua santri
+const PERAN = ["yayasan", "mudir", "wadir_tahfidz", "wadir_kurikulum", "wadir_kesantrian", "guru_tahfidz", "musyrif", "guru_mapel", "petugas_kesehatan", "admin"]; // v19.8 petugas_kesehatan: cek kesehatan bulanan & catatan sakit semua santri
 function EditStaff({ e, onClose, onSandi }) {
   const [f, setF] = useState({ ...e, ajar: [...(e.ajar || [])], roles: [...(e.roles || [])], asrama: e.asrama || "" }); const [busy, setBusy] = useState(false);
   const set = (k, v) => setF({ ...f, [k]: v });

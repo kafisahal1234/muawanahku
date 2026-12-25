@@ -8,7 +8,7 @@ import { me } from "./common.js";
 import { slotStatus } from "./s_kurikulum.js";
 import { santriAlpa, santriUrusan } from "./catatan_santri.js";
 import { ajuanMenunggu } from "./izin_aju.js";
-import { ringkasSehat, bolehLihatSehat, labelBulan } from "./sehat_data.js"; // v17.0
+import { ringkasSehat, bolehLihatSehat, labelBulan } from "./sehat_data.js"; // v19.8
 
 export const pimpinanHarian = st => !!st && (st.roles || []).some(r => ["mudir", "wadir_tahfidz", "wadir_kurikulum", "wadir_kesantrian"].includes(r));
 const menit = j => { const m = String(j || "").match(/(\d{1,2})[.:](\d{2})/); return m ? +m[1] * 60 + +m[2] : 9999; };
@@ -36,12 +36,12 @@ export function keadaanHariIni(st, pd) {
   const aj = ajuanMenunggu(st).filter(a => ada.has(a.santri)); if (aj.length) tambah(true, "Pengajuan izin wali menunggu", aj.length, sebut(aj.map(nm)), () => nav.go("izinAjuan"));
   const biasa = iz.filter(i => !L.terlambat(i)); if (biasa.length) tambah(false, "Sedang izin di luar", biasa.length, sebut(biasa.map(nm)), keIzin);
   const al = santriAlpa(l); if (al.length) tambah(true, "Alpa berturut-turut", al.length, sebut(al.map(x => `${pgl(x.s)} ${x.a.n} hari`)), () => nav.go("alpaBeruntun"));
-  // v17.0 satu arti "sedang sakit" (L.sakitAktif); > 7 hari tanpa tanda sembuh = perlu ditindak (masih sakit atau sudah sembuh?)
+  // v19.8 satu arti "sedang sakit" (L.sakitAktif); > 7 hari tanpa tanda sembuh = perlu ditindak (masih sakit atau sudah sembuh?)
   const bolehSehat = new Set(santriUrusan("kesehatan").map(s => s.id)), skR = [...new Set(all("kesehatan").filter(k => ada.has(k.santri)).map(k => k.santri))].map(id => L.sakitAktif(id, tgl)).filter(Boolean);
   const keSehat = l => (l.every(r => bolehSehat.has(r.santri)) ? () => nav.go("kesehatan", { p: pd.length === 1 ? pd[0] : "all" }) : null), cek = skR.filter(L.sakitPerluKonfirmasi), sk = skR.filter(r => !L.sakitPerluKonfirmasi(r));
   if (cek.length) tambah(true, "Sakit lebih dari 7 hari, perlu dicek", cek.length, sebut(cek.map(r => `${pgl(ada.get(r.santri))} sejak ${L.fmtShort(r.mulai)}`)) + ". Masih sakit atau sudah sembuh?", keSehat(cek));
   if (sk.length) tambah(false, "Santri sakit", sk.length, sebut(sk.map(r => pgl(ada.get(r.santri)))), keSehat(sk));
-  // v17.0 cek kesehatan bulanan (hanya akun yang memegangnya: Mudir, Wadir Kesantrian, Admin). Tanda = penyaringan, bukan diagnosis.
+  // v19.8 cek kesehatan bulanan (hanya akun yang memegangnya: Mudir, Wadir Kesantrian, Admin). Tanda = penyaringan, bukan diagnosis.
   if (bolehLihatSehat(st)) { const rs = ringkasSehat(st, pd), nmS = x => pgl(x.s), keCek = () => nav.go("cekSehat", { tab: "rekap" });
     if (rs.merah.length) tambah(true, "Cek kesehatan: perlu diperiksa tenaga kesehatan", rs.merah.length, sebut(rs.merah.map(nmS)), keCek);
     const kuning = rs.ditandai.filter(x => x.nada !== "merah"); if (kuning.length) tambah(false, "Cek kesehatan: perlu dicek ulang", kuning.length, sebut(kuning.map(nmS)), keCek);

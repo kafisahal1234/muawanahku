@@ -74,7 +74,7 @@ export function Evaluasi({ ev, link = false, buka = true, judulLuar, tanpaRinci 
 // v5.47 hasil disimpan sementara (kunci + versi data) → membuka rekap yang sama lagi langsung tampil tanpa hitung ulang
 const SIMPAN_EV = new Map();
 export function EvaluasiTunda({ buat, kunci, ...rest }) {
-  // v17.0 versi data tanpa status tindak lanjut (verInti): menandai tindak lanjut tidak membuat evaluasi dihitung ulang
+  // v19.8 versi data tanpa status tindak lanjut (verInti): menandai tindak lanjut tidak membuat evaluasi dihitung ulang
   const kk = (nav.user ? nav.user.id : "") + "|" + kunci, vi = verInti(), c = SIMPAN_EV.get(kk), [ev, setEv] = useState(c && c.ver === vi ? c.ev : null);
   useEffect(() => { const c = SIMPAN_EV.get(kk); if (c && c.ver === vi) { setEv(c.ev); return; }
     let batal = false; const r = requestAnimationFrame(() => setTimeout(() => { if (!batal) { try { const e = buat(); SIMPAN_EV.set(kk, { ver: vi, ev: e }); if (SIMPAN_EV.size > 40) SIMPAN_EV.delete(SIMPAN_EV.keys().next().value); setEv(e); } catch (e) { console.warn(e); } } }, 0)); return () => { batal = true; cancelAnimationFrame(r); }; }, [kunci, vi]);

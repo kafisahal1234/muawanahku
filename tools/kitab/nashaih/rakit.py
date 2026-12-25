@@ -70,6 +70,23 @@ for x in h:
     fasal.append({"n": len(fasal), "j": x["j"], "ar": x["ar"], "isi": [{"ar": p["ar"], "tr": p["tr"], **({"r": p["r"]} if "r" in p else {})} for p in x["isi"]]})
 assert len({b["id"] for b in bagian}) == len(bagian)
 K = {"id": "nashaih", "judul": "Nashaihul 'Ibad", "ar": "نَصَائِحُ الْعِبَادِ", "satuan": "Bagian", "satuanJamak": "bagian", "bagian": bagian, "fasal": fasal}
+import importlib.util
+_s = importlib.util.spec_from_file_location("halaman", D + "halaman.py"); _m = importlib.util.module_from_spec(_s); _s.loader.exec_module(_m)
+K["hlm"], _taksir = _m.potong(fasal, D + "halaman.txt")
+print("halaman", len(K["hlm"]), "ditaksir", _taksir)
+# halaman yang disalin ulang utuh (penuh_*.txt: @halaman, A = Arab, T = terjemah) menggantikan potongan lamanya
+import glob as _g
+K["penuh"] = {}
+for _f in sorted(_g.glob(D + "penuh_*.txt")):
+    _b = None
+    for _l in open(_f, encoding="utf-8").read().split("\n"):
+        if _l.startswith("@"): _b = K["penuh"][_l[1:].strip()] = []
+        elif _l.startswith("J "): _b.append({"ar": _l[2:].strip(), "jd": 1})
+        elif _l.startswith("A "): _b.append({"ar": _l[2:].strip()})
+        elif _l.startswith("T "): assert "tr" not in _b[-1]; _b[-1]["tr"] = _l[2:].strip()
+        else: assert not _l.strip(), _l[:60]
+    assert all("tr" in x or x.get("jd") for v in K["penuh"].values() for x in v)
+print("halaman disalin utuh", len(K["penuh"]))
 open("src/kitab_nashaih.js", "w", encoding="utf-8").write(
     "// Nashaihul 'Ibad — Syekh Nawawi Al-Bantani, syarah Al-Munabbihat. Teks dari PDF kiriman; harakat & terjemah dengan bantuan AI.\n"
     "export const NASHAIH = " + json.dumps(K, ensure_ascii=False, separators=(",", ":")) + ";\n")

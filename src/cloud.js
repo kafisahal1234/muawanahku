@@ -118,7 +118,7 @@ export const diStorage = url => typeof url === "string" && url.startsWith(ALAMAT
 const enc = v => (v instanceof Date ? v : Array.isArray(v) ? v.map(x => (Array.isArray(x) ? { _arr: enc(x) } : enc(x))) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, k === "hapusPada" && typeof x === "number" ? new Date(x) : enc(x)])) : v);
 // "hapusPada" (angka ms di aplikasi) disimpan sebagai Timestamp agar dihapus otomatis oleh kebijakan TTL Firestore
 const dec = v => (Array.isArray(v) ? v.map(dec) : v && typeof v === "object" ? (typeof v.toMillis === "function" ? v.toMillis() : Object.keys(v).length === 1 && Array.isArray(v._arr) ? dec(v._arr) : Object.fromEntries(Object.entries(v).map(([k, x]) => [k, dec(x)]))) : v);
-// v17.0 penanda "hapus kolom ini" untuk tulisan sebagian (put … {gabung: true}); di Firestore menjadi deleteField()
+// v19.8 penanda "hapus kolom ini" untuk tulisan sebagian (put … {gabung: true}); di Firestore menjadi deleteField()
 export const HAPUS = "__mq_hapus__";
 // Adaptor berbentuk sama dengan db Claude: collection(n).doc(id).set/delete, collection(n).onSnapshot(cb, err)
 export async function connectFirestore(cfg) {
