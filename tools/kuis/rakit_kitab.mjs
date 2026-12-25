@@ -3,10 +3,10 @@
 import { writeFileSync } from "node:fs";
 import * as SOAL from "./kitab.mjs";
 const akar = new URL("../../src/", import.meta.url), galat = [], keluar = {}; let n = 0;
-const { SAFINAH } = await import(new URL("kitab_safinah.js", akar)), { JAZARIYAH } = await import(new URL("kitab_jazariyah.js", akar));
+const { SAFINAH } = await import(new URL("kitab_safinah.js", akar)), { JAZARIYAH } = await import(new URL("kitab_jazariyah.js", akar)), { TUHFAH } = await import(new URL("kitab_tuhfah.js", akar));
 const rata = t => (t || "").toLowerCase().replace(/[‘’`ʼ]/g, "'").replace(/\s+/g, " ");
 const teks = f => rata(JSON.stringify([f.tr, f.jelas, f.poin, f.ingat, (f.bait || []).map(b => [b.t, b.j])]));
-for (const [k, d, l] of [["safinah", SAFINAH, SOAL.SAFINAH], ["jazariyah", JAZARIYAH, SOAL.JAZARIYAH]]) {
+for (const [k, d, l] of [["safinah", SAFINAH, SOAL.SAFINAH], ["jazariyah", JAZARIYAH, SOAL.JAZARIYAH], ["tuhfah", TUHFAH, SOAL.TUHFAH]]) {
   const ada = new Set();
   keluar[k] = l.map(([f, t, benar, salah, j, dasar]) => {
     const x = d.fasal.find(y => y.n === f), o = [benar, ...salah]; n++;
