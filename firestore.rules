@@ -144,9 +144,9 @@ service cloud.firestore {
         && request.resource.data.foto is string && request.resource.data.foto.size() <= 600000 && request.resource.data.foto.matches('data:image/jpeg;base64,.*');
       allow update: if masuk() && request.resource.data == resource.data;
     }
-    // Infaq yang sudah diterima, untuk Beranda ustadz dan wali: hanya nama (atau "Hamba Allah") dan jumlah, ditulis Admin
+    // Infaq yang sudah diterima, untuk Beranda semua orang (juga tamu): hanya nama (atau "Hamba Allah") dan jumlah, ditulis Admin
     match /mk_infaqTampil/{id} {
-      allow read: if masuk();
+      allow read: if true;
       allow delete: if admin();
       allow create, update: if admin() && request.resource.data.keys().hasOnly(['nama', 'jml', 'ts']) && request.resource.data.nama is string && request.resource.data.nama.size() <= 60
         && request.resource.data.jml is int && request.resource.data.ts is number;

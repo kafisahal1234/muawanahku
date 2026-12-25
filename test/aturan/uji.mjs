@@ -624,7 +624,7 @@ await cek("staf tandai dirinya tidak dihapus? ubah status sendiri ditolak", asse
   await cek("infaq tampil memuat nomor HP ditolak", assertFails(setDoc(doc(ad, "mk_infaqTampil/i2"), { nama: "Fulan", jml: 20000, ts: 1, hp: "0812" })));
   await cek("wali baca infaq tampil", assertSucceeds(getDocs(collection(wl, "mk_infaqTampil"))));
   await cek("guru biasa baca infaq tampil", assertSucceeds(getDocs(collection(st9, "mk_infaqTampil"))));
-  await cek("tamu baca infaq tampil ditolak", assertFails(getDocs(collection(env.authenticatedContext("tamuInf").firestore(), "mk_infaqTampil"))));
+  await cek("tamu baca infaq tampil", assertSucceeds(getDocs(collection(env.authenticatedContext("tamuInf").firestore(), "mk_infaqTampil"))));
   { const bk = { foto: "data:image/jpeg;base64,AAAA", ts: 1 }, tm = env.authenticatedContext("tamuInf").firestore();
     await cek("wali kirim bukti infaq", assertSucceeds(setDoc(doc(wl, "mk_infaqBukti/i1"), bk)));
     await cek("tamu kirim bukti infaq", assertSucceeds(setDoc(doc(tm, "mk_infaqBukti/i5"), bk)));

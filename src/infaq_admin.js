@@ -2,7 +2,7 @@
 // mk_infaq/<id> {nama ≤60, sembunyi, hp ≤20, email ≤120, ket ≤200, jml, ts, peran wali|staff|tamu|admin, status baru|masuk|tidak}
 // QRIS-nya statis, jadi aplikasi tidak tahu uangnya sudah masuk: pemberi mengirim konfirmasi (status "baru"), Admin mencocokkan dengan GoPay Merchant.
 // Pendapatan = yang berstatus "masuk" saja. Identitas akun pengirim sengaja tidak disimpan, supaya nama yang ditulis hanya nama yang diisi sendiri.
-// Yang ditandai masuk disalin ke mk_infaqTampil {nama, jml, ts} (tanpa HP dan email; nama tersembunyi = "Hamba Allah") untuk Beranda ustadz dan wali.
+// Yang ditandai masuk disalin ke mk_infaqTampil {nama, jml, ts} (tanpa HP dan email; nama tersembunyi = "Hamba Allah") untuk Beranda ustadz, wali, dan tamu.
 import { useState, useEffect } from "preact/hooks";
 import { html, nav, useApp, Icon, SubHeader, Card, Btn, Field, Seg, Sheet, Empty, Confirm, Pill, Section } from "./ui.js";
 import { all, put, del, toast, uid, dengarKhusus, khususGalat } from "./store.js";
@@ -64,7 +64,7 @@ export function InfaqAdmin() {
   const bln = [...new Set(tampil.map(x => bulan(x.ts)))];
   return html`<${SubHeader} title="Data Infaq" sub="Pemberi, konfirmasi, dan pendapatan"><${Seg} small items=${[["semua", "Semua"], ["baru", `Perlu dicek${cek ? ` (${cek})` : ""}`], ["masuk", "Masuk"]]} value=${k} onChange=${v => { setK(v); setN(60); }} /></${SubHeader}><div class="wrap ia">
     <${Card} title="Pendapatan"><div class="ia-uang"><div><small>Bulan ini</small><b>${rp(jumlah(semua.filter(x => bulan(x.ts) === ini)))}</b></div><div><small>Seluruhnya</small><b>${rp(jumlah(semua))}</b></div></div>
-      <p class="ia-ket">Yang dihitung hanya yang sudah ditandai masuk. Cocokkan dulu dengan riwayat di aplikasi GoPay Merchant. Sesudah ditandai masuk, namanya tampil di Beranda ustadz dan wali.</p></${Card}>
+      <p class="ia-ket">Yang dihitung hanya yang sudah ditandai masuk. Cocokkan dulu dengan riwayat di aplikasi GoPay Merchant. Sesudah ditandai masuk, namanya tampil di Beranda ustadz, wali, dan tamu.</p></${Card}>
     ${khususGalat("infaq") ? html`<${Card}><${Empty} t="Daftar belum bisa dibuka. Pastikan aturan database terbaru sudah di-Publish." /></${Card}>`
       : !l.length && !antre.length ? html`<${Card}><${Empty} t=${k === "semua" ? "Belum ada konfirmasi. Nama pemberi muncul di sini setelah mereka menekan Kirim bukti atau Saya sudah berinfaq." : "Tidak ada di bagian ini."} icon="heart" /></${Card}>`
       : html`${antre.length ? html`<${Section} t=${`Menunggu konfirmasi (${antre.length})`} /><${Card}><div class="ia-daftar">${antre.map(baris)}</div></${Card}>` : null}
