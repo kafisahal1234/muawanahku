@@ -169,6 +169,7 @@ Layar baru: daftarkan di `SCREENS`, `BANTUAN_LAYAR` (`bantuan_layar.js`), `HALAM
 - Berlaku untuk **semua akun** (staf semua peran dan wali) kecuali disebut khusus. Menyesuaikan HP, tablet, dan PC, terang dan gelap.
 - Beranda akun: kepala hijau polos, kartu sholat, lalu Menu 2 baris (HP 7 menu + Lainnya, PC 15 + Lainnya, bisa diatur). Tab bawah gaya WhatsApp, tengah = Kabar.
 - Infaq (`src/infaq.js`): menu dan kartu harian di Beranda, pop-up saat membuka Games, Kitab, dan Tajwid (paling banyak 3 kali sehari). Tidak untuk tamu, aplikasi toko, dan Games mode Balita atau Anak-anak.
+- Data infaq (`mk_infaq`, nama dan nomor HP pemberi) hanya untuk Admin; jangan dicatat di Riwayat perubahan. Pendapatan hanya yang sudah ditandai masuk.
 - Menu Admin: daftar berkelompok di Data Master, menu mirip jadi satu halaman bertab. Tab Akun: daftar berkelompok; yang jarang dipakai ke "Lainnya", jangan dihapus.
 - **Layar tidak boleh bergeser ke samping, berkedip, atau meloncat.** Animasi hanya `transform` dan `opacity`, hormati `prefers-reduced-motion`. Jangan memasang `will-change` pada elemen yang berulang banyak, `overscroll-behavior: contain` dua arah di dalam penggeser mendatar, atau `overflow-x: hidden` pada `.app`.
 - Jangan memakai `lang="ar"` pada teks berhuruf LPMQ. Kalimat Arab di poster lewat `tools/poster/arab_path.py`.

@@ -594,6 +594,25 @@ await cek("staf tandai dirinya tidak dihapus? ubah status sendiri ditolak", asse
   await cek("guru biasa tulis kabar alumni ditolak", assertFails(setDoc(doc(st9, "mk_alumniKabar/k2"), ka)));
   await cek("wali baca kabar alumni", assertSucceeds(getDocs(collection(wl, "mk_alumniKabar"))));
   await cek("wali baca data alumni ditolak", assertFails(getDocs(collection(wl, "mk_alumni")))); }
+// v19.2 konfirmasi infaq
+{ const f = { nama: "", hp: "", ket: "", jml: 20000, ts: 1, peran: "wali", status: "baru" };
+  await cek("wali kirim infaq", assertSucceeds(setDoc(doc(wl, "mk_infaq/i1"), f)));
+  await cek("wali kirim ulang infaq yang sama", assertSucceeds(setDoc(doc(wl, "mk_infaq/i1"), f)));
+  await cek("staf kirim infaq", assertSucceeds(setDoc(doc(st9, "mk_infaq/i2"), { ...f, peran: "staff", nama: "Fulan", hp: "0812" })));
+  await cek("infaq mengaku sudah masuk ditolak", assertFails(setDoc(doc(wl, "mk_infaq/i3"), { ...f, status: "masuk" })));
+  await cek("infaq di bawah 10 ribu ditolak", assertFails(setDoc(doc(wl, "mk_infaq/i3"), { ...f, jml: 5000 })));
+  await cek("infaq mengaku staf ditolak", assertFails(setDoc(doc(wl, "mk_infaq/i3"), { ...f, peran: "staff" })));
+  await cek("infaq berkolom lain ditolak", assertFails(setDoc(doc(wl, "mk_infaq/i3"), { ...f, x: 1 })));
+  await cek("tamu kirim infaq ditolak", assertFails(setDoc(doc(env.authenticatedContext("tamuInf").firestore(), "mk_infaq/i3"), f)));
+  await cek("wali baca infaq ditolak", assertFails(getDoc(doc(wl, "mk_infaq/i1"))));
+  await cek("guru biasa baca infaq ditolak", assertFails(getDocs(collection(st9, "mk_infaq"))));
+  await cek("wali ubah infaq ditolak", assertFails(setDoc(doc(wl, "mk_infaq/i1"), { ...f, jml: 50000 })));
+  await cek("guru biasa menandai infaq ditolak", assertFails(updateDoc(doc(st9, "mk_infaq/i1"), { status: "masuk" })));
+  await cek("Admin baca infaq", assertSucceeds(getDocs(collection(ad, "mk_infaq"))));
+  await cek("Admin menandai infaq masuk", assertSucceeds(updateDoc(doc(ad, "mk_infaq/i1"), { status: "masuk" })));
+  await cek("Admin mencatat infaq", assertSucceeds(setDoc(doc(ad, "mk_infaq/i4"), { ...f, peran: "admin", status: "masuk", jml: 5000 })));
+  await cek("wali hapus infaq ditolak", assertFails(deleteDoc(doc(wl, "mk_infaq/i1"))));
+  await cek("Admin hapus infaq", assertSucceeds(deleteDoc(doc(ad, "mk_infaq/i4")))); }
 // v9.38 papan juara kuis
 { const tj = env.authenticatedContext("tamuJ").firestore(), pj = { nama: "Fulan", peran: "tamu", poin: 40, pekan: "2026-12-21", urut: 202612210000040, ts: 1 };
   await cek("tamu ikut papan umum", assertSucceeds(setDoc(doc(tj, "mk_papanUmum/tamuJ"), pj)));
