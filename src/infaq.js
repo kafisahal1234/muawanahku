@@ -62,7 +62,7 @@ const LS_HARI = "mq:infaq-tutup", LOKAL = typeof location !== "undefined" && /^(
 const ditutupHariIni = () => { try { return localStorage.getItem(LS_HARI) === ymdWib(); } catch (e) { return false; } };
 export function KartuInfaq() {
   const [tutup, setTutup] = useState(ditutupHariIni); if (tutup || !infaqTampil()) return null;
-  return html`<div class="inf-kartu"><button type="button" class="inf-buka" onClick=${() => nav.go("infaq")}><span class="inf-ic"><${Icon} n="heart" s=${20} /></span><span><b>Bantu pengembangan MuawanahQu</b><small>Infaq sukarela lewat QRIS</small></span></button>
+  return html`<div class="inf-kartu"><button type="button" class="inf-buka" onClick=${() => nav.go("infaq")}><span class="inf-hati"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M12 20.6s-7.6-4.7-9.5-9.6A5.3 5.3 0 0 1 12 7.2 5.3 5.3 0 0 1 21.5 11C19.6 15.9 12 20.6 12 20.6z" /></svg></span><span class="inf-kt"><b>Bantu pengembangan MuawanahQu</b><small>Infaq sukarela lewat QRIS</small></span><span class="inf-cta">Infaq</span></button>
     <button type="button" class="inf-x" aria-label="Tutup, tampilkan lagi besok" onClick=${() => { try { localStorage.setItem(LS_HARI, ymdWib()); } catch (e) { } setTutup(true); }}><${Icon} n="x" s=${18} /></button></div>`;
 }
 const LS_KALI = "mq:infaq-kali", MAKS = 3; // jumlah pop-up hari ini di perangkat ini: "2026-12-25:2"
