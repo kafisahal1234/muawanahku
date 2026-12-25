@@ -8,6 +8,7 @@ import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { html, useApp, SubHeader, Card, Seg, Icon, Kerangka, Empty } from "./ui.js";
 import { S, get, all } from "./store.js";
 import * as L from "./logic.js";
+import { aksesBap } from "./rekap_pimpinan.js";
 import { DATA } from "./data.js";
 
 export const BOBOT = [["th", "Total hafalan", 15], ["uj", "Ujian tahfidz", 15], ["cp", "Target hafalan semester", 15], ["mp", "Nilai mapel", 40], ["mt", "Mutaba'ah", 15]];
@@ -53,6 +54,11 @@ const fmt = v => (v == null ? "—" : (Math.round(v * 10) / 10).toLocaleString("
 const medali = n => (n === 1 ? "emas" : n === 2 ? "perak" : n === 3 ? "perunggu" : "");
 
 export function RankingPrestasi() {
+  useApp();
+  if (!aksesBap()) return html`<${SubHeader} title="Ranking Prestasi" /><div class="wrap"><${Card}><${Empty} t="Peringkat dihitung bersama poin pelanggaran santri, jadi dibuka di akun Wadir Kurikulum, Wadir Kesantrian, dan Admin." icon="star" /></${Card}></div>`; // v19.9 Mudir & Yayasan: rekap saja
+  return html`<${RankingIsi} />`;
+}
+function RankingIsi() {
   useApp();
   const sm = L.semesterKini(), [jenis, setJenis] = useState(L.today() <= sm.mid ? "mid" : "semester"), [kls, setKls] = useState("umum"), [buka, setBuka] = useState(null), [cara, setCara] = useState(false);
   const [hasil, setHasil] = useState(null);

@@ -9,6 +9,7 @@ import * as L from "./logic.js";
 import { me } from "./common.js";
 import { Panel } from "./s_rekapmodul.js";
 import * as SD from "./sehat_data.js";
+import { sehatBulan } from "./rekap_pimpinan.js";
 
 const { KOL, KELUHAN, TANDA, URUT_TANDA, URUT_KATEGORI, KATEGORI_IMT, angka, fmt1, fmtAngka, labelBulan, bulanIni, bulanGeser, akhirBulan, cekOf, idCek } = SD;
 const NADA_PILL = { merah: "red", kuning: "gold", hijau: "green" }, NADA_BAR = { merah: "merah", kuning: "emas", hijau: "hijau" };
@@ -21,6 +22,26 @@ export const ringkasAngka = r => [`BB ${fmtAngka(angka(r.bb))} kg`, `TB ${fmtAng
 const teksKeluhan = r => [...(r.keluhan || []).filter(k => k !== "lain").map(SD.namaKeluhan), (r.keluhan || []).includes("lain") && (r.keluhanLain || "Lainnya")].filter(Boolean).join(", ");
 const teksKategori = k => (k && k.kode ? k.label : (k && k.alasan) || "kategori belum bisa dihitung");
 
+// ---------------- v19.9 rekap untuk Mudir & Yayasan (angka saja, tanpa nama santri) ----------------
+// Pengguna: "Yayasan dan Mudir hanya menerima rekapan. Yang punya data detail ada di Wadir2." Angka dari mk_rekapPimpinan (rekap_pimpinan.js).
+export const rekapPimpinan = st => !!st && (st.roles || []).some(r => r === "mudir" || r === "yayasan");
+const pondokPimpinan = st => ((st.roles || []).includes("mudir") && !(st.roles || []).includes("yayasan") && (L.mudirPondok(st) || []).length ? L.mudirPondok(st) : null);
+function RekapSehatPimpinan({ st, b0 }) {
+  const [b, setB] = useState(b0 || bulanIni()), pd = pondokPimpinan(st), daftarP = pd || [...new Set(L.santriList().map(s => L.pondokOfSantri(s)).filter(Boolean))].sort();
+  const per = daftarP.map(p => ({ p, r: sehatBulan([p], b) })), t = sehatBulan(daftarP, b);
+  const tanda = URUT_TANDA.filter(k => t.tanda[k]).map(k => ({ k, n: t.tanda[k] })), kat = URUT_KATEGORI.filter(k => t.kat[k]).map(k => ({ k, n: t.kat[k] }));
+  return html`<${SubHeader} title="Cek Kesehatan Bulanan" sub=${`${labelBulan(b)} · ${pd && pd.length === 1 ? "Pondok " + pd[0] : "Semua pondok"} · rekap`} />
+    <div class="wrap cs ck">
+      <${Field} label="Bulan"><select class="in" value=${b} onChange=${e => setB(e.target.value)}>${daftarBulan().map(x => html`<option value=${x}>${labelBulan(x)}</option>`)}</select></${Field}>
+      ${!t.ada ? html`<${Card}><${Empty} t=${`Belum ada rekap cek kesehatan ${labelBulan(b)}.`} icon="heart" /></${Card}>` : html`
+      <${Card}><div class="stats"><${Stat} label="Sudah dicek" value=${`${pct(t.dicek, t.total) ?? 0}%`} sub=${`${t.dicek} dari ${t.total} santri`} />
+        <${Stat} label="Perlu diperiksa" value=${t.merah} sub="santri, tanda merah" tone=${t.merah ? "red" : ""} /><${Stat} label="Perlu dicek ulang" value=${t.kuning} sub="santri" tone=${t.kuning ? "gold" : ""} /></div></${Card}>
+      ${per.length > 1 ? html`<${Card} title="Per pondok"><div>${per.map(x => html`<div class="kv" key=${x.p}><span>Pondok ${x.p}</span><b>${x.r.ada ? `${x.r.dicek} dari ${x.r.total} dicek${x.r.merah ? ` · ${x.r.merah} perlu diperiksa` : ""}` : "Belum ada rekap"}</b></div>`)}</div></${Card}>` : null}
+      ${tanda.length ? html`<${Card} title="Tanda yang muncul"><div>${tanda.map(x => html`<div class="kv" key=${x.k}><span>${TANDA[x.k][1]}</span><b>${x.n} santri</b></div>`)}</div></${Card}>` : null}
+      ${kat.length ? html`<${Card} title="Kategori IMT menurut umur"><div>${kat.map(x => html`<div class="kv" key=${x.k}><span>${KATEGORI_IMT[x.k][0]}</span><b>${x.n} santri</b></div>`)}</div></${Card}>` : null}`}
+      <p class="cs-ket">Ini rekap angka. Nama santri dan hasil pemeriksaannya dipegang Wadir Kesantrian, wali asrama, dan Petugas Kesehatan. ${SD.CATATAN_TANDA}</p></div>`;
+}
+
 // ---------------- daftar & rekap bulanan ----------------
 export function CekSehat({ aid: a0, bulan: b0, tab: t0 }) {
   useApp();
@@ -28,7 +49,7 @@ export function CekSehat({ aid: a0, bulan: b0, tab: t0 }) {
   const asr = [...new Set(semua.map(s => s.asrama))].map(id => L.asramaAman(id)).sort((x, y) => String(x.pondok).localeCompare(String(y.pondok)) || x.nama.localeCompare(y.nama));
   const [aid, setAid] = useState(a0 && asr.some(a => a.id === a0) ? a0 : asr.length === 1 ? asr[0].id : "all");
   const [b, setB] = useState(b0 || bulanIni()), [tab, setTab] = useState(t0 || "daftar"), [saring, setSaring] = useState("semua");
-  if (!SD.bolehLihatSehat(st)) return html`<${SubHeader} title="Cek Kesehatan Bulanan" /><div class="wrap"><${Card}><${Empty} t="Akun ini tidak memegang cek kesehatan santri." icon="heart" /></${Card}></div>`;
+  if (!SD.bolehLihatSehat(st)) return rekapPimpinan(st) ? html`<${RekapSehatPimpinan} st=${st} b0=${b0} />` : html`<${SubHeader} title="Cek Kesehatan Bulanan" /><div class="wrap"><${Card}><${Empty} t="Akun ini tidak memegang cek kesehatan santri." icon="heart" /></${Card}></div>`;
   const list = semua.filter(s => aid === "all" || s.asrama === aid).sort(urutNama), rk = SD.rekapBulan(list, b);
   const namaA = aid === "all" ? (asr.length > 1 ? "Semua asrama" : "Belum ada santri") : "Asrama " + L.asramaAman(aid).nama;
   return html`<${SubHeader} title="Cek Kesehatan Bulanan" sub=${`${labelBulan(b)} · ${namaA}`}>

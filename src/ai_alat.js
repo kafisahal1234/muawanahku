@@ -11,6 +11,7 @@ import { DATA } from "./data.js";
 import * as L from "./logic.js";
 import { nav } from "./ui.js";
 import { me } from "./common.js";
+import { aksesBap } from "./rekap_pimpinan.js";
 import { evTahfidz, evAsrama, evKesantrian, evMapel, evKinerja, evAnanda, denganLalu, mutSantri, tahfidzSantri } from "./evaluasi.js";
 import { daftarTerbit, susunLaporan, teksLaporan } from "./laporan.js";
 import { dokumenUntukAI } from "./dokumen.js";
@@ -80,7 +81,8 @@ function lingkupSantri(a) {
   if (a.asrama) { const n = norm(a.asrama).replace(/^asrama /, ""); const as = L.ASRAMA.filter(x => norm(x.nama).includes(n) || norm((L.staffById(x.musyrif) || {}).nama).includes(n)); l = l.filter(s => as.some(x => x.id === s.asrama)); }
   return l;
 }
-const bapBoleh = s => { if (pimpinan() && !yayasanSaja()) return true; const m = me(); return !!m && L.ASRAMA.some(a => a.musyrif === m.id && a.id === s.asrama); };
+// v19.9 Mudir & Yayasan: rekap saja (rincian BAP hanya akun yang memuatnya)
+const bapBoleh = s => { if (!aksesBap()) return false; if (pimpinan() && !yayasanSaja()) return true; const m = me(); return !!m && L.ASRAMA.some(a => a.musyrif === m.id && a.id === s.asrama); };
 
 // ---------- pelaksana ----------
 const ALAT = {
