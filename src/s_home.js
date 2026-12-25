@@ -3,7 +3,7 @@ import * as RK from "./s_rekap.js";
 import { pimpinanHarian } from "./hari_ini.js";
 import * as RB from "./ringkas_bulan.js";
 import { tugasPengganti, bolehAturPengganti } from "./pengganti.js";
-import { santriAlpa, lingkupAlpa, PrestasiWali, KesehatanWali } from "./catatan_santri.js";
+import { santriAlpa, lingkupAlpa, PrestasiWali } from "./catatan_santri.js";
 import { CekSehatWali } from "./cek_sehat.js"; // v19.8
 import { ringkasSehat, bolehLihatSehat, labelBulan } from "./sehat_data.js";
 import { TIM_IT } from "./libur.js";
@@ -169,9 +169,8 @@ export function tilesFor(st) {
   if (r.includes("wadir_tahfidz")) { add("sliders", "Pengelolaan Tahfidz", "emerald", () => nav.go("pengelolaan")); add("award", "Rapor", "gold", () => nav.go("raporList")); }
   if (r.includes("wadir_kurikulum")) add("calendar", "Kurikulum", "orange", () => nav.go("kurikulum"));
   if (r.includes("wadir_kesantrian")) add("shield", "Kesantrian", "coral", () => nav.go("kesantrian"), L.izinAktif().filter(i => L.pondokOfSantri(L.santriById(i.santri)) === st.pondok).length || null);
-  if (r.includes("petugas_kesehatan")) { const rs = ringkasSehat(st); // v19.8 Petugas Kesehatan: cek bulanan & catatan sakit semua santri
-    add("sehat", "Cek Kesehatan", "emerald", () => nav.go("cekSehat"), (rs.sisaHari <= 7 ? rs.belum : rs.merah.length) || null);
-    add("sehat", "Kesehatan Santri", "teal", () => nav.go("kesehatan"), L.santriList().filter(s => L.sakitAktif(s.id)).length || null); }
+  if (r.includes("petugas_kesehatan")) { const rs = ringkasSehat(st); // v19.8 Petugas Kesehatan: cek bulanan semua santri (catatan sakit dihapus v19.9)
+    add("sehat", "Cek Kesehatan", "emerald", () => nav.go("cekSehat"), (rs.sisaHari <= 7 ? rs.belum : rs.merah.length) || null); }
   if (r.includes("admin")) add("grid", "Data Master", "slate", () => nav.go("dataMaster")); // v9.58: Daftar Akun tidak dobel lagi, ada di Data Master → Akun
   if (r.includes("guru_tahfidz") && hq) {
     const belum = L.adaHalaqah() && !L.khususManzil() ? L.santriHalaqah(hq.id).filter(s => !L.kunci(s).sudah).length : 0;
@@ -684,5 +683,5 @@ export function WaliAnanda() {
 export function WaliIzin() {
   useApp(); const s = L.santriById(nav.user.id);
   return html`<${SubHeader} title="Izin & Kedisiplinan" sub=${s.nama} />
-    <div class="wrap wl-wrap"><${KesehatanWali} s=${s} /><${CekSehatWali} s=${s} /><${WL.IzinWali} s=${s} /></div>`;
+    <div class="wrap wl-wrap"><${CekSehatWali} s=${s} /><${WL.IzinWali} s=${s} /></div>`;
 }

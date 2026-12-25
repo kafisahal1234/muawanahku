@@ -39,7 +39,6 @@ export function Kesantrian({ pondok }) {
       { ic: "chart", w: "purple", t: "Rekap Kesantrian", d: "Ringkasan izin, pelanggaran, mutaba'ah, dan MOTD. Bulanan, tengah semester, semester.", go: () => nav.go("rekapKesantrian", { pondok: p }) },
       { ic: "door", w: "coral", t: "Izin & Pelanggaran", d: "Daftar izin / pulang santri (aktif & selesai), poin pelanggaran, dan BAP terbaru.", n: iz.length, nl: "sedang izin", tone: lambat.length ? "red" : iz.length ? "gold" : "", go: () => nav.go("gabung", { jenis: "izinPelanggaran", pondok: p }) },
       { ic: "moon", w: "indigo", t: "Asrama & Mutaba'ah", d: "Ibadah, adab, dan ceklis musyrif per asrama.", go: () => nav.go("rekapAsrama") },
-      { ic: "sehat", w: "emerald", t: "Kesehatan Santri", d: "Santri yang sedang sakit, penanganan, obat, dan izin berobat.", n: sakit.length, nl: cekSakit ? `sedang sakit · ${cekSakit} perlu dicek` : "sedang sakit", tone: cekSakit ? "gold" : "", go: () => nav.go("kesehatan", { p }) },
       bolehLihatSehat(me()) ? (() => { const rs = ringkasSehat(me(), p ? [p] : null); return { ic: "sehat", w: "teal", t: "Cek Kesehatan Bulanan", d: "Berat, tinggi, IMT, tekanan darah, gula darah, dan keluhan santri tiap bulan.", n: rs.ditandai.length, nl: `perlu perhatian · ${rs.dicek} dari ${rs.total} dicek`, tone: rs.merah.length ? "red" : rs.ditandai.length ? "gold" : "", go: () => nav.go("cekSehat", { tab: "rekap" }) }; })() : null,
       { ic: "award", w: "gold", t: "Prestasi & Lomba", d: "Capaian santri di dalam dan luar pondok, bisa ditulis di rapor.", go: () => nav.go("prestasi", { p }) },
       { ic: "user", w: "blue", t: "Histori Santri", d: "Cari satu santri: poin, riwayat izin, BAP, dan catatannya.", go: () => nav.go("histori", { pondok: p }) },
@@ -51,7 +50,6 @@ export function Kesantrian({ pondok }) {
       <${Tile} icon="door" label="Catat Kembali" color="emerald" badge=${iz.length || null} onClick=${() => nav.go("catatKembali")} />
       <${Tile} icon="chat" label="Pengajuan Wali" color="teal" badge=${aju || null} onClick=${() => nav.go("izinAjuan")} />
       <${Tile} icon="clipboard" label="Form BAP" color="orange" onClick=${() => nav.go("formBap")} />` : null}
-      <${Tile} icon="sehat" label="Kesehatan Santri" color="emerald" badge=${sakit.length || null} onClick=${() => nav.go("kesehatan", { p })} />
       ${bolehLihatSehat(me()) ? html`<${Tile} icon="sehat" label="Cek Kesehatan" color="teal" onClick=${() => nav.go("cekSehat")} />` : null}
       <${Tile} icon="award" label="Prestasi & Lomba" color="gold" onClick=${() => nav.go("prestasi", { p })} />
       <${Tile} icon="edit" label="Riwayat & Koreksi" color="slate" onClick=${() => nav.go("riwayatModul", { modul: "kesantrian" })} />
