@@ -1,5 +1,5 @@
-// v11.3 Games Islami, film pendek bergambar: adegan bergerak yang dibacakan sendiri, lalu satu atau dua pertanyaan tentang ceritanya.
-// Lukisan digambar aplikasi (SVG); orang tanpa wajah. Naskah dan sumbernya di gi_isi.js.
+// v11.3 Games Islami, film pendek bergambar: adegan bergerak yang dibacakan sendiri, lalu 5 sampai 8 soal beragam tentang ceritanya (pilihan, gambar, benar atau salah, mengurutkan).
+// Lukisan digambar aplikasi (SVG); orang tanpa wajah. Naskah dan sumbernya di film_isi.js.
 import { useState, useEffect, useRef } from "preact/hooks";
 import { html, nav, useApp, Icon, Kerangka } from "./ui.js";
 import { rng, acak } from "./hariini.js";
@@ -8,7 +8,7 @@ import { bunyi, bicara, bicaraUrut, hentiBicara, lamaKata, sorak, useSuasana } f
 import { data, simpan, catatMain, catatMisi, klaimMisi, getar, Panggung } from "./kuis_dasar.js";
 import { Adegan, alamatAdegan, kamera } from "./adegan.js";
 import { PENGINGAT } from "./pengingat.js";
-import { FILM } from "./gi_isi.js";
+import { FILM } from "./film_isi.js";
 
 const kali = (n, f) => Array.from({ length: n }, (_, i) => f(i));
 const G = (n, x, y, s, kelas) => html`<image href=${alamatGambar(n)} x=${x - s / 2} y=${y - s / 2} width=${s} height=${s} class=${kelas} />`;
@@ -73,22 +73,35 @@ export function GiFilm({ id }) {
 }
 // adegan berurutan dengan gambar yang sama tidak diputar ulang dari awal
 const gambarKe = (f, i) => { let k = Math.max(0, i); while (k && f.ad[k - 1][0] === f.ad[k][0]) k--; return k; };
+// satu soal: pilihan (gambar atau kalimat), benar atau salah, atau mengurutkan cerita
+const BS = ["Benar.", "Salah."];
+const siapkan = tn => { const r = rng(Date.now() & 0x7fffffff), k = () => Math.floor(r() * 1e9); return tn.map(([t, j]) => (typeof j === "boolean" ? { t, jns: "bs", l: BS, betul: j ? BS[0] : BS[1] } : j.u ? { t, jns: "urut", l: acak(j.u, k()), u: j.u } : { t, jns: j[0][0] === "#" ? "gambar" : "pilih", l: acak(j, k()), betul: j[0] })); };
+function SoalFilm({ q, ke, dari, onLanjut }) {
+  const [salah, setSalah] = useState([]), [susun, setSusun] = useState([]), [ok, setOk] = useState(false);
+  const lulus = () => { setOk(true); getar(14); bunyi("benar", ke + 2); sorak("benar", 0.15); setTimeout(onLanjut, 1600); };
+  const keliru = a => { bunyi("salah"); getar(18); if (!salah.length) bicara("Coba lihat lagi ceritanya, ya."); setSalah([...salah, a]); if (q.jns === "urut") setTimeout(() => setSalah(x => x.filter(y => y !== a)), 700); };
+  const jawab = a => { if (ok || susun.includes(a)) return; if (q.jns !== "urut") return a === q.betul ? lulus() : keliru(a);
+    if (a !== q.u[susun.length]) return keliru(a); const b = [...susun, a]; setSusun(b); if (b.length === q.u.length) lulus(); else { bunyi("pilih"); getar(10); } };
+  const kelas = a => (q.jns === "urut" ? (susun.includes(a) ? "benar" : salah.includes(a) ? "kena" : "") : ok ? (a === q.betul ? "benar" : "redup") : salah.includes(a) ? "kena" : "");
+  return html`<div class="gf-maju" role="img" aria-label=${`Soal ${ke + 1} dari ${dari}`}>${kali(dari, j => html`<i key=${j} class=${j < ke || (j === ke && ok) ? "ok" : j === ke ? "kini" : ""}></i>`)}</div>
+    <h2>${q.t}</h2>${q.jns === "bs" ? html`<p class="gi-ket">Benar atau salah?</p>` : q.jns === "urut" ? html`<p class="gi-ket">Ketuk dari yang paling awal.</p>` : null}
+    <div class=${q.jns === "gambar" ? "qb-op g" : q.jns === "bs" ? "gf-bs" : "gi-pilih" + (q.jns === "urut" ? " urut" : "")} data-n=${q.l.length}>${q.l.map(a => html`<button type="button" key=${a} class=${kelas(a)} aria-label=${a.replace("#", "")} onClick=${() => jawab(a)}>${q.jns === "gambar" ? html`<${Gb} n=${a.slice(1)} />` : q.jns === "bs" ? html`<${Icon} n=${a === BS[0] ? "check" : "x"} s=${34} w=${3} />${a.slice(0, -1)}` : q.jns === "urut" ? html`<i class="no">${susun.includes(a) ? susun.indexOf(a) + 1 : ""}</i>${a}` : a}</button>`)}</div>`;
+}
 function Putar({ f }) {
-  const [i, setI] = useState(-1), [jeda, setJeda] = useState(false), [soal, setSoal] = useState(-1), [salah, setSalah] = useState([]), [ok, setOk] = useState(false), jd = useRef(0), [acakTn] = useState(() => { const r = rng(Date.now() & 0x7fffffff); return f.tn.map(([t, l]) => [t, l[0], acak(l, Math.floor(r() * 1e9))]); });
-  const n = f.ad.length, selesai = soal >= f.tn.length;
+  const [i, setI] = useState(-1), [jeda, setJeda] = useState(false), [soal, setSoal] = useState(-1), jd = useRef(0), [tn] = useState(() => siapkan(f.tn));
+  const n = f.ad.length, selesai = soal >= tn.length;
   useEffect(() => { clearTimeout(jd.current); if (soal >= 0 || jeda) { hentiBicara(); if (soal < 0) return; }
-    if (soal >= 0) { if (soal < f.tn.length) jd.current = setTimeout(() => bicaraUrut([acakTn[soal][0], ...(f.m.includes("anak") ? acakTn[soal][2].filter(x => x[0] !== "#") : [])]), 500); return; }
+    if (soal >= 0) { const q = tn[soal]; if (q) jd.current = setTimeout(() => bicaraUrut([q.t, ...(q.jns === "bs" ? ["Benar atau salah?"] : f.m.includes("anak") && q.jns !== "gambar" ? q.l : [])]), 500); return; }
     const t = i < 0 ? f.n : f.ad[i][1], baca = 1500 + t.length * 62, w = setTimeout(() => bicara(t), i < 0 ? 300 : 450);
     jd.current = setTimeout(() => (i < n - 1 ? setI(i + 1) : setSoal(0)), Math.max(i < 0 ? 2400 : baca, (lamaKata(t) || 0) * 1000 + 1300)); return () => clearTimeout(w);
   }, [i, jeda, soal]);
   useEffect(() => () => { clearTimeout(jd.current); hentiBicara(); }, []);
-  const jawab = a => { if (ok) return; const [, betul] = acakTn[soal]; if (a !== betul) { bunyi("salah"); getar(18); setSalah([...salah, a]); if (!salah.length) bicara("Coba lihat lagi ceritanya, ya."); return; } setOk(true); getar(14); bunyi("benar", soal + 2); sorak("benar", 0.15);
-    setTimeout(() => { setOk(false); setSalah([]); if (soal === f.tn.length - 1) { const d = data(); d.gf = d.gf || {}; const baru = !d.gf[f.id]; d.gf[f.id] = 1; simpan(); catatMain(baru ? 15 : 5); catatMisi("g"); klaimMisi(); bunyi("lulus", 3); } setSoal(soal + 1); }, 1600); };
+  const maju = () => { if (soal === tn.length - 1) { const d = data(); d.gf = d.gf || {}; const baru = !d.gf[f.id]; d.gf[f.id] = 1; simpan(); catatMain(baru ? 15 : 5); catatMisi("g"); klaimMisi(); bunyi("lulus", 3); } setSoal(soal + 1); };
   const lagi = () => { setSoal(-1); setI(0); setJeda(false); };
   const lompat = x => { bunyi("geser"); setJeda(false); setI(Math.max(0, Math.min(n - 1, x))); };
-  if (soal >= 0) { const q = acakTn[soal], gb = q && q[1][0] === "#"; return html`<div class="wrap qz-isi gf-soal"><div class="gf-lyr kecil"><${Lukisan} g=${f.ad[selesai ? n - 1 : Math.max(0, n - 2)][0]} /></div>
+  if (soal >= 0) return html`<div class="wrap qz-isi gf-soal"><div class="gf-lyr kecil"><${Lukisan} g=${f.ad[selesai ? n - 1 : Math.floor((soal / tn.length) * n)][0]} /></div>
     ${selesai ? html`<h2>Filmnya selesai</h2>${f.sb ? html`<p class="gi-ket">Sumber: ${f.sb}</p>` : null}${f.buka ? html`<button type="button" class="kl-kedua" onClick=${() => nav.go(f.buka[1], f.buka[2])}><${Icon} n="book" s=${19} />${f.buka[0]}</button><p class="gi-ingat">${PENGINGAT.singkat}</p>` : null}<button type="button" class="kl-lanjut" onClick=${() => nav.back()}>Pilih film atau permainan lain</button><button type="button" class="kl-kedua" onClick=${lagi}><${Icon} n="repeat" s=${19} w=${2.4} />Tonton lagi</button>`
-      : html`<h2>${q[0]}</h2><div class=${gb ? "qb-op g" : "gi-pilih"} data-n=${q[2].length}>${q[2].map(a => html`<button type="button" key=${a} class=${ok ? (a === q[1] ? "benar" : "redup") : salah.includes(a) ? "kena" : ""} aria-label=${a.replace("#", "")} onClick=${() => jawab(a)}>${gb ? html`<${Gb} n=${a.slice(1)} />` : a}</button>`)}</div><button type="button" class="gi-tautan" onClick=${lagi}>Lihat ceritanya lagi</button>`}</div>`; }
+      : html`<${SoalFilm} key=${soal} q=${tn[soal]} ke=${soal} dari=${tn.length} onLanjut=${maju} /><button type="button" class="gi-tautan" onClick=${lagi}>Lihat ceritanya lagi</button>`}</div>`;
   return html`<div class="wrap qz-isi"><button type="button" class=${"gf-lyr" + (jeda ? " jeda" : "")} aria-label=${jeda ? "Lanjutkan film" : "Jeda film"} onClick=${() => { bunyi("ketuk"); setJeda(!jeda); }}><span key=${gambarKe(f, i)} class="gf-ad kam" style=${jeda ? null : kamera(f.ad[Math.max(0, i)][0], f.ad[Math.max(0, i)][2] || f.s, f.ad.slice(0, Math.max(0, i)).filter(x => x[0] === f.ad[i][0]).length)}><${Lukisan} g=${f.ad[Math.max(0, i)][0]} aktif=${i < 0 || jeda ? "" : f.ad[i][2] || f.s} /></span>${i < 0 ? html`<b class="gf-jdl">${f.n}</b>` : null}${jeda ? html`<i class="gf-pl" aria-hidden="true"><${Icon} n="play" s=${40} /></i>` : null}</button>
     <p class="gf-teks" aria-live="polite" key=${"t" + i}>${i < 0 ? "Filmnya mulai, ya!" : f.ad[i][1]}</p>
     <div class="gf-bilah" aria-hidden="true">${f.ad.map((_, j) => html`<i key=${j} class=${j < i ? "ok" : j === i ? "kini" : ""}></i>`)}</div>
