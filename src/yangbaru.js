@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v18.10", tgl: "25 Des 2026", penting: false,
+    staf: ["Tanya Kitab tanpa AI: bank soal bertambah dari 1.197 menjadi 2.015 tanya jawab. Yang baru dari Nurul Yaqin, Al-Iqna', Bulughul Maram, At-Tibyan, Ta'limul Muta'allim, Bidayatul Hidayah, Kasyifatus Saja, Lubbul Ushul, Al-Ajurumiyah, Adabud Dunya wad Din, dan 'Umdatul Ahkam. Lebih banyak bahasa sehari-hari yang dimengerti. Ringkasannya disusun dengan bantuan AI dan perlu dicek ustadz."],
+    wali: ["Tanya Kitab: bank soal bertambah menjadi 2.015 tanya jawab, dan lebih banyak bahasa sehari-hari yang dimengerti."] },
   { v: "v18.9", tgl: "25 Des 2026", penting: false,
     staf: ["Menu baru di tab Akun: Infaq Pengembangan MuawanahQu, sukarela lewat QRIS. Aplikasi tetap gratis untuk semua."],
     wali: ["Menu baru di tab Akun: Infaq Pengembangan MuawanahQu, sukarela lewat QRIS. Aplikasi tetap gratis untuk semua."] },
