@@ -239,4 +239,5 @@ src.update({f"ghr{i}": t for i, t in enumerate(dari_jk(54210, 55897, "potong_jk1
 src["tbt"] = " ".join(dari_jk(55897, 58468, "potong_jk11.txt", "كتاب التوبة", 12))
 src["sbr"] = " ".join(dari_jk(58468, 61991, "potong_jk12.txt", "كتاب الصبر والشكر", 17))
 src["khf"] = " ".join(dari_jk(61991, 64195, "potong_jk13.txt", "كتاب الخوف والرجاء", 13))
+src["fqr"] = " ".join(dari_jk(64196, 66632, "potong_jk14.txt", "كتاب الفقر والزهد", 16))
 json.dump(src, open(os.path.join(D, "src.json"), "w"), ensure_ascii=False, indent=0)
