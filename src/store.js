@@ -1,9 +1,9 @@
 // Penyimpanan: db bersama Claude (artifact) → Firebase (bila dikonfigurasi) → localStorage browser.
 import { FIREBASE_CONFIG, connectFirestore, bacaSesi, tulisSesi, hapusSesi, sudahTerkirim, tandaiBersih, dengarDoc } from "./cloud.js";
 export const COLS = ["setoran", "absenHalaqah", "motd", "mutabaah", "izin", "bap", "absenKelas", "nilaiMapel", "nilaiTahfidz",
-  "kesehatan", "prestasi", "jadwal", "izinGuru", "pengumuman", "dataAwal", "santriEdit", "target", "akun", "hapusAkun", "raporCatatan", "kalender", "log", "staffEdit", "asramaEdit", "halaqahEdit", "profil", "ttd", "tahsin", "tahsinAwal", "mutLibur", "khidmah", "umpanAI", "kabarReaksi", "kabarKomen", "kabarAksi", "album", "albumFoto", "izinAju", "sorotan", "alumni", "sorotan", "story", "storyLihat", "komenSuka", "slide", "simakRumah", "santriRingkas", "hafalanTitik", "dokumen", "kinerjaApresiasi", "rencana", "saran", "survei", "surveiJawab", "alumniKabar", "arsip", "infaq"];
+  "kesehatan", "prestasi", "jadwal", "izinGuru", "pengumuman", "dataAwal", "santriEdit", "target", "akun", "hapusAkun", "raporCatatan", "kalender", "log", "staffEdit", "asramaEdit", "halaqahEdit", "profil", "ttd", "tahsin", "tahsinAwal", "mutLibur", "khidmah", "umpanAI", "kabarReaksi", "kabarKomen", "kabarAksi", "album", "albumFoto", "izinAju", "sorotan", "alumni", "sorotan", "story", "storyLihat", "komenSuka", "slide", "simakRumah", "santriRingkas", "hafalanTitik", "dokumen", "kinerjaApresiasi", "rencana", "saran", "survei", "surveiJawab", "alumniKabar", "arsip", "infaq", "infaqTampil", "infaqBukti"];
 // fitur pelengkap: bila server menolak (rules belum di-Publish), fitur itu saja yang kosong — akun tidak dikeluarkan
-const PELENGKAP = ["arsip", "infaq", "kesehatan", "prestasi", "saran", "survei", "surveiJawab", "alumniKabar", "rencana", "kinerjaNilai", "kinerjaApresiasi", "dokumen", "santriRingkas", "hafalanTitik", "ttd", "simakRumah", "slide", "kabarReaksi", "kabarKomen", "kabarAksi", "album", "albumFoto", "izinAju", "sorotan", "alumni", "story", "storyLihat", "komenSuka"];
+const PELENGKAP = ["arsip", "infaq", "infaqTampil", "infaqBukti", "kesehatan", "prestasi", "saran", "survei", "surveiJawab", "alumniKabar", "rencana", "kinerjaNilai", "kinerjaApresiasi", "dokumen", "santriRingkas", "hafalanTitik", "ttd", "simakRumah", "slide", "kabarReaksi", "kabarKomen", "kabarAksi", "album", "albumFoto", "izinAju", "sorotan", "alumni", "story", "storyLihat", "komenSuka"];
 const LSKEY = "muawanahku_demo_v1"; // nama lama sengaja dipertahankan (aplikasi kini MuawanahQu) agar data lokal & antrean tidak hilang
 export const S = { ready: false, mode: "local", note: "", data: {}, ver: 0, readonly: false };
 COLS.forEach(c => (S.data[c] = {}));
@@ -86,7 +86,7 @@ function mulaiDb(got, cloud) {
 // koleksi yang hanya boleh dibaca staf (sidik kata sandi, permintaan hapus akun)
 const KHUSUS_STAF = ["akun", "hapusAkun", "umpanAI", "izinAju", "alumni", "simakRumah"]; // izinAju: wali memakai kueri tersaring (dengarAju)
 // v8.97: didengar terpisah lewat dengarKhusus (kueri tersaring), hanya oleh akun yang berhak
-const TERSARING = ["infaq", "saran", "surveiJawab", "arsip"]; // tidak diunduh saat dibuka; dibaca lewat dengarKhusus
+const TERSARING = ["infaq", "infaqTampil", "infaqBukti", "saran", "surveiJawab", "arsip"]; // tidak diunduh saat dibuka; dibaca lewat dengarKhusus
 let unsubs = [];
 const unsubKol = {}; // pendengar per koleksi (bisa dipasang ulang satu per satu)
 // v5.91 hemat kuota: akun wali hanya mengunduh catatan milik ananda (bukan seluruh pondok); catatan kerja staf tidak diunduh sama sekali.

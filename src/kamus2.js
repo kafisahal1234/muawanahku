@@ -23,6 +23,8 @@ export const KAMUS2 = {
 "Bantu pengembangan MuawanahQu": ["Help develop MuawanahQu", "ساهم في تطوير MuawanahQu"],
 "Infaq": ["Give", "تبرع"],
 "Infaq sukarela lewat QRIS": ["Voluntary, via QRIS", "تطوعي عبر QRIS"],
+"Infaq untuk MuawanahQu": ["Give to MuawanahQu", "تبرع لـ MuawanahQu"],
+"Bantu aplikasi tetap gratis": ["Help keep the app free", "ساعد على بقاء التطبيق مجانيا"],
 "Infaq sekarang": ["Give now", "تبرع الآن"],
 "Sukarela, lewat QRIS": ["Voluntary, via QRIS", "تطوعي عبر QRIS"],
 "Nominal infaq": ["Amount", "المبلغ"],

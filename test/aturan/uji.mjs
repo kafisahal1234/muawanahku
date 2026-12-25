@@ -617,6 +617,25 @@ await cek("staf tandai dirinya tidak dihapus? ubah status sendiri ditolak", asse
   await cek("Admin baca infaq", assertSucceeds(getDocs(collection(ad, "mk_infaq"))));
   await cek("Admin menandai infaq masuk", assertSucceeds(updateDoc(doc(ad, "mk_infaq/i1"), { status: "masuk" })));
   await cek("Admin mencatat infaq", assertSucceeds(setDoc(doc(ad, "mk_infaq/i4"), { ...f, peran: "admin", status: "masuk", jml: 5000 })));
+  await cek("wali kirim infaq dengan email dan nama tersembunyi", assertSucceeds(setDoc(doc(wl, "mk_infaq/i8"), { ...f, nama: "Fulan", sembunyi: true, email: "a@b.id" })));
+  await cek("wali tulis infaq tampil ditolak", assertFails(setDoc(doc(wl, "mk_infaqTampil/i1"), { nama: "Fulan", jml: 20000, ts: 1 })));
+  await cek("guru biasa tulis infaq tampil ditolak", assertFails(setDoc(doc(st9, "mk_infaqTampil/i1"), { nama: "Fulan", jml: 20000, ts: 1 })));
+  await cek("Admin tulis infaq tampil", assertSucceeds(setDoc(doc(ad, "mk_infaqTampil/i1"), { nama: "Fulan", jml: 20000, ts: 1 })));
+  await cek("infaq tampil memuat nomor HP ditolak", assertFails(setDoc(doc(ad, "mk_infaqTampil/i2"), { nama: "Fulan", jml: 20000, ts: 1, hp: "0812" })));
+  await cek("wali baca infaq tampil", assertSucceeds(getDocs(collection(wl, "mk_infaqTampil"))));
+  await cek("guru biasa baca infaq tampil", assertSucceeds(getDocs(collection(st9, "mk_infaqTampil"))));
+  await cek("tamu baca infaq tampil ditolak", assertFails(getDocs(collection(env.authenticatedContext("tamuInf").firestore(), "mk_infaqTampil"))));
+  { const bk = { foto: "data:image/jpeg;base64,AAAA", ts: 1 }, tm = env.authenticatedContext("tamuInf").firestore();
+    await cek("wali kirim bukti infaq", assertSucceeds(setDoc(doc(wl, "mk_infaqBukti/i1"), bk)));
+    await cek("tamu kirim bukti infaq", assertSucceeds(setDoc(doc(tm, "mk_infaqBukti/i5"), bk)));
+    await cek("bukti infaq bukan gambar ditolak", assertFails(setDoc(doc(wl, "mk_infaqBukti/i9"), { ...bk, foto: "https://x" })));
+    await cek("bukti infaq terlalu besar ditolak", assertFails(setDoc(doc(wl, "mk_infaqBukti/i9"), { ...bk, foto: bk.foto + "A".repeat(600001) })));
+    await cek("wali baca bukti infaq ditolak", assertFails(getDoc(doc(wl, "mk_infaqBukti/i1"))));
+    await cek("guru biasa baca bukti infaq ditolak", assertFails(getDoc(doc(st9, "mk_infaqBukti/i1"))));
+    await cek("wali ganti bukti infaq ditolak", assertFails(setDoc(doc(wl, "mk_infaqBukti/i1"), { ...bk, foto: bk.foto + "BBBB" })));
+    await cek("infaq dengan hasil baca buatan sendiri ditolak", assertFails(setDoc(doc(wl, "mk_infaq/i9"), { ...f, bukti: true, baca: { sah: true } })));
+    await cek("Admin baca bukti infaq", assertSucceeds(getDoc(doc(ad, "mk_infaqBukti/i1"))));
+    await cek("Admin simpan hasil baca", assertSucceeds(updateDoc(doc(ad, "mk_infaq/i1"), { bukti: true, baca: { sah: true, jml: 20000 } }))); }
   await cek("wali hapus infaq ditolak", assertFails(deleteDoc(doc(wl, "mk_infaq/i1"))));
   await cek("Admin hapus infaq", assertSucceeds(deleteDoc(doc(ad, "mk_infaq/i4")))); }
 // v9.38 papan juara kuis
