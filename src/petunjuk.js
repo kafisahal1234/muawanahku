@@ -22,12 +22,12 @@ export function PetunjukApung() {
 // ---------------- layar Panduan tiap menu (Akun → Bantuan) ----------------
 const KEL = [
   ["Tahfidz", "guru_tahfidz", ["tahfidz", "pantauHafalan", "absenHalaqah", "ziyadah", "murojaah", "tahsin", "manzil", "tasmi", "ujianList", "izinGuru"]],
-  ["Asrama", "musyrif", ["asramaSaya", "mutabaah", "khidmah", "izinCatatan", "kesehatan", "cekSehat", "prestasi", "biodataAsrama", "kirimRingkas"]],
+  ["Asrama", "musyrif", ["asramaSaya", "mutabaah", "khidmah", "izinCatatan", "cekSehat", "prestasi", "biodataAsrama", "kirimRingkas"]],
   ["Mapel", "guru_mapel", ["mapel", "absenKelas", "jurnalKelas", "nilaiMapel", "rekapKelas"]],
   ["Pengelolaan tahfidz", "wadir_tahfidz mudir", ["pengelolaan", "pantauHafalan", "dataAwal", "targetHafalan", "ujianIqra", "kinerjaTahfidz", "peringkat", "rekapTahfidz"]],
   ["Kurikulum", "wadir_kurikulum mudir", ["kurikulum", "jadwal", "jamPelajaran", "kalender", "rekapNilai", "kinerjaGuru", "rankingPrestasi"]],
-  ["Kesantrian", "wadir_kesantrian mudir", ["pantauan", "kesantrian", "suratIzin", "catatKembali", "formBap", "rekapIzin", "rekapPelanggaran", "rekapKhidmah", "kesehatan", "cekSehat", "prestasi"]],
-  ["Kesehatan", "petugas_kesehatan", ["cekSehat", "cekSehatIsi", "kesehatan"]],
+  ["Kesantrian", "wadir_kesantrian mudir", ["pantauan", "kesantrian", "suratIzin", "catatKembali", "formBap", "rekapIzin", "rekapPelanggaran", "rekapKhidmah", "cekSehat", "prestasi"]],
+  ["Kesehatan", "petugas_kesehatan", ["cekSehat", "cekSehatIsi"]],
   ["Keadaan pondok", "mudir wadir_tahfidz wadir_kurikulum wadir_kesantrian admin", ["hariIni", "arsipSantri"]],
   ["Pimpinan", "mudir admin", ["saranWali", "laporanIsi", "pengumuman"]],
   ["Admin", "admin", ["dataMaster", "santriAdmin", "tutupTahun", "naikKelas", "akunAdmin", "pantauanAplikasi", "pemakaianAkun", "halaqahAdmin", "impor", "berandaAtur", "sloganAdmin", "ulasanAdmin", "daftarTamu", "infaqAdmin", "laporanGalat"]],

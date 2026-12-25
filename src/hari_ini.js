@@ -9,6 +9,8 @@ import { slotStatus } from "./s_kurikulum.js";
 import { santriAlpa, santriUrusan } from "./catatan_santri.js";
 import { ajuanMenunggu } from "./izin_aju.js";
 import { ringkasSehat, bolehLihatSehat, labelBulan } from "./sehat_data.js"; // v19.8
+import { aksesBap, bapRentang, sehatBulan } from "./rekap_pimpinan.js";
+import { rekapPimpinan } from "./cek_sehat.js";
 
 export const pimpinanHarian = st => !!st && (st.roles || []).some(r => ["mudir", "wadir_tahfidz", "wadir_kurikulum", "wadir_kesantrian"].includes(r));
 const menit = j => { const m = String(j || "").match(/(\d{1,2})[.:](\d{2})/); return m ? +m[1] * 60 + +m[2] : 9999; };
@@ -47,7 +49,9 @@ export function keadaanHariIni(st, pd) {
     const kuning = rs.ditandai.filter(x => x.nada !== "merah"); if (kuning.length) tambah(false, "Cek kesehatan: perlu dicek ulang", kuning.length, sebut(kuning.map(nmS)), keCek);
     if (rs.total && rs.belum && rs.sisaHari <= 5) tambah(true, `Cek kesehatan ${labelBulan(rs.b)} belum lengkap`, rs.belum, `${rs.dicek} dari ${rs.total} santri sudah dicek, ${rs.sisaHari ? rs.sisaHari + " hari lagi" : "hari terakhir"}`, () => nav.go("cekSehat"));
     else if (rs.total && rs.dicek) tambah(false, `Cek kesehatan ${labelBulan(rs.b)}`, `${Math.round((rs.dicek / rs.total) * 100)}%`, `${rs.dicek} dari ${rs.total} santri sudah dicek`, () => nav.go("cekSehat")); }
-  const bap = all("bap").filter(b => b.tanggal === tgl && ada.has(b.santri)); if (bap.length) tambah(true, "Pelanggaran hari ini", bap.length, sebut(bap.map(nm)), keIzin);
+  if (aksesBap()) { const bap = all("bap").filter(b => b.tanggal === tgl && ada.has(b.santri)); if (bap.length) tambah(true, "Pelanggaran hari ini", bap.length, sebut(bap.map(nm)), keIzin); }
+  else { const n = bapRentang(pd, { dari: tgl, sampai: tgl }).n; if (n) tambah(true, "Pelanggaran hari ini", n, "Rinciannya di Wadir Kesantrian", keIzin); } // v19.9 Mudir & Yayasan: angka saja
+  if (!bolehLihatSehat(st) && rekapPimpinan(st)) { const r = sehatBulan(pd, L.today().slice(0, 7)); if (r.ada && r.merah) tambah(true, "Cek kesehatan: perlu diperiksa tenaga kesehatan", r.merah, "Namanya ada di Wadir Kesantrian dan wali asrama", () => nav.go("cekSehat")); }
   // ustadz
   const ig = all("izinGuru").filter(i => i.tanggal === tgl), tanpa = new Set(L.izinTanpaPengganti(tgl).map(i => i.id)), a = ig.filter(i => tanpa.has(i.id)), b = ig.filter(i => !tanpa.has(i.id)), nu = i => L.staffAman(i.guru).pendek;
   if (a.length) tambah(true, "Ustadz izin tanpa pengganti", a.length, sebut(a.map(nu)), () => nav.go("rekapIzinGuru"));
