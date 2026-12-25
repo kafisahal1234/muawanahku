@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v19.7", tgl: "25 Des 2026", penting: false,
+    staf: ["Infaq yang sudah diterima kini juga tampil di Beranda tamu."],
+    wali: ["Infaq yang sudah diterima kini juga tampil di Beranda tamu. Nama tetap bisa disembunyikan."] },
   { v: "v19.6", tgl: "25 Des 2026", penting: false,
     staf: ["Khusus Admin: menu Infaq langsung membuka data pemberi, konfirmasi yang menunggu, dan pendapatan."],
     wali: [] },

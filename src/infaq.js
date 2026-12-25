@@ -77,11 +77,11 @@ export function KartuInfaq() {
   return html`${tutup ? null : html`<div class="inf-kartu"><button type="button" class="inf-buka" onClick=${() => nav.go("infaq")}><span class="inf-hati"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 20.6s-7.6-4.7-9.5-9.6A5.3 5.3 0 0 1 12 7.2 5.3 5.3 0 0 1 21.5 11C19.6 15.9 12 20.6 12 20.6z" /></svg></span><span class="inf-kt"><b>Infaq untuk MuawanahQu</b><small>Bantu aplikasi tetap gratis</small></span><span class="inf-cta">Infaq</span></button>
     <button type="button" class="inf-x" aria-label="Tutup, tampilkan lagi besok" onClick=${() => { try { localStorage.setItem(LS_HARI, ymdWib()); } catch (e) { } setTutup(true); }}><${Icon} n="x" s=${18} /></button></div>`}<${BarisTerbaru} />`;
 }
-// ---------- infaq terbaru: mk_infaqTampil/<id> {nama, jml, ts}, ditulis Admin saat uangnya ditandai masuk (infaq_admin.js); untuk ustadz dan wali, tamu tidak ----------
+// ---------- infaq terbaru: mk_infaqTampil/<id> {nama, jml, ts}, ditulis Admin saat uangnya ditandai masuk (infaq_admin.js); untuk ustadz, wali, dan tamu ----------
 export const TANPA_NAMA = "Hamba Allah";
 let _dengar = null, _untuk = "";
 function pemberi() {
-  if (tamu() || !nav.user) return [];
+  if (!nav.user) return [];
   const k = nav.user.kind + ":" + nav.user.id;
   if (S.cloud && _untuk !== k) { if (_dengar) _dengar(); _untuk = k; S.data.infaqTampil = {}; _dengar = dengarTerbaru("infaqTampil", "ts", 50, (d, e) => { if (e || !d) return; S.data.infaqTampil = Object.fromEntries(d.map(x => [x.id, x])); segarkanTampilan(); }); }
   return all("infaqTampil").sort((a, b) => b.ts - a.ts);
