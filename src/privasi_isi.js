@@ -10,6 +10,7 @@ export const PRIVASI_HTML = `
 <li><b>Data santri</b>: nama, NIS, kelas, asrama, halaqah, tanggal lahir, nomor WhatsApp wali, dan biodata pelengkap yang diisi wali atau wali asrama.</li>
 <li><b>Catatan pendidikan</b>: hafalan, absensi, nilai, mutaba'ah, prestasi, perizinan, dan pelanggaran, termasuk foto bukti dan tanda tangan pada BAP.</li>
 <li><b>Catatan kesehatan santri</b>: keluhan, penanganan, dan tanggal sembuh. Dibaca ustadz dan wali santri itu sendiri.</li>
+<li><b>Cek kesehatan bulanan santri</b>: berat dan tinggi badan, tekanan darah, gula darah, dan keluhan. Dibaca Admin, Mudir, Wadir Kesantrian, wali asrama santri itu, petugas kesehatan, dan wali santri itu sendiri. Catatan petugas tidak ditampilkan untuk wali.</li>
 <li><b>Simakan di rumah</b>: catatan wali saat menyimak hafalan ananda, dibaca ustadz.</li>
 <li><b>Tanda tangan</b> Mudir, Wadir, dan wali asrama yang mereka simpan sendiri, khusus untuk dicetak pada surat, rapor, dan rekap resmi pondok.</li>
 <li><b>Kinerja ustadz</b>: nilai budaya kerja yang dihitung dari input harian, dan apresiasi. Hanya untuk akun ustadz dan staf, tidak terlihat oleh wali santri.</li>

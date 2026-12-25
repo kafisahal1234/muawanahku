@@ -25,7 +25,7 @@ function MotdList({ w, pondok, mine, tgl, ubah }) {
   const asr = L.ASRAMA.filter(a => a.pondok === pondok);
   const [f, setF] = useState("all"); const [q, setQ] = useState("");
   const docs = asr.map(a => get("motd", L.motdKey(a.id, tgl, w))).filter(Boolean);
-  const [st, setSt] = useState(() => { const o = {}; asr.forEach(a => { const ex = get("motd", L.motdKey(a.id, tgl, w)); L.santriAsrama(a.id).forEach(s => (o[s.id] = (ex && ex.status[s.id]) || (L.sedangIzin(s.id) ? "I" : "H"))); }); return o; });
+  const [st, setSt] = useState(() => { const o = {}; asr.forEach(a => { const ex = get("motd", L.motdKey(a.id, tgl, w)); L.santriAsrama(a.id).forEach(s => (o[s.id] = (ex && ex.status[s.id]) || L.absenAwal(s.id, tgl))); }); return o; });
   const label = L.WAKTU.find(x => x[0] === w)[1];
   const last = docs.sort((x, y) => y.ts - x.ts)[0];
   const save = async () => {
@@ -47,7 +47,7 @@ function MotdList({ w, pondok, mine, tgl, ubah }) {
     <${SearchBox} value=${q} onInput=${setQ} />
     <${Card}><${Counts} st=${(() => { const ids = new Set(shown.flatMap(a => L.santriAsrama(a.id).map(x => x.id))); return Object.fromEntries(Object.entries(st).filter(([id]) => ids.has(id))); })()} opts=${["H", "M", "S", "I", "A"]} />
       ${shown.map(a => { const l = L.santriAsrama(a.id).filter(match); return l.length ? html`<div class="grp">${a.nama} · ${L.staffAman(a.musyrif).pendek}</div>
-        ${l.map(s => html`<${AbsenItem} s=${s} sub=${L.sedangIzin(s.id) ? "Sedang izin · otomatis" : null} opts=${["H", "M", "S", "I", "A"]} value=${st[s.id]} onChange=${v => setSt({ ...st, [s.id]: v })} />`)}` : null; })}</${Card}>
+        ${l.map(s => html`<${AbsenItem} s=${s} sub=${L.absenKet(s.id, tgl)} opts=${["H", "M", "S", "I", "A"]} value=${st[s.id]} onChange=${v => setSt({ ...st, [s.id]: v })} />`)}` : null; })}</${Card}>
     <div class="sticky-act"><${Btn} onClick=${save} icon="check">Simpan absen ${label}</${Btn}></div></div>`;
 }
 
@@ -170,7 +170,8 @@ export function AsramaSaya() {
         <${Tile} icon="checksq" label="Mutaba'ah" color="teal" onClick=${() => nav.go("mutabaah")} />
         <${Tile} icon="clipboard" label="Ceklis Musyrif" color="emerald" badge=${(() => { const k = KH.hasilKhidmah(m.id, tgl); return L.hariAktif(tgl, "mutabaah", a.pondok) && k.pct < 100 ? k.units.length - k.selesai.size : null; })() || null} onClick=${() => nav.go("khidmah")} />
         ${!m.roles.includes("wadir_kesantrian") ? html`<${Tile} icon="door" label="Izin & Catatan" color="coral" badge=${izin || null} onClick=${() => nav.go("izinCatatan")} />` : null}
-        <${Tile} icon="sehat" label="Kesehatan Santri" color="emerald" badge=${all("kesehatan").filter(r => !r.sembuh && ids.has(r.santri)).length || null} onClick=${() => nav.go("kesehatan", { aid: a.id })} />
+        <${Tile} icon="sehat" label="Kesehatan Santri" color="emerald" badge=${[...ids].filter(id => L.sakitAktif(id)).length || null} onClick=${() => nav.go("kesehatan", { aid: a.id })} />
+        <${Tile} icon="sehat" label="Cek Kesehatan" color="teal" onClick=${() => nav.go("cekSehat", { aid: a.id })} />
         <${Tile} icon="award" label="Prestasi & Lomba" color="gold" onClick=${() => nav.go("prestasi", { aid: a.id })} />
         <${Tile} icon="user" label="Biodata Santri" color="blue" onClick=${() => nav.go("biodataAsrama")} />
         <${Tile} icon="grafik" label="Ringkasan ke Wali" color="green" onClick=${() => nav.go("kirimRingkas")} />

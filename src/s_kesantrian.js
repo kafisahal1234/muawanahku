@@ -5,16 +5,19 @@ import { html, nav, useApp, Icon, Tile, Card, SubHeader, Stat, Row, Pill, Btn, E
 import { all, get, put, toast, uid } from "./store.js";
 import { DATA } from "./data.js";
 import * as L from "./logic.js";
-import { me, SantriPicker, compressImage, MenuEvaluasi } from "./common.js";
+import { me, bolehBap, SantriPicker, compressImage, MenuEvaluasi } from "./common.js";
 import { useDownloads, unduh } from "./s_system.js";
 import { AiBtn, useAIRun } from "./s_ai.js";
 import { tanyaAI, SISTEM_DASAR } from "./ai.js";
 import { TombolKoreksi } from "./s_koreksi.js";
 import { TombolKabarIzin, TombolKabarBap } from "./s_wa.js";
 import { Evaluasi } from "./s_laporan.js";
+import { bolehRapat } from "./tindak_lanjut.js";
 import { evKesantrian, denganLalu } from "./evaluasi.js";
 import { logUbah, hapusData } from "./s_koreksi.js";
 import { siapkanStempel } from "./stempel.js";
+import { ajuanMenunggu } from "./izin_aju.js";
+import { ringkasSehat, bolehLihatSehat } from "./sehat_data.js"; // v19.8 cek kesehatan bulanan
 import { TINDAKAN, tindakanById, namaTindakan, saranTindakan, suratUntukBap, buatSurat, siapSurat, nomorIzin, nomorBap, selesaiSkorsing } from "./surat.js";
 
 const inPondok = (p, sid) => { const s = L.santriById(sid); return s && (!p || L.pondokOfSantri(s) === p); };
@@ -27,21 +30,29 @@ export function Kesantrian({ pondok }) {
   const lambat = iz.filter(L.terlambat);
   const bln = L.today().slice(0, 7), bap = all("bap").filter(b => inPondok(p, b.santri) && (b.tanggal || "").startsWith(bln));
   const ro = !me().adminPenuh && (!p || !me().roles.includes("wadir_kesantrian"));
+  const aju = ajuanMenunggu().filter(a => inPondok(p, a.santri)).length; // v19.8 pengajuan izin wali lewat aplikasi
+  // v19.8 satu arti "sedang sakit" (L.sakitAktif); catatan > 7 hari tanpa tanda sembuh perlu dikonfirmasi
+  const sakit = [...new Set(all("kesehatan").filter(r => inPondok(p, r.santri)).map(r => r.santri))].map(id => L.sakitAktif(id)).filter(Boolean), cekSakit = sakit.filter(L.sakitPerluKonfirmasi).length;
   return html`<${SubHeader} title=${p ? "Kesantrian · Pondok " + p : "Kesantrian · Semua pondok"} sub=${ro ? "Pemantauan" : "Wadir Kesantrian · " + me().pendek} />
     <div class="wrap"><${Card}><div class="stats"><${Stat} label="Izin aktif" value=${iz.length} sub="santri" /><${Stat} label="Belum kembali" value=${lambat.length} sub="terlambat" tone=${lambat.length ? "red" : ""} /><${Stat} label="BAP bulan ini" value=${bap.length} tone="gold" /></div></${Card}>
     ${ro ? html`<${MenuEvaluasi} ket="Pilih yang ingin dievaluasi" items=${[
       { ic: "chart", w: "purple", t: "Rekap Kesantrian", d: "Ringkasan izin, pelanggaran, mutaba'ah, dan MOTD. Bulanan, tengah semester, semester.", go: () => nav.go("rekapKesantrian", { pondok: p }) },
       { ic: "door", w: "coral", t: "Izin & Pelanggaran", d: "Daftar izin / pulang santri (aktif & selesai), poin pelanggaran, dan BAP terbaru.", n: iz.length, nl: "sedang izin", tone: lambat.length ? "red" : iz.length ? "gold" : "", go: () => nav.go("gabung", { jenis: "izinPelanggaran", pondok: p }) },
       { ic: "moon", w: "indigo", t: "Asrama & Mutaba'ah", d: "Ibadah, adab, dan ceklis musyrif per asrama.", go: () => nav.go("rekapAsrama") },
-      { ic: "sehat", w: "emerald", t: "Kesehatan Santri", d: "Santri yang sedang sakit, penanganan, obat, dan izin berobat.", n: all("kesehatan").filter(r => !r.sembuh && inPondok(p, r.santri)).length, nl: "sedang sakit", go: () => nav.go("kesehatan", { p }) },
+      { ic: "sehat", w: "emerald", t: "Kesehatan Santri", d: "Santri yang sedang sakit, penanganan, obat, dan izin berobat.", n: sakit.length, nl: cekSakit ? `sedang sakit · ${cekSakit} perlu dicek` : "sedang sakit", tone: cekSakit ? "gold" : "", go: () => nav.go("kesehatan", { p }) },
+      bolehLihatSehat(me()) ? (() => { const rs = ringkasSehat(me(), p ? [p] : null); return { ic: "sehat", w: "teal", t: "Cek Kesehatan Bulanan", d: "Berat, tinggi, IMT, tekanan darah, gula darah, dan keluhan santri tiap bulan.", n: rs.ditandai.length, nl: `perlu perhatian · ${rs.dicek} dari ${rs.total} dicek`, tone: rs.merah.length ? "red" : rs.ditandai.length ? "gold" : "", go: () => nav.go("cekSehat", { tab: "rekap" }) }; })() : null,
       { ic: "award", w: "gold", t: "Prestasi & Lomba", d: "Capaian santri di dalam dan luar pondok, bisa ditulis di rapor.", go: () => nav.go("prestasi", { p }) },
       { ic: "user", w: "blue", t: "Histori Santri", d: "Cari satu santri: poin, riwayat izin, BAP, dan catatannya.", go: () => nav.go("histori", { pondok: p }) },
-      me().roles.includes("mudir") ? { ic: "clipboard", w: "emerald", t: "Ceklis Musyrif", d: "Tugas harian wali asrama: yang sudah dan belum dikerjakan.", go: () => nav.go("rekapKhidmah", { pondok: p || "all" }) } : null]} />`
+      me().roles.includes("mudir") ? { ic: "sparkle", w: "teal", t: "Pengajuan Izin Wali", d: "Izin yang diajukan wali lewat aplikasi. Setujui sekali ketuk, surat izin langsung dibuat.", n: aju, nl: "menunggu", tone: aju ? "gold" : "", go: () => nav.go("izinAjuan") } : null,
+      me().roles.includes("mudir") ? { ic: "clipboard", w: "emerald", t: "Ceklis Musyrif", d: "Tugas harian wali asrama: yang sudah dan belum dikerjakan.", go: () => nav.go("rekapKhidmah", { pondok: p || "all" }) } : null,
+      bolehRapat() ? { ic: "clipboard", w: "indigo", t: "Rapat Evaluasi Bulanan", d: "Lembar rapat per pondok: angka utama tiap bidang, tindak lanjut beserta statusnya, dan keputusan rapat. Bisa diunduh PDF.", go: () => nav.go("rapatEvaluasi", { p: p || undefined }) } : null]} />`
     : html`<${Card} title="Menu Kesantrian"><div class="tiles">
       ${!ro ? html`<${Tile} icon="file" label="Surat Izin" color="coral" onClick=${() => nav.go("suratIzin")} />
       <${Tile} icon="door" label="Catat Kembali" color="emerald" badge=${iz.length || null} onClick=${() => nav.go("catatKembali")} />
+      <${Tile} icon="chat" label="Pengajuan Wali" color="teal" badge=${aju || null} onClick=${() => nav.go("izinAjuan")} />
       <${Tile} icon="clipboard" label="Form BAP" color="orange" onClick=${() => nav.go("formBap")} />` : null}
-      <${Tile} icon="sehat" label="Kesehatan Santri" color="emerald" badge=${all("kesehatan").filter(r => !r.sembuh && inPondok(p, r.santri)).length || null} onClick=${() => nav.go("kesehatan", { p })} />
+      <${Tile} icon="sehat" label="Kesehatan Santri" color="emerald" badge=${sakit.length || null} onClick=${() => nav.go("kesehatan", { p })} />
+      ${bolehLihatSehat(me()) ? html`<${Tile} icon="sehat" label="Cek Kesehatan" color="teal" onClick=${() => nav.go("cekSehat")} />` : null}
       <${Tile} icon="award" label="Prestasi & Lomba" color="gold" onClick=${() => nav.go("prestasi", { p })} />
       <${Tile} icon="edit" label="Riwayat & Koreksi" color="slate" onClick=${() => nav.go("riwayatModul", { modul: "kesantrian" })} />
       <${Tile} icon="user" label="Histori Santri" color="blue" onClick=${() => nav.go("histori", { pondok: p })} />
@@ -50,6 +61,7 @@ export function Kesantrian({ pondok }) {
       <${Tile} icon="calendar" label="Rekap Izin" color="teal" onClick=${() => nav.go("rekapIzin", { pondok: p })} />
       <${Tile} icon="alert" label="Rekap Pelanggaran" color="pink" onClick=${() => nav.go("rekapPelanggaran", { pondok: p })} />
       ${me().roles.includes("mudir") ? html`<${Tile} icon="clipboard" label="Ceklis Musyrif" color="emerald" onClick=${() => nav.go("rekapKhidmah", { pondok: p || "all" })} />` : null}
+      ${bolehRapat() ? html`<${Tile} icon="clipboard" label="Rapat Evaluasi" color="indigo" onClick=${() => nav.go("rapatEvaluasi", { p: p || undefined })} />` : null}
 </div></${Card}>`}
     <${Card} title="Santri sedang izin" right=${html`<${Pill} t=${iz.length + " santri"} tone="gold" />`}>${iz.length ? html`<div class="list">${iz.map(i => { const s = L.santriAman(i.santri);
       return html`<${Row} name=${s.nama} sub=${`Kelas ${s.kelas} · ${i.jenis} · kembali ${L.fmtDT(i.kembali)}`} right=${html`<${Pill} t=${L.terlambat(i) ? "Terlambat" : i.jenis === "Keluar" ? "Keluar" : i.jenis === "Skorsing" ? "Skorsing" : "Di rumah"} tone=${L.terlambat(i) || i.jenis === "Skorsing" ? "red" : "gold"} />`} onClick=${() => nav.go("izinView", { id: i.id })} />`; })}</div>`
@@ -62,7 +74,7 @@ export function SuratIzin({ edit, aju: ajuId }) {
   const ed = edit ? get("izin", edit) : null, aju = ajuId ? get("izinAju", ajuId) : null;
   const p = ed ? L.pondokOfSantri(L.santriAman(ed.santri)) : pondokSaya(), list = L.santriList().filter(s => L.pondokOfSantri(s) === p);
   const now = L.sekarangWib(), back = new Date(now.getTime() + 2 * 864e5); back.setHours(17, 0, 0, 0);
-  const [f, setF] = useState(() => ed ? { santri: ed.santri, jenis: ed.jenis, alasan: ed.alasan || "", keluar: local(new Date(ed.keluar)), kembali: local(new Date(ed.kembali)), penjemput: ed.penjemput || "" }
+  const [f, setF] = useState(() => ed ? { santri: ed.santri, jenis: ed.jenis, alasan: ed.alasan || "", keluar: local(new Date(ed.keluar)), kembali: local(new Date(ed.kembali)), penjemput: ed.penjemput || "", ...(ed.kembaliAktual ? { tiba: local(new Date(ed.kembaliAktual)) } : {}) }
     : aju ? { santri: aju.santri, jenis: aju.jenis === "Keluar" ? "Keluar" : "Perpulangan", alasan: aju.alasan || "", keluar: local(now), kembali: local(new Date(aju.kembali)), penjemput: aju.penjemput || "" }
     : { santri: "", jenis: "Perpulangan", alasan: "", keluar: local(now), kembali: local(back), penjemput: "" });
   const set = (k, v) => setF(x => {
@@ -72,17 +84,21 @@ export function SuratIzin({ edit, aju: ajuId }) {
     return n; });
   const sw = f.santri ? L.santriAman(f.santri) : null;
   const [ask, setAsk] = useState(false);
+  // v19.8 izin lain milik santri ini yang masih berlaku dan waktunya bertumpuk dengan izin yang sedang diisi
+  const tumpuk = f.santri && f.keluar && f.kembali ? L.izinAktif(f.santri).filter(i => i.id !== edit && new Date(i.keluar) < new Date(f.kembali) && new Date(f.keluar) < new Date(i.kembali)) : [];
   const save = async () => {
     setAsk(false);
     if (ed) {
-      const baru = { ...ed, ...f, keluar: new Date(f.keluar).toISOString(), kembali: new Date(f.kembali).toISOString(), diubah: { oleh: me().id, ts: Date.now() } };
-      if (await put("izin", edit, baru)) { await logUbah("ubah", "izin", edit, `Surat izin ${L.santriAman(f.santri).nama}`, ed); toast("Surat izin diperbarui. Surat ikut menyesuaikan."); nav.back(); }
+      // v19.8: hanya kolom isian surat yang ditulis (digabung); terlambat dihitung ulang dari jam tiba bila santri sudah kembali
+      const { tiba, ...isi } = f, kembali = new Date(f.kembali).toISOString(), aktual = ed.kembaliAktual ? (tiba ? new Date(tiba).toISOString() : ed.kembaliAktual) : null;
+      const baru = { ...isi, keluar: new Date(f.keluar).toISOString(), kembali, ...(aktual ? { kembaliAktual: aktual, telat: telatTiba({ kembali }, aktual) } : {}), diubah: { oleh: me().id, ts: Date.now() } };
+      if (await put("izin", edit, baru, { gabung: true })) { await logUbah("ubah", "izin", edit, `Surat izin ${L.santriAman(f.santri).nama}`, ed); toast("Surat izin diperbarui. Surat ikut menyesuaikan."); nav.back(); }
       return;
     }
     const id = uid("i");
-    if (await put("izin", id, { ...f, keluar: new Date(f.keluar).toISOString(), kembali: new Date(f.kembali).toISOString(), status: "aktif", oleh: me().id, ts: Date.now() })) { if (aju) { const x = { ...aju, izin: id }; delete x.id; await put("izinAju", ajuId, x); } toast("Izin tersimpan, langsung tampil di akun wali"); nav.replace("izinView", { id }); }
+    if (await put("izin", id, { ...f, keluar: new Date(f.keluar).toISOString(), kembali: new Date(f.kembali).toISOString(), status: "aktif", oleh: me().id, ts: Date.now() })) { if (aju) await put("izinAju", ajuId, { izin: id }, { gabung: true }); toast("Izin tersimpan, langsung tampil di akun wali"); nav.replace("izinView", { id }); }
   };
-  const ok = f.santri && f.alasan && f.keluar && f.kembali && f.kembali > f.keluar;
+  const ok = f.santri && f.alasan && f.keluar && f.kembali && f.kembali > f.keluar && (!f.tiba || f.tiba >= f.keluar);
   return html`<${SubHeader} title=${ed ? "Ubah Surat Izin" : "Surat Izin"} sub=${`Kesantrian Pondok ${p} · ${me().pendek}`} />
     <div class="wrap">
     <${Card} title="Data izin"><${Field} label="Santri"><${SantriPicker} list=${list} value=${f.santri} onChange=${v => set("santri", v)} /></${Field}>
@@ -90,9 +106,12 @@ export function SuratIzin({ edit, aju: ajuId }) {
       <${Field} label="Alasan"><textarea class="in" value=${f.alasan} placeholder="Misal: acara keluarga" onInput=${e => set("alasan", e.target.value)}></textarea></${Field}></${Card}>
     <${Card} title="Waktu dan penjemput"><div class="btn-row waktu-2"><${Field} label="Keluar"><input type="datetime-local" class="in" value=${f.keluar} onInput=${e => set("keluar", e.target.value)} /></${Field}>
       <${Field} label="Kembali"><input type="datetime-local" class="in" value=${f.kembali} onInput=${e => set("kembali", e.target.value)} /></${Field}></div>
-      <${Field} label=${f.jenis === "Keluar" ? "Pendamping" : "Penjemput"} hint=${sw ? (sw.hpWali ? `No. HP mengikuti data wali: ${sw.hpWali}` : "No. HP mengikuti data wali (diisi Admin di biodata santri).") : ""}><input class="in" value=${f.penjemput} placeholder=${f.jenis === "Keluar" ? "Misal: Ust. pembina asrama" : "Nama dan hubungan, misal Bapak Hasan (ayah)"} onInput=${e => set("penjemput", e.target.value)} /></${Field}></${Card}>
+      <${Field} label=${f.jenis === "Keluar" ? "Pendamping" : "Penjemput"} hint=${sw ? (sw.hpWali ? `No. HP mengikuti data wali: ${sw.hpWali}` : "No. HP mengikuti data wali (diisi Admin di biodata santri).") : ""}><input class="in" value=${f.penjemput} placeholder=${f.jenis === "Keluar" ? "Misal: Ust. pembina asrama" : "Nama dan hubungan, misal Bapak Hasan (ayah)"} onInput=${e => set("penjemput", e.target.value)} /></${Field}>
+      ${f.tiba != null ? html`<${Field} label="Tiba di pondok" hint="Terlambat dihitung ulang dari jam tiba ini."><input type="datetime-local" class="in" value=${f.tiba} onInput=${e => set("tiba", e.target.value)} /></${Field}>
+        ${f.tiba && f.tiba < f.keluar ? html`<p class="small" style="color:#B8322A;margin:0 0 8px">Jam tiba tidak boleh sebelum jam keluar.</p>` : null}` : null}</${Card}>
+    ${tumpuk.length ? html`<div class="note"><${Icon} n="alert" s=${18} /><span>Santri ini masih punya izin yang berlaku: ${tumpuk.map(i => `${i.jenis} ${L.fmtDT(i.keluar)} sampai ${L.fmtDT(i.kembali)}`).join("; ")}. Periksa dulu agar tidak tercatat dua kali${ed ? "" : ", atau catat kembali izin yang lama"}.</span></div>` : null}
     <div class="sticky-act"><${Btn} disabled=${!ok} onClick=${() => setAsk(true)} icon="check">${ed ? "Simpan perubahan" : "Simpan surat izin"}</${Btn}></div>
-    <${Confirm} open=${ask} title=${ed ? "Simpan perubahan izin?" : "Simpan surat izin?"} text=${ok ? `${L.santriAman(f.santri).nama} · ${f.jenis} sampai ${L.fmtDT(new Date(f.kembali).toISOString())}.` : ""} yes="Simpan" onYes=${save} onNo=${() => setAsk(false)} /></div>`;
+    <${Confirm} open=${ask} title=${ed ? "Simpan perubahan izin?" : "Simpan surat izin?"} text=${ok ? `${L.santriAman(f.santri).nama} · ${f.jenis} sampai ${L.fmtDT(new Date(f.kembali).toISOString())}.${tumpuk.length ? " Santri ini masih punya izin lain yang berlaku." : ""}` : ""} yes="Simpan" onYes=${save} onNo=${() => setAsk(false)} /></div>`;
 }
 
 export function IzinView({ id }) {
@@ -110,16 +129,31 @@ export function IzinView({ id }) {
     <${TombolKoreksi} col="izin" rec=${i} label=${sk ? "Ubah / hapus skorsing" : "Ubah / hapus izin ini"} /></div>`;
 }
 
+// v19.8 jam tiba bisa diatur (bawaan: sekarang; tidak boleh sebelum jam keluar); terlambat = tiba sesudah batas kembali
+export const telatTiba = (i, tiba) => !!(i && i.kembali && tiba && new Date(tiba).getTime() > new Date(i.kembali).getTime());
 export function CatatKembali() {
   useApp();
   const p = pondokSaya(), iz = L.izinAktif().filter(i => inPondok(p, i.santri)).sort((a, b) => new Date(a.kembali) - new Date(b.kembali));
-  const [sel, setSel] = useState(null);
-  const done = async () => { const i = sel; setSel(null); const telat = L.terlambat(i); if (await put("izin", i.id, { ...i, status: "kembali", kembaliAktual: new Date(L.kini()).toISOString(), telat })) toast(telat ? "Tercatat kembali, terlambat" : "Tercatat sudah kembali", telat ? "err" : "ok"); };
+  const [sel, setSel] = useState(null), [jam, setJam] = useState("");
+  const buka = i => { setJam(local(L.sekarangWib())); setSel(i); };
+  const tiba = jam ? new Date(jam) : null, salahJam = !!(sel && tiba && (isNaN(tiba) || tiba.getTime() < new Date(sel.keluar).getTime() || tiba.getTime() > new Date(local(L.sekarangWib())).getTime() + 10 * 60e3));
+  const done = async () => {
+    const i0 = sel; setSel(null); const i = get("izin", i0.id); // dibaca ulang: bisa jadi sudah dicatat orang lain
+    if (!i || i.status !== "aktif") return toast("Izin ini sudah dicatat kembali.", "info");
+    const kembaliAktual = tiba.toISOString(), telat = telatTiba(i, kembaliAktual);
+    // hanya kolom yang berubah yang ditulis (catatan lain pada surat izin tidak tertimpa)
+    if (await put("izin", i.id, { status: "kembali", kembaliAktual, telat, kembaliOleh: me().id, kembaliTs: Date.now() }, { gabung: true })) toast(telat ? "Tercatat kembali, terlambat" : "Tercatat sudah kembali", telat ? "err" : "ok");
+  };
   return html`<${SubHeader} title="Catat Kembali" sub=${`Pondok ${p} · ${iz.length} santri sedang izin`} />
     <div class="wrap"><${Card}>${iz.length ? html`<div class="list">${iz.map(i => { const s = L.santriAman(i.santri); return html`<div class="row"><span class=${"av " + (L.terlambat(i) ? "red" : "gold")}>${L.initials(s.nama)}</span>
-      <span class="row-t"><b>${s.nama}</b><small>${i.jenis} · kembali ${L.fmtDT(i.kembali)}${L.terlambat(i) ? " · terlambat" : ""}</small></span><${Btn} kind="ghost" full=${false} onClick=${() => setSel(i)}>Sudah kembali</${Btn}></div>`; })}</div>`
+      <span class="row-t"><b>${s.nama}</b><small>${i.jenis} · kembali ${L.fmtDT(i.kembali)}${L.terlambat(i) ? " · terlambat" : ""}</small></span><${Btn} kind="ghost" full=${false} onClick=${() => buka(i)}>Sudah kembali</${Btn}></div>`; })}</div>`
       : html`<${Empty} t="Tidak ada santri yang sedang izin." icon="check" />`}</${Card}>
-    <${Confirm} open=${!!sel} title="Catat sudah kembali?" text=${sel ? `${L.santriAman(sel.santri).nama} kembali sekarang (${L.fmtDT(new Date(L.kini()).toISOString())}).` : ""} yes="Catat" onYes=${done} onNo=${() => setSel(null)} /></div>`;
+    <${Sheet} open=${!!sel} title="Catat sudah kembali" onClose=${() => setSel(null)}>${sel ? html`
+      <p class="small" style="margin:0 0 8px"><b>${L.santriAman(sel.santri).nama}</b> · ${sel.jenis} · batas kembali ${L.fmtDT(sel.kembali)}</p>
+      <${Field} label="Jam tiba di pondok" hint="Ubah bila santri tiba lebih awal dari saat ini dicatat."><input type="datetime-local" class="in" value=${jam} onInput=${e => setJam(e.target.value)} /></${Field}>
+      ${salahJam ? html`<p class="small" style="color:#B8322A;margin:0 0 8px">Jam tiba tidak boleh sebelum jam keluar (${L.fmtDT(sel.keluar)}) atau setelah saat ini.</p>`
+        : tiba ? html`<p class="small" style="margin:0 0 8px">${telatTiba(sel, tiba.toISOString()) ? "Tercatat terlambat kembali." : "Tepat waktu."}</p>` : null}
+      <${Btn} icon="check" disabled=${!tiba || salahJam} onClick=${done}>Catat sudah kembali</${Btn}>` : null}</${Sheet}></div>`;
 }
 
 function SigPad({ value, onChange, label }) {
@@ -208,7 +242,7 @@ Jawab JSON: {"kronologi":"","pelanggaran_id":null}` });
 
 export function BapView({ id }) {
   useApp();
-  const b0 = get("bap", id), b = b0 && (!nav.user || nav.user.kind !== "wali" || b0.santri === nav.user.id) ? b0 : null; if (!b) return html`<${SubHeader} title="BAP" /><div class="wrap"><${Empty} t="Data tidak ditemukan." /></div>`;
+  const b0 = get("bap", id), b = b0 && bolehBap(L.santriAman(b0.santri)) ? b0 : null; // v19.8 rincian BAP: pimpinan, wali asrama santri itu, wali santri sendiri if (!b) return html`<${SubHeader} title="BAP" /><div class="wrap"><${Empty} t="Data tidak ditemukan." /></div>`;
   const s = L.santriAman(b.santri), wali = nav.user && nav.user.kind === "wali", daftar = suratUntukBap(b, wali);
   return html`<${SubHeader} title="Berita Acara Pelanggaran" sub=${L.fmtTgl(b.tanggal)} />
     <div class="wrap"><${Card} title="Surat otomatis" right=${html`<${Pill} t=${daftar.length + " surat"} tone="gold" />`}><div class="list">${daftar.map(d => html`<${Row} name=${d.nama} sub=${d.ket} icon=${html`<${Icon} n="file" s=${18} />`} onClick=${() => nav.go("surat", { jenis: d.jenis, id: b.id })} />`)}</div></${Card}>

@@ -85,7 +85,7 @@ function AturTahsin({ s, t, onClose }) {
   };
   const keluar = async () => { setAsk(false); if (await put("tahsinAwal", s.id, { hapus: true, oleh: me().id, ts: Date.now() })) { logUbah("hapus", "tahsinAwal", s.id, `${s.nama} dikeluarkan dari Tahsin`, null); toast("Santri dikeluarkan dari Tahsin"); onClose(); nav.back(); } };
   return html`<${Sheet} open title="Atur posisi tahsin" onClose=${onClose}>
-    ${adaCatatan ? html`<p class="small" style="margin:0 0 10px">Posisi ini menjadi titik awal; catatan bacaan & ujian yang sudah ada tetap dihitung sesudahnya.</p>` : null}
+    ${adaCatatan ? html`<p class="small" style="margin:0 0 10px">Posisi ini menjadi titik awal baru. Catatan bacaan & ujian sebelum disimpan tidak dihitung lagi; catatan sesudahnya tetap dihitung.</p>` : null}
     <${Seg} items=${[["iqra", "Masih Iqro'"], ["quran", "Lulus · Al-Qur'an"]]} value=${ting} onChange=${setTing} />
     ${ting === "iqra" ? html`<${Field} label="Jilid"><div class="iq-pilih">${[1, 2, 3, 4, 5, 6].map(n => html`<button type="button" class=${jilid === n ? "on" : ""} onClick=${() => setJilid(n)}>Iqro' ${n}</button>`)}</div></${Field}>
       <${Field} label="Halaman terakhir"><${Stepper} value=${hal} onChange=${setHal} min=${0} max=${L.IQRA_HAL} label="Halaman terakhir" /></${Field}>
