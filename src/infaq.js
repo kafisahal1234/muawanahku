@@ -12,7 +12,7 @@ import { ymdWib } from "./waktu.js";
 import { dariToko, diIos } from "./dalam_android.js";
 
 export const MIN = 10000, PILIHAN = [20000, 50000, 100000, 150000, 200000, 250000];
-const GUNA = ["Biaya server dan penyimpanan data, supaya aplikasi lancar setiap hari", "Menambah kitab, pelajaran tajwid, dan Games Islami", "Membuat fitur baru untuk santri, wali, dan ustadz"]; // kegunaan infaq (permintaan pengguna: "lebih dijelaskan, jangan meragukan")
+const GUNA = ["Biaya server dan penyimpanan data, supaya aplikasi lancar setiap hari", "Menambah isi dan pelajaran yang bermanfaat", "Membuat fitur baru untuk santri, wali, dan ustadz"]; // kegunaan infaq (permintaan pengguna: "lebih dijelaskan, jangan meragukan")
 const GAMBAR = "tamu/qris-infaq.png", NAMA = "QRIS Infaq MuawanahQu.png", IOS = /iPhone|iPad/.test(navigator.userAgent || "") || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 export const rp = n => "Rp" + Number(n || 0).toLocaleString("id-ID");
 // kotak rupiah: hanya angka, titik ribuan dipasang sendiri
