@@ -57,6 +57,6 @@ function Main({ x, m, awal }) {
     <div class="wrap qz-isi gi-isi" key=${s.l + "." + s.i}><${Isi} q=${q} k=${s.k} m=${m} ok=${ok} salah=${salah} benar=${benar} coba=${coba} maju=${maju} /></div>${ok ? html`<${Kelopak} />` : null}</div>`;
 }
 /** gambar kecil di kartu permainan */
-const KARTU = { warnai: "pelangi", gambar: "pensil", titik: "bintang", balon: "balon", makan: "kelinci", labirin: "lebah", tangkap: "apel", puzzle: "rumah", kembar: "kupu", irama: "telinga", pola: "pelangi", lebah: "lebah", cermin: "kupu", sudoku: "semangka", siapa: "gajah", gosok: "ikan", bayang: "kucing", beda: "singa", cari: "mata", tebakkata: "buku", hitung: "apel", kata: "bola", warung: "roti", hati: "matahari", apung: "perahu", campurwarna: "air" };
-const ANGKA_K = { abc: "Aa", tulis: "ب", hitung: "3" };
-export const GambarGi = ({ g }) => html`<span class=${"gi-gb g-" + g} aria-hidden="true">${ANGKA_K[g] ? html`<b class=${g === "tulis" ? "qb-h" : ""}>${ANGKA_K[g]}</b>` : null}${KARTU[g] ? html`<${Gb} n=${KARTU[g]} kelas=${g === "bayang" ? "hitam" : ""} />` : null}</span>`;
+const KARTU = { langkah: "kucing", komik: "buku", cerita: "bulan", warnai: "pelangi", gambar: "pensil", titik: "bintang", balon: "balon", makan: "kelinci", labirin: "lebah", tangkap: "apel", puzzle: "rumah", kembar: "kupu", irama: "telinga", pola: "pelangi", lebah: "lebah", cermin: "kupu", sudoku: "semangka", siapa: "gajah", gosok: "ikan", bayang: "kucing", beda: "singa", cari: "mata", tebakkata: "buku", hitung: "apel", kata: "bola", warung: "roti", hati: "matahari", apung: "perahu", campurwarna: "air" };
+const ANGKA_K = { kaligrafi: "ن", abc: "Aa", tulis: "ب", hitung: "3" };
+export const GambarGi = ({ g }) => html`<span class=${"gi-gb g-" + g} aria-hidden="true">${ANGKA_K[g] ? html`<b class=${g === "tulis" || g === "kaligrafi" ? "qb-h" : ""}>${ANGKA_K[g]}</b>` : null}${KARTU[g] ? html`<${Gb} n=${KARTU[g]} kelas=${g === "bayang" ? "hitam" : ""} />` : null}</span>`;
