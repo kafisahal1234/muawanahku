@@ -1,10 +1,11 @@
 // Infaq pengembangan aplikasi (sukarela) lewat QRIS statis milik MuawanahQu (GoPay Merchant). Gambarnya aset_tamu/qris-infaq.png, dipotong dari kartu asli tanpa mengubah kodenya.
 // Uang masuk langsung ke pemilik QRIS dan aplikasi tidak mengetahuinya: pemberi mengirim konfirmasi (nama dan nomor HP boleh kosong), Admin mencocokkannya di infaq_admin.js.
-// Tampil untuk ustadz dan wali saja: tidak untuk tamu, dan tidak di aplikasi toko (aturan pembayaran Google Play dan App Store).
+// Tampil untuk ustadz, wali, dan tamu (permintaan pengguna 25 Des 2026); tidak di aplikasi toko (aturan pembayaran Google Play dan App Store).
 import { useState, useEffect } from "preact/hooks";
 import { html, nav, useApp, Icon, Card, SubHeader, Btn, Section, Empty, Sheet, Field } from "./ui.js";
-import { put, toast, uid } from "./store.js";
+import { S, put, toast, uid } from "./store.js";
 import { waNomor } from "./logic.js";
+import { tulisDoc, uidSaya } from "./cloud.js";
 import { idGol, sudahPilih } from "./kuis_gol.js";
 import { ymdWib } from "./waktu.js";
 import { dariToko, diIos } from "./dalam_android.js";
@@ -14,7 +15,11 @@ const GAMBAR = "tamu/qris-infaq.png", NAMA = "QRIS Infaq MuawanahQu.png", IOS = 
 export const rp = n => "Rp" + Number(n || 0).toLocaleString("id-ID");
 // kotak rupiah: hanya angka, titik ribuan dipasang sendiri
 export const angkaInput = e => { const v = e.target.value.replace(/\D/g, "").slice(0, 8), t = v ? Number(v).toLocaleString("id-ID") : ""; e.target.value = t; return t; };
-export const infaqTampil = () => !dariToko() && !diIos() && !!nav.user && nav.user.kind !== "tamu";
+export const infaqTampil = () => !dariToko() && !diIos() && !!nav.user;
+const tamu = () => !!nav.user && nav.user.kind === "tamu";
+// tamu tidak memakai antrean akun: langsung ke database, atau gagal dengan pesan
+const simpanInfaq = async d => { if (!tamu() || (LOKAL && !S.cloud)) return put("infaq", uid("inf"), d);
+  try { if (!S.cloud || !uidSaya()) throw 0; await tulisDoc("infaq", uid("inf"), d); return true; } catch (e) { toast("Konfirmasi belum terkirim. Periksa sinyal, lalu coba lagi.", "err"); return false; } };
 
 export function Infaq() {
   const [teks, setTeks] = useState(""), [tahap, setTahap] = useState("pilih"), [berkas, setBerkas] = useState(null), [f, setF] = useState({ nama: "", hp: "", ket: "" }), [sibuk, setSibuk] = useState(false);
@@ -28,7 +33,7 @@ export function Infaq() {
   };
   const kirim = async () => {
     if (f.hp.trim() && !waNomor(f.hp)) return toast("Nomor HP belum benar. Contoh: 0812 3456 7890", "err");
-    setSibuk(true); const ok = await put("infaq", uid("inf"), { nama: f.nama.trim().slice(0, 60), hp: f.hp.trim().slice(0, 20), ket: f.ket.trim().slice(0, 200), jml: nominal, ts: Date.now(), peran: nav.user.kind === "wali" ? "wali" : "staff", status: "baru" });
+    setSibuk(true); const ok = await simpanInfaq({ nama: f.nama.trim().slice(0, 60), hp: f.hp.trim().slice(0, 20), ket: f.ket.trim().slice(0, 200), jml: nominal, ts: Date.now(), peran: nav.user.kind === "wali" || tamu() ? nav.user.kind : "staff", status: "baru" });
     setSibuk(false); if (ok) ke("selesai");
   }, isi = k => e => setF({ ...f, [k]: e.target.value });
   if (!infaqTampil()) return html`${kepala}<div class="wrap"><${Card}><${Empty} t="Menu infaq tidak tersedia di sini." icon="heart" /></${Card}></div>`;
@@ -62,10 +67,11 @@ export function KartuInfaq() {
 }
 const LS_KALI = "mq:infaq-kali", MAKS = 3; // jumlah pop-up hari ini di perangkat ini: "2026-12-25:2"
 const kaliIni = () => { try { const [h, n] = (localStorage.getItem(LS_KALI) || "").split(":"); return h === ymdWib() ? Number(n) || 0 : 0; } catch (e) { return MAKS; } };
+// menu tamu memisahkan Fiqih dan Kitab (`maktabah`)
 const MENU = ["kuis", "fiqih", "tajwid"], sudah = new WeakSet(); // satu kali tiap menu dibuka; kembali dari halaman di dalamnya tidak dihitung membuka lagi
 const kecil = () => { const g = idGol(); return !sudahPilih() || g === "balita" || g === "anak"; }; // Games mode Balita dan Anak-anak: tanpa ajakan
 export function LembarInfaq() {
-  useApp(); const [buka, setBuka] = useState(false), t = nav.top, boleh = !!t && MENU.includes(t.screen) && !sudah.has(t) && kaliIni() < MAKS && infaqTampil() && !(t.screen === "kuis" && kecil()) && (!LOKAL || window.__ujiInfaq);
+  useApp(); const [buka, setBuka] = useState(false), t = nav.top, boleh = !!t && (MENU.includes(t.screen) || (t.screen === "maktabah" && tamu() && nav.depth === 1)) && !sudah.has(t) && kaliIni() < MAKS && infaqTampil() && !(t.screen === "kuis" && kecil()) && (!LOKAL || window.__ujiInfaq);
   useEffect(() => {
     if (!boleh) return; const w = setTimeout(() => { if (nav.top !== t || document.querySelector(".sheet-bg,.pd-bg")) return; sudah.add(t); try { localStorage.setItem(LS_KALI, ymdWib() + ":" + (kaliIni() + 1)); } catch (e) { } setBuka(true); }, 700);
     return () => clearTimeout(w);

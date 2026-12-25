@@ -25,6 +25,7 @@ import { IKON_IG, IKON_TIKTOK } from "./ikon_sosmed.js";
 import { dengarTerbaru, bacaDoc, tulisDoc, tulisPublik, hapusDoc, diStorage, sukaTamu, sudahSukaTamu } from "./cloud.js";
 import { VERSI } from "./s_system.js";
 import { AjakPasangTamu, perluPasang } from "./pasang.js";
+import { infaqTampil, KartuInfaq } from "./infaq.js";
 import { dariToko, posterDiAtas } from "./dalam_android.js";
 import { tampilIsi, LaporSheet } from "./lapor_isi.js";
 import { AjakNilai } from "./ulasan.js";
@@ -215,11 +216,11 @@ export function KabarTamuSatu({ id }) {
 export const MENU = () => [
   ["Ibadah", [["quranI", "Al-Qur'an", "quran"], ["tafsirI", "Tafsir", "tafsir"], ["doaI", "Dzikir & Doa", "dzikir"], ["jamI", "Jadwal Sholat", "sholat"]]],
   ["Belajar", [["tajwidI", "Tajwid", "tajwid"], ["fiqihI", "Fiqih", "fiqih"], ["maktabahI", "Kitab", "maktabah"], ["obrolan", "Tanya Kitab", "tanyaKitab"]]],
-  ["Kajian", [["videoI", "Video", "video"], ["artikelI", "Artikel", "artikel"], ["iqra", "Hadits", "maktabahKitab", { k: "arbain" }], ["bintang", "Games Islami", "kuis"]]],
+  ["Kajian", [["videoI", "Video", "video"], ["artikelI", "Artikel", "artikel"], ["iqra", "Hadits", "maktabahKitab", { k: "arbain" }], ["bintang", "Games Islami", "kuis"], ...(infaqTampil() ? [["hati", "Infaq", "infaq"]] : [])]],
 ];
-const warnaMenu = ic => (ic === "bintang" ? "gold" : "teal");
+const warnaMenu = ic => (ic === "bintang" ? "gold" : ic === "hati" ? "coral" : "teal");
 // urutan bawaan di Beranda: Video & Artikel tidak didahulukan karena sudah ada raknya sendiri di bagian Kajian
-const URUT_TAMU = ["Al-Qur'an", "Dzikir & Doa", "Jadwal Sholat", "Tajwid", "Fiqih", "Kitab", "Games Islami", "Tafsir", "Tanya Kitab", "Hadits", "Video", "Artikel"], letakTamu = l => { const i = URUT_TAMU.indexOf(l); return i < 0 ? 99 : i; };
+const URUT_TAMU = ["Al-Qur'an", "Dzikir & Doa", "Tajwid", "Fiqih", "Kitab", "Games Islami", "Infaq", "Jadwal Sholat", "Tafsir", "Tanya Kitab", "Hadits", "Video", "Artikel"], letakTamu = l => { const i = URUT_TAMU.indexOf(l); return i < 0 ? 99 : i; };
 export const menuTamu = () => MENU().flatMap(x => x[1]).sort((a, b) => letakTamu(a[1]) - letakTamu(b[1])).map(([icon, label, ke, p]) => ({ icon, label, color: warnaMenu(icon), go: () => nav.go(ke, p || {}) }));
 
 // ---------------- kepala Beranda tamu (v8.80): foto/poster bersih → nama pondok → waktu sholat sederhana (v8.81: tanpa gambar, keputusan pengguna) ----------------
@@ -258,7 +259,7 @@ export function TamuBeranda() {
   return html`<div class="tm"><${KepalaTamu} />
     <div class="wrap tm-isi">
       <section class="tm-menu"><header class="tm-j"><h2>Menu</h2><span class="tm-j2"><${TombolAtur} /><button type="button" onClick=${() => nav.go("cariSemua")}>Cari<${Icon} n="right" s=${15} w=${2.4} /></button></span></header><div class="tm-ubin"><${UbinMenu} m=${menuBeranda(null)} /></div></section>
-      <${LanjutQuran} />
+      <${KartuInfaq} /><${LanjutQuran} />
       <${AjakSimpan} /><${AjakPasangTamu} />
       <div class="tm-dua"><${KartuHariIni} /><${SeringDitanya} /></div>
       <${Tunda} tinggi=${300}><${RakKabar} /></${Tunda}>
@@ -315,7 +316,7 @@ export function SisiTamu() {
 }
 export const TAMU_TABS = { home: TamuBeranda, kabarTab: KabarTamuTab, info: InfoPondok };
 // layar yang boleh dibuka tamu (selain itu kembali ke Beranda tamu). Tidak termasuk: foto kitab/PDF (bacaPdf, iqra) dan semua menu akun.
-export const LAYAR_TAMU = new Set(["masuk", "semuaMenu", "cariSemua", "kuisTema", "kuisMain", "kuisGame", "kuisSambung", "kuisBalita", "kuisKeluarga", "kuisPraktik", "kuisJalan", "kuisPeta", "kuisLangkah", "kuisCerita", "kuisPilah", "giMain", "giFilm", "giKarya", "kuisRuang", "kuisRak", "kuisPermainan", "kuisMateri", "pasangAplikasi", "ulasan", "kabarTamu", "quran", "quranHalaman", "quranAyat", "quranSimpan", "quranCari", "tafsir", "tafsirAyat", "quranAtur", "quranUnduh", "quranTajwid", "dzikir", "dzikirKoleksi", "dzikirBaca", "tasbih", "sholat", "privasi", "tentang", "artikel", "artikelBaca", "artikelWeb", "video", "videoTonton", "kuis",
+export const LAYAR_TAMU = new Set(["infaq", "masuk", "semuaMenu", "cariSemua", "kuisTema", "kuisMain", "kuisGame", "kuisSambung", "kuisBalita", "kuisKeluarga", "kuisPraktik", "kuisJalan", "kuisPeta", "kuisLangkah", "kuisCerita", "kuisPilah", "giMain", "giFilm", "giKarya", "kuisRuang", "kuisRak", "kuisPermainan", "kuisMateri", "pasangAplikasi", "ulasan", "kabarTamu", "quran", "quranHalaman", "quranAyat", "quranSimpan", "quranCari", "tafsir", "tafsirAyat", "quranAtur", "quranUnduh", "quranTajwid", "dzikir", "dzikirKoleksi", "dzikirBaca", "tasbih", "sholat", "privasi", "tentang", "artikel", "artikelBaca", "artikelWeb", "video", "videoTonton", "kuis",
   "tajwid", "tajwidBab", "tajwidMateri", "tajwidUji", "tajwidMain", "bukuTopik", "bukuLatihan", "fiqih", "fiqihBab", "fiqihMasalah", "tanyaKitab", "kitabDaftar", "kitabFasal", "belajarKitab", "belajarKuis", "maktabah", "maktabahKitab", "maktabahBaca", "maktabahPengarang"]);
 // tautan yang dibagikan (#buka=…) dibuka tanpa akun: Kabar → posting itu, layar umum → layarnya
 export function bukaTautanTamu(o) {

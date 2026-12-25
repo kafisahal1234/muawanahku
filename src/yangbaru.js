@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v19.3", tgl: "25 Des 2026", penting: false,
+    staf: ["Infaq Pengembangan MuawanahQu kini juga tampil untuk tamu. Di data infaq, Admin melihat apakah pemberinya wali, ustadz, atau tamu."],
+    wali: [] },
   { v: "v19.2", tgl: "25 Des 2026", penting: false,
     staf: ["Sesudah berinfaq, Anda bisa mengirim konfirmasi berisi nama, nomor HP, dan doa. Semuanya boleh dikosongkan dan hanya dibaca Admin.", "Khusus Admin: menu Infaq di Data Master berisi daftar pemberi infaq dan pendapatannya, bisa diunduh ke Excel."],
     wali: ["Sesudah berinfaq, Anda bisa mengirim konfirmasi berisi nama, nomor HP, dan doa. Semuanya boleh dikosongkan dan hanya dibaca Admin."] },
