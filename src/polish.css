@@ -8623,3 +8623,5 @@ html[data-tema=gelap] .inf-kartu{background:linear-gradient(120deg,#F0C04F,#D997
 .ia-baris{display:flex;align-items:flex-start;gap:12px;width:100%;min-height:60px;padding:11px 0;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}.ia-baris:last-child{border-bottom:0}
 .ia-t{flex:1;min-width:0}.ia-t b{display:block;font-size:15px;overflow-wrap:anywhere}.ia-t small{display:block;color:var(--mut);line-height:1.45;overflow-wrap:anywhere}.ia-r{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:5px}.ia-r b{font-size:15px}
 html[data-tema=gelap] .ia-uang div{background:#1B2A22}
+.inf-guna h3{display:flex;align-items:center;gap:10px;margin:0 0 10px;font-size:17px;color:var(--ink)}.inf-guna h3 .inf-ic{width:38px;height:38px}.inf-guna p{margin:0;font-size:15px;line-height:1.55}.inf-guna ul{display:grid;gap:9px;margin:10px 0 12px;padding:0;list-style:none}.inf-guna li{display:flex;gap:9px;font-size:15px;line-height:1.45}.inf-guna li svg{flex:none;margin-top:2px;color:#0B7A4F}
+html[data-tema=gelap] .inf-guna li svg{color:#5FD39A}

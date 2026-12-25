@@ -11,6 +11,7 @@ import { ymdWib } from "./waktu.js";
 import { dariToko, diIos } from "./dalam_android.js";
 
 export const MIN = 10000, PILIHAN = [20000, 50000, 100000, 150000, 200000, 250000];
+const GUNA = ["Biaya server dan penyimpanan data, supaya aplikasi lancar setiap hari", "Menambah kitab, pelajaran tajwid, dan Games Islami", "Membuat fitur baru untuk santri, wali, dan ustadz"]; // kegunaan infaq (permintaan pengguna: "lebih dijelaskan, jangan meragukan")
 const GAMBAR = "tamu/qris-infaq.png", NAMA = "QRIS Infaq MuawanahQu.png", IOS = /iPhone|iPad/.test(navigator.userAgent || "") || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 export const rp = n => "Rp" + Number(n || 0).toLocaleString("id-ID");
 // kotak rupiah: hanya angka, titik ribuan dipasang sendiri
@@ -48,12 +49,13 @@ export function Infaq() {
       <img class="inf-qris" src=${GAMBAR} width="1080" height="1235" alt="Kode QRIS atas nama MuawanahQu" /><div class="mt12"><${Btn} icon="download" onClick=${simpan}>Simpan gambar QRIS</${Btn}></div></${Card}>
     <${Section} t="Cara membayar" /><${Card}><ol class="inf-cara"><li>Ketuk <b>Simpan gambar QRIS</b>. Bila memakai HP lain, langsung pindai kodenya.</li><li>Buka aplikasi bank atau dompet digital, lalu pilih menu bayar atau pindai QRIS.</li><li>Pilih ikon galeri, lalu ambil gambar QRIS tadi.</li><li>Pastikan nama penerimanya <b>MuawanahQu</b>.</li><li>Ketik nominal <b>${rp(nominal)}</b>, lalu bayar.</li></ol></${Card}>
     <${Btn} kind="outline" onClick=${() => ke("data")}>Saya sudah berinfaq</${Btn}><button type="button" class="link inf-ganti" onClick=${() => ke("pilih")}>Ganti nominal</button></div>`;
-  return html`${kepala}<div class="wrap inf"><${Card}><div class="inf-awal"><span class="inf-ic"><${Icon} n="heart" s=${28} /></span><p>MuawanahQu tetap gratis untuk semua. Bila berkenan, infaq Anda membantu pengembangannya.</p></div></${Card}>
+  return html`${kepala}<div class="wrap inf"><${Card}><div class="inf-guna"><h3><span class="inf-ic"><${Icon} n="heart" s=${22} /></span>Untuk apa infaq ini?</h3><p><b>MuawanahQu tetap gratis untuk semua.</b> Infaq Anda dipakai untuk merawat dan mengembangkannya:</p>
+      <ul>${GUNA.map(x => html`<li key=${x}><${Icon} n="check" s=${17} w=${2.6} /><span>${x}</span></li>`)}</ul><p>Setiap orang yang belajar lewat aplikasi ini, semoga pahalanya ikut mengalir untuk Anda.</p></div></${Card}>
     <${Section} t="Nominal infaq" /><label class=${"inf-isi" + (teks && !sah ? " kurang" : "")}><span>Rp</span><input inputmode="numeric" autocomplete="off" placeholder="Ketik nominal" aria-label="Nominal infaq" value=${teks} onInput=${e => setTeks(angkaInput(e))} /></label>
     <p class="inf-min">Minimal ${rp(MIN)}, atau pilih di bawah ini.</p>
     <div class="inf-pilih" role="group" aria-label="Pilih nominal">${PILIHAN.map(x => html`<button type="button" key=${x} class=${nominal === x ? "on" : ""} aria-pressed=${nominal === x} onClick=${() => setTeks(x.toLocaleString("id-ID"))}>${x.toLocaleString("id-ID")}</button>`)}</div>
     <${Btn} disabled=${!sah} onClick=${() => ke("bayar")}>Lanjut Pembayaran</${Btn}>
-    <p class="fab-note">Sukarela, tidak memengaruhi layanan atau penilaian santri.</p></div>`;
+    <p class="fab-note">Berapa pun nilainya, semoga menjadi amal jariyah bagi Anda dan keluarga.</p></div>`;
 }
 
 // ---------- supaya mudah ditemukan (permintaan pengguna 25 Des 2026) ----------
@@ -78,6 +80,6 @@ export function LembarInfaq() {
   }, [boleh, t]);
   if (!buka) return null; const tutup = () => setBuka(false);
   return html`<${Sheet} open=${true} title="Bantu pengembangan MuawanahQu" onClose=${tutup}><div class="inf-ajak"><span class="inf-ic"><${Icon} n="heart" s=${28} /></span>
-    <p>Aplikasi ini gratis untuk semua. Bila berkenan, infaq Anda membantu kami terus mengembangkannya.</p>
+    <p><b>MuawanahQu tetap gratis untuk semua.</b> Infaq Anda dipakai untuk biaya server, menambah kitab dan pelajaran, serta membuat fitur baru. Semoga menjadi amal jariyah bagi Anda dan keluarga.</p>
     <${Btn} onClick=${() => { tutup(); nav.go("infaq"); }}>Infaq sekarang</${Btn}><button type="button" class="link inf-ganti" onClick=${tutup}>Nanti saja</button></div></${Sheet}>`;
 }
