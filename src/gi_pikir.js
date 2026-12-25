@@ -29,9 +29,9 @@ export const Cuaca = ({ c, s = 74 }) => html`<svg width=${s} height=${s} viewBox
   pelangi: html`${["#E5493B", "#F59A2F", "#F8D24A", "#3FA85A", "#2F7FC1", "#7E56B5"].map((w, i) => html`<path key=${w} d=${`M${10 + i * 5} 70a${40 - i * 5} ${40 - i * 5} 0 0 1 ${80 - i * 10} 0`} fill="none" stroke=${w} stroke-width="5.200" />`)}<ellipse cx="15" cy="74" rx="14" ry="9" fill="#E6EEF3" /><ellipse cx="85" cy="74" rx="14" ry="9" fill="#E6EEF3" />`,
 }[c]}</svg>`;
 function Hati({ q, m, ok, salah, benar, coba }) {
-  const [t, setT] = useState(0), jd = useRef(0); useEffect(() => () => clearTimeout(jd.current), []);
+  const [t, setT] = useState(0), [ucap, setUcap] = useState(false), jd = useRef(0); useEffect(() => { const a = setTimeout(() => setUcap(true), 700), b = setTimeout(() => setUcap(false), 1300 + q.x.t.length * 62); return () => { clearTimeout(a); clearTimeout(b); clearTimeout(jd.current); }; }, []);
   const cuaca = c => { if (t) return; if (c !== q.x.c) return coba(c); bunyi("kata", 3); getar(12); setT(1); bicaraUrut([CUACA[c][0] + ".", "Apa yang sebaiknya kita lakukan?", ...(m === "balita" || m === "anak" ? q.b : [])], { hp: m === "balita" || m === "anak" }); };
-  return html`<div class="gi-panel"><${Adegan} g=${{ l: q.x.l, i: [["o", q.x.o, 178, { pose: { cerah: "sapa", pelangi: "sapa", petir: "marah" }[q.x.c] || "diam", s: 1.25 }]] }} /></div><p class="gi-kisah">${q.x.t}</p>
+  return html`<div class="gi-panel"><${Adegan} g=${{ l: q.x.l, i: [["o", q.x.o, 178, { pose: { cerah: "senang", pelangi: "senang", petir: "marah", gelap: "kaget" }[q.x.c] || "sedih", s: 1.25 }]] }} aktif=${ucap ? q.x.o : ""} /></div><p class="gi-kisah">${q.x.t}</p>
     ${t === 0 ? html`<div class="gi-cuaca" data-n=${q.c.length}>${q.c.map(c => html`<button type="button" key=${c} class=${salah.includes(c) ? "kena" : ""} onClick=${() => cuaca(c)}><${Cuaca} c=${c} /><b>${CUACA[c][0]}</b></button>`)}</div>`
       : html`<div class="gi-tahu"><${Cuaca} c=${q.x.c} s=${46} /><b>${CUACA[q.x.c][0]}</b></div><div class="gi-pilih">${q.b.map(b => html`<button type="button" key=${b} class=${kls(ok, b === q.x.b[0], salah.includes(b))} onClick=${() => (b === q.x.b[0] ? benar(q.x.j, 5200) : coba(b))}>${b}</button>`)}</div>${ok ? html`<p class="gi-ket">${q.x.j}</p>` : null}`}`;
 }
@@ -132,12 +132,14 @@ function PanduLebah({ q, ok, benar, coba }) {
 
 // ---------- Ikuti bunyi ----------
 const W_NADA = ["#E5493B", "#F5B52A", "#2E9E5B", "#2F7FC1", "#8A4FB8", "#E0709E"];
+// v18.6 tiap bunyi punya penyanyinya sendiri; ia melompat saat bunyinya berbunyi
+const HEWAN_NADA = ["kucing", "bebek", "katak", "burung", "kelinci", "ayam"];
 function Irama({ q, ok, benar, coba }) {
   const [n, setN] = useState(q.awal), [nyala, setNyala] = useState(-1), [pos, setPos] = useState(-1), jd = useRef([]), bersih = () => { jd.current.forEach(clearTimeout); jd.current = []; };
   const putar = (sampai, tunda) => { bersih(); setPos(-1); for (let i = 0; i < sampai; i++) { jd.current.push(setTimeout(() => { setNyala(q.l[i]); bunyi("petik", 1 + q.l[i]); }, tunda + i * q.laju)); jd.current.push(setTimeout(() => setNyala(-1), tunda + i * q.laju + q.laju * 0.62)); } jd.current.push(setTimeout(() => { setPos(0); if (sampai === q.awal) bicara("Sekarang giliranmu!"); }, tunda + sampai * q.laju)); };
   useEffect(() => { putar(q.awal, 2300); return bersih; }, []);
   const ketuk = i => { if (pos < 0 || ok) return; setNyala(i); jd.current.push(setTimeout(() => setNyala(-1), 190)); if (q.l[pos] !== i) { coba("i" + Date.now()); putar(n, 1100); return; } bunyi("petik", 1 + i); getar(8); if (pos + 1 < n) { setPos(pos + 1); return; } setPos(-1); if (n >= q.l.length) { benar("", 2200); return; } setN(n + 1); jd.current.push(setTimeout(() => putar(n + 1, 500), 250)); };
-  return html`<p class="gi-petunjuk">${pos < 0 && !ok ? "Dengarkan" : ok ? "Selesai" : "Giliranmu"}: ${n} dari ${q.l.length} bunyi</p><div class=${"gi-nada" + (pos < 0 ? " tunggu" : "")} data-n=${q.pad}>${urut(q.pad, i => html`<button type="button" key=${i} class=${nyala === i ? "on" : ""} style=${`--wb:${W_NADA[i]}`} aria-label=${`Bunyi ${i + 1}`} onPointerDown=${e => { e.preventDefault(); ketuk(i); }} onKeyDown=${e => { if (e.key === "Enter" || e.key === " ") ketuk(i); }}></button>`)}</div>
+  return html`<p class="gi-petunjuk">${pos < 0 && !ok ? "Dengarkan" : ok ? "Selesai" : "Giliranmu"}: ${n} dari ${q.l.length} bunyi</p><div class=${"gi-nada" + (pos < 0 ? " tunggu" : "")} data-n=${q.pad}>${urut(q.pad, i => html`<button type="button" key=${i} class=${nyala === i ? "on" : ""} style=${`--wb:${W_NADA[i]}`} aria-label=${`Bunyi ${i + 1}`} onPointerDown=${e => { e.preventDefault(); ketuk(i); }} onKeyDown=${e => { if (e.key === "Enter" || e.key === " ") ketuk(i); }}><${Gb} n=${HEWAN_NADA[i]} /></button>`)}</div>
     <button type="button" class="kl-kedua" disabled=${pos < 0 || ok} onClick=${() => putar(n, 300)}>Dengar lagi</button>`;
 }
 
