@@ -122,6 +122,19 @@ service cloud.firestore {
         || (wali() && resource.data.santri == santriWali() && request.resource.data == resource.data);
       allow delete: if pemoderasi() || (wali() && resource.data.santri == santriWali() && resource.data.status == 'baru');
     }
+    // Konfirmasi infaq pengembangan aplikasi: dikirim ustadz atau wali (nama & nomor HP boleh kosong), hanya Admin yang membaca & menandai uangnya masuk
+    match /mk_infaq/{id} {
+      function isiInfaq(d) {
+        return d.keys().hasOnly(['nama', 'hp', 'ket', 'jml', 'ts', 'peran', 'status'])
+          && d.nama is string && d.nama.size() <= 60 && d.hp is string && d.hp.size() <= 20 && d.ket is string && d.ket.size() <= 200
+          && d.jml is int && d.jml > 0 && d.jml <= 99999999 && d.ts is number && d.status in ['baru', 'masuk', 'tidak'] && d.peran in ['wali', 'staff', 'admin'];
+      }
+      allow read, delete: if admin();
+      allow create: if isiInfaq(request.resource.data) && (admin()
+        || (masuk() && request.resource.data.status == 'baru' && request.resource.data.jml >= 10000 && request.resource.data.peran == sesi().jenis));
+      // kiriman ulang antrean = isi yang sama persis
+      allow update: if (admin() && isiInfaq(request.resource.data)) || (masuk() && request.resource.data == resource.data);
+    }
     // v8.97 Survei wali: dibuat Admin/Mudir, dijawab sekali per wali santri; jawaban hanya dibaca Admin/Mudir & pengirimnya
     match /mk_survei/{id} {
       allow read: if masuk();
@@ -610,12 +623,12 @@ service cloud.firestore {
     match /{col}/{id} {
       // Wali: catatan per santri hanya milik ananda (aplikasi wali memakai kueri tersaring sejak v5.91);
       // v9.30: selain itu hanya koleksi umum yang disebut di sini. Koleksi baru otomatis TERTUTUP untuk wali sampai ditambahkan.
-      allow read: if !(col in ['mk_sesi', 'mk_akun', 'mk_kodeWali', 'mk_hapusAkun', 'mk_pushToken', 'mk_notifLog', 'mk_kotak', 'mk_ujiNotif', 'mk_umpanAI', 'mk_kabarReaksi', 'mk_kabarKomen', 'mk_kabarAksi', 'mk_album', 'mk_albumFoto', 'mk_izinAju', 'mk_sorotan', 'mk_slide', 'mk_alumni', 'mk_story', 'mk_storyLihat', 'mk_komenSuka', 'mk_dm', 'mk_simakRumah', 'mk_log', 'mk_hafalanTitik', 'mk_santriEdit', 'mk_santriRingkas', 'mk_kunjungan', 'mk_dokumen', 'mk_dokumenFile', 'mk_publik', 'mk_publikFoto', 'mk_publikIndeks', 'mk_raporPublik', 'mk_raporPublikIndeks', 'mk_galat', 'mk_artikel', 'mk_kuis', 'mk_papanUmum', 'mk_papanPondok', 'mk_video', 'mk_koreksiKitab', 'mk_sukaTamu', 'mk_ulasan', 'mk_ulasanRingkas', 'mk_perangkat', 'mk_aiJatah', 'mk_saran', 'mk_survei', 'mk_surveiJawab', 'mk_alumniKabar', 'mk_laporIsi', 'mk_tamu', 'mk_tamuSimpan', 'mk_arsip', 'mk_hadir', 'mk_pakai', 'mk_biaya']) && (
+      allow read: if !(col in ['mk_sesi', 'mk_akun', 'mk_kodeWali', 'mk_hapusAkun', 'mk_pushToken', 'mk_notifLog', 'mk_kotak', 'mk_ujiNotif', 'mk_umpanAI', 'mk_kabarReaksi', 'mk_kabarKomen', 'mk_kabarAksi', 'mk_album', 'mk_albumFoto', 'mk_izinAju', 'mk_sorotan', 'mk_slide', 'mk_alumni', 'mk_story', 'mk_storyLihat', 'mk_komenSuka', 'mk_dm', 'mk_simakRumah', 'mk_log', 'mk_hafalanTitik', 'mk_santriEdit', 'mk_santriRingkas', 'mk_kunjungan', 'mk_dokumen', 'mk_dokumenFile', 'mk_publik', 'mk_publikFoto', 'mk_publikIndeks', 'mk_raporPublik', 'mk_raporPublikIndeks', 'mk_galat', 'mk_artikel', 'mk_kuis', 'mk_papanUmum', 'mk_papanPondok', 'mk_video', 'mk_koreksiKitab', 'mk_sukaTamu', 'mk_ulasan', 'mk_ulasanRingkas', 'mk_perangkat', 'mk_aiJatah', 'mk_infaq', 'mk_saran', 'mk_survei', 'mk_surveiJawab', 'mk_alumniKabar', 'mk_laporIsi', 'mk_tamu', 'mk_tamuSimpan', 'mk_arsip', 'mk_hadir', 'mk_pakai', 'mk_biaya']) && (
         staf()
         || (wali() && col in ['mk_setoran', 'mk_jadwal', 'mk_izinGuru', 'mk_pengumuman', 'mk_dataAwal', 'mk_target', 'mk_kalender', 'mk_asramaEdit', 'mk_halaqahEdit', 'mk_tahsinAwal', 'mk_mutLibur'])
         || (wali() && col in ['mk_mutabaah', 'mk_izin', 'mk_bap', 'mk_raporCatatan', 'mk_nilaiTahfidz', 'mk_tahsin', 'mk_kesehatan', 'mk_prestasi'] && resource.data.santri == santriWali())
         || (wali() && col in ['mk_absenHalaqah', 'mk_absenKelas', 'mk_motd'] && resource.data.status[santriWali()] != null));
-      allow write: if !(col in ['mk_sesi', 'mk_akun', 'mk_kodeWali', 'mk_hapusAkun', 'mk_staffEdit', 'mk_santriEdit', 'mk_profil', 'mk_log', 'mk_pushToken', 'mk_notifLog', 'mk_kotak', 'mk_ujiNotif', 'mk_umpanAI', 'mk_kabarReaksi', 'mk_kabarKomen', 'mk_kabarAksi', 'mk_album', 'mk_albumFoto', 'mk_izinAju', 'mk_sorotan', 'mk_slide', 'mk_alumni', 'mk_story', 'mk_storyLihat', 'mk_komenSuka', 'mk_dm', 'mk_simakRumah', 'mk_hafalanTitik', 'mk_santriRingkas', 'mk_kunjungan', 'mk_dokumen', 'mk_dokumenFile', 'mk_publik', 'mk_publikFoto', 'mk_publikIndeks', 'mk_raporPublik', 'mk_raporPublikIndeks', 'mk_galat', 'mk_artikel', 'mk_kuis', 'mk_papanUmum', 'mk_papanPondok', 'mk_video', 'mk_koreksiKitab', 'mk_laporIsi', 'mk_tamu', 'mk_tamuSimpan', 'mk_sukaTamu', 'mk_ulasan', 'mk_ulasanRingkas', 'mk_perangkat', 'mk_aiJatah', 'mk_saran', 'mk_survei', 'mk_surveiJawab', 'mk_alumniKabar', 'mk_arsip', 'mk_hadir', 'mk_pakai', 'mk_biaya']) && staf();
+      allow write: if !(col in ['mk_sesi', 'mk_akun', 'mk_kodeWali', 'mk_hapusAkun', 'mk_staffEdit', 'mk_santriEdit', 'mk_profil', 'mk_log', 'mk_pushToken', 'mk_notifLog', 'mk_kotak', 'mk_ujiNotif', 'mk_umpanAI', 'mk_kabarReaksi', 'mk_kabarKomen', 'mk_kabarAksi', 'mk_album', 'mk_albumFoto', 'mk_izinAju', 'mk_sorotan', 'mk_slide', 'mk_alumni', 'mk_story', 'mk_storyLihat', 'mk_komenSuka', 'mk_dm', 'mk_simakRumah', 'mk_hafalanTitik', 'mk_santriRingkas', 'mk_kunjungan', 'mk_dokumen', 'mk_dokumenFile', 'mk_publik', 'mk_publikFoto', 'mk_publikIndeks', 'mk_raporPublik', 'mk_raporPublikIndeks', 'mk_galat', 'mk_artikel', 'mk_kuis', 'mk_papanUmum', 'mk_papanPondok', 'mk_video', 'mk_koreksiKitab', 'mk_laporIsi', 'mk_tamu', 'mk_tamuSimpan', 'mk_sukaTamu', 'mk_ulasan', 'mk_ulasanRingkas', 'mk_perangkat', 'mk_aiJatah', 'mk_infaq', 'mk_saran', 'mk_survei', 'mk_surveiJawab', 'mk_alumniKabar', 'mk_arsip', 'mk_hadir', 'mk_pakai', 'mk_biaya']) && staf();
     }
   }
 }

@@ -8616,3 +8616,9 @@ html[data-tema=gelap] .inf-isi{background:#1E2320;border-color:#38413B;color:#E8
 .inf-x{flex:none;display:grid;place-items:center;width:44px;height:44px;margin-right:4px;border:0;background:none;color:var(--mut);cursor:pointer}
 .inf-ajak{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;padding-top:4px}.inf-ajak p{margin:0 0 4px;line-height:1.55}
 html[data-tema=gelap] .inf-kartu{background:#1B2A22;border-color:#2F4A3B;color:#E8EEEA}html[data-tema=gelap] .inf-kartu .inf-ic{background:#1E3A2B}
+/* data infaq (Admin) */
+.ia-uang{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ia-uang div{min-width:0;padding:12px 14px;border-radius:14px;background:#F0F9F4}.ia-uang small{display:block;color:var(--mut)}.ia-uang b{display:block;margin-top:2px;font-size:19px;color:var(--ink);overflow-wrap:anywhere}
+.ia-ket{margin:10px 0 0;font-size:13px;line-height:1.5;color:var(--mut)}.sheet .ia-ket{margin:0 0 12px}.ia-daftar{margin:-8px 0}.ia-wa{text-decoration:none}.ia .sec h4{text-transform:none}
+.ia-baris{display:flex;align-items:flex-start;gap:12px;width:100%;min-height:60px;padding:11px 0;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}.ia-baris:last-child{border-bottom:0}
+.ia-t{flex:1;min-width:0}.ia-t b{display:block;font-size:15px;overflow-wrap:anywhere}.ia-t small{display:block;color:var(--mut);line-height:1.45;overflow-wrap:anywhere}.ia-r{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:5px}.ia-r b{font-size:15px}
+html[data-tema=gelap] .ia-uang div{background:#1B2A22}

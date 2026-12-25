@@ -27,7 +27,7 @@ async def main():
             await lanjut.click(); await g.wait_for_selector(".inf-qris"); await g.wait_for_timeout(500); cek(nama + " gambar QRIS tampil", await g.evaluate("document.querySelector('.inf-qris').naturalWidth") == 1080); cek(nama + " nominal di langkah", await g.locator(".inf-cara", has_text="Rp75.000").count() == 1); await foto("3_bayar")
             async with g.expect_download() as u: await g.click("text=Simpan gambar QRIS")
             cek(nama + " gambar tersimpan", (await u.value).suggested_filename == "QRIS Infaq MuawanahQu.png", (await u.value).suggested_filename)
-            await g.click("text=Saya sudah berinfaq"); await g.wait_for_selector("text=Jazakumullahu khairan"); await foto("4_selesai"); await c.close()
+            await g.click("text=Saya sudah berinfaq"); await g.click("text=Lewati"); await g.wait_for_selector("text=Jazakumullahu khairan"); await foto("4_selesai"); await c.close()
         async def tertutup(n, kind, uid, ua=None):
             c, g = await buka(390, 844, "terang", kind, uid, ua); await g.evaluate("__nav.setTab('akun')"); await g.wait_for_timeout(500); cek("tersembunyi: " + n, await g.locator("text=Infaq Pengembangan MuawanahQu").count() == 0)
             await g.evaluate("__nav.go('infaq')"); await g.wait_for_timeout(400); cek("layar tertutup: " + n, await g.locator(".inf-pilih").count() == 0); await c.close()
