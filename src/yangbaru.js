@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v18.8", tgl: "25 Des 2026", penting: false,
+    staf: ["Menu baru di tab Akun: Infaq Pengembangan MuawanahQu, sukarela lewat QRIS. Aplikasi tetap gratis untuk semua."],
+    wali: ["Menu baru di tab Akun: Infaq Pengembangan MuawanahQu, sukarela lewat QRIS. Aplikasi tetap gratis untuk semua."] },
   { v: "v18.7", tgl: "25 Des 2026", penting: true,
     staf: ["Semua tokoh di Games Islami diganti dengan tokoh 3D baru yang lebih hidup: bibirnya bergerak saat berbicara, matanya berkedip, dan rautnya bisa senang, sedih, kaget, atau kesal. Tokoh baru ini dipakai di film, cerita, komik, permainan, dan lembar kerja.", "Peraga wudhu, tayammum, dan sholat juga memakai tokoh 3D. Mohon dilihat ustadz fiqih bila ada gerakan yang perlu dibetulkan.", "Bagian baru di Film dan cerita: Video, dari channel yang sudah disetujui. Tab Tantangan dibagi tiga supaya lega, dan beberapa permainan lama diperbarui."],
     wali: ["Tokoh di Games Islami kini 3D dan lebih hidup: bibirnya bergerak saat berbicara, matanya berkedip, dan rautnya berganti sesuai cerita.", "Contoh gerakan wudhu, tayammum, dan sholat juga memakai tokoh 3D sehingga lebih mudah ditiru ananda.", "Ada bagian Video di Film dan cerita, dan beberapa permainan lama diperbarui."] },

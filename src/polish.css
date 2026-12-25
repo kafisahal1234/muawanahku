@@ -8592,3 +8592,19 @@ html[data-tema=gelap] .mk-baca .mk-tamat span{color:#F2D27A}
 .sj-luas>div+div{margin-top:12px;padding-top:12px;border-top:1px solid var(--tk-garis)}
 .sj-luas dt{font-size:13.5px;line-height:1.45;font-weight:700;color:var(--tk-hijau)}
 .sj-luas dd{margin:3px 0 0}
+
+/* v18.8 infaq pengembangan aplikasi */
+.inf-awal{display:flex;gap:12px;align-items:center}.inf-awal p{margin:0;line-height:1.5}
+.inf-ic{flex:none;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:#E3F3EA;color:#0B7A45}
+.inf-isi{display:flex;align-items:center;gap:8px;min-height:60px;padding:0 16px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font-size:21px;font-weight:700}.inf-isi:focus-within{border-color:#0B7A45}.inf-isi.kurang{border-color:#C9500D}.inf-isi span{color:var(--mut)}.inf-isi input{flex:1;min-width:0;border:0;outline:0;background:none;color:inherit;font:inherit;padding:12px 0}.inf-isi input::placeholder{font-weight:500;font-size:16px;color:var(--mut)}
+.inf-min{margin:6px 2px 12px;font-size:13px;color:var(--mut)}
+.inf-pilih{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.inf-pilih button{min-height:54px;padding:6px 4px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:inherit;font-size:14.5px;font-weight:700}
+.inf-pilih button.on{border-color:#0B7A45;background:#E3F3EA;color:#08482E}
+.inf-hasil{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:6px 4px 10px}.inf-hasil h3{margin:6px 0 0;font-size:19px}.inf-hasil p{margin:4px 0 0;line-height:1.55;color:var(--mut)}.inf-hasil small{color:var(--mut)}
+.inf-besar{font-size:28px;line-height:1.2;font-weight:800}
+.inf-qris{display:block;width:100%;max-width:380px;height:auto;margin:0 auto;border-radius:14px;background:#fff}
+.inf-cara{margin:0;padding-left:20px;line-height:1.55}.inf-cara li+li{margin-top:8px}
+.inf-ganti{display:block;margin:4px auto;min-height:44px}
+html[data-tema=gelap] .inf-ic{background:#1E3A2B;color:#7FD6A6}
+html[data-tema=gelap] .inf-isi{background:#1E2320;border-color:#38413B;color:#E8EEEA}html[data-tema=gelap] .inf-pilih button{background:#1E2320;border-color:#38413B;color:#E8EEEA}html[data-tema=gelap] .inf-pilih button.on{background:#1E3A2B;border-color:#4DB783;color:#C9F0DA}
