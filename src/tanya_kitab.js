@@ -143,10 +143,10 @@ function indeksTanya() {
 const KHUSUS = ["lama", "waktu", "jumlah", "cara", "siapa", "alasan", "arti"];
 export function cariTanya(q, maks = 5, ketik) {
   const ix = indeksTanya(), pb = perbaiki(q, ketik), ms = makna(pb.kata);
-  if (!ms.length) { const t = [polos(q), polos(pb.teks)]; return ix.l.filter(e => t[0] && t.some(x => e.persis.has(x))).slice(0, maks).map(e => ({ m: e.m, c: 1, p: 1, t: 1, kurang: [], beda: 0, sama: true, asp: 1, ragu: [], s: 1.15 })); }
+  if (!ms.length) { const t = [polos(q), polos(pb.teks)]; return ix.l.filter(e => t[0] && t.some(x => e.persis.has(x))).slice(0, maks).map(e => ({ m: e.m, c: 1, p: 1, t: 1, kurang: [], n: 1, jd: 1, beda: 0, sama: true, asp: 1, ragu: [], s: 1.15 })); }
   // bobot kata: yang jarang di bank lebih menentukan; kata yang belum pernah dibahas bank (vaksin) tetap berat supaya tidak dijawab asal
   const berat = k => { const n = ix.df.get(k); return n ? Math.min(1.5, Math.log(1 + ix.N / n) / 2.4) : urutKata(k) < 500 ? 0.45 : 1.1; };
-  const ks = ms.map(x => ({ ...x, b: (x.r ? 0.28 : 1) * berat(x.k), dk: dekat(x.k) })), total = ks.reduce((a, k) => a + k.b, 0), tulis = polos(q), rap = polos(pb.teks), at = aspek(pb.teks), adaBerapa = /\bada berapa\b/.test(pb.teks), khusus = [...at.filter(a => KHUSUS.includes(a)), ...(adaBerapa ? ["daftar"] : [])], mintaHukum = !khusus.length && at.includes("hukum"), punya = new Set(ks.map(k => k.k));
+  const ks = ms.map(x => ({ ...x, b: (x.r ? 0.28 : 1) * berat(x.k), dk: dekat(x.k) })), total = ks.reduce((a, k) => a + k.b, 0), tulis = polos(q), rap = polos(pb.teks), at = aspek(pb.teks), adaBerapa = /\bada berapa\b/.test(pb.teks), pokok = ks.filter(k => !k.r).sort((a, b) => b.b - a.b)[0], khusus = [...at.filter(a => KHUSUS.includes(a)), ...(adaBerapa ? ["daftar"] : [])], mintaHukum = !khusus.length && at.includes("hukum"), punya = new Set(ks.map(k => k.k));
   const cocok = (k, s) => { if (s.has(k.k)) return 1; let x = 0; k.dk.forEach((v, y) => { if (v > x && s.has(y)) x = v; }); return x; };
   const out = [];
   for (const e of ix.l) {
@@ -160,23 +160,27 @@ export function cariTanya(q, maks = 5, ketik) {
     let sj = 0, st = 0; e.soal.forEach((w, y) => { const g = w * berat(y); st += g; if (punya.has(y)) sj += g; }); // judul soal tidak membawa hal khusus yang tidak ditanyakan
     const asp = !khusus.length ? (mintaHukum && !e.asp.has("hukum") && e.asp.has("cara") ? 0.93 : 1) : khusus.some(a => e.asp.has(a)) ? 1.04 : 0.88;
     const sama = e.persis.has(tulis) || e.persis.has(rap);
-    out.push({ m: e.m, c, p: sama ? 1 : p, t: fr, kurang, dalam, beda, sama, asp, ragu: pb.ragu, s: (sama ? 1.15 : (0.45 * c + 0.55 * fr) * asp * (beda ? 0.45 : 1)) * (sj ? 0.89 + 0.11 * (sj / st) : 0.82), jd: (st ? sj / st : 0) + (e.m.mazhab ? 0.1 : 0) });
+    out.push({ m: e.m, c, p: sama ? 1 : p, t: fr, kurang, dalam, beda, sama, asp, utama: !pokok || !kurang.includes(pokok.k), n: ks.filter(k => !k.r).length, ragu: pb.ragu, s: (sama ? 1.15 : (0.45 * c + 0.55 * fr) * asp * (beda ? 0.45 : 1)) * (sj ? 0.89 + 0.11 * (sj / st) : 0.82), jd: (st ? sj / st : 0) + (e.m.mazhab ? 0.1 : 0) });
   }
   // satu kata saja ("idgham"): yang judulnya memang tentang kata itu didahulukan, dan pilihannya ditawarkan, bukan dijawab asal
   const satu = ks.length === 1 && !at.length && !out.some(x => x.sama), n = satu ? out.filter(x => x.jd > 0.25).length : 0;
   if (n > 1) out.forEach(x => { x.umum = true; });
   return out.sort((a, b) => (satu ? b.jd - a.jd : 0) || b.s + 0.02 * b.p - a.s - 0.02 * a.p).slice(0, maks);
 }
-export const cocokDekat = x => !!x && (x.s >= 0.4 && x.c >= 0.45 && (x.p >= 0.5 || x.c >= 0.6) && !(x.kurang.length > 1 && x.c < 0.55) || x.p >= 0.98 && x.c >= 0.28 && x.s >= 0.36);
+// v18.6 yang hanya kena kata sampingnya (judulnya tidak menyebut satu pun maksud penanya) tidak ditawarkan
+export const cocokDekat = x => !!x && (x.sama || !(x.jd < 0.05 && (x.kurang.length || x.dalam || x.t < 0.6)) && !(x.dalam && x.t < 0.45)) && (x.s >= 0.4 && x.c >= 0.45 && (x.p >= 0.5 || x.c >= 0.6) && !(x.kurang.length > 1 && x.c < 0.55) || x.p >= 0.98 && x.c >= 0.28 && x.s >= 0.36);
 // boleh langsung dijawab: tidak ada kata penting penanya yang luput, bukan hal sejenis yang berbeda, dan soalnya memang menanyakan itu
-export const cocokTegas = x => !!x && !x.umum && (x.sama || (!x.beda && !x.kurang.length && x.asp >= 1 && x.s >= 0.6 && x.c >= 0.72 && x.t >= 0.55 && x.p >= (x.dalam ? 0.7 : 0.5)));
+export const cocokTegas = x => !!x && !x.umum && (x.sama || (!x.beda && !x.kurang.length && !(x.dalam && x.jd < 0.05) && x.asp >= 1 && x.s >= 0.6 && x.c >= 0.72 && x.t >= 0.55 && x.p >= (x.dalam ? 0.7 : 0.5)));
 // v18.2 satu soal yang jelas unggul: semua maksud penanya ada di soal itu dan sebaliknya, soal lain jauh di bawahnya. Tidak perlu ditawari pilihan lagi
 export const cocokTepat = l => { const [x, y] = l; if (!x || x.umum || x.beda || x.kurang.length || x.p < 0.9 || x.c < 0.82 || x.t < 0.88 || x.s < 0.6) return false; return !y || x.s - y.s >= 0.08 || (x.s - y.s >= 0.02 && x.jd - y.jd >= 0.3); };
 // hampir pasti: seluruh ungkapan soal itu ada di dalam pertanyaan, dan soal lain jauh di bawahnya. Dijawab, tetapi disebut dipahami sebagai soal apa
 // hanya satu soal yang memuat semua maksud penanya; soal lain tertinggal jauh ("dropship", "nyiksa hewan", "jin itu ada ga")
 const unggulJauh = l => { const x = l[0]; if (!x || x.beda || x.asp < 0.93 || x.ragu && x.ragu.length) return false; const y = Math.max(0, ...l.slice(1).map(z => z.s)), sela = x.s - y;
   return x.umum ? x.p >= 0.98 && x.t >= 0.98 && sela >= 0.15 : x.s >= 0.6 && x.p >= 0.44 && (x.c >= 0.98 ? sela >= 0.14 : x.c >= 0.7 && sela >= 0.3); };
-export const cocokKira = l => { if (unggulJauh(l)) return true; const [x, y] = l; return !!x && !x.umum && !x.beda && x.p >= 0.95 && x.c >= 0.48 && x.t >= 0.6 && x.s >= 0.5 && x.asp >= 0.93 && (!y || x.s - y.s >= (y.p < 0.8 ? 0.06 : 0.1)); };
+// v18.6 kata penting yang tidak dibahas soal itu ("operasi plastik", "nabi isa turun") membuat jawabannya melenceng: ditawarkan saja, kecuali kalimatnya panjang dan hampir semuanya kena
+const NAMA_ORANG = /^(isa|musa|harun|ibrahim|ismail|ishaq|yaqub|yusuf|nuh|adam|hawa|idris|hud|sholeh|luth|ayub|daud|sulaiman|ilyas|yunus|zakariya|yahya|khidir|syafi\w*|hanafi|malik\w*|hambal\w*|umar|utsman|usman|ali|bilal|hamzah|maryam|ghazali|nawawi|bukhari|muslim)$/;
+const lepasKira = x => x.kurang.length && (x.n < 3 || x.c < 0.64 || x.kurang.length > 1 || x.kurang.some(k => NAMA_ORANG.test(k)));
+export const cocokKira = l => { if (l[0] && !l[0].sama && lepasKira(l[0])) return false; if (unggulJauh(l)) return true; const [x, y] = l; return !!x && !x.umum && !x.beda && x.p >= 0.95 && x.c >= 0.48 && x.t >= 0.6 && x.s >= 0.5 && x.asp >= 0.93 && (!y || x.s - y.s >= (y.p < 0.8 ? 0.06 : 0.1)); };
 const K1 = 1.3, B = 0.6;
 export function cariBank(ix, q, { maks = 8, jenis, kitab } = {}) {
   const ks = konsep(q); if (!ks.length) return [];
@@ -195,10 +199,12 @@ export function cariBank(ix, q, { maks = 8, jenis, kitab } = {}) {
   const l = []; skor.forEach((s, i) => { const d = ix.D[i]; if (jenis && d.jn !== jenis) return; if (kitab && d.kt !== kitab) return; const c = cocok.get(i) / total;
     l.push({ d, s: s * (0.35 + 0.65 * c * c) * (d.jn === "masalah" ? 0.9 + (tk.get(d.m) || 0) * 0.9 : d.jn === "doa" && !tanyaDoa ? 0.7 : d.w || 1) * (qr.length > 7 && rapi(d.jd).includes(qr) ? 1.6 : 1), c }); });
   l.sort((a, b) => b.s - a.s);
-  // beragam sumber: maks. 2 dari satu halaman, 2 ayat, dan v18.2 satu kitab paling banyak sepertiga hasil supaya kitab lain ikut tampil
-  const out = [], sisa = [], per = {}, batas = kitab ? maks : Math.max(2, Math.ceil(maks / 3)), hit = k => (per[k] = (per[k] || 0) + 1);
-  for (const h of l) { const kk = h.d.jn === "quran" ? "quran" : (h.d.kt || h.d.sb) + "/" + h.d.jd; if (hit(kk) > 2) continue; if (h.d.kt && hit("kitab:" + h.d.kt) > batas) { if (sisa.length < maks) sisa.push(h); continue; } out.push(h); if (out.length >= maks) break; }
-  return out.length < maks ? [...out, ...sisa].slice(0, maks).sort((a, b) => b.s - a.s) : out;
+  // permintaan pemilik 25 Des 2026: yang didahulukan kecocokan isinya, bukan banyaknya kitab. Kitab lain hanya didahulukan bila nilainya hampir sama
+  // (tiap potongan berikutnya dari kitab yang sama dikurangi 4%), dan maks. 2 dari satu halaman
+  const out = [], per = {}, calon = l.slice(0, 60), hal = h => (h.d.jn === "quran" ? "quran" : (h.d.kt || h.d.sb) + "/" + h.d.jd), nilai = h => h.s * Math.pow(0.96, per["k:" + (h.d.kt || h.d.sb)] || 0);
+  while (out.length < maks) { let x = null; for (const h of calon) if (!h.ambil && (per[hal(h)] || 0) < 2 && (!x || nilai(h) > nilai(x))) x = h; if (!x) break;
+    x.ambil = 1; out.push(x); for (const k of [hal(x), "k:" + (x.d.kt || x.d.sb)]) per[k] = (per[k] || 0) + 1; }
+  return out.map(({ d, s, c }) => ({ d, s, c }));
 }
 
 // ---------- aturan jawaban AI ----------
@@ -303,6 +309,19 @@ export function kutipan(d, q, maks = 2) { // kalimat terjemah yang paling memuat
   const kena = l.filter(x => x.s > 0), pilih = (kena.length ? kena : l.slice(0, maks)).slice().sort((a, b) => b.s - a.s || a.i - b.i).slice(0, maks).sort((a, b) => a.i - b.i);
   return potong(pilih.map(x => x.t.replace(/^\d+\.\s/, "")).join(" "), 420);
 }
+// seberapa penuh maksud penanya dibahas BERDEKATAN (dua kalimat berurutan, atau judulnya), bukan kata yang kebetulan tersebar di satu halaman
+export function kena(d, q) {
+  const ks = konsep(q).filter(k => k.b > 0.35); if (!ks.length) return 0; const total = ks.reduce((a, k) => a + k.b, 0), jd = new Set(kunciKata((d.jd || "") + " " + (d.bab || ""))), l = kalimat(d.tr).map(t => new Set(kunciKata(t)));
+  const ada = (k, ...ss) => k.v.some((v, j) => (j < k.n || v.includes(" ")) && v.split(" ").every(x => ss.some(w => w && w.has(x)))); let m = 0;
+  l.forEach((w, i) => { if (!ks.some(k => ada(k, w))) return; m = Math.max(m, ks.reduce((a, k) => a + (ada(k, w, l[i + 1]) ? k.b : ada(k, jd) ? k.b * 0.9 : 0), 0)); }); return m / total;
+}
+// yang ditanya pengertian ("apa itu …") atau alasan ("kenapa …"): kalimatnya harus memang menjelaskan itu
+const JELAS = { arti: /^(.{0,70}?)\b(adalah|ialah|artinya|yaitu|berarti|dinamakan|disebut|maknanya)\b/i, alasan: /\b(karena|sebab\w*|agar|supaya|hikmah\w*|alasan\w*)\b/i };
+function menjelaskan(d, q) {
+  const a = aspek(rapi(q)), jn = a.includes("arti") || /^(apa itu|apakah itu|apa yang dimaksud|pengertian|arti|maksud|makna)\b/.test(rapi(q)) ? "arti" : a.includes("alasan") || /^(kenapa|mengapa|knp|napa)\b/.test(rapi(q)) ? "alasan" : ""; if (!jn) return true;
+  const ks = konsep(q).filter(k => k.b > 0.35), punya = t => { const w = new Set(kunciKata(t)); return ks.every(k => k.v.some(v => v.split(" ").every(x => w.has(x)))); };
+  return kalimat(d.tr).some(t => { const m = JELAS[jn].exec(t); return !!m && punya(jn === "arti" ? m[1] : t); });
+}
 // soal yang dipilih langsung (bukan diketik)
 export function jawabanTetap(ix, m, isi) {
   if (m.bank) return jawabanBank(m, isi);
@@ -331,8 +350,9 @@ const jawabSoal = (ix, m, isi, tanya) => { const h = m.bank && isi ? jawabanBank
   const i = h.t.indexOf("\n\n"), kepala = i < 0 ? h.t : h.t.slice(0, i), sisa = i < 0 ? "" : h.t.slice(i).replace(new RegExp("\\n(- )?" + f.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(?=\\n|$)"), "").replace(/\n\n\*\*[^*\n]+\*\*(?=\n\n|$)/g, "");
   return { ...h, t: `${kepala}\n\n**Untuk pertanyaan ini**\n${f}${sisa}` }; };
 const pecahTanya = t => t.split(/\?+|\n+|;|,? (?:dan|terus|lalu|trus|sama) (?=(?:apa|apakah|bagaimana|gimana|gmn|berapa|brp|kapan|siapa|bolehkah|boleh|hukum|kalau|kalo)\b)/i).map(x => x.trim()).filter(x => x.length > 5);
+const yangUtama = l => (l.some(x => x.utama || x.sama) ? l.filter(x => x.utama || x.sama) : l); // pokok pertanyaannya (malaikat, pada "berapa jumlah malaikat") harus dibahas soal itu
 // menentukan soal yang dimaksud: {m, kira} bila yakin, selain itu daftar pilihan yang paling dekat
-function tentukan(tanya, maks = 5) { const l = cariTanya(tanya, maks), x = l[0]; return { l, m: cocokTegas(x) || cocokTepat(l) || cocokKira(l) ? x.m : null, kira: !!x && !cocokTegas(x) && !cocokTepat(l), dekat: l.filter(cocokDekat) }; }
+function tentukan(tanya, maks = 5) { const l = cariTanya(tanya, maks), x = l[0]; return { l, m: cocokTegas(x) || cocokTepat(l) || cocokKira(l) ? x.m : null, kira: !!x && !cocokTegas(x) && !cocokTepat(l), dekat: yangUtama(l.filter(cocokDekat)) }; }
 // yang diminta bacaan doanya ("doa masuk wc", "bacaan sebelum tidur"): dicocokkan ke judul doa, bukan ke soal
 const SEBUT_DOA = new Set(["doa", "berdoa", "zikir", "dzikir", "bacaan", "baca", "lafaz", "teks", "tulis", "arab", "latin", "artinya", "arti", "biar", "supaya"]);
 const mintaDoa = t => { const x = bersih(t); return /\b(doa|bacaan|zikir|dzikir|wirid|lafaz|sholawat|shalawat)\b/.test(x) && !/^(apakah|bolehkah|boleh|hukum|apa hukum\w*|bagaimana hukum\w*|kenapa|mengapa|kapan|sahkah|haruskah|wajibkah)\b/.test(x); };
@@ -349,7 +369,7 @@ function cariDoa(ix, tanya) {
 const DALIL = /^(?:(?:apa|sebutkan|carikan|cari|adakah|ada|tolong|minta|bunyi|kumpulan|contoh)(?: saja| aja)? )*(hadi[ts]+|hadist|ayat|dalil|firman allah)(?: (?:al ?)?quran| nabi| rasul\w*| shahih| pendek)*(?: (?:tentang|mengenai|soal|ttg|yang (?:menjelaskan|membahas|berbicara)(?: tentang| mengenai)?))+ (.{3,})$/;
 function mintaDalil(ix, tanya) {
   const y = DALIL.exec(bersih(tanya).replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim()); if (!y) return null; const q = y[2], ayat = y[1] === "ayat" || y[1].startsWith("firman"), dalil = y[1] === "dalil";
-  const ambil = (jn, n) => cariBank(ix, q, { maks: 12, jenis: jn }).filter((x, i, l) => x.c >= 0.7 && x.s > l[0].s * 0.4 && (jn === "quran" || x.d.ar && x.d.tr.length > 70 && /bersabda|sabda|Rasulullah ﷺ|Nabi ﷺ/.test(x.d.tr) && !/yang telah lalu dalam bab/.test(x.d.tr))).slice(0, n);
+  const ambil = (jn, n) => cariBank(ix, q, { maks: 12, jenis: jn }).filter((x, i, l) => x.c >= 0.7 && x.s > l[0].s * 0.4 && kena(x.d, q) >= 0.85 && (jn === "quran" || x.d.ar && x.d.tr.length > 70 && /bersabda|sabda|Rasulullah ﷺ|Nabi ﷺ/.test(x.d.tr) && !/yang telah lalu dalam bab/.test(x.d.tr))).slice(0, n);
   const topik = DALIL_TOPIK.find(([p]) => new RegExp(`^(?:${p})$`).test(q)) || DALIL_TOPIK.find(([p]) => new RegExp(`\\b(?:${p})\\b`).test(q)), pas = ((topik && topik[1]) || []).map(([a, b]) => ix.D.find(d => d.sa && d.sa[0] === a && d.sa[1] === b)).filter(Boolean).map(d => ({ d })), hd = ((topik && topik[2]) || []).map(([k, t]) => ix.D.find(d => d.kt === k && (d.jd.includes(t) || d.tr.includes(t)))).filter(Boolean).map(d => ({ d }));
   const l = [...(!ayat && !dalil ? [] : pas.length ? pas.slice(0, dalil ? 2 : 3) : ambil("quran", 2)), ...(ayat ? [] : hd.length ? hd : (() => { const ada = {}, h = ambil("hadits", 12); return h.filter(x => (ada[x.d.kt] = (ada[x.d.kt] || 0) + 1) <= 2).slice(0, dalil ? 3 : 4); })())]; if (!l.length) return null;
   return { t: l.map((x, i) => `**${labelSumber(x.d)}**\n${kutipan(x.d, q, 3)} [S${i + 1}]`).join("\n\n"), status: "kutipan", lanjut: tentukan(q, 4).dekat.slice(0, 3).map(x => x.m.t), sumber: l.map(x => simpanSumber(x.d)), lokal: 1 };
@@ -374,9 +394,11 @@ export function jawabLokal(ix, tanya0, isi, { kutip } = {}) {
     return l.length ? { t: "Doa yang persis itu belum ada di aplikasi. Yang paling dekat:", status: "pilihan", sumber: [], lanjut: l, lokal: 1 } : { t: "Doa ini belum ada di aplikasi. Doa yang tersedia ada di menu Dzikir & Doa. Berdoa dengan kalimat sendiri juga boleh di luar sholat.", status: "tidak-ada", sumber: [], lanjut: [], lokal: 1 }; }
   // belum yakin: tawarkan pilihan, jangan menebak
   if (!kutip && tk.dekat.length) return { t: tk.dekat.length === 1 ? "Apakah ini yang dimaksud?" : "Pertanyaannya bisa berarti beberapa hal. Pilih yang paling dekat:", status: "pilihan", sumber: [], lanjut: tk.dekat.slice(0, 4).map(x => x.m.t), kutip: h.length && h[0].c >= 0.34 ? 1 : 0, lokal: 1 };
-  if (!h.length || h[0].c < (kutip ? 0.34 : 0.6)) return { t: kutip ? "Tidak ada bagian kitab di aplikasi yang cocok dengan pertanyaan ini." : "Ini belum dibahas di kitab yang ada di aplikasi. Coba tulis dengan kata lain, atau tanyakan langsung ke ustadz.", status: "tidak-ada", lanjut: tk.l.filter(x => x.c >= 0.4 && x.s >= 0.3).slice(0, 3).map(x => x.m.t), sumber: [], lokal: 1 };
-  const kitabnya = new Set([asalKitab(h[0].d)]), l = [h[0], ...h.slice(1).filter(x => x.s > h[0].s * 0.42 && x.c >= Math.min(0.6, h[0].c * 0.8) && !kitabnya.has(asalKitab(x.d)) && kitabnya.add(asalKitab(x.d))).slice(0, 4)]; // tiap kitab satu bagian, sampai lima kitab
+  // hanya bagian kitab yang memang membahas semua maksud penanya; bila tidak ada, dikatakan apa adanya dan kitabnya tidak dipaksakan
+  const pas = h.map(x => ({ ...x, k: x.c < 0.5 || x.d.jn === "masalah" || x.d.kt === "jazariyah" ? 0 : kena(x.d, tanya) })).filter(x => x.k >= (kutip ? 0.66 : 0.85) && (kutip || menjelaskan(x.d, tanya)));
+  if (!pas.length) return { t: kutip ? "Tidak ada bagian kitab di aplikasi yang membahas pertanyaan ini." : "Ini belum dibahas di kitab yang ada di aplikasi. Coba tulis dengan kata lain, atau tanyakan langsung ke ustadz.", status: "tidak-ada", lanjut: tk.l.filter(x => x.c >= 0.45 && x.s >= 0.38 && x.jd >= 0.2 && x.t >= 0.5).slice(0, 3).map(x => x.m.t), sumber: [], lokal: 1 };
+  const kitabnya = new Set(), l = pas.filter(x => x.s > pas[0].s * 0.6 && x.k >= pas[0].k * 0.95 && !kitabnya.has(asalKitab(x.d)) && kitabnya.add(asalKitab(x.d))).slice(0, 4);
   return { t: l.map((x, i) => (x.d.jn === "masalah" ? `**${x.d.jd}**\n${potong(x.d.tr.split("\n")[0], 420)} [S${i + 1}]` : `**${labelSumber(x.d)}**\n${kutipan(x.d, tanya, i ? 1 : 3)} [S${i + 1}]`)).join("\n\n"),
-    status: "kutipan", lanjut: tk.l.filter(x => x.s >= 0.35).slice(0, 3).map(x => x.m.t), sumber: l.map(x => simpanSumber(x.d)), lokal: 1 };
+    status: "kutipan", lanjut: tk.l.filter(x => x.s >= 0.4 && x.jd >= 0.2).slice(0, 3).map(x => x.m.t), sumber: l.map(x => simpanSumber(x.d)), lokal: 1 };
 }
 export { hapusHarakat };

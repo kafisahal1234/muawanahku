@@ -75,7 +75,7 @@ export const BANK_IBADAH = [
     contoh: ["Bayi lahir sebelum matahari terbenam di hari terakhir Ramadhan: dizakati.", "Bayi lahir setelah matahari terbenam: tidak wajib dizakati."],
     src: [["as", 41, "Zakat fitrah wajib karena tiga hal"], ["as", 41, "masing-masing satu sha' makanan pokok negerinya"]] },
   { id: "b-penerima-zakat", bab: Z, sub: "Penerima", t: "Siapa saja yang berhak menerima zakat?",
-    alias: "delapan golongan|mustahik|asnaf|fakir miskin|amil|zakat untuk pondok",
+    alias: "delapan golongan|mustahik|asnaf|fakir miskin|amil",
     ringkas: "Delapan golongan dalam QS. At-Taubah ayat 60: fakir, miskin, amil, mualaf, budak yang dimerdekakan, orang yang berutang, jalan Allah, dan ibnu sabil.",
     poin: [["Yang tidak boleh diberi", ["Orang kaya, baik karena harta maupun pekerjaan.", "Orang kafir.", "Bani Hasyim dan Bani Al-Muththalib.", "Orang yang wajib dinafkahi oleh pemberi zakat, bila diberi atas nama fakir atau miskin."]]],
     src: [["as", 42, "Zakat diberikan kepada delapan golongan"], ["as", 42, "Lima golongan tidak boleh diberi zakat"]] },
@@ -86,7 +86,7 @@ export const BANK_IBADAH = [
     src: [["as", 42, "Orang yang wajib dinafkahi oleh pemberi zakat"], ["as", 95, "nafkah"]] },
 
   { id: "b-batal-puasa", bab: P, sub: "Pembatal", t: "Apa saja yang membatalkan puasa?",
-    alias: "pembatal puasa|puasa batal|merokok saat puasa|obat tetes",
+    alias: "pembatal puasa|puasa batal",
     ringkas: "Sengaja memasukkan sesuatu ke rongga tubuh, muntah dengan sengaja, bersetubuh, keluar mani karena sentuhan, haid, nifas, gila, pingsan sepanjang hari, dan murtad.",
     src: [["as", 43, "Yang membatalkan puasa ada sepuluh"], ["sf", 64, "Puasa batal karena murtad"]] },
   { id: "b-lupa-makan", bab: P, sub: "Pembatal", t: "Lupa makan atau minum saat puasa, batalkah?",
@@ -143,7 +143,7 @@ export const BANK_IBADAH = [
     src: [["as", 44, "I'tikaf hukumnya sunnah"]] },
 
   { id: "b-wajib-haji", bab: H, sub: "Syarat", t: "Kapan seseorang wajib berhaji?",
-    alias: "syarat wajib haji|mampu haji|istitha'ah|haji ngutang|haji anak kecil",
+    alias: "syarat wajib haji|mampu haji|istitha'ah",
     ringkas: "Bila ia muslim, baligh, berakal, merdeka, memiliki bekal dan kendaraan, jalannya aman, dan waktunya memungkinkan untuk berangkat.",
     src: [["as", 45, "Syarat wajib haji ada tujuh"]] },
   { id: "b-rukun-haji", bab: H, sub: "Rukun & wajib", t: "Apa rukun haji dan rukun umrah?",
