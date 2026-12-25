@@ -8609,7 +8609,7 @@ html[data-tema=gelap] .mk-baca .mk-tamat span{color:#F2D27A}
 html[data-tema=gelap] .inf-ic{background:#1E3A2B;color:#7FD6A6}
 html[data-tema=gelap] .inf-isi{background:#1E2320;border-color:#38413B;color:#E8EEEA}html[data-tema=gelap] .inf-pilih button{background:#1E2320;border-color:#38413B;color:#E8EEEA}html[data-tema=gelap] .inf-pilih button.on{background:#1E3A2B;border-color:#4DB783;color:#C9F0DA}
 
-/* v18.10 ajakan infaq: kartu Beranda dan pop-up menu */
+/* v19.1 ajakan infaq: kartu Beranda dan pop-up menu */
 .inf-kartu{display:flex;align-items:center;margin:0 0 12px;border:1px solid #CFE6D9;border-radius:16px;background:#F0F9F4;color:var(--ink)}
 .inf-buka{flex:1;min-width:0;display:flex;align-items:center;gap:12px;min-height:62px;padding:10px 0 10px 14px;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
 .inf-kartu .inf-ic{width:40px;height:40px;background:#fff}.inf-buka>span:last-child{min-width:0}.inf-buka b{display:block;font-size:14.5px;line-height:1.35}.inf-buka small{color:var(--mut)}
