@@ -8914,3 +8914,69 @@ html[data-tema=gelap] .tph-c.w-gn,html[data-tema=gelap] .tph-c.w-ml{--w:#EE7BF0}
 html[data-tema=gelap] .tph-c.w-ik,html[data-tema=gelap] .tph-c.w-mj{--w:#62CC3A}html[data-tema=gelap] .tph-c.w-ql{--w:#6F9BFF}html[data-tema=gelap] .tph-c.w-bs{--w:#A8AEB4}html[data-tema=gelap] .tph-c{--w:#A3B2AB}
 html[data-tema=gelap] .tjbk-nav{box-shadow:0 6px 20px rgba(0,0,0,.4)}
 html[data-tema=gelap] .tjp-pel{color:#8FD6B5}
+
+/* ===== Santri di atas kotak masuk (src/santri_masuk.js) ===== */
+.sm{--w:min(290px,74vw,calc(100vh - 510px));position:absolute;z-index:3;left:50%;bottom:calc(100% - 1px);width:var(--w);aspect-ratio:1162/860;margin-left:calc(var(--w) / -2);pointer-events:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.sm img,.sm-mata{position:absolute;display:block;max-width:none}
+.sm-tubuh{position:absolute;inset:0;clip-path:inset(-90px -90px 0 -90px)}.sm-muncul,.sm-napas,.sm-besar,.sm-kepala{position:absolute;inset:0}
+.sm-besar{transform-origin:50.2% 57.4%;transform:translateY(1.2%) scale(1.26)}
+.sm-napas{animation:smNapas 3.4s ease-in-out infinite alternate}
+.sm-kepala{transform-origin:50.2% 56%;transition:transform .35s cubic-bezier(.3,1.5,.45,1);transform:rotate(calc(var(--lx) * 4deg)) translateY(calc(var(--ly) * .6%))}
+.sm-wajah{pointer-events:auto;cursor:pointer}
+.sm.diam .sm-kepala{animation:smGoyang 7s 1s ease-in-out infinite}
+.sm-mata{overflow:hidden;background-size:100% 100%}
+.sm-mata i{position:absolute;top:8.3%;width:16.7%;height:79.2%;background-size:100% 100%;transform:translate(calc(var(--lx) * 26%),calc(var(--ly) * 13%));transition:transform .18s ease-out}
+.sm.diam .sm-mata i{animation:smLirik 9s 2s infinite}
+.sm-kedip,.sm-sedih,.sm-senang{opacity:0;transition:opacity .15s}
+.sm-kedip{animation:smKedip 3.9s 1.2s infinite}
+.sm.tutup .sm-kedip{animation:none;opacity:1}.sm.sedih .sm-kedip,.sm.senang .sm-kedip,.sm.geli .sm-kedip{animation:none}
+.sm.sedih .sm-sedih,.sm.senang .sm-senang,.sm.geli .sm-senang{opacity:1}
+.sm.sedih .sm-kepala{transform:translateY(1.4%) rotate(-6deg);animation:smGeleng .8s ease-in-out}
+.sm.senang .sm-muncul,.sm.geli .sm-muncul{animation:smLompat .75s cubic-bezier(.3,.8,.4,1)}.sm.senang .sm-kepala,.sm.geli .sm-kepala{animation:smTawa .36s ease-in-out infinite alternate}
+.sm-air{position:absolute;left:41.6%;top:38.5%;width:2.1%;height:4.2%;border-radius:60% 60% 55% 55%/85% 85% 45% 45%;background:linear-gradient(160deg,#fff,#A9DDF8 55%,#6DBCEB);opacity:0}
+.sm-air.dua{left:56.6%}.sm.sedih .sm-air{animation:smAir 1.6s .4s ease-in infinite}.sm.sedih .sm-air.dua{animation-delay:1.1s}
+.sm.sedih .sm-sedih{animation:smManyun .16s .8s ease-in-out infinite alternate}.sm.sedih .sm-napas{animation:smIsak 1.6s .8s infinite}
+.sm-tgn{transition:transform .42s cubic-bezier(.3,1.25,.45,1)}.sm.senang .sm-tgn,.sm.senang .sm-jari{transition-duration:.12s}
+.sm-tgn.smki{transform:translate(-14%,84%) rotate(-14deg)}.sm-tgn.smka{transform:scaleX(-1) translate(-14%,84%) rotate(-14deg)}
+.sm.tutup .sm-tgn.smki,.sm.intip .sm-tgn.smki{transform:none}.sm.tutup .sm-tgn.smka{transform:scaleX(-1)}
+.sm.intip .sm-tgn.smka{transform:scaleX(-1) translate(-7%,16%) rotate(-9deg)}
+.sm-jari{filter:drop-shadow(0 2px 2px rgba(20,40,30,.28));transition:transform .2s ease-out,opacity .16s}
+.sm-jari.smka{transform:scaleX(-1)}
+.sm.tutup .sm-jari,.sm.intip .sm-jari{opacity:0;transform:translateY(-34%) scaleY(.6)}.sm.tutup .sm-jari.smka,.sm.intip .sm-jari.smka{transform:scaleX(-1) translateY(-34%) scaleY(.6)}
+/* mengantuk: mata terpejam, kepala terkulai, lalu tersentak */
+.sm.kantuk .sm-kedip{animation:smPejam 3.6s both}.sm.kantuk .sm-kepala{animation:smKantuk 3.6s ease-in-out both}
+.sm.lambai .sm-sapa{animation:smLambai 2s both}.sm.lambai .sm-jari.smka{animation:smLepas 2s}.sm.lambai .sm-kepala{animation:smAngguk 1.6s .2s ease-in-out}
+/* datang: jari muncul, kepala mengintip dan melirik kiri kanan, lalu muncul penuh sambil melambai */
+.sm.datang .sm-muncul{animation:smMuncul 1.7s both}.sm.datang .sm-mata i{animation:smCari 1.3s .2s both}.sm.datang .sm-jari{animation:smJari .3s both}
+.sm.datang .sm-kepala{animation:smAngguk 1.5s 1.6s ease-in-out}
+.sm-sapa{transform-origin:45% 95%;transform:translateY(100%) scaleX(-1);transition:transform .3s ease-in}
+.sm.datang .sm-sapa{animation:smLambai 2s 1.5s both}.sm.datang .sm-jari.smka{animation:smJari .3s both,smLepas 2s 1.5s}
+@keyframes smNapas{to{transform:translateY(-1.2%)}}
+@keyframes smGoyang{0%,12%,50%,62%,100%{transform:none}20%,40%{transform:rotate(5deg)}70%,90%{transform:rotate(-5deg)}}
+@keyframes smLirik{0%,20%,44%,60%,84%,100%{transform:none}24%,40%{transform:translateX(24%)}64%,80%{transform:translateX(-24%)}}
+@keyframes smKedip{0%,91%,94.5%,98%,100%{opacity:0}92.5%,93.5%,96%,97%{opacity:1}}
+@keyframes smGeleng{25%{transform:translate(-1%,1.4%) rotate(-9deg)}50%{transform:translate(1%,1.4%) rotate(5deg)}75%{transform:translate(-1%,1.4%) rotate(-9deg)}}
+@keyframes smLompat{30%{transform:translateY(-6%)}60%{transform:none}80%{transform:translateY(-2.5%)}}
+@keyframes smTawa{from{transform:rotate(-3.5deg)}to{transform:rotate(3.5deg) translateY(-1.2%)}}
+@keyframes smManyun{to{transform:translateY(.45%) scaleX(.994)}}
+@keyframes smIsak{0%,40%,100%{transform:none}10%,28%{transform:translateY(-1.6%)}18%{transform:translateY(-.2%)}}
+@keyframes smPejam{0%,9%{opacity:0}13%,18%{opacity:1}22%,28%{opacity:0}34%,78%{opacity:1}81%,100%{opacity:0}}
+@keyframes smKantuk{0%,25%{transform:none}50%{transform:translateY(2%) rotate(7deg)}56%{transform:translateY(1.4%) rotate(5deg)}77%{transform:translateY(3.2%) rotate(12deg)}83%{transform:translateY(-2.5%) rotate(-4deg)}92%,100%{transform:none}}
+@keyframes smAir{0%{opacity:0;transform:scale(.3)}25%{opacity:1;transform:none}80%{opacity:1;transform:translateY(190%)}100%{opacity:0;transform:translateY(230%)}}
+@keyframes smMuncul{0%{transform:translateY(105%)}22%,66%{transform:translateY(60%);animation-timing-function:cubic-bezier(.3,1.7,.5,1)}100%{transform:none}}
+@keyframes smCari{0%,25%{transform:translateX(-26%)}45%,70%{transform:translateX(26%)}100%{transform:none}}
+@keyframes smJari{from{opacity:0}}
+@keyframes smAngguk{25%,75%{transform:rotate(6deg)}50%{transform:rotate(2deg)}}
+@keyframes smLambai{0%{transform:translateY(100%) scaleX(-1)}16%{transform:scaleX(-1)}30%,58%{transform:rotate(12deg) scaleX(-1)}44%,72%{transform:rotate(-9deg) scaleX(-1)}84%{transform:scaleX(-1)}100%{transform:translateY(100%) scaleX(-1)}}
+@keyframes smLepas{0%,96%,100%{opacity:1}6%,90%{opacity:0}}
+.login.lg3.pc .l3-kotak{position:relative;margin-top:calc(min(310px,(100vh - 470px) * 1.1) * .74);padding:22px 20px 10px;border-radius:24px;background:#fff;border:1px solid #DCE6E0;box-shadow:0 24px 50px -28px rgba(8,60,35,.45)}
+.login.lg3.pc .l3-panel.dgmuka .l3-kotak .l3-bawah{margin-right:70px}
+.login.lg3.pc .sm{--w:min(310px,calc((100vh - 470px) * 1.1))}
+html[data-tema=gelap] .login.lg3.pc .l3-kotak{background:#1B2620;border-color:#2B3B32}
+@media (max-height:520px){.sm{display:none}.login.lg3.pc .l3-kotak{margin-top:0}}
+@media (prefers-reduced-motion:reduce){.sm,.sm *{animation:none!important;transition:none!important}}
+/* HP: kotak isian langsung tampil di bawah, santri berdiri di belakangnya */
+.login.lg3:not(.pc) .l3-hero{margin-bottom:-26px}.login.lg3:not(.pc) .l3-gb{bottom:auto;height:max(100%,calc(100vh - 340px))}.login.lg3:not(.pc) .l3-sapuan{display:none}
+.login.lg3:not(.pc) .l3-panel{padding-top:24px;border-radius:26px 26px 0 0;background:var(--dasar);box-shadow:0 -10px 30px -14px rgba(4,40,26,.45)}
+.login.lg3:not(.pc) .l3-panel .sm{bottom:calc(100% + 23px)}.login.lg3:not(.pc) .l3-kotak{position:relative}
+.l3-panel.dgmuka .l3-bawah{margin-right:70px}

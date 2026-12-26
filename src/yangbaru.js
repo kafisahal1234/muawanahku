@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v20.1", tgl: "26 Des 2026", penting: false,
+    staf: ["Halaman masuk lebih ceria: kotak username dan kata sandi langsung tampil, ditemani santri yang memegang kotaknya. Ia melirik saat username diketik, menutup mata saat kata sandi diisi, dan tertawa saat berhasil masuk. Cara masuk tidak berubah."],
+    wali: ["Halaman masuk lebih ceria: kotak username dan kata sandi langsung tampil, ditemani santri yang memegang kotaknya. Ia melirik saat username diketik, menutup mata saat kata sandi diisi, dan tertawa saat berhasil masuk. Cara masuk tidak berubah."] },
   { v: "v19.10", tgl: "25 Des 2026", penting: true,
     staf: ["Menu Tajwid kini dibuka dengan jalur belajar: kemajuan Anda, tombol Lanjutkan, dan peta 15 bab yang bisa langsung diketuk.",
       "Peta Hukum Tajwid: bagan bergambar untuk nun sukun, mim sukun, mad, alif lam, qalqalah, ra', dan pertemuan huruf, lengkap dengan huruf, warna di mushaf, contoh ayat, dan suara qari.",
