@@ -24,6 +24,10 @@ void main() {
   }
 
   Future<void> isi(WidgetTester t, String u, String s) async {
+    await tunggu(t, find.byWidgetPredicate((w) => w.key == const Key('buka') || w.key == const Key('username')));
+    if (find.byKey(const Key('buka')).evaluate().isNotEmpty) {
+      await t.tap(find.byKey(const Key('buka')));
+    }
     await tunggu(t, find.byKey(const Key('username')));
     await t.enterText(find.byKey(const Key('username')), u);
     await t.enterText(find.byKey(const Key('sandi')), s);
@@ -37,13 +41,13 @@ void main() {
     await t.tap(find.byKey(const Key('tab-Akun')));
     await tunggu(t, find.byKey(const Key('keluar')));
     await t.tap(find.byKey(const Key('keluar')));
-    await tunggu(t, find.byKey(const Key('username')));
+    await tunggu(t, find.byKey(const Key('buka')));
   }
 
   testWidgets('staf dan wali bisa masuk, sandi salah ditolak', (t) async {
     await app.main();
     await ikat.convertFlutterSurfaceToImage();
-    await tunggu(t, find.byKey(const Key('username')));
+    await tunggu(t, find.byKey(const Key('buka')));
     await gambar(t, '1-masuk');
 
     await isi(t, 'ridho', 'salah');
@@ -59,7 +63,7 @@ void main() {
     await tunggu(t, find.text('Absen Halaqah'));
     await t.tap(find.text('Absen Halaqah'));
     await tunggu(t, find.byKey(const Key('simpan')));
-    expect(find.text('Sedang izin · otomatis'), findsOneWidget);
+    expect(find.textContaining('sedang izin'), findsOneWidget);
     final pertama = find.byWidgetPredicate((w) => w.key is ValueKey<String> && (w.key! as ValueKey<String>).value.endsWith('-A')).first;
     await t.tap(pertama);
     await gambar(t, '4-absen');
@@ -71,9 +75,10 @@ void main() {
     expect((dok['status'] as Map).values.where((v) => v == 'A'), hasLength(1));
     expect((dok['status'] as Map).values.where((v) => v == 'I'), hasLength(1));
     await gambar(t, '5-absen-tersimpan');
-    await t.pageBack();
-    await t.pumpAndSettle();
-    await t.pageBack();
+    await t.tap(find.byKey(const Key('kembali')));
+    await tunggu(t, find.text('Menu Tahfidz'));
+    await gambar(t, '6-tahfidz');
+    await t.tap(find.byKey(const Key('kembali')));
     await tunggu(t, find.byKey(const Key('tab-Akun')));
     await keluar(t);
 

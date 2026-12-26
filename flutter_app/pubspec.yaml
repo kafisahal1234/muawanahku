@@ -27,3 +27,14 @@ flutter:
   uses-material-design: true
   assets:
     - assets/logo.png
+    - assets/gedung.webp
+  fonts:
+    - family: Inter
+      fonts:
+        - asset: assets/huruf/inter-400.ttf
+        - asset: assets/huruf/inter-500.ttf
+          weight: 500
+        - asset: assets/huruf/inter-600.ttf
+          weight: 600
+        - asset: assets/huruf/inter-700.ttf
+          weight: 700

@@ -22,6 +22,13 @@ class Pengguna {
   final List<String> tab;
 }
 
+class Absen {
+  Absen(this.status, this.guru, this.ts);
+  final Map<String, String> status;
+  final String guru;
+  final int? ts;
+}
+
 class Halaqah {
   Halaqah({required this.id, required this.nama, required this.idGuru, required this.tanggal, required this.santri, required this.sesi, required this.alasanLibur, required this.izin});
   final String id, nama, idGuru, alasanLibur;
@@ -215,11 +222,12 @@ class Data {
   static DocumentReference<Map<String, dynamic>> _refAbsen(Halaqah h, String sesi) =>
       _db.collection('mk_absenHalaqah').doc('${h.id}_${ymd(h.tanggal)}_$sesi');
 
-  /// Status yang sudah tersimpan untuk sesi ini (diisi dari web atau aplikasi); null = belum diisi.
-  static Future<Map<String, String>?> absenTersimpan(Halaqah h, String sesi) async {
+  /// Isian yang sudah tersimpan untuk sesi ini (dari web atau aplikasi); null = belum diisi.
+  static Future<Absen?> absenTersimpan(Halaqah h, String sesi) async {
     final d = (await _tunggu(_refAbsen(h, sesi).get(const GetOptions(source: Source.server)))).data();
     if (d == null) return null;
-    return {for (final e in ((d['status'] as Map?) ?? const {}).entries) '${e.key}': '${e.value}'};
+    final ts = d['ts'];
+    return Absen({for (final e in ((d['status'] as Map?) ?? const {}).entries) '${e.key}': '${e.value}'}, '${d['guru'] ?? ''}', ts is num ? ts.toInt() : null);
   }
 
   /// Simpan absen baru dengan bentuk dokumen yang sama dengan web. Tidak pernah menimpa isian yang sudah ada:

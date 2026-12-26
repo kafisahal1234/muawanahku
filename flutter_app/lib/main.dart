@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'data.dart';
+import 'gaya.dart';
 import 'layar.dart';
 
 Future<void> main() async {

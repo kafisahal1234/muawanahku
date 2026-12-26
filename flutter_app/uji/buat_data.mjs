@@ -13,7 +13,7 @@ const svg = (L, a, b) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2
   return k === "w" ? garis("#fff", 1.9) : k === "s" ? garis(b, 1.9) : k === "gs" ? garis("#F2B12B", 1.9) : k[0] === "~" ? garis(k.slice(1), w || 1)
     : `<path d="${d}" fill="${k[0] === "#" ? k : k === "a" ? a : k === "b" ? b : "#F6B92E"}"/>`;
 }).join("") + "</svg>";
-const pakai = { quranI: "teal", tafsirI: "teal", doaI: "teal", jamI: "teal", tajwidI: "teal", fiqihI: "teal", artikelI: "teal", videoI: "teal", bookopen: "emerald", calendar: "orange", shield: "coral", users: ["coral", "blue", "teal"], award: ["gold", "indigo"], sliders: "emerald", sehat: "emerald", grid: "slate", home: "coral", cal2: "pink", grafik: "indigo", target: "indigo", bintang: "gold", hati: "coral", pintu: "orange", lainnya: "emerald", clipboard: "emerald", bukuslate: ["slate"] };
+const pakai = { quranI: "teal", tafsirI: "teal", doaI: "teal", jamI: "teal", tajwidI: "teal", fiqihI: "teal", artikelI: "teal", videoI: "teal", bookopen: ["emerald", "blue"], checksq: "emerald", repeat: "teal", layers: "indigo", mic: "orange", chart: "teal", briefcase: "slate", edit: "coral", calendar: "orange", shield: "coral", users: ["coral", "blue", "teal"], award: ["gold", "indigo"], sliders: "emerald", sehat: "emerald", grid: "slate", home: "coral", cal2: "pink", grafik: "indigo", target: ["indigo", "coral"], bintang: "gold", hati: "coral", pintu: "orange", lainnya: "emerald", clipboard: "emerald", bukuslate: ["slate"] };
 let o = "// DIBUAT OTOMATIS oleh uji/buat_data.mjs dari src/ikon.js dan src/waktu.js. Jangan diubah dengan tangan.\n\nconst ikonSvg = <String, String>{\n";
 for (const [n, w] of Object.entries(pakai)) {
   const nama = n === "bukuslate" ? "bookopen" : n, L = DUO[PETA[nama] || nama];
