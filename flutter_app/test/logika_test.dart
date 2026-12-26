@@ -82,7 +82,8 @@ void main() {
       final lulus = hafalan(awal, [z(1, '2027-01-04', 275, 300), {'jenis': 'tasmi', 'ts': 2, 'juz': 1, 'lulus': true}]);
       expect((lulus.aktif, lulus.baris, lulus.selesai.length), (2, 0, 3));
       final lewat = hafalan(awal, [z(1, '2027-01-04', 275, 300), {'jenis': 'lewatiTasmi', 'ts': 2, 'juz': 1}]);
-      expect((lewat.aktif, lewat.belumTasmi), (2, [1]));
+      expect(lewat.aktif, 2);
+      expect(lewat.belumTasmi, [1]);
       expect(hafalan({...awal, 'ts': 10}, [z(1, '2027-01-04', 275, 290)]).baris, 275); // data awal lebih baru
     });
     test('manzil dan kunci ziyadah', () {
