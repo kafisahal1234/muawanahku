@@ -25,9 +25,9 @@ jobs:
       - name: Siapkan, periksa, dan uji
         run: cd flutter_app && bash uji/siapkan.sh && flutter analyze --no-fatal-infos && flutter test
       - name: Buat APK coba
-        run: cd flutter_app && flutter build apk --release
+        run: cd flutter_app && flutter build apk --release --split-per-abi --obfuscate --split-debug-info=build/simbol && ls -l build/app/outputs/flutter-apk/*.apk && flutter build appbundle --release && ls -l build/app/outputs/bundle/release/
       - uses: actions/upload-artifact@v4
-        with: { name: muawanahqu-flutter-apk, path: flutter_app/build/app/outputs/flutter-apk/app-release.apk, retention-days: 14 }
+        with: { name: muawanahqu-flutter-apk, path: "flutter_app/build/app/outputs/flutter-apk/app-*-release.apk", retention-days: 14 }
       - name: Pasang emulator Firebase
         run: cd test/aturan && npm ci --no-audit --no-fund
       - name: Nyalakan percepatan emulator
@@ -44,7 +44,7 @@ jobs:
       - name: Gambar hasil uji (ukuran kecil, tertulis di catatan)
         if: always()
         run: &gambar |
-          pip install -q pillow || python3 -m pip install -q --break-system-packages pillow
+          python3 -m pip install -q pillow || python3 -m pip install -q --break-system-packages pillow
           python3 - <<'PY'
           import base64, glob, io
           from PIL import Image
