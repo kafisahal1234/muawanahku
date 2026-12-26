@@ -1,0 +1,40 @@
+name: muawanahqu
+description: MuawanahQu untuk Android dan iPhone (Flutter). Database-nya sama dengan aplikasi web.
+publish_to: none
+version: 0.1.0+1
+
+environment:
+  sdk: ">=3.6.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cloud_firestore: ^6.0.0
+  crypto: ^3.0.0
+  firebase_auth: ^6.0.0
+  firebase_core: ^4.0.0
+  flutter_svg: ^2.0.0
+  url_launcher: ^6.3.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  integration_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/logo.png
+    - assets/gedung.webp
+  fonts:
+    - family: Inter
+      fonts:
+        - asset: assets/huruf/inter-400.ttf
+        - asset: assets/huruf/inter-500.ttf
+          weight: 500
+        - asset: assets/huruf/inter-600.ttf
+          weight: 600
+        - asset: assets/huruf/inter-700.ttf
+          weight: 700

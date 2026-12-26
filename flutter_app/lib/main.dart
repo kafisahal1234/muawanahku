@@ -1,0 +1,75 @@
+import 'package:flutter/material.dart';
+
+import 'data.dart';
+import 'gaya.dart';
+import 'layar.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Data.mulai();
+  runApp(const Aplikasi());
+}
+
+class Aplikasi extends StatefulWidget {
+  const Aplikasi({super.key});
+
+  @override
+  State<Aplikasi> createState() => _AplikasiState();
+}
+
+class _AplikasiState extends State<Aplikasi> {
+  bool memuat = true, sibuk = false;
+  Pengguna? pengguna;
+  String galat = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _lanjutkan();
+  }
+
+  Future<void> _lanjutkan() async {
+    try {
+      pengguna = await Data.lanjutkan();
+    } catch (_) {
+      galat = 'Belum tersambung ke database pondok. Periksa internet lalu masuk lagi.';
+    }
+    if (mounted) setState(() => memuat = false);
+  }
+
+  Future<void> _masuk(String u, String s) async {
+    setState(() {
+      sibuk = true;
+      galat = '';
+    });
+    try {
+      pengguna = await Data.masuk(u, s);
+    } on GagalMasuk catch (e) {
+      galat = e.pesan;
+    } catch (e) {
+      debugPrint('$e');
+      galat = 'Gagal masuk. Coba lagi.';
+    }
+    if (mounted) setState(() => sibuk = false);
+  }
+
+  Future<void> _keluar() async {
+    await Data.keluar();
+    if (mounted) setState(() => pengguna = null);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = pengguna;
+    return MaterialApp(
+      title: 'MuawanahQu',
+      debugShowCheckedModeBanner: false,
+      theme: tema,
+      home: memuat
+          ? const Scaffold(backgroundColor: hijau, body: Center(child: CircularProgressIndicator(color: emas)))
+          : p == null
+              ? LayarMasuk(sibuk: sibuk, galat: galat, masuk: _masuk)
+              : LayarUtama(key: ValueKey(p), p: p, keluar: _keluar),
+    );
+  }
+}

@@ -1,0 +1,13 @@
+.dart_tool/
+build/
+.flutter-plugins*
+pubspec.lock
+# Folder platform dibuat oleh uji/siapkan.sh (flutter create), belum disimpan di repo selama masa kerangka.
+/android/
+/ios/
+.metadata
+*.iml
+.idea/
+uji/firestore.rules
+*.log
+/assets/huruf/

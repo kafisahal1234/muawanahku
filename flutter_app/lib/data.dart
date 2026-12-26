@@ -1,0 +1,316 @@
+// Sambungan ke database pondok yang sama dengan web. Cara masuk mengikuti src/cloud.js dan firestore.rules.
+import 'dart:async';
+import 'dart:io' show Platform;
+
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart';
+
+import 'absen.dart';
+import 'data_web.dart';
+import 'logika.dart';
+import 'menu.dart';
+import 'tahfidz.dart';
+import 'waktu.dart';
+
+class Pengguna {
+  Pengguna({this.id = '', required this.wali, required this.nama, required this.keterangan, required this.menu, required this.tab});
+  final String id; // id staf (mk_staffEdit)
+  final bool wali;
+  final String nama, keterangan;
+  final List<Menu> menu;
+  final List<String> tab;
+}
+
+class Absen {
+  Absen(this.status, this.guru, this.ts);
+  final Map<String, String> status;
+  final String guru;
+  final int? ts;
+}
+
+class SantriHafalan {
+  SantriHafalan(this.santri, this.awal, this.setoran, this.iqra) : h = hafalan(awal, setoran);
+  final Santri santri;
+  final Dok? awal;
+  final List<Dok> setoran;
+  final bool iqra;
+  final Hafalan h;
+}
+
+class Tahfidz {
+  Tahfidz(this.halaqah, this.santri);
+  final Halaqah halaqah;
+  final List<SantriHafalan> santri;
+}
+
+class Halaqah {
+  Halaqah({required this.id, required this.nama, required this.idGuru, required this.tanggal, required this.santri, required this.sesi, required this.alasanLibur, required this.izin, this.pondok, this.kalender = const {}});
+  final String? pondok;
+  final Map<String, Dok> kalender;
+  final String id, nama, idGuru, alasanLibur;
+  final DateTime tanggal;
+  final List<Santri> santri;
+  final List<String> sesi;
+  final Set<String> izin;
+}
+
+class GagalMasuk implements Exception {
+  GagalMasuk(this.pesan);
+  final String pesan;
+}
+
+/// Hanya untuk uji otomatis (build debug): alamat komputer yang menjalankan emulator Firebase.
+const _emulator = String.fromEnvironment('EMULATOR');
+
+class Data {
+  static bool get _uji => kDebugMode && _emulator.isNotEmpty;
+
+  static Future<void> mulai() async {
+    // Konfigurasi publik yang sama dengan FIREBASE_CONFIG di src/cloud.js (bukan rahasia).
+    // iPhone: aplikasi iOS belum didaftarkan di Firebase Console, jadi appId-nya masih pengganti.
+    await Firebase.initializeApp(
+      options: FirebaseOptions(
+        apiKey: 'AIzaSyAlbrPGcntByPXrXrT9IYZNs58R3p61bZ8',
+        appId: !kIsWeb && Platform.isIOS ? '1:520791575014:ios:0000000000000000' : '1:520791575014:web:a051c5bc28993ebb9dae27',
+        messagingSenderId: '520791575014',
+        projectId: _uji ? 'demo-mq' : 'muawanahku-15687',
+        iosBundleId: 'com.muawanahqu.app.asli',
+      ),
+    );
+    // Belum menyimpan data pondok di HP (mode tanpa sinyal menyusul), jadi aman di HP yang dipakai bersama.
+    FirebaseFirestore.instance.settings = const Settings(persistenceEnabled: false);
+    if (_uji) {
+      await FirebaseAuth.instance.useAuthEmulator(_emulator, 9099);
+      FirebaseFirestore.instance.useFirestoreEmulator(_emulator, 8085);
+    }
+  }
+
+  static FirebaseFirestore get _db => FirebaseFirestore.instance;
+
+  static Future<T> _tunggu<T>(Future<T> f) => f.timeout(const Duration(seconds: 15));
+
+  static Future<DocumentReference<Map<String, dynamic>>> _refSesi() async {
+    final auth = FirebaseAuth.instance;
+    final user = auth.currentUser ?? (await _tunggu(auth.signInAnonymously())).user!;
+    return _db.collection('mk_sesi').doc(user.uid);
+  }
+
+  /// Lanjutkan sesi yang masih berlaku; null = harus masuk dulu.
+  static Future<Pengguna?> lanjutkan() async {
+    if (FirebaseAuth.instance.currentUser == null) return null;
+    final sesi = await _tunggu((await _refSesi()).get(const GetOptions(source: Source.server)));
+    final s = sesi.data();
+    if (s == null) return null;
+    try {
+      return s['jenis'] == 'wali' ? await _muatWali('${s['kode']}') : (await _muatStaf('${s['u']}')).$2;
+    } on GagalMasuk {
+      await keluar();
+      return null;
+    }
+  }
+
+  static Future<Pengguna> masuk(String username, String sandi) async {
+    try {
+      switch (jenisMasuk(username, sandi)) {
+        case Jenis.kosong:
+          throw GagalMasuk('Isi username dan kata sandi.');
+        case Jenis.nis:
+          if (normSandi(sandi).isEmpty) throw GagalMasuk('Isi username dan kata sandi.');
+          return await _masukWali(nisBersih(username) + normSandi(sandi), 'Username atau kata sandi salah.');
+        case Jenis.kode:
+          return await _masukWali(kodeBersih(username), 'Kode akses tidak dikenal. Periksa kembali kode dari wali asrama atau Admin pondok.');
+        case Jenis.staf:
+          return await _masukStaf(username.trim().toLowerCase(), sandi);
+      }
+    } on TimeoutException {
+      throw GagalMasuk('Koneksi lambat. Coba lagi saat sinyal lebih baik.');
+    } on FirebaseException catch (e) {
+      debugPrint('masuk gagal: ${e.plugin}/${e.code} ${e.message}');
+      throw GagalMasuk(e.code == 'network-request-failed' || e.code == 'unavailable'
+          ? 'Belum tersambung ke database pondok. Periksa internet lalu coba lagi.'
+          : 'Gagal tersambung (${e.code}).');
+    }
+  }
+
+  static Future<Pengguna> _masukStaf(String u, String sandi) async {
+    if (sandi.isEmpty) throw GagalMasuk('Isi username dan kata sandi.');
+    if (u.contains('@')) throw GagalMasuk('Masuk memakai username, bukan email.');
+    final sesi = <String, dynamic>{'jenis': 'staff', 'u': u, 'h': sidik('$u:$sandi')};
+    await _tulisSesi(sesi, 'Username atau kata sandi salah.');
+    try {
+      final (id, pengguna) = await _muatStaf(u);
+      // `sid` dipakai aturan database untuk mengenali pelaku.
+      await _tulisSesi({...sesi, 'sid': id}, 'Akun ini belum bisa dipakai. Hubungi Admin pondok.');
+      return pengguna;
+    } catch (_) {
+      await keluar();
+      rethrow;
+    }
+  }
+
+  static Future<Pengguna> _masukWali(String kode, String pesanSalah) async {
+    await _tulisSesi({'jenis': 'wali', 'kode': kode}, pesanSalah);
+    try {
+      return await _muatWali(kode);
+    } catch (_) {
+      await keluar();
+      rethrow;
+    }
+  }
+
+  static Future<void> _tulisSesi(Map<String, dynamic> data, String pesanDitolak) async {
+    try {
+      await _tunggu((await _refSesi()).set({...data, 'ts': DateTime.now().millisecondsSinceEpoch}));
+    } on FirebaseException catch (e) {
+      if (e.code == 'permission-denied') throw GagalMasuk(pesanDitolak);
+      rethrow;
+    }
+  }
+
+  static Future<(String, Pengguna)> _muatStaf(String u) async {
+    final q = await _tunggu(_db.collection('mk_staffEdit').where('username', isEqualTo: u).get());
+    if (q.docs.isEmpty) throw GagalMasuk('Profil akun belum ada di database. Masuk sekali lewat web, atau hubungi Admin.');
+    final d = q.docs.first.data();
+    if (d['hapus'] == true || d['nonaktif'] == true) throw GagalMasuk('Username atau kata sandi salah.');
+    final peran = (d['roles'] as List? ?? const []).whereType<String>().toList();
+    final mengajar = (d['ajar'] as List? ?? const []).isNotEmpty || peran.contains('guru_tahfidz');
+    return (
+      q.docs.first.id,
+      Pengguna(
+        id: q.docs.first.id,
+        wali: false,
+        nama: (d['pendek'] ?? d['nama'] ?? u) as String,
+        keterangan: peran.map((r) => namaPeran[r]).whereType<String>().join(' · '),
+        menu: menuStaf(peran, mengajar),
+        tab: tabStaf(peran, mengajar),
+      )
+    );
+  }
+
+  static Future<Pengguna> _muatWali(String kode) async {
+    final k = await _tunggu(_db.collection('mk_kodeWali').doc(kode).get());
+    final santri = k.data()?['santri'] as String?;
+    if (santri == null) throw GagalMasuk('Username atau kata sandi salah.');
+    final d = (await _tunggu(_db.collection('mk_santriEdit').doc(santri).get())).data() ?? const {};
+    final kelas = d['kelas'];
+    return Pengguna(
+      wali: true,
+      nama: (d['panggilan'] ?? d['nama'] ?? 'Ananda') as String,
+      keterangan: 'Wali santri${kelas != null ? ' · Kelas $kelas' : ''}',
+      menu: menuWali(),
+      tab: tabWali,
+    );
+  }
+
+  /// Tanggal & jam pondok. Uji otomatis memakai tanggal tetap (hari Senin tanpa libur) agar hasilnya tidak bergantung hari.
+  static DateTime sekarang() => _uji ? DateTime.utc(2027, 1, 11, 5, 30) : sekarangWib();
+
+  static Future<Map<String, Dok>> _koleksi(Query<Map<String, dynamic>> q) async {
+    // Harus dari server: daftar santri atau kalender yang tidak lengkap bisa membuat absen salah.
+    final hasil = await _tunggu(q.get(const GetOptions(source: Source.server)));
+    return {for (final d in hasil.docs) d.id: d.data()};
+  }
+
+  /// Halaqah yang dipegang guru ini beserta santrinya; null = akun ini tidak punya halaqah.
+  static Future<Halaqah?> muatHalaqah(String idGuru) async {
+    final edit = await _koleksi(_db.collection('mk_halaqahEdit'));
+    final semua = gabungMaster(halaqahBawaan, edit);
+    final h = semua.where((x) => x['guru'] == idGuru).firstOrNull;
+    if (h == null) return null;
+    final asrama = gabungMaster(asramaBawaan, await _koleksi(_db.collection('mk_asramaEdit')));
+    final santri = santriHalaqah(h['id'] as String, await _koleksi(_db.collection('mk_santriEdit')), semua, asrama);
+    final tgl = sekarang();
+    final kalender = await _koleksi(_db.collection('mk_kalender'));
+    final izin = await _koleksi(_db.collection('mk_izin').where('status', isEqualTo: 'aktif'));
+    final s = sesiAktif(tgl, pondokHalaqah(h, asrama), kalender);
+    return Halaqah(
+      id: h['id'] as String,
+      nama: '${h['nama'] ?? 'Halaqah'}',
+      idGuru: idGuru,
+      tanggal: tgl,
+      santri: santri,
+      sesi: s.sesi,
+      alasanLibur: s.alasan,
+      izin: sedangIzin(izin.values, ymd(tgl)),
+      pondok: pondokHalaqah(h, asrama),
+      kalender: kalender,
+    );
+  }
+
+  /// Dokumen milik santri halaqah ini (kueri `in` dibatasi 30 nilai).
+  static Future<Map<String, Dok>> _milikSantri(String koleksi, List<String> ids) async {
+    final hasil = <String, Dok>{};
+    for (var i = 0; i < ids.length; i += 30) {
+      hasil.addAll(await _koleksi(_db.collection(koleksi).where('santri', whereIn: ids.sublist(i, i + 30 > ids.length ? ids.length : i + 30))));
+    }
+    return hasil;
+  }
+
+  /// Halaqah beserta data tahfidz santrinya.
+  static Future<Tahfidz?> muatTahfidz(String idGuru) async {
+    final h = await muatHalaqah(idGuru);
+    if (h == null) return null;
+    final ids = [for (final s in h.santri) s.id];
+    final setoran = await _milikSantri('mk_setoran', ids);
+    final tahsin = await _milikSantri('mk_tahsin', ids);
+    final dataAwal = await _koleksi(_db.collection('mk_dataAwal'));
+    final tahsinAwal = await _koleksi(_db.collection('mk_tahsinAwal'));
+    return Tahfidz(h, [
+      for (final s in h.santri)
+        SantriHafalan(
+          s,
+          dataAwal[s.id] ?? (s.data['awal'] as Map?)?.cast<String, dynamic>(),
+          urutWaktu(setoran.values.where((r) => r['santri'] == s.id)),
+          masihIqra(tahsinAwal[s.id] ?? (s.data['tahsin'] as Map?)?.cast<String, dynamic>(), urutWaktu(tahsin.values.where((r) => r['santri'] == s.id))),
+        ),
+    ]);
+  }
+
+  /// Simpan satu setoran. Data santri dibaca ulang dari server lebih dulu; [boleh] menolak bila keadaannya sudah berubah
+  /// (misalnya sudah diisi lewat web). Bentuk dokumennya sama dengan web. false = tidak disimpan.
+  static Future<bool> simpanSetoran(SantriHafalan s, String awalan, Map<String, dynamic> isi, bool Function(Hafalan, List<Dok>) boleh) async {
+    final kini = urutWaktu((await _koleksi(_db.collection('mk_setoran').where('santri', isEqualTo: s.santri.id))).values);
+    if (!boleh(hafalan(s.awal, kini), kini)) return false;
+    await _tunggu(_db.collection('mk_setoran').doc(idBaru(awalan)).set({...isi, 'santri': s.santri.id, 'ts': DateTime.now().millisecondsSinceEpoch}));
+    return true;
+  }
+
+  static DocumentReference<Map<String, dynamic>> _refAbsen(Halaqah h, String sesi) =>
+      _db.collection('mk_absenHalaqah').doc('${h.id}_${ymd(h.tanggal)}_$sesi');
+
+  /// Isian yang sudah tersimpan untuk sesi ini (dari web atau aplikasi); null = belum diisi.
+  static Future<Absen?> absenTersimpan(Halaqah h, String sesi) async {
+    final d = (await _tunggu(_refAbsen(h, sesi).get(const GetOptions(source: Source.server)))).data();
+    if (d == null) return null;
+    final ts = d['ts'];
+    return Absen({for (final e in ((d['status'] as Map?) ?? const {}).entries) '${e.key}': '${e.value}'}, '${d['guru'] ?? ''}', ts is num ? ts.toInt() : null);
+  }
+
+  /// Simpan absen baru dengan bentuk dokumen yang sama dengan web. Tidak pernah menimpa isian yang sudah ada:
+  /// false = sesi ini sudah diisi orang lain. Koreksi tetap lewat web (tercatat di Riwayat perubahan).
+  static Future<bool> simpanAbsen(Halaqah h, String sesi, Map<String, String> status) async {
+    final ref = _refAbsen(h, sesi);
+    return _tunggu(_db.runTransaction<bool>((t) async {
+      if ((await t.get(ref)).exists) return false;
+      t.set(ref, {
+        'halaqah': h.id,
+        'tanggal': ymd(h.tanggal),
+        'sesi': sesi,
+        'status': status,
+        'guru': h.idGuru,
+        'ts': DateTime.now().millisecondsSinceEpoch,
+      });
+      return true;
+    }));
+  }
+
+  static Future<void> keluar() async {
+    try {
+      await (await _refSesi()).delete().timeout(const Duration(seconds: 6));
+    } catch (e) {
+      debugPrint('sesi belum terhapus: $e');
+    }
+  }
+}
