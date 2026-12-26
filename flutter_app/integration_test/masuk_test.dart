@@ -78,6 +78,42 @@ void main() {
     await t.tap(find.byKey(const Key('kembali')));
     await tunggu(t, find.text('Menu Tahfidz'));
     await gambar(t, '6-tahfidz');
+
+    // Ziyadah: santri pertama setor 10 baris, lalu baca dokumennya.
+    await t.tap(find.byKey(const Key('menu-Ziyadah')));
+    final santri = find.byWidgetPredicate((w) => w.key is ValueKey<String> && (w.key! as ValueKey<String>).value.startsWith('santri-'));
+    await tunggu(t, santri);
+    await gambar(t, '7-ziyadah-daftar');
+    await t.tap(santri.first);
+    await tunggu(t, find.byKey(const Key('baris')));
+    await t.enterText(find.descendant(of: find.byKey(const Key('baris')), matching: find.byType(TextField)), '10');
+    FocusManager.instance.primaryFocus?.unfocus();
+    await gambar(t, '8-ziyadah-input');
+    await t.tap(find.byKey(const Key('simpan')));
+    await tunggu(t, find.byKey(const Key('ya')));
+    await t.tap(find.byKey(const Key('ya')));
+    await tunggu(t, find.text('Sudah setor (1)'));
+    final z = (await FirebaseFirestore.instance.collection('mk_setoran').where('jenis', isEqualTo: 'ziyadah').where('tanggal', isEqualTo: '2027-01-11').get()).docs.single;
+    expect(z.id.startsWith('z'), isTrue);
+    expect(z.data().keys.toSet(), {'santri', 'jenis', 'tanggal', 'sesi', 'juz', 'sebelum', 'sesudah', 'baris', 'salah', 'nilai', 'lulus', 'guru', 'ts'});
+    expect(z['baris'], 10);
+    expect((z['sesudah'] as int) - (z['sebelum'] as int), 10);
+    expect(z['guru'], 'yudistira');
+    await t.tap(find.byKey(const Key('kembali')));
+    await tunggu(t, find.text('Menu Tahfidz'));
+
+    // Murojaah: simpan isian bawaan untuk santri pertama.
+    await t.tap(find.byKey(const Key('menu-Murojaah')));
+    await tunggu(t, santri);
+    await t.tap(santri.first);
+    await tunggu(t, find.byKey(const Key('simpan')));
+    await gambar(t, '9-murojaah');
+    await t.tap(find.byKey(const Key('simpan')));
+    await tunggu(t, find.textContaining('Sudah setor ('));
+    final m = (await FirebaseFirestore.instance.collection('mk_setoran').where('jenis', isEqualTo: 'murojaah').get()).docs.single;
+    expect(m.data().keys.toSet(), {'santri', 'jenis', 'tanggal', 'sesi', 'juz', 'halDari', 'halSampai', 'salah', 'nilai', 'lulus', 'guru', 'ts'});
+    await t.tap(find.byKey(const Key('kembali')));
+    await tunggu(t, find.text('Menu Tahfidz'));
     await t.tap(find.byKey(const Key('kembali')));
     await tunggu(t, find.byKey(const Key('tab-Akun')));
     await keluar(t);
