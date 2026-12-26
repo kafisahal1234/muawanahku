@@ -21,6 +21,11 @@ async def main():
         async def foto(nama, penuh=False):
             await pg.wait_for_timeout(500); cetak(nama, await pg.screenshot(full_page=penuh)); print("ok", nama)
 
+        async def gaya(nama, sel):
+            r = await pg.evaluate("""sel => sel.map(q => { const e = document.querySelector(q); if (!e) return null; const c = getComputedStyle(e), r = e.getBoundingClientRect();
+              return [q, Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height), c.backgroundColor, c.backgroundImage.slice(0, 160), c.color, c.fontSize, c.fontWeight, c.fontFamily.slice(0, 30), c.borderRadius, c.border, c.padding, c.margin, c.boxShadow.slice(0, 80)].join(" | ") }).filter(Boolean)""", sel)
+            for x in r: print("GAYA", nama, x)
+
         async def masuk(u):
             await pg.goto(URL_DIST); await pg.evaluate("sessionStorage.clear(); localStorage.clear(); localStorage.setItem('mq:adzan','0')"); await pg.goto(URL_DIST); await pg.wait_for_timeout(600)
             await pg.fill("input[autocomplete=username]", u); await pg.fill("input[type=password]", u + "123"); await pg.click("button[type=submit]"); await pg.wait_for_timeout(900)
@@ -35,8 +40,11 @@ async def main():
 
         await pg.goto(URL_DIST); await pg.wait_for_timeout(900); await foto("1-masuk")
         await masuk("yudistira"); await foto("2-beranda")
+        await gaya("beranda", [".hero", ".brand b", ".greet h2", ".chip", ".lift .card", ".tile-ic", ".tile-lb", ".bnav"])
         await tile("Tahfidz"); await foto("3-tahfidz", True)
+        await gaya("tahfidz", [".sub-h", ".card", ".stats", ".stat", ".stat b", ".stat span", ".tiles", ".tile", ".tile-ic", ".tile-lb", ".row", ".av", ".row-t b", ".row-t small", ".pill"])
         await tile("Absen"); await foto("4-absen")
+        await gaya("absen", ["body", ".sub-h", ".sub-t h1", ".sub-t p", ".back", ".sub-h .seg", ".sub-h .seg button.on", ".sub-h .seg button:not(.on)", ".wrap", ".card", ".card-h h3", ".link", ".absen-pet", ".minis .pill", ".absen-row", ".ab9-isi", ".ab9-av", ".ab9-nm b", ".ab9-nm small", ".sp", ".absen-row button:last-child", ".sticky-act", ".sticky-act .btn"])
         await pg.locator(".ab9-nm").first.click(); await foto("5-absen-diubah")
         await pg.click("text=Simpan absen"); await foto("6-absen-tersimpan")
         await pg.locator(".sub-h .back").click(); await pg.wait_for_timeout(400)
