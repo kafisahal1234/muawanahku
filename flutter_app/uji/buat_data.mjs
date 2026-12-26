@@ -34,6 +34,10 @@ const LN = new Function(bersih(baca("src/libur.js")) + "\nreturn LIBUR_NASIONAL"
 o += "\nconst halaqahBawaan = <Map<String, Object>>[\n" + D.halaqah.map(h => `  {${Object.entries(h).filter(([, v]) => typeof v === "string").map(([k, v]) => `${q(k)}: ${q(v)}`).join(", ")}},\n`).join("") + "];\n";
 o += "\nconst asramaBawaan = <Map<String, Object>>[\n" + D.asrama.map(a => `  {${Object.entries(a).filter(([, v]) => typeof v === "string").map(([k, v]) => `${q(k)}: ${q(v)}`).join(", ")}},\n`).join("") + "];\n";
 o += "\n/// tanggal → nama libur nasional / cuti bersama\nconst liburNasional = <String, String>{\n" + LN.map(l => `  ${q(l.tgl)}: ${q(l.nama)},\n`).join("") + "};\n";
+o += "\n// mushaf\nconst urutanJuz = <int>[" + D.urutanJuz.join(", ") + "];\n";
+o += "const namaSurah = <String>[" + D.surah.map(q).join(", ") + "];\n";
+o += "const jumlahAyat = <int>[" + D.ayah.join(", ") + "];\n";
+o += "const halamanMushaf = <List<int>>[\n" + D.pages.map(p => `[${p.join(",")}]`).join(",\n") + ",\n];\n";
 fs.writeFileSync(R + "flutter_app/lib/data_web.dart", o);
 
 // ---- acuan uji: jadwal sholat & tanggal Hijriah hasil kode web
@@ -42,5 +46,10 @@ let t = "// DIBUAT OTOMATIS oleh uji/buat_data.mjs: hasil kode web, dipakai uji 
 for (const d of ["2026-12-26", "2027-03-15", "2027-06-21", "2027-09-23", "2028-02-29"]) { const j = sh.jadwalMenit(d); t += `  ${q(d)}: [${["Subuh", "Zuhur", "Ashar", "Maghrib", "Isya"].map(k => j[k]).join(", ")}],\n`; }
 t += "};\n\nconst acuanHijriah = <String, String>{\n";
 for (const d of ["2026-12-26", "2027-02-08", "2027-03-10", "2027-08-01", "2028-01-01"]) t += `  ${q(d)}: ${q(wk.fmtHijriah(d))},\n`;
+t += "};\n";
+const lg = baca("src/logic.js"), awalM = lg.indexOf("export const juzLines");
+const mush = new Function("DATA", bersih(lg.slice(awalM, lg.indexOf("\n// ----", awalM))) + "\nreturn {posLabel, ayahAtBaris}")(D);
+t += "\nconst acuanAyat = <String, String>{\n";
+for (const [j, b] of [[30, 1], [30, 345], [29, 150], [1, 16], [1, 179], [15, 300]]) { const [su, ay] = mush.ayahAtBaris(j, b); t += `  ${q(j + ":" + b)}: ${q(D.surah[su - 1] + " " + ay)},\n`; }
 t += "};\n";
 fs.writeFileSync(R + "flutter_app/test/acuan_web.dart", t);

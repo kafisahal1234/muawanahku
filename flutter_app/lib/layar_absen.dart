@@ -7,6 +7,9 @@ import 'data.dart';
 import 'data_web.dart';
 import 'gaya.dart';
 import 'layar.dart';
+import 'layar_setoran.dart';
+import 'tahfidz.dart';
+import 'waktu.dart';
 
 const _bulanPendek = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
 const _hari = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Ahad'];
@@ -29,6 +32,7 @@ class LayarTahfidz extends StatefulWidget {
 
 class _LayarTahfidzState extends State<LayarTahfidz> {
   Halaqah? h;
+  Tahfidz? data;
   Set<String> terisi = {};
   String galat = '';
   bool memuat = true;
@@ -41,7 +45,8 @@ class _LayarTahfidzState extends State<LayarTahfidz> {
 
   Future<void> _muat() async {
     try {
-      h = await Data.muatHalaqah(widget.idGuru);
+      data = await Data.muatTahfidz(widget.idGuru);
+      h = data?.halaqah;
       final x = h;
       if (x != null) {
         final ada = <String>{};
@@ -78,7 +83,15 @@ class _LayarTahfidzState extends State<LayarTahfidz> {
 
   Widget _ubin((String, String, String) m) => InkWell(
         borderRadius: BorderRadius.circular(12),
-        onTap: () => _buka(m.$1 == 'Absen Halaqah' ? LayarAbsen(idGuru: widget.idGuru, namaGuru: widget.namaGuru) : LayarBelumDipindah(nama: m.$1)),
+        key: Key('menu-${m.$1}'),
+        onTap: () {
+          final jenis = const {'Ziyadah': 'ziyadah', 'Murojaah': 'murojaah', 'Manzil': 'manzil', 'Tasmi\'': 'tasmi'}[m.$1];
+          _buka(m.$1 == 'Absen Halaqah'
+              ? LayarAbsen(idGuru: widget.idGuru, namaGuru: widget.namaGuru)
+              : jenis != null
+                  ? DaftarSetor(jenis: jenis, idGuru: widget.idGuru, namaGuru: widget.namaGuru)
+                  : LayarBelumDipindah(nama: m.$1));
+        },
         child: Column(children: [
           Container(
             width: 60,
@@ -92,6 +105,29 @@ class _LayarTahfidzState extends State<LayarTahfidz> {
         ]),
       );
 
+  Widget _angka(Tahfidz d) {
+    final hari = ymd(Data.sekarang());
+    bool setor(SantriHafalan s, String j) => s.setoran.any((r) => r['jenis'] == j && r['tanggal'] == hari && (j != 'ziyadah' || r['lulus'] == true));
+    final hafal = [for (final s in d.santri) if (!s.iqra) s];
+    Widget kotak(String label, String nilai, Color warna) => Expanded(
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+            decoration: BoxDecoration(color: const Color(0xFFF0F6F2), borderRadius: BorderRadius.circular(14), border: Border.all(color: const Color(0xFFD3E3D9))),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(label, style: const TextStyle(fontSize: 12, color: redup, fontWeight: FontWeight.w500)),
+              Text(nilai, style: TextStyle(fontSize: 21, fontWeight: FontWeight.w700, color: warna)),
+            ]),
+          ),
+        );
+    return Row(children: [
+      kotak('Ziyadah', '${hafal.where((s) => setor(s, 'ziyadah')).length}/${hafal.length}', hijau),
+      const SizedBox(width: 8),
+      kotak('Murojaah', '${d.santri.where((s) => setor(s, 'murojaah')).length}/${d.santri.length}', const Color(0xFF1F56B5)),
+      const SizedBox(width: 8),
+      kotak('Siap tasmi\'', '${d.santri.where((s) => s.h.siapTasmi).length}', const Color(0xFF7E5200)),
+    ]);
+  }
+
   @override
   Widget build(BuildContext context) {
     final x = h;
@@ -103,6 +139,7 @@ class _LayarTahfidzState extends State<LayarTahfidz> {
             if (galat.isNotEmpty) Kartu(anak: [Text(galat), TextButton(onPressed: _muat, child: const Text('Coba lagi'))]),
             if (!memuat && x != null)
               Kartu(anak: [
+                if (data != null) ...[_angka(data!), const SizedBox(height: 10)],
                 Wrap(spacing: 6, runSpacing: 6, children: [
                   if (x.sesi.isEmpty) Pil(x.alasanLibur, nada: 'muted'),
                   for (final s in x.sesi) Pil('${terisi.contains(s) ? '✓ ' : ''}Absen $s', nada: terisi.contains(s) ? 'green' : 'muted'),

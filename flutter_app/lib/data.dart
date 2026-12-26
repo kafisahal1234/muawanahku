@@ -11,6 +11,7 @@ import 'absen.dart';
 import 'data_web.dart';
 import 'logika.dart';
 import 'menu.dart';
+import 'tahfidz.dart';
 import 'waktu.dart';
 
 class Pengguna {
@@ -29,8 +30,25 @@ class Absen {
   final int? ts;
 }
 
+class SantriHafalan {
+  SantriHafalan(this.santri, this.awal, this.setoran, this.iqra) : h = hafalan(awal, setoran);
+  final Santri santri;
+  final Dok? awal;
+  final List<Dok> setoran;
+  final bool iqra;
+  final Hafalan h;
+}
+
+class Tahfidz {
+  Tahfidz(this.halaqah, this.santri);
+  final Halaqah halaqah;
+  final List<SantriHafalan> santri;
+}
+
 class Halaqah {
-  Halaqah({required this.id, required this.nama, required this.idGuru, required this.tanggal, required this.santri, required this.sesi, required this.alasanLibur, required this.izin});
+  Halaqah({required this.id, required this.nama, required this.idGuru, required this.tanggal, required this.santri, required this.sesi, required this.alasanLibur, required this.izin, this.pondok, this.kalender = const {}});
+  final String? pondok;
+  final Map<String, Dok> kalender;
   final String id, nama, idGuru, alasanLibur;
   final DateTime tanggal;
   final List<Santri> santri;
@@ -216,7 +234,47 @@ class Data {
       sesi: s.sesi,
       alasanLibur: s.alasan,
       izin: sedangIzin(izin.values, ymd(tgl)),
+      pondok: pondokHalaqah(h, asrama),
+      kalender: kalender,
     );
+  }
+
+  /// Dokumen milik santri halaqah ini (kueri `in` dibatasi 30 nilai).
+  static Future<Map<String, Dok>> _milikSantri(String koleksi, List<String> ids) async {
+    final hasil = <String, Dok>{};
+    for (var i = 0; i < ids.length; i += 30) {
+      hasil.addAll(await _koleksi(_db.collection(koleksi).where('santri', whereIn: ids.sublist(i, i + 30 > ids.length ? ids.length : i + 30))));
+    }
+    return hasil;
+  }
+
+  /// Halaqah beserta data tahfidz santrinya.
+  static Future<Tahfidz?> muatTahfidz(String idGuru) async {
+    final h = await muatHalaqah(idGuru);
+    if (h == null) return null;
+    final ids = [for (final s in h.santri) s.id];
+    final setoran = await _milikSantri('mk_setoran', ids);
+    final tahsin = await _milikSantri('mk_tahsin', ids);
+    final dataAwal = await _koleksi(_db.collection('mk_dataAwal'));
+    final tahsinAwal = await _koleksi(_db.collection('mk_tahsinAwal'));
+    return Tahfidz(h, [
+      for (final s in h.santri)
+        SantriHafalan(
+          s,
+          dataAwal[s.id] ?? (s.data['awal'] as Map?)?.cast<String, dynamic>(),
+          urutWaktu(setoran.values.where((r) => r['santri'] == s.id)),
+          masihIqra(tahsinAwal[s.id] ?? (s.data['tahsin'] as Map?)?.cast<String, dynamic>(), urutWaktu(tahsin.values.where((r) => r['santri'] == s.id))),
+        ),
+    ]);
+  }
+
+  /// Simpan satu setoran. Data santri dibaca ulang dari server lebih dulu; [boleh] menolak bila keadaannya sudah berubah
+  /// (misalnya sudah diisi lewat web). Bentuk dokumennya sama dengan web. false = tidak disimpan.
+  static Future<bool> simpanSetoran(SantriHafalan s, String awalan, Map<String, dynamic> isi, bool Function(Hafalan, List<Dok>) boleh) async {
+    final kini = urutWaktu((await _koleksi(_db.collection('mk_setoran').where('santri', isEqualTo: s.santri.id))).values);
+    if (!boleh(hafalan(s.awal, kini), kini)) return false;
+    await _tunggu(_db.collection('mk_setoran').doc(idBaru(awalan)).set({...isi, 'santri': s.santri.id, 'ts': DateTime.now().millisecondsSinceEpoch}));
+    return true;
   }
 
   static DocumentReference<Map<String, dynamic>> _refAbsen(Halaqah h, String sesi) =>

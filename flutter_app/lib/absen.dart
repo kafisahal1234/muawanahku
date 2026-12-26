@@ -18,8 +18,9 @@ List<Dok> gabungMaster(List<Map<String, Object>> bawaan, Map<String, Dok> edit) 
 }
 
 class Santri {
-  const Santri(this.id, this.nama, this.kelas);
+  const Santri(this.id, this.nama, this.kelas, [this.data = const {}]);
   final String id, nama, kelas;
+  final Dok data; // isi mk_santriEdit (hafalan awal, tahsin)
 }
 
 /// Santri sebuah halaqah. Santri tanpa halaqah yang sah ikut halaqah musyrif asramanya (sama dengan susunSantri()).
@@ -37,7 +38,7 @@ List<Santri> santriHalaqah(String hid, Map<String, Dok> santriEdit, List<Dok> ha
     var h = s['halaqah'];
     if (h == null || !halaqah.any((x) => x['id'] == h)) h = halaqahAsrama(s['asrama']);
     if (h != hid) continue;
-    hasil.add(Santri(e.key, '${s['nama'] ?? '(tanpa nama)'}', '${s['kelas'] ?? ''}'));
+    hasil.add(Santri(e.key, '${s['nama'] ?? '(tanpa nama)'}', '${s['kelas'] ?? ''}', s));
   }
   hasil.sort((a, b) => a.nama.toLowerCase().compareTo(b.nama.toLowerCase()));
   return hasil;
