@@ -75,6 +75,12 @@ for k, (judul, pg, ids) in KALAM.items():
     ar = b.get("ar") or "  ".join(b["s"])
     ar = re.sub(r"^\([\u0660-\u0669\d]+\)\s*", "", ar); tr = re.sub(r"^\d+\.\s*", "", b["tr"])
     kalam.append([k, n, i, ar, tr, judul, pg])
+# nasihat ulama lain (menu Dzikir & Doa tab Kalam) ikut bergiliran
+for g in KT["kalam"]:
+  for it in g["isi"]:
+    kt = it["kitab"]
+    if any(x[0] == kt["id"] and x[1] == kt["fasal"] and x[2] == kt["blok"] for x in kalam): continue
+    kalam.append([kt["id"], kt["fasal"], kt["blok"], it["arab"], it["arti"], *it["sumber"].split(" · ")])
 # hadits pendek riwayat Muslim/Bukhari dari Riyadhus Shalihin (kunci = "bab.nomor hadits")
 t = open("src/kitab_riyadh.js").read(); t = t[t.index("= {", t.index("export const")) + 2:]
 fasal = {f["n"]: f for f in json.JSONDecoder().raw_decode(t)[0]["fasal"]}
