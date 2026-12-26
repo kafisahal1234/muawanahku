@@ -2,7 +2,7 @@
 // Aturan: Nabi dan para sahabat TIDAK digambar dan tidak disuarakan sebagai tokoh; yang tampil hanya tempat, hewan, dan orang masa kini yang bercerita.
 // Tiap kisah menyebut sumbernya (sb) dan tidak memuat riwayat yang tidak kuat (mis. laba-laba dan merpati di Gua Tsur).
 // Bentuknya sama dengan FILM di film_isi.js; buka = [tulisan tombol, layar, param].
-const QS = (n, s, a) => [`Baca ${n}`, "quranAyat", { s, a }], RS = (no, n) => [`Buka hadits no. ${no}`, "maktabahBaca", { k: "riyadh", n, tr: 1 }];
+const QS = (n, s, a) => [`Baca ${n}`, "quranAyat", { s, a }], RS = (no, n) => [`Buka hadits no. ${no}`, "maktabahBaca", { k: "riyadh", n, tr: 1, pas: { no } }];
 const o = (k, x, l) => ["o", k, x, l || {}], g = (n, x, y, s) => ["g", n, x, y, s];
 const CERITA_USTADZ = { l: "masjid", i: [o("guru", 88, { pose: "duduk" }), o("adik", 205, { pose: "duduk", balik: 1 }), o("teman", 282, { pose: "duduk", balik: 1 })] };
 const CERITA_USTADZAH = { l: "halaqah", i: [o("ustadzah", 88, { pose: "duduk" }), o("putri", 205, { pose: "duduk", balik: 1 }), o("kakak", 282, { pose: "duduk", balik: 1 })] };

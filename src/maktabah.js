@@ -25,6 +25,7 @@ import { KataAr, LapisPena, BilahAlat, LembarLapor, pecahKata, jumlahKata, sisaK
 import { kunciCoret, pasangGeser, siapkanCoret, coretBerubah, bukaCoret, tutupCoret, pantauCoret, ketCoret } from "./coret_akun.js"; // v9.21
 import { halamanDari, hapusHarakat, normAr, angkaArab } from "./maktabah_isi.js"; // v8.59
 export { hapusHarakat };
+import { cariRujukan, tandaTerjemah } from "./tanda_rujuk.js"; // v20.5 stabilo bagian yang dirujuk
 import { paragraf } from "./paragraf.js"; // v8.51
 import { Terkait } from "./terkait.js";
 import { sedangBelajar, isiBelajar, tandaiSelesai, ringkasBelajar } from "./belajar_data.js"; // v9.23
@@ -327,10 +328,16 @@ function ArJudul({ t, kj, mulai = 0, dalam0 = 0, ...p }) {
   const bagian = t.trim().split(/(\s+)/), kepala = bagian.slice(0, kj * 2 - 1).join(""), sisa = bagian.slice(kj * 2).join("");
   return html`<span class="mk-kj"><${KataAr} t=${kepala} mulai=${mulai} dalam0=${dalam0} ...${p} /></span>${sisa ? html`<${KataAr} t=${sisa} mulai=${mulai + jumlahKata(kepala)} dalam0=${dalam0 + sisaKurung(kepala)} ...${p} />` : null}`;
 }
-const TETAP_SAMA = ["i", "h", "tr", "hk", "uk", "huruf", "tanda", "catat", "lw", "garis", "rapat", "bel", "kuis"];
+const TETAP_SAMA = ["i", "h", "tr", "hk", "uk", "huruf", "tanda", "catat", "lw", "garis", "rapat", "bel", "kuis", "ruj"];
+// terjemah satu paragraf; bagian yang dirujuk ikut ditandai (tanda_rujuk.js)
+function TeksTr({ t, ruj, j, mulai, n }) {
+  const r = ruj && ruj.l.find(x => x.j === j), m = r ? tandaTerjemah(t, ruj.pas, r, mulai, n) : null; if (!m) return t;
+  const k = t.trim().split(/(\s+)/), a = k.slice(0, m[0] * 2).join(""), b = k.slice(m[0] * 2, m[1] * 2 + 1).join("");
+  return html`${a}<mark class="mk-rt">${b}</mark>${k.slice(m[1] * 2 + 1).join("")}`;
+}
 class Lembaran extends Component {
   shouldComponentUpdate(b) { const a = this.props; this.aksi = b.aksi; return TETAP_SAMA.some(x => a[x] !== b[x]) || JSON.stringify(a.warna) !== JSON.stringify(b.warna) || JSON.stringify(a.pena) !== JSON.stringify(b.pena); }
-  render({ i, h, m, tr, hk, uk, huruf, tanda, catat, warna, pena, lw, garis, rapat, bel, kuis, aksi }) {
+  render({ i, h, m, tr, hk, uk, huruf, tanda, catat, warna, pena, lw, garis, rapat, bel, kuis, ruj, aksi }) {
     this.aksi = aksi; const at = { harakat: hk }, A = () => this.aksi;
     const lain = [h.jelas ? ["Penjelasan lengkap", () => nav.go("kitabFasal", { k: h.jelas.k, n: h.jelas.n })] : null,
       h.kait ? [h.kait.t, () => nav.go("maktabahBaca", { k: h.kait.k, n: h.kait.n })] : null,
@@ -347,9 +354,9 @@ class Lembaran extends Component {
         return html`<div class=${"mk-blok" + (b.matan ? " matan" : b.jd ? " jd" : "")} data-k=${key}>${b.tutup ? html`<p class="mk-tutup-l"><span>Penutup kitab</span></p>` : null}
           ${b.bait ? html`<div class=${"mk-bait" + (b.syair ? " syair" : "")} dir="rtl">${b.syair ? null : html`<span class="mk-no">${angkaArab(b.no)}</span>`}<span class="mk-sp"><${KataAr} t=${b.bait[0]} atur=${at} warna=${wm} rapat=${rapat} /></span><span class="mk-sp"><${KataAr} t=${b.bait[1]} atur=${at} warna=${wm} rapat=${rapat} mulai=${jumlahKata(b.bait[0])} /></span></div>`
             : tr && b.tr ? (() => { let o = 0, kb = 0; return paragraf(b.ar, b.tr).map(pp => { const mu = o, d0 = kb; o += jumlahKata(pp.ar); kb = sisaKurung(pp.ar) + d0;
-                return html`<div class="mk-pp"><p class="mk-ar" dir="rtl"><${ArJudul} t=${pp.ar} kj=${mu ? 0 : b.kj} atur=${at} warna=${wm} rapat=${rapat} mulai=${mu} dalam0=${d0} /></p><p class="mk-tr" lang="id">${pp.tr}</p></div>`; }); })()
+                return html`<div class="mk-pp"><p class="mk-ar" dir="rtl"><${ArJudul} t=${pp.ar} kj=${mu ? 0 : b.kj} atur=${at} warna=${wm} rapat=${rapat} mulai=${mu} dalam0=${d0} /></p><p class="mk-tr" lang="id"><${TeksTr} t=${pp.tr} ruj=${ruj} j=${j} mulai=${mu} n=${o - mu} /></p></div>`; }); })()
             : html`<p class="mk-ar" dir="rtl"><${ArJudul} t=${b.ar} kj=${b.kj} atur=${at} warna=${wm} rapat=${rapat} /></p>`}
-          ${tr && b.tr && b.bait ? html`<p class="mk-tr" lang="id">${b.no ? html`<b>${b.no}. </b>` : null}${b.tr}</p>` : null}
+          ${tr && b.tr && b.bait ? html`<p class="mk-tr" lang="id">${b.no ? html`<b>${b.no}. </b>` : null}<${TeksTr} t=${b.tr} ruj=${ruj} j=${j} mulai=${0} n=${1} /></p>` : null}
           ${tr && b.j ? html`<p class="mk-jl">${b.j}</p>` : null}
           ${tr && b.r ? html`<p class="mk-jl mk-ringkas" lang="id"><b>Ringkasan penjelasan (bukan syarah Syekh Nawawi)</b><br />${b.r}</p>` : null}</div>`; })}
       ${tr && !h.polos ? html`<p class="mk-label">Terjemahan disusun dengan bantuan AI, bisa keliru. Rujuk teks Arabnya dan tanyakan gurumu.</p>` : null}
@@ -366,11 +373,14 @@ class Lembaran extends Component {
     </article>`;
   }
 }
-export function MaktabahBaca({ k, n, cari, b: blok, tr: terj, awal }) { // v8.59: b = indeks paragraf yang dituju (terjemah dibuka & disorot), tr = buka terjemahnya (larik = nomor n halaman lain yang ikut dibuka)
+export function MaktabahBaca({ k, n, cari, b: blok, tr: terj, awal, pas }) { // v8.59: b = indeks paragraf yang dituju (terjemah dibuka & disorot), tr = buka terjemahnya (larik = nomor n halaman lain yang ikut dibuka)
   useApp();
   const { m, hal, err } = useIsi(k);
   const [atur, setAtur0] = useState(bacaAtur), hurufSt = useHurufKitab(atur.huruf), siap = !!hal && hurufSt !== "tunggu", [terbuka, setTerbuka] = useState({}), [hrk, setHrk] = useState({}), [kini, setKini] = useState(0), [lembar, setLembar] = useState(null), [, segar] = useState(0);
   const akar = useRef(null), bagian = useMemo(() => (hal && sedangBelajar(k) ? bagianKitab(hal) : []), [hal, k]);
+  // dibuka dari rujukan (pas = kutipannya, b = paragrafnya): bagian itu diberi stabilo sementara & langsung digulirkan ke sana
+  const ruj = useMemo(() => { if (!hal || (!pas && blok == null)) return null; const i = hal.findIndex(h => h.n === n), r = i < 0 ? null : cariRujukan(hal, i, blok, pas); return r && { i: r.i, l: [r, ...(r.lain || [])], pas }; }, [hal, n, blok, pas]);
+  const [tutupRuj, setTutupRuj] = useState(null), rujOn = ruj && tutupRuj !== ruj;
   const setAtur = o => { const x = { ...atur, ...o }; setAtur0(x); LS.tulis("mq:mk-atur2", x); };
   useMemo(() => siapkanCoret(k), [k]);
   const KS = kunciCoret("stb", k), KP = kunciCoret("pena", k), KT = kunciCoret("tanda", k), KC = kunciCoret("catat", k);
@@ -436,17 +446,17 @@ export function MaktabahBaca({ k, n, cari, b: blok, tr: terj, awal }) { // v8.59
   // HP diam beberapa detik). Halaman berikutnya & sebelumnya ditambahkan sebelum pembaca sampai ke sana; bila ditambahkan di atas,
   // posisi gulir disesuaikan pada saat yang sama sehingga baris yang sedang dibaca tidak bergeser.
   const [depan, setDepan] = useState(!!awal), [jen, setJen] = useState(null), tuju = useRef(null), jangkar = useRef(null), buka = i => ({ a: Math.max(0, i - 1), b: Math.min(hal.length - 1, i + 2) });
-  useLayoutEffect(() => { if (!siap) return; const i = Math.max(0, hal.findIndex(h => h.n === n)); setKini(i);
+  useLayoutEffect(() => { if (!siap) return; const i = ruj ? ruj.i : Math.max(0, hal.findIndex(h => h.n === n)); setKini(i);
     if (terj || blok != null) setTerbuka(o => { const x = { ...o, [i]: true }; if (Array.isArray(terj)) hal.forEach((h, j) => { if (terj.includes(h.n)) x[j] = true; }); return x; });
-    tuju.current = { i, blok, sorot: cari || blok != null, paksa: !awal }; setJen(buka(i)); }, [siap, n]);
+    tuju.current = { i, blok, ruj, sorot: cari || blok != null, paksa: !awal }; setJen(buka(i)); }, [siap, n, ruj]);
   useLayoutEffect(() => {
     if (!jen || !akar.current) return;
     pasBait(akar.current);
     const t = tuju.current, g = gulirEl();
     if (t) { const el = document.getElementById("mkh-" + t.i); if (!el) return; tuju.current = null; jangkar.current = null;
-      const pr = t.blok != null ? akar.current.querySelector(`[data-k="${t.i}-${t.blok}"]`) : null, sasaran = pr || el;
-      if (t.i > 0 || pr || t.paksa) g.scrollTop += sasaran.getBoundingClientRect().top - (pr ? 84 : 70); else g.scrollTop = 0;
-      if (t.sorot) { sasaran.classList.add("mk-sorot"); setTimeout(() => sasaran.classList.remove("mk-sorot"), 2400); }
+      const pr = t.blok != null ? akar.current.querySelector(`[data-k="${t.i}-${t.blok}"]`) : null, kr = t.ruj ? akar.current.querySelector(`[data-k="${t.i}-${t.ruj.l[0].j}"] .mk-w[data-w="${t.ruj.l[0].a}"]`) : null, sasaran = kr || pr || el;
+      if (t.i > 0 || pr || t.paksa) g.scrollTop += sasaran.getBoundingClientRect().top - (kr ? 150 : pr ? 84 : 70); else g.scrollTop = 0;
+      if (t.sorot && !kr) { sasaran.classList.add("mk-sorot"); setTimeout(() => sasaran.classList.remove("mk-sorot"), 2400); }
     } else if (jangkar.current) { const { el, y } = jangkar.current; jangkar.current = null; if (el.isConnected) { const d = el.getBoundingClientRect().top - y; if (Math.abs(d) > .5) g.scrollTop += d; } }
   }, [jen, terbuka, hrk, atur, alat]);
   // tambah halaman saat mendekati ujung bawah / atas
@@ -500,7 +510,9 @@ export function MaktabahBaca({ k, n, cari, b: blok, tr: terj, awal }) { // v8.59
     if (ya && (r.tamat || r.hariIni.length === r.t)) toast(r.tamat ? "Alhamdulillah, seluruh kitab sudah dibaca" : "Target hari ini selesai", "ok"); };
   const huruf = hurufSt === "cadangan" ? HURUF[1][2] : (HURUF.find(h => h[0] === atur.huruf) || HURUF[0])[2], rapat = !alat;
   // warna stabilo satu halaman (hanya yang ada isinya)
-  const warnaHal = i => { const o = {}; Object.keys(stb).forEach(key => { if (key.startsWith(i + "-")) o[key] = warnaBlok(key); }); if (pv && pv.key.startsWith(i + "-")) o[pv.key] = warnaBlok(pv.key); return o; };
+  const warnaHal = i => { const o = {}; Object.keys(stb).forEach(key => { if (key.startsWith(i + "-")) o[key] = warnaBlok(key); }); if (pv && pv.key.startsWith(i + "-")) o[pv.key] = warnaBlok(pv.key);
+    if (rujOn && !alat && ruj.i === i) ruj.l.forEach(x => { const key = i + "-" + x.j, w = { ...(o[key] || {}) }; for (let y = x.a; y <= x.b; y++) w[y] = "r"; o[key] = w; }); return o; };
+  const keRuj = () => { tuju.current = { i: ruj.i, ruj, paksa: 1 }; setJen(j => (j && ruj.i >= j.a && ruj.i <= j.b ? { ...j } : buka(ruj.i))); };
   // isi berubah tinggi (terjemah dibuka, harakat, ukuran huruf): paragraf yang sedang terlihat tetap di tempatnya
   const tahan = () => { const l = akar.current ? [...akar.current.querySelectorAll(".mk-blok")] : [], el = l.find(x => x.getBoundingClientRect().bottom > 90); if (el) jangkar.current = { el, y: el.getBoundingClientRect().top }; };
   const aksi = { lapor: i => tamu() ? toast("Masuk dengan akun pondok untuk melaporkan salah ketik", "info") : setLembar({ lapor: i }), tanda: togTanda, catat: i => setLembar({ catat: i }), selesai: togSelesai, kuis: i => nav.go("belajarKuis", { k, b: kuisDi[hal[i].n].id }),
@@ -513,11 +525,12 @@ export function MaktabahBaca({ k, n, cari, b: blok, tr: terj, awal }) { // v8.59
       ${jen ? hal.slice(jen.a, jen.b + 1).map((h, x) => { const i = jen.a + x;
         return html`<${Lembaran} key=${i} i=${i} h=${h} m=${m} tr=${!!(atur.terj || terbuka[i])} hk=${!!(hrk[i] == null ? atur.harakat : hrk[i])} uk=${atur.uk} huruf=${huruf} tanda=${!!tanda[i]} catat=${catat[i] || ""}
           warna=${warnaHal(i)} pena=${pena[i]} lw=${pena[i] || garis ? lw : 0} garis=${garis && garis.i === i ? garis : null} rapat=${rapat}
-          bel=${aktif ? (belajar["b" + h.n] ? 2 : 1) : 0} kuis=${kuisDi[h.n] ? kuisDi[h.n].judul : ""} aksi=${aksi} />`; }) : null}
+          bel=${aktif ? (belajar["b" + h.n] ? 2 : 1) : 0} kuis=${kuisDi[h.n] ? kuisDi[h.n].judul : ""} ruj=${rujOn && !alat && ruj.i === i ? ruj : null} aksi=${aksi} />`; }) : null}
       <i class="mk-ujung-b" aria-hidden="true"></i>
       ${jen && jen.b === hal.length - 1 ? html`<div class="mk-tamat"><span dir="rtl">تَمَّتْ بِحَمْدِ اللهِ</span><small>Selesai · ${m.judul}</small>
         <button type="button" class="mk-btn2" onClick=${() => nav.go("maktabahKitab", { k })}>Info kitab & kitab terkait</button></div>` : null}
     </div></div>
+    ${rujOn && !alat ? html`<div class="mk-ruj"><button type="button" onClick=${keRuj}>Bagian yang dirujuk</button><button type="button" class="x" aria-label="Hapus tanda rujukan" onClick=${() => setTutupRuj(ruj)}><${Icon} n="x" s=${16} w=${2.4} /></button></div>` : null}
     <div class="mk-pil" aria-live="polite" data-hal=${posisi}>${posisi}</div>
     ${alat ? html`<${BilahAlat} alat=${alat} mode=${mode} setMode=${setMode} warna=${alat === "stabilo" ? wS : wP} setWarna=${alat === "stabilo" ? setWS : setWP} tebal=${tb} setTebal=${setTb}
         bisaUrung=${undo.current.length > 0} urung=${urung} selesai=${() => { setAlat(null); setPv(null); setGaris(null); }} />`

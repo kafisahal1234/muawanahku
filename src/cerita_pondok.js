@@ -2,7 +2,7 @@
 // Kejadian sehari-hari di asrama yang dikarang, dialognya dibacakan suara rekaman per tokoh (d: [[tokoh, kalimat]], tokoh di TOKOH petualang_isi.js).
 // Pelajaran agamanya hanya dari hadits yang disebut sumbernya (s), dan tombolnya membuka hadits itu di Riyadhus Shalihin.
 // Adegan bisa berupa foto pondok sendiri (g.foto = nama berkas di aset_tamu) atau gambar buatan sendiri (adegan.js).
-const rs = (no, n, r) => ({ t: `Riyadhus Shalihin no. ${no}, ${r}`, buka: ["maktabahBaca", { k: "riyadh", n, tr: 1 }] });
+const rs = (no, n, r) => ({ t: `Riyadhus Shalihin no. ${no}, ${r}`, buka: ["maktabahBaca", { k: "riyadh", n, tr: 1, pas: { no } }] });
 const MUA = "Muttafaq 'alaih", MUS = "HR. Muslim";
 
 export const CERITA_PONDOK = [
