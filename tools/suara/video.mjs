@@ -18,7 +18,7 @@ const N = [
   "Gratis, untuk seluruh keluarga.",
 ], S = ["Eh, ada siapa ya?", "Assalamu'alaikum!", "Ssst! Ada yang datang!", "Eh, kaget aku!", "Hehe, jadi malu.", "Hmm, siapa ya ini?", "Oh, aku kenal!", "Aman, aku tutup mata!", "Eh, kelihatan sedikit.", "Hihihi, geli!", "Alhamdulillah, berhasil!", "Ditunggu, ya!"];
 const T = process.env.TOKEN, H = { authorization: `Bearer ${T}`, "x-goog-user-project": "muawanahku-15687", "content-type": "application/json" };
-const daftar = [["e1", "guru", "Oh iya, nanti ada yang menyambut Anda di sana. Hati-hati, anaknya suka mengintip!"], ["e2", "santri", "Ciluuk, baaa! Hehehe."], ["e3", "santri", "Hoaaam. Eh, aku tidak tidur, kok!"], ["e4", "guru", "Nah, ada kabar gembira untuk wali santri. Insya Allah bulan Januari, akun khusus wali diluncurkan. Kita intip dulu isinya, yuk!"], ["e5", "guru", "Halaman umumnya sudah bisa dipakai sekarang juga. Gratis, untuk siapa saja!"], ["e6", "santri", "Kalau akun wali, sampai ketemu bulan Januari, ya!"]];
+const daftar = [["g1", "guru", "Tidak ada sinyal? Tenang. Al-Qur'an, dzikir, dan kitab yang sudah pernah dibuka, tetap bisa dibaca tanpa internet."], ["g2", "santri", "Wah, bisa offline juga!"]];
 for (const [id, tokoh, text] of daftar) {
   const [nama, lagak, geser, laju] = TOKOH[tokoh];
   const r = await fetch("https://texttospeech.googleapis.com/v1/text:synthesize", { method: "POST", headers: H, body: JSON.stringify({ input: { text }, voice: { languageCode: "id-ID", name: `id-ID-Chirp3-HD-${nama}` }, audioConfig: { audioEncoding: "LINEAR16", speakingRate: laju } }) });
