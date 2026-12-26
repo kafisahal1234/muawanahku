@@ -2,6 +2,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'data_web.dart';
+
 const hijau = Color(0xFF0B6B43);
 const hijauTua = Color(0xFF08502F);
 const emas = Color(0xFFE2B55A);
@@ -12,7 +14,8 @@ const garis = Color(0xFFD6E1DA);
 
 /// Kepala layar dalam: tombol kembali bulat, judul, keterangan, dan (opsional) deret pilihan.
 class Kepala extends StatelessWidget {
-  const Kepala({super.key, required this.judul, this.sub, this.bawah});
+  const Kepala({super.key, required this.judul, this.sub, this.bawah, this.bantuan});
+  final String? bantuan; // kunci bantuanLayar
   final String judul;
   final String? sub;
   final Widget? bawah;
@@ -22,7 +25,7 @@ class Kepala extends StatelessWidget {
         value: SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent),
         child: Container(
           width: double.infinity,
-          padding: EdgeInsets.fromLTRB(4, MediaQuery.paddingOf(context).top + 4, 4, 6),
+          padding: EdgeInsets.fromLTRB(4, MediaQuery.paddingOf(context).top > 0 ? MediaQuery.paddingOf(context).top : 4, 4, 4),
           decoration: const BoxDecoration(
             color: hijau,
             borderRadius: BorderRadius.vertical(bottom: Radius.circular(22)),
@@ -30,7 +33,7 @@ class Kepala extends StatelessWidget {
           ),
           child: Column(children: [
             SizedBox(
-              height: 56,
+              height: 50,
               child: Row(children: [
                 const SizedBox(width: 8),
                 Material(
@@ -40,17 +43,19 @@ class Kepala extends StatelessWidget {
                     key: const Key('kembali'),
                     customBorder: const CircleBorder(),
                     onTap: () => Navigator.of(context).maybePop(),
-                    child: const SizedBox(width: 42, height: 42, child: Icon(Icons.chevron_left, color: Colors.white, size: 28, semanticLabel: 'Kembali')),
+                    child: const SizedBox(width: 38, height: 38, child: Icon(Icons.chevron_left, color: Colors.white, size: 25, semanticLabel: 'Kembali')),
                   ),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(judul, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w700, height: 1.2)),
+                    Text(judul, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w700, height: 1.2)),
                     if (sub != null)
-                      Text(sub!, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFFE3F2E9), fontSize: 12.5, fontWeight: FontWeight.w600)),
+                      Text(sub!, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFFE3F2E9), fontSize: 12, fontWeight: FontWeight.w600)),
                   ]),
                 ),
+                if (bantuan != null) _tanya(context, bantuan!),
+                const SizedBox(width: 8),
               ]),
             ),
             if (bawah != null) bawah!,
@@ -58,6 +63,40 @@ class Kepala extends StatelessWidget {
         ),
       );
 }
+
+Widget _tanya(BuildContext context, String kunci) {
+  final (judul, isi) = bantuanLayar[kunci]!;
+  return InkWell(
+    customBorder: const CircleBorder(),
+    onTap: () => showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (_) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(judul, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 8),
+            for (final t in isi) Padding(padding: const EdgeInsets.only(bottom: 6), child: Text('• $t')),
+          ]),
+        ),
+      ),
+    ),
+    child: Container(
+      width: 32,
+      height: 32,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(shape: BoxShape.circle, color: const Color(0x29FFFFFF), border: Border.all(color: const Color(0x55FFFFFF))),
+      child: const Text('?', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w700), semanticsLabel: 'Bantuan'),
+    ),
+  );
+}
+
+/// "11 Jan" dan "Senin, 11 Jan 2027", sama dengan fmtShort / fmtTgl di web.
+String tglPendek(DateTime t) => '${t.day} ${_bulan[t.month - 1]}';
+String tglRingkas(DateTime t) => '${_hari[t.weekday - 1]}, ${tglPendek(t)} ${t.year}';
+const _bulan = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+const _hari = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Ahad'];
 
 class Kartu extends StatelessWidget {
   const Kartu({super.key, required this.anak, this.judul, this.kanan});

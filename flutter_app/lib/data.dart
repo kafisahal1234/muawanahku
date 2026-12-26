@@ -213,6 +213,16 @@ class Data {
     return {for (final d in hasil.docs) d.id: d.data()};
   }
 
+  /// Sama dengan web: nama halaqah mengikuti nama pendek gurunya, kecuali Admin menetapkan namanya.
+  static Future<String> _namaHalaqah(Dok h, String idGuru) async {
+    if (h['namaTetap'] != true) {
+      final staf = (await _tunggu(_db.collection('mk_staffEdit').doc(idGuru).get())).data();
+      final pendek = '${staf?['pendek'] ?? ''}';
+      if (pendek.isNotEmpty) return 'Halaqah $pendek';
+    }
+    return '${h['nama'] ?? 'Halaqah'}';
+  }
+
   /// Halaqah yang dipegang guru ini beserta santrinya; null = akun ini tidak punya halaqah.
   static Future<Halaqah?> muatHalaqah(String idGuru) async {
     final edit = await _koleksi(_db.collection('mk_halaqahEdit'));
@@ -227,7 +237,7 @@ class Data {
     final s = sesiAktif(tgl, pondokHalaqah(h, asrama), kalender);
     return Halaqah(
       id: h['id'] as String,
-      nama: '${h['nama'] ?? 'Halaqah'}',
+      nama: await _namaHalaqah(h, idGuru),
       idGuru: idGuru,
       tanggal: tgl,
       santri: santri,

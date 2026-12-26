@@ -911,3 +911,16 @@ const halamanMushaf = <List<int>>[
 [109,1,111,5],
 [112,1,114,6],
 ];
+
+/// isi tombol "?" tiap layar (src/bantuan_layar.js)
+const bantuanLayar = <String, (String, List<String>)>{
+  "tahfidz": ("Tahfidz", ["Mulai dari Absen, lalu catat Ziyadah (hafalan baru) dan Murojaah (ulangan) tiap santri.", "Angka merah di menu berarti masih ada santri yang belum setor hari ini.", "Salah isi? Buka Riwayat untuk memperbaikinya."]),
+  "absenHalaqah": ("Absen halaqah", ["Semua santri otomatis Hadir. Ketuk S (sakit), I (izin), atau A (alpa) hanya untuk yang tidak hadir.", "Santri yang sedang izin keluar otomatis bertanda I.", "Pilih sesi (Shubuh/Dhuha/Malam) di atas, lalu tekan Simpan.", "Salah isi? Koreksi lewat menu Riwayat."]),
+  "setorList": ("Setoran", ["Ketuk nama santri untuk mencatat setoran hari ini.", "Santri yang sudah setor pindah ke bagian Sudah setor.", "Salah isi? Koreksi lewat menu Riwayat."]),
+  "ziyadah": ("Ziyadah (hafalan baru)", ["Isi sampai ayat/baris berapa santri menyetor hari ini; jumlah baris dihitung otomatis.", "Tandai Belum lulus bila setoran perlu diulang.", "15 baris = 1 halaman, 20 halaman = 1 juz."]),
+  "murojaah": ("Murojaah", ["Isi halaman yang diulang santri hari ini beserta nilainya.", "Murojaah tidak menambah total hafalan, tetapi dihitung di rekap."]),
+  "manzilList": ("Manzil", ["Ulangan pekanan hafalan lama (hari Sabtu, halaqah Shubuh).", "Ketuk nama santri untuk mencatat manzil pekan ini."]),
+  "manzil": ("Catat manzil", ["Pilih juz yang diulang dan beri nilai.", "Tandai Belum lulus bila perlu diulang pekan depan."]),
+  "tasmiList": ("Tasmi'", ["Santri yang sudah selesai satu juz muncul di sini untuk diuji.", "Lulus tasmi' otomatis tampil sebagai poster di Kabar dan dikabarkan ke wali."]),
+  "tasmi": ("Uji tasmi'", ["Isi jumlah salah; nilai dihitung otomatis.", "Lulus = juz tercatat selesai, poster Tasmi' tampil di Kabar, wali mendapat kabar.", "Tasmi' boleh dilewati dulu; bisa disusulkan dari daftar Tasmi'."]),
+};

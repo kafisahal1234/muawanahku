@@ -229,19 +229,19 @@ class _LayarUtamaState extends State<LayarUtama> {
         child: IconButton(
           tooltip: nama,
           onPressed: () => _belum(nama),
-          style: IconButton.styleFrom(backgroundColor: const Color(0x33FFFFFF), fixedSize: const Size(46, 46)),
+          style: IconButton.styleFrom(backgroundColor: const Color(0x33FFFFFF), fixedSize: const Size(42, 42)),
           icon: Icon(ikon, color: Colors.white),
         ),
       );
 
   Widget _kepala(Pengguna p) => Row(children: [
-        _logo(46),
+        _logo(44),
         const SizedBox(width: 10),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Text('Assalamu\'alaikum', style: TextStyle(color: Color(0xFFEAF6EF), fontSize: 13, fontWeight: FontWeight.w600)),
+            const Text('Assalamu\'alaikum', style: TextStyle(color: Color(0xFFEAF6EF), fontSize: 12.5, fontWeight: FontWeight.w600)),
             Text(p.nama, key: const Key('nama'), maxLines: 1, overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w700)),
+                style: const TextStyle(color: Colors.white, fontSize: 14.5, fontWeight: FontWeight.w700)),
           ]),
         ),
         if (p.wali) _tombolKepala(Icons.search, 'Cari'),
@@ -254,12 +254,12 @@ class _LayarUtamaState extends State<LayarUtama> {
     return [
       Stack(children: [
         Positioned(
-          left: 0, right: 0, top: 0, height: MediaQuery.paddingOf(context).top + 148,
+          left: 0, right: 0, top: 0, height: MediaQuery.paddingOf(context).top + 130,
           child: const DecoratedBox(decoration: BoxDecoration(color: hijau, borderRadius: BorderRadius.vertical(bottom: Radius.circular(30)))),
         ),
         Padding(
-          padding: EdgeInsets.fromLTRB(12, MediaQuery.paddingOf(context).top + 12, 12, 0),
-          child: Column(children: [_kepala(p), const SizedBox(height: 12), KartuSholat(buka: () => _belum('Jadwal Sholat'))]),
+          padding: EdgeInsets.fromLTRB(12, MediaQuery.paddingOf(context).top + 6, 12, 0),
+          child: Column(children: [_kepala(p), const SizedBox(height: 10), KartuSholat(buka: () => _belum('Jadwal Sholat'))]),
         ),
       ]),
       Container(
@@ -350,20 +350,20 @@ class _KartuSholatState extends State<KartuSholat> {
     return InkWell(
       onTap: widget.buka,
       child: Container(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 11),
+        padding: const EdgeInsets.fromLTRB(16, 10, 16, 9),
         decoration: _kartu(garis: emas),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Row(children: [
             Expanded(child: Text(fmtMasehi(n), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: _tinta))),
             Text(fmtHijriah(n), style: kecil),
           ]),
-          const Divider(height: 16),
+          const Divider(height: 12),
           Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text('Menuju ${s.nama}${s.besok ? ' · besok' : ''} · Metro', style: kecil),
                 Text.rich(TextSpan(children: [
-                  TextSpan(text: s.jam, style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w800, color: Color(0xFF0B4A31))),
+                  TextSpan(text: s.jam, style: const TextStyle(fontSize: 30, height: 1.15, fontWeight: FontWeight.w800, color: Color(0xFF0B4A31))),
                   const TextSpan(text: '  WIB', style: kecil),
                 ])),
               ]),
