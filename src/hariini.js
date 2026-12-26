@@ -77,7 +77,7 @@ function IsiKalam({ x }) {
     <p class="hi-ar" dir="rtl">${ar}</p>
     <p class="hi-tr">${arti}</p>
     <p class="hi-sumber">${kitab} · ${pg}. Terjemah disusun dengan bantuan AI.</p>
-    <div class="hi-aksi"><button type="button" class="hi-b utama" onClick=${() => nav.go("maktabahBaca", { k, n, b: i, tr: 1 })}><${Icon} n="bookopen" s=${17} />Baca di kitabnya</button>
+    <div class="hi-aksi"><button type="button" class="hi-b utama" onClick=${() => nav.go("maktabahBaca", { k, n, b: i, tr: 1, pas: { ar, tr: arti } })}><${Icon} n="bookopen" s=${17} />Baca di kitabnya</button>
       <button type="button" class="hi-b" aria-label="Bagikan kalam" onClick=${() => bagikanTeks(`Kalam dari ${kitab}`, teks)}><${Icon} n="share" s=${17} /></button></div></div>`;
 }
 function IsiArtikel({ a }) {

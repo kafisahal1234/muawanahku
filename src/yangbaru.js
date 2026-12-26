@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v20.5", tgl: "26 Des 2026", penting: true,
+    staf: ["Saat rujukan kitab dibuka dari tanya jawab, doa, kalam, atau masalah fiqih, bagian yang dirujuk langsung ditandai stabilo kuning bersama terjemahnya, jadi tidak perlu dicari lagi. Tanda bisa dihapus dengan tombol silang."],
+    wali: ["Saat rujukan kitab dibuka dari tanya jawab, doa, kalam, atau masalah fiqih, bagian yang dirujuk langsung ditandai stabilo kuning bersama terjemahnya, jadi tidak perlu dicari lagi. Tanda bisa dihapus dengan tombol silang."] },
   { v: "v20.4", tgl: "26 Des 2026", penting: false,
     staf: ["Kalimat pada kartu infaq di Beranda diperjelas."],
     wali: ["Kalimat pada kartu infaq di Beranda diperjelas."] },

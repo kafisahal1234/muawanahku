@@ -26,6 +26,7 @@ import { memuat, letakKata } from "./tajwid_cari.js";
 import { MaktabahIsi, Sampul, daftarKitab } from "./maktabah.js";
 import { BelajarHariIni, sedangDipelajari } from "./belajar_kitab.js"; // v9.23
 import { keEbook } from "./rujuk_ebook.js"; // v9.39
+import { TEPAT } from "./rujuk_tepat.js";
 import { cariKitab, BarisFasal, muatKitab, kitabSiap, isiKitab, semuaKitabSiap, muatTeks, teksSiap } from "./kitab_baca.js";
 import { KITAB, kitabById, PENGARANG } from "./maktabah_data.js";
 import { useTemaKitab, TombolTema } from "./tema_kitab.js"; // v8.55
@@ -55,10 +56,11 @@ export function bukaKitab(r) {
   nav.go("bacaPdf", { id: b.id, hal: r[1] });
 }
 // v9.39 rujukan dibuka di kitab versi e-book (teks), bukan foto halaman PDF lama
-export function bukaRujukan(r) { const e = keEbook(r); if (!e) return bukaKitab(r); nav.go("maktabahBaca", e.k.startsWith("r-") ? { k: e.k, n: e.n } : { k: e.k, n: e.n, tr: 1 }); }
+// id = masalahnya: letak pastinya di TEPAT, jadi bagian itu langsung diberi stabilo
+export function bukaRujukan(r, id) { const e = keEbook(r); if (!e) return bukaKitab(r); const t = TEPAT[`${id}|${r[0]}|${r[1]}`], p = t ? { k: e.k, n: t[0], pas: { tepat: t[1] } } : { k: e.k, n: e.n }; nav.go("maktabahBaca", e.k.startsWith("r-") ? p : { ...p, tr: 1 }); }
 const tamuKah = () => !nav.user || nav.user.kind === "tamu"; // tamu: foto cetakan asli (PDF) tidak dibuka, rujukannya tetap ditulis
 const teksRujuk = r => { const e = keEbook(r); return e ? [e.sb, e.jd].filter(Boolean).join(", ") : `${(KITAB_FQ[r[0]] || {}).pendek || labelKitab(r[0])}, ${r[3] || "hal. " + r[1]}`; };
-const RakIntip = ({ l }) => { const ada = (l || []).map(r => [r, keEbook(r)]).filter(x => x[1]); return ada.length ? html`<div class="fq-eb">${ada.map(([r, e]) => html`<button type="button" onClick=${() => bukaRujukan(r)} style=${`--w:${(KITAB_FQ[r[0]] || {}).warna || "#0F6B4A"}`}>
+const RakIntip = ({ l, id }) => { const ada = (l || []).map(r => [r, keEbook(r)]).filter(x => x[1]); return ada.length ? html`<div class="fq-eb">${ada.map(([r, e]) => html`<button type="button" onClick=${() => bukaRujukan(r, id)} style=${`--w:${(KITAB_FQ[r[0]] || {}).warna || "#0F6B4A"}`}>
   <i aria-hidden="true"><${Icon} n="bookopen" s=${18} /></i><span><b>${e.sb}</b><small>${e.jd || "Buka bab ini"}</small></span><${Icon} n="right" s=${15} /></button>`)}</div>` : null; };
 
 
@@ -300,7 +302,7 @@ function DasarKitab({ l, judul = "Dasarnya di kitab" }) {
   return html`<section class="tq-dasar"><h3>${judul}</h3>${l.map(d => { const k = kitabById(d.k); return html`<article key=${d.k + d.n + d.b}>
     <header><${Sampul} m=${k} /><span><b>${k.judul}</b><small>${d.judul}</small></span></header>
     <p class="tk-ar" dir="rtl">${d.ar}</p><p class="tk-tr">${d.tr}</p>${d.sumber ? html`<p class="tq-riwayat">${d.sumber}</p>` : null}
-    <button type="button" onClick=${() => nav.go("maktabahBaca", { k: d.k, n: d.n, b: d.b, tr: 1 })}>Baca di ${k.judul}<${Icon} n="right" s=${15} /></button></article>`; })}</section>`;
+    <button type="button" onClick=${() => nav.go("maktabahBaca", { k: d.k, n: d.n, b: d.b, tr: 1, pas: { ar: d.ar, tr: d.tr } })}>Baca di ${k.judul}<${Icon} n="right" s=${15} /></button></article>`; })}</section>`;
 }
 export function FiqihMasalah({ id }) {
   useApp(); useTemaKitab();
@@ -324,9 +326,9 @@ export function FiqihMasalah({ id }) {
       ${m.kutip ? html`<section class="fq-teks" id="fq-teks"><header><${Icon} n="book" s=${15} /> Teks di kitab</header>
         <p class="fq-ar" dir="rtl">${m.kutip.ar}</p>
         <p class="fq-arti"><b>Artinya:</b> ${m.kutip.arti}</p>
-        ${m.kutip.ref && keEbook(m.kutip.ref) ? html`<button type="button" class="fq-teks-buka" onClick=${() => bukaRujukan(m.kutip.ref)}><span><b>${keEbook(m.kutip.ref).sb}</b><small>${keEbook(m.kutip.ref).jd}</small></span>Buka e-book <${Icon} n="right" s=${15} /></button>` : null}
+        ${m.kutip.ref && keEbook(m.kutip.ref) ? html`<button type="button" class="fq-teks-buka" onClick=${() => bukaRujukan(m.kutip.ref, m.id)}><span><b>${keEbook(m.kutip.ref).sb}</b><small>${keEbook(m.kutip.ref).jd}</small></span>Buka e-book <${Icon} n="right" s=${15} /></button>` : null}
       </section>` : null}
-      ${(m.rujukSyafii || []).length ? html`<p class="bt-label">Rujukan mazhab Syafi'i <small>ketuk untuk membaca</small></p><${RakIntip} l=${m.rujukSyafii} />` : null}`;
+      ${(m.rujukSyafii || []).length ? html`<p class="bt-label">Rujukan mazhab Syafi'i <small>ketuk untuk membaca</small></p><${RakIntip} l=${m.rujukSyafii} id=${m.id} />` : null}`;
   // PC: jawaban di kiri, teks kitab yang menjadi dasarnya selalu terlihat di kanan
   const sisi = html`${dasarEl}${teksEl}`;
   const isi = html`<div class="wrap fq-ms tq-hal">
@@ -347,7 +349,7 @@ export function FiqihMasalah({ id }) {
       ${adaMz ? html`<section class="fq-banding" id="fq-4mz">
         <header><b>Perbandingan 4 mazhab</b><small>${m.beda ? "beda pendapat" : ""}</small></header>
         ${MAZHAB.map(([k, nama, w]) => m.mazhab[k] ? html`<div class=${"fq-mz" + (k === "syafii" ? " utama" : "")} style=${`--w:${w}`}><span class="fq-mz-n">${nama}</span><p>${m.mazhab[k]}</p></div>` : null)}
-        <${RakIntip} l=${m.rujukBanding} />
+        <${RakIntip} l=${m.rujukBanding} id=${m.id} />
       </section>` : null}
 
       ${m.indo && m.indo.length ? html`<section class="fq-indo" id="fq-indo"><header><b>${judulIndo(m)}</b></header>
