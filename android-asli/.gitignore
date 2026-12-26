@@ -1,7 +1,0 @@
-.gradle/
-build/
-local.properties
-google-services.json
-*.jks
-uji/firestore.rules
-uji/*.log

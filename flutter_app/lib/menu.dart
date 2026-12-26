@@ -1,0 +1,114 @@
+// Menu dan tab per peran, mengikuti tilesFor(), PINTAS_WALI (src/s_home.js) dan tabStaf() (src/tab_peran.js).
+// Menu hanya penunjuk: hak baca data tetap diputuskan firestore.rules.
+
+const namaPeran = {
+  'yayasan': 'Yayasan', 'mudir': 'Mudir', 'wadir_tahfidz': 'Wadir Tahfidz', 'wadir_kurikulum': 'Wadir Kurikulum',
+  'wadir_kesantrian': 'Wadir Kesantrian', 'guru_tahfidz': 'Guru Tahfidz', 'musyrif': 'Wali Asrama',
+  'guru_mapel': 'Guru Mapel', 'admin': 'Admin', 'petugas_kesehatan': 'Petugas Kesehatan',
+};
+
+class Menu {
+  const Menu(this.label, this.ikon, this.warna);
+  final String label, ikon, warna;
+}
+
+const _ibadah = ['Al-Qur\'an', 'Terjemah & Tafsir', 'Dzikir & Doa', 'Jadwal Sholat', 'Tajwid & Iqra', 'Fiqih & Kitab', 'Artikel Islami', 'Video Islami', 'Games Islami'];
+const _pondok = ['Tim', 'Data Alumni', 'Info Pondok'];
+
+/// Admin memegang semua kewenangan pimpinan di layar (sama dengan penuhkan() di common.js).
+List<String> peranLayar(List<String> peran) =>
+    peran.contains('admin') ? {...peran, 'mudir', 'wadir_tahfidz', 'wadir_kurikulum'}.toList() : peran;
+
+List<Menu> menuStaf(List<String> peranAsli, bool mengajar) {
+  final r = peranLayar(peranAsli);
+  final t = <String, Menu>{};
+  void add(String ikon, String label, String warna) => t.putIfAbsent(label, () => Menu(label, ikon, warna));
+  add('quranI', 'Al-Qur\'an', 'teal');
+  add('tafsirI', 'Terjemah & Tafsir', 'teal');
+  add('doaI', 'Dzikir & Doa', 'teal');
+  add('jamI', 'Jadwal Sholat', 'teal');
+  add('tajwidI', 'Tajwid & Iqra', 'teal');
+  add('fiqihI', 'Fiqih & Kitab', 'teal');
+  if (r.contains('yayasan') && !r.contains('mudir')) {
+    add('bookopen', 'Tahfidz', 'emerald');
+    add('calendar', 'Kurikulum', 'orange');
+    add('shield', 'Kesantrian', 'coral');
+    add('users', 'Ustadz & Guru', 'blue');
+  }
+  if (r.contains('mudir')) {
+    add('users', 'Pantauan Santri', 'coral');
+    add('bookopen', 'Tahfidz', 'emerald');
+    add('calendar', 'Kurikulum', 'orange');
+    add('shield', 'Kesantrian', 'coral');
+    add('award', 'Rapor', 'gold');
+  }
+  if (r.contains('wadir_tahfidz')) {
+    add('award', 'Ujian Iqro\'', 'gold');
+    add('sliders', 'Pengelolaan Tahfidz', 'emerald');
+    add('award', 'Rapor', 'gold');
+  }
+  if (r.contains('wadir_kurikulum')) add('calendar', 'Kurikulum', 'orange');
+  if (r.contains('wadir_kesantrian')) add('shield', 'Kesantrian', 'coral');
+  if (r.contains('petugas_kesehatan')) add('sehat', 'Cek Kesehatan', 'emerald');
+  if (r.contains('admin')) add('grid', 'Data Master', 'slate');
+  if (r.contains('guru_tahfidz')) add('bookopen', r.contains('mudir') || r.contains('wadir_tahfidz') ? 'Halaqah Saya' : 'Tahfidz', 'emerald');
+  if (r.contains('musyrif')) {
+    add('home', 'Asrama Saya', 'coral');
+    add('award', 'Rapor', 'gold');
+  }
+  if (r.contains('admin') || r.contains('yayasan')) add('cal2', 'Kalender', 'pink');
+  final hanyaPetugas = r.isNotEmpty && r.every((x) => x == 'petugas_kesehatan');
+  if (r.any((x) => x != 'admin') && !hanyaPetugas) add('grafik', 'Laporan', 'indigo');
+  if (!hanyaPetugas) add('target', 'Kinerja', 'indigo');
+  if (r.any((x) => const ['mudir', 'wadir_tahfidz', 'wadir_kurikulum', 'wadir_kesantrian'].contains(x))) add('clipboard', 'Hari Ini', 'emerald');
+  add('users', 'Tim', 'teal');
+  add('award', 'Data Alumni', 'indigo');
+  add('bookopen', 'Info Pondok', 'slate');
+  add('artikelI', 'Artikel Islami', 'teal');
+  add('videoI', 'Video Islami', 'teal');
+  add('bintang', 'Games Islami', 'gold');
+  // Keputusan pemilik: infaq tidak ada di aplikasi toko. Admin tetap perlu layar data infaq.
+  if (r.contains('admin')) add('hati', 'Infaq', 'coral');
+  if (r.contains('guru_mapel') && mengajar) add('award', 'Rapor', 'gold');
+  num kelompok(Menu m) => m.label == 'Infaq' ? 0.5 : (_ibadah.contains(m.label) ? 1 : (_pondok.contains(m.label) ? 2 : 0));
+  final urut = t.values.toList().asMap().entries.toList()
+    ..sort((a, b) {
+      final k = kelompok(a.value).compareTo(kelompok(b.value));
+      return k != 0 ? k : a.key.compareTo(b.key);
+    });
+  return [for (final e in urut) e.value];
+}
+
+List<Menu> menuWali() => const [
+      Menu('Al-Qur\'an', 'quranI', 'teal'), Menu('Izin', 'pintu', 'orange'), Menu('Games Islami', 'bintang', 'gold'),
+      Menu('Dzikir & Doa', 'doaI', 'teal'), Menu('Tajwid & Iqra', 'tajwidI', 'teal'), Menu('Fiqih & Kitab', 'fiqihI', 'teal'),
+      Menu('Jadwal Sholat', 'jamI', 'teal'), Menu('Tafsir', 'tafsirI', 'teal'), Menu('Artikel', 'artikelI', 'teal'), Menu('Video', 'videoI', 'teal'),
+    ];
+
+/// Lima tab bawah: Beranda – … – Kabar – … – Akun.
+List<String> tabStaf(List<String> peranAsli, bool mengajar) {
+  final r = peranLayar(peranAsli);
+  final penginput = r.any((x) => const ['guru_tahfidz', 'guru_mapel', 'musyrif', 'wadir_tahfidz', 'wadir_kurikulum', 'wadir_kesantrian'].contains(x));
+  String dua, empat;
+  if (r.contains('mudir')) {
+    dua = 'Pantauan';
+    empat = mengajar ? 'Jadwal' : 'Tim';
+  } else if (r.contains('admin') && !mengajar) {
+    dua = 'Data Master';
+    empat = 'Daftar Akun';
+  } else if (mengajar) {
+    dua = 'Jadwal';
+    empat = penginput ? 'Riwayat' : 'Tim';
+  } else {
+    dua = 'Tim';
+    empat = penginput ? 'Riwayat' : 'Kalender';
+  }
+  if (dua == 'Jadwal') {
+    dua = 'Cari';
+  } else {
+    empat = 'Cari';
+  }
+  return ['Beranda', dua, 'Kabar', empat, 'Akun'];
+}
+
+const tabWali = ['Beranda', 'Hafalan', 'Kabar', 'Ananda', 'Akun'];
