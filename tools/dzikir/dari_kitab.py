@@ -2,7 +2,9 @@
 # (Riyadhus Shalihin, Bulughul Maram). Teks Arab = potongan persis di dalam « » pada hadits; tidak diubah.
 # Latin & arti diambil dari terjemah hadits yang sama. Judul singkat ditulis di bawah.
 # Jalankan dari akar repo: python3 tools/dzikir/dari_kitab.py
-import json, re
+import json, re, sys
+sys.path.insert(0, "tools/dzikir")
+import tambahan
 
 def baca(f, n):
     t = open(f"src/kitab_{f}.js", encoding="utf-8").read()
@@ -50,23 +52,24 @@ def pecah(q):
 def main():
     K = {"r": baca("riyadh", "RIYADH"), "b": baca("bulugh", "BULUGH")}
     NAMA = {"r": "Riyadhus Shalihin", "b": "Bulughul Maram"}
+    def hadits(kit, no, ri, iq, judul):
+        f, h = cari(K[kit], no)
+        p = h["isi"][ri] if "isi" in h else h
+        ar = re.findall(r"«([^«»]+)»", p["ar"]); tr = re.findall(r"«([^«»]+)»", p["tr"])
+        iq = next((n for n, x in enumerate(ar) if polos(x).startswith(BUKA)), iq)
+        latin = arti = ""
+        if len(tr) == len(ar): latin, arti = pecah(tr[iq])
+        elif len(tr) == 1: latin, arti = pecah(tr[0])
+        return ({"judul": judul, "arab": ar[iq].strip(), "latin": latin, "arti": arti, "ulang": 1,
+                    "sumber": f"{NAMA[kit]} no. {no}", "kitab": {"id": "riyadh" if kit == "r" else "bulugh", "fasal": f["n"], "bab": f["j"]},
+                    "lengkap": {"ar": p["ar"], "tr": p["tr"]}})
     sub = []
     for gid, gj, ikon, daftar in GRUP:
-        isi = []
-        for kit, no, ri, iq, judul in daftar:
-            f, h = cari(K[kit], no)
-            p = h["isi"][ri] if "isi" in h else h
-            ar = re.findall(r"«([^«»]+)»", p["ar"]); tr = re.findall(r"«([^«»]+)»", p["tr"])
-            iq = next((n for n, x in enumerate(ar) if polos(x).startswith(BUKA)), iq)
-            latin = arti = ""
-            if len(tr) == len(ar): latin, arti = pecah(tr[iq])
-            elif len(tr) == 1: latin, arti = pecah(tr[0])
-            isi.append({"judul": judul, "arab": ar[iq].strip(), "latin": latin, "arti": arti, "ulang": 1,
-                        "sumber": f"{NAMA[kit]} no. {no}", "kitab": {"id": "riyadh" if kit == "r" else "bulugh", "fasal": f["n"], "bab": f["j"]},
-                        "lengkap": {"ar": p["ar"], "tr": p["tr"]}})
+        isi = [hadits(*x) for x in daftar]
         sub.append({"id": gid, "judul": gj, "ikon": ikon, "ket": "Dikutip dari kitab di Maktabah", "isi": isi})
-    out = {"id": "kitab", "judul": "Doa dari Kitab", "sub": sub,
-           "rujuk": "Lafaz Arab dikutip apa adanya dari Riyadhus Shalihin dan Bulughul Maram di aplikasi ini. Harakat, latin, terjemah, dan judul disusun dengan bantuan AI, bisa keliru."}
+    tambah, wirid, kalam = tambahan.susun(hadits)
+    out = {"id": "kitab", "judul": "Doa dari Kitab", "sub": sub, "tambah": tambah, "wirid": wirid, "kalam": kalam,
+           "rujuk": "Lafaz Arab dikutip apa adanya dari kitab-kitab di aplikasi ini; nama kitabnya tertulis di tiap bacaan. Harakat, latin, terjemah, dan judul disusun dengan bantuan AI, bisa keliru."}
     json.dump(out, open("aset_dzikir/kitab.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     print(sum(len(s["isi"]) for s in sub), "doa;", len(sub), "kelompok")
     for s in sub:
