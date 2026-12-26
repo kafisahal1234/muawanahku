@@ -27,6 +27,13 @@ const wk = new Function("S", "localStorage", bersih(baca("src/waktu.js")) + "\nr
 o += "const bulanHijriah = [" + wk.BULAN_H.map(q).join(", ") + "];\n\n/// [tanggal Masehi awal bulan, bulan, tahun]\nconst awalHijriah = <(String, int, int)>[\n";
 for (let y = 1448; y <= 1460; y++) for (let m = 1; m <= 12; m++) { const a = wk.awalBulanHijri(y, m); if (a) o += `  (${q(a.tgl)}, ${m}, ${y}),\n`; }
 o += "];\n";
+
+// ---- data bawaan untuk absen: halaqah, asrama (src/data.js) dan libur nasional (src/libur.js)
+const D = new Function(bersih(baca("src/data.js")) + "\nreturn DATA")();
+const LN = new Function(bersih(baca("src/libur.js")) + "\nreturn LIBUR_NASIONAL")();
+o += "\nconst halaqahBawaan = <Map<String, Object>>[\n" + D.halaqah.map(h => `  {${Object.entries(h).filter(([, v]) => typeof v === "string").map(([k, v]) => `${q(k)}: ${q(v)}`).join(", ")}},\n`).join("") + "];\n";
+o += "\nconst asramaBawaan = <Map<String, Object>>[\n" + D.asrama.map(a => `  {${Object.entries(a).filter(([, v]) => typeof v === "string").map(([k, v]) => `${q(k)}: ${q(v)}`).join(", ")}},\n`).join("") + "];\n";
+o += "\n/// tanggal → nama libur nasional / cuti bersama\nconst liburNasional = <String, String>{\n" + LN.map(l => `  ${q(l.tgl)}: ${q(l.nama)},\n`).join("") + "};\n";
 fs.writeFileSync(R + "flutter_app/lib/data_web.dart", o);
 
 // ---- acuan uji: jadwal sholat & tanggal Hijriah hasil kode web

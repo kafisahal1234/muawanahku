@@ -28,4 +28,7 @@ for kol in ("staffEdit", "akun", "santriEdit"):
 s = next((i, x) for i, x in seed["santriEdit"].items() if x.get("nis") == "2600001")
 tahun, bulan, hari = s[1]["lahir"].split("-")
 tulis("mk_kodeWali", "2600001" + s[1]["panggilan"].lower() + hari + bulan + tahun[2:], {"santri": s[0]})
+# satu santri halaqah h1 sedang izin, untuk menguji isian awal absen
+i = sorted((x for x in seed["santriEdit"].items() if x[1].get("halaqah") == "h1"), key=lambda x: x[1]["nama"])[1][0]
+tulis("mk_izin", "uji-izin", {"santri": i, "status": "aktif", "keluar": "2027-01-10T08:00:00+07:00"})
 print("data fiktif terisi")

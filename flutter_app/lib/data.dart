@@ -7,15 +7,28 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 
+import 'absen.dart';
+import 'data_web.dart';
 import 'logika.dart';
 import 'menu.dart';
+import 'waktu.dart';
 
 class Pengguna {
-  Pengguna({required this.wali, required this.nama, required this.keterangan, required this.menu, required this.tab});
+  Pengguna({this.id = '', required this.wali, required this.nama, required this.keterangan, required this.menu, required this.tab});
+  final String id; // id staf (mk_staffEdit)
   final bool wali;
   final String nama, keterangan;
   final List<Menu> menu;
   final List<String> tab;
+}
+
+class Halaqah {
+  Halaqah({required this.id, required this.nama, required this.idGuru, required this.tanggal, required this.santri, required this.sesi, required this.alasanLibur, required this.izin});
+  final String id, nama, idGuru, alasanLibur;
+  final DateTime tanggal;
+  final List<Santri> santri;
+  final List<String> sesi;
+  final Set<String> izin;
 }
 
 class GagalMasuk implements Exception {
@@ -141,6 +154,7 @@ class Data {
     return (
       q.docs.first.id,
       Pengguna(
+        id: q.docs.first.id,
         wali: false,
         nama: (d['pendek'] ?? d['nama'] ?? u) as String,
         keterangan: peran.map((r) => namaPeran[r]).whereType<String>().join(' · '),
@@ -163,6 +177,67 @@ class Data {
       menu: menuWali(),
       tab: tabWali,
     );
+  }
+
+  /// Tanggal & jam pondok. Uji otomatis memakai tanggal tetap (hari Senin tanpa libur) agar hasilnya tidak bergantung hari.
+  static DateTime sekarang() => _uji ? DateTime.utc(2027, 1, 11, 5, 30) : sekarangWib();
+
+  static Future<Map<String, Dok>> _koleksi(Query<Map<String, dynamic>> q) async {
+    // Harus dari server: daftar santri atau kalender yang tidak lengkap bisa membuat absen salah.
+    final hasil = await _tunggu(q.get(const GetOptions(source: Source.server)));
+    return {for (final d in hasil.docs) d.id: d.data()};
+  }
+
+  /// Halaqah yang dipegang guru ini beserta santrinya; null = akun ini tidak punya halaqah.
+  static Future<Halaqah?> muatHalaqah(String idGuru) async {
+    final edit = await _koleksi(_db.collection('mk_halaqahEdit'));
+    final semua = gabungMaster(halaqahBawaan, edit);
+    final h = semua.where((x) => x['guru'] == idGuru).firstOrNull;
+    if (h == null) return null;
+    final asrama = gabungMaster(asramaBawaan, await _koleksi(_db.collection('mk_asramaEdit')));
+    final santri = santriHalaqah(h['id'] as String, await _koleksi(_db.collection('mk_santriEdit')), semua, asrama);
+    final tgl = sekarang();
+    final kalender = await _koleksi(_db.collection('mk_kalender'));
+    final izin = await _koleksi(_db.collection('mk_izin').where('status', isEqualTo: 'aktif'));
+    final s = sesiAktif(tgl, pondokHalaqah(h, asrama), kalender);
+    return Halaqah(
+      id: h['id'] as String,
+      nama: '${h['nama'] ?? 'Halaqah'}',
+      idGuru: idGuru,
+      tanggal: tgl,
+      santri: santri,
+      sesi: s.sesi,
+      alasanLibur: s.alasan,
+      izin: sedangIzin(izin.values, ymd(tgl)),
+    );
+  }
+
+  static DocumentReference<Map<String, dynamic>> _refAbsen(Halaqah h, String sesi) =>
+      _db.collection('mk_absenHalaqah').doc('${h.id}_${ymd(h.tanggal)}_$sesi');
+
+  /// Status yang sudah tersimpan untuk sesi ini (diisi dari web atau aplikasi); null = belum diisi.
+  static Future<Map<String, String>?> absenTersimpan(Halaqah h, String sesi) async {
+    final d = (await _tunggu(_refAbsen(h, sesi).get(const GetOptions(source: Source.server)))).data();
+    if (d == null) return null;
+    return {for (final e in ((d['status'] as Map?) ?? const {}).entries) '${e.key}': '${e.value}'};
+  }
+
+  /// Simpan absen baru dengan bentuk dokumen yang sama dengan web. Tidak pernah menimpa isian yang sudah ada:
+  /// false = sesi ini sudah diisi orang lain. Koreksi tetap lewat web (tercatat di Riwayat perubahan).
+  static Future<bool> simpanAbsen(Halaqah h, String sesi, Map<String, String> status) async {
+    final ref = _refAbsen(h, sesi);
+    return _tunggu(_db.runTransaction<bool>((t) async {
+      if ((await t.get(ref)).exists) return false;
+      t.set(ref, {
+        'halaqah': h.id,
+        'tanggal': ymd(h.tanggal),
+        'sesi': sesi,
+        'status': status,
+        'guru': h.idGuru,
+        'ts': DateTime.now().millisecondsSinceEpoch,
+      });
+      return true;
+    }));
   }
 
   static Future<void> keluar() async {

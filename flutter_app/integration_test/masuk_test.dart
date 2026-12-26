@@ -1,4 +1,5 @@
 // Masuk sungguhan ke emulator Firebase yang memakai firestore.rules pondok dan data fiktif (test/contoh/seed.json).
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
@@ -52,6 +53,28 @@ void main() {
     await tunggu(t, find.byKey(const Key('nama')));
     expect(find.text('Kesantrian'), findsOneWidget);
     await gambar(t, '2-beranda-staf');
+
+    // Absen halaqah: isian awal dari izin, satu santri alpa, simpan, lalu baca dokumennya.
+    await t.tap(find.text('Tahfidz'));
+    await tunggu(t, find.text('Absen Halaqah'));
+    await t.tap(find.text('Absen Halaqah'));
+    await tunggu(t, find.byKey(const Key('simpan')));
+    expect(find.text('Sedang izin · otomatis'), findsOneWidget);
+    final pertama = find.byWidgetPredicate((w) => w.key is ValueKey<String> && (w.key! as ValueKey<String>).value.endsWith('-A')).first;
+    await t.tap(pertama);
+    await gambar(t, '4-absen');
+    await t.tap(find.byKey(const Key('simpan')));
+    await tunggu(t, find.byKey(const Key('sudah')));
+    final dok = (await FirebaseFirestore.instance.collection('mk_absenHalaqah').doc('h1_2027-01-11_Shubuh').get()).data()!;
+    expect(dok.keys.toSet(), {'halaqah', 'tanggal', 'sesi', 'status', 'guru', 'ts'});
+    expect(dok['guru'], 'yudistira');
+    expect((dok['status'] as Map).values.where((v) => v == 'A'), hasLength(1));
+    expect((dok['status'] as Map).values.where((v) => v == 'I'), hasLength(1));
+    await gambar(t, '5-absen-tersimpan');
+    await t.pageBack();
+    await t.pumpAndSettle();
+    await t.pageBack();
+    await tunggu(t, find.byKey(const Key('tab-Akun')));
     await keluar(t);
 
     await isi(t, '2600001', 'ibrahim040911');

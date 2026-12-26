@@ -6,6 +6,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'data.dart';
+import 'layar_absen.dart';
 import 'data_web.dart';
 import 'menu.dart';
 import 'waktu.dart';
@@ -136,6 +137,14 @@ class _LayarUtamaState extends State<LayarUtama> {
 
   void _belum(String nama) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => LayarBelumDipindah(nama: nama)));
 
+  void _buka(String menu) {
+    if (!widget.p.wali && (menu == 'Tahfidz' || menu == 'Halaqah Saya')) {
+      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => LayarTahfidz(idGuru: widget.p.id)));
+    } else {
+      _belum(menu);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final p = widget.p;
@@ -225,7 +234,7 @@ class _LayarUtamaState extends State<LayarUtama> {
             const Padding(padding: EdgeInsets.only(left: 4, bottom: 12), child: Text('Menu', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: _tinta))),
             Wrap(runSpacing: 16, children: [
               for (final m in tampil)
-                SizedBox(width: lebar, child: _ubin(m, () => m.label == 'Lainnya' ? setState(() => semua = true) : _belum(m.label))),
+                SizedBox(width: lebar, child: _ubin(m, () => m.label == 'Lainnya' ? setState(() => semua = true) : _buka(m.label))),
             ]),
           ]);
         }),
