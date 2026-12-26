@@ -1,5 +1,5 @@
-"""Tangan santri untuk halaman masuk (Blender/bpy): pegang = jari menggenggam tepi kotak, tutup = telapak menutup mata.
-MPFB=<mpfb2> python3 tools/santri_masuk/tangan.py <folder hasil> [pegang|tutup|sapa] [--cepat]
+"""Tangan santri untuk halaman masuk (Blender/bpy): tutup = telapak menutup mata, sapa = melambai.
+MPFB=<mpfb2> python3 tools/santri_masuk/tangan.py <folder hasil> [tutup|sapa] [--cepat]
 Bentuk tangan: MakeHuman/MPFB2 (CC0), sama dengan tokoh Games Islami."""
 import math, os, sys
 import numpy as np
@@ -97,19 +97,6 @@ def potret(sc, co, x0, x1, z0, z1, nama, px=PX):
 
 
 KULIT = ("kulit", "#E2A27C", .5, .25, 0, .3)
-def pegang(keluar, cepat):
-    sc, co = panggung(cepat); X, F, J = tangan([(22, 82, 30), (20, 86, 30), (22, 84, 30), (26, 76, 30)], (-1, 0, 0, 1), [(20, 0), (10, 0), (10, 0)], None)
-    # telapak menghadap kamera (-y), jari ke atas lalu melipat ke depan tepi kotak (z = 0, muka kotak y = 0)
-    K = np.stack([n(1, 0, 0), n(0, -1, 0), n(0, 0, 1)], 1); K = K if np.linalg.det(K) * TANDA > 0 else K @ np.diag([-1, 1, 1])
-    M = (S([1, 0, 0], 38) @ K).T; W = B.BOBOT; kl = bahan(*KULIT); arah = 1 if (J["index_01_r"] @ M)[0] > (J["pinky_01_r"] @ M)[0] else -1
-    for i, q in enumerate(JARI):   # tiap jari didudukkan rapi berjajar di atas tepi kotak (telapaknya tersembunyi di balik kotak)
-        wj = W[:, [B.URUT.index(f"{q}_0{r}_r") for r in "123"]].sum(1); Fj = [f for f in F if min(wj[k] for k in f) > .5]; pip, uj = J[q + "_02_r"] @ M, J[q + "_03_r"] @ M; Y = X @ M - pip
-        d = uj - pip; mau = arah * (-3, 0, 3, 7)[i]; kini = math.degrees(math.atan2(d[0], -d[2])); R = S([0, 1, 0], kini + mau); Y = Y @ R.T   # condong jari di layar
-        jala("t", Y + n(arah * (.0312, .0104, -.0104, -.0300)[i], -.004, (.0050, .0068, .0056, .0022)[i]), Fj, kl)
-    bpy.ops.mesh.primitive_cube_add(size=1, location=(0, .003, -.25)); q = bpy.context.object; q.scale = (.6, .006, .5); q.is_holdout = True
-    potret(sc, co, -.055, .055, -.045, .030, f"{keluar}/pegang.png", 3200)
-
-
 def tutup(keluar, cepat, nama="tutup", renggang=(-3, 0, 2, 4), balik=0, condong=22):
     sc, co = panggung(cepat); X, F, J = tangan([(8, 14, 8), (6, 14, 8), (8, 16, 8), (12, 20, 10)], renggang, [(6, 14), (4, 0), (6, 0)], None)
     K = np.stack([n(1, 0, 0), n(0, 1, 0), n(0, 0, 1)], 1); K = K if np.linalg.det(K) * TANDA > 0 else K @ np.diag([-1, 1, 1])
@@ -124,4 +111,4 @@ _v = B.ke_blender(B.bentuk("male", {"child": .45, "young": .55}, 0, .1)); _J = B
 TANDA = TANDA * (1 if np.linalg.det(np.stack([satu(_s), satu(_p), satu(_d)])) > 0 else -1)
 if __name__ == "__main__":
     a = [x for x in sys.argv[1:] if not x.startswith("--")]; os.makedirs(a[0], exist_ok=True)
-    for x in a[1:] or ("pegang", "tutup", "sapa"): globals()[x](a[0], "--cepat" in sys.argv)
+    for x in a[1:] or ("tutup", "sapa"): globals()[x](a[0], "--cepat" in sys.argv)

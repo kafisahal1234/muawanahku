@@ -114,8 +114,7 @@ dasar = np.array([74, 48, 32]) * (.62 + .55 * np.clip((Y / r + .35), 0, 1))[...,
 kil = np.clip(1.5 - np.hypot((X - 5) / 2.9, (Y + 5.2) / 2.1), 0, 1)[..., None]; dasar = dasar * (1 - kil) + np.array([245, 246, 252]) * kil; hit[..., :3] = dasar; hit[..., 3] = 255 * np.clip((1.0 - R) * r / .8 + .5, 0, 1); Image.fromarray(np.clip(hit, 0, 255).astype("uint8")).resize((58, 58), Image.LANCZOS).save(f"{ke}/iris.webp", quality=92, method=6)
 
 # ---- tangan (dari tangan.py), warnanya disamakan dengan kulit gambar
-for nm, sk in (("pegang", 1), ("tutup", 1), ("sapa", 1)):
-    g = np.array(Image.open(f"{tgn}/{nm}.png").convert("RGBA")).astype(float); c = g[..., :3]; kulit = np.clip((c[..., 0] - c[..., 2] - 45) / 25, 0, 1)[..., None] * (c[..., :1] > 60); y = np.mgrid[0:g.shape[0], 0:g.shape[1]][0] / g.shape[0]
-    naik = 1.05 + (.10 * np.clip((y - .5) * 2, 0, 1) if nm == "pegang" else 0 * y); g[..., :3] = c * (1 - kulit) * 1.0 + kulit * np.clip(c * naik[..., None] * np.array([1.02, 1.03, 1.04]), 0, 255) if nm == "pegang" else np.clip(c * (1 - kulit) + kulit * c * 1.05, 0, 255)
-    Image.fromarray(np.clip(g, 0, 255).astype("uint8")).save(f"{ke}/{nm}.webp", quality=86, method=6)
+for nm in ("tutup", "sapa"):
+    g = np.array(Image.open(f"{tgn}/{nm}.png").convert("RGBA")).astype(float); c = g[..., :3]; kulit = np.clip((c[..., 0] - c[..., 2] - 45) / 25, 0, 1)[..., None] * (c[..., :1] > 60)
+    g[..., :3] = np.clip(c * (1 + .05 * kulit), 0, 255); Image.fromarray(g.astype("uint8")).save(f"{ke}/{nm}.webp", quality=86, method=6)
 print({f: os.path.getsize(f"{ke}/{f}") // 1024 for f in os.listdir(ke)})
