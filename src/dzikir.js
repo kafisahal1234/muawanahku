@@ -222,7 +222,7 @@ export function Dzikir({ tab: tab0 }) {
     <${Kepala} judul="Dzikir & Doa" />
     ${!d ? html`<${Tunggu} err=${err} />` : html`
       <div class="dz-isi">
-        <${KotakCari} v=${q} set=${setQ} ph="Cari: mau tidur, hutang, galau…" fokus=${() => setKata(true)} />
+        <${KotakCari} v=${q} set=${v => { setQ(v); if (!v) setKata(false); }} ph="Cari: mau tidur, hutang, galau…" fokus=${() => setKata(true)} />
         ${q.trim() ? html`<${HasilCari} d=${d} q=${q.trim()} setQ=${setQ} />` : kata ? html`<${PanelKata} pilih=${setQ} tutup=${() => setKata(false)} />` : html`
           <${Sekarang} d=${d} x=${x} />
           <div class="dz-pintas">
