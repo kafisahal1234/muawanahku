@@ -37,6 +37,14 @@ void main() {
     await t.tap(find.byKey(const Key('masuk')));
   }
 
+  /// Tunggu peralihan layar selesai dulu, supaya hanya ada satu tombol kembali.
+  Future<void> kembali(WidgetTester t) async {
+    for (var i = 0; i < 12; i++) {
+      await t.pump(const Duration(milliseconds: 100));
+    }
+    await t.tap(find.byKey(const Key('kembali')).last);
+  }
+
   Future<void> keluar(WidgetTester t) async {
     await t.tap(find.byKey(const Key('tab-Akun')));
     await tunggu(t, find.byKey(const Key('keluar')));
@@ -75,7 +83,7 @@ void main() {
     expect((dok['status'] as Map).values.where((v) => v == 'A'), hasLength(1));
     expect((dok['status'] as Map).values.where((v) => v == 'I'), hasLength(1));
     await gambar(t, '5-absen-tersimpan');
-    await t.tap(find.byKey(const Key('kembali')));
+    await kembali(t);
     await tunggu(t, find.text('Menu Tahfidz'));
     await gambar(t, '6-tahfidz');
 
@@ -99,7 +107,7 @@ void main() {
     expect(z['baris'], 10);
     expect((z['sesudah'] as int) - (z['sebelum'] as int), 10);
     expect(z['guru'], 'yudistira');
-    await t.tap(find.byKey(const Key('kembali')));
+    await kembali(t);
     await tunggu(t, find.text('Menu Tahfidz'));
 
     // Murojaah: simpan isian bawaan untuk santri pertama.
@@ -112,9 +120,9 @@ void main() {
     await tunggu(t, find.textContaining('Sudah setor ('));
     final m = (await FirebaseFirestore.instance.collection('mk_setoran').where('jenis', isEqualTo: 'murojaah').get()).docs.single;
     expect(m.data().keys.toSet(), {'santri', 'jenis', 'tanggal', 'sesi', 'juz', 'halDari', 'halSampai', 'salah', 'nilai', 'lulus', 'guru', 'ts'});
-    await t.tap(find.byKey(const Key('kembali')));
+    await kembali(t);
     await tunggu(t, find.text('Menu Tahfidz'));
-    await t.tap(find.byKey(const Key('kembali')));
+    await kembali(t);
     await tunggu(t, find.byKey(const Key('tab-Akun')));
     await keluar(t);
 
