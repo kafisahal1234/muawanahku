@@ -6,20 +6,21 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'data.dart';
+import 'gaya.dart';
 import 'layar_absen.dart';
 import 'data_web.dart';
 import 'menu.dart';
 import 'waktu.dart';
 
-const hijau = Color(0xFF126B49);
-const emas = Color(0xFFE2B55A);
-const _latar = Color(0xFFF3F6F4);
-const _tinta = Color(0xFF16261D);
-const _redup = Color(0xFF5E7266);
+const _latar = latar;
+const _tinta = tinta;
+const _redup = redup;
 
 final tema = ThemeData(
+  fontFamily: 'Inter',
   colorScheme: ColorScheme.fromSeed(seedColor: hijau, primary: hijau, surface: Colors.white),
   scaffoldBackgroundColor: _latar,
+  textTheme: const TextTheme(bodyMedium: TextStyle(color: tinta, fontSize: 15.5)),
 );
 
 const _web = 'https://login.muawanahqu.com/';
@@ -64,52 +65,89 @@ class _LayarMasukState extends State<LayarMasuk> {
     if (!widget.sibuk) widget.masuk(username.text, sandi.text);
   }
 
-  InputDecoration _isian(String label, IconData ikon, {Widget? akhir}) => InputDecoration(
-        labelText: label,
-        prefixIcon: Icon(ikon),
-        suffixIcon: akhir,
-        filled: true,
-        fillColor: Colors.white,
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+  bool buka = false;
+
+  InputDecoration _isian(String petunjuk, IconData ikon, {Widget? akhir}) {
+    final tepi = OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFFDCE5DF)));
+    return InputDecoration(
+      hintText: petunjuk,
+      prefixIcon: Icon(ikon, color: const Color(0xFF5E7266), size: 21),
+      suffixIcon: akhir,
+      filled: true,
+      fillColor: const Color(0xFFF2F6F3),
+      contentPadding: const EdgeInsets.symmetric(vertical: 16),
+      border: tepi,
+      enabledBorder: tepi,
+    );
+  }
+
+  Widget _tombolMasuk(Key? key, VoidCallback? ketuk, String teks) => FilledButton(
+        key: key,
+        onPressed: ketuk,
+        style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(54), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
+        child: Text(teks, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+      );
+
+  Widget _lembar(BuildContext context) => Container(
+        padding: EdgeInsets.fromLTRB(20, 10, 20, 16 + MediaQuery.paddingOf(context).bottom),
+        decoration: const BoxDecoration(color: Color(0xFFF9FCFA), borderRadius: BorderRadius.vertical(top: Radius.circular(26))),
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Center(child: Container(width: 40, height: 5, decoration: BoxDecoration(color: const Color(0xFFC9D3CD), borderRadius: BorderRadius.circular(3)))),
+          Row(children: [
+            const Expanded(child: Text('Masuk', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700))),
+            IconButton(tooltip: 'Tutup', onPressed: () => setState(() => buka = false), icon: const Icon(Icons.close)),
+          ]),
+          const SizedBox(height: 4),
+          TextField(key: const Key('username'), controller: username, autocorrect: false, enableSuggestions: false,
+              textInputAction: TextInputAction.next, decoration: _isian('Username', Icons.person_outline)),
+          const SizedBox(height: 12),
+          TextField(key: const Key('sandi'), controller: sandi, obscureText: !lihat, autocorrect: false, enableSuggestions: false,
+              onSubmitted: (_) => _kirim(),
+              decoration: _isian('Kata sandi', Icons.lock_outline,
+                  akhir: IconButton(tooltip: 'Lihat kata sandi', icon: Icon(lihat ? Icons.visibility_off_outlined : Icons.visibility_outlined), onPressed: () => setState(() => lihat = !lihat)))),
+          if (widget.galat.isNotEmpty)
+            Container(
+              margin: const EdgeInsets.only(top: 12),
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(color: const Color(0xFFFDE5E2), borderRadius: BorderRadius.circular(12)),
+              child: Text(widget.galat, style: const TextStyle(color: Color(0xFF8F2018), fontSize: 13, fontWeight: FontWeight.w700)),
+            ),
+          const SizedBox(height: 12),
+          _tombolMasuk(const Key('masuk'), widget.sibuk ? null : _kirim, widget.sibuk ? 'Memeriksa…' : 'Masuk'),
+        ]),
       );
 
   @override
   Widget build(BuildContext context) => AnnotatedRegion(
         value: SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent),
         child: Scaffold(
-          body: ListView(padding: EdgeInsets.zero, children: [
-            Container(
-              padding: EdgeInsets.fromLTRB(20, MediaQuery.paddingOf(context).top + 40, 20, 40),
-              decoration: const BoxDecoration(color: hijau, borderRadius: BorderRadius.vertical(bottom: Radius.circular(30))),
-              child: Column(children: [
-                _logo(92),
-                const SizedBox(height: 14),
-                const Text('MuawanahQu', style: TextStyle(color: Colors.white, fontSize: 26, fontWeight: FontWeight.w700)),
-                const Text('Kampung Qur\'an Al Muawanah', style: TextStyle(color: Color(0xFFCFE6D9))),
-              ]),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(20),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                TextField(key: const Key('username'), controller: username, autocorrect: false, enableSuggestions: false,
-                    textInputAction: TextInputAction.next, decoration: _isian('Username', Icons.person_outline)),
-                const SizedBox(height: 12),
-                TextField(key: const Key('sandi'), controller: sandi, obscureText: !lihat, autocorrect: false, enableSuggestions: false,
-                    onSubmitted: (_) => _kirim(),
-                    decoration: _isian('Kata sandi', Icons.lock_outline,
-                        akhir: IconButton(tooltip: 'Lihat kata sandi', icon: Icon(lihat ? Icons.visibility_off : Icons.visibility), onPressed: () => setState(() => lihat = !lihat)))),
-                if (widget.galat.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 10), child: Text(widget.galat, style: const TextStyle(color: Color(0xFFB3261E)))),
-                const SizedBox(height: 14),
-                FilledButton(
-                  key: const Key('masuk'),
-                  onPressed: widget.sibuk ? null : _kirim,
-                  style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
-                  child: Text(widget.sibuk ? 'Memeriksa…' : 'Masuk', style: const TextStyle(fontSize: 16)),
+          backgroundColor: Colors.white,
+          body: Column(children: [
+            Expanded(
+              child: Stack(fit: StackFit.expand, children: [
+                Image.asset('assets/gedung.webp', fit: BoxFit.cover, alignment: Alignment.bottomCenter),
+                const DecoratedBox(
+                  decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.center, colors: [Color(0xCC0B3D2E), Color(0x000B3D2E)])),
                 ),
-                const SizedBox(height: 12),
-                const Text('Versi coba. Akun dan datanya sama dengan yang di web.', textAlign: TextAlign.center, style: TextStyle(color: _redup, fontSize: 12)),
+                if (buka) const ColoredBox(color: Color(0x66000000)),
+                SafeArea(
+                  child: Column(children: [
+                    const SizedBox(height: 20),
+                    _logo(60),
+                    const SizedBox(height: 16),
+                    const Text('Assalamu\'alaikum', style: TextStyle(color: Colors.white, fontSize: 27, fontWeight: FontWeight.w700)),
+                    const Text('Kampung Qur\'an Al Muawanah', style: TextStyle(color: Color(0xFFF2D48A), fontSize: 14, fontWeight: FontWeight.w700)),
+                  ]),
+                ),
               ]),
             ),
+            if (buka)
+              _lembar(context)
+            else
+              SafeArea(
+                top: false,
+                child: Padding(padding: const EdgeInsets.fromLTRB(20, 16, 20, 20), child: _tombolMasuk(const Key('buka'), () => setState(() => buka = true), 'Masuk')),
+              ),
           ]),
         ),
       );
@@ -139,7 +177,7 @@ class _LayarUtamaState extends State<LayarUtama> {
 
   void _buka(String menu) {
     if (!widget.p.wali && (menu == 'Tahfidz' || menu == 'Halaqah Saya')) {
-      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => LayarTahfidz(idGuru: widget.p.id)));
+      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => LayarTahfidz(idGuru: widget.p.id, namaGuru: widget.p.nama)));
     } else {
       _belum(menu);
     }

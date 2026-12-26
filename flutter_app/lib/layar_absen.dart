@@ -1,41 +1,129 @@
-// Menu Tahfidz dan Absen Halaqah.
+// Menu Tahfidz dan Absen Halaqah, susunannya mengikuti src/s_tahfidz.js.
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 import 'absen.dart';
 import 'data.dart';
+import 'data_web.dart';
+import 'gaya.dart';
 import 'layar.dart';
 import 'waktu.dart';
 
-const _warnaStatus = {'H': Color(0xFF0E8F52), 'S': Color(0xFF2A6FDB), 'I': Color(0xFFB7790A), 'A': Color(0xFFD23B2B)};
+const _bulanPendek = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+const _hari = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Ahad'];
+String _tglRingkas(DateTime t) => '${_hari[t.weekday - 1]}, ${t.day} ${_bulanPendek[t.month - 1]} ${t.year}';
 
-class LayarTahfidz extends StatelessWidget {
-  const LayarTahfidz({super.key, required this.idGuru});
-  final String idGuru;
+/// Jam WIB "05.30" dari cap waktu milidetik.
+String _jam(int? ms) {
+  if (ms == null) return '';
+  final w = DateTime.fromMillisecondsSinceEpoch(ms, isUtc: true).add(const Duration(hours: 7));
+  return '${w.hour.toString().padLeft(2, '0')}.${w.minute.toString().padLeft(2, '0')}';
+}
+
+class LayarTahfidz extends StatefulWidget {
+  const LayarTahfidz({super.key, required this.idGuru, required this.namaGuru});
+  final String idGuru, namaGuru;
+
+  @override
+  State<LayarTahfidz> createState() => _LayarTahfidzState();
+}
+
+class _LayarTahfidzState extends State<LayarTahfidz> {
+  Halaqah? h;
+  Set<String> terisi = {};
+  String galat = '';
+  bool memuat = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _muat();
+  }
+
+  Future<void> _muat() async {
+    try {
+      h = await Data.muatHalaqah(widget.idGuru);
+      final x = h;
+      if (x != null) {
+        final ada = <String>{};
+        for (final s in x.sesi) {
+          if (await Data.absenTersimpan(x, s) != null) ada.add(s);
+        }
+        terisi = ada;
+      }
+      galat = '';
+    } catch (e) {
+      debugPrint('$e');
+      galat = 'Data belum bisa dimuat. Periksa internet lalu coba lagi.';
+    }
+    if (mounted) setState(() => memuat = false);
+  }
+
+  Future<void> _buka(Widget layar) async {
+    await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => layar));
+    if (mounted) _muat();
+  }
+
+  static const _menu = [
+    ('Absen Halaqah', 'checksq', 'emerald'),
+    ('Ziyadah', 'bookopen', 'blue'),
+    ('Murojaah', 'repeat', 'teal'),
+    ('Manzil', 'layers', 'indigo'),
+    ('Tasmi\'', 'mic', 'orange'),
+    ('Nilai Mid/Smt', 'award', 'gold'),
+    ('Pantau Hafalan', 'target', 'coral'),
+    ('Rekap Halaqah', 'chart', 'teal'),
+    ('Izin Guru', 'briefcase', 'slate'),
+    ('Riwayat & Koreksi', 'edit', 'coral'),
+  ];
+
+  Widget _ubin((String, String, String) m) => InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: () => _buka(m.$1 == 'Absen Halaqah' ? LayarAbsen(idGuru: widget.idGuru, namaGuru: widget.namaGuru) : LayarBelumDipindah(nama: m.$1)),
+        child: Column(children: [
+          Container(
+            width: 60,
+            height: 60,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(color: Color(warnaMuda[m.$3]!), borderRadius: BorderRadius.circular(18)),
+            child: SvgPicture.string(ikonSvg['${m.$2}:${m.$3}']!, width: 34, height: 34),
+          ),
+          const SizedBox(height: 8),
+          Text(m.$1, textAlign: TextAlign.center, style: const TextStyle(fontSize: 13, height: 1.2, fontWeight: FontWeight.w600)),
+        ]),
+      );
 
   @override
   Widget build(BuildContext context) {
-    Widget baris(String nama, IconData ikon, Widget Function() tujuan) => Card(
-          color: Colors.white,
-          child: ListTile(
-            leading: Icon(ikon, color: hijau),
-            title: Text(nama),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => tujuan())),
-          ),
-        );
+    final x = h;
     return Scaffold(
-      appBar: AppBar(title: const Text('Tahfidz'), backgroundColor: hijau, foregroundColor: Colors.white),
-      body: ListView(padding: const EdgeInsets.all(12), children: [
-        baris('Absen Halaqah', Icons.checklist, () => LayarAbsen(idGuru: idGuru)),
-        baris('Ziyadah, murojaah, tasmi\', dan lainnya', Icons.open_in_new, () => const LayarBelumDipindah(nama: 'Tahfidz')),
+      body: Column(children: [
+        Kepala(judul: 'Tahfidz', sub: x == null ? null : '${x.nama} · ${x.santri.length} santri'),
+        Expanded(
+          child: ListView(padding: const EdgeInsets.fromLTRB(12, 14, 12, 12), children: [
+            if (galat.isNotEmpty) Kartu(anak: [Text(galat), TextButton(onPressed: _muat, child: const Text('Coba lagi'))]),
+            if (!memuat && x != null)
+              Kartu(anak: [
+                Wrap(spacing: 6, runSpacing: 6, children: [
+                  if (x.sesi.isEmpty) Pil(x.alasanLibur, nada: 'muted'),
+                  for (final s in x.sesi) Pil('${terisi.contains(s) ? '✓ ' : ''}Absen $s', nada: terisi.contains(s) ? 'green' : 'muted'),
+                ]),
+              ]),
+            Kartu(judul: 'Menu Tahfidz', anak: [
+              LayoutBuilder(
+                builder: (context, b) => Wrap(runSpacing: 16, children: [for (final m in _menu) SizedBox(width: b.maxWidth / 4, child: _ubin(m))]),
+              ),
+            ]),
+          ]),
+        ),
       ]),
     );
   }
 }
 
 class LayarAbsen extends StatefulWidget {
-  const LayarAbsen({super.key, required this.idGuru});
-  final String idGuru;
+  const LayarAbsen({super.key, required this.idGuru, required this.namaGuru});
+  final String idGuru, namaGuru;
 
   @override
   State<LayarAbsen> createState() => _LayarAbsenState();
@@ -44,7 +132,9 @@ class LayarAbsen extends StatefulWidget {
 class _LayarAbsenState extends State<LayarAbsen> {
   Halaqah? h;
   String sesi = '', galat = '';
-  bool memuat = true, menyimpan = false, sudahDiisi = false;
+  bool memuat = true, menyimpan = false, semua = false;
+  Absen? tersimpan;
+  final terisi = <String>{};
   final status = <String, String>{};
 
   @override
@@ -61,7 +151,13 @@ class _LayarAbsenState extends State<LayarAbsen> {
     try {
       h = await Data.muatHalaqah(widget.idGuru);
       final x = h;
-      if (x != null && x.sesi.isNotEmpty) await _muatSesi(sesiSekarang(x.sesi, Data.sekarang().hour));
+      if (x != null && x.sesi.isNotEmpty) {
+        terisi.clear();
+        for (final s in x.sesi) {
+          if (await Data.absenTersimpan(x, s) != null) terisi.add(s);
+        }
+        await _muatSesi(sesiSekarang(x.sesi, Data.sekarang().hour));
+      }
     } catch (e) {
       debugPrint('$e');
       galat = 'Data belum bisa dimuat. Periksa internet lalu coba lagi.';
@@ -73,10 +169,12 @@ class _LayarAbsenState extends State<LayarAbsen> {
     final x = h!;
     final ada = await Data.absenTersimpan(x, s);
     sesi = s;
-    sudahDiisi = ada != null;
+    semua = false;
+    tersimpan = ada;
+    if (ada != null) terisi.add(s);
     status
       ..clear()
-      ..addEntries([for (final a in x.santri) MapEntry(a.id, ada != null ? (ada[a.id] ?? '-') : (x.izin.contains(a.id) ? 'I' : 'H'))]);
+      ..addEntries([for (final a in x.santri) MapEntry(a.id, ada != null ? (ada.status[a.id] ?? '-') : (x.izin.contains(a.id) ? 'I' : 'H'))]);
   }
 
   Future<void> _gantiSesi(String s) async {
@@ -102,95 +200,203 @@ class _LayarAbsenState extends State<LayarAbsen> {
     }
     if (!mounted) return;
     setState(() => menyimpan = false);
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(pesan)));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(pesan), behavior: SnackBarBehavior.floating));
   }
 
-  Widget _pesan(String teks, {bool ulang = false}) => Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(children: [
-          Text(teks, textAlign: TextAlign.center),
-          if (ulang) Padding(padding: const EdgeInsets.only(top: 12), child: FilledButton(onPressed: _muat, child: const Text('Coba lagi'))),
+  Widget _pilihSesi(List<String> daftar) => Container(
+        margin: const EdgeInsets.fromLTRB(12, 4, 12, 8),
+        padding: const EdgeInsets.all(3),
+        decoration: BoxDecoration(color: hijauTua, borderRadius: BorderRadius.circular(12)),
+        child: Row(children: [
+          for (final s in daftar)
+            Expanded(
+              child: InkWell(
+                key: Key('sesi-$s'),
+                onTap: () => _gantiSesi(s),
+                child: Container(
+                  height: 38,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(color: s == sesi ? Colors.white : null, borderRadius: BorderRadius.circular(9)),
+                  child: Text('${terisi.contains(s) ? '✓ ' : ''}$s',
+                      style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: s == sesi ? hijau : const Color(0xFFD7EBDF))),
+                ),
+              ),
+            ),
         ]),
       );
+
+  Widget _hitung() => Wrap(spacing: 6, children: [
+        for (final (k, nada) in const [('H', 'green'), ('S', 'blue'), ('I', 'gold'), ('A', 'red')])
+          Pil('${namaStatus[k]} ${status.values.where((v) => v == k).length}', nada: nada),
+      ]);
+
+  Widget _baris(Halaqah x, Santri a) {
+    const warna = {'H': Color(0xFF0B7A48), 'S': Color(0xFF2A6FDB), 'I': Color(0xFFB7790A), 'A': Color(0xFFD23B2B)};
+    final s = status[a.id]!;
+    return Container(
+      decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Color(0xFFEEF2EF)))),
+      padding: const EdgeInsets.symmetric(vertical: 10),
+      child: Row(children: [
+        Expanded(
+          child: InkWell(
+            onTap: () => setState(() => status[a.id] = s == 'H' ? 'A' : 'H'),
+            child: Padding(
+              padding: const EdgeInsets.only(left: 10),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(a.nama, style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600, height: 1.25)),
+                Text.rich(TextSpan(children: [
+                  TextSpan(text: namaStatus[s], style: TextStyle(color: warna[s], fontWeight: FontWeight.w700)),
+                  if (x.izin.contains(a.id)) const TextSpan(text: ' · sedang izin'),
+                ]), style: const TextStyle(fontSize: 12.5, color: Color(0xFF5B6F64))),
+              ]),
+            ),
+          ),
+        ),
+        for (final k in statusAbsen)
+          Padding(
+            padding: const EdgeInsets.only(left: 4),
+            child: InkWell(
+              key: Key('${a.id}-$k'),
+              onTap: () => setState(() => status[a.id] = k),
+              borderRadius: BorderRadius.circular(12),
+              child: Container(
+                width: 40,
+                height: 42,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: s == k ? warna[k] : Colors.white,
+                  borderRadius: BorderRadius.circular(12),
+                  border: s == k ? null : Border.all(color: const Color(0xFFC2D3C9)),
+                  boxShadow: s == k ? [BoxShadow(color: warna[k]!.withAlpha(90), blurRadius: 8, offset: const Offset(0, 3))] : null,
+                ),
+                child: Text(k, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: s == k ? Colors.white : const Color(0xFF2C4237))),
+              ),
+            ),
+          ),
+      ]),
+    );
+  }
+
+  Widget _petunjuk() => Container(
+        margin: const EdgeInsets.only(bottom: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        decoration: BoxDecoration(color: const Color(0xFFE8F5EE), borderRadius: BorderRadius.circular(12)),
+        child: const Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Icon(Icons.check, size: 16, color: Color(0xFF0B5D3B)),
+          SizedBox(width: 10),
+          Expanded(
+            child: Text.rich(TextSpan(children: [
+              TextSpan(text: 'Semua sudah '),
+              TextSpan(text: 'Hadir', style: TextStyle(fontWeight: FontWeight.w700)),
+              TextSpan(text: '. Ketuk nama santri yang tidak hadir, pilih S / I bila sakit atau izin.'),
+            ]), style: TextStyle(fontSize: 13.5, color: Color(0xFF0B5D3B), height: 1.4)),
+          ),
+        ]),
+      );
+
+  /// Tampilan "sudah diisi", sama susunannya dengan AbsenSelesai di web.
+  List<Widget> _selesai(Halaqah x) {
+    final lain = [for (final a in x.santri) if (status[a.id] != 'H') a];
+    final tampil = semua ? x.santri : lain;
+    return [
+      Container(
+        key: const Key('sudah'),
+        margin: const EdgeInsets.only(bottom: 12),
+        padding: const EdgeInsets.all(18),
+        decoration: BoxDecoration(gradient: const LinearGradient(colors: [hijau, Color(0xFF0E8A57)]), borderRadius: BorderRadius.circular(20)),
+        child: Row(children: [
+          const CircleAvatar(radius: 23, backgroundColor: Color(0x33FFFFFF), child: Icon(Icons.check, color: Colors.white, size: 28)),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('Absen $sesi sudah diisi', style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w700)),
+              Text('Diisi ${tersimpan!.guru == x.idGuru ? widget.namaGuru : 'guru lain'} pukul ${_jam(tersimpan!.ts)}',
+                  style: const TextStyle(color: Color(0xFFD7F0E3), fontSize: 13.5)),
+            ]),
+          ),
+        ]),
+      ),
+      Kartu(anak: [
+        _hitung(),
+        const SizedBox(height: 10),
+        if (lain.isNotEmpty && !semua)
+          Text('Tidak hadir / catatan (${lain.length})', style: const TextStyle(color: hijau, fontSize: 13, fontWeight: FontWeight.w700)),
+        for (final a in tampil)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: Row(children: [
+              CircleAvatar(radius: 20, backgroundColor: const Color(0xFFEAF3EE), child: Text(_inisial(a.nama), style: const TextStyle(color: hijau, fontSize: 14, fontWeight: FontWeight.w700))),
+              const SizedBox(width: 12),
+              Expanded(child: Text(a.nama, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700))),
+              if (namaStatus[status[a.id]] != null)
+                Pil(namaStatus[status[a.id]]!, nada: const {'H': 'green', 'S': 'blue', 'I': 'gold', 'A': 'red'}[status[a.id]]!),
+            ]),
+          ),
+        if (!semua) TextButton(onPressed: () => setState(() => semua = true), child: const Text('Lihat semua santri', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700))),
+      ]),
+      const Center(child: Text('Perlu mengubah? Koreksi lewat web.', style: TextStyle(fontSize: 13, color: redup))),
+    ];
+  }
+
+  static String _inisial(String n) => n.trim().split(RegExp(r'\s+')).take(2).map((k) => k.isEmpty ? '' : k[0]).join().toUpperCase();
 
   @override
   Widget build(BuildContext context) {
     final x = h;
-    final bisaIsi = !memuat && galat.isEmpty && x != null && x.sesi.isNotEmpty && x.santri.isNotEmpty && !sudahDiisi;
+    final ada = !memuat && galat.isEmpty && x != null && x.sesi.isNotEmpty;
+    final bisaIsi = ada && x.santri.isNotEmpty && tersimpan == null;
     final hadir = status.values.where((v) => v == 'H').length;
     final tidak = status.length - hadir;
+    Widget pesan(String teks, {bool ulang = false}) => Kartu(anak: [
+          Text(teks),
+          if (ulang) Padding(padding: const EdgeInsets.only(top: 12), child: FilledButton(onPressed: _muat, child: const Text('Coba lagi'))),
+        ]);
     return Scaffold(
-      appBar: AppBar(title: const Text('Absen Halaqah'), backgroundColor: hijau, foregroundColor: Colors.white),
-      body: memuat
-          ? const Center(child: CircularProgressIndicator())
-          : galat.isNotEmpty
-              ? _pesan(galat, ulang: true)
-              : x == null
-                  ? _pesan('Akun ini belum memegang halaqah. Kalau Anda menggantikan ustadz lain, isi lewat web.')
-                  : x.sesi.isEmpty
-                      ? _pesan(x.alasanLibur)
-                      : ListView(padding: const EdgeInsets.all(12), children: [
-                          Text('${x.nama} · ${fmtMasehi(x.tanggal)}', style: const TextStyle(fontWeight: FontWeight.w700)),
-                          if (x.sesi.length > 1)
-                            Padding(
-                              padding: const EdgeInsets.only(top: 10),
-                              child: SegmentedButton<String>(
-                                segments: [for (final s in x.sesi) ButtonSegment(value: s, label: Text(s))],
-                                selected: {sesi},
-                                showSelectedIcon: false,
-                                onSelectionChanged: (s) => _gantiSesi(s.first),
-                              ),
-                            ),
-                          const SizedBox(height: 10),
-                          if (sudahDiisi)
-                            Text('Absen $sesi sudah diisi. Koreksi lewat web.', key: const Key('sudah'), style: const TextStyle(color: hijau, fontWeight: FontWeight.w700)),
-                          Text([for (final k in statusAbsen) '${namaStatus[k]} ${status.values.where((v) => v == k).length}'].join(' · ')),
-                          const SizedBox(height: 8),
-                          for (final a in x.santri)
-                            Card(
-                              color: Colors.white,
-                              child: Padding(
-                                padding: const EdgeInsets.fromLTRB(12, 10, 8, 10),
-                                child: Row(children: [
-                                  Expanded(
-                                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                      Text(a.nama, style: const TextStyle(fontWeight: FontWeight.w600)),
-                                      Text(x.izin.contains(a.id) && !sudahDiisi ? 'Sedang izin · otomatis' : 'Kelas ${a.kelas}', style: const TextStyle(fontSize: 12)),
-                                    ]),
-                                  ),
-                                  for (final k in statusAbsen)
-                                    Padding(
-                                      padding: const EdgeInsets.only(left: 4),
-                                      child: InkWell(
-                                        key: Key('${a.id}-$k'),
-                                        onTap: sudahDiisi ? null : () => setState(() => status[a.id] = k),
-                                        borderRadius: BorderRadius.circular(12),
-                                        child: Container(
-                                          width: 40,
-                                          height: 44,
-                                          alignment: Alignment.center,
-                                          decoration: BoxDecoration(
-                                            color: status[a.id] == k ? _warnaStatus[k] : const Color(0xFFF0F4F2),
-                                            borderRadius: BorderRadius.circular(12),
-                                          ),
-                                          child: Text(k, style: TextStyle(fontWeight: FontWeight.w800, color: status[a.id] == k ? Colors.white : const Color(0xFF34463C))),
-                                        ),
-                                      ),
-                                    ),
-                                ]),
-                              ),
-                            ),
-                        ]),
+      body: Column(children: [
+        Kepala(
+          judul: 'Absen Halaqah',
+          sub: '${widget.namaGuru} · ${_tglRingkas(x?.tanggal ?? Data.sekarang())}',
+          bawah: x != null && x.sesi.length > 1 ? _pilihSesi(x.sesi) : null,
+        ),
+        Expanded(
+          child: memuat
+              ? const Center(child: CircularProgressIndicator())
+              : ListView(padding: const EdgeInsets.fromLTRB(12, 14, 12, 12), children: [
+                  if (galat.isNotEmpty)
+                    pesan(galat, ulang: true)
+                  else if (x == null)
+                    pesan('Akun ini belum memegang halaqah. Kalau Anda menggantikan ustadz lain, isi lewat web.')
+                  else if (x.sesi.isEmpty)
+                    pesan(x.alasanLibur)
+                  else if (tersimpan != null)
+                    ..._selesai(x)
+                  else
+                    Kartu(
+                      judul: '${x.santri.length} santri',
+                      kanan: InkWell(
+                        onTap: () => setState(() {
+                          for (final a in x.santri) {
+                            status[a.id] = x.izin.contains(a.id) ? 'I' : 'H';
+                          }
+                        }),
+                        child: const Padding(padding: EdgeInsets.symmetric(vertical: 8, horizontal: 4), child: Text('Semua hadir', style: TextStyle(color: hijau, fontSize: 13, fontWeight: FontWeight.w700))),
+                      ),
+                      anak: [_petunjuk(), _hitung(), for (final a in x.santri) _baris(x, a)],
+                    ),
+                ]),
+        ),
+      ]),
       bottomNavigationBar: !bisaIsi
           ? null
           : SafeArea(
               child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: FilledButton(
+                padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+                child: FilledButton.icon(
                   key: const Key('simpan'),
                   onPressed: menyimpan ? null : _simpan,
-                  style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
-                  child: Text('Simpan absen $sesi · $hadir hadir${tidak > 0 ? ', $tidak tidak' : ''}'),
+                  icon: const Icon(Icons.check, size: 19),
+                  style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
+                  label: Text('Simpan absen $sesi · $hadir hadir${tidak > 0 ? ', $tidak tidak' : ''}', style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w600)),
                 ),
               ),
             ),

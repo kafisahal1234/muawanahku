@@ -10,3 +10,4 @@ pubspec.lock
 .idea/
 uji/firestore.rules
 *.log
+/assets/huruf/

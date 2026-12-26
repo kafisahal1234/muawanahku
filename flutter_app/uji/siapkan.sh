@@ -14,4 +14,10 @@ sed -i.bak 's/IPHONEOS_DEPLOYMENT_TARGET = [0-9.]*;/IPHONEOS_DEPLOYMENT_TARGET =
 if [ -f ios/Podfile ]; then sed -i.bak "s/^# *platform :ios, .*/platform :ios, '15.0'/" ios/Podfile; fi
 sed -i.bak 's#<string>Muawanahqu</string>#<string>MuawanahQu</string>#' ios/Runner/Info.plist
 find ios -name '*.bak' -delete
+# Huruf Inter (sama dengan web), diambil dari Google Fonts saat membuat aplikasi.
+mkdir -p assets/huruf
+for W in 400 500 600 700; do
+  U=$(curl -fsS "https://fonts.googleapis.com/css?family=Inter:$W" | grep -o 'https://fonts.gstatic.com/[^)]*\.ttf' | head -1)
+  curl -fsS "$U" -o assets/huruf/inter-$W.ttf
+done
 flutter pub get
