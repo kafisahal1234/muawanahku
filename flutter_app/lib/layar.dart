@@ -74,7 +74,7 @@ class _LayarMasukState extends State<LayarMasuk> {
 
   @override
   Widget build(BuildContext context) => AnnotatedRegion(
-        value: SystemUiOverlayStyle.light,
+        value: SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent),
         child: Scaffold(
           body: ListView(padding: EdgeInsets.zero, children: [
             Container(
@@ -140,7 +140,7 @@ class _LayarUtamaState extends State<LayarUtama> {
   Widget build(BuildContext context) {
     final p = widget.p;
     return AnnotatedRegion(
-      value: SystemUiOverlayStyle.light,
+      value: SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent),
       child: Scaffold(
         extendBody: true,
         body: ListView(padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom + 96), children: tab == 'Akun' ? _akun(p) : _beranda(p)),
