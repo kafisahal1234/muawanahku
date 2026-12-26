@@ -28,6 +28,7 @@ async def main():
 
         async def masuk(u):
             await pg.goto(URL_DIST); await pg.evaluate("sessionStorage.clear(); localStorage.clear(); localStorage.setItem('mq:adzan','0')"); await pg.goto(URL_DIST + "#masuk"); await pg.reload(); await pg.wait_for_timeout(900)
+            if await pg.locator(".l3-buka").count(): await pg.click(".l3-buka"); await pg.wait_for_timeout(400)
             await pg.fill("input[autocomplete=username]", u); await pg.fill("input[type=password]", u + "123"); await pg.click("button[type=submit]"); await pg.wait_for_timeout(900)
             # tutup petunjuk pengguna baru bila muncul
             await pg.add_style_tag(content=".ptj,.toast{display:none!important}")
@@ -39,6 +40,7 @@ async def main():
             await t.click(timeout=5000); await pg.wait_for_timeout(500)
 
         await pg.goto(URL_DIST + "#masuk"); await pg.wait_for_timeout(1200); await foto("1-masuk")
+        if await pg.locator(".l3-buka").count(): await pg.click(".l3-buka"); await foto("1b-masuk-isian")
         await masuk("yudistira"); await foto("2-beranda")
         await gaya("beranda", [".hero", ".brand b", ".greet h2", ".chip", ".lift .card", ".tile-ic", ".tile-lb", ".bnav"])
         await tile("Tahfidz"); await foto("3-tahfidz", True)
