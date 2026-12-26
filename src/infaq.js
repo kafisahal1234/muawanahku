@@ -73,7 +73,7 @@ const ditutupHariIni = () => { try { return localStorage.getItem(LS_HARI) === ym
 export function KartuInfaq() {
   const [tutup, setTutup] = useState(ditutupHariIni); if (!infaqTampil()) return null;
   return html`${tutup ? null : html`<div class="inf-kartu"><button type="button" class="inf-buka" onClick=${() => nav.go("infaq")}><span class="inf-hati"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 20.6s-7.6-4.7-9.5-9.6A5.3 5.3 0 0 1 12 7.2 5.3 5.3 0 0 1 21.5 11C19.6 15.9 12 20.6 12 20.6z" /></svg></span><span class="inf-kt"><b>Infaq untuk MuawanahQu</b><small>Dukung pengembangan aplikasi</small></span><span class="inf-cta">Infaq</span></button>
-    <button type="button" class="inf-x" aria-label="Tutup, tampilkan lagi besok" onClick=${() => { try { localStorage.setItem(LS_HARI, ymdWib()); } catch (e) { } setTutup(true); }}><${Icon} n="x" s=${18} /></button></div>`}<${BarisTerbaru} />`;
+    <button type="button" class="inf-x" aria-label="Tutup, tampilkan lagi besok" onClick=${() => { try { localStorage.setItem(LS_HARI, ymdWib()); } catch (e) { } setTutup(true); }}><${Icon} n="x" s=${18} /></button></div>`}`;
 }
 // ---------- infaq terbaru: mk_infaqTampil/<id> {nama, jml, ts}, ditulis Admin saat uangnya ditandai masuk (infaq_admin.js); untuk ustadz, wali, dan tamu ----------
 export const TANPA_NAMA = "Hamba Allah";
@@ -84,10 +84,21 @@ function pemberi() {
   if (S.cloud && _untuk !== k) { if (_dengar) _dengar(); _untuk = k; S.data.infaqTampil = {}; _dengar = dengarTerbaru("infaqTampil", "ts", 50, (d, e) => { if (e || !d) return; S.data.infaqTampil = Object.fromEntries(d.map(x => [x.id, x])); segarkanTampilan(); }); }
   return all("infaqTampil").sort((a, b) => b.ts - a.ts);
 }
-const kapan = ts => { const h = Math.floor((Date.now() + 252e5) / 864e5) - Math.floor((ts + 252e5) / 864e5); return h <= 0 ? "Hari ini" : h === 1 ? "Kemarin" : h + " hari lalu"; };
-function BarisTerbaru() {
-  useApp(); const [buka, setBuka] = useState(false), l = S.ready ? pemberi() : [], x = l[0]; if (!x || Date.now() - x.ts > 7 * 864e5) return null; // baris hilang bila sepekan tidak ada infaq baru
-  return html`<button type="button" class="inf-baru" onClick=${() => setBuka(true)}><span class="inf-hati"><${Icon} n="heart" s=${18} /></span><span class="inf-kt"><b data-asli>${x.nama} berinfaq ${rp(x.jml)}</b><small>${kapan(x.ts)}. Jazakumullahu khairan</small></span><${Icon} n="right" s=${18} /></button>
+const kapan = ts => { const h = Math.floor((Date.now() + 252e5) / 864e5) - Math.floor((ts + 252e5) / 864e5); return h <= 0 ? "Hari ini" : h === 1 ? "Kemarin" : h <= 30 ? h + " hari lalu" : Math.floor(h / 30) + " bulan lalu"; };
+// Pemberitahuan kecil di halaman tab: muncul sebentar lalu hilang, paling banyak 3 infaq terbaru per putaran, diulang setelah jeda (permintaan pengguna 26 Des 2026: "bukan permanen", "bukan sekali doang"). Belum ada infaq = tidak muncul.
+const LAMA = 5500, SELA = 900, JEDA = 180e3; let putaran = 0, ditutup = false; // ditutup: sampai aplikasi dibuka lagi
+function PitaPemberi() {
+  useApp(); const [x, setX] = useState(null), [buka, setBuka] = useState(false), [ulang, setUlang] = useState(0), l = S.ready && infaqTampil() ? pemberi() : [], ada = l.length > 0, aktif = ada && !nav.top && !ditutup && !buka;
+  useEffect(() => {
+    if (!aktif) return; let w, i = 0; const jeda = window.__ujiJeda || JEDA;
+    const tampil = () => {
+      const y = all("infaqTampil").sort((a, b) => b.ts - a.ts)[i]; if (!y || i > 2) return setUlang(n => n + 1);
+      if (document.hidden || document.querySelector(".sheet-bg,.pd-bg")) { w = setTimeout(tampil, 5000); return; }
+      putaran = Date.now(); i++; setX(y); w = setTimeout(() => { setX(null); w = setTimeout(tampil, SELA); }, LAMA);
+    };
+    w = setTimeout(tampil, Math.max(3500, putaran ? putaran + jeda - Date.now() : 0)); return () => { clearTimeout(w); setX(null); };
+  }, [aktif, ulang]);
+  return html`${x && aktif ? html`<div class="inf-pita" key=${x.id} role="status"><button type="button" class="inf-baru" onClick=${() => setBuka(true)}><span class="inf-hati"><${Icon} n="heart" s=${18} /></span><span class="inf-kt"><b data-asli>${x.nama} berinfaq ${rp(x.jml)}</b><small>${kapan(x.ts)}. Jazakumullahu khairan</small></span></button><button type="button" class="inf-x" aria-label="Tutup" onClick=${() => { ditutup = true; setX(null); }}><${Icon} n="x" s=${18} /></button></div>` : null}
     ${buka ? html`<${Sheet} open=${true} title="Infaq terbaru" onClose=${() => setBuka(false)}><div class="inf-orang">${l.slice(0, 50).map(y => html`<div key=${y.id}><span><b data-asli>${y.nama}</b><small>${kapan(y.ts)}</small></span><b>${rp(y.jml)}</b></div>`)}</div><${Btn} onClick=${() => { setBuka(false); nav.go("infaq"); }}>Ikut berinfaq</${Btn}></${Sheet}>` : null}`;
 }
 const LS_KALI = "mq:infaq-kali", MAKS = 3; // jumlah pop-up hari ini di perangkat ini: "2026-12-25:2"
@@ -95,7 +106,8 @@ const kaliIni = () => { try { const [h, n] = (localStorage.getItem(LS_KALI) || "
 // menu tamu memisahkan Fiqih dan Kitab (`maktabah`)
 const MENU = ["kuis", "fiqih", "tajwid"], sudah = new WeakSet(); // satu kali tiap menu dibuka; kembali dari halaman di dalamnya tidak dihitung membuka lagi
 const kecil = () => { const g = idGol(); return !sudahPilih() || g === "balita" || g === "anak"; }; // Games mode Balita dan Anak-anak: tanpa ajakan
-export function LembarInfaq() {
+export const LembarInfaq = () => html`<${PitaPemberi} /><${Ajakan} />`;
+function Ajakan() {
   useApp(); const [buka, setBuka] = useState(false), t = nav.top, boleh = !!t && (MENU.includes(t.screen) || (t.screen === "maktabah" && tamu() && nav.depth === 1)) && !sudah.has(t) && kaliIni() < MAKS && infaqTampil() && !(t.screen === "kuis" && kecil()) && (!LOKAL || window.__ujiInfaq);
   useEffect(() => {
     if (!boleh) return; const w = setTimeout(() => { if (nav.top !== t || document.querySelector(".sheet-bg,.pd-bg")) return; sudah.add(t); try { localStorage.setItem(LS_KALI, ymdWib() + ":" + (kaliIni() + 1)); } catch (e) { } setBuka(true); }, 700);
