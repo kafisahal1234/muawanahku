@@ -9052,3 +9052,9 @@ html[data-tema=gelap] .dz-kat b{color:#EDEDED}html[data-tema=gelap] .dz-kat smal
 html[data-tema=gelap] .dz-kunci p button{background:#1E1E1E;border-color:#3A3A3A;color:#E4E9E6}html[data-tema=gelap] .dz-kunci-x{background:#262B28;color:#5FD39A}
 @media (min-width:900px){.dz-kat-l{display:grid;grid-template-columns:1fr 1fr}}
 .inf-guna p+p{margin-top:10px}
+/* nama pemberi infaq: muncul sebentar di atas tab bawah lalu hilang */
+.inf-pita{position:fixed;z-index:60;left:14px;right:14px;bottom:calc(var(--safe-b,env(safe-area-inset-bottom,0px)) + 92px);max-width:420px;margin:0 auto;border-radius:16px;box-shadow:0 8px 24px rgba(20,40,30,.2);animation:infPita 5.5s ease both}
+.inf-pita .inf-baru{margin:0;padding-right:44px}.inf-pita .inf-x{color:#6B4E10}html[data-tema=gelap] .inf-pita .inf-x{color:#D3BE88}
+@keyframes infPita{0%{opacity:0;transform:translateY(14px)}7%,92%{opacity:1;transform:none}100%{opacity:0;transform:translateY(8px)}}
+@media(min-width:900px){.inf-pita{left:auto;right:28px;bottom:28px;width:380px}}
+@media(prefers-reduced-motion:reduce){.inf-pita{animation:none}}
