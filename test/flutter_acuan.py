@@ -45,7 +45,7 @@ async def main():
         await gaya("beranda", [".hero", ".brand b", ".greet h2", ".chip", ".lift .card", ".tile-ic", ".tile-lb", ".bnav"])
         await tile("Tahfidz"); await foto("3-tahfidz", True)
         await gaya("tahfidz", [".sub-h", ".card", ".stats", ".stat", ".stat b", ".stat span", ".tiles", ".tile", ".tile-ic", ".tile-lb", ".row", ".av", ".row-t b", ".row-t small", ".pill"])
-        await tile("Absen"); await foto("4-absen")
+        await tile("Absen Halaqah"); await foto("4-absen")
         await gaya("absen", ["body", ".sub-h", ".sub-t h1", ".sub-t p", ".back", ".sub-h .seg", ".sub-h .seg button.on", ".sub-h .seg button:not(.on)", ".wrap", ".card", ".card-h h3", ".link", ".absen-pet", ".minis .pill", ".absen-row", ".ab9-isi", ".ab9-av", ".ab9-nm b", ".ab9-nm small", ".sp", ".absen-row button:last-child", ".sticky-act", ".sticky-act .btn"])
         await pg.locator(".ab9-nm").first.click(); await foto("5-absen-diubah")
         await pg.click("text=Simpan absen"); await foto("6-absen-tersimpan")
