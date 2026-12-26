@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v20.5", tgl: "26 Des 2026", penting: true,
+    staf: ["Dzikir & Doa bertambah: 52 doa, 2 rangkaian wirid, dan tab baru Kalam berisi nasihat ulama, semuanya dari kitab di aplikasi.", "Mencari doa lebih mudah: pakai kata sehari-hari seperti galau, duit, pinjol, atau hafalan, atau ketuk kata kunci yang sudah disediakan.", "Halaman Dzikir & Doa lebih ringkas: kartu dzikir jadi satu baris dan kategori doa jadi daftar."],
+    wali: ["Dzikir & Doa bertambah: 52 doa, 2 rangkaian wirid, dan tab baru Kalam berisi nasihat ulama, semuanya dari kitab di aplikasi.", "Mencari doa lebih mudah: pakai kata sehari-hari seperti galau, duit, pinjol, atau hafalan, atau ketuk kata kunci yang sudah disediakan.", "Halaman Dzikir & Doa lebih ringkas: kartu dzikir jadi satu baris dan kategori doa jadi daftar."] },
   { v: "v20.4", tgl: "26 Des 2026", penting: false,
     staf: ["Kalimat pada kartu infaq di Beranda diperjelas."],
     wali: ["Kalimat pada kartu infaq di Beranda diperjelas."] },

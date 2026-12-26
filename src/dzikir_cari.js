@@ -16,7 +16,7 @@ const KUNCI_JUDUL = {
   "Keluarga penyejuk hati": "jodoh pasangan suami istri anak nakal saleh rumah tangga", "Doa istikharah": "jodoh pilihan bingung memilih lamaran kerja", "Mendoakan pengantin": "nikah menikah jodoh kondangan walimah", "Keturunan yang mendirikan sholat": "anak nakal malas sholat saleh",
   "Doa Nabi Zakariya memohon keturunan": "momongan belum punya anak hamil", "Doa Nabi Musa saat membutuhkan": "jodoh kerja lamaran pekerjaan rezeki", "Kecukupan dengan yang halal": "duit uang gaji kerja utang", "Dzikir ketika masuk pasar / tempat usaha": "jualan dagang toko warung bisnis",
   "Terhindar dari lilitan utang": "pinjaman pinjol cicilan", "Perlindungan pagi dan petang": "sihir santet jin setan guna", "Berlindung dengan kalimat Allah": "sihir santet jin setan hewan ular serangga", "Doa tolak bala": "sihir wabah bencana musibah",
-  "Memohon kemudahan urusan": "lancar sulit kerja ujian sukses", "Cukuplah Allah bagi kami": "dizalimi difitnah musuh takut", "Doa ketika sedih dan gelisah": "galau stres patah hati overthinking susah tidur", "Melihat orang tertimpa musibah": "kecelakaan bencana cacat",
+  "Memohon kemudahan urusan": "lancar sulit kerja ujian sukses", "Cukuplah Allah bagi kami": "dizalimi difitnah musuh takut", "Doa ketika sedih dan gelisah": "galau stres patah hati overthinking susah tidur", "Melihat orang tertimpa musibah": "bencana cacat",
 };
 // kata yang hanya pengantar kalimat, tidak ikut dicari
 const BUANG = new Set(("doa doanya doaku berdoa zikir bacaan baca membaca dibaca apa apakah yang untuk buat ketika saat waktu kalau jika bila mau ingin akan sedang lagi agar supaya biar " +
