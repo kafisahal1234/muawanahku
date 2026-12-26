@@ -55,3 +55,33 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: gambar-uji, path: hasil-asli, retention-days: 7 }
+
+  web:
+    # Gambar beranda web dengan data fiktif yang sama, sebagai contoh tampilan.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: npm ci --no-audit --no-fund
+      - run: python3 -m pip install --quiet pillow playwright && python3 -m playwright install --with-deps chromium
+      - run: python3 build.py
+      - name: Gambar beranda web
+        run: |
+          mkdir -p hasil-asli
+          python3 -m http.server 8765 -d dist >/dev/null 2>&1 &
+          sleep 2
+          PYTHONPATH=test/pwseed python3 android-asli/uji/web.py
+      - name: Gambar (tertulis di catatan)
+        run: |
+          python3 - <<'PY'
+          import base64, glob, io, os
+          from PIL import Image
+          for f in sorted(glob.glob("hasil-asli/*.png")):
+              g = Image.open(f).convert("RGB"); g.thumbnail((412, 915)); b = io.BytesIO(); g.save(b, "JPEG", quality=70)
+              t = base64.b64encode(b.getvalue()).decode()
+              for i in range(0, len(t), 4000): print("GAMBAR", os.path.basename(f)[:-4], t[i:i + 4000])
+          PY
