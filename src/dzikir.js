@@ -61,7 +61,7 @@ function gabung(d, kt) {
     pindah[`kitab/${g.id}/${i}`] = `doa/${t.id}/${t.isi.length}`; t.isi.push(it);
   }));
   pindahkan(pindah);
-  // v20.5 tambahan dari kitab-kitab lain: selalu di akhir kategori supaya nomor simpanan lama tidak bergeser
+  // v20.6 tambahan dari kitab-kitab lain: selalu di akhir kategori supaya nomor simpanan lama tidak bergeser
   const lain = {};
   (kt.tambah || []).forEach(({ ke, isi }) => { if (ke.startsWith("koleksi:")) (lain[ke.slice(8)] = lain[ke.slice(8)] || []).push(isi); else (sub.find(x => x.id === ke) || sub[0]).isi.push(isi); });
   const koleksi = d.koleksi.map(k => (k === doa ? Object.assign({}, doa, { sub, rujukKitab: kt.rujuk }) : lain[k.id] ? Object.assign({}, k, { isi: [...k.isi, ...lain[k.id]] }) : k));
@@ -143,7 +143,7 @@ function semuaBacaan(d) {
   return out;
 }
 const judulBacaan = (it, k) => (k === "asmaul-husna" ? `${it.latin}${it.arti ? " · " + it.arti : ""}` : it.judul || "");
-// v20.5 kategori doa: daftar ringkas berkelompok (bukan kotak-kotak)
+// v20.6 kategori doa: daftar ringkas berkelompok (bukan kotak-kotak)
 const KELOMPOK = [["Sehari-hari", ["keseharian", "rezeki", "ilmu", "santri", "perjalanan", "kesehatan"]], ["Hati & kesulitan", ["mustajab", "sedih", "tolak-bala", "diri"]],
   ["Ibadah & Al-Qur'an", ["shalat", "wudhu", "waktu", "baca-quran", "haji", "para-nabi"]], ["Keluarga", ["rumah-tangga", "hamil", "kematian"]]];
 const BarisK = ({ ikon, judul, n, onClick }) => html`<button type="button" class="dz-kat" onClick=${onClick}><${Icon} n=${ikon || "doa"} s=${20} /><b>${judul}</b><small>${n}</small><${Icon} n="right" s=${17} /></button>`;
@@ -152,7 +152,7 @@ const BarisN = ({ no, judul, sub, onClick, cek }) => html`<button type="button" 
 const KotakCari = ({ v, set, ph, fokus }) => html`<label class="dz-cari"><${Icon} n="search" s=${19} /><input type="search" value=${v} placeholder=${ph} aria-label=${ph} onFocus=${fokus} onInput=${e => set(e.target.value)} />${v ? html`<button type="button" aria-label="Hapus pencarian" onClick=${() => set("")}><${Icon} n="x" s=${16} /></button>` : null}</label>`;
 const Daftar = ({ daftar }) => html`<div class="dz-daftar">${daftar.map((x, j) => html`<${BarisN} key=${kunciB(x.k, x.s, x.i)} no=${j + 1} judul=${judulBacaan(x.it, x.k)} sub=${x.grup} onClick=${() => nav.go("dzikirBaca", { k: x.k, s: x.s, i: x.i })} />`)}</div>`;
 const CONTOH = ["mau tidur", "kalau sakit", "orang tua", "rezeki", "sedih", "naik kendaraan", "mau ujian", "hutang"];
-// kata kunci siap ketuk (v20.5): muncul saat kolom cari dibuka
+// kata kunci siap ketuk (v20.6): muncul saat kolom cari dibuka
 export const KATA_KUNCI = [["Harian", ["bangun tidur", "mau tidur", "makan", "kamar mandi", "keluar rumah", "berpakaian", "hujan", "naik motor"]],
   ["Belajar", ["mau ujian", "hafalan", "belajar", "guru", "malas"]], ["Hati", ["sedih", "gelisah", "marah", "takut", "tenang", "taubat", "sabar"]],
   ["Rezeki & urusan", ["rezeki", "hutang", "kerja", "urusan lancar", "istikharah"]], ["Keluarga", ["orang tua", "anak", "jodoh", "hamil", "jenazah", "ziarah kubur"]],
@@ -289,7 +289,7 @@ function Bacaan({ it, i, atur, hit, onHitung, asmaul, fokus }) {
     ${it.fadh ? html`<div class="dz-fadh"><b>Keutamaan & dalil</b><p>${it.fadh}</p></div>` : null}
     ${it.cara ? html`<div class="dz-cara"><b>Waktu & cara membaca</b><p>${it.cara}</p></div>` : null}
     ${it.lengkap ? html`<details class="dz-hadits" open=${!it.arti}><summary>Hadits lengkapnya</summary><${Arab} t=${it.lengkap.ar} /><p class="dz-ti">${it.lengkap.tr}</p></details>` : null}
-    ${it.kitab ? html`<button type="button" class="dz-buka" onClick=${() => nav.go("maktabahBaca", { k: it.kitab.id, n: it.kitab.fasal, b: it.kitab.blok })}><${Icon} n="book" s=${17} /><span>Buka di kitabnya<small>${it.kitab.bab}</small></span><${Icon} n="right" s=${17} /></button>` : null}
+    ${it.kitab ? html`<button type="button" class="dz-buka" onClick=${() => nav.go("maktabahBaca", { k: it.kitab.id, n: it.kitab.fasal, b: it.kitab.blok, tr: 1, pas: { ar: it.arab || it.lengkap.ar, tr: it.arti } })}><${Icon} n="book" s=${17} /><span>Buka di kitabnya<small>${it.kitab.bab}</small></span><${Icon} n="right" s=${17} /></button>` : null}
     ${it.baca && it.baca.length ? html`<div class="dz-rujuk-a"><span>Sumber penjelasan</span>${it.baca.map((u, j) => { const nm = namaSitus(u), ke = it.baca.slice(0, j + 1).filter(v => namaSitus(v) === nm).length; return html`<a href=${u} target="_blank" rel="noopener noreferrer">${ke > 1 ? `${nm} ${ke}` : nm}<${Icon} n="external" s=${13} /></a>`; })}</div>` : null}
     ${fokus && !it.hadits && !it.kitab && it.judul ? html`<${ArtikelDiDoa} judul=${it.judul} />` : null}
     <div class="dz-item-k"><span class="dz-src">${it.sumber || (it.quran ? "Al-Qur'an Kemenag" : "")}</span>
