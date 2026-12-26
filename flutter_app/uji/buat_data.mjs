@@ -38,6 +38,8 @@ o += "\n// mushaf\nconst urutanJuz = <int>[" + D.urutanJuz.join(", ") + "];\n";
 o += "const namaSurah = <String>[" + D.surah.map(q).join(", ") + "];\n";
 o += "const jumlahAyat = <int>[" + D.ayah.join(", ") + "];\n";
 o += "const halamanMushaf = <List<int>>[\n" + D.pages.map(p => `[${p.join(",")}]`).join(",\n") + ",\n];\n";
+const BL = new Function(bersih(baca("src/bantuan_layar.js")) + "\nreturn BANTUAN_LAYAR")();
+o += "\n/// isi tombol \"?\" tiap layar (src/bantuan_layar.js)\nconst bantuanLayar = <String, (String, List<String>)>{\n" + ["tahfidz", "absenHalaqah", "setorList", "ziyadah", "murojaah", "manzilList", "manzil", "tasmiList", "tasmi"].map(k => `  ${q(k)}: (${q(BL[k][0])}, [${BL[k][1].map(q).join(", ")}]),\n`).join("") + "};\n";
 fs.writeFileSync(R + "flutter_app/lib/data_web.dart", o);
 
 // ---- acuan uji: jadwal sholat & tanggal Hijriah hasil kode web

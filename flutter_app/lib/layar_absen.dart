@@ -10,10 +10,6 @@ import 'layar.dart';
 import 'layar_setoran.dart';
 import 'waktu.dart';
 
-const _bulanPendek = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
-const _hari = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Ahad'];
-String _tglRingkas(DateTime t) => '${_hari[t.weekday - 1]}, ${t.day} ${_bulanPendek[t.month - 1]} ${t.year}';
-
 /// Jam WIB "05.30" dari cap waktu milidetik.
 String _jam(int? ms) {
   if (ms == null) return '';
@@ -132,7 +128,7 @@ class _LayarTahfidzState extends State<LayarTahfidz> {
     final x = h;
     return Scaffold(
       body: Column(children: [
-        Kepala(judul: 'Tahfidz', sub: x == null ? null : '${x.nama} · ${x.santri.length} santri'),
+        Kepala(judul: 'Tahfidz', bantuan: 'tahfidz', sub: x == null ? null : '${x.nama} · ${x.santri.length} santri'),
         Expanded(
           child: ListView(padding: const EdgeInsets.fromLTRB(12, 14, 12, 12), children: [
             if (galat.isNotEmpty) Kartu(anak: [Text(galat), TextButton(onPressed: _muat, child: const Text('Coba lagi'))]),
@@ -239,7 +235,7 @@ class _LayarAbsenState extends State<LayarAbsen> {
   }
 
   Widget _pilihSesi(List<String> daftar) => Container(
-        margin: const EdgeInsets.fromLTRB(12, 4, 12, 8),
+        margin: const EdgeInsets.fromLTRB(12, 2, 12, 6),
         padding: const EdgeInsets.all(3),
         decoration: BoxDecoration(color: hijauTua, borderRadius: BorderRadius.circular(12)),
         child: Row(children: [
@@ -390,7 +386,8 @@ class _LayarAbsenState extends State<LayarAbsen> {
       body: Column(children: [
         Kepala(
           judul: 'Absen Halaqah',
-          sub: '${widget.namaGuru} · ${_tglRingkas(x?.tanggal ?? Data.sekarang())}',
+          bantuan: 'absenHalaqah',
+          sub: '${widget.namaGuru} · ${tglRingkas(x?.tanggal ?? Data.sekarang())}',
           bawah: x != null && x.sesi.length > 1 ? _pilihSesi(x.sesi) : null,
         ),
         Expanded(

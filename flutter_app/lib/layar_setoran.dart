@@ -12,8 +12,8 @@ const judulSetor = {'ziyadah': 'Ziyadah', 'murojaah': 'Murojaah', 'manzil': 'Man
 
 String get hariIni => ymd(Data.sekarang());
 DateTime _tgl(String s) => DateTime.parse('${s}T00:00:00Z');
-String tglPanjang(String s) => fmtMasehi(_tgl(s));
-String _tglPendek(String s) => fmtMasehi(_tgl(s)).split(', ').last.replaceFirst(RegExp(r' \d{4}$'), '');
+String tglPanjang(String s) => tglRingkas(_tgl(s));
+String _tglPendek(String s) => tglPendek(_tgl(s));
 
 /// Alasan layar ini tertutup hari ini; null = terbuka.
 String? tertutup(Tahfidz t, String jenis) {
@@ -90,9 +90,9 @@ mixin _Muat<W extends StatefulWidget> on State<W> {
     muat();
   }
 
-  Widget kerangka(String judul, String? sub, List<Widget> Function() isi, {Widget? bawahKepala, Widget? tombol}) => Scaffold(
+  Widget kerangka(String judul, String? sub, List<Widget> Function() isi, {Widget? bawahKepala, Widget? tombol, String? bantuan}) => Scaffold(
         body: Column(children: [
-          Kepala(judul: judul, sub: sub, bawah: bawahKepala),
+          Kepala(judul: judul, sub: sub, bawah: bawahKepala, bantuan: bantuan),
           Expanded(
             child: memuat
                 ? const Center(child: CircularProgressIndicator())
@@ -147,7 +147,7 @@ class _DaftarSetorState extends State<DaftarSetor> with _Muat<DaftarSetor> {
     final sudah = [for (final s in data) if (selesai(s)) s];
     return kerangka(
       tgl == hariIni ? judul : '$judul susulan',
-      '${x.halaqah.nama} · ${_tglPendek(tgl)} · ${sudah.length}/${x.santri.length} sudah setor',
+      '${x.halaqah.nama} · ${tglPanjang(tgl)} · ${sudah.length}/${x.santri.length} sudah setor',
       () => [
         Kartu(judul: 'Belum setor (${belum.length})', anak: [
           if (belum.isEmpty) Text('Semua santri sudah setor ${judul.toLowerCase()}. Alhamdulillah.'),
@@ -179,6 +179,7 @@ class _DaftarSetorState extends State<DaftarSetor> with _Muat<DaftarSetor> {
             for (final s in iqra) Baris(nama: s.santri.nama, sub: 'Hafalan ${s.h.jumlah}', ketuk: () => _buka(s)),
           ]),
       ],
+      bantuan: 'setorList',
       bawahKepala: pilih.length > 1 ? Pilihan(nilai: tgl, butir: {for (final p in pilih) p: p == hariIni ? 'Hari ini' : (p == tambahHari(hariIni, -1) ? 'Kemarin' : _tglPendek(p))}, ganti: (v) => setState(() => tanggal = v)) : null,
     );
   }
@@ -203,7 +204,7 @@ class _DaftarSetorState extends State<DaftarSetor> with _Muat<DaftarSetor> {
         ));
       }
     }
-    return kerangka('Manzil', 'Pekan ${_tglPendek(wk)} – ${_tglPendek(tambahHari(wk, 5))} · rekap ziyadah Senin–Jumat', () => [
+    return kerangka(bantuan: 'manzilList', 'Manzil', 'Pekan ${_tglPendek(wk)} – ${_tglPendek(tambahHari(wk, 5))} · rekap ziyadah Senin–Jumat', () => [
           const Padding(padding: EdgeInsets.only(bottom: 10), child: Text('Rentang manzil otomatis dari ziyadah Senin–Jumat. Belum lulus = ziyadah pekan depan terkunci.', style: TextStyle(fontSize: 13, color: redup))),
           Kartu(judul: 'Daftar manzil', anak: baris.isEmpty ? [const Text('Belum ada ziyadah pekan ini, jadi belum ada manzil.')] : baris),
         ]);
@@ -212,7 +213,7 @@ class _DaftarSetorState extends State<DaftarSetor> with _Muat<DaftarSetor> {
   Widget _tasmi(Tahfidz x) {
     final siap = [for (final s in x.santri) if (s.h.siapTasmi) s];
     final tunda = [for (final s in x.santri) if (s.h.belumTasmi.isNotEmpty) s];
-    return kerangka('Tasmi\'', 'Halaqah ${widget.namaGuru} · ${siap.length} santri siap tasmi\'', () => [
+    return kerangka(bantuan: 'tasmiList', 'Tasmi\'', 'Halaqah ${widget.namaGuru} · ${siap.length} santri siap tasmi\'', () => [
           Kartu(judul: 'Siap tasmi\'', anak: [
             if (siap.isEmpty) const Text('Belum ada santri yang menyelesaikan juz. Coba input ziyadah sampai akhir juz.'),
             for (final s in siap)
@@ -361,6 +362,15 @@ class _InputSetorState extends State<InputSetor> with _Muat<InputSetor> {
         ]),
       ]);
 
+  Widget _cepat(String teks, VoidCallback ketuk) => InkWell(
+        borderRadius: BorderRadius.circular(18),
+        onTap: ketuk,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), border: Border.all(color: const Color(0xFFC9D7CE), width: 1.5)),
+          child: Text(teks, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: tinta)),
+        ),
+      );
   Widget _label(String x) => Padding(padding: const EdgeInsets.only(top: 6, bottom: 6), child: Text(x, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700)));
   Widget _kecil(String x) => Padding(padding: const EdgeInsets.only(top: 6), child: Text(x, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: redup)));
   Widget _kv(String a, String b) => Padding(
@@ -481,6 +491,7 @@ class _InputSetorState extends State<InputSetor> with _Muat<InputSetor> {
     }
 
     return kerangka(
+      bantuan: 'ziyadah',
       susul ? 'Ziyadah Susulan' : 'Input Ziyadah',
       '${widget.namaGuru} · ${susul ? 'untuk ${_tglPendek(tgl)}' : '$sesi · ${tglPanjang(hariIni)}'}',
       () => [
@@ -493,12 +504,12 @@ class _InputSetorState extends State<InputSetor> with _Muat<InputSetor> {
             _label('Jumlah baris ziyadah'),
             Penghitung(key: const Key('baris'), nilai: n, min: 0, maks: sisa, ganti: (v) => setState(() => baris = v)),
             const SizedBox(height: 8),
-            Wrap(spacing: 6, children: [
+            Wrap(spacing: 6, runSpacing: 6, children: [
               for (final q in const [5, 10, 15, 30, 50])
-                if (q <= sisa) OutlinedButton(onPressed: () => setState(() => baris = q), child: Text('$q baris')),
-              OutlinedButton(onPressed: () => setState(() => baris = sisa), child: const Text('Sampai akhir juz')),
+                if (q <= sisa) _cepat('$q baris', () => setState(() => baris = q)),
+              _cepat('Sampai akhir juz', () => setState(() => baris = sisa)),
             ]),
-            _kecil('Sisa Juz ${h.aktif}: $sisa baris (1 halaman = 15 baris).'),
+            _kecil('Ketik langsung angkanya. Sisa Juz ${h.aktif}: $sisa baris (1 halaman = 15 baris).'),
             Container(
               margin: const EdgeInsets.only(top: 10),
               padding: const EdgeInsets.all(12),
@@ -525,6 +536,7 @@ class _InputSetorState extends State<InputSetor> with _Muat<InputSetor> {
     final lulus = nilaiDari(salah) >= kkm;
     final sesi = namaSesiSekarang(hariIni, Data.sekarang().hour, t!.halaqah.kalender);
     return kerangka(
+      bantuan: 'murojaah',
       'Input Murojaah',
       '${widget.namaGuru} · ${tglPanjang(hariIni)}',
       () => [
@@ -560,6 +572,7 @@ class _InputSetorState extends State<InputSetor> with _Muat<InputSetor> {
     final m = manzilPekan(x.setoran, wk);
     final lulus = nilaiDari(salah) >= kkm;
     return kerangka(
+      bantuan: 'manzil',
       'Setor Manzil',
       'Pekan ${_tglPendek(wk)} – ${_tglPendek(tambahHari(wk, 5))}',
       () => [
@@ -592,6 +605,7 @@ class _InputSetorState extends State<InputSetor> with _Muat<InputSetor> {
     final nx = urutanJuzBerikut(h);
     final lulus = nilaiDari(salah) >= kkm;
     return kerangka(
+      bantuan: 'tasmi',
       'Tasmi\'',
       'Juz $z · ${tglPanjang(hariIni)}',
       () => [
