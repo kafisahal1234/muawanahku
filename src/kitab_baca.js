@@ -112,12 +112,13 @@ const cocokPola = (v, l) => { if (!v) return []; let re; try { re = new RegExp(v
 
 // ---------- satu fasal ----------
 const UK_MIN = 20, UK_MAKS = 56;
-export function KitabFasal({ k, n, b }) {
+export function KitabFasal({ k, n, b, pas }) {
+  const rj = t => (t && pas && !pas.ar && pas.tr && pas.tr.includes(t) ? " kb-rj" : ""); // penjelasan yang dirujuk jawaban: diberi stabilo
   useApp(); useTemaKitab();
   const d = useKitab(k), ujung = useRef(null), [ukAr, setUkAr] = useState(() => LS.baca("mq:kb-ukar", 26));
   useEffect(() => { if (d) LS.tulis("mq:kb-akhir:" + k, n);
-    const el = b && d ? document.getElementById("bait-" + b) : null;
-    if (el) { setTimeout(() => { try { el.scrollIntoView({ block: "center" }); el.classList.add("kb-sorot"); setTimeout(() => el.classList.remove("kb-sorot"), 2600); } catch (e) { } }, 60); }
+    const el = d ? (b ? document.getElementById("bait-" + b) : document.querySelector(".kb-rj")) : null;
+    if (el) { setTimeout(() => { try { el.scrollIntoView({ block: "center" }); if (b) { el.classList.add("kb-sorot"); setTimeout(() => el.classList.remove("kb-sorot"), 2600); } } catch (e) { } }, 60); }
     else try { window.scrollTo(0, 0); } catch (e) { } }, [n, b, !!d]);
   useEffect(() => { // ditandai sudah dibaca saat bagian akhir fasal terlihat
     const el = ujung.current; if (!el || !d || typeof IntersectionObserver === "undefined") return;
@@ -149,7 +150,7 @@ export function KitabFasal({ k, n, b }) {
       ${baitObj(f) ? html`
       ${(f.jelas || []).map(([j, t]) => html`<section class="kb-pengantar"><header>${j}</header><p>${t}</p></section>`)}
       <p class="bt-label">${f.bait.length} bait · baca Arabnya, lalu arti dan penjelasannya</p>
-      ${f.bait.map(x => html`<section class="kb-bt" id=${"bait-" + x.no}>
+      ${f.bait.map(x => html`<section class=${"kb-bt" + (+b === +x.no ? " rujuk" : "")} id=${"bait-" + x.no}>
         <header><span class="kb-bt-no">${x.no}</span>Bait ${x.no}</header>
         <p class="kb-bait" dir="rtl"><span>${x.a[0]}</span><span>${x.a[1]}</span></p>
         <p class="kb-bt-arti"><b>Artinya:</b> ${x.t}</p>
@@ -161,13 +162,13 @@ export function KitabFasal({ k, n, b }) {
         ${(f.bait ? f.bait : [f.ar]).map(t => Array.isArray(t) ? html`<p class="kb-bait" dir="rtl"><span>${t[0]}</span><span>${t[1]}</span></p>` : html`<p class="kb-ar" dir="rtl">${t}</p>`)}
       </section>
       ${f.tr ? html`<section class="kb-arti"><header>Terjemahan</header><p>${f.tr}</p></section>` : null}`}
-      ${(f.jelas || []).map(([j, t]) => html`<section class="kb-pengantar"><header>${j}</header><p>${t}</p></section>`)}`}
+      ${(f.jelas || []).map(([j, t]) => html`<section class="kb-pengantar"><header>${j}</header><p><span class=${rj(t)}>${t}</span></p></section>`)}`}
 ${f.tj && _bukaTj ? html`<button type="button" class="fq-teks-buka kb-asli kb-tj" onClick=${() => _bukaTj(f.tj)}><span><b>Pelajari lebih lengkap di Pelajaran Tajwid</b><small>Penjelasan bergambar, contoh ayat, dan latihan</small></span>Buka <${Icon} n="right" s=${15} /></button>` : null}
 
       ${(f.poin || []).length ? html`<section class="kb-rinci"><header><${Icon} n="list" s=${15} /> Penjelasan satu per satu</header>
-        <ol>${f.poin.map(([ar, j, t], x) => html`<li><span class="kb-no">${x + 1}</span><div><p class="kb-p-j"><b>${j}</b>${ar ? html`<span dir="rtl">${ar}</span>` : null}</p>${t ? html`<p>${t}</p>` : null}</div></li>`)}</ol></section>` : null}
+        <ol>${f.poin.map(([ar, j, t], x) => html`<li><span class="kb-no">${x + 1}</span><div><p class="kb-p-j"><b>${j}</b>${ar ? html`<span dir="rtl">${ar}</span>` : null}</p>${t ? html`<p><span class=${rj(t)}>${t}</span></p>` : null}</div></li>`)}</ol></section>` : null}
 
-      ${(f.ingat || []).length ? html`<section class="kb-ingat"><header><${Icon} n="sparkle" s=${15} /> Perlu diingat</header><ul>${f.ingat.map(t => html`<li>${t}</li>`)}</ul></section>` : null}
+      ${(f.ingat || []).length ? html`<section class="kb-ingat"><header><${Icon} n="sparkle" s=${15} /> Perlu diingat</header><ul>${f.ingat.map(t => html`<li><span class=${rj(t)}>${t}</span></li>`)}</ul></section>` : null}
 
       ${d.id === "safinah" && SYARAH_SAFINAH[f.n] != null ? html`<button type="button" class="fq-teks-buka kb-asli" onClick=${() => nav.go("maktabahBaca", { k: "kasyifah", n: SYARAH_SAFINAH[f.n], tr: 1 })}><span><b>Baca syarahnya: Kasyifatus Saja</b><small>Teks Arab berharakat dan terjemah per paragraf</small></span>Buka <${Icon} n="right" s=${15} /></button>` : null}
       

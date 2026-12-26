@@ -9018,3 +9018,13 @@ html[data-tema=gelap] .login.lg3.pc .l3-kotak{background:#1B2620;border-color:#2
 .login.lg3 .l3-bawah{margin-top:2px;gap:0 24px}
 html.lg3-kunci,html.lg3-kunci body,html.lg3-kunci .app{background:#fff}html.lg3-kunci[data-tema=gelap],html.lg3-kunci[data-tema=gelap] body,html.lg3-kunci[data-tema=gelap] .app{background:#141B17}
 .login.lg3.ketik:not(.pc) .l3-panel{padding-bottom:76px}
+
+/* v20.5 stabilo sementara untuk bagian kitab yang dirujuk (tanda_rujuk.js) */
+.mk-baca .mk-w.rj,.mk-baca .mk-w.mk-matan.hl{color:#111!important}
+.mk-rt,.kb-rj{background:#FFE27A;color:#111;border-radius:4px;padding:1px 2px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.kb-bt.rujuk .kb-bait span{background:#FFD43B;color:#111;border-radius:6px}
+.kb-bt.rujuk{box-shadow:0 0 0 2px #E0A526}
+.mk-ruj{position:fixed;left:50%;bottom:calc(74px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:26;display:flex;align-items:center;border-radius:99px;background:#FFD43B;color:#2B2205;box-shadow:0 4px 14px rgba(0,0,0,.22);white-space:nowrap}
+.mk-ruj button{min-height:44px;border:0;background:none;color:inherit;font:inherit;font-size:14px;font-weight:800;padding:0 4px 0 18px;cursor:pointer;display:flex;align-items:center}
+.mk-ruj button.x{padding:0 14px 0 10px}
+html[data-tema=gelap] .mk-rt,html[data-tema=gelap] .kb-rj{background:#F2CB4B;color:#111}
