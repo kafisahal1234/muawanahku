@@ -115,8 +115,9 @@ fun LayarUtama(p: Pengguna, bukaMenu: (Menu) -> Unit, keluar: () -> Unit) {
         contentWindowInsets = WindowInsets(0),
         bottomBar = {
             NavigationBar(containerColor = Color.White) {
-                NavigationBarItem(tab == 0, { tab = 0 }, { IkonMenu("home", "emerald", Modifier.size(24.dp)) }, label = { Text("Beranda") })
-                NavigationBarItem(tab == 1, { tab = 1 }, { IkonMenu("users", "emerald", Modifier.size(24.dp)) }, label = { Text("Akun") })
+                val warna = NavigationBarItemDefaults.colors(indicatorColor = Color(0xFFE5F5EC), selectedTextColor = Hijau, unselectedTextColor = Redup)
+                NavigationBarItem(tab == 0, { tab = 0 }, { IkonMenu("home", "emerald", Modifier.size(24.dp)) }, label = { Text("Beranda") }, colors = warna)
+                NavigationBarItem(tab == 1, { tab = 1 }, { IkonMenu("users", "emerald", Modifier.size(24.dp)) }, label = { Text("Akun") }, colors = warna)
             }
         },
     ) { ruang ->
