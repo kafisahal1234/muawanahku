@@ -96,7 +96,7 @@ export function Login() {
   useApp();
   const [akhir, setAkhir] = useState(akunAkhir); // akun terakhir di perangkat ini: username sudah terisi
   const [u, setU] = useState(akhir ? akhir.u : ""); const [p, setP] = useState(""); const [err, setErr] = useState(""); const [demo, setDemo] = useState(false); const [q, setQ] = useState("");
-  const [busy, setBusy] = useState(false); const [lupa, setLupa] = useState(false); const [priv, setPriv] = useState(false); const [buka, setBuka] = useState(false); const [goyang, setGoyang] = useState(0);
+  const [busy, setBusy] = useState(false); const [lupa, setLupa] = useState(false); const [priv, setPriv] = useState(false); const [goyang, setGoyang] = useState(0);
   const [fokus, setFokus] = useState(""), [lihat, setLihat] = useState(false), [berhasil, setBerhasil] = useState(false); // gerak santri di atas kotak masuk
   useEffect(() => { document.documentElement.classList.add("lg3-kunci"); return () => document.documentElement.classList.remove("lg3-kunci"); }, []);
   const pc = layarLebar(), jenis = jenisMasuk(u, p), dariTamu = !!nav.user && nav.user.kind === "tamu"; // v8.72 dibuka dari halaman umum
@@ -310,7 +310,7 @@ export function daftarTugas(st) {
 }
 function KartuTugas({ st }) {
   if (!S.ready) return html`<section class="tg-kartu"><div class="tg-kepala"><b>Tugas hari ini</b></div><${Kerangka} n=${3} /></section>`;
-  const l = daftarTugas(st), wajib = l.filter(x => !x.info), n = wajib.filter(x => x.ok).length;
+  const l = daftarTugas(st), wajib = l.filter(x => !x.info), n = wajib.filter(x => x.ok).length, [buka, setBuka] = useState(false);
   if (!l.length) return null;
   // yang belum selesai didahulukan agar 4 baris pertama selalu berisi pekerjaan yang tersisa
   const urut = [...l.filter(x => !x.ok), ...l.filter(x => x.ok)], tampil = buka ? urut : urut.slice(0, 4);

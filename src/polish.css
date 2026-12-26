@@ -8924,7 +8924,7 @@ html[data-tema=gelap] .tjp-pel{color:#8FD6B5}
 .sm-kepala{transform-origin:50.2% 56%;transition:transform .35s cubic-bezier(.3,1.5,.45,1);transform:rotate(calc(var(--lx) * 4deg)) translateY(calc(var(--ly) * .6%))}
 .sm-wajah{pointer-events:auto;cursor:pointer}
 .sm.diam .sm-kepala{animation:smGoyang 7s 1s ease-in-out infinite}
-.sm-mata{overflow:hidden;background-size:100% 100%;-webkit-mask-size:100% 100%;mask-size:100% 100%}
+.sm-mata{overflow:hidden;background-size:100% 100%}
 .sm-mata i{position:absolute;top:8.3%;width:16.7%;height:79.2%;background-size:100% 100%;transform:translate(calc(var(--lx) * 26%),calc(var(--ly) * 13%));transition:transform .18s ease-out}
 .sm.diam .sm-mata i{animation:smLirik 9s 2s infinite}
 .sm-kedip,.sm-sedih,.sm-senang{opacity:0;transition:opacity .15s}
