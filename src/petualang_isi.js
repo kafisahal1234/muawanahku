@@ -5,7 +5,7 @@
 import { CERITA_PONDOK } from "./cerita_pondok.js";
 import { denganSoal } from "./cerita_soal.js";
 const sf = (n, ket = "") => ({ t: `Safinatun Najah, fasal ${n}${ket}`, buka: ["kitabFasal", { k: "safinah", n }] });
-const rs = (no, n, r) => ({ t: `Riyadhus Shalihin no. ${no}, ${r}`, buka: ["maktabahBaca", { k: "riyadh", n, tr: 1 }] });
+const rs = (no, n, r) => ({ t: `Riyadhus Shalihin no. ${no}, ${r}`, buka: ["maktabahBaca", { k: "riyadh", n, tr: 1, pas: { no } }] });
 const qs = (t, s, a) => ({ t, buka: ["quranAyat", { s, a }] });
 const as = (n, t) => ({ t: `Matan Abi Syuja', ${t}`, buka: ["maktabahBaca", { k: "abisyuja", n, tr: 1 }] });
 const MUA = "Muttafaq 'alaih", MUS = "HR. Muslim", BUK = "HR. Al-Bukhari";

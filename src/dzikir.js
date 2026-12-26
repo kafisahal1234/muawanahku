@@ -283,7 +283,7 @@ function Bacaan({ it, i, atur, hit, onHitung, asmaul, fokus }) {
     ${it.fadh ? html`<div class="dz-fadh"><b>Keutamaan & dalil</b><p>${it.fadh}</p></div>` : null}
     ${it.cara ? html`<div class="dz-cara"><b>Waktu & cara membaca</b><p>${it.cara}</p></div>` : null}
     ${it.lengkap ? html`<details class="dz-hadits" open=${!it.arti}><summary>Hadits lengkapnya</summary><${Arab} t=${it.lengkap.ar} /><p class="dz-ti">${it.lengkap.tr}</p></details>
-      <button type="button" class="dz-buka" onClick=${() => nav.go("maktabahBaca", { k: it.kitab.id, n: it.kitab.fasal })}><${Icon} n="book" s=${17} /><span>Buka di kitabnya<small>${it.kitab.bab}</small></span><${Icon} n="right" s=${17} /></button>` : null}
+      <button type="button" class="dz-buka" onClick=${() => nav.go("maktabahBaca", { k: it.kitab.id, n: it.kitab.fasal, b: it.kitab.blok, tr: 1, pas: { ar: it.arab || it.lengkap.ar, tr: it.arti } })}><${Icon} n="book" s=${17} /><span>Buka di kitabnya<small>${it.kitab.bab}</small></span><${Icon} n="right" s=${17} /></button>` : null}
     ${it.baca && it.baca.length ? html`<div class="dz-rujuk-a"><span>Sumber penjelasan</span>${it.baca.map((u, j) => { const nm = namaSitus(u), ke = it.baca.slice(0, j + 1).filter(v => namaSitus(v) === nm).length; return html`<a href=${u} target="_blank" rel="noopener noreferrer">${ke > 1 ? `${nm} ${ke}` : nm}<${Icon} n="external" s=${13} /></a>`; })}</div>` : null}
     ${fokus && !it.hadits && !it.lengkap && it.judul ? html`<${ArtikelDiDoa} judul=${it.judul} />` : null}
     <div class="dz-item-k"><span class="dz-src">${it.sumber || (it.quran ? "Al-Qur'an Kemenag" : "")}</span>

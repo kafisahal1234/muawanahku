@@ -14,6 +14,8 @@ const hapusHarakat = t => (t || "").replace(/[\u0610-\u061A\u064B-\u065F\u0670\u
 const angkaArab = n => String(n).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]);
 
 export const WARNA_STB = [["Kuning", "#FFE073"], ["Hijau", "#B4E7A8"], ["Merah muda", "#F9B5CF"], ["Biru", "#A8D7FF"], ["Oranye", "#FFC47E"]];
+export const WARNA_RUJUK = "#FFD43B"; // stabilo sementara untuk bagian yang dirujuk (tanda_rujuk.js), tidak disimpan
+const warnaHl = c => (c === "r" ? WARNA_RUJUK : WARNA_STB[c][1]);
 export const WARNA_PENA = [["Hitam", "#16181D"], ["Merah", "#E03A3A"], ["Biru", "#2F6BDE"], ["Hijau", "#24974A"], ["Ungu", "#8A4CD6"], ["Oranye", "#F08A1C"]];
 export const TEBAL = [["Tipis", 2], ["Sedang", 4], ["Tebal", 7]];
 
@@ -48,12 +50,12 @@ export function KataAr({ t, atur, warna, mulai = 0, dalam0 = 0, rapat }) {
   return tok.map((x, n) => {
     if (x.s != null) {
       const a = tok[n - 1], b = tok[n + 1], ca = a && c(a.i), cb = b && c(b.i);
-      return ca != null && ca === cb ? html`<span class="mk-ws" style=${"--hl:" + WARNA_STB[ca][1]}>${x.s}</span>` : x.s;
+      return ca != null && ca === cb ? html`<span class="mk-ws" style=${"--hl:" + warnaHl(ca)}>${x.s}</span>` : x.s;
     }
     const tebal = dalam > 0 || /[(﴿]/.test(x.w);
     dalam = Math.max(0, dalam + (x.w.match(/[(﴿]/g) || []).length - (x.w.match(/[)﴾]/g) || []).length);
     const w = c(x.i);
-    return html`<span class=${"mk-w" + (tebal ? " mk-matan" : "") + (w != null ? " hl" : "")} data-w=${x.i} style=${w != null ? "--hl:" + WARNA_STB[w][1] : null}>${x.w}</span>`;
+    return html`<span class=${"mk-w" + (tebal ? " mk-matan" : "") + (w != null ? " hl" : "") + (w === "r" ? " rj" : "")} data-w=${x.i} style=${w != null ? "--hl:" + warnaHl(w) : null}>${x.w}</span>`;
   });
 }
 
