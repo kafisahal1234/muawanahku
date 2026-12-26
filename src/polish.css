@@ -9051,3 +9051,4 @@ html[data-tema=gelap] .dz-kat-l{background:#1E1E1E;border-color:#333}html[data-t
 html[data-tema=gelap] .dz-kat b{color:#EDEDED}html[data-tema=gelap] .dz-kat small,html[data-tema=gelap] .dz-kunci b{color:#A9B5AE}html[data-tema=gelap] .dz-kat:active{background:#262B28}
 html[data-tema=gelap] .dz-kunci p button{background:#1E1E1E;border-color:#3A3A3A;color:#E4E9E6}html[data-tema=gelap] .dz-kunci-x{background:#262B28;color:#5FD39A}
 @media (min-width:900px){.dz-kat-l{display:grid;grid-template-columns:1fr 1fr}}
+.inf-guna p+p{margin-top:10px}
