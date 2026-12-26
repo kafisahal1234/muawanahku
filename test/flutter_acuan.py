@@ -14,7 +14,7 @@ def cetak(nama, png):
 
 async def main():
     async with async_playwright() as p:
-        b = await p.chromium.launch(args=["--host-resolver-rules=MAP *.googleapis.com 127.0.0.1, MAP www.gstatic.com 127.0.0.1, MAP *.firebaseapp.com 127.0.0.1"])
+        b = await p.chromium.launch(args=["--host-resolver-rules=MAP *.googleapis.com 127.0.0.1, MAP www.gstatic.com 127.0.0.1, MAP *.firebaseapp.com 127.0.0.1, EXCLUDE fonts.googleapis.com"])
         pg = await b.new_page(reduced_motion="reduce", viewport={"width": 412, "height": 892})
         await pg.clock.set_fixed_time("2027-01-11T05:30:00+07:00")
 
