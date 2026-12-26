@@ -88,11 +88,11 @@ MUKA = (456, 216, 712, 482); EM = [(585, 352, 118, 124)]
 senang = geser(kelopak(A, lengkung), [(530, 405, -6, -7, 22, 18), (641, 405, 6, -7, 22, 18), (585, 424, 0, 4, 34, 14), (520, 262, 0, -7, 50, 20), (648, 263, 0, -7, 50, 20), (508, 372, 0, -4, 28, 26), (662, 372, 0, -4, 28, 26)])
 
 
-def tertawa(a):
+def tertawa(a, lebar=53, tinggi=27, bergigi=1, y0=401, lekuk=12):
     """mulut terbuka: bibir bawah turun, di celahnya gigi atas dan lidah"""
-    q = np.clip(1 - ((Xg - 585) / 53) ** 2, 0, 1); garis = 401 + 12 * q; g = 27 * q ** .62; d = Yg - garis; turun = np.where(d > g, g * np.clip(1 - (d - g) / 62, 0, 1) ** 1.3, 0); r = ambil(a, np.where((d > 0) & (d <= g), garis, Yg - turun), Xg)
+    q = np.clip(1 - ((Xg - 585) / lebar) ** 2, 0, 1); garis = y0 + lekuk * q; g = tinggi * q ** .62; d = Yg - garis; turun = np.where(d > g, g * np.clip(1 - (d - g) / 62, 0, 1) ** 1.3, 0); r = ambil(a, np.where((d > 0) & (d <= g), garis, Yg - turun), Xg)
     dalam = np.clip(np.minimum(d, g - d) + .6, 0, 1) * (g > 1); v = np.clip(d / np.maximum(g, 1), 0, 1); w = np.array([96, 26, 30]) * (1 - .35 * v[..., None]); lidah = np.clip((1 - np.hypot((Xg - 585) / 25, (Yg - garis - g * 1.02) / 12)) * 6, 0, 1)[..., None]; w = w * (1 - lidah) + np.array([222, 104, 104]) * lidah
-    gigi = np.clip((9.5 * q ** .5 - d) + .5, 0, 1)[..., None] * (np.abs(Xg - 585) < 42)[..., None]; w = w * (1 - gigi) + np.array([250, 246, 240]) * (1 - .22 * (np.abs(Xg - 585) / 42)[..., None] ** 2) * gigi; k = nd.gaussian_filter(dalam, .7)[..., None]; w = nd.gaussian_filter(w, (.6, .6, 0)); r[..., :3] = r[..., :3] * (1 - k) + w * k; return r
+    gigi = bergigi * np.clip((9.5 * q ** .5 - d) + .5, 0, 1)[..., None] * (np.abs(Xg - 585) < 42)[..., None]; w = w * (1 - gigi) + np.array([250, 246, 240]) * (1 - .22 * (np.abs(Xg - 585) / 42)[..., None] ** 2) * gigi; k = nd.gaussian_filter(dalam, .7)[..., None]; w = nd.gaussian_filter(w, (.6, .6, 0)); r[..., :3] = r[..., :3] * (1 - k) + w * k; return r
 
 
 senang = tertawa(senang); tambal(senang, "senang", EM, MUKA)
@@ -102,6 +102,31 @@ for m in MATA:   # mata berkaca-kaca: genangan bening di kelopak bawah dan kilau
     cx, cy = m["iris"]; X = np.clip(Xg, *m["x"]); p = poli(m["buka"], .6); b = m["bawah"](X) - 1; g = (np.clip(1 - np.abs(Yg - b + 2.5) / 5, 0, 1) * p * .75)[..., None]; sayu[..., :3] = sayu[..., :3] * (1 - g) + np.array([214, 238, 252]) * g
     for ox, oy, r in ((6, -2, 5.2), (-6.5, 6.5, 3.4), (2, 9, 1.8)): g = (np.clip(r + .5 - np.hypot(Xg - cx - ox, Yg - cy - oy), 0, 1) * p * .95)[..., None]; sayu[..., :3] = sayu[..., :3] * (1 - g) + np.array([252, 253, 255]) * g
 tambal(sayu, "sedih", EM, MUKA)
+# ---- raut tambahan; "kaget" dan "mikir" tidak menutup mata, jadi bola matanya tetap bisa bergerak
+def rona(a, kuat, rx=30, ry=19):
+    a = a.copy()
+    for x in (500, 668): q = (kuat * np.exp(-(((Xg - x) / rx) ** 2 + ((Yg - 366) / ry) ** 2)))[..., None]; a[..., :3] = a[..., :3] * (1 - q) + np.array([238, 92, 92]) * q
+    return a
+ALIS, MULUT = [(522, 248, 62, 24), (648, 249, 62, 24)], (585, 420, 84, 58)
+def mulut_o(a, x0=585, y0=415, rx=12.5, ry=16):
+    """mulut lama ditutup kulit sekitarnya, lalu digambar mulut bulat "o\""""
+    a = a.copy(); p = np.s_[350:480, 484:686]; c = a[p][..., :3].copy(); X, Y = Xg[p], Yg[p]; m = np.hypot((X - 585) / 88, (Y - 407) / 34) < 1; c[m] = c[~m].mean(0)
+    for s in (16, 8, 4, 2, 1):
+        for _ in range(60): h = nd.gaussian_filter(c, (s, s, 0)); c[m] = h[m]
+    c += (np.random.default_rng(1).normal(0, 1.6, m.shape) * m)[..., None]; R = np.hypot((X - x0) / rx, (Y - y0) / ry); L = np.hypot((X - x0) / (rx + 7), (Y - y0) / (ry + 7.5)); v = (Y - y0) / ry
+    bay = .22 * np.exp(-(((X - x0) / 17) ** 2 + ((Y - y0 - ry - 12) / 5) ** 2)); c *= (1 - bay)[..., None]
+    b = np.clip((1 - L) * 9, 0, 1)[..., None]; bibir = np.array([204, 104, 98]) * (1 + .17 * np.exp(-((v - 1.18) / .16) ** 2) - .16 * np.exp(-((v + 1.1) / .3) ** 2) - .12 * np.clip(1.35 - R, 0, 1) * 2)[..., None]; c = c * (1 - b) + bibir * b
+    d = np.clip((1 - R) * 9, 0, 1)[..., None]; dl = np.array([88, 24, 28]) * (.75 + .3 * np.clip(v, -1, 1))[..., None]; li = np.clip((1 - np.hypot((X - x0) / 9, (Y - y0 - 13) / 7)) * 4, 0, 1)[..., None]; dl = dl * (1 - li) + np.array([206, 92, 94]) * li
+    a[p] = np.dstack([c * (1 - d) + dl * d, a[p][..., 3]]); return a
+kaget = mulut_o(geser(A, [(520, 246, 0, -12, 58, 15), (648, 247, 0, -12, 58, 15)]))
+tambal(kaget, "kaget", ALIS + [MULUT], MUKA)
+mikir = geser(A, [(520, 247, 0, 4, 50, 14), (648, 247, 0, -12, 56, 15), (530, 405, 22, 9, 26, 20), (641, 405, -8, 1, 24, 20), (585, 410, 8, -1, 44, 22)])
+tambal(mikir, "mikir", ALIS + [MULUT], MUKA)
+satu_ = lambda a, b: a * (Xg < 585)[..., None] + b * (Xg >= 585)[..., None]
+kerling = geser(satu_(A, kelopak(A, lengkung)), [(530, 405, -5, -5, 22, 18), (641, 405, 9, -12, 26, 20), (520, 262, 0, -8, 50, 20), (648, 263, 0, 5, 50, 18), (662, 372, 0, -5, 28, 26)])
+tambal(kerling, "kerling", [(648, 296, 60, 62), MULUT, (522, 246, 60, 22)], MUKA)
+malu = rona(geser(kelopak(A, lengkung), [(530, 405, -4, -7, 22, 18), (641, 405, 4, -7, 22, 18), (522, 260, 0, -5, 50, 20), (648, 261, 0, -5, 50, 20)]), .5)
+tambal(malu, "malu", EM, MUKA)
 
 # ---- bola mata: putih mata, iris, dan bentuk bukaan mata terpisah, supaya bisa melirik
 PM = (472, 278, 700, 326); put = np.zeros((H, W, 4)); buka = np.zeros((H, W))
@@ -115,6 +140,7 @@ kil = np.clip(1.5 - np.hypot((X - 5) / 2.9, (Y + 5.2) / 2.1), 0, 1)[..., None]; 
 
 # ---- tangan (dari tangan.py), warnanya disamakan dengan kulit gambar
 for nm in ("tutup", "sapa"):
+    if not os.path.exists(f"{tgn}/{nm}.png"): continue   # tangan tidak dirender ulang: berkas lama dipakai
     g = np.array(Image.open(f"{tgn}/{nm}.png").convert("RGBA")).astype(float); c = g[..., :3]; kulit = np.clip((c[..., 0] - c[..., 2] - 45) / 25, 0, 1)[..., None] * (c[..., :1] > 60)
     g[..., :3] = np.clip(c * (1 + .05 * kulit), 0, 255); Image.fromarray(g.astype("uint8")).save(f"{ke}/{nm}.webp", quality=86, method=6)
 print({f: os.path.getsize(f"{ke}/{f}") // 1024 for f in os.listdir(ke)})

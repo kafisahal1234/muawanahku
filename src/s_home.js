@@ -129,7 +129,6 @@ export function Login() {
   return html`<div ref=${akar} class=${"login lg3" + (pc ? " pc" : "")}>
     <div class="l3-hero"><div class="l3-gb" aria-hidden="true"><img class="l3-gedung" src="tamu/gedung-tinggi.webp?v=1" style=${`background-image:url(${HERO_GEDUNG})`} alt="" />
         <svg class="l3-sapuan" viewBox="0 0 400 100" preserveAspectRatio="none"><path class="e" d="M0 88C95 96 190 72 400 0V100H0z" /><path class="i" d="M0 92C98 101 200 78 400 9V101H0z" /></svg></div>
-      ${dariTamu ? html`<button type="button" class="l3-balik" onClick=${() => nav.back()}><${Icon} n="left" s=${19} w=${2.4} />Kembali</button>` : null}
       <div class="l3-merek"><${Logo} s=${60} /><h1 class="sr-only">MuawanahQu</h1>
         <p class="l3-sapa" aria-hidden="true">${SAPA.map((t, i) => html`<span key=${i} style=${`--i:${i}`}>${t}</span>`)}</p><p class="l3-nama">Kampung Qur'an Al Muawanah</p></div></div>
     <div class=${"l3-panel" + (muka ? " dgmuka" : "")}><div class="l3-kotak">${santri}${isian}</div>
