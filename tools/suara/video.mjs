@@ -13,11 +13,13 @@ const N = [
   "Nah, ini kesukaan anak-anak: Games Islami! Bermain, menggambar, sambil belajar.",
   "Kabar pondok dan info santri baru? Ada juga di sini.",
   "Kalau sudah punya akun, masuknya lewat sini. Eh, tapi hati-hati, ada yang suka mengintip!",
-  "Lucu, ya? Yuk, buka login titik muawanah qu titik com. Gratis, untuk seluruh keluarga.",
+  "Lucu, ya? Yuk, buka login titik muawanah qu titik com.",
+  "Belum terpasang di HP? Di halaman depan ada tombol Pasang. Ketuk, lalu ikuti petunjuknya.",
+  "Gratis, untuk seluruh keluarga.",
 ], S = ["Eh, ada siapa ya?", "Assalamu'alaikum!", "Ssst! Ada yang datang!", "Eh, kaget aku!", "Hehe, jadi malu.", "Hmm, siapa ya ini?", "Oh, aku kenal!", "Aman, aku tutup mata!", "Eh, kelihatan sedikit.", "Hihihi, geli!", "Alhamdulillah, berhasil!", "Ditunggu, ya!"];
 const T = process.env.TOKEN, H = { authorization: `Bearer ${T}`, "x-goog-user-project": "muawanahku-15687", "content-type": "application/json" };
 const daftar = [...N.map((t, i) => [`n${i + 1}`, "guru", t]), ...N.map((t, i) => [`w${i + 1}`, "dewasa", t]), ...S.map((t, i) => [`s${i + 1}`, "santri", t])];
-for (const [id, tokoh, text] of daftar) {
+for (const [id, tokoh, text] of daftar.filter(x => /^[nw]1[012]$/.test(x[0]))) {
   const [nama, lagak, geser, laju] = TOKOH[tokoh];
   const r = await fetch("https://texttospeech.googleapis.com/v1/text:synthesize", { method: "POST", headers: H, body: JSON.stringify({ input: { text }, voice: { languageCode: "id-ID", name: `id-ID-Chirp3-HD-${nama}` }, audioConfig: { audioEncoding: "LINEAR16", speakingRate: laju } }) });
   if (!r.ok) { console.log(id, r.status, (await r.text()).slice(0, 300)); process.exit(1); }
