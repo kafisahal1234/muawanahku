@@ -10,6 +10,7 @@ import { aksesBap, bapRentang } from "./rekap_pimpinan.js";
 import { TIM_IT } from "./libur.js";
 import { useRef, useState, useEffect } from "preact/hooks";
 import { html, nav, useApp, Icon, Kerangka, Tile, Card, Stat, Row, Pill, Btn, Empty, Field, Seg, Section, Sheet, SearchBox, Logo, Confirm, PassInput, SubHeader, TILE, Tunda } from "./ui.js";
+import { SantriMasuk, santriSiap } from "./santri_masuk.js";
 import { fbSiap, fbLupa, pesanAuth } from "./cloud.js";
 import { S, all, get, put, resetAll, toast, ONLINE } from "./store.js";
 import { DATA } from "./data.js";
@@ -96,11 +97,12 @@ export function Login() {
   const [akhir, setAkhir] = useState(akunAkhir); // akun terakhir di perangkat ini: username sudah terisi
   const [u, setU] = useState(akhir ? akhir.u : ""); const [p, setP] = useState(""); const [err, setErr] = useState(""); const [demo, setDemo] = useState(false); const [q, setQ] = useState("");
   const [busy, setBusy] = useState(false); const [lupa, setLupa] = useState(false); const [priv, setPriv] = useState(false); const [buka, setBuka] = useState(false); const [goyang, setGoyang] = useState(0);
+  const [fokus, setFokus] = useState(""), [lihat, setLihat] = useState(false), [berhasil, setBerhasil] = useState(false); // gerak santri di atas kotak masuk
   useEffect(() => { document.documentElement.classList.add("lg3-kunci"); return () => document.documentElement.classList.remove("lg3-kunci"); }, []);
-  const jenis = jenisMasuk(u, p), dariTamu = !!nav.user && nav.user.kind === "tamu"; // v8.72 dibuka dari halaman umum
+  const pc = layarLebar(), jenis = jenisMasuk(u, p), dariTamu = !!nav.user && nav.user.kind === "tamu"; // v8.72 dibuka dari halaman umum
   const kunciCek = () => { if (LOCK.until > Date.now()) { setErr(`Terlalu banyak percobaan. Coba lagi dalam ${Math.ceil((LOCK.until - Date.now()) / 1000)} detik.`); return true; } return false; };
   const gagal = e => { setGoyang(g => g + 1); LOCK.fails++; if (LOCK.fails >= 5) { LOCK.fails = 0; LOCK.until = Date.now() + 60000; setErr("5 kali salah. Demi keamanan, coba lagi 60 detik lagi."); } else setErr(e); };
-  const selesai = r => { tandaiTerbuka(); setBuka(false); LOCK.fails = 0; setErr(""); nav.setUser(r, { splash: true }); };
+  const selesai = async r => { LOCK.fails = 0; setErr(""); if (santriSiap() && (buka || pc)) { setBerhasil(true); await new Promise(k => setTimeout(k, 750)); } tandaiTerbuka(); setBuka(false); nav.setUser(r, { splash: true }); };
   const sd = useMasukSidik({ selesai, setErr }), [carasd, setCarasd] = useState(false); // v9.45 Face ID / sidik jari
   const gantiAkun = () => { lupakanAkhir(); setAkhir(null); setU(""); setP(""); setErr(""); };
   const masukWali = async kk => { if (kunciCek()) return; setBusy(true); const r = await L.loginWali(kk); setBusy(false); if (r.err) return gagal(r.err); selesai(r); };
@@ -113,24 +115,26 @@ export function Login() {
     if (r.err) return gagal(r.err); selesai(r);
   };
   const walis = L.santriList().filter(s => s.nama.toLowerCase().includes(q.toLowerCase()) || String(s.wali || L.kodeAkses(s) || "").includes(q.toLowerCase())).slice(0, 40);
-  const pc = layarLebar(), muka = sd.bisa ? html`<${TombolSidik} sd=${sd} onBelum=${() => setCarasd(true)} />` : null, salah = err ? html`<div class="note red" role="alert"><${Icon} n="alert" s=${18} />${err}</div>` : null;
-  const isian = html`<form class=${"l3-form" + (goyang ? (goyang % 2 ? " goyang1" : " goyang2") : "")} onSubmit=${e => { e.preventDefault(); masuk(); }}>
+  const muka = sd.bisa ? html`<${TombolSidik} sd=${sd} onBelum=${() => setCarasd(true)} />` : null, salah = err ? html`<div class="note red" role="alert"><${Icon} n="alert" s=${18} />${err}</div>` : null;
+  const isian = html`<form class=${"l3-form" + (goyang ? (goyang % 2 ? " goyang1" : " goyang2") : "")} onSubmit=${e => { e.preventDefault(); if (!busy && !berhasil) masuk(); }}
+      onFocusIn=${e => setFokus(e.target.closest(".sandi") ? "sandi" : e.target.matches("input") ? "nama" : "")} onFocusOut=${() => setFokus("")}>
       ${akhir ? html`<div class="l3-akun"><span class="av" aria-hidden="true">${!akhir.nama ? html`<${Icon} n="user" s=${21} />` : L.initials(akhir.nama.replace(/^(Wali|Ust\.|Ustz\.|Ustadz|Ustadzah)\s+/i, ""))}</span><span class="l3-akun-n" data-asli><b>${akhir.nama || "Wali santri"}</b><small>${samarkanAkun(akhir.u)}</small></span><button type="button" class="link" onClick=${gantiAkun}>Ganti akun</button><input class="sr-only" type="text" autocomplete="username" value=${akhir.u} readonly tabindex="-1" aria-hidden="true" /></div>` : html`<label class="l3-isi"><${Icon} n="user" s=${19} /><input class="in" aria-label="Username" autocomplete="username" autocapitalize="none" spellcheck="false" value=${u} placeholder="Username" onInput=${e => { setU(e.target.value); setErr(""); }} /></label>`}
-      <div class="l3-isi sandi"><${Icon} n="lock" s=${19} /><${PassInput} value=${p} placeholder=${jenis === "kode" ? "Tidak perlu diisi" : "Kata sandi"} onInput=${e => { setP(e.target.value); setErr(""); }} /></div>
+      <div class="l3-isi sandi"><${Icon} n="lock" s=${19} /><${PassInput} value=${p} placeholder=${jenis === "kode" ? "Tidak perlu diisi" : "Kata sandi"} onInput=${e => { setP(e.target.value); setErr(""); }} onLihat=${setLihat} /></div>
       ${salah}
       <div class="l3-aksi"><button type="submit" class="l3-masuk" disabled=${busy}>${busy ? "Memeriksa…" : "Masuk"}${busy ? html`<i class="l3-putar"></i>` : null}</button>${pc ? muka : null}</div>
       <div class="l3-bawah"><button type="button" class="link" onClick=${() => setLupa(true)}>Lupa kata sandi?</button>
         ${!ONLINE() ? html`<button type="button" class="link" onClick=${() => setDemo(true)}>Lihat semua akun demo</button>` : null}</div></form>`;
+  const santri = html`<${SantriMasuk} gerak=${berhasil ? "senang" : err ? "sedih" : fokus === "nama" ? "baca" : lihat && p ? "intip" : fokus === "sandi" ? "tutup" : "diam"} huruf=${u.length} />`;
   return html`<div class=${"login lg3" + (pc ? " pc" : "")}>
     <div class="l3-hero"><div class="l3-gb" aria-hidden="true"><img class="l3-gedung" src="tamu/gedung-tinggi.webp?v=1" style=${`background-image:url(${HERO_GEDUNG})`} alt="" />
         <svg class="l3-sapuan" viewBox="0 0 400 100" preserveAspectRatio="none"><path class="e" d="M0 88C95 96 190 72 400 0V100H0z" /><path class="i" d="M0 92C98 101 200 78 400 9V101H0z" /></svg></div>
       ${dariTamu ? html`<button type="button" class="l3-balik" onClick=${() => nav.back()}><${Icon} n="left" s=${19} w=${2.4} />Kembali</button>` : null}
       <div class="l3-merek"><${Logo} s=${60} /><h1 class="sr-only">MuawanahQu</h1>
         <p class="l3-sapa" aria-hidden="true">${SAPA.map((t, i) => html`<span key=${i} style=${`--i:${i}`}>${t}</span>`)}</p><p class="l3-nama">Kampung Qur'an Al Muawanah</p></div></div>
-    <div class=${"l3-panel" + (muka ? " dgmuka" : "")}>${pc ? isian : html`${buka ? null : salah}<div class="l3-aksi"><button type="button" class="l3-buka" onClick=${() => { setErr(""); setBuka(true); }}>Masuk</button>${muka}</div>`}
+    <div class=${"l3-panel" + (muka ? " dgmuka" : "")}>${pc ? html`<div class="l3-kotak">${santri}${isian}</div>` : html`${buka ? null : salah}<div class="l3-aksi"><button type="button" class="l3-buka" onClick=${() => { setErr(""); setBuka(true); }}>Masuk</button>${muka}</div>`}
       <button type="button" class="link l3-luar" onClick=${() => (dariTamu ? nav.back() : nav.setUser({ kind: "tamu", id: "tamu" }))}>Lanjut tanpa akun</button>
       <p class="l3-kaki">MuawanahQu ${VERSI} · ${TIM_IT.label}${S.mode !== "db" ? " · mode uji" : ""} · <button type="button" class="link" onClick=${() => setPriv(true)}>Kebijakan Privasi</button>${S.cloudErr ? html`<br /><small style="color:#B3261E">Database: ${S.cloudErr}</small>` : null}</p></div>
-    <${Sheet} open=${buka && !pc} title="Masuk" onClose=${() => { setBuka(false); setErr(""); }}>${isian}</${Sheet}>
+    <${Sheet} open=${buka && !pc} title="Masuk" atas=${santri} onClose=${() => { setBuka(false); setErr(""); setFokus(""); setLihat(false); }}>${isian}</${Sheet}>
     ${carasd ? html`<${LembarSidik} sd=${sd} onClose=${() => setCarasd(false)} />` : null}
     ${lupa ? html`<${LupaSandi} awal=${jenis === "staf" && !akhir ? u : ""} onClose=${() => setLupa(false)} />` : null}
     <${Sheet} open=${priv} title="Kebijakan Privasi" onClose=${() => setPriv(false)}><${PrivasiIsi} /></${Sheet}>
