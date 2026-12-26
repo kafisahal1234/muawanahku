@@ -7,6 +7,8 @@ keduanya memakai database Firebase yang sama.
 
 - Masuk staf, wali (NIS + kata sandi), dan kode akses lama. Aturannya sama dengan web.
 - Beranda mengikuti web: kepala hijau, kartu sholat (hitungan dan tanggal Hijriah sama), menu 7 + Lainnya, lima tab bawah.
+- Tahap 1, bagian pertama: absen halaqah (sesi menurut hari dan libur, izin terisi otomatis, tidak menimpa isian yang sudah ada).
+  Belum: guru pengganti dan koreksi (lewat web).
 - Menu dan tab lain membuka penjelasan "belum dipindahkan" dengan tombol ke web.
 
 Belum sama dengan web: kartu Tugas hari ini dan ringkasan ananda, lencana angka, latar foto di kepala, tombol Atur menu,
