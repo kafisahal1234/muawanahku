@@ -8121,9 +8121,7 @@ html.lg3-kunci,html.lg3-kunci body{overflow:hidden;overscroll-behavior:none;heig
 .l3-nama{margin:3px 0 0;font-size:14px;font-weight:600;color:#F7D486}
 .l3-panel{position:relative;z-index:3;width:100%;max-width:560px;margin:0 auto;padding:14px 20px calc(10px + env(safe-area-inset-bottom,0px));text-align:center}
 .l3-panel>.note{text-align:left}
-.l3-luar{min-height:44px;margin-top:6px;padding:0 14px;font-size:14px}
 /* ada tombol Face ID / sidik jari di kanan (60 + jarak 10): tulisan di bawahnya tetap di tengah kotak Masuk */
-.l3-panel.dgmuka .l3-luar,.login.lg3.pc .l3-panel.dgmuka .l3-luar,.login.lg3.pc .l3-panel.dgmuka .l3-bawah{margin-right:70px}
 .l3-kaki{margin:0;font-size:12.5px;line-height:1.5;color:#5B6F64}.l3-kaki .link{font-size:12.5px;min-height:32px}
 /* isian */
 .l3-form{padding:4px 0 2px}
@@ -8936,21 +8934,18 @@ html[data-tema=gelap] .tjp-pel{color:#8FD6B5}
 .sm-air{position:absolute;left:41.6%;top:38.5%;width:2.1%;height:4.2%;border-radius:60% 60% 55% 55%/85% 85% 45% 45%;background:linear-gradient(160deg,#fff,#A9DDF8 55%,#6DBCEB);opacity:0}
 .sm-air.dua{left:56.6%}.sm.sedih .sm-air{animation:smAir 1.6s .4s ease-in infinite}.sm.sedih .sm-air.dua{animation-delay:1.1s}
 .sm.sedih .sm-sedih{animation:smManyun .16s .8s ease-in-out infinite alternate}.sm.sedih .sm-napas{animation:smIsak 1.6s .8s infinite}
-.sm-tgn{transition:transform .42s cubic-bezier(.3,1.25,.45,1)}.sm.senang .sm-tgn,.sm.senang .sm-jari{transition-duration:.12s}
+.sm-tgn{transition:transform .42s cubic-bezier(.3,1.25,.45,1)}.sm.senang .sm-tgn{transition-duration:.12s}
 .sm-tgn.smki{transform:translate(-14%,84%) rotate(-14deg)}.sm-tgn.smka{transform:scaleX(-1) translate(-14%,84%) rotate(-14deg)}
 .sm.tutup .sm-tgn.smki,.sm.intip .sm-tgn.smki{transform:none}.sm.tutup .sm-tgn.smka{transform:scaleX(-1)}
 .sm.intip .sm-tgn.smka{transform:scaleX(-1) translate(-7%,16%) rotate(-9deg)}
-.sm-jari{filter:drop-shadow(0 2px 2px rgba(20,40,30,.28));transition:transform .2s ease-out,opacity .16s}
-.sm-jari.smka{transform:scaleX(-1)}
-.sm.tutup .sm-jari,.sm.intip .sm-jari{opacity:0;transform:translateY(-34%) scaleY(.6)}.sm.tutup .sm-jari.smka,.sm.intip .sm-jari.smka{transform:scaleX(-1) translateY(-34%) scaleY(.6)}
 /* mengantuk: mata terpejam, kepala terkulai, lalu tersentak */
 .sm.kantuk .sm-kedip{animation:smPejam 3.6s both}.sm.kantuk .sm-kepala{animation:smKantuk 3.6s ease-in-out both}
-.sm.lambai .sm-sapa{animation:smLambai 2s both}.sm.lambai .sm-jari.smka{animation:smLepas 2s}.sm.lambai .sm-kepala{animation:smAngguk 1.6s .2s ease-in-out}
-/* datang: jari muncul, kepala mengintip dan melirik kiri kanan, lalu muncul penuh sambil melambai */
-.sm.datang .sm-muncul{animation:smMuncul 1.7s both}.sm.datang .sm-mata i{animation:smCari 1.3s .2s both}.sm.datang .sm-jari{animation:smJari .3s both}
+.sm.lambai .sm-sapa{animation:smLambai 2s both}.sm.lambai .sm-kepala{animation:smAngguk 1.6s .2s ease-in-out}
+/* datang: kepala mengintip dan melirik kiri kanan, lalu muncul penuh sambil melambai */
+.sm.datang .sm-muncul{animation:smMuncul 1.7s both}.sm.datang .sm-mata i{animation:smCari 1.3s .2s both}
 .sm.datang .sm-kepala{animation:smAngguk 1.5s 1.6s ease-in-out}
 .sm-sapa{transform-origin:45% 95%;transform:translateY(100%) scaleX(-1);transition:transform .3s ease-in}
-.sm.datang .sm-sapa{animation:smLambai 2s 1.5s both}.sm.datang .sm-jari.smka{animation:smJari .3s both,smLepas 2s 1.5s}
+.sm.datang .sm-sapa{animation:smLambai 2s 1.5s both}
 @keyframes smNapas{to{transform:translateY(-1.2%)}}
 @keyframes smGoyang{0%,12%,50%,62%,100%{transform:none}20%,40%{transform:rotate(5deg)}70%,90%{transform:rotate(-5deg)}}
 @keyframes smLirik{0%,20%,44%,60%,84%,100%{transform:none}24%,40%{transform:translateX(24%)}64%,80%{transform:translateX(-24%)}}
@@ -8965,18 +8960,32 @@ html[data-tema=gelap] .tjp-pel{color:#8FD6B5}
 @keyframes smAir{0%{opacity:0;transform:scale(.3)}25%{opacity:1;transform:none}80%{opacity:1;transform:translateY(190%)}100%{opacity:0;transform:translateY(230%)}}
 @keyframes smMuncul{0%{transform:translateY(105%)}22%,66%{transform:translateY(60%);animation-timing-function:cubic-bezier(.3,1.7,.5,1)}100%{transform:none}}
 @keyframes smCari{0%,25%{transform:translateX(-26%)}45%,70%{transform:translateX(26%)}100%{transform:none}}
-@keyframes smJari{from{opacity:0}}
 @keyframes smAngguk{25%,75%{transform:rotate(6deg)}50%{transform:rotate(2deg)}}
 @keyframes smLambai{0%{transform:translateY(100%) scaleX(-1)}16%{transform:scaleX(-1)}30%,58%{transform:rotate(12deg) scaleX(-1)}44%,72%{transform:rotate(-9deg) scaleX(-1)}84%{transform:scaleX(-1)}100%{transform:translateY(100%) scaleX(-1)}}
-@keyframes smLepas{0%,96%,100%{opacity:1}6%,90%{opacity:0}}
 .login.lg3.pc .l3-kotak{position:relative;margin-top:calc(min(310px,(100vh - 470px) * 1.1) * .74);padding:22px 20px 10px;border-radius:24px;background:#fff;border:1px solid #DCE6E0;box-shadow:0 24px 50px -28px rgba(8,60,35,.45)}
-.login.lg3.pc .l3-panel.dgmuka .l3-kotak .l3-bawah{margin-right:70px}
 .login.lg3.pc .sm{--w:min(310px,calc((100vh - 470px) * 1.1))}
 html[data-tema=gelap] .login.lg3.pc .l3-kotak{background:#1B2620;border-color:#2B3B32}
 @media (max-height:520px){.sm{display:none}.login.lg3.pc .l3-kotak{margin-top:0}}
 @media (prefers-reduced-motion:reduce){.sm,.sm *{animation:none!important;transition:none!important}}
 /* HP: kotak isian langsung tampil di bawah, santri berdiri di belakangnya */
-.login.lg3:not(.pc) .l3-hero{margin-bottom:-26px}.login.lg3:not(.pc) .l3-gb{bottom:auto;height:max(100%,calc(100vh - 340px))}.login.lg3:not(.pc) .l3-sapuan{display:none}
+.login.lg3:not(.pc) .l3-hero{margin-bottom:-26px}.login.lg3:not(.pc) .l3-gb{bottom:auto;height:max(100%,calc(100vh - 290px))}.login.lg3:not(.pc) .l3-sapuan{display:none}
 .login.lg3:not(.pc) .l3-panel{padding-top:24px;border-radius:26px 26px 0 0;background:var(--dasar);box-shadow:0 -10px 30px -14px rgba(4,40,26,.45)}
 .login.lg3:not(.pc) .l3-panel .sm{bottom:calc(100% + 23px)}.login.lg3:not(.pc) .l3-kotak{position:relative}
-.l3-panel.dgmuka .l3-bawah{margin-right:70px}
+/* keyboard HP terbuka (useKeyboardMasuk): hanya santri dan isian yang tampil, pas di atas keyboard */
+.login.lg3.ketik .l3-merek,.login.lg3.ketik .l3-balik,.login.lg3.ketik .l3-bawah,.login.lg3.ketik .l3-luar,.login.lg3.ketik .l3-kaki{display:none}
+.login.lg3.ketik .l3-hero{padding-top:env(safe-area-inset-top,0px)}
+.login.lg3.ketik .l3-panel{padding-bottom:86px}
+.login.lg3.ketik:not(.pc) .l3-gb{height:100%}
+.login.lg3.ketik .sm{--w:var(--wk,200px);display:block}
+/* v20.2 kotak masuk lebih pendek: Lupa kata sandi dan Lanjut tanpa akun sebaris; latar di bawah halaman sewarna kotak */
+.login.lg3:not(.pc) .l3-panel{padding:16px 20px calc(4px + env(safe-area-inset-bottom,0px))}
+.login.lg3.pendek:not(.pc) .l3-panel{padding-bottom:0}
+.login.lg3:not(.pc) .l3-panel .sm{bottom:calc(100% + 15px)}
+.login.lg3:not(.pc) .l3-form{padding:0}
+.login.lg3:not(.pc) .l3-akun{min-height:44px;margin-bottom:8px}.login.lg3:not(.pc) .l3-akun .av{width:38px;height:38px;font-size:14px}
+.login.lg3:not(.pc) .l3-isi{margin-bottom:9px}
+.login.lg3:not(.pc) .l3-isi input.in,.login.lg3:not(.pc) .l3-isi .pass-in input.in{height:46px;min-height:46px}
+.login.lg3:not(.pc) .l3-masuk,.login.lg3:not(.pc) .l3-sidik{min-height:48px;font-size:16px}
+.login.lg3 .l3-bawah{margin-top:2px;gap:0 24px}
+html.lg3-kunci,html.lg3-kunci body{background:#fff}html.lg3-kunci[data-tema=gelap],html.lg3-kunci[data-tema=gelap] body{background:#141B17}
+.login.lg3.ketik:not(.pc) .l3-panel{padding-bottom:76px}
