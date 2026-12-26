@@ -1,0 +1,39 @@
+// Membuat lib/data_web.dart dan test/acuan_web.dart dari berkas web, supaya ikon, kalender Hijriah, dan jadwal sholat sama persis.
+import fs from "fs";
+const R = new URL("../..", import.meta.url).pathname;
+const baca = f => fs.readFileSync(R + f, "utf8");
+const bersih = s => s.replace(/^import .*$/gm, "").replace(/^export \{[^}]*\};?$/gm, "").replace(/^export /gm, "");
+const q = x => JSON.stringify(x).replace(/\$/g, "\\$");
+
+// ---- ikon
+const ik = baca("src/ikon.js").split("export function Ikon")[0].replace(/const html = .*$/m, "");
+const { DUO, PETA, WARNA } = new Function(bersih(ik) + "\nreturn {DUO,PETA,WARNA}")();
+const svg = (L, a, b) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">` + L.map(([k, d, w]) => {
+  const garis = (c, t) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${t}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  return k === "w" ? garis("#fff", 1.9) : k === "s" ? garis(b, 1.9) : k === "gs" ? garis("#F2B12B", 1.9) : k[0] === "~" ? garis(k.slice(1), w || 1)
+    : `<path d="${d}" fill="${k[0] === "#" ? k : k === "a" ? a : k === "b" ? b : "#F6B92E"}"/>`;
+}).join("") + "</svg>";
+const pakai = { quranI: "teal", tafsirI: "teal", doaI: "teal", jamI: "teal", tajwidI: "teal", fiqihI: "teal", artikelI: "teal", videoI: "teal", bookopen: "emerald", calendar: "orange", shield: "coral", users: ["coral", "blue", "teal"], award: ["gold", "indigo"], sliders: "emerald", sehat: "emerald", grid: "slate", home: "coral", cal2: "pink", grafik: "indigo", target: "indigo", bintang: "gold", hati: "coral", pintu: "orange", lainnya: "emerald", clipboard: "emerald", bukuslate: ["slate"] };
+let o = "// DIBUAT OTOMATIS oleh uji/buat_data.mjs dari src/ikon.js dan src/waktu.js. Jangan diubah dengan tangan.\n\nconst ikonSvg = <String, String>{\n";
+for (const [n, w] of Object.entries(pakai)) {
+  const nama = n === "bukuslate" ? "bookopen" : n, L = DUO[PETA[nama] || nama];
+  if (!L) { console.error("tidak ada ikon", n); continue; }
+  for (const warna of [].concat(w)) o += `  ${q(nama + ":" + warna)}: ${q(svg(L, WARNA[warna][0], WARNA[warna][1]))},\n`;
+}
+o += "};\n\nconst warnaMuda = <String, int>{\n" + Object.entries(WARNA).map(([k, v]) => `  ${q(k)}: 0xFF${v[2].slice(1)},\n`).join("") + "};\n\n";
+
+// ---- Hijriah: awal tiap bulan menurut tabel web (tanpa koreksi isbat dari database)
+const wk = new Function("S", "localStorage", bersih(baca("src/waktu.js")) + "\nreturn {hijriah, awalBulanHijri, BULAN_H, fmtHijriah}")({ data: {} }, { getItem: () => null, setItem() {} });
+o += "const bulanHijriah = [" + wk.BULAN_H.map(q).join(", ") + "];\n\n/// [tanggal Masehi awal bulan, bulan, tahun]\nconst awalHijriah = <(String, int, int)>[\n";
+for (let y = 1448; y <= 1460; y++) for (let m = 1; m <= 12; m++) { const a = wk.awalBulanHijri(y, m); if (a) o += `  (${q(a.tgl)}, ${m}, ${y}),\n`; }
+o += "];\n";
+fs.writeFileSync(R + "flutter_app/lib/data_web.dart", o);
+
+// ---- acuan uji: jadwal sholat & tanggal Hijriah hasil kode web
+const sh = new Function(bersih(baca("src/sholat.js")) + "\nreturn {jadwalMenit}")();
+let t = "// DIBUAT OTOMATIS oleh uji/buat_data.mjs: hasil kode web, dipakai uji Flutter.\n\nconst acuanSholat = <String, List<int>>{\n";
+for (const d of ["2026-12-26", "2027-03-15", "2027-06-21", "2027-09-23", "2028-02-29"]) { const j = sh.jadwalMenit(d); t += `  ${q(d)}: [${["Subuh", "Zuhur", "Ashar", "Maghrib", "Isya"].map(k => j[k]).join(", ")}],\n`; }
+t += "};\n\nconst acuanHijriah = <String, String>{\n";
+for (const d of ["2026-12-26", "2027-02-08", "2027-03-10", "2027-08-01", "2028-01-01"]) t += `  ${q(d)}: ${q(wk.fmtHijriah(d))},\n`;
+t += "};\n";
+fs.writeFileSync(R + "flutter_app/test/acuan_web.dart", t);
