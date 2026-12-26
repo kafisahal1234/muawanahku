@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v20.8", tgl: "26 Des 2026", penting: false,
+    staf: ["Nama pemberi infaq kini muncul sebentar di bagian bawah lalu hilang sendiri, tidak lagi menetap di Beranda."],
+    wali: ["Nama pemberi infaq kini muncul sebentar di bagian bawah lalu hilang sendiri, tidak lagi menetap di Beranda."] },
   { v: "v20.7", tgl: "26 Des 2026", penting: false,
     staf: ["Kalimat di halaman Infaq dibuat lebih ringkas."],
     wali: ["Kalimat di halaman Infaq dibuat lebih ringkas."] },
