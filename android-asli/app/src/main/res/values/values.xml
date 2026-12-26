@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">MuawanahQu Coba</string>
+    <color name="kartu_ikon">#FFFFFF</color>
+    <color name="hijau">#0B5D3B</color>
+    <style name="Tema" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/hijau</item>
+    </style>
+</resources>

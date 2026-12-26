@@ -1,0 +1,57 @@
+name: Aplikasi Android asli (Kotlin)
+
+# Membuat APK uji dari android-asli/ dan mencoba masuk di emulator dengan database tiruan berisi data fiktif.
+# Tidak menyentuh situs, database pondok, maupun pembungkus di android/.
+on:
+  pull_request:
+    paths: ["android-asli/**", ".github/workflows/android_asli.yml", "firestore.rules"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: 8.13 }
+      - name: Buat APK dan uji aturan masuk
+        run: cd android-asli && gradle --no-daemon testDebugUnitTest assembleDebug assembleDebugAndroidTest
+      - uses: actions/upload-artifact@v4
+        with: { name: muawanahqu-coba-apk, path: android-asli/app/build/outputs/apk/debug/app-debug.apk, retention-days: 14 }
+      - name: Pasang emulator Firebase
+        run: cd test/aturan && npm ci --no-audit --no-fund
+      - name: Nyalakan percepatan emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          script: cp firestore.rules android-asli/uji/ && cd android-asli/uji && ../../test/aturan/node_modules/.bin/firebase emulators:exec --only firestore,auth --project demo-mq "cd ../.. && bash android-asli/uji/jalan.sh"
+      - name: Gambar hasil uji (ukuran kecil, tertulis di catatan)
+        if: always()
+        run: |
+          pip install -q pillow
+          python3 - <<'PY'
+          import base64, glob, io, os
+          from PIL import Image
+          for f in sorted(glob.glob("hasil-asli/*.png")):
+              if not os.path.getsize(f): continue
+              g = Image.open(f).convert("RGB"); g.thumbnail((360, 800)); b = io.BytesIO(); g.save(b, "JPEG", quality=65)
+              t = base64.b64encode(b.getvalue()).decode()
+              for i in range(0, len(t), 4000): print("GAMBAR", os.path.basename(f)[:-4], t[i:i + 4000])
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: gambar-uji, path: hasil-asli, retention-days: 7 }
