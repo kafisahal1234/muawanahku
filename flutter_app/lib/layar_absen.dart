@@ -7,7 +7,6 @@ import 'data.dart';
 import 'data_web.dart';
 import 'gaya.dart';
 import 'layar.dart';
-import 'waktu.dart';
 
 const _bulanPendek = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
 const _hari = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Ahad'];
