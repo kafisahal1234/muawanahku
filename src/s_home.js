@@ -87,8 +87,8 @@ function LupaSandi({ awal, onClose }) {
 // ---------------- login ----------------
 // v6.7 (keputusan pengguna): SATU portal masuk. Kolom pertama = username (ustadz/staf) atau NIS (wali santri, angka saja).
 // Wali/santri: kata sandi = nama panggilan + tanggal lahir (DDMMYY). Kode akses lama tanpa kata sandi tetap diterima.
-// v9.52 (keputusan pengguna, contoh BRImo): halaman depan hanya gambar, tombol Masuk, dan gambar muka; kotak isian muncul dari bawah setelah Masuk diketuk.
-// PC: isian langsung tampil di samping gambar. Layar terkunci (tidak bisa digeser).
+// Permintaan pengguna 26 Des 2026: kotak isian langsung tampil bersama santri yang memegangnya, tanpa tombol Masuk pembuka (menggantikan v9.52).
+// PC: kotaknya di samping gambar. Layar terkunci (tidak bisa digeser).
 const LOCK = { fails: 0, until: 0 };
 const SAPA = ["Assalamu'alaikum", "Ahlan wa sahlan", "Selamat datang"];
 const jenisMasuk = (u, p) => { const x = u.trim(); if (!x) return ""; if (/^\d+$/.test(x)) return "nis"; if (!p && /[a-z]\d{6}/i.test(x)) return "kode"; return "staf"; };
@@ -102,7 +102,7 @@ export function Login() {
   const pc = layarLebar(), jenis = jenisMasuk(u, p), dariTamu = !!nav.user && nav.user.kind === "tamu"; // v8.72 dibuka dari halaman umum
   const kunciCek = () => { if (LOCK.until > Date.now()) { setErr(`Terlalu banyak percobaan. Coba lagi dalam ${Math.ceil((LOCK.until - Date.now()) / 1000)} detik.`); return true; } return false; };
   const gagal = e => { setGoyang(g => g + 1); LOCK.fails++; if (LOCK.fails >= 5) { LOCK.fails = 0; LOCK.until = Date.now() + 60000; setErr("5 kali salah. Demi keamanan, coba lagi 60 detik lagi."); } else setErr(e); };
-  const selesai = async r => { LOCK.fails = 0; setErr(""); if (santriSiap() && (buka || pc)) { setBerhasil(true); await new Promise(k => setTimeout(k, 750)); } tandaiTerbuka(); setBuka(false); nav.setUser(r, { splash: true }); };
+  const selesai = async r => { LOCK.fails = 0; setErr(""); if (santriSiap()) { setBerhasil(true); await new Promise(k => setTimeout(k, 750)); } tandaiTerbuka(); nav.setUser(r, { splash: true }); };
   const sd = useMasukSidik({ selesai, setErr }), [carasd, setCarasd] = useState(false); // v9.45 Face ID / sidik jari
   const gantiAkun = () => { lupakanAkhir(); setAkhir(null); setU(""); setP(""); setErr(""); };
   const masukWali = async kk => { if (kunciCek()) return; setBusy(true); const r = await L.loginWali(kk); setBusy(false); if (r.err) return gagal(r.err); selesai(r); };
@@ -121,7 +121,7 @@ export function Login() {
       ${akhir ? html`<div class="l3-akun"><span class="av" aria-hidden="true">${!akhir.nama ? html`<${Icon} n="user" s=${21} />` : L.initials(akhir.nama.replace(/^(Wali|Ust\.|Ustz\.|Ustadz|Ustadzah)\s+/i, ""))}</span><span class="l3-akun-n" data-asli><b>${akhir.nama || "Wali santri"}</b><small>${samarkanAkun(akhir.u)}</small></span><button type="button" class="link" onClick=${gantiAkun}>Ganti akun</button><input class="sr-only" type="text" autocomplete="username" value=${akhir.u} readonly tabindex="-1" aria-hidden="true" /></div>` : html`<label class="l3-isi"><${Icon} n="user" s=${19} /><input class="in" aria-label="Username" autocomplete="username" autocapitalize="none" spellcheck="false" value=${u} placeholder="Username" onInput=${e => { setU(e.target.value); setErr(""); }} /></label>`}
       <div class="l3-isi sandi"><${Icon} n="lock" s=${19} /><${PassInput} value=${p} placeholder=${jenis === "kode" ? "Tidak perlu diisi" : "Kata sandi"} onInput=${e => { setP(e.target.value); setErr(""); }} onLihat=${setLihat} /></div>
       ${salah}
-      <div class="l3-aksi"><button type="submit" class="l3-masuk" disabled=${busy}>${busy ? "Memeriksa…" : "Masuk"}${busy ? html`<i class="l3-putar"></i>` : null}</button>${pc ? muka : null}</div>
+      <div class="l3-aksi"><button type="submit" class="l3-masuk" disabled=${busy}>${busy ? "Memeriksa…" : "Masuk"}${busy ? html`<i class="l3-putar"></i>` : null}</button>${muka}</div>
       <div class="l3-bawah"><button type="button" class="link" onClick=${() => setLupa(true)}>Lupa kata sandi?</button>
         ${!ONLINE() ? html`<button type="button" class="link" onClick=${() => setDemo(true)}>Lihat semua akun demo</button>` : null}</div></form>`;
   const santri = html`<${SantriMasuk} gerak=${berhasil ? "senang" : err ? "sedih" : fokus === "nama" ? "baca" : lihat && p ? "intip" : fokus === "sandi" ? "tutup" : "diam"} huruf=${u.length} />`;
@@ -131,10 +131,9 @@ export function Login() {
       ${dariTamu ? html`<button type="button" class="l3-balik" onClick=${() => nav.back()}><${Icon} n="left" s=${19} w=${2.4} />Kembali</button>` : null}
       <div class="l3-merek"><${Logo} s=${60} /><h1 class="sr-only">MuawanahQu</h1>
         <p class="l3-sapa" aria-hidden="true">${SAPA.map((t, i) => html`<span key=${i} style=${`--i:${i}`}>${t}</span>`)}</p><p class="l3-nama">Kampung Qur'an Al Muawanah</p></div></div>
-    <div class=${"l3-panel" + (muka ? " dgmuka" : "")}>${pc ? html`<div class="l3-kotak">${santri}${isian}</div>` : html`${buka ? null : salah}<div class="l3-aksi"><button type="button" class="l3-buka" onClick=${() => { setErr(""); setBuka(true); }}>Masuk</button>${muka}</div>`}
+    <div class=${"l3-panel" + (muka ? " dgmuka" : "")}><div class="l3-kotak">${santri}${isian}</div>
       <button type="button" class="link l3-luar" onClick=${() => (dariTamu ? nav.back() : nav.setUser({ kind: "tamu", id: "tamu" }))}>Lanjut tanpa akun</button>
       <p class="l3-kaki">MuawanahQu ${VERSI} · ${TIM_IT.label}${S.mode !== "db" ? " · mode uji" : ""} · <button type="button" class="link" onClick=${() => setPriv(true)}>Kebijakan Privasi</button>${S.cloudErr ? html`<br /><small style="color:#B3261E">Database: ${S.cloudErr}</small>` : null}</p></div>
-    <${Sheet} open=${buka && !pc} title="Masuk" atas=${santri} onClose=${() => { setBuka(false); setErr(""); setFokus(""); setLihat(false); }}>${isian}</${Sheet}>
     ${carasd ? html`<${LembarSidik} sd=${sd} onClose=${() => setCarasd(false)} />` : null}
     ${lupa ? html`<${LupaSandi} awal=${jenis === "staf" && !akhir ? u : ""} onClose=${() => setLupa(false)} />` : null}
     <${Sheet} open=${priv} title="Kebijakan Privasi" onClose=${() => setPriv(false)}><${PrivasiIsi} /></${Sheet}>
@@ -311,7 +310,7 @@ export function daftarTugas(st) {
 }
 function KartuTugas({ st }) {
   if (!S.ready) return html`<section class="tg-kartu"><div class="tg-kepala"><b>Tugas hari ini</b></div><${Kerangka} n=${3} /></section>`;
-  const l = daftarTugas(st), wajib = l.filter(x => !x.info), n = wajib.filter(x => x.ok).length, [buka, setBuka] = useState(false);
+  const l = daftarTugas(st), wajib = l.filter(x => !x.info), n = wajib.filter(x => x.ok).length;
   if (!l.length) return null;
   // yang belum selesai didahulukan agar 4 baris pertama selalu berisi pekerjaan yang tersisa
   const urut = [...l.filter(x => !x.ok), ...l.filter(x => x.ok)], tampil = buka ? urut : urut.slice(0, 4);

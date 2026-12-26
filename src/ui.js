@@ -322,14 +322,14 @@ export function StatusPick({ value, opts = ["H", "S", "I", "A"], onChange, name,
   return html`<div class="stpick">${opts.map(k => html`<button aria-label=${STATUS[k][0] + " untuk " + name} aria-pressed=${value === k} disabled=${locked && value !== k}
     class=${value === k ? "on " + STATUS[k][1] : ""} onClick=${() => onChange(k)}>${k}</button>`)}</div>`;
 }
-export function Sheet({ open, onClose, title, children, atas }) { // atas = hiasan yang berdiri di tepi atas lembar
+export function Sheet({ open, onClose, title, children }) {
   if (!open) return null;
-  return html`<${LembarBawah} onClose=${onClose} title=${title} atas=${atas}>${children}</${LembarBawah}>`;
+  return html`<${LembarBawah} onClose=${onClose} title=${title}>${children}</${LembarBawah}>`;
 }
 // v6.29 lembar bawah: tarik ke bawah untuk menutup (dari pegangan/judul, atau dari isi saat isi di posisi paling atas),
 // ketuk latar, tombol X, Esc, atau tombol kembali HP. Elemen isian (kolom, slider, kanvas tanda tangan) tidak memicu tarik.
 const TANPA_TARIK = "input,textarea,select,canvas,[contenteditable],[data-tanpa-tarik],.seg,.chips";
-function LembarBawah({ onClose, title, children, atas }) {
+function LembarBawah({ onClose, title, children }) {
   const lembar = useRef(null), latar = useRef(null), isi = useRef(null), seret = useRef(null), sudah = useRef(false);
   // tutup: lanjutkan kecepatan jari (v px/ms) — ditarik pelan turun pelan, dikibas cepat turun cepat
   const tutup = (v = 0) => { if (sudah.current) return; sudah.current = true; const el = lembar.current, a = document.activeElement;
@@ -366,7 +366,7 @@ function LembarBawah({ onClose, title, children, atas }) {
     el.style.transition = "transform .42s cubic-bezier(.25,1.3,.45,1)"; el.style.transform = "translate3d(0,0,0)";
     if (latar.current) { latar.current.style.transition = "opacity .25s"; latar.current.style.opacity = ""; } };
   return createPortal(html`<div class="sheet-bg" ref=${latar} onClick=${e => { if (e.target.classList.contains("sheet-bg")) tutup(); }}><div class="sheet" ref=${lembar} role="dialog" aria-modal="true" aria-label=${title}
-      onTouchStart=${mulai} onTouchMove=${gerak} onTouchEnd=${lepas} onTouchCancel=${lepas}>${atas || null}
+      onTouchStart=${mulai} onTouchMove=${gerak} onTouchEnd=${lepas} onTouchCancel=${lepas}>
     <div class="sheet-h"><h3>${title}</h3><button type="button" class="icon-btn" aria-label="Tutup" onClick=${() => tutup()}><${Icon} n="x" /></button></div><div class="sheet-b" ref=${isi}>${children}</div></div></div>`, document.body);
 }
 export function Confirm({ open, title, text, yes = "Ya", onYes, onNo, danger }) {

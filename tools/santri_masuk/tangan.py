@@ -1,5 +1,5 @@
 """Tangan santri untuk halaman masuk (Blender/bpy): pegang = jari menggenggam tepi kotak, tutup = telapak menutup mata.
-MPFB=<mpfb2> python3 tools/santri_masuk/tangan.py <folder hasil> [pegang|tutup] [--cepat]
+MPFB=<mpfb2> python3 tools/santri_masuk/tangan.py <folder hasil> [pegang|tutup|sapa] [--cepat]
 Bentuk tangan: MakeHuman/MPFB2 (CC0), sama dengan tokoh Games Islami."""
 import math, os, sys
 import numpy as np
@@ -110,15 +110,18 @@ def pegang(keluar, cepat):
     potret(sc, co, -.055, .055, -.045, .030, f"{keluar}/pegang.png", 3200)
 
 
-def tutup(keluar, cepat, nama="tutup", renggang=(-3, 0, 2, 4)):
+def tutup(keluar, cepat, nama="tutup", renggang=(-3, 0, 2, 4), balik=0, condong=22):
     sc, co = panggung(cepat); X, F, J = tangan([(8, 14, 8), (6, 14, 8), (8, 16, 8), (12, 20, 10)], renggang, [(6, 14), (4, 0), (6, 0)], None)
     K = np.stack([n(1, 0, 0), n(0, 1, 0), n(0, 0, 1)], 1); K = K if np.linalg.det(K) * TANDA > 0 else K @ np.diag([-1, 1, 1])
-    Y = X @ (S([0, 1, 0], 22) @ K).T; jala("t", Y, F, bahan(*KULIT)); lengan(None, n(0, 0, 0), n(-.40, 0, -1), .34)
+    Y = X @ (S([0, 1, 0], condong) @ S([0, 0, 1], balik) @ K).T; jala("t", Y, F, bahan(*KULIT)); lengan(None, n(0, 0, 0), n(-math.tan(math.radians(condong)), 0, -1), .34)
     potret(sc, co, -.26, .16, -.36, .20, f"{keluar}/{nama}.png")
+
+
+def sapa(keluar, cepat): tutup(keluar, cepat, "sapa", (7, 2, -4, -12), 180, 8)   # telapak menghadap kamera, melambai
 
 
 _v = B.ke_blender(B.bentuk("male", {"child": .45, "young": .55}, 0, .1)); _J = B.sendi(_v); _d = _J["middle_01_r"][0] - _J["hand_r"][0]; _s = _J["index_01_r"][0] - _J["pinky_01_r"][0]; _p = np.cross(_d, _s); TANDA = -1 if (_J["middle_03_r"][1] - _J["middle_01_r"][0]) @ _p < 0 else 1
 TANDA = TANDA * (1 if np.linalg.det(np.stack([satu(_s), satu(_p), satu(_d)])) > 0 else -1)
 if __name__ == "__main__":
     a = [x for x in sys.argv[1:] if not x.startswith("--")]; os.makedirs(a[0], exist_ok=True)
-    for x in a[1:] or ("pegang", "tutup"): globals()[x](a[0], "--cepat" in sys.argv)
+    for x in a[1:] or ("pegang", "tutup", "sapa"): globals()[x](a[0], "--cepat" in sys.argv)
