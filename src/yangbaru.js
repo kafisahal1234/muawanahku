@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v20.4", tgl: "26 Des 2026", penting: false,
+    staf: ["Kalimat pada kartu infaq di Beranda diperjelas."],
+    wali: ["Kalimat pada kartu infaq di Beranda diperjelas."] },
   { v: "v20.3", tgl: "26 Des 2026", penting: false,
     staf: ["Santri di halaman masuk sekarang berbicara lewat balon teks dan punya lebih banyak ekspresi.", "Halaman masuk lebih bersih, dan Kebijakan Privasi ditulis ulang supaya singkat dan mudah dipahami."],
     wali: ["Santri di halaman masuk sekarang berbicara lewat balon teks dan punya lebih banyak ekspresi.", "Halaman masuk lebih bersih, dan Kebijakan Privasi ditulis ulang supaya singkat dan mudah dipahami."] },
