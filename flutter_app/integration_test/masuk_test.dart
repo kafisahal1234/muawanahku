@@ -205,6 +205,7 @@ void main() {
     await t.enterText(find.descendant(of: find.byKey(const Key('salah')), matching: find.byType(TextField)), '1');
     FocusManager.instance.primaryFocus?.unfocus();
     await t.pump(const Duration(milliseconds: 600));
+    await tunggu(t, find.byKey(const Key('simpan')));
     await t.ensureVisible(find.byKey(const Key('simpan')));
     await t.pump(const Duration(milliseconds: 300));
     await t.tap(find.byKey(const Key('simpan')));

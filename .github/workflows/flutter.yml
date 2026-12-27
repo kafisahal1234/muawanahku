@@ -98,3 +98,39 @@ jobs:
       - run: python3 build.py
       - run: python3 test/flutter_acuan.py
         env: { PYTHONPATH: test/pwseed }
+
+  # Satu tautan tetap untuk APK uji: prarilis "flutter-uji" diperbarui hanya bila uji Android (termasuk simpan,
+  # koreksi, hapus, dan aturan database) lulus. Bukan rilis "latest" dan tidak menyentuh rilis atau alur lain.
+  rilis-uji:
+    needs: android
+    if: github.event_name == 'pull_request' && github.head_ref == 'claude/android-asli' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: read
+    concurrency: { group: rilis-flutter-uji, cancel-in-progress: false }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: muawanahqu-flutter-apk, path: apk }
+      - name: Perbarui tautan tetap
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+          NOMOR: ${{ github.event.pull_request.number }}
+        run: |
+          set -eu
+          # uji lama yang selesai belakangan tidak boleh menimpa versi yang lebih baru
+          if [ "$(gh api "repos/$GITHUB_REPOSITORY/pulls/$NOMOR" --jq .head.sha)" != "$SHA" ]; then echo "Sudah ada versi yang lebih baru."; exit 0; fi
+          mv apk/app-x86_64-release.apk apk/muawanahqu-uji-appetize-x86_64.apk
+          mv apk/app-arm64-v8a-release.apk apk/muawanahqu-uji-hp-arm64.apk
+          mv apk/app-armeabi-v7a-release.apk apk/muawanahqu-uji-hp-lama-armv7.apk
+          { echo "Lulus uji pada $(TZ=Asia/Jakarta date '+%d-%m-%Y %H.%M') WIB, versi ${SHA:0:7}."; echo; cat flutter_app/uji/catatan_rilis.md; } > catatan.md
+          if gh release view flutter-uji >/dev/null 2>&1; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/git/refs/tags/flutter-uji" -f sha="$SHA" -F force=true >/dev/null
+            gh release upload flutter-uji apk/*.apk --clobber
+            gh release edit flutter-uji --prerelease --latest=false --notes-file catatan.md
+          else
+            gh release create flutter-uji apk/*.apk --target "$SHA" --prerelease --latest=false --title "MuawanahQu Flutter (APK uji)" --notes-file catatan.md
+          fi
