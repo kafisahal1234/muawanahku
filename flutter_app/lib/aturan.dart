@@ -863,6 +863,7 @@ abstract final class L {
       })['$sid'] ?? const [], today());
 
   // ---------------- mutaba'ah ----------------
+  static bool asramaTidakDinilai(Dok a, String t) => mutTidakDinilai(a, t, _t['mutLibur'], all('izinGuru')) != null;
   static String? alasanTidakDinilai(Dok s, String t) {
     final a = asrama(s['asrama']);
     final b = a == null ? null : mutTidakDinilai(a, t, _t['mutLibur'], all('izinGuru'));

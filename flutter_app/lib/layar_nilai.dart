@@ -303,8 +303,14 @@ class _LayarNilaiMapelState extends State<LayarNilaiMapel> {
         KotakAngka(
           key: Key('k-$tab-${cur?.id ?? ''}-$id'),
           label: '${tab == 'projek' ? cur!.nama : 'UTS'} ${s['nama']}',
-          nilai: tab == 'projek' ? nProjek[cur!.id]?[id] : uts[id],
-          ubah: (v) => setState(() => tab == 'projek' ? (nProjek[cur!.id] ??= {})[id] = v : uts[id] = v),
+          nilai: tab == 'projek' ? (nProjek[cur!.id]?[id]) : uts[id],
+          ubah: (v) => setState(() {
+            if (tab == 'projek') {
+              (nProjek[cur!.id] ??= {})[id] = v;
+            } else {
+              uts[id] = v;
+            }
+          }),
         ),
       ]),
     );
