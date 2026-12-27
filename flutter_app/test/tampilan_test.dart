@@ -1,0 +1,63 @@
+// HP kecil (320) dengan huruf sangat besar: bagian Beranda dan lembar absen tidak boleh meluber.
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:muawanahqu/absen.dart';
+import 'package:muawanahqu/beranda.dart';
+import 'package:muawanahqu/data.dart';
+import 'package:muawanahqu/isi_beranda.dart';
+import 'package:muawanahqu/lembar_absen.dart';
+import 'package:muawanahqu/menu.dart';
+import 'package:muawanahqu/tema.dart';
+
+final _tugas = [
+  Tugas('Absen halaqah Shubuh', '9 santri', '05.15', tujuan: 'absen:Shubuh'),
+  Tugas('Absen halaqah Dhuha', '9 santri', '08.45', tujuan: 'absen:Dhuha'),
+  Tugas('Setoran ziyadah', '0 dari 9 santri sudah setor', '08.45', tujuan: 'ziyadah'),
+  Tugas('Ceklis musyrif', 'Asrama Contoh Yang Namanya Panjang Sekali', '21.00', tujuan: 'Ceklis musyrif'),
+  Tugas('Cek kesehatan Januari 2027', '0 dari 56 santri sudah dicek', '97.00', info: true, tujuan: 'Cek Kesehatan'),
+];
+
+void main() {
+  Future<void> pasang(WidgetTester t, double lebar, double huruf, Widget isi) async {
+    t.view.physicalSize = Size(lebar, 700);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(MaterialApp(
+      theme: temaAplikasi(),
+      home: MediaQuery(
+        data: MediaQueryData(size: Size(lebar, 700), textScaler: TextScaler.linear(huruf)),
+        child: Scaffold(body: isi),
+      ),
+    ));
+    await t.pump(const Duration(seconds: 1));
+  }
+
+  final kini = DateTime.utc(2027, 1, 11, 5, 30);
+
+  for (final (lebar, huruf) in const [(320.0, 1.0), (320.0, 2.0), (430.0, 1.3)]) {
+    testWidgets('Beranda muat di $lebar dengan huruf $huruf', (t) async {
+      await pasang(
+        t,
+        lebar,
+        huruf,
+        ListView(children: [
+          BagianMenu(tampil: const [Menu('Kesantrian', 'shield', 'coral'), Menu('Asrama Saya', 'home', 'coral')], angka: (_) => 30, ketuk: (_) {}, atur: () {}),
+          BagianTugas(tugas: _tugas, kini: kini, semua: true, lihat: () {}, ketuk: (_) {}, keadaan: () {}),
+          KartuLaporan(laporan: [Laporan('pekanan', 'Pekan 4 Jan – 10 Jan', '2027-01-09'), Laporan('bulanan', 'Desember 2026', '2026-12-29')], buka: () {}),
+          BilahTugas(tugas: _tugas, kini: kini, ketuk: (_) {}),
+          TabBawah(tab: const ['Beranda', 'Cari', 'Kabar', 'Riwayat', 'Akun'], aktif: 'Beranda', pilih: (_) {}),
+        ]),
+      );
+      expect(t.takeException(), isNull);
+    });
+
+    testWidgets('Lembar absen muat di $lebar dengan huruf $huruf', (t) async {
+      final h = Halaqah(
+          id: 'h', nama: 'Halaqah', idGuru: 'g', tanggal: kini, sesi: const ['Shubuh'], alasanLibur: '', izin: const {'b'},
+          santri: [const Santri('a', 'Muhammad Abdurrahman Contoh Panjang', '8'), const Santri('b', 'Fulan Dua', '8')]);
+      await pasang(t, lebar, huruf, Align(alignment: Alignment.bottomCenter, child: LembarAbsen(h: h, sesi: 'Shubuh')));
+      expect(t.takeException(), isNull);
+      expect(find.textContaining('1 hadir, 1 izin'), findsOneWidget);
+    });
+  }
+}

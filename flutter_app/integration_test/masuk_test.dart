@@ -83,6 +83,17 @@ void main() {
     expect(find.byKey(const Key('angka-Asrama Saya')), findsOneWidget);
     expect(angka('Laporan', '4'), findsOneWidget);
     await gambar(t, '2-beranda-staf');
+    // ukuran sentuh dan label tombol mengikuti pedoman Flutter
+    final semantik = t.ensureSemantics();
+    await expectLater(t, meetsGuideline(labeledTapTargetGuideline));
+    semantik.dispose();
+    await t.tap(find.textContaining('Jadwal lengkap'));
+    await tunggu(t, find.text('Tutup'));
+    await gambar(t, '2f-jadwal-sholat');
+    await t.tap(find.text('Tutup'));
+    for (var i = 0; i < 6; i++) {
+      await t.pump(const Duration(milliseconds: 100));
+    }
     Future<void> geser(Finder f, double dy) async {
       for (var i = 0; i < 12 && f.hitTestable().evaluate().isEmpty; i++) {
         await t.drag(find.byKey(const Key('beranda')), Offset(0, dy));
@@ -221,6 +232,46 @@ void main() {
     // Kembali ke Beranda: angka dan tugas dibaca ulang (absen Shubuh sudah diisi, satu santri sudah setor).
     await tunggu(t, find.text('2 dari 7 selesai'));
     expect(angka('Tahfidz', '8'), findsOneWidget);
+
+    // Absen cepat dari bilah tugas: satu alpa, simpan, baca dokumennya.
+    await t.tap(find.byKey(const Key('bilah-aksi')));
+    await tunggu(t, find.byKey(const Key('lembar-simpan')));
+    await t.tap(find.byWidgetPredicate((w) => w.key is ValueKey<String> && (w.key! as ValueKey<String>).value.startsWith('lembar-') && (w.key! as ValueKey<String>).value.endsWith('-A')).first);
+    await gambar(t, '2g-lembar-absen');
+    await t.tap(find.byKey(const Key('lembar-simpan')));
+    await tunggu(t, find.text('3 dari 7 selesai'));
+    final dhuha = (await FirebaseFirestore.instance.collection('mk_absenHalaqah').doc('h1_2027-01-11_Dhuha').get()).data()!;
+    expect(dhuha.keys.toSet(), {'halaqah', 'tanggal', 'sesi', 'status', 'guru', 'ts'});
+    expect((dhuha['status'] as Map).values.where((v) => v == 'A'), hasLength(1));
+    await gambar(t, '2h-sesudah-simpan');
+
+    // Infaq: isi nominal dan nama, kirim konfirmasi (diterima aturan database).
+    ScaffoldMessenger.of(t.element(find.byKey(const Key('beranda')))).clearSnackBars();
+    await t.pump(const Duration(milliseconds: 500));
+    await geser(find.byKey(const Key('infaq')), 250);
+    await t.tap(find.byKey(const Key('infaq')));
+    await tunggu(t, find.byKey(const Key('infaq-nominal')));
+    await gambar(t, '10-infaq');
+    await t.enterText(find.byKey(const Key('infaq-nominal')), '50000');
+    Future<void> gulirKe(Key k) async {
+      await t.scrollUntilVisible(find.byKey(k), 200, scrollable: find.descendant(of: find.byKey(const ValueKey('infaq-pilih')), matching: find.byType(Scrollable)).first);
+      await t.pump(const Duration(milliseconds: 300));
+    }
+
+    await gulirKe(const Key('infaq-nama'));
+    await t.enterText(find.byKey(const Key('infaq-nama')), 'Hamba Uji');
+    FocusManager.instance.primaryFocus?.unfocus();
+    await t.pump(const Duration(milliseconds: 600));
+    await gulirKe(const Key('infaq-lanjut'));
+    await t.tap(find.byKey(const Key('infaq-lanjut')));
+    await tunggu(t, find.byKey(const Key('infaq-simpan-gambar')));
+    await gambar(t, '10b-infaq-qris');
+    await t.scrollUntilVisible(find.byKey(const Key('infaq-kirim')), 250, scrollable: find.descendant(of: find.byKey(const ValueKey('infaq-bayar')), matching: find.byType(Scrollable)).first);
+    await t.pump(const Duration(milliseconds: 300));
+    await t.tap(find.byKey(const Key('infaq-kirim')));
+    await tunggu(t, find.byKey(const Key('infaq-selesai')));
+    await t.tap(find.byKey(const Key('infaq-selesai')));
+    await tunggu(t, find.byKey(const Key('nama')));
     await keluar(t);
 
     await isi(t, '2600001', 'ibrahim040911');

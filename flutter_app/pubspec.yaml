@@ -14,6 +14,8 @@ dependencies:
   firebase_auth: ^6.0.0
   firebase_core: ^4.0.0
   flutter_svg: ^2.0.0
+  image_picker: ^1.1.0
+  share_plus: '>=11.0.0 <14.0.0'
   shared_preferences: ^2.5.0
   url_launcher: ^6.3.0
 
@@ -30,6 +32,7 @@ flutter:
     - assets/logo.png
     - assets/gedung.webp
     - assets/harian.json
+    - assets/qris-infaq.png
   fonts:
     - family: Inter
       fonts:
@@ -40,3 +43,10 @@ flutter:
           weight: 600
         - asset: assets/huruf/inter-700.ttf
           weight: 700
+    # dibuat oleh uji/siapkan.sh: huruf Al-Qur'an Kemenag (LPMQ) dan Noto Naskh Arabic
+    - family: LPMQ
+      fonts:
+        - asset: assets/huruf/lpmq.ttf
+    - family: Naskh
+      fonts:
+        - asset: assets/huruf/naskh.ttf
