@@ -3,12 +3,14 @@ import 'package:flutter/material.dart';
 import 'data.dart';
 import 'gaya.dart';
 import 'layar.dart';
+import 'kinerja.dart' show pasangKinerja;
 import 'layar_kesantrian.dart' show daftarkanLayarUbah;
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Data.mulai();
   daftarkanLayarUbah();
+  pasangKinerja();
   runApp(const Aplikasi());
 }
 

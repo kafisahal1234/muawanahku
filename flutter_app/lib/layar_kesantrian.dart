@@ -198,7 +198,6 @@ class LayarIzinSantri extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayarData(
         judul: 'Surat Izin',
-        bantuan: 'izinView',
         kol: const [...kolInduk, 'izin', 'bap'],
         sub: () => L.get('izin', id) == null ? '' : L.get('izin', id)!['status'] == 'aktif' ? 'Sedang berlaku' : 'Sudah kembali',
         isi: (context) {
@@ -333,7 +332,6 @@ class _LayarPengajuanIzinState extends State<LayarPengajuanIzin> {
   @override
   Widget build(BuildContext context) => LayarData(
         judul: 'Pengajuan Izin Wali',
-        bantuan: 'izinAjuan',
         kol: const [...kolInduk, 'izin', 'izinAju'],
         sub: () => '${ajuanIzin().where((a) => a['status'] == 'menunggu').length} menunggu jawaban',
         bawah: () => DeretPilih<String>(diKepala: true, isi: const [('menunggu', 'Menunggu'), ('selesai', 'Sudah dijawab')], nilai: tab, pilih: (v) => setState(() => tab = v)),

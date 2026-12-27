@@ -10,7 +10,7 @@ import 'gaya.dart';
 import 'layar_tahsin.dart' show JalurIqra;
 import 'rencana.dart' show fmtBaris;
 import 'riwayat.dart' show kolInduk;
-import 'tahfidz.dart' show posLabel, urutanJuz;
+import 'tahfidz.dart' show posLabel;
 import 'tema.dart';
 
 const _kol = [...kolInduk, 'jadwal', 'setoran', 'dataAwal', 'tahsin', 'tahsinAwal', 'target', 'nilaiTahfidz', 'nilaiMapel', 'absenHalaqah', 'absenKelas', 'mutabaah', 'mutLibur', 'izin', 'izinGuru', 'raporCatatan', 'prestasi'];

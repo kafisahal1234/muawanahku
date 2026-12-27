@@ -70,6 +70,8 @@ abstract final class L {
   static final _simpan = <String, Object?>{};
   static String _tglSimpan = '';
   static void segarkan() => _simpan.clear();
+  /// Simpan sementara hasil hitungan sampai data berubah.
+  static T ingat<T>(String k, T Function() f) => _ingat(k, f);
   static T _ingat<T>(String k, T Function() f) {
     final t = today();
     if (t != _tglSimpan) {

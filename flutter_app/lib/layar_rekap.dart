@@ -6,6 +6,8 @@ import 'alat_layar.dart';
 import 'bagian.dart';
 import 'data.dart';
 import 'data_web.dart';
+import 'evaluasi.dart' hide namaHalaqah, namaAsrama;
+import 'layar_laporan.dart' show EvaluasiRekap;
 import 'panel.dart';
 import 'beranda.dart' show pondokSantri;
 import 'rencana.dart' show fmtBaris;
@@ -46,11 +48,12 @@ int _jml<T>(Iterable<T> xs, num Function(T) f) => xs.fold<num>(0, (n, x) => n + 
 
 /// Kerangka layar rekap: pilihan periode di atas, lalu isi yang dihitung ulang saat periode atau data berubah.
 class _Rekap extends StatefulWidget {
-  const _Rekap({required this.judul, required this.sub, required this.bantuan, required this.kol, required this.fokus, required this.isi});
+  const _Rekap({required this.judul, required this.sub, required this.bantuan, required this.kol, required this.fokus, required this.isi, this.evaluasi});
   final String Function() judul, sub;
   final String bantuan, fokus;
   final List<String> kol;
   final List<Widget> Function(Rentang) isi;
+  final Ev Function(Rentang)? Function()? evaluasi; // null = belum ada yang bisa dievaluasi
 
   @override
   State<_Rekap> createState() => _RekapState();
@@ -72,9 +75,19 @@ class _RekapState extends State<_Rekap> {
           judul: widget.judul(),
           sub: widget.sub,
           bantuan: widget.bantuan,
-          kol: widget.kol,
+          kol: [...widget.kol, 'tindakLanjut'],
           kunciIsi: const Key('rekap-isi'),
-          isi: (_) => [PilihPeriode(p: p, fokus: widget.fokus), ...widget.isi(p.rg)],
+          isi: (_) {
+            final ev = widget.evaluasi?.call();
+            return [
+              PilihPeriode(p: p, fokus: widget.fokus),
+              if (ev != null) ...[
+                EvaluasiRekap(kunci: '${widget.judul()}|${widget.sub()}', jenis: p.jenis, rg: p.rg, buat: ev),
+                const Padding(padding: EdgeInsets.fromLTRB(4, 4, 4, 10), child: Text('Rincian per aspek', style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700))),
+              ],
+              ...widget.isi(p.rg),
+            ];
+          },
         ),
       );
 }
@@ -95,6 +108,7 @@ class LayarRekapTahfidz extends StatelessWidget {
         },
         bantuan: 'rekapTahfidz',
         fokus: 'halaqah',
+        evaluasi: () => _hq.isEmpty ? null : (rg) => evTahfidz([for (final h in _hq) ...L.santriHalaqahId(h['id'])], rg, halaqah: [for (final h in _hq) h['id']]),
         kol: const [..._induk, 'absenHalaqah', 'setoran', 'tahsin', 'tahsinAwal', 'dataAwal', 'target'],
         isi: _isi,
       );
@@ -238,6 +252,7 @@ class LayarRekapMapel extends StatelessWidget {
         sub: () => _pasang.length == 1 ? '${L.santriKelas(_pasang.first.$2).length} santri' : '${_pasang.length} kelas · ${{for (final x in _pasang) x.$1}.length} mapel',
         bantuan: 'rekapMapel',
         fokus: 'kbm',
+        evaluasi: () => _pasang.isEmpty ? null : (rg) => evMapel(_pasang, rg, nilai: true),
         kol: const [..._induk, 'absenKelas', 'nilaiMapel'],
         isi: _isi,
       );
@@ -311,6 +326,7 @@ class LayarRekapAsrama extends StatelessWidget {
         sub: () => '${_asr.length == 1 ? L.pendek(_asr.first['musyrif']) : '${_asr.length} asrama'} · ${_jml(_asr, (a) => L.santriAsrama(a['id']).length)} santri',
         bantuan: 'rekapAsrama',
         fokus: 'asrama',
+        evaluasi: () => _asr.isEmpty ? null : (rg) => evAsrama([for (final a in _asr) ...L.santriAsrama(a['id'])], rg, asrama: _asr),
         kol: const [..._induk, 'mutabaah', 'mutLibur', 'izinGuru', 'izin'],
         isi: (rg) {
           final asr = _asr;
@@ -352,7 +368,8 @@ class LayarRekapKesantrian extends StatelessWidget {
         sub: () => 'Izin dan pelanggaran · ${_jml(_asr, (a) => L.santriAsrama(a['id']).length)} santri',
         bantuan: 'rekapKesantrian',
         fokus: 'asrama',
-        kol: const [..._induk, 'izin', 'bap'],
+        evaluasi: () => _asr.isEmpty ? null : (rg) => evKesantrian([for (final a in _asr) ...L.santriAsrama(a['id'])], rg),
+        kol: const [..._induk, 'izin', 'bap', 'kesehatan', 'rekapPimpinan'],
         isi: (rg) {
           final asr = _asr;
           if (asr.isEmpty) return const [Keadaan('Tidak ada data kesantrian untuk akun ini.')];

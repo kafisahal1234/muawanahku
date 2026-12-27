@@ -18,6 +18,9 @@ import 'layar_ceklis.dart';
 import 'layar_kesantrian.dart';
 import 'layar_mapel.dart';
 import 'layar_mutabaah.dart';
+import 'layar_hari_ini.dart';
+import 'layar_kinerja.dart';
+import 'layar_laporan.dart';
 import 'layar_rapor.dart';
 import 'layar_sehat.dart';
 import 'layar_setoran.dart';
@@ -224,6 +227,12 @@ class _LayarUtamaState extends State<LayarUtama> {
       _pergi(const LayarAsrama());
     } else if (!widget.p.wali && menu == 'Kesantrian') {
       _pergi(const LayarKesantrian());
+    } else if (!widget.p.wali && menu == 'Hari Ini') {
+      _pergi(const LayarHariIni());
+    } else if (!widget.p.wali && menu == 'Laporan') {
+      _pergi(const LayarLaporan());
+    } else if (!widget.p.wali && menu == 'Kinerja') {
+      _pergi(const LayarKinerja());
     } else if (!widget.p.wali && menu == 'Rapor') {
       _pergi(const LayarRapor());
     } else if (!widget.p.wali && menu == 'Cek Kesehatan') {
@@ -369,12 +378,15 @@ class _LayarUtamaState extends State<LayarUtama> {
 
   void _infaq() => _pergi(LayarInfaq(wali: widget.p.wali));
 
+  List<Laporan> get _laporanBaru => [for (final x in isi?.laporan ?? const <Laporan>[]) if (!BacaLaporan.i.sudah(x.jenis, x.label)) x];
+
   List<Widget> _beranda(Pengguna p) {
     final utama = _utama;
     final lain = [for (final m in p.menu) if (!utama.contains(m)) m];
     final ringkas = lain.isNotEmpty && !semua;
     final tampil = ringkas ? [...utama, const Menu('Lainnya', 'lainnya', 'emerald')] : [...utama, ...lain];
-    int angka(Menu m) => m.label == 'Lainnya' ? lain.fold(0, (n, x) => n + (isi?.lencana[x.label] ?? 0)) : (isi?.lencana[m.label] ?? 0);
+    int satu(Menu m) => m.label == 'Laporan' ? _laporanBaru.length : isi?.lencana[m.label] ?? 0;
+    int angka(Menu m) => m.label == 'Lainnya' ? lain.fold(0, (n, x) => n + satu(x)) : satu(m);
     return [
       Stack(children: [
         Positioned(left: 0, right: 0, top: 0, child: LatarKepala(tinggi: MediaQuery.paddingOf(context).top + 108)),
@@ -399,7 +411,7 @@ class _LayarUtamaState extends State<LayarUtama> {
             semua: tugasSemua,
             lihat: () => setState(() => tugasSemua = !tugasSemua),
             ketuk: _tugas,
-            keadaan: p.peran.any(const ['mudir', 'wadir_tahfidz', 'wadir_kurikulum', 'wadir_kesantrian'].contains) ? () => _belum('Hari Ini') : null,
+            keadaan: p.peran.any(const ['mudir', 'wadir_tahfidz', 'wadir_kurikulum', 'wadir_kesantrian'].contains) ? () => _buka('Hari Ini') : null,
           ),
           pemisahBagian,
         ],
@@ -413,7 +425,7 @@ class _LayarUtamaState extends State<LayarUtama> {
         KartuHariIni(buka: _belum),
         pemisahBagian,
         KartuKuis(skor: kartu?.skor, buka: () => _belum('Games Islami')),
-        if (isi != null && isi!.laporan.isNotEmpty) KartuLaporan(laporan: isi!.laporan, buka: () => _belum('Laporan')),
+        if (_laporanBaru.isNotEmpty) KartuLaporan(laporan: _laporanBaru, buka: () => _buka('Laporan')),
         if (kartu != null && (kartu!.video.isNotEmpty || kartu!.artikel.isNotEmpty)) ...[
           pemisahBagian,
           KartuKajian(video: kartu!.video, artikel: kartu!.artikel, buka: _belum),

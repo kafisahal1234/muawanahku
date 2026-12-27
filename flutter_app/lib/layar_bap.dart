@@ -324,7 +324,6 @@ class LayarBap extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayarData(
         judul: 'Berita Acara Pelanggaran',
-        bantuan: 'bapView',
         kol: _kol,
         sub: () => L.get('bap', id) == null ? '' : L.fmtTgl('${L.get('bap', id)!['tanggal']}'),
         kunciIsi: const Key('bap-isi'),
