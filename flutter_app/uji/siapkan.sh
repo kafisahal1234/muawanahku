@@ -9,6 +9,22 @@ sed -i.bak 's#android:label="muawanahqu"#android:label="MuawanahQu Coba"#; s#<ap
 sed -i.bak 's#</manifest>#    <application android:usesCleartextTraffic="true"/>\n</manifest>#' android/app/src/debug/AndroidManifest.xml
 sed -i.bak 's#applicationId = ".*"#applicationId = "com.muawanahqu.app.asli"#' android/app/build.gradle.kts
 rm -f $M.bak android/app/src/debug/AndroidManifest.xml.bak android/app/build.gradle.kts.bak
+# Murottal tetap berbunyi saat HP terkunci (kendali di layar kunci).
+python3 - "$M" <<'PY'
+import sys
+p=sys.argv[1]; s=open(p).read()
+s=s.replace('android:name=".MainActivity"','android:name="com.ryanheise.audioservice.AudioServiceActivity"')
+s=s.replace('<uses-permission android:name="android.permission.INTERNET"/>','<uses-permission android:name="android.permission.INTERNET"/>\n    <uses-permission android:name="android.permission.WAKE_LOCK"/>\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"/>')
+s=s.replace('</application>','''    <service android:name="com.ryanheise.audioservice.AudioService" android:foregroundServiceType="mediaPlayback" android:exported="true">
+            <intent-filter><action android:name="android.media.browse.MediaBrowserService"/></intent-filter>
+        </service>
+        <receiver android:name="com.ryanheise.audioservice.MediaButtonReceiver" android:exported="true">
+            <intent-filter><action android:name="android.intent.action.MEDIA_BUTTON"/></intent-filter>
+        </receiver>
+    </application>''')
+assert s.count('AudioServiceActivity')==1 and s.count('MediaButtonReceiver')==1
+open(p,'w').write(s)
+PY
 # iPhone: pustaka Firebase butuh iOS 15.
 sed -i.bak 's/IPHONEOS_DEPLOYMENT_TARGET = [0-9.]*;/IPHONEOS_DEPLOYMENT_TARGET = 15.0;/g; s/PRODUCT_BUNDLE_IDENTIFIER = com\.muawanahqu\.muawanahqu\([;.]\)/PRODUCT_BUNDLE_IDENTIFIER = com.muawanahqu.app.asli\1/g' ios/Runner.xcodeproj/project.pbxproj
 if [ -f ios/Podfile ]; then sed -i.bak "s/^# *platform :ios, .*/platform :ios, '15.0'/" ios/Podfile; fi
@@ -27,5 +43,6 @@ U=$(curl -fsS "https://fonts.googleapis.com/css?family=Noto+Naskh+Arabic:400" | 
 curl -fsS "$U" -o assets/huruf/naskh.ttf
 # iPhone: memilih gambar bukti infaq perlu keterangan izin.
 sed -i.bak 's#<key>CFBundleName</key>#<key>NSPhotoLibraryUsageDescription</key>\n\t<string>Untuk memilih gambar bukti pembayaran infaq.</string>\n\t<key>CFBundleName</key>#' ios/Runner/Info.plist
+sed -i.bak 's#<key>CFBundleName</key>#<key>UIBackgroundModes</key>\n\t<array><string>audio</string></array>\n\t<key>CFBundleName</key>#' ios/Runner/Info.plist
 rm -f ios/Runner/Info.plist.bak
 flutter pub get

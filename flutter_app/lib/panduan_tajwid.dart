@@ -1,0 +1,175 @@
+// Isi panduan tajwid, sama dengan src/quran.js (dibuat dari sumber web). Contoh ayat diambil dari teks mushaf saat tampil.
+
+/// Contoh: surah, ayat, kelompok kata dari dan sampai (0 = sampai akhir), atau tanda waqaf yang disorot.
+typedef ContohTajwid = ({int s, int a, int dari, int sampai, String tanda});
+typedef HukumTajwid = ({String warna, String judul, List<String> isi, List<ContohTajwid> contoh, String pelajaran});
+
+const panduanTajwid = <String, List<HukumTajwid>>{
+  'dasar': [
+    (
+      warna: 'gn',
+      judul: 'Ghunnah',
+      isi: ['Nun atau mim bertasydid (نّ / مّ). Dibaca berdengung kira-kira 2 harakat.'],
+      contoh: [(s: 78, a: 1, dari: 0, sampai: 0, tanda: ''), (s: 114, a: 1, dari: 0, sampai: 0, tanda: '')],
+      pelajaran: 'ghunnah',
+    ),
+    (
+      warna: 'gn',
+      judul: 'Idgham bighunnah',
+      isi: ['Nun sukun atau tanwin bertemu salah satu huruf ي ن م و di kata berikutnya.', 'Cara baca: bunyi nun/tanwin dileburkan ke huruf sesudahnya sambil berdengung 2 harakat.', 'Catatan: bila bertemu dalam satu kata (mis. الدُّنْيَا), dibaca jelas (idzhar mutlaq).'],
+      contoh: [(s: 99, a: 7, dari: 0, sampai: 0, tanda: '')],
+      pelajaran: 'idgham-bighunnah',
+    ),
+    (
+      warna: 'ib',
+      judul: 'Idgham bilaghunnah',
+      isi: ['Nun sukun atau tanwin bertemu ل atau ر.', 'Cara baca: dileburkan ke huruf sesudahnya tanpa dengung — nun/tanwin seolah tidak terbaca.'],
+      contoh: [(s: 2, a: 2, dari: 3, sampai: 5, tanda: '')],
+      pelajaran: 'idgham-bilaghunnah',
+    ),
+    (
+      warna: 'ib',
+      judul: 'Idgham mutamatsilain',
+      isi: ['Dua huruf yang sama bertemu, huruf pertama mati (mis. لْ bertemu لّ, بْ bertemu بّ).', 'Cara baca: huruf pertama dileburkan ke huruf kedua yang bertasydid.'],
+      contoh: [(s: 3, a: 12, dari: 0, sampai: 3, tanda: '')],
+      pelajaran: 'mutamatsilain',
+    ),
+    (
+      warna: 'ib',
+      judul: 'Idgham mutajanisain',
+      isi: ['Dua huruf yang sama makhrajnya tetapi beda sifat bertemu: ط–ت, ت–ط, د–ت, ت–د, ث–ذ, ذ–ظ, ب–م.', 'Cara baca: huruf pertama dileburkan ke huruf kedua yang bertasydid.'],
+      contoh: [(s: 10, a: 89, dari: 0, sampai: 4, tanda: '')],
+      pelajaran: 'mutajanisain',
+    ),
+    (
+      warna: 'ib',
+      judul: 'Idgham mutaqaribain',
+      isi: ['Dua huruf yang berdekatan makhraj dan sifatnya bertemu: لْ bertemu ر, قْ bertemu ك.'],
+      contoh: [(s: 4, a: 158, dari: 0, sampai: 3, tanda: '')],
+      pelajaran: 'mutaqaribain',
+    ),
+    (
+      warna: 'ik',
+      judul: 'Ikhfa\' haqiqi',
+      isi: ['Nun sukun atau tanwin bertemu salah satu dari 15 huruf: ت ث ج د ذ ز س ش ص ض ط ظ ف ق ك.', 'Cara baca: nun disamarkan antara jelas dan lebur, berdengung 2 harakat.'],
+      contoh: [(s: 113, a: 2, dari: 0, sampai: 0, tanda: '')],
+      pelajaran: 'ikhfa',
+    ),
+    (
+      warna: 'iq',
+      judul: 'Iqlab',
+      isi: ['Nun sukun atau tanwin bertemu ب. Di mushaf ditandai mim kecil (ۢ).', 'Cara baca: bunyi nun diganti mim yang disamarkan, berdengung 2 harakat.'],
+      contoh: [(s: 104, a: 4, dari: 0, sampai: 0, tanda: ''), (s: 80, a: 16, dari: 0, sampai: 0, tanda: '')],
+      pelajaran: 'iqlab',
+    ),
+    (
+      warna: 'gn',
+      judul: 'Idgham mimi',
+      isi: ['Mim sukun bertemu mim. Dibaca lebur dan berdengung 2 harakat.'],
+      contoh: [(s: 2, a: 10, dari: 0, sampai: 4, tanda: '')],
+      pelajaran: 'idgham-mimi',
+    ),
+    (
+      warna: 'ik',
+      judul: 'Ikhfa\' syafawi',
+      isi: ['Mim sukun bertemu ب. Mim disamarkan dengan bibir sedikit terkatup, berdengung 2 harakat.'],
+      contoh: [(s: 105, a: 4, dari: 0, sampai: 0, tanda: '')],
+      pelajaran: 'ikhfa-syafawi',
+    ),
+    (
+      warna: 'ql',
+      judul: 'Qalqalah',
+      isi: ['Huruf ق ط ب ج د yang mati (bersukun) atau dibaca waqaf di akhir ayat.', 'Cara baca: dipantulkan. Di akhir ayat pantulannya lebih kuat (qalqalah kubra).'],
+      contoh: [(s: 113, a: 1, dari: 0, sampai: 0, tanda: ''), (s: 112, a: 2, dari: 0, sampai: 0, tanda: '')],
+      pelajaran: 'qalqalah-sughra',
+    ),
+    (
+      warna: 'bs',
+      judul: 'Huruf tidak dibaca',
+      isi: ['Alif washal di awal kata, alif sesudah wau jama\', dan lam syamsiyah ditulis abu-abu karena tidak dibaca saat bacaan disambung.'],
+      contoh: [(s: 2, a: 3, dari: 0, sampai: 0, tanda: '')],
+      pelajaran: 'lam-syamsiyah',
+    ),
+  ],
+  'mad': [
+    (
+      warna: '',
+      judul: 'Mad thabi\'i (mad asli)',
+      isi: ['Huruf berharakat diikuti alif, wau sukun, atau ya sukun, tanpa sebab hamzah atau sukun sesudahnya. Panjang 2 harakat.', 'Mad ini sangat banyak, karena itu tidak diberi warna.'],
+      contoh: [(s: 1, a: 2, dari: 0, sampai: 0, tanda: '')],
+      pelajaran: 'mad-thabii',
+    ),
+    (
+      warna: 'mw',
+      judul: 'Mad wajib muttashil',
+      isi: ['Huruf mad bertemu hamzah dalam satu kata (bertanda mad ۤ). Panjang 4–5 harakat, wajib dipanjangkan.'],
+      contoh: [(s: 110, a: 1, dari: 0, sampai: 0, tanda: '')],
+      pelajaran: 'mad-wajib',
+    ),
+    (
+      warna: 'mj',
+      judul: 'Mad jaiz munfashil',
+      isi: ['Huruf mad di akhir kata bertemu hamzah di awal kata berikutnya. Boleh dibaca 2, 4, atau 5 harakat.'],
+      contoh: [(s: 109, a: 1, dari: 0, sampai: 0, tanda: ''), (s: 109, a: 2, dari: 0, sampai: 0, tanda: '')],
+      pelajaran: 'mad-jaiz',
+    ),
+    (
+      warna: 'ml',
+      judul: 'Mad lazim',
+      isi: ['Huruf mad bertemu tasydid atau sukun asli, atau huruf muqatta\'ah di awal surah (الۤمّۤ). Panjang 6 harakat.'],
+      contoh: [(s: 1, a: 7, dari: 0, sampai: 0, tanda: ''), (s: 2, a: 1, dari: 0, sampai: 0, tanda: '')],
+      pelajaran: 'mad-lazim',
+    ),
+    (
+      warna: 'md',
+      judul: 'Mad lain yang bertanda',
+      isi: ['Tanda mad (ۤ) yang tidak termasuk tiga jenis di atas. Baca panjang sesuai tanda di mushaf.'],
+      contoh: [],
+      pelajaran: '',
+    ),
+  ],
+  'waqaf': [
+    (
+      warna: 'wm',
+      judul: 'Waqaf lazim (مـ)',
+      isi: ['Harus berhenti, lalu dimulai lagi dari kata sesudahnya. Bila diteruskan, maknanya bisa kabur.'],
+      contoh: [(s: 80, a: 12, dari: 0, sampai: 0, tanda: '\u06d8')],
+      pelajaran: 'tanda',
+    ),
+    (
+      warna: 'wm',
+      judul: 'Al-waqfu aula (قلى)',
+      isi: ['Boleh terus, tetapi lebih utama berhenti. Tanda ini paling banyak di mushaf.'],
+      contoh: [(s: 80, a: 19, dari: 0, sampai: 0, tanda: '\u06d7')],
+      pelajaran: 'tanda',
+    ),
+    (
+      warna: 'wl',
+      judul: 'Washlu aula (صلى)',
+      isi: ['Boleh berhenti, tetapi lebih utama terus.'],
+      contoh: [(s: 38, a: 84, dari: 0, sampai: 0, tanda: '\u06d6')],
+      pelajaran: 'tanda',
+    ),
+    (
+      warna: 'wj',
+      judul: 'Jaiz (ج)',
+      isi: ['Boleh berhenti, boleh terus — sama baiknya.'],
+      contoh: [(s: 11, a: 122, dari: 0, sampai: 0, tanda: '\u06da')],
+      pelajaran: 'tanda',
+    ),
+    (
+      warna: 'wb',
+      judul: 'Mu\'anaqah (∴)',
+      isi: ['Selalu berpasangan; berhenti di salah satunya saja. Bila berhenti di tanda pertama, tanda kedua dilewati — begitu pula sebaliknya.'],
+      contoh: [(s: 2, a: 2, dari: 0, sampai: 0, tanda: '\u06db')],
+      pelajaran: 'tanda',
+    ),
+    (
+      warna: 'wo',
+      judul: 'Larangan berhenti (لا)',
+      isi: ['Jangan berhenti di tanda ini, kecuali di akhir ayat (bila berhenti di akhir ayat, tidak perlu mengulang).'],
+      contoh: [(s: 93, a: 1, dari: 0, sampai: 0, tanda: '\u06d9')],
+      pelajaran: 'tanda',
+    ),
+  ],
+};

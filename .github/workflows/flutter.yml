@@ -32,7 +32,7 @@ jobs:
         with: { channel: stable, cache: true }
       - run: cd flutter_app && bash uji/siapkan.sh && flutter analyze --no-fatal-infos
       - if: always()
-        run: cd flutter_app && flutter test
+        run: cd flutter_app && timeout 480 flutter test --reporter expanded --timeout 60s
 
   android:
     needs: jenis
