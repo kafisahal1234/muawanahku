@@ -3,6 +3,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:muawanahqu/data.dart';
@@ -170,7 +171,7 @@ void main() {
       final gagal = <String>[];
       final lama = FlutterError.onError;
       String nama = '';
-      FlutterError.onError = (d) => gagal.add('$nama: ${d.exceptionAsString().split('\n').first} ${d.stack.toString().split('\n').where((l) => l.contains('package:muawanahqu')).take(2).join(' | ')} ${d.toString().split('\n').where((l) => l.contains('/lib/')).take(1).join()}');
+      FlutterError.onError = (d) => gagal.add('$nama: ${d.exceptionAsString().split('\n').first} ${d.stack.toString().split('\n').where((l) => l.contains('package:muawanahqu')).take(2).join(' | ')} ${d.toString(minLevel: DiagnosticLevel.debug).split('\n').where((l) => l.contains('/lib/') || l.contains('creator:')).take(2).join().trim()}');
       // pengaturan galat bawaan harus kembali walau ada yang gagal; kalau tidak, uji berikutnya ikut macet
       try {
       for (final h in akun == 'yudistira' ? const [1.0, 1.5] : const [1.0]) {

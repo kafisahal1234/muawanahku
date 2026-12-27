@@ -125,7 +125,9 @@ class Kartu extends StatelessWidget {
           border: Border.all(color: garis),
           boxShadow: const [BoxShadow(color: Color(0x0F0E281A), blurRadius: 6, offset: Offset(0, 2))],
         ),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        child: Material(
+          type: MaterialType.transparency,
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           if (judul != null)
             Padding(
               padding: const EdgeInsets.only(bottom: 10),
@@ -136,6 +138,7 @@ class Kartu extends StatelessWidget {
             ),
           ...anak,
         ]),
+        ),
       );
 }
 

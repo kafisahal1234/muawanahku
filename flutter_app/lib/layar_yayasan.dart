@@ -171,7 +171,7 @@ class _LayarYayasanState extends State<LayarYayasan> {
           return [
             Wrap(spacing: 14, runSpacing: 4, children: [
               for (final (t, w) in const [('Pondok 29 · Kelas 7 & 8', _w29), ('Pondok 21 · Kelas 9A & 9B', _w21)])
-                Row(mainAxisSize: MainAxisSize.min, children: [Container(width: 11, height: 11, decoration: BoxDecoration(color: w, borderRadius: BorderRadius.circular(3))), const SizedBox(width: 6), Text(t, style: const TextStyle(fontSize: 12.5))]),
+                Row(mainAxisSize: MainAxisSize.min, children: [Container(width: 11, height: 11, decoration: BoxDecoration(color: w, borderRadius: BorderRadius.circular(3))), const SizedBox(width: 6), Flexible(child: Text(t, style: const TextStyle(fontSize: 12.5)))]),
             ]),
             const SizedBox(height: 12),
             HitungBertahap<Object>(

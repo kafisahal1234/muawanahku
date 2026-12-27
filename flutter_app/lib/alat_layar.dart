@@ -288,7 +288,7 @@ class BarisDaftar extends StatelessWidget {
                     if (ket != null && ket!.isNotEmpty) Text(ket!, style: TextStyle(fontSize: 12.5, color: nadaKet ?? Warna.redup)),
                   ]),
                 ),
-                if (kanan != null) ...[const SizedBox(width: 8), kanan!],
+                if (kanan != null) ...[const SizedBox(width: 8), ConstrainedBox(constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * .36), child: kanan)],
                 if (ketuk != null) const Icon(Icons.chevron_right, size: 20, color: Warna.redup),
               ]),
             ),

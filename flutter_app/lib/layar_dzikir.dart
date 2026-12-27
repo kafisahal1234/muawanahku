@@ -10,14 +10,12 @@ import 'bagian.dart';
 import 'data.dart' show Data;
 import 'data_dzikir.dart';
 import 'dzikir.dart';
+import 'layar_baca_kitab.dart';
 import 'layar_quran.dart';
 import 'quran.dart';
 import 'tema.dart';
 
 const pengingatKitab = 'Bukan fatwa. Jika ada yang keliru atau belum jelas, silakan tanyakan kepada orang yang lebih paham.';
-
-/// Dipasang layar kitab dan artikel supaya bacaan bisa membuka sumbernya.
-void Function(BuildContext, Butir it)? bukaKitabDariDoa;
 
 const _ikon = <String, IconData>{
   'pagi-petang': Icons.wb_sunny_outlined, 'tidur': Icons.nightlight_outlined, 'sholat': Icons.self_improvement, 'dzikir': Icons.auto_awesome_outlined, 'ampun': Icons.favorite_outline, 'hati': Icons.favorite_outline,
@@ -509,14 +507,14 @@ class IsiBacaan extends StatelessWidget {
             children: [TeksArab(teksDari(lengkap['ar']), ukuran: uk * .82, w: w, tengah: false), const SizedBox(height: 10), Text(teksDari(lengkap['tr']), style: gayaArti)],
           ),
         ),
-      if (kitab != null && bukaKitabDariDoa != null)
+      if (kitab != null)
         ListTile(
           contentPadding: EdgeInsets.zero,
           leading: const Icon(Icons.menu_book_outlined, color: WarnaQuran.tombol),
           title: const Text('Buka di kitabnya', style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600)),
           subtitle: Text(teksDari(kitab['bab'])),
           trailing: const Icon(Icons.chevron_right),
-          onTap: () => bukaKitabDariDoa!(context, it),
+          onTap: () => bukaKitab(context, '${kitab['id']}', n: (kitab['fasal'] as num).toInt(), blok: (kitab['blok'] as num?)?.toInt() ?? 0),
         ),
       if (baca.isNotEmpty) ...[
         const SizedBox(height: 14),
