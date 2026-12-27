@@ -109,7 +109,11 @@ void main() {
     await geser(find.byKey(const Key('hari-ini')), -200);
     expect(find.text("Baca di Al-Qur'an"), findsOneWidget);
     await gambar(t, '2d-beranda-hari-ini');
-    await geser(find.text('Artikel contoh untuk uji'), -200);
+    final tabArtikel = find.descendant(of: find.byKey(const Key('kajian')), matching: find.text('Artikel'));
+    await geser(tabArtikel, -200);
+    await t.tap(tabArtikel);
+    await t.pump(const Duration(milliseconds: 300));
+    await geser(find.text('Artikel contoh untuk uji'), -150);
     await gambar(t, '2e-beranda-kajian');
     await geser(find.byKey(const Key('atur')), 300);
     await t.tap(find.byKey(const Key('atur')));

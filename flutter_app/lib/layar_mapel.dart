@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 
 import 'absen.dart';
 import 'bagian.dart';
+import 'beranda.dart';
 import 'data.dart';
 import 'data_web.dart';
 import 'gaya.dart';
