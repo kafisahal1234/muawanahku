@@ -268,6 +268,18 @@ abstract final class AturKitab {
     return _coret('stb', k, o);
   }
 
+  static List<(int, int)> berStabilo(String k) {
+    final l = [for (final x in _peta('stb', k).keys) if (x.split('-') case [final a, final b]) (int.parse(a), int.parse(b))];
+    return l..sort((a, b) => a.$1 != b.$1 ? a.$1 - b.$1 : a.$2 - b.$2);
+  }
+
+  static Future<void> gantiStabilo(String k, int i, int j, Map<int, int> m) {
+    final o = _peta('stb', k);
+    m.isEmpty ? o.remove('$i-$j') : o['$i-$j'] = {for (final e in m.entries) '${e.key}': e.value};
+    return _coret('stb', k, o);
+  }
+
+  static List<int> berPena(String k) => [for (final x in _peta('pena', k).keys) int.parse(x)]..sort();
   static List<Garis> pena(String k, int i) => [
         for (final g in _peta('pena', k)['$i'] as List? ?? const [])
           (c: ((g as Map)['c'] as num).toInt(), w: (g['w'] as num).toDouble(), lebar: (g['W'] as num).toDouble(), titik: [for (final p in g['p'] as List) (((p as List)[0] as num).toDouble(), (p[1] as num).toDouble())]),

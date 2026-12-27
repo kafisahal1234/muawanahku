@@ -85,7 +85,7 @@ class _TeksKitabState extends State<TeksKitab> {
     _awal = [];
     void tuang() {
       if (buf.isEmpty || gaya == null) return;
-      final (tebal, c) = gaya!;
+      final (tebal, c) = gaya;
       l.add(TextSpan(
         text: buf.toString(),
         style: TextStyle(
