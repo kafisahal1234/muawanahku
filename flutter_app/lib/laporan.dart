@@ -1,6 +1,5 @@
 // Laporan Berkala: jadwal terbit (src/terbit.js) dan isi menurut peran akun (src/laporan.js, angka Yayasan di src/s_yayasan.js).
 import 'data.dart';
-import 'data_mapel.dart' show pondokKelas;
 import 'evaluasi.dart';
 
 typedef LaporanTerbit = ({String id, String jenis, Rentang rg, String terbit, String judul, String label});
@@ -105,7 +104,7 @@ List<BagianLaporan> susunLaporan(String jenis, Rentang rg) {
 typedef _Angka = Map<String, num?>;
 _Angka _tahfidz(String p, Rentang rg) => L.ingat('yy|t|$p|${rg.dari}|${rg.sampai}', () {
       final ss = _santriPondok(p), ev = evTahfidz(ss, rg, halaqah: [for (final h in L.daftarHalaqah) if (L.pondokHalaqahDok(h) == p) h['id']]), baru = [for (final s in ss) L.hafalanDalam(s['id'], rg)], c = [for (final s in ss) L.capaianJuz(s)];
-      return {'hadir': ev.angkaDari('kh'), 'absenGuru': ev.angkaDari('ag'), 'hafalanBaru': baru.fold(0, (n, x) => n + x.baris) / 300, 'capaian': rata([for (final x in c) x.pct]), 'tercapai': c.where((x) => x.tercapai).length, 'tasmi': baru.fold(0, (n, x) => n + x.tasmi.length), 'santri': ss.length};
+      return {'hadir': ev.angkaDari('kh'), 'absenGuru': ev.angkaDari('ag'), 'hafalanBaru': baru.fold<int>(0, (n, x) => n + x.baris) / 300, 'capaian': rata([for (final x in c) x.pct]), 'tercapai': c.where((x) => x.tercapai).length, 'tasmi': baru.fold<int>(0, (n, x) => n + x.tasmi.length), 'santri': ss.length};
     });
 _Angka _kurikulum(String p, Rentang rg) => L.ingat('yy|k|$p|${rg.dari}|${rg.sampai}', () {
       final ev = evMapel(pasanganMapel(p), rg), r = L.rentangHitung(rg), g = {for (final s in L.daftarStaf) if (pondokStaf(s).contains(p)) s['id']};

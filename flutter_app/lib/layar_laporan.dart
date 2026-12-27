@@ -290,7 +290,8 @@ class BarisButir extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final d = periode == null ? null : _dokTindak(periode!, bidang, b), (t, n) = statusTindak[_status(d)]!, pj = d?['pj'] ?? b.pj;
+    final d = periode == null ? null : _dokTindak(periode!, bidang, b), pj = d?['pj'] ?? b.pj;
+    final (t, n) = statusTindak[_status(d)]!;
     return Material(
       color: Colors.transparent,
       child: InkWell(

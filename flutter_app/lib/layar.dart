@@ -328,6 +328,7 @@ class _LayarUtamaState extends State<LayarUtama> {
 
   @override
   void dispose() {
+    BacaLaporan.i.removeListener(_segar);
     gulir.dispose();
     super.dispose();
   }
