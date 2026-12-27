@@ -19,6 +19,6 @@ npm ci
 python3 build.py     # hasil: dist/
 ```
 
-Setiap perubahan yang masuk `main` diuji lalu diterbitkan otomatis ke GitHub Pages.
+Setiap perubahan yang masuk `main` diuji lalu diterbitkan otomatis ke Firebase Hosting dan GitHub Pages.
 
 Repo ini publik. Jangan menaruh data santri, wali, atau ustadz asli, kata sandi, nomor HP, maupun kunci rahasia di sini.

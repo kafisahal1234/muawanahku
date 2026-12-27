@@ -4,7 +4,7 @@ Aplikasi internal **Pondok Tahfidz Modern Kampung Qur'an Al Muawanah** (Metro, L
 
 Berkas ini hanya memuat **aturan yang berlaku sekarang**. Riwayat tiap versi ada di `docs/RIWAYAT.md` (sangat panjang, jangan dibaca seluruhnya). **Sebelum mengubah sebuah fitur, cari dulu keputusannya**: `grep -n "nama_berkas.js" docs/RIWAYAT.md`. Bila catatan berbeda, yang berlaku: berkas ini, lalu versi terbaru di riwayat, lalu kode di `main`.
 
-- Produksi: https://login.muawanahqu.com (GitHub Pages). Alamat lama `muawanahku.santripay.com` sudah mati. Jangan ubah domain atau `CNAME` tanpa diminta.
+- Produksi: https://login.muawanahqu.com. Sedang pindah dari GitHub Pages ke **Firebase Hosting** (27 Des 2026): keduanya terbit dari `main` (`deploy.yml` dan `firebase-deploy.yml`, langkah build harus sama) dan yang dibuka orang ditentukan DNS di Hostinger. Jangan mematikan GitHub Pages atau mengubah domain tanpa diminta. Di `firebase.json` jangan memakai `cleanUrls` atau `rewrites` ke `index.html` (merusak simpanan luring).
 - Database: Firebase Firestore `muawanahku-15687`, koleksi berawalan `mk_`.
 - Repo ini **publik**: jangan menaruh data santri, wali, atau ustadz asli, sandi, nomor HP, atau kunci rahasia, juga di log GitHub Actions. Uji memakai `test/contoh/seed.json` (fiktif). Jangan menulis ke Firebase produksi saat menguji.
 
@@ -167,9 +167,9 @@ Layar baru: daftarkan di `SCREENS`, `BANTUAN_LAYAR` (`bantuan_layar.js`), `HALAM
 
 **Tampilan**
 - Berlaku untuk **semua akun** (staf semua peran dan wali) kecuali disebut khusus. Menyesuaikan HP, tablet, dan PC, terang dan gelap.
-- Beranda akun: kepala hijau polos, kartu sholat, lalu Menu 2 baris (HP 7 menu + Lainnya, PC 15 + Lainnya, bisa diatur). Tab bawah gaya WhatsApp, tengah = Kabar.
+- Beranda akun: kepala hijau dengan motif bintang emas, kartu sholat, lalu Menu 2 baris (HP 7 menu + Lainnya, PC 15 + Lainnya, bisa diatur). Bentuk dan isi kartu sholat (putih bergaris emas) tidak diubah; saat digulir di HP, versi ringkasnya menempel di atas. Video dan artikel digulir ke bawah, bukan ke samping. Tab bawah staf dan wali rata selebar layar, tengah = Kabar.
 - Infaq (`src/infaq.js`): menu dan kartu harian di Beranda, pop-up saat membuka Games, Kitab, dan Tajwid (paling banyak 3 kali sehari). Untuk ustadz, wali, dan tamu; tidak di aplikasi toko, dan tanpa pop-up di Games mode Balita atau Anak-anak.
-- Data infaq (`mk_infaq`, `mk_infaqBukti`: nama, kontak, bukti) hanya untuk Admin; jangan dicatat di Riwayat perubahan. Pendapatan hanya yang ditandai masuk oleh Admin; AI hanya mencocokkan bukti. Beranda ustadz, wali, dan tamu hanya menampilkan nama (atau "Hamba Allah") dan jumlah yang sudah masuk.
+- Data infaq (`mk_infaq`, `mk_infaqBukti`: nama, kontak, bukti) hanya untuk Admin; jangan dicatat di Riwayat perubahan. Pendapatan hanya yang ditandai masuk oleh Admin; AI hanya mencocokkan bukti. Ustadz, wali, dan tamu hanya melihat nama (atau "Hamba Allah") dan jumlah yang sudah masuk, sebagai pemberitahuan kecil yang muncul sebentar dan berulang dengan jeda, bukan baris tetap di Beranda.
 - Menu Admin: daftar berkelompok di Data Master, menu mirip jadi satu halaman bertab. Tab Akun: daftar berkelompok; yang jarang dipakai ke "Lainnya", jangan dihapus.
 - **Layar tidak boleh bergeser ke samping, berkedip, atau meloncat.** Animasi hanya `transform` dan `opacity`, hormati `prefers-reduced-motion`. Jangan memasang `will-change` pada elemen yang berulang banyak, `overscroll-behavior: contain` dua arah di dalam penggeser mendatar, atau `overflow-x: hidden` pada `.app`.
 - Jangan memakai `lang="ar"` pada teks berhuruf LPMQ. Kalimat Arab di poster lewat `tools/poster/arab_path.py`.

@@ -86,7 +86,7 @@ function* susunG({ kitab, dzikir, terjemah }, ix) {
   for (const b of BAB_TJ) b.materi.forEach((m, i) => { const r = rinci(b.id, m.id);
     tambah({ jn: "tajwid", sb: "Pelajaran Tajwid", jd: m.judul, bab: b.judul, ar: "", tr: [m.inti, ...(m.poin || []), r.bahasa && "Bahasa: " + r.bahasa, r.istilah && "Istilah: " + r.istilah, ...(r.cara || []), (r.awas || []).length && "Kesalahan umum: " + r.awas.join(" ")].filter(Boolean).join("\n"), buka: ["tajwidBab", { id: b.id, fokus: i }] }); });
   for (const [k, [j, a]] of Object.entries(ISTILAH)) tambah({ jn: "istilah", sb: "Istilah kitab", jd: j, kata: k, ar: "", tr: a, buka: ["fiqih", {}], w: 0.85 });
-  if (dzikir) for (const ko of dzikir.koleksi) { if (ko.id === "arbain" || ko.id === "matsurat" || ko.id === "asmaul-husna") continue;
+  if (dzikir) for (const ko of dzikir.koleksi) { if (ko.id === "arbain" || ko.id === "matsurat" || ko.id === "asmaul-husna" || ko.id === "kalam") continue;
     const isi = (l, s, j) => l.forEach((it, i) => (it.arti || it.ket) && tambah({ jn: "doa", sb: "Dzikir & Doa", jd: it.judul, bab: j, sumber: it.sumber, ar: it.arab, latin: it.latin, tr: [it.arti, it.ket, it.fadh && "Keutamaan & dalil: " + it.fadh, it.cara && "Waktu & cara: " + it.cara].filter(Boolean).join("\n"), kata: "doa bacaan", buka: ["dzikirBaca", s ? { k: ko.id, s, i } : { k: ko.id, i }] }));
     if (ko.sub) ko.sub.forEach(s => isi(s.isi, s.id, s.judul)); else isi(ko.isi || [], null, ko.judul); }
   yield; if (terjemah) for (let i = 0; i < 114; i++) { yield; terjemah[i].forEach((t, a) => tambah({ jn: "quran", sb: "Al-Qur'an, terjemah Kemenag", jd: `QS. ${NAMA_QS(i + 1)}: ${a + 1}`, ar: "", tr: t, sa: [i + 1, a + 1], buka: ["tafsirAyat", { s: i + 1, a: a + 1, tab: "terjemah" }], w: 0.62 })); }
