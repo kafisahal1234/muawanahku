@@ -7,7 +7,11 @@ import 'data_web.dart';
 import 'tahfidz.dart';
 
 class Rencana {
-  Rencana(this.baris, this.murojaah, this.dapat, this.sudah);
+  Rencana(this.baris, this.murojaah, this.dapat, this.sudah, {this.pekan = '', this.usulan = 0, this.diatur = false, this.pilihan = const []});
+  final String pekan;
+  final int usulan; // usulan otomatis (baris)
+  final bool diatur; // sudah diubah ustadz
+  final List<(int, int?)> pilihan; // juz hafal: (juz, hari sejak diulang; null = belum tercatat), terlama dulu
   final int baris, dapat; // target dan capaian ziyadah pekan ini
   final List<int> murojaah;
   final Set<int> sudah;
@@ -113,5 +117,6 @@ Rencana? rencanaPekan(Dok? awal, List<Dok> setoran, String hariIni, String? pond
   final baris = isian != null ? _int(isian['baris']) : (b / 5).round() * 5;
   final murojaah = isian != null ? [for (final j in (isian['murojaah'] as List?) ?? const []) _int(j)] : [for (final x in ulang.take(2)) x.$2];
   final sudah = {for (final r in setoran) if ((r['jenis'] == 'murojaah' || r['jenis'] == 'tasmi') && '${r['tanggal']}'.compareTo(wk) >= 0) _int(r['juz'])};
-  return Rencana(baris, murojaah, barisBaru(setoran, wk, tambahHari(wk, 6)), sudah);
+  return Rencana(baris, murojaah, barisBaru(setoran, wk, tambahHari(wk, 6)), sudah,
+      pekan: wk, usulan: (b / 5).round() * 5, diatur: isian != null, pilihan: [for (final x in ulang) (x.$2, x.$3 ? null : x.$4)]);
 }

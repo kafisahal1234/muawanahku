@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:muawanahqu/absen.dart';
 import 'package:muawanahqu/beranda.dart';
 import 'package:muawanahqu/data_web.dart';
+import 'package:muawanahqu/koreksi.dart';
 import 'package:muawanahqu/tahfidz.dart';
 import 'package:muawanahqu/logika.dart';
 import 'package:muawanahqu/menu.dart';
@@ -145,5 +146,14 @@ void main() {
     expect(r.murojaah, [30, 29]);
     expect(r.dapat, 0);
     expect(fmtBaris(315), '1 juz 1 hal.');
+  });
+
+  test('koreksi: hanya setoran ziyadah/tasmi terakhir, perubahan dicatat per kolom', () {
+    final a = {'id': 'a', 'jenis': 'ziyadah', 'ts': 1, 'baris': 5, 'salah': 0};
+    final b = {'id': 'b', 'jenis': 'ziyadah', 'ts': 2, 'baris': 3, 'salah': 0};
+    expect(setoranTerakhir(a, [a, b]), isFalse);
+    expect(setoranTerakhir(b, [a, b]), isTrue);
+    expect(sidikIsi({'jenis': 'ziyadah', 'ts': 1, 'baris': 5, 'salah': 0}, a), isTrue);
+    expect(bedaSetoran(a, {...a, 'salah': 2, 'ts': 9}), [{'k': 'salah', 'a': '0', 'b': '2'}]);
   });
 }

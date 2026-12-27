@@ -14,7 +14,8 @@ const garis = Color(0xFFD6E1DA);
 
 /// Kepala layar dalam: tombol kembali bulat, judul, keterangan, dan (opsional) deret pilihan.
 class Kepala extends StatelessWidget {
-  const Kepala({super.key, required this.judul, this.sub, this.bawah, this.bantuan});
+  const Kepala({super.key, required this.judul, this.sub, this.bawah, this.bantuan, this.kanan});
+  final Widget? kanan;
   final String? bantuan; // kunci bantuanLayar
   final String judul;
   final String? sub;
@@ -54,6 +55,7 @@ class Kepala extends StatelessWidget {
                       Text(sub!, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFFE3F2E9), fontSize: 12, fontWeight: FontWeight.w600)),
                   ]),
                 ),
+                if (kanan != null) kanan!,
                 if (bantuan != null) _tanya(context, bantuan!),
                 const SizedBox(width: 8),
               ]),

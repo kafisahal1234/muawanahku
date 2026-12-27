@@ -148,10 +148,57 @@ void main() {
     await t.tap(santri.first);
     await tunggu(t, find.byKey(const Key('simpan')));
     await gambar(t, '9-murojaah');
+    await t.ensureVisible(find.byKey(const Key('simpan')));
+    await t.pump(const Duration(milliseconds: 300));
     await t.tap(find.byKey(const Key('simpan')));
     await tunggu(t, find.textContaining('Sudah setor ('));
     final m = (await FirebaseFirestore.instance.collection('mk_setoran').where('jenis', isEqualTo: 'murojaah').get()).docs.single;
     expect(m.data().keys.toSet(), {'santri', 'jenis', 'tanggal', 'sesi', 'juz', 'halDari', 'halSampai', 'salah', 'nilai', 'lulus', 'guru', 'ts'});
+    // Koreksi: ubah murojaah tadi jadi satu kesalahan, lalu hapus. Keduanya tercatat di riwayat perubahan (mk_log).
+    final sudah = find.byWidgetPredicate((w) => w.key is ValueKey<String> && (w.key! as ValueKey<String>).value.startsWith('sudah-'));
+    await tunggu(t, sudah);
+    await t.ensureVisible(sudah.first);
+    await t.pump(const Duration(milliseconds: 300));
+    await t.tap(sudah.first);
+    final riwayat = find.byWidgetPredicate((w) => w.key is ValueKey<String> && (w.key! as ValueKey<String>).value.startsWith('riwayat-'));
+    Future<void> bukaRiwayat() async {
+      await tunggu(t, find.byKey(const Key('simpan')));
+      for (var i = 0; i < 8 && riwayat.hitTestable().evaluate().isEmpty; i++) {
+        await t.drag(find.byType(ListView).last, const Offset(0, -250));
+        await t.pump(const Duration(milliseconds: 300));
+      }
+      await t.tap(riwayat.first);
+      await tunggu(t, find.byKey(const Key('koreksi-hapus')));
+      await t.pump(const Duration(milliseconds: 400));
+    }
+
+    await bukaRiwayat();
+    await gambar(t, '9b-koreksi');
+    await t.tap(find.byKey(const Key('koreksi-ubah')));
+    await tunggu(t, find.text('Koreksi Murojaah'));
+    await tunggu(t, find.byKey(const Key('salah')));
+    await t.enterText(find.descendant(of: find.byKey(const Key('salah')), matching: find.byType(TextField)), '1');
+    FocusManager.instance.primaryFocus?.unfocus();
+    await t.pump(const Duration(milliseconds: 600));
+    await t.ensureVisible(find.byKey(const Key('simpan')));
+    await t.pump(const Duration(milliseconds: 300));
+    await t.tap(find.byKey(const Key('simpan')));
+    await tunggu(t, find.text('Input Murojaah'));
+    final koreksi = (await FirebaseFirestore.instance.collection('mk_setoran').where('jenis', isEqualTo: 'murojaah').get()).docs.single;
+    expect(koreksi['salah'], 1);
+    expect(koreksi['ts'], m['ts']);
+    expect((koreksi['diubah'] as Map)['oleh'], 'yudistira');
+    await bukaRiwayat();
+    await t.tap(find.byKey(const Key('koreksi-hapus')));
+    await tunggu(t, find.byKey(const Key('ya')));
+    await t.tap(find.byKey(const Key('ya')));
+    await tunggu(t, find.text('Belum ada murojaah.'));
+    expect((await FirebaseFirestore.instance.collection('mk_setoran').where('jenis', isEqualTo: 'murojaah').get()).docs, isEmpty);
+    final log = (await FirebaseFirestore.instance.collection('mk_log').where('col', isEqualTo: 'setoran').get()).docs;
+    expect(log.map((d) => d['aksi']).toSet(), {'ubah', 'hapus'});
+    expect(log.firstWhere((d) => d['aksi'] == 'hapus')['data'], isNotNull);
+    await kembali(t);
+    await tunggu(t, santri);
     await kembali(t);
     await tunggu(t, find.text('Menu Tahfidz'));
     await kembali(t);

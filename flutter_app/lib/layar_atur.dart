@@ -50,6 +50,11 @@ class _LayarAturState extends State<LayarAtur> {
         Kepala(
           judul: 'Atur Menu Beranda',
           sub: '${urut.length} dari $maks menu · seret untuk mengubah urutan',
+          kanan: FilledButton(
+            onPressed: _simpan,
+            style: FilledButton.styleFrom(backgroundColor: const Color(0xFFF2C14E), foregroundColor: const Color(0xFF3B2A00), minimumSize: const Size(0, 38), padding: const EdgeInsets.symmetric(horizontal: 14)),
+            child: const Text('Simpan', style: TextStyle(fontWeight: FontWeight.w700)),
+          ),
         ),
         Expanded(
           child: CustomScrollView(slivers: [
