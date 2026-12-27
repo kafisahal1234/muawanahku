@@ -1,6 +1,8 @@
 // Menu dan tab per peran, mengikuti tilesFor(), PINTAS_WALI (src/s_home.js) dan tabStaf() (src/tab_peran.js).
 // Menu hanya penunjuk: hak baca data tetap diputuskan firestore.rules.
 
+import 'data_web.dart';
+
 const namaPeran = {
   'yayasan': 'Yayasan', 'mudir': 'Mudir', 'wadir_tahfidz': 'Wadir Tahfidz', 'wadir_kurikulum': 'Wadir Kurikulum',
   'wadir_kesantrian': 'Wadir Kesantrian', 'guru_tahfidz': 'Guru Tahfidz', 'musyrif': 'Wali Asrama',
@@ -19,7 +21,7 @@ const _pondok = ['Tim', 'Data Alumni', 'Info Pondok'];
 List<String> peranLayar(List<String> peran) =>
     peran.contains('admin') ? {...peran, 'mudir', 'wadir_tahfidz', 'wadir_kurikulum'}.toList() : peran;
 
-List<Menu> menuStaf(List<String> peranAsli, bool mengajar) {
+List<Menu> menuStaf(List<String> peranAsli, bool mengajar, {List<String> mapel = const []}) {
   final r = peranLayar(peranAsli);
   final t = <String, Menu>{};
   void add(String ikon, String label, String warna) => t.putIfAbsent(label, () => Menu(label, ikon, warna));
@@ -70,6 +72,13 @@ List<Menu> menuStaf(List<String> peranAsli, bool mengajar) {
   // Keputusan pemilik: infaq tidak ada di aplikasi toko. Admin tetap perlu layar data infaq.
   if (r.contains('admin')) add('hati', 'Infaq', 'coral');
   if (r.contains('guru_mapel') && mengajar) add('award', 'Rapor', 'gold');
+  if (r.contains('guru_mapel')) {
+    const warna = {'fiqih': 'green', 'it': 'blue', 'bing': 'orange', 'karakter': 'purple'};
+    for (final m in {...mapel}) {
+      final nama = (mapelBawaan[m] ?? m).replaceFirst('Pendidikan ', '').replaceFirst('Bahasa ', 'B. ');
+      add('layers', 'Mapel $nama', warna[m] ?? 'indigo');
+    }
+  }
   num kelompok(Menu m) => m.label == 'Infaq' ? 0.5 : (_ibadah.contains(m.label) ? 1 : (_pondok.contains(m.label) ? 2 : 0));
   final urut = t.values.toList().asMap().entries.toList()
     ..sort((a, b) {

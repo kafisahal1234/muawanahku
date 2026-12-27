@@ -8,6 +8,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 
 import 'absen.dart';
+import 'beranda.dart';
 import 'data_web.dart';
 import 'logika.dart';
 import 'menu.dart';
@@ -15,7 +16,9 @@ import 'tahfidz.dart';
 import 'waktu.dart';
 
 class Pengguna {
-  Pengguna({this.id = '', required this.wali, required this.nama, required this.keterangan, required this.menu, required this.tab});
+  Pengguna({this.id = '', required this.wali, required this.nama, required this.keterangan, required this.menu, required this.tab, this.peran = const [], this.pondok, this.mudirPondok});
+  final List<String> peran;
+  final String? pondok, mudirPondok;
   final String id; // id staf (mk_staffEdit)
   final bool wali;
   final String nama, keterangan;
@@ -176,6 +179,8 @@ class Data {
     if (d['hapus'] == true || d['nonaktif'] == true) throw GagalMasuk('Username atau kata sandi salah.');
     final peran = (d['roles'] as List? ?? const []).whereType<String>().toList();
     final mengajar = (d['ajar'] as List? ?? const []).isNotEmpty || peran.contains('guru_tahfidz');
+    final mapel = [for (final a in (d['ajar'] as List? ?? const [])) if (a is List && a.isNotEmpty) '${a[0]}' else if (a is Map && a['_arr'] is List) '${(a['_arr'] as List)[0]}'];
+    final tab = tabStaf(peran, mengajar);
     return (
       q.docs.first.id,
       Pengguna(
@@ -183,8 +188,12 @@ class Data {
         wali: false,
         nama: (d['pendek'] ?? d['nama'] ?? u) as String,
         keterangan: peran.map((r) => namaPeran[r]).whereType<String>().join(' · '),
-        menu: menuStaf(peran, mengajar),
-        tab: tabStaf(peran, mengajar),
+        // menu yang sudah ada di tab bawah tidak diulang di Beranda
+        menu: [for (final m in menuStaf(peran, mengajar, mapel: mapel)) if (!(m.label == 'Tim' && tab.contains('Tim')) && !(m.label == 'Kalender' && tab.contains('Kalender')) && !(m.label == 'Data Master' && tab.contains('Data Master'))) m],
+        tab: tab,
+        peran: peran,
+        pondok: d['pondok'] as String?,
+        mudirPondok: d['mudirPondok'] as String?,
       )
     );
   }
@@ -206,6 +215,9 @@ class Data {
 
   /// Tanggal & jam pondok. Uji otomatis memakai tanggal tetap (hari Senin tanpa libur) agar hasilnya tidak bergantung hari.
   static DateTime sekarang() => _uji ? DateTime.utc(2027, 1, 11, 5, 30) : sekarangWib();
+
+  /// Jam berjalan untuk kartu sholat; saat uji mengikuti tanggal tetap.
+  static DateTime sekarangJalan() => _uji ? sekarang() : sekarangWib();
 
   static Future<Map<String, Dok>> _koleksi(Query<Map<String, dynamic>> q) async {
     // Harus dari server: daftar santri atau kalender yang tidak lengkap bisa membuat absen salah.
@@ -314,6 +326,80 @@ class Data {
       });
       return true;
     }));
+  }
+
+  /// Angka merah dan "Tugas hari ini" untuk Beranda staf. Hanya membaca.
+  static Future<IsiBeranda> muatBeranda(Pengguna p) async {
+    final b = BahanBeranda()
+      ..id = p.id
+      ..peran = p.peran
+      ..pondok = p.pondok
+      ..mudirPondok = p.mudirPondok
+      ..kini = sekarang();
+    final tgl = ymd(b.kini);
+    // Koleksi yang tidak boleh dibaca peran ini dianggap kosong; kegagalan lain (tanpa sinyal) diteruskan.
+    Future<Map<String, Dok>> baca(Query<Map<String, dynamic>> q) async {
+      try {
+        return await _koleksi(q);
+      } on FirebaseException catch (e) {
+        if (e.code != 'permission-denied') rethrow;
+        debugPrint('beranda: ${e.message}');
+        return {};
+      }
+    }
+
+    Future<Dok?> satu(String koleksi, String id) async => (await _tunggu(_db.collection(koleksi).doc(id).get(const GetOptions(source: Source.server)))).data();
+    final dasar = await Future.wait([
+      baca(_db.collection('mk_halaqahEdit')),
+      baca(_db.collection('mk_asramaEdit')),
+      baca(_db.collection('mk_santriEdit')),
+      baca(_db.collection('mk_kalender')),
+      baca(_db.collection('mk_izin').where('status', isEqualTo: 'aktif')),
+      baca(_db.collection('mk_izinGuru')),
+      baca(_db.collection('mk_jadwal')),
+      baca(_db.collection('mk_absenHalaqah').where('tanggal', isGreaterThanOrEqualTo: tambahHari(tgl, -21))),
+      baca(_db.collection('mk_absenKelas').where('tanggal', isGreaterThanOrEqualTo: tambahHari(tgl, -21))),
+      baca(_db.collection('mk_staffEdit')),
+      baca(_db.collection('mk_sakit')),
+      baca(_db.collection('mk_mutLibur')),
+    ]);
+    b
+      ..halaqah = gabungMaster(halaqahBawaan, dasar[0])
+      ..asrama = gabungMaster(asramaBawaan, dasar[1])
+      ..santri = dasar[2]
+      ..kalender = dasar[3]
+      ..izin = dasar[4]
+      ..izinGuru = dasar[5]
+      ..jadwal = dasar[6]
+      ..absenHalaqah = dasar[7]
+      ..absenKelas = dasar[8]
+      ..staf = dasar[9]
+      ..sakit = dasar[10]
+      ..mutLibur = dasar[11];
+    // Santri halaqah sendiri dan halaqah yang digantikan hari ini.
+    final guru = {p.id, for (final i in b.izinGuru.values) if (i['pengganti'] == p.id && i['tanggal'] == tgl) '${i['guru']}'};
+    final ids = <String>[
+      for (final h in b.halaqah)
+        if (guru.contains(h['guru']))
+          for (final s in santriHalaqah(h['id'] as String, b.santri, b.halaqah, b.asrama)) s.id
+    ];
+    if (ids.isNotEmpty) {
+      b
+        ..setoran = await _milikSantri('mk_setoran', ids)
+        ..dataAwal = await baca(_db.collection('mk_dataAwal'));
+    }
+    final asrama = b.asrama.where((a) => a['musyrif'] == p.id).firstOrNull;
+    if (asrama != null) {
+      final anggota = [for (final e in b.santri.entries) if (e.value['hapus'] != true && e.value['asrama'] == asrama['id']) e.key];
+      final isi = await Future.wait([for (final s in anggota) satu('mk_mutabaah', '${s}_$tgl')]);
+      b
+        ..mutabaah = {for (var i = 0; i < anggota.length; i++) if (isi[i] != null) '${anggota[i]}_$tgl': isi[i]!}
+        ..khidmah = await satu('mk_khidmah', '${p.id}_$tgl');
+    }
+    if (p.peran.any(const ['admin', 'wadir_kesantrian', 'musyrif', 'petugas_kesehatan'].contains)) {
+      b.cekSehat = await baca(_db.collection('mk_cekSehat').where('bulan', isEqualTo: tgl.substring(0, 7)));
+    }
+    return susunBeranda(b);
   }
 
   static Future<void> keluar() async {
