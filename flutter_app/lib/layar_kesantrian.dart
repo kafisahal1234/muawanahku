@@ -343,7 +343,8 @@ class _LayarPengajuanIzinState extends State<LayarPengajuanIzin> {
             if (l.isEmpty) Keadaan(tab == 'menunggu' ? 'Tidak ada pengajuan yang menunggu.' : 'Belum ada pengajuan yang dijawab.', ikon: Icons.door_front_door_outlined),
             for (final a in l)
               () {
-                final s = L.santri(a['santri'])!, bisa = bolehPutusIzin(s), jenguk = a['jenis'] == 'Jenguk', (t, n) = _status[a['status']] ?? _status['menunggu']!, pu = a['putusan'] as Map?;
+                final s = L.santri(a['santri'])!, bisa = bolehPutusIzin(s), jenguk = a['jenis'] == 'Jenguk', pu = a['putusan'] as Map?;
+                final (t, n) = _status[a['status']] ?? _status['menunggu']!;
                 final tumpuk = jenguk ? const <Dok>[] : izinTumpuk('${s['id']}', '${a['keluar']}', '${a['kembali']}');
                 return Kartu(key: Key('aju-${a['id']}'), judul: '${s['nama']}', kanan: Pil(t, nada: n), anak: [
                   Text('Kelas ${s['kelas']} · ${_asrama(s)} · Pondok ${L.pondokSantriDok(s)}', style: const TextStyle(fontSize: 12.5, color: Warna.redup)),

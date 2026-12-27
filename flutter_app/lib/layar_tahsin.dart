@@ -1,7 +1,6 @@
 // Tahsin (Iqro'): daftar halaqah, catat bacaan, ujian kenaikan jilid, atur posisi, dan rekap (src/s_tahsin.js).
 import 'package:flutter/material.dart';
 
-import 'absen.dart' show pondokKelas;
 import 'alat_layar.dart';
 import 'bagian.dart';
 import 'data.dart';

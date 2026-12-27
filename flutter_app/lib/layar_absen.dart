@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'absen.dart';
 import 'bagian.dart';
 import 'data.dart';
-import 'data_web.dart';
 import 'gaya.dart';
 import 'layar_setoran.dart';
 import 'waktu.dart';

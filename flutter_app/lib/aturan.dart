@@ -923,6 +923,20 @@ abstract final class L {
         }
         return (target: target, isi: isi, pct: persen(isi, target), menyusul: sus, dikecualikan: dik);
       });
+  /// Capaian tiap butir mutaba'ah, dari hari yang terisi saja.
+  static ({int hari, int isi, List<int?> ibadah, List<int?> adab}) mutPerButir(Dok s, Rentang rg) => _ingat('mb|${s['id']}|${rg.dari}|${rg.sampai}', () {
+        final hari = hariMutSantri(s, rg).dinilai, p = pondokSantri(s);
+        final docs = [for (final t in hari) if (get('mutabaah', '${s['id']}_$t') case final d?) (t, d)];
+        List<int?> f(String k, int n) => [
+              for (var i = 0; i < n; i++)
+                () {
+                  final ds = k == 'ibadah' ? [for (final x in docs) if (ibadah(x.$1, p).any((b) => b.$2 == i)) x] : docs;
+                  return ds.isEmpty ? null : persen(ds.where((x) => ((x.$2[k] as List?) ?? const []).any((y) => _i(y, -1) == i)).length, ds.length);
+                }()
+            ];
+        return (hari: hari.length, isi: docs.length, ibadah: f('ibadah', butirIbadah.length), adab: f('adab', butirAdab.length));
+      });
+
   static ({String h, String t, String nada}) predikatMut(num? v) => v == null
       ? (h: '—', t: 'Belum ada data', nada: 'muted')
       : v >= 90
