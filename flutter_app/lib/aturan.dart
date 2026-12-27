@@ -186,7 +186,7 @@ abstract final class L {
     if (a == null) return const [];
     final r = a.peran;
     if (r.contains('wadir_tahfidz') || r.contains('wadir_kurikulum') || r.contains('admin')) return daftarSantri;
-    final mp = mudirPondok(r, a.mudirPondok), as = r.contains('musyrif') ? asramaDari(a.id)?['id'] : null, hq = r.contains('guru_tahfidz') ? halaqahDari(a.id)?['id'] : null;
+    final mp = mudirPondok(r, a.mudirPondok), as = r.contains('musyrif') ? (asramaDari(a.id)?['id']) : null, hq = r.contains('guru_tahfidz') ? (halaqahDari(a.id)?['id']) : null;
     return [
       for (final s in daftarSantri)
         if ((mp != null && mp.contains(pondokSantri(s))) ||

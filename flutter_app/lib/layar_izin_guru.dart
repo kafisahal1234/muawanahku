@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'absen.dart';
 import 'bagian.dart';
 import 'data.dart';
 import 'gaya.dart';
