@@ -382,7 +382,7 @@ class FiqihDariJudul extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Column(children: [
         for (final (id, t) in ArtikelIslami.fiqih(judul))
-          Padding(padding: const EdgeInsets.only(top: 10), child: Kartu(anak: [BarisDaftar(judul: t, ket: 'Pelajari di menu Fiqih', ikon: Icons.menu_book_outlined, ketuk: () => buka(context, LayarSoalFiqih(id: id)))]))),
+          Padding(padding: const EdgeInsets.only(top: 10), child: Kartu(anak: [BarisDaftar(judul: t, ket: 'Pelajari di menu Fiqih', ikon: Icons.menu_book_outlined, ketuk: () => buka(context, LayarSoalFiqih(id: id)))])),
       ]);
 }
 
