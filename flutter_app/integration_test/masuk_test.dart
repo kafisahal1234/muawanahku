@@ -258,7 +258,7 @@ void main() {
     await gambar(t, '10-infaq');
     await t.enterText(find.byKey(const Key('infaq-nominal')), '50000');
     Future<void> gulirKe(Key k) async {
-      await t.scrollUntilVisible(find.byKey(k), 200, scrollable: find.descendant(of: find.byKey(const ValueKey('infaq-pilih')), matching: find.byType(Scrollable)).first);
+      await t.scrollUntilVisible(find.byKey(k), 200, scrollable: find.descendant(of: find.byKey(const ValueKey('daftar-infaq-pilih')), matching: find.byType(Scrollable)).first);
       await t.pump(const Duration(milliseconds: 300));
     }
 
@@ -270,7 +270,7 @@ void main() {
     await t.tap(find.byKey(const Key('infaq-lanjut')));
     await tunggu(t, find.byKey(const Key('infaq-simpan-gambar')));
     await gambar(t, '10b-infaq-qris');
-    await t.scrollUntilVisible(find.byKey(const Key('infaq-kirim')), 250, scrollable: find.descendant(of: find.byKey(const ValueKey('infaq-bayar')), matching: find.byType(Scrollable)).first);
+    await t.scrollUntilVisible(find.byKey(const Key('infaq-kirim')), 250, scrollable: find.descendant(of: find.byKey(const ValueKey('daftar-infaq-bayar')), matching: find.byType(Scrollable)).first);
     await t.pump(const Duration(milliseconds: 300));
     await t.tap(find.byKey(const Key('infaq-kirim')));
     await tunggu(t, find.byKey(const Key('infaq-selesai')));
