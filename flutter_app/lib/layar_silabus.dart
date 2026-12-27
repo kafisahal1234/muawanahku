@@ -22,7 +22,8 @@ class KartuProgres extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final p = progresSilabus(mapel, kelas), (t, nada) = p.nada;
+    final p = progresSilabus(mapel, kelas);
+    final (t, nada) = p.nada;
     return InkWell(
       onTap: ketuk,
       borderRadius: BorderRadius.circular(12),
@@ -318,7 +319,7 @@ class _LayarSilabusEditState extends State<LayarSilabusEdit> {
 
   Widget _baris(Dok b, int i, int n, ProgresSilabus p, int kini, int total, bool boleh) {
     final id = '${b['id']}', tuntas = p.tuntas.contains(id), sebagian = !tuntas && p.pernah.contains(id), rp = rencanaButir(b, i, n, total);
-    final nada = tuntas ? 'green' : sebagian ? 'gold' : rp <= kini ? 'red' : 'muted', (dasar, teks, _) = warnaNada(nada);
+    final (dasar, teks, _) = warnaNada(tuntas ? 'green' : sebagian ? 'gold' : rp <= kini ? 'red' : 'muted');
     return InkWell(
       key: Key('materi-$i'),
       onTap: boleh ? () => _butir(b) : null,
