@@ -3,15 +3,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'absen.dart';
+import 'alat_layar.dart' show DenganToko;
 import 'bagian.dart';
 import 'beranda.dart';
 import 'data.dart';
 import 'data_web.dart';
 import 'gaya.dart';
-import 'layar.dart';
 import 'layar_izin_guru.dart';
+import 'layar_nilai.dart';
+import 'layar_rekap.dart';
+import 'layar_silabus.dart';
 import 'lembar_absen.dart';
 import 'mutabaah.dart';
+import 'riwayat.dart';
 import 'tema.dart';
 import 'waktu.dart';
 
@@ -122,6 +126,11 @@ class _LayarMapelState extends State<LayarMapel> with _Muat {
                 ? LayarJurnal(mapel: m.id, jid: '${j['id']}', kelas: '${j['kelas']}', tanggal: tgl)
                 : LayarAbsenKelas(mapel: m.id, jid: '${j['id']}', kelas: '${j['kelas']}', tanggal: tgl)),
           ),
+        if (!semuaLibur)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: OutlinedButton.icon(onPressed: () => buka(LayarPilihKelas(mapel: m.id)), icon: const Icon(Icons.add), label: const Text('Absen di luar jadwal'), style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48))),
+          ),
       ]),
       Kartu(judul: 'Menu', anak: [
         DeretUbin(anak: [
@@ -129,14 +138,33 @@ class _LayarMapelState extends State<LayarMapel> with _Muat {
           Ubin(label: 'Jurnal Mengajar', ikon: 'bookopen', warna: 'green', angka: kosong, ketuk: () => buka(LayarJurnalPilih(mapel: m.id))),
           for (final (t, i, w) in const [
             ('Silabus', 'layers', 'indigo'),
-            ('Input Nilai', 'edit', 'slate'),
+            ('Input Nilai', 'edit', 'orange'),
             ('Rekap Kelas', 'chart', 'teal'),
             ('Izin Guru', 'briefcase', 'slate'),
             ('Riwayat & Koreksi', 'edit', 'coral'),
           ])
-            Ubin(label: t, ikon: i, warna: w, ketuk: () => buka(t == 'Izin Guru' ? const LayarIzinGuru() : LayarBelumDipindah(nama: t))),
+            Ubin(
+              key: Key('mapel-$t'),
+              label: t,
+              ikon: i,
+              warna: w,
+              ketuk: () => buka(switch (t) {
+                'Silabus' => LayarSilabus(mapel: m.id),
+                'Input Nilai' => LayarNilaiPilih(mapel: m.id),
+                'Rekap Kelas' => const LayarRekapMapel(milikSaya: true),
+                'Izin Guru' => const LayarIzinGuru(),
+                _ => const LayarRiwayatModul(modul: 'mapel'),
+              }),
+            ),
         ]),
       ]),
+      if (m.kelas.isNotEmpty)
+        DenganToko(
+          kol: kolSilabus,
+          isi: (_) => Kartu(judul: 'Progres silabus', kanan: Text(L.labelSemester(), style: const TextStyle(fontSize: 12.5, color: Warna.redup)), anak: [
+            for (final k in m.kelas) KartuProgres(mapel: m.id, kelas: k, ketuk: () => buka(LayarSilabusEdit(mapel: m.id, kelas: k))),
+          ]),
+        ),
     ];
   }
 

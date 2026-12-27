@@ -3,13 +3,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import 'absen.dart';
+import 'bagian.dart';
 import 'data.dart';
 import 'data_web.dart';
 import 'gaya.dart';
-import 'layar.dart';
 import 'layar_setoran.dart';
 import 'waktu.dart';
 import 'layar_izin_guru.dart';
+import 'layar_rekap.dart';
+import 'layar_tahsin.dart';
+import 'layar_ujian.dart';
+import 'pantau.dart';
+import 'riwayat.dart';
 
 /// Jam WIB "05.30" dari cap waktu milidetik.
 String _jam(int? ms) {
@@ -68,6 +73,7 @@ class _LayarTahfidzState extends State<LayarTahfidz> {
     ('Absen Halaqah', 'checksq', 'emerald'),
     ('Ziyadah', 'bookopen', 'blue'),
     ('Murojaah', 'repeat', 'teal'),
+    ("Tahsin (Iqro')", 'iqro', 'emerald'),
     ('Manzil', 'layers', 'indigo'),
     ('Tasmi\'', 'mic', 'orange'),
     ('Nilai Mid/Smt', 'award', 'gold'),
@@ -77,30 +83,37 @@ class _LayarTahfidzState extends State<LayarTahfidz> {
     ('Riwayat & Koreksi', 'edit', 'coral'),
   ];
 
-  Widget _ubin((String, String, String) m) => InkWell(
-        borderRadius: BorderRadius.circular(12),
+  int _tanda(String nama) {
+    final d = data;
+    if (d == null) return 0;
+    final hari = ymd(Data.sekarang()), jalan = h?.sesi.isNotEmpty ?? false, sabtu = Data.sekarang().weekday == 6;
+    return switch (nama) {
+      'Ziyadah' when jalan && !sabtu => d.santri.where((s) => !s.iqra && !s.h.khatam && !s.setoran.any((r) => r['jenis'] == 'ziyadah' && r['tanggal'] == hari && r['lulus'] == true)).length,
+      "Tasmi'" when jalan => d.santri.where((s) => s.h.siapTasmi).length,
+      _ => 0,
+    };
+  }
+
+  Widget _ubin((String, String, String) m) => Ubin(
         key: Key('menu-${m.$1}'),
-        onTap: () {
-          final jenis = const {'Ziyadah': 'ziyadah', 'Murojaah': 'murojaah', 'Manzil': 'manzil', 'Tasmi\'': 'tasmi'}[m.$1];
-          _buka(m.$1 == 'Absen Halaqah'
-              ? LayarAbsen(idGuru: widget.idGuru, namaGuru: widget.namaGuru)
-              : jenis != null
-                  ? DaftarSetor(jenis: jenis, idGuru: widget.idGuru, namaGuru: widget.namaGuru)
-                  : m.$1 == 'Izin Guru'
-                      ? const LayarIzinGuru()
-                      : LayarBelumDipindah(nama: m.$1));
+        label: m.$1,
+        ikon: m.$2,
+        warna: m.$3,
+        angka: _tanda(m.$1),
+        ketuk: () {
+          final jenis = const {'Ziyadah': 'ziyadah', 'Murojaah': 'murojaah', 'Manzil': 'manzil', "Tasmi'": 'tasmi'}[m.$1];
+          _buka(jenis != null
+              ? DaftarSetor(jenis: jenis, idGuru: widget.idGuru, namaGuru: widget.namaGuru)
+              : switch (m.$1) {
+                  'Absen Halaqah' => LayarAbsen(idGuru: widget.idGuru, namaGuru: widget.namaGuru),
+                  "Tahsin (Iqro')" => const LayarTahsin(),
+                  'Nilai Mid/Smt' => LayarUjianTahfidz(halaqah: h?.id ?? ''),
+                  'Pantau Hafalan' => LayarPantauHafalan(halaqah: h?.id),
+                  'Rekap Halaqah' => LayarRekapTahfidz(halaqah: h?.id),
+                  'Izin Guru' => const LayarIzinGuru(),
+                  _ => const LayarRiwayatModul(modul: 'tahfidz'),
+                });
         },
-        child: Column(children: [
-          Container(
-            width: 60,
-            height: 60,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(color: Color(warnaMuda[m.$3]!), borderRadius: BorderRadius.circular(18)),
-            child: SvgPicture.string(ikonSvg['${m.$2}:${m.$3}']!, width: 34, height: 34),
-          ),
-          const SizedBox(height: 8),
-          Text(m.$1, textAlign: TextAlign.center, style: const TextStyle(fontSize: 13, height: 1.2, fontWeight: FontWeight.w600)),
-        ]),
       );
 
   Widget _angka(Tahfidz d) {
@@ -144,9 +157,10 @@ class _LayarTahfidzState extends State<LayarTahfidz> {
                 ]),
               ]),
             Kartu(judul: 'Menu Tahfidz', anak: [
-              LayoutBuilder(
-                builder: (context, b) => Wrap(runSpacing: 16, children: [for (final m in _menu) SizedBox(width: b.maxWidth / 4, child: _ubin(m))]),
-              ),
+              DeretUbin(anak: [
+                for (final m in _menu)
+                  if (m.$1 != "Tahsin (Iqro')" || (data?.santri.any((s) => s.iqra) ?? false)) _ubin(m),
+              ]),
             ]),
           ]),
         ),
@@ -370,7 +384,16 @@ class _LayarAbsenState extends State<LayarAbsen> {
           ),
         if (!semua) TextButton(onPressed: () => setState(() => semua = true), child: const Text('Lihat semua santri', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700))),
       ]),
-      const Center(child: Text('Perlu mengubah? Koreksi lewat web.', style: TextStyle(fontSize: 13, color: redup))),
+      Center(
+        child: TextButton(
+          key: const Key('koreksi-absen'),
+          onPressed: () async {
+            await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => LayarUbahAbsen(col: 'absenHalaqah', id: '${x.id}_${ymd(x.tanggal)}_$sesi')));
+            if (mounted) _gantiSesi(sesi);
+          },
+          child: const Text('Salah input? Ubah absen ini', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700)),
+        ),
+      ),
     ];
   }
 

@@ -336,6 +336,12 @@ class Data {
 
   /// Peran yang boleh mengoreksi isian orang lain (PENGAWAS di src/s_koreksi.js).
   static const _pengawas = ['mudir', 'admin', 'wadir_tahfidz', 'wadir_kurikulum', 'wadir_kesantrian'];
+  /// Riwayat perubahan satu data (mk_log), terbaru dulu. Kolom 'id' tetap id data yang diubah.
+  static Future<List<Dok>> jejakData(String col, String id) async {
+    final q = await _db.collection('mk_log').where('id', isEqualTo: id).get();
+    return [for (final d in q.docs) if (d.data()['col'] == col) d.data()]..sort((a, b) => ((b['ts'] as num?) ?? 0).compareTo((a['ts'] as num?) ?? 0));
+  }
+
   static bool bolehUbah(Dok r) => aktif != null && (r['guru'] == aktif!.id || r['oleh'] == aktif!.id || aktif!.peran.any(_pengawas.contains));
 
   /// Koreksi ([baru] diisi) atau hapus ([baru] null) satu setoran, sekaligus mencatatnya di riwayat perubahan (mk_log),
