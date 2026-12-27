@@ -17,7 +17,7 @@ const _bulan = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', '
 
 BoxDecoration _kotak() => BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), border: Border.all(color: Warna.garisTipis));
 
-/// "Hari ini": Ayat, Doa, dan Kalam sebagai kartu geser; tab dan geseran saling mengikuti.
+/// "Hari ini": satu kartu bertab Ayat, Doa, Kalam, seperti web. Tidak digeser ke samping.
 class KartuHariIni extends StatefulWidget {
   const KartuHariIni({super.key, required this.buka});
   final void Function(String) buka;
@@ -30,8 +30,6 @@ class _KartuHariIniState extends State<KartuHariIni> {
   static const _tab = ['Ayat', 'Doa', 'Kalam'];
   Map<String, dynamic>? h;
   int tab = 0;
-  final geser = ScrollController();
-  bool menuju = false; // sedang digeser oleh ketukan tab
 
   @override
   void initState() {
@@ -42,96 +40,33 @@ class _KartuHariIniState extends State<KartuHariIni> {
   }
 
   @override
-  void dispose() {
-    geser.dispose();
-    super.dispose();
-  }
-
-  Future<void> _pilih(int i, double lebar) async {
-    setState(() => tab = i);
-    if (!geser.hasClients) return;
-    final tujuan = (i * (lebar + 10)).clamp(0.0, geser.position.maxScrollExtent).toDouble();
-    menuju = true;
-    final d = gerak(context, 250);
-    if (d == Duration.zero) {
-      geser.jumpTo(tujuan);
-    } else {
-      await geser.animateTo(tujuan, duration: d, curve: Curves.easeOut);
-    }
-    menuju = false;
-  }
-
-  @override
   Widget build(BuildContext context) {
     final t = Data.sekarang();
-    return LayoutBuilder(builder: (context, batas) {
-      // kartu berikutnya terlihat sedikit
-      final lebar = (batas.maxWidth - 56).clamp(240.0, 420.0).toDouble();
-      return Padding(
-        key: const Key('hari-ini'),
-        padding: const EdgeInsets.fromLTRB(0, 16, 0, 16),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Wrap(alignment: WrapAlignment.spaceBetween, crossAxisAlignment: WrapCrossAlignment.center, spacing: 10, children: [
-              const Text('Hari ini', style: gayaJudulBagian),
-              Text('${_hari[t.weekday - 1]}, ${t.day} ${_bulan[t.month - 1]}', style: const TextStyle(fontSize: 13, color: Warna.redup)),
-            ]),
-          ),
-          const SizedBox(height: 6),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Row(children: [
-              for (var i = 0; i < 3; i++)
-                Expanded(
-                  child: Semantics(
-                    selected: tab == i,
-                    button: true,
-                    child: InkWell(
-                      onTap: () => _pilih(i, lebar),
-                      child: Container(
-                        constraints: const BoxConstraints(minHeight: 48),
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(border: Border(bottom: BorderSide(width: 3, color: tab == i ? Warna.hijau : Colors.transparent))),
-                        child: Text(_tab[i], style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: tab == i ? Warna.hijau : Warna.redup)),
-                      ),
-                    ),
-                  ),
-                ),
-            ]),
-          ),
-          const SizedBox(height: 12),
-          if (h != null)
-            NotificationListener<ScrollUpdateNotification>(
-              onNotification: (n) {
-                if (!menuju) {
-                  final i = n.metrics.pixels >= n.metrics.maxScrollExtent - 4 ? 2 : (n.metrics.pixels / (lebar + 10)).round().clamp(0, 2);
-                  if (i != tab) setState(() => tab = i);
-                }
-                return false;
-              },
-              child: SingleChildScrollView(
-                key: const Key('hari-ini-geser'),
-                controller: geser,
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: IntrinsicHeight(
-                  child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                    for (var i = 0; i < 3; i++)
-                      Container(
-                        width: lebar,
-                        margin: EdgeInsets.only(left: i == 0 ? 0 : 10),
-                        padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
-                        decoration: BoxDecoration(color: Warna.latar, borderRadius: BorderRadius.circular(20), border: Border.all(color: Warna.garisTipis)),
-                        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: _isi(i, h!, t)),
-                      ),
-                  ]),
-                ),
-              ),
-            ),
+    return Padding(
+      key: const Key('hari-ini'),
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Wrap(alignment: WrapAlignment.spaceBetween, crossAxisAlignment: WrapCrossAlignment.center, spacing: 10, children: [
+          const Text('Hari ini', style: gayaJudulBagian),
+          Text('${_hari[t.weekday - 1]}, ${t.day} ${_bulan[t.month - 1]}', style: const TextStyle(fontSize: 13, color: Warna.redup)),
         ]),
-      );
-    });
+        const SizedBox(height: 6),
+        _DeretTab(tab: _tab, aktif: tab, pilih: (i) => setState(() => tab = i)),
+        const SizedBox(height: 12),
+        if (h != null)
+          AnimatedSwitcher(
+            duration: gerak(context, 200),
+            layoutBuilder: (baru, lama) => Stack(alignment: Alignment.topCenter, children: [...lama, if (baru != null) baru]),
+            child: Container(
+              key: ValueKey(tab),
+              width: double.infinity,
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
+              decoration: BoxDecoration(color: Warna.latar, borderRadius: BorderRadius.circular(20), border: Border.all(color: Warna.garisTipis)),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: _isi(tab, h!, t)),
+            ),
+          ),
+      ]),
+    );
   }
 
   List<Widget> _isi(int i, Map<String, dynamic> h, DateTime t) {
@@ -241,74 +176,132 @@ class KartuKuis extends StatelessWidget {
   }
 }
 
-/// Video dan artikel terbaru (mk_video, mk_artikel). Diketuk: dibuka di sumbernya.
-class KartuKajian extends StatelessWidget {
+class _DeretTab extends StatelessWidget {
+  const _DeretTab({required this.tab, required this.aktif, required this.pilih});
+  final List<String> tab;
+  final int aktif;
+  final void Function(int) pilih;
+
+  @override
+  Widget build(BuildContext context) => Row(children: [
+        for (var i = 0; i < tab.length; i++)
+          Expanded(
+            child: Semantics(
+              selected: aktif == i,
+              button: true,
+              child: InkWell(
+                onTap: () => pilih(i),
+                child: Container(
+                  constraints: const BoxConstraints(minHeight: 48),
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(border: Border(bottom: BorderSide(width: 3, color: aktif == i ? Warna.hijau : Warna.garisTipis))),
+                  child: Text(tab[i], style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: aktif == i ? Warna.tinta : Warna.redup)),
+                ),
+              ),
+            ),
+          ),
+      ]);
+}
+
+const _namaKategori = {'ibadah': 'Ibadah', 'fiqih': 'Fiqih', 'doa': 'Doa & Dzikir', 'quran': "Al-Qur'an & Hadits", 'tajwid': 'Tajwid & Tahsin', 'muamalah': 'Muamalah', 'pesantren': 'Pesantren & Pendidikan', 'keluarga': 'Keluarga & Anak', 'hikmah': 'Hikmah', 'sirah': 'Sirah & Sejarah', 'khutbah': 'Khutbah'};
+const _warnaKategori = {'ibadah': Color(0xFF1B7A70), 'doa': Color(0xFF1D7449), 'quran': Color(0xFF8A6430), 'hikmah': Color(0xFF3B5395), 'khutbah': Color(0xFF8C3849), 'keluarga': Color(0xFF87487A), 'tajwid': Color(0xFF2F7A8C), 'muamalah': Color(0xFF8E6C1E), 'fiqih': Color(0xFF2E7390), 'sirah': Color(0xFF7A4E32)};
+const _namaSitus = {'kmg': 'Kemenag', 'md': 'Muhammadiyah', 'sm': 'Suara Muhammadiyah', 'tarjih': 'Majelis Tarjih Muhammadiyah', 'pwmu': 'PWMU Muhammadiyah Jatim', 'nu': 'NU Online', 'tbi': 'Tebuireng Online', 'lirboyo': 'Pondok Lirboyo', 'mui': 'MUI', 'dmi': 'Dewan Masjid Indonesia', 'nujateng': 'NU Jawa Tengah', 'sidogiri': 'Pondok Sidogiri', 'muijatim': 'MUI Jawa Timur', 'halalmui': 'LPPOM MUI'};
+
+/// Video dan artikel terbaru (mk_video, mk_artikel), tersusun ke bawah dengan dua tab seperti web.
+/// Diketuk: dibuka di sumbernya.
+class KartuKajian extends StatefulWidget {
   const KartuKajian({super.key, required this.video, required this.artikel, required this.buka});
   final List<Map<String, dynamic>> video, artikel;
   final void Function(String) buka;
+
+  @override
+  State<KartuKajian> createState() => _KartuKajianState();
+}
+
+class _KartuKajianState extends State<KartuKajian> {
+  int tab = 0, banyak = 6;
 
   void _luar(String u) {
     final uri = Uri.tryParse(u);
     if (uri != null && uri.scheme == 'https') launchUrl(uri, mode: LaunchMode.externalApplication);
   }
 
-  Widget _judul(IconData ikon, String t, String layar) => InkWell(
-        onTap: () => buka(layar),
+  Widget _gambar(String? url, double lebar, double tinggi, IconData ikon) {
+    Widget kosong() => Container(width: lebar, height: tinggi, color: Warna.hijauMuda, child: Icon(ikon, color: Warna.hijau, size: 28));
+    if (url == null || !url.startsWith('https://')) return kosong();
+    return Image.network(url, width: lebar, height: tinggi, fit: BoxFit.cover, excludeFromSemantics: true, errorBuilder: (_, __, ___) => kosong());
+  }
+
+  Widget _baris({required Widget gambar, required String? kategori, required String judul, required String asal, required String url}) => InkWell(
+        onTap: () => _luar(url),
         child: Container(
-          constraints: const BoxConstraints(minHeight: 48),
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Row(children: [
-            Icon(ikon, size: 18, color: Warna.hijau),
-            const SizedBox(width: 7),
-            Expanded(child: Text(t, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700))),
-            const Text('Lihat semua ›', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Warna.hijau)),
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Warna.garisTipis))),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            ClipRRect(borderRadius: BorderRadius.circular(12), child: gambar),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Row(children: [
+                  Container(width: 7, height: 7, decoration: BoxDecoration(shape: BoxShape.circle, color: _warnaKategori[kategori] ?? _warnaKategori['hikmah'])),
+                  const SizedBox(width: 6),
+                  Expanded(child: Text(_namaKategori[kategori] ?? 'Kajian', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: Warna.redup))),
+                ]),
+                const SizedBox(height: 2),
+                Text(judul, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15, height: 1.35, fontWeight: FontWeight.w600)),
+                const SizedBox(height: 2),
+                Text(asal, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, color: Warna.redup)),
+              ]),
+            ),
           ]),
         ),
       );
 
-  Widget _rak(List<Map<String, dynamic>> l, {required bool isVideo}) => SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: IntrinsicHeight(
-          child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            for (final (i, x) in l.indexed)
-              Padding(
-                padding: EdgeInsets.only(left: i == 0 ? 0 : 10),
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(14),
-                  onTap: () => _luar(isVideo ? 'https://www.youtube.com/watch?v=${Uri.encodeQueryComponent('${x['i']}')}' : '${x['u']}'),
-                  child: Container(
-                    width: isVideo ? 176 : 210,
-                    constraints: const BoxConstraints(minHeight: 48),
-                    padding: isVideo ? EdgeInsets.zero : const EdgeInsets.all(12),
-                    decoration: isVideo ? null : _kotak(),
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      if (isVideo) ...[
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(14),
-                          child: Image.network('https://i.ytimg.com/vi/${Uri.encodeComponent('${x['i']}')}/mqdefault.jpg', width: 176, height: 99, fit: BoxFit.cover,
-                              excludeFromSemantics: true,
-                              errorBuilder: (_, __, ___) => Container(width: 176, height: 99, color: Warna.hijauMuda, child: const Icon(Icons.play_arrow_outlined, color: Warna.hijau, size: 30))),
-                        ),
-                        const SizedBox(height: 6),
-                      ],
-                      Text('${x['j'] ?? ''}', maxLines: isVideo ? 2 : 4, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13.5, height: 1.35, fontWeight: FontWeight.w700)),
-                    ]),
-                  ),
-                ),
-              ),
-          ]),
-        ),
+  Widget _video(Map<String, dynamic> x) => _baris(
+        gambar: _gambar('https://i.ytimg.com/vi/${Uri.encodeComponent('${x['i']}')}/mqdefault.jpg', 128, 72, Icons.play_arrow_outlined),
+        kategori: x['k'] as String?,
+        judul: '${x['j'] ?? ''}',
+        asal: '${x['sn'] ?? 'YouTube'}',
+        url: 'https://www.youtube.com/watch?v=${Uri.encodeQueryComponent('${x['i']}')}',
+      );
+
+  Widget _artikel(Map<String, dynamic> x) => _baris(
+        gambar: _gambar(x['g'] as String?, 84, 84, Icons.menu_book_outlined),
+        kategori: x['k'] as String?,
+        judul: '${x['j'] ?? ''}',
+        asal: _namaSitus[x['s']] ?? '${x['s'] ?? 'Sumber'}',
+        url: '${x['u']}',
       );
 
   @override
-  Widget build(BuildContext context) => Padding(
-        key: const Key('kajian'),
-        padding: const EdgeInsets.symmetric(vertical: 16),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          const Padding(padding: EdgeInsets.symmetric(horizontal: 16), child: Text('Kajian Islami', style: gayaJudulBagian)),
-          if (video.isNotEmpty) ...[_judul(Icons.play_arrow_outlined, 'Video', 'Video Islami'), _rak(video.take(12).toList(), isVideo: true)],
-          if (artikel.isNotEmpty) ...[_judul(Icons.menu_book_outlined, 'Artikel', 'Artikel Islami'), _rak(artikel.take(10).toList(), isVideo: false)],
-        ]),
-      );
+  Widget build(BuildContext context) {
+    final vid = tab == 0;
+    final l = vid ? widget.video : widget.artikel;
+    final semua = vid ? 'Semua video' : 'Semua artikel';
+    final gaya = OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48), foregroundColor: Warna.tinta, backgroundColor: Colors.white, side: const BorderSide(color: Warna.garisTipis), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)));
+    return Padding(
+      key: const Key('kajian'),
+      padding: const EdgeInsets.all(16),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        const Text('Kajian Islami', style: gayaJudulBagian),
+        const SizedBox(height: 6),
+        _DeretTab(tab: const ['Video', 'Artikel'], aktif: tab, pilih: (i) => setState(() => (tab, banyak) = (i, 6))),
+        const SizedBox(height: 4),
+        if (l.isEmpty)
+          Padding(padding: const EdgeInsets.symmetric(vertical: 16), child: Text(vid ? 'Belum ada video.' : 'Belum ada artikel.', style: const TextStyle(color: Warna.redup)))
+        else
+          for (final x in l.take(banyak)) vid ? _video(x) : _artikel(x),
+        if (l.length > 1) ...[
+          const SizedBox(height: 16),
+          Row(children: [
+            if (l.length > banyak) ...[
+              Expanded(child: OutlinedButton(style: gaya, onPressed: () => setState(() => banyak += 6), child: const Text('Tampilkan lagi', textAlign: TextAlign.center))),
+              const SizedBox(width: 10),
+            ],
+            Expanded(child: OutlinedButton(style: gaya, onPressed: () => widget.buka(vid ? 'Video Islami' : 'Artikel Islami'), child: Text(semua, textAlign: TextAlign.center))),
+          ]),
+        ],
+      ]),
+    );
+  }
 }

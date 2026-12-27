@@ -15,7 +15,7 @@ const svg = (L, a, b) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2
 }).join("") + "</svg>";
 const pakai = { quranI: "teal", tafsirI: "teal", doaI: "teal", jamI: "teal", tajwidI: "teal", fiqihI: "teal", artikelI: "teal", videoI: "teal", bookopen: ["emerald", "blue"], checksq: "emerald", repeat: "teal", layers: ["indigo", "green", "blue", "orange", "purple"], mic: "orange", chart: "teal", briefcase: "slate", edit: "coral", calendar: "orange", shield: "coral", users: ["coral", "blue", "teal"], award: ["gold", "indigo"], sliders: "emerald", sehat: "emerald", grid: "slate", home: "coral", cal2: "pink", grafik: "indigo", target: ["indigo", "coral"], bintang: "gold", hati: "coral", pintu: "orange", lainnya: "emerald", clipboard: "emerald", bukuslate: ["slate"], door: "coral", user: "blue" };
 // warna tambahan untuk menu Asrama
-for (const [n, w] of [["checksq", "teal"], ["sehat", "teal"], ["chart", "purple"], ["grafik", "green"], ["edit", "slate"]]) pakai[n] = [...new Set([].concat(pakai[n] || [], w))];
+for (const [n, w] of [["checksq", "teal"], ["sehat", "teal"], ["chart", "purple"], ["grafik", "green"], ["edit", "slate"], ["checksq", "blue"], ["bookopen", "green"]]) pakai[n] = [...new Set([].concat(pakai[n] || [], w))];
 let o = "// DIBUAT OTOMATIS oleh uji/buat_data.mjs dari src/ikon.js dan src/waktu.js. Jangan diubah dengan tangan.\n\nconst ikonSvg = <String, String>{\n";
 for (const [n, w] of Object.entries(pakai)) {
   const nama = n === "bukuslate" ? "bookopen" : n, L = DUO[PETA[nama] || nama];
