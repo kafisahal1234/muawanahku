@@ -128,7 +128,7 @@ class BagianTugas extends StatelessWidget {
     final ringkas = [...tugas.where((t) => !t.ok), ...tugas.where((t) => t.ok)].take(4).toList();
     final jam = semua ? tugas.where(berjam).toList() : ringkas.where(berjam).toList();
     final tanpaJam = semua ? tugas.where((t) => !berjam(t)).toList() : ringkas.where((t) => !berjam(t)).toList();
-    final lebarJam = MediaQuery.textScalerOf(context).scale(46);
+    final lebarJam = MediaQuery.textScalerOf(context).scale(54);
 
     Widget baris(Tugas t, {bool sambungAtas = false, bool sambungBawah = false}) {
       final lewat = !t.ok && !t.info && menitJam(t.jam) <= kiniMenit;
@@ -166,7 +166,7 @@ class BagianTugas extends StatelessWidget {
                           child: Container(
                             padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 3),
                             decoration: lewat ? BoxDecoration(color: Warna.lewatDasar, borderRadius: BorderRadius.circular(8)) : null,
-                            child: Text(t.jam, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: lewat ? Warna.lewat : Warna.redup, fontFeatures: const [FontFeature.tabularFigures()])),
+                            child: Text(t.jam, softWrap: false, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: lewat ? Warna.lewat : Warna.redup, fontFeatures: const [FontFeature.tabularFigures()])),
                           ),
                         )
                       : null,
@@ -214,15 +214,11 @@ class BagianTugas extends StatelessWidget {
           ]),
         ),
         const SizedBox(height: 6),
-        AnimatedSize(
-          duration: gerak(context),
-          alignment: Alignment.topCenter,
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             for (var i = 0; i < jam.length; i++) baris(jam[i], sambungAtas: i > 0, sambungBawah: i < jam.length - 1),
             if (tanpaJam.isNotEmpty && jam.isNotEmpty) const Divider(height: 9, color: Warna.garisTipis),
             for (final t in tanpaJam) baris(t),
-          ]),
-        ),
+        ]),
         if (tugas.length > 4)
           TextButton(
             key: const Key('tugas-semua'),
