@@ -239,7 +239,7 @@ class Batang extends StatelessWidget {
             tween: Tween(begin: 0, end: (persen / 100).clamp(0, 1).toDouble()),
             duration: gerak(context, 500),
             curve: Curves.easeOutCubic,
-            builder: (_, v, _) => Container(height: 7, width: b.maxWidth * v, decoration: BoxDecoration(color: warna, borderRadius: BorderRadius.circular(4))),
+            builder: (c, v, a) => Container(height: 7, width: b.maxWidth * v, decoration: BoxDecoration(color: warna, borderRadius: BorderRadius.circular(4))),
           ),
           if (tanda != null) Positioned(left: (b.maxWidth - 2) * (tanda! / 100).clamp(0, 1), child: Container(width: 2, height: 12, color: Warna.tinta)),
         ]),

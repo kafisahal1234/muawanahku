@@ -90,7 +90,7 @@ abstract final class L {
   static String? tglUji;
   static String today() => tglUji ?? ymd(Data.sekarang());
   /// waktu sekarang dalam milidetik (jam pondok saat uji)
-  static int kini() => Data.sekarang().millisecondsSinceEpoch - 7 * 3600000;
+  static int kini() => tglUji != null ? DateTime.parse('${tglUji}T10:00:00+07:00').millisecondsSinceEpoch : Data.sekarang().millisecondsSinceEpoch - 7 * 3600000;
   static final _hr = <String, int>{};
   static int hariDari(String t) => _hr[t] ??= DateTime.parse('${t}T00:00:00Z').weekday % 7;
   static final _tb = <String, String>{};
