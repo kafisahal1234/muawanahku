@@ -130,8 +130,8 @@ class Kartu extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(bottom: 10),
               child: Row(children: [
-                Expanded(child: Text(judul!, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700))),
-                if (kanan != null) kanan!,
+                Expanded(flex: 3, child: Text(judul!, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700))),
+                if (kanan != null) Flexible(flex: 2, child: Align(alignment: Alignment.centerRight, heightFactor: 1, child: kanan)),
               ]),
             ),
           ...anak,

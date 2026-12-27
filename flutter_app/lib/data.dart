@@ -340,6 +340,7 @@ class Data {
   static const _pengawas = ['mudir', 'admin', 'wadir_tahfidz', 'wadir_kurikulum', 'wadir_kesantrian'];
   /// Riwayat perubahan satu data (mk_log), terbaru dulu. Kolom 'id' tetap id data yang diubah.
   static Future<List<Dok>> jejakData(String col, String id) async {
+    if (Toko.i._uji) return [for (final d in L.all('log')) if (d['id'] == id && d['col'] == col) d];
     final q = await _db.collection('mk_log').where('id', isEqualTo: id).get();
     return [for (final d in q.docs) if (d.data()['col'] == col) d.data()]..sort((a, b) => ((b['ts'] as num?) ?? 0).compareTo((a['ts'] as num?) ?? 0));
   }
@@ -487,6 +488,7 @@ class Data {
       baca(_db.collection('mk_sakit')),
       baca(_db.collection('mk_mutLibur')),
     ]);
+    pasangKoreksiHijri(dasar[3]['setelan']?['hijriAwal']);
     b
       ..halaqah = gabungMaster(halaqahBawaan, dasar[0])
       ..asrama = gabungMaster(asramaBawaan, dasar[1])

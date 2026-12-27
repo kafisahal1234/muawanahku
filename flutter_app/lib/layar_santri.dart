@@ -1,0 +1,299 @@
+// Halaman satu santri: hafalan, kehadiran, nilai, dan catatan, dengan tombol kabar ke wali
+// (SantriDetail di src/s_santri.js, KontakWali di src/s_wa.js, src/lencana.js, src/simak.js, KartuPantau).
+import 'dart:math';
+
+import 'package:flutter/material.dart';
+
+import 'akun_wali.dart';
+import 'alat_layar.dart';
+import 'bagian.dart';
+import 'data.dart';
+import 'data_web.dart';
+import 'gaya.dart';
+import 'kesantrian.dart';
+import 'layar_bap.dart';
+import 'layar_kesantrian.dart';
+import 'layar_koreksi.dart';
+import 'layar_tahsin.dart';
+import 'pantau.dart';
+import 'panel.dart';
+import 'riwayat.dart';
+import 'tahfidz.dart';
+import 'tema.dart';
+
+const kolSantri = ['santriEdit', 'staffEdit', 'halaqahEdit', 'asramaEdit', 'kalender', 'jadwal', 'setoran', 'dataAwal', 'target', 'tahsin', 'tahsinAwal', 'rencana', 'absenHalaqah', 'absenKelas', 'izin', 'izinGuru', 'mutabaah', 'mutLibur', 'nilaiMapel', 'prestasi', 'bap', 'simakRumah'];
+
+/// Hari setor hafalan baru berturut-turut terbanyak (Sabtu, Ahad, dan hari libur halaqah tidak memutus).
+int istiqamah(Dok s) {
+  final p = L.pondokSantriDok(s), tgl = {for (final r in L.setoranSantri(s['id'])) if (r['jenis'] == 'ziyadah' && r['lulus'] == true && ada(r['tanggal'])) '${r['tanggal']}'}.toList()..sort();
+  var best = 0, cur = 0;
+  String? lalu;
+  for (final t in tgl) {
+    var ok = lalu != null;
+    for (var d = L.addDays(lalu ?? t, 1); ok && d.compareTo(t) < 0; d = L.addDays(d, 1)) {
+      final w = L.hariDari(d);
+      if (w != 0 && w != 6 && L.adaHalaqahPada(d, p)) ok = false;
+    }
+    cur = ok ? cur + 1 : 1;
+    best = max(best, cur);
+    lalu = t;
+  }
+  return best;
+}
+
+typedef Lencana = ({String judul, String ket, IconData ikon, Color warna, bool dapat, String kurang});
+List<Lencana> lencanaSantri(Dok s) {
+  const juzL = [(1, 'Juz Pertama'), (3, '3 Juz'), (5, '5 Juz'), (10, '10 Juz'), (15, '15 Juz'), (20, '20 Juz'), (30, 'Hafidz 30 Juz')];
+  const hj = Color(0xFF0B6B3E), em = Color(0xFF9A6406);
+  final h = L.hafal(s), n = h.selesai.length, tasmi = h.selesai.where((j) => !h.belumTasmi.contains(j)).length, c = L.capaianJuz(s), ist = istiqamah(s), setor = L.setoranSantri(s['id']).where((r) => r['jenis'] == 'ziyadah' && r['lulus'] == true).length;
+  final berikut = juzL.indexWhere((x) => n < x.$1);
+  return [
+    for (final (i, (j, t)) in juzL.indexed) if (n >= j || i == berikut) (judul: t, ket: "Hafal $j juz Al-Qur'an", ikon: Icons.workspace_premium, warna: j >= 30 ? em : hj, dapat: n >= j, kurang: '$n/$j juz'),
+    (judul: "Tasmi' Perdana", ket: "Lulus ujian tasmi' satu juz penuh", ikon: Icons.star, warna: const Color(0xFF0F766E), dapat: tasmi >= 1, kurang: "Belum tasmi'"),
+    (judul: 'Target Semester', ket: 'Mencapai target ${fmtAngka(c.target)} juz semester ini', ikon: Icons.track_changes, warna: em, dapat: c.tercapai, kurang: '${c.pct}% dari target'),
+    (judul: 'Istiqamah 10 Hari', ket: 'Setor hafalan baru 10 hari belajar berturut-turut', ikon: Icons.repeat, warna: const Color(0xFF1D4ED8), dapat: ist >= 10, kurang: 'Terbaik $ist/10 hari'),
+    (judul: '50 Setoran', ket: '50 kali setoran hafalan baru lulus', ikon: Icons.check, warna: const Color(0xFF6D28D9), dapat: setor >= 50, kurang: '$setor/50 setoran'),
+  ];
+}
+
+class KartuLencana extends StatelessWidget {
+  const KartuLencana(this.s, {super.key});
+  final Dok s;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = lencanaSantri(s), n = l.where((x) => x.dapat).length;
+    return Kartu(judul: 'Lencana pencapaian', kanan: Text(n > 0 ? '$n diraih' : 'Belum ada', style: const TextStyle(fontSize: 12.5, color: Warna.redup)), anak: [
+      Wrap(spacing: 8, runSpacing: 12, children: [
+        for (final x in l)
+          SizedBox(
+            width: 96,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(14),
+              onTap: () => lembar<void>(context, x.judul, (c, _) => [Text('${x.ket}.', style: const TextStyle(fontSize: 15)), const SizedBox(height: 8), Text(x.dapat ? 'Alhamdulillah, sudah diraih ${panggilan(s)}.' : 'Belum diraih · ${x.kurang}', style: const TextStyle(color: Warna.redup))]),
+              child: Column(children: [
+                CircleAvatar(radius: 24, backgroundColor: x.dapat ? x.warna : const Color(0xFFE7ECE9), child: Icon(x.dapat ? x.ikon : Icons.lock_outline, color: x.dapat ? Colors.white : Warna.redup)),
+                const SizedBox(height: 6),
+                Text(x.judul, textAlign: TextAlign.center, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
+                Text(x.dapat ? 'Diraih' : x.kurang, textAlign: TextAlign.center, style: const TextStyle(fontSize: 11.5, color: Warna.redup)),
+              ]),
+            ),
+          ),
+      ]),
+    ]);
+  }
+}
+
+bool bolehKodeWali(Dok s) => L.peranSaya.any(const ['admin', 'mudir', 'wadir_kesantrian', 'wadir_tahfidz', 'wadir_kurikulum'].contains) || L.asrama(s['asrama'])?['musyrif'] == Data.aktif!.id || L.halaqah(s['halaqah'])?['guru'] == Data.aktif!.id;
+
+String pesanKode(Dok s) => "${salamWali(s)}\n\nBerikut cara masuk aplikasi *MuawanahQu* untuk memantau hafalan, kehadiran, dan kabar ananda ${panggilan(s)} di pondok:\n\nUsername: *${nisSantri(s).isEmpty ? '-' : nisSantri(s)}*\nKata sandi: *${kodeHitung(s)}* (nama panggilan + tanggal lahir)\n\nCara masuk:\n1. Buka https://login.muawanahqu.com\n2. Isi username dan kata sandi di atas, lalu *Masuk*\n\nMohon tidak dibagikan ke orang lain.$penutupWali";
+String pesanSetoran(Dok s) {
+  final h = L.hafal(s), z = [for (final r in L.setoranSantri(s['id'])) if (r['jenis'] == 'ziyadah') '${r['tanggal']}']..sort();
+  return '${salamWali(s)}\n\nKami ingin mengabarkan bahwa ananda ${panggilan(s)} ${z.isEmpty ? 'belum menyetorkan hafalan baru' : 'belum menyetorkan hafalan baru sejak ${L.fmtTgl(z.last)}'}. Hafalan saat ini: ${h.selesai.length} juz selesai${h.khatam ? '' : ', sedang Juz ${h.aktif}'}.\nMohon doa dan dukungan Ayah/Bunda agar ananda kembali semangat menambah dan menjaga hafalannya.$penutupWali';
+}
+
+class KontakWali extends StatelessWidget {
+  const KontakWali(this.s, {super.key});
+  final Dok s;
+
+  @override
+  Widget build(BuildContext context) {
+    final no = waNomor(s['hpWali']), kabar = L.peranSaya.contains('admin') || L.asramaDari(Data.aktif!.id)?['id'] == s['asrama'];
+    void kirim(String t) => bukaWa(context, no, t);
+    if (no.isEmpty) return const Kartu(judul: 'Wali santri', anak: [Text('Nomor WA Bunda/Wali belum diisi. Diisi Admin di Data Master, Santri.', style: TextStyle(fontSize: 13, color: Warna.redup))]);
+    return Kartu(judul: 'Wali santri', kanan: const Pil('WhatsApp'), anak: [
+      Text('No. WA Bunda/Wali: ${s['hpWali']}', style: const TextStyle(fontSize: 13.5)),
+      const SizedBox(height: 10),
+      TombolUtama(teks: 'Chat wali', ikon: Icons.chat_outlined, ketuk: () async => kirim('${salamWali(s)}\n\n')),
+      if (kabar) ...[
+        const SizedBox(height: 8),
+        TombolUtama(
+          teks: 'Kirim kabar',
+          ikon: Icons.send_outlined,
+          garis: true,
+          ketuk: () => lembar<void>(context, 'Kirim kabar ke wali', (c, _) => [
+                const Catatan('Pilih pesan. WhatsApp terbuka dengan teks siap kirim; bisa diubah dulu sebelum dikirim.'),
+                if (bolehKodeWali(s)) BarisDaftar(judul: 'Cara masuk aplikasi', ket: 'NIS ${nisSantri(s).isEmpty ? '—' : nisSantri(s)} · sandi ${kodeHitung(s)}', ikon: Icons.lock_outline, ketuk: () => kirim(pesanKode(s))),
+                BarisDaftar(judul: 'Setoran hafalan tertinggal', ket: 'Kabar belum setor hafalan baru', ikon: Icons.menu_book_outlined, ketuk: () => kirim(pesanSetoran(s))),
+                BarisDaftar(judul: 'Pesan bebas', ket: 'Hanya salam pembuka', ikon: Icons.chat_outlined, ketuk: () => kirim('${salamWali(s)}\n\n')),
+              ]),
+        ),
+      ],
+    ]);
+  }
+}
+
+class KartuHafalan extends StatelessWidget {
+  const KartuHafalan(this.s, {super.key});
+  final Dok s;
+
+  @override
+  Widget build(BuildContext context) {
+    final h = L.hafal(s), c = L.capaianJuz(s);
+    return Kartu(judul: 'Hafalan', anak: [
+      Text('${h.selesai.length} juz${h.baris >= 15 ? ' ${h.baris ~/ 15} hal.' : ''}', style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w700, color: Warna.hijau)),
+      Text(h.selesai.isEmpty ? 'Belum ada juz yang selesai' : 'Juz selesai: ${h.selesai.join(' · ')}', style: const TextStyle(fontSize: 13, color: Warna.redup)),
+      const SizedBox(height: 12),
+      Text(h.khatam ? 'Khatam 30 juz' : 'Sedang menghafal Juz ${h.aktif} · hal. ${max(1, (h.baris / 15).ceil())} dari ${juzHalaman(h.aktif)}', style: const TextStyle(fontSize: 13)),
+      const SizedBox(height: 6),
+      Batang(h.baris / h.total * 100),
+      const SizedBox(height: 14),
+      BarisNilai('Hafalan baru semester ini', '${fmtAngka(c.juz, 2)} / ${fmtAngka(c.target)} juz'),
+      Batang(c.pct, nada: c.tercapai ? 'green' : 'gold'),
+      const SizedBox(height: 8),
+      Wrap(spacing: 6, runSpacing: 6, children: [Pil(c.tercapai ? 'Target tercapai' : 'Kurang ${fmtAngka(c.kurang, 2)} juz', nada: c.tercapai ? 'green' : 'gold'), if (h.siapTasmi) Pil("Juz ${h.aktif} selesai · menunggu tasmi'", nada: 'gold')]),
+    ]);
+  }
+}
+
+class LayarSantri extends StatefulWidget {
+  const LayarSantri({super.key, required this.sid});
+  final String sid;
+
+  @override
+  State<LayarSantri> createState() => _LayarSantriState();
+}
+
+class _LayarSantriState extends State<LayarSantri> {
+  String tab = 'hafalan', periode = 'bulanan';
+  int n = 12;
+
+  @override
+  Widget build(BuildContext context) {
+    final nilai = !L.peranSaya.every((r) => r == 'admin');
+    return LayarData(
+      judul: 'Santri',
+      bantuan: 'santri',
+      sub: () {
+        final s = L.santri(widget.sid);
+        return s == null ? '' : '${s['nama']} · Kelas ${s['kelas']}';
+      },
+      kol: kolSantri,
+      bawah: () => DeretPilih<String>(diKepala: true, isi: [('hafalan', 'Hafalan'), ('hadir', 'Kehadiran'), if (nilai) ('nilai', 'Nilai'), ('catatan', 'Catatan')], nilai: tab, pilih: (v) => setState(() => tab = v)),
+      isi: (context) {
+        final s = L.santri(widget.sid);
+        if (s == null) return const [Keadaan('Santri tidak ditemukan.')];
+        return [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(4, 0, 4, 12),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('${s['nama']}', style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700)),
+              Text('Kelas ${s['kelas']} · ${L.asrama(s['asrama'])?['nama'] ?? 'tanpa asrama'} · ${L.halaqah(s['halaqah'])?['nama'] ?? 'tanpa halaqah'}', style: const TextStyle(fontSize: 13, color: Warna.redup)),
+            ]),
+          ),
+          KontakWali(s),
+          ...switch (tab) { 'hafalan' => _hafalan(s), 'hadir' => [_hadir(s)], 'nilai' => [_nilai(s)], _ => _catatan(s) },
+        ];
+      },
+    );
+  }
+
+  List<Widget> _hafalan(Dok s) {
+    final guru = L.halaqah(s['halaqah'])?['guru'] == Data.aktif!.id, l = L.setoranSantri(s['id']).reversed.toList();
+    return [
+      KartuTahsin(s, aksi: guru && L.tahsinStatus(s) != null ? Padding(padding: const EdgeInsets.only(top: 10), child: TombolUtama(teks: 'Catat bacaan tahsin', ikon: Icons.auto_stories_outlined, garis: true, ketuk: () => buka<void>(context, LayarTahsinIsi(sid: '${s['id']}')))) : null),
+      KartuHafalan(s),
+      if (!L.iqra(s)) _pantau(s),
+      _simak(s),
+      KartuLencana(s),
+      Kartu(judul: 'Riwayat setoran', anak: [
+        if (l.isEmpty) const Keadaan('Belum ada setoran.', ikon: Icons.menu_book_outlined),
+        for (final r in l.take(n))
+          () {
+            final e = entriRiwayat('setoran', r);
+            return BarisDaftar(judul: e.judul.split(' · ').first, ket: '${L.fmtTgl('${r['tanggal']}')} · ${e.det}', ikon: e.ikon, kanan: r['nilai'] == null ? null : Pil('${r['nilai']}', nada: r['lulus'] == true ? 'green' : 'red'), ketuk: () => lembarKoreksi(context, 'setoran', r));
+          }(),
+        if (l.length > n) TextButton(onPressed: () => setState(() => n += 30), child: const Text('Tampilkan lebih banyak')),
+      ]),
+    ];
+  }
+
+  Widget _pantau(Dok s) {
+    final r = rencanaSantri(s), al = L.alpaBeruntun(s), lama = [for (final x in L.murojaahJuz(s)) if (x.hari >= 14) x].take(4), sl = L.salahSantri(s['id'], L.addDays(L.today(), -30));
+    if (r == null && lama.isEmpty && sl.isEmpty && al.n < 2) return const SizedBox.shrink();
+    final boleh = L.halaqah(s['halaqah'])?['guru'] == Data.aktif!.id || L.peranSaya.any(const ['wadir_tahfidz', 'mudir'].contains);
+    return Kartu(judul: 'Pantauan hafalan', kanan: r != null && boleh ? TextButton(onPressed: () => buka<void>(context, LayarRencana(santri: santriHafalan(s), rencana: r)), child: const Text('Ubah rencana')) : null, anak: [
+      if (al.n >= 2) Perhatian('Alpa ${al.n} hari berturut-turut sejak ${L.fmtShort(al.dari!)}'),
+      if (r != null) ...[const Text('Rencana pekan ini', style: TextStyle(fontWeight: FontWeight.w700)), IsiRencana(r)],
+      if (lama.isNotEmpty) BarisNilai('Paling lama tidak diulang', lama.map((x) => 'Juz ${x.juz} (${x.tgl == null ? 'belum tercatat' : lamaTeks(x.hari)})').join('\n')),
+      if (sl.isNotEmpty) BarisNilai('Kesalahan 30 hari terakhir', sl.map((x) => '${x.nama} ${x.n} kali').join(', ')),
+    ]);
+  }
+
+  Widget _simak(Dok s) {
+    final l = [for (final x in L.all('simakRumah')) if (x['santri'] == s['id']) x]..sort((a, b) => (angka(b['ts']) ?? 0).compareTo(angka(a['ts']) ?? 0));
+    if (l.isEmpty) return const SizedBox.shrink();
+    const hasil = {'lancar': ('Lancar', 'green'), 'ragu': ('Masih ragu', 'gold'), 'ulang': ('Perlu diulang', 'red')};
+    return Kartu(judul: 'Simak hafalan di rumah', anak: [
+      for (final x in l.take(5))
+        () {
+          final (t, nada) = hasil[x['hasil']] ?? hasil['lancar']!;
+          return BarisDaftar(judul: 'Juz ${x['juz']} · hal. ${x['dari']}${x['sampai'] != x['dari'] ? '–${x['sampai']}' : ''}', ket: '${L.fmtTgl('${x['tanggal']}', false)} · disimak ${x['penyimak'] ?? 'wali'}${ada(x['catatan']) ? ' · "${x['catatan']}"' : ''}', kanan: Pil(t, nada: nada));
+        }(),
+    ]);
+  }
+
+  Widget _hadir(Dok s) {
+    final rg = L.periodeRange(periode), kh = L.kehadiranHalaqah(s['id'], rg), kk = L.kehadiranKelas(s['id'], null, rg), m = L.mutPersen(s, rg);
+    return Kartu(judul: "Kehadiran & mutaba'ah", anak: [
+      DeretPilih<String>(isi: const [('pekanan', 'Pekan'), ('bulanan', 'Bulan'), ('mid', 'Mid'), ('semester', 'Semester'), ('tahunan', 'Tahun')], nilai: periode, pilih: (v) => setState(() => periode = v)),
+      const SizedBox(height: 6),
+      Text(rg.label, style: const TextStyle(fontSize: 12.5, color: Warna.redup)),
+      const SizedBox(height: 12),
+      BarisNilai('Halaqah', '${teksPersen(kh.pct)}\n${kh.sesi == 0 ? 'belum ada hari aktif' : L.lengkapAbsen(kh.tot, kh.sesi).teks}'),
+      BarisNilai('Kelas', '${teksPersen(kk.pct)}\n${kk.sesi == 0 ? 'belum ada hari aktif' : L.lengkapAbsen(kk.tot, kk.sesi, 'pertemuan').teks}'),
+      BarisNilai("Mutaba'ah", '${m.ibadah == null ? '—' : '${((m.ibadah! + (m.adab ?? m.ibadah!)) / 2).round()}%'}\n${m.hari == 0 ? 'belum ada hari aktif' : 'diinput ${m.isi}/${m.hari} hari'}'),
+    ]);
+  }
+
+  Widget _nilai(Dok s) => Kartu(judul: 'Nilai mapel', anak: [
+        for (final m in mapelBawaan.entries)
+          () {
+            final v = L.nilaiAkhir(s['id'], m.key), p = L.predikat(v?.akhir);
+            String t(num? x) => x == null ? '—' : fmtAngka(x);
+            return BarisDaftar(judul: m.value, ket: 'Projek ${t(v?.pj)} · UTS ${t(v?.uts)} · UAS ${t(v?.uas)} · PAS ${t(v?.pas)} · hadir ${teksPersen(v?.hadir)}', kanan: v?.akhir == null ? const Text('—') : Pil('${v!.akhir} · ${p.h}', nada: p.nada));
+          }(),
+      ]);
+
+  List<Widget> _catatan(Dok s) {
+    int ts(Dok x) => (angka(x['ts']) ?? 0).toInt();
+    final iz = [for (final i in L.all('izin')) if (i['santri'] == s['id']) i]..sort((a, b) => ts(b) - ts(a)), boleh = bolehBap(s);
+    final bp = boleh ? ([for (final b in L.all('bap')) if (b['santri'] == s['id']) b]..sort((a, b) => ts(b) - ts(a))) : const <Dok>[], pr = [for (final p in L.all('prestasi')) if (p['santri'] == s['id']) p]..sort((a, b) => '${b['tanggal']}'.compareTo('${a['tanggal']}'));
+    return [
+      if (pr.isNotEmpty) Kartu(judul: 'Prestasi', anak: [for (final p in pr) BarisDaftar(judul: '${p['capaian']}, ${p['lomba']}', ket: '${p['tingkat']} · ${L.fmtTgl('${p['tanggal']}')}', ikon: Icons.emoji_events_outlined)]),
+      Kartu(judul: 'Izin & catatan', kanan: boleh ? Pil('${poinSantri(s['id'])} poin', nada: poinSantri(s['id']) > 0 ? 'red' : 'green') : null, anak: [
+        if (!boleh) const Text('Catatan pelanggaran hanya bisa dibuka para Wadir dan wali asrama santri ini.', style: TextStyle(fontSize: 12.5, color: Warna.redup)),
+        if (iz.isEmpty && bp.isEmpty) const Keadaan('Tidak ada izin atau catatan pelanggaran.', ikon: Icons.check),
+        for (final i in iz) BarisDaftar(judul: i['jenis'] == 'Skorsing' ? 'Skorsing' : 'Izin ${i['jenis']}', ket: '${L.fmtDT(i['keluar'])} → ${L.fmtDT(i['kembali'])} · ${i['alasan'] ?? ''}', ikon: Icons.door_front_door_outlined, kanan: Pil(i['status'] == 'aktif' ? (L.terlambat(i) ? 'Terlambat' : 'Aktif') : 'Kembali', nada: i['status'] == 'aktif' ? 'gold' : 'green'), ketuk: () => buka<void>(context, LayarIzinSantri(id: '${i['id']}'))),
+        for (final b in bp) BarisDaftar(judul: '${b['pelanggaranNama']}', ket: '${L.fmtTgl('${b['tanggal']}')} · ${b['tingkat'] ?? ''}', ikon: Icons.assignment_outlined, kanan: Pil('${b['poin'] ?? 0} poin', nada: 'red'), ketuk: () => buka<void>(context, LayarBap(id: '${b['id']}'))),
+      ]),
+    ];
+  }
+}
+
+/// Santri yang alpa dua hari atau lebih berturut-turut, menurut lingkup akun (src/catatan_santri.js).
+class LayarAlpa extends StatelessWidget {
+  const LayarAlpa({super.key});
+
+  @override
+  Widget build(BuildContext context) => LayarData(
+        judul: 'Alpa Berturut-turut',
+        sub: () => 'Dua hari atau lebih',
+        kol: const ['santriEdit', 'staffEdit', 'halaqahEdit', 'asramaEdit', 'kalender', 'absenHalaqah', 'absenKelas', 'jadwal'],
+        isi: (_) {
+          final a = Data.aktif!, r = a.peran, asr = L.asramaDari(a.id)?['id'], pd = {...?L.mudirPondok(r, a.mudirPondok), if (r.contains('wadir_kesantrian') && a.pondok != null) a.pondok!};
+          final l = [
+            for (final s in L.daftarSantri)
+              if (r.contains('wadir_tahfidz') || r.contains('wadir_kurikulum') || pd.contains(L.pondokSantriDok(s)) || (asr != null && s['asrama'] == asr))
+                if (L.alpaBeruntun(s) case final x when x.n >= 2) (s: s, n: x.n, dari: x.dari!)
+          ]..sort((x, y) => x.n != y.n ? y.n - x.n : '${x.s['nama']}'.compareTo('${y.s['nama']}'));
+          return [
+            Kartu(judul: '${l.length} santri', anak: [
+              if (l.isEmpty) const Keadaan('Tidak ada santri yang alpa berturut-turut.', ikon: Icons.check),
+              for (final x in l) BarisDaftar(judul: '${x.s['nama']}', ket: 'Kelas ${x.s['kelas']} · Asrama ${L.asrama(x.s['asrama'])?['nama'] ?? '—'}\nSejak ${L.fmtTgl(x.dari)}', kanan: Pil('${x.n} hari', nada: 'red'), ketuk: () => buka<void>(context, LayarSantri(sid: '${x.s['id']}'))),
+            ]),
+            const Catatan('Dihitung dari absen halaqah dan kelas. Hari yang belum diabsen dilewati.'),
+          ];
+        },
+      );
+}

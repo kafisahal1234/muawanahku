@@ -79,6 +79,7 @@ class Toko extends ChangeNotifier {
         }
         k.bagian[n] = m;
         k.isi = {for (final b in k.bagian.values) ...b};
+        if (nama == 'kalender') pasangKoreksiHijri(k.isi['setelan']?['hijriAwal']);
         if (baru && --k.kurang == 0 && !k.siap.isCompleted) k.siap.complete();
         versi++;
         L.segarkan();

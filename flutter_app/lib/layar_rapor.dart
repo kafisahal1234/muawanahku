@@ -159,8 +159,8 @@ class _LayarRaporSantriState extends State<LayarRaporSantri> {
             return Padding(
               padding: const EdgeInsets.only(bottom: 14),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Row(children: [
-                  Expanded(child: Text(mapelBawaan[m] ?? m, style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700))),
+                Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                  Text(mapelBawaan[m] ?? m, style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700)),
                   Pil(mid ? 'UTS ${nil(n?.uts)}' : 'Nilai akhir ${nil(n?.akhir)}', nada: L.predikat(mid ? n?.uts : n?.akhir).nada),
                 ]),
                 if (mid)
