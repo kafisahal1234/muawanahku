@@ -20,6 +20,7 @@ import 'layar_kesantrian.dart';
 import 'layar_mapel.dart';
 import 'layar_master.dart';
 import 'layar_mutabaah.dart';
+import 'layar_dzikir.dart';
 import 'layar_hari_ini.dart';
 import 'layar_kinerja.dart';
 import 'layar_kurikulum.dart';
@@ -282,6 +283,8 @@ class _LayarUtamaState extends State<LayarUtama> {
       _pergi(const LayarQuran());
     } else if (menu == 'Tafsir' || menu == 'Terjemah & Tafsir') {
       _pergi(const LayarCariTafsir());
+    } else if (menu == 'Dzikir & Doa') {
+      _pergi(const LayarDzikir());
     } else if (menu == 'Jadwal Sholat') {
       bukaJadwalSholat(context);
     } else {

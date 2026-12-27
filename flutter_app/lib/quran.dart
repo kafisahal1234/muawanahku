@@ -241,7 +241,8 @@ class WarnaQuran {
   static const terang = WarnaQuran._(false, Color(0xFFFFFDF6), Color(0xFFFFFDF6), Color(0xFF1C1A14), Color(0xFF5E6B65), Color(0xFFE6E9E4), Color(0xFFF2F5F3), Color(0xFF8A5A12), Color(0x33C9A35C));
   static const malam = WarnaQuran._(true, Color(0xFF161616), Color(0xFF0B0B0B), Color(0xFFEDEDED), Color(0xFFA9B3AD), Color(0xFF333333), Color(0xFF2A2A2A), Color(0xFFF2C46B), Color(0x22F2C46B));
 
-  static WarnaQuran kini(BuildContext context) => switch (AturQuran.tema) {
+  static WarnaQuran kini(BuildContext context) => dari(context, AturQuran.tema);
+  static WarnaQuran dari(BuildContext context, String? tema) => switch (tema) {
         'gelap' => malam,
         'terang' => terang,
         _ => Theme.of(context).brightness == Brightness.dark ? malam : terang,

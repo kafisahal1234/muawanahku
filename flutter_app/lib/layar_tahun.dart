@@ -17,6 +17,7 @@ import 'layar_profil.dart' show KotakCari;
 import 'layar_rapor.dart';
 import 'pilih_santri.dart' show IsianPilihan;
 import 'tema.dart';
+import 'waktu.dart';
 
 const _kolArsip = ['santriEdit', 'staffEdit', 'halaqahEdit', 'asramaEdit', 'kalender', 'jadwal', 'setoran', 'dataAwal', 'target', 'tahsin', 'tahsinAwal', 'absenHalaqah', 'absenKelas', 'mutabaah', 'mutLibur', 'izin', 'bap', 'nilaiMapel', 'nilaiTahfidz', 'raporCatatan', 'prestasi', 'alumni'];
 const namaKeluar = {'lulus': 'Lulus', 'pindah': 'Pindah', 'berhenti': 'Berhenti', 'salah': 'Salah input'};
@@ -28,7 +29,7 @@ String namaTahun(String th) => '$th/${int.parse(th) + 1}';
 String idArsip(String th, Object? sid) => '${th}__$sid';
 Map<String, dynamic> _tercatat() => ((L.get('kalender', 'setelan')?['arsip'] as Map?) ?? const {}).cast<String, dynamic>();
 bool sudahDiarsip() => _tercatat()[tahunIni()] != null;
-String _hari(num ts) => L.ymd(DateTime.fromMillisecondsSinceEpoch(ts.toInt(), isUtc: true).add(const Duration(hours: 7)));
+String _hari(num ts) => ymd(DateTime.fromMillisecondsSinceEpoch(ts.toInt(), isUtc: true).add(const Duration(hours: 7)));
 bool get _admin => L.peranSaya.contains('admin');
 bool get bolehBacaArsip => L.peranSaya.any(const ['admin', 'mudir', 'wadir_tahfidz', 'wadir_kurikulum', 'wadir_kesantrian'].contains);
 Set<String> _pondokKu() {
@@ -114,7 +115,7 @@ Rencana2 rencanaNaik(Dok s, Map<String, String>? pilih) {
   if (kelas == _lulus) return (kelas: kelas, asrama: asrama, halaqah: halaqah, kurang: const []);
   return (kelas: kelas, asrama: asrama, halaqah: halaqah, kurang: [
     if (kelas.isEmpty) 'kelas',
-    if (kelas.isNotEmpty ? L.asrama(asrama)?['pondok'] != pondokKelas(kelas) : pilih?['asrama'] == null) 'asrama',
+    if ((kelas.isNotEmpty ? (L.asrama(asrama)?['pondok']) != pondokKelas(kelas) : (pilih?['asrama']) == null)) 'asrama',
     if (L.halaqah(halaqah) == null) 'halaqah',
   ]);
 }
