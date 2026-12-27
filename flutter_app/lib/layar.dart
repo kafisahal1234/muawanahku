@@ -177,7 +177,15 @@ class _LayarUtamaState extends State<LayarUtama> {
   @override
   void initState() {
     super.initState();
-    if (!widget.p.wali) _muatBeranda();
+    if (widget.p.wali) return;
+    BacaLaporan.i
+      ..addListener(_segar)
+      ..muat();
+    _muatBeranda();
+  }
+
+  void _segar() {
+    if (mounted) setState(() {});
   }
 
   ({int? skor, List<Map<String, dynamic>> video, List<Map<String, dynamic>> artikel})? kartu;

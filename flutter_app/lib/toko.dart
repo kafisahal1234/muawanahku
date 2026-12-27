@@ -130,6 +130,15 @@ class Toko extends ChangeNotifier {
     versi++;
     L.segarkan();
   }
+
+  /// Simpanan saat uji layar: masuk ke memori, bukan ke database.
+  void _tulisUji(String kol, String id, Dok? isi) {
+    final k = _kol[kol] ??= (_Kol()..siap.complete());
+    k.isi = {for (final e in k.isi.entries) if (e.key != id) e.key: e.value, if (isi != null) id: {...(_polos(isi) as Map).cast<String, dynamic>(), 'id': id}};
+    versi++;
+    L.segarkan();
+    notifyListeners();
+  }
 }
 
 /// Simpan, koreksi, dan hapus dengan bentuk dokumen dan catatan perubahan (mk_log) yang sama dengan web (put/del + jejak.js).
@@ -189,6 +198,10 @@ class Simpan {
   /// (atau [catatBaru] untuk data induk). [gabung] = hanya kolom yang dikirim yang ditulis.
   static Future<void> tulis(String col, String id, Map<String, dynamic> isi, {bool gabung = false, String? ket, bool catatBaru = false}) async {
     final lama = Toko.i.dok(col, id);
+    if (Toko.i._uji) {
+      if (ket != null && (lama != null || catatBaru)) Toko.i._tulisUji('log', idBaru('l'), _isiLog(lama == null ? 'tambah' : 'ubah', col, id, ket, lama, gabung ? gabungDalam(lama, isi) : isi));
+      return Toko.i._tulisUji(col, id, _bersih(gabung ? gabungDalam(lama, isi) : isi));
+    }
     final ref = Data._db.collection('mk_$col').doc(id), bersih = _bersih(isi);
     final batch = Data._db.batch();
     batch.set(ref, bersih, gabung ? SetOptions(merge: true) : null);
@@ -200,6 +213,10 @@ class Simpan {
 
   static Future<void> hapus(String col, String id, {required String ket}) async {
     final lama = Toko.i.dok(col, id);
+    if (Toko.i._uji) {
+      Toko.i._tulisUji('log', idBaru('l'), _isiLog('hapus', col, id, ket, lama, null));
+      return Toko.i._tulisUji(col, id, null);
+    }
     final batch = Data._db.batch()
       ..delete(Data._db.collection('mk_$col').doc(id))
       ..set(Data._db.collection('mk_log').doc(idBaru('l')), _isiLog('hapus', col, id, ket, lama, null));
