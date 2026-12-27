@@ -1,0 +1,175 @@
+// Bagian kecil yang dipakai layar-layar menu: ubin, keadaan memuat/gagal/kosong, baris centang, tanda berhasil.
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+
+import 'data_web.dart';
+import 'gaya.dart';
+import 'tema.dart';
+
+/// Ubin menu (ikon berwarna + label), dipakai di menu dalam.
+class Ubin extends StatelessWidget {
+  const Ubin({super.key, required this.label, required this.ikon, required this.warna, required this.ketuk, this.angka = 0});
+  final String label, ikon, warna;
+  final VoidCallback ketuk;
+  final int angka;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        label: angka > 0 ? '$label, $angka perlu dikerjakan' : label,
+        excludeSemantics: true,
+        onTap: ketuk,
+        child: InkWell(
+          key: Key('menu-$label'),
+          borderRadius: BorderRadius.circular(18),
+          onTap: ketuk,
+          child: Column(children: [
+            Badge(
+              isLabelVisible: angka > 0,
+              label: Text('$angka'),
+              backgroundColor: Warna.merah,
+              child: Container(
+                width: 56,
+                height: 56,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(color: Color(warnaMuda[warna]!), borderRadius: BorderRadius.circular(18)),
+                child: SvgPicture.string(ikonSvg['$ikon:$warna']!, width: 33, height: 33),
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(label, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, height: 1.2, fontWeight: FontWeight.w600)),
+          ]),
+        ),
+      );
+}
+
+class DeretUbin extends StatelessWidget {
+  const DeretUbin({super.key, required this.anak});
+  final List<Widget> anak;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(builder: (context, b) {
+        final kolom = MediaQuery.textScalerOf(context).scale(13) > 18 ? 3 : 4;
+        return Wrap(runSpacing: 16, children: [for (final u in anak) SizedBox(width: b.maxWidth / kolom, child: u)]);
+      });
+}
+
+/// Pesan keadaan (kosong, gagal) dengan langkah perbaikannya.
+class Keadaan extends StatelessWidget {
+  const Keadaan(this.teks, {super.key, this.ikon = Icons.info_outline, this.aksi, this.ketuk});
+  final String teks;
+  final IconData ikon;
+  final String? aksi;
+  final VoidCallback? ketuk;
+
+  @override
+  Widget build(BuildContext context) => Kartu(anak: [
+        Icon(ikon, size: 34, color: Warna.redup),
+        const SizedBox(height: 8),
+        Text(teks, textAlign: TextAlign.center, style: const TextStyle(color: Warna.redup, height: 1.4)),
+        if (aksi != null) ...[const SizedBox(height: 12), FilledButton(onPressed: ketuk, child: Text(aksi!))],
+      ]);
+}
+
+/// Satu butir yang bisa dicentang. [terkunci] = terisi otomatis dari data.
+class BarisCentang extends StatelessWidget {
+  const BarisCentang({super.key, required this.teks, required this.on, required this.ketuk, this.ket, this.tanda, this.terkunci = false});
+  final String teks;
+  final String? ket, tanda;
+  final bool on, terkunci;
+  final VoidCallback? ketuk;
+
+  @override
+  Widget build(BuildContext context) {
+    final tekan = terkunci || ketuk == null
+        ? null
+        : () {
+            HapticFeedback.selectionClick();
+            ketuk!();
+          };
+    return Semantics(
+      checked: on,
+      enabled: tekan != null,
+      child: InkWell(
+        onTap: tekan,
+        borderRadius: BorderRadius.circular(12),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 52),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 2),
+            child: Row(children: [
+              AnimatedContainer(
+                duration: gerak(context, 160),
+                width: 26,
+                height: 26,
+                decoration: BoxDecoration(
+                  color: on ? (terkunci ? const Color(0xFF6FAE8F) : Warna.selesai) : Colors.white,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: on ? Colors.transparent : Warna.rel, width: 2),
+                ),
+                child: on ? const Icon(Icons.check, size: 18, color: Colors.white) : null,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(teks, style: const TextStyle(fontSize: 14.5, height: 1.35)),
+                  if (ket != null && ket!.isNotEmpty) Text(ket!, style: const TextStyle(fontSize: 12.5, color: Warna.redup)),
+                  if (tanda != null) Text(tanda!, style: const TextStyle(fontSize: 12, color: Warna.hijau, fontWeight: FontWeight.w600)),
+                ]),
+              ),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Konfirmasi sebelum menghapus.
+Future<bool> yakin(BuildContext context, String judul, String isi, String ya) async =>
+    await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(judul),
+        content: Text(isi),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('Batal')),
+          FilledButton(key: const Key('ya'), onPressed: () => Navigator.of(context).pop(true), child: Text(ya)),
+        ],
+      ),
+    ) ??
+    false;
+
+void pesan(BuildContext context, String teks) => ScaffoldMessenger.of(context)
+  ..clearSnackBars()
+  ..showSnackBar(SnackBar(content: Text(teks)));
+
+/// Kartu hijau "sudah diisi" dengan tanda centang yang muncul halus.
+class KartuSelesai extends StatelessWidget {
+  const KartuSelesai({super.key, required this.judul, required this.ket});
+  final String judul, ket;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        margin: const EdgeInsets.only(bottom: 12),
+        padding: const EdgeInsets.all(18),
+        decoration: BoxDecoration(gradient: const LinearGradient(colors: [hijau, Color(0xFF0E8A57)]), borderRadius: BorderRadius.circular(20)),
+        child: Row(children: [
+          TweenAnimationBuilder<double>(
+            tween: Tween(begin: 0.4, end: 1),
+            duration: gerak(context, 350),
+            curve: Curves.easeOutBack,
+            builder: (_, v, anak) => Transform.scale(scale: v, child: anak),
+            child: const CircleAvatar(radius: 23, backgroundColor: Color(0x33FFFFFF), child: Icon(Icons.check, color: Colors.white, size: 28)),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(judul, style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w700)),
+              Text(ket, style: const TextStyle(color: Color(0xFFD7F0E3), fontSize: 13.5)),
+            ]),
+          ),
+        ]),
+      );
+}

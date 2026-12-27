@@ -11,7 +11,10 @@ import 'kartu_beranda.dart';
 import 'layar_absen.dart';
 import 'kartu_sholat.dart';
 import 'kepala_beranda.dart';
+import 'layar_asrama.dart';
 import 'layar_atur.dart';
+import 'layar_ceklis.dart';
+import 'layar_mutabaah.dart';
 import 'layar_setoran.dart';
 import 'lembar_absen.dart';
 import 'tema.dart';
@@ -209,6 +212,8 @@ class _LayarUtamaState extends State<LayarUtama> {
   void _buka(String menu) {
     if (!widget.p.wali && (menu == 'Tahfidz' || menu == 'Halaqah Saya')) {
       _pergi(LayarTahfidz(idGuru: widget.p.id, namaGuru: widget.p.nama));
+    } else if (!widget.p.wali && menu == 'Asrama Saya') {
+      _pergi(const LayarAsrama());
     } else {
       _belum(menu);
     }
@@ -265,6 +270,10 @@ class _LayarUtamaState extends State<LayarUtama> {
       _absenCepat(t.tujuan.substring(6), sudah: t.ok);
     } else if (t.tujuan == 'ziyadah' || t.tujuan == 'tasmi') {
       _pergi(DaftarSetor(jenis: t.tujuan, idGuru: p.id, namaGuru: p.nama));
+    } else if (t.tujuan == 'Mutaba\'ah') {
+      _pergi(const LayarMutabaah());
+    } else if (t.tujuan == 'Ceklis musyrif') {
+      _pergi(const LayarCeklis());
     } else {
       _belum(t.tujuan);
     }
