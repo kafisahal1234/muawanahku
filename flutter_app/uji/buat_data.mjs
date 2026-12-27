@@ -62,3 +62,10 @@ t += "\nconst acuanAyat = <String, String>{\n";
 for (const [j, b] of [[30, 1], [30, 345], [29, 150], [1, 16], [1, 179], [15, 300]]) { const [su, ay] = mush.ayahAtBaris(j, b); t += `  ${q(j + ":" + b)}: ${q(D.surah[su - 1] + " " + ay)},\n`; }
 t += "};\n";
 fs.writeFileSync(R + "flutter_app/test/acuan_web.dart", t);
+
+// ---- kartu "Hari ini" (bahan dan urutan harian sama dengan web)
+const H = new Function(bersih(baca("src/harian_data.js")) + "\nreturn HARIAN")();
+fs.writeFileSync(R + "flutter_app/assets/harian.json", JSON.stringify({ ayat: H.ayat, bacaan: H.bacaan, kalam: H.kalam }));
+const A = new Function(bersih(baca("src/acak.js")) + "\nreturn {acak}")();
+const hk = Math.floor(Date.UTC(2027, 0, 11) / 864e5), ix = (n, g) => A.acak([...Array(n).keys()], Math.floor(hk / n) * 7919 + g)[hk % n];
+fs.appendFileSync(R + "flutter_app/test/acuan_web.dart", `\n/// pilihan "Hari ini" 11 Jan 2027 menurut web: [ayat, doa, kalam]\nconst acuanHarian = [${ix(H.ayat.length, 11)}, ${ix(H.bacaan.length, 29)}, ${ix(H.kalam.length, 47)}];\nconst panjangHarian = [${H.ayat.length}, ${H.bacaan.length}, ${H.kalam.length}];\n`);

@@ -8,6 +8,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'beranda.dart';
 import 'data.dart';
 import 'gaya.dart';
+import 'kartu_beranda.dart';
 import 'layar_absen.dart';
 import 'layar_atur.dart';
 import 'layar_setoran.dart';
@@ -185,7 +186,12 @@ class _LayarUtamaState extends State<LayarUtama> {
     if (!widget.p.wali) _muatBeranda();
   }
 
+  ({int? skor, List<Map<String, dynamic>> video, List<Map<String, dynamic>> artikel})? kartu;
+
   Future<void> _muatBeranda() async {
+    Data.muatKartu(widget.p.id).then((k) {
+      if (mounted) setState(() => kartu = k);
+    });
     try {
       final u = await bacaUrutan(widget.p.id);
       if (mounted) setState(() => urutan = u);
@@ -370,7 +376,10 @@ class _LayarUtamaState extends State<LayarUtama> {
             ketuk: _tugas,
             keadaan: p.peran.any(const ['mudir', 'wadir_tahfidz', 'wadir_kurikulum', 'wadir_kesantrian'].contains) ? () => _belum('Hari Ini') : null,
           ),
+        KartuHariIni(buka: _belum),
+        KartuKuis(skor: kartu?.skor, buka: () => _belum('Games Islami')),
         if (isi != null && isi!.laporan.isNotEmpty) _kartuLaporan(isi!.laporan),
+        if (kartu != null && (kartu!.video.isNotEmpty || kartu!.artikel.isNotEmpty)) KartuKajian(video: kartu!.video, artikel: kartu!.artikel, buka: _belum),
         if (isi == null)
           Padding(
             padding: const EdgeInsets.all(16),

@@ -9,6 +9,7 @@ import 'package:flutter/foundation.dart';
 
 import 'absen.dart';
 import 'beranda.dart';
+import 'harian.dart';
 import 'koreksi.dart';
 import 'data_web.dart';
 import 'logika.dart';
@@ -476,6 +477,33 @@ class Data {
       b.cekSehat = await baca(_db.collection('mk_cekSehat').where('bulan', isEqualTo: tgl.substring(0, 7)));
     }
     return susunBeranda(b);
+  }
+
+  /// Isi kartu Kuis dan Kajian Islami. Gagal dibaca = kartunya kosong, Beranda tetap jalan.
+  static Future<({int? skor, List<Map<String, dynamic>> video, List<Map<String, dynamic>> artikel})> muatKartu(String id) async {
+    Future<Dok?> satu(String koleksi, String dok) async {
+      try {
+        return (await _tunggu(_db.collection(koleksi).doc(dok).get())).data();
+      } catch (e) {
+        debugPrint('kartu $koleksi: $e');
+        return null;
+      }
+    }
+
+    final d = await Future.wait([
+      satu('mk_kuis', '${putaranKuis(sekarang()).putaran}__$id'),
+      satu('mk_video', 'daftar'),
+      satu('mk_video', 'manual'),
+      satu('mk_artikel', 'daftar'),
+      satu('mk_artikel', 'manual'),
+    ]);
+    List<Map<String, dynamic>> isi(Dok? x, String k) => [for (final v in (x?[k] as List?) ?? const []) if (v is Map) v.cast<String, dynamic>()];
+    int waktu(Map<String, dynamic> x) => (x['t'] as num?)?.toInt() ?? 0;
+    final sembunyi = {...((d[2]?['sembunyi'] as List?) ?? const [])};
+    final sudah = <Object?>{};
+    final video = [for (final v in [...isi(d[2], 'item'), ...isi(d[1], 'item')]) if (!sembunyi.contains(v['i']) && sudah.add(v['i'])) v]..sort((a, b) => waktu(b) - waktu(a));
+    final artikel = [...isi(d[3], 'item'), ...isi(d[4], 'item')]..sort((a, b) => waktu(b) - waktu(a));
+    return (skor: (d[0]?['skor'] as num?)?.toInt(), video: video, artikel: artikel);
   }
 
   static Future<void> keluar() async {

@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:muawanahqu/absen.dart';
 import 'package:muawanahqu/beranda.dart';
 import 'package:muawanahqu/data_web.dart';
+import 'package:muawanahqu/harian.dart';
 import 'package:muawanahqu/koreksi.dart';
 import 'package:muawanahqu/tahfidz.dart';
 import 'package:muawanahqu/logika.dart';
@@ -155,5 +156,11 @@ void main() {
     expect(setoranTerakhir(b, [a, b]), isTrue);
     expect(sidikIsi({'jenis': 'ziyadah', 'ts': 1, 'baris': 5, 'salah': 0}, a), isTrue);
     expect(bedaSetoran(a, {...a, 'salah': 2, 'ts': 9}), [{'k': 'salah', 'a': '0', 'b': '2'}]);
+  });
+
+  test('Hari ini: pilihan harian sama dengan web', () {
+    final t = DateTime.utc(2027, 1, 11);
+    expect([pilihHarian(t, panjangHarian[0], 11), pilihHarian(t, panjangHarian[1], 29), pilihHarian(t, panjangHarian[2], 47)], acuanHarian);
+    expect(putaranKuis(t), (putaran: '2027-01-11', sampai: 'Selasa', baru: 'Rabu'));
   });
 }
