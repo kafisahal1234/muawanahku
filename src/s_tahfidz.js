@@ -79,6 +79,15 @@ export function AbsenHalaqah({ sesi: s0, tgl: t0, ubah }) {
     ${ss.length > 1 ? html`<${Seg} items=${ss.map(x => [x, (isi(x) ? "✓ " : "") + x])} value=${sesi} onChange=${setSesi} />` : null}</${SubHeader}>
     <${AbsenList} key=${sesi + tgl} sesi=${sesi} a=${a} tgl=${tgl} ubah=${ubah} />`;
 }
+// Satu aturan simpan untuk layar Absen dan lembar absen di Beranda (beranda_hp.js). awal = isian saat dibuka.
+// v19.8 satu data: dokumen dibaca ulang lalu hanya status santri yang diubah (atau belum ada di dokumen) yang ditulis, digabung per santri —
+// guru dan guru pengganti / dua HP tidak saling menghapus isian
+export function simpanAbsenHalaqah({ a, tgl, sesi, list, st, awal }) {
+  const key = L.halaqahKey(a.id, tgl, sesi), kini = get("absenHalaqah", key), status = {};
+  list.forEach(s => { if (st[s.id] && (st[s.id] !== awal[s.id] || !kini || !(kini.status || {})[s.id])) status[s.id] = st[s.id]; });
+  const rec = { halaqah: a.id, tanggal: tgl, sesi, ...(Object.keys(status).length ? { status } : {}), ...(kini ? { diubah: { oleh: me().id, ts: Date.now() } } : { guru: me().id, ts: Date.now() }) };
+  return put("absenHalaqah", key, rec, { gabung: true });
+}
 function AbsenList({ sesi, a, tgl, ubah }) {
   useApp();
   const key = L.halaqahKey(a.id, tgl, sesi), list = L.santriHalaqah(a.id);
@@ -87,12 +96,7 @@ function AbsenList({ sesi, a, tgl, ubah }) {
   const [awal] = useState(st); // isian saat layar dibuka: yang dikirim hanya status yang diubah di layar ini
   const cnt = k => Object.values(st).filter(v => v === k).length;
   const save = async () => {
-    // v19.8 satu data: dokumen dibaca ulang lalu hanya status santri yang diubah (atau belum ada di dokumen) yang ditulis, digabung per santri —
-    // guru dan guru pengganti / dua HP tidak saling menghapus isian
-    const kini = get("absenHalaqah", key), status = {};
-    list.forEach(s => { if (st[s.id] && (st[s.id] !== awal[s.id] || !kini || !(kini.status || {})[s.id])) status[s.id] = st[s.id]; });
-    const rec = { halaqah: a.id, tanggal: tgl, sesi, ...(Object.keys(status).length ? { status } : {}), ...(kini ? { diubah: { oleh: me().id, ts: Date.now() } } : { guru: me().id, ts: Date.now() }) };
-    if (await put("absenHalaqah", key, rec, { gabung: true })) { if (ex) { await logUbah("ubah", "absenHalaqah", key, `Absen halaqah ${sesi} ${L.fmtTgl(tgl)}`, ex); toast(`Absen ${sesi} diperbarui`); nav.back(); } else toast(`Absen ${sesi} tersimpan`); }
+    if (await simpanAbsenHalaqah({ a, tgl, sesi, list, st, awal })) { if (ex) { await logUbah("ubah", "absenHalaqah", key, `Absen halaqah ${sesi} ${L.fmtTgl(tgl)}`, ex); toast(`Absen ${sesi} diperbarui`); nav.back(); } else toast(`Absen ${sesi} tersimpan`); }
   };
   if (ex && !ubah) return html`<${AbsenSelesai} judul=${`Absen ${sesi} sudah diisi`} oleh=${ex.guru} ts=${ex.ts} st=${ex.status} grup=${[{ nama: a.nama, list }]} modul="tahfidz" />`;
   return html`<div class="wrap">

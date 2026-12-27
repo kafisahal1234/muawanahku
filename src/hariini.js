@@ -2,7 +2,7 @@
 // berganti tiap hari (sama untuk semua akun, menurut tanggal WIB). Tanpa notifikasi.
 // Bahan TIDAK dikarang: ayat = teks & terjemah Mushaf Standar Indonesia Kemenag; doa = Kumpulan Doa aplikasi (lafaz + sumber hadits/Al-Qur'an);
 // artikel = daftar Artikel Islami (lembaga Islam resmi). Bahan ayat & doa ada di paket "harian" (tools/harian/siapkan.py), dimuat saat dibutuhkan.
-import { useState, useEffect } from "preact/hooks";
+import { useState, useEffect, useRef } from "preact/hooks";
 import { html, nav, useApp, Icon, Kerangka, useSinyal } from "./ui.js";
 import { toast } from "./store.js";
 import * as L from "./logic.js";
@@ -94,13 +94,19 @@ function IsiVideo({ v }) {
     <span class="hi-art-t"><small>${sumberVideo(v)}</small><b>${v.j}</b><span class="hi-art-l">Tonton video<${Icon} n="right" s=${15} /></span></span></button></div>`;
 }
 
-export function KartuHariIni() {
+// geser (Beranda HP, 27 Des 2026): ayat, doa, dan kalam berjajar, bisa digeser; tab dan geseran saling mengikuti
+export function KartuHariIni({ geser } = {}) {
   useApp(); pasangHuruf();
-  const { H, err } = useHarian(), [tab, setTab] = useState("ayat"), a = artikelHariIni();
-  return html`<section class="hi" aria-label="Hari ini">
+  const { H, err } = useHarian(), [tab, setTab] = useState("ayat"), a = artikelHariIni(), rak = useRef(null), diam = useRef(0);
+  const ke = (k, i) => { setTab(k); const r = rak.current, el = r && r.children[i]; if (!el) return; diam.current = Date.now() + 700;
+    r.scrollTo({ left: el.offsetLeft - r.children[0].offsetLeft, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); };
+  const digeser = () => { const r = rak.current; if (!r || Date.now() < diam.current) return;
+    const i = r.scrollLeft >= r.scrollWidth - r.clientWidth - 4 ? 2 : Math.max(0, Math.min(2, Math.round(r.scrollLeft / (r.children[0].offsetWidth + 10)))); if (TAB[i][0] !== tab) setTab(TAB[i][0]); };
+  return html`<section class=${"hi" + (geser ? " hi-geser" : "")} aria-label="Hari ini">
     <div class="hi-h"><h3>Hari ini</h3><span>${tglPendek()}</span></div>
-    <div class="hi-tab" role="tablist">${TAB.map(([k, t]) => html`<button type="button" role="tab" aria-selected=${tab === k} class=${tab === k ? "on" : ""} onClick=${() => setTab(k)}>${t}</button>`)}</div>
-    ${tab === "artikel" ? html`<${IsiArtikel} a=${a} />` : tab === "video" ? html`<${IsiVideo} v=${videoHariIni()} />`
+    <div class="hi-tab" role="tablist">${TAB.map(([k, t], i) => html`<button type="button" role="tab" aria-selected=${tab === k} class=${tab === k ? "on" : ""} onClick=${() => ke(k, i)}>${t}</button>`)}</div>
+    ${geser && H ? html`<div class="hi-rak" ref=${rak} onScroll=${digeser}><${IsiAyat} x=${ayatHariIni(H)} /><${IsiDoa} x=${bacaanHariIni(H)} /><${IsiKalam} x=${kalamHariIni(H)} /></div>`
+      : tab === "artikel" ? html`<${IsiArtikel} a=${a} />` : tab === "video" ? html`<${IsiVideo} v=${videoHariIni()} />`
       : !H ? (err ? html`<div class="hi-isi"><p class="hi-kosong">${err}</p></div>` : html`<div class="hi-isi"><${Kerangka} n=${3} /></div>`)
       : tab === "ayat" ? html`<${IsiAyat} x=${ayatHariIni(H)} />` : tab === "kalam" ? html`<${IsiKalam} x=${kalamHariIni(H)} />` : html`<${IsiDoa} x=${bacaanHariIni(H)} />`}
   </section>`;
