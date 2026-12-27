@@ -52,6 +52,8 @@ void main() {
     await tunggu(t, find.byKey(const Key('buka')));
   }
 
+  Finder angka(String menu, String n) => find.descendant(of: find.byKey(Key('angka-$menu')), matching: find.text(n));
+
   testWidgets('staf dan wali bisa masuk, sandi salah ditolak', (t) async {
     await app.main();
     await ikat.convertFlutterSurfaceToImage();
@@ -64,7 +66,31 @@ void main() {
     await isi(t, 'yudistira', 'yudistira-uji');
     await tunggu(t, find.byKey(const Key('nama')));
     expect(find.text('Kesantrian'), findsOneWidget);
+    // Angka merah dan "Tugas hari ini" sama dengan web untuk akun ini (Senin 11 Jan 2027).
+    await tunggu(t, find.byKey(const Key('tugas')));
+    expect(find.text('1 dari 7 selesai'), findsOneWidget);
+    expect(angka('Tahfidz', '9'), findsOneWidget);
+    expect(find.byKey(const Key('angka-Asrama Saya')), findsOneWidget);
+    expect(angka('Laporan', '4'), findsOneWidget);
     await gambar(t, '2-beranda-staf');
+    final daftar = find.byType(Scrollable).first;
+    await t.scrollUntilVisible(find.byKey(const Key('tugas-semua')), 200, scrollable: daftar);
+    await t.tap(find.byKey(const Key('tugas-semua')));
+    await t.pump(const Duration(milliseconds: 300));
+    await t.scrollUntilVisible(find.text('Izin santri'), 150, scrollable: daftar);
+    await gambar(t, '2b-beranda-tugas');
+    await t.scrollUntilVisible(find.byKey(const Key('atur')), -250, scrollable: daftar);
+    await t.tap(find.byKey(const Key('atur')));
+    await tunggu(t, find.byKey(const Key('simpan-menu')));
+    await gambar(t, '2c-atur');
+    await t.tap(find.byKey(const Key('lepas-Rapor')));
+    await t.pump(const Duration(milliseconds: 300));
+    await t.tap(find.byKey(const Key('simpan-menu')));
+    await tunggu(t, find.text('Menu'));
+    for (var i = 0; i < 8; i++) {
+      await t.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.text('Rapor'), findsNothing);
 
     // Absen halaqah: isian awal dari izin, satu santri alpa, simpan, lalu baca dokumennya.
     await t.tap(find.text('Tahfidz'));
@@ -123,7 +149,9 @@ void main() {
     await kembali(t);
     await tunggu(t, find.text('Menu Tahfidz'));
     await kembali(t);
-    await tunggu(t, find.byKey(const Key('tab-Akun')));
+    // Kembali ke Beranda: angka dan tugas dibaca ulang (absen Shubuh sudah diisi, satu santri sudah setor).
+    await tunggu(t, find.text('2 dari 7 selesai'));
+    expect(angka('Tahfidz', '8'), findsOneWidget);
     await keluar(t);
 
     await isi(t, '2600001', 'ibrahim040911');

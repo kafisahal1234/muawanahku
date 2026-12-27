@@ -15,8 +15,10 @@ def cetak(nama, png):
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(args=["--host-resolver-rules=MAP *.googleapis.com 127.0.0.1, MAP www.gstatic.com 127.0.0.1, MAP *.firebaseapp.com 127.0.0.1, EXCLUDE fonts.googleapis.com"])
-        pg = await b.new_page(reduced_motion="reduce", viewport={"width": 412, "height": 892})
-        await pg.clock.set_fixed_time("2027-01-11T05:30:00+07:00")
+        async def baru():
+            x = await (await b.new_context(reduced_motion="reduce", viewport={"width": 412, "height": 892})).new_page()
+            await x.clock.set_fixed_time("2027-01-11T05:30:00+07:00"); return x
+        pg = await baru()
 
         async def foto(nama, penuh=False):
             await pg.wait_for_timeout(500); cetak(nama, await pg.screenshot(full_page=penuh)); print("ok", nama)
@@ -27,6 +29,8 @@ async def main():
             for x in r: print("GAYA", nama, x)
 
         async def masuk(u):
+            nonlocal pg
+            await pg.context.close(); pg = await baru()  # akun sebelumnya tidak terbawa
             await pg.goto(URL_DIST); await pg.evaluate("sessionStorage.clear(); localStorage.clear(); localStorage.setItem('mq:adzan','0')"); await pg.goto(URL_DIST + "#masuk"); await pg.reload(); await pg.wait_for_timeout(900)
             if await pg.locator(".l3-buka").count(): await pg.locator(".l3-buka").dispatch_event("click"); await pg.wait_for_timeout(400)
             await pg.fill("input[autocomplete=username]", u); await pg.fill("input[type=password]", u + "-uji"); await pg.click("button[type=submit]"); await pg.wait_for_timeout(900)

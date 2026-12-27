@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:muawanahqu/absen.dart';
+import 'package:muawanahqu/beranda.dart';
 import 'package:muawanahqu/data_web.dart';
 import 'package:muawanahqu/tahfidz.dart';
 import 'package:muawanahqu/logika.dart';
@@ -113,5 +114,26 @@ void main() {
       expect(ikonSvg, contains('${m.ikon}:${m.warna}'));
       expect(warnaMuda, contains(m.warna));
     }
+  });
+
+  test('Beranda: butir ceklis Senin, laporan baru, tugas guru tanpa data', () {
+    expect(butirCeklis('2027-01-11', ['Shubuh', 'Dhuha', 'Malam'], true).length, 30);
+    final l = laporanBaru(DateTime.utc(2027, 1, 11, 5, 30), {});
+    expect(l.length, 4);
+    expect((l.first.judul, l.first.label), ('Laporan Pekanan', 'Pekan 4 Jan – 10 Jan'));
+    final b = BahanBeranda()
+      ..id = 'g'
+      ..peran = ['guru_tahfidz']
+      ..kini = DateTime.utc(2027, 1, 11, 9)
+      ..halaqah = [{'id': 'h', 'guru': 'g'}]
+      ..santri = {'s': {'nama': 'Contoh', 'kelas': '8', 'halaqah': 'h'}};
+    final i = susunBeranda(b);
+    expect(i.tugas.map((t) => (t.t, t.jam, t.ok)), [
+      ('Absen halaqah Shubuh', '05.15', false),
+      ('Absen halaqah Dhuha', '08.45', false),
+      ('Setoran ziyadah', '08.45', false),
+      ('Absen halaqah Malam', '20.15', false),
+    ]);
+    expect(i.lencana['Tahfidz'], 1);
   });
 }

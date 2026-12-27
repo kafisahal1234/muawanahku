@@ -5,9 +5,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'beranda.dart';
 import 'data.dart';
 import 'gaya.dart';
 import 'layar_absen.dart';
+import 'layar_atur.dart';
+import 'layar_setoran.dart';
 import 'data_web.dart';
 import 'menu.dart';
 import 'waktu.dart';
@@ -167,19 +170,77 @@ class _LayarUtamaState extends State<LayarUtama> {
   bool semua = false;
 
   static const _ikonTab = {
-    'Beranda': Icons.home_outlined, 'Jadwal': Icons.calendar_month_outlined, 'Cari': Icons.search, 'Kabar': Icons.camera_alt_outlined,
-    'Riwayat': Icons.access_time, 'Akun': Icons.person_outline, 'Tim': Icons.group_outlined, 'Kalender': Icons.event_outlined,
-    'Pantauan': Icons.visibility_outlined, 'Data Master': Icons.grid_view, 'Daftar Akun': Icons.group_outlined,
-    'Hafalan': Icons.menu_book_outlined, 'Ananda': Icons.favorite_border,
+    'Beranda': 'home', 'Jadwal': 'calendar', 'Cari': 'search', 'Kabar': 'kabar', 'Riwayat': 'clock', 'Akun': 'user', 'Tim': 'users',
+    'Kalender': 'calendar', 'Pantauan': 'eye', 'Data Master': 'grid', 'Daftar Akun': 'users', 'Hafalan': 'bookopen', 'Ananda': 'heart',
   };
+
+  IsiBeranda? isi;
+  String galatBeranda = '';
+  List<String>? urutan; // susunan menu pilihan pengguna (tersimpan di HP ini)
+  bool tugasSemua = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (!widget.p.wali) _muatBeranda();
+  }
+
+  Future<void> _muatBeranda() async {
+    try {
+      final u = await bacaUrutan(widget.p.id);
+      if (mounted) setState(() => urutan = u);
+      final x = await Data.muatBeranda(widget.p);
+      if (mounted) {
+        setState(() {
+          isi = x;
+          galatBeranda = '';
+        });
+      }
+    } catch (e) {
+      debugPrint('beranda: $e');
+      if (mounted) setState(() => galatBeranda = 'Tugas hari ini belum bisa dimuat. Periksa internet.');
+    }
+  }
+
+  /// Sesudah kembali dari layar lain, angka dan tugas dibaca ulang.
+  Future<void> _pergi(Widget layar) async {
+    await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => layar));
+    if (mounted && !widget.p.wali) await _muatBeranda();
+  }
+
+  /// 7 menu + "Lainnya"; urutannya bisa diatur, sama dengan menuBeranda() di web.
+  List<Menu> get _utama {
+    final semua = widget.p.menu;
+    final maks = semua.length <= 8 ? semua.length : 7;
+    final pilih = [for (final l in urutan ?? const <String>[]) ...semua.where((m) => m.label == l)];
+    return (pilih.isEmpty ? semua : pilih).take(maks).toList();
+  }
 
   void _belum(String nama) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => LayarBelumDipindah(nama: nama)));
 
   void _buka(String menu) {
     if (!widget.p.wali && (menu == 'Tahfidz' || menu == 'Halaqah Saya')) {
-      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => LayarTahfidz(idGuru: widget.p.id, namaGuru: widget.p.nama)));
+      _pergi(LayarTahfidz(idGuru: widget.p.id, namaGuru: widget.p.nama));
     } else {
       _belum(menu);
+    }
+  }
+
+  Future<void> _atur() async {
+    final hasil = await Navigator.of(context).push(MaterialPageRoute<List<String>>(builder: (_) => LayarAtur(semua: widget.p.menu, utama: _utama)));
+    if (hasil == null) return;
+    await simpanUrutan(widget.p.id, hasil);
+    if (mounted) setState(() => urutan = hasil);
+  }
+
+  void _tugas(Tugas t) {
+    final p = widget.p;
+    if (t.tujuan.startsWith('absen:')) {
+      _pergi(LayarAbsen(idGuru: p.id, namaGuru: p.nama, sesiAwal: t.tujuan.substring(6)));
+    } else if (t.tujuan == 'ziyadah' || t.tujuan == 'tasmi') {
+      _pergi(DaftarSetor(jenis: t.tujuan, idGuru: p.id, namaGuru: p.nama));
+    } else {
+      _belum(t.tujuan);
     }
   }
 
@@ -213,7 +274,8 @@ class _LayarUtamaState extends State<LayarUtama> {
                     padding: const EdgeInsets.symmetric(vertical: 6),
                     decoration: BoxDecoration(color: tab == t ? const Color(0xFFDCEDE4) : null, borderRadius: BorderRadius.circular(28)),
                     child: Column(mainAxisSize: MainAxisSize.min, children: [
-                      Icon(_ikonTab[t], size: 23, color: tab == t ? const Color(0xFF0B5D3B) : const Color(0xFF34463C)),
+                      SvgPicture.string(ikonTab(_ikonTab[t]!), width: 23, height: 23,
+                          colorFilter: ColorFilter.mode(tab == t ? const Color(0xFF0B5D3B) : const Color(0xFF34463C), BlendMode.srcIn)),
                       Text(t, maxLines: 1, overflow: TextOverflow.ellipsis,
                           style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: tab == t ? const Color(0xFF0B5D3B) : const Color(0xFF34463C))),
                     ]),
@@ -249,8 +311,11 @@ class _LayarUtamaState extends State<LayarUtama> {
       ]);
 
   List<Widget> _beranda(Pengguna p) {
-    final ringkas = p.menu.length > 8 && !semua;
-    final tampil = ringkas ? [...p.menu.take(7), const Menu('Lainnya', 'lainnya', 'emerald')] : p.menu;
+    final utama = _utama;
+    final lain = [for (final m in p.menu) if (!utama.contains(m)) m];
+    final ringkas = lain.isNotEmpty && !semua;
+    final tampil = ringkas ? [...utama, const Menu('Lainnya', 'lainnya', 'emerald')] : [...utama, ...lain];
+    int angka(Menu m) => m.label == 'Lainnya' ? lain.fold(0, (n, x) => n + (isi?.lencana[x.label] ?? 0)) : (isi?.lencana[m.label] ?? 0);
     return [
       Stack(children: [
         Positioned(
@@ -269,28 +334,113 @@ class _LayarUtamaState extends State<LayarUtama> {
         child: LayoutBuilder(builder: (context, batas) {
           final lebar = batas.maxWidth / 4;
           return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Padding(padding: EdgeInsets.only(left: 4, bottom: 12), child: Text('Menu', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: _tinta))),
+            Padding(
+              padding: const EdgeInsets.only(left: 4, bottom: 12),
+              child: Row(children: [
+                const Expanded(child: Text('Menu', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: _tinta))),
+                if (!p.wali)
+                  InkWell(
+                    key: const Key('atur'),
+                    onTap: _atur,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      child: Row(children: [
+                        SvgPicture.string(ikonTab('sliders'), width: 15, height: 15, colorFilter: const ColorFilter.mode(hijau, BlendMode.srcIn)),
+                        const SizedBox(width: 5),
+                        const Text('Atur', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: hijau)),
+                      ]),
+                    ),
+                  ),
+              ]),
+            ),
             Wrap(runSpacing: 16, children: [
               for (final m in tampil)
-                SizedBox(width: lebar, child: _ubin(m, () => m.label == 'Lainnya' ? setState(() => semua = true) : _buka(m.label))),
+                SizedBox(width: lebar, child: _ubin(m, () => m.label == 'Lainnya' ? setState(() => semua = true) : _buka(m.label), angka(m))),
             ]),
           ]);
         }),
       ),
+      if (!p.wali) ...[
+        if (isi != null && isi!.tugas.isNotEmpty)
+          KartuTugas(
+            tugas: isi!.tugas,
+            kini: Data.sekarang(),
+            semua: tugasSemua,
+            lihat: () => setState(() => tugasSemua = !tugasSemua),
+            ketuk: _tugas,
+            keadaan: p.peran.any(const ['mudir', 'wadir_tahfidz', 'wadir_kurikulum', 'wadir_kesantrian'].contains) ? () => _belum('Hari Ini') : null,
+          )
+        if (isi != null && isi!.laporan.isNotEmpty) _kartuLaporan(isi!.laporan),
+        if (isi == null)
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: galatBeranda.isEmpty
+                ? const Center(child: CircularProgressIndicator())
+                : Column(children: [Text(galatBeranda), TextButton(onPressed: _muatBeranda, child: const Text('Coba lagi'))]),
+          ),
+      ],
     ];
   }
 
-  Widget _ubin(Menu m, VoidCallback ketuk) => InkWell(
+  Widget _kartuLaporan(List<Laporan> l) => InkWell(
+        onTap: () => _belum('Laporan'),
+        child: Container(
+          margin: const EdgeInsets.fromLTRB(12, 13, 12, 0),
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), gradient: const LinearGradient(colors: [Color(0xFF07402A), Color(0xFF0E6B45)])),
+          child: Row(children: [
+            Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(color: const Color(0x22FFFFFF), borderRadius: BorderRadius.circular(12)),
+              child: const Icon(Icons.calendar_today_outlined, size: 19, color: Color(0xFFF2C14E)),
+            ),
+            const SizedBox(width: 11),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('${l.first.judul} · terbit', style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: Color(0xFFF2C14E))),
+                Text(l.first.label, style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: Colors.white)),
+              ]),
+            ),
+            if (l.length > 1)
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+                decoration: BoxDecoration(color: const Color(0xFFF2C14E), borderRadius: BorderRadius.circular(10)),
+                child: Text('${l.length} baru', style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: Color(0xFF3B2A00))),
+              ),
+            const SizedBox(width: 8),
+            const Icon(Icons.chevron_right, size: 20, color: Colors.white),
+          ]),
+        ),
+      );
+
+  Widget _ubin(Menu m, VoidCallback ketuk, int angka) => InkWell(
         borderRadius: BorderRadius.circular(16),
         onTap: ketuk,
         child: Column(children: [
-          Container(
-            width: 60,
-            height: 60,
-            decoration: BoxDecoration(color: Color(warnaMuda[m.warna]!), borderRadius: BorderRadius.circular(18)),
-            alignment: Alignment.center,
-            child: SvgPicture.string(ikonSvg['${m.ikon}:${m.warna}']!, width: 34, height: 34),
-          ),
+          Stack(clipBehavior: Clip.none, children: [
+            Container(
+              width: 60,
+              height: 60,
+              decoration: BoxDecoration(color: Color(warnaMuda[m.warna]!), borderRadius: BorderRadius.circular(18)),
+              alignment: Alignment.center,
+              child: SvgPicture.string(ikonSvg['${m.ikon}:${m.warna}']!, width: 34, height: 34),
+            ),
+            if (angka > 0)
+              Positioned(
+                top: -5,
+                right: -6,
+                child: Container(
+                  key: Key('angka-${m.label}'),
+                  constraints: const BoxConstraints(minWidth: 21),
+                  height: 20,
+                  padding: const EdgeInsets.symmetric(horizontal: 5),
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(color: const Color(0xFFD42E22), borderRadius: BorderRadius.circular(10), border: Border.all(color: Colors.white, width: 2)),
+                  child: Text('${angka > 99 ? '99+' : angka}', style: const TextStyle(fontSize: 11, height: 1, fontWeight: FontWeight.w700, color: Colors.white)),
+                ),
+              ),
+          ]),
           const SizedBox(height: 7),
           Text(m.label, textAlign: TextAlign.center, maxLines: 2, style: const TextStyle(fontSize: 13, height: 1.2, fontWeight: FontWeight.w600, color: _tinta)),
         ]),
@@ -342,7 +492,7 @@ class _KartuSholatState extends State<KartuSholat> {
 
   @override
   Widget build(BuildContext context) {
-    final n = sekarangWib();
+    final n = Data.sekarangJalan();
     final s = statusSholat(n);
     String d2(int x) => x.toString().padLeft(2, '0');
     final sisa = '−${d2(s.sisa.inHours)}:${d2(s.sisa.inMinutes % 60)}:${d2(s.sisa.inSeconds % 60)}';
@@ -402,4 +552,120 @@ class LayarBelumDipindah extends StatelessWidget {
           ]),
         ),
       );
+}
+
+String ikonTab(String n) => '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="${ikonGaris[n]}" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+/// "Tugas hari ini": yang belum selesai didahulukan, 4 baris pertama lalu "Lihat semua".
+class KartuTugas extends StatelessWidget {
+  const KartuTugas({super.key, required this.tugas, required this.kini, required this.semua, required this.lihat, required this.ketuk, this.keadaan});
+  final List<Tugas> tugas;
+  final DateTime kini;
+  final bool semua;
+  final VoidCallback lihat;
+  final void Function(Tugas) ketuk;
+  final VoidCallback? keadaan;
+
+  @override
+  Widget build(BuildContext context) {
+    final wajib = [for (final t in tugas) if (!t.info) t];
+    final n = wajib.where((t) => t.ok).length;
+    final urut = [...tugas.where((t) => !t.ok), ...tugas.where((t) => t.ok)];
+    final beres = wajib.isNotEmpty && n == wajib.length;
+    const pemisah = Color(0xFFEEF3F0);
+    return Container(
+      key: const Key('tugas'),
+      margin: const EdgeInsets.fromLTRB(12, 13, 12, 0),
+      padding: const EdgeInsets.fromLTRB(14, 14, 14, 6),
+      decoration: _kartu(garis: beres ? const Color(0xFFBFE3CF) : null),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(children: [
+          Expanded(child: Text(beres ? 'Tugas hari ini beres' : 'Tugas hari ini', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: Color(0xFF0B3B26)))),
+          Text('$n dari ${wajib.length} selesai', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF5B6F64))),
+        ]),
+        const SizedBox(height: 11),
+        Row(children: [
+          for (var i = 0; i < wajib.length; i++)
+            Expanded(
+              child: Container(
+                height: 5,
+                margin: EdgeInsets.only(left: i == 0 ? 0 : 4),
+                decoration: BoxDecoration(color: i < n ? const Color(0xFF16A063) : const Color(0xFFE3ECE7), borderRadius: BorderRadius.circular(3)),
+              ),
+            ),
+        ]),
+        const SizedBox(height: 6),
+        for (final (i, t) in (semua ? urut : urut.take(4).toList()).indexed) _baris(t, i > 0 ? pemisah : null),
+        if (urut.length > 4)
+          InkWell(
+            key: const Key('tugas-semua'),
+            onTap: lihat,
+            child: Container(
+              height: 44,
+              alignment: Alignment.center,
+              decoration: const BoxDecoration(border: Border(top: BorderSide(color: pemisah))),
+              child: Text(semua ? 'Ringkas  ˄' : 'Lihat semua (${urut.length})  ˅', style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: Color(0xFF0B6B3E))),
+            ),
+          ),
+        if (keadaan != null)
+          InkWell(
+            onTap: keadaan,
+            child: Container(
+              height: 46,
+              decoration: const BoxDecoration(border: Border(top: BorderSide(color: Color(0xFFE1EAE4)))),
+              child: const Row(children: [
+                Expanded(child: Text('Keadaan pondok hari ini', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Color(0xFF0B5D3B)))),
+                Icon(Icons.chevron_right, size: 18, color: Color(0xFF0B5D3B)),
+              ]),
+            ),
+          ),
+      ]),
+    );
+  }
+
+  Widget _baris(Tugas t, Color? garis) {
+    int menit(String j) {
+      final m = RegExp(r'(\d{1,2})[.:](\d{2})').firstMatch(j);
+      return m == null ? 9999 : int.parse(m[1]!) * 60 + int.parse(m[2]!);
+    }
+
+    final lewat = !t.ok && !t.info && menit(t.jam) <= kini.hour * 60 + kini.minute;
+    return InkWell(
+      onTap: () => ketuk(t),
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 56),
+        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 2),
+        decoration: garis == null ? null : BoxDecoration(border: Border(top: BorderSide(color: garis))),
+        child: Row(children: [
+          Container(
+            width: 24,
+            height: 24,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: t.ok ? const Color(0xFF16A063) : (t.info ? const Color(0xFFFFF4DA) : null),
+              border: Border.all(width: 2, color: t.ok ? const Color(0xFF16A063) : (t.info ? const Color(0xFFE2B04A) : const Color(0xFFB9CCC1))),
+            ),
+            child: t.ok
+                ? const Icon(Icons.check, size: 15, color: Colors.white)
+                : (t.info ? const Icon(Icons.star_border, size: 14, color: Color(0xFFB07A0A)) : null),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(t.t, style: TextStyle(fontSize: 15, height: 1.3, fontWeight: t.ok ? FontWeight.w600 : FontWeight.w700, color: t.ok ? const Color(0xFF6B7F74) : const Color(0xFF10291D))),
+              const SizedBox(height: 2),
+              Text(t.s, style: const TextStyle(fontSize: 12.5, color: Color(0xFF5B6F64))),
+            ]),
+          ),
+          if (menit(t.jam) < 1440)
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+              decoration: BoxDecoration(color: lewat ? const Color(0xFFFDECEA) : const Color(0xFFF1F5F2), borderRadius: BorderRadius.circular(8)),
+              child: Text(t.jam, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: lewat ? const Color(0xFFB3261E) : const Color(0xFF5B6F64))),
+            ),
+        ]),
+      ),
+    );
+  }
 }

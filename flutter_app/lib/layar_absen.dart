@@ -153,8 +153,9 @@ class _LayarTahfidzState extends State<LayarTahfidz> {
 }
 
 class LayarAbsen extends StatefulWidget {
-  const LayarAbsen({super.key, required this.idGuru, required this.namaGuru});
+  const LayarAbsen({super.key, required this.idGuru, required this.namaGuru, this.sesiAwal});
   final String idGuru, namaGuru;
+  final String? sesiAwal; // dibuka dari "Tugas hari ini"
 
   @override
   State<LayarAbsen> createState() => _LayarAbsenState();
@@ -187,7 +188,8 @@ class _LayarAbsenState extends State<LayarAbsen> {
         for (final s in x.sesi) {
           if (await Data.absenTersimpan(x, s) != null) terisi.add(s);
         }
-        await _muatSesi(sesiSekarang(x.sesi, Data.sekarang().hour));
+        final a = widget.sesiAwal;
+        await _muatSesi(a != null && x.sesi.contains(a) ? a : sesiSekarang(x.sesi, Data.sekarang().hour));
       }
     } catch (e) {
       debugPrint('$e');
