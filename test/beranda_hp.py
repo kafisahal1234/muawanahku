@@ -26,20 +26,19 @@ async def buka(b, ak, w, h, tema, gerak="reduce"):
     await pg.wait_for_selector(".ubin", timeout=20000); await pg.wait_for_timeout(1500); await pg.add_style_tag(content=".ptj,.toast,.ok-burst,.inf-pita{display:none!important}"); return c, pg
 async def satu(b, ak, w, h, tema):
     n = f"{ak}_{w}_{tema}"; c, pg = await buka(b, ak, w, h, tema); foto = lambda x, **k: pg.screenshot(path=str(O / f"{PRE}{n}{x}.jpg"), type="jpeg", quality=80, **k)
-    await foto(""); 
     # gulir pelan agar bagian yang ditunda ikut digambar, lalu gambar seluruh halaman
     for y in range(0, 4200, 500): await pg.evaluate("y=>scrollTo(0,y)", y); await pg.wait_for_timeout(90)
     await pg.wait_for_timeout(500); await pg.evaluate("scrollTo(0,0)"); await pg.wait_for_timeout(200)
     print("ISI", PRE + n, (await pg.evaluate("[...document.querySelectorAll('.scr')].map(x=>x.innerText).join(' ').replace(/\\s+/g,' ')"))[:1500])
-    await foto("_penuh", full_page=True)
+    await foto(""); await foto("_penuh", full_page=True)
+    if BARU and ak != "tamu" and w in (390, 1366) and tema == "terang": await pg.locator(".tm-kj-tab button").nth(1).click(); await pg.wait_for_timeout(500); await pg.locator(".tm-kj").screenshot(path=str(O / f"{n}_artikel.jpg"), type="jpeg", quality=80); cek(await pg.locator(".tm-kj .ar-baru").count() >= 1, f"{n} tanda Baru artikel hilang"); await pg.locator(".tm-kj-tab button").nth(0).click(); await pg.wait_for_timeout(300); cek(await pg.locator(".tm-kj .ar-baru").count() >= 1, f"{n} tanda Baru video hilang"); await pg.evaluate("scrollTo(0,0)"); await pg.wait_for_timeout(300)
     cek(await pg.evaluate("document.documentElement.scrollWidth-innerWidth") <= 0, f"{n} meluber ke samping")
     print("SHOLAT", PRE + n, await pg.evaluate("(()=>{const r=document.querySelector('.ks');if(!r)return null;const b=r.getBoundingClientRect(),q=s=>{const e=r.querySelector(s);return e?getComputedStyle(e).fontSize:0},c=getComputedStyle(r);return [b.left,b.top,b.width,b.height,c.borderWidth,c.borderColor,c.borderRadius,c.backgroundImage,q('.ks-tgl b'),q('.ks3-kiri b'),q('.ks3-cd b'),q('.ks-bawah')].join(' | ')})()"))
     if BARU and w < 1000 and ak != "tamu":
         await pg.evaluate("scrollTo(0,420)"); await pg.wait_for_timeout(500); await foto("_gulir"); cek(await pg.locator(".bb-tmb.on").count() == 1, f"{n} kotak sholat ringkas tidak muncul")
         await pg.evaluate("scrollTo(0,0)"); await pg.wait_for_timeout(400); cek(await pg.locator(".bb-tmb.on").count() == 0, f"{n} kotak sholat ringkas tidak hilang")
-        await pg.locator(".hi-tab button").nth(2).click(); await pg.wait_for_timeout(300); cek(await pg.evaluate("document.querySelector('.hi-rak').scrollLeft") > 50, f"{n} tab Kalam tidak menggeser")
-        await pg.evaluate("document.querySelector('.hi-rak').scrollLeft=0"); await pg.wait_for_timeout(1000)
-        await pg.evaluate("document.querySelector('.hi-rak').scrollLeft=1"); await pg.wait_for_timeout(200); cek(await pg.locator(".hi-tab .on").inner_text() == "Ayat", f"{n} geseran tidak mengubah tab")
+        await pg.locator(".hi-tab button").nth(2).click(); await pg.wait_for_timeout(1100); cek(await pg.evaluate("document.querySelector('.hi-rak').scrollLeft") > 50, f"{n} tab Kalam tidak menggeser")
+        await pg.evaluate("document.querySelector('.hi-rak').scrollLeft=0"); await pg.wait_for_timeout(600); cek(await pg.locator(".hi-tab .on").inner_text() == "Ayat", f"{n} geseran tidak mengubah tab")
         kecil = await pg.evaluate("[...document.querySelectorAll('.bb-isi button,.bb-dok button,.bnav button')].filter(x=>x.offsetParent&&!x.disabled).map(x=>[x.className,Math.round(x.getBoundingClientRect().width),Math.round(x.getBoundingClientRect().height)]).filter(x=>x[2]<40||x[1]<40)"); print("KECIL", n, kecil)
         rak = await pg.evaluate("[...document.querySelectorAll('.bb-isi .tm-kj,.bb-isi .tm-kj *')].filter(x=>x.scrollWidth>x.clientWidth+2&&/auto|scroll/.test(getComputedStyle(x).overflowX)).length"); cek(rak == 0, f"{n} kajian masih digeser ke samping")
     if BARU and ak == "yudistira" and w in (390, 1366):
