@@ -9100,6 +9100,8 @@ html[data-tema=gelap] .bb-isi .inf-kartu{background:#F7C552;color:#3E2703}
 .bb-isi .tg-waktu li:not(:last-child) .tg-row:before,.bb-isi .tg-waktu li:not(:first-child) .tg-row:after{content:"";position:absolute;left:57px;width:2px;background:var(--bb-rel)}
 .bb-isi .tg-waktu li:not(:last-child) .tg-row:before{top:50%;bottom:0}
 .bb-isi .tg-waktu li:not(:first-child) .tg-row:after{top:0;bottom:50%}
+.bb-isi .tg-tanpa:not(.tg-waktu+.tg-tanpa) .tg-w{display:none}
+.bb-isi .ar-utama-t small .ar-baru{display:inline-block!important;width:auto;margin:0 0 0 6px;font-size:10.5px;line-height:1.5}
 .bb-isi .tg-waktu+.tg-tanpa{margin-top:4px;padding-top:4px;border-top:1px solid var(--bb-garis)}
 .bb-isi .tg-t{padding:8px 0;gap:1px}.bb-isi .tg-t b{font-weight:600;color:var(--bb-tinta)}
 .bb-isi .tg-t small{color:var(--bb-redup)}.bb-isi .tg-row.ok .tg-t b{color:var(--bb-redup)}
