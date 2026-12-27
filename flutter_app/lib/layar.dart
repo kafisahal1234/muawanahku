@@ -33,6 +33,7 @@ import 'layar_rapor.dart';
 import 'layar_santri.dart';
 import 'layar_sehat.dart';
 import 'layar_setoran.dart';
+import 'layar_sholat.dart';
 import 'layar_suara.dart';
 import 'layar_tafsir.dart';
 import 'layar_tahsin.dart';
@@ -286,7 +287,7 @@ class _LayarUtamaState extends State<LayarUtama> {
     } else if (menu == 'Dzikir & Doa') {
       _pergi(const LayarDzikir());
     } else if (menu == 'Jadwal Sholat') {
-      bukaJadwalSholat(context);
+      _pergi(const LayarSholat());
     } else {
       _belum(menu);
     }
@@ -448,7 +449,7 @@ class _LayarUtamaState extends State<LayarUtama> {
         Positioned(left: 0, right: 0, top: 0, child: LatarKepala(tinggi: MediaQuery.paddingOf(context).top + 108)),
         Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           BarisKepala(p: p, buka: _belum),
-          Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: KartuSholat(buka: () => bukaJadwalSholat(context))),
+          Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: KartuSholat(buka: () => _pergi(const LayarSholat()))),
         ]),
       ]),
       BagianMenu(

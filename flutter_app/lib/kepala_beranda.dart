@@ -152,7 +152,7 @@ class _BilahRingkasState extends State<BilahRingkas> {
                         const Expanded(child: Text('Kampung Qur\'an Al Muawanah', maxLines: 2, style: TextStyle(fontSize: 13.5, height: 1.12, fontWeight: FontWeight.w700, letterSpacing: -0.27, color: Color(0xFF0A5148)))),
                         const SizedBox(width: 8),
                         Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.end, children: [
-                          Text('${s.nama} ${s.jam} WIB', style: const TextStyle(fontSize: 12.5, height: 1.2, fontWeight: FontWeight.w700, color: Color(0xFF17222D), fontFeatures: angka)),
+                          Text('${s.nama} ${s.jam} ${namaZona(lokasiSholat.zona)}', style: const TextStyle(fontSize: 12.5, height: 1.2, fontWeight: FontWeight.w700, color: Color(0xFF17222D), fontFeatures: angka)),
                           Text(sisaTeks(s.sisa), style: const TextStyle(fontSize: 11.5, height: 1.2, fontWeight: FontWeight.w500, color: Color(0xFF51606E), fontFeatures: angka)),
                         ]),
                       ]),

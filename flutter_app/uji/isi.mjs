@@ -1,0 +1,49 @@
+// Menyiapkan isi berat aplikasi HP dari sumber web: tiap kitab satu berkas, diunduh HP hanya saat kitabnya dibuka.
+// Teks tidak diubah; susunan halamannya memakai fungsi web yang sama (src/maktabah_isi.js).
+// Pakai: node uji/isi.mjs <folder hasil> — dijalankan dari flutter_app/ oleh uji/siapkan.sh dan GitHub Actions.
+import fs from "node:fs";
+import path from "node:path";
+import zlib from "node:zlib";
+import { pathToFileURL } from "node:url";
+
+const akar = path.resolve(import.meta.dirname, "../.."), src = path.join(akar, "src"), keluar = path.resolve(process.argv[2] || path.join(akar, "isi-hp"));
+fs.mkdirSync(keluar, { recursive: true });
+const muat = f => import(pathToFileURL(path.join(src, f + ".js")).href);
+const json = f => JSON.parse(fs.readFileSync(path.join(akar, f), "utf8"));
+const tulis = (nama, isi) => { const b = zlib.gzipSync(Buffer.from(JSON.stringify(isi)), { level: 9 }); fs.writeFileSync(path.join(keluar, nama + ".json.gz"), b); return b.length; };
+
+const { KITAB, FAN, PENGARANG, STATUS } = await muat("maktabah_data"), { halamanDari } = await muat("maktabah_isi"), { paragraf } = await muat("paragraf"), { KITAB_TEKS } = await muat("kitab_teks");
+
+// doa yang ditambahkan dari kitab tidak menyentuh Arba'in, jadi dzikir.json saja cukup
+const dzikir = json("aset_dzikir/dzikir.json");
+const { PENGANTAR } = await muat("pengantar_kitab");
+// kitab sebidang sewarna, terang-gelapnya bergantian (sama dengan src/sampul.js)
+const campur = (w, p, ke) => "#" + [1, 3, 5].map(i => Math.round(parseInt(w.slice(i, i + 2), 16) * p + ke * (1 - p)).toString(16).padStart(2, "0")).join("");
+const warna = m => { const i = KITAB.filter(x => x.fan === m.fan).findIndex(x => x.k === m.k) % 3, w = FAN.find(f => f.id === m.fan).w; return i ? campur(w, i === 1 ? .82 : .93, i === 1 ? 0 : 255) : w; };
+// nomor halaman lama yang bergeser (dipakai menyatukan coretan akun, src/coret_gabung.js)
+const tk = fs.readFileSync(path.join(src, "maktabah.js"), "utf8"), a0 = tk.indexOf("pasangGeser([[") + 12, GESER = (0, eval)(tk.slice(a0, tk.indexOf("]);", a0) + 1));
+// soal kuis: tulisan tangan (soal_kitab.js) dan Kuis Islami yang dasarnya ada di halaman kitab itu
+const { SOAL_KITAB } = await muat("soal_kitab"), { KUIS } = await muat("kuis_soal"), { masalahFq, pasangBank } = await muat("fiqih_peta"), { KITAB_BANK } = await muat("bank_tanya");
+pasangBank((await muat("bank/semua")).BANK);
+const bankSoal = {};
+Object.values(KUIS).flat(2).forEach(q => { if (q.k !== "p" && q.k !== "b") return; const m = masalahFq(q.id); ((m && m.src) || []).forEach(([kd, n]) => { const k = KITAB_BANK[kd]; if (k) (bankSoal[k] = bankSoal[k] || []).push(q.k === "b" ? [n, "Benar atau salah? " + q.t, q.y ? ["Benar", "Salah"] : ["Salah", "Benar"], q.j || "", 1] : [n, q.t, q.o, q.j || ""]); }); });
+const ringkas = [];
+for (const m of KITAB) {
+  let d = null;
+  if (m.src === "paket") d = Object.values(await muat("kitab_" + m.k)).find(x => x && x.id === m.k) || Object.values(await muat("kitab_" + m.k))[0];
+  else if (m.src === "teks") d = json(`aset_kitab/${m.teks}.json`);
+  else if (m.src === "arbain") d = dzikir;
+  const hal = d ? halamanDari(m, d) : null;
+  if (!hal || !hal.length) { ringkas.push({ ...m, w: warna(m), n: 0 }); if (m.src !== "layar") throw new Error("kitab kosong: " + m.k); continue; }
+  for (const h of hal) h.blok = h.blok.map(b => {
+    if (!b.ar || !b.tr) return b;
+    const p = paragraf(b.ar, b.tr);
+    return p.length > 1 ? { ...b, p: p.map(x => [x.ar, x.tr]) } : b;
+  }).map(b => (b.p ? (({ ar, tr, ...sisa }) => sisa)(b) : b));
+  const byte = tulis("kitab-" + m.k, { k: m.k, hal, pengantar: PENGANTAR[m.k] || null, geser: GESER.filter(g => g[0] === m.k).map(g => g.slice(1)), soal: SOAL_KITAB[m.k] || [], bank: bankSoal[m.k] || [] });
+  const isi = []; hal.forEach((h, i) => { if (h.ke) return; const t = isi[isi.length - 1]; if (!t || t.b !== h.bab) isi.push({ b: h.bab, ar: h.babAr || "", l: [[i, h.judul, h.judulAr || ""]] }); else t.l.push([i, h.judul, h.judulAr || ""]); });
+  ringkas.push({ ...m, w: warna(m), n: hal.length, byte });
+  tulis("isi-" + m.k, isi);
+}
+tulis("katalog", { kitab: ringkas, fan: FAN, pengarang: PENGARANG, status: STATUS });
+console.log(ringkas.map(m => `${m.k} ${m.n} hal ${Math.round((m.byte || 0) / 1024)} KB`).join("\n"));

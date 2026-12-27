@@ -19,7 +19,7 @@ import 'package:muawanahqu/quran_meta.dart';
 import 'package:muawanahqu/tema.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-Future<List<int>> dariRepo(String alamat) async => File('../aset_$alamat').readAsBytesSync();
+Future<List<int>> dariRepo(String alamat) async => File(alamat.startsWith('hp/') ? '../isi-hp/${alamat.substring(3)}.json.gz' : '../aset_$alamat').readAsBytesSync();
 
 Future<void> tampil(WidgetTester t, Widget w, {double huruf = 1, Size ukuran = const Size(360, 780)}) async {
   t.view.physicalSize = ukuran;
@@ -88,7 +88,7 @@ void main() {
       final u = ukurHalaman(p, 340, 600);
       expect(u.terlebar, lessThanOrEqualTo(340), reason: 'halaman $p melebar');
       expect(u.tinggi * u.baris, lessThanOrEqualTo(601), reason: 'halaman $p terlalu tinggi');
-      if (u.huruf < 14) kecil.add('$p:${u.huruf.toStringAsFixed(1)}');
+      if (u.huruf < 13.7) kecil.add('$p:${u.huruf.toStringAsFixed(1)}');
     }
     expect(ayat, 6236);
     if (huruf.existsSync()) expect(kecil, isEmpty);

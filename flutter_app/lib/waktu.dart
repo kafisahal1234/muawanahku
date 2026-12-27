@@ -54,7 +54,24 @@ String fmtHijriah(DateTime d) {
 }
 
 const wajib = ['Subuh', 'Zuhur', 'Ashar', 'Maghrib', 'Isya'];
-const _lat = -5.1131, _lng = 105.3067, _zona = 7.0, _tinggi = 50.0;
+
+/// Tempat perhitungan jadwal sholat. Disimpan di HP saja.
+typedef LokasiSholat = ({String id, String nama, String pendek, double lat, double lng, int zona, double tinggi});
+const LokasiSholat lokasiPondok = (id: 'pondok', nama: 'Pondok · Metro, Lampung', pendek: 'Metro, Lampung', lat: -5.1131, lng: 105.3067, zona: 7, tinggi: 50);
+const daftarLokasi = <LokasiSholat>[
+  lokasiPondok,
+  (id: 'bandar-lampung', nama: 'Bandar Lampung', pendek: 'Bandar Lampung', lat: -5.3971, lng: 105.2668, zona: 7, tinggi: 100),
+  (id: 'jakarta', nama: 'Jakarta', pendek: 'Jakarta', lat: -6.1862, lng: 106.8349, zona: 7, tinggi: 8),
+  (id: 'palembang', nama: 'Palembang', pendek: 'Palembang', lat: -2.9761, lng: 104.7754, zona: 7, tinggi: 8),
+  (id: 'bandung', nama: 'Bandung', pendek: 'Bandung', lat: -6.9175, lng: 107.6191, zona: 7, tinggi: 768),
+  (id: 'yogyakarta', nama: 'Yogyakarta', pendek: 'Yogyakarta', lat: -7.7956, lng: 110.3695, zona: 7, tinggi: 114),
+  (id: 'surabaya', nama: 'Surabaya', pendek: 'Surabaya', lat: -7.2575, lng: 112.7521, zona: 7, tinggi: 5),
+  (id: 'denpasar', nama: 'Denpasar', pendek: 'Denpasar', lat: -8.6705, lng: 115.2126, zona: 8, tinggi: 4),
+  (id: 'makassar', nama: 'Makassar', pendek: 'Makassar', lat: -5.1477, lng: 119.4327, zona: 8, tinggi: 5),
+  (id: 'jayapura', nama: 'Jayapura', pendek: 'Jayapura', lat: -2.5337, lng: 140.7181, zona: 9, tinggi: 10),
+];
+LokasiSholat lokasiSholat = lokasiPondok;
+String namaZona(int z) => z == 9 ? 'WIT' : z == 8 ? 'WITA' : 'WIB';
 
 double _rad(double d) => d * pi / 180;
 double _deg(double r) => r * 180 / pi;
@@ -73,19 +90,28 @@ double _deg(double r) => r * 180 / pi;
   return (dek, eqt);
 }
 
-/// Menit sejak 00.00 WIB, urut seperti [wajib].
-List<int> jadwalSholat(DateTime tgl) {
+const urutanSholat = ['Imsak', 'Subuh', 'Terbit', 'Dhuha', 'Zuhur', 'Ashar', 'Maghrib', 'Isya'];
+
+/// Menit sejak 00.00 waktu daerah, urut seperti [wajib].
+List<int> jadwalSholat(DateTime tgl, [LokasiSholat? lok]) {
+  final j = jadwalLengkap(tgl, lok);
+  return [for (final k in wajib) j[k]!];
+}
+
+/// Menit sejak 00.00 waktu daerah untuk semua [urutanSholat].
+Map<String, int> jadwalLengkap(DateTime tgl, [LokasiSholat? lok]) {
+  final l = lok ?? lokasiSholat, zona = l.zona.toDouble(), lat = l.lat, lng = l.lng;
   final jd0 = DateTime.utc(tgl.year, tgl.month, tgl.day).millisecondsSinceEpoch / 864e5 + 2440587.5;
   double jam(double? h0, bool pagi, double perkiraan) {
     var t = perkiraan;
     for (var i = 0; i < 3; i++) {
-      final (dek, eqt) = _matahari(jd0 + (t - _zona) / 24);
-      final transit = 12 + _zona - _lng / 15 - eqt / 60;
+      final (dek, eqt) = _matahari(jd0 + (t - zona) / 24);
+      final transit = 12 + zona - lng / 15 - eqt / 60;
       if (h0 == null) {
         t = transit;
         continue;
       }
-      final c = (sin(_rad(h0)) - sin(_rad(_lat)) * sin(dek)) / (cos(_rad(_lat)) * cos(dek));
+      final c = (sin(_rad(h0)) - sin(_rad(lat)) * sin(dek)) / (cos(_rad(lat)) * cos(dek));
       final h = _deg(acos(c.clamp(-1.0, 1.0))) / 15;
       t = pagi ? transit - h : transit + h;
     }
@@ -93,18 +119,24 @@ List<int> jadwalSholat(DateTime tgl) {
   }
 
   final zuhur = jam(null, false, 12);
-  final (dek, _) = _matahari(jd0 + (zuhur - _zona) / 24);
-  final asar = _deg(atan(1 / (1 + tan((_rad(_lat) - dek).abs()))));
+  final (dek, _) = _matahari(jd0 + (zuhur - zona) / 24);
+  final asar = _deg(atan(1 / (1 + tan((_rad(lat) - dek).abs()))));
   int naik(double j) => (j * 60 - 1e-6).ceil();
   const aman = 2 / 60;
-  return [
-    naik(jam(-20, true, 4.5) + aman),
-    naik(zuhur + 3 / 60),
-    naik(jam(asar, false, 15) + aman),
-    naik(jam(-0.8333 - 0.0347 * sqrt(_tinggi), false, 18) + aman),
-    naik(jam(-18, false, 19) + aman),
-  ];
+  final subuh = naik(jam(-20, true, 4.5) + aman);
+  return {
+    'Imsak': subuh - 10,
+    'Subuh': subuh,
+    'Terbit': ((jam(-0.8333, true, 6) - aman) * 60 - 1e-6).floor(),
+    'Dhuha': naik(jam(4.5, true, 6.5) + aman),
+    'Zuhur': naik(zuhur + 3 / 60),
+    'Ashar': naik(jam(asar, false, 15) + aman),
+    'Maghrib': naik(jam(-0.8333 - 0.0347 * sqrt(l.tinggi), false, 18) + aman),
+    'Isya': naik(jam(-18, false, 19) + aman),
+  };
 }
+
+DateTime jamLokasi(DateTime wib) => wib.add(Duration(hours: lokasiSholat.zona - 7));
 
 String jamTeks(int menit) => '${_p2(menit ~/ 60 % 24)}.${_p2(menit % 60)}';
 
@@ -116,7 +148,9 @@ class StatusSholat {
   final double jalan; // 0..1 dari sholat sebelumnya
 }
 
-StatusSholat statusSholat(DateTime n) {
+/// [wib] = jam dinding WIB; hasilnya dalam waktu daerah lokasi terpilih.
+StatusSholat statusSholat(DateTime wib) {
+  final n = jamLokasi(wib);
   final j = jadwalSholat(n);
   final detik = n.hour * 3600 + n.minute * 60 + n.second;
   var i = j.indexWhere((m) => m * 60 > detik);

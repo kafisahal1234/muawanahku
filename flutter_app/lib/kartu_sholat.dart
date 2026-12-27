@@ -69,10 +69,10 @@ class _KartuSholatState extends State<KartuSholat> {
                   Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text('Menuju ${s.nama}${s.besok ? ' · besok' : ''} · Metro', maxLines: 1, overflow: TextOverflow.ellipsis, style: kecil),
+                        Text('Menuju ${s.nama}${s.besok ? ' · besok' : ''} · ${lokasiSholat.pendek.split(',').first}', maxLines: 1, overflow: TextOverflow.ellipsis, style: kecil),
                         Text.rich(TextSpan(children: [
                           TextSpan(text: s.jam, style: const TextStyle(fontSize: 32, height: 1.1, fontWeight: FontWeight.w700, letterSpacing: -0.6, color: Color(0xFF0A4F33), fontFeatures: [FontFeature.tabularFigures()])),
-                          const TextSpan(text: '  WIB', style: kecil),
+                          TextSpan(text: '  ${namaZona(lokasiSholat.zona)}', style: kecil),
                         ])),
                       ]),
                     ),
@@ -134,46 +134,3 @@ class _Jejak extends StatelessWidget {
         ),
       );
 }
-
-/// Lembar "Jadwal sholat" hari ini.
-Future<void> bukaJadwalSholat(BuildContext context) => showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      builder: (context) {
-        final n = Data.sekarangJalan();
-        final s = statusSholat(n);
-        final j = jadwalSholat(n);
-        final menitKini = n.hour * 60 + n.minute;
-        final jam = s.sisa.inHours, menit = s.sisa.inMinutes % 60;
-        return SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              const Text('Jadwal sholat', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
-              Text('Metro, Lampung · ${fmtMasehi(n)}', style: const TextStyle(fontSize: 13.5, color: _abu)),
-              const SizedBox(height: 8),
-              for (var i = 0; i < wajib.length; i++)
-                Builder(builder: (context) {
-                  final nx = !s.besok && wajib[i] == s.nama;
-                  final warna = nx ? const Color(0xFF8F5F00) : (j[i] <= menitKini ? _abu : const Color(0xFF16261D));
-                  final gaya = TextStyle(fontSize: 17, color: warna, fontWeight: nx ? FontWeight.w700 : FontWeight.w500, fontFeatures: const [FontFeature.tabularFigures()]);
-                  return Container(
-                    constraints: const BoxConstraints(minHeight: 52),
-                    decoration: const BoxDecoration(border: Border(top: BorderSide(color: Color(0xFFE3EAE5)))),
-                    child: Row(children: [
-                      Expanded(child: Text(nx ? '${wajib[i]}, ${jam > 0 ? '$jam jam ' : ''}$menit menit lagi' : wajib[i], style: gaya)),
-                      Text(jamTeks(j[i]), style: gaya),
-                    ]),
-                  );
-                }),
-              const SizedBox(height: 12),
-              FilledButton(
-                onPressed: () => Navigator.of(context).pop(),
-                style: FilledButton.styleFrom(backgroundColor: const Color(0xFFE5F5EC), foregroundColor: const Color(0xFF0B5D3B), minimumSize: const Size.fromHeight(50)),
-                child: const Text('Tutup', style: TextStyle(fontWeight: FontWeight.w700)),
-              ),
-            ]),
-          ),
-        );
-      },
-    );
