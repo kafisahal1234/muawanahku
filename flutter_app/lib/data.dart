@@ -22,9 +22,11 @@ import 'tahfidz.dart';
 import 'waktu.dart';
 
 part 'data_asrama.dart';
+part 'data_mapel.dart';
 
 class Pengguna {
-  Pengguna({this.id = '', required this.wali, required this.nama, required this.keterangan, required this.menu, required this.tab, this.peran = const [], this.pondok, this.mudirPondok});
+  Pengguna({this.id = '', required this.wali, required this.nama, required this.keterangan, required this.menu, required this.tab, this.peran = const [], this.pondok, this.mudirPondok, this.ajar = const []});
+  final List<(String, String)> ajar; // (mapel, kelas) yang diampu
   final List<String> peran;
   final String? pondok, mudirPondok;
   final String id; // id staf (mk_staffEdit)
@@ -205,6 +207,10 @@ class Data {
         peran: peran,
         pondok: d['pondok'] as String?,
         mudirPondok: d['mudirPondok'] as String?,
+        ajar: [
+          for (final a in (d['ajar'] as List? ?? const []))
+            if (a is List && a.length > 1) ('${a[0]}', '${a[1]}') else if (a is Map && a['_arr'] is List) ('${(a['_arr'] as List)[0]}', '${(a['_arr'] as List)[1]}')
+        ],
       )
     );
   }

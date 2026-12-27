@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import 'beranda.dart';
 import 'data.dart';
+import 'data_web.dart';
 import 'gaya.dart';
 import 'infaq.dart';
 import 'isi_beranda.dart';
@@ -14,6 +15,7 @@ import 'kepala_beranda.dart';
 import 'layar_asrama.dart';
 import 'layar_atur.dart';
 import 'layar_ceklis.dart';
+import 'layar_mapel.dart';
 import 'layar_mutabaah.dart';
 import 'layar_setoran.dart';
 import 'lembar_absen.dart';
@@ -212,6 +214,8 @@ class _LayarUtamaState extends State<LayarUtama> {
   void _buka(String menu) {
     if (!widget.p.wali && (menu == 'Tahfidz' || menu == 'Halaqah Saya')) {
       _pergi(LayarTahfidz(idGuru: widget.p.id, namaGuru: widget.p.nama));
+    } else if (!widget.p.wali && _mapelDari(menu) != null) {
+      _pergi(LayarMapel(mapel: _mapelDari(menu)!));
     } else if (!widget.p.wali && menu == 'Asrama Saya') {
       _pergi(const LayarAsrama());
     } else {
@@ -264,6 +268,15 @@ class _LayarUtamaState extends State<LayarUtama> {
     }
   }
 
+  /// "Mapel IT" → id mapel yang diampu dengan nama itu.
+  String? _mapelDari(String menu) {
+    for (final (m, _) in widget.p.ajar) {
+      final nama = (mapelBawaan[m] ?? m).replaceFirst('Pendidikan ', '').replaceFirst('Bahasa ', 'B. ');
+      if (menu == 'Mapel $nama') return m;
+    }
+    return null;
+  }
+
   void _tugas(Tugas t) {
     final p = widget.p;
     if (t.tujuan.startsWith('absen:')) {
@@ -272,6 +285,8 @@ class _LayarUtamaState extends State<LayarUtama> {
       _pergi(DaftarSetor(jenis: t.tujuan, idGuru: p.id, namaGuru: p.nama));
     } else if (t.tujuan == 'Mutaba\'ah') {
       _pergi(const LayarMutabaah());
+    } else if (t.tujuan == 'Absen kelas' && p.ajar.isNotEmpty) {
+      _pergi(LayarMapel(mapel: p.ajar.first.$1));
     } else if (t.tujuan == 'Ceklis musyrif') {
       _pergi(const LayarCeklis());
     } else {
@@ -300,7 +315,7 @@ class _LayarUtamaState extends State<LayarUtama> {
           NotificationListener<ScrollUpdateNotification>(
             onNotification: (n) {
               if (n.metrics.axis != Axis.vertical) return false;
-              final r = beranda && n.metrics.pixels > 72;
+              final r = beranda && n.metrics.pixels > 130;
               if (r != ringkasKepala) setState(() => ringkasKepala = r);
               return false;
             },
@@ -317,7 +332,10 @@ class _LayarUtamaState extends State<LayarUtama> {
               ),
             ),
           ),
-          Positioned(left: 0, right: 0, top: 0, child: BilahRingkas(tampil: beranda && ringkasKepala, buka: () => bukaJadwalSholat(context))),
+          Positioned(left: 0, right: 0, top: 0, child: BilahRingkas(
+              tampil: beranda && ringkasKepala,
+              buka: () => gulir.animateTo(0, duration: const Duration(milliseconds: 300), curve: Curves.easeOut),
+            )),
         ]),
         bottomNavigationBar: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           if (beranda && !p.wali) PitaPemberi(buka: _infaq),

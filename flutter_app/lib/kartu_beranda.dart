@@ -181,7 +181,6 @@ class _KartuHariIniState extends State<KartuHariIni> {
         arab('${x[3]}', 'LPMQ'),
         isi('${x[4]}'),
         sumber('$label · Terjemah Kemenag'),
-        const Spacer(),
         tombol('Baca di Al-Qur\'an', 'Al-Qur\'an', 'Bagikan ayat', '${x[3]}\n\n"${x[4]}"\n($label)\n\n$dari'),
       ];
     }
@@ -192,7 +191,6 @@ class _KartuHariIniState extends State<KartuHariIni> {
         arab('${x[4]}', 'Naskh'),
         isi('${x[6]}'),
         sumber('${x[7]}'),
-        const Spacer(),
         tombol('Buka bacaannya', 'Dzikir & Doa', 'Bagikan doa', '${x[3]}\n\n${x[4]}\n\n${x[5]}\n\nArtinya: "${x[6]}"\n(${x[7]})\n\n$dari'),
       ];
     }
@@ -201,7 +199,6 @@ class _KartuHariIniState extends State<KartuHariIni> {
       arab('${x[3]}', 'Naskh'),
       isi('${x[4]}'),
       sumber('${x[5]} · ${x[6]}. Terjemah disusun dengan bantuan AI.'),
-      const Spacer(),
       tombol('Baca di kitabnya', 'Fiqih & Kitab', 'Bagikan kalam', '${x[3]}\n\n"${x[4]}"\n(${x[5]}, ${x[6]})\n\n$dari'),
     ];
   }
