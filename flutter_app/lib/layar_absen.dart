@@ -9,6 +9,7 @@ import 'gaya.dart';
 import 'layar.dart';
 import 'layar_setoran.dart';
 import 'waktu.dart';
+import 'layar_izin_guru.dart';
 
 /// Jam WIB "05.30" dari cap waktu milidetik.
 String _jam(int? ms) {
@@ -85,7 +86,9 @@ class _LayarTahfidzState extends State<LayarTahfidz> {
               ? LayarAbsen(idGuru: widget.idGuru, namaGuru: widget.namaGuru)
               : jenis != null
                   ? DaftarSetor(jenis: jenis, idGuru: widget.idGuru, namaGuru: widget.namaGuru)
-                  : LayarBelumDipindah(nama: m.$1));
+                  : m.$1 == 'Izin Guru'
+                      ? const LayarIzinGuru()
+                      : LayarBelumDipindah(nama: m.$1));
         },
         child: Column(children: [
           Container(
