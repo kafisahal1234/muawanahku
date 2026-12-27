@@ -557,3 +557,18 @@ class _DenganTokoState extends State<DenganToko> {
   @override
   Widget build(BuildContext context) => !siap ? const SizedBox.shrink() : ListenableBuilder(listenable: Toko.i, builder: (c, _) => widget.isi(c));
 }
+
+/// Tanya sebelum menyimpan atau menghapus; true = lanjut.
+Future<bool> tanya(BuildContext context, String judul, String isi, String ya) async =>
+    await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: Text(judul),
+        content: Text(isi),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Batal')),
+          FilledButton(key: const Key('ya'), onPressed: () => Navigator.pop(c, true), child: Text(ya)),
+        ],
+      ),
+    ) ??
+    false;

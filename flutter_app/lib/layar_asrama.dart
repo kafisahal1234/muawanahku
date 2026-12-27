@@ -6,7 +6,11 @@ import 'data.dart';
 import 'gaya.dart';
 import 'layar.dart';
 import 'layar_ceklis.dart';
+import 'layar_kesantrian.dart';
 import 'layar_mutabaah.dart';
+import 'layar_rekap.dart';
+import 'layar_sehat.dart';
+import 'riwayat.dart';
 import 'mutabaah.dart';
 import 'waktu.dart';
 import 'tema.dart';
@@ -80,12 +84,12 @@ class _LayarAsramaState extends State<LayarAsrama> {
           Ubin(label: 'Mutaba\'ah', ikon: 'checksq', warna: 'teal', ketuk: () => _buka(const LayarMutabaah())),
           Ubin(label: 'Ceklis Musyrif', ikon: 'clipboard', warna: 'emerald', angka: k == null ? 0 : k.total - k.selesai.length, ketuk: () => _buka(const LayarCeklis())),
           if (!wadir) Ubin(label: 'Izin & Catatan', ikon: 'door', warna: 'coral', angka: izin, ketuk: () => _buka(LayarIzinCatatan(asrama: a))),
-          Ubin(label: 'Cek Kesehatan', ikon: 'sehat', warna: 'teal', ketuk: () => _belum('Cek Kesehatan')),
-          Ubin(label: 'Prestasi & Lomba', ikon: 'award', warna: 'gold', ketuk: () => _belum('Prestasi & Lomba')),
+          Ubin(label: 'Cek Kesehatan', ikon: 'sehat', warna: 'teal', ketuk: () => _buka(LayarCekSehat(asrama: a.id))),
+          Ubin(label: 'Prestasi & Lomba', ikon: 'award', warna: 'gold', ketuk: () => _buka(LayarPrestasi(asrama: a.id))),
           Ubin(label: 'Biodata Santri', ikon: 'user', warna: 'blue', ketuk: () => _belum('Biodata Santri')),
           Ubin(label: 'Ringkasan ke Wali', ikon: 'grafik', warna: 'green', ketuk: () => _belum('Ringkasan ke Wali')),
-          Ubin(label: 'Rekap Asrama', ikon: 'chart', warna: 'purple', ketuk: () => _belum('Rekap Asrama')),
-          Ubin(label: 'Riwayat & Koreksi', ikon: 'edit', warna: 'slate', ketuk: () => _belum('Riwayat & Koreksi')),
+          Ubin(label: 'Rekap Asrama', ikon: 'chart', warna: 'purple', ketuk: () => _buka(LayarRekapAsrama(asrama: a.id))),
+          Ubin(label: 'Riwayat & Koreksi', ikon: 'edit', warna: 'slate', ketuk: () => _buka(const LayarRiwayatModul(modul: 'asrama'))),
         ]),
       ]),
     ];
