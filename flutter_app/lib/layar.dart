@@ -18,6 +18,7 @@ import 'layar_ceklis.dart';
 import 'layar_kalender.dart';
 import 'layar_kesantrian.dart';
 import 'layar_mapel.dart';
+import 'layar_master.dart';
 import 'layar_mutabaah.dart';
 import 'layar_hari_ini.dart';
 import 'layar_kinerja.dart';
@@ -25,6 +26,7 @@ import 'layar_kurikulum.dart';
 import 'layar_laporan.dart';
 import 'layar_pantauan.dart';
 import 'layar_pengelolaan.dart';
+import 'layar_profil.dart';
 import 'layar_rapor.dart';
 import 'layar_santri.dart';
 import 'layar_sehat.dart';
@@ -243,6 +245,12 @@ class _LayarUtamaState extends State<LayarUtama> {
       _pergi(const LayarPengelolaan());
     } else if (!widget.p.wali && menu == 'Kurikulum') {
       _pergi(LayarKurikulum(pantauSaja: hanyaMudir && !r.contains('wadir_kurikulum')));
+    } else if (!widget.p.wali && menu == 'Data Master') {
+      _pergi(const LayarMaster());
+    } else if (!widget.p.wali && menu == 'Tim') {
+      _pergi(const LayarTim());
+    } else if (!widget.p.wali && menu == 'Daftar Akun') {
+      _pergi(const LayarDaftarAkun());
     } else if (!widget.p.wali && menu == 'Kalender') {
       _pergi(const LayarKalender());
     } else if (!widget.p.wali && (menu == 'Pantauan Santri' || menu == 'Pantauan')) {
@@ -403,7 +411,7 @@ class _LayarUtamaState extends State<LayarUtama> {
   }
 
   void _pilihTab(String t) {
-    if (t != 'Beranda' && t != 'Akun') return const ['Pantauan', 'Kalender'].contains(t) ? _buka(t) : _belum(t);
+    if (t != 'Beranda' && t != 'Akun') return const ['Pantauan', 'Kalender', 'Data Master', 'Tim', 'Daftar Akun'].contains(t) ? _buka(t) : _belum(t);
     setState(() {
       tab = t;
       ringkasKepala = false;

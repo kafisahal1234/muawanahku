@@ -15,17 +15,21 @@ import 'package:muawanahqu/layar_kesantrian.dart';
 import 'package:muawanahqu/layar_kinerja.dart';
 import 'package:muawanahqu/layar_kurikulum.dart';
 import 'package:muawanahqu/layar_laporan.dart';
+import 'package:muawanahqu/layar_master.dart';
 import 'package:muawanahqu/layar_nilai.dart';
 import 'package:muawanahqu/layar_pantauan.dart';
 import 'package:muawanahqu/layar_pengelolaan.dart';
+import 'package:muawanahqu/layar_profil.dart';
 import 'package:muawanahqu/layar_rapor.dart';
 import 'package:muawanahqu/layar_rekap.dart';
 import 'package:muawanahqu/layar_santri.dart';
 import 'package:muawanahqu/layar_sehat.dart';
 import 'package:muawanahqu/layar_silabus.dart';
 import 'package:muawanahqu/layar_tahsin.dart';
+import 'package:muawanahqu/layar_tahun.dart';
 import 'package:muawanahqu/layar_ujian.dart';
 import 'package:muawanahqu/layar_yayasan.dart';
+import 'package:muawanahqu/menu.dart';
 import 'package:muawanahqu/pantau.dart';
 import 'package:muawanahqu/riwayat.dart';
 import 'package:muawanahqu/tema.dart';
@@ -52,7 +56,7 @@ void main() {
   void masuk(String id) {
     final s = data['staffEdit']![id]!;
     Data.aktif = Pengguna(
-      id: id, wali: false, nama: '${s['nama']}', keterangan: '', menu: const [], tab: const [], peran: [for (final r in s['roles'] as List) '$r'], pondok: s['pondok'] as String?, mudirPondok: s['mudirPondok'] as String?,
+      id: id, wali: false, nama: '${s['nama']}', keterangan: '', menu: const [], tab: const [], peran: peranLayar([for (final r in s['roles'] as List) '$r']), pondok: s['pondok'] as String?, mudirPondok: s['mudirPondok'] as String?,
       ajar: [for (final a in (s['ajar'] as List?) ?? const []) ('${(a as List)[0]}', '${a[1]}')],
     );
   }
@@ -61,12 +65,19 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     pasangKinerja();
     L.tglUji = hari;
-    final kosong = {for (final k in ['jadwal', 'silabus', 'libur', 'nilaiTahfidz', 'rencana', 'mutLibur', 'izinAju', 'cekSehat', 'rekapPimpinan', 'prestasi', 'raporCatatan', 'log', 'kinerja', 'kesehatan', 'khidmah', 'ttd']) k: <String, Dok>{}};
+    final kosong = {for (final k in ['jadwal', 'silabus', 'libur', 'nilaiTahfidz', 'rencana', 'mutLibur', 'izinAju', 'cekSehat', 'rekapPimpinan', 'prestasi', 'raporCatatan', 'log', 'kinerja', 'kesehatan', 'khidmah', 'ttd', 'akun', 'profil', 'slide', 'alumni', 'arsip', 'infaq', 'infaqTampil', 'tamu', 'ulasan', 'hadir', 'pakai', 'laporIsi', 'story', 'kabarKomen', 'simakRumah']) k: <String, Dok>{}};
     Toko.i.isiUji({
       ...kosong,
       ...data,
       'izinAju': {'a1': {'santri': santri.first, 'jenis': 'Perpulangan', 'status': 'menunggu', 'keluar': '2027-02-12T03:00:00.000Z', 'kembali': '2027-02-14T10:00:00.000Z', 'alasan': 'Acara keluarga', 'ts': 1}},
       'cekSehat': {'${santri.first}_2027-02': {'santri': santri.first, 'bulan': '2027-02', 'tanggal': '2027-02-05', 'bb': 40, 'tb': 150.5, 'tdSis': 125, 'tdDia': 82, 'keluhan': ['pusing']}, '${santri.first}_2027-01': {'santri': santri.first, 'bulan': '2027-01', 'tanggal': '2027-01-05', 'bb': 43, 'tb': 150, 'keluhan': ['pusing']}},
+      'slide': {'sl1': {'urut': 1, 'tipe': 'polos', 'judul': 'Penerimaan santri baru', 'aktif': true, 'ts': 1}, 'sl2': {'urut': 2, 'tipe': 'polos', 'judul': 'Milad pondok', 'aktif': false, 'ts': 2}},
+      'infaq': {'i1': {'nama': 'Contoh', 'jml': 50000, 'ts': 1802400000000, 'peran': 'tamu', 'status': 'baru', 'hp': '081200000000', 'ket': 'Semoga berkah'}, 'i2': {'nama': '', 'jml': 100000, 'ts': 1802400000000, 'peran': 'wali', 'status': 'masuk'}},
+      'tamu': {'u1': {'nama': 'Tamu contoh', 'gol': 'dewasa', 'email': 'tamu@contoh.id', 'ts': 1802400000000, 'terakhir': 1802400000000}},
+      'ulasan': {'u1': {'nama': 'Tamu contoh', 'bintang': 5, 'teks': 'Bagus dan mudah dipakai', 'jenis': 'tamu', 'versi': '20.9', 'status': 'tunggu', 'ts': 1802400000000, 'ubah': 1802400000000}},
+      'laporIsi': {'komentar_k1__x': {'jenis': 'komentar', 'target': 'k1', 'isi': 'Isi contoh', 'alasan': 'Lainnya', 'oleh': 'yudistira', 'nama': 'Contoh', 'ts': 1802400000000}},
+      'pakai': {'yudistira_2027-02': {'pelaku': 'yudistira', 'jenis': 'staff', 'bln': '2027-02', 'ts': 1, 'h': {'10': {'d': 300, 'b': 2}}}},
+      'log': {'l1': {'aksi': 'ubah', 'col': 'izin', 'id': 'x', 'ket': 'Surat izin contoh', 'oleh': 'yudistira', 'ts': 1802400000000, 'beda': [{'k': 'alasan', 'a': 'Sakit', 'b': 'Acara keluarga'}], 'nBeda': 1}},
       'prestasi': {'p1': {'santri': santri.first, 'tanggal': '2027-01-20', 'lomba': "Musabaqah Hifdzil Qur'an", 'capaian': 'Juara 1', 'tingkat': 'Kabupaten/Kota', 'rapor': true, 'ts': 2}},
     });
   });
@@ -140,9 +151,21 @@ void main() {
         'Alpa': const LayarAlpa(),
         for (var i = 0; i < 4; i++) 'Yayasan $i': LayarYayasan(menu: i),
         for (final s in santri) 'Santri $s': LayarSantri(sid: s),
+        'Tim': const LayarTim(),
+        'Profil ustadz': const LayarProfilStaf(id: 'yudistira'),
+        for (final s in santri) 'Profil $s': LayarProfilSantri(id: s),
+        if (Data.aktif!.peran.contains('admin')) ...{
+          'Data Master': const LayarMaster(),
+          for (final (_, l) in menuMaster()) for (final m in l) for (final (t, f) in m.isi) 'Master $t': f(),
+          'Tambah santri': const LayarSantriEdit(),
+          'Ubah santri': LayarSantriEdit(id: santri.first),
+          'Tambah akun': const LayarAkunEdit(),
+          'Ubah akun': const LayarAkunEdit(id: 'yudistira'),
+          'Arsip rinci': LayarArsipRinci(sid: santri.first),
+        },
       };
 
-  for (final akun in ['yudistira', 'syamsul', 'hidayat', 'kaafi']) {
+  for (final akun in ['yudistira', 'syamsul', 'hidayat', 'kaafi', 'khanza']) {
     testWidgets('semua layar bisa dibuka oleh $akun', (t) async {
       final gagal = <String>[];
       final lama = FlutterError.onError;
