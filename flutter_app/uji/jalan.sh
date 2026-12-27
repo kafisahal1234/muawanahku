@@ -6,6 +6,9 @@ mkdir -p hasil-asli
 cd flutter_app
 # Potret layar utuh emulator setiap kali uji mencetak "FOTO_HP <nama>".
 adb logcat -c || true
+# Jendela 'isn't responding' dari emulator jangan menutupi potret.
+adb shell settings put global hide_error_dialogs 1 || true
+adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1 || true
 ( adb logcat -v raw -s flutter:I | while read -r baris; do
     case "$baris" in *FOTO_HP\ *) n=${baris##*FOTO_HP }; sleep 1; adb exec-out screencap -p < /dev/null > "../hasil-asli/$n.png" || true ;; esac
   done ) >/dev/null 2>&1 &
