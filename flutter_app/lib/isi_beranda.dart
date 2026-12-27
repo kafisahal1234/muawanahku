@@ -128,7 +128,8 @@ class BagianTugas extends StatelessWidget {
     final ringkas = [...tugas.where((t) => !t.ok), ...tugas.where((t) => t.ok)].take(4).toList();
     final jam = semua ? tugas.where(berjam).toList() : ringkas.where(berjam).toList();
     final tanpaJam = semua ? tugas.where((t) => !berjam(t)).toList() : ringkas.where((t) => !berjam(t)).toList();
-    final lebarJam = MediaQuery.textScalerOf(context).scale(54);
+    // tidak ada tugas berjam: kolom jam dihilangkan supaya baris tidak menjorok
+    final lebarJam = jam.isEmpty ? 0.0 : MediaQuery.textScalerOf(context).scale(54);
 
     Widget baris(Tugas t, {bool sambungAtas = false, bool sambungBawah = false}) {
       final lewat = !t.ok && !t.info && menitJam(t.jam) <= kiniMenit;
@@ -171,7 +172,7 @@ class BagianTugas extends StatelessWidget {
                         )
                       : null,
                 ),
-                const SizedBox(width: 6),
+                SizedBox(width: jam.isEmpty ? 0 : 6),
                 SizedBox(width: 22, child: Column(children: [rel(sambungAtas), tanda, rel(sambungBawah)])),
                 const SizedBox(width: 12),
                 Expanded(

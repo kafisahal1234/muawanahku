@@ -347,7 +347,7 @@ class _LayarUtamaState extends State<LayarUtama> {
     int angka(Menu m) => m.label == 'Lainnya' ? lain.fold(0, (n, x) => n + (isi?.lencana[x.label] ?? 0)) : (isi?.lencana[m.label] ?? 0);
     return [
       Stack(children: [
-        Positioned(left: 0, right: 0, top: 0, child: LatarKepala(tinggi: atasKepala(context, 8) + 104)),
+        Positioned(left: 0, right: 0, top: 0, child: LatarKepala(tinggi: MediaQuery.paddingOf(context).top + 108)),
         Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           BarisKepala(p: p, buka: _belum),
           Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: KartuSholat(buka: () => bukaJadwalSholat(context))),
