@@ -78,7 +78,8 @@ class _KartuHariIniState extends State<KartuHariIni> {
 
     Widget arab(String s) => Padding(
           padding: const EdgeInsets.only(bottom: 10),
-          child: Text(s, textDirection: TextDirection.rtl, style: const TextStyle(fontSize: 23, height: 2, color: tinta)),
+          // tanda ruku' (U+08D6) tidak ada di huruf bawaan HP dan tampil sebagai kotak
+          child: Text(s.replaceAll('\u08D6', '').trim(), textDirection: TextDirection.rtl, style: const TextStyle(fontSize: 23, height: 2, color: tinta)),
         );
     Widget isi(String s) => Text(s, style: const TextStyle(fontSize: 14.5, height: 1.6, color: tinta));
     Widget sumber(String s) => Padding(padding: const EdgeInsets.only(top: 8), child: Text(s, style: const TextStyle(fontSize: 12.5, color: redup)));
