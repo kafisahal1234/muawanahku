@@ -6,6 +6,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:muawanahqu/data.dart';
+import 'package:muawanahqu/data_web.dart';
 import 'package:muawanahqu/evaluasi.dart';
 import 'package:muawanahqu/laporan.dart';
 import 'package:muawanahqu/layar_bap.dart';
@@ -30,6 +31,7 @@ void main() {
     Toko.i.isiUji({
       ...data,
       'cekSehat': {'${santri.first}_2027-02': {'santri': santri.first, 'bulan': '2027-02', 'tanggal': '2027-02-05', 'bb': 40, 'tb': 150.5, 'keluhan': ['pusing'], 'oleh': 'yudistira', 'ts': 1}},
+      'bap': {'b1': {'santri': santri.first, 'tanggal': '2027-01-18', 'tempat': 'Asrama', 'pelanggaran': pelanggaranBawaan.first.$1, 'pelanggaranNama': pelanggaranBawaan.first.$2, 'tingkat': pelanggaranBawaan.first.$3, 'poin': pelanggaranBawaan.first.$4, 'kronologi': 'Awal', 'tindakan': {'jenis': 'teguran'}, 'oleh': 'yudistira', 'ts': 1}},
       'prestasi': {'p1': {'santri': santri.first, 'tanggal': '2027-01-20', 'lomba': 'Lomba contoh', 'capaian': 'Juara 1', 'tingkat': 'Kabupaten/Kota', 'rapor': true, 'oleh': 'yudistira', 'ts': 2}},
     });
     final s = L.staf('yudistira')!;
@@ -44,7 +46,7 @@ void main() {
   }
 
   Future<void> bukaLayar(WidgetTester t, Widget w) async {
-    t.view.physicalSize = const Size(400, 2600);
+    t.view.physicalSize = const Size(400, 5200);
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
     final nav = GlobalKey<NavigatorState>();
@@ -86,7 +88,7 @@ void main() {
   });
 
   testWidgets('BAP: ubah kronologi, isinya tidak bocor ke riwayat perubahan', (t) async {
-    final id = data['bap']!.keys.first;
+    const id = 'b1';
     await bukaLayar(t, LayarFormBap(edit: id));
     await tulis(t, 'kronologi', 'Kronologi contoh');
     await ketuk(t, find.text('Simpan perubahan'));

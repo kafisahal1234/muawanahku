@@ -15,16 +15,22 @@ import 'kepala_beranda.dart';
 import 'layar_asrama.dart';
 import 'layar_atur.dart';
 import 'layar_ceklis.dart';
+import 'layar_kalender.dart';
 import 'layar_kesantrian.dart';
 import 'layar_mapel.dart';
 import 'layar_mutabaah.dart';
 import 'layar_hari_ini.dart';
 import 'layar_kinerja.dart';
+import 'layar_kurikulum.dart';
 import 'layar_laporan.dart';
+import 'layar_pantauan.dart';
+import 'layar_pengelolaan.dart';
 import 'layar_rapor.dart';
+import 'layar_santri.dart';
 import 'layar_sehat.dart';
 import 'layar_setoran.dart';
 import 'layar_tahsin.dart';
+import 'layar_yayasan.dart';
 import 'lembar_absen.dart';
 import 'tema.dart';
 import 'menu.dart';
@@ -227,7 +233,21 @@ class _LayarUtamaState extends State<LayarUtama> {
   void _belum(String nama) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => LayarBelumDipindah(nama: nama)));
 
   void _buka(String menu) {
-    if (!widget.p.wali && (menu == 'Tahfidz' || menu == 'Halaqah Saya')) {
+    final r = widget.p.peran, yayasan = r.contains('yayasan') && !r.contains('mudir'), hanyaMudir = r.contains('mudir') && !r.contains('admin');
+    final yy = yayasan && !widget.p.wali ? const ['Tahfidz', 'Kurikulum', 'Kesantrian', 'Ustadz & Guru'].indexOf(menu) : -1;
+    if (yy >= 0) {
+      _pergi(LayarYayasan(menu: yy));
+    } else if (!widget.p.wali && menu == 'Tahfidz' && r.contains('mudir')) {
+      _pergi(const LayarPengelolaan(pantauSaja: true));
+    } else if (!widget.p.wali && menu == 'Pengelolaan Tahfidz') {
+      _pergi(const LayarPengelolaan());
+    } else if (!widget.p.wali && menu == 'Kurikulum') {
+      _pergi(LayarKurikulum(pantauSaja: hanyaMudir && !r.contains('wadir_kurikulum')));
+    } else if (!widget.p.wali && menu == 'Kalender') {
+      _pergi(const LayarKalender());
+    } else if (!widget.p.wali && (menu == 'Pantauan Santri' || menu == 'Pantauan')) {
+      _pergi(const LayarPantauan());
+    } else if (!widget.p.wali && (menu == 'Tahfidz' || menu == 'Halaqah Saya')) {
       _pergi(LayarTahfidz(idGuru: widget.p.id, namaGuru: widget.p.nama));
     } else if (!widget.p.wali && _mapelDari(menu) != null) {
       _pergi(LayarMapel(mapel: _mapelDari(menu)!));
@@ -318,8 +338,14 @@ class _LayarUtamaState extends State<LayarUtama> {
       _pergi(LayarMapel(mapel: p.ajar.first.$1));
     } else if (t.tujuan == 'Ceklis musyrif') {
       _pergi(const LayarCeklis());
+    } else if (t.tujuan == 'Alpa berturut-turut') {
+      _pergi(const LayarAlpa());
+    } else if (t.tujuan == 'Kinerja tahfidz') {
+      _pergi(const LayarKinerja());
+    } else if (t.tujuan == 'Rekap izin guru') {
+      _pergi(const LayarRekapIzinGuru());
     } else {
-      _belum(t.tujuan);
+      _buka(t.tujuan);
     }
   }
 
@@ -377,7 +403,7 @@ class _LayarUtamaState extends State<LayarUtama> {
   }
 
   void _pilihTab(String t) {
-    if (t != 'Beranda' && t != 'Akun') return _belum(t);
+    if (t != 'Beranda' && t != 'Akun') return const ['Pantauan', 'Kalender'].contains(t) ? _buka(t) : _belum(t);
     setState(() {
       tab = t;
       ringkasKepala = false;

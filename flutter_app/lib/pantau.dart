@@ -8,6 +8,7 @@ import 'beranda.dart' show pondokSantri;
 import 'data.dart';
 import 'gaya.dart';
 import 'layar_koreksi.dart';
+import 'layar_santri.dart';
 import 'layar_setoran.dart';
 import 'rencana.dart';
 import 'tahfidz.dart' show kunciZiyadah, urutWaktu;
@@ -98,7 +99,7 @@ class _LayarPantauHafalanState extends State<LayarPantauHafalan> {
         decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Warna.garisTipis))),
         padding: const EdgeInsets.only(bottom: 12),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          BarisDaftar(key: Key('pantau-${s['id']}'), judul: '${s['nama']}', ket: 'Kelas ${s['kelas']}, ${L.halaqah(s['halaqah'])?['nama'] ?? 'tanpa halaqah'}', kanan: kanan, ketuk: ketuk),
+          BarisDaftar(key: Key('pantau-${s['id']}'), judul: '${s['nama']}', ket: 'Kelas ${s['kelas']}, ${L.halaqah(s['halaqah'])?['nama'] ?? 'tanpa halaqah'}', kanan: kanan, ketuk: ketuk ?? () => buka<void>(context, LayarSantri(sid: '${s['id']}'))),
           ...isi,
         ]),
       );

@@ -10,16 +10,22 @@ import 'package:muawanahqu/layar_bap.dart';
 import 'package:muawanahqu/kinerja.dart';
 import 'package:muawanahqu/laporan.dart';
 import 'package:muawanahqu/layar_hari_ini.dart';
+import 'package:muawanahqu/layar_kalender.dart';
 import 'package:muawanahqu/layar_kesantrian.dart';
 import 'package:muawanahqu/layar_kinerja.dart';
+import 'package:muawanahqu/layar_kurikulum.dart';
 import 'package:muawanahqu/layar_laporan.dart';
 import 'package:muawanahqu/layar_nilai.dart';
+import 'package:muawanahqu/layar_pantauan.dart';
+import 'package:muawanahqu/layar_pengelolaan.dart';
 import 'package:muawanahqu/layar_rapor.dart';
 import 'package:muawanahqu/layar_rekap.dart';
+import 'package:muawanahqu/layar_santri.dart';
 import 'package:muawanahqu/layar_sehat.dart';
 import 'package:muawanahqu/layar_silabus.dart';
 import 'package:muawanahqu/layar_tahsin.dart';
 import 'package:muawanahqu/layar_ujian.dart';
+import 'package:muawanahqu/layar_yayasan.dart';
 import 'package:muawanahqu/pantau.dart';
 import 'package:muawanahqu/riwayat.dart';
 import 'package:muawanahqu/tema.dart';
@@ -108,6 +114,32 @@ void main() {
         'Kinerja': const LayarKinerja(),
         'Rapor': const LayarRapor(),
         for (final s in santri) 'Rapor $s': LayarRaporSantri(sid: s),
+        'Kalender': const LayarKalender(),
+        'Kurikulum': const LayarKurikulum(),
+        'Pantau kurikulum': const LayarKurikulum(pantauSaja: true),
+        'Jam Pelajaran': const LayarJamPelajaran(),
+        'Jadwal': const LayarJadwal(),
+        'Jadwal dilihat': const LayarJadwal(lihatSaja: true),
+        'Pengampu': const LayarJadwal(tab: 'pengampu'),
+        'Papan': const LayarPapan(),
+        for (final j in ['bulanan', 'semester']) 'Papan IT 8 $j': LayarPapanRinci(mapel: 'it', kelas: '8', jenis: j),
+        'Rekap Nilai': const LayarRekapNilai(),
+        'Ranking': const LayarRanking(),
+        'Rekap izin guru': const LayarRekapIzinGuru(),
+        'Pengelolaan': const LayarPengelolaan(),
+        'Pantau tahfidz': const LayarPengelolaan(pantauSaja: true),
+        'Progres': const LayarProgres(),
+        'Data awal': const LayarDataAwal(),
+        'Target': const LayarTargetHafalan(),
+        'Halaqah': const LayarHalaqah(),
+        'Ubah halaqah': LayarHalaqahEdit(id: data['halaqahEdit']!.keys.first),
+        'Peringkat': const LayarPeringkat(),
+        'Tasmi': const LayarPeringkat(tab: 'tasmi'),
+        'Di bawah KKM': const LayarBawahKkm(),
+        'Pantauan Santri': const LayarPantauan(),
+        'Alpa': const LayarAlpa(),
+        for (var i = 0; i < 4; i++) 'Yayasan $i': LayarYayasan(menu: i),
+        for (final s in santri) 'Santri $s': LayarSantri(sid: s),
       };
 
   for (final akun in ['yudistira', 'syamsul', 'hidayat', 'kaafi']) {

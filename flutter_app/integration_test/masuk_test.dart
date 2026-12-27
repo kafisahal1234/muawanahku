@@ -3,6 +3,17 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:muawanahqu/data.dart';
+import 'package:muawanahqu/layar_hari_ini.dart';
+import 'package:muawanahqu/layar_kesantrian.dart';
+import 'package:muawanahqu/layar_kinerja.dart';
+import 'package:muawanahqu/layar_laporan.dart';
+import 'package:muawanahqu/layar_nilai.dart';
+import 'package:muawanahqu/layar_rapor.dart';
+import 'package:muawanahqu/layar_rekap.dart';
+import 'package:muawanahqu/layar_sehat.dart';
+import 'package:muawanahqu/layar_silabus.dart';
+import 'package:muawanahqu/layar_tahsin.dart';
 import 'package:muawanahqu/main.dart' as app;
 
 void main() {
@@ -60,6 +71,25 @@ void main() {
     await t.pump(const Duration(milliseconds: 400));
     await t.tap(find.byKey(const Key('keluar')));
     await tunggu(t, find.byKey(const Key('buka')));
+  }
+
+  /// Buka satu layar di atas Beranda dengan data dan aturan sungguhan, potret, lalu kembali.
+  Future<void> lihat(WidgetTester t, String nama, Widget layar, {String? ada}) async {
+    final nav = Navigator.of(t.element(find.byKey(const Key('nama')).first));
+    nav.push(MaterialPageRoute<void>(builder: (_) => layar));
+    for (var i = 0; i < 6; i++) {
+      await t.pump(const Duration(milliseconds: 100));
+    }
+    for (var i = 0; i < 300 && find.byType(CircularProgressIndicator).evaluate().isNotEmpty; i++) {
+      await t.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.textContaining('belum bisa dimuat'), findsNothing, reason: nama);
+    if (ada != null) expect(find.textContaining(ada), findsWidgets, reason: nama);
+    await gambar(t, nama);
+    nav.pop();
+    for (var i = 0; i < 6; i++) {
+      await t.pump(const Duration(milliseconds: 100));
+    }
   }
 
   Finder angka(String menu, String n) => find.descendant(of: find.byKey(Key('angka-$menu')), matching: find.text(n));
@@ -420,6 +450,83 @@ void main() {
     await tunggu(t, find.byKey(const Key('menu-Absen Kelas')));
     await kembali(t);
     await tunggu(t, find.byKey(const Key('nama')));
+
+    // Putaran 2: simpan, koreksi, dan hapus tiap jenis dokumen baru, lalu buka layarnya (isi formulir diuji di simpan_test).
+    final db = FirebaseFirestore.instance;
+    Future<Set<String>> aksiLog(String kol, String id) async => {for (final d in (await db.collection('mk_log').where('col', isEqualTo: kol).get()).docs) if (d['id'] == id) '${d['aksi']}'};
+    const dasar = {'santri': 't001', 'oleh': 'yudistira', 'ts': 1799620000000};
+    final uji = <(String, String, Map<String, dynamic>, Map<String, dynamic>)>[
+      ('izin', 'uji-i', {...dasar, 'jenis': 'Keluar', 'status': 'aktif', 'keluar': '2027-01-10T08:00:00.000Z', 'kembali': '2027-01-12T08:00:00.000Z', 'alasan': 'Izin contoh'}, {'alasan': 'Izin diubah'}),
+      ('bap', 'uji-b', {'santri': 't001', 'pencatat': 'yudistira', 'tanggal': '2027-01-10', 'jenis': 'Terlambat contoh', 'tingkat': 'Ringan', 'poin': 5, 'kronologi': 'Rahasia contoh', 'ts': 1799620000000}, {'kronologi': 'Rahasia diubah'}),
+      ('cekSehat', 't001_2027-01', {...dasar, 'bulan': '2027-01', 'tanggal': '2027-01-09', 'bb': 40, 'tb': 150, 'keluhan': ['pusing'], 'tanda': <String>[]}, {'bb': 41}),
+      ('prestasi', 'uji-p', {...dasar, 'tanggal': '2027-01-09', 'lomba': 'Lomba contoh', 'capaian': 'Juara 1', 'tingkat': 'Kabupaten/Kota', 'rapor': true}, {'capaian': 'Juara 2'}),
+      ('raporCatatan', 't001_midgenap', {'santri': 't001', 'periode': 'mid', 'sem': 'Genap', 'teks': 'Catatan contoh', 'oleh': 'yudistira', 'ts': 1799620000000}, {'teks': 'Catatan diubah'}),
+      ('tahsin', 'uji-t', {'santri': 't001', 'tanggal': '2027-01-09', 'jilid': 1, 'halDari': 1, 'halSampai': 2, 'nilai': 80, 'guru': 'yudistira', 'ts': 1799620000000}, {'nilai': 85}),
+      ('nilaiTahfidz', 'uji-nt', {'santri': 't001', 'smt': 90, 'guru': 'yudistira', 'ts': 1799620000000}, {'smt': 92}),
+      ('nilaiMapel', 'it_8', {'mapel': 'it', 'kelas': '8', 'pts': {'t001': 80}, 'guru': 'yudistira', 'ts': 1799620000000}, {'pts': {'t001': 88}}),
+      ('silabus', 'uji-s', {'mapel': 'it', 'kelas': '8', 'materi': [<String, dynamic>{'id': 'm1', 'judul': 'Materi contoh'}], 'oleh': 'yudistira', 'ts': 1799620000000}, {'status': 'diajukan'}),
+      ('tindakLanjut', 'uji-tl', {'status': 'baru', 'pj': 'yudistira', 'riwayat': <Object>[], 'oleh': 'yudistira', 'ts': 1799620000000}, {'status': 'selesai'}),
+    ];
+    for (final (kol, id, dok, ubah) in uji) {
+      await Toko.i.siapkan([kol]);
+      await Simpan.tulis(kol, id, dok);
+      for (var i = 0; i < 100 && L.get(kol, id) == null; i++) {
+        await t.pump(const Duration(milliseconds: 100));
+      }
+      await Simpan.tulis(kol, id, ubah, gabung: true, ket: 'Uji $kol');
+      final kini = (await db.collection('mk_$kol').doc(id).get(const GetOptions(source: Source.server))).data()!;
+      expect(kini.keys, containsAll(dok.keys), reason: kol);
+      expect('${kini[ubah.keys.first]}', '${ubah.values.first}', reason: kol);
+    }
+    await Simpan.tulis('kinerjaApresiasi', 'uji-ka', {'ke': 'ridho', 'dari': 'yudistira', 'p': 'a1', 'teks': 'Terima kasih', 'ts': 1799620000000});
+    await Simpan.tulis('rekapPimpinan', '29_2027-01', {'pondok': '29', 'bulan': '2027-01', 'ts': 1799620000000}, gabung: true);
+    final rahasia = (await db.collection('mk_log').where('col', isEqualTo: 'bap').get()).docs;
+    expect(rahasia, isNotEmpty);
+    expect('${[for (final d in rahasia) d.data()]}', isNot(contains('Rahasia')));
+
+    await lihat(t, '14-kesantrian', const LayarKesantrian());
+    await lihat(t, '14b-izin', const LayarIzinSantri(id: 'uji-i'), ada: 'Izin diubah');
+    await lihat(t, '14c-rekap-kesantrian', const LayarRekapKesantrian());
+    await lihat(t, '15-cek-kesehatan', const LayarCekSehat());
+    await lihat(t, '16-rapor', const LayarRapor());
+    await lihat(t, '16b-rapor-santri', const LayarRaporSantri(sid: 't001'), ada: 'Ibrahim Saputra');
+    await lihat(t, '17-hari-ini', const LayarHariIni());
+    await lihat(t, '18-laporan', const LayarLaporan());
+    await lihat(t, '19-kinerja', const LayarKinerja());
+    await lihat(t, '20-silabus', const LayarSilabusEdit(mapel: 'it', kelas: '8'));
+    await lihat(t, '20b-nilai', const LayarNilaiMapel(mapel: 'it', kelas: '8'));
+    await lihat(t, '21-tahsin', const LayarTahsin());
+    await lihat(t, '21b-rekap-tahfidz', const LayarRekapTahfidz());
+
+    for (final (kol, id, _, _) in uji) {
+      if (kol == 'bap' || kol == 'cekSehat') continue; // dipakai di uji hak lihat Mudir di bawah
+      await Simpan.hapus(kol, id, ket: 'Uji hapus $kol');
+      expect((await db.collection('mk_$kol').doc(id).get(const GetOptions(source: Source.server))).exists, isFalse, reason: kol);
+      expect(await aksiLog(kol, id), {'ubah', 'hapus'}, reason: kol);
+    }
+    await keluar(t);
+
+    // Mudir hanya menerima rekapan: rincian BAP dan kesehatan ditolak database, layarnya tetap terbuka tanpa nama santri.
+    await isi(t, 'syamsul', 'syamsul123');
+    await tunggu(t, find.byKey(const Key('nama')));
+    Future<bool> ditolak(Future<Object?> Function() f) async {
+      try {
+        await f();
+        return false;
+      } on FirebaseException catch (e) {
+        return e.code == 'permission-denied';
+      }
+    }
+
+    const server = GetOptions(source: Source.server);
+    expect(await ditolak(() => db.collection('mk_bap').get(server)), isTrue);
+    expect(await ditolak(() => db.collection('mk_cekSehat').get(server)), isTrue);
+    expect(await ditolak(() => db.collection('mk_bap').doc('uji-b').set({'santri': 't001'})), isTrue);
+    expect(await ditolak(() => db.collection('mk_rekapPimpinan').doc('29_2027-01').set({'pondok': '29'})), isTrue);
+    expect((await db.collection('mk_rekapPimpinan').doc('29_2027-01').get(server)).exists, isTrue);
+    await lihat(t, '22-mudir-kesantrian', const LayarRekapKesantrian());
+    await lihat(t, '22b-mudir-hari-ini', const LayarHariIni());
+    await lihat(t, '22c-mudir-laporan', const LayarLaporan());
     await keluar(t);
 
     await isi(t, '2600001', 'ibrahim040911');

@@ -116,6 +116,9 @@ _Angka _kesantrian(String p, Rentang rg) => L.ingat('yy|s|$p|${rg.dari}|${rg.sam
     });
 _Angka _sdm(String p, Rentang rg) => {'absen': _tahfidz(p, rg)['absenGuru'], 'total': L.daftarStaf.where((s) => s['id'] != 'admin' && pondokStaf(s).contains(p)).length};
 
+/// Evaluasi menu Yayasan ke-[i] (0 Tahfidz, 1 Kurikulum, 2 Kesantrian, 3 Ustadz & guru).
+Ev evYayasan(int i, String jenis, Rentang rg) => L.ingat('yyev|$i|$jenis|${rg.dari}', () => _yayasan(i, const ['Tahfidz', 'Kurikulum', 'Kesantrian', 'Ustadz & guru'][i], jenis, rg));
+
 Ev _yayasan(int i, String judul, String jenis, Rentang rg) {
   final rl = rgSebelum(jenis, rg), lb = laluLabel[jenis] ?? 'periode lalu', f = [_tahfidz, _kurikulum, _kesantrian, _sdm][i];
   final a = f('29', rg), b = f('21', rg), al = rl == null ? null : f('29', rl), bl = rl == null ? null : f('21', rl);

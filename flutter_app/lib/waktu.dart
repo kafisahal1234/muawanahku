@@ -14,17 +14,43 @@ const _bulan = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 
 
 String fmtMasehi(DateTime d) => '${_hari[d.weekday - 1]}, ${d.day} ${_bulan[d.month - 1]} ${d.year}';
 
-String fmtHijriah(DateTime d) {
+/// Koreksi awal bulan (keputusan sidang isbat) dari kalender/setelan.hijriAwal: "tahun-bulan" → tanggal Masehi.
+Map koreksiHijri = const {};
+void pasangKoreksiHijri(Object? v) => koreksiHijri = v is Map ? v : const {};
+
+(DateTime, bool) _awalHijri(int i) {
+  final (t, m, y) = awalHijriah[i];
+  final dasar = DateTime.parse('${t}T00:00:00Z'), k = '${koreksiHijri['$y-$m'] ?? ''}';
+  if (RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(k)) {
+    final v = DateTime.parse('${k}T00:00:00Z');
+    if (v.difference(dasar).inDays.abs() <= 3) return (v, true);
+  }
+  return (dasar, false);
+}
+
+({int d, int m, int y})? hijriah(DateTime d) {
   final hari = DateTime.utc(d.year, d.month, d.day);
   for (var i = awalHijriah.length - 2; i >= 0; i--) {
-    final awal = DateTime.parse('${awalHijriah[i].$1}T00:00:00Z');
+    final (awal, _) = _awalHijri(i);
     if (!hari.isBefore(awal)) {
       final selisih = hari.difference(awal).inDays;
-      if (selisih >= 30) return '';
-      return '${selisih + 1} ${bulanHijriah[awalHijriah[i].$2 - 1]} ${awalHijriah[i].$3} H';
+      return selisih >= 32 ? null : (d: selisih + 1, m: awalHijriah[i].$2, y: awalHijriah[i].$3);
     }
   }
-  return '';
+  return null;
+}
+
+String fmtHijriah(DateTime d) {
+  final h = hijriah(d);
+  return h == null ? '' : '${h.d} ${bulanHijriah[h.m - 1]} ${h.y} H';
+}
+
+/// Awal bulan Hijriah menurut tabel dan koreksi, untuk layar Kalender.
+({String tgl, bool koreksi, String dasar})? awalBulanHijri(int y, int m) {
+  final i = awalHijriah.indexWhere((x) => x.$2 == m && x.$3 == y);
+  if (i < 0) return null;
+  final (t, k) = _awalHijri(i);
+  return (tgl: ymd(t), koreksi: k, dasar: awalHijriah[i].$1);
 }
 
 const wajib = ['Subuh', 'Zuhur', 'Ashar', 'Maghrib', 'Isya'];
