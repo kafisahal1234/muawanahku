@@ -1,18 +1,70 @@
 name: Deploy ke Firebase Hosting
+
+# Menerbitkan hasil build (dist/) ke Firebase Hosting. Langkah build sama dengan deploy.yml (GitHub Pages):
+# bila salah satunya diubah, ubah juga yang lain. Seperti deploy.yml, situs hanya diperbarui bila uji lulus.
 on:
   push:
     branches:
       - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  checks: write
+
+concurrency:
+  group: firebase-hosting
+  cancel-in-progress: true
+
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
 jobs:
+  uji:
+    uses: ./.github/workflows/uji.yml
   build_and_deploy:
+    needs: uji
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: python3 -m pip install --quiet -r requirements.txt
+      - run: MQ_BUILD="$(TZ=Asia/Jakarta git log -1 --date=format-local:%d%m%y.%H%M --format=%cd)" python3 build.py
+      - uses: actions/cache@v4
+        continue-on-error: true
+        with:
+          path: .kabar-simpan
+          key: kabar-gambar-${{ github.run_id }}-fb
+          restore-keys: kabar-gambar-
+      - name: Halaman tautan kabar
+        continue-on-error: true
+        run: python3 -m pip install --quiet playwright && python3 tools/kabar/halaman.py
+      # GitHub Pages membuka /kabar-<id> dari kabar-<id>.html; Firebase Hosting perlu kabar-<id>/index.html
+      # (cleanUrls sengaja tidak dipakai: index.html ikut dialihkan dan simpanan luring aplikasi rusak)
+      - name: Alamat kabar tanpa .html
+        run: |
+          for f in dist/kabar-*.html; do
+            [ -e "$f" ] || continue
+            mkdir -p "${f%.html}" && cp "$f" "${f%.html}/index.html"
+          done
+          test -s dist/index.html
       - uses: FirebaseExtended/action-hosting-deploy@v0
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
           firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           channelId: live
           projectId: muawanahku-15687
+      - name: Periksa situs yang tayang
+        run: |
+          S=https://muawanahku-15687.web.app
+          ambil() { curl -fsS --retry 5 --retry-delay 5 --retry-all-errors "$@"; }
+          ambil "$S/?cek=$GITHUB_RUN_ID" -o /tmp/beranda.html
+          cmp /tmp/beranda.html dist/index.html
+          for a in $(grep -oE '(src|href)="app\.[0-9a-f]+\.(js|css)"' dist/index.html | cut -d'"' -f2) sw.js manifest.webmanifest icon-192.png; do
+            ambil "$S/$a" -o /tmp/berkas && cmp /tmp/berkas "dist/$a" && echo "baik: $a"
+          done
