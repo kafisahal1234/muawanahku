@@ -68,7 +68,7 @@ class IsiRencana extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [const Expanded(child: Text('Ziyadah', style: TextStyle(fontSize: 13, color: Warna.redup))), Text('${fmtBaris(r.dapat)} dari ${fmtBaris(r.baris)}', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700))]),
+        Row(children: [const Expanded(child: Text('Ziyadah', style: TextStyle(fontSize: 13, color: Warna.redup))), const SizedBox(width: 8), Text('${fmtBaris(r.dapat)} dari ${fmtBaris(r.baris)}', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700))]),
         Batang(r.bagian * 100, nada: r.bagian >= 1 ? 'green' : 'gold'),
         if (r.murojaah.isNotEmpty)
           Wrap(spacing: 6, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
