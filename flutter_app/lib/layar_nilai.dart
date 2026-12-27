@@ -270,8 +270,8 @@ class _LayarNilaiMapelState extends State<LayarNilaiMapel> {
       if (tab == 'projek' && cur == null) const Keadaan('Belum ada projek. Ketuk tombol Projek.') else ...[
         Padding(
           padding: const EdgeInsets.only(bottom: 10),
-          child: Row(children: [
-            Expanded(child: Align(alignment: Alignment.centerLeft, child: Pil(kurang > 0 ? '$kurang santri belum diisi' : 'Semua sudah diisi', nada: kurang > 0 ? 'gold' : 'green'))),
+          child: Wrap(alignment: WrapAlignment.spaceBetween, crossAxisAlignment: WrapCrossAlignment.center, children: [
+            Pil(kurang > 0 ? '$kurang santri belum diisi' : 'Semua sudah diisi', nada: kurang > 0 ? 'gold' : 'green'),
             if (kurang > 0 || saring) TextButton(key: const Key('nilai-saring'), onPressed: () => setState(() => saring = !saring), child: Text(saring ? 'Tampilkan semua' : 'Hanya yang belum')),
           ]),
         ),

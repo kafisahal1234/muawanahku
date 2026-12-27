@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'alat_layar.dart';
 import 'bagian.dart';
 import 'data.dart';
-import 'data_mapel.dart' show pondokKelas;
 import 'data_web.dart';
 import 'evaluasi.dart' show mapelNama;
 import 'gaya.dart';

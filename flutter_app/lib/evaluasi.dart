@@ -4,7 +4,6 @@ import 'dart:math';
 
 import 'beranda.dart' show butirCeklis;
 import 'data.dart';
-import 'data_mapel.dart' show pondokKelas;
 import 'data_web.dart';
 import 'kesantrian.dart' show aksesBap, ambangPoin;
 import 'sehat.dart' show bapRentang, bulanGeser;
@@ -601,7 +600,8 @@ RekapKhidmah rekapKhidmah(Object? gid, Rentang rg) {
         'mutabaah' => a != null && warga.every((s) => L.get('mutabaah', '${s['id']}_$t') != null || L.alasanTidakDinilai(s, t) != null),
         _ => false,
       };
-      final ok = auto || (!wajib && cek.contains(id)), k = id.split(':').first, (n, y) = butir[k] ?? (0, 0);
+      final ok = auto || (!wajib && cek.contains(id)), k = id.split(':').first;
+      final (n, y) = butir[k] ?? (0, 0);
       total++;
       if (ok) isi++;
       butir[k] = (n + 1, y + (ok ? 1 : 0));

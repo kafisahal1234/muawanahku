@@ -1,7 +1,6 @@
 // Kinerja Ustadz: nilai bulanan dari 15 perilaku budaya kerja, seluruhnya dari input yang sudah ada
 // (hitungan di src/kinerja.js, aturan di src/kinerja_data.js).
 import 'data.dart';
-import 'data_mapel.dart' show pondokKelas;
 import 'evaluasi.dart';
 
 const porosKinerja = [('Amanah', 'Niat & integritas kerja'), ('Kolaboratif', 'Kebersamaan & kepemimpinan'), ('Bertumbuh', 'Profesionalisme & perbaikan')];
