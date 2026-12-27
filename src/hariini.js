@@ -98,9 +98,9 @@ function IsiVideo({ v }) {
 export function KartuHariIni({ geser } = {}) {
   useApp(); pasangHuruf();
   const { H, err } = useHarian(), [tab, setTab] = useState("ayat"), a = artikelHariIni(), rak = useRef(null), diam = useRef(0);
-  const ke = (k, i) => { setTab(k); const r = rak.current, el = r && r.children[i]; if (!el) return; diam.current = Date.now() + 700;
+  const ke = (k, i) => { setTab(k); const r = rak.current, el = r && r.children[i]; if (!el) return; diam.current = performance.now() + 700;
     r.scrollTo({ left: el.offsetLeft - r.children[0].offsetLeft, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); };
-  const digeser = () => { const r = rak.current; if (!r || Date.now() < diam.current) return;
+  const digeser = () => { const r = rak.current; if (!r || performance.now() < diam.current) return;
     const i = r.scrollLeft >= r.scrollWidth - r.clientWidth - 4 ? 2 : Math.max(0, Math.min(2, Math.round(r.scrollLeft / (r.children[0].offsetWidth + 10)))); if (TAB[i][0] !== tab) setTab(TAB[i][0]); };
   return html`<section class=${"hi" + (geser ? " hi-geser" : "")} aria-label="Hari ini">
     <div class="hi-h"><h3>Hari ini</h3><span>${tglPendek()}</span></div>
