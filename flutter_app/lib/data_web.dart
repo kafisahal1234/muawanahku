@@ -924,3 +924,63 @@ const bantuanLayar = <String, (String, List<String>)>{
   "tasmiList": ("Tasmi'", ["Santri yang sudah selesai satu juz muncul di sini untuk diuji.", "Lulus tasmi' otomatis tampil sebagai poster di Kabar dan dikabarkan ke wali."]),
   "tasmi": ("Uji tasmi'", ["Isi jumlah salah; nilai dihitung otomatis.", "Lulus = juz tercatat selesai, poster Tasmi' tampil di Kabar, wali mendapat kabar.", "Tasmi' boleh dilewati dulu; bisa disusulkan dari daftar Tasmi'."]),
 };
+
+/// ikon garis (src/ui.js)
+const ikonGaris = <String, String>{
+  "home": "M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z",
+  "search": "M11 4a7 7 0 1 1 0 14 7 7 0 0 1 0-14zM20 20l-4-4",
+  "kabar": "M8 3h8a5 5 0 0 1 5 5v8a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5V8a5 5 0 0 1 5-5zM12 8a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM17.2 6.8h.01",
+  "clock": "M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zM12 7v5l3 2",
+  "user": "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0",
+  "bell": "M6 9a6 6 0 1 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9zM10 20a2 2 0 0 0 4 0",
+  "sliders": "M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0M14 4v4M8 10v4M16 16v4",
+  "calendar": "M7 3v3M17 3v3M4 8h16M5 5h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z",
+  "users": "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M16 3.5a4 4 0 0 1 0 7.5M22 21a7 7 0 0 0-4-6.3",
+  "heart": "M12 20s-7-4.4-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.6-9 9-9 9z",
+  "bookopen": "M2 5h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2zM22 5h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z",
+  "eye": "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 9a3 3 0 1 1 0 6 3 3 0 0 1 0-6z",
+  "grid": "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
+  "star": "M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z",
+  "check": "M5 12.5 10 17l9-10",
+};
+
+const jamBawaan = <String, (String, String)>{
+  "j1": ("Jam 1", "10.15"),
+  "j2": ("Jam 2", "13.00"),
+};
+const mapelBawaan = <String, String>{
+  "fiqih": "Fiqih",
+  "it": "IT",
+  "bing": "Bahasa Inggris",
+  "karakter": "Pendidikan Karakter",
+};
+const jadwalBawaan = <Map<String, Object>>[
+  {"id": "kam-j1-7", "hari": "Kamis", "jam": "j1", "kelas": "7", "mapel": "karakter", "guru": "jazulis"},
+  {"id": "rab-j2-8", "hari": "Rabu", "jam": "j2", "kelas": "8", "mapel": "karakter", "guru": "jazulis"},
+  {"id": "sel-j1-9A", "hari": "Selasa", "jam": "j1", "kelas": "9A", "mapel": "karakter", "guru": "jazulis"},
+  {"id": "sen-j2-9B", "hari": "Senin", "jam": "j2", "kelas": "9B", "mapel": "karakter", "guru": "jazulis"},
+  {"id": "jum-j1-7", "hari": "Jumat", "jam": "j1", "kelas": "7", "mapel": "fiqih", "guru": "syamsul"},
+  {"id": "sen-j1-7", "hari": "Senin", "jam": "j1", "kelas": "7", "mapel": "fiqih", "guru": "syamsul"},
+  {"id": "sel-j1-7", "hari": "Selasa", "jam": "j1", "kelas": "7", "mapel": "it", "guru": "rangga"},
+  {"id": "rab-j2-7", "hari": "Rabu", "jam": "j2", "kelas": "7", "mapel": "it", "guru": "rangga"},
+  {"id": "jum-j2-7", "hari": "Jumat", "jam": "j2", "kelas": "7", "mapel": "bing", "guru": "khanza"},
+  {"id": "sen-j2-7", "hari": "Senin", "jam": "j2", "kelas": "7", "mapel": "bing", "guru": "khanza"},
+  {"id": "kam-j2-8", "hari": "Kamis", "jam": "j2", "kelas": "8", "mapel": "fiqih", "guru": "syamsul"},
+  {"id": "sen-j2-8", "hari": "Senin", "jam": "j2", "kelas": "8", "mapel": "fiqih", "guru": "syamsul"},
+  {"id": "jum-j1-8", "hari": "Jumat", "jam": "j1", "kelas": "8", "mapel": "it", "guru": "yudistira"},
+  {"id": "sel-j1-8", "hari": "Selasa", "jam": "j1", "kelas": "8", "mapel": "it", "guru": "yudistira"},
+  {"id": "sen-j1-8", "hari": "Senin", "jam": "j1", "kelas": "8", "mapel": "bing", "guru": "khanza"},
+  {"id": "rab-j1-8", "hari": "Rabu", "jam": "j1", "kelas": "8", "mapel": "bing", "guru": "khanza"},
+  {"id": "kam-j1-9A", "hari": "Kamis", "jam": "j1", "kelas": "9A", "mapel": "fiqih", "guru": "izzudin"},
+  {"id": "sen-j1-9A", "hari": "Senin", "jam": "j1", "kelas": "9A", "mapel": "fiqih", "guru": "izzudin"},
+  {"id": "rab-j1-9A", "hari": "Rabu", "jam": "j1", "kelas": "9A", "mapel": "it", "guru": "kaafi"},
+  {"id": "jum-j1-9A", "hari": "Jumat", "jam": "j1", "kelas": "9A", "mapel": "it", "guru": "kaafi"},
+  {"id": "sen-j2-9A", "hari": "Senin", "jam": "j2", "kelas": "9A", "mapel": "bing", "guru": "ridho"},
+  {"id": "jum-j2-9A", "hari": "Jumat", "jam": "j2", "kelas": "9A", "mapel": "bing", "guru": "ridho"},
+  {"id": "rab-j1-9B", "hari": "Rabu", "jam": "j1", "kelas": "9B", "mapel": "fiqih", "guru": "izzudin"},
+  {"id": "sel-j1-9B", "hari": "Selasa", "jam": "j1", "kelas": "9B", "mapel": "fiqih", "guru": "izzudin"},
+  {"id": "kam-j1-9B", "hari": "Kamis", "jam": "j1", "kelas": "9B", "mapel": "it", "guru": "kaafi"},
+  {"id": "jum-j2-9B", "hari": "Jumat", "jam": "j2", "kelas": "9B", "mapel": "it", "guru": "kaafi"},
+  {"id": "kam-j2-9B", "hari": "Kamis", "jam": "j2", "kelas": "9B", "mapel": "bing", "guru": "ridho"},
+  {"id": "jum-j1-9B", "hari": "Jumat", "jam": "j1", "kelas": "9B", "mapel": "bing", "guru": "ridho"},
+];
