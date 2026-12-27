@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'absen.dart';
 import 'data.dart';
 import 'gaya.dart';
+import 'layar_koreksi.dart';
 import 'rencana.dart';
 import 'tahfidz.dart';
 import 'waktu.dart';
@@ -167,13 +168,15 @@ class _DaftarSetorState extends State<DaftarSetor> with _Muat<DaftarSetor> {
           Kartu(judul: 'Sudah setor (${sudah.length})', anak: [
             for (final s in sudah)
               Baris(
+                key: Key('sudah-${s.santri.id}'),
                 nama: s.santri.nama,
                 sub: j == 'ziyadah'
                     ? '${terakhir(s)!['baris']} baris · ${posLabel((terakhir(s)!['juz'] as num).toInt(), (terakhir(s)!['sesudah'] as num).toInt())}'
                     : 'Juz ${terakhir(s)!['juz']}',
                 kanan: _pil(terakhir(s)),
+                ketuk: () => _buka(s),
               ),
-            const Padding(padding: EdgeInsets.only(top: 8), child: Text('Salah input? Koreksi lewat web.', style: TextStyle(fontSize: 13, color: redup))),
+            const Padding(padding: EdgeInsets.only(top: 8), child: Text('Salah input? Ketuk nama santri, lalu pilih di Riwayat.', style: TextStyle(fontSize: 13, color: redup))),
           ]),
         if (iqra.isNotEmpty)
           Kartu(judul: 'Masih belajar Iqro\' (${iqra.length})', anak: [
@@ -225,7 +228,17 @@ class _DaftarSetorState extends State<DaftarSetor> with _Muat<DaftarSetor> {
               for (final s in tunda)
                 Baris(nama: s.santri.nama, sub: 'Juz ${s.h.belumTasmi.join(', ')} belum ditasmi\'', kanan: const Pil('Susulan', nada: 'blue'), ketuk: () => _buka(s, juz: s.h.belumTasmi.first)),
             ]),
-          const Center(child: Text('Lewati tasmi\' dan koreksi lewat web.', style: TextStyle(fontSize: 13, color: redup))),
+          RiwayatSetoran(
+            judul: 'Riwayat tasmi\' halaqah · ketuk untuk koreksi',
+            kosong: 'Belum ada tasmi\'.',
+            baris: [
+              for (final (s, r) in ([for (final s in x.santri) for (final r in s.setoran) if (r['jenis'] == 'tasmi') (s, r)]..sort((a, b) => ((b.$2['ts'] as num?) ?? 0).compareTo((a.$2['ts'] as num?) ?? 0))).take(15))
+                (s.santri.nama, 'Juz ${r['juz']} · ${tglPanjang('${r['tanggal']}')}', r, () async {
+                  await bukaKoreksi(context, s, r, idGuru: widget.idGuru, namaGuru: widget.namaGuru);
+                  if (mounted) await muat();
+                })
+            ],
+          ),
         ]);
   }
 }
@@ -261,7 +274,8 @@ class Pilihan extends StatelessWidget {
 
 /// Tombol − angka + seperti di web; angkanya bisa diketik.
 class Penghitung extends StatefulWidget {
-  const Penghitung({super.key, required this.nilai, required this.min, required this.maks, required this.ganti});
+  const Penghitung({super.key, required this.nilai, required this.min, required this.maks, required this.ganti, this.ringkas = false});
+  final bool ringkas; // dua berdampingan
   final int nilai, min, maks;
   final ValueChanged<int> ganti;
 
@@ -290,14 +304,14 @@ class _PenghitungState extends State<Penghitung> {
         child: InkWell(
           borderRadius: BorderRadius.circular(14),
           onTap: () => widget.ganti((widget.nilai + tambah).clamp(widget.min, widget.maks)),
-          child: SizedBox(width: 50, height: 52, child: Icon(ikon, color: hijau, semanticLabel: nama)),
+          child: SizedBox(width: widget.ringkas ? 44 : 50, height: widget.ringkas ? 48 : 52, child: Icon(ikon, color: hijau, semanticLabel: nama)),
         ),
       );
 
   @override
   Widget build(BuildContext context) => Row(children: [
         _tombol(Icons.remove, 'Kurangi', -1),
-        const SizedBox(width: 8),
+        SizedBox(width: widget.ringkas ? 5 : 8),
         Expanded(
           child: TextField(
             controller: isian,
@@ -314,13 +328,14 @@ class _PenghitungState extends State<Penghitung> {
             onChanged: (v) => widget.ganti((int.tryParse(v) ?? widget.min).clamp(widget.min, widget.maks)),
           ),
         ),
-        const SizedBox(width: 8),
+        SizedBox(width: widget.ringkas ? 5 : 8),
         _tombol(Icons.add, 'Tambah', 1),
       ]);
 }
 
 class InputSetor extends StatefulWidget {
-  const InputSetor({super.key, required this.jenis, required this.idGuru, required this.namaGuru, required this.sid, this.tanggal, this.juz, this.pekan});
+  const InputSetor({super.key, required this.jenis, required this.idGuru, required this.namaGuru, required this.sid, this.tanggal, this.juz, this.pekan, this.edit});
+  final Dok? edit; // setoran yang sedang dikoreksi
   final String jenis, idGuru, namaGuru, sid;
   final String? tanggal, pekan;
   final int? juz;
@@ -340,6 +355,24 @@ class _InputSetorState extends State<InputSetor> with _Muat<InputSetor> {
   @override
   String get idGuru => widget.idGuru;
 
+  Dok? get ed => widget.edit;
+
+  @override
+  void initState() {
+    super.initState();
+    final e = ed;
+    if (e == null) return;
+    int angka(String k, [int d = 0]) => (e[k] as num?)?.toInt() ?? d;
+    baris = angka('baris');
+    salah = angka('salah');
+    salahJenis.addAll([...?(e['salahJenis'] as List?)?.map((x) => '$x')]);
+    juz = angka('juz');
+    dari = angka('halDari', 1);
+    sampai = angka('halSampai', 5);
+    if (e['penguji'] != null) penguji.text = '${e['penguji']}';
+    catatan.text = '${e['catatan'] ?? ''}';
+  }
+
   @override
   void dispose() {
     penguji.dispose();
@@ -356,7 +389,15 @@ class _InputSetorState extends State<InputSetor> with _Muat<InputSetor> {
         builder: (context, isi) {
           final r = isi.data;
           if (r == null) return const SizedBox.shrink();
-          return Kartu(judul: 'Rencana pekan ini', anak: [
+          return Kartu(judul: 'Rencana pekan ini', kanan: TextButton(
+            key: const Key('ubah-rencana'),
+            style: TextButton.styleFrom(minimumSize: const Size(44, 30), padding: EdgeInsets.zero),
+            onPressed: () async {
+              await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => LayarRencana(santri: x, rencana: r)));
+              if (mounted) setState(() => _rencana = null);
+            },
+            child: const Text('Ubah', style: TextStyle(fontWeight: FontWeight.w700)),
+          ), anak: [
             Row(children: [
               const Expanded(child: Text('Ziyadah', style: TextStyle(fontSize: 13.5, color: redup))),
               Text.rich(TextSpan(children: [
@@ -479,6 +520,75 @@ class _InputSetorState extends State<InputSetor> with _Muat<InputSetor> {
     if (tutup) Navigator.of(context).pop();
   }
 
+  Future<void> _ubah(Map<String, dynamic> isi, String ket, String pesan) async {
+    setState(() => menyimpan = true);
+    final tampil = ScaffoldMessenger.of(context);
+    final e = ed!;
+    var hasil = pesan;
+    var tutup = false;
+    try {
+      tutup = await Data.koreksiSetoran(s!, e, {
+        ...isi,
+        'santri': e['santri'],
+        'salah': salah,
+        if (salah > 0 && salahJenis.isNotEmpty) 'salahJenis': [...salahJenis],
+        'nilai': nilaiDari(salah),
+        'lulus': nilaiDari(salah) >= kkm,
+        'guru': e['guru'],
+        'ts': e['ts'],
+        'diubah': {'oleh': widget.idGuru, 'ts': DateTime.now().millisecondsSinceEpoch},
+      }, ket);
+      if (!tutup) hasil = 'Data ini sudah berubah atau ada setoran yang lebih baru. Koreksi tidak disimpan.';
+    } catch (x) {
+      debugPrint('$x');
+      hasil = 'Belum tersimpan. Periksa internet lalu coba lagi.';
+    }
+    if (!mounted) return;
+    setState(() => menyimpan = false);
+    tampil.showSnackBar(SnackBar(content: Text(hasil), behavior: SnackBarBehavior.floating));
+    if (tutup) Navigator.of(context).pop();
+  }
+
+  Future<void> _lewati(SantriHafalan x, int? nx) async {
+    final z = x.h.aktif;
+    final ya = await tanyaYa(context, 'Lewati tasmi\' Juz $z?',
+        'Santri bisa lanjut ziyadah Juz ${nx ?? 'berikutnya'}. Juz $z tetap tercatat "belum tasmi\'" dan bisa ditasmi\' kapan saja dari menu Tasmi\'.', 'Ya, lewati dulu');
+    if (!ya || !mounted) return;
+    final tampil = ScaffoldMessenger.of(context);
+    var tutup = false;
+    var hasil = 'Juz $z dilewati dulu';
+    try {
+      tutup = await Data.lewatiTasmi(x, hariIni, widget.idGuru, 'Lewati tasmi\' ${x.santri.nama} Juz $z');
+      if (!tutup) hasil = 'Data santri ini sudah berubah. Buka lagi layarnya.';
+    } catch (e) {
+      debugPrint('$e');
+      hasil = 'Belum tersimpan. Periksa internet lalu coba lagi.';
+    }
+    if (!mounted) return;
+    tampil.showSnackBar(SnackBar(content: Text(hasil), behavior: SnackBarBehavior.floating));
+    if (tutup) Navigator.of(context).pop();
+  }
+
+  /// Koreksi dibuka dari riwayat, lalu data dibaca ulang.
+  Future<void> _koreksi(SantriHafalan x, Dok r) async {
+    await bukaKoreksi(context, x, r, idGuru: widget.idGuru, namaGuru: widget.namaGuru);
+    if (mounted) await muat();
+  }
+
+  Widget _riwayat(SantriHafalan x, String jenis) => RiwayatSetoran(
+        judul: 'Riwayat $jenis · ketuk untuk koreksi',
+        kosong: jenis == 'ziyadah' ? 'Belum ada setoran ziyadah.' : 'Belum ada murojaah.',
+        baris: [
+          for (final r in x.setoran.where((r) => r['jenis'] == jenis).toList().reversed.take(6))
+            (
+              jenis == 'ziyadah' ? '${r['baris']} baris · ${_tglPendek('${r['tanggal']}')}' : 'Juz ${r['juz']} · hal. ${r['halDari']}–${r['halSampai']}',
+              jenis == 'ziyadah' ? posLabel((r['juz'] as num).toInt(), (r['sesudah'] as num).toInt()) : tglPanjang('${r['tanggal']}'),
+              r,
+              () => _koreksi(x, r),
+            )
+        ],
+      );
+
   Widget _tombol(String teks, VoidCallback? ketuk) => FilledButton.icon(
         key: const Key('simpan'),
         onPressed: menyimpan ? null : ketuk,
@@ -489,20 +599,21 @@ class _InputSetorState extends State<InputSetor> with _Muat<InputSetor> {
 
   @override
   Widget build(BuildContext context) {
-    final judul = widget.jenis == 'manzil' ? 'Setor Manzil' : widget.jenis == 'tasmi' ? 'Tasmi\'' : 'Input ${judulSetor[widget.jenis]}';
+    final judul = widget.jenis == 'manzil' ? 'Setor Manzil' : widget.jenis == 'tasmi' ? 'Tasmi\'' : '${ed != null ? 'Koreksi' : 'Input'} ${judulSetor[widget.jenis]}';
     final x = s;
-    if (x == null || tertutup(t!, widget.jenis) != null) {
+    if (x == null || (ed == null && tertutup(t!, widget.jenis) != null)) {
       return kerangka(judul, null, () => [Kartu(anak: [Text(t == null ? galat : tertutup(t!, widget.jenis) ?? 'Santri tidak ditemukan.')])]);
     }
     return switch (widget.jenis) { 'ziyadah' => _ziyadah(x), 'murojaah' => _murojaah(x), 'manzil' => _manzil(x), _ => _tasmi(x) };
   }
 
   Widget _ziyadah(SantriHafalan x) {
-    final h = x.h, k = t!.halaqah.kalender;
-    final pilih = tanggalZiyadah(hariIni, t!.halaqah.pondok, k);
-    final tgl = pilih.contains(widget.tanggal) ? widget.tanggal! : pilih.first;
-    final susul = tgl != hariIni;
-    final kunci = kunciZiyadah(h, x.setoran, tgl, hariIni);
+    // saat koreksi, posisi dihitung tanpa setoran yang dikoreksi
+    final h = ed == null ? x.h : hafalan(x.awal, [for (final r in x.setoran) if (r['id'] != ed!['id']) r]), k = t!.halaqah.kalender;
+    final pilih = ed != null ? const <String>[] : tanggalZiyadah(hariIni, t!.halaqah.pondok, k);
+    final tgl = ed != null ? '${ed!['tanggal']}' : (pilih.contains(widget.tanggal) ? widget.tanggal! : pilih.first);
+    final susul = ed == null && tgl != hariIni;
+    final kunci = ed != null ? null : kunciZiyadah(h, x.setoran, tgl, hariIni);
     final sisa = h.total - h.baris;
     final n = baris.clamp(0, sisa);
     final lulus = nilaiDari(salah) >= kkm;
@@ -520,6 +631,14 @@ class _InputSetorState extends State<InputSetor> with _Muat<InputSetor> {
         ),
       );
       if (ya != true) return;
+      if (ed != null) {
+        await _ubah(
+          {'jenis': 'ziyadah', 'tanggal': tgl, 'sesi': ed!['sesi'], 'juz': h.aktif, 'sebelum': h.baris, 'sesudah': lulus ? h.baris + n : h.baris, 'baris': n},
+          'Koreksi ziyadah ${x.santri.nama}: ${ed!['baris']}→$n baris, salah ${ed!['salah']}→$salah',
+          'Tersimpan. Posisi baru ${posLabel(h.aktif, lulus ? h.baris + n : h.baris)}',
+        );
+        return;
+      }
       await _simpan(
         'z',
         {'jenis': 'ziyadah', 'tanggal': tgl, 'sesi': sesi, 'juz': h.aktif, 'sebelum': h.baris, 'sesudah': lulus ? h.baris + n : h.baris, 'baris': n, if (susul) 'susulan': true, if (susul) 'oleh': widget.idGuru},
@@ -530,8 +649,8 @@ class _InputSetorState extends State<InputSetor> with _Muat<InputSetor> {
 
     return kerangka(
       bantuan: 'ziyadah',
-      susul ? 'Ziyadah Susulan' : 'Input Ziyadah',
-      '${widget.namaGuru} · ${susul ? 'untuk ${_tglPendek(tgl)}' : '$sesi · ${tglPanjang(hariIni)}'}',
+      ed != null ? 'Koreksi Ziyadah' : (susul ? 'Ziyadah Susulan' : 'Input Ziyadah'),
+      ed != null ? 'Setoran ${tglPanjang(tgl)} · ${ed!['sesi'] ?? ''}' : '${widget.namaGuru} · ${susul ? 'untuk ${_tglPendek(tgl)}' : '$sesi · ${tglPanjang(hariIni)}'}',
       () => [
         _kepalaSantri(x),
           _kartuRencana(x),
@@ -562,6 +681,7 @@ class _InputSetorState extends State<InputSetor> with _Muat<InputSetor> {
           ]),
           Kartu(judul: 'Penilaian', kanan: const Text('tiap salah −3', style: TextStyle(fontSize: 12.5, color: redup)), anak: _penilaian('Nilai · KKM $kkm\n${lulus ? 'Lulus, posisi maju' : susul ? 'Di bawah KKM, posisi tidak maju' : 'Di bawah KKM, ulang hari ini'}', lulus)),
         ],
+        if (ed == null) _riwayat(x, 'ziyadah'),
       ],
       tombol: kunci != null ? null : _tombol('Simpan setoran', n > 0 ? simpan : null),
     );
@@ -576,8 +696,8 @@ class _InputSetorState extends State<InputSetor> with _Muat<InputSetor> {
     final sesi = namaSesiSekarang(hariIni, Data.sekarang().hour, t!.halaqah.kalender);
     return kerangka(
       bantuan: 'murojaah',
-      'Input Murojaah',
-      '${widget.namaGuru} · ${tglPanjang(hariIni)}',
+      ed != null ? 'Koreksi Murojaah' : 'Input Murojaah',
+      ed != null ? 'Setoran ${tglPanjang('${ed!['tanggal']}')}' : '${widget.namaGuru} · ${tglPanjang(hariIni)}',
       () => [
         _kepalaSantri(x),
         if (opsi.isEmpty)
@@ -585,24 +705,42 @@ class _InputSetorState extends State<InputSetor> with _Muat<InputSetor> {
         else ...[
           Kartu(judul: 'Hafalan yang disetor', anak: [
             _label('Juz'),
-            DropdownButton<int>(value: z, isExpanded: true, items: [for (final j in opsi) DropdownMenuItem(value: j, child: Text('Juz $j'))], onChanged: (v) => setState(() {
-                  juz = v;
-                  dari = 1;
-                  sampai = 5;
-                })),
-            _label('Dari halaman'),
-            Penghitung(nilai: d, min: 1, maks: maks, ganti: (v) => setState(() => dari = v)),
-            _label('Sampai halaman'),
-            Penghitung(nilai: sp, min: 1, maks: maks, ganti: (v) => setState(() => sampai = v)),
+            InputDecorator(
+              decoration: InputDecoration(
+                isDense: true,
+                contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+                filled: true,
+                fillColor: const Color(0xFFF7FAF8),
+                enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFFB9CCC1))),
+              ),
+              child: DropdownButtonHideUnderline(
+                child: DropdownButton<int>(value: z, isExpanded: true, items: [for (final j in opsi) DropdownMenuItem(value: j, child: Text('Juz $j'))], onChanged: (v) => setState(() {
+                      juz = v;
+                      dari = 1;
+                      sampai = 5;
+                    })),
+              ),
+            ),
+            const SizedBox(height: 4),
+            Row(children: [
+              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [_label('Dari halaman'), Penghitung(ringkas: true, nilai: d, min: 1, maks: maks, ganti: (v) => setState(() => dari = v))])),
+              const SizedBox(width: 10),
+              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [_label('Sampai halaman'), Penghitung(ringkas: true, nilai: sp, min: 1, maks: maks, ganti: (v) => setState(() => sampai = v))])),
+            ]),
             _kecil('${sp - d + 1} halaman · ${rentangAyat(z, (d - 1) * 15 + 1, sp * 15)}'),
           ]),
           Kartu(judul: 'Penilaian', anak: _penilaian('Nilai · KKM $kkm', lulus)),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 4),
+            child: _tombol('Simpan murojaah', () {
+              final isi = {'jenis': 'murojaah', 'tanggal': ed?['tanggal'] ?? hariIni, 'sesi': ed?['sesi'] ?? sesi, 'juz': z, 'halDari': d, 'halSampai': sp};
+              final pesan = lulus ? 'Murojaah tersimpan' : 'Nilai ${nilaiDari(salah)}, ulang murojaah';
+              ed != null ? _ubah(isi, 'Koreksi murojaah ${x.santri.nama}', pesan) : _simpan('m', isi, (_, __) => true, pesan);
+            }),
+          ),
         ],
+        if (ed == null) _riwayat(x, 'murojaah'),
       ],
-      tombol: opsi.isEmpty
-          ? null
-          : _tombol('Simpan murojaah', () => _simpan('m', {'jenis': 'murojaah', 'tanggal': hariIni, 'sesi': sesi, 'juz': z, 'halDari': d, 'halSampai': sp}, (_, __) => true,
-              lulus ? 'Murojaah tersimpan' : 'Nilai ${nilaiDari(salah)}, ulang murojaah')),
     );
   }
 
@@ -637,26 +775,26 @@ class _InputSetorState extends State<InputSetor> with _Muat<InputSetor> {
   }
 
   Widget _tasmi(SantriHafalan x) {
-    final h = x.h;
+    final h = ed == null ? x.h : hafalan(x.awal, [for (final r in x.setoran) if (r['id'] != ed!['id']) r]);
     final pilihan = [if (h.siapTasmi) h.aktif, ...h.belumTasmi];
-    final z = pilihan.contains(juz) ? juz! : pilihan.contains(widget.juz) ? widget.juz! : (pilihan.firstOrNull ?? h.aktif);
+    final z = ed != null ? (ed!['juz'] as num).toInt() : pilihan.contains(juz) ? juz! : pilihan.contains(widget.juz) ? widget.juz! : (pilihan.firstOrNull ?? h.aktif);
     final susulan = z != h.aktif;
     final nx = urutanJuzBerikut(h);
     final lulus = nilaiDari(salah) >= kkm;
     return kerangka(
       bantuan: 'tasmi',
-      'Tasmi\'',
-      'Juz $z · ${tglPanjang(hariIni)}',
+      ed != null ? 'Koreksi Tasmi\'' : 'Tasmi\'',
+      'Juz $z · ${tglPanjang(ed != null ? '${ed!['tanggal']}' : hariIni)}',
       () => [
         _kepalaSantri(x),
-        if (pilihan.isEmpty)
+        if (pilihan.isEmpty && ed == null)
           _kunci('Juz ${h.aktif} belum selesai (${h.baris} dari ${h.total} baris).')
         else ...[
-          if (pilihan.length > 1)
+          if (pilihan.length > 1 && ed == null)
             Kartu(judul: 'Juz yang ditasmi\'', anak: [
               Wrap(spacing: 6, children: [for (final j in pilihan) ChoiceChip(label: Text('Juz $j${j == h.aktif ? '' : ' (susulan)'}'), selected: j == z, onSelected: (_) => setState(() => juz = j))]),
             ]),
-          _kunci(susulan ? 'Tasmi\' susulan Juz $z. Hafalan juz berikutnya tetap berjalan.' : 'Juz berikutnya terbuka setelah tasmi\' lulus.'),
+          _kunci(susulan ? 'Tasmi\' susulan Juz $z. Hafalan juz berikutnya tetap berjalan.' : 'Juz berikutnya terbuka setelah tasmi\' lulus, atau pilih "Lewati tasmi\' dulu".'),
           Kartu(judul: 'Nilai tasmi\'', anak: [
             ..._penilaian('Nilai otomatis: 100 − ($salah × 3)\n${lulus ? (susulan ? 'Lulus' : nx != null ? 'Lulus, lanjut Juz $nx' : 'Lulus, khatam') : 'Belum lulus, ulang'}', lulus),
             _label('Penguji'),
@@ -664,11 +802,15 @@ class _InputSetorState extends State<InputSetor> with _Muat<InputSetor> {
             _label('Catatan'),
             TextField(controller: catatan, maxLines: 3, decoration: const InputDecoration(hintText: 'Misal: lancar, perhatikan mad')),
           ]),
+          if (ed == null && !susulan && h.siapTasmi)
+            OutlinedButton.icon(key: const Key('lewati'), onPressed: () => _lewati(x, nx), icon: const Icon(Icons.chevron_right), label: Text('Lewati tasmi\' dulu, lanjut Juz ${nx ?? 'berikutnya'}')),
         ],
       ],
-      tombol: pilihan.isEmpty
+      tombol: pilihan.isEmpty && ed == null
           ? null
-          : _tombol('Simpan nilai tasmi\'', () => _simpan('t', {'jenis': 'tasmi', 'tanggal': hariIni, 'juz': z, 'penguji': penguji.text, 'catatan': catatan.text},
+          : _tombol('Simpan nilai tasmi\'', () => ed != null
+              ? _ubah({'jenis': 'tasmi', 'tanggal': ed!['tanggal'], 'juz': z, 'penguji': penguji.text, 'catatan': catatan.text}, 'Koreksi tasmi\' ${x.santri.nama} Juz $z', 'Koreksi tasmi\' tersimpan')
+              : _simpan('t', {'jenis': 'tasmi', 'tanggal': hariIni, 'juz': z, 'penguji': penguji.text, 'catatan': catatan.text},
               (baru, _) => (baru.siapTasmi && baru.aktif == z) || baru.belumTasmi.contains(z),
               lulus ? (susulan ? 'Lulus! Tasmi\' Juz $z tercatat' : nx != null ? 'Lulus! Lanjut ke Juz $nx' : 'Lulus! Khatam 30 juz') : 'Nilai ${nilaiDari(salah)}, tasmi\' diulang')),
     );

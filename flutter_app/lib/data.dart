@@ -9,6 +9,7 @@ import 'package:flutter/foundation.dart';
 
 import 'absen.dart';
 import 'beranda.dart';
+import 'koreksi.dart';
 import 'data_web.dart';
 import 'logika.dart';
 import 'menu.dart';
@@ -173,6 +174,9 @@ class Data {
     }
   }
 
+  /// Staf yang sedang masuk (untuk hak koreksi dan riwayat perubahan).
+  static Pengguna? aktif;
+
   static Future<(String, Pengguna)> _muatStaf(String u) async {
     final q = await _tunggu(_db.collection('mk_staffEdit').where('username', isEqualTo: u).get());
     if (q.docs.isEmpty) throw GagalMasuk('Profil akun belum ada di database. Masuk sekali lewat web, atau hubungi Admin.');
@@ -184,7 +188,7 @@ class Data {
     final tab = tabStaf(peran, mengajar);
     return (
       q.docs.first.id,
-      Pengguna(
+      aktif = Pengguna(
         id: q.docs.first.id,
         wali: false,
         nama: (d['pendek'] ?? d['nama'] ?? u) as String,
@@ -276,7 +280,7 @@ class Data {
     final h = await muatHalaqah(idGuru);
     if (h == null) return null;
     final ids = [for (final s in h.santri) s.id];
-    final setoran = await _milikSantri('mk_setoran', ids);
+    final setoran = {for (final e in (await _milikSantri('mk_setoran', ids)).entries) e.key: {...e.value, 'id': e.key}};
     final tahsin = await _milikSantri('mk_tahsin', ids);
     final dataAwal = await _koleksi(_db.collection('mk_dataAwal'));
     final tahsinAwal = await _koleksi(_db.collection('mk_tahsinAwal'));
@@ -312,6 +316,64 @@ class Data {
       return null;
     }
   }
+
+  /// Peran yang boleh mengoreksi isian orang lain (PENGAWAS di src/s_koreksi.js).
+  static const _pengawas = ['mudir', 'admin', 'wadir_tahfidz', 'wadir_kurikulum', 'wadir_kesantrian'];
+  static bool bolehUbah(Dok r) => aktif != null && (r['guru'] == aktif!.id || r['oleh'] == aktif!.id || aktif!.peran.any(_pengawas.contains));
+
+  /// Koreksi ([baru] diisi) atau hapus ([baru] null) satu setoran, sekaligus mencatatnya di riwayat perubahan (mk_log),
+  /// dengan bentuk yang sama dengan web. false = tidak jadi: datanya sudah berubah, atau ada setoran yang lebih baru.
+  static Future<bool> koreksiSetoran(SantriHafalan s, Dok lama, Map<String, dynamic>? baru, String ket) async {
+    final id = '${lama['id']}';
+    final kini = await _koleksi(_db.collection('mk_setoran').where('santri', isEqualTo: s.santri.id));
+    final dok = kini[id];
+    if (dok == null || !sidikIsi(dok, lama) || !setoranTerakhir({...dok, 'id': id}, [for (final e in kini.entries) {...e.value, 'id': e.key}])) return false;
+    final batch = _db.batch();
+    final ref = _db.collection('mk_setoran').doc(id);
+    if (baru == null) {
+      batch.delete(ref);
+    } else {
+      batch.set(ref, baru);
+    }
+    _catat(batch, baru == null ? 'hapus' : 'ubah', id, ket, s,
+        pemilik: '${dok['guru'] ?? dok['oleh'] ?? ''}', beda: baru == null ? const [] : bedaSetoran(dok, baru), data: baru == null ? salinanHapus(dok) : null);
+    await _tunggu(batch.commit());
+    return true;
+  }
+
+  static void _catat(WriteBatch batch, String aksi, String id, String ket, SantriHafalan s, {String pemilik = '', List<Map<String, String>> beda = const [], Map<String, dynamic>? data}) {
+    batch.set(_db.collection('mk_log').doc(idBaru('l')), {
+      'aksi': aksi,
+      'col': 'setoran',
+      'id': id,
+      'ket': ket.length > 200 ? ket.substring(0, 200) : ket,
+      'pemilik': pemilik,
+      'santri': s.santri.id,
+      'pondok': pondokSantri({'kelas': s.santri.kelas}),
+      'beda': beda.take(40).toList(),
+      'nBeda': beda.length,
+      if (data != null) 'data': data,
+      'oleh': aktif!.id,
+      'ts': DateTime.now().millisecondsSinceEpoch,
+    });
+  }
+
+  /// "Lewati tasmi' dulu": juz tetap tercatat belum ditasmi'.
+  static Future<bool> lewatiTasmi(SantriHafalan s, String tanggal, String guru, String ket) async {
+    final kini = urutWaktu((await _koleksi(_db.collection('mk_setoran').where('santri', isEqualTo: s.santri.id))).values);
+    final h = hafalan(s.awal, kini);
+    if (!h.siapTasmi || h.aktif != s.h.aktif) return false;
+    final batch = _db.batch();
+    batch.set(_db.collection('mk_setoran').doc(idBaru('lt')), {'santri': s.santri.id, 'jenis': 'lewatiTasmi', 'tanggal': tanggal, 'juz': h.aktif, 'guru': guru, 'ts': DateTime.now().millisecondsSinceEpoch});
+    _catat(batch, 'tambah', '', ket, s);
+    await _tunggu(batch.commit());
+    return true;
+  }
+
+  static Future<void> simpanRencana(String sid, String pekan, int baris, List<int> murojaah) => _tunggu(_db.collection('mk_rencana').doc('${sid}_$pekan')
+      .set({'santri': sid, 'pekan': pekan, 'baris': baris, 'murojaah': murojaah, 'oleh': aktif!.id, 'ts': DateTime.now().millisecondsSinceEpoch}));
+
+  static Future<void> pakaiUsulan(String sid, String pekan) => _tunggu(_db.collection('mk_rencana').doc('${sid}_$pekan').delete());
 
   static DocumentReference<Map<String, dynamic>> _refAbsen(Halaqah h, String sesi) =>
       _db.collection('mk_absenHalaqah').doc('${h.id}_${ymd(h.tanggal)}_$sesi');
