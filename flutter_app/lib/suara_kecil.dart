@@ -21,5 +21,11 @@ abstract final class SuaraKecil {
 
   static Future<bool> putarBerkas(String jalan) => putar(Uri.file(jalan));
 
+  /// Menunggu suara yang sedang diputar selesai atau dihentikan.
+  static Future<void> habis() async {
+    final p = _p;
+    if (p != null) await p.playerStateStream.firstWhere((x) => !x.playing || x.processingState == ProcessingState.completed || x.processingState == ProcessingState.idle);
+  }
+
   static void henti() => _p?.stop();
 }

@@ -13,7 +13,6 @@ import 'package:url_launcher/url_launcher.dart';
 
 import 'alat_layar.dart';
 import 'bagian.dart';
-import 'gaya.dart';
 import 'kajian.dart';
 import 'layar_video.dart' show DeretKategori, FiqihDariJudul, KerangkaKajian, KotakCari;
 import 'tema.dart';
