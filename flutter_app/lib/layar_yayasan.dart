@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import 'alat_layar.dart';
 import 'data.dart';
+import 'data_web.dart';
 import 'evaluasi.dart';
 import 'gaya.dart';
 import 'laporan.dart';

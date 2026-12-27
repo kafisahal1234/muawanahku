@@ -53,7 +53,7 @@ class _LayarPantauanState extends State<LayarPantauan> {
       );
 
   List<Widget> _isi(BuildContext context) {
-    final pondok = pil == 'all' ? lingkup : [pil], rg = p.rg, rh = L.rentangHitung(p.rg);
+    final pondok = pil == 'all' ? lingkup : [pil], rh = L.rentangHitung(p.rg);
     Dok? s(Dok x) => switch (L.santri(x['santri'])) { final Dok a when pondok.contains(L.pondokSantriDok(a)) => a, _ => null };
     final luar = [for (final i in L.izinAktif()) if (s(i) != null) i]..sort((a, b) => L.terlambat(a) != L.terlambat(b) ? (L.terlambat(a) ? -1 : 1) : '${a['kembali']}'.compareTo('${b['kembali']}'));
     final telat = luar.where(L.terlambat).length;

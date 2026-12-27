@@ -10,6 +10,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 
 import 'absen.dart';
+import 'akun_wali.dart';
 import 'beranda.dart';
 import 'harian.dart';
 import 'koreksi.dart';
@@ -187,6 +188,49 @@ class Data {
       if (e.code == 'permission-denied') throw GagalMasuk(pesanDitolak);
       rethrow;
     }
+  }
+
+  /// Sandi atau username akun sendiri baru diganti: sesi HP ini ikut diperbarui supaya tidak terkeluar.
+  static Future<void> perbaruiSesi(String u, String sidikBaru) async {
+    if (Toko.i._uji) return;
+    await _tulisSesi({'jenis': 'staff', 'u': u, 'h': sidikBaru, 'sid': aktif!.id}, 'Sesi belum bisa diperbarui. Masuk lagi dengan sandi baru.');
+  }
+
+  static final _foto = <String, Future<String?>>{};
+
+  /// Foto profil: id staf, atau "s_<id santri>". Dibaca sekali per foto.
+  static Future<String?> fotoProfil(String id, {bool ulang = false}) {
+    if (ulang) _foto.remove(id);
+    return _foto[id] ??= () async {
+      if (Toko.i._uji) return L.get('profil', id)?['foto'] as String?;
+      try {
+        return (await _tunggu(_db.collection('mk_profil').doc(id).get())).data()?['foto'] as String?;
+      } catch (e) {
+        debugPrint('foto $id: $e');
+        _foto.remove(id);
+        return null;
+      }
+    }();
+  }
+
+  /// Dokumen terbaru sebuah koleksi, dibaca sekali saat layarnya dibuka (dengarTerbaru di web).
+  static Future<List<Dok>> terbaru(String kol, String urut, int maks) async {
+    if (Toko.i._uji) return [...L.all(kol)]..sort((a, b) => ((b[urut] ?? 0) as num).compareTo((a[urut] ?? 0) as num));
+    final q = await _tunggu(_db.collection('mk_$kol').orderBy(urut, descending: true).limit(maks).get());
+    return [for (final d in q.docs) {...(Toko._polos(d.data()) as Map).cast<String, dynamic>(), 'id': d.id}];
+  }
+
+  /// Dokumen dengan [kolom] bernilai salah satu dari [nilai].
+  static Future<List<Dok>> cari(String kol, String kolom, List<Object> nilai) async {
+    if (Toko.i._uji) return [for (final d in L.all(kol)) if (nilai.contains(d[kolom])) d];
+    final q = await _tunggu(_db.collection('mk_$kol').where(kolom, whereIn: nilai).get());
+    return [for (final d in q.docs) {...(Toko._polos(d.data()) as Map).cast<String, dynamic>(), 'id': d.id}];
+  }
+
+  static Future<Dok?> satu(String kol, String id) async {
+    if (Toko.i._uji) return L.get(kol, id);
+    final d = await _tunggu(_db.collection('mk_$kol').doc(id).get());
+    return d.exists ? {...(Toko._polos(d.data()) as Map).cast<String, dynamic>(), 'id': id} : null;
   }
 
   /// Staf yang sedang masuk (untuk hak koreksi dan riwayat perubahan).

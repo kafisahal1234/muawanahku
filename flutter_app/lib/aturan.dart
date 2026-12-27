@@ -162,7 +162,7 @@ abstract final class L {
   static List<Dok> get daftarSantri => _ingat('santri', () {
         final hq = {for (final h in daftarHalaqah) h['id']};
         final l = <Dok>[
-          for (final s in all('santriEdit'))
+          for (final s in [for (final x in all('santriEdit')) if (x['id'] != _intip?['id']) x, if (_intip != null) _intip!])
             if (s['hapus'] != true)
               {
                 ...s,
@@ -173,6 +173,23 @@ abstract final class L {
         ];
         return l..sort((a, b) => '${a['nama']}'.toLowerCase().compareTo('${b['nama']}'.toLowerCase()));
       });
+  static Dok? _intip;
+
+  /// Menghitung [f] seolah data santri ini berisi [s] (mis. kelas sebelum naik), tanpa mengubah apa pun.
+  static T intip<T>(Dok s, T Function() f) {
+    final lama = {..._simpan};
+    _intip = {...s}..remove('hapus');
+    _simpan.clear();
+    try {
+      return f();
+    } finally {
+      _intip = null;
+      _simpan
+        ..clear()
+        ..addAll(lama);
+    }
+  }
+
   static Dok? santri(Object? id) => _ingat('petaSantri', () => {for (final s in daftarSantri) s['id']: s})[id];
   static String namaSantri(Object? id) => _s(santri(id)?['nama'] ?? '(santri sudah dihapus)');
   static List<Dok> santriKelas(String k) => [for (final s in daftarSantri) if (s['kelas'] == k) s];
