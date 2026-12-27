@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v20.9", tgl: "27 Des 2026", penting: true,
+    staf: ["Beranda di HP lebih lega, dan tugas hari ini tersusun menurut jam.", "Tugas terdekat selalu ada di bagian bawah Beranda. Absen halaqah bisa diisi langsung dari sana: ketuk hanya santri yang tidak hadir, lalu Simpan.", "Saat Beranda digulir, waktu sholat berikutnya tetap terlihat di atas.", "Video dan artikel di Beranda kini digulir ke bawah, dalam dua tab."],
+    wali: ["Beranda di HP lebih lega dan lebih mudah dibaca.", "Saat Beranda digulir, waktu sholat berikutnya tetap terlihat di atas.", "Video dan artikel di Beranda kini digulir ke bawah, dalam dua tab."] },
   { v: "v20.8", tgl: "26 Des 2026", penting: false,
     staf: ["Nama pemberi infaq kini muncul sebentar di bagian bawah lalu hilang sendiri, tidak lagi menetap di Beranda."],
     wali: ["Nama pemberi infaq kini muncul sebentar di bagian bawah lalu hilang sendiri, tidak lagi menetap di Beranda."] },
