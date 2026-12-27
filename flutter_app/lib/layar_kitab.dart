@@ -284,7 +284,12 @@ class _IsiMaktabahState extends State<IsiMaktabah> {
     } catch (e) {
       debugPrint('cari kitab: $e');
     }
-    if (mounted && q.trim() == kunci) setState(() => (mencari, dalam) = (false, hasil));
+    if (mounted && q.trim() == kunci) {
+      setState(() {
+        mencari = false;
+        dalam = hasil;
+      });
+    }
   }
 
   List<Widget> _hasil(WarnaQuran w) {
@@ -424,7 +429,11 @@ class _IsiMaktabahState extends State<IsiMaktabah> {
       KotakCariKitab(
         contoh: 'Judul, pengarang, atau kalimat di kitab',
         w: w,
-        ubah: (v) => setState(() => (q, dalam, mencari) = (v, null, false)),
+        ubah: (v) => setState(() {
+          q = v;
+          dalam = null;
+          mencari = false;
+        }),
         kirim: (v) => v.trim().length > 2 ? _cariDalam() : null,
       ),
       if (q.trim().length >= 2)
