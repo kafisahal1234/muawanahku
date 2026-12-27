@@ -192,6 +192,8 @@ void main() {
     expect(koreksi['salah'], 1);
     expect(koreksi['ts'], m['ts']);
     expect((koreksi['diubah'] as Map)['oleh'], 'yudistira');
+    // tunggu layar selesai membaca ulang (nilai jadi 97)
+    await tunggu(t, find.text('Lulus · 97'));
     await bukaRiwayat();
     await t.tap(find.byKey(const Key('koreksi-hapus')));
     await tunggu(t, find.byKey(const Key('ya')));
