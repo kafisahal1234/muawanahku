@@ -20,6 +20,7 @@ import 'layar_kesantrian.dart';
 import 'layar_artikel.dart';
 import 'layar_fiqih.dart';
 import 'layar_video.dart';
+import 'layar_wali.dart';
 import 'layar_mapel.dart';
 import 'layar_master.dart';
 import 'layar_mutabaah.dart';
@@ -194,7 +195,11 @@ class _LayarUtamaState extends State<LayarUtama> {
   @override
   void initState() {
     super.initState();
-    if (widget.p.wali) return;
+    if (widget.p.wali) {
+      bacaUrutan(widget.p.id).then((u) => mounted ? setState(() => urutan = u) : null);
+      Data.muatKartu(widget.p.id).then((k) => mounted ? setState(() => kartu = k) : null);
+      return;
+    }
     BacaLaporan.i
       ..addListener(_segar)
       ..muat();
@@ -284,6 +289,12 @@ class _LayarUtamaState extends State<LayarUtama> {
       _pergi(const LayarCekSehat());
     } else if (!widget.p.wali && menu == 'Ujian Iqro\'') {
       _pergi(const LayarUjianIqra());
+    } else if (widget.p.wali && menu == 'Izin') {
+      _pergi(const LayarIzinWali());
+    } else if (widget.p.wali && menu == 'Hafalan') {
+      _pergi(const LayarHafalanAnanda());
+    } else if (widget.p.wali && menu == 'Ananda') {
+      _pergi(const LayarAnanda());
     } else if (menu == 'Al-Qur\'an') {
       _pergi(const LayarQuran());
     } else if (menu == 'Tafsir' || menu == 'Terjemah & Tafsir') {
@@ -437,7 +448,7 @@ class _LayarUtamaState extends State<LayarUtama> {
   }
 
   void _pilihTab(String t) {
-    if (t != 'Beranda' && t != 'Akun') return const ['Pantauan', 'Kalender', 'Data Master', 'Tim', 'Daftar Akun'].contains(t) ? _buka(t) : _belum(t);
+    if (t != 'Beranda' && t != 'Akun') return const ['Hafalan', 'Ananda', 'Pantauan', 'Kalender', 'Data Master', 'Tim', 'Daftar Akun'].contains(t) ? _buka(t) : _belum(t);
     setState(() {
       tab = t;
       ringkasKepala = false;
@@ -468,10 +479,21 @@ class _LayarUtamaState extends State<LayarUtama> {
         tampil: tampil,
         angka: angka,
         ketuk: (m) => m.label == 'Lainnya' ? setState(() => semua = true) : _buka(m.label),
-        atur: p.wali ? null : _atur,
+        atur: _atur,
       ),
       SpandukInfaq(buka: _infaq),
-      if (!p.wali) ...[
+      if (p.wali) ...[
+        pemisahBagian,
+        KartuAnanda(keTab: _pilihTab),
+        pemisahBagian,
+        KartuHariIni(buka: _buka),
+        pemisahBagian,
+        KartuKuis(skor: kartu?.skor, buka: () => _belum('Games Islami')),
+        if (kartu != null && (kartu!.video.isNotEmpty || kartu!.artikel.isNotEmpty)) ...[
+          pemisahBagian,
+          KartuKajian(video: kartu!.video, artikel: kartu!.artikel, buka: _buka),
+        ],
+      ] else ...[
         pemisahBagian,
         if (isi != null && isi!.tugas.isNotEmpty) ...[
           BagianTugas(
@@ -491,7 +513,7 @@ class _LayarUtamaState extends State<LayarUtama> {
                 ? const Center(child: CircularProgressIndicator(semanticsLabel: 'Memuat tugas hari ini'))
                 : Column(children: [Text(galatBeranda, textAlign: TextAlign.center), const SizedBox(height: 8), FilledButton.tonal(onPressed: _muatBeranda, child: const Text('Coba lagi'))]),
           ),
-        KartuHariIni(buka: _belum),
+        KartuHariIni(buka: _buka),
         pemisahBagian,
         KartuKuis(skor: kartu?.skor, buka: () => _belum('Games Islami')),
         if (_laporanBaru.isNotEmpty) KartuLaporan(laporan: _laporanBaru, buka: () => _buka('Laporan')),

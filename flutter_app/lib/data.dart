@@ -234,7 +234,7 @@ class Data {
     return d.exists ? {...(Toko._polos(d.data()) as Map).cast<String, dynamic>(), 'id': id} : null;
   }
 
-  /// Staf yang sedang masuk (untuk hak koreksi dan riwayat perubahan).
+  /// Akun yang sedang masuk (untuk hak koreksi dan riwayat perubahan). Wali: id w_<santri>, tanpa peran.
   static Pengguna? aktif;
 
   static Future<(String, Pengguna)> _muatStaf(String u) async {
@@ -273,7 +273,7 @@ class Data {
     if (santri == null) throw GagalMasuk('Username atau kata sandi salah.');
     final d = (await _tunggu(_db.collection('mk_santriEdit').doc(santri).get())).data() ?? const {};
     final kelas = d['kelas'];
-    return Pengguna(
+    return aktif = Pengguna(
       id: 'w_$santri',
       wali: true,
       nama: (d['panggilan'] ?? d['nama'] ?? 'Ananda') as String,

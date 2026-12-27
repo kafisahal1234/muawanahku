@@ -2,7 +2,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:muawanahqu/berkas.dart';
+import 'package:muawanahqu/coretan_kitab.dart';
 import 'package:muawanahqu/fiqih.dart';
+import 'package:muawanahqu/hp.dart';
 import 'package:muawanahqu/layar_fiqih.dart';
 import 'package:muawanahqu/maktabah.dart';
 import 'package:muawanahqu/tanya.dart';
@@ -67,6 +69,7 @@ void main() {
   testWidgets('bertanya, membaca jawaban, menyimpan', (t) async {
     await Fiqih.muat();
     await Tanya.muat();
+    await Hp.tulis('mq:paham-bukan-fatwa:${Coretan.pelaku}', null);
     final s = Fiqih.soal.firstWhere((s) => s.bab == 'puasa');
     await tampil(t, const LayarFiqih(tab: 0));
     await t.enterText(find.byKey(const Key('isi-tanya')), s.tanya);

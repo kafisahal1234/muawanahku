@@ -392,7 +392,8 @@ class _LayarMainTajwidState extends State<LayarMainTajwid> {
   }
 
   Widget _pembuka(WarnaQuran w) {
-    final (judul, ar, ket, langkah) = _awal[widget.jenis]!, r = MajuTajwid.skor(widget.jenis);
+    final (judul, ar, ket, langkah) = _awal[widget.jenis]!;
+    final r = MajuTajwid.skor(widget.jenis);
     return ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 32), children: [
       Center(child: Container(width: 116, height: 116, alignment: Alignment.center, decoration: BoxDecoration(color: WarnaQuran.tombol.withValues(alpha: .15), shape: BoxShape.circle), child: Text(ar, textScaler: TextScaler.noScaling, style: gayaArab.copyWith(fontSize: 34, height: 1.7, color: w.sorot)))),
       const SizedBox(height: 14),

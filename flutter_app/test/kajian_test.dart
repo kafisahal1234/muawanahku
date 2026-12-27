@@ -20,7 +20,7 @@ void main() {
     Toko.i.isiUji({
       'video': {
         'daftar': {'item': [
-          for (var i = 0; i < 30; i++) {'i': vid(i), 'j': i < 4 ? 'Kajian Fiqih Shalat Part ${4 - i}: rukun dan syaratnya' : 'Kajian contoh nomor $i tentang adab menuntut ilmu dan menjaga shalat berjamaah', 's': i.isEven ? 'nu' : 'uah', 'k': kat[i < 4 ? 1 : i % kat.length], 't': kini - i * 7200000},
+          for (var i = 0; i < 30; i++) {'i': vid(i), 'j': i < 4 ? 'Kajian Fiqih Shalat Part ${4 - i}: rukun dan syaratnya' : 'Kajian contoh nomor $i tentang adab menuntut ilmu dan menjaga shalat berjamaah', 's': i < 4 || i.isEven ? 'nu' : 'uah', 'k': kat[i < 4 ? 1 : i % kat.length], 't': kini - i * 7200000},
         ]},
         'manual': {'item': [{'i': vid(90), 'j': 'Pilihan contoh', 's': 'admin', 'sn': 'Channel Contoh', 'k': 'tajwid', 't': kini, 'm': 1, 'p': 1}], 'sembunyi': [vid(9)]},
       },

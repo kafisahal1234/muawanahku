@@ -328,8 +328,8 @@ class LayarBap extends StatelessWidget {
         sub: () => L.get('bap', id) == null ? '' : L.fmtTgl('${L.get('bap', id)!['tanggal']}'),
         kunciIsi: const Key('bap-isi'),
         isi: (context) {
-          final b = L.get('bap', id), s = L.santri(b?['santri']);
-          if (b == null || s == null || !bolehBap(s)) return const [Keadaan('Data tidak ditemukan.')];
+          final b = L.get('bap', id), s = L.santri(b?['santri']), wali = Data.aktif!.wali;
+          if (b == null || s == null || !(wali || bolehBap(s))) return const [Keadaan('Data tidak ditemukan.')];
           Widget ttd(String l, Object? v) => Expanded(child: Column(children: [SizedBox(height: 70, child: gambarSimpan(v, tinggi: 70, label: 'Tanda tangan $l')), const Divider(), Text(l, style: const TextStyle(fontSize: 12.5, color: Warna.redup))]));
           return [
             Kartu(anak: [
@@ -350,6 +350,7 @@ class LayarBap extends StatelessWidget {
               Row(children: [ttd('Santri', b['ttdSantri']), const SizedBox(width: 16), ttd('Petugas', b['ttdPetugas'])]),
               Text('Dicatat oleh ${L.pendek(b['oleh'])}${b['diubah'] != null ? ' · dikoreksi ${L.pendek((b['diubah'] as Map)['oleh'])}' : ''}', style: const TextStyle(fontSize: 12.5, color: Warna.redup)),
             ]),
+            if (!wali) ...[
             Kartu(judul: 'Surat otomatis', kanan: Pil('${suratUntukBap(b).length} surat', nada: 'gold'), anak: [
               for (final (k, n, t) in suratUntukBap(b)) BarisDaftar(judul: n, ket: '$t · No. ${nomorBap(b, k == 'bap' ? 'BAP' : k == 'pemberitahuan' ? 'PP' : k == 'sp' ? 'SP-${tindakanId((b['tindakan'] as Map?)?['jenis']).ke}' : k == 'skorsing' ? 'SKR' : 'PSO')}', ikon: Icons.description_outlined),
               const Catatan('Lembar surat ukuran A4 untuk dicetak masih dibuka lewat web.'),
@@ -357,6 +358,7 @@ class LayarBap extends StatelessWidget {
             TombolUtama(teks: 'Kabari wali lewat WhatsApp', ikon: Icons.chat_outlined, ketuk: () => bukaWa(context, s['hpWali'], pesanBap(s, b))),
             const SizedBox(height: 10),
             TombolKoreksi(col: 'bap', rec: b, label: 'Ubah / hapus BAP ini'),
+            ],
           ];
         },
       );
