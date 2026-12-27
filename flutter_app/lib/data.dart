@@ -16,9 +16,12 @@ import 'koreksi.dart';
 import 'data_web.dart';
 import 'logika.dart';
 import 'menu.dart';
+import 'mutabaah.dart';
 import 'rencana.dart';
 import 'tahfidz.dart';
 import 'waktu.dart';
+
+part 'data_asrama.dart';
 
 class Pengguna {
   Pengguna({this.id = '', required this.wali, required this.nama, required this.keterangan, required this.menu, required this.tab, this.peran = const [], this.pondok, this.mudirPondok});

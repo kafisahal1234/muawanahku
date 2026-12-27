@@ -22,7 +22,7 @@ void main() {
     }
     await ikat.takeScreenshot(nama);
     // layar utuh HP (dengan jam & baterai) dipotret dari komputer penguji, lihat uji/jalan.sh
-    if (const ['2-beranda-staf', '6-tahfidz', '8-ziyadah-input'].contains(nama)) {
+    if (const ['2-beranda-staf', '2g-lembar-absen', '11b-mutabaah', '11c-ceklis'].contains(nama)) {
       debugPrint('FOTO_HP hp-$nama');
       for (var i = 0; i < 40; i++) {
         await t.pump(const Duration(milliseconds: 100));
@@ -271,6 +271,58 @@ void main() {
     await t.tap(find.byKey(const Key('infaq-kirim')));
     await tunggu(t, find.byKey(const Key('infaq-selesai')));
     await t.tap(find.byKey(const Key('infaq-selesai')));
+    await tunggu(t, find.byKey(const Key('nama')));
+
+    // Asrama Saya: isi mutaba'ah, koreksi, hapus (tercatat di mk_log), lalu centang ceklis.
+    ScaffoldMessenger.of(t.element(find.byKey(const Key('beranda')))).clearSnackBars();
+    await geser(find.text('Asrama Saya'), 250);
+    await t.tap(find.text('Asrama Saya'));
+    await tunggu(t, find.byKey(const Key("menu-Mutaba'ah")));
+    await gambar(t, '11-asrama');
+    await t.tap(find.byKey(const Key("menu-Mutaba'ah")));
+    await tunggu(t, find.byKey(const Key('mut-simpan')));
+    await gambar(t, '11b-mutabaah');
+    await t.tap(find.byKey(const Key('mut-simpan')));
+    await tunggu(t, find.textContaining('tersimpan'));
+    final mut = (await FirebaseFirestore.instance.collection('mk_mutabaah').where('tanggal', isEqualTo: '2027-01-11').get()).docs.single;
+    expect(mut.data().keys.toSet(), {'santri', 'tanggal', 'ibadah', 'adab', 'guru', 'ts'});
+    ScaffoldMessenger.of(t.element(find.byKey(const Key('mut-daftar')))).clearSnackBars();
+    await t.pump(const Duration(milliseconds: 500));
+    await t.tap(find.byKey(Key('mut-${mut['santri']}')));
+    await tunggu(t, find.byKey(const Key('mut-sudah')));
+    Future<void> gulirMut(Key k) async {
+      await t.scrollUntilVisible(find.byKey(k), 250, scrollable: find.descendant(of: find.byKey(const Key('mut-daftar')), matching: find.byType(Scrollable)).first);
+      await t.pump(const Duration(milliseconds: 300));
+    }
+
+    await gulirMut(const Key('mut-ubah'));
+    await t.tap(find.byKey(const Key('mut-ubah')));
+    await tunggu(t, find.byKey(const Key('mut-simpan')));
+    await t.tap(find.byKey(const Key('mut-simpan')));
+    await tunggu(t, find.text("Mutaba'ah diperbarui"));
+    ScaffoldMessenger.of(t.element(find.byKey(const Key('mut-daftar')))).clearSnackBars();
+    await t.pump(const Duration(milliseconds: 500));
+    await gulirMut(const Key('mut-hapus'));
+    await t.tap(find.byKey(const Key('mut-hapus')));
+    await tunggu(t, find.byKey(const Key('ya')));
+    await t.tap(find.byKey(const Key('ya')));
+    await tunggu(t, find.text("Mutaba'ah dihapus"));
+    expect((await FirebaseFirestore.instance.collection('mk_mutabaah').where('tanggal', isEqualTo: '2027-01-11').get()).docs, isEmpty);
+    final logMut = (await FirebaseFirestore.instance.collection('mk_log').where('col', isEqualTo: 'mutabaah').get()).docs;
+    expect(logMut.map((d) => d['aksi']).toSet(), {'ubah', 'hapus'});
+    await kembali(t);
+    await tunggu(t, find.byKey(const Key('menu-Ceklis Musyrif')));
+    await t.tap(find.byKey(const Key('menu-Ceklis Musyrif')));
+    await tunggu(t, find.byKey(const Key('ceklis-bangun')));
+    await t.tap(find.byKey(const Key('ceklis-bangun')));
+    await tunggu(t, find.text('Tersimpan'));
+    await gambar(t, '11c-ceklis');
+    final kh = (await FirebaseFirestore.instance.collection('mk_khidmah').doc('yudistira_2027-01-11').get()).data()!;
+    expect(kh.keys.toSet(), {'musyrif', 'asrama', 'tanggal', 'cek', 'ts', 'ubah'});
+    expect(kh['cek'], contains('bangun'));
+    await kembali(t);
+    await tunggu(t, find.byKey(const Key("menu-Mutaba'ah")));
+    await kembali(t);
     await tunggu(t, find.byKey(const Key('nama')));
     await keluar(t);
 

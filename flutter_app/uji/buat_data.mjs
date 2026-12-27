@@ -13,7 +13,9 @@ const svg = (L, a, b) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2
   return k === "w" ? garis("#fff", 1.9) : k === "s" ? garis(b, 1.9) : k === "gs" ? garis("#F2B12B", 1.9) : k[0] === "~" ? garis(k.slice(1), w || 1)
     : `<path d="${d}" fill="${k[0] === "#" ? k : k === "a" ? a : k === "b" ? b : "#F6B92E"}"/>`;
 }).join("") + "</svg>";
-const pakai = { quranI: "teal", tafsirI: "teal", doaI: "teal", jamI: "teal", tajwidI: "teal", fiqihI: "teal", artikelI: "teal", videoI: "teal", bookopen: ["emerald", "blue"], checksq: "emerald", repeat: "teal", layers: ["indigo", "green", "blue", "orange", "purple"], mic: "orange", chart: "teal", briefcase: "slate", edit: "coral", calendar: "orange", shield: "coral", users: ["coral", "blue", "teal"], award: ["gold", "indigo"], sliders: "emerald", sehat: "emerald", grid: "slate", home: "coral", cal2: "pink", grafik: "indigo", target: ["indigo", "coral"], bintang: "gold", hati: "coral", pintu: "orange", lainnya: "emerald", clipboard: "emerald", bukuslate: ["slate"] };
+const pakai = { quranI: "teal", tafsirI: "teal", doaI: "teal", jamI: "teal", tajwidI: "teal", fiqihI: "teal", artikelI: "teal", videoI: "teal", bookopen: ["emerald", "blue"], checksq: "emerald", repeat: "teal", layers: ["indigo", "green", "blue", "orange", "purple"], mic: "orange", chart: "teal", briefcase: "slate", edit: "coral", calendar: "orange", shield: "coral", users: ["coral", "blue", "teal"], award: ["gold", "indigo"], sliders: "emerald", sehat: "emerald", grid: "slate", home: "coral", cal2: "pink", grafik: "indigo", target: ["indigo", "coral"], bintang: "gold", hati: "coral", pintu: "orange", lainnya: "emerald", clipboard: "emerald", bukuslate: ["slate"], door: "coral", user: "blue" };
+// warna tambahan untuk menu Asrama
+for (const [n, w] of [["checksq", "teal"], ["sehat", "teal"], ["chart", "purple"], ["grafik", "green"], ["edit", "slate"]]) pakai[n] = [...new Set([].concat(pakai[n] || [], w))];
 let o = "// DIBUAT OTOMATIS oleh uji/buat_data.mjs dari src/ikon.js dan src/waktu.js. Jangan diubah dengan tangan.\n\nconst ikonSvg = <String, String>{\n";
 for (const [n, w] of Object.entries(pakai)) {
   const nama = n === "bukuslate" ? "bookopen" : n, L = DUO[PETA[nama] || nama];
@@ -39,7 +41,7 @@ o += "const namaSurah = <String>[" + D.surah.map(q).join(", ") + "];\n";
 o += "const jumlahAyat = <int>[" + D.ayah.join(", ") + "];\n";
 o += "const halamanMushaf = <List<int>>[\n" + D.pages.map(p => `[${p.join(",")}]`).join(",\n") + ",\n];\n";
 const BL = new Function(bersih(baca("src/bantuan_layar.js")) + "\nreturn BANTUAN_LAYAR")();
-o += "\n/// isi tombol \"?\" tiap layar (src/bantuan_layar.js)\nconst bantuanLayar = <String, (String, List<String>)>{\n" + ["tahfidz", "absenHalaqah", "setorList", "ziyadah", "murojaah", "manzilList", "manzil", "tasmiList", "tasmi"].map(k => `  ${q(k)}: (${q(BL[k][0])}, [${BL[k][1].map(q).join(", ")}]),\n`).join("") + "};\n";
+o += "\n/// isi tombol \"?\" tiap layar (src/bantuan_layar.js)\nconst bantuanLayar = <String, (String, List<String>)>{\n" + ["tahfidz", "absenHalaqah", "setorList", "ziyadah", "murojaah", "manzilList", "manzil", "tasmiList", "tasmi", "mutabaah", "khidmah", "asramaSaya", "izinCatatan"].filter(k => BL[k]).map(k => `  ${q(k)}: (${q(BL[k][0])}, [${BL[k][1].map(q).join(", ")}]),\n`).join("") + "};\n";
 const ui = baca("src/ui.js"), iP = ui.indexOf("const P = {"), Pg = new Function(ui.slice(iP, ui.indexOf("\n};", iP) + 3) + "\nreturn P")();
 o += "\n/// ikon garis (src/ui.js)\nconst ikonGaris = <String, String>{\n" + ["home", "search", "kabar", "clock", "user", "bell", "sliders", "calendar", "users", "heart", "bookopen", "eye", "grid", "star", "check"].filter(k => Pg[k]).map(k => `  ${q(k)}: ${q(Pg[k])},\n`).join("") + "};\n";
 const lb = new Function(bersih(baca("src/libur.js")) + "\nreturn SETELAN_DEFAULT")();
@@ -47,6 +49,13 @@ o += `\nconst setelanBawaan = <String, String>{'ganjilMulai': '${lb.ganjilMulai}
 o += "\nconst jamBawaan = <String, (String, String)>{\n" + D.jam.map(j => `  ${q(j.id)}: (${q(j.nama)}, ${q(j.mulai)}),\n`).join("") + "};\n";
 o += "const mapelBawaan = <String, String>{\n" + D.mapel.map(m => `  ${q(m.id)}: ${q(m.nama)},\n`).join("") + "};\n";
 o += "const jadwalBawaan = <Map<String, Object>>[\n" + D.jadwal.map(j => `  {${["id", "hari", "jam", "kelas", "mapel", "guru"].map(k => `${q(k)}: ${q(j[k])}`).join(", ")}},\n`).join("") + "];\n";
+// ---- mutaba'ah dan Ceklis Musyrif: teks butirnya sama persis dengan web
+const kh = baca("src/s_khidmah.js"), iK = kh.indexOf("export const KHIDMAH = [");
+const KH = new Function(bersih(kh.slice(iK, kh.indexOf("\n];", iK) + 3)) + "\nreturn KHIDMAH")();
+o += "\nconst butirIbadah = <String>[" + D.ibadah.map(q).join(", ") + "];\n";
+o += "const butirAdab = <String>[" + D.adab.map(q).join(", ") + "];\n";
+o += "/// butir ibadah yang terisi dari absen halaqah: indeks → sesi\nconst ibadahDariHalaqah = <int, String>{" + Object.entries(D.auto).filter(([, v]) => v[0] === "halaqah").map(([i, v]) => `${i}: ${q(v[1])}`).join(", ") + "};\n";
+o += "\n/// Ceklis Musyrif: (judul kelompok, [(id, teks, keterangan)])\nconst kelompokCeklis = <(String, List<(String, String, String)>)>[\n" + KH.map(g => `  (${q(g.judul)}, [${g.butir.map(b => `(${q(b.id)}, ${q(b.t)}, ${q(b.ket || "")})`).join(", ")}]),\n`).join("") + "];\n";
 fs.writeFileSync(R + "flutter_app/lib/data_web.dart", o);
 
 // ---- acuan uji: jadwal sholat & tanggal Hijriah hasil kode web
