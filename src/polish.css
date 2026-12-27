@@ -9085,6 +9085,7 @@ html[data-tema=gelap] .bb-isi .inf-kartu{background:#F7C552;color:#3E2703}
 
 /* tugas hari ini: garis waktu */
 .bb-isi .tg-kepala span{color:var(--bb-redup)}
+.bb-isi .tg-kepala,.bb-isi .tg-bilah{padding-inline:0;margin-inline:0}
 .bb-isi .tg-bilah i{background:var(--bb-garis)}.bb-isi .tg-bilah i.ok:after{background:#0E8F52}
 .bb-isi .tg-kartu.beres{background:var(--bb-dasar)}
 .bb-isi .tg-row{gap:0;min-height:56px;padding:0;position:relative}
@@ -9196,7 +9197,7 @@ html .bnav.bnav-wa:not(.tm-nav) button{gap:1px!important;border-radius:14px!impo
 html .bnav.bnav-wa:not(.tm-nav) button.on{background:none!important;color:var(--bb-hijau)!important}
 html .bnav.bnav-wa:not(.tm-nav) button>i,html .bnav.bnav-wa:not(.tm-nav) .fab{width:56px!important;height:30px!important;border-radius:15px!important}
 html .bnav.bnav-wa:not(.tm-nav) button.on>i,html .bnav.bnav-wa:not(.tm-nav) .on .fab{background:var(--bb-aktif)!important}
-html .bnav.bnav-wa:not(.tm-nav) .fab .fab-titik{top:2px!important;right:13px!important;border-color:var(--bb-dasar)!important}
+html .bnav.bnav-wa:not(.tm-nav) .fab .fab-titik{top:2px!important;right:auto!important;left:calc(50% + 4px)!important;border-color:var(--bb-dasar)!important}
 }
 @media (max-width:340px){.bb-isi .home-menu .tile-lb{font-size:12px}}
 
