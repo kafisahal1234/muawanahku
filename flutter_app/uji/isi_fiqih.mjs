@@ -25,7 +25,7 @@ export async function isiFiqih({ akar, muat, json, tulis }) {
   const ringkas = MASALAH.map(m => {
     const dasar = m.bank ? B.dasarMasalah(m, isi) : [], luas = m.bank ? B.luasMasalah(m, isi, dasar) : [], v = S.vonisInti(m.ringkas || (m.syafii || [])[0] || "");
     if (m.bank && !dasar.length) kosong.push(m.id);
-    const j = { t: S.teksSoal(m, { lengkap: 1 }), dasar: dasar.map(kutip), luas: luas.map(kutip) };
+    const j = { s: S.susunJawab(S.teksSoal(m, { lengkap: 1 })), dasar: dasar.map(kutip), luas: luas.map(kutip) };
     if (m.kutip) j.kutip = { ar: m.kutip.ar, tr: m.kutip.arti, ruj: m.kutip.ref ? ruj([m.kutip.ref], m.id) : [] };
     if (m.rujukSyafii) j.ruj = ruj(m.rujukSyafii, m.id);
     if (m.mazhab) { j.mazhab = m.mazhab; j.banding = ruj(m.rujukBanding, m.id); }

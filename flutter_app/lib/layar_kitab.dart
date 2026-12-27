@@ -460,7 +460,7 @@ class _IsiMaktabahState extends State<IsiMaktabah> {
               _label(f.judul, w, ar: f.ar, sub: f.ket),
               if (l.length > 2)
                 SizedBox(
-                  height: 142 + MediaQuery.textScalerOf(context).scale(56),
+                  height: 150 + MediaQuery.textScalerOf(context).scale(52),
                   child: ListView.separated(scrollDirection: Axis.horizontal, itemCount: l.length, separatorBuilder: (_, __) => const SizedBox(width: 12), itemBuilder: (_, i) => KartuKitab(l[i], w: w)),
                 )
               else
@@ -583,7 +583,7 @@ class LayarInfoKitab extends StatelessWidget {
             ],
             if (lain.isNotEmpty) ...[
               _label('Kitab lain di bidang ${f.judul}', w),
-              SizedBox(height: 142 + MediaQuery.textScalerOf(context).scale(56), child: ListView.separated(scrollDirection: Axis.horizontal, itemCount: lain.length, separatorBuilder: (_, __) => const SizedBox(width: 12), itemBuilder: (_, i) => KartuKitab(lain[i], w: w))),
+              SizedBox(height: 150 + MediaQuery.textScalerOf(context).scale(52), child: ListView.separated(scrollDirection: Axis.horizontal, itemCount: lain.length, separatorBuilder: (_, __) => const SizedBox(width: 12), itemBuilder: (_, i) => KartuKitab(lain[i], w: w))),
             ],
           ]);
         },

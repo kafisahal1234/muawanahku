@@ -181,11 +181,14 @@ List<SoalKitab> soalBagian(String k, BagianKitab bg, List<HalamanKitab> hal, {in
 }
 
 // ---------- layar ----------
-Widget _kotak(WarnaQuran w, List<Widget> anak) => Container(
-      margin: const EdgeInsets.only(bottom: 14),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(color: w.isi, borderRadius: BorderRadius.circular(18)),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: anak),
+Widget _kotak(WarnaQuran w, List<Widget> anak) => Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: Material(
+        color: w.isi,
+        borderRadius: BorderRadius.circular(18),
+        clipBehavior: Clip.antiAlias,
+        child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: anak)),
+      ),
     );
 Widget _jd(String t, WarnaQuran w) => Padding(padding: const EdgeInsets.only(bottom: 10), child: Text(t, style: TextStyle(fontSize: 16.5, height: 1.35, fontWeight: FontWeight.w700, color: w.tinta)));
 

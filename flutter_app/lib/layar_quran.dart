@@ -85,6 +85,11 @@ class _KerangkaQuranState extends State<KerangkaQuran> {
                 value: (gelap ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark).copyWith(statusBarColor: Colors.transparent),
                 child: Builder(
                   builder: (context) => Scaffold(
+                    // di sini supaya pesan singkat muncul di atas alat, tidak menutupinya
+                    bottomNavigationBar: switch (siap && galat.isEmpty ? widget.bawah?.call(context, w) : null) {
+                      final b? => Padding(padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom), child: b),
+                      _ => null,
+                    },
                     body: SafeArea(
                       bottom: false,
                       child: Column(children: [
@@ -108,7 +113,6 @@ class _KerangkaQuranState extends State<KerangkaQuran> {
                                   ? const MemuatIsi()
                                   : widget.isi(context, w),
                         ),
-                        if (siap && galat.isEmpty) widget.bawah?.call(context, w) ?? const SizedBox.shrink(),
                       ]),
                     ),
                   ),
