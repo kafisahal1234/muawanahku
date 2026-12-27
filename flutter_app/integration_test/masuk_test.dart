@@ -21,6 +21,13 @@ void main() {
       await t.pump(const Duration(milliseconds: 100));
     }
     await ikat.takeScreenshot(nama);
+    // layar utuh HP (dengan jam & baterai) dipotret dari komputer penguji, lihat uji/jalan.sh
+    if (const ['2-beranda-staf', '6-tahfidz', '8-ziyadah-input'].contains(nama)) {
+      debugPrint('FOTO_HP hp-$nama');
+      for (var i = 0; i < 40; i++) {
+        await t.pump(const Duration(milliseconds: 100));
+      }
+    }
   }
 
   Future<void> isi(WidgetTester t, String u, String s) async {
