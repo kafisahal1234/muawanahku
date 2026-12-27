@@ -117,7 +117,10 @@ class LayarProgres extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayarData(
         judul: 'Progres Santri',
-        sub: () => '${halaqah != null ? L.halaqah(halaqah)?['nama'] ?? 'Halaqah' : asrama != null ? L.asrama(asrama)?['nama'] ?? 'Asrama' : 'Semua santri'}',
+        sub: () {
+          final d = halaqah != null ? L.halaqah(halaqah) : L.asrama(asrama);
+          return d == null ? 'Semua santri' : '${d['nama']}';
+        },
         kol: kolTahfidz,
         isi: (context) {
           final l = [for (final s in halaqah != null ? L.santriHalaqahId(halaqah) : asrama != null ? L.santriAsrama(asrama) : L.daftarSantri) (s: s, c: L.capaianJuz(s), h: L.hafal(s))]..sort((a, b) => b.c.juz.compareTo(a.c.juz));

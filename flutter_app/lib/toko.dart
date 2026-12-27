@@ -224,6 +224,43 @@ class Simpan {
     await Data._tunggu(batch.commit());
   }
 
+  /// Satu baris riwayat perubahan tanpa isi data (untuk akun: sidik sandi tidak pernah ikut tercatat).
+  static Future<void> catat(String aksi, String col, String id, String ket) async {
+    final d = _isiLog(aksi, col, id, ket, null, null);
+    if (Toko.i._uji) return Toko.i._tulisUji('log', idBaru('l'), d);
+    await Data._tunggu(Data._db.collection('mk_log').doc(idBaru('l')).set(d));
+  }
+
+  /// Hapus tanpa riwayat (dokumen turunan, bukan catatan orang).
+  static Future<void> buang(String col, String id) async {
+    if (Toko.i._uji) return Toko.i._tulisUji(col, id, null);
+    await Data._tunggu(Data._db.collection('mk_$col').doc(id).delete());
+  }
+
+  /// Data santri berubah: kunci masuk wali (mk_kodeWali) dan data ringkas (mk_santriRingkas) ikut, seperti selaraskan di web.
+  static Future<void> selaraskanSantri(String sid, {required List<String> kunciLama, required List<String> kunciBaru, Dok? ringkas}) async {
+    final dipakai = {for (final s in L.daftarSantri) if (s['id'] != sid) ...kunciWali(s)};
+    final buangan = [for (final k in kunciLama) if (!kunciBaru.contains(k) && !dipakai.contains(k)) k], pasang = [for (final k in kunciBaru) if (!dipakai.contains(k)) k];
+    if (Toko.i._uji) {
+      for (final k in buangan) {
+        Toko.i._tulisUji('kodeWali', k, null);
+      }
+      for (final k in pasang) {
+        Toko.i._tulisUji('kodeWali', k, {'santri': sid});
+      }
+      return Toko.i._tulisUji('santriRingkas', sid, ringkas);
+    }
+    final db = Data._db, batch = db.batch(), ref = db.collection('mk_santriRingkas').doc(sid);
+    for (final k in buangan) {
+      batch.delete(db.collection('mk_kodeWali').doc(k));
+    }
+    for (final k in pasang) {
+      batch.set(db.collection('mk_kodeWali').doc(k), {'santri': sid});
+    }
+    ringkas == null ? batch.delete(ref) : batch.set(ref, {...ringkas, 'ts': DateTime.now().millisecondsSinceEpoch});
+    await Data._tunggu(batch.commit());
+  }
+
   /// Gabungan dangkal-dalam untuk membandingkan isi sesudah simpan (gabungDalam di store.js).
   static Dok gabungDalam(Dok? lama, Map<String, dynamic> tambal) {
     final o = {...?lama};

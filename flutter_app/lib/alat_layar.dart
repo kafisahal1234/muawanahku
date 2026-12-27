@@ -250,7 +250,8 @@ class Batang extends StatelessWidget {
 
 /// Baris daftar yang bisa diketuk (Row di web).
 class BarisDaftar extends StatelessWidget {
-  const BarisDaftar({super.key, required this.judul, this.ket, this.kanan, this.ketuk, this.ikon, this.nadaKet});
+  const BarisDaftar({super.key, required this.judul, this.ket, this.kanan, this.ketuk, this.ikon, this.nadaKet, this.depan});
+  final Widget? depan; // pengganti ikon, mis. foto
   final String judul;
   final String? ket;
   final Widget? kanan;
@@ -269,7 +270,7 @@ class BarisDaftar extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 2),
               child: Row(children: [
-                if (ikon != null) ...[
+                if (depan != null) ...[depan!, const SizedBox(width: 12)] else if (ikon != null) ...[
                   Container(width: 38, height: 38, decoration: BoxDecoration(color: Warna.hijauMuda, borderRadius: BorderRadius.circular(12)), child: Icon(ikon, size: 20, color: Warna.hijau)),
                   const SizedBox(width: 12),
                 ],
