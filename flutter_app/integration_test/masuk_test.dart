@@ -85,6 +85,10 @@ void main() {
     await t.pump(const Duration(milliseconds: 300));
     await geser(find.text('Izin santri'), -150);
     await gambar(t, '2b-beranda-tugas');
+    await geser(find.byKey(const Key('hari-ini')), -200);
+    await gambar(t, '2d-beranda-hari-ini');
+    await geser(find.text('Artikel contoh untuk uji'), -200);
+    await gambar(t, '2e-beranda-kajian');
     await geser(find.byKey(const Key('atur')), 300);
     await t.tap(find.byKey(const Key('atur')));
     await tunggu(t, find.byKey(const Key('simpan-menu')));

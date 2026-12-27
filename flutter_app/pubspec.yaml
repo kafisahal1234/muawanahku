@@ -29,6 +29,7 @@ flutter:
   assets:
     - assets/logo.png
     - assets/gedung.webp
+    - assets/harian.json
   fonts:
     - family: Inter
       fonts:

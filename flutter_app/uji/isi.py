@@ -31,4 +31,6 @@ tulis("mk_kodeWali", "2600001" + s[1]["panggilan"].lower() + hari + bulan + tahu
 # satu santri halaqah h1 sedang izin, untuk menguji isian awal absen
 i = sorted((x for x in seed["santriEdit"].items() if x[1].get("halaqah") == "h1"), key=lambda x: x[1]["nama"])[1][0]
 tulis("mk_izin", "uji-izin", {"santri": i, "status": "aktif", "keluar": "2027-01-10T08:00:00+07:00"})
+tulis("mk_video", "daftar", {"item": [{"i": "uji0000001a", "j": "Video contoh untuk uji", "t": 1}]})
+tulis("mk_artikel", "daftar", {"item": [{"i": "uji1", "j": "Artikel contoh untuk uji", "u": "https://example.org/contoh", "t": 1}]})
 print("data fiktif terisi")

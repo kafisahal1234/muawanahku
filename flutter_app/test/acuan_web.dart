@@ -24,3 +24,7 @@ const acuanAyat = <String, String>{
   "1:179": "Al-Baqarah 88",
   "15:300": "Al-Kahf 74",
 };
+
+/// pilihan "Hari ini" 11 Jan 2027 menurut web: [ayat, doa, kalam]
+const acuanHarian = [87, 47, 37];
+const panjangHarian = [97, 174, 99];
