@@ -42,6 +42,11 @@ async def main():
         await pg.goto(URL_DIST + "#masuk"); await pg.wait_for_timeout(1200); await foto("1-masuk")
         if await pg.locator(".l3-buka").count(): await pg.locator(".l3-buka").dispatch_event("click"); await foto("1b-masuk-isian")
         await masuk("yudistira"); await foto("2-beranda")
+        await foto("2b-beranda-penuh", True)
+        if await pg.locator(".tg-lagi").count():
+            await pg.locator(".tg-lagi").dispatch_event("click"); await foto("2c-beranda-tugas", True); await pg.locator(".tg-lagi").dispatch_event("click")
+        await gaya("tugas", [".atur-menu", ".tile .badge", ".tg-kartu", ".tg-kepala b", ".tg-kepala span", ".tg-bilah i", ".tg-row", ".tg-cek", ".tg-t b", ".tg-t small", ".tg-jam", ".tg-lagi", ".tg-hari"])
+        await pg.locator(".atur-menu").click(); await foto("2d-atur", True); await masuk("yudistira")
         await gaya("beranda", [".hero", ".brand b", ".greet h2", ".chip", ".lift .card", ".tile-ic", ".tile-lb", ".bnav"])
         await tile("Tahfidz"); await foto("3-tahfidz", True)
         await gaya("tahfidz", [".sub-h", ".card", ".stats", ".stat", ".stat b", ".stat span", ".tiles", ".tile", ".tile-ic", ".tile-lb", ".row", ".av", ".row-t b", ".row-t small", ".pill"])
@@ -53,6 +58,12 @@ async def main():
         await tile("Ziyadah"); await foto("7-ziyadah-daftar", True)
         await pg.locator(".card .row").first.click(); await pg.wait_for_timeout(400)
         await pg.locator(".stepper input").first.fill("10"); await foto("8-ziyadah-input", True)
+        for n, label in (("9-murojaah", "Murojaah"), ("10-manzil", "Manzil"), ("11-tasmi", "Tasmi'")):
+            try:
+                await masuk("yudistira"); await tile("Tahfidz"); await tile(label); await foto(n + "-daftar", True)
+                if await pg.locator(".card .row").count():
+                    await pg.locator(".card .row").first.click(); await foto(n + "-input", True)
+            except Exception as e: print("lewati", n, str(e)[:200])
         await b.close()
 
 asyncio.run(main())
