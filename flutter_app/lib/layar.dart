@@ -17,6 +17,7 @@ import 'layar_atur.dart';
 import 'layar_ceklis.dart';
 import 'layar_kalender.dart';
 import 'layar_kesantrian.dart';
+import 'layar_akun.dart' show IsiAkun;
 import 'layar_artikel.dart';
 import 'layar_fiqih.dart';
 import 'layar_video.dart';
@@ -47,7 +48,6 @@ import 'lembar_absen.dart';
 import 'tema.dart';
 import 'menu.dart';
 
-const _redup = redup;
 
 final tema = temaAplikasi();
 
@@ -531,17 +531,7 @@ class _LayarUtamaState extends State<LayarUtama> {
           decoration: const BoxDecoration(color: hijau, borderRadius: BorderRadius.vertical(bottom: Radius.circular(30))),
           child: BarisKepala(p: p, buka: _belum),
         ),
-        Container(
-          margin: const EdgeInsets.all(12),
-          padding: const EdgeInsets.all(16),
-          decoration: _kartu(),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text(p.nama, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
-            Text(p.keterangan, style: const TextStyle(color: _redup)),
-            const SizedBox(height: 16),
-            OutlinedButton(key: const Key('keluar'), onPressed: widget.keluar, child: const Text('Keluar')),
-          ]),
-        ),
+        IsiAkun(p: p, keluar: widget.keluar, buka: _buka),
       ];
 }
 

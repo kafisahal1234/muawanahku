@@ -1,0 +1,77 @@
+# Serah terima: aplikasi HP MuawanahQu (Flutter)
+
+Ditulis 27 Des 2026, 21.45 WIB. Berkas ini cukup untuk meneruskan tanpa riwayat obrolan. Pemilik: Kafi (bahasa Indonesia, bukan programmer, memakai iPhone, mencoba APK lewat Appetize di PC). Balas dengan bahasa sederhana dan singkat.
+
+## Batas (masih berlaku)
+- PR #258 (draf, cabang `claude/android-asli`) **belum disetujui untuk digabung**.
+- **Belum ada izin** rilis ke toko aplikasi, mengubah aturan Firebase (`firestore.rules`), atau menyentuh data pondok yang asli. Menguji hanya dengan emulator dan data contoh.
+- Web tidak diubah dari pekerjaan ini. Acuannya selalu `origin/main` (lebih baru daripada `src/` di cabang ini): `git show origin/main:src/...`.
+- Repo ini publik: jangan menaruh data santri, wali, atau ustadz asli, sandi, nomor HP, atau kunci rahasia, juga di log Actions.
+- Hanya satu sesi yang menulis cabang ini pada satu waktu.
+
+## Permintaan Kafi yang tetap berlaku
+- "Lanjut semua menu": pindah menu ke menu tanpa menunggu.
+- Isinya sama lengkap dengan web ("jangan ada yang dihapus-hapus"), tampilannya gaya HP: "pakai flutter tapi tetap user Frendly", "Buat yang bagus banget ya", "Animasi2 nya jangan lupa".
+- Kotak sholat di Beranda **tidak berubah**. Saat digulir, kotak putih bergaris emas yang ringkas tetap di atas. Video dan artikel digulir ke bawah.
+- Hari ini (Ayat, Doa, Kalam): satu per satu selebar layar, tetangganya tidak mengintip, tinggi mengikuti isi.
+- Hak akses sama dengan web: "Yayasan dan Mudir hanya menerima rekapan. Yang punya data detail ada di Wadir2."
+- Uji penuh "cukup sekali aja. Per 25 persen dari seluruh komponen". Cek ringan boleh.
+- Aplikasi harus ringan. Isi berat (Al-Qur'an, kitab, tafsir) terunduh otomatis hanya saat menunya dibuka, lalu tersimpan di HP. Catat ukuran APK tiap uji penuh dan sebutkan ke Kafi (acuan x86_64: 21,8 MB di `3186a350`).
+- Murottal **tidak otomatis**: diputar dari internet, atau disimpan per juz, semua, atau per surah atas pilihan orangnya.
+- "Pasang Infaq" di aplikasi HP. Ingatkan risikonya di toko aplikasi sebelum rilis (CLAUDE.md masih menulis Infaq tidak ada di aplikasi toko).
+- Baca `CLAUDE.md` sebelum menyentuh kitab. Isi kitab hanya dari sumber aslinya, ayat dari Mushaf Kemenag.
+- Link tetap untuk mencoba (prarilis `flutter-uji`) disetujui, isinya hanya diganti bila uji penuh lulus.
+
+## Keadaan
+Terakhir **lulus uji penuh** dan ada di link tetap: `3186a350`.
+Terakhir dicek ringan: `8601c7f9`, gagal di 5 tes. Penyebabnya sudah dibetulkan di commit yang memuat berkas ini, **tetapi commit ini belum pernah dikompilasi**.
+
+| Menu | Keadaan |
+|---|---|
+| Masuk, Beranda, absen halaqah, setoran sampai tasmi', Asrama, absen & jurnal mapel | Lulus uji penuh |
+| Izin Guru, Hari ini selebar layar, sisa Mapel & Tahfidz (silabus, nilai, rekap, tahsin, ujian, koreksi) | Ditulis, lulus cek ringan, belum uji penuh |
+| Kesantrian, Cek Kesehatan, Rapor, Laporan, Kinerja, Hari Ini pondok, Kalender, Kurikulum, Pengelolaan Tahfidz, Profil & Tim, Pantauan, Yayasan, Data Master | Ditulis, lulus cek ringan, belum uji penuh |
+| Al-Qur'an, tafsir, murottal, Dzikir & Doa, Tasbih, Jadwal Sholat, Kitab (36) | Ditulis, lulus cek ringan, belum uji penuh |
+| Fiqih & Tanya Kitab, Tajwid & Iqra, Artikel, Video | Ditulis, beberapa tes gagal lalu dibetulkan, perlu cek ringan lagi |
+| Menu wali (`lib/layar_wali.dart`) | Ditulis, belum pernah lulus kompilasi |
+| Akun, Keamanan, Kunci aplikasi, Riwayat input, Bantuan, Penyimpanan, Penilaian (`lib/layar_akun.dart`, `layar_bantuan.dart`, `kunci.dart`, `email_sandi.dart`) | Ditulis, belum pernah dikompilasi, belum ada tesnya |
+| Tanda Tangan, Info Pondok, Notifikasi, Pengumuman, Kabar (termasuk Momen Ananda dan Akun yang disembunyikan), Saran & survei sisi pimpinan, Alumni, Cari, Games Islami, mode gelap, bahasa | Belum ada (tombolnya membuka penjelasan "belum dipindahkan") |
+
+Sengaja ditunda, sebutkan jujur bila ditanya: unduhan PDF/Excel/Word dan lembar cetak, fitur AI, cetak piagam, Rapat Evaluasi, notifikasi saat aplikasi tertutup, PDF buku unggahan, penambahan poster/video oleh Admin, mode tamu.
+
+## Urutan berikutnya
+1. Cek ringan commit terakhir (lihat di bawah), betulkan sampai hijau. Tambah tes untuk layar Akun (contoh pola: `test/wali_test.dart`).
+2. Perbarui `uji/catatan_rilis.md`, lalu **satu** uji penuh putaran 2. Bila lulus, link tetap berganti sendiri. Kabari Kafi: isi baru, ukuran APK, linknya.
+3. Tanda Tangan (`src/s_ttd.js`), Info Pondok (`src/dokumen.js`), Notifikasi (`src/notif.js`), Pengumuman (`src/s_admin.js`), Saran pimpinan (`src/saran.js`), Kabar (`src/kabar.js`), Alumni, Cari (`src/cari.js`, sesudah semua tujuannya ada), mode gelap, Games (paling besar, terakhir).
+
+## Cara mengecek
+Flutter biasanya tidak ada di mesin sesi; yang mengompilasi GitHub Actions (`.github/workflows/flutter.yml`).
+- **Cek ringan:** judul commit memuat `[cek]` → hanya `flutter analyze` dan `flutter test`.
+- **Uji penuh:** judul commit tanpa tanda → emulator Android, iPhone simulator, acuan web, lalu `rilis-uji` mengganti link tetap bila Android lulus. Jangan push lagi sebelum selesai, karena push baru membatalkan yang berjalan.
+- **Tanpa cek:** `[skip ci]`.
+- Sebelum push: `python3 uji/alat/lint.py` (dasarnya "lint 2" dan dua baris `ternary?[]`) dan `python3 uji/alat/impor.py | diff uji/alat/impor.dasar -` (tidak boleh ada baris baru yang berarti).
+- Ringkasan kegagalan cek terakhir: `uji/alat/gagal.sh` (memakai `gh api`; "berjalan" = belum selesai).
+- Tidak boleh ada tes yang dilewati atau dilonggarkan supaya hijau.
+
+## Peta kode
+- `lib/toko.dart`: salinan hidup koleksi `mk_*` dan `Simpan` (tulis, hapus, buang, catat). Untuk wali disaring per ananda. `lib/aturan.dart`: kelas `L`, padanan `src/logic.js`.
+- `lib/alat_layar.dart`, `bagian.dart`, `gaya.dart`, `panel.dart`, `tema.dart`: komponen bersama (`LayarData`, `Kartu`, `BarisDaftar`, `lembar`, `simpan`, `tanya`, dan lainnya). Pakai ini, jangan membuat gaya baru.
+- `lib/layar.dart`: Beranda, tab, dan `_buka(menu)` yang menghubungkan nama menu ke layarnya.
+- `lib/data_web.dart` dan `test/acuan_web.dart` dibuat oleh `node uji/buat_data.mjs`; `isi-hp/*.json.gz` oleh `node uji/isi.mjs`. Jangan diubah dengan tangan.
+- `lib/berkas.dart`: isi berat. Alamat `hp/...` masih diambil dari prarilis `flutter-uji`; sebelum rilis toko harus pindah ke hosting pondok (perlu persetujuan Kafi).
+- Folder `android/` dan `ios/` dibuat `uji/siapkan.sh` saat CI, tidak disimpan di repo.
+- Rancangan tampilan mengikuti komponen yang sudah ada dan `lib/tema.dart`.
+
+## Jebakan yang sudah ditemukan
+- Bahasa Dart 3.6: tidak ada elemen `?x` di daftar, dan `(_, _)` harus ditulis `(_, __)`. `final (a, b) = x, c = y;` tidak sah, pisahkan jadi dua baris.
+- `syarat ? a?['x'] == b : c` salah dibaca kompiler. Tulis `a != null && a['x'] == b`.
+- `ListTile` perlu leluhur `Material` (`Kartu` sudah). `List.sort` tidak stabil, tambahkan pembeda urutan.
+- Tes: `Hp` menyimpan isi antar tes dalam satu berkas. Kosongkan dulu dengan `pumpWidget(const SizedBox())` sebelum memasang layar lain, karena rute lama tetap ada. Pakai `Toko.i.isiUji({...})` supaya tidak ada pengatur waktu yang tertinggal. Tombol di luar layar perlu `ensureVisible`.
+- Huruf uji jauh lebih lebar daripada huruf asli, jadi baris dengan dua teks perlu `Flexible`.
+- Aturan Firestore untuk wali: log memakai `oleh: 'w:<id>'`, dokumen lain `w_<id>`, dan kolom yang boleh ditulis terbatas (lihat `test/wali_test.dart`). Wali tidak boleh membaca `mk_log`.
+- `local_auth` butuh `AudioServiceFragmentActivity` (sudah di `uji/siapkan.sh`, belum pernah diuji di Android).
+- Perintah `rev` pada teks Arab bisa menggantung. Pakai `timeout`.
+- Temuan di web (belum disampaikan ke Kafi): kuis kitab di web tidak lagi memakai soal Kuis Islami sejak soalnya pindah ke paket "kuis" (`src/belajar_soal.js` masih membaca paket "harian"). Versi HP memakainya.
+
+## Akun contoh (hanya emulator, data rekaan dari `test/contoh/seed.json`)
+Staf: yudistira, syamsul, hidayat, kaafi, khanza, sandi = username + "123". Wali contoh ada di `integration_test/masuk_test.dart`.

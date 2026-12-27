@@ -93,6 +93,7 @@ void main() {
     await t.tap(find.byKey(const Key('simpan-soal')));
     await jalan(t);
     expect(Fiqih.simpanan.map((x) => x.id), [s.id]);
+    await t.pumpWidget(const SizedBox());
     await tampil(t, const LayarTanyaKitab(awal: 'xqzzy'));
     await jalan(t);
     expect(find.textContaining('Belum ada jawabannya'), findsOneWidget);

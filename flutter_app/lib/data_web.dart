@@ -1144,6 +1144,70 @@ const bantuanLayar = <String, (String, List<String>)>{
   "piagam": ("Piagam", ["Piagam dibuat dari catatan tasmi' yang lulus, lengkap dengan kop, tanda tangan, dan stempel Mudir.", "Cetak di kertas A4 dengan ukuran 100% (jangan sesuaikan halaman)."]),
 };
 
+/// pertanyaan umum di layar Bantuan (src/s_system.js)
+const faqAplikasi = <(String, String)>[
+  ("Lupa kata sandi?", "Minta Admin pondok mengatur ulang kata sandi (kembali ke nama panggilan + 123), lalu ganti sendiri di Akun → Keamanan. Bila ada kendala, chat Tim IT Pondok lewat tombol WhatsApp di atas."),
+  ("Bagaimana menyimpan tanda tangan?", "Mudir, Wadir, dan wali asrama: buka Akun → Tanda Tangan. Tulis langsung di layar (layar penuh, bisa dimiringkan) atau foto tanda tangan di kertas putih; latar kertas dihapus otomatis. Tanda tangan langsung terpasang di surat, rapor, dan rekap PDF."),
+  ("Kenapa ziyadah santri terkunci?", "Ziyadah terkunci bila santri belum lulus tasmi' juz yang selesai, belum lulus manzil pekan lalu, atau sudah setor ziyadah hari ini."),
+  ("Bagaimana menghitung nilai setoran?", "Nilai dimulai dari 100 dan berkurang 3 untuk setiap kesalahan. KKM 65. Di bawah 65, setoran diulang hari itu juga."),
+  ("Siapa yang mengisi surat izin dan BAP?", "Wadir Kesantrian di masing-masing pondok. Izin langsung tampil di akun wali asrama dan wali santri."),
+  ("Kenapa wali tidak bisa melihat rapor?", "Rapor dibagikan langsung oleh pondok saat pembagian rapor. Di aplikasi, wali melihat hafalan, kehadiran, nilai projek, izin, dan catatan."),
+  ("Data saya salah, bagaimana memperbaikinya?", "Sampaikan ke Admin pondok. Data master santri dan akun hanya bisa diubah Admin."),
+];
+
+/// kebijakan privasi (src/privasi_isi.js): (jenis h|p|li, teks)
+const privasiTgl = "26 Desember 2026";
+const privasiIsi = <(String, String)>[
+  ("p", "MuawanahQu adalah aplikasi internal Pondok Tahfidz Modern Kampung Qur'an Al Muawanah (Metro, Lampung) untuk mencatat kegiatan belajar santri. Kebijakan ini berlaku untuk situs login.muawanahqu.com serta aplikasinya di Android dan iPhone."),
+  ("h", "Data yang disimpan"),
+  ("li", "Akun: nama, username, peran, serta kontak dan foto bila diisi."),
+  ("li", "Santri: biodata, kontak wali, dan catatan pendidikan, pembinaan, dan kesehatan selama di pondok."),
+  ("li", "Isian Anda: misalnya kabar, komentar, saran, tanda tangan, dan konfirmasi infaq."),
+  ("li", "Pemakaian aplikasi: jenis HP, waktu dan menu yang dibuka, serta catatan bila terjadi kesalahan."),
+  ("li", "Tamu: menu umum bisa dibuka tanpa akun. Nama atau email hanya disimpan bila diisi sendiri."),
+  ("h", "Penggunaan data"),
+  ("p", "Data dipakai untuk pendidikan dan pembinaan santri, informasi kepada wali, dan menjalankan aplikasi. Data tidak dijual dan tidak dipakai untuk iklan."),
+  ("h", "Siapa yang bisa melihat"),
+  ("p", "Wali hanya melihat data anaknya sendiri. Ustadz dan pengurus melihat data sesuai tugasnya. Yang bisa dilihat umum hanya Kabar Pondok, ulasan aplikasi, nama depan dan poin di papan juara, serta nama dan jumlah infaq (nama bisa disembunyikan)."),
+  ("h", "Data anak"),
+  ("p", "Data santri dikelola pondok sebagai lembaga pendidikan, dengan sepengetahuan wali. Santri tidak memiliki akun sendiri."),
+  ("h", "Layanan pihak lain"),
+  ("p", "Data disimpan dengan aman di layanan Google. Asisten AI, Tanya Kitab, dan pemeriksaan bukti infaq memakai Google Gemini, jadi pertanyaan dan data yang diperlukan untuk menjawabnya diproses oleh Google. Jangan menulis data pribadi di Tanya Kitab, karena pertanyaannya dapat dipakai Google untuk mengembangkan layanannya. Video, suara murottal, dan artikel diambil dari situs penyedianya, dan WhatsApp hanya terbuka bila Anda menekannya."),
+  ("h", "Izin perangkat"),
+  ("p", "Kamera, galeri, mikrofon, lokasi, dan notifikasi hanya dipakai saat Anda memakai fiturnya, dan bisa dimatikan kapan saja di Pengaturan HP. Data wajah dan sidik jari tetap di HP Anda."),
+  ("h", "Penyimpanan dan keamanan"),
+  ("p", "Data disimpan selama diperlukan untuk pendidikan dan arsip pondok, lalu dihapus. Akun dilindungi kata sandi, aksesnya dibatasi sesuai peran, dan koneksinya terenkripsi."),
+  ("h", "Hak Anda dan penghapusan akun"),
+  ("p", "Anda bisa meminta melihat, memperbaiki, atau menghapus akun beserta datanya lewat Admin pondok atau Tim IT Pondok. Permintaan diproses paling lambat 30 hari. Tamu bisa menghapus datanya sendiri di tab Pondok, bagian Data Anda."),
+  ("h", "Kontak"),
+  ("p", "Pondok Tahfidz Modern Kampung Qur'an Al Muawanah, Jl. Dewi Sartika, Banjar Sari 29, Metro Utara, Kota Metro, Lampung. Situs: www.muawanahqu.com. Di aplikasi: menu Akun → Bantuan."),
+  ("p", "Bila kebijakan ini berubah, versi terbarunya ditampilkan di halaman ini."),
+];
+
+/// panduan singkat 3 layar (src/panduan.js): (ikon, warna, judul, isi)
+const panduanSingkat = <String, List<(String, String, String, String)>>{
+  "staff": [("quranI", "teal", "Selamat datang di MuawanahQu", "Semua tugas pondok dalam satu aplikasi: absen, setoran hafalan, mutaba'ah, rapor, dan kabar pondok. Menu di Beranda bisa diatur lewat tombol Atur."), ("absen", "green", "Isi absen sekali ketuk", "Saat absen, semua santri sudah ditandai Hadir. Cukup ubah yang tidak hadir, lalu simpan. Tanpa sinyal pun tetap bisa — terkirim otomatis saat ada sinyal."), ("lonceng", "purple", "Notifikasi, Kabar, dan Rekap", "Aktifkan notifikasi agar ada pengingat tugas. Tab Kabar berisi kabar & story pondok. Rekap diawali satu kalimat kesimpulan, rinciannya dibuka bila perlu.")],
+  "wali": [("quranI", "teal", "Ahlan wa sahlan, Ayah/Bunda", "Di Beranda ada jadwal sholat dan kabar ananda hari ini: kehadiran halaqah, setoran, dan kegiatan di asrama."), ("ziyadah", "green", "Hafalan & perkembangan ananda", "Tab Hafalan menampilkan juz yang sudah dihafal. Tab Ananda berisi ringkasan perkembangan bulanan."), ("lonceng", "purple", "Kabar pondok & tanya ustadz", "Tab Kabar berisi kegiatan pondok. Bila ada yang ingin ditanyakan, gunakan tombol Tanya ustadz agar penjelasannya langsung dari ustadz.")],
+};
+
+/// susunan Panduan tiap menu (src/petunjuk.js): (judul, peran, kunci bantuanLayar)
+const panduanMenu = <(String, String, List<String>)>[
+  ("Tahfidz", "guru_tahfidz", ["tahfidz", "pantauHafalan", "absenHalaqah", "ziyadah", "murojaah", "tahsin", "manzil", "tasmi", "ujianList", "izinGuru"]),
+  ("Asrama", "musyrif", ["asramaSaya", "mutabaah", "khidmah", "izinCatatan", "cekSehat", "prestasi", "biodataAsrama", "kirimRingkas"]),
+  ("Mapel", "guru_mapel", ["mapel", "absenKelas", "jurnalKelas", "nilaiMapel", "rekapKelas"]),
+  ("Pengelolaan tahfidz", "wadir_tahfidz mudir", ["pengelolaan", "pantauHafalan", "dataAwal", "targetHafalan", "ujianIqra", "kinerjaTahfidz", "peringkat", "rekapTahfidz"]),
+  ("Kurikulum", "wadir_kurikulum mudir", ["kurikulum", "jadwal", "jamPelajaran", "kalender", "rekapNilai", "kinerjaGuru", "rankingPrestasi"]),
+  ("Kesantrian", "wadir_kesantrian mudir", ["pantauan", "kesantrian", "suratIzin", "catatKembali", "formBap", "rekapIzin", "rekapPelanggaran", "rekapKhidmah", "cekSehat", "prestasi"]),
+  ("Kesehatan", "petugas_kesehatan", ["cekSehat", "cekSehatIsi"]),
+  ("Keadaan pondok", "mudir wadir_tahfidz wadir_kurikulum wadir_kesantrian admin", ["hariIni", "arsipSantri"]),
+  ("Pimpinan", "mudir admin", ["saranWali", "laporanIsi", "pengumuman"]),
+  ("Admin", "admin", ["dataMaster", "santriAdmin", "tutupTahun", "naikKelas", "akunAdmin", "pantauanAplikasi", "pemakaianAkun", "halaqahAdmin", "impor", "berandaAtur", "sloganAdmin", "ulasanAdmin", "daftarTamu", "infaqAdmin", "laporanGalat"]),
+  ("Laporan & data", "staf", ["laporan", "raporList", "kinerja", "alumni", "logUbah", "asisten"]),
+  ("Ananda", "wali", ["hafalan", "ananda", "ringkasBulan", "waliIzin", "waliProfil", "kontakUstadz", "saran"]),
+  ("Ibadah & belajar", "", ["quran", "tafsir", "dzikir", "sholat", "tajwid", "fiqih", "belajarKitab", "artikel", "video", "kuis"]),
+  ("Umum", "", ["cari", "kabarTab", "dokumen", "notifikasi", "sidikJari"]),
+];
+
 /// ikon garis (src/ui.js)
 const ikonGaris = <String, String>{
   "home": "M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z",

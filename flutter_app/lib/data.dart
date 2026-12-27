@@ -84,6 +84,7 @@ class GagalMasuk implements Exception {
 
 /// Hanya untuk uji otomatis (build debug): alamat komputer yang menjalankan emulator Firebase.
 const _emulator = String.fromEnvironment('EMULATOR');
+String get alamatEmulator => _emulator;
 
 class Data {
   static bool get uji => _uji;
@@ -232,6 +233,12 @@ class Data {
     if (Toko.i._uji) return L.get(kol, id);
     final d = await _tunggu(_db.collection('mk_$kol').doc(id).get());
     return d.exists ? {...(Toko._polos(d.data()) as Map).cast<String, dynamic>(), 'id': id} : null;
+  }
+
+  /// Penilaian aplikasi: satu per HP, idnya uid sesi HP ini.
+  static Future<void> tulisUlasan(Dok d) async {
+    if (Toko.i._uji) return Toko.i._tulisUji('ulasan', 'uji', d);
+    await _tunggu(_db.collection('mk_ulasan').doc(FirebaseAuth.instance.currentUser!.uid).set({...d, 'ubah': FieldValue.serverTimestamp()}));
   }
 
   /// Akun yang sedang masuk (untuk hak koreksi dan riwayat perubahan). Wali: id w_<santri>, tanpa peran.

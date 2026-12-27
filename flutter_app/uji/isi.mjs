@@ -53,5 +53,9 @@ const fq = await isiFiqih({ akar, muat, json, tulis });
 console.log(`fiqih ${fq.ringkas.length} soal, tanpa dalil: ${fq.kosong.length} ${fq.kosong.slice(0, 5).join(" ")}`);
 await isiKajian({ muat, tulis });
 const tj = await isiTajwid({ muat, tulis });
+const { RIWAYAT } = await muat("yangbaru").catch(() => ({ RIWAYAT: riwayatTeks() }));
+tulis("yang-baru", RIWAYAT.map(({ v, tgl, staf, wali }) => ({ v, tgl, staf: staf || [], wali: wali || [] })));
 console.log(`tajwid ${tj.bab} bab ${Math.round(tj.byte / 1024)} KB`);
 console.log(ringkas.map(m => `${m.k} ${m.n} hal ${Math.round((m.byte || 0) / 1024)} KB`).join("\n"));
+// src/yangbaru.js memuat komponen layar; di luar browser hanya daftar RIWAYAT yang diambil
+function riwayatTeks() { const t = fs.readFileSync(path.join(src, "yangbaru.js"), "utf8"), i = t.indexOf("export const RIWAYAT = [") + 23; return (0, eval)(t.slice(i, t.indexOf("\n];", i) + 2)); }

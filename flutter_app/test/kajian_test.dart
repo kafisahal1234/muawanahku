@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:muawanahqu/berkas.dart';
 import 'package:muawanahqu/data.dart';
+import 'package:muawanahqu/hp.dart';
 import 'package:muawanahqu/kajian.dart';
 import 'package:muawanahqu/layar_artikel.dart';
 import 'package:muawanahqu/layar_video.dart';
@@ -30,9 +31,10 @@ void main() {
       },
     });
     await ArtikelIslami.muatFoto();
+    await Hp.siap();
   });
 
-  test('daftar, seri, tautan, dan simpanan', () {
+  test('daftar, seri, tautan, dan simpanan', () async {
     expect(VideoIslami.semua.length, 30, reason: '30 + 1 tambahan - 1 disembunyikan');
     expect(VideoIslami.semua.any((v) => v.i == vid(9)), isFalse);
     expect(VideoIslami.pilihan.single.i, vid(90));
@@ -53,6 +55,7 @@ void main() {
     VideoIslami.catat(v, 400, 400, selesai: true);
     expect(VideoIslami.selesai(v.i), isTrue);
     expect(VideoIslami.gantiSimpan(v), isTrue);
+    await pumpEventQueue();
     expect(VideoIslami.tersimpan.single.judul, v.judul);
     for (final a in ArtikelIslami.semua.take(4)) {
       ArtikelIslami.tandaiDibaca(a);

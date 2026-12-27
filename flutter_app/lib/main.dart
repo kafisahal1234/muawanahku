@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'data.dart';
 import 'gaya.dart';
 import 'layar.dart';
+import 'kunci.dart';
 import 'kinerja.dart' show pasangKinerja;
 import 'layar_kesantrian.dart' show daftarkanLayarUbah;
 import 'layar_sholat.dart';
@@ -15,6 +16,7 @@ Future<void> main() async {
   daftarkanLayarUbah();
   pasangKinerja();
   await pasangLokasi();
+  await AturHuruf.muat();
   runApp(const Aplikasi());
 }
 
@@ -41,6 +43,7 @@ class _AplikasiState extends State<Aplikasi> {
   Future<void> _lanjutkan() async {
     try {
       pengguna = await Data.lanjutkan();
+      Kunci.saatDibuka();
     } catch (_) {
       galat = 'Belum tersambung ke database pondok. Periksa internet lalu masuk lagi.';
     }
@@ -66,6 +69,7 @@ class _AplikasiState extends State<Aplikasi> {
   Future<void> _keluar() async {
     PemutarVideo.tutup();
     await Data.keluar();
+    _navigasi.currentState?.popUntil((r) => r.isFirst);
     if (mounted) setState(() => pengguna = null);
   }
 
@@ -74,7 +78,13 @@ class _AplikasiState extends State<Aplikasi> {
     final p = pengguna;
     return MaterialApp(
       navigatorKey: _navigasi,
-      builder: (context, anak) => LapisVideo(child: anak!, buka: (v) => _navigasi.currentState?.push(MaterialPageRoute<void>(builder: (_) => LayarTonton(v: v)))),
+      builder: (context, anak) => ValueListenableBuilder(
+        valueListenable: AturHuruf.nilai,
+        builder: (context, _, __) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(MediaQuery.textScalerOf(context).scale(1) * AturHuruf.kali)),
+          child: LapisKunci(keluar: _keluar, child: LapisVideo(child: anak!, buka: (v) => _navigasi.currentState?.push(MaterialPageRoute<void>(builder: (_) => LayarTonton(v: v))))),
+        ),
+      ),
       title: 'MuawanahQu',
       debugShowCheckedModeBanner: false,
       theme: tema,
