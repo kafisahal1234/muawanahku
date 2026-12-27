@@ -45,6 +45,7 @@ class Toko extends ChangeNotifier {
     final ada = _kol[nama];
     if (ada != null) return Data._tunggu(ada.siap.future);
     final k = _kol[nama] = _Kol();
+    if (_uji) return k.siap.complete();
     final ref = Data._db.collection('mk_$nama');
     final kueri = <Query<Map<String, dynamic>>>[];
     if (_perSantri.contains(nama) && !(Data.aktif?.peran.any(_pimpinan.contains) ?? true)) {
@@ -116,8 +117,10 @@ class Toko extends ChangeNotifier {
   }
 
   /// Isi langsung untuk uji hitungan (tanpa database).
+  bool _uji = false;
   @visibleForTesting
   void isiUji(Map<String, Map<String, Dok>> data) {
+    _uji = true;
     _kol.clear();
     for (final e in data.entries) {
       _kol[e.key] = _Kol()

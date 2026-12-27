@@ -4,7 +4,10 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:muawanahqu/data.dart';
+import 'package:muawanahqu/evaluasi.dart';
 import 'package:muawanahqu/jejak.dart';
+import 'package:muawanahqu/kinerja.dart';
+import 'package:muawanahqu/laporan.dart';
 import 'package:muawanahqu/rencana.dart';
 import 'package:muawanahqu/tahfidz.dart';
 
@@ -83,6 +86,54 @@ void main() {
     for (final e in (h['kelas'] as Map).entries) {
       sama([for (final q in rg.values) () { final x = L.kinerjaMapel(null, q(), kelas: '${e.key}'); return [x.sesi, x.absen, x.jurnal, x.pct, x.pctJ]; }()], e.value, 'kinerja kelas ${e.key}');
     }
+  });
+
+  Pengguna akun(String id) {
+    final s = L.staf(id)!;
+    return Pengguna(id: id, wali: false, nama: '', keterangan: '', menu: const [], tab: const [], peran: L.peran(s), pondok: s['pondok'] as String?, mudirPondok: s['mudirPondok'] as String?, ajar: L.ajar(s));
+  }
+
+  test('evaluasi (laporan dan rekap) sama dengan web', () {
+    pasangKinerja();
+    Data.aktif = akun('yudistira');
+    final pasang = [for (final x in h['pasang'] as List) ('${(x as List)[0]}', '${x[1]}')], staf = [for (final g in ['yudistira', 'izzudin', 'kaafi', 'rangga']) if (L.staf(g) != null) L.staf(g)!];
+    for (final k in ['pekanan', 'bulanan', 'semester']) {
+      final r = rg[k]!();
+      final hitung = <String, Ev Function(Rentang)>{
+        'tahfidz': (x) => evTahfidz(L.daftarSantri, x),
+        'asrama': (x) => evAsrama(L.daftarSantri, x),
+        'kesantrian': (x) => evKesantrian(L.daftarSantri, x),
+        'mapel': (x) => evMapel(pasang, x, nilai: k == 'semester'),
+        'kinerja': (x) => evKinerja(staf, x),
+        'ananda': (x) => evAnanda(L.daftarSantri[1], x),
+      };
+      for (final e in hitung.entries) {
+        final ev = denganLalu(e.value, k, r), o = ((h['evaluasi'] as Map)[k] as Map)[e.key] as Map, apa = '${e.key} $k';
+        sama(ev.kosong, o['kosong'], 'kosong $apa');
+        sama([for (final x in ev.ringkas) [x.k, x.label, x.v, x.teks, x.ket, x.nada, x.lalu, x.laluLabel, selisihTeks(x, ev.laluLabel ?? 'periode lalu')]], o['angka'], 'angka $apa');
+        sama(ev.kesimpulan, o['kesimpulan'], 'kesimpulan $apa');
+        sama([for (final x in ev.perhatian) [x.id, x.nama, x.sub, x.isu, x.pj, x.pondok]], o['perhatian'], 'perhatian $apa');
+        sama([for (final x in ev.baik) [x.id, x.nama, x.t]], o['baik'], 'baik $apa');
+        sama(ev.kol, o['kol'], 'kolom $apa');
+        sama([for (final b in ev.baris) [for (final x in b) '$x']], [for (final b in o['baris'] as List) [for (final x in b as List) '$x']], 'rincian $apa');
+        expect(ev.catatan, o['catatan'], reason: 'catatan $apa');
+        sama(ev.perhatianLalu == null ? null : [ev.perhatianLalu!.kunci, ev.perhatianLalu!.butir.length], o['lalu'], 'periode lalu $apa');
+      }
+    }
+  });
+
+  test('ceklis musyrif, kinerja, dan jadwal laporan sama dengan web', () {
+    for (final e in (h['khidmah'] as Map).entries) {
+      final x = rekapKhidmah(e.key, rg['bulanan']!());
+      sama([x.hari, x.hariIsi, x.dikecualikan, x.pct, {for (final b in x.butir.entries) b.key: [b.value.$1, b.value.$2]}], e.value, 'ceklis ${e.key}');
+    }
+    for (final e in (h['kinerja'] as Map).entries) {
+      final [id, ym] = '${e.key}'.split('|');
+      final x = nilaiKinerjaStaf(L.staf(id)!, ym)!, o = e.value as Map;
+      sama({for (final p in x.hasil.entries) p.key: p.value == null ? null : [p.value!.$1, p.value!.$2]}, o['hasil'], 'perilaku ${e.key}');
+      sama([x.total, x.dasar, x.lalu, x.poros, x.otomatis], [o['total'], o['dasar'], o['lalu'], o['poros'], o['otomatis']], 'kinerja ${e.key}');
+    }
+    sama([for (final x in daftarTerbit()) [x.id, x.judul, x.label, x.terbit]], h['terbit'], 'terbit');
   });
 
   test('catatan perubahan: kolom teknis dibuang, isi bertingkat diuraikan', () {

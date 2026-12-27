@@ -5,7 +5,6 @@ import 'package:url_launcher/url_launcher.dart';
 
 import 'bagian.dart' show pesan;
 import 'data.dart';
-import 'gaya.dart';
 
 typedef Tindakan = ({String id, String nama, String? surat, int ke});
 const daftarTindakan = <Tindakan>[

@@ -41,8 +41,8 @@ class Kepala extends StatelessWidget {
             boxShadow: [BoxShadow(color: Color(0x5907402A), blurRadius: 14, offset: Offset(0, 5))],
           ),
           child: Column(children: [
-            SizedBox(
-              height: MediaQuery.paddingOf(context).top > 0 ? 46 : 50,
+            ConstrainedBox(
+              constraints: BoxConstraints(minHeight: MediaQuery.paddingOf(context).top > 0 ? 46 : 50),
               child: Row(children: [
                 const SizedBox(width: 8),
                 Material(
@@ -64,7 +64,7 @@ class Kepala extends StatelessWidget {
                   ]),
                 ),
                 if (kanan != null) kanan!,
-                if (bantuan != null) _tanya(context, bantuan!),
+                if (bantuanLayar.containsKey(bantuan)) _tanya(context, bantuan!),
                 const SizedBox(width: 8),
               ]),
             ),

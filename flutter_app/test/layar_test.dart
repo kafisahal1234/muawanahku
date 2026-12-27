@@ -7,7 +7,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:muawanahqu/data.dart';
 import 'package:muawanahqu/layar_bap.dart';
+import 'package:muawanahqu/kinerja.dart';
+import 'package:muawanahqu/laporan.dart';
+import 'package:muawanahqu/layar_hari_ini.dart';
 import 'package:muawanahqu/layar_kesantrian.dart';
+import 'package:muawanahqu/layar_kinerja.dart';
+import 'package:muawanahqu/layar_laporan.dart';
 import 'package:muawanahqu/layar_nilai.dart';
 import 'package:muawanahqu/layar_rapor.dart';
 import 'package:muawanahqu/layar_rekap.dart';
@@ -18,6 +23,7 @@ import 'package:muawanahqu/layar_ujian.dart';
 import 'package:muawanahqu/pantau.dart';
 import 'package:muawanahqu/riwayat.dart';
 import 'package:muawanahqu/tema.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 Future<void> tampil(WidgetTester t, Widget w, {double huruf = 1}) async {
   t.view.physicalSize = const Size(360, 780);
@@ -46,6 +52,8 @@ void main() {
   }
 
   setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    pasangKinerja();
     L.tglUji = hari;
     final kosong = {for (final k in ['jadwal', 'silabus', 'libur', 'nilaiTahfidz', 'rencana', 'mutLibur', 'izinAju', 'cekSehat', 'rekapPimpinan', 'prestasi', 'raporCatatan', 'log', 'kinerja', 'kesehatan', 'khidmah', 'ttd']) k: <String, Dok>{}};
     Toko.i.isiUji({
@@ -93,6 +101,11 @@ void main() {
         'Prestasi': const LayarPrestasi(),
         'Cek Kesehatan': const LayarCekSehat(),
         'Isi kesehatan': LayarIsiSehat(sid: santri.first, bulan: '2027-02'),
+        'Hari Ini': const LayarHariIni(),
+        'Laporan': const LayarLaporan(),
+        for (final x in daftarTerbit().take(4)) 'Baca ${x.id}': LayarBacaLaporan(lap: x),
+        for (final x in daftarTerbit().skip(1).take(2)) for (var i = 0; i < susunLaporan(x.jenis, x.rg).length; i++) 'Bagian ${x.id} $i': LayarBagianLaporan(lap: x, awal: i),
+        'Kinerja': const LayarKinerja(),
         'Rapor': const LayarRapor(),
         for (final s in santri) 'Rapor $s': LayarRaporSantri(sid: s),
       };
@@ -102,7 +115,7 @@ void main() {
       final gagal = <String>[];
       final lama = FlutterError.onError;
       String nama = '';
-      FlutterError.onError = (d) => gagal.add('$nama: ${d.exceptionAsString().split('\n').first} ${d.stack.toString().split('\n').where((l) => l.contains('package:muawanahqu')).take(2).join(' | ')}');
+      FlutterError.onError = (d) => gagal.add('$nama: ${d.exceptionAsString().split('\n').first} ${d.stack.toString().split('\n').where((l) => l.contains('package:muawanahqu')).take(2).join(' | ')} ${d.toString().split('\n').where((l) => l.contains('/lib/')).take(1).join()}');
       for (final h in akun == 'yudistira' ? const [1.0, 1.5] : const [1.0]) {
         masuk(akun);
         for (final e in layar().entries) {
