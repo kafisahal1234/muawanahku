@@ -8,6 +8,7 @@ import 'layar.dart';
 import 'layar_ceklis.dart';
 import 'layar_mutabaah.dart';
 import 'mutabaah.dart';
+import 'waktu.dart';
 import 'tema.dart';
 
 class LayarAsrama extends StatefulWidget {
