@@ -37,6 +37,7 @@ import 'layar_santri.dart';
 import 'layar_sehat.dart';
 import 'layar_setoran.dart';
 import 'layar_sholat.dart';
+import 'layar_tajwid.dart';
 import 'layar_suara.dart';
 import 'layar_tafsir.dart';
 import 'layar_tahsin.dart';
@@ -291,6 +292,8 @@ class _LayarUtamaState extends State<LayarUtama> {
       _pergi(const LayarDzikir());
     } else if (menu == 'Fiqih & Kitab') {
       _pergi(const LayarFiqih());
+    } else if (menu == 'Tajwid & Iqra') {
+      _pergi(const LayarTajwid());
     } else if (menu == 'Jadwal Sholat') {
       _pergi(const LayarSholat());
     } else if (menu == 'Video Islami' || menu == 'Video') {
