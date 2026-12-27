@@ -4,7 +4,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import 'data.dart';
-import 'gaya.dart';
 import 'kartu_sholat.dart';
 import 'tema.dart';
 import 'waktu.dart';
@@ -61,18 +60,20 @@ class BarisKepala extends StatelessWidget {
   final Pengguna p;
   final void Function(String) buka;
 
+  // lingkaran 40, area sentuh tetap 48
   Widget _bulat(IconData ikon, String nama) => IconButton(
         tooltip: nama,
         onPressed: () => buka(nama),
-        style: IconButton.styleFrom(backgroundColor: Warna.bulatKepala, fixedSize: const Size(48, 48)),
-        icon: Icon(ikon, color: Colors.white),
+        style: IconButton.styleFrom(backgroundColor: Warna.bulatKepala, fixedSize: const Size(40, 40), minimumSize: const Size(40, 40), tapTargetSize: MaterialTapTargetSize.padded),
+        icon: Icon(ikon, color: Colors.white, size: 22),
       );
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: EdgeInsets.fromLTRB(16, atasKepala(context, 8), 12, 8),
+        // seluruh baris berada di bawah jam, sinyal, dan baterai (juga pada HP berkamera tengah)
+        padding: EdgeInsets.fromLTRB(16, MediaQuery.paddingOf(context).top + 10, 12, 10),
         child: Row(children: [
-          logoAplikasi(38),
+          logoAplikasi(36),
           const SizedBox(width: 10),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
