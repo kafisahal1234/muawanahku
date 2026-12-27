@@ -13,8 +13,8 @@ rm -f $M.bak android/app/src/debug/AndroidManifest.xml.bak android/app/build.gra
 python3 - "$M" <<'PY'
 import sys
 p=sys.argv[1]; s=open(p).read()
-s=s.replace('android:name=".MainActivity"','android:name="com.ryanheise.audioservice.AudioServiceActivity"')
-s=s.replace('<uses-permission android:name="android.permission.INTERNET"/>','<uses-permission android:name="android.permission.INTERNET"/>\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>\n    <uses-permission android:name="android.permission.RECORD_AUDIO"/>\n    <uses-permission android:name="android.permission.WAKE_LOCK"/>\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"/>')
+s=s.replace('android:name=".MainActivity"','android:name="com.ryanheise.audioservice.AudioServiceFragmentActivity"')
+s=s.replace('<uses-permission android:name="android.permission.INTERNET"/>','<uses-permission android:name="android.permission.INTERNET"/>\n    <uses-permission android:name="android.permission.USE_BIOMETRIC"/><uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>\n    <uses-permission android:name="android.permission.RECORD_AUDIO"/>\n    <uses-permission android:name="android.permission.WAKE_LOCK"/>\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"/>')
 s=s.replace('</application>','''    <service android:name="com.ryanheise.audioservice.AudioService" android:foregroundServiceType="mediaPlayback" android:exported="true">
             <intent-filter><action android:name="android.media.browse.MediaBrowserService"/></intent-filter>
         </service>
@@ -22,7 +22,7 @@ s=s.replace('</application>','''    <service android:name="com.ryanheise.audiose
             <intent-filter><action android:name="android.intent.action.MEDIA_BUTTON"/></intent-filter>
         </receiver>
     </application>''')
-assert s.count('AudioServiceActivity')==1 and s.count('MediaButtonReceiver')==1
+assert s.count('AudioServiceFragmentActivity')==1 and s.count('MediaButtonReceiver')==1
 open(p,'w').write(s)
 PY
 # iPhone: pustaka Firebase butuh iOS 15.
@@ -47,6 +47,7 @@ sed -i.bak 's#<key>CFBundleName</key>#<key>NSPhotoLibraryUsageDescription</key>\
 sed -i.bak 's#<key>CFBundleName</key>#<key>NSLocationWhenInUseUsageDescription</key>\n\t<string>Untuk menghitung jadwal sholat di tempat Anda. Lokasi tidak dikirim ke server.</string>\n\t<key>CFBundleName</key>#' ios/Runner/Info.plist
 sed -i.bak 's#<key>CFBundleName</key>#<key>UIBackgroundModes</key>\n\t<array><string>audio</string></array>\n\t<key>CFBundleName</key>#' ios/Runner/Info.plist
 sed -i.bak 's#<key>CFBundleName</key>#<key>NSMicrophoneUsageDescription</key>\n\t<string>Untuk merekam latihan bacaan Anda. Rekaman hanya di HP ini dan tidak dikirim.</string>\n\t<key>CFBundleName</key>#' ios/Runner/Info.plist
+sed -i.bak 's#<key>CFBundleName</key>#<key>NSFaceIDUsageDescription</key>\n\t<string>Untuk membuka kunci aplikasi.</string>\n\t<key>CFBundleName</key>#' ios/Runner/Info.plist
 rm -f ios/Runner/Info.plist.bak
 # Kitab dan pelajaran: satu berkas per kitab, diunduh HP saat dibuka (dipakai juga oleh uji).
 node uji/isi.mjs ../isi-hp >/dev/null

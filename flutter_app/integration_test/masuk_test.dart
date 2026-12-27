@@ -69,7 +69,11 @@ void main() {
     // pesan "tersimpan/terhapus" yang masih tampil bisa menutupi tombol di layar masuk
     ScaffoldMessenger.of(t.element(find.byKey(const Key('keluar')))).clearSnackBars();
     await t.pump(const Duration(milliseconds: 400));
+    await t.ensureVisible(find.byKey(const Key('keluar')));
+    await t.pump(const Duration(milliseconds: 300));
     await t.tap(find.byKey(const Key('keluar')));
+    await tunggu(t, find.byKey(const Key('ya')));
+    await t.tap(find.byKey(const Key('ya')));
     await tunggu(t, find.byKey(const Key('buka')));
   }
 

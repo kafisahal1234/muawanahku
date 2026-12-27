@@ -720,7 +720,7 @@ List<(String, String, IconData, List<Dok>)> kontakUstadz(Dok s) {
   bool boleh(Dok g) => waNomor(g['hp']).isNotEmpty && g['tampilWali'] != false;
   return [
     for (final (k, t, d, i) in _tugas)
-      if ([for (final g in L.daftarStaf) if (boleh(g) && (k == 'musyrif' ? a?['musyrif'] == g['id'] : L.peran(g).contains(k) && (k != 'wadir_kesantrian' || !ada(g['pondok']) || g['pondok'] == p))) g] case final l when l.isNotEmpty) (k == 'musyrif' ? 'Wali Asrama ${a!['nama']}' : k == 'wadir_kesantrian' ? '$t Pondok $p' : t, d, i, l),
+      if ([for (final g in L.daftarStaf) if (boleh(g) && (k == 'musyrif' ? a != null && a['musyrif'] == g['id'] : L.peran(g).contains(k) && (k != 'wadir_kesantrian' || !ada(g['pondok']) || g['pondok'] == p))) g] case final l when l.isNotEmpty) (k == 'musyrif' ? 'Wali Asrama ${a!['nama']}' : k == 'wadir_kesantrian' ? '$t Pondok $p' : t, d, i, l),
   ];
 }
 

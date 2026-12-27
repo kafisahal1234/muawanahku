@@ -1,0 +1,38 @@
+isi_beranda.dart belum diimpor: angka dari {'data.dart'}
+menu.dart belum diimpor: Mapel dari {'data.dart'}
+layar_quran.dart belum diimpor: Warna dari {'tema.dart'}
+layar_tahun.dart belum diimpor: Hafalan dari {'tahfidz.dart'}
+layar_tahun.dart impor tak dipakai: data_web.dart
+layar_tahun.dart impor tak dipakai: layar_rapor.dart
+kajian.dart belum diimpor: Tajwid dari {'belajar_tajwid.dart'}
+pemutar_video.dart belum diimpor: Aplikasi dari {'main.dart'}
+layar_tajwid.dart belum diimpor: Bacaan dari {'dzikir.dart'}
+evaluasi.dart belum diimpor: Kehadiran dari {'panel.dart'}
+layar_baca_quran.dart belum diimpor: Simpan dari {'data.dart'}
+layar_akun.dart belum diimpor: Hafalan dari {'tahfidz.dart'}
+layar_tajwid_buku.dart belum diimpor: Kartu dari {'gaya.dart'}
+laporan.dart belum diimpor: Hafalan dari {'tahfidz.dart'}
+laporan.dart belum diimpor: Kehadiran dari {'panel.dart'}
+laporan.dart belum diimpor: Laporan dari {'beranda.dart'}
+silabus.dart belum diimpor: Tertinggal dari {'pantau.dart'}
+layar_santri.dart impor tak dipakai: layar_bap.dart
+layar_santri.dart impor tak dipakai: layar_kesantrian.dart
+data.dart impor tak dipakai: akun_wali.dart
+data.dart impor tak dipakai: jejak.dart
+data.dart impor tak dipakai: mutabaah.dart
+beranda.dart belum diimpor: Absen dari {'data.dart'}
+beranda.dart belum diimpor: Asrama dari {'data.dart'}
+beranda.dart belum diimpor: Halaqah dari {'data.dart'}
+beranda.dart belum diimpor: Semester dari {'data.dart'}
+layar_tajwid_latih.dart belum diimpor: Nilai dari {'data.dart'}
+layar_yayasan.dart belum diimpor: Periode dari {'panel.dart'}
+pantau.dart impor tak dipakai: layar_santri.dart
+layar_wali.dart belum diimpor: Jenis dari {'logika.dart'}
+layar_pengelolaan.dart belum diimpor: Baris dari {'layar_setoran.dart'}
+layar_rapor.dart belum diimpor: Kehadiran dari {'panel.dart'}
+layar_belajar_kitab.dart belum diimpor: Nilai dari {'data.dart'}
+layar_suara.dart belum diimpor: Simpan dari {'data.dart'}
+layar_tahsin.dart belum diimpor: Bacaan dari {'dzikir.dart'}
+absen.dart belum diimpor: Halaqah dari {'data.dart'}
+test/kajian_test.dart belum diimpor: Fiqih dari {'fiqih.dart'}
+test/wali_test.dart belum diimpor: Hafalan dari {'tahfidz.dart'}

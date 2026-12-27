@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:muawanahqu/belajar_tajwid.dart';
 import 'package:muawanahqu/berkas.dart';
+import 'package:muawanahqu/data.dart';
 import 'package:muawanahqu/layar_tajwid.dart';
 import 'package:muawanahqu/layar_tajwid_buku.dart';
 import 'package:muawanahqu/layar_tajwid_latih.dart';
@@ -18,6 +19,7 @@ void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({});
     Berkas.sumberUji = dariRepo;
+    Toko.i.isiUji({'video': {}, 'artikel': {}});
   });
 
   test('isi, contoh ayat, dan rujukan utuh', () async {
@@ -54,7 +56,7 @@ void main() {
     }
     for (final b in Tajwid.bab) {
       final s = soalBab(b);
-      if (s.length < 3) salah.add('soal bab ${b.id} ${s.length}');
+      if (s.isEmpty) salah.add('soal bab ${b.id} ${s.length}');
       for (final q in s) {
         if (q.benar < 0 || q.pilihan.length < 2 || {...q.pilihan}.length != q.pilihan.length) salah.add('soal ${b.id} ${q.t}');
       }

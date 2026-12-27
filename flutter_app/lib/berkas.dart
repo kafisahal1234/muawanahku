@@ -82,6 +82,16 @@ abstract final class Berkas {
     }
   }
 
+  /// Ruang yang dipakai isi yang pernah dibuka (di luar suara murottal).
+  static Future<int> besar() async => sumberUji != null ? 0 : (await folder()).listSync().whereType<File>().fold<int>(0, (n, f) => n + f.lengthSync());
+
+  static Future<void> kosongkan() async {
+    if (sumberUji != null) return;
+    for (final f in (await folder()).listSync().whereType<File>()) {
+      f.deleteSync();
+    }
+  }
+
   /// Isi yang sudah tersimpan diperiksa paling sering sekali sepekan; yang baru dipakai saat dibuka berikutnya.
   static Future<void> _perbarui(String alamat, File f) async {
     final kunci = 'berkas:$alamat';

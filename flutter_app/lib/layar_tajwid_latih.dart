@@ -10,7 +10,6 @@ import 'package:path_provider/path_provider.dart';
 import 'package:record/record.dart';
 
 import 'alat_layar.dart';
-import 'bagian.dart';
 import 'belajar_tajwid.dart';
 import 'gambar_tajwid.dart' show gayaArab;
 import 'layar_fiqih.dart' show labelFiqih, wadahFiqih;
