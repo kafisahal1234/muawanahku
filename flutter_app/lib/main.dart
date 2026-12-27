@@ -5,12 +5,14 @@ import 'gaya.dart';
 import 'layar.dart';
 import 'kinerja.dart' show pasangKinerja;
 import 'layar_kesantrian.dart' show daftarkanLayarUbah;
+import 'layar_sholat.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Data.mulai();
   daftarkanLayarUbah();
   pasangKinerja();
+  await pasangLokasi();
   runApp(const Aplikasi());
 }
 
@@ -73,7 +75,7 @@ class _AplikasiState extends State<Aplikasi> {
           ? const Scaffold(backgroundColor: hijau, body: Center(child: CircularProgressIndicator(color: emas)))
           : p == null
               ? LayarMasuk(sibuk: sibuk, galat: galat, masuk: _masuk)
-              : LayarUtama(key: ValueKey(p), p: p, keluar: _keluar),
+              : PengingatSholat(child: LayarUtama(key: ValueKey(p), p: p, keluar: _keluar)),
     );
   }
 }

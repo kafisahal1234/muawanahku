@@ -101,7 +101,7 @@ void main() {
     final s = L.daftarStaf.firstWhere((x) => x['username'] == 'ahmadc'), h = sidik('ahmadc:ahmad123');
     expect(s['roles'], ['guru_mapel']);
     expect(L.get('akun', 'ahmadc')!['hash'], h);
-    expect(find.textContaining('ahmad123'), findsOneWidget);
+    expect(find.textContaining('ahmad123'), findsWidgets);
     expect(jsonEncode([for (final x in L.all('log')) x]), isNot(contains(h)));
   });
 

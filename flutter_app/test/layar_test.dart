@@ -171,6 +171,8 @@ void main() {
       final lama = FlutterError.onError;
       String nama = '';
       FlutterError.onError = (d) => gagal.add('$nama: ${d.exceptionAsString().split('\n').first} ${d.stack.toString().split('\n').where((l) => l.contains('package:muawanahqu')).take(2).join(' | ')} ${d.toString().split('\n').where((l) => l.contains('/lib/')).take(1).join()}');
+      // pengaturan galat bawaan harus kembali walau ada yang gagal; kalau tidak, uji berikutnya ikut macet
+      try {
       for (final h in akun == 'yudistira' ? const [1.0, 1.5] : const [1.0]) {
         masuk(akun);
         for (final e in layar().entries) {
@@ -179,14 +181,18 @@ void main() {
           final gulir = find.byType(Scrollable);
           if (gulir.evaluate().isNotEmpty) {
             for (var i = 0; i < 4; i++) {
-              await t.drag(find.byType(ListView).first, const Offset(0, -700), warnIfMissed: false);
+              await t.dragFrom(const Offset(180, 600), const Offset(0, -500));
               await t.pump(const Duration(milliseconds: 60));
             }
           }
           await t.pumpWidget(const SizedBox());
         }
       }
-      FlutterError.onError = lama;
+      } catch (e, s) {
+        gagal.add('$nama: $e ${s.toString().split('\n').where((l) => l.contains('_test.dart') || l.contains('package:muawanahqu')).take(2).join(' | ')}');
+      } finally {
+        FlutterError.onError = lama;
+      }
       expect(gagal.toSet().take(40).join('\n'), '');
     });
   }

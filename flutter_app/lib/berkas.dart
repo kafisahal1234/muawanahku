@@ -17,6 +17,10 @@ class GagalMuat implements Exception {
 
 abstract final class Berkas {
   static const _asal = 'https://login.muawanahqu.com/';
+
+  /// Isi yang disusun khusus untuk aplikasi HP (kitab, pelajaran): satu berkas kecil per kitab, dimampatkan.
+  static const _asalHp = 'https://github.com/kafisahal1234/muawanahku/releases/download/flutter-uji/';
+  static Uri _uri(String alamat) => Uri.parse(alamat.startsWith('hp/') ? '$_asalHp${alamat.substring(3)}.json.gz' : '$_asal$alamat');
   static const pesanGagal = 'Isi ini belum bisa dimuat. Periksa internet lalu coba lagi. Setelah sekali terbuka, isinya bisa dibaca tanpa internet.';
 
   /// Dipakai uji: membaca isi dari folder repo, bukan dari internet.
@@ -56,7 +60,7 @@ abstract final class Berkas {
 
   static Future<Object?> _muat(String alamat) async {
     final uji = sumberUji;
-    if (uji != null) return jsonDecode(utf8.decode(await uji(alamat)));
+    if (uji != null) return _uraiBita(await uji(alamat));
     final f = await _file(alamat);
     if (f.existsSync()) {
       try {
@@ -68,7 +72,7 @@ abstract final class Berkas {
       }
     }
     try {
-      await unduh(Uri.parse('$_asal$alamat'), f);
+      await unduh(_uri(alamat), f);
       await Hp.tulis('berkas:$alamat', DateTime.now().toIso8601String());
       return await compute(_urai, f.path);
     } catch (e) {
@@ -86,14 +90,15 @@ abstract final class Berkas {
       final lama = DateTime.tryParse(Hp.teks(kunci) ?? '');
       if (lama != null && DateTime.now().difference(lama).inDays < 7) return;
       final baru = File('${f.path}.baru');
-      await unduh(Uri.parse('$_asal$alamat'), baru);
+      await unduh(_uri(alamat), baru);
       await compute(_urai, baru.path);
       await baru.rename(f.path);
       await Hp.tulis(kunci, DateTime.now().toIso8601String());
     } catch (_) {/* tanpa internet: isi lama tetap dipakai */}
   }
 
-  static Object? _urai(String jalan) => jsonDecode(File(jalan).readAsStringSync());
+  static Object? _urai(String jalan) => _uraiBita(File(jalan).readAsBytesSync());
+  static Object? _uraiBita(List<int> b) => jsonDecode(utf8.decode(b.length > 2 && b[0] == 0x1f && b[1] == 0x8b ? gzip.decode(b) : b));
 
   /// Mengunduh satu berkas utuh ke [ke]. Ditulis dulu ke berkas sementara supaya tidak pernah setengah jadi.
   static Future<int> unduh(Uri alamat, File ke) async {

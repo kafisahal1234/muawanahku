@@ -14,7 +14,7 @@ python3 - "$M" <<'PY'
 import sys
 p=sys.argv[1]; s=open(p).read()
 s=s.replace('android:name=".MainActivity"','android:name="com.ryanheise.audioservice.AudioServiceActivity"')
-s=s.replace('<uses-permission android:name="android.permission.INTERNET"/>','<uses-permission android:name="android.permission.INTERNET"/>\n    <uses-permission android:name="android.permission.WAKE_LOCK"/>\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"/>')
+s=s.replace('<uses-permission android:name="android.permission.INTERNET"/>','<uses-permission android:name="android.permission.INTERNET"/>\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>\n    <uses-permission android:name="android.permission.WAKE_LOCK"/>\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"/>')
 s=s.replace('</application>','''    <service android:name="com.ryanheise.audioservice.AudioService" android:foregroundServiceType="mediaPlayback" android:exported="true">
             <intent-filter><action android:name="android.media.browse.MediaBrowserService"/></intent-filter>
         </service>
@@ -39,10 +39,14 @@ done
 # Huruf Arab: LPMQ (Kemenag) dari repo, diubah dari woff2 ke ttf; Noto Naskh Arabic dari Google Fonts.
 python3 -m pip install -q fonttools brotli || python3 -m pip install -q --break-system-packages fonttools brotli
 python3 -c "from fontTools.ttLib import TTFont; f=TTFont('../aset_quran/lpmq.woff2'); f.flavor=None; f.save('assets/huruf/lpmq.ttf')"
+python3 -c "from fontTools.ttLib import TTFont; f=TTFont('../aset_huruf/amiri-400.woff2'); f.flavor=None; f.save('assets/huruf/amiri.ttf')"
 U=$(curl -fsS "https://fonts.googleapis.com/css?family=Noto+Naskh+Arabic:400" | grep -o 'https://fonts.gstatic.com/[^)]*\.ttf' | head -1)
 curl -fsS "$U" -o assets/huruf/naskh.ttf
 # iPhone: memilih gambar bukti infaq perlu keterangan izin.
 sed -i.bak 's#<key>CFBundleName</key>#<key>NSPhotoLibraryUsageDescription</key>\n\t<string>Untuk memilih gambar bukti pembayaran infaq.</string>\n\t<key>CFBundleName</key>#' ios/Runner/Info.plist
+sed -i.bak 's#<key>CFBundleName</key>#<key>NSLocationWhenInUseUsageDescription</key>\n\t<string>Untuk menghitung jadwal sholat di tempat Anda. Lokasi tidak dikirim ke server.</string>\n\t<key>CFBundleName</key>#' ios/Runner/Info.plist
 sed -i.bak 's#<key>CFBundleName</key>#<key>UIBackgroundModes</key>\n\t<array><string>audio</string></array>\n\t<key>CFBundleName</key>#' ios/Runner/Info.plist
 rm -f ios/Runner/Info.plist.bak
+# Kitab dan pelajaran: satu berkas per kitab, diunduh HP saat dibuka (dipakai juga oleh uji).
+node uji/isi.mjs ../isi-hp >/dev/null
 flutter pub get

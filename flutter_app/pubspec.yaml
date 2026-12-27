@@ -16,6 +16,7 @@ dependencies:
   firebase_auth: ^6.0.0
   firebase_core: ^4.0.0
   flutter_svg: ^2.0.0
+  geolocator: ^14.0.0
   image_picker: ^1.1.0
   just_audio: ^0.10.0
   path_provider: ^2.1.0
@@ -52,6 +53,9 @@ flutter:
     - family: LPMQ
       fonts:
         - asset: assets/huruf/lpmq.ttf
+    - family: Amiri
+      fonts:
+        - asset: assets/huruf/amiri.ttf
     - family: Naskh
       fonts:
         - asset: assets/huruf/naskh.ttf

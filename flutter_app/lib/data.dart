@@ -86,6 +86,7 @@ class GagalMasuk implements Exception {
 const _emulator = String.fromEnvironment('EMULATOR');
 
 class Data {
+  static bool get uji => _uji;
   static bool get _uji => kDebugMode && _emulator.isNotEmpty;
 
   static Future<void> mulai() async {
@@ -273,6 +274,7 @@ class Data {
     final d = (await _tunggu(_db.collection('mk_santriEdit').doc(santri).get())).data() ?? const {};
     final kelas = d['kelas'];
     return Pengguna(
+      id: 'w_$santri',
       wali: true,
       nama: (d['panggilan'] ?? d['nama'] ?? 'Ananda') as String,
       keterangan: 'Wali santri${kelas != null ? ' · Kelas $kelas' : ''}',
