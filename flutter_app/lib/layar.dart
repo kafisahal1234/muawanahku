@@ -17,7 +17,7 @@ import 'layar_atur.dart';
 import 'layar_ceklis.dart';
 import 'layar_kalender.dart';
 import 'layar_kesantrian.dart';
-import 'layar_kitab.dart';
+import 'layar_fiqih.dart';
 import 'layar_mapel.dart';
 import 'layar_master.dart';
 import 'layar_mutabaah.dart';
@@ -288,7 +288,7 @@ class _LayarUtamaState extends State<LayarUtama> {
     } else if (menu == 'Dzikir & Doa') {
       _pergi(const LayarDzikir());
     } else if (menu == 'Fiqih & Kitab') {
-      _pergi(const LayarMaktabah());
+      _pergi(const LayarFiqih());
     } else if (menu == 'Jadwal Sholat') {
       _pergi(const LayarSholat());
     } else {

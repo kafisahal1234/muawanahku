@@ -18,7 +18,8 @@ void main() {
       if (Tanya.dasar('$w') != d) beda.add('dasar $w: ${Tanya.dasar('$w')}, web $d');
     });
     for (final x in a['tanya'] as List) {
-      final [t, k, rapi, soal, tanda] = x as List, l = Tanya.cari('$t', ketik: k == 1), p = Tanya.perbaiki('$t', ketik: k == 1).teks;
+      final [t, k, rapi, soal, tanda] = x as List;
+      final l = Tanya.cari('$t', ketik: k == 1), p = Tanya.perbaiki('$t', ketik: k == 1).teks;
       if (p != rapi) beda.add('"$t" → "$p", web "$rapi"');
       final web = [for (final s in soal as List) '${(s as List)[0]} ${(s[1] as num).toStringAsFixed(3)}'], hp = [for (final s in l) '${s.id} ${(s.s * 1e4).round() / 1e4 == s.s ? s.s.toStringAsFixed(3) : ((s.s * 1e4).round() / 1e4).toStringAsFixed(3)}'];
       if (web.join('|') != hp.join('|')) beda.add('"$t": $hp, web $web');
