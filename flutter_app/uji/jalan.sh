@@ -8,7 +8,8 @@ cd flutter_app
 adb logcat -c || true
 ( adb logcat -v raw -s flutter:I | while read -r baris; do
     case "$baris" in *FOTO_HP\ *) n=${baris##*FOTO_HP }; sleep 1; adb exec-out screencap -p < /dev/null > "../hasil-asli/$n.png" || true ;; esac
-  done ) &
+  done ) >/dev/null 2>&1 &
 POTRET=$!
-trap 'kill $POTRET 2>/dev/null || true' EXIT
+# adb logcat harus ikut dimatikan, kalau tidak langkah uji tidak pernah selesai.
+trap 'pkill -f "adb logcat" 2>/dev/null || true; kill $POTRET 2>/dev/null || true' EXIT
 flutter drive --driver=test_driver/integration_test.dart --target=integration_test/masuk_test.dart --dart-define=EMULATOR=10.0.2.2
