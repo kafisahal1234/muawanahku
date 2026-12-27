@@ -87,11 +87,11 @@ class BarisKepala extends StatelessWidget {
       );
 }
 
-/// Bilah "Menuju …" yang turun dari atas sesudah Beranda digulir.
+/// Kotak sholat ringkas yang turun dari atas sesudah Beranda digulir, ukurannya sama dengan web (.tmb).
 class BilahRingkas extends StatefulWidget {
   const BilahRingkas({super.key, required this.tampil, required this.buka});
   final bool tampil;
-  final VoidCallback buka;
+  final VoidCallback buka; // ketuk: kembali ke atas
 
   @override
   State<BilahRingkas> createState() => _BilahRingkasState();
@@ -118,26 +118,47 @@ class _BilahRingkasState extends State<BilahRingkas> {
   Widget build(BuildContext context) {
     final s = statusSholat(Data.sekarangJalan());
     final atas = MediaQuery.paddingOf(context).top;
+    const angka = [FontFeature.tabularFigures()];
     return IgnorePointer(
       ignoring: !widget.tampil,
       child: ExcludeSemantics(
         excluding: !widget.tampil,
         child: AnimatedSlide(
           offset: widget.tampil ? Offset.zero : const Offset(0, -1.1),
-          duration: gerak(context),
-          child: Material(
-            color: Warna.kepala,
-            child: InkWell(
+          duration: gerak(context, 220),
+          curve: Curves.ease,
+          child: Semantics(
+            button: true,
+            label: 'Sholat berikutnya ${s.nama} pukul ${s.jam}. Kembali ke atas',
+            excludeSemantics: true,
+            onTap: widget.buka,
+            child: GestureDetector(
+              key: const Key('bilah-ringkas'),
+              behavior: HitTestBehavior.opaque,
               onTap: widget.buka,
-              child: Container(
-                constraints: BoxConstraints(minHeight: 50 + atas),
-                padding: EdgeInsets.fromLTRB(16, atas, 16, 0),
-                child: Row(children: [
-                  const Icon(Icons.brightness_7, size: 16, color: Warna.emas),
-                  const SizedBox(width: 8),
-                  Expanded(child: Text('Menuju ${s.nama} ${s.jam}', style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w700))),
-                  Text(sisaTeks(s.sisa), style: const TextStyle(color: Warna.teksEmas, fontSize: 15, fontWeight: FontWeight.w700, fontFeatures: [FontFeature.tabularFigures()])),
-                ]),
+              child: ColoredBox(
+                color: Warna.kepala,
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(16, atas + 6, 16, 6),
+                  child: Container(
+                    constraints: const BoxConstraints(minHeight: 40),
+                    padding: const EdgeInsets.fromLTRB(9, 3, 11, 3),
+                    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(11), border: Border.all(color: const Color(0xFFF2B636))),
+                    child: MediaQuery.withClampedTextScaling(
+                      maxScaleFactor: 1.3,
+                      child: Row(children: [
+                        Image.asset('assets/lambang.webp', height: 23),
+                        const SizedBox(width: 8),
+                        const Expanded(child: Text('Kampung Qur\'an Al Muawanah', maxLines: 2, style: TextStyle(fontSize: 13.5, height: 1.12, fontWeight: FontWeight.w700, letterSpacing: -0.27, color: Color(0xFF0A5148)))),
+                        const SizedBox(width: 8),
+                        Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.end, children: [
+                          Text('${s.nama} ${s.jam} WIB', style: const TextStyle(fontSize: 12.5, height: 1.2, fontWeight: FontWeight.w700, color: Color(0xFF17222D), fontFeatures: angka)),
+                          Text(sisaTeks(s.sisa), style: const TextStyle(fontSize: 11.5, height: 1.2, fontWeight: FontWeight.w500, color: Color(0xFF51606E), fontFeatures: angka)),
+                        ]),
+                      ]),
+                    ),
+                  ),
+                ),
               ),
             ),
           ),

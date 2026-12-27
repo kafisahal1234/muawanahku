@@ -33,6 +33,7 @@ flutter:
     - assets/gedung.webp
     - assets/harian.json
     - assets/qris-infaq.png
+    - assets/lambang.webp
   fonts:
     - family: Inter
       fonts:

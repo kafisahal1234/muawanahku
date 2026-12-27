@@ -22,7 +22,7 @@ void main() {
     }
     await ikat.takeScreenshot(nama);
     // layar utuh HP (dengan jam & baterai) dipotret dari komputer penguji, lihat uji/jalan.sh
-    if (const ['2-beranda-staf', '2g-lembar-absen', '11b-mutabaah', '11c-ceklis'].contains(nama)) {
+    if (const ['2-beranda-staf', '2d-beranda-hari-ini', '2g-lembar-absen', '11b-mutabaah', '11c-ceklis'].contains(nama)) {
       debugPrint('FOTO_HP hp-$nama');
       for (var i = 0; i < 40; i++) {
         await t.pump(const Duration(milliseconds: 100));
@@ -107,6 +107,7 @@ void main() {
     await geser(find.text('Izin santri'), -150);
     await gambar(t, '2b-beranda-tugas');
     await geser(find.byKey(const Key('hari-ini')), -200);
+    expect(find.text("Baca di Al-Qur'an"), findsOneWidget);
     await gambar(t, '2d-beranda-hari-ini');
     await geser(find.text('Artikel contoh untuk uji'), -200);
     await gambar(t, '2e-beranda-kajian');
@@ -327,6 +328,49 @@ void main() {
     expect(kh['cek'], contains('bangun'));
     await kembali(t);
     await tunggu(t, find.byKey(const Key("menu-Mutaba'ah")));
+    await kembali(t);
+    await tunggu(t, find.byKey(const Key('nama')));
+
+    // Mapel: absen kelas di luar jadwal, koreksi (tercatat), lalu jurnal.
+    final mapel = find.textContaining(RegExp(r'^Mapel '));
+    if (mapel.evaluate().isEmpty) {
+      await geser(find.text('Lainnya'), 250);
+      await t.tap(find.text('Lainnya'));
+      await t.pump(const Duration(milliseconds: 500));
+    }
+    await geser(mapel.first, -150);
+    await t.tap(mapel.first);
+    await tunggu(t, find.byKey(const Key('menu-Absen Kelas')));
+    await gambar(t, '12-mapel');
+    await t.tap(find.byKey(const Key('menu-Absen Kelas')));
+    await tunggu(t, find.byKey(const Key('kelas-8')));
+    await t.tap(find.byKey(const Key('kelas-8')));
+    await tunggu(t, find.byKey(const Key('kelas-simpan')));
+    await gambar(t, '12b-absen-kelas');
+    await t.tap(find.byKey(const Key('kelas-simpan')));
+    await tunggu(t, find.byKey(const Key('kelas-sudah')));
+    var kelas = (await FirebaseFirestore.instance.collection('mk_absenKelas').get()).docs.single;
+    expect(kelas.data().keys.toSet(), {'jadwal', 'kelas', 'mapel', 'guru', 'tanggal', 'status', 'materi', 'target', 'ts'});
+    ScaffoldMessenger.of(t.element(find.byKey(const Key('kelas-sudah')))).clearSnackBars();
+    await t.pump(const Duration(milliseconds: 500));
+    await t.ensureVisible(find.byKey(const Key('isi-jurnal')));
+    await t.pump(const Duration(milliseconds: 300));
+    await t.tap(find.byKey(const Key('isi-jurnal')));
+    await tunggu(t, find.byKey(const Key('jurnal-materi')));
+    await t.enterText(find.byKey(const Key('jurnal-materi')), 'Materi uji');
+    FocusManager.instance.primaryFocus?.unfocus();
+    await t.pump(const Duration(milliseconds: 600));
+    await t.scrollUntilVisible(find.byKey(const Key('jurnal-simpan')), 250, scrollable: find.descendant(of: find.byKey(const Key('jurnal-daftar')), matching: find.byType(Scrollable)).first);
+    await t.pump(const Duration(milliseconds: 300));
+    await t.tap(find.byKey(const Key('jurnal-simpan')));
+    await tunggu(t, find.text('Materi uji'));
+    kelas = (await FirebaseFirestore.instance.collection('mk_absenKelas').get()).docs.single;
+    expect(kelas['materi'], 'Materi uji');
+    expect((kelas['status'] as Map), isNotEmpty);
+    await kembali(t);
+    await tunggu(t, find.byKey(const Key('kelas-8')));
+    await kembali(t);
+    await tunggu(t, find.byKey(const Key('menu-Absen Kelas')));
     await kembali(t);
     await tunggu(t, find.byKey(const Key('nama')));
     await keluar(t);
