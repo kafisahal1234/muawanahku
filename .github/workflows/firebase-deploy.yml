@@ -53,12 +53,17 @@ jobs:
             mkdir -p "${f%.html}" && cp "$f" "${f%.html}/index.html"
           done
           test -s dist/index.html
+      # firebase-tools 16 menolak Node 20; build tetap memakai Node 20 seperti deploy.yml
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
       - uses: FirebaseExtended/action-hosting-deploy@v0
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
           firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           channelId: live
           projectId: muawanahku-15687
+          firebaseToolsVersion: 16.0.1
       - name: Periksa situs yang tayang
         run: |
           S=https://muawanahku-15687.web.app
