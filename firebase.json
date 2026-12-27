@@ -7,5 +7,13 @@
       "predeploy": ["node \"$RESOURCE_DIR/bangun.mjs\""]
     }
   ],
-  "storage": { "rules": "storage.rules" }
+  "storage": { "rules": "storage.rules" },
+  "hosting": {
+    "public": ".",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ]
+  }
 }
