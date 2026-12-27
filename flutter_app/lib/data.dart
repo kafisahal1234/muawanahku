@@ -1,6 +1,8 @@
 // Sambungan ke database pondok yang sama dengan web. Cara masuk mengikuti src/cloud.js dan firestore.rules.
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io' show Platform;
+import 'dart:math';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -403,6 +405,29 @@ class Data {
       });
       return true;
     }));
+  }
+
+  /// Konfirmasi infaq: bentuk dokumen sama dengan web (mk_infaq, mk_infaqBukti). Uangnya tidak lewat aplikasi.
+  static Future<void> kirimInfaq({required String nama, required bool sembunyi, required String hp, required String email, required int jumlah, required String peran, List<int>? bukti}) async {
+    String potong(String s, int n) => s.length > n ? s.substring(0, n) : s;
+    final ts = DateTime.now().millisecondsSinceEpoch;
+    final id = 'inf${ts.toRadixString(36)}${Random.secure().nextInt(1 << 30).toRadixString(36)}';
+    if (bukti != null) await _tunggu(_db.collection('mk_infaqBukti').doc(id).set({'foto': 'data:image/jpeg;base64,${base64Encode(bukti)}', 'ts': ts}));
+    await _tunggu(_db.collection('mk_infaq').doc(id).set({
+      'bukti': bukti != null, 'nama': potong(nama, 60), 'sembunyi': sembunyi, 'hp': potong(hp, 20), 'email': potong(email, 120),
+      'ket': '', 'jml': jumlah, 'ts': ts, 'peran': peran, 'status': 'baru',
+    }));
+  }
+
+  /// Infaq yang sudah diterima (hanya nama dan jumlah), terbaru dulu.
+  static Future<List<Dok>> infaqTerbaru() async {
+    try {
+      final q = await _db.collection('mk_infaqTampil').orderBy('ts', descending: true).limit(50).get();
+      return [for (final d in q.docs) d.data()];
+    } catch (e) {
+      debugPrint('infaq terbaru: $e');
+      return const [];
+    }
   }
 
   /// Angka merah dan "Tugas hari ini" untuk Beranda staf. Hanya membaca.

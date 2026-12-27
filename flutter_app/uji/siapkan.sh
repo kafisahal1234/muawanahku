@@ -20,4 +20,12 @@ for W in 400 500 600 700; do
   U=$(curl -fsS "https://fonts.googleapis.com/css?family=Inter:$W" | grep -o 'https://fonts.gstatic.com/[^)]*\.ttf' | head -1)
   curl -fsS "$U" -o assets/huruf/inter-$W.ttf
 done
+# Huruf Arab: LPMQ (Kemenag) dari repo, diubah dari woff2 ke ttf; Noto Naskh Arabic dari Google Fonts.
+python3 -m pip install -q fonttools brotli || python3 -m pip install -q --break-system-packages fonttools brotli
+python3 -c "from fontTools.ttLib import TTFont; f=TTFont('../aset_quran/lpmq.woff2'); f.flavor=None; f.save('assets/huruf/lpmq.ttf')"
+U=$(curl -fsS "https://fonts.googleapis.com/css?family=Noto+Naskh+Arabic:400" | grep -o 'https://fonts.gstatic.com/[^)]*\.ttf' | head -1)
+curl -fsS "$U" -o assets/huruf/naskh.ttf
+# iPhone: memilih gambar bukti infaq perlu keterangan izin.
+sed -i.bak 's#<key>CFBundleName</key>#<key>NSPhotoLibraryUsageDescription</key>\n\t<string>Untuk memilih gambar bukti pembayaran infaq.</string>\n\t<key>CFBundleName</key>#' ios/Runner/Info.plist
+rm -f ios/Runner/Info.plist.bak
 flutter pub get
