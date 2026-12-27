@@ -9058,3 +9058,159 @@ html[data-tema=gelap] .dz-kunci p button{background:#1E1E1E;border-color:#3A3A3A
 @keyframes infPita{0%{opacity:0;transform:translateY(14px)}7%,92%{opacity:1;transform:none}100%{opacity:0;transform:translateY(8px)}}
 @media(min-width:900px){.inf-pita{left:auto;right:28px;bottom:28px;width:380px}}
 @media(prefers-reduced-motion:reduce){.inf-pita{animation:none}}
+
+/* ---------- Beranda bergaya aplikasi HP (27 Des 2026, "web menyesuaikan Flutter"): rancangan HP yang sama dengan flutter_app.
+   Kotak sholat (.ks) sengaja tidak disentuh: bentuk, isi, dan ukurannya dipatenkan pemilik. PC tetap berkartu dan berkolom. ---------- */
+:root{--bb-latar:#F1F6F3;--bb-dasar:#fff;--bb-garis:#E3EAE5;--bb-tinta:#16261D;--bb-redup:#4F6257;--bb-hijau:#0B5D3B;--bb-dok:#08482E;--bb-muda:#E5F5EC;--bb-aktif:#D7EBDF;--bb-rel:#CFDDD4;--bb-merah:#C62F22;--bb-lewat:#B3261E;--bb-lewat-l:#FDECEA;--bb-kosong:#fff;
+  --bb-motif:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 130 130'%3E%3Cg fill='none' stroke='%23E2A93B' stroke-opacity='.5' stroke-width='1.2'%3E%3Cpath id='a' d='M32.8 32.8h64.4v64.4H32.8zM21.6 21.6h86.8v86.8H21.6zM65 19.5 110.5 65 65 110.5 19.5 65zM65 3.6 126.4 65 65 126.4 3.6 65z'/%3E%3C/g%3E%3C/svg%3E")}
+html[data-tema=gelap]{--bb-latar:#0A120E;--bb-dasar:#111B16;--bb-garis:#26352C;--bb-tinta:#E3EDE7;--bb-redup:#9DB3A6;--bb-hijau:#7FD3A6;--bb-dok:#0E4A31;--bb-muda:#1B3328;--bb-aktif:#214233;--bb-rel:#33463B;--bb-merah:#D8473A;--bb-lewat:#F09A90;--bb-lewat-l:#40231E;--bb-kosong:#17231D}
+
+/* kepala */
+.bb-pin header.ht.ht-geser.ht-polos.ht-setengah{background:#0B6B43 var(--bb-motif) no-repeat right 39px bottom 17px/130px 130px!important}
+html[data-tema=gelap] .bb-pin header.ht.ht-geser.ht-polos.ht-setengah{background-color:#0A3F29!important}
+.bb-pin .ht-geser .ht-btn{background:#08502F;border:0;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
+html[data-tema=gelap] .bb-pin .ht-geser .ht-btn{background:#072C1D}
+.bb-pin .ht-geser .ht-hi small{font-size:12.5px;font-weight:500}
+.bb-pin .ht-geser .ht-hi b{font-size:16px;font-weight:700}
+
+/* judul bagian, menu, infaq */
+.bb-isi .home-menu .card-h h3,.bb-isi .tg-kepala b,.bb-isi .hi-h h3,body .bb-isi .tm-kj h2{font-size:17px;font-weight:700;color:var(--bb-tinta)}
+.bb-isi .tile-ic{box-shadow:none!important}
+.bb-isi .tile .badge{min-width:22px;height:22px;border-radius:11px;top:-6px;right:-8px;background:var(--bb-merah);border-color:var(--bb-dasar)}
+.bb-isi .atur-menu,.bb-isi .tg-lagi,.bb-isi .tg-hari{color:var(--bb-hijau);font-weight:700}
+.bb-isi .inf-kartu{border-radius:18px;background:#F7C552;color:#3E2703;box-shadow:none}
+.bb-isi .inf-buka{min-height:58px}.bb-isi .inf-hati{width:36px;height:36px;color:#D42E22}
+.bb-isi .inf-cta{padding:9px 16px;background:#0B5D3B}
+html[data-tema=gelap] .bb-isi .inf-kartu{background:#F7C552;color:#3E2703}
+
+/* tugas hari ini: garis waktu */
+.bb-isi .tg-kepala span{color:var(--bb-redup)}
+.bb-isi .tg-kepala,.bb-isi .tg-bilah{padding-inline:0;margin-inline:0}
+.bb-isi .tg-bilah i{background:var(--bb-garis)}.bb-isi .tg-bilah i.ok:after{background:#0E8F52}
+.bb-isi .tg-kartu.beres{background:var(--bb-dasar)}
+.bb-isi .tg-row{gap:0;min-height:56px;padding:0;position:relative}
+.bb-isi .tg-list li+li .tg-row{border-top:0}
+.bb-isi .tg-w{flex:none;width:50px;margin-left:-4px;display:grid;place-items:center}
+.bb-isi .tg-jam{padding:3px 5px;border-radius:8px;background:none;font-size:13px;color:var(--bb-redup)}
+.bb-isi .tg-jam.lewat{background:var(--bb-lewat-l);color:var(--bb-lewat)}
+.bb-isi .tg-cek{position:relative;z-index:1;box-sizing:border-box;width:22px;height:22px;margin:0 13px 0 1px;border-color:var(--bb-rel);background:var(--bb-kosong)}
+.bb-isi .tg-row.ok .tg-cek{background:#0E8F52;border-color:#0E8F52}
+.bb-isi .tg-row.info .tg-cek,.bb-isi .tg-row.kini .tg-cek{border-color:#E2A93B;background:#FFF4DA;color:#8F5F00}
+.bb-isi .tg-row.kini .tg-cek:before{content:"";width:8px;height:8px;border-radius:50%;background:#8F5F00}
+.bb-isi .tg-waktu li:not(:last-child) .tg-row:before,.bb-isi .tg-waktu li:not(:first-child) .tg-row:after{content:"";position:absolute;left:57px;width:2px;background:var(--bb-rel)}
+.bb-isi .tg-waktu li:not(:last-child) .tg-row:before{top:50%;bottom:0}
+.bb-isi .tg-waktu li:not(:first-child) .tg-row:after{top:0;bottom:50%}
+.bb-isi .tg-tanpa:not(.tg-waktu+.tg-tanpa) .tg-w{display:none}
+.bb-isi .ar-utama-t small .ar-baru{display:inline-block!important;width:auto;margin:0 0 0 6px;font-size:10.5px;line-height:1.5}
+.bb-isi .tg-waktu+.tg-tanpa{margin-top:4px;padding-top:4px;border-top:1px solid var(--bb-garis)}
+.bb-isi .tg-t{padding:8px 0;gap:1px}.bb-isi .tg-t b{font-weight:600;color:var(--bb-tinta)}
+.bb-isi .tg-t small{color:var(--bb-redup)}.bb-isi .tg-row.ok .tg-t b{color:var(--bb-redup)}
+.bb-isi .tg-row>svg{flex:none;margin-left:8px;color:var(--bb-redup)}
+.bb-isi .tg-lagi{border-top:0;font-size:14px}.bb-isi .tg-hari{border-top-color:var(--bb-garis);font-size:14px}
+
+/* bilah tugas */
+.bb-bilah{display:flex;align-items:center;gap:10px;min-height:62px;padding:8px 9px 8px 16px;border-radius:18px;background:var(--bb-dok);color:#fff}
+.bb-bilah-t{flex:1;min-width:0}
+.bb-bilah-t small{display:block;font-size:12.5px;font-weight:600;color:#F7D78C;font-variant-numeric:tabular-nums}
+.bb-bilah-t b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:15px;font-weight:700;line-height:1.3}
+.bb-bilah-ic{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#0E8F52}
+.bb-aksi{flex:none;min-width:84px;min-height:44px;padding:0 18px;border:0;border-radius:13px;background:#E2A93B;color:#3E2703;font:inherit;font-size:15px;font-weight:700;cursor:pointer;transition:transform .12s ease}
+.bb-aksi:active{transform:scale(.96)}
+.bb-aksi:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.tg-kartu .bb-bilah{margin:12px 0 8px}
+.bb-dok{position:fixed;z-index:29;left:0;right:0;bottom:calc(56px + var(--safe));padding:8px 8px 4px;background:var(--bb-dasar);border-top:1px solid var(--bb-garis);animation:bbNaik .28s cubic-bezier(.2,.8,.2,1) both}
+.bb-dok .bb-bilah{max-width:640px;margin:0 auto}
+@keyframes bbNaik{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+
+/* kotak sholat ringkas menempel di atas saat digulir (sama dengan Beranda umum) */
+.bb-tanda{position:absolute;top:140px;left:0;width:1px;height:1px;pointer-events:none}
+.bb-tmb,.bb-isi{--bilah:calc(47px + env(safe-area-inset-top,0px) + min(7px,env(safe-area-inset-top,0px)))}
+.tmb.bb-tmb{background:#0B6B43}html[data-tema=gelap] .tmb.bb-tmb{background:#0A3F29}
+.bb-tmb .tmb-k b{color:#0B5D3B}html[data-tema=gelap] .bb-tmb .tmb-k{background:#16211B}html[data-tema=gelap] .bb-tmb .tmb-k b{color:#ECF1F5}
+.tmb.bb-tmb.on{visibility:visible;transform:none;transition:transform .22s ease}
+
+/* lembar absen */
+.bb-ab-k{margin:-2px 0 8px;font-size:13px;color:var(--bb-redup)}
+.bb-ab{list-style:none;margin:0;padding:0}
+.bb-ab li{display:flex;align-items:center;gap:10px;min-height:56px;padding:6px 0;border-top:1px solid var(--bb-garis)}
+.bb-ab-n{flex:1;min-width:0}.bb-ab-n b{display:block;font-size:15px;font-weight:600;line-height:1.25;color:var(--bb-tinta)}
+.bb-ab-n small{display:block;margin-top:1px;font-size:12.5px;font-weight:700}
+.bb-ab-n .s-H{color:#0B7A48}.bb-ab-n .s-S{color:#2A6FDB}.bb-ab-n .s-I{color:#9A6204}.bb-ab-n .s-A{color:#C62F22}
+.bb-ab-s{flex:none;display:flex;gap:4px}
+.bb-ab-s button{width:42px;height:44px;padding:0;border:1.5px solid var(--bb-rel);border-radius:12px;background:var(--bb-kosong);color:var(--bb-tinta);font:inherit;font-size:15px;font-weight:700;cursor:pointer;transition:background-color .12s,border-color .12s}
+.bb-ab-s .on{color:#fff}.bb-ab-s .on.s-H{background:#0B7A48;border-color:#0B7A48}.bb-ab-s .on.s-S{background:#2A6FDB;border-color:#2A6FDB}.bb-ab-s .on.s-I{background:#9A6204;border-color:#9A6204}.bb-ab-s .on.s-A{background:#C62F22;border-color:#C62F22}
+.bb-ab-kaki{position:sticky;bottom:-20px;z-index:1;margin:0 -20px -20px;padding:10px 12px 12px;border-top:1px solid var(--bb-garis);background:#fff}
+.bb-ab-kaki .btn{min-height:54px;margin:0;border-radius:16px;font-size:16px}
+html[data-tema=gelap] .bb-ab-kaki{background:#16211B}
+html[data-tema=gelap] .bb-ab-n .s-H{color:#7FD3A6}html[data-tema=gelap] .bb-ab-n .s-S{color:#8FB4F5}html[data-tema=gelap] .bb-ab-n .s-I{color:#F2C14E}html[data-tema=gelap] .bb-ab-n .s-A{color:#F09A90}
+@media (max-width:359px){.bb-ab li{flex-wrap:wrap;gap:4px}.bb-ab-n{flex-basis:100%}}
+
+/* hari ini, kuis, laporan, kajian */
+.bb-isi .hi-tab button{font-size:14px;min-height:44px}
+.bb-isi .hi-tab button.on{color:var(--bb-hijau);border-bottom-color:var(--bb-hijau)}
+.bb-isi .hi-b.utama,.bb-isi .hi-rak .hi-b{background:var(--bb-muda);border-color:transparent;color:var(--bb-hijau)}
+.hi-rak{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.hi-rak::-webkit-scrollbar{display:none}
+.hi-rak .hi-isi{box-sizing:border-box;flex:0 0 clamp(240px,calc(100% - 88px),420px);display:flex;flex-direction:column;padding:14px 16px;border:1px solid var(--bb-garis);border-radius:20px;background:var(--bb-latar);scroll-snap-align:start}
+.hi-rak .hi-aksi{margin-top:auto;padding-top:14px}
+.hi-rak .hi-tr{font-size:14px;line-height:1.55}
+.bb-isi .kz-kartu{border-color:var(--bb-garis);background:var(--bb-dasar);box-shadow:none;padding:12px}
+.bb-isi .kz-kartu-ic{width:44px;height:44px}
+.bb-isi .lap-kartu.lap-v2{gap:12px;padding:12px;border-radius:18px;background:var(--bb-dok);box-shadow:none}
+.bb-isi .lap-v2 .lap-k-ic{width:44px;height:44px}.bb-isi .lap-v2 .lap-k-t small{font-size:12px;color:#F7D78C}
+.bb-isi .lap-k-n{font-size:11.5px;padding:4px 9px}
+.bb-isi{--tm-garis:var(--bb-garis);--tm-redup:var(--bb-redup);--bata:var(--bb-hijau)}
+.bb-isi .tm-kj{margin:0}
+.bb-isi .tm-kj-tab{background:var(--bb-dasar)}.bb-isi .tm-kj-tab button small{font-size:12px;font-weight:600;color:var(--bb-redup)}
+.bb-isi .tm-kj-k .btn{flex:1;min-height:46px;margin:0;border:0!important;border-radius:14px;background:var(--bb-muda)!important;color:var(--bb-hijau)!important;box-shadow:none}
+
+/* HP dan tablet: bagian datar selebar layar, dipisah pita tipis */
+@media (max-width:1023px),(hover:none),(pointer:coarse){
+.ht-pin.bb-pin{position:relative;background:var(--bb-dasar);padding-bottom:0}
+.ht-pin.bb-pin:after{display:none}
+.bb-pin header.ht.ht-geser.ht-polos.ht-setengah{box-sizing:border-box;height:calc(112px + env(safe-area-inset-top,0px));padding:0!important;border-radius:0 0 26px 26px!important}
+.ht-pin.bb-pin .ht .ht-row.ht-tetap{padding:calc(8px + env(safe-area-inset-top,0px)) 16px 0;gap:10px}
+.bb-pin .ht-geser .ht-logo.applogo{width:38px;height:38px;border-radius:12px}
+.bb-pin .ht-logo.applogo img{width:35px;height:35px}
+.bb-pin .hc.hc-setengah{margin-top:-52px!important}
+.wrap.bb-isi{display:block;padding:0;background:var(--bb-dasar)}
+.bb-isi>:is(.home-menu,.tg-kartu,.hi,.tm-kj){margin:0!important;border:0!important;border-radius:0;box-shadow:none!important;background:var(--bb-dasar)!important}
+.bb-isi>.home-menu{padding:14px 12px}
+.bb-isi>.home-menu .card-h{padding:0 4px;margin-bottom:12px}
+.bb-isi .home-menu .tiles{gap:14px 2px}.bb-isi .home-menu .tiles+.tiles{margin-top:14px}
+.bb-isi .home-menu .tile{gap:6px;padding:0}
+.bb-isi .home-menu .tile-ic{width:56px;height:56px;border-radius:18px}
+.bb-isi>.inf-kartu{margin:0 12px 14px!important}
+.bb-isi>:is(.tg-kartu,.hi,.tm-kj,.bb-grup,.tunda){border-top:8px solid var(--bb-latar)!important}
+.bb-isi>.tg-kartu{padding:16px 16px 4px}
+.bb-isi>.hi{padding:16px 0}
+.bb-isi>.hi>:is(.hi-h,.hi-tab,.hi-isi){margin-left:16px;margin-right:16px}
+.bb-isi .hi-rak{margin-top:12px;padding:0 16px;scroll-padding:0 16px}
+.bb-grup{display:flex;flex-direction:column;gap:10px;padding:12px}
+.bb-isi .bb-grup>*{margin:0!important}
+.bb-isi>.tm-kj{padding:16px 16px 14px}
+.app:not(.sub):has(.bb-isi.dok){padding-bottom:calc(56px + var(--safe) + 90px)!important}
+body:has(.bb-dok) .inf-pita{bottom:calc(var(--safe) + 138px)}
+body:has(.bb-dok) :is(.toast,.loadpill){bottom:calc(var(--safe) + 142px)}
+/* tab bawah rata seperti aplikasi HP (staf dan wali; tamu tetap) */
+html .bnav.bnav-wa:not(.tm-nav){left:0!important;bottom:0!important;transform:none!important;width:100%!important;max-width:none!important;height:calc(56px + var(--safe))!important;padding:0 4px var(--safe)!important;border:0!important;border-top:1px solid var(--bb-garis)!important;border-radius:0!important;background:var(--bb-dasar)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important}
+body:has(.bb-dok) .bnav.bnav-wa:not(.tm-nav){border-top-color:transparent!important}
+html .bnav.bnav-wa:not(.tm-nav) button{gap:1px!important;border-radius:14px!important;color:var(--bb-redup)!important;font-size:12px!important}
+html .bnav.bnav-wa:not(.tm-nav) button.on{background:none!important;color:var(--bb-hijau)!important}
+html .bnav.bnav-wa:not(.tm-nav) button>i,html .bnav.bnav-wa:not(.tm-nav) .fab{width:56px!important;height:30px!important;border-radius:15px!important}
+html .bnav.bnav-wa:not(.tm-nav) button.on>i,html .bnav.bnav-wa:not(.tm-nav) .on .fab{background:var(--bb-aktif)!important}
+html .bnav.bnav-wa:not(.tm-nav) .fab .fab-titik{top:2px!important;right:auto!important;left:calc(50% + 4px)!important;border-color:var(--bb-dasar)!important}
+}
+@media (max-width:340px){.bb-isi .home-menu .tile-lb{font-size:12px}}
+
+/* PC: tetap berkartu, dua atau tiga kolom */
+@media (min-width:1024px) and (hover:hover) and (pointer:fine){
+.bb-pin header.ht.ht-geser.ht-polos.ht-setengah{background-position:right 120px top 8px!important;background-size:180px 180px!important}
+.bb-isi .tm-kj{padding:16px 18px;border:1px solid;border-radius:20px;background:var(--bb-dasar)}
+.bb-isi .tm-kj-a{display:grid;grid-template-columns:1fr 1fr;gap:0 28px;align-items:start}.bb-isi .tm-kj-tab{position:static}.bb-isi .tm-vb:first-child{padding-top:12px}
+.bb-isi :is(.home-menu,.tg-kartu,.hi,.tm-kj){border-color:var(--bb-garis)!important;box-shadow:var(--e1)!important}
+.bb-isi .tg-kartu{padding:16px 18px 6px;border-radius:20px}.bb-isi .hi,.bb-isi .kz-kartu{border-radius:20px}
+.bb-isi .tg-row:hover{background:var(--bb-latar);border-radius:12px}
+.bb-aksi:hover{background:#EDB74C}
+}
+@media (prefers-reduced-motion:reduce){.bb-dok{animation:none}.tmb.bb-tmb,.tmb.bb-tmb.on,.bb-aksi,.bb-ab-s button{transition:none}}

@@ -167,7 +167,7 @@ Layar baru: daftarkan di `SCREENS`, `BANTUAN_LAYAR` (`bantuan_layar.js`), `HALAM
 
 **Tampilan**
 - Berlaku untuk **semua akun** (staf semua peran dan wali) kecuali disebut khusus. Menyesuaikan HP, tablet, dan PC, terang dan gelap.
-- Beranda akun: kepala hijau polos, kartu sholat, lalu Menu 2 baris (HP 7 menu + Lainnya, PC 15 + Lainnya, bisa diatur). Tab bawah gaya WhatsApp, tengah = Kabar.
+- Beranda akun: kepala hijau dengan motif bintang emas, kartu sholat, lalu Menu 2 baris (HP 7 menu + Lainnya, PC 15 + Lainnya, bisa diatur). Bentuk dan isi kartu sholat (putih bergaris emas) tidak diubah; saat digulir di HP, versi ringkasnya menempel di atas. Video dan artikel digulir ke bawah, bukan ke samping. Tab bawah staf dan wali rata selebar layar, tengah = Kabar.
 - Infaq (`src/infaq.js`): menu dan kartu harian di Beranda, pop-up saat membuka Games, Kitab, dan Tajwid (paling banyak 3 kali sehari). Untuk ustadz, wali, dan tamu; tidak di aplikasi toko, dan tanpa pop-up di Games mode Balita atau Anak-anak.
 - Data infaq (`mk_infaq`, `mk_infaqBukti`: nama, kontak, bukti) hanya untuk Admin; jangan dicatat di Riwayat perubahan. Pendapatan hanya yang ditandai masuk oleh Admin; AI hanya mencocokkan bukti. Ustadz, wali, dan tamu hanya melihat nama (atau "Hamba Allah") dan jumlah yang sudah masuk, sebagai pemberitahuan kecil yang muncul sebentar dan berulang dengan jeda, bukan baris tetap di Beranda.
 - Menu Admin: daftar berkelompok di Data Master, menu mirip jadi satu halaman bertab. Tab Akun: daftar berkelompok; yang jarang dipakai ke "Lainnya", jangan dihapus.
