@@ -40,7 +40,7 @@ class _Motif extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.2
       ..color = const Color(0x80E2A93B);
-    final pusat = Offset(s.width - 36, s.height - 52);
+    final pusat = Offset(s.width - 104, s.height - 82);
     for (final r in const [46.0, 62.0]) {
       for (final putar in const [0.0, 0.7853981634]) {
         c.save();

@@ -236,6 +236,10 @@ void main() {
     // Absen cepat dari bilah tugas: satu alpa, simpan, baca dokumennya.
     await t.tap(find.byKey(const Key('bilah-aksi')));
     await tunggu(t, find.byKey(const Key('lembar-simpan')));
+    // tunggu lembar selesai naik, supaya ketukan tidak meleset
+    for (var i = 0; i < 10; i++) {
+      await t.pump(const Duration(milliseconds: 100));
+    }
     await t.tap(find.byWidgetPredicate((w) => w.key is ValueKey<String> && (w.key! as ValueKey<String>).value.startsWith('lembar-') && (w.key! as ValueKey<String>).value.endsWith('-A')).first);
     await gambar(t, '2g-lembar-absen');
     await t.tap(find.byKey(const Key('lembar-simpan')));
