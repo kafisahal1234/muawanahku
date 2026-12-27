@@ -41,7 +41,7 @@ o += "const namaSurah = <String>[" + D.surah.map(q).join(", ") + "];\n";
 o += "const jumlahAyat = <int>[" + D.ayah.join(", ") + "];\n";
 o += "const halamanMushaf = <List<int>>[\n" + D.pages.map(p => `[${p.join(",")}]`).join(",\n") + ",\n];\n";
 const BL = new Function(bersih(baca("src/bantuan_layar.js")) + "\nreturn BANTUAN_LAYAR")();
-o += "\n/// isi tombol \"?\" tiap layar (src/bantuan_layar.js)\nconst bantuanLayar = <String, (String, List<String>)>{\n" + ["tahfidz", "absenHalaqah", "setorList", "ziyadah", "murojaah", "manzilList", "manzil", "tasmiList", "tasmi", "mutabaah", "khidmah", "asramaSaya", "izinCatatan", "izinGuru"].filter(k => BL[k]).map(k => `  ${q(k)}: (${q(BL[k][0])}, [${BL[k][1].map(q).join(", ")}]),\n`).join("") + "};\n";
+o += "\n/// isi tombol \"?\" tiap layar (src/bantuan_layar.js)\nconst bantuanLayar = <String, (String, List<String>)>{\n" + Object.keys(BL).filter(k => BL[k]).map(k => `  ${q(k)}: (${q(BL[k][0])}, [${BL[k][1].map(q).join(", ")}]),\n`).join("") + "};\n";
 const ui = baca("src/ui.js"), iP = ui.indexOf("const P = {"), Pg = new Function(ui.slice(iP, ui.indexOf("\n};", iP) + 3) + "\nreturn P")();
 o += "\n/// ikon garis (src/ui.js)\nconst ikonGaris = <String, String>{\n" + ["home", "search", "kabar", "clock", "user", "bell", "sliders", "calendar", "users", "heart", "bookopen", "eye", "grid", "star", "check"].filter(k => Pg[k]).map(k => `  ${q(k)}: ${q(Pg[k])},\n`).join("") + "};\n";
 const lb = new Function(bersih(baca("src/libur.js")) + "\nreturn SETELAN_DEFAULT")();
