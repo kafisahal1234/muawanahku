@@ -56,7 +56,7 @@ jobs:
     timeout-minutes: 15
     strategy:
       fail-fast: false
-      matrix: { uji: [menu_beranda.py, pc_layar.py, infaq_layar.py, goyang_layar.py syamsul, goyang_layar.py admin123, goyang_layar.py wali, goyang_layar.py tamu] }
+      matrix: { uji: [menu_beranda.py, pc_layar.py, infaq_layar.py, jelajah.py yudistira, jelajah.py syamsul, jelajah.py admin123, jelajah.py wali, akun_layar.py, wali_layar.py, tamu_layar.py, goyang_layar.py syamsul, goyang_layar.py admin123, goyang_layar.py wali, goyang_layar.py tamu] }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -69,5 +69,5 @@ jobs:
       - run: |
           python3 -m http.server 8765 -d dist > /dev/null 2>&1 & sleep 1
           timeout 780 python3 test/${{ matrix.uji }} > hasil.txt 2>&1; tail -60 hasil.txt
-          grep -qE "(SALAH|GOYANG|MASALAH)[^0-9]*0\b" hasil.txt
+          grep -qE "(SALAH|GOYANG|MASALAH)[^0-9]*0\b|^errs \[\]" hasil.txt
         env: { PYTHONPATH: test/pwseed }
