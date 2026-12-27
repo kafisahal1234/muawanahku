@@ -161,3 +161,6 @@ class Pil extends StatelessWidget {
     );
   }
 }
+
+/// (dasar, teks, garis) untuk nada green/blue/gold/red/muted.
+(Color, Color, Color) warnaNada(String nada) => _nada[nada] ?? _nada['muted']!;
