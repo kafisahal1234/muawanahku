@@ -18,6 +18,7 @@ import 'layar_ceklis.dart';
 import 'layar_kesantrian.dart';
 import 'layar_mapel.dart';
 import 'layar_mutabaah.dart';
+import 'layar_rapor.dart';
 import 'layar_sehat.dart';
 import 'layar_setoran.dart';
 import 'layar_tahsin.dart';
@@ -223,6 +224,8 @@ class _LayarUtamaState extends State<LayarUtama> {
       _pergi(const LayarAsrama());
     } else if (!widget.p.wali && menu == 'Kesantrian') {
       _pergi(const LayarKesantrian());
+    } else if (!widget.p.wali && menu == 'Rapor') {
+      _pergi(const LayarRapor());
     } else if (!widget.p.wali && menu == 'Cek Kesehatan') {
       _pergi(const LayarCekSehat());
     } else if (!widget.p.wali && menu == 'Ujian Iqro\'') {
