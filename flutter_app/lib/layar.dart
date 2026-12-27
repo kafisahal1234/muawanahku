@@ -17,7 +17,9 @@ import 'layar_atur.dart';
 import 'layar_ceklis.dart';
 import 'layar_kalender.dart';
 import 'layar_kesantrian.dart';
+import 'layar_artikel.dart';
 import 'layar_fiqih.dart';
+import 'layar_video.dart';
 import 'layar_mapel.dart';
 import 'layar_master.dart';
 import 'layar_mutabaah.dart';
@@ -291,6 +293,10 @@ class _LayarUtamaState extends State<LayarUtama> {
       _pergi(const LayarFiqih());
     } else if (menu == 'Jadwal Sholat') {
       _pergi(const LayarSholat());
+    } else if (menu == 'Video Islami' || menu == 'Video') {
+      _pergi(const LayarVideo());
+    } else if (menu == 'Artikel Islami' || menu == 'Artikel') {
+      _pergi(const LayarArtikel());
     } else {
       _belum(menu);
     }
@@ -488,7 +494,7 @@ class _LayarUtamaState extends State<LayarUtama> {
         if (_laporanBaru.isNotEmpty) KartuLaporan(laporan: _laporanBaru, buka: () => _buka('Laporan')),
         if (kartu != null && (kartu!.video.isNotEmpty || kartu!.artikel.isNotEmpty)) ...[
           pemisahBagian,
-          KartuKajian(video: kartu!.video, artikel: kartu!.artikel, buka: _belum),
+          KartuKajian(video: kartu!.video, artikel: kartu!.artikel, buka: _buka),
         ],
       ],
     ];

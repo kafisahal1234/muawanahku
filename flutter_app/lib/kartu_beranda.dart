@@ -4,12 +4,14 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import 'data.dart';
 import 'data_web.dart';
 import 'harian.dart';
 import 'isi_beranda.dart';
+import 'kajian.dart';
+import 'layar_artikel.dart';
+import 'layar_video.dart';
 import 'tema.dart';
 
 const _hari = ['Senin', 'Selasa', 'Rabu', 'Kamis', "Jum'at", 'Sabtu', 'Ahad'];
@@ -261,12 +263,8 @@ class _DeretTab extends StatelessWidget {
       ]);
 }
 
-const _namaKategori = {'ibadah': 'Ibadah', 'fiqih': 'Fiqih', 'doa': 'Doa & Dzikir', 'quran': "Al-Qur'an & Hadits", 'tajwid': 'Tajwid & Tahsin', 'muamalah': 'Muamalah', 'pesantren': 'Pesantren & Pendidikan', 'keluarga': 'Keluarga & Anak', 'hikmah': 'Hikmah', 'sirah': 'Sirah & Sejarah', 'khutbah': 'Khutbah'};
-const _warnaKategori = {'ibadah': Color(0xFF1B7A70), 'doa': Color(0xFF1D7449), 'quran': Color(0xFF8A6430), 'hikmah': Color(0xFF3B5395), 'khutbah': Color(0xFF8C3849), 'keluarga': Color(0xFF87487A), 'tajwid': Color(0xFF2F7A8C), 'muamalah': Color(0xFF8E6C1E), 'fiqih': Color(0xFF2E7390), 'sirah': Color(0xFF7A4E32)};
-const _namaSitus = {'kmg': 'Kemenag', 'md': 'Muhammadiyah', 'sm': 'Suara Muhammadiyah', 'tarjih': 'Majelis Tarjih Muhammadiyah', 'pwmu': 'PWMU Muhammadiyah Jatim', 'nu': 'NU Online', 'tbi': 'Tebuireng Online', 'lirboyo': 'Pondok Lirboyo', 'mui': 'MUI', 'dmi': 'Dewan Masjid Indonesia', 'nujateng': 'NU Jawa Tengah', 'sidogiri': 'Pondok Sidogiri', 'muijatim': 'MUI Jawa Timur', 'halalmui': 'LPPOM MUI'};
 
 /// Video dan artikel terbaru (mk_video, mk_artikel), tersusun ke bawah dengan dua tab seperti web.
-/// Diketuk: dibuka di sumbernya.
 class KartuKajian extends StatefulWidget {
   const KartuKajian({super.key, required this.video, required this.artikel, required this.buka});
   final List<Map<String, dynamic>> video, artikel;
@@ -279,19 +277,14 @@ class KartuKajian extends StatefulWidget {
 class _KartuKajianState extends State<KartuKajian> {
   int tab = 0, banyak = 6;
 
-  void _luar(String u) {
-    final uri = Uri.tryParse(u);
-    if (uri != null && uri.scheme == 'https') launchUrl(uri, mode: LaunchMode.externalApplication);
-  }
-
   Widget _gambar(String? url, double lebar, double tinggi, IconData ikon) {
     Widget kosong() => Container(width: lebar, height: tinggi, color: Warna.hijauMuda, child: Icon(ikon, color: Warna.hijau, size: 28));
     if (url == null || !url.startsWith('https://')) return kosong();
     return Image.network(url, width: lebar, height: tinggi, fit: BoxFit.cover, excludeFromSemantics: true, errorBuilder: (_, __, ___) => kosong());
   }
 
-  Widget _baris({required Widget gambar, required String? kategori, required String judul, required String asal, required String url}) => InkWell(
-        onTap: () => _luar(url),
+  Widget _baris({required Widget gambar, required String? kategori, required String judul, required String asal, required VoidCallback ketuk}) => InkWell(
+        onTap: ketuk,
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 12),
           decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Warna.garisTipis))),
@@ -301,9 +294,9 @@ class _KartuKajianState extends State<KartuKajian> {
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(children: [
-                  Container(width: 7, height: 7, decoration: BoxDecoration(shape: BoxShape.circle, color: _warnaKategori[kategori] ?? _warnaKategori['hikmah'])),
+                  Container(width: 7, height: 7, decoration: BoxDecoration(shape: BoxShape.circle, color: warnaKajian(kategori ?? 'hikmah'))),
                   const SizedBox(width: 6),
-                  Expanded(child: Text(_namaKategori[kategori] ?? 'Kajian', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: Warna.redup))),
+                  Expanded(child: Text(kategoriKajian[kategori] ?? 'Kajian', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: Warna.redup))),
                 ]),
                 const SizedBox(height: 2),
                 Text(judul, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15, height: 1.35, fontWeight: FontWeight.w600)),
@@ -319,16 +312,16 @@ class _KartuKajianState extends State<KartuKajian> {
         gambar: _gambar('https://i.ytimg.com/vi/${Uri.encodeComponent('${x['i']}')}/mqdefault.jpg', 128, 72, Icons.play_arrow_outlined),
         kategori: x['k'] as String?,
         judul: '${x['j'] ?? ''}',
-        asal: '${x['sn'] ?? 'YouTube'}',
-        url: 'https://www.youtube.com/watch?v=${Uri.encodeQueryComponent('${x['i']}')}',
+        asal: Video(x).channel,
+        ketuk: () => bukaVideo(context, Video(x)),
       );
 
   Widget _artikel(Map<String, dynamic> x) => _baris(
         gambar: _gambar(x['g'] as String?, 84, 84, Icons.menu_book_outlined),
         kategori: x['k'] as String?,
         judul: '${x['j'] ?? ''}',
-        asal: _namaSitus[x['s']] ?? '${x['s'] ?? 'Sumber'}',
-        url: '${x['u']}',
+        asal: namaSitus('${x['s'] ?? ''}'),
+        ketuk: () => bukaArtikel(context, Artikel(x)),
       );
 
   @override

@@ -77,7 +77,7 @@ void main() {
     await jalan(t);
     expect(find.text('Tanya Kitab'), findsOneWidget);
     expect(Fiqih.pertanyaan.first, (s.tanya, s.id));
-    await t.ensureVisible(find.byKey(const Key('jawaban-lengkap')));
+    await t.dragUntilVisible(find.byKey(const Key('jawaban-lengkap')), find.byType(ListView).last, const Offset(0, -260));
     await jalan(t);
     await t.tap(find.byKey(const Key('jawaban-lengkap')));
     await jalan(t);

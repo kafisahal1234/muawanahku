@@ -46,7 +46,7 @@ void main() {
       for (final b in bg) {
         final s = soalBagian(m.k, b, l);
         // teks tanpa terjemah (jadwal tashrif) memang tidak punya bahan soal, sama seperti di web
-        if (s.isEmpty && bg.length > 1 && b.hal.any((i) => l[i].blok.any((x) => x.terjemah.length > 40)) && !const {'tashrif', 'lubb', 'minhajul'}.contains(m.k)) kurang.add('${m.k} ${b.nama}: tanpa soal');
+        if (s.isEmpty && bg.length > 1 && b.hal.any((i) => i.blok.any((x) => x.terjemah.length > 40)) && !const {'tashrif', 'lubb', 'minhajul'}.contains(m.k)) kurang.add('${m.k} ${b.nama}: tanpa soal');
         for (final q in s) {
           if (q.pilihan.length < 2 || {...q.pilihan}.length != q.pilihan.length || q.benar < 0) kurang.add('${m.k} ${b.nama}: ${q.tanya}');
         }
