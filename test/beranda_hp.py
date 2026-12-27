@@ -39,6 +39,11 @@ async def satu(b, ak, w, h, tema):
         await pg.evaluate("scrollTo(0,0)"); await pg.wait_for_timeout(400); cek(await pg.locator(".bb-tmb.on").count() == 0, f"{n} kotak sholat ringkas tidak hilang")
         await pg.locator(".hi-tab button").nth(2).click(); await pg.wait_for_timeout(1100); cek(await pg.evaluate("document.querySelector('.hi-rak').scrollLeft") > 50, f"{n} tab Kalam tidak menggeser")
         await pg.evaluate("document.querySelector('.hi-rak').scrollLeft=0"); await pg.wait_for_timeout(600); cek(await pg.locator(".hi-tab .on").inner_text() == "Ayat", f"{n} geseran tidak mengubah tab")
+        for i, nm in enumerate(["ayat", "doa", "kalam"]):  # satu layar satu isi, tinggi mengikuti isi
+            await pg.evaluate("scrollTo(0,document.querySelector('.hi').getBoundingClientRect().top+scrollY-80)"); await pg.wait_for_timeout(200); y = await pg.evaluate("scrollY"); await pg.locator(".hi-tab button").nth(i).click(); await pg.wait_for_timeout(1100)
+            u = await pg.evaluate("(()=>{const r=document.querySelector('.hi-rak'),k=[...r.children].map(x=>x.getBoundingClientRect());return [k.filter(b=>b.right>0&&b.left<innerWidth).length,Math.round(r.offsetHeight-r.children[%d].offsetHeight),[...r.children].map(x=>x.offsetHeight),[...r.children].every(x=>x.scrollHeight<=x.clientHeight+1&&x.scrollWidth<=x.clientWidth+1),scrollY]})()" % i); print("HARIINI", n, nm, u)
+            cek(u[0] == 1 and u[1] == 0 and u[3] and abs(u[4] - y) < 2, f"{n} Hari ini {nm} {u} gulir {y}"); await foto("_hari_" + nm) if w == 390 or w == 320 else None
+        await pg.locator(".hi-tab button").nth(0).click(); await pg.wait_for_timeout(1100); await pg.evaluate("scrollTo(0,0)"); await pg.wait_for_timeout(300)
         kecil = await pg.evaluate("[...document.querySelectorAll('.bb-isi button,.bb-dok button,.bnav button')].filter(x=>x.offsetParent&&!x.disabled).map(x=>[x.className,Math.round(x.getBoundingClientRect().width),Math.round(x.getBoundingClientRect().height)]).filter(x=>x[2]<40||x[1]<40)"); print("KECIL", n, kecil)
         rak = await pg.evaluate("[...document.querySelectorAll('.bb-isi .tm-kj,.bb-isi .tm-kj *')].filter(x=>x.scrollWidth>x.clientWidth+2&&/auto|scroll/.test(getComputedStyle(x).overflowX)).length"); cek(rak == 0, f"{n} kajian masih digeser ke samping")
     if BARU and ak == "yudistira" and w in (390, 1366):
