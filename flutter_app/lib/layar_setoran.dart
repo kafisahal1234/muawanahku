@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'absen.dart';
 import 'data.dart';
 import 'gaya.dart';
+import 'rencana.dart';
 import 'tahfidz.dart';
 import 'waktu.dart';
 
@@ -348,6 +349,43 @@ class _InputSetorState extends State<InputSetor> with _Muat<InputSetor> {
 
   SantriHafalan? get s => t?.santri.where((x) => x.santri.id == widget.sid).firstOrNull;
 
+  Future<Rencana?>? _rencana;
+
+  Widget _kartuRencana(SantriHafalan x) => FutureBuilder<Rencana?>(
+        future: _rencana ??= x.iqra ? Future.value() : Data.muatRencana(t!.halaqah, x),
+        builder: (context, isi) {
+          final r = isi.data;
+          if (r == null) return const SizedBox.shrink();
+          return Kartu(judul: 'Rencana pekan ini', anak: [
+            Row(children: [
+              const Expanded(child: Text('Ziyadah', style: TextStyle(fontSize: 13.5, color: redup))),
+              Text.rich(TextSpan(children: [
+                TextSpan(text: fmtBaris(r.dapat), style: const TextStyle(fontWeight: FontWeight.w700, color: tinta)),
+                TextSpan(text: ' dari ${fmtBaris(r.baris)}', style: const TextStyle(fontSize: 13, color: redup)),
+              ]), style: const TextStyle(fontSize: 13.5)),
+            ]),
+            const SizedBox(height: 7),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(4),
+              child: LinearProgressIndicator(value: r.bagian, minHeight: 7, color: r.bagian >= 1 ? const Color(0xFF16A063) : const Color(0xFFD9A441), backgroundColor: const Color(0xFFE3ECE7)),
+            ),
+            if (r.murojaah.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: 10),
+                child: Wrap(spacing: 7, runSpacing: 7, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                  const Text('Murojaah', style: TextStyle(fontSize: 13.5, color: redup)),
+                  for (final j in r.murojaah)
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                      decoration: BoxDecoration(color: r.sudah.contains(j) ? const Color(0xFFE3F4EA) : const Color(0xFFEEF2F0), borderRadius: BorderRadius.circular(9)),
+                      child: Text('${r.sudah.contains(j) ? '✓ ' : ''}Juz $j', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: r.sudah.contains(j) ? const Color(0xFF0B6B43) : const Color(0xFF35473D))),
+                    ),
+                ]),
+              ),
+          ]);
+        },
+      );
+
   Widget _kepalaSantri(SantriHafalan s) => Kartu(anak: [
         Row(children: [
           CircleAvatar(radius: 24, backgroundColor: const Color(0xFFEAF3EE), child: Text(inisial(s.santri.nama), style: const TextStyle(color: hijau, fontWeight: FontWeight.w700))),
@@ -496,6 +534,7 @@ class _InputSetorState extends State<InputSetor> with _Muat<InputSetor> {
       '${widget.namaGuru} · ${susul ? 'untuk ${_tglPendek(tgl)}' : '$sesi · ${tglPanjang(hariIni)}'}',
       () => [
         _kepalaSantri(x),
+          _kartuRencana(x),
         if (kunci != null)
           _kunci(kunci.alasan)
         else ...[
