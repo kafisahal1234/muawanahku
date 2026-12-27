@@ -197,11 +197,13 @@ class _LayarInfaqState extends State<LayarInfaq> {
     if (mounted) setState(() => sibuk = false);
   }
 
-  Widget _kartu(List<Widget> anak) => Container(
-        margin: const EdgeInsets.only(bottom: 12),
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), border: Border.all(color: Warna.garisTipis)),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: anak),
+  Widget _kartu(List<Widget> anak) => Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: Material(
+          color: Colors.white,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: const BorderSide(color: Warna.garisTipis)),
+          child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: anak)),
+        ),
       );
 
   Widget _judul(String t) => Padding(padding: const EdgeInsets.fromLTRB(4, 6, 4, 8), child: Text(t, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)));
@@ -327,7 +329,7 @@ class _LayarInfaqState extends State<LayarInfaq> {
           const Kepala(judul: 'Infaq Pengembangan MuawanahQu'),
           Expanded(
             child: ListView(
-              key: ValueKey('infaq-$tahap'),
+              key: ValueKey('daftar-infaq-$tahap'),
               padding: EdgeInsets.fromLTRB(12, 14, 12, 16 + MediaQuery.paddingOf(context).bottom),
               children: switch (tahap) { 'bayar' => _bayar(), 'selesai' => _selesai(), _ => _pilih() },
             ),
