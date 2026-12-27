@@ -19,6 +19,8 @@ class Toko extends ChangeNotifier {
 
   /// Koleksi yang isinya bisa banyak: guru hanya membaca milik santri yang ia bimbing (hemat kuota dan sinyal).
   static const _perSantri = {'setoran', 'tahsin'};
+  static const _milikAnanda = {'cekSehat', 'kesehatan', 'prestasi', 'mutabaah', 'izin', 'bap', 'raporCatatan', 'nilaiTahfidz', 'tahsin', 'setoran', 'izinAju', 'simakRumah', 'saran', 'surveiJawab'};
+  static const _tanpaWali = {'rekapPimpinan', 'sakit', 'nilaiMapel', 'rencana', 'log', 'khidmah', 'ttd', 'kinerjaNilai', 'kinerjaApresiasi', 'silabus', 'akun', 'hapusAkun', 'umpanAI', 'alumni', 'tindakLanjut', 'rapat', 'infaq', 'arsip'};
   static const _pimpinan = ['admin', 'yayasan', 'mudir', 'wadir_tahfidz', 'wadir_kurikulum', 'wadir_kesantrian'];
 
   Map<String, Dok> operator [](String nama) => _kol[nama]?.isi ?? const {};
@@ -48,7 +50,19 @@ class Toko extends ChangeNotifier {
     if (_uji) return k.siap.complete();
     final ref = Data._db.collection('mk_$nama');
     final kueri = <Query<Map<String, dynamic>>>[];
-    if (_perSantri.contains(nama) && !(Data.aktif?.peran.any(_pimpinan.contains) ?? true)) {
+    if (Data.aktif?.wali ?? false) {
+      // wali hanya membaca catatan milik ananda; catatan kerja staf dianggap kosong (aturan database juga menolaknya)
+      final sid = Data.aktif!.id.substring(2);
+      if (_tanpaWali.contains(nama)) return k.siap.complete();
+      if (nama == 'santriEdit') return _dokumen(k, nama, sid);
+      kueri.add(_milikAnanda.contains(nama)
+          ? ref.where('santri', isEqualTo: sid)
+          : const {'absenHalaqah', 'absenKelas', 'motd'}.contains(nama)
+              ? ref.where('status.$sid', isNull: false)
+              : const {'story', 'dokumen'}.contains(nama)
+                  ? ref.where('untuk', isEqualTo: 'semua')
+                  : ref);
+    } else if (_perSantri.contains(nama) && !(Data.aktif?.peran.any(_pimpinan.contains) ?? true)) {
       final ids = [for (final s in L.lingkupSantri()) s.id];
       for (var i = 0; i < ids.length; i += 30) {
         kueri.add(ref.where('santri', whereIn: ids.sublist(i, min(i + 30, ids.length))));
@@ -104,6 +118,23 @@ class Toko extends ChangeNotifier {
       }
       rethrow;
     }
+  }
+
+  /// Satu dokumen saja (biodata ananda untuk akun wali).
+  Future<void> _dokumen(_Kol k, String nama, String id) async {
+    k.sub.add(Data._db.collection('mk_$nama').doc(id).snapshots().listen((d) {
+      if (d.metadata.isFromCache && !d.exists) return;
+      k.isi = {if (d.exists) id: {...(_polos(d.data()) as Map).cast<String, dynamic>(), 'id': id}};
+      if (!k.siap.isCompleted) k.siap.complete();
+      versi++;
+      L.segarkan();
+      notifyListeners();
+    }, onError: (Object e) {
+      debugPrint('toko $nama: $e');
+      _kol.remove(nama);
+      if (!k.siap.isCompleted) k.siap.completeError(e);
+    }));
+    await Data._tunggu(k.siap.future);
   }
 
   void tutup() {
@@ -190,7 +221,7 @@ class Simpan {
       ],
       'nBeda': beda.length,
       if (aksi == 'hapus' && !rahasia && lama != null) 'data': _bungkus(salinanJejak(lama)),
-      'oleh': Data.aktif!.id,
+      'oleh': Data.aktif!.wali ? 'w:${Data.aktif!.id.substring(2)}' : Data.aktif!.id,
       'ts': DateTime.now().millisecondsSinceEpoch,
     };
   }

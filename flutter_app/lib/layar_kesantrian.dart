@@ -219,9 +219,11 @@ class LayarIzinSantri extends StatelessWidget {
               BarisNilai('Dicatat oleh', L.pendek(i['oleh'])),
               if (!aktif) BarisNilai('Kembali pada', '${L.fmtDT(i['kembaliAktual'])}${i['telat'] == true ? ' · terlambat' : ''}', nada: i['telat'] == true ? 'red' : 'green'),
             ]),
+            if (!Data.aktif!.wali) ...[
             TombolUtama(teks: telat ? 'Tanyakan ke wali lewat WhatsApp' : 'Kabari wali lewat WhatsApp', ikon: Icons.chat_outlined, ketuk: () => bukaWa(context, s['hpWali'], !aktif ? pesanKembali(s, i) : telat ? pesanTelat(s, i) : pesanIzin(s, i))),
             const SizedBox(height: 10),
             TombolKoreksi(col: 'izin', rec: i, label: sk ? 'Ubah / hapus skorsing' : 'Ubah / hapus izin ini'),
+            ],
             const Catatan('Lembar surat ukuran A4 untuk dicetak masih dibuka lewat web.'),
           ];
         },

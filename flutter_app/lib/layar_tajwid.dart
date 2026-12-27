@@ -469,7 +469,8 @@ class BaganHukum extends StatelessWidget {
   final bool ringkas;
 
   Widget _cabang(BuildContext context, String id) {
-    final (b, i) = Tajwid.materiDari(id)!, m = b.materi[i], k = Tajwid.warnaHukum[id] ?? '', c = k.isEmpty ? w.sorot : w.tajwid(k), ct = (Tajwid.contoh[m.contoh.isEmpty ? id : m.contoh] ?? const []).firstOrNull;
+    final (b, i) = Tajwid.materiDari(id)!;
+    final m = b.materi[i], k = Tajwid.warnaHukum[id] ?? '', c = k.isEmpty ? w.sorot : w.tajwid(k), ct = (Tajwid.contoh[m.contoh.isEmpty ? id : m.contoh] ?? const []).firstOrNull;
     return Padding(
       padding: const EdgeInsets.only(left: 16, top: 10),
       child: Material(

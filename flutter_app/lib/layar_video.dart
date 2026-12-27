@@ -513,7 +513,7 @@ class _LayarTontonState extends State<LayarTonton> {
                       LogoChannel(v, besar: 42),
                       const SizedBox(width: 12),
                       Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(v.channel, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)), const Text('Channel YouTube', style: TextStyle(fontSize: 12.5, color: Warna.redup))])),
-                      TextButton(onPressed: () => setState(() => saring = 'channel'), child: const Text('Video lainnya')),
+                      Flexible(child: TextButton(onPressed: () => setState(() => saring = 'channel'), child: const Text('Video lainnya', textAlign: TextAlign.center))),
                     ]),
                     FiqihDariJudul(v.judul),
                     const SizedBox(height: 8),
