@@ -325,11 +325,11 @@ class _LayarUtamaState extends State<LayarUtama> {
     return [
       Stack(children: [
         Positioned(
-          left: 0, right: 0, top: 0, height: MediaQuery.paddingOf(context).top + 130,
+          left: 0, right: 0, top: 0, height: atasKepala(context, 12) + 122,
           child: const DecoratedBox(decoration: BoxDecoration(color: hijau, borderRadius: BorderRadius.vertical(bottom: Radius.circular(30)))),
         ),
         Padding(
-          padding: EdgeInsets.fromLTRB(12, MediaQuery.paddingOf(context).top + 6, 12, 0),
+          padding: EdgeInsets.fromLTRB(12, atasKepala(context, 12), 12, 0),
           child: Column(children: [_kepala(p), const SizedBox(height: 10), KartuSholat(buka: () => _belum('Jadwal Sholat'))]),
         ),
       ]),
@@ -457,7 +457,7 @@ class _LayarUtamaState extends State<LayarUtama> {
 
   List<Widget> _akun(Pengguna p) => [
         Container(
-          padding: EdgeInsets.fromLTRB(12, MediaQuery.paddingOf(context).top + 12, 12, 24),
+          padding: EdgeInsets.fromLTRB(12, atasKepala(context, 12), 12, 20),
           decoration: const BoxDecoration(color: hijau, borderRadius: BorderRadius.vertical(bottom: Radius.circular(30))),
           child: _kepala(p),
         ),
@@ -551,8 +551,9 @@ class LayarBelumDipindah extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text(nama), backgroundColor: hijau, foregroundColor: Colors.white),
-        body: Padding(
+        body: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Kepala(judul: nama),
+          Padding(
           padding: const EdgeInsets.all(16),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             const Text('Menu ini belum dipindahkan ke aplikasi ini. Untuk sekarang pakai versi web.'),
@@ -560,6 +561,7 @@ class LayarBelumDipindah extends StatelessWidget {
             FilledButton(onPressed: () => launchUrl(Uri.parse(_web), mode: LaunchMode.externalApplication), child: const Text('Buka MuawanahQu web')),
           ]),
         ),
+        ]),
       );
 }
 

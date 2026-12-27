@@ -13,6 +13,14 @@ const redup = Color(0xFF3E4C44);
 const garis = Color(0xFFD6E1DA);
 
 /// Kepala layar dalam: tombol kembali bulat, judul, keterangan, dan (opsional) deret pilihan.
+/// Jarak isi kepala hijau dari tepi atas. Ruang jam & baterai dipakai sedikit bila cukup tinggi;
+/// tanpa bilah status (mis. emulator layar penuh) memakai jarak [minimal] seperti di web.
+double atasKepala(BuildContext context, double minimal) {
+  final a = MediaQuery.paddingOf(context).top;
+  final isi = a > 32 ? a - 8 : a;
+  return isi > minimal ? isi : minimal;
+}
+
 class Kepala extends StatelessWidget {
   const Kepala({super.key, required this.judul, this.sub, this.bawah, this.bantuan, this.kanan});
   final Widget? kanan;
@@ -26,7 +34,7 @@ class Kepala extends StatelessWidget {
         value: SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent),
         child: Container(
           width: double.infinity,
-          padding: EdgeInsets.fromLTRB(4, MediaQuery.paddingOf(context).top > 0 ? MediaQuery.paddingOf(context).top : 4, 4, 4),
+          padding: EdgeInsets.fromLTRB(4, atasKepala(context, 9), 4, MediaQuery.paddingOf(context).top > 0 ? 2 : 9),
           decoration: const BoxDecoration(
             color: hijau,
             borderRadius: BorderRadius.vertical(bottom: Radius.circular(22)),
@@ -34,7 +42,7 @@ class Kepala extends StatelessWidget {
           ),
           child: Column(children: [
             SizedBox(
-              height: 50,
+              height: MediaQuery.paddingOf(context).top > 0 ? 46 : 50,
               child: Row(children: [
                 const SizedBox(width: 8),
                 Material(
