@@ -367,7 +367,8 @@ void main() {
     await t.scrollUntilVisible(find.byKey(const Key('jurnal-simpan')), 250, scrollable: find.descendant(of: find.byKey(const Key('jurnal-daftar')), matching: find.byType(Scrollable)).first);
     await t.pump(const Duration(milliseconds: 300));
     await t.tap(find.byKey(const Key('jurnal-simpan')));
-    await tunggu(t, find.text('Materi uji'));
+    await tunggu(t, find.byKey(const Key('kelas-sudah'))); // kembali ke absen sesudah jurnal tersimpan
+    await t.pump(const Duration(milliseconds: 500));
     kelas = (await FirebaseFirestore.instance.collection('mk_absenKelas').get()).docs.single;
     expect(kelas['materi'], 'Materi uji');
     expect((kelas['status'] as Map), isNotEmpty);
