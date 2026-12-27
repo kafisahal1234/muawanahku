@@ -73,13 +73,19 @@ void main() {
     expect(find.byKey(const Key('angka-Asrama Saya')), findsOneWidget);
     expect(angka('Laporan', '4'), findsOneWidget);
     await gambar(t, '2-beranda-staf');
-    final daftar = find.byType(Scrollable).first;
-    await t.scrollUntilVisible(find.byKey(const Key('tugas-semua')), 200, scrollable: daftar);
+    Future<void> geser(Finder f, double dy) async {
+      for (var i = 0; i < 12 && f.hitTestable().evaluate().isEmpty; i++) {
+        await t.drag(find.byKey(const Key('beranda')), Offset(0, dy));
+        await t.pump(const Duration(milliseconds: 300));
+      }
+    }
+
+    await geser(find.byKey(const Key('tugas-semua')), -150);
     await t.tap(find.byKey(const Key('tugas-semua')));
     await t.pump(const Duration(milliseconds: 300));
-    await t.scrollUntilVisible(find.text('Izin santri'), 150, scrollable: daftar);
+    await geser(find.text('Izin santri'), -150);
     await gambar(t, '2b-beranda-tugas');
-    await t.scrollUntilVisible(find.byKey(const Key('atur')), -250, scrollable: daftar);
+    await geser(find.byKey(const Key('atur')), 300);
     await t.tap(find.byKey(const Key('atur')));
     await tunggu(t, find.byKey(const Key('simpan-menu')));
     await gambar(t, '2c-atur');

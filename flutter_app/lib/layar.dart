@@ -251,7 +251,7 @@ class _LayarUtamaState extends State<LayarUtama> {
       value: SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent),
       child: Scaffold(
         extendBody: true,
-        body: ListView(padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom + 96), children: tab == 'Akun' ? _akun(p) : _beranda(p)),
+        body: ListView(key: const Key('beranda'), padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom + 96), children: tab == 'Akun' ? _akun(p) : _beranda(p)),
         bottomNavigationBar: _bawah(p),
       ),
     );
