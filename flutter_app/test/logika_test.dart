@@ -5,6 +5,7 @@ import 'package:muawanahqu/data_web.dart';
 import 'package:muawanahqu/tahfidz.dart';
 import 'package:muawanahqu/logika.dart';
 import 'package:muawanahqu/menu.dart';
+import 'package:muawanahqu/rencana.dart';
 import 'package:muawanahqu/waktu.dart';
 
 import 'acuan_web.dart';
@@ -135,5 +136,14 @@ void main() {
       ('Absen halaqah Malam', '20.15', false),
     ]);
     expect(i.lencana['Tahfidz'], 1);
+  });
+
+  test('Rencana pekan: target dibagi sisa pekan, juz terlama diulang', () {
+    final r = rencanaPekan({'selesai': [30, 29], 'aktif': 28, 'baris': 0}, [], '2027-01-11', '29', {}, null, null)!;
+    expect(r.baris % 5, 0);
+    expect(r.baris, greaterThan(0));
+    expect(r.murojaah, [30, 29]);
+    expect(r.dapat, 0);
+    expect(fmtBaris(315), '1 juz 1 hal.');
   });
 }

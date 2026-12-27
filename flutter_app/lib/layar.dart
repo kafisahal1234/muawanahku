@@ -369,7 +369,7 @@ class _LayarUtamaState extends State<LayarUtama> {
             lihat: () => setState(() => tugasSemua = !tugasSemua),
             ketuk: _tugas,
             keadaan: p.peran.any(const ['mudir', 'wadir_tahfidz', 'wadir_kurikulum', 'wadir_kesantrian'].contains) ? () => _belum('Hari Ini') : null,
-          )
+          ),
         if (isi != null && isi!.laporan.isNotEmpty) _kartuLaporan(isi!.laporan),
         if (isi == null)
           Padding(

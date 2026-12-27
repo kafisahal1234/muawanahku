@@ -12,6 +12,7 @@ import 'beranda.dart';
 import 'data_web.dart';
 import 'logika.dart';
 import 'menu.dart';
+import 'rencana.dart';
 import 'tahfidz.dart';
 import 'waktu.dart';
 
@@ -297,6 +298,19 @@ class Data {
     if (!boleh(hafalan(s.awal, kini), kini)) return false;
     await _tunggu(_db.collection('mk_setoran').doc(idBaru(awalan)).set({...isi, 'santri': s.santri.id, 'ts': DateTime.now().millisecondsSinceEpoch}));
     return true;
+  }
+
+  /// Rencana pekan ini satu santri; null = tidak ditampilkan atau belum bisa dibaca (kartu ini hanya keterangan).
+  static Future<Rencana?> muatRencana(Halaqah h, SantriHafalan s) async {
+    try {
+      final hariIni = ymd(h.tanggal);
+      Future<Dok?> satu(String koleksi, String id) async => (await _tunggu(_db.collection(koleksi).doc(id).get(const GetOptions(source: Source.server)))).data();
+      final d = await Future.wait([satu('mk_target', 'semester'), satu('mk_rencana', '${s.santri.id}_${awalPekan(hariIni)}')]);
+      return rencanaPekan(s.awal, s.setoran, hariIni, h.pondok, h.kalender, d[0], d[1]);
+    } catch (e) {
+      debugPrint('rencana: $e');
+      return null;
+    }
   }
 
   static DocumentReference<Map<String, dynamic>> _refAbsen(Halaqah h, String sesi) =>
