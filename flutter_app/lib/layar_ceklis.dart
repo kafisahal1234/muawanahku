@@ -8,6 +8,7 @@ import 'beranda.dart';
 import 'data.dart';
 import 'gaya.dart';
 import 'mutabaah.dart';
+import 'waktu.dart';
 import 'tema.dart';
 
 /// Hitungan ceklis satu hari; null = hari itu tidak ada ceklis (libur).
