@@ -15,7 +15,7 @@ import 'quran_meta.dart';
 
 /// Kerangka semua layar Al-Qur'an: memuat data yang dibutuhkan, tema terang/gelap sendiri, dan menghitung layar terbuka.
 class KerangkaQuran extends StatefulWidget {
-  const KerangkaQuran({super.key, required this.isi, this.judul, this.kepala, this.aksi = const [], this.bawah, this.terjemah = false, this.perluData = true});
+  const KerangkaQuran({super.key, required this.isi, this.judul, this.kepala, this.aksi = const [], this.bawah, this.terjemah = false, this.perluData = true, this.pemuat, this.sudah, this.tema, this.dengar});
   final String? judul;
   final Widget Function(BuildContext, WarnaQuran)? kepala;
   final List<Widget> aksi;
@@ -23,31 +23,37 @@ class KerangkaQuran extends StatefulWidget {
   final Widget? Function(BuildContext, WarnaQuran)? bawah;
   final bool terjemah, perluData;
 
+  /// Untuk layar baca selain Al-Qur'an (dzikir, kitab): pemuat isinya, tanda sudah siap, dan pilihan terang/gelapnya.
+  final Future<void> Function()? pemuat;
+  final bool Function()? sudah;
+  final String? Function()? tema;
+  final Listenable? dengar;
+
   @override
   State<KerangkaQuran> createState() => _KerangkaQuranState();
 }
 
 class _KerangkaQuranState extends State<KerangkaQuran> {
-  late bool siap = !widget.perluData || (Quran.siap && (!widget.terjemah || Quran.siapTerjemah));
+  late bool siap = widget.pemuat != null ? widget.sudah?.call() ?? false : !widget.perluData || (Quran.siap && (!widget.terjemah || Quran.siapTerjemah));
   String galat = '';
 
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => Murottal.layar.value++);
+    if (widget.pemuat == null) WidgetsBinding.instance.addPostFrameCallback((_) => Murottal.layar.value++);
     muat();
   }
 
   @override
   void dispose() {
-    WidgetsBinding.instance.addPostFrameCallback((_) => Murottal.layar.value--);
+    if (widget.pemuat == null) WidgetsBinding.instance.addPostFrameCallback((_) => Murottal.layar.value--);
     super.dispose();
   }
 
   Future<void> muat() async {
     if (galat.isNotEmpty) setState(() => galat = '');
     try {
-      await Quran.muat(terjemah: widget.terjemah);
+      await (widget.pemuat?.call() ?? Quran.muat(terjemah: widget.terjemah));
       siap = true;
     } catch (e) {
       galat = e is GagalMuat ? e.pesan : Berkas.pesanGagal;
@@ -58,9 +64,9 @@ class _KerangkaQuranState extends State<KerangkaQuran> {
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-        listenable: AturQuran.berubah,
+        listenable: widget.dengar ?? AturQuran.berubah,
         builder: (context, _) {
-          final w = WarnaQuran.kini(context), gelap = w.gelap;
+          final w = WarnaQuran.dari(context, (widget.tema ?? () => AturQuran.tema)()), gelap = w.gelap;
           final tema = Theme.of(context);
           return Theme(
             data: tema.copyWith(
@@ -551,7 +557,7 @@ class LayarAturQuran extends StatelessWidget {
           Widget pilih(String t, String? ket, String? nilai, List<(String?, String)> isi, void Function(String?) ubah) => ListTile(
                 title: Text(t, style: tebal),
                 subtitle: ket == null ? null : Text(ket, style: redup),
-                trailing: Row(mainAxisSize: MainAxisSize.min, children: [Text(isi.firstWhere((x) => x.$1 == nilai, orElse: () => isi.first).$2, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: WarnaQuran.tombol)), const Icon(Icons.expand_more, size: 20)]),
+                trailing: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 140), child: Row(mainAxisSize: MainAxisSize.min, children: [Flexible(child: Text(isi.firstWhere((x) => x.$1 == nilai, orElse: () => isi.first).$2, textAlign: TextAlign.right, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: WarnaQuran.tombol))), const Icon(Icons.expand_more, size: 20)])),
                 onTap: () => lembar<void>(context, t, (c, _) => [
                       for (final (v, l) in isi)
                         ListTile(

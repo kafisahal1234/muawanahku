@@ -13,7 +13,6 @@ import 'gaya.dart';
 import 'kesantrian.dart' show bukaWa, waNomor;
 import 'layar_kurikulum.dart' show tingkatKelas;
 import 'layar_santri.dart';
-import 'tahfidz.dart';
 import 'tema.dart';
 
 const kolInduk2 = ['santriEdit', 'staffEdit', 'halaqahEdit', 'asramaEdit'];

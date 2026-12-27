@@ -141,7 +141,7 @@ class _Baris {
   final List<_Butir> butir;
   final bool tengah;
   double ukuran = 20;
-  double get alami => butir.fold(0.0, (t, b) => t + b.lebar) + (butir.length - 1) * 20 * .2;
+  double get alami => butir.fold(0.0, (t, b) => t + b.lebar) + (butir.length - 1) * 20 * .16;
 }
 
 class _Tata {
@@ -246,7 +246,7 @@ class HalamanMushaf extends StatelessWidget {
           mainAxisAlignment: b.tengah ? MainAxisAlignment.center : MainAxisAlignment.spaceBetween,
           children: [
             for (final (n, x) in b.butir.indexed) ...[
-              if (b.tengah && n > 0) SizedBox(width: b.ukuran * .2),
+              if (b.tengah && n > 0) SizedBox(width: b.ukuran * .16),
               if (x.i < 0)
                 SizedBox(width: b.ukuran * 1.04, child: AkhirAyat(x.a, ukuran: b.ukuran, w: w))
               else
@@ -275,7 +275,7 @@ class HalamanMushaf extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
         builder: (context, k) {
-          final lebar = math.min(k.maxWidth - 28, 620.0), tinggi = k.maxHeight - 34;
+          final lebar = math.min(k.maxWidth - 20, 620.0), tinggi = k.maxHeight - 34;
           if (lebar < 100 || tinggi < 150) return const SizedBox.shrink();
           final t = _hitung(p, lebar, tinggi);
           return Center(

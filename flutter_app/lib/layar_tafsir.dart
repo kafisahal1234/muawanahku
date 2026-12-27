@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'alat_layar.dart';
 import 'bagian.dart';
 import 'berkas.dart';
+import 'cari_teks.dart';
 import 'layar_baca_quran.dart';
 import 'layar_quran.dart';
 import 'mushaf.dart';
@@ -190,20 +191,6 @@ class _LayarTafsirAyatState extends State<LayarTafsirAyat> {
         },
       );
 }
-
-/// Huruf dasar untuk mencari tanpa tanda transliterasi: "fatihah" menemukan "Fātiḥah". Panjang teks tetap sama.
-String hurufDasar(String t) {
-  final b = StringBuffer();
-  for (final c in t.toLowerCase().split('')) {
-    b.write(_dasar[c] ?? c);
-  }
-  return b.toString();
-}
-
-final _dasar = {
-  for (final (k, isi) in const [('a', 'āáàâäãăạ'), ('i', 'īíìîïị'), ('u', 'ūúùûüụ'), ('e', 'ēéèêë'), ('o', 'ōóòôö'), ('h', 'ḥḫ'), ('s', 'ṣśšṡ'), ('d', 'ḍḏ'), ('t', 'ṭṯ'), ('z', 'ẓżž'), ('g', 'ġǧ'), ('k', 'ḳ'), ('n', 'ñṇ'), ('r', 'ṛ'), ('j', 'ǰ')])
-    for (final c in isi.split('')) c: k,
-};
 
 class LayarCariTafsir extends StatefulWidget {
   const LayarCariTafsir({super.key});

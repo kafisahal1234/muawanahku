@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:muawanahqu/berkas.dart';
+import 'package:muawanahqu/cari_teks.dart';
 import 'package:muawanahqu/layar_baca_quran.dart';
 import 'package:muawanahqu/layar_quran.dart';
 import 'package:muawanahqu/layar_suara.dart';
@@ -84,8 +85,8 @@ void main() {
     final kecil = <String>[];
     for (var p = 1; p <= 604; p++) {
       ayat += Quran.isiHalaman(p).length;
-      final u = ukurHalaman(p, 332, 600);
-      expect(u.terlebar, lessThanOrEqualTo(332), reason: 'halaman $p melebar');
+      final u = ukurHalaman(p, 340, 600);
+      expect(u.terlebar, lessThanOrEqualTo(340), reason: 'halaman $p melebar');
       expect(u.tinggi * u.baris, lessThanOrEqualTo(601), reason: 'halaman $p terlalu tinggi');
       if (u.huruf < 14) kecil.add('$p:${u.huruf.toStringAsFixed(1)}');
     }

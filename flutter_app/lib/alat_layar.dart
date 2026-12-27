@@ -1,6 +1,7 @@
 // Kerangka dan alat bersama untuk layar menu: memuat data hidup, pilihan, isian, angka, dan simpan.
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import 'bagian.dart';
 import 'data.dart';
@@ -76,6 +77,13 @@ class _LayarDataState extends State<LayarData> {
 }
 
 Future<T?> buka<T>(BuildContext context, Widget layar) => Navigator.of(context).push<T>(MaterialPageRoute<T>(builder: (_) => layar));
+
+/// Membuka alamat web di browser HP.
+Future<void> bukaTautan(BuildContext context, String alamat) async {
+  final u = Uri.tryParse(alamat);
+  final jadi = u != null && (u.scheme == 'https' || u.scheme == 'http') && await launchUrl(u, mode: LaunchMode.externalApplication).catchError((_) => false);
+  if (!jadi && context.mounted) pesan(context, 'Tautan ini belum bisa dibuka.');
+}
 
 /// Tombol utama selebar layar; berputar selama menyimpan.
 class TombolUtama extends StatefulWidget {
