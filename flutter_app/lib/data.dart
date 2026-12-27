@@ -22,6 +22,7 @@ import 'tahfidz.dart';
 import 'waktu.dart';
 
 part 'data_asrama.dart';
+part 'data_izin.dart';
 part 'data_mapel.dart';
 
 class Pengguna {

@@ -376,6 +376,48 @@ void main() {
     await tunggu(t, find.byKey(const Key('kelas-8')));
     await kembali(t);
     await tunggu(t, find.byKey(const Key('menu-Absen Kelas')));
+
+    // Izin guru: ajukan, ubah, hapus; ubah dan hapus tercatat di mk_log.
+    await t.tap(find.text('Izin Guru'));
+    await tunggu(t, find.text('Belum ada izin.'));
+    final daftarIzin = find.descendant(of: find.byKey(const Key('izin-daftar')), matching: find.byType(Scrollable)).first;
+    Future<void> simpanIzin(String alasan) async {
+      await t.enterText(find.byKey(const Key('izin-alasan')), alasan);
+      FocusManager.instance.primaryFocus?.unfocus();
+      await t.pump(const Duration(milliseconds: 600));
+      await t.scrollUntilVisible(find.byKey(const Key('izin-simpan')), 200, scrollable: daftarIzin);
+      await t.pump(const Duration(milliseconds: 300));
+      await t.tap(find.byKey(const Key('izin-simpan')));
+      await t.pump(const Duration(seconds: 2));
+      ScaffoldMessenger.of(t.element(find.byKey(const Key('izin-daftar')))).clearSnackBars();
+      await t.pump(const Duration(milliseconds: 500));
+    }
+    Future<void> pilihIzin(String kunci) async {
+      final butir = find.textContaining('· ketuk untuk ubah/hapus');
+      await t.scrollUntilVisible(butir, 200, scrollable: daftarIzin);
+      await t.pump(const Duration(milliseconds: 300));
+      await t.tap(butir);
+      await tunggu(t, find.byKey(Key(kunci)));
+      await t.pump(const Duration(milliseconds: 500));
+      await t.tap(find.byKey(Key(kunci)));
+      await t.pump(const Duration(milliseconds: 600));
+    }
+    await simpanIzin('Izin contoh');
+    var izinGuru = (await FirebaseFirestore.instance.collection('mk_izinGuru').where('alasan', isEqualTo: 'Izin contoh').get()).docs.single;
+    expect(izinGuru.data().keys.toSet(), {'guru', 'tanggal', 'jenis', 'alasan', 'pengganti', 'ts'});
+    await gambar(t, '13-izin-guru');
+    await pilihIzin('izin-ubah');
+    await simpanIzin('Izin diubah');
+    izinGuru = (await FirebaseFirestore.instance.collection('mk_izinGuru').where('alasan', isEqualTo: 'Izin diubah').get()).docs.single;
+    expect(izinGuru.data()['diubah'], isNotNull);
+    await pilihIzin('izin-hapus');
+    await t.tap(find.byKey(const Key('ya')));
+    await t.pump(const Duration(seconds: 2));
+    expect((await FirebaseFirestore.instance.collection('mk_izinGuru').where('alasan', isEqualTo: 'Izin diubah').get()).docs, isEmpty);
+    final catatan = await FirebaseFirestore.instance.collection('mk_log').where('col', isEqualTo: 'izinGuru').get();
+    expect([for (final d in catatan.docs) d['aksi']]..sort(), ['hapus', 'ubah']);
+    await kembali(t);
+    await tunggu(t, find.byKey(const Key('menu-Absen Kelas')));
     await kembali(t);
     await tunggu(t, find.byKey(const Key('nama')));
     await keluar(t);

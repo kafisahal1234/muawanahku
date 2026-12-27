@@ -940,6 +940,7 @@ const bantuanLayar = <String, (String, List<String>)>{
   "khidmah": ("Ceklis musyrif", ["Centang tugas harian yang sudah dilakukan; sebagian tercentang otomatis dari data aplikasi.", "Lupa? Bisa dirapel paling lambat 3 hari aktif.", "Sesi halaqah yang libur tidak ikut dihitung."]),
   "asramaSaya": ("Asrama saya", ["Mutaba'ah & Ceklis Musyrif diisi Senin–Jumat.", "Biodata Santri: lengkapi biodata dan foto santri asrama Anda.", "Izin aktif santri asrama tampil di sini."]),
   "izinCatatan": ("Izin santri", ["Izin keluar/pulang santri asrama Anda beserta statusnya.", "Santri yang terlambat kembali muncul sebagai pengingat."]),
+  "izinGuru": ("Izin ustadz", ["Ajukan izin tidak mengajar/halaqah beserta alasannya.", "Pilih ustadz pengganti bila sudah ada; Wadir dan Mudir juga bisa menetapkannya.", "Wadir terkait dan Mudir mendapat pemberitahuan; pengingat absen tidak dikirim selama izin."]),
 };
 
 /// ikon garis (src/ui.js)

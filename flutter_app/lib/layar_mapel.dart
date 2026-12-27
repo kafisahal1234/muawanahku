@@ -9,6 +9,7 @@ import 'data.dart';
 import 'data_web.dart';
 import 'gaya.dart';
 import 'layar.dart';
+import 'layar_izin_guru.dart';
 import 'lembar_absen.dart';
 import 'mutabaah.dart';
 import 'tema.dart';
@@ -133,7 +134,7 @@ class _LayarMapelState extends State<LayarMapel> with _Muat {
             ('Izin Guru', 'briefcase', 'slate'),
             ('Riwayat & Koreksi', 'edit', 'coral'),
           ])
-            Ubin(label: t, ikon: i, warna: w, ketuk: () => buka(LayarBelumDipindah(nama: t))),
+            Ubin(label: t, ikon: i, warna: w, ketuk: () => buka(t == 'Izin Guru' ? const LayarIzinGuru() : LayarBelumDipindah(nama: t))),
         ]),
       ]),
     ];
