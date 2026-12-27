@@ -532,3 +532,28 @@ class Perhatian extends StatelessWidget {
         ]),
       );
 }
+
+/// Bagian kecil di dalam layar lain yang membutuhkan data hidup; kosong selama data belum siap.
+class DenganToko extends StatefulWidget {
+  const DenganToko({super.key, required this.kol, required this.isi});
+  final List<String> kol;
+  final Widget Function(BuildContext) isi;
+
+  @override
+  State<DenganToko> createState() => _DenganTokoState();
+}
+
+class _DenganTokoState extends State<DenganToko> {
+  bool siap = false;
+
+  @override
+  void initState() {
+    super.initState();
+    Toko.i.siapkan(widget.kol).then((_) {
+      if (mounted) setState(() => siap = true);
+    }, onError: (Object e) => debugPrint('$e'));
+  }
+
+  @override
+  Widget build(BuildContext context) => !siap ? const SizedBox.shrink() : ListenableBuilder(listenable: Toko.i, builder: (c, _) => widget.isi(c));
+}

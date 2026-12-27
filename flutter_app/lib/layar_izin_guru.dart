@@ -17,7 +17,8 @@ String _tglTeks(Object? t) {
 const _jenis = {'Sakit': 'Sakit', 'Izin': 'Izin', 'Dinas': 'Dinas luar'};
 
 class LayarIzinGuru extends StatefulWidget {
-  const LayarIzinGuru({super.key});
+  const LayarIzinGuru({super.key, this.ubah});
+  final Dok? ubah; // dibuka dari Riwayat & Koreksi
 
   @override
   State<LayarIzinGuru> createState() => _LayarIzinGuruState();
@@ -35,6 +36,14 @@ class _LayarIzinGuruState extends State<LayarIzinGuru> {
   @override
   void initState() {
     super.initState();
+    final u = widget.ubah;
+    if (u != null) {
+      ubah = u;
+      tanggal = '${u['tanggal']}';
+      jenis = '${u['jenis']}';
+      ganti = '${u['pengganti'] ?? ''}';
+      alasan.text = '${u['alasan'] ?? ''}';
+    }
     _muat();
   }
 
