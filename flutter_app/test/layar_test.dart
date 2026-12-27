@@ -143,7 +143,7 @@ void main() {
         'Data awal': const LayarDataAwal(),
         'Target': const LayarTargetHafalan(),
         'Halaqah': const LayarHalaqah(),
-        'Ubah halaqah': LayarHalaqahEdit(id: data['halaqahEdit']!.keys.first),
+        'Ubah halaqah': LayarHalaqahEdit(id: '${data['santriEdit']![santri.first]!['halaqah']}'),
         'Peringkat': const LayarPeringkat(),
         'Tasmi': const LayarPeringkat(tab: 'tasmi'),
         'Di bawah KKM': const LayarBawahKkm(),
