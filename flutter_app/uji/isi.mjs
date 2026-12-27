@@ -5,6 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import zlib from "node:zlib";
 import { pathToFileURL } from "node:url";
+import { isiFiqih } from "./isi_fiqih.mjs";
 
 const akar = path.resolve(import.meta.dirname, "../.."), src = path.join(akar, "src"), keluar = path.resolve(process.argv[2] || path.join(akar, "isi-hp"));
 fs.mkdirSync(keluar, { recursive: true });
@@ -46,4 +47,6 @@ for (const m of KITAB) {
   tulis("isi-" + m.k, isi);
 }
 tulis("katalog", { kitab: ringkas, fan: FAN, pengarang: PENGARANG, status: STATUS });
+const fq = await isiFiqih({ akar, muat, json, tulis });
+console.log(`fiqih ${fq.ringkas.length} soal, tanpa dalil: ${fq.kosong.length} ${fq.kosong.slice(0, 5).join(" ")}`);
 console.log(ringkas.map(m => `${m.k} ${m.n} hal ${Math.round((m.byte || 0) / 1024)} KB`).join("\n"));
