@@ -48,6 +48,10 @@ const lb = new Function(bersih(baca("src/libur.js")) + "\nreturn SETELAN_DEFAULT
 o += `\nconst setelanBawaan = <String, String>{'ganjilMulai': '${lb.ganjilMulai}', 'ganjilMid': '${lb.ganjilMid}', 'ganjilSelesai': '${lb.ganjilSelesai}', 'genapMulai': '${lb.genapMulai}', 'genapMid': '${lb.genapMid}', 'genapSelesai': '${lb.genapSelesai}', 'mulaiPakai': '${lb.mulaiPakai}', 'Shubuh': '${lb.jamHalaqah.Shubuh}', 'Dhuha': '${lb.jamHalaqah.Dhuha}', 'Malam': '${lb.jamHalaqah.Malam}', 'jamMutabaah': '${lb.jamMutabaah}'};\n`;
 o += "\nconst jamBawaan = <String, (String, String)>{\n" + D.jam.map(j => `  ${q(j.id)}: (${q(j.nama)}, ${q(j.mulai)}),\n`).join("") + "};\n";
 o += "const mapelBawaan = <String, String>{\n" + D.mapel.map(m => `  ${q(m.id)}: ${q(m.nama)},\n`).join("") + "};\n";
+o += "const jamSelesai = <String, String>{" + D.jam.map(j => `${q(j.id)}: ${q(j.selesai)}`).join(", ") + "};\n";
+o += "const aspekMapel = <String, List<String>>{\n" + D.mapel.map(m => `  ${q(m.id)}: [${m.aspek.map(q).join(", ")}],\n`).join("") + "};\n";
+const lgS = baca("src/logic.js"), iS = lgS.indexOf("export const SURAH_AKHIR_BARIS"), SB = new Function(bersih(lgS.slice(iS, lgS.indexOf("} };", iS) + 4)) + "\nreturn SURAH_AKHIR_BARIS")();
+o += "/// baris (dari awal juz) tempat tiap surah Juz 29 dan 30 selesai\nconst surahAkhirBaris = <int, Map<int, int>>{" + Object.entries(SB).map(([j, m]) => `${j}: {${Object.entries(m).map(([a, b]) => `${a}: ${b}`).join(", ")}}`).join(", ") + "};\n";
 o += "const jadwalBawaan = <Map<String, Object>>[\n" + D.jadwal.map(j => `  {${["id", "hari", "jam", "kelas", "mapel", "guru"].map(k => `${q(k)}: ${q(j[k])}`).join(", ")}},\n`).join("") + "];\n";
 // ---- mutaba'ah dan Ceklis Musyrif: teks butirnya sama persis dengan web
 const kh = baca("src/s_khidmah.js"), iK = kh.indexOf("export const KHIDMAH = [");

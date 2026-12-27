@@ -974,6 +974,15 @@ const mapelBawaan = <String, String>{
   "bing": "Bahasa Inggris",
   "karakter": "Pendidikan Karakter",
 };
+const jamSelesai = <String, String>{"j1": "11.45", "j2": "14.30"};
+const aspekMapel = <String, List<String>>{
+  "fiqih": ["Pengetahuan", "Keterampilan / Praktik Ibadah", "Sikap"],
+  "it": ["Pengetahuan (Kognitif)", "Keterampilan (Psikomotorik)", "Sikap dan Karakter (Afektif)"],
+  "bing": ["Speaking", "Writing", "Reading & Listening", "Attitude"],
+  "karakter": ["Pengetahuan", "Pembiasaan / Praktik", "Sikap"],
+};
+/// baris (dari awal juz) tempat tiap surah Juz 29 dan 30 selesai
+const surahAkhirBaris = <int, Map<int, int>>{29: {67: 35, 68: 68, 69: 98, 70: 124, 71: 150, 72: 180, 73: 202, 74: 230, 75: 248, 76: 276, 77: 300}, 30: {78: 22, 79: 44, 80: 60, 81: 74, 82: 85, 83: 106, 84: 120, 85: 134, 86: 142, 87: 152, 88: 165, 89: 183, 90: 194, 91: 203, 92: 213, 93: 220, 94: 225, 95: 231, 96: 240, 97: 245, 98: 257, 99: 264, 100: 271, 101: 279, 102: 285, 103: 289, 104: 295, 105: 300, 106: 305, 107: 311, 108: 315, 109: 320, 110: 325, 111: 330, 112: 334, 113: 339, 114: 345}};
 const jadwalBawaan = <Map<String, Object>>[
   {"id": "kam-j1-7", "hari": "Kamis", "jam": "j1", "kelas": "7", "mapel": "karakter", "guru": "jazulis"},
   {"id": "rab-j2-8", "hari": "Rabu", "jam": "j2", "kelas": "8", "mapel": "karakter", "guru": "jazulis"},

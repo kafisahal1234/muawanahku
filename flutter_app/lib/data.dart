@@ -14,6 +14,8 @@ import 'beranda.dart';
 import 'harian.dart';
 import 'koreksi.dart';
 import 'data_web.dart';
+import 'gaya.dart' show tglPendek, tglRingkas;
+import 'jejak.dart';
 import 'logika.dart';
 import 'menu.dart';
 import 'mutabaah.dart';
@@ -21,9 +23,11 @@ import 'rencana.dart';
 import 'tahfidz.dart';
 import 'waktu.dart';
 
+part 'aturan.dart';
 part 'data_asrama.dart';
 part 'data_izin.dart';
 part 'data_mapel.dart';
+part 'toko.dart';
 
 class Pengguna {
   Pengguna({this.id = '', required this.wali, required this.nama, required this.keterangan, required this.menu, required this.tab, this.peran = const [], this.pondok, this.mudirPondok, this.ajar = const []});
@@ -542,6 +546,7 @@ class Data {
   }
 
   static Future<void> keluar() async {
+    Toko.i.tutup();
     try {
       await (await _refSesi()).delete().timeout(const Duration(seconds: 6));
     } catch (e) {

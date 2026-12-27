@@ -26,5 +26,5 @@ const acuanAyat = <String, String>{
 };
 
 /// pilihan "Hari ini" 11 Jan 2027 menurut web: [ayat, doa, kalam]
-const acuanHarian = [87, 47, 37];
-const panjangHarian = [97, 174, 99];
+const acuanHarian = [87, 47, 118];
+const panjangHarian = [97, 174, 177];
