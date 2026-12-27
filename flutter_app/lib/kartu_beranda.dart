@@ -285,7 +285,10 @@ class _KartuKajianState extends State<KartuKajian> {
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         const Text('Kajian Islami', style: gayaJudulBagian),
         const SizedBox(height: 6),
-        _DeretTab(tab: const ['Video', 'Artikel'], aktif: tab, pilih: (i) => setState(() => (tab, banyak) = (i, 6))),
+        _DeretTab(tab: const ['Video', 'Artikel'], aktif: tab, pilih: (i) => setState(() {
+          tab = i;
+          banyak = 6;
+        })),
         const SizedBox(height: 4),
         if (l.isEmpty)
           Padding(padding: const EdgeInsets.symmetric(vertical: 16), child: Text(vid ? 'Belum ada video.' : 'Belum ada artikel.', style: const TextStyle(color: Warna.redup)))
