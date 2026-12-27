@@ -4,7 +4,7 @@ Aplikasi internal **Pondok Tahfidz Modern Kampung Qur'an Al Muawanah** (Metro, L
 
 Berkas ini hanya memuat **aturan yang berlaku sekarang**. Riwayat tiap versi ada di `docs/RIWAYAT.md` (sangat panjang, jangan dibaca seluruhnya). **Sebelum mengubah sebuah fitur, cari dulu keputusannya**: `grep -n "nama_berkas.js" docs/RIWAYAT.md`. Bila catatan berbeda, yang berlaku: berkas ini, lalu versi terbaru di riwayat, lalu kode di `main`.
 
-- Produksi: https://login.muawanahqu.com (GitHub Pages). Alamat lama `muawanahku.santripay.com` sudah mati. Jangan ubah domain atau `CNAME` tanpa diminta.
+- Produksi: https://login.muawanahqu.com. Sedang pindah dari GitHub Pages ke **Firebase Hosting** (27 Des 2026): keduanya terbit dari `main` (`deploy.yml` dan `firebase-deploy.yml`, langkah build harus sama) dan yang dibuka orang ditentukan DNS di Hostinger. Jangan mematikan GitHub Pages atau mengubah domain tanpa diminta. Di `firebase.json` jangan memakai `cleanUrls` atau `rewrites` ke `index.html` (merusak simpanan luring).
 - Database: Firebase Firestore `muawanahku-15687`, koleksi berawalan `mk_`.
 - Repo ini **publik**: jangan menaruh data santri, wali, atau ustadz asli, sandi, nomor HP, atau kunci rahasia, juga di log GitHub Actions. Uji memakai `test/contoh/seed.json` (fiktif). Jangan menulis ke Firebase produksi saat menguji.
 
