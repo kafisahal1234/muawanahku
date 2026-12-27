@@ -12,7 +12,6 @@ import { ymdWib } from "./waktu.js";
 import { dariToko, diIos } from "./dalam_android.js";
 
 export const MIN = 10000, PILIHAN = [20000, 50000, 100000, 150000, 200000, 250000];
-const GUNA = ["Biaya server dan penyimpanan data, supaya aplikasi lancar setiap hari", "Menambah isi dan pelajaran yang bermanfaat", "Membuat fitur baru untuk santri, wali, dan ustadz"]; // kegunaan infaq (permintaan pengguna: "lebih dijelaskan, jangan meragukan")
 const GAMBAR = "tamu/qris-infaq.png", NAMA = "QRIS Infaq MuawanahQu.png", IOS = /iPhone|iPad/.test(navigator.userAgent || "") || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 export const rp = n => "Rp" + Number(n || 0).toLocaleString("id-ID");
 // kotak rupiah: hanya angka, titik ribuan dipasang sendiri
@@ -47,25 +46,24 @@ export function Infaq() {
     simpanDraf({ teks, f, ts: Date.now() }); ke("bayar");
   };
   if (!infaqTampil()) return html`${kepala}<div class="wrap"><${Card}><${Empty} t="Menu infaq tidak tersedia di sini." icon="heart" /></${Card}></div>`;
-  if (tahap === "selesai") return html`${kepala}<div class="wrap inf"><${Card}><div class="inf-hasil"><span class="inf-ic"><${Icon} n="heart" s=${32} /></span><h3>Jazakumullahu khairan</h3><p>Semoga Allah menerima infaq Anda, melapangkan rezeki Anda, dan menjadikannya amal yang terus mengalir.</p></div></${Card}><${Btn} onClick=${() => nav.back()}>Selesai</${Btn}></div>`;
+  if (tahap === "selesai") return html`${kepala}<div class="wrap inf"><${Card}><div class="inf-hasil"><span class="inf-ic"><${Icon} n="heart" s=${32} /></span><h3>Jazakumullahu khairan</h3><p>Semoga Allah menerimanya dan melapangkan rezeki Anda.</p></div></${Card}><${Btn} onClick=${() => nav.back()}>Selesai</${Btn}></div>`;
   if (tahap === "bayar") return html`${kepala}<div class="wrap inf"><${Card}><div class="inf-hasil"><small>Infaq Anda</small><b class="inf-besar">${rp(nominal)}</b></div>
       <img class="inf-qris" src=${GAMBAR} width="1080" height="1235" alt="Kode QRIS atas nama MuawanahQu" /><div class="mt12"><${Btn} icon="download" onClick=${simpan}>Simpan gambar QRIS</${Btn}></div></${Card}>
     <${Section} t="Cara membayar" /><${Card}><ol class="inf-cara"><li>Ketuk <b>Simpan gambar QRIS</b>. Bila memakai HP lain, langsung pindai kodenya.</li><li>Buka aplikasi bank atau dompet digital, lalu pilih menu bayar atau pindai QRIS.</li><li>Pilih ikon galeri, lalu ambil gambar QRIS tadi.</li><li>Pastikan nama penerimanya <b>MuawanahQu</b>.</li><li>Ketik nominal <b>${rp(nominal)}</b>, lalu bayar.</li></ol></${Card}>
-    <${Section} t="Bukti pembayaran" /><${Card}><p class="inf-ket" style="margin:0 0 10px">Unggah tangkapan layar buktinya supaya infaq Anda lebih cepat diterima. Hanya dilihat Admin.</p>
+    <${Section} t="Bukti pembayaran" /><${Card}><p class="inf-ket" style="margin:0 0 10px">Unggah buktinya agar lebih cepat diterima. Hanya dilihat Admin.</p>
       ${bukti ? html`<img class="inf-bukti" src=${bukti} alt="Bukti pembayaran" />` : null}<label class="btn outline full pilih-berkas"><${Icon} n="upload" s=${19} />${bukti ? "Ganti gambar" : "Pilih gambar"}<input type="file" accept="image/*" class="sr-only" onChange=${pilihBukti} /></label></${Card}>
     <${Btn} disabled=${sibuk} onClick=${kirim}>${sibuk ? "Mengirim…" : bukti ? "Kirim bukti" : "Saya sudah berinfaq"}</${Btn}>${gagal ? html`<button type="button" class="link inf-ganti" onClick=${selesai}>Tutup tanpa mengirim</button>` : null}<button type="button" class="link inf-ganti" onClick=${() => { simpanDraf(null); ke("pilih"); }}>Ubah isian</button></div>`;
-  return html`${kepala}<div class="wrap inf"><${Card}><div class="inf-guna"><h3><span class="inf-ic"><${Icon} n="heart" s=${22} /></span>Untuk apa infaq ini?</h3><p><b>MuawanahQu tetap gratis untuk semua.</b> Infaq Anda dipakai untuk merawat dan mengembangkannya:</p>
-      <ul>${GUNA.map(x => html`<li key=${x}><${Icon} n="check" s=${17} w=${2.6} /><span>${x}</span></li>`)}</ul><p>Setiap orang yang belajar lewat aplikasi ini, semoga pahalanya ikut mengalir untuk Anda.</p></div></${Card}>
+  return html`${kepala}<div class="wrap inf"><${Card}><div class="inf-guna"><h3><span class="inf-ic"><${Icon} n="heart" s=${22} /></span>Untuk apa infaq ini?</h3><p>Untuk merawat dan mengembangkan MuawanahQu: biaya server, perbaikan, dan fitur baru.</p><p><b>Insyaallah jadi amal jariyah:</b> setiap hafalan yang dicatat dan ibadah yang terbantu, semoga pahalanya mengalir untuk Anda.</p></div></${Card}>
     <${Section} t="Nominal infaq" /><label class=${"inf-isi" + (teks && !sah ? " kurang" : "")}><span>Rp</span><input inputmode="numeric" autocomplete="off" placeholder="Ketik nominal" aria-label="Nominal infaq" value=${teks} onInput=${e => setTeks(angkaInput(e))} /></label>
     <p class="inf-min">Minimal ${rp(MIN)}, atau pilih di bawah ini.</p>
     <div class="inf-pilih" role="group" aria-label="Pilih nominal">${PILIHAN.map(x => html`<button type="button" key=${x} class=${nominal === x ? "on" : ""} aria-pressed=${nominal === x} onClick=${() => setTeks(x.toLocaleString("id-ID"))}>${x.toLocaleString("id-ID")}</button>`)}</div>
     <${Section} t="Atas nama" /><${Card}><${Field} label=${html`Nama <i class="inf-wajib">*</i>`}><input class="in" maxlength="60" autocomplete="name" placeholder="Tulis nama" value=${f.nama} onInput=${isi("nama")} /></${Field}>
       <label class="inf-cek"><input type="checkbox" checked=${f.sembunyi} onChange=${e => setF({ ...f, sembunyi: e.target.checked })} /><span>Sembunyikan nama saya</span></label>
-      ${f.sembunyi ? html`<p class="inf-ket">Di aplikasi tertulis Hamba Allah. Nama Anda hanya dilihat Admin.</p>` : null}</${Card}>
+      ${f.sembunyi ? html`<p class="inf-ket">Tertulis Hamba Allah. Nama asli hanya dilihat Admin.</p>` : null}</${Card}>
     <${Section} t="Kontak (boleh kosong)" /><${Card}><${Field} label="Nomor HP"><input class="in" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="Tulis nomor HP" value=${f.hp} onInput=${isi("hp")} /></${Field}>
       <${Field} label="Email"><input class="in" type="email" inputmode="email" autocomplete="email" maxlength="120" placeholder="Tulis email" value=${f.email} onInput=${isi("email")} /></${Field}><p class="inf-ket">Hanya dilihat Admin.</p></${Card}>
     <${Btn} disabled=${!sah} onClick=${lanjut}>Lanjut Pembayaran</${Btn}>
-    <p class="fab-note">Berapa pun nilainya, semoga menjadi amal jariyah bagi Anda dan keluarga.</p></div>`;
+    <p class="fab-note">Berapa pun nilainya, jazakumullahu khairan.</p></div>`;
 }
 
 // ---------- supaya mudah ditemukan (permintaan pengguna 25 Des 2026) ----------
@@ -74,8 +72,8 @@ const LS_HARI = "mq:infaq-tutup", LOKAL = typeof location !== "undefined" && /^(
 const ditutupHariIni = () => { try { return localStorage.getItem(LS_HARI) === ymdWib(); } catch (e) { return false; } };
 export function KartuInfaq() {
   const [tutup, setTutup] = useState(ditutupHariIni); if (!infaqTampil()) return null;
-  return html`${tutup ? null : html`<div class="inf-kartu"><button type="button" class="inf-buka" onClick=${() => nav.go("infaq")}><span class="inf-hati"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 20.6s-7.6-4.7-9.5-9.6A5.3 5.3 0 0 1 12 7.2 5.3 5.3 0 0 1 21.5 11C19.6 15.9 12 20.6 12 20.6z" /></svg></span><span class="inf-kt"><b>Infaq untuk MuawanahQu</b><small>Bantu aplikasi tetap gratis</small></span><span class="inf-cta">Infaq</span></button>
-    <button type="button" class="inf-x" aria-label="Tutup, tampilkan lagi besok" onClick=${() => { try { localStorage.setItem(LS_HARI, ymdWib()); } catch (e) { } setTutup(true); }}><${Icon} n="x" s=${18} /></button></div>`}<${BarisTerbaru} />`;
+  return html`${tutup ? null : html`<div class="inf-kartu"><button type="button" class="inf-buka" onClick=${() => nav.go("infaq")}><span class="inf-hati"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 20.6s-7.6-4.7-9.5-9.6A5.3 5.3 0 0 1 12 7.2 5.3 5.3 0 0 1 21.5 11C19.6 15.9 12 20.6 12 20.6z" /></svg></span><span class="inf-kt"><b>Infaq untuk MuawanahQu</b><small>Dukung pengembangan aplikasi</small></span><span class="inf-cta">Infaq</span></button>
+    <button type="button" class="inf-x" aria-label="Tutup, tampilkan lagi besok" onClick=${() => { try { localStorage.setItem(LS_HARI, ymdWib()); } catch (e) { } setTutup(true); }}><${Icon} n="x" s=${18} /></button></div>`}`;
 }
 // ---------- infaq terbaru: mk_infaqTampil/<id> {nama, jml, ts}, ditulis Admin saat uangnya ditandai masuk (infaq_admin.js); untuk ustadz, wali, dan tamu ----------
 export const TANPA_NAMA = "Hamba Allah";
@@ -86,10 +84,21 @@ function pemberi() {
   if (S.cloud && _untuk !== k) { if (_dengar) _dengar(); _untuk = k; S.data.infaqTampil = {}; _dengar = dengarTerbaru("infaqTampil", "ts", 50, (d, e) => { if (e || !d) return; S.data.infaqTampil = Object.fromEntries(d.map(x => [x.id, x])); segarkanTampilan(); }); }
   return all("infaqTampil").sort((a, b) => b.ts - a.ts);
 }
-const kapan = ts => { const h = Math.floor((Date.now() + 252e5) / 864e5) - Math.floor((ts + 252e5) / 864e5); return h <= 0 ? "Hari ini" : h === 1 ? "Kemarin" : h + " hari lalu"; };
-function BarisTerbaru() {
-  useApp(); const [buka, setBuka] = useState(false), l = S.ready ? pemberi() : [], x = l[0]; if (!x || Date.now() - x.ts > 7 * 864e5) return null; // baris hilang bila sepekan tidak ada infaq baru
-  return html`<button type="button" class="inf-baru" onClick=${() => setBuka(true)}><span class="inf-hati"><${Icon} n="heart" s=${18} /></span><span class="inf-kt"><b data-asli>${x.nama} berinfaq ${rp(x.jml)}</b><small>${kapan(x.ts)}. Jazakumullahu khairan</small></span><${Icon} n="right" s=${18} /></button>
+const kapan = ts => { const h = Math.floor((Date.now() + 252e5) / 864e5) - Math.floor((ts + 252e5) / 864e5); return h <= 0 ? "Hari ini" : h === 1 ? "Kemarin" : h <= 30 ? h + " hari lalu" : Math.floor(h / 30) + " bulan lalu"; };
+// Pemberitahuan kecil di halaman tab: muncul sebentar lalu hilang, paling banyak 3 infaq terbaru per putaran, diulang setelah jeda (permintaan pengguna 26 Des 2026: "bukan permanen", "bukan sekali doang"). Belum ada infaq = tidak muncul.
+const LAMA = 5500, SELA = 900, JEDA = 180e3; let putaran = 0, ditutup = false; // ditutup: sampai aplikasi dibuka lagi
+function PitaPemberi() {
+  useApp(); const [x, setX] = useState(null), [buka, setBuka] = useState(false), [ulang, setUlang] = useState(0), l = S.ready && infaqTampil() ? pemberi() : [], ada = l.length > 0, aktif = ada && !nav.top && !ditutup && !buka;
+  useEffect(() => {
+    if (!aktif) return; let w, i = 0; const jeda = window.__ujiJeda || JEDA;
+    const tampil = () => {
+      const y = all("infaqTampil").sort((a, b) => b.ts - a.ts)[i]; if (!y || i > 2) return setUlang(n => n + 1);
+      if (document.hidden || document.querySelector(".sheet-bg,.pd-bg")) { w = setTimeout(tampil, 5000); return; }
+      putaran = Date.now(); i++; setX(y); w = setTimeout(() => { setX(null); w = setTimeout(tampil, SELA); }, LAMA);
+    };
+    w = setTimeout(tampil, Math.max(3500, putaran ? putaran + jeda - Date.now() : 0)); return () => { clearTimeout(w); setX(null); };
+  }, [aktif, ulang]);
+  return html`${x && aktif ? html`<div class="inf-pita" key=${x.id} role="status"><button type="button" class="inf-baru" onClick=${() => setBuka(true)}><span class="inf-hati"><${Icon} n="heart" s=${18} /></span><span class="inf-kt"><b data-asli>${x.nama} berinfaq ${rp(x.jml)}</b><small>${kapan(x.ts)}. Jazakumullahu khairan</small></span></button><button type="button" class="inf-x" aria-label="Tutup" onClick=${() => { ditutup = true; setX(null); }}><${Icon} n="x" s=${18} /></button></div>` : null}
     ${buka ? html`<${Sheet} open=${true} title="Infaq terbaru" onClose=${() => setBuka(false)}><div class="inf-orang">${l.slice(0, 50).map(y => html`<div key=${y.id}><span><b data-asli>${y.nama}</b><small>${kapan(y.ts)}</small></span><b>${rp(y.jml)}</b></div>`)}</div><${Btn} onClick=${() => { setBuka(false); nav.go("infaq"); }}>Ikut berinfaq</${Btn}></${Sheet}>` : null}`;
 }
 const LS_KALI = "mq:infaq-kali", MAKS = 3; // jumlah pop-up hari ini di perangkat ini: "2026-12-25:2"
@@ -97,7 +106,8 @@ const kaliIni = () => { try { const [h, n] = (localStorage.getItem(LS_KALI) || "
 // menu tamu memisahkan Fiqih dan Kitab (`maktabah`)
 const MENU = ["kuis", "fiqih", "tajwid"], sudah = new WeakSet(); // satu kali tiap menu dibuka; kembali dari halaman di dalamnya tidak dihitung membuka lagi
 const kecil = () => { const g = idGol(); return !sudahPilih() || g === "balita" || g === "anak"; }; // Games mode Balita dan Anak-anak: tanpa ajakan
-export function LembarInfaq() {
+export const LembarInfaq = () => html`<${PitaPemberi} /><${Ajakan} />`;
+function Ajakan() {
   useApp(); const [buka, setBuka] = useState(false), t = nav.top, boleh = !!t && (MENU.includes(t.screen) || (t.screen === "maktabah" && tamu() && nav.depth === 1)) && !sudah.has(t) && kaliIni() < MAKS && infaqTampil() && !(t.screen === "kuis" && kecil()) && (!LOKAL || window.__ujiInfaq);
   useEffect(() => {
     if (!boleh) return; const w = setTimeout(() => { if (nav.top !== t || document.querySelector(".sheet-bg,.pd-bg")) return; sudah.add(t); try { localStorage.setItem(LS_KALI, ymdWib() + ":" + (kaliIni() + 1)); } catch (e) { } setBuka(true); }, 700);
@@ -105,6 +115,6 @@ export function LembarInfaq() {
   }, [boleh, t]);
   if (!buka) return null; const tutup = () => setBuka(false);
   return html`<${Sheet} open=${true} title="Bantu pengembangan MuawanahQu" onClose=${tutup}><div class="inf-ajak"><span class="inf-ic"><${Icon} n="heart" s=${28} /></span>
-    <p><b>MuawanahQu tetap gratis untuk semua.</b> Infaq Anda dipakai untuk biaya server, menambah kitab dan pelajaran, serta membuat fitur baru. Semoga menjadi amal jariyah bagi Anda dan keluarga.</p>
+    <p>Untuk biaya server, perbaikan, dan fitur baru. Insyaallah jadi amal jariyah.</p>
     <${Btn} onClick=${() => { tutup(); nav.go("infaq"); }}>Infaq sekarang</${Btn}><button type="button" class="link inf-ganti" onClick=${tutup}>Nanti saja</button></div></${Sheet}>`;
 }

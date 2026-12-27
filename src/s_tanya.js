@@ -143,7 +143,7 @@ let _ditanya = 0;
 
 // ---------- tampilan ----------
 const STATUS = { langsung: ["check", "Dibahas di kitab"], penerapan: ["bookopen", "Penerapan dari kaidah kitab"], "tidak-ada": ["info", "Belum dibahas di kitab aplikasi"], "tanpa-rujukan": ["info", "Tanpa rujukan kitab, pastikan ke ustadz"], kutipan: ["book", "Kutipan kitab terdekat"], pilihan: ["list", "Pilih yang dimaksud"] };
-const bukaSumber = s => nav.go(s.buka[0], s.buka[1]);
+const bukaSumber = s => nav.go(s.buka[0], /^(maktabahBaca|kitabFasal)$/.test(s.buka[0]) ? { ...s.buka[1], pas: { ar: s.ar, tr: s.tr } } : s.buka[1]); // kutipannya diberi stabilo di kitabnya
 function IsiSumber({ s, penuh }) {
   return html`${s.ar ? html`<p class="tk-ar" dir="rtl">${s.ar}</p>` : null}${s.latin ? html`<p class="tk-latin">${s.latin}</p>` : null}
     ${penuh || s.arti || s.jn === "doa" ? html`<p class=${"tk-tr" + (penuh ? "" : " pendek")}>${(s.asal && s.asal.tr) || s.arti || s.tr}</p>` : html`<p class="tk-tr pendek">${(s.asal && s.asal.tr) || s.tr}</p>`}`;
