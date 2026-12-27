@@ -770,8 +770,11 @@ abstract final class L {
     return (s['tahsin'] as Map?)?.cast<String, dynamic>();
   }
 
-  static Tahsin? tahsinStatus(Dok s) => _ingat('ths|${s['id']}', () {
-        final aw = tahsinAwal(s), rec = tahsinRiwayat(s['id']);
+  static Tahsin? tahsinStatus(Dok s) => _ingat('ths|${s['id']}', () => tahsinTanpa(s, null));
+
+  /// Status tahsin tanpa satu catatan (dipakai saat catatan itu sedang dikoreksi).
+  static Tahsin? tahsinTanpa(Dok s, String? tanpa) {
+        final aw = tahsinAwal(s), rec = [for (final r in tahsinRiwayat(s['id'])) if (r['id'] != tanpa) r];
         if (aw == null && rec.isEmpty) return null;
         final x = Tahsin()
           ..tingkat = _s(aw?['tingkat']).isEmpty ? 'iqra' : '${aw!['tingkat']}'
@@ -822,7 +825,7 @@ abstract final class L {
           ..awalSem = (aw?['awalSem'] as Map?)?.cast<String, dynamic>()
           ..lulus = (aw?['lulus'] as List?) ?? const [];
         return x;
-      });
+  }
   static bool iqra(Dok s) => tahsinStatus(s)?.quran == false;
 
   // ---------------- kesantrian ----------------
