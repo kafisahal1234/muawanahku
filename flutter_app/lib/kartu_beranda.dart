@@ -17,7 +17,8 @@ const _bulan = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', '
 
 BoxDecoration _kotak() => BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), border: Border.all(color: Warna.garisTipis));
 
-/// "Hari ini": satu kartu bertab Ayat, Doa, Kalam, seperti web. Tidak digeser ke samping.
+/// "Hari ini": Ayat, Doa, dan Kalam masing-masing selebar penuh; bisa digeser atau diketuk tabnya.
+/// Tingginya mengikuti isi yang sedang tampil, jadi tidak ada ruang kosong di bawah (web 20.10).
 class KartuHariIni extends StatefulWidget {
   const KartuHariIni({super.key, required this.buka});
   final void Function(String) buka;
@@ -30,6 +31,36 @@ class _KartuHariIniState extends State<KartuHariIni> {
   static const _tab = ['Ayat', 'Doa', 'Kalam'];
   Map<String, dynamic>? h;
   int tab = 0;
+  final _geser = PageController();
+  final _kunci = [GlobalKey(), GlobalKey(), GlobalKey()];
+  final _tinggi = <double?>[null, null, null];
+
+  @override
+  void dispose() {
+    _geser.dispose();
+    super.dispose();
+  }
+
+  void _ukur(Duration _) {
+    if (!mounted) return;
+    var beda = false;
+    for (var i = 0; i < 3; i++) {
+      final t = _kunci[i].currentContext?.size?.height;
+      if (t != null && t != _tinggi[i]) {
+        _tinggi[i] = t;
+        beda = true;
+      }
+    }
+    if (beda) setState(() {});
+  }
+
+  void _pilih(int i) {
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _geser.jumpToPage(i);
+    } else {
+      _geser.animateToPage(i, duration: const Duration(milliseconds: 260), curve: Curves.easeOutCubic);
+    }
+  }
 
   @override
   void initState() {
@@ -51,18 +82,45 @@ class _KartuHariIniState extends State<KartuHariIni> {
           Text('${_hari[t.weekday - 1]}, ${t.day} ${_bulan[t.month - 1]}', style: const TextStyle(fontSize: 13, color: Warna.redup)),
         ]),
         const SizedBox(height: 6),
-        _DeretTab(tab: _tab, aktif: tab, pilih: (i) => setState(() => tab = i)),
+        _DeretTab(tab: _tab, aktif: tab, pilih: _pilih),
         const SizedBox(height: 12),
         if (h != null)
-          AnimatedSwitcher(
-            duration: gerak(context, 200),
-            layoutBuilder: (baru, lama) => Stack(alignment: Alignment.topCenter, children: [...lama, if (baru != null) baru]),
-            child: Container(
-              key: ValueKey(tab),
-              width: double.infinity,
-              padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
-              decoration: BoxDecoration(color: Warna.latar, borderRadius: BorderRadius.circular(20), border: Border.all(color: Warna.garisTipis)),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: _isi(tab, h!, t)),
+          NotificationListener<SizeChangedLayoutNotification>(
+            onNotification: (_) {
+              WidgetsBinding.instance.addPostFrameCallback(_ukur);
+              return true;
+            },
+            child: AnimatedContainer(
+              duration: _tinggi[tab] == null ? Duration.zero : gerak(context, 220),
+              curve: Curves.easeOutCubic,
+              height: _tinggi[tab] ?? 260,
+              child: PageView.builder(
+                key: const Key('hari-ini-geser'),
+                controller: _geser,
+                allowImplicitScrolling: true,
+                onPageChanged: (i) => setState(() => tab = i),
+                itemCount: 3,
+                itemBuilder: (_, i) {
+                  WidgetsBinding.instance.addPostFrameCallback(_ukur);
+                  // isi diukur setinggi aslinya; kotaknya yang mengikuti
+                  return ClipRect(
+                    child: OverflowBox(
+                      alignment: Alignment.topCenter,
+                      minHeight: 0,
+                      maxHeight: double.infinity,
+                      child: SizeChangedLayoutNotifier(
+                        child: Container(
+                          key: _kunci[i],
+                          width: double.infinity,
+                          padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
+                          decoration: BoxDecoration(color: Warna.latar, borderRadius: BorderRadius.circular(20), border: Border.all(color: Warna.garisTipis)),
+                          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: _isi(i, h!, t)),
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              ),
             ),
           ),
       ]),

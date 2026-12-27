@@ -11,7 +11,32 @@ permissions:
   contents: read
 
 jobs:
+  # Pesan simpan berisi "[cek]": hanya memeriksa kode dan uji hitungan (beberapa menit), tanpa APK, emulator, atau rilis uji.
+  jenis:
+    runs-on: ubuntu-latest
+    outputs: { penuh: "${{ steps.x.outputs.penuh }}" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ github.event.pull_request.head.sha || github.sha }}", fetch-depth: 1 }
+      - id: x
+        run: if git log -1 --format=%s | grep -qF "[cek]"; then echo "penuh=tidak" >> "$GITHUB_OUTPUT"; else echo "penuh=ya" >> "$GITHUB_OUTPUT"; fi
+
+  cek:
+    needs: jenis
+    if: needs.jenis.outputs.penuh == 'tidak'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, cache: true }
+      - run: cd flutter_app && bash uji/siapkan.sh && flutter analyze --no-fatal-infos
+      - if: always()
+        run: cd flutter_app && flutter test
+
   android:
+    needs: jenis
+    if: needs.jenis.outputs.penuh == 'ya'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -59,6 +84,8 @@ jobs:
 
   iphone:
     # Membuktikan aplikasi bisa dibuat dan terbuka di simulator iPhone (tanpa akun Apple, tanpa tanda tangan).
+    needs: jenis
+    if: needs.jenis.outputs.penuh == 'ya'
     runs-on: macos-26
     timeout-minutes: 45
     steps:
@@ -85,6 +112,8 @@ jobs:
 
   web:
     # Gambar layar web sebagai acuan tampilan (data contoh, tanpa database pondok)
+    needs: jenis
+    if: needs.jenis.outputs.penuh == 'ya'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
