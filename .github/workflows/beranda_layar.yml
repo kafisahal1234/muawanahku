@@ -27,7 +27,7 @@ jobs:
       - run: python3 -m pip install --quiet pillow playwright && python3 -m playwright install --with-deps chromium
       - run: python3 build.py
       - run: python3 test/beranda_hp.py
-        env: { PYTHONPATH: test/pwseed }
+        env: { PYTHONPATH: test/pwseed, GAMBAR: 1 }
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: layar-baru, path: test/out/beranda_hp/*.jpg, retention-days: 7 }
@@ -46,7 +46,7 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: python3 -m pip install --quiet pillow playwright && python3 -m playwright install --with-deps chromium
       - run: ln -s "$PWD/node_modules" lama/node_modules && (cd lama && python3 build.py > /dev/null) && python3 test/beranda_hp.py lama/dist lama
-        env: { PYTHONPATH: test/pwseed }
+        env: { PYTHONPATH: test/pwseed, GAMBAR: 1 }
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: layar-lama, path: test/out/beranda_hp/*.jpg, retention-days: 7 }

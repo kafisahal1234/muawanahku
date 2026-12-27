@@ -1,12 +1,13 @@
 # Beranda bergaya aplikasi HP: gambar dan pemeriksaan isi (data contoh, jam dibuat tetap). Harus "SALAH 0".
 # Pakai: python3 build.py && PYTHONPATH=test/pwseed python3 test/beranda_hp.py [folder dist] → test/out/beranda_hp/
-import asyncio, functools, json, http.server, sys, threading; from pathlib import Path; sys.path.insert(0, str(Path(__file__).parent))
+import asyncio, base64, functools, json, http.server, io, os, sys, threading; from pathlib import Path; sys.path.insert(0, str(Path(__file__).parent))
 from playwright.async_api import async_playwright
 from _jalur import OUT
 O = OUT / "beranda_hp"; O.mkdir(parents=True, exist_ok=True); SALAH = []
 DIST = sys.argv[1] if len(sys.argv) > 1 else str(Path(__file__).resolve().parents[1] / "dist"); BARU = len(sys.argv) < 3  # argumen ke-3 "lama": hanya memotret versi pembanding
 class H(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
+    def date_time_string(self, t=None): return "Sun, 10 Jan 2027 22:30:00 GMT"  # aplikasi menyamakan jamnya dengan jam server
 S = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(H, directory=DIST)); threading.Thread(target=S.serve_forever, daemon=True).start(); URL = f"http://127.0.0.1:{S.server_port}/"; PRE = "" if BARU else "lama_"
 def cek(ok, apa):
     if not ok: SALAH.append(apa); print("SALAH", apa)
@@ -58,5 +59,10 @@ async def main():
         if BARU: U += [("yudistira", 390, 844, "gelap"), ("yudistira", 360, 640, "terang"), ("yudistira", 320, 640, "terang"), ("yudistira", 430, 932, "terang"), ("wali", 390, 844, "gelap"), ("admin123", 390, 844, "gelap"), ("yudistira", 1366, 768, "gelap"), ("syamsul", 1920, 945, "terang"), ("admin123", 1366, 768, "terang"), ("tamu", 1366, 768, "terang"), ("yudistira", 820, 1180, "terang")]
         for i in range(0, len(U), 4): await asyncio.gather(*[satu(b, *x) for x in U[i:i + 4]])
         await b.close()
+    if "GAMBAR" in os.environ:  # gambar ikut ditulis di log (baris GAMBAR), untuk dilihat tanpa mengunduh artefak
+        from PIL import Image
+        for f in sorted(O.glob("*.jpg")):
+            g = Image.open(f); hp = "_1366" not in f.name and "_1920" not in f.name; w = int(g.width * (.72 if hp else .8)); g = g.resize((w, g.height * w // g.width), Image.LANCZOS); m = io.BytesIO(); g.save(m, "JPEG", quality=68); t = base64.b64encode(m.getvalue()).decode()
+            for i in range(0, len(t), 8000): print("GAMBAR", f.stem, t[i:i + 8000])
     print("SALAH", len(SALAH))
 asyncio.run(main())
