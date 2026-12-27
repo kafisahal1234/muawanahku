@@ -255,9 +255,9 @@ class Data {
         // menu yang sudah ada di tab bawah tidak diulang di Beranda
         menu: [for (final m in menuStaf(peran, mengajar, mapel: mapel)) if (!(m.label == 'Tim' && tab.contains('Tim')) && !(m.label == 'Kalender' && tab.contains('Kalender')) && !(m.label == 'Data Master' && tab.contains('Data Master'))) m],
         tab: tab,
-        peran: peran,
+        peran: peranLayar(peran), // Admin memegang kewenangan pimpinan di layar, sama dengan penuhkan() di web
         pondok: d['pondok'] as String?,
-        mudirPondok: d['mudirPondok'] as String?,
+        mudirPondok: peran.contains('admin') ? null : d['mudirPondok'] as String?,
         ajar: [
           for (final a in (d['ajar'] as List? ?? const []))
             if (a is List && a.length > 1) ('${a[0]}', '${a[1]}') else if (a is Map && a['_arr'] is List) ('${(a['_arr'] as List)[0]}', '${(a['_arr'] as List)[1]}')
