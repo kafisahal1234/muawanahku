@@ -15,7 +15,8 @@ const svg = (L, a, b) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2
 }).join("") + "</svg>";
 const pakai = { quranI: "teal", tafsirI: "teal", doaI: "teal", jamI: "teal", tajwidI: "teal", fiqihI: "teal", artikelI: "teal", videoI: "teal", bookopen: ["emerald", "blue"], checksq: "emerald", repeat: "teal", layers: ["indigo", "green", "blue", "orange", "purple"], mic: "orange", chart: "teal", briefcase: "slate", edit: "coral", calendar: "orange", shield: "coral", users: ["coral", "blue", "teal"], award: ["gold", "indigo"], sliders: "emerald", sehat: "emerald", grid: "slate", home: "coral", cal2: "pink", grafik: "indigo", target: ["indigo", "coral"], bintang: "gold", hati: "coral", pintu: "orange", lainnya: "emerald", clipboard: "emerald", bukuslate: ["slate"], door: "coral", user: "blue" };
 // warna tambahan untuk menu Asrama
-for (const [n, w] of [["checksq", "teal"], ["sehat", "teal"], ["chart", "purple"], ["grafik", "green"], ["edit", "slate"], ["checksq", "blue"], ["bookopen", "green"]]) pakai[n] = [...new Set([].concat(pakai[n] || [], w))];
+for (const [n, w] of [["checksq", "teal"], ["sehat", "teal"], ["chart", "purple"], ["grafik", "green"], ["edit", "slate"], ["checksq", "blue"], ["bookopen", "green"],
+  ["iqro", "emerald"], ["edit", "orange"], ["file", "coral"], ["door", "emerald"], ["chat", "teal"], ["clipboard", "orange"], ["edit", "coral"], ["moon", "indigo"], ["calendar", "teal"], ["alert", "pink"], ["clipboard", "indigo"], ["users", "indigo"], ["file", "indigo"], ["chart", "indigo"], ["chart", "green"], ["target", "emerald"], ["user", "teal"], ["book", "emerald"], ["book", "blue"], ["award", "coral"], ["calendar", "blue"], ["users", "green"], ["sparkle", "purple"], ["megaphone", "coral"], ["settings", "slate"], ["lock", "slate"], ["bell", "gold"], ["phone", "green"], ["search", "blue"]]) pakai[n] = [...new Set([].concat(pakai[n] || [], w))];
 let o = "// DIBUAT OTOMATIS oleh uji/buat_data.mjs dari src/ikon.js dan src/waktu.js. Jangan diubah dengan tangan.\n\nconst ikonSvg = <String, String>{\n";
 for (const [n, w] of Object.entries(pakai)) {
   const nama = n === "bukuslate" ? "bookopen" : n, L = DUO[PETA[nama] || nama];
@@ -23,6 +24,13 @@ for (const [n, w] of Object.entries(pakai)) {
   for (const warna of [].concat(w)) o += `  ${q(nama + ":" + warna)}: ${q(svg(L, WARNA[warna][0], WARNA[warna][1]))},\n`;
 }
 o += "};\n\nconst warnaMuda = <String, int>{\n" + Object.entries(WARNA).map(([k, v]) => `  ${q(k)}: 0xFF${v[2].slice(1)},\n`).join("") + "};\n\n";
+
+// ---- jenis pelanggaran dan acuan IMT menurut umur (WHO 2007)
+const DT = new Function(bersih(baca("src/data.js")) + "\nreturn DATA")();
+o += "/// (id, nama, tingkat, poin)\nconst pelanggaranBawaan = <(String, String, String, int)>[\n" + DT.pelanggaran.map(x => `  (${q(x.id)}, ${q(x.nama)}, ${q(x.tingkat)}, ${x.poin}),\n`).join("") + "];\n\n";
+const imtW = new Function(bersih(baca("src/imt_who.js")) + "\nreturn { LMS, TERVERIFIKASI }")();
+if (!imtW.TERVERIFIKASI) throw new Error("tabel IMT WHO belum terverifikasi");
+o += "/// Acuan IMT menurut umur: jenis kelamin → (umur bulan, L, M, S)\nconst lmsWho = <String, List<(int, double, double, double)>>{\n" + Object.entries(imtW.LMS).map(([k, l]) => `  ${q(k)}: [${l.map(([b, a, m, c]) => `(${b}, ${a.toFixed(4)}, ${m.toFixed(4)}, ${c.toFixed(5)})`).join(", ")}],\n`).join("") + "};\n\n";
 
 // ---- Hijriah: awal tiap bulan menurut tabel web (tanpa koreksi isbat dari database)
 const wk = new Function("S", "localStorage", bersih(baca("src/waktu.js")) + "\nreturn {hijriah, awalBulanHijri, BULAN_H, fmtHijriah}")({ data: {} }, { getItem: () => null, setItem() {} });

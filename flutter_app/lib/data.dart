@@ -23,6 +23,8 @@ import 'rencana.dart';
 import 'tahfidz.dart';
 import 'waktu.dart';
 
+export 'absen.dart' show Dok;
+
 part 'aturan.dart';
 part 'data_asrama.dart';
 part 'data_izin.dart';

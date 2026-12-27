@@ -1,6 +1,5 @@
 // Menu Tahfidz dan Absen Halaqah, susunannya mengikuti src/s_tahfidz.js.
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 import 'absen.dart';
 import 'bagian.dart';
@@ -95,7 +94,6 @@ class _LayarTahfidzState extends State<LayarTahfidz> {
   }
 
   Widget _ubin((String, String, String) m) => Ubin(
-        key: Key('menu-${m.$1}'),
         label: m.$1,
         ikon: m.$2,
         warna: m.$3,

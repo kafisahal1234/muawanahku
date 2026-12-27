@@ -360,7 +360,7 @@ class LayarRiwayatModul extends StatefulWidget {
 }
 
 class _LayarRiwayatModulState extends State<LayarRiwayatModul> {
-  late final (judul, cols, wadir) = modulRiwayat[widget.modul]!;
+  late final judul = modulRiwayat[widget.modul]!.$1, cols = modulRiwayat[widget.modul]!.$2, wadir = modulRiwayat[widget.modul]!.$3;
   late final pengawas = Data.aktif!.peran.any((r) => ['mudir', 'admin', ...wadir].contains(r));
   late String mode = pengawas ? 'semua' : 'saya';
   String q = '';

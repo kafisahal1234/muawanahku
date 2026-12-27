@@ -165,7 +165,10 @@ class Simpan {
       'aksi': aksi,
       'col': col,
       'id': id,
-      'ket': ket.length > 200 ? ket.substring(0, 200) : ket,
+      // data rahasia: hanya siapa mengubah apa, tanpa isinya
+      'ket': rahasia
+          ? '${const {'bap': 'Berita acara pelanggaran', 'cekSehat': 'Cek kesehatan'}[col] ?? 'Catatan kesehatan'} ${L.santri(sid)?['nama'] ?? ''}'
+          : ket.length > 200 ? ket.substring(0, 200) : ket,
       'pemilik': '${r['guru'] ?? r['pencatat'] ?? lama?['oleh'] ?? ''}',
       'santri': sid,
       'pondok': pondok,
