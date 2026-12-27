@@ -1,0 +1,116 @@
+// Isi berat (Al-Qur'an, tafsir, kitab, dzikir) tidak ikut di dalam aplikasi. Isinya diunduh sendiri saat menunya dibuka,
+// hanya bagian yang dibuka, lalu tersimpan di HP sehingga berikutnya bisa dibaca tanpa internet.
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
+import 'package:path_provider/path_provider.dart';
+
+import 'hp.dart';
+
+class GagalMuat implements Exception {
+  const GagalMuat(this.pesan);
+  final String pesan;
+  @override
+  String toString() => pesan;
+}
+
+abstract final class Berkas {
+  static const _asal = 'https://login.muawanahqu.com/';
+  static const pesanGagal = 'Isi ini belum bisa dimuat. Periksa internet lalu coba lagi. Setelah sekali terbuka, isinya bisa dibaca tanpa internet.';
+
+  /// Dipakai uji: membaca isi dari folder repo, bukan dari internet.
+  @visibleForTesting
+  static Future<List<int>> Function(String alamat)? sumberUji;
+
+  static final _json = <String, Object?>{};
+  static final _jalan = <String, Future<Object?>>{};
+  static Directory? _folder;
+
+  static Future<Directory> folder([String anak = 'isi']) async {
+    _folder ??= await getApplicationSupportDirectory();
+    final d = Directory('${_folder!.path}/$anak');
+    if (!d.existsSync()) d.createSync(recursive: true);
+    return d;
+  }
+
+  static Future<File> _file(String alamat) async => File('${(await folder()).path}/${alamat.replaceAll('/', '_')}');
+
+  static Future<bool> ada(String alamat) async => _json.containsKey(alamat) || (sumberUji == null && (await _file(alamat)).existsSync());
+
+  /// Isi berkas JSON. Yang sudah pernah dibuka langsung dari HP.
+  static Future<T> json<T>(String alamat) async {
+    if (_json.containsKey(alamat)) return _json[alamat] as T;
+    final f = _jalan[alamat] ??= _muat(alamat);
+    try {
+      return _json[alamat] = (await f) as T;
+    } finally {
+      _jalan.remove(alamat);
+    }
+  }
+
+  /// Isi yang sudah ada di memori, untuk dipakai langsung saat menggambar layar.
+  static T? siap<T>(String alamat) => _json[alamat] as T?;
+
+  static void lupakan(String alamat) => _json.remove(alamat);
+
+  static Future<Object?> _muat(String alamat) async {
+    final uji = sumberUji;
+    if (uji != null) return jsonDecode(utf8.decode(await uji(alamat)));
+    final f = await _file(alamat);
+    if (f.existsSync()) {
+      try {
+        final isi = await compute(_urai, f.path);
+        _perbarui(alamat, f);
+        return isi;
+      } catch (_) {
+        await f.delete().catchError((_) => f);
+      }
+    }
+    try {
+      await unduh(Uri.parse('$_asal$alamat'), f);
+      await Hp.tulis('berkas:$alamat', DateTime.now().toIso8601String());
+      return await compute(_urai, f.path);
+    } catch (e) {
+      debugPrint('berkas $alamat: $e');
+      if (f.existsSync()) f.deleteSync();
+      throw const GagalMuat(pesanGagal);
+    }
+  }
+
+  /// Isi yang sudah tersimpan diperiksa paling sering sekali sepekan; yang baru dipakai saat dibuka berikutnya.
+  static Future<void> _perbarui(String alamat, File f) async {
+    final kunci = 'berkas:$alamat';
+    try {
+      await Hp.siap();
+      final lama = DateTime.tryParse(Hp.teks(kunci) ?? '');
+      if (lama != null && DateTime.now().difference(lama).inDays < 7) return;
+      final baru = File('${f.path}.baru');
+      await unduh(Uri.parse('$_asal$alamat'), baru);
+      await compute(_urai, baru.path);
+      await baru.rename(f.path);
+      await Hp.tulis(kunci, DateTime.now().toIso8601String());
+    } catch (_) {/* tanpa internet: isi lama tetap dipakai */}
+  }
+
+  static Object? _urai(String jalan) => jsonDecode(File(jalan).readAsStringSync());
+
+  /// Mengunduh satu berkas utuh ke [ke]. Ditulis dulu ke berkas sementara supaya tidak pernah setengah jadi.
+  static Future<int> unduh(Uri alamat, File ke) async {
+    final klien = HttpClient()..connectionTimeout = const Duration(seconds: 20);
+    final sementara = File('${ke.path}.sedang');
+    try {
+      final j = await (await klien.getUrl(alamat)).close().timeout(const Duration(seconds: 30));
+      if (j.statusCode != 200) throw HttpException('status ${j.statusCode}', uri: alamat);
+      final tulis = sementara.openWrite();
+      await j.timeout(const Duration(seconds: 30)).pipe(tulis);
+      final n = await sementara.length();
+      if (n == 0) throw HttpException('kosong', uri: alamat);
+      await sementara.rename(ke.path);
+      return n;
+    } finally {
+      klien.close(force: true);
+      if (sementara.existsSync()) sementara.deleteSync();
+    }
+  }
+}

@@ -27,10 +27,13 @@ import 'layar_laporan.dart';
 import 'layar_pantauan.dart';
 import 'layar_pengelolaan.dart';
 import 'layar_profil.dart';
+import 'layar_quran.dart';
 import 'layar_rapor.dart';
 import 'layar_santri.dart';
 import 'layar_sehat.dart';
 import 'layar_setoran.dart';
+import 'layar_suara.dart';
+import 'layar_tafsir.dart';
 import 'layar_tahsin.dart';
 import 'layar_yayasan.dart';
 import 'lembar_absen.dart';
@@ -275,6 +278,12 @@ class _LayarUtamaState extends State<LayarUtama> {
       _pergi(const LayarCekSehat());
     } else if (!widget.p.wali && menu == 'Ujian Iqro\'') {
       _pergi(const LayarUjianIqra());
+    } else if (menu == 'Al-Qur\'an') {
+      _pergi(const LayarQuran());
+    } else if (menu == 'Tafsir' || menu == 'Terjemah & Tafsir') {
+      _pergi(const LayarCariTafsir());
+    } else if (menu == 'Jadwal Sholat') {
+      bukaJadwalSholat(context);
     } else {
       _belum(menu);
     }
@@ -404,6 +413,7 @@ class _LayarUtamaState extends State<LayarUtama> {
         bottomNavigationBar: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           if (beranda && !p.wali) PitaPemberi(buka: _infaq),
           if (beranda && !p.wali && isi != null && isi!.tugas.isNotEmpty) BilahTugas(tugas: isi!.tugas, kini: Data.sekarang(), ketuk: _tugas),
+          const MurottalKecil(),
           TabBawah(tab: p.tab, aktif: tab, pilih: _pilihTab),
         ]),
       ),

@@ -1,0 +1,365 @@
+// Murottal: diputar per ayat berurutan supaya sorotan ayat selalu tepat, lanjut antar-surah, dan tetap berbunyi saat HP
+// terkunci. Ayat yang sudah disimpan diputar dari HP, sisanya dialirkan dari internet. Menyimpan suara selalu pilihan
+// pengguna (per surah, per juz, atau semua), tidak pernah otomatis.
+import 'dart:async';
+import 'dart:io';
+
+import 'package:audio_service/audio_service.dart';
+import 'package:audio_session/audio_session.dart';
+import 'package:flutter/foundation.dart';
+import 'package:just_audio/just_audio.dart';
+
+import 'berkas.dart';
+import 'hp.dart';
+import 'quran.dart';
+import 'quran_meta.dart';
+
+typedef Qori = ({String id, String nama, String ket, String folder, String? islamic, String quranCom, int mb});
+
+const daftarQori = <Qori>[
+  (id: 'alafasy', nama: 'Mishary Rasyid Alafasy', ket: '', folder: 'Alafasy_64kbps', islamic: 'ar.alafasy', quranCom: 'Alafasy', mb: 560),
+  (id: 'ghamdi', nama: "Sa'ad Al-Ghamidi", ket: '', folder: 'Ghamadi_40kbps', islamic: null, quranCom: 'Ghamadi', mb: 290),
+  (id: 'husary', nama: 'Mahmoud Khalil Al-Husary', ket: 'Pelan & tartil, cocok untuk menghafal', folder: 'Husary_64kbps', islamic: 'ar.husary', quranCom: 'Husary', mb: 710),
+];
+
+Qori get qoriKini => daftarQori.firstWhere((q) => q.id == AturQuran.qori, orElse: () => daftarQori.first);
+Qori qoriId(String id) => daftarQori.firstWhere((q) => q.id == id);
+
+final List<int> _awal = [
+  0,
+  ...() {
+    var n = 0;
+    return [for (final s in daftarSurah) n += s.ayat];
+  }(),
+];
+final int totalAyat = _awal.last;
+int nomorAyat(int s, int a) => _awal[s - 1] + a;
+Ayat ayatNomor(int n) {
+  var s = 1;
+  while (_awal[s] < n) {
+    s++;
+  }
+  return (s, n - _awal[s - 1]);
+}
+
+(int, int) rentangSurah(int s) => (nomorAyat(s, 1), nomorAyat(s, jumlahAyat(s)));
+(int, int) rentangJuz(int j) => (nomorAyat(awalJuz[j - 1].$1, awalJuz[j - 1].$2), j < 30 ? nomorAyat(awalJuz[j].$1, awalJuz[j].$2) - 1 : totalAyat);
+
+String _tiga(int n) => '$n'.padLeft(3, '0');
+List<Uri> _sumber(Qori q, int s, int a) => [
+      Uri.parse('https://everyayah.com/data/${q.folder}/${_tiga(s)}${_tiga(a)}.mp3'),
+      if (q.islamic != null) Uri.parse('https://cdn.islamic.network/quran/audio/64/${q.islamic}/${nomorAyat(s, a)}.mp3'),
+      Uri.parse('https://verses.quran.com/${q.quranCom}/mp3/${_tiga(s)}${_tiga(a)}.mp3'),
+    ];
+
+Uri alamatSuara(Qori q, int s, int a) => _sumber(q, s, a).first;
+
+String mb(num byte) {
+  final x = byte / 1e6;
+  return x >= 1000 ? '${(x / 1000).toStringAsFixed(1).replaceAll('.', ',')} GB' : x < 1 && x > 0 ? '1 MB' : '${x.round()} MB';
+}
+
+// ---------- suara tersimpan di HP ----------
+
+typedef StatusUnduh = ({bool jalan, String qori, int dari, int sampai, int selesai, int total, int byte, String galat});
+
+abstract final class SuaraHp {
+  static const _diam = (jalan: false, qori: '', dari: 0, sampai: 0, selesai: 0, total: 0, byte: 0, galat: '');
+  static final status = ValueNotifier<StatusUnduh>(_diam);
+
+  /// Berubah setiap kali daftar suara tersimpan berubah.
+  static final berubah = ValueNotifier(0);
+  static final _ada = <String, Map<int, int>>{};
+  static final _jalur = <String, String>{};
+  static bool _batal = false;
+
+  static Future<void> siapkan() async {
+    for (final q in daftarQori) {
+      if (_ada.containsKey(q.id)) continue;
+      final d = await Berkas.folder('murottal/${q.id}'), isi = <int, int>{};
+      await for (final f in d.list()) {
+        final n = int.tryParse(f.path.split('/').last.replaceAll('.mp3', ''));
+        if (n != null && f is File) isi[n] = await f.length();
+      }
+      _jalur[q.id] = d.path;
+      _ada[q.id] = isi;
+    }
+    berubah.value++;
+  }
+
+  static bool siap(String q) => _ada.containsKey(q);
+  static String? berkas(String q, int n) => _ada[q]?.containsKey(n) ?? false ? '${_jalur[q]}/$n.mp3' : null;
+
+  static ({int n, int total, int byte}) hitung(String q, [int dari = 1, int? sampai]) {
+    final akhir = sampai ?? totalAyat, m = _ada[q] ?? const <int, int>{};
+    var n = 0, b = 0;
+    m.forEach((k, v) {
+      if (k >= dari && k <= akhir) {
+        n++;
+        b += v;
+      }
+    });
+    return (n: n, total: akhir - dari + 1, byte: b);
+  }
+
+  static bool lengkap(String q, (int, int) r) {
+    final h = hitung(q, r.$1, r.$2);
+    return h.n == h.total;
+  }
+
+  static int surahLengkap(String q) {
+    final m = _ada[q];
+    if (m == null || m.isEmpty) return 0;
+    return [for (var s = 1; s <= 114; s++) if (lengkap(q, rentangSurah(s))) s].length;
+  }
+
+  static void jeda() => _batal = true;
+
+  /// Menyimpan ayat nomor [dari] sampai [sampai]. Yang sudah ada tidak diunduh lagi. True bila selesai semua.
+  static Future<bool> unduh(Qori q, int dari, int sampai) async {
+    if (status.value.jalan) return false;
+    await siapkan();
+    final milik = _ada[q.id]!;
+    final antre = [
+      if (!milik.containsKey(1)) 1, // basmalah dipakai di awal hampir semua surah
+      for (var n = dari; n <= sampai; n++)
+        if (n != 1 && !milik.containsKey(n)) n,
+    ];
+    _batal = false;
+    var i = 0, selesai = 0, byte = 0, galat = '';
+    void kabar(bool jalan) => status.value = (jalan: jalan, qori: q.id, dari: dari, sampai: sampai, selesai: selesai, total: antre.length, byte: byte, galat: galat);
+    kabar(true);
+    Future<void> pekerja() async {
+      while (i < antre.length && !_batal && galat.isEmpty) {
+        final n = antre[i++], f = File('${_jalur[q.id]}/$n.mp3');
+        final (s, a) = ayatNomor(n);
+        var b = 0;
+        for (final u in _sumber(q, s, a)) {
+          try {
+            b = await Berkas.unduh(u, f);
+            break;
+          } catch (_) {/* coba sumber berikutnya */}
+        }
+        if (b == 0) {
+          galat = 'Unduhan terputus. Periksa internet lalu tekan lanjutkan; yang sudah tersimpan tidak diulang.';
+          return;
+        }
+        milik[n] = b;
+        selesai++;
+        byte += b;
+        kabar(true);
+      }
+    }
+
+    await Future.wait([for (var k = 0; k < 4; k++) pekerja()]);
+    kabar(false);
+    berubah.value++;
+    return galat.isEmpty && !_batal;
+  }
+
+  static Future<void> hapus(String q, [int dari = 1, int? sampai]) async {
+    final milik = _ada[q] ?? {}, akhir = sampai ?? totalAyat;
+    for (final n in milik.keys.where((n) => n >= dari && n <= akhir).toList()) {
+      // basmalah tetap dipakai surah lain yang masih tersimpan
+      if (n == 1 && akhir < totalAyat && milik.keys.any((k) => k > akhir)) continue;
+      final f = File('${_jalur[q]}/$n.mp3');
+      if (f.existsSync()) await f.delete();
+      milik.remove(n);
+    }
+    berubah.value++;
+  }
+}
+
+// ---------- pemutar ----------
+
+typedef StatusMurottal = ({int s, int a, bool basmalah, bool main, bool muat, bool lokal, bool tutup});
+
+class _Kendali extends BaseAudioHandler {
+  @override
+  Future<void> play() async => Murottal.lanjutkan();
+  @override
+  Future<void> pause() async => Murottal.jeda();
+  @override
+  Future<void> stop() async => Murottal.berhenti();
+  @override
+  Future<void> skipToNext() async => Murottal.geser(1);
+  @override
+  Future<void> skipToPrevious() async => Murottal.geser(-1);
+}
+
+abstract final class Murottal {
+  static const _kosong = (s: 0, a: 0, basmalah: false, main: false, muat: false, lokal: false, tutup: false);
+  static final kini = ValueNotifier<StatusMurottal>(_kosong);
+
+  /// Kalimat galat terakhir, ditampilkan layar yang sedang terbuka.
+  static final galat = ValueNotifier('');
+
+  /// Jumlah layar Al-Qur'an yang sedang terbuka (pemutar kecil tampil bila nol).
+  static final layar = ValueNotifier(0);
+
+  static AudioPlayer? _p;
+  static _Kendali? _k;
+  static List<(int a, bool basmalah, bool lokal)> _isi = const [];
+  static int _surah = 0, _minta = 0;
+  static String _qori = '';
+
+  static Future<AudioPlayer> _pemutar() async {
+    if (_p != null) return _p!;
+    final p = _p = AudioPlayer();
+    try {
+      await (await AudioSession.instance).configure(const AudioSessionConfiguration.music());
+      _k = await AudioService.init(
+        builder: _Kendali.new,
+        config: const AudioServiceConfig(androidNotificationChannelId: 'com.muawanahqu.app.murottal', androidNotificationChannelName: 'Murottal', androidNotificationOngoing: true),
+      );
+    } catch (e) {
+      debugPrint('kendali murottal: $e');
+    }
+    p.currentIndexStream.listen(_ikuti);
+    p.playerStateStream.listen((x) {
+      if (_surah == 0) return;
+      final muat = x.processingState == ProcessingState.loading || x.processingState == ProcessingState.buffering;
+      _kabar(main: x.playing && x.processingState != ProcessingState.completed, muat: x.playing && muat);
+      if (x.processingState == ProcessingState.completed && x.playing) _surahBerikut();
+    });
+    p.errorStream.listen((e) {
+      debugPrint('murottal: $e');
+      if (_surah != 0) _gagal();
+    });
+    return p;
+  }
+
+  static void _gagal() {
+    _kabar(main: false, muat: false);
+    galat.value = 'Suara qori belum bisa diputar. Periksa internet, atau simpan suaranya dulu di Pengaturan Al-Qur\'an.';
+  }
+
+  static void _ikuti(int? i) {
+    if (i == null || _surah == 0 || i >= _isi.length) return;
+    final k = kini.value;
+    final (a, bas, lokal) = _isi[i];
+    kini.value = (s: _surah, a: a, basmalah: bas, main: k.main, muat: k.muat, lokal: lokal, tutup: k.tutup);
+    _media();
+  }
+
+  static void _kabar({bool? main, bool? muat}) {
+    final k = kini.value;
+    kini.value = (s: k.s, a: k.a, basmalah: k.basmalah, main: main ?? k.main, muat: muat ?? k.muat, lokal: k.lokal, tutup: k.tutup);
+    _media();
+  }
+
+  static void _media() {
+    final k = kini.value, h = _k;
+    if (h == null) return;
+    if (k.s > 0) {
+      h.mediaItem.add(MediaItem(id: '${k.s}:${k.a}', title: '${namaSurah(k.s)} · ${k.basmalah ? 'Basmalah' : 'ayat ${k.a}'}', artist: qoriKini.nama, album: "Al-Qur'an · MuawanahQu"));
+    }
+    h.playbackState.add(PlaybackState(
+      controls: [MediaControl.skipToPrevious, k.main ? MediaControl.pause : MediaControl.play, MediaControl.skipToNext, MediaControl.stop],
+      androidCompactActionIndices: const [0, 1, 2],
+      processingState: k.s == 0 ? AudioProcessingState.idle : k.muat ? AudioProcessingState.buffering : AudioProcessingState.ready,
+      playing: k.main,
+    ));
+  }
+
+  /// Putar mulai surah [s] ayat [a]. Ayat 1 didahului basmalah.
+  static Future<void> putar(int s, [int a = 1]) async {
+    final no = ++_minta, q = qoriKini;
+    galat.value = '';
+    final p = await _pemutar();
+    if (_surah == s && _qori == q.id && _isi.isNotEmpty) {
+      final i = _isi.indexWhere((x) => x.$1 == a && (a > 1 || x.$2 || !adaBasmalah(s)));
+      kini.value = (s: s, a: a, basmalah: _isi[i].$2, main: true, muat: false, lokal: _isi[i].$3, tutup: false);
+      await p.seek(Duration.zero, index: i);
+      unawaited(p.play());
+      return;
+    }
+    kini.value = (s: s, a: a, basmalah: a == 1 && adaBasmalah(s), main: true, muat: true, lokal: false, tutup: false);
+    await SuaraHp.siapkan();
+    if (no != _minta) return;
+    AudioSource sumber(int s2, int a2) {
+      final f = SuaraHp.berkas(q.id, nomorAyat(s2, a2));
+      return f != null ? AudioSource.file(f) : AudioSource.uri(_sumber(q, s2, a2).first);
+    }
+
+    bool lokal(int s2, int a2) => SuaraHp.berkas(q.id, nomorAyat(s2, a2)) != null;
+    final isi = [
+      if (adaBasmalah(s)) (1, true, lokal(1, 1)),
+      for (var x = 1; x <= jumlahAyat(s); x++) (x, false, lokal(s, x)),
+    ];
+    final awal = a == 1 ? 0 : isi.indexWhere((x) => x.$1 == a && !x.$2);
+    _surah = 0; // kabar dari daftar lama diabaikan selama berganti
+    try {
+      final daftar = [for (final x in isi) x.$2 ? sumber(1, 1) : sumber(s, x.$1)];
+      _isi = isi;
+      _qori = q.id;
+      _surah = s;
+      await p.setAudioSources(daftar, initialIndex: awal);
+      if (no != _minta) return;
+      unawaited(p.play());
+      unawaited(Hp.tulis('mq:murottal-pos', {'s': s, 'a': a, 'q': q.id}));
+    } on PlayerInterruptedException {
+      return;
+    } catch (e) {
+      debugPrint('murottal: $e');
+      if (no == _minta) {
+        _isi = const [];
+        _gagal();
+      }
+    }
+  }
+
+  static void _surahBerikut() {
+    if (_surah < 114) {
+      putar(_surah + 1);
+    } else {
+      berhenti();
+    }
+  }
+
+  static void jeda() {
+    _p?.pause();
+    _kabar(main: false, muat: false);
+  }
+
+  static void lanjutkan() {
+    final k = kini.value;
+    if (k.s == 0) return;
+    if (_isi.isEmpty) {
+      putar(k.s, k.a);
+    } else {
+      _p?.play();
+    }
+  }
+
+  static void geser(int arah) {
+    final k = kini.value;
+    if (k.s == 0) return;
+    final n = arah > 0 ? ayatSesudah(k.s, k.a) : ayatSebelum(k.s, k.a);
+    if (n != null) putar(n.$1, n.$2);
+  }
+
+  static void berhenti({bool tutup = false}) {
+    _minta++;
+    _surah = 0;
+    _isi = const [];
+    _p?.stop();
+    kini.value = (s: 0, a: 0, basmalah: false, main: false, muat: false, lokal: false, tutup: tutup);
+    _media();
+  }
+
+  static void bukaBar() {
+    final k = kini.value;
+    if (k.tutup) kini.value = (s: k.s, a: k.a, basmalah: k.basmalah, main: k.main, muat: k.muat, lokal: k.lokal, tutup: false);
+  }
+
+  static Future<void> gantiQori(String id) async {
+    await AturQuran.tulis({'qori': id});
+    final k = kini.value;
+    if (k.s > 0 && (k.main || k.muat)) {
+      await putar(k.s, k.a);
+    } else if (k.s > 0) {
+      berhenti();
+    }
+  }
+}
