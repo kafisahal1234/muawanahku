@@ -8152,4 +8152,9 @@ export const KAMUS2 = {
 "Pelajari di menu Tajwid": ["Learn in the Tajweed menu", "تعلّم في قائمة التجويد"],
 "Pelajaran makhraj huruf": ["Makhraj lesson", "درس مخارج الحروف"],
 "Peta hukum tajwid": ["Tajweed rules map", "خريطة أحكام التجويد"],
+// Beranda bergaya aplikasi HP
+"Sekarang": ["Now", "الآن"],
+"Buka": ["Open", "فتح"],
+"Semua tugas beres": ["All tasks done", "اكتملت كل المهام"],
+"Ketuk hanya santri yang tidak hadir": ["Tap only the students who are absent", "اضغط على الطلاب الغائبين فقط"],
 };
