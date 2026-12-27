@@ -292,6 +292,12 @@ export function Pemuat({ onLagi }) {
 // ---------- Beranda: sorotan geser + ikon kategori + daftar terbaru (bergulir sampai 30) ----------
 export const artikelSedangMuat = () => sedangMuat();
 // v8.38 Beranda: artikel satu baris geser (tanpa tab) — untuk Anda dulu, lalu terbaru yang belum dibaca
+// urutan artikel di Beranda akun: pilihan untuk pembaca ini, lalu yang belum dibaca, lalu sisanya
+export function artikelBeranda() {
+  const semua = daftarArtikel(); if (!semua.length) return semua;
+  const ua = untukAnda(4), pakai = new Set(ua.map(a => a.i)), lain = semua.filter(a => !pakai.has(a.i));
+  return [...ua, ...lain.filter(a => !sudahDibaca(a.i)), ...lain.filter(a => sudahDibaca(a.i))];
+}
 export function RakArtikelBeranda() {
   useApp();
   const semua = daftarArtikel();
