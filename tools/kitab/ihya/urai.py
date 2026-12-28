@@ -249,4 +249,11 @@ src["taf"] = " ".join(dari_jk(74666, 75820, "potong_jk19.txt", "كتاب الت�
 src["mwt"] = " ".join(dari_jk(75820, 80322, "potong_jk20.txt", "كتاب ذكر الموت", 27))
 src["mwt"], _n = re.subn(r"والحمد لله تعالى عودا على بدء.*?وأعظم البشارة ", "", src["mwt"])  # kolofon Al-'Iraqi, bukan teks Ihya'
 assert _n == 1
+for _a, _b in [  # takhrij yang menyusup ke matan, dan matan yang tertelan takhrij
+    (r"وقال حديث من خاف أدلج ومن أدلج بلغ المنزل أخرجه الترمذي من حديث أبي هريرة وقال حسن صلى الله عليه وسلم", "أي أنه لا يغتنمهما ثم يعرف قدرهما عند زوالهما وقال صلى الله عليه وسلم من خاف أدلج ومن أدلج بلغ المنزل ألا إن سلعة الله غالية ألا إن سلعة الله الجنة وقال صلى الله عليه وسلم"),
+    (r"حديث جابر كان إذا خطب فذكر الساعة.*?واللفظ له ", ""),
+    (r"حديث ابن مسعود دخلنا على رسول الله.*?(?=وروى [أا]نه صلى الله عليه وسلم قال لجبريل)", ""),
+]:
+    src["mwt"], _n = re.subn(_a, _b, src["mwt"])
+    assert _n == 1, _a
 json.dump(src, open(os.path.join(D, "src.json"), "w"), ensure_ascii=False, indent=0)
