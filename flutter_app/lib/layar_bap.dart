@@ -158,7 +158,7 @@ class _LayarFormBapState extends State<LayarFormBap> {
                 Padding(
                   padding: const EdgeInsets.only(bottom: 12),
                   child: Material(
-                    color: jt == saran.jenis ? Warna.hijauMuda : const Color(0xFFFFF6E3),
+                    color: jt == saran.jenis ? Warna.hijauMuda : const Wl(0xFFFFF6E3),
                     borderRadius: BorderRadius.circular(14),
                     child: InkWell(
                       key: const Key('saran-tindakan'),
@@ -170,7 +170,7 @@ class _LayarFormBapState extends State<LayarFormBap> {
                       child: Padding(
                         padding: const EdgeInsets.all(12),
                         child: Row(children: [
-                          Icon(jt == saran.jenis ? Icons.check_circle : Icons.lightbulb_outline, color: jt == saran.jenis ? Warna.hijau : const Color(0xFF8F5F00)),
+                          Icon(jt == saran.jenis ? Icons.check_circle : Icons.lightbulb_outline, color: jt == saran.jenis ? Warna.hijau : const Wt(0xFF8F5F00)),
                           const SizedBox(width: 10),
                           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('Saran sistem: ${namaTindakan({'jenis': saran.jenis, 'hari': saran.hari})}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)), Text(saran.alasan, style: const TextStyle(fontSize: 12.5, color: Warna.redup))])),
                         ]),
@@ -265,7 +265,7 @@ class _TandaTanganState extends State<TandaTangan> {
           Container(
             height: 130,
             clipBehavior: Clip.antiAlias,
-            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14), border: Border.all(color: Warna.rel)),
+            decoration: BoxDecoration(color: Warna.kartu, borderRadius: BorderRadius.circular(14), border: Border.all(color: Warna.rel)),
             child: LayoutBuilder(builder: (context, b) {
               ukuran = b.biggest;
               // Pengenal gerak "eager": goresan tidak direbut guliran layar

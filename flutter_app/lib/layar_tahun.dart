@@ -376,7 +376,7 @@ class _LayarTutupTahunState extends State<LayarTutupTahun> {
 
   Widget _langkah(int n, String t, String ket, bool ok, List<Widget> anak) => Kartu(anak: [
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          CircleAvatar(radius: 16, backgroundColor: ok ? Warna.hijau : Warna.hijauMuda, child: ok ? const Icon(Icons.check, size: 18, color: Colors.white, semanticLabel: 'Selesai') : Text('$n', style: const TextStyle(fontWeight: FontWeight.w700, color: Warna.hijau))),
+          CircleAvatar(radius: 16, backgroundColor: ok ? WarnaDasar.hijau : Warna.hijauMuda, child: ok ? const Icon(Icons.check, size: 18, color: Colors.white, semanticLabel: 'Selesai') : Text('$n', style: const TextStyle(fontWeight: FontWeight.w700, color: Warna.hijau))),
           const SizedBox(width: 12),
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(t, style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700)), Text(ket, style: const TextStyle(fontSize: 13, color: Warna.redup))])),
         ]),

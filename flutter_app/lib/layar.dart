@@ -55,7 +55,6 @@ import 'tema.dart';
 import 'menu.dart';
 
 
-final tema = temaAplikasi();
 
 const _web = 'https://login.muawanahqu.com/';
 
@@ -87,13 +86,13 @@ class _LayarMasukState extends State<LayarMasuk> {
   bool buka = false;
 
   InputDecoration _isian(String petunjuk, IconData ikon, {Widget? akhir}) {
-    final tepi = OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFFDCE5DF)));
+    final tepi = OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Wg(0xFFDCE5DF)));
     return InputDecoration(
       hintText: petunjuk,
-      prefixIcon: Icon(ikon, color: const Color(0xFF5E7266), size: 21),
+      prefixIcon: Icon(ikon, color: const Wt(0xFF5E7266), size: 21),
       suffixIcon: akhir,
       filled: true,
-      fillColor: const Color(0xFFF2F6F3),
+      fillColor: const Wl(0xFFF2F6F3),
       contentPadding: const EdgeInsets.symmetric(vertical: 16),
       border: tepi,
       enabledBorder: tepi,
@@ -109,9 +108,9 @@ class _LayarMasukState extends State<LayarMasuk> {
 
   Widget _lembar(BuildContext context) => Container(
         padding: EdgeInsets.fromLTRB(20, 10, 20, 16 + MediaQuery.paddingOf(context).bottom),
-        decoration: const BoxDecoration(color: Color(0xFFF9FCFA), borderRadius: BorderRadius.vertical(top: Radius.circular(26))),
+        decoration: const BoxDecoration(color: Wl(0xFFF9FCFA), borderRadius: BorderRadius.vertical(top: Radius.circular(26))),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Center(child: Container(width: 40, height: 5, decoration: BoxDecoration(color: const Color(0xFFC9D3CD), borderRadius: BorderRadius.circular(3)))),
+          Center(child: Container(width: 40, height: 5, decoration: BoxDecoration(color: const Wl(0xFFC9D3CD), borderRadius: BorderRadius.circular(3)))),
           Row(children: [
             const Expanded(child: Text('Masuk', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700))),
             IconButton(tooltip: 'Tutup', onPressed: () => setState(() => buka = false), icon: const Icon(Icons.close)),
@@ -128,8 +127,8 @@ class _LayarMasukState extends State<LayarMasuk> {
             Container(
               margin: const EdgeInsets.only(top: 12),
               padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(color: const Color(0xFFFDE5E2), borderRadius: BorderRadius.circular(12)),
-              child: Text(widget.galat, style: const TextStyle(color: Color(0xFF8F2018), fontSize: 13, fontWeight: FontWeight.w700)),
+              decoration: BoxDecoration(color: const Wl(0xFFFDE5E2), borderRadius: BorderRadius.circular(12)),
+              child: Text(widget.galat, style: const TextStyle(color: Wt(0xFF8F2018), fontSize: 13, fontWeight: FontWeight.w700)),
             ),
           const SizedBox(height: 12),
           _tombolMasuk(const Key('masuk'), widget.sibuk ? null : _kirim, widget.sibuk ? 'Memeriksa…' : 'Masuk'),
@@ -140,7 +139,7 @@ class _LayarMasukState extends State<LayarMasuk> {
   Widget build(BuildContext context) => AnnotatedRegion(
         value: SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent),
         child: Scaffold(
-          backgroundColor: Colors.white,
+          backgroundColor: Warna.kartu,
           body: Column(children: [
             Expanded(
               child: Stack(fit: StackFit.expand, children: [
@@ -194,6 +193,8 @@ class _LayarUtamaState extends State<LayarUtama> {
   @override
   void initState() {
     super.initState();
+    tab = Tema.tabAwal;
+    Tema.tabAwal = 'Beranda';
     if (widget.p.wali) {
       bacaUrutan(widget.p.id).then((u) => mounted ? setState(() => urutan = u) : null);
       Data.muatKartu(widget.p.id).then((k) => mounted ? setState(() => kartu = k) : null);
@@ -428,7 +429,7 @@ class _LayarUtamaState extends State<LayarUtama> {
     return AnnotatedRegion(
       value: SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent),
       child: Scaffold(
-        backgroundColor: Colors.white,
+        backgroundColor: Warna.kartu,
         body: Stack(children: [
           NotificationListener<ScrollUpdateNotification>(
             onNotification: (n) {

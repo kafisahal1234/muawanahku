@@ -316,7 +316,7 @@ class LayarProfilSantri extends StatelessWidget {
                       height: 27,
                       alignment: Alignment.center,
                       decoration: BoxDecoration(color: h.selesai.contains(j) ? const Color(0xFFF0C24B) : j == h.aktif && !h.khatam ? const Color(0x66F0C24B) : const Color(0x1FFFFFFF), borderRadius: BorderRadius.circular(7)),
-                      child: Text('$j', textScaler: TextScaler.noScaling, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: h.selesai.contains(j) ? const Color(0xFF3A2A00) : Colors.white)),
+                      child: Text('$j', textScaler: TextScaler.noScaling, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: h.selesai.contains(j) ? const Wt(0xFF3A2A00) : Colors.white)),
                     ),
                 ]),
               ),

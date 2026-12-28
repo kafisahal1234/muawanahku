@@ -7,6 +7,7 @@ import 'koreksi.dart';
 import 'layar_setoran.dart';
 import 'absen.dart';
 import 'rencana.dart';
+import 'tema.dart';
 
 const _jenis = {'ziyadah': 'Ziyadah', 'murojaah': 'Murojaah', 'manzil': 'Manzil', 'tasmi': 'Tasmi\''};
 
@@ -33,7 +34,7 @@ class RiwayatSetoran extends StatelessWidget {
   Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(6, 6, 6, 8),
-          child: Text(judul.toUpperCase(), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, letterSpacing: .3, color: Color(0xFF5B6F64))),
+          child: Text(judul.toUpperCase(), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, letterSpacing: .3, color: Wt(0xFF5B6F64))),
         ),
         Kartu(anak: [
           if (baris.isEmpty) Center(child: Padding(padding: const EdgeInsets.all(14), child: Text(kosong, style: const TextStyle(color: redup)))),

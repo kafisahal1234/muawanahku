@@ -87,6 +87,26 @@ class _IsiAkunState extends State<IsiAkun> {
         const Catatan('Berlaku di HP ini saja. Cocok untuk Ayah/Bunda atau ustadz yang ingin tulisan lebih besar.'),
       ]);
 
+  void _tema() => lembar<void>(context, 'Tema', (c, _) => [
+        for (final (k, i, t, ket) in pilihanTema)
+          BarisDaftar(
+            key: Key('tema-$k'),
+            ikon: i,
+            judul: t,
+            ket: ket,
+            kanan: Tema.pilihan.value == k ? const Icon(Icons.check, color: Warna.selesai) : null,
+            ketuk: () {
+              Navigator.pop(c);
+              final lama = Tema.gelap;
+              Tema.tabAwal = 'Akun';
+              Tema.atur(k); // seluruh layar dibuat ulang bila warnanya berganti
+              if (Tema.gelap == lama) Tema.tabAwal = 'Beranda';
+              if (mounted) setState(() {});
+            },
+          ),
+        const Catatan('Berlaku di HP ini saja.'),
+      ]);
+
   @override
   Widget build(BuildContext context) {
     final p = widget.p, peran = p.peran, privat = pr?['privatKabar'] == true;
@@ -134,6 +154,7 @@ class _IsiAkunState extends State<IsiAkun> {
         if (KabarData.akunSembunyi.isNotEmpty) Kartu(anak: [b(Icons.visibility_off_outlined, 'Akun yang disembunyikan', '${KabarData.akunSembunyi.length} akun, komentar dan story-nya tidak tampil', () => ke(const LayarAkunSembunyi()))]),
         if (!p.wali) Kartu(anak: [b(Icons.assignment_outlined, 'Riwayat perubahan data', 'Siapa mengubah data apa dan kapan', () => ke(const LayarLogPerubahan()))]),
         Kartu(judul: 'Tampilan', anak: [
+          b(Tema.gelap ? Icons.dark_mode_outlined : Icons.light_mode_outlined, 'Tema', pilihanTema.firstWhere((x) => x.$1 == Tema.pilihan.value, orElse: () => pilihanTema.first).$3, _tema, 'akun-tema'),
           ValueListenableBuilder(valueListenable: AturHuruf.nilai, builder: (_, v, __) => b(Icons.format_size, 'Ukuran huruf', ukuranHuruf.firstWhere((u) => u.$1 == v, orElse: () => ukuranHuruf.first).$2, _ukuran, 'akun-huruf')),
         ]),
         Kartu(judul: 'Informasi', anak: [

@@ -129,7 +129,7 @@ class _LapisKunciState extends State<LapisKunci> with WidgetsBindingObserver {
           Positioned.fill(
             child: Material(
               key: const Key('layar-kunci'),
-              color: Warna.kepala,
+              color: WarnaDasar.kepala,
               child: SafeArea(
                 child: Center(
                   child: SingleChildScrollView(
@@ -142,7 +142,7 @@ class _LapisKunciState extends State<LapisKunci> with WidgetsBindingObserver {
                       Text(Data.aktif?.nama ?? '', textAlign: TextAlign.center, style: const TextStyle(fontSize: 15, color: Colors.white)),
                       if (gagal) const Padding(padding: EdgeInsets.only(top: 14), child: Text('Belum cocok. Coba lagi, atau keluar lalu masuk dengan kata sandi.', textAlign: TextAlign.center, style: TextStyle(fontSize: 14, height: 1.45, color: Color(0xFFFFD9D2)))),
                       const SizedBox(height: 26),
-                      FilledButton(key: const Key('buka-kunci'), style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: Warna.hijau, minimumSize: const Size(240, 52)), onPressed: sibuk ? null : _buka, child: Text(sibuk ? 'Memeriksa' : 'Buka dengan wajah atau sidik jari', textAlign: TextAlign.center)),
+                      FilledButton(key: const Key('buka-kunci'), style: FilledButton.styleFrom(backgroundColor: Warna.kartu, foregroundColor: Warna.hijau, minimumSize: const Size(240, 52)), onPressed: sibuk ? null : _buka, child: Text(sibuk ? 'Memeriksa' : 'Buka dengan wajah atau sidik jari', textAlign: TextAlign.center)),
                       const SizedBox(height: 10),
                       TextButton(
                         style: TextButton.styleFrom(foregroundColor: Colors.white),

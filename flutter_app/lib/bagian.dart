@@ -28,7 +28,7 @@ class Ubin extends StatelessWidget {
             Badge(
               isLabelVisible: angka > 0,
               label: Text('$angka'),
-              backgroundColor: Warna.merah,
+              backgroundColor: WarnaDasar.merah,
               child: Container(
                 width: 56,
                 height: 56,
@@ -104,7 +104,7 @@ class BarisCentang extends StatelessWidget {
                 width: 26,
                 height: 26,
                 decoration: BoxDecoration(
-                  color: on ? (terkunci ? const Color(0xFF6FAE8F) : Warna.selesai) : Colors.white,
+                  color: on ? (terkunci ? const Color(0xFF6FAE8F) : WarnaDasar.selesai) : Warna.kartu,
                   borderRadius: BorderRadius.circular(8),
                   border: Border.all(color: on ? Colors.transparent : Warna.rel, width: 2),
                 ),

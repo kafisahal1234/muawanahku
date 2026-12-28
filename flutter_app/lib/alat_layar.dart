@@ -67,7 +67,7 @@ class _LayarDataState extends State<LayarData> {
               ),
               if (aksi != null)
                 DecoratedBox(
-                  decoration: const BoxDecoration(color: Colors.white, border: Border(top: BorderSide(color: garis))),
+                  decoration: const BoxDecoration(color: Warna.kartu, border: Border(top: BorderSide(color: garis))),
                   child: SafeArea(top: false, child: Padding(padding: const EdgeInsets.fromLTRB(12, 10, 12, 10), child: aksi)),
                 ),
             ]),
@@ -118,8 +118,8 @@ class _TombolUtamaState extends State<TombolUtama> {
     const ukuran = Size.fromHeight(50);
     final bentuk = RoundedRectangleBorder(borderRadius: BorderRadius.circular(16));
     return widget.garis
-        ? OutlinedButton.icon(onPressed: f, icon: ikon, label: teks, style: OutlinedButton.styleFrom(minimumSize: ukuran, shape: bentuk, foregroundColor: widget.merah ? Warna.merah : Warna.hijau, side: BorderSide(color: widget.merah ? const Color(0xFFF0C4BF) : Warna.rel)))
-        : FilledButton.icon(onPressed: f, icon: ikon, label: teks, style: FilledButton.styleFrom(minimumSize: ukuran, shape: bentuk, backgroundColor: widget.merah ? Warna.merah : null));
+        ? OutlinedButton.icon(onPressed: f, icon: ikon, label: teks, style: OutlinedButton.styleFrom(minimumSize: ukuran, shape: bentuk, foregroundColor: widget.merah ? Warna.merah : Warna.hijau, side: BorderSide(color: widget.merah ? const Wg(0xFFF0C4BF) : Warna.rel)))
+        : FilledButton.icon(onPressed: f, icon: ikon, label: teks, style: FilledButton.styleFrom(minimumSize: ukuran, shape: bentuk, backgroundColor: widget.merah ? WarnaDasar.merah : null));
   }
 }
 
@@ -148,7 +148,7 @@ class DeretPilih<T> extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         margin: diKepala ? const EdgeInsets.fromLTRB(8, 6, 8, 6) : EdgeInsets.zero,
         padding: const EdgeInsets.all(3),
-        decoration: BoxDecoration(color: diKepala ? hijauTua : const Color(0xFFE7EEE9), borderRadius: BorderRadius.circular(14)),
+        decoration: BoxDecoration(color: diKepala ? hijauTua : const Wl(0xFFE7EEE9), borderRadius: BorderRadius.circular(14)),
         child: Row(children: [
           for (final (v, t) in isi)
             Expanded(
@@ -170,7 +170,7 @@ class DeretPilih<T> extends StatelessWidget {
                       constraints: const BoxConstraints(minHeight: 42),
                       alignment: Alignment.center,
                       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
-                      decoration: BoxDecoration(color: v == nilai ? Colors.white : Colors.white.withValues(alpha: 0), borderRadius: BorderRadius.circular(11)),
+                      decoration: BoxDecoration(color: v == nilai ? Warna.kartu : Warna.kartu.withValues(alpha: 0), borderRadius: BorderRadius.circular(11)),
                       child: Text(t, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis,
                           style: TextStyle(fontSize: 13, height: 1.15, fontWeight: FontWeight.w700, color: v == nilai ? Warna.hijau : (diKepala ? const Color(0xFFDCEFE4) : Warna.redup))),
                     ),
@@ -199,8 +199,8 @@ class PilihPil<T> extends StatelessWidget {
             showCheckmark: false,
             onSelected: (_) => pilih(v),
             labelStyle: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: v == nilai ? Colors.white : Warna.tinta),
-            selectedColor: Warna.hijau,
-            backgroundColor: Colors.white,
+            selectedColor: WarnaDasar.hijau,
+            backgroundColor: Warna.kartu,
             side: BorderSide(color: v == nilai ? Warna.hijau : Warna.rel),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
           ),
@@ -237,7 +237,7 @@ class Batang extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final warna = switch (nada) { 'red' => Warna.lewat, 'gold' => Warna.emas, 'blue' => const Color(0xFF2F6FD0), _ => Warna.selesai };
+    final warna = switch (nada) { 'red' => WarnaDasar.lewat, 'gold' => Warna.emas, 'blue' => const Color(0xFF2F6FD0), _ => WarnaDasar.selesai };
     return LayoutBuilder(
       builder: (context, b) => SizedBox(
         height: 12,
@@ -249,7 +249,7 @@ class Batang extends StatelessWidget {
             curve: Curves.easeOutCubic,
             builder: (c, v, a) => Container(height: 7, width: b.maxWidth * v, decoration: BoxDecoration(color: warna, borderRadius: BorderRadius.circular(4))),
           ),
-          if (tanda != null) Positioned(left: (b.maxWidth - 2) * (tanda! / 100).clamp(0, 1), child: Container(width: 2, height: 12, color: Warna.tinta)),
+          if (tanda != null) Positioned(left: (b.maxWidth - 2) * (tanda! / 100).clamp(0, 1), child: Container(width: 2, height: 12, color: WarnaDasar.tinta)),
         ]),
       ),
     );
@@ -370,7 +370,7 @@ InputDecoration hiasIsian([String? contoh]) => InputDecoration(
       hintStyle: const TextStyle(color: Color(0xFF8A988F), fontSize: 14),
       isDense: true,
       filled: true,
-      fillColor: Colors.white,
+      fillColor: Warna.kartu,
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
       enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Warna.rel)),
       focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Warna.hijau, width: 1.8)),
@@ -427,8 +427,8 @@ class _KotakAngkaState extends State<KotakAngka> {
           decoration: hiasIsian('–').copyWith(
             semanticCounterText: widget.label,
             contentPadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 11),
-            fillColor: widget.nilai == null ? const Color(0xFFFFF6E3) : Colors.white,
-            enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: widget.nilai == null ? const Color(0xFFEBCF93) : Warna.rel)),
+            fillColor: widget.nilai == null ? const Wl(0xFFFFF6E3) : Warna.kartu,
+            enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: widget.nilai == null ? const Wg(0xFFEBCF93) : Warna.rel)),
           ),
         ),
       );
@@ -473,7 +473,7 @@ class TombolIsian extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-        color: Colors.white,
+        color: Warna.kartu,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: const BorderSide(color: Warna.rel)),
         child: InkWell(
           borderRadius: BorderRadius.circular(14),
@@ -528,9 +528,9 @@ class Perhatian extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(color: const Color(0xFFFFF6E3), borderRadius: BorderRadius.circular(16), border: Border.all(color: const Color(0xFFF0DCAC))),
+        decoration: BoxDecoration(color: const Wl(0xFFFFF6E3), borderRadius: BorderRadius.circular(16), border: Border.all(color: const Wg(0xFFF0DCAC))),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Icon(Icons.info_outline, size: 20, color: Color(0xFF8F5F00)),
+          const Icon(Icons.info_outline, size: 20, color: Wt(0xFF8F5F00)),
           const SizedBox(width: 10),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

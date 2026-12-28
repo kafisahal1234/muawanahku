@@ -209,7 +209,7 @@ class PilihBanyak<T> extends StatelessWidget {
               onSelected: (_) => ubah([for (final (x, _) in isi) if (x == v ? !nilai.contains(v) : nilai.contains(x)) x]),
               selectedColor: Warna.hijauMuda,
               checkmarkColor: Warna.hijau,
-              backgroundColor: Colors.white,
+              backgroundColor: Warna.kartu,
               side: BorderSide(color: nilai.contains(v) ? Warna.hijau : Warna.rel),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             ),

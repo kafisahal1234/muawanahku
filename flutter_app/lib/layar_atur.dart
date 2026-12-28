@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'data_web.dart';
 import 'gaya.dart';
 import 'menu.dart';
+import 'tema.dart';
 
 Future<List<String>?> bacaUrutan(String id) async => (await SharedPreferences.getInstance()).getStringList('menu-utama:$id');
 Future<void> simpanUrutan(String id, List<String> l) async => (await SharedPreferences.getInstance()).setStringList('menu-utama:$id', l);
@@ -39,7 +40,7 @@ class _LayarAturState extends State<LayarAtur> {
 
   Widget _judul(String t) => Padding(
         padding: const EdgeInsets.fromLTRB(6, 14, 6, 8),
-        child: Text(t.toUpperCase(), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, letterSpacing: .4, color: Color(0xFF5B6F64))),
+        child: Text(t.toUpperCase(), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, letterSpacing: .4, color: Wt(0xFF5B6F64))),
       );
 
   @override
@@ -52,7 +53,7 @@ class _LayarAturState extends State<LayarAtur> {
           sub: '${urut.length} dari $maks menu · seret untuk mengubah urutan',
           kanan: FilledButton(
             onPressed: _simpan,
-            style: FilledButton.styleFrom(backgroundColor: const Color(0xFFF2C14E), foregroundColor: const Color(0xFF3B2A00), minimumSize: const Size(0, 38), padding: const EdgeInsets.symmetric(horizontal: 14)),
+            style: FilledButton.styleFrom(backgroundColor: const Color(0xFFF2C14E), foregroundColor: const Wt(0xFF3B2A00), minimumSize: const Size(0, 38), padding: const EdgeInsets.symmetric(horizontal: 14)),
             child: const Text('Simpan', style: TextStyle(fontWeight: FontWeight.w700)),
           ),
         ),
@@ -72,7 +73,7 @@ class _LayarAturState extends State<LayarAtur> {
                     child: Container(
                       margin: const EdgeInsets.only(bottom: 8),
                       padding: const EdgeInsets.fromLTRB(14, 8, 4, 8),
-                      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: garis)),
+                      decoration: BoxDecoration(color: Warna.kartu, borderRadius: BorderRadius.circular(16), border: Border.all(color: garis)),
                       child: Row(children: [
                         SizedBox(width: 18, child: Text('${i + 1}', style: const TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF8A9B92)))),
                         _ikon(m),
@@ -80,7 +81,7 @@ class _LayarAturState extends State<LayarAtur> {
                         Expanded(child: Text(m.label, style: const TextStyle(fontWeight: FontWeight.w700))),
                         IconButton(tooltip: 'Naikkan', onPressed: i == 0 ? null : () => setState(() => urut.insert(i - 1, urut.removeAt(i))), icon: const Icon(Icons.keyboard_arrow_up)),
                         IconButton(tooltip: 'Turunkan', onPressed: i == urut.length - 1 ? null : () => setState(() => urut.insert(i + 1, urut.removeAt(i))), icon: const Icon(Icons.keyboard_arrow_down)),
-                        IconButton(key: Key('lepas-${m.label}'), tooltip: 'Lepas', onPressed: () => setState(() => urut.removeAt(i)), icon: const Icon(Icons.close, color: Color(0xFFC0392B))),
+                        IconButton(key: Key('lepas-${m.label}'), tooltip: 'Lepas', onPressed: () => setState(() => urut.removeAt(i)), icon: const Icon(Icons.close, color: Wt(0xFFC0392B))),
                         ReorderableDragStartListener(index: i, child: const Padding(padding: EdgeInsets.all(6), child: Icon(Icons.drag_indicator, color: Color(0xFF8A9B92)))),
                       ]),
                     ),

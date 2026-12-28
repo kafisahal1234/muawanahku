@@ -9,6 +9,7 @@ import 'layar_koreksi.dart';
 import 'rencana.dart';
 import 'tahfidz.dart';
 import 'waktu.dart';
+import 'tema.dart';
 
 const judulSetor = {'ziyadah': 'Ziyadah', 'murojaah': 'Murojaah', 'manzil': 'Manzil', 'tasmi': 'Tasmi\''};
 
@@ -49,9 +50,9 @@ class Baris extends StatelessWidget {
         child: Container(
           constraints: const BoxConstraints(minHeight: 56),
           padding: const EdgeInsets.symmetric(vertical: 8),
-          decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Color(0xFFEEF2EF)))),
+          decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Wg(0xFFEEF2EF)))),
           child: Row(children: [
-            CircleAvatar(radius: 20, backgroundColor: const Color(0xFFEAF3EE), child: Text(inisial(nama), style: const TextStyle(color: hijau, fontSize: 14, fontWeight: FontWeight.w700))),
+            CircleAvatar(radius: 20, backgroundColor: const Wl(0xFFEAF3EE), child: Text(inisial(nama), style: const TextStyle(color: hijauTeks, fontSize: 14, fontWeight: FontWeight.w700))),
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -263,8 +264,8 @@ class Pilihan extends StatelessWidget {
                 child: Container(
                   height: 38,
                   alignment: Alignment.center,
-                  decoration: BoxDecoration(color: e.key == nilai ? Colors.white : null, borderRadius: BorderRadius.circular(9)),
-                  child: Text(e.value, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: e.key == nilai ? hijau : const Color(0xFFD7EBDF))),
+                  decoration: BoxDecoration(color: e.key == nilai ? Warna.kartu : null, borderRadius: BorderRadius.circular(9)),
+                  child: Text(e.value, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: e.key == nilai ? hijauTeks : const Color(0xFFD7EBDF))),
                 ),
               ),
             ),
@@ -299,12 +300,12 @@ class _PenghitungState extends State<Penghitung> {
   }
 
   Widget _tombol(IconData ikon, String nama, int tambah) => Material(
-        color: const Color(0xFFE3F2E9),
+        color: const Wl(0xFFE3F2E9),
         borderRadius: BorderRadius.circular(14),
         child: InkWell(
           borderRadius: BorderRadius.circular(14),
           onTap: () => widget.ganti((widget.nilai + tambah).clamp(widget.min, widget.maks)),
-          child: SizedBox(width: widget.ringkas ? 44 : 50, height: widget.ringkas ? 48 : 52, child: Icon(ikon, color: hijau, semanticLabel: nama)),
+          child: SizedBox(width: widget.ringkas ? 44 : 50, height: widget.ringkas ? 48 : 52, child: Icon(ikon, color: hijauTeks, semanticLabel: nama)),
         ),
       );
 
@@ -318,11 +319,11 @@ class _PenghitungState extends State<Penghitung> {
             textAlign: TextAlign.center,
             keyboardType: TextInputType.number,
             inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: Color(0xFF0B3D27)),
+            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: Wt(0xFF0B3D27)),
             decoration: InputDecoration(
               isDense: true,
               contentPadding: const EdgeInsets.symmetric(vertical: 12),
-              enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFFCFE0D6), width: 2)),
+              enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Wg(0xFFCFE0D6), width: 2)),
               focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: emas, width: 2)),
             ),
             onChanged: (v) => widget.ganti((int.tryParse(v) ?? widget.min).clamp(widget.min, widget.maks)),
@@ -408,7 +409,7 @@ class _InputSetorState extends State<InputSetor> with _Muat<InputSetor> {
             const SizedBox(height: 7),
             ClipRRect(
               borderRadius: BorderRadius.circular(4),
-              child: LinearProgressIndicator(value: r.bagian, minHeight: 7, color: r.bagian >= 1 ? const Color(0xFF16A063) : const Color(0xFFD9A441), backgroundColor: const Color(0xFFE3ECE7)),
+              child: LinearProgressIndicator(value: r.bagian, minHeight: 7, color: r.bagian >= 1 ? const Wt(0xFF16A063) : const Color(0xFFD9A441), backgroundColor: const Wl(0xFFE3ECE7)),
             ),
             if (r.murojaah.isNotEmpty)
               Padding(
@@ -418,8 +419,8 @@ class _InputSetorState extends State<InputSetor> with _Muat<InputSetor> {
                   for (final j in r.murojaah)
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-                      decoration: BoxDecoration(color: r.sudah.contains(j) ? const Color(0xFFE3F4EA) : const Color(0xFFEEF2F0), borderRadius: BorderRadius.circular(9)),
-                      child: Text('${r.sudah.contains(j) ? '✓ ' : ''}Juz $j', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: r.sudah.contains(j) ? const Color(0xFF0B6B43) : const Color(0xFF35473D))),
+                      decoration: BoxDecoration(color: r.sudah.contains(j) ? const Wl(0xFFE3F4EA) : const Wl(0xFFEEF2F0), borderRadius: BorderRadius.circular(9)),
+                      child: Text('${r.sudah.contains(j) ? '✓ ' : ''}Juz $j', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: r.sudah.contains(j) ? const Wt(0xFF0B6B43) : const Wt(0xFF35473D))),
                     ),
                 ]),
               ),
@@ -429,7 +430,7 @@ class _InputSetorState extends State<InputSetor> with _Muat<InputSetor> {
 
   Widget _kepalaSantri(SantriHafalan s) => Kartu(anak: [
         Row(children: [
-          CircleAvatar(radius: 24, backgroundColor: const Color(0xFFEAF3EE), child: Text(inisial(s.santri.nama), style: const TextStyle(color: hijau, fontWeight: FontWeight.w700))),
+          CircleAvatar(radius: 24, backgroundColor: const Wl(0xFFEAF3EE), child: Text(inisial(s.santri.nama), style: const TextStyle(color: hijauTeks, fontWeight: FontWeight.w700))),
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -446,7 +447,7 @@ class _InputSetorState extends State<InputSetor> with _Muat<InputSetor> {
         onTap: ketuk,
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), border: Border.all(color: const Color(0xFFC9D7CE), width: 1.5)),
+          decoration: BoxDecoration(color: Warna.kartu, borderRadius: BorderRadius.circular(18), border: Border.all(color: const Wg(0xFFC9D7CE), width: 1.5)),
           child: Text(teks, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: tinta)),
         ),
       );
@@ -464,8 +465,8 @@ class _InputSetorState extends State<InputSetor> with _Muat<InputSetor> {
         width: double.infinity,
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(color: const Color(0xFFFBEFD5), borderRadius: BorderRadius.circular(12)),
-        child: Row(children: [const Icon(Icons.lock_outline, size: 20, color: Color(0xFF6E4700)), const SizedBox(width: 10), Expanded(child: Text(x, style: const TextStyle(color: Color(0xFF6E4700), fontWeight: FontWeight.w600)))]),
+        decoration: BoxDecoration(color: const Wl(0xFFFBEFD5), borderRadius: BorderRadius.circular(12)),
+        child: Row(children: [const Icon(Icons.lock_outline, size: 20, color: Wt(0xFF6E4700)), const SizedBox(width: 10), Expanded(child: Text(x, style: const TextStyle(color: Wt(0xFF6E4700), fontWeight: FontWeight.w600)))]),
       );
 
   List<Widget> _penilaian(String keterangan, bool lulus) => [
@@ -671,10 +672,10 @@ class _InputSetorState extends State<InputSetor> with _Muat<InputSetor> {
             Container(
               margin: const EdgeInsets.only(top: 10),
               padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(color: const Color(0xFFEAF3EE), borderRadius: BorderRadius.circular(12)),
+              decoration: BoxDecoration(color: const Wl(0xFFEAF3EE), borderRadius: BorderRadius.circular(12)),
               child: Row(children: [
                 const Text('Posisi baru', style: TextStyle(fontSize: 13)),
-                Expanded(child: Text(n > 0 ? (lulus ? posLabel(h.aktif, h.baris + n) : 'Tidak maju') : '—', textAlign: TextAlign.right, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: hijau))),
+                Expanded(child: Text(n > 0 ? (lulus ? posLabel(h.aktif, h.baris + n) : 'Tidak maju') : '—', textAlign: TextAlign.right, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: hijauTeks))),
               ]),
             ),
             if (n > 0) _kecil('Hafalan: ${rentangAyat(h.aktif, h.baris + 1, h.baris + n)}'),
@@ -710,8 +711,8 @@ class _InputSetorState extends State<InputSetor> with _Muat<InputSetor> {
                 isDense: true,
                 contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
                 filled: true,
-                fillColor: const Color(0xFFF7FAF8),
-                enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFFB9CCC1))),
+                fillColor: const Wl(0xFFF7FAF8),
+                enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Wg(0xFFB9CCC1))),
               ),
               child: DropdownButtonHideUnderline(
                 child: DropdownButton<int>(value: z, isExpanded: true, items: [for (final j in opsi) DropdownMenuItem(value: j, child: Text('Juz $j'))], onChanged: (v) => setState(() {

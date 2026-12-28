@@ -466,7 +466,7 @@ class _LayarEditStoryState extends State<LayarEditStory> {
         child: IconButton(
           key: kunci == null ? null : Key(kunci),
           tooltip: t,
-          style: IconButton.styleFrom(backgroundColor: aktif ? Warna.hijau : const Color(0x73000000), fixedSize: const Size(48, 48)),
+          style: IconButton.styleFrom(backgroundColor: aktif ? WarnaDasar.hijau : const Color(0x73000000), fixedSize: const Size(48, 48)),
           onPressed: f,
           icon: Badge(isLabelVisible: n > 0, label: Text('$n'), child: Icon(i, color: Colors.white, size: 24)),
         ),
@@ -483,7 +483,7 @@ class _LayarEditStoryState extends State<LayarEditStory> {
     Widget kirim(String t, String untuk, IconData i) => Expanded(
           child: FilledButton.icon(
             key: Key('kirim-$untuk'),
-            style: FilledButton.styleFrom(backgroundColor: untuk == 'semua' ? Colors.white : const Color(0xFF24382D), foregroundColor: untuk == 'semua' ? Warna.hijau : Colors.white, minimumSize: const Size.fromHeight(52), padding: const EdgeInsets.symmetric(horizontal: 8)),
+            style: FilledButton.styleFrom(backgroundColor: untuk == 'semua' ? Colors.white : const Color(0xFF24382D), foregroundColor: untuk == 'semua' ? WarnaDasar.hijau : Colors.white, minimumSize: const Size.fromHeight(52), padding: const EdgeInsets.symmetric(horizontal: 8)),
             onPressed: sibuk.isEmpty && g != null ? () => _kirim(untuk) : null,
             icon: Icon(i, size: 19),
             label: Text(sibuk == untuk ? 'Mengirim…' : t, textAlign: TextAlign.center, maxLines: 2),
@@ -575,7 +575,7 @@ class _LayarEditStoryState extends State<LayarEditStory> {
                     left: 0,
                     right: 0,
                     bottom: 14,
-                    child: IgnorePointer(child: Center(child: CircleAvatar(radius: diSampah ? 32 : 26, backgroundColor: diSampah ? Warna.merah : const Color(0x99000000), child: const Icon(Icons.delete_outline, color: Colors.white)))),
+                    child: IgnorePointer(child: Center(child: CircleAvatar(radius: diSampah ? 32 : 26, backgroundColor: diSampah ? WarnaDasar.merah : const Color(0x99000000), child: const Icon(Icons.delete_outline, color: Colors.white)))),
                   ),
               ]),
             ),

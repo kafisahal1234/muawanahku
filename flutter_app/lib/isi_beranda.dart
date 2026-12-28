@@ -51,7 +51,7 @@ class BagianMenu extends StatelessWidget {
                   constraints: const BoxConstraints(minWidth: 22, minHeight: 22),
                   padding: const EdgeInsets.symmetric(horizontal: 5),
                   alignment: Alignment.center,
-                  decoration: BoxDecoration(color: Warna.merah, borderRadius: BorderRadius.circular(11), border: Border.all(color: Colors.white, width: 2)),
+                  decoration: BoxDecoration(color: WarnaDasar.merah, borderRadius: BorderRadius.circular(11), border: Border.all(color: Warna.kartu, width: 2)),
                   child: Text(n > 99 ? '99+' : '$n', textScaler: TextScaler.noScaling, style: const TextStyle(fontSize: 11, height: 1, fontWeight: FontWeight.w700, color: Colors.white)),
                 ),
               ),
@@ -140,15 +140,15 @@ class BagianTugas extends StatelessWidget {
         alignment: Alignment.center,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: t.ok ? Warna.selesai : (kiniIni || t.info ? const Color(0xFFFFF4DA) : Colors.white),
+          color: t.ok ? WarnaDasar.selesai : (kiniIni || t.info ? const Wl(0xFFFFF4DA) : Warna.kartu),
           border: t.ok ? null : Border.all(color: kiniIni || t.info ? Warna.emas : (lewat ? Warna.lewat : Warna.rel), width: 2),
         ),
         child: t.ok
             ? const Icon(Icons.check, size: 15, color: Colors.white)
             : t.info
-                ? const Icon(Icons.star, size: 13, color: Color(0xFF8F5F00))
+                ? const Icon(Icons.star, size: 13, color: Wt(0xFF8F5F00))
                 : kiniIni
-                    ? const Icon(Icons.circle, size: 9, color: Color(0xFF8F5F00))
+                    ? const Icon(Icons.circle, size: 9, color: Wt(0xFF8F5F00))
                     : null,
       );
       Widget rel(bool ada) => Expanded(child: Center(child: SizedBox(width: 2, child: ada ? const ColoredBox(color: Warna.rel, child: SizedBox.expand()) : null)));
@@ -209,7 +209,7 @@ class BagianTugas extends StatelessWidget {
                   duration: gerak(context, 300),
                   height: 5,
                   margin: EdgeInsets.only(left: i == 0 ? 0 : 4),
-                  decoration: BoxDecoration(color: i < n ? Warna.selesai : Warna.garisTipis, borderRadius: BorderRadius.circular(3)),
+                  decoration: BoxDecoration(color: i < n ? WarnaDasar.selesai : Warna.garisTipis, borderRadius: BorderRadius.circular(3)),
                 ),
               ),
           ]),
@@ -257,7 +257,7 @@ class KartuLaporan extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
         child: Material(
-          color: Warna.dok,
+          color: WarnaDasar.dok,
           borderRadius: BorderRadius.circular(18),
           child: InkWell(
             borderRadius: BorderRadius.circular(18),
@@ -282,7 +282,7 @@ class KartuLaporan extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
                     decoration: BoxDecoration(color: const Color(0xFFF2C14E), borderRadius: BorderRadius.circular(10)),
-                    child: Text('${laporan.length} baru', style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: Color(0xFF3B2A00))),
+                    child: Text('${laporan.length} baru', style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: Wt(0xFF3B2A00))),
                   ),
                 const SizedBox(width: 6),
                 const Icon(Icons.chevron_right, size: 20, color: Colors.white),
@@ -312,7 +312,7 @@ class BilahTugas extends StatelessWidget {
         key: const Key('bilah-tugas'),
         constraints: const BoxConstraints(minHeight: 62),
         padding: const EdgeInsets.fromLTRB(16, 8, 9, 8),
-        decoration: BoxDecoration(color: Warna.dok, borderRadius: BorderRadius.circular(18)),
+        decoration: BoxDecoration(color: WarnaDasar.dok, borderRadius: BorderRadius.circular(18)),
         child: Row(children: [
           Expanded(
             child: t == null
@@ -356,7 +356,7 @@ class TabBawah extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-        color: Colors.white,
+        color: Warna.kartu,
         child: Container(
           decoration: const BoxDecoration(border: Border(top: BorderSide(color: Warna.garisTipis))),
           child: SafeArea(
@@ -381,7 +381,7 @@ class TabBawah extends StatelessWidget {
                               height: 30,
                               alignment: Alignment.center,
                               decoration: BoxDecoration(color: aktif == t ? Warna.aktif : Colors.transparent, borderRadius: BorderRadius.circular(15)),
-                              child: Badge(isLabelVisible: t == titik, smallSize: 9, backgroundColor: Warna.merah, child: ikonGarisSvg(_ikon[t]!, 22, aktif == t ? Warna.hijau : Warna.redup)),
+                              child: Badge(isLabelVisible: t == titik, smallSize: 9, backgroundColor: WarnaDasar.merah, child: ikonGarisSvg(_ikon[t]!, 22, aktif == t ? Warna.hijau : Warna.redup)),
                             ),
                             const SizedBox(height: 2),
                             Text(t, maxLines: 1, overflow: TextOverflow.ellipsis,

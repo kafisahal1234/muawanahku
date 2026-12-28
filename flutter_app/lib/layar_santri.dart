@@ -44,15 +44,15 @@ int istiqamah(Dok s) {
 typedef Lencana = ({String judul, String ket, IconData ikon, Color warna, bool dapat, String kurang});
 List<Lencana> lencanaSantri(Dok s) {
   const juzL = [(1, 'Juz Pertama'), (3, '3 Juz'), (5, '5 Juz'), (10, '10 Juz'), (15, '15 Juz'), (20, '20 Juz'), (30, 'Hafidz 30 Juz')];
-  const hj = Color(0xFF0B6B3E), em = Color(0xFF9A6406);
+  const hj = Wt(0xFF0B6B3E), em = Wt(0xFF9A6406);
   final h = L.hafal(s), n = h.selesai.length, tasmi = h.selesai.where((j) => !h.belumTasmi.contains(j)).length, c = L.capaianJuz(s), ist = istiqamah(s), setor = L.setoranSantri(s['id']).where((r) => r['jenis'] == 'ziyadah' && r['lulus'] == true).length;
   final berikut = juzL.indexWhere((x) => n < x.$1);
   return [
     for (final (i, (j, t)) in juzL.indexed) if (n >= j || i == berikut) (judul: t, ket: "Hafal $j juz Al-Qur'an", ikon: Icons.workspace_premium, warna: j >= 30 ? em : hj, dapat: n >= j, kurang: '$n/$j juz'),
-    (judul: "Tasmi' Perdana", ket: "Lulus ujian tasmi' satu juz penuh", ikon: Icons.star, warna: const Color(0xFF0F766E), dapat: tasmi >= 1, kurang: "Belum tasmi'"),
+    (judul: "Tasmi' Perdana", ket: "Lulus ujian tasmi' satu juz penuh", ikon: Icons.star, warna: const Wt(0xFF0F766E), dapat: tasmi >= 1, kurang: "Belum tasmi'"),
     (judul: 'Target Semester', ket: 'Mencapai target ${fmtAngka(c.target)} juz semester ini', ikon: Icons.track_changes, warna: em, dapat: c.tercapai, kurang: '${c.pct}% dari target'),
-    (judul: 'Istiqamah 10 Hari', ket: 'Setor hafalan baru 10 hari belajar berturut-turut', ikon: Icons.repeat, warna: const Color(0xFF1D4ED8), dapat: ist >= 10, kurang: 'Terbaik $ist/10 hari'),
-    (judul: '50 Setoran', ket: '50 kali setoran hafalan baru lulus', ikon: Icons.check, warna: const Color(0xFF6D28D9), dapat: setor >= 50, kurang: '$setor/50 setoran'),
+    (judul: 'Istiqamah 10 Hari', ket: 'Setor hafalan baru 10 hari belajar berturut-turut', ikon: Icons.repeat, warna: const Wt(0xFF1D4ED8), dapat: ist >= 10, kurang: 'Terbaik $ist/10 hari'),
+    (judul: '50 Setoran', ket: '50 kali setoran hafalan baru lulus', ikon: Icons.check, warna: const Wt(0xFF6D28D9), dapat: setor >= 50, kurang: '$setor/50 setoran'),
   ];
 }
 
@@ -72,7 +72,7 @@ class KartuLencana extends StatelessWidget {
               borderRadius: BorderRadius.circular(14),
               onTap: () => lembar<void>(context, x.judul, (c, _) => [Text('${x.ket}.', style: const TextStyle(fontSize: 15)), const SizedBox(height: 8), Text(x.dapat ? 'Alhamdulillah, sudah diraih ${panggilan(s)}.' : 'Belum diraih · ${x.kurang}', style: const TextStyle(color: Warna.redup))]),
               child: Column(children: [
-                CircleAvatar(radius: 24, backgroundColor: x.dapat ? x.warna : const Color(0xFFE7ECE9), child: Icon(x.dapat ? x.ikon : Icons.lock_outline, color: x.dapat ? Colors.white : Warna.redup)),
+                CircleAvatar(radius: 24, backgroundColor: x.dapat ? x.warna : const Wl(0xFFE7ECE9), child: Icon(x.dapat ? x.ikon : Icons.lock_outline, color: x.dapat ? Colors.white : Warna.redup)),
                 const SizedBox(height: 6),
                 Text(x.judul, textAlign: TextAlign.center, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
                 Text(x.dapat ? 'Diraih' : x.kurang, textAlign: TextAlign.center, style: const TextStyle(fontSize: 11.5, color: Warna.redup)),

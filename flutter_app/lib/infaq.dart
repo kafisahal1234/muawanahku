@@ -69,7 +69,7 @@ class _SpandukInfaqState extends State<SpandukInfaq> {
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(10, 8, 0, 8),
                 child: Row(children: [
-                  Container(width: 36, height: 36, decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(11)), child: const Icon(Icons.favorite, color: Color(0xFFD42E22), size: 20)),
+                  Container(width: 36, height: 36, decoration: BoxDecoration(color: Warna.kartu, borderRadius: BorderRadius.circular(11)), child: const Icon(Icons.favorite, color: Wt(0xFFD42E22), size: 20)),
                   const SizedBox(width: 10),
                   const Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -80,7 +80,7 @@ class _SpandukInfaqState extends State<SpandukInfaq> {
                   const SizedBox(width: 6),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-                    decoration: BoxDecoration(color: Warna.hijau, borderRadius: BorderRadius.circular(30)),
+                    decoration: BoxDecoration(color: WarnaDasar.hijau, borderRadius: BorderRadius.circular(30)),
                     child: const Text('Infaq', style: TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w700)),
                   ),
                 ]),
@@ -200,7 +200,7 @@ class _LayarInfaqState extends State<LayarInfaq> {
   Widget _kartu(List<Widget> anak) => Padding(
         padding: const EdgeInsets.only(bottom: 12),
         child: Material(
-          color: Colors.white,
+          color: Warna.kartu,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: const BorderSide(color: Warna.garisTipis)),
           child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: anak)),
         ),
@@ -246,7 +246,7 @@ class _LayarInfaqState extends State<LayarInfaq> {
             _isiNominal(int.tryParse(d.length > 8 ? d.substring(0, 8) : d) ?? 0);
           },
           style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
-          decoration: InputDecoration(labelText: 'Ketik nominal', prefixText: 'Rp ', filled: true, fillColor: Colors.white, border: OutlineInputBorder(borderRadius: BorderRadius.circular(14))),
+          decoration: InputDecoration(labelText: 'Ketik nominal', prefixText: 'Rp ', filled: true, fillColor: Warna.kartu, border: OutlineInputBorder(borderRadius: BorderRadius.circular(14))),
         ),
         Padding(padding: const EdgeInsets.fromLTRB(4, 6, 4, 8), child: Text('Minimal ${rupiah(_min)}, atau pilih di bawah ini.', style: const TextStyle(fontSize: 13, color: Warna.redup))),
         Wrap(spacing: 8, runSpacing: 4, children: [
@@ -314,7 +314,7 @@ class _LayarInfaqState extends State<LayarInfaq> {
 
   List<Widget> _selesai() => [
         _kartu(const [
-          Icon(Icons.favorite, color: Color(0xFFD42E22), size: 40),
+          Icon(Icons.favorite, color: Wt(0xFFD42E22), size: 40),
           SizedBox(height: 8),
           Text('Jazakumullahu khairan', textAlign: TextAlign.center, style: TextStyle(fontSize: 19, fontWeight: FontWeight.w700)),
           SizedBox(height: 6),
@@ -393,13 +393,13 @@ class _PitaPemberiState extends State<PitaPemberi> {
     return Padding(
       padding: const EdgeInsets.fromLTRB(8, 4, 8, 0),
       child: Material(
-        color: const Color(0xFFFFF9E8),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: const BorderSide(color: Color(0xFFF1DBA0))),
+        color: const Wl(0xFFFFF9E8),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: const BorderSide(color: Wg(0xFFF1DBA0))),
         child: Row(children: [
           Expanded(
             child: ListTile(
               onTap: widget.buka,
-              leading: const Icon(Icons.favorite, color: Color(0xFFD42E22)),
+              leading: const Icon(Icons.favorite, color: Wt(0xFFD42E22)),
               title: Text('${x['nama']} berinfaq ${rupiah(x['jml'] as num)}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
               subtitle: Text('$kapan. Jazakumullahu khairan', style: const TextStyle(fontSize: 12.5)),
             ),
