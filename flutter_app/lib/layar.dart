@@ -15,6 +15,7 @@ import 'kepala_beranda.dart';
 import 'layar_asrama.dart';
 import 'layar_atur.dart';
 import 'layar_ceklis.dart';
+import 'layar_info.dart';
 import 'layar_kalender.dart';
 import 'layar_kesantrian.dart';
 import 'layar_akun.dart' show IsiAkun;
@@ -36,6 +37,7 @@ import 'layar_profil.dart';
 import 'layar_quran.dart';
 import 'layar_rapor.dart';
 import 'layar_santri.dart';
+import 'layar_saran.dart';
 import 'layar_sehat.dart';
 import 'layar_setoran.dart';
 import 'layar_sholat.dart';
@@ -52,13 +54,6 @@ import 'menu.dart';
 final tema = temaAplikasi();
 
 const _web = 'https://login.muawanahqu.com/';
-
-BoxDecoration _kartu({Color? garis}) => BoxDecoration(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(22),
-      border: garis == null ? null : Border.all(color: garis, width: 2),
-      boxShadow: const [BoxShadow(color: Color(0x26083C23), blurRadius: 20, offset: Offset(0, 8))],
-    );
 
 class LayarMasuk extends StatefulWidget {
   const LayarMasuk({super.key, required this.sibuk, required this.galat, required this.masuk});
@@ -295,6 +290,12 @@ class _LayarUtamaState extends State<LayarUtama> {
       _pergi(const LayarHafalanAnanda());
     } else if (widget.p.wali && menu == 'Ananda') {
       _pergi(const LayarAnanda());
+    } else if (!widget.p.wali && menu == 'Saran & Survei Wali') {
+      _pergi(const LayarSaranPimpinan());
+    } else if (!widget.p.wali && menu == 'Data Alumni') {
+      _pergi(const LayarAlumni());
+    } else if (menu == 'Info Pondok') {
+      _pergi(const LayarDokumen());
     } else if (menu == 'Al-Qur\'an') {
       _pergi(const LayarQuran());
     } else if (menu == 'Tafsir' || menu == 'Terjemah & Tafsir') {

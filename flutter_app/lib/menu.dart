@@ -60,6 +60,7 @@ List<Menu> menuStaf(List<String> r, bool mengajar, {List<String> mapel = const [
   if (r.any((x) => x != 'admin') && !hanyaPetugas) add('grafik', 'Laporan', 'indigo');
   if (r.any((x) => x != 'admin') && !hanyaPetugas) add('target', 'Kinerja', 'indigo');
   if (r.any((x) => const ['mudir', 'wadir_tahfidz', 'wadir_kurikulum', 'wadir_kesantrian'].contains(x))) add('clipboard', 'Hari Ini', 'emerald');
+  if (r.contains('admin') || r.contains('mudir')) add('obrolan', 'Saran & Survei Wali', 'teal');
   add('users', 'Tim', 'teal');
   add('award', 'Data Alumni', 'indigo');
   add('bookopen', 'Info Pondok', 'slate');

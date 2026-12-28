@@ -19,7 +19,7 @@ abstract final class Hp {
   }
 
   static Future<void> tulis(String kunci, Object? isi) async {
-    await siap();
+    if (_p == null) await siap(); // sudah siap: langsung tertulis, jadi beberapa simpanan beruntun tidak saling menimpa
     if (isi == null) {
       await _p!.remove(kunci);
     } else {
