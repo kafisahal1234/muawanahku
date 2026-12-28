@@ -5,15 +5,20 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:muawanahqu/data.dart';
 import 'package:muawanahqu/layar_hari_ini.dart';
+import 'package:muawanahqu/layar_info.dart';
 import 'package:muawanahqu/layar_kesantrian.dart';
 import 'package:muawanahqu/layar_kinerja.dart';
 import 'package:muawanahqu/layar_laporan.dart';
+import 'package:muawanahqu/layar_master.dart';
 import 'package:muawanahqu/layar_nilai.dart';
+import 'package:muawanahqu/layar_notif.dart';
 import 'package:muawanahqu/layar_rapor.dart';
 import 'package:muawanahqu/layar_rekap.dart';
+import 'package:muawanahqu/layar_saran.dart';
 import 'package:muawanahqu/layar_sehat.dart';
 import 'package:muawanahqu/layar_silabus.dart';
 import 'package:muawanahqu/layar_tahsin.dart';
+import 'package:muawanahqu/layar_wali.dart';
 import 'package:muawanahqu/main.dart' as app;
 
 void main() {
@@ -469,6 +474,7 @@ void main() {
       ('nilaiTahfidz', 'uji-nt', {'santri': 't001', 'smt': 90, 'guru': 'yudistira', 'ts': 1799620000000}, {'smt': 92}),
       ('nilaiMapel', 'it_8', {'mapel': 'it', 'kelas': '8', 'pts': {'t001': 80}, 'guru': 'yudistira', 'ts': 1799620000000}, {'pts': {'t001': 88}}),
       ('silabus', 'uji-s', {'mapel': 'it', 'kelas': '8', 'materi': [<String, dynamic>{'id': 'm1', 'judul': 'Materi contoh'}], 'oleh': 'yudistira', 'ts': 1799620000000}, {'status': 'diajukan'}),
+      ('ttd', 'yudistira', {'img': 'data:image/png;base64,iVBORw0KGgo=', 'w': 10, 'h': 10, 'cara': 'tulis', 'hitam': 1, 'ts': 1799620000000}, {'cara': 'foto'}),
       ('tindakLanjut', 'uji-tl', {'status': 'baru', 'pj': 'yudistira', 'riwayat': <Object>[], 'oleh': 'yudistira', 'ts': 1799620000000}, {'status': 'selesai'}),
     ];
     for (final (kol, id, dok, ubah) in uji) {
@@ -533,10 +539,67 @@ void main() {
     await lihat(t, '22c-mudir-laporan', const LayarLaporan());
     await keluar(t);
 
+    // Admin: hanya administrasi. Tiap jenis dokumennya disimpan, dikoreksi, lalu dihapus menurut aturan pondok.
+    await isi(t, 'khanza', 'khanza-uji');
+    await tunggu(t, find.byKey(const Key('nama')));
+    for (final m in const ['Pantauan Santri', 'Kurikulum', 'Kesantrian', 'Pengelolaan Tahfidz', 'Hari Ini']) {
+      expect(find.text(m), findsNothing, reason: 'Admin tanpa menu Wadir');
+    }
+    final kini = DateTime.now().millisecondsSinceEpoch;
+    const foto = 'data:image/jpeg;base64,/9j/4AAQ';
+    final admin = <(String, String, Map<String, dynamic>, Map<String, dynamic>?)>[
+      ('pengumuman', 'uji-pg', {'judul': 'Pengumuman contoh', 'isi': 'Isi', 'lampiran': '', 'link': '', 'poster': '', 'oleh': 'khanza', 'ts': kini}, {'isi': 'Isi diubah'}),
+      ('alumni', 'uji-al', {'nama': 'Alumni contoh', 'nis': '', 'lulus': '2025', 'lanjut': '', 'kota': '', 'hp': '', 'catatan': '', 'ts': kini}, {'kota': 'Metro'}),
+      ('alumniKabar', 'uji-ak', {'alumni': 'uji-al', 'nama': 'Alumni contoh', 'lulus': '2025', 'judul': 'Kabar contoh', 'isi': '', 'publik': false, 'ts': kini, 'oleh': 'khanza'}, {'judul': 'Kabar diubah'}),
+      ('dokumen', 'uji-dk', {'judul': 'Dokumen contoh', 'kategori': 'Aturan santri', 'untuk': 'semua', 'isi': 'Isi', 'oleh': 'khanza', 'ts': kini}, {'isi': 'Isi diubah'}),
+      ('survei', 'uji-sv', {'judul': 'Survei contoh', 'soal': [<String, dynamic>{'t': 'Pertanyaan contoh', 'j': 'nilai'}], 'sampai': '2027-02-01', 'oleh': 'khanza', 'ts': kini}, {'judul': 'Survei diubah'}),
+      ('albumFoto', 'uji-ab_0', {'album': 'uji-ab', 'i': 0, 'foto': foto, 'ts': kini}, null),
+      ('album', 'uji-ab', {'oleh': 'khanza', 'teks': 'Kegiatan contoh', 'n': 1, 'ts': kini}, null),
+      ('sorotan', 'uji-so', {'foto': foto, 'teks': '', 'judul': 'Kegiatan', 'oleh': 'khanza', 'ts': kini}, null),
+    ];
+    for (final (kol, id, dok, ubah) in admin) {
+      await Toko.i.siapkan([kol]);
+      await Simpan.tulis(kol, id, dok);
+      for (var i = 0; i < 100 && L.get(kol, id) == null; i++) {
+        await t.pump(const Duration(milliseconds: 100));
+      }
+      if (ubah != null) await Simpan.tulis(kol, id, ubah, gabung: true, ket: 'Uji $kol');
+      final ada = (await db.collection('mk_$kol').doc(id).get(server)).data()!;
+      expect(ada.keys, containsAll(dok.keys), reason: kol);
+      if (ubah != null) expect(ada[ubah.keys.first], ubah.values.first, reason: kol);
+    }
+    await lihat(t, '23-admin-data-master', const LayarMaster());
+    await lihat(t, '23b-admin-pengumuman', const LayarPengumuman(), ada: 'Pengumuman contoh');
+    await lihat(t, '23c-admin-alumni', const LayarAlumni(), ada: 'Alumni contoh');
+    await lihat(t, '23d-admin-saran', const LayarSaranPimpinan());
+    await lihat(t, '23e-notifikasi', const LayarKotak());
+    await keluar(t);
+
     await isi(t, '2600001', 'ibrahim040911');
     await tunggu(t, find.byKey(const Key('nama')));
     expect(find.text('Izin'), findsOneWidget);
     await gambar(t, '3-beranda-wali');
+    // Wali: menulis atas nama ananda saja, dan tidak bisa membaca catatan santri lain.
+    await Simpan.tulis('saran', 'uji-sr', {'santri': 't001', 'oleh': 'w_t001', 'kat': 'Lainnya', 'teks': 'Saran contoh', 'ts': kini, 'status': 'baru'});
+    await Simpan.tulis('izinAju', 'uji-aj', {'santri': 't001', 'oleh': 'w_t001', 'jenis': 'Keluar', 'keluar': '2027-01-12T08:00', 'kembali': '2027-01-12T16:00', 'alasan': 'Contoh', 'penjemput': '', 'status': 'menunggu', 'ts': kini});
+    await Simpan.tulis('surveiJawab', 'uji-sv__t001', {'survei': 'uji-sv', 'santri': 't001', 'oleh': 'w_t001', 'j': [5], 'ts': kini});
+    await Simpan.tulis('kabarReaksi', 'album-uji-ab__w_t001', {'kabar': 'album-uji-ab', 'oleh': 'w_t001', 'ts': kini});
+    await Simpan.tulis('kabarKomen', 'uji-km', {'kabar': 'album-uji-ab', 'oleh': 'w_t001', 'teks': 'Barakallah', 'ts': kini});
+    await Simpan.buang('kabarReaksi', 'album-uji-ab__w_t001');
+    await Simpan.buang('kabarKomen', 'uji-km');
+    for (final (kol, id) in const [('saran', 'uji-sr'), ('izinAju', 'uji-aj'), ('surveiJawab', 'uji-sv__t001')]) {
+      expect((await db.collection('mk_$kol').doc(id).get(server)).exists, isTrue, reason: kol);
+    }
+    expect(await ditolak(() => db.collection('mk_kabarKomen').doc('uji-x').set({'kabar': 'album-uji-ab', 'oleh': 'w_t002', 'teks': 'x', 'ts': kini})), isTrue);
+    expect(await ditolak(() => db.collection('mk_izinAju').doc('uji-x').set({'santri': 't002', 'oleh': 'w_t002', 'jenis': 'Keluar', 'keluar': '', 'kembali': '', 'alasan': 'x', 'status': 'menunggu', 'ts': kini})), isTrue);
+    for (final kol in const ['mk_bap', 'mk_izin', 'mk_alumni', 'mk_log', 'mk_ttd']) {
+      expect(await ditolak(() => db.collection(kol).get(server)), isTrue, reason: kol);
+    }
+    expect(await ditolak(() => db.collection('mk_santriEdit').doc('t002').get(server)), isTrue);
+    await lihat(t, '24-wali-hafalan', const LayarHafalanAnanda());
+    await lihat(t, '24b-wali-ananda', const LayarAnanda());
+    await lihat(t, '24c-wali-izin', const LayarIzinWali());
+    await lihat(t, '24d-wali-info', const LayarDokumen(), ada: 'Dokumen contoh');
     await keluar(t);
   });
 }
