@@ -12,7 +12,7 @@ import 'package:muawanahqu/kuis.dart';
 import 'package:muawanahqu/layar_permainan.dart';
 import 'package:muawanahqu/layar_sambung.dart';
 import 'package:muawanahqu/permainan.dart';
-import 'package:muawanahqu/quran.dart';
+import 'package:muawanahqu/quran.dart' hide namaSurah;
 import 'package:muawanahqu/quran_meta.dart';
 import 'package:muawanahqu/suara_kuis.dart';
 import 'package:shared_preferences/shared_preferences.dart';

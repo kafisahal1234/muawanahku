@@ -366,17 +366,16 @@ class Goyang extends StatelessWidget {
 
 /// Papan putih tempat ayat tersusun.
 class _PapanAyat extends StatelessWidget {
-  const _PapanAyat({required this.isi, this.jadi = false, this.tinggi = 74});
+  const _PapanAyat({required this.isi, this.jadi = false});
   final InlineSpan isi;
   final bool jadi;
-  final double tinggi;
 
   @override
   Widget build(BuildContext context) => AnimatedContainer(
         duration: gerak(context, 260),
         width: double.infinity,
         margin: const EdgeInsets.only(top: 12),
-        constraints: BoxConstraints(minHeight: tinggi),
+        constraints: const BoxConstraints(minHeight: 74),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         alignment: Alignment.center,
         decoration: BoxDecoration(color: jadi ? const Color(0xFFE4F8EC) : Colors.white, borderRadius: BorderRadius.circular(20)),
@@ -1318,7 +1317,7 @@ class _KilatState extends State<_Kilat> {
     final s = widget.s;
     if (jw != null || siap > 0 || s.hasil != null) return;
     s.run = j.ok ? s.run + 1 : 0;
-    final n = j.ok ? 5 + min(5, s.run ~/ 3) : 0;
+    final int n = j.ok ? 5 + min(5, s.run ~/ 3) : 0;
     s.jw.add((ok: j.ok, poin: n));
     s.poin += n;
     SuaraKuis.getar(!j.ok);

@@ -9,6 +9,7 @@ import { isiFiqih } from "./isi_fiqih.mjs";
 import { isiKajian } from "./isi_kajian.mjs";
 import { isiTajwid } from "./isi_tajwid.mjs";
 import { isiKuis } from "./isi_kuis.mjs";
+import { isiPetualang } from "./isi_petualang.mjs";
 
 const akar = path.resolve(import.meta.dirname, "../.."), src = path.join(akar, "src"), keluar = path.resolve(process.argv[2] || path.join(akar, "isi-hp"));
 fs.mkdirSync(keluar, { recursive: true });
@@ -56,6 +57,8 @@ await isiKajian({ muat, tulis });
 const tj = await isiTajwid({ muat, tulis });
 const kz = await isiKuis({ muat, tulis });
 console.log(`kuis ${kz.soal} soal ${Math.round(kz.byte / 1024)} KB`);
+const pt = await isiPetualang({ akar, muat, tulis });
+console.log(`petualangan dan ${pt.cerita} cerita ${Math.round(pt.byte / 1024)} KB`);
 const { RIWAYAT } = await muat("yangbaru").catch(() => ({ RIWAYAT: riwayatTeks() }));
 tulis("yang-baru", RIWAYAT.map(({ v, tgl, staf, wali }) => ({ v, tgl, staf: staf || [], wali: wali || [] })));
 console.log(`tajwid ${tj.bab} bab ${Math.round(tj.byte / 1024)} KB`);

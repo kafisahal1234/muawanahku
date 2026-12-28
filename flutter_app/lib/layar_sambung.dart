@@ -17,7 +17,7 @@ import 'layar_kuis.dart' show MuatKuis;
 import 'layar_permainan.dart';
 import 'layar_tafsir.dart';
 import 'permainan.dart';
-import 'quran.dart';
+import 'quran.dart' hide namaSurah;
 import 'quran_meta.dart';
 import 'suara_kuis.dart';
 import 'tema.dart';
