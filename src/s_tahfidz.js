@@ -54,10 +54,8 @@ export function Tahfidz() {
         <${Tile} icon="layers" label="Manzil" color="indigo" badge=${(!lt && manzil) || null} onClick=${() => nav.go("manzilList")} />
         <${Tile} icon="mic" label="Tasmi'" color="orange" badge=${(!lt && siap) || null} onClick=${() => nav.go("tasmiList")} />
         <${Tile} icon="award" label="Nilai Mid/Smt" color="gold" onClick=${() => nav.go("ujianList")} />
-        <${Tile} icon="target" label="Pantau Hafalan" color="coral" onClick=${() => nav.go("pantauHafalan", { hid: a.id })} />
         <${Tile} icon="chart" label="Rekap Halaqah" color="teal" onClick=${() => nav.go("rekapTahfidz")} />
         <${Tile} icon="briefcase" label="Izin Guru" color="slate" onClick=${() => nav.go("izinGuru")} />
-        <${Tile} icon="edit" label="Riwayat & Koreksi" color="coral" onClick=${() => nav.go("riwayatModul", { modul: "tahfidz" })} />
 </div></${Card}>
       ${L.khususManzil() ? html`<${Card} title="Sabtu · khusus manzil"><p class="small" style="margin:0 0 10px">Hari Sabtu halaqah hanya Shubuh dan khusus setoran manzil. Tidak ada ziyadah dan murojaah.</p><${Btn} icon="layers" onClick=${() => nav.go("manzilList")}>Buka Manzil</${Btn}></${Card}>` : !L.adaHalaqah(L.today(), pH()) ? null : html`<${Card} title=${`Belum setor ziyadah · ${belum.length}`} right=${belum.length > 4 ? html`<button class="link" onClick=${() => nav.go("setorList", { jenis: "ziyadah" })}>Lihat semua</button>` : null}>
         ${belum.length ? html`<div class="list">${belum.slice(0, 4).map(s => { const h = L.hafalan(s), k = L.kunci(s);
