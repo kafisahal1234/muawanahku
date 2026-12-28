@@ -11,7 +11,7 @@ import { tahfidzSantri } from "./evaluasi.js";
 const RENTANG = 28; // hari yang dinilai untuk "mulai tertinggal"
 const hafidz = s => !L.santriIqra(s);
 const guruDari = s => { const h = L.halaqahSantri(s); return h ? h.guru : null; };
-const pimpinan = () => has("mudir") || has("wadir_tahfidz") || has("admin") || has("yayasan");
+const pimpinan = () => has("mudir") || has("wadir_tahfidz") || has("yayasan");
 export const bolehRencana = s => { const m = me(); return !!m && (guruDari(s) === m.id || has("wadir_tahfidz") || has("mudir")); };
 const lamaTeks = n => (n < 14 ? `${n} hari` : n < 60 ? `${Math.round(n / 7)} pekan` : `${Math.round(n / 30)} bulan`);
 const barisTeks = b => L.fmtBaris(Math.round(b));

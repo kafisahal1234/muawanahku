@@ -25,7 +25,7 @@ export { bolehRapat };
 export function pondokRapat(m = me()) {
   if (!m) return []; const r = m.roles || [], mp = L.mudirPondok(m);
   if (mp) return mp;
-  if (r.includes("admin") || m.adminPenuh || r.includes("wadir_tahfidz") || r.includes("wadir_kurikulum")) return ["29", "21"];
+  if (r.includes("wadir_tahfidz") || r.includes("wadir_kurikulum")) return ["29", "21"];
   return r.includes("wadir_kesantrian") && m.pondok ? [m.pondok] : ["29", "21"];
 }
 
@@ -119,7 +119,7 @@ export function RapatEvaluasi({ p: p0, bulan: b0 }) {
   const [p, setP] = useState(lingkup.includes(p0) ? p0 : lingkup[0]), [bulan, setBulan] = useState(/^\d{4}-\d{2}$/.test(b0 || "") && b0 <= kini ? b0 : kini);
   const rg = useMemo(() => L.periodeRange("bulanan", bulan + "-01"), [bulan]), daftar = useMemo(() => (p && bolehRapat(m) ? bidangPondok(p, "bulanan") : []), [p, bulan]);
   const evs = useEvBertahap(daftar, `${p}|${bulan}`, rg), siap = evs.every(Boolean), rapat = p ? get("rapat", `${p}_${bulan}`) : null;
-  if (!bolehRapat(m)) return html`<${SubHeader} title="Rapat Evaluasi Bulanan" /><div class="wrap"><${Empty} t="Lembar rapat evaluasi untuk Mudir, Wadir, dan Admin." icon="clipboard" /></div>`;
+  if (!bolehRapat(m)) return html`<${SubHeader} title="Rapat Evaluasi Bulanan" /><div class="wrap"><${Empty} t="Lembar rapat evaluasi untuk Mudir dan Wadir." icon="clipboard" /></div>`;
   const nPerlu = evs.reduce((n, e) => n + (e && !e.gagal ? e.perhatian.length : 0), 0);
   return html`<${SubHeader} title="Rapat Evaluasi Bulanan" sub=${`Pondok ${p} · ${labelBulan(bulan)}`}
       right=${html`<button type="button" class="hdr-btn" aria-label="Unduh PDF" disabled=${!siap} onClick=${() => unduhRapat({ p, bulan, rg, daftar, evs, rapat })}><${Icon} n="download" s=${21} /></button>`}>

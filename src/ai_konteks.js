@@ -136,7 +136,7 @@ function bangunKonteks() {
       data: `${umum}\n\nDATA ANANDA:\n${dataSantriAI(s)}\nZiyadah bulan ini: ${pb.baris} baris (${L.fmtBaris(pb.baris)}), ${pb.hari} hari setor\nSetoran terakhir: ${set}\nIzin terakhir: ${iz}` };
   }
   const m = me(), rl = m.roles, peran = rl.map(x => L.ROLE_LABEL[x] || x).join(", "), list = santriLingkup(m), bl = r.t.slice(0, 7);
-  const semua = rl.includes("admin") || (L.mudirPondok(m) || []).length > 1, blok = [];
+  const semua = (L.mudirPondok(m) || []).length > 1, blok = [];
   const jad = L.jadwalAll().filter(j => j.guru === m.id).map(j => `${j.hari} ${L.jamById(j.jam).nama} ${L.mapelById(j.mapel).nama} kelas ${j.kelas}`).join("; ") || "-";
   const a = L.asramaOf(m.id), hq = L.halaqahOf(m.id);
   // Kurikulum: seluruh guru mapel & kelas; guru mapel: miliknya sendiri
@@ -148,7 +148,7 @@ function bangunKonteks() {
   } else if (rl.includes("guru_mapel") || (m.ajar || []).length) {
     blok.push(blokGuruMapel([m], r), blokKelas([...new Set((m.ajar || []).map(([, k]) => k))], (mp, k) => (m.ajar || []).some(([x, y]) => x === mp && y === k)));
   }
-  // Tahfidz: seluruh halaqah untuk Wadir Tahfidz/Mudir/Admin; guru tahfidz: halaqahnya
+  // Tahfidz: seluruh halaqah untuk Wadir Tahfidz/Mudir; guru tahfidz: halaqahnya
   if (semua || rl.includes("wadir_tahfidz")) blok.push(blokHalaqah(L.HALAQAH, r));
   else if (hq) blok.push(blokHalaqah([hq], r));
   // Kesantrian & asrama
@@ -156,7 +156,7 @@ function bangunKonteks() {
   else if (rl.includes("wadir_kesantrian")) { const ok = s => !m.pondok || L.pondokOfSantri(s) === m.pondok; blok.push(blokAsrama(L.ASRAMA.filter(x => !m.pondok || x.pondok === m.pondok), r), blokKesantrian(ok, r)); }
   else if (a) { const ids = new Set(L.santriAsrama(a.id).map(s => s.id)); blok.push(blokAsrama([a], r), blokKesantrian(s => ids.has(s.id), r)); }
   if (!semua && !rl.includes("wadir_kurikulum")) blok.push(blokIzinGuru(r, g => g === m.id));
-  const lingkup = semua ? "seluruh pondok" : [rl.includes("wadir_kurikulum") && "seluruh guru mapel & kelas", rl.includes("wadir_tahfidz") && "seluruh halaqah", rl.includes("wadir_kesantrian") && `kesantrian pondok ${m.pondok || "semua"}`, a && `asrama ${a.nama}`, hq && hq.nama, (m.ajar || []).length && "kelas yang diampu"].filter(Boolean).join(", ");
+  const lingkup = semua ? "seluruh pondok" : [rl.includes("admin") && "data administrasi (santri, akun, asrama, kelas)", rl.includes("wadir_kurikulum") && "seluruh guru mapel & kelas", rl.includes("wadir_tahfidz") && "seluruh halaqah", rl.includes("wadir_kesantrian") && `kesantrian pondok ${m.pondok || "semua"}`, a && `asrama ${a.nama}`, hq && hq.nama, (m.ajar || []).length && "kelas yang diampu"].filter(Boolean).join(", ");
   return { peran, nama: m.nama,
     aturan: `Pengguna adalah ustadz/pengurus pondok dengan akses: ${lingkup || "terbatas"}. Jawab memakai data di bawah: data itu adalah isi aplikasi yang memang boleh dilihat akun ini, jadi JANGAN berkata datanya tidak tersedia bila ada di bawah. Saat ditanya siapa yang perlu perhatian (guru atau santri), urutkan dari yang terendah dan sebutkan angkanya beserta periodenya. Bila suatu data benar-benar tidak ada di bawah, katakan terus terang lalu tunjukkan menu aplikasi yang tepat.`,
     data: `${umum}\nAkun: ${m.nama} (${peran}) · Asrama binaan: ${a ? a.nama : "-"} · Halaqah: ${hq ? hq.nama : "-"} · Jadwal mengajar: ${jad}\n\n${blok.filter(Boolean).join("\n\n")}\n\nDATA ${list.length} SANTRI DALAM LINGKUP AKUN (nama | kelas | asrama | halaqah | hafalan | ziyadah bulan ini | capaian semester | hadir halaqah semester | mutaba'ah semester | poin pelanggaran):\n${list.map(s => barisSantri(s, bl)).join("\n")}` };

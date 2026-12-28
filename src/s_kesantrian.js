@@ -31,7 +31,7 @@ export function Kesantrian({ pondok }) {
   const iz = L.izinAktif().filter(i => inPondok(p, i.santri));
   const lambat = iz.filter(L.terlambat);
   const bln = L.today().slice(0, 7), bap = aksesBap() ? all("bap").filter(b => inPondok(p, b.santri) && (b.tanggal || "").startsWith(bln)) : { length: bapRentang(p ? [p] : null, { dari: bln + "-01", sampai: L.today() }).n };
-  const ro = !me().adminPenuh && (!p || !me().roles.includes("wadir_kesantrian"));
+  const ro = !p || !me().roles.includes("wadir_kesantrian");
   const aju = ajuanMenunggu().filter(a => inPondok(p, a.santri)).length; // v19.8 pengajuan izin wali lewat aplikasi
   // v19.8 satu arti "sedang sakit" (L.sakitAktif); catatan > 7 hari tanpa tanda sembuh perlu dikonfirmasi
   const sakit = [...new Set(all("kesehatan").filter(r => inPondok(p, r.santri)).map(r => r.santri))].map(id => L.sakitAktif(id)).filter(Boolean), cekSakit = sakit.filter(L.sakitPerluKonfirmasi).length;

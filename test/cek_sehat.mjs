@@ -18,7 +18,8 @@ S.data.staffEdit = { m1: { nama: "Musyrif", roles: ["musyrif"] } };
 S.data.asramaEdit = { a1: { musyrif: "m1" } };
 segarkanTampilan();
 const SANTRI = L.santriList();
-cek("peran pendengar sama dengan sehat_data", PERAN_KOL.cekSehat, SD.PERAN_SEHAT);
+// v21.3 Admin memuat datanya di latar (rekap pimpinan) tetapi tidak memegang layarnya
+cek("peran pendengar = pemegang layar + Admin", PERAN_KOL.cekSehat, ["admin", ...SD.PERAN_SEHAT]);
 cek("bulanGeser -1 Jan", SD.bulanGeser("2027-01", -1), "2026-12"); cek("bulanGeser +1 Des", SD.bulanGeser("2026-12", 1), "2027-01"); cek("geser -13", SD.bulanGeser("2026-12", -13), "2025-11");
 cek("akhirBulan Feb 2028", SD.akhirBulan("2028-02"), "2028-02-29"); cek("akhirBulan Des", SD.akhirBulan("2026-12"), "2026-12-31");
 cek("labelBulan", SD.labelBulan("2026-12"), "Desember 2026");
