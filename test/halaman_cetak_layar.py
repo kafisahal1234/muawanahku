@@ -7,7 +7,7 @@ import sitecustomize as SC
 O = Path(__file__).parent / "out"; O.mkdir(parents=True, exist_ok=True)
 URL = "http://localhost:8765/index.html"
 # kitab: (halaman cetak pertama, terakhir, n fasal yang mulai di tengah/awal halaman, halaman cetaknya, jumlah fasal)
-KITAB = {"ajurumiyah": (5, 23, 2, 6, 29), "waraqat": (7, 31, 5, 13, 22)}
+KITAB = {"ajurumiyah": (5, 23, 2, 6, 29), "waraqat": (7, 31, 5, 13, 22), "jazariyah": (7, 23, 9, 17, 17)}
 salah, err = [], []
 def cek(n, ok, ket=""):
     if not ok: salah.append(n); print("GAGAL", n, str(ket)[:200])
@@ -32,7 +32,7 @@ with sync_playwright() as p:
             g.screenshot(path=str(O / f"cetak_{t}_baca.png"))
             if nama == "hp": print("ISI", k, hn, " | ".join(hal.first.inner_text().split("\n"))[:600])
             hal.first.locator("button", has_text="Terjemahkan").click(); g.wait_for_timeout(700)
-            cek(t + " terjemah tampil", hal.first.locator(".mk-tr").count() > 0 and hal.first.locator(".mk-ar").count() > 0)
+            cek(t + " terjemah tampil", hal.first.locator(".mk-tr").count() > 0 and hal.first.locator(".mk-ar, .mk-bait").count() > 0)
             g.screenshot(path=str(O / f"cetak_{t}_terjemah.png"))
             cek(t + " tidak meluber", g.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"))
             if w < 1000:

@@ -951,3 +951,5 @@ v9.38 juga: menu **saling terhubung** — hasil Sambung Ayat → Al-Qur'an / taf
 **v22.1 (29 Des 2026)**, Al-Waraqat berhalaman cetak: 25 halaman, hal. 7-31, tahqiq Al-'Abd (nomor halaman sama pada dua teks OpenITI, JK000308 dan Shamela 6297). Uji layar ikut memeriksanya.
 
 **v22.2 Ihya' Kitab Amar Ma'ruf Nahi Munkar; Ihya' lengkap 40 kitab** (54 halaman, n 2009–2062; bagian `amr0`–`amr4`, `am01`–`am11`).
+
+**v22.3 (29 Des 2026)**, Muqaddimah Al-Jazariyah berhalaman cetak: 17 halaman, hal. 7-23, Dar Al-Mughni 2001 (Shamela 12093). Bait tidak pernah dipotong.
