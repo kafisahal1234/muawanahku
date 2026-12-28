@@ -282,7 +282,7 @@ class _PilihState extends State<_Pilih> {
                   const SizedBox(height: 2),
                   if (satu) BarisBintang(bintangSambung(x.s, x.b.first.i, m), s: 19) else Text('$sudah dari ${x.b.length} bagian selesai', style: const TextStyle(fontSize: 14, color: Warna.redup)),
                   const SizedBox(height: 5),
-                  Row(spacing: 4, children: [
+                  Wrap(spacing: 4, runSpacing: 4, children: [
                     for (var c = 0; c < 3; c++)
                       Container(
                         width: 24,

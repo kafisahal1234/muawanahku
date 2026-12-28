@@ -177,6 +177,15 @@ class _TombolKuisState extends State<TombolKuis> {
   }
 }
 
+/// Isi yang membesar atau mengecil halus; langsung berganti bila gerak dikurangi di HP.
+class Mekar extends StatelessWidget {
+  const Mekar({super.key, required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => MediaQuery.disableAnimationsOf(context) ? child : AnimatedSize(duration: const Duration(milliseconds: 230), alignment: Alignment.topCenter, child: child);
+}
+
 /// Bidang yang mengecil sedikit saat ditekan (kartu tema, pintu, ubin).
 class TekanKuis extends StatefulWidget {
   const TekanKuis({super.key, required this.ketuk, required this.child, this.label});

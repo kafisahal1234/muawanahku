@@ -39,6 +39,8 @@ void main() {
   }
 
   Future<void> ketuk(WidgetTester t, Finder f, [int n = 8]) async {
+    if (f.evaluate().isEmpty) await t.drag(find.byType(CustomScrollView).last, const Offset(0, -420));
+    await t.pump();
     await t.ensureVisible(f);
     await t.pump(const Duration(milliseconds: 50));
     await t.tap(f);

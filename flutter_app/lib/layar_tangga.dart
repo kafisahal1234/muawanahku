@@ -124,9 +124,7 @@ class _TanggaJuaraState extends State<TanggaJuara> {
             ),
           ),
         ),
-        AnimatedSize(
-          duration: gerak(context, 240),
-          alignment: Alignment.topCenter,
+        Mekar(
           child: !ini ? const SizedBox(width: double.infinity) : Column(children: [for (final x in l) _anak(x, identical(x, kini), w), const SizedBox(height: 8)]),
         ),
       ]),

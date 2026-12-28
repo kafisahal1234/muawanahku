@@ -646,9 +646,7 @@ class _BukaState extends State<_Buka> {
                       setState(() => b.add(i));
                       if (b.length == l.length) widget.p.selesai('Semuanya sudah kamu buka.');
                     },
-              child: AnimatedSize(
-                duration: gerak(context, 220),
-                alignment: Alignment.topCenter,
+              child: Mekar(
                 child: Padding(
                   padding: const EdgeInsets.all(14),
                   child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
