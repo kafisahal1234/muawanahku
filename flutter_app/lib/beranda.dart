@@ -295,7 +295,7 @@ IsiBeranda susunBeranda(BahanBeranda b) {
 
   // ---- cek kesehatan bulanan
   if (r.any(const ['musyrif', 'petugas_kesehatan', 'wadir_kesantrian'].contains)) {
-    final semua = r.contains('admin') || r.contains('petugas_kesehatan') || (r.contains('wadir_kesantrian') && (b.pondok ?? '').isEmpty);
+    final semua = r.contains('petugas_kesehatan') || (r.contains('wadir_kesantrian') && (b.pondok ?? '').isEmpty);
     final lingkup = [
       for (final s in santri)
         if (semua || (r.contains('wadir_kesantrian') && pondokSantri(s) == b.pondok) || (r.contains('musyrif') && asr != null && s['asrama'] == asr['id'])) s
@@ -373,7 +373,7 @@ IsiBeranda susunBeranda(BahanBeranda b) {
       for (final i in b.izinGuru.values)
         if (i['tanggal'] == tgl && '${i['pengganti'] ?? ''}'.isEmpty)
           if (jadwal.any((j) => j['guru'] == i['guru']) || b.halaqah.any((h) => h['guru'] == i['guru']))
-            if (r.contains('mudir') || r.contains('admin') || (r.contains('wadir_tahfidz') && b.halaqah.any((h) => h['guru'] == i['guru'])) || (r.contains('wadir_kurikulum') && ((b.staf[i['guru']]?['ajar'] as List?) ?? const []).isNotEmpty)) i
+            if (r.contains('mudir') || (r.contains('wadir_tahfidz') && b.halaqah.any((h) => h['guru'] == i['guru'])) || (r.contains('wadir_kurikulum') && ((b.staf[i['guru']]?['ajar'] as List?) ?? const []).isNotEmpty)) i
     ];
     if (iz.isNotEmpty) out.add(Tugas('${iz.length} ustadz izin belum ada pengganti', iz.take(3).map((i) => namaStaf(i['guru'])).join(' · '), '98.00', tujuan: 'Rekap izin guru'));
   }

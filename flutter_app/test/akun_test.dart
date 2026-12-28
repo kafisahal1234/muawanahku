@@ -29,7 +29,7 @@ void main() {
       return;
     }
     final s = data['staffEdit']![id]!;
-    Data.aktif = Pengguna(id: id, wali: false, nama: '${s['nama']}', keterangan: 'Ustadz', menu: const [], tab: const [], peran: peranLayar([for (final r in s['roles'] as List) '$r']), pondok: s['pondok'] as String?, ajar: const []);
+    Data.aktif = Pengguna(id: id, wali: false, nama: '${s['nama']}', keterangan: 'Ustadz', menu: const [], tab: const [], peran: [for (final r in s['roles'] as List) '$r'], pondok: s['pondok'] as String?, ajar: const []);
   }
 
   setUp(() async {

@@ -11,7 +11,6 @@ import 'package:muawanahqu/layar_master.dart';
 import 'package:muawanahqu/layar_situs.dart';
 import 'package:muawanahqu/layar_tahun.dart';
 import 'package:muawanahqu/logika.dart';
-import 'package:muawanahqu/menu.dart';
 import 'package:muawanahqu/tema.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -31,7 +30,7 @@ void main() {
       'infaq': {'i1': {'nama': 'Contoh', 'sembunyi': true, 'jml': 50000, 'ts': 1802400000000, 'peran': 'tamu', 'status': 'baru', 'hp': '', 'email': '', 'ket': ''}},
     });
     final s = L.staf('khanza')!;
-    Data.aktif = Pengguna(id: 'khanza', wali: false, nama: '${s['nama']}', keterangan: '', menu: const [], tab: const [], peran: peranLayar(L.peran(s)), ajar: L.ajar(s));
+    Data.aktif = Pengguna(id: 'khanza', wali: false, nama: '${s['nama']}', keterangan: '', menu: const [], tab: const [], peran: L.peran(s), ajar: L.ajar(s));
   });
 
   Future<void> jalan(WidgetTester t, [int n = 8]) async {

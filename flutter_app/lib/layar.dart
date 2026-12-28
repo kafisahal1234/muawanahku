@@ -249,7 +249,7 @@ class _LayarUtamaState extends State<LayarUtama> {
   void _belum(String nama) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => LayarBelumDipindah(nama: nama)));
 
   void _buka(String menu) {
-    final r = widget.p.peran, yayasan = r.contains('yayasan') && !r.contains('mudir'), hanyaMudir = r.contains('mudir') && !r.contains('admin');
+    final r = widget.p.peran, yayasan = r.contains('yayasan') && !r.contains('mudir'), hanyaMudir = r.contains('mudir');
     final yy = yayasan && !widget.p.wali ? const ['Tahfidz', 'Kurikulum', 'Kesantrian', 'Ustadz & Guru'].indexOf(menu) : -1;
     if (yy >= 0) {
       _pergi(LayarYayasan(menu: yy));

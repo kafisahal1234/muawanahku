@@ -33,7 +33,6 @@ bool bisaMenilai(Dok p, Dok x) {
   if (_punya(x, 'mudir')) return _punya(p, 'yayasan') || (_punya(p, 'mudir') && !ada(p['mudirPondok']) && ada(x['mudirPondok']));
   final ps = pondokStaf(x);
   if (_punya(p, 'mudir')) return !ada(p['mudirPondok']) || ps.isEmpty || ps.contains(p['mudirPondok']);
-  if (_punya(p, 'admin')) return true;
   if (L.peran(x).any((r) => r.startsWith('wadir_'))) return false;
   if (_punya(p, 'wadir_tahfidz') && _punya(x, 'guru_tahfidz')) return true;
   if (_punya(p, 'wadir_kesantrian') && _punya(x, 'musyrif') && (!ada(p['pondok']) || L.asramaDari(x['id'])?['pondok'] == p['pondok'])) return true;
@@ -41,7 +40,7 @@ bool bisaMenilai(Dok p, Dok x) {
 }
 
 List<Dok> stafDinilai() => [for (final g in L.daftarStaf) if (g['nonaktif'] != true && !_punya(g, 'yayasan') && !(L.peran(g).isNotEmpty && L.peran(g).every((r) => r == 'petugas_kesehatan'))) g];
-bool lihatSemuaKinerja(Dok s) => _punya(s, 'yayasan') || _punya(s, 'admin') || (_punya(s, 'mudir') && !ada(s['mudirPondok']));
+bool lihatSemuaKinerja(Dok s) => _punya(s, 'yayasan') || (_punya(s, 'mudir') && !ada(s['mudirPondok']));
 List<Dok> kinerjaTerlihat(Dok s) => lihatSemuaKinerja(s) ? stafDinilai() : [for (final x in stafDinilai()) if (bisaMenilai(s, x)) x];
 List<Dok> apresiasiKe(Object? id) => [for (final a in L.all('kinerjaApresiasi')) if (a['ke'] == id) a]..sort((a, b) => (angka(b['ts']) ?? 0).compareTo(angka(a['ts']) ?? 0));
 

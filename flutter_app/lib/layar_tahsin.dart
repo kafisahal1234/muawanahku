@@ -14,8 +14,8 @@ const nilaiTahsin = {'L': 'Lancar', 'KL': 'Kurang lancar', 'U': 'Ulang'};
 
 bool _peran(List<String> p) => Data.aktif!.peran.any(p.contains);
 bool get bolehUjiIqra => _peran(['wadir_tahfidz']);
-bool get _bolehAtur => _peran(['wadir_tahfidz', 'admin']);
-bool get _bolehSemua => _peran(['mudir', 'wadir_tahfidz', 'admin']);
+bool get _bolehAtur => _peran(['wadir_tahfidz']);
+bool get _bolehSemua => _peran(['mudir', 'wadir_tahfidz']);
 String get namaPenguji {
   final n = [for (final g in L.daftarStaf) if (L.peran(g).contains('wadir_tahfidz')) L.pendek(g['id'])].join(' / ');
   return n.isEmpty ? 'Wadir Tahfidz' : n;

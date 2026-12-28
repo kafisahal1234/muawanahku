@@ -263,9 +263,9 @@ class Data {
         // menu yang sudah ada di tab bawah tidak diulang di Beranda
         menu: [for (final m in menuStaf(peran, mengajar, mapel: mapel)) if (!(m.label == 'Tim' && tab.contains('Tim')) && !(m.label == 'Kalender' && tab.contains('Kalender')) && !(m.label == 'Data Master' && tab.contains('Data Master'))) m],
         tab: tab,
-        peran: peranLayar(peran), // Admin memegang kewenangan pimpinan di layar, sama dengan penuhkan() di web
+        peran: peran,
         pondok: d['pondok'] as String?,
-        mudirPondok: peran.contains('admin') ? null : d['mudirPondok'] as String?,
+        mudirPondok: d['mudirPondok'] as String?,
         ajar: [
           for (final a in (d['ajar'] as List? ?? const []))
             if (a is List && a.length > 1) ('${a[0]}', '${a[1]}') else if (a is Map && a['_arr'] is List) ('${(a['_arr'] as List)[0]}', '${(a['_arr'] as List)[1]}')
@@ -390,7 +390,7 @@ class Data {
   }
 
   /// Peran yang boleh mengoreksi isian orang lain (PENGAWAS di src/s_koreksi.js).
-  static const _pengawas = ['mudir', 'admin', 'wadir_tahfidz', 'wadir_kurikulum', 'wadir_kesantrian'];
+  static const _pengawas = ['mudir', 'wadir_tahfidz', 'wadir_kurikulum', 'wadir_kesantrian'];
   /// Riwayat perubahan satu data (mk_log), terbaru dulu. Kolom 'id' tetap id data yang diubah.
   static Future<List<Dok>> jejakData(String col, String id) async {
     if (Toko.i._uji) return [for (final d in L.all('log')) if (d['id'] == id && d['col'] == col) d];
@@ -575,7 +575,7 @@ class Data {
         ..mutabaah = {for (var i = 0; i < anggota.length; i++) if (isi[i] != null) '${anggota[i]}_$tgl': isi[i]!}
         ..khidmah = await satu('mk_khidmah', '${p.id}_$tgl');
     }
-    if (p.peran.any(const ['admin', 'wadir_kesantrian', 'musyrif', 'petugas_kesehatan'].contains)) {
+    if (p.peran.any(const ['wadir_kesantrian', 'musyrif', 'petugas_kesehatan'].contains)) {
       b.cekSehat = await baca(_db.collection('mk_cekSehat').where('bulan', isEqualTo: tgl.substring(0, 7)));
     }
     return susunBeranda(b);

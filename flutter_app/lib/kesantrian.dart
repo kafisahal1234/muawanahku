@@ -97,8 +97,8 @@ bool dalamPondok(String? p, Object? sid) {
 String pondokSaya() => Data.aktif!.pondok ?? '${L.asramaDari(Data.aktif!.id)?['pondok'] ?? '29'}';
 
 /// Rincian BAP: pimpinan bidang dan wali asrama santri itu. Mudir dan Yayasan hanya rekap.
-bool bolehBap(Dok? s) => s != null && (Data.aktif!.peran.any(const ['admin', 'wadir_kesantrian', 'wadir_tahfidz', 'wadir_kurikulum'].contains) || L.asrama(s['asrama'])?['musyrif'] == Data.aktif!.id);
-bool get aksesBap => Data.aktif!.peran.any(const ['admin', 'wadir_kesantrian', 'wadir_tahfidz', 'wadir_kurikulum', 'musyrif'].contains);
+bool bolehBap(Dok? s) => s != null && (Data.aktif!.peran.any(const ['wadir_kesantrian', 'wadir_tahfidz', 'wadir_kurikulum'].contains) || L.asrama(s['asrama'])?['musyrif'] == Data.aktif!.id);
+bool get aksesBap => Data.aktif!.peran.any(const ['wadir_kesantrian', 'wadir_tahfidz', 'wadir_kurikulum', 'musyrif'].contains);
 bool bolehPutusIzin(Dok s) {
   final a = Data.aktif!, p = L.pondokSantriDok(s);
   return (a.peran.contains('wadir_kesantrian') && (a.pondok == null || a.pondok == p)) || (L.mudirPondok(a.peran, a.mudirPondok)?.contains(p) ?? false);

@@ -37,6 +37,11 @@ Terakhir dicek ringan: `8601c7f9`, gagal di 5 tes. Penyebabnya sudah dibetulkan 
 | Akun, Keamanan, Kunci aplikasi, Riwayat input, Bantuan, Penyimpanan, Penilaian (`lib/layar_akun.dart`, `layar_bantuan.dart`, `kunci.dart`, `email_sandi.dart`) | Ditulis, belum pernah dikompilasi, belum ada tesnya |
 | Tanda Tangan, Info Pondok, Notifikasi, Pengumuman, Kabar (termasuk Momen Ananda dan Akun yang disembunyikan), Saran & survei sisi pimpinan, Alumni, Cari, Games Islami, mode gelap, bahasa | Belum ada (tombolnya membuka penjelasan "belum dipindahkan") |
 
+**Beda yang disengaja dari web: akun Admin** (Kafi, 28 Des 2026: "Untuk akun admin tidak pegang semua menu2 role Wadir ya. Cukup cakupan admin dan administrasi aja dl"). `peranLayar()` dihapus; Admin tidak lagi otomatis Mudir + Wadir.
+- Tetap di Admin: Data Master (santri, akun, akhir tahun dan arsip, asrama, halaqah, kelas, data awal dan target hafalan, poster, slogan, tamu, ulasan, infaq, pantauan aplikasi, riwayat perubahan, laporan konten), Kalender, Infaq, Tim, Data Alumni, Info Pondok, Pengumuman, kelola kitab dan kajian, saran wali, menu ibadah.
+- Dilepas: Pantauan Santri, Tahfidz, Pengelolaan Tahfidz, Ujian Iqro', Kurikulum, Kesantrian (izin, BAP, cek kesehatan), Rapor, Hari Ini, Laporan, Kinerja, mengatur pengganti guru, menyetujui silabus, mengoreksi isian orang lain.
+- Akun yang juga Mudir, Wadir, guru, atau wali asrama tetap mendapat menu peran itu. `firestore.rules` dan web belum diubah.
+
 Sengaja ditunda, sebutkan jujur bila ditanya: unduhan PDF/Excel/Word dan lembar cetak, fitur AI, cetak piagam, Rapat Evaluasi, notifikasi saat aplikasi tertutup, PDF buku unggahan, penambahan poster/video oleh Admin, mode tamu.
 
 ## Urutan berikutnya

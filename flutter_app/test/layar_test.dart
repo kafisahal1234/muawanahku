@@ -30,7 +30,6 @@ import 'package:muawanahqu/layar_tahsin.dart';
 import 'package:muawanahqu/layar_tahun.dart';
 import 'package:muawanahqu/layar_ujian.dart';
 import 'package:muawanahqu/layar_yayasan.dart';
-import 'package:muawanahqu/menu.dart';
 import 'package:muawanahqu/pantau.dart';
 import 'package:muawanahqu/riwayat.dart';
 import 'package:muawanahqu/tema.dart';
@@ -57,7 +56,7 @@ void main() {
   void masuk(String id) {
     final s = data['staffEdit']![id]!;
     Data.aktif = Pengguna(
-      id: id, wali: false, nama: '${s['nama']}', keterangan: '', menu: const [], tab: const [], peran: peranLayar([for (final r in s['roles'] as List) '$r']), pondok: s['pondok'] as String?, mudirPondok: s['mudirPondok'] as String?,
+      id: id, wali: false, nama: '${s['nama']}', keterangan: '', menu: const [], tab: const [], peran: [for (final r in s['roles'] as List) '$r'], pondok: s['pondok'] as String?, mudirPondok: s['mudirPondok'] as String?,
       ajar: [for (final a in (s['ajar'] as List?) ?? const []) ('${(a as List)[0]}', '${a[1]}')],
     );
   }
