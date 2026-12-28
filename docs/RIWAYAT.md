@@ -929,3 +929,5 @@ v9.38 juga: menu **saling terhubung** — hasil Sambung Ayat → Al-Qur'an / taf
 **v20.10 Hari ini selebar penuh** (permintaan pengguna 27 Des 2026: "dibuat independen aja", "nggak usah ada muncul sampingnya", "nggak panjang terus bawahnya kosong"): di HP, Ayat, Doa, dan Kalam (`KartuHariIni({ geser })`, `src/hariini.js`) masing-masing selebar penuh dan tetap bisa digeser. Tinggi `.hi-rak` mengikuti isi yang tampil (`pasTinggi`); bagian di bawahnya bergerak dengan `transform`. Uji: `test/beranda_hp.py` (baris HARIINI).
 
 **v21.1 Integrasi verifikasi Google AdSense** (28 Des 2026): kode AdSense dipasang di template halaman utama (`build.py`) agar ikut terbit setiap kali situs dibangun. Peninjauan dan persetujuan situs tetap dilakukan oleh Google.
+
+**v21.2 Berkas ads.txt untuk Google AdSense** (28 Des 2026): `ads.txt` diterbitkan di akar situs dan mencantumkan ID penayang dari AdSense. Kode di halaman utama memakai ID penayang yang sama. Google tetap menentukan peninjauan dan penayangan iklan.
