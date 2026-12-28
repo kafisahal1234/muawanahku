@@ -22,6 +22,7 @@ void main() {
     Berkas.sumberUji = dariRepo;
     await IsiKuis.muat();
     Data.aktif = null;
+    Toko.i.isiUji({});
     L.tglUji = '2027-01-11';
     await MainKuis.ulang();
   });

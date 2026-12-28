@@ -558,10 +558,11 @@ String pujiKuis(int i, int run) => run >= 3 ? 'MasyaAllah, $run benar beruntun' 
 
 /// Kaki sesudah menjawab: benar atau belum, penjelasan, sumber, dan tombol lanjut.
 class KakiKuis extends StatelessWidget {
-  const KakiKuis({super.key, required this.ok, required this.judul, required this.lanjut, required this.teksLanjut, this.kanan = '', this.isi = '', this.sumber = '', this.ayat});
+  const KakiKuis({super.key, required this.ok, required this.judul, required this.lanjut, required this.teksLanjut, this.kanan = '', this.isi = '', this.sumber = '', this.ayat, this.tambahan});
   final bool ok;
   final String judul, kanan, isi, sumber, teksLanjut;
   final (int, int)? ayat;
+  final Widget? tambahan;
   final VoidCallback lanjut;
 
   @override
@@ -588,6 +589,7 @@ class KakiKuis extends StatelessWidget {
               if (isi.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 4), child: Text(isi, style: const TextStyle(fontSize: 16, height: 1.5))),
               if (sumber.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 5), child: Text(sumber, style: const TextStyle(fontSize: 13.5, height: 1.4, color: Warna.redup))),
               if (ayat case (final s, final a)) Align(alignment: Alignment.centerLeft, child: Padding(padding: const EdgeInsets.only(top: 10), child: TombolAyat(s, a, label: 'Dengarkan lanjutannya'))),
+              if (tambahan != null) Padding(padding: const EdgeInsets.only(top: 10), child: tambahan),
               const SizedBox(height: 14),
               TombolKuis(teksLanjut, key: const Key('kuis-lanjut'), ketuk: lanjut),
             ]),

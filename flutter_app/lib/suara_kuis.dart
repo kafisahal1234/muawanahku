@@ -37,7 +37,7 @@ abstract final class SuaraKuis {
   /// Ayat yang sedang dibacakan qari.
   static final ayatMain = ValueNotifier<(int, int)?>(null);
 
-  static bool get _uji => Berkas.sumberUji != null;
+  static bool get _uji => Berkas.uji;
 
   // ---------- pilihan ----------
   static Map<String, Object?> get pilihan => {..._bawaan, ...Hp.peta(_kunci)};

@@ -38,6 +38,8 @@ abstract final class Berkas {
     return d;
   }
 
+  static bool get uji => sumberUji != null;
+
   static Future<File> _file(String alamat) async => File('${(await folder()).path}/${alamat.replaceAll('/', '_')}');
 
   static Future<bool> ada(String alamat) async => _json.containsKey(alamat) || (sumberUji == null && (await _file(alamat)).existsSync());
