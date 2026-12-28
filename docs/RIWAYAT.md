@@ -941,3 +941,5 @@ v9.38 juga: menu **saling terhubung** — hasil Sambung Ayat → Al-Qur'an / taf
 **v21.6 Ihya' Kitab an-Niyyah wal-Ikhlas wash-Shidq lengkap** (27 halaman, n 1879–1905; bagian `niy1`, `jk01`–`jk16`, sumber JK000001, potongan `potong_jk17.txt`). Berikutnya Kitab al-Muraqabah wal-Muhasabah (n mulai 1906).
 
 **v21.7 Ihya' Kitab al-Muraqabah wal-Muhasabah lengkap** (18 halaman, n 1906–1923; bagian `mur1`, `jl01`–`jl13`, sumber JK000001, potongan `potong_jk18.txt`). Berikutnya Kitab at-Tafakkur (n mulai 1924).
+
+**v21.8 Ihya' Kitab at-Tafakkur lengkap** (24 halaman, n 1924–1947; bagian `taf1`, `tf01`–`tf07`, sumber JK000001, potongan `potong_jk19.txt`). Berikutnya Kitab Dzikrul Maut (n mulai 1948).
