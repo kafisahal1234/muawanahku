@@ -4,9 +4,8 @@ import 'package:flutter/material.dart';
 import 'bagian.dart';
 import 'data.dart';
 import 'gaya.dart';
-import 'layar.dart';
+import 'layar_biodata_asrama.dart';
 import 'layar_ceklis.dart';
-import 'layar_kesantrian.dart';
 import 'layar_mutabaah.dart';
 import 'layar_rekap.dart';
 import 'layar_sehat.dart';
@@ -49,8 +48,6 @@ class _LayarAsramaState extends State<LayarAsrama> {
     if (mounted) _muat();
   }
 
-  void _belum(String n) => _buka(LayarBelumDipindah(nama: n));
-
   Widget _angka(String label, String nilai, Color warna) => Expanded(
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
@@ -85,8 +82,8 @@ class _LayarAsramaState extends State<LayarAsrama> {
           Ubin(label: 'Ceklis Musyrif', ikon: 'clipboard', warna: 'emerald', angka: k == null ? 0 : k.total - k.selesai.length, ketuk: () => _buka(const LayarCeklis())),
           if (!wadir) Ubin(label: 'Izin & Catatan', ikon: 'door', warna: 'coral', angka: izin, ketuk: () => _buka(LayarIzinCatatan(asrama: a))),
           Ubin(label: 'Cek Kesehatan', ikon: 'sehat', warna: 'teal', ketuk: () => _buka(LayarCekSehat(asrama: a.id))),
-          Ubin(label: 'Biodata Santri', ikon: 'user', warna: 'blue', ketuk: () => _belum('Biodata Santri')),
-          Ubin(label: 'Ringkasan ke Wali', ikon: 'grafik', warna: 'green', ketuk: () => _belum('Ringkasan ke Wali')),
+          Ubin(label: 'Biodata Santri', ikon: 'user', warna: 'blue', ketuk: () => _buka(const LayarBiodataAsrama())),
+          Ubin(label: 'Ringkasan ke Wali', ikon: 'grafik', warna: 'green', ketuk: () => _buka(const LayarKirimRingkas())),
           Ubin(label: 'Rekap Asrama', ikon: 'chart', warna: 'purple', ketuk: () => _buka(LayarRekapAsrama(asrama: a.id))),
           Ubin(label: 'Riwayat & Koreksi', ikon: 'edit', warna: 'slate', ketuk: () => _buka(const LayarRiwayatModul(modul: 'asrama'))),
         ]),
