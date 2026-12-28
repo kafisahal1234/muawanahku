@@ -218,7 +218,7 @@ List<KelompokCari> cariSemua(String q, void Function(String) bukaMenu) {
   if (Tajwid.siap) add('tajwid', 'Tajwid', [for (final o in Tajwid.cariMateri(q).take(10)) HasilCari(o.b.materi[o.i].judul, o.b.judul, ke(() => LayarBabTajwid(id: o.b.id, materi: o.i)), ikon: Icons.menu_book_outlined)]);
   add('kitab', 'Kitab', [
     for (final k in Maktabah.kitab)
-      if (k.bisaDibaca && punyaKata('${k.judul} ${Maktabah.namaPengarang(k.pengarang)}', kata)) HasilCari(k.judul, Maktabah.namaPengarang(k.pengarang), ke(() => LayarInfoKitab(k: k.k)), ikon: Icons.auto_stories_outlined),
+      if (k.bisaDibaca && punyaKata('${k.k} ${k.judul} ${k.lengkapLatin} ${Maktabah.namaPengarang(k.pengarang)}', kata)) HasilCari(k.judul, Maktabah.namaPengarang(k.pengarang), ke(() => LayarInfoKitab(k: k.k)), ikon: Icons.auto_stories_outlined),
   ]);
   add('artikel', 'Artikel', [for (final a in ArtikelIslami.semua) if (punyaKata(a.judul, kata)) HasilCari(a.judul, 'Artikel Islami', (c) => bukaArtikel(c, a), ikon: Icons.article_outlined)].take(40).toList());
   add('video', 'Video', [for (final v in VideoIslami.semua) if (punyaKata(v.judul, kata)) HasilCari(v.judul, 'Video Islami', (c) => bukaVideo(c, v), ikon: Icons.play_circle_outline)].take(40).toList());
