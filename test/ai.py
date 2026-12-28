@@ -124,7 +124,7 @@ async def main():
         await pg.close()
         pg = await page(); await login(pg, "kaafi")
         await tile(pg, "Kurikulum"); await pg.wait_for_timeout(300); print("kurikulum tiles:", await pg.locator(".tile-lb").all_inner_texts())
-        await tile(pg, "Jadwal Mengajar"); await pg.wait_for_timeout(300); await pg.click(".up-cta"); await pg.wait_for_timeout(300)
+        await tile(pg, "Jadwal & Pengampu"); await pg.wait_for_timeout(300); await pg.click(".up-cta"); await pg.wait_for_timeout(300)
         await pg.click(".seg button:text-is('Tempel teks')"); await pg.fill("textarea", "Senin jam 1 kelas 7 fiqih"); await pg.click(".btn:has-text('Baca data')"); await pg.wait_for_selector(".imp-row", timeout=10000)
         print("jadwal:", [t.replace("\n", " | ") for t in await pg.locator(".imp-row").all_inner_texts()])
         await pg.screenshot(path="test/ai6_jadwal.png", full_page=True)
