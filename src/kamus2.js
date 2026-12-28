@@ -2461,7 +2461,7 @@ export const KAMUS2 = {
 "Teaching schedule",
 "جدول التدريس"
 ],
-"Jadwal mengajar disesuaikan di menu Kurikulum → Jadwal Mengajar.": [
+"Jadwal mengajar disesuaikan di menu Kurikulum → Jadwal & Pengampu.": [
 "The teaching schedule is adjusted in Curriculum → Teaching Schedule.",
 ""
 ],
