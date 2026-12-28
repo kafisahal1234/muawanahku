@@ -27,6 +27,7 @@ import 'layar_izin_guru.dart' show LayarIzinGuru;
 import 'layar_kalender.dart' show LayarKalender;
 import 'layar_kesantrian.dart';
 import 'layar_kitab.dart' show LayarInfoKitab;
+import 'layar_kuis.dart';
 import 'layar_kurikulum.dart' show LayarRanking, LayarRekapNilai;
 import 'layar_master.dart';
 import 'layar_biodata_asrama.dart' show LayarBiodataAsrama, LayarKirimRingkas;
@@ -140,6 +141,10 @@ List<_Hal> _halaman() {
     ('Target hafalan', 'juz semester', 'Data Master', () => const LayarTargetHafalan(), st(const ['admin', 'wadir_tahfidz'])),
     ('Peta hukum tajwid', 'bagan gambar nun mati sukun tanwin mim mad alif lam qalqalah ra idgham izhar ikhfa iqlab', 'Tajwid', () => const LayarPetaTajwid(), semua),
     ('Tasbih digital', 'hitung dzikir', 'Dzikir & Doa', () => const LayarTasbih(), semua),
+    ('Games Islami', 'kuis permainan main soal anak balita remaja', 'Beranda', () => const LayarKuis(), semua),
+    ('Kuis bersama', 'kuis islami soal baru senin rabu jumat skor', 'Games Islami', () => const LayarKuisBersama(), semua),
+    ('Kuis bertingkat', 'level tema fiqih tajwid berhitung hewan bahasa inggris', 'Games Islami', () => const LayarRakKuis(), semua),
+    ('Papan juara', 'peringkat poin pangkat lencana kuis', 'Games Islami', () => const LayarKuis(tab: 'juara'), semua),
     ('Belajar kitab tiap hari', 'target baca kuis safinah jazariyah maktabah santri', 'Fiqih & Kitab', () => const LayarPilihBelajar(), semua),
     ('Unduh suara murottal', 'qori offline', "Al-Qur'an", () => const LayarSuaraHp(), semua),
     ("Pengaturan Al-Qur'an", 'huruf mushaf tajwid warna', "Al-Qur'an", () => const LayarAturQuran(), semua),

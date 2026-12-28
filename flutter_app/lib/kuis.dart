@@ -267,8 +267,8 @@ List<SoalKuis> soalBersama(String putaran) => _bersama[putaran] ??= () {
     }();
 
 // ---------- tema ----------
-typedef Tema = ({String id, String n, int w, List<String> lv});
-const temaKuis = <Tema>[
+typedef TemaKuis = ({String id, String n, int w, List<String> lv});
+const temaKuis = <TemaKuis>[
   (id: 'fiqih', n: 'Fiqih', w: 0xFF0E6B5D, lv: ['Air dan najis', 'Wudhu, mandi, tayammum', 'Sholat', 'Puasa, zakat, jenazah', 'Haji dan jual beli']),
   (id: 'quran', n: "Al-Qur'an", w: 0xFF2A5F9E, lv: ['Mengenal surah', 'Sambung ayat: surah pendek', 'Juz dan jumlah ayat', 'Sambung ayat: Al-Fajr sampai Al-Bayyinah', 'Sambung ayat: awal Juz 30']),
   (id: 'tajwid', n: 'Tajwid', w: 0xFF8A5520, lv: ['Tempat keluar huruf', 'Tebal, tipis, memantul', 'Nun dan mim', 'Panjang mad', 'Berhenti dan lainnya']),
@@ -290,7 +290,7 @@ const temaKuis = <Tema>[
   (id: 'bekal', n: 'Bekal Hari Tua', w: 0xFF54683A, lv: ['Ibadah saat sakit dan lemah', 'Dzikir dan sholat malam', 'Orang tua dan kerabat', 'Takziah dan jenazah', 'Warisan dan wasiat']),
 ];
 const temaCampur = (id: 'campur', n: 'Campuran', w: 0xFF22495A, lv: <String>[]);
-Tema temaDari(String id) => temaKuis.where((t) => t.id == id).firstOrNull ?? temaCampur;
+TemaKuis temaDari(String id) => temaKuis.where((t) => t.id == id).firstOrNull ?? temaCampur;
 
 typedef Mode = ({String id, String n, int w});
 const modeKuis = <Mode>[(id: 'balita', n: 'Balita', w: 0xFFD9468A), (id: 'anak', n: 'Anak-anak', w: 0xFF0E7490), (id: 'remaja', n: 'Remaja', w: 0xFF5B4A9E), (id: 'dewasa', n: 'Dewasa', w: 0xFF8A5520)];
