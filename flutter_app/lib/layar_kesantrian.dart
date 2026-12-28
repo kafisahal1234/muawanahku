@@ -270,7 +270,7 @@ class LayarCatatKembali extends StatelessWidget {
       judul: 'Catat Kembali',
       bantuan: 'catatKembali',
       kol: const [...kolInduk, 'izin'],
-      sub: () => '${p == null ? 'Semua pondok' : 'Pondok $p'} · ${l().length} santri sedang izin',
+      sub: () => 'Pondok $p · ${l().length} santri sedang izin',
       kunciIsi: const Key('kembali-isi'),
       isi: (context) => [
         if (l().isEmpty)
