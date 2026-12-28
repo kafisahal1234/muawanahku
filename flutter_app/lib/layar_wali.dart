@@ -808,7 +808,7 @@ class _LayarBiodataAnandaState extends State<LayarBiodataAnanda> {
             Kartu(judul: 'Cara masuk aplikasi', anak: [BarisNilai('Username (NIS)', nisSantri(s).isEmpty ? 'NIS belum diisi Admin' : nisSantri(s)), BarisNilai('Kata sandi', kodeHitung(s)), Catatan(staf ? 'Kata sandi = nama panggilan + tanggal lahir. Berikan hanya kepada wali santri ini.' : 'Kata sandi = nama panggilan + tanggal lahir ananda.')]),
             Kartu(judul: 'Biodata', anak: [
               BarisNilai('Nama lengkap', '${s['nama']}'),
-              for (final k in kolom(s)) BarisNilai(biodata[k] ?? k, !ada(s[k]) ? 'Belum diisi' : k == 'lahir' ? L.fmtTgl('${s[k]}', false) : k.startsWith('hp') ? hpTampil(s[k]) : '${s[k]}'),
+              for (final k in LayarBiodataAnanda.kolom(s)) BarisNilai(biodata[k] ?? k, !ada(s[k]) ? 'Belum diisi' : k == 'lahir' ? L.fmtTgl('${s[k]}', false) : k.startsWith('hp') ? hpTampil(s[k]) : '${s[k]}'),
             ]),
             if (lain.isNotEmpty) Kartu(judul: 'Data tambahan dari pondok', anak: [for (final (a, b) in lain) BarisNilai(a, b)]),
             TombolUtama(key: const Key('ubah-biodata'), teks: staf ? 'Ubah biodata santri' : 'Ubah biodata ananda', ikon: Icons.edit_outlined, ketuk: () => buka<void>(context, LayarUbahBiodata(santri: widget.santri))),

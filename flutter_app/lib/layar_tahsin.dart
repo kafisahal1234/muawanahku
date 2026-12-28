@@ -171,7 +171,7 @@ class LayarTahsin extends StatelessWidget {
           else if (d.isNotEmpty)
             const KartuSelesai(judul: 'Semua santri tahsin sudah membaca hari ini', ket: 'Alhamdulillah'),
           if (kunci.isNotEmpty) Kartu(judul: 'Terkunci · menunggu ujian (${kunci.length})', anak: [for (final x in kunci) baris(x), const Catatan("Input Iqro' terbuka lagi setelah Wadir Tahfidz menyatakan lulus.")]),
-          if (sudah.isNotEmpty) Kartu(judul: 'Sudah hari ini (${sudah.length})', anak: [for (final x in sudah) baris(x), const Catatan('Salah input? Koreksi lewat Riwayat & Koreksi di menu Tahfidz.')]),
+          if (sudah.isNotEmpty) Kartu(judul: 'Sudah hari ini (${sudah.length})', anak: [for (final x in sudah) baris(x), const Catatan('Salah input? Koreksi lewat Akun, lalu Riwayat input saya.')]),
           if (bisa) TombolUtama(teks: 'Tambah santri ke Tahsin', ikon: Icons.add, garis: true, ketuk: () => _tambah(context, h)),
           const SizedBox(height: 12),
           const Catatan("Metode Iqro' karya KH. As'ad Humam: jilid 1–6 (±${L.iqraHal} halaman tiap jilid). Setelah lulus ujian Iqro' 6, santri naik ke bacaan Al-Qur'an. Ziyadah Iqro' dicatat di sini, tidak di Ziyadah hafalan."),
@@ -304,7 +304,7 @@ class _LayarTahsinIsiState extends State<LayarTahsinIsi> {
           return [
             KartuTahsin(x, aksi: e == null && _bolehAtur ? TextButton(key: const Key('atur-tahsin'), onPressed: () => _atur(context, x, t), child: const Text('Atur posisi / tingkat')) : null),
             if (e == null && u != null) _terakhir(u),
-            if (sudah != null && mode != 'ujian') Perhatian('Sudah ada catatan hari ini (${_bacaan(sudah)}). Menyimpan lagi menambah catatan baru; untuk memperbaiki pakai Riwayat & Koreksi.'),
+            if (sudah != null && mode != 'ujian') Perhatian('Sudah ada catatan hari ini (${_bacaan(sudah)}). Menyimpan lagi menambah catatan baru; untuk memperbaiki pakai Akun, lalu Riwayat input saya.'),
             if (bolehUjiIqra && !widget.ujian && !t.quran && t.jilid != null && e == null)
               Padding(padding: const EdgeInsets.only(bottom: 12), child: DeretPilih<String>(isi: [('baca', 'Bacaan harian'), ('ujian', "Ujian Iqro' ${t.jilid}")], nilai: mode, pilih: (v) => setState(() => mode = v))),
             if (mode == 'ujian')

@@ -78,15 +78,8 @@ class _LayarPantauanState extends State<LayarPantauan> {
           }(),
       ]),
       PilihPeriode(p: p),
-      Kartu(judul: 'Pelanggaran', kanan: Pil('$nBap', nada: nBap > 0 ? 'red' : 'green'), anak: [
+      if (aksesBap) Kartu(judul: 'Pelanggaran', kanan: Pil('$nBap', nada: nBap > 0 ? 'red' : 'green'), anak: [
         if (nBap == 0) const Text('Tidak ada pelanggaran pada periode ini.', style: TextStyle(color: Warna.redup)),
-        if (nBap > 0 && !aksesBap) ...[
-          BarisNilai('Ringan', '${r.ringan}'),
-          BarisNilai('Sedang', '${r.sedang}'),
-          BarisNilai('Berat', '${r.berat}'),
-          BarisNilai('Jumlah poin', '${r.poin}'),
-        ],
-        if (!aksesBap) const Catatan('Pimpinan menerima rekapnya. Nama dan rincian ada pada para Wadir.'),
         for (final b in semuaBap ? bap : bap.take(8))
           BarisDaftar(
             judul: '${s(b)!['nama']}',

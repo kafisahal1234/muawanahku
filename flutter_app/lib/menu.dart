@@ -35,7 +35,7 @@ List<Menu> menuStaf(List<String> r, bool mengajar, {List<String> mapel = const [
     add('users', 'Ustadz & Guru', 'blue');
   }
   if (r.contains('mudir')) {
-    add('users', 'Pantauan Santri', 'coral');
+    // Pantauan Santri sudah menjadi tab bawah Mudir, jadi tidak diulang di Beranda (web v21.4)
     add('bookopen', 'Tahfidz', 'emerald');
     add('calendar', 'Kurikulum', 'orange');
     add('shield', 'Kesantrian', 'coral');
