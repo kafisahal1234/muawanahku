@@ -198,7 +198,7 @@ self.addEventListener("notificationclick", e => {
 });
 """.replace("__PRA__", _json.dumps(["./app.%s.js" % JSH, "./app.%s.css" % CSSH, "./" + PAKET["harian"], "./" + PAKET["kuis"], "./" + PAKET["kitab"], "./" + PAKET["hadits"], "./" + PAKET["ihya"], "./huruf/naskh-400.woff2?v=" + HURUFV, "./huruf/naskh-700.woff2?v=" + HURUFV])))
 html = f"""<!DOCTYPE html>
-<html lang="id"><head><meta charset="utf-8"><script>(function(){{var m=/\\/kabar-([A-Za-z0-9_-]+)(\\.html)?$/.exec(location.pathname);if(m)history.replaceState(null,"",location.pathname.slice(0,m.index+1)+"#kabar="+m[1])}})()</script>
+<html lang="id"><head><meta charset="utf-8"><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3619267472675755" crossorigin="anonymous"></script><script>(function(){{var m=/\\/kabar-([A-Za-z0-9_-]+)(\\.html)?$/.exec(location.pathname);if(m)history.replaceState(null,"",location.pathname.slice(0,m.index+1)+"#kabar="+m[1])}})()</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="light"><meta name="theme-color" content="#0B5D3B">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="MuawanahQu">
@@ -211,6 +211,7 @@ html = f"""<!DOCTYPE html>
 <style>.mq-muat{{position:fixed;inset:0;z-index:89;background:radial-gradient(90% 60% at 50% 35%,rgba(242,197,94,.28),transparent 60%),linear-gradient(160deg,#12804F,#0B5D3B 55%,#063D27)}}</style></head>
 <body><script>addEventListener("beforeinstallprompt",function(e){{e.preventDefault();window.__mqPasang=e}},{{once:true}})</script><div id="mq-muat" class="mq-muat"></div><div id="root"></div><script src="app.{JSH}.js"></script></body></html>"""
 open("dist/index.html", "w").write(html)
+shutil.copy("ads.txt", "dist/ads.txt")
 # v8.94 alamat yang tidak ada: tautan kabar yang halamannya sudah dihapus/belum dibuat tetap dibuka di aplikasi
 open("dist/404.html", "w").write("""<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MuawanahQu</title><meta name="robots" content="noindex">
 <script>var m=/\\/kabar-([A-Za-z0-9_-]+)(\\.html)?$/.exec(location.pathname);if(m)location.replace("/#kabar="+m[1])</script>
