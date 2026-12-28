@@ -6,7 +6,7 @@ import { get, put, toast } from "./store.js";
 import * as L from "./logic.js";
 import { me } from "./common.js";
 
-export const bolehAturPengganti = i => { const r = me().roles, g = L.staffById(i.guru); return r.includes("mudir") || r.includes("admin") || (r.includes("wadir_tahfidz") && !!L.halaqahOf(i.guru)) || (r.includes("wadir_kurikulum") && !!g && (g.ajar || []).length > 0); };
+export const bolehAturPengganti = i => { const r = me().roles, g = L.staffById(i.guru); return r.includes("mudir") || (r.includes("wadir_tahfidz") && !!L.halaqahOf(i.guru)) || (r.includes("wadir_kurikulum") && !!g && (g.ajar || []).length > 0); };
 export function PilihPengganti({ guru, tgl, value, onChange }) {
   const izin = new Set(L.izinGuruPada(tgl)), l = L.STAFF.filter(s => s.id !== guru && !L.akunDihapus(s) && (s.id === value || !izin.has(s.id)) && (s.roles || []).some(r => r !== "yayasan" && r !== "admin")).sort((a, b) => a.nama.localeCompare(b.nama));
   return html`<${Field} label="Digantikan oleh" hint="Boleh dikosongkan. Tugas halaqah dan kelas hari itu muncul di Beranda penggantinya."><select class="in" value=${value} onChange=${e => onChange(e.target.value)}>

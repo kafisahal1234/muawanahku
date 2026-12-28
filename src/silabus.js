@@ -16,8 +16,8 @@ export const silabusId = (mapel, kelas, tgl) => `${tpKode()}_${smtKode(tgl)}_${m
 export const silabusDari = (mapel, kelas, tgl) => get("silabus", silabusId(mapel, kelas, tgl));
 export const CAPAI = [["tuntas", "Tuntas"], ["sebagian", "Sebagian"], ["ulang", "Diulang"]];
 export const labelCapai = c => (CAPAI.find(x => x[0] === c) || [, ""])[1];
-// pondok yang boleh dipantau/disetujui: Wadir Kurikulum & Admin semua pondok; Mudir menurut pondoknya (Mudir Pondok 21 → 9A, 9B)
-export const lingkupPondok = st => { const r = (st && st.roles) || []; if (r.includes("wadir_kurikulum") || r.includes("admin")) return ["29", "21"]; return L.mudirPondok(st) || []; };
+// pondok yang boleh dipantau/disetujui: Wadir Kurikulum semua pondok; Mudir menurut pondoknya (Mudir Pondok 21 → 9A, 9B)
+export const lingkupPondok = st => { const r = (st && st.roles) || []; if (r.includes("wadir_kurikulum")) return ["29", "21"]; return L.mudirPondok(st) || []; };
 export const bolehSetujui = (st, kelas) => lingkupPondok(st).includes(L.pondokKelas(kelas));
 export const mengampu = (st, mapel, kelas) => !!st && (st.ajar || []).some(([m, k]) => m === mapel && k === kelas);
 export const bolehUbahSilabus = (st, mapel, kelas) => mengampu(st, mapel, kelas) || bolehSetujui(st, kelas);

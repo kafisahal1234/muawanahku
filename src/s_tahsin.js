@@ -12,11 +12,11 @@ import { ttdUntukPdf } from "./s_ttd.js";
 const NILAI_TONE = { L: "green", KL: "gold", U: "red" };
 // Ujian kenaikan jilid hanya oleh Wadir Tahfidz (penguji). Musyrif mengajar & mengajukan ujian, tidak bisa mengubah status jilid.
 export const bolehUji = () => { const m = me(); return !!m && m.roles.includes("wadir_tahfidz"); };
-const bolehAtur = () => { const m = me(); return !!m && m.roles.some(r => ["wadir_tahfidz", "admin"].includes(r)); };
+const bolehAtur = () => { const m = me(); return !!m && m.roles.some(r => ["wadir_tahfidz"].includes(r)); };
 export const namaPenguji = () => (L.STAFF.filter(g => g.roles.includes("wadir_tahfidz")).map(g => g.pendek).join(" / ") || "Wadir Tahfidz");
 export const ujianTerakhir = sid => L.tahsinRiwayat(sid).filter(r => r.jenis === "ujian").pop() || null;
 export const siapUjianSemua = () => L.santriList().map(s => ({ s, t: L.tahsinStatus(s) })).filter(x => x.t && !x.t.quran && x.t.siapUjian);
-const bolehSemua = () => { const m = me(); return !!m && m.roles.some(r => ["mudir", "wadir_tahfidz", "admin"].includes(r)); };
+const bolehSemua = () => { const m = me(); return !!m && m.roles.some(r => ["mudir", "wadir_tahfidz"].includes(r)); };
 const halaqahSaya = () => { const m = me(); return m ? L.halaqahOf(m.id) : null; };
 const bacaHariIni = (sid, tgl) => all("tahsin").filter(r => r.santri === sid && r.tanggal === tgl && r.jenis === "baca").sort((a, b) => a.ts - b.ts).pop() || null;
 
