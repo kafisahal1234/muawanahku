@@ -171,8 +171,15 @@ class KartuAnanda extends StatelessWidget {
           Widget isi(String l, String? v, [(String, String)? k]) => Padding(
                 padding: const EdgeInsets.symmetric(vertical: 5),
                 child: Row(children: [
-                  Expanded(child: Text(l, style: const TextStyle(fontSize: 14, color: Warna.redup))),
-                  if (v == null) const Text('Belum ada catatan', style: TextStyle(fontSize: 13.5, color: Warna.redup)) else ...[Text(v, style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700)), if (k != null) ...[const SizedBox(width: 8), Pil(k.$1, nada: k.$2)]],
+                  Expanded(flex: 2, child: Text(l, style: const TextStyle(fontSize: 14, color: Warna.redup))),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    flex: 3,
+                    child: Wrap(alignment: WrapAlignment.end, crossAxisAlignment: WrapCrossAlignment.center, spacing: 8, runSpacing: 4, children: [
+                      if (v == null) const Text('Belum ada catatan', style: TextStyle(fontSize: 13.5, color: Warna.redup)) else Text(v, style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700)),
+                      if (v != null && k != null) Pil(k.$1, nada: k.$2),
+                    ]),
+                  ),
                 ]),
               );
           return Padding(
@@ -674,13 +681,14 @@ class _LayarFormAjuState extends State<LayarFormAju> {
     final jemput = jenguk ? '' : penjemput.trim();
     final ok = await simpan(context, () => Simpan.tulis('izinAju', idBaru('a'), {'santri': s['id'], 'oleh': 'w_${s['id']}', 'jenis': jenis, 'keluar': iso(keluar), 'kembali': iso(kembali), 'alasan': alasan.trim(), 'penjemput': jemput, 'status': 'menunggu', 'ts': DateTime.now().millisecondsSinceEpoch}), 'Pengajuan terkirim. Jawabannya tampil di menu Izin.');
     if (!ok || !mounted) return;
+    // kembali ke daftar dulu, baru WhatsApp dibuka: sepulangnya dari WhatsApp pengajuannya langsung terlihat
+    final nav = Navigator.of(context)..pop();
     if (k != null) {
       await bukaWa(
-          context,
+          nav.context,
           k['hp'],
           ["Assalamu'alaikum warahmatullahi wabarakatuh, ${L.pendek(k['id'])}.", '', '*PENGAJUAN IZIN ${jenguk ? 'JENGUK' : jenis == 'Keluar' ? 'KELUAR' : 'PULANG'} SANTRI*', 'Nama santri : ${s['nama']}', 'NIS : ${ada(s['nis']) ? s['nis'] : '-'}', 'Kelas : ${s['kelas']}', 'Asrama : ${L.asrama(s['asrama'])?['nama'] ?? '-'}', 'Jenis izin : ${_jenisAju[jenis]}', jenguk ? 'Waktu jenguk : ${_tglWa(keluar)}' : 'Tanggal pulang/keluar : ${_tglWa(keluar)}', if (!jenguk) 'Tanggal kembali : ${_tglWa(kembali)}', 'Keterangan : ${alasan.trim()}', if (jemput.isNotEmpty) 'Penjemput : $jemput', '', 'Pengajuan ini juga sudah masuk di aplikasi MuawanahQu (menu Kesantrian, Pengajuan Wali).', 'Mohon izinnya, Ustadz. Jazakumullahu khairan.'].join('\n'));
     }
-    if (mounted) Navigator.pop(context);
   }
 
   @override

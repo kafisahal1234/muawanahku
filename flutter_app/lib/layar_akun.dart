@@ -15,6 +15,7 @@ import 'hp.dart';
 import 'infaq.dart' show LayarInfaq;
 import 'kunci.dart';
 import 'layar_bantuan.dart';
+import 'layar_info.dart' show LayarPengumuman;
 import 'layar_profil.dart' show FotoAkun, hpTampil, jabatanStaf;
 import 'layar_quran.dart' show LayarAturQuran;
 import 'layar_situs.dart' show DaftarSekali, LayarInfaqAdmin, LayarLogPerubahan, waktuRelatif;
@@ -135,6 +136,7 @@ class _IsiAkunState extends State<IsiAkun> {
         ]),
         Kartu(judul: 'Informasi', anak: [
           b(Icons.menu_book_outlined, 'Info Pondok', p.wali ? 'Aturan dan informasi untuk santri' : 'Aturan, SOP, dan informasi pondok', () => widget.buka('Info Pondok'), 'akun-dokumen'),
+          b(Icons.campaign_outlined, 'Pengumuman', 'Dari Admin dan Mudir', () => ke(const LayarPengumuman()), 'akun-pengumuman'),
           b(Icons.help_outline, 'Bantuan', 'Kontak Tim IT dan pertanyaan umum', () => ke(const LayarBantuan()), 'akun-bantuan'),
           b(Icons.grid_view, 'Lainnya', 'Penilaian, yang baru, penyimpanan, privasi, tentang', () => ke(const LayarAkunLainnya()), 'akun-lainnya'),
         ]),
@@ -752,7 +754,7 @@ class _LayarHapusAkunState extends State<LayarHapusAkun> {
         judul: 'Hapus akun',
         kol: const ['santriEdit', 'staffEdit'],
         isi: (context) {
-          final p = Data.aktif!, s = p.wali ? ananda : _saya, u = '${p.wali ? s?['nis'] : s?['username']}', nama = p.wali ? 'Wali ${s?['nama']}' : '${s?['nama']}';
+          final p = Data.aktif!, s = p.wali ? ananda : _saya, u = '${s?[p.wali ? 'nis' : 'username'] ?? ''}', nama = p.wali ? 'Wali ${s?['nama']}' : '${s?['nama']}';
           return [
             const Kartu(anak: [Text('Anda bisa meminta akun ini dihapus. Setelah diproses Admin, akun tidak bisa dipakai masuk lagi.\n\nCatatan pendidikan santri (hafalan, absensi, nilai, rapor) adalah arsip resmi pondok dan tetap disimpan sesuai ketentuan pondok. Permintaan penghapusan data santri bisa diajukan wali kepada pondok.', style: TextStyle(fontSize: 14.5, height: 1.55))]),
             if (terkirim)
