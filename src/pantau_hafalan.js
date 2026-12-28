@@ -11,7 +11,7 @@ import { tahfidzSantri } from "./evaluasi.js";
 const RENTANG = 28; // hari yang dinilai untuk "mulai tertinggal"
 const hafidz = s => !L.santriIqra(s);
 const guruDari = s => { const h = L.halaqahSantri(s); return h ? h.guru : null; };
-const pimpinan = () => has("mudir") || has("wadir_tahfidz") || has("admin") || has("yayasan");
+const pimpinan = () => has("mudir") || has("wadir_tahfidz") || has("yayasan");
 export const bolehRencana = s => { const m = me(); return !!m && (guruDari(s) === m.id || has("wadir_tahfidz") || has("mudir")); };
 const lamaTeks = n => (n < 14 ? `${n} hari` : n < 60 ? `${Math.round(n / 7)} pekan` : `${Math.round(n / 30)} bulan`);
 const barisTeks = b => L.fmtBaris(Math.round(b));
@@ -22,8 +22,9 @@ export function tertinggal(s) {
   const p = L.pondokOfSantri(s), kini = L.today(), mulai = L.setelan().mulaiPakai;
   const dari = [L.addDays(kini, 1 - RENTANG), mulai].sort().pop(), hari = hariSetor(dari, kini, p);
   if (hari.length < 5) return null;
-  const harian = L.targetHal("harian") * 15, rg = { dari, sampai: kini };
-  const o = tahfidzSantri(s, rg, "bulanan", { tgBaris: Math.round(harian * hari.length), tahsin: new Map() });
+  // v19.8 satu aturan target (L.targetBaris): sama dengan Laporan Berkala & Perolehan Hafalan
+  const rg = { dari, sampai: kini }, tgO = L.targetBaris(rg, p), harian = tgO.hari ? tgO.baris / tgO.hari : 0;
+  const o = tahfidzSantri(s, rg, "bulanan", { tgBaris: tgO.baris, tahsin: new Map() });
   const h = L.hafalan(s); if (h.khatam) return null;
   const tengah = L.addDays(kini, -RENTANG / 2), baris = (a, b) => L.hafalanDalam(s.id, { dari: a, sampai: b }).baris;
   const baru = baris(L.addDays(tengah, 1), kini), lama = baris(dari, tengah), hLama = hari.filter(t => t <= tengah).length, hBaru = hari.length - hLama;
@@ -38,14 +39,15 @@ export function tertinggal(s) {
   if (o.tanpaZ >= 2) sebab.push(`Hadir tanpa setor ziyadah ${o.tanpaZ} hari`);
   if (o.ulang >= 2) sebab.push(`Ziyadah diulang ${o.ulang} kali`);
   if (sl.urut[0] && sl.urut[0].n >= 2) sebab.push(`Sering salah: ${sl.urut[0].t.toLowerCase()} (${sl.urut[0].n} setoran)`);
-  return { s, pct: o.pctTarget || 0, dapat: o.x.zBaris, target: o.tg, turun, kurang, alpa: al.n, sebab, skor: (100 - Math.min(100, o.pctTarget || 0)) + al.n * 15 + (turun ? 10 : 0) };
+  return { s, pct: o.pctTarget || 0, dapat: o.x.zBaris, target: o.tg, targetHari: tgO.hari, turun, kurang, alpa: al.n, sebab, skor: (100 - Math.min(100, o.pctTarget || 0)) + al.n * 15 + (turun ? 10 : 0) };
 }
 // Rencana pekan: usulan dihitung dari sisa target semester dibagi sisa pekan aktif; juz murojaah = yang paling lama tidak diulang.
 export function usulanRencana(s) {
   const h = L.hafalan(s); if (h.khatam || !hafidz(s)) return null;
   const p = L.pondokOfSantri(s), kini = L.today(), wk = L.weekStart(kini), aktif = hariSetor(wk, L.addDays(wk, 4), p).length;
-  const c = L.capaianJuz(s), sm = L.semesterKini(), pekan = Math.max(1, hariSetor(kini, sm.selesai, p).length / 5), dasar = L.targetHal("pekanan") * 15;
-  let b = c.tercapai ? dasar : ((c.target - c.juz) * 300) / pekan; b = Math.min(dasar * 2, Math.max(dasar / 2, b)) * (aktif / 5);
+  const c = L.capaianJuz(s), sm = L.semesterKini(), pekan = Math.max(1, hariSetor(kini, sm.selesai, p).length / 5), dasar = L.targetHarian(p, kini) * 5 || L.targetHal("pekanan") * 15;
+  // sisa target (juz) diubah ke baris memakai panjang juz yang sedang dihafal (Juz 30 = 345 baris, juz lain 300)
+  let b = c.tercapai ? dasar : ((c.target - c.juz) * L.juzLines(h.aktif || 1)) / pekan; b = Math.min(dasar * 2, Math.max(dasar / 2, b)) * (aktif / 5);
   return { baris: Math.round(b / 5) * 5, murojaah: L.murojaahJuz(s).slice(0, 2).map(x => x.juz), hari: aktif };
 }
 export function rencanaPekan(s) {
@@ -81,7 +83,9 @@ export function KartuPantau({ s }) {
     ${al.n >= 2 ? html`<p class="ph-awas"><${Icon} n="alert" s=${17} />Alpa ${al.n} hari berturut-turut sejak ${L.fmtShort(al.dari)}</p>` : null}
     ${r ? html`<h5>Rencana pekan ini</h5><${IsiRencana} s=${s} r=${r} />` : null}
     ${lama.length ? html`<h5>Paling lama tidak diulang</h5><div class="ph-jz">${lama.map(x => html`<${JuzUlang} s=${s} x=${x} />`)}</div>` : null}
-    ${sl.n ? html`<h5>Kesalahan 30 hari terakhir</h5><p class="ph-ket">${sl.urut.map(x => `${x.t} ${x.n} kali`).join(", ")}</p>` : null}</${Card}>`;
+    ${sl.n ? html`<h5>Kesalahan 30 hari terakhir</h5><p class="ph-ket">${sl.urut.map(x => `${x.t} ${x.n} kali`).join(", ")}</p>
+      ${sl.urut.some(x => x.k === "tajwid" || x.k === "makhraj") ? html`<div class="ph-tj">${sl.urut.some(x => x.k === "makhraj") ? html`<button type="button" onClick=${() => nav.go("tajwidBab", { id: "makhraj" })}><${Icon} n="bookopen" s=${15} />Pelajaran makhraj huruf</button>` : null}
+        ${sl.urut.some(x => x.k === "tajwid") ? html`<button type="button" onClick=${() => nav.go("tajwidPeta")}><${Icon} n="layers" s=${15} />Peta hukum tajwid</button>` : null}</div>` : null}` : null}</${Card}>`;
 }
 
 // ---------------- layar utama ----------------
@@ -110,7 +114,7 @@ export function PantauHafalan({ hid, tab: tab0 }) {
     const l = siap.slice().sort((a, b) => b.skor - a.skor);
     isi = html`<p class="ph-info">${l.length ? html`<b>${l.length} dari ${list.length} santri</b> perlu didampingi, dinilai dari 4 pekan terakhir.` : "Tidak ada santri yang tertinggal dalam 4 pekan terakhir."}</p>
       ${l.length ? html`<${Card} cls="ph-daftar">${l.map(x => html`<${Baris} s=${x.s} kanan=${html`<${Pill} t=${x.turun && !x.kurang ? "Menurun" : x.pct + "% target"} tone=${x.pct < 30 ? "red" : "gold"} />`}>
-        <p class="ph-ang">Ziyadah ${barisTeks(x.dapat)} dari target ${barisTeks(x.target)}</p>
+        <p class="ph-ang">Ziyadah ${barisTeks(x.dapat)} dari target ${barisTeks(x.target)} (${x.targetHari} hari aktif)</p>
         ${x.sebab.length ? html`<ul class="ph-seb">${x.sebab.map(t => html`<li>${t}</li>`)}</ul>` : html`<p class="ph-ket">Sebab belum terlihat dari catatan. Tanyakan langsung kepada santri.</p>`}</${Baris}>`)}</${Card}>` : null}`;
   } else if (tab === "ulang") {
     const n = +batas, l = siap.map(x => ({ s: x.s, juz: x.juz.filter(j => j.hari >= n) })).filter(x => x.juz.length).sort((a, b) => b.juz.length - a.juz.length || a.s.nama.localeCompare(b.s.nama));

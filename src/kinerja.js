@@ -2,7 +2,7 @@
 // Nilai bulanan = rata-rata 15 perilaku Budaya Kerja. Sebagian besar otomatis dari input yang sudah ada
 // (ceklis musyrif, absen halaqah/kelas, jurnal, mutaba'ah, capaian santri). v8.31 (keputusan pengguna 21 Des 2026): SEMUA otomatis —
 // tidak ada penilaian manual atasan; perilaku tanpa data tidak dihitung ("Belum ada data"). Tanpa centang tambahan.
-// Mudir, Yayasan, Admin melihat HASIL semua ustadz (nilai, poros, perilaku, tren) — bukan isi input/catatan. Wadir melihat bawahannya.
+// Mudir & Yayasan melihat HASIL semua ustadz (nilai, poros, perilaku, tren) — bukan isi input/catatan. Wadir melihat bawahannya.
 import { useState, useEffect, useRef } from "preact/hooks";
 import { html, nav, useApp, Icon, Card, SubHeader, Seg, Sheet, Btn, Empty, Pill, Avatar, Kerangka } from "./ui.js";
 import { S, all, get, put, toast, uid } from "./store.js";
@@ -40,7 +40,9 @@ function bidang(g, rg, ym) {
     out.kesantrian = { dampak: rata(ss.map(s => { const m = L.mutPersen(s.id, rg); return rata([m.ibadah, m.adab]); })),
       target: rata(L.ASRAMA.filter(a => a.musyrif && pk.includes(a.pondok)).map(a => rekapKhidmah(a.musyrif, rg).pct)) };
   }
-  if (KJ.punya(g, "wadir_kurikulum") || KJ.punya(g, "mudir")) { const m = L.kinerjaMapel(null, rg); out.kurikulum = { dampak: m.pct, target: m.pctJ }; }
+  // v19.8 KBM dihitung per kelas pondok yang dipegang (Mudir Pondok 21 tidak lagi melihat angka Pondok 29)
+  if (KJ.punya(g, "wadir_kurikulum") || KJ.punya(g, "mudir")) { const ms = [...new Set(L.jadwalAll().map(j => j.kelas))].filter(k => pk.includes(L.pondokKelas(k))).map(k => L.kinerjaMapel(null, rg, k)), n = f => ms.reduce((a, m) => a + m[f], 0), sesi = n("sesi");
+    out.kurikulum = { dampak: sesi ? Math.round((n("absen") / sesi) * 100) : null, target: sesi ? Math.round((n("jurnal") / sesi) * 100) : null }; }
   _cache.set(k, out); return out;
 }
 
@@ -167,7 +169,7 @@ function DetailHasil({ r, onClose }) {
     <${Ringkas} r=${r} /><${DaftarPerilaku} r=${r} /></${Sheet}>`;
 }
 function TabUstadz({ ym }) {
-  const st = asli(me().id), semua = KJ.lihatSemua(st) || KJ.punya(me(), "mudir"), l = semua ? KJ.stafDinilai() : KJ.bawahan(st);
+  const st = asli(me().id), semua = KJ.lihatSemua(st) || (KJ.punya(me(), "mudir") && !me().mudirPondok && !st.mudirPondok), l = semua ? KJ.stafDinilai() : KJ.bawahan(st);
   const [det, setDet] = useState(null), [n, setN] = useState(4);
   // dihitung bertahap (2 ustadz per giliran saat HP luang) agar layar tidak tersendat
   useEffect(() => { setN(4); }, [ym]);

@@ -2,7 +2,7 @@
 // berganti tiap hari (sama untuk semua akun, menurut tanggal WIB). Tanpa notifikasi.
 // Bahan TIDAK dikarang: ayat = teks & terjemah Mushaf Standar Indonesia Kemenag; doa = Kumpulan Doa aplikasi (lafaz + sumber hadits/Al-Qur'an);
 // artikel = daftar Artikel Islami (lembaga Islam resmi). Bahan ayat & doa ada di paket "harian" (tools/harian/siapkan.py), dimuat saat dibutuhkan.
-import { useState, useEffect } from "preact/hooks";
+import { useState, useEffect, useLayoutEffect, useRef } from "preact/hooks";
 import { html, nav, useApp, Icon, Kerangka, useSinyal } from "./ui.js";
 import { toast } from "./store.js";
 import * as L from "./logic.js";
@@ -77,7 +77,7 @@ function IsiKalam({ x }) {
     <p class="hi-ar" dir="rtl">${ar}</p>
     <p class="hi-tr">${arti}</p>
     <p class="hi-sumber">${kitab} · ${pg}. Terjemah disusun dengan bantuan AI.</p>
-    <div class="hi-aksi"><button type="button" class="hi-b utama" onClick=${() => nav.go("maktabahBaca", { k, n, b: i, tr: 1 })}><${Icon} n="bookopen" s=${17} />Baca di kitabnya</button>
+    <div class="hi-aksi"><button type="button" class="hi-b utama" onClick=${() => nav.go("maktabahBaca", { k, n, b: i, tr: 1, pas: { ar, tr: arti } })}><${Icon} n="bookopen" s=${17} />Baca di kitabnya</button>
       <button type="button" class="hi-b" aria-label="Bagikan kalam" onClick=${() => bagikanTeks(`Kalam dari ${kitab}`, teks)}><${Icon} n="share" s=${17} /></button></div></div>`;
 }
 function IsiArtikel({ a }) {
@@ -94,13 +94,42 @@ function IsiVideo({ v }) {
     <span class="hi-art-t"><small>${sumberVideo(v)}</small><b>${v.j}</b><span class="hi-art-l">Tonton video<${Icon} n="right" s=${15} /></span></span></button></div>`;
 }
 
-export function KartuHariIni() {
+// geser (Beranda HP, 27 Des 2026): ayat, doa, dan kalam masing-masing selebar penuh, bisa digeser; tab dan geseran saling mengikuti.
+// Tinggi rak = tinggi isi yang sedang tampil (permintaan pengguna: "tampilannya full, nggak panjang terus bawahnya kosong").
+const tenang = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+function pasTinggi(r, i, gerak, halus) {
+  const el = r && r.children[i]; if (!el) return;
+  if (gerak.current) gerak.current();
+  const h = el.offsetHeight, d = h - r.offsetHeight, adik = [];
+  const beres = () => { gerak.current = null; r.style.height = h + "px"; an.forEach(x => x.cancel()); }; let an = [];
+  if (!halus || Math.abs(d) < 2 || !r.animate || tenang()) return beres();
+  // yang digerakkan hanya bagian di bawahnya (transform): naik menutup kartu yang lebih pendek, atau turun membuka kartu yang lebih panjang
+  for (let e = r.closest(".hi").nextElementSibling; e; e = e.nextElementSibling) adik.push(e);
+  if (!adik.length) return beres();
+  if (d > 0) r.style.height = h + "px";
+  an = adik.map(e => e.animate([{ transform: `translateY(${d > 0 ? -d : 0}px)` }, { transform: `translateY(${d > 0 ? 0 : d}px)` }], { duration: 240, easing: "cubic-bezier(.2,.7,.3,1)", fill: "forwards" }));
+  gerak.current = beres; an[0].onfinish = () => { if (gerak.current === beres) beres(); };
+  // kartu panjang digulir jauh lalu pindah ke kartu pendek: bawa kembali ke awal bagian ini, jangan sampai kartunya terlewat
+  if (r.getBoundingClientRect().top + h < 180) window.scrollBy({ top: r.closest(".hi").getBoundingClientRect().top - 80, behavior: "smooth" });
+}
+export function KartuHariIni({ geser } = {}) {
   useApp(); pasangHuruf();
-  const { H, err } = useHarian(), [tab, setTab] = useState("ayat"), a = artikelHariIni();
-  return html`<section class="hi" aria-label="Hari ini">
+  const { H, err } = useHarian(), [tab, setTab] = useState("ayat"), a = artikelHariIni(), rak = useRef(null), diam = useRef(0), gerak = useRef(null), kini = useRef(0), siap = !!(geser && H);
+  kini.current = TAB.findIndex(x => x[0] === tab);
+  useLayoutEffect(() => { if (siap) pasTinggi(rak.current, kini.current, gerak, !!rak.current.style.height); }, [siap, tab]);
+  // huruf Arab selesai dimuat, ukuran teks HP, atau layar diputar: tinggi disesuaikan lagi
+  useEffect(() => { const r = rak.current; if (!siap || !r || !window.ResizeObserver) return;
+    const o = new ResizeObserver(() => { if (!gerak.current) pasTinggi(r, kini.current, gerak, false); }); [...r.children].forEach(x => o.observe(x));
+    return () => { o.disconnect(); clearTimeout(diam.current); if (gerak.current) gerak.current(); }; }, [siap]);
+  const ke = (k, i) => { setTab(k); const r = rak.current; if (!r) return; clearTimeout(diam.current); diam.current = setTimeout(() => { diam.current = 0; }, 700);
+    r.scrollTo({ left: i * r.clientWidth, behavior: tenang() ? "auto" : "smooth" }); };
+  const digeser = () => { const r = rak.current; if (!r || diam.current) return;
+    const i = Math.max(0, Math.min(2, Math.round(r.scrollLeft / r.clientWidth))); if (TAB[i][0] !== tab) setTab(TAB[i][0]); };
+  return html`<section class=${"hi" + (geser ? " hi-geser" : "")} aria-label="Hari ini">
     <div class="hi-h"><h3>Hari ini</h3><span>${tglPendek()}</span></div>
-    <div class="hi-tab" role="tablist">${TAB.map(([k, t]) => html`<button type="button" role="tab" aria-selected=${tab === k} class=${tab === k ? "on" : ""} onClick=${() => setTab(k)}>${t}</button>`)}</div>
-    ${tab === "artikel" ? html`<${IsiArtikel} a=${a} />` : tab === "video" ? html`<${IsiVideo} v=${videoHariIni()} />`
+    <div class="hi-tab" role="tablist">${TAB.map(([k, t], i) => html`<button type="button" role="tab" aria-selected=${tab === k} class=${tab === k ? "on" : ""} onClick=${() => ke(k, i)}>${t}</button>`)}</div>
+    ${geser && H ? html`<div class="hi-rak" ref=${rak} onScroll=${digeser}><${IsiAyat} x=${ayatHariIni(H)} /><${IsiDoa} x=${bacaanHariIni(H)} /><${IsiKalam} x=${kalamHariIni(H)} /></div>`
+      : tab === "artikel" ? html`<${IsiArtikel} a=${a} />` : tab === "video" ? html`<${IsiVideo} v=${videoHariIni()} />`
       : !H ? (err ? html`<div class="hi-isi"><p class="hi-kosong">${err}</p></div>` : html`<div class="hi-isi"><${Kerangka} n=${3} /></div>`)
       : tab === "ayat" ? html`<${IsiAyat} x=${ayatHariIni(H)} />` : tab === "kalam" ? html`<${IsiKalam} x=${kalamHariIni(H)} />` : html`<${IsiDoa} x=${bacaanHariIni(H)} />`}
   </section>`;

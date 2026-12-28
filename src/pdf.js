@@ -20,7 +20,8 @@ export function muatPdf() {
 const tunggu = ms => new Promise(r => setTimeout(r, ms));
 
 // Render halaman-halaman A4 dari sebuah dokumen HTML (surat/rapor) menjadi PDF
-export async function htmlKePdf(docHtml, pilihHalaman) {
+// opsi: jpeg = mutu JPEG 0–1 (halaman bergambar foto, berkas jauh lebih kecil), tiap(kanvas, i, n) = pratinjau sambil dibuat (kembalikan false untuk berhenti)
+export async function htmlKePdf(docHtml, pilihHalaman, { jpeg = 0, tiap = null } = {}) {
   const { jsPDF, html2canvas, FONT_CSS } = await muatPdf();
   const fr = document.createElement("iframe");
   fr.setAttribute("aria-hidden", "true"); fr.setAttribute("tabindex", "-1");
@@ -45,7 +46,8 @@ export async function htmlKePdf(docHtml, pilihHalaman) {
       const c = await html2canvas(pages[i], { scale: sk, backgroundColor: "#ffffff", logging: false, useCORS: true, windowWidth: 820 });
       if (i) pdf.addPage();
       // PNG = tanpa noda kompresi di sekitar huruf; jsPDF memampatkan tanpa mengurangi ketajaman
-      pdf.addImage(c, "PNG", 0, 0, 210, 297, "hal" + i, "MEDIUM");
+      if (jpeg) pdf.addImage(c.toDataURL("image/jpeg", jpeg), "JPEG", 0, 0, 210, 297, "hal" + i); else pdf.addImage(c, "PNG", 0, 0, 210, 297, "hal" + i, "MEDIUM");
+      if (tiap && tiap(c, i, pages.length) === false) return null;
       c.width = c.height = 0; // lepaskan memori kanvas segera (HP)
     }
     return pdf.output("blob");

@@ -12,18 +12,19 @@ import { perolehanBulan } from "./s_hafalanbulan.js";
 
 export const PANDUAN = `Panduan aplikasi MuawanahQu (pakai nama menu persis seperti ini bila menunjukkan jalan):
 - Navigasi bawah akun ustadz: Beranda, Jadwal, Cari (cari santri), Riwayat (input milik sendiri), Akun (Profil, Keamanan, Riwayat perubahan data (Admin, Mudir, Wadir: semua akun sesuai kewenangan), Keluar). Navigasi bawah hanya tampil di 5 layar utama; layar lain memakai tombol kembali.
-- Guru tahfidz → Beranda → Tahfidz: Absen Halaqah, Ziyadah, Murojaah, Tahsin (Iqro'), Manzil, Tasmi', Siap tasmi', Progres Santri, Nilai Mid/Smt, Rekap Halaqah, Perolehan Bulanan (baris/halaman/juz per bulan, unduh PDF), Izin Guru, Riwayat & Koreksi. Sesi halaqah Shubuh, Dhuha, Malam (Senin–Jumat); Sabtu hanya Shubuh dan khusus manzil (tidak ada ziyadah & murojaah); Ahad libur. Mutaba'ah diisi Senin–Jumat; Sabtu & Ahad libur mutaba'ah dan tidak mengurangi nilai. Hari yang terlewat boleh diisi menyusul paling lambat 7 hari (tombol "Isi menyusul" di layar Mutaba'ah, tercatat "diisi menyusul"). Hari tidak dihitung bila kosong karena: wali asrama izin (Izin Guru) atau ditandai "tidak dinilai" dengan alasan, atau santri sedang izin. Hari yang sudah diisi selalu dihitung; hari aktif lain yang kosong bernilai 0.
+- Guru tahfidz → Beranda → Tahfidz: Absen Halaqah, Ziyadah, Murojaah, Tahsin (Iqro'), Manzil, Tasmi', Siap tasmi', Progres Santri, Nilai Mid/Smt, Rekap Halaqah, Perolehan Bulanan (baris/halaman/juz per bulan, unduh PDF), Izin Guru. Sesi halaqah Shubuh, Dhuha, Malam (Senin–Jumat); Sabtu hanya Shubuh dan khusus manzil (tidak ada ziyadah & murojaah); Ahad libur. Mutaba'ah diisi Senin–Jumat; Sabtu & Ahad libur mutaba'ah dan tidak mengurangi nilai. Hari yang terlewat boleh diisi menyusul paling lambat 7 hari (tombol "Isi menyusul" di layar Mutaba'ah, tercatat "diisi menyusul"). Hari tidak dihitung bila kosong karena: wali asrama izin (Izin Guru) atau ditandai "tidak dinilai" dengan alasan, atau santri sedang izin. Hari yang sudah diisi selalu dihitung; hari aktif lain yang kosong bernilai 0.
 - Tahsin (Iqro' KH. As'ad Humam, jilid 1–6 ±32 halaman, lalu Al-Qur'an): santri yang masih Iqro' dicatat bacaannya (halaman, Lancar/Kurang lancar/Ulang) dan ujian kenaikan jilid di menu Tahsin, bukan di Ziyadah hafalan. Rekap Tahsin bisa diunduh PDF.
-- Wadir Tahfidz → Pengelolaan Tahfidz: Data Awal Hafalan, Target Hafalan, Kelola Halaqah, Rekap Tahfidz, Perolehan Bulanan, Rekap Tahsin, Peringkat Santri, Rekap Tasmi', Koreksi Input Tahfidz.
-- Wadir Kurikulum → Kurikulum: Jam Pelajaran, Jadwal Mengajar, Mapel & Pengampu, Rekap KBM (kinerja guru: pertemuan terlaksana & jurnal, kehadiran kelas, unduh PDF), Rekap Nilai, Izin Guru, Kalender, Koreksi Input Mapel.
-- Guru mapel → Beranda → Mapel <nama>: Absen Kelas, Jurnal Mengajar (menu terpisah; jurnal diisi setelah absen pertemuan itu), Input Nilai (Projek bisa banyak, UTS, UAS, Aspek; PAS = 30% projek + 30% UTS + 40% UAS; nilai akhir = 50% PAS + 35% rata aspek + 15% hadir), Rekap Kelas, Izin Guru, Riwayat & Koreksi. KBM Senin–Jumat, Jam 1 10.15–11.45, Jam 2 13.00–14.30. PAS = 30% projek + 30% UTS + 40% UAS; nilai akhir = 50% PAS + 35% rata-rata aspek + 15% kehadiran; KKM ${L.KKM} (berlaku juga untuk nilai setoran & ujian tahfidz).
-- Wali asrama (musyrif): Mutaba'ah dan Ceklis Musyrif di Beranda, serta menu Asrama Saya (Mutaba'ah, Ceklis Musyrif, Izin & Catatan, Rekap Asrama, Perolehan Hafalan, Riwayat & Koreksi).
-- Wadir Kesantrian → Kesantrian: Surat Izin, Catat Kembali, Form BAP (surat pemberitahuan/SP/skorsing dibuat otomatis), Rekap Kesantrian, Rekap Izin, Rekap Pelanggaran, Histori Santri, Riwayat & Koreksi.
+- Wadir Tahfidz → Pengelolaan Tahfidz: Data Awal Hafalan, Target Hafalan, Kelola Halaqah, Rekap Tahfidz, Perolehan Bulanan, Rekap Tahsin, Peringkat & Tasmi', Koreksi Input Tahfidz.
+- Wadir Kurikulum → Kurikulum: Jadwal & Pengampu (tab Jadwal mengajar, Guru pengampu, Jam), Rekap KBM (kinerja guru: pertemuan terlaksana & jurnal, kehadiran kelas, unduh PDF), Rekap Nilai, Izin Guru, Kalender, Koreksi Input Mapel.
+- Guru mapel → Beranda → Mapel <nama>: Absen Kelas, Jurnal Mengajar (menu terpisah; jurnal diisi setelah absen pertemuan itu), Input Nilai (Projek bisa banyak, UTS, UAS, Aspek; PAS = 30% projek + 30% UTS + 40% UAS; nilai akhir = 50% PAS + 35% rata aspek + 15% hadir), Rekap Kelas, Izin Guru. KBM Senin–Jumat, Jam 1 10.15–11.45, Jam 2 13.00–14.30. PAS = 30% projek + 30% UTS + 40% UAS; nilai akhir = 50% PAS + 35% rata-rata aspek + 15% kehadiran; KKM ${L.KKM} (berlaku juga untuk nilai setoran & ujian tahfidz).
+- Wali asrama (musyrif): Mutaba'ah dan Ceklis Musyrif di Beranda, serta menu Asrama Saya (Mutaba'ah, Ceklis Musyrif, Izin & Catatan, Rekap Asrama, Perolehan Hafalan).
+- Wadir Kesantrian → Kesantrian: Surat Izin, Catat Kembali, Form BAP (surat pemberitahuan/SP/skorsing dibuat otomatis), Rekap Kesantrian, Izin & Pelanggaran, Histori Santri, Riwayat & Koreksi.
 - Mudir: Tahfidz, Kurikulum (di dalamnya Kalender), Kesantrian (lihat semua; di dalamnya Rekap Ceklis Musyrif, hanya Mudir), Rapor. Admin: Data Master (santri, guru & akun, asrama, kelas, halaqah, Impor Data dengan AI, Poster Tamu, Laporan Galat), Kalender, Pengumuman.
 - Beranda: 7 menu (4 kolom × 2 baris) + tombol Lainnya di pojok kanan bawah untuk semua menu; urutan diatur lewat Lainnya → Atur.
+- Rapat Evaluasi Bulanan (Mudir dan Wadir): menu Laporan, baris paling atas. Menu Prestasi & Lomba dan Pantau Hafalan sudah dihapus.
 - Menu MOTD sudah dihapus; pelanggaran hanya dari BAP Kesantrian. Target hafalan baru: 2 juz per semester = 8 halaman per bulan = 2 halaman per pekan.
-- Setelah absen/mutaba'ah disimpan, layar berubah menjadi ringkasan "sudah diisi". Mengubah/menghapus input lewat menu Riwayat & Koreksi; semua perubahan tercatat.
-- Rekap memakai hari aktif; hari tanpa input dihitung 0 sehingga persentase turun. Semua surat, rapor, dan rekap diunduh sebagai PDF.
+- Setelah absen/mutaba'ah disimpan, layar berubah menjadi ringkasan "sudah diisi". Mengubah/menghapus input lewat tab Riwayat atau Akun → Riwayat input saya (Wadir juga: Koreksi Input di menunya); semua perubahan tercatat.
+- Rekap memakai hari aktif. Kehadiran halaqah & kelas = hadir dibagi sesi/pertemuan yang SUDAH diabsen (yang belum diabsen tidak dihitung, jadi tidak menurunkan persen); untuk staf ditulis juga berapa yang sudah diabsen, dan "data belum lengkap" bila kurang dari 80%. Mutaba'ah dihitung dari hari yang diisi; bila hari terisi kurang dari 80%, nilai dipotong sebanding (paling banyak 40%). Target ziyadah = target semester dibagi rata ke hari halaqah aktif Senin–Jumat (libur tidak dihitung). Juz 30 = 345 baris = 23 halaman. Semua surat, rapor, dan rekap diunduh sebagai PDF.
 - Akun wali santri: masuk dengan kode akses; menu Beranda, Hafalan, Ananda (biodata diisi wali, kode akses terkunci), Izin, Akun.`;
 
 const pct = v => (v == null ? "-" : v + "%");
@@ -136,7 +137,7 @@ function bangunKonteks() {
       data: `${umum}\n\nDATA ANANDA:\n${dataSantriAI(s)}\nZiyadah bulan ini: ${pb.baris} baris (${L.fmtBaris(pb.baris)}), ${pb.hari} hari setor\nSetoran terakhir: ${set}\nIzin terakhir: ${iz}` };
   }
   const m = me(), rl = m.roles, peran = rl.map(x => L.ROLE_LABEL[x] || x).join(", "), list = santriLingkup(m), bl = r.t.slice(0, 7);
-  const semua = rl.includes("admin") || (L.mudirPondok(m) || []).length > 1, blok = [];
+  const semua = (L.mudirPondok(m) || []).length > 1, blok = [];
   const jad = L.jadwalAll().filter(j => j.guru === m.id).map(j => `${j.hari} ${L.jamById(j.jam).nama} ${L.mapelById(j.mapel).nama} kelas ${j.kelas}`).join("; ") || "-";
   const a = L.asramaOf(m.id), hq = L.halaqahOf(m.id);
   // Kurikulum: seluruh guru mapel & kelas; guru mapel: miliknya sendiri
@@ -148,7 +149,7 @@ function bangunKonteks() {
   } else if (rl.includes("guru_mapel") || (m.ajar || []).length) {
     blok.push(blokGuruMapel([m], r), blokKelas([...new Set((m.ajar || []).map(([, k]) => k))], (mp, k) => (m.ajar || []).some(([x, y]) => x === mp && y === k)));
   }
-  // Tahfidz: seluruh halaqah untuk Wadir Tahfidz/Mudir/Admin; guru tahfidz: halaqahnya
+  // Tahfidz: seluruh halaqah untuk Wadir Tahfidz/Mudir; guru tahfidz: halaqahnya
   if (semua || rl.includes("wadir_tahfidz")) blok.push(blokHalaqah(L.HALAQAH, r));
   else if (hq) blok.push(blokHalaqah([hq], r));
   // Kesantrian & asrama
@@ -156,7 +157,7 @@ function bangunKonteks() {
   else if (rl.includes("wadir_kesantrian")) { const ok = s => !m.pondok || L.pondokOfSantri(s) === m.pondok; blok.push(blokAsrama(L.ASRAMA.filter(x => !m.pondok || x.pondok === m.pondok), r), blokKesantrian(ok, r)); }
   else if (a) { const ids = new Set(L.santriAsrama(a.id).map(s => s.id)); blok.push(blokAsrama([a], r), blokKesantrian(s => ids.has(s.id), r)); }
   if (!semua && !rl.includes("wadir_kurikulum")) blok.push(blokIzinGuru(r, g => g === m.id));
-  const lingkup = semua ? "seluruh pondok" : [rl.includes("wadir_kurikulum") && "seluruh guru mapel & kelas", rl.includes("wadir_tahfidz") && "seluruh halaqah", rl.includes("wadir_kesantrian") && `kesantrian pondok ${m.pondok || "semua"}`, a && `asrama ${a.nama}`, hq && hq.nama, (m.ajar || []).length && "kelas yang diampu"].filter(Boolean).join(", ");
+  const lingkup = semua ? "seluruh pondok" : [rl.includes("admin") && "data administrasi (santri, akun, asrama, kelas)", rl.includes("wadir_kurikulum") && "seluruh guru mapel & kelas", rl.includes("wadir_tahfidz") && "seluruh halaqah", rl.includes("wadir_kesantrian") && `kesantrian pondok ${m.pondok || "semua"}`, a && `asrama ${a.nama}`, hq && hq.nama, (m.ajar || []).length && "kelas yang diampu"].filter(Boolean).join(", ");
   return { peran, nama: m.nama,
     aturan: `Pengguna adalah ustadz/pengurus pondok dengan akses: ${lingkup || "terbatas"}. Jawab memakai data di bawah: data itu adalah isi aplikasi yang memang boleh dilihat akun ini, jadi JANGAN berkata datanya tidak tersedia bila ada di bawah. Saat ditanya siapa yang perlu perhatian (guru atau santri), urutkan dari yang terendah dan sebutkan angkanya beserta periodenya. Bila suatu data benar-benar tidak ada di bawah, katakan terus terang lalu tunjukkan menu aplikasi yang tepat.`,
     data: `${umum}\nAkun: ${m.nama} (${peran}) · Asrama binaan: ${a ? a.nama : "-"} · Halaqah: ${hq ? hq.nama : "-"} · Jadwal mengajar: ${jad}\n\n${blok.filter(Boolean).join("\n\n")}\n\nDATA ${list.length} SANTRI DALAM LINGKUP AKUN (nama | kelas | asrama | halaqah | hafalan | ziyadah bulan ini | capaian semester | hadir halaqah semester | mutaba'ah semester | poin pelanggaran):\n${list.map(s => barisSantri(s, bl)).join("\n")}` };

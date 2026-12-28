@@ -9,12 +9,18 @@ const garis = (d, w, c) => html`<path d=${d} stroke=${c} stroke-width=${w} fill=
 export const alamatAdegan = n => `adegan/${n}.webp?v=${__ADEGANV__}`;
 const M = 360 / 4.865, LB = 1.7 * M, TG = 2 * M, DS = 0.12 * M;
 // pose yang ada tiap tokoh; yang tidak ada diganti yang paling dekat
-const POSE = ["diam", "sapa", "duduk", "tunjuk", "ulur", "senang", "jalan", "marah", "doa"], SIAPA = ["adik", "teman", "santri", "musyrif", "guru", "ayah", "kakek", "kakak", "ibu", "putri", "ustadzah", "nenek"];
+const POSE = ["diam", "sapa", "duduk", "tunjuk", "ulur", "senang", "jalan", "marah", "doa", "sedih", "kaget"], SIAPA = ["adik", "teman", "santri", "musyrif", "guru", "ayah", "kakek", "kakak", "ibu", "putri", "ustadzah", "nenek"];
 // saat berbicara tangannya ikut bergerak: gambar kedua yang bergantian muncul
-const LAWAN = { diam: "ulur", sapa: "diam", ulur: "diam", tunjuk: "diam", senang: "sapa" };
+const LAWAN = { diam: "ulur", sapa: "diam", ulur: "diam", tunjuk: "diam", senang: "sapa", kaget: "ulur" };
+// v18.6 wajah yang hidup: selembar gambar berisi empat potongan (mulut a, o, tertutup, mata terpejam) digeser di atas wajah; letaknya dari __MUKA__ (build.py)
+const LETAK = __MUKA__;
+function Muka({ n, ps, bicara, jeda }) {
+  const q = (LETAK[n] || {})[ps]; if (!q) return null; const w = q[2] * LB, h = q[3] * TG, kotak = { x: -LB / 2 + q[0] * LB, y: DS - TG + q[1] * TG, width: w, height: h, viewBox: "0 0 1 1", preserveAspectRatio: "none" }, gb = kls => html`<svg ...${kotak} class=${kls} style=${`--d:${-((Math.abs(jeda) * 37) % 41) / 10}s`}><image href=${alamatAdegan(`${n}_${ps}_m`)} x=${kls === "ad-kedip" ? -3 : 0} width="4" height="1" preserveAspectRatio="none" /></svg>`;
+  return html`${bicara ? gb("ad-mulut") : null}${gb("ad-kedip")}`;
+}
 function Orang({ k, x, pose = "diam", balik, s = 1, y = 190, aktif }) {
   const n = SIAPA.includes(k) ? k : "adik", p = POSE.includes(pose) ? pose : "diam", l = aktif ? LAWAN[p] : null;
-  const gbr = (ps, kls) => html`<image key=${ps} class=${kls} href=${alamatAdegan(`${n}_${ps}`)} x=${-LB / 2} y=${DS - TG} width=${LB} height=${TG} />`;
+  const gbr = (ps, kls) => html`<g key=${ps} class=${kls}><image href=${alamatAdegan(`${n}_${ps}`)} x=${-LB / 2} y=${DS - TG} width=${LB} height=${TG} /><${Muka} n=${n} ps=${ps} bicara=${aktif} jeda=${x} /></g>`;
   return html`<g transform=${`translate(${x} ${y}) scale(${(balik ? -1 : 1) * s} ${s})`}><g class=${aktif ? "ad-aktif" : "ad-napas"}>${gbr(p, l ? "ad-p1" : null)}${l ? gbr(l, "ad-p2") : null}</g></g>`;
 }
 // ---------- tempat ----------
@@ -28,7 +34,7 @@ const HIDUP = {
   malam: () => html`<${Debu} w="#CFFF9A" />`, gua: () => html`<${Debu} w="#FFE2A8" />`,
   wudhu: () => html`${[57, 139, 221, 304].map((x, i) => html`<path key=${x} class="ad-air" style=${`--i:${i}`} d=${`M${x} 112v42`} stroke="#7FD3F7" stroke-width="2.600" stroke-linecap="round" stroke-dasharray="9 5" />`)}`,
 };
-const Meja = ({ x }) => html`<g transform=${`translate(${x} 190)`}><path d="M-46 -28L-52 0M46 -28L52 0" stroke="#7A4A26" stroke-width="7" stroke-linecap="round" /><rect x="-62" y="-37" width="124" height="11" rx="5" fill="#A8663A" /><ellipse cx="-28" cy="-39" rx="19" ry="5" fill="#fff" /><ellipse cx="-28" cy="-42" rx="13" ry="6" fill="#D9A45B" /><ellipse cx="26" cy="-39" rx="21" ry="5" fill="#fff" /><path d="M10 -41Q26 -60 42 -41z" fill="#B86A32" /><circle cx="24" cy="-49" r="3" fill="#5BA84C" /></g>`;
+export const Meja = ({ x }) => html`<g transform=${`translate(${x} 190)`}><path d="M-46 -28L-52 0M46 -28L52 0" stroke="#7A4A26" stroke-width="7" stroke-linecap="round" /><rect x="-62" y="-37" width="124" height="11" rx="5" fill="#A8663A" /><ellipse cx="-28" cy="-39" rx="19" ry="5" fill="#fff" /><ellipse cx="-28" cy="-42" rx="13" ry="6" fill="#D9A45B" /><ellipse cx="26" cy="-39" rx="21" ry="5" fill="#fff" /><path d="M10 -41Q26 -60 42 -41z" fill="#B86A32" /><circle cx="24" cy="-49" r="3" fill="#5BA84C" /></g>`;
 const Paku = ({ x }) => html`<g transform=${`translate(${x} 190)`}><path d="M-34 0L30 -6L34 4L-30 9z" fill="#B57740" /><path d="M-14 -2V-20M6 -4V-22M22 -5V-20" stroke="#5E6B73" stroke-width="3.500" stroke-linecap="round" /></g>`;
 /** satu adegan utuh; ket = keterangan untuk pembaca layar */
 const Uang = ({ x }) => html`<g transform=${`translate(${x} 186) rotate(-8)`}><rect x="-22" y="-11" width="44" height="22" rx="3" fill="#4F8FCB" stroke="#2E5E8C" stroke-width="1.500" /><circle cx="0" cy="0" r="6.500" fill="#BFD9EE" /><text x="-17" y="-2" font-size="7" font-weight="800" fill="#fff">50</text></g>`;

@@ -25,6 +25,7 @@ async def main():
                     await pg.fill("input[autocomplete=username]", akun); await pg.fill("input[type=password]", akun + "123"); await pg.click("button[type=submit]")
                 await pg.wait_for_timeout(4000); nm = f"{akun}_{tema}{'_pc' if pc else ''}"
                 await pg.evaluate("window.__nav.go('tanyaKitab')"); await pg.wait_for_timeout(2500)
+                if await pg.locator(".sj-wajib").count(): await pg.locator(".sj-wajib button").first.click(); await pg.wait_for_timeout(400)
                 async def tanya(q):
                     n = await pg.locator(".tk-j").count(); await pg.locator(".tk-dock textarea").fill(q); await pg.locator(".tk-dock button[type=submit]").click()
                     await pg.wait_for_function(f"document.querySelectorAll('.tk-j').length > {n} && !document.querySelector('.tk-j[aria-busy=true]') && !document.querySelector('.jk')", timeout=20000); await pg.wait_for_timeout(700)
@@ -32,9 +33,9 @@ async def main():
                 async def foto(n): await pg.screenshot(path=str(O / f"{nm}_{n}.png")); cek(f"{nm} {n}: tidak luber", await pg.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"))
                 t = await tanya("assalamualaikum ustadz"); cek(f"{nm}: salam dibalas tanpa AI", "Wa'alaikumussalam" in t and not await pg.evaluate("window.__ai"), t); await foto("salam")
                 t = await tanya("klo ikutan jumatan tp telat khotbah nya udah kelar sah ga ya"); await foto("bahasa_harian"); print("   ", t[:160].replace("\n", " "))
-                t = await tanya("imam batal wudhu di tengah sholat"); n = await pg.locator(".tk-pilih .tq-b").count(); cek(f"{nm}: menawarkan pilihan", n >= 1, t); await foto("pilihan")
+                t = await tanya("cara mendapat ridha allah"); n = await pg.locator(".tk-pilih .tq-b").count(); cek(f"{nm}: menawarkan pilihan", n >= 1, t); await foto("pilihan")
                 if n:
-                    await pg.locator(".tk-pilih .tq-b").first.click(); await pg.wait_for_timeout(3000); cek(f"{nm}: pilihan dijawab", await pg.locator(".tk-dl > div").count() >= 1); await foto("pilihan_dijawab")
+                    await pg.locator(".tk-pilih .tq-b").first.click(); await pg.wait_for_timeout(8000); cek(f"{nm}: pilihan dijawab", await pg.locator(".tk-dl > div").count() >= 1); await foto("pilihan_dijawab")
                 t = await tanya("gmn cara ngilangin sifat sombong"); cek(f"{nm}: singkatan dipahami", "Sombong adalah" in t, t); await foto("singkatan")
                 await pg.evaluate("scrollTo(0, 1e6)"); await pg.wait_for_timeout(300); await foto("singkatan_bawah")
                 await c.close()

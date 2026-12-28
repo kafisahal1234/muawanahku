@@ -4,7 +4,7 @@ from playwright.async_api import async_playwright
 from _jalur import OUT
 URL = "http://localhost:8765/"
 O = OUT / "tamu"; O.mkdir(parents=True, exist_ok=True)
-MENU = 12
+MENU = 13
 SALAH = []
 def cek(ok, apa):
     if not ok: SALAH.append(apa); print("SALAH", apa)
@@ -43,8 +43,8 @@ async def layar(b, w, h, tema):
     await pg.evaluate("__nav.setTab('info')"); await pg.wait_for_timeout(600); await foto("4_pondok", full_page=True); await lebar(pg, n + " pondok")
     # masuk dibuka dari halaman umum lalu kembali
     await pg.evaluate("__nav.home()"); await pg.wait_for_timeout(400)
-    await pg.click(".tm-side-m" if w > 1000 else ".tm-nav .tm-masuk"); await pg.wait_for_selector(".l3-balik"); await pg.wait_for_timeout(700); await foto("5_masuk")
-    await pg.click(".l3-balik"); await pg.wait_for_selector(".tmh"); await pg.reload(); await pg.wait_for_selector(".tmh", timeout=15000)
+    await pg.click(".tm-side-m" if w > 1000 else ".tm-nav .tm-masuk"); await pg.wait_for_selector(".l3-luar"); await pg.wait_for_timeout(700); await foto("5_masuk")
+    await pg.click(".l3-luar"); await pg.wait_for_selector(".tmh"); await pg.reload(); await pg.wait_for_selector(".tmh", timeout=15000)
     print(n, "selesai"); await ctx.close()
 async def alur(b):
     ctx, pg, n = await baru(b, 390, 844); n = "alur"

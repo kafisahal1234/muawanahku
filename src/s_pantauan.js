@@ -8,6 +8,7 @@ import * as L from "./logic.js";
 import { me } from "./common.js";
 import { usePeriode } from "./s_rekap.js";
 import { namaTindakan } from "./surat.js";
+import { aksesBap, bapRentang } from "./rekap_pimpinan.js";
 
 const tglPendek = iso => { if (!iso) return "—"; const d = new Date(iso); return `${d.getDate()} ${L.BULAN[d.getMonth()]}`; };
 const lamaHari = (a, b) => Math.max(1, Math.round((new Date(b) - new Date(a)) / 864e5));
@@ -32,9 +33,10 @@ export function PantauanSantri() {
   const luar = L.izinAktif().filter(i => masuk(i.santri)).sort((a, b) => (L.terlambat(b) - L.terlambat(a)) || String(a.kembali).localeCompare(String(b.kembali)));
   const telat = luar.filter(L.terlambat).length;
   // 2. riwayat izin/pulang pada periode (sudah kembali)
-  const riwayat = all("izin").filter(i => i.status !== "aktif" && masuk(i.santri) && dalam(i.keluar)).sort((a, b) => String(b.keluar).localeCompare(String(a.keluar)));
+  const riwayat = all("izin").filter(i => i.status !== "aktif" && masuk(i.santri) && dalam(L.tglWib(i.keluar))).sort((a, b) => String(b.keluar).localeCompare(String(a.keluar)));
   // 3. pelanggaran (BAP) pada periode
   const bap = all("bap").filter(b => masuk(b.santri) && dalam(b.tanggal)).sort((a, b) => String(b.tanggal).localeCompare(String(a.tanggal)) || b.ts - a.ts);
+  const rinci = aksesBap(), nBap = rinci ? bap.length : bapRentang(pondok, { dari: p.rg.dari, sampai: p.rg.sampai }).n; // tanpa akses rincian: angka dari rekap pimpinan
   const terlibat = new Set(bap.map(b => b.santri)).size;
   // 4. poin pelanggaran tertinggi (akumulasi BAP + catatan MOTD)
   const poin = L.santriList().filter(s => pondok.includes(L.pondokOfSantri(s))).map(s => ({ s, p: L.poinSantri(s.id) })).filter(x => x.p.total).sort((a, b) => b.p.total - a.p.total).slice(0, 10);
@@ -47,7 +49,7 @@ export function PantauanSantri() {
       <div class="pt-ringkas">
         <div class=${"pt-angka" + (luar.length ? " gold" : "")}><b>${luar.length}</b><span>Di luar pondok</span></div>
         <div class=${"pt-angka" + (telat ? " red" : "")}><b>${telat}</b><span>Belum kembali</span></div>
-        <div class=${"pt-angka" + (bap.length ? " red" : "")}><b>${bap.length}</b><span>Pelanggaran</span></div>
+        <div class=${"pt-angka" + (nBap ? " red" : "")}><b>${nBap}</b><span>Pelanggaran</span></div>
       </div>
 
       <${Kotak} ic="door" warna="emas" judul="Sedang di luar pondok" ket="Pulang, izin keluar, sakit, atau skorsing — saat ini" jumlah=${luar.length}>
@@ -60,7 +62,7 @@ export function PantauanSantri() {
 
       ${p.bar}
 
-      <${Kotak} ic="alert" warna="merah" judul="Pelanggaran" ket=${bap.length ? `${terlibat} santri · dari BAP Kesantrian` : "Dari BAP Kesantrian"} jumlah=${bap.length}>
+      ${rinci ? html`<${Kotak} ic="alert" warna="merah" judul="Pelanggaran" ket=${bap.length ? `${terlibat} santri · dari BAP Kesantrian` : "Dari BAP Kesantrian"} jumlah=${bap.length}>
         ${bap.length ? html`<div class="pt-list">${bapTampil.map(b => { const s = L.santriAman(b.santri);
           return html`<div class="pt-row"><div class="pt-top"><b>${s.nama}</b><span class="pill red">${b.poin || 0} poin</span></div>
             <small>${identitas(s)} · ${L.fmtTgl(b.tanggal)}</small>
@@ -68,7 +70,7 @@ export function PantauanSantri() {
             <div class="pt-det"><span><em>Tindakan</em>${namaTindakan(b.tindakan || { jenis: "teguran" })}</span>${b.tempat ? html`<span><em>Tempat</em>${b.tempat}</span>` : null}</div>
             ${b.kronologi ? html`<p class="pt-ket">${b.kronologi}</p>` : null}</div>`; })}</div>
           ${bap.length > 8 ? html`<button type="button" class="rp-more" onClick=${() => setSemuaBap(!semuaBap)}>${semuaBap ? "Ringkas" : `Lihat semua (${bap.length})`}</button>` : null}`
-          : html`<${Kosong} t="Tidak ada pelanggaran pada periode ini." />`}</${Kotak}>
+          : html`<${Kosong} t="Tidak ada pelanggaran pada periode ini." />`}</${Kotak}>` : null}
 
       <${Kotak} ic="calendar" warna="biru" judul="Sudah pulang & kembali" ket="Izin yang selesai pada periode ini" jumlah=${riwayat.length}>
         ${riwayat.length ? html`<div class="pt-list">${riwayat.map(i => { const s = L.santriAman(i.santri);
@@ -76,10 +78,10 @@ export function PantauanSantri() {
             <small>${identitas(s)} · ${i.jenis} · ${tglPendek(i.keluar)} – ${tglPendek(i.kembaliAktual || i.kembali)}</small></div>`; })}</div>`
           : html`<${Kosong} t="Belum ada izin yang selesai pada periode ini." />`}</${Kotak}>
 
-      <${Kotak} ic="shield" warna="ungu" judul="Poin pelanggaran tertinggi" ket="Akumulasi BAP + catatan MOTD sejak awal" jumlah=${poin.length}>
+      ${rinci ? html`<${Kotak} ic="shield" warna="ungu" judul="Poin pelanggaran tertinggi" ket="Akumulasi BAP + catatan MOTD sejak awal" jumlah=${poin.length}>
         ${poin.length ? html`<div class="pt-list">${poin.map(({ s, p: x }, n) => html`<div class="pt-row ringkas"><div class="pt-top"><b><em class="pt-no">${n + 1}</em>${s.nama}</b><span class=${"pill " + (x.total >= 50 ? "red" : "gold")}>${x.total} poin</span></div>
             <small>${identitas(s)} · BAP ${x.bap} · MOTD ${x.motd}</small></div>`)}</div>`
-          : html`<${Kosong} t="Belum ada santri dengan poin pelanggaran." />`}</${Kotak}>
+          : html`<${Kosong} t="Belum ada santri dengan poin pelanggaran." />`}</${Kotak}>` : null}
     </div>`;
 }
 
