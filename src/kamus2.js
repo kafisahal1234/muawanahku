@@ -2022,7 +2022,7 @@ export const KAMUS2 = {
 "ما سجلته فقط · اضغط للتعديل أو الحذف"
 ],
 "Hanya yang mencatat, Wadir, atau Mudir yang bisa mengoreksi data ini.": [
-"Only the recorder, Vice Mudir, Admin, or Mudir can correct this data.",
+"Only the recorder, Vice Mudir, or Mudir can correct this data.",
 ""
 ],
 "Hapus akun": [
