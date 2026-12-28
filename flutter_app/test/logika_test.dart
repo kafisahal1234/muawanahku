@@ -130,6 +130,15 @@ void main() {
     expect(m(['admin', 'wadir_kurikulum']), isNot(contains('Kesantrian')));
   });
 
+  test('menu yang dilepas atau digabung (web v21.4) tidak muncul lagi', () {
+    final semua = {for (final r in namaPeran.keys) for (final x in menuStaf([r], true, mapel: ['fiqih'])) x.label};
+    for (final x in const ['Prestasi & Lomba', 'Pantau Hafalan', 'Pantauan Santri', 'Rapat Evaluasi']) {
+      expect(semua, isNot(contains(x)));
+    }
+    expect(tabStaf(['mudir'], false), contains('Pantauan'));
+    expect(semua, containsAll(['Terjemah & Tafsir', 'Jadwal Sholat'])); // baru usulan, tidak dilepas
+  });
+
   test('Beranda: butir ceklis Senin, laporan baru, tugas guru tanpa data', () {
     expect(butirCeklis('2027-01-11', ['Shubuh', 'Dhuha', 'Malam'], true).length, 30);
     final l = laporanBaru(DateTime.utc(2027, 1, 11, 5, 30), {});

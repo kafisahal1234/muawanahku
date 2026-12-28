@@ -9,7 +9,6 @@ import 'layar_ceklis.dart';
 import 'layar_mutabaah.dart';
 import 'layar_rekap.dart';
 import 'layar_sehat.dart';
-import 'riwayat.dart';
 import 'mutabaah.dart';
 import 'waktu.dart';
 import 'tema.dart';
@@ -85,7 +84,6 @@ class _LayarAsramaState extends State<LayarAsrama> {
           Ubin(label: 'Biodata Santri', ikon: 'user', warna: 'blue', ketuk: () => _buka(const LayarBiodataAsrama())),
           Ubin(label: 'Ringkasan ke Wali', ikon: 'grafik', warna: 'green', ketuk: () => _buka(const LayarKirimRingkas())),
           Ubin(label: 'Rekap Asrama', ikon: 'chart', warna: 'purple', ketuk: () => _buka(LayarRekapAsrama(asrama: a.id))),
-          Ubin(label: 'Riwayat & Koreksi', ikon: 'edit', warna: 'slate', ketuk: () => _buka(const LayarRiwayatModul(modul: 'asrama'))),
         ]),
       ]),
     ];

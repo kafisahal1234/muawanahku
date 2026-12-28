@@ -23,6 +23,12 @@ class Toko extends ChangeNotifier {
   static const _tanpaWali = {'rekapPimpinan', 'sakit', 'nilaiMapel', 'rencana', 'log', 'khidmah', 'ttd', 'kinerjaNilai', 'kinerjaApresiasi', 'silabus', 'akun', 'hapusAkun', 'umpanAI', 'alumni', 'tindakLanjut', 'rapat', 'infaq', 'arsip'};
   static const _pimpinan = ['admin', 'yayasan', 'mudir', 'wadir_tahfidz', 'wadir_kurikulum', 'wadir_kesantrian'];
 
+  /// Minta layar membaca ulang isinya, dipakai saat pengaturan di HP ini berubah.
+  void segarkan() {
+    versi++;
+    notifyListeners();
+  }
+
   Map<String, Dok> operator [](String nama) => _kol[nama]?.isi ?? const {};
   Dok? dok(String nama, String id) => this[nama][id];
   Iterable<Dok> semua(String nama) => this[nama].values;

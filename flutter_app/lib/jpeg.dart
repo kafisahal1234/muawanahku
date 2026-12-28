@@ -77,7 +77,7 @@ Uint8List tulisJpeg((Uint8List rgba, int w, int h, int mutu) a) {
     for (var bx = 0; bx < w; bx += 8) {
       for (var y = 0; y < 8; y++) {
         for (var x = 0; x < 8; x++) {
-          final i = 4 * (min(by + y, h - 1) * w + min(bx + x, w - 1)), r = rgba[i], g = rgba[i + 1], b = rgba[i + 2], k = y * 8 + x;
+          final int i = 4 * (min(by + y, h - 1) * w + min(bx + x, w - 1)), r = rgba[i], g = rgba[i + 1], b = rgba[i + 2], k = y * 8 + x;
           kotak[0][k] = .299 * r + .587 * g + .114 * b - 128;
           kotak[1][k] = -.168736 * r - .331264 * g + .5 * b;
           kotak[2][k] = .5 * r - .418688 * g - .081312 * b;

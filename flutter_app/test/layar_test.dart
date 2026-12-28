@@ -117,8 +117,8 @@ void main() {
         'BAP': LayarBap(id: bap),
         'Histori': const LayarHistori(),
         'Histori santri': LayarHistoriSantri(sid: santri.first),
-        'Rekap Izin': const LayarRekapIzin(),
-        'Rekap Pelanggaran': const LayarRekapPelanggaran(),
+        'Izin & Pelanggaran, izin': const LayarIzinPelanggaran(),
+        'Izin & Pelanggaran, pelanggaran': const LayarIzinPelanggaran(tab: 'pelanggaran'),
         'Cek Kesehatan': const LayarCekSehat(),
         'Isi kesehatan': LayarIsiSehat(sid: santri.first, bulan: '2027-02'),
         'Hari Ini': const LayarHariIni(),
@@ -131,7 +131,7 @@ void main() {
         'Kalender': const LayarKalender(),
         'Kurikulum': const LayarKurikulum(),
         'Pantau kurikulum': const LayarKurikulum(pantauSaja: true),
-        'Jam Pelajaran': const LayarJamPelajaran(),
+        'Jam Pelajaran': const LayarJadwal(tab: 'jam'),
         'Jadwal': const LayarJadwal(),
         'Jadwal dilihat': const LayarJadwal(lihatSaja: true),
         'Pengampu': const LayarJadwal(tab: 'pengampu'),
@@ -212,8 +212,8 @@ void main() {
   });
 
   testWidgets('biodata santri hanya dibuka musyrif asramanya', (t) async {
-    final a = data['asramaEdit']!.entries.where((e) => e.value['musyrif'] != null).first, m = '${a.value['musyrif']}';
-    final milik = data['santriEdit']!.entries.where((e) => e.value['asrama'] == a.key).firstOrNull, lain = data['santriEdit']!.entries.where((e) => e.value['asrama'] != a.key).firstOrNull;
+    final a = L.daftarAsrama.firstWhere((x) => x['musyrif'] != null), m = '${a['musyrif']}';
+    final milik = data['santriEdit']!.entries.where((e) => e.value['asrama'] == a['id']).firstOrNull, lain = data['santriEdit']!.entries.where((e) => e.value['asrama'] != a['id']).firstOrNull;
     masuk(m);
     if (Data.aktif!.peran.contains('admin')) return;
     if (milik != null) {

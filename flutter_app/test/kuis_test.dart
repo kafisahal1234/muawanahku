@@ -40,7 +40,8 @@ void main() {
 
   test('Kuis bersama sama untuk semua HP dan web', () {
     for (final x in a['bersama'] as List) {
-      final [pt as String, ...acuan] = x as List, q = soalBersama(pt);
+      final [pt as String, ...acuan] = x as List;
+      final q = soalBersama(pt);
       expect([for (final s in q) sidik([s.t, s.ar ?? '', s.lt ?? '', s.benar, s.opsi.join('|'), s.s].join('#'))], acuan, reason: '$pt ${q.map((s) => s.t)}');
     }
   });

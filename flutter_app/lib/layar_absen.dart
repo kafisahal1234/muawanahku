@@ -77,7 +77,6 @@ class _LayarTahfidzState extends State<LayarTahfidz> {
     ('Nilai Mid/Smt', 'award', 'gold'),
     ('Rekap Halaqah', 'chart', 'teal'),
     ('Izin Guru', 'briefcase', 'slate'),
-    ('Riwayat & Koreksi', 'edit', 'coral'),
   ];
 
   int _tanda(String nama) {
@@ -105,8 +104,7 @@ class _LayarTahfidzState extends State<LayarTahfidz> {
                   "Tahsin (Iqro')" => const LayarTahsin(),
                   'Nilai Mid/Smt' => LayarUjianTahfidz(halaqah: h?.id ?? ''),
                   'Rekap Halaqah' => LayarRekapTahfidz(halaqah: h?.id),
-                  'Izin Guru' => const LayarIzinGuru(),
-                  _ => const LayarRiwayatModul(modul: 'tahfidz'),
+                  _ => const LayarIzinGuru(),
                 });
         },
       );

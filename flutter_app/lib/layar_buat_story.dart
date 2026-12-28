@@ -620,7 +620,7 @@ class _LayarTandaiState extends State<LayarTandai> {
         judul: 'Tandai santri',
         kol: const ['santriEdit', 'halaqahEdit', 'asramaEdit', 'staffEdit'],
         sub: () => pilih.isEmpty ? 'Santri yang ada di foto, paling banyak $maksTandai' : '${pilih.length} santri ditandai, walinya mendapat kabar',
-        aksi: () => TombolUtama(key: const Key('tandai-selesai'), teks: 'Selesai', ketuk: () => Navigator.pop(context, pilih)),
+        aksi: () => TombolUtama(key: const Key('tandai-selesai'), teks: 'Selesai', ketuk: () async => Navigator.pop(context, pilih)),
         isi: (context) {
           final saya = Data.aktif!.id, as = L.asramaDari(saya)?['id'], hq = L.halaqahDari(saya)?['id'], k = q.trim().toLowerCase();
           bool asuh(Dok s) => (as != null && s['asrama'] == as) || (hq != null && s['halaqah'] == hq);

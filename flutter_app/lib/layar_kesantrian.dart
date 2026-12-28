@@ -77,10 +77,9 @@ class _LayarKesantrianState extends State<LayarKesantrian> {
                   if (catat) Ubin(label: 'Riwayat & Koreksi', ikon: 'edit', warna: 'slate', ketuk: () => ke(const LayarRiwayatModul(modul: 'kesantrian'))),
                 ],
                 if (aksesBap) Ubin(label: 'Histori Santri', ikon: 'user', warna: 'blue', ketuk: () => ke(LayarHistori(pondok: p))),
-                Ubin(label: 'Rekap Kesantrian', ikon: 'chart', warna: 'purple', ketuk: () => ke(aksesBap ? LayarRekapKesantrian(pondok: p) : LayarRekapPelanggaran(pondok: p))),
+                if (aksesBap) Ubin(label: 'Rekap Kesantrian', ikon: 'chart', warna: 'purple', ketuk: () => ke(LayarRekapKesantrian(pondok: p))),
                 Ubin(label: 'Rekap Asrama', ikon: 'moon', warna: 'indigo', ketuk: () => ke(const LayarRekapAsrama())),
-                Ubin(label: 'Rekap Izin', ikon: 'calendar', warna: 'teal', ketuk: () => ke(LayarRekapIzin(pondok: p))),
-                Ubin(label: 'Rekap Pelanggaran', ikon: 'alert', warna: 'pink', ketuk: () => ke(LayarRekapPelanggaran(pondok: p))),
+                Ubin(label: 'Izin & Pelanggaran', ikon: 'door', warna: 'pink', ketuk: () => ke(LayarIzinPelanggaran(pondok: p))),
               ]),
             ]),
             Kartu(judul: 'Santri sedang izin', kanan: Pil('${iz.length} santri', nada: 'gold'), anak: [
@@ -441,9 +440,29 @@ class LayarHistoriSantri extends StatelessWidget {
       );
 }
 
-class LayarRekapIzin extends StatefulWidget {
-  const LayarRekapIzin({super.key, this.pondok});
+/// Rekap izin dan rekap pelanggaran dalam satu menu bertab (web v21.4, src/s_gabung.js).
+class LayarIzinPelanggaran extends StatefulWidget {
+  const LayarIzinPelanggaran({super.key, this.pondok, this.tab = 'izin'});
   final String? pondok;
+  final String tab;
+
+  @override
+  State<LayarIzinPelanggaran> createState() => _LayarIzinPelanggaranState();
+}
+
+class _LayarIzinPelanggaranState extends State<LayarIzinPelanggaran> {
+  late String tab = widget.tab;
+
+  Widget _pilih() => DeretPilih<String>(diKepala: true, isi: const [('izin', 'Izin & pulang'), ('pelanggaran', 'Pelanggaran')], nilai: tab, pilih: (v) => setState(() => tab = v));
+
+  @override
+  Widget build(BuildContext context) => tab == 'izin' ? LayarRekapIzin(pondok: widget.pondok, gabung: _pilih) : LayarRekapPelanggaran(pondok: widget.pondok, gabung: _pilih);
+}
+
+class LayarRekapIzin extends StatefulWidget {
+  const LayarRekapIzin({super.key, this.pondok, this.gabung});
+  final String? pondok;
+  final Widget Function()? gabung; // pilihan tab saat menjadi bagian menu Izin & Pelanggaran
 
   @override
   State<LayarRekapIzin> createState() => _LayarRekapIzinState();
@@ -452,16 +471,19 @@ class LayarRekapIzin extends StatefulWidget {
 class _LayarRekapIzinState extends State<LayarRekapIzin> {
   String f = 'aktif';
 
+  Widget _saring(bool kepala) => DeretPilih<String>(diKepala: kepala, isi: const [('aktif', 'Aktif'), ('selesai', 'Selesai'), ('semua', 'Semua')], nilai: f, pilih: (v) => setState(() => f = v));
+
   @override
   Widget build(BuildContext context) => LayarData(
-        judul: 'Rekap Izin',
+        judul: widget.gabung == null ? 'Rekap Izin' : 'Izin & Pelanggaran',
         bantuan: 'rekapIzin',
         kol: const [...kolInduk, 'izin', 'bap'],
         sub: () => widget.pondok == null ? 'Semua pondok' : 'Pondok ${widget.pondok}',
-        bawah: () => DeretPilih<String>(diKepala: true, isi: const [('aktif', 'Aktif'), ('selesai', 'Selesai'), ('semua', 'Semua')], nilai: f, pilih: (v) => setState(() => f = v)),
+        bawah: widget.gabung ?? () => _saring(true),
         isi: (context) {
           final l = [for (final i in L.all('izin')) if (dalamPondok(widget.pondok, i['santri']) && (f == 'semua' || (i['status'] == 'aktif') == (f == 'aktif'))) i]..sort((a, b) => ((b['ts'] ?? 0) as num).compareTo((a['ts'] ?? 0) as num));
           return [
+            if (widget.gabung != null) ...[_saring(false), const SizedBox(height: 12)],
             if (l.isEmpty) const Keadaan('Tidak ada data izin.') else
               Kartu(anak: [for (final i in l.take(200)) BarisDaftar(judul: _nama(i['santri']), ket: '${i['jenis']} · ${L.fmtDT(i['keluar'])} → ${L.fmtDT(i['kembali'])}', kanan: _pilIzin(i), ketuk: () => buka<void>(context, LayarIzinSantri(id: '${i['id']}')))]),
           ];
@@ -470,12 +492,14 @@ class _LayarRekapIzinState extends State<LayarRekapIzin> {
 }
 
 class LayarRekapPelanggaran extends StatelessWidget {
-  const LayarRekapPelanggaran({super.key, this.pondok});
+  const LayarRekapPelanggaran({super.key, this.pondok, this.gabung});
   final String? pondok;
+  final Widget Function()? gabung;
 
   @override
   Widget build(BuildContext context) => LayarData(
-        judul: 'Rekap Pelanggaran',
+        judul: gabung == null ? 'Rekap Pelanggaran' : 'Izin & Pelanggaran',
+        bawah: gabung,
         bantuan: 'rekapPelanggaran',
         kol: const [...kolInduk, 'izin', 'bap', 'rekapPimpinan'],
         sub: () => pondok == null ? 'Dari BAP · semua pondok' : 'Dari BAP · Pondok $pondok',

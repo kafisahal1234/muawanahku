@@ -122,8 +122,9 @@ class _IsiAkunState extends State<IsiAkun> {
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(p.wali ? 'Wali ${p.nama}' : p.nama, key: const Key('nama-akun'), style: const TextStyle(fontSize: 18, height: 1.3, fontWeight: FontWeight.w700)), Text(p.keterangan, style: const TextStyle(fontSize: 13.5, height: 1.4, color: Warna.redup))])),
           ]),
         ]),
-        Kartu(anak: [
-          if (peran.contains('admin')) b(Icons.favorite_border, 'Data Infaq', 'Pemberi, konfirmasi, dan pendapatan', () => ke(const LayarInfaqAdmin())) else b(Icons.favorite_border, 'Infaq Pengembangan MuawanahQu', 'Sukarela, lewat QRIS', () => ke(LayarInfaq(wali: p.wali))),
+        // Admin: Data Infaq dan Riwayat perubahan cukup di Data Master (web v21.4)
+        if (!peran.contains('admin')) Kartu(anak: [
+          b(Icons.favorite_border, 'Infaq Pengembangan MuawanahQu', 'Sukarela, lewat QRIS', () => ke(LayarInfaq(wali: p.wali))),
         ]),
         Kartu(judul: 'Akun saya', anak: [
           if (p.wali) ...[
@@ -152,7 +153,7 @@ class _IsiAkunState extends State<IsiAkun> {
             ),
           ]),
         if (KabarData.akunSembunyi.isNotEmpty) Kartu(anak: [b(Icons.visibility_off_outlined, 'Akun yang disembunyikan', '${KabarData.akunSembunyi.length} akun, komentar dan story-nya tidak tampil', () => ke(const LayarAkunSembunyi()))]),
-        if (!p.wali) Kartu(anak: [b(Icons.assignment_outlined, 'Riwayat perubahan data', 'Siapa mengubah data apa dan kapan', () => ke(const LayarLogPerubahan()))]),
+        if (!p.wali && !peran.contains('admin')) Kartu(anak: [b(Icons.assignment_outlined, 'Riwayat perubahan data', 'Siapa mengubah data apa dan kapan', () => ke(const LayarLogPerubahan()))]),
         Kartu(judul: 'Tampilan', anak: [
           b(Tema.gelap ? Icons.dark_mode_outlined : Icons.light_mode_outlined, 'Tema', pilihanTema.firstWhere((x) => x.$1 == Tema.pilihan.value, orElse: () => pilihanTema.first).$3, _tema, 'akun-tema'),
           ValueListenableBuilder(valueListenable: AturHuruf.nilai, builder: (_, v, __) => b(Icons.format_size, 'Ukuran huruf', ukuranHuruf.firstWhere((u) => u.$1 == v, orElse: () => ukuranHuruf.first).$2, _ukuran, 'akun-huruf')),

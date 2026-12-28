@@ -80,16 +80,14 @@ class LayarKurikulum extends StatelessWidget {
                 pantau(Icons.insert_chart_outlined, 'Rekap KBM & Jurnal', 'Keterlaksanaan KBM, kehadiran santri di kelas, dan isi jurnal mengajar per guru & mapel.', () => const LayarRekapMapel(kurikulum: true)),
                 pantau(Icons.workspace_premium_outlined, 'Rekap Nilai', 'Nilai projek, UTS, UAS, PAS, dan nilai akhir per mapel dan per kelas.', LayarRekapNilai.new),
                 pantau(Icons.star_outline, 'Ranking Prestasi', "Peringkat santri gabungan tahfidz, nilai mapel, mutaba'ah, dan kehadiran. Umum dan per kelas.", LayarRanking.new),
-                pantau(Icons.calendar_month_outlined, 'Jadwal & Pengampu', 'Jadwal mengajar tiap hari dan guru pengampu tiap mapel.', () => const LayarJadwal(lihatSaja: true)),
+                pantau(Icons.calendar_month_outlined, 'Jadwal & Pengampu', 'Jadwal mengajar tiap hari, guru pengampu tiap mapel, dan jam pelajaran.', () => const LayarJadwal(lihatSaja: true)),
                 pantau(Icons.work_off_outlined, 'Izin Guru', 'Guru yang izin tidak mengajar beserta alasannya.', LayarRekapIzinGuru.new, angka: '$izin hari ini', nada: izin > 0 ? 'gold' : 'muted'),
                 pantau(Icons.event_outlined, 'Kalender', 'Hari libur, jadwal khusus, dan tanggal semester.', LayarKalender.new),
               ])
             else
               Kartu(judul: 'Menu Kurikulum', anak: [
                 DeretUbin(anak: [
-                  Ubin(label: 'Jam Pelajaran', ikon: 'clock', warna: 'teal', ketuk: () => ke(const LayarJamPelajaran())),
-                  Ubin(label: 'Jadwal Mengajar', ikon: 'calendar', warna: 'orange', ketuk: () => ke(const LayarJadwal())),
-                  Ubin(label: 'Mapel & Pengampu', ikon: 'layers', warna: 'blue', ketuk: () => ke(const LayarJadwal(tab: 'pengampu'))),
+                  Ubin(label: 'Jadwal & Pengampu', ikon: 'calendar', warna: 'orange', ketuk: () => ke(const LayarJadwal())),
                   Ubin(label: 'Papan Kelengkapan', ikon: 'checksq', warna: 'indigo', ketuk: () => ke(const LayarPapan())),
                   Ubin(label: 'Silabus', ikon: 'file', warna: 'blue', ketuk: () => ke(const LayarSilabus())),
                   Ubin(label: 'Rekap KBM', ikon: 'chart', warna: 'teal', ketuk: () => ke(const LayarRekapMapel(kurikulum: true))),
@@ -111,24 +109,7 @@ class LayarKurikulum extends StatelessWidget {
       );
 }
 
-class LayarJamPelajaran extends StatelessWidget {
-  const LayarJamPelajaran({super.key});
-
-  @override
-  Widget build(BuildContext context) => LayarData(
-        judul: 'Jam Pelajaran',
-        bantuan: 'jamPelajaran',
-        sub: () => 'Diatur Wadir Kurikulum',
-        kol: const ['kalender'],
-        isi: (_) => [
-          const Kartu(judul: 'Hari aktif', anak: [BarisNilai('KBM mapel', 'Senin – Jumat'), BarisNilai('Halaqah tahfidz', 'Senin – Sabtu'), BarisNilai('Sabtu', 'Halaqah Shubuh saja'), BarisNilai('Ahad', 'Libur')]),
-          Kartu(judul: 'Jam pelajaran', anak: [for (final j in jamBawaan.entries) BarisDaftar(judul: j.value.$1, ket: L.teksJam(j.key), ikon: Icons.schedule)]),
-          const Catatan('Hari libur dan semester diatur di menu Kalender.'),
-        ],
-      );
-}
-
-/// Jadwal mengajar dan guru pengampu dalam satu layar bertab.
+/// Jadwal mengajar, guru pengampu, dan jam pelajaran dalam satu layar bertab.
 class LayarJadwal extends StatefulWidget {
   const LayarJadwal({super.key, this.lihatSaja = false, this.tab = 'jadwal'});
   final bool lihatSaja;
@@ -147,11 +128,17 @@ class _LayarJadwalState extends State<LayarJadwal> {
   Widget build(BuildContext context) => LayarData(
         judul: 'Jadwal & Pengampu',
         bantuan: 'jadwal',
-        sub: () => 'Semester ${L.labelSemester()}',
+        sub: () => tab == 'jam' ? 'Diatur Wadir Kurikulum' : 'Semester ${L.labelSemester()}',
         kol: const ['jadwal', 'staffEdit', 'kalender'],
-        bawah: () => DeretPilih<String>(diKepala: true, isi: const [('jadwal', 'Jadwal mengajar'), ('pengampu', 'Guru pengampu')], nilai: tab, pilih: (v) => setState(() => tab = v)),
-        isi: (context) => tab == 'jadwal' ? _jadwal(context) : _pengampu(),
+        bawah: () => DeretPilih<String>(diKepala: true, isi: const [('jadwal', 'Jadwal mengajar'), ('pengampu', 'Guru pengampu'), ('jam', 'Jam')], nilai: tab, pilih: (v) => setState(() => tab = v)),
+        isi: (context) => switch (tab) { 'pengampu' => _pengampu(), 'jam' => _jamPelajaran(), _ => _jadwal(context) },
       );
+
+  List<Widget> _jamPelajaran() => [
+        const Kartu(judul: 'Hari aktif', anak: [BarisNilai('KBM mapel', 'Senin – Jumat'), BarisNilai('Halaqah tahfidz', 'Senin – Sabtu'), BarisNilai('Sabtu', 'Halaqah Shubuh saja'), BarisNilai('Ahad', 'Libur')]),
+        Kartu(judul: 'Jam pelajaran', anak: [for (final j in jamBawaan.entries) BarisDaftar(judul: j.value.$1, ket: L.teksJam(j.key), ikon: Icons.schedule)]),
+        const Catatan('Hari libur dan semester diatur di menu Kalender.'),
+      ];
 
   List<Widget> _pengampu() => [
         for (final m in mapelBawaan.entries)
