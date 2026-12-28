@@ -131,6 +131,7 @@ void main() {
     expect(L.get('surveiJawab', 'v1__$sid')?['j'], [4, 'Hafalan', '']);
 
     final lama = {...L.get('santriEdit', sid)!};
+    await t.pumpWidget(const SizedBox());
     await tampil(t, const LayarUbahBiodata(), ukuran: layar);
     await t.enterText(find.descendant(of: find.byKey(const Key('bio-hobi')), matching: find.byType(EditableText)), 'Membaca');
     await t.tap(find.byKey(const Key('simpan-biodata')));
