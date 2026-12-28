@@ -13,7 +13,6 @@ import 'layar_kurikulum.dart' show MenuPantau, pantau, tingkatKelas;
 import 'layar_santri.dart';
 import 'layar_rekap.dart';
 import 'layar_tahsin.dart';
-import 'pantau.dart';
 import 'pilih_santri.dart';
 import 'riwayat.dart';
 import 'tahfidz.dart';
@@ -66,7 +65,6 @@ class LayarPengelolaan extends StatelessWidget {
               MenuPantau([
                 pantau(Icons.insert_chart_outlined, 'Rekap Tahfidz', 'Kehadiran halaqah, ziyadah, murojaah per halaqah & per santri. Bulanan, tengah semester, semester.', LayarRekapTahfidz.new),
                 pantau(Icons.star_outline, "Peringkat & Tasmi'", "Urutan hafalan santri per kelas, dan hasil ujian tasmi' (lulus / ulang).", LayarPeringkat.new, angka: "${L.all('setoran').where((r) => r['jenis'] == 'tasmi' && r['lulus'] == true && dalam(r['santri'])).length} lulus tasmi'"),
-                pantau(Icons.track_changes, 'Pantau Hafalan', 'Juz lama yang tidak diulang, santri yang mulai tertinggal beserta sebabnya, dan rencana setoran pekan ini.', LayarPantauHafalan.new),
                 pantau(Icons.menu_book_outlined, "Tahsin (Iqro')", "Santri yang masih belajar Iqro': jilid, halaman, dan yang siap ujian kenaikan.", LayarRekapTahsin.new, angka: '${L.daftarSantri.where((s) => L.iqra(s) && dalam(s['id'])).length} santri'),
                 pantau(Icons.warning_amber_outlined, 'Perlu perhatian', 'Setoran hari ini yang nilainya di bawah KKM.', LayarBawahKkm.new, angka: '$gagal hari ini', nada: gagal > 0 ? 'red' : 'muted'),
               ])
@@ -76,7 +74,6 @@ class LayarPengelolaan extends StatelessWidget {
                   Ubin(label: 'Data Awal Hafalan', ikon: 'edit', warna: 'emerald', ketuk: () => ke(const LayarDataAwal())),
                   Ubin(label: 'Target Hafalan', ikon: 'target', warna: 'orange', ketuk: () => ke(const LayarTargetHafalan())),
                   Ubin(label: 'Kelola Halaqah', ikon: 'users', warna: 'teal', ketuk: () => ke(const LayarHalaqah())),
-                  Ubin(label: 'Pantau Hafalan', ikon: 'target', warna: 'blue', ketuk: () => ke(const LayarPantauHafalan())),
                   Ubin(label: 'Rekap Tahfidz', ikon: 'chart', warna: 'teal', ketuk: () => ke(const LayarRekapTahfidz())),
                   Ubin(label: 'Rekap Tahsin', ikon: 'iqro', warna: 'emerald', ketuk: () => ke(const LayarRekapTahsin())),
                   Ubin(label: 'Peringkat Santri', ikon: 'star', warna: 'gold', ketuk: () => ke(const LayarPeringkat())),

@@ -115,7 +115,6 @@ void main() {
         'Histori santri': LayarHistoriSantri(sid: santri.first),
         'Rekap Izin': const LayarRekapIzin(),
         'Rekap Pelanggaran': const LayarRekapPelanggaran(),
-        'Prestasi': const LayarPrestasi(),
         'Cek Kesehatan': const LayarCekSehat(),
         'Isi kesehatan': LayarIsiSehat(sid: santri.first, bulan: '2027-02'),
         'Hari Ini': const LayarHariIni(),

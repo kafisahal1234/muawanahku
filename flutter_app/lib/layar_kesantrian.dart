@@ -1,5 +1,5 @@
-// Kesantrian: menu, surat izin, catat kembali, pengajuan izin wali, histori, rekap izin dan pelanggaran, prestasi
-// (src/s_kesantrian.js, src/izin_aju.js, bagian prestasi src/catatan_santri.js).
+// Kesantrian: menu, surat izin, catat kembali, pengajuan izin wali, histori, rekap izin dan pelanggaran
+// (src/s_kesantrian.js, src/izin_aju.js). Menu Prestasi & Lomba dilepas (keputusan pemilik 28 Des 2026); data lamanya tetap tampil di rapor dan histori.
 import 'package:flutter/material.dart';
 
 import 'alat_layar.dart';
@@ -74,7 +74,6 @@ class _LayarKesantrianState extends State<LayarKesantrian> {
                 if (catat) Ubin(label: 'Form BAP', ikon: 'clipboard', warna: 'orange', ketuk: () => ke(const LayarFormBap())),
                 if (bolehLihatSehat || rekapSehatSaja) Ubin(label: 'Cek Kesehatan', ikon: 'sehat', warna: 'teal', ketuk: () => ke(const LayarCekSehat())),
                 if (!a.peran.contains('yayasan') || a.peran.length > 1) ...[
-                  Ubin(label: 'Prestasi & Lomba', ikon: 'award', warna: 'gold', ketuk: () => ke(LayarPrestasi(pondok: p))),
                   if (catat) Ubin(label: 'Riwayat & Koreksi', ikon: 'edit', warna: 'slate', ketuk: () => ke(const LayarRiwayatModul(modul: 'kesantrian'))),
                 ],
                 if (aksesBap) Ubin(label: 'Histori Santri', ikon: 'user', warna: 'blue', ketuk: () => ke(LayarHistori(pondok: p))),
@@ -510,76 +509,4 @@ class LayarRekapPelanggaran extends StatelessWidget {
           ];
         },
       );
-}
-
-// ---------------- prestasi ----------------
-class LayarPrestasi extends StatelessWidget {
-  const LayarPrestasi({super.key, this.pondok, this.asrama});
-  final String? pondok, asrama;
-  static const tingkat = ['Pondok', 'Kecamatan', 'Kabupaten/Kota', 'Provinsi', 'Nasional', 'Internasional'];
-
-  List<Dok> _urusan() {
-    final a = Data.aktif!, r = a.peran;
-    final semua = r.any(const ['wadir_tahfidz', 'wadir_kurikulum'].contains) || (r.contains('wadir_kesantrian') && a.pondok == null);
-    final pd = {...?L.mudirPondok(r, a.mudirPondok), if (r.contains('wadir_kesantrian') && a.pondok != null) a.pondok!}, asr = L.asramaDari(a.id)?['id'], hq = L.halaqahDari(a.id)?['id'];
-    return [
-      for (final s in L.daftarSantri)
-        if ((semua || pd.contains(L.pondokSantriDok(s)) || (asr != null && s['asrama'] == asr) || (hq != null && s['halaqah'] == hq)) && (pondok == null || L.pondokSantriDok(s) == pondok) && (asrama == null || s['asrama'] == asrama)) s
-    ];
-  }
-
-  Future<void> _form(BuildContext context, Dok? r) {
-    var sid = '${r?['santri'] ?? ''}', lomba = '${r?['lomba'] ?? ''}', capaian = '${r?['capaian'] ?? ''}', tk = '${r?['tingkat'] ?? 'Kabupaten/Kota'}', tgl = '${r?['tanggal'] ?? L.today()}', oleh = '${r?['penyelenggara'] ?? ''}', rapor = r == null || r['rapor'] == true;
-    return lembar<void>(context, r == null ? 'Tambah prestasi' : 'Ubah prestasi', (c, set) => [
-          IsianSantri(list: _urusan(), nilai: sid, tetap: r != null, pilih: (v) => set(() => sid = v)),
-          IsianTeks(key: const Key('lomba'), label: 'Lomba atau kegiatan', nilai: lomba, maks: 80, contoh: "Misal: Musabaqah Hifdzil Qur'an 5 juz", ubah: (v) => lomba = v),
-          IsianTeks(key: const Key('capaian'), label: 'Capaian', nilai: capaian, maks: 40, contoh: 'Misal: Juara 1', ubah: (v) => capaian = v),
-          IsianPilihan(label: 'Tingkat', nilai: tk, isi: [for (final t in tingkat) (t, t, '')], pilih: (v) => set(() => tk = v)),
-          IsianTanggal(label: 'Tanggal', nilai: tgl, ubah: (v) => set(() => tgl = v)),
-          IsianTeks(label: 'Penyelenggara', nilai: oleh, maks: 80, contoh: 'Boleh dikosongkan', ubah: (v) => oleh = v),
-          SwitchListTile(contentPadding: EdgeInsets.zero, value: rapor, onChanged: (v) => set(() => rapor = v), title: const Text('Tulis di rapor', style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700)), subtitle: const Text('Tampil di rapor akhir semester, paling banyak 3 prestasi.')),
-          const SizedBox(height: 8),
-          TombolUtama(teks: 'Simpan', ketuk: () async {
-            if (sid.isEmpty) return pesan(context, 'Pilih santrinya dulu.');
-            if (lomba.trim().isEmpty || capaian.trim().isEmpty) return pesan(context, 'Nama kegiatan dan capaian wajib diisi.');
-            final isi = {'santri': sid, 'tanggal': tgl, 'lomba': lomba.trim(), 'capaian': capaian.trim(), 'tingkat': tk, 'penyelenggara': oleh.trim(), 'rapor': rapor, if (r == null) ...{'oleh': Data.aktif!.id, 'ts': _kini()} else 'diubah': {'oleh': Data.aktif!.id, 'ts': _kini()}};
-            if (await simpan(context, () => Simpan.tulis('prestasi', '${r?['id'] ?? idBaru('pr')}', isi, gabung: true, ket: 'Prestasi ${_nama(sid)}'), 'Prestasi tersimpan') && c.mounted) Navigator.pop(c);
-          }),
-          if (r != null)
-            TextButton(
-              style: TextButton.styleFrom(foregroundColor: Warna.merah),
-              onPressed: () async {
-                final ket = 'Prestasi ${_nama(sid)} · ${r['lomba']}';
-                if (!await tanya(c, 'Hapus catatan ini?', ket, 'Hapus') || !context.mounted) return;
-                if (await simpan(context, () => Simpan.hapus('prestasi', '${r['id']}', ket: ket), 'Catatan dihapus') && c.mounted) Navigator.pop(c);
-              },
-              child: const Text('Hapus catatan'),
-            ),
-        ]);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    List<Dok> l() {
-      final ids = {for (final s in _urusan()) s['id']};
-      return [for (final r in L.all('prestasi')) if (ids.contains(r['santri'])) r]..sort((a, b) => '${b['tanggal']}'.compareTo('${a['tanggal']}'));
-    }
-
-    return LayarData(
-      judul: 'Prestasi Santri',
-      bantuan: 'prestasi',
-      kol: const [...kolInduk, 'prestasi'],
-      sub: () => '${asrama != null ? 'Asrama ${L.asrama(asrama)?['nama']}' : pondok != null ? 'Pondok $pondok' : 'Semua santri'} · ${l().length} prestasi',
-      kunciIsi: const Key('prestasi-isi'),
-      isi: (context) => [
-        TombolUtama(teks: 'Tambah prestasi', ikon: Icons.add, ketuk: () => _form(context, null)),
-        const SizedBox(height: 12),
-        if (l().isEmpty) const Keadaan('Belum ada prestasi yang dicatat.', ikon: Icons.emoji_events_outlined) else
-          Kartu(anak: [
-            for (final r in l().take(150))
-              BarisDaftar(judul: _nama(r['santri']), ket: '${r['lomba']}\n${[if (ada(r['penyelenggara'])) r['penyelenggara'], L.fmtTgl('${r['tanggal']}'), if (r['rapor'] == true) 'ditulis di rapor'].join(' · ')}', kanan: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [Text('${r['capaian']}', style: const TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF8A5A00))), Text('${r['tingkat']}', style: const TextStyle(fontSize: 12, color: Warna.redup))]), ketuk: () => _form(context, r)),
-          ]),
-      ],
-    );
-  }
 }

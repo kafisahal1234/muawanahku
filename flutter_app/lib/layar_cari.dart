@@ -49,7 +49,6 @@ import 'layar_wali.dart';
 import 'infaq.dart' show LayarInfaq;
 import 'maktabah.dart';
 import 'menu.dart';
-import 'pantau.dart' show LayarPantauHafalan;
 import 'quran_meta.dart';
 import 'tanya.dart';
 import 'tema.dart';
@@ -109,13 +108,10 @@ List<_Hal> _halaman() {
     ('Ajukan izin', 'pulang keluar jenguk', 'Izin', () => const LayarIzinWali(), wali),
     ('Absen halaqah', 'hadir sakit izin alpa', 'Tahfidz', () => LayarAbsen(idGuru: p.id, namaGuru: p.nama), () => st(const ['guru_tahfidz'])() && hq != null),
     ('Nilai ujian tahfidz', 'mid semester', 'Tahfidz', () => LayarUjianTahfidz(halaqah: '$hq'), () => st(const ['guru_tahfidz'])() && hq != null),
-    ('Pantau hafalan', 'tertinggal juz diulang rencana pekan', 'Tahfidz', () => LayarPantauHafalan(halaqah: '$hq'), () => staf() && hq != null),
-    ('Pantau hafalan semua halaqah', 'tertinggal juz diulang rencana pekan', 'Pengelolaan Tahfidz', () => const LayarPantauHafalan(), st(const ['mudir', 'wadir_tahfidz'])),
     ('Izin ustadz', 'tidak mengajar cuti', 'Tahfidz dan Mapel', () => const LayarIzinGuru(), st(const ['guru_tahfidz', 'guru_mapel'])),
     ("Mutaba'ah", 'ibadah adab harian', 'Asrama Saya', () => const LayarMutabaah(), st(const ['musyrif'])),
     ('Ceklis musyrif', 'khidmah tugas harian', 'Asrama Saya', () => const LayarCeklis(), st(const ['musyrif'])),
     ('Cek kesehatan bulanan', 'berat tinggi badan imt tensi tekanan darah gula keluhan', 'Kesantrian', () => const LayarCekSehat(), st(const ['mudir', 'wadir_kesantrian', 'musyrif', 'petugas_kesehatan'])),
-    ('Prestasi & lomba', 'juara piala penghargaan', 'Kesantrian', () => const LayarPrestasi(), kesAsrama),
     ('Santri alpa berturut-turut', 'tidak hadir absen', 'Kesantrian', () => const LayarAlpa(), kesAsrama),
     ('Buat surat izin', 'pulang keluar', 'Kesantrian', () => const LayarSuratIzin(), kes),
     ('Catat santri kembali', 'izin selesai', 'Kesantrian', () => const LayarCatatKembali(), kes),

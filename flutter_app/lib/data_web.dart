@@ -1138,9 +1138,7 @@ const bantuanLayar = <String, (String, List<String>)>{
   "kesehatan": ("Kesehatan Santri", ["Catat santri yang sakit: keluhan, obat, istirahat di asrama atau izin berobat.", "Ketuk namanya lalu Sudah sembuh bila sudah sehat.", "Selama sakit, absen halaqah dan kelas otomatis berstatus Sakit (paling lama 7 hari sejak catatan terakhir) dan tetap bisa diubah.", "Wali melihat catatan ini di menu Izin."]),
   "cekSehat": ("Cek Kesehatan Bulanan", ["Tiap bulan santri dicek: berat badan, tinggi badan, tekanan darah, gula darah, dan keluhan. IMT dihitung otomatis.", "Pilih bulan dan asrama, lalu ketuk nama santri untuk mengisi. Tab Rekap berisi persentase yang sudah dicek, tanda yang perlu diperhatikan, dan perbandingan dengan bulan lalu.", "Tanda merah berarti sebaiknya diperiksa tenaga kesehatan; kuning berarti perlu dicek ulang. Ini penyaringan sederhana, bukan diagnosis.", "Wali melihat hasil ananda di menu Izin, tanpa catatan petugas."]),
   "cekSehatIsi": ("Isi Cek Kesehatan", ["Berat dan tinggi badan wajib diisi; tekanan darah dan gula darah boleh dikosongkan bila tidak diukur.", "Angka bulan lalu tampil di bawah kotak isian sebagai pembanding.", "Simpan, lanjut … membuka santri berikutnya yang belum dicek di asrama yang sama."]),
-  "prestasi": ("Prestasi & Lomba", ["Catat lomba atau kegiatan beserta capaian dan tingkatnya.", "Yang ditandai Tulis di rapor tampil di halaman catatan rapor akhir semester, paling banyak 3."]),
   "alpaBeruntun": ("Alpa berturut-turut", ["Santri yang alpa di semua absen halaqah dan kelas selama 2 hari atau lebih.", "Hari yang belum diabsen dilewati. Ketuk nama untuk melihat kehadirannya."]),
-  "pantauHafalan": ("Pantau Hafalan", ["Tertinggal: santri yang ziyadahnya di bawah 60% target selama 4 pekan terakhir, atau turun separuh dari sebelumnya, beserta sebab yang terlihat dari catatan.", "Perlu diulang: juz yang sudah hafal tetapi lama tidak dimurojaah. Guru halaqah bisa mengetuk juznya untuk langsung mencatat murojaah.", "Rencana: usulan setoran pekan ini, dihitung dari sisa target semester. Guru halaqah bisa mengubahnya."]),
   "rencanaIsi": ("Rencana pekan", ["Isi jumlah baris ziyadah dan pilih juz yang perlu diulang pekan ini.", "Bila tidak diubah, aplikasi memakai usulan otomatis."]),
   "piagam": ("Piagam", ["Piagam dibuat dari catatan tasmi' yang lulus, lengkap dengan kop, tanda tangan, dan stempel Mudir.", "Cetak di kertas A4 dengan ukuran 100% (jangan sesuaikan halaman)."]),
 };
@@ -1193,12 +1191,12 @@ const panduanSingkat = <String, List<(String, String, String, String)>>{
 
 /// susunan Panduan tiap menu (src/petunjuk.js): (judul, peran, kunci bantuanLayar)
 const panduanMenu = <(String, String, List<String>)>[
-  ("Tahfidz", "guru_tahfidz", ["tahfidz", "pantauHafalan", "absenHalaqah", "ziyadah", "murojaah", "tahsin", "manzil", "tasmi", "ujianList", "izinGuru"]),
-  ("Asrama", "musyrif", ["asramaSaya", "mutabaah", "khidmah", "izinCatatan", "cekSehat", "prestasi", "biodataAsrama", "kirimRingkas"]),
+  ("Tahfidz", "guru_tahfidz", ["tahfidz", "absenHalaqah", "ziyadah", "murojaah", "tahsin", "manzil", "tasmi", "ujianList", "izinGuru"]),
+  ("Asrama", "musyrif", ["asramaSaya", "mutabaah", "khidmah", "izinCatatan", "cekSehat", "biodataAsrama", "kirimRingkas"]),
   ("Mapel", "guru_mapel", ["mapel", "absenKelas", "jurnalKelas", "nilaiMapel", "rekapKelas"]),
-  ("Pengelolaan tahfidz", "wadir_tahfidz mudir", ["pengelolaan", "pantauHafalan", "dataAwal", "targetHafalan", "ujianIqra", "kinerjaTahfidz", "peringkat", "rekapTahfidz"]),
+  ("Pengelolaan tahfidz", "wadir_tahfidz mudir", ["pengelolaan", "dataAwal", "targetHafalan", "ujianIqra", "kinerjaTahfidz", "peringkat", "rekapTahfidz"]),
   ("Kurikulum", "wadir_kurikulum mudir", ["kurikulum", "jadwal", "jamPelajaran", "kalender", "rekapNilai", "kinerjaGuru", "rankingPrestasi"]),
-  ("Kesantrian", "wadir_kesantrian mudir", ["pantauan", "kesantrian", "suratIzin", "catatKembali", "formBap", "rekapIzin", "rekapPelanggaran", "rekapKhidmah", "cekSehat", "prestasi"]),
+  ("Kesantrian", "wadir_kesantrian mudir", ["pantauan", "kesantrian", "suratIzin", "catatKembali", "formBap", "rekapIzin", "rekapPelanggaran", "rekapKhidmah", "cekSehat"]),
   ("Kesehatan", "petugas_kesehatan", ["cekSehat", "cekSehatIsi"]),
   ("Keadaan pondok", "mudir wadir_tahfidz wadir_kurikulum wadir_kesantrian", ["hariIni", "arsipSantri"]),
   ("Pimpinan", "mudir admin", ["saranWali", "laporanIsi", "pengumuman"]),

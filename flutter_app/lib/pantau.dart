@@ -1,4 +1,5 @@
-// Pantau Hafalan: tertinggal beserta sebabnya, juz yang lama tidak diulang, dan rencana pekan (src/pantau_hafalan.js).
+// Menu Pantau Hafalan dilepas (keputusan pemilik 28 Des 2026); hitungannya masih dipakai di profil santri.
+// Isi: tertinggal beserta sebabnya, juz yang lama tidak diulang, dan rencana pekan (src/pantau_hafalan.js).
 import 'package:flutter/material.dart';
 
 import 'absen.dart' show Santri;
