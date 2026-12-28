@@ -59,7 +59,7 @@ class _LayarTtdState extends State<LayarTtd> {
       final b = await f.readAsBytes();
       if (!mounted) return;
       final r = await buka<Object>(context, LayarFotoTtd(isi: b));
-      if (r == 'ulang') return _foto(ImageSource.camera);
+      if (r == 'ulang') return await _foto(ImageSource.camera);
       if (r is GambarTtd) await _simpan(r, 'foto');
     } catch (x) {
       debugPrint('foto ttd: $x');
@@ -78,11 +78,10 @@ class _LayarTtdState extends State<LayarTtd> {
           final id = Data.aktif!.id, t = L.get('ttd', id), nama = '${L.staf(id)?['nama'] ?? Data.aktif!.nama}'.replaceFirst(RegExp(r'^Ust(dzh)?\.\s*'), '');
           return [
             Kartu(anak: [
-              SizedBox(
-                height: 150,
-                width: double.infinity,
+              ConstrainedBox(
+                constraints: BoxConstraints(minHeight: 150, maxHeight: t == null ? double.infinity : 150, minWidth: double.infinity),
                 child: t == null
-                    ? const Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                    ? const Column(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
                         Icon(Icons.draw_outlined, size: 32, color: Warna.redup),
                         SizedBox(height: 8),
                         Text('Belum ada tanda tangan', style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700)),
