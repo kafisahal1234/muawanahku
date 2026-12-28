@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v21.8", tgl: "29 Des 2026", penting: false,
+    staf: ["Kitab Ihya' di Maktabah bertambah: Tafakkur (merenung dan berpikir), 24 halaman berharakat dan diterjemah. Terjemahnya disusun dengan bantuan AI, perlu dicek kembali."],
+    wali: ["Kitab Ihya' di Maktabah bertambah: Tafakkur (merenung dan berpikir), 24 halaman berharakat dan diterjemah. Terjemahnya disusun dengan bantuan AI, perlu dicek kembali."] },
   { v: "v21.7", tgl: "29 Des 2026", penting: false,
     staf: ["Kitab Ihya' di Maktabah bertambah: Muraqabah dan Muhasabah (mengawasi dan menghisab diri), 18 halaman berharakat dan diterjemah. Terjemahnya disusun dengan bantuan AI, perlu dicek kembali."],
     wali: ["Kitab Ihya' di Maktabah bertambah: Muraqabah dan Muhasabah (mengawasi dan menghisab diri), 18 halaman berharakat dan diterjemah. Terjemahnya disusun dengan bantuan AI, perlu dicek kembali."] },
