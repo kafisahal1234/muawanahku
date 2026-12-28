@@ -325,7 +325,8 @@ BAG = [("muqad", "Muqaddimah", "خُطْبَةُ الْكِتَابِ"), ("ilmu1
        ("mhb1", "Cinta, Rindu, Keakraban, dan Rida", "فِي الْمَحَبَّةِ وَالشَّوْقِ وَالْأُنْسِ وَالرِّضَا"),
        ("niy1", "Niyyah, Ikhlas, dan Shidq", "كِتَابُ النِّيَّةِ وَالْإِخْلَاصِ وَالصِّدْقِ"),
        ("mur1", "Muraqabah dan Muhasabah", "كِتَابُ الْمُرَاقَبَةِ وَالْمُحَاسَبَةِ"),
-       ("taf1", "Tafakkur", "كِتَابُ التَّفَكُّرِ")]
+       ("taf1", "Tafakkur", "كِتَابُ التَّفَكُّرِ"),
+       ("mwt1", "Mengingat Kematian", "كِتَابُ ذِكْرِ الْمَوْتِ وَمَا بَعْدَهُ")]
 d = {"id": "ihya", "judul": "Ihya' Ulumiddin", "ar": "إِحْيَاءُ عُلُوْمِ الدِّيْنِ", "satuan": "Halaman", "bagian": [{"id": i, "j": j, "ar": a, "fasal": [f["n"] for f in fasal if f["b"] == i]} for i, j, a in BAG if any(f["b"] == i for f in fasal)],
      "fasal": [{k: v for k, v in f.items() if k != "b"} for f in fasal]}
 OUT = os.path.join(D, "../../../src/kitab_ihya.js")
