@@ -136,7 +136,7 @@ export const BANK_SHOLAT = [
     ringkas: "Laki-laki muslim yang baligh, berakal, merdeka, sehat, dan menetap. Perempuan, musafir, anak-anak, dan orang sakit tidak wajib; mereka mengerjakan Zhuhur.",
     src: [["as", 26, "Syarat wajib Jum'at ada tujuh"]] },
   { id: "b-telat-jumat", bab: S, sub: "Jum'at", t: "Datang ketika khatib sudah berkhutbah, sholat sunnah dulu atau duduk?",
-    alias: "terlambat jumat|tahiyatul masjid saat khutbah|bicara saat khutbah|diam mendengarkan khutbah|datang jumat khutbah sudah selesai|telat jumatan khutbah selesai",
+    alias: "terlambat jumat|tahiyatul masjid saat khutbah|diam mendengarkan khutbah|datang jumat khutbah sudah selesai|telat jumatan khutbah selesai",
     ringkas: "Sholat dua rakaat yang ringan, lalu duduk dan diam mendengarkan khutbah.",
     src: [["as", 26, "Siapa yang datang ketika imam berkhutbah"]] },
   { id: "b-doa-indonesia", bab: S, sub: "Bacaan", t: "Bolehkah berdoa dengan bahasa Indonesia?",

@@ -43,6 +43,7 @@ export const SINONIM_TJ = [
   ["maqthu", "maqtu", "maktu", "terpisah", "putus", "dipisah"], ["maushul", "mausul", "mawshul", "bersambung", "disambung tulisannya"], ["rasm", "rasm utsmani", "tulisan mushaf", "mushaf utsmani"],
   ["raum", "rawm", "harakat lirih"], ["isymam", "ismam", "isyarat bibir", "monyong"],
   ["jazariyah", "jazari", "jazariah", "muqaddimah", "nazham", "nadzam", "nazam", "syair", "bait"],
+  ["tuhfah", "tuhfatul", "tuhfatul athfal", "tuhfah athfal", "athfal", "atfal", "jamzuri"],
   ["fathah", "fatha", "baris atas"], ["kasrah", "kasroh", "baris bawah"], ["dhammah", "dhomah", "dammah", "baris depan"], ["sukun", "mati", "huruf mati", "bersukun"],
   ["alif", "alef"], ["ba", "baa", "huruf ba"], ["ta", "taa"], ["tsa", "sa", "tha'"], ["jim", "jiem"], ["kha", "kho", "khaa"], ["dal", "daal"], ["dzal", "zal", "dzaal"],
   ["zai", "zay", "zain"], ["sin", "siin"], ["syin", "syiin", "shin"], ["shad", "shod", "sad", "shaad"], ["tha", "tho", "ta tebal"], ["ain", "'ain", "ngain"],

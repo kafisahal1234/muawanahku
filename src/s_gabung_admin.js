@@ -5,7 +5,6 @@ import { html, nav, useApp, Seg, Gabungan } from "./ui.js";
 import { AkunAdmin, AsramaAdmin, KelasAdmin } from "./s_admin.js";
 import { DaftarAkun } from "./s_akun.js";
 import { HalaqahAdmin } from "./s_halaqah.js";
-import { DataAwal, TargetHafalan } from "./s_wadir.js";
 import { ImporSantri } from "./s_ai.js";
 import { UnduhData } from "./excel.js";
 import { NaikKelas } from "./naik_kelas.js";
@@ -22,7 +21,6 @@ import { LaporanIsi } from "./lapor_isi.js";
 const JENIS = {
   akun: { t: "Akun", tabs: [["akunAdmin", "Kelola guru", AkunAdmin], ["daftarAkun", "Daftar akun", DaftarAkun]] },
   pondok: { t: "Asrama & Kelas", tabs: [["asramaAdmin", "Asrama", AsramaAdmin], ["halaqahAdmin", "Halaqah", HalaqahAdmin], ["kelasAdmin", "Kelas", KelasAdmin]] },
-  hafalan: { t: "Hafalan", tabs: [["dataAwal", "Data awal", DataAwal], ["targetHafalan", "Target", TargetHafalan]] },
   berkas: { t: "Impor & Unduh", tabs: [["impor", "Impor data", ImporSantri], ["unduhData", "Unduh Excel", UnduhData]] },
   tahun: { t: "Akhir Tahun", tabs: [["naikKelas", "Naik kelas", NaikKelas], ["tutupTahun", "Tutup tahun", TutupTahun], ["arsipSantri", "Arsip", ArsipSantri]] },
   tampilan: { t: "Poster & Slogan", tabs: [["berandaAtur", "Poster tamu", BerandaAtur], ["sloganAdmin", "Slogan", SloganAdmin]] },

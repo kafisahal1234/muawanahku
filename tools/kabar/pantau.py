@@ -17,7 +17,8 @@ while True:
             pertama = False
             if perlu and rilis < 12:
                 print(f"{len(perlu)} posting perlu halaman, rilis ulang", flush=True); rilis += 1; tunggu = 600
-                if os.environ.get("GH_TOKEN"): subprocess.run(["gh", "workflow", "run", "deploy.yml", "--ref", "main"], check=True)
+                if os.environ.get("GH_TOKEN"):
+                    for alur in ("deploy.yml", "firebase-deploy.yml"): subprocess.run(["gh", "workflow", "run", alur, "--ref", "main"], check=True)
         except Exception as e: print("periksa gagal:", type(e).__name__, flush=True); pertama = False
     if time.time() + tunggu > akhir: break
     time.sleep(tunggu)

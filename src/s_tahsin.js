@@ -12,11 +12,11 @@ import { ttdUntukPdf } from "./s_ttd.js";
 const NILAI_TONE = { L: "green", KL: "gold", U: "red" };
 // Ujian kenaikan jilid hanya oleh Wadir Tahfidz (penguji). Musyrif mengajar & mengajukan ujian, tidak bisa mengubah status jilid.
 export const bolehUji = () => { const m = me(); return !!m && m.roles.includes("wadir_tahfidz"); };
-const bolehAtur = () => { const m = me(); return !!m && m.roles.some(r => ["wadir_tahfidz", "admin"].includes(r)); };
+const bolehAtur = () => { const m = me(); return !!m && m.roles.some(r => ["wadir_tahfidz"].includes(r)); };
 export const namaPenguji = () => (L.STAFF.filter(g => g.roles.includes("wadir_tahfidz")).map(g => g.pendek).join(" / ") || "Wadir Tahfidz");
 export const ujianTerakhir = sid => L.tahsinRiwayat(sid).filter(r => r.jenis === "ujian").pop() || null;
 export const siapUjianSemua = () => L.santriList().map(s => ({ s, t: L.tahsinStatus(s) })).filter(x => x.t && !x.t.quran && x.t.siapUjian);
-const bolehSemua = () => { const m = me(); return !!m && m.roles.some(r => ["mudir", "wadir_tahfidz", "admin"].includes(r)); };
+const bolehSemua = () => { const m = me(); return !!m && m.roles.some(r => ["mudir", "wadir_tahfidz"].includes(r)); };
 const halaqahSaya = () => { const m = me(); return m ? L.halaqahOf(m.id) : null; };
 const bacaHariIni = (sid, tgl) => all("tahsin").filter(r => r.santri === sid && r.tanggal === tgl && r.jenis === "baca").sort((a, b) => a.ts - b.ts).pop() || null;
 
@@ -85,7 +85,7 @@ function AturTahsin({ s, t, onClose }) {
   };
   const keluar = async () => { setAsk(false); if (await put("tahsinAwal", s.id, { hapus: true, oleh: me().id, ts: Date.now() })) { logUbah("hapus", "tahsinAwal", s.id, `${s.nama} dikeluarkan dari Tahsin`, null); toast("Santri dikeluarkan dari Tahsin"); onClose(); nav.back(); } };
   return html`<${Sheet} open title="Atur posisi tahsin" onClose=${onClose}>
-    ${adaCatatan ? html`<p class="small" style="margin:0 0 10px">Posisi ini menjadi titik awal; catatan bacaan & ujian yang sudah ada tetap dihitung sesudahnya.</p>` : null}
+    ${adaCatatan ? html`<p class="small" style="margin:0 0 10px">Posisi ini menjadi titik awal baru. Catatan bacaan & ujian sebelum disimpan tidak dihitung lagi; catatan sesudahnya tetap dihitung.</p>` : null}
     <${Seg} items=${[["iqra", "Masih Iqro'"], ["quran", "Lulus · Al-Qur'an"]]} value=${ting} onChange=${setTing} />
     ${ting === "iqra" ? html`<${Field} label="Jilid"><div class="iq-pilih">${[1, 2, 3, 4, 5, 6].map(n => html`<button type="button" class=${jilid === n ? "on" : ""} onClick=${() => setJilid(n)}>Iqro' ${n}</button>`)}</div></${Field}>
       <${Field} label="Halaman terakhir"><${Stepper} value=${hal} onChange=${setHal} min=${0} max=${L.IQRA_HAL} label="Halaman terakhir" /></${Field}>

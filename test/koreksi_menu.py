@@ -56,7 +56,7 @@ async def main():
             await pg.locator("text=Simpan absen").click(); await pg.wait_for_timeout(700)
             notes.append(("selesai view", await pg.locator(".selesai-card").count(), await pg.locator("text=Simpan absen").count()))
             await pg.go_back(); await pg.wait_for_timeout(500)
-        await tile("Riwayat & Koreksi"); await bad("riwayat tahfidz")
+        await pg.evaluate("__nav.go('riwayatModul',{modul:'tahfidz'})"); await pg.wait_for_timeout(500); await bad("riwayat tahfidz")
         await pg.go_back(); await pg.wait_for_timeout(500)
         await tile("Izin Guru"); await pg.fill("textarea", "demam"); await pg.click("text=Simpan izin"); await pg.wait_for_timeout(500)
         await pg.locator(".row:has-text('ketuk untuk ubah')").first.click(); await pg.wait_for_timeout(300)

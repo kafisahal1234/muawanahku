@@ -58,7 +58,7 @@ async def main():
         await pg.locator(".row:has-text('Fulan')").click(); await pg.wait_for_timeout(400); await pg.click("text=Belum lulus"); await pg.click("text=Simpan hasil ujian"); await pg.wait_for_timeout(600)
         notes.append(("setelah ujian", await pg.locator(".row").all_inner_texts()))
         # riwayat & koreksi
-        await keUtama(pg); await pg.locator(".bnav button").first.click(); await pg.wait_for_timeout(300); await tile("Tahfidz"); await tile("Riwayat & Koreksi")
+        await keUtama(pg); await pg.locator(".bnav button").first.click(); await pg.wait_for_timeout(300); await tile("Tahfidz"); await pg.evaluate("__nav.go('riwayatModul',{modul:'tahfidz'})"); await pg.wait_for_timeout(500)
         notes.append(("riwayat", [x.replace("\n", " | ")[:70] for x in (await pg.locator(".row").all_inner_texts())[:3]]))
         await pg.locator(".row:has-text('Ujian Iqro')").first.click(); await pg.wait_for_timeout(300); await pg.locator(".sheet button:has-text('Ubah')").click(); await pg.wait_for_timeout(500)
         notes.append(("koreksi title", await pg.locator(".sub-h h1, .sub-t h1").first.inner_text()))

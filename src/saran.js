@@ -15,7 +15,7 @@ const tgl = ts => L.fmtTgl(L.ymd(new Date(ts)));
 const mudirSaran = () => { const m = nav.user && nav.user.kind === "staff" ? me() : null; return m && (m.roles.includes("admin") || m.roles.includes("mudir")) ? m : null; };
 export const bolehSaran = () => !!mudirSaran();
 // Mudir satu pondok hanya melihat saran & jawaban dari pondoknya
-const pondokKu = () => { const m = mudirSaran(); return (m && L.mudirPondok(m)) || ["29", "21"]; };
+const pondokKu = () => { const m = mudirSaran(); return (m && !m.roles.includes("admin") && L.mudirPondok(m)) || ["29", "21"]; };
 const diPondokKu = sid => { const s = L.santriById(sid); return !s || pondokKu().includes(L.pondokOfSantri(s)); };
 
 // ---------------- data ----------------

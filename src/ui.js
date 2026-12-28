@@ -288,10 +288,10 @@ export function Kerangka({ n = 3, jenis = "baris" }) {
 export function Bar({ v, tone = "green" }) { return html`<span class="bar"><i class=${tone} style=${`width:${Math.max(0, Math.min(100, v || 0))}%`}></i></span>`; }
 export function Field({ label, hint, children }) { return html`<label class="field"><span>${label}</span>${children}${hint ? html`<small>${hint}</small>` : null}</label>`; }
 // Kotak kata sandi dengan tombol mata (tampilkan/sembunyikan)
-export function PassInput({ value, onInput, autocomplete = "current-password", placeholder, label = "kata sandi" }) {
+export function PassInput({ value, onInput, autocomplete = "current-password", placeholder, label = "kata sandi", onLihat }) {
   const [show, setShow] = useState(false);
   return html`<div class="pass-in"><input class="in" type=${show ? "text" : "password"} autocomplete=${autocomplete} autocapitalize="none" spellcheck="false" value=${value} placeholder=${placeholder || ""} aria-label=${label} onInput=${onInput} />
-    <button type="button" class="pass-eye" aria-label=${show ? "Sembunyikan " + label : "Tampilkan " + label} aria-pressed=${show} onClick=${() => setShow(!show)}><${Icon} n=${show ? "eyeoff" : "eye"} s=${20} /></button></div>`;
+    <button type="button" class="pass-eye" aria-label=${show ? "Sembunyikan " + label : "Tampilkan " + label} aria-pressed=${show} onClick=${() => { setShow(!show); onLihat && onLihat(!show); }}><${Icon} n=${show ? "eyeoff" : "eye"} s=${20} /></button></div>`;
 }
 // v8.32 bagian Beranda yang jauh di bawah baru digambar saat digulir mendekat (Beranda terbuka lebih cepat)
 export function Tunda({ tinggi = 240, children }) {

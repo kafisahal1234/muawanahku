@@ -12,6 +12,8 @@ SUARAV = _hs.hexdigest()[:10]  # v9.49 suara kuis
 _ha = hashlib.sha256()
 for _f in sorted(glob.glob("aset_adegan/*.webp")): _ha.update(open(_f, "rb").read())
 ADEGANV = _ha.hexdigest()[:10]  # v12.2 gambar tokoh dan tempat Games Islami
+import json as _jm
+MUKA = {_os_f.split("muka_")[1][:-5]: _jm.load(open(_os_f)) for _os_f in sorted(glob.glob("aset_adegan/muka_*.json"))}  # v18.6 letak wajah untuk gerak mulut dan kedipan
 # v6.43 paket aset besar terpisah (dimuat saat dibutuhkan): dok, kamus, poster → dist/<nama>.<hash>.js
 import json as _json, os as _os
 PAKET = {}
@@ -21,7 +23,7 @@ for _p in ["dok", "kamus", "poster", "harian", "kuis", "kitab", "hadits", "ihya"
     _b = open(f"dist/_p_{_p}.js", "rb").read(); _h = hashlib.sha1(_b).hexdigest()[:10]
     for _old in glob.glob(f"dist/{_p}.*.js"): _os.remove(_old)
     open(f"dist/{_p}.{_h}.js", "wb").write(_b); _os.remove(f"dist/_p_{_p}.js"); PAKET[_p] = f"{_p}.{_h}.js"
-r = subprocess.run(["npx", "esbuild", "src/main.js", "--define:__PAKET__=" + _json.dumps(PAKET), "--bundle", "--format=iife", "--minify", "--target=es2019", "--define:__BUILD__=\"" + BUILD + "\"", "--define:__ASETV__=\"" + ASETV + "\"", "--define:__SUARAV__=\"" + SUARAV + "\"", "--define:__ADEGANV__=\"" + ADEGANV + "\"", "--outfile=dist/app.js"], capture_output=True, text=True, encoding="utf-8", errors="replace")
+r = subprocess.run(["npx", "esbuild", "src/main.js", "--define:__PAKET__=" + _json.dumps(PAKET), "--bundle", "--format=iife", "--minify", "--target=es2019", "--define:__BUILD__=\"" + BUILD + "\"", "--define:__ASETV__=\"" + ASETV + "\"", "--define:__SUARAV__=\"" + SUARAV + "\"", "--define:__ADEGANV__=\"" + ADEGANV + "\"", "--define:__MUKA__=" + _json.dumps(MUKA), "--outfile=dist/app.js"], capture_output=True, text=True, encoding="utf-8", errors="replace")
 print(r.stdout, r.stderr)
 if r.returncode: sys.exit(1)
 # pustaka pembaca dokumen (dimuat hanya saat dibutuhkan)
@@ -36,7 +38,7 @@ if os.path.isdir("aset_kitab"): shutil.rmtree("dist/kitab", ignore_errors=True);
 os.makedirs("dist/huruf", exist_ok=True)  # v8.70 huruf pembaca kitab (Naskh, Amiri) di hosting sendiri, bukan Google Fonts
 for _q in glob.glob("aset_huruf/*"): shutil.copy(_q, "dist/huruf/" + os.path.basename(_q))
 HURUFV = "1"  # sama dengan V di src/huruf_kitab.js
-if os.path.isdir("aset_adegan"): shutil.copytree("aset_adegan", "dist/adegan", dirs_exist_ok=True)
+if os.path.isdir("aset_adegan"): shutil.copytree("aset_adegan", "dist/adegan", dirs_exist_ok=True, ignore=shutil.ignore_patterns("*.json"))
 shutil.copytree("aset_suara", "dist/suara", dirs_exist_ok=True)  # v9.49 suara orang, musik, dan bunyi kuis
 shutil.copytree("aset_tamu", "dist/tamu", dirs_exist_ok=True)  # v8.80 foto gedung resolusi penuh untuk Beranda tamu
 if os.path.isdir("aset_artikel"): shutil.copytree("aset_artikel", "dist/artikel", dirs_exist_ok=True)  # v7.7 foto sampul artikel
@@ -196,7 +198,7 @@ self.addEventListener("notificationclick", e => {
 });
 """.replace("__PRA__", _json.dumps(["./app.%s.js" % JSH, "./app.%s.css" % CSSH, "./" + PAKET["harian"], "./" + PAKET["kuis"], "./" + PAKET["kitab"], "./" + PAKET["hadits"], "./" + PAKET["ihya"], "./huruf/naskh-400.woff2?v=" + HURUFV, "./huruf/naskh-700.woff2?v=" + HURUFV])))
 html = f"""<!DOCTYPE html>
-<html lang="id"><head><meta charset="utf-8"><script>(function(){{var m=/\\/kabar-([A-Za-z0-9_-]+)(\\.html)?$/.exec(location.pathname);if(m)history.replaceState(null,"",location.pathname.slice(0,m.index+1)+"#kabar="+m[1])}})()</script>
+<html lang="id"><head><meta charset="utf-8"><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3619267472675755" crossorigin="anonymous"></script><script>(function(){{var m=/\\/kabar-([A-Za-z0-9_-]+)(\\.html)?$/.exec(location.pathname);if(m)history.replaceState(null,"",location.pathname.slice(0,m.index+1)+"#kabar="+m[1])}})()</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="light"><meta name="theme-color" content="#0B5D3B">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="MuawanahQu">
@@ -209,6 +211,7 @@ html = f"""<!DOCTYPE html>
 <style>.mq-muat{{position:fixed;inset:0;z-index:89;background:radial-gradient(90% 60% at 50% 35%,rgba(242,197,94,.28),transparent 60%),linear-gradient(160deg,#12804F,#0B5D3B 55%,#063D27)}}</style></head>
 <body><script>addEventListener("beforeinstallprompt",function(e){{e.preventDefault();window.__mqPasang=e}},{{once:true}})</script><div id="mq-muat" class="mq-muat"></div><div id="root"></div><script src="app.{JSH}.js"></script></body></html>"""
 open("dist/index.html", "w").write(html)
+shutil.copy("ads.txt", "dist/ads.txt")
 # v8.94 alamat yang tidak ada: tautan kabar yang halamannya sudah dihapus/belum dibuat tetap dibuka di aplikasi
 open("dist/404.html", "w").write("""<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MuawanahQu</title><meta name="robots" content="noindex">
 <script>var m=/\\/kabar-([A-Za-z0-9_-]+)(\\.html)?$/.exec(location.pathname);if(m)location.replace("/#kabar="+m[1])</script>

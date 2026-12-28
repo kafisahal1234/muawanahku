@@ -21,15 +21,16 @@ export function PetunjukApung() {
 
 // ---------------- layar Panduan tiap menu (Akun → Bantuan) ----------------
 const KEL = [
-  ["Tahfidz", "guru_tahfidz", ["tahfidz", "pantauHafalan", "absenHalaqah", "ziyadah", "murojaah", "tahsin", "manzil", "tasmi", "ujianList", "izinGuru"]],
-  ["Asrama", "musyrif", ["asramaSaya", "mutabaah", "khidmah", "izinCatatan", "kesehatan", "prestasi", "biodataAsrama", "kirimRingkas"]],
+  ["Tahfidz", "guru_tahfidz", ["tahfidz", "absenHalaqah", "ziyadah", "murojaah", "tahsin", "manzil", "tasmi", "ujianList", "izinGuru"]],
+  ["Asrama", "musyrif", ["asramaSaya", "mutabaah", "khidmah", "izinCatatan", "cekSehat", "biodataAsrama", "kirimRingkas"]],
   ["Mapel", "guru_mapel", ["mapel", "absenKelas", "jurnalKelas", "nilaiMapel", "rekapKelas"]],
-  ["Pengelolaan tahfidz", "wadir_tahfidz mudir", ["pengelolaan", "pantauHafalan", "dataAwal", "targetHafalan", "ujianIqra", "kinerjaTahfidz", "peringkat", "rekapTahfidz"]],
+  ["Pengelolaan tahfidz", "wadir_tahfidz mudir", ["pengelolaan", "dataAwal", "targetHafalan", "ujianIqra", "kinerjaTahfidz", "peringkat", "rekapTahfidz"]],
   ["Kurikulum", "wadir_kurikulum mudir", ["kurikulum", "jadwal", "jamPelajaran", "kalender", "rekapNilai", "kinerjaGuru", "rankingPrestasi"]],
-  ["Kesantrian", "wadir_kesantrian mudir", ["pantauan", "kesantrian", "suratIzin", "catatKembali", "formBap", "rekapIzin", "rekapPelanggaran", "rekapKhidmah", "kesehatan", "prestasi"]],
-  ["Keadaan pondok", "mudir wadir_tahfidz wadir_kurikulum wadir_kesantrian admin", ["hariIni", "arsipSantri"]],
+  ["Kesantrian", "wadir_kesantrian mudir", ["pantauan", "kesantrian", "suratIzin", "catatKembali", "formBap", "rekapIzin", "rekapPelanggaran", "rekapKhidmah", "cekSehat"]],
+  ["Kesehatan", "petugas_kesehatan", ["cekSehat", "cekSehatIsi"]],
+  ["Keadaan pondok", "mudir wadir_tahfidz wadir_kurikulum wadir_kesantrian", ["hariIni", "arsipSantri"]],
   ["Pimpinan", "mudir admin", ["saranWali", "laporanIsi", "pengumuman"]],
-  ["Admin", "admin", ["dataMaster", "santriAdmin", "tutupTahun", "naikKelas", "akunAdmin", "pantauanAplikasi", "pemakaianAkun", "halaqahAdmin", "impor", "berandaAtur", "sloganAdmin", "ulasanAdmin", "daftarTamu", "laporanGalat"]],
+  ["Admin", "admin", ["dataMaster", "santriAdmin", "tutupTahun", "naikKelas", "arsipSantri", "akunAdmin", "pantauanAplikasi", "pemakaianAkun", "halaqahAdmin", "impor", "berandaAtur", "sloganAdmin", "ulasanAdmin", "daftarTamu", "infaqAdmin", "laporanGalat"]],
   ["Laporan & data", "staf", ["laporan", "raporList", "kinerja", "alumni", "logUbah", "asisten"]],
   ["Ananda", "wali", ["hafalan", "ananda", "ringkasBulan", "waliIzin", "waliProfil", "kontakUstadz", "saran"]],
   ["Ibadah & belajar", "", ["quran", "tafsir", "dzikir", "sholat", "tajwid", "fiqih", "belajarKitab", "artikel", "video", "kuis"]],

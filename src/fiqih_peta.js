@@ -66,9 +66,14 @@ export const BAB_FQ = [
   { id: "adabquran", judul: "Adab Al-Qur'an", ar: "آدَابُ الْقُرْآنِ", ket: "Adab membaca, menghafal, belajar, dan mengajarkan Al-Qur'an." },
   { id: "adabilmu", judul: "Adab Menuntut Ilmu", ar: "آدَابُ الْعِلْمِ", ket: "Niat belajar, adab kepada guru, cara belajar, dan menjaga hafalan." },
   { id: "tajwid", judul: "Tajwid", ar: "عِلْمُ التَّجْوِيْدِ", ket: "Makhraj, sifat huruf, hukum bacaan, panjang bacaan, dan cara berhenti." }, // v8.72
+  { id: "aqidah", judul: "Aqidah", ar: "الْعَقِيْدَةُ", ket: "Rukun iman, sifat Allah, para rasul, malaikat, kitab, dan hari akhir." }, // v18.2
+  { id: "sirah", judul: "Sirah Nabi", ar: "السِّيْرَةُ النَّبَوِيَّةُ", ket: "Kelahiran, wahyu, dakwah, hijrah, peperangan, keluarga, dan wafat Nabi." },
+  { id: "ushul", judul: "Ushul Fiqih", ar: "أُصُوْلُ الْفِقْهِ", ket: "Wajib dan sunnah, perintah dan larangan, ijma', qiyas, dan ijtihad." },
+  { id: "hadits", judul: "Ilmu Hadits", ar: "مُصْطَلَحُ الْحَدِيْثِ", ket: "Hadits shahih, hasan, dha'if, palsu, sanad, matan, dan perawi." },
+  { id: "lughah", judul: "Nahwu & Sharaf", ar: "النَّحْوُ وَالصَّرْفُ", ket: "Kalam, i'rab, fi'il, isim, dan perubahan bentuk kata." },
   { id: "hati", judul: "Hati & Akhlak", ar: "تَزْكِيَةُ النَّفْسِ", ket: "Ikhlas, taubat, sabar, menahan marah, menjaga lisan, dan istiqamah." },
 ];
-export const KELOMPOK_FQ = [["Ibadah", ["thaharah", "sholat", "puasa", "zakat", "haji", "jenazah"]], ["Al-Qur'an", ["adabquran", "tajwid"]], ["Adab dan hati", ["adabilmu", "hati"]], ["Muamalah dan keluarga", ["muamalah", "nikah", "waris"]], ["Lainnya", ["makanan", "jinayat", "qadha"]]];
+export const KELOMPOK_FQ = [["Ibadah", ["thaharah", "sholat", "puasa", "zakat", "haji", "jenazah"]], ["Al-Qur'an", ["adabquran", "tajwid"]], ["Aqidah dan sirah", ["aqidah", "sirah"]], ["Adab dan hati", ["adabilmu", "hati"]], ["Muamalah dan keluarga", ["muamalah", "nikah", "waris"]], ["Ilmu alat", ["ushul", "hadits", "lughah"]], ["Lainnya", ["makanan", "jinayat", "qadha"]]];
 
 const J = (a, b, l) => ["fq-jaziri-1", a, b, l];
 const B = (a, l) => ["fq-bidayah", a, null, l];
@@ -164,7 +169,7 @@ export const MASALAH = [
       maliki: "16 farsakh; bila kurang sedikit (sampai 8 mil) qashar tetap sah.", syafii: "Dua marhalah (16 farsakh); kurang sedikit pun tidak boleh qashar.", hanbali: "16 farsakh; qashar lebih utama daripada menyempurnakan." },
     rujukBanding: [J(437, 439, "Juz 1 · hal. 417–419"), B(176, "Jarak qashar")],
     cari: "qashar|qasar|musafir|jamak|jama'" },
-  { id: "jamak", bab: "sholat", sub: "Sholat musafir", t: "Kapan boleh menjamak sholat?", beda: true, alias: ["sholat jamak", "menggabung sholat", "jamak karena hujan", "jamak taqdim dan takhir"],
+  { id: "jamak", bab: "sholat", sub: "Sholat musafir", t: "Kapan boleh menjamak sholat?", beda: true, alias: ["sholat jamak", "menggabung sholat", "jamak karena hujan", "jamak taqdim dan takhir", "jamak sholat syaratnya", "sholat dijamak kapan", "jamak karena perjalanan", "boleh jamak kalau apa"],
     syafii: ["Musafir yang perjalanannya sejauh jarak qashar boleh jamak taqdim atau ta'khir. Orang yang tidak bepergian hanya boleh jamak taqdim karena hujan, untuk sholat berjamaah di masjid yang jauh.",
       "Meninggalkan jamak lebih utama karena ulama berbeda pendapat tentang kebolehannya, kecuali bagi jamaah haji di Arafah dan Muzdalifah."],
     rujukSyafii: [["fq-fathulqarib", 17, 18, "Qashar & jamak · hal. 17–18"], ["fq-kasyifah", 118, null, "Syarat jamak taqdim · hal. 111"]],
@@ -174,7 +179,7 @@ export const MASALAH = [
       hanbali: "Mubah karena safar, sakit yang memberatkan, menyusui, istihadhah, takut atas diri atau harta, dan pekerja yang sangat kesulitan; Maghrib-Isya boleh karena hujan, salju, lumpur, atau angin dingin." },
     rujukBanding: [J(448, 452, "Juz 1 · hal. 428–432"), B(180, "Masalah jamak")],
     cari: "jamak|jama' |menjamak" },
-  { id: "niat-puasa", bab: "puasa", sub: "Niat", t: "Kapan niat puasa Ramadhan? Cukupkah sekali untuk sebulan?", beda: true, alias: ["niat puasa ramadhan", "lupa niat puasa malam", "niat puasa sebulan", "niat puasa sunnah pagi hari", "niat puasa sunnah siang hari"],
+  { id: "niat-puasa", bab: "puasa", sub: "Niat", t: "Kapan niat puasa Ramadhan? Cukupkah sekali untuk sebulan?", beda: true, alias: ["niat puasa ramadhan", "lupa niat puasa malam", "niat puasa sebulan", "niat puasa sunnah pagi hari", "niat puasa sunnah siang hari", "lupa niat puasa", "niat puasa siang hari", "niat puasa sebulan penuh", "niat puasa sunnah", "niat puasa satu bulan", "niat puasa mazhab maliki", "niat ramadhan sekaligus", "taklid imam malik niat"],
     syafii: ["Niat puasa wajib dilakukan pada malam hari (sejak terbenam matahari sampai sebelum fajar) dan diulang setiap malam, karena setiap hari Ramadhan ibadah tersendiri.",
       "Puasa sunnah boleh diniatkan pada siang hari sebelum tergelincir matahari, selama belum makan dan minum."],
     rujukSyafii: [["fq-fathulqarib", 25, null, "Fardhu puasa · hal. 25"], ["fq-kasyifah", 155, null, "Niat di malam hari · hal. 146"]],

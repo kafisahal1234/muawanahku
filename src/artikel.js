@@ -75,7 +75,7 @@ export function daftarArtikel() {
   return A.gabung.v;
 }
 // ---------- v8.4 Admin menambah tautan artikel dari situs lembaga resmi ----------
-export const bolehTambahArtikel = () => { const st = me(); return !!(st && (st.rolesAsli || st.roles || []).includes("admin")); };
+export const bolehTambahArtikel = () => { const st = me(); return !!(st && (st.roles || []).includes("admin")); };
 const hashU = u => { let h = 0; for (const c of u) h = (h * 31 + c.charCodeAt(0)) | 0; return "m" + (h >>> 0).toString(36); };
 async function simpanManual(item) {
   const v = { item: item.slice(0, 300), ts: Date.now() };
@@ -243,9 +243,9 @@ export function ArtikelItem({ a, kecil }) {
     <span class="ar-it-t"><small><i class="ar-dot" style=${`background:${warnaKat(a.k)}`}></i><b>${NAMA_KAT[a.k] || "Artikel"}</b>${sudahDibaca(a.i) ? html`<span class="ar-sdh">Sudah dibaca</span>` : html`<${Baru} a=${a} />`}</small>
       <span class="ar-judul">${a.j}</span><time>${namaSumber(a)} · ${tgl(a.t)}</time></span></button>`;
 }
-export function ArtikelUtama({ a }) {
+export function ArtikelUtama({ a, akun }) {
   return html`<button type="button" class=${"ar-utama" + (sudahDibaca(a.i) ? " dibaca" : "")} onClick=${() => buka(a)}><${Sampul} a=${a} atas label=${false} />
-    <span class="ar-utama-t"><span class="ar-pil" style=${`background:${warnaKat(a.k)}`}>${NAMA_KAT[a.k] || "Artikel"}</span>${sudahDibaca(a.i) ? html`<span class="ar-pil ar-pil-sdh"><${Icon} n="check" s=${11} w=${3} />Sudah dibaca</span>` : null}<span class="ar-utama-j">${a.j}</span><small>${namaSumber(a)} · ${tgl(a.t)}</small></span></button>`;
+    <span class="ar-utama-t"><span class="ar-pil" style=${`background:${warnaKat(a.k)}`}>${NAMA_KAT[a.k] || "Artikel"}</span>${sudahDibaca(a.i) ? html`<span class="ar-pil ar-pil-sdh"><${Icon} n="check" s=${11} w=${3} />Sudah dibaca</span>` : null}<span class="ar-utama-j">${a.j}</span><small>${namaSumber(a)} · ${tgl(a.t)}${akun ? html` <${Baru} a=${a} />` : null}</small></span></button>`;
 }
 // sorotan: kartu besar yang bisa digeser kiri-kanan (5 artikel terbaru)
 function Sorotan({ l }) {
@@ -292,6 +292,12 @@ export function Pemuat({ onLagi }) {
 // ---------- Beranda: sorotan geser + ikon kategori + daftar terbaru (bergulir sampai 30) ----------
 export const artikelSedangMuat = () => sedangMuat();
 // v8.38 Beranda: artikel satu baris geser (tanpa tab) — untuk Anda dulu, lalu terbaru yang belum dibaca
+// urutan artikel di Beranda akun: pilihan untuk pembaca ini, lalu yang belum dibaca, lalu sisanya
+export function artikelBeranda() {
+  const semua = daftarArtikel(); if (!semua.length) return semua;
+  const ua = untukAnda(4), pakai = new Set(ua.map(a => a.i)), lain = semua.filter(a => !pakai.has(a.i));
+  return [...ua, ...lain.filter(a => !sudahDibaca(a.i)), ...lain.filter(a => sudahDibaca(a.i))];
+}
 export function RakArtikelBeranda() {
   useApp();
   const semua = daftarArtikel();

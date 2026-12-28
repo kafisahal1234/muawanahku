@@ -52,7 +52,6 @@ export function bisaMenilai(rater, x) {
   if (punya(x, "yayasan")) return false;
   if (punya(x, "mudir")) return punya(rater, "yayasan") || (punya(rater, "mudir") && !rater.mudirPondok && !!x.mudirPondok);
   if (punya(rater, "mudir")) return !rater.mudirPondok || !L.pondokStaff(x).length || L.pondokStaff(x).includes(rater.mudirPondok);
-  if (punya(rater, "admin")) return true;
   if (punya(x, "wadir_tahfidz") || punya(x, "wadir_kurikulum") || punya(x, "wadir_kesantrian")) return false;
   if (punya(rater, "wadir_tahfidz") && punya(x, "guru_tahfidz")) return true;
   if (punya(rater, "wadir_kesantrian") && punya(x, "musyrif") && (!rater.pondok || pondokAsramaMusyrif(x) === rater.pondok)) return true;
@@ -60,10 +59,13 @@ export function bisaMenilai(rater, x) {
   return false;
 }
 // akun yang punya kinerja (semua staf aktif kecuali Yayasan)
-export const stafDinilai = () => aktif().filter(g => !punya(g, "yayasan"));
+// v19.8 akun yang hanya Petugas Kesehatan tidak dinilai (bukan ustadz pengajar/pengasuh)
+const hanyaPetugas = g => peran(g).length > 0 && peran(g).every(r => r === "petugas_kesehatan");
+export const stafDinilai = () => aktif().filter(g => !punya(g, "yayasan") && !hanyaPetugas(g));
 export const bawahan = rater => stafDinilai().filter(x => bisaMenilai(rater, x));
-// Mudir, Yayasan, Admin melihat hasil semua ustadz; Wadir melihat bawahannya
-export const lihatSemua = st => ["mudir", "yayasan", "admin"].some(r => punya(st, r));
+// Mudir umum & Yayasan melihat hasil semua ustadz; Wadir melihat bawahannya.
+// v19.8 Mudir khusus satu pondok (mudirPondok) hanya melihat ustadz pondoknya (= bawahan lewat bisaMenilai).
+export const lihatSemua = st => punya(st, "yayasan") || (punya(st, "mudir") && !st.mudirPondok);
 export const bolehLihat = (st, x) => st.id === x.id || lihatSemua(st) || bisaMenilai(st, x);
 export const nilaiDoc = (sid, ym) => get("kinerjaNilai", kunciBulan(sid, ym));
 export const apresiasiKe = sid => all("kinerjaApresiasi").filter(a => a.ke === sid).sort((a, b) => b.ts - a.ts);
