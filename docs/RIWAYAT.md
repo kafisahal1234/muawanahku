@@ -940,4 +940,10 @@ v9.38 juga: menu **saling terhubung** — hasil Sambung Ayat → Al-Qur'an / taf
 
 **v21.6 Ihya' Kitab an-Niyyah wal-Ikhlas wash-Shidq lengkap** (27 halaman, n 1879–1905; bagian `niy1`, `jk01`–`jk16`, sumber JK000001, potongan `potong_jk17.txt`). Berikutnya Kitab al-Muraqabah wal-Muhasabah (n mulai 1906).
 
-**v21.7 (29 Des 2026)**, halaman mengikuti cetakan (permintaan pemilik 24 Des 2026, kitab di bawah 50 halaman dulu): Al-Ajurumiyah = 19 halaman cetakan Dar Ash-Shumai'i (hal. 5-23). `src/halaman_cetak.js` hanya dipakai pembaca; bank, kuis, Tanya Kitab, dan daftar isi tetap per fasal. Titik potong dibuat `tools/kitab/cetak/rakit.py` dari teks Syamilah bernomor halaman (`<kitab>.txt`); tambah kitab lewat `PAKAI`, lalu `jajar.mjs --baru`. Uji `test/halaman_cetak.mjs` (SALAH 0) dan `test/halaman_cetak_layar.py`. Tanpa nomor halaman cetak yang asli (Safinah, Lubbul Ushul bernomor otomatis): jangan ditaksir.
+**v21.7 Ihya' Kitab al-Muraqabah wal-Muhasabah lengkap** (18 halaman, n 1906–1923; bagian `mur1`, `jl01`–`jl13`, sumber JK000001, potongan `potong_jk18.txt`). Berikutnya Kitab at-Tafakkur (n mulai 1924).
+
+**v21.8 Ihya' Kitab at-Tafakkur lengkap** (24 halaman, n 1924–1947; bagian `taf1`, `tf01`–`tf07`, sumber JK000001, potongan `potong_jk19.txt`). Berikutnya Kitab Dzikrul Maut (n mulai 1948).
+
+**v21.9 Ihya' Kitab Dzikrul Maut lengkap** (61 halaman, n 1948–2008; bagian `mwt1`, `tg01`–`tg22`, sumber JK000001). Kitab Amar Ma'ruf Nahi Munkar belum terbit.
+
+**v21.10 (29 Des 2026)**, halaman mengikuti cetakan (permintaan pemilik 24 Des 2026, kitab di bawah 50 halaman dulu): Al-Ajurumiyah = 19 halaman cetakan Dar Ash-Shumai'i (hal. 5-23). `src/halaman_cetak.js` hanya dipakai pembaca; bank, kuis, Tanya Kitab, dan daftar isi tetap per fasal. Titik potong dibuat `tools/kitab/cetak/rakit.py` dari teks Syamilah bernomor halaman (`<kitab>.txt`); tambah kitab lewat `PAKAI`, lalu `jajar.mjs --baru`. Uji `test/halaman_cetak.mjs` (SALAH 0) dan `test/halaman_cetak_layar.py`. Tanpa nomor halaman cetak yang asli (Safinah, Lubbul Ushul bernomor otomatis): jangan ditaksir.

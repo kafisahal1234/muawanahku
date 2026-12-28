@@ -9,9 +9,18 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
-  { v: "v21.7", tgl: "29 Des 2026", penting: false,
+  { v: "v21.10", tgl: "29 Des 2026", penting: false,
     staf: ["Maktabah: halaman Al-Ajurumiyah kini mengikuti halaman cetakan Dar Ash-Shumai'i (hal. 5 sampai 23). Daftar isi tetap per bab."],
     wali: ["Maktabah: halaman Al-Ajurumiyah kini mengikuti halaman cetakan Dar Ash-Shumai'i (hal. 5 sampai 23). Daftar isi tetap per bab."] },
+  { v: "v21.9", tgl: "29 Des 2026", penting: false,
+    staf: ["Kitab Ihya' di Maktabah bertambah: Dzikrul Maut (mengingat kematian), 61 halaman berharakat dan diterjemah. Terjemahnya disusun dengan bantuan AI, perlu dicek kembali."],
+    wali: ["Kitab Ihya' di Maktabah bertambah: Dzikrul Maut (mengingat kematian), 61 halaman berharakat dan diterjemah. Terjemahnya disusun dengan bantuan AI, perlu dicek kembali."] },
+  { v: "v21.8", tgl: "29 Des 2026", penting: false,
+    staf: ["Kitab Ihya' di Maktabah bertambah: Tafakkur (merenung dan berpikir), 24 halaman berharakat dan diterjemah. Terjemahnya disusun dengan bantuan AI, perlu dicek kembali."],
+    wali: ["Kitab Ihya' di Maktabah bertambah: Tafakkur (merenung dan berpikir), 24 halaman berharakat dan diterjemah. Terjemahnya disusun dengan bantuan AI, perlu dicek kembali."] },
+  { v: "v21.7", tgl: "29 Des 2026", penting: false,
+    staf: ["Kitab Ihya' di Maktabah bertambah: Muraqabah dan Muhasabah (mengawasi dan menghisab diri), 18 halaman berharakat dan diterjemah. Terjemahnya disusun dengan bantuan AI, perlu dicek kembali."],
+    wali: ["Kitab Ihya' di Maktabah bertambah: Muraqabah dan Muhasabah (mengawasi dan menghisab diri), 18 halaman berharakat dan diterjemah. Terjemahnya disusun dengan bantuan AI, perlu dicek kembali."] },
   { v: "v21.6", tgl: "29 Des 2026", penting: false,
     staf: ["Kitab Ihya' di Maktabah bertambah: Niat, Ikhlas, dan Jujur (Shidq), 27 halaman berharakat dan diterjemah. Terjemahnya disusun dengan bantuan AI, perlu dicek kembali."],
     wali: ["Kitab Ihya' di Maktabah bertambah: Niat, Ikhlas, dan Jujur (Shidq), 27 halaman berharakat dan diterjemah. Terjemahnya disusun dengan bantuan AI, perlu dicek kembali."] },
