@@ -229,6 +229,28 @@ class Data {
     return [for (final d in q.docs) {...(Toko._polos(d.data()) as Map).cast<String, dynamic>(), 'id': d.id}];
   }
 
+  static Future<Map<String, Dok>> _ambil(Query<Map<String, dynamic>> q) async =>
+      {for (final d in (await _tunggu(q.get())).docs) d.id: {...(Toko._polos(d.data()) as Map).cast<String, dynamic>(), 'id': d.id}};
+
+  /// Setoran yang bisa menjadi kabar: tasmi' dan ujung juz saja, bukan seluruh setoran.
+  static Future<List<Dok>> setoranKabar() async {
+    if (Toko.i._uji) return [...L.all('setoran')];
+    final k = _db.collection('mk_setoran');
+    final r = await Future.wait([_ambil(k.where('jenis', isEqualTo: 'tasmi')), _ambil(k.where('sesudah', isGreaterThanOrEqualTo: 300))]);
+    return [...{...r[0], ...r[1]}.values];
+  }
+
+  /// Profil ustadz yang berisi tanggal lahir (milad) atau disembunyikan dari wali.
+  static Future<Map<String, Dok>> profilKabar() async {
+    if (Toko.i._uji) return {for (final d in L.all('profil')) '${d['id']}': d};
+    final k = _db.collection('mk_profil');
+    final r = await Future.wait([_ambil(k.where('tglLahir', isGreaterThan: '')), _ambil(k.where('privatKabar', isEqualTo: true))]);
+    return {
+      for (final e in {...r[0], ...r[1]}.entries)
+        e.key: {for (final x in const ['tglLahir', 'privatKabar']) x: e.value[x]}
+    };
+  }
+
   static Future<Dok?> satu(String kol, String id) async {
     if (Toko.i._uji) return L.get(kol, id);
     final d = await _tunggu(_db.collection('mk_$kol').doc(id).get());

@@ -11,3 +11,4 @@ pubspec.lock
 uji/firestore.rules
 *.log
 /assets/huruf/
+/assets/poster/

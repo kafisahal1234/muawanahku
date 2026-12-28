@@ -17,6 +17,8 @@ import 'layar_atur.dart';
 import 'layar_ceklis.dart';
 import 'layar_cari.dart' show LayarCari;
 import 'layar_info.dart';
+import 'kabar.dart';
+import 'layar_kabar.dart';
 import 'layar_kalender.dart';
 import 'layar_kesantrian.dart';
 import 'layar_akun.dart' show IsiAkun, LayarRiwayatSaya;
@@ -209,7 +211,12 @@ class _LayarUtamaState extends State<LayarUtama> {
 
   ({int? skor, List<Map<String, dynamic>> video, List<Map<String, dynamic>> artikel})? kartu;
 
+  bool kabarBaru = false;
+
   Future<void> _muatBeranda() async {
+    KabarData.adaBaru().then((v) {
+      if (mounted && v != kabarBaru) setState(() => kabarBaru = v);
+    });
     Data.muatKartu(widget.p.id).then((k) {
       if (mounted) setState(() => kartu = k);
     });
@@ -296,6 +303,8 @@ class _LayarUtamaState extends State<LayarUtama> {
       _pergi(const LayarSaranPimpinan());
     } else if (!widget.p.wali && menu == 'Data Alumni') {
       _pergi(const LayarAlumni());
+    } else if (menu == 'Kabar') {
+      _pergi(const LayarKabar()).then((_) => mounted ? setState(() => kabarBaru = false) : null);
     } else if (menu == 'Cari') {
       _pergi(LayarCari(bukaMenu: _buka));
     } else if (!widget.p.wali && menu == 'Riwayat') {
@@ -450,14 +459,14 @@ class _LayarUtamaState extends State<LayarUtama> {
           if (beranda && !p.wali) PitaPemberi(buka: _infaq),
           if (beranda && !p.wali && isi != null && isi!.tugas.isNotEmpty) BilahTugas(tugas: isi!.tugas, kini: Data.sekarang(), ketuk: _tugas),
           const MurottalKecil(),
-          TabBawah(tab: p.tab, aktif: tab, pilih: _pilihTab),
+          TabBawah(tab: p.tab, aktif: tab, pilih: _pilihTab, titik: kabarBaru ? 'Kabar' : ''),
         ]),
       ),
     );
   }
 
   void _pilihTab(String t) {
-    if (t != 'Beranda' && t != 'Akun') return const ['Hafalan', 'Ananda', 'Pantauan', 'Kalender', 'Data Master', 'Tim', 'Daftar Akun', 'Cari', 'Riwayat'].contains(t) ? _buka(t) : _belum(t);
+    if (t != 'Beranda' && t != 'Akun') return const ['Hafalan', 'Ananda', 'Pantauan', 'Kalender', 'Data Master', 'Tim', 'Daftar Akun', 'Cari', 'Riwayat', 'Kabar'].contains(t) ? _buka(t) : _belum(t);
     setState(() {
       tab = t;
       ringkasKepala = false;
@@ -494,6 +503,7 @@ class _LayarUtamaState extends State<LayarUtama> {
       if (p.wali) ...[
         pemisahBagian,
         KartuAnanda(keTab: _pilihTab),
+        MomenAnanda(sid: p.id.substring(2), nama: p.nama.split(' ').first),
         pemisahBagian,
         KartuHariIni(buka: _buka),
         pemisahBagian,
