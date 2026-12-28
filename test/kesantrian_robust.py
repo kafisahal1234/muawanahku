@@ -35,9 +35,9 @@ async def main():
                     await pg.select_option("select", "p4"); await pg.wait_for_timeout(300); await bad(pg, "bap-pel")
                     await pg.screenshot(path="/tmp/ui/robust_bap.png")
                 await pg.go_back(); await pg.wait_for_timeout(300)
-            for sub in ["Catat Kembali", "Histori Santri", "Rekap Izin", "Rekap Pelanggaran"]:
+            for sub in ["Catat Kembali", "Histori Santri", "Izin & Pelanggaran"]:
                 await pg.locator(f".tile:has-text('{sub}')").first.click(); await pg.wait_for_timeout(400); await bad(pg, sub)
-                if sub in ("Rekap Izin", "Rekap Pelanggaran"):
+                if sub == "Izin & Pelanggaran":
                     rows = pg.locator(".card .row"); n = await rows.count()
                     for k in range(min(n, 3)):
                         await rows.nth(k).click(); await pg.wait_for_timeout(400); await bad(pg, sub + f" row{k}")
@@ -50,7 +50,7 @@ async def main():
         async def mudir(pg):
             await bad(pg, "mudir home")
             await pg.locator(".tile:has-text('Kesantrian')").first.click(); await pg.wait_for_timeout(500); await bad(pg, "mudir kesantrian")
-            for sub in ["Histori Santri", "Rekap Izin", "Rekap Pelanggaran"]:
+            for sub in ["Histori Santri", "Izin & Pelanggaran"]:
                 await pg.locator(f".tile:has-text('{sub}')").first.click(); await pg.wait_for_timeout(400); await bad(pg, "mudir " + sub); await pg.go_back(); await pg.wait_for_timeout(300)
         await sesi("syamsul", mudir)
         async def umum(pg):

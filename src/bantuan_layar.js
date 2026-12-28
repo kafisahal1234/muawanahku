@@ -18,7 +18,7 @@ export const BANTUAN_LAYAR = {
   raporList: ["Rapor", ["Pilih santri untuk melihat pratinjau rapor.", "Rapor bisa diunduh sebagai PDF atau Word; tanda tangan diambil dari menu Tanda Tangan."]],
   kalender: ["Kalender", ["Tambah libur: pilih Semua libur, KBM saja, atau Sebagian (sesi/jam tertentu).", "Libur langsung berlaku untuk absen, rekap, dan pengingat semua akun."]],
   waliIzin: ["Izin & kedisiplinan", ["Berisi izin keluar/pulang ananda dan statusnya.", "Untuk penjelasan lebih lanjut, gunakan Akun → Hubungi ustadz."]],
-  laporan: ["Laporan berkala", ["Laporan terbit otomatis (pekanan, bulanan, semester).", "Ketuk satu bidang untuk membaca ringkasan, tindak lanjut, dan rinciannya; bisa diunduh PDF."]],
+  laporan: ["Laporan berkala", ["Laporan terbit otomatis (pekanan, bulanan, semester).", "Ketuk satu bidang untuk membaca ringkasan, tindak lanjut, dan rinciannya; bisa diunduh PDF.", "Mudir dan para Wadir: Rapat Evaluasi Bulanan ada di baris paling atas."]],
   // v5.89: bantuan tambahan (mapel, nilai, jurnal, tahfidz, asrama, kesantrian, admin)
   mapel: ["Menu mapel", ["Absen Kelas: catat kehadiran tiap pertemuan.", "Jurnal Mengajar: isi materi & target setelah mengajar.", "Input Nilai: projek, UTS, UAS, dan aspek rapor.", "Rekap: ringkasan kehadiran dan nilai kelas Anda."]],
   absenKelasPilih: ["Pilih kelas", ["Ketuk jadwal hari ini untuk mulai absen.", "Jadwal yang libur (Kalender) tidak muncul dan tidak dihitung."]],
@@ -105,7 +105,7 @@ export const BANTUAN_LAYAR = {
   surveiHasil: ["Hasil survei", ["Jumlah jawaban tiap pilihan dari semua wali, tanpa nama.", "Tutup survei bila sudah cukup, atau unduh hasilnya ke Excel."]],
   unduhData: ["Unduh ke Excel", ["Pilih data, lalu berkas Excel dibuat di perangkat ini.", "Yang tampil hanya data yang boleh Anda lihat. Kata sandi tidak pernah ikut.", "Berkas berisi data pribadi santri, jadi simpan dan bagikan dengan hati-hati."]],
   logUbah: ["Riwayat perubahan", ["Setiap tambah, ubah, dan hapus data tercatat: siapa, apa, dan kapan.", "Ketuk satu baris untuk melihat isi sebelum dan sesudahnya.", "Catatan ini tidak bisa diubah atau dihapus dari aplikasi."]],
-  pantauan: ["Pantauan santri", ["Santri yang perlu perhatian hari ini: sakit, izin, terlambat kembali, dan pelanggaran.", "Ketuk nama untuk melihat catatannya."]],
+  pantauan: ["Pantauan santri", ["Santri yang sedang di luar pondok, yang terlambat kembali, dan izin yang sudah selesai.", "Pelanggaran tampil sebagai jumlah; rinciannya dipegang Wadir Kesantrian."]],
   riwayatModul: ["Riwayat & koreksi", ["Semua yang pernah Anda isi, terbaru di atas. Ketuk untuk memperbaiki."]],
   santri: ["Catatan santri", ["Pindah bagian lewat pilihan di atas: hafalan, kehadiran, ibadah, izin, dan nilai."]],
   raporView: ["Pratinjau rapor", ["Pilih Tengah semester atau Akhir semester di atas.", "Bila ada nilai yang belum diisi, daftarnya muncul sebelum diunduh.", "Saat mencetak, pilih ukuran sebenarnya (100%)."]],

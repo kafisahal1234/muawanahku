@@ -68,7 +68,7 @@ async def main():
         await pg.go_back(); await pg.wait_for_timeout(500)
         await tile(pg, "Rekap Asrama"); notes.append(("rekap asrama", await h1(pg), await pg.locator(".rk-tabs button").all_inner_texts())); await pg.go_back(); await pg.wait_for_timeout(500)
         # ---- Riwayat & Koreksi -> ubah MOTD
-        await tile(pg, "Riwayat & Koreksi"); await pg.wait_for_timeout(300)
+        await pg.evaluate("__nav.go('riwayatModul',{modul:'asrama'})"); await pg.wait_for_timeout(500); await pg.wait_for_timeout(300)
         r = pg.locator(".row:has-text(\"Mutaba'ah\")").first
         if await r.count():
             await r.click(); await pg.wait_for_timeout(300); await pg.locator(".sheet button:has-text('Ubah')").click(); await pg.wait_for_timeout(700)

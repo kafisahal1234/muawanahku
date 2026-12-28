@@ -66,7 +66,7 @@ async def main():
         await keUtama(pg); await pg.locator(".bnav button").first.click(); await tile(pg, "Asrama Saya"); await tile(pg, "Mutaba'ah"); await pg.screenshot(path="test/f5_mut.png", full_page=True)
         await pg.click("text=Simpan · santri berikutnya"); await pg.wait_for_timeout(200)
         # kurikulum jadwal bentrok
-        await keUtama(pg); await pg.locator(".bnav button").first.click(); await tile(pg, "Kurikulum"); await tile(pg, "Jadwal Mengajar"); await pg.screenshot(path="test/f6_jadwal.png", full_page=True)
+        await keUtama(pg); await pg.locator(".bnav button").first.click(); await tile(pg, "Kurikulum"); await tile(pg, "Jadwal & Pengampu"); await pg.screenshot(path="test/f6_jadwal.png", full_page=True)
         await pg.locator(".grid-j .cell.empty").first.click(); await pg.wait_for_timeout(200)
         await pg.select_option(".sheet select >> nth=0", "it"); await pg.wait_for_timeout(100); await pg.screenshot(path="test/f6b_slot.png")
         await pg.locator(".sheet .icon-btn").click()
