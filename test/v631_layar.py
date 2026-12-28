@@ -42,7 +42,7 @@ async def main():
             # Wadir Kurikulum: Kalender & Jadwal Mengajar di dalam Kurikulum
             await masuk(pg, "kaafi"); await pg.wait_for_timeout(600); await buka_menu(pg, "Kurikulum"); await pg.wait_for_timeout(700); await pg.screenshot(path=str(O / f"{tema}_wadir_kurikulum.png"), full_page=True)
             t = await pg.evaluate("[...document.querySelectorAll('.scr .tile-lb')].map(t=>t.textContent.trim())")
-            cek(f"{tema}: Wadir Kurikulum berisi Kalender & Jadwal Mengajar", "Kalender" in t and "Jadwal Mengajar" in t)
+            cek(f"{tema}: Wadir Kurikulum berisi Kalender & Jadwal", "Kalender" in t and "Jadwal & Pengampu" in t)
             # Admin: Tampilan Beranda & Laporan Galat di dalam Data Master
             await masuk(pg, "admin123", "contoh123"); await pg.wait_for_timeout(600)
             await pg.locator(".bnav button:has-text('Data Master'), .tile:has(.tile-lb:text-is('Data Master'))").first.click(); await pg.wait_for_timeout(700)

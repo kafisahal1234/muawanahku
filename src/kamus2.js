@@ -8054,6 +8054,8 @@ export const KAMUS2 = {
 "Belum selesai": ["Not finished", "لم ينتهِ بعد"],
 "Rapat Evaluasi Bulanan": ["Monthly Evaluation Meeting", "اجتماع التقييم الشهري"],
 "Rapat Evaluasi": ["Evaluation Meeting", "اجتماع التقييم"],
+"Angka utama tiap bidang, tindak lanjut, dan keputusan rapat": ["Key figures per area, follow-ups, and meeting decisions", "أهم الأرقام لكل مجال والمتابعة وقرارات الاجتماع"],
+"Jadwal mengajar tiap hari, guru pengampu tiap mapel, dan jam pelajaran.": ["Daily teaching schedule, the teacher for each subject, and lesson hours.", "جدول التدريس اليومي ومعلم كل مادة وأوقات الحصص."],
 "Keputusan rapat": ["Meeting decisions", "قرارات الاجتماع"],
 "Tambah keputusan": ["Add decision", "أضف قرارًا"],
 "Simpan keputusan": ["Save decisions", "احفظ القرارات"],

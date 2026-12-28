@@ -25,7 +25,7 @@ async def main():
             c = await b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, reduced_motion="reduce"); pg = await c.new_page(); pg.on("pageerror", lambda e: errs.append(str(e)))
             await pg.goto(URL_DIST); await pg.wait_for_timeout(800); await pg.evaluate(SEED_KEGIATAN); await pg.evaluate(SEED_KES); await pg.goto(URL_DIST); await pg.wait_for_timeout(800); await pg.evaluate(SEED_KES)
             await masuk(pg, u); await pg.screenshot(path=str(D / f"{u}_beranda.png"))
-            await pg.click(".tiles >> text=Pantauan Santri"); await pg.wait_for_timeout(900)
+            await pg.click(".bnav >> text=Pantauan"); await pg.wait_for_timeout(900)
             await pg.screenshot(path=str(D / f"{u}_pantauan.png"), full_page=True)
             nama = await pg.locator(".pt-row .pt-top b").all_inner_texts(); print(u, "baris:", len(nama))
             await pg.go_back(); await pg.wait_for_timeout(400)

@@ -9,7 +9,7 @@ import { selisihTeks, selisihBaik, JENIS_LABEL } from "./evaluasi.js";
 import { daftarTerbit, cariLaporan, susunLaporan, belumDibaca, sudahDibaca, tandaiDibaca, bolehLaporan, teksLaporan, JENIS_IKON, JADWAL_TEKS, jadwalBerikut, KELOMPOK } from "./laporan.js";
 import { Banding } from "./s_yayasan.js";
 import { aiAda } from "./ai.js";
-import { konteksTL, PilTL, LembarTL, LaluTL, hitungTL, docTL, statusTL, STATUS_TL, namaPj } from "./tindak_lanjut.js";
+import { konteksTL, PilTL, LembarTL, LaluTL, hitungTL, docTL, statusTL, STATUS_TL, namaPj, bolehRapat } from "./tindak_lanjut.js";
 
 const HARI = ["Ahad", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
 const fmtTerbit = d => (d ? `${HARI[d.getDay()]}, ${L.fmtTgl(L.ymd(d), false)} pukul ${String(d.getHours()).padStart(2, "0")}.${String(d.getMinutes()).padStart(2, "0")}` : "");
@@ -138,6 +138,7 @@ export function Laporan() {
     ${baca.has(x.id) ? null : html`<span class="lap-baru">Baru</span>`}<${Icon} n="right" s=${17} c="#9AB0A5" /></button>`;
   return html`<${SubHeader} title="Laporan Berkala" sub="Bahan evaluasi yang terbit otomatis" />
     <div class="wrap lap-wrap">
+      ${bolehRapat() ? html`<div class="group lap-rapat"><button type="button" class="menu-row" onClick=${() => nav.go("rapatEvaluasi")}><span class="mr-ic indigo"><${Icon} n="clipboard" s=${20} /></span><span class="mr-t">Rapat Evaluasi Bulanan<small>Angka utama tiap bidang, tindak lanjut, dan keputusan rapat</small></span><${Icon} n="right" s=${18} /></button></div>` : null}
       ${atas ? html`<button type="button" class="lap-hero" onClick=${() => nav.go("laporanBaca", { id: atas.id })}>
         <span class="lap-h-tag">${baca.has(atas.id) ? "Terbaru" : "Baru terbit"}</span>
         <b>${atas.judul}</b><span class="lap-h-per">${atas.label}</span>

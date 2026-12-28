@@ -9,6 +9,12 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v21.4", tgl: "28 Des 2026", penting: true,
+    staf: ["Menu diringkas: Prestasi & Lomba dan Pantau Hafalan dilepas. Catatan yang sudah ada tetap tersimpan.",
+      "Rapat Evaluasi Bulanan sekarang satu tempat, di menu Laporan baris paling atas.",
+      "Menu yang mirip digabung: Peringkat & Tasmi', Izin & Pelanggaran, serta Jadwal & Pengampu.",
+      "Salah isi? Perbaiki lewat Riwayat di bawah layar, atau Akun lalu Riwayat input saya."],
+    wali: [] },
   { v: "v21.3", tgl: "28 Des 2026", penting: false,
     staf: ["Akun Admin sekarang khusus urusan admin dan administrasi. Menu Mudir dan para Wadir hanya tampil di akun yang memegang jabatannya."],
     wali: ["Penyesuaian hak akses akun pengurus pondok. Akun wali tidak berubah."] },

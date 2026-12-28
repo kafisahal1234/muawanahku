@@ -38,7 +38,6 @@ export function Mapel({ mapel }) {
         <${Tile} icon="edit" label="Input Nilai" color="orange" onClick=${() => nav.go("nilaiPilih", { mapel })} />
         <${Tile} icon="chart" label="Rekap Kelas" color="teal" onClick=${() => nav.go("rekapMapel", { modul: "mapel" })} />
         <${Tile} icon="briefcase" label="Izin Guru" color="slate" onClick=${() => nav.go("izinGuru")} />
-        <${Tile} icon="clock" label="Riwayat & Koreksi" color="coral" onClick=${() => nav.go("riwayatModul", { modul: "mapel" })} />
 </div></${Card}>
       ${kelas.length ? html`<${Card} title="Progres silabus" right=${html`<small>${L.labelSemester(tgl)}</small>`}><div class="sil-daftar">${kelas.map(k => html`<${ProgresMini} mapel=${mapel} kelas=${k} onClick=${() => nav.go("silabusEdit", { mapel, kelas: k })} />`)}</div></${Card}>` : null}
       </div>`;
