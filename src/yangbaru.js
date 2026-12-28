@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v21.2", tgl: "28 Des 2026", penting: false,
+    staf: ["Situs kini mencantumkan informasi penayang yang diperlukan Google untuk menyiapkan iklan."],
+    wali: ["Situs kini mencantumkan informasi penayang yang diperlukan Google untuk menyiapkan iklan."] },
   { v: "v21.1", tgl: "28 Des 2026", penting: false,
     staf: ["Situs kini memuat kode yang diperlukan untuk peninjauan Google AdSense."],
     wali: ["Situs kini memuat kode yang diperlukan untuk peninjauan Google AdSense."] },
