@@ -18,7 +18,7 @@ import 'layar_bantuan.dart';
 import 'layar_info.dart' show LayarPengumuman;
 import 'layar_profil.dart' show FotoAkun, TombolFoto, hpTampil, jabatanStaf;
 import 'layar_quran.dart' show LayarAturQuran;
-import 'layar_situs.dart' show DaftarSekali, LayarInfaqAdmin, LayarLogPerubahan, waktuRelatif;
+import 'layar_situs.dart' show DaftarSekali, LayarLogPerubahan, waktuRelatif;
 import 'layar_ttd.dart';
 import 'layar_wali.dart' show LayarBiodataAnanda, LayarKontakUstadz, LayarSaran, ananda;
 import 'logika.dart' show sidik;
