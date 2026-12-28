@@ -15,10 +15,11 @@ import 'kepala_beranda.dart';
 import 'layar_asrama.dart';
 import 'layar_atur.dart';
 import 'layar_ceklis.dart';
+import 'layar_cari.dart' show LayarCari;
 import 'layar_info.dart';
 import 'layar_kalender.dart';
 import 'layar_kesantrian.dart';
-import 'layar_akun.dart' show IsiAkun;
+import 'layar_akun.dart' show IsiAkun, LayarRiwayatSaya;
 import 'layar_artikel.dart';
 import 'layar_fiqih.dart';
 import 'layar_video.dart';
@@ -295,6 +296,10 @@ class _LayarUtamaState extends State<LayarUtama> {
       _pergi(const LayarSaranPimpinan());
     } else if (!widget.p.wali && menu == 'Data Alumni') {
       _pergi(const LayarAlumni());
+    } else if (menu == 'Cari') {
+      _pergi(LayarCari(bukaMenu: _buka));
+    } else if (!widget.p.wali && menu == 'Riwayat') {
+      _pergi(const LayarRiwayatSaya());
     } else if (menu == 'Notifikasi') {
       _pergi(const LayarKotak());
     } else if (menu == 'Info Pondok') {
@@ -452,7 +457,7 @@ class _LayarUtamaState extends State<LayarUtama> {
   }
 
   void _pilihTab(String t) {
-    if (t != 'Beranda' && t != 'Akun') return const ['Hafalan', 'Ananda', 'Pantauan', 'Kalender', 'Data Master', 'Tim', 'Daftar Akun'].contains(t) ? _buka(t) : _belum(t);
+    if (t != 'Beranda' && t != 'Akun') return const ['Hafalan', 'Ananda', 'Pantauan', 'Kalender', 'Data Master', 'Tim', 'Daftar Akun', 'Cari', 'Riwayat'].contains(t) ? _buka(t) : _belum(t);
     setState(() {
       tab = t;
       ringkasKepala = false;
