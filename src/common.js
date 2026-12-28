@@ -6,22 +6,14 @@ import * as L from "./logic.js";
 import { get } from "./store.js";
 import { Ikon, WARNA } from "./ikon.js";
 
-// v6.58 Admin penuh (keputusan pengguna 11 Des 2026): di layar aplikasi, akun ber-peran Admin otomatis memegang
-// semua kewenangan pimpinan (Mudir umum + Wadir Tahfidz + Wadir Kurikulum; Kesantrian bisa diubah lewat `adminPenuh`).
-// Hanya untuk tampilan/izin layar akun itu sendiri — data akun di database tidak diubah (penanda tangan rapor/surat tetap
-// pejabat aslinya, karena dicari dari daftar ustadz, bukan dari me()). `rolesAsli` = peran sebenarnya.
-const PERAN_ADMIN = ["mudir", "wadir_tahfidz", "wadir_kurikulum"], _penuh = new WeakMap();
-const penuhkan = st => {
-  if (!st || !(st.roles || []).includes("admin")) return st;
-  let x = _penuh.get(st); if (!x) { x = { ...st, rolesAsli: st.roles, adminPenuh: true, mudirPondok: "", roles: [...new Set([...st.roles, ...PERAN_ADMIN])] }; _penuh.set(st, x); }
-  return x;
-};
-export const me = () => (nav.user && nav.user.kind === "staff" ? penuhkan(staffById(nav.user.id)) : null);
+// v21.3 (keputusan pengguna 28 Des 2026, menggantikan "Admin penuh" v6.58): akun Admin hanya memegang admin & administrasi (Data Master).
+// Menu dan kewenangan Mudir & para Wadir hanya untuk akun yang memang diberi peran itu; satu akun boleh memegang keduanya.
+export const me = () => (nav.user && nav.user.kind === "staff" ? staffById(nav.user.id) : null);
 export const has = r => { const m = me(); return !!m && m.roles.includes(r); };
 // v19.8 rincian BAP (kronologi, bukti, jenis pelanggaran): pimpinan & wali asrama santri itu; wali santri hanya ananda.
 // Sama dengan aturan database mk_bap (wali asrama di database boleh membaca semua asrama; layar membatasi ke asramanya).
 // v19.9 (pengguna): Mudir & Yayasan hanya menerima rekap; rincian BAP dipegang para Wadir.
-export const PIMPINAN_BAP = ["wadir_tahfidz", "wadir_kurikulum", "wadir_kesantrian", "admin"];
+export const PIMPINAN_BAP = ["wadir_tahfidz", "wadir_kurikulum", "wadir_kesantrian"]; // v21.3 tanpa Admin
 export function bolehBap(s) {
   if (!s) return false; if (nav.user && nav.user.kind === "wali") return nav.user.id === s.id;
   const m = me(); if (!m) return false;

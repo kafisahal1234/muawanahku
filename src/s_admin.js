@@ -22,9 +22,8 @@ const MENU_DATA = [
     ["upload", "purple", "Impor & Unduh", "Masukkan data, unduh ke Excel", "berkas", [["impor", "Impor data", "word pdf foto biodata"], ["unduhData", "Unduh ke Excel", "xlsx ekspor"]]],
     ["calendar", "gold", "Akhir Tahun", "Naik kelas, tutup tahun, arsip", "tahun", [["naikKelas", "Kenaikan kelas", "naik lulus"], ["tutupTahun", "Tutup tahun", "akhir tahun ajaran"], ["arsipSantri", "Arsip santri", "alumni pindah keluar lulus"]]],
   ]],
-  ["Asrama & hafalan", [
+  ["Asrama & kelas", [
     ["home2", "teal", "Asrama & Kelas", "Asrama, halaqah, dan kelas", "pondok", [["asramaAdmin", "Asrama", "musyrif wali asrama"], ["halaqahAdmin", "Halaqah", "guru tahfidz"], ["kelasAdmin", "Kelas", ""]]],
-    ["target", "green", "Hafalan", "Data awal dan target hafalan", "hafalan", [["dataAwal", "Data awal hafalan", "juz sebelum masuk"], ["targetHafalan", "Target hafalan", "juz semester"]]],
   ]],
   ["Tamu & aplikasi", [
     ["image", "purple", "Poster & Slogan", "Tampilan halaman tamu dan penyemangat", "tampilan", [["berandaAtur", "Poster tamu", "banner slide psb beranda"], ["sloganAdmin", "Slogan & penyemangat", "kalimat motivasi"]]],
@@ -196,7 +195,7 @@ function EditStaff({ e, onClose, onSandi }) {
     ${f.roles.includes("guru_tahfidz") && !e.baru ? html`<div class="pos" style="margin:0 0 12px"><span>Halaqah tahfidz</span><b>${(L.halaqahOf(e.id) || {}).nama || "Belum ada · buat di menu Halaqah"}</b></div>` : null}
     ${f.roles.includes("guru_mapel") ? html`<${Field} label="Mapel yang diajar"><div style="display:grid;gap:6px">${DATA.mapel.map(m => html`<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><b style="font-size:13px;width:110px">${m.nama.replace("Pendidikan ", "P. ")}</b>
       ${L.KELAS.map(k => { const on = f.ajar.some(([a, b]) => a === m.id && b === k.id); return html`<button type="button" class=${"pill " + (on ? "green" : "muted")} style="min-height:36px;min-width:44px" aria-pressed=${on} onClick=${() => togA(m.id, k.id)}>${k.id}</button>`; })}</div>`)}</div></${Field}>
-      <p class="small" style="margin-top:-6px">Jadwal mengajar disesuaikan di menu Kurikulum → Jadwal Mengajar.</p>` : null}
+      <p class="small" style="margin-top:-6px">Jadwal mengajar disesuaikan di menu Kurikulum → Jadwal & Pengampu.</p>` : null}
     ${err ? html`<div class="note red"><${Icon} n="alert" s=${18} />${err}</div>` : null}
     <div class="btn-row mt8">${!e.baru ? html`<${Btn} kind="outline" icon="lock" onClick=${reset}>Reset sandi</${Btn}>` : null}<${Btn} disabled=${!!err || busy} onClick=${save}>${busy ? "Menyimpan…" : "Simpan"}</${Btn}></div></${Sheet}>`;
 }

@@ -4,7 +4,7 @@
 //   - Kinerja guru lain & rincian BAP: hanya pimpinan (Wadir, Mudir, Yayasan, Admin). Wali asrama boleh rincian BAP santri asramanya.
 //   - Wali santri: hanya ananda sendiri.
 // Semua alat hanya MEMBACA. Hasil dipotong agar ringkas.
-import { bolehLihat, bacaBeda } from "./jejak.js";
+import { bolehLihat, lihatSemua, bacaBeda } from "./jejak.js";
 import { namaPelaku } from "./s_koreksi.js";
 import { all, get, tungguLama } from "./store.js";
 import { DATA } from "./data.js";
@@ -16,15 +16,15 @@ import { evTahfidz, evAsrama, evKesantrian, evMapel, evKinerja, evAnanda, dengan
 import { daftarTerbit, susunLaporan, teksLaporan } from "./laporan.js";
 import { dokumenUntukAI } from "./dokumen.js";
 
-const PIMPINAN = ["wadir_tahfidz", "wadir_kurikulum", "wadir_kesantrian", "mudir", "yayasan", "admin"];
+const PIMPINAN = ["wadir_tahfidz", "wadir_kurikulum", "wadir_kesantrian", "mudir", "yayasan"]; // v21.3 tanpa Admin
 const wali = () => nav.user && nav.user.kind === "wali";
 const pimpinan = () => { const m = me(); return !!m && (m.roles || []).some(r => PIMPINAN.includes(r)); };
 // v19.8 batas per peran (sama dengan layar): akun Yayasan saja = angka per pondok tanpa nama santri/guru; Mudir satu pondok = pondoknya saja
 // untuk evaluasi & kinerja; biodata (No. HP orang tua, alamat) hanya pimpinan & wali asrama santri itu.
 const yayasanSaja = () => { const m = me(); return !!m && (m.roles || []).includes("yayasan") && (m.roles || []).every(r => r === "yayasan"); };
 const ALAT_YAYASAN = ["ringkasan_pondok", "struktur_pondok", "kalender", "pengumuman", "pengetahuan_pondok", "laporan_berkala", "jadwal"];
-const pondokMudir = () => { const m = me(); return m && !m.adminPenuh && (m.roles || []).includes("mudir") && !(m.roles || []).some(r => /^wadir_(tahfidz|kurikulum)$/.test(r)) ? L.mudirPondok(m) : null; };
-const bioBoleh = s => { if (wali()) return s && s.id === nav.user.id; const m = me(); if (!m) return false; if ((m.roles || []).some(r => r !== "yayasan" && PIMPINAN.includes(r))) return true; return L.ASRAMA.some(a => a.musyrif === m.id && a.id === s.asrama); };
+const pondokMudir = () => { const m = me(); return m && (m.roles || []).includes("mudir") && !(m.roles || []).some(r => /^wadir_(tahfidz|kurikulum)$/.test(r)) ? L.mudirPondok(m) : null; };
+const bioBoleh = s => { if (wali()) return s && s.id === nav.user.id; const m = me(); if (!m) return false; if ((m.roles || []).some(r => r === "admin" || (r !== "yayasan" && PIMPINAN.includes(r)))) return true; return L.ASRAMA.some(a => a.musyrif === m.id && a.id === s.asrama); };
 const norm = s => String(s || "").toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
 const P = v => (v == null ? null : v + "%");
 
@@ -310,7 +310,7 @@ Object.assign(ALAT, {
     return { periode: labelRg(rg), hari_wajib: hari.length, asrama: as.map(x => { const isi = hari.filter(t => kh.some(k => k.musyrif === x.musyrif && k.tanggal === t)); return { asrama: x.nama, wali_asrama: L.staffAman(x.musyrif).nama, hari_diisi: isi.length, tanggal_kosong: hari.filter(t => !isi.includes(t)) }; }) };
   },
   riwayat_perubahan(a) {
-    if (!pimpinan()) return { galat: "Hanya untuk pimpinan." };
+    if (!lihatSemua(me())) return { galat: "Hanya untuk Admin dan pimpinan." };
     const { rg } = bacaPeriode(a.periode || "pekan_ini"), n = a.kata ? norm(a.kata) : "";
     const boleh = bolehLihat(me()), l = all("log").filter(x => { if (!boleh(x)) return false; const t = x.ts ? L.ymd(new Date(x.ts)) : ""; return t >= rg.dari && t <= rg.sampai && (!n || norm(`${x.ket || ""} ${x.col || ""}`).includes(n)); }).sort((x, y) => (y.ts || 0) - (x.ts || 0));
     return { periode: labelRg(rg), jumlah: l.length, perubahan: l.slice(0, 80).map(x => ({ waktu: L.fmtDT(new Date(x.ts).toISOString()), oleh: namaPelaku(x.oleh), aksi: x.aksi || null, keterangan: x.ket || null, ...(x.beda && x.beda.length ? { rincian: x.beda.slice(0, 8).map(b => { const y = bacaBeda(x, b); return `${y.label}: ${y.dari} → ${y.ke}`; }) } : {}) })) };

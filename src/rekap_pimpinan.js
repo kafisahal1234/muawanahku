@@ -14,8 +14,10 @@ export const KOL_REKAP = "rekapPimpinan";
 const peran = () => { try { return (typeof S.peranStaf === "function" && S.peranStaf()) || []; } catch (e) { return []; } };
 const bisa = kol => peran().some(r => (PERAN_KOL[kol] || []).includes(r));
 // akun ini memuat rincian BAP / cek kesehatan (sama dengan firestore.rules)
-export const aksesBap = () => bisa("bap");
-export const aksesSehat = () => bisa("cekSehat");
+// v21.3 Admin tetap memuat datanya (menyusun rekap & arsip tahunan di latar) tetapi bukan pemegang rincian: layarnya mengikuti peran lain
+const pegang = kol => peran().some(r => r !== "admin" && (PERAN_KOL[kol] || []).includes(r));
+export const aksesBap = () => pegang("bap");
+export const aksesSehat = () => pegang("cekSehat");
 // penulis rekap = peran yang boleh MENULIS keduanya di rules (Admin, Wadir Kesantrian, wali asrama, Petugas Kesehatan)
 const PENULIS = ["admin", "wadir_kesantrian", "musyrif", "petugas_kesehatan"];
 const bolehTulis = () => peran().some(r => PENULIS.includes(r));

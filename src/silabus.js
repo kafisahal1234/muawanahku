@@ -16,8 +16,8 @@ export const silabusId = (mapel, kelas, tgl) => `${tpKode()}_${smtKode(tgl)}_${m
 export const silabusDari = (mapel, kelas, tgl) => get("silabus", silabusId(mapel, kelas, tgl));
 export const CAPAI = [["tuntas", "Tuntas"], ["sebagian", "Sebagian"], ["ulang", "Diulang"]];
 export const labelCapai = c => (CAPAI.find(x => x[0] === c) || [, ""])[1];
-// pondok yang boleh dipantau/disetujui: Wadir Kurikulum & Admin semua pondok; Mudir menurut pondoknya (Mudir Pondok 21 → 9A, 9B)
-export const lingkupPondok = st => { const r = (st && st.roles) || []; if (r.includes("wadir_kurikulum") || r.includes("admin")) return ["29", "21"]; return L.mudirPondok(st) || []; };
+// pondok yang boleh dipantau/disetujui: Wadir Kurikulum semua pondok; Mudir menurut pondoknya (Mudir Pondok 21 → 9A, 9B)
+export const lingkupPondok = st => { const r = (st && st.roles) || []; if (r.includes("wadir_kurikulum")) return ["29", "21"]; return L.mudirPondok(st) || []; };
 export const bolehSetujui = (st, kelas) => lingkupPondok(st).includes(L.pondokKelas(kelas));
 export const mengampu = (st, mapel, kelas) => !!st && (st.ajar || []).some(([m, k]) => m === mapel && k === kelas);
 export const bolehUbahSilabus = (st, mapel, kelas) => mengampu(st, mapel, kelas) || bolehSetujui(st, kelas);
@@ -232,7 +232,7 @@ export function PapanKelengkapan() {
   const rows = hitungPapan(pairs, rg), perlu = rows.filter(x => x.masalah.length), tampil = saring === "perlu" ? perlu : rows;
   const rata = k => { const xs = rows.map(x => x[k]).filter(v => v != null); return xs.length ? Math.round(xs.reduce((a, b) => a + b, 0) / xs.length) : null; };
   const kel = L.kelompokPondok(tampil, x => L.pondokKelas(x.kelas)).filter(g => g.isi.length);
-  if (!lp.length) return html`<${SubHeader} title="Papan Kelengkapan" /><div class="wrap"><${Card}><${Empty} t="Papan ini untuk Wadir Kurikulum, Mudir, dan Admin." icon="lock" /></${Card}></div>`;
+  if (!lp.length) return html`<${SubHeader} title="Papan Kelengkapan" /><div class="wrap"><${Card}><${Empty} t="Papan ini untuk Wadir Kurikulum dan Mudir." icon="lock" /></${Card}></div>`;
   return html`<${SubHeader} title="Papan Kelengkapan" sub=${`${rg.label}${lp.length === 1 ? " · Pondok " + lp[0] : ""}`}><${Seg} small items=${[["bulanan", "Bulan ini"], ["mid", "Tengah smt"], ["semester", "Semester"]]} value=${jenis} onChange=${setJenis} /></${SubHeader}>
     <div class="wrap pk">
       <${Card}><div class="stats"><${Stat} label="Absen kelas" value=${rata("pA") == null ? "–" : rata("pA") + "%"} /><${Stat} label="Jurnal" value=${rata("pJ") == null ? "–" : rata("pJ") + "%"} /><${Stat} label="Perlu dilengkapi" value=${`${perlu.length}/${rows.length}`} tone=${perlu.length ? "gold" : ""} /></div>

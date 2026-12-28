@@ -55,7 +55,7 @@ const medali = n => (n === 1 ? "emas" : n === 2 ? "perak" : n === 3 ? "perunggu"
 
 export function RankingPrestasi() {
   useApp();
-  if (!aksesBap()) return html`<${SubHeader} title="Ranking Prestasi" /><div class="wrap"><${Card}><${Empty} t="Peringkat dihitung bersama poin pelanggaran santri, jadi dibuka di akun Wadir Kurikulum, Wadir Kesantrian, dan Admin." icon="star" /></${Card}></div>`; // v19.9 Mudir & Yayasan: rekap saja
+  if (!aksesBap()) return html`<${SubHeader} title="Ranking Prestasi" /><div class="wrap"><${Card}><${Empty} t="Peringkat dihitung bersama poin pelanggaran santri, jadi dibuka di akun Wadir Kurikulum dan Wadir Kesantrian." icon="star" /></${Card}></div>`; // v19.9 Mudir & Yayasan: rekap saja
   return html`<${RankingIsi} />`;
 }
 function RankingIsi() {
