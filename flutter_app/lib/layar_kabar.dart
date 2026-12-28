@@ -638,7 +638,7 @@ const _alasan = ['Kata kasar atau menghina', 'Tidak pantas dilihat santri', 'Fit
 /// true = sudah dilaporkan atau akunnya disembunyikan.
 Future<bool> lembarLapor(BuildContext context, {required String jenis, required String target, String kabar = '', String isi = '', required String dari}) async {
   String? alasan;
-  final sebut = jenis == 'story' ? 'Story' : 'Komentar';
+  final sebut = switch (jenis) { 'story' => 'Story', 'nama' => 'Nama', _ => 'Komentar' };
   final jadi = await lembar<String>(context, 'Laporkan ${sebut.toLowerCase()}', (c, set) => [
         if (isi.isNotEmpty) Container(padding: const EdgeInsets.all(12), decoration: BoxDecoration(color: Warna.latar, borderRadius: BorderRadius.circular(12)), child: Text(isi)),
         for (final a in _alasan)
@@ -656,10 +656,11 @@ Future<bool> lembarLapor(BuildContext context, {required String jenis, required 
           child: const Text('Kirim laporan'),
         ),
         const SizedBox(height: 8),
-        TombolUtama(teks: 'Sembunyikan akun ini', garis: true, ketuk: () async {
-          await KabarData.sembunyikan(dari, true);
-          if (c.mounted) Navigator.pop(c, 'Komentar dan story akun ini tidak tampil lagi di HP ini');
-        }),
+        if (dari.isNotEmpty)
+          TombolUtama(teks: 'Sembunyikan akun ini', garis: true, ketuk: () async {
+            await KabarData.sembunyikan(dari, true);
+            if (c.mounted) Navigator.pop(c, 'Komentar dan story akun ini tidak tampil lagi di HP ini');
+          }),
         const SizedBox(height: 10),
         Catatan('Dibaca Admin dan Mudir, paling lambat 24 jam. $sebut ini langsung tidak tampil lagi di HP Anda.'),
       ]);

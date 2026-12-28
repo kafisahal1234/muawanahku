@@ -18,6 +18,9 @@ import 'layar_ceklis.dart';
 import 'layar_cari.dart' show LayarCari;
 import 'layar_info.dart';
 import 'kabar.dart';
+import 'kuis.dart' show KuisBersama;
+import 'harian.dart' show putaranKuis;
+import 'layar_kuis.dart';
 import 'layar_kabar.dart';
 import 'layar_kalender.dart';
 import 'layar_kesantrian.dart';
@@ -330,6 +333,8 @@ class _LayarUtamaState extends State<LayarUtama> {
       _pergi(const LayarVideo());
     } else if (menu == 'Artikel Islami' || menu == 'Artikel') {
       _pergi(const LayarArtikel());
+    } else if (menu == 'Games Islami') {
+      _pergi(const LayarKuis());
     } else {
       _belum(menu);
     }
@@ -490,7 +495,7 @@ class _LayarUtamaState extends State<LayarUtama> {
       Stack(children: [
         Positioned(left: 0, right: 0, top: 0, child: LatarKepala(tinggi: MediaQuery.paddingOf(context).top + 108)),
         Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          BarisKepala(p: p, buka: _belum),
+          BarisKepala(p: p, buka: _buka),
           Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: KartuSholat(buka: () => _pergi(const LayarSholat()))),
         ]),
       ]),
@@ -508,7 +513,7 @@ class _LayarUtamaState extends State<LayarUtama> {
         pemisahBagian,
         KartuHariIni(buka: _buka),
         pemisahBagian,
-        KartuKuis(skor: kartu?.skor, buka: () => _belum('Games Islami')),
+        KartuKuis(skor: KuisBersama.hasil(putaranKuis(Data.sekarang()).putaran)?.skor ?? kartu?.skor, buka: () => _pergi(const LayarKuisBersama())),
         if (kartu != null && (kartu!.video.isNotEmpty || kartu!.artikel.isNotEmpty)) ...[
           pemisahBagian,
           KartuKajian(video: kartu!.video, artikel: kartu!.artikel, buka: _buka),
@@ -535,7 +540,7 @@ class _LayarUtamaState extends State<LayarUtama> {
           ),
         KartuHariIni(buka: _buka),
         pemisahBagian,
-        KartuKuis(skor: kartu?.skor, buka: () => _belum('Games Islami')),
+        KartuKuis(skor: KuisBersama.hasil(putaranKuis(Data.sekarang()).putaran)?.skor ?? kartu?.skor, buka: () => _pergi(const LayarKuisBersama())),
         if (_laporanBaru.isNotEmpty) KartuLaporan(laporan: _laporanBaru, buka: () => _buka('Laporan')),
         if (kartu != null && (kartu!.video.isNotEmpty || kartu!.artikel.isNotEmpty)) ...[
           pemisahBagian,
@@ -549,7 +554,7 @@ class _LayarUtamaState extends State<LayarUtama> {
         Container(
           padding: const EdgeInsets.only(bottom: 12),
           decoration: const BoxDecoration(color: hijau, borderRadius: BorderRadius.vertical(bottom: Radius.circular(30))),
-          child: BarisKepala(p: p, buka: _belum),
+          child: BarisKepala(p: p, buka: _buka),
         ),
         IsiAkun(p: p, keluar: widget.keluar, buka: _buka),
       ];
