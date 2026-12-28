@@ -9,9 +9,12 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
-  { v: "v22.2", tgl: "29 Des 2026", penting: false,
+  { v: "v22.3", tgl: "29 Des 2026", penting: false,
     staf: ["Maktabah: halaman Muqaddimah Al-Jazariyah kini mengikuti halaman cetakan Dar Al-Mughni (hal. 7 sampai 23). Daftar isi tetap per bab."],
     wali: ["Maktabah: halaman Muqaddimah Al-Jazariyah kini mengikuti halaman cetakan Dar Al-Mughni (hal. 7 sampai 23). Daftar isi tetap per bab."] },
+  { v: "v22.2", tgl: "29 Des 2026", penting: false,
+    staf: ["Kitab Ihya' di Maktabah sudah lengkap 40 kitab. Yang baru: Amar Ma'ruf Nahi Munkar, 54 halaman berharakat dan diterjemah, ada di bagian paling akhir. Terjemahnya disusun dengan bantuan AI, perlu dicek kembali."],
+    wali: ["Kitab Ihya' di Maktabah sudah lengkap 40 kitab. Yang baru: Amar Ma'ruf Nahi Munkar, 54 halaman berharakat dan diterjemah, ada di bagian paling akhir. Terjemahnya disusun dengan bantuan AI, perlu dicek kembali."] },
   { v: "v22.1", tgl: "29 Des 2026", penting: false,
     staf: ["Maktabah: halaman Al-Waraqat kini mengikuti halaman cetakan tahqiq Dr. 'Abdul Lathif Al-'Abd (hal. 7 sampai 31). Daftar isi tetap per bab."],
     wali: ["Maktabah: halaman Al-Waraqat kini mengikuti halaman cetakan tahqiq Dr. 'Abdul Lathif Al-'Abd (hal. 7 sampai 31). Daftar isi tetap per bab."] },
