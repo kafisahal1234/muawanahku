@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v22.4", tgl: "29 Des 2026", penting: false,
+    staf: ["Maktabah: halaman Ayyuhal Walad kini mengikuti halaman cetakan Majmu'ah Rasa'il Al-Ghazali, Dar Al-Fikr (hal. 257 sampai 267). Daftar isi tetap per bagian."],
+    wali: ["Maktabah: halaman Ayyuhal Walad kini mengikuti halaman cetakan Majmu'ah Rasa'il Al-Ghazali, Dar Al-Fikr (hal. 257 sampai 267). Daftar isi tetap per bagian."] },
   { v: "v22.3", tgl: "29 Des 2026", penting: false,
     staf: ["Maktabah: halaman Muqaddimah Al-Jazariyah kini mengikuti halaman cetakan Dar Al-Mughni (hal. 7 sampai 23). Daftar isi tetap per bab."],
     wali: ["Maktabah: halaman Muqaddimah Al-Jazariyah kini mengikuti halaman cetakan Dar Al-Mughni (hal. 7 sampai 23). Daftar isi tetap per bab."] },

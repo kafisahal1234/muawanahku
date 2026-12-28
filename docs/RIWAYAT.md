@@ -953,3 +953,5 @@ v9.38 juga: menu **saling terhubung** — hasil Sambung Ayat → Al-Qur'an / taf
 **v22.2 Ihya' Kitab Amar Ma'ruf Nahi Munkar; Ihya' lengkap 40 kitab** (54 halaman, n 2009–2062; bagian `amr0`–`amr4`, `am01`–`am11`).
 
 **v22.3 (29 Des 2026)**, Muqaddimah Al-Jazariyah berhalaman cetak: 17 halaman, hal. 7-23, Dar Al-Mughni 2001 (Shamela 12093). Bait tidak pernah dipotong.
+
+**v22.4 (29 Des 2026)**, Ayyuhal Walad berhalaman cetak: 11 halaman, hal. 257-267, Majmu'ah Rasa'il Dar Al-Fikr 1416 H. Tanda lama dipindah di tahap 2 pasangGeser.
