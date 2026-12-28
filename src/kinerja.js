@@ -2,7 +2,7 @@
 // Nilai bulanan = rata-rata 15 perilaku Budaya Kerja. Sebagian besar otomatis dari input yang sudah ada
 // (ceklis musyrif, absen halaqah/kelas, jurnal, mutaba'ah, capaian santri). v8.31 (keputusan pengguna 21 Des 2026): SEMUA otomatis —
 // tidak ada penilaian manual atasan; perilaku tanpa data tidak dihitung ("Belum ada data"). Tanpa centang tambahan.
-// Mudir, Yayasan, Admin melihat HASIL semua ustadz (nilai, poros, perilaku, tren) — bukan isi input/catatan. Wadir melihat bawahannya.
+// Mudir & Yayasan melihat HASIL semua ustadz (nilai, poros, perilaku, tren) — bukan isi input/catatan. Wadir melihat bawahannya.
 import { useState, useEffect, useRef } from "preact/hooks";
 import { html, nav, useApp, Icon, Card, SubHeader, Seg, Sheet, Btn, Empty, Pill, Avatar, Kerangka } from "./ui.js";
 import { S, all, get, put, toast, uid } from "./store.js";
