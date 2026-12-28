@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v21.5", tgl: "29 Des 2026", penting: false,
+    staf: ["Kitab Ihya' di Maktabah bertambah: Cinta, Rindu, Keakraban, dan Rida, 58 halaman berharakat dan diterjemah. Terjemahnya disusun dengan bantuan AI, perlu dicek kembali."],
+    wali: ["Kitab Ihya' di Maktabah bertambah: Cinta, Rindu, Keakraban, dan Rida, 58 halaman berharakat dan diterjemah. Terjemahnya disusun dengan bantuan AI, perlu dicek kembali."] },
   { v: "v21.4", tgl: "28 Des 2026", penting: true,
     staf: ["Menu diringkas: Prestasi & Lomba dan Pantau Hafalan dilepas. Catatan yang sudah ada tetap tersimpan.",
       "Rapat Evaluasi Bulanan sekarang satu tempat, di menu Laporan baris paling atas.",
