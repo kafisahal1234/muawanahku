@@ -232,7 +232,7 @@ export function PapanKelengkapan() {
   const rows = hitungPapan(pairs, rg), perlu = rows.filter(x => x.masalah.length), tampil = saring === "perlu" ? perlu : rows;
   const rata = k => { const xs = rows.map(x => x[k]).filter(v => v != null); return xs.length ? Math.round(xs.reduce((a, b) => a + b, 0) / xs.length) : null; };
   const kel = L.kelompokPondok(tampil, x => L.pondokKelas(x.kelas)).filter(g => g.isi.length);
-  if (!lp.length) return html`<${SubHeader} title="Papan Kelengkapan" /><div class="wrap"><${Card}><${Empty} t="Papan ini untuk Wadir Kurikulum, Mudir, dan Admin." icon="lock" /></${Card}></div>`;
+  if (!lp.length) return html`<${SubHeader} title="Papan Kelengkapan" /><div class="wrap"><${Card}><${Empty} t="Papan ini untuk Wadir Kurikulum dan Mudir." icon="lock" /></${Card}></div>`;
   return html`<${SubHeader} title="Papan Kelengkapan" sub=${`${rg.label}${lp.length === 1 ? " · Pondok " + lp[0] : ""}`}><${Seg} small items=${[["bulanan", "Bulan ini"], ["mid", "Tengah smt"], ["semester", "Semester"]]} value=${jenis} onChange=${setJenis} /></${SubHeader}>
     <div class="wrap pk">
       <${Card}><div class="stats"><${Stat} label="Absen kelas" value=${rata("pA") == null ? "–" : rata("pA") + "%"} /><${Stat} label="Jurnal" value=${rata("pJ") == null ? "–" : rata("pJ") + "%"} /><${Stat} label="Perlu dilengkapi" value=${`${perlu.length}/${rows.length}`} tone=${perlu.length ? "gold" : ""} /></div>

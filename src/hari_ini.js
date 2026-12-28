@@ -43,7 +43,7 @@ export function keadaanHariIni(st, pd) {
   const keSehat = l => (l.every(r => bolehSehat.has(r.santri)) ? () => nav.go("kesehatan", { p: pd.length === 1 ? pd[0] : "all" }) : null), cek = skR.filter(L.sakitPerluKonfirmasi), sk = skR.filter(r => !L.sakitPerluKonfirmasi(r));
   if (cek.length) tambah(true, "Sakit lebih dari 7 hari, perlu dicek", cek.length, sebut(cek.map(r => `${pgl(ada.get(r.santri))} sejak ${L.fmtShort(r.mulai)}`)) + ". Masih sakit atau sudah sembuh?", keSehat(cek));
   if (sk.length) tambah(false, "Santri sakit", sk.length, sebut(sk.map(r => pgl(ada.get(r.santri)))), keSehat(sk));
-  // v19.8 cek kesehatan bulanan (hanya akun yang memegangnya: Mudir, Wadir Kesantrian, Admin). Tanda = penyaringan, bukan diagnosis.
+  // v19.8 cek kesehatan bulanan (hanya akun yang memegangnya: Mudir, Wadir Kesantrian). Tanda = penyaringan, bukan diagnosis.
   if (bolehLihatSehat(st)) { const rs = ringkasSehat(st, pd), nmS = x => pgl(x.s), keCek = () => nav.go("cekSehat", { tab: "rekap" });
     if (rs.merah.length) tambah(true, "Cek kesehatan: perlu diperiksa tenaga kesehatan", rs.merah.length, sebut(rs.merah.map(nmS)), keCek);
     const kuning = rs.ditandai.filter(x => x.nada !== "merah"); if (kuning.length) tambah(false, "Cek kesehatan: perlu dicek ulang", kuning.length, sebut(kuning.map(nmS)), keCek);

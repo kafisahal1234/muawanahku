@@ -2021,7 +2021,7 @@ export const KAMUS2 = {
 "Only what you recorded · tap to edit or delete",
 "ما سجلته فقط · اضغط للتعديل أو الحذف"
 ],
-"Hanya yang mencatat, Wadir, Admin, atau Mudir yang bisa mengoreksi data ini.": [
+"Hanya yang mencatat, Wadir, atau Mudir yang bisa mengoreksi data ini.": [
 "Only the recorder, Vice Mudir, Admin, or Mudir can correct this data.",
 ""
 ],
