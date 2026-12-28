@@ -56,7 +56,7 @@ jobs:
     timeout-minutes: 15
     strategy:
       fail-fast: false
-      matrix: { uji: [menu_beranda.py, pc_layar.py, infaq_layar.py, jelajah.py yudistira, jelajah.py syamsul, jelajah.py admin123, jelajah.py wali, akun_layar.py, wali_layar.py, tamu_layar.py, goyang_layar.py syamsul, goyang_layar.py admin123, goyang_layar.py wali, goyang_layar.py tamu] }
+      matrix: { uji: [menu_beranda.py, pc_layar.py, infaq_layar.py, jelajah.py yudistira, jelajah.py syamsul, jelajah.py admin123, jelajah.py wali, akun_layar.py, wali_layar.py, tamu_layar.py, goyang_layar.py syamsul, goyang_layar.py yudistira, jelajah.py kaafi, jelajah.py hidayat, goyang_layar.py admin123, goyang_layar.py wali, goyang_layar.py tamu] }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
