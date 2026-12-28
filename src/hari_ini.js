@@ -16,7 +16,7 @@ export const pimpinanHarian = st => !!st && (st.roles || []).some(r => ["mudir",
 const menit = j => { const m = String(j || "").match(/(\d{1,2})[.:](\d{2})/); return m ? +m[1] * 60 + +m[2] : 9999; };
 const sebut = (l, n = 3) => l.slice(0, n).join(", ") + (l.length > n ? `, dan ${l.length - n} lainnya` : "");
 const pgl = s => s.panggilan || s.nama.split(" ")[0];
-const pondokDari = st => { const r = st.roles || []; return r.some(x => ["admin", "wadir_tahfidz", "wadir_kurikulum"].includes(x)) ? ["29", "21"] : [...new Set([...(L.mudirPondok(st) || []), ...(r.includes("wadir_kesantrian") && st.pondok ? [st.pondok] : [])])]; };
+const pondokDari = st => { const r = st.roles || []; return r.some(x => ["wadir_tahfidz", "wadir_kurikulum"].includes(x)) ? ["29", "21"] : [...new Set([...(L.mudirPondok(st) || []), ...(r.includes("wadir_kesantrian") && st.pondok ? [st.pondok] : [])])]; };
 
 // [{ t judul, n angka, s keterangan, perlu, go }]
 export function keadaanHariIni(st, pd) {

@@ -22,9 +22,8 @@ const MENU_DATA = [
     ["upload", "purple", "Impor & Unduh", "Masukkan data, unduh ke Excel", "berkas", [["impor", "Impor data", "word pdf foto biodata"], ["unduhData", "Unduh ke Excel", "xlsx ekspor"]]],
     ["calendar", "gold", "Akhir Tahun", "Naik kelas, tutup tahun, arsip", "tahun", [["naikKelas", "Kenaikan kelas", "naik lulus"], ["tutupTahun", "Tutup tahun", "akhir tahun ajaran"], ["arsipSantri", "Arsip santri", "alumni pindah keluar lulus"]]],
   ]],
-  ["Asrama & hafalan", [
+  ["Asrama & kelas", [
     ["home2", "teal", "Asrama & Kelas", "Asrama, halaqah, dan kelas", "pondok", [["asramaAdmin", "Asrama", "musyrif wali asrama"], ["halaqahAdmin", "Halaqah", "guru tahfidz"], ["kelasAdmin", "Kelas", ""]]],
-    ["target", "green", "Hafalan", "Data awal dan target hafalan", "hafalan", [["dataAwal", "Data awal hafalan", "juz sebelum masuk"], ["targetHafalan", "Target hafalan", "juz semester"]]],
   ]],
   ["Tamu & aplikasi", [
     ["image", "purple", "Poster & Slogan", "Tampilan halaman tamu dan penyemangat", "tampilan", [["berandaAtur", "Poster tamu", "banner slide psb beranda"], ["sloganAdmin", "Slogan & penyemangat", "kalimat motivasi"]]],

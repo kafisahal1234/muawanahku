@@ -12,7 +12,7 @@ export async function hapusData(col, ids, ket) {
   for (const id of ids) { const d = get(col, id); if (!d) continue; await logUbah("hapus", col, id, ket, d); ok = (await del(col, id)) !== false && ok; }
   return ok;
 }
-const PENGAWAS = ["mudir", "admin", "wadir_tahfidz", "wadir_kurikulum", "wadir_kesantrian"];
+const PENGAWAS = ["mudir", "wadir_tahfidz", "wadir_kurikulum", "wadir_kesantrian"];
 export function bolehUbah(rec) {
   const m = me(); if (!m) return false;
   return rec.guru === m.id || rec.oleh === m.id || m.roles.some(r => PENGAWAS.includes(r));
@@ -182,7 +182,7 @@ export const MODUL = {
 export function RiwayatModul({ modul = "tahfidz" }) {
   useApp();
   const M = MODUL[modul] || MODUL.tahfidz, m = me();
-  const pengawas = m.roles.some(r => ["mudir", "admin", ...M.pengawas].includes(r));
+  const pengawas = m.roles.some(r => ["mudir", ...M.pengawas].includes(r));
   const [mode, setMode] = useState(pengawas ? "semua" : "saya"); const [q, setQ] = useState(""); const [sel, setSel] = useState(null); const [n, setN] = useState(40);
   const mp = L.mudirPondok(m), pondok = mp ? (mp.length === 1 && !m.roles.includes("wadir_kesantrian") ? mp[0] : null) : m.roles.includes("wadir_kesantrian") ? m.pondok : null;
   const cocok = r => !pondok || !(modul === "kesantrian" || modul === "asrama") || (r.pondok ? r.pondok === pondok : L.pondokOfSantri(L.santriAman(r.santri)) === pondok);
