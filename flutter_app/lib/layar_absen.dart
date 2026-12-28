@@ -11,7 +11,6 @@ import 'layar_izin_guru.dart';
 import 'layar_rekap.dart';
 import 'layar_tahsin.dart';
 import 'layar_ujian.dart';
-import 'pantau.dart';
 import 'riwayat.dart';
 
 /// Jam WIB "05.30" dari cap waktu milidetik.
@@ -75,7 +74,6 @@ class _LayarTahfidzState extends State<LayarTahfidz> {
     ('Manzil', 'layers', 'indigo'),
     ('Tasmi\'', 'mic', 'orange'),
     ('Nilai Mid/Smt', 'award', 'gold'),
-    ('Pantau Hafalan', 'target', 'coral'),
     ('Rekap Halaqah', 'chart', 'teal'),
     ('Izin Guru', 'briefcase', 'slate'),
     ('Riwayat & Koreksi', 'edit', 'coral'),
@@ -105,7 +103,6 @@ class _LayarTahfidzState extends State<LayarTahfidz> {
                   'Absen Halaqah' => LayarAbsen(idGuru: widget.idGuru, namaGuru: widget.namaGuru),
                   "Tahsin (Iqro')" => const LayarTahsin(),
                   'Nilai Mid/Smt' => LayarUjianTahfidz(halaqah: h?.id ?? ''),
-                  'Pantau Hafalan' => LayarPantauHafalan(halaqah: h?.id),
                   'Rekap Halaqah' => LayarRekapTahfidz(halaqah: h?.id),
                   'Izin Guru' => const LayarIzinGuru(),
                   _ => const LayarRiwayatModul(modul: 'tahfidz'),
