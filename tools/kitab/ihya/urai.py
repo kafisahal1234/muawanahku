@@ -246,4 +246,7 @@ src["mhb"] = " ".join(_mhb)
 src["niy"] = " ".join(dari_jk(71885, 73330, "potong_jk17.txt", "كتاب النية", 13))
 src["mur"] = " ".join(dari_jk(73331, 74665, "potong_jk18.txt", "كتاب المراقبة", 4))
 src["taf"] = " ".join(dari_jk(74666, 75820, "potong_jk19.txt", "كتاب التفكر", 5))
+src["mwt"] = " ".join(dari_jk(75820, 80322, "potong_jk20.txt", "كتاب ذكر الموت", 27))
+src["mwt"], _n = re.subn(r"والحمد لله تعالى عودا على بدء.*?وأعظم البشارة ", "", src["mwt"])  # kolofon Al-'Iraqi, bukan teks Ihya'
+assert _n == 1
 json.dump(src, open(os.path.join(D, "src.json"), "w"), ensure_ascii=False, indent=0)
