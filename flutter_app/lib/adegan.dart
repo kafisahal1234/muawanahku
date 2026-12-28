@@ -257,10 +257,11 @@ class TubuhWudhu extends StatelessWidget {
               for (final e in _daerah.entries)
                 for (final (i, (x, y, rx, ry, pt)) in e.value.indexed)
                   Positioned(
-                    left: x - rx - 4,
-                    top: y - ry - 4,
-                    width: rx * 2 + 8,
-                    height: ry * 2 + 8,
+                    // mulut berada di dalam wajah, jadi daerahnya tidak dilebihkan
+                    left: x - rx - (e.key == 'mulut' ? 0 : 4),
+                    top: y - ry - (e.key == 'mulut' ? 0 : 4),
+                    width: rx * 2 + (e.key == 'mulut' ? 0 : 8),
+                    height: ry * 2 + (e.key == 'mulut' ? 0 : 8),
                     child: Semantics(
                       button: true,
                       label: urutWudhu.firstWhere((u) => u.$1 == e.key).$2,
@@ -272,7 +273,7 @@ class TubuhWudhu extends StatelessWidget {
                           angle: pt * pi / 180,
                           child: AnimatedContainer(
                             duration: gerak(context, 220),
-                            margin: const EdgeInsets.all(4),
+                            margin: EdgeInsets.all(e.key == 'mulut' ? 0 : 4),
                             alignment: Alignment.center,
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.all(Radius.elliptical(rx, ry)),

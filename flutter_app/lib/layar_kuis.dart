@@ -1283,7 +1283,7 @@ class _KartuPangkat extends StatelessWidget {
         ),
         const SizedBox(height: 14),
         SizedBox(
-          height: 92,
+          height: 80 + MediaQuery.textScalerOf(context).scale(26),
           child: ListView(
             scrollDirection: Axis.horizontal,
             controller: ScrollController(initialScrollOffset: ((g.no - 2) * 96).clamp(0, 9999).toDouble()),

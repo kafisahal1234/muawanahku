@@ -198,6 +198,7 @@ void main() {
     expect(Petualang.sudahPraktik('wudhu', 'praktik'), isTrue);
     expect(MainKuis.poin, 50);
     await t.pumpWidget(const SizedBox());
+    await t.pump(const Duration(seconds: 6));
   });
 
   testWidgets('jalan hari ini: belajar, cek, main, misi, lalu hadiah sekali', (t) async {
@@ -221,6 +222,7 @@ void main() {
     expect(MainKuis.poin, 10 + 10 + 30);
     expect(t.takeException(), isNull);
     await t.pumpWidget(const SizedBox());
+    await t.pump(const Duration(seconds: 6));
   });
 
   testWidgets('tangga terbuka satu per satu dan babak yang tuntas diberi hadiah sekali', (t) async {
