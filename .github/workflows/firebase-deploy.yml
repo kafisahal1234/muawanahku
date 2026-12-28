@@ -64,12 +64,28 @@ jobs:
           channelId: live
           projectId: muawanahku-15687
           firebaseToolsVersion: 16.0.1
+      # Sesaat sesudah terbit, Firebase kadang masih menyajikan versi lama. Jadi dicocokkan berulang
+      # (paling lama ±3 menit) sebelum dinyatakan gagal.
       - name: Periksa situs yang tayang
         run: |
           S=https://muawanahku-15687.web.app
-          ambil() { curl -fsS --retry 5 --retry-delay 5 --retry-all-errors "$@"; }
-          ambil "$S/?cek=$GITHUB_RUN_ID" -o /tmp/beranda.html
-          cmp /tmp/beranda.html dist/index.html
-          for a in $(grep -oE '(src|href)="app\.[0-9a-f]+\.(js|css)"' dist/index.html | cut -d'"' -f2) sw.js manifest.webmanifest icon-192.png; do
-            ambil "$S/$a" -o /tmp/berkas && cmp /tmp/berkas "dist/$a" && echo "baik: $a"
+          daftar="$(grep -oE '(src|href)="app\.[0-9a-f]+\.(js|css)"' dist/index.html | cut -d'"' -f2) sw.js manifest.webmanifest icon-192.png"
+          # cocok <alamat> <berkas di dist>
+          cocok() {
+            curl -fsS --retry 3 --retry-delay 5 --retry-all-errors "$S/$1?cek=$GITHUB_RUN_ID-$n" -o /tmp/berkas && cmp -s /tmp/berkas "dist/$2"
+          }
+          for n in $(seq 1 18); do
+            beda=
+            cocok "" index.html || beda=index.html
+            for a in $daftar; do
+              cocok "$a" "$a" || beda="$beda $a"
+            done
+            if [ -z "$beda" ]; then
+              echo "baik: index.html $daftar (percobaan $n)"
+              exit 0
+            fi
+            echo "belum sama (percobaan $n): $beda"
+            sleep 10
           done
+          echo "::error::Situs yang tayang belum sama dengan hasil build: $beda"
+          exit 1
