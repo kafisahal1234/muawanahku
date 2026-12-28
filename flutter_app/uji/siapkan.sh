@@ -40,6 +40,13 @@ done
 python3 -m pip install -q fonttools brotli || python3 -m pip install -q --break-system-packages fonttools brotli
 python3 -c "from fontTools.ttLib import TTFont; f=TTFont('../aset_quran/lpmq.woff2'); f.flavor=None; f.save('assets/huruf/lpmq.ttf')"
 python3 -c "from fontTools.ttLib import TTFont; f=TTFont('../aset_huruf/amiri-400.woff2'); f.flavor=None; f.save('assets/huruf/amiri.ttf')"
+# Poster Kabar: gambar, huruf, dan kalimat Arab yang sama dengan web.
+node uji/buat_poster.mjs assets/poster
+python3 -c "
+from fontTools.ttLib import TTFont
+import os
+for n in ('poppins','cinzel','sans'):
+    w='assets/poster/'+n+'.woff2'; f=TTFont(w); f.flavor=None; f.save('assets/huruf/poster-'+n+'.ttf'); os.remove(w)"
 U=$(curl -fsS "https://fonts.googleapis.com/css?family=Noto+Naskh+Arabic:400" | grep -o 'https://fonts.gstatic.com/[^)]*\.ttf' | head -1)
 curl -fsS "$U" -o assets/huruf/naskh.ttf
 # iPhone: memilih gambar bukti infaq perlu keterangan izin.

@@ -14,6 +14,8 @@ import 'gaya.dart';
 import 'hp.dart';
 import 'infaq.dart' show LayarInfaq;
 import 'kunci.dart';
+import 'kabar.dart';
+import 'layar_kabar.dart' show LayarAkunSembunyi;
 import 'layar_bantuan.dart';
 import 'layar_info.dart' show LayarPengumuman;
 import 'layar_profil.dart' show FotoAkun, hpTampil, jabatanStaf;
@@ -131,6 +133,7 @@ class _IsiAkunState extends State<IsiAkun> {
               subtitle: Text(privat ? 'Wali tidak melihat jabatan dan story Anda di Kabar.' : 'Wali bisa melihat jabatan dan story Anda di Kabar.', style: const TextStyle(fontSize: 13, color: Warna.redup)),
             ),
           ]),
+        if (KabarData.akunSembunyi.isNotEmpty) Kartu(anak: [b(Icons.visibility_off_outlined, 'Akun yang disembunyikan', '${KabarData.akunSembunyi.length} akun, komentar dan story-nya tidak tampil', () => ke(const LayarAkunSembunyi()))]),
         if (!p.wali) Kartu(anak: [b(Icons.assignment_outlined, 'Riwayat perubahan data', 'Siapa mengubah data apa dan kapan', () => ke(const LayarLogPerubahan()))]),
         Kartu(judul: 'Tampilan', anak: [
           ValueListenableBuilder(valueListenable: AturHuruf.nilai, builder: (_, v, __) => b(Icons.format_size, 'Ukuran huruf', ukuranHuruf.firstWhere((u) => u.$1 == v, orElse: () => ukuranHuruf.first).$2, _ukuran, 'akun-huruf')),

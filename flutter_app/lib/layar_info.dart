@@ -11,6 +11,7 @@ import 'alat_layar.dart';
 import 'bagian.dart';
 import 'data.dart';
 import 'gaya.dart';
+import 'jpeg.dart';
 import 'kesantrian.dart' show bukaWa, waNomor;
 import 'layar_bap.dart' show gambarSimpan;
 import 'layar_profil.dart' show KotakCari;
@@ -35,8 +36,7 @@ Future<String?> ambilGambar(BuildContext context, String judul) async {
     final f = await ImagePicker().pickImage(source: asal, maxWidth: 1080, maxHeight: 1080, imageQuality: 70);
     if (f == null) return null;
     final b = await f.readAsBytes();
-    if (b.length <= 480000) return 'data:image/jpeg;base64,${base64Encode(b)}';
-    if (context.mounted) pesan(context, 'Foto terlalu besar. Pilih foto lain.');
+    return await fotoUntukSimpan(b);
   } catch (x) {
     debugPrint('foto: $x');
     if (context.mounted) pesan(context, 'Foto tidak bisa dibaca.');

@@ -343,7 +343,8 @@ class BilahTugas extends StatelessWidget {
 }
 
 class TabBawah extends StatelessWidget {
-  const TabBawah({super.key, required this.tab, required this.aktif, required this.pilih});
+  const TabBawah({super.key, required this.tab, required this.aktif, required this.pilih, this.titik = ''});
+  final String titik; // tab yang diberi titik merah
   final List<String> tab;
   final String aktif;
   final void Function(String) pilih;
@@ -380,7 +381,7 @@ class TabBawah extends StatelessWidget {
                               height: 30,
                               alignment: Alignment.center,
                               decoration: BoxDecoration(color: aktif == t ? Warna.aktif : Colors.transparent, borderRadius: BorderRadius.circular(15)),
-                              child: ikonGarisSvg(_ikon[t]!, 22, aktif == t ? Warna.hijau : Warna.redup),
+                              child: Badge(isLabelVisible: t == titik, smallSize: 9, backgroundColor: Warna.merah, child: ikonGarisSvg(_ikon[t]!, 22, aktif == t ? Warna.hijau : Warna.redup)),
                             ),
                             const SizedBox(height: 2),
                             Text(t, maxLines: 1, overflow: TextOverflow.ellipsis,

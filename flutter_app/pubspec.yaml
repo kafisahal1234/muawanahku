@@ -20,11 +20,13 @@ dependencies:
   image_picker: ^1.1.0
   just_audio: ^0.10.0
   local_auth: ^2.3.0
+  path_parsing: ^1.0.1
   path_provider: ^2.1.0
   record: ^6.0.0
   share_plus: '>=11.0.0 <14.0.0'
   shared_preferences: ^2.5.0
   url_launcher: ^6.3.0
+  video_player: ^2.9.0
   webview_flutter: ^4.10.0
   webview_flutter_android: ^4.3.0
   webview_flutter_wkwebview: ^3.18.0
@@ -44,6 +46,7 @@ flutter:
     - assets/harian.json
     - assets/qris-infaq.png
     - assets/lambang.webp
+    - assets/poster/
   fonts:
     - family: Inter
       fonts:
@@ -64,3 +67,13 @@ flutter:
     - family: Naskh
       fonts:
         - asset: assets/huruf/naskh.ttf
+    # huruf poster Kabar, sama dengan web
+    - family: PosterJudul
+      fonts:
+        - asset: assets/huruf/poster-poppins.ttf
+    - family: PosterNama
+      fonts:
+        - asset: assets/huruf/poster-cinzel.ttf
+    - family: PosterIsi
+      fonts:
+        - asset: assets/huruf/poster-sans.ttf
