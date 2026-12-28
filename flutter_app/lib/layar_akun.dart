@@ -19,6 +19,7 @@ import 'layar_info.dart' show LayarPengumuman;
 import 'layar_profil.dart' show FotoAkun, hpTampil, jabatanStaf;
 import 'layar_quran.dart' show LayarAturQuran;
 import 'layar_situs.dart' show DaftarSekali, LayarInfaqAdmin, LayarLogPerubahan, waktuRelatif;
+import 'layar_ttd.dart';
 import 'layar_wali.dart' show LayarBiodataAnanda, LayarKontakUstadz, LayarSaran, ananda;
 import 'logika.dart' show sidik;
 import 'murottal.dart';
@@ -118,7 +119,7 @@ class _IsiAkunState extends State<IsiAkun> {
             b(Icons.edit_outlined, 'Saran untuk pondok', 'Dibaca langsung oleh Mudir dan Admin', () => ke(const LayarSaran()), 'akun-saran'),
           ],
           if (!p.wali && peran.any((r) => r != 'yayasan' && r != 'admin')) b(Icons.history, 'Riwayat input saya', 'Absen, setoran, dan catatan yang Anda input', () => ke(const LayarRiwayatSaya()), 'akun-riwayat'),
-          if (peran.any(peranTtd.contains)) b(Icons.draw_outlined, 'Tanda Tangan', 'Dipakai otomatis di rapor dan surat', () => widget.buka('Tanda Tangan'), 'akun-ttd'),
+          if (peran.any(peranTtd.contains)) b(Icons.draw_outlined, 'Tanda Tangan', 'Dipakai otomatis di rapor dan surat', () => ke(const LayarTtd()), 'akun-ttd'),
         ]),
         if (!p.wali)
           Kartu(judul: 'Kabar', anak: [
