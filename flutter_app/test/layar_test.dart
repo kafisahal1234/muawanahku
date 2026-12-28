@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:muawanahqu/data.dart';
 import 'package:muawanahqu/layar_bap.dart';
+import 'package:muawanahqu/layar_biodata_asrama.dart';
 import 'package:muawanahqu/kinerja.dart';
 import 'package:muawanahqu/laporan.dart';
 import 'package:muawanahqu/layar_hari_ini.dart';
@@ -29,6 +30,7 @@ import 'package:muawanahqu/layar_silabus.dart';
 import 'package:muawanahqu/layar_tahsin.dart';
 import 'package:muawanahqu/layar_tahun.dart';
 import 'package:muawanahqu/layar_ujian.dart';
+import 'package:muawanahqu/layar_wali.dart' show LayarBiodataAnanda;
 import 'package:muawanahqu/layar_yayasan.dart';
 import 'package:muawanahqu/pantau.dart';
 import 'package:muawanahqu/riwayat.dart';
@@ -94,6 +96,8 @@ void main() {
         'Rekap Mapel': const LayarRekapMapel(),
         'Rekap Mapel saya': const LayarRekapMapel(milikSaya: true),
         'Rekap Asrama': const LayarRekapAsrama(),
+        'Biodata Santri': const LayarBiodataAsrama(),
+        'Ringkasan ke Wali': const LayarKirimRingkas(),
         'Rekap Kesantrian': const LayarRekapKesantrian(),
         for (final m in modulRiwayat.keys) 'Riwayat $m': LayarRiwayatModul(modul: m),
         'Ubah absen': LayarUbahAbsen(col: 'absenHalaqah', id: data['absenHalaqah']!.keys.first),
@@ -205,5 +209,21 @@ void main() {
     await tampil(t, const LayarCekSehat());
     expect(find.textContaining('rekap'), findsWidgets);
     expect(find.text('${data['santriEdit']![santri.first]!['nama']}'), findsNothing);
+  });
+
+  testWidgets('biodata santri hanya dibuka musyrif asramanya', (t) async {
+    final a = data['asramaEdit']!.entries.where((e) => e.value['musyrif'] != null).first, m = '${a.value['musyrif']}';
+    final milik = data['santriEdit']!.entries.where((e) => e.value['asrama'] == a.key).firstOrNull, lain = data['santriEdit']!.entries.where((e) => e.value['asrama'] != a.key).firstOrNull;
+    masuk(m);
+    if (Data.aktif!.peran.contains('admin')) return;
+    if (milik != null) {
+      await tampil(t, LayarBiodataAnanda(santri: milik.key));
+      expect(find.textContaining('bukan anggota'), findsNothing);
+      await t.pumpWidget(const SizedBox());
+    }
+    if (lain != null) {
+      await tampil(t, LayarBiodataAnanda(santri: lain.key));
+      expect(find.textContaining('bukan anggota asrama Anda'), findsOneWidget);
+    }
   });
 }

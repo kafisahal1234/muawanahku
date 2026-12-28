@@ -2,6 +2,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 
 import 'akun_wali.dart';
 import 'alat_layar.dart';
@@ -407,4 +408,64 @@ class _LayarTimState extends State<LayarTim> {
           ];
         },
       );
+}
+
+/// Tambah, ganti, dan hapus foto profil (FotoEdit di web). [id]: id staf atau 's_' + id santri.
+class TombolFoto extends StatefulWidget {
+  const TombolFoto({super.key, required this.id, required this.selesai, this.foto});
+  final String id;
+  final VoidCallback selesai;
+
+  /// Sudah ada foto; kosong berarti dibaca sendiri.
+  final bool? foto;
+  @override
+  State<TombolFoto> createState() => _TombolFotoState();
+}
+
+class _TombolFotoState extends State<TombolFoto> {
+  bool _punya = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.foto == null) Data.fotoProfil(widget.id).then((f) => mounted ? setState(() => _punya = ada(f)) : null).catchError((_) {});
+  }
+
+  Future<void> _pilih() async {
+    try {
+      final x = await ImagePicker().pickImage(source: ImageSource.gallery, maxWidth: 640, maxHeight: 640, imageQuality: 78);
+      if (x == null) return;
+      final b = await x.readAsBytes();
+      if (!mounted) return;
+      if (b.length > 420000) return pesan(context, 'Fotonya terlalu besar. Pilih foto lain.');
+      await _simpan('data:image/jpeg;base64,${base64Encode(b)}', 'Foto profil tersimpan');
+    } catch (e) {
+      debugPrint('foto: $e');
+      if (mounted) pesan(context, 'Foto belum bisa dibuka. Coba foto lain.');
+    }
+  }
+
+  Future<void> _simpan(String? f, String kata) async {
+    const kosong = {'fotoBadan', 'fotoMasker', 'posterGagal'};
+    final ok = await simpan(context, () => Simpan.tulis('profil', widget.id, {'foto': f ?? Simpan.hapusKolom, 'fotoTs': DateTime.now().millisecondsSinceEpoch, for (final k in kosong) k: Simpan.hapusKolom}, gabung: true), kata);
+    if (!ok) return;
+    await Data.fotoProfil(widget.id, ulang: true);
+    if (!mounted) return;
+    setState(() => _punya = f != null);
+    widget.selesai();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final punya = widget.foto ?? _punya;
+    return Wrap(alignment: WrapAlignment.center, children: [
+      TextButton.icon(onPressed: _pilih, icon: const Icon(Icons.photo_camera_outlined, size: 19), label: Text(punya ? 'Ganti foto' : 'Tambah foto')),
+      if (punya)
+        TextButton(
+            onPressed: () async {
+              if (await tanya(context, 'Hapus foto profil?', 'Foto diganti inisial nama.', 'Hapus')) await _simpan(null, 'Foto profil dihapus');
+            },
+            child: const Text('Hapus foto')),
+    ]);
+  }
 }

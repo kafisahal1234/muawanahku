@@ -1,8 +1,6 @@
 // Tab Akun: profil, keamanan, tampilan, informasi, dan penyimpanan (src/s_home.js Akun, s_profil.js, s_system.js, penyimpanan.js, ulasan.js).
-import 'dart:convert';
 
 import 'package:flutter/material.dart';
-import 'package:image_picker/image_picker.dart';
 
 import 'alat_layar.dart';
 import 'bagian.dart';
@@ -18,7 +16,7 @@ import 'kabar.dart';
 import 'layar_kabar.dart' show LayarAkunSembunyi;
 import 'layar_bantuan.dart';
 import 'layar_info.dart' show LayarPengumuman;
-import 'layar_profil.dart' show FotoAkun, hpTampil, jabatanStaf;
+import 'layar_profil.dart' show FotoAkun, TombolFoto, hpTampil, jabatanStaf;
 import 'layar_quran.dart' show LayarAturQuran;
 import 'layar_situs.dart' show DaftarSekali, LayarInfaqAdmin, LayarLogPerubahan, waktuRelatif;
 import 'layar_ttd.dart';
@@ -205,28 +203,6 @@ class LayarProfilSaya extends StatefulWidget {
 class _LayarProfilSayaState extends State<LayarProfilSaya> {
   int ke = 0;
 
-  Future<void> _foto() async {
-    try {
-      final x = await ImagePicker().pickImage(source: ImageSource.gallery, maxWidth: 640, maxHeight: 640, imageQuality: 78);
-      if (x == null) return;
-      final b = await x.readAsBytes();
-      if (!mounted) return;
-      if (b.length > 420000) return pesan(context, 'Fotonya terlalu besar. Pilih foto lain.');
-      await _simpanFoto('data:image/jpeg;base64,${base64Encode(b)}', 'Foto profil tersimpan');
-    } catch (e) {
-      debugPrint('foto: $e');
-      if (mounted) pesan(context, 'Foto belum bisa dibuka. Coba foto lain.');
-    }
-  }
-
-  Future<void> _simpanFoto(String? f, String kata) async {
-    final id = Data.aktif!.id;
-    final ok = await simpan(context, () => Simpan.tulis('profil', id, {'foto': f ?? Simpan.hapusKolom, 'fotoTs': DateTime.now().millisecondsSinceEpoch, 'fotoBadan': Simpan.hapusKolom, 'fotoMasker': Simpan.hapusKolom, 'posterGagal': Simpan.hapusKolom}, gabung: true), kata);
-    if (!ok) return;
-    await Data.fotoProfil(id, ulang: true);
-    if (mounted) setState(() => ke++);
-  }
-
   @override
   Widget build(BuildContext context) => LayarData(
         judul: 'Profil',
@@ -245,15 +221,7 @@ class _LayarProfilSayaState extends State<LayarProfilSaya> {
               return [
                 Kartu(anak: [
                   Center(child: FotoAkun(id: '${s['id']}', nama: '${s['nama']}', ukuran: 96, lihat: true, foto: pr['foto'] as String?)),
-                  Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                    TextButton.icon(onPressed: _foto, icon: const Icon(Icons.photo_camera_outlined, size: 19), label: Text(ada(pr['foto']) ? 'Ganti foto' : 'Tambah foto')),
-                    if (ada(pr['foto']))
-                      TextButton(
-                          onPressed: () async {
-                            if (await tanya(context, 'Hapus foto profil?', 'Foto diganti inisial nama.', 'Hapus')) await _simpanFoto(null, 'Foto profil dihapus');
-                          },
-                          child: const Text('Hapus foto')),
-                  ]),
+                  TombolFoto(id: '${s['id']}', foto: ada(pr['foto']), selesai: () => setState(() => ke++)),
                   Text('${s['nama']}', textAlign: TextAlign.center, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
                   Text(jabatanStaf(s).join(', '), textAlign: TextAlign.center, style: const TextStyle(fontSize: 13.5, height: 1.45, color: Warna.redup)),
                   const SizedBox(height: 10),

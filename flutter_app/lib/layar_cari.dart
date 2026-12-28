@@ -29,6 +29,7 @@ import 'layar_kesantrian.dart';
 import 'layar_kitab.dart' show LayarInfoKitab;
 import 'layar_kurikulum.dart' show LayarRanking, LayarRekapNilai;
 import 'layar_master.dart';
+import 'layar_biodata_asrama.dart' show LayarBiodataAsrama, LayarKirimRingkas;
 import 'layar_mutabaah.dart' show LayarMutabaah;
 import 'layar_notif.dart' show LayarKotak;
 import 'layar_pengelolaan.dart' show LayarDataAwal, LayarTargetHafalan;
@@ -110,6 +111,8 @@ List<_Hal> _halaman() {
     ('Nilai ujian tahfidz', 'mid semester', 'Tahfidz', () => LayarUjianTahfidz(halaqah: '$hq'), () => st(const ['guru_tahfidz'])() && hq != null),
     ('Izin ustadz', 'tidak mengajar cuti', 'Tahfidz dan Mapel', () => const LayarIzinGuru(), st(const ['guru_tahfidz', 'guru_mapel'])),
     ("Mutaba'ah", 'ibadah adab harian', 'Asrama Saya', () => const LayarMutabaah(), st(const ['musyrif'])),
+    ('Biodata santri asrama', 'lengkapi foto kode wali', 'Asrama Saya', () => const LayarBiodataAsrama(), st(const ['musyrif'])),
+    ('Ringkasan ke wali', 'kirim laporan bulanan whatsapp', 'Asrama Saya', () => const LayarKirimRingkas(), st(const ['musyrif'])),
     ('Ceklis musyrif', 'khidmah tugas harian', 'Asrama Saya', () => const LayarCeklis(), st(const ['musyrif'])),
     ('Cek kesehatan bulanan', 'berat tinggi badan imt tensi tekanan darah gula keluhan', 'Kesantrian', () => const LayarCekSehat(), st(const ['mudir', 'wadir_kesantrian', 'musyrif', 'petugas_kesehatan'])),
     ('Santri alpa berturut-turut', 'tidak hadir absen', 'Kesantrian', () => const LayarAlpa(), kesAsrama),

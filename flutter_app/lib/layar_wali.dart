@@ -16,7 +16,7 @@ import 'hp.dart';
 import 'kesantrian.dart' show bukaWa, waNomor;
 import 'layar_bap.dart' show LayarBap;
 import 'layar_kesantrian.dart' show LayarIzinSantri;
-import 'layar_profil.dart' show FotoAkun, biodata, hpTampil;
+import 'layar_profil.dart' show FotoAkun, TombolFoto, biodata, hpTampil;
 import 'layar_santri.dart' show KartuLencana;
 import 'layar_tahsin.dart' show KartuTahsin;
 import 'panel.dart';
@@ -756,40 +756,62 @@ class LayarKontakUstadz extends StatelessWidget {
 
 // ---------- biodata ananda ----------
 const _dasarBio = ['panggilan', 'nis', 'tempatLahir', 'lahir', 'hobi', 'cita', 'alamat', 'ayah', 'ibu', 'hpWali'];
+int get jumlahBiodata => _dasarBio.length;
+int isiBiodata(Dok s) => _dasarBio.where((k) => ada(s[k])).length;
 const _kunciBio = {'panggilan', 'nis', 'lahir', 'hpWali'};
 
-class LayarBiodataAnanda extends StatelessWidget {
-  const LayarBiodataAnanda({super.key});
+/// Tanpa [santri]: akun wali. Dengan [santri]: dibuka musyrif dari Biodata Santri (WaliProfil dengan sid di web).
+class LayarBiodataAnanda extends StatefulWidget {
+  const LayarBiodataAnanda({super.key, this.santri});
+  final String? santri;
 
   static List<String> kolom(Dok s) => [..._dasarBio, for (final k in biodata.keys) if (!_dasarBio.contains(k) && ada(s[k])) k];
 
   @override
+  State<LayarBiodataAnanda> createState() => _LayarBiodataAnandaState();
+}
+
+/// Biodata satu santri asrama hanya untuk musyrif asrama itu (dan Admin).
+bool bolehUrusSantri(Dok? s) => s != null && Data.aktif?.wali == false && (L.peranSaya.contains('admin') || L.asrama(s['asrama'])?['musyrif'] == Data.aktif?.id);
+
+class _LayarBiodataAnandaState extends State<LayarBiodataAnanda> {
+  int ke = 0;
+  bool get staf => widget.santri != null;
+
+  @override
   Widget build(BuildContext context) => LayarData(
-        judul: 'Profil Ananda',
+        judul: staf ? 'Biodata Santri' : 'Profil Ananda',
         kol: const ['santriEdit', 'staffEdit', 'asramaEdit', 'halaqahEdit'],
-        sub: () => 'Data utama oleh pondok, pelengkap oleh wali',
+        sub: () => staf ? 'Diurus musyrif dan wali' : 'Data utama oleh pondok, pelengkap oleh wali',
         kunciIsi: const Key('biodata-ananda'),
         isi: (context) {
-          final s = ananda;
+          final s = staf ? L.santri(widget.santri) : ananda;
           if (s == null) return const [Keadaan('Data ananda belum bisa dibaca.')];
-          final isi = _dasarBio.where((k) => ada(s[k])).length, lain = [for (final e in ((s['tambahan'] as Map?) ?? const {}).entries) if (ada(e.value)) ('${e.key}', '${e.value}')];
+          if (staf && !bolehUrusSantri(s)) return const [Keadaan('Santri ini bukan anggota asrama Anda.')];
+          final isi = isiBiodata(s), lain = [for (final e in ((s['tambahan'] as Map?) ?? const {}).entries) if (ada(e.value)) ('${e.key}', '${e.value}')];
           return [
             Kartu(anak: [
-              Center(child: FotoAkun(id: 's_${s['id']}', nama: '${s['nama']}', ukuran: 92, lihat: true)),
-              const SizedBox(height: 10),
+              Center(child: FotoAkun(key: ValueKey(ke), id: 's_${s['id']}', nama: '${s['nama']}', ukuran: 92, lihat: true)),
+              if (staf)
+                TombolFoto(
+                  id: 's_${s['id']}',
+                  selesai: () => setState(() => ke++),
+                )
+              else
+                const SizedBox(height: 10),
               Center(child: Text('${s['nama']}', textAlign: TextAlign.center, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700))),
               Center(child: Text('Kelas ${s['kelas']}, Asrama ${L.asrama(s['asrama'])?['nama'] ?? '-'}\n${L.halaqah(s['halaqah'])?['nama'] ?? ''}'.trim(), textAlign: TextAlign.center, style: const TextStyle(fontSize: 13.5, height: 1.45, color: Warna.redup))),
               const SizedBox(height: 10),
               Batang(isi / _dasarBio.length * 100),
-              Center(child: Text('Biodata terisi $isi dari ${_dasarBio.length}. Foto diatur wali asrama.', textAlign: TextAlign.center, style: const TextStyle(fontSize: 12.5, height: 1.8, color: Warna.redup))),
+              Center(child: Text('Biodata terisi $isi dari ${_dasarBio.length}.${staf ? '' : ' Foto diatur wali asrama.'}', textAlign: TextAlign.center, style: const TextStyle(fontSize: 12.5, height: 1.8, color: Warna.redup))),
             ]),
-            Kartu(judul: 'Cara masuk aplikasi', anak: [BarisNilai('Username (NIS)', nisSantri(s).isEmpty ? 'NIS belum diisi Admin' : nisSantri(s)), BarisNilai('Kata sandi', kodeHitung(s)), const Catatan('Kata sandi = nama panggilan + tanggal lahir ananda.')]),
+            Kartu(judul: 'Cara masuk aplikasi', anak: [BarisNilai('Username (NIS)', nisSantri(s).isEmpty ? 'NIS belum diisi Admin' : nisSantri(s)), BarisNilai('Kata sandi', kodeHitung(s)), Catatan(staf ? 'Kata sandi = nama panggilan + tanggal lahir. Berikan hanya kepada wali santri ini.' : 'Kata sandi = nama panggilan + tanggal lahir ananda.')]),
             Kartu(judul: 'Biodata', anak: [
               BarisNilai('Nama lengkap', '${s['nama']}'),
               for (final k in kolom(s)) BarisNilai(biodata[k] ?? k, !ada(s[k]) ? 'Belum diisi' : k == 'lahir' ? L.fmtTgl('${s[k]}', false) : k.startsWith('hp') ? hpTampil(s[k]) : '${s[k]}'),
             ]),
             if (lain.isNotEmpty) Kartu(judul: 'Data tambahan dari pondok', anak: [for (final (a, b) in lain) BarisNilai(a, b)]),
-            TombolUtama(key: const Key('ubah-biodata'), teks: 'Ubah biodata ananda', ikon: Icons.edit_outlined, ketuk: () => buka<void>(context, const LayarUbahBiodata())),
+            TombolUtama(key: const Key('ubah-biodata'), teks: staf ? 'Ubah biodata santri' : 'Ubah biodata ananda', ikon: Icons.edit_outlined, ketuk: () => buka<void>(context, LayarUbahBiodata(santri: widget.santri))),
             const Catatan('Nama lengkap, nama panggilan, NIS, tanggal lahir, dan No. HP wali hanya bisa diubah oleh Admin pondok. Kelas, asrama, dan halaqah ditentukan pondok.'),
           ];
         },
@@ -797,25 +819,27 @@ class LayarBiodataAnanda extends StatelessWidget {
 }
 
 class LayarUbahBiodata extends StatefulWidget {
-  const LayarUbahBiodata({super.key});
+  const LayarUbahBiodata({super.key, this.santri});
+  final String? santri;
   @override
   State<LayarUbahBiodata> createState() => _LayarUbahBiodataState();
 }
 
 class _LayarUbahBiodataState extends State<LayarUbahBiodata> {
-  final s = ananda!;
+  late final staf = widget.santri != null;
+  late final s = staf ? L.santri(widget.santri)! : ananda!;
   late final f = {for (final k in LayarBiodataAnanda.kolom(s)) if (!_kunciBio.contains(k)) k: '${s[k] ?? ''}'};
 
   @override
   Widget build(BuildContext context) => LayarData(
-        judul: 'Ubah Biodata Ananda',
+        judul: staf ? 'Ubah Biodata Santri' : 'Ubah Biodata Ananda',
         kol: const ['santriEdit'],
         sub: () => '${s['nama']}',
         isi: (context) => [
           Kartu(anak: [for (final k in f.keys) IsianTeks(key: Key('bio-$k'), label: biodata[k] ?? k, nilai: f[k]!, baris: k == 'alamat' ? 2 : 1, maks: 200, ubah: (v) => f[k] = v)]),
         ],
         aksi: () => TombolUtama(key: const Key('simpan-biodata'), teks: 'Simpan biodata', ketuk: () async {
-          final ok = await simpan(context, () => Simpan.tulis('santriEdit', '${s['id']}', {for (final e in f.entries) e.key: e.value.trim(), 'diubahWali': DateTime.now().millisecondsSinceEpoch}, gabung: true, ket: 'Biodata ${s['nama']} diperbarui oleh wali'), 'Biodata ananda tersimpan');
+          final ok = await simpan(context, () => Simpan.tulis('santriEdit', '${s['id']}', {for (final e in f.entries) e.key: e.value.trim(), staf ? 'diubahMusyrif' : 'diubahWali': DateTime.now().millisecondsSinceEpoch}, gabung: true, ket: 'Biodata ${s['nama']} diperbarui oleh ${staf ? 'musyrif ${L.pendek(Data.aktif!.id)}' : 'wali'}'), 'Biodata ananda tersimpan');
           if (ok && context.mounted) Navigator.pop(context);
         }),
       );
