@@ -1,4 +1,4 @@
-# Silabus (v22.4): guru menyusun semester Genap saat libur → ajukan → Wadir minta revisi → perbaiki → setujui → salin ke kelas lain →
+# Silabus (v22.5): guru menyusun semester Genap saat libur → ajukan → Wadir minta revisi → perbaiki → setujui → salin ke kelas lain →
 # jurnal per materi → kemajuan di daftar dan Rapat Evaluasi. HP & PC, terang & gelap, tanpa geser samping. Harus "SILABUS SALAH 0".
 # Server dist :8765, data contoh → test/out/silabus_*.png
 import asyncio, datetime, sys; from pathlib import Path; sys.path.insert(0, str(Path(__file__).parent))
