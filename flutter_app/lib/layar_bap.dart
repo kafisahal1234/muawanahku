@@ -139,11 +139,11 @@ class _LayarFormBapState extends State<LayarFormBap> {
         },
         isi: (context) {
           _awal();
-          final p = jenis, s = santri.isEmpty ? null : L.santri(santri), jt = _jt(), semua = Data.aktif!.peran.contains('admin'), pd = e == null ? pondokSaya() : L.pondokSantriDok(L.santri(e!['santri']) ?? const {});
+          final p = jenis, s = santri.isEmpty ? null : L.santri(santri), jt = _jt(), pd = e == null ? pondokSaya() : L.pondokSantriDok(L.santri(e!['santri']) ?? const {});
           final saran = s != null && p != null && widget.edit == null ? saranTindakan(santri, p.$3, p.$4) : null, surat = tindakanId(jt).surat;
           return [
             Kartu(judul: 'Santri', anak: [
-              IsianSantri(list: [for (final x in L.daftarSantri) if (semua || L.pondokSantriDok(x) == pd) x], nilai: santri, pilih: (v) => setState(() => santri = v)),
+              IsianSantri(list: [for (final x in L.daftarSantri) if (L.pondokSantriDok(x) == pd) x], nilai: santri, pilih: (v) => setState(() => santri = v)),
               if (s != null) Text('${L.asrama(s['asrama'])?['nama'] ?? 'Belum ada asrama'} · total poin saat ini ${poinSantri(santri)}', style: const TextStyle(fontSize: 13, color: Warna.redup)),
             ]),
             Kartu(judul: 'Kejadian', anak: [

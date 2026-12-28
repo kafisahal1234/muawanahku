@@ -496,7 +496,7 @@ class _LayarRankingState extends State<LayarRanking> {
 // ================= IZIN GURU & PENGGANTI =================
 bool bolehAturPengganti(Dok i) {
   final r = L.peranSaya;
-  return r.contains('mudir') || r.contains('admin') || (r.contains('wadir_tahfidz') && L.halaqahDari(i['guru']) != null) || (r.contains('wadir_kurikulum') && L.ajar(L.staf(i['guru'])).isNotEmpty);
+  return r.contains('mudir') || (r.contains('wadir_tahfidz') && L.halaqahDari(i['guru']) != null) || (r.contains('wadir_kurikulum') && L.ajar(L.staf(i['guru'])).isNotEmpty);
 }
 
 Future<void> lembarPengganti(BuildContext layar, Dok i) {

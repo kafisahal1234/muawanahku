@@ -90,7 +90,7 @@ class _LayarPantauHafalanState extends State<LayarPantauHafalan> {
   String tab = 'tertinggal', pil = 'all';
   int batas = 30;
   late final a = Data.aktif!;
-  late final semua = widget.halaqah == null && a.peran.any(const ['mudir', 'wadir_tahfidz', 'admin', 'yayasan'].contains);
+  late final semua = widget.halaqah == null && a.peran.any(const ['mudir', 'wadir_tahfidz', 'yayasan'].contains);
 
   Object? get hid => widget.halaqah ?? (semua ? null : L.halaqahDari(a.id)?['id']);
   bool _boleh(Dok s) => _guruDari(s) == a.id || a.peran.any(const ['wadir_tahfidz', 'mudir'].contains);

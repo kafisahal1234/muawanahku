@@ -119,6 +119,17 @@ void main() {
     }
   });
 
+  test('Admin hanya administrasi; peran lain yang dipegang tetap mendapat menunya', () {
+    List<String> m(List<String> r) => [for (final x in menuStaf(r, false)) x.label];
+    const wadir = ['Pantauan Santri', 'Tahfidz', 'Pengelolaan Tahfidz', 'Kurikulum', 'Kesantrian', 'Ujian Iqro\'', 'Rapor', 'Hari Ini', 'Laporan', 'Kinerja', 'Cek Kesehatan'];
+    final admin = m(['admin']);
+    expect(admin, containsAll(['Data Master', 'Kalender', 'Infaq', 'Tim', 'Data Alumni', 'Info Pondok']));
+    expect(admin.where(wadir.contains), isEmpty);
+    expect(tabStaf(['admin'], false), ['Beranda', 'Data Master', 'Kabar', 'Cari', 'Akun']);
+    expect(m(['admin', 'wadir_kurikulum']), containsAll(['Data Master', 'Kurikulum', 'Hari Ini', 'Laporan', 'Kinerja']));
+    expect(m(['admin', 'wadir_kurikulum']), isNot(contains('Kesantrian')));
+  });
+
   test('Beranda: butir ceklis Senin, laporan baru, tugas guru tanpa data', () {
     expect(butirCeklis('2027-01-11', ['Shubuh', 'Dhuha', 'Malam'], true).length, 30);
     final l = laporanBaru(DateTime.utc(2027, 1, 11, 5, 30), {});

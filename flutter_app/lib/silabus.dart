@@ -17,7 +17,7 @@ List<Dok> butirDari(Dok? sil) => [for (final b in (sil?['butir'] as List?) ?? co
 /// Pondok yang boleh dipantau dan disetujui akun ini.
 List<String> lingkupPondok() {
   final r = L.peranSaya;
-  if (r.contains('wadir_kurikulum') || r.contains('admin')) return const ['29', '21'];
+  if (r.contains('wadir_kurikulum')) return const ['29', '21'];
   return L.mudirPondok(r, Data.aktif?.mudirPondok) ?? const [];
 }
 

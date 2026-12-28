@@ -474,7 +474,7 @@ class LayarBawahKkm extends StatelessWidget {
         sub: () => 'Setoran hari ini · ${L.fmtTgl(L.today())}',
         kol: kolTahfidz,
         isi: (context) {
-          final mp = L.peranSaya.contains('wadir_tahfidz') || L.peranSaya.contains('admin') ? null : L.mudirPondok(L.peranSaya, Data.aktif!.mudirPondok);
+          final mp = L.peranSaya.contains('wadir_tahfidz') ? null : L.mudirPondok(L.peranSaya, Data.aktif!.mudirPondok);
           final l = [for (final r in L.all('setoran')) if (r['tanggal'] == L.today() && r['lulus'] != true && (mp == null || (L.santri(r['santri']) != null && mp.contains(L.pondokSantriDok(L.santri(r['santri'])!))))) r]..sort((a, b) => (angka(b['ts']) ?? 0).compareTo(angka(a['ts']) ?? 0));
           return [
             Kartu(anak: l.isEmpty ? const [Keadaan('Tidak ada setoran di bawah KKM hari ini.', ikon: Icons.check_circle_outline)] : [for (final r in l) BarisDaftar(judul: L.namaSantri(r['santri']), ket: '${r['jenis']} · Juz ${r['juz']} · ${L.pendek(r['guru'])}', kanan: Pil('${r['nilai']}', nada: 'red'), ketuk: () => buka<void>(context, LayarSantri(sid: '${r['santri']}')))]),

@@ -61,7 +61,7 @@ class _LayarKesantrianState extends State<LayarKesantrian> {
           final bap = aksesBap ? L.all('bap').where((b) => dalamPondok(p, b['santri']) && '${b['tanggal']}'.startsWith(bln)).length : rp.ringan + rp.sedang + rp.berat;
           final aju = ajuanIzin().where((x) => x['status'] == 'menunggu' && dalamPondok(p, x['santri'])).length;
           void ke(Widget w) => buka<void>(context, w);
-          final catat = wadir || a.peran.contains('admin');
+          final catat = wadir;
           return [
             Kartu(anak: [DeretAngka([('Izin aktif', '${iz.length}', 'santri', null), ('Belum kembali', '$lambat', 'terlambat', lambat > 0 ? 'red' : null), ('BAP bulan ini', '$bap', null, 'gold')])]),
             Kartu(judul: 'Menu Kesantrian', anak: [
@@ -156,11 +156,11 @@ class _LayarSuratIzinState extends State<LayarSuratIzin> {
         isi: (context) {
           _awal();
           final e = widget.edit == null ? null : L.get('izin', widget.edit!), p = e == null ? pondokSaya() : L.pondokSantriDok(L.santri(e['santri']) ?? const {});
-          final s = santri.isEmpty ? null : L.santri(santri), semua = Data.aktif!.peran.contains('admin');
+          final s = santri.isEmpty ? null : L.santri(santri);
           final tumpuk = santri.isEmpty || kembali.compareTo(keluar) <= 0 ? const <Dok>[] : izinTumpuk(santri, keIso(keluar), keIso(kembali), widget.edit);
           return [
             Kartu(judul: 'Data izin', anak: [
-              IsianSantri(list: [for (final x in L.daftarSantri) if (semua || L.pondokSantriDok(x) == p) x], nilai: santri, pilih: (v) => setState(() {
+              IsianSantri(list: [for (final x in L.daftarSantri) if (L.pondokSantriDok(x) == p) x], nilai: santri, pilih: (v) => setState(() {
                 santri = v;
                 final x = L.santri(v);
                 if (penjemput.isEmpty && jenis != 'Keluar' && ada(x?['ayah'])) penjemput = 'Bapak ${x!['ayah']} (ayah)';
@@ -264,7 +264,7 @@ class LayarCatatKembali extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final p = Data.aktif!.peran.contains('admin') && Data.aktif!.pondok == null ? null : pondokSaya();
+    final p = pondokSaya();
     List<Dok> l() => [for (final i in L.izinAktif()) if (dalamPondok(p, i['santri'])) i]..sort((a, b) => (L.waktu(a['kembali']) ?? 0).compareTo(L.waktu(b['kembali']) ?? 0));
     return LayarData(
       judul: 'Catat Kembali',
@@ -520,7 +520,7 @@ class LayarPrestasi extends StatelessWidget {
 
   List<Dok> _urusan() {
     final a = Data.aktif!, r = a.peran;
-    final semua = r.any(const ['admin', 'wadir_tahfidz', 'wadir_kurikulum'].contains) || (r.contains('wadir_kesantrian') && a.pondok == null);
+    final semua = r.any(const ['wadir_tahfidz', 'wadir_kurikulum'].contains) || (r.contains('wadir_kesantrian') && a.pondok == null);
     final pd = {...?L.mudirPondok(r, a.mudirPondok), if (r.contains('wadir_kesantrian') && a.pondok != null) a.pondok!}, asr = L.asramaDari(a.id)?['id'], hq = L.halaqahDari(a.id)?['id'];
     return [
       for (final s in L.daftarSantri)

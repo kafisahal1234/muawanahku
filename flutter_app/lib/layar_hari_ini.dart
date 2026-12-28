@@ -19,7 +19,7 @@ typedef KeadaanHari = ({bool perlu, String judul, String angka, String ket, Widg
 /// Pondok yang dilihat akun pimpinan ini.
 List<String> pondokPimpinan() {
   final a = Data.aktif!, r = a.peran;
-  if (r.any(const ['admin', 'wadir_tahfidz', 'wadir_kurikulum'].contains)) return const ['29', '21'];
+  if (r.any(const ['wadir_tahfidz', 'wadir_kurikulum'].contains)) return const ['29', '21'];
   return {...?L.mudirPondok(r, a.mudirPondok), if (r.contains('wadir_kesantrian') && a.pondok != null) a.pondok!}.toList();
 }
 

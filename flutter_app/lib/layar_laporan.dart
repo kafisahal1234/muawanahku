@@ -244,7 +244,7 @@ bool _pakaiTindak(Ev ev) => !Data.aktif!.wali && ev.kunciPeriode != null && _bid
 bool bolehUbahTindak(String bidang, ButirEv b, Dok? d) {
   final a = Data.aktif!, r = a.peran, pj = d?['pj'] ?? b.pj, pd = b.pondok ?? d?['pondok'], mp = L.mudirPondok(r, a.mudirPondok);
   if (a.wali || _yayasanSaja) return false;
-  if (r.contains('admin') || (pj != null && pj == a.id) || (mp != null && (pd == null || mp.contains(pd)))) return true;
+  if ((pj != null && pj == a.id) || (mp != null && (pd == null || mp.contains(pd)))) return true;
   final w = b.wadir ?? d?['wadir'] ?? _bidangTindak[bidang];
   return ada(w) && r.contains(w) && (w != 'wadir_kesantrian' || a.pondok == null || pd == null || a.pondok == pd);
 }

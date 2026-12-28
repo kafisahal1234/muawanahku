@@ -7,7 +7,7 @@ import 'data_web.dart';
 import 'jejak.dart' show samaIsi;
 import 'kesantrian.dart';
 
-const peranSehat = ['admin', 'wadir_kesantrian', 'musyrif', 'petugas_kesehatan'];
+const peranSehat = ['wadir_kesantrian', 'musyrif', 'petugas_kesehatan'];
 const keluhanSehat = {'pusing': 'Pusing', 'perut': 'Sakit perut/maag', 'batuk': 'Batuk lebih dari 2 pekan', 'sesak': 'Sesak napas', 'tidur': 'Sulit tidur', 'lelah': 'Mudah lelah', 'lain': 'Lainnya'};
 const tandaSehat = <String, (String, String, String)>{
   'bbTurun': ('Berat turun', 'Berat badan turun dibanding bulan lalu', 'merah'),
@@ -103,7 +103,7 @@ bool get bolehLihatSehat => Data.aktif!.peran.any(peranSehat.contains);
 bool get rekapSehatSaja => !bolehLihatSehat && Data.aktif!.peran.any(const ['mudir', 'yayasan'].contains);
 bool bolehIsiSehat(Dok s) {
   final a = Data.aktif!, r = a.peran;
-  if (r.contains('admin') || r.contains('petugas_kesehatan')) return true;
+  if (r.contains('petugas_kesehatan')) return true;
   if (r.contains('wadir_kesantrian') && (a.pondok == null || L.pondokSantriDok(s) == a.pondok)) return true;
   final asr = r.contains('musyrif') ? L.asramaDari(a.id) : null;
   return asr != null && s['asrama'] == asr['id'];

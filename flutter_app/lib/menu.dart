@@ -17,12 +17,9 @@ class Menu {
 const _ibadah = ['Al-Qur\'an', 'Terjemah & Tafsir', 'Dzikir & Doa', 'Jadwal Sholat', 'Tajwid & Iqra', 'Fiqih & Kitab', 'Artikel Islami', 'Video Islami', 'Games Islami'];
 const _pondok = ['Tim', 'Data Alumni', 'Info Pondok'];
 
-/// Admin memegang semua kewenangan pimpinan di layar (sama dengan penuhkan() di common.js).
-List<String> peranLayar(List<String> peran) =>
-    peran.contains('admin') ? {...peran, 'mudir', 'wadir_tahfidz', 'wadir_kurikulum'}.toList() : peran;
-
-List<Menu> menuStaf(List<String> peranAsli, bool mengajar, {List<String> mapel = const []}) {
-  final r = peranLayar(peranAsli);
+// Beda yang disengaja dari web (keputusan pemilik, 28 Des 2026): Admin hanya administrasi, tidak lagi ikut memegang
+// menu Mudir dan para Wadir. Akun yang memang punya peran itu tetap mendapat menunya.
+List<Menu> menuStaf(List<String> r, bool mengajar, {List<String> mapel = const []}) {
   final t = <String, Menu>{};
   void add(String ikon, String label, String warna) => t.putIfAbsent(label, () => Menu(label, ikon, warna));
   add('quranI', 'Al-Qur\'an', 'teal');
@@ -61,7 +58,7 @@ List<Menu> menuStaf(List<String> peranAsli, bool mengajar, {List<String> mapel =
   if (r.contains('admin') || r.contains('yayasan')) add('cal2', 'Kalender', 'pink');
   final hanyaPetugas = r.isNotEmpty && r.every((x) => x == 'petugas_kesehatan');
   if (r.any((x) => x != 'admin') && !hanyaPetugas) add('grafik', 'Laporan', 'indigo');
-  if (!hanyaPetugas) add('target', 'Kinerja', 'indigo');
+  if (r.any((x) => x != 'admin') && !hanyaPetugas) add('target', 'Kinerja', 'indigo');
   if (r.any((x) => const ['mudir', 'wadir_tahfidz', 'wadir_kurikulum', 'wadir_kesantrian'].contains(x))) add('clipboard', 'Hari Ini', 'emerald');
   add('users', 'Tim', 'teal');
   add('award', 'Data Alumni', 'indigo');
@@ -95,8 +92,7 @@ List<Menu> menuWali() => const [
     ];
 
 /// Lima tab bawah: Beranda – … – Kabar – … – Akun.
-List<String> tabStaf(List<String> peranAsli, bool mengajar) {
-  final r = peranLayar(peranAsli);
+List<String> tabStaf(List<String> r, bool mengajar) {
   final penginput = r.any((x) => const ['guru_tahfidz', 'guru_mapel', 'musyrif', 'wadir_tahfidz', 'wadir_kurikulum', 'wadir_kesantrian'].contains(x));
   String dua, empat;
   if (r.contains('mudir')) {
