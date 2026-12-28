@@ -55,6 +55,22 @@ abstract final class Berkas {
     }
   }
 
+  /// Gambar dari situs, diunduh sekali saat pertama tampil lalu dibaca dari HP.
+  static Future<File> gambar(String alamat) {
+    final f = _gbr[alamat] ??= () async {
+      final f = File('${(await folder('gambar')).path}/${alamat.replaceAll('/', '_')}');
+      if (!f.existsSync()) await unduh(Uri.parse('$_asal$alamat'), f);
+      return f;
+    }();
+    f.catchError((Object _) {
+      _gbr.remove(alamat);
+      return File('');
+    });
+    return f;
+  }
+
+  static final _gbr = <String, Future<File>>{};
+
   /// Isi yang sudah ada di memori, untuk dipakai langsung saat menggambar layar.
   static T? siap<T>(String alamat) => _json[alamat] as T?;
 

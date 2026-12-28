@@ -20,8 +20,13 @@ import 'layar_dzikir.dart';
 import 'layar_fiqih.dart';
 import 'layar_kabar.dart' show lembarLapor;
 import 'layar_permainan.dart';
+import 'layar_petualang.dart';
+import 'layar_praktik.dart';
 import 'layar_quran.dart';
+import 'layar_sholat.dart';
 import 'layar_tajwid.dart' show LayarBabTajwid;
+import 'layar_tangga.dart';
+import 'petualang.dart';
 import 'suara_kuis.dart';
 import 'tema.dart';
 
@@ -40,6 +45,8 @@ void bukaPelajaran(BuildContext context, (String, Map<String, Object>) b) {
         'kitab' => LayarBacaKitab(k: x['k'] as String, n: x['n'] as int),
         'tajwid' => LayarBabTajwid(id: x['id'] as String),
         'quran' => const LayarQuran(),
+        'sholat' => const LayarSholat(),
+        'praktik' => LayarModulPraktik(id: x['id'] as String),
         _ => LayarSoalFiqih(id: x['id'] as String),
       });
 }
@@ -57,17 +64,19 @@ class MuatKuis extends StatefulWidget {
 
 class _MuatKuisState extends State<MuatKuis> {
   String galat = '';
+  bool get _siap => IsiKuis.siap && Petualang.siap;
 
   @override
   void initState() {
     super.initState();
-    if (!IsiKuis.siap) _muat();
+    if (!_siap) _muat();
   }
 
   Future<void> _muat() async {
     if (galat.isNotEmpty) setState(() => galat = '');
     try {
       await IsiKuis.muat();
+      await Petualang.muat();
     } catch (e) {
       debugPrint('kuis: $e');
       galat = e is GagalMuat ? e.pesan : 'Permainan belum bisa dimuat. Periksa internet lalu coba lagi.';
@@ -76,7 +85,7 @@ class _MuatKuisState extends State<MuatKuis> {
   }
 
   @override
-  Widget build(BuildContext context) => IsiKuis.siap
+  Widget build(BuildContext context) => _siap
       ? widget.isi(context)
       : Scaffold(
           body: Column(children: [
@@ -167,7 +176,7 @@ class _LayarKuisState extends State<LayarKuis> {
                   for (final (id, n, i, a) in bagian)
                     NavigationDestination(
                       key: Key('kuis-tab-$id'),
-                      icon: Badge(isLabelVisible: id == 'tugas' && MainKuis.sisaMisi > 0, label: Text('${MainKuis.sisaMisi}'), child: Icon(i)),
+                      icon: Badge(isLabelVisible: id == 'tugas' && MainKuis.sisaMisi + Petualang.sisaTujuh > 0, label: Text('${MainKuis.sisaMisi + Petualang.sisaTujuh}'), child: Icon(i)),
                       selectedIcon: Icon(a, color: const Wt(0xFF6A4700)),
                       label: n,
                     ),
@@ -359,11 +368,20 @@ class _TabBeranda extends StatelessWidget {
     final hs = KuisBersama.hasil(_putaran);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       const PilihMode(),
+      const PintuTangga(),
+      const SizedBox(height: 16),
       const KartuLanjut(),
       const SizedBox(height: 22),
       BarisMain(key: const Key('pintu-rak'), judul: 'Kuis bertingkat', ket: 'Pilih tema, lalu naik level', gambar: 'bintang', warna: const Color(0xFF0E6B5D), ketuk: () => buka<void>(context, const LayarRakKuis())),
       BarisMain(key: const Key('pintu-bersama'), judul: 'Kuis bersama', ket: hs != null ? 'Skormu ${hs.skor} dari $jumlahBersama' : 'Lima soal yang sama untuk semua', gambar: 'matahari', warna: const Color(0xFF9A6A0B), ketuk: () => buka<void>(context, const LayarKuisBersama())),
       BarisMain(key: const Key('pintu-main'), judul: 'Permainan', ket: 'Sambung ayat, panen buah, dan lainnya', gambar: 'bola', warna: const Color(0xFF6E3A86), ketuk: () => buka<void>(context, const LayarRakMain())),
+      if (MainKuis.mode != 'balita') ...[
+        BarisMain(key: const Key('pintu-peta'), judul: 'Petualangan', ket: '14 perhentian yang dipandu, ${Petualang.selesaiPeta} sudah kamu lewati', gambar: 'masjid', warna: const Color(0xFF1E7564), ketuk: () => buka<void>(context, const LayarPeta())),
+        BarisMain(key: const Key('pintu-cerita'), judul: 'Cerita pilihan', ket: 'Kamu yang menentukan jalan ceritanya', gambar: 'bulan', warna: const Color(0xFF7A3B62), ketuk: () => buka<void>(context, const LayarCeritaPilihan())),
+        BarisMain(key: const Key('pintu-praktik'), judul: 'Praktik ibadah', ket: 'Wudhu, tayammum, sholat: tonton, susun, kerjakan', gambar: 'air', warna: const Color(0xFF0E7490), ketuk: () => buka<void>(context, const LayarPraktik())),
+        BarisMain(key: const Key('pintu-pilah'), judul: 'Pilah kartu', ket: 'Seret ke keranjang yang tepat', gambar: 'tas', warna: const Color(0xFFC2571A), ketuk: () => buka<void>(context, const LayarPilahKartu())),
+        BarisMain(key: const Key('pintu-sim'), judul: 'Simulasi', ket: 'Wudhu, waktu sholat, dan anggota sujud', gambar: 'matahari', warna: const Color(0xFF1C7FA6), ketuk: () => buka<void>(context, const LayarSimulasi())),
+      ],
       BarisMain(key: const Key('pintu-campur'), judul: 'Main campuran', ket: '6 soal dari tema yang sudah terbuka', gambar: 'pelangi', warna: Color(temaCampur.w), ketuk: () => mainkanKuis(context, 'campur', 0)),
       if (MainKuis.poin > 0) ...[const SizedBox(height: 8), const BarisJuaraKuis()],
     ]);
@@ -1138,8 +1156,54 @@ Future<void> lembarPemain(BuildContext context) {
 }
 
 // ================= TANTANGAN =================
-class _TabTugas extends StatelessWidget {
+class _TabTugas extends StatefulWidget {
   const _TabTugas();
+
+  @override
+  State<_TabTugas> createState() => _TabTugasState();
+}
+
+class _TabTugasState extends State<_TabTugas> {
+  static String k = 'hari'; // pilihan terakhir diingat selama aplikasi terbuka
+
+  @override
+  Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Container(
+          margin: const EdgeInsets.only(bottom: 16),
+          padding: const EdgeInsets.all(4),
+          decoration: BoxDecoration(color: Warna.kartu, borderRadius: BorderRadius.circular(18)),
+          child: Row(children: [
+            for (final (id, n) in const [('hari', 'Hari ini'), ('tangga', 'Tangga Juara'), ('tujuh', '7 hari')])
+              Expanded(
+                child: Semantics(
+                  button: true,
+                  selected: k == id,
+                  child: InkWell(
+                    key: Key('tugas-$id'),
+                    borderRadius: BorderRadius.circular(14),
+                    onTap: () {
+                      SuaraKuis.bunyi('ketuk');
+                      setState(() => k = id);
+                    },
+                    child: AnimatedContainer(
+                      duration: gerak(context, 200),
+                      height: 48,
+                      padding: const EdgeInsets.symmetric(horizontal: 6),
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(color: k == id ? kuningKuis : const Color(0x00FFD65C), borderRadius: BorderRadius.circular(14)),
+                      child: FittedBox(fit: BoxFit.scaleDown, child: Text(n, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: k == id ? teksKuning : Warna.tinta))),
+                    ),
+                  ),
+                ),
+              ),
+          ]),
+        ),
+        ...switch (k) { 'tangga' => const [TanggaJuara()], 'tujuh' => const [PintuJalan(), TantanganTujuhHari()], _ => const [_HariIni(), KartuMisiNyata()] },
+      ]);
+}
+
+class _HariIni extends StatelessWidget {
+  const _HariIni();
 
   @override
   Widget build(BuildContext context) {

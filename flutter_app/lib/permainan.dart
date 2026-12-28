@@ -378,14 +378,6 @@ const targetKilat = [6, 11, 16]; // jawaban benar untuk 1, 2, 3 bintang
 
 // ---------- Sambung Ayat ----------
 const _minBagian = 45;
-int juzDari(int s, int a) {
-  var j = 1;
-  for (final (i, (x, y)) in awalJuz.indexed) {
-    if (s > x || (s == x && a >= y)) j = i + 1;
-  }
-  return j;
-}
-
 /// Teks satu surah menurut mushaf Kemenag.
 typedef TeksSurah = List<String> Function(int s);
 final _bg = <int, List<(int, int)>>{};
@@ -422,7 +414,8 @@ List<(String, String)> _unik(Iterable<String> l) {
 }
 
 ({List<AyatSambung> ayat, int jml}) susunSambung(TeksSurah teks, int s, int i, int benih) {
-  final r = pengacak(benih), (a, z) = bagianSurah(teks, s)[i], t = teks(s), ayat = [for (var n = a; n <= z; n++) AyatSambung(n, kataAyat(t[n - 1]))];
+  final (a, z) = bagianSurah(teks, s)[i];
+  final r = pengacak(benih), t = teks(s), ayat = [for (var n = a; n <= z; n++) AyatSambung(n, kataAyat(t[n - 1]))];
   final kata = [for (final x in ayat) ...x.k], unik = _unik([...kata, for (final x in t.take(12)) ...kataAyat(x), for (final x in teks(1)) ...kataAyat(x), for (final x in teks(114)) ...kataAyat(x)]);
   for (final x in ayat) {
     x.o = [

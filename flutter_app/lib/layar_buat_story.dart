@@ -351,7 +351,6 @@ class _LayarEditStoryState extends State<LayarEditStory> {
       ),
     );
     final t = c.text.trim();
-    c.dispose();
     if (!mounted) return;
     _ubah(() {
       o.isi = t;

@@ -220,6 +220,30 @@ abstract final class SuaraKuis {
   /// Mengucapkan satu kalimat yang ada rekamannya; selesai saat kalimatnya habis.
   static Future<bool> bicara(String? t, [int jedaMs = 0]) async => t != null && _boleh && ada(t) ? _putarKata(sidikKata(t), jedaMs) : false;
 
+  /// Membacakan dialog cerita baris demi baris dengan suara tiap tokoh. [kini] dipanggil saat baris mulai, lalu -1 saat selesai.
+  /// Tanpa rekaman, teksnya tetap berganti dengan jeda yang cukup untuk dibaca. Hasilnya fungsi untuk menghentikan.
+  static VoidCallback dialog(List<(String, String)> l, void Function(int) kini) {
+    hentiBicara();
+    var mati = false;
+    Timer? t;
+    Future<void> baris(int i) async {
+      if (mati) return;
+      if (i >= l.length) return kini(-1);
+      kini(i);
+      final (s, x) = l[i];
+      final id = idTokoh(s, x);
+      final ada = _boleh && (_kata?.containsKey(id) ?? false) && await _putarKata(id, 50);
+      if (!mati) t = Timer(Duration(milliseconds: ada ? 260 : 700 + x.length * 55), () => baris(i + 1));
+    }
+
+    unawaited(_muatKata().then((_) => baris(0)));
+    return () {
+      mati = true;
+      t?.cancel();
+      hentiBicara();
+    };
+  }
+
   /// Sorakan acak dari satu kelompok (benar, runtun, salah, mulai, menang, selesai, gagal, naik, lagi, surah).
   static void sorak(String k, [int jedaMs = 0]) {
     final l = _jadwal[k];
