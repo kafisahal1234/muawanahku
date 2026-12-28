@@ -8,6 +8,7 @@ import { pathToFileURL } from "node:url";
 import { isiFiqih } from "./isi_fiqih.mjs";
 import { isiKajian } from "./isi_kajian.mjs";
 import { isiTajwid } from "./isi_tajwid.mjs";
+import { isiKuis } from "./isi_kuis.mjs";
 
 const akar = path.resolve(import.meta.dirname, "../.."), src = path.join(akar, "src"), keluar = path.resolve(process.argv[2] || path.join(akar, "isi-hp"));
 fs.mkdirSync(keluar, { recursive: true });
@@ -53,6 +54,8 @@ const fq = await isiFiqih({ akar, muat, json, tulis });
 console.log(`fiqih ${fq.ringkas.length} soal, tanpa dalil: ${fq.kosong.length} ${fq.kosong.slice(0, 5).join(" ")}`);
 await isiKajian({ muat, tulis });
 const tj = await isiTajwid({ muat, tulis });
+const kz = await isiKuis({ muat, tulis });
+console.log(`kuis ${kz.soal} soal ${Math.round(kz.byte / 1024)} KB`);
 const { RIWAYAT } = await muat("yangbaru").catch(() => ({ RIWAYAT: riwayatTeks() }));
 tulis("yang-baru", RIWAYAT.map(({ v, tgl, staf, wali }) => ({ v, tgl, staf: staf || [], wali: wali || [] })));
 console.log(`tajwid ${tj.bab} bab ${Math.round(tj.byte / 1024)} KB`);

@@ -198,6 +198,9 @@ class Data {
     await _tulisSesi({'jenis': 'staff', 'u': u, 'h': sidikBaru, 'sid': aktif!.id}, 'Sesi belum bisa diperbarui. Masuk lagi dengan sandi baru.');
   }
 
+  /// Nomor acak HP ini di Firebase (bukan id akun atau santri).
+  static String get uid => Toko.i._uji ? 'uji' : FirebaseAuth.instance.currentUser?.uid ?? '';
+
   static final _foto = <String, Future<String?>>{};
 
   /// Foto profil: id staf, atau "s_<id santri>". Dibaca sekali per foto.

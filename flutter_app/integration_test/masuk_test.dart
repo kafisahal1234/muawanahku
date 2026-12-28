@@ -20,6 +20,7 @@ import 'package:muawanahqu/layar_silabus.dart';
 import 'package:muawanahqu/layar_tahsin.dart';
 import 'package:muawanahqu/layar_wali.dart';
 import 'package:muawanahqu/main.dart' as app;
+import 'package:muawanahqu/tema.dart';
 
 void main() {
   final ikat = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -83,19 +84,27 @@ void main() {
   }
 
   /// Buka satu layar di atas Beranda dengan data dan aturan sungguhan, potret, lalu kembali.
+  final gagal = <String>[];
+
   Future<void> lihat(WidgetTester t, String nama, Widget layar, {String? ada}) async {
-    final nav = Navigator.of(t.element(find.byKey(const Key('nama')).first));
-    nav.push(MaterialPageRoute<void>(builder: (_) => layar));
-    for (var i = 0; i < 6; i++) {
-      await t.pump(const Duration(milliseconds: 100));
+    final nav = t.state<NavigatorState>(find.byType(Navigator).first);
+    try {
+      nav.push(MaterialPageRoute<void>(builder: (_) => layar));
+      for (var i = 0; i < 6; i++) {
+        await t.pump(const Duration(milliseconds: 100));
+      }
+      for (var i = 0; i < 300 && find.byType(CircularProgressIndicator).evaluate().isNotEmpty; i++) {
+        await t.pump(const Duration(milliseconds: 100));
+      }
+      expect(find.textContaining('belum bisa dimuat'), findsNothing, reason: nama);
+      if (ada != null) expect(find.textContaining(ada), findsWidgets, reason: nama);
+      await gambar(t, nama);
+    } catch (e) {
+      debugPrint('BAGIAN GAGAL [$nama]: $e');
+      gagal.add('$nama: ${'$e'.split('\n').take(6).join(' | ')}');
+      await gambar(t, 'gagal-$nama').catchError((_) {});
     }
-    for (var i = 0; i < 300 && find.byType(CircularProgressIndicator).evaluate().isNotEmpty; i++) {
-      await t.pump(const Duration(milliseconds: 100));
-    }
-    expect(find.textContaining('belum bisa dimuat'), findsNothing, reason: nama);
-    if (ada != null) expect(find.textContaining(ada), findsWidgets, reason: nama);
-    await gambar(t, nama);
-    nav.pop();
+    nav.popUntil((r) => r.isFirst);
     for (var i = 0; i < 6; i++) {
       await t.pump(const Duration(milliseconds: 100));
     }
@@ -115,24 +124,6 @@ void main() {
     await isi(t, 'yudistira', 'yudistira-uji');
     await tunggu(t, find.byKey(const Key('nama')));
     expect(find.text('Kesantrian'), findsOneWidget);
-    // Angka merah dan "Tugas hari ini" sama dengan web untuk akun ini (Senin 11 Jan 2027).
-    await tunggu(t, find.byKey(const Key('tugas')));
-    expect(find.text('1 dari 7 selesai'), findsOneWidget);
-    expect(angka('Tahfidz', '9'), findsOneWidget);
-    expect(find.byKey(const Key('angka-Asrama Saya')), findsOneWidget);
-    expect(angka('Laporan', '4'), findsOneWidget);
-    await gambar(t, '2-beranda-staf');
-    // ukuran sentuh dan label tombol mengikuti pedoman Flutter
-    final semantik = t.ensureSemantics();
-    await expectLater(t, meetsGuideline(labeledTapTargetGuideline));
-    semantik.dispose();
-    await t.tap(find.textContaining('Jadwal lengkap'));
-    await tunggu(t, find.text('Tutup'));
-    await gambar(t, '2f-jadwal-sholat');
-    await t.tap(find.text('Tutup'));
-    for (var i = 0; i < 6; i++) {
-      await t.pump(const Duration(milliseconds: 100));
-    }
     Future<void> geser(Finder f, double dy) async {
       for (var i = 0; i < 12 && f.hitTestable().evaluate().isEmpty; i++) {
         await t.drag(find.byKey(const Key('beranda')), Offset(0, dy));
@@ -140,328 +131,392 @@ void main() {
       }
     }
 
-    await geser(find.byKey(const Key('tugas-semua')), -150);
-    await t.tap(find.byKey(const Key('tugas-semua')));
-    await t.pump(const Duration(milliseconds: 300));
-    await geser(find.text('Izin santri'), -150);
-    await gambar(t, '2b-beranda-tugas');
-    await geser(find.byKey(const Key('hari-ini')), -200);
-    expect(find.text("Baca di Al-Qur'an"), findsOneWidget);
-    await gambar(t, '2d-beranda-hari-ini');
-    final tabArtikel = find.descendant(of: find.byKey(const Key('kajian')), matching: find.text('Artikel'));
-    await geser(tabArtikel, -200);
-    await t.tap(tabArtikel);
-    await t.pump(const Duration(milliseconds: 300));
-    await geser(find.text('Artikel contoh untuk uji'), -150);
-    await gambar(t, '2e-beranda-kajian');
-    await geser(find.byKey(const Key('atur')), 300);
-    await t.tap(find.byKey(const Key('atur')));
-    await tunggu(t, find.byKey(const Key('simpan-menu')));
-    await gambar(t, '2c-atur');
-    await t.tap(find.byKey(const Key('lepas-Rapor')));
-    await t.pump(const Duration(milliseconds: 300));
-    await t.tap(find.byKey(const Key('simpan-menu')));
-    await tunggu(t, find.text('Menu'));
-    for (var i = 0; i < 8; i++) {
-      await t.pump(const Duration(milliseconds: 100));
+    Future<bool> ditolak(Future<Object?> Function() f) async {
+      try {
+        await f();
+        return false;
+      } on FirebaseException catch (e) {
+        return e.code == 'permission-denied';
+      }
     }
-    expect(find.text('Rapor'), findsNothing);
+
+    const server = GetOptions(source: Source.server);
+    final db = FirebaseFirestore.instance, kini = DateTime.now().millisecondsSinceEpoch;
+    final santri = find.byWidgetPredicate((w) => w.key is ValueKey<String> && (w.key! as ValueKey<String>).value.startsWith('santri-'));
+
+    // Satu bagian yang gagal dicatat lalu dilewati (kembali ke Beranda), supaya sekali uji menunjukkan semua yang perlu diperbaiki.
+    Future<void> bagian(String nama, Future<void> Function() isinya) async {
+      try {
+        await isinya();
+      } catch (e, s) {
+        final di = RegExp(r'masuk_test\.dart:(\d+)').allMatches('$s').map((m) => m.group(1)).toSet().join(' < ');
+        final teks = 'BAGIAN GAGAL [$nama] baris $di: ${'$e'.split('\n').take(6).join(' | ')}';
+        debugPrint(teks);
+        gagal.add(teks);
+        await gambar(t, 'gagal-$nama').catchError((_) {});
+        FocusManager.instance.primaryFocus?.unfocus();
+        t.state<NavigatorState>(find.byType(Navigator).first).popUntil((r) => r.isFirst);
+        for (var i = 0; i < 12; i++) {
+          await t.pump(const Duration(milliseconds: 100));
+        }
+      }
+    }
+
+    // Angka merah dan "Tugas hari ini" sama dengan web untuk akun ini (Senin 11 Jan 2027).
+    await bagian('beranda', () async {
+      await tunggu(t, find.byKey(const Key('tugas')));
+      expect(find.text('1 dari 7 selesai'), findsOneWidget);
+      expect(angka('Tahfidz', '9'), findsOneWidget);
+      expect(find.byKey(const Key('angka-Asrama Saya')), findsOneWidget);
+      expect(angka('Laporan', '4'), findsOneWidget);
+      await gambar(t, '2-beranda-staf');
+      // ukuran sentuh dan label tombol mengikuti pedoman Flutter
+      final semantik = t.ensureSemantics();
+      await expectLater(t, meetsGuideline(labeledTapTargetGuideline));
+      semantik.dispose();
+      await t.tap(find.textContaining('Jadwal lengkap'));
+      await tunggu(t, find.byKey(const Key('kembali')));
+      await gambar(t, '2f-jadwal-sholat');
+      await kembali(t);
+      for (var i = 0; i < 8; i++) {
+        await t.pump(const Duration(milliseconds: 100));
+      }
+
+      await geser(find.byKey(const Key('tugas-semua')), -150);
+      await t.tap(find.byKey(const Key('tugas-semua')));
+      await t.pump(const Duration(milliseconds: 300));
+      await geser(find.text('Izin santri'), -150);
+      await gambar(t, '2b-beranda-tugas');
+      await geser(find.byKey(const Key('hari-ini')), -200);
+      expect(find.text("Baca di Al-Qur'an"), findsOneWidget);
+      await gambar(t, '2d-beranda-hari-ini');
+      final tabArtikel = find.descendant(of: find.byKey(const Key('kajian')), matching: find.text('Artikel'));
+      await geser(tabArtikel, -200);
+      await t.tap(tabArtikel);
+      await t.pump(const Duration(milliseconds: 300));
+      await geser(find.text('Artikel contoh untuk uji'), -150);
+      await gambar(t, '2e-beranda-kajian');
+      await geser(find.byKey(const Key('atur')), 300);
+      await t.tap(find.byKey(const Key('atur')));
+      await tunggu(t, find.byKey(const Key('simpan-menu')));
+      await gambar(t, '2c-atur');
+      await t.tap(find.byKey(const Key('lepas-Rapor')));
+      await t.pump(const Duration(milliseconds: 300));
+      await t.tap(find.byKey(const Key('simpan-menu')));
+      await tunggu(t, find.text('Menu'));
+      for (var i = 0; i < 8; i++) {
+        await t.pump(const Duration(milliseconds: 100));
+      }
+      expect(find.text('Rapor'), findsNothing);
+    });
 
     // Absen halaqah: isian awal dari izin, satu santri alpa, simpan, lalu baca dokumennya.
-    await t.tap(find.text('Tahfidz'));
-    await tunggu(t, find.text('Absen Halaqah'));
-    await t.tap(find.text('Absen Halaqah'));
-    await tunggu(t, find.byKey(const Key('simpan')));
-    expect(find.textContaining('sedang izin'), findsOneWidget);
-    final pertama = find.byWidgetPredicate((w) => w.key is ValueKey<String> && (w.key! as ValueKey<String>).value.endsWith('-A')).first;
-    await t.tap(pertama);
-    await gambar(t, '4-absen');
-    await t.tap(find.byKey(const Key('simpan')));
-    await tunggu(t, find.byKey(const Key('sudah')));
-    final dok = (await FirebaseFirestore.instance.collection('mk_absenHalaqah').doc('h1_2027-01-11_Shubuh').get()).data()!;
-    expect(dok.keys.toSet(), {'halaqah', 'tanggal', 'sesi', 'status', 'guru', 'ts'});
-    expect(dok['guru'], 'yudistira');
-    expect((dok['status'] as Map).values.where((v) => v == 'A'), hasLength(1));
-    expect((dok['status'] as Map).values.where((v) => v == 'I'), hasLength(1));
-    await gambar(t, '5-absen-tersimpan');
-    await kembali(t);
-    await tunggu(t, find.text('Menu Tahfidz'));
-    await gambar(t, '6-tahfidz');
+    await bagian('absen', () async {
+      await t.tap(find.text('Tahfidz'));
+      await tunggu(t, find.text('Absen Halaqah'));
+      await t.tap(find.text('Absen Halaqah'));
+      await tunggu(t, find.byKey(const Key('simpan')));
+      expect(find.textContaining('sedang izin'), findsOneWidget);
+      final pertama = find.byWidgetPredicate((w) => w.key is ValueKey<String> && (w.key! as ValueKey<String>).value.endsWith('-A')).first;
+      await t.tap(pertama);
+      await gambar(t, '4-absen');
+      await t.tap(find.byKey(const Key('simpan')));
+      await tunggu(t, find.byKey(const Key('sudah')));
+      final dok = (await FirebaseFirestore.instance.collection('mk_absenHalaqah').doc('h1_2027-01-11_Shubuh').get()).data()!;
+      expect(dok.keys.toSet(), {'halaqah', 'tanggal', 'sesi', 'status', 'guru', 'ts'});
+      expect(dok['guru'], 'yudistira');
+      expect((dok['status'] as Map).values.where((v) => v == 'A'), hasLength(1));
+      expect((dok['status'] as Map).values.where((v) => v == 'I'), hasLength(1));
+      await gambar(t, '5-absen-tersimpan');
+      await kembali(t);
+      await tunggu(t, find.text('Menu Tahfidz'));
+      await gambar(t, '6-tahfidz');
+    });
 
     // Ziyadah: santri pertama setor 10 baris, lalu baca dokumennya.
-    await t.tap(find.byKey(const Key('menu-Ziyadah')));
-    final santri = find.byWidgetPredicate((w) => w.key is ValueKey<String> && (w.key! as ValueKey<String>).value.startsWith('santri-'));
-    await tunggu(t, santri);
-    await gambar(t, '7-ziyadah-daftar');
-    await t.tap(santri.first);
-    await tunggu(t, find.byKey(const Key('baris')));
-    await t.enterText(find.descendant(of: find.byKey(const Key('baris')), matching: find.byType(TextField)), '10');
-    FocusManager.instance.primaryFocus?.unfocus();
-    await gambar(t, '8-ziyadah-input');
-    await t.tap(find.byKey(const Key('simpan')));
-    await tunggu(t, find.byKey(const Key('ya')));
-    await t.tap(find.byKey(const Key('ya')));
-    await tunggu(t, find.text('Sudah setor (1)'));
-    final z = (await FirebaseFirestore.instance.collection('mk_setoran').where('jenis', isEqualTo: 'ziyadah').where('tanggal', isEqualTo: '2027-01-11').get()).docs.single;
-    expect(z.id.startsWith('z'), isTrue);
-    expect(z.data().keys.toSet(), {'santri', 'jenis', 'tanggal', 'sesi', 'juz', 'sebelum', 'sesudah', 'baris', 'salah', 'nilai', 'lulus', 'guru', 'ts'});
-    expect(z['baris'], 10);
-    expect((z['sesudah'] as int) - (z['sebelum'] as int), 10);
-    expect(z['guru'], 'yudistira');
-    await kembali(t);
-    await tunggu(t, find.text('Menu Tahfidz'));
+    await bagian('ziyadah', () async {
+      await t.tap(find.byKey(const Key('menu-Ziyadah')));
+      await tunggu(t, santri);
+      await gambar(t, '7-ziyadah-daftar');
+      await t.tap(santri.first);
+      await tunggu(t, find.byKey(const Key('baris')));
+      await t.enterText(find.descendant(of: find.byKey(const Key('baris')), matching: find.byType(TextField)), '10');
+      FocusManager.instance.primaryFocus?.unfocus();
+      await gambar(t, '8-ziyadah-input');
+      await t.tap(find.byKey(const Key('simpan')));
+      await tunggu(t, find.byKey(const Key('ya')));
+      await t.tap(find.byKey(const Key('ya')));
+      await tunggu(t, find.text('Sudah setor (1)'));
+      final z = (await FirebaseFirestore.instance.collection('mk_setoran').where('jenis', isEqualTo: 'ziyadah').where('tanggal', isEqualTo: '2027-01-11').get()).docs.single;
+      expect(z.id.startsWith('z'), isTrue);
+      expect(z.data().keys.toSet(), {'santri', 'jenis', 'tanggal', 'sesi', 'juz', 'sebelum', 'sesudah', 'baris', 'salah', 'nilai', 'lulus', 'guru', 'ts'});
+      expect(z['baris'], 10);
+      expect((z['sesudah'] as int) - (z['sebelum'] as int), 10);
+      expect(z['guru'], 'yudistira');
+      await kembali(t);
+      await tunggu(t, find.text('Menu Tahfidz'));
+    });
 
     // Murojaah: simpan isian bawaan untuk santri pertama.
-    await t.tap(find.byKey(const Key('menu-Murojaah')));
-    await tunggu(t, santri);
-    await t.tap(santri.first);
-    await tunggu(t, find.byKey(const Key('simpan')));
-    await gambar(t, '9-murojaah');
-    await t.ensureVisible(find.byKey(const Key('simpan')));
-    await t.pump(const Duration(milliseconds: 300));
-    await t.tap(find.byKey(const Key('simpan')));
-    await tunggu(t, find.textContaining('Sudah setor ('));
-    final m = (await FirebaseFirestore.instance.collection('mk_setoran').where('jenis', isEqualTo: 'murojaah').get()).docs.single;
-    expect(m.data().keys.toSet(), {'santri', 'jenis', 'tanggal', 'sesi', 'juz', 'halDari', 'halSampai', 'salah', 'nilai', 'lulus', 'guru', 'ts'});
-    // Koreksi: ubah murojaah tadi jadi satu kesalahan, lalu hapus. Keduanya tercatat di riwayat perubahan (mk_log).
-    final sudah = find.byWidgetPredicate((w) => w.key is ValueKey<String> && (w.key! as ValueKey<String>).value.startsWith('sudah-'));
-    await tunggu(t, sudah);
-    await t.ensureVisible(sudah.first);
-    await t.pump(const Duration(milliseconds: 300));
-    await t.tap(sudah.first);
-    final riwayat = find.byWidgetPredicate((w) => w.key is ValueKey<String> && (w.key! as ValueKey<String>).value.startsWith('riwayat-'));
-    Future<void> bukaRiwayat() async {
+    await bagian('murojaah', () async {
+      await t.tap(find.byKey(const Key('menu-Murojaah')));
+      await tunggu(t, santri);
+      await t.tap(santri.first);
       await tunggu(t, find.byKey(const Key('simpan')));
-      for (var i = 0; i < 8 && riwayat.hitTestable().evaluate().isEmpty; i++) {
-        await t.drag(find.byType(ListView).last, const Offset(0, -250));
-        await t.pump(const Duration(milliseconds: 300));
+      await gambar(t, '9-murojaah');
+      await t.ensureVisible(find.byKey(const Key('simpan')));
+      await t.pump(const Duration(milliseconds: 300));
+      await t.tap(find.byKey(const Key('simpan')));
+      await tunggu(t, find.textContaining('Sudah setor ('));
+      final m = (await FirebaseFirestore.instance.collection('mk_setoran').where('jenis', isEqualTo: 'murojaah').get()).docs.single;
+      expect(m.data().keys.toSet(), {'santri', 'jenis', 'tanggal', 'sesi', 'juz', 'halDari', 'halSampai', 'salah', 'nilai', 'lulus', 'guru', 'ts'});
+      // Koreksi: ubah murojaah tadi jadi satu kesalahan, lalu hapus. Keduanya tercatat di riwayat perubahan (mk_log).
+      final sudah = find.byWidgetPredicate((w) => w.key is ValueKey<String> && (w.key! as ValueKey<String>).value.startsWith('sudah-'));
+      await tunggu(t, sudah);
+      await t.ensureVisible(sudah.first);
+      await t.pump(const Duration(milliseconds: 300));
+      await t.tap(sudah.first);
+      final riwayat = find.byWidgetPredicate((w) => w.key is ValueKey<String> && (w.key! as ValueKey<String>).value.startsWith('riwayat-'));
+      Future<void> bukaRiwayat() async {
+        await tunggu(t, find.byKey(const Key('simpan')));
+        for (var i = 0; i < 8 && riwayat.hitTestable().evaluate().isEmpty; i++) {
+          await t.drag(find.byType(ListView).last, const Offset(0, -250));
+          await t.pump(const Duration(milliseconds: 300));
+        }
+        await t.tap(riwayat.first);
+        await tunggu(t, find.byKey(const Key('koreksi-hapus')));
+        await t.pump(const Duration(milliseconds: 400));
       }
-      await t.tap(riwayat.first);
-      await tunggu(t, find.byKey(const Key('koreksi-hapus')));
-      await t.pump(const Duration(milliseconds: 400));
-    }
 
-    await bukaRiwayat();
-    await gambar(t, '9b-koreksi');
-    await t.tap(find.byKey(const Key('koreksi-ubah')));
-    await tunggu(t, find.text('Koreksi Murojaah'));
-    await tunggu(t, find.byKey(const Key('salah')));
-    await t.enterText(find.descendant(of: find.byKey(const Key('salah')), matching: find.byType(TextField)), '1');
-    FocusManager.instance.primaryFocus?.unfocus();
-    await t.pump(const Duration(milliseconds: 600));
-    await tunggu(t, find.byKey(const Key('simpan')));
-    await t.ensureVisible(find.byKey(const Key('simpan')));
-    await t.pump(const Duration(milliseconds: 300));
-    await t.tap(find.byKey(const Key('simpan')));
-    await tunggu(t, find.text('Input Murojaah'));
-    final koreksi = (await FirebaseFirestore.instance.collection('mk_setoran').where('jenis', isEqualTo: 'murojaah').get()).docs.single;
-    expect(koreksi['salah'], 1);
-    expect(koreksi['ts'], m['ts']);
-    expect((koreksi['diubah'] as Map)['oleh'], 'yudistira');
-    // tunggu layar selesai membaca ulang (nilai jadi 97)
-    await tunggu(t, find.text('Lulus · 97'));
-    await bukaRiwayat();
-    await t.tap(find.byKey(const Key('koreksi-hapus')));
-    await tunggu(t, find.byKey(const Key('ya')));
-    await t.tap(find.byKey(const Key('ya')));
-    await tunggu(t, find.text('Belum ada murojaah.'));
-    expect((await FirebaseFirestore.instance.collection('mk_setoran').where('jenis', isEqualTo: 'murojaah').get()).docs, isEmpty);
-    final log = (await FirebaseFirestore.instance.collection('mk_log').where('col', isEqualTo: 'setoran').get()).docs;
-    expect(log.map((d) => d['aksi']).toSet(), {'ubah', 'hapus'});
-    expect(log.firstWhere((d) => d['aksi'] == 'hapus')['data'], isNotNull);
-    await kembali(t);
-    await tunggu(t, santri);
-    await kembali(t);
-    await tunggu(t, find.text('Menu Tahfidz'));
-    await kembali(t);
-    // Kembali ke Beranda: angka dan tugas dibaca ulang (absen Shubuh sudah diisi, satu santri sudah setor).
-    await tunggu(t, find.text('2 dari 7 selesai'));
-    expect(angka('Tahfidz', '8'), findsOneWidget);
-
-    // Absen cepat dari bilah tugas: satu alpa, simpan, baca dokumennya.
-    await t.tap(find.byKey(const Key('bilah-aksi')));
-    await tunggu(t, find.byKey(const Key('lembar-simpan')));
-    // tunggu lembar selesai naik, supaya ketukan tidak meleset
-    for (var i = 0; i < 10; i++) {
-      await t.pump(const Duration(milliseconds: 100));
-    }
-    await t.tap(find.byWidgetPredicate((w) => w.key is ValueKey<String> && (w.key! as ValueKey<String>).value.startsWith('lembar-') && (w.key! as ValueKey<String>).value.endsWith('-A')).first);
-    await gambar(t, '2g-lembar-absen');
-    await t.tap(find.byKey(const Key('lembar-simpan')));
-    await tunggu(t, find.text('3 dari 7 selesai'));
-    final dhuha = (await FirebaseFirestore.instance.collection('mk_absenHalaqah').doc('h1_2027-01-11_Dhuha').get()).data()!;
-    expect(dhuha.keys.toSet(), {'halaqah', 'tanggal', 'sesi', 'status', 'guru', 'ts'});
-    expect((dhuha['status'] as Map).values.where((v) => v == 'A'), hasLength(1));
-    await gambar(t, '2h-sesudah-simpan');
-
-    // Infaq: isi nominal dan nama, kirim konfirmasi (diterima aturan database).
-    ScaffoldMessenger.of(t.element(find.byKey(const Key('beranda')))).clearSnackBars();
-    await t.pump(const Duration(milliseconds: 500));
-    await geser(find.byKey(const Key('infaq')), 250);
-    await t.tap(find.byKey(const Key('infaq')));
-    await tunggu(t, find.byKey(const Key('infaq-nominal')));
-    await gambar(t, '10-infaq');
-    await t.enterText(find.byKey(const Key('infaq-nominal')), '50000');
-    Future<void> gulirKe(Key k) async {
-      await t.scrollUntilVisible(find.byKey(k), 200, scrollable: find.descendant(of: find.byKey(const ValueKey('daftar-infaq-pilih')), matching: find.byType(Scrollable)).first);
-      await t.pump(const Duration(milliseconds: 300));
-    }
-
-    await gulirKe(const Key('infaq-nama'));
-    await t.enterText(find.byKey(const Key('infaq-nama')), 'Hamba Uji');
-    FocusManager.instance.primaryFocus?.unfocus();
-    await t.pump(const Duration(milliseconds: 600));
-    await gulirKe(const Key('infaq-lanjut'));
-    await t.tap(find.byKey(const Key('infaq-lanjut')));
-    await tunggu(t, find.byKey(const Key('infaq-simpan-gambar')));
-    await gambar(t, '10b-infaq-qris');
-    await t.scrollUntilVisible(find.byKey(const Key('infaq-kirim')), 250, scrollable: find.descendant(of: find.byKey(const ValueKey('daftar-infaq-bayar')), matching: find.byType(Scrollable)).first);
-    await t.pump(const Duration(milliseconds: 300));
-    await t.tap(find.byKey(const Key('infaq-kirim')));
-    await tunggu(t, find.byKey(const Key('infaq-selesai')));
-    await t.tap(find.byKey(const Key('infaq-selesai')));
-    await tunggu(t, find.byKey(const Key('nama')));
-
-    // Asrama Saya: isi mutaba'ah, koreksi, hapus (tercatat di mk_log), lalu centang ceklis.
-    ScaffoldMessenger.of(t.element(find.byKey(const Key('beranda')))).clearSnackBars();
-    await geser(find.text('Asrama Saya'), 250);
-    await t.tap(find.text('Asrama Saya'));
-    await tunggu(t, find.byKey(const Key("menu-Mutaba'ah")));
-    await gambar(t, '11-asrama');
-    await t.tap(find.byKey(const Key("menu-Mutaba'ah")));
-    await tunggu(t, find.byKey(const Key('mut-simpan')));
-    await gambar(t, '11b-mutabaah');
-    await t.tap(find.byKey(const Key('mut-simpan')));
-    await tunggu(t, find.textContaining('tersimpan'));
-    final mut = (await FirebaseFirestore.instance.collection('mk_mutabaah').where('tanggal', isEqualTo: '2027-01-11').get()).docs.single;
-    expect(mut.data().keys.toSet(), {'santri', 'tanggal', 'ibadah', 'adab', 'guru', 'ts'});
-    ScaffoldMessenger.of(t.element(find.byKey(const Key('mut-daftar')))).clearSnackBars();
-    await t.pump(const Duration(milliseconds: 500));
-    await t.tap(find.byKey(Key('mut-${mut['santri']}')));
-    await tunggu(t, find.byKey(const Key('mut-sudah')));
-    Future<void> gulirMut(Key k) async {
-      await t.scrollUntilVisible(find.byKey(k), 250, scrollable: find.descendant(of: find.byKey(const Key('mut-daftar')), matching: find.byType(Scrollable)).first);
-      await t.pump(const Duration(milliseconds: 300));
-    }
-
-    await gulirMut(const Key('mut-ubah'));
-    await t.tap(find.byKey(const Key('mut-ubah')));
-    await tunggu(t, find.byKey(const Key('mut-simpan')));
-    await t.tap(find.byKey(const Key('mut-simpan')));
-    await tunggu(t, find.text("Mutaba'ah diperbarui"));
-    ScaffoldMessenger.of(t.element(find.byKey(const Key('mut-daftar')))).clearSnackBars();
-    await t.pump(const Duration(milliseconds: 500));
-    await gulirMut(const Key('mut-hapus'));
-    await t.tap(find.byKey(const Key('mut-hapus')));
-    await tunggu(t, find.byKey(const Key('ya')));
-    await t.tap(find.byKey(const Key('ya')));
-    await tunggu(t, find.text("Mutaba'ah dihapus"));
-    expect((await FirebaseFirestore.instance.collection('mk_mutabaah').where('tanggal', isEqualTo: '2027-01-11').get()).docs, isEmpty);
-    final logMut = (await FirebaseFirestore.instance.collection('mk_log').where('col', isEqualTo: 'mutabaah').get()).docs;
-    expect(logMut.map((d) => d['aksi']).toSet(), {'ubah', 'hapus'});
-    await kembali(t);
-    await tunggu(t, find.byKey(const Key('menu-Ceklis Musyrif')));
-    await t.tap(find.byKey(const Key('menu-Ceklis Musyrif')));
-    await tunggu(t, find.byKey(const Key('ceklis-bangun')));
-    await t.tap(find.byKey(const Key('ceklis-bangun')));
-    await tunggu(t, find.text('Tersimpan'));
-    await gambar(t, '11c-ceklis');
-    final kh = (await FirebaseFirestore.instance.collection('mk_khidmah').doc('yudistira_2027-01-11').get()).data()!;
-    expect(kh.keys.toSet(), {'musyrif', 'asrama', 'tanggal', 'cek', 'ts', 'ubah'});
-    expect(kh['cek'], contains('bangun'));
-    await kembali(t);
-    await tunggu(t, find.byKey(const Key("menu-Mutaba'ah")));
-    await kembali(t);
-    await tunggu(t, find.byKey(const Key('nama')));
-
-    // Mapel: absen kelas di luar jadwal, koreksi (tercatat), lalu jurnal.
-    final mapel = find.textContaining(RegExp(r'^Mapel '));
-    if (mapel.evaluate().isEmpty) {
-      await geser(find.text('Lainnya'), 250);
-      await t.tap(find.text('Lainnya'));
-      await t.pump(const Duration(milliseconds: 500));
-    }
-    await geser(mapel.first, -150);
-    await t.tap(mapel.first);
-    await tunggu(t, find.byKey(const Key('menu-Absen Kelas')));
-    await gambar(t, '12-mapel');
-    await t.tap(find.byKey(const Key('menu-Absen Kelas')));
-    await tunggu(t, find.byKey(const Key('kelas-8')));
-    await t.tap(find.byKey(const Key('kelas-8')));
-    await tunggu(t, find.byKey(const Key('kelas-simpan')));
-    await gambar(t, '12b-absen-kelas');
-    await t.tap(find.byKey(const Key('kelas-simpan')));
-    await tunggu(t, find.byKey(const Key('kelas-sudah')));
-    var kelas = (await FirebaseFirestore.instance.collection('mk_absenKelas').get()).docs.single;
-    expect(kelas.data().keys.toSet(), {'jadwal', 'kelas', 'mapel', 'guru', 'tanggal', 'status', 'materi', 'target', 'ts'});
-    ScaffoldMessenger.of(t.element(find.byKey(const Key('kelas-sudah')))).clearSnackBars();
-    await t.pump(const Duration(milliseconds: 500));
-    await t.ensureVisible(find.byKey(const Key('isi-jurnal')));
-    await t.pump(const Duration(milliseconds: 300));
-    await t.tap(find.byKey(const Key('isi-jurnal')));
-    await tunggu(t, find.byKey(const Key('jurnal-materi')));
-    await t.enterText(find.byKey(const Key('jurnal-materi')), 'Materi uji');
-    FocusManager.instance.primaryFocus?.unfocus();
-    await t.pump(const Duration(milliseconds: 600));
-    await t.scrollUntilVisible(find.byKey(const Key('jurnal-simpan')), 250, scrollable: find.descendant(of: find.byKey(const Key('jurnal-daftar')), matching: find.byType(Scrollable)).first);
-    await t.pump(const Duration(milliseconds: 300));
-    await t.tap(find.byKey(const Key('jurnal-simpan')));
-    await tunggu(t, find.byKey(const Key('kelas-sudah'))); // kembali ke absen sesudah jurnal tersimpan
-    await t.pump(const Duration(milliseconds: 500));
-    kelas = (await FirebaseFirestore.instance.collection('mk_absenKelas').get()).docs.single;
-    expect(kelas['materi'], 'Materi uji');
-    expect((kelas['status'] as Map), isNotEmpty);
-    await kembali(t);
-    await tunggu(t, find.byKey(const Key('kelas-8')));
-    await kembali(t);
-    await tunggu(t, find.byKey(const Key('menu-Absen Kelas')));
-
-    // Izin guru: ajukan, ubah, hapus; ubah dan hapus tercatat di mk_log.
-    await t.tap(find.text('Izin Guru'));
-    await tunggu(t, find.text('Belum ada izin.'));
-    final daftarIzin = find.descendant(of: find.byKey(const Key('izin-daftar')), matching: find.byType(Scrollable)).first;
-    Future<void> simpanIzin(String alasan) async {
-      await t.enterText(find.byKey(const Key('izin-alasan')), alasan);
+      await bukaRiwayat();
+      await gambar(t, '9b-koreksi');
+      await t.tap(find.byKey(const Key('koreksi-ubah')));
+      await tunggu(t, find.text('Koreksi Murojaah'));
+      await tunggu(t, find.byKey(const Key('salah')));
+      await t.enterText(find.descendant(of: find.byKey(const Key('salah')), matching: find.byType(TextField)), '1');
       FocusManager.instance.primaryFocus?.unfocus();
       await t.pump(const Duration(milliseconds: 600));
-      await t.scrollUntilVisible(find.byKey(const Key('izin-simpan')), 200, scrollable: daftarIzin);
+      await tunggu(t, find.byKey(const Key('simpan')));
+      await t.ensureVisible(find.byKey(const Key('simpan')));
       await t.pump(const Duration(milliseconds: 300));
-      await t.tap(find.byKey(const Key('izin-simpan')));
-      await t.pump(const Duration(seconds: 2));
-      ScaffoldMessenger.of(t.element(find.byKey(const Key('izin-daftar')))).clearSnackBars();
+      await t.tap(find.byKey(const Key('simpan')));
+      await tunggu(t, find.text('Input Murojaah'));
+      final koreksi = (await FirebaseFirestore.instance.collection('mk_setoran').where('jenis', isEqualTo: 'murojaah').get()).docs.single;
+      expect(koreksi['salah'], 1);
+      expect(koreksi['ts'], m['ts']);
+      expect((koreksi['diubah'] as Map)['oleh'], 'yudistira');
+      // tunggu layar selesai membaca ulang (nilai jadi 97)
+      await tunggu(t, find.text('Lulus · 97'));
+      await bukaRiwayat();
+      await t.tap(find.byKey(const Key('koreksi-hapus')));
+      await tunggu(t, find.byKey(const Key('ya')));
+      await t.tap(find.byKey(const Key('ya')));
+      await tunggu(t, find.text('Belum ada murojaah.'));
+      expect((await FirebaseFirestore.instance.collection('mk_setoran').where('jenis', isEqualTo: 'murojaah').get()).docs, isEmpty);
+      final log = (await FirebaseFirestore.instance.collection('mk_log').where('col', isEqualTo: 'setoran').get()).docs;
+      expect(log.map((d) => d['aksi']).toSet(), {'ubah', 'hapus'});
+      expect(log.firstWhere((d) => d['aksi'] == 'hapus')['data'], isNotNull);
+      await kembali(t);
+      await tunggu(t, santri);
+      await kembali(t);
+      await tunggu(t, find.text('Menu Tahfidz'));
+      await kembali(t);
+      // Kembali ke Beranda: angka dan tugas dibaca ulang (absen Shubuh sudah diisi, satu santri sudah setor).
+      await tunggu(t, find.text('2 dari 7 selesai'));
+      expect(angka('Tahfidz', '8'), findsOneWidget);
+    });
+
+    // Absen cepat dari bilah tugas: satu alpa, simpan, baca dokumennya.
+    await bagian('absen-cepat', () async {
+      await t.tap(find.byKey(const Key('bilah-aksi')));
+      await tunggu(t, find.byKey(const Key('lembar-simpan')));
+      // tunggu lembar selesai naik, supaya ketukan tidak meleset
+      for (var i = 0; i < 10; i++) {
+        await t.pump(const Duration(milliseconds: 100));
+      }
+      await t.tap(find.byWidgetPredicate((w) => w.key is ValueKey<String> && (w.key! as ValueKey<String>).value.startsWith('lembar-') && (w.key! as ValueKey<String>).value.endsWith('-A')).first);
+      await gambar(t, '2g-lembar-absen');
+      await t.tap(find.byKey(const Key('lembar-simpan')));
+      await tunggu(t, find.text('3 dari 7 selesai'));
+      final dhuha = (await FirebaseFirestore.instance.collection('mk_absenHalaqah').doc('h1_2027-01-11_Dhuha').get()).data()!;
+      expect(dhuha.keys.toSet(), {'halaqah', 'tanggal', 'sesi', 'status', 'guru', 'ts'});
+      expect((dhuha['status'] as Map).values.where((v) => v == 'A'), hasLength(1));
+      await gambar(t, '2h-sesudah-simpan');
+    });
+
+    // Infaq: isi nominal dan nama, kirim konfirmasi (diterima aturan database).
+    await bagian('infaq', () async {
+      ScaffoldMessenger.of(t.element(find.byKey(const Key('beranda')))).clearSnackBars();
       await t.pump(const Duration(milliseconds: 500));
-    }
-    Future<void> pilihIzin(String kunci) async {
-      final butir = find.textContaining('· ketuk untuk ubah/hapus');
-      await t.scrollUntilVisible(butir, 200, scrollable: daftarIzin);
-      await t.pump(const Duration(milliseconds: 300));
-      await t.tap(butir);
-      await tunggu(t, find.byKey(Key(kunci)));
-      await t.pump(const Duration(milliseconds: 500));
-      await t.tap(find.byKey(Key(kunci)));
+      await geser(find.byKey(const Key('infaq')), 250);
+      await t.tap(find.byKey(const Key('infaq')));
+      await tunggu(t, find.byKey(const Key('infaq-nominal')));
+      await gambar(t, '10-infaq');
+      await t.enterText(find.byKey(const Key('infaq-nominal')), '50000');
+      Future<void> gulirKe(Key k) async {
+        await t.scrollUntilVisible(find.byKey(k), 200, scrollable: find.descendant(of: find.byKey(const ValueKey('daftar-infaq-pilih')), matching: find.byType(Scrollable)).first);
+        await t.pump(const Duration(milliseconds: 300));
+      }
+
+      await gulirKe(const Key('infaq-nama'));
+      await t.enterText(find.byKey(const Key('infaq-nama')), 'Hamba Uji');
+      FocusManager.instance.primaryFocus?.unfocus();
       await t.pump(const Duration(milliseconds: 600));
-    }
-    await simpanIzin('Izin contoh');
-    var izinGuru = (await FirebaseFirestore.instance.collection('mk_izinGuru').where('alasan', isEqualTo: 'Izin contoh').get()).docs.single;
-    expect(izinGuru.data().keys.toSet(), {'guru', 'tanggal', 'jenis', 'alasan', 'pengganti', 'ts'});
-    await gambar(t, '13-izin-guru');
-    await pilihIzin('izin-ubah');
-    await simpanIzin('Izin diubah');
-    izinGuru = (await FirebaseFirestore.instance.collection('mk_izinGuru').where('alasan', isEqualTo: 'Izin diubah').get()).docs.single;
-    expect(izinGuru.data()['diubah'], isNotNull);
-    await pilihIzin('izin-hapus');
-    await t.tap(find.byKey(const Key('ya')));
-    await t.pump(const Duration(seconds: 2));
-    expect((await FirebaseFirestore.instance.collection('mk_izinGuru').where('alasan', isEqualTo: 'Izin diubah').get()).docs, isEmpty);
-    final catatan = await FirebaseFirestore.instance.collection('mk_log').where('col', isEqualTo: 'izinGuru').get();
-    expect([for (final d in catatan.docs) d['aksi']]..sort(), ['hapus', 'ubah']);
-    await kembali(t);
-    await tunggu(t, find.byKey(const Key('menu-Absen Kelas')));
-    await kembali(t);
-    await tunggu(t, find.byKey(const Key('nama')));
+      await gulirKe(const Key('infaq-lanjut'));
+      await t.tap(find.byKey(const Key('infaq-lanjut')));
+      await tunggu(t, find.byKey(const Key('infaq-simpan-gambar')));
+      await gambar(t, '10b-infaq-qris');
+      await t.scrollUntilVisible(find.byKey(const Key('infaq-kirim')), 250, scrollable: find.descendant(of: find.byKey(const ValueKey('daftar-infaq-bayar')), matching: find.byType(Scrollable)).first);
+      await t.pump(const Duration(milliseconds: 300));
+      await t.tap(find.byKey(const Key('infaq-kirim')));
+      await tunggu(t, find.byKey(const Key('infaq-selesai')));
+      await t.tap(find.byKey(const Key('infaq-selesai')));
+      await tunggu(t, find.byKey(const Key('nama')));
+    });
+
+    // Asrama Saya: isi mutaba'ah, koreksi, hapus (tercatat di mk_log), lalu centang ceklis.
+    await bagian('asrama', () async {
+      ScaffoldMessenger.of(t.element(find.byKey(const Key('beranda')))).clearSnackBars();
+      await geser(find.text('Asrama Saya'), 250);
+      await t.tap(find.text('Asrama Saya'));
+      await tunggu(t, find.byKey(const Key("menu-Mutaba'ah")));
+      await gambar(t, '11-asrama');
+      await t.tap(find.byKey(const Key("menu-Mutaba'ah")));
+      await tunggu(t, find.byKey(const Key('mut-simpan')));
+      await gambar(t, '11b-mutabaah');
+      await t.tap(find.byKey(const Key('mut-simpan')));
+      await tunggu(t, find.textContaining('tersimpan'));
+      final mut = (await FirebaseFirestore.instance.collection('mk_mutabaah').where('tanggal', isEqualTo: '2027-01-11').get()).docs.single;
+      expect(mut.data().keys.toSet(), {'santri', 'tanggal', 'ibadah', 'adab', 'guru', 'ts'});
+      ScaffoldMessenger.of(t.element(find.byKey(const Key('mut-daftar')))).clearSnackBars();
+      await t.pump(const Duration(milliseconds: 500));
+      await t.tap(find.byKey(Key('mut-${mut['santri']}')));
+      await tunggu(t, find.byKey(const Key('mut-sudah')));
+      Future<void> gulirMut(Key k) async {
+        await t.scrollUntilVisible(find.byKey(k), 250, scrollable: find.descendant(of: find.byKey(const Key('mut-daftar')), matching: find.byType(Scrollable)).first);
+        await t.pump(const Duration(milliseconds: 300));
+      }
+
+      await gulirMut(const Key('mut-ubah'));
+      await t.tap(find.byKey(const Key('mut-ubah')));
+      await tunggu(t, find.byKey(const Key('mut-simpan')));
+      await t.tap(find.byKey(const Key('mut-simpan')));
+      await tunggu(t, find.text("Mutaba'ah diperbarui"));
+      ScaffoldMessenger.of(t.element(find.byKey(const Key('mut-daftar')))).clearSnackBars();
+      await t.pump(const Duration(milliseconds: 500));
+      await gulirMut(const Key('mut-hapus'));
+      await t.tap(find.byKey(const Key('mut-hapus')));
+      await tunggu(t, find.byKey(const Key('ya')));
+      await t.tap(find.byKey(const Key('ya')));
+      await tunggu(t, find.text("Mutaba'ah dihapus"));
+      expect((await FirebaseFirestore.instance.collection('mk_mutabaah').where('tanggal', isEqualTo: '2027-01-11').get()).docs, isEmpty);
+      final logMut = (await FirebaseFirestore.instance.collection('mk_log').where('col', isEqualTo: 'mutabaah').get()).docs;
+      expect(logMut.map((d) => d['aksi']).toSet(), {'ubah', 'hapus'});
+      await kembali(t);
+      await tunggu(t, find.byKey(const Key('menu-Ceklis Musyrif')));
+      await t.tap(find.byKey(const Key('menu-Ceklis Musyrif')));
+      await tunggu(t, find.byKey(const Key('ceklis-bangun')));
+      await t.tap(find.byKey(const Key('ceklis-bangun')));
+      await tunggu(t, find.text('Tersimpan'));
+      await gambar(t, '11c-ceklis');
+      final kh = (await FirebaseFirestore.instance.collection('mk_khidmah').doc('yudistira_2027-01-11').get()).data()!;
+      expect(kh.keys.toSet(), {'musyrif', 'asrama', 'tanggal', 'cek', 'ts', 'ubah'});
+      expect(kh['cek'], contains('bangun'));
+      await kembali(t);
+      await tunggu(t, find.byKey(const Key("menu-Mutaba'ah")));
+      await kembali(t);
+      await tunggu(t, find.byKey(const Key('nama')));
+    });
+
+    // Mapel: absen kelas di luar jadwal, koreksi (tercatat), lalu jurnal.
+    await bagian('mapel', () async {
+      final mapel = find.textContaining(RegExp(r'^Mapel '));
+      if (mapel.evaluate().isEmpty) {
+        await geser(find.text('Lainnya'), 250);
+        await t.tap(find.text('Lainnya'));
+        await t.pump(const Duration(milliseconds: 500));
+      }
+      await geser(mapel.first, -150);
+      await t.tap(mapel.first);
+      await tunggu(t, find.byKey(const Key('menu-Absen Kelas')));
+      await gambar(t, '12-mapel');
+      await t.tap(find.byKey(const Key('menu-Absen Kelas')));
+      await tunggu(t, find.byKey(const Key('kelas-8')));
+      await t.tap(find.byKey(const Key('kelas-8')));
+      await tunggu(t, find.byKey(const Key('kelas-simpan')));
+      await gambar(t, '12b-absen-kelas');
+      await t.tap(find.byKey(const Key('kelas-simpan')));
+      await tunggu(t, find.byKey(const Key('kelas-sudah')));
+      var kelas = (await FirebaseFirestore.instance.collection('mk_absenKelas').get()).docs.single;
+      expect(kelas.data().keys.toSet(), {'jadwal', 'kelas', 'mapel', 'guru', 'tanggal', 'status', 'materi', 'target', 'ts'});
+      ScaffoldMessenger.of(t.element(find.byKey(const Key('kelas-sudah')))).clearSnackBars();
+      await t.pump(const Duration(milliseconds: 500));
+      await t.ensureVisible(find.byKey(const Key('isi-jurnal')));
+      await t.pump(const Duration(milliseconds: 300));
+      await t.tap(find.byKey(const Key('isi-jurnal')));
+      await tunggu(t, find.byKey(const Key('jurnal-materi')));
+      await t.enterText(find.byKey(const Key('jurnal-materi')), 'Materi uji');
+      FocusManager.instance.primaryFocus?.unfocus();
+      await t.pump(const Duration(milliseconds: 600));
+      await t.scrollUntilVisible(find.byKey(const Key('jurnal-simpan')), 250, scrollable: find.descendant(of: find.byKey(const Key('jurnal-daftar')), matching: find.byType(Scrollable)).first);
+      await t.pump(const Duration(milliseconds: 300));
+      await t.tap(find.byKey(const Key('jurnal-simpan')));
+      await tunggu(t, find.byKey(const Key('kelas-sudah'))); // kembali ke absen sesudah jurnal tersimpan
+      await t.pump(const Duration(milliseconds: 500));
+      kelas = (await FirebaseFirestore.instance.collection('mk_absenKelas').get()).docs.single;
+      expect(kelas['materi'], 'Materi uji');
+      expect((kelas['status'] as Map), isNotEmpty);
+      await kembali(t);
+      await tunggu(t, find.byKey(const Key('kelas-8')));
+      await kembali(t);
+      await tunggu(t, find.byKey(const Key('menu-Absen Kelas')));
+
+      // Izin guru: ajukan, ubah, hapus; ubah dan hapus tercatat di mk_log.
+      await t.tap(find.text('Izin Guru'));
+      await tunggu(t, find.text('Belum ada izin.'));
+      final daftarIzin = find.descendant(of: find.byKey(const Key('izin-daftar')), matching: find.byType(Scrollable)).first;
+      Future<void> simpanIzin(String alasan) async {
+        await t.enterText(find.byKey(const Key('izin-alasan')), alasan);
+        FocusManager.instance.primaryFocus?.unfocus();
+        await t.pump(const Duration(milliseconds: 600));
+        await t.scrollUntilVisible(find.byKey(const Key('izin-simpan')), 200, scrollable: daftarIzin);
+        await t.pump(const Duration(milliseconds: 300));
+        await t.tap(find.byKey(const Key('izin-simpan')));
+        await t.pump(const Duration(seconds: 2));
+        ScaffoldMessenger.of(t.element(find.byKey(const Key('izin-daftar')))).clearSnackBars();
+        await t.pump(const Duration(milliseconds: 500));
+      }
+      Future<void> pilihIzin(String kunci) async {
+        final butir = find.textContaining('· ketuk untuk ubah/hapus');
+        await t.scrollUntilVisible(butir, 200, scrollable: daftarIzin);
+        await t.pump(const Duration(milliseconds: 300));
+        await t.tap(butir);
+        await tunggu(t, find.byKey(Key(kunci)));
+        await t.pump(const Duration(milliseconds: 500));
+        await t.tap(find.byKey(Key(kunci)));
+        await t.pump(const Duration(milliseconds: 600));
+      }
+      await simpanIzin('Izin contoh');
+      var izinGuru = (await FirebaseFirestore.instance.collection('mk_izinGuru').where('alasan', isEqualTo: 'Izin contoh').get()).docs.single;
+      expect(izinGuru.data().keys.toSet(), {'guru', 'tanggal', 'jenis', 'alasan', 'pengganti', 'ts'});
+      await gambar(t, '13-izin-guru');
+      await pilihIzin('izin-ubah');
+      await simpanIzin('Izin diubah');
+      izinGuru = (await FirebaseFirestore.instance.collection('mk_izinGuru').where('alasan', isEqualTo: 'Izin diubah').get()).docs.single;
+      expect(izinGuru.data()['diubah'], isNotNull);
+      await pilihIzin('izin-hapus');
+      await t.tap(find.byKey(const Key('ya')));
+      await t.pump(const Duration(seconds: 2));
+      expect((await FirebaseFirestore.instance.collection('mk_izinGuru').where('alasan', isEqualTo: 'Izin diubah').get()).docs, isEmpty);
+      final catatan = await FirebaseFirestore.instance.collection('mk_log').where('col', isEqualTo: 'izinGuru').get();
+      expect([for (final d in catatan.docs) d['aksi']]..sort(), ['hapus', 'ubah']);
+      await kembali(t);
+      await tunggu(t, find.byKey(const Key('menu-Absen Kelas')));
+      await kembali(t);
+      await tunggu(t, find.byKey(const Key('nama')));
+    });
 
     // Putaran 2: simpan, koreksi, dan hapus tiap jenis dokumen baru, lalu buka layarnya (isi formulir diuji di simpan_test).
-    final db = FirebaseFirestore.instance;
     Future<Set<String>> aksiLog(String kol, String id) async => {for (final d in (await db.collection('mk_log').where('col', isEqualTo: kol).get()).docs) if (d['id'] == id) '${d['aksi']}'};
     const dasar = {'santri': 't001', 'oleh': 'yudistira', 'ts': 1799620000000};
     final uji = <(String, String, Map<String, dynamic>, Map<String, dynamic>)>[
@@ -478,21 +533,25 @@ void main() {
       ('tindakLanjut', 'uji-tl', {'status': 'baru', 'pj': 'yudistira', 'riwayat': <Object>[], 'oleh': 'yudistira', 'ts': 1799620000000}, {'status': 'selesai'}),
     ];
     for (final (kol, id, dok, ubah) in uji) {
-      await Toko.i.siapkan([kol]);
-      await Simpan.tulis(kol, id, dok);
-      for (var i = 0; i < 100 && L.get(kol, id) == null; i++) {
-        await t.pump(const Duration(milliseconds: 100));
-      }
-      await Simpan.tulis(kol, id, ubah, gabung: true, ket: 'Uji $kol');
-      final kini = (await db.collection('mk_$kol').doc(id).get(const GetOptions(source: Source.server))).data()!;
-      expect(kini.keys, containsAll(dok.keys), reason: kol);
-      expect('${kini[ubah.keys.first]}', '${ubah.values.first}', reason: kol);
+      await bagian('simpan $kol', () async {
+        await Toko.i.siapkan([kol]);
+        await Simpan.tulis(kol, id, dok);
+        for (var i = 0; i < 100 && L.get(kol, id) == null; i++) {
+          await t.pump(const Duration(milliseconds: 100));
+        }
+        await Simpan.tulis(kol, id, ubah, gabung: true, ket: 'Uji $kol');
+        final kini = (await db.collection('mk_$kol').doc(id).get(const GetOptions(source: Source.server))).data()!;
+        expect(kini.keys, containsAll(dok.keys), reason: kol);
+        expect('${kini[ubah.keys.first]}', '${ubah.values.first}', reason: kol);
+      });
     }
-    await Simpan.tulis('kinerjaApresiasi', 'uji-ka', {'ke': 'ridho', 'dari': 'yudistira', 'p': 'a1', 'teks': 'Terima kasih', 'ts': 1799620000000});
-    await Simpan.tulis('rekapPimpinan', '29_2027-01', {'pondok': '29', 'bulan': '2027-01', 'ts': 1799620000000}, gabung: true);
-    final rahasia = (await db.collection('mk_log').where('col', isEqualTo: 'bap').get()).docs;
-    expect(rahasia, isNotEmpty);
-    expect('${[for (final d in rahasia) d.data()]}', isNot(contains('Rahasia')));
+    await bagian('catatan rahasia', () async {
+      await Simpan.tulis('kinerjaApresiasi', 'uji-ka', {'ke': 'ridho', 'dari': 'yudistira', 'p': 'a1', 'teks': 'Terima kasih', 'ts': 1799620000000});
+      await Simpan.tulis('rekapPimpinan', '29_2027-01', {'pondok': '29', 'bulan': '2027-01', 'ts': 1799620000000}, gabung: true);
+      final rahasia = (await db.collection('mk_log').where('col', isEqualTo: 'bap').get()).docs;
+      expect(rahasia, isNotEmpty);
+      expect('${[for (final d in rahasia) d.data()]}', isNot(contains('Rahasia')));
+    });
 
     await lihat(t, '14-kesantrian', const LayarKesantrian());
     await lihat(t, '14b-izin', const LayarIzinSantri(id: 'uji-i'), ada: 'Izin diubah');
@@ -507,33 +566,36 @@ void main() {
     await lihat(t, '20b-nilai', const LayarNilaiMapel(mapel: 'it', kelas: '8'));
     await lihat(t, '21-tahsin', const LayarTahsin());
     await lihat(t, '21b-rekap-tahfidz', const LayarRekapTahfidz());
+    await bagian('gelap', () async {
+      Tema.atur('gelap');
+      await tunggu(t, find.byKey(const Key('nama')));
+      await gambar(t, '21c-beranda-gelap');
+      await lihat(t, '21d-hari-ini-gelap', const LayarHariIni());
+      await lihat(t, '21e-kesehatan-gelap', const LayarCekSehat());
+    });
+    Tema.atur('terang');
+    await tunggu(t, find.byKey(const Key('nama')));
 
     for (final (kol, id, _, _) in uji) {
       if (kol == 'bap' || kol == 'cekSehat') continue; // dipakai di uji hak lihat Mudir di bawah
-      await Simpan.hapus(kol, id, ket: 'Uji hapus $kol');
-      expect((await db.collection('mk_$kol').doc(id).get(const GetOptions(source: Source.server))).exists, isFalse, reason: kol);
-      expect(await aksiLog(kol, id), {'ubah', 'hapus'}, reason: kol);
+      await bagian('hapus $kol', () async {
+        await Simpan.hapus(kol, id, ket: 'Uji hapus $kol');
+        expect((await db.collection('mk_$kol').doc(id).get(const GetOptions(source: Source.server))).exists, isFalse, reason: kol);
+        expect(await aksiLog(kol, id), {'ubah', 'hapus'}, reason: kol);
+      });
     }
     await keluar(t);
 
     // Mudir hanya menerima rekapan: rincian BAP dan kesehatan ditolak database, layarnya tetap terbuka tanpa nama santri.
     await isi(t, 'syamsul', 'syamsul-uji');
     await tunggu(t, find.byKey(const Key('nama')));
-    Future<bool> ditolak(Future<Object?> Function() f) async {
-      try {
-        await f();
-        return false;
-      } on FirebaseException catch (e) {
-        return e.code == 'permission-denied';
-      }
-    }
-
-    const server = GetOptions(source: Source.server);
-    expect(await ditolak(() => db.collection('mk_bap').get(server)), isTrue);
-    expect(await ditolak(() => db.collection('mk_cekSehat').get(server)), isTrue);
-    expect(await ditolak(() => db.collection('mk_bap').doc('uji-b').set({'santri': 't001'})), isTrue);
-    expect(await ditolak(() => db.collection('mk_rekapPimpinan').doc('29_2027-01').set({'pondok': '29'})), isTrue);
-    expect((await db.collection('mk_rekapPimpinan').doc('29_2027-01').get(server)).exists, isTrue);
+    await bagian('hak Mudir', () async {
+      expect(await ditolak(() => db.collection('mk_bap').get(server)), isTrue);
+      expect(await ditolak(() => db.collection('mk_cekSehat').get(server)), isTrue);
+      expect(await ditolak(() => db.collection('mk_bap').doc('uji-b').set({'santri': 't001'})), isTrue);
+      expect(await ditolak(() => db.collection('mk_rekapPimpinan').doc('29_2027-01').set({'pondok': '29'})), isTrue);
+      expect((await db.collection('mk_rekapPimpinan').doc('29_2027-01').get(server)).exists, isTrue);
+    });
     await lihat(t, '22-mudir-kesantrian', const LayarRekapKesantrian());
     await lihat(t, '22b-mudir-hari-ini', const LayarHariIni());
     await lihat(t, '22c-mudir-laporan', const LayarLaporan());
@@ -542,10 +604,11 @@ void main() {
     // Admin: hanya administrasi. Tiap jenis dokumennya disimpan, dikoreksi, lalu dihapus menurut aturan pondok.
     await isi(t, 'khanza', 'khanza-uji');
     await tunggu(t, find.byKey(const Key('nama')));
-    for (final m in const ['Pantauan Santri', 'Kurikulum', 'Kesantrian', 'Pengelolaan Tahfidz', 'Hari Ini']) {
-      expect(find.text(m), findsNothing, reason: 'Admin tanpa menu Wadir');
-    }
-    final kini = DateTime.now().millisecondsSinceEpoch;
+    await bagian('menu Admin', () async {
+      for (final m in const ['Pantauan Santri', 'Kurikulum', 'Kesantrian', 'Pengelolaan Tahfidz', 'Hari Ini']) {
+        expect(find.text(m), findsNothing, reason: 'Admin tanpa menu Wadir');
+      }
+    });
     const foto = 'data:image/jpeg;base64,/9j/4AAQ';
     final admin = <(String, String, Map<String, dynamic>, Map<String, dynamic>?)>[
       ('pengumuman', 'uji-pg', {'judul': 'Pengumuman contoh', 'isi': 'Isi', 'lampiran': '', 'link': '', 'poster': '', 'oleh': 'khanza', 'ts': kini}, {'isi': 'Isi diubah'}),
@@ -558,15 +621,17 @@ void main() {
       ('sorotan', 'uji-so', {'foto': foto, 'teks': '', 'judul': 'Kegiatan', 'oleh': 'khanza', 'ts': kini}, null),
     ];
     for (final (kol, id, dok, ubah) in admin) {
-      await Toko.i.siapkan([kol]);
-      await Simpan.tulis(kol, id, dok);
-      for (var i = 0; i < 100 && L.get(kol, id) == null; i++) {
-        await t.pump(const Duration(milliseconds: 100));
-      }
-      if (ubah != null) await Simpan.tulis(kol, id, ubah, gabung: true, ket: 'Uji $kol');
-      final ada = (await db.collection('mk_$kol').doc(id).get(server)).data()!;
-      expect(ada.keys, containsAll(dok.keys), reason: kol);
-      if (ubah != null) expect(ada[ubah.keys.first], ubah.values.first, reason: kol);
+      await bagian('simpan $kol', () async {
+        await Toko.i.siapkan([kol]);
+        await Simpan.tulis(kol, id, dok);
+        for (var i = 0; i < 100 && L.get(kol, id) == null; i++) {
+          await t.pump(const Duration(milliseconds: 100));
+        }
+        if (ubah != null) await Simpan.tulis(kol, id, ubah, gabung: true, ket: 'Uji $kol');
+        final ada = (await db.collection('mk_$kol').doc(id).get(server)).data()!;
+        expect(ada.keys, containsAll(dok.keys), reason: kol);
+        if (ubah != null) expect(ada[ubah.keys.first], ubah.values.first, reason: kol);
+      });
     }
     await lihat(t, '23-admin-data-master', const LayarMaster());
     await lihat(t, '23b-admin-pengumuman', const LayarPengumuman(), ada: 'Pengumuman contoh');
@@ -577,29 +642,32 @@ void main() {
 
     await isi(t, '2600001', 'ibrahim040911');
     await tunggu(t, find.byKey(const Key('nama')));
-    expect(find.text('Izin'), findsOneWidget);
-    await gambar(t, '3-beranda-wali');
-    // Wali: menulis atas nama ananda saja, dan tidak bisa membaca catatan santri lain.
-    await Simpan.tulis('saran', 'uji-sr', {'santri': 't001', 'oleh': 'w_t001', 'kat': 'Lainnya', 'teks': 'Saran contoh', 'ts': kini, 'status': 'baru'});
-    await Simpan.tulis('izinAju', 'uji-aj', {'santri': 't001', 'oleh': 'w_t001', 'jenis': 'Keluar', 'keluar': '2027-01-12T08:00', 'kembali': '2027-01-12T16:00', 'alasan': 'Contoh', 'penjemput': '', 'status': 'menunggu', 'ts': kini});
-    await Simpan.tulis('surveiJawab', 'uji-sv__t001', {'survei': 'uji-sv', 'santri': 't001', 'oleh': 'w_t001', 'j': [5], 'ts': kini});
-    await Simpan.tulis('kabarReaksi', 'album-uji-ab__w_t001', {'kabar': 'album-uji-ab', 'oleh': 'w_t001', 'ts': kini});
-    await Simpan.tulis('kabarKomen', 'uji-km', {'kabar': 'album-uji-ab', 'oleh': 'w_t001', 'teks': 'Barakallah', 'ts': kini});
-    await Simpan.buang('kabarReaksi', 'album-uji-ab__w_t001');
-    await Simpan.buang('kabarKomen', 'uji-km');
-    for (final (kol, id) in const [('saran', 'uji-sr'), ('izinAju', 'uji-aj'), ('surveiJawab', 'uji-sv__t001')]) {
-      expect((await db.collection('mk_$kol').doc(id).get(server)).exists, isTrue, reason: kol);
-    }
-    expect(await ditolak(() => db.collection('mk_kabarKomen').doc('uji-x').set({'kabar': 'album-uji-ab', 'oleh': 'w_t002', 'teks': 'x', 'ts': kini})), isTrue);
-    expect(await ditolak(() => db.collection('mk_izinAju').doc('uji-x').set({'santri': 't002', 'oleh': 'w_t002', 'jenis': 'Keluar', 'keluar': '', 'kembali': '', 'alasan': 'x', 'status': 'menunggu', 'ts': kini})), isTrue);
-    for (final kol in const ['mk_bap', 'mk_izin', 'mk_alumni', 'mk_log', 'mk_ttd']) {
-      expect(await ditolak(() => db.collection(kol).get(server)), isTrue, reason: kol);
-    }
-    expect(await ditolak(() => db.collection('mk_santriEdit').doc('t002').get(server)), isTrue);
+    await bagian('hak wali', () async {
+      expect(find.text('Izin'), findsOneWidget);
+      await gambar(t, '3-beranda-wali');
+      // Wali: menulis atas nama ananda saja, dan tidak bisa membaca catatan santri lain.
+      await Simpan.tulis('saran', 'uji-sr', {'santri': 't001', 'oleh': 'w_t001', 'kat': 'Lainnya', 'teks': 'Saran contoh', 'ts': kini, 'status': 'baru'});
+      await Simpan.tulis('izinAju', 'uji-aj', {'santri': 't001', 'oleh': 'w_t001', 'jenis': 'Keluar', 'keluar': '2027-01-12T08:00', 'kembali': '2027-01-12T16:00', 'alasan': 'Contoh', 'penjemput': '', 'status': 'menunggu', 'ts': kini});
+      await Simpan.tulis('surveiJawab', 'uji-sv__t001', {'survei': 'uji-sv', 'santri': 't001', 'oleh': 'w_t001', 'j': [5], 'ts': kini});
+      await Simpan.tulis('kabarReaksi', 'album-uji-ab__w_t001', {'kabar': 'album-uji-ab', 'oleh': 'w_t001', 'ts': kini});
+      await Simpan.tulis('kabarKomen', 'uji-km', {'kabar': 'album-uji-ab', 'oleh': 'w_t001', 'teks': 'Barakallah', 'ts': kini});
+      await Simpan.buang('kabarReaksi', 'album-uji-ab__w_t001');
+      await Simpan.buang('kabarKomen', 'uji-km');
+      for (final (kol, id) in const [('saran', 'uji-sr'), ('izinAju', 'uji-aj'), ('surveiJawab', 'uji-sv__t001')]) {
+        expect((await db.collection('mk_$kol').doc(id).get(server)).exists, isTrue, reason: kol);
+      }
+      expect(await ditolak(() => db.collection('mk_kabarKomen').doc('uji-x').set({'kabar': 'album-uji-ab', 'oleh': 'w_t002', 'teks': 'x', 'ts': kini})), isTrue);
+      expect(await ditolak(() => db.collection('mk_izinAju').doc('uji-x').set({'santri': 't002', 'oleh': 'w_t002', 'jenis': 'Keluar', 'keluar': '', 'kembali': '', 'alasan': 'x', 'status': 'menunggu', 'ts': kini})), isTrue);
+      for (final kol in const ['mk_bap', 'mk_izin', 'mk_alumni', 'mk_log', 'mk_ttd']) {
+        expect(await ditolak(() => db.collection(kol).get(server)), isTrue, reason: kol);
+      }
+      expect(await ditolak(() => db.collection('mk_santriEdit').doc('t002').get(server)), isTrue);
+    });
     await lihat(t, '24-wali-hafalan', const LayarHafalanAnanda());
     await lihat(t, '24b-wali-ananda', const LayarAnanda());
     await lihat(t, '24c-wali-izin', const LayarIzinWali());
     await lihat(t, '24d-wali-info', const LayarDokumen(), ada: 'Dokumen contoh');
     await keluar(t);
+    expect(gagal, isEmpty, reason: gagal.join('\n'));
   });
 }
