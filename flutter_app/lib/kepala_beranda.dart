@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import 'data.dart';
 import 'kartu_sholat.dart';
+import 'layar_notif.dart' show LencanaKotak;
 import 'tema.dart';
 import 'waktu.dart';
 
@@ -82,7 +83,7 @@ class BarisKepala extends StatelessWidget {
             ]),
           ),
           if (p.wali) ...[_bulat(Icons.search, 'Cari'), const SizedBox(width: 8)],
-          _bulat(Icons.notifications_none, 'Notifikasi'),
+          LencanaKotak(child: _bulat(Icons.notifications_none, 'Notifikasi')),
         ]),
       );
 }

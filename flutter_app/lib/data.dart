@@ -235,6 +235,11 @@ class Data {
     return d.exists ? {...(Toko._polos(d.data()) as Map).cast<String, dynamic>(), 'id': id} : null;
   }
 
+  /// Mengikuti perubahan satu dokumen.
+  static Stream<Dok?> dengar(String kol, String id) => Toko.i._uji
+      ? Stream.value(L.get(kol, id))
+      : _db.collection('mk_$kol').doc(id).snapshots().map((d) => d.exists ? {...(Toko._polos(d.data()) as Map).cast<String, dynamic>(), 'id': id} : null);
+
   /// Penilaian aplikasi: satu per HP, idnya uid sesi HP ini.
   static Future<void> tulisUlasan(Dok d) async {
     if (Toko.i._uji) return Toko.i._tulisUji('ulasan', 'uji', d);

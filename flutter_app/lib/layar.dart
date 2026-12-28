@@ -26,6 +26,7 @@ import 'layar_wali.dart';
 import 'layar_mapel.dart';
 import 'layar_master.dart';
 import 'layar_mutabaah.dart';
+import 'layar_notif.dart' show LayarKotak;
 import 'layar_dzikir.dart';
 import 'layar_hari_ini.dart';
 import 'layar_kinerja.dart';
@@ -294,6 +295,8 @@ class _LayarUtamaState extends State<LayarUtama> {
       _pergi(const LayarSaranPimpinan());
     } else if (!widget.p.wali && menu == 'Data Alumni') {
       _pergi(const LayarAlumni());
+    } else if (menu == 'Notifikasi') {
+      _pergi(const LayarKotak());
     } else if (menu == 'Info Pondok') {
       _pergi(const LayarDokumen());
     } else if (menu == 'Al-Qur\'an') {
