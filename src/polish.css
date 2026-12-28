@@ -9160,7 +9160,7 @@ html .bnav.bnav-wa:not(.tm-nav) .fab .fab-titik{top:2px!important;right:auto!imp
 }
 @media (prefers-reduced-motion:reduce){.bb-dok{animation:none}.tmb.bb-tmb,.tmb.bb-tmb.on,.bb-aksi,.bb-ab-s button{transition:none}}
 
-/* v22.2 Silabus: pita semester, peta kelas, dan garis waktu pekan */
+/* v22.4 Silabus: pita semester, peta kelas, dan garis waktu pekan */
 .slb-pita{position:relative;margin:0 0 12px;padding:18px 18px 16px;border-radius:20px;background:#08482E;color:#fff}
 .slb-pita-w{margin:0;font-size:13.5px;color:#CBE5D8}
 .slb-pita h2{margin:2px 0 16px;font-size:21px;line-height:1.25;color:#fff}

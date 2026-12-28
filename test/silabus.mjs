@@ -1,4 +1,4 @@
-// Hitungan silabus (v22.2): semester yang dibuka, pekan menurut Kalender, rencana, kemajuan dari jurnal, salin, tempel, status.
+// Hitungan silabus (v22.4): semester yang dibuka, pekan menurut Kalender, rencana, kemajuan dari jurnal, salin, tempel, status.
 // Jalankan: TZ=Asia/Jakarta node test/silabus.mjs   (harus "SALAH 0")
 import { build } from "esbuild";
 import { fileURLToPath, pathToFileURL } from "url";
