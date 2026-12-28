@@ -27,6 +27,7 @@ void main() {
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
     await Hp.siap();
+    await siapkanPoster();
     L.tglUji = '2027-01-15'; // Jum'at, pukul 10.00
     kini = L.kini();
     int lalu(int jam) => kini - jam * 3600000;
@@ -149,6 +150,7 @@ void main() {
       await t.pumpWidget(const SizedBox());
     }
     await t.runAsync(() async {
+      await siapkanPoster();
       final b = await gambarPoster(KabarData.cari('tasmi-a')!), g = (await (await ui.instantiateImageCodec(b)).getNextFrame()).image;
       expect((g.width, g.height), (1080, 1350));
     });

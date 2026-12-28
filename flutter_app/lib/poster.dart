@@ -58,6 +58,12 @@ class _Aset {
       }();
 }
 
+/// Gambar latar dan tulisan Arab poster dimuat sekali; dipanggil lebih dulu oleh uji.
+Future<void> siapkanPoster() async {
+  _foto.clear();
+  await _Aset.muat();
+}
+
 Future<ui.Image> _gambar(Uint8List b) async => (await (await ui.instantiateImageCodec(b)).getNextFrame()).image;
 
 typedef _Foto = ({ui.Image? foto, ui.Image? masker});

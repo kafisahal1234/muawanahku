@@ -19,6 +19,9 @@ import 'layar_baca_quran.dart';
 import 'layar_dzikir.dart';
 import 'layar_fiqih.dart';
 import 'layar_kabar.dart' show lembarLapor;
+import 'layar_permainan.dart';
+import 'layar_quran.dart';
+import 'layar_tajwid.dart' show LayarBabTajwid;
 import 'suara_kuis.dart';
 import 'tema.dart';
 
@@ -35,6 +38,8 @@ void bukaPelajaran(BuildContext context, (String, Map<String, Object>) b) {
         'asma' => const LayarBacaDzikir(k: 'asmaul-husna'),
         'doa' => LayarBacaDzikir(k: 'doa', s: x['k'] as String, i: x['i'] as int),
         'kitab' => LayarBacaKitab(k: x['k'] as String, n: x['n'] as int),
+        'tajwid' => LayarBabTajwid(id: x['id'] as String),
+        'quran' => const LayarQuran(),
         _ => LayarSoalFiqih(id: x['id'] as String),
       });
 }
@@ -358,6 +363,7 @@ class _TabBeranda extends StatelessWidget {
       const SizedBox(height: 22),
       BarisMain(key: const Key('pintu-rak'), judul: 'Kuis bertingkat', ket: 'Pilih tema, lalu naik level', gambar: 'bintang', warna: const Color(0xFF0E6B5D), ketuk: () => buka<void>(context, const LayarRakKuis())),
       BarisMain(key: const Key('pintu-bersama'), judul: 'Kuis bersama', ket: hs != null ? 'Skormu ${hs.skor} dari $jumlahBersama' : 'Lima soal yang sama untuk semua', gambar: 'matahari', warna: const Color(0xFF9A6A0B), ketuk: () => buka<void>(context, const LayarKuisBersama())),
+      BarisMain(key: const Key('pintu-main'), judul: 'Permainan', ket: 'Sambung ayat, panen buah, dan lainnya', gambar: 'bola', warna: const Color(0xFF6E3A86), ketuk: () => buka<void>(context, const LayarRakMain())),
       BarisMain(key: const Key('pintu-campur'), judul: 'Main campuran', ket: '6 soal dari tema yang sudah terbuka', gambar: 'pelangi', warna: Color(temaCampur.w), ketuk: () => mainkanKuis(context, 'campur', 0)),
       if (MainKuis.poin > 0) ...[const SizedBox(height: 8), const BarisJuaraKuis()],
     ]);
@@ -729,7 +735,7 @@ class _MainState extends State<_Main> {
 }
 
 /// Kalimat berlatar kuning: naik tingkat, dahan tumbuh, tugas selesai.
-Widget _naik(String a, String b) => Container(
+Widget kabarNaik(String a, String b) => Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(color: const Wl(0xFFFFF3CF), borderRadius: BorderRadius.circular(18)),
@@ -801,8 +807,8 @@ class _HasilKuisState extends State<HasilKuis> {
           AngkaHasil([('Poin', widget.poin, '+'), ('Beruntun', widget.maks, ''), ('Total poin', MainKuis.poin, '')]),
         ]),
         isi: [
-          if (naik.isNotEmpty) _naik('Naik tingkat: ', naik) else if (baru && l < 5) _naik('Satu dahan tumbuh. Level ${l + 1} terbuka: ', temaDari(t).lv[l]),
-          if (misi) _naik('Tugas kebun hari ini selesai: ', '+$hadiahMisi poin'),
+          if (naik.isNotEmpty) kabarNaik('Naik tingkat: ', naik) else if (baru && l < 5) kabarNaik('Satu dahan tumbuh. Level ${l + 1} terbuka: ', temaDari(t).lv[l]),
+          if (misi) kabarNaik('Tugas kebun hari ini selesai: ', '+$hadiahMisi poin'),
           const BarisJuaraKuis(),
           const SizedBox(height: 14),
           TombolKuis(lagi ? 'Main level ${l + 1}' : b > 0 ? 'Main lagi' : 'Coba lagi', key: const Key('kuis-lagi'), ketuk: () => widget.ulang(t, lagi ? l + 1 : l)),
