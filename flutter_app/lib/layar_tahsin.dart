@@ -47,7 +47,7 @@ class JalurIqra extends StatelessWidget {
                 tween: Tween(begin: 0, end: isi),
                 duration: gerak(context, 450),
                 curve: Curves.easeOutCubic,
-                builder: (c, v, a) => FractionallySizedBox(alignment: Alignment.centerLeft, widthFactor: v, child: ColoredBox(color: isi == 1 ? Warna.hijau : const Color(0xFFA9D8BC))),
+                builder: (c, v, a) => FractionallySizedBox(alignment: Alignment.centerLeft, widthFactor: v, child: ColoredBox(color: isi == 1 ? WarnaDasar.hijau : const Wl(0xFFA9D8BC))),
               ),
               Center(child: Text(teks, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: isi == 1 ? Colors.white : Warna.tinta))),
             ]),
@@ -100,7 +100,7 @@ class _Sebaran extends StatelessWidget {
             return Container(
               constraints: const BoxConstraints(minWidth: 58),
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
-              decoration: BoxDecoration(color: n > 0 ? Warna.hijauMuda : const Color(0xFFF4F6F5), borderRadius: BorderRadius.circular(12)),
+              decoration: BoxDecoration(color: n > 0 ? Warna.hijauMuda : const Wl(0xFFF4F6F5), borderRadius: BorderRadius.circular(12)),
               child: Column(children: [
                 Text('$n', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: n > 0 ? Warna.hijau : Warna.redup)),
                 Text(j == 7 ? "Al-Qur'an" : "Iqro' $j", style: const TextStyle(fontSize: 11.5, color: Warna.redup)),
@@ -162,7 +162,7 @@ class LayarTahsin extends StatelessWidget {
             if (kunci.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.only(top: 10),
-                child: Text('${kunci.length} santri menunggu ujian kenaikan jilid. ${bolehUjiIqra ? 'Buka namanya untuk mencatat hasil ujian.' : 'Diuji oleh Wadir Tahfidz ($namaPenguji).'}', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF8A5A00))),
+                child: Text('${kunci.length} santri menunggu ujian kenaikan jilid. ${bolehUjiIqra ? 'Buka namanya untuk mencatat hasil ujian.' : 'Diuji oleh Wadir Tahfidz ($namaPenguji).'}', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Wt(0xFF8A5A00))),
               ),
           ]),
           if (d.isEmpty) const Keadaan('Belum ada santri tahsin di halaqah ini.'),
@@ -325,7 +325,7 @@ class _LayarTahsinIsiState extends State<LayarTahsinIsi> {
                 const SizedBox(height: 6),
                 Text('Tercatat: halaman $dari–$sampai', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
                 Text("Halaman otomatis melanjutkan bacaan terakhir. Sisa Iqro' ${t.jilid ?? '?'}: ${L.iqraHal - dari + 1} halaman.", style: const TextStyle(fontSize: 12.5, color: Warna.redup)),
-                if (sampai >= L.iqraHal) const Padding(padding: EdgeInsets.only(top: 6), child: Text("Sampai halaman terakhir jilid: input Iqro' santri ini terkunci dan otomatis masuk daftar ujian Wadir Tahfidz.", style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: Color(0xFF8A5A00)))),
+                if (sampai >= L.iqraHal) const Padding(padding: EdgeInsets.only(top: 6), child: Text("Sampai halaman terakhir jilid: input Iqro' santri ini terkunci dan otomatis masuk daftar ujian Wadir Tahfidz.", style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: Wt(0xFF8A5A00)))),
               ]),
             if (mode != 'ujian')
               Kartu(judul: 'Penilaian', anak: [

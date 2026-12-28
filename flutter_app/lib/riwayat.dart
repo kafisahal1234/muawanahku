@@ -236,7 +236,7 @@ Future<void> lembarJejak(BuildContext context, Dok x) {
               width: double.infinity,
               margin: const EdgeInsets.only(bottom: 8),
               padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(color: const Color(0xFFF4F7F5), borderRadius: BorderRadius.circular(12)),
+              decoration: BoxDecoration(color: const Wl(0xFFF4F7F5), borderRadius: BorderRadius.circular(12)),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(r.label, style: const TextStyle(fontSize: 12.5, color: Warna.redup)),
                 Text.rich(TextSpan(children: [
@@ -326,7 +326,7 @@ class _LayarUbahAbsenState extends State<LayarUbahAbsen> {
                               width: 40,
                               height: 42,
                               alignment: Alignment.center,
-                              decoration: BoxDecoration(color: status!['${s['id']}'] == k ? warnaNada(n).$2 : Colors.white, borderRadius: BorderRadius.circular(12), border: Border.all(color: status!['${s['id']}'] == k ? warnaNada(n).$2 : Warna.rel)),
+                              decoration: BoxDecoration(color: status!['${s['id']}'] == k ? warnaNada(n).$2 : Warna.kartu, borderRadius: BorderRadius.circular(12), border: Border.all(color: status!['${s['id']}'] == k ? warnaNada(n).$2 : Warna.rel)),
                               child: Text(k, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: status!['${s['id']}'] == k ? Colors.white : Warna.tinta)),
                             ),
                           ),

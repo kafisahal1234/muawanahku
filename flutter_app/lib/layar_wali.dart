@@ -146,7 +146,7 @@ class PitaJuz extends StatelessWidget {
                 height: 16,
                 margin: const EdgeInsets.symmetric(horizontal: .8),
                 clipBehavior: Clip.antiAlias,
-                decoration: BoxDecoration(color: h.selesai.contains(j) ? Warna.hijau : const Color(0xFFE3EBE6), borderRadius: BorderRadius.circular(3)),
+                decoration: BoxDecoration(color: h.selesai.contains(j) ? WarnaDasar.hijau : const Wl(0xFFE3EBE6), borderRadius: BorderRadius.circular(3)),
                 alignment: Alignment.bottomCenter,
                 child: !h.khatam && j == h.aktif && !h.selesai.contains(j) ? FractionallySizedBox(heightFactor: (h.baris / h.total).clamp(0.06, 1).toDouble(), widthFactor: 1, child: const ColoredBox(color: Warna.emas)) : null,
               ),

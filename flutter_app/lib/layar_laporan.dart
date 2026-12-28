@@ -312,7 +312,7 @@ class BarisButir extends StatelessWidget {
             if (periode != null) Text(pj == null ? 'PJ belum ada' : 'PJ: ${L.pendek(pj)}', style: const TextStyle(fontSize: 12, color: Warna.redup)),
             const SizedBox(height: 5),
             if (b.isu.any((x) => x.isNotEmpty))
-              Wrap(spacing: 6, runSpacing: 6, children: [for (final x in b.isu) if (x.isNotEmpty) _Isu(x, const Color(0xFFFDEFED), const Color(0xFF8E2A20))])
+              Wrap(spacing: 6, runSpacing: 6, children: [for (final x in b.isu) if (x.isNotEmpty) _Isu(x, const Wl(0xFFFDEFED), const Wt(0xFF8E2A20))])
             else if (b.t.isNotEmpty)
               _Isu(b.t, Warna.hijauMuda, Warna.hijau),
           ]),
@@ -342,7 +342,7 @@ Future<void> lembarTindak(BuildContext context, String periode, String bidang, B
             Text(b.nama, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
             if (b.sub.isNotEmpty) Text(b.sub, style: const TextStyle(fontSize: 13, color: Warna.redup)),
             const SizedBox(height: 8),
-            Wrap(spacing: 6, runSpacing: 6, children: [for (final x in b.isu) if (x.isNotEmpty) _Isu(x, const Color(0xFFFDEFED), const Color(0xFF8E2A20))]),
+            Wrap(spacing: 6, runSpacing: 6, children: [for (final x in b.isu) if (x.isNotEmpty) _Isu(x, const Wl(0xFFFDEFED), const Wt(0xFF8E2A20))]),
             const SizedBox(height: 14),
             if (boleh) ...[
               DeretPilih<String>(isi: [for (final e in statusTindak.entries) (e.key, e.value.$1)], nilai: status, pilih: (v) => set(() => status = v)),
@@ -478,7 +478,7 @@ class _LayarLaporanState extends State<LayarLaporan> {
                 Padding(
                   padding: const EdgeInsets.only(bottom: 12),
                   child: Material(
-                    color: Warna.dok,
+                    color: WarnaDasar.dok,
                     borderRadius: BorderRadius.circular(20),
                     child: InkWell(
                       key: const Key('laporan-terbaru'),
@@ -583,7 +583,7 @@ class _Blok extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Material(
-        color: Colors.white,
+        color: Warna.kartu,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: const BorderSide(color: Warna.garisTipis)),
         child: InkWell(
           key: Key('bagian-${x.judul}'),

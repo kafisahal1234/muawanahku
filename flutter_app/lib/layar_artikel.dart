@@ -128,7 +128,7 @@ class _SorotanArtikelState extends State<_SorotanArtikel> {
             child: PageView(onPageChanged: (x) => setState(() => i = x), children: [for (final a in widget.l) _Sorot(a)]),
           ),
           Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-            for (var j = 0; j < widget.l.length; j++) AnimatedContainer(duration: gerak(context, 200), width: j == i ? 18 : 7, height: 7, margin: const EdgeInsets.symmetric(horizontal: 3), decoration: BoxDecoration(color: j == i ? Warna.hijau : Warna.rel, borderRadius: BorderRadius.circular(4))),
+            for (var j = 0; j < widget.l.length; j++) AnimatedContainer(duration: gerak(context, 200), width: j == i ? 18 : 7, height: 7, margin: const EdgeInsets.symmetric(horizontal: 3), decoration: BoxDecoration(color: j == i ? WarnaDasar.hijau : Warna.rel, borderRadius: BorderRadius.circular(4))),
           ]),
         ]),
       );

@@ -207,7 +207,7 @@ class _KotakCariState extends State<KotakCari> {
                     widget.ubah('');
                   }),
           filled: true,
-          fillColor: Colors.white,
+          fillColor: Warna.kartu,
           contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: Warna.garisTipis)),
           enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: Warna.garisTipis)),
@@ -482,7 +482,7 @@ class _LayarTontonState extends State<LayarTonton> {
           PemutarVideo.berikut = berikut;
           final simpan = VideoIslami.disimpan(v.i), auto = VideoIslami.otomatis;
           return Scaffold(
-            backgroundColor: Colors.white,
+            backgroundColor: Warna.kartu,
             body: SafeArea(
               child: Column(children: [
                 SizedBox(

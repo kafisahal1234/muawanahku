@@ -73,7 +73,7 @@ class _LembarAbsenState extends State<LembarAbsen> {
                 height: 48,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: s == k ? warnaAbsen[k] : Colors.white,
+                  color: s == k ? warnaAbsen[k] : Warna.kartu,
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: s == k ? warnaAbsen[k]! : Warna.rel),
                 ),

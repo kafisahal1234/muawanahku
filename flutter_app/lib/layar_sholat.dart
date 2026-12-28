@@ -162,7 +162,7 @@ class _LayarSholatState extends State<LayarSholat> {
             const SizedBox(height: 8),
             Card(
               margin: EdgeInsets.zero,
-              color: Colors.white,
+              color: Warna.kartu,
               surfaceTintColor: Colors.transparent,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
               clipBehavior: Clip.antiAlias,
@@ -173,14 +173,14 @@ class _LayarSholatState extends State<LayarSholat> {
                     duration: gerak(context, 250),
                     constraints: const BoxConstraints(minHeight: 54),
                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                    color: hariIni && kini == k ? Warna.hijauMuda : Colors.white,
+                    color: hariIni && kini == k ? Warna.hijauMuda : Warna.kartu,
                     child: Row(children: [
                       Icon(_ikon[k], size: 21, color: hariIni && kini == k ? Warna.hijau : Warna.redup),
                       const SizedBox(width: 14),
                       Expanded(
                         child: Wrap(spacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
                           Text(k, style: TextStyle(fontSize: 16, fontWeight: wajib.contains(k) ? FontWeight.w700 : FontWeight.w500)),
-                          if (hariIni && kini == k) const Text('sedang berlangsung', style: TextStyle(fontSize: 12.5, color: Warna.hijau)) else if (hariIni && !s.besok && s.nama == k) const Text('berikutnya', style: TextStyle(fontSize: 12.5, color: Color(0xFF8F5F00))),
+                          if (hariIni && kini == k) const Text('sedang berlangsung', style: TextStyle(fontSize: 12.5, color: Warna.hijau)) else if (hariIni && !s.besok && s.nama == k) const Text('berikutnya', style: TextStyle(fontSize: 12.5, color: Wt(0xFF8F5F00))),
                         ]),
                       ),
                       Text(jamTeks(j[k]!), style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, fontFeatures: [FontFeature.tabularFigures()])),
@@ -191,7 +191,7 @@ class _LayarSholatState extends State<LayarSholat> {
             const SizedBox(height: 12),
             Card(
               margin: EdgeInsets.zero,
-              color: Colors.white,
+              color: Warna.kartu,
               surfaceTintColor: Colors.transparent,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
               child: SwitchListTile(

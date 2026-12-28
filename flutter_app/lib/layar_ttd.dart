@@ -217,7 +217,7 @@ class _LayarPadTtdState extends State<LayarPadTtd> {
   Widget build(BuildContext context) {
     final u = MediaQuery.sizeOf(context), berdiri = u.height > u.width, putar = berdiri && !tegak, kosong = gores.isEmpty;
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: Warna.kartu,
       body: SafeArea(
         // HP berdiri: area tulis diputar mendatar supaya lebih lebar
         child: RotatedBox(

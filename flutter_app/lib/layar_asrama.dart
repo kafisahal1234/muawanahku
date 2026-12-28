@@ -71,9 +71,9 @@ class _LayarAsramaState extends State<LayarAsrama> {
         Row(children: [
           _angka('Ceklis hari ini', k == null ? '—' : '${k.persen}%', Warna.hijau),
           const SizedBox(width: 8),
-          _angka('Mutaba\'ah', '$mut/${a.santri.length}', mut < a.santri.length ? const Color(0xFF7E5200) : Warna.hijau),
+          _angka('Mutaba\'ah', '$mut/${a.santri.length}', mut < a.santri.length ? const Wt(0xFF7E5200) : Warna.hijau),
           const SizedBox(width: 8),
-          _angka('Sedang izin', '$izin', const Color(0xFF1F56B5)),
+          _angka('Sedang izin', '$izin', const Wt(0xFF1F56B5)),
         ]),
       ]),
       Kartu(judul: 'Menu Asrama', anak: [

@@ -35,7 +35,7 @@ class BarisStory extends StatelessWidget {
         );
     Widget cincin(String o, bool baru) => Container(
           padding: const EdgeInsets.all(3),
-          decoration: BoxDecoration(shape: BoxShape.circle, gradient: baru ? const LinearGradient(begin: Alignment.bottomLeft, end: Alignment.topRight, colors: [Warna.emas, Warna.selesai]) : null, color: baru ? null : Warna.rel),
+          decoration: BoxDecoration(shape: BoxShape.circle, gradient: baru ? const LinearGradient(begin: Alignment.bottomLeft, end: Alignment.topRight, colors: [Warna.emas, WarnaDasar.selesai]) : null, color: baru ? null : Warna.rel),
           child: Container(padding: const EdgeInsets.all(3), decoration: const BoxDecoration(shape: BoxShape.circle, color: Colors.white), child: FotoAkun(id: KabarData.pelaku(o).idFoto, nama: KabarData.pelaku(o).nama, ukuran: 62)),
         );
     return Container(
@@ -47,7 +47,7 @@ class BarisStory extends StatelessWidget {
             punya ? 'Tambah' : 'Story Anda',
             Stack(clipBehavior: Clip.none, children: [
               Padding(padding: const EdgeInsets.all(6), child: FotoAkun(id: saya, nama: Data.aktif!.nama, ukuran: 62)),
-              const Positioned(right: 2, bottom: 2, child: CircleAvatar(radius: 12, backgroundColor: Colors.white, child: CircleAvatar(radius: 10, backgroundColor: Warna.hijau, child: Icon(Icons.add, size: 16, color: Colors.white)))),
+              const Positioned(right: 2, bottom: 2, child: CircleAvatar(radius: 12, backgroundColor: Colors.white, child: CircleAvatar(radius: 10, backgroundColor: WarnaDasar.hijau, child: Icon(Icons.add, size: 16, color: Colors.white)))),
             ]),
             () => buatStory(context),
             kunci: const Key('tambah-story'),

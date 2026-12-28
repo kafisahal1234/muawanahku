@@ -133,7 +133,7 @@ class _Banding extends StatelessWidget {
                       tween: Tween(begin: 0, end: ((b.v[i] ?? 0) / m).clamp(0, 1).toDouble()),
                       duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 600),
                       curve: Curves.easeOutCubic,
-                      builder: (_, v, __) => LinearProgressIndicator(value: v, minHeight: 10, color: w, backgroundColor: const Color(0xFFEDF2EF)),
+                      builder: (_, v, __) => LinearProgressIndicator(value: v, minHeight: 10, color: w, backgroundColor: const Wl(0xFFEDF2EF)),
                     ),
                   ),
                 ),

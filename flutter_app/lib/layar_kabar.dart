@@ -60,7 +60,7 @@ class _GerbangKabarState extends State<GerbangKabar> {
   Widget build(BuildContext context) => ListenableBuilder(
         listenable: Toko.i,
         builder: (context, _) => Scaffold(
-          backgroundColor: Colors.white,
+          backgroundColor: Warna.kartu,
           body: Column(children: [
             Kepala(judul: widget.judul, bantuan: widget.bantuan, kanan: siap ? widget.kanan?.call(context) : null),
             Expanded(
@@ -964,7 +964,7 @@ class _MomenAnandaState extends State<MomenAnanda> {
                           child: SizedBox(
                             width: 142,
                             child: Stack(fit: StackFit.expand, children: [
-                              if (m.jenis == 'story') m.foto.startsWith('data:') || !m.foto.contains('.mp4') ? gambarSimpan(m.foto, fit: BoxFit.cover) : const ColoredBox(color: Warna.dok, child: Icon(Icons.play_circle_outline, color: Colors.white, size: 40)) else SampulKabar(x: x),
+                              if (m.jenis == 'story') m.foto.startsWith('data:') || !m.foto.contains('.mp4') ? gambarSimpan(m.foto, fit: BoxFit.cover) : const ColoredBox(color: WarnaDasar.dok, child: Icon(Icons.play_circle_outline, color: Colors.white, size: 40)) else SampulKabar(x: x),
                               Positioned(
                                 left: 0,
                                 right: 0,

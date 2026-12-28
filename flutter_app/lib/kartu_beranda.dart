@@ -17,7 +17,7 @@ import 'tema.dart';
 const _hari = ['Senin', 'Selasa', 'Rabu', 'Kamis', "Jum'at", 'Sabtu', 'Ahad'];
 const _bulan = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
 
-BoxDecoration _kotak() => BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), border: Border.all(color: Warna.garisTipis));
+BoxDecoration _kotak() => BoxDecoration(color: Warna.kartu, borderRadius: BorderRadius.circular(18), border: Border.all(color: Warna.garisTipis));
 
 /// "Hari ini": Ayat, Doa, dan Kalam masing-masing selebar penuh; bisa digeser atau diketuk tabnya.
 /// Tingginya mengikuti isi yang sedang tampil, jadi tidak ada ruang kosong di bawah (web 20.10).
@@ -216,7 +216,7 @@ class KartuKuis extends StatelessWidget {
         padding: const EdgeInsets.all(12),
         decoration: _kotak(),
         child: Row(children: [
-          Container(width: 44, height: 44, decoration: BoxDecoration(color: const Color(0xFFFFF5DC), borderRadius: BorderRadius.circular(14)), child: const Icon(Icons.star, color: Color(0xFFE6A91F), size: 30)),
+          Container(width: 44, height: 44, decoration: BoxDecoration(color: const Wl(0xFFFFF5DC), borderRadius: BorderRadius.circular(14)), child: const Icon(Icons.star, color: Wt(0xFFE6A91F), size: 30)),
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -226,8 +226,8 @@ class KartuKuis extends StatelessWidget {
           ),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            decoration: BoxDecoration(color: skor != null ? const Color(0xFFE8F4ED) : const Color(0xFF0B5D3B), borderRadius: BorderRadius.circular(30)),
-            child: Text(skor != null ? 'Lihat' : 'Main', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800, color: skor != null ? const Color(0xFF0B5D3B) : Colors.white)),
+            decoration: BoxDecoration(color: skor != null ? const Wl(0xFFE8F4ED) : const Color(0xFF0B5D3B), borderRadius: BorderRadius.circular(30)),
+            child: Text(skor != null ? 'Lihat' : 'Main', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800, color: skor != null ? const Wt(0xFF0B5D3B) : Colors.white)),
           ),
         ]),
       ),
@@ -329,7 +329,7 @@ class _KartuKajianState extends State<KartuKajian> {
     final vid = tab == 0;
     final l = vid ? widget.video : widget.artikel;
     final semua = vid ? 'Semua video' : 'Semua artikel';
-    final gaya = OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48), foregroundColor: Warna.tinta, backgroundColor: Colors.white, side: const BorderSide(color: Warna.garisTipis), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)));
+    final gaya = OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48), foregroundColor: Warna.tinta, backgroundColor: Warna.kartu, side: const BorderSide(color: Warna.garisTipis), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)));
     return Padding(
       key: const Key('kajian'),
       padding: const EdgeInsets.all(16),

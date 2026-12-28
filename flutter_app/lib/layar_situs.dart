@@ -312,7 +312,7 @@ class Bintang extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Semantics(
         label: '$n dari 5 bintang',
-        child: Row(mainAxisSize: MainAxisSize.min, children: [for (var i = 1; i <= 5; i++) Icon(i <= n.round() ? Icons.star_rounded : Icons.star_outline_rounded, size: ukuran, color: const Color(0xFFE0A21B))]),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [for (var i = 1; i <= 5; i++) Icon(i <= n.round() ? Icons.star_rounded : Icons.star_outline_rounded, size: ukuran, color: const Wt(0xFFE0A21B))]),
       );
 }
 
@@ -705,7 +705,7 @@ class LayarLaporanKonten extends StatelessWidget {
                       for (final d in g) Text('• ${d['alasan']} dari ${d['nama']}', style: const TextStyle(fontSize: 13)),
                       const SizedBox(height: 10),
                       if (g.first['jenis'] == 'nama' || L.get(g.first['jenis'] == 'story' ? 'story' : 'kabarKomen', '${g.first['target']}') != null)
-                        Row(children: [Expanded(child: OutlinedButton(onPressed: () => selesai(g, false), child: const Text('Biarkan'))), const SizedBox(width: 10), Expanded(child: FilledButton(style: FilledButton.styleFrom(backgroundColor: Warna.merah), onPressed: () => selesai(g, true), child: const Text('Hapus')))])
+                        Row(children: [Expanded(child: OutlinedButton(onPressed: () => selesai(g, false), child: const Text('Biarkan'))), const SizedBox(width: 10), Expanded(child: FilledButton(style: FilledButton.styleFrom(backgroundColor: WarnaDasar.merah), onPressed: () => selesai(g, true), child: const Text('Hapus')))])
                       else ...[const Text('Isinya sudah tidak ada.', style: TextStyle(color: Warna.redup)), OutlinedButton(onPressed: () => selesai(g, false), child: const Text('Tutup laporan'))],
                     ]),
                 ];

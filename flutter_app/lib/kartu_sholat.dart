@@ -5,8 +5,9 @@ import 'package:flutter/material.dart';
 
 import 'data.dart';
 import 'waktu.dart';
+import 'tema.dart';
 
-const _abu = Color(0xFF566B60);
+const _abu = Wt(0xFF566B60);
 
 class KartuSholat extends StatefulWidget {
   const KartuSholat({super.key, required this.buka});
@@ -50,8 +51,8 @@ class _KartuSholatState extends State<KartuSholat> {
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(24),
               border: Border.all(color: const Color(0xBFE2A93B), width: 3),
-              color: Colors.white,
-              gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.white, Color(0xFFF4FAF6)]),
+              color: Warna.kartu,
+              gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Warna.kartu, Wl(0xFFF4FAF6)]),
             ),
             child: InkWell(
               borderRadius: BorderRadius.circular(24),
@@ -60,7 +61,7 @@ class _KartuSholatState extends State<KartuSholat> {
                 padding: const EdgeInsets.fromLTRB(15, 11, 15, 10),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   Wrap(alignment: WrapAlignment.spaceBetween, crossAxisAlignment: WrapCrossAlignment.center, spacing: 10, children: [
-                    Text(fmtMasehi(n), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Color(0xFF14261C))),
+                    Text(fmtMasehi(n), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Wt(0xFF14261C))),
                     Text(fmtHijriah(n), style: kecil),
                   ]),
                   const SizedBox(height: 6),
@@ -71,14 +72,14 @@ class _KartuSholatState extends State<KartuSholat> {
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Text('Menuju ${s.nama}${s.besok ? ' · besok' : ''} · ${lokasiSholat.pendek.split(',').first}', maxLines: 1, overflow: TextOverflow.ellipsis, style: kecil),
                         Text.rich(TextSpan(children: [
-                          TextSpan(text: s.jam, style: const TextStyle(fontSize: 32, height: 1.1, fontWeight: FontWeight.w700, letterSpacing: -0.6, color: Color(0xFF0A4F33), fontFeatures: [FontFeature.tabularFigures()])),
+                          TextSpan(text: s.jam, style: const TextStyle(fontSize: 32, height: 1.1, fontWeight: FontWeight.w700, letterSpacing: -0.6, color: Wt(0xFF0A4F33), fontFeatures: [FontFeature.tabularFigures()])),
                           TextSpan(text: '  ${namaZona(lokasiSholat.zona)}', style: kecil),
                         ])),
                       ]),
                     ),
                     Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
                       const Text('lagi', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: _abu)),
-                      Text(sisaTeks(s.sisa), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: Color(0xFFB7791F), fontFeatures: [FontFeature.tabularFigures()])),
+                      Text(sisaTeks(s.sisa), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: Wt(0xFFB7791F), fontFeatures: [FontFeature.tabularFigures()])),
                       const SizedBox(height: 4),
                     ]),
                   ]),
@@ -87,7 +88,7 @@ class _KartuSholatState extends State<KartuSholat> {
                   const SizedBox(height: 7),
                   Wrap(alignment: WrapAlignment.spaceBetween, spacing: 10, children: [
                     Text('${s.sebelum} ${s.jamSebelum}', style: kecil),
-                    const Text('Jadwal lengkap ›', style: TextStyle(fontSize: 12.5, color: Color(0xFF0B6B43), fontWeight: FontWeight.w700)),
+                    const Text('Jadwal lengkap ›', style: TextStyle(fontSize: 12.5, color: Wt(0xFF0B6B43), fontWeight: FontWeight.w700)),
                   ]),
                 ]),
               ),
@@ -110,7 +111,7 @@ class _Garis extends StatelessWidget {
   Widget build(BuildContext context) => const SizedBox(
         height: 1,
         child: DecoratedBox(
-          decoration: BoxDecoration(gradient: LinearGradient(colors: [Color(0x00DCE8E1), Color(0xFFDCE8E1), Color(0xFFDCE8E1), Color(0x00DCE8E1)], stops: [0, .15, .85, 1])),
+          decoration: BoxDecoration(gradient: LinearGradient(colors: [Color(0x00DCE8E1), Wl(0xFFDCE8E1), Wl(0xFFDCE8E1), Color(0x00DCE8E1)], stops: [0, .15, .85, 1])),
         ),
       );
 }
@@ -122,7 +123,7 @@ class _Jejak extends StatelessWidget {
   Widget build(BuildContext context) => ExcludeSemantics(
         child: Container(
           height: 6,
-          decoration: BoxDecoration(color: const Color(0xFFE3EEE7), borderRadius: BorderRadius.circular(6)),
+          decoration: BoxDecoration(color: const Wl(0xFFE3EEE7), borderRadius: BorderRadius.circular(6)),
           alignment: Alignment.centerLeft,
           child: FractionallySizedBox(
             widthFactor: nilai,

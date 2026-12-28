@@ -55,7 +55,7 @@ class PilihPeriode extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Material(
-        color: Colors.white,
+        color: Warna.kartu,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: const BorderSide(color: garis)),
         child: InkWell(
           key: const Key('periode'),

@@ -177,7 +177,7 @@ class _KartuDokumen extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Material(
-        color: Colors.white,
+        color: Warna.kartu,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: const BorderSide(color: garis)),
         clipBehavior: Clip.antiAlias,
         child: InkWell(

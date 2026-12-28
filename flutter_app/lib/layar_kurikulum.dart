@@ -476,7 +476,7 @@ class _LayarRankingState extends State<LayarRanking> {
           Row(children: [
             Container(
               width: 34, height: 34, alignment: Alignment.center,
-              decoration: BoxDecoration(shape: BoxShape.circle, color: switch (no) { 1 => const Color(0xFFF2C14E), 2 => const Color(0xFFCBD5D0), 3 => const Color(0xFFE0B08A), _ => Warna.hijauMuda }),
+              decoration: BoxDecoration(shape: BoxShape.circle, color: switch (no) { 1 => const Color(0xFFF2C14E), 2 => const Wl(0xFFCBD5D0), 3 => const Color(0xFFE0B08A), _ => Warna.hijauMuda }),
               child: Text('$no', style: const TextStyle(fontWeight: FontWeight.w700)),
             ),
             const SizedBox(width: 12),

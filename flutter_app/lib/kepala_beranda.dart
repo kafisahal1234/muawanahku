@@ -27,7 +27,7 @@ class LatarKepala extends StatelessWidget {
         child: Container(
           height: tinggi,
           clipBehavior: Clip.antiAlias,
-          decoration: const BoxDecoration(color: Warna.kepala, borderRadius: BorderRadius.vertical(bottom: Radius.circular(26))),
+          decoration: const BoxDecoration(color: WarnaDasar.kepala, borderRadius: BorderRadius.vertical(bottom: Radius.circular(26))),
           child: CustomPaint(painter: _Motif(), size: Size.infinite),
         ),
       );
@@ -65,7 +65,7 @@ class BarisKepala extends StatelessWidget {
   Widget _bulat(IconData ikon, String nama) => IconButton(
         tooltip: nama,
         onPressed: () => buka(nama),
-        style: IconButton.styleFrom(backgroundColor: Warna.bulatKepala, fixedSize: const Size(40, 40), minimumSize: const Size(40, 40), tapTargetSize: MaterialTapTargetSize.padded),
+        style: IconButton.styleFrom(backgroundColor: WarnaDasar.bulatKepala, fixedSize: const Size(40, 40), minimumSize: const Size(40, 40), tapTargetSize: MaterialTapTargetSize.padded),
         icon: Icon(ikon, color: Colors.white, size: 22),
       );
 
@@ -138,23 +138,23 @@ class _BilahRingkasState extends State<BilahRingkas> {
               behavior: HitTestBehavior.opaque,
               onTap: widget.buka,
               child: ColoredBox(
-                color: Warna.kepala,
+                color: WarnaDasar.kepala,
                 child: Padding(
                   padding: EdgeInsets.fromLTRB(16, atas + 6, 16, 6),
                   child: Container(
                     constraints: const BoxConstraints(minHeight: 40),
                     padding: const EdgeInsets.fromLTRB(9, 3, 11, 3),
-                    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(11), border: Border.all(color: const Color(0xFFF2B636))),
+                    decoration: BoxDecoration(color: Warna.kartu, borderRadius: BorderRadius.circular(11), border: Border.all(color: const Color(0xFFF2B636))),
                     child: MediaQuery.withClampedTextScaling(
                       maxScaleFactor: 1.3,
                       child: Row(children: [
                         Image.asset('assets/lambang.webp', height: 23),
                         const SizedBox(width: 8),
-                        const Expanded(child: Text('Kampung Qur\'an Al Muawanah', maxLines: 2, style: TextStyle(fontSize: 13.5, height: 1.12, fontWeight: FontWeight.w700, letterSpacing: -0.27, color: Color(0xFF0A5148)))),
+                        const Expanded(child: Text('Kampung Qur\'an Al Muawanah', maxLines: 2, style: TextStyle(fontSize: 13.5, height: 1.12, fontWeight: FontWeight.w700, letterSpacing: -0.27, color: Wt(0xFF0A5148)))),
                         const SizedBox(width: 8),
                         Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.end, children: [
-                          Text('${s.nama} ${s.jam} ${namaZona(lokasiSholat.zona)}', style: const TextStyle(fontSize: 12.5, height: 1.2, fontWeight: FontWeight.w700, color: Color(0xFF17222D), fontFeatures: angka)),
-                          Text(sisaTeks(s.sisa), style: const TextStyle(fontSize: 11.5, height: 1.2, fontWeight: FontWeight.w500, color: Color(0xFF51606E), fontFeatures: angka)),
+                          Text('${s.nama} ${s.jam} ${namaZona(lokasiSholat.zona)}', style: const TextStyle(fontSize: 12.5, height: 1.2, fontWeight: FontWeight.w700, color: Wt(0xFF17222D), fontFeatures: angka)),
+                          Text(sisaTeks(s.sisa), style: const TextStyle(fontSize: 11.5, height: 1.2, fontWeight: FontWeight.w500, color: Wt(0xFF51606E), fontFeatures: angka)),
                         ]),
                       ]),
                     ),

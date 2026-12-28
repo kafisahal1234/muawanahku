@@ -3,14 +3,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'data_web.dart';
+import 'tema.dart';
 
 const hijau = Color(0xFF0B6B43);
+const hijauTeks = Wt(0xFF0B6B43);
 const hijauTua = Color(0xFF08502F);
 const emas = Color(0xFFE2B55A);
-const latar = Color(0xFFF3F6F4);
-const tinta = Color(0xFF0E1A13);
-const redup = Color(0xFF3E4C44);
-const garis = Color(0xFFD6E1DA);
+const latar = Wl(0xFFF3F6F4);
+const tinta = Wt(0xFF0E1A13);
+const redup = Wt(0xFF3E4C44);
+const garis = Wg(0xFFD6E1DA);
 
 /// Kepala layar dalam: tombol kembali bulat, judul, keterangan, dan (opsional) deret pilihan.
 /// Jarak isi kepala hijau dari tepi atas. Ruang jam & baterai dipakai sedikit bila cukup tinggi;
@@ -120,7 +122,7 @@ class Kartu extends StatelessWidget {
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: Warna.kartu,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(color: garis),
           boxShadow: const [BoxShadow(color: Color(0x0F0E281A), blurRadius: 6, offset: Offset(0, 2))],
@@ -143,11 +145,11 @@ class Kartu extends StatelessWidget {
 }
 
 const _nada = {
-  'green': (Color(0xFFD9F0E3), Color(0xFF08532F), Color(0xFFBFE3CE)),
-  'blue': (Color(0xFFE6EEFC), Color(0xFF17468F), Color(0xFFC9D9F6)),
-  'gold': (Color(0xFFFBEFD5), Color(0xFF6E4700), Color(0xFFF0DCAC)),
-  'red': (Color(0xFFFCE4E0), Color(0xFF8F2018), Color(0xFFF4C4BC)),
-  'muted': (Color(0xFFE7ECE9), redup, Color(0xFFD3DCD7)),
+  'green': (Wl(0xFFD9F0E3), Wt(0xFF08532F), Wg(0xFFBFE3CE)),
+  'blue': (Wl(0xFFE6EEFC), Wt(0xFF17468F), Wg(0xFFC9D9F6)),
+  'gold': (Wl(0xFFFBEFD5), Wt(0xFF6E4700), Wg(0xFFF0DCAC)),
+  'red': (Wl(0xFFFCE4E0), Wt(0xFF8F2018), Wg(0xFFF4C4BC)),
+  'muted': (Wl(0xFFE7ECE9), redup, Wg(0xFFD3DCD7)),
 };
 
 class Pil extends StatelessWidget {

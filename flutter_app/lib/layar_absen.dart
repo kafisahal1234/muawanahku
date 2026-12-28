@@ -12,6 +12,7 @@ import 'layar_rekap.dart';
 import 'layar_tahsin.dart';
 import 'layar_ujian.dart';
 import 'riwayat.dart';
+import 'tema.dart';
 
 /// Jam WIB "05.30" dari cap waktu milidetik.
 String _jam(int? ms) {
@@ -117,7 +118,7 @@ class _LayarTahfidzState extends State<LayarTahfidz> {
     Widget kotak(String label, String nilai, Color warna) => Expanded(
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-            decoration: BoxDecoration(color: const Color(0xFFF0F6F2), borderRadius: BorderRadius.circular(14), border: Border.all(color: const Color(0xFFD3E3D9))),
+            decoration: BoxDecoration(color: const Wl(0xFFF0F6F2), borderRadius: BorderRadius.circular(14), border: Border.all(color: const Wg(0xFFD3E3D9))),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(label, style: const TextStyle(fontSize: 12, color: redup, fontWeight: FontWeight.w500)),
               Text(nilai, style: TextStyle(fontSize: 21, fontWeight: FontWeight.w700, color: warna)),
@@ -127,9 +128,9 @@ class _LayarTahfidzState extends State<LayarTahfidz> {
     return Row(children: [
       kotak('Ziyadah', '${hafal.where((s) => setor(s, 'ziyadah')).length}/${hafal.length}', hijau),
       const SizedBox(width: 8),
-      kotak('Murojaah', '${d.santri.where((s) => setor(s, 'murojaah')).length}/${d.santri.length}', const Color(0xFF1F56B5)),
+      kotak('Murojaah', '${d.santri.where((s) => setor(s, 'murojaah')).length}/${d.santri.length}', const Wt(0xFF1F56B5)),
       const SizedBox(width: 8),
-      kotak('Siap tasmi\'', '${d.santri.where((s) => s.h.siapTasmi).length}', const Color(0xFF7E5200)),
+      kotak('Siap tasmi\'', '${d.santri.where((s) => s.h.siapTasmi).length}', const Wt(0xFF7E5200)),
     ]);
   }
 
@@ -260,9 +261,9 @@ class _LayarAbsenState extends State<LayarAbsen> {
                 child: Container(
                   height: 38,
                   alignment: Alignment.center,
-                  decoration: BoxDecoration(color: s == sesi ? Colors.white : null, borderRadius: BorderRadius.circular(9)),
+                  decoration: BoxDecoration(color: s == sesi ? Warna.kartu : null, borderRadius: BorderRadius.circular(9)),
                   child: Text('${terisi.contains(s) ? '✓ ' : ''}$s',
-                      style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: s == sesi ? hijau : const Color(0xFFD7EBDF))),
+                      style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: s == sesi ? hijauTeks : const Color(0xFFD7EBDF))),
                 ),
               ),
             ),
@@ -278,7 +279,7 @@ class _LayarAbsenState extends State<LayarAbsen> {
     const warna = {'H': Color(0xFF0B7A48), 'S': Color(0xFF2A6FDB), 'I': Color(0xFFB7790A), 'A': Color(0xFFD23B2B)};
     final s = status[a.id]!;
     return Container(
-      decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Color(0xFFEEF2EF)))),
+      decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Wg(0xFFEEF2EF)))),
       padding: const EdgeInsets.symmetric(vertical: 10),
       child: Row(children: [
         Expanded(
@@ -291,7 +292,7 @@ class _LayarAbsenState extends State<LayarAbsen> {
                 Text.rich(TextSpan(children: [
                   TextSpan(text: namaStatus[s], style: TextStyle(color: warna[s], fontWeight: FontWeight.w700)),
                   if (x.izin.contains(a.id)) const TextSpan(text: ' · sedang izin'),
-                ]), style: const TextStyle(fontSize: 12.5, color: Color(0xFF5B6F64))),
+                ]), style: const TextStyle(fontSize: 12.5, color: Wt(0xFF5B6F64))),
               ]),
             ),
           ),
@@ -308,12 +309,12 @@ class _LayarAbsenState extends State<LayarAbsen> {
                 height: 42,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: s == k ? warna[k] : Colors.white,
+                  color: s == k ? warna[k] : Warna.kartu,
                   borderRadius: BorderRadius.circular(12),
-                  border: s == k ? null : Border.all(color: const Color(0xFFC2D3C9)),
+                  border: s == k ? null : Border.all(color: const Wg(0xFFC2D3C9)),
                   boxShadow: s == k ? [BoxShadow(color: warna[k]!.withAlpha(90), blurRadius: 8, offset: const Offset(0, 3))] : null,
                 ),
-                child: Text(k, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: s == k ? Colors.white : const Color(0xFF2C4237))),
+                child: Text(k, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: s == k ? Colors.white : const Wt(0xFF2C4237))),
               ),
             ),
           ),
@@ -324,16 +325,16 @@ class _LayarAbsenState extends State<LayarAbsen> {
   Widget _petunjuk() => Container(
         margin: const EdgeInsets.only(bottom: 10),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        decoration: BoxDecoration(color: const Color(0xFFE8F5EE), borderRadius: BorderRadius.circular(12)),
+        decoration: BoxDecoration(color: const Wl(0xFFE8F5EE), borderRadius: BorderRadius.circular(12)),
         child: const Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Icon(Icons.check, size: 16, color: Color(0xFF0B5D3B)),
+          Icon(Icons.check, size: 16, color: Wt(0xFF0B5D3B)),
           SizedBox(width: 10),
           Expanded(
             child: Text.rich(TextSpan(children: [
               TextSpan(text: 'Semua sudah '),
               TextSpan(text: 'Hadir', style: TextStyle(fontWeight: FontWeight.w700)),
               TextSpan(text: '. Ketuk nama santri yang tidak hadir, pilih S / I bila sakit atau izin.'),
-            ]), style: TextStyle(fontSize: 13.5, color: Color(0xFF0B5D3B), height: 1.4)),
+            ]), style: TextStyle(fontSize: 13.5, color: Wt(0xFF0B5D3B), height: 1.4)),
           ),
         ]),
       );
@@ -364,12 +365,12 @@ class _LayarAbsenState extends State<LayarAbsen> {
         _hitung(),
         const SizedBox(height: 10),
         if (lain.isNotEmpty && !semua)
-          Text('Tidak hadir / catatan (${lain.length})', style: const TextStyle(color: hijau, fontSize: 13, fontWeight: FontWeight.w700)),
+          Text('Tidak hadir / catatan (${lain.length})', style: const TextStyle(color: hijauTeks, fontSize: 13, fontWeight: FontWeight.w700)),
         for (final a in tampil)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 8),
             child: Row(children: [
-              CircleAvatar(radius: 20, backgroundColor: const Color(0xFFEAF3EE), child: Text(_inisial(a.nama), style: const TextStyle(color: hijau, fontSize: 14, fontWeight: FontWeight.w700))),
+              CircleAvatar(radius: 20, backgroundColor: const Wl(0xFFEAF3EE), child: Text(_inisial(a.nama), style: const TextStyle(color: hijauTeks, fontSize: 14, fontWeight: FontWeight.w700))),
               const SizedBox(width: 12),
               Expanded(child: Text(a.nama, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700))),
               if (namaStatus[status[a.id]] != null)
@@ -433,7 +434,7 @@ class _LayarAbsenState extends State<LayarAbsen> {
                             status[a.id] = x.izin.contains(a.id) ? 'I' : 'H';
                           }
                         }),
-                        child: const Padding(padding: EdgeInsets.symmetric(vertical: 8, horizontal: 4), child: Text('Semua hadir', style: TextStyle(color: hijau, fontSize: 13, fontWeight: FontWeight.w700))),
+                        child: const Padding(padding: EdgeInsets.symmetric(vertical: 8, horizontal: 4), child: Text('Semua hadir', style: TextStyle(color: hijauTeks, fontSize: 13, fontWeight: FontWeight.w700))),
                       ),
                       anak: [_petunjuk(), _hitung(), for (final a in x.santri) _baris(x, a)],
                     ),
