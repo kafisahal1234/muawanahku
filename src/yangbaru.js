@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v22.1", tgl: "29 Des 2026", penting: false,
+    staf: ["Maktabah: halaman Al-Waraqat kini mengikuti halaman cetakan tahqiq Dr. 'Abdul Lathif Al-'Abd (hal. 7 sampai 31). Daftar isi tetap per bab."],
+    wali: ["Maktabah: halaman Al-Waraqat kini mengikuti halaman cetakan tahqiq Dr. 'Abdul Lathif Al-'Abd (hal. 7 sampai 31). Daftar isi tetap per bab."] },
   { v: "v21.10", tgl: "29 Des 2026", penting: false,
     staf: ["Maktabah: halaman Al-Ajurumiyah kini mengikuti halaman cetakan Dar Ash-Shumai'i (hal. 5 sampai 23). Daftar isi tetap per bab."],
     wali: ["Maktabah: halaman Al-Ajurumiyah kini mengikuti halaman cetakan Dar Ash-Shumai'i (hal. 5 sampai 23). Daftar isi tetap per bab."] },
