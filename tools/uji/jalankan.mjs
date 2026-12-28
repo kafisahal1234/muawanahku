@@ -21,6 +21,7 @@ const UJI = {
     { nama: "Petualangan: langkah sampai hasil", cmd: ["python3", "test/petualang_layar.py", "390", "peta.wudhu", "peta.waktu", "peta.huruf", "cerita.pesan", "pilah.hidup"], env: PY, harus: /MASALAH 0\b/, ulang: 1, server: true },
     { nama: "Games Islami: empat bagian, tangga, belajar, lembar kerja", cmd: ["python3", "test/arena_layar.py", "390"], env: PY, harus: /ARENA SALAH 0\b/, ulang: 1, server: true },
     { nama: "Tanya Kitab: kesimpulan, WhatsApp, PDF", cmd: ["python3", "test/tanya_cepat.py"], env: PY, harus: /TANYA SALAH 0\b/, ulang: 1, server: true },
+    { nama: "Akun Admin: hanya admin dan administrasi", cmd: ["python3", "test/admin_layar.py"], env: PY, harus: /ADMIN SALAH 0\b/, ulang: 1, server: true },
   ],
 };
 const jalan = u => new Promise(res => {

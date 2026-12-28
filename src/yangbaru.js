@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v21.3", tgl: "28 Des 2026", penting: false,
+    staf: ["Akun Admin sekarang khusus urusan admin dan administrasi. Menu Mudir dan para Wadir hanya tampil di akun yang memegang jabatannya."],
+    wali: ["Penyesuaian hak akses akun pengurus pondok. Akun wali tidak berubah."] },
   { v: "v21.2", tgl: "28 Des 2026", penting: false,
     staf: ["Situs kini mencantumkan informasi penayang yang diperlukan Google untuk menyiapkan iklan."],
     wali: ["Situs kini mencantumkan informasi penayang yang diperlukan Google untuk menyiapkan iklan."] },

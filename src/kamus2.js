@@ -47,7 +47,7 @@ export const KAMUS2 = {
 "Riwayat perubahan dan input": ["Change and entry history", ""],
 "Bantuan, yang baru, penilaian, penyimpanan": ["Help, what's new, rating, storage", ""],
 "Santri & akun": ["Students & accounts", "الطلاب والحسابات"],
-"Asrama & hafalan": ["Dorms & memorisation", "السكن والحفظ"],
+"Asrama & kelas": ["Dorms & classes", "السكن والفصول"],
 "Tamu & aplikasi": ["Guests & app", "الزوار والتطبيق"],
 "Kelola guru dan daftar semua akun": ["Manage teachers and see all accounts", ""],
 "Tambah, ubah, dan kode akses wali": ["Add, edit, and guardian access codes", ""],
@@ -1545,7 +1545,7 @@ export const KAMUS2 = {
 "Filled",
 "مُعبأ"
 ],
-"Diisi Wadir Tahfidz atau Admin, jadi titik mulai hitungan": [
+"Diisi Wadir Tahfidz, jadi titik mulai hitungan": [
 "Filled by the Tahfidz Vice Mudir, used as the starting point",
 ""
 ],
@@ -2021,8 +2021,8 @@ export const KAMUS2 = {
 "Only what you recorded · tap to edit or delete",
 "ما سجلته فقط · اضغط للتعديل أو الحذف"
 ],
-"Hanya yang mencatat, Wadir, Admin, atau Mudir yang bisa mengoreksi data ini.": [
-"Only the recorder, Vice Mudir, Admin, or Mudir can correct this data.",
+"Hanya yang mencatat, Wadir, atau Mudir yang bisa mengoreksi data ini.": [
+"Only the recorder, Vice Mudir, or Mudir can correct this data.",
 ""
 ],
 "Hapus akun": [
@@ -8064,7 +8064,7 @@ export const KAMUS2 = {
 "Bulan berikutnya": ["Next month", "الشهر التالي"],
 "Bulan berjalan · angka sampai hari ini": ["Current month · figures up to today", "الشهر الحالي · الأرقام حتى اليوم"],
 "Bagian ini belum bisa dihitung.": ["This section cannot be calculated yet.", "لا يمكن حساب هذا القسم بعد."],
-"Lembar rapat evaluasi untuk Mudir, Wadir, dan Admin.": ["Evaluation meeting sheet for the Mudir, Vice Mudirs, and Admin.", "ورقة اجتماع التقييم للمدير ووكلائه والمشرف."],
+"Lembar rapat evaluasi untuk Mudir dan Wadir.": ["Evaluation meeting sheet for the Mudir and Vice Mudirs.", "ورقة اجتماع التقييم للمدير ووكلائه."],
 "Lembar rapat per pondok: angka utama tiap bidang, tindak lanjut beserta statusnya, dan keputusan rapat. Bisa diunduh PDF.": ["Meeting sheet per pondok: key figures per field, follow-ups with their status, and meeting decisions. Downloadable as PDF.", ""],
 "Tulis hasil rapat, siapa yang mengerjakan, dan tenggatnya": ["Write the meeting results, who does them, and the due date", "اكتب نتائج الاجتماع ومن ينفذها وموعدها"],
 "Tindak lanjut tersimpan": ["Follow-up saved", "تم حفظ المتابعة"],

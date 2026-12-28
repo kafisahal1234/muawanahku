@@ -12,7 +12,7 @@ export async function hapusData(col, ids, ket) {
   for (const id of ids) { const d = get(col, id); if (!d) continue; await logUbah("hapus", col, id, ket, d); ok = (await del(col, id)) !== false && ok; }
   return ok;
 }
-const PENGAWAS = ["mudir", "admin", "wadir_tahfidz", "wadir_kurikulum", "wadir_kesantrian"];
+const PENGAWAS = ["mudir", "wadir_tahfidz", "wadir_kurikulum", "wadir_kesantrian"];
 export function bolehUbah(rec) {
   const m = me(); if (!m) return false;
   return rec.guru === m.id || rec.oleh === m.id || m.roles.some(r => PENGAWAS.includes(r));
@@ -86,7 +86,7 @@ export function KoreksiSheet({ item, onClose, onHapus }) {
     <div class="kv"><span>Waktu input</span><b>${r.ts ? L.fmtDT(new Date(r.ts).toISOString()) : "—"}</b></div>
     ${r.diubah ? html`<div class="kv"><span>Terakhir dikoreksi</span><b>${(L.staffById(r.diubah.oleh) || {}).pendek} · ${L.fmtDT(new Date(r.diubah.ts).toISOString())}</b></div>` : null}
     ${col === "setoran" && r.jenis === "tasmi" && r.lulus ? html`<div class="mt12"><${Btn} icon="award" onClick=${() => { onClose(); nav.go("piagam", { sid: r.santri, juz: r.juz }); }}>Cetak piagam</${Btn}></div>` : null}
-    ${!boleh ? html`<div class="note mt8"><${Icon} n="lock" s=${18} />Hanya yang mencatat, Wadir, Admin, atau Mudir yang bisa mengoreksi data ini.</div>`
+    ${!boleh ? html`<div class="note mt8"><${Icon} n="lock" s=${18} />Hanya yang mencatat, Wadir, atau Mudir yang bisa mengoreksi data ini.</div>`
       : !urut ? html`<div class="note mt8"><${Icon} n="alert" s=${18} />Yang bisa dikoreksi hanya setoran ziyadah/tasmi' terakhir santri ini, supaya urutan hafalan tidak rusak. Koreksi setoran sesudahnya lebih dulu.</div>`
       : html`<div class="btn-row mt12">${ubah ? html`<${Btn} kind="ghost" icon="edit" onClick=${() => { onClose(); ubah(); }}>Ubah</${Btn}>` : null}<${Btn} kind="outline" icon="trash" onClick=${() => setAsk(true)}>Hapus</${Btn}></div>
         <p class="small mt8">${ubah ? "Ubah membuka data ini untuk diperbaiki lalu disimpan ulang. " : ""}Semua koreksi tercatat di riwayat perubahan.</p>`}
@@ -182,7 +182,7 @@ export const MODUL = {
 export function RiwayatModul({ modul = "tahfidz" }) {
   useApp();
   const M = MODUL[modul] || MODUL.tahfidz, m = me();
-  const pengawas = m.roles.some(r => ["mudir", "admin", ...M.pengawas].includes(r));
+  const pengawas = m.roles.some(r => ["mudir", ...M.pengawas].includes(r));
   const [mode, setMode] = useState(pengawas ? "semua" : "saya"); const [q, setQ] = useState(""); const [sel, setSel] = useState(null); const [n, setN] = useState(40);
   const mp = L.mudirPondok(m), pondok = mp ? (mp.length === 1 && !m.roles.includes("wadir_kesantrian") ? mp[0] : null) : m.roles.includes("wadir_kesantrian") ? m.pondok : null;
   const cocok = r => !pondok || !(modul === "kesantrian" || modul === "asrama") || (r.pondok ? r.pondok === pondok : L.pondokOfSantri(L.santriAman(r.santri)) === pondok);

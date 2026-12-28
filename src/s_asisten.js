@@ -59,7 +59,7 @@ const sesiKey = () => "mk_ai_buka_" + (nav.user && nav.user.id);
 function saranPeran() {
   if (nav.user && nav.user.kind === "wali") return ["Bagaimana perkembangan hafalan anak saya bulan ini?", "Apa yang bisa saya lakukan agar hafalannya lebih lancar?", "Bagaimana cara mengajukan izin?", "Bantu saya menulis pesan untuk wali asrama"];
   const r = (me() || { roles: [] }).roles, s = [];
-  if (r.some(x => ["mudir", "admin", "yayasan"].includes(x))) s.push("Bahas laporan pekanan terbaru: 3 hal terpenting untuk dievaluasi", "Ringkas kondisi pondok pekan ini: guru, halaqah, asrama, kesantrian");
+  if (r.some(x => ["mudir", "yayasan"].includes(x))) s.push("Bahas laporan pekanan terbaru: 3 hal terpenting untuk dievaluasi", "Ringkas kondisi pondok pekan ini: guru, halaqah, asrama, kesantrian");
   if (r.includes("wadir_kurikulum")) s.push("Guru mana yang perlu perhatian khusus pekan ini?", "Kelas dan mapel mana yang nilainya banyak di bawah KKM?", "Apakah KBM hari ini sudah terlaksana semua?");
   if (r.includes("wadir_tahfidz")) s.push("Halaqah mana yang absennya paling rendah bulan ini?", "Siapa santri yang ziyadah bulan ini paling sedikit?");
   if (r.includes("wadir_kesantrian")) s.push("Santri mana yang terlambat kembali dari izin?", "Rangkum pelanggaran bulan ini");

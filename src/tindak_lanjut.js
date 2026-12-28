@@ -29,10 +29,10 @@ export function modeTL() {
   const m = me(); if (!m) return null; const r = m.roles || [];
   return r.length && r.every(x => x === "yayasan") ? "hitung" : "penuh";
 }
-// Lembar Rapat Evaluasi Bulanan (s_rapat.js): Mudir, Wadir, Admin
+// Lembar Rapat Evaluasi Bulanan (s_rapat.js): Mudir & Wadir
 export function bolehRapat(m = me()) {
   if (!m) return false; const r = m.roles || [];
-  return r.includes("admin") || !!m.adminPenuh || r.some(x => x === "mudir" || /^wadir_/.test(x));
+  return r.some(x => x === "mudir" || /^wadir_/.test(x));
 }
 // konteks tindak lanjut untuk satu hasil evaluasi (null bila evaluasi ini tidak memakai status tindak lanjut)
 export function konteksTL(ev) {
@@ -42,7 +42,6 @@ export function konteksTL(ev) {
 }
 export function bolehUbahTL(bidang, it, d) {
   const m = me(); if (!m || modeTL() !== "penuh") return false; const r = m.roles || [];
-  if (r.includes("admin") || m.adminPenuh) return true;
   const pj = (d && d.pj) || it.pj, pd = it.pondok || (d && d.pondok);
   if (pj && pj === m.id) return true;
   const mp = L.mudirPondok(m); if (mp && (!pd || mp.includes(pd))) return true;
