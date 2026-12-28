@@ -60,3 +60,7 @@ async def main():
         await rangkap(b); await b.close()
     print("ADMIN SALAH", len(SALAH), SALAH)
 asyncio.run(main())
+import base64, io; from PIL import Image
+for f in sorted(OUT.glob("admin_*.png")):
+    g = Image.open(f).convert("RGB"); g.thumbnail((900, 900)); b = io.BytesIO(); g.save(b, "JPEG", quality=78); t = base64.b64encode(b.getvalue()).decode()
+    for i in range(0, len(t), 4000): print("GAMBAR", f.stem, t[i:i + 4000])
