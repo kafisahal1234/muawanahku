@@ -949,3 +949,5 @@ v9.38 juga: menu **saling terhubung** — hasil Sambung Ayat → Al-Qur'an / taf
 **v21.10 (29 Des 2026)**, halaman mengikuti cetakan (permintaan pemilik 24 Des 2026, kitab di bawah 50 halaman dulu): Al-Ajurumiyah = 19 halaman cetakan Dar Ash-Shumai'i (hal. 5-23). `src/halaman_cetak.js` hanya dipakai pembaca; bank, kuis, Tanya Kitab, dan daftar isi tetap per fasal. Titik potong dibuat `tools/kitab/cetak/rakit.py` dari teks Syamilah bernomor halaman (`<kitab>.txt`); tambah kitab lewat `PAKAI`, lalu `jajar.mjs --baru`. Uji `test/halaman_cetak.mjs` (SALAH 0) dan `test/halaman_cetak_layar.py`. Tanpa nomor halaman cetak yang asli (Safinah, Lubbul Ushul bernomor otomatis): jangan ditaksir.
 
 **v22.1 (29 Des 2026)**, Al-Waraqat berhalaman cetak: 25 halaman, hal. 7-31, tahqiq Al-'Abd (nomor halaman sama pada dua teks OpenITI, JK000308 dan Shamela 6297). Uji layar ikut memeriksanya.
+
+**v22.2 Ihya' Kitab Amar Ma'ruf Nahi Munkar; Ihya' lengkap 40 kitab** (54 halaman, n 2009–2062; bagian `amr0`–`amr4`, `am01`–`am11`).
