@@ -1,7 +1,8 @@
 // Mengubah garis lurus menjadi garis tangan: sudut dipertahankan, sisanya digeser sedikit.
-import chromium from "/home/user/tools/node_modules/@sparticuz/chromium/build/index.js"; import { chromium as pw } from "/home/user/tools/node_modules/playwright-core/index.mjs";
+// Pakai: npm i --no-save playwright && node tools/bahasa/panggang.mjs  → gambar.js + lembar.png di folder kerja; isi gambar.js disalin ke src/bahasa_gambar.js (const → export const).
+import { chromium } from "playwright";
 import {O,L} from './lukis.mjs'; import fs from 'fs';
-const b=await pw.launch({executablePath:await chromium.executablePath(),args:chromium.args,headless:true});const p=await b.newPage();await p.setContent('<svg xmlns="http://www.w3.org/2000/svg"></svg>');
+const b=await chromium.launch();const p=await b.newPage();await p.setContent('<svg xmlns="http://www.w3.org/2000/svg"></svg>');
 const r=await p.evaluate(({O,L})=>{
  const svg=document.querySelector('svg');let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647-.5};
  function goyang(d,sw){ if(!d)return '';

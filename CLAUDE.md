@@ -46,6 +46,7 @@ cd test/aturan && npm install && npm test                 # firestore.rules di e
 | Games Islami (kuis) | `kuis_cepat`, `petualang_layar`, `arena_layar` |
 | Tamu, wali, menu | `tamu_layar`, `wali_layar`, `menu_beranda` |
 | Peran, menu Admin, menu yang diringkas | `admin_layar`, `ringkas_menu` |
+| Kamus Bahasa | `kamus_layar` |
 | Mushaf | `mushaf_rapi`, `quran_layar` |
 
 Uji lain ada di `test/`; cara menjalankan dan hasil yang diharapkan tertulis di kepala berkasnya atau di `docs/RIWAYAT.md`. Akun uji: `<username>` / `<username>123`, admin `admin123` / `contoh123`.
@@ -127,6 +128,7 @@ Preact + htm, dibundel esbuild. CSS: `theme`, `skin`, `dark`, `dark_manual`, `po
 | `src/maktabah*.js`, `src/kitab_*.js`, `src/fiqih*.js`, `src/bank/` | kitab, fiqih, bank tanya jawab |
 | `src/tanya_kitab.js`, `src/paham.js`, `src/ai.js`, `src/ai_alat.js` | Tanya Kitab dan Asisten AI |
 | `src/tajwid_*.js`, `src/ebook*.js`, `src/quran.js`, `src/dzikir.js` | tajwid, ebook, mushaf, dzikir |
+| `src/kamus_bahasa.js`, `src/bahasa_*.js` | menu Kamus Bahasa (paket `bahasa`, digambar di shadow root); kata di `bahasa_kata.js` |
 | `src/gi_*.js`, `src/sirah.js`, `src/kuis*.js`, `src/arena_*.js`, `src/petualang*.js` | Games Islami (dulu Arena Ilmu) |
 | `src/publik.js` | tamu (`MENU()`, `LAYAR_TAMU`) |
 | `src/pdf.js`, `src/word.js`, `src/surat.js` | rapor, surat, laporan |
@@ -170,12 +172,14 @@ Layar baru: daftarkan di `SCREENS`, `BANTUAN_LAYAR` (`bantuan_layar.js`), `HALAM
 - Berlaku untuk **semua akun** (staf semua peran dan wali) kecuali disebut khusus. Menyesuaikan HP, tablet, dan PC, terang dan gelap.
 - Beranda akun: kepala hijau dengan motif bintang emas, kartu sholat, lalu Menu 2 baris (HP 7 menu + Lainnya, PC 15 + Lainnya, bisa diatur). Bentuk dan isi kartu sholat (putih bergaris emas) tidak diubah; saat digulir di HP, versi ringkasnya menempel di atas. Video dan artikel digulir ke bawah, bukan ke samping. Tab bawah staf, wali, dan tamu **mengambang** (jangan dibuat rata lagi), tengah = Kabar.
 - Tamu: tab Beranda, Al-Qur'an, Kabar (tengah), Pondok, Pengaturan, dengan tab bawah **mengambang**. **Menu tetap di Beranda, 2 baris seperti akun lain** (HP 7 menu + Lainnya), termasuk Al-Qur'an walau sudah punya tab, dan tidak dibagi ke tab lain; kotak cari di bawah Menu. Masuk wali/ustadz di tab Pondok; tab Pengaturan hanya pengaturan tamu dan akun Google, tiap baris harus berfungsi. Warna toska emas (`--tb-*` di `src/polish.css`).
+- Tajwid (`src/tajwid_mulut.js`): layar pertama = **peta mulut**, warna ungu sendiri, tidak disamakan dengan Kamus Bahasa atau menu lain. Suara hanya manusia: bacaan qari atau rekaman guru yang sudah diperiksa; tanpa rekaman = tanpa tombol dengar, jangan suara mesin.
 - Infaq (`src/infaq.js`): menu dan banner di Beranda (selalu tampil, tanpa tombol tutup, dengan pembatas dari Menu), pop-up saat membuka Games, Kitab, dan Tajwid (paling banyak 3 kali sehari). Untuk ustadz, wali, dan tamu; tidak di aplikasi toko, dan tanpa pop-up di Games mode Balita atau Anak-anak. Semua jalan masuk ke **halaman pembuka** (tujuan, tombol, riwayat), baru ke isian nominal; yang pembayarannya belum selesai langsung ke langkah bayar. Tujuannya khusus pengembangan aplikasi, bukan sosial. Kabar Terbaru (`src/infaq_kabar.js`) = laporan masuk per bulan dan rincian pemakaian yang ditulis Admin; angkanya tidak boleh dikarang.
 - Data infaq (`mk_infaq`, `mk_infaqBukti`: nama, kontak, bukti) hanya untuk Admin; jangan dicatat di Riwayat perubahan. Pendapatan hanya yang ditandai masuk oleh Admin; AI hanya mencocokkan bukti. Ustadz, wali, dan tamu hanya melihat nama (atau "Hamba Allah") dan jumlah yang sudah masuk, sebagai pemberitahuan kecil yang muncul sebentar dan berulang dengan jeda, bukan baris tetap di Beranda.
 - Menu Admin: daftar berkelompok di Data Master, menu mirip jadi satu halaman bertab. Tab Akun: daftar berkelompok; yang jarang dipakai ke "Lainnya", jangan dihapus.
 - **Satu fungsi satu menu** (permintaan pemilik 28 Des 2026): jangan menaruh layar yang sama di beberapa menu. Prestasi & Lomba dan Pantau Hafalan sudah dilepas, jangan dipasang lagi. Rapat Evaluasi hanya di Laporan.
 - **Layar tidak boleh bergeser ke samping, berkedip, atau meloncat.** Animasi hanya `transform` dan `opacity`, hormati `prefers-reduced-motion`. Jangan memasang `will-change` pada elemen yang berulang banyak, `overscroll-behavior: contain` dua arah di dalam penggeser mendatar, atau `overflow-x: hidden` pada `.app`.
 - Jangan memakai `lang="ar"` pada teks berhuruf LPMQ. Kalimat Arab di poster lewat `tools/poster/arab_path.py`.
+- Kamus Bahasa: pencarian kata yang utama, gambar hanya membantu. **Tanpa suara mesin**; tombol Dengar hanya untuk rekaman orang yang disetujui guru. Kata baru ditandai belum diperiksa sampai guru bahasa memeriksanya.
 - Bahasa Inggris dan Arab hanya untuk sistem (menu, tombol); isi tetap Indonesia. Teks antarmuka baru: `src/kamus2.js`.
 
 **Sudah dicoba atau diusulkan lalu ditolak (jangan dibuat lagi)**
