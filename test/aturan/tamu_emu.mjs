@@ -47,7 +47,7 @@ const buka = async pg => { await pg.goto(URL_APP); await pg.waitForSelector(".tm
 const LS = (pg, k) => pg.evaluate(k => localStorage.getItem(k), k);
 
 const A = await konteks();
-await buka(A.pg); await A.pg.locator(".tm-ubin .tile").first().click(); await A.pg.waitForSelector("#ti-nama");
+await buka(A.pg); await A.pg.locator(".tm-ubin .tile", { hasText: "Games Islami" }).click(); await A.pg.waitForSelector("#ti-nama");
 await A.pg.fill("#ti-nama", "Fulan Contoh"); await A.pg.click(".ti button[type=submit]");
 let t = await sampai(async () => { const x = await isiServer("mk_tamu"); return x.length && x; });
 cek("HP A: nama & umur tercatat di server", !!t && t.length === 1 && t[0].nama === "Fulan Contoh" && t[0].gol === "remaja" && !t[0].email, JSON.stringify(t));
@@ -62,7 +62,7 @@ cek("Simpan permanen: catatan akun pondok tidak ikut", !isi["mq:mk-tanda:safinah
 cek("email tercatat di daftar tamu", await sampai(async () => (await isiServer("mk_tamu")).some(x => x.email === "tamu@contoh.id")));
 
 const B = await konteks(() => { if (!localStorage.getItem("uji")) { localStorage.setItem("uji", "1"); localStorage.setItem("mq:kuis-main", JSON.stringify({ poin: 10, b: { fiqih: { 2: 2 } } })); } });
-await buka(B.pg); await B.pg.locator(".tm-ubin .tile").first().click(); await B.pg.locator(".ti-t", { hasText: "Ambil kembali" }).click(); await B.pg.waitForSelector("#ti-em");
+await buka(B.pg); await B.pg.locator(".tm-ubin .tile", { hasText: "Games Islami" }).click(); await B.pg.locator(".ti-t", { hasText: "Ambil kembali" }).click(); await B.pg.waitForSelector("#ti-em");
 await B.pg.waitForFunction(() => !document.querySelector(".ti button[type=submit]").disabled); await B.pg.fill("#ti-em", "tamu@contoh.id"); await B.pg.fill("#ti-sd", "salah999"); await B.pg.click(".ti button[type=submit]");
 cek("kata sandi salah: pesan jelas", (await B.pg.locator(".ti-e").innerText({ timeout: 8000 })).includes("salah"));
 await B.pg.fill("#ti-sd", "rahasia123"); await B.pg.click(".ti button[type=submit]");

@@ -4,7 +4,7 @@ from playwright.async_api import async_playwright
 from _jalur import OUT
 URL = "http://localhost:8765/"
 O = OUT / "tamu"; O.mkdir(parents=True, exist_ok=True)
-MENU = 13
+MENU = 12
 SALAH = []
 def cek(ok, apa):
     if not ok: SALAH.append(apa); print("SALAH", apa)
@@ -26,25 +26,25 @@ async def layar(b, w, h, tema):
     await pg.goto(URL); await pg.wait_for_selector(".tmh", timeout=20000); await pg.wait_for_timeout(3800)  # pengunjung baru langsung ke Beranda
     foto = lambda nama, **k: pg.screenshot(path=str(O / f"{n}_{nama}.png"), **k)
     await foto("1_beranda"); await lebar(pg, n + " beranda")
-    cek(await pg.locator(".tm-ubin .tile").count() == (8 if w < 1024 else MENU), f"{n} jumlah menu")  # v9.40: HP 7 + Lainnya
     semua = await pg.evaluate("[...document.querySelectorAll('.tm-ubin .tile-lb')].map(x=>x.textContent.trim())")
-    if "Lainnya" in semua:
-        await pg.locator(".home-menu-more").click(); await pg.wait_for_timeout(500); semua = await pg.evaluate("[...document.querySelectorAll('.scr .tile-lb')].map(x=>x.textContent.trim())"); await pg.evaluate("__nav.home()"); await pg.wait_for_selector(".tmh")
-    cek(len(semua) == MENU, f"{n} semua menu {semua}")
+    cek(len(semua) == MENU and "Lainnya" not in semua, f"{n} semua menu harus di Beranda {semua}")  # v23.1; Al-Qur'an ada di tab bawah
     for i, nama in enumerate(semua):
-        t = pg.locator(f".scr .tile:has(.tile-lb:text-is(\"{nama}\"))")
-        if not await t.count(): await pg.locator(".home-menu-more").click(); await pg.wait_for_timeout(500)
-        await t.first.click(); await pg.wait_for_timeout(1500)
+        await pg.locator(".tm-ubin .tile").nth(i).click(); await pg.wait_for_timeout(1500)
         teks = await pg.locator(".app>.scr").first.inner_text()
         cek(len(teks) > 60 and "Khusus akun pondok" not in teks and await pg.locator(".tmh").count() == 0, f"{n} menu {nama} kosong/terkunci")
-        await lebar(pg, f"{n} {nama}"); await foto(f"2_{i:02d}_{nama.lower().replace(' ', '_').replace(chr(39), '')}")
+        await lebar(pg, f"{n} {nama}"); await foto(f"2_{i:02d}")
         await pg.evaluate("__nav.home()"); await pg.wait_for_selector(".tmh"); await pg.wait_for_timeout(350)
+    await pg.evaluate("localStorage.setItem('mq:quran',JSON.stringify({akhir:{s:18,a:10,t:1}}));__nav.setTab('quran')"); await pg.wait_for_selector(".qr-lanjut"); await pg.wait_for_timeout(900); await foto("2_tab_quran"); await lebar(pg, n + " tab quran")
+    cek(await pg.locator(".qr-top [aria-label=Kembali]").count() == 0, f"{n} tab Al-Qur'an tidak perlu tombol Kembali")
+    if w < 1000: cek(await pg.evaluate("document.querySelector('.qr-lanjut').getBoundingClientRect().bottom<=document.querySelector('.tm-nav').getBoundingClientRect().top+1"), f"{n} Lanjutkan Membaca tertutup tab")
+    await pg.evaluate("__nav.setTab('akun')"); await pg.wait_for_selector(".tmu-kp"); await pg.wait_for_timeout(500); await foto("4_akun", full_page=True); await lebar(pg, n + " akun"); cek(await pg.locator(".tm-masuk").count() == 0, n + " tombol masuk pondok hanya di tab Pondok")
     await pg.evaluate("__nav.setTab('kabarTab')"); await pg.wait_for_timeout(900); await foto("3_kabar"); await lebar(pg, n + " kabar")
     await pg.evaluate("__nav.setTab('info')"); await pg.wait_for_timeout(600); await foto("4_pondok", full_page=True); await lebar(pg, n + " pondok")
     # masuk dibuka dari halaman umum lalu kembali
     await pg.evaluate("__nav.home()"); await pg.wait_for_timeout(400)
-    await pg.click(".tm-side-m" if w > 1000 else ".tm-nav .tm-masuk"); await pg.wait_for_selector(".l3-luar"); await pg.wait_for_timeout(700); await foto("5_masuk")
-    await pg.click(".l3-luar"); await pg.wait_for_selector(".tmh"); await pg.reload(); await pg.wait_for_selector(".tmh", timeout=15000)
+    if w < 1000: await pg.locator(".tm-nav button").nth(3).click(); await pg.wait_for_timeout(500)
+    await pg.click(".tm-side-m" if w > 1000 else ".tm-masuk"); await pg.wait_for_selector(".l3-luar"); await pg.wait_for_timeout(700); await foto("5_masuk")
+    await pg.click(".l3-luar"); await pg.wait_for_selector(".tmh" if w > 1000 else ".tm-pondok"); await pg.reload(); await pg.wait_for_selector(".tmh", timeout=15000)
     print(n, "selesai"); await ctx.close()
 async def alur(b):
     ctx, pg, n = await baru(b, 390, 844); n = "alur"
@@ -64,7 +64,7 @@ async def alur(b):
     await pg.locator(".pt-titik button").nth(1).click(); await pg.wait_for_timeout(1200); cek(await pg.locator(".pt-k").count() == 3 and await pg.locator(".psb-santri").count() == 0 and await pg.locator(".jdw").count() == 1, "susunan poster Admin"); await pg.screenshot(path=str(O / "alur_poster_admin.png"))
     await pg.locator(".pt-titik button").nth(0).click(); await pg.wait_for_timeout(900); cek(await pg.locator(".pt-titik .a").get_attribute("aria-label") == "Poster 1 dari 3", "titik poster"); await pg.screenshot(path=str(O / "alur_kenali.png"))
     await pg.evaluate("__nav.setTab('kabarTab')"); await pg.wait_for_selector(".ig-post", timeout=8000); m = await pg.evaluate("JSON.stringify(window.__miladTamu())"); cek("milad-santri-" in m, "milad santri tidak tampil untuk tamu"); cek("tglLahir" not in m and '"nis"' not in m and '"sid"' not in m, "tahun lahir atau NIS ikut ke halaman umum")
-    await pg.evaluate("__nav.setTab('home')"); await pg.wait_for_timeout(500); await pg.evaluate("document.querySelector('.tm-dua').scrollIntoView({block:'end'})"); await pg.wait_for_selector(".tm-kb", timeout=8000); await pg.locator(".tm-kb").first.click(); await pg.wait_for_selector(".tm-satu .ig-post", timeout=8000)
+    await pg.evaluate("__nav.setTab('home')"); await pg.wait_for_timeout(500); await pg.evaluate("document.querySelector('.tmu-hari').scrollIntoView({block:'end'})"); await pg.wait_for_selector(".tm-kb", timeout=8000); await pg.locator(".tm-kb").first.click(); await pg.wait_for_selector(".tm-satu .ig-post", timeout=8000)
     p = await pg.evaluate("__nav.top.params.id")
     ctx2, pg2, _ = await baru(b, 390, 844); await pg2.goto(URL + "#buka=" + quote(json.dumps({"s": "kabar", "p": {"id": p}}))); await pg2.wait_for_timeout(6500)     # tautan kabar yang dibagikan
     await pg2.screenshot(path=str(O / "alur_tautan.png")); cek(await pg2.locator(f".tm-satu .ig-post[data-id='{p}']").count() == 1, "tautan kabar untuk tamu")
