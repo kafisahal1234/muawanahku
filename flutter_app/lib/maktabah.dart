@@ -28,12 +28,14 @@ class Kitab {
         isi = _t(m['isi']),
         sumber = _t(m['sumber']),
         terjemah = _t(m['terjemah']),
+        cetakan = m['cet'] is List ? 'Mengikuti cetakan ${(m['cet'] as List)[0]}, halaman ${(m['cet'] as List)[1]}–${(m['cet'] as List)[2]}' : '',
+        nCetak = m['cet'] is List ? ((m['cet'] as List)[3] as num).toInt() : 0,
         n = (m['n'] as num?)?.toInt() ?? 0,
         byte = (m['byte'] as num?)?.toInt() ?? 0,
         warna = Color(int.parse('FF${_t(m['w']).substring(1)}', radix: 16)),
         tautan = [for (final x in m['link'] as List? ?? const []) (_t((x as List)[0]), _t(x[1]))];
-  final String k, judul, ar, lengkapLatin, lengkapArab, hubungan, fan, status, src, pengarang, jenis, mazhab, isi, sumber, terjemah;
-  final int n, byte;
+  final String k, judul, ar, lengkapLatin, lengkapArab, hubungan, fan, status, src, pengarang, jenis, mazhab, isi, sumber, terjemah, cetakan;
+  final int n, nCetak, byte;
   final Color warna;
   final List<(String, String)> tautan;
   bool get bisaDibaca => n > 0;
@@ -74,13 +76,62 @@ class HalamanKitab {
         pengantar = [for (final x in m['pengantar'] as List? ?? const []) _t(x)],
         kait = m['kait'] is Map ? (k: _t((m['kait'] as Map)['k']), n: ((m['kait'] as Map)['n'] as num).toInt(), t: _t((m['kait'] as Map)['t'])) : null,
         dzikir = m['dz'] is Map ? (k: _t((m['dz'] as Map)['k']), s: _t((m['dz'] as Map)['s']), i: ((m['dz'] as Map)['i'] as num).toInt()) : null,
+        jelas = m['jelas'] is Map ? (k: _t((m['jelas'] as Map)['k']), n: ((m['jelas'] as Map)['n'] as num).toInt()) : null,
+        tajwid = _t(m['tj']),
+        di = const [],
+        selesai = [(m['n'] as num).toInt()],
+        mulai = [(m['n'] as num).toInt()],
+        asal = const [],
         blok = [for (final b in m['blok'] as List) BlokKitab(b as Map)];
+
+  /// Halaman menurut cetakan: potongan dari satu atau beberapa fasal (halamanCetak di src/halaman_cetak.js).
+  HalamanKitab.cetakan(Map m, List<HalamanKitab> satuan, HalamanKitab u)
+      : n = (m['n'] as num).toInt(),
+        cetak = (m['hlm'] as num).toInt(),
+        bab = u.bab,
+        babAr = u.babAr,
+        kepala = u.kepala,
+        judul = u.judul,
+        judulAr = u.judulAr,
+        lanjutan = m['ke'] != 0,
+        awalBab = m['ke'] == 0 && u.awalBab,
+        jenis = u.jenis,
+        nilaiDi = u.nilaiDi,
+        polos = u.polos,
+        tanpaHarakat = u.tanpaHarakat,
+        sumber = _t(m['sumber']),
+        surah = 0,
+        pengantar = m['ke'] == 0 ? u.pengantar : const [],
+        kait = null,
+        dzikir = null,
+        jelas = null,
+        tajwid = '',
+        di = [for (final x in m['di'] as List) satuan[(x as num).toInt()]],
+        mulai = [for (final x in m['mulai'] as List) (x as num).toInt()],
+        selesai = [for (final x in m['selesai'] as List) (x as num).toInt()],
+        asal = [for (final b in m['blok'] as List) _asal(b as Map)],
+        blok = [for (final b in m['blok'] as List) (b as Map).length > 1 ? BlokKitab(b) : satuan[_asal(b).$1].blok[_asal(b).$2]];
+  static (int, int, int) _asal(Map b) {
+    final o = [for (final x in b['o'] as List) (x as num).toInt()];
+    return (o[0], o[1], o[2]);
+  }
+
+  /// Fasal yang termuat di halaman ini; di kitab tanpa halaman cetakan, halaman ini sendiri.
+  List<HalamanKitab> get fasal => di.isEmpty ? [this] : di;
+
+  /// Fasal yang judulnya jatuh di tengah halaman, tepat sebelum paragraf ke-[j].
+  HalamanKitab? kepalaDi(int j, List<HalamanKitab> satuan) => j > 0 && j < asal.length && asal[j].$2 == 0 && asal[j].$3 == 0 ? satuan[asal[j].$1] : null;
   final int n, cetak, surah, nilaiDi;
   final String bab, babAr, kepala, judul, judulAr, jenis, sumber;
   final bool lanjutan, awalBab, polos, tanpaHarakat;
   final List<String> pengantar;
   final ({String k, int n, String t})? kait;
   final ({String k, String s, int i})? dzikir;
+  final ({String k, int n})? jelas;
+  final String tajwid;
+  final List<HalamanKitab> di;
+  final List<int> mulai, selesai;
+  final List<(int, int, int)> asal;
   final List<BlokKitab> blok;
 }
 
@@ -122,6 +173,7 @@ abstract final class Maktabah {
   static List<Bidang> bidang = const [];
   static Map<String, Pengarang> pengarang = const {};
   static final _isi = <String, List<HalamanKitab>>{};
+  static final _cetak = <String, List<HalamanKitab>>{};
   static final _pengantar = <String, Map>{};
   static bool get siap => kitab.isNotEmpty;
 
@@ -153,8 +205,31 @@ abstract final class Maktabah {
     if (d['pengantar'] is Map) _pengantar[k] = d['pengantar'] as Map;
     _soal[k] = ([for (final x in d['soal'] as List? ?? const []) x as List], [for (final x in d['bank'] as List? ?? const []) x as List]);
     Coretan.pasangGeser(k, [for (final x in d['geser'] as List? ?? const []) x as List]);
+    if (_isi.length > 3) _cetak.remove(_isi.keys.first);
     if (_isi.length > 3) _isi.remove(_isi.keys.first);
-    return _isi[k] = [for (final x in d['hal'] as List) HalamanKitab(x as Map)];
+    final l = _isi[k] = [for (final x in d['hal'] as List) HalamanKitab(x as Map)];
+    if (d['cet'] case final List c) _cetak[k] = [for (final x in c) HalamanKitab.cetakan(x as Map, l, l[(x['sat'] as num).toInt()])];
+    return l;
+  }
+
+  /// Halaman untuk layar baca: mengikuti cetakan bila ada. Kuis, pencarian, dan daftar isi tetap per fasal ([buka]).
+  static Future<List<HalamanKitab>> halaman(String k) async {
+    final l = await buka(k);
+    return _cetak[k] ?? l;
+  }
+
+  /// Letak "fasal bernomor [n], paragraf ke-[blok]" di layar baca: urutan halaman dan paragrafnya (cariHalaman di web).
+  static ({int i, int? blok}) letak(List<HalamanKitab> hal, List<HalamanKitab> asli, int? n, [int? blok]) {
+    var i = hal.indexWhere((h) => h.mulai.contains(n));
+    if (i < 0) i = hal.indexWhere((h) => h.n == n);
+    final s = asli.indexWhere((u) => u.n == n);
+    if (blok != null && s >= 0) {
+      for (final (x, h) in hal.indexed) {
+        final b = h.asal.indexWhere((y) => y.$1 == s && y.$2 == blok);
+        if (b >= 0) return (i: x, blok: b);
+      }
+    }
+    return (i: i < 0 ? 0 : i, blok: blok);
   }
 
   /// Kitab yang isinya sudah tersimpan di HP.

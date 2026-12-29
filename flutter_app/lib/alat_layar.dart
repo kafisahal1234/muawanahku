@@ -65,12 +65,17 @@ class _LayarDataState extends State<LayarData> {
                         children: galat.isNotEmpty ? [Keadaan(galat, ikon: Icons.wifi_off, aksi: 'Coba lagi', ketuk: muat)] : widget.isi(context),
                       ),
               ),
-              if (aksi != null)
-                DecoratedBox(
-                  decoration: const BoxDecoration(color: Warna.kartu, border: Border(top: BorderSide(color: garis))),
-                  child: SafeArea(top: false, child: Padding(padding: const EdgeInsets.fromLTRB(12, 10, 12, 10), child: aksi)),
-                ),
             ]),
+            // di tempat ini pesan "Tersimpan" muncul di atas tombolnya, tidak menutupinya; saat mengetik ikut naik di atas papan ketik
+            bottomNavigationBar: aksi == null
+                ? null
+                : Padding(
+                    padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+                    child: DecoratedBox(
+                      decoration: const BoxDecoration(color: Warna.kartu, border: Border(top: BorderSide(color: garis))),
+                      child: SafeArea(top: false, child: Padding(padding: const EdgeInsets.fromLTRB(12, 10, 12, 10), child: aksi)),
+                    ),
+                  ),
           );
         },
       );

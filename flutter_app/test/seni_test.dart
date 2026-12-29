@@ -140,6 +140,7 @@ void main() {
     await ketuk(t, k('alat-ember'));
     await gores(t, const [Offset(.9, .95), Offset(.9, .95)]);
     await tunggu(t, () => t.widget<GestureDetector>(find.descendant(of: k('seni-selesai'), matching: find.byType(GestureDetector)).first).onTap != null);
+    await ketuk(t, k('alat-kuas'));
     await ketuk(t, k('kertas-malam'));
     await ketuk(t, k('tebal-48'));
     await ketuk(t, k('seni-selesai'));

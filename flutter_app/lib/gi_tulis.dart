@@ -223,7 +223,7 @@ class _KomikGiState extends State<KomikGi> {
         label: label,
         child: SizedBox(
           height: 112,
-          child: ListView(scrollDirection: Axis.horizontal, children: [
+          child: ListView(key: ValueKey('$tab$label'), scrollDirection: Axis.horizontal, children: [
             for (final (id, n) in l)
               Padding(
                 padding: const EdgeInsets.only(right: 8),

@@ -35,9 +35,9 @@ abstract final class Coretan {
     _geser[k] = l;
     final kini = _tahap(k);
     if (kini == 0) return;
-    final ku = 'mq:mk-geser:$k${pelaku.isEmpty ? '' : '@$pelaku'}', dulu = int.tryParse(Hp.teks(ku) ?? '');
+    final ku = 'mq:mk-geser:$k${pelaku.isEmpty ? '' : '@$pelaku'}', dulu = int.tryParse(Hp.teks(ku) ?? '') ?? 0;
     // HP yang sudah pernah menyimpan coretan dengan nomor halaman lama disesuaikan sekali
-    if (dulu != null && dulu < kini) {
+    if (dulu < kini) {
       for (final f in [...bidang.where((f) => f != 'belajar'), 'dasar']) {
         final o = Hp.peta(kunci(f, k));
         if (o.isEmpty) continue;
@@ -70,6 +70,18 @@ abstract final class Coretan {
             h++;
           }
           y[b.length > 1 ? [h, p - baru[h], ...b.skip(2)].join('-') : '$h'] = e.value;
+        }
+      } else if (g[1] == 'peta') {
+        // halaman mengikuti cetakan: tiap halaman lama = [halaman baru, letak baru tiap paragrafnya]
+        final peta = g[2] as List;
+        for (final e in x.entries) {
+          final b = e.key.split('-'), i = int.tryParse(b[0]), p = i == null || i >= peta.length ? null : peta[i] as List;
+          if (p == null) {
+            y[e.key] = e.value;
+            continue;
+          }
+          final j = b.length > 1 ? int.parse(b[1]) : null, l = p[1] as List;
+          y[j == null ? '${p[0]}' : [...(j < l.length ? l[j] as List : [p[0], j]), ...b.skip(2)].join('-')] = e.value;
         }
       } else {
         final dari = (g[1] as num).toInt(), n = (g[2] as num).toInt();

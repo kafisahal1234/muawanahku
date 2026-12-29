@@ -10,7 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   int ms(String t) => DateTime.parse('${t}T05:00:00Z').millisecondsSinceEpoch;
-  void masuk(bool admin) => Data.aktif = Pengguna(id: admin ? 'a1' : 'g1', wali: false, nama: 'Contoh', keterangan: '', menu: const [], tab: const [], peran: {if (admin) 'admin' else 'guru_mapel'}, ajar: const []);
+  void masuk(bool admin) => Data.aktif = Pengguna(id: admin ? 'a1' : 'g1', wali: false, nama: 'Contoh', keterangan: '', menu: const [], tab: const [], peran: [if (admin) 'admin' else 'guru_mapel'], ajar: const []);
 
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
