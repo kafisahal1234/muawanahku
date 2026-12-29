@@ -30,6 +30,7 @@ import 'layar_fiqih.dart';
 import 'layar_video.dart';
 import 'layar_wali.dart';
 import 'layar_mapel.dart';
+import 'waktu.dart' show ymd;
 import 'layar_master.dart';
 import 'layar_mutabaah.dart';
 import 'layar_notif.dart' show LayarKotak;

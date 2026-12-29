@@ -18,6 +18,7 @@ import 'layar_info.dart' show ambilGambar;
 import 'layar_profil.dart';
 import 'material.dart';
 import 'pilih_berkas.dart';
+import 'pilih_santri.dart' show IsianPilihan;
 import 'riwayat.dart';
 import 'tahfidz.dart' show idBaru;
 import 'tema.dart';
