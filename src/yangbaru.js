@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v23.4", tgl: "29 Des 2026", penting: false,
+    staf: ["Banner infaq di Beranda lebih kecil, dengan ajakan baru: milik kita bersama, mari jaga bersama. Antarbagian Beranda kini berpembatas, dan tombol navigasi bawah mengambang lagi.", "Di tampilan tamu, menu Beranda kembali dua baris."],
+    wali: ["Banner infaq di Beranda lebih kecil, dengan ajakan baru: milik kita bersama, mari jaga bersama. Antarbagian Beranda kini berpembatas, dan tombol navigasi bawah mengambang lagi.", "Di tampilan tamu, menu Beranda kembali dua baris."] },
   { v: "v23.3", tgl: "29 Des 2026", penting: false,
     staf: ["Ajakan infaq di Beranda berganti menjadi banner yang selalu tampil. Ketuk untuk berinfaq, mulai Rp10.000.", "Tampilan tamu: tab Akun menjadi Pengaturan (tampilan, ukuran huruf, lokasi sholat, pengingat, bagikan aplikasi), dan kotak cari pindah ke bawah Menu."],
     wali: ["Ajakan infaq di Beranda berganti menjadi banner yang selalu tampil. Ketuk untuk berinfaq, mulai Rp10.000.", "Halaman depan sebelum masuk: tab Akun menjadi Pengaturan, dan kotak cari pindah ke bawah Menu."] },
