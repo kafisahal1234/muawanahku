@@ -6,6 +6,7 @@ import 'data_web.dart';
 import 'gaya.dart';
 import 'material.dart';
 import 'tema.dart';
+import 'ikon.dart';
 
 /// Ubin menu (ikon berwarna + label), dipakai di menu dalam.
 class Ubin extends StatelessWidget {
@@ -30,15 +31,15 @@ class Ubin extends StatelessWidget {
               label: Text('$angka'),
               backgroundColor: WarnaDasar.merah,
               child: Container(
-                width: 56,
-                height: 56,
+                width: 60,
+                height: 60,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(color: Color(warnaMuda[warna]!), borderRadius: BorderRadius.circular(18)),
-                child: SvgPicture.string(ikonSvg['$ikon:$warna']!, width: 33, height: 33),
+                child: switch (ikonSvg['$ikon:$warna']) { final s? => SvgPicture.string(s, width: 35, height: 35), _ => CustomPaint(size: const Size.square(28), painter: LukisGaris(ikon, const Wt(0xFF0B7A6B))) },
               ),
             ),
-            const SizedBox(height: 6),
-            Text(label, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, height: 1.2, fontWeight: FontWeight.w600)),
+            const SizedBox(height: 8),
+            Text(label, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, height: 1.22, fontWeight: FontWeight.w700)),
           ]),
         ),
       );
@@ -51,7 +52,7 @@ class DeretUbin extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(builder: (context, b) {
         final kolom = MediaQuery.textScalerOf(context).scale(13) > 18 ? 3 : 4;
-        return Wrap(runSpacing: 16, children: [for (final u in anak) SizedBox(width: b.maxWidth / kolom, child: u)]);
+        return Wrap(runSpacing: 20, children: [for (final u in anak) SizedBox(width: b.maxWidth / kolom, child: u)]);
       });
 }
 
@@ -64,25 +65,26 @@ class Keadaan extends StatelessWidget {
   final VoidCallback? ketuk;
 
   @override
-  Widget build(BuildContext context) => Kartu(anak: [
-        SizedBox(
-          width: double.infinity,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 14),
-            child: Column(children: [
-              Container(
-                width: 54,
-                height: 54,
-                margin: const EdgeInsets.only(bottom: 12),
-                decoration: const BoxDecoration(color: Warna.kartu, shape: BoxShape.circle, boxShadow: [BoxShadow(color: Color(0x1F10281C), blurRadius: 12, offset: Offset(0, 4))]),
-                child: Icon(ikon, size: 26, color: const Wt(0xFF8FA69A)),
-              ),
-              Text(teks, textAlign: TextAlign.center, style: const TextStyle(fontSize: 14, height: 1.45, fontWeight: FontWeight.w500, color: Warna.redup)),
-              if (aksi != null) ...[const SizedBox(height: 14), FilledButton(onPressed: ketuk, child: Text(aksi!))],
-            ]),
-          ),
+  Widget build(BuildContext context) {
+    final dalam = DalamKartu.ya(context);
+    return Container(
+      width: double.infinity,
+      margin: EdgeInsets.only(bottom: dalam ? 0 : 12),
+      padding: dalam ? const EdgeInsets.symmetric(horizontal: 6, vertical: 14) : const EdgeInsets.symmetric(horizontal: 14, vertical: 22),
+      decoration: dalam ? null : BoxDecoration(color: const Wl(0xFFF3F7F4), borderRadius: BorderRadius.circular(16), border: Border.all(color: const Wg(0xFFE1EAE4))),
+      child: Column(children: [
+        Container(
+          width: 54,
+          height: 54,
+          margin: const EdgeInsets.only(bottom: 8),
+          decoration: const BoxDecoration(color: Warna.kartu, shape: BoxShape.circle, boxShadow: [BoxShadow(color: Color(0x1F10281C), blurRadius: 12, offset: Offset(0, 4))]),
+          child: Icon(ikon, size: 28, color: const Wt(0xFF9AB0A5)),
         ),
-      ]);
+        Text(teks, textAlign: TextAlign.center, style: const TextStyle(fontSize: 13.5, height: 1.4, fontWeight: FontWeight.w500, color: Warna.redup)),
+        if (aksi != null) ...[const SizedBox(height: 14), FilledButton(onPressed: ketuk, child: Text(aksi!))],
+      ]),
+    );
+  }
 }
 
 /// Satu butir yang bisa dicentang. [terkunci] = terisi otomatis dari data.

@@ -218,28 +218,42 @@ class PilihPil<T> extends StatelessWidget {
             selectedColor: WarnaDasar.hijau,
             backgroundColor: Warna.kartu,
             side: BorderSide(color: v == nilai ? Warna.hijau : Warna.rel),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            shape: const StadiumBorder(),
           ),
       ]);
 }
 
-/// Deret angka ringkas (Stat di web): (label, nilai, keterangan, nada).
+/// Deret angka ringkas (Stat di web): (label, nilai, keterangan, nada). Tanpa nada, warnanya bergantian hijau, biru, emas, ungu.
 class DeretAngka extends StatelessWidget {
   const DeretAngka(this.isi, {super.key});
   final List<(String, String, String?, String?)> isi;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(builder: (context, b) {
-        final kolom = MediaQuery.textScalerOf(context).scale(12) > 17 ? 2 : (isi.length < 3 ? isi.length : 3);
-        return Wrap(runSpacing: 10, children: [
-          for (final (l, v, k, n) in isi)
-            SizedBox(
-              width: b.maxWidth / kolom,
-              child: Column(children: [
-                Text(v, textAlign: TextAlign.center, style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: n == null || n.isEmpty ? Warna.hijau : warnaNada(n).$2, fontFeatures: const [FontFeature.tabularFigures()])),
-                Text(l, textAlign: TextAlign.center, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600)),
-                if (k != null && k.isNotEmpty) Text(k, textAlign: TextAlign.center, style: const TextStyle(fontSize: 11.5, color: Warna.redup)),
-              ]),
+        final kolom = MediaQuery.textScalerOf(context).scale(12) > 17 ? 2 : switch (isi.length) { 1 => 1, 2 || 4 => 2, _ => 3 };
+        const urut = [Warna.hijau, Wt(0xFF1F56B5), Wt(0xFF8A5A00), Wt(0xFF5B32C5)];
+        Widget kotak(int i) {
+          final (l, v, k, n) = isi[i];
+          return Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+            decoration: BoxDecoration(color: const Wl(0xFFF0F6F2), borderRadius: BorderRadius.circular(14), border: Border.all(color: const Wg(0xFFD3E3D9))),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(l, style: const TextStyle(fontSize: 12, height: 1.25, color: Warna.redup, fontWeight: FontWeight.w600)),
+              Text(v, style: TextStyle(fontSize: 21, height: 1.3, letterSpacing: -.2, fontWeight: FontWeight.w700, color: n == null || n.isEmpty ? urut[i % 4] : warnaNada(n).$2, fontFeatures: const [FontFeature.tabularFigures()])),
+              if (k != null && k.isNotEmpty) Text(k, style: const TextStyle(fontSize: 12, height: 1.35, fontWeight: FontWeight.w600, color: Warna.redup)),
+            ]),
+          );
+        }
+
+        return Column(children: [
+          for (var i = 0; i < isi.length; i += kolom)
+            Padding(
+              padding: EdgeInsets.only(top: i > 0 ? 8 : 0),
+              child: IntrinsicHeight(
+                child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  for (var j = i; j < i + kolom; j++) ...[if (j > i) const SizedBox(width: 8), Expanded(child: j < isi.length ? kotak(j) : const SizedBox())],
+                ]),
+              ),
             ),
         ]);
       });
@@ -273,8 +287,10 @@ class Batang extends StatelessWidget {
 }
 
 /// Baris daftar yang bisa diketuk (Row di web).
-class BarisDaftar extends StatelessWidget {
-  const BarisDaftar({super.key, required this.judul, this.ket, this.kanan, this.ketuk, this.ikon, this.nadaKet, this.depan});
+class BarisDaftar extends StatelessWidget implements BarisBergaris {
+  const BarisDaftar({super.key, required this.judul, this.ket, this.kanan, this.ketuk, this.ikon, this.nadaKet, this.depan, this.polos = false, this.bawah});
+  final bool polos; // tanpa bulatan inisial
+  final Widget? bawah; // tanda di bawah keterangan
   final Widget? depan; // pengganti ikon, mis. foto
   final String judul;
   final String? ket;
@@ -282,6 +298,9 @@ class BarisDaftar extends StatelessWidget {
   final VoidCallback? ketuk;
   final IconData? ikon;
   final Color? nadaKet;
+
+  @override
+  double get masuk => polos && ikon == null && depan == null ? 0 : 52;
 
   @override
   Widget build(BuildContext context) => Material(
@@ -295,20 +314,44 @@ class BarisDaftar extends StatelessWidget {
               padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 2),
               child: Row(children: [
                 if (depan != null) ...[depan!, const SizedBox(width: 12)] else if (ikon != null) ...[
-                  Container(width: 38, height: 38, decoration: BoxDecoration(color: Warna.hijauMuda, borderRadius: BorderRadius.circular(12)), child: Icon(ikon, size: 20, color: Warna.hijau)),
+                  Container(width: 40, height: 40, decoration: BoxDecoration(color: const Wl(0xFFEAF3EE), borderRadius: BorderRadius.circular(12)), child: Icon(ikon, size: 20, color: Warna.hijau)),
                   const SizedBox(width: 12),
-                ],
+                ] else if (!polos) ...[BulatInisial(judul), const SizedBox(width: 12)],
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(judul, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
-                    if (ket != null && ket!.isNotEmpty) Text(ket!, style: TextStyle(fontSize: 12.5, color: nadaKet ?? Warna.redup)),
+                    Text(judul, style: const TextStyle(fontSize: 15, height: 1.3, fontWeight: FontWeight.w700)),
+                    if (ket != null && ket!.isNotEmpty) Text(ket!, style: TextStyle(fontSize: 13, height: 1.35, fontWeight: FontWeight.w600, color: nadaKet ?? Warna.redup)),
+                    if (bawah != null) Padding(padding: const EdgeInsets.only(top: 4), child: bawah),
                   ]),
                 ),
                 if (kanan != null) ...[const SizedBox(width: 8), ConstrainedBox(constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * .36), child: kanan)],
-                if (ketuk != null) const Icon(Icons.chevron_right, size: 20, color: Warna.redup),
+                if (ketuk != null) const Icon(Icons.chevron_right, size: 18, color: Wt(0xFF9AB0A5)),
               ]),
             ),
           ),
+        ),
+      );
+}
+
+/// Bulatan muda berisi inisial nama (Avatar di web).
+class BulatInisial extends StatelessWidget {
+  const BulatInisial(this.nama, {super.key, this.ukuran = 40});
+  final String nama;
+  final double ukuran;
+
+  static String huruf(String n) {
+    final k = n.replaceFirst(RegExp(r'^(Ust\.|Ustdzh\.|\d+\.)\s*'), '').replaceFirst(RegExp(r'^(M\.?|Muhammad|Muhamad)\s+', caseSensitive: false), '').split(RegExp(r'\s+')).where((w) => RegExp(r'^\p{L}', unicode: true).hasMatch(w)).take(2);
+    return k.isEmpty ? '?' : k.map((w) => w[0]).join().toUpperCase();
+  }
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+        child: Container(
+          width: ukuran,
+          height: ukuran,
+          alignment: Alignment.center,
+          decoration: const BoxDecoration(color: Wl(0xFFEAF3EE), shape: BoxShape.circle),
+          child: Text(huruf(nama), textScaler: TextScaler.noScaling, style: TextStyle(fontSize: ukuran * .35, fontWeight: FontWeight.w700, color: Warna.hijau)),
         ),
       );
 }

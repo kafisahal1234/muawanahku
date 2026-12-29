@@ -194,6 +194,27 @@ String tglRingkas(DateTime t) => '${_hari[t.weekday - 1]}, ${tglPendek(t)} ${t.y
 const _bulan = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
 const _hari = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Ahad'];
 
+/// Penanda: widget ini sudah berada di dalam [Kartu] (pesan kosong tidak perlu bingkai lagi, seperti web).
+class DalamKartu extends InheritedWidget {
+  const DalamKartu({super.key, required super.child});
+  static bool ya(BuildContext c) => c.getInheritedWidgetOfExactType<DalamKartu>() != null;
+  @override
+  bool updateShouldNotify(DalamKartu l) => false;
+}
+
+/// Baris daftar yang diberi garis tipis di bawahnya bila disusul baris lain; [masuk] = mulai garis dari kiri.
+abstract interface class BarisBergaris {
+  double get masuk;
+}
+
+/// [anak] dengan garis tipis di antara baris yang berurutan.
+List<Widget> bergaris(List<Widget> anak) => [
+      for (final (i, a) in anak.indexed) ...[
+        a,
+        if (a is BarisBergaris && i + 1 < anak.length && anak[i + 1] is BarisBergaris) Container(height: 1, margin: EdgeInsets.only(left: (a as BarisBergaris).masuk), color: Warna.garisTipis),
+      ],
+    ];
+
 class Kartu extends StatelessWidget {
   const Kartu({super.key, required this.anak, this.judul, this.kanan});
   final List<Widget> anak;
@@ -213,7 +234,7 @@ class Kartu extends StatelessWidget {
         ),
         child: Material(
           type: MaterialType.transparency,
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          child: DalamKartu(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           if (judul != null)
             Padding(
               padding: const EdgeInsets.only(bottom: 10),
@@ -222,8 +243,8 @@ class Kartu extends StatelessWidget {
                 if (kanan != null) Flexible(flex: 2, child: Align(alignment: Alignment.centerRight, heightFactor: 1, child: kanan)),
               ]),
             ),
-          ...anak,
-        ]),
+          ...bergaris(anak),
+        ])),
         ),
       );
 }
@@ -249,6 +270,24 @@ class Pil extends StatelessWidget {
       child: Text(teks, style: TextStyle(color: fg, fontSize: 12, fontWeight: FontWeight.w700)),
     );
   }
+}
+
+/// Tanda merah kecil "belum lengkap" di bawah nama.
+class PilPeringatan extends StatelessWidget {
+  const PilPeringatan(this.teks, {super.key});
+  final String teks;
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+        decoration: BoxDecoration(color: const Wl(0xFFFCE4E0), borderRadius: BorderRadius.circular(99)),
+        child: Text.rich(
+          TextSpan(children: [
+            const WidgetSpan(alignment: PlaceholderAlignment.middle, child: Padding(padding: EdgeInsets.only(right: 3), child: Icon(Icons.warning_amber_outlined, size: 12, color: Wt(0xFFA8261C)))),
+            TextSpan(text: teks),
+          ]),
+          style: const TextStyle(fontSize: 12, height: 1.4, fontWeight: FontWeight.w700, color: Wt(0xFFA8261C)),
+        ),
+      );
 }
 
 /// (dasar, teks, garis) untuk nada green/blue/gold/red/muted.

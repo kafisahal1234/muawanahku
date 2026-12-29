@@ -329,6 +329,13 @@ class Data {
   /// Jam berjalan untuk kartu sholat; saat uji mengikuti tanggal tetap.
   static DateTime sekarangJalan() => _uji ? sekarang() : sekarangWib();
 
+  /// Seluruh koleksi [kol] (tanpa awalan mk_), atau yang lolos [saring]; saat uji tanpa server dibaca dari data contoh.
+  static Future<Map<String, Dok>> _isi(String kol, [Query<Map<String, dynamic>> Function(Query<Map<String, dynamic>>)? saring, bool Function(Dok)? cocok]) async {
+    if (Toko.i._uji) return {for (final d in L.all(kol)) if (cocok == null || cocok(d)) '${d['id']}': d};
+    final q = _db.collection('mk_$kol');
+    return _koleksi(saring == null ? q : saring(q));
+  }
+
   static Future<Map<String, Dok>> _koleksi(Query<Map<String, dynamic>> q) async {
     // Harus dari server: daftar santri atau kalender yang tidak lengkap bisa membuat absen salah.
     final hasil = await _tunggu(q.get(const GetOptions(source: Source.server)));
@@ -338,7 +345,7 @@ class Data {
   /// Sama dengan web: nama halaqah mengikuti nama pendek gurunya, kecuali Admin menetapkan namanya.
   static Future<String> _namaHalaqah(Dok h, String idGuru) async {
     if (h['namaTetap'] != true) {
-      final staf = (await _tunggu(_db.collection('mk_staffEdit').doc(idGuru).get())).data();
+      final staf = Toko.i._uji ? L.get('staffEdit', idGuru) : (await _tunggu(_db.collection('mk_staffEdit').doc(idGuru).get())).data();
       final pendek = '${staf?['pendek'] ?? ''}';
       if (pendek.isNotEmpty) return 'Halaqah $pendek';
     }
@@ -348,11 +355,11 @@ class Data {
   /// Halaqah yang dipegang guru ini beserta santrinya; null = akun ini tidak punya halaqah. [halaqah] = halaqah ustadz yang sedang
   /// digantikan; [sid] = santri yang diisi, dipakai bila ia tidak ada di halaqah guru ini.
   static Future<Halaqah?> muatHalaqah(String idGuru, {String? halaqah, String? sid}) async {
-    final edit = await _koleksi(_db.collection('mk_halaqahEdit'));
+    final edit = await _isi('halaqahEdit');
     final semua = gabungMaster(halaqahBawaan, edit);
     var h = semua.where((x) => halaqah != null ? x['id'] == halaqah : x['guru'] == idGuru).firstOrNull;
     if (h == null && sid == null) return null;
-    final asrama = gabungMaster(asramaBawaan, await _koleksi(_db.collection('mk_asramaEdit'))), daftar = await _koleksi(_db.collection('mk_santriEdit'));
+    final asrama = gabungMaster(asramaBawaan, await _isi('asramaEdit')), daftar = await _isi('santriEdit');
     var santri = h == null ? <Santri>[] : santriHalaqah(h['id'] as String, daftar, semua, asrama);
     if (sid != null && !santri.any((s) => s.id == sid)) {
       h = semua.where((x) => santriHalaqah('${x['id']}', daftar, semua, asrama).any((s) => s.id == sid)).firstOrNull;
@@ -361,8 +368,8 @@ class Data {
     }
     if (h == null) return null;
     final tgl = sekarang();
-    final kalender = await _koleksi(_db.collection('mk_kalender'));
-    final izin = await _koleksi(_db.collection('mk_izin').where('status', isEqualTo: 'aktif'));
+    final kalender = await _isi('kalender');
+    final izin = await _isi('izin', (q) => q.where('status', isEqualTo: 'aktif'), (d) => d['status'] == 'aktif');
     final s = sesiAktif(tgl, pondokHalaqah(h, asrama), kalender);
     return Halaqah(
       id: h['id'] as String,
@@ -380,6 +387,7 @@ class Data {
 
   /// Dokumen milik santri halaqah ini (kueri `in` dibatasi 30 nilai).
   static Future<Map<String, Dok>> _milikSantri(String koleksi, List<String> ids) async {
+    if (Toko.i._uji) return _isi(koleksi.substring(3), null, (d) => ids.contains(d['santri']));
     final hasil = <String, Dok>{};
     for (var i = 0; i < ids.length; i += 30) {
       hasil.addAll(await _koleksi(_db.collection(koleksi).where('santri', whereIn: ids.sublist(i, i + 30 > ids.length ? ids.length : i + 30))));
@@ -394,8 +402,8 @@ class Data {
     final ids = [for (final s in h.santri) s.id];
     final setoran = {for (final e in (await _milikSantri('mk_setoran', ids)).entries) e.key: {...e.value, 'id': e.key}};
     final tahsin = await _milikSantri('mk_tahsin', ids);
-    final dataAwal = await _koleksi(_db.collection('mk_dataAwal'));
-    final tahsinAwal = await _koleksi(_db.collection('mk_tahsinAwal'));
+    final dataAwal = await _isi('dataAwal');
+    final tahsinAwal = await _isi('tahsinAwal');
     return Tahfidz(h, [
       for (final s in h.santri)
         SantriHafalan(
@@ -499,7 +507,7 @@ class Data {
 
   /// Isian yang sudah tersimpan untuk sesi ini (dari web atau aplikasi); null = belum diisi.
   static Future<Absen?> absenTersimpan(Halaqah h, String sesi) async {
-    final d = (await _tunggu(_refAbsen(h, sesi).get(const GetOptions(source: Source.server)))).data();
+    final d = Toko.i._uji ? L.get('absenHalaqah', '${h.id}_${ymd(h.tanggal)}_$sesi') : (await _tunggu(_refAbsen(h, sesi).get(const GetOptions(source: Source.server)))).data();
     if (d == null) return null;
     final ts = d['ts'];
     return Absen({for (final e in ((d['status'] as Map?) ?? const {}).entries) '${e.key}': '${e.value}'}, '${d['guru'] ?? ''}', ts is num ? ts.toInt() : null);

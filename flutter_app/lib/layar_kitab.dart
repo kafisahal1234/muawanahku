@@ -247,7 +247,7 @@ Widget _label(String t, WarnaQuran w, {String ar = '', String sub = '', Color? w
             if (sub.isNotEmpty) Text(sub, style: TextStyle(fontSize: 13, height: 1.35, color: w.redup)),
           ]),
         ),
-        if (ar.isNotEmpty) Text(ar, textDirection: TextDirection.rtl, style: TextStyle(fontFamily: 'LPMQ', fontFamilyFallback: const ['Amiri', 'Naskh'], fontSize: 25, height: 1.3, color: w.gelap || warna == null ? w.sorot : warna)),
+        if (ar.isNotEmpty) Flexible(child: Text(ar, textDirection: TextDirection.rtl, style: TextStyle(fontFamily: 'LPMQ', fontFamilyFallback: const ['Amiri', 'Naskh'], fontSize: 25, height: 1.3, color: w.gelap || warna == null ? w.sorot : warna))),
       ]),
     );
 

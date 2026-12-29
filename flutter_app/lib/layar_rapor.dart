@@ -50,17 +50,17 @@ class _LayarRaporState extends State<LayarRapor> {
             if ((l0 == 'asrama' ? s['asrama'] == asr : l0 == 'kelas' ? kelas.contains(s['kelas']) : semua && (pondok == null || L.pondokSantriDok(s) == pondok)) && (k.isEmpty || '${s['nama']}'.toLowerCase().contains(k) || '${s['nis'] ?? ''}'.contains(k))) s
         ];
         return [
-          Padding(padding: const EdgeInsets.only(bottom: 12), child: TextField(decoration: hiasIsian('Cari nama atau NIS').copyWith(prefixIcon: const Icon(Icons.search)), onChanged: (v) => setState(() => q = v))),
+          Padding(padding: const EdgeInsets.only(bottom: 12), child: TextField(decoration: hiasIsian('Cari nama santri').copyWith(prefixIcon: const Icon(Icons.search)), onChanged: (v) => setState(() => q = v))),
           if (list.isEmpty) const Keadaan('Santri tidak ditemukan.'),
           for (final p in const ['29', '21'])
             if ([for (final s in list) if (L.pondokSantriDok(s) == p) s] case final g when g.isNotEmpty)
-              Kartu(judul: 'Pondok $p (${g.length})', anak: [
+              Kartu(judul: 'Pondok $p · Kelas ${p == '29' ? '7, 8' : '9'} (${g.length})', anak: [
                 for (final s in g)
                   BarisDaftar(
                     key: Key('rapor-${s['id']}'),
                     judul: '${s['nama']}',
                     ket: 'NIS ${ada(s['nis']) ? s['nis'] : '—'} · Kelas ${s['kelas']} · ${L.asrama(s['asrama'])?['nama'] ?? 'Belum ada asrama'}',
-                    kanan: L.kurangRapor(s['id']).isEmpty ? null : const Pil('Belum lengkap', nada: 'gold'),
+                    bawah: L.kurangRapor(s['id']).isEmpty ? null : const PilPeringatan('Nilai belum lengkap'),
                     ketuk: () => buka<void>(context, LayarRaporSantri(sid: '${s['id']}')),
                   ),
               ]),

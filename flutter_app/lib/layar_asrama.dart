@@ -12,6 +12,7 @@ import 'material.dart';
 import 'mutabaah.dart';
 import 'waktu.dart';
 import 'tema.dart';
+import 'alat_layar.dart';
 
 class LayarAsrama extends StatefulWidget {
   const LayarAsrama({super.key});
@@ -47,17 +48,6 @@ class _LayarAsramaState extends State<LayarAsrama> {
     if (mounted) _muat();
   }
 
-  Widget _angka(String label, String nilai, Color warna) => Expanded(
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-          decoration: BoxDecoration(color: Warna.latar, borderRadius: BorderRadius.circular(14), border: Border.all(color: Warna.garisTipis)),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(label, style: const TextStyle(fontSize: 12, color: Warna.redup)),
-            Text(nilai, style: TextStyle(fontSize: 21, fontWeight: FontWeight.w700, color: warna)),
-          ]),
-        ),
-      );
-
   List<Widget> _isi(Asrama a) {
     final tgl = ymd(Data.sekarang());
     final ids = {for (final s in a.santri) s.id};
@@ -67,12 +57,10 @@ class _LayarAsramaState extends State<LayarAsrama> {
     final wadir = Data.aktif!.peran.contains('wadir_kesantrian');
     return [
       Kartu(anak: [
-        Row(children: [
-          _angka('Ceklis hari ini', k == null ? '—' : '${k.persen}%', Warna.hijau),
-          const SizedBox(width: 8),
-          _angka('Mutaba\'ah', '$mut/${a.santri.length}', mut < a.santri.length ? const Wt(0xFF7E5200) : Warna.hijau),
-          const SizedBox(width: 8),
-          _angka('Sedang izin', '$izin', const Wt(0xFF1F56B5)),
+        DeretAngka([
+          ('Ceklis hari ini', k == null ? '—' : '${k.persen}%', null, null),
+          ('Mutaba\'ah', '$mut/${a.santri.length}', null, mut < a.santri.length ? 'gold' : null),
+          ('Sedang izin', '$izin', null, izin > 0 ? 'blue' : null),
         ]),
       ]),
       Kartu(judul: 'Menu Asrama', anak: [

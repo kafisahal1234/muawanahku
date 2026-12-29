@@ -72,7 +72,7 @@ class _LayarKesantrianState extends State<LayarKesantrian> {
                   Ubin(label: 'Surat Izin', ikon: 'file', warna: 'coral', ketuk: () => ke(const LayarSuratIzin())),
                   Ubin(label: 'Catat Kembali', ikon: 'door', warna: 'emerald', angka: iz.length, ketuk: () => ke(const LayarCatatKembali())),
                 ],
-                if (catat || a.peran.contains('mudir')) Ubin(label: 'Pengajuan Wali', ikon: 'users', warna: 'teal', angka: aju, ketuk: () => ke(const LayarPengajuanIzin())),
+                if (catat || a.peran.contains('mudir')) Ubin(label: 'Pengajuan Wali', ikon: 'chat', warna: 'teal', angka: aju, ketuk: () => ke(const LayarPengajuanIzin())),
                 if (catat) Ubin(label: 'Form BAP', ikon: 'clipboard', warna: 'orange', ketuk: () => ke(const LayarFormBap())),
                 if (bolehLihatSehat || rekapSehatSaja) Ubin(label: 'Cek Kesehatan', ikon: 'sehat', warna: 'teal', ketuk: () => ke(const LayarCekSehat())),
                 if (!a.peran.contains('yayasan') || a.peran.length > 1) ...[

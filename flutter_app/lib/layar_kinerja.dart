@@ -11,6 +11,7 @@ import 'layar_laporan.dart' show HitungBertahap;
 import 'material.dart';
 import 'tahfidz.dart' show idBaru;
 import 'tema.dart';
+import 'kuis.dart';
 
 const _kol = ['santriEdit', 'staffEdit', 'halaqahEdit', 'asramaEdit', 'kalender', 'jadwal', 'setoran', 'dataAwal', 'tahsin', 'tahsinAwal', 'target', 'absenHalaqah', 'absenKelas', 'mutabaah', 'mutLibur', 'izin', 'izinGuru', 'khidmah', 'kinerjaApresiasi'];
 const _kalimat = [
@@ -18,8 +19,13 @@ const _kalimat = [
   'Budaya kerja adalah kebiasaan nyata setiap hari, bahkan ketika tidak ada yang mengawasi.',
   'Jangan hanya mengulang pekerjaan yang sama setiap hari, belajarlah agar menghasilkan kualitas lebih baik.',
   'Jangan hanya menggugurkan kewajiban. Pastikan amanah ditunaikan dengan kualitas terbaik dan memberikan manfaat.',
-  'Bekerja sebagai ibadah, bergerak sebagai tim, berkembang sebagai lembaga.',
 ];
+/// Kalimat budaya kerja hari ini, bergantian tiap hari seperti web (daftarnya bisa diatur Admin).
+String _kalimatHariIni() {
+  final st = L.kalender['setelan']?['slogan'], l = st is List ? [for (final x in st) if (x is Map && x['on'] != false && ada(x['t']) && x['j'] == 'budaya' && (x['u'] == 'semua' || x['u'] == 'staf')) '${x['t']}'] : _kalimat;
+  return (l.isEmpty ? _kalimat : l)[hariKeKuis % (l.isEmpty ? _kalimat : l).length];
+}
+
 String _jabatan(Dok g) => L.peran(g).where((r) => r != 'yayasan').map((r) => L.namaPeran[r] ?? r).join(', ');
 
 class LayarKinerja extends StatefulWidget {
@@ -64,9 +70,13 @@ class _LayarKinerjaState extends State<LayarKinerja> {
       );
 
   List<Widget> _isiSaya(String b) {
-    final hari = DateTime.parse(L.today()).difference(DateTime(2026)).inDays;
     return [
-      Padding(padding: const EdgeInsets.fromLTRB(8, 0, 8, 14), child: Text(_kalimat[hari.abs() % _kalimat.length], textAlign: TextAlign.center, style: const TextStyle(fontSize: 14, height: 1.5, color: Warna.redup, fontStyle: FontStyle.italic))),
+      Container(
+        margin: const EdgeInsets.only(bottom: 12),
+        padding: const EdgeInsets.fromLTRB(14, 9, 14, 9),
+        decoration: const BoxDecoration(color: Wl(0xFFF3EFE2), border: Border(left: BorderSide(color: Color(0xFFD9A32E), width: 3))),
+        child: Text(_kalimatHariIni(), style: const TextStyle(fontSize: 13.5, height: 1.45, color: Warna.tinta, fontStyle: FontStyle.italic)),
+      ),
       HitungBertahap<HasilKinerja?>(
         key: ValueKey('saya-$b'),
         tugas: [() => nilaiKinerjaStaf(_saya, b)],
@@ -91,15 +101,15 @@ class RingkasKinerja extends StatelessWidget {
         Semantics(
           label: 'Nilai ${r.total ?? 'belum ada'}',
           child: SizedBox.square(
-            dimension: 92,
+            dimension: 76,
             child: Stack(alignment: Alignment.center, children: [
               TweenAnimationBuilder<double>(
                 tween: Tween(begin: 0, end: (r.total ?? 0) / 100),
                 duration: gerak(context, 700),
                 curve: Curves.easeOutCubic,
-                builder: (c, v, a) => CustomPaint(size: const Size.square(92), painter: _Cincin(v, warna)),
+                builder: (c, v, a) => CustomPaint(size: const Size.square(76), painter: _Cincin(v, warna)),
               ),
-              MediaQuery.withClampedTextScaling(maxScaleFactor: 1.3, child: Text('${r.total ?? '—'}', style: TextStyle(fontSize: 27, fontWeight: FontWeight.w700, color: warna))),
+              MediaQuery.withClampedTextScaling(maxScaleFactor: 1.3, child: Text('${r.total ?? '—'}', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: Warna.tinta))),
             ]),
           ),
         ),
@@ -112,12 +122,12 @@ class RingkasKinerja extends StatelessWidget {
           ]),
         ),
       ]),
-      const SizedBox(height: 14),
+      const Divider(height: 25, thickness: 1, color: Warna.garisTipis),
       for (final (i, (nama, _)) in porosKinerja.indexed)
         Padding(
           padding: const EdgeInsets.only(bottom: 6),
           child: Row(children: [
-            SizedBox(width: MediaQuery.textScalerOf(context).scale(86), child: Text(nama, style: const TextStyle(fontSize: 13))),
+            SizedBox(width: MediaQuery.textScalerOf(context).scale(100), child: Text(nama, style: const TextStyle(fontSize: 13))),
             Expanded(child: Batang(r.poros[i] ?? 0)),
             SizedBox(width: MediaQuery.textScalerOf(context).scale(36), child: Text('${r.poros[i] ?? '—'}', textAlign: TextAlign.right, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700))),
           ]),
@@ -135,9 +145,9 @@ class _Cincin extends CustomPainter {
   void paint(Canvas c, Size s) {
     final k = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 9
+      ..strokeWidth = 8
       ..strokeCap = StrokeCap.round
-      ..color = Warna.garisTipis;
+      ..color = const Wl(0xFFD5E1DA);
     final r = Rect.fromLTWH(5, 5, s.width - 10, s.height - 10);
     c.drawArc(r, 0, 2 * pi, false, k);
     if (v > 0) c.drawArc(r, -pi / 2, 2 * pi * v, false, k..color = warna);
@@ -166,24 +176,27 @@ class DaftarPerilaku extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Kartu(judul: '15 perilaku budaya kerja', anak: [
         for (final (i, (nama, ket)) in porosKinerja.indexed) ...[
-          Padding(padding: const EdgeInsets.only(top: 8, bottom: 4), child: Text('$nama · $ket', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Warna.hijau))),
+          Padding(padding: const EdgeInsets.only(top: 8, bottom: 4), child: Text('$nama · $ket', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Warna.redup))),
           for (final (n, p) in perilakuKinerja.indexed)
             if (p.poros == i)
               () {
                 final h = r.hasil[p.id];
-                return Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 7),
-                  child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    SizedBox(width: 28, child: Text('${n + 1}'.padLeft(2, '0'), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: Warna.redup))),
+                final akhir = !perilakuKinerja.skip(n + 1).any((x) => x.poros == i);
+                return Container(
+                  constraints: const BoxConstraints(minHeight: 50),
+                  padding: const EdgeInsets.symmetric(vertical: 6),
+                  decoration: BoxDecoration(border: akhir ? null : const Border(bottom: BorderSide(color: Warna.garisTipis))),
+                  child: Row(children: [
+                    SizedBox(width: MediaQuery.textScalerOf(context).scale(32), child: Text('${n + 1}'.padLeft(2, '0'), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: Warna.redup))),
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text(p.nama, style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600)),
-                        Text(h?.$2 ?? 'Belum ada data otomatis', style: const TextStyle(fontSize: 12.5, color: Warna.redup)),
-                        if (h != null) Batang(h.$1),
+                        Text(p.nama, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+                        Text(h?.$2 ?? 'Belum ada data otomatis', style: const TextStyle(fontSize: 12, color: Warna.redup)),
                       ]),
                     ),
                     const SizedBox(width: 12),
-                    Text('${h?.$1 ?? '—'}', style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700)),
+                    SizedBox(width: 58, child: h == null ? const Text('—') : Batang(h.$1)),
+                    SizedBox(width: MediaQuery.textScalerOf(context).scale(31), child: Text(h == null ? '' : '${h.$1}', textAlign: TextAlign.right, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700))),
                   ]),
                 );
               }(),

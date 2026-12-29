@@ -15,9 +15,9 @@ class Asrama {
 }
 
 class DataAsrama {
-  static Future<Map<String, Dok>> _baca(Query<Map<String, dynamic>> q) async {
+  static Future<Map<String, Dok>> _baca(String kol, [Query<Map<String, dynamic>> Function(Query<Map<String, dynamic>>)? saring, bool Function(Dok)? cocok]) async {
     try {
-      return await Data._koleksi(q);
+      return await Data._isi(kol, saring, cocok);
     } on FirebaseException catch (e) {
       if (e.code != 'permission-denied') rethrow;
       debugPrint('asrama: ${e.message}');
@@ -28,12 +28,11 @@ class DataAsrama {
   /// null = akun ini belum memegang asrama.
   static Future<Asrama?> muat() async {
     final p = Data.aktif!;
-    final db = Data._db;
-    final semua = gabungMaster(asramaBawaan, await _baca(db.collection('mk_asramaEdit')));
+    final semua = gabungMaster(asramaBawaan, await _baca('asramaEdit'));
     final a = semua.where((x) => x['musyrif'] == p.id).firstOrNull;
     if (a == null) return null;
-    final halaqah = gabungMaster(halaqahBawaan, await _baca(db.collection('mk_halaqahEdit')));
-    final santriEdit = await _baca(db.collection('mk_santriEdit'));
+    final halaqah = gabungMaster(halaqahBawaan, await _baca('halaqahEdit'));
+    final santriEdit = await _baca('santriEdit');
     final anggota = [
       for (final e in santriEdit.entries)
         if (e.value['hapus'] != true && e.value['asrama'] == a['id']) Santri(e.key, '${e.value['nama'] ?? '(tanpa nama)'}', '${e.value['kelas'] ?? ''}', e.value)
@@ -48,16 +47,16 @@ class DataAsrama {
       ..halaqahSaya = halaqah.where((x) => x['guru'] == p.id).firstOrNull?['id'] as String?;
     final sejak = tambahHari(ymd(Data.sekarang()), -rapelHari - 1);
     final isi = await Future.wait([
-      _baca(db.collection('mk_mutabaah').where('tanggal', isGreaterThanOrEqualTo: sejak)),
-      _baca(db.collection('mk_absenHalaqah').where('tanggal', isGreaterThanOrEqualTo: sejak)),
-      _baca(db.collection('mk_mutLibur')),
-      _baca(db.collection('mk_izinGuru')),
-      _baca(db.collection('mk_izin')),
-      _baca(db.collection('mk_sakit')),
-      _baca(db.collection('mk_kalender')),
-      _baca(db.collection('mk_khidmah').where('musyrif', isEqualTo: p.id)),
-      _baca(db.collection('mk_setoran').where('tanggal', isGreaterThanOrEqualTo: sejak)),
-      _baca(db.collection('mk_staffEdit')),
+      _baca('mutabaah', (q) => q.where('tanggal', isGreaterThanOrEqualTo: sejak), (d) => '${d['tanggal']}'.compareTo(sejak) >= 0),
+      _baca('absenHalaqah', (q) => q.where('tanggal', isGreaterThanOrEqualTo: sejak), (d) => '${d['tanggal']}'.compareTo(sejak) >= 0),
+      _baca('mutLibur'),
+      _baca('izinGuru'),
+      _baca('izin'),
+      _baca('sakit'),
+      _baca('kalender'),
+      _baca('khidmah', (q) => q.where('musyrif', isEqualTo: p.id), (d) => d['musyrif'] == p.id),
+      _baca('setoran', (q) => q.where('tanggal', isGreaterThanOrEqualTo: sejak), (d) => '${d['tanggal']}'.compareTo(sejak) >= 0),
+      _baca('staffEdit'),
     ]);
     return r
       ..mutabaah = isi[0]
@@ -72,7 +71,7 @@ class DataAsrama {
       ..staf = isi[9];
   }
 
-  static Future<Map<String, Dok>> bap() => _baca(Data._db.collection('mk_bap'));
+  static Future<Map<String, Dok>> bap() => _baca('bap');
 
   /// Simpan mutaba'ah. [lama] null = isian baru (tidak pernah menimpa isian orang lain: false bila sudah ada).
   /// [lama] diisi = koreksi, dicatat di riwayat perubahan seperti di web.

@@ -29,25 +29,25 @@ class BarisStory extends StatelessWidget {
           onTap: ketuk,
           borderRadius: BorderRadius.circular(16),
           child: SizedBox(
-            width: 86,
+            width: 90,
             child: Column(children: [isi, const SizedBox(height: 5), Text(nama, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: const TextStyle(fontSize: 12, color: Warna.tinta))]),
           ),
         );
     Widget cincin(String o, bool baru) => Container(
           padding: const EdgeInsets.all(3),
-          decoration: BoxDecoration(shape: BoxShape.circle, gradient: baru ? const LinearGradient(begin: Alignment.bottomLeft, end: Alignment.topRight, colors: [Warna.emas, WarnaDasar.selesai]) : null, color: baru ? null : Warna.rel),
-          child: Container(padding: const EdgeInsets.all(3), decoration: const BoxDecoration(shape: BoxShape.circle, color: Colors.white), child: FotoAkun(id: KabarData.pelaku(o).idFoto, nama: KabarData.pelaku(o).nama, ukuran: 62)),
+          decoration: BoxDecoration(shape: BoxShape.circle, gradient: baru ? const LinearGradient(begin: Alignment.bottomLeft, end: Alignment.topRight, colors: [Color(0xFFFEDA75), Color(0xFFFA7E1E), Color(0xFFD62976), Color(0xFF962FBF)]) : null, color: baru ? null : Warna.rel),
+          child: Container(padding: const EdgeInsets.all(3), decoration: const BoxDecoration(shape: BoxShape.circle, color: Warna.kartu), child: FotoAkun(id: KabarData.pelaku(o).idFoto, nama: KabarData.pelaku(o).nama, ukuran: 68)),
         );
     return Container(
       decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Warna.garisTipis))),
-      height: 90 + MediaQuery.textScalerOf(context).scale(12) * 1.8,
+      height: 98 + MediaQuery.textScalerOf(context).scale(12) * 1.8,
       child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.fromLTRB(6, 10, 6, 0), children: [
         if (!KabarData.wali)
           satu(
             punya ? 'Tambah' : 'Story Anda',
             Stack(clipBehavior: Clip.none, children: [
-              Padding(padding: const EdgeInsets.all(6), child: FotoAkun(id: saya, nama: Data.aktif!.nama, ukuran: 62)),
-              const Positioned(right: 2, bottom: 2, child: CircleAvatar(radius: 12, backgroundColor: Colors.white, child: CircleAvatar(radius: 10, backgroundColor: WarnaDasar.hijau, child: Icon(Icons.add, size: 16, color: Colors.white)))),
+              Container(padding: const EdgeInsets.all(2), decoration: const BoxDecoration(shape: BoxShape.circle, color: Warna.garisTipis), child: Container(padding: const EdgeInsets.all(2), decoration: const BoxDecoration(shape: BoxShape.circle, color: Warna.kartu), child: FotoAkun(id: saya, nama: Data.aktif!.nama, ukuran: 70))),
+              const Positioned(right: -2, bottom: 0, child: CircleAvatar(radius: 12, backgroundColor: Warna.kartu, child: CircleAvatar(radius: 10, backgroundColor: Color(0xFF0095F6), child: Icon(Icons.add, size: 16, color: Colors.white)))),
             ]),
             () => buatStory(context),
             kunci: const Key('tambah-story'),
