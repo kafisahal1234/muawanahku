@@ -9,6 +9,10 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v22.9", tgl: "29 Des 2026", penting: true,
+    staf: ["Masuk dengan Google: cukup ditautkan sekali ke akun pondok. Demi keamanan, ustadz, wali, dan tamu kini masuk memakai akun Google.",
+      "Admin: email Google setiap akun dan pengaturan wajibnya ada di Pemakaian Akun, dan email tamu di Daftar Tamu."],
+    wali: ["Masuk dengan Google: cukup ditautkan sekali ke akun pondok. Demi keamanan, Ayah/Bunda kini masuk memakai akun Google."] },
   { v: "v22.8", tgl: "29 Des 2026", penting: false,
     staf: ["Silabus: guru yang baru pertama kali menyusun mendapat panduan tiga langkah di layarnya.",
       "Jurnal: arti Tuntas, Sebagian, dan Diulang kini tertulis di bawah pilihannya.",
