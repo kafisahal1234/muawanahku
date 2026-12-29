@@ -12,7 +12,6 @@ import 'kesantrian.dart' show bukaWa, panggilan, salamWali, waNomor;
 import 'layar_profil.dart' show FotoAkun, KotakCari;
 import 'layar_wali.dart' show LayarBiodataAnanda, RingkasWali, bulanLalu, isiBiodata, jumlahBiodata, kolAnanda, ringkasWali;
 import 'material.dart';
-import 'tema.dart';
 
 const _tanpaAsrama = [Keadaan('Akun ini belum memegang asrama.')];
 
