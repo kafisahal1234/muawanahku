@@ -141,7 +141,7 @@ export function AjakSimpan() {
   return html`<section class="ps-ajak"><span class="ti-ic">${cara().google ? html`<${LogoGoogle} />` : html`<${Icon} n="shield" s=${26} w=${2} />`}</span><div><b>${JUDUL_SIMPAN()}</b><small>Kemajuan Anda tetap ada saat ganti HP</small></div>
     <button type="button" class="ps-b" onClick=${() => buka({ jenis: "simpan" })}>${cara().google ? "Masuk" : "Simpan"}</button><button type="button" class="ps-x" aria-label="Tutup" onClick=${() => { tulis(KT, Date.now()); segarkanTampilan(); }}><${Icon} n="x" s=${18} /></button></section>`;
 }
-// bagian "Data Anda" di tab Pondok
+// bagian "Akun Anda" di tab Akun
 export function DataTamu() {
   useApp(); const d = isi(), a = tersimpan(); if (!d) return bisaSimpan() && !a ? html`<div class="tmp-l"><button type="button" class="tm-baris" onClick=${() => buka({ jenis: cara().google ? "simpan" : "ambil" })}><${Icon} n=${cara().google ? "user" : "download"} s=${18} /><span>${cara().google ? "Masuk dengan Google" : "Ambil data yang pernah disimpan"}</span><${Icon} n="right" s=${16} /></button></div>` : null;
   return html`<div class="tmp-l"><button type="button" class="tm-baris" onClick=${ubahIdentitas}><${Icon} n="user" s=${18} /><span>${d.nama}</span><${Icon} n="edit" s=${16} /></button>
