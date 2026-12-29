@@ -74,6 +74,8 @@ void main() {
       expect(latin1.decode(pdf.sublist(0, 5)), '%PDF-', reason: n);
       expect(bukaZip(buatExcel(t.bagian)), isNotEmpty);
     }
+    Data.aktif = Pengguna(id: 'hidayat', wali: false, nama: 'Ust. Hidayat (contoh)', keterangan: '', menu: const [], tab: const [], peran: const ['mudir', 'wadir_tahfidz'], pondok: null, mudirPondok: null, ajar: const []);
+    addTearDown(() => Data.aktif = null);
     final ev = evTahfidz([for (final h in hq) ...L.santriHalaqahId(h['id'])], rg, halaqah: [for (final h in hq) h['id']]), bg = bagianPdf([ev], rinci: true);
     for (final b in bg) {
       expect(b.rows.every((r) => r.length == b.kol.length), isTrue, reason: b.judul);

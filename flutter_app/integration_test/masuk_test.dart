@@ -585,6 +585,8 @@ void main() {
       ('16d-surat-bap', 'Berita acara', Cetakan.surat('bap', 'uji-b', 't001'), false),
       ('16e-rapor-a4', 'Rapor akhir semester', Cetakan.rapor('t001', 'smt', null), true),
       ('16f-laporan-ananda', 'Laporan ananda', Cetakan.ananda(['t001'], '2027-01-12'), false),
+      ('16g-lembar-kerja', 'Lembar kerja', Cetakan.lembar('hewan', 'anak', kunci: true), false),
+      ('16h-jawaban', 'Jawaban', Cetakan.jawab({'tanya': 'Apa rukun wudhu?', 'topik': 'Wudhu', 't': '**Rukun wudhu ada enam.**\n\n**Rinciannya**\n1. Niat\n2. Membasuh wajah', 'sumber': [{'sb': 'Safinah', 'jd': 'Rukun wudhu', 'ar': 'فُرُوْضُ الْوُضُوْءِ سِتَّةٌ', 'tr': 'Rukun wudhu ada enam.', 'sumber': ''}]}), false),
     ]) {
       await bagian('lembar $judul', () async {
         t.state<NavigatorState>(find.byType(Navigator).first).push(MaterialPageRoute<void>(builder: (_) => LayarCetak(judul: judul, cetakan: cetakan, word: word)));

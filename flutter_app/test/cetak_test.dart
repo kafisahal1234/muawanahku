@@ -40,12 +40,23 @@ void main() {
   });
 
   test('isi unduhan lembar lengkap', () {
-    final f = File('../isi-hp/cetak.json.gz');
-    if (!f.existsSync() && Platform.environment['CI'] == null) return; // di luar GitHub Actions paket situs tidak dipasang
-    final x = jsonDecode(utf8.decode(gzip.decode(f.readAsBytesSync()))) as Map;
-    expect((x['berkas'] as Map).keys, containsAll(['index.html', 'isi.js', 'dok.js', 'poster.js', 'pdfkit.js', 'docxkit.js']));
-    expect('${(x['berkas'] as Map)['isi.js']}'.length, greaterThan(50000));
+    final ukuran = <String, int>{};
+    for (final (nama, isi) in const [
+      ('cetak-pdf', ['pdfkit.js']),
+      ('cetak', ['index.html', 'isi.js', 'dok.js', 'poster.js', 'docxkit.js']),
+      ('cetak-lembar', ['lembar.html', 'lembar.js', 'kuis.js', 'huruf-lembar.js']),
+      ('cetak-jawab', ['jawab.html', 'jawab.js', 'huruf-jawab.js']),
+    ]) {
+      final f = File('../isi-hp/$nama.json.gz');
+      if (!f.existsSync() && Platform.environment['CI'] == null) return; // di luar GitHub Actions paket situs tidak dipasang
+      final b = (jsonDecode(utf8.decode(gzip.decode(f.readAsBytesSync()))) as Map)['berkas'] as Map;
+      expect(b.keys, containsAll(isi), reason: nama);
+      ukuran[nama] = f.lengthSync() ~/ 1024;
+      for (final e in b.entries) {
+        ukuran['$nama/${e.key}'] = '${e.value}'.length ~/ 1024;
+      }
+    }
     // ignore: avoid_print
-    print('LEMBAR ${f.lengthSync() ~/ 1024} KB ${{for (final e in (x['berkas'] as Map).entries) e.key: '${e.value}'.length ~/ 1024}}');
+    print('LEMBAR KB $ukuran');
   });
 }

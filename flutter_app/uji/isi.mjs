@@ -70,7 +70,8 @@ console.log(`petualangan dan ${pt.cerita} cerita ${Math.round(pt.byte / 1024)} K
   const ab = fs.readFileSync(path.join(src, "arena_belajar.js"), "utf8"), a = ab.indexOf("export const KELOMPOK = ") + 24, kelompok = (0, eval)(ab.slice(a, ab.indexOf("]]];", a) + 3));
   const { KATA_LK } = await muat("lk_kata"), { PETA } = await muat("petualang_isi"), { CHANNEL, TERKAIT } = await muat("bank/terkait");
   if (kelompok.flatMap(x => x[1]).length !== PETA.length || PETA.some(p => !KATA_LK[p.id])) throw new Error("topik belajar tidak lengkap");
-  tulis("belajar", { kelompok, kata: KATA_LK });
+  const { UMUM } = await muat("lk_kata");
+  tulis("belajar", { kelompok, kata: KATA_LK, umum: UMUM.map(({ id, n, w, gb, g }) => ({ id, n, w, gb, g })) });
   console.log(`belajar ${kelompok.length} kelompok, terkait ${Object.keys(TERKAIT).length} soal ${Math.round(tulis("terkait", { c: CHANNEL, t: TERKAIT }) / 1024)} KB`);
 }
 const gm = await isiMain({ akar, muat, tulis });
@@ -78,7 +79,7 @@ console.log(`${gm.main} permainan ${Math.round(gm.byte / 1024)} KB`);
 const fl = await isiFilm({ akar, muat, tulis });
 console.log(`${fl.film} film ${Math.round(fl.byte / 1024)} KB`);
 const ct = await cetak();
-console.log(ct ? `lembar cetak ${Math.round(tulis("cetak", ct) / 1024)} KB` : "lembar cetak dilewati (paket situs belum dipasang)");
+console.log(ct ? `lembar cetak ${Object.entries(ct).map(([n, x]) => `${n} ${Math.round(tulis(n, x) / 1024)} KB`).join(", ")}` : "lembar cetak dilewati (paket situs belum dipasang)");
 const { RIWAYAT } = await muat("yangbaru").catch(() => ({ RIWAYAT: riwayatTeks() }));
 tulis("yang-baru", RIWAYAT.map(({ v, tgl, staf, wali }) => ({ v, tgl, staf: staf || [], wali: wali || [] })));
 console.log(`tajwid ${tj.bab} bab ${Math.round(tj.byte / 1024)} KB`);

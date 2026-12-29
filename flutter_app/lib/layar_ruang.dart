@@ -9,6 +9,7 @@ import 'bagian_kuis.dart';
 import 'gi.dart';
 import 'kebun.dart' show Kelopak;
 import 'kuis.dart';
+import 'layar_belajar.dart' show RakCetak;
 import 'layar_film.dart';
 import 'layar_gi.dart';
 import 'layar_karya.dart';
@@ -29,12 +30,13 @@ const pintuGi = <String, (String, int, String, String, String, String)>{
   'main': ('Permainan', 0xFFE2703A, 'bola', 'balon', 'roket', 'Pilih permainannya.'),
   'quran': ("Al-Qur'an dan ibadah", 0xFF0E6B5D, 'masjid', 'buku', 'air', 'Belajar sambil bermain.'),
   'kuis': ('Kuis', 0xFF2766B5, 'lampu', 'bumi', 'gajah', 'Siap menjawab?'),
+  'cetak': ('Lembar kerja', 0xFF9A6A0B, 'buku', 'bunga', 'pensil', 'Lihat dulu, lalu simpan jadi PDF.'),
 };
 const _urutPintu = {
-  'balita': ['karya', 'main', 'tonton', 'quran'],
-  'anak': ['karya', 'main', 'tonton', 'quran', 'kuis'],
-  'remaja': ['kuis', 'quran', 'tonton', 'main', 'karya'],
-  'dewasa': ['kuis', 'quran', 'tonton', 'main', 'karya'],
+  'balita': ['karya', 'main', 'tonton', 'quran', 'cetak'],
+  'anak': ['karya', 'main', 'tonton', 'quran', 'kuis', 'cetak'],
+  'remaja': ['kuis', 'quran', 'tonton', 'main', 'karya', 'cetak'],
+  'dewasa': ['kuis', 'quran', 'tonton', 'main', 'karya', 'cetak'],
 };
 
 typedef KelompokGi = ({String id, String n, List<Widget> Function(BuildContext) isi});
@@ -83,6 +85,8 @@ List<KelompokGi> kelompokGi(String r, String m) {
             BarisMain(key: const Key('baris-Sambung ayat'), judul: 'Sambung ayat', ket: 'Hafalan per surah, tiga level', gambar: 'buku', warna: const Color(0xFF6E3A86), ketuk: () => bukaPermainan(c, 'sambung')),
           ];
       return [(id: 'quran', n: '', isi: (c) => kecil ? huruf(c) : [...ibadah(c), if (m == 'anak') ...huruf(c)])];
+    case 'cetak':
+      return [(id: 'cetak', n: '', isi: (_) => [RakCetak(key: ValueKey('cetak$m'), m: m)])];
     default:
       return [
         (
