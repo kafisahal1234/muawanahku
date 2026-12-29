@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v23.9", tgl: "30 Des 2026", penting: true,
+    staf: ["Menu baru: Kamus Bahasa. Ketik satu kata dalam bahasa Indonesia, Arab, atau Inggris, artinya langsung tampil. Ada 289 kata sehari-hari di pondok, rumah, sekolah, dan kantor.", "Kata bisa dicari lewat gambar ruang, dibaca dari A sampai Z, lalu dilatih. Buka dari Beranda, di Lainnya.", "Kata-katanya belum diperiksa guru bahasa, dan suaranya menyusul."],
+    wali: ["Menu baru: Kamus Bahasa. Ketik satu kata dalam bahasa Indonesia, Arab, atau Inggris, artinya langsung tampil.", "Kata bisa dicari lewat gambar pondok, rumah, sekolah, dan kantor. Buka dari Beranda, di Lainnya. Kata-katanya belum diperiksa guru bahasa."] },
   { v: "v23.8", tgl: "30 Des 2026", penting: true,
     staf: ["Menu Tajwid berganti tampilan. Huruf diletakkan di tempat keluarnya di gambar mulut: sentuh satu huruf, lalu hukum bacaan dan contoh ayatnya muncul.", "Panjang mad bisa dilihat hitungannya, dan tanda berhenti di mushaf punya halaman sendiri.", "Dua latihan baru: dari ayat ke mulut, dan mencari satu hukum di ayat. Materi, kitab, buku, dan permainan yang lama tetap ada di Semua hukum dan Latihan."],
     wali: ["Menu Tajwid berganti tampilan. Huruf diletakkan di tempat keluarnya di gambar mulut: sentuh satu huruf, lalu hukum bacaan dan contoh ayatnya muncul.", "Panjang mad bisa dilihat hitungannya, dan tanda berhenti di mushaf punya halaman sendiri.", "Dua latihan baru: dari ayat ke mulut, dan mencari satu hukum di ayat. Materi, kitab, buku, dan permainan yang lama tetap ada di Semua hukum dan Latihan."] },

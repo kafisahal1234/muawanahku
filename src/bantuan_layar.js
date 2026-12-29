@@ -141,6 +141,7 @@ export const BANTUAN_LAYAR = {
   dzikir: ["Dzikir & Doa", ["Kotak cari mengerti kalimat biasa, misalnya doa mau tidur atau doa orang tua.", "Tab Wirid, Doa, dan Hadits ada di bawahnya.", "Ketuk tombol hitung setiap selesai satu bacaan."]],
   sholat: ["Jadwal Sholat", ["Jadwal Kemenag untuk pondok. Lokasi bisa diganti ke kota lain atau posisi HP."]],
   ebook: ["Buku bacaan", ["Ketuk judul halaman untuk membaca. Halaman yang sudah dibaca diberi tanda centang.", "Huruf Arab bisa dibesarkan dengan A+ atau dengan mencubit layar."]],
+  kamusBahasa: ["Kamus Bahasa", ["Ketik satu kata dalam bahasa Indonesia, Arab, atau Inggris, artinya langsung tampil. Kata Arab boleh ditulis dengan huruf biasa, misalnya miftah.", "Pilih Pondok, Rumah, Sekolah, atau Kantor untuk mencari kata lewat gambar.", "Kata yang pernah dibuka bisa dilatih."]],
   tajwid: ["Tajwid & Iqra", ["Pilih di atas yang mau dipelajari, misalnya Nun mati, lalu sentuh huruf sesudahnya di gambar mulut. Hukum dan contoh ayatnya muncul di bawah.", "Ketuk Cara membacanya untuk penjelasan lengkap, mendengar qari, dan merekam bacaan sendiri.", "Semua hukum berisi pencarian, 51 materi, kitab, buku, dan Iqra. Latihan berisi soal dengan ayat asli."]],
   tajwidPeta: ["Peta mulut", ["Sentuh huruf di gambar mulut untuk melihat hukum bacaannya.", "Mad dan Berhenti punya gambar sendiri: hitungan harakat dan tanda waqaf."]],
   fiqih: ["Fiqih & Kitab", ["Ketik pertanyaan sehari-hari, jawabannya disertai rujukan kitab.", "Kitab di Maktabah bisa dibaca dengan terjemah."]],
