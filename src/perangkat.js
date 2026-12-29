@@ -12,7 +12,6 @@ import { namaHP } from "./galat.js";
 import { pelaku } from "./kabar.js";
 import { tutupPakai } from "./pakai.js";
 import { cabutHP } from "./sidik.js";
-import { AturWajib } from "./google_akun.js";
 import { dengarTerbaru, tulisDoc, hapusDoc, uidPerangkat } from "./cloud.js";
 
 const KUNCI = "mq:perangkat-catat", LOKAL = "mq:perangkat-lokal", HARI = 864e5;
@@ -63,7 +62,7 @@ export function PemakaianAkun() {
     <${Seg} small items=${[["staf", "Ustadz"], ["wali", "Wali santri"]]} value=${tab} onChange=${v => { setTab(v); setBatas(40); }} />
     ${l === null ? html`<${Card}><${Kerangka} n=${6} /></${Card}>` : html`
       <p class="ph-info">${gagal ? html`<b>Catatan HP belum bisa dibaca.</b> Aturan database terbaru belum dipasang.` : html`<b>${lama.length} dari ${baris.length} akun</b> tidak dipakai lebih dari 7 hari. Pembukaan aplikasi dicatat sejak 22 Desember 2026.`}</p>
-      ${S.cloud ? html`<p class="ph-info"><b>${baris.filter(a => a.google).length} dari ${baris.length} akun</b> sudah menautkan akun Google.</p><${AturWajib} sisa=${[...L.staffAktif().map(x => x.id), ...L.santriList().map(x => "w_" + x.id)].filter(x => !gl[x]).length} />` : null}
+      ${S.cloud ? html`<p class="ph-info"><b>${baris.filter(a => a.google).length} dari ${baris.length} akun</b> sudah menautkan akun Google.</p>` : null}
       ${nBawaan ? html`<p class="ph-info"><b>${nBawaan} akun masih memakai sandi awal</b> (nama panggilan + 123) yang mudah ditebak. Minta pemiliknya mengganti di menu Akun.</p>` : null}
       <${SearchBox} value=${q} onInput=${v => { setQ(v); setBatas(40); }} ph="Cari nama atau email" />
       ${cari.length ? html`<${Card} cls="ph-daftar">${cari.slice(0, batas).map(a => html`<div class="ph-br pa-br" key=${a.id}><button type="button" class="ph-nm" onClick=${() => setPilih(a.id)}>

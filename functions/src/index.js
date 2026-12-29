@@ -32,8 +32,14 @@ initializeApp();
 const db = getFirestore(), fcm = getMessaging();
 const log = (...a) => logger.info(a.map(x => (typeof x === "string" ? x : JSON.stringify(x))).join(" "));
 
+// Kewajiban Google (v22.9) dibatalkan pengguna 29 Des 2026. Aturan database v22.9 dan HP yang belum memuat versi baru menganggap dokumen ini kosong = wajib,
+// jadi ditulis "tidak wajib" sekali tiap fungsi menyala. Boleh dihapus setelah aturan v22.10 dipasang dan HP lama habis.
+let bebas = false;
+const bebaskanGoogle = async () => { if (bebas) return; try { await db.doc("mk_setelanMasuk/google").set({ wajib: false, mulai: 0, ts: Date.now() }); bebas = true; } catch (e) { log("Setelan Google gagal:", String(e.message || e).slice(0, 200)); } };
+
 export const notifPutaran = onSchedule({ schedule: "every 5 minutes", timeZone: "Asia/Jakarta", timeoutSeconds: 240, retryCount: 0 }, async () => {
   const now = new Date();
+  await bebaskanGoogle();
   await db.collection("mk_notifLog").doc(DETAK).set({ ts: now.getTime(), kat: "detak" });
   const hasil = await putaran({ db, fcm, I, now, log });
   log("Hasil putaran:", hasil);

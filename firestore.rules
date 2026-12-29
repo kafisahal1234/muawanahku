@@ -42,20 +42,6 @@ service cloud.firestore {
     // Kode lama (panggilan + tanggal lahir saja) terlalu mudah ditebak: tidak bisa dipakai masuk lagi. Sesi yang sudah ada tetap berlaku.
     function kodeWaliSah(k) { return k.matches('[0-9]+[a-z]+[0-9]{6}') || k.matches('[a-z]+[0-9]{9}'); }
 
-    // Wajib masuk dengan Google (keputusan pengguna 29 Des 2026: langsung wajib; Admin bisa menggeser tanggalnya atau menghentikannya): akun yang sudah tertaut Google tidak bisa lagi membuat sesi dengan
-    // kata sandi saja; sesinya ditulis server setelah akun Google-nya diperiksa. Yang belum tertaut masih bisa, lalu aplikasi memintanya menautkan.
-    function wajibGoogle() {
-      return !exists(/databases/$(database)/documents/mk_setelanMasuk/google)
-        || (get(/databases/$(database)/documents/mk_setelanMasuk/google).data.wajib == true
-          && get(/databases/$(database)/documents/mk_setelanMasuk/google).data.mulai <= request.time.toMillis());
-    }
-    function tertautGoogle(d) {
-      return (d.jenis == 'staff' && exists(/databases/$(database)/documents/mk_googleAkun/$(d.u))
-          && exists(/databases/$(database)/documents/mk_google/$(get(/databases/$(database)/documents/mk_googleAkun/$(d.u)).data.p)))
-        || (d.jenis == 'wali' && exists(/databases/$(database)/documents/mk_google/$('w_' + get(/databases/$(database)/documents/mk_kodeWali/$(d.kode)).data.santri)));
-    }
-    function sesiLama(d) { return resource != null && resource.data.jenis == d.jenis && resource.data.get('u', '') == d.get('u', '') && resource.data.get('kode', '') == d.get('kode', ''); }
-
     // Sesi milik perangkat ini sendiri
     match /mk_sesi/{uid} {
       allow read: if request.auth != null && request.auth.uid == uid;
@@ -63,7 +49,7 @@ service cloud.firestore {
       allow delete: if (request.auth != null && request.auth.uid == uid) || admin();
       // staf: `sid` (identitas pelaku di Kabar/Pesan/Story) harus akun staf milik username ini — tanpa ini staf bisa mengaku
       // sebagai ustadz lain atau "w_<santri>" dan membaca pesan pribadi orang lain.
-      allow create, update: if request.auth != null && request.auth.uid == uid && (sesiLama(request.resource.data) || !wajibGoogle() || !tertautGoogle(request.resource.data)) && (
+      allow create, update: if request.auth != null && request.auth.uid == uid && (
         (request.resource.data.jenis == 'staff' && request.resource.data.u is string && akunSah(request.resource.data.u, request.resource.data.h)
           && (!('sid' in request.resource.data) || get(/databases/$(database)/documents/mk_staffEdit/$(request.resource.data.sid)).data.username == request.resource.data.u))
         || (request.resource.data.jenis == 'wali' && request.resource.data.kode is string && kodeWaliSah(request.resource.data.kode)
@@ -576,16 +562,6 @@ service cloud.firestore {
         && request.resource.data.aksi in ['panas', 'masuk', 'tautkan', 'ikat'] && request.resource.data.ts is int
         && request.resource.data.get('token', '') is string && request.resource.data.get('token', '').size() <= 4096
         && request.resource.data.get('pemilik', '') is string && request.resource.data.get('pemilik', '').size() <= 64;
-    }
-    // username → akun yang tertaut (dibaca aturan sesi di atas), hanya server
-    match /mk_googleAkun/{u} {
-      allow read, write: if false;
-    }
-    // wajib masuk dengan Google atau tidak, dan mulai kapan: diatur Admin, dibaca layar masuk
-    match /mk_setelanMasuk/{id} {
-      allow get: if request.auth != null;
-      allow write: if admin() && id == 'google' && request.resource.data.keys().hasOnly(['wajib', 'mulai', 'ts', 'oleh'])
-        && request.resource.data.wajib is bool && request.resource.data.mulai is int && request.resource.data.ts is number;
     }
     // akun Google yang tertaut ke akun pondok: hanya server yang menulis; pemilik & Admin boleh melihat dan melepas
     match /mk_google/{p} {
