@@ -12,9 +12,10 @@ KITAB = {
     "jazariyah": "Dar Al-Mughni 2001",
     "ayyuhal": "Majmu'ah Rasa'il Al-Ghazali, Dar Al-Fikr 1416 H",
     "hidayah": "Maktabah Madbuli, Kairo 1993",
+    "abisyuja": "'Alam al-Kutub",
 }
 
-PAKAI = ["ajurumiyah", "waraqat", "jazariyah", "ayyuhal", "hidayah"]  # kitab yang sudah dirilis berhalaman cetak; tambah satu per rilis
+PAKAI = ["ajurumiyah", "waraqat", "jazariyah", "ayyuhal", "hidayah", "abisyuja"]  # kitab yang sudah dirilis berhalaman cetak; tambah satu per rilis
 
 def norm(w):
     w = re.sub("[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06EDـ]", "", w)
