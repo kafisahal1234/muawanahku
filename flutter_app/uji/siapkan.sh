@@ -70,4 +70,5 @@ sed -i.bak 's#<key>CFBundleName</key>#<key>NSSpeechRecognitionUsageDescription</
 rm -f ios/Runner/Info.plist.bak
 # Kitab dan pelajaran: satu berkas per kitab, diunduh HP saat dibuka (dipakai juga oleh uji).
 node uji/isi.mjs ../isi-hp >/dev/null
+node uji/isi_bahasa.mjs # kamus mengikuti web
 flutter pub get

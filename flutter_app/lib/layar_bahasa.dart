@@ -787,7 +787,7 @@ class _LayarBahasaState extends State<LayarBahasa> {
     final n = w.nada(t);
     final pjg = [x.ar, x['ub'], x['am'], x['pr']].any((y) => y != null && y.replaceAll(RegExp('[\u064B-\u0652\u0670]'), '').length > 7);
     Widget kartu(String a, String l, double u, EdgeInsets isi, [double lu = 18]) => _Label(isi: isi, anak: Column(mainAxisSize: MainAxisSize.min, children: [_Ar(a, _tinta, u: u, tinggi: 1.6, rata: TextAlign.center, baris: 1), Text(l, style: _t(lu, _tinta, 500, 1.1))]));
-    final jemur = x.jenis == 'kerja' ? [(x.ar, x.lat, 'sudah'), (x['ub'], x['ul'], 'sedang'), (x['am'], x['al'], 'perintah')] : x.jenis == 'sifat' ? [(x.ar, x.lat, 'mudzakkar'), (x['pr'], x['pl'], 'muannats')] : const <(String?, String?, String)>[];
+    final jemur = x.jenis == 'kerja' ? [(x.ar, x.lat, 'sudah'), if (x['ub'] != null) (x['ub'], x['ul'], 'sedang'), if (x['am'] != null) (x['am'], x['al'], 'perintah')] : x.jenis == 'sifat' ? [(x.ar, x.lat, 'mudzakkar'), (x['pr'], x['pl'], 'muannats')] : const <(String?, String?, String)>[];
     final Widget isi;
     if (x.gambar != null) {
       isi = Padding(
@@ -857,7 +857,7 @@ class _LayarBahasaState extends State<LayarBahasa> {
       if (x['ak'] case final y?) dua('huruf asal', y),
       if (x.satuAkar.isNotEmpty) ...[Padding(padding: const EdgeInsets.fromLTRB(16, 10, 16, 0), child: Text('Satu akar kata', style: _t(17, w.teks, 700))), for (final y in x.satuAkar) _baris(km!.peta[y]!)],
     ];
-    final qr = x.daftar('qr'), kt = x.daftar('kt'), ct = x.daftar('ct');
+    final qr = x.daftar('qr'), kt = x.daftar('kt'), ct = x.daftar('ct'), beda = x.daftar('bd');
     Widget paragraf(String s, [Color? c]) => Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: Text(s, style: _t(17, c ?? w.teks)));
     final kutipan = [
       if (qr != null) ...[
@@ -874,6 +874,18 @@ class _LayarBahasaState extends State<LayarBahasa> {
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(x.en, style: _t(22, w.teks)), Text('${_jenis[x.jenis] ?? x.jenis}${x.lain.isEmpty ? '' : ', juga: ${x.lain.join(', ')}'}', style: _t(16, w.redup))]),
       ),
+      // kapan kata ini dipakai; kata Arab di dalamnya memakai huruf Naskh
+      if (x['pk'] case final pk?)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+          child: Text.rich(
+            TextSpan(children: [
+              for (final m in RegExp('[\u0600-\u06FF]+|[^\u0600-\u06FF]+').allMatches(pk))
+                TextSpan(text: m[0], style: KamusBahasa.adaArab(m[0]!) ? const TextStyle(fontFamily: 'Naskh', fontWeight: FontWeight.w700, fontSize: 21) : null),
+            ]),
+            style: _t(17, w.teks),
+          ),
+        ),
       if (ct != null)
         Container(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
@@ -882,9 +894,10 @@ class _LayarBahasaState extends State<LayarBahasa> {
         ),
       if (bentuk.isNotEmpty) _Lipat('Bentuk lain', bentuk, w, key: ValueKey('b-${x.k}')),
       if (kutipan.isNotEmpty) _Lipat(qr != null && kt != null ? "Di Al-Qur'an dan kitab" : qr != null ? "Di Al-Qur'an" : 'Di kitab', kutipan, w, key: ValueKey('q-${x.k}')),
-      if (sama.length > 1 || saudara.isNotEmpty) Container(height: 1, color: w.garis),
+      if (sama.length > 1 || saudara.isNotEmpty || beda != null) Container(height: 1, color: w.garis),
+      if (beda != null) ...[_judul('Bedakan dengan', 20, const EdgeInsets.fromLTRB(16, 18, 16, 10)), for (final y in beda) _baris(km!.peta[y]!)],
       if (sama.length > 1) ...[_judul('Di ${u!.nama.toLowerCase()} juga ada', 20, const EdgeInsets.fromLTRB(16, 18, 16, 10)), _rak(sama, t)],
-      if (saudara.isNotEmpty) ...[_judul('${c!.nama} lainnya', 20, const EdgeInsets.fromLTRB(16, 18, 16, 10)), for (final y in saudara) _baris(km!.peta[y]!)],
+      if (saudara.isNotEmpty && beda == null) ...[_judul('${c!.nama} lainnya', 20, const EdgeInsets.fromLTRB(16, 18, 16, 10)), for (final y in saudara) _baris(km!.peta[y]!)],
       if (x.d['cek'] == null) Padding(padding: const EdgeInsets.fromLTRB(16, 14, 16, 0), child: Text('Kata ini belum diperiksa guru bahasa.', style: _t(15, w.redup))),
       Container(
         margin: const EdgeInsets.only(top: 18, bottom: 20),
@@ -944,7 +957,7 @@ class _LayarBahasaState extends State<LayarBahasa> {
   }
 
   Widget _pilih() {
-    final l = latih!, x = km!.peta[l.isi[l.i]]!, sm = [for (final y in km!.kata) if (y.k != x.k && y.jenis == x.jenis) y], n = (km!.kata.indexOf(x) * 3 + l.i * 5) % sm.length;
+    final l = latih!, x = km!.peta[l.isi[l.i]]!, sm = [for (final y in km!.kata) if (y.k != x.k && y.jenis == x.jenis && y.ar != x.ar && y.id != x.id) y], n = (km!.kata.indexOf(x) * 3 + l.i * 5) % sm.length;
     final o = [x.k, sm[n].k, sm[(n + 1 + (l.i % 2)) % sm.length].k]..sort(), b = l.balas;
     return Column(children: [
       Expanded(

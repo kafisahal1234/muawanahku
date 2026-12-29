@@ -44,14 +44,12 @@ Susunan menu disamakan dengan web **v21.4**. **Jangan lepas** Histori Santri, Di
 ## Urutan berikutnya
 Uji penuh putaran 2 **lulus** 29 Des 2026 (`c4067c0`, 34,5 MB x86_64, 32,9 MB arm64), link tetap sudah berganti. Kafi ditanya 30 Des 2026 mana yang dikerjakan dulu; ikuti jawabannya di obrolan.
 
-1. **Menyamakan tampilan dengan web v23.7.** Gambar web dan gambar uji Android dibandingkan 30 Des 2026. Beranda staf, tab bawah, banner Infaq, halaman Infaq, Tugas hari ini, dan susunan menu tamu sudah sama. Yang masih beda:
-   - Tamu: web memakai warna toska (`.app.tamu --tb-*` di `src/polish.css`) dan kotak sholat tamu berwarna hijau tua. HP masih hijau dan putih seperti akun staf. Kotak sholat **staf dan wali** tidak berubah; untuk tamu tanyakan dulu karena pesan Kafi "tidak berubah".
-   - Tamu, tab Pondok: di web nama pondok di bawah foto, dan Pondok 29, Pondok 21, Target berjajar tiga. Tab Kabar: kepala web putih, HP hijau.
-   - Tamu, Pengaturan: web menampilkan profil tamu dengan "Ubah data", nilai pilihan di kanan baris, dan tombol geser Pengingat waktu sholat. HP belum.
-   - Tahfidz: kartu "Belum setor ziyadah" (4 santri, "Lihat semua") dan kartu "Sabtu, khusus manzil" belum ada di HP (`src/s_tahfidz.js` baris 60, `lib/layar_absen.dart`).
-   - Laporan Berkala: urutan kartu dan letak tab berbeda. Kesantrian: tiga angka di atas belum berkotak.
-   - Belum dibandingkan lewat gambar karena uji Android belum memotretnya: Al-Qur'an, Tajwid, Fiqih & Kitab, Tanya Kitab, Dzikir, Games, Artikel, Video, dan halaman masuk.
-2. **Web v23.7** (Tanya Kitab lebih paham bahasa sehari-hari): hanya data bank dan kata di `src/paham.js`; cukup gabung `origin/main` lalu bangun ulang isi. **Web v23.8** (menu Tajwid "Peta mulut", PR #296) belum dirilis saat dicek; bila masuk `main`, layar Tajwid di HP perlu ditulis ulang.
+1. **Menyamakan tampilan dengan web (pilihan Kafi, 30 Des 2026).** Acuan sekarang web v24.2. Catatan lama bahwa Beranda "sudah sama" keliru; Beranda lalu ditulis ulang.
+   - **Selesai, dibandingkan lewat gambar berdampingan, terang dan gelap:** Beranda staf dan tamu, tab tamu, Al-Qur'an, Fiqih, Kitab, Tanya Kitab, Tajwid, Dzikir, Jadwal Sholat, Tahfidz, Laporan, Kesantrian, Kinerja, Rapor, Asrama, Kabar, Cari, Riwayat, Akun, dan **Kamus Bahasa** (menu baru).
+   - **Tajwid memakai tampilan semula.** "Peta mulut" (v23.8) dibatalkan Kafi, jangan dibuat.
+   - **Belum:** layar di dalam menu (formulir isian, rincian santri, isi rapor, Data Master, Beranda wali), Video, Artikel, Games. Beda kecil yang tersisa: Fiqih Beranda masih menampilkan "Soal lainnya", tombol riwayat di Tanya Kitab belum ada, kotak cari Dzikir pada mode gelap.
+2. **Alat banding gambar:** `GAMBAR=/tmp/g flutter test --no-pub test/gambar_layar.dart --name '^tahfidz(-gelap)?$'` memotret layar HP di komputer dengan data contoh. Komponen bersama yang menentukan rupa: `gaya.dart` (`Kartu`, `BarisBergaris`), `alat_layar.dart` (`DeretAngka`, `BarisDaftar`, `PilihPil`), `bagian.dart` (`Ubin`).
+   Kamus: `uji/isi_bahasa.mjs` membuat `assets/bahasa.json` dari `src/bahasa_*.js`; `lib/kamus_bahasa.dart` isi dan pencarian, `lib/layar_bahasa.dart` layarnya (sengaja memakai `Text` bawaan karena isinya tidak ikut bahasa menu).
 3. **Notifikasi saat aplikasi tertutup**, **masuk dengan Google**, **Asisten AI**: semuanya menyentuh pengaturan Firebase, jadi minta izin Kafi dulu. Notifikasi iPhone juga perlu Apple Developer Program.
 4. Perbaiki yang ditemukan Kafi saat mencoba, lalu daftar "Belum ada" yang lain.
 

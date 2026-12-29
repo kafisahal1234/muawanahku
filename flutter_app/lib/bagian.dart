@@ -9,6 +9,18 @@ import 'tema.dart';
 import 'ikon.dart';
 
 /// Ubin menu (ikon berwarna + label), dipakai di menu dalam.
+/// Kotak ikon diredupkan pada mode gelap, sama dengan web: brightness(.84) saturate(.92).
+class _Redam extends StatelessWidget {
+  const _Redam(this.anak);
+  final Widget anak;
+  static final _saring = ColorFilter.matrix([
+    for (var b = 0; b < 3; b++) ...[for (var k = 0; k < 3; k++) .84 * (const [.0170, .0572, .0058][k] + (b == k ? .92 : 0)), 0, 0],
+    0, 0, 0, 1, 0,
+  ]);
+  @override
+  Widget build(BuildContext context) => Tema.gelap ? ColorFiltered(colorFilter: _saring, child: anak) : anak;
+}
+
 class Ubin extends StatelessWidget {
   const Ubin({super.key, required this.label, required this.ikon, required this.warna, required this.ketuk, this.angka = 0});
   final String label, ikon, warna;
@@ -30,13 +42,13 @@ class Ubin extends StatelessWidget {
               isLabelVisible: angka > 0,
               label: Text('$angka'),
               backgroundColor: WarnaDasar.merah,
-              child: Container(
+              child: _Redam(Container(
                 width: 60,
                 height: 60,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(color: Color(warnaMuda[warna]!), borderRadius: BorderRadius.circular(18)),
                 child: switch (ikonSvg['$ikon:$warna']) { final s? => SvgPicture.string(s, width: 35, height: 35), _ => CustomPaint(size: const Size.square(28), painter: LukisGaris(ikon, const Wt(0xFF0B7A6B))) },
-              ),
+              )),
             ),
             const SizedBox(height: 8),
             Text(label, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, height: 1.22, fontWeight: FontWeight.w700)),
