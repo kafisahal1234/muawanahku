@@ -55,6 +55,7 @@ print('lint',bad)
 import re,glob
 for f in glob.glob('/home/claude/muawanahku/flutter_app/lib/*.dart'):
     for i,l in enumerate(open(f),1):
+        if re.search(r"\? \(.*\)\?\['[^']*'\] : ",l): print('ternary?[]',f.split('/')[-1],i,l.strip()[:160])
         if re.search(r"\? [\w.]+\([^()]*(\([^()]*\))?[^()]*\)\?\[[^\]]*\] \?\?",l): print('ternary?[]',f.split('/')[-1],i,l.strip()[:160])
     s=open(f).read()
     if re.search(r'\bmapelBawaan\b',s) and "data_web.dart" not in s and not f.endswith('data_web.dart') and "part of" not in s: print('mapelBawaan tanpa impor',f)

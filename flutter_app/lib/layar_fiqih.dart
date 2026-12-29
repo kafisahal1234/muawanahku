@@ -15,6 +15,7 @@ import 'maktabah.dart';
 import 'quran.dart' show WarnaQuran;
 import 'suara_tanya.dart';
 import 'tanya.dart';
+import 'terkait.dart';
 
 const pengingatFatwa =
     'Jawaban ini disusun dari kitab dengan bantuan AI, dan dalilnya dapat Anda periksa langsung. Ini bukan fatwa. Jika ada yang keliru atau belum jelas, silakan tanyakan kepada orang yang lebih paham, seperti guru, ustadz, ulama, atau kiai yang Anda percaya. Semoga bermanfaat.';
@@ -876,6 +877,7 @@ class _LayarSoalFiqihState extends State<LayarSoalFiqih> {
                   ),
               ]),
             ],
+            Terkait(id: s.id, kategori: tajwid ? 'tajwid' : 'fiqih'),
             labelFiqih('Pertanyaan terkait', w),
             wadahFiqih(w, [for (final x in Fiqih.terkait(j)) BarisSoal(x, w: w, ganti: true)]),
             const SizedBox(height: 14),

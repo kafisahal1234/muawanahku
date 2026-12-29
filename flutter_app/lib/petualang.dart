@@ -16,6 +16,7 @@ class Lakon {
         w = _warna(x['w']),
         gb = '${x['gb']}',
         ket = '${x['ket'] ?? ''}',
+        tk = '${x['tk'] ?? ''}',
         kaver = x['kaver'] as Map?,
         umum = x['umum'] == 1,
         l = [for (final y in (x['l'] as List?) ?? [x]) j == 'pilah' ? {...(y as Map), 'k': 'pilah', 'u': 'Seret tiap kartu ke keranjang yang benar.'} : y as Map],
@@ -23,11 +24,12 @@ class Lakon {
   Lakon.simulasi(this.id, this.n, this.w, this.gb, Lakon dari, String k)
       : j = 'sim',
         ket = '',
+        tk = '',
         kaver = null,
         umum = dari.umum,
         s = dari.s,
         l = [dari.l.firstWhere((x) => x['k'] == k)];
-  final String j, id, n, gb, ket;
+  final String j, id, n, gb, ket, tk; // tk: kunci video dan artikel terkait
   final int w;
   final bool umum;
   final Map? kaver;
@@ -55,12 +57,16 @@ abstract final class Petualang {
   static List<TantanganTujuh> tantangan = const [];
   static List<Babak> babak = const [];
   static List<AnakTangga> tangga = const [];
+  static List<(String, List<String>)> kelompok = const []; // tab Belajar
+  static Map<String, List<(String, String)>> kataLk = const {}; // kata kunci lembar kerja: (kata, petunjuk)
   static bool get siap => peta.isNotEmpty;
 
   static Future<void> muat() async {
     if (siap) return;
-    final d = await Berkas.json<Map>(_alamat);
+    final d = await Berkas.json<Map>(_alamat), bl = await Berkas.json<Map>('hp/belajar');
     if (siap) return;
+    kelompok = [for (final x in (bl['kelompok'] as List).cast<List>()) ('${x[0]}', [for (final y in x[1] as List) '$y'])];
+    kataLk = {for (final e in (bl['kata'] as Map).entries) '${e.key}': [for (final y in (e.value as List).cast<List>()) ('${y[0]}', '${y[1]}')]};
     List<Lakon> lakon(String k) => [for (final x in d[k] as List) Lakon(k, x as Map)];
     final p = lakon('peta');
     cerita = lakon('cerita');
