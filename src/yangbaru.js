@@ -9,10 +9,13 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v22.10", tgl: "29 Des 2026", penting: true,
+    staf: ["Masuk dengan Google tidak diwajibkan. Username dan kata sandi dari pondok tetap bisa dipakai, dan tamu langsung masuk ke Beranda. Google tinggal pilihan bagi yang ingin lebih praktis."],
+    wali: ["Masuk dengan Google tidak diwajibkan. Ayah/Bunda tetap bisa memakai username dan kata sandi dari pondok."] },
   { v: "v22.9", tgl: "29 Des 2026", penting: true,
-    staf: ["Masuk dengan Google: cukup ditautkan sekali ke akun pondok. Demi keamanan, ustadz, wali, dan tamu kini masuk memakai akun Google.",
-      "Admin: email Google setiap akun dan pengaturan wajibnya ada di Pemakaian Akun, dan email tamu di Daftar Tamu."],
-    wali: ["Masuk dengan Google: cukup ditautkan sekali ke akun pondok. Demi keamanan, Ayah/Bunda kini masuk memakai akun Google."] },
+    staf: ["Masuk dengan Google: cukup ditautkan sekali ke akun pondok, lalu masuk tanpa mengetik kata sandi.",
+      "Admin: email Google setiap akun ada di Pemakaian Akun, dan email tamu di Daftar Tamu."],
+    wali: ["Masuk dengan Google: cukup ditautkan sekali ke akun pondok. Sesudah itu masuk tanpa mengetik kata sandi."] },
   { v: "v22.8", tgl: "29 Des 2026", penting: false,
     staf: ["Silabus: guru yang baru pertama kali menyusun mendapat panduan tiga langkah di layarnya.",
       "Jurnal: arti Tuntas, Sebagian, dan Diulang kini tertulis di bawah pilihannya.",

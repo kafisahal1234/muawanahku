@@ -588,10 +588,6 @@ await cek("staf tandai dirinya tidak dihapus? ubah status sendiri ditolak", asse
   await cek("Google: tautan ditulis Admin ditolak", assertFails(setDoc(doc(ad, "mk_google/kaafi"), { sub: "2" })));
   await cek("Google: tautan orang lain dihapus ditolak", assertFails(deleteDoc(doc(wl, "mk_google/w_s002"))));
   await cek("Google: tautan sendiri dilepas", assertSucceeds(deleteDoc(doc(wl, "mk_google/w_s001"))));
-  await cek("Google: setelan wajib ditulis staf ditolak", assertFails(setDoc(doc(st9, "mk_setelanMasuk/google"), { wajib: false, mulai: 0, ts: 1 })));
-  await cek("Google: setelan wajib ditulis Admin", assertSucceeds(setDoc(doc(ad, "mk_setelanMasuk/google"), { wajib: false, mulai: 0, ts: 1, oleh: "admin" })));
-  await cek("Google: setelan wajib dibaca layar masuk", assertSucceeds(getDoc(doc(anon, "mk_setelanMasuk/google"))));
-  await cek("Google: daftar username dibaca Admin ditolak", assertFails(getDoc(doc(ad, "mk_googleAkun/x"))));
   await cek("Google: Admin melepas tautan", assertSucceeds(deleteDoc(doc(ad, "mk_google/w_s002")))); }
 // v9.45 Face ID & sidik jari: HP hanya menulis permintaan untuk dirinya, jawaban & kunci hanya ditulis server
 { await env.withSecurityRulesDisabled(async c => { const d = c.firestore(); for (const p of ["kaafi", "w_s001", "w_s002"]) for (const k of ["k1", "k2"]) await setDoc(doc(d, `mk_sidik/${p}/kunci/${k}`), { pub: "x", uid: "u", ts: 1 }); });
