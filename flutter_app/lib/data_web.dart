@@ -1093,7 +1093,6 @@ const bantuanLayar = <String, (String, List<String>)>{
   "raporView": ("Pratinjau rapor", ["Pilih Tengah semester atau Akhir semester di atas.", "Bila ada nilai yang belum diisi, daftarnya muncul sebelum diunduh.", "Saat mencetak, pilih ukuran sebenarnya (100%)."]),
   "profil": ("Ubah profil", ["Lengkapi biodata dan foto. Nama dan jabatan diatur Admin."]),
   "sidikJari": ("Face ID & sidik jari", ["Aktifkan sekali di setiap HP atau laptop yang Anda pakai, lalu masuk cukup dengan wajah atau sidik jari.", "Kunci aplikasi membuat MuawanahQu meminta wajah atau sidik jari setiap dibuka.", "HP hilang atau dijual? Buka layar ini dari HP lain, lalu hapus HP itu dari daftar."]),
-  "akunGoogle": ("Akun Google", ["Tautkan sekali, lalu di halaman masuk cukup ketuk Masuk dengan Google.", "Username dan kata sandi dari pondok tetap bisa dipakai.", "HP atau akun Google hilang? Lepas tautannya di layar ini dari HP lain, atau minta Admin."]),
   "infaq": ("Infaq pengembangan MuawanahQu", ["Ketuk Infaq sekarang untuk mengisi nominal dan membayar lewat QRIS.", "Lihat kabar terbaru berisi jumlah infaq yang masuk tiap bulan dan rincian pemakaiannya.", "Riwayat hanya memuat infaq yang uangnya sudah diterima."]),
   "infaqIsi": ("Mengisi infaq", ["Pilih atau ketik nominal, lalu bayar QRIS-nya dari aplikasi bank atau dompet digital apa pun.", "Setelah membayar, ketuk Saya sudah berinfaq. Nama dan jumlahnya muncul di aplikasi setelah diterima, atau centang Sembunyikan nama saya.", "Nomor HP dan email boleh kosong dan hanya dilihat Admin."]),
   "infaqKabar": ("Kabar terbaru infaq", ["Laporan: jumlah infaq yang diterima tiap bulan.", "Pemakaian Dana: untuk apa saja infaq itu dipakai."]),
@@ -1209,7 +1208,7 @@ const panduanMenu = <(String, String, List<String>)>[
   ("Laporan & data", "staf", ["laporan", "raporList", "kinerja", "alumni", "logUbah", "asisten"]),
   ("Ananda", "wali", ["hafalan", "ananda", "ringkasBulan", "waliIzin", "waliProfil", "kontakUstadz", "saran"]),
   ("Ibadah & belajar", "", ["quran", "tafsir", "dzikir", "sholat", "tajwid", "fiqih", "belajarKitab", "artikel", "video", "kuis"]),
-  ("Umum", "", ["cari", "kabarTab", "dokumen", "notifikasi", "sidikJari", "akunGoogle"]),
+  ("Umum", "", ["cari", "kabarTab", "dokumen", "notifikasi", "sidikJari"]),
 ];
 
 /// ikon garis (src/ui.js)
