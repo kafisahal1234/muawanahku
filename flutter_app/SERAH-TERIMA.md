@@ -24,7 +24,7 @@ Ditulis 27 Des 2026, diperbarui 29 Des 2026. Berkas ini cukup untuk meneruskan t
 
 ## Keadaan (29 Des 2026)
 Terakhir **lulus uji penuh** dan ada di link tetap: `3186a350`, sampai uji penuh putaran 2 lulus (lihat prarilis `flutter-uji`).
-Terakhir **lulus cek ringan**: `dc03f036` (semua tes hijau).
+Cek ringan `dc03f036` terhenti di GitHub (bukan hijau); perbaikannya dibuktikan lewat uji penuh `48fffa8b`. Baca kesimpulan jobnya, jangan hanya daftar kegagalan.
 
 | Menu | Keadaan |
 |---|---|

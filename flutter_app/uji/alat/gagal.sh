@@ -3,7 +3,7 @@
 R=repos/kafisahal1234/muawanahku/actions
 ID=${1:-$(gh api "$R/runs?branch=claude/android-asli&per_page=10" --jq '[.workflow_runs[]|select(.name|startswith("Aplikasi Flutter"))][0].id')}
 J=$(gh api "$R/runs/$ID/jobs" --jq '.jobs[]|select(.name=="cek" and .status=="completed").id'); [ -z "$J" ] && { echo berjalan; exit 0; }
-gh api "$R/jobs/$J/logs" | sed 's/^[0-9T:.-]*Z //' > /tmp/log.txt
+echo "HASIL $(gh api "$R/jobs/$J" --jq '.conclusion')"; gh api "$R/jobs/$J/logs" | sed 's/^[0-9T:.-]*Z //' > /tmp/log.txt
 grep -E "error •|warning •" /tmp/log.txt | cut -c1-240 | head -${2:-30}
 python3 - "${3:-14}" <<'P'
 import re,sys
