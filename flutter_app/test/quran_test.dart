@@ -19,7 +19,7 @@ import 'package:muawanahqu/quran_meta.dart';
 import 'package:muawanahqu/tema.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-Future<List<int>> dariRepo(String alamat) async => File(alamat.startsWith('hp/') ? '../isi-hp/${alamat.substring(3)}.json.gz' : '../aset_$alamat').readAsBytesSync();
+Future<List<int>> dariRepo(String alamat) async => File(alamat.startsWith('hp/') ? '../isi-hp/${alamat.substring(3)}.${alamat.startsWith('hp/buku-') ? 'bin' : 'json.gz'}' : '../aset_$alamat').readAsBytesSync();
 
 Future<void> tampil(WidgetTester t, Widget w, {double huruf = 1, Size ukuran = const Size(360, 780)}) async {
   t.view.physicalSize = ukuran;

@@ -12,12 +12,14 @@ import 'layar_masuk.dart';
 import 'layar_tamu.dart';
 import 'layar_video.dart';
 import 'material.dart';
+import 'memori.dart';
 import 'pemutar_video.dart';
 import 'tamu.dart' show KabarTamu;
 import 'tema.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await Memori.atur();
   await Data.mulai();
   daftarkanLayarUbah();
   pasangKinerja();

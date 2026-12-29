@@ -1045,16 +1045,11 @@ class _LayarTanyaKitabState extends State<LayarTanyaKitab> {
     final ada = await Maktabah.tersimpan();
     for (final m in Maktabah.kitab) {
       if (!ada.contains(m.k) || m.src == 'teks') continue;
-      for (final h in await Maktabah.buka(m.k)) {
-        for (final b in h.blok) {
-          final x = normLatin(b.terjemah);
-          if (b.terjemah.isNotEmpty && kata.every(x.contains)) {
-            l.add((m: m, h: h, tr: b.terjemah.length > 320 ? '${b.terjemah.substring(0, 320)}…' : b.terjemah));
-            break;
-          }
-        }
-        if (l.length >= 5) return l;
+      final hal = await Maktabah.buka(m.k);
+      for (final (i, t) in await Maktabah.cariTerjemah(hal, kata, maks: 5 - l.length)) {
+        l.add((m: m, h: hal[i], tr: t.length > 320 ? '${t.substring(0, 320)}…' : t));
       }
+      if (l.length >= 5) return l;
     }
     return l;
   }

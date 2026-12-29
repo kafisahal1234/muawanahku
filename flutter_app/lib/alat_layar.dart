@@ -71,7 +71,7 @@ class _LayarDataState extends State<LayarData> {
                           physics: const AlwaysScrollableScrollPhysics(),
                           padding: EdgeInsets.fromLTRB(12, 14, 12, 16 + (aksi == null ? MediaQuery.paddingOf(context).bottom : 0)),
                           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-                          children: galat.isNotEmpty ? [Keadaan(galat, ikon: Icons.wifi_off, aksi: 'Coba lagi', ketuk: muat)] : widget.isi(context),
+                          children: galat.isNotEmpty ? [Keadaan(galat, ikon: Icons.wifi_off, aksi: 'Coba lagi', ketuk: muat)] : kartuTerpotong(widget.isi(context)),
                         ),
                       ),
               ),
@@ -102,7 +102,8 @@ Future<void> bukaTautan(BuildContext context, String alamat) async {
 
 /// Tombol utama selebar layar; berputar selama menyimpan.
 class TombolUtama extends StatefulWidget {
-  const TombolUtama({super.key, required this.teks, required this.ketuk, this.ikon = Icons.check, this.garis = false, this.merah = false});
+  const TombolUtama({super.key, required this.teks, required this.ketuk, this.ikon = Icons.check, this.garis = false, this.merah = false, this.emas = false});
+  final bool emas;
   final String teks;
   final Future<void> Function()? ketuk;
   final IconData? ikon;
@@ -130,12 +131,12 @@ class _TombolUtamaState extends State<TombolUtama> {
     final f = sibuk || widget.ketuk == null ? null : _jalan;
     // selama layar atau lembar lain terbuka di atasnya, tombol ini tidak perlu berputar
     final ikon = sibuk && (ModalRoute.isCurrentOf(context) ?? true) ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2.4)) : (widget.ikon == null ? null : Icon(widget.ikon, size: 20));
-    final teks = Text(widget.teks, textAlign: TextAlign.center, style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700));
-    const ukuran = Size.fromHeight(50);
+    final teks = Text(widget.teks, textAlign: TextAlign.center, style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w600));
+    const ukuran = Size.fromHeight(52);
     final bentuk = RoundedRectangleBorder(borderRadius: BorderRadius.circular(16));
     return widget.garis
-        ? OutlinedButton.icon(onPressed: f, icon: ikon, label: teks, style: OutlinedButton.styleFrom(minimumSize: ukuran, shape: bentuk, foregroundColor: widget.merah ? Warna.merah : Warna.hijau, side: BorderSide(color: widget.merah ? const Wg(0xFFF0C4BF) : Warna.rel)))
-        : FilledButton.icon(onPressed: f, icon: ikon, label: teks, style: FilledButton.styleFrom(minimumSize: ukuran, shape: bentuk, backgroundColor: widget.merah ? WarnaDasar.merah : null));
+        ? OutlinedButton.icon(onPressed: f, icon: ikon, label: teks, style: OutlinedButton.styleFrom(minimumSize: ukuran, shape: bentuk, backgroundColor: widget.merah ? null : (Tema.gelap ? const Color(0xFF2E3F34) : const Color(0xFFDDEFE4)), foregroundColor: widget.merah ? Warna.merah : (Tema.gelap ? const Color(0xFFB9F3D7) : const Color(0xFF08532F)), side: BorderSide(color: widget.merah ? const Wg(0xFFF0C4BF) : (Tema.gelap ? const Color(0xFF485A4F) : const Color(0xFFBEDDCA)))))
+        : FilledButton.icon(onPressed: f, icon: ikon, label: teks, style: FilledButton.styleFrom(minimumSize: ukuran, shape: bentuk, backgroundColor: widget.merah ? WarnaDasar.merah : widget.emas ? const Color(0xFFF2B12B) : null, foregroundColor: widget.emas ? const Color(0xFF3E2703) : null));
   }
 }
 
@@ -164,7 +165,7 @@ class DeretPilih<T> extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         margin: diKepala ? const EdgeInsets.fromLTRB(8, 6, 8, 6) : EdgeInsets.zero,
         padding: const EdgeInsets.all(3),
-        decoration: BoxDecoration(color: diKepala ? hijauTua : const Wl(0xFFE7EEE9), borderRadius: BorderRadius.circular(14)),
+        decoration: BoxDecoration(color: diKepala ? hijauTua : (Tema.gelap ? const Color(0xFF303632) : const Color(0xFFE6EEE9)), borderRadius: BorderRadius.circular(12)),
         child: Row(children: [
           for (final (v, t) in isi)
             Expanded(
@@ -175,7 +176,7 @@ class DeretPilih<T> extends StatelessWidget {
                   color: Colors.transparent,
                   child: InkWell(
                     key: Key('pilih-$v'),
-                    borderRadius: BorderRadius.circular(11),
+                    borderRadius: BorderRadius.circular(9),
                     onTap: () {
                       if (v == nilai) return;
                       HapticFeedback.selectionClick();
@@ -183,12 +184,12 @@ class DeretPilih<T> extends StatelessWidget {
                     },
                     child: AnimatedContainer(
                       duration: gerak(context, 180),
-                      constraints: const BoxConstraints(minHeight: 42),
+                      constraints: const BoxConstraints(minHeight: 38),
                       alignment: Alignment.center,
                       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
-                      decoration: BoxDecoration(color: v == nilai ? Warna.kartu : Warna.kartu.withValues(alpha: 0), borderRadius: BorderRadius.circular(11)),
+                      decoration: BoxDecoration(color: v != nilai ? Colors.transparent : diKepala ? Warna.kartu : WarnaDasar.hijau, borderRadius: BorderRadius.circular(9)),
                       child: Text(t, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis,
-                          style: TextStyle(fontSize: 13, height: 1.15, fontWeight: FontWeight.w700, color: v == nilai ? Warna.hijau : (diKepala ? const Color(0xFFDCEFE4) : Warna.redup))),
+                          style: TextStyle(fontSize: 13.5, height: 1.15, fontWeight: FontWeight.w700, color: v == nilai ? (diKepala ? Warna.hijau : Colors.white) : (diKepala ? const Color(0xFFDCEFE4) : Tema.gelap ? const Color(0xFFD0D8D4) : const Color(0xFF253D30)))),
                     ),
                   ),
                 ),
@@ -214,7 +215,7 @@ class PilihPil<T> extends StatelessWidget {
             selected: v == nilai,
             showCheckmark: false,
             onSelected: (_) => pilih(v),
-            labelStyle: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: v == nilai ? Colors.white : Warna.tinta),
+            labelStyle: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: v == nilai ? Colors.white : Warna.tinta),
             selectedColor: WarnaDasar.hijau,
             backgroundColor: Warna.kartu,
             side: BorderSide(color: v == nilai ? Warna.hijau : Warna.rel),
@@ -357,18 +358,22 @@ class BulatInisial extends StatelessWidget {
 }
 
 /// Baris "label: nilai".
-class BarisNilai extends StatelessWidget {
-  const BarisNilai(this.label, this.nilai, {super.key, this.nada});
+class BarisNilai extends StatelessWidget implements BarisBergaris {
+  const BarisNilai(this.label, this.nilai, {super.key, this.nada, this.kunci = false});
   final String label, nilai;
   final String? nada;
+  final bool kunci; // bertanda gembok: hanya diubah Admin
+
+  @override
+  double get masuk => 0;
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
+        padding: const EdgeInsets.symmetric(vertical: 10),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Expanded(flex: 2, child: Text(label, style: const TextStyle(fontSize: 13.5, color: Warna.redup))),
+          Expanded(flex: 2, child: Text.rich(TextSpan(text: label, children: [if (kunci) const WidgetSpan(alignment: PlaceholderAlignment.middle, child: Padding(padding: EdgeInsets.only(left: 4), child: Icon(Icons.lock_outline, size: 13, color: Warna.redup)))]), style: const TextStyle(fontSize: 14, height: 1.4, fontWeight: FontWeight.w600, color: Warna.redup))),
           const SizedBox(width: 10),
-          Expanded(flex: 3, child: Text(nilai, textAlign: TextAlign.right, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: nada == null ? Warna.tinta : warnaNada(nada!).$2))),
+          Expanded(flex: 3, child: Text(nilai, textAlign: TextAlign.right, style: nilai == 'Belum diisi' ? const TextStyle(fontSize: 14, height: 1.4, fontWeight: FontWeight.w500, fontStyle: FontStyle.italic, color: Warna.redup) : TextStyle(fontSize: 14, height: 1.4, fontWeight: FontWeight.w600, color: nada == null ? Warna.tinta : warnaNada(nada!).$2))),
         ]),
       );
 }
@@ -404,12 +409,13 @@ class _IsianTeksState extends State<IsianTeks> {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(bottom: 14),
+        padding: const EdgeInsets.only(bottom: 12),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(widget.label, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700)),
+          Text(widget.label, style: gayaLabelIsian),
           const SizedBox(height: 6),
           TextField(
             controller: c,
+            style: const TextStyle(fontSize: 16, height: 1.4, fontWeight: FontWeight.w600, color: Warna.tinta),
             onChanged: widget.ubah,
             minLines: widget.baris,
             maxLines: widget.baris == 1 ? 1 : widget.baris + 4,
@@ -419,19 +425,22 @@ class _IsianTeksState extends State<IsianTeks> {
             textCapitalization: TextCapitalization.sentences,
             decoration: hiasIsian(widget.contoh).copyWith(counterText: ''),
           ),
-          if (widget.petunjuk != null) Padding(padding: const EdgeInsets.only(top: 4), child: Text(widget.petunjuk!, style: const TextStyle(fontSize: 12, color: Warna.redup))),
+          if (widget.petunjuk != null) Padding(padding: const EdgeInsets.only(top: 4), child: Text(widget.petunjuk!, style: const TextStyle(fontSize: 12, height: 1.4, fontWeight: FontWeight.w600, color: Warna.redup))),
         ]),
       );
 }
 
+/// Label di atas kotak isian (.field>span di web).
+const gayaLabelIsian = TextStyle(fontSize: 13, height: 1.4, letterSpacing: -.09, fontWeight: FontWeight.w700, color: Warna.tinta);
+
 InputDecoration hiasIsian([String? contoh]) => InputDecoration(
       hintText: contoh,
-      hintStyle: const TextStyle(color: Color(0xFF8A988F), fontSize: 14),
+      hintStyle: const TextStyle(color: Wt(0xFF6A7A71), fontSize: 16, height: 1.4, fontWeight: FontWeight.w500),
       isDense: true,
       filled: true,
-      fillColor: Warna.kartu,
+      fillColor: Warna.isian,
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Warna.rel)),
+      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: Warna.tepiIsian, width: 1.5)),
       focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Warna.hijau, width: 1.8)),
       border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
     );
@@ -502,9 +511,9 @@ class IsianTanggal extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(bottom: 14),
+        padding: const EdgeInsets.only(bottom: 12),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(label, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700)),
+          Text(label, style: gayaLabelIsian),
           const SizedBox(height: 6),
           TombolIsian(
             teks: nilai.isEmpty ? 'Pilih tanggal' : L.fmtTgl(nilai),
@@ -518,7 +527,7 @@ class IsianTanggal extends StatelessWidget {
               if (d != null) ubah('${d.year}-${'${d.month}'.padLeft(2, '0')}-${'${d.day}'.padLeft(2, '0')}');
             },
           ),
-          if (petunjuk != null) Padding(padding: const EdgeInsets.only(top: 4), child: Text(petunjuk!, style: const TextStyle(fontSize: 12, color: Warna.redup))),
+          if (petunjuk != null) Padding(padding: const EdgeInsets.only(top: 4), child: Text(petunjuk!, style: const TextStyle(fontSize: 12, height: 1.4, fontWeight: FontWeight.w600, color: Warna.redup))),
         ]),
       );
 }
@@ -532,19 +541,34 @@ class TombolIsian extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-        color: Warna.kartu,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: const BorderSide(color: Warna.rel)),
+        color: Warna.isian,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: BorderSide(color: Warna.tepiIsian, width: 1.5)),
         child: InkWell(
           borderRadius: BorderRadius.circular(14),
           onTap: ketuk,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 48),
+            constraints: const BoxConstraints(minHeight: 50),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-              child: Row(children: [Expanded(child: Text(teks, style: const TextStyle(fontSize: 14.5))), Icon(ikon, size: 20, color: Warna.redup)]),
+              child: Row(children: [Expanded(child: Text(teks, style: const TextStyle(fontSize: 16, height: 1.3, fontWeight: FontWeight.w600))), Icon(ikon, size: 20, color: Warna.redup)]),
             ),
           ),
         ),
+      );
+}
+
+/// Judul lembar bawah dengan tombol tutup (.sheet-h di web).
+class KepalaLembar extends StatelessWidget {
+  const KepalaLembar(this.judul, {super.key});
+  final String judul;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(bottom: 4),
+        child: Row(children: [
+          Expanded(child: Text(judul, style: const TextStyle(fontSize: 17, height: 1.4, letterSpacing: -.2, fontWeight: FontWeight.w700))),
+          Transform.translate(offset: const Offset(12, 0), child: IconButton(tooltip: 'Tutup', onPressed: () => Navigator.of(context).maybePop(), icon: const Icon(Icons.close, size: 22, color: Warna.redup))),
+        ]),
       );
 }
 
@@ -557,10 +581,9 @@ Future<T?> lembar<T>(BuildContext context, String judul, List<Widget> Function(B
         builder: (context, set) => Padding(
           padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
           child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(18, 0, 18, 20),
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Text(judul, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
-              const SizedBox(height: 14),
+              KepalaLembar(judul),
               ...isi(context, set),
             ]),
           ),
@@ -594,12 +617,59 @@ void pesanUrung(BuildContext context, String teks, VoidCallback urung) => Scaffo
   ..hideCurrentSnackBar()
   ..showSnackBar(SnackBar(content: Text(teks), action: SnackBarAction(label: 'Urungkan', onPressed: urung)));
 
+/// Petunjuk berbingkai hijau muda di atas isi (.hint di web).
+class Petunjuk extends StatelessWidget {
+  const Petunjuk(this.teks, {super.key});
+  final String teks;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        margin: const EdgeInsets.only(bottom: 12),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        decoration: BoxDecoration(color: Tema.gelap ? const Color(0xFF28352D) : const Color(0xFFEAF4EE), borderRadius: BorderRadius.circular(14), border: Border.all(color: Tema.gelap ? const Color(0xFF445249) : const Color(0xFFCFE3D6))),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Padding(padding: EdgeInsets.only(top: 1), child: Icon(Icons.info_outline, size: 17, color: Warna.hijau)),
+          const SizedBox(width: 9),
+          Expanded(child: Text(teks, style: TextStyle(fontSize: 13, height: 1.5, fontWeight: FontWeight.w600, color: Tema.gelap ? const Color(0xFFCFE2D7) : const Color(0xFF1E3528)))),
+        ]),
+      );
+}
+
+/// Kotak peringatan bergaris tepi kiri: emas = terkunci, biru = keterangan (.lockbox di web).
+class KotakKunci extends StatelessWidget {
+  const KotakKunci(this.teks, {super.key, this.info = false, this.ikon});
+  final String teks;
+  final bool info;
+  final IconData? ikon;
+
+  @override
+  Widget build(BuildContext context) {
+    final g = Tema.gelap;
+    final (dasar, warna, tepi) = info ? (g ? const Color(0xFF1B2A3F) : const Color(0xFFE8F1FD), g ? const Color(0xFFBFD6F6) : const Color(0xFF1F4E8C), const Color(0xFF4B8DF0)) : (g ? const Color(0xFF3E341F) : const Color(0xFFFCF0D4), g ? const Color(0xFFF3DBAB) : const Color(0xFF6E4700), Warna.emas);
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(bottom: 12),
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(color: dasar, borderRadius: BorderRadius.circular(12)),
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(border: Border(left: BorderSide(color: tepi, width: 4))),
+        child: Row(children: [
+          Icon(ikon ?? (info ? Icons.info_outline : Icons.lock_outline), size: 20, color: warna),
+          const SizedBox(width: 10),
+          Expanded(child: Text(teks, style: TextStyle(fontSize: 14, height: 1.4, fontWeight: FontWeight.w600, color: warna))),
+        ]),
+      ),
+    );
+  }
+}
+
 class Catatan extends StatelessWidget {
   const Catatan(this.teks, {super.key});
   final String teks;
 
   @override
-  Widget build(BuildContext context) => Padding(padding: const EdgeInsets.fromLTRB(4, 0, 4, 12), child: Text(teks, style: const TextStyle(fontSize: 12.5, height: 1.45, color: Warna.redup)));
+  Widget build(BuildContext context) => Padding(padding: const EdgeInsets.fromLTRB(4, 0, 4, 12), child: Text(teks, style: const TextStyle(fontSize: 12.4, height: 1.4, fontWeight: FontWeight.w600, color: Warna.redup)));
 }
 
 /// Perhatian berwarna emas di atas isi.

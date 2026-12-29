@@ -439,7 +439,7 @@ class _LayarKeamananState extends State<LayarKeamanan> {
                         }
                       },
                       child: const Text('Lepas email')),
-                Catatan(email ? 'Bila lupa kata sandi, minta tautan sandi baru di halaman masuk, tombol Lupa kata sandi. Tautannya dikirim ke email ini.' : 'Pasang email agar bisa mengatur ulang kata sandi sendiri saat lupa. Tanpa email, sandi hanya bisa diatur ulang oleh Admin.'),
+                Petunjuk(email ? 'Bila lupa kata sandi, minta tautan sandi baru di halaman masuk, tombol Lupa kata sandi. Tautannya dikirim ke email ini.' : 'Pasang email agar bisa mengatur ulang kata sandi sendiri saat lupa. Tanpa email, sandi hanya bisa diatur ulang oleh Admin.'),
               ];
             },
           ),

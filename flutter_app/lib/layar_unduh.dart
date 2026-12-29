@@ -271,7 +271,7 @@ class _LayarUnduhDataState extends State<LayarUnduhData> {
                 Kartu(judul: 'Data saat ini', anak: [for (final d in l) if (!d.berkala) baris(d)]),
                 PilihPeriode(p: p),
                 Kartu(judul: 'Catatan per periode', anak: [for (final d in l) if (d.berkala) baris(d)]),
-                const Catatan('File berisi data pribadi santri. Simpan di tempat aman dan jangan dibagikan ke grup umum. Kata sandi tidak ikut diunduh.'),
+                const Petunjuk('File berisi data pribadi santri. Simpan di tempat aman dan jangan dibagikan ke grup umum. Kata sandi tidak ikut diunduh.'),
               ];
             },
           );

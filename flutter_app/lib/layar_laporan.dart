@@ -55,6 +55,8 @@ class _HitungBertahapState<T> extends State<HitungBertahap<T>> {
   }
 }
 
+Color _gg(int terang, int gelap) => Color(Tema.gelap ? gelap : terang);
+
 const _warna = {'hijau': 'green', 'biru': 'blue', 'emas': 'gold', 'merah': 'red'};
 String _nada(String n) => _warna[n] ?? 'muted';
 
@@ -69,7 +71,7 @@ class EvaluasiRekap extends StatelessWidget {
   Widget build(BuildContext context) => HitungBertahap<Ev>(
         key: ValueKey('$kunci|$jenis|${rg.dari}'),
         tugas: [() => L.ingat('evr|$kunci|$jenis|${rg.dari}', () => denganLalu(buat, jenis, rg))],
-        isi: (_, l) => l.first == null ? const Kartu(judul: 'Evaluasi', anak: [LinearProgressIndicator(minHeight: 3), SizedBox(height: 8), Text('Menghitung…', style: TextStyle(color: Warna.redup))]) : KartuEvaluasi(l.first!, judul: 'Evaluasi'),
+        isi: (_, l) => l.first == null ? const Kartu(judul: 'Evaluasi', anak: [LinearProgressIndicator(minHeight: 3), SizedBox(height: 8), Text('Menghitung…', style: TextStyle(color: Warna.redup))]) : KartuEvaluasi(l.first!),
       );
 }
 
@@ -98,50 +100,91 @@ class _KartuEvaluasiState extends State<KartuEvaluasi> {
         for (final b in ev.banding!) _Banding(b)
       else if (ev.ringkas.isNotEmpty)
         _KisiAngka(ev),
-      if (widget.kesimpulan && ev.kesimpulan.isNotEmpty) ...[
-        const SizedBox(height: 12),
-        const Text('Kesimpulan', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700)),
-        const SizedBox(height: 6),
-        for (final t in kes)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 6),
-            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Padding(padding: EdgeInsets.only(top: 7, right: 9), child: SizedBox(width: 6, height: 6, child: DecoratedBox(decoration: BoxDecoration(color: Warna.emas, shape: BoxShape.circle)))),
-              Expanded(child: Text(t, style: const TextStyle(fontSize: 14, height: 1.45))),
-            ]),
-          ),
-        if (ev.kesimpulan.length > 2) TextButton(onPressed: () => setState(() => semuaKes = !semuaKes), child: Text(semuaKes ? 'Ringkas' : 'Selengkapnya (${ev.kesimpulan.length - 2} lagi)')),
-      ],
+      if (widget.kesimpulan && ev.kesimpulan.isNotEmpty)
+        Container(
+          width: double.infinity,
+          margin: const EdgeInsets.only(top: 12),
+          padding: EdgeInsets.fromLTRB(14, 12, 14, ev.kesimpulan.length > 2 ? 4 : 8),
+          decoration: BoxDecoration(color: _gg(0xFFFFF9EB, 0xFF2A2414), borderRadius: BorderRadius.circular(16), border: Border.all(color: _gg(0xFFF3E3BC, 0xFF4A3D1C))),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('Kesimpulan', style: TextStyle(fontSize: 12, height: 1.4, fontWeight: FontWeight.w800, color: _gg(0xFF8A5E00, 0xFFF5C24E))),
+            const SizedBox(height: 6),
+            for (final t in kes)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  const Padding(padding: EdgeInsets.only(left: 2, top: 7, right: 8), child: SizedBox(width: 6, height: 6, child: DecoratedBox(decoration: BoxDecoration(color: Warna.emas, shape: BoxShape.circle)))),
+                  Expanded(child: Text(t, style: TextStyle(fontSize: 14, height: 1.5, color: _gg(0xFF3B3423, 0xFFEFE4C8)))),
+                ]),
+              ),
+            if (ev.kesimpulan.length > 2)
+              InkWell(
+                onTap: () => setState(() => semuaKes = !semuaKes),
+                child: Container(constraints: const BoxConstraints(minHeight: 40), alignment: Alignment.centerLeft, child: Text(semuaKes ? 'Ringkas' : 'Selengkapnya (${ev.kesimpulan.length - 2} lagi)', style: TextStyle(fontSize: 13, height: 1.4, fontWeight: FontWeight.w800, color: _gg(0xFF8A5A00, 0xFFF5C24E)))),
+              ),
+          ]),
+        ),
       if (widget.daftar) ...[
         DaftarButir(ev: ev, perlu: true),
         DaftarButir(ev: ev, perlu: false, awal: 2),
-        if (ev.perhatian.isEmpty && !ev.kosong && ev.banding == null) const Vonis('Tidak ada yang perlu ditindaklanjuti.', 'green'),
+        if (ev.perhatian.isEmpty && !ev.kosong && ev.banding == null)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(2, 12, 2, 0),
+            child: Row(children: [
+              Icon(Icons.check_circle_outline, size: 17, color: _gg(0xFF0B7A45, 0xFF6FD7A0)),
+              const SizedBox(width: 6),
+              Expanded(child: Text('Tidak ada yang perlu ditindaklanjuti.', style: TextStyle(fontSize: 13, height: 1.4, fontWeight: FontWeight.w700, color: _gg(0xFF0B7A45, 0xFF6FD7A0)))),
+            ]),
+          ),
       ],
       if (widget.rinci && ev.baris.isNotEmpty) ...[
-        const SizedBox(height: 6),
-        TextButton.icon(onPressed: () => setState(() => buka = !buka), icon: Icon(buka ? Icons.expand_less : Icons.table_chart_outlined, size: 20), label: Text(buka ? 'Tutup rincian' : 'Rincian lengkap (${ev.baris.length} baris)')),
-        if (buka) TabelRinci(ev),
+        const SizedBox(height: 12),
+        Material(
+          color: _gg(0xFFF8FBF9, 0xFF1A2A22),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: BorderSide(color: _gg(0xFFCFE0D6, 0xFF26392F))),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(14),
+            onTap: () => setState(() => buka = !buka),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+              child: Row(children: [
+                Icon(Icons.grid_view_outlined, size: 17, color: _gg(0xFF3E5A4C, 0xFFB9C9C0)),
+                const SizedBox(width: 8),
+                Expanded(child: Text(buka ? 'Tutup rincian' : 'Rincian lengkap (${ev.baris.length} baris)', style: TextStyle(fontSize: 13, height: 1.4, fontWeight: FontWeight.w700, color: _gg(0xFF3E5A4C, 0xFFB9C9C0)))),
+                AnimatedRotation(turns: buka ? .5 : 0, duration: gerak(context, 200), child: Icon(Icons.expand_more, size: 18, color: _gg(0xFF3E5A4C, 0xFFB9C9C0))),
+              ]),
+            ),
+          ),
+        ),
+        if (buka) Padding(padding: const EdgeInsets.only(top: 8), child: TabelRinci(ev)),
       ],
       ...widget.bawah,
     ]);
   }
 }
 
+/// Kalimat penilaian berwarna di atas evaluasi (.evx-vonis di web).
 class Vonis extends StatelessWidget {
   const Vonis(this.teks, this.nada, {super.key});
   final String teks, nada;
 
   @override
   Widget build(BuildContext context) {
-    final (dasar, warna, _) = warnaNada(nada);
+    final (dasar, warna) = switch (nada) {
+      'green' => (_gg(0xFFE3F5EB, 0xFF123524), _gg(0xFF0B6B3E, 0xFF7EE2B0)),
+      'blue' => (_gg(0xFFE6EFFC, 0xFF16263F), _gg(0xFF1F4FA3, 0xFF9DBDFF)),
+      'gold' => (_gg(0xFFFFF3D9, 0xFF33280F), _gg(0xFF8A5A00, 0xFFF5C24E)),
+      'red' => (_gg(0xFFFDE7E3, 0xFF3A1A16), _gg(0xFFA72A1E, 0xFFFF9C8F)),
+      _ => (_gg(0xFFEEF2F0, 0xFF1E2924), _gg(0xFF56685E, 0xFFA9BCB2)),
+    };
     return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(color: dasar, borderRadius: BorderRadius.circular(14)),
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(color: dasar, borderRadius: BorderRadius.circular(16)),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Icon(nada == 'green' ? Icons.check_circle : Icons.info, size: 20, color: warna),
+        Padding(padding: const EdgeInsets.only(top: 1), child: Icon(nada == 'green' ? Icons.check_circle_outline : Icons.warning_amber_rounded, size: 19, color: warna)),
         const SizedBox(width: 10),
-        Expanded(child: Text(teks, style: TextStyle(fontSize: 14, height: 1.4, fontWeight: FontWeight.w600, color: warna))),
+        Expanded(child: Text(teks, style: TextStyle(fontSize: 15, height: 1.45, fontWeight: FontWeight.w700, color: warna))),
       ]),
     );
   }
@@ -152,35 +195,72 @@ class _KisiAngka extends StatelessWidget {
   final Ev ev;
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(builder: (context, b) {
-        final kolom = MediaQuery.textScalerOf(context).scale(12) > 17 ? 1 : 2, lebar = (b.maxWidth - (kolom - 1) * 8) / kolom;
-        return Wrap(spacing: 8, runSpacing: 8, children: [
-          for (final r in ev.ringkas)
-            Container(
-              width: lebar,
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(color: Warna.latar, borderRadius: BorderRadius.circular(14)),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(r.label, style: const TextStyle(fontSize: 12.5, color: Warna.redup, fontWeight: FontWeight.w600)),
-                Text(r.teks, style: TextStyle(fontSize: 21, fontWeight: FontWeight.w700, color: warnaNada(_nada(r.nada)).$2, fontFeatures: const [FontFeature.tabularFigures()])),
-                if (selisihTeks(r, ev.laluLabel ?? 'periode lalu') case final t?)
-                  Semantics(
-                    label: t,
-                    excludeSemantics: true,
-                    child: Row(mainAxisSize: MainAxisSize.min, children: [
-                      Icon(r.v == r.lalu ? Icons.remove : r.v! > r.lalu! ? Icons.arrow_upward : Icons.arrow_downward, size: 14, color: _warnaTren(r)),
-                      const SizedBox(width: 3),
-                      Flexible(child: Text(r.v == r.lalu ? 'tetap' : '${fmtAngka((bulat((r.v! - r.lalu!) * 10) / 10).abs())}${r.sat == '%' ? ' poin' : r.satLalu}', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: _warnaTren(r)))),
-                    ]),
-                  ),
-                if (r.ket.isNotEmpty) Text(r.ket, style: const TextStyle(fontSize: 11.5, color: Warna.redup)),
+  Widget build(BuildContext context) {
+    final l = ev.ringkas, n = l.length, satu = MediaQuery.textScalerOf(context).scale(12) > 17;
+    // ganjil: yang lebar penuh adalah yang pertama bila tiga, selain itu yang terakhir (seperti web)
+    final baris = <List<AngkaEv>>[];
+    if (satu) {
+      baris.addAll([for (final r in l) [r]]);
+    } else {
+      var i = 0;
+      if (n == 3) baris.add([l[i++]]);
+      while (i < n) {
+        baris.add([l[i], if (i + 1 < n) l[i + 1]]);
+        i += 2;
+      }
+    }
+    return Column(children: [
+      for (final (i, b) in baris.indexed)
+        Padding(
+          padding: EdgeInsets.only(top: i > 0 ? 8 : 0),
+          child: IntrinsicHeight(
+            child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              for (final (j, r) in b.indexed) ...[if (j > 0) const SizedBox(width: 8), Expanded(child: _kotak(r))],
+            ]),
+          ),
+        ),
+    ]);
+  }
+
+  Widget _kotak(AngkaEv r) {
+    final (titik, warna) = switch (_nada(r.nada)) {
+      'green' => (const Color(0xFF1BA46A), _gg(0xFF0B7A45, 0xFF6FD7A0)),
+      'blue' => (const Color(0xFF2E7BD8), _gg(0xFF1F5FC9, 0xFF8DB5FF)),
+      'gold' => (const Color(0xFFE09A1F), _gg(0xFFB07A12, 0xFFF5C24E)),
+      'red' => (const Color(0xFFD9483B), _gg(0xFFC2372A, 0xFFFF8A7C)),
+      _ => (const Color(0xFFC9D6CE), Warna.tinta),
+    };
+    final (dasarTren, warnaTren) = switch (r.v == r.lalu ? null : selisihBaik(r)) { true => (const Color(0xFFDDF3E6), const Color(0xFF0B7A45)), false => (const Color(0xFFFDE5E1), const Color(0xFFB8322A)), _ => (const Color(0xFFECEFEE), const Color(0xFF5B6F64)) };
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+      decoration: BoxDecoration(color: _gg(0xFFF4F8F6, 0xFF1A2A22), borderRadius: BorderRadius.circular(16), border: Border.all(color: _gg(0xFFE7EFEA, 0xFF26392F))),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Container(width: 8, height: 8, decoration: BoxDecoration(color: titik, shape: BoxShape.circle)),
+          const SizedBox(width: 6),
+          Expanded(child: Text(r.label, style: const TextStyle(fontSize: 12, height: 1.4, color: Warna.redup, fontWeight: FontWeight.w700))),
+        ]),
+        Text(r.teks, style: TextStyle(fontSize: 22, height: 1.3, letterSpacing: -.44, fontWeight: FontWeight.w800, color: warna, fontFeatures: const [FontFeature.tabularFigures()])),
+        if (selisihTeks(r, ev.laluLabel ?? 'periode lalu') case final t?)
+          Semantics(
+            label: t,
+            excludeSemantics: true,
+            child: Container(
+              margin: const EdgeInsets.only(top: 1),
+              padding: const EdgeInsets.fromLTRB(5, 2, 7, 2),
+              decoration: BoxDecoration(color: dasarTren, borderRadius: BorderRadius.circular(99)),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                if (r.v == r.lalu) Icon(Icons.drag_handle, size: 13, color: warnaTren) else SizedBox(width: 14, height: 12, child: FittedBox(fit: BoxFit.none, child: Icon(r.v! > r.lalu! ? Icons.arrow_drop_up : Icons.arrow_drop_down, size: 21, color: warnaTren))),
+                const SizedBox(width: 2),
+                Flexible(child: Text(r.v == r.lalu ? 'tetap' : '${fmtAngka((bulat((r.v! - r.lalu!) * 10) / 10).abs())}${r.sat == '%' ? ' poin' : r.satLalu}', style: TextStyle(fontSize: 11.5, height: 1.4, fontWeight: FontWeight.w800, color: warnaTren))),
               ]),
             ),
-        ]);
-      });
+          ),
+        if (r.ket.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 2), child: Text(r.ket, style: const TextStyle(fontSize: 11.5, height: 1.3, color: Warna.redup))),
+      ]),
+    );
+  }
 }
-
-Color _warnaTren(AngkaEv r) => switch (selisihBaik(r)) { true => Warna.selesai, false => Warna.lewat, _ => Warna.redup };
 
 class _Banding extends StatelessWidget {
   const _Banding(this.b);
@@ -271,19 +351,33 @@ class _DaftarButirState extends State<DaftarButir> {
     final ev = widget.ev, l = widget.perlu ? ev.perhatian : ev.baik;
     if (l.isEmpty) return const SizedBox();
     final tl = widget.perlu && _pakaiTindak(ev), nada = widget.perlu ? 'red' : 'green', selesai = tl ? l.where((b) => _status(_dokTindak(ev.kunciPeriode!, ev.kunci, b)) == 'selesai').length : 0;
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+    final tampil = semua ? l : l.take(widget.awal).toList();
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Padding(
-        padding: const EdgeInsets.only(top: 12, bottom: 4),
+        padding: const EdgeInsets.fromLTRB(2, 12, 2, 6),
         child: Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
-          Text(widget.perlu ? ev.labelPerhatian ?? 'Perlu ditindak' : ev.labelBaik ?? 'Kabar baik', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
-          Pil('${l.length}', nada: nada),
-          if (selesai > 0) Pil('$selesai selesai', nada: 'green'),
+          Container(width: 8, height: 8, decoration: BoxDecoration(color: widget.perlu ? const Color(0xFFD9483B) : const Color(0xFF1BA46A), shape: BoxShape.circle)),
+          Text(widget.perlu ? ev.labelPerhatian ?? 'Perlu ditindak' : ev.labelBaik ?? 'Kabar baik', style: const TextStyle(fontSize: 13.5, height: 1.4, fontWeight: FontWeight.w800)),
+          _hitung('${l.length}', nada),
+          if (selesai > 0) _hitung('$selesai selesai', 'green'),
         ]),
       ),
-      for (final b in semua ? l : l.take(widget.awal)) BarisButir(b: b, bidang: ev.kunci, periode: tl && !_yayasanSaja ? ev.kunciPeriode : null),
+      Container(
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), border: Border.all(color: _gg(0xFFEDF2EF, 0xFF22352B))),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          for (final (i, b) in tampil.indexed) ...[if (i > 0) Container(height: 1, color: _gg(0xFFEEF3F0, 0xFF22352B)), BarisButir(b: b, bidang: ev.kunci, periode: tl && !_yayasanSaja ? ev.kunciPeriode : null)],
+        ]),
+      ),
       if (l.length > widget.awal) TextButton(onPressed: () => setState(() => semua = !semua), child: Text(semua ? 'Ringkas' : 'Lihat semua ${l.length}')),
     ]);
   }
+
+  static Widget _hitung(String t, String nada) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
+        decoration: BoxDecoration(color: nada == 'red' ? const Color(0xFFFDE5E1) : const Color(0xFFDDF3E6), borderRadius: BorderRadius.circular(99)),
+        child: Text(t, style: TextStyle(fontSize: 11.5, height: 1.4, fontWeight: FontWeight.w800, color: nada == 'red' ? const Color(0xFFB8322A) : const Color(0xFF0B7A45))),
+      );
 }
 
 class BarisButir extends StatelessWidget {
@@ -300,25 +394,33 @@ class BarisButir extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         onTap: periode == null ? null : () => lembarTindak(context, periode!, bidang, b),
-        borderRadius: BorderRadius.circular(12),
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 9),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(b.nama, style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600)),
-                  if (b.sub.isNotEmpty) Text(b.sub, style: const TextStyle(fontSize: 12.5, color: Warna.redup)),
+                  Text(b.nama, style: const TextStyle(fontSize: 14, height: 1.4, fontWeight: FontWeight.w800)),
+                  if (b.sub.isNotEmpty) Text(b.sub, style: const TextStyle(fontSize: 12, height: 1.4, color: Warna.redup)),
                 ]),
               ),
-              if (periode != null) ...[const SizedBox(width: 8), Pil(_lewat(d) ? 'Lewat tenggat' : t, nada: _lewat(d) ? 'red' : n), const Icon(Icons.chevron_right, size: 20, color: Warna.redup)],
+              if (periode != null) ...[
+                const SizedBox(width: 8),
+                ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * .36),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                    Pil(_lewat(d) ? 'Lewat tenggat' : t, nada: _lewat(d) ? 'red' : n),
+                    const SizedBox(height: 2),
+                    Text(pj == null ? 'PJ belum ada' : 'PJ: ${L.pendek(pj)}', textAlign: TextAlign.right, style: const TextStyle(fontSize: 11, height: 1.25, color: Warna.redup)),
+                  ]),
+                ),
+              ],
             ]),
-            if (periode != null) Text(pj == null ? 'PJ belum ada' : 'PJ: ${L.pendek(pj)}', style: const TextStyle(fontSize: 12, color: Warna.redup)),
-            const SizedBox(height: 5),
+            const SizedBox(height: 8),
             if (b.isu.any((x) => x.isNotEmpty))
-              Wrap(spacing: 6, runSpacing: 6, children: [for (final x in b.isu) if (x.isNotEmpty) _Isu(x, const Wl(0xFFFDEFED), const Wt(0xFF8E2A20))])
+              Wrap(spacing: 5, runSpacing: 5, children: [for (final x in b.isu) if (x.isNotEmpty) _Isu(x, _gg(0xFFFDEDEA, 0xFF3A1E1A), _gg(0xFFA8352B, 0xFFFFB4A8))])
             else if (b.t.isNotEmpty)
-              _Isu(b.t, Warna.hijauMuda, Warna.hijau),
+              _Isu(b.t, _gg(0xFFE5F5EC, 0xFF16352A), _gg(0xFF0B6B43, 0xFF8FE0B5)),
           ]),
         ),
       ),
@@ -396,19 +498,30 @@ class LaluTindak extends StatelessWidget {
     final pl = ev.perhatianLalu;
     if (!_pakaiTindak(ev) || pl == null || pl.butir.isEmpty || ev.jenisPeriode != 'bulanan') return const SizedBox();
     final sisa = [for (final b in pl.butir) if (_status(_dokTindak(pl.kunci!, ev.kunci, b)) != 'selesai') b], n = pl.butir.length - sisa.length;
+    final beres = sisa.isEmpty, warna = beres ? _gg(0xFF0B6B43, 0xFF8FE0B5) : _gg(0xFF7A5200, 0xFFF5C24E);
     return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: BarisDaftar(
-        ikon: Icons.checklist,
-        judul: 'Tindak lanjut ${pl.label}',
-        ket: '$n selesai, ${sisa.length} belum',
-        nadaKet: sisa.isEmpty ? Warna.selesai : Warna.lewat,
-        ketuk: _yayasanSaja
-            ? null
-            : () => lembar<void>(context, 'Belum selesai · ${pl.label}', (c, s) => [
-                  if (sisa.isEmpty) Vonis('Semua tindak lanjut ${pl.label} sudah selesai.', 'green'),
-                  for (final b in sisa) DenganToko(kol: const ['tindakLanjut'], isi: (_) => BarisButir(b: b, bidang: ev.kunci, periode: pl.kunci)),
-                ]),
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Material(
+        color: beres ? _gg(0xFFEEF9F2, 0xFF16352A) : _gg(0xFFFFF8E9, 0xFF2A2414),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: BorderSide(color: beres ? _gg(0xFFCBEBD8, 0xFF22533F) : _gg(0xFFF3D9A6, 0xFF4A3D1C))),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(14),
+          onTap: _yayasanSaja
+              ? null
+              : () => lembar<void>(context, 'Belum selesai · ${pl.label}', (c, s) => [
+                    if (sisa.isEmpty) Vonis('Semua tindak lanjut ${pl.label} sudah selesai.', 'green'),
+                    for (final b in sisa) DenganToko(kol: const ['tindakLanjut'], isi: (_) => BarisButir(b: b, bidang: ev.kunci, periode: pl.kunci)),
+                  ]),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+            child: Row(children: [
+              Icon(Icons.check_box_outlined, size: 18, color: warna),
+              const SizedBox(width: 8),
+              Expanded(child: Text.rich(TextSpan(text: 'Tindak lanjut ${pl.label}: ', children: [TextSpan(text: '$n selesai, ${sisa.length} belum', style: const TextStyle(fontWeight: FontWeight.w800))]), style: TextStyle(fontSize: 13.5, height: 1.4, color: warna))),
+              if (!_yayasanSaja) Icon(Icons.chevron_right, size: 18, color: warna),
+            ]),
+          ),
+        ),
       ),
     );
   }

@@ -175,7 +175,7 @@ class LayarTahsin extends StatelessWidget {
           if (sudah.isNotEmpty) Kartu(judul: 'Sudah hari ini (${sudah.length})', anak: [for (final x in sudah) baris(x), const Catatan('Salah input? Koreksi lewat Akun, lalu Riwayat input saya.')]),
           if (bisa) TombolUtama(teks: 'Tambah santri ke Tahsin', ikon: Icons.add, garis: true, ketuk: () => _tambah(context, h)),
           const SizedBox(height: 12),
-          const Catatan("Metode Iqro' karya KH. As'ad Humam: jilid 1–6 (±${L.iqraHal} halaman tiap jilid). Setelah lulus ujian Iqro' 6, santri naik ke bacaan Al-Qur'an. Ziyadah Iqro' dicatat di sini, tidak di Ziyadah hafalan."),
+          const Petunjuk("Metode Iqro' karya KH. As'ad Humam: jilid 1–6 (±${L.iqraHal} halaman tiap jilid). Setelah lulus ujian Iqro' 6, santri naik ke bacaan Al-Qur'an. Ziyadah Iqro' dicatat di sini, tidak di Ziyadah hafalan."),
         ];
       },
     );
@@ -483,7 +483,7 @@ class _LayarUjianIqraState extends State<LayarUjianIqra> {
           final cari = q.trim().toLowerCase();
           final lain = cari.length < 2 ? const <(Dok, Tahsin)>[] : [for (final s in L.daftarSantri) if ('${s['nama']}'.toLowerCase().contains(cari)) if (L.tahsinStatus(s) case final t? when !t.quran) (s, t)].take(20).toList();
           return [
-            const Catatan("Santri yang bacaannya sampai halaman akhir jilid otomatis masuk daftar ini dan input Iqro'-nya terkunci di akun musyrif. Lulus: naik jilid dan kunci terbuka. Belum lulus: tetap terkunci dan tetap di daftar untuk ujian ulang."),
+            const Petunjuk("Santri yang bacaannya sampai halaman akhir jilid otomatis masuk daftar ini dan input Iqro'-nya terkunci di akun musyrif. Lulus: naik jilid dan kunci terbuka. Belum lulus: tetap terkunci dan tetap di daftar untuk ujian ulang."),
             if (siap.isEmpty) const Keadaan('Belum ada santri yang diajukan ujian.', ikon: Icons.check),
             for (final h in hqs)
               if ([for (final x in siap) if (x.$1['halaqah'] == h['id']) x] case final r when r.isNotEmpty) Kartu(judul: 'Pondok ${L.pondokHalaqahDok(h)} · ${h['nama']} (${r.length})', anak: [for (final x in r) baris(x)]),

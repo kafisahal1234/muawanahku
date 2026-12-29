@@ -1,4 +1,6 @@
 // Warna dan bagian tampilan yang dipakai bersama, ukurannya mengikuti gaya aplikasi web.
+import 'dart:math';
+
 import 'package:flutter/services.dart';
 
 import 'data_web.dart';
@@ -215,11 +217,22 @@ List<Widget> bergaris(List<Widget> anak) => [
       ],
     ];
 
+/// Kartu putih bersudut bulat. Kartu berisi banyak baris dipotong oleh [kartuTerpotong] supaya yang digambar hanya yang terlihat.
 class Kartu extends StatelessWidget {
   const Kartu({super.key, required this.anak, this.judul, this.kanan});
   final List<Widget> anak;
   final String? judul;
   final Widget? kanan;
+
+  Widget? get _kepala => judul == null // kiri memakai sisa lebar; kanan paling lebar separuh layar
+      ? null
+      : Padding(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: Row(children: [
+            Expanded(child: Text(judul!, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700))),
+            if (kanan != null) Builder(builder: (c) => Container(margin: const EdgeInsets.only(left: 10), constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(c).width * .5), child: kanan)),
+          ]),
+        );
 
   @override
   Widget build(BuildContext context) => Container(
@@ -234,19 +247,104 @@ class Kartu extends StatelessWidget {
         ),
         child: Material(
           type: MaterialType.transparency,
-          child: DalamKartu(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          if (judul != null)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: Row(children: [
-                Expanded(flex: 3, child: Text(judul!, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700))),
-                if (kanan != null) Flexible(flex: 2, child: Align(alignment: Alignment.centerRight, heightFactor: 1, child: kanan)),
-              ]),
-            ),
-          ...bergaris(anak),
-        ])),
+          child: DalamKartu(child: anak.length > 20 ? _Tumbuh([if (_kepala case final k?) k, ...bergaris(anak)]) : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [if (_kepala case final k?) k, ...bergaris(anak)])),
         ),
       );
+}
+
+/// Baris yang banyak ditambahkan sedikit demi sedikit tiap bingkai, supaya layar langsung tampil dan tidak tersendat.
+class _Tumbuh extends StatefulWidget {
+  const _Tumbuh(this.baris);
+  final List<Widget> baris;
+
+  @override
+  State<_Tumbuh> createState() => _TumbuhState();
+}
+
+class _TumbuhState extends State<_Tumbuh> {
+  int n = 14;
+
+  @override
+  Widget build(BuildContext context) {
+    final b = widget.baris;
+    if (n < b.length) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) setState(() => n += 14);
+      });
+    }
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: n < b.length ? b.sublist(0, n) : b);
+  }
+}
+
+const _barisPotong = 4;
+
+/// Isi daftar layar, dengan kartu panjang dipotong tiap [_barisPotong] baris. Potongannya menyambung seperti satu kartu,
+/// tetapi ListView hanya membuat yang terlihat: membuka dan menggulir daftar 100 santri tetap ringan.
+List<Widget> kartuTerpotong(List<Widget> isi) => [
+      for (final (n, w) in isi.indexed)
+        if (w is Kartu && w.anak.length > 12)
+          ...[
+            for (var i = 0; i < w.anak.length; i += _barisPotong)
+              _PotonganKartu(
+                key: ValueKey(('potongan', w.key ?? n, i)), // tidak boleh kembar walau ada beberapa kartu panjang
+                kepala: i == 0 ? w._kepala : null,
+                atas: i == 0,
+                bawah: i + _barisPotong >= w.anak.length,
+                anak: w.anak.sublist(i, min(i + _barisPotong, w.anak.length)),
+                berikut: i + _barisPotong < w.anak.length ? w.anak[i + _barisPotong] : null,
+              ),
+          ]
+        else
+          w,
+    ];
+
+class _PotonganKartu extends StatelessWidget {
+  const _PotonganKartu({super.key, required this.kepala, required this.atas, required this.bawah, required this.anak, this.berikut});
+  final Widget? kepala, berikut;
+  final bool atas, bawah;
+  final List<Widget> anak;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: EdgeInsets.only(bottom: bawah ? 12 : 0),
+        child: CustomPaint(
+          painter: _LatarPotongan(atas, bawah, Warna.kartu.withValues(), Tema.gelap ? const Color(0xFF26352C) : garis.withValues()),
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(17, atas ? 17 : 0, 17, bawah ? 17 : 0),
+            child: Material(
+              type: MaterialType.transparency,
+              child: DalamKartu(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  if (kepala != null) kepala!,
+                  ...bergaris(anak),
+                  if (anak.last is BarisBergaris && berikut is BarisBergaris) Container(height: 1, margin: EdgeInsets.only(left: (anak.last as BarisBergaris).masuk), color: Warna.garisTipis),
+                ]),
+              ),
+            ),
+          ),
+        ),
+      );
+}
+
+class _LatarPotongan extends CustomPainter {
+  const _LatarPotongan(this.atas, this.bawah, this.dasar, this.tepi);
+  final bool atas, bawah;
+  final Color dasar, tepi;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    // sisi yang menyambung digambar lebih panjang lalu dipotong, jadi sudut bulatnya hanya di ujung kartu
+    canvas.save();
+    canvas.clipRect(Rect.fromLTRB(-12, atas ? -12 : 0, size.width + 12, size.height + (bawah ? 14 : 0)), doAntiAlias: false);
+    final k = RRect.fromRectAndRadius(Rect.fromLTRB(0, atas ? 0 : -40, size.width, size.height + (bawah ? 0 : 40)), const Radius.circular(20));
+    canvas.drawRRect(k.shift(const Offset(0, 2)), Paint()..color = const Color(0x0F0E281A)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3.5));
+    canvas.drawRRect(k, Paint()..color = dasar);
+    canvas.drawRRect(k.deflate(.5), Paint()..color = tepi..style = PaintingStyle.stroke..strokeWidth = 1);
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_LatarPotongan l) => l.atas != atas || l.bawah != bawah || l.dasar != dasar || l.tepi != tepi;
 }
 
 const _nada = {

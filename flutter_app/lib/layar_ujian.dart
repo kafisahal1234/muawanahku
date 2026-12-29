@@ -51,7 +51,7 @@ class _LayarUjianTahfidzState extends State<LayarUjianTahfidz> {
         isi: (context) {
           final l = L.santriHalaqahId(widget.halaqah);
           return [
-            const Catatan('Juz 29–30 dinilai per surah, juz lain per juz. Nilai masuk rapor otomatis.'),
+            const Petunjuk('Juz 29–30 dinilai per surah, juz lain per juz. Nilai masuk rapor otomatis.'),
             if (l.isEmpty)
               const Keadaan('Belum ada santri di halaqah ini.')
             else

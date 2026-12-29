@@ -13,6 +13,7 @@ import 'kajian.dart';
 import 'layar_artikel.dart';
 import 'layar_video.dart';
 import 'material.dart';
+import 'memori.dart';
 import 'tema.dart';
 
 const _hari = ['Senin', 'Selasa', 'Rabu', 'Kamis', "Jum'at", 'Sabtu', 'Ahad'];
@@ -287,7 +288,7 @@ class _KartuKajianState extends State<KartuKajian> {
   Widget _gambar(String? url, double lebar, double tinggi, IconData ikon) {
     Widget kosong() => Container(width: lebar, height: tinggi, color: Warna.hijauMuda, child: Icon(ikon, color: Warna.hijau, size: 28));
     if (url == null || !url.startsWith('https://')) return kosong();
-    return Image.network(url, width: lebar, height: tinggi, fit: BoxFit.cover, excludeFromSemantics: true, errorBuilder: (_, __, ___) => kosong());
+    return Image(image: gambarPas(context, NetworkImage(url), lebar > tinggi ? lebar : tinggi), width: lebar, height: tinggi, fit: BoxFit.cover, excludeFromSemantics: true, errorBuilder: (_, __, ___) => kosong());
   }
 
   Widget _baris({required Widget gambar, required String? kategori, required String judul, required String asal, required VoidCallback ketuk}) => InkWell(

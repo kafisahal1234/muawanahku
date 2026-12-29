@@ -325,7 +325,7 @@ class _LayarAkunAdminState extends State<LayarAkunAdmin> {
           String pd(Dok s) => switch (pondokStaf(s)) { [final p] => p, _ => '' };
           bool dihapus(Dok s) => s['hapus'] == true || L.get('akun', '${s['username']}')?['hapus'] == true;
           return [
-            const Catatan('Ketuk akun untuk mengubah nama, username, peran, mapel yang diajar, atau asrama binaan. Akun hanya dibuat dan dihapus oleh Admin.'),
+            const Petunjuk('Ketuk akun untuk mengubah nama, username, peran, mapel yang diajar, atau asrama binaan. Akun hanya dibuat dan dihapus oleh Admin.'),
             for (final (p, t) in const [('29', 'Pondok 29'), ('21', 'Pondok 21'), ('', 'Semua pondok')])
               if ([for (final s in l) if (pd(s) == p) s] case final x when x.isNotEmpty)
                 Kartu(judul: '$t (${x.length})', anak: [

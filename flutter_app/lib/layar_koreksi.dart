@@ -7,7 +7,8 @@ import 'layar_setoran.dart';
 import 'absen.dart';
 import 'material.dart';
 import 'rencana.dart';
-import 'tema.dart';
+import 'alat_layar.dart';
+import 'bagian.dart';
 
 const _jenis = {'ziyadah': 'Ziyadah', 'murojaah': 'Murojaah', 'manzil': 'Manzil', 'tasmi': 'Tasmi\''};
 
@@ -32,30 +33,21 @@ class RiwayatSetoran extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(6, 6, 6, 8),
-          child: Text(judul.toUpperCase(), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, letterSpacing: .3, color: Wt(0xFF5B6F64))),
-        ),
-        Kartu(anak: [
-          if (baris.isEmpty) Center(child: Padding(padding: const EdgeInsets.all(14), child: Text(kosong, style: const TextStyle(color: redup)))),
-          for (final (j, k, r, ketuk) in baris)
-            InkWell(
-              key: Key('riwayat-${r['id']}'),
-              onTap: ketuk,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 10),
-                child: Row(children: [
-                  Expanded(
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(j, style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700)),
-                      Text(k, style: const TextStyle(fontSize: 12.5, color: redup)),
-                    ]),
-                  ),
-                  r['lulus'] == true ? Pil('Lulus · ${r['nilai']}') : Pil('Ulang · ${r['nilai']}', nada: 'red'),
-                ]),
+        LabelBagian(judul),
+        if (baris.isEmpty)
+          Keadaan(kosong)
+        else
+          Kartu(anak: [
+            for (final (j, k, r, ketuk) in baris)
+              BarisDaftar(
+                key: Key('riwayat-${r['id']}'),
+                ikon: r['jenis'] == 'murojaah' ? Icons.sync : r['jenis'] == 'tasmi' ? Icons.mic_none : Icons.menu_book_outlined,
+                judul: j,
+                ket: k,
+                kanan: r['lulus'] == true ? Pil('Lulus · ${r['nilai']}') : Pil('Ulang · ${r['nilai']}', nada: 'red'),
+                ketuk: ketuk,
               ),
-            ),
-        ]),
+          ]),
       ]);
 }
 

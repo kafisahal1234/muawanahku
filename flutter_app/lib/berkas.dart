@@ -20,7 +20,7 @@ abstract final class Berkas {
 
   /// Isi yang disusun khusus untuk aplikasi HP (kitab, pelajaran): satu berkas kecil per kitab, dimampatkan.
   static const _asalHp = String.fromEnvironment('ASAL_HP', defaultValue: 'https://github.com/kafisahal1234/muawanahku/releases/download/flutter-uji/');
-  static Uri _uri(String alamat) => Uri.parse(alamat.startsWith('hp/') ? '$_asalHp${alamat.substring(3)}.json.gz' : '$_asal$alamat');
+  static Uri _uri(String alamat) => Uri.parse(alamat.startsWith('hp/') ? '$_asalHp${alamat.substring(3)}.${alamat.startsWith('hp/buku-') ? 'bin' : 'json.gz'}' : '$_asal$alamat');
   static const pesanGagal = 'Isi ini belum bisa dimuat. Periksa internet lalu coba lagi. Setelah sekali terbuka, isinya bisa dibaca tanpa internet.';
 
   /// Dipakai uji: membaca isi dari folder repo, bukan dari internet.
@@ -46,14 +46,35 @@ abstract final class Berkas {
 
   /// Isi berkas JSON. Yang sudah pernah dibuka langsung dari HP.
   static Future<T> json<T>(String alamat) async {
-    if (_json.containsKey(alamat)) return _json[alamat] as T;
+    if (_json.containsKey(alamat)) {
+      final x = _json.remove(alamat); // yang baru dipakai pindah ke urutan terakhir
+      return (_json[alamat] = x) as T;
+    }
     final f = _jalan[alamat] ??= _muat(alamat);
     try {
-      return _json[alamat] = (await f) as T;
+      final x = _json[alamat] = (await f) as T;
+      _ringkas(alamat);
+      return x;
     } finally {
       _jalan.remove(alamat);
     }
   }
+
+  /// Isi yang datang sepotong-sepotong (tafsir per surah, jawaban fiqih per bab) tidak ditumpuk di memori: hanya yang terakhir dibuka.
+  static const _paling = {'tafsir/': 8, 'hp/jawab-': 4};
+  static void _ringkas(String alamat) {
+    for (final MapEntry(:key, :value) in _paling.entries) {
+      if (!alamat.startsWith(key)) continue;
+      final l = [for (final k in _json.keys) if (k.startsWith(key)) k];
+      l.take(l.length > value ? l.length - value : 0).forEach(_json.remove);
+    }
+  }
+
+  /// Membaca isi lalu menyusunnya dengan [susun] di belakang layar. Hasilnya tidak disimpan di sini.
+  static Future<R> olah<R>(String alamat, R Function(Object? isi) susun) async => await _muat(alamat, susun) as R;
+
+  /// Hitungan berat di belakang layar (di uji langsung dijalankan, karena uji layar tidak menunggu proses lain).
+  static Future<R> belakang<M, R>(R Function(M) kerja, M isi) async => uji ? kerja(isi) : compute(kerja, isi);
 
   /// Gambar dari situs, diunduh sekali saat pertama tampil lalu dibaca dari HP.
   static Future<File> gambar(String alamat) {
@@ -91,13 +112,13 @@ abstract final class Berkas {
 
   static void lupakan(String alamat) => _json.remove(alamat);
 
-  static Future<Object?> _muat(String alamat) async {
+  static Future<Object?> _muat(String alamat, [Object? Function(Object?)? susun]) async {
     final uji = sumberUji;
-    if (uji != null) return _uraiBita(await uji(alamat));
+    if (uji != null) return susun == null ? _uraiBita(await uji(alamat)) : susun(_uraiBita(await uji(alamat)));
     final f = await _file(alamat);
     if (f.existsSync()) {
       try {
-        final isi = await compute(_urai, f.path);
+        final isi = await compute(_uraiSusun, (f.path, susun));
         _perbarui(alamat, f);
         return isi;
       } catch (_) {
@@ -107,7 +128,7 @@ abstract final class Berkas {
     try {
       await unduh(_uri(alamat), f);
       await Hp.tulis('berkas:$alamat', DateTime.now().toIso8601String());
-      return await compute(_urai, f.path);
+      return await compute(_uraiSusun, (f.path, susun));
     } catch (e) {
       debugPrint('berkas $alamat: $e');
       if (f.existsSync()) f.deleteSync();
@@ -125,6 +146,16 @@ abstract final class Berkas {
     }
   }
 
+  /// Menghapus isi tersimpan yang namanya berawalan [awal] (bentuk lama yang tidak dipakai lagi).
+  static Future<void> buang(String awal) async {
+    if (uji) return;
+    try {
+      for (final f in (await folder()).listSync().whereType<File>()) {
+        if (f.uri.pathSegments.last.startsWith(awal)) f.deleteSync();
+      }
+    } catch (_) {/* dicoba lagi saat dibuka berikutnya */}
+  }
+
   /// Isi yang sudah tersimpan diperiksa paling sering sekali sepekan; yang baru dipakai saat dibuka berikutnya.
   static Future<void> _perbarui(String alamat, File f) async {
     final kunci = 'berkas:$alamat';
@@ -140,8 +171,16 @@ abstract final class Berkas {
     } catch (_) {/* tanpa internet: isi lama tetap dipakai */}
   }
 
+  static Object? _uraiSusun((String, Object? Function(Object?)?) x) => x.$2 == null ? _urai(x.$1) : x.$2!(_urai(x.$1));
   static Object? _urai(String jalan) => _uraiBita(File(jalan).readAsBytesSync());
-  static Object? _uraiBita(List<int> b) => jsonDecode(utf8.decode(b.length > 2 && b[0] == 0x1f && b[1] == 0x8b ? gzip.decode(b) : b));
+  static Object? _uraiBita(List<int> b) {
+    if (b.length > 12 && b[0] == 0x4d && b[1] == 0x51 && b[2] == 0x31 && b[3] == 0) {
+      final u = b is Uint8List ? b : Uint8List.fromList(b); // berkas kitab: dibuka per halaman oleh Maktabah
+      if (ByteData.sublistView(u).getUint32(4, Endian.little) != u.length) throw const FormatException('berkas kitab tidak utuh');
+      return u;
+    }
+    return jsonDecode(utf8.decode(b.length > 2 && b[0] == 0x1f && b[1] == 0x8b ? gzip.decode(b) : b));
+  }
 
   /// Mengunduh satu berkas utuh ke [ke]. Ditulis dulu ke berkas sementara supaya tidak pernah setengah jadi.
   static Future<int> unduh(Uri alamat, File ke) async {

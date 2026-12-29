@@ -2,6 +2,7 @@
 import 'package:flutter/services.dart';
 
 import 'absen.dart';
+import 'alat_layar.dart';
 import 'bagian.dart';
 import 'beranda.dart';
 import 'data.dart';
@@ -154,8 +155,7 @@ class _LayarMutabaahState extends State<LayarMutabaah> {
           padding: EdgeInsets.fromLTRB(16, 0, 16, 16 + MediaQuery.viewInsetsOf(context).bottom),
           child: SingleChildScrollView(
             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              const Text('Tandai tidak dinilai', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
-              const SizedBox(height: 6),
+              const KepalaLembar('Tandai tidak dinilai'),
               Text('${_tglTeks(t)}. Santri yang belum diisi pada hari ini tidak akan mengurangi nilai. Yang sudah diisi tetap dihitung.'),
               const SizedBox(height: 10),
               Wrap(spacing: 8, children: [for (final p in alasanTidakDinilaiPilihan) ChoiceChip(label: Text(p), selected: alasan == p, onSelected: (_) => atur(() => alasan = p))]),
@@ -163,7 +163,7 @@ class _LayarMutabaahState extends State<LayarMutabaah> {
               TextField(
                 controller: ket,
                 onChanged: (_) => atur(() {}),
-                decoration: InputDecoration(labelText: alasan == 'Lainnya' ? 'Keterangan (wajib)' : 'Keterangan (boleh kosong)', border: const OutlineInputBorder()),
+                decoration: hiasIsian(alasan == 'Lainnya' ? 'Keterangan (wajib)' : 'Keterangan (boleh kosong)'),
               ),
               const SizedBox(height: 12),
               FilledButton(
@@ -196,7 +196,7 @@ class _LayarMutabaahState extends State<LayarMutabaah> {
       builder: (lembar) => ConstrainedBox(
         constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.8),
         child: ListView(shrinkWrap: true, padding: const EdgeInsets.fromLTRB(16, 0, 16, 24), children: [
-          const Text('Isi menyusul', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+          const KepalaLembar('Isi menyusul'),
           const Text('Mutaba\'ah yang terlewat bisa diisi paling lambat $rapelHari hari. Kalau wali asrama berhalangan, tandai hari itu tidak dinilai supaya santri tidak dirugikan.',
               style: TextStyle(fontSize: 13, color: Warna.redup)),
           for (final t in hari)
@@ -240,22 +240,49 @@ class _LayarMutabaahState extends State<LayarMutabaah> {
     );
   }
 
-  Widget _pilihSantri(Asrama x) => SizedBox(
-        height: 52 * MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.4).scale(1),
-        child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 12), children: [
-          for (final s in x.santri)
-            Padding(
-              padding: const EdgeInsets.only(right: 6),
-              child: ChoiceChip(
-                key: Key('mut-${s.id}'),
-                label: Text('${_ada(s.id, tgl) != null ? '✓ ' : (_alasan(x, s.id, tgl) != null ? '– ' : '')}${_panggilan(s)}'),
-                selected: s.id == sid,
-                showCheckmark: false,
-                onSelected: (_) => _pilih(s.id),
-              ),
-            ),
-        ]),
+  Widget _pilihSantri(Asrama x) => DeretKepala<String>(
+        awalan: 'mut',
+        nilai: sid,
+        pilih: _pilih,
+        isi: [for (final s in x.santri) (s.id, '${_ada(s.id, tgl) == null && _alasan(x, s.id, tgl) != null ? '– ' : ''}${_panggilan(s)}', _ada(s.id, tgl) != null)],
       );
+
+  /// Hari sebelum hari ini yang masih ada santri belum diisi.
+  int _hariKurang(Asrama x) => [
+        for (final t in tanggalRapel(_hariIni, x.pondok, x.kalender))
+          if (mutabaahAktif(t, x.pondok, x.kalender) && _perlu(x, t).isNotEmpty && mutTidakDinilai(x.dok, t, x.mutLibur, x.izinGuru.values) == null) t
+      ].length;
+
+  Widget _tombolRapel(Asrama x) {
+    final n = _hariKurang(x), g = Tema.gelap, ada = n > 0;
+    final warna = ada ? (g ? const Color(0xFFF5C24E) : const Color(0xFF8A5A00)) : Warna.hijau;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Material(
+        color: ada ? (g ? const Color(0xFF2A2414) : const Color(0xFFFFF7E6)) : Warna.kartu,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: BorderSide(color: ada ? (g ? const Color(0xFF4A3D1C) : const Color(0xFFF2D79B)) : Warna.rel)),
+        child: InkWell(
+          key: const Key('mut-menyusul'),
+          borderRadius: BorderRadius.circular(14),
+          onTap: () => _lembarRapel(x),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            child: Row(children: [
+              Icon(Icons.calendar_today_outlined, size: 18, color: warna),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(ada ? '$n hari belum lengkap' : 'Isi menyusul / hari tidak dinilai', style: TextStyle(fontSize: 13.5, height: 1.4, fontWeight: FontWeight.w700, color: warna)),
+                  Text(ada ? 'Isi menyusul paling lambat $rapelHari hari' : 'Semua hari sebelumnya sudah lengkap', style: const TextStyle(fontSize: 12, height: 1.4, color: Warna.redup)),
+                ]),
+              ),
+              Icon(Icons.chevron_right, size: 18, color: warna),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
 
   List<Widget> _form(Asrama x, Dok? ex) {
     final s = _santri;
@@ -266,7 +293,11 @@ class _LayarMutabaahState extends State<LayarMutabaah> {
     final semuaIb = bebas.isNotEmpty && bebas.every(jadi.contains);
     final lewat = ex == null ? _alasan(x, sid, tgl) : null;
     final belumLain = _perlu(x).where((y) => y.id != sid).toList();
-    Widget centangSemua(bool semua, VoidCallback? tekan) => TextButton(onPressed: tekan, child: Text(semua ? 'Kosongkan' : 'Centang semua'));
+    Widget centangSemua(int n, int dari, bool semua, VoidCallback? tekan) => Row(mainAxisSize: MainAxisSize.min, children: [
+          Flexible(child: Text('$n/$dari', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Warna.redup))),
+          const SizedBox(width: 8),
+          OutlinedButton(onPressed: tekan, style: OutlinedButton.styleFrom(minimumSize: const Size(44, 34), padding: const EdgeInsets.symmetric(horizontal: 12), tapTargetSize: MaterialTapTargetSize.shrinkWrap, side: const BorderSide(color: Warna.hijau), foregroundColor: Warna.hijau, textStyle: const TextStyle(fontFamily: 'Inter', fontSize: 12.5, fontWeight: FontWeight.w700)), child: Text(semua ? 'Kosongkan' : 'Centang semua')),
+        ]);
     return [
       if (lewat != null)
         Kartu(anak: [
@@ -278,14 +309,14 @@ class _LayarMutabaahState extends State<LayarMutabaah> {
         Row(children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(s.nama, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
-              Text('Kelas ${s.kelas}', style: const TextStyle(color: Warna.redup, fontSize: 13)),
+              Text(s.nama, style: const TextStyle(fontSize: 15.5, height: 1.4, fontWeight: FontWeight.w700)),
+              Text('Kelas ${s.kelas}', style: const TextStyle(color: Warna.redup, fontSize: 12.4, height: 1.4, fontWeight: FontWeight.w600)),
             ]),
           ),
           Pil('${jadi.length + ad.length} dari ${berlaku.length + butirAdab.length}', nada: 'gold'),
         ]),
       ]),
-      Kartu(judul: 'Ibadah', kanan: centangSemua(semuaIb, bebas.isEmpty ? null : () => setState(() => semuaIb ? ib.removeAll(bebas) : ib.addAll(bebas))), anak: [
+      Kartu(judul: 'Ibadah', kanan: centangSemua(jadi.length, berlaku.length, semuaIb, bebas.isEmpty ? null : () => setState(() => semuaIb ? ib.removeAll(bebas) : ib.addAll(bebas))), anak: [
         for (final (t, i) in berlaku)
           BarisCentang(
             key: Key('ibadah-$i'),
@@ -298,7 +329,7 @@ class _LayarMutabaahState extends State<LayarMutabaah> {
       ]),
       Kartu(
         judul: 'Adab',
-        kanan: centangSemua(ad.length == butirAdab.length, () => setState(() => ad.length == butirAdab.length ? ad.clear() : ad.addAll([for (var i = 0; i < butirAdab.length; i++) i]))),
+        kanan: centangSemua(ad.length, butirAdab.length, ad.length == butirAdab.length, () => setState(() => ad.length == butirAdab.length ? ad.clear() : ad.addAll([for (var i = 0; i < butirAdab.length; i++) i]))),
         anak: [
           for (var i = 0; i < butirAdab.length; i++)
             BarisCentang(key: Key('adab-$i'), teks: butirAdab[i], on: ad.contains(i), ketuk: () => setState(() => ad.contains(i) ? ad.remove(i) : ad.add(i))),
@@ -371,9 +402,9 @@ class _LayarMutabaahState extends State<LayarMutabaah> {
         Kepala(
           judul: ubah ? 'Koreksi Mutaba\'ah' : (tgl.compareTo(_hariIni) < 0 ? 'Mutaba\'ah · Menyusul' : 'Mutaba\'ah'),
           bantuan: 'mutabaah',
+          bawah: ada && tutup == null ? _pilihSantri(x) : null,
           sub: x == null ? null : 'Asrama ${x.nama} · ${_tglTeks(tgl)} · ${x.santri.where((s) => _ada(s.id, tgl) != null).length}/${x.santri.length} sudah diisi',
         ),
-        if (ada && tutup == null) Padding(padding: const EdgeInsets.only(top: 8), child: _pilihSantri(x)),
         Expanded(
           child: memuat
               ? const Center(child: CircularProgressIndicator())
@@ -396,13 +427,7 @@ class _LayarMutabaahState extends State<LayarMutabaah> {
                             child: const Text('Batalkan tanda'),
                           ),
                       ]),
-                    OutlinedButton.icon(
-                      onPressed: () => _lembarRapel(x),
-                      style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
-                      icon: const Icon(Icons.calendar_today_outlined, size: 18),
-                      label: const Text('Isi menyusul / hari tidak dinilai'),
-                    ),
-                    const SizedBox(height: 10),
+                    if (!ubah) _tombolRapel(x),
                     if (tutup != null) Keadaan(tutup, ikon: Icons.event_busy_outlined) else if (ex != null && !ubah) ..._sudah(x, ex) else ..._form(x, ex),
                   ],
                 ]),

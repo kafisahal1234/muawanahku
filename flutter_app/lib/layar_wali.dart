@@ -564,7 +564,7 @@ class _Label extends StatelessWidget {
   const _Label(this.t);
   final String t;
   @override
-  Widget build(BuildContext context) => Padding(padding: const EdgeInsets.only(top: 12, bottom: 6), child: Text(t, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)));
+  Widget build(BuildContext context) => Padding(padding: const EdgeInsets.only(top: 6, bottom: 8), child: Text(t, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600)));
 }
 
 class _Langkah extends StatelessWidget {
@@ -801,7 +801,7 @@ class LayarIzinWali extends StatelessWidget {
             KartuWali(label: 'Mengajukan izin', judul: 'Ajukan izin ananda', ikon: 'door', anak: [
               Text('Isi formulir singkat. Pengajuan tersimpan di aplikasi dan dijawab ${kes == null ? 'Wadir Kesantrian' : '${L.pendek(kes['id'])} (Wadir Kesantrian)'}; pesannya juga terbuka di WhatsApp sebagai pemberitahuan.', style: catatanWali),
               const SizedBox(height: 10),
-              TombolUtama(key: const Key('ajukan-izin'), teks: 'Ajukan izin', ikon: Icons.door_front_door_outlined, ketuk: () => buka<void>(context, LayarFormAju(kes: kes))),
+              TombolUtama(key: const Key('ajukan-izin'), teks: 'Ajukan izin', ikon: Icons.door_front_door_outlined, ketuk: () => showModalBottomSheet<void>(context: context, isScrollControlled: true, useSafeArea: true, builder: (_) => LayarFormAju(kes: kes))),
               if (aju.isNotEmpty) const SizedBox(height: 8),
               for (final (i, a) in aju.take(6).indexed)
                 BarisWali(
@@ -867,17 +867,23 @@ class _LayarFormAjuState extends State<LayarFormAju> {
   int _ms(String t, TimeOfDay j) => DateTime.parse('${t}T${'${j.hour}'.padLeft(2, '0')}:${'${j.minute}'.padLeft(2, '0')}:00+07:00').millisecondsSinceEpoch;
   bool get jenguk => jenis == 'Jenguk';
 
-  Widget _waktu(String label, String tgl, TimeOfDay jam, void Function(String) t, void Function(TimeOfDay) j) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        IsianTanggal(label: label, nilai: tgl, ubah: (v) => setState(() => t(v)), dari: L.today()),
-        TombolIsian(
-          teks: 'Pukul ${'${jam.hour}'.padLeft(2, '0')}.${'${jam.minute}'.padLeft(2, '0')}',
-          ikon: Icons.schedule,
-          ketuk: () async {
-            final v = await showTimePicker(context: context, initialTime: jam, builder: (c, w) => MediaQuery(data: MediaQuery.of(c).copyWith(alwaysUse24HourFormat: true), child: w!));
-            if (v != null) setState(() => j(v));
-          },
+  Widget _waktu(String label, String tgl, TimeOfDay jam, void Function(String) t, void Function(TimeOfDay) j) => Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+        Expanded(flex: 5, child: IsianTanggal(label: label, nilai: tgl, ubah: (v) => setState(() => t(v)), dari: L.today())),
+        const SizedBox(width: 8),
+        Expanded(
+          flex: 3,
+          child: Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: TombolIsian(
+              teks: '${'${jam.hour}'.padLeft(2, '0')}.${'${jam.minute}'.padLeft(2, '0')}',
+              ikon: Icons.schedule,
+              ketuk: () async {
+                final v = await showTimePicker(context: context, initialTime: jam, builder: (c, w) => MediaQuery(data: MediaQuery.of(c).copyWith(alwaysUse24HourFormat: true), child: w!));
+                if (v != null) setState(() => j(v));
+              },
+            ),
+          ),
         ),
-        const SizedBox(height: 12),
       ]);
 
   Future<void> _kirim() async {
@@ -899,23 +905,24 @@ class _LayarFormAjuState extends State<LayarFormAju> {
   }
 
   @override
-  Widget build(BuildContext context) => LayarData(
-        judul: 'Ajukan izin',
-        kol: const ['santriEdit', 'staffEdit', 'asramaEdit', 'halaqahEdit'],
-        sub: () => '${s['nama']}',
-        isi: (context) => [
-          Kartu(anak: [
-            const _Label('Jenis izin'),
+  Widget build(BuildContext context) => Padding(
+        padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+        child: SingleChildScrollView(
+          padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.paddingOf(context).bottom),
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            const KepalaLembar('Ajukan izin'),
+            const Text('Jenis izin', style: gayaLabelIsian),
+            const SizedBox(height: 6),
             DeretPilih<String>(isi: [for (final e in _jenisAju.entries) (e.key, e.value)], nilai: jenis, pilih: (v) => setState(() => jenis = v)),
-            const SizedBox(height: 14),
-            _waktu(jenguk ? 'Waktu jenguk' : 'Tanggal pulang atau keluar', tglKeluar, jamKeluar, (v) => tglKeluar = v, (v) => jamKeluar = v),
+            const SizedBox(height: 12),
+            _waktu(jenguk ? 'Waktu jenguk' : 'Tanggal pulang / keluar', tglKeluar, jamKeluar, (v) => tglKeluar = v, (v) => jamKeluar = v),
             if (!jenguk) _waktu('Tanggal kembali', tglKembali, jamKembali, (v) => tglKembali = v, (v) => jamKembali = v),
-            IsianTeks(key: const Key('alasan-izin'), label: 'Keterangan', nilai: alasan, baris: 3, maks: 300, contoh: jenguk ? 'Misalnya: menjenguk dan mengantar kebutuhan ananda' : 'Misalnya: acara keluarga', ubah: (v) => alasan = v),
-            if (!jenguk) IsianTeks(label: 'Penjemput', nilai: penjemput, maks: 80, contoh: 'Nama dan hubungan', ubah: (v) => penjemput = v),
+            IsianTeks(key: const Key('alasan-izin'), label: 'Keterangan', nilai: alasan, baris: 2, maks: 300, contoh: jenguk ? 'Misal: menjenguk dan mengantar kebutuhan ananda' : 'Misal: acara keluarga', ubah: (v) => alasan = v),
+            if (!jenguk) IsianTeks(label: 'Penjemput', nilai: penjemput, maks: 80, contoh: 'Nama dan hubungan, misal Bapak Hasan (ayah)', ubah: (v) => penjemput = v),
             if (widget.kes == null) const Catatan('Nomor WhatsApp Wadir Kesantrian belum diisi Admin. Pengajuan tetap masuk di aplikasi.'),
+            TombolUtama(key: const Key('kirim-izin'), teks: 'Kirim pengajuan', ketuk: _kirim),
           ]),
-        ],
-        aksi: () => TombolUtama(key: const Key('kirim-izin'), teks: 'Kirim pengajuan', ketuk: _kirim),
+        ),
       );
 }
 
@@ -997,27 +1004,55 @@ class _LayarBiodataAnandaState extends State<LayarBiodataAnanda> {
           if (staf && !bolehUrusSantri(s)) return const [Keadaan('Santri ini bukan anggota asrama Anda.')];
           final isi = isiBiodata(s), lain = [for (final e in ((s['tambahan'] as Map?) ?? const {}).entries) if (ada(e.value)) ('${e.key}', '${e.value}')];
           return [
+            Container(
+              margin: const EdgeInsets.only(bottom: 12),
+              clipBehavior: Clip.antiAlias,
+              decoration: BoxDecoration(color: Warna.kartu, borderRadius: BorderRadius.circular(22), border: Border.all(color: Tema.gelap ? const Color(0xFF26352C) : garis)),
+              child: Stack(children: [
+                Positioned(left: 0, right: 0, top: 0, height: 64, child: DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(colors: Tema.gelap ? const [Color(0xFF1D3A2B), Color(0xFF3A3322)] : const [Color(0xFFDFF2E7), Color(0xFFFFF4DA)])))),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 22, 16, 18),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                    Center(child: FotoAkun(key: ValueKey(ke), id: 's_${s['id']}', nama: '${s['nama']}', ukuran: 96, lihat: true, cincin: Warna.emas)),
+                    if (staf)
+                      TombolFoto(
+                        id: 's_${s['id']}',
+                        selesai: () => setState(() => ke++),
+                      )
+                    else
+                      const Padding(
+                        padding: EdgeInsets.only(top: 6),
+                        child: Text.rich(TextSpan(children: [WidgetSpan(alignment: PlaceholderAlignment.middle, child: Icon(Icons.lock_outline, size: 13, color: Warna.redup)), TextSpan(text: ' Foto diatur wali asrama')]), textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, height: 1.4, fontWeight: FontWeight.w600, color: Warna.redup)),
+                      ),
+                    const SizedBox(height: 8),
+                    Text('${s['nama']}', textAlign: TextAlign.center, style: const TextStyle(fontSize: 18, height: 1.4, fontWeight: FontWeight.w700)),
+                    const SizedBox(height: 4),
+                    Text(['Kelas ${s['kelas']}', 'Asrama ${L.asrama(s['asrama'])?['nama'] ?? '-'}', if (L.halaqah(s['halaqah'])?['nama'] case final h?) '$h'].join(' · '), textAlign: TextAlign.center, style: const TextStyle(fontSize: 12.5, height: 1.4, color: Warna.redup)),
+                    const SizedBox(height: 12),
+                    Center(
+                      child: FractionallySizedBox(
+                        widthFactor: .7,
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(3),
+                          child: Container(height: 6, alignment: Alignment.centerLeft, color: Tema.gelap ? const Color(0xFF2B3B32) : const Color(0xFFE3ECE6), child: FractionallySizedBox(widthFactor: isi / _dasarBio.length, heightFactor: 1, child: const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(colors: [Color(0xFF0E8F52), Warna.emas]))))),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text('Biodata terisi $isi dari ${_dasarBio.length}', textAlign: TextAlign.center, style: const TextStyle(fontSize: 12.5, height: 1.4, color: Warna.redup)),
+                  ]),
+                ),
+              ]),
+            ),
+            const LabelBagian('Cara masuk aplikasi'),
+            Kartu(anak: [BarisNilai('Username (NIS)', nisSantri(s).isEmpty ? 'NIS belum diisi Admin' : nisSantri(s)), BarisNilai('Kata sandi', kodeHitung(s)), Catatan(staf ? 'Kata sandi = nama panggilan + tanggal lahir. Berikan hanya kepada wali santri ini.' : 'Kata sandi = nama panggilan + tanggal lahir ananda.')]),
+            const LabelBagian('Biodata'),
             Kartu(anak: [
-              Center(child: FotoAkun(key: ValueKey(ke), id: 's_${s['id']}', nama: '${s['nama']}', ukuran: 92, lihat: true)),
-              if (staf)
-                TombolFoto(
-                  id: 's_${s['id']}',
-                  selesai: () => setState(() => ke++),
-                )
-              else
-                const SizedBox(height: 10),
-              Center(child: Text('${s['nama']}', textAlign: TextAlign.center, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700))),
-              Center(child: Text('Kelas ${s['kelas']}, Asrama ${L.asrama(s['asrama'])?['nama'] ?? '-'}\n${L.halaqah(s['halaqah'])?['nama'] ?? ''}'.trim(), textAlign: TextAlign.center, style: const TextStyle(fontSize: 13.5, height: 1.45, color: Warna.redup))),
-              const SizedBox(height: 10),
-              Batang(isi / _dasarBio.length * 100),
-              Center(child: Text('Biodata terisi $isi dari ${_dasarBio.length}.${staf ? '' : ' Foto diatur wali asrama.'}', textAlign: TextAlign.center, style: const TextStyle(fontSize: 12.5, height: 1.8, color: Warna.redup))),
+              BarisNilai('Nama lengkap', '${s['nama']}', kunci: true),
+              for (final k in LayarBiodataAnanda.kolom(s)) BarisNilai(biodata[k] ?? k, !ada(s[k]) ? 'Belum diisi' : k == 'lahir' ? L.fmtTgl('${s[k]}', false) : k.startsWith('hp') ? hpTampil(s[k]) : '${s[k]}', kunci: _kunciBio.contains(k)),
             ]),
-            Kartu(judul: 'Cara masuk aplikasi', anak: [BarisNilai('Username (NIS)', nisSantri(s).isEmpty ? 'NIS belum diisi Admin' : nisSantri(s)), BarisNilai('Kata sandi', kodeHitung(s)), Catatan(staf ? 'Kata sandi = nama panggilan + tanggal lahir. Berikan hanya kepada wali santri ini.' : 'Kata sandi = nama panggilan + tanggal lahir ananda.')]),
-            Kartu(judul: 'Biodata', anak: [
-              BarisNilai('Nama lengkap', '${s['nama']}'),
-              for (final k in LayarBiodataAnanda.kolom(s)) BarisNilai(biodata[k] ?? k, !ada(s[k]) ? 'Belum diisi' : k == 'lahir' ? L.fmtTgl('${s[k]}', false) : k.startsWith('hp') ? hpTampil(s[k]) : '${s[k]}'),
-            ]),
-            if (lain.isNotEmpty) Kartu(judul: 'Data tambahan dari pondok', anak: [for (final (a, b) in lain) BarisNilai(a, b)]),
+            if (lain.isNotEmpty) const LabelBagian('Data tambahan dari pondok'),
+            if (lain.isNotEmpty) Kartu(anak: [for (final (a, b) in lain) BarisNilai(a, b)]),
             TombolUtama(key: const Key('ubah-biodata'), teks: staf ? 'Ubah biodata santri' : 'Ubah biodata ananda', ikon: Icons.edit_outlined, ketuk: () => buka<void>(context, LayarUbahBiodata(santri: widget.santri))),
             const Catatan('Nama lengkap, nama panggilan, NIS, tanggal lahir, dan No. HP wali hanya bisa diubah oleh Admin pondok. Kelas, asrama, dan halaqah ditentukan pondok.'),
           ];
@@ -1043,7 +1078,12 @@ class _LayarUbahBiodataState extends State<LayarUbahBiodata> {
         kol: const ['santriEdit'],
         sub: () => '${s['nama']}',
         isi: (context) => [
-          Kartu(anak: [for (final k in f.keys) IsianTeks(key: Key('bio-$k'), label: biodata[k] ?? k, nilai: f[k]!, baris: k == 'alamat' ? 2 : 1, maks: 200, ubah: (v) => f[k] = v)]),
+          Kartu(judul: 'Diubah oleh Admin pondok', anak: [
+            BarisNilai('Nama lengkap', '${s['nama']}', kunci: true),
+            for (final k in _dasarBio.where(_kunciBio.contains)) BarisNilai(biodata[k] ?? k, !ada(s[k]) ? 'Belum diisi' : k == 'lahir' ? L.fmtTgl('${s[k]}', false) : k.startsWith('hp') ? hpTampil(s[k]) : '${s[k]}', kunci: true),
+            const Padding(padding: EdgeInsets.only(top: 6), child: Catatan('Bila ada yang salah, hubungi Admin pondok untuk memperbaikinya.')),
+          ]),
+          Kartu(judul: staf ? 'Bisa diubah musyrif dan wali' : 'Bisa diubah wali', anak: [for (final k in f.keys) IsianTeks(key: Key('bio-$k'), label: biodata[k] ?? k, nilai: f[k]!, baris: k == 'alamat' ? 2 : 1, maks: 200, ubah: (v) => f[k] = v)]),
         ],
         aksi: () => TombolUtama(key: const Key('simpan-biodata'), teks: 'Simpan biodata', ketuk: () async {
           final ok = await simpan(context, () => Simpan.tulis('santriEdit', '${s['id']}', {for (final e in f.entries) e.key: e.value.trim(), staf ? 'diubahMusyrif' : 'diubahWali': DateTime.now().millisecondsSinceEpoch}, gabung: true, ket: 'Biodata ${s['nama']} diperbarui oleh ${staf ? 'musyrif ${L.pendek(Data.aktif!.id)}' : 'wali'}'), 'Biodata ananda tersimpan');
@@ -1104,6 +1144,7 @@ class _LayarSaranState extends State<LayarSaran> {
               IsianTeks(key: ValueKey('saran-$ke'), label: 'Saran Anda', nilai: teks, baris: 4, maks: 1000, contoh: 'Tulis saran atau masukan dengan bahasa sehari-hari', petunjuk: 'Untuk hal mendesak tentang ananda, hubungi wali asrama lewat WhatsApp.', ubah: (v) => teks = v),
               TombolUtama(key: const Key('kirim-saran'), teks: 'Kirim saran', ikon: Icons.send_outlined, ketuk: _kirim),
             ]),
+            const LabelBagian('Saran saya'),
             if (l.isEmpty) const Keadaan('Belum ada saran. Saran yang Anda kirim dan tanggapan pondok tampil di sini.', ikon: Icons.chat_outlined),
             for (final x in l)
               Kartu(judul: '${x['kat']}', kanan: Pil((statusSaran[x['status']] ?? statusSaran['baru']!).$1, nada: (statusSaran[x['status']] ?? statusSaran['baru']!).$2), anak: [

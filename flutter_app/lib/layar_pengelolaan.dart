@@ -157,7 +157,7 @@ class _LayarDataAwalState extends State<LayarDataAwal> {
         sub: () => 'Titik mulai hitungan hafalan',
         kol: kolTahfidz,
         isi: (context) => [
-          const Catatan('Isi posisi hafalan setiap santri di awal semester. Ketuk santri untuk mengubahnya. Mengunggah rekap hafalan sekaligus masih dilakukan di web.'),
+          const Petunjuk('Isi posisi hafalan setiap santri di awal semester. Ketuk santri untuk mengubahnya. Mengunggah rekap hafalan sekaligus masih dilakukan di web.'),
           TextField(key: const Key('cari'), decoration: hiasIsian('Cari nama santri').copyWith(prefixIcon: const Icon(Icons.search)), onChanged: (v) => setState(() => q = v.trim().toLowerCase())),
           const SizedBox(height: 12),
           Kartu(anak: [
@@ -270,7 +270,7 @@ class _LayarTargetHafalanState extends State<LayarTargetHafalan> {
         isi: (context) {
           final t = v ?? L.targetSemester, bl = t * 20 / L.bulanAktif, pk = bl / L.pekanPerBulan, cs = [for (final s in L.daftarSantri) L.capaianJuz(s)];
           return [
-            const Catatan('Target dihitung dari hafalan BARU sejak awal semester (dari data awal hafalan), bukan total semua hafalan. Berlaku untuk semua santri.'),
+            const Petunjuk('Target dihitung dari hafalan BARU sejak awal semester (dari data awal hafalan), bukan total semua hafalan. Berlaku untuk semua santri.'),
             Kartu(judul: 'Target hafalan baru per semester', anak: [
               Center(child: Penghitung(key: const Key('target'), nilai: t, min: 0.5, maks: 10, langkah: 0.5, satuan: 'juz', ubah: (x) => setState(() => v = x))),
               const SizedBox(height: 8),
@@ -303,7 +303,7 @@ class LayarHalaqah extends StatelessWidget {
 }
 
 List<Widget> isiHalaqah(BuildContext context) => [
-      const Catatan('Bawaan: santri ikut halaqah wali asramanya. Guru tahfidz yang tidak memegang asrama dibuatkan halaqah sendiri lalu mengambil santri dari asrama mana pun.'),
+      const Petunjuk('Bawaan: santri ikut halaqah wali asramanya. Guru tahfidz yang tidak memegang asrama dibuatkan halaqah sendiri lalu mengambil santri dari asrama mana pun.'),
       if (bolehKelolaHalaqah) ...[TombolUtama(teks: 'Buat halaqah untuk guru tanpa asrama', ikon: Icons.add, garis: true, ketuk: () => _halaqahBaru(context)), const SizedBox(height: 12)],
       for (final p in const ['29', '21'])
         () {
@@ -359,7 +359,7 @@ class LayarHalaqahEdit extends StatelessWidget {
           if (h == null) return const [Kartu(anak: [Keadaan('Halaqah tidak ditemukan.')])];
           final l = L.santriHalaqahId(id), asr = L.asramaDari(h['guru']), boleh = bolehKelolaHalaqah;
           return [
-            Catatan(asr == null ? 'Guru ini tidak memegang asrama. Ambil santri dari asrama mana pun; santri tetap tinggal di asramanya, hanya setoran dan absen halaqahnya pindah ke sini.' : 'Halaqah bawaan asrama ${asr['nama']}. Santri yang diambil guru lain otomatis keluar dari daftar ini.'),
+            Petunjuk(asr == null ? 'Guru ini tidak memegang asrama. Ambil santri dari asrama mana pun; santri tetap tinggal di asramanya, hanya setoran dan absen halaqahnya pindah ke sini.' : 'Halaqah bawaan asrama ${asr['nama']}. Santri yang diambil guru lain otomatis keluar dari daftar ini.'),
             if (boleh) ...[
               TombolUtama(
                 teks: 'Tambah santri dari asrama lain',

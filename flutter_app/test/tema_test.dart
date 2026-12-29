@@ -16,7 +16,7 @@ void main() {
 
   test('warna berganti hanya pada mode gelap', () {
     expect(Warna.kartu.toARGB32(), 0xFFFFFFFF);
-    expect(Warna.redup.toARGB32(), 0xFF4F6257);
+    expect(Warna.redup.toARGB32(), 0xFF3E4C44);
     Tema.gelap = true;
     expect(Warna.kartu.computeLuminance(), lessThan(.05));
     expect(Warna.tinta.computeLuminance(), greaterThan(.5));

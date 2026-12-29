@@ -83,13 +83,13 @@ class Keadaan extends StatelessWidget {
       width: double.infinity,
       margin: EdgeInsets.only(bottom: dalam ? 0 : 12),
       padding: dalam ? const EdgeInsets.symmetric(horizontal: 6, vertical: 14) : const EdgeInsets.symmetric(horizontal: 14, vertical: 22),
-      decoration: dalam ? null : BoxDecoration(color: const Wl(0xFFF3F7F4), borderRadius: BorderRadius.circular(16), border: Border.all(color: const Wg(0xFFE1EAE4))),
+      decoration: dalam ? null : BoxDecoration(color: Warna.kartu, borderRadius: BorderRadius.circular(20), border: Border.all(color: Tema.gelap ? const Color(0xFF26352C) : garis)),
       child: Column(children: [
         Container(
           width: 54,
           height: 54,
           margin: const EdgeInsets.only(bottom: 8),
-          decoration: const BoxDecoration(color: Warna.kartu, shape: BoxShape.circle, boxShadow: [BoxShadow(color: Color(0x1F10281C), blurRadius: 12, offset: Offset(0, 4))]),
+          decoration: BoxDecoration(color: Tema.gelap ? const Color(0xFF1F2E26) : Colors.white, shape: BoxShape.circle, boxShadow: const [BoxShadow(color: Color(0x1F10281C), blurRadius: 12, offset: Offset(0, 4))]),
           child: Icon(ikon, size: 28, color: const Wt(0xFF9AB0A5)),
         ),
         Text(teks, textAlign: TextAlign.center, style: const TextStyle(fontSize: 13.5, height: 1.4, fontWeight: FontWeight.w500, color: Warna.redup)),
@@ -99,8 +99,51 @@ class Keadaan extends StatelessWidget {
   }
 }
 
+/// Deret pilihan yang bisa digeser di kepala hijau (.sh .seg di web).
+class DeretKepala<T> extends StatelessWidget {
+  const DeretKepala({super.key, required this.isi, required this.nilai, required this.pilih, this.awalan = 'pilih'});
+  final List<(T, String, bool)> isi; // nilai, teks, sudah (bercentang)
+  final T nilai;
+  final ValueChanged<T> pilih;
+  final String awalan;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        height: 38 * MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.4).scale(1) + 6,
+        margin: const EdgeInsets.fromLTRB(8, 6, 8, 6),
+        decoration: BoxDecoration(color: hijauTua, borderRadius: BorderRadius.circular(12)),
+        clipBehavior: Clip.antiAlias,
+        child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.all(3), children: [
+          for (final (v, t, sudah) in isi)
+            Material(
+              color: v == nilai ? Warna.kartu : Colors.transparent,
+              borderRadius: BorderRadius.circular(9),
+              child: InkWell(
+                key: Key('$awalan-$v'),
+                borderRadius: BorderRadius.circular(9),
+                onTap: () {
+                  HapticFeedback.selectionClick();
+                  pilih(v);
+                },
+                child: Container(
+                  alignment: Alignment.center,
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    if (sudah) Padding(padding: const EdgeInsets.only(right: 4), child: Icon(Icons.check, size: 14, color: v == nilai ? Warna.hijau : const Color(0xFFDCEFE4))),
+                    Text(t, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: v == nilai ? Warna.hijau : const Color(0xFFDCEFE4))),
+                  ]),
+                ),
+              ),
+            ),
+        ]),
+      );
+}
+
 /// Satu butir yang bisa dicentang. [terkunci] = terisi otomatis dari data.
-class BarisCentang extends StatelessWidget {
+class BarisCentang extends StatelessWidget implements BarisBergaris {
+  @override
+  double get masuk => 0;
+
   const BarisCentang({super.key, required this.teks, required this.on, required this.ketuk, this.ket, this.tanda, this.terkunci = false});
   final String teks;
   final String? ket, tanda;
@@ -124,27 +167,27 @@ class BarisCentang extends StatelessWidget {
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 52),
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 2),
+            padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
             child: Row(children: [
               AnimatedContainer(
                 duration: gerak(context, 160),
                 width: 26,
                 height: 26,
                 decoration: BoxDecoration(
-                  color: on ? (terkunci ? const Color(0xFF6FAE8F) : WarnaDasar.selesai) : Warna.kartu,
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: on ? Colors.transparent : Warna.rel, width: 2),
+                  color: on ? (terkunci ? const Color(0xFF6FAE8F) : WarnaDasar.selesai) : (terkunci ? const Wl(0xFFF1F4F2) : Warna.kartu),
+                  borderRadius: BorderRadius.circular(6),
+                  border: Border.all(color: on ? Colors.transparent : const Wg(0xFFA9BDB1), width: 2),
                 ),
                 child: on ? const Icon(Icons.check, size: 18, color: Colors.white) : null,
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(teks, style: const TextStyle(fontSize: 14.5, height: 1.35)),
+                  Text(teks, style: const TextStyle(fontSize: 14.5, height: 1.4)),
                   if (ket != null && ket!.isNotEmpty) Text(ket!, style: const TextStyle(fontSize: 12.5, color: Warna.redup)),
-                  if (tanda != null) Text(tanda!, style: const TextStyle(fontSize: 12, color: Warna.hijau, fontWeight: FontWeight.w600)),
                 ]),
               ),
+              if (tanda != null) Padding(padding: const EdgeInsets.only(left: 8), child: ConstrainedBox(constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * .3), child: Text(tanda!, textAlign: TextAlign.right, style: const TextStyle(fontSize: 11.5, height: 1.4, color: Wt(0xFF0B7F86), fontWeight: FontWeight.w700)))),
             ]),
           ),
         ),

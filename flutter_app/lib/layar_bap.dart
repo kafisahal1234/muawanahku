@@ -14,6 +14,7 @@ import 'gaya.dart';
 import 'layar_cetak.dart';
 import 'kesantrian.dart';
 import 'material.dart';
+import 'memori.dart';
 import 'pilih_santri.dart';
 import 'riwayat.dart';
 import 'sehat.dart' show perbaruiRekapPimpinan;
@@ -23,15 +24,7 @@ import 'tema.dart';
 const _kol = [...kolInduk, 'izin', 'bap'];
 
 /// Gambar "data:image/…;base64,…" menjadi isi berkasnya; null bila bukan gambar tersimpan.
-Uint8List? isiGambar(Object? v) {
-  final t = '${v ?? ''}', i = t.indexOf('base64,');
-  if (!t.startsWith('data:image') || i < 0) return null;
-  try {
-    return base64Decode(t.substring(i + 7));
-  } on FormatException {
-    return null;
-  }
-}
+Uint8List? isiGambar(Object? v) => bitaGambar('${v ?? ''}');
 
 Widget gambarSimpan(Object? v, {double? tinggi, BoxFit fit = BoxFit.contain, String label = 'Foto'}) {
   final b = isiGambar(v), t = '${v ?? ''}';
