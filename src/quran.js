@@ -109,11 +109,6 @@ function PilihTampilan({ x, onClose }) {
       <label class="qr-cek"><input type="checkbox" checked=${ingat} onChange=${e => setIngat(e.target.checked)} /> Jangan tanya lagi</label>
       <div class="qr-dlg-b"><button type="button" class="qr-b2" onClick=${onClose}>Batal</button><button type="button" class="qr-b1" onClick=${() => { if (ingat) tulis({ mode: m }); onClose(); nav.go(m === "halaman" ? "quranHalaman" : "quranAyat", { s: x.s, a: x.a }); }}>Buka</button></div></div></div>`;
 }
-// v8.76 Beranda tamu: lanjutkan bacaan terakhir di HP ini
-export function LanjutQuran() {
-  const x = baca().akhir, [tanya, setTanya] = useState(null); if (!x) return null;
-  return html`<button type="button" class="tm-lanjut" onClick=${() => buka(x.s, x.a, setTanya)}><${Icon} n="bookmark2" s=${20} /><span>Lanjutkan membaca<b>${label(x)}</b></span><${Icon} n="right" s=${18} /></button><${PilihTampilan} x=${tanya} onClose=${() => setTanya(null)} />`;
-}
 function LanjutBar({ setTanya }) {
   const x = baca().akhir; if (!x) return null;
   return html`<button type="button" class="qr-lanjut" onClick=${() => buka(x.s, x.a, setTanya)}><${Icon} n="bookmark2" s=${24} /><span><b>Lanjutkan Membaca</b><small>${label(x)}</small></span><${Icon} n="right" s=${22} /></button>`;
@@ -135,7 +130,7 @@ export function Quran() {
   const akhirJuz = j => { if (j === 30) return [114, 6]; const [s, a] = JUZ[j]; return a > 1 ? [s, a - 1] : [s - 1, SURAH[s - 2][3]]; };
   const d = baca(), POP = [56, 36, 67, 18, 55];
   return html`<div class="qr">
-    <header class="qr-top"><button type="button" class="qr-ib" aria-label="Kembali" onClick=${() => nav.back()}><${Icon} n="left" s=${24} /></button><b>Al-Qur'an</b>
+    <header class="qr-top">${nav.top ? html`<button type="button" class="qr-ib" aria-label="Kembali" onClick=${() => nav.back()}><${Icon} n="left" s=${24} /></button>` : html`<i class="qr-tab-awal"></i>`}<b>Al-Qur'an</b>
       <button type="button" class="qr-ib" aria-label="Ayat tersimpan" onClick=${() => nav.go("quranSimpan")}><${Icon} n="bookmark2" s=${22} /></button>
       <button type="button" class="qr-ib" aria-label="Pengaturan Al-Qur'an" onClick=${() => nav.go("quranAtur")}><${Icon} n="settings" s=${22} /></button>
       <button type="button" class="qr-cari" onClick=${() => setCari(true)}><${Icon} n="search" s=${18} /> Cari</button></header>

@@ -55,7 +55,7 @@ const HALAMAN = () => [
   ["Tasbih digital", "hitung dzikir", "Dzikir & Doa", lgk("tasbih"), 1], ["Belajar kitab tiap hari", "target baca kuis safinah jazariyah maktabah santri", "Fiqih & Kitab", lgk("belajarKitab"), 1], ["Unduh suara murottal", "qori offline", "Al-Qur'an", lgk("quranUnduh"), 1], ["Pengaturan Al-Qur'an", "huruf mushaf tajwid warna", "Al-Qur'an", lgk("quranAtur"), 1],
   ["Infaq pengembangan MuawanahQu", "donasi sedekah qris gopay bantu", "Akun", lgk("infaq"), () => infaqTampil()], ["Hari Ini", "keadaan pondok pimpinan perlu ditindak", "Beranda", lgk("hariIni"), st("mudir", "wadir_tahfidz", "wadir_kurikulum", "wadir_kesantrian")], ["Penyimpanan HP", "ruang memori penuh kosongkan hapus gambar suara", "Akun", lgk("penyimpanan"), "akun"], ["Face ID dan sidik jari", "masuk cepat wajah touch id kunci aplikasi tanpa kata sandi", "Akun", lgk("sidikJari"), "akun"], ["Akun Google", "masuk gmail email tautkan tanpa kata sandi", "Akun", lgk("akunGoogle"), "akun"], ["Bantuan", "panduan cara pakai tim it", "Akun", lgk("bantuan"), "akun"], ["Yang baru di aplikasi", "versi pembaruan", "Akun", lgk("yangBaru"), "akun"], ["Pasang aplikasi", "instal layar utama iphone android", "Info", lgk("pasangAplikasi"), 1], ["Beri penilaian", "ulasan bintang", "Info", lgk("ulasan"), 1], ["Kebijakan privasi", "data pribadi", "Info", lgk("privasi"), 1],
 ];
-const TAMU_TANPA = new Set(["Notifikasi", "Kotak notifikasi", "Tema gelap dan terang", "Ukuran huruf", "Bahasa", "Riwayat perubahan data"]);
+const TAMU_TANPA = new Set(["Notifikasi", "Kotak notifikasi", "Bahasa", "Riwayat perubahan data"]);
 
 function kelompok(q, dz) {
   const kata = rapi(q).split(" ").filter(Boolean); if (!kata.length || kata.join("").length < 2) return [];

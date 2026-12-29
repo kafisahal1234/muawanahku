@@ -25,7 +25,7 @@ export const PRIVASI_HTML = `
 <h4>Penyimpanan dan keamanan</h4>
 <p>Data disimpan selama diperlukan untuk pendidikan dan arsip pondok, lalu dihapus. Akun dilindungi kata sandi, aksesnya dibatasi sesuai peran, dan koneksinya terenkripsi.</p>
 <h4 id="hapus-akun">Hak Anda dan penghapusan akun</h4>
-<p>Anda bisa meminta melihat, memperbaiki, atau <b>menghapus akun beserta datanya</b> lewat Admin pondok atau Tim IT Pondok. Permintaan diproses paling lambat 30 hari. Tamu bisa menghapus datanya sendiri di tab Pondok, bagian Data Anda.</p>
+<p>Anda bisa meminta melihat, memperbaiki, atau <b>menghapus akun beserta datanya</b> lewat Admin pondok atau Tim IT Pondok. Permintaan diproses paling lambat 30 hari. Tamu bisa menghapus datanya sendiri di tab Akun, bagian Akun Anda.</p>
 <h4>Kontak</h4>
 <p>Pondok Tahfidz Modern Kampung Qur'an Al Muawanah, Jl. Dewi Sartika, Banjar Sari 29, Metro Utara, Kota Metro, Lampung. Situs: <a href="https://www.muawanahqu.com">www.muawanahqu.com</a>. Di aplikasi: menu Akun → Bantuan.</p>
 <p>Bila kebijakan ini berubah, versi terbarunya ditampilkan di halaman ini.</p>`;

@@ -373,7 +373,7 @@ function InfoMilad() {
 // v6.40 (keputusan pengguna): bila semua menu muat di 3 baris, "Lainnya" jadi kosong → Beranda cukup 2 baris (7 + Lainnya)
 // v9.40 (keputusan pengguna, semua akun termasuk tamu): selalu 2 baris. HP 4 kolom (7 menu + Lainnya), PC 8 kolom (15 menu + Lainnya);
 // semua menu muat → tampil semua tanpa Lainnya. Pilihan & urutan disimpan terpisah untuk HP dan PC.
-const kotakMenu = () => (layarLebar() ? 16 : 8), maksMenu = n => (n <= kotakMenu() ? n : kotakMenu() - 1),
+const kotakMenu = () => (layarLebar() ? 16 : 8), maksMenu = n => akunTamu() ? n : (n <= kotakMenu() ? n : kotakMenu() - 1),
   akunTamu = () => !nav.user || nav.user.kind === "tamu",
   kunciMenu = () => "mq:menu-utama:" + (akunTamu() ? "tamu" : (nav.user.kind === "wali" ? "w_" : "") + (nav.user.id || "akun")) + (layarLebar() ? ":pc" : "");
 const akunWali = () => !!nav.user && nav.user.kind === "wali";
