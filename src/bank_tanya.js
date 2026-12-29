@@ -4,7 +4,7 @@ import { paragraf } from "./paragraf.js";
 import { halamanDari } from "./maktabah_isi.js";
 import { kitabById } from "./maktabah_data.js";
 
-export const KITAB_BANK = { as: "abisyuja", sf: "safinah", fq: "fathulqarib", bm: "bulugh", ar: "arbain", rs: "riyadh", tb: "tibyan", tm: "talim", ks: "kasyifah", ih: "ihya", jz: "jazariyah",
+export const KITAB_BANK = { as: "abisyuja", ta: "tuhfah", jl: "jalalain", fu: "futuhat", sf: "safinah", fq: "fathulqarib", bm: "bulugh", ar: "arbain", rs: "riyadh", tb: "tibyan", tm: "talim", ks: "kasyifah", ih: "ihya", jz: "jazariyah",
   aq: "aqidah", wq: "waraqat", bq: "baiquniyah", nk: "nukhbah", aj: "ajurumiyah", ts: "tashrif", hk: "hikam", hd: "hidayah", ns: "nashaih", lb: "lubb", ad: "adabdunya", nw: "nawabigh", mj: "minhajul", um: "umdah", ay: "ayyuhal", ny: "r-nurulyaqin", iq: "r-iqna" };
 export const kitabMasalah = m => [...new Set((m.src || []).map(s => (kitabById(KITAB_BANK[s[0]]) || {}).judul).filter(Boolean))];
 
