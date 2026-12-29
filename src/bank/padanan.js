@@ -82,7 +82,7 @@ export const PADANAN = {
   "b-barang-cacat": "barang yang sudah dibeli tidak bisa dikembalikan|barang tidak bisa dikembalikan|retur barang|garansi barang|beli barang ternyata rusak|komplain barang",
   "b-untung": "ambil untung berapa persen|jual mahal|curang timbangan|menimbun barang|nimbun barang|menipu pembeli|markup harga",
   "b-tunda-utang": "teman pinjam uang tidak dikembalikan|teman pinjam duit tidak dibalikin|uang dipinjam tidak kembali|utang tidak dibayar|menagih utang|teman tidak bayar utang|lupa bayar utang|kabur dari utang|hutang tidak dibayar dosa",
-  "b-pinjol": "pinjam uang ada bunganya|pinjaman berbunga|terjerat pinjol|hutang online|bunga pinjaman bank|minjem ke bank",
+  "b-pinjol": "pinjam uang ada bunganya|pinjaman berbunga|terjerat pinjol|hutang online|minjem ke bank",
   "b-ghasab": "makan makanan orang ga izin|makan jajan teman tanpa izin|sendal ketuker|sandal tertukar|makan makanan orang tidak izin|ambil barang teman tidak bilang|pakai barang orang tanpa izin|sandal ketuker|pakai sandal teman|makan makanan teman tanpa izin|makan makanan orang tidak izin|minta maaf ghasab|makan makanan orang tanpa izin|makan makanan teman|minum punya teman tanpa izin",
   "b-ambil-hak": "pernah mencuri waktu kecil|mengembalikan barang curian|pernah nyolong|ngambil uang orang tua|mencuri uang ibu|taubat mencuri",
   "b-barang-temuan": "nemu uang|nemu dompet|nemu hp|menemukan barang di masjid|uang jatuh|menemukan uang di jalan|menemukan barang|barang temuan",
