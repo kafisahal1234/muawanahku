@@ -386,6 +386,64 @@ class LayarRekapAsrama extends StatelessWidget {
       );
 }
 
+// ================= CEKLIS MUSYRIF =================
+/// Rekap ceklis harian semua wali asrama, untuk Mudir (RekapKhidmah di src/s_khidmah.js).
+class LayarRekapCeklis extends StatelessWidget {
+  const LayarRekapCeklis({super.key, this.pondok});
+  final String? pondok;
+
+  List<(Dok, Dok)> get _wali => [
+        for (final a in L.daftarAsrama)
+          if (ada(a['musyrif']) && (pondok == null || a['pondok'] == pondok))
+            if (L.staf(a['musyrif']) case final g?) (a, g),
+      ];
+
+  @override
+  Widget build(BuildContext context) => _Rekap(
+        judul: () => 'Rekap Ceklis Musyrif',
+        sub: () => 'Ceklis harian wali asrama${pondok == null ? '' : ' · Pondok $pondok'}',
+        bantuan: 'rekapKhidmah',
+        fokus: 'asrama',
+        evaluasi: () => _wali.isEmpty ? null : (rg) => evKinerja([for (final (_, g) in _wali) g], rg),
+        kol: const [..._induk, 'khidmah', 'setoran', 'absenHalaqah', 'absenKelas', 'mutabaah', 'mutLibur', 'izinGuru', 'izin', 'sakit'],
+        unduh: (p) => _wali.isEmpty
+            ? null
+            : UnduhRekap(
+                judul: 'Rekap Ceklis Musyrif',
+                rg: p.rg,
+                ttd: 'kesantrian',
+                tabel: () {
+                  final l = [for (final (a, g) in _wali) (a, g, rekapKhidmah(g['id'], p.rg))]..sort((x, y) => (y.$3.pct ?? -1).compareTo(x.$3.pct ?? -1));
+                  return (
+                    catatan: "Persentase = tugas terlaksana dibanding tugas yang berlaku pada hari itu. Sebagian tugas terisi otomatis dari absen halaqah, setoran, dan mutaba'ah. Hari wali asrama izin tidak dihitung bila kosong.",
+                    bagian: [
+                      BagianTabel('Per wali asrama', const ['No', 'Wali asrama', 'Asrama', 'Pondok', 'Terlaksana', 'Hari diisi'], [
+                        for (final (i, (a, g, r)) in l.indexed) [i + 1, g['nama'], a['nama'], a['pondok'], teksPersen(r.pct), '${r.hariIsi} dari ${r.hari} hari'],
+                      ]),
+                    ],
+                  );
+                },
+              ),
+        isi: (rg) {
+          final l = [for (final (a, g) in _wali) (a, g, rekapKhidmah(g['id'], rg))], v = rata([for (final x in l) x.$3.pct]);
+          if (l.isEmpty) return const [Keadaan('Belum ada wali asrama.')];
+          return [
+            PanelRekap(
+              ikon: Icons.checklist_rounded,
+              nada: 'green',
+              judul: 'Tugas harian terlaksana',
+              ket: '${l.length} wali asrama${v == null ? '' : ' · ${l.where((x) => (x.$3.pct ?? 100) < 75).length} di bawah 75%'}',
+              persen: true,
+              besar: v == null ? null : '$v%',
+              nadaBesar: nadaPersen(v),
+              baris: [for (final (a, g, r) in l) bp(g['nama'], 'Asrama ${a['nama']} · Pondok ${a['pondok']} · diisi ${r.hariIsi} dari ${r.hari} hari', r.pct, teksPersen(r.pct))],
+              catatan: "Sebagian tugas terisi otomatis dari data aplikasi (absen halaqah, setoran, mutaba'ah), jadi tidak bisa dicentang tanpa bukti.",
+            ),
+          ];
+        },
+      );
+}
+
 // ================= KESANTRIAN =================
 class LayarRekapKesantrian extends StatelessWidget {
   const LayarRekapKesantrian({super.key, this.asrama, this.pondok});

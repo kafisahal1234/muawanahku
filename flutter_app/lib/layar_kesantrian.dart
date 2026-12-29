@@ -81,6 +81,7 @@ class _LayarKesantrianState extends State<LayarKesantrian> {
                 if (aksesBap) Ubin(label: 'Histori Santri', ikon: 'user', warna: 'blue', ketuk: () => ke(LayarHistori(pondok: p))),
                 if (aksesBap) Ubin(label: 'Rekap Kesantrian', ikon: 'chart', warna: 'purple', ketuk: () => ke(LayarRekapKesantrian(pondok: p))),
                 Ubin(label: 'Rekap Asrama', ikon: 'moon', warna: 'indigo', ketuk: () => ke(const LayarRekapAsrama())),
+                if (a.peran.contains('mudir')) Ubin(label: 'Ceklis Musyrif', ikon: 'clipboard', warna: 'emerald', ketuk: () => ke(LayarRekapCeklis(pondok: p))),
                 Ubin(label: 'Izin & Pelanggaran', ikon: 'door', warna: 'pink', ketuk: () => ke(LayarIzinPelanggaran(pondok: p))),
               ]),
             ]),
