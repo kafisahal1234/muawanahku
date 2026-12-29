@@ -10,6 +10,7 @@ import 'bagian.dart';
 import 'data.dart' show Data;
 import 'fiqih.dart';
 import 'layar_baca_kitab.dart';
+import 'layar_cetak.dart';
 import 'layar_kitab.dart';
 import 'maktabah.dart';
 import 'quran.dart' show WarnaQuran;
@@ -737,6 +738,26 @@ String pesanJawab(SoalFiqih s, JawabanFiqih j) {
   ].join('\n\n');
 }
 
+/// Jawaban sebagai bahan PDF: teks ringan yang sama dengan web (src/susun_jawab.js) dan dalilnya.
+Map<String, Object?> dataPdfJawab(SoalFiqih s, JawabanFiqih j) => {
+      'tanya': s.tanya,
+      'topik': Fiqih.topikDari(s.bab)?.judul ?? '',
+      't': [
+        if (j.inti.isNotEmpty) '**${j.inti.replaceAll('**', '')}**',
+        for (final b in j.bagian)
+          [
+            if (b.judul.isNotEmpty) '**${b.judul}**',
+            for (final x in b.isi) '${x.anak ? '  ' : ''}${x.no > 0 ? '${x.no}. ' : x.btr || x.k.isNotEmpty ? '- ' : ''}${x.k.isEmpty ? '' : '${x.k}: '}${x.t}',
+          ].join('\n'),
+      ].join('\n\n'),
+      'sumber': [
+        for (final d in [...j.dasar, ...j.luas]) {'sb': d.kitab, 'jd': d.judul, 'ar': d.ar, 'tr': d.tr, 'sumber': d.sumber},
+        if (j.kutip case final k?) {'sb': k.ruj.firstOrNull?.judul ?? 'Teks kitab', 'jd': k.ruj.firstOrNull?.bagian ?? '', 'ar': k.ar, 'tr': k.tr},
+        for (final r in j.rujukan)
+          if (j.kutip == null || !j.kutip!.ruj.any((k) => k.judul == r.judul && k.bagian == r.bagian)) {'sb': r.judul, 'jd': r.bagian},
+      ],
+    };
+
 class LayarSoalFiqih extends StatefulWidget {
   const LayarSoalFiqih({super.key, required this.id});
   final String id;
@@ -815,6 +836,7 @@ class _LayarSoalFiqihState extends State<LayarSoalFiqih> {
             const SizedBox(height: 8),
             Row(children: [
               _tombol(Icons.share_outlined, 'Bagikan', () => SharePlus.instance.share(ShareParams(text: pesanJawab(s, j)))),
+              _tombol(Icons.picture_as_pdf_outlined, 'PDF', () => bukaCetak(context, 'Jawaban jadi PDF', Cetakan.jawab(dataPdfJawab(s, j)), sub: 'Teks Arab dan dalil ikut')),
               _tombol(Icons.copy_outlined, 'Salin', () async {
                 await Clipboard.setData(ClipboardData(text: pesanJawab(s, j).replaceAllMapped(RegExp(r'^_([^\n]*)_$', multiLine: true), (m) => m[1]!).replaceAll(RegExp('^> ', multiLine: true), '').replaceAllMapped(RegExp(r'\*([^*\n]+)\*'), (m) => m[1]!)));
                 if (context.mounted) pesan(context, 'Jawaban disalin beserta teks Arabnya');

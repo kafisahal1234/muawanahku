@@ -59,6 +59,7 @@ abstract final class Petualang {
   static List<AnakTangga> tangga = const [];
   static List<(String, List<String>)> kelompok = const []; // tab Belajar
   static Map<String, List<(String, String)>> kataLk = const {}; // kata kunci lembar kerja: (kata, petunjuk)
+  static List<({String id, String n, String gb, int w, Map g})> lembarUmum = const []; // lembar kerja bertema umum untuk balita dan anak
   static bool get siap => peta.isNotEmpty;
 
   static Future<void> muat() async {
@@ -67,6 +68,7 @@ abstract final class Petualang {
     if (siap) return;
     kelompok = [for (final x in (bl['kelompok'] as List).cast<List>()) ('${x[0]}', [for (final y in x[1] as List) '$y'])];
     kataLk = {for (final e in (bl['kata'] as Map).entries) '${e.key}': [for (final y in (e.value as List).cast<List>()) ('${y[0]}', '${y[1]}')]};
+    lembarUmum = [for (final x in (bl['umum'] as List? ?? const []).cast<Map>()) (id: '${x['id']}', n: '${x['n']}', gb: '${x['gb']}', w: _warna(x['w']), g: x['g'] as Map)];
     List<Lakon> lakon(String k) => [for (final x in d[k] as List) Lakon(k, x as Map)];
     final p = lakon('peta');
     cerita = lakon('cerita');

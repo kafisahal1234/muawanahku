@@ -11,6 +11,7 @@ import 'bagian_kuis.dart';
 import 'belajar_islami.dart';
 import 'kebun.dart' show Kelopak;
 import 'kuis.dart';
+import 'layar_cetak.dart';
 import 'layar_kuis.dart';
 import 'layar_permainan.dart' show gayaAyatMain;
 import 'layar_petualang.dart' show Pemandu, mainkanLangkah, pengingatSingkat;
@@ -30,7 +31,7 @@ class TabBelajar extends StatelessWidget {
     final lk = (MainKuis.data['lk'] as Map?) ?? const {};
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       const SizedBox(height: 14),
-      Text('Baca materinya, tonton videonya, lalu kerjakan lembar kerjanya.${lk.isEmpty ? '' : ' ${lk.length} lembar kerja sudah kamu kerjakan.'}', style: const TextStyle(fontSize: 15, height: 1.5, color: Warna.redup)),
+      Text('Baca materinya, tonton videonya, lalu kerjakan lembar kerjanya. ${lk.isEmpty ? 'Setiap topik juga punya lembar kerja bergambar untuk dicetak.' : '${lk.length} lembar kerja sudah kamu kerjakan.'}', style: const TextStyle(fontSize: 15, height: 1.5, color: Warna.redup)),
       for (final (n, l) in Petualang.kelompok) ...[
         _judul(n),
         for (final id in l)
@@ -72,8 +73,82 @@ class TabBelajar extends StatelessWidget {
               ),
             ),
       ],
+      _judul('Lembar kerja untuk dicetak'),
+      RakCetak(m: MainKuis.mode),
     ]);
   }
+}
+
+/// Rak sampul lembar kerja cetak: tema umum untuk balita dan anak, lalu semua topik (src/lk_unduh.js).
+class RakCetak extends StatelessWidget {
+  const RakCetak({super.key, required this.m});
+  final String m;
+
+  /// Tanpa adegan sendiri, sampulnya guru dan santri di masjid (adeganTopik di src/lk_cetak.js).
+  static const _bawaan = {'l': 'masjid', 'i': [['o', 'guru', 120, {'pose': 'tunjuk'}], ['o', 'santri', 235, {'balik': 1, 'pose': 'doa'}]]};
+
+  @override
+  Widget build(BuildContext context) {
+    final l = [
+      if (m == 'balita' || m == 'anak') for (final x in Petualang.lembarUmum) (id: x.id, n: x.n, w: x.w, g: x.g, umum: true),
+      for (final (_, t) in Petualang.kelompok)
+        for (final id in t)
+          if (Petualang.peta.where((x) => x.id == id).firstOrNull case final p?) (id: p.id, n: p.n, w: p.w, g: (p.l.where((x) => x['g'] != null).firstOrNull?['g'] ?? _bawaan) as Map, umum: false),
+    ];
+    return LayoutBuilder(builder: (context, k) {
+      final kolom = k.maxWidth > 700 ? 3 : 2, lebar = (k.maxWidth - 12 * (kolom - 1)) / kolom;
+      return Wrap(spacing: 12, runSpacing: 14, children: [
+        for (final x in l)
+          SizedBox(
+            width: lebar,
+            child: TekanKuis(
+              key: Key('cetak-${x.id}'),
+              label: 'Lembar kerja ${x.n}',
+              ketuk: () {
+                SuaraKuis.bunyi('pilih');
+                bukaLembarCetak(context, x.id, x.n, m, umum: x.umum);
+              },
+              child: Container(
+                clipBehavior: Clip.antiAlias,
+                decoration: BoxDecoration(color: Warna.kartu, borderRadius: BorderRadius.circular(20), border: Border.all(color: Color(x.w), width: 2.5)),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  ExcludeSemantics(child: Adegan(x.g, sudut: 0)),
+                  Container(color: Color(x.w), padding: const EdgeInsets.fromLTRB(12, 10, 12, 12), child: Text(x.n, maxLines: 2, style: const TextStyle(fontSize: 15, height: 1.25, fontWeight: FontWeight.w800, color: Colors.white))),
+                ]),
+              ),
+            ),
+          ),
+      ]);
+    });
+  }
+}
+
+/// Lembar kerja satu topik: pilih versinya dan boleh menyertakan kunci jawaban.
+void bukaLembarCetak(BuildContext context, String topik, String nama, String mode, {bool umum = false}) {
+  final pilihan = umum ? modeKuis.take(2).toList() : modeKuis, awal = pilihan.any((x) => x.id == mode) ? mode : 'anak';
+  buka<void>(
+    context,
+    LayarCetak(
+      judul: nama,
+      sub: 'Lembar kerja',
+      cetakan: Cetakan.lembar(topik, awal),
+      atas: (c, ganti) {
+        final kini = '${c.minta['mode']}', kunci = c.minta['kunci'] == true;
+        return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          DeretPilih<String>(isi: [for (final x in pilihan) (x.id, x.n)], nilai: kini, pilih: (v) => v == kini ? null : ganti(Cetakan.lembar(topik, v, kunci: v != 'balita' && kunci))),
+          if (kini != 'balita')
+            SwitchListTile(
+              key: const Key('lembar-kunci'),
+              contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+              dense: true,
+              title: const Text('Sertakan kunci jawaban', style: TextStyle(fontSize: 14.5)),
+              value: kunci,
+              onChanged: (v) => ganti(Cetakan.lembar(topik, kini, kunci: v)),
+            ),
+        ]);
+      },
+    ),
+  );
 }
 
 class LayarMateri extends StatefulWidget {
@@ -134,6 +209,7 @@ class _LayarMateriState extends State<LayarMateri> {
                   const SizedBox(height: 6),
                   TombolKuis(p.bintang > 0 ? 'Mainkan lagi' : 'Sekarang mainkan', key: const Key('materi-main'), ikon: Icons.play_arrow_rounded, ketuk: () => mainkanLangkah(context, 'peta', p.id)),
                   TextButton(key: const Key('materi-lk'), style: TextButton.styleFrom(minimumSize: const Size.fromHeight(52)), onPressed: () => _ke('lk'), child: const Text('Kerjakan lembar kerja')),
+                  TextButton.icon(key: const Key('materi-cetak'), style: TextButton.styleFrom(minimumSize: const Size.fromHeight(52)), onPressed: () => bukaLembarCetak(context, p.id, p.n, MainKuis.mode), icon: const Icon(Icons.print_outlined), label: const Text('Lembar kerja untuk dicetak')),
                   if (p.s.isNotEmpty) ...[
                     _judul('Pelajari dari sumbernya'),
                     for (final x in p.s)
