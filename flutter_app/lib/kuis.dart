@@ -647,7 +647,7 @@ abstract final class MainKuis {
 
   static String get _namaAkun {
     final u = Data.aktif;
-    if (u == null) return 'Saya';
+    if (u == null) return Hp.peta('mq:tamu-id')['nama'] as String? ?? 'Saya';
     final x = u.wali ? L.santri(u.id.substring(2)) : L.staf(u.id);
     return x == null ? u.nama : panggilan(x);
   }
@@ -898,16 +898,18 @@ abstract final class PapanKuis {
 
   static Future<void> kirim() async {
     final p = Data.aktif, poin = MainKuis.poin > 1000000 ? 1000000 : MainKuis.poin;
-    if (p == null || poin == 0) return;
+    if (poin == 0) return;
     final w = L.weekStart(L.today()), pk = MainKuis.poinPekan > 100000 ? 100000 : MainKuis.poinPekan, urut = int.parse(w.replaceAll('-', '')) * 10000000 + pk, nama = _bersih(_potong(MainKuis.namaPemain, 24));
-    final kunci = [p.id, MainKuis.idPemain, nama, poin, urut, ikut].join('|');
+    final kunci = [p?.id, MainKuis.idPemain, nama, poin, urut, ikut].join('|');
     if (_terkirim.contains(kunci)) return;
     final d = {'poin': poin, 'pekan': w, 'urut': urut, 'ts': DateTime.now().millisecondsSinceEpoch};
     try {
-      // dua HP satu akun: angka yang lebih tinggi dipertahankan
-      final lama = await Data.satu('papanPondok', '${p.id}${_akhiran()}'), a = ((lama?['poin'] as num?) ?? 0).toInt(), b = ((lama?['urut'] as num?) ?? 0).toInt();
-      await Simpan.tulis('papanPondok', '${p.id}${_akhiran()}', {...d, 'poin': a > poin ? a : poin, 'urut': b > urut ? b : urut, 'nama': nama, 'peran': p.wali ? 'wali' : 'staff'});
-      if (ikut && Data.uid.isNotEmpty) await Simpan.tulis('papanUmum', '${Data.uid}${_akhiran()}', {...d, 'nama': namaDepan, 'peran': 'pondok'});
+      if (p != null) {
+        // dua HP satu akun: angka yang lebih tinggi dipertahankan
+        final lama = await Data.satu('papanPondok', '${p.id}${_akhiran()}'), a = ((lama?['poin'] as num?) ?? 0).toInt(), b = ((lama?['urut'] as num?) ?? 0).toInt();
+        await Simpan.tulis('papanPondok', '${p.id}${_akhiran()}', {...d, 'poin': a > poin ? a : poin, 'urut': b > urut ? b : urut, 'nama': nama, 'peran': p.wali ? 'wali' : 'staff'});
+      }
+      if (ikut && Data.uid.isNotEmpty) await Simpan.tulis('papanUmum', '${Data.uid}${_akhiran()}', {...d, 'nama': namaDepan, 'peran': p == null ? 'tamu' : 'pondok'});
       _terkirim.add(kunci);
     } catch (e) {
       debugPrint('papan juara belum terkirim: $e');

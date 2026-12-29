@@ -2,13 +2,16 @@ import 'package:flutter/material.dart';
 
 import 'data.dart';
 import 'gaya.dart';
+import 'hp.dart';
 import 'layar.dart';
 import 'kunci.dart';
 import 'kinerja.dart' show pasangKinerja;
 import 'layar_kesantrian.dart' show daftarkanLayarUbah;
 import 'layar_sholat.dart';
+import 'layar_tamu.dart';
 import 'layar_video.dart';
 import 'pemutar_video.dart';
+import 'tamu.dart' show KabarTamu;
 import 'tema.dart';
 
 Future<void> main() async {
@@ -24,6 +27,8 @@ Future<void> main() async {
 
 GlobalKey<NavigatorState> _navigasi = GlobalKey();
 
+const _pernah = 'mk_pernah_masuk';
+
 class Aplikasi extends StatefulWidget {
   const Aplikasi({super.key});
 
@@ -32,7 +37,7 @@ class Aplikasi extends StatefulWidget {
 }
 
 class _AplikasiState extends State<Aplikasi> with WidgetsBindingObserver {
-  bool memuat = true, sibuk = false;
+  bool memuat = true, sibuk = false, diMasuk = false; // diMasuk: layar masuk dibuka dari Beranda tamu
   Pengguna? pengguna;
   String galat = '';
 
@@ -70,7 +75,12 @@ class _AplikasiState extends State<Aplikasi> with WidgetsBindingObserver {
       pengguna = await Data.lanjutkan();
       Kunci.saatDibuka();
     } catch (_) {
-      galat = 'Belum tersambung ke database pondok. Periksa internet lalu masuk lagi.';
+      // HP yang pernah masuk akun jangan tampak seperti terkeluar: tetap di layar masuk dengan keterangannya
+      await Hp.siap();
+      if (Hp.teks(_pernah) == '1') {
+        galat = 'Belum tersambung ke database pondok. Periksa internet lalu masuk lagi.';
+        diMasuk = true;
+      }
     }
     if (mounted) setState(() => memuat = false);
   }
@@ -81,7 +91,11 @@ class _AplikasiState extends State<Aplikasi> with WidgetsBindingObserver {
       galat = '';
     });
     try {
+      KabarTamu.i.tutup();
+      Toko.i.tutup(); // isi yang dibaca sebagai tamu tidak terbawa ke akun
       pengguna = await Data.masuk(u, s);
+      diMasuk = false;
+      await Hp.tulis(_pernah, '1');
     } on GagalMasuk catch (e) {
       galat = e.pesan;
     } catch (e) {
@@ -94,6 +108,7 @@ class _AplikasiState extends State<Aplikasi> with WidgetsBindingObserver {
   Future<void> _keluar() async {
     PemutarVideo.tutup();
     await Data.keluar();
+    await Hp.tulis(_pernah, null);
     _navigasi.currentState?.popUntil((r) => r.isFirst);
     if (mounted) setState(() => pengguna = null);
   }
@@ -117,7 +132,16 @@ class _AplikasiState extends State<Aplikasi> with WidgetsBindingObserver {
       home: memuat
           ? const Scaffold(backgroundColor: hijau, body: Center(child: CircularProgressIndicator(color: emas)))
           : p == null
-              ? LayarMasuk(sibuk: sibuk, galat: galat, masuk: _masuk)
+              ? diMasuk
+                  ? LayarMasuk(
+                      sibuk: sibuk,
+                      galat: galat,
+                      masuk: _masuk,
+                      kembali: () => setState(() {
+                            diMasuk = false;
+                            galat = '';
+                          }))
+                  : PengingatSholat(child: LayarUtamaTamu(masuk: () => setState(() => diMasuk = true)))
               : PengingatSholat(child: LayarUtama(key: ValueKey(p), p: p, keluar: _keluar)),
     );
   }

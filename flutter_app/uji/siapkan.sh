@@ -49,6 +49,8 @@ for n in ('poppins','cinzel','sans'):
     w='assets/poster/'+n+'.woff2'; f=TTFont(w); f.flavor=None; f.save('assets/huruf/poster-'+n+'.ttf'); os.remove(w)"
 U=$(curl -fsS "https://fonts.googleapis.com/css?family=Noto+Naskh+Arabic:400" | grep -o 'https://fonts.gstatic.com/[^)]*\.ttf' | head -1)
 curl -fsS "$U" -o assets/huruf/naskh.ttf
+U=$(curl -fsS "https://fonts.googleapis.com/css?family=Anton:400" | grep -o 'https://fonts.gstatic.com/[^)]*\.ttf' | head -1)
+curl -fsS "$U" -o assets/huruf/anton.ttf
 # iPhone: memilih gambar bukti infaq perlu keterangan izin.
 sed -i.bak 's#<key>CFBundleName</key>#<key>NSPhotoLibraryUsageDescription</key>\n\t<string>Untuk memilih gambar bukti pembayaran infaq.</string>\n\t<key>CFBundleName</key>#' ios/Runner/Info.plist
 sed -i.bak 's#<key>CFBundleName</key>#<key>NSLocationWhenInUseUsageDescription</key>\n\t<string>Untuk menghitung jadwal sholat di tempat Anda. Lokasi tidak dikirim ke server.</string>\n\t<key>CFBundleName</key>#' ios/Runner/Info.plist

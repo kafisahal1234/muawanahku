@@ -48,6 +48,9 @@ flutter:
     - assets/qris-infaq.png
     - assets/banner-infaq.webp
     - assets/lambang.webp
+    - assets/gedung-tinggi.webp
+    - assets/psb-santri.webp
+    - assets/psb-kuas.webp
     - assets/poster/
   fonts:
     - family: Inter
@@ -69,6 +72,10 @@ flutter:
     - family: Naskh
       fonts:
         - asset: assets/huruf/naskh.ttf
+    # huruf judul poster penerimaan santri baru, sama dengan web
+    - family: Anton
+      fonts:
+        - asset: assets/huruf/anton.ttf
     # huruf poster Kabar, sama dengan web
     - family: PosterJudul
       fonts:

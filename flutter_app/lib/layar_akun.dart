@@ -669,7 +669,7 @@ class _LayarUlasanState extends State<LayarUlasan> {
       ]);
 
   Future<void> _kirim() async {
-    final p = Data.aktif!, d = <String, dynamic>{'bintang': v, 'teks': teks.trim(), 'nama': p.wali ? 'Wali santri' : p.nama.length > 60 ? p.nama.substring(0, 60) : p.nama, 'jenis': p.wali ? 'wali' : 'staff', 'versi': versiHp, 'status': 'tunggu', 'ts': DateTime.now().millisecondsSinceEpoch};
+    final p = Data.aktif, d = <String, dynamic>{'bintang': v, 'teks': teks.trim(), 'nama': p == null ? 'Tamu' : p.wali ? 'Wali santri' : p.nama.length > 60 ? p.nama.substring(0, 60) : p.nama, 'jenis': p == null ? 'tamu' : p.wali ? 'wali' : 'staff', 'versi': versiHp, 'status': 'tunggu', 'ts': DateTime.now().millisecondsSinceEpoch};
     if (!await simpan(context, () => Data.tulisUlasan(d), 'Terima kasih, penilaian Anda tersimpan')) return;
     await Hp.tulis('mq:ulasan-ku', d);
     if (mounted) {

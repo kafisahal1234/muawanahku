@@ -265,10 +265,11 @@ abstract final class KabarData {
   static bool tampil(String id, Object? oleh) => pengurus || !(_baca('lapor').contains(id) || _baca('sembunyi').contains('$oleh'));
   static Future<void> sembunyikan(String o, bool ya) => _simpanHp('sembunyi', [if (ya) o, for (final x in _baca('sembunyi')) if (x != o) x].take(200).toList());
   static Future<void> lapor({required String jenis, required String target, String kabar = '', String isi = '', String dari = '', required String alasan}) async {
-    final nama = pelaku(saya).nama;
-    await Simpan.tulis('laporIsi', '${jenis}_${target}__$saya', {
+    // tamu melapor tanpa akun: catatannya berakhiran nomor acak HP ini
+    final tamu = Data.aktif == null, nama = tamu ? 'Tamu' : pelaku(saya).nama, ekor = tamu ? await Data.sesiTamu() : saya;
+    await Simpan.tulis('laporIsi', '${jenis}_${target}__$ekor', {
       'jenis': jenis, 'target': target, 'kabar': kabar, 'isi': isi.length > 300 ? isi.substring(0, 300) : isi, 'dari': dari, 'alasan': alasan, //
-      'oleh': saya, 'nama': nama.length > 80 ? nama.substring(0, 80) : nama, 'ts': DateTime.now().millisecondsSinceEpoch,
+      'oleh': tamu ? 'tamu' : saya, 'nama': nama.length > 80 ? nama.substring(0, 80) : nama, 'ts': DateTime.now().millisecondsSinceEpoch,
     });
     await _simpanHp('lapor', [target, for (final x in _baca('lapor')) if (x != target) x].take(300).toList());
   }
