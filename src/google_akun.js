@@ -1,14 +1,12 @@
-// Masuk dengan akun Google (permintaan pengguna 29 Des 2026: tamu, ustadz, dan wali, supaya terdata dan terlihat Admin; hari yang sama:
-// wajib untuk semua, tamu juga). Ustadz & wali menautkan dulu dari akun yang sedang masuk; server memeriksa tokennya (functions/src/google.mjs).
+// Masuk dengan akun Google (permintaan pengguna 29 Des 2026: tamu, ustadz, dan wali, supaya terdata dan terlihat Admin). Pilihan saja,
+// tidak pernah diwajibkan (kewajiban v22.9 dibatalkan pengguna di hari yang sama: merepotkan). Ustadz & wali menautkan dulu dari akun yang sedang masuk; server memeriksa tokennya (functions/src/google.mjs).
 // Tamu: lihat "Simpan permanen" di tamu_id.js (mk_tamu.email). Hanya tampil bila Google sudah dinyalakan di Firebase Console.
-import { useState, useEffect, useRef } from "preact/hooks";
+import { useState, useEffect } from "preact/hooks";
 import { html, nav, useApp, Icon, Card, SubHeader, Btn, Sheet, Confirm, Kerangka } from "./ui.js";
-import * as L from "./logic.js";
 import { S, toast, pakaiSesiServer, segarkanTampilan } from "./store.js";
 import { pelaku } from "./kabar.js";
-import { ymdWib } from "./waktu.js";
-import { dengarDoc, hapusDoc, tulisDoc, uidPerangkat, akunGoogle, caraMasukTamu } from "./cloud.js";
-import { siapkan, kirim, bangunkan, tandaSandi, AjakSidik, DI_APP_IOS, tertutup, useTutupBelakang } from "./sidik.js";
+import { dengarDoc, hapusDoc, uidPerangkat, akunGoogle, caraMasukTamu } from "./cloud.js";
+import { siapkan, kirim, bangunkan, tandaSandi, AjakSidik, DI_APP_IOS } from "./sidik.js";
 
 const KOL = "googleMinta", KC = "mq:cara-masuk", KT = "mq:google-tutup", KI = "mq:google-ikat", HARI = 864e5;
 const baca = k => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } }, tulis = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } };
@@ -42,20 +40,11 @@ function useGoogle() {
   return { ada, ambil };
 }
 
-// ---------- wajib masuk dengan Google (bawaan: wajib; Admin bisa mengubah di Pemakaian Akun): mk_setelanMasuk/google = { wajib, mulai } ----------
-const BAWAAN = { wajib: true, mulai: Date.UTC(2026, 11, 28, 17) }; // 29 Des 2026 WIB; aturan database memakai anggapan yang sama bila dokumennya belum ada
-export const wajibMulai = s => (s && s.wajib ? s.mulai : 0);
-export const berlaku = s => !!wajibMulai(s) && Date.now() >= s.mulai;
-export function useSetelan() { // {} = tidak diwajibkan, undefined = memuat
-  const [s, setS] = useState(undefined); useEffect(() => (S.cloud ? dengarDoc("setelanMasuk", "google", (d, e) => setS(e ? {} : d || BAWAAN)) : undefined), [S.cloud]); return s;
-}
-const tglMulai = s => L.fmtShort(ymdWib(s.mulai));
-
 // ---------- layar masuk ----------
 let _tunda = null; // akun Google yang dipilih sebelum masuk dengan kata sandi: ditautkan begitu masuk (hanya di memori, paling lama 10 menit)
 const tunda = () => { if (_tunda && Date.now() - _tunda.ts > 10 * 60e3) _tunda = null; return _tunda; };
 export function useMasukGoogle({ selesai, setErr }) {
-  const { ada, ambil } = useGoogle(), [sibuk, setSibuk] = useState(false), [lembar, setLembar] = useState(null), wajib = berlaku(useSetelan());
+  const { ada, ambil } = useGoogle(), [sibuk, setSibuk] = useState(false), [lembar, setLembar] = useState(null);
   const masuk = async (g, pemilik) => {
     const h = await minta("masuk", { token: g.token, ...(pemilik ? { pemilik } : {}) });
     if (h.pilih) { setLembar({ jenis: "pilih", g, l: h.pilih }); setSibuk(false); return; }
@@ -64,7 +53,7 @@ export function useMasukGoogle({ selesai, setErr }) {
   };
   const jalan = async f => { if (sibuk) return; setErr(""); setSibuk(true); let g; try { await f(x => (g = x)); } catch (e) { setSibuk(false); if (e && e.kode === "asing" && g) { setLembar({ jenis: "baru", g }); return; } setLembar(null); if (!batal(e)) setErr(pesan(e)); } };
   const mulai = () => ambil && jalan(async catat => { const p = ambil(); bangunkan(KOL); const g = await p; catat(g); await masuk(g); });
-  return { ada, wajib, siap: !!ambil, sibuk, mulai, lembar, tutup: () => setLembar(null), pilih: id => jalan(() => masuk(lembar.g, id)),
+  return { ada, siap: !!ambil, sibuk, mulai, lembar, tutup: () => setLembar(null), pilih: id => jalan(() => masuk(lembar.g, id)),
     tautkanNanti: () => { _tunda = { ...lembar.g, ts: Date.now() }; setLembar(null); }, email: (tunda() || {}).email, batalTaut: () => { _tunda = null; segarkanTampilan(); } };
 }
 export const TombolGoogle = ({ g, mati }) => (g.ada ? html`<button type="button" class="ti-g l3-google" disabled=${mati || g.sibuk || !g.siap} onClick=${g.mulai}><${LogoGoogle} />${g.sibuk ? "Memeriksa…" : "Masuk dengan Google"}</button>` : null);
@@ -105,64 +94,25 @@ export function AkunGoogle() {
   useApp(); const d = useTautan(), { ada, ambil } = useGoogle(), [sibuk, setSibuk] = useState(false), [err, setErr] = useState(""), [lepas, setLepas] = useState(false), taut = !!(d && d.email), wali = nav.user.kind === "wali";
   const mulai = async () => { if (sibuk || !ambil) return; setErr(""); setSibuk(true); try { const p = ambil(); bangunkan(KOL); await tautkan(await p); toast("Akun Google sudah tertaut"); } catch (e) { if (!batal(e)) setErr(pesan(e)); } setSibuk(false); };
   const cabut = async () => { setLepas(false); try { await hapusDoc("google", pelaku()); toast("Akun Google sudah dilepas"); } catch (e) { toast("Belum bisa dilepas. Periksa internet, lalu coba lagi.", "err"); } };
-  const s = useSetelan(), w = wajibMulai(s);
   const ket = taut ? "Lain kali, ketuk “Masuk dengan Google” di halaman masuk." : DI_APP_IOS ? "Belum bisa dipakai di dalam aplikasi iPhone. Buka login.muawanahqu.com di Safari untuk menautkannya." : !ada ? "Belum bisa dipakai. Admin perlu menyalakan masuk dengan Google dulu." : d === false ? "Belum bisa dipakai. Admin perlu memasang aturan database terbaru dulu." : "Tautkan sekali, lalu masuk tanpa mengetik kata sandi.";
   return html`<${SubHeader} title="Akun Google" sub="Masuk tanpa mengetik kata sandi" /><div class="wrap sd">
     ${d === undefined && S.cloud ? html`<${Card}><${Kerangka} n=${2} /></${Card}>` : html`<section class="sd-atas"><span class="sd-ik gg-ik"><${LogoGoogle} /></span><div class="gg-t"><h2 data-asli=${taut}>${taut ? d.email : "Belum tertaut"}</h2><p>${ket}</p></div></section>`}
     ${err ? html`<div class="note red" role="alert"><${Icon} n="alert" s=${18} />${err}</div>` : null}
     ${ada && d !== undefined && d !== false ? html`<button type="button" class="ti-g gg-b" disabled=${sibuk || !ambil} onClick=${mulai}><${LogoGoogle} />${sibuk ? "Menunggu…" : taut ? "Ganti akun Google" : "Tautkan akun Google"}</button>` : null}
     ${taut ? html`<button type="button" class="ti-t merah gg-lepas" onClick=${() => setLepas(true)}>Lepas akun Google</button>` : null}
-    <ul class="sd-ket"><li>${w ? `${berlaku(s) ? "Sekarang" : "Mulai " + tglMulai(s)} masuk harus dengan akun Google yang tertaut.` : "Username dan kata sandi dari pondok tetap bisa dipakai."}</li><li>Pondok hanya menyimpan nama dan email Google Anda, dan hanya Admin yang melihatnya.</li>
+    <ul class="sd-ket"><li>Username dan kata sandi dari pondok tetap bisa dipakai.</li><li>Pondok hanya menyimpan nama dan email Google Anda, dan hanya Admin yang melihatnya.</li>
       ${wali ? html`<li>Punya lebih dari satu ananda di pondok? Akun Google yang sama boleh ditautkan ke tiap akunnya.</li>` : html`<li>Bila Admin mengganti kata sandi Anda, tautkan lagi setelah masuk dengan sandi baru.</li>`}</ul>
     <${Confirm} open=${lepas} danger title="Lepas akun Google?" text="Masuk dengan Google tidak bisa dipakai lagi sampai ditautkan kembali." yes="Lepas" onYes=${cabut} onNo=${() => setLepas(false)} /></div>`;
 }
 
 // ---------- ajakan di Beranda: satu kartu saja, Google dulu lalu Face ID / sidik jari ----------
 export function AjakMasuk() {
-  useApp(); const [tutup, setTutup] = useState(() => Number(baca(KT) || 0) > Date.now()), [tahu, setTahu] = useState(() => !!caraKini()), d = useTautan(), s = useSetelan(), w = wajibMulai(s);
+  useApp(); const [tutup, setTutup] = useState(() => Number(baca(KT) || 0) > Date.now()), [tahu, setTahu] = useState(() => !!caraKini()), d = useTautan();
   useEffect(() => { let hidup = true; if (S.cloud && !tahu) caraMasuk().then(() => hidup && setTahu(true)); return () => { hidup = false; }; }, [S.cloud]);
   if (!S.cloud || !S.ready || !tahu) return null;
-  if ((tutup && !w) || !googleAda() || d || d === false) return html`<${AjakSidik} />`;
+  if (tutup || !googleAda() || d || d === false) return html`<${AjakSidik} />`;
   if (d === undefined) return null;
   return html`<div class="ajak-notif sd-ajak gg-ajak" role="button" tabIndex="0" onClick=${() => nav.go("akunGoogle")} onKeyDown=${e => { if (e.key === "Enter") nav.go("akunGoogle"); }}>
-    <span class="an-ic"><${LogoGoogle} /></span><span class="an-t"><b>Tautkan akun Google</b><small>${w ? `${berlaku(s) ? "Sekarang" : `Mulai ${tglMulai(s)},`} masuk harus dengan akun Google.` : "Lain kali masuk tanpa mengetik kata sandi."}</small></span>
-    ${w ? html`<${Icon} n="right" s=${18} />` : html`<button type="button" class="an-x" aria-label="Nanti saja" onClick=${e => { e.stopPropagation(); tulis(KT, Date.now() + 30 * HARI); setTutup(true); }}><${Icon} n="x" s=${16} /></button>`}</div>`;
-}
-
-// ---------- sudah diwajibkan dan akun ini belum tertaut: layar penuh, tidak bisa dilewati ----------
-let _lewati = false; // Admin boleh melewati (sampai aplikasi dibuka lagi) supaya selalu bisa mengatur atau menghentikan kewajiban ini
-const adminKah = () => nav.user.kind === "staff" && (L.staffAman(nav.user.id).roles || []).includes("admin");
-export function WajibGoogle() {
-  useApp(); const s = useSetelan(), d = useTautan(); useEffect(() => { if (S.cloud) caraMasuk(); }, [S.cloud]);
-  return !_lewati && berlaku(s) && d === null && googleAda() && !tertutup() ? html`<${LayarWajib} />` : null;
-}
-// lembar penuh yang sama untuk akun pondok dan tamu
-export function LembarPenuhGoogle({ judul, teks, kecil, err, sibuk, siap, onPilih, children }) {
-  const ref = useRef(); useTutupBelakang(ref);
-  return html`<div class="sd-tutup gg-wajib" ref=${ref} role="dialog" aria-modal="true" aria-label=${judul}><span class="sd-ik gg-ik"><${LogoGoogle} /></span>
-    <h2>${judul}</h2><p>${teks}</p>${err ? html`<p class="sd-err" role="alert">${err}</p>` : null}
-    <button type="button" class="sd-buka" disabled=${sibuk || !siap} onClick=${onPilih}>${sibuk ? "Menunggu…" : "Pilih akun Google"}</button>
-    <p class="gg-kecil">${kecil}</p>${children}</div>`;
-}
-function LayarWajib() {
-  const { ambil } = useGoogle(), [err, setErr] = useState(""), [sibuk, setSibuk] = useState(false);
-  const mulai = async () => { if (sibuk || !ambil) return; setErr(""); setSibuk(true); try { const p = ambil(); bangunkan(KOL); await tautkan(await p); toast("Akun Google sudah tertaut"); } catch (e) { if (!batal(e)) setErr(pesan(e)); } setSibuk(false); };
-  return html`<${LembarPenuhGoogle} judul="Tautkan akun Google" teks="Supaya akun lebih aman, masuk ke MuawanahQu sekarang memakai akun Google. Cukup ditautkan sekali." kecil="Pondok hanya menyimpan nama dan email Google Anda, dan hanya Admin yang melihatnya." err=${err} sibuk=${sibuk} siap=${!!ambil} onPilih=${mulai}>
-    ${adminKah() ? html`<button type="button" class="sd-keluar" onClick=${() => { _lewati = true; segarkanTampilan(); }}>Lewati dulu (khusus Admin)</button>` : null}
-    <button type="button" class="sd-keluar" onClick=${async () => { await L.keluarAkun(); nav.setUser(null); }}>Keluar</button></${LembarPenuhGoogle}>`;
-}
-
-// ---------- Admin: Pemakaian Akun → wajibkan Google. `sisa` = jumlah akun yang belum menautkan ----------
-export function AturWajib({ sisa }) {
-  const s = useSetelan(), d = useTautan(), [buka, setBuka] = useState(false), [tgl, setTgl] = useState(""), [sibuk, setSibuk] = useState(false), w = wajibMulai(s); if (!S.cloud || s === undefined) return null;
-  const simpan = async wajib => { if (sibuk) return; setSibuk(true);
-    try { await tulisDoc("setelanMasuk", "google", { wajib, mulai: wajib ? new Date(tgl + "T00:00:00+07:00").getTime() : 0, ts: Date.now(), oleh: pelaku() }); setBuka(false); toast(wajib ? "Kewajiban Google disimpan" : "Google tidak lagi diwajibkan"); }
-    catch (e) { toast(/permission/.test(String(e && e.code)) ? "Aturan database terbaru belum dipasang." : "Belum tersimpan. Periksa internet, lalu coba lagi.", "err"); } setSibuk(false); };
-  return html`<div class="group gg-atur"><button type="button" class="menu-row" onClick=${() => { setTgl(w ? ymdWib(w) : L.addDays(L.today(), 7)); setBuka(true); }}><span class="mr-ic blue"><${Icon} n="lock" s=${20} /></span><span class="mr-t">Wajib masuk dengan Google<small>${!w ? "Belum diwajibkan" : berlaku(s) ? `Berlaku sejak ${tglMulai(s)}` : `Mulai ${tglMulai(s)}`}</small></span><${Icon} n="right" s=${18} /></button></div>
-    <${Sheet} open=${buka} title="Wajib masuk dengan Google" onClose=${() => setBuka(false)}><div class="gg-lembar">
-      ${!d ? html`<p>Tautkan dulu akun Google Anda sendiri. Dengan begitu Anda sudah mencoba caranya dan tidak terkunci dari akun Admin.</p><${Btn} onClick=${() => { setBuka(false); setTimeout(() => nav.go("akunGoogle"), 60); }}>Tautkan akun saya</${Btn}>`
-        : html`<p>Mulai tanggal ini, ustadz dan wali yang belum menautkan akun Google diminta menautkannya sebelum bisa memakai aplikasi. Yang sudah tertaut tidak bisa lagi masuk hanya dengan kata sandi. Tamu juga harus masuk dengan akun Google.</p>
-        <p><b>${sisa} akun</b> belum menautkan.</p><label class="ti-l" for="gg-tgl">Mulai tanggal</label><input id="gg-tgl" class="in" type="date" value=${tgl} min=${L.today()} onInput=${e => setTgl(e.target.value)} />
-        <div class="mt12"><${Btn} disabled=${sibuk || !tgl} onClick=${() => simpan(true)}>${w ? "Simpan tanggal" : "Wajibkan"}</${Btn}></div>`}
-      ${w ? html`<div class="mt12"><${Btn} kind="danger" disabled=${sibuk} onClick=${() => simpan(false)}>Berhenti mewajibkan</${Btn}></div>` : null}</div></${Sheet}>`;
+    <span class="an-ic"><${LogoGoogle} /></span><span class="an-t"><b>Tautkan akun Google</b><small>Lain kali masuk tanpa mengetik kata sandi.</small></span>
+    <button type="button" class="an-x" aria-label="Nanti saja" onClick=${e => { e.stopPropagation(); tulis(KT, Date.now() + 30 * HARI); setTutup(true); }}><${Icon} n="x" s=${16} /></button></div>`;
 }

@@ -11,7 +11,7 @@ export const PRIVASI_HTML = `
 <li><b>Santri</b>: biodata, kontak wali, dan catatan pendidikan, pembinaan, dan kesehatan selama di pondok.</li>
 <li><b>Isian Anda</b>: misalnya kabar, komentar, saran, tanda tangan, dan konfirmasi infaq.</li>
 <li><b>Pemakaian aplikasi</b>: jenis HP, waktu dan menu yang dibuka, serta catatan bila terjadi kesalahan.</li>
-<li><b>Tamu</b>: nama dan email akun Google yang dipakai masuk, serta nama yang diisi sendiri.</li></ul>
+<li><b>Tamu</b>: menu umum bisa dibuka tanpa akun. Nama dan email hanya disimpan bila diisi sendiri atau masuk dengan akun Google.</li></ul>
 <h4>Penggunaan data</h4>
 <p>Data dipakai untuk pendidikan dan pembinaan santri, informasi kepada wali, dan menjalankan aplikasi. Data <b>tidak dijual dan tidak dipakai untuk iklan</b>.</p>
 <h4>Siapa yang bisa melihat</h4>
@@ -25,7 +25,7 @@ export const PRIVASI_HTML = `
 <h4>Penyimpanan dan keamanan</h4>
 <p>Data disimpan selama diperlukan untuk pendidikan dan arsip pondok, lalu dihapus. Akun dilindungi kata sandi, aksesnya dibatasi sesuai peran, dan koneksinya terenkripsi.</p>
 <h4 id="hapus-akun">Hak Anda dan penghapusan akun</h4>
-<p>Anda bisa meminta melihat, memperbaiki, atau <b>menghapus akun beserta datanya</b> lewat Admin pondok atau Tim IT Pondok. Permintaan diproses paling lambat 30 hari. Tamu bisa menghapus datanya sendiri di tab Pondok, bagian Data Anda.</p>
+<p>Anda bisa meminta melihat, memperbaiki, atau <b>menghapus akun beserta datanya</b> lewat Admin pondok atau Tim IT Pondok. Permintaan diproses paling lambat 30 hari. Tamu bisa menghapus datanya sendiri di tab Akun, bagian Akun Anda.</p>
 <h4>Kontak</h4>
 <p>Pondok Tahfidz Modern Kampung Qur'an Al Muawanah, Jl. Dewi Sartika, Banjar Sari 29, Metro Utara, Kota Metro, Lampung. Situs: <a href="https://www.muawanahqu.com">www.muawanahqu.com</a>. Di aplikasi: menu Akun → Bantuan.</p>
 <p>Bila kebijakan ini berubah, versi terbarunya ditampilkan di halaman ini.</p>`;

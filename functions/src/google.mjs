@@ -1,7 +1,6 @@
 // Masuk dengan akun Google untuk ustadz & wali. Akun Google hanya kunci tambahan: harus ditautkan dulu dari akun pondok yang sedang masuk.
 //   mk_googleMinta/<uid HP>/m/<id>  permintaan dari HP (panas | masuk | tautkan | ikat) berisi token Google; token dihapus setelah diperiksa
 //   mk_google/<pemilik>  { sub, email, nama, uid, ts, pakai, ikat? } (pemilik = id staf | w_<santri>), hanya ditulis server
-//   mk_googleAkun/<username>  { p: id staf }: dibaca aturan database saat Google diwajibkan (sandi saja ditolak bila sudah tertaut)
 // Satu akun Google boleh ditautkan ke beberapa akun pondok (dua anak, atau ustadz yang juga wali): saat masuk HP diminta memilih.
 import { FieldValue } from "firebase-admin/firestore";
 import { ikat, tolak, pemilikSesi, sesiUntuk } from "./sidik.mjs";
@@ -14,11 +13,9 @@ async function kenali(d, periksaToken, now) {
   if (!(now / 1000 - t.auth_time < BARU)) throw tolak("basi"); // harus baru saja memilih akun Google
   return { sub: String(sub), email: String(t.email).slice(0, 120), nama: String(t.name || "").slice(0, 80) };
 }
-const catatUsername = (db, u, p) => db.doc("mk_googleAkun/" + u).set({ p });
 async function tautkan({ db, uid, now, siapaGoogle }) {
   const siapa = await pemilikSesi(db, uid); if (!siapa) throw tolak("sesi"); const g = siapaGoogle;
   await db.doc("mk_google/" + siapa.pemilik).set({ ...g, uid, ts: now, pakai: now, ...(siapa.h ? { ikat: ikat(siapa.h, g.sub) } : {}) });
-  if (!siapa.pemilik.startsWith("w_")) await catatUsername(db, (await db.doc("mk_sesi/" + uid).get()).data().u, siapa.pemilik);
   return { ok: true, pemilik: siapa.pemilik, email: g.email };
 }
 async function masuk({ db, d, uid, now, siapaGoogle }) {
@@ -35,7 +32,6 @@ async function masuk({ db, d, uid, now, siapaGoogle }) {
     return { ok: true, pilih: await Promise.all(sah.map(async s => ({ pemilik: s.x.id, nama: await nama(s) }))) };
   }
   await db.doc("mk_sesi/" + uid).set({ ...pilih.sesi, ts: now }); await pilih.x.ref.update({ pakai: now, email: siapaGoogle.email });
-  if (pilih.sesi.u) await catatUsername(db, pilih.sesi.u, pilih.x.id); // username bisa berganti
   return { ok: true, pemilik: pilih.x.id };
 }
 // kata sandi diganti lalu masuk lagi di HP yang menautkan: tautannya disambungkan ke kata sandi yang berlaku

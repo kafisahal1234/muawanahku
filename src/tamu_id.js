@@ -9,7 +9,7 @@ import { html, nav, pasangPenjaga, Icon, Sheet, Btn, Confirm, useApp } from "./u
 import { S, toast, segarkanTampilan } from "./store.js";
 import { tulisDoc, hapusDoc, uidSaya, akunTamu } from "./cloud.js";
 import { gabungTamu } from "./tamu_gabung.js";
-import { caraMasuk, caraKini, googleAda, LogoGoogle, LembarPenuhGoogle, useSetelan, berlaku, batal } from "./google_akun.js";
+import { caraMasuk, caraKini, LogoGoogle } from "./google_akun.js";
 
 // id sama dengan golongan kuis
 export const GOL = [["anak", "Anak-anak"], ["remaja", "Remaja"], ["dewasa", "Dewasa"]];
@@ -74,26 +74,9 @@ const JUDUL_SIMPAN = () => (cara().google ? "Masuk dengan Google" : "Simpan perm
 export const tersimpan = () => { const a = baca(KA); return a ? a.email || "akun Anda" : ""; };
 
 // layar masuk: akun Google yang dipilih belum tertaut ke akun pondok, dan orangnya memilih lanjut sebagai tamu
-let _proses = false;
 export async function tamuDariGoogle(kred) {
-  _proses = true; try { const T = await akunTamu(); await T.googleDari(kred); const baru = await sinkron(T); kirimId(true); segarkanTampilan(); toast("Masuk sebagai tamu"); if (baru) setTimeout(() => location.reload(), 1200); }
+  try { const T = await akunTamu(); await T.googleDari(kred); const baru = await sinkron(T); kirimId(true); segarkanTampilan(); toast("Masuk sebagai tamu"); if (baru) setTimeout(() => location.reload(), 1200); }
   catch (e) { toast("Akun Google belum tersimpan. Coba lagi.", "err"); }
-  _proses = false; segarkanTampilan();
-}
-// ---------- tamu wajib masuk dengan Google (keputusan pengguna 29 Des 2026) ----------
-// Yang tetap terbuka: layar masuk akun pondok dan kebijakan privasi. Di aplikasi iPhone (Google menolak) dan sebelum aturan database dipasang: tidak ditahan.
-const TERBUKA = new Set(["masuk", "privasi"]);
-export function WajibTamu() {
-  useApp(); const s = useSetelan();
-  return tamuKah() && !_proses && berlaku(s) && googleAda() && !baca(KA) && !(nav.top && TERBUKA.has(nav.top.screen)) ? html`<${LayarTamu} />` : null;
-}
-function LayarTamu() {
-  const [T, setT] = useState(null), [sibuk, setSibuk] = useState(false), [err, setErr] = useState(""); useEffect(() => { akunTamu().then(setT).catch(e => setErr(pesan(e))); }, []);
-  const pilih = async () => { if (!T || sibuk) return; setErr(""); setSibuk(true);
-    try { await T.google(); const baru = await sinkron(T); kirimId(true); segarkanTampilan(); if (baru) setTimeout(() => location.reload(), 600); } catch (e) { if (!batal(e)) setErr(pesan(e)); setSibuk(false); } };
-  return html`<${LembarPenuhGoogle} judul="Masuk dengan Google" teks="Pilih akun Google Anda untuk membuka MuawanahQu. Cukup sekali di perangkat ini. Untuk anak, minta bantuan orang tua." kecil="Nama dan email Anda tercatat di Daftar Tamu, yang hanya dilihat Admin pondok." err=${err} sibuk=${sibuk} siap=${!!T} onPilih=${pilih}>
-    <button type="button" class="sd-keluar" onClick=${() => nav.go("masuk")}>Punya akun pondok? Masuk</button>
-    <button type="button" class="sd-keluar" onClick=${() => nav.go("privasi")}>Kebijakan Privasi</button></${LembarPenuhGoogle}>`;
 }
 // ---------- tampilan ----------
 export function LembarTamu() {
@@ -158,7 +141,7 @@ export function AjakSimpan() {
   return html`<section class="ps-ajak"><span class="ti-ic">${cara().google ? html`<${LogoGoogle} />` : html`<${Icon} n="shield" s=${26} w=${2} />`}</span><div><b>${JUDUL_SIMPAN()}</b><small>Kemajuan Anda tetap ada saat ganti HP</small></div>
     <button type="button" class="ps-b" onClick=${() => buka({ jenis: "simpan" })}>${cara().google ? "Masuk" : "Simpan"}</button><button type="button" class="ps-x" aria-label="Tutup" onClick=${() => { tulis(KT, Date.now()); segarkanTampilan(); }}><${Icon} n="x" s=${18} /></button></section>`;
 }
-// bagian "Data Anda" di tab Pondok
+// bagian "Akun Anda" di tab Akun
 export function DataTamu() {
   useApp(); const d = isi(), a = tersimpan(); if (!d) return bisaSimpan() && !a ? html`<div class="tmp-l"><button type="button" class="tm-baris" onClick=${() => buka({ jenis: cara().google ? "simpan" : "ambil" })}><${Icon} n=${cara().google ? "user" : "download"} s=${18} /><span>${cara().google ? "Masuk dengan Google" : "Ambil data yang pernah disimpan"}</span><${Icon} n="right" s=${16} /></button></div>` : null;
   return html`<div class="tmp-l"><button type="button" class="tm-baris" onClick=${ubahIdentitas}><${Icon} n="user" s=${18} /><span>${d.nama}</span><${Icon} n="edit" s=${16} /></button>
