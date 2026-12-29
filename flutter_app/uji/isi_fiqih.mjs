@@ -32,6 +32,7 @@ export async function isiFiqih({ akar, muat, json, tulis }) {
     if (m.vonis) j.vonis = m.vonis;
     if (m.indo && m.indo.length) j.indo = m.indo;
     if (m.tj) j.tj = m.tj;
+    j.kait = T.terkaitBank(m, 4).map(x => x.id);
     (perBab[m.bab] = perBab[m.bab] || {})[m.id] = j;
     return { id: m.id, bab: m.bab, sub: m.sub || "", t: m.t, r: m.ringkas || "", ...(m.beda ? { beda: 1 } : {}), ...(v ? { v: [v.nada, v.t] } : {}), ...(m.istilah ? { ist: m.istilah } : {}), ...(m.bank ? { bank: 1 } : {}), kt: B.kitabMasalah(m) };
   });
@@ -45,6 +46,11 @@ export async function isiFiqih({ akar, muat, json, tulis }) {
   const ix = T.indeksTanya(), m2 = x => Object.fromEntries(x);
   tulis("tanya", { kenal: [...P._kenal.keys()].join(" "), urut: [...P._kenal.values()], nama: [...P._nama].join(" "), gaul: m2(P.GAUL), ejaan: P.EJAAN.map(([r, g]) => [r.source, g]), tetap: m2(P.TETAP), awal: [P.AWAL_P.source, P.AWAL_T.source, P.AWAL_K.source],
     henti: [...P.HENTI].join(" "), ringan: [...P.RINGAN].join(" "), ungkap: m2(P._ungkap), varian: m2(P.VARIAN), bagian: m2(P.BAGIAN), beda: P.BEDA, aspek: P.ASPEK.map(([k, r]) => [k, r.source]), sin: Object.fromEntries([...T._sin].map(([k, s]) => [k, [...s]])),
-    soal: ix.l.map(e => ({ id: e.m.id, x: [...e.persis], f: e.f.map(m2), s: m2(e.soal), a: m2(e.semua), p: [...e.asp], i: [...e.isi], ...(e.m.mazhab ? { mz: 1 } : {}) })) });
+    soal: ix.l.map(e => ({ id: e.m.id, x: [...e.persis], n: [...e.inti], f: e.f.map(m2), s: m2(e.soal), a: m2(e.semua), p: [...e.asp], i: [...e.isi], ...(e.m.mazhab ? { mz: 1 } : {}) })) });
+  // acuan uji Flutter: pertanyaan contoh dijawab ulang dengan bank yang sama, supaya bertambahnya soal tidak dianggap galat
+  const fa = path.join(akar, "flutter_app/test/acuan_tanya.json"), ac = JSON.parse(fs.readFileSync(fa, "utf8"));
+  ac.dasar = Object.fromEntries(Object.keys(ac.dasar).map(w => [w, P.dasar(w)]));
+  ac.tanya = ac.tanya.map(([t, k]) => { const l = T.cariTanya(t, 5, k === 1); return [t, k, P.perbaiki(t, k === 1).teks, l.map(x => [x.m.id, +x.s.toFixed(4)]), [T.cocokDekat(l[0]), T.cocokTegas(l[0]), T.cocokTepat(l), T.cocokKira(l)].map(x => (x ? 1 : 0))]; });
+  fs.writeFileSync(fa, JSON.stringify(ac));
   return { ringkas, kosong, cariTanya: T.cariTanya, T, P };
 }

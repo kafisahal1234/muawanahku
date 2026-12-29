@@ -13,6 +13,7 @@ import 'layar_izin_guru.dart';
 import 'layar_nilai.dart';
 import 'layar_rekap.dart';
 import 'layar_silabus.dart';
+import 'silabus.dart';
 import 'lembar_absen.dart';
 import 'mutabaah.dart';
 import 'tema.dart';
@@ -136,7 +137,7 @@ class _LayarMapelState extends State<LayarMapel> with _Muat {
           Ubin(label: 'Absen Kelas', ikon: 'checksq', warna: 'blue', ketuk: () => buka(LayarPilihKelas(mapel: m.id))),
           Ubin(label: 'Jurnal Mengajar', ikon: 'bookopen', warna: 'green', angka: kosong, ketuk: () => buka(LayarJurnalPilih(mapel: m.id))),
           for (final (t, i, w) in const [
-            ('Silabus', 'layers', 'indigo'),
+            ('Silabus', 'file', 'indigo'),
             ('Input Nilai', 'edit', 'orange'),
             ('Rekap Kelas', 'chart', 'teal'),
             ('Izin Guru', 'briefcase', 'slate'),
@@ -158,7 +159,7 @@ class _LayarMapelState extends State<LayarMapel> with _Muat {
       if (m.kelas.isNotEmpty)
         DenganToko(
           kol: kolSilabus,
-          isi: (_) => Kartu(judul: 'Progres silabus', kanan: Text(L.labelSemester(), style: const TextStyle(fontSize: 12.5, color: Warna.redup)), anak: [
+          isi: (_) => Kartu(judul: 'Silabus kelas Anda', kanan: jumlahRevisi(m.id) == 0 ? null : Pil('${jumlahRevisi(m.id)} perlu diperbaiki', nada: 'red'), anak: [
             for (final k in m.kelas) KartuProgres(mapel: m.id, kelas: k, ketuk: () => buka(LayarSilabusEdit(mapel: m.id, kelas: k))),
           ]),
         ),
@@ -420,8 +421,7 @@ class LayarJurnal extends StatefulWidget {
 
 class _LayarJurnalState extends State<LayarJurnal> with _Muat {
   final materi = TextEditingController(), target = TextEditingController(), metode = TextEditingController(), catatan = TextEditingController();
-  final pilih = <String>{};
-  String capai = 'tuntas';
+  final per = <String, String>{}; // id materi silabus → ketercapaiannya
   bool menyimpan = false, terisi = false;
 
   @override
@@ -437,13 +437,13 @@ class _LayarJurnalState extends State<LayarJurnal> with _Muat {
     final d = ada;
     if (d == null || terisi) return; // jangan menimpa ketikan yang sedang berjalan
     terisi = true;
-    final dipilih = [for (final x in (d['silabus'] as List?) ?? const []) '$x'];
-    pilih.addAll(dipilih);
+    final dipilih = [for (final x in (d['silabus'] as List?) ?? const []) '$x'], capai = (d['capaiPer'] as Map?) ?? const {};
+    String isi(Object? a, Object? b) => '${a ?? ''}'.isNotEmpty ? '$a' : '${b ?? ''}'.isNotEmpty ? '$b' : 'tuntas';
+    per.addAll({for (final x in dipilih) x: isi(capai[x], d['capai'])});
     materi.text = dipilih.isEmpty ? '${d['materi'] ?? ''}' : (butir.isEmpty ? '${d['materi'] ?? ''}' : '${d['materiLain'] ?? ''}');
     target.text = '${d['target'] ?? ''}';
     metode.text = '${d['metode'] ?? ''}';
     catatan.text = '${d['catatanKelas'] ?? ''}';
-    if ('${d['capai'] ?? ''}'.isNotEmpty) capai = '${d['capai']}';
   }
 
   @override
@@ -457,8 +457,8 @@ class _LayarJurnalState extends State<LayarJurnal> with _Muat {
 
   Future<void> _simpan() async {
     final b = butir;
-    final dipilih = b.isEmpty ? pilih.toList() : [for (final x in b) if (pilih.contains('${x['id']}')) '${x['id']}'];
-    final gabung = [for (final x in b) if (pilih.contains('${x['id']}')) '${x['materi']}', if (materi.text.trim().isNotEmpty) materi.text.trim()].join('; ');
+    final dipilih = b.isEmpty ? per.keys.toList() : [for (final x in b) if (per.containsKey('${x['id']}')) '${x['id']}'];
+    final capaiPer = {for (final x in dipilih) x: per[x]!}, gabung = susunMateri(b, dipilih, materi.text);
     if (gabung.isEmpty) return pesan(context, b.isEmpty ? 'Materi wajib diisi' : 'Pilih materi dari silabus atau tulis materinya');
     setState(() => menyimpan = true);
     try {
@@ -467,7 +467,8 @@ class _LayarJurnalState extends State<LayarJurnal> with _Muat {
         'target': target.text.trim(),
         'materiLain': materi.text.trim(),
         'silabus': dipilih,
-        'capai': dipilih.isEmpty ? '' : capai,
+        'capaiPer': capaiPer,
+        'capai': ringkasCapai(capaiPer),
         'metode': metode.text.trim(),
         'catatanKelas': catatan.text.trim(),
       }, ket: 'Jurnal kelas ${widget.kelas} ${m!.nama} ${widget.tanggal}');
@@ -505,25 +506,24 @@ class _LayarJurnalState extends State<LayarJurnal> with _Muat {
     }
     final b = butir;
     return [
-      if (b.isNotEmpty)
-        Kartu(judul: 'Materi dari silabus', anak: [
-          for (final x in b)
-            BarisCentang(
-              key: Key('butir-${x['id']}'),
-              teks: '${x['materi']}',
-              ket: '${x['bab'] ?? ''}',
-              on: pilih.contains('${x['id']}'),
-              ketuk: () => setState(() => pilih.contains('${x['id']}') ? pilih.remove('${x['id']}') : pilih.add('${x['id']}')),
-            ),
-          if (pilih.isNotEmpty) ...[
-            const Text('Ketercapaian', style: TextStyle(fontWeight: FontWeight.w700)),
-            Wrap(spacing: 8, children: [
-              for (final (k, l) in const [('tuntas', 'Tuntas'), ('sebagian', 'Sebagian'), ('ulang', 'Diulang')]) ChoiceChip(label: Text(l), selected: capai == k, onSelected: (_) => setState(() => capai = k)),
-            ]),
-          ],
-        ]),
+      DenganToko(
+        kol: kolSilabus,
+        isi: (_) {
+          void silabus() => buka(LayarSilabusEdit(mapel: m.id, kelas: widget.kelas, smt: smtKode(widget.tanggal)));
+          return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Kartu(anak: [KartuProgres(mapel: m.id, kelas: widget.kelas, smt: smtKode(widget.tanggal), judul: 'Silabus kelas ${widget.kelas}', ketuk: silabus)]),
+            if (b.isEmpty) ...[
+              const Catatan('Silabus semester ini belum berisi materi.'),
+              if (bolehUbahSilabus(m.id, widget.kelas)) Align(alignment: Alignment.centerLeft, child: TextButton(onPressed: silabus, child: const Text('Buat silabus'))),
+            ] else
+              Kartu(judul: 'Materi yang diajarkan', anak: [
+                PilihButir(mapel: m.id, kelas: widget.kelas, tanggal: widget.tanggal, pilih: per, ubah: (v) => setState(() => per..clear()..addAll(v))),
+              ]),
+          ]);
+        },
+      ),
       Kartu(judul: 'Jurnal mengajar', anak: [
-        _isian(const Key('jurnal-materi'), materi, b.isEmpty ? 'Materi yang diajarkan' : 'Atau ketik materinya sendiri', 'Misal: Descriptive text'),
+        _isian(const Key('jurnal-materi'), materi, b.isEmpty ? 'Materi yang diajarkan' : 'Materi di luar silabus (boleh kosong)', 'Misal: Descriptive text'),
         _isian(const Key('jurnal-target'), target, 'Target untuk siswa', 'Misal: siswa mampu menyusun 1 paragraf', baris: 2),
         _isian(const Key('jurnal-metode'), metode, 'Metode (boleh kosong)', 'Misal: praktik, diskusi', maks: 80),
         _isian(const Key('jurnal-catatan'), catatan, 'Catatan kelas (boleh kosong, tanpa nama santri)', 'Keadaan kelas secara umum', maks: 160),

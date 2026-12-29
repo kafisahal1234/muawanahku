@@ -22,6 +22,7 @@ class _Soal {
   _Soal(Map m)
       : id = '${m['id']}',
         persis = {for (final x in m['x'] as List) '$x'},
+        inti = {for (final x in m['n'] as List) '$x'},
         f = [for (final x in m['f'] as List) _angka(x as Map)],
         soal = _angka(m['s'] as Map),
         semua = _angka(m['a'] as Map),
@@ -30,7 +31,7 @@ class _Soal {
         mazhab = m['mz'] == 1;
   static Map<String, double> _angka(Map m) => {for (final e in m.entries) '${e.key}': (e.value as num).toDouble()};
   final String id;
-  final Set<String> persis, asp, isi;
+  final Set<String> persis, inti, asp, isi;
   final List<Map<String, double>> f;
   final Map<String, double> soal, semua;
   final bool mazhab;
@@ -44,7 +45,7 @@ abstract final class Tanya {
   static late RegExp _awalP, _awalT, _awalK;
   static var _henti = <String>{}, _ringan = <String>{};
   static int _panjang = 1;
-  static final _df = <String, int>{};
+  static final _df = <String, int>{}, _pemilik = <String, _Soal?>{}; // null = inti kalimatnya dimiliki lebih dari satu soal
 
   static Future<void> muat() async {
     if (siap) return;
@@ -83,6 +84,9 @@ abstract final class Tanya {
     for (final e in _soal) {
       for (final k in e.semua.keys) {
         _df[k] = (_df[k] ?? 0) + 1;
+      }
+      for (final k in e.inti) {
+        _pemilik[k] = _pemilik.containsKey(k) ? null : e;
       }
     }
     siap = true;
@@ -417,6 +421,10 @@ abstract final class Tanya {
   // ---------- mencocokkan ----------
   static final _polos = RegExp(r'[^\p{L}\p{N}]+', unicode: true);
   static String _datar(String t) => t.toLowerCase().replaceAll(_polos, ' ').trim();
+
+  /// Inti kalimat: urutan kata dijaga dan hanya kata pengisi yang dibuang ("ustadz mau tanya, ikan mati dong" = "ikan mati").
+  static const _balik = {'tidak', 'bukan', 'belum', 'sudah', 'sebelum', 'setelah', 'sesudah', 'tanpa', 'lebih', 'habis', 'sampai', 'hingga', 'ke', 'dari', 'banyak', 'sedikit', 'semua'};
+  static String _inti(String t) => [for (final m in _az09.allMatches(rapi(t))) if (_balik.contains(m[0]) || !_henti.contains(m[0])) m[0]!].join(' ');
   static final _dekat = <String, Map<String, double>>{};
   static bool _lawan(String a, String b) => a != b && _kb(a).any(_kb(b).contains);
   static Map<String, double> _yangDekat(String k) {
@@ -471,6 +479,8 @@ abstract final class Tanya {
       return x;
     }
 
+    // satu kata hasil pembetulan ejaan belum cukup kuat ("tarot" bukan "tato")
+    final it = _inti(pb.teks), pas = _pemilik[_inti(q)] ?? (it.contains(' ') || pb.ganti.isEmpty ? _pemilik[it] : null);
     final out = <CocokSoal>[];
     for (final e in _soal) {
       var n = 0.0, kena = 0, dalam = 0;
@@ -529,11 +539,11 @@ abstract final class Tanya {
         if (punya.contains(y)) sj += g;
       });
       final asp = khusus.isEmpty ? (mintaHukum && !e.asp.contains('hukum') && e.asp.contains('cara') ? .93 : 1.0) : khusus.any(e.asp.contains) ? 1.04 : .88;
-      final sama = e.persis.contains(tulis) || e.persis.contains(rap);
+      final sama = e.persis.contains(tulis) || e.persis.contains(rap) || identical(e, pas);
       out.add(CocokSoal(
         id: e.id, c: c, p: sama ? 1 : p, t: fr, kurang: kurang, dalam: dalam, beda: beda, sama: sama, asp: asp, utama: pokok == null || !kurang.contains(pokok), n: nInti, ragu: pb.ragu,
         s: (sama ? 1.15 : (.45 * c + .55 * fr) * asp * (beda ? .45 : 1)) * (sj > 0 ? .89 + .11 * (sj / st) : .82),
-        jd: (st > 0 ? sj / st : 0) + (e.mazhab ? .1 : 0),
+        jd: (st > 0 ? sj / st : 0) + (e.mazhab ? .16 : 0),
       ));
     }
     final satu = ks.length == 1 && at.isEmpty && !out.any((x) => x.sama), nUmum = satu ? out.where((x) => x.jd > .25).length : 0;
