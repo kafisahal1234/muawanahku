@@ -955,3 +955,5 @@ v9.38 juga: menu **saling terhubung** — hasil Sambung Ayat → Al-Qur'an / taf
 **v22.3 (29 Des 2026)**, Muqaddimah Al-Jazariyah berhalaman cetak: 17 halaman, hal. 7-23, Dar Al-Mughni 2001 (Shamela 12093). Bait tidak pernah dipotong.
 
 **v22.4 (29 Des 2026)**, Ayyuhal Walad berhalaman cetak: 11 halaman, hal. 257-267, Majmu'ah Rasa'il Dar Al-Fikr 1416 H. Tanda lama dipindah di tahap 2 pasangGeser.
+
+**v22.5 (29 Des 2026)**, Bidayatul Hidayah berhalaman cetak: 46 halaman, hal. 25-70, Maktabah Madbuli 1993 (Shamela 12718). Lima kitab di bawah 50 halaman yang punya data cetak sudah selesai; Safinah dan lainnya tanpa data halaman tidak diubah.
