@@ -171,10 +171,13 @@ ThemeData temaAplikasi([bool gelap = false]) {
   final tema = ThemeData(
     useMaterial3: true,
     fontFamily: 'Inter',
+    fontFamilyFallback: const ['Naskh'],
     colorScheme: skema,
     scaffoldBackgroundColor: gelap ? const Color(0xFF0E1712) : const Color(0xFFF3F6F4),
     textTheme: TextTheme(bodyMedium: TextStyle(color: gelap ? const Color(0xFFE3EDE7) : const Color(0xFF0E1A13), fontSize: 15.5)),
     materialTapTargetSize: MaterialTapTargetSize.padded,
+    chipTheme: temaPil(gelap: gelap),
+    textButtonTheme: TextButtonThemeData(style: TextButton.styleFrom(textStyle: const TextStyle(fontFamily: 'Inter', fontSize: 14, letterSpacing: -.09, fontWeight: FontWeight.w700))),
     filledButtonTheme: gelap ? FilledButtonThemeData(style: FilledButton.styleFrom(backgroundColor: Warna.kepala, foregroundColor: Colors.white)) : null,
     bottomSheetTheme: BottomSheetThemeData(
       backgroundColor: lembar,
@@ -182,9 +185,40 @@ ThemeData temaAplikasi([bool gelap = false]) {
       showDragHandle: true,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(26))),
     ),
+    switchTheme: SwitchThemeData(
+      trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
+      trackColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? const Color(0xFF0E8F52) : (gelap ? const Color(0xFF3A4540) : const Color(0xFFD3DCD6))),
+      thumbColor: const WidgetStatePropertyAll(Colors.white),
+      thumbIcon: const WidgetStatePropertyAll(Icon(Icons.circle, size: 0, color: Colors.transparent)), // ibu jari tetap sama besar, seperti web
+    ),
     snackBarTheme: SnackBarThemeData(behavior: SnackBarBehavior.floating, backgroundColor: gelap ? const Color(0xFF2B3B32) : const Color(0xFF22302A), actionTextColor: Warna.teksEmas, contentTextStyle: gelap ? const TextStyle(color: Color(0xFFE3EDE7), fontFamily: 'Inter') : null),
   );
   return tema.copyWith(textTheme: _rapat(tema.textTheme), primaryTextTheme: _rapat(tema.primaryTextTheme));
+}
+
+/// Ciri kelompok layar yang berbeda dari bawaan, dibaca bagian bersama seperti pilihan berderet.
+class GayaRuang extends ThemeExtension<GayaRuang> {
+  const GayaRuang({this.pilihanHijau = false});
+  final bool pilihanHijau; // Fiqih, Kitab, Tajwid
+  @override
+  GayaRuang copyWith() => this;
+  @override
+  GayaRuang lerp(GayaRuang? lain, double t) => this;
+}
+
+/// Pil pilihan di web: yang dipilih hijau penuh dengan teks putih.
+ChipThemeData temaPil({required bool gelap, Color? dasar, Color? garis, Color? tinta, double sudut = 999}) {
+  final pilih = gelap ? const Color(0xFF1A7A55) : const Color(0xFF0B6B43);
+  final d = dasar ?? (gelap ? const Color(0xFF17221C) : Colors.white), g = garis ?? (gelap ? const Color(0xFF2B3B32) : const Color(0xFFD6E1DA));
+  return ChipThemeData(
+    showCheckmark: false,
+    color: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? pilih : d),
+    side: WidgetStateBorderSide.resolveWith((s) => BorderSide(color: s.contains(WidgetState.selected) ? pilih : g)),
+    labelStyle: TextStyle(fontFamily: 'Inter', fontSize: 13.5, letterSpacing: -.09, fontWeight: FontWeight.w600, color: WidgetStateColor.resolveWith((s) => s.contains(WidgetState.selected) ? Colors.white : tinta ?? (gelap ? const Color(0xFFE3EDE7) : const Color(0xFF0E1A13)))),
+    shape: sudut > 100 ? const StadiumBorder() : RoundedRectangleBorder(borderRadius: BorderRadius.circular(sudut)),
+    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+    surfaceTintColor: Colors.transparent,
+  );
 }
 
 /// Animasi dimatikan bila HP memakai "kurangi gerakan".

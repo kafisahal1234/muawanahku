@@ -132,7 +132,7 @@ class _LayarFasalKitabState extends State<LayarFasalKitab> {
             Padding(
               padding: const EdgeInsets.only(bottom: 14),
               child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                CircleAvatar(radius: 14, backgroundColor: WarnaQuran.tombol, child: Text('${x + 1}', textScaler: TextScaler.noScaling, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Colors.white))),
+                CircleAvatar(radius: 14, backgroundColor: WarnaQuran.hijau, child: Text('${x + 1}', textScaler: TextScaler.noScaling, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Colors.white))),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [

@@ -439,7 +439,7 @@ class _LayarBacaKitabState extends State<LayarBacaKitab> {
               padding: const EdgeInsets.symmetric(vertical: 7),
               decoration: BoxDecoration(color: mode == id ? w.isi : null, borderRadius: BorderRadius.circular(12)),
               child: Column(mainAxisSize: MainAxisSize.min, children: [
-                Icon(ikon, size: 22, color: f == null ? w.garis : mode == id || id == 'selesai' ? (w.gelap ? const Color(0xFF5CC79F) : WarnaQuran.tombol) : w.tinta),
+                Icon(ikon, size: 22, color: f == null ? w.garis : mode == id || id == 'selesai' ? (w.gelap ? const Color(0xFF5CC79F) : WarnaQuran.hijau) : w.tinta),
                 Text(t, maxLines: 1, textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.15), style: TextStyle(fontSize: 11.5, color: f == null ? w.redup : w.tinta)),
               ]),
             ),
@@ -588,7 +588,7 @@ class _BagianDepanState extends State<BagianDepan> {
           padding: const EdgeInsets.only(bottom: 8),
           child: Row(children: [
             Expanded(child: Text(t, style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: w.tinta))),
-            Text(ar, textDirection: TextDirection.rtl, style: const TextStyle(fontFamily: 'Naskh', fontSize: 19, color: WarnaQuran.emas)),
+            Text(ar, textDirection: TextDirection.rtl, style: const TextStyle(fontFamily: 'LPMQ', fontFamilyFallback: const ['Amiri', 'Naskh'], fontSize: 19, color: WarnaQuran.emas)),
           ]),
         );
     Widget para(String t) => Padding(padding: const EdgeInsets.only(bottom: 10), child: Text(t, style: TextStyle(fontSize: 15, height: 1.6, color: w.tinta)));
@@ -616,12 +616,12 @@ class _BagianDepanState extends State<BagianDepan> {
         ]),
       ),
       kotak([
-        Text(m.lengkapArab.isNotEmpty ? m.lengkapArab : m.ar, textAlign: TextAlign.center, textDirection: TextDirection.rtl, style: TextStyle(fontFamily: 'Naskh', fontSize: 25, height: 1.7, fontWeight: FontWeight.w700, color: w.tinta)),
+        Text(m.lengkapArab.isNotEmpty ? m.lengkapArab : m.ar, textAlign: TextAlign.center, textDirection: TextDirection.rtl, style: TextStyle(fontFamily: 'LPMQ', fontFamilyFallback: const ['Amiri', 'Naskh'], fontSize: 25, height: 1.7, fontWeight: FontWeight.w700, color: w.tinta)),
         Text(m.lengkapLatin.isNotEmpty ? m.lengkapLatin : m.judul, textAlign: TextAlign.center, style: TextStyle(fontSize: 16, height: 1.4, fontWeight: FontWeight.w600, color: w.tinta)),
         if (p != null) ...[
           const SizedBox(height: 14),
-          const Text('تأليف', textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Naskh', fontSize: 15, color: WarnaQuran.emas)),
-          Text(p.ar, textAlign: TextAlign.center, textDirection: TextDirection.rtl, style: TextStyle(fontFamily: 'Naskh', fontSize: 19, height: 1.6, color: w.tinta)),
+          const Text('تأليف', textAlign: TextAlign.center, style: TextStyle(fontFamily: 'LPMQ', fontFamilyFallback: const ['Amiri', 'Naskh'], fontSize: 15, color: WarnaQuran.emas)),
+          Text(p.ar, textAlign: TextAlign.center, textDirection: TextDirection.rtl, style: TextStyle(fontFamily: 'LPMQ', fontFamilyFallback: const ['Amiri', 'Naskh'], fontSize: 19, height: 1.6, color: w.tinta)),
           Text(p.nama, textAlign: TextAlign.center, style: TextStyle(fontSize: 14.5, color: w.redup)),
         ],
         const SizedBox(height: 14),
@@ -657,7 +657,7 @@ class _BagianDepanState extends State<BagianDepan> {
               child: Row(children: [
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    if (b.ar.isNotEmpty) Text(b.ar, textDirection: TextDirection.rtl, style: TextStyle(fontFamily: 'Naskh', fontSize: 18, height: 1.6, color: w.sorot)),
+                    if (b.ar.isNotEmpty) Text(b.ar, textDirection: TextDirection.rtl, style: TextStyle(fontFamily: 'LPMQ', fontFamilyFallback: const ['Amiri', 'Naskh'], fontSize: 18, height: 1.6, color: w.sorot)),
                     Text(b.judul, style: TextStyle(fontSize: 15, height: 1.35, fontWeight: FontWeight.w600, color: w.tinta)),
                   ]),
                 ),

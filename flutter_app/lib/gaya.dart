@@ -23,6 +23,14 @@ double atasKepala(BuildContext context, double minimal) {
   return isi > minimal ? isi : minimal;
 }
 
+/// Layar yang tampil sebagai tab bawah: judulnya besar dan tanpa tombol kembali, sama dengan web.
+class DalamTab extends InheritedWidget {
+  const DalamTab({super.key, required super.child});
+  static bool ya(BuildContext c) => c.getInheritedWidgetOfExactType<DalamTab>() != null;
+  @override
+  bool updateShouldNotify(DalamTab lama) => false;
+}
+
 class Kepala extends StatelessWidget {
   const Kepala({super.key, required this.judul, this.sub, this.bawah, this.bantuan, this.kanan});
   final Widget? kanan;
@@ -32,7 +40,9 @@ class Kepala extends StatelessWidget {
   final Widget? bawah;
 
   @override
-  Widget build(BuildContext context) => AnnotatedRegion(
+  Widget build(BuildContext context) {
+    final tab = DalamTab.ya(context);
+    return AnnotatedRegion(
         value: SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent),
         child: Container(
           width: double.infinity,
@@ -44,25 +54,25 @@ class Kepala extends StatelessWidget {
           ),
           child: Column(children: [
             ConstrainedBox(
-              constraints: BoxConstraints(minHeight: MediaQuery.paddingOf(context).top > 0 ? 46 : 50),
+              constraints: BoxConstraints(minHeight: tab ? 64 : MediaQuery.paddingOf(context).top > 0 ? 46 : 50),
               child: Row(children: [
-                const SizedBox(width: 8),
-                Material(
+                SizedBox(width: tab ? 20 : 8),
+                if (!tab) Material(
                   color: hijauTua,
                   shape: const CircleBorder(),
                   child: InkWell(
                     key: const Key('kembali'),
                     customBorder: const CircleBorder(),
                     onTap: () => Navigator.of(context).maybePop(),
-                    child: const SizedBox(width: 38, height: 38, child: Icon(Icons.chevron_left, color: Colors.white, size: 25, semanticLabel: 'Kembali')),
+                    child: const SizedBox(width: 40, height: 40, child: Icon(Icons.chevron_left, color: Colors.white, size: 24, semanticLabel: 'Kembali')),
                   ),
                 ),
-                const SizedBox(width: 10),
+                if (!tab) const SizedBox(width: 11),
                 Expanded(
                   child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(judul, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w700, height: 1.2)),
+                    Text(judul, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(color: Colors.white, fontSize: tab ? 27 : 19, letterSpacing: tab ? -.54 : -.2, fontWeight: FontWeight.w700, height: tab ? 1.35 : 1.25)),
                     if (sub != null)
-                      Text(sub!, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFFE3F2E9), fontSize: 12, fontWeight: FontWeight.w600)),
+                      Text(sub!, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFFE3F2E9), fontSize: 12.5, height: 1.3, fontWeight: FontWeight.w600)),
                   ]),
                 ),
                 if (kanan != null) kanan!,
@@ -71,6 +81,80 @@ class Kepala extends StatelessWidget {
               ]),
             ),
             if (bawah != null) bawah!,
+          ]),
+        ),
+      );
+  }
+}
+
+/// Nama bagian di atas kelompok baris (huruf besar kecil di web).
+class LabelBagian extends StatelessWidget {
+  const LabelBagian(this.teks, {super.key, this.ket});
+  final String teks;
+  final String? ket;
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.fromLTRB(6, 6, 6, 8),
+        child: Text.rich(
+          TextSpan(children: [
+            TextSpan(text: teks.toUpperCase()),
+            if (ket != null) TextSpan(text: ' · $ket', style: const TextStyle(letterSpacing: 0, fontWeight: FontWeight.w600, color: redup)),
+          ]),
+          style: TextStyle(fontSize: 12.5, height: 1.4, letterSpacing: .5, fontWeight: FontWeight.w700, color: ket != null ? hijauTeks : const Wt(0xFF5D6C64)),
+          semanticsLabel: ket == null ? teks : '$teks, $ket',
+        ),
+      );
+}
+
+/// Satu baris menu: kotak ikon berwarna penuh, judul, keterangan, panah.
+class BarisMenu extends StatelessWidget {
+  const BarisMenu({super.key, required this.ikon, required this.judul, this.ket, this.nada = '', this.ketuk, this.kanan});
+  final IconData ikon;
+  final String judul, nada;
+  final String? ket;
+  final VoidCallback? ketuk;
+  final Widget? kanan;
+
+  static const _w = {'blue': Color(0xFF1E59C6), 'gold': Color(0xFFB98008), 'teal': Color(0xFF0D7A70), 'purple': Color(0xFF6C3CD8), 'slate': Color(0xFF3D5468), 'red': Color(0xFFC63A2D)};
+
+  @override
+  Widget build(BuildContext context) => InkWell(
+        onTap: ketuk,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 59),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+            child: Row(children: [
+              Container(width: 36, height: 36, decoration: BoxDecoration(color: _w[nada] ?? hijau, borderRadius: BorderRadius.circular(11)), child: Icon(ikon, size: 20, color: Colors.white)),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(judul, style: const TextStyle(fontSize: 15.5, height: 1.35, fontWeight: FontWeight.w600)),
+                  if (ket != null && ket!.isNotEmpty) Text(ket!, style: const TextStyle(fontSize: 12.5, height: 1.4, fontWeight: FontWeight.w500, color: redup)),
+                ]),
+              ),
+              const SizedBox(width: 10),
+              kanan ?? const Icon(Icons.chevron_right, size: 18, color: Wt(0xFF9AB0A5)),
+            ]),
+          ),
+        ),
+      );
+}
+
+/// Kelompok baris dalam satu kotak putih bergaris; antarbaris diberi garis tipis.
+class GrupBaris extends StatelessWidget {
+  const GrupBaris(this.anak, {super.key, this.mulai = 64});
+  final List<Widget> anak;
+  final double mulai; // awal garis pemisah
+  @override
+  Widget build(BuildContext context) => Container(
+        margin: const EdgeInsets.only(bottom: 12),
+        decoration: BoxDecoration(color: Warna.kartu, borderRadius: BorderRadius.circular(18), border: Border.all(color: garis), boxShadow: const [BoxShadow(color: Color(0x0F0E281A), blurRadius: 6, offset: Offset(0, 2))]),
+        clipBehavior: Clip.antiAlias,
+        child: Material(
+          type: MaterialType.transparency,
+          child: Column(children: [
+            for (final (i, x) in anak.indexed) ...[if (i > 0) Divider(height: 1, thickness: 1, indent: mulai, color: Warna.garisTipis), x],
           ]),
         ),
       );

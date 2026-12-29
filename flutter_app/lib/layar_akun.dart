@@ -112,66 +112,98 @@ class _IsiAkunState extends State<IsiAkun> {
   Widget build(BuildContext context) {
     final p = widget.p, peran = p.peran, privat = pr?['privatKabar'] == true;
     void ke(Widget w) => buka<void>(context, w).then((_) => mounted ? setState(() {}) : null);
-    BarisDaftar b(IconData i, String t, String? ket, VoidCallback f, [String? kunci]) => BarisDaftar(key: kunci == null ? null : Key(kunci), ikon: i, judul: t, ket: ket, ketuk: f);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(14, 14, 14, 24),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Kartu(anak: [
-          Row(children: [
-            FotoAkun(id: p.wali ? 's_${p.id.substring(2)}' : p.id, nama: p.nama, ukuran: 60, lihat: true),
-            const SizedBox(width: 14),
-            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(p.wali ? 'Wali ${p.nama}' : p.nama, key: const Key('nama-akun'), style: const TextStyle(fontSize: 18, height: 1.3, fontWeight: FontWeight.w700)), Text(p.keterangan, style: const TextStyle(fontSize: 13.5, height: 1.4, color: Warna.redup))])),
+    BarisMenu b(IconData i, String t, String? ket, VoidCallback f, String nada, [String? kunci]) => BarisMenu(key: kunci == null ? null : Key(kunci), ikon: i, judul: t, ket: ket, ketuk: f, nada: nada);
+    final sidik = Kunci.aktif() ? 'Aktif di HP ini' : 'Dengan wajah atau sidik jari';
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      KepalaAkun(keluar: _keluar),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(12, 14, 12, 24),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Kartu(anak: [
+            Row(children: [
+              FotoAkun(id: p.wali ? 's_${p.id.substring(2)}' : p.id, nama: p.nama.replaceFirst(RegExp(r'^(Ust\.|Ustadz)\s*'), ''), ukuran: 58, lihat: true, cincin: const Color(0xCCE2A93B)),
+              const SizedBox(width: 13),
+              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(p.wali ? 'Wali ${p.nama}' : p.nama, key: const Key('nama-akun'), style: const TextStyle(fontSize: 16.5, height: 1.4, fontWeight: FontWeight.w700)), Text(p.keterangan, style: const TextStyle(fontSize: 12.5, height: 1.4, color: Warna.redup))])),
+            ]),
           ]),
-        ]),
-        // Admin: Data Infaq dan Riwayat perubahan cukup di Data Master (web v21.4)
-        if (!peran.contains('admin')) Kartu(anak: [
-          b(Icons.favorite_border, 'Infaq Pengembangan MuawanahQu', 'Sukarela, lewat QRIS', () => ke(LayarInfaq(wali: p.wali))),
-        ]),
-        Kartu(judul: 'Akun saya', anak: [
-          if (p.wali) ...[
-            b(Icons.person_outline, 'Profil Ananda', 'Biodata ananda', () => ke(const LayarBiodataAnanda()), 'akun-profil'),
-          ] else ...[
-            b(Icons.person_outline, 'Profil', pr == null || pr!.isEmpty ? 'Lengkapi biodata dan foto profil' : 'Biodata dan foto profil', () => ke(const LayarProfilSaya()), 'akun-profil'),
-            b(Icons.lock_outline, 'Keamanan', 'Username dan kata sandi', () => ke(const LayarKeamanan()), 'akun-keamanan'),
-          ],
-          b(Icons.fingerprint, 'Kunci aplikasi', Kunci.aktif() ? 'Aktif di HP ini' : 'Dengan wajah atau sidik jari', () => ke(const LayarKunci()), 'akun-kunci'),
-          b(Icons.notifications_none, 'Notifikasi', 'Pengingat dan info dari pondok', () => widget.buka('Notifikasi')),
-          if (p.wali) ...[
-            b(Icons.chat_outlined, 'Hubungi ustadz', 'Wali Asrama, para Wadir, Mudir, Admin', () => ke(const LayarKontakUstadz())),
-            b(Icons.edit_outlined, 'Saran untuk pondok', 'Dibaca langsung oleh Mudir dan Admin', () => ke(const LayarSaran()), 'akun-saran'),
-          ],
-          if (!p.wali && peran.any((r) => r != 'yayasan' && r != 'admin')) b(Icons.history, 'Riwayat input saya', 'Absen, setoran, dan catatan yang Anda input', () => ke(const LayarRiwayatSaya()), 'akun-riwayat'),
-          if (peran.any(peranTtd.contains)) b(Icons.draw_outlined, 'Tanda Tangan', 'Dipakai otomatis di rapor dan surat', () => ke(const LayarTtd()), 'akun-ttd'),
-        ]),
-        if (!p.wali)
-          Kartu(judul: 'Kabar', anak: [
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              value: privat,
-              onChanged: sibuk || pr == null ? null : _privat,
-              title: const Text('Sembunyikan dari wali', style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w600)),
-              subtitle: Text(privat ? 'Wali tidak melihat jabatan dan story Anda di Kabar.' : 'Wali bisa melihat jabatan dan story Anda di Kabar.', style: const TextStyle(fontSize: 13, color: Warna.redup)),
-            ),
+          // Admin: Data Infaq dan Riwayat perubahan cukup di Data Master (web v21.4)
+          if (!peran.contains('admin')) GrupBaris([b(Icons.favorite_border, 'Infaq Pengembangan MuawanahQu', 'Sukarela, lewat QRIS', () => ke(LayarInfaq(wali: p.wali)), 'green')]),
+          const LabelBagian('Akun saya'),
+          GrupBaris([
+            if (p.wali)
+              b(Icons.person_outline, 'Profil Ananda', 'Biodata ananda', () => ke(const LayarBiodataAnanda()), 'green', 'akun-profil')
+            else ...[
+              b(Icons.person_outline, 'Profil', pr == null || pr!.isEmpty ? 'Lengkapi biodata dan foto profil' : 'Biodata dan foto profil', () => ke(const LayarProfilSaya()), 'green', 'akun-profil'),
+              b(Icons.lock_outline, 'Keamanan', 'Username dan kata sandi', () => ke(const LayarKeamanan()), 'blue', 'akun-keamanan'),
+            ],
+            b(Icons.fingerprint, 'Kunci aplikasi', sidik, () => ke(const LayarKunci()), p.wali ? 'blue' : 'teal', 'akun-kunci'),
+            b(Icons.notifications_none, 'Notifikasi', 'Pengingat dan info dari pondok', () => widget.buka('Notifikasi'), 'gold'),
+            if (p.wali) ...[
+              b(Icons.chat_outlined, 'Hubungi ustadz', 'Wali Asrama, para Wadir, Mudir, Admin', () => ke(const LayarKontakUstadz()), 'teal'),
+              b(Icons.edit_outlined, 'Saran untuk pondok', 'Dibaca langsung oleh Mudir dan Admin', () => ke(const LayarSaran()), 'green', 'akun-saran'),
+            ],
+            if (!p.wali && !p.tab.contains('Riwayat') && peran.any((r) => r != 'yayasan' && r != 'admin')) b(Icons.history, 'Riwayat input saya', 'Absen, setoran, dan catatan yang Anda input', () => ke(const LayarRiwayatSaya()), 'slate', 'akun-riwayat'),
+            if (peran.any(peranTtd.contains)) b(Icons.draw_outlined, 'Tanda Tangan', 'Dipakai otomatis di rapor dan surat', () => ke(const LayarTtd()), 'purple', 'akun-ttd'),
           ]),
-        if (KabarData.akunSembunyi.isNotEmpty) Kartu(anak: [b(Icons.visibility_off_outlined, 'Akun yang disembunyikan', '${KabarData.akunSembunyi.length} akun, komentar dan story-nya tidak tampil', () => ke(const LayarAkunSembunyi()))]),
-        if (!p.wali && !peran.contains('admin')) Kartu(anak: [b(Icons.assignment_outlined, 'Riwayat perubahan data', 'Siapa mengubah data apa dan kapan', () => ke(const LayarLogPerubahan())), if (bolehUnduhData()) b(Icons.download_outlined, 'Unduh data ke Excel', 'Santri, hafalan, nilai, dan lainnya', () => ke(const LayarUnduhData()), 'akun-unduh')]),
-        Kartu(judul: 'Tampilan & bahasa', anak: [
-          b(Tema.gelap ? Icons.dark_mode_outlined : Icons.light_mode_outlined, 'Tema', pilihanTema.firstWhere((x) => x.$1 == Tema.pilihan.value, orElse: () => pilihanTema.first).$3, _tema, 'akun-tema'),
-          ValueListenableBuilder(valueListenable: AturHuruf.nilai, builder: (_, v, __) => b(Icons.format_size, 'Ukuran huruf', ukuranHuruf.firstWhere((u) => u.$1 == v, orElse: () => ukuranHuruf.first).$2, _ukuran, 'akun-huruf')),
-          b(Icons.language, 'Bahasa', namaBahasa(), () => lembarBahasa(context, 'Akun'), 'akun-bahasa'),
+          if (!p.wali) ...[
+            const LabelBagian('Kabar'),
+            GrupBaris([
+              BarisMenu(
+                ikon: privat ? Icons.lock_outline : Icons.visibility_outlined,
+                nada: privat ? 'slate' : 'green',
+                judul: 'Sembunyikan dari wali',
+                ket: privat ? 'Wali tidak melihat jabatan dan story Anda di Kabar.' : 'Wali bisa melihat jabatan dan story Anda di Kabar.',
+                kanan: Switch(value: privat, onChanged: sibuk || pr == null ? null : _privat),
+              ),
+            ]),
+          ],
+          if (KabarData.akunSembunyi.isNotEmpty) GrupBaris([b(Icons.visibility_off_outlined, 'Akun yang disembunyikan', '${KabarData.akunSembunyi.length} akun, komentar dan story-nya tidak tampil', () => ke(const LayarAkunSembunyi()), 'slate')]),
+          if (!p.wali && !peran.contains('admin'))
+            GrupBaris([
+              b(Icons.assignment_outlined, 'Riwayat perubahan data', 'Siapa mengubah data apa dan kapan', () => ke(const LayarLogPerubahan()), 'gold'),
+              if (bolehUnduhData()) b(Icons.download_outlined, 'Unduh data ke Excel', 'Santri, hafalan, nilai, dan lainnya', () => ke(const LayarUnduhData()), 'green', 'akun-unduh'),
+            ]),
+          const LabelBagian('Tampilan & bahasa'),
+          GrupBaris([
+            b(Tema.gelap ? Icons.dark_mode_outlined : Icons.light_mode_outlined, 'Tema', pilihanTema.firstWhere((x) => x.$1 == Tema.pilihan.value, orElse: () => pilihanTema.first).$3, _tema, 'green', 'akun-tema'),
+            ValueListenableBuilder(valueListenable: AturHuruf.nilai, builder: (_, v, __) => b(Icons.visibility_outlined, 'Ukuran huruf', ukuranHuruf.firstWhere((u) => u.$1 == v, orElse: () => ukuranHuruf.first).$2, _ukuran, 'green', 'akun-huruf')),
+            b(Icons.language, 'Bahasa', namaBahasa(), () => lembarBahasa(context, 'Akun'), 'teal', 'akun-bahasa'),
+          ]),
+          const LabelBagian('Informasi'),
+          GrupBaris([
+            b(Icons.menu_book_outlined, 'Info Pondok', p.wali ? 'Aturan dan informasi untuk santri' : 'Aturan, SOP, dan informasi pondok', () => widget.buka('Info Pondok'), 'slate', 'akun-dokumen'),
+            b(Icons.campaign_outlined, 'Pengumuman', 'Dari Admin dan Mudir', () => ke(const LayarPengumuman()), 'gold', 'akun-pengumuman'),
+            b(Icons.help_outline, 'Bantuan', 'Kontak Tim IT dan pertanyaan umum', () => ke(const LayarBantuan()), 'teal', 'akun-bantuan'),
+            b(Icons.grid_view, 'Lainnya', 'Penilaian, yang baru, penyimpanan, privasi, tentang', () => ke(const LayarAkunLainnya()), 'slate', 'akun-lainnya'),
+          ]),
+          GrupBaris([BarisMenu(key: const Key('keluar'), ikon: Icons.logout, nada: 'red', judul: 'Keluar', ketuk: _keluar)]),
+          const SizedBox(height: 4),
+          const Text("MuawanahQu $versiHp · Pondok Tahfidz Modern Kampung Qur'an Al Muawanah", textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, height: 1.5, color: Warna.redup)),
         ]),
-        Kartu(judul: 'Informasi', anak: [
-          b(Icons.menu_book_outlined, 'Info Pondok', p.wali ? 'Aturan dan informasi untuk santri' : 'Aturan, SOP, dan informasi pondok', () => widget.buka('Info Pondok'), 'akun-dokumen'),
-          b(Icons.campaign_outlined, 'Pengumuman', 'Dari Admin dan Mudir', () => ke(const LayarPengumuman()), 'akun-pengumuman'),
-          b(Icons.help_outline, 'Bantuan', 'Kontak Tim IT dan pertanyaan umum', () => ke(const LayarBantuan()), 'akun-bantuan'),
-          b(Icons.grid_view, 'Lainnya', 'Penilaian, yang baru, penyimpanan, privasi, tentang', () => ke(const LayarAkunLainnya()), 'akun-lainnya'),
-        ]),
-        OutlinedButton.icon(key: const Key('keluar'), style: OutlinedButton.styleFrom(foregroundColor: Warna.merah, minimumSize: const Size.fromHeight(52)), onPressed: _keluar, icon: const Icon(Icons.logout), label: const Text('Keluar')),
-        const SizedBox(height: 14),
-        const Text("MuawanahQu $versiHp\nPondok Tahfidz Modern Kampung Qur'an Al Muawanah", textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, height: 1.5, color: Warna.redup)),
-      ]),
-    );
+      ),
+    ]);
   }
+}
+
+/// Kepala tab Akun: judul besar dan tombol Keluar.
+class KepalaAkun extends StatelessWidget {
+  const KepalaAkun({super.key, required this.keluar});
+  final VoidCallback keluar;
+  @override
+  Widget build(BuildContext context) => DalamTab(
+        child: Kepala(
+          judul: 'Akun',
+          kanan: Padding(
+            padding: const EdgeInsets.only(right: 6),
+            child: TextButton.icon(
+              onPressed: keluar,
+              style: TextButton.styleFrom(backgroundColor: const Color(0xFFFFF3F1), foregroundColor: const Color(0xFFB42318), side: const BorderSide(color: Color(0xFFF3C9C4)), shape: const StadiumBorder(), padding: const EdgeInsets.symmetric(horizontal: 14), minimumSize: const Size(0, 36)),
+              icon: const Icon(Icons.logout, size: 18, color: Color(0xFFB42318)),
+              label: const Text('Keluar', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: Color(0xFFB42318))),
+            ),
+          ),
+        ),
+      );
 }
 
 class LayarAkunLainnya extends StatelessWidget {
@@ -181,16 +213,16 @@ class LayarAkunLainnya extends StatelessWidget {
         judul: 'Lainnya',
         kol: const [],
         isi: (context) => [
-          Kartu(anak: [
-            for (final (i, t, k, w) in <(IconData, String, String?, Widget)>[
-              (Icons.sd_storage_outlined, 'Penyimpanan HP', 'Kosongkan isi dan suara yang tersimpan', const LayarPenyimpanan()),
-              (Icons.star_outline, 'Beri penilaian', 'Bintang 1 sampai 5 dan ulasan', const LayarUlasan()),
-              (Icons.auto_awesome_outlined, 'Yang baru di aplikasi', 'Ringkasan setiap pembaruan', const LayarYangBaru()),
-              (Icons.shield_outlined, 'Kebijakan Privasi', null, const LayarPrivasi()),
-              (Icons.info_outline, 'Tentang aplikasi', versiHp, const LayarTentang()),
-              (Icons.person_remove_outlined, 'Hapus akun', 'Kirim permintaan ke Admin', const LayarHapusAkun()),
+          GrupBaris([
+            for (final (i, t, k, w, n) in <(IconData, String, String?, Widget, String)>[
+              (Icons.sd_storage_outlined, 'Penyimpanan HP', 'Kosongkan isi dan suara yang tersimpan', const LayarPenyimpanan(), 'blue'),
+              (Icons.star_outline, 'Beri penilaian', 'Bintang 1 sampai 5 dan ulasan', const LayarUlasan(), 'gold'),
+              (Icons.auto_awesome_outlined, 'Yang baru di aplikasi', 'Ringkasan setiap pembaruan', const LayarYangBaru(), 'green'),
+              (Icons.shield_outlined, 'Kebijakan Privasi', null, const LayarPrivasi(), 'purple'),
+              (Icons.info_outline, 'Tentang aplikasi', versiHp, const LayarTentang(), 'slate'),
+              (Icons.person_remove_outlined, 'Hapus akun', 'Kirim permintaan ke Admin', const LayarHapusAkun(), 'red'),
             ])
-              BarisDaftar(ikon: i, judul: t, ket: k, ketuk: () => buka<void>(context, w)),
+              BarisMenu(ikon: i, judul: t, ket: k, nada: n, ketuk: () => buka<void>(context, w)),
           ]),
         ],
       );
@@ -547,7 +579,7 @@ class _LayarRiwayatSayaState extends State<LayarRiwayatSaya> {
 
   @override
   Widget build(BuildContext context) => LayarData(
-        judul: 'Riwayat input saya',
+        judul: 'Riwayat',
         kol: const [...kolInduk, ..._kol],
         sub: () => 'Ketuk untuk mengubah atau menghapus',
         kunciIsi: const Key('riwayat-saya'),

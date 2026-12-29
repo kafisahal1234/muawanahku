@@ -144,6 +144,21 @@ class _LayarUtamaState extends State<LayarUtama> {
     return (pilih.isEmpty ? semua : pilih).take(maks).toList();
   }
 
+  /// Tab selain Beranda dan Akun tampil di tempatnya, dengan tab bawah tetap terlihat.
+  Widget? _layarTab(String t) => switch (t) {
+        'Kabar' => const LayarKabar(),
+        'Cari' => LayarCari(bukaMenu: _buka),
+        'Riwayat' when !widget.p.wali => const LayarRiwayatSaya(),
+        'Hafalan' when widget.p.wali => const LayarHafalanAnanda(),
+        'Ananda' when widget.p.wali => const LayarAnanda(),
+        'Pantauan' when !widget.p.wali => const LayarPantauan(),
+        'Kalender' when !widget.p.wali => const LayarKalender(),
+        'Data Master' when !widget.p.wali => const LayarMaster(),
+        'Tim' when !widget.p.wali => const LayarTim(),
+        'Daftar Akun' when !widget.p.wali => const LayarDaftarAkun(),
+        _ => null,
+      };
+
   void _belum(String nama) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => LayarBelumDipindah(nama: nama)));
 
   void _buka(String menu) {
@@ -330,13 +345,18 @@ class _LayarUtamaState extends State<LayarUtama> {
   @override
   Widget build(BuildContext context) {
     final p = widget.p;
-    final beranda = tab != 'Akun';
-    return AnnotatedRegion(
+    final beranda = tab == 'Beranda', layarTab = _layarTab(tab), mengetik = layarTab != null && MediaQuery.viewInsetsOf(context).bottom > 0;
+    return PopScope(
+      canPop: tab == 'Beranda',
+      onPopInvokedWithResult: (sudah, _) {
+        if (!sudah) _pilihTab('Beranda');
+      },
+      child: AnnotatedRegion(
       value: SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent),
       child: Scaffold(
-        backgroundColor: Tema.gelap ? const Color(0xFF111B16) : Colors.white,
+        backgroundColor: Tema.gelap ? const Color(0xFF111B16) : beranda ? Colors.white : const Color(0xFFF3F6F4),
         extendBody: true, // isi lewat di belakang tab bawah yang mengambang
-        body: Builder(builder: (context) => Stack(children: [
+        body: layarTab != null ? DalamTab(child: KeyedSubtree(key: ValueKey('isi-$tab'), child: layarTab)) : Builder(builder: (context) => Stack(children: [
           NotificationListener<ScrollUpdateNotification>(
             onNotification: (n) {
               if (n.metrics.axis != Axis.vertical) return false;
@@ -362,18 +382,21 @@ class _LayarUtamaState extends State<LayarUtama> {
               buka: () => gulir.animateTo(0, duration: const Duration(milliseconds: 300), curve: Curves.easeOut),
             )),
         ])),
-        bottomNavigationBar: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        bottomNavigationBar: mengetik ? null : Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           if (beranda) PitaPemberi(buka: _infaq),
           if (beranda && !p.wali && isi != null && isi!.tugas.isNotEmpty) BilahTugas(tugas: isi!.tugas, kini: Data.sekarang(), ketuk: _tugas),
           const MurottalKecil(),
-          TabBawah(tab: p.tab, aktif: tab, pilih: _pilihTab, titik: kabarBaru ? 'Kabar' : ''),
+          TabBawah(tab: p.tab, aktif: tab, pilih: _pilihTab, titik: kabarBaru && tab != 'Kabar' ? 'Kabar' : ''),
         ]),
       ),
-    );
+    ));
   }
 
   void _pilihTab(String t) {
-    if (t != 'Beranda' && t != 'Akun') return const ['Hafalan', 'Ananda', 'Pantauan', 'Kalender', 'Data Master', 'Tim', 'Daftar Akun', 'Cari', 'Riwayat', 'Kabar'].contains(t) ? _buka(t) : _belum(t);
+    if (t != 'Beranda' && t != 'Akun' && _layarTab(t) == null) return _belum(t);
+    if (t == tab && t == 'Kabar') KabarData.muat(ulang: true);
+    if (t == 'Beranda' && tab != 'Beranda' && !widget.p.wali) _muatBeranda();
+    if (t == 'Kabar') kabarBaru = false;
     setState(() {
       tab = t;
       ringkasKepala = false;
@@ -452,14 +475,7 @@ class _LayarUtamaState extends State<LayarUtama> {
     ];
   }
 
-  List<Widget> _akun(Pengguna p) => [
-        Container(
-          padding: const EdgeInsets.only(bottom: 12),
-          decoration: const BoxDecoration(color: hijau, borderRadius: BorderRadius.vertical(bottom: Radius.circular(30))),
-          child: BarisKepala(p: p, buka: _buka),
-        ),
-        IsiAkun(p: p, keluar: widget.keluar, buka: _buka),
-      ];
+  List<Widget> _akun(Pengguna p) => [IsiAkun(p: p, keluar: widget.keluar, buka: _buka)];
 }
 
 class LayarBelumDipindah extends StatelessWidget {

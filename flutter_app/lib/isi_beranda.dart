@@ -3,13 +3,12 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import 'beranda.dart';
 import 'data_web.dart';
+import 'ikon.dart' show LukisGaris;
 import 'material.dart';
 import 'menu.dart';
 import 'tema.dart';
 
-String ikonTab(String n) => '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="${ikonGaris[n]}" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-
-Widget ikonGarisSvg(String n, double ukuran, Color warna) => SvgPicture.string(ikonTab(n), width: ukuran, height: ukuran, colorFilter: ColorFilter.mode(warna, BlendMode.srcIn));
+Widget ikonGarisSvg(String n, double ukuran, Color warna) => SizedBox.square(dimension: ukuran, child: CustomPaint(painter: LukisGaris(n, warna)));
 
 /// Pita pemisah antarbagian.
 const pemisahBagian = PemisahBagian();

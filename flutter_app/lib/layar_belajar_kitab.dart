@@ -202,17 +202,17 @@ class AjakBelajar extends StatelessWidget {
   Widget build(BuildContext context) => ListenableBuilder(
         listenable: AturKitab.berubah,
         builder: (context, _) {
-          final w = WarnaQuran.dari(context, AturKitab.tema), l = [for (final m in bisa(hanya)) if (AturKitab.targetBelajar(m.k) > 0) m];
+          final w = WarnaQuran.dari(context, AturKitab.tema).gelap ? WarnaQuran.belajarMalam : WarnaQuran.belajar, l = [for (final m in bisa(hanya)) if (AturKitab.targetBelajar(m.k) > 0) m];
           return Material(
-            color: WarnaQuran.emas.withValues(alpha: .14),
-            borderRadius: BorderRadius.circular(18),
+            color: w.isi,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: BorderSide(color: w.garis)),
             clipBehavior: Clip.antiAlias,
             child: Column(children: [
               for (final m in l.take(3)) BarisKitab(m, w: w, sub: 'Sedang dipelajari, ${AturKitab.targetBelajar(m.k)} ${m.satuan} sehari', ketuk: () => buka(context, LayarBelajarKitab(k: m.k))),
               if (l.isEmpty)
                 ListTile(
                   key: const Key('ajak-belajar'),
-                  leading: Icon(Icons.track_changes, color: w.sorot, size: 28),
+                  leading: Container(width: 42, height: 42, decoration: BoxDecoration(color: w.gelap ? const Color(0xFF3A2E17) : const Color(0xFFFCEFD3), borderRadius: BorderRadius.circular(12)), child: Icon(Icons.track_changes, color: w.sorot, size: 21)),
                   title: Text('Belajar kitab tiap hari', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: w.tinta)),
                   subtitle: Text('Target baca harian dan kuis singkat tiap bagian', style: TextStyle(color: w.redup)),
                   trailing: Icon(Icons.chevron_right, color: w.redup),
@@ -298,7 +298,7 @@ class _LayarBelajarKitabState extends State<LayarBelajarKitab> {
               if (i > 0) ...[
                 const SizedBox(height: 12),
                 for (final (v, t) in [(0, 'Mulai dari awal kitab'), (i, 'Mulai dari terakhir dibaca')])
-                  ListTile(contentPadding: EdgeInsets.zero, leading: Icon(dari == v ? Icons.radio_button_checked : Icons.radio_button_off, color: dari == v ? WarnaQuran.tombol : w.redup), title: Text(t, style: TextStyle(color: w.tinta)), subtitle: Text(hal[v].judul, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: w.redup)), onTap: () => setState(() => dari = v)),
+                  ListTile(contentPadding: EdgeInsets.zero, leading: Icon(dari == v ? Icons.radio_button_checked : Icons.radio_button_off, color: dari == v ? WarnaQuran.hijau : w.redup), title: Text(t, style: TextStyle(color: w.tinta)), subtitle: Text(hal[v].judul, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: w.redup)), onTap: () => setState(() => dari = v)),
               ],
               const SizedBox(height: 14),
               FilledButton(key: const Key('mulai-belajar'), onPressed: () => AturKitab.mulaiBelajar(k, target, hal[dari].n), child: const Text('Mulai belajar')),
@@ -336,7 +336,7 @@ class _LayarBelajarKitabState extends State<LayarBelajarKitab> {
                           width: 34,
                           height: 34,
                           alignment: Alignment.center,
-                          decoration: BoxDecoration(shape: BoxShape.circle, color: d.n >= r.target ? WarnaQuran.tombol : d.n > 0 ? WarnaQuran.emas.withValues(alpha: .35) : w.garis, border: d.ini ? Border.all(color: w.sorot, width: 2) : null),
+                          decoration: BoxDecoration(shape: BoxShape.circle, color: d.n >= r.target ? WarnaQuran.hijau : d.n > 0 ? WarnaQuran.emas.withValues(alpha: .35) : w.garis, border: d.ini ? Border.all(color: w.sorot, width: 2) : null),
                           child: Text(d.n > 0 ? '${d.n}' : '', textScaler: TextScaler.noScaling, style: TextStyle(fontWeight: FontWeight.w700, color: d.n >= r.target ? Colors.white : w.tinta)),
                         ),
                         const SizedBox(height: 4),
@@ -349,7 +349,7 @@ class _LayarBelajarKitabState extends State<LayarBelajarKitab> {
             _kotak(w, [
               Text('${r.sudah} dari ${hal.length} ${km.satuan} sudah dibaca', style: TextStyle(fontWeight: FontWeight.w600, color: w.tinta)),
               const SizedBox(height: 8),
-              ClipRRect(borderRadius: BorderRadius.circular(6), child: LinearProgressIndicator(value: r.sudah / hal.length, minHeight: 6, color: WarnaQuran.tombol, backgroundColor: w.garis)),
+              ClipRRect(borderRadius: BorderRadius.circular(6), child: LinearProgressIndicator(value: r.sudah / hal.length, minHeight: 6, color: WarnaQuran.hijau, backgroundColor: w.garis)),
               if (atur) ...[
                 const SizedBox(height: 12),
                 _pilihTarget(r.target, km, (v) {

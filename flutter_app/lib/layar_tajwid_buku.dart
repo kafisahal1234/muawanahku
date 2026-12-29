@@ -95,7 +95,7 @@ class LayarTemaTajwid extends StatelessWidget {
               wadahFiqih(w, [
                 for (final (n, r) in ref.indexed)
                   if (Tajwid.ebookDari(r.ebook) case final m)
-                    ListTile(leading: CircleAvatar(radius: 16, backgroundColor: m?.warna ?? WarnaQuran.tombol, child: Text('${n + 1}', textScaler: TextScaler.noScaling, style: const TextStyle(fontSize: 14, color: Colors.white))), title: Text(r.label.isNotEmpty ? r.label : 'Bait ${r.bait}', style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w600, color: w.tinta)), subtitle: Text(m?.judul ?? 'Muqaddimah Al-Jazariyah', style: TextStyle(fontSize: 13, color: w.redup)), trailing: Icon(Icons.chevron_right, color: w.redup), onTap: () => bukaRujuk(r)),
+                    ListTile(leading: CircleAvatar(radius: 16, backgroundColor: m?.warna ?? WarnaQuran.hijau, child: Text('${n + 1}', textScaler: TextScaler.noScaling, style: const TextStyle(fontSize: 14, color: Colors.white))), title: Text(r.label.isNotEmpty ? r.label : 'Bait ${r.bait}', style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w600, color: w.tinta)), subtitle: Text(m?.judul ?? 'Muqaddimah Al-Jazariyah', style: TextStyle(fontSize: 13, color: w.redup)), trailing: Icon(Icons.chevron_right, color: w.redup), onTap: () => bukaRujuk(r)),
               ]),
             ],
             if (ke.isNotEmpty) ...[
@@ -236,7 +236,7 @@ class _LayarBacaHalamanState extends State<LayarBacaHalaman> {
     if (b['g'] case final g?) return kotakTajwid(w, [PosisiMulut(titik: g is List ? [for (final x in g) '$x'] : ['$g'], w: w, judul: 'Gambar tempat keluarnya')]);
     if (b['ph'] != null) return switch (Tajwid.hurufTitik['h-${b['ph']}']) { final t? => kotakTajwid(w, [PosisiMulut(titik: [t], w: w)]), _ => const SizedBox.shrink() };
     if (b['peta'] != null) return kotakTajwid(w, [const Center(child: SizedBox(width: 250, height: 270, child: PenampangKepala(label: 'Peta makhraj'))), Text(kreditPenampang, style: TextStyle(fontSize: 11.5, color: w.redup))]);
-    if (b['ingat'] != null) return kotakTajwid(w, [_teks('${b['ingat']}', w)], warna: WarnaQuran.tombol.withValues(alpha: .13));
+    if (b['ingat'] != null) return kotakTajwid(w, [_teks('${b['ingat']}', w)], warna: WarnaQuran.hijau.withValues(alpha: .13));
     if (b['awas'] != null) return kotakTajwid(w, judul: 'Kesalahan yang sering terjadi', warna: const Color(0xFFD0563F).withValues(alpha: .1), nada: w.gelap ? const Color(0xFFF0A492) : const Color(0xFFB3402E), [for (final x in l('awas')) _butir(x, w)]);
     if (b['sifat'] != null) return kotakTajwid(w, [for (final x in l('sifat')) if (Tajwid.sifat[x] case (final a, final t)) Padding(padding: const EdgeInsets.only(bottom: 8), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(a, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: w.sorot)), _teks(t, w, u: 15)]))]);
     if (b['pola'] != null) {

@@ -10,6 +10,7 @@ import 'data.dart';
 import 'data_web.dart';
 import 'dzikir.dart';
 import 'fiqih.dart';
+import 'beranda.dart' show pondokSantri;
 import 'gaya.dart';
 import 'kajian.dart';
 import 'layar_absen.dart' show LayarAbsen;
@@ -284,6 +285,62 @@ class _LayarCariState extends State<LayarCari> {
     }
   }
 
+  List<Dok>? _urut;
+  bool _hafalan = false;
+
+  /// Kotak masih kosong: semua santri per pondok, sama dengan web. Barisnya terpisah supaya yang jauh di bawah belum digambar.
+  List<Widget> _santri(BuildContext context) {
+    if (!_hafalan) {
+      _hafalan = true;
+      Toko.i.siapkan(const ['setoran', 'dataAwal']).catchError((Object e) => debugPrint('cari santri: $e')); // angka juz menyusul
+    }
+    final l = _urut ??= [...L.daftarSantri]..sort((a, b) => '${a['kelas']}'.compareTo('${b['kelas']}') != 0 ? '${a['kelas']}'.compareTo('${b['kelas']}') : '${a['nama']}'.compareTo('${b['nama']}'));
+    if (l.isEmpty) return const [Keadaan('Belum ada santri.', ikon: Icons.groups_outlined)];
+    final semua = Data.aktif!.peran.any(const {'admin', 'yayasan', 'mudir', 'wadir_tahfidz', 'wadir_kurikulum', 'wadir_kesantrian'}.contains);
+    final siap = Toko.i.sudahSiap('setoran') && Toko.i.sudahSiap('dataAwal');
+    return [
+      for (final (id, nama) in const [('29', 'Pondok 29'), ('21', 'Pondok 21')])
+        if ([for (final s in l) if (pondokSantri(s) == id) s] case final g when g.isNotEmpty) ...[
+          LabelBagian(nama, ket: '${id == '29' ? 'Kelas 7, 8' : 'Kelas 9A, 9B'} (${g.length})'),
+          for (final (i, s) in g.indexed)
+            Container(
+              margin: EdgeInsets.only(bottom: i == g.length - 1 ? 14 : 0),
+              decoration: BoxDecoration(color: Warna.kartu, boxShadow: const [BoxShadow(color: Color(0x0F0E281A), blurRadius: 6, offset: Offset(0, 2))], borderRadius: BorderRadius.vertical(top: Radius.circular(i == 0 ? 18 : 0), bottom: Radius.circular(i == g.length - 1 ? 18 : 0))),
+              foregroundDecoration: BoxDecoration(border: i == g.length - 1 ? null : const Border(bottom: BorderSide(color: Warna.garisTipis))),
+              child: Material(
+                type: MaterialType.transparency,
+                child: InkWell(
+                  key: Key('santri-${s['id']}'),
+                  onTap: () => buka<void>(context, LayarProfilSantri(id: '${s['id']}')),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(10, 9, 12, 9),
+                    child: Row(children: [
+                      FotoAkun(id: 's_${s['id']}', nama: '${s['nama']}', ukuran: 46, cincin: const Color(0x590E8F52)),
+                      const SizedBox(width: 11),
+                      Expanded(
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Text('${s['nama']}', style: const TextStyle(fontSize: 15, height: 1.3, fontWeight: FontWeight.w700)),
+                          Text('Kelas ${s['kelas']} · ${L.asrama(s['asrama'])?['nama'] ?? 'Belum ada asrama'}', style: const TextStyle(fontSize: 12.5, height: 1.4, color: Warna.redup)),
+                        ]),
+                      ),
+                      // guru hanya mengunduh setoran santri bimbingannya; yang datanya tidak ada di HP ini tidak ditulis 0 juz
+                      if (siap && (semua || L.setoranSantri(s['id']).isNotEmpty))
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                          decoration: BoxDecoration(color: Warna.hijauMuda, borderRadius: BorderRadius.circular(99)),
+                          child: Text(L.hafal(s).jumlah.replaceFirst(' (khatam)', ''), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Warna.hijau)),
+                        ),
+                      const SizedBox(width: 10),
+                      const Icon(Icons.chevron_right, size: 18, color: Wt(0xFF9AB0A5)),
+                    ]),
+                  ),
+                ),
+              ),
+            ),
+        ],
+    ];
+  }
+
   void _ketik(String v) {
     LayarCari.terakhir = (v, DateTime.now(), Data.aktif?.id ?? idTamu);
     if (v.trim().length > 1) _muatIsi();
@@ -310,8 +367,7 @@ class _LayarCariState extends State<LayarCari> {
   @override
   Widget build(BuildContext context) => LayarData(
         judul: 'Cari',
-        bantuan: 'cari',
-        sub: () => (Data.aktif ?? _tamu).wali ? 'Menu, kabar, doa, kitab, dan lainnya' : 'Menu, santri, ustadz, doa, kitab, dan lainnya',
+        sub: () => (Data.aktif ?? _tamu).wali ? 'Menu, kabar, doa, kitab, dan lainnya' : 'Santri, ustadz, menu, kabar, kitab, dan lainnya',
         kol: Data.aktif == null ? const ['artikel', 'video'] : ['santriEdit', 'staffEdit', 'asramaEdit', 'halaqahEdit', 'dokumen', 'pengumuman', 'artikel', 'video', if (!Data.aktif!.wali) ...['alumni', 'dataAwal']],
         isi: (context) {
           final q = _c.text, kosong = q.trim().isEmpty, g = kosong ? const <KelompokCari>[] : cariSemua(q, widget.bukaMenu), kini = g.where((x) => x.k == pilih).firstOrNull;
@@ -320,10 +376,10 @@ class _LayarCariState extends State<LayarCari> {
             TextField(
               key: const Key('cari-semua'),
               controller: _c,
-              autofocus: kosong,
+              autofocus: kosong && !DalamTab.ya(context),
               textInputAction: TextInputAction.search,
               onChanged: _ketik,
-              decoration: hiasIsian('Ketik yang ingin dicari').copyWith(
+              decoration: hiasIsian('Cari apa saja di aplikasi').copyWith(
                 prefixIcon: const Icon(Icons.search, color: Warna.redup),
                 suffixIcon: kosong
                     ? null
@@ -338,7 +394,9 @@ class _LayarCariState extends State<LayarCari> {
               ),
             ),
             const SizedBox(height: 12),
-            if (kosong)
+            if (kosong && !(Data.aktif ?? _tamu).wali)
+              ..._santri(context)
+            else if (kosong)
               Wrap(spacing: 8, runSpacing: 4, children: [
                 for (final c in contoh)
                   ActionChip(
@@ -366,10 +424,10 @@ class _LayarCariState extends State<LayarCari> {
               const SizedBox(height: 10),
               for (final x in kini == null ? g : [kini])
                 if (kini != null ? 200 : const {'menu': 5, 'santri': 6}[x.k] ?? 3 case final maks)
-                  Kartu(judul: x.nama, anak: [
-                    for (final y in x.isi.take(maks)) _baris(y),
+                  ...[LabelBagian(x.nama), GrupBaris([
+                    for (final y in x.isi.take(maks)) Padding(padding: const EdgeInsets.symmetric(horizontal: 10), child: _baris(y)),
                     if (x.isi.length > maks) TextButton(onPressed: () => setState(() => pilih = x.k), child: Text('Lihat semua ${x.isi.length}')),
-                  ]),
+                  ])],
             ],
           ];
         },

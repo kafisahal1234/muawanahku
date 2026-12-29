@@ -76,6 +76,8 @@ flutter:
     - family: Naskh
       fonts:
         - asset: assets/huruf/naskh.ttf
+        - asset: assets/huruf/naskh-700.ttf
+          weight: 700
     # huruf judul poster penerimaan santri baru, sama dengan web
     - family: Anton
       fonts:

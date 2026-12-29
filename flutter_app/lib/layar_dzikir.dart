@@ -46,6 +46,7 @@ class KerangkaDzikir extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => KerangkaQuran(
+        gaya: 'dzikir',
         judul: judul,
         pemuat: Dzikir.muat,
         sudah: () => Dzikir.siap,
@@ -67,7 +68,7 @@ class KerangkaDzikir extends StatelessWidget {
 
 Widget _judulBagian(String t, WarnaQuran w, [int? n]) => Padding(
       padding: const EdgeInsets.fromLTRB(4, 18, 4, 8),
-      child: Text(n == null ? t : '$t · $n', style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w800, color: w.tinta)),
+      child: Text(n == null ? t : '$t · $n', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: w.tinta)),
     );
 Widget _rujuk(String t, WarnaQuran w) => t.isEmpty ? const SizedBox.shrink() : Padding(padding: const EdgeInsets.fromLTRB(4, 14, 4, 0), child: Text(t, style: TextStyle(fontSize: 12.5, height: 1.5, color: w.redup)));
 
@@ -83,7 +84,7 @@ class _Kelompok extends StatelessWidget {
         borderRadius: BorderRadius.circular(18),
         clipBehavior: Clip.antiAlias,
         child: Column(children: [
-          for (final (i, x) in anak.indexed) ...[if (i > 0) Divider(height: 1, indent: 62, color: w.garis), x],
+          for (final (i, x) in anak.indexed) ...[if (i > 0) Divider(height: 1, color: w.garis), x],
         ]),
       );
 }
@@ -101,26 +102,26 @@ class _Baris extends StatelessWidget {
   Widget build(BuildContext context) => InkWell(
         onTap: ketuk,
         child: Container(
-          constraints: const BoxConstraints(minHeight: 58),
+          constraints: const BoxConstraints(minHeight: 62),
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
           child: Row(children: [
             Container(
-              width: 36,
-              height: 36,
+              width: 38,
+              height: 38,
               alignment: Alignment.center,
-              decoration: BoxDecoration(color: WarnaQuran.emas.withValues(alpha: .16), borderRadius: BorderRadius.circular(12)),
-              child: ikon != null ? Icon(ikon, size: 20, color: WarnaQuran.emas) : Text('$nomor', textScaler: TextScaler.noScaling, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: WarnaQuran.emas)),
+              decoration: BoxDecoration(color: w.gelap ? const Color(0xFF20352A) : const Color(0xFFEAF5EF), shape: BoxShape.circle),
+              child: ikon != null ? Icon(ikon, size: 20, color: w.gelap ? const Color(0xFF5FD39A) : const Color(0xFF0E7A4C)) : Text('$nomor', textScaler: TextScaler.noScaling, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: w.gelap ? const Color(0xFF5FD39A) : const Color(0xFF0E7A4C))),
             ),
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(judul, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, height: 1.3, color: w.tinta)),
+                Text(judul, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, height: 1.3, color: w.tinta)),
                 if (sub.isNotEmpty) Text(sub, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, height: 1.35, color: w.redup)),
               ]),
             ),
             if (kanan.isNotEmpty) Padding(padding: const EdgeInsets.only(left: 8), child: Text(kanan, style: TextStyle(fontSize: 13, color: w.redup))),
             const SizedBox(width: 4),
-            Icon(selesai ? Icons.check_circle : Icons.chevron_right, size: 20, color: selesai ? WarnaQuran.tombol : w.redup, semanticLabel: selesai ? 'Sudah dibaca hari ini' : null),
+            Icon(selesai ? Icons.check_circle : Icons.chevron_right, size: 20, color: selesai ? WarnaQuran.hijau : w.redup, semanticLabel: selesai ? 'Sudah dibaca hari ini' : null),
           ]),
         ),
       );
@@ -143,7 +144,8 @@ class _KotakCari extends StatelessWidget {
         style: TextStyle(color: w.tinta),
         decoration: InputDecoration(
           hintText: contoh,
-          prefixIcon: const Icon(Icons.search, size: 20),
+          hintStyle: TextStyle(fontSize: 15.5, color: w.redup),
+          prefixIcon: Icon(Icons.search, size: 19, color: w.redup),
           suffixIcon: c.text.isEmpty
               ? null
               : IconButton(
@@ -157,7 +159,9 @@ class _KotakCari extends StatelessWidget {
           filled: true,
           fillColor: w.isi,
           isDense: true,
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
+          contentPadding: const EdgeInsets.symmetric(vertical: 16),
+          enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: w.garis)),
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
         ),
       );
 }
@@ -266,6 +270,16 @@ class _LayarDzikirState extends State<LayarDzikir> {
     }
   }
 
+  ButtonStyle _tombolPutih(WarnaQuran w, [bool aktif = false]) => OutlinedButton.styleFrom(
+        minimumSize: const Size(0, 48),
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+        backgroundColor: aktif ? (w.gelap ? const Color(0xFF20352A) : const Color(0xFFEAF5EF)) : w.isi,
+        foregroundColor: w.gelap ? w.tinta : const Color(0xFF1F3D30),
+        side: BorderSide(color: w.garis),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        textStyle: const TextStyle(fontFamily: 'Inter', fontSize: 14, letterSpacing: -.09, fontWeight: FontWeight.w600),
+      );
+
   Widget _sekarang(WarnaQuran w) {
     final k = waktuDzikir(), x = Dzikir.set(k.k, k.s);
     if (x == null) return const SizedBox.shrink();
@@ -273,27 +287,28 @@ class _LayarDzikirState extends State<LayarDzikir> {
     return Material(
       color: Colors.transparent,
       child: Ink(
-        decoration: BoxDecoration(borderRadius: BorderRadius.circular(20), gradient: const LinearGradient(colors: [Color(0xFF0B6B43), Color(0xFF08482E)])),
+        decoration: BoxDecoration(borderRadius: BorderRadius.circular(14), color: w.gelap ? const Color(0xFF14402D) : const Color(0xFF0E6B45)),
         child: InkWell(
           key: const Key('dzikir-kini'),
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(14),
           onTap: () => _baca(k.k, k.s),
           child: Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.fromLTRB(12, 10, 10, 10),
             child: Row(children: [
-              Icon(k.waktu == 'pagi' ? Icons.wb_sunny_outlined : k.waktu == 'siang' ? Icons.self_improvement : Icons.nightlight_outlined, color: Warna.teksEmas, size: 28),
-              const SizedBox(width: 14),
+              CircleAvatar(radius: 18, backgroundColor: const Color(0x24FFFFFF), child: Icon(k.waktu == 'pagi' ? Icons.wb_sunny_outlined : k.waktu == 'siang' ? Icons.volunteer_activism_outlined : Icons.nightlight_outlined, color: const Color(0xFFF5D27A), size: 20)),
+              const SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(k.judul, style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w700)),
-                  const SizedBox(height: 2),
+                  Text(k.judul, style: const TextStyle(color: Colors.white, fontSize: 16, height: 1.25, fontWeight: FontWeight.w700)),
                   Text(beres ? 'Sudah dibaca hari ini' : '$n dari $dari bacaan', style: const TextStyle(color: Color(0xFFDDEFE5), fontSize: 13)),
-                  const SizedBox(height: 8),
-                  ClipRRect(borderRadius: BorderRadius.circular(6), child: LinearProgressIndicator(value: dari == 0 ? 0 : n / dari, minHeight: 5, color: Warna.teksEmas, backgroundColor: const Color(0x33FFFFFF))),
                 ]),
               ),
               const SizedBox(width: 12),
-              Text(beres ? 'Baca lagi' : n > 0 ? 'Lanjutkan' : 'Mulai', style: const TextStyle(color: Warna.teksEmas, fontWeight: FontWeight.w700)),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
+                decoration: BoxDecoration(color: w.gelap ? const Color(0xFFDDF1E7) : Colors.white, borderRadius: BorderRadius.circular(18)),
+                child: Text(beres ? 'Baca lagi' : n > 0 ? 'Lanjutkan' : 'Mulai', style: const TextStyle(fontSize: 14, color: Color(0xFF0E6B45), fontWeight: FontWeight.w700)),
+              ),
             ]),
           ),
         ),
@@ -307,7 +322,7 @@ class _LayarDzikirState extends State<LayarDzikir> {
         isi: (context, w) {
           final akhir = AturDzikir.akhir, set = akhir == null ? null : Dzikir.set(akhir.k, akhir.s);
           final itAkhir = set != null && akhir!.i < set.isi.length ? set.isi[akhir.i] : null, simpanan = AturDzikir.simpanan.length;
-          return ListView(padding: EdgeInsets.fromLTRB(14, 4, 14, 28 + MediaQuery.paddingOf(context).bottom), children: [
+          return ListView(padding: EdgeInsets.fromLTRB(16, 6, 16, 28 + MediaQuery.paddingOf(context).bottom), children: [
             _KotakCari(
               c: _c,
               w: w,
@@ -336,9 +351,9 @@ class _LayarDzikirState extends State<LayarDzikir> {
               _sekarang(w),
               const SizedBox(height: 10),
               Row(children: [
-                Expanded(child: OutlinedButton.icon(key: const Key('buka-tasbih'), onPressed: () => buka(context, const LayarTasbih()), style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48)), icon: const Icon(Icons.touch_app_outlined, size: 19), label: const Text('Tasbih'))),
+                Expanded(child: OutlinedButton.icon(key: const Key('buka-tasbih'), onPressed: () => buka(context, const LayarTasbih()), style: _tombolPutih(w), icon: const Icon(Icons.repeat, size: 19), label: const Text('Tasbih Digital'))),
                 const SizedBox(width: 10),
-                Expanded(child: OutlinedButton.icon(key: const Key('buka-simpanan'), onPressed: () => setState(() => tab = tab == 'simpan' ? 'wirid' : 'simpan'), style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48), backgroundColor: tab == 'simpan' ? w.isi : null), icon: const Icon(Icons.bookmark_outline, size: 19), label: Text(simpanan == 0 ? 'Tersimpan' : 'Tersimpan ($simpanan)'))),
+                Expanded(child: OutlinedButton.icon(key: const Key('buka-simpanan'), onPressed: () => setState(() => tab = tab == 'simpan' ? 'wirid' : 'simpan'), style: _tombolPutih(w, tab == 'simpan'), icon: const Icon(Icons.bookmark_outline, size: 19), label: Text(simpanan == 0 ? 'Tersimpan' : 'Tersimpan ($simpanan)'))),
               ]),
               if (itAkhir != null)
                 ListTile(
@@ -390,7 +405,7 @@ class _LayarKoleksiDzikirState extends State<LayarKoleksiDzikir> {
           final semua = [for (final (i, it) in set.isi.indexed) (k: widget.k, s: widget.s, i: i, it: it, grup: set.judul)];
           final q = _c.text.trim(), r = q.isEmpty ? null : Dzikir.cari(q, semua), daftar = r == null ? semua : [...r.cocok, ...r.terkait];
           final hit = AturDzikir.hitungan(set.kunci), kitab = set.isi.any((it) => it['kitab'] != null);
-          return ListView(padding: EdgeInsets.fromLTRB(14, 4, 14, 28 + MediaQuery.paddingOf(context).bottom), children: [
+          return ListView(padding: EdgeInsets.fromLTRB(16, 6, 16, 28 + MediaQuery.paddingOf(context).bottom), children: [
             FilledButton(key: const Key('baca-urut'), onPressed: () => buka(context, LayarBacaDzikir(k: widget.k, s: widget.s)), style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(50)), child: Text('Baca berurutan · ${jumlahBacaan(set.isi.length, widget.k)}')),
             const SizedBox(height: 10),
             _KotakCari(c: _c, w: w, contoh: 'Cari', ubah: (_) => setState(() {})),
@@ -510,7 +525,7 @@ class IsiBacaan extends StatelessWidget {
       if (kitab != null)
         ListTile(
           contentPadding: EdgeInsets.zero,
-          leading: const Icon(Icons.menu_book_outlined, color: WarnaQuran.tombol),
+          leading: const Icon(Icons.menu_book_outlined, color: WarnaQuran.hijau),
           title: const Text('Buka di kitabnya', style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600)),
           subtitle: Text(teksDari(kitab['bab'])),
           trailing: const Icon(Icons.chevron_right),
@@ -716,7 +731,7 @@ class _LayarBacaDzikirState extends State<LayarBacaDzikir> {
                                   duration: gerak(context, 160),
                                   transitionBuilder: (c, a) => ScaleTransition(scale: a, child: c),
                                   child: beres
-                                      ? const Icon(Icons.check, key: ValueKey('ok'), size: 34, color: WarnaQuran.tombol)
+                                      ? const Icon(Icons.check, key: ValueKey('ok'), size: 34, color: WarnaQuran.hijau)
                                       : ulang > 1
                                           ? Column(key: ValueKey(n), mainAxisSize: MainAxisSize.min, children: [Text('$n', textScaler: TextScaler.noScaling, style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800, height: 1.1, color: w.tinta)), Text('dari $ulang', textScaler: TextScaler.noScaling, style: TextStyle(fontSize: 11.5, color: w.redup))])
                                           : Text('Sudah\ndibaca', key: const ValueKey('sudah'), textAlign: TextAlign.center, textScaler: TextScaler.noScaling, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: w.tinta)),
@@ -745,7 +760,7 @@ class _LayarBacaDzikirState extends State<LayarBacaDzikir> {
               duration: gerak(context, 900),
               curve: Curves.easeOutCubic,
               builder: (context, v, anak) => CustomPaint(painter: _Lingkar((33 * v).round(), w.garis, .024), child: anak),
-              child: const SizedBox(width: 150, height: 150, child: Icon(Icons.check, size: 56, color: WarnaQuran.tombol)),
+              child: const SizedBox(width: 150, height: 150, child: Icon(Icons.check, size: 56, color: WarnaQuran.hijau)),
             ),
             const SizedBox(height: 18),
             Text('Alhamdulillah', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: w.tinta)),
@@ -768,7 +783,7 @@ class _LayarBacaDzikirState extends State<LayarBacaDzikir> {
           return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             const SizedBox(height: 14),
             if (semua)
-              Text('✓ ${x.judul} sudah dibaca hari ini', textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w700, color: WarnaQuran.tombol))
+              Text('✓ ${x.judul} sudah dibaca hari ini', textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w700, color: WarnaQuran.hijau))
             else
               FilledButton(
                 key: const Key('tandai-semua'),
@@ -802,7 +817,7 @@ class _LayarBacaDzikirState extends State<LayarBacaDzikir> {
         return Container(
           margin: const EdgeInsets.only(bottom: 14),
           padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(borderRadius: BorderRadius.circular(18), border: Border.all(color: beres ? WarnaQuran.tombol : w.garis, width: beres ? 1.6 : 1)),
+          decoration: BoxDecoration(borderRadius: BorderRadius.circular(18), border: Border.all(color: beres ? WarnaQuran.hijau : w.garis, width: beres ? 1.6 : 1)),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Text('${i + 1}. ${teksDari(it['judul'])}${ulang > 1 ? ' · $ulang×' : ''}', style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700, color: w.tinta)),
             const SizedBox(height: 10),
