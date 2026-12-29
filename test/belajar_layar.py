@@ -52,7 +52,7 @@ with sync_playwright() as p:
         cek(f"{nm} nilai tersimpan", "Nilai" in g.locator(".bjr-kuis").first.inner_text())
         # 4. Jazariyah: kartu di Beranda Tajwid
         go("belajarKitab", "{k:'jazariyah'}"); g.locator(".bjr-mulai .mk-btn").click(); g.wait_for_selector(".bjr-hari"); foto("jazari")
-        go("tajwid", "{tab: 'kitab'}"); g.wait_for_timeout(700); k = g.locator(".tq-terus", has_text="Jazariyah"); cek(f"{nm} kartu di Kitab Tajwid", k.count() == 1, k.count())
+        go("tajwid"); g.wait_for_timeout(700); k = g.locator(".tq-terus", has_text="Jazariyah"); cek(f"{nm} kartu di Beranda Tajwid", k.count() == 1, k.count())
         if k.count(): k.scroll_into_view_if_needed(); g.wait_for_timeout(250); foto("tajwid")
         go("fiqih"); k = g.locator(".tq-terus", has_text="Safinatun"); cek(f"{nm} kartu di Beranda Fiqih", k.count() == 1, k.count())
         if k.count(): k.scroll_into_view_if_needed(); g.wait_for_timeout(250); foto("fiqih")

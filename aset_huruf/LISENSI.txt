@@ -6,8 +6,6 @@ Baloo Bhaijaan 2 (@fontsource/baloo-bhaijaan-2), judul Kuis Islami, lisensi yang
 
 Baloo 2 (@fontsource-variable/baloo-2, baloo2-latin.woff2), Kamus Bahasa, lisensi yang sama. Copyright 2019 The Baloo 2 Project Authors (https://github.com/EkType/Baloo2)
 
-Figtree (@fontsource/figtree), huruf menu Tajwid, lisensi yang sama. Copyright 2022 The Figtree Project Authors (https://github.com/erikdkennedy/figtree)
-
 Copyright 2022 The Noto Project Authors (https://github.com/notofonts/arabic)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
