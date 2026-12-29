@@ -1,5 +1,5 @@
 // v6.88–6.90 Tajwid = "aplikasi dalam aplikasi". Isinya 15 bab dan 51 materi (tajwid_kurikulum.js), urut Muqaddimah Al-Jazariyah.
-// v23.x (30 Des 2026) tampilan "Peta mulut": layar pertama = peta huruf (tajwid_mulut.js). Tiap materi satu halaman pendek, bukan satu bab panjang.
+// v23.8 (30 Des 2026) tampilan "Peta mulut": layar pertama = peta huruf (tajwid_mulut.js). Tiap materi satu halaman pendek, bukan satu bab panjang.
 // Layar: tajwid {tab, m} (tanpa tab = peta · semua · urut · main · pilihcari · maju · iqra · buku · kitab · video), tajwidPeta {id} (= peta, langsung ke kelompoknya),
 // tajwidBab {id}, tajwidMateri {bab, i, x}, tajwidUji {bab}, tajwidMain {g, h}. Tab lama "jalur" = urut. Yang jarang dipakai ada di "Semua hukum" → Bacaan lain.
 // Kemajuan, poin, skor di HP saja (mq:tj-materi, mq:tj-bab, mq:tj-xp, mq:bt-skor:*). Suara hanya bacaan qari (everyayah) dan rekaman sendiri.
