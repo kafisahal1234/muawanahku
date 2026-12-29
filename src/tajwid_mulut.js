@@ -32,7 +32,8 @@ export const cara = h => { const m = MATERI[h], r = m.rumus ? m.rumus[2].replace
 export const bukaMateri = (h, x) => nav.go("tajwidMateri", { bab: MATERI[h].bab.id, i: MATERI[h].i, ...(x ? { x } : {}) });
 
 // ---------- huruf ----------
-const ADA_HRF = /[ء-غف-ي]/, WAQAF_Q = /[ۖ-࣓ۜ-ࣿࣖ]/g;
+// v23.9: yang dibuang hanya tanda berhenti, seperempat juz, sajdah, dan ruku'; tanda mad (06E4), mim kecil (06E2), dll. harus tetap ada (test/tajwid_tanda.mjs)
+const ADA_HRF = /[ء-غف-ي]/, WAQAF_Q = /[\u06d6-\u06db\u06de\u06e9\u08d6]/g;
 let _huruf = false;
 function useHuruf() {
   const [s, set] = useState(_huruf);

@@ -14,6 +14,7 @@ const UJI = {
     { nama: "Cek kesehatan: IMT WHO, tanda, rekap", cmd: ["node", "test/cek_sehat.mjs"], env: { TZ: "Asia/Jakarta" }, harus: /SALAH 0\b/ },
     { nama: "Rekap Mudir & Yayasan tanpa rincian", cmd: ["node", "test/rekap_pimpinan.mjs"], env: { TZ: "Asia/Jakarta" }, harus: /SALAH 0\b/ },
     { nama: "Silabus: semester, pekan Kalender, kemajuan", cmd: ["node", "test/silabus.mjs"], env: { TZ: "Asia/Jakarta" }, harus: /SALAH 0\b/ },
+    { nama: "Tanda baca di potongan ayat Tajwid", cmd: ["node", "test/tajwid_tanda.mjs"], harus: /LULUS/ },
     { nama: "Pantauan biaya dan galat", cmd: ["node", "test/pantau_biaya.mjs"], env: { TZ: "Asia/Jakarta" }, harus: /SALAH 0\b/ },
   ],
   layar: [
