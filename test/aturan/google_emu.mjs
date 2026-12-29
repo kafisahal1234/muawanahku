@@ -3,7 +3,7 @@
 import { initializeTestEnvironment } from "@firebase/rules-unit-testing";
 import { doc, setDoc, getDoc, getDocs, collection, deleteDoc } from "firebase/firestore";
 import { readFileSync, existsSync, statSync, mkdirSync } from "fs";
-import { createHash } from "crypto";
+import { createHash, randomUUID } from "crypto";
 import { createServer } from "http";
 import { createRequire } from "module";
 import { join, extname } from "path";
@@ -82,7 +82,7 @@ if (TANPA) {
     cek("token dihapus dari permintaan", await bebas(async d => { for (const m of permintaan) { const x = (await getDoc(doc(d, `mk_googleMinta/${m.uid}/m/${m.id}`))).data(); if (x && x.token) return false; } return permintaan.length > 0; }));
     await ke(A, "akunGoogle"); await foto(A, "4-tertaut"); await A.pg.evaluate(() => self.__nav.back()); await keluar(A); await layarMasuk(A); await klikG(A); await sudah(A, "staff"); cek("masuk dengan Google", (await akun(A)) === "staff:" + p, await akun(A)); await A.pg.waitForTimeout(3500);
     // serangan
-    const m = permintaan.filter(x => x.d.aksi === "masuk").pop(), olah = async (uid, d, now) => { const id = "u" + Math.random().toString(36).slice(2), r = adb.doc(`mk_googleMinta/${uid}/m/${id}`); await r.set({ ...d, hasil: { tahan: 1 } }); await r.set(d); return olahGoogle({ db: adb, uid, id, periksaToken: t => getAuth().verifyIdToken(t), ...(now ? { now } : {}) }); };
+    const m = permintaan.filter(x => x.d.aksi === "masuk").pop(), olah = async (uid, d, now) => { const id = randomUUID(), r = adb.doc(`mk_googleMinta/${uid}/m/${id}`); await r.set({ ...d, hasil: { tahan: 1 } }); await r.set(d); return olahGoogle({ db: adb, uid, id, periksaToken: t => getAuth().verifyIdToken(t), ...(now ? { now } : {}) }); };
     const bersih = d => { const { hasil, ...x } = d; return x; };
     for (const [n, f] of [["token palsu", () => olah("jahat1", { ...bersih(m.d), token: "abc.def.ghi" })], ["tanpa token", () => olah("jahat1", { aksi: "masuk", ts: 1 })], ["token lama", () => olah("jahat1", bersih(m.d), Date.now() + 20 * 60e3)], ["memilih akun yang bukan tautannya", () => olah("jahat1", { ...bersih(m.d), pemilik: "admin" })], ["menautkan tanpa sesi", () => olah("jahat1", { ...bersih(m.d), aksi: "tautkan" })]]) { const h = await f(); cek("ditolak: " + n, h && !h.ok, JSON.stringify(h)); }
     { const id = "bukangoogle", r = adb.doc("mk_googleMinta/jahat1/m/" + id); await r.set({ aksi: "masuk", ts: 1, token: "x", hasil: { tahan: 1 } }); await r.set({ aksi: "masuk", ts: 1, token: "x" }); const dasar = { email: "syamsul.contoh@gmail.com", email_verified: true, auth_time: Date.now() / 1000 };
