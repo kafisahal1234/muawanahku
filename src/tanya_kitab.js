@@ -176,7 +176,7 @@ export function cariTanya(q, maks = 5, ketik) {
     let sj = 0, st = 0; e.soal.forEach((w, y) => { const g = w * berat(y); st += g; if (punya.has(y)) sj += g; }); // judul soal tidak membawa hal khusus yang tidak ditanyakan
     const asp = !khusus.length ? (mintaHukum && !e.asp.has("hukum") && e.asp.has("cara") ? 0.93 : 1) : khusus.some(a => e.asp.has(a)) ? 1.04 : 0.88;
     const sama = e.persis.has(tulis) || e.persis.has(rap) || e === tepat;
-    out.push({ m: e.m, c, p: sama ? 1 : p, t: fr, kurang, dalam, beda, sama, asp, utama: !pokok || !kurang.includes(pokok.k), n: ks.filter(k => !k.r).length, ragu: pb.ragu, s: (sama ? 1.15 : (0.45 * c + 0.55 * fr) * asp * (beda ? 0.45 : 1)) * (sj ? 0.89 + 0.11 * (sj / st) : 0.82), jd: (st ? sj / st : 0) + (e.m.mazhab ? 0.1 : 0) });
+    out.push({ m: e.m, c, p: sama ? 1 : p, t: fr, kurang, dalam, beda, sama, asp, utama: !pokok || !kurang.includes(pokok.k), n: ks.filter(k => !k.r).length, ragu: pb.ragu, s: (sama ? 1.15 : (0.45 * c + 0.55 * fr) * asp * (beda ? 0.45 : 1)) * (sj ? 0.89 + 0.11 * (sj / st) : 0.82), jd: (st ? sj / st : 0) + (e.m.mazhab ? 0.16 : 0) });
   }
   // satu kata saja ("idgham"): yang judulnya memang tentang kata itu didahulukan, dan pilihannya ditawarkan, bukan dijawab asal
   const satu = ks.length === 1 && !at.length && !out.some(x => x.sama), n = satu ? out.filter(x => x.jd > 0.25).length : 0;
