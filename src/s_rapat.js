@@ -13,6 +13,7 @@ import { ttdUntukPdf } from "./s_ttd.js";
 import { denganLalu } from "./evaluasi.js";
 import { bidangPondok, KELOMPOK } from "./laporan.js";
 import { Angka, Daftar, vonis } from "./s_laporan.js";
+import { SilabusRapat, barisSilabus } from "./silabus.js";
 import { konteksTL, LaluTL, ringkasLalu, docTL, statusTL, STATUS_TL, namaPj, bolehRapat } from "./tindak_lanjut.js";
 
 const BLN = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
@@ -56,6 +57,7 @@ function unduhRapat({ p, bulan, rg, daftar, evs, rapat }) {
     return [b.judul, ev.ringkas.slice(0, 6).map(r => `${r.label}: ${r.teks}${r.lalu != null ? ` (${selisihPendek(r)})` : ""}`).join("\n"), lalu && lalu.n ? `${lalu.selesai} selesai, ${lalu.belum} belum` : "—"]; });
   const tl = []; daftar.forEach((b, i) => { const ev = evs[i], k = ev && konteksTL(ev); if (!ev || !k) return;
     ev.perhatian.slice(0, 3).forEach(it => { const [st, pj] = teksStatus(k, it); tl.push([tl.length + 1, b.judul, it.nama, it.isu.slice(0, 2).join("; "), pj, st]); }); });
+  const sl = (evs.find(e => e && e.silabus) || {}).silabus;
   const kep = ((rapat && rapat.keputusan) || []).filter(k => k.teks).map((k, n) => [n + 1, k.teks, namaPj(k.pj) || "—", k.tenggat ? L.fmtTgl(k.tenggat, false) : "—"]);
   unduhPdf(`${judul} - Pondok ${p} - ${labelBulan(bulan)}`, () => tabelKePdf({ judul, sub: `Pondok ${p} · ${labelBulan(bulan)}`,
     catatan: `Angka dihitung otomatis oleh MuawanahQu dari data yang diinput para ustadz (sama dengan Laporan Berkala bulanan), dibanding bulan lalu.${rapat && rapat.hadir ? " Hadir: " + rapat.hadir + "." : ""}`,
@@ -63,6 +65,7 @@ function unduhRapat({ p, bulan, rg, daftar, evs, rapat }) {
     bagian: [
       { judul: "Angka utama per bidang", kol: ["Bidang", "Angka utama (dibanding bulan lalu)", "Tindak lanjut bulan lalu"], rows: angka },
       { judul: "Perlu tindak lanjut (3 teratas per bidang)", kol: ["No", "Bidang", "Nama", "Masalah", "PJ", "Status"], rows: tl },
+      ...(sl ? [{ judul: "Kemajuan silabus", kol: ["No", "Mapel", "Kelas", "Materi tuntas", "Persen", "Keadaan"], rows: barisSilabus(sl.pairs, sl.tgl) }] : []),
       { judul: "Keputusan rapat", kol: ["No", "Keputusan", "PJ", "Tenggat"], rows: kep },
     ] }));
 }
@@ -107,6 +110,7 @@ function BidangRapat({ b, ev }) {
     ${v ? html`<p class=${"evx-vonis " + v.nada}><${Icon} n=${v.nada === "hijau" ? "check" : "alert"} s=${17} /><span>${v.t}</span></p>` : null}
     <${LaluTL} ev=${ev} />
     ${ev.ringkas.length ? html`<div class=${"evx-ang n" + Math.min(4, ev.ringkas.length)}>${ev.ringkas.slice(0, 6).map(r => html`<${Angka} r=${r} laluLabel=${ev.laluLabel} />`)}</div>` : null}
+    ${ev.silabus ? html`<${SilabusRapat} pairs=${ev.silabus.pairs} tgl=${ev.silabus.tgl} />` : null}
     ${ev.perhatian.length ? html`<${Daftar} judul="Perlu tindak lanjut" nada="merah" items=${ev.perhatian.slice(0, MAKS_TL)} awal=${MAKS_TL} tl=${tl} link=${true} isi=${p => html`<span class="evx-isu">${p.isu.map(t => html`<span>${t}</span>`)}</span>`} />
       ${lebih > 0 ? html`<p class="rpt-lebih">dan ${lebih} lainnya (lihat Laporan Berkala bulanan)</p>` : null}`
       : ev.kosong ? null : html`<p class="evx-aman"><${Icon} n="check" s=${16} /> Tidak ada yang perlu ditindaklanjuti.</p>`}
