@@ -30,6 +30,7 @@ Future<void> _simpanLokasi(LokasiSholat l) {
 }
 
 bool get pengingatSholat => Hp.teks('mq:adzan') != '0';
+Future<void> aturPengingatSholat(bool v) => Hp.tulis('mq:adzan', v ? '1' : '0');
 
 const _ikon = {'Imsak': Icons.nights_stay_outlined, 'Subuh': Icons.nightlight_outlined, 'Terbit': Icons.wb_twilight, 'Dhuha': Icons.wb_sunny_outlined, 'Zuhur': Icons.light_mode_outlined, 'Ashar': Icons.wb_sunny_outlined, 'Maghrib': Icons.wb_twilight, 'Isya': Icons.nights_stay_outlined};
 
@@ -199,7 +200,7 @@ class _LayarSholatState extends State<LayarSholat> {
                 title: const Text('Pengingat masuk waktu', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
                 subtitle: const Text('Bunyi dan tampilan saat aplikasi terbuka'),
                 value: pengingatSholat,
-                onChanged: (v) => Hp.tulis('mq:adzan', v ? '1' : '0').then((_) {
+                onChanged: (v) => aturPengingatSholat(v).then((_) {
                   if (mounted) setState(() {});
                 }),
               ),

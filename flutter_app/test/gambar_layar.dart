@@ -1,0 +1,127 @@
+// Memotret layar dengan data contoh di komputer (tanpa HP dan tanpa server) untuk dibandingkan dengan web. Tidak ikut uji otomatis.
+// Jalankan: GAMBAR=/tmp/g flutter test test/gambar_layar.dart [--plain-name beranda-tamu]
+import 'dart:convert';
+import 'dart:io';
+import 'dart:ui' as ui;
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:muawanahqu/berkas.dart';
+import 'package:muawanahqu/data.dart';
+import 'package:muawanahqu/fiqih.dart';
+import 'package:muawanahqu/hp.dart';
+import 'package:muawanahqu/layar.dart';
+import 'package:muawanahqu/layar_tamu.dart';
+import 'package:muawanahqu/menu.dart';
+import 'package:muawanahqu/tamu.dart';
+import 'package:muawanahqu/tema.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'quran_test.dart' show dariRepo;
+
+final folder = Platform.environment['GAMBAR'] ?? '/tmp/gambar';
+const _ukuran = Size(412, 892);
+
+Map<String, Map<String, Dok>> _contoh() {
+  final j = jsonDecode(File('../test/contoh/seed.json').readAsStringSync()) as Map<String, dynamic>;
+  final w = DateTime.now().millisecondsSinceEpoch;
+  final d = {
+    for (final e in j.entries)
+      if (e.value is Map) e.key: {for (final x in (e.value as Map).entries) if (x.value is Map) '${x.key}': (x.value as Map).cast<String, dynamic>()},
+  };
+  d['publik'] = {
+    for (var i = 1; i < 6; i++)
+      'milad-$i': {'id': 'milad-$i', 'waktu': w - i * 86400000, 'tipe': i == 1 ? 'pengumuman' : 'milad', 'label': 'Milad', 'rubrik': i == 1 ? 'Informasi Pondok' : 'Keluarga Besar', 'judul': i == 1 ? 'Libur semester ganjil' : 'Milad Santri Contoh $i', 'isi': 'Keluarga besar Al Muawanah bersyukur atas bertambahnya usia santri kami. Semoga Allah memberkahi umurnya.', 'nama': 'Santri Contoh $i', 'kelas': '7A', 'nSuka': i, 'suka': ['Ust. Contoh'], 'komen': []},
+  };
+  d['video'] = {'daftar': {'item': [for (var i = 0; i < 4; i++) {'i': 'contoh$i', 'j': 'Adab menuntut ilmu bagian ${i + 1} untuk santri', 'k': 'hikmah', 'c': 'Channel contoh', 't': w - i * 9999}]}};
+  return d;
+}
+
+Pengguna _staf(Map<String, Map<String, Dok>> d, String id) {
+  final s = d['staffEdit']![id]!, r = [for (final x in s['roles'] as List) '$x'], ajar = [for (final a in (s['ajar'] as List?) ?? const []) ('${(a as List)[0]}', '${a[1]}')];
+  return Pengguna(id: id, wali: false, nama: '${s['pendek'] ?? s['nama']}'.replaceAll(' (contoh)', ''), keterangan: '', menu: menuStaf(r, ajar.isNotEmpty, mapel: [for (final (m, _) in ajar) m]), tab: const ['Beranda', 'Cari', 'Kabar', 'Riwayat', 'Akun'], peran: r, ajar: ajar);
+}
+
+/// Potret [w]; [gulir] = jarak gulir untuk tiap gambar berikutnya, [siapkan] = ketukan sebelum dipotret.
+Future<void> potret(WidgetTester t, String nama, Widget w, {List<double> gulir = const [], bool gelap = false, Future<void> Function()? siapkan}) async {
+  t.view
+    ..physicalSize = _ukuran * 2
+    ..devicePixelRatio = 2;
+  debugDisableShadows = false;
+  Tema.gelap = gelap;
+  Tema.pilihan.value = gelap ? 'gelap' : 'terang';
+  final kunci = GlobalKey();
+  Future<void> diam([int n = 8]) async {
+    for (var i = 0; i < n; i++) {
+      await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 40)));
+      await t.pump(const Duration(milliseconds: 120));
+    }
+  }
+
+  Future<void> simpan(String n) => t.runAsync(() async {
+        final g = await (kunci.currentContext!.findRenderObject()! as RenderRepaintBoundary).toImage();
+        await File('$folder/$n.png').writeAsBytes((await g.toByteData(format: ui.ImageByteFormat.png))!.buffer.asUint8List());
+      });
+
+  try {
+    await t.pumpWidget(RepaintBoundary(
+      key: kunci,
+      child: MaterialApp(debugShowCheckedModeBanner: false, theme: temaAplikasi(gelap), builder: (_, x) => MediaQuery(data: const MediaQueryData(size: _ukuran, devicePixelRatio: 2, disableAnimations: true), child: x!), home: w),
+    ));
+    await diam();
+    await siapkan?.call();
+    // gambar dari aset baru tampil sesudah dibaca sungguhan
+    for (final e in find.byType(Image).evaluate().toList()) {
+      if ((e.widget as Image).image case final AssetImage a) await t.runAsync(() => precacheImage(a, e));
+    }
+    await diam();
+    await simpan(nama);
+    for (final (i, y) in gulir.indexed) {
+      await t.dragFrom(const Offset(200, 600), Offset(0, -y - 18));
+      await diam();
+      await simpan('$nama-${i + 1}');
+    }
+  } finally {
+    debugDisableShadows = true;
+    Tema.gelap = false;
+    await t.pumpWidget(const SizedBox());
+    await t.pump(const Duration(seconds: 10));
+    t.view.reset();
+  }
+}
+
+void main() {
+  late Map<String, Map<String, Dok>> d;
+  setUpAll(() async {
+    Directory(folder).createSync(recursive: true);
+    for (final f in jsonDecode(await rootBundle.loadString('FontManifest.json')) as List) {
+      final l = FontLoader('${f['family']}');
+      for (final x in f['fonts'] as List) {
+        l.addFont(rootBundle.load('${x['asset']}'));
+      }
+      await l.load();
+    }
+  });
+  setUp(() async {
+    rootBundle.clear(); // simpanan aset dari uji sebelumnya tidak selesai di uji berikutnya
+    SharedPreferences.setMockInitialValues({'mq:adzan': '0'});
+    await Hp.siap();
+    Berkas.sumberUji = dariRepo;
+    await Fiqih.muat();
+    KabarTamu.i.tutup();
+    Data.aktif = null;
+    Toko.i.isiUji(d = _contoh());
+  });
+
+  for (final gelap in const [false, true]) {
+    final g = gelap ? '-gelap' : '';
+    testWidgets('beranda-tamu$g', (t) => potret(t, 'beranda-tamu$g', LayarUtamaTamu(masuk: () {}), gelap: gelap, gulir: const [700, 700, 700]));
+    for (final (tab, n) in const [("Al-Qur'an", 'quran'), ('Kabar', 'kabar'), ('Pondok', 'pondok'), ('Pengaturan', 'pengaturan')]) {
+      testWidgets('tamu-$n$g', (t) => potret(t, 'tamu-$n$g', LayarUtamaTamu(masuk: () {}), gelap: gelap, gulir: const [600], siapkan: () => t.tap(find.byKey(Key('tab-$tab')))));
+    }
+    testWidgets('beranda-staf$g', (t) => potret(t, 'beranda-staf$g', LayarUtama(p: Data.aktif = _staf(d, 'yudistira'), keluar: () async {}), gelap: gelap, gulir: const [700, 700, 700]));
+  }
+}

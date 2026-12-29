@@ -12,9 +12,20 @@ String ikonTab(String n) => '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 
 Widget ikonGarisSvg(String n, double ukuran, Color warna) => SvgPicture.string(ikonTab(n), width: ukuran, height: ukuran, colorFilter: ColorFilter.mode(warna, BlendMode.srcIn));
 
 /// Pita pemisah antarbagian.
-const pemisahBagian = ColoredBox(color: Warna.latar, child: SizedBox(height: 8, width: double.infinity));
+const pemisahBagian = PemisahBagian();
 
-const gayaJudulBagian = TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: Warna.tinta);
+class PemisahBagian extends StatelessWidget {
+  const PemisahBagian({super.key});
+  @override
+  Widget build(BuildContext context) => ColoredBox(
+        color: Nuansa.tamu(context) ? WarnaTamu.muda : (Tema.gelap ? const Color(0xFF060C09) : const Color(0xFFE2EBE6)),
+        child: const SizedBox(height: 8, width: double.infinity),
+      );
+}
+
+const gayaJudulBagian = TextStyle(fontSize: 17, height: 1.4, fontWeight: FontWeight.w700, letterSpacing: -.17, color: Warna.tinta);
+
+TextStyle judulBagian(BuildContext context) => Nuansa.tamu(context) ? gayaJudulBagian.copyWith(color: WarnaTamu.tinta) : gayaJudulBagian;
 
 class BagianMenu extends StatelessWidget {
   const BagianMenu({super.key, required this.tampil, required this.angka, required this.ketuk, this.atur});
@@ -23,7 +34,7 @@ class BagianMenu extends StatelessWidget {
   final void Function(Menu) ketuk;
   final VoidCallback? atur;
 
-  Widget _ubin(Menu m) {
+  Widget _ubin(Menu m, bool tamu) {
     final n = angka(m);
     return Semantics(
       button: true,
@@ -35,16 +46,17 @@ class BagianMenu extends StatelessWidget {
         onTap: () => ketuk(m),
         child: Column(children: [
           Stack(clipBehavior: Clip.none, children: [
+            // tamu: ikon besar tanpa kotak warna, sama dengan web
             Container(
-              width: 56,
-              height: 56,
+              width: tamu ? 52 : 56,
+              height: tamu ? 50 : 56,
               alignment: Alignment.center,
-              decoration: BoxDecoration(color: Color(warnaMuda[m.warna]!), borderRadius: BorderRadius.circular(18)),
-              child: SvgPicture.string(ikonSvg['${m.ikon}:${m.warna}']!, width: 33, height: 33),
+              decoration: tamu ? null : BoxDecoration(color: Tema.gelap ? Color.lerp(Color(warnaMuda[m.warna]!), Colors.black, .18) : Color(warnaMuda[m.warna]!), borderRadius: BorderRadius.circular(18)),
+              child: SvgPicture.string(ikonSvg['${m.ikon}:${m.warna}']!, width: tamu ? 44 : 34, height: tamu ? 44 : 34),
             ),
             if (n > 0)
               Positioned(
-                top: -5,
+                top: -6,
                 right: -8,
                 child: Container(
                   key: Key('angka-${m.label}'),
@@ -56,40 +68,45 @@ class BagianMenu extends StatelessWidget {
                 ),
               ),
           ]),
-          const SizedBox(height: 6),
-          Text(m.label, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, height: 1.2, fontWeight: FontWeight.w600, color: Warna.tinta)),
+          SizedBox(height: tamu ? 4 : 6),
+          Text(m.label, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: tamu ? 12.5 : 13, height: 1.2, fontWeight: FontWeight.w600, letterSpacing: tamu ? -.25 : -.156, color: tamu ? WarnaTamu.tinta : const Wt(0xFF0E1A13))),
         ]),
       ),
     );
   }
 
   @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(12, 8, 12, 14),
+  Widget build(BuildContext context) {
+    final tamu = Nuansa.tamu(context), aksen = tamu ? WarnaTamu.teks : Warna.hijau, sisi = tamu ? 16.0 : 12.0;
+    return Padding(
+        padding: EdgeInsets.fromLTRB(sisi, tamu ? 14 : 4, sisi, 14),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Padding(
             padding: const EdgeInsets.only(left: 4),
             child: Row(children: [
-              const Expanded(child: Text('Menu', style: gayaJudulBagian)),
+              Expanded(child: Text('Menu', style: judulBagian(context))),
               if (atur != null)
                 TextButton.icon(
                   key: const Key('atur'),
                   onPressed: atur,
-                  icon: ikonGarisSvg('sliders', 16, Warna.hijau),
-                  label: const Text('Atur', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Warna.hijau)),
+                  style: TextButton.styleFrom(padding: const EdgeInsets.only(left: 8, right: 4), minimumSize: const Size(48, 44), tapTargetSize: MaterialTapTargetSize.shrinkWrap),
+                  icon: ikonGarisSvg('sliders', 15, aksen),
+                  label: Text('Atur', style: TextStyle(fontSize: tamu ? 14 : 13.5, fontWeight: FontWeight.w700, letterSpacing: 0, color: aksen)),
                 )
               else
-                const SizedBox(height: 40),
+                const SizedBox(height: 44),
             ]),
           ),
-          const SizedBox(height: 4),
+          SizedBox(height: tamu ? 10 : 2),
           LayoutBuilder(builder: (context, batas) {
             // huruf sangat besar: 3 kolom agar label tidak terpotong
             final kolom = MediaQuery.textScalerOf(context).scale(13) > 18 ? 3 : 4;
-            return Wrap(runSpacing: 14, children: [for (final m in tampil) SizedBox(width: batas.maxWidth / kolom, child: _ubin(m))]);
+            return Wrap(runSpacing: tamu ? 18 : 16, children: [for (final m in tampil) SizedBox(width: batas.maxWidth / kolom, child: _ubin(m, tamu))]);
           }),
         ]),
       );
+  }
 }
 
 int menitJam(String j) {
@@ -129,7 +146,7 @@ class BagianTugas extends StatelessWidget {
     final jam = semua ? tugas.where(berjam).toList() : ringkas.where(berjam).toList();
     final tanpaJam = semua ? tugas.where((t) => !berjam(t)).toList() : ringkas.where((t) => !berjam(t)).toList();
     // tidak ada tugas berjam: kolom jam dihilangkan supaya baris tidak menjorok
-    final lebarJam = jam.isEmpty ? 0.0 : MediaQuery.textScalerOf(context).scale(54);
+    final lebarJam = jam.isEmpty ? 0.0 : MediaQuery.textScalerOf(context).scale(48);
 
     Widget baris(Tugas t, {bool sambungAtas = false, bool sambungBawah = false}) {
       final lewat = !t.ok && !t.info && menitJam(t.jam) <= kiniMenit;
@@ -172,15 +189,16 @@ class BagianTugas extends StatelessWidget {
                         )
                       : null,
                 ),
-                SizedBox(width: jam.isEmpty ? 0 : 6),
+                SizedBox(width: jam.isEmpty ? 4 : 3),
                 SizedBox(width: 22, child: Column(children: [rel(sambungAtas), tanda, rel(sambungBawah)])),
-                const SizedBox(width: 12),
+                SizedBox(width: jam.isEmpty ? 9 : 13),
                 Expanded(
                   child: Padding(
                     padding: const EdgeInsets.symmetric(vertical: 8),
                     child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(t.t, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: t.ok ? Warna.redup : Warna.tinta)),
-                      Text(t.s, style: const TextStyle(fontSize: 12.5, color: Warna.redup)),
+                      Text(t.t, style: TextStyle(fontSize: 15, height: 1.3, letterSpacing: 0, fontWeight: FontWeight.w600, color: t.ok ? Warna.redup : Warna.tinta)),
+                      const SizedBox(height: 1),
+                      Text(t.s, style: const TextStyle(fontSize: 12.5, height: 1.4, color: Warna.redup)),
                     ]),
                   ),
                 ),
@@ -194,15 +212,15 @@ class BagianTugas extends StatelessWidget {
 
     return Padding(
       key: const Key('tugas'),
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 6),
+      padding: const EdgeInsets.fromLTRB(12, 16, 16, 4),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Wrap(alignment: WrapAlignment.spaceBetween, crossAxisAlignment: WrapCrossAlignment.center, spacing: 10, children: [
+        Padding(padding: const EdgeInsets.only(left: 4), child: Wrap(alignment: WrapAlignment.spaceBetween, crossAxisAlignment: WrapCrossAlignment.center, spacing: 10, children: [
           Text(beres ? 'Tugas hari ini beres' : 'Tugas hari ini', style: gayaJudulBagian),
-          Text('$n dari ${wajib.length} selesai', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Warna.redup)),
-        ]),
-        const SizedBox(height: 12),
+          Text('$n dari ${wajib.length} selesai', style: const TextStyle(fontSize: 13, height: 1.4, fontWeight: FontWeight.w600, color: Warna.redup)),
+        ])),
+        const SizedBox(height: 10),
         ExcludeSemantics(
-          child: Row(children: [
+          child: Padding(padding: const EdgeInsets.only(left: 4), child: Row(children: [
             for (var i = 0; i < wajib.length; i++)
               Expanded(
                 child: AnimatedContainer(
@@ -212,7 +230,7 @@ class BagianTugas extends StatelessWidget {
                   decoration: BoxDecoration(color: i < n ? WarnaDasar.selesai : Warna.garisTipis, borderRadius: BorderRadius.circular(3)),
                 ),
               ),
-          ]),
+          ])),
         ),
         const SizedBox(height: 6),
         Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -224,18 +242,19 @@ class BagianTugas extends StatelessWidget {
           TextButton(
             key: const Key('tugas-semua'),
             onPressed: lihat,
-            style: TextButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+            style: TextButton.styleFrom(minimumSize: const Size.fromHeight(44), tapTargetSize: MaterialTapTargetSize.shrinkWrap),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               Text(semua ? 'Ringkas' : 'Lihat semua (${tugas.length})', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Warna.hijau)),
               Icon(semua ? Icons.expand_less : Icons.expand_more, size: 20, color: Warna.hijau),
             ]),
           ),
         if (keadaan != null) ...[
-          const Divider(height: 1, color: Warna.garisTipis),
+          const Divider(height: 1, indent: 4, color: Warna.garisTipis),
           InkWell(
             onTap: keadaan,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 48),
+            child: Container(
+              padding: const EdgeInsets.only(left: 4),
+              constraints: const BoxConstraints(minHeight: 46),
               child: const Row(children: [
                 Expanded(child: Text('Keadaan pondok hari ini', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Warna.hijau))),
                 Icon(Icons.chevron_right, size: 20, color: Warna.hijau),
@@ -268,24 +287,24 @@ class KartuLaporan extends StatelessWidget {
                 Container(
                   width: 44,
                   height: 44,
-                  decoration: BoxDecoration(color: const Color(0x22FFFFFF), borderRadius: BorderRadius.circular(12)),
-                  child: const Icon(Icons.calendar_today_outlined, size: 20, color: Warna.teksEmas),
+                  decoration: BoxDecoration(color: const Color(0x1FFFFFFF), borderRadius: BorderRadius.circular(12), border: Border.all(color: const Color(0x29FFFFFF))),
+                  child: const Icon(Icons.bar_chart_rounded, size: 21, color: Warna.teksEmas),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text('${laporan.first.judul} · terbit', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Warna.teksEmas)),
-                    Text(laporan.first.label, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white)),
+                    Text('${laporan.first.judul} · terbit', style: const TextStyle(fontSize: 12, height: 1.4, fontWeight: FontWeight.w700, letterSpacing: .24, color: Warna.teksEmas)),
+                    Text(laporan.first.label, style: const TextStyle(fontSize: 15, height: 1.25, fontWeight: FontWeight.w800, color: Colors.white)),
                   ]),
                 ),
                 if (laporan.length > 1)
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
-                    decoration: BoxDecoration(color: const Color(0xFFF2C14E), borderRadius: BorderRadius.circular(10)),
-                    child: Text('${laporan.length} baru', style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: Wt(0xFF3B2A00))),
+                    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                    decoration: BoxDecoration(color: const Color(0xFFF5C24E), borderRadius: BorderRadius.circular(99)),
+                    child: Text('${laporan.length} baru', style: const TextStyle(fontSize: 11.5, height: 1.4, fontWeight: FontWeight.w800, color: Color(0xFF5A3D00))),
                   ),
-                const SizedBox(width: 6),
-                const Icon(Icons.chevron_right, size: 20, color: Colors.white),
+                const SizedBox(width: 12),
+                Container(width: 26, height: 26, decoration: const BoxDecoration(color: Color(0x24FFFFFF), shape: BoxShape.circle), child: const Icon(Icons.chevron_right, size: 18, color: Colors.white)),
               ]),
             ),
           ),
@@ -307,12 +326,12 @@ class BilahTugas extends StatelessWidget {
     if (t == null && !beres) return const SizedBox.shrink();
     final sudah = t != null && menitJam(t.jam) <= kini.hour * 60 + kini.minute;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(8, 4, 8, 4),
+      padding: const EdgeInsets.fromLTRB(12, 4, 12, 0),
       child: Container(
         key: const Key('bilah-tugas'),
         constraints: const BoxConstraints(minHeight: 62),
         padding: const EdgeInsets.fromLTRB(16, 8, 9, 8),
-        decoration: BoxDecoration(color: WarnaDasar.dok, borderRadius: BorderRadius.circular(18)),
+        decoration: BoxDecoration(color: Tema.gelap ? const Color(0xFF0E4A31) : WarnaDasar.dok, borderRadius: BorderRadius.circular(18), boxShadow: const [BoxShadow(color: Color(0x80062819), blurRadius: 22, offset: Offset(0, 8), spreadRadius: -10)]),
         child: Row(children: [
           Expanded(
             child: t == null
@@ -356,48 +375,68 @@ class TabBawah extends StatelessWidget {
   };
 
   @override
-  Widget build(BuildContext context) => SafeArea(
-        top: false,
-        minimum: const EdgeInsets.fromLTRB(12, 4, 12, 10),
-        child: Center(
-          heightFactor: 1,
-          child: Container(
-            constraints: const BoxConstraints(maxWidth: 480, minHeight: 58),
-            decoration: BoxDecoration(color: Warna.kartu, borderRadius: BorderRadius.circular(22), border: Border.all(color: Warna.garisTipis), boxShadow: const [BoxShadow(color: Color(0x40062819), blurRadius: 24, offset: Offset(0, 9), spreadRadius: -8)]),
-            child: Material(
-              color: Colors.transparent,
-              child: Row(children: [
-                for (final t in tab)
-                  Expanded(
-                    child: Semantics(
-                      selected: aktif == t,
-                      button: true,
-                      child: InkWell(
-                        key: Key('tab-$t'),
-                        onTap: () => pilih(t),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 6),
-                          child: Column(mainAxisSize: MainAxisSize.min, children: [
-                            AnimatedContainer(
-                              duration: gerak(context),
-                              width: 56,
-                              height: 30,
-                              alignment: Alignment.center,
-                              decoration: BoxDecoration(color: aktif == t ? Warna.aktif : Colors.transparent, borderRadius: BorderRadius.circular(15)),
-                              child: Badge(isLabelVisible: t == titik, smallSize: 9, backgroundColor: WarnaDasar.merah, child: ikonGarisSvg(_ikon[t]!, 22, aktif == t ? Warna.hijau : Warna.redup)),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(t, maxLines: 1, overflow: TextOverflow.ellipsis,
-                                textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.3),
-                                style: TextStyle(fontSize: 12, fontWeight: aktif == t ? FontWeight.w700 : FontWeight.w600, color: aktif == t ? Warna.hijau : Warna.redup)),
-                          ]),
-                        ),
+  Widget build(BuildContext context) {
+    final tamu = Nuansa.tamu(context);
+    final redup = tamu ? WarnaTamu.redup : Warna.redup, nyala = tamu ? WarnaTamu.teks : Warna.hijau, dasar = tamu ? WarnaTamu.kartu : Warna.kartu;
+    return SafeArea(
+      top: false,
+      minimum: const EdgeInsets.fromLTRB(12, 8, 12, 10),
+      child: Center(
+        heightFactor: 1,
+        child: Container(
+          constraints: const BoxConstraints(maxWidth: 480, minHeight: 62),
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: dasar,
+            borderRadius: BorderRadius.circular(31),
+            border: Border.all(color: tamu ? WarnaTamu.garis : Warna.garisTipis),
+            boxShadow: const [BoxShadow(color: Color(0x6B06281A), blurRadius: 28, offset: Offset(0, 10), spreadRadius: -10)],
+          ),
+          child: Material(
+            color: Colors.transparent,
+            child: Row(children: [
+              for (final t in tab)
+                Expanded(
+                  child: Semantics(
+                    selected: aktif == t,
+                    button: true,
+                    child: InkWell(
+                      key: Key('tab-$t'),
+                      borderRadius: BorderRadius.circular(14),
+                      onTap: () => pilih(t),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 6),
+                        child: Column(mainAxisSize: MainAxisSize.min, children: [
+                          AnimatedContainer(
+                            duration: gerak(context),
+                            width: tamu ? 52 : 56,
+                            height: 30,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(color: aktif == t ? (tamu ? WarnaTamu.u : Warna.aktif) : Colors.transparent, borderRadius: BorderRadius.circular(15)),
+                            child: Stack(clipBehavior: Clip.none, children: [
+                              ikonGarisSvg(_ikon[t]!, tamu ? 23 : 24, aktif == t ? (tamu ? Colors.white : Warna.hijau) : redup),
+                              if (t == titik)
+                                Positioned(
+                                  top: -4,
+                                  right: -5,
+                                  child: Container(width: 13, height: 13, decoration: BoxDecoration(color: const Color(0xFFFF3040), shape: BoxShape.circle, border: Border.all(color: dasar, width: 2))),
+                                ),
+                            ]),
+                          ),
+                          const SizedBox(height: 1),
+                          Text(t, maxLines: 1, softWrap: false, overflow: TextOverflow.visible,
+                              textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.15),
+                              style: TextStyle(fontSize: 12, height: 1.1, letterSpacing: tamu ? -.12 : 0, fontWeight: aktif == t && !tamu ? FontWeight.w700 : FontWeight.w600, color: aktif == t ? nyala : redup)),
+                        ]),
                       ),
                     ),
                   ),
-              ]),
-            ),
+                ),
+            ]),
           ),
         ),
-      );
+      ),
+    );
+  }
 }

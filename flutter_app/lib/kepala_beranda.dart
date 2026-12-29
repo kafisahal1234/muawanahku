@@ -2,6 +2,7 @@
 import 'dart:async';
 
 import 'data.dart';
+import 'isi_beranda.dart' show ikonGarisSvg;
 import 'kartu_sholat.dart';
 import 'layar_notif.dart' show LencanaKotak;
 import 'material.dart';
@@ -26,7 +27,7 @@ class LatarKepala extends StatelessWidget {
         child: Container(
           height: tinggi,
           clipBehavior: Clip.antiAlias,
-          decoration: const BoxDecoration(color: WarnaDasar.kepala, borderRadius: BorderRadius.vertical(bottom: Radius.circular(26))),
+          decoration: BoxDecoration(color: Tema.gelap ? const Color(0xFF0A3F29) : WarnaDasar.kepala, borderRadius: const BorderRadius.vertical(bottom: Radius.circular(26))),
           child: CustomPaint(painter: _Motif(), size: Size.infinite),
         ),
       );
@@ -39,15 +40,12 @@ class _Motif extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.2
       ..color = const Color(0x80E2A93B);
-    final pusat = Offset(s.width - 104, s.height - 82);
-    for (final r in const [46.0, 62.0]) {
-      for (final putar in const [0.0, 0.7853981634]) {
-        c.save();
-        c.translate(pusat.dx, pusat.dy);
-        c.rotate(putar);
-        c.drawRect(Rect.fromCenter(center: Offset.zero, width: r * 1.4, height: r * 1.4), p);
-        c.restore();
-      }
+    // sama dengan --bb-motif di web: kotak 130, 39 dari tepi kanan dan 17 dari bawah
+    c.translate(s.width - 169, s.height - 147);
+    c.drawRect(const Rect.fromLTWH(32.8, 32.8, 64.4, 64.4), p);
+    c.drawRect(const Rect.fromLTWH(21.6, 21.6, 86.8, 86.8), p);
+    for (final j in const [45.5, 61.4]) {
+      c.drawPath(Path()..addPolygon([Offset(65, 65 - j), Offset(65 + j, 65), Offset(65, 65 + j), Offset(65 - j, 65)], true), p);
     }
   }
 
@@ -60,29 +58,30 @@ class BarisKepala extends StatelessWidget {
   final Pengguna p;
   final void Function(String) buka;
 
-  // lingkaran 40, area sentuh tetap 48
-  Widget _bulat(IconData ikon, String nama) => IconButton(
+  // lingkaran 44, area sentuh tetap 48
+  Widget _bulat(String ikon, String nama) => IconButton(
         tooltip: nama,
         onPressed: () => buka(nama),
-        style: IconButton.styleFrom(backgroundColor: WarnaDasar.bulatKepala, fixedSize: const Size(40, 40), minimumSize: const Size(40, 40), tapTargetSize: MaterialTapTargetSize.padded),
-        icon: Icon(ikon, color: Colors.white, size: 22),
+        style: IconButton.styleFrom(backgroundColor: Tema.gelap ? const Color(0xFF072C1D) : WarnaDasar.bulatKepala, fixedSize: const Size(44, 44), minimumSize: const Size(44, 44), tapTargetSize: MaterialTapTargetSize.padded),
+        icon: ikonGarisSvg(ikon, 23, Colors.white),
       );
 
   @override
   Widget build(BuildContext context) => Padding(
         // seluruh baris berada di bawah jam, sinyal, dan baterai (juga pada HP berkamera tengah)
-        padding: EdgeInsets.fromLTRB(16, MediaQuery.paddingOf(context).top + 10, 12, 10),
+        padding: EdgeInsets.fromLTRB(16, MediaQuery.paddingOf(context).top + 6, 14, 6),
         child: Row(children: [
-          logoAplikasi(36),
+          logoAplikasi(38),
           const SizedBox(width: 10),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Text('Assalamu\'alaikum', style: TextStyle(color: Color(0xFFEAF6EF), fontSize: 12.5, fontWeight: FontWeight.w500)),
-              Text(p.nama, key: const Key('nama'), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w700)),
+              const Text('Assalamu\'alaikum', style: TextStyle(color: Color(0xFFEAF6EF), fontSize: 12.5, height: 1.2, letterSpacing: .2, fontWeight: FontWeight.w500)),
+              const SizedBox(height: 1),
+              Text(p.nama, key: const Key('nama'), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 16, height: 1.2, letterSpacing: 0, fontWeight: FontWeight.w700)),
             ]),
           ),
-          if (p.wali) ...[_bulat(Icons.search, 'Cari'), const SizedBox(width: 8)],
-          LencanaKotak(child: _bulat(Icons.notifications_none, 'Notifikasi')),
+          if (p.wali) ...[_bulat('search', 'Cari'), const SizedBox(width: 8)],
+          LencanaKotak(child: _bulat('bell', 'Notifikasi')),
         ]),
       );
 }
@@ -137,7 +136,7 @@ class _BilahRingkasState extends State<BilahRingkas> {
               behavior: HitTestBehavior.opaque,
               onTap: widget.buka,
               child: ColoredBox(
-                color: WarnaDasar.kepala,
+                color: Nuansa.tamu(context) ? Color(Tema.gelap ? 0xFF0A4B42 : 0xFF0B6A5D) : (Tema.gelap ? const Color(0xFF0A3F29) : WarnaDasar.kepala),
                 child: Padding(
                   padding: EdgeInsets.fromLTRB(16, atas + 6, 16, 6),
                   child: Container(

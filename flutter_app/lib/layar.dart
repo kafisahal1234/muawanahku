@@ -334,8 +334,9 @@ class _LayarUtamaState extends State<LayarUtama> {
     return AnnotatedRegion(
       value: SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent),
       child: Scaffold(
-        backgroundColor: Warna.kartu,
-        body: Stack(children: [
+        backgroundColor: Tema.gelap ? const Color(0xFF111B16) : Colors.white,
+        extendBody: true, // isi lewat di belakang tab bawah yang mengambang
+        body: Builder(builder: (context) => Stack(children: [
           NotificationListener<ScrollUpdateNotification>(
             onNotification: (n) {
               if (n.metrics.axis != Axis.vertical) return false;
@@ -351,7 +352,7 @@ class _LayarUtamaState extends State<LayarUtama> {
                 key: const Key('beranda'),
                 controller: gulir,
                 physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.only(bottom: 16),
+                padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom + 12),
                 children: beranda ? _beranda(p) : _akun(p),
               ),
             ),
@@ -360,7 +361,7 @@ class _LayarUtamaState extends State<LayarUtama> {
               tampil: beranda && ringkasKepala,
               buka: () => gulir.animateTo(0, duration: const Duration(milliseconds: 300), curve: Curves.easeOut),
             )),
-        ]),
+        ])),
         bottomNavigationBar: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           if (beranda) PitaPemberi(buka: _infaq),
           if (beranda && !p.wali && isi != null && isi!.tugas.isNotEmpty) BilahTugas(tugas: isi!.tugas, kini: Data.sekarang(), ketuk: _tugas),
@@ -393,7 +394,7 @@ class _LayarUtamaState extends State<LayarUtama> {
     int angka(Menu m) => m.label == 'Lainnya' ? lain.fold(0, (n, x) => n + satu(x)) : satu(m);
     return [
       Stack(children: [
-        Positioned(left: 0, right: 0, top: 0, child: LatarKepala(tinggi: MediaQuery.paddingOf(context).top + 108)),
+        Positioned(left: 0, right: 0, top: 0, child: LatarKepala(tinggi: MediaQuery.paddingOf(context).top + 112)),
         Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           BarisKepala(p: p, buka: _buka),
           Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: KartuSholat(buka: () => _pergi(const LayarSholat()))),
