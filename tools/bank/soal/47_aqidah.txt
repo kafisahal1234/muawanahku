@@ -1,0 +1,82 @@
+#aqidah|Mengenal Allah
+aqd1|Apa saja tujuh sifat ma'ani bagi Allah?|sifat maani;tujuh sifat allah;qudrah iradah ilmu|Qudrah, iradah, sama', bashar, hayah, ilmu, dan kalam.||aq1 Qudrah, iradah, sama', bashar, hayah, ilmu, dan kalam
+aqd2|Apa yang dimaksud lima puluh akidah (aqaid 50)?|aqoid 50;aqidah lima puluh;akidah lima puluh|Sifat wajib, mustahil, dan jaiz bagi Allah dan bagi para rasul yang wajib diketahui.||aq2 Hafalkan lima puluh akidah itu sebagai kewajiban
+aqd3|Apa bukti bahwa Allah itu ada?|bukti allah ada;dalil adanya tuhan;ateis;tuhan ada|Alam yang teratur pasti ada penciptanya, dan fitrah manusia mengakuinya.||ih171 pasti memerlukan pencipta yang mengaturnya;ih171 bahwa sesuatu yang baru ada memerlukan sebab yang mengadakannya
+aqd4|Apa bukti bahwa Allah itu Esa?|bukti allah esa;kalau tuhan dua;tauhid akal|Bila ada dua tuhan, langit dan bumi tentu binasa.||ih173 tentu keduanya telah binasa
+aqd5|Mengapa Allah tidak punya permulaan?|allah tidak berawal;arti qidam;awal mula allah|Bila berawal, Dia butuh pencipta lain dan begitu seterusnya. Itu mustahil.||ih171 tentu Dia pun memerlukan yang mengadakan
+aqd6|Apakah Allah mempunyai bentuk atau tubuh?|bentuk allah;rupa allah;allah seperti apa|Tidak. Tidak ada sesuatu pun yang serupa dengan-Nya.||ih152 Dia tidak menyerupai yang ada dan tidak ada yang menyerupai-Nya
+aqd7|Apa arti istiwa' Allah di atas 'Arsy?|arti istiwa;allah di atas arsy;allah bersemayam|Istiwa' menurut makna yang Dia kehendaki, tanpa menempati, menyentuh, atau bertempat.||ih152 dengan makna yang Dia kehendaki
+aqd8|Kalau Allah tidak bertempat di langit, mengapa berdoa menengadah ke atas?|berdoa menghadap ke atas;kiblat doa;mengangkat tangan doa|Karena langit adalah kiblat doa, seperti Ka'bah kiblat sholat.||ih172 karena langit adalah kiblat doa
+aqd9|Empat pertanyaan apa yang tidak boleh ditujukan tentang Allah?|di mana bagaimana kapan berapa allah;pertanyaan terlarang tentang allah|Di mana, bagaimana, kapan, dan berapa.||ks14 di mana, bagaimana, kapan, dan berapa
+aqd10|Apakah Allah tahu isi hati kita?|allah tahu isi hati;allah tahu pikiran;niat jahat dalam hati|Tahu, sampai bisikan dan lintasan pikiran.||ih153 melihat bisikan hati
+aqd11|Bagaimana Allah mendengar semua doa sekaligus?|allah mendengar semua;doa bersamaan|Satu urusan tidak menyibukkan-Nya dari urusan lain.||ih153 satu urusan tidak menyibukkan-Nya dari urusan yang lain
+aqd12|Apakah pendengaran Allah sama dengan pendengaran manusia?|allah mendengar;allah melihat;telinga allah|Tidak. Dia mendengar tanpa telinga dan melihat tanpa mata.||ih154 mendengar tanpa lubang telinga
+aqd13|Apakah semua yang terjadi atas kehendak Allah?|kehendak allah;semua kehendak allah|Ya, yang baik maupun yang buruk, dengan hikmah-Nya.||ih153 Apa yang Dia kehendaki terjadi
+aqd14|Mungkinkah Allah berbuat zalim?|allah tidak adil;tuhan tidak adil;allah zalim|Tidak mungkin, karena semua milik-Nya dan Dia Mahaadil.||ih155 Dia Mahabijaksana dalam perbuatan-Nya dan Mahaadil dalam keputusan-Nya
+aqd15|Pahala dari Allah itu hak kita atau karunia?|pahala karunia;masuk surga karena amal|Karunia dan janji-Nya, bukan karena Dia wajib membayar.||ih155 karena kemurahan dan janji-Nya
+aqd16|Apakah Al-Qur'an itu makhluk?|al quran makhluk;kalam allah;al quran firman allah|Bukan. Al-Qur'an kalam Allah, sedangkan suara dan tulisan kita baru.||ih154 Al-Qur'an dibaca dengan lisan, ditulis dalam mushaf, dan dihafal dalam hati;ih175 kalam-Nya qadim dan ada pada zat-Nya
+aqd17|Bisakah melihat Allah di dunia?|melihat allah di dunia;mimpi bertemu allah;mengaku melihat allah|Tidak di dunia. Orang beriman melihat-Nya di akhirat.||ih173 Dia tidak dilihat di dunia
+aqd18|Allah dekat dengan hamba, sedekat apa?|allah dekat;urat leher|Lebih dekat daripada urat leher, tetapi bukan dekat seperti benda.||ih152 Dia lebih dekat kepada hamba daripada urat lehernya
+aqd19|Mengapa Allah menciptakan alam?|untuk apa alam;tujuan penciptaan alam|Untuk menampakkan kuasa-Nya, bukan karena membutuhkannya.||ih155 bukan karena Dia membutuhkannya
+#aqidah|Malaikat, kitab, dan rasul
+aqd20|Apa beda malaikat dan manusia?|ciri malaikat;malaikat makan;malaikat tidur|Malaikat dari cahaya, tidak makan, minum, tidur, menikah, atau durhaka.||ks15 mereka adalah jasad dari cahaya yang halus
+aqd21|Apakah malaikat dihisab?|malaikat dihisab;amal malaikat|Tidak, karena mereka para pencatat dan tidak punya keburukan.||ks15 Amal mereka tidak dicatat karena merekalah para pencatat
+aqd22|Bolehkah menyebut malaikat laki-laki atau perempuan?|jenis kelamin malaikat;malaikat perempuan|Tidak. Malaikat bukan laki-laki dan bukan perempuan.||ks15 bukan laki-laki, bukan perempuan
+aqd23|Siapa malaikat penjaga surga dan penjaga neraka?|malaikat ridwan;malaikat malik;penjaga surga|Ridhwan penjaga surga, Malik penjaga neraka.||aq4 Munkar, Nakir, Raqib, Atid, Malik, dan Ridhwan
+aqd24|Apa isi shuhuf Nabi Ibrahim dan Nabi Musa?|suhuf ibrahim;suhuf musa;isi suhuf|Perumpamaan dan nasihat, antara lain membagi waktu dan menjaga lisan.||ks17 Semuanya berupa perumpamaan;ks17 mengenal zamannya, memperhatikan urusannya, dan menjaga lisannya
+aqd25|Bagaimana orang berakal membagi waktunya menurut shuhuf Ibrahim?|manajemen waktu islam;membagi waktu;jadwal harian|Untuk bermunajat, menghisab diri, merenungi ciptaan Allah, dan kebutuhan makan minum.||ks17 waktu untuk bermunajat kepada Rabbnya
+aqd26|Bagaimana wahyu datang kepada Nabi ﷺ?|cara wahyu turun;wahyu seperti lonceng|Kadang seperti gemerincing lonceng, kadang malaikat menjelma sebagai laki-laki.||ks16 Kadang ia datang kepadaku seperti gemerincing lonceng
+aqd27|Apa arti shidiq, amanah, tabligh, dan fathanah?|sidiq amanah tabligh fatonah;empat sifat rasul|Jujur, terjaga dari dosa, menyampaikan wahyu, dan cerdas.||ks18 Mereka cerdas;ks18 Empat sifat ini wajib ada pada para rasul
+aqd28|Bisakah nabi sakit, lapar, atau menikah?|nabi sakit;nabi manusia biasa|Bisa, selama tidak mengurangi kedudukannya.||aq2 sifat manusiawi yang tidak mengurangi kedudukan
+aqd29|Apa urutan keutamaan rasul Ulul 'Azmi?|urutan ulul azmi;nabi paling utama|Nabi Muhammad, Ibrahim, Musa, 'Isa, lalu Nuh.||ks18 Yang paling utama adalah junjungan kita Muhammad, lalu Ibrahim
+aqd30|Wajibkah beriman kepada semua nabi, bukan hanya Nabi Muhammad?|iman kepada nabi isa;iman semua nabi|Wajib, baik yang namanya disebut dalam Al-Qur'an maupun tidak.||ks18 beriman kepada semua nabi
+aqd31|Syahadat hanya "la ilaha illallah" tanpa "Muhammad rasulullah", sahkah?|syahadat tauhid saja;syahadat rasul;masuk islam|Belum sah. Keduanya harus disertakan.||ih156 selama tidak disertai syahadat rasul
+aqd32|Nabi Muhammad diutus untuk siapa saja?|nabi untuk seluruh manusia;nabi untuk jin|Untuk seluruh manusia dan jin, Arab dan bukan Arab.||ih156 kepada seluruh bangsa Arab dan bukan Arab, jin dan manusia
+aqd33|Apa itu sahabat, dan apa beda sahabat dengan tabi'in?|arti sahabat nabi;arti tabiin|Sahabat bertemu Nabi ﷺ dalam keadaan beriman, tabi'in bertemu sahabat.||ks4 yaitu orang yang berkumpul dengan Nabi ﷺ dalam keadaan beriman
+aqd34|Siapa sepuluh sahabat yang dijamin surga?|sepuluh sahabat dijamin surga;asyrah mubasyarah|Abu Bakar, 'Umar, 'Utsman, 'Ali, Thalhah, Az-Zubair, 'Abdurrahman, Sa'd, Sa'id, dan Abu 'Ubaidah 'Amir.||ks4 Thalhah, Az-Zubair, 'Abdurrahman, Sa'd, Sa'id, dan 'Amir
+aqd35|Bolehkah mencaci sahabat Nabi?|menghina sahabat;syiah sahabat;mencela sahabat|Tidak boleh. Kita berbaik sangka dan memuji mereka.||ih158 Ia berbaik sangka kepada semua sahabat
+#aqidah|Hari akhir dan takdir
+aqd36|Apa pertanyaan Munkar dan Nakir di kubur?|pertanyaan kubur;man rabbuka;pertanyaan malaikat kubur|Siapa Tuhanmu, apa agamamu, dan siapa nabimu.||ih157 Siapa Tuhanmu? Apa agamamu? Siapa nabimu?
+aqd37|Azab kubur mengenai badan atau ruh?|azab kubur badan atau ruh;siksa kubur benar|Keduanya, sesuai kehendak Allah.||ih157 atas jasad dan ruh sesuai dengan yang Dia kehendaki
+aqd38|Bagaimana mizan menimbang amal?|timbangan amal;amal ditimbang|Punya dua daun timbangan, dan yang seberat zarah pun ditimbang.||ih157 anak timbangannya hari itu seberat zarah dan biji sawi
+aqd39|Seperti apa jembatan shirath?|sirath;jembatan akhirat;titian rambut|Lebih tajam dari pedang dan lebih halus dari rambut, di atas Jahannam.||ih157 lebih tajam dari pedang dan lebih halus dari rambut
+aqd40|Siapa yang minum dari telaga Nabi ﷺ?|telaga kautsar;minum telaga nabi|Orang beriman. Sekali minum tidak haus selamanya.||ih157 seteguk tidak akan haus lagi selamanya
+aqd41|Adakah orang yang masuk surga tanpa hisab?|masuk surga tanpa hisab;tanpa dihisab|Ada, yaitu orang-orang yang didekatkan kepada Allah.||ih158 dan ada yang masuk surga tanpa hisab
+aqd42|Selain Nabi ﷺ, siapa yang memberi syafaat?|syafaat ulama;syafaat syuhada;syafaat hafidz|Para nabi, ulama, syuhada, dan orang beriman lain menurut derajatnya.||ih158 syafaat para nabi, lalu ulama, lalu syuhada
+aqd43|Berapa lama hari kiamat bagi orang saleh?|lama kiamat orang saleh;kiamat ringan|Lebih ringan daripada sholat fardhu di dunia.||ks19 ia lebih ringan daripada shalat fardhu di dunia
+aqd44|Mengapa disebut hari kiamat?|arti kiamat;kenapa disebut kiamat|Karena orang mati berdiri dari kuburnya.||ks19 karena orang-orang mati berdiri dari kubur mereka
+aqd45|Apa arti kasb dalam takdir, apakah kita punya pilihan?|kasb;pilihan manusia;ikhtiar;manusia wayang|Punya. Hamba memilih, lalu Allah menciptakan perbuatannya. Karena itu ia bertanggung jawab.||ks20 Inilah yang disebut kasb
+aqd46|Bagaimana adab menyebut sakit atau musibah kepada Allah?|adab kepada allah;menyalahkan allah;kenapa tuhan jahat|Sandarkan kebaikan kepada Allah, dan keburukan kepada diri sendiri.||ks20 yang patut adalah menisbatkan kebaikan kepada Allah
+aqd47|Apakah dalil beriman kepada takdir harus dihafal?|dalil takdir;cukup percaya takdir|Tidak. Cukup keyakinan yang mantap.||ks20 Cukup keyakinan yang mantap tentang itu tanpa menegakkan dalil
+aqd48|Apa tanda kiamat yang disebut dalam hadits Jibril?|tanda kiamat hadits jibril;budak melahirkan tuannya;gedung tinggi|Budak melahirkan tuannya, dan orang miskin berlomba meninggikan bangunan.||ks21 Budak perempuan melahirkan tuannya
+aqd49|Apa maksud "budak melahirkan tuannya"?|budak melahirkan tuan;anak durhaka akhir zaman|Salah satu maknanya, anak durhaka yang memperlakukan ibunya seperti budak.||ks22 anak memperlakukan ibunya seperti tuan memperlakukan budaknya
+#aqidah|Belajar dan menguatkan aqidah
+aqd50|Bagaimana cara menguatkan aqidah sehari-hari?|menguatkan iman;memperkuat aqidah;agar iman kuat|Membaca Al-Qur'an dan hadits beserta maknanya, beribadah, dan bergaul dengan orang saleh.||ih159 dengan menyibukkan diri membaca Al-Qur'an dan tafsirnya
+aqd51|Apa urutan mengajarkan aqidah: hafal dulu atau paham dulu?|mengajar tauhid anak;hafalan atau paham|Hafal, lalu paham, lalu yakin.||ih159 Awalnya adalah hafalan, lalu paham, lalu keyakinan
+aqd52|Bagusnya aqidah orang awam atau ahli debat?|debat aqidah;debat agama di internet|Orang awam yang saleh sering lebih kokoh.||ih159 Engkau melihat keyakinan orang awam itu kokoh seperti gunung
+aqd53|Apa pendapat Imam Syafi'i tentang ilmu kalam?|imam syafii ilmu kalam;hukum ilmu kalam;filsafat|Beliau mencelanya, karena mudah menyeret kepada hawa nafsu.||ih160 Seandainya manusia tahu hawa nafsu yang ada dalam ilmu kalam
+aqd54|Tidak sedih ketika ibadah terlewat, itu tanda apa?|tidak menyesal berdosa;hati keras tidak sedih|Tanda hati yang mati, begitu pula tidak menyesal saat berbuat salah.||ks7 Di antara tanda matinya hati
+aqd55|Apa saja lima macam tafakur dan buahnya?|macam tafakur;manfaat tafakur|Tanda kebesaran, nikmat, janji, ancaman Allah, dan kekurangan diri.||ks7 Tafakkur ada lima macam
+#aqidah|Kematian dan alam akhirat
+aqd56|Mengapa dianjurkan sering mengingat kematian?|mengingat mati;dzikrul maut;takut mati|Melembutkan hati, meringankan musibah, dan mendorong beramal.||ih1950 Perbanyaklah mengingat kematian, niscaya hatimu lembut;ih1950 Siapa mengenal kematian, ringanlah baginya musibah
+aqd57|Siapa manusia paling cerdas menurut Nabi ﷺ?|orang paling cerdas;cerdas menurut islam|Yang paling banyak mengingat kematian dan paling siap menghadapinya.||ih1950 Yang paling banyak mengingat kematian
+aqd58|Bagaimana cara mengingat kematian supaya membekas?|cara mengingat mati;merenungi kematian|Mengingat orang sebaya yang sudah wafat, menjenguk orang sakit, dan ziarah kubur.||ih1951 Cara yang paling berbekas ialah banyak mengingat orang-orang sebayanya;ih1952 masuk ke kuburan dan menyaksikan orang sakit
+aqd59|Takut mati, apakah berarti benci bertemu Allah?|takut mati dosa;benci mati;cemas mati|Tidak. Yang dimaksud keadaan saat ajal, ketika orang beriman diberi kabar gembira.||ih1961 Bukan itu maksudnya
+aqd60|Bagaimana keadaan yang baik pada orang yang menjelang wafat?|husnul khatimah;tanda husnul khotimah;akhir yang baik|Tenang, lisannya mengucapkan syahadat, dan hatinya berbaik sangka kepada Allah.||ih1962 dari lisannya ialah mengucapkan syahadat
+aqd61|Apa sebenarnya kematian itu?|hakikat mati;setelah mati;mati lalu ke mana|Perpindahan keadaan. Badan berhenti, ruh tetap ada.||ih1979 makna kematian hanyalah perubahan keadaan, dan ruh tetap ada
+aqd62|Apakah orang yang meninggal masih sadar di kubur?|mayit mendengar;orang mati mendengar;sadar di kubur|Ya, dengan cara yang Allah kehendaki. Akalnya tidak berubah karena kematian.||ih1982 akal tidak berubah karena kematian
+aqd63|Amal apa yang membela kita di dalam kubur?|penolong di kubur;teman di kubur;amal penyelamat kubur|Al-Qur'an, sholat malam, sedekah, dzikir, puasa, dan sabar.||ih1983 datanglah amal-amal salehnya lalu mengelilinginya
+aqd64|Apakah semua orang mengalami himpitan kubur?|himpitan kubur;kubur menghimpit|Hadits menyebut kubur punya himpitan, sampai sahabat mulia pun mengalaminya.||ih1983 Sesungguhnya kubur mempunyai himpitan
+aqd65|Bisakah memastikan seseorang ahli surga atau ahli neraka?|pasti masuk surga;pasti masuk neraka;memvonis neraka|Tidak bisa, karena takwa dan akhir hidupnya tersembunyi.||ih1984 kita tidak tahu dalam keadaan apa ia mati
+aqd66|Seperti apa padang Mahsyar?|padang mahsyar;dikumpulkan di mahsyar|Tanah putih datar tanpa bukit dan tempat berlindung.||ih1989 tanah putih yang datar lagi rata
+aqd67|Mengapa manusia tenggelam oleh keringat di Mahsyar?|keringat mahsyar;matahari didekatkan|Karena matahari didekatkan. Banyaknya keringat sesuai kedudukan masing-masing.||ih1990 menurut kadar kedudukan mereka di sisi Allah
+aqd68|Siapa yang selamat dari beratnya hisab?|selamat hisab;menghisab diri;muhasabah|Yang menghisab dirinya di dunia, bertaubat, dan mengembalikan hak orang.||ih1996 menghisab dirinya di dunia
+aqd69|Apa nasib orang yang mati sebelum meminta maaf kepada yang dizalimi?|belum minta maaf;hutang kezaliman;orang bangkrut akhirat|Dituntut oleh orang-orang yang pernah ia zalimi, gunjing, dan tipu.||ih1996 Bila ia mati sebelum mengembalikan kezaliman
+aqd70|Tiga golongan apa ketika amal ditimbang?|golongan hisab;tiga golongan mahsyar|Tanpa kebaikan, tanpa keburukan, dan yang mencampur keduanya, yaitu yang terbanyak.||ih1995 sesudah pertanyaan manusia terbagi tiga golongan
+aqd71|Siapa yang mudah melewati shirath?|mudah melewati sirath;cepat di jembatan sirath|Yang lurus di dunia.||ih1997 Siapa yang lurus di alam ini di atas jalan yang lurus
+aqd72|Mengapa jangan meremehkan orang, dosa kecil, dan kebaikan kecil?|dosa kecil;kebaikan kecil;meremehkan orang|Karena Allah menyembunyikan wali-Nya, murka-Nya, dan ridha-Nya di dalamnya.||ih1998 Allah Ta'ala menyembunyikan murka-Nya dalam maksiat-maksiat
+aqd73|Al-Kautsar itu sungai atau telaga?|sungai kautsar;beda kautsar dan telaga|Sungai di surga yang dijanjikan kepada Nabi ﷺ, airnya mengalir ke telaga beliau.||ih1999 Ia sungai yang dijanjikan Tuhanku
+aqd74|Seperti apa dinding, tanah, dan sungai surga?|bangunan surga;tanah surga;sungai surga|Dindingnya bata emas dan perak, tanahnya kesturi dan za'faran.||ih2002 Dinding surga satu bata dari perak dan satu bata dari emas
+aqd75|Apa saja makanan dan minuman penghuni surga?|makanan surga;minuman surga|Buah-buahan, burung, madu, susu, dan lain-lain yang tidak terhitung.||ih2004 berupa buah-buahan, burung-burung gemuk, manna, salwa, madu, susu
+aqd76|Adakah pertengkaran dan iri hati di surga?|iri di surga;bertengkar di surga|Tidak ada. Hati mereka seperti satu hati.||ih2003 tidak ada perselisihan dan kebencian di antara mereka
+aqd77|Apa nikmat surga yang paling tinggi?|nikmat tertinggi surga;puncak nikmat|Memandang Allah.||ih2007 kelezatan terbesar yang membuat penghuni surga lupa nikmatnya
