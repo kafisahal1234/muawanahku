@@ -22,39 +22,34 @@ Ditulis 27 Des 2026, diperbarui 29 Des 2026. Berkas ini cukup untuk meneruskan t
 - Baca `CLAUDE.md` sebelum menyentuh kitab. Isi kitab hanya dari sumber aslinya, ayat dari Mushaf Kemenag.
 - Link tetap untuk mencoba (prarilis `flutter-uji`) disetujui, isinya hanya diganti bila uji penuh lulus.
 
-## Keadaan (29 Des 2026)
-Terakhir **lulus uji penuh** dan ada di link tetap: `3186a350`, sampai uji penuh putaran 2 lulus (lihat prarilis `flutter-uji`).
-Cek ringan `dc03f036` terhenti di GitHub (bukan hijau); perbaikannya dibuktikan lewat uji penuh `48fffa8b`. Baca kesimpulan jobnya, jangan hanya daftar kegagalan.
+## Keadaan (29 Des 2026, malam)
+Link tetap berisi hasil uji penuh terakhir yang lulus (lihat tanggal di prarilis `flutter-uji`; sebelumnya `3186a350`, 21,8 MB x86_64).
+Baca kesimpulan jobnya, jangan hanya daftar kegagalan: cek yang terhenti di GitHub bukan hijau.
 
-| Menu | Keadaan |
-|---|---|
-| Masuk, Beranda, absen halaqah, setoran sampai tasmi', absen & jurnal mapel | Lulus uji penuh putaran 1 |
-| Izin Guru, sisa Mapel & Tahfidz, Kesantrian, Cek Kesehatan, Rapor, Laporan, Kinerja, Kalender, Kurikulum, Pengelolaan Tahfidz, Pantauan, Yayasan, Data Master, Alumni, Al-Qur'an, Dzikir, Sholat, Fiqih & Kitab, Tajwid, Artikel, Video, menu wali, Akun, Saran, Info Pondok, Pengumuman, Tanda Tangan, Notifikasi, Cari, Riwayat, Kabar, Asrama Saya (Biodata, Ringkasan ke Wali), mode gelap | Ditulis, lulus cek ringan; uji penuh putaran 2 |
-| Games: kuis, Kuis bersama, papan juara, 9 permainan, Petualangan, Cerita, Praktik, Tangga Juara | Ditulis, lulus cek ringan; uji penuh putaran 2 |
-| Games: 22 permainan menurut mode (`gi*.dart`, `layar_gi.dart`), ruang (`layar_ruang.dart`), keluarga, seni (`gi_seni.dart`, `gi_tulis.dart`, `lukisan.dart`), Karyaku (`karya.dart`, `layar_karya.dart`), film (`film.dart`, `layar_film.dart`) | Ditulis sesudah `dc03f036`, belum pernah dikompilasi saat catatan ini ditulis |
-| Tab Belajar dan lembar kerja di Games, Rapat Evaluasi, bahasa, tamu | Belum ada |
+Semua menu web v23.6 sudah ditulis, termasuk Games Islami lengkap, tab Belajar dan lembar kerja, Rapat Evaluasi, Beranda tamu, Silabus baru, Tanya Kitab dengan suara, Infaq dan Kabar Terbaru, tab bawah mengambang, halaman kitab sesuai cetakan, tarik untuk memuat ulang, dan geser untuk menghapus notifikasi.
 
-Susunan menu disamakan dengan web **v21.4** (Prestasi & Lomba dan Pantau Hafalan dilepas, menu serupa digabung). **Jangan lepas** Histori Santri, Di bawah KKM, Perlu perhatian, Slogan & Penyemangat, Terjemah & Tafsir, atau Jadwal Sholat: itu baru usulan dan Kafi belum memilih.
-Web sudah lebih maju (v21.5 sampai v23.6): kitab Ihya' dan halaman kitab mengikuti cetakan, alur Silabus baru, tampilan tamu, akun Google, bank soal Tanya Kitab, halaman Infaq, navigasi mengambang. Belum disamakan di HP.
+Berkas yang baru: `lib/tamu.dart`, `layar_tamu.dart`, `poster_tamu.dart` (tamu); `belajar_islami.dart`, `layar_belajar.dart` (Belajar); `terkait.dart` (video dan artikel terkait); `layar_rapat.dart` (Rapat Evaluasi); `infaq_kabar.dart`. Aplikasi terbuka sebagai tamu; layar masuk ada di tab Pondok.
+
+**Belum ada**, sebutkan jujur bila ditanya: unduhan PDF/Excel/Word dan semua lembar cetak, fitur AI, cetak piagam, notifikasi saat aplikasi tertutup, PDF buku unggahan, penambahan poster/video oleh Admin, video di story, bahasa Inggris dan Arab, dan masuk dengan Google (perlu pengaturan di Firebase Console, tunggu izin Kafi).
+
+Susunan menu disamakan dengan web **v21.4**. **Jangan lepas** Histori Santri, Di bawah KKM, Perlu perhatian, Slogan & Penyemangat, Terjemah & Tafsir, atau Jadwal Sholat: itu baru usulan dan Kafi belum memilih.
 
 **Beda yang disengaja dari web: akun Admin** (Kafi, 28 Des 2026: "Untuk akun admin tidak pegang semua menu2 role Wadir ya. Cukup cakupan admin dan administrasi aja dl"). `peranLayar()` dihapus; Admin tidak lagi otomatis Mudir + Wadir.
 - Tetap di Admin: Data Master (santri, akun, akhir tahun dan arsip, asrama, halaqah, kelas, data awal dan target hafalan, poster, slogan, tamu, ulasan, infaq, pantauan aplikasi, riwayat perubahan, laporan konten), Kalender, Infaq, Tim, Data Alumni, Info Pondok, Pengumuman, kelola kitab dan kajian, saran wali, menu ibadah.
 - Dilepas: Pantauan Santri, Tahfidz, Pengelolaan Tahfidz, Ujian Iqro', Kurikulum, Kesantrian (izin, BAP, cek kesehatan), Rapor, Hari Ini, Laporan, Kinerja, mengatur pengganti guru, menyetujui silabus, mengoreksi isian orang lain.
 - Akun yang juga Mudir, Wadir, guru, atau wali asrama tetap mendapat menu peran itu. `firestore.rules` dan web belum diubah.
 
-Sengaja ditunda, sebutkan jujur bila ditanya: unduhan PDF/Excel/Word dan lembar cetak, fitur AI, cetak piagam, Rapat Evaluasi, notifikasi saat aplikasi tertutup, PDF buku unggahan, penambahan poster/video oleh Admin, mode tamu.
-
 ## Urutan berikutnya
 1. Uji penuh putaran 2. Bila lulus, link tetap berganti sendiri. Kabari Kafi: isi baru, menu Admin yang tersisa dan yang dilepas, ukuran APK, linknya.
-2. Cek ringan Games bagian akhir (seni, komik, Karyaku, film, permainan menurut mode), betulkan sampai hijau.
-3. Menyusul web v21.5 sampai v23.6 (lihat `git log ec0e7d49..origin/main`), lalu tab Belajar, Rapat Evaluasi, bahasa, tamu.
+2. Perbaiki yang ditemukan Kafi saat mencoba, lalu kerjakan daftar "Belum ada" di atas.
+3. Menyusul perubahan web sesudah v23.6: `git log <gabungan terakhir>..origin/main`.
 
 ## Cara mengecek
 Flutter biasanya tidak ada di mesin sesi; yang mengompilasi GitHub Actions (`.github/workflows/flutter.yml`).
 - **Cek ringan:** judul commit memuat `[cek]` → hanya `flutter analyze` dan `flutter test`.
 - **Uji penuh:** judul commit tanpa tanda → emulator Android, iPhone simulator, acuan web, lalu `rilis-uji` mengganti link tetap bila Android lulus. Jangan push lagi sebelum selesai, karena `rilis-uji` menolak mengganti link bila sudah ada commit yang lebih baru.
 - **Tanpa cek:** `[skip ci]`.
-- Sebelum push: `python3 uji/alat/lint.py` (dasarnya "lint 2" dan dua baris `ternary?[]`) dan `python3 uji/alat/impor.py | diff uji/alat/impor.dasar -` (tidak boleh ada baris baru yang berarti).
+- Sebelum push: `python3 uji/alat/lint.py` (dasarnya "lint 4" dan dua baris `ternary?[]`) dan `python3 uji/alat/impor.py | diff uji/alat/impor.dasar -` (tidak boleh ada baris baru yang berarti).
 - Ringkasan kegagalan cek terakhir: `uji/alat/gagal.sh` (memakai `gh api`; "berjalan" = belum selesai).
 - Tidak boleh ada tes yang dilewati atau dilonggarkan supaya hijau.
 

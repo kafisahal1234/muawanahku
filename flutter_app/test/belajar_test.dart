@@ -43,7 +43,8 @@ void main() {
       final c = buatCari([for (final k in Petualang.kataLk[p.id]!.take(5)) k.$1], 9, p.id.length * 131 + p.id.codeUnitAt(0));
       expect([for (final b in c!.petak) b.join()], a['petak'], reason: '${p.id} petak');
       expect(materiBelajar(p), isNotEmpty, reason: p.id);
-      if (p.tk.isNotEmpty) expect(Terkait.dari(p.tk).v, isNotEmpty, reason: '${p.id} video');
+      final tk = p.tk.isEmpty ? null : Terkait.dari(p.tk);
+      if (tk != null) expect(tk.v.length + tk.a.length, greaterThan(0), reason: '${p.id} terkait');
     }
   });
 

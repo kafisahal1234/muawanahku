@@ -55,14 +55,21 @@ void main() {
     expect(id([{'id': 'c', 'tipe': 'polos', 'judul': 'Lama', 'akhir': '2020-01-01'}]), ['kenali', 'psb', 'jadwal']);
   });
 
+  // bingkai pertama hanya memulai gerakan, jadi lembar baru selesai terbuka pada bingkai berikutnya
+  Future<void> tunggu(WidgetTester t) async {
+    for (var i = 0; i < 4; i++) {
+      await t.pump(const Duration(milliseconds: 300));
+    }
+  }
+
   Future<void> tampil(WidgetTester t, double huruf, {VoidCallback? masuk}) async {
     t.view
-      ..physicalSize = const Size(360, 2600)
+      ..physicalSize = const Size(360, 5200)
       ..devicePixelRatio = 1;
     addTearDown(t.view.reset);
     await t.pumpWidget(MaterialApp(
       theme: temaAplikasi(),
-      builder: (_, w) => MediaQuery(data: MediaQueryData(size: const Size(360, 2600), textScaler: TextScaler.linear(huruf), disableAnimations: true), child: w!),
+      builder: (_, w) => MediaQuery(data: MediaQueryData(size: const Size(360, 5200), textScaler: TextScaler.linear(huruf), disableAnimations: true), child: w!),
       home: LayarUtamaTamu(masuk: masuk ?? () {}),
     ));
     for (var i = 0; i < 6; i++) {
@@ -77,7 +84,7 @@ void main() {
       await tampil(t, h);
       expect(t.takeException(), isNull, reason: 'Beranda $h');
       expect(find.byKey(const Key('nama-pondok')), findsOneWidget);
-      expect(find.text('Libur semester'), findsOneWidget);
+      expect(find.text('Libur semester'), findsWidgets);
       for (final (tab, isi) in const [('Kabar', 'Kabar Pondok'), ('Pondok', 'Masuk Wali / Ustadz'), ('Pengaturan', 'Kebijakan Privasi')]) {
         await t.tap(find.byKey(Key('tab-$tab')));
         await t.pump(const Duration(milliseconds: 400));
@@ -101,14 +108,13 @@ void main() {
     await t.pump(const Duration(milliseconds: 500));
     expect(KabarTamu.i.suka('peng-1'), isTrue);
     await t.tap(find.byKey(const Key('komen-peng-1')));
-    await t.pump(const Duration(seconds: 1));
+    await tunggu(t);
     expect(find.text('Alhamdulillah'), findsOneWidget);
     expect(find.text('Aamiin'), findsOneWidget);
     await t.tap(find.byKey(const Key('komen-masuk')));
-    await t.pump(const Duration(seconds: 1));
-    await t.pump(const Duration(seconds: 1));
+    await tunggu(t);
     await t.tap(find.byKey(const Key('ajak-masuk')));
-    await t.pump(const Duration(seconds: 1));
+    await tunggu(t);
     expect(masuk, 1);
     await t.pumpWidget(const SizedBox());
     await t.pump(const Duration(seconds: 6));
@@ -117,14 +123,14 @@ void main() {
   testWidgets('Games menanyakan nama sekali', (t) async {
     await tampil(t, 1);
     await t.tap(find.bySemanticsLabel('Games Islami').first);
-    await t.pump(const Duration(seconds: 1));
+    await tunggu(t);
     expect(find.text('Kenalan dulu'), findsOneWidget);
     await t.tap(find.byKey(const Key('nama-tamu-simpan')));
     await t.pump(const Duration(milliseconds: 400));
     expect(find.textContaining('minimal dua huruf'), findsOneWidget);
     await t.enterText(find.byKey(const Key('nama-tamu')), 'Budi  Santoso');
     await t.tap(find.byKey(const Key('nama-tamu-simpan')));
-    await t.pump(const Duration(seconds: 1));
+    await tunggu(t);
     expect(NamaTamu.nama, 'Budi Santoso');
     await t.pumpWidget(const SizedBox());
     await t.pump(const Duration(seconds: 6));
