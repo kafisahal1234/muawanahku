@@ -72,9 +72,22 @@ abstract final class Kotak {
 
   /// 7 hari terakhir; waktu sholat dan story baru tidak disimpan di kotak.
   static List<Dok> get item {
-    final batas = DateTime.now().millisecondsSinceEpoch - 7 * 864e5;
-    return [for (final x in _isi) if (x['c'] != 'sholat' && !'${x['k'] ?? ''}'.startsWith('kabar-story:') && _t(x) > batas) x]..sort((a, b) => _t(b).compareTo(_t(a)));
+    final batas = DateTime.now().millisecondsSinceEpoch - 7 * 864e5, hilang = disembunyikan.toSet();
+    return [for (final x in _isi) if (x['c'] != 'sholat' && !'${x['k'] ?? ''}'.startsWith('kabar-story:') && _t(x) > batas && !hilang.contains(idnya(x))) x]..sort((a, b) => _t(b).compareTo(_t(a)));
   }
+
+  /// Yang digeser hilang dari HP ini saja; daftar aslinya di server tidak diubah dan habis sendiri setelah 7 hari.
+  static String get _kunciBuang => 'mk_kotak_buang_$_akun';
+  static String idnya(Dok x) => '${x['t']}|${x['k'] ?? x['j'] ?? ''}';
+  static List<String> get disembunyikan => [for (final x in Hp.peta(_kunciBuang)['l'] as List? ?? const []) '$x'];
+  static Future<void> _aturBuang(List<String> l) {
+    final j = Hp.tulis(_kunciBuang, {'l': l.length > 300 ? l.sublist(l.length - 300) : l});
+    perubahan.value++;
+    return j;
+  }
+
+  static Future<void> buang(Dok x) => _aturBuang([...disembunyikan, idnya(x)]);
+  static Future<void> kembalikan(Dok x) => _aturBuang([for (final y in disembunyikan) if (y != idnya(x)) y]);
 
   static int get terakhir => int.tryParse(Hp.teks(_kunci) ?? '') ?? 0;
   static int get belum => item.where((x) => _t(x) > terakhir).length;
@@ -175,13 +188,20 @@ class _LayarKotakState extends State<LayarKotak> {
                 Kartu(judul: e.key, anak: [
                   for (final x in e.value)
                     if (_gaya(x) case (final ikon, final nada, _))
-                      BarisDaftar(
+                      GeserBuang(
+                        key: ValueKey('geser-${Kotak.idnya(x)}'),
+                        buang: () {
+                          Kotak.buang(x);
+                          pesanUrung(context, 'Notifikasi dihapus dari HP ini', () => Kotak.kembalikan(x));
+                        },
+                        child: BarisDaftar(
                         key: Key('notif-${x['k']}'),
                         depan: Container(width: 40, height: 40, decoration: BoxDecoration(color: warnaNada(nada).$1, shape: BoxShape.circle), child: Icon(ikon, size: 20, color: warnaNada(nada).$2)),
                         judul: '${x['j'] ?? 'Notifikasi'}',
                         ket: '${ada(x['i']) ? '${x['i']}\n' : ''}${Kotak.lalu(Kotak._t(x))}',
                         kanan: Kotak._t(x) > batas ? const Icon(Icons.circle, size: 10, color: Warna.emas, semanticLabel: 'Belum dibaca') : null,
                         ketuk: () => buka<void>(context, LayarRinciNotif(x: x)),
+                        ),
                       ),
                 ]),
               const Catatan('Pengingat di layar HP saat aplikasi tertutup belum ada di aplikasi ini. Semua pengingatnya tetap tampil di halaman ini.'),

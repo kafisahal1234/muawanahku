@@ -29,6 +29,7 @@ import 'layar_kesantrian.dart';
 import 'layar_kitab.dart' show LayarInfoKitab;
 import 'layar_kuis.dart';
 import 'layar_kurikulum.dart' show LayarRanking, LayarRekapNilai;
+import 'layar_rapat.dart';
 import 'layar_master.dart';
 import 'layar_biodata_asrama.dart' show LayarBiodataAsrama, LayarKirimRingkas;
 import 'layar_mutabaah.dart' show LayarMutabaah;
@@ -122,6 +123,7 @@ List<_Hal> _halaman() {
     ('Berita acara pelanggaran', 'bap poin hukuman', 'Kesantrian', () => const LayarFormBap(), kes),
     ('Rekap izin santri', 'pulang keluar terlambat', 'Kesantrian', () => LayarRekapIzin(pondok: pd), kesPantau),
     ('Rekap pelanggaran santri', 'bap poin kedisiplinan', 'Kesantrian', () => LayarRekapPelanggaran(pondok: pd), kesPantau),
+    ('Rapat evaluasi bulanan', 'notulen keputusan tindak lanjut', 'Laporan', () => const LayarRapat(), st(const ['mudir', 'wadir_tahfidz', 'wadir_kurikulum', 'wadir_kesantrian'])),
     ('Ranking prestasi', 'peringkat juara', 'Kurikulum', () => const LayarRanking(), st(const ['mudir', 'wadir_kurikulum'])),
     ('Rekap nilai', 'kkm mapel', 'Kurikulum', () => const LayarRekapNilai(), st(const ['mudir', 'wadir_kurikulum'])),
     ('Kalender dan libur', 'tambah libur semester hijriah', 'Kurikulum', () => const LayarKalender(), st(const ['mudir', 'wadir_kurikulum', 'admin', 'yayasan'])),

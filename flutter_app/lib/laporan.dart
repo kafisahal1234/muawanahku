@@ -48,6 +48,17 @@ List<(String, String)> pasanganMapel([String? pondok]) {
 List<Dok> _santriPondok(String p) => [for (final s in L.daftarSantri) if (L.pondokSantriDok(s) == p) s];
 bool _punyaTugas(Dok g) => L.halaqahDari(g['id']) != null || L.asramaDari(g['id']) != null || L.ajar(g).isNotEmpty;
 
+typedef BidangPondok = ({String kelompok, String judul, String lingkup, Ev Function(Rentang) hitung});
+
+/// Lima bidang satu pondok (Laporan Mudir dan Rapat Evaluasi).
+List<BidangPondok> bidangPondok(String p, {bool nilai = false, String lk = ''}) => [
+      (kelompok: 'tahfidz', judul: 'Tahfidz$lk', lingkup: 'Seluruh halaqah Pondok $p', hitung: (x) => evTahfidz(_santriPondok(p), x, halaqah: [for (final h in L.daftarHalaqah) if (L.pondokHalaqahDok(h) == p) h['id']])),
+      (kelompok: 'kbm', judul: 'KBM & nilai$lk', lingkup: 'Seluruh kelas Pondok $p', hitung: (x) => evMapel(pasanganMapel(p), x, nilai: nilai)),
+      (kelompok: 'asrama', judul: "Mutaba'ah$lk", lingkup: 'Seluruh asrama Pondok $p', hitung: (x) => evAsrama(_santriPondok(p), x, asrama: [for (final b in L.daftarAsrama) if (b['pondok'] == p) b])),
+      (kelompok: 'kesantrian', judul: 'Kesantrian$lk', lingkup: 'Seluruh santri Pondok $p', hitung: (x) => evKesantrian(_santriPondok(p), x)),
+      (kelompok: 'kinerja', judul: 'Kinerja ustadz$lk', lingkup: 'Seluruh ustadz Pondok $p', hitung: (x) => evKinerja([for (final g in L.daftarStaf) if (g['id'] != 'admin' && pondokStaf(g).contains(p) && _punyaTugas(g)) g], x)),
+    ];
+
 /// Isi laporan untuk akun yang sedang masuk; tiap bagian dihitung saat diminta.
 List<BagianLaporan> susunLaporan(String jenis, Rentang rg) {
   final a = Data.aktif!, r = a.peran, saya = L.saya, mp = L.mudirPondok(r, a.mudirPondok), hasil = <BagianLaporan>[], nilai = const ['mid', 'semester', 'tahunan'].contains(jenis);
@@ -75,12 +86,9 @@ List<BagianLaporan> susunLaporan(String jenis, Rentang rg) {
   }
   if (a.ajar.isNotEmpty) ev('kbm', 'Kelas yang Anda ajar', a.ajar.map((x) => '${mapelNama(x.$1)} ${x.$2}').join(', '), (x) => evMapel(a.ajar, x, nilai: nilai));
   for (final p in mp ?? const <String>[]) {
-    final lk = mp!.length > 1 ? ' · Pondok $p' : '';
-    ev('tahfidz', 'Tahfidz$lk', 'Seluruh halaqah Pondok $p', (x) => evTahfidz(_santriPondok(p), x, halaqah: [for (final h in L.daftarHalaqah) if (L.pondokHalaqahDok(h) == p) h['id']]));
-    ev('kbm', 'KBM & nilai$lk', 'Seluruh kelas Pondok $p', (x) => evMapel(pasanganMapel(p), x, nilai: nilai));
-    ev('asrama', "Mutaba'ah$lk", 'Seluruh asrama Pondok $p', (x) => evAsrama(_santriPondok(p), x, asrama: [for (final b in L.daftarAsrama) if (b['pondok'] == p) b]));
-    ev('kesantrian', 'Kesantrian$lk', 'Seluruh santri Pondok $p', (x) => evKesantrian(_santriPondok(p), x));
-    ev('kinerja', 'Kinerja ustadz$lk', 'Seluruh ustadz Pondok $p', (x) => evKinerja([for (final g in L.daftarStaf) if (g['id'] != 'admin' && pondokStaf(g).contains(p) && _punyaTugas(g)) g], x));
+    for (final x in bidangPondok(p, nilai: nilai, lk: mp!.length > 1 ? ' · Pondok $p' : '')) {
+      ev(x.kelompok, x.judul, x.lingkup, x.hitung);
+    }
   }
   if (mp == null && r.contains('wadir_tahfidz')) {
     ev('tahfidz', 'Tahfidz seluruh halaqah', '${L.daftarHalaqah.length} halaqah', (x) => evTahfidz(L.daftarSantri, x, halaqah: [for (final h in L.daftarHalaqah) h['id']]));

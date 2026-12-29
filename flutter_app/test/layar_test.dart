@@ -17,6 +17,7 @@ import 'package:muawanahqu/layar_kesantrian.dart';
 import 'package:muawanahqu/layar_kinerja.dart';
 import 'package:muawanahqu/layar_kurikulum.dart';
 import 'package:muawanahqu/layar_laporan.dart';
+import 'package:muawanahqu/layar_rapat.dart';
 import 'package:muawanahqu/layar_master.dart';
 import 'package:muawanahqu/layar_nilai.dart';
 import 'package:muawanahqu/layar_pantauan.dart';
@@ -37,11 +38,11 @@ import 'package:muawanahqu/riwayat.dart';
 import 'package:muawanahqu/tema.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-Future<void> tampil(WidgetTester t, Widget w, {double huruf = 1}) async {
-  t.view.physicalSize = const Size(360, 780);
+Future<void> tampil(WidgetTester t, Widget w, {double huruf = 1, Size ukuran = const Size(360, 780)}) async {
+  t.view.physicalSize = ukuran;
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
-  await t.pumpWidget(MaterialApp(theme: temaAplikasi(), home: MediaQuery(data: MediaQueryData(size: const Size(360, 780), textScaler: TextScaler.linear(huruf), disableAnimations: true), child: w)));
+  await t.pumpWidget(MaterialApp(theme: temaAplikasi(), home: MediaQuery(data: MediaQueryData(size: ukuran, textScaler: TextScaler.linear(huruf), disableAnimations: true), child: w)));
   for (var i = 0; i < 6; i++) {
     await t.pump(const Duration(milliseconds: 60));
   }
@@ -123,6 +124,7 @@ void main() {
         'Isi kesehatan': LayarIsiSehat(sid: santri.first, bulan: '2027-02'),
         'Hari Ini': const LayarHariIni(),
         'Laporan': const LayarLaporan(),
+        'Rapat': const LayarRapat(),
         for (final x in daftarTerbit().take(4)) 'Baca ${x.id}': LayarBacaLaporan(lap: x),
         for (final x in daftarTerbit().skip(1).take(2)) for (var i = 0; i < susunLaporan(x.jenis, x.rg).length; i++) 'Bagian ${x.id} $i': LayarBagianLaporan(lap: x, awal: i),
         'Kinerja': const LayarKinerja(),
@@ -209,6 +211,26 @@ void main() {
     await tampil(t, const LayarCekSehat());
     expect(find.textContaining('rekap'), findsWidgets);
     expect(find.text('${data['santriEdit']![santri.first]!['nama']}'), findsNothing);
+  });
+
+  testWidgets('rapat evaluasi: keputusan tersimpan, hanya Mudir dan Wadir', (t) async {
+    masuk('syamsul');
+    await tampil(t, const LayarRapat(), ukuran: const Size(400, 9000));
+    for (var i = 0; i < 12; i++) {
+      await t.pump(const Duration(milliseconds: 60));
+    }
+    expect(find.text('Kemajuan silabus'), findsOneWidget);
+    await t.enterText(find.descendant(of: find.byKey(const Key('keputusan-0')), matching: find.byType(TextField)), 'Wali dipanggil bersama musyrif');
+    await t.pump();
+    await t.tap(find.byKey(const Key('rapat-simpan')));
+    await t.pump(const Duration(seconds: 1));
+    final x = L.all('rapat').single;
+    expect(((x['keputusan'] as List).single as Map)['teks'], 'Wali dipanggil bersama musyrif');
+    expect(x['id'], '${x['pondok']}_${L.today().substring(0, 7)}');
+    await t.pumpWidget(const SizedBox());
+    await t.pump(const Duration(seconds: 6));
+    masuk('khanza');
+    expect(bolehRapat, isFalse);
   });
 
   testWidgets('biodata santri hanya dibuka musyrif asramanya', (t) async {
