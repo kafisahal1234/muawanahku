@@ -961,3 +961,5 @@ v9.38 juga: menu **saling terhubung** — hasil Sambung Ayat → Al-Qur'an / taf
 **v22.6 (29 Des 2026)**, Bidayatul Hidayah berhalaman cetak: 46 halaman, hal. 25-70, Maktabah Madbuli 1993 (Shamela 12718). Lima kitab di bawah 50 halaman yang punya data cetak sudah selesai; Safinah dan lainnya tanpa data halaman tidak diubah.
 
 **v22.7 (29 Des 2026)**, Matan Abi Syuja' berhalaman cetak: 47 halaman, hal. 2-48, 'Alam al-Kutub (Shamela 11370, sumber yang sama dengan teks di aplikasi). Kitab ini terlewat di daftar awal.
+
+**v22.8 (29 Des 2026)**, istilah dan panduan Silabus (pengguna menyetujui "rapikan istilahnya dan tambahkan panduan singkat"): "Terlewat" dan "telat" di `silabus.js` menjadi satu istilah "Tertinggal"; kotak Semua kelas menulis tuntas/total; `ARTI_CAPAI` menampilkan arti pilihan di jurnal; `Panduan` tiga langkah hanya tampil di silabus kosong bagi guru yang belum pernah menyusun.
