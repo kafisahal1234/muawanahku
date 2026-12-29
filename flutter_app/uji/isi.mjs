@@ -10,6 +10,8 @@ import { isiKajian } from "./isi_kajian.mjs";
 import { isiTajwid } from "./isi_tajwid.mjs";
 import { isiKuis } from "./isi_kuis.mjs";
 import { isiPetualang } from "./isi_petualang.mjs";
+import { isiMain } from "./isi_main.mjs";
+import { isiFilm } from "./isi_film.mjs";
 
 const akar = path.resolve(import.meta.dirname, "../.."), src = path.join(akar, "src"), keluar = path.resolve(process.argv[2] || path.join(akar, "isi-hp"));
 fs.mkdirSync(keluar, { recursive: true });
@@ -25,8 +27,9 @@ const { PENGANTAR } = await muat("pengantar_kitab");
 // kitab sebidang sewarna, terang-gelapnya bergantian (sama dengan src/sampul.js)
 const campur = (w, p, ke) => "#" + [1, 3, 5].map(i => Math.round(parseInt(w.slice(i, i + 2), 16) * p + ke * (1 - p)).toString(16).padStart(2, "0")).join("");
 const warna = m => { const i = KITAB.filter(x => x.fan === m.fan).findIndex(x => x.k === m.k) % 3, w = FAN.find(f => f.id === m.fan).w; return i ? campur(w, i === 1 ? .82 : .93, i === 1 ? 0 : 255) : w; };
-// nomor halaman lama yang bergeser (dipakai menyatukan coretan akun, src/coret_gabung.js)
-const tk = fs.readFileSync(path.join(src, "maktabah.js"), "utf8"), a0 = tk.indexOf("pasangGeser([[") + 12, GESER = (0, eval)(tk.slice(a0, tk.indexOf("]);", a0) + 1));
+// nomor halaman lama yang bergeser (dipakai menyatukan coretan akun, src/coret_gabung.js). GESER_CETAK sengaja kosong: HP masih menampilkan per fasal,
+// jadi tahapnya lebih rendah dari web. Coretan akun yang sudah bernomor cetakan tidak disentuh HP (Coretan.kirim melewatinya).
+const tk = fs.readFileSync(path.join(src, "maktabah.js"), "utf8"), a0 = tk.indexOf("pasangGeser([[") + 12, GESER = new Function("GESER_CETAK", "return " + tk.slice(a0, tk.indexOf("]);", a0) + 1))([]);
 // soal kuis: tulisan tangan (soal_kitab.js) dan Kuis Islami yang dasarnya ada di halaman kitab itu
 const { SOAL_KITAB } = await muat("soal_kitab"), { KUIS } = await muat("kuis_soal"), { masalahFq, pasangBank } = await muat("fiqih_peta"), { KITAB_BANK } = await muat("bank_tanya");
 pasangBank((await muat("bank/semua")).BANK);
@@ -59,6 +62,10 @@ const kz = await isiKuis({ muat, tulis });
 console.log(`kuis ${kz.soal} soal ${Math.round(kz.byte / 1024)} KB`);
 const pt = await isiPetualang({ akar, muat, tulis });
 console.log(`petualangan dan ${pt.cerita} cerita ${Math.round(pt.byte / 1024)} KB`);
+const gm = await isiMain({ akar, muat, tulis });
+console.log(`${gm.main} permainan ${Math.round(gm.byte / 1024)} KB`);
+const fl = await isiFilm({ akar, muat, tulis });
+console.log(`${fl.film} film ${Math.round(fl.byte / 1024)} KB`);
 const { RIWAYAT } = await muat("yangbaru").catch(() => ({ RIWAYAT: riwayatTeks() }));
 tulis("yang-baru", RIWAYAT.map(({ v, tgl, staf, wali }) => ({ v, tgl, staf: staf || [], wali: wali || [] })));
 console.log(`tajwid ${tj.bab} bab ${Math.round(tj.byte / 1024)} KB`);
