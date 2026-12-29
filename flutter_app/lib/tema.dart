@@ -32,8 +32,12 @@ const pilihanTema = [
   ('sistem', Icons.settings_outlined, 'Ikuti pengaturan HP', 'Berganti otomatis mengikuti HP'),
 ];
 
+/// Warna pokok yang gelapnya ditulis tetap di web (tinta, redup, garis tipis).
+const _gelapPasti = {0xFF0E1A13: 0xFFE3EDE7, 0xFF3E4C44: 0xFF9DB3A6, 0xFF14251B: 0xFFD9E8DF, 0xFF5D6C64: 0xFF9DB3A6, 0xFFE3EAE5: 0xFF3D433E, 0xFFD6E1DA: 0xFF26352C, 0xFFEEF2EF: 0xFF3D433E};
+
 /// Warna gelap untuk [c] menurut perannya: 'l' latar, 'g' garis, 't' teks dan ikon.
 Color warnaGelap(Color c, String peran) {
+  if (_gelapPasti[c.toARGB32()] case final p? when peran != 'l') return Color(p);
   final h = HSLColor.fromColor(c), l = h.lightness, s = h.saturation;
   switch (peran) {
     case 'l':
@@ -96,8 +100,8 @@ abstract final class Warna {
   static const kartu = Wl(0xFFFFFFFF);
   static const latar = Wl(0xFFF1F6F3); // kartu ayat
   static const garisTipis = Wg(0xFFE3EAE5);
-  static const tinta = Wt(0xFF16261D);
-  static const redup = Wt(0xFF4F6257);
+  static const tinta = Wt(0xFF0E1A13);
+  static const redup = Wt(0xFF3E4C44);
   static const hijau = Wt(0xFF0B5D3B);
   static const kepala = Color(0xFF0B6B43);
   static const bulatKepala = Color(0xFF08502F);
@@ -110,6 +114,8 @@ abstract final class Warna {
   static const hijauMuda = Wl(0xFFE5F5EC);
   static const aktif = Wl(0xFFD7EBDF);
   static const rel = Wg(0xFFCFDDD4);
+  static Color get isian => Tema.gelap ? const Color(0xFF232B25) : const Color(0xFFF7FAF8);
+  static Color get tepiIsian => Tema.gelap ? const Color(0xFF57605A) : const Color(0xFFAFC2B6);
   static const selesai = Wt(0xFF0E8F52);
 }
 

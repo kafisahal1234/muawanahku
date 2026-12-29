@@ -284,7 +284,7 @@ class _IsiMaktabahState extends State<IsiMaktabah> {
       for (final m in Maktabah.kitab) {
         if (!ada.contains(m.k) || !mounted || q.trim() != kunci) continue;
         final hal = await Maktabah.buka(m.k);
-        for (final r in Maktabah.cariDi(hal, kunci, maks: 8)) {
+        for (final r in await Maktabah.cariBelakang(hal, kunci, maks: 8)) {
           hasil.add((m: m, h: hal[r.i], ar: r.ar, tr: r.tr));
         }
         if (hasil.length >= 60) break;

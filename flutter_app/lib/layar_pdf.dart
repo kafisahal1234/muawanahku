@@ -14,6 +14,7 @@ import 'hp.dart';
 import 'karya.dart' show kirimBerkas;
 import 'layar_fiqih.dart' show labelFiqih;
 import 'material.dart';
+import 'memori.dart';
 import 'quran.dart' show WarnaQuran;
 
 class LayarPdf extends StatefulWidget {
@@ -183,7 +184,7 @@ class _RakBukuPdfState extends State<RakBukuPdf> {
                 judul: b.judul,
                 ket: [if (b.hal > 0) '${b.hal} halaman', if (b.besar > 0) '${(b.besar / 1048576).toStringAsFixed(1).replaceAll('.', ',')} MB'].join(', '),
                 ikon: Icons.picture_as_pdf_outlined,
-                depan: b.sampul.isEmpty ? null : ClipRRect(borderRadius: BorderRadius.circular(8), child: Image.network(b.sampul, width: 44, height: 60, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const Icon(Icons.menu_book_outlined))),
+                depan: b.sampul.isEmpty ? null : ClipRRect(borderRadius: BorderRadius.circular(8), child: Image(image: gambarPas(context, NetworkImage(b.sampul), 60), width: 44, height: 60, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const Icon(Icons.menu_book_outlined))),
                 ketuk: () => buka<void>(context, LayarPdf(judul: b.judul, isi: () => _isiBuku(b), ingat: 'mq:pdf:${b.id}')),
               ),
           ]);

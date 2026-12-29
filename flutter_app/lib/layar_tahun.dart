@@ -283,7 +283,7 @@ class _LayarNaikKelasState extends State<LayarNaikKelas> {
             if (r.kurang.isEmpty) tj.update(r.kelas == _lulus ? 'Lulus, masuk Data Alumni' : '${_nm('${s['kelas']}')} ke ${_nm(r.kelas)}', (n) => n + 1, ifAbsent: () => 1);
           }
           return [
-            if (dini) Catatan('Semester genap baru selesai ${L.fmtTgl(L.st('genapSelesai'), false)}. Pilihannya boleh disiapkan dulu, tetapi jalankan setelah rapor genap dicetak, karena rapor menulis kelas terbaru santri.'),
+            if (dini) Perhatian('Semester genap baru selesai ${L.fmtTgl(L.st('genapSelesai'), false)}. Pilihannya boleh disiapkan dulu, tetapi jalankan setelah rapor genap dicetak, karena rapor menulis kelas terbaru santri.'),
             if (!dini && !sudahDiarsip()) const Perhatian('Arsip tahun ini belum disimpan. Simpan dulu di Tutup Tahun.'),
             Kartu(anak: [
               Row(children: [
@@ -396,7 +396,7 @@ class _LayarTutupTahunState extends State<LayarTutupTahun> {
           if (proses case final (int, int) p) return [_Jalan(p.$1, p.$2)];
           final th = tahunIni(), kr = _kurang, ars = _tercatat()[th] as Map?, naik = L.all('santriEdit').where(_naikTahunIni).length;
           return [
-            if (L.today().compareTo(L.st('genapSelesai')) < 0) Catatan('Semester genap baru selesai ${L.fmtTgl(L.st('genapSelesai'), false)}. Kerjakan urutan ini setelah tanggal itu.'),
+            if (L.today().compareTo(L.st('genapSelesai')) < 0) Perhatian('Semester genap baru selesai ${L.fmtTgl(L.st('genapSelesai'), false)}. Kerjakan urutan ini setelah tanggal itu.'),
             _langkah(1, 'Lengkapi nilai rapor', kr.isEmpty ? 'Nilai semua santri sudah lengkap.' : 'Nilai ${kr.length} dari ${L.daftarSantri.length} santri belum lengkap.', kr.isEmpty, [
               if (buka1) for (final (s, k) in kr.take(80)) BarisDaftar(judul: '${s['nama']}', ket: 'Kelas ${s['kelas']}, semester ${k.join(' dan ').toLowerCase()}', ketuk: () => buka<void>(context, LayarRaporSantri(sid: '${s['id']}'))),
               if (kr.isNotEmpty) TextButton(onPressed: () => setState(() => buka1 = !buka1), child: Text(buka1 ? 'Tutup daftar' : 'Lihat santrinya')),

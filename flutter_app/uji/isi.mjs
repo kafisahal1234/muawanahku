@@ -20,6 +20,19 @@ fs.mkdirSync(keluar, { recursive: true });
 const muat = f => import(pathToFileURL(path.join(src, f + ".js")).href);
 const json = f => JSON.parse(fs.readFileSync(path.join(akar, f), "utf8"));
 const tulis = (nama, isi) => { const b = zlib.gzipSync(Buffer.from(JSON.stringify(isi)), { level: 9 }); fs.writeFileSync(path.join(keluar, nama + ".json.gz"), b); return b.length; };
+// Kitab: daftar halaman di depan, teksnya dalam potongan kecil yang dimampatkan sendiri-sendiri, supaya HP hanya membuka halaman yang dibaca.
+// Bentuk: "MQ1\0", panjang berkas, panjang daftar, daftar (gzip JSON), lalu potongan (deflate). z = [potongan, urutan di dalamnya].
+const tulisBuku = (nama, isi) => {
+  const potong = []; let kini = [], besar = 0;
+  const tutup = () => { if (kini.length) potong.push(zlib.deflateRawSync(Buffer.from(JSON.stringify(kini)), { level: 9 })); kini = []; besar = 0; };
+  const simpan = blok => { const t = JSON.stringify(blok).length; if (besar && besar + t > 40000) tutup(); kini.push(blok); besar += t; return [potong.length, kini.length - 1]; };
+  const hal = isi.hal.map(({ blok, ...h }) => ({ ...h, z: simpan(blok) })); tutup();
+  const cet = isi.cet && isi.cet.map(({ blok, ...h }) => ({ ...h, o: blok.map(b => b.o), ...(blok.some(b => Object.keys(b).length > 1) ? { z: simpan(blok.map(b => (Object.keys(b).length > 1 ? b : null))) } : null) })); tutup();
+  const daftar = zlib.gzipSync(Buffer.from(JSON.stringify({ ...isi, hal, ...(cet ? { cet } : null), potong: potong.map(b => b.length) })), { level: 9 });
+  const kepala = Buffer.alloc(12); kepala.write("MQ1\0", 0, "latin1"); kepala.writeUInt32LE(daftar.length, 8);
+  const b = Buffer.concat([kepala, daftar, ...potong]); b.writeUInt32LE(b.length, 4);
+  fs.writeFileSync(path.join(keluar, nama + ".bin"), b); return b.length;
+};
 
 const { KITAB, FAN, PENGARANG, STATUS } = await muat("maktabah_data"), { halamanDari } = await muat("maktabah_isi"), { paragraf } = await muat("paragraf"), { cetakan, halamanCetak } = await muat("halaman_cetak"), { GESER_CETAK } = await muat("halaman_cetak_isi"), { KITAB_TEKS } = await muat("kitab_teks");
 
@@ -49,7 +62,7 @@ for (const m of KITAB) {
   const cet = cetakan(m.k), hc = cet && halamanCetak(m.k, hal).map(h => ({ n: h.n, hlm: h.hlm, sat: h.sat, ke: h.ke, sumber: h.sumber, di: h.di.map(u => hal.indexOf(u)), mulai: h.mulai, selesai: h.selesai,
     blok: h.blok.map(({ asal, kpl, ...b }) => { const u = hal[asal[0]].blok[asal[1]]; return b.bait || (b.ar === u.ar && (b.tr || "") === (u.tr || "")) ? { o: asal } : { o: asal, ...bagi(b) }; }) }));
   for (const h of hal) h.blok = h.blok.map(bagi);
-  const byte = tulis("kitab-" + m.k, { k: m.k, hal, ...(hc ? { cet: hc } : null), pengantar: PENGANTAR[m.k] || null, geser: GESER.filter(g => g[0] === m.k).map(g => g.slice(1)), soal: SOAL_KITAB[m.k] || [], bank: bankSoal[m.k] || [] });
+  const byte = tulisBuku("buku-" + m.k, { k: m.k, hal, ...(hc ? { cet: hc } : null), pengantar: PENGANTAR[m.k] || null, geser: GESER.filter(g => g[0] === m.k).map(g => g.slice(1)), soal: SOAL_KITAB[m.k] || [], bank: bankSoal[m.k] || [] });
   // "Penjelasan lengkap" per fasal (src/kitab_baca.js): Safinah dan dua nazham tajwid
   if (hal.some(h => h.jelas)) tulis("fasal-" + m.k, { satuan: d.satuan || "Fasal", catatan: d.catatan || "", fasal: d.bagian.flatMap(b => b.fasal.map(n => { const f = d.fasal.find(x => x.n === n); return !f || !(f.ar || (f.bait && f.bait.length)) ? null
     : { n: f.n, j: f.j, lbl: f.lbl || "", bag: b.j, bab: f.bab || "", p: f.bait || !f.ar ? [] : paragraf(f.ar, f.tr || "").map(x => [x.ar, x.tr]), bait: (f.bait || []).map(x => ({ no: x.no, a: x.a, t: x.t, j: x.j || "" })), jelas: f.jelas || [], poin: f.poin || [], ingat: f.ingat || [], m: f.m || [], v: f.v || "", tj: f.tj || "" }; }).filter(Boolean)) });

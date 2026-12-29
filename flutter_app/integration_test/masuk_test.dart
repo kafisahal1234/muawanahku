@@ -228,7 +228,7 @@ void main() {
       await geser(find.text('Izin santri'), -150);
       await gambar(t, '2b-beranda-tugas');
       await geser(find.byKey(const Key('hari-ini')), -200);
-      expect(find.text("Baca di Al-Qur'an"), findsOneWidget);
+      expect(find.byKey(const Key('hari-ini-geser')), findsOneWidget); // ayat, hadits, dan dzikir digeser seperti di web
       await gambar(t, '2d-beranda-hari-ini');
       final tabArtikel = find.descendant(of: find.byKey(const Key('kajian')), matching: find.text('Artikel'));
       await geser(tabArtikel, -200);

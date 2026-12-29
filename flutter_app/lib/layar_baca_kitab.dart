@@ -840,7 +840,7 @@ class LayarCariKitab extends StatefulWidget {
 
 class _LayarCariKitabState extends State<LayarCariKitab> {
   Timer? _jeda;
-  String q = '';
+  String q = '', _dicari = '';
   List<({int i, int j, String ar, String tr})> hasil = const [];
 
   @override
@@ -851,13 +851,14 @@ class _LayarCariKitabState extends State<LayarCariKitab> {
 
   void _ubah(String v) {
     _jeda?.cancel();
-    _jeda = Timer(const Duration(milliseconds: 220), () {
-      if (mounted) {
-        setState(() {
-          q = v.trim();
-          hasil = q.length < 2 ? const [] : Maktabah.cariDi(widget.hal, q);
-        });
-      }
+    _jeda = Timer(const Duration(milliseconds: 220), () async {
+      final k = _dicari = v.trim();
+      final h = k.length < 2 ? const <({int i, int j, String ar, String tr})>[] : await Maktabah.cariBelakang(widget.hal, k);
+      if (!mounted || k != _dicari) return;
+      setState(() {
+        q = k;
+        hasil = h;
+      });
     });
   }
 

@@ -28,6 +28,27 @@ import 'package:muawanahqu/layar_tajwid.dart';
 import 'package:muawanahqu/layar_fiqih.dart';
 import 'package:muawanahqu/layar_kitab.dart';
 import 'package:muawanahqu/layar_video.dart';
+import 'package:muawanahqu/layar_akun.dart';
+import 'package:muawanahqu/layar_bap.dart';
+import 'package:muawanahqu/layar_hari_ini.dart';
+import 'package:muawanahqu/layar_info.dart';
+import 'package:muawanahqu/layar_izin_guru.dart';
+import 'package:muawanahqu/layar_kalender.dart';
+import 'package:muawanahqu/layar_kurikulum.dart';
+import 'package:muawanahqu/layar_mapel.dart';
+import 'package:muawanahqu/layar_master.dart';
+import 'package:muawanahqu/layar_mutabaah.dart';
+import 'package:muawanahqu/layar_nilai.dart';
+import 'package:muawanahqu/layar_notif.dart';
+import 'package:muawanahqu/layar_pengelolaan.dart';
+import 'package:muawanahqu/layar_rekap.dart';
+import 'package:muawanahqu/layar_santri.dart';
+import 'package:muawanahqu/layar_saran.dart';
+import 'package:muawanahqu/layar_sehat.dart';
+import 'package:muawanahqu/layar_setoran.dart';
+import 'package:muawanahqu/layar_silabus.dart';
+import 'package:muawanahqu/layar_tahsin.dart';
+import 'package:muawanahqu/layar_tahun.dart';
 import 'package:muawanahqu/layar_wali.dart';
 import 'package:muawanahqu/layar_artikel.dart';
 import 'package:muawanahqu/layar_kuis.dart';
@@ -136,12 +157,75 @@ final _wali = <(String, Widget Function())>[
   ('hafalan', () => const LayarHafalanAnanda()),
   ('ananda', () => const LayarAnanda()),
   ('izin', () => const LayarIzinWali()),
-  ('aju', () => const LayarFormAju()),
+  ('aju', () => const Scaffold(body: Align(alignment: Alignment.bottomCenter, child: LayarFormAju()))),
   ('kontak', () => const LayarKontakUstadz()),
   ('biodata', () => const LayarBiodataAnanda()),
   ('ubahbio', () => const LayarUbahBiodata()),
   ('ringkas', () => const LayarRingkasBulan()),
   ('saran', () => const LayarSaran()),
+];
+
+/// Layar di dalam menu staf: formulir, rincian, dan daftar (akun, layar).
+final _dalam = <(String, String, Widget Function())>[
+  ('absen', 'yudistira', () => const LayarAbsen(idGuru: 'yudistira', namaGuru: 'Ust. Yudistira')),
+  ('setor-ziyadah', 'yudistira', () => const DaftarSetor(jenis: 'ziyadah', idGuru: 'yudistira', namaGuru: 'Ust. Yudistira')),
+  ('ziyadah', 'yudistira', () => const InputSetor(jenis: 'ziyadah', idGuru: 'yudistira', namaGuru: 'Ust. Yudistira', sid: 't001')),
+  ('murojaah', 'yudistira', () => const InputSetor(jenis: 'murojaah', idGuru: 'yudistira', namaGuru: 'Ust. Yudistira', sid: 't001')),
+  ('manzil', 'yudistira', () => const InputSetor(jenis: 'manzil', idGuru: 'yudistira', namaGuru: 'Ust. Yudistira', sid: 't001')),
+  ('tasmi', 'yudistira', () => const InputSetor(jenis: 'tasmi', idGuru: 'yudistira', namaGuru: 'Ust. Yudistira', sid: 't001')),
+  ('mutabaah', 'yudistira', () => const LayarMutabaah()),
+  ('progres', 'yudistira', () => const LayarProgres()),
+  ('santri', 'yudistira', () => const LayarSantri(sid: 't001')),
+  ('suratIzin', 'yudistira', () => const LayarSuratIzin()),
+  ('izinView', 'yudistira', () => const LayarIzinSantri(id: 'i2')),
+  ('kembali', 'yudistira', () => const LayarCatatKembali()),
+  ('formBap', 'yudistira', () => const LayarFormBap()),
+  ('bapView', 'yudistira', () => const LayarBap(id: 'b1')),
+  ('histori', 'yudistira', () => const LayarHistori()),
+  ('rekapIzin', 'yudistira', () => const LayarRekapIzin()),
+  ('rekapPelanggaran', 'yudistira', () => const LayarRekapPelanggaran()),
+  ('cekSehat', 'yudistira', () => const LayarCekSehat()),
+  ('isiSehat', 'yudistira', () => LayarIsiSehat(sid: 't001', bulan: L.today().substring(0, 7))),
+  ('tahsin', 'yudistira', () => const LayarTahsin()),
+  ('izinGuru', 'yudistira', () => const LayarIzinGuru()),
+  ('mapel', 'yudistira', () => const LayarMapel(mapel: 'it')),
+  ('absenKelasPilih', 'yudistira', () => const LayarPilihKelas(mapel: 'it')),
+  ('jurnalPilih', 'yudistira', () => const LayarJurnalPilih(mapel: 'it')),
+  ('nilaiPilih', 'yudistira', () => const LayarNilaiPilih(mapel: 'it')),
+  ('nilaiMapel', 'yudistira', () => const LayarNilaiMapel(mapel: 'it', kelas: '8')),
+  ('silabus', 'kaafi', () => const LayarSilabus()),
+  ('silabusEdit', 'yudistira', () => const LayarSilabusEdit(mapel: 'it', kelas: '8')),
+  ('raporView', 'kaafi', () => const LayarRaporSantri(sid: 't001')),
+  ('kurikulum', 'kaafi', () => const LayarKurikulum()),
+  ('jadwal', 'kaafi', () => const LayarJadwal()),
+  ('papan', 'kaafi', () => const LayarPapan()),
+  ('rekapNilai', 'kaafi', () => const LayarRekapNilai()),
+  ('ranking', 'kaafi', () => const LayarRanking()),
+  ('pengelolaan', 'hidayat', () => const LayarPengelolaan()),
+  ('dataAwal', 'hidayat', () => const LayarDataAwal()),
+  ('target', 'hidayat', () => const LayarTargetHafalan()),
+  ('peringkat', 'hidayat', () => const LayarPeringkat()),
+  ('bawahKkm', 'hidayat', () => const LayarBawahKkm()),
+  ('rekapTahfidz', 'hidayat', () => const LayarRekapTahfidz()),
+  ('rekapMapel', 'kaafi', () => const LayarRekapMapel()),
+  ('rekapAsrama', 'yudistira', () => const LayarRekapAsrama()),
+  ('rekapKesantrian', 'yudistira', () => const LayarRekapKesantrian()),
+  ('kalender', 'yudistira', () => const LayarKalender()),
+  ('master', 'khanza', () => const LayarMaster()),
+  ('santriAdmin', 'khanza', () => const LayarSantriAdmin()),
+  ('santriEdit', 'khanza', () => const LayarSantriEdit(id: 't001')),
+  ('asramaAdmin', 'khanza', () => const LayarAsramaAdmin()),
+  ('kelasAdmin', 'khanza', () => const LayarKelasAdmin()),
+  ('akunAdmin', 'khanza', () => const LayarAkunAdmin()),
+  ('akunEdit', 'khanza', () => const LayarAkunEdit(id: 'yudistira')),
+  ('halaqahAdmin', 'khanza', () => const LayarHalaqah()),
+  ('naikKelas', 'khanza', () => const LayarNaikKelas()),
+  ('pengumuman', 'khanza', () => const LayarPengumuman()),
+  ('saranPimpinan', 'khanza', () => const LayarSaranPimpinan()),
+  ('profilSaya', 'yudistira', () => const LayarProfilSaya()),
+  ('keamanan', 'yudistira', () => const LayarKeamanan()),
+  ('kotak', 'yudistira', () => const LayarKotak()),
+  ('hariIni', 'kaafi', () => const LayarHariIni()),
 ];
 
 Pengguna _akunWali() => Pengguna(id: 'w_t001', wali: true, nama: 'Ibrahim', keterangan: 'Wali santri', menu: menuWali(), tab: tabWali);
@@ -168,6 +252,46 @@ void main() {
     Data.aktif = null;
     Toko.i.isiUji(d = _contoh());
   });
+
+  // KECEPATAN=1: waktu buka dan waktu menggambar ulang tiap layar (mode uji lebih lambat dari HP; yang dibaca perbandingannya)
+  if (Platform.environment['KECEPATAN'] != null) {
+    for (final (n, id, w) in [for (final (n, i, w) in _layar) (n, i, w), for (final (n, i, w) in _dalam) (n, i as String?, w)]) {
+      testWidgets('laju-$n', (t) async {
+        t.view
+          ..physicalSize = _ukuran * 2
+          ..devicePixelRatio = 2;
+        Data.aktif = id == null ? null : _staf(d, id);
+        final buka = Stopwatch()..start();
+        await t.pumpWidget(MaterialApp(theme: temaAplikasi(false), home: w()));
+        var maks = 0;
+        for (var i = 0; i < 12; i++) {
+          await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 5)));
+          final b = Stopwatch()..start();
+          await t.pump(const Duration(milliseconds: 100));
+          if (b.elapsedMilliseconds > maks) maks = b.elapsedMilliseconds;
+        }
+        final total = buka.elapsedMilliseconds;
+        final gulir = <int>[];
+        if (find.byType(Scrollable).evaluate().isNotEmpty) {
+          final g = await t.startGesture(const Offset(200, 600));
+          for (var i = 0; i < 40; i++) {
+            await g.moveBy(const Offset(0, -40));
+            final b = Stopwatch()..start();
+            await t.pump(const Duration(milliseconds: 16));
+            gulir.add(b.elapsedMicroseconds ~/ 100);
+          }
+          await g.up();
+        }
+        gulir.sort();
+        t.takeException();
+        debugPrint('LAJU $n terberat=$maks buka=$total gulir_maks=${gulir.isEmpty ? 0 : gulir.last / 10} unsur=${find.byType(Widget, skipOffstage: false).evaluate().length}');
+        await t.pumpWidget(const SizedBox());
+        await t.pump(const Duration(seconds: 10));
+        t.view.reset();
+      });
+    }
+    return;
+  }
 
   for (final gelap in const [false, true]) {
     final g = gelap ? '-gelap' : '';
@@ -199,6 +323,12 @@ void main() {
           await t.pump(const Duration(milliseconds: 300));
           await t.tap(find.byKey(Key(ketuk)));
         });
+      });
+    }
+    for (final (n, id, w) in _dalam) {
+      testWidgets('dalam-$n$g', (t) {
+        Data.aktif = _staf(d, id);
+        return potret(t, 'dalam-$n$g', w(), gelap: gelap, gulir: const [600]);
       });
     }
     testWidgets('wali-home$g', (t) => potret(t, 'wali-home$g', LayarUtama(p: Data.aktif = _akunWali(), keluar: () async {}), gelap: gelap, gulir: const [700]));

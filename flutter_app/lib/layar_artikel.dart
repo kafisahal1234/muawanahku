@@ -15,21 +15,23 @@ import 'bagian.dart';
 import 'kajian.dart';
 import 'layar_video.dart' show DeretKategori, FiqihDariJudul, KerangkaKajian, KotakCari;
 import 'material.dart';
+import 'memori.dart';
 import 'tema.dart';
 
 void bukaArtikel(BuildContext context, Artikel a) => buka(context, LayarArtikelIsi(a: a));
 
 /// Foto dari situsnya, foto bawaan berlisensi bebas, atau warna kategorinya.
 class SampulArtikel extends StatelessWidget {
-  const SampulArtikel(this.a, {super.key, this.rasio = 16 / 9, this.sudut = 14, this.sumber = false});
+  const SampulArtikel(this.a, {super.key, this.rasio = 16 / 9, this.sudut = 14, this.sumber = false, this.sisi});
   final Artikel a;
+  final double? sisi; // lebar tampilnya bila kecil
   final double rasio, sudut;
   final bool sumber;
 
   @override
   Widget build(BuildContext context) {
     final f = ArtikelIslami.fotoDari(a);
-    Widget gambar(String u, Widget lain) => Image.network(u, fit: BoxFit.cover, excludeFromSemantics: true, errorBuilder: (_, __, ___) => lain);
+    Widget gambar(String u, Widget lain) => Image(image: gambarPas(context, NetworkImage(u), sisi ?? math.min(MediaQuery.sizeOf(context).width, 640) / 1.8), fit: BoxFit.cover, excludeFromSemantics: true, errorBuilder: (_, __, ___) => lain);
     final warna = DecoratedBox(
       decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [warnaKajian(a.kategori), warnaKajianTua(a.kategori)])),
       child: const Center(child: Icon(Icons.auto_stories_outlined, color: Color(0xCCF6E3A8), size: 34)),
@@ -75,7 +77,7 @@ class BarisArtikel extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 10),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            SizedBox(width: 88, child: SampulArtikel(a, rasio: 1)),
+            SizedBox(width: 88, child: SampulArtikel(a, rasio: 1, sisi: 88)),
             const SizedBox(width: 13),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

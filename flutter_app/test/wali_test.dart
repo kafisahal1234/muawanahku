@@ -58,7 +58,7 @@ void main() {
           'ananda': const LayarAnanda(),
           'ringkasan': const LayarRingkasBulan(),
           'izin': const LayarIzinWali(),
-          'ajukan': const LayarFormAju(),
+          'ajukan': const Scaffold(body: LayarFormAju()),
           'kontak': const LayarKontakUstadz(),
           'biodata': const LayarBiodataAnanda(),
           'ubah biodata': const LayarUbahBiodata(),

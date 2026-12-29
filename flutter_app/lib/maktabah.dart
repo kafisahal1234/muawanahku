@@ -1,5 +1,8 @@
 // Data Maktabah: katalog kitab, isi per kitab, dan catatan pembaca di HP. Isi disusun uji/isi.mjs dari sumber web tanpa
 // mengubah teksnya; tiap kitab diunduh hanya saat dibuka.
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io' show ZLibCodec, gzip;
 import 'dart:ui' show Color;
 
 import 'package:flutter/foundation.dart';
@@ -55,9 +58,28 @@ class Bidang {
 
 typedef Pengarang = ({String id, String nama, String ar, String wafat, String asal, String bio});
 
+/// Isi satu berkas kitab (tulisBuku di uji/isi.mjs): potongan teks yang masih termampat.
+class _Gudang {
+  _Gudang(this._data, int mulai, List panjang) {
+    for (final p in panjang) {
+      _di.add((mulai, mulai += (p as num).toInt()));
+    }
+  }
+  final Uint8List _data;
+  final _di = <(int, int)>[];
+  final _baru = <int, List>{};
+  static final _zip = ZLibCodec(raw: true);
+
+  List ambil(int i) {
+    if (_baru.remove(i) case final x?) return _baru[i] = x;
+    if (_baru.length > 1) _baru.remove(_baru.keys.first);
+    return _baru[i] = jsonDecode(utf8.decode(_zip.decode(Uint8List.sublistView(_data, _di[i].$1, _di[i].$2)))) as List;
+  }
+}
+
 /// Satu halaman kitab.
 class HalamanKitab {
-  HalamanKitab(Map m)
+  HalamanKitab(Map m, this._gudang)
       : n = (m['n'] as num).toInt(),
         cetak = (m['hlm'] as num?)?.toInt() ?? 0,
         bab = _t(m['bab']),
@@ -82,10 +104,11 @@ class HalamanKitab {
         selesai = [(m['n'] as num).toInt()],
         mulai = [(m['n'] as num).toInt()],
         asal = const [],
-        blok = [for (final b in m['blok'] as List) BlokKitab(b as Map)];
+        _z = _letak(m['z']),
+        _satuan = const [];
 
   /// Halaman menurut cetakan: potongan dari satu atau beberapa fasal (halamanCetak di src/halaman_cetak.js).
-  HalamanKitab.cetakan(Map m, List<HalamanKitab> satuan, HalamanKitab u)
+  HalamanKitab.cetakan(Map m, List<HalamanKitab> satuan, HalamanKitab u, this._gudang)
       : n = (m['n'] as num).toInt(),
         cetak = (m['hlm'] as num).toInt(),
         bab = u.bab,
@@ -109,12 +132,10 @@ class HalamanKitab {
         di = [for (final x in m['di'] as List) satuan[(x as num).toInt()]],
         mulai = [for (final x in m['mulai'] as List) (x as num).toInt()],
         selesai = [for (final x in m['selesai'] as List) (x as num).toInt()],
-        asal = [for (final b in m['blok'] as List) _asal(b as Map)],
-        blok = [for (final b in m['blok'] as List) (b as Map).length > 1 ? BlokKitab(b) : satuan[_asal(b).$1].blok[_asal(b).$2]];
-  static (int, int, int) _asal(Map b) {
-    final o = [for (final x in b['o'] as List) (x as num).toInt()];
-    return (o[0], o[1], o[2]);
-  }
+        asal = [for (final o in m['o'] as List) (((o as List)[0] as num).toInt(), (o[1] as num).toInt(), (o[2] as num).toInt())],
+        _z = _letak(m['z']), // hanya potongan yang berbeda dari fasalnya yang disimpan; sisanya ditunjuk lewat [asal]
+        _satuan = satuan;
+  static (int, int)? _letak(Object? z) => z is List ? ((z[0] as num).toInt(), (z[1] as num).toInt()) : null;
 
   /// Fasal yang termuat di halaman ini; di kitab tanpa halaman cetakan, halaman ini sendiri.
   List<HalamanKitab> get fasal => di.isEmpty ? [this] : di;
@@ -132,7 +153,24 @@ class HalamanKitab {
   final List<HalamanKitab> di;
   final List<int> mulai, selesai;
   final List<(int, int, int)> asal;
-  final List<BlokKitab> blok;
+
+  // Teks halaman tetap termampat dan baru dibuka saat halamannya tampil. Kitab besar (Ihya' 2.063 halaman) jadi cepat
+  // terbuka dan muat di HP dengan RAM kecil.
+  final _Gudang _gudang;
+  final (int, int)? _z;
+  final List<HalamanKitab> _satuan;
+  static final _terbuka = <HalamanKitab, List<BlokKitab>>{};
+
+  /// Paragraf halaman ini. Yang disimpan di memori hanya beberapa halaman terakhir.
+  List<BlokKitab> get blok {
+    if (_terbuka.remove(this) case final ada?) return _terbuka[this] = ada;
+    final z = _z, l = z == null ? List<Object?>.filled(asal.length, null) : _gudang.ambil(z.$1)[z.$2] as List;
+    final b = [for (final (i, x) in l.indexed) x == null ? _satuan[asal[i].$1].blok[asal[i].$2] : BlokKitab(x as Map)];
+    while (_terbuka.length >= 24) {
+      _terbuka.remove(_terbuka.keys.first);
+    }
+    return _terbuka[this] = b;
+  }
 }
 
 /// Satu paragraf, bait, atau judul di dalam halaman.
@@ -180,6 +218,7 @@ abstract final class Maktabah {
   static Future<void> muat() async {
     await Hp.siap();
     if (siap) return;
+    unawaited(Berkas.buang('hp_kitab-')); // bentuk lama, sudah diganti hp_buku-
     final d = await Berkas.json<Map>('hp/katalog');
     bidang = [for (final x in d['fan'] as List) Bidang(x as Map)];
     pengarang = {for (final e in (d['pengarang'] as Map).entries) _t(e.key): (id: _t(e.key), nama: _t((e.value as Map)['nama']), ar: _t((e.value as Map)['ar']), wafat: _t((e.value as Map)['wafat']), asal: _t((e.value as Map)['asal']), bio: _t((e.value as Map)['bio']))};
@@ -197,18 +236,34 @@ abstract final class Maktabah {
   static (List<List>, List<List>) soal(String k) => _soal[k] ?? (const [], const []);
   static final _soal = <String, (List<List>, List<List>)>{};
 
+  /// Menyusun halaman kitab. Dikerjakan di belakang layar supaya tampilan tidak tersendat.
+  @visibleForTesting
+  static ({Map? pengantar, (List<List>, List<List>) soal, List<List> geser, List<HalamanKitab> hal, List<HalamanKitab>? cetak}) susun(Object? isi) {
+    final b = isi as Uint8List, n = 12 + ByteData.sublistView(b).getUint32(8, Endian.little);
+    final d = jsonDecode(utf8.decode(gzip.decode(Uint8List.sublistView(b, 12, n)))) as Map, g = _Gudang(b, n, d['potong'] as List), hal = [for (final x in d['hal'] as List) HalamanKitab(x as Map, g)];
+    List<List> larik(String n) => [for (final x in d[n] as List? ?? const []) x as List];
+    return (
+      pengantar: d['pengantar'] is Map ? d['pengantar'] as Map : null,
+      soal: (larik('soal'), larik('bank')),
+      geser: larik('geser'),
+      hal: hal,
+      cetak: d['cet'] is List ? [for (final x in d['cet'] as List) HalamanKitab.cetakan(x as Map, hal, hal[(x['sat'] as num).toInt()], g)] : null,
+    );
+  }
+
   static Future<List<HalamanKitab>> buka(String k) async {
     await muat();
     if (_isi[k] case final x?) return x;
-    final d = await Berkas.json<Map>('hp/kitab-$k');
-    Berkas.lupakan('hp/kitab-$k');
-    if (d['pengantar'] is Map) _pengantar[k] = d['pengantar'] as Map;
-    _soal[k] = ([for (final x in d['soal'] as List? ?? const []) x as List], [for (final x in d['bank'] as List? ?? const []) x as List]);
-    Coretan.pasangGeser(k, [for (final x in d['geser'] as List? ?? const []) x as List]);
-    if (_isi.length > 3) _cetak.remove(_isi.keys.first);
-    if (_isi.length > 3) _isi.remove(_isi.keys.first);
-    final l = _isi[k] = [for (final x in d['hal'] as List) HalamanKitab(x as Map)];
-    if (d['cet'] case final List c) _cetak[k] = [for (final x in c) HalamanKitab.cetakan(x as Map, l, l[(x['sat'] as num).toInt()])];
+    final x = await Berkas.olah('hp/buku-$k', susun);
+    if (x.pengantar case final p?) _pengantar[k] = p;
+    _soal[k] = x.soal;
+    Coretan.pasangGeser(k, x.geser);
+    while (_isi.length > 3) {
+      _cetak.remove(_isi.keys.first);
+      _isi.remove(_isi.keys.first);
+    }
+    final l = _isi[k] = x.hal;
+    if (x.cetak case final c?) _cetak[k] = c;
     return l;
   }
 
@@ -233,7 +288,27 @@ abstract final class Maktabah {
   }
 
   /// Kitab yang isinya sudah tersimpan di HP.
-  static Future<Set<String>> tersimpan() async => {for (final m in kitab) if (m.bisaDibaca && await Berkas.ada('hp/kitab-${m.k}')) m.k};
+  static Future<Set<String>> tersimpan() async => {for (final m in kitab) if (m.bisaDibaca && await Berkas.ada('hp/buku-${m.k}')) m.k};
+
+  /// [cariDi] di belakang layar: kitab besar memuat jutaan huruf, layar tetap bisa dipakai selama dicari.
+  static Future<List<({int i, int j, String ar, String tr})>> cariBelakang(List<HalamanKitab> hal, String q, {int maks = 80}) => Berkas.belakang(_cariBelakang, (hal, q, maks));
+  static List<({int i, int j, String ar, String tr})> _cariBelakang((List<HalamanKitab>, String, int) x) => cariDi(x.$1, x.$2, maks: x.$3);
+
+  /// Halaman yang satu paragraf terjemahnya memuat semua [kata] (sudah dinormalkan), beserta terjemah itu.
+  static Future<List<(int, String)>> cariTerjemah(List<HalamanKitab> hal, List<String> kata, {int maks = 5}) => Berkas.belakang(_terjemah, (hal, kata, maks));
+  static List<(int, String)> _terjemah((List<HalamanKitab>, List<String>, int) x) {
+    final o = <(int, String)>[];
+    for (final (i, h) in x.$1.indexed) {
+      for (final b in h.blok) {
+        final t = normLatin(b.terjemah);
+        if (t.isEmpty || !x.$2.every(t.contains)) continue;
+        o.add((i, b.terjemah));
+        break;
+      }
+      if (o.length >= x.$3) break;
+    }
+    return o;
+  }
 
   /// Cari kalimat Arab atau terjemah di halaman kitab. Hasil: nomor halaman, nomor blok, cuplikan Arab, cuplikan terjemah.
   static List<({int i, int j, String ar, String tr})> cariDi(List<HalamanKitab> hal, String q, {int maks = 80}) {

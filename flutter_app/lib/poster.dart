@@ -68,11 +68,11 @@ Future<ui.Image> _gambar(Uint8List b) async => (await (await ui.instantiateImage
 
 typedef _Foto = ({ui.Image? foto, ui.Image? masker});
 
-/// Foto setengah badan tanpa latar bila ada, selain itu foto profil biasa. Yang terakhir dipakai disimpan di memori.
+/// Foto setengah badan tanpa latar bila ada, selain itu foto profil biasa. Hanya beberapa yang terakhir disimpan di memori: satu foto terbuka bisa 5 MB.
 final _foto = <String, Future<_Foto>>{};
 Future<_Foto> _fotoPoster(String id) {
   final lama = _foto.remove(id);
-  if (_foto.length > 40) _foto.remove(_foto.keys.first);
+  if (_foto.length >= 12) _foto.remove(_foto.keys.first);
   return _foto[id] = lama ??
       () async {
         try {

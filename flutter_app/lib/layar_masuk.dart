@@ -169,7 +169,7 @@ class _LayarMasukState extends State<LayarMasuk> with SingleTickerProviderStateM
         final aman = MediaQuery.paddingOf(context).top, lega = k.maxHeight - aman, sapaan = lega > 330;
         final w = ((lega - (sapaan ? 176 : 10)) / .86).clamp(84.0, 210.0);
         return Stack(clipBehavior: Clip.none, fit: StackFit.expand, children: [
-          Positioned(left: 0, right: 0, top: 0, bottom: -26, child: Image.asset('assets/gedung-tinggi.webp', fit: BoxFit.cover, alignment: const Alignment(.2, 1), excludeFromSemantics: true)),
+          Positioned(left: 0, right: 0, top: 0, bottom: -26, child: Image.asset('assets/gedung.webp', fit: BoxFit.cover, alignment: const Alignment(.2, 1), excludeFromSemantics: true)),
           const Positioned(
             left: 0,
             right: 0,

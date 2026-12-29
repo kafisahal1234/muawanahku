@@ -40,7 +40,7 @@ class _LayarBiodataAsramaState extends State<LayarBiodataAsrama> {
           if (a == null) return _tanpaAsrama;
           final l = [for (final s in L.santriAsrama(a['id'])) if (q.isEmpty || '${s['nama']}'.toLowerCase().contains(q) || '${s['nis'] ?? ''}'.contains(q)) s];
           return [
-            const Catatan('Lengkapi biodata dan foto santri asrama Anda. Data identitas tetap diubah Admin.'),
+            const Petunjuk('Lengkapi biodata dan foto santri asrama Anda. Data identitas tetap diubah Admin.'),
             KotakCari(petunjuk: 'Cari nama atau NIS', ubah: (v) => setState(() => cari = v)),
             const SizedBox(height: 10),
             Kartu(anak: [

@@ -47,11 +47,20 @@ Uji penuh putaran 2 **lulus** 29 Des 2026 (`c4067c0`, 34,5 MB x86_64, 32,9 MB ar
 1. **Menyamakan tampilan dengan web (pilihan Kafi, 30 Des 2026).** Acuan sekarang web v24.2. Catatan lama bahwa Beranda "sudah sama" keliru; Beranda lalu ditulis ulang.
    - **Selesai, dibandingkan lewat gambar berdampingan, terang dan gelap:** Beranda staf dan tamu, tab tamu, Al-Qur'an, Fiqih, Kitab, Tanya Kitab, Tajwid, Dzikir, Jadwal Sholat, Tahfidz, Laporan, Kesantrian, Kinerja, Rapor, Asrama, Kabar, Cari, Riwayat, Akun, dan **Kamus Bahasa** (menu baru).
    - **Tajwid memakai tampilan semula.** "Peta mulut" (v23.8) dibatalkan Kafi, jangan dibuat.
-   - **Belum:** layar di dalam menu (formulir isian, rincian santri, isi rapor, Data Master, Beranda wali), Video, Artikel, Games. Beda kecil yang tersisa: Fiqih Beranda masih menampilkan "Soal lainnya", tombol riwayat di Tanya Kitab belum ada, kotak cari Dzikir pada mode gelap.
+   - **Arahan Kafi 30 Des 2026, 06.46:** jangan kaku mengikuti web yang memakai JavaScript, harus lancar di HP RAM kecil, "tapi tetep harus lebih bagus dan keren". Web = acuan isi, warna, dan letak menu; jarak atau bayangan kecil tidak dikejar.
+   - **Selesai juga:** akun wali semua layar (`lib/gaya_wali.dart`), kotak isian, tombol, petunjuk (`Petunjuk`, `KotakKunci`), kartu evaluasi, setoran, dan mutaba'ah.
+   - **Belum:** rincian santri, progres, izin guru, nilai, jadwal, papan, isi rapor, Data Master, akun guru, kenaikan kelas, Video, Artikel, Games. Beda kecil yang tersisa: Fiqih Beranda masih menampilkan "Soal lainnya", tombol riwayat di Tanya Kitab belum ada, kotak cari Dzikir pada mode gelap.
 2. **Alat banding gambar:** `GAMBAR=/tmp/g flutter test --no-pub test/gambar_layar.dart --name '^tahfidz(-gelap)?$'` memotret layar HP di komputer dengan data contoh. Komponen bersama yang menentukan rupa: `gaya.dart` (`Kartu`, `BarisBergaris`), `alat_layar.dart` (`DeretAngka`, `BarisDaftar`, `PilihPil`), `bagian.dart` (`Ubin`).
    Kamus: `uji/isi_bahasa.mjs` membuat `assets/bahasa.json` dari `src/bahasa_*.js`; `lib/kamus_bahasa.dart` isi dan pencarian, `lib/layar_bahasa.dart` layarnya (sengaja memakai `Text` bawaan karena isinya tidak ikut bahasa menu).
 3. **Notifikasi saat aplikasi tertutup**, **masuk dengan Google**, **Asisten AI**: semuanya menyentuh pengaturan Firebase, jadi minta izin Kafi dulu. Notifikasi iPhone juga perlu Apple Developer Program.
 4. Perbaiki yang ditemukan Kafi saat mencoba, lalu daftar "Belum ada" yang lain.
+
+## Kecepatan dan memori (aturan membuat fitur)
+- Daftar panjang: isi `LayarData` dan `badan` mapel otomatis dipotong `kartuTerpotong` (gaya.dart) sehingga ListView hanya membuat yang terlihat. `Kartu` berisi lebih dari 20 baris di dalam Column tumbuh sedikit demi sedikit (`_Tumbuh`).
+- Kitab: `isi-hp/buku-<k>.bin` (tulisBuku di uji/isi.mjs), teks termampat per potongan dan baru dibuka saat halamannya tampil. Ihya' dulu menambah ±100 MB memori, sekarang ±18 MB. Mencari di kitab lewat `Maktabah.cariBelakang`, bukan `cariDi`, supaya layar tidak berhenti.
+- `Berkas.olah` dan `Berkas.belakang` = pekerjaan berat di proses lain. Tafsir dan jawaban fiqih hanya disimpan beberapa yang terakhir.
+- Gambar dari internet memakai `gambarPas` (lib/memori.dart). Batas simpanan gambar mengikuti RAM HP (`Memori.atur`).
+- Mengukur: `KECEPATAN=1 GAMBAR=/tmp/g flutter test --no-pub test/gambar_layar.dart --name 'laju-ranking$'`. Angka mode uji lebih besar daripada HP; bandingkan sebelum dan sesudah saja.
 
 ## Cara mengecek
 Flutter biasanya tidak ada di mesin sesi; yang mengompilasi GitHub Actions (`.github/workflows/flutter.yml`).
@@ -66,7 +75,7 @@ Flutter biasanya tidak ada di mesin sesi; yang mengompilasi GitHub Actions (`.gi
 - `lib/toko.dart`: salinan hidup koleksi `mk_*` dan `Simpan` (tulis, hapus, buang, catat). Untuk wali disaring per ananda. `lib/aturan.dart`: kelas `L`, padanan `src/logic.js`.
 - `lib/alat_layar.dart`, `bagian.dart`, `gaya.dart`, `panel.dart`, `tema.dart`: komponen bersama (`LayarData`, `Kartu`, `BarisDaftar`, `lembar`, `simpan`, `tanya`, dan lainnya). Pakai ini, jangan membuat gaya baru.
 - `lib/layar.dart`: Beranda, tab, dan `_buka(menu)` yang menghubungkan nama menu ke layarnya.
-- `lib/data_web.dart` dan `test/acuan_web.dart` dibuat oleh `node uji/buat_data.mjs`; `isi-hp/*.json.gz` oleh `node uji/isi.mjs`. Jangan diubah dengan tangan.
+- `lib/data_web.dart` dan `test/acuan_web.dart` dibuat oleh `node uji/buat_data.mjs`; `isi-hp/*.json.gz` dan `isi-hp/buku-*.bin` oleh `node uji/isi.mjs`. Jangan diubah dengan tangan.
 - `lib/berkas.dart`: isi berat. Alamat `hp/...` masih diambil dari prarilis `flutter-uji`; sebelum rilis toko harus pindah ke hosting pondok (perlu persetujuan Kafi).
 - Folder `android/` dan `ios/` dibuat `uji/siapkan.sh` saat CI, tidak disimpan di repo.
 - Rancangan tampilan mengikuti komponen yang sudah ada dan `lib/tema.dart`.
