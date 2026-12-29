@@ -185,7 +185,8 @@ export const PosisiHuruf = ({ id }) => { const t = HURUF_TITIK[id]; return t ? h
 export const gambarMateri = (b, m) => GAMBAR_MATERI[b + "/" + m] || null;
 
 // ---------- praktik langsung: dengar qari → rekam suara sendiri → bandingkan (rekaman hanya di HP, tidak dikirim) ----------
-export function LatihRekam({ s, a, putar }) {
+// useRekam = alatnya (dipakai juga di halaman hukum, tajwid_mulut.js), LatihRekam = tampilannya
+export function useRekam({ s, a, putar }) {
   const [st, setSt] = useState("diam"), [url, setUrl] = useState(null), [dtk, setDtk] = useState(0), rek = useRef(null), au = useRef(null), tm = useRef(0);
   useEffect(() => () => { berhenti(); clearInterval(tm.current); if (url) URL.revokeObjectURL(url); }, []);
   const berhenti = () => { try { const r = rek.current; if (r && r.state === "recording") r.stop(); } catch (e) { } try { au.current && au.current.pause(); } catch (e) { } };
@@ -204,11 +205,16 @@ export function LatihRekam({ s, a, putar }) {
   const putarSaya = () => new Promise(ok => { if (!url) return ok(); try { const x = new Audio(url); au.current = x; x.onended = ok; x.onerror = ok; x.play().catch(ok); } catch (e) { ok(); } });
   const dengarQari = () => new Promise(ok => { const x = putar(s, a); if (!x) return ok(); x.addEventListener("ended", ok, { once: true }); x.addEventListener("error", ok, { once: true }); });
   const bandingkan = async () => { setSt("banding"); await dengarQari(); await new Promise(r => setTimeout(r, 400)); await putarSaya(); setSt("ada"); };
+  const berhentiRekam = () => { try { rek.current.stop(); } catch (e) { } };
+  return { st, url, dtk, mulaiRekam, berhentiRekam, putarSaya, bandingkan };
+}
+export function LatihRekam({ s, a, putar }) {
+  const { st, url, dtk, mulaiRekam, berhentiRekam, putarSaya, bandingkan } = useRekam({ s, a, putar });
   return html`<div class="tgr">
     <div class="tgr-lk"><span class=${st === "diam" ? "on" : "ok"}>1 Dengar</span><span class=${st === "rekam" ? "on" : url ? "ok" : ""}>2 Tirukan & rekam</span><span class=${url ? "on" : ""}>3 Bandingkan</span></div>
     <div class="tgr-b">
       <button type="button" onClick=${() => putar(s, a)}><${Icon} n="volume" s=${17} />Dengar qari</button>
-      ${st === "rekam" ? html`<button type="button" class="rek on" onClick=${() => { try { rek.current.stop(); } catch (e) { } }}><i></i>Berhenti · ${dtk} dtk</button>`
+      ${st === "rekam" ? html`<button type="button" class="rek on" onClick=${berhentiRekam}><i></i>Berhenti · ${dtk} dtk</button>`
         : html`<button type="button" class="rek" onClick=${mulaiRekam}><${Icon} n="mic" s=${17} />${url ? "Rekam ulang" : "Rekam suaraku"}</button>`}
       ${url ? html`<button type="button" onClick=${putarSaya}><${Icon} n="repeat" s=${17} />Putar rekamanku</button>
         <button type="button" class="utama" disabled=${st === "banding"} onClick=${bandingkan}><${Icon} n="layers" s=${17} />${st === "banding" ? "Membandingkan…" : "Bandingkan"}</button>` : null}
