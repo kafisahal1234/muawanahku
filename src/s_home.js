@@ -161,6 +161,7 @@ export function tilesFor(st) {
   add("jamI", "Jadwal Sholat", "teal", () => nav.go("sholat"));
   add("tajwidI", "Tajwid & Iqra", "teal", () => nav.go("tajwid"));
   add("fiqihI", "Fiqih & Kitab", "teal", () => nav.go("fiqih"));
+  add("kamusI", "Kamus Bahasa", "coral", () => nav.go("kamusBahasa"));
   if (r.includes("yayasan") && !r.includes("mudir")) {
     add("bookopen", "Tahfidz", "emerald", () => nav.go("yyTahfidz")); add("calendar", "Kurikulum", "orange", () => nav.go("yyKurikulum"));
     add("shield", "Kesantrian", "coral", () => nav.go("yyKesantrian")); add("users", "Ustadz & Guru", "blue", () => nav.go("yySdm"));
@@ -378,7 +379,7 @@ const kotakMenu = () => (layarLebar() ? 16 : 8), maksMenu = n => (n <= kotakMenu
   kunciMenu = () => "mq:menu-utama:" + (akunTamu() ? "tamu" : (nav.user.kind === "wali" ? "w_" : "") + (nav.user.id || "akun")) + (layarLebar() ? ":pc" : "");
 const akunWali = () => !!nav.user && nav.user.kind === "wali";
 const GANTI_NAMA = { Dzikir: "Dzikir & Doa", "Dokumen Pondok": "Info Pondok", Tajwid: "Tajwid & Iqra", "Buku Iqra": "Tajwid & Iqra", Fiqih: "Fiqih & Kitab", "Kuis Islami": "Games Islami", "Arena Ilmu": "Games Islami", Kuis: "Games Islami" }; // nama menu lama yang sudah tersimpan di HP → nama baru
-const IBADAH = ["Al-Qur'an", "Terjemah & Tafsir", "Dzikir & Doa", "Jadwal Sholat", "Tajwid & Iqra", "Fiqih & Kitab", "Artikel Islami", "Video Islami", "Games Islami"], PONDOK = ["Tim", "Data Alumni", "Info Pondok"];
+const IBADAH = ["Al-Qur'an", "Terjemah & Tafsir", "Dzikir & Doa", "Jadwal Sholat", "Tajwid & Iqra", "Fiqih & Kitab", "Kamus Bahasa", "Artikel Islami", "Video Islami", "Games Islami"], PONDOK = ["Tim", "Data Alumni", "Info Pondok"];
 // simpanan folder v6.28 (label folder) → isinya
 const ISI_FOLDER_LAMA = { Rekap: ["Tahfidz", "Kurikulum", "Kesantrian", "Ustadz & Guru"], Ibadah: IBADAH.slice(0, 4), Pondok: PONDOK, "Jadwal & Agenda": ["Kalender"], Pengaturan: [] };
 // v3 = pilihan pengguna di versi ini (dihormati apa adanya); simpanan lama dipindah lalu sisa tempat diisi menu bawaan
@@ -637,7 +638,7 @@ function PitaSholat() {
     <span class="pita-cd">${String(j).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(dt).padStart(2, "0")}</span><${Icon} n="right" s=${18} c="#9AB0A5" /></button>`;
 }
 // v9.37: menu Kuis Islami ditambahkan; urutan bawaan di bawah, tiap wali bisa mengaturnya sendiri (Lainnya → Atur)
-export const PINTAS_WALI = () => [["quranI", "Al-Qur'an", "teal", () => nav.go("quran")], ["pintu", "Izin", "orange", () => nav.go("waliIzin")], ["bintang", "Games Islami", "gold", () => nav.go("kuis")], ["doaI", "Dzikir & Doa", "teal", () => nav.go("dzikir")], ["tajwidI", "Tajwid & Iqra", "teal", () => nav.go("tajwid")], ["fiqihI", "Fiqih & Kitab", "teal", () => nav.go("fiqih")], ...(infaqTampil() ? [["hati", "Infaq", "coral", () => nav.go("infaq")]] : []), ["jamI", "Jadwal Sholat", "teal", () => nav.go("sholat")], ["tafsirI", "Tafsir", "teal", () => nav.go("tafsir")], ["artikelI", "Artikel", "teal", () => nav.go("artikel")], ["videoI", "Video", "teal", () => nav.go("video")]];
+export const PINTAS_WALI = () => [["quranI", "Al-Qur'an", "teal", () => nav.go("quran")], ["pintu", "Izin", "orange", () => nav.go("waliIzin")], ["bintang", "Games Islami", "gold", () => nav.go("kuis")], ["doaI", "Dzikir & Doa", "teal", () => nav.go("dzikir")], ["tajwidI", "Tajwid & Iqra", "teal", () => nav.go("tajwid")], ["fiqihI", "Fiqih & Kitab", "teal", () => nav.go("fiqih")], ...(infaqTampil() ? [["hati", "Infaq", "coral", () => nav.go("infaq")]] : []), ["kamusI", "Kamus Bahasa", "coral", () => nav.go("kamusBahasa")], ["jamI", "Jadwal Sholat", "teal", () => nav.go("sholat")], ["tafsirI", "Tafsir", "teal", () => nav.go("tafsir")], ["artikelI", "Artikel", "teal", () => nav.go("artikel")], ["videoI", "Video", "teal", () => nav.go("video")]];
 export function WaliBeranda() {
   useApp();
   const s = L.santriById(nav.user.id);

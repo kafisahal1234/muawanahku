@@ -1,5 +1,7 @@
 // Kamus tambahan (v5.0): teks antarmuka hasil pindai kode. "Indonesia": ["English", "العربية" atau "" = tetap Indonesia]
 export const KAMUS2 = {
+// Kamus Bahasa
+"Kamus Bahasa": ["Dictionary", "قاموس اللغات"],
 // v11.1 Arena Ilmu
 "Tangga Juara": ["Champion Ladder", "سلّم الأبطال"],
 "Lembar Kerja": ["Worksheet", "ورقة عمل"],

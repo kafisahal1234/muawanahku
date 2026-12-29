@@ -142,6 +142,7 @@ export const BANTUAN_LAYAR = {
   sholat: ["Jadwal Sholat", ["Jadwal Kemenag untuk pondok. Lokasi bisa diganti ke kota lain atau posisi HP."]],
   ebook: ["Buku bacaan", ["Ketuk judul halaman untuk membaca. Halaman yang sudah dibaca diberi tanda centang.", "Huruf Arab bisa dibesarkan dengan A+ atau dengan mencubit layar."]],
   tajwid: ["Tajwid & Iqra", ["Ketuk Mulai belajar atau Lanjutkan di kartu paling atas, atau cari topik lewat kotak cari.", "Peta hukum menggambarkan tiap hukum bacaan dengan huruf dan contohnya.", "Latihan tersedia setelah tiap bab."]],
+  kamusBahasa: ["Kamus Bahasa", ["Ketik satu kata dalam bahasa Indonesia, Arab, atau Inggris, artinya langsung tampil. Kata Arab boleh ditulis dengan huruf biasa, misalnya miftah.", "Pilih Pondok, Rumah, Sekolah, atau Kantor untuk mencari kata lewat gambar.", "Kata yang pernah dibuka bisa dilatih."]],
   tajwidPeta: ["Peta Hukum Tajwid", ["Pilih kelompok hukum di atas, lalu ketuk Pelajari pada hukum yang ingin dipelajari.", "Warna sama dengan warna tajwid di mushaf aplikasi."]],
   fiqih: ["Fiqih & Kitab", ["Ketik pertanyaan sehari-hari, jawabannya disertai rujukan kitab.", "Kitab di Maktabah bisa dibaca dengan terjemah."]],
   belajarKitab: ["Belajar kitab tiap hari", ["Pilih satu kitab, lalu tentukan berapa fasal, bab, atau hadits yang dibaca setiap hari.", "Setelah membaca satu halaman, ketuk Selesai dibaca supaya terhitung di target hari itu.", "Tiap bagian punya kuis 5 soal dari isi kitabnya. Jawaban yang belum tepat ditunjukkan halamannya."]],

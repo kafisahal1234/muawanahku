@@ -6,7 +6,7 @@ O = OUT / "pc"; O.mkdir(parents=True, exist_ok=True); SALAH = []
 def cek(ok, apa):
     if not ok: SALAH.append(apa); print("SALAH", apa)
 UKUR = """()=>{const R=e=>e?[Math.round(e.getBoundingClientRect().left),Math.round(e.getBoundingClientRect().right)]:null,h=document.querySelector('.scr .sub-h');
-return {k:R(h&&h.querySelector('.sub-row')),w:R(document.querySelector('.scr .sub-h~.wrap')),l:document.documentElement.scrollWidth-innerWidth,n:document.querySelector('.scr').innerText.trim().length,on:[...document.querySelectorAll('.side button.on')].map(x=>(x.querySelector('.side-lb')||x.querySelector('span')||x).textContent.trim())}}"""
+return {k:R(h&&h.querySelector('.sub-row')),w:R(document.querySelector('.scr .sub-h~.wrap')),l:document.documentElement.scrollWidth-innerWidth,n:document.querySelector('.scr').innerText.trim().length+(document.querySelector('.kmb')?document.querySelector('.kmb').shadowRoot.querySelector('#app').innerText.length:0),on:[...document.querySelectorAll('.side button.on')].map(x=>(x.querySelector('.side-lb')||x.querySelector('span')||x).textContent.trim())}}"""
 async def satu(b, ak, w, h, tema):
     c = await b.new_context(viewport={"width": w, "height": h}); await c.add_init_script(f"localStorage.setItem('mk_tema','{tema}');localStorage.setItem('mq:adzan','0')")
     pg = await c.new_page(); n = f"{ak}_{w}_{tema}"; pg.on("pageerror", lambda e: cek(False, f"{n} galat {str(e)[:160]}")); await pg.goto("http://localhost:8765/")
