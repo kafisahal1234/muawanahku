@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v22.7", tgl: "29 Des 2026", penting: false,
+    staf: ["Maktabah: halaman Matan Abi Syuja' kini mengikuti halaman cetakan 'Alam al-Kutub (hal. 2 sampai 48). Daftar isi tetap per fasal."],
+    wali: ["Maktabah: halaman Matan Abi Syuja' kini mengikuti halaman cetakan 'Alam al-Kutub (hal. 2 sampai 48). Daftar isi tetap per fasal."] },
   { v: "v22.6", tgl: "29 Des 2026", penting: false,
     staf: ["Maktabah: halaman Bidayatul Hidayah kini mengikuti halaman cetakan Maktabah Madbuli (hal. 25 sampai 70). Daftar isi tetap per bagian."],
     wali: ["Maktabah: halaman Bidayatul Hidayah kini mengikuti halaman cetakan Maktabah Madbuli (hal. 25 sampai 70). Daftar isi tetap per bagian."] },
