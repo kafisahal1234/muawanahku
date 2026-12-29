@@ -166,7 +166,7 @@ void main() {
     // Satu bagian yang gagal dicatat lalu dilewati (kembali ke Beranda), supaya sekali uji menunjukkan semua yang perlu diperbaiki.
     Future<void> bagian(String nama, Future<void> Function() isinya) async {
       Object? salah;
-      var jejak = StackTrace.empty;
+      StackTrace jejak = StackTrace.empty;
       // galat dari tombol yang bekerja sendiri (tidak ditunggu uji) ikut dicatat di bagian ini, bukan menghentikan seluruh uji
       void lepas(Object e, StackTrace s) {
         final teks = 'BAGIAN GAGAL [$nama] di luar uji: ${'$e'.split('\n').take(4).join(' | ')} | ${'$s'.split('\n').where((x) => x.contains('muawanahqu/')).take(3).join(' < ')}';
