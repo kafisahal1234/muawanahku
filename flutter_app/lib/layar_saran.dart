@@ -232,7 +232,7 @@ class LayarSurveiHasil extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => LayarData(
-        judul: 'Hasil survei',
+        bantuan: 'surveiHasil', judul: 'Hasil survei',
         sub: () => '${L.get('survei', id)?['judul'] ?? ''}',
         kol: const ['santriEdit', 'asramaEdit', 'survei', 'surveiJawab'],
         isi: (context) {

@@ -3,6 +3,7 @@
 import 'alat_layar.dart';
 import 'data.dart';
 import 'gaya.dart';
+import 'ikon.dart' show LukisGaris;
 import 'material.dart';
 import 'tema.dart';
 
@@ -64,17 +65,24 @@ class PilihPeriode extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.all(12),
             child: Row(children: [
-              Container(width: 42, height: 42, decoration: BoxDecoration(color: Warna.hijauMuda, borderRadius: BorderRadius.circular(13)), child: const Icon(Icons.calendar_month_outlined, color: Warna.hijau, size: 22)),
+              Container(width: 42, height: 42, alignment: Alignment.center, decoration: BoxDecoration(gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF1BB06B), Color(0xFF0B6B43)]), borderRadius: BorderRadius.circular(13)), child: const CustomPaint(size: Size.square(20), painter: LukisGaris('calendar', Colors.white))),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(const {'bulanan': 'Rekap bulanan', 'mid': 'Rekap tengah semester', 'semester': 'Rekap semester'}[p.jenis]!, style: const TextStyle(fontSize: 12, color: Warna.redup)),
-                  Text(rg.label, style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700)),
+                  Text(const {'bulanan': 'Rekap bulanan', 'mid': 'Rekap tengah semester', 'semester': 'Rekap semester'}[p.jenis]!.toUpperCase(), style: const TextStyle(fontSize: 11.5, height: 1.4, letterSpacing: .46, fontWeight: FontWeight.w700, color: Wt(0xFF2F6B4D))),
+                  Text(rg.label, style: const TextStyle(fontSize: 17, height: 1.4, letterSpacing: -.17, fontWeight: FontWeight.w800)),
                   Text(rh.kosong ? 'Belum ada hari yang dihitung' : '${L.fmtShort(rh.dari)} – ${L.fmtShort(rh.sampai)}${fokus == null ? '' : ' · $hari $namaHari'}', style: const TextStyle(fontSize: 12.5, color: Warna.redup)),
                 ]),
               ),
-              const Text('Ganti', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Warna.hijau)),
-              const Icon(Icons.expand_more, size: 20, color: Warna.hijau),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                decoration: BoxDecoration(color: const Wl(0xFFE8F4ED), borderRadius: BorderRadius.circular(99)),
+                child: const Row(mainAxisSize: MainAxisSize.min, children: [
+                  Text('Ganti', style: TextStyle(fontSize: 13, height: 1.4, fontWeight: FontWeight.w700, color: Wt(0xFF0B6B43))),
+                  SizedBox(width: 2),
+                  CustomPaint(size: Size.square(16), painter: LukisGaris('down', Wt(0xFF0B6B43))),
+                ]),
+              ),
             ]),
           ),
         ),

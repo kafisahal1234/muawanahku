@@ -546,7 +546,7 @@ class _LayarKunciState extends State<LayarKunci> {
 
   @override
   Widget build(BuildContext context) => LayarData(
-        judul: 'Kunci aplikasi',
+        bantuan: 'sidikJari', judul: 'Kunci aplikasi',
         kol: const [],
         sub: () => 'Dengan wajah atau sidik jari',
         isi: (context) => [
@@ -643,7 +643,7 @@ class _LayarPenyimpananState extends State<LayarPenyimpanan> {
 
   @override
   Widget build(BuildContext context) => LayarData(
-        judul: 'Penyimpanan HP',
+        bantuan: 'penyimpanan', judul: 'Penyimpanan HP',
         kol: const [],
         sub: () => 'Hanya berlaku di HP ini',
         isi: (context) => [

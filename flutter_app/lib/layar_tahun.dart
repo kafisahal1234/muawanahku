@@ -594,7 +594,7 @@ class _LayarArsipRinciState extends State<LayarArsipRinci> {
 
   @override
   Widget build(BuildContext context) => LayarData(
-        judul: 'Arsip santri',
+        bantuan: 'arsipRinci', judul: 'Arsip santri',
         kol: _kolArsip,
         isi: (context) {
           final d = L.get('santriEdit', widget.sid);

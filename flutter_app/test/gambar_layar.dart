@@ -28,6 +28,7 @@ import 'package:muawanahqu/layar_tajwid.dart';
 import 'package:muawanahqu/layar_fiqih.dart';
 import 'package:muawanahqu/layar_kitab.dart';
 import 'package:muawanahqu/layar_video.dart';
+import 'package:muawanahqu/layar_wali.dart';
 import 'package:muawanahqu/layar_artikel.dart';
 import 'package:muawanahqu/layar_kuis.dart';
 import 'package:muawanahqu/layar_masuk.dart';
@@ -43,7 +44,7 @@ final folder = Platform.environment['GAMBAR'] ?? '/tmp/gambar';
 const _ukuran = Size(412, 892);
 
 Map<String, Map<String, Dok>> _contoh() {
-  final j = jsonDecode(File('../test/contoh/seed.json').readAsStringSync()) as Map<String, dynamic>;
+  final j = jsonDecode(File(Platform.environment['ISI'] ?? '../test/contoh/seed.json').readAsStringSync()) as Map<String, dynamic>;
   final w = DateTime.now().millisecondsSinceEpoch;
   final d = {
     for (final e in j.entries)
@@ -130,6 +131,21 @@ final _layar = <(String, String?, Widget Function())>[
   ('masuk', null, () => LayarMasuk(sibuk: false, galat: '', masuk: (a, b) async {}, kembali: () {})),
 ];
 
+/// Layar akun wali (ananda t001 pada data contoh).
+final _wali = <(String, Widget Function())>[
+  ('hafalan', () => const LayarHafalanAnanda()),
+  ('ananda', () => const LayarAnanda()),
+  ('izin', () => const LayarIzinWali()),
+  ('aju', () => const LayarFormAju()),
+  ('kontak', () => const LayarKontakUstadz()),
+  ('biodata', () => const LayarBiodataAnanda()),
+  ('ubahbio', () => const LayarUbahBiodata()),
+  ('ringkas', () => const LayarRingkasBulan()),
+  ('saran', () => const LayarSaran()),
+];
+
+Pengguna _akunWali() => Pengguna(id: 'w_t001', wali: true, nama: 'Ibrahim', keterangan: 'Wali santri', menu: menuWali(), tab: tabWali);
+
 void main() {
   late Map<String, Map<String, Dok>> d;
   setUpAll(() async {
@@ -183,6 +199,13 @@ void main() {
           await t.pump(const Duration(milliseconds: 300));
           await t.tap(find.byKey(Key(ketuk)));
         });
+      });
+    }
+    testWidgets('wali-home$g', (t) => potret(t, 'wali-home$g', LayarUtama(p: Data.aktif = _akunWali(), keluar: () async {}), gelap: gelap, gulir: const [700]));
+    for (final (n, w) in _wali) {
+      testWidgets('wali-$n$g', (t) {
+        Data.aktif = _akunWali();
+        return potret(t, 'wali-$n$g', w(), gelap: gelap, gulir: const [600]);
       });
     }
     for (final (tab, n) in const [('Cari', 'cari'), ('Kabar', 'kabar'), ('Riwayat', 'riwayat'), ('Akun', 'akun')]) {
