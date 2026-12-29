@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v24.1", tgl: "30 Des 2026", penting: false,
+    staf: ["Kamus Bahasa kini berisi 1.000 kata, sebelumnya 289. Yang baru: ibadah dan agama, pakaian, tempat umum, pekerjaan, hewan, nama bulan, angka, kata ganti, dan 115 kata kerja, sebagian besar dengan contoh kalimatnya.", "Tulisan Arabnya sudah dicocokkan dengan kamus Arab yang terbuka, tetapi belum diperiksa guru bahasa."],
+    wali: ["Kamus Bahasa kini berisi 1.000 kata, sebelumnya 289. Yang baru: ibadah dan agama, pakaian, tempat umum, pekerjaan, hewan, nama bulan, angka, dan kata kerja. Kata-katanya belum diperiksa guru bahasa."] },
   { v: "v23.10", tgl: "30 Des 2026", penting: false,
     staf: ["Menu Tajwid kembali ke tampilan sebelumnya. Isi, latihan, dan nilai yang tersimpan tidak berubah."],
     wali: ["Menu Tajwid kembali ke tampilan sebelumnya. Isi, latihan, dan nilai yang tersimpan tidak berubah."] },
