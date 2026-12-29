@@ -152,7 +152,7 @@ void main() {
     await jalan(t);
     await t.tap(find.byKey(const Key('kata-0')));
     await jalan(t);
-    expect(find.byKey(const Key('lanjut-soal'), skipOffstage: false), findsWidgets);
+    await t.dragUntilVisible(find.byKey(const Key('lanjut-soal')), find.byType(ListView).last, const Offset(0, -200)); // ayatnya acak, bisa panjang
 
     await tampil(t, const LayarTajwid(tab: 0));
     await jalan(t);
