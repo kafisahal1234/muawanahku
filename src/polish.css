@@ -9310,7 +9310,7 @@ html .app.tamu nav.bnav.tm-nav button em{font-weight:600;letter-spacing:-.01em}
 .tmu-cari{display:flex;align-items:center;gap:11px;width:100%;min-height:50px;padding:0 18px;border:0;border-radius:25px;background:var(--tb-dasar);color:var(--tb-redup);font:inherit;font-size:14.5px;text-align:left;cursor:pointer}
 .tmu-cari svg{flex:none;color:var(--bata-teks)}.tmu-cari span{flex:1;min-width:0;line-height:1.3}
 .app.tamu .tmu:not(.tmu-tab) .tm-isi{padding-top:14px}
-.tmu .tmu-cari+.tm-menu{margin-top:14px}
+.app.tamu .tmu .tm-menu{margin-bottom:14px}.tmu>.tm-isi>.tmu-cari{margin-bottom:16px}
 /* Menu: ikon tanpa kotak */
 html .app.tamu .tmu .tm-ubin{padding:4px 0 0;background:none}
 .tmu .tm-j h2,.tmu-masuk h2{letter-spacing:-.015em;font-weight:700}

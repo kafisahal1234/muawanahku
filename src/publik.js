@@ -259,8 +259,8 @@ export function TamuBeranda() {
   useApp();
   return html`<div class="tm tmu"><${KepalaTamu} />
     <div class="wrap tm-isi">
-      <button type="button" class="tmu-cari" onClick=${() => nav.go("cariSemua")}><${Icon} n="search" s=${20} w=${2.2} /><span>Cari surah, doa, kitab, atau pertanyaan</span></button>
       <section class="tm-menu"><header class="tm-j"><h2>Menu</h2><${TombolAtur} /></header><div class="tm-ubin"><${UbinMenu} m=${menuBeranda(null)} /></div></section>
+      <button type="button" class="tmu-cari" onClick=${() => nav.go("cariSemua")}><${Icon} n="search" s=${20} w=${2.2} /><span>Cari surah, doa, kitab, atau pertanyaan</span></button>
       <${KartuInfaq} /><${AjakSimpan} /><${AjakPasangTamu} />
       <div class="tmu-hari"><${KartuHariIni} /></div>
       <${SeringDitanya} />
