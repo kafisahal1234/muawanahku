@@ -61,7 +61,7 @@ export function pengalir(tulis, mulai) {
   };
   return {
     isi(s) { s = s || ""; if (!s) { if (n) { n = 0; tulis(""); } penuh = ""; return; } if (n && !s.startsWith(penuh.slice(0, n))) n = 0; penuh = s; if (gerakDiam()) { n = s.length; return tulis(rapiAlir(s)); } if (!t) t = setInterval(langkah, 60); },
-    async habis() { cepat = 3; for (let i = 0; i < 24 && n < penuh.length && !document.hidden; i++) await new Promise(r => setTimeout(r, 70)); clearInterval(t); },
+    async habis() { cepat = 3; for (let i = 0; i < 12 && n < penuh.length && !document.hidden; i++) await new Promise(r => setTimeout(r, 70)); clearInterval(t); },
     henti() { clearInterval(t); }
   };
 }
