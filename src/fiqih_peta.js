@@ -64,6 +64,7 @@ export const BAB_FQ = [
     syafii: [["fq-fathulqarib", 64, 68, "hal. 64–68"]] },
   // v8.61 adab & akhlak (isi dari bank tanya jawab)
   { id: "adabquran", judul: "Adab Al-Qur'an", ar: "آدَابُ الْقُرْآنِ", ket: "Adab membaca, menghafal, belajar, dan mengajarkan Al-Qur'an." },
+  { id: "tafsir", judul: "Tafsir Juz 30", ar: "تَفْسِيْرُ جُزْءِ عَمَّ", ket: "Makna, sebab turun, dan pelajaran surah-surah pendek." },
   { id: "adabilmu", judul: "Adab Menuntut Ilmu", ar: "آدَابُ الْعِلْمِ", ket: "Niat belajar, adab kepada guru, cara belajar, dan menjaga hafalan." },
   { id: "tajwid", judul: "Tajwid", ar: "عِلْمُ التَّجْوِيْدِ", ket: "Makhraj, sifat huruf, hukum bacaan, panjang bacaan, dan cara berhenti." }, // v8.72
   { id: "aqidah", judul: "Aqidah", ar: "الْعَقِيْدَةُ", ket: "Rukun iman, sifat Allah, para rasul, malaikat, kitab, dan hari akhir." }, // v18.2
@@ -73,7 +74,7 @@ export const BAB_FQ = [
   { id: "lughah", judul: "Nahwu & Sharaf", ar: "النَّحْوُ وَالصَّرْفُ", ket: "Kalam, i'rab, fi'il, isim, dan perubahan bentuk kata." },
   { id: "hati", judul: "Hati & Akhlak", ar: "تَزْكِيَةُ النَّفْسِ", ket: "Ikhlas, taubat, sabar, menahan marah, menjaga lisan, dan istiqamah." },
 ];
-export const KELOMPOK_FQ = [["Ibadah", ["thaharah", "sholat", "puasa", "zakat", "haji", "jenazah"]], ["Al-Qur'an", ["adabquran", "tajwid"]], ["Aqidah dan sirah", ["aqidah", "sirah"]], ["Adab dan hati", ["adabilmu", "hati"]], ["Muamalah dan keluarga", ["muamalah", "nikah", "waris"]], ["Ilmu alat", ["ushul", "hadits", "lughah"]], ["Lainnya", ["makanan", "jinayat", "qadha"]]];
+export const KELOMPOK_FQ = [["Ibadah", ["thaharah", "sholat", "puasa", "zakat", "haji", "jenazah"]], ["Al-Qur'an", ["adabquran", "tafsir", "tajwid"]], ["Aqidah dan sirah", ["aqidah", "sirah"]], ["Adab dan hati", ["adabilmu", "hati"]], ["Muamalah dan keluarga", ["muamalah", "nikah", "waris"]], ["Ilmu alat", ["ushul", "hadits", "lughah"]], ["Lainnya", ["makanan", "jinayat", "qadha"]]];
 
 const J = (a, b, l) => ["fq-jaziri-1", a, b, l];
 const B = (a, l) => ["fq-bidayah", a, null, l];
