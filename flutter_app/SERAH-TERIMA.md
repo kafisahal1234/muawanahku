@@ -1,6 +1,6 @@
 # Serah terima: aplikasi HP MuawanahQu (Flutter)
 
-Ditulis 27 Des 2026, 21.45 WIB. Berkas ini cukup untuk meneruskan tanpa riwayat obrolan. Pemilik: Kafi (bahasa Indonesia, bukan programmer, memakai iPhone, mencoba APK lewat Appetize di PC). Balas dengan bahasa sederhana dan singkat.
+Ditulis 27 Des 2026, diperbarui 29 Des 2026. Berkas ini cukup untuk meneruskan tanpa riwayat obrolan. Pemilik: Kafi (bahasa Indonesia, bukan programmer, memakai iPhone, mencoba APK lewat Appetize di PC). Balas dengan bahasa sederhana dan singkat.
 
 ## Batas (masih berlaku)
 - PR #258 (draf, cabang `claude/android-asli`) **belum disetujui untuk digabung**.
@@ -22,20 +22,20 @@ Ditulis 27 Des 2026, 21.45 WIB. Berkas ini cukup untuk meneruskan tanpa riwayat 
 - Baca `CLAUDE.md` sebelum menyentuh kitab. Isi kitab hanya dari sumber aslinya, ayat dari Mushaf Kemenag.
 - Link tetap untuk mencoba (prarilis `flutter-uji`) disetujui, isinya hanya diganti bila uji penuh lulus.
 
-## Keadaan
-Terakhir **lulus uji penuh** dan ada di link tetap: `3186a350`.
-Terakhir dicek ringan: `8601c7f9`, gagal di 5 tes. Penyebabnya sudah dibetulkan di commit yang memuat berkas ini, **tetapi commit ini belum pernah dikompilasi**.
+## Keadaan (29 Des 2026)
+Terakhir **lulus uji penuh** dan ada di link tetap: `3186a350`, sampai uji penuh putaran 2 lulus (lihat prarilis `flutter-uji`).
+Terakhir **lulus cek ringan**: `dc03f036` (semua tes hijau).
 
 | Menu | Keadaan |
 |---|---|
-| Masuk, Beranda, absen halaqah, setoran sampai tasmi', Asrama, absen & jurnal mapel | Lulus uji penuh |
-| Izin Guru, Hari ini selebar layar, sisa Mapel & Tahfidz (silabus, nilai, rekap, tahsin, ujian, koreksi) | Ditulis, lulus cek ringan, belum uji penuh |
-| Kesantrian, Cek Kesehatan, Rapor, Laporan, Kinerja, Hari Ini pondok, Kalender, Kurikulum, Pengelolaan Tahfidz, Profil & Tim, Pantauan, Yayasan, Data Master | Ditulis, lulus cek ringan, belum uji penuh |
-| Al-Qur'an, tafsir, murottal, Dzikir & Doa, Tasbih, Jadwal Sholat, Kitab (36) | Ditulis, lulus cek ringan, belum uji penuh |
-| Fiqih & Tanya Kitab, Tajwid & Iqra, Artikel, Video | Ditulis, beberapa tes gagal lalu dibetulkan, perlu cek ringan lagi |
-| Menu wali (`lib/layar_wali.dart`) | Ditulis, belum pernah lulus kompilasi |
-| Akun, Keamanan, Kunci aplikasi, Riwayat input, Bantuan, Penyimpanan, Penilaian (`lib/layar_akun.dart`, `layar_bantuan.dart`, `kunci.dart`, `email_sandi.dart`) | Ditulis, belum pernah dikompilasi, belum ada tesnya |
-| Tanda Tangan, Info Pondok, Notifikasi, Pengumuman, Kabar (termasuk Momen Ananda dan Akun yang disembunyikan), Saran & survei sisi pimpinan, Alumni, Cari, Games Islami, mode gelap, bahasa | Belum ada (tombolnya membuka penjelasan "belum dipindahkan") |
+| Masuk, Beranda, absen halaqah, setoran sampai tasmi', absen & jurnal mapel | Lulus uji penuh putaran 1 |
+| Izin Guru, sisa Mapel & Tahfidz, Kesantrian, Cek Kesehatan, Rapor, Laporan, Kinerja, Kalender, Kurikulum, Pengelolaan Tahfidz, Pantauan, Yayasan, Data Master, Alumni, Al-Qur'an, Dzikir, Sholat, Fiqih & Kitab, Tajwid, Artikel, Video, menu wali, Akun, Saran, Info Pondok, Pengumuman, Tanda Tangan, Notifikasi, Cari, Riwayat, Kabar, Asrama Saya (Biodata, Ringkasan ke Wali), mode gelap | Ditulis, lulus cek ringan; uji penuh putaran 2 |
+| Games: kuis, Kuis bersama, papan juara, 9 permainan, Petualangan, Cerita, Praktik, Tangga Juara | Ditulis, lulus cek ringan; uji penuh putaran 2 |
+| Games: 22 permainan menurut mode (`gi*.dart`, `layar_gi.dart`), ruang (`layar_ruang.dart`), keluarga, seni (`gi_seni.dart`, `gi_tulis.dart`, `lukisan.dart`), Karyaku (`karya.dart`, `layar_karya.dart`), film (`film.dart`, `layar_film.dart`) | Ditulis sesudah `dc03f036`, belum pernah dikompilasi saat catatan ini ditulis |
+| Tab Belajar dan lembar kerja di Games, Rapat Evaluasi, bahasa, tamu | Belum ada |
+
+Susunan menu disamakan dengan web **v21.4** (Prestasi & Lomba dan Pantau Hafalan dilepas, menu serupa digabung). **Jangan lepas** Histori Santri, Di bawah KKM, Perlu perhatian, Slogan & Penyemangat, Terjemah & Tafsir, atau Jadwal Sholat: itu baru usulan dan Kafi belum memilih.
+Web sudah lebih maju (v21.5 sampai v23.6): kitab Ihya' dan halaman kitab mengikuti cetakan, alur Silabus baru, tampilan tamu, akun Google, bank soal Tanya Kitab, halaman Infaq, navigasi mengambang. Belum disamakan di HP.
 
 **Beda yang disengaja dari web: akun Admin** (Kafi, 28 Des 2026: "Untuk akun admin tidak pegang semua menu2 role Wadir ya. Cukup cakupan admin dan administrasi aja dl"). `peranLayar()` dihapus; Admin tidak lagi otomatis Mudir + Wadir.
 - Tetap di Admin: Data Master (santri, akun, akhir tahun dan arsip, asrama, halaqah, kelas, data awal dan target hafalan, poster, slogan, tamu, ulasan, infaq, pantauan aplikasi, riwayat perubahan, laporan konten), Kalender, Infaq, Tim, Data Alumni, Info Pondok, Pengumuman, kelola kitab dan kajian, saran wali, menu ibadah.
@@ -45,14 +45,14 @@ Terakhir dicek ringan: `8601c7f9`, gagal di 5 tes. Penyebabnya sudah dibetulkan 
 Sengaja ditunda, sebutkan jujur bila ditanya: unduhan PDF/Excel/Word dan lembar cetak, fitur AI, cetak piagam, Rapat Evaluasi, notifikasi saat aplikasi tertutup, PDF buku unggahan, penambahan poster/video oleh Admin, mode tamu.
 
 ## Urutan berikutnya
-1. Cek ringan commit terakhir (lihat di bawah), betulkan sampai hijau. Tambah tes untuk layar Akun (contoh pola: `test/wali_test.dart`).
-2. Perbarui `uji/catatan_rilis.md`, lalu **satu** uji penuh putaran 2. Bila lulus, link tetap berganti sendiri. Kabari Kafi: isi baru, ukuran APK, linknya.
-3. Tanda Tangan (`src/s_ttd.js`), Info Pondok (`src/dokumen.js`), Notifikasi (`src/notif.js`), Pengumuman (`src/s_admin.js`), Saran pimpinan (`src/saran.js`), Kabar (`src/kabar.js`), Alumni, Cari (`src/cari.js`, sesudah semua tujuannya ada), mode gelap, Games (paling besar, terakhir).
+1. Uji penuh putaran 2. Bila lulus, link tetap berganti sendiri. Kabari Kafi: isi baru, menu Admin yang tersisa dan yang dilepas, ukuran APK, linknya.
+2. Cek ringan Games bagian akhir (seni, komik, Karyaku, film, permainan menurut mode), betulkan sampai hijau.
+3. Menyusul web v21.5 sampai v23.6 (lihat `git log ec0e7d49..origin/main`), lalu tab Belajar, Rapat Evaluasi, bahasa, tamu.
 
 ## Cara mengecek
 Flutter biasanya tidak ada di mesin sesi; yang mengompilasi GitHub Actions (`.github/workflows/flutter.yml`).
 - **Cek ringan:** judul commit memuat `[cek]` → hanya `flutter analyze` dan `flutter test`.
-- **Uji penuh:** judul commit tanpa tanda → emulator Android, iPhone simulator, acuan web, lalu `rilis-uji` mengganti link tetap bila Android lulus. Jangan push lagi sebelum selesai, karena push baru membatalkan yang berjalan.
+- **Uji penuh:** judul commit tanpa tanda → emulator Android, iPhone simulator, acuan web, lalu `rilis-uji` mengganti link tetap bila Android lulus. Jangan push lagi sebelum selesai, karena `rilis-uji` menolak mengganti link bila sudah ada commit yang lebih baru.
 - **Tanpa cek:** `[skip ci]`.
 - Sebelum push: `python3 uji/alat/lint.py` (dasarnya "lint 2" dan dua baris `ternary?[]`) dan `python3 uji/alat/impor.py | diff uji/alat/impor.dasar -` (tidak boleh ada baris baru yang berarti).
 - Ringkasan kegagalan cek terakhir: `uji/alat/gagal.sh` (memakai `gh api`; "berjalan" = belum selesai).
