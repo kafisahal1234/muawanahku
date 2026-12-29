@@ -9,6 +9,11 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v22.8", tgl: "29 Des 2026", penting: false,
+    staf: ["Silabus: guru yang baru pertama kali menyusun mendapat panduan tiga langkah di layarnya.",
+      "Jurnal: arti Tuntas, Sebagian, dan Diulang kini tertulis di bawah pilihannya.",
+      "Materi yang belum tuntas padahal pekannya sudah lewat kini selalu disebut Tertinggal."],
+    wali: [] },
   { v: "v22.7", tgl: "29 Des 2026", penting: false,
     staf: ["Maktabah: halaman Matan Abi Syuja' kini mengikuti halaman cetakan 'Alam al-Kutub (hal. 2 sampai 48). Daftar isi tetap per fasal."],
     wali: ["Maktabah: halaman Matan Abi Syuja' kini mengikuti halaman cetakan 'Alam al-Kutub (hal. 2 sampai 48). Daftar isi tetap per fasal."] },
