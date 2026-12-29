@@ -39,7 +39,7 @@ export function KartuPasang() {
     <span class="an-t"><b>Pasang MuawanahQu di layar utama</b><small>Sekali ketuk. Terbuka layar penuh seperti aplikasi biasa, lebih cepat, dan notifikasi lebih lancar.</small></span>
     <button type="button" class="an-x" aria-label="Nanti saja" onClick=${e => { e.stopPropagation(); tundaAjakan(); setTutup(true); }}><${Icon} n="x" s=${16} /></button></div>`;
 }
-// ajakan di Beranda tamu: semua jenis HP; bisa ditutup 14 hari (tetap ada di tab Pondok)
+// ajakan di Beranda tamu: semua jenis HP; bisa ditutup 14 hari (tetap ada di tab Akun)
 export function AjakPasangTamu() {
   useApp(); const [tutup, setTutup] = useState(tutupKini);
   if (tutup || !perluPasang()) return null;

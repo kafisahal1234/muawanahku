@@ -30,11 +30,11 @@ const KEL = [
   ["Kesehatan", "petugas_kesehatan", ["cekSehat", "cekSehatIsi"]],
   ["Keadaan pondok", "mudir wadir_tahfidz wadir_kurikulum wadir_kesantrian", ["hariIni", "arsipSantri"]],
   ["Pimpinan", "mudir admin", ["saranWali", "laporanIsi", "pengumuman"]],
-  ["Admin", "admin", ["dataMaster", "santriAdmin", "tutupTahun", "naikKelas", "arsipSantri", "akunAdmin", "pantauanAplikasi", "pemakaianAkun", "halaqahAdmin", "impor", "berandaAtur", "sloganAdmin", "ulasanAdmin", "daftarTamu", "infaqAdmin", "laporanGalat"]],
+  ["Admin", "admin", ["dataMaster", "santriAdmin", "tutupTahun", "naikKelas", "arsipSantri", "akunAdmin", "pantauanAplikasi", "pemakaianAkun", "halaqahAdmin", "impor", "berandaAtur", "sloganAdmin", "ulasanAdmin", "daftarTamu", "infaqAdmin", "infaqPakai", "laporanGalat"]],
   ["Laporan & data", "staf", ["laporan", "raporList", "kinerja", "alumni", "logUbah", "asisten"]],
   ["Ananda", "wali", ["hafalan", "ananda", "ringkasBulan", "waliIzin", "waliProfil", "kontakUstadz", "saran"]],
   ["Ibadah & belajar", "", ["quran", "tafsir", "dzikir", "sholat", "tajwid", "fiqih", "belajarKitab", "artikel", "video", "kuis"]],
-  ["Umum", "", ["cari", "kabarTab", "dokumen", "notifikasi", "sidikJari"]],
+  ["Umum", "", ["cari", "kabarTab", "dokumen", "notifikasi", "sidikJari", "akunGoogle"]],
 ];
 export function PanduanMenu() {
   useApp(); const [buka, setBuka] = useState(""), [nyala, setNyala] = useState(akunPetunjuk() && bacaPetunjuk().aktif ? "ya" : "tidak"), wali = nav.user.kind === "wali", r = wali ? [] : me().roles;

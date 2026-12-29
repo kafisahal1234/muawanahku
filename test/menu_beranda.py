@@ -21,6 +21,9 @@ async def satu(b, w, h, tema, ak):
     cek(len(br) <= 2 and len(isi) <= maks, f"{n} lebih dari 2 baris / {maks} kotak: {br}")
     cek(all(len(x) <= maks // 2 for x in br), f"{n} kolom {[len(x) for x in br]}"); cek(not (len(isi) == maks and "Lainnya" in isi) or isi[-1] == "Lainnya", f"{n} Lainnya bukan terakhir")
     lb = await pg.evaluate("document.documentElement.scrollWidth-innerWidth"); cek(lb <= 0, f"{n} meluber {lb}")
+    if w < 1024: # tab bawah mengambang di semua akun (permintaan pemilik 29 Des 2026): ada jarak kiri, kanan, dan bawah
+        nv = await pg.evaluate("(()=>{const e=document.querySelector('nav.bnav'),r=e.getBoundingClientRect(),s=getComputedStyle(e);return [s.position,Math.round(r.left),Math.round(innerWidth-r.right),Math.round(innerHeight-r.bottom),parseFloat(s.borderTopLeftRadius)]})()"); print(n, "tab bawah", nv)
+        cek(nv[0] == "fixed" and min(nv[1:]) > 0, f"{n} tab bawah tidak mengambang {nv}")
     if w >= 1024:
         kiri, kanan = await pg.evaluate("(()=>{const r=(document.querySelector('.ht-pin header.ht')||document.querySelector('.tm')).getBoundingClientRect();return [r.left-272,innerWidth-r.right]})()"); cek(kiri <= 1 and kanan <= 16, f"{n} tidak selebar layar {kiri},{kanan}")
     await pg.screenshot(path=str(O / f"{n}.jpg"), type="jpeg", quality=75)

@@ -5,6 +5,7 @@
 //   notifBalasan  — balasan komentar Kabar → notifikasi ke pemilik komentar saat itu juga
 //   rawatHarian   — 03.10 WIB: pindahkan foto lama (data URL) ke Cloud Storage sedikit demi sedikit
 //   sidikJari     — masuk dengan Face ID / sidik jari (lihat sidik.mjs)
+//   masukGoogle   — masuk dengan akun Google yang sudah ditautkan ke akun pondok (lihat google.mjs)
 //   remAnggaran   — pesan dari Budget (Pub/Sub "anggaran-mq"): tagihan dicatat ke mk_biaya dan Admin diberi tahu; bila biaya melewati anggaran DAN REM_AKTIF=ya, penagihan dimatikan
 import { onSchedule } from "firebase-functions/v2/scheduler";
 import { onDocumentCreated } from "firebase-functions/v2/firestore";
@@ -12,12 +13,14 @@ import { onMessagePublished } from "firebase-functions/v2/pubsub";
 import { setGlobalOptions, logger } from "firebase-functions/v2";
 import { initializeApp } from "firebase-admin/app";
 import { getFirestore } from "firebase-admin/firestore";
+import { getAuth } from "firebase-admin/auth";
 import { getMessaging } from "firebase-admin/messaging";
 import { getStorage } from "firebase-admin/storage";
 import * as I from "../../tools/notif/inti.js";
 import { catatPakaiGoogle, catatTagihan, pembacaMonitoring } from "../../tools/pantau/biaya.mjs";
 import { putaran, kirimEv, pembaca, dec, KECIL, DETAK, pindahkanFoto } from "../../tools/notif/mesin.mjs";
 import { olahSidik } from "./sidik.mjs";
+import { olahGoogle } from "./google.mjs";
 
 // Lokasi fungsi HARUS sama dengan lokasi database Firestore (pemicu dokumen). Diisi dari functions/.env (WILAYAH),
 // yang ditulis alur kerja deploy dari variabel repo WILAYAH_FIRESTORE.
@@ -29,8 +32,14 @@ initializeApp();
 const db = getFirestore(), fcm = getMessaging();
 const log = (...a) => logger.info(a.map(x => (typeof x === "string" ? x : JSON.stringify(x))).join(" "));
 
+// Kewajiban Google (v22.9) dibatalkan pengguna 29 Des 2026. Aturan database v22.9 dan HP yang belum memuat versi baru menganggap dokumen ini kosong = wajib,
+// jadi ditulis "tidak wajib" sekali tiap fungsi menyala. Boleh dihapus setelah aturan v22.10 dipasang dan HP lama habis.
+let bebas = false;
+const bebaskanGoogle = async () => { if (bebas) return; try { await db.doc("mk_setelanMasuk/google").set({ wajib: false, mulai: 0, ts: Date.now() }); bebas = true; } catch (e) { log("Setelan Google gagal:", String(e.message || e).slice(0, 200)); } };
+
 export const notifPutaran = onSchedule({ schedule: "every 5 minutes", timeZone: "Asia/Jakarta", timeoutSeconds: 240, retryCount: 0 }, async () => {
   const now = new Date();
+  await bebaskanGoogle();
   await db.collection("mk_notifLog").doc(DETAK).set({ ts: now.getTime(), kat: "detak" });
   const hasil = await putaran({ db, fcm, I, now, log });
   log("Hasil putaran:", hasil);
@@ -75,6 +84,10 @@ export const notifBalasan = onDocumentCreated({ document: "mk_kabarKomen/{id}", 
 // v9.45 permintaan daftar/masuk dengan Face ID atau sidik jari; jawabannya ditunggu HP, jadi boleh beberapa sekaligus
 export const sidikJari = onDocumentCreated({ document: "mk_sidikMinta/{uid}/m/{id}", retry: false, concurrency: 20, maxInstances: 3, timeoutSeconds: 30 }, async ev => {
   await olahSidik({ db, uid: ev.params.uid, id: ev.params.id, log });
+});
+
+export const masukGoogle = onDocumentCreated({ document: "mk_googleMinta/{uid}/m/{id}", retry: false, concurrency: 20, maxInstances: 3, timeoutSeconds: 30 }, async ev => {
+  await olahGoogle({ db, uid: ev.params.uid, id: ev.params.id, periksaToken: t => getAuth().verifyIdToken(t), log });
 });
 
 export const rawatHarian = onSchedule({ schedule: "10 3 * * *", timeZone: "Asia/Jakarta", timeoutSeconds: 300, retryCount: 0 }, async () => {

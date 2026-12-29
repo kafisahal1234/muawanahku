@@ -4,7 +4,7 @@
 // Pendapatan = yang berstatus "masuk" saja. Identitas akun pengirim sengaja tidak disimpan, supaya nama yang ditulis hanya nama yang diisi sendiri.
 // Yang ditandai masuk disalin ke mk_infaqTampil {nama, jml, ts} (tanpa HP dan email; nama tersembunyi = "Hamba Allah") untuk Beranda ustadz, wali, dan tamu.
 import { useState, useEffect } from "preact/hooks";
-import { html, nav, useApp, Icon, SubHeader, Card, Btn, Field, Seg, Sheet, Empty, Confirm, Pill, Section } from "./ui.js";
+import { html, nav, useApp, Icon, SubHeader, Card, Btn, Field, Seg, Sheet, Empty, Confirm, Pill, Section, Kerangka } from "./ui.js";
 import { all, put, del, toast, uid, dengarKhusus, khususGalat } from "./store.js";
 import * as L from "./logic.js";
 import { me } from "./common.js";
@@ -26,7 +26,7 @@ function Bukti({ x }) {
   const [foto, setFoto] = useState(null), [sibuk, setSibuk] = useState(false), c = cocokkan(x);
   useEffect(() => { let hidup = true; ambilBukti(x.id).then(f => { if (hidup) setFoto(f); }).catch(() => { if (hidup) setFoto(""); }); return () => { hidup = false; }; }, [x.id]);
   const baca = async () => { setSibuk(true); try { await bacaBukti(x.id); } catch (e) { toast(e.message || "Bukti belum terbaca. Coba lagi.", "err"); } setSibuk(false); };
-  return html`<div class="ia-bukti">${foto === null ? html`<p class="ia-ket">Memuat bukti…</p>` : foto ? html`<details><summary><img src=${foto} alt="" /><span>Lihat gambar bukti</span></summary><img src=${foto} alt="Bukti pembayaran" /></details>` : html`<p class="ia-ket">Gambar bukti belum bisa dimuat.</p>`}
+  return html`<div class="ia-bukti">${foto === null ? html`<${Kerangka} n=${1} />` : foto ? html`<details><summary><img src=${foto} alt="" /><span>Lihat gambar bukti</span></summary><img src=${foto} alt="Bukti pembayaran" /></details>` : html`<p class="ia-ket">Gambar bukti belum bisa dimuat.</p>`}
     ${c ? html`<ul>${c.map(([ok, t]) => html`<li key=${t} class=${ok ? "ok" : "beda"}><${Icon} n=${ok ? "check" : "x"} s=${17} w=${2.6} /><span>${t}</span></li>`)}</ul><p class="ia-ket">Dibaca AI dari gambar. Pastikan juga uangnya ada di GoPay Merchant.</p>` : null}
     ${foto && aiAda() ? html`<button type="button" class="link" disabled=${sibuk} onClick=${baca}>${sibuk ? "Membaca…" : c ? "Baca ulang" : "Baca bukti dengan AI"}</button>` : null}</div>`;
 }
@@ -64,7 +64,8 @@ export function InfaqAdmin() {
   const bln = [...new Set(tampil.map(x => bulan(x.ts)))];
   return html`<${SubHeader} title="Data Infaq" sub="Pemberi, konfirmasi, dan pendapatan"><${Seg} small items=${[["semua", "Semua"], ["baru", `Perlu dicek${cek ? ` (${cek})` : ""}`], ["masuk", "Masuk"]]} value=${k} onChange=${v => { setK(v); setN(60); }} /></${SubHeader}><div class="wrap ia">
     <${Card} title="Pendapatan"><div class="ia-uang"><div><small>Bulan ini</small><b>${rp(jumlah(semua.filter(x => bulan(x.ts) === ini)))}</b></div><div><small>Seluruhnya</small><b>${rp(jumlah(semua))}</b></div></div>
-      <p class="ia-ket">Yang dihitung hanya yang sudah ditandai masuk. Cocokkan dulu dengan riwayat di aplikasi GoPay Merchant. Sesudah ditandai masuk, namanya muncul sebentar di layar ustadz, wali, dan tamu.</p></${Card}>
+      <p class="ia-ket">Yang dihitung hanya yang sudah ditandai masuk. Cocokkan dulu dengan riwayat di aplikasi GoPay Merchant. Sesudah ditandai masuk, namanya muncul sebentar di layar ustadz, wali, dan tamu.</p>
+      <div class="mt12"><${Btn} kind="outline" icon="koran" onClick=${() => nav.go("infaqPakai")}>Catat pemakaian dana</${Btn}></div></${Card}>
     ${khususGalat("infaq") ? html`<${Card}><${Empty} t="Daftar belum bisa dibuka. Pastikan aturan database terbaru sudah di-Publish." /></${Card}>`
       : !l.length && !antre.length ? html`<${Card}><${Empty} t=${k === "semua" ? "Belum ada konfirmasi. Nama pemberi muncul di sini setelah mereka menekan Kirim bukti atau Saya sudah berinfaq." : "Tidak ada di bagian ini."} icon="heart" /></${Card}>`
       : html`${antre.length ? html`<${Section} t=${`Menunggu konfirmasi (${antre.length})`} /><${Card}><div class="ia-daftar">${antre.map(baris)}</div></${Card}>` : null}

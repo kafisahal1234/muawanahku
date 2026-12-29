@@ -8,7 +8,7 @@ src = json.load(open(os.path.join(D, "src.json")))
 baris = [r for f in sorted(glob.glob(os.path.join(D, "i?.json"))) for r in json.load(open(f))]
 # iNN.txt (sejak bagian ke-5): "# bagian | judul | judul Arab" = halaman baru · baris Arab lalu baris terjemah · "~ shatr1 ~ shatr2" lalu terjemah.
 # Nomor halaman n mengikuti urutan berkas dan TIDAK boleh bergeser (dirujuk bank & BAB_FASAL); urutan baca diatur BAG.
-for f in sorted(glob.glob(os.path.join(D, "[ij][0-9][0-9].txt"))) + sorted(glob.glob(os.path.join(D, "j[a-z][0-9][0-9].txt"))):
+for f in sorted(glob.glob(os.path.join(D, "[ij][0-9][0-9].txt"))) + sorted(glob.glob(os.path.join(D, "j[a-z][0-9][0-9].txt"))) + sorted(glob.glob(os.path.join(D, "t[fg][0-9][0-9].txt"))) + sorted(glob.glob(os.path.join(D, "am[0-9][0-9].txt"))):
     T = [x.strip() for x in open(f, encoding="utf-8") if x.strip()]; i = 0
     while i < len(T):
         if T[i][0] == "#": baris.append(["#"] + [x.strip() for x in T[i][1:].split("|")]); i += 1; continue
@@ -36,7 +36,7 @@ def mushaf(m):
     return "(" + " ".join(ws[best[1]:best[2]]) + ")"
 isi = lambda t: re.sub(r"\{([\d:\-]+)\|([^}]*)\}", mushaf, t)
 fasal, tulis, bg = [], {k: [] for k in src}, ""
-kunci = lambda b: "lsn" if b.startswith("lsn") else "gdb" if b.startswith("gdb") else "tbt" if b.startswith("tbt") else "sbr" if b.startswith("sbr") else "khf" if b.startswith("khf") else "fqr" if b.startswith("fqr") else "twk" if b.startswith("twk") else b  # Bahaya Lidah diperiksa sebagai satu sumber
+kunci = lambda b: "lsn" if b.startswith("lsn") else "gdb" if b.startswith("gdb") else "tbt" if b.startswith("tbt") else "sbr" if b.startswith("sbr") else "khf" if b.startswith("khf") else "fqr" if b.startswith("fqr") else "twk" if b.startswith("twk") else "mhb" if b.startswith("mhb") else "niy" if b.startswith("niy") else "mur" if b == "mur1" else "taf" if b == "taf1" else "mwt" if b.startswith("mwt") else b  # Bahaya Lidah diperiksa sebagai satu sumber
 for r in baris:
     if r[0] == "#": bg = r[1]; fasal.append({"n": len(fasal), "b": bg, "j": r[2], "ar": r[3], "isi": []}); continue
     if r[0] == "~": tulis[kunci(bg)] += polos(r[1]) + polos(r[2]); fasal[-1]["isi"].append({"s": [r[1], r[2]], "tr": r[3]})
@@ -321,7 +321,17 @@ BAG = [("muqad", "Muqaddimah", "خُطْبَةُ الْكِتَابِ"), ("ilmu1
        ("fqr1", "Fakir dan Zuhud: Fakir", "فِي الْفَقْرِ"),
        ("fqr2", "Fakir dan Zuhud: Zuhud", "فِي الزُّهْدِ"),
        ("twk1", "Tauhid dan Tawakal: Tauhid", "فِي التَّوْحِيْدِ"),
-       ("twk2", "Tauhid dan Tawakal: Tawakal", "فِي التَّوَكُّلِ")]
+       ("twk2", "Tauhid dan Tawakal: Tawakal", "فِي التَّوَكُّلِ"),
+       ("mhb1", "Cinta, Rindu, Keakraban, dan Rida", "فِي الْمَحَبَّةِ وَالشَّوْقِ وَالْأُنْسِ وَالرِّضَا"),
+       ("niy1", "Niyyah, Ikhlas, dan Shidq", "كِتَابُ النِّيَّةِ وَالْإِخْلَاصِ وَالصِّدْقِ"),
+       ("mur1", "Muraqabah dan Muhasabah", "كِتَابُ الْمُرَاقَبَةِ وَالْمُحَاسَبَةِ"),
+       ("taf1", "Tafakkur", "كِتَابُ التَّفَكُّرِ"),
+       ("mwt1", "Mengingat Kematian", "كِتَابُ ذِكْرِ الْمَوْتِ وَمَا بَعْدَهُ"),
+       ("amr0", "Amar Ma'ruf Nahi Munkar: Pembukaan", "كِتَابُ الْأَمْرِ بِالْمَعْرُوْفِ وَالنَّهْيِ عَنِ الْمُنْكَرِ"),
+       ("amr1", "Amar Ma'ruf: Kewajiban dan Keutamaannya", "فِيْ وُجُوْبِهِ وَفَضِيْلَتِهِ"),
+       ("amr2", "Amar Ma'ruf: Rukun, Syarat, dan Adabnya", "فِيْ أَرْكَانِهِ وَشُرُوْطِهِ"),
+       ("amr3", "Amar Ma'ruf: Kemungkaran yang Lazim", "فِي الْمُنْكَرَاتِ الْمَأْلُوْفَةِ"),
+       ("amr4", "Amar Ma'ruf: Kepada Penguasa", "فِيْ أَمْرِ الْأُمَرَاءِ وَالسَّلَاطِيْنِ")]
 d = {"id": "ihya", "judul": "Ihya' Ulumiddin", "ar": "إِحْيَاءُ عُلُوْمِ الدِّيْنِ", "satuan": "Halaman", "bagian": [{"id": i, "j": j, "ar": a, "fasal": [f["n"] for f in fasal if f["b"] == i]} for i, j, a in BAG if any(f["b"] == i for f in fasal)],
      "fasal": [{k: v for k, v in f.items() if k != "b"} for f in fasal]}
 OUT = os.path.join(D, "../../../src/kitab_ihya.js")

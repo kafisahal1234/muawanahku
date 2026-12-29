@@ -138,10 +138,10 @@ Layar baru: daftarkan di `SCREENS`, `BANTUAN_LAYAR` (`bantuan_layar.js`), `HALAM
 ## 5. Keputusan yang berlaku (jangan diubah tanpa diminta)
 
 **Akun dan peran**
-- Aplikasi internal tanpa pendaftaran; akun santri dan wali dibuat pondok. Wali **tidak boleh** mengganti kata sandi sendiri. Rumus sandi awal tidak ditulis di layar mana pun.
+- Aplikasi internal tanpa pendaftaran; akun santri dan wali dibuat pondok. Wali **tidak boleh** mengganti kata sandi sendiri. Rumus sandi awal tidak ditulis di layar mana pun. Masuk dengan akun Google hanya **pilihan** (`src/google_akun.js`); username dan kata sandi pondok selalu berlaku.
 - Peran: Admin, Yayasan, Mudir (umum atau satu pondok), Wadir Tahfidz, Kurikulum, dan Kesantrian, Wali Asrama (= musyrif), Guru Halaqah, Guru Mapel, Wali santri. Satu akun bisa banyak peran. **Admin hanya memegang admin dan administrasi** (Data Master, akun, Kalender, pengumuman, saran wali, infaq; permintaan pemilik 28 Des 2026), tanpa menu dan kewenangan Mudir atau Wadir; yang merangkap mendapat menu dari peran rangkapnya. Penanda tangan tetap pejabat aslinya. Wadir = Wakil Mudir.
 - Wali hanya melihat data anaknya, dengan bahasa orang tua, tanpa kronologi pelanggaran. Menghubungi ustadz lewat WhatsApp. Kinerja guru dan rincian BAP hanya pimpinan.
-- Tamu langsung ke Beranda tamu, tidak membaca database pondok, tidak memakai AI.
+- Tamu langsung ke Beranda tamu tanpa akun; tidak membaca database pondok, tidak memakai AI.
 - Asisten AI hanya staf (15 pertanyaan per hari, bersama Tanya Kitab); Tanya Kitab juga untuk wali (5 per hari).
 
 **Pondok dan kegiatan**
@@ -168,8 +168,9 @@ Layar baru: daftarkan di `SCREENS`, `BANTUAN_LAYAR` (`bantuan_layar.js`), `HALAM
 
 **Tampilan**
 - Berlaku untuk **semua akun** (staf semua peran dan wali) kecuali disebut khusus. Menyesuaikan HP, tablet, dan PC, terang dan gelap.
-- Beranda akun: kepala hijau dengan motif bintang emas, kartu sholat, lalu Menu 2 baris (HP 7 menu + Lainnya, PC 15 + Lainnya, bisa diatur). Bentuk dan isi kartu sholat (putih bergaris emas) tidak diubah; saat digulir di HP, versi ringkasnya menempel di atas. Video dan artikel digulir ke bawah, bukan ke samping. Tab bawah staf dan wali rata selebar layar, tengah = Kabar.
-- Infaq (`src/infaq.js`): menu dan kartu harian di Beranda, pop-up saat membuka Games, Kitab, dan Tajwid (paling banyak 3 kali sehari). Untuk ustadz, wali, dan tamu; tidak di aplikasi toko, dan tanpa pop-up di Games mode Balita atau Anak-anak.
+- Beranda akun: kepala hijau dengan motif bintang emas, kartu sholat, lalu Menu 2 baris (HP 7 menu + Lainnya, PC 15 + Lainnya, bisa diatur). Bentuk dan isi kartu sholat (putih bergaris emas) tidak diubah; saat digulir di HP, versi ringkasnya menempel di atas. Video dan artikel digulir ke bawah, bukan ke samping. Tab bawah staf, wali, dan tamu **mengambang** (jangan dibuat rata lagi), tengah = Kabar.
+- Tamu: tab Beranda, Al-Qur'an, Kabar (tengah), Pondok, Pengaturan, dengan tab bawah **mengambang**. **Menu tetap di Beranda, 2 baris seperti akun lain** (HP 7 menu + Lainnya), termasuk Al-Qur'an walau sudah punya tab, dan tidak dibagi ke tab lain; kotak cari di bawah Menu. Masuk wali/ustadz di tab Pondok; tab Pengaturan hanya pengaturan tamu dan akun Google, tiap baris harus berfungsi. Warna toska emas (`--tb-*` di `src/polish.css`).
+- Infaq (`src/infaq.js`): menu dan banner di Beranda (selalu tampil, tanpa tombol tutup, dengan pembatas dari Menu), pop-up saat membuka Games, Kitab, dan Tajwid (paling banyak 3 kali sehari). Untuk ustadz, wali, dan tamu; tidak di aplikasi toko, dan tanpa pop-up di Games mode Balita atau Anak-anak. Semua jalan masuk ke **halaman pembuka** (tujuan, tombol, riwayat), baru ke isian nominal; yang pembayarannya belum selesai langsung ke langkah bayar. Tujuannya khusus pengembangan aplikasi, bukan sosial. Kabar Terbaru (`src/infaq_kabar.js`) = laporan masuk per bulan dan rincian pemakaian yang ditulis Admin; angkanya tidak boleh dikarang.
 - Data infaq (`mk_infaq`, `mk_infaqBukti`: nama, kontak, bukti) hanya untuk Admin; jangan dicatat di Riwayat perubahan. Pendapatan hanya yang ditandai masuk oleh Admin; AI hanya mencocokkan bukti. Ustadz, wali, dan tamu hanya melihat nama (atau "Hamba Allah") dan jumlah yang sudah masuk, sebagai pemberitahuan kecil yang muncul sebentar dan berulang dengan jeda, bukan baris tetap di Beranda.
 - Menu Admin: daftar berkelompok di Data Master, menu mirip jadi satu halaman bertab. Tab Akun: daftar berkelompok; yang jarang dipakai ke "Lainnya", jangan dihapus.
 - **Satu fungsi satu menu** (permintaan pemilik 28 Des 2026): jangan menaruh layar yang sama di beberapa menu. Prestasi & Lomba dan Pantau Hafalan sudah dilepas, jangan dipasang lagi. Rapat Evaluasi hanya di Laporan.
@@ -179,6 +180,7 @@ Layar baru: daftarkan di `SCREENS`, `BANTUAN_LAYAR` (`bantuan_layar.js`), `HALAM
 
 **Sudah dicoba atau diusulkan lalu ditolak (jangan dibuat lagi)**
 - Pesan (DM) antarakun; menu berfolder; satu pintu "Rekap Modul"; geser antar-tab dan geser kembali dari tepi; pemutar murottal mengambang; tombol tengah tab bawah yang menonjol; kartu Penyemangat dan info libur di Beranda; libur panjang otomatis; akun demo.
+- Mewajibkan akun Google untuk siapa pun (dibatalkan pemilik 29 Des 2026: merepotkan).
 - Wali membuat sandi sendiri, wajib ganti sandi awal, kunci akun karena salah sandi, perkiraan khatam, syahriah atau tabungan, satu akun banyak anak.
 - Rapor digital untuk wali; peringkat atau hukuman untuk hari kosong; tampilan yang ramai atau berlebihan.
 

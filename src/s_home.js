@@ -1,4 +1,4 @@
-import { useMasukSidik, TombolSidik, LembarSidik, tandaiTerbuka, statusSidik, AjakSidik, akunAkhir, lupakanAkhir, samarkanAkun, CARA, IKON as IKON_SIDIK } from "./sidik.js";
+import { useMasukSidik, TombolSidik, LembarSidik, tandaiTerbuka, statusSidik, akunAkhir, lupakanAkhir, samarkanAkun, CARA, IKON as IKON_SIDIK } from "./sidik.js";
 import * as RK from "./s_rekap.js";
 import { pimpinanHarian } from "./hari_ini.js";
 import * as RB from "./ringkas_bulan.js";
@@ -57,6 +57,8 @@ import { KartuHariIni } from "./hariini.js";
 import { DaftarTugas, BilahTugas, LembarAbsen, KotakTempel, adaBilah, keMenit } from "./beranda_hp.js";
 import { KartuKuis } from "./kuis.js";
 import { CariHasil } from "./cari.js";
+import { useMasukGoogle, TombolGoogle, CatatanTaut, LembarGoogle, AjakMasuk } from "./google_akun.js";
+import { tamuDariGoogle } from "./tamu_id.js";
 import { KartuSurvei, bolehSaran, jumlahSaranBaru } from "./saran.js";
 import { bolehUnduhData } from "./excel.js";
 import { bolehLaporan, belumDibaca } from "./laporan.js";
@@ -106,6 +108,7 @@ export function Login() {
   const gagal = e => { setGoyang(g => g + 1); LOCK.fails++; if (LOCK.fails >= 5) { LOCK.fails = 0; LOCK.until = Date.now() + 60000; setErr("5 kali salah. Demi keamanan, coba lagi 60 detik lagi."); } else setErr(e); };
   const selesai = async r => { LOCK.fails = 0; setErr(""); if (santriSiap()) { setBerhasil(true); await new Promise(k => setTimeout(k, 750)); } tandaiTerbuka(); nav.setUser(r, { splash: true }); };
   const sd = useMasukSidik({ selesai, setErr }), [carasd, setCarasd] = useState(false); // v9.45 Face ID / sidik jari
+  const gg = useMasukGoogle({ selesai, setErr }), jadiTamu = () => (dariTamu ? nav.back() : nav.setUser({ kind: "tamu", id: "tamu" }));
   const gantiAkun = () => { lupakanAkhir(); setAkhir(null); setU(""); setP(""); setErr(""); };
   const masukWali = async kk => { if (kunciCek()) return; setBusy(true); const r = await L.loginWali(kk); setBusy(false); if (r.err) return gagal(r.err); selesai(r); };
   const masuk = async () => {
@@ -122,9 +125,9 @@ export function Login() {
       onFocusIn=${e => setFokus(e.target.closest(".sandi") ? "sandi" : e.target.matches("input") ? "nama" : "")} onFocusOut=${() => setFokus("")}>
       ${akhir ? html`<div class="l3-akun"><span class="av" aria-hidden="true">${!akhir.nama ? html`<${Icon} n="user" s=${21} />` : L.initials(akhir.nama.replace(/^(Wali|Ust\.|Ustz\.|Ustadz|Ustadzah)\s+/i, ""))}</span><span class="l3-akun-n" data-asli><b>${akhir.nama || "Wali santri"}</b><small>${samarkanAkun(akhir.u)}</small></span><button type="button" class="link" onClick=${gantiAkun}>Ganti akun</button><input class="sr-only" type="text" autocomplete="username" value=${akhir.u} readonly tabindex="-1" aria-hidden="true" /></div>` : html`<label class="l3-isi"><${Icon} n="user" s=${19} /><input class="in" aria-label="Username" autocomplete="username" autocapitalize="none" spellcheck="false" value=${u} placeholder="Username" onInput=${e => { setU(e.target.value); setErr(""); }} /></label>`}
       <div class="l3-isi sandi"><${Icon} n="lock" s=${19} /><${PassInput} value=${p} placeholder=${jenis === "kode" ? "Tidak perlu diisi" : "Kata sandi"} onInput=${e => { setP(e.target.value); setErr(""); }} onLihat=${setLihat} /></div>
-      ${salah}
-      <div class="l3-aksi"><button type="submit" class="l3-masuk" disabled=${busy}>${busy ? "Memeriksa…" : "Masuk"}${busy ? html`<i class="l3-putar"></i>` : null}</button>${muka}</div>
-      <div class="l3-bawah"><button type="button" class="link" onClick=${() => setLupa(true)}>Lupa kata sandi?</button><button type="button" class="link l3-luar" onClick=${() => (dariTamu ? nav.back() : nav.setUser({ kind: "tamu", id: "tamu" }))}>Lanjut tanpa akun</button>
+      <${CatatanTaut} g=${gg} />${salah}
+      <div class="l3-aksi"><button type="submit" class="l3-masuk" disabled=${busy}>${busy ? "Memeriksa…" : "Masuk"}${busy ? html`<i class="l3-putar"></i>` : null}</button>${muka}</div><${TombolGoogle} g=${gg} mati=${busy || berhasil} />
+      <div class="l3-bawah"><button type="button" class="link" onClick=${() => setLupa(true)}>Lupa kata sandi?</button><button type="button" class="link l3-luar" onClick=${jadiTamu}>Lanjut tanpa akun</button>
         ${!ONLINE() ? html`<button type="button" class="link" onClick=${() => setDemo(true)}>Lihat semua akun demo</button>` : null}</div></form>`;
   const santri = html`<${SantriMasuk} gerak=${berhasil ? "senang" : err ? "sedih" : fokus === "nama" ? "baca" : lihat && p ? "intip" : fokus === "sandi" ? "tutup" : "diam"} huruf=${u.length} />`;
   return html`<div ref=${akar} class=${"login lg3" + (pc ? " pc" : "")}>
@@ -135,6 +138,7 @@ export function Login() {
     <div class=${"l3-panel" + (muka ? " dgmuka" : "")}><div class="l3-kotak">${santri}${isian}</div>
       <p class="l3-kaki">MuawanahQu ${VERSI} · ${TIM_IT.label}${S.mode !== "db" ? " · mode uji" : ""} · <button type="button" class="link" onClick=${() => setPriv(true)}>Kebijakan Privasi</button>${S.cloudErr ? html`<br /><small style="color:#B3261E">Database: ${S.cloudErr}</small>` : null}</p></div>
     ${carasd ? html`<${LembarSidik} sd=${sd} onClose=${() => setCarasd(false)} />` : null}
+    <${LembarGoogle} g=${gg} onTamu=${k => { jadiTamu(); tamuDariGoogle(k); }} />
     ${lupa ? html`<${LupaSandi} awal=${jenis === "staf" && !akhir ? u : ""} onClose=${() => setLupa(false)} />` : null}
     <${Sheet} open=${priv} title="Kebijakan Privasi" onClose=${() => setPriv(false)}><${PrivasiIsi} /></${Sheet}>
     <${Sheet} open=${demo} title="Akun demo" onClose=${() => setDemo(false)}>
@@ -378,7 +382,7 @@ const IBADAH = ["Al-Qur'an", "Terjemah & Tafsir", "Dzikir & Doa", "Jadwal Sholat
 // simpanan folder v6.28 (label folder) → isinya
 const ISI_FOLDER_LAMA = { Rekap: ["Tahfidz", "Kurikulum", "Kesantrian", "Ustadz & Guru"], Ibadah: IBADAH.slice(0, 4), Pondok: PONDOK, "Jadwal & Agenda": ["Kalender"], Pengaturan: [] };
 // v3 = pilihan pengguna di versi ini (dihormati apa adanya); simpanan lama dipindah lalu sisa tempat diisi menu bawaan
-const bacaMenuUtama = () => { try { const v = JSON.parse(localStorage.getItem(kunciMenu()) || "null"); if (v && v.v === 3 && Array.isArray(v.l)) return { l: [...new Set(v.l.map(x => (akunTamu() ? (x === "Kuis Islami" ? "Games Islami" : x) : GANTI_NAMA[x] || x)))], isi: false }; // menu tamu memang bernama "Tajwid" dan "Fiqih"
+const bacaMenuUtama = () => { try { const v = JSON.parse(localStorage.getItem(kunciMenu()) || "null"); if (v && v.v >= 3 && Array.isArray(v.l)) return { l: [...new Set(v.l.map(x => (akunTamu() ? (x === "Kuis Islami" ? "Games Islami" : x) : GANTI_NAMA[x] || x)))], isi: false }; // menu tamu memang bernama "Tajwid" dan "Fiqih"; v4 = simpanan tamu dari v23.3
   const l = v && v.v === 2 && Array.isArray(v.l) ? v.l : Array.isArray(v) ? v : null;
   return l ? { l: [...new Set(l.flatMap(x => ISI_FOLDER_LAMA[x] || [GANTI_NAMA[x] || x]))], isi: true } : null; } catch (e) { return null; } };
 const simpanMenuUtama = l => { try { localStorage.setItem(kunciMenu(), JSON.stringify({ v: 3, l })); } catch (e) { } };
@@ -417,12 +421,12 @@ export function Beranda() {
       <${KartuSholat} /></${HomeTop}>
     <div class=${"wrap bb-isi" + (!pc && l && adaBilah(l) ? " dok" : "")}>
     <${KartuMenu} m=${m} /><${KartuInfaq} />
-    ${pc ? html`<div class="bd-kol"><div><${KartuTugas} st=${st} l=${l} onTugas=${onTugas} /></div><div><${KartuLaporan} /><${KartuKuis} /><${KartuPasang} /><${AjakNotif} /><${AjakSidik} /></div><div><${KartuHariIni} /></div></div>` : html`
+    ${pc ? html`<div class="bd-kol"><div><${KartuTugas} st=${st} l=${l} onTugas=${onTugas} /></div><div><${KartuLaporan} /><${KartuKuis} /><${KartuPasang} /><${AjakNotif} /><${AjakMasuk} /></div><div><${KartuHariIni} /></div></div>` : html`
     <${KartuTugas} st=${st} l=${l} onTugas=${onTugas} />
     <${Tunda} tinggi=${300}><${KartuHariIni} geser /></${Tunda}>
     <div class="bb-grup"><${KartuKuis} />
     <${KartuLaporan} />
-    <${KartuPasang} /><${AjakNotif} /><${AjakSidik} /></div>`}
+    <${KartuPasang} /><${AjakNotif} /><${AjakMasuk} /></div>`}
     <${Tunda} tinggi=${420}><${KajianBeranda} /></${Tunda}>
     </div>
     ${pc ? null : html`<${KotakTempel} />${l ? html`<${BilahTugas} l=${l} onTugas=${onTugas} />` : null}`}
@@ -544,8 +548,8 @@ export function Akun() {
       <div class="acc-head"><${FotoLihat} src=${fotoUser(u)} nama=${st ? st.pendek : sa.nama} size=${58} />
         <span class="acc-t"><b>${st ? st.nama : "Wali " + sa.nama}</b><small>${st ? st.roles.map(r => L.ROLE_LABEL[r]).join(" · ") : `Kelas ${sa.kelas} · ${L.asramaAman(sa.asrama).nama}`}</small></span></div>
       ${st && st.roles.includes("admin") ? null : infaqTampil() ? html`<div class="group mt12">${item("heart", "Infaq Pengembangan MuawanahQu", "Sukarela, lewat QRIS", () => nav.go("infaq"), "green")}</div>` : null}
-      ${st ? html`<${Section} t="Akun saya" /><div class="group">${item("user", "Profil", pr ? "Biodata & foto profil" : "Lengkapi biodata & foto profil", () => nav.go("profil"), "green")}${item("lock", "Keamanan", "Username & kata sandi", () => nav.go("keamanan"), "blue")}${item(IKON_SIDIK, "Face ID & sidik jari", statusSidik(), () => nav.go("sidikJari"), "teal")}${item("bell", "Notifikasi", { aktif: "Aktif di HP ini", diblokir: "Diblokir di pengaturan HP", "ios-pasang": "Pasang aplikasi dulu", "app-ios": "Dibaca dari lonceng Beranda", "tidak-didukung": "Tidak didukung browser ini", "belum-siap": "Menunggu Admin" }[statusPush()] || "Belum aktif", () => nav.go("notifikasi"), "gold")}${!tabStaf(st).some(x => x[0] === "riwayat") && st.roles.some(r => !["yayasan", "admin"].includes(r)) ? item("clock", "Riwayat input saya", "Absen, setoran & catatan yang Anda input", () => nav.go("riwayatSaya"), "slate") : null}${st.roles.some(r => L.TTD_ROLES.includes(r)) ? item("pen", "Tanda Tangan", get("ttd", st.id) ? "Tersimpan · otomatis di rapor & surat" : "Belum ada · tulis di layar atau foto dari kertas", () => nav.go("tandaTangan"), "purple") : null}</div>`
-        : html`<${Section} t="Akun saya" /><div class="group">${item("user", "Profil Ananda", "Biodata ananda", () => nav.go("waliProfil"), "green")}${item(IKON_SIDIK, "Face ID & sidik jari", statusSidik(), () => nav.go("sidikJari"), "blue")}${item("bell", "Notifikasi", { aktif: "Aktif di HP ini", diblokir: "Diblokir di pengaturan HP", "ios-pasang": "Pasang aplikasi dulu", "app-ios": "Dibaca dari lonceng Beranda", "tidak-didukung": "Tidak didukung browser ini", "belum-siap": "Menunggu Admin" }[statusPush()] || "Belum aktif", () => nav.go("notifikasi"), "gold")}${item("chat", "Hubungi ustadz", "Wali Asrama, para Wadir, Mudir, Admin", () => nav.go("kontakUstadz"), "teal")}${item("edit", "Saran untuk pondok", "Dibaca langsung oleh Mudir dan Admin", () => nav.go("saran"), "indigo")}</div>`}
+      ${st ? html`<${Section} t="Akun saya" /><div class="group">${item("user", "Profil", pr ? "Biodata & foto profil" : "Lengkapi biodata & foto profil", () => nav.go("profil"), "green")}${item("lock", "Keamanan", "Username & kata sandi", () => nav.go("keamanan"), "blue")}${item(IKON_SIDIK, "Face ID & sidik jari", statusSidik(), () => nav.go("sidikJari"), "teal")}${item("globe", "Akun Google", "Masuk tanpa mengetik kata sandi", () => nav.go("akunGoogle"), "indigo")}${item("bell", "Notifikasi", { aktif: "Aktif di HP ini", diblokir: "Diblokir di pengaturan HP", "ios-pasang": "Pasang aplikasi dulu", "app-ios": "Dibaca dari lonceng Beranda", "tidak-didukung": "Tidak didukung browser ini", "belum-siap": "Menunggu Admin" }[statusPush()] || "Belum aktif", () => nav.go("notifikasi"), "gold")}${!tabStaf(st).some(x => x[0] === "riwayat") && st.roles.some(r => !["yayasan", "admin"].includes(r)) ? item("clock", "Riwayat input saya", "Absen, setoran & catatan yang Anda input", () => nav.go("riwayatSaya"), "slate") : null}${st.roles.some(r => L.TTD_ROLES.includes(r)) ? item("pen", "Tanda Tangan", get("ttd", st.id) ? "Tersimpan · otomatis di rapor & surat" : "Belum ada · tulis di layar atau foto dari kertas", () => nav.go("tandaTangan"), "purple") : null}</div>`
+        : html`<${Section} t="Akun saya" /><div class="group">${item("user", "Profil Ananda", "Biodata ananda", () => nav.go("waliProfil"), "green")}${item(IKON_SIDIK, "Face ID & sidik jari", statusSidik(), () => nav.go("sidikJari"), "blue")}${item("globe", "Akun Google", "Masuk tanpa mengetik kata sandi", () => nav.go("akunGoogle"), "indigo")}${item("bell", "Notifikasi", { aktif: "Aktif di HP ini", diblokir: "Diblokir di pengaturan HP", "ios-pasang": "Pasang aplikasi dulu", "app-ios": "Dibaca dari lonceng Beranda", "tidak-didukung": "Tidak didukung browser ini", "belum-siap": "Menunggu Admin" }[statusPush()] || "Belum aktif", () => nav.go("notifikasi"), "gold")}${item("chat", "Hubungi ustadz", "Wali Asrama, para Wadir, Mudir, Admin", () => nav.go("kontakUstadz"), "teal")}${item("edit", "Saran untuk pondok", "Dibaca langsung oleh Mudir dan Admin", () => nav.go("saran"), "indigo")}</div>`}
       ${st ? html`<${PrivatKabar} st=${st} pr=${pr} />` : null}
       ${st && st.roles.includes("admin") ? null : html`<div class="group mt8">${item("clipboard", "Riwayat perubahan data", st ? "Siapa mengubah data apa dan kapan" : "Perubahan biodata ananda", () => nav.go("logUbah"), "gold")}${st && bolehUnduhData() ? item("download", "Unduh data ke Excel", "Santri, hafalan, nilai, dan lainnya", () => nav.go("unduhData"), "green") : null}</div>`}
       <${Section} t="Tampilan & bahasa" /><div class="group">${item(tema === "gelap" ? "moon" : "sun", "Tema", { terang: "Mode terang", gelap: "Mode gelap", sistem: "Ikuti pengaturan HP" }[tema], () => setPilih("tema"), "indigo")}${item("eye", "Ukuran huruf", (UKURAN.find(x => x[0] === uk) || UKURAN[0])[1], () => setPilih("ukuran"), "green")}${item("globe", "Bahasa", (BAHASA.find(x => x[0] === bahasa()) || BAHASA[0])[1], () => setPilih("bahasa"), "teal")}</div>
@@ -647,14 +651,14 @@ export function WaliBeranda() {
       <${KartuSholat} /></${HomeTop}>
     <div class="wrap wl-wrap bb-isi">
       <${KartuMenu} m=${menuBeranda(null)} /><${KartuInfaq} />
-      ${layarLebar() ? html`<${KartuSurvei} s=${s} /><div class="dua-kol"><div>${ananda}<${RB.KartuRingkasWali} s=${s} /><${TD.MomenAnanda} s=${s} /></div><div><${KartuHariIni} /><${KartuKuis} /><${KartuPasang} /><${AjakNotif} /><${AjakSidik} /></div></div>${ai}` : html`
+      ${layarLebar() ? html`<${KartuSurvei} s=${s} /><div class="dua-kol"><div>${ananda}<${RB.KartuRingkasWali} s=${s} /><${TD.MomenAnanda} s=${s} /></div><div><${KartuHariIni} /><${KartuKuis} /><${KartuPasang} /><${AjakNotif} /><${AjakMasuk} /></div></div>${ai}` : html`
       <div class="bb-grup"><${KartuSurvei} s=${s} />
       ${ananda}
       <${RB.KartuRingkasWali} s=${s} />
       <${TD.MomenAnanda} s=${s} /></div>
       <${Tunda} tinggi=${300}><${KartuHariIni} geser /></${Tunda}>
       <div class="bb-grup"><${KartuKuis} />
-      <${KartuPasang} /><${AjakNotif} /><${AjakSidik} />${ai}</div>`}
+      <${KartuPasang} /><${AjakNotif} /><${AjakMasuk} />${ai}</div>`}
       <${Tunda} tinggi=${420}><${KajianBeranda} /></${Tunda}>
     </div>${layarLebar() ? null : html`<${KotakTempel} />`}`;
 }

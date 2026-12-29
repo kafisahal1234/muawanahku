@@ -1,0 +1,80 @@
+#aqidah|Cabang-cabang iman
+fth1|Berapa jumlah cabang iman?|cabang iman;syuabul iman;77 cabang iman;iman ada berapa cabang|Tujuh puluh lebih, dari beriman kepada Allah sampai menyingkirkan gangguan di jalan.||fu2 ada tujuh puluh sekian;fu20 menyingkirkan gangguan dari jalan
+fth2|Siapa mukmin yang sempurna imannya?|iman sempurna;mukmin sejati|Yang lengkap padanya cabang-cabang iman. Kurang satu, imannya berkurang sebesar itu.||fu2 Siapa yang kurang satu darinya, imannya berkurang sebesar itu
+fth3|Apa yang menghimpun seluruh kebaikan?|niat dalam segala hal;kebaikan dari niat|Niat mendekatkan diri kepada Allah pada semua yang dikerjakan dan ditinggalkan.||fu2 Jika niat itu luput darinya, luput pula seluruh kebaikan
+fth4|Apa itu fardhu 'ain dan fardhu kifayah?|beda fardhu ain dan kifayah;wajib kifayah|Fardhu 'ain wajib atas setiap orang, fardhu kifayah gugur bila sebagian sudah mengerjakan.||fu2 yaitu yang wajib atas setiap orang
+fth5|Apa saja yang diimani dalam beriman kepada hari akhir?|iman hari akhir;isi hari akhir|Kebangkitan, hisab, surga, neraka, shirath, dan timbangan.||fu3 yaitu kiamat yang mencakup kebangkitan, hisab, surga, neraka, shirath, dan timbangan
+fth6|Apa tanda orang sudah benar-benar beriman kepada takdir?|percaya takdir;menerima takdir|Tahu bahwa yang menimpanya tidak akan meleset, dan yang meleset tidak akan menimpanya.||fu3 apa yang menimpanya tidak akan meleset darinya
+fth7|Bagaimana merasakan manisnya iman?|manisnya iman;lezatnya iman;hati kosong|Mencintai Allah dan Rasul-Nya melebihi segalanya, dan mencintai orang lain karena Allah.||fu3 Tiga hal, siapa yang memilikinya akan merasakan manisnya iman
+fth8|Apa tali iman yang paling kuat?|cinta karena allah;benci karena allah|Mencintai karena Allah dan membenci karena Allah.||fu3 Tali iman yang paling kuat adalah engkau mencintai karena Allah
+fth9|Apa bukti kita mengagungkan Nabi ﷺ?|mengagungkan nabi;bukti cinta nabi;cinta rasul|Bershalawat, mengikuti sunahnya, serta mencintai keluarga dan kaum Anshar.||fu4 Tidak beriman salah seorang dari kalian sampai keinginannya mengikuti apa yang aku bawa
+fth10|Mengapa mencintai Ahlul Bait termasuk iman?|ahlul bait;keluarga nabi;habib|Karena Al-Qur'an menyebut kasih sayang kepada keluarga Nabi ﷺ.||fu4 Dan mencintai Ahlul Bait
+fth11|Apa tanda iman dan tanda munafik yang berkaitan dengan kaum Anshar?|kaum anshar;benci anshar|Mencintai mereka tanda iman, membenci mereka tanda kemunafikan.||fu4 Tanda iman adalah mencintai Anshar
+fth12|Apa maksud mengagungkan syiar Allah?|syiar islam;menghormati mushaf dan masjid|Menghormati tanda-tanda agama, termasuk memperindah mushaf dan masjid.||fu4 mengagungkan syiar-syiar
+fth13|Bagaimana memperbarui iman yang usang?|iman lemah;iman turun;futur;memperbarui iman|Perbanyak ucapan La ilaha illallah.||fu8 Perbanyaklah mengucapkan La ilaha illallah
+fth14|Jampi, jimat, dan pelet, mengapa disebut syirik?|jimat;pelet;susuk;pengasihan;guna guna|Karena menyandarkan manfaat kepada selain Allah. Ruqyah dengan ayat Al-Qur'an dan doa yang benar tidak termasuk.||fu7 jampi-jampi, jimat, dan pelet adalah syirik
+fth15|Apa arti tawakal dalam cabang iman?|makna tawakal;bergantung kepada sebab;tawakal tetap kerja|Hati tidak bersandar kepada sebab, tetapi badan tetap berusaha.||fu6 yaitu tidak bersandar kepada sebab-sebab yang diadakan;fu7 Beramallah dan bertawakallah
+fth16|Malu itu baik semuanya, mengapa?|malu sebagian iman;sifat malu|Karena malu menahan orang dari hal yang tercela.||fu6 Malu itu baik seluruhnya
+fth17|Apakah menepati janji termasuk iman?|ingkar janji;menepati janji|Ya.||fu6 Menjaga janji dengan baik termasuk iman
+fth18|Tidak amanah, apa pengaruhnya pada iman?|tidak amanah;khianat;korupsi|Imannya tidak sempurna.||fu16 Tidak beriman orang yang tidak amanah
+fth19|Apa lima hal yang disebut termasuk iman tentang sikap kepada Allah?|berserah diri;ridha takdir|Menyerah pada perintah Allah, ridha, menyerahkan urusan, tawakal, dan sabar sejak awal musibah.||fu6 menyerah pada perintah Allah, ridha dengan ketetapan Allah
+fth20|Apa jawaban Nabi ﷺ ketika ditanya "apakah iman itu"?|iman itu apa;sabar dan lapang dada|Sabar dan lapang dada.||fu11 Sabar dan lapang dada
+fth21|Apa keutamaan rajin ke masjid menurut hadits iman?|rajin ke masjid;orang masjid|Orang yang biasa mendatangi masjid dipersaksikan imannya.||fu12 seseorang biasa mendatangi masjid, persaksikanlah bahwa ia beriman
+fth22|Apa tiga tanda iman menurut Dzun Nun?|tanda iman;peduli kaum muslimin;peduli palestina|Sedih atas musibah kaum muslimin, tulus menasihati, dan menunjukkan mereka kepada kebaikan.||fu15 hati bersedih atas musibah kaum muslimin
+fth23|Bolehkah mengafirkan orang Islam karena dosanya?|takfiri;mengkafirkan;menyebut kafir|Tidak boleh.||fu20 Jangan sampai engkau mengafirkan seorang muslim karena suatu dosa
+fth24|Benci kembali kepada kekafiran, mengapa termasuk iman?|takut murtad;benci kekafiran|Karena iman harus dijaga dari fitnah yang menggoyahkannya.||fu20 Larilah dengan agamamu dari fitnah-fitnah
+fth25|Bagaimana iman terlihat dalam urusan harta orang lain?|orang aman dari kita;mukmin aman hartanya|Orang merasa aman darinya atas harta mereka.||fu16 Mukmin adalah orang yang manusia merasa aman darinya
+fth26|Apa pujian khusus bagi orang yang sedang diuji dan bersabar?|alhamdulillah ala kulli hal;dzikir sabar|Orang sabar: Alhamdulillah 'ala kulli hal. Orang yang bersyukur memuji Allah Pemberi nikmat.||fu5 Orang-orang yang sabar memiliki pujian khusus
+fth27|Siapa ahli Al-Qur'an di sisi Allah?|ahlul quran;keluarga allah;hafidz keluarga allah|Keluarga Allah dan orang khusus-Nya.||fu9 Ahli Al-Qur'an adalah keluarga Allah dan orang-orang khusus-Nya
+fth28|Amalan apa yang menjaga dari fitnah Dajjal?|pelindung dajjal;hafal al kahfi;10 ayat al kahfi|Menghafal sepuluh ayat awal surat Al-Kahfi.||fu9 hendaklah ia menghafal sepuluh ayat dari awal surat Al-Kahfi
+#hati|Akhlak dalam cabang iman
+fth29|Allah menyukai keindahan, bolehkah berpakaian bagus?|baju bagus sombong;outfit;pakaian bermerek|Boleh. Sombong itu menolak kebenaran, bukan berpakaian bagus.||fu7 aku suka sandalku bagus dan pakaianku bagus
+fth30|Berapa hari batas mendiamkan saudara?|marahan;tidak menyapa;diam diaman;musuhan|Tidak lebih dari tiga hari.||fu8 Janganlah salah seorang dari kalian mendiamkan saudaranya
+fth31|Bertemu orang, bolehkah membungkuk hormat?|membungkuk;salaman membungkuk;menunduk hormat|Nabi ﷺ menjawab tidak ketika ditanya, sedangkan berjabat tangan boleh.||fu8 Jika seseorang bertemu orang lain, apakah ia membungkuk
+fth32|Berapa hari hak menjamu tamu?|menjamu tamu berapa hari;tamu menginap|Tiga hari untuk yang menetap, sehari semalam untuk yang lewat.||fu11 haknya atasmu tiga hari, dan selebihnya sedekah
+fth33|Ibu atau ayah yang didahulukan dalam berbakti?|ibu dulu atau ayah;berbakti kepada ibu|Ibu.||fu13 dahulukan ibu daripada ayah dalam berbuat baik
+fth34|Apa pemberian orang tua yang paling utama kepada anak?|warisan terbaik;hadiah untuk anak;mendidik adab|Adab yang baik.||fu13 pemberian orang tua kepada anaknya yang lebih utama daripada adab yang baik
+fth35|Apa dosa orang yang menelantarkan keluarganya?|tidak menafkahi;menelantarkan anak;suami tidak menafkahi|Berdosa, dan itu saja sudah cukup sebagai dosanya.||fu13 Cukuplah seseorang berdosa jika ia menyia-nyiakan
+fth36|Apa akibat memutus silaturahmi?|putus silaturahmi;tidak akur keluarga|Nabi ﷺ memperingatkannya dengan ancaman tidak masuk surga. Menyambungnya mendatangkan rezeki.||fu14 Tidak masuk surga pemutus silaturahmi;fu14 sambunglah silaturahmimu, niscaya rezeki datang kepadamu
+fth37|Berapa kali memaafkan pembantu atau karyawan yang salah?|memaafkan karyawan;pembantu salah;art salah|Nabi ﷺ menjawab tujuh puluh kali setiap hari.||fu14 Setiap hari tujuh puluh kali
+fth38|Taat kepada pemimpin, sampai batas mana?|taat pemerintah;taat pemimpin;melawan pemerintah|Dalam perkara yang boleh, bukan dalam maksiat.||fu14 bukan perintah bermaksiat
+fth39|Apa pelajaran dari seikat tongkat tentang persatuan?|persatuan umat;jangan berpecah;ukhuwah|Bersatu sulit dipatahkan, bercerai mudah dikalahkan.||fu15 sedang tongkat-tongkat itu menyatu, dan mereka tidak mampu mematahkannya
+fth40|Bagaimana sikap kepada tetangga menurut cabang iman?|tetangga;berbagi tetangga|Beri dari nikmat yang kita punya dan jauhkan dari mereka yang membahayakan.||fu16 Tolaklah dari mereka apa yang membahayakan mereka
+fth41|Siapa orang terbaik dalam melunasi utang?|melunasi utang;bayar utang tepat waktu|Yang paling baik cara melunasinya.||fu16 Sebaik-baik kalian adalah yang paling baik dalam melunasi
+fth42|Apa beda kikir dan boros kepada keluarga?|pelit keluarga;kikir;boros keluarga;arti tabdzir|Kikir menyempitkan nafkah keluarga, boros membelanjakan pada yang bukan haknya.||fu17 Taqtir adalah menyempitkan nafkah atas keluarga
+fth43|Sebelum bertindak, pertanyaan apa yang perlu disiapkan jawabannya?|sebelum bertindak;ditanya allah;pertanggungjawaban|Allah akan bertanya tentang itu, siapkah jawabannya?||fu17 siapkanlah jawaban atas pertanyaan-Nya
+fth44|Mengapa dianjurkan memberi kado atau oleh-oleh?|memberi hadiah;kado;hampers|Menumbuhkan saling mencintai.||fu18 Saling memberi hadiahlah, niscaya kalian saling mencintai
+fth45|Bagaimana memperlakukan orang yang memasak untuk kita?|juru masak;pembantu makan bersama;art makan|Ajak makan bersama, atau beri ia mencicipi.||fu18 dudukkanlah ia bersamamu
+fth46|Apa patokan ringkas berakhlak baik kepada orang lain?|patokan akhlak;perlakukan orang lain|Lakukan kepada orang apa yang engkau suka mereka lakukan kepadamu.||fu18 apa yang engkau suka orang lain berikan kepadamu
+fth47|Siapa penghuni surga menurut hadits tentang kelembutan?|orang lembut;lemah lembut|Orang yang lembut, lunak, dan mudah.||fu19 Penghuni surga adalah setiap orang yang lembut, lunak, mudah
+fth48|Rahasia suami istri, bolehkah diceritakan?|cerita hubungan suami istri;rahasia ranjang;curhat rumah tangga|Tidak boleh. Itu rahasia yang wajib dijaga.||fu19 seperti rincian hubungan suami istri
+fth49|Apa adab menjenguk orang sakit?|menjenguk orang sakit;besuk;ke rumah sakit|Sebentar saja dan jangan merepotkan.||fu19 Lakukan dalam waktu yang sebentar
+fth50|Teman dijelekkan di depan kita, apa yang dilakukan?|membela teman;teman dihina;dibully|Bela kehormatannya semampu kita.||fu20 Belalah kehormatan saudaramu sesama muslim semampumu
+fth51|Apa akibat sekali berdusta?|akibat bohong;bohong sekali;white lie|Malaikat menjauh karena bau busuk dusta.||fu20 malaikat menjauh darinya sejauh tiga puluh mil
+fth52|Bagaimana menuntun orang buta?|orang buta;tunanetra;membantu difabel|Pegang tangan kirinya dengan tangan kanan kita. Itu sedekah.||fu21 peganglah tangan kirinya dengan tangan kananmu
+fth53|Berapa kali mengetuk pintu atau meminta izin masuk rumah?|mengetuk pintu;bertamu tidak dibukakan;mengintip rumah|Tiga kali. Bila tidak dijawab, pulang.||fu21 mintalah izin tiga kali
+fth54|Membenci perbuatan dosa, bolehkah membenci orangnya?|benci pelaku dosa;membenci orang bermaksiat|Benci perbuatannya, jangan membenci muslimnya, dan jangan ikut berbuat serupa.||fu22 bencilah perbuatannya dan jangan membenci muslim pelakunya
+fth55|Bagaimana memandang orang tua, sebaya, dan anak muda?|menghormati yang tua;menyayangi yang muda|Yang tua seperti ayah, yang sebaya seperti saudara, yang muda seperti anak.||fu21 jadikanlah orang tua di antara kaum muslimin sebagai ayahmu
+fth56|Apa akibat keras kepala dalam berdebat?|keras kepala;ngeyel;debat kusir|Mendatangkan penyesalan.||fu22 jauhilah sikap keras kepala dalam berbantah
+fth57|Apa itu zina mata, zina telinga, dan zina tangan?|zina mata;zina hati;zina anggota badan;pacaran|Memakai anggota badan untuk yang diharamkan: memandang, mendengar, atau menyentuh yang haram.||fu23 zina mata adalah memandang yang haram
+fth58|Apa pelajaran dari penciptaan manusia?|asal manusia;merenungi penciptaan|Dari tanah dan setetes air lalu disempurnakan Allah, agar kita bersyukur dan merenung.||fu22 Allah Ta'ala menciptakan manusia dari tanah
+#hati|Al-Hikam: ilmu, tawadhu', dan umur
+hkm68|Apakah Allah butuh ibadah kita?|allah butuh ibadah;untuk apa ibadah;manfaat ibadah bagi allah|Tidak. Manfaatnya kembali kepada kita sendiri.||hk21 Ketaatanmu tidak memberi manfaat kepada-Nya
+hkm69|Ibadah terasa hambar tidak khusyuk, tetap diterima atau sia-sia?|ibadah hambar;ibadah tidak terasa;sholat tidak khusyuk diterima|Jangan putus asa. Bisa jadi tetap diterima.||hk21 Jangan berputus asa dari diterimanya amal
+hkm70|Mengapa hati gundah dan sedih menurut Al-Hikam?|hati gundah;galau;sedih tanpa sebab;gelisah|Karena terhalang dari mengingat dan menyaksikan kebesaran Allah.||hk22 Apa yang dirasakan hati berupa kegundahan dan kesedihan
+hkm71|Rezeki pas-pasan, apakah itu nikmat?|rezeki pas pasan;gaji pas pasan;hidup sederhana|Ya. Cukup dan tidak membuat lupa diri termasuk nikmat yang sempurna.||hk22 Dia memberimu rezeki yang mencukupimu
+hkm72|Bagaimana agar tidak terlalu sedih kehilangan sesuatu?|sedih kehilangan;kehilangan barang;terlalu senang|Jangan terlalu bergantung pada hal yang membuat senang.||hk22 Hendaklah sedikit apa yang engkau gembirakan
+hkm73|Takut kehilangan jabatan, apa nasihat Al-Hikam?|kehilangan jabatan;dipecat;turun jabatan;phk|Jangan menggantungkan hati pada jabatan yang tidak kekal.||hk22 Jika engkau ingin tidak dipecat
+hkm74|Mengapa dunia penuh perubahan dan kesulitan?|dunia tidak kekal;kenapa hidup susah|Supaya kita tidak terpikat padanya.||hk22 hanyalah agar engkau tidak terpikat padanya
+hkm75|Apa sebaik-baik ilmu menurut Al-Hikam?|ilmu terbaik;ilmu dengan takut allah|Yang disertai rasa takut kepada Allah.||hk23 Sebaik-baik ilmu ialah yang disertai rasa takut
+hkm76|Kapan ilmu menjadi beban bagi pemiliknya?|ilmu jadi beban;pintar tapi sombong|Bila tidak disertai rasa takut kepada Allah.||hk23 jika tidak, menjadi beban atasmu
+hkm77|Sakit hati karena dicela atau tidak dipedulikan orang, bagaimana?|dicela orang;tidak dihargai;diabaikan;tidak dianggap|Cukupkan diri dengan pengetahuan Allah tentang kita.||hk23 kembalilah kepada pengetahuan Allah tentang dirimu
+hkm78|Mengapa Allah membiarkan orang menyakiti kita?|disakiti orang;dikhianati;kenapa orang jahat|Agar hati tidak bergantung kepada manusia dan kembali kepada-Nya.||hk23 agar engkau tidak merasa tenteram kepada mereka
+hkm79|Apa hikmah adanya setan sebagai musuh?|kenapa ada setan;hikmah diciptakan setan;hikmah iblis|Agar kita selalu kembali kepada Allah.||hk23 Dia menjadikan setan sebagai musuh bagimu untuk menggiringmu kepada-Nya
+hkm80|Merasa diri tawadhu', apakah itu sombong?|merasa rendah hati;humble bragging|Ya, itu kesombongan yang halus.||hk23 dialah orang yang benar-benar sombong
+hkm81|Seperti apa orang yang benar-benar tawadhu'?|ciri tawadhu;rendah hati sejati|Yang merasa dirinya masih di bawah sikap rendah hati yang ia lakukan.||hk23 merasa dirinya di bawah apa yang ia lakukan
+hkm82|Apa ciri pencinta yang sejati menurut Al-Hikam?|cinta sejati;cinta tanpa pamrih;bucin|Memberi, bukan menuntut imbalan.||hk24 Pencinta bukanlah orang yang mengharap imbalan
+hkm83|Umur panjang dan umur berkah, apa bedanya?|umur berkah;umur pendek;umur bermanfaat|Umur berkah bisa pendek tetapi banyak manfaatnya.||hk25 bisa jadi umur pendek masanya tetapi banyak manfaatnya
+hkm84|Banyak waktu luang tetapi tidak ibadah, apa kata Al-Hikam?|waktu luang;gabut;rebahan;libur sia sia|Itu kerugian yang sebesar-besarnya.||hk26 Kerugian yang sebesar-besarnya ialah engkau bebas dari kesibukan
+hkm85|Apa manfaat tafakur bagi hati?|tafakur;merenung;muhasabah malam|Menjadi pelita. Tanpa tafakur, hati gelap.||hk26 Tafakur adalah pelita hati
+hkm86|Semua nikmat dari Allah, perlukah berterima kasih kepada orang?|terima kasih kepada manusia;berterima kasih|Perlu. Tidak bersyukur kepada Allah orang yang tidak berterima kasih kepada manusia.||hk27 Tidak bersyukur kepada Allah orang yang tidak berterima kasih kepada manusia

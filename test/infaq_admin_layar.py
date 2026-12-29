@@ -17,7 +17,7 @@ async def main():
             async def foto(f):
                 await g.wait_for_timeout(450); await g.screenshot(path=str(D / f"{nama}_{f}.png")); cek(f"{nama} {f} meluber", await g.evaluate("document.documentElement.scrollWidth-innerWidth") <= 1)
             async def infaq(jml, isi, sembunyi=False):
-                await g.evaluate("__nav.go('infaq')"); await g.fill(".inf-isi input", jml)
+                await g.evaluate("__nav.go('infaq')"); await g.click("text=Infaq sekarang"); await g.fill(".inf-isi input", jml)
                 for k, v in isi.items(): await g.fill(f".field:has-text('{k}') .in", v)
                 if sembunyi: await g.check(".inf-cek input")
                 await g.click("text=Lanjut Pembayaran")
@@ -39,6 +39,14 @@ async def main():
             await akun("tamu", "tamu"); await g.wait_for_selector(".inf-baru"); await foto("7_tamu"); cek(nama + " baris terbaru di tamu", await g.locator(".inf-baru:has-text('Hamba Allah berinfaq Rp20.000')").count() == 1); await g.click(".inf-pita .inf-x"); await g.wait_for_timeout(300); cek(nama + " bisa ditutup", await g.locator(".inf-pita").count() == 0)
             await akun("staff", "admin"); await g.evaluate("__nav.go('infaqAdmin')"); await g.click(".ia-baris:has-text('Zaid')"); await g.click("text=Tidak masuk"); await g.wait_for_timeout(500); cek(nama + " tidak masuk", await uang() == ["Rp50.000", "Rp150.000"], await uang())
             await g.click(".ia-baris:has-text('Budi')"); await g.locator(".sheet .btn", has_text="Hapus").click(); await g.wait_for_timeout(300); await g.locator("button", has_text="Hapus").last.click(); await g.wait_for_timeout(500); cek(nama + " tampil ikut terhapus", await g.evaluate("Object.keys(__mqS.data.infaqTampil).length") == 1); cek(nama + " terhapus", await g.locator(".ia-baris").count() == 2, await g.locator(".ia-baris").count())
+            # catatan pemakaian dana: isi, ubah, tampil untuk wali, hapus
+            await g.click("text=Catat pemakaian dana"); await g.wait_for_selector("text=Belum ada catatan"); await g.click(".btn:has-text('Catat pemakaian')"); simpan = g.locator(".sheet .btn", has_text="Simpan")
+            await g.fill(".sheet .field:has-text('Judul') .in", "Contoh pemakaian"); await simpan.click(); await g.wait_for_timeout(300); cek(nama + " rincian wajib", await g.locator(".sheet").count() == 1)
+            r = g.locator(".ik-isi > div"); await r.nth(0).locator("input").nth(0).fill("Server"); await r.nth(0).locator("input").nth(1).fill("250000"); await g.click("text=Tambah rincian"); await r.nth(1).locator("input").nth(0).fill("Domain"); await simpan.click(); await g.wait_for_timeout(300); cek(nama + " jumlah wajib", await g.locator(".sheet").count() == 1)
+            await r.nth(1).locator("input").nth(1).fill("175000"); cek(nama + " total dijumlahkan", "Rp425.000" in await g.inner_text(".ik-jml")); await foto("8_pakai_isi"); await simpan.click(); await g.wait_for_selector(".sheet", state="detached"); cek(nama + " catatan tersimpan", "Rp425.000" in await g.inner_text(".ia-baris:has-text('Contoh pemakaian')")); await foto("9_pakai_daftar")
+            await g.click(".ia-baris:has-text('Contoh pemakaian')"); await g.click("[aria-label='Hapus rincian 2']"); await simpan.click(); await g.wait_for_selector(".sheet", state="detached"); d = await g.evaluate("Object.values(__mqS.data.infaqPakai)"); cek(nama + " catatan diubah", len(d) == 1 and d[0]["butir"] == [{"n": "Server", "jml": 250000}] and set(d[0]) == {"judul", "ket", "tgl", "butir", "ts"}, d)
+            await akun("wali", "t002"); await g.evaluate("__nav.go('infaqPakai')"); await g.wait_for_selector("text=Halaman ini hanya untuk Admin"); await g.evaluate("__nav.back()"); await g.wait_for_timeout(400); await g.evaluate("__nav.go('infaqKabar')"); await g.locator(".seg button", has_text="Pemakaian Dana").click(); await g.wait_for_selector(".ik li:has-text('Contoh pemakaian')"); cek(nama + " tampil untuk wali", "Rp250.000" in await g.inner_text(".ik-total"))
+            await akun("staff", "admin"); await g.evaluate("__nav.go('infaqPakai')"); await g.click(".ia-baris:has-text('Contoh pemakaian')"); await g.locator(".sheet .btn", has_text="Hapus").click(); await g.wait_for_timeout(300); await g.locator("button", has_text="Hapus").last.click(); await g.wait_for_timeout(500); cek(nama + " catatan terhapus", await g.evaluate("Object.keys(__mqS.data.infaqPakai).length") == 0)
             await c.close()
         await asyncio.gather(alur("hp", 390, 844, "terang"), alur("hp_gelap", 360, 740, "gelap"), alur("pc", 1366, 860, "terang")); await b.close()
     print("SALAH", len(salah))
