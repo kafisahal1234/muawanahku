@@ -3,7 +3,7 @@
 // mk_laporIsi/<jenis>_<idIsi>__<pelaku> {jenis, target, kabar?, isi ≤300, dari (penulisnya), alasan, oleh, nama, ts}: dibaca & dihapus Admin/Mudir.
 // Tamu boleh melapor (oleh "tamu", id berakhir uid HP). Isi yang dilaporkan dan akun yang disembunyikan hilang di HP ini saja.
 import { useEffect, useState } from "preact/hooks";
-import { html, nav, useApp, Icon, Sheet, SubHeader, Empty, Confirm } from "./ui.js";
+import { html, nav, useApp, Icon, Sheet, SubHeader, Empty, Confirm, Kerangka } from "./ui.js";
 import { S, del, get, toast, segarkanTampilan } from "./store.js";
 import { me } from "./common.js";
 import { tulisDoc, dengarTerbaru, hapusDoc, uidKu, hapusBerkas } from "./cloud.js";
@@ -83,7 +83,7 @@ export function LaporanIsi() {
       setL(v => (v || []).filter(x => !g.l.includes(x))); toast(hapusIsi ? "Isi dihapus dan laporan selesai" : "Laporan ditutup, isinya tetap tampil");
     } catch (e) { toast("Belum tersimpan. Periksa sinyal, lalu coba lagi.", "err"); } };
   return html`<${SubHeader} title="Laporan konten" sub=${l ? (daftar.length ? `${daftar.length} perlu diputuskan` : "Tidak ada laporan") : "Memuat…"} /><div class="wrap">
-    ${!l ? html`<${Empty} />` : galat ? html`<${Empty} icon="alert" t="Laporan belum bisa dibaca. Publish aturan database terbaru di Firebase Console dulu." />` : !daftar.length ? html`<${Empty} icon="check" t="Belum ada komentar, story, atau nama yang dilaporkan." />`
+    ${!l ? html`<${Kerangka} n=${3} />` : galat ? html`<${Empty} icon="alert" t="Laporan belum bisa dibaca. Publish aturan database terbaru di Firebase Console dulu." />` : !daftar.length ? html`<${Empty} icon="check" t="Belum ada komentar, story, atau nama yang dilaporkan." />`
       : daftar.map(g => { const ada = g.d.jenis === "nama" || !!get(g.d.jenis === "story" ? "story" : "kabarKomen", g.d.target), st = g.d.jenis === "story" ? get("story", g.d.target) : null;
         return html`<div class="card lpi-k" key=${g.k}><p class="lpi-a"><b>${g.d.jenis === "nama" ? "Papan kuis" : g.d.dari ? infoPelaku(g.d.dari).nama : "Tidak diketahui"}</b><span>${sebut(g.d.jenis)}, dilaporkan ${waktuRelatif(g.d.ts)}</span></p>
           ${st && st.tipe !== "video" ? html`<img class="lpi-foto" src=${st.foto} alt="Story yang dilaporkan" loading="lazy" />` : null}${g.d.isi ? html`<p class="lpi-isi">${g.d.isi}</p>` : null}
