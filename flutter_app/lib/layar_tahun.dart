@@ -453,7 +453,9 @@ class _LayarArsipState extends State<LayarArsip> {
               FutureBuilder<List<Dok>>(
                 future: _isi[t] ??= Data.cari('arsip', 'th', [t]),
                 builder: (context, x) {
-                  if (x.hasError) return Keadaan('Arsip belum bisa dibaca. Periksa internet.', ikon: Icons.wifi_off, aksi: 'Coba lagi', ketuk: () => setState(() => _isi.remove(t)));
+                  if (x.hasError) return Keadaan('Arsip belum bisa dibaca. Periksa internet.', ikon: Icons.wifi_off, aksi: 'Coba lagi', ketuk: () => setState(() {
+                    _isi.remove(t);
+                  }));
                   if (!x.hasData) return const Padding(padding: EdgeInsets.all(24), child: Center(child: CircularProgressIndicator()));
                   final isi = [for (final a in x.data!) if (pk.contains('${a['pondok']}')) a], kls = {for (final a in isi) '${a['kelas']}'}.toList()..sort();
                   final l = [for (final a in isi) if (cocok(a) && (kelas.isEmpty || a['kelas'] == kelas)) a]..sort((a, b) => a['kelas'] != b['kelas'] ? '${a['kelas']}'.compareTo('${b['kelas']}') : '${a['nama']}'.compareTo('${b['nama']}'));
