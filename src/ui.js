@@ -269,6 +269,20 @@ export function AbsenItem({ s, sub, value, onChange, opts = ["H", "S", "I", "A"]
         <span class="ab9-av" aria-hidden="true">${inisial(s.nama)}</span><span class="nm"><b>${s.nama}</b><small><em>${st[0]}</em>${sub ? " · " + sub : ""}</small></span></button>
       <${StatusPick} name=${s.nama} opts=${opts} value=${value} onChange=${pilih} /></div></div>`;
 }
+// Geser baris ke kiri untuk membuangnya. Hanya untuk hal yang tersimpan di HP ini (notifikasi, jawaban tersimpan),
+// JANGAN dipakai untuk data santri. Ketukan biasa tetap membuka barisnya.
+export function GeserBuang({ onBuang, t = "Hapus", children }) {
+  const isi = useRef(null), g = useRef(null), baru = useRef(false);
+  const letak = (x, halus) => { const el = isi.current; if (el) { el.style.transition = halus ? "transform .2s ease-out" : "none"; el.style.transform = x ? `translateX(${x}px)` : ""; } };
+  const turun = e => { if (e.button > 0) return; baru.current = false; g.current = { x: e.clientX, y: e.clientY, dx: 0, id: e.pointerId }; };
+  const gerak = e => { const d = g.current; if (!d || d.id !== e.pointerId) return; const dx = e.clientX - d.x, dy = e.clientY - d.y;
+    if (!d.aktif) { if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) { g.current = null; return; } if (dx > -12 || Math.abs(dx) < Math.abs(dy) * 1.3) return; d.aktif = true; baru.current = true; try { e.currentTarget.setPointerCapture(e.pointerId); } catch (x) { } }
+    d.dx = Math.min(0, dx); letak(d.dx); };
+  const naik = e => { const d = g.current; g.current = null; if (!d || !d.aktif) return; const lebar = isi.current ? isi.current.offsetWidth : 300;
+    if (e.type === "pointerup" && d.dx < -Math.min(130, lebar * .35)) { letak(-lebar, true); setTimeout(onBuang, KURANGI ? 0 : 190); } else letak(0, true); };
+  return html`<div class="gbg" onPointerDown=${turun} onPointerMove=${gerak} onPointerUp=${naik} onPointerCancel=${naik} onClickCapture=${e => { if (baru.current) { baru.current = false; e.preventDefault(); e.stopPropagation(); } }}>
+    <span class="gbg-l" aria-hidden="true"><${Icon} n="trash" s=${19} />${t}</span><div class="gbg-i" ref=${isi}>${children}</div></div>`;
+}
 export function Counts({ st, opts = ["H", "S", "I", "A"] }) {
   const tone = { H: "green", S: "blue", I: "gold", A: "red", M: "purple" };
   return html`<div class="minis">${opts.map(k => html`<${Pill} t=${STATUS[k][0] + " " + Object.values(st).filter(v => v === k).length} tone=${tone[k]} />`)}</div>`;
@@ -383,9 +397,9 @@ function Dialog({ title, text, yes, onYes, onNo, danger }) {
 }
 export function ToastHost() {
   const [t, setT] = useState(null); const tm = useRef(0);
-  useEffect(() => onToast((msg, kind) => { const u = kind === "ok" ? ambilUrung() : null; setT({ msg, kind, u, id: Date.now() }); clearTimeout(tm.current); tm.current = setTimeout(() => setT(null), u ? 6500 : 2600); }), []);
+  useEffect(() => onToast((msg, kind, batal) => { const u = batal ? { batal } : kind === "ok" ? ambilUrung() : null; setT({ msg, kind, u, id: Date.now() }); clearTimeout(tm.current); tm.current = setTimeout(() => setT(null), u ? 6500 : 2600); }), []);
   return t ? html`${t.kind === "ok" ? html`<div class="ok-burst" key=${t.id} aria-hidden="true"><span><${Icon} n="check" s=${40} w=${3} c="#fff" /></span></div>` : null}
-    <div class=${"toast " + t.kind} key=${"t" + t.id} role="status"><span class="t-ic"><${Icon} n=${t.kind === "err" ? "alert" : t.kind === "info" ? (/sinyal|internet/i.test(t.msg) ? "wifioff" : "info") : "check"} s=${16} w=${2.6} /></span>${t.u ? html`<span class="t-msg">${t.msg}</span><button type="button" class="t-urung" onClick=${() => { clearTimeout(tm.current); setT(null); urungkan(t.u); }}>Urungkan</button>` : t.msg}</div>` : null;
+    <div class=${"toast " + t.kind} key=${"t" + t.id} role="status"><span class="t-ic"><${Icon} n=${t.kind === "err" ? "alert" : t.kind === "info" ? (/sinyal|internet/i.test(t.msg) ? "wifioff" : "info") : "check"} s=${16} w=${2.6} /></span>${t.u ? html`<span class="t-msg">${t.msg}</span><button type="button" class="t-urung" onClick=${() => { clearTimeout(tm.current); setT(null); if (t.u.batal) t.u.batal(); else urungkan(t.u); }}>Urungkan</button>` : t.msg}</div>` : null;
 }
 export function SearchBox({ value, onInput, ph = "Cari nama santri" }) {
   return html`<div class="search"><${Icon} n="search" s=${18} c="#7A8F85" /><input value=${value} placeholder=${ph} onInput=${e => onInput(e.target.value)} /></div>`;
