@@ -1,4 +1,4 @@
-// v23.x Tajwid "Peta mulut" (dipilih pemilik 29 Des 2026, dipasang 30 Des 2026). Huruf diletakkan di tempat keluarnya; sentuh satu huruf,
+// v23.8 Tajwid "Peta mulut" (dipilih pemilik 29 Des 2026, dipasang 30 Des 2026). Huruf diletakkan di tempat keluarnya; sentuh satu huruf,
 // hukum dan contoh ayatnya muncul. Mad = alur napas berhitungan harakat, waqaf = layar "Berhenti".
 // Isi penjelasan dari tajwid_kurikulum.js dan TITIK (tajwid_gambar.js), ayat dari mushaf aplikasi; tidak ada isi agama yang ditulis di sini.
 // Suara hanya bacaan qari (putarContoh, satu ayat). Huruf yang belum punya rekaman guru TIDAK diberi tombol dengar, dan tidak ada suara buatan mesin.
