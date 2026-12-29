@@ -1,0 +1,39 @@
+#waris|Wasiat menurut hadits
+ws1|Kapan sebaiknya menulis wasiat?|menulis wasiat;surat wasiat;wasiat tertulis|Segera bila ada yang ingin diwasiatkan, jangan ditunda dua malam.||bm61 untuk bermalam dua malam kecuali wasiatnya telah tertulis di sisinya
+ws2|Berapa batas harta yang boleh diwasiatkan?|batas wasiat;sepertiga harta;wasiat setengah harta|Sepertiga, dan sepertiga itu sudah banyak.||bm61 "Bolehkah aku menyedekahkan sepertiganya?"
+ws3|Bolehkah bersedekah atas nama orang tua yang sudah wafat?|sedekah untuk orang tua wafat;sedekah atas nama ibu;pahala untuk almarhum|Boleh, dan pahalanya sampai.||bm61 Apakah ia mendapat pahala bila aku bersedekah atas namanya
+ws4|Wasiat untuk anak sendiri disetujui saudaranya, sahkah?|wasiat disetujui ahli waris;wasiat ahli waris rela;anak dapat wasiat setuju|Sah bila para ahli waris menyetujuinya.||bm61 «kecuali bila para ahli waris menghendaki»
+#nikah|Anjuran dan pemilihan pasangan
+nhd1|Mengapa menikah dianjurkan bagi pemuda?|anjuran menikah;menikah muda;manfaat menikah;kenapa harus nikah|Lebih menundukkan pandangan dan menjaga kehormatan.||bm63 karena menikah lebih menundukkan pandangan dan lebih menjaga kehormatan
+nhd2|Belum mampu menikah, amalan apa yang dianjurkan?|belum mampu nikah puasa;menahan nafsu;jomblo puasa|Berpuasa, karena puasa menjadi perisai.||bm63 Dan siapa yang belum mampu, hendaklah ia berpuasa
+nhd3|Karena apa saja perempuan dinikahi, dan mana yang diutamakan?|empat perkara nikah;harta kedudukan kecantikan agama;pilih agama|Harta, kedudukan, kecantikan, dan agama. Utamakan agamanya.||bm63 Maka pilihlah yang beragama, niscaya engkau beruntung
+nhd4|Perempuan melamar laki-laki lebih dulu, bolehkah?|perempuan melamar;wanita menyatakan;melamar duluan perempuan|Boleh dengan cara yang terjaga.||bm63 aku datang untuk menyerahkan diriku kepadamu (untuk dinikahi)
+nhd5|Lamaran sebelumnya sudah batal, bolehkah melamar?|lamaran batal;bekas tunangan orang;pelamar mundur|Boleh, bila pelamar sebelumnya sudah meninggalkannya atau mengizinkan.||bm63 sampai peminang sebelumnya meninggalkannya atau mengizinkannya
+nhd6|Bolehkah menikah dengan mahar cincin besi atau hafalan surah?|mahar cincin besi;mahar surah;mahar murah hadits|Boleh, ada haditsnya.||bm66 dengan mahar cincin dari besi;bm63 dan ajarkanlah kepadanya dua puluh ayat
+nhd7|Wali-wali berselisih atau tidak ada wali, siapa walinya?|tidak punya wali;wali hakim;wali berselisih;wali enggan|Penguasa, di Indonesia lewat KUA.||bm63 penguasa adalah wali bagi orang yang tidak mempunyai wali
+nhd8|Menikah tanpa izin wali, bagaimana hukumnya?|nikah tanpa izin wali;kawin lari;nikah diam-diam tanpa wali|Batal.||bm63 «Perempuan mana pun yang menikah tanpa izin walinya, nikahnya batal
+nhd9|Apa itu nikah syighar?|nikah syighar;tukar anak nikah;nikah tukar|Menikahkan putrinya dengan syarat ditukar putri orang lain, tanpa mahar. Hukumnya dilarang.||bm63 Syighar adalah seseorang menikahkan putrinya
+nhd10|Gadis dinikahkan padahal tidak suka, apa haknya?|dipaksa menikah;gadis tidak suka dijodohkan;dijodohkan paksa|Nabi ﷺ memberinya pilihan untuk meneruskan atau tidak.||bm63 bahwa ayahnya menikahkannya padahal ia tidak suka
+nhd11|Perempuan dinikahkan dua wali dengan dua laki-laki, yang mana suaminya?|dua wali menikahkan;dua akad berbeda;dinikahkan dua kali|Yang akadnya lebih dulu.||bm63 ia untuk (suami) yang pertama dari keduanya
+nhd13|Istri talak tiga menikah lagi tapi belum digauli, bolehkah kembali ke suami pertama?|talak tiga belum digauli;muhallil belum berhubungan;kembali suami pertama|Belum boleh.||bm63 «Tidak boleh, sampai suami yang terakhir merasakan manisnya
+nhd14|Bolehkah perempuan bangsawan menikah dengan pekerja biasa?|menikah beda status;sekufu;kafaah;pekerja biasa menikah|Boleh bila rela. Nabi ﷺ menyuruh menikahkan Abu Hind yang tukang bekam.||bm64 nikahkanlah Abu Hind dan menikahlah dengan keluarganya
+nhd15|Mualaf punya lebih dari empat istri, apa yang dilakukan?|mualaf banyak istri;sepuluh istri masuk islam;ghailan|Memilih empat saja.||bm64 memerintahkannya memilih empat di antara mereka
+nhd16|Suami istri mualaf, haruskah akad nikah ulang?|mualaf nikah ulang;pasangan masuk islam;suami istri masuk islam bersama|Tidak perlu bila masuk Islam bersama atau dalam masa iddah.||bm64 dan beliau tidak memperbarui pernikahannya
+#nikah|Pergaulan suami istri
+nhd17|Apa saja hak istri atas suaminya?|hak istri;kewajiban suami kepada istri;hadits hak istri|Diberi makan dan pakaian, tidak dipukul wajahnya, tidak dijelek-jelekkan, dan tidak dijauhi kecuali di rumah.||bm65 «Engkau memberinya makan apabila engkau makan
+nhd18|Sebaiknya suami pulang mendadak atau memberi kabar?|pulang mendadak;suami pulang dari perjalanan;memberi kabar pulang|Beri waktu agar istri sempat bersiap diri.||bm65 dan istri yang ditinggal suaminya sempat berhias diri
+nhd19|Mengapa suami dilarang bersikap keras kepada istri?|perempuan tulang rusuk;suami keras;berbuat baik kepada istri|Karena Nabi ﷺ berwasiat agar berbuat baik kepada perempuan.||bm65 berwasiatlah kalian untuk berbuat baik kepada perempuan
+nhd20|Bolehkah berhubungan saat istri masih menyusui?|berhubungan saat menyusui;istri menyusui digauli;ghilah|Boleh, tidak membahayakan anak.||bm65 hal itu sama sekali tidak membahayakan anak-anak mereka
+nhd21|Bolehkah 'azl untuk menunda kehamilan?|azl;menunda kehamilan;kb alami;keluar di luar|Boleh, para sahabat melakukannya pada masa Nabi ﷺ.||bm65 Kami melakukan 'azl pada masa Rasulullah ﷺ
+nhd22|Apa hukum menyambung rambut dan bertato?|sambung rambut;hair extension;tato;wig|Dilaknat dalam hadits.||bm65 melaknat perempuan yang menyambung rambut
+nhd23|Bolehkah berhubungan lagi sebelum mandi?|berhubungan dua kali;mandi sekali;jima lagi belum mandi|Boleh, cukup satu kali mandi. Dianjurkan berwudhu di antaranya.||bm65 mengelilingi istri-istrinya dengan satu kali mandi
+#nikah|Mahar dan walimah menurut hadits
+nhd24|Apa mahar Ali kepada Fathimah?|mahar ali fatimah;baju besi ali;mahar fatimah|Baju besi.||bm66 «Di mana baju besimu yang dari Huthamiyyah?»
+nhd25|Suami meninggal sebelum berhubungan dan mahar belum ditentukan, apa hak istri?|suami meninggal belum digauli;mahar belum ditentukan meninggal;warisan istri belum digauli|Mahar yang sepadan, warisan, dan wajib iddah.||bm66 "Perempuan itu berhak atas mahar seperti mahar perempuan-perempuan di keluarganya
+nhd26|Apa itu mut'ah bagi istri yang dicerai?|mutah talak;pemberian setelah cerai;nafkah mutah|Pemberian dari suami kepada istri yang dicerai, supaya hatinya terhibur.||bm66 memerintahkan Usamah memberinya mut'ah
+nhd27|Sedang puasa lalu diundang walimah, bagaimana?|puasa diundang makan;puasa undangan nikah;undangan saat puasa sunnah|Tetap datang dan mendoakan. Bila puasa sunnah boleh berbuka.||bm67 Bila ia sedang berpuasa, hendaklah ia mendoakan
+nhd28|Walimah tanpa daging, bolehkah?|walimah tanpa daging;walimah kurma;syukuran sederhana|Boleh. Walimah Nabi ﷺ dengan Shafiyyah hanya kurma, keju, dan minyak samin.||bm67 Di dalamnya tidak ada roti dan tidak ada daging
+nhd29|Apakah harus makan ketika memenuhi undangan?|wajib makan undangan;datang tidak makan;kondangan tidak makan|Tidak wajib.||bm67 «Bila ia mau, ia makan, dan bila ia mau, ia tinggalkan.»
+nhd30|Mengapa dilarang makan dari tengah piring?|makan dari tengah;makan dari pinggir;berkah di tengah|Karena keberkahan turun di tengahnya.||bm67 karena keberkahan turun di tengahnya
+nhd31|Bolehkah meniup atau bernapas di dalam gelas?|meniup minuman;bernapas di gelas;minum panas ditiup|Tidak boleh.||bm67 janganlah ia bernapas di dalam bejana
+nhd32|Istri merelakan gilirannya untuk istri lain, bolehkah?|memberikan giliran;istri mengalah;saudah memberikan hari|Boleh, seperti Saudah kepada 'Aisyah.||bm68 memberikan hari gilirannya kepada 'Aisyah

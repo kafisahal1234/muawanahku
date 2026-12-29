@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v23.5", tgl: "29 Des 2026", penting: true,
+    staf: ["Tanya Kitab bertambah 1.619 tanya jawab, sekarang 4.230. Yang baru: jual beli, waris, nikah, zakat, puasa, haji, sholat, jenazah, aqidah, hikmah, hadits, dan sirah.", "Tanya Kitab lebih tepat memahami pertanyaan, dan pertanyaan terkait di bawah jawaban kini lebih sesuai topiknya.", "Tarik layar ke bawah untuk memperbarui kini juga bisa di layar daftar dan rekap. Notifikasi dan jawaban tersimpan bisa digeser ke kiri untuk dihapus dari HP ini."],
+    wali: ["Tanya Kitab bertambah 1.619 tanya jawab, sekarang 4.230. Yang baru: jual beli, waris, nikah, zakat, puasa, haji, sholat, jenazah, aqidah, hikmah, hadits, dan sirah.", "Tanya Kitab lebih tepat memahami pertanyaan, dan pertanyaan terkait di bawah jawaban kini lebih sesuai topiknya.", "Tarik layar ke bawah untuk memperbarui kini juga bisa di Kabar dan layar daftar. Notifikasi bisa digeser ke kiri untuk dihapus dari HP ini."] },
   { v: "v23.4", tgl: "29 Des 2026", penting: false,
     staf: ["Banner infaq di Beranda lebih kecil, dengan ajakan baru: milik kita bersama, mari jaga bersama. Antarbagian Beranda kini berpembatas, dan tombol navigasi bawah mengambang lagi.", "Di tampilan tamu, menu Beranda kembali dua baris."],
     wali: ["Banner infaq di Beranda lebih kecil, dengan ajakan baru: milik kita bersama, mari jaga bersama. Antarbagian Beranda kini berpembatas, dan tombol navigasi bawah mengambang lagi.", "Di tampilan tamu, menu Beranda kembali dua baris."] },

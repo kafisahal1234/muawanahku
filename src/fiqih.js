@@ -13,7 +13,7 @@ import { KITAB_TEKS } from "./kitab_teks.js"; // v8.97
 import { babById as babTajwid } from "./tajwid_kurikulum.js";
 import { useState, useEffect, useMemo } from "preact/hooks";
 import { RENTANG_KASYIFAH } from "./kasyifah_peta.js";
-import { html, nav, useApp, useSinyal, Icon, Sheet, Kerangka } from "./ui.js";
+import { html, nav, useApp, useSinyal, Icon, Sheet, Kerangka, GeserBuang } from "./ui.js";
 import { toast } from "./store.js";
 import { Kepala } from "./tajwid_game.js";
 import { RakPdf, Lanjutkan, PenandaDaftar, normal, bukuKunci, daftarBuku, bolehKelolaBuku } from "./buku_pdf.js";
@@ -218,10 +218,11 @@ function TabKitab() {
   </div>`;
 }
 function TabSaya({ keTab }) {
+  const [, segar] = useState(0);
   const s = simpanan().map(masalahFq).filter(Boolean), r = riwayat().map(masalahFq).filter(Boolean), t = riwayatTanya();
   return html`<div class="tq-simpanan">
     <section><h3>Jawaban tersimpan</h3>
-      ${s.length ? html`<div class="tq-l">${s.map(m => html`<${BarisMasalah} m=${m} />`)}</div>` : html`<p class="tq-kosong">Belum ada. Ketuk ikon simpan di halaman jawaban agar mudah dibuka lagi. <button type="button" onClick=${() => keTab("belajar")}>Lihat semua topik</button></p>`}</section>
+      ${s.length ? html`<div class="tq-l">${s.map(m => html`<${GeserBuang} key=${m.id} onBuang=${() => { const lama = simpanan(); togSimpan(m.id); segar(n => n + 1); toast("Dihapus dari Tersimpan", "ok", () => { LS.tulis("mq:fq-simpan", lama); segar(n => n + 1); }); }}><${BarisMasalah} m=${m} /></${GeserBuang}>`)}</div>` : html`<p class="tq-kosong">Belum ada. Ketuk ikon simpan di halaman jawaban agar mudah dibuka lagi. <button type="button" onClick=${() => keTab("belajar")}>Lihat semua topik</button></p>`}</section>
     <section><h3>Pertanyaan saya</h3>
       ${t.length ? html`<div class="tq-l">${t.slice(0, 8).map(c => html`<button type="button" class="tq-b" onClick=${() => bukaRiwayatTanya(c.id)}><${Soal} /><span><b>${c.judul}</b></span><${Icon} n="right" s=${16} /></button>`)}</div>` : html`<p class="tq-kosong">Pertanyaan yang Anda tulis akan tersimpan di sini, hanya di HP ini. <button type="button" onClick=${() => tanyakan()}>Tulis pertanyaan</button></p>`}</section>
     ${r.length ? html`<section><h3>Terakhir dibaca</h3><div class="tq-l">${r.slice(0, 8).map(m => html`<${BarisMasalah} m=${m} />`)}</div></section>` : null}
