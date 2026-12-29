@@ -87,7 +87,7 @@ class _LayarKesantrianState extends State<LayarKesantrian> {
             ]),
             Kartu(judul: 'Santri sedang izin', kanan: Pil('${iz.length} santri', nada: 'gold'), anak: [
               if (iz.isEmpty) const Keadaan('Tidak ada santri yang sedang izin.', ikon: Icons.check),
-              for (final i in iz) BarisDaftar(judul: _nama(i['santri']), ket: 'Kelas ${L.santri(i['santri'])?['kelas']} · ${i['jenis']} · kembali ${L.fmtDT(i['kembali'])}', kanan: _pilIzin(i), ketuk: () => ke(LayarIzinSantri(id: '${i['id']}'))),
+              for (final i in iz) BarisDaftar(judul: _nama(i['santri']), ket: 'Kelas ${L.santri(i['santri'])?['kelas']} · ${i['jenis'] ?? 'Izin'} · kembali ${L.fmtDT(i['kembali'])}', kanan: _pilIzin(i), ketuk: () => ke(LayarIzinSantri(id: '${i['id']}'))),
             ]),
           ];
         },
