@@ -14,6 +14,8 @@ export { silabusId, silabusDari, progresSilabus, pasangan };
 
 // ---------- hak ----------
 export const CAPAI = [["tuntas", "Tuntas"], ["sebagian", "Sebagian"], ["ulang", "Diulang"]];
+// arti pilihannya, tampil di jurnal di bawah pilihan yang aktif; hanya "tuntas" yang menambah kemajuan
+const ARTI_CAPAI = { tuntas: "Materi sudah selesai diajarkan.", sebagian: "Belum selesai, dilanjutkan pertemuan berikutnya.", ulang: "Santri belum paham, materi akan diajarkan lagi." };
 export const labelCapai = c => (CAPAI.find(x => x[0] === c) || [, ""])[1];
 // pondok yang boleh dipantau/disetujui: Wadir Kurikulum semua pondok; Mudir menurut pondoknya (Mudir Pondok 21 → 9A, 9B)
 export const lingkupPondok = st => { const r = (st && st.roles) || []; if (r.includes("wadir_kurikulum")) return ["29", "21"]; return L.mudirPondok(st) || []; };
@@ -40,7 +42,7 @@ function PitaSemester({ p }) {
     <p class="slb-pita-w">${!p.kini ? `Mulai ${L.fmtTgl(sm.mulai)}` : w ? `Pekan ${p.kini} dari ${p.pekan.length}, ${tglRentang(w.dari, w.sampai)}` : `Semester ${sm.nama} sudah selesai`}</p>
     <h2>${p.status === "disetujui" ? kata : `${p.total} materi untuk ${p.temu} pertemuan`}</h2>
     <div class="slb-bar" aria-hidden="true">${p.pekan.map((x, i) => { const b = L.fmtShort(x.dari).split(" ")[1], baru = b !== bln; bln = b; return html`<i class=${st[i] + (x.n === p.kini ? " kini" : "")}>${baru ? html`<small>${b}</small>` : null}</i>`; })}</div>
-    <ul class="slb-ket"><li class="tuntas">Tuntas ${p.selesai} dari ${p.total}</li>${p.tertinggal ? html`<li class="telat">Terlewat ${p.tertinggal}</li>` : null}${st.includes("libur") ? html`<li class="libur">Pekan libur</li>` : null}</ul>
+    <ul class="slb-ket"><li class="tuntas">Tuntas ${p.selesai} dari ${p.total}</li>${p.tertinggal ? html`<li class="telat">Tertinggal ${p.tertinggal}</li>` : null}${st.includes("libur") ? html`<li class="libur">Pekan libur</li>` : null}</ul>
   </section>`;
 }
 
@@ -59,7 +61,7 @@ function PetaKelas({ info, smt }) {
   return html`<div class="slb-peta" style=${`--n:${kelas.length}`} role="table" aria-label="Silabus semua kelas">
     <div class="slb-pr kepala" role="row"><span role="columnheader">Mapel</span>${kelas.map(k => html`<b role="columnheader">${k}</b>`)}</div>
     ${mapel.map(m => html`<div class="slb-pr" role="row"><span role="rowheader">${m.nama}</span>${kelas.map(k => { const x = info.find(i => i.mapel === m.id && i.kelas === k); if (!x) return html`<i role="cell"></i>`;
-      const p = x.p, s = SEL[p.status], [t, nada] = s || [p.pct + "%", p.tertinggal ? "merah" : "hijau"], ket = p.status === "disetujui" ? (p.tertinggal ? `telat ${p.tertinggal}` : "disetujui") : p.total ? `${p.total} materi` : "";
+      const p = x.p, s = SEL[p.status], [t, nada] = s || [p.pct + "%", p.tertinggal ? "merah" : "hijau"], ket = p.status === "disetujui" ? `${p.selesai}/${p.total}` : p.total ? `${p.total} materi` : "";
       return html`<button type="button" role="cell" class=${"slb-sel " + (p.status === "belum" ? "belum" : nada)} aria-label=${`${m.nama} kelas ${k}: ${kataProgres(p)[0]}`} onClick=${() => nav.go("silabusEdit", { mapel: m.id, kelas: k, smt })}><b>${t}</b>${ket ? html`<small>${ket}</small>` : null}</button>`; })}</div>`)}</div>`;
 }
 export function SilabusDaftar({ mapel }) {
@@ -74,7 +76,7 @@ export function SilabusDaftar({ mapel }) {
         ${periksa.length ? html`<${Card} title="Perlu Anda periksa" right=${html`<${Pill} t=${periksa.length} tone="gold" />`}><div class="slb-list">${periksa.map(x => { const g = guruPasangan(x);
           return html`<${ProgresMini} smt=${smt} mapel=${x.mapel} kelas=${x.kelas} judul=${`${namaMapel(x.mapel)} kelas ${x.kelas}`} sub=${g ? g.pendek : ""} onClick=${() => buka(x)} />`; })}</div></${Card}>` : null}
         ${saya.length ? html`<${Card} title="Kelas yang Anda ajar"><div class="slb-list">${saya.map(x => html`<${ProgresMini} smt=${smt} mapel=${x.mapel} kelas=${x.kelas} judul=${`${mapel ? "Kelas" : namaMapel(x.mapel) + " kelas"} ${x.kelas}`} onClick=${() => buka(x)} />`)}</div></${Card}>` : null}</div>` : null}
-      ${pantau.length ? html`<${Card} title="Semua kelas" right=${html`<small>${setuju} dari ${pantau.length} disetujui</small>`}><${PetaKelas} info=${pantau} smt=${smt} /><p class="slb-kaki">Angka persen = materi yang sudah tuntas menurut jurnal. Ketuk kotak untuk membuka silabusnya.</p></${Card}>` : null}
+      ${pantau.length ? html`<${Card} title="Semua kelas" right=${html`<small>${setuju} dari ${pantau.length} disetujui</small>`}><${PetaKelas} info=${pantau} smt=${smt} /><p class="slb-kaki">Persen = materi yang sudah tuntas. Merah = tertinggal dari rencana. Ketuk kotak untuk membuka silabusnya.</p></${Card}>` : null}
       ${!saya.length && !pantau.length ? html`<${Card}><${Empty} t="Belum ada mapel yang Anda ampu atau pantau." icon="file" /></${Card}>` : null}
     </div>`;
 }
@@ -86,6 +88,11 @@ function Alur({ status }) {
   return html`<ol class="slb-alur">${LANGKAH.map((t, i) => html`<li class=${i < ke ? "ok" : i === ke ? "kini" : ""} aria-current=${i === ke ? "step" : null}><i>${i < ke ? html`<${Icon} n="check" s=${14} w=${3} />` : i + 1}</i><span>${t}</span></li>`)}</ol>`;
 }
 const MulaiDari = ({ ic, t, d, onClick }) => html`<button type="button" class="slb-mulai" onClick=${onClick}><span><${Icon} n=${ic} s=${20} /></span><span><b>${t}</b><small>${d}</small></span><${Icon} n="right" s=${18} /></button>`;
+
+const Panduan = ({ setuju }) => html`<ol class="slb-pandu" aria-label="Cara menyusun silabus">
+  <li><b>Masukkan materinya</b><span>Cukup judul materi satu semester. Bab dan tujuan boleh kosong.</span></li>
+  <li><b>Periksa pekannya</b><span>Ketuk materi yang butuh lebih dari 1 pertemuan, lalu ubah jumlahnya.</span></li>
+  <li><b>${setuju ? "Setujui silabusnya" : "Ajukan ke Wadir Kurikulum"}</b><span>Setelah disetujui, tinggal pilih materinya saat mengisi jurnal.</span></li></ol>`;
 
 // garis waktu: pekan (tanggal asli) → materi yang mulai pada pekan itu; pekan libur ditulis namanya
 function susunPekan(p) {
@@ -104,7 +111,7 @@ function GarisWaktu({ p, boleh, onPilih }) {
         ${!x.isi ? html`<p>${x.lanjut.length ? "Melanjutkan " + x.lanjut.join(", ") : "Tidak ada materi baru. Bisa dipakai mengulang."}</p>` : html`<div class="slb-isi">${x.isi.map(({ b, i, j }) => { const ok = p.tuntas.has(b.id), telat = p.telat.has(b.id), skt = !ok && p.pernah.has(b.id), T = boleh ? "button" : "div";
           return html`<${T} class=${"slb-m " + (ok ? "ok" : telat ? "telat" : skt ? "sebagian" : "")} onClick=${boleh ? () => onPilih(b, i) : null}>
             <i>${ok ? html`<${Icon} n="check" s=${15} w=${3} />` : i + 1}</i><span>${b.bab ? html`<small>${b.bab}</small>` : null}<b>${b.materi}</b>${b.tujuan ? html`<em>${b.tujuan}</em>` : null}
-              <small class="slb-jp">${b.jp || 1} pertemuan${ok ? "" : telat ? ", terlewat dari rencana" : skt ? ", baru sebagian" : ""}</small></span>${boleh ? html`<${Icon} n="edit" s=${17} />` : null}</${T}>`; })}</div>`}</li>`)}</ol>`;
+              <small class="slb-jp">${b.jp || 1} pertemuan${ok ? "" : telat ? ", tertinggal dari rencana" : skt ? ", baru sebagian" : ""}</small></span>${boleh ? html`<${Icon} n="edit" s=${17} />` : null}</${T}>`; })}</div>`}</li>`)}</ol>`;
 }
 
 export function SilabusEdit({ mapel, kelas, smt: s0 }) {
@@ -138,7 +145,7 @@ export function SilabusEdit({ mapel, kelas, smt: s0 }) {
   const wa = status === "revisi" && setuju && !sendiri && g && L.waNomor(g.hp) ? () => bukaWaWali(g.hp, kiriman(`Afwan ${g.pendek}, silabus *${nm}* semester ${semesterInfo(smt).nama} perlu sedikit perbaikan:\n\n${cat ? cat.teks : ""}\n\nSilakan dibuka di aplikasi MuawanahQu, menu Silabus.`))
     : status === "diajukan" && sendiri && !setuju && wadir && L.waNomor(wadir.hp) ? () => bukaWaWali(wadir.hp, kiriman(`Afwan ${wadir.pendek}, silabus *${nm}* semester ${semesterInfo(smt).nama} sudah saya ajukan di aplikasi MuawanahQu. Mohon diperiksa.`)) : null;
   const ket = { belum: boleh ? "" : "Guru pengampu belum menyusun silabus semester ini.",
-    draf: boleh ? "Tersimpan otomatis setiap kali diubah. Ajukan bila materinya sudah lengkap." : "Guru masih menyusun silabus ini.",
+    draf: boleh ? `Tersimpan otomatis. Ketuk materi untuk mengubah pekan atau jumlah pertemuannya. Bila sudah lengkap, ${setuju ? "setujui silabusnya" : "ajukan"} lewat tombol di bawah.` : "Guru masih menyusun silabus ini.",
     revisi: sendiri ? "Perbaiki sesuai catatan di bawah, lalu ajukan lagi." : "Menunggu perbaikan dari guru.",
     diajukan: setuju ? `Periksa urutan materi dan jumlah pertemuannya, lalu setujui atau minta revisi.` : "Sudah diajukan. Menunggu diperiksa Wadir Kurikulum.",
     disetujui: `${acc ? `Disetujui ${acc.pendek}, ${L.fmtTgl(L.ymd(new Date(ex.setuju.ts)), false)}. ` : ""}Pilih materinya saat mengisi jurnal, kemajuannya terhitung sendiri.` }[status];
@@ -149,18 +156,20 @@ export function SilabusEdit({ mapel, kelas, smt: s0 }) {
   const cara = tutup => html`<${MulaiDari} ic="edit" t="Ketik satu per satu" d="Tulis materi, jumlah pertemuan, dan tujuannya" onClick=${() => { tutup(); setEd(butirBaru()); }} />
     <${MulaiDari} ic="clipboard" t="Tempel dari Excel atau Word" d="Satu baris menjadi satu materi" onClick=${() => { tutup(); setTempel({ teks: "", mode: "tambah" }); }} />
     <${MulaiDari} ic="layers" t="Salin dari kelas lain" d=${`Silabus ${namaMapel(mapel)} yang sudah ada`} onClick=${() => { tutup(); setSalin(true); }} />`;
+  // panduan untuk guru yang belum pernah menyusun silabus; hilang sendiri setelah silabus pertamanya ada
+  const pertama = sendiri && !all("silabus").some(d => (d.butir || []).length && (d.dibuat || d.oleh) === st.id);
   const tetapkan = bt.some(b => b.pekan);
   return html`<${SubHeader} title=${nm} sub=${g ? g.pendek : "Belum ada pengampu"}><${PilihSemester} value=${smt} onChange=${setSmt} /></${SubHeader}>
     <div class=${"wrap slb" + (bt.length ? "" : " kosong")}>
       <div class="slb-kiri">
         ${bt.length ? html`<${PitaSemester} p=${p} />` : null}
-        <section class="slb-status"><${Alur} status=${status} />${ket ? html`<p>${ket}</p>` : null}
+        ${pertama && !bt.length ? null : html`<section class="slb-status"><${Alur} status=${status} />${ket ? html`<p>${ket}</p>` : null}
           ${cat && (status === "revisi" || status === "diajukan") ? html`<blockquote class="slb-cat"><b>Catatan ${pencatat ? pencatat.pendek : "revisi"}</b><p>${cat.teks}</p></blockquote>` : null}
           ${wa ? html`<${Btn} kind="ghost" icon="chat" onClick=${wa}>Kabari lewat WhatsApp</${Btn}>` : null}
-          ${setuju && !sendiri && status === "disetujui" ? html`<button type="button" class="link" onClick=${() => setRev("")}>Minta revisi</button>` : null}</section>
+          ${setuju && !sendiri && status === "disetujui" ? html`<button type="button" class="link" onClick=${() => setRev("")}>Minta revisi</button>` : null}</section>`}
       </div>
       <div class="slb-kanan">
-        ${!bt.length ? (boleh ? html`<section class="slb-awal"><h2>Mulai menyusun materi</h2><p>Ada ${p.temu} pertemuan di semester ${semesterInfo(smt).nama}, libur Kalender sudah dikurangi. Materi dibagi ke pekannya otomatis.</p>${cara(() => {})}</section>` : html`<${Card}><${Empty} t="Belum ada materi." icon="file" /></${Card}>`)
+        ${!bt.length ? (boleh ? html`<section class="slb-awal"><h2>Mulai menyusun materi</h2><p>Ada ${p.temu} pertemuan di semester ${semesterInfo(smt).nama}, libur Kalender sudah dikurangi. Materi dibagi ke pekannya otomatis.</p>${pertama ? html`<${Panduan} setuju=${setuju} />` : null}${pertama ? html`<h3>Pilih cara memasukkan materi</h3>` : null}${cara(() => {})}</section>` : html`<${Card}><${Empty} t="Belum ada materi." icon="file" /></${Card}>`)
         : html`<div class="slb-judul"><div><h2>Rencana materi</h2><small>${bt.length} materi, butuh ${p.jp} dari ${p.temu} pertemuan</small></div>${boleh ? html`<button type="button" onClick=${() => setTambah(true)}><${Icon} n="plus" s=${18} w=${2.4} /> Tambah</button>` : null}</div>
           ${p.jp > p.temu ? html`<p class="slb-awas"><${Icon} n="alert" s=${17} /><span>Materi membutuhkan ${p.jp} pertemuan, padahal hanya ada ${p.temu}. Gabungkan atau kurangi sebagian.</span></p>` : null}
           ${p.luar >= 2 ? html`<p class="slb-awas"><${Icon} n="info" s=${17} /><span>${p.luar} jurnal berisi materi yang tidak ada di silabus, jadi belum ikut dihitung.</span></p>` : null}
@@ -204,7 +213,7 @@ export function PilihButir({ sil, mapel, kelas, tgl, pilih, onPilih }) {
   const tog = b => { const o = { ...pilih }; if (o[b.id]) delete o[b.id]; else o[b.id] = (p.kali.get(b.id) || 0) + 1 < (Number(b.jp) || 1) ? "sebagian" : "tuntas"; onPilih(o); };
   return html`<div class="slb-pilih">${tampil.map(b => { const on = pilih[b.id], t = p.tuntas.has(b.id), n = p.kali.get(b.id) || 0;
       return html`<div class=${"slb-pb" + (on ? " on" : "")}><button type="button" aria-pressed=${!!on} onClick=${() => tog(b)}><i>${on ? html`<${Icon} n="check" s=${15} w=${3} />` : null}</i><span>${b.bab ? html`<small>${b.bab}</small>` : null}<b>${b.materi}</b>${t && !on ? html`<small>Sudah tuntas</small>` : n && !on ? html`<small>Sudah ${n} dari ${b.jp || 1} pertemuan</small>` : null}</span></button>
-        ${on ? html`<${Seg} small items=${CAPAI} value=${on} onChange=${v => onPilih({ ...pilih, [b.id]: v })} />` : null}</div>`; })}
+        ${on ? html`<${Seg} small items=${CAPAI} value=${on} onChange=${v => onPilih({ ...pilih, [b.id]: v })} /><p class="slb-arti" role="status">${ARTI_CAPAI[on]}</p>` : null}</div>`; })}
     ${sisa > 0 || semua ? html`<button type="button" class="link slb-ulang" onClick=${() => setSemua(!semua)}>${semua ? "Tampilkan yang dekat saja" : `Pilih materi lain (${sisa})`}</button>` : null}</div>`;
 }
 export const susunMateri = (butir, pilih, lain) => [...butir.filter(b => pilih.includes(b.id)).map(b => b.materi), ...(lain && lain.trim() ? [lain.trim()] : [])].join("; ");

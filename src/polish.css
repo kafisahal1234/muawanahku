@@ -9268,3 +9268,11 @@ html[data-tema=gelap] .slb-sel.emas{background:#D9A93C;color:#241900}
 .slb-sel{min-height:68px}.slb-sel b{font-size:16px}.slb-sel small{font-size:12.5px}.slb-pr>span{font-size:14.5px}
 button.slb-m:hover,.slb-mulai:hover{border-color:#8FB3A1}
 }
+/* v22.8 Silabus: panduan pertama kali dan arti pilihan di jurnal */
+.slb-pandu{margin:0 0 18px;padding:0;list-style:none;counter-reset:pd}
+.slb-pandu li{position:relative;min-height:28px;padding:0 0 14px 42px;counter-increment:pd;color:var(--ink)}
+.slb-pandu li:before{content:counter(pd);position:absolute;top:0;left:0;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--k-lem);color:var(--k-aks);font-size:14px;font-weight:700}
+.slb-pandu li:not(:last-child):after{content:"";position:absolute;top:32px;bottom:4px;left:13px;width:2px;background:var(--line)}
+.slb-pandu b{display:block;padding-top:3px;font-size:15px;line-height:1.4}.slb-pandu span{display:block;font-size:14px;line-height:1.5;color:var(--mut)}
+.slb-awal h3{margin:0 0 10px;font-size:15px;color:var(--ink)}
+.slb-arti{margin:0 12px 11px;font-size:13px;line-height:1.45;color:var(--ink)}
