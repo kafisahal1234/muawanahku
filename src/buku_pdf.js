@@ -15,7 +15,7 @@ import { S, put, toast, uid } from "./store.js";
 import { me } from "./common.js";
 import { unggahBesar, hapusBerkas } from "./cloud.js";
 import { muatPDF } from "./berkas.js";
-import { tambahXP, simpanSkor, PetaMakhraj, VideoDaftar, subHuruf, KREDIT_PETA } from "./tajwid_alat.js";
+import { tambahXP, simpanSkor, diamkan, PetaMakhraj, VideoDaftar, subHuruf, KREDIT_PETA } from "./tajwid_alat.js";
 import { PosisiHuruf } from "./tajwid_gambar.js";
 import { Kepala } from "./tajwid_game.js";
 import { RakEbook, LanjutEbook, bukaEbook } from "./ebook.js"; // v10.1
@@ -229,6 +229,7 @@ export function BukuLatihan({ mode }) {
     if (ok) { setSkor(n => n + 1); tambahXP(10); } else setSalah(l => [...l, q.h]); };
   const lanjut = () => { const n = i + 1; setJawab(null); setI(n);
     if (n >= soal.length) { simpanSkor(md, skor, soal.length); if (skor === soal.length) tambahXP(30); } };
+  useEffect(() => () => diamkan(), []);
   const label = v => md === "makhraj" ? MAKHRAJ[v][0] : namaHuruf(v);
   return html`<div class="tja fq tj bt bl"><${Kepala} judul=${JUDUL_LATIH[md]} sub=${selesai ? "Hasil latihan" : `Soal ${i + 1} dari ${soal.length}`} />
     <div class="wrap">

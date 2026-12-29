@@ -128,16 +128,4 @@ for (const [r, l] of Object.entries(cand)) {
   soal[r] = pilih.map(c => [c[0], c[1], c[2].sort((p, q) => p[0] - q[0] || p[1] - q[1])]);
 }
 writeFileSync(new URL("../../src/tajwid_soal.js", import.meta.url), "// dibuat otomatis oleh tools/tajwid/contoh.mjs — jangan diubah tangan\nexport const SOAL = " + JSON.stringify(soal) + ";\n");
-// Peta mulut (src/tajwid_mulut.js): HURUF_CONTOH = satu ayat pendek untuk tiap pasangan hukum + huruf sesudahnya;
-// SOAL_MULUT = [hukum, huruf, surah, ayat, tanda], ayat 3 sampai 8 kata yang nun mati/tanwin dan huruf sesudahnya beda kata.
-const HRF = /[ء-غف-ي]/, bersihHuruf = z => (/[اأإآؤئ]/.test(z) ? "ء" : z), hurufnya = {}, mulut = [];
-const sesudahnya = c => { const ay = kelompok(data.a[c[0] - 1][c[1] - 1]), l = c[2].map(([g, a, b]) => [...ay[g]].slice(a, b).join("")).join("").split("").filter(z => HRF.test(z)); return bersihHuruf(l[l.length - 1]); };
-const NUN = ["izhar-halqi", "idgham-bighunnah", "idgham-bilaghunnah", "iqlab", "ikhfa"];
-for (const h of [...NUN, "izhar-syafawi", "idgham-mimi", "ikhfa-syafawi", "lam-qamariyah", "lam-syamsiyah", "qalqalah-sughra", "qalqalah-kubra"]) {
-  const nilai = c => (c[0] >= 78 ? 0 : c[0] >= 58 ? 100 : c[0] === 1 ? 0 : 200) + Math.min(c[3], 40) + (NUN.includes(h) && c[2].length < 2 ? 60 : 0), o = (hurufnya[h] = {}), hit = {};
-  for (const c of cand[h].slice().sort((x, y) => nilai(x) - nilai(y) || x[0] - y[0])) {
-    const z = sesudahnya(c); if (!o[z]) o[z] = [c[0], c[1], c[2]];
-    if (NUN.includes(h) && c[0] >= 58 && c[3] >= 3 && c[3] <= 8 && c[2].length === 2 && c[2][1][0] === c[2][0][0] + 1 && (hit[z] = hit[z] || 0) < 2 && !mulut.some(m => m[2] === c[0] && m[3] === c[1])) { hit[z]++; mulut.push([h, z, c[0], c[1], c[2]]); }
-  }
-}
-writeFileSync(new URL("../../src/tajwid_huruf.js", import.meta.url), "// dibuat otomatis oleh tools/tajwid/contoh.mjs — jangan diubah tangan\nexport const HURUF_CONTOH = " + JSON.stringify(hurufnya) + ";\nexport const SOAL_MULUT = " + JSON.stringify(mulut) + ";\n");
+
