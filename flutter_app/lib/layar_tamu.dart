@@ -409,7 +409,7 @@ class _LayarUtamaTamuState extends State<LayarUtamaTamu> {
       ]);
 
   List<Widget> _pengaturan() {
-    Widget b(IconData i, String t, VoidCallback ketuk, [String? nilai]) => BarisDaftar(ikon: i, judul: t, ket: nilai, kanan: const Icon(Icons.chevron_right, color: Warna.redup), ketuk: ketuk);
+    Widget b(IconData i, String t, VoidCallback ketuk, [String? nilai]) => BarisDaftar(ikon: i, judul: t, ket: nilai, ketuk: ketuk);
     return [
       _kepala('Pengaturan'),
       Padding(

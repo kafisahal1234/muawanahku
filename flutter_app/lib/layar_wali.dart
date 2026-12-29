@@ -633,7 +633,7 @@ class LayarIzinWali extends StatelessWidget {
             ]),
             Kartu(judul: 'Riwayat izin', anak: [
               if (iz.isEmpty) const Text('Belum pernah izin.', style: TextStyle(fontSize: 14, color: Warna.redup)),
-              for (final i in iz) BarisDaftar(judul: i['jenis'] == 'Skorsing' ? 'Skorsing' : 'Izin ${'${i['jenis']}'.toLowerCase()}', ket: '${L.fmtDT(i['keluar'])} sampai ${L.fmtDT(i['kembali'])}${ada(i['alasan']) ? '\n${i['alasan']}' : ''}', kanan: Pil(i['status'] != 'aktif' ? 'Sudah kembali' : L.terlambat(i) ? 'Terlambat' : 'Berlangsung', nada: i['status'] != 'aktif' ? 'green' : L.terlambat(i) ? 'red' : 'gold'), ketuk: () => buka<void>(context, LayarIzinSantri(id: '${i['id']}'))),
+              for (final i in iz) BarisDaftar(judul: i['jenis'] == 'Skorsing' ? 'Skorsing' : 'Izin ${'${i['jenis'] ?? 'pulang'}'.toLowerCase()}', ket: '${L.fmtDT(i['keluar'])} sampai ${L.fmtDT(i['kembali'])}${ada(i['alasan']) ? '\n${i['alasan']}' : ''}', kanan: Pil(i['status'] != 'aktif' ? 'Sudah kembali' : L.terlambat(i) ? 'Terlambat' : 'Berlangsung', nada: i['status'] != 'aktif' ? 'green' : L.terlambat(i) ? 'red' : 'gold'), ketuk: () => buka<void>(context, LayarIzinSantri(id: '${i['id']}'))),
             ]),
             Kartu(judul: 'Kedisiplinan', kanan: Pil(bap.isEmpty ? 'Bersih' : '${L.poinBap(s['id'])} poin', nada: bap.isEmpty ? 'green' : 'red'), anak: [
               if (bap.isEmpty) const Text('Tidak ada catatan pelanggaran. Semoga ananda istiqamah.', style: TextStyle(fontSize: 14, height: 1.5, color: Warna.redup)),

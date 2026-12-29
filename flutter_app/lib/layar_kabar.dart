@@ -903,7 +903,7 @@ class _LayarAktivitasKabarState extends State<LayarAktivitasKabar> {
           Widget sekat(String t) => Padding(padding: const EdgeInsets.only(top: 12, bottom: 2), child: Text(t, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)));
           return ListView(physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.fromLTRB(14, 12, 14, 24), children: [
             PilihPil(isi: const [('saya', 'Untuk Anda'), ('semua', 'Semua kabar')], nilai: semua ? 'semua' : 'saya', pilih: (v) => setState(() => semua = v == 'semua')),
-            if (KabarData.pengurus) BarisDaftar(judul: 'Laporan konten', ket: 'Komentar dan story yang dilaporkan', ikon: Icons.flag_outlined, kanan: const Icon(Icons.chevron_right, color: Warna.redup), ketuk: () => buka<void>(context, const LayarLaporanKonten())),
+            if (KabarData.pengurus) BarisDaftar(judul: 'Laporan konten', ket: 'Komentar dan story yang dilaporkan', ikon: Icons.flag_outlined, ketuk: () => buka<void>(context, const LayarLaporanKonten())),
             if (l.isEmpty) Keadaan(semua ? 'Belum ada aktivitas. Barakallah dan komentar 14 hari terakhir tampil di sini.' : 'Belum ada aktivitas untuk Anda. Balasan dan suka pada komentar atau story Anda tampil di sini.', ikon: Icons.favorite_border),
             if (baru.isNotEmpty) sekat('Baru'),
             for (final a in baru) baris(a),
