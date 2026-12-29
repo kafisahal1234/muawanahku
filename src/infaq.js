@@ -71,7 +71,7 @@ export function Infaq() {
 const LOKAL = typeof location !== "undefined" && /^(localhost|127\.0\.0\.1|)$/.test(location.hostname);
 export function KartuInfaq() {
   if (!infaqTampil()) return null;
-  return html`<button type="button" class="inf-banner" onClick=${() => nav.go("infaq")}><span class="inf-bt"><b>Yuk, infaq untuk MuawanahQu</b><small>Biaya server, perbaikan, dan fitur baru</small><i>Mulai ${rp(MIN)}</i></span><img src="tamu/banner-infaq.webp" width="450" height="396" alt="" decoding="async" /></button>`;
+  return html`<div class="inf-sek"><button type="button" class="inf-banner" onClick=${() => nav.go("infaq")}><span class="inf-bt"><b>Milik kita bersama, mari jaga bersama</b><small>Yuk, infaq untuk MuawanahQu</small><i>Mulai ${rp(MIN)}</i></span><img src="tamu/banner-infaq.webp" width="450" height="396" alt="" decoding="async" /></button></div>`;
 }
 // ---------- infaq terbaru: mk_infaqTampil/<id> {nama, jml, ts}, ditulis Admin saat uangnya ditandai masuk (infaq_admin.js); untuk ustadz, wali, dan tamu ----------
 export const TANPA_NAMA = "Hamba Allah";
@@ -112,7 +112,7 @@ function Ajakan() {
     return () => clearTimeout(w);
   }, [boleh, t]);
   if (!buka) return null; const tutup = () => setBuka(false);
-  return html`<${Sheet} open=${true} title="Bantu pengembangan MuawanahQu" onClose=${tutup}><div class="inf-ajak"><span class="inf-ic"><${Icon} n="heart" s=${28} /></span>
-    <p>Untuk biaya server, perbaikan, dan fitur baru. Insyaallah jadi amal jariyah.</p>
+  return html`<${Sheet} open=${true} title="MuawanahQu milik kita bersama" onClose=${tutup}><div class="inf-ajak"><span class="inf-ic"><${Icon} n="heart" s=${28} /></span>
+    <p>Kita pakai bersama, mari kita jaga bersama. Sedikit dari Anda, insyaallah jadi amal jariyah.</p>
     <${Btn} onClick=${() => { tutup(); nav.go("infaq"); }}>Infaq sekarang</${Btn}><button type="button" class="link inf-ganti" onClick=${tutup}>Nanti saja</button></div></${Sheet}>`;
 }
