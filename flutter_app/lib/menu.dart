@@ -14,7 +14,7 @@ class Menu {
   final String label, ikon, warna;
 }
 
-const _ibadah = ['Al-Qur\'an', 'Terjemah & Tafsir', 'Dzikir & Doa', 'Jadwal Sholat', 'Tajwid & Iqra', 'Fiqih & Kitab', 'Artikel Islami', 'Video Islami', 'Games Islami'];
+const _ibadah = ['Al-Qur\'an', 'Terjemah & Tafsir', 'Dzikir & Doa', 'Jadwal Sholat', 'Tajwid & Iqra', 'Fiqih & Kitab', 'Kamus Bahasa', 'Artikel Islami', 'Video Islami', 'Games Islami'];
 const _pondok = ['Tim', 'Data Alumni', 'Info Pondok'];
 
 // Beda yang disengaja dari web (keputusan pemilik, 28 Des 2026): Admin hanya administrasi, tidak lagi ikut memegang
@@ -28,6 +28,7 @@ List<Menu> menuStaf(List<String> r, bool mengajar, {List<String> mapel = const [
   add('jamI', 'Jadwal Sholat', 'teal');
   add('tajwidI', 'Tajwid & Iqra', 'teal');
   add('fiqihI', 'Fiqih & Kitab', 'teal');
+  add('kamusI', 'Kamus Bahasa', 'coral');
   if (r.contains('yayasan') && !r.contains('mudir')) {
     add('bookopen', 'Tahfidz', 'emerald');
     add('calendar', 'Kurikulum', 'orange');
@@ -88,7 +89,7 @@ List<Menu> menuStaf(List<String> r, bool mengajar, {List<String> mapel = const [
 
 List<Menu> menuWali() => const [
       Menu('Al-Qur\'an', 'quranI', 'teal'), Menu('Izin', 'pintu', 'orange'), Menu('Games Islami', 'bintang', 'gold'),
-      Menu('Dzikir & Doa', 'doaI', 'teal'), Menu('Tajwid & Iqra', 'tajwidI', 'teal'), Menu('Fiqih & Kitab', 'fiqihI', 'teal'),
+      Menu('Dzikir & Doa', 'doaI', 'teal'), Menu('Tajwid & Iqra', 'tajwidI', 'teal'), Menu('Fiqih & Kitab', 'fiqihI', 'teal'), Menu('Kamus Bahasa', 'kamusI', 'coral'),
       Menu('Jadwal Sholat', 'jamI', 'teal'), Menu('Tafsir', 'tafsirI', 'teal'), Menu('Artikel', 'artikelI', 'teal'), Menu('Video', 'videoI', 'teal'),
     ];
 

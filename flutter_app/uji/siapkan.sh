@@ -52,6 +52,12 @@ python3 -c "
 from fontTools.ttLib import TTFont
 for a,b in (('400','naskh'),('700','naskh-700')):
     f=TTFont('../aset_huruf/naskh-'+a+'.woff2'); assert 0x633 in f.getBestCmap(); f.flavor=None; f.save('assets/huruf/'+b+'.ttf')"
+# Baloo 2 untuk menu Kamus Bahasa: satu berkas berbagai tebal dipecah menjadi tiga.
+python3 -c "
+from fontTools.ttLib import TTFont
+from fontTools.varLib.instancer import instantiateVariableFont
+for w in (500,700,800):
+    f=instantiateVariableFont(TTFont('../aset_huruf/baloo2-latin.woff2'),{'wght':w}); f.flavor=None; f.save('assets/huruf/baloo-'+str(w)+'.ttf')"
 U=$(curl -fsS "https://fonts.googleapis.com/css?family=Anton:400" | grep -o 'https://fonts.gstatic.com/[^)]*\.ttf' | head -1)
 curl -fsS "$U" -o assets/huruf/anton.ttf
 # iPhone: memilih gambar bukti infaq perlu keterangan izin.

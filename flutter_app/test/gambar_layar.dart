@@ -14,7 +14,9 @@ import 'package:muawanahqu/data.dart';
 import 'package:muawanahqu/fiqih.dart';
 import 'package:muawanahqu/hp.dart';
 import 'package:muawanahqu/layar.dart';
+import 'package:muawanahqu/kamus_bahasa.dart';
 import 'package:muawanahqu/layar_absen.dart';
+import 'package:muawanahqu/layar_bahasa.dart' show LayarBahasa;
 import 'package:muawanahqu/layar_laporan.dart';
 import 'package:muawanahqu/layar_kesantrian.dart';
 import 'package:muawanahqu/layar_asrama.dart';
@@ -162,6 +164,25 @@ void main() {
       testWidgets('$n$g', (t) {
         Data.aktif = id == null ? null : _staf(d, id);
         return potret(t, '$n$g', w(), gelap: gelap, gulir: const [600]);
+      });
+    }
+    for (final (n, tulis, ketuk) in const [
+      ('awal', null, null), ('cari', 'pin', null), ('kata_pintu', 'pintu', 'kata-utama'), ('kata_quran', 'matahari', 'kata-utama'), ('kata_kerja', 'bangun tidur', 'kata-utama'),
+      ('daftar', null, 'semua-kata'), ('ruang_pondok', null, 'tempat-pondok'), ('ruang_rumah', null, 'tempat-rumah'), ('ruang_kantor', null, 'tempat-kantor'),
+      ('kelompok_quran', null, 'kumpul-quran'), ('kelompok_angka', null, 'kumpul-angka'),
+    ]) {
+      testWidgets('kamus-$n$g', (t) async {
+        await t.runAsync(KamusBahasa.muat);
+        await potret(t, 'kamus-$n$g', const LayarBahasa(), gelap: gelap, gulir: n == 'awal' ? const [600] : const [], siapkan: () async {
+          if (tulis != null) await t.enterText(find.byKey(const Key('cari-kata')), tulis);
+          await t.pump(const Duration(milliseconds: 300));
+          if (ketuk == null) return;
+          if (ketuk.startsWith('kumpul')) await t.dragFrom(const Offset(200, 700), const Offset(0, -500));
+          await t.pump(const Duration(milliseconds: 300));
+          await t.ensureVisible(find.byKey(Key(ketuk)));
+          await t.pump(const Duration(milliseconds: 300));
+          await t.tap(find.byKey(Key(ketuk)));
+        });
       });
     }
     for (final (tab, n) in const [('Cari', 'cari'), ('Kabar', 'kabar'), ('Riwayat', 'riwayat'), ('Akun', 'akun')]) {
