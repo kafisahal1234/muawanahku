@@ -1,6 +1,10 @@
 // Data Master bagian tamu & aplikasi: poster tamu, slogan, daftar tamu, ulasan, data infaq, pantauan, riwayat perubahan,
 // dan laporan konten (src/beranda_atur.js, slogan.js, tamu_admin.js, ulasan.js, infaq_admin.js, pantauan_aplikasi.js, s_koreksi.js, lapor_isi.js).
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:cloud_firestore/cloud_firestore.dart' show FieldValue;
+import 'package:video_player/video_player.dart';
 
 import 'alat_layar.dart';
 import 'bagian.dart';
@@ -9,8 +13,11 @@ import 'gaya.dart';
 import 'infaq.dart' show rupiah;
 import 'infaq_kabar.dart' show LayarInfaqPakai;
 import 'kesantrian.dart' show bukaWa, waNomor;
+import 'layar_bap.dart' show isiGambar;
+import 'layar_info.dart' show ambilGambar;
 import 'layar_profil.dart';
 import 'material.dart';
+import 'pilih_berkas.dart';
 import 'riwayat.dart';
 import 'tahfidz.dart' show idBaru;
 import 'tema.dart';
@@ -91,13 +98,68 @@ class LayarPosterTamu extends StatelessWidget {
         'ts': DateTime.now().millisecondsSinceEpoch,
       };
 
+  /// Gambar JPEG yang dikecilkan, atau video MP4 pendek (kecilkan & bacaVideo di src/beranda_atur.js).
+  Future<String?> _media(BuildContext c, bool video) async {
+    if (!video) return ambilGambar(c, 'Gambar poster');
+    try {
+      final b = await PilihBerkas.ambil('mp4');
+      if (b == null || !c.mounted) return null;
+      if (b.isi.length > maksVideo) {
+        pesan(c, 'Video ${ukuranTeks(b.isi.length)}, terlalu besar. Paling besar ${ukuranTeks(maksVideo)}, sekitar 10 detik tanpa suara.');
+        return null;
+      }
+      final v = VideoPlayerController.file(File(b.jalur));
+      try {
+        await v.initialize();
+        if (v.value.duration.inMilliseconds > maksDetikVideo * 1000 + 500) {
+          if (c.mounted) pesan(c, 'Video ${v.value.duration.inSeconds} detik, terlalu panjang. Paling lama $maksDetikVideo detik.');
+          return null;
+        }
+      } finally {
+        await v.dispose();
+      }
+      return 'data:video/mp4;base64,${base64Encode(b.isi)}';
+    } catch (x) {
+      debugPrint('video poster: $x');
+      if (c.mounted) pesan(c, 'Video tidak bisa diputar. Gunakan MP4.');
+      return null;
+    }
+  }
+
   Future<void> _ubah(BuildContext layar, Dok s) {
-    final f = _isi(s);
-    return lembar<void>(layar, 'Ubah poster', (c, set) {
+    final f = _isi(s), baru = s['id'] == null, id = '${s['id'] ?? idBaru('sl')}';
+    return lembar<void>(layar, baru ? 'Tambah poster' : 'Ubah poster', (c, set) {
       Widget t(String k, String l, int m, {String? contoh}) => IsianTeks(label: l, nilai: '${f[k]}', maks: m, contoh: contoh, ubah: (v) => f[k] = v);
+      final video = f['tipe'] == 'video', gambar = isiGambar(f['foto']);
       return [
+        IsianPilihan(
+          label: 'Jenis',
+          nilai: '${f['tipe']}',
+          isi: [for (final e in _tipePoster.entries) (e.key, e.value, '')],
+          pilih: (v) => set(() {
+            if (v == 'polos' || (v == 'video') != video) f['foto'] = '';
+            f['tipe'] = v;
+          }),
+        ),
+        if (f['tipe'] != 'polos') ...[
+          if (gambar != null) ClipRRect(borderRadius: BorderRadius.circular(14), child: AspectRatio(aspectRatio: 16 / 9, child: Image.memory(gambar, fit: f['mode'] == 'potong' ? BoxFit.cover : BoxFit.contain, gaplessPlayback: true))),
+          const SizedBox(height: 8),
+          TombolUtama(
+            key: const Key('poster-berkas'),
+            teks: video ? (ada(f['foto']) ? 'Ganti video' : 'Pilih video') : (ada(f['foto']) ? 'Ganti gambar' : 'Pilih gambar'),
+            ikon: video ? Icons.movie_outlined : Icons.image_outlined,
+            garis: true,
+            ketuk: () async {
+              final m = await _media(c, video);
+              if (m != null && c.mounted) set(() => f['foto'] = m);
+            },
+          ),
+          Catatan(video ? 'MP4 mendatar 16:9, paling lama $maksDetikVideo detik dan ${ukuranTeks(maksVideo)}, tanpa suara.' : 'Gambar mendatar 16:9 paling pas. Otomatis dikecilkan.'),
+        ],
+        if (f['tipe'] == 'poster' || video) IsianPilihan(label: 'Cara menampilkan', nilai: '${f['mode']}', isi: const [('pas', 'Pas lebar', ''), ('potong', 'Potong tengah', '')], pilih: (v) => set(() => f['mode'] = v)),
         t('kecil', 'Baris kecil (boleh kosong)', 60, contoh: 'Contoh: HR. Bukhari'),
         t('judul', 'Judul (boleh kosong)', 120, contoh: 'Tulisan utama'),
+        t('arab', 'Teks Arab (boleh kosong)', 300),
         t('ket', 'Keterangan (boleh kosong)', 120, contoh: 'Tulisan pendek di bawah judul'),
         t('link', 'Tautan (boleh kosong)', 300, contoh: 'https://…'),
         IsianTanggal(label: 'Mulai tayang', nilai: '${f['mulai']}', ubah: (v) => set(() => f['mulai'] = v)),
@@ -106,13 +168,15 @@ class LayarPosterTamu extends StatelessWidget {
           teks: 'Simpan',
           ketuk: () async {
             final link = '${f['link']}'.trim();
+            if (f['tipe'] != 'polos' && !ada(f['foto'])) return pesan(layar, video ? 'Pilih video dulu.' : 'Pilih gambar dulu.');
+            if (f['tipe'] == 'polos' && !['kecil', 'arab', 'judul', 'ket'].any((k) => '${f[k]}'.trim().isNotEmpty)) return pesan(layar, 'Isi tulisan dulu.');
             if (link.isNotEmpty && !link.startsWith('https://')) return pesan(layar, 'Tautan harus diawali https://');
             if (ada(f['mulai']) && ada(f['akhir']) && '${f['akhir']}'.compareTo('${f['mulai']}') < 0) return pesan(layar, 'Tanggal akhir sebelum tanggal mulai.');
-            if (await simpan(layar, () => Simpan.tulis('slide', '${s['id']}', _isi(s, {...f, 'link': link})), 'Disimpan') && c.mounted) Navigator.pop(c);
+            if (await simpan(layar, () => Simpan.tulis('slide', id, _isi(s, {...f, 'link': link})), baru ? 'Ditambahkan' : 'Disimpan') && c.mounted) Navigator.pop(c);
           },
         ),
-        const SizedBox(height: 8),
-        TombolUtama(
+        if (!baru) const SizedBox(height: 8),
+        if (!baru) TombolUtama(
           teks: 'Hapus poster',
           ikon: Icons.delete_outline,
           garis: true,
@@ -139,6 +203,18 @@ class LayarPosterTamu extends StatelessWidget {
               }, 'Urutan disimpan');
           return [
             const Catatan('Poster di sini tampil di halaman web yang dibuka siapa saja tanpa akun, misalnya poster PSB. Beranda ustadz dan wali tidak berubah.'),
+            if (Data.aktif!.peran.contains('admin'))
+              l.length >= 5
+                  ? const Catatan('Sudah 5 poster (batas). Hapus atau ubah salah satu untuk menggantinya.')
+                  : Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: TombolUtama(
+                        key: const Key('tambah-poster'),
+                        teks: 'Tambah poster',
+                        ikon: Icons.add,
+                        ketuk: () => _ubah(context, {'tipe': 'poster', 'aktif': true, 'urut': l.isEmpty ? 1 : (angka(l.last['urut']) ?? l.length).toInt() + 1}),
+                      ),
+                    ),
             if (l.isEmpty) const Kartu(anak: [Keadaan('Belum ada poster. Tamu melihat poster bawaan: Penerimaan Santri Baru dan Kenali pondok.', ikon: Icons.image_outlined)]),
             for (final (i, s) in l.indexed)
               Kartu(anak: [
@@ -156,7 +232,7 @@ class LayarPosterTamu extends StatelessWidget {
                   Switch.adaptive(value: s['aktif'] == true, onChanged: (v) => simpan(context, () => Simpan.tulis('slide', '${s['id']}', _isi(s, {'aktif': v})), v ? 'Poster ditayangkan' : 'Poster dimatikan')),
                 ]),
               ]),
-            const Catatan('Menambah gambar atau video baru dilakukan lewat web. Halaman tamu ikut berubah setelah aplikasi web dibuka oleh Admin.'),
+            const Catatan('Halaman tamu ikut berubah setelah aplikasi web dibuka oleh Admin.'),
           ];
         },
       );

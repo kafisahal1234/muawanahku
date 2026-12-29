@@ -1,12 +1,15 @@
 // Info Pondok, Pengumuman, Data Alumni, serta saran dan survei wali sisi pimpinan: rapi, hak akses benar, simpanan benar.
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:muawanahqu/data.dart';
 import 'package:muawanahqu/layar_info.dart';
 import 'package:muawanahqu/layar_saran.dart';
+import 'package:muawanahqu/layar_situs.dart' show LayarPosterTamu;
+import 'package:muawanahqu/pilih_berkas.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'quran_test.dart' show jalan, tampil;
@@ -25,7 +28,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     L.tglUji = (j['hasil'] as Map)['hari'] as String;
     Toko.i.isiUji({
-      for (final k in ['log', 'setoran', 'dataAwal', 'dokumenFile', 'arsip', 'kalender']) k: <String, Map<String, dynamic>>{},
+      for (final k in ['log', 'setoran', 'dataAwal', 'dokumenFile', 'arsip', 'kalender', 'slide']) k: <String, Map<String, dynamic>>{},
       ...data,
       'dokumen': {
         'd1': {'judul': 'Tata tertib contoh', 'kategori': 'Aturan santri', 'untuk': 'semua', 'isi': 'TATA TERTIB\nSantri datang tepat waktu\nuntuk sholat berjamaah.\n\n1. Rapi\n2. Bersih\n- Disiplin', 'ts': 1802400000000},
@@ -100,6 +103,39 @@ void main() {
       await tampil(t, w, ukuran: tinggi);
       expect(find.byKey(Key(kunci)), findsNothing, reason: kunci);
     }
+  });
+
+  testWidgets('dokumen PDF dan poster tamu ditambahkan dari HP', (t) async {
+    addTearDown(() => PilihBerkas.uji = null);
+    var isi = Uint8List.fromList(utf8.encode('bukan pdf'));
+    PilihBerkas.uji = (_) async => (nama: 'Jadwal piket.pdf', jalur: '', isi: isi);
+    masuk('khanza', peran: ['admin']);
+    await tampil(t, const LayarUbahDokumen(), ukuran: tinggi);
+    await t.tap(find.byKey(const Key('pdf-dokumen')));
+    await jalan(t);
+    expect(find.text('Jadwal piket.pdf'), findsNothing);
+    isi = Uint8List.fromList(utf8.encode('%PDF-1.4 contoh'));
+    await t.tap(find.byKey(const Key('pdf-dokumen')));
+    await jalan(t);
+    expect(find.text('Jadwal piket.pdf'), findsOneWidget);
+    await t.tap(find.byKey(const Key('simpan-dokumen')));
+    await jalan(t);
+    final d = L.all('dokumen').firstWhere((x) => x['judul'] == 'Jadwal piket');
+    expect((d['namaFile'], d['ukuran'], d['isi']), ('Jadwal piket.pdf', isi.length, ''));
+    expect(L.get('dokumenFile', '${d['id']}')!['file'], 'data:application/pdf;base64,${base64Encode(isi)}');
+
+    await t.pumpWidget(const SizedBox());
+    await tampil(t, const LayarPosterTamu(), ukuran: tinggi);
+    await t.tap(find.byKey(const Key('tambah-poster')));
+    await jalan(t);
+    expect(find.byKey(const Key('poster-berkas')), findsOneWidget);
+    await t.tap(find.text('Simpan'));
+    await jalan(t);
+    expect(L.all('slide'), isEmpty); // gambarnya belum dipilih
+    masuk('yudistira', peran: ['wadir_kesantrian']);
+    await t.pumpWidget(const SizedBox());
+    await tampil(t, const LayarPosterTamu(), ukuran: tinggi);
+    expect(find.byKey(const Key('tambah-poster')), findsNothing);
   });
 
   testWidgets('dokumen, pengumuman, alumni, tanggapan, dan survei tersimpan', (t) async {

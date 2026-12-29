@@ -160,6 +160,20 @@ void main() {
     expect(i.lencana['Tahfidz'], 1);
   });
 
+  test('Beranda: tugas ustadz yang digantikan membuka halaqah dan kelasnya', () {
+    final b = BahanBeranda()
+      ..id = 'g'
+      ..peran = ['guru_tahfidz']
+      ..kini = DateTime.utc(2027, 1, 11, 9)
+      ..halaqah = [{'id': 'h', 'guru': 'g'}, {'id': 'h2', 'guru': 'x'}]
+      ..santri = {'s': {'nama': 'Contoh', 'kelas': '8', 'halaqah': 'h2'}}
+      ..izinGuru = {'i': {'guru': 'x', 'pengganti': 'g', 'tanggal': '2027-01-11'}, 'lama': {'guru': 'x', 'pengganti': 'g', 'tanggal': '2027-01-10'}};
+    List<String> tuju() => [for (final t in susunBeranda(b).tugas) if (t.tujuan.startsWith('ganti')) t.tujuan];
+    expect(tuju(), ['gantiabsen:h2:Shubuh', 'gantiabsen:h2:Dhuha', 'gantihalaqah:h2', 'gantiabsen:h2:Malam']);
+    b.izinGuru = {'i': {'guru': 'x', 'pengganti': 'lain', 'tanggal': '2027-01-11'}};
+    expect(tuju(), isEmpty);
+  });
+
   test('Rencana pekan: target dibagi sisa pekan, juz terlama diulang', () {
     final r = rencanaPekan({'selesai': [30, 29], 'aktif': 28, 'baris': 0}, [], '2027-01-11', '29', {}, null, null)!;
     expect(r.baris % 5, 0);

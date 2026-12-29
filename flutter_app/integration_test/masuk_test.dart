@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:muawanahqu/data.dart';
+import 'package:muawanahqu/data_web.dart' show halaqahBawaan;
+import 'package:muawanahqu/layar_absen.dart';
 import 'package:muawanahqu/layar_cetak.dart';
 import 'package:muawanahqu/layar_hari_ini.dart';
 import 'package:muawanahqu/layar_info.dart';
@@ -564,6 +566,12 @@ void main() {
         expect('${kini[ubah.keys.first]}', '${ubah.values.first}', reason: kol);
       });
     }
+    await bagian('ustadz pengganti', () async {
+      final lain = halaqahBawaan.firstWhere((x) => x['guru'] != 'yudistira');
+      final h = (await Data.muatHalaqah('yudistira', halaqah: '${lain['id']}'))!;
+      expect((h.id, h.idGuru), (lain['id'], 'yudistira'));
+      await lihat(t, '13b-pengganti', LayarTahfidz(idGuru: 'yudistira', namaGuru: 'Contoh', halaqah: h.id));
+    });
     await bagian('catatan rahasia', () async {
       await Simpan.tulis('kinerjaApresiasi', 'uji-ka', {'ke': 'ridho', 'dari': 'yudistira', 'p': 'a1', 'teks': 'Terima kasih', 'ts': 1799620000000});
       await Simpan.tulis('rekapPimpinan', '29_2027-01', {'pondok': '29', 'bulan': '2027-01', 'ts': 1799620000000}, gabung: true);

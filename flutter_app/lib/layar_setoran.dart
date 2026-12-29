@@ -73,12 +73,14 @@ mixin _Muat<W extends StatefulWidget> on State<W> {
   String galat = '';
   bool memuat = true;
   String get idGuru;
+  String? get halaqah => null; // halaqah ustadz yang sedang digantikan
+  String? get santriIni => null;
   void sesudahMuat() {}
 
   Future<void> muat() async {
     try {
-      t = await Data.muatTahfidz(idGuru);
-      galat = t == null ? 'Akun ini belum memegang halaqah. Kalau Anda menggantikan ustadz lain, isi lewat web.' : '';
+      t = await Data.muatTahfidz(idGuru, halaqah: halaqah, sid: santriIni);
+      galat = t == null ? 'Akun ini belum memegang halaqah. Kalau Anda menggantikan ustadz lain, tugasnya ada di Beranda pada Tugas hari ini.' : '';
       if (t != null) sesudahMuat();
     } catch (e) {
       debugPrint('$e');
@@ -107,8 +109,9 @@ mixin _Muat<W extends StatefulWidget> on State<W> {
 }
 
 class DaftarSetor extends StatefulWidget {
-  const DaftarSetor({super.key, required this.jenis, required this.idGuru, required this.namaGuru});
+  const DaftarSetor({super.key, required this.jenis, required this.idGuru, required this.namaGuru, this.halaqah});
   final String jenis, idGuru, namaGuru;
+  final String? halaqah;
 
   @override
   State<DaftarSetor> createState() => _DaftarSetorState();
@@ -118,6 +121,8 @@ class _DaftarSetorState extends State<DaftarSetor> with _Muat<DaftarSetor> {
   String? tanggal;
   @override
   String get idGuru => widget.idGuru;
+  @override
+  String? get halaqah => widget.halaqah;
 
   Future<void> _buka(SantriHafalan s, {int? juz, String? pekan}) async {
     await Navigator.of(context).push(MaterialPageRoute<void>(
@@ -355,6 +360,8 @@ class _InputSetorState extends State<InputSetor> with _Muat<InputSetor> {
 
   @override
   String get idGuru => widget.idGuru;
+  @override
+  String? get santriIni => widget.sid;
 
   Dok? get ed => widget.edit;
 

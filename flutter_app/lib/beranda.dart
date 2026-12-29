@@ -5,7 +5,7 @@ import 'tahfidz.dart';
 
 class Tugas {
   Tugas(this.t, this.s, this.jam, {this.ok = false, this.info = false, required this.tujuan});
-  final String t, s, jam, tujuan; // tujuan: absen:<sesi> | ziyadah | tasmi | <nama layar>
+  final String t, s, jam, tujuan; // tujuan: absen:<sesi> | ziyadah | tasmi | <nama layar> | ganti…: tugas ustadz yang digantikan
   final bool ok, info;
 }
 
@@ -237,17 +237,17 @@ IsiBeranda susunBeranda(BahanBeranda b) {
       final l = anggota('${h['id']}');
       final sesi = sesiAktif(_utc(tgl), pondokHalaqah(h, b.asrama), b.kalender).sesi;
       for (final se in sesi) {
-        out.add(Tugas('Absen halaqah $se', ket, jamSetel(se), ok: b.absenHalaqah.containsKey('${h['id']}_${tgl}_$se'), tujuan: 'Absen halaqah pengganti'));
+        out.add(Tugas('Absen halaqah $se', ket, jamSetel(se), ok: b.absenHalaqah.containsKey('${h['id']}_${tgl}_$se'), tujuan: 'gantiabsen:${h['id']}:$se'));
       }
       if (sesi.isNotEmpty && _hari(tgl) != 6) {
         final belum = l.where((s) => !sudahZiyadah(s)).length;
-        out.add(Tugas('Halaqah ${namaStaf(i['guru'])}', '$ket · ${l.length - belum} dari ${l.length} santri sudah setor', jamSetel('Dhuha'), ok: belum == 0, tujuan: 'Halaqah pengganti'));
+        out.add(Tugas('Halaqah ${namaStaf(i['guru'])}', '$ket · ${l.length - belum} dari ${l.length} santri sudah setor', jamSetel('Dhuha'), ok: belum == 0, tujuan: 'gantihalaqah:${h['id']}'));
       }
     }
     for (final j in jadwal.where((j) => j['guru'] == i['guru'])) {
       final d = b.absenKelas['${j['id']}_$tgl'];
       final ok = '${d?['materi'] ?? ''}'.isNotEmpty;
-      out.add(Tugas(namaKelas(j), '$ket · ${ok ? 'absen & jurnal terisi' : d != null ? 'jurnal belum' : 'belum absen'}', jamBawaan[j['jam']]!.$2, ok: ok, tujuan: 'Absen kelas'));
+      out.add(Tugas(namaKelas(j), '$ket · ${ok ? 'absen & jurnal terisi' : d != null ? 'jurnal belum' : 'belum absen'}', jamBawaan[j['jam']]!.$2, ok: ok, tujuan: '${d != null && !ok ? 'gantijurnal' : 'gantikelas'}:${j['id']}:${j['kelas']}:${j['mapel']}'));
     }
   }
 

@@ -16,6 +16,7 @@ import 'layar_bap.dart' show gambarSimpan;
 import 'layar_profil.dart' show KotakCari;
 import 'layar_tahun.dart' show LayarArsip, LayarArsipRinci, bolehBacaArsip;
 import 'material.dart';
+import 'pilih_berkas.dart';
 import 'pilih_santri.dart';
 import 'tahfidz.dart' show idBaru;
 import 'tema.dart';
@@ -283,14 +284,40 @@ class _LayarUbahDokumenState extends State<LayarUbahDokumen> {
   late final Dok? e = widget.id == null ? null : L.get('dokumen', widget.id!);
   late String judul = '${e?['judul'] ?? ''}', kategori = '${e?['kategori'] ?? kategoriDokumen.first}', untuk = e?['untuk'] == 'semua' ? 'semua' : 'staf', isi = '${e?['isi'] ?? ''}';
 
+  BerkasPilihan? pdf;
+  int isian = 0; // menggambar ulang kotak isian sesudah judul terisi sendiri dari nama berkas
+
+  Future<void> _pilihPdf() async {
+    try {
+      final b = await PilihBerkas.ambil('pdf');
+      if (b == null || !mounted) return;
+      if (b.isi.length < 5 || String.fromCharCodes(b.isi.take(4)) != '%PDF') return pesan(context, 'Pilih berkas PDF.');
+      if (b.isi.length > maksPdf) return pesan(context, 'Berkas ${ukuranTeks(b.isi.length)}, paling besar ${ukuranTeks(maksPdf)}. Perkecil dulu PDF-nya.');
+      setState(() {
+        pdf = b;
+        if (judul.trim().isEmpty) {
+          judul = b.nama.replaceFirst(RegExp(r'\.pdf$', caseSensitive: false), '');
+          isian++;
+        }
+      });
+    } catch (x) {
+      debugPrint('pilih pdf: $x');
+      if (mounted) pesan(context, 'Berkas tidak bisa dibaca.');
+    }
+  }
+
   Future<void> _simpan() async {
     if (judul.trim().isEmpty) return pesan(context, 'Isi judul dokumen.');
-    if (isi.trim().isEmpty && !ada(e?['namaFile'])) return pesan(context, 'Isi teks dokumennya dulu.');
-    final id = widget.id ?? idBaru('dk');
+    if (isi.trim().isEmpty && !ada(e?['namaFile']) && pdf == null) return pesan(context, 'Isi teks dokumen atau pilih berkas PDF.');
+    final id = widget.id ?? idBaru('dk'), b = pdf;
     final ok = await simpan(context, () async {
       // berkas PDF ikut hak baca yang sama dengan keterangannya
-      if (ada(e?['namaFile']) && untuk != e?['untuk']) await Simpan.tulis('dokumenFile', id, {'untuk': untuk}, gabung: true);
-      await Simpan.tulis('dokumen', id, {'judul': judul.trim(), 'kategori': kategori, 'untuk': untuk, 'isi': isi, if (ada(e?['namaFile'])) ...{'namaFile': e!['namaFile'], 'ukuran': e!['ukuran'] ?? 0}, 'oleh': Data.aktif!.id, 'ts': _kini()}, ket: 'Dokumen ${judul.trim()}');
+      if (b != null) {
+        await Simpan.tulis('dokumenFile', id, {'file': 'data:application/pdf;base64,${base64Encode(b.isi)}', 'untuk': untuk});
+      } else if (ada(e?['namaFile']) && untuk != e?['untuk']) {
+        await Simpan.tulis('dokumenFile', id, {'untuk': untuk}, gabung: true);
+      }
+      await Simpan.tulis('dokumen', id, {'judul': judul.trim(), 'kategori': kategori, 'untuk': untuk, 'isi': isi, if (b != null) ...{'namaFile': b.nama.length > 120 ? b.nama.substring(0, 120) : b.nama, 'ukuran': b.isi.length} else if (ada(e?['namaFile'])) ...{'namaFile': e!['namaFile'], 'ukuran': e!['ukuran'] ?? 0}, 'oleh': Data.aktif!.id, 'ts': _kini()}, ket: 'Dokumen ${judul.trim()}');
     }, 'Dokumen disimpan');
     if (ok && mounted) Navigator.pop(context);
   }
@@ -304,12 +331,21 @@ class _LayarUbahDokumenState extends State<LayarUbahDokumen> {
             ? const [Keadaan('Dikelola Admin dan pimpinan.', ikon: Icons.lock_outline)]
             : [
                 Kartu(anak: [
+                  BarisDaftar(
+                    key: const Key('pdf-dokumen'),
+                    judul: pdf?.nama ?? (ada(e?['namaFile']) ? '${e!['namaFile']}' : 'Pilih berkas PDF'),
+                    sub: pdf != null ? '${ukuranTeks(pdf!.isi.length)}, belum disimpan' : ada(e?['namaFile']) ? 'Ketuk untuk mengganti berkasnya' : 'Boleh kosong. Paling besar ${ukuranTeks(maksPdf)}.',
+                    ikon: Icons.picture_as_pdf_outlined,
+                    ketuk: _pilihPdf,
+                  ),
+                ]),
+                Kartu(key: ValueKey(isian), anak: [
                   IsianTeks(key: const Key('judul-dokumen'), label: 'Judul', nilai: judul, maks: 150, contoh: 'Mis. Tata Tertib Santri 2026/2027', ubah: (v) => judul = v),
                   IsianPilihan(label: 'Kategori', nilai: kategori, isi: [for (final c in kategoriDokumen) (c, c, '')], pilih: (v) => setState(() => kategori = v)),
                   IsianPilihan(label: 'Siapa yang bisa membaca', nilai: untuk, isi: const [('staf', 'Khusus ustadz dan staf', ''), ('semua', 'Ustadz, staf, santri, dan wali', '')], pilih: (v) => setState(() => untuk = v)),
                   IsianTeks(key: const Key('isi-dokumen'), label: 'Isi teks', nilai: isi, baris: 10, maks: 60000, petunjuk: 'Baris berawalan tanda hubung atau nomor tampil sebagai daftar.', ubah: (v) => isi = v),
                 ]),
-                Catatan(ada(e?['namaFile']) ? 'Berkas PDF: ${e!['namaFile']}. Mengganti berkasnya lewat web.' : 'Menambah berkas PDF dilakukan lewat web.'),
+                const Catatan('Isi teks dipakai untuk pencarian. Kalau dokumennya hanya PDF, tulis ringkasannya di Isi teks.'),
               ],
       );
 }

@@ -33,6 +33,7 @@ abstract final class Bahasa {
 
   static void pasang(Map d, String b) {
     _d = d;
+    _ingat.clear();
     _i = b == 'ar' ? 1 : 0;
     _pola = [for (final x in (d['pola'] as List).cast<List>()) (RegExp('${x[0]}', caseSensitive: x[1] != 1), '${x[2]}', '${x[3]}')];
   }
