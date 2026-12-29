@@ -334,7 +334,7 @@ class _LayarUbahDokumenState extends State<LayarUbahDokumen> {
                   BarisDaftar(
                     key: const Key('pdf-dokumen'),
                     judul: pdf?.nama ?? (ada(e?['namaFile']) ? '${e!['namaFile']}' : 'Pilih berkas PDF'),
-                    sub: pdf != null ? '${ukuranTeks(pdf!.isi.length)}, belum disimpan' : ada(e?['namaFile']) ? 'Ketuk untuk mengganti berkasnya' : 'Boleh kosong. Paling besar ${ukuranTeks(maksPdf)}.',
+                    ket: pdf != null ? '${ukuranTeks(pdf!.isi.length)}, belum disimpan' : ada(e?['namaFile']) ? 'Ketuk untuk mengganti berkasnya' : 'Boleh kosong. Paling besar ${ukuranTeks(maksPdf)}.',
                     ikon: Icons.picture_as_pdf_outlined,
                     ketuk: _pilihPdf,
                   ),
