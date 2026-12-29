@@ -15,6 +15,7 @@ import 'package:muawanahqu/layar_laporan.dart';
 import 'package:muawanahqu/layar_master.dart';
 import 'package:muawanahqu/layar_nilai.dart';
 import 'package:muawanahqu/layar_notif.dart';
+import 'package:muawanahqu/layar_pdf.dart';
 import 'package:muawanahqu/layar_rapor.dart';
 import 'package:muawanahqu/layar_rekap.dart';
 import 'package:muawanahqu/layar_saran.dart';
@@ -616,6 +617,17 @@ void main() {
         await t.pump(const Duration(seconds: 1));
       });
     }
+    // Pembaca PDF di dalam aplikasi, memakai PDF yang baru saja jadi.
+    await bagian('baca pdf', () async {
+      final isi = LayarCetakUji.terakhir!;
+      t.state<NavigatorState>(find.byType(Navigator).first).push(MaterialPageRoute<void>(builder: (_) => LayarPdf(judul: 'Dokumen contoh', isi: () async => isi)));
+      await tunggu(t, find.byKey(const Key('pdf-siap')));
+      await t.pump(const Duration(seconds: 1));
+      await gambar(t, '16i-baca-pdf');
+      debugPrint('FOTO_HP hp-16i-baca-pdf');
+      t.state<NavigatorState>(find.byType(Navigator).first).pop();
+      await t.pump(const Duration(seconds: 1));
+    });
     await lihat(t, '17-hari-ini', const LayarHariIni());
     await lihat(t, '18-laporan', const LayarLaporan());
     await lihat(t, '19-kinerja', const LayarKinerja());

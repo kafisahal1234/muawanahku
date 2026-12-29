@@ -1,7 +1,6 @@
 // Lembar cetak A4: surat Kesantrian, rapor, laporan ananda, piagam, lembar kerja Games Islami, dan jawaban Tanya Kitab. Lembarnya disusun oleh kode web yang sama
 // (uji/cetak/) di dalam halaman tertutup di HP, jadi bentuk PDF dan Word-nya persis dengan web.
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:webview_flutter/webview_flutter.dart';
@@ -89,7 +88,7 @@ class _LayarCetakState extends State<LayarCetak> {
     try {
       if (WebViewPlatform.instance == null) throw const GagalMuat('Lembar cetak tidak bisa ditampilkan di perangkat ini.');
       if (cetakan.kol.isNotEmpty) await Toko.i.siapkan(cetakan.kol.where((k) => k != 'ttd' || !Data.aktif!.wali));
-      final hal = await _halaman(cetakan);
+      final hal = '${await Berkas.pasang(['cetak-pdf', cetakan.paket])}/${cetakan.halaman}';
       final w = WebViewController();
       await w.setJavaScriptMode(JavaScriptMode.unrestricted);
       await w.setBackgroundColor(const Color(0xFFE9ECEF));
@@ -103,21 +102,6 @@ class _LayarCetakState extends State<LayarCetak> {
       debugPrint('cetak: $e');
       if (mounted) setState(() => galat = e is GagalMuat ? e.pesan : 'Lembar belum bisa dibuka. Periksa internet lalu coba lagi.');
     }
-  }
-
-  /// Halaman penyusun lembar: diunduh sekali, lalu dipakai dari HP.
-  static Future<String> _halaman(Cetakan c) async {
-    final d = await Berkas.folder('cetak');
-    for (final nama in ['cetak-pdf', c.paket]) {
-      final x = await Berkas.json<Map<String, dynamic>>('hp/$nama'), tanda = File('${d.path}/$nama.versi');
-      Berkas.lupakan('hp/$nama');
-      if (tanda.existsSync() && tanda.readAsStringSync() == x['v']) continue;
-      for (final MapEntry(:key, :value) in (x['berkas'] as Map).entries) {
-        await File('${d.path}/$key').writeAsString('$value');
-      }
-      await tanda.writeAsString('${x['v']}');
-    }
-    return '${d.path}/${c.halaman}';
   }
 
   void _ganti(Cetakan c) {

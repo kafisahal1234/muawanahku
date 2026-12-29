@@ -1,18 +1,18 @@
 // Info Pondok (src/dokumen.js), Pengumuman (src/s_admin.js), dan Data Alumni (src/alumni.js).
 import 'dart:convert';
-import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:image_picker/image_picker.dart';
-import 'package:path_provider/path_provider.dart';
-import 'package:share_plus/share_plus.dart';
 
 import 'alat_layar.dart';
 import 'bagian.dart';
+import 'berkas.dart' show GagalMuat;
 import 'data.dart';
 import 'gaya.dart';
 import 'jpeg.dart';
 import 'kesantrian.dart' show bukaWa, waNomor;
 import 'layar_bap.dart' show gambarSimpan;
+import 'layar_pdf.dart';
 import 'layar_profil.dart' show KotakCari;
 import 'layar_tahun.dart' show LayarArsip, LayarArsipRinci, bolehBacaArsip;
 import 'material.dart';
@@ -212,19 +212,11 @@ class LayarBacaDokumen extends StatelessWidget {
   const LayarBacaDokumen({super.key, required this.id});
   final String id;
 
-  Future<void> _asli(BuildContext context, Dok d) async {
-    try {
-      final f = await Data.satu('dokumenFile', id), t = '${f?['file'] ?? ''}', i = t.indexOf('base64,');
-      if (i < 0) throw const FormatException('kosong');
-      final berkas = File('${(await getTemporaryDirectory()).path}/${'${d['namaFile'] ?? 'Dokumen.pdf'}'.replaceAll(RegExp(r'[^\w .()-]'), '_')}');
-      await berkas.writeAsBytes(base64Decode(t.substring(i + 7)));
-      if (!context.mounted) return;
-      final kotak = context.findRenderObject() as RenderBox?;
-      await SharePlus.instance.share(ShareParams(files: [XFile(berkas.path, mimeType: 'application/pdf')], sharePositionOrigin: kotak == null ? null : kotak.localToGlobal(Offset.zero) & kotak.size));
-    } catch (x) {
-      debugPrint('pdf: $x');
-      if (context.mounted) pesan(context, 'Berkas belum bisa dibuka. Periksa internet lalu coba lagi.');
-    }
+  /// Berkas asli, diunduh hanya saat dibuka.
+  Future<Uint8List> _asli() async {
+    final f = await Data.satu('dokumenFile', id), t = '${f?['file'] ?? ''}', i = t.indexOf('base64,');
+    if (i < 0) throw const GagalMuat('Berkasnya belum bisa dimuat. Periksa internet lalu coba lagi.');
+    return base64Decode(t.substring(i + 7));
   }
 
   @override
@@ -250,7 +242,7 @@ class LayarBacaDokumen extends StatelessWidget {
                   _ => Padding(padding: const EdgeInsets.only(top: 10), child: Text(t, style: isi)),
                 },
             ]),
-            if (ada(d['namaFile'])) ...[TombolUtama(teks: 'Buka berkas PDF', ikon: Icons.picture_as_pdf_outlined, garis: true, ketuk: () => _asli(context, d)), const SizedBox(height: 10)],
+            if (ada(d['namaFile'])) ...[TombolUtama(teks: 'Buka berkas PDF', ikon: Icons.picture_as_pdf_outlined, garis: true, ketuk: () => buka<void>(context, LayarPdf(judul: '${d['judul']}', isi: _asli, namaBerkas: '${d['namaFile']}'))), const SizedBox(height: 10)],
             if (bolehKelolaDokumen)
               TombolUtama(
                 key: const Key('hapus-dokumen'),
