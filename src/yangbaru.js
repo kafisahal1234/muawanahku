@@ -9,6 +9,12 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v23.8", tgl: "30 Des 2026", penting: true,
+    staf: ["Menu Tajwid berganti tampilan. Huruf diletakkan di tempat keluarnya di gambar mulut: sentuh satu huruf, lalu hukum bacaan dan contoh ayatnya muncul.", "Panjang mad bisa dilihat hitungannya, dan tanda berhenti di mushaf punya halaman sendiri.", "Dua latihan baru: dari ayat ke mulut, dan mencari satu hukum di ayat. Materi, kitab, buku, dan permainan yang lama tetap ada di Semua hukum dan Latihan."],
+    wali: ["Menu Tajwid berganti tampilan. Huruf diletakkan di tempat keluarnya di gambar mulut: sentuh satu huruf, lalu hukum bacaan dan contoh ayatnya muncul.", "Panjang mad bisa dilihat hitungannya, dan tanda berhenti di mushaf punya halaman sendiri.", "Dua latihan baru: dari ayat ke mulut, dan mencari satu hukum di ayat. Materi, kitab, buku, dan permainan yang lama tetap ada di Semua hukum dan Latihan."] },
+  { v: "v23.7", tgl: "30 Des 2026", penting: false,
+    staf: ["Tanya Kitab lebih paham bahasa sehari-hari, misalnya mahar minimal berapa, hukuman mencuri, atau imam batal gimana."],
+    wali: ["Tanya Kitab lebih paham bahasa sehari-hari, misalnya mahar minimal berapa, hukuman mencuri, atau imam batal gimana."] },
   { v: "v23.6", tgl: "29 Des 2026", penting: false,
     staf: ["Infaq kini punya halaman pembuka: tujuan infaq, tombol Infaq sekarang, dan riwayat infaq yang sudah diterima.", "Lihat kabar terbaru berisi laporan infaq tiap bulan dan rincian pemakaian dananya.", "Khusus Admin: rincian pemakaian ditulis di Data Infaq, lewat tombol Catat pemakaian dana."],
     wali: ["Infaq kini punya halaman pembuka: tujuan infaq, tombol Infaq sekarang, dan riwayat infaq yang sudah diterima.", "Lihat kabar terbaru berisi laporan infaq tiap bulan dan rincian pemakaian dananya."] },
