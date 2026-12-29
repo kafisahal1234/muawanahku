@@ -13,6 +13,7 @@ const UJI = {
     { nama: "Halaman kitab mengikuti cetakan", cmd: ["node", "test/halaman_cetak.mjs"], harus: /SALAH 0\b/ },
     { nama: "Cek kesehatan: IMT WHO, tanda, rekap", cmd: ["node", "test/cek_sehat.mjs"], env: { TZ: "Asia/Jakarta" }, harus: /SALAH 0\b/ },
     { nama: "Rekap Mudir & Yayasan tanpa rincian", cmd: ["node", "test/rekap_pimpinan.mjs"], env: { TZ: "Asia/Jakarta" }, harus: /SALAH 0\b/ },
+    { nama: "Silabus: semester, pekan Kalender, kemajuan", cmd: ["node", "test/silabus.mjs"], env: { TZ: "Asia/Jakarta" }, harus: /SALAH 0\b/ },
     { nama: "Pantauan biaya dan galat", cmd: ["node", "test/pantau_biaya.mjs"], env: { TZ: "Asia/Jakarta" }, harus: /SALAH 0\b/ },
   ],
   layar: [
@@ -24,6 +25,7 @@ const UJI = {
     { nama: "Halaman kitab cetakan di pembaca", cmd: ["python3", "test/halaman_cetak_layar.py"], env: PY, harus: /CETAK SALAH 0\b/, ulang: 1, server: true },
     { nama: "Tanya Kitab: kesimpulan, WhatsApp, PDF", cmd: ["python3", "test/tanya_cepat.py"], env: PY, harus: /TANYA SALAH 0\b/, ulang: 1, server: true },
     { nama: "Akun Admin: hanya admin dan administrasi", cmd: ["python3", "test/admin_layar.py"], env: PY, harus: /ADMIN SALAH 0\b/, ulang: 1, server: true },
+    { nama: "Silabus: susun, ajukan, revisi, jurnal, rapat", cmd: ["python3", "test/silabus_layar.py"], env: PY, harus: /SILABUS SALAH 0\b/, ulang: 1, server: true },
     { nama: "Menu diringkas: tanpa menu dobel", cmd: ["python3", "test/ringkas_menu.py"], env: PY, harus: /RINGKAS SALAH 0\b/, ulang: 1, server: true },
   ],
 };

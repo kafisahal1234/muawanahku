@@ -23,6 +23,7 @@ with sync_playwright() as p:
     # Tangga Juara: anak tangga 1 dari Beranda, lalu tombol anak tangga berikutnya di hasil
     g.locator(".tg-hero .kl-lanjut").click(); g.wait_for_selector(".pt-kartu")
     for q in range(8):
+        g.locator(".pt-sisa", has_text=f"Kartu {q + 1} dari").wait_for()  # tunggu kartunya berganti; mesin CI yang lambat pernah membaca kartu lama
         t = g.evaluate("(()=>{const e=document.querySelector('.pt-kartu');const i=e&&e.querySelector('img');return e?(i?i.alt:e.textContent):''})()")
         k = 0 if t in ["ikan", "paus", "gurita", "lumba"] else 1; g.locator(".pt-krj").nth(k).click(); g.wait_for_timeout(300)
     g.locator(".kl-kaki .kl-lanjut").click(); g.wait_for_selector(".pt-aksi"); g.wait_for_timeout(600); cek(g.locator(".tg-lanjut").count() == 1, "tombol anak tangga berikutnya"); foto("2_hasil_tangga", False)
