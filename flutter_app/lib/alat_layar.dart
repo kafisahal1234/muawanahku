@@ -236,7 +236,7 @@ class DeretAngka extends StatelessWidget {
           final (l, v, k, n) = isi[i];
           return Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-            decoration: BoxDecoration(color: const Wl(0xFFF0F6F2), borderRadius: BorderRadius.circular(14), border: Border.all(color: const Wg(0xFFD3E3D9))),
+            decoration: BoxDecoration(color: Tema.gelap ? const Color(0xFF26302A) : const Color(0xFFF0F6F2), borderRadius: BorderRadius.circular(14), border: Border.all(color: Tema.gelap ? const Color(0xFF445049) : const Color(0xFFD3E3D9))),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(l, style: const TextStyle(fontSize: 12, height: 1.25, color: Warna.redup, fontWeight: FontWeight.w600)),
               Text(v, style: TextStyle(fontSize: 21, height: 1.3, letterSpacing: -.2, fontWeight: FontWeight.w700, color: n == null || n.isEmpty ? urut[i % 4] : warnaNada(n).$2, fontFeatures: const [FontFeature.tabularFigures()])),

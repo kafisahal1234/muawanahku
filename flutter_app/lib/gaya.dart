@@ -229,7 +229,7 @@ class Kartu extends StatelessWidget {
         decoration: BoxDecoration(
           color: Warna.kartu,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: garis),
+          border: Border.all(color: Tema.gelap ? const Color(0xFF26352C) : garis),
           boxShadow: const [BoxShadow(color: Color(0x0F0E281A), blurRadius: 6, offset: Offset(0, 2))],
         ),
         child: Material(

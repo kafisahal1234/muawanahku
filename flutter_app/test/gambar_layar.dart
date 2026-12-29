@@ -167,7 +167,7 @@ void main() {
       });
     }
     for (final (n, tulis, ketuk) in const [
-      ('awal', null, null), ('cari', 'pin', null), ('kata_pintu', 'pintu', 'kata-utama'), ('kata_quran', 'matahari', 'kata-utama'), ('kata_kerja', 'bangun tidur', 'kata-utama'),
+      ('awal', null, null), ('cari', 'pin', null), ('kata_pintu', 'pintu', 'kata-utama'), ('kata_quran', 'matahari', 'kata-utama'), ('kata_beda', 'jalan', 'kata-utama'), ('kata_kerja', 'bangun tidur', 'kata-utama'),
       ('daftar', null, 'semua-kata'), ('ruang_pondok', null, 'tempat-pondok'), ('ruang_rumah', null, 'tempat-rumah'), ('ruang_kantor', null, 'tempat-kantor'),
       ('kelompok_quran', null, 'kumpul-quran'), ('kelompok_angka', null, 'kumpul-angka'),
     ]) {

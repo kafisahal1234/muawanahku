@@ -173,7 +173,7 @@ ThemeData temaAplikasi([bool gelap = false]) {
     fontFamily: 'Inter',
     fontFamilyFallback: const ['Naskh'],
     colorScheme: skema,
-    scaffoldBackgroundColor: gelap ? const Color(0xFF0E1712) : const Color(0xFFF3F6F4),
+    scaffoldBackgroundColor: gelap ? const Color(0xFF272F2A) : const Color(0xFFF3F6F4),
     textTheme: TextTheme(bodyMedium: TextStyle(color: gelap ? const Color(0xFFE3EDE7) : const Color(0xFF0E1A13), fontSize: 15.5)),
     materialTapTargetSize: MaterialTapTargetSize.padded,
     chipTheme: temaPil(gelap: gelap),

@@ -15,12 +15,13 @@ void main() {
     await KamusBahasa.muat();
   });
 
-  test('1.000 kata, semua rujukannya ada', () {
+  test('kata tidak berkurang, semua rujukannya ada', () {
     final m = KamusBahasa.siap!, kurang = <String>[];
-    expect(m.kata, hasLength(1000));
-    expect(m.peta, hasLength(1000));
+    final n = m.kata.length;
+    expect(n, greaterThanOrEqualTo(1057));
+    expect(m.peta, hasLength(n));
     for (final u in m.urut.values) {
-      expect(u.toSet(), hasLength(1000));
+      expect(u.toSet(), hasLength(n));
     }
     for (final t in m.tempat.values) {
       for (final r in t.ruang.values) {
@@ -28,6 +29,9 @@ void main() {
         kurang.addAll(r.isi.where((x) => m.peta[x] == null));
         kurang.addAll((r.letak?.keys ?? const <String>[]).where((x) => m.gambar[x] == null));
       }
+    }
+    for (final x in m.kata) {
+      kurang.addAll([...x.satuAkar, ...?x.daftar('bd')].where((y) => m.peta[y] == null));
     }
     for (final c in m.kelompok) {
       kurang.addAll(c.isi.where((x) => m.peta[x] == null));

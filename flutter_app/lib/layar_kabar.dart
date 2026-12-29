@@ -23,6 +23,9 @@ import 'tema.dart';
 
 const _akunPondok = 'muawanah.official', _merahHati = Color(0xFFE0245E);
 
+/// Latar Kabar: putih, dan hitam penuh pada mode gelap seperti di web.
+Color get dasarKabar => Tema.gelap ? const Color(0xFF000000) : Colors.white;
+
 /// Memuat dan mengikuti data Kabar, lalu menggambar [isi] setiap kali datanya berubah.
 class GerbangKabar extends StatefulWidget {
   const GerbangKabar({super.key, required this.judul, required this.isi, this.kanan, this.bantuan, this.utama = false});
@@ -61,7 +64,7 @@ class _GerbangKabarState extends State<GerbangKabar> {
   Widget build(BuildContext context) => ListenableBuilder(
         listenable: Toko.i,
         builder: (context, _) => Scaffold(
-          backgroundColor: Warna.kartu,
+          backgroundColor: dasarKabar,
           body: Column(children: [
             if (widget.utama) _KepalaKabar(judul: widget.judul, kanan: siap ? widget.kanan?.call(context) : null) else Kepala(judul: widget.judul, bantuan: widget.bantuan, kanan: siap ? widget.kanan?.call(context) : null),
             Expanded(
@@ -85,7 +88,7 @@ class _KepalaKabar extends StatelessWidget {
   Widget build(BuildContext context) => AnnotatedRegion(
         value: Theme.of(context).brightness == Brightness.dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
         child: Container(
-          color: Warna.kartu,
+          color: dasarKabar,
           padding: EdgeInsets.fromLTRB(16, MediaQuery.paddingOf(context).top + 8, 6, 6),
           child: Row(children: [
             Expanded(
