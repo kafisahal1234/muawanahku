@@ -220,6 +220,26 @@ abstract final class SuaraKuis {
   /// Mengucapkan satu kalimat yang ada rekamannya; selesai saat kalimatnya habis.
   static Future<bool> bicara(String? t, [int jedaMs = 0]) async => t != null && _boleh && ada(t) ? _putarKata(sidikKata(t), jedaMs) : false;
 
+  /// Membacakan beberapa kalimat berurutan; yang belum ada rekamannya dilewati. Hasilnya fungsi untuk menghentikan.
+  static VoidCallback urut(List<String> l, [int tundaMs = 0]) {
+    hentiBicara();
+    var mati = false;
+    Future<void> jalan() async {
+      await _muatKata();
+      if (tundaMs > 0) await Future<void>.delayed(Duration(milliseconds: tundaMs));
+      for (final x in l) {
+        if (mati || !_boleh) return;
+        if (ada(x)) await _putarKata(sidikKata(x), 120);
+      }
+    }
+
+    if (_boleh) unawaited(jalan());
+    return () {
+      mati = true;
+      hentiBicara();
+    };
+  }
+
   /// Membacakan dialog cerita baris demi baris dengan suara tiap tokoh. [kini] dipanggil saat baris mulai, lalu -1 saat selesai.
   /// Tanpa rekaman, teksnya tetap berganti dengan jeda yang cukup untuk dibaca. Hasilnya fungsi untuk menghentikan.
   static VoidCallback dialog(List<(String, String)> l, void Function(int) kini) {

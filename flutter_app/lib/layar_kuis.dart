@@ -10,6 +10,7 @@ import 'bagian.dart';
 import 'bagian_kuis.dart';
 import 'berkas.dart' show GagalMuat;
 import 'data.dart';
+import 'gi.dart';
 import 'harian.dart' show putaranKuis;
 import 'kabar.dart';
 import 'kebun.dart';
@@ -19,10 +20,9 @@ import 'layar_baca_quran.dart';
 import 'layar_dzikir.dart';
 import 'layar_fiqih.dart';
 import 'layar_kabar.dart' show lembarLapor;
-import 'layar_permainan.dart';
-import 'layar_petualang.dart';
 import 'layar_praktik.dart';
 import 'layar_quran.dart';
+import 'layar_ruang.dart';
 import 'layar_sholat.dart';
 import 'layar_tajwid.dart' show LayarBabTajwid;
 import 'layar_tangga.dart';
@@ -31,7 +31,7 @@ import 'suara_kuis.dart';
 import 'tema.dart';
 
 Color _w(TemaKuis t) => Color(t.w);
-String get _putaran => putaranKuis(Data.sekarang()).putaran;
+String get putaranKini => putaranKuis(Data.sekarang()).putaran;
 
 /// Halaman aplikasi yang membahas satu soal.
 void bukaPelajaran(BuildContext context, (String, Map<String, Object>) b) {
@@ -64,7 +64,7 @@ class MuatKuis extends StatefulWidget {
 
 class _MuatKuisState extends State<MuatKuis> {
   String galat = '';
-  bool get _siap => IsiKuis.siap && Petualang.siap;
+  bool get _siap => IsiKuis.siap && Petualang.siap && Gi.siap;
 
   @override
   void initState() {
@@ -77,6 +77,7 @@ class _MuatKuisState extends State<MuatKuis> {
     try {
       await IsiKuis.muat();
       await Petualang.muat();
+      await Gi.muat();
     } catch (e) {
       debugPrint('kuis: $e');
       galat = e is GagalMuat ? e.pesan : 'Permainan belum bisa dimuat. Periksa internet lalu coba lagi.';
@@ -365,25 +366,13 @@ class _TabBeranda extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final hs = KuisBersama.hasil(_putaran);
+    final m = MainKuis.mode;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       const PilihMode(),
-      const PintuTangga(),
-      const SizedBox(height: 16),
-      const KartuLanjut(),
-      const SizedBox(height: 22),
-      BarisMain(key: const Key('pintu-rak'), judul: 'Kuis bertingkat', ket: 'Pilih tema, lalu naik level', gambar: 'bintang', warna: const Color(0xFF0E6B5D), ketuk: () => buka<void>(context, const LayarRakKuis())),
-      BarisMain(key: const Key('pintu-bersama'), judul: 'Kuis bersama', ket: hs != null ? 'Skormu ${hs.skor} dari $jumlahBersama' : 'Lima soal yang sama untuk semua', gambar: 'matahari', warna: const Color(0xFF9A6A0B), ketuk: () => buka<void>(context, const LayarKuisBersama())),
-      BarisMain(key: const Key('pintu-main'), judul: 'Permainan', ket: 'Sambung ayat, panen buah, dan lainnya', gambar: 'bola', warna: const Color(0xFF6E3A86), ketuk: () => buka<void>(context, const LayarRakMain())),
-      if (MainKuis.mode != 'balita') ...[
-        BarisMain(key: const Key('pintu-peta'), judul: 'Petualangan', ket: '14 perhentian yang dipandu, ${Petualang.selesaiPeta} sudah kamu lewati', gambar: 'masjid', warna: const Color(0xFF1E7564), ketuk: () => buka<void>(context, const LayarPeta())),
-        BarisMain(key: const Key('pintu-cerita'), judul: 'Cerita pilihan', ket: 'Kamu yang menentukan jalan ceritanya', gambar: 'bulan', warna: const Color(0xFF7A3B62), ketuk: () => buka<void>(context, const LayarCeritaPilihan())),
-        BarisMain(key: const Key('pintu-praktik'), judul: 'Praktik ibadah', ket: 'Wudhu, tayammum, sholat: tonton, susun, kerjakan', gambar: 'air', warna: const Color(0xFF0E7490), ketuk: () => buka<void>(context, const LayarPraktik())),
-        BarisMain(key: const Key('pintu-pilah'), judul: 'Pilah kartu', ket: 'Seret ke keranjang yang tepat', gambar: 'tas', warna: const Color(0xFFC2571A), ketuk: () => buka<void>(context, const LayarPilahKartu())),
-        BarisMain(key: const Key('pintu-sim'), judul: 'Simulasi', ket: 'Wudhu, waktu sholat, dan anggota sujud', gambar: 'matahari', warna: const Color(0xFF1C7FA6), ketuk: () => buka<void>(context, const LayarSimulasi())),
-      ],
-      BarisMain(key: const Key('pintu-campur'), judul: 'Main campuran', ket: '6 soal dari tema yang sudah terbuka', gambar: 'pelangi', warna: Color(temaCampur.w), ketuk: () => mainkanKuis(context, 'campur', 0)),
-      if (MainKuis.poin > 0) ...[const SizedBox(height: 8), const BarisJuaraKuis()],
+      if (m == 'balita' || m == 'anak') MainHariIni(m: m) else const PintuTangga(),
+      const SizedBox(height: 20),
+      PintuRuang(m: m),
+      if (MainKuis.poin > 0) ...[const SizedBox(height: 4), const BarisJuaraKuis()],
     ]);
   }
 }
@@ -886,7 +875,7 @@ class LayarKuisBersama extends StatefulWidget {
 }
 
 class _LayarKuisBersamaState extends State<LayarKuisBersama> {
-  final pt = _putaran;
+  final pt = putaranKini;
   final gulir = ScrollController();
   static const warna = Color(0xFF0E6B5D);
   bool main = false, raya = false, muat = true, lalu = false;

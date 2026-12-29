@@ -38,6 +38,8 @@ const _meja = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-64 -64 128 66">
 const _paku = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-36 -26 72 36"><path d="M-34 0L30 -6L34 4L-30 9z" fill="#B57740"/><path d="M-14 -2V-20M6 -4V-22M22 -5V-20" stroke="#5E6B73" stroke-width="3.5" stroke-linecap="round"/></svg>';
 const _uang = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-26 -16 52 32"><g transform="rotate(-8)"><rect x="-22" y="-11" width="44" height="22" rx="3" fill="#4F8FCB" stroke="#2E5E8C" stroke-width="1.5"/><circle cx="0" cy="0" r="6.5" fill="#BFD9EE"/></g></svg>';
 
+const rasioAdegan = 360 / 210;
+
 /// Satu adegan utuh pada kanvas 360 x 210 dengan lantai di 190. [aktif] = tokoh yang sedang berbicara.
 class Adegan extends StatefulWidget {
   const Adegan(this.g, {super.key, this.aktif = '', this.ke = 0, this.kamera = false, this.sudut = 24});
@@ -97,7 +99,7 @@ class _AdeganState extends State<Adegan> with SingleTickerProviderStateMixin {
       child: ClipRRect(
         borderRadius: BorderRadius.circular(widget.sudut),
         child: AspectRatio(
-          aspectRatio: 360 / 210,
+          aspectRatio: rasioAdegan,
           child: AnimatedScale(scale: s, alignment: pusat, duration: gerak(context, 700), curve: Curves.easeInOut, child: isi),
         ),
       ),

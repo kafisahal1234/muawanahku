@@ -170,10 +170,22 @@ class LayarCeritaPilihan extends StatelessWidget {
             kunciIsi: const Key('cerita-daftar'),
             atas: const Pemandu('Kamu yang menentukan jalan ceritanya.'),
             isi: [
-              for (final c in Petualang.cerita)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 16),
-                  child: TekanKuis(
+              for (final c in Petualang.cerita) KartuCerita(c),
+            ],
+          ),
+        ),
+      );
+}
+
+/// Kartu satu cerita dengan gambar pembukanya.
+class KartuCerita extends StatelessWidget {
+  const KartuCerita(this.c, {super.key});
+  final Lakon c;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(bottom: 16),
+        child: TekanKuis(
                     key: Key('cerita-${c.id}'),
                     label: '${c.n}, ${c.ket}${c.bintang > 0 ? ', ${c.bintang} bintang' : ''}',
                     ketuk: () => mainkanLangkah(context, 'cerita', c.id),
@@ -193,10 +205,6 @@ class LayarCeritaPilihan extends StatelessWidget {
                       ]),
                     ),
                   ),
-                ),
-            ],
-          ),
-        ),
       );
 }
 
