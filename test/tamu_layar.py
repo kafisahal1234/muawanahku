@@ -27,7 +27,7 @@ async def layar(b, w, h, tema):
     foto = lambda nama, **k: pg.screenshot(path=str(O / f"{n}_{nama}.png"), **k)
     await foto("1_beranda"); await lebar(pg, n + " beranda")
     semua = await pg.evaluate("[...document.querySelectorAll('.tm-ubin .tile-lb')].map(x=>x.textContent.trim())")
-    cek(len(semua) == MENU and "Lainnya" not in semua, f"{n} semua menu harus di Beranda {semua}")  # v23.1
+    cek(len(semua) == (8 if w < 1024 else MENU) and ("Lainnya" in semua) == (w < 1024), f"{n} menu Beranda harus 2 baris {semua}")  # v23.4
     for i, nama in enumerate(semua):
         await pg.locator(".tm-ubin .tile").nth(i).click(); await pg.wait_for_timeout(1500)
         teks = await pg.locator(".app>.scr").first.inner_text()
