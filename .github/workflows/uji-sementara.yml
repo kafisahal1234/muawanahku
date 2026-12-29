@@ -34,8 +34,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { n: goyang, c: "python3 test/goyang_layar.py", h: "GOYANG 0\\b" }
-          - { n: jelajah, c: "python3 test/jelajah.py", h: "MASALAH 0\\b" }
+          - { n: goyang-syamsul, c: "python3 test/goyang_layar.py syamsul", h: "GOYANG 0\\b" }
+          - { n: goyang-admin123, c: "python3 test/goyang_layar.py admin123", h: "GOYANG 0\\b" }
+          - { n: goyang-wali, c: "python3 test/goyang_layar.py wali", h: "GOYANG 0\\b" }
+          - { n: goyang-tamu, c: "python3 test/goyang_layar.py tamu", h: "GOYANG 0\\b" }
+          - { n: jelajah-syamsul, c: "python3 test/jelajah.py syamsul", h: "MASALAH 0\\b" }
+          - { n: jelajah-admin123, c: "python3 test/jelajah.py admin123", h: "MASALAH 0\\b" }
+          - { n: jelajah-wali, c: "python3 test/jelajah.py wali", h: "MASALAH 0\\b" }
           - { n: tamu, c: "python3 test/tamu_layar.py", h: "SALAH 0\\b" }
           - { n: menu, c: "python3 test/menu_beranda.py", h: "SALAH 0\\b" }
           - { n: akun, c: "python3 test/akun_layar.py", h: "MASALAH 0\\b" }
