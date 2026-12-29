@@ -9341,3 +9341,4 @@ html .app.tamu:not(.sub),html[data-tema=gelap] .app.tamu:not(.sub){background:va
 .app.tamu:not(.sub) .qr-lanjut{padding-bottom:14px;bottom:calc(60px + env(safe-area-inset-bottom,0px))}
 @media (min-width:1024px) and (hover:hover) and (pointer:fine){.app.tamu:not(.sub) .qr-lanjut{bottom:0}}
 @media (min-width:1024px) and (hover:hover) and (pointer:fine){.tmu-hari{margin-inline:0;border-radius:24px;padding:8px 10px 0}}
+@media (max-width:1023.98px){html .app.tamu .tmu .tm-ubin .tiles.tiles-sisa{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important}html .app.tamu .tmu .tm-ubin .tiles-sisa .tile{width:auto!important;max-width:none!important}}
