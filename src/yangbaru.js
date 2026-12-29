@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v22.6", tgl: "29 Des 2026", penting: false,
+    staf: ["Maktabah: halaman Bidayatul Hidayah kini mengikuti halaman cetakan Maktabah Madbuli (hal. 25 sampai 70). Daftar isi tetap per bagian."],
+    wali: ["Maktabah: halaman Bidayatul Hidayah kini mengikuti halaman cetakan Maktabah Madbuli (hal. 25 sampai 70). Daftar isi tetap per bagian."] },
   { v: "v22.5", tgl: "29 Des 2026", penting: true,
     staf: ["Menu Silabus dirapikan: tiap pekan tampil dengan tanggalnya, dan langkahnya jelas dari disusun, diperiksa, sampai disetujui.",
       "Silabus semester Genap sudah bisa disusun sekarang. Materi dibagi ke pekan mengikuti Kalender pondok, jadi pekan libur dilewati.",
