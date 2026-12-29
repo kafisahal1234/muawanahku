@@ -107,7 +107,18 @@ function* indeks(D, ix) { // ix = menambah ke bank yang sudah ada (boleh sambil 
 // ---------- bank tanya jawab (v8.61) ----------
 const teksBank = m => [m.ringkas, ...(m.poin || []).map(([j, l]) => `${j}: ${l.join(" ")}`), (m.contoh || []).length && "Contoh: " + m.contoh.join(" "), ...(m.indo || []).map(([o, t]) => `${judulIndo(m)} (${o}): ${t}`)].filter(Boolean).join("\n");
 const sumberDasar = d => ({ sb: (kitabById(d.k) || {}).judul || "", jd: d.judul, bab: d.bab, jn: "kitab", ar: d.ar, tr: d.tr, sumber: d.sumber, buka: ["maktabahBaca", { k: d.k, n: d.n, b: d.b, tr: 1 }] });
-export const terkaitBank = (m, n = 3) => { const l = MASALAH.filter(x => x.bab === m.bab && x.id !== m.id), s = l.filter(x => x.sub === m.sub), i = s.findIndex(x => MASALAH.indexOf(x) > MASALAH.indexOf(m)); return [...(i > 0 ? [...s.slice(i), ...s.slice(0, i)] : s), ...l.filter(x => x.sub !== m.sub)].slice(0, n); };
+// soal yang berkaitan = paling banyak membicarakan hal yang sama (judul dan padanannya), lalu dilengkapi soal berikutnya di kelompok yang sama
+const _kataSoal = new Map(), _kait = new Map();
+const kataSoal = m => { let s = _kataSoal.get(m.id); if (!s) _kataSoal.set(m.id, s = new Set(kunciKata([m.t, ...(m.alias || [])].join(" ")).filter(w => !RINGAN.has(w)))); return s; };
+export function terkaitBank(m, n = 3) {
+  const ada = _kait.get(m.id); if (ada && ada.N === MASALAH.length) return ada.l.slice(0, n);
+  const l = MASALAH.filter(x => x.bab === m.bab && x.id !== m.id), s = l.filter(x => x.sub === m.sub), no = MASALAH.indexOf(m), i = s.findIndex(x => MASALAH.indexOf(x) > no);
+  const df = new Map(); [m, ...l].forEach(x => kataSoal(x).forEach(w => df.set(w, (df.get(w) || 0) + 1)));
+  const b = w => Math.log(1 + (l.length + 1) / df.get(w)), berat = k => Math.sqrt([...k].reduce((a, w) => a + b(w) ** 2, 0)) || 1, k0 = kataSoal(m), n0 = berat(k0);
+  const dekat = l.map(x => { const k = kataSoal(x); let v = 0; k0.forEach(w => { if (k.has(w)) v += b(w) ** 2; }); return { x, v: v ? v / (n0 * berat(k)) + (x.sub === m.sub ? 0.05 : 0) : 0 }; }).filter(y => y.v >= 0.2).sort((p, q) => q.v - p.v).map(y => y.x);
+  const hasil = [...new Set([...dekat.slice(0, 8), ...(i > 0 ? [...s.slice(i), ...s.slice(0, i)] : s), ...l])].slice(0, 12);
+  _kait.set(m.id, { N: MASALAH.length, l: hasil }); return hasil.slice(0, n);
+}
 // jawaban siap pakai dari bank (tanpa AI): tersusun, dengan rujukan ke teks kitabnya
 export function jawabanBank(m, isi) {
   const dasar = dasarMasalah(m, isi), luas = luasMasalah(m, isi, dasar), sumber = [...dasar, ...luas].map(sumberDasar), ruj = dasar.map((_, i) => `[S${i + 1}]`).join("");
@@ -127,6 +138,10 @@ export function konsep(q) { // untuk mencari di isi kitab: tiap pokok pikiran + 
 // kurang = kata penting yang tidak dibahas soal itu, beda = soal itu membahas hal lain yang sejenis (tanya haid, soalnya nifas).
 let _tk = null, _tkN = -1;
 const polos = t => String(t).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+// inti kalimat: urutan kata dijaga dan hanya kata pengisi yang dibuang ("ustadz mau tanya, ikan mati dong" = "ikan mati"). Kata yang membalik arti tetap dihitung.
+// Satu kata hanya dipakai bila ejaannya tidak diubah ("slot" bukan "sholat").
+const BALIK = new Set(["tidak", "bukan", "belum", "sudah", "sebelum", "setelah", "sesudah", "tanpa", "lebih", "habis", "sampai", "hingga", "ke", "dari", "banyak", "sedikit", "semua"]);
+const inti = t => pecah(t).filter(w => BALIK.has(w) || !HENTI.has(w)).join(" ");
 const setMakna = t => { const m = maknaTeks(t), s = new Map(); m.forEach(x => s.set(x.k, x.r ? 0.3 : 1)); return s; };
 // pokok pikiran yang berdekatan: mandiwajib ~ mandi, zakatfitrah ~ zakat, dan sinonim lama (hanya "terkait")
 const _dekat = new Map();
@@ -136,9 +151,10 @@ function dekat(k) { let s = _dekat.get(k); if (s) return s; s = new Map(); (BAGI
 function indeksTanya() {
   if (_tkN === MASALAH.length) return _tk;
   const l = MASALAH.map(m => { const kal = [m.t, ...(m.alias || [])], f = kal.map(setMakna), semua = new Map(); [...f, setMakna(m.sub)].forEach(s => s.forEach((w, k) => semua.set(k, Math.max(w, semua.get(k) || 0))));
-    return { m, persis: new Set(kal.map(polos)), f: f.filter(x => x.size), soal: f[0], semua, asp: new Set(kal.flatMap(k => aspek(rapi(k)))), isi: new Set(maknaTeks([m.ringkas, ...(m.poin || []).map(x => x[0] + " " + x[1].join(" ")), ...(m.contoh || [])].join(" ")).map(x => x.k)) }; });
+    return { m, persis: new Set(kal.map(polos)), inti: new Set(kal.map(x => [inti(x), x]).filter(([k, x]) => k && (k.includes(" ") || k === polos(x))).map(x => x[0])), f: f.filter(x => x.size), soal: f[0], semua, asp: new Set(kal.flatMap(k => aspek(rapi(k)))), isi: new Set(maknaTeks([m.ringkas, ...(m.poin || []).map(x => x[0] + " " + x[1].join(" ")), ...(m.contoh || [])].join(" ")).map(x => x.k)) }; });
   const df = new Map(); l.forEach(e => e.semua.forEach((_, w) => df.set(w, (df.get(w) || 0) + 1)));
-  _tkN = MASALAH.length; _dekat.clear(); return (_tk = { l, df, N: l.length });
+  const pemilik = new Map(); l.forEach(e => e.inti.forEach(k => pemilik.set(k, pemilik.has(k) ? null : e))); // null = dimiliki lebih dari satu soal: tidak dipakai memutuskan
+  _tkN = MASALAH.length; _dekat.clear(); return (_tk = { l, df, N: l.length, pemilik });
 }
 const KHUSUS = ["lama", "waktu", "jumlah", "cara", "siapa", "alasan", "arti"];
 export function cariTanya(q, maks = 5, ketik) {
@@ -146,7 +162,7 @@ export function cariTanya(q, maks = 5, ketik) {
   if (!ms.length) { const t = [polos(q), polos(pb.teks)]; return ix.l.filter(e => t[0] && t.some(x => e.persis.has(x))).slice(0, maks).map(e => ({ m: e.m, c: 1, p: 1, t: 1, kurang: [], n: 1, jd: 1, beda: 0, sama: true, asp: 1, ragu: [], s: 1.15 })); }
   // bobot kata: yang jarang di bank lebih menentukan; kata yang belum pernah dibahas bank (vaksin) tetap berat supaya tidak dijawab asal
   const berat = k => { const n = ix.df.get(k); return n ? Math.min(1.5, Math.log(1 + ix.N / n) / 2.4) : urutKata(k) < 500 ? 0.45 : 1.1; };
-  const ks = ms.map(x => ({ ...x, b: (x.r ? 0.28 : 1) * berat(x.k), dk: dekat(x.k) })), total = ks.reduce((a, k) => a + k.b, 0), tulis = polos(q), rap = polos(pb.teks), at = aspek(pb.teks), adaBerapa = /\bada berapa\b/.test(pb.teks), pokok = ks.filter(k => !k.r).sort((a, b) => b.b - a.b)[0], khusus = [...at.filter(a => KHUSUS.includes(a)), ...(adaBerapa ? ["daftar"] : [])], mintaHukum = !khusus.length && at.includes("hukum"), punya = new Set(ks.map(k => k.k));
+  const ks = ms.map(x => ({ ...x, b: (x.r ? 0.28 : 1) * berat(x.k), dk: dekat(x.k) })), total = ks.reduce((a, k) => a + k.b, 0), tulis = polos(q), rap = polos(pb.teks), at = aspek(pb.teks), adaBerapa = /\bada berapa\b/.test(pb.teks), pokok = ks.filter(k => !k.r).sort((a, b) => b.b - a.b)[0], khusus = [...at.filter(a => KHUSUS.includes(a)), ...(adaBerapa ? ["daftar"] : [])], mintaHukum = !khusus.length && at.includes("hukum"), punya = new Set(ks.map(k => k.k)), it = inti(pb.teks), tepat = ix.pemilik.get(inti(q)) || ((it.includes(" ") || !pb.ganti.length) && ix.pemilik.get(it)) || null; // satu kata hasil pembetulan ejaan belum cukup kuat ("tarot" bukan "tato")
   const cocok = (k, s) => { if (s.has(k.k)) return 1; let x = 0; k.dk.forEach((v, y) => { if (v > x && s.has(y)) x = v; }); return x; };
   const out = [];
   for (const e of ix.l) {
@@ -159,7 +175,7 @@ export function cariTanya(q, maks = 5, ketik) {
     let beda = 0; for (const k of ks) for (const g of kelompokBeda(k.k)) if (!fm.has(k.k) && !(BAGIAN.get(k.k) || []).some(x => e.soal.has(x) && x !== k.k && kelompokBeda(x).includes(g))) { for (const y of e.soal.keys()) if (y !== k.k && kelompokBeda(y).includes(g) && !punya.has(y)) { beda = 1; break; } }
     let sj = 0, st = 0; e.soal.forEach((w, y) => { const g = w * berat(y); st += g; if (punya.has(y)) sj += g; }); // judul soal tidak membawa hal khusus yang tidak ditanyakan
     const asp = !khusus.length ? (mintaHukum && !e.asp.has("hukum") && e.asp.has("cara") ? 0.93 : 1) : khusus.some(a => e.asp.has(a)) ? 1.04 : 0.88;
-    const sama = e.persis.has(tulis) || e.persis.has(rap);
+    const sama = e.persis.has(tulis) || e.persis.has(rap) || e === tepat;
     out.push({ m: e.m, c, p: sama ? 1 : p, t: fr, kurang, dalam, beda, sama, asp, utama: !pokok || !kurang.includes(pokok.k), n: ks.filter(k => !k.r).length, ragu: pb.ragu, s: (sama ? 1.15 : (0.45 * c + 0.55 * fr) * asp * (beda ? 0.45 : 1)) * (sj ? 0.89 + 0.11 * (sj / st) : 0.82), jd: (st ? sj / st : 0) + (e.m.mazhab ? 0.1 : 0) });
   }
   // satu kata saja ("idgham"): yang judulnya memang tentang kata itu didahulukan, dan pilihannya ditawarkan, bukan dijawab asal
