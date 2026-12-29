@@ -13,6 +13,7 @@ import 'pilih_santri.dart' show IsianPilihan;
 import 'silabus.dart' show RingkasSilabus;
 import 'tahfidz.dart' show idBaru;
 import 'tema.dart';
+import 'unduh.dart';
 
 const _maksButir = 5;
 
@@ -74,10 +75,66 @@ class _LayarRapatState extends State<LayarRapat> {
             ]),
           ),
           _Keputusan(key: ValueKey('keputusan|$p|$bulan'), p: p, bulan: bulan),
+          TombolUtama(
+            key: const Key('rapat-pdf'),
+            garis: true,
+            teks: 'Unduh lembar rapat (PDF)',
+            ikon: Icons.download_outlined,
+            ketuk: () => _unduhRapat(context, p, bulan, [for (final b in bidang) L.ingat('rapat|$p|$bulan|${b.kelompok}', () => denganLalu(b.hitung, 'bulanan', rg)..judul = b.judul)]),
+          ),
         ];
       },
     );
   }
+}
+
+String _selisihPendek(AngkaEv r) {
+  if (r.lalu == null || r.v == null) return '';
+  final d = ((r.v! - r.lalu!) * 10).round() / 10;
+  return d == 0 ? 'tetap' : '${d > 0 ? 'naik' : 'turun'} ${fmtAngka(d.abs())}${r.sat == '%' ? ' poin' : r.satLalu}';
+}
+
+Future<void> _unduhRapat(BuildContext context, String p, String bulan, List<Ev> evs) {
+  const judul = 'Lembar Rapat Evaluasi Bulanan';
+  final label = L.periodeRange('bulanan', '$bulan-01').label, rapat = L.get('rapat', '${p}_$bulan'), sl = [for (final e in evs) if (e.silabus != null) e.silabus!].firstOrNull;
+  final tl = <List<Object?>>[];
+  for (final ev in evs) {
+    if (!pakaiTindak(ev)) continue;
+    for (final b in ev.perhatian.take(3)) {
+      final pj = pjTindak(ev, b);
+      tl.add([tl.length + 1, ev.judul, b.nama, b.isu.take(2).join('; '), pj.isEmpty ? '—' : pj, statusTindakTeks(ev, b)]);
+    }
+  }
+  final kep = [for (final k in rapat?['keputusan'] as List? ?? const []) if (k is Map && ada(k['teks'])) k];
+  return unduhPdf(
+    context,
+    '$judul - Pondok $p - $label',
+    () async => tabelKePdf(
+      judul: judul,
+      sub: 'Pondok $p · $label',
+      catatan: 'Angka dihitung otomatis oleh MuawanahQu dari data yang diinput para ustadz (sama dengan Laporan Berkala bulanan), dibanding bulan lalu.${ada(rapat?['hadir']) ? ' Hadir: ${rapat!['hadir']}.' : ''}',
+      oleh: dicetakOleh(),
+      ttd: await ttdUntukPdf('rapat'),
+      bagian: [
+        BagianTabel('Angka utama per bidang', const ['Bidang', 'Angka utama (dibanding bulan lalu)', 'Tindak lanjut bulan lalu'], [
+          for (final ev in evs)
+            [
+              ev.judul,
+              ev.ringkas.take(6).map((r) => '${r.label}: ${r.teks}${r.lalu == null ? '' : ' (${_selisihPendek(r)})'}').join('\n'),
+              if (laluTindak(ev) case final t?) '${t.selesai} selesai, ${t.belum} belum' else '—',
+            ]
+        ]),
+        BagianTabel('Perlu tindak lanjut (3 teratas per bidang)', const ['No', 'Bidang', 'Nama', 'Masalah', 'PJ', 'Status'], tl),
+        if (sl != null)
+          BagianTabel('Kemajuan silabus', const ['No', 'Mapel', 'Kelas', 'Materi tuntas', 'Persen', 'Keadaan'], [
+            for (final (i, x) in sl.baris.indexed) [i + 1, mapelNama(x.mapel), x.kelas, x.p.total > 0 ? '${x.p.selesai} dari ${x.p.total}' : '–', x.p.total > 0 ? '${x.p.pct ?? 0}%' : '–', x.p.nada.$1]
+          ]),
+        BagianTabel('Keputusan rapat', const ['No', 'Keputusan', 'PJ', 'Tenggat'], [
+          for (final (i, k) in kep.indexed) [i + 1, k['teks'], ada(k['pj']) ? L.pendek(k['pj']) : '—', ada(k['tenggat']) ? L.fmtTgl('${k['tenggat']}', false) : '—']
+        ]),
+      ],
+    ),
+  );
 }
 
 class _Bidang extends StatelessWidget {

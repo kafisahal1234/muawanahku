@@ -20,6 +20,7 @@ import 'layar_profil.dart' show FotoAkun, TombolFoto, hpTampil, jabatanStaf;
 import 'layar_quran.dart' show LayarAturQuran;
 import 'layar_situs.dart' show DaftarSekali, LayarLogPerubahan, waktuRelatif;
 import 'layar_ttd.dart';
+import 'layar_unduh.dart';
 import 'layar_wali.dart' show LayarBiodataAnanda, LayarKontakUstadz, LayarSaran, ananda;
 import 'logika.dart' show sidik;
 import 'murottal.dart';
@@ -153,7 +154,7 @@ class _IsiAkunState extends State<IsiAkun> {
             ),
           ]),
         if (KabarData.akunSembunyi.isNotEmpty) Kartu(anak: [b(Icons.visibility_off_outlined, 'Akun yang disembunyikan', '${KabarData.akunSembunyi.length} akun, komentar dan story-nya tidak tampil', () => ke(const LayarAkunSembunyi()))]),
-        if (!p.wali && !peran.contains('admin')) Kartu(anak: [b(Icons.assignment_outlined, 'Riwayat perubahan data', 'Siapa mengubah data apa dan kapan', () => ke(const LayarLogPerubahan()))]),
+        if (!p.wali && !peran.contains('admin')) Kartu(anak: [b(Icons.assignment_outlined, 'Riwayat perubahan data', 'Siapa mengubah data apa dan kapan', () => ke(const LayarLogPerubahan())), if (bolehUnduhData()) b(Icons.download_outlined, 'Unduh data ke Excel', 'Santri, hafalan, nilai, dan lainnya', () => ke(const LayarUnduhData()), 'akun-unduh')]),
         Kartu(judul: 'Tampilan', anak: [
           b(Tema.gelap ? Icons.dark_mode_outlined : Icons.light_mode_outlined, 'Tema', pilihanTema.firstWhere((x) => x.$1 == Tema.pilihan.value, orElse: () => pilihanTema.first).$3, _tema, 'akun-tema'),
           ValueListenableBuilder(valueListenable: AturHuruf.nilai, builder: (_, v, __) => b(Icons.format_size, 'Ukuran huruf', ukuranHuruf.firstWhere((u) => u.$1 == v, orElse: () => ukuranHuruf.first).$2, _ukuran, 'akun-huruf')),

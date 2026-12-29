@@ -8,6 +8,7 @@ import 'gaya.dart';
 import 'layar_wali.dart' show statusSaran, surveiAktif;
 import 'tahfidz.dart' show idBaru;
 import 'tema.dart';
+import 'unduh.dart';
 
 bool get bolehSaran => !Data.aktif!.wali && L.peranSaya.any(const ['admin', 'mudir'].contains);
 
@@ -296,7 +297,21 @@ class LayarSurveiHasil extends StatelessWidget {
               },
             ),
             const SizedBox(height: 8),
-            const Catatan('Unduh jawaban ke Excel dipakai lewat web di komputer.'),
+            if (jw.isNotEmpty)
+              TombolUtama(
+                key: const Key('survei-excel'),
+                garis: true,
+                teks: 'Unduh jawaban (Excel)',
+                ikon: Icons.download_outlined,
+                ketuk: () => unduhExcel(context, 'Survei ${v['judul']}', () {
+                  final soal = [for (final q in (v['soal'] as List?) ?? const []) if (q is Map) '${q['t']}'];
+                  return [
+                    BagianTabel('Jawaban', ['No', 'Tanggal', ...soal], [
+                      for (final (n, x) in jw.indexed) [n + 1, L.tglWib(x['ts']), for (var i = 0; i < soal.length; i++) if (x['j'] case final List l when i < l.length) l[i] else '']
+                    ])
+                  ];
+                }),
+              ),
           ];
         },
       );

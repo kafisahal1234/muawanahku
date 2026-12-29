@@ -8,6 +8,7 @@ import 'gaya.dart';
 import 'layar_koreksi.dart' show tanyaYa;
 import 'tahfidz.dart' show idBaru;
 import 'tema.dart';
+import 'unduh.dart';
 
 const kolTahsin = ['santriEdit', 'staffEdit', 'halaqahEdit', 'asramaEdit', 'kalender', 'tahsin', 'tahsinAwal'];
 const nilaiTahsin = {'L': 'Lancar', 'KL': 'Kurang lancar', 'U': 'Ulang'};
@@ -416,9 +417,39 @@ class LayarRekapTahsin extends StatelessWidget {
               Kartu(judul: '${h['nama']}', kanan: Text('${rows.length} santri', style: const TextStyle(fontSize: 12.5, color: Warna.redup)), anak: [
                 for (final (s, x, n) in rows) BarisDaftar(judul: '${s['nama']}', ket: '${x.label} · ${n}x membaca bulan ini', kanan: _mini(x)),
               ]),
+            TombolUtama(key: const Key('tahsin-pdf'), garis: true, teks: 'Unduh rekap tahsin (PDF)', ikon: Icons.download_outlined, ketuk: () => _unduh(context, grup.map((g) => g.$1).toList(), bulan)),
           ];
         },
       );
+}
+
+Future<void> _unduh(BuildContext context, List<Dok> hqs, String bulan) {
+  final grup = [
+    for (final h in hqs)
+      (h, [for (final s in L.santriHalaqahId(h['id'])) if (L.tahsinStatus(s) case final t?) (s, t, [for (final r in L.tahsinRiwayat(s['id'])) if (r['jenis'] == 'baca' && '${r['tanggal']}'.startsWith(bulan)) '${r['tanggal']}'])])
+  ];
+  final t = [for (final (_, l) in grup) for (final x in l) x.$2], per = [for (var j = 1; j <= 6; j++) "Iqro' $j: ${t.where((x) => !x.quran && x.jilid == j).length}"].join(', ');
+  return unduhPdf(
+    context,
+    'Rekap Tahsin ${L.fmtTgl(L.today())}',
+    () async => tabelKePdf(
+      judul: "Rekap Tahsin (Iqro')",
+      sub: 'Per ${L.fmtTgl(L.today())} · ${t.length} santri',
+      catatan: "Metode Iqro' KH. As'ad Humam, jilid 1–6 (±${L.iqraHal} hal./jilid). Sebaran: $per, Al-Qur'an: ${t.where((x) => x.quran).length}. Siap ujian: ${t.where((x) => x.siapUjian).length}.",
+      oleh: dicetakOleh(),
+      ttd: await ttdUntukPdf('tahfidz'),
+      bagian: [
+        for (final (h, l) in grup)
+          BagianTabel('${h['nama']} · ${l.length} santri', const ['No', 'Nama santri', 'Tingkat', 'Halaman', 'Status', 'Bacaan bulan ini', 'Terakhir'], [
+            for (final (i, (s, x, n)) in l.indexed)
+              [
+                i + 1, s['nama'], x.quran ? "Al-Qur'an" : x.jilid != null ? "Iqro' ${x.jilid}" : '-', x.quran ? (x.ket.isEmpty ? '-' : x.ket) : '${x.hal}/${L.iqraHal}', //
+                x.siapUjian ? 'Siap ujian' : x.gagal ? 'Mengulang' : x.quran ? "Lulus Iqro'" : 'Belajar', '${n.length}x', n.isEmpty ? '-' : L.fmtTgl(n.last),
+              ]
+          ]),
+      ],
+    ),
+  );
 }
 
 class LayarUjianIqra extends StatefulWidget {

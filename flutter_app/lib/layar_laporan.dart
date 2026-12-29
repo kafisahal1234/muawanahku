@@ -1,5 +1,5 @@
 // Blok evaluasi (dipakai Laporan Berkala dan semua layar Rekap), status tindak lanjut, dan layar Laporan
-// (src/s_laporan.js, src/tindak_lanjut.js). PDF laporan masih lewat web.
+// (src/s_laporan.js, src/tindak_lanjut.js).
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -15,6 +15,7 @@ import 'layar_rapat.dart';
 import 'pilih_santri.dart' show IsianPilihan;
 import 'sehat.dart' show peranSehat;
 import 'tema.dart';
+import 'unduh.dart';
 
 /// Koleksi yang dibaca evaluasi, menurut hak baca akun (sama dengan aturan database).
 List<String> kolEvaluasi() => [
@@ -565,7 +566,7 @@ class _LayarBacaLaporanState extends State<LayarBacaLaporan> {
                     Padding(padding: const EdgeInsets.fromLTRB(4, 4, 4, 8), child: Text(k.value, style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700))),
                     for (final (i, x) in b.indexed) if (x.kelompok == k.key) _Blok(x, evs[i], () => buka<void>(context, LayarBagianLaporan(lap: lap, awal: i))),
                   ],
-                const Catatan('Laporan bentuk PDF untuk dicetak atau dibagikan masih diunduh lewat web.'),
+                TombolUtama(key: const Key('laporan-pdf'), garis: true, teks: 'Unduh semua bagian (PDF)', ikon: Icons.download_outlined, ketuk: selesai ? () => unduhLaporan(context, lap, ok) : null),
               ]);
             },
           ),
@@ -663,6 +664,8 @@ class _LayarBagianLaporanState extends State<LayarBagianLaporan> {
             ev.baik.isEmpty ? const Keadaan('Belum ada catatan kabar baik pada periode ini.') : Kartu(anak: [DaftarButir(ev: ev, perlu: false, awal: 999)])
           else
             Kartu(anak: [TabelRinci(ev)]),
+          TombolUtama(key: const Key('bagian-pdf'), garis: true, teks: 'Unduh bagian ini (PDF)', ikon: Icons.download_outlined, ketuk: () => unduhLaporan(context, lap, [ev], satu: true)),
+          const SizedBox(height: 10),
           if (b.length > 1)
             Row(children: [
               for (final (j, t, ik) in [(i - 1, 'Sebelumnya', Icons.chevron_left), (i + 1, 'Berikutnya', Icons.chevron_right)])
@@ -682,4 +685,57 @@ class _LayarBagianLaporanState extends State<LayarBagianLaporan> {
       },
     );
   }
+}
+
+// ---------------- unduhan PDF ----------------
+String statusTindakTeks(Ev ev, ButirEv b) => statusTindak[_status(_dokTindak(ev.kunciPeriode!, ev.kunci, b))]!.$1;
+String pjTindak(Ev ev, ButirEv b) {
+  final pj = _dokTindak(ev.kunciPeriode!, ev.kunci, b)?['pj'] ?? b.pj;
+  return ada(pj) ? L.pendek(pj) : '';
+}
+
+bool pakaiTindak(Ev ev) => _pakaiTindak(ev);
+
+/// Jumlah tindak lanjut periode lalu yang selesai dan belum; null bila tidak ada.
+({int selesai, int belum})? laluTindak(Ev ev) {
+  final pl = ev.perhatianLalu;
+  if (!_pakaiTindak(ev) || pl == null || pl.kunci == null || pl.butir.isEmpty) return null;
+  final n = pl.butir.where((b) => _status(_dokTindak(pl.kunci!, ev.kunci, b)) == 'selesai').length;
+  return (selesai: n, belum: pl.butir.length - n);
+}
+
+/// Bagian laporan menjadi tabel; [rinci] menyertakan rincian per santri atau guru (untuk satu bagian).
+List<BagianTabel> bagianPdf(List<Ev> evs, {bool rinci = false}) => [
+      for (final b in evs) ...[
+        BagianTabel(
+          evs.length > 1 ? '${b.judul}${b.lingkup.isEmpty ? '' : ' · ${b.lingkup}'}' : 'Angka utama',
+          b.banding != null ? const ['Aspek', 'Pondok 29', 'Pondok 21'] : ['Aspek', 'Nilai', b.laluLabel == null ? 'Keterangan' : 'Dibanding ${b.laluLabel}'],
+          b.banding != null
+              ? [for (final x in b.banding!) [x.t, x.f(x.v29), x.f(x.v21)]]
+              : [for (final r in b.ringkas) [r.label, r.teks, [if (selisihTeks(r, b.laluLabel ?? 'periode lalu') case final t?) t, if (r.ket.isNotEmpty) r.ket].join(' · ')]],
+        ),
+        BagianTabel('Kesimpulan', const ['No', 'Kesimpulan'], [for (final (i, k) in b.kesimpulan.indexed) [i + 1, k]]),
+        if (b.perhatian.isNotEmpty)
+          BagianTabel('${b.labelPerhatian ?? 'Perlu tindak lanjut'} (${b.perhatian.length})', ['No', 'Nama', 'Keterangan', 'Catatan', if (_pakaiTindak(b) && !_yayasanSaja) 'Tindak lanjut'], [
+            for (final (i, p) in b.perhatian.indexed)
+              [i + 1, p.nama, p.sub, p.isu.join('; '), if (_pakaiTindak(b) && !_yayasanSaja) '${statusTindakTeks(b, p)}${pjTindak(b, p).isEmpty ? '' : ' · PJ ${pjTindak(b, p)}'}']
+          ]),
+        if (b.baik.isNotEmpty) BagianTabel('${b.labelBaik ?? 'Kabar baik'} (${b.baik.length})', const ['No', 'Nama', 'Keterangan', 'Capaian'], [for (final (i, p) in b.baik.indexed) [i + 1, p.nama, p.sub, p.t]]),
+        if (rinci && b.baris.isNotEmpty) BagianTabel('Rincian lengkap', b.kol, b.baris),
+      ],
+    ];
+
+Future<void> unduhLaporan(BuildContext context, LaporanTerbit lap, List<Ev> evs, {bool satu = false}) {
+  final b0 = evs.first, judul = satu ? '${lap.judul} · ${b0.judul}' : lap.judul, a = Data.aktif!;
+  return unduhPdf(
+    context,
+    '$judul - ${lap.label}'.replaceAll(' · ', ' - '),
+    () => tabelKePdf(
+      judul: judul,
+      sub: '${satu && b0.lingkup.isNotEmpty ? '${b0.lingkup} · ' : ''}${lap.label} · ${_rentang(lap.rg)}',
+      catatan: 'Laporan disusun otomatis oleh MuawanahQu dari data yang diinput para ustadz; angka mengikuti data terbaru saat diunduh.${satu && b0.catatan.isNotEmpty ? ' ${b0.catatan}' : ''}',
+      oleh: 'Untuk ${a.wali ? 'wali santri' : a.nama}, dicetak ${L.fmtTgl(L.today())}',
+      bagian: bagianPdf(evs, rinci: satu),
+    ),
+  );
 }

@@ -47,6 +47,7 @@ import 'layar_tahun.dart';
 import 'layar_tamu.dart' show bukaGames;
 import 'layar_tajwid.dart' show LayarBabTajwid, LayarPetaTajwid;
 import 'layar_ttd.dart';
+import 'layar_unduh.dart';
 import 'layar_ujian.dart' show LayarUjianTahfidz;
 import 'layar_video.dart' show bukaVideo;
 import 'layar_wali.dart';
@@ -105,6 +106,7 @@ List<_Hal> _halaman() {
     ('Kotak notifikasi', 'riwayat pemberitahuan pengingat lonceng', 'Beranda', () => const LayarKotak(), semua),
     ('Tanda tangan', 'ttd paraf', 'Akun', () => const LayarTtd(), () => !p.wali && punyaTtd),
     ('Riwayat input saya', 'koreksi salah isi ubah hapus', 'Akun', () => const LayarRiwayatSaya(), staf),
+    ('Unduh ke Excel', 'xlsx spreadsheet ekspor data', 'Akun', () => const LayarUnduhData(), bolehUnduhData),
     ('Riwayat perubahan data', 'siapa mengubah log jejak', 'Akun', () => const LayarLogPerubahan(), staf),
     ('Saran & survei wali', 'kotak saran masukan', 'Beranda', () => const LayarSaranPimpinan(), () => bolehSaran),
     ('Laporan konten', 'komentar story dilaporkan tidak pantas kasar', 'Kabar', () => const LayarLaporanKonten(), () => bolehSaran),

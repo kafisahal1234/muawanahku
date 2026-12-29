@@ -296,7 +296,7 @@ class _LayarUtamaTamuState extends State<LayarUtamaTamu> {
     final s = Psb.status();
     Widget baris(String a, String b) => Padding(
           padding: const EdgeInsets.symmetric(vertical: 6),
-          child: Row(children: [Expanded(child: Text(a, style: const TextStyle(fontSize: 14.5, color: Warna.redup))), Text(b, style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600))]),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(child: Text(a, style: const TextStyle(fontSize: 14.5, color: Warna.redup))), const SizedBox(width: 10), Flexible(child: Text(b, textAlign: TextAlign.right, style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600)))]),
         );
     return [
       ClipRRect(

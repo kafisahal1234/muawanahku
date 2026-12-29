@@ -14,6 +14,7 @@ import 'layar_profil.dart';
 import 'riwayat.dart';
 import 'tahfidz.dart' show idBaru;
 import 'tema.dart';
+import 'unduh.dart';
 
 const _induk = ['santriEdit', 'staffEdit', 'halaqahEdit', 'asramaEdit', 'kalender'];
 
@@ -294,6 +295,7 @@ class _LayarTamuState extends State<LayarTamu> {
                       ),
                     if (l.length > n) TextButton(onPressed: () => setState(() => n += 100), child: const Text('Tampilkan lagi')),
                   ]),
+                  TombolUtama(key: const Key('tamu-excel'), garis: true, teks: 'Unduh Excel', ikon: Icons.download_outlined, ketuk: () => unduhExcel(context, 'Daftar tamu', () => [BagianTabel('Tamu', const ['Nama', 'Email', 'Pertama', 'Terakhir'], [for (final x in l) [x['nama'], x['email'], if (ada(x['ts'])) L.tglWib(x['ts']) else '', L.tglWib(x['terakhir'])]])])),
                 ],
               ];
             },
@@ -421,6 +423,12 @@ class _LayarInfaqAdminState extends State<LayarInfaqAdmin> {
             if (antre.isNotEmpty) Kartu(judul: 'Menunggu konfirmasi (${antre.length})', anak: [for (final x in antre) baris(x)]),
             for (final b in bulan) Kartu(judul: '${L.namaBulan[int.parse(b.substring(5)) - 1]} ${b.substring(0, 4)}', anak: [for (final x in lain.take(n)) if (L.tglWib(x['ts']).startsWith(b)) baris(x)]),
             if (lain.length > n) TextButton(onPressed: () => setState(() => n += 100), child: const Text('Tampilkan lagi')),
+            if (semua.isNotEmpty)
+              TombolUtama(key: const Key('infaq-excel'), garis: true, teks: 'Unduh Excel', ikon: Icons.download_outlined, ketuk: () => unduhExcel(context, 'Infaq MuawanahQu', () => [
+                BagianTabel('Infaq', const ['Tanggal', 'Nama', 'Nama disembunyikan', 'Nomor HP', 'Email', 'Dari', 'Jumlah', 'Status', 'Pesan'], [
+                  for (final x in semua) [L.tglWib(x['ts']), ada(x['nama']) ? x['nama'] : _tanpaNama, x['sembunyi'] == true ? 'Ya' : '', x['hp'], x['email'], _dariInfaq[x['peran']], angka(x['jml']) ?? 0, _statusInfaq[x['status']]?.$1, x['ket']]
+                ])
+              ])),
           ];
         },
       );
@@ -588,6 +596,8 @@ const _bidang = {
 String _bidangCol(Object? c) => _bidang.entries.where((e) => e.value.$2.contains(c)).firstOrNull?.key ?? 'info';
 
 /// Hak lihat riwayat orang lain: Admin & Mudir umum semua; Mudir pondok pondoknya; Wadir bidangnya.
+String namaBidangJejak(Object? c) => _bidang[_bidangCol(c)]!.$1;
+bool Function(Dok) bolehLihatJejak() => L.peranSaya.any(const ['admin', 'mudir', 'wadir_tahfidz', 'wadir_kurikulum', 'wadir_kesantrian'].contains) ? _bolehLihat() : (_) => false;
 bool Function(Dok) _bolehLihat() {
   final a = Data.aktif!, r = a.peran, mp = L.mudirPondok(r, a.mudirPondok);
   if (r.contains('admin') || (mp != null && mp.length > 1)) return (_) => true;
