@@ -7,6 +7,7 @@ import 'data.dart';
 import 'data_web.dart';
 import 'kesantrian.dart' show aksesBap, ambangPoin;
 import 'sehat.dart' show bapRentang, bulanGeser;
+import 'silabus.dart' show RingkasSilabus, ringkasSilabus;
 
 /// Satu angka ringkas; [lalu] diisi dari periode sebelumnya.
 class AngkaEv {
@@ -46,6 +47,9 @@ class Ev {
   final kesimpulan = <String>[];
   var perhatian = <ButirEv>[], baik = <ButirEv>[];
   List<BandingEv>? banding;
+
+  /// Kemajuan silabus sampai akhir periode (hanya bidang KBM).
+  RingkasSilabus? silabus;
   List<String> kol = const [];
   List<List<Object?>> baris = const [];
   ({String? kunci, String label, List<ButirEv> butir})? perhatianLalu;
@@ -528,20 +532,23 @@ Ev _evMapel(List<(String, String)> pasang, Rentang rg, bool nilai) {
   final sv = santri.values, sesi = _jml(per, (p) => p.kj.sesi), absen = _jml(per, (p) => p.kj.absen), jur = _jml(per, (p) => p.kj.jurnal), khAll = rata([for (final o in sv) rata(o.kh)]);
   int alpaN(_SantriMapel o) => _jml(o.alpa, (a) => a.$2);
   final alpa = _jml(sv, alpaN), bawahN = _jml(sv, (o) => o.bawah.length), belumN = _jml(sv, (o) => o.belum), lk = L.lengkapAbsen(absen, sesi, 'pertemuan'), pa = persen(absen, sesi), pj = persen(jur, sesi);
+  final sl = ringkasSilabus(pasang, rg.sampai.compareTo(L.today()) < 0 ? rg.sampai : L.today()), slDari = {for (final r in sl.baris) '${r.mapel}|${r.kelas}': r.p};
   final ev = Ev('mapel', 'Mapel & KBM', kosong: absen == 0, ringkas: [
     AngkaEv('kh', 'Kehadiran kelas', khAll, _p(khAll), sat: '%', ket: lk.teks, nada: nadaPct(khAll)),
     AngkaEv('tl', 'Pertemuan terlaksana', pa, _p(pa), sat: '%', ket: '$absen dari $sesi', nada: nadaPct(pa)),
     AngkaEv('ju', 'Jurnal terisi', pj, _p(pj), sat: '%', nada: nadaPct(pj)),
+    if (sl.pct != null) AngkaEv('sl', 'Materi sesuai silabus', sl.pct, _p(sl.pct), sat: '%', ket: sl.telat > 0 ? '${sl.telat} materi tertinggal' : '${sl.rencana} materi tepat waktu', nada: nadaPct(sl.pct)),
     if (nilai) AngkaEv('kk', 'Nilai di bawah KKM', bawahN, '$bawahN', naikBaik: false, ket: belumN > 0 ? '$belumN nilai belum lengkap' : '', nada: bawahN > 0 ? 'merah' : 'hijau'),
-  ]);
+  ])
+    ..silabus = sl;
   for (final o in sv) {
     final isu = [for (final (m, n) in o.alpa) 'Alpa $n× di $m', for (final (m, v) in o.bawah) '$m $v (di bawah KKM)'];
     if (isu.isNotEmpty) ev.perhatian.add(ButirEv(id: '${o.s['id']}', jenis: 'santri', nama: '${o.s['nama']}', sub: 'Kelas ${o.s['kelas']}', isu: isu, skor: alpaN(o) * 2 + o.bawah.length * 3, pj: o.pj.whereType<String>().firstOrNull, pondok: L.pondokSantriDok(o.s)));
   }
   for (final p in per) {
-    final kurang = p.kj.sesi - p.kj.absen, jk = p.kj.absen - p.kj.jurnal, bw = bawahP['${p.m}|${p.k}'] ?? 0, bl = belumP['${p.m}|${p.k}'] ?? 0, nm = '${L.staf(p.g)?['nama'] ?? ''}';
-    final isu = [if (kurang > 0) '$kurang pertemuan belum diabsen', if (jk > 0) '$jk jurnal kosong', if (bw > 0) '$bw dari ${p.ss.length} santri nilai akhir di bawah KKM ${L.kkmNilai}', if (bl > 0) '$bl santri nilainya belum lengkap'];
-    if (isu.isNotEmpty && (kurang >= 2 || jk >= 2 || bw >= 3)) ev.perhatian.add(ButirEv(id: p.g, jenis: 'kelas', subjek: '${p.m}-${p.k}', nama: '${mapelNama(p.m)} · Kelas ${p.k}', sub: nm.isEmpty ? 'Belum ada pengampu' : nm, isu: isu, skor: kurang * 2 + jk + bw * 3, pj: p.g, pondok: pondokKelas(p.k)));
+    final kurang = p.kj.sesi - p.kj.absen, jk = p.kj.absen - p.kj.jurnal, bw = bawahP['${p.m}|${p.k}'] ?? 0, bl = belumP['${p.m}|${p.k}'] ?? 0, nm = '${L.staf(p.g)?['nama'] ?? ''}', sp = slDari['${p.m}|${p.k}'], ts = sp != null && sp.status == 'disetujui' ? sp.tertinggal : 0;
+    final isu = [if (kurang > 0) '$kurang pertemuan belum diabsen', if (jk > 0) '$jk jurnal kosong', if (bw > 0) '$bw dari ${p.ss.length} santri nilai akhir di bawah KKM ${L.kkmNilai}', if (bl > 0) '$bl santri nilainya belum lengkap', if (ts > 0) '$ts materi silabus tertinggal dari rencana'];
+    if (isu.isNotEmpty && (kurang >= 2 || jk >= 2 || bw >= 3 || ts >= 2)) ev.perhatian.add(ButirEv(id: p.g, jenis: 'kelas', subjek: '${p.m}-${p.k}', nama: '${mapelNama(p.m)} · Kelas ${p.k}', sub: nm.isEmpty ? 'Belum ada pengampu' : nm, isu: isu, skor: kurang * 2 + jk + bw * 3 + ts, pj: p.g, pondok: pondokKelas(p.k)));
     if (p.kj.sesi >= 2 && p.kj.absen == p.kj.sesi && p.kj.jurnal == p.kj.sesi) ev.baik.add(ButirEv(id: p.g, jenis: 'kelas', nama: '${mapelNama(p.m)} · Kelas ${p.k}', sub: nm, t: 'Semua pertemuan terlaksana dan jurnal lengkap'));
   }
   _urutkan(ev);
@@ -554,6 +561,7 @@ Ev _evMapel(List<(String, String)> pasang, Rentang rg, bool nilai) {
       ..add('Kehadiran santri di kelas ${_p(khAll)}${alpa > 0 ? ', dengan $alpa kali alpa' : ', tanpa alpa'}${sesi > 0 ? ' (${lk.teks})' : ''}.');
     final sering = urutStabil([for (final o in sv) if (alpaN(o) >= 2) o], (a, b) => alpaN(b) - alpaN(a));
     if (sering.isNotEmpty) k.add('Santri yang alpa 2 kali atau lebih: ${_daftar([for (final o in sering) ('${o.s['nama']}', '${alpaN(o)}×')])}.');
+    if (sl.baris.any((r) => r.p.total > 0)) k.add('Silabus: ${sl.setuju} dari ${sl.baris.length} sudah disetujui${sl.belum > 0 ? ', ${sl.belum} belum disusun' : ''}${sl.telat > 0 ? '; ${sl.telat} materi tertinggal dari rencana' : ''}.');
     if (nilai) {
       if (bawahN > 0) {
         final top = urutStabil(bawahP.entries, (a, b) => b.value - a.value).take(3).map((e) => '${mapelNama(e.key.split('|').first)} Kelas ${e.key.split('|').last} (${e.value})');

@@ -188,6 +188,15 @@ ProgresSilabus progresSilabus(String mapel, String kelas, {String? smt, String? 
   return L.ingat('slb-pg|$mapel|$kelas|$s|$t', () => _hitung(mapel, kelas, s, t));
 }
 
+/// Ringkasan banyak kelas pada satu tanggal (Rapat Evaluasi, laporan KBM). Hanya silabus yang disetujui yang dinilai tertinggal.
+typedef RingkasSilabus = ({List<({String mapel, String kelas, ProgresSilabus p})> baris, int setuju, int tunggu, int belum, int? pct, int rencana, int telat});
+RingkasSilabus ringkasSilabus(List<(String, String)> pasang, [String? tgl0]) {
+  final tgl = tgl0 ?? L.today(), smt = smtKode(tgl), l = [for (final (m, k) in pasang) (mapel: m, kelas: k, p: progresSilabus(m, k, smt: smt, tgl: tgl))], jalan = l.where((r) => r.p.status == 'disetujui');
+  int n(String s) => l.where((r) => r.p.status == s).length;
+  final rencana = jalan.fold(0, (a, r) => a + r.p.rencana), telat = jalan.fold(0, (a, r) => a + r.p.tertinggal);
+  return (baris: l, setuju: n('disetujui'), tunggu: n('diajukan'), belum: n('belum'), pct: rencana == 0 ? null : ((rencana - telat) / rencana * 100).round(), rencana: rencana, telat: telat);
+}
+
 ProgresSilabus _hitung(String mapel, String kelas, String smt, String tgl) {
   final sil = L.get('silabus', silabusId(mapel, kelas, smt)), butir = butirDari(sil), sm = semesterInfo(smt), pekan = pekanSilabus(mapel, kelas, smt), n = butir.length;
   final p = ProgresSilabus()

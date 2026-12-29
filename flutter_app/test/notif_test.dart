@@ -45,6 +45,22 @@ void main() {
     Kotak.berhenti();
   });
 
+  testWidgets('digeser: hilang dari HP ini saja, bisa diurungkan', (t) async {
+    masuk('contoh', ['musyrif']);
+    await tampil(t, const LayarKotak(), ukuran: const Size(360, 1200));
+    final x = Kotak.item.first, kunci = ValueKey('geser-${Kotak.idnya(x)}');
+    await t.drag(find.byKey(kunci), const Offset(-340, 0));
+    await t.pumpAndSettle();
+    expect(find.byKey(kunci), findsNothing);
+    expect(Kotak.item.length, 3);
+    await t.tap(find.text('Urungkan'));
+    await t.pumpAndSettle();
+    expect(find.byKey(kunci), findsOneWidget);
+    expect(Kotak.item.length, 4);
+    await t.pumpWidget(const SizedBox());
+    await t.pump(const Duration(seconds: 6));
+  });
+
   testWidgets('daftar, lencana, dan rincian', (t) async {
     masuk('contoh', ['musyrif']);
     for (final h in const [1.5, 1.0]) {

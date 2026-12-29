@@ -11,13 +11,14 @@ import 'gaya.dart';
 import 'kesantrian.dart' show aksesBap;
 import 'laporan.dart';
 import 'layar_kesantrian.dart' show LayarHistoriSantri;
+import 'layar_rapat.dart';
 import 'pilih_santri.dart' show IsianPilihan;
 import 'sehat.dart' show peranSehat;
 import 'tema.dart';
 
 /// Koleksi yang dibaca evaluasi, menurut hak baca akun (sama dengan aturan database).
 List<String> kolEvaluasi() => [
-      'santriEdit', 'staffEdit', 'halaqahEdit', 'asramaEdit', 'kalender', 'jadwal', 'setoran', 'dataAwal', 'tahsin', 'tahsinAwal', 'target', 'nilaiMapel', 'absenHalaqah', 'absenKelas', 'mutabaah', 'mutLibur', 'izin', 'izinGuru', 'khidmah', 'tindakLanjut',
+      'santriEdit', 'staffEdit', 'halaqahEdit', 'asramaEdit', 'kalender', 'jadwal', 'setoran', 'dataAwal', 'tahsin', 'tahsinAwal', 'target', 'nilaiMapel', 'silabus', 'absenHalaqah', 'absenKelas', 'mutabaah', 'mutLibur', 'izin', 'izinGuru', 'khidmah', 'tindakLanjut',
       if (aksesBap) 'bap',
       if (Data.aktif!.peran.any(peranSehat.contains)) 'kesehatan',
       if (Data.aktif!.peran.any(const ['admin', 'mudir', 'yayasan', 'wadir_kesantrian', 'wadir_tahfidz', 'wadir_kurikulum', 'musyrif'].contains)) 'rekapPimpinan',
@@ -73,10 +74,11 @@ class EvaluasiRekap extends StatelessWidget {
 
 /// Vonis, angka, kesimpulan, yang perlu ditindak, kabar baik, dan rincian.
 class KartuEvaluasi extends StatefulWidget {
-  const KartuEvaluasi(this.ev, {super.key, this.judul, this.daftar = true, this.rinci = true});
+  const KartuEvaluasi(this.ev, {super.key, this.judul, this.daftar = true, this.rinci = true, this.kesimpulan = true, this.bawah = const []});
   final Ev ev;
   final String? judul;
-  final bool daftar, rinci;
+  final bool daftar, rinci, kesimpulan;
+  final List<Widget> bawah;
 
   @override
   State<KartuEvaluasi> createState() => _KartuEvaluasiState();
@@ -95,7 +97,7 @@ class _KartuEvaluasiState extends State<KartuEvaluasi> {
         for (final b in ev.banding!) _Banding(b)
       else if (ev.ringkas.isNotEmpty)
         _KisiAngka(ev),
-      if (ev.kesimpulan.isNotEmpty) ...[
+      if (widget.kesimpulan && ev.kesimpulan.isNotEmpty) ...[
         const SizedBox(height: 12),
         const Text('Kesimpulan', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700)),
         const SizedBox(height: 6),
@@ -119,6 +121,7 @@ class _KartuEvaluasiState extends State<KartuEvaluasi> {
         TextButton.icon(onPressed: () => setState(() => buka = !buka), icon: Icon(buka ? Icons.expand_less : Icons.table_chart_outlined, size: 20), label: Text(buka ? 'Tutup rincian' : 'Rincian lengkap (${ev.baris.length} baris)')),
         if (buka) TabelRinci(ev),
       ],
+      ...widget.bawah,
     ]);
   }
 }
@@ -500,6 +503,7 @@ class _LayarLaporanState extends State<LayarLaporan> {
                     ),
                   ),
                 ),
+              if (bolehRapat) Kartu(anak: [BarisDaftar(key: const Key('rapat'), ikon: Icons.assignment_outlined, judul: 'Rapat Evaluasi Bulanan', ket: 'Angka utama tiap bidang, tindak lanjut, dan keputusan rapat', ketuk: () => buka<void>(context, const LayarRapat()))]),
               Kartu(judul: 'Jadwal terbit', anak: [
                 BarisNilai('Pekanan berikutnya', '${L.fmtTgl(terbitBerikut())}, 10.00'),
                 for (final (a, b) in const [('Pekanan', 'Setiap Sabtu, 10.00'), ('Bulanan', 'Tanggal 29, 10.00'), ('Tengah semester', 'Saat mid semester'), ('Semester', 'Akhir semester'), ('Tahunan', 'Akhir tahun pelajaran')]) BarisNilai(a, b),

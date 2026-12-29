@@ -47,6 +47,11 @@ class _LayarDataState extends State<LayarData> {
     muat();
   }
 
+  Future<void> _tarik() async {
+    if (galat.isNotEmpty) return muat();
+    if (!await Toko.i.tarik(widget.kol) && mounted) pesan(context, 'Belum tersambung. Periksa internet lalu tarik lagi.');
+  }
+
   @override
   Widget build(BuildContext context) => ListenableBuilder(
         listenable: Toko.i,
@@ -58,11 +63,16 @@ class _LayarDataState extends State<LayarData> {
               Expanded(
                 child: !siap && galat.isEmpty
                     ? const Center(child: CircularProgressIndicator())
-                    : ListView(
-                        key: widget.kunciIsi,
-                        padding: EdgeInsets.fromLTRB(12, 14, 12, 16 + (aksi == null ? MediaQuery.paddingOf(context).bottom : 0)),
-                        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-                        children: galat.isNotEmpty ? [Keadaan(galat, ikon: Icons.wifi_off, aksi: 'Coba lagi', ketuk: muat)] : widget.isi(context),
+                    : RefreshIndicator(
+                        color: Warna.hijau,
+                        onRefresh: _tarik,
+                        child: ListView(
+                          key: widget.kunciIsi,
+                          physics: const AlwaysScrollableScrollPhysics(),
+                          padding: EdgeInsets.fromLTRB(12, 14, 12, 16 + (aksi == null ? MediaQuery.paddingOf(context).bottom : 0)),
+                          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+                          children: galat.isNotEmpty ? [Keadaan(galat, ikon: Icons.wifi_off, aksi: 'Coba lagi', ketuk: muat)] : widget.isi(context),
+                        ),
                       ),
               ),
             ]),
@@ -118,7 +128,8 @@ class _TombolUtamaState extends State<TombolUtama> {
   @override
   Widget build(BuildContext context) {
     final f = sibuk || widget.ketuk == null ? null : _jalan;
-    final ikon = sibuk ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2.4)) : (widget.ikon == null ? null : Icon(widget.ikon, size: 20));
+    // selama layar atau lembar lain terbuka di atasnya, tombol ini tidak perlu berputar
+    final ikon = sibuk && (ModalRoute.isCurrentOf(context) ?? true) ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2.4)) : (widget.ikon == null ? null : Icon(widget.ikon, size: 20));
     final teks = Text(widget.teks, textAlign: TextAlign.center, style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700));
     const ukuran = Size.fromHeight(50);
     final bentuk = RoundedRectangleBorder(borderRadius: BorderRadius.circular(16));

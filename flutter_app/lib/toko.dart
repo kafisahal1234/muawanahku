@@ -49,6 +49,19 @@ class Toko extends ChangeNotifier {
     await Future.wait([for (final n in nanti) _satu(n)]);
   }
 
+  /// Layar ditarik ke bawah. Data memang diikuti terus; di sini yang gagal dimuat dicoba lagi dan server dipastikan terjawab.
+  Future<bool> tarik(Iterable<String> nama) async {
+    if (_uji) return true;
+    try {
+      await siapkan(nama);
+      await Data._tunggu(Data._db.collection('mk_profil').doc(Data.aktif?.id ?? '-').get(const GetOptions(source: Source.server)));
+      return true;
+    } catch (e) {
+      debugPrint('tarik: $e');
+      return e is FirebaseException && e.code == 'permission-denied'; // server menjawab
+    }
+  }
+
   Future<void> _satu(String nama) async {
     final ada = _kol[nama];
     if (ada != null) return Data._tunggu(ada.siap.future);
