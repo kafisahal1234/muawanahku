@@ -26,7 +26,7 @@ async def jalan(b, nm, w, h, tema, hp=True):
         cek(f"{nm} {n}: tidak meluber {l or ''}", not l)
     async def balik(): await k.locator("#balik").click(); await pg.wait_for_timeout(250)
     await foto("awal")
-    for q, harap in [("pintu", "pintu"), ("door", "pintu"), ("miftah", "kunci"), ("مدرسة", "sekolah"), ("lemri", "lemari"), ("minggu", "pekan"), ("sunday", "hari Ahad"), ("putih", "putih")]:
+    for q, harap in [("pintu", "pintu"), ("door", "pintu"), ("miftah", "kunci"), ("مدرسة", "sekolah"), ("lemri", "lemari"), ("minggu", "pekan"), ("sunday", "hari Ahad"), ("putih", "putih"), ("bandara", "bandara"), ("إلى", "ke"), ("ustadz", "guru"), ("thabib", "dokter")]:
         await k.locator("#q").fill(q); await pg.wait_for_timeout(120)
         isi = await k.locator("#kiri .id").all_inner_texts(); cek(f"{nm}: cari '{q}'", any(harap in x for x in isi[:3]))
     await k.locator("#q").fill("pin"); await foto("cari")
@@ -46,6 +46,9 @@ async def jalan(b, nm, w, h, tema, hp=True):
         while await layar() != "awal" or (not pc and await k.locator("#kiri").is_visible()): await balik()
     if not pc: await k.locator(".semua").click(); await pg.wait_for_timeout(200)
     else: await k.locator("#q").fill("")
+    cek(f"{nm}: daftar A-Z berisi 1.000 kata", await k.locator("#kiri [data-a=kata]").count() == 1000)
+    hrf = await k.locator("#kiri .hrf").all_inner_texts(); cek(f"{nm}: tiap huruf satu kepala", len(hrf) == len(set(hrf)) and len(hrf) > 20)
+    ms = await pg.evaluate("""()=>{const r=document.querySelector('.kmb').shadowRoot,b=r.querySelector('[data-u=en]'),t=performance.now();b.click();r.querySelector('#kiri').offsetHeight;const a=performance.now()-t;r.querySelector('[data-u=id]').click();return a}"""); cek(f"{nm}: daftar tersusun cepat ({ms:.0f} ms)", ms < 900)
     await foto("daftar"); await k.locator("nav button:text-is('M')").first.click(); await pg.wait_for_timeout(120)
     cek(f"{nm}: lompat huruf", await pg.evaluate("document.querySelector('.kmb').shadowRoot.querySelector('#kiri').scrollTop") > 500)
     await k.locator("[data-u=ar]").click(); await foto("daftar_arab"); await k.locator("[data-u=id]").click()
@@ -64,7 +67,7 @@ async def jalan(b, nm, w, h, tema, hp=True):
             await k.locator("[data-a=lanjut]").click(); await pg.wait_for_timeout(60)
         cek(f"{nm}: latihan {t} selesai", await k.locator(".habis").count() == 1)
         while await layar() != "awal": await balik()
-    for g in ["quran", "angka", "waktu", "tubuh", "tanya"]:
+    for g in ["quran", "angka", "waktu", "tubuh", "tanya", "agama", "hubung", "orang"]:
         await k.locator(f"[data-c={g}]").click(); await pg.wait_for_timeout(120); await foto("kelompok_" + g); await balik()
     b = k.locator("#isi [data-a=latihAkhir]" if not pc else "[data-c=kerja]"); await b.click(); await pg.wait_for_timeout(150)
     if not pc:
