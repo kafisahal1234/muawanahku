@@ -7,7 +7,7 @@ import sitecustomize as SC
 O = Path(__file__).parent / "out"; O.mkdir(parents=True, exist_ok=True)
 URL = "http://localhost:8765/index.html"
 # kitab: (halaman cetak pertama, terakhir, n fasal yang mulai di tengah/awal halaman, halaman cetaknya, jumlah fasal)
-KITAB = {"ajurumiyah": (5, 23, 2, 6, 29), "waraqat": (7, 31, 5, 13, 22), "jazariyah": (7, 23, 9, 17, 17), "ayyuhal": (257, 267, 7, 259, 32)}
+KITAB = {"ajurumiyah": (5, 23, 2, 6, 29), "waraqat": (7, 31, 5, 13, 22), "jazariyah": (7, 23, 9, 17, 17), "ayyuhal": (257, 267, 7, 259, 32), "hidayah": (25, 70, 8, 38, 43)}
 salah, err = [], []
 def cek(n, ok, ket=""):
     if not ok: salah.append(n); print("GAGAL", n, str(ket)[:200])
