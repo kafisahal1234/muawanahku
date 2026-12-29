@@ -52,7 +52,6 @@ class _LayarBiodataAsramaState extends State<LayarBiodataAsrama> {
                   depan: FotoAkun(key: ValueKey('${s['id']}-$ke'), id: 's_${s['id']}', nama: '${s['nama']}'),
                   judul: '${s['nama']}',
                   ket: 'Kelas ${ada(s['kelas']) ? s['kelas'] : '-'}, biodata ${isiBiodata(s)}/$jumlahBiodata\nMasuk: NIS ${nisSantri(s).isEmpty ? '-' : nisSantri(s)}, sandi ${kodeHitung(s)}',
-                  kanan: const Icon(Icons.chevron_right, color: Warna.redup),
                   ketuk: () async {
                     await buka<void>(context, LayarBiodataAnanda(santri: '${s['id']}'));
                     if (mounted) setState(() => ke++);

@@ -112,7 +112,7 @@ class _IsiAkunState extends State<IsiAkun> {
   Widget build(BuildContext context) {
     final p = widget.p, peran = p.peran, privat = pr?['privatKabar'] == true;
     void ke(Widget w) => buka<void>(context, w).then((_) => mounted ? setState(() {}) : null);
-    BarisDaftar b(IconData i, String t, String? ket, VoidCallback f, [String? kunci]) => BarisDaftar(key: kunci == null ? null : Key(kunci), ikon: i, judul: t, ket: ket, kanan: const Icon(Icons.chevron_right, color: Warna.redup), ketuk: f);
+    BarisDaftar b(IconData i, String t, String? ket, VoidCallback f, [String? kunci]) => BarisDaftar(key: kunci == null ? null : Key(kunci), ikon: i, judul: t, ket: ket, ketuk: f);
     return Padding(
       padding: const EdgeInsets.fromLTRB(14, 14, 14, 24),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -190,7 +190,7 @@ class LayarAkunLainnya extends StatelessWidget {
               (Icons.info_outline, 'Tentang aplikasi', versiHp, const LayarTentang()),
               (Icons.person_remove_outlined, 'Hapus akun', 'Kirim permintaan ke Admin', const LayarHapusAkun()),
             ])
-              BarisDaftar(ikon: i, judul: t, ket: k, kanan: const Icon(Icons.chevron_right, color: Warna.redup), ketuk: () => buka<void>(context, w)),
+              BarisDaftar(ikon: i, judul: t, ket: k, ketuk: () => buka<void>(context, w)),
           ]),
         ],
       );
