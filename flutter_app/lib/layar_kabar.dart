@@ -25,7 +25,8 @@ const _akunPondok = 'muawanah.official', _merahHati = Color(0xFFE0245E);
 
 /// Memuat dan mengikuti data Kabar, lalu menggambar [isi] setiap kali datanya berubah.
 class GerbangKabar extends StatefulWidget {
-  const GerbangKabar({super.key, required this.judul, required this.isi, this.kanan, this.bantuan});
+  const GerbangKabar({super.key, required this.judul, required this.isi, this.kanan, this.bantuan, this.utama = false});
+  final bool utama; // tab Kabar: kepala putih bertulisan miring seperti web
   final String judul;
   final String? bantuan;
   final Widget Function(BuildContext)? kanan;
@@ -62,7 +63,7 @@ class _GerbangKabarState extends State<GerbangKabar> {
         builder: (context, _) => Scaffold(
           backgroundColor: Warna.kartu,
           body: Column(children: [
-            Kepala(judul: widget.judul, bantuan: widget.bantuan, kanan: siap ? widget.kanan?.call(context) : null),
+            if (widget.utama) _KepalaKabar(judul: widget.judul, kanan: siap ? widget.kanan?.call(context) : null) else Kepala(judul: widget.judul, bantuan: widget.bantuan, kanan: siap ? widget.kanan?.call(context) : null),
             Expanded(
               child: siap
                   ? RefreshIndicator(onRefresh: () => muat(true), child: widget.isi(context))
@@ -75,11 +76,35 @@ class _GerbangKabarState extends State<GerbangKabar> {
       );
 }
 
+class _KepalaKabar extends StatelessWidget {
+  const _KepalaKabar({required this.judul, this.kanan});
+  final String judul;
+  final Widget? kanan;
+
+  @override
+  Widget build(BuildContext context) => AnnotatedRegion(
+        value: Theme.of(context).brightness == Brightness.dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
+        child: Container(
+          color: Warna.kartu,
+          padding: EdgeInsets.fromLTRB(16, MediaQuery.paddingOf(context).top + 8, 6, 6),
+          child: Row(children: [
+            Expanded(
+              child: Semantics(
+                header: true,
+                child: Text(judul, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Georgia', fontFamilyFallback: ['Noto Serif', 'serif'], fontSize: 23, height: 1.9, letterSpacing: -.4, fontStyle: FontStyle.italic, fontWeight: FontWeight.w700, color: Warna.tinta)),
+              ),
+            ),
+            if (kanan != null) kanan!,
+          ]),
+        ),
+      );
+}
+
 Widget _ikonKepala(String label, IconData i, VoidCallback ketuk, {bool titik = false, Key? kunci}) => IconButton(
       key: kunci,
       tooltip: label,
       onPressed: ketuk,
-      icon: Badge(isLabelVisible: titik, smallSize: 9, backgroundColor: _merahHati, child: Icon(i, color: Colors.white, size: 25)),
+      icon: Badge(isLabelVisible: titik, smallSize: 9, backgroundColor: _merahHati, child: Icon(i, color: Warna.tinta, size: 25)),
     );
 
 /// Menjalankan satu simpanan kecil (Barakallah, simpan, suka) tanpa pesan bila berhasil.
@@ -113,9 +138,9 @@ class _LayarKabarState extends State<LayarKabar> {
   @override
   Widget build(BuildContext context) => GerbangKabar(
         judul: 'Kabar Pondok',
-        bantuan: 'kabarTab',
+        utama: true,
         kanan: (context) => Row(mainAxisSize: MainAxisSize.min, children: [
-          if (!KabarData.wali) _ikonKepala('Buat', Icons.add_box_outlined, _tambah, kunci: const Key('kabar-buat')),
+          if (!KabarData.wali) _ikonKepala('Buat', Icons.add, _tambah, kunci: const Key('kabar-buat')),
           _ikonKepala('Jelajah', Icons.search, () => buka<void>(context, const LayarJelajahKabar()), kunci: const Key('kabar-jelajah')),
           _ikonKepala('Aktivitas', Icons.favorite_border, () => buka<void>(context, const LayarAktivitasKabar()), titik: KabarData.aktivitasBaru > 0, kunci: const Key('kabar-aktivitas')),
         ]),
@@ -204,14 +229,15 @@ class _KartuKabarState extends State<KartuKabar> with SingleTickerProviderStateM
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(14, 9, 8, 9),
                 child: Row(children: [
-                  const _Logo(38),
+                  const _Logo(34, cincin: true),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       const Text(_akunPondok, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700)),
-                      Text('${x.rubrik} · ${waktuRelatif(x.waktu)}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, color: Warna.redup)),
+                      Text(x.rubrik, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, color: Warna.redup)),
                     ]),
                   ),
+                  Padding(padding: const EdgeInsets.only(left: 8, right: 4), child: Text(waktuRelatif(x.waktu), style: const TextStyle(fontSize: 12, color: Warna.redup))),
                 ]),
               ),
             ),
@@ -272,7 +298,7 @@ class _KartuKabarState extends State<KartuKabar> with SingleTickerProviderStateM
             Expanded(
               child: Wrap(children: [
                 _aksi('Barakallah', suka ? Icons.favorite : Icons.favorite_border, r.length, () => _coba(context, () => KabarData.barakallah(x.id)), warna: suka ? _merahHati : null, kunci: Key('suka-${x.id}')),
-                _aksi('Komentar', Icons.mode_comment_outlined, k.length, () => bukaKomentar(context, x.id), kunci: Key('komen-${x.id}')),
+                _aksi('Komentar', Icons.chat_outlined, k.length, () => bukaKomentar(context, x.id), kunci: Key('komen-${x.id}')),
                 _aksi('Bagikan', Icons.send_outlined, KabarData.aksi(x.id, 'bagi'), () => bagikanKabar(context, x), kunci: Key('bagi-${x.id}')),
               ]),
             ),
@@ -332,17 +358,28 @@ class _KartuKabarState extends State<KartuKabar> with SingleTickerProviderStateM
 }
 
 class _Logo extends StatelessWidget {
-  const _Logo(this.ukuran);
+  const _Logo(this.ukuran, {this.cincin = false});
+  final bool cincin;
   final double ukuran;
 
   @override
-  Widget build(BuildContext context) => Container(
-        width: ukuran,
-        height: ukuran,
-        padding: EdgeInsets.all(ukuran * .1),
-        decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white, border: Border.all(color: Warna.rel)),
-        child: Image.asset('assets/logo.png', fit: BoxFit.contain, excludeFromSemantics: true),
-      );
+  Widget build(BuildContext context) {
+    final logo = Container(
+      width: cincin ? null : ukuran,
+      height: cincin ? null : ukuran,
+      padding: EdgeInsets.all(ukuran * .1),
+      decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white, border: cincin ? null : Border.all(color: Warna.rel)),
+      child: Image.asset('assets/logo.png', fit: BoxFit.contain, excludeFromSemantics: true),
+    );
+    if (!cincin) return logo;
+    return Container(
+      width: ukuran,
+      height: ukuran,
+      padding: const EdgeInsets.all(2),
+      decoration: const BoxDecoration(shape: BoxShape.circle, gradient: SweepGradient(transform: GradientRotation(-1.5708), colors: [Color(0xFFFEDA75), Color(0xFFFA7E1E), Color(0xFFD62976), Color(0xFF962FBF), Color(0xFFFEDA75)])),
+      child: Container(padding: const EdgeInsets.all(2), decoration: const BoxDecoration(shape: BoxShape.circle, color: Warna.kartu), child: logo),
+    );
+  }
 }
 
 void _yangSuka(BuildContext context, String id) => lembar<void>(context, 'Barakallah', (c, _) => [

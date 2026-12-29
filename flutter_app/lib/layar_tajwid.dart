@@ -216,7 +216,7 @@ class _LayarTajwidState extends State<LayarTajwid> {
           key: const Key('mulai-tajwid'),
           style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: const Color(0xFF0B5C4B), minimumSize: const Size.fromHeight(46), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
           onPressed: () => l == null ? _ke(1) : l.$2 < 0 ? buka(context, LayarUjiTajwid(bab: l.$1.id)) : bukaBab(context, l.$1.id, l.$2),
-          child: Row(mainAxisSize: MainAxisSize.min, children: [Text(p == 0 ? 'Mulai belajar' : 'Lanjutkan', style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800)), const SizedBox(width: 6), const Icon(Icons.chevron_right, size: 18)]),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [Flexible(child: Text(p == 0 ? 'Mulai belajar' : 'Lanjutkan', style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800))), const SizedBox(width: 6), const Icon(Icons.chevron_right, size: 18)]),
         ),
         const SizedBox(height: 12),
         Row(spacing: 8, children: [angka('${MajuTajwid.dibaca}/$total', 'Materi'), angka('${Tajwid.bab.where((b) => MajuTajwid.lulus(b.id)).length}/${Tajwid.bab.length}', 'Bab lulus'), angka('${MajuTajwid.poin.runtun} hari', 'Berturut-turut')]),
@@ -422,7 +422,7 @@ class _LayarTajwidState extends State<LayarTajwid> {
                 ]),
               ),
               const SizedBox(height: 14),
-              Wrap(spacing: 14, runSpacing: 8, children: [for (final e in Tajwid.makhraj.entries) Row(mainAxisSize: MainAxisSize.min, children: [Container(width: 11, height: 11, decoration: BoxDecoration(color: Tajwid.warnaMakhraj[e.key], shape: BoxShape.circle)), const SizedBox(width: 6), Text(e.value.$1, style: TextStyle(fontSize: 13, color: w.tinta))])]),
+              Wrap(spacing: 14, runSpacing: 8, children: [for (final e in Tajwid.makhraj.entries) Row(mainAxisSize: MainAxisSize.min, children: [Container(width: 11, height: 11, decoration: BoxDecoration(color: Tajwid.warnaMakhraj[e.key], shape: BoxShape.circle)), const SizedBox(width: 6), Flexible(child: Text(e.value.$1, style: TextStyle(fontSize: 13, color: w.tinta)))])]),
             ] else if (seg == 'buku') ...[
               RakBacaan(menu: 'tajwid', w: w),
               for (final k in const ['tuhfah', 'jazariyah']) if (Maktabah.cari(k) case final m?) Padding(padding: const EdgeInsets.only(top: 10), child: wadahFiqih(w, [BarisKitab(m, w: w)])),

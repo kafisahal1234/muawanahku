@@ -470,53 +470,155 @@ class _LayarLaporanState extends State<LayarLaporan> {
           sub: () => 'Bahan evaluasi yang terbit otomatis',
           kol: const ['kalender'],
           kunciIsi: const Key('laporan-isi'),
-          bawah: () => DeretPilih<String>(diKepala: true, isi: const [('semua', 'Semua'), ('pekanan', 'Pekanan'), ('bulanan', 'Bulanan'), ('lain', 'Semester')], nilai: tab, pilih: (v) => setState(() => tab = v)),
           isi: (context) {
             final l = daftarTerbit(), pilih = [for (final x in l) if (tab == 'semua' || x.jenis == tab || (tab == 'lain' && !const ['pekanan', 'bulanan'].contains(x.jenis))) x];
             bool dibaca(LaporanTerbit x) => BacaLaporan.i.sudah(x.jenis, x.label);
             void bukaLap(LaporanTerbit x) => buka<void>(context, LayarBacaLaporan(lap: x));
             return [
-              if (l.isEmpty)
-                const Keadaan('Belum ada laporan yang terbit.', ikon: Icons.bar_chart)
-              else
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: Material(
-                    color: WarnaDasar.dok,
-                    borderRadius: BorderRadius.circular(20),
-                    child: InkWell(
-                      key: const Key('laporan-terbaru'),
-                      borderRadius: BorderRadius.circular(20),
-                      onTap: () => bukaLap(l.first),
-                      child: Padding(
-                        padding: const EdgeInsets.all(18),
-                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text(dibaca(l.first) ? 'Terbaru' : 'Baru terbit', style: const TextStyle(color: Warna.teksEmas, fontSize: 12.5, fontWeight: FontWeight.w700)),
-                          const SizedBox(height: 6),
-                          Text(l.first.judul, style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w700)),
-                          Text(l.first.label, style: const TextStyle(color: Colors.white, fontSize: 15)),
-                          const SizedBox(height: 6),
-                          Text('Terbit ${L.fmtTgl(l.first.terbit)} pukul 10.00', style: const TextStyle(color: Color(0xFFCFE3D8), fontSize: 12.5)),
-                          const SizedBox(height: 12),
-                          const Row(children: [Text('Baca laporan', style: TextStyle(color: Warna.teksEmas, fontSize: 14.5, fontWeight: FontWeight.w700)), Icon(Icons.chevron_right, color: Warna.teksEmas, size: 20)]),
-                        ]),
-                      ),
+              if (bolehRapat)
+                GrupBaris([BarisMenu(key: const Key('rapat'), ikon: Icons.assignment_outlined, judul: 'Rapat Evaluasi Bulanan', ket: 'Angka utama tiap bidang, tindak lanjut, dan keputusan rapat', ketuk: () => buka<void>(context, const LayarRapat()))]),
+              if (l.isEmpty) const Keadaan('Belum ada laporan yang terbit.', ikon: Icons.bar_chart) else _Terbaru(l.first, dibaca: dibaca(l.first), ketuk: () => bukaLap(l.first)),
+              Container(
+                margin: const EdgeInsets.only(bottom: 12),
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                decoration: _bingkai(18),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(14, 0, 14, 10),
+                    child: Text.rich(
+                      TextSpan(children: [
+                        const WidgetSpan(alignment: PlaceholderAlignment.middle, child: Padding(padding: EdgeInsets.only(right: 4), child: Icon(Icons.schedule, size: 16, color: Warna.redup))),
+                        const TextSpan(text: 'Laporan pekanan berikutnya: '),
+                        TextSpan(text: '${L.fmtTgl(terbitBerikut())} pukul 10.00', style: const TextStyle(fontWeight: FontWeight.w700, color: Warna.tinta)),
+                      ]),
+                      style: const TextStyle(fontSize: 13, height: 1.45, color: Warna.redup),
                     ),
                   ),
-                ),
-              if (bolehRapat) Kartu(anak: [BarisDaftar(key: const Key('rapat'), ikon: Icons.assignment_outlined, judul: 'Rapat Evaluasi Bulanan', ket: 'Angka utama tiap bidang, tindak lanjut, dan keputusan rapat', ketuk: () => buka<void>(context, const LayarRapat()))]),
-              Kartu(judul: 'Jadwal terbit', anak: [
-                BarisNilai('Pekanan berikutnya', '${L.fmtTgl(terbitBerikut())}, 10.00'),
-                for (final (a, b) in const [('Pekanan', 'Setiap Sabtu, 10.00'), ('Bulanan', 'Tanggal 29, 10.00'), ('Tengah semester', 'Saat mid semester'), ('Semester', 'Akhir semester'), ('Tahunan', 'Akhir tahun pelajaran')]) BarisNilai(a, b),
-              ]),
-              if (pilih.isEmpty) const Keadaan('Belum ada laporan jenis ini.', ikon: Icons.bar_chart) else
-                Kartu(anak: [
-                  for (final x in pilih) BarisDaftar(key: Key('laporan-${x.id}'), ikon: _ikonJenis[x.jenis], judul: x.label, ket: '${jenisLabel[x.jenis]} · terbit ${L.fmtShort(x.terbit)}', kanan: dibaca(x) ? null : const Pil('Baru', nada: 'gold'), ketuk: () => bukaLap(x)),
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    child: Row(children: [
+                      for (final (i, (a, b)) in const [('Pekanan', 'Setiap Sabtu, 10.00'), ('Bulanan', 'Tanggal 29, 10.00'), ('Tengah semester', 'Saat mid semester'), ('Semester', 'Akhir semester'), ('Tahunan', 'Akhir tahun pelajaran')].indexed)
+                        Container(
+                          margin: EdgeInsets.only(left: i > 0 ? 6 : 0),
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                          decoration: BoxDecoration(color: const Wl(0xFFF3F8F5), borderRadius: BorderRadius.circular(12)),
+                          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                            Text(a, style: const TextStyle(fontSize: 12.5, height: 1.3, fontWeight: FontWeight.w700, color: Warna.hijau)),
+                            Text(b, style: const TextStyle(fontSize: 11.5, height: 1.3, color: Warna.redup)),
+                          ]),
+                        ),
+                    ]),
+                  ),
                 ]),
+              ),
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: DeretPilih<String>(isi: const [('semua', 'Semua'), ('pekanan', 'Pekanan'), ('bulanan', 'Bulanan'), ('lain', 'Semester')], nilai: tab, pilih: (v) => setState(() => tab = v)),
+              ),
+              Container(
+                clipBehavior: Clip.antiAlias,
+                decoration: _bingkai(20),
+                child: Material(
+                  type: MaterialType.transparency,
+                  child: pilih.isEmpty
+                      ? const Padding(padding: EdgeInsets.all(18), child: Text('Belum ada laporan jenis ini.', textAlign: TextAlign.center, style: TextStyle(fontSize: 13.5, color: Warna.redup)))
+                      : Column(children: [
+                          for (final (i, x) in pilih.indexed) ...[
+                            if (i > 0) Container(height: 1, color: Warna.garisTipis),
+                            _BarisLaporan(x, key: Key('laporan-${x.id}'), baru: !dibaca(x), ketuk: () => bukaLap(x)),
+                          ],
+                        ]),
+                ),
+              ),
             ];
           },
         ),
       );
+}
+
+BoxDecoration _bingkai(double r) => BoxDecoration(color: Warna.kartu, borderRadius: BorderRadius.circular(r), border: Border.all(color: Warna.garisTipis));
+
+/// Kartu hijau laporan yang paling baru.
+class _Terbaru extends StatelessWidget {
+  const _Terbaru(this.x, {required this.dibaca, required this.ketuk});
+  final LaporanTerbit x;
+  final bool dibaca;
+  final VoidCallback ketuk;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        margin: const EdgeInsets.only(bottom: 12),
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(borderRadius: BorderRadius.circular(24), gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF0A5636), Color(0xFF0E7A4C)])),
+        child: Stack(children: [
+          Positioned(right: -36, bottom: -46, child: Container(width: 150, height: 150, decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(width: 22, color: const Color(0x0FFFFFFF))))),
+          Material(
+            type: MaterialType.transparency,
+            child: InkWell(
+              key: const Key('laporan-terbaru'),
+              onTap: ketuk,
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(18),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Container(
+                    margin: const EdgeInsets.only(bottom: 6),
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    decoration: BoxDecoration(color: const Color(0xFFF5C24E), borderRadius: BorderRadius.circular(99)),
+                    child: Text(dibaca ? 'Terbaru' : 'Baru terbit', style: const TextStyle(color: Color(0xFF4A3200), fontSize: 11.5, fontWeight: FontWeight.w700)),
+                  ),
+                  Text(x.judul, style: const TextStyle(color: Colors.white, fontSize: 21, height: 1.3, letterSpacing: -.4, fontWeight: FontWeight.w700)),
+                  Text(x.label, style: const TextStyle(color: Color(0xFFD8F1E3), fontSize: 15, height: 1.4, fontWeight: FontWeight.w600)),
+                  Text('Terbit ${L.fmtTgl(x.terbit)} pukul 10.00', style: const TextStyle(color: Color(0xCCFFFFFF), fontSize: 12.5, height: 1.4)),
+                  Container(
+                    margin: const EdgeInsets.only(top: 12),
+                    padding: const EdgeInsets.fromLTRB(14, 9, 10, 9),
+                    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(99)),
+                    child: const Row(mainAxisSize: MainAxisSize.min, children: [Text('Baca laporan', style: TextStyle(color: Color(0xFF0A5636), fontSize: 14, fontWeight: FontWeight.w700)), SizedBox(width: 4), Icon(Icons.chevron_right, color: Color(0xFF0A5636), size: 18)]),
+                  ),
+                ]),
+              ),
+            ),
+          ),
+        ]),
+      );
+}
+
+class _BarisLaporan extends StatelessWidget {
+  const _BarisLaporan(this.x, {super.key, required this.baru, required this.ketuk});
+  final LaporanTerbit x;
+  final bool baru;
+  final VoidCallback ketuk;
+
+  @override
+  Widget build(BuildContext context) {
+    final (d, w) = switch (x.jenis) { 'bulanan' => (const Wl(0xFFE8EEFD), const Wt(0xFF2C59C9)), 'mid' || 'semester' => (const Wl(0xFFFFF2D9), const Wt(0xFFA86E05)), 'tahunan' => (const Wl(0xFFF1EAFD), const Wt(0xFF6A3BD9)), _ => (const Wl(0xFFE6F4EC), const Wt(0xFF0B6B43)) };
+    return InkWell(
+      onTap: ketuk,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+        child: Row(children: [
+          Container(width: 38, height: 38, decoration: BoxDecoration(color: d, borderRadius: BorderRadius.circular(12)), child: Icon(_ikonJenis[x.jenis] ?? Icons.bar_chart, size: 19, color: w)),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(x.label, style: const TextStyle(fontSize: 14.5, height: 1.35, fontWeight: FontWeight.w700)),
+              Text('${jenisLabel[x.jenis]} · terbit ${L.fmtShort(x.terbit)}', style: const TextStyle(fontSize: 12.5, height: 1.35, color: Warna.redup)),
+            ]),
+          ),
+          if (baru)
+            Container(
+              margin: const EdgeInsets.symmetric(horizontal: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+              decoration: BoxDecoration(color: const Color(0xFFC8301F), borderRadius: BorderRadius.circular(99)),
+              child: const Text('Baru', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Colors.white)),
+            ),
+          const Icon(Icons.chevron_right, size: 17, color: Wt(0xFF9AB0A5)),
+        ]),
+      ),
+    );
+  }
 }
 
 // ---------------- baca satu laporan ----------------

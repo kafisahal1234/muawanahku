@@ -13,6 +13,8 @@ import 'layar_tahsin.dart';
 import 'layar_ujian.dart';
 import 'riwayat.dart';
 import 'tema.dart';
+import 'tahfidz.dart';
+import 'alat_layar.dart';
 
 /// Jam WIB "05.30" dari cap waktu milidetik.
 String _jam(int? ms) {
@@ -114,23 +116,43 @@ class _LayarTahfidzState extends State<LayarTahfidz> {
     final hari = ymd(Data.sekarang());
     bool setor(SantriHafalan s, String j) => s.setoran.any((r) => r['jenis'] == j && r['tanggal'] == hari && (j != 'ziyadah' || r['lulus'] == true));
     final hafal = [for (final s in d.santri) if (!s.iqra) s];
-    Widget kotak(String label, String nilai, Color warna) => Expanded(
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-            decoration: BoxDecoration(color: const Wl(0xFFF0F6F2), borderRadius: BorderRadius.circular(14), border: Border.all(color: const Wg(0xFFD3E3D9))),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(label, style: const TextStyle(fontSize: 12, color: redup, fontWeight: FontWeight.w500)),
-              Text(nilai, style: TextStyle(fontSize: 21, fontWeight: FontWeight.w700, color: warna)),
-            ]),
-          ),
-        );
-    return Row(children: [
-      kotak('Ziyadah', '${hafal.where((s) => setor(s, 'ziyadah')).length}/${hafal.length}', hijau),
-      const SizedBox(width: 8),
-      kotak('Murojaah', '${d.santri.where((s) => setor(s, 'murojaah')).length}/${d.santri.length}', const Wt(0xFF1F56B5)),
-      const SizedBox(width: 8),
-      kotak('Siap tasmi\'', '${d.santri.where((s) => s.h.siapTasmi).length}', const Wt(0xFF7E5200)),
+    return DeretAngka([
+      ('Ziyadah', '${hafal.where((s) => setor(s, 'ziyadah')).length}/${hafal.length}', null, null),
+      ('Murojaah', '${d.santri.where((s) => setor(s, 'murojaah')).length}/${d.santri.length}', null, null),
+      ('Siap tasmi\'', '${d.santri.where((s) => s.h.siapTasmi).length}', null, null),
     ]);
+  }
+
+  bool get _sabtu => Data.sekarang().weekday == 6;
+
+  /// Kartu paling bawah: santri yang belum setor ziyadah, atau arahan hari Sabtu.
+  Widget? _belum(Tahfidz d) {
+    if (h!.sesi.isEmpty) return null;
+    if (_sabtu) {
+      return Kartu(judul: 'Sabtu · khusus manzil', anak: [
+        const Text('Hari Sabtu halaqah hanya Shubuh dan khusus setoran manzil. Tidak ada ziyadah dan murojaah.', style: TextStyle(fontSize: 13, height: 1.45, color: redup)),
+        const SizedBox(height: 10),
+        TombolUtama(teks: 'Buka Manzil', ikon: Icons.layers_outlined, ketuk: () => _buka(DaftarSetor(jenis: 'manzil', idGuru: widget.idGuru, namaGuru: widget.namaGuru, halaqah: widget.halaqah))),
+      ]);
+    }
+    final hari = ymd(Data.sekarang());
+    final l = [for (final s in d.santri) if (!s.iqra && !s.h.khatam && !s.setoran.any((r) => r['jenis'] == 'ziyadah' && r['tanggal'] == hari && r['lulus'] == true)) s];
+    void semua() => _buka(DaftarSetor(jenis: 'ziyadah', idGuru: widget.idGuru, namaGuru: widget.namaGuru, halaqah: widget.halaqah));
+    return Kartu(
+      judul: 'Belum setor ziyadah · ${l.length}',
+      kanan: l.length > 4 ? InkWell(onTap: semua, child: const Padding(padding: EdgeInsets.symmetric(vertical: 4), child: Text('Lihat semua', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: hijauTeks)))) : null,
+      anak: [
+        if (l.isEmpty) const Keadaan('Alhamdulillah, semua santri sudah setor ziyadah hari ini.', ikon: Icons.check),
+        for (final s in l.take(4))
+          BarisDaftar(
+            key: Key('belum-${s.santri.id}'),
+            judul: s.santri.nama,
+            ket: posLabel(s.h.aktif, s.h.baris),
+            kanan: kunciZiyadah(s.h, s.setoran, hari, hari)?.sudah == false ? const Pil('Terkunci', nada: 'gold') : const Pil('Input'),
+            ketuk: () => _buka(InputSetor(jenis: 'ziyadah', idGuru: widget.idGuru, namaGuru: widget.namaGuru, sid: s.santri.id, tanggal: hari)),
+          ),
+      ],
+    );
   }
 
   @override
@@ -148,6 +170,7 @@ class _LayarTahfidzState extends State<LayarTahfidz> {
                 Wrap(spacing: 6, runSpacing: 6, children: [
                   if (x.sesi.isEmpty) Pil(x.alasanLibur, nada: 'muted'),
                   for (final s in x.sesi) Pil('${terisi.contains(s) ? '✓ ' : ''}Absen $s', nada: terisi.contains(s) ? 'green' : 'muted'),
+                  if (_sabtu && x.sesi.isNotEmpty) const Pil('Sabtu: Shubuh, khusus manzil', nada: 'gold'),
                 ]),
               ]),
             Kartu(judul: 'Menu Tahfidz', anak: [
@@ -156,6 +179,7 @@ class _LayarTahfidzState extends State<LayarTahfidz> {
                   if (m.$1 != "Tahsin (Iqro')" || (data?.santri.any((s) => s.iqra) ?? false)) _ubin(m),
               ]),
             ]),
+            if (!memuat && data != null) _belum(data!) ?? const SizedBox(),
           ]),
         ),
       ]),

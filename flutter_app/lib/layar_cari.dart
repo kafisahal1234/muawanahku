@@ -325,10 +325,13 @@ class _LayarCariState extends State<LayarCari> {
                       ),
                       // guru hanya mengunduh setoran santri bimbingannya; yang datanya tidak ada di HP ini tidak ditulis 0 juz
                       if (siap && (semua || L.setoranSantri(s['id']).isNotEmpty))
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                          decoration: BoxDecoration(color: Warna.hijauMuda, borderRadius: BorderRadius.circular(99)),
-                          child: Text(L.hafal(s).jumlah.replaceFirst(' (khatam)', ''), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Warna.hijau)),
+                        ConstrainedBox(
+                          constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * .28),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                            decoration: BoxDecoration(color: Warna.hijauMuda, borderRadius: BorderRadius.circular(99)),
+                            child: Text(L.hafal(s).jumlah.replaceFirst(' (khatam)', ''), textAlign: TextAlign.center, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Warna.hijau)),
+                          ),
                         ),
                       const SizedBox(width: 10),
                       const Icon(Icons.chevron_right, size: 18, color: Wt(0xFF9AB0A5)),

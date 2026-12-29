@@ -10,6 +10,7 @@ import 'rencana.dart';
 import 'tahfidz.dart';
 import 'waktu.dart';
 import 'tema.dart';
+import 'alat_layar.dart';
 
 const judulSetor = {'ziyadah': 'Ziyadah', 'murojaah': 'Murojaah', 'manzil': 'Manzil', 'tasmi': 'Tasmi\''};
 
@@ -36,35 +37,17 @@ Widget _pil(Dok? r) => r == null
         ? Pil('Lulus · ${r['nilai']}')
         : Pil('Ulang · ${r['nilai']}', nada: 'red');
 
-String inisial(String n) => n.trim().split(RegExp(r'\s+')).take(2).map((k) => k.isEmpty ? '' : k[0]).join().toUpperCase();
-
-class Baris extends StatelessWidget {
+class Baris extends StatelessWidget implements BarisBergaris {
   const Baris({super.key, required this.nama, required this.sub, this.kanan, this.ketuk});
   final String nama, sub;
   final Widget? kanan;
   final VoidCallback? ketuk;
 
   @override
-  Widget build(BuildContext context) => InkWell(
-        onTap: ketuk,
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 56),
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Wg(0xFFEEF2EF)))),
-          child: Row(children: [
-            CircleAvatar(radius: 20, backgroundColor: const Wl(0xFFEAF3EE), child: Text(inisial(nama), style: const TextStyle(color: hijauTeks, fontSize: 14, fontWeight: FontWeight.w700))),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(nama, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
-                Text(sub, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: redup)),
-              ]),
-            ),
-            if (kanan != null) kanan!,
-            if (ketuk != null) const Icon(Icons.chevron_right, size: 18, color: Color(0xFF9AB0A5)),
-          ]),
-        ),
-      );
+  double get masuk => 52;
+
+  @override
+  Widget build(BuildContext context) => BarisDaftar(judul: nama, ket: sub, kanan: kanan, ketuk: ketuk);
 }
 
 /// Dasar layar yang memuat data tahfidz halaqah.
@@ -437,7 +420,7 @@ class _InputSetorState extends State<InputSetor> with _Muat<InputSetor> {
 
   Widget _kepalaSantri(SantriHafalan s) => Kartu(anak: [
         Row(children: [
-          CircleAvatar(radius: 24, backgroundColor: const Wl(0xFFEAF3EE), child: Text(inisial(s.santri.nama), style: const TextStyle(color: hijauTeks, fontWeight: FontWeight.w700))),
+          BulatInisial(s.santri.nama, ukuran: 48),
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
