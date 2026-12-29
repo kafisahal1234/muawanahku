@@ -1,0 +1,69 @@
+#makanan|Menyembelih dan berburu
+mk1|Apakah ikan harus disembelih?|ikan disembelih;hewan laut disembelih;menyembelih ikan lele|Tidak perlu. Hewan laut halal tanpa disembelih.||fq153 hewan laut yang boleh dimakan, halal tanpa disembelih
+mk2|Kambing atau sapi lepas dan tidak bisa ditangkap, bagaimana menyembelihnya?|sapi ngamuk;kambing lepas;hewan liar disembelih;hewan lari menyembelih|Boleh dilukai di bagian mana pun yang bisa dijangkau.||fq153 seperti kambing jinak yang menjadi liar atau unta yang lari
+mk3|Menyembelih diulang dua kali, bolehkah?|menyembelih dua kali;pisau diangkat menyembelih;sembelihan tidak putus sekali|Sebaiknya sekali potong. Menurut kitab ini, terpisah dua kali membuatnya haram.||fq153 Pemotongannya dalam satu kali, bukan dua kali
+mk4|Saluran napas atau makanan belum putus seluruhnya, halalkah?|hulqum belum putus;sembelihan belum putus;urat leher menyembelih|Tidak halal. Saluran napas dan saluran makan harus terputus seluruhnya.||fq153 Bila ada sedikit saja dari hulqum dan mari' yang tersisa, sembelihan itu tidak halal
+mk5|Apa syarat anjing atau elang pemburu yang hasilnya halal?|anjing pemburu terlatih;elang pemburu;syarat hewan pemburu|Pergi bila dilepas, berhenti bila dihentikan, tidak memakan buruannya, dan itu sudah berulang.||fq153 (Syarat terlatihnya) hewan pemburu (ada empat)
+mk6|Hewan buruan masih hidup saat ditemukan, bagaimana?|buruan masih hidup;hasil tembak masih hidup;menembak burung hidup|Harus disembelih, barulah halal.||fq153 kecuali bila didapati masih hidup lalu disembelih
+mk7|Alat apa yang tidak boleh dipakai menyembelih?|alat menyembelih;menyembelih dengan tulang;menyembelih gigi kuku|Gigi, kuku, dan tulang.||fq153 (kecuali gigi dan kuku) serta tulang lainnya
+mk8|Halalkah sembelihan anak kecil?|sembelihan anak kecil;anak mumayyiz menyembelih;umur menyembelih|Halal bila ia muslim, sudah mumayyiz, dan mampu menyembelih.||fq153 yang baligh atau mumayyiz yang mampu menyembelih
+mk9|Halalkah sembelihan orang Yahudi dan Nasrani?|sembelihan ahli kitab;daging sembelihan nasrani;daging impor sembelihan|Halal menurut kitab, dengan syarat ahli kitab dan cara sembelihnya benar. Di Indonesia, pilih yang berlabel halal.||fq153 (ahli kitab), Yahudi atau Nasrani
+mk10|Sembelihan penyembah berhala, halalkah?|sembelihan penyembah berhala;sembelihan majusi;sembelihan orang musyrik|Tidak halal.||fq153 (Tidak halal sembelihan orang Majusi dan penyembah berhala)
+mk11|Bolehkah orang buta menyembelih?|orang buta menyembelih;sembelihan tunanetra|Sah tetapi makruh.||fq153 Makruh sembelihan orang buta
+mk12|Bulu domba yang dicukur dari hewan hidup, najiskah?|bulu domba;wol najis;rambut hewan hidup;jaket wol|Suci, bila dari hewan yang boleh dimakan.||fq153 kecuali rambut) yang dipotong dari hewan yang boleh dimakan
+#makanan|Halal dan haram
+mk13|Mengapa singa dan harimau haram dimakan?|daging harimau;hewan bertaring;hewan buas haram|Karena bertaring kuat yang dipakai menerkam.||fq154 (Haram dari binatang buas yang mempunyai taring)
+mk14|Burung elang halal atau haram?|burung elang;burung bercakar;makan rajawali|Haram, karena bercakar kuat untuk melukai.||fq154 (Haram dari burung yang mempunyai cakar)
+mk15|Hewan yang menjijikkan seperti ulat dan cacing, bolehkah dimakan?|makan ulat;makan cacing;hewan menjijikkan;makan serangga|Umumnya haram, kecuali yang disebutkan syariat kebolehannya, seperti belalang.||fq154 (Setiap hewan yang dianggap menjijikkan oleh orang Arab) (hukumnya haram
+mk16|Seberapa banyak boleh makan yang haram ketika terpaksa?|makan bangkai terpaksa;darurat makan babi;kelaparan makan haram|Sekadar untuk bertahan hidup.||fq154 (sekadar) (yang menyambung sisa hidupnya)
+mk17|Apa saja bangkai yang halal?|bangkai halal;ikan mati terapung;belalang mati|Ikan dan belalang.||fq154 (ikan dan belalang, dan)
+#makanan|Kurban
+mk18|Apa itu kurban?|arti kurban;definisi qurban;udhhiyah|Hewan ternak yang disembelih pada hari raya kurban dan hari tasyriq untuk mendekatkan diri kepada Allah.||fq155 adalah nama untuk hewan ternak yang disembelih pada hari raya kurban
+mk19|Kapan kurban menjadi wajib?|kurban wajib;nadzar kurban;kurban nazar|Bila dinadzarkan.||fq155 Kurban tidak wajib kecuali dengan nadzar
+mk20|Berapa umur domba untuk kurban?|umur domba kurban;domba setahun;jadza domba|Genap setahun, masuk tahun kedua.||fq155 yang berumur setahun dan masuk tahun kedua
+mk21|Berapa umur kambing jawa atau kambing kacang untuk kurban?|umur kambing kurban;kambing dua tahun;kambing kacang kurban|Genap dua tahun, masuk tahun ketiga.||fq155 (tsaniy dari kambing), yaitu yang berumur dua tahun
+mk22|Berapa umur sapi untuk kurban?|umur sapi kurban;sapi dua tahun;sapi kurban umur|Genap dua tahun, masuk tahun ketiga.||fq155 (dan tsaniy dari sapi), yang berumur dua tahun
+mk23|Mana yang lebih utama, satu kambing sendiri atau patungan sapi?|kambing atau patungan sapi;kurban paling utama;patungan kurban|Satu kambing sendiri lebih utama daripada ikut patungan.||fq155 ini lebih utama daripada ikut serta dalam seekor unta
+mk24|Hewan kurban pincang ketika dirobohkan, sahkah?|pincang saat dirobohkan;kurban pincang;kaki patah sebelum disembelih|Tidak mencukupi bila pincangnya jelas.||fq155 walaupun pincangnya terjadi ketika dibaringkan untuk disembelih
+mk25|Bolehkah kurban hewan yang dikebiri atau tidak bertanduk?|kurban dikebiri;kurban tanpa tanduk;tanduk patah kurban|Boleh, selama dagingnya tidak terpengaruh.||fq155 (Mencukupi hewan yang dikebiri)
+mk26|Telinga hewan kurban terpotong sedikit, sahkah?|telinga sapi terpotong;telinga robek kurban;ekor putus kurban|Tidak mencukupi bila telinga atau ekornya terpotong sebagian.||fq155 (Tidak mencukupi hewan yang terpotong) seluruh (telinganya) atau sebagiannya
+mk27|Kapan batas akhir menyembelih kurban?|batas akhir kurban;hari tasyriq kurban;kurban tanggal 13|Terbenam matahari hari tasyriq terakhir, 13 Dzulhijjah.||fq155 (sampai matahari terbenam pada akhir hari tasyriq)
+mk28|Apa saja sunnah ketika menyembelih kurban?|sunnah menyembelih;adab menyembelih kurban;menghadap kiblat menyembelih|Basmalah, shalawat, menghadap kiblat, takbir, dan doa agar diterima.||fq156 (Disunnahkan ketika menyembelih lima hal)
+mk29|Bolehkah makan daging kurban yang dinadzarkan?|makan kurban nadzar;daging kurban nazar;kurban wajib dimakan|Tidak boleh, semuanya wajib disedekahkan.||fq156 (Orang yang berkurban tidak memakan sedikit pun dari kurban yang dinadzarkan)
+mk30|Berapa bagian daging kurban yang boleh dimakan sendiri?|bagian daging kurban;sepertiga kurban;pembagian daging kurban|Paling banyak sepertiga, dan yang paling utama cukup beberapa suap.||fq156 (Ia memakan sebagian dari kurban yang sunnah)
+mk31|Bolehkah daging kurban diberikan kepada orang kaya?|kurban untuk orang kaya;daging kurban tetangga kaya;hadiah daging kurban|Boleh sebagai hadiah, tetapi fakir miskin wajib mendapat bagian.||fq156 sepertiga dihadiahkan kepada kaum muslimin yang kaya
+mk32|Bolehkah daging kurban sebagai upah panitia atau tukang jagal?|upah panitia kurban;upah jagal daging;panitia dapat daging|Tidak boleh sebagai upah. Boleh sebagai sedekah atau hadiah, upahnya diberi terpisah.||fq156 Haram pula menjadikannya upah bagi tukang jagal
+#makanan|Aqiqah
+mk33|Apa hukum aqiqah?|hukum aqiqah;aqiqah wajib;aqiqah sunnah|Sunnah.||fq157 untuk anak yang lahir (hukumnya sunnah)
+mk34|Aqiqah hari ketujuh, apakah hari lahir dihitung?|menghitung hari ketujuh;hari lahir dihitung aqiqah;tujuh hari aqiqah|Dihitung.||fq157 Hari kelahiran dihitung dari yang tujuh itu
+mk35|Bayi meninggal sebelum tujuh hari, tetap diaqiqahi?|bayi meninggal aqiqah;aqiqah bayi wafat;aqiqah keguguran|Tetap disunnahkan, juga diberi nama.||fq157 Aqiqah tetap disunnahkan walaupun anak itu meninggal sebelum hari ketujuh
+mk36|Lewat hari ketujuh belum aqiqah, masih bisakah?|aqiqah telat;aqiqah lewat tujuh hari;aqiqah umur setahun|Masih, sampai anak baligh. Setelah itu ia boleh mengaqiqahi dirinya sendiri.||fq157 tidak luput karena ditunda sesudahnya
+mk37|Apa syarat hewan aqiqah?|syarat hewan aqiqah;umur kambing aqiqah;cacat kambing aqiqah|Sama dengan hewan kurban, umurnya dan bebas cacatnya.||fq157 hukumnya sama dengan yang telah disebutkan dalam kurban
+mk38|Apa itu tahnik?|tahnik;menyuapi bayi kurma;tahnik bayi kurma|Mengunyah kurma lalu menggosokkannya ke langit-langit mulut bayi.||fq157 dan mentahniknya dengan kurma
+mk39|Hari ke berapa sebaiknya bayi diberi nama?|bayi diberi nama;memberi nama anak;kapan menamai bayi|Hari ketujuh, dan boleh sebelum atau sesudahnya.||fq157 Disunnahkan pula memberinya nama pada hari ketujuh
+mk40|Mengapa daging aqiqah dimasak manis?|aqiqah dimasak manis;masakan aqiqah;tulang aqiqah dipatahkan|Kitab ini menganjurkan dimasak manis lalu dihadiahkan, dan tulangnya tidak dipatahkan.||fq157 Ia memasaknya dengan yang manis dan menghadiahkannya
+#makanan|Lomba berhadiah
+mk41|Bolehkah lomba pacuan kuda dan memanah berhadiah?|lomba berhadiah;pacuan kuda;lomba memanah;hadiah lomba|Boleh, bila jarak dan cara lombanya jelas.||fq158 (Sah mengadakan perlombaan dengan hewan tunggangan)
+mk42|Lomba dengan hadiah dari iuran peserta, bolehkah?|iuran lomba;uang pendaftaran jadi hadiah;lomba judi;hadiah dari peserta|Tidak boleh bila semua peserta mempertaruhkan uangnya, karena menyerupai judi. Boleh bila hadiah dari pihak lain atau satu peserta.||fq158 yakni tidak sah keduanya mengeluarkan hadiah
+#qadha|Sumpah
+qd1|Sumpah yang sah itu dengan menyebut apa?|lafal sumpah;sumpah sah;sumpah nama allah;cara bersumpah|Nama Allah atau salah satu sifat-Nya.||fq159 (Sumpah tidak terjadi kecuali dengan Allah Ta'ala)
+qd2|Bersumpah menyedekahkan seluruh harta, apa yang harus dilakukan?|sumpah sedekah harta;bernazar semua harta;sumpah marah sedekah|Boleh memilih memenuhinya atau membayar kafarat sumpah.||fq159 (Siapa bersumpah akan menyedekahkan hartanya)
+qd3|Anak kecil bersumpah, wajibkah kafarat?|sumpah anak kecil;anak bersumpah;sumpah dipaksa|Tidak. Sumpah berlaku bagi mukallaf yang tidak dipaksa dan bermaksud bersumpah.||fq159 adalah setiap mukallaf yang atas kehendak sendiri
+qd4|Bersumpah tidak melakukan sesuatu, lalu menyuruh orang lain, melanggarkah?|menyuruh orang lain sumpah;sumpah diwakilkan;akal-akalan sumpah|Tidak, kecuali bila maksudnya orang lain pun tidak boleh melakukannya.||fq159 (lalu ia menyuruh orang lain melakukannya)
+qd5|Bersumpah atas dua hal lalu melakukan salah satunya, melanggarkah?|sumpah dua hal;melanggar sebagian sumpah;sumpah dua baju|Tidak melanggar.||fq159 (Siapa bersumpah tentang melakukan dua hal)
+qd6|Berapa kafarat sumpah dan bagaimana membayarnya?|kafarat sumpah;denda sumpah;memberi makan sepuluh orang miskin|Memilih memerdekakan budak, memberi makan sepuluh orang miskin, atau memberi mereka pakaian. Bila tidak mampu, puasa tiga hari.||fq159 (atau memberi makan sepuluh orang miskin
+qd7|Bolehkah kafarat sumpah dibayar dengan pakaian?|kafarat pakaian;kafarat baju bekas;memberi baju orang miskin|Boleh, satu pakaian untuk tiap orang dari sepuluh orang miskin.||fq159 (atau memberi mereka pakaian)
+#qadha|Nadzar
+qd8|Apa itu nadzar?|nadzar;nazar;arti nadzar;bernazar|Menyanggupi ibadah yang tidak wajib menurut asal syariat.||fq160 adalah menyanggupi suatu ibadah yang
+qd9|"Kalau sembuh saya puasa", wajibkah dipenuhi?|nadzar kalau sembuh;janji puasa kalau lulus;nazar kalau diterima kerja|Wajib setelah yang diharapkan itu terjadi.||fq160 (Nadzar mujazah wajib dipenuhi untuk)
+qd10|Nadzar karena marah atau bertengkar, bagaimana?|nadzar marah;nadzar lajaj;nazar saat bertengkar|Boleh memilih memenuhinya atau membayar kafarat sumpah.||fq160 dalam nadzar ini wajib kafarat sumpah atau apa yang disanggupinya
+qd11|Nadzar perkara mubah seperti makan atau jalan-jalan, wajibkah?|nadzar mubah;nazar makan enak;nazar botak;nazar jalan kaki|Yang wajib dipenuhi adalah nadzar ibadah. Perkara mubah biasa tidak menjadi ibadah karena nadzar.||fq160 adalah menyanggupi suatu ibadah yang
+#qadha|Hakim dan kesaksian
+qd12|Apa hukum menjadi hakim?|hukum menjadi hakim;menjadi hakim fardhu kifayah;arti qadha|Fardhu kifayah.||fq161 Menjadi hakim hukumnya fardhu kifayah
+qd13|Bolehkah hakim atau pejabat menerima hadiah?|hadiah pejabat;gratifikasi;hakim menerima hadiah;suap hadiah|Tidak boleh dari orang di wilayah kerjanya, apalagi yang sedang punya perkara.||fq161 (Hakim tidak boleh menerima hadiah dari penduduk wilayah kerjanya)
+qd14|Bagaimana hakim bersikap adil kepada dua pihak?|hakim adil;menyamakan dua pihak;menengahi perselisihan;mendamaikan santri bertengkar|Menyamakan keduanya dalam tempat duduk, ucapan, dan pandangan.||fq161 (kedua pihak yang berselisih dalam tiga hal)
+qd15|Dalam keadaan apa sebaiknya tidak mengambil keputusan?|jangan memutuskan saat marah;memutuskan saat lapar;keputusan saat mengantuk|Marah, lapar, haus, sangat sedih atau gembira, sakit, menahan hajat, mengantuk, dan sangat panas atau dingin.||fq161 (pada sepuluh keadaan: ketika marah)
+qd16|Tergugat mengakui gugatan lalu mencabutnya, bagaimana?|mencabut pengakuan;tergugat mengaku;pengakuan di pengadilan|Ia terikat dengan pengakuannya, mencabutnya tidak berguna.||fq161 menarik kembali setelah itu tidak berguna baginya
+qd17|Kapan tergugat disuruh bersumpah?|tergugat bersumpah;sumpah di pengadilan;siapa disuruh sumpah|Setelah penggugat memintanya kepada hakim.||fq161 (kecuali setelah diminta penggugat)
+qd18|Bolehkah hakim mengajari salah satu pihak cara menjawab?|hakim mengajari;hakim memihak;membantu salah satu pihak|Tidak boleh, tetapi boleh meminta penjelasan.||fq161 (Hakim tidak mengajari) (salah satu pihak suatu hujjah)
+qd19|Saksi yang tidak dikenal, bagaimana dinilai?|saksi tidak dikenal;tazkiyah saksi;menilai saksi|Diminta orang lain yang bersaksi bahwa ia adil.||fq161 Bila ia tidak mengetahui keadilan maupun kefasikannya, ia meminta tazkiyah
