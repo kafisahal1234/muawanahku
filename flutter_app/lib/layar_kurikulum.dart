@@ -221,7 +221,7 @@ class _LayarPapanState extends State<LayarPapan> {
         bawah: () => lingkupPondok().isEmpty ? null : DeretPilih<String>(diKepala: true, isi: _periodePapan, nilai: jenis, pilih: (v) => setState(() => jenis = v)),
         isi: (context) {
           final lp = lingkupPondok();
-          if (lp.isEmpty) return const [Kartu(anak: [Keadaan('Papan ini untuk Wadir Kurikulum, Mudir, dan Admin.', ikon: Icons.lock_outline)])];
+          if (lp.isEmpty) return const [Kartu(anak: [Keadaan('Papan ini untuk Wadir Kurikulum dan Mudir.', ikon: Icons.lock_outline)])];
           final rg = L.periodeRange(jenis), rows = hitungPapan([for (final p in pasangan()) if (lp.contains(pondokKelas(p.kelas))) p], rg), perlu = [for (final x in rows) if (x.masalah.isNotEmpty) x], tampil = saring == 'perlu' ? perlu : rows;
           final a = rata([for (final x in rows) x.pA]), j = rata([for (final x in rows) x.pJ]);
           return [
@@ -305,7 +305,7 @@ class LayarPapanRinci extends StatelessWidget {
               ],
               if (mengampu(mapel, kelas)) ...[const SizedBox(height: 8), TombolUtama(teks: 'Buka input nilai', ikon: Icons.edit_outlined, garis: true, ketuk: () => buka<void>(context, LayarNilaiMapel(mapel: mapel, kelas: kelas)))],
             ]),
-            Kartu(judul: 'Silabus', anak: [KartuProgres(mapel: mapel, kelas: kelas, judul: x.pg.total == 0 ? 'Belum dibuat' : x.pg.status == 'disetujui' ? 'Disetujui' : 'Draf', ketuk: () => buka<void>(context, LayarSilabusEdit(mapel: mapel, kelas: kelas)))]),
+            Kartu(judul: 'Silabus', anak: [KartuProgres(mapel: mapel, kelas: kelas, smt: x.pg.smt, judul: 'Materi semester ini', ketuk: () => buka<void>(context, LayarSilabusEdit(mapel: mapel, kelas: kelas, smt: x.pg.smt)))]),
           ];
         },
       );

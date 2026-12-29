@@ -20,7 +20,7 @@ void main() {
 
   test('semua soal punya jawaban dan rujukannya ada di kitab', () async {
     await Fiqih.muat();
-    expect(Fiqih.soal.length, greaterThanOrEqualTo(2043));
+    expect(Fiqih.soal.length, greaterThanOrEqualTo(4230));
     final kurang = <String>[];
     for (final s in Fiqih.soal) {
       final j = await Fiqih.jawaban(s);
@@ -29,7 +29,7 @@ void main() {
         if (Maktabah.cari(d.k) == null) kurang.add('${s.id} kitab ${d.k}');
       }
       if (pesanJawab(s, j).contains('null')) kurang.add('${s.id} pesan');
-      if (Fiqih.terkait(s).length < 3) kurang.add('${s.id} terkait');
+      if (Fiqih.terkait(j).length < 3) kurang.add('${s.id} terkait');
     }
     expect(kurang.take(20), isEmpty);
     for (final t in Fiqih.topik) {

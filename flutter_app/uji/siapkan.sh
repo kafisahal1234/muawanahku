@@ -4,7 +4,7 @@ set -eu
 flutter create --platforms=android,ios --org com.muawanahqu --project-name muawanahqu . >/dev/null
 rm -f test/widget_test.dart
 M=android/app/src/main/AndroidManifest.xml
-sed -i.bak 's#android:label="muawanahqu"#android:label="MuawanahQu Coba"#; s#<application#<uses-permission android:name="android.permission.INTERNET"/>\n    <queries><intent><action android:name="android.intent.action.VIEW"/><data android:scheme="https"/></intent></queries>\n    <application#' $M
+sed -i.bak 's#android:label="muawanahqu"#android:label="MuawanahQu Coba"#; s#<application#<uses-permission android:name="android.permission.INTERNET"/>\n    <queries><intent><action android:name="android.intent.action.VIEW"/><data android:scheme="https"/></intent><intent><action android:name="android.speech.RecognitionService"/></intent></queries>\n    <application#' $M
 # Hanya versi uji: emulator Firebase memakai sambungan tanpa enkripsi.
 sed -i.bak 's#</manifest>#    <application android:usesCleartextTraffic="true"/>\n</manifest>#' android/app/src/debug/AndroidManifest.xml
 sed -i.bak 's#applicationId = ".*"#applicationId = "com.muawanahqu.app.asli"#' android/app/build.gradle.kts
@@ -55,6 +55,7 @@ sed -i.bak 's#<key>CFBundleName</key>#<key>NSLocationWhenInUseUsageDescription</
 sed -i.bak 's#<key>CFBundleName</key>#<key>UIBackgroundModes</key>\n\t<array><string>audio</string></array>\n\t<key>CFBundleName</key>#' ios/Runner/Info.plist
 sed -i.bak 's#<key>CFBundleName</key>#<key>NSMicrophoneUsageDescription</key>\n\t<string>Untuk merekam latihan bacaan Anda. Rekaman hanya di HP ini dan tidak dikirim.</string>\n\t<key>CFBundleName</key>#' ios/Runner/Info.plist
 sed -i.bak 's#<key>CFBundleName</key>#<key>NSFaceIDUsageDescription</key>\n\t<string>Untuk membuka kunci aplikasi.</string>\n\t<key>CFBundleName</key>#' ios/Runner/Info.plist
+sed -i.bak 's#<key>CFBundleName</key>#<key>NSSpeechRecognitionUsageDescription</key>\n\t<string>Untuk mengubah pertanyaan yang diucapkan menjadi tulisan.</string>\n\t<key>CFBundleName</key>#' ios/Runner/Info.plist
 rm -f ios/Runner/Info.plist.bak
 # Kitab dan pelajaran: satu berkas per kitab, diunduh HP saat dibuka (dipakai juga oleh uji).
 node uji/isi.mjs ../isi-hp >/dev/null

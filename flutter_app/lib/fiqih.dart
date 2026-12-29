@@ -82,12 +82,14 @@ class JawabanFiqih {
         mazhab = {for (final e in (m['mazhab'] as Map? ?? const {}).entries) _t(e.key): _t(e.value)},
         vonis = {for (final e in (m['vonis'] as Map? ?? const {}).entries) _t(e.key): _t(e.value)},
         indo = [for (final x in m['indo'] as List? ?? const []) (_t((x as List)[0]), _t(x[1]), x.length > 2 ? _t(x[2]) : '')],
+        kait = [for (final x in m['kait'] as List? ?? const []) _t(x)],
         tajwid = _t(m['tj']);
   static List<DalilKitab> _dalil(Object? l) => [
         for (final x in l as List? ?? const []) (kitab: _t((x as Map)['sb']), judul: _t(x['jd']), k: _t(x['k']), n: (x['n'] as num).toInt(), b: (x['b'] as num).toInt(), ar: _t(x['ar']), tr: _t(x['tr']), sumber: _t(x['sumber'])),
       ];
   final String inti, tajwid;
   final List<BagianJawab> bagian;
+  final List<String> kait; // soal lain yang paling banyak membicarakan hal yang sama
   final List<DalilKitab> dasar, luas;
   final ({String ar, String tr, List<RujukKitab> ruj})? kutip;
   final List<RujukKitab> rujukan, banding;
@@ -132,8 +134,8 @@ abstract final class Fiqih {
   static Future<JawabanFiqih> jawaban(SoalFiqih s) async => JawabanFiqih((await Berkas.json<Map>('hp/jawab-${s.bab}'))[s.id] as Map);
 
   /// Lima soal yang berganti tiap hari, masing-masing dari topik berbeda.
-  static List<SoalFiqih> harian(DateTime wib, {int n = 5, bool tajwid = false}) {
-    final h = DateTime.utc(wib.year, wib.month, wib.day).millisecondsSinceEpoch ~/ 864e5;
+  static List<SoalFiqih> harian(DateTime wib, {int n = 5, bool tajwid = false, int ke = 0}) {
+    final h = DateTime.utc(wib.year, wib.month, wib.day).millisecondsSinceEpoch ~/ 864e5 + ke * n;
     final l = tajwid ? subTajwid : const ['sholat', 'thaharah', 'adabquran', 'hati', 'puasa', 'muamalah', 'adabilmu', 'nikah', 'aqidah', 'makanan', 'sirah', 'zakat'];
     return [
       for (var i = 0; i < n; i++)
@@ -141,9 +143,13 @@ abstract final class Fiqih {
     ];
   }
 
-  static List<SoalFiqih> terkait(SoalFiqih m, [int n = 4]) {
-    final l = [for (final x in soal) if (x.bab == m.bab && x.id != m.id) x], s = [for (final x in l) if (x.sub == m.sub) x], no = soal.indexOf(m), i = s.indexWhere((x) => soal.indexOf(x) > no);
-    return [...i > 0 ? [...s.skip(i), ...s.take(i)] : s, ...l.where((x) => x.sub != m.sub)].take(n).toList();
+  static List<SoalFiqih> terkait(JawabanFiqih j, [int n = 4]) => [for (final x in j.kait.take(n)) if (_soal[x] case final s?) s];
+
+  /// Lima soal berikutnya dari [topik]; topik kosong = soal harian. Mulai dari awal lagi bila habis.
+  static List<SoalFiqih> putar(DateTime wib, String topik, int ke, [int n = 5]) {
+    if (topik.isEmpty) return harian(wib, n: n, ke: ke);
+    final l = soalTopik(topik);
+    return l.isEmpty ? l : l.skip(ke * n % ((l.length / n).ceil() * n)).take(n).toList();
   }
 
   /// Soal yang memuat semua kata yang diketik, dan yang maksudnya paling dekat didahulukan.

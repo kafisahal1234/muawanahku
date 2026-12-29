@@ -99,6 +99,7 @@ void main() {
     expect(find.text('0 dari 5 level lulus'), findsOneWidget);
     expect(find.text('Lulus level 1 dulu'), findsOneWidget);
     await t.pumpWidget(const SizedBox());
+    await t.pump(const Duration(seconds: 5));
   });
 
   for (final (tema, level) in const [('hitungku', 1), ('hurufku', 1), ('warnaku', 4), ('asma', 1), ('fiqih', 1), ('inggris', 1), ('quran', 2)]) {

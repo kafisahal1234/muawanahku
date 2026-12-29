@@ -1,4 +1,5 @@
-// Hitungan silabus dan Papan Kelengkapan, mengikuti src/silabus.js.
+// Hitungan silabus dan Papan Kelengkapan, mengikuti src/silabus_hitung.js dan src/silabus.js.
+// Alur: guru menyusun (draf), mengajukan, lalu Wadir Kurikulum atau Mudir menyetujui atau minta revisi dengan catatan.
 import 'dart:math';
 
 import 'absen.dart';
@@ -8,11 +9,28 @@ import 'tahfidz.dart' show idBaru;
 
 int _i(Object? v, [int d = 0]) => angka(v)?.toInt() ?? d;
 
+// ---------- semester dan kunci ----------
 String get tpKode => L.tp.replaceAll('/', '-');
 String smtKode([String? t]) => L.semesterKini(t ?? L.today()).nama.toLowerCase();
-String silabusId(String mapel, String kelas, [String? t]) => '${tpKode}_${smtKode(t)}_${mapel}_$kelas';
-Dok? silabusDari(String mapel, String kelas, [String? t]) => L.get('silabus', silabusId(mapel, kelas, t));
+({String nama, String mulai, String selesai}) semesterInfo(String smt) =>
+    smt == 'genap' ? (nama: 'Genap', mulai: L.st('genapMulai'), selesai: L.st('genapSelesai')) : (nama: 'Ganjil', mulai: L.st('ganjilMulai'), selesai: L.st('ganjilSelesai'));
+
+/// Semester yang dibuka lebih dulu: begitu semester ganjil selesai (masa libur), silabus genap sudah bisa disusun.
+String smtKerja([String? t0]) {
+  final t = t0 ?? L.today(), akhir = L.st('ganjilSelesai');
+  return smtKode(t) == 'ganjil' && t.compareTo(akhir.isEmpty ? '9999' : akhir) > 0 ? 'genap' : smtKode(t);
+}
+
+String silabusId(String mapel, String kelas, [String? smt]) => '${tpKode}_${smt ?? smtKerja()}_${mapel}_$kelas';
+Dok? silabusDari(String mapel, String kelas, [String? tgl]) => L.get('silabus', silabusId(mapel, kelas, smtKode(tgl)));
 List<Dok> butirDari(Dok? sil) => [for (final b in (sil?['butir'] as List?) ?? const []) (b as Map).cast<String, dynamic>()];
+
+/// belum, draf, diajukan, revisi, atau disetujui. Dokumen lama (tanpa v) berstatus draf sudah menunggu persetujuan.
+String statusSilabus(Dok? s) {
+  if (s == null || butirDari(s).isEmpty) return 'belum';
+  if (s['status'] == 'draf' && !ada(s['v'])) return 'diajukan';
+  return ada(s['status']) ? '${s['status']}' : 'draf';
+}
 
 /// Pondok yang boleh dipantau dan disetujui akun ini.
 List<String> lingkupPondok() {
@@ -50,82 +68,251 @@ List<Pasangan> pasangan() {
 
 Dok? guruPasangan(String mapel, String kelas, [String? guru]) => L.pengampu(mapel, kelas) ?? L.staf(guru ?? L.jadwalSemua.where((j) => j['mapel'] == mapel && j['kelas'] == kelas).firstOrNull?['guru']);
 
-({int kini, int total, Semester sm}) pekanSemester([String? t0]) {
-  final t = t0 ?? L.today(), sm = L.semesterKini(t);
-  final total = max(1, L.hariAntara(sm.mulai, sm.selesai) ~/ 7 + 1);
-  return (kini: t.compareTo(sm.mulai) < 0 ? 0 : min(total, L.hariAntara(sm.mulai, t) ~/ 7 + 1), total: total, sm: sm);
-}
+/// Silabus yang menunggu diperiksa akun ini.
+int jumlahPeriksa() => pasangan().where((p) => bolehSetujui(p.kelas) && statusSilabus(L.get('silabus', silabusId(p.mapel, p.kelas))) == 'diajukan').length;
 
-/// Pekan rencana satu butir: diisi guru, atau dibagi rata menurut urutan.
-int rencanaButir(Dok b, int i, int n, int total) {
-  final p = _i(b['pekan']);
-  return p > 0 ? p : max(1, ((i + 1) * total / max(1, n)).ceil());
-}
+/// Silabus akun ini yang perlu diperbaiki.
+int jumlahRevisi([String? mapel]) => (Data.aktif?.ajar ?? const []).where((x) => (mapel == null || x.$1 == mapel) && statusSilabus(L.get('silabus', silabusId(x.$1, x.$2))) == 'revisi').length;
 
-class ProgresSilabus {
-  bool ada = false;
-  String status = '';
-  int total = 0, selesai = 0, sebagian = 0, rencana = 0, tertinggal = 0, pekan = 0, totalPekan = 1;
-  int? pct, rencanaPct;
-  Set<String> tuntas = {}, pernah = {};
+// ---------- pekan semester menurut Kalender ----------
+typedef Pekan = ({int n, String dari, String sampai, List<String> temu, List<String> libur});
 
-  (String, String) get nada {
-    if (!ada) return ('Belum ada silabus', 'muted');
-    if (total == 0) return ('Silabus kosong', 'muted');
-    if (tertinggal >= 2 && pct! < rencanaPct! - 10) return ('Tertinggal $tertinggal materi', 'red');
-    if (status != 'disetujui') return ('Menunggu persetujuan', 'gold');
-    return (pct! >= 100 ? 'Selesai' : 'Sesuai rencana', 'green');
+/// Tiap pekan: tanggal pertemuannya dan nama libur yang membuat pekan itu kosong.
+List<Pekan> pekanSilabus(String mapel, String kelas, String smt) => L.ingat('slb-pk|$mapel|$kelas|$smt', () {
+      final sm = semesterInfo(smt), out = <Pekan>[];
+      if (sm.mulai.isEmpty || sm.selesai.isEmpty) return out;
+      final p = pondokKelas(kelas), adaJadwal = L.jadwalSemua.any((j) => j['mapel'] == mapel && j['kelas'] == kelas);
+      var n = 1;
+      for (var a = sm.mulai; a.compareTo(sm.selesai) <= 0; a = L.addDays(a, 7), n++) {
+        final akhir = L.addDays(a, 6), b = akhir.compareTo(sm.selesai) > 0 ? sm.selesai : akhir;
+        final temu = <String>[], libur = <String>{};
+        String? aktif;
+        for (var t = a; t.compareTo(b) <= 0; t = L.addDays(t, 1)) {
+          if (adaJadwal) {
+            for (final j in L.jadwalPada(t)) {
+              if (j['mapel'] == mapel && j['kelas'] == kelas) temu.add(t);
+            }
+          } else if (aktif == null && L.hariAktif(t, 'kbm', p)) {
+            aktif = t;
+          }
+          final d = L.hariDari(t);
+          if (d < 1 || d > 5) continue;
+          for (final l in L.libur(t, p)) {
+            if (!(l.$1 == 'atur' && ((l.$2['jam'] as List?) ?? const []).isEmpty)) libur.add(L.namaLibur(t, l));
+          }
+        }
+        if (!adaJadwal && aktif != null) temu.add(aktif); // belum ada jadwal: dianggap satu pertemuan sepekan
+        out.add((n: n, dari: a, sampai: b, temu: temu, libur: libur.toList()));
+      }
+      return out;
+    });
+
+int pekanKini(List<Pekan> pekan, String tgl) => pekan.isEmpty || tgl.compareTo(pekan.first.dari) < 0 ? 0 : (pekan.where((p) => tgl.compareTo(p.sampai) <= 0).firstOrNull?.n ?? pekan.length + 1);
+
+typedef RencanaButir = ({int pekan, String dari, String sampai});
+
+/// Rencana tiap materi: pekan dan tanggal pertemuan pertama serta terakhirnya. Materi tanpa pekan dibagi ke pertemuan
+/// yang tersisa menurut jumlah pertemuannya; materi yang pekannya ditetapkan guru menjadi patokan.
+List<RencanaButir> susunRencana(List<Dok> butir, List<Pekan> pekan) {
+  final temu = [for (final p in pekan) for (final t in p.temu) (t: t, n: p.n)], m = temu.length;
+  int tetap(Dok b) => _i(b['pekan']);
+  if (m == 0) return [for (final b in butir) (pekan: max(1, tetap(b)), dari: '', sampai: '')];
+  int jp(Dok b) => max(1, _i(b['jp'], 1));
+  int idx(int n) {
+    final i = temu.indexWhere((x) => x.n >= n);
+    return i < 0 ? m - 1 : i;
   }
-}
 
-ProgresSilabus progresSilabus(String mapel, String kelas, [Rentang? rg]) {
-  final sil = silabusDari(mapel, kelas), butir = butirDari(sil), pk = pekanSemester(), n = butir.length;
-  final p = ProgresSilabus()
-    ..ada = sil != null
-    ..status = sil == null ? '' : '${sil['status'] ?? 'draf'}'
-    ..total = n
-    ..pekan = pk.kini
-    ..totalPekan = pk.total;
-  if (n == 0) return p;
-  final dari = rg?.dari ?? pk.sm.mulai, sampai = rg?.sampai ?? pk.sm.selesai;
-  final ids = {for (final b in butir) '${b['id']}'};
-  for (final d in L.all('absenKelas')) {
-    if (d['mapel'] != mapel || d['kelas'] != kelas || d['silabus'] is! List) continue;
-    final t = '${d['tanggal']}';
-    if (t.compareTo(dari) < 0 || t.compareTo(sampai) > 0) continue;
-    for (final id in d['silabus'] as List) {
-      if (!ids.contains(id)) continue;
-      p.pernah.add('$id');
-      if (!ada(d['capai']) || d['capai'] == 'tuntas') p.tuntas.add('$id');
+  final out = <RencanaButir>[];
+  void isi(int a0, int z0) {
+    final a = max(0, min(m - 1, a0)), z = max(a, min(m - 1, z0));
+    out.add((pekan: temu[a].n, dari: temu[a].t, sampai: temu[z].t));
+  }
+
+  var i = 0, pos = 0;
+  while (i < butir.length) {
+    if (tetap(butir[i]) > 0) {
+      pos = idx(tetap(butir[i]));
+      isi(pos, pos + jp(butir[i]) - 1);
+      pos += jp(butir[i]);
+      i++;
+      continue;
     }
-  }
-  final jadwal = [for (final (i, b) in butir.indexed) rencanaButir(b, i, n, pk.total)];
-  p
-    ..selesai = p.tuntas.length
-    ..sebagian = p.pernah.difference(p.tuntas).length
-    ..pct = persen(p.tuntas.length, n)
-    ..rencana = jadwal.where((x) => x <= pk.kini).length
-    ..tertinggal = [for (final (i, b) in butir.indexed) if (jadwal[i] <= pk.kini && !p.tuntas.contains('${b['id']}')) b].length;
-  p.rencanaPct = persen(p.rencana, n);
-  return p;
-}
-
-/// Satu baris = satu materi; boleh "Bab | Materi | Tujuan | JP | Pekan" (pemisah | atau Tab dari Excel).
-List<Dok> uraiTempel(String teks) {
-  final out = <Dok>[];
-  for (final baris in teks.split(RegExp(r'\r?\n'))) {
-    final b = baris.trim().replaceFirst(RegExp(r'^(\d{1,3}[.)]\s+|[-•*]\s+)'), '');
-    if (b.isEmpty) continue;
-    final p = [for (final x in b.contains('|') ? b.split('|') : b.split('\t')) x.trim()];
-    if (p.length > 1 && p[0].toLowerCase() == 'bab' && p[1].toLowerCase().startsWith('materi')) continue;
-    String k(int i) => i < p.length ? p[i] : '';
-    final bab = p.length == 1 ? '' : k(0), materi = p.length == 1 ? k(0) : k(1);
-    if (materi.isEmpty) continue;
-    int? angkaAwal(String s) => int.tryParse(RegExp(r'^\d+').stringMatch(s) ?? '');
-    out.add({'id': idBaru('b'), 'bab': bab, 'materi': materi, 'tujuan': k(2), 'jp': max(1, min(20, angkaAwal(k(3)) ?? 1)), 'pekan': (angkaAwal(k(4)) ?? 0) > 0 ? angkaAwal(k(4)) : ''});
+    var j = i;
+    while (j < butir.length && tetap(butir[j]) == 0) {
+      j++;
+    }
+    final akhir = max(pos + 1, j < butir.length ? idx(tetap(butir[j])) : m), ruang = akhir - pos;
+    final tot = butir.sublist(i, j).fold<int>(0, (a, b) => a + jp(b));
+    var kum = 0;
+    for (; i < j; i++) {
+      final a = pos + kum * ruang ~/ tot;
+      kum += jp(butir[i]);
+      isi(a, pos + (kum * ruang / tot).ceil() - 1);
+    }
+    pos = akhir;
   }
   return out;
 }
+
+// ---------- kemajuan ----------
+String _polos(Object? t) => '${t ?? ''}'.toLowerCase().replaceAll(RegExp(r'[^\p{L}\p{N}]+', unicode: true), ' ').trim();
+
+class ProgresSilabus {
+  Dok? sil;
+  List<Dok> butir = const [];
+  String status = 'belum', smt = '';
+  int selesai = 0, sebagian = 0, rencana = 0, luar = 0, kini = 0, temu = 0, jp = 0;
+  int? pct, rencanaPct;
+  Set<String> tuntas = {}, pernah = {}, telat = {};
+  Map<String, int> kali = {}; // berapa pertemuan materi itu sudah diajarkan
+  List<RencanaButir> jadwal = const [];
+  List<Pekan> pekan = const [];
+  int get total => butir.length;
+  int get tertinggal => telat.length;
+
+  /// Satu kalimat keadaan dan nadanya.
+  (String, String) get nada => switch (status) {
+        'belum' => ('Belum disusun', 'muted'),
+        'draf' => ('$total materi, belum diajukan', 'muted'),
+        'diajukan' => ('Menunggu pemeriksaan', 'gold'),
+        'revisi' => ('Perlu diperbaiki', 'red'),
+        _ when (pct ?? 0) >= 100 => ('Semua materi tuntas', 'green'),
+        _ when tertinggal > 0 => ('Tertinggal $tertinggal materi', 'red'),
+        _ => (kini > 0 ? 'Sesuai rencana' : 'Siap dimulai', 'green'),
+      };
+}
+
+ProgresSilabus progresSilabus(String mapel, String kelas, {String? smt, String? tgl}) {
+  final s = smt ?? smtKerja(), t = tgl ?? L.today();
+  return L.ingat('slb-pg|$mapel|$kelas|$s|$t', () => _hitung(mapel, kelas, s, t));
+}
+
+ProgresSilabus _hitung(String mapel, String kelas, String smt, String tgl) {
+  final sil = L.get('silabus', silabusId(mapel, kelas, smt)), butir = butirDari(sil), sm = semesterInfo(smt), pekan = pekanSilabus(mapel, kelas, smt), n = butir.length;
+  final p = ProgresSilabus()
+    ..sil = sil
+    ..butir = butir
+    ..status = statusSilabus(sil)
+    ..smt = smt
+    ..pekan = pekan
+    ..kini = pekanKini(pekan, tgl)
+    ..jadwal = susunRencana(butir, pekan)
+    ..temu = pekan.fold(0, (a, x) => a + x.temu.length)
+    ..jp = butir.fold(0, (a, b) => a + max(1, _i(b['jp'], 1)));
+  if (n == 0) return p;
+  final ids = {for (final b in butir) '${b['id']}'}, nama = {for (final b in butir) _polos(b['materi']): '${b['id']}'};
+  for (final b in butir) {
+    if (ada(b['selesai']) && '${b['selesai']}'.compareTo(tgl) <= 0) {
+      p.tuntas.add('${b['id']}');
+      p.pernah.add('${b['id']}');
+    }
+  }
+  final sampai = sm.selesai.isNotEmpty && sm.selesai.compareTo(tgl) < 0 ? sm.selesai : tgl;
+  for (final d in L.all('absenKelas')) {
+    if (d['mapel'] != mapel || d['kelas'] != kelas || !ada(d['materi'])) continue;
+    final t = '${d['tanggal']}';
+    if (t.compareTo(sm.mulai) < 0 || t.compareTo(sampai) > 0) continue;
+    final pakai = [for (final id in (d['silabus'] as List?) ?? const []) if (ids.contains('$id')) '$id'], per = (d['capaiPer'] as Map?) ?? const {};
+    if (pakai.isEmpty) {
+      // materi yang diketik sendiri tetap dihitung bila namanya sama dengan materi di silabus
+      for (final x in '${d['materi']}'.split(RegExp(r'[;\n]'))) {
+        final id = nama[_polos(x)];
+        if (id != null && !pakai.contains(id)) pakai.add(id);
+      }
+    }
+    if (pakai.isEmpty) p.luar++;
+    for (final id in pakai) {
+      p.pernah.add(id);
+      p.kali[id] = (p.kali[id] ?? 0) + 1;
+      final c = ada(per[id]) ? per[id] : d['capai'];
+      if (!ada(c) || c == 'tuntas') p.tuntas.add(id);
+    }
+  }
+  // materi yang rencananya lewat sebelum aplikasi dipakai tidak disebut tertinggal
+  final mulai = L.st('mulaiPakai');
+  for (final (i, b) in butir.indexed) {
+    final r = p.jadwal[i];
+    if (r.sampai.isEmpty || r.sampai.compareTo(tgl) >= 0 || r.sampai.compareTo(mulai) < 0) continue;
+    p.rencana++;
+    if (!p.tuntas.contains('${b['id']}')) p.telat.add('${b['id']}');
+  }
+  return p
+    ..selesai = p.tuntas.length
+    ..sebagian = p.pernah.difference(p.tuntas).length
+    ..pct = persen(p.tuntas.length, n)
+    ..rencanaPct = persen(p.rencana, n);
+}
+
+// ---------- tempel, salin, status ----------
+/// Satu baris = satu materi; boleh "Bab | Materi | Tujuan | Pertemuan | Pekan" (pemisah | atau Tab dari Excel).
+List<Dok> uraiTempel(String teks) {
+  final out = <Dok>[];
+  for (final baris in teks.split(RegExp(r'\r?\n'))) {
+    final b = baris.replaceAll(RegExp(r'^ +| +$'), '').replaceFirst(RegExp(r'^\s*(\d{1,3}[.)]\s+|[-•*]\s+)'), '');
+    if (b.trim().isEmpty) continue;
+    final p = [for (final x in b.contains('|') ? b.split('|') : b.split('\t')) x.trim()];
+    if (p.length > 1 && RegExp(r'^bab\b', caseSensitive: false).hasMatch(p[0]) && p[1].toLowerCase().startsWith('materi')) continue; // baris judul tabel
+    String k(int i) => i < p.length ? p[i] : '';
+    int awal(String s) => int.tryParse(RegExp(r'^\d+').stringMatch(s) ?? '') ?? 0;
+    final bab = p.length == 1 ? '' : k(0), materi = p.length == 1 ? k(0) : k(1);
+    if (materi.isEmpty) continue;
+    out.add({'id': idBaru('b'), 'bab': bab, 'materi': materi, 'tujuan': k(2), 'jp': max(1, min(20, awal(k(3)))), 'pekan': awal(k(4)) > 0 ? awal(k(4)) : ''});
+  }
+  return out;
+}
+
+/// Ganti semua: materi yang namanya tetap mempertahankan id-nya, jadi kemajuannya tidak hilang.
+List<Dok> gantiButir(List<Dok> lama, List<Dok> baru) {
+  final sisa = [...lama];
+  return [
+    for (final b in baru)
+      () {
+        final i = sisa.indexWhere((x) => _polos(x['materi']) == _polos(b['materi']));
+        if (i < 0) return b;
+        final x = sisa.removeAt(i);
+        return {...b, 'id': x['id'], if (ada(x['selesai'])) 'selesai': x['selesai']};
+      }(),
+  ];
+}
+
+/// Salinan untuk kelas lain: id baru, tanpa tanda selesai; pekan hanya ikut bila semesternya sama.
+List<Dok> salinButir(List<Dok> butir, bool samaSmt) =>
+    [for (final b in butir) {'id': idBaru('b'), 'bab': b['bab'] ?? '', 'materi': b['materi'], 'tujuan': b['tujuan'] ?? '', 'jp': b['jp'] ?? 1, 'pekan': samaSmt ? b['pekan'] ?? '' : ''}];
+
+/// Silabus mapel yang sama di kelas atau semester lain yang ada isinya.
+List<Dok> sumberSalin(String mapel, String kelas, String smt) => [
+      for (final s in L.all('silabus'))
+        if (s['mapel'] == mapel && butirDari(s).isNotEmpty && !(s['kelas'] == kelas && s['smt'] == smt && s['tp'] == tpKode)) s
+    ]..sort((a, b) {
+        final x = (b['smt'] == smt ? 1 : 0) - (a['smt'] == smt ? 1 : 0), y = '${b['tp']}'.compareTo('${a['tp']}');
+        return x != 0 ? x : y != 0 ? y : '${a['kelas']}'.compareTo('${b['kelas']}');
+      });
+
+/// Status sesudah isi diubah: yang sudah disetujui diperiksa lagi bila yang mengubah bukan penyetuju.
+String statusUbah(Dok? sil, bool penyetuju) {
+  final s = statusSilabus(sil), x = s == 'belum' ? 'draf' : s;
+  return x == 'disetujui' && !penyetuju ? 'diajukan' : x;
+}
+
+/// Dokumen silabus yang siap disimpan. [ubah] menerima isi terbaru supaya perubahan orang lain tidak tertimpa.
+/// [statusBaru] = diajukan, disetujui, atau revisi; [tetap] = hanya tanda "sudah diajarkan" yang berubah.
+Dok susunSilabus(String mapel, String kelas, String smt, {List<Dok> Function(List<Dok>)? ubah, String? statusBaru, bool tetap = false, Dok? catatan}) {
+  final cur = L.get('silabus', silabusId(mapel, kelas, smt)), lama = butirDari(cur), butir = ubah == null ? lama : ubah(lama);
+  final saya = Data.aktif!.id, kini = DateTime.now().millisecondsSinceEpoch;
+  final status = butir.isEmpty ? 'draf' : statusBaru ?? (tetap ? statusSilabus(cur) : statusUbah(cur, bolehSetujui(kelas)));
+  final cat = catatan ?? (cur?['catatan'] as Map?);
+  return {
+    'mapel': mapel, 'kelas': kelas, 'tp': tpKode, 'smt': smt, 'v': 2, 'butir': butir, 'status': status, 'oleh': saya, 'ts': kini,
+    'dibuat': cur?['dibuat'] ?? cur?['oleh'] ?? saya,
+    if (status == 'disetujui') 'setuju': (statusBaru == null ? cur!['setuju'] : null) ?? {'oleh': saya, 'ts': kini},
+    if ((status == 'revisi' || status == 'diajukan') && cat != null) 'catatan': cat,
+  };
+}
+
+// ---------- jurnal ----------
+String susunMateri(List<Dok> butir, Iterable<String> pilih, String lain) => [for (final b in butir) if (pilih.contains('${b['id']}')) '${b['materi']}', if (lain.trim().isNotEmpty) lain.trim()].join('; ');
+String ringkasCapai(Map<String, String> per) => per.isEmpty ? '' : per.values.toSet().length == 1 ? per.values.first : 'sebagian';
 
 // ---------- Papan Kelengkapan ----------
 const kompNilai = {'pj': 'Projek', 'uts': 'UTS', 'uas': 'UAS', 'aspek': 'Aspek rapor'};
@@ -185,16 +372,19 @@ List<BarisPapan> hitungPapan(List<Pasangan> pairs, Rentang rg) {
       ..n = {for (final k in kompNilai.keys) k: ss.where((s) => adaKomp(s['id'], x.p.mapel, k)).length}
       ..pA = persen(x.absen, x.sesi)
       ..pJ = persen(x.jurnal, x.absen)
-      ..pg = progresSilabus(x.p.mapel, x.p.kelas)
+      ..pg = progresSilabus(x.p.mapel, x.p.kelas, smt: smtKode())
       ..guru = guruPasangan(x.p.mapel, x.p.kelas, x.p.guru);
     x.pN = wajib.isNotEmpty && ss.isNotEmpty ? persen(wajib.fold(0, (a, k) => a + x.n[k]!), wajib.length * ss.length) : null;
     x.masalah = [
       if (x.absen < x.sesi) 'Absen kelas: ${x.sesi - x.absen} pertemuan belum diisi',
       if (x.absen > x.jurnal) 'Jurnal mengajar: ${x.absen - x.jurnal} pertemuan belum diisi',
       for (final k in wajib) if (ss.length > x.n[k]!) 'Nilai ${kompNilai[k]}: ${ss.length - x.n[k]!} santri belum dinilai',
-      if (x.pg.total == 0) 'Silabus semester ini belum dibuat'
-      else if (x.pg.status != 'disetujui') 'Silabus belum disetujui'
-      else if (x.pg.tertinggal >= 2 && x.pg.pct! < x.pg.rencanaPct! - 10) 'Silabus: tertinggal ${x.pg.tertinggal} materi dari rencana',
+      ...switch (x.pg.status) {
+        'belum' => const ['Silabus semester ini belum disusun'],
+        'revisi' => const ['Silabus perlu diperbaiki sesuai catatan'],
+        'draf' => const ['Silabus belum diajukan'],
+        _ => [if (x.pg.tertinggal > 0) 'Silabus: tertinggal ${x.pg.tertinggal} materi dari rencana'],
+      },
     ];
   }
   return o.values.toList();

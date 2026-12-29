@@ -509,6 +509,32 @@ Future<T?> lembar<T>(BuildContext context, String judul, List<Widget> Function(B
       ),
     );
 
+/// Baris yang bisa digeser ke kiri untuk dihapus dari daftar di HP ini.
+class GeserBuang extends StatelessWidget {
+  const GeserBuang({required Key super.key, required this.buang, required this.child});
+  final VoidCallback buang;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Dismissible(
+        key: key!,
+        direction: DismissDirection.endToStart,
+        onDismissed: (_) => buang(),
+        background: Container(
+          color: WarnaDasar.merah,
+          alignment: Alignment.centerRight,
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          child: const Row(mainAxisSize: MainAxisSize.min, children: [Icon(Icons.delete_outline, color: Colors.white), SizedBox(width: 6), Text('Hapus', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700))]),
+        ),
+        child: child,
+      );
+}
+
+/// Pesan singkat dengan tombol Urungkan.
+void pesanUrung(BuildContext context, String teks, VoidCallback urung) => ScaffoldMessenger.of(context)
+  ..hideCurrentSnackBar()
+  ..showSnackBar(SnackBar(content: Text(teks), action: SnackBarAction(label: 'Urungkan', onPressed: urung)));
+
 class Catatan extends StatelessWidget {
   const Catatan(this.teks, {super.key});
   final String teks;
