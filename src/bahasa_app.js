@@ -87,7 +87,7 @@ const vKumpul=()=>{const C=KUMPUL[S.kumpul];return `<div class="rg"><div class="
 function vKata(){const w=K[S.k],a=asal(w.k),t=a?a.t:'pondok';
   const pjg=[w.ar,w.ub,w.am,w.pr].some(x=>x&&x.replace(/[\u064B-\u0652\u0670]/g,'').length>7)?'pjg':'';const label=(x,l,c='')=>`<span class="lb ${c} ${pjg}">${ar(x)}<span class="lat">${l}</span></span>`;
   const pentas=w.g?`<span class="bsr" style="--r:${BENDA[w.g][0]/BENDA[w.g][1]}">${gambar(w.g)}</span>${label(w.ar,w.lat)}`
-   :w.jns==='kerja'?`<div class="tali tiga">${[[w.ar,w.lat,'sudah'],[w.ub,w.ul,'sedang'],[w.am,w.al,'perintah']].map(([x,l,n])=>`<span class="jpt"><em>${n}</em>${label(x,l)}</span>`).join('')}</div>`
+   :w.jns==='kerja'?`<div class="tali tiga">${[[w.ar,w.lat,'sudah'],[w.ub,w.ul,'sedang'],[w.am,w.al,'perintah']].filter(([x])=>x).map(([x,l,n])=>`<span class="jpt"><em>${n}</em>${label(x,l)}</span>`).join('')}</div>`
    :w.jns==='sifat'?`<div class="tali">${[[w.ar,w.lat,'mudzakkar'],[w.pr,w.pl,'muannats']].map(([x,l,n])=>`<span class="jpt"><em>${n}</em>${label(x,l)}</span>`).join('')}</div>`:label(w.ar,w.lat,'sendiri');
   const kel=w.kel?`<p class="sub">Satu akar kata</p><ul class="kms">${w.kel.map(k=>baris(K[k])).join('')}</ul>`:'';
   const f=(w.jm?`<p class="dua"><span>kalau banyak<small>${w.jl}</small></span>${ar(w.jm)}</p>`:'')+(w.ak?`<p class="dua"><span>huruf asal</span>${ar(w.ak)}</p>`:'')+kel;
@@ -96,11 +96,12 @@ function vKata(){const w=K[S.k],a=asal(w.k),t=a?a.t:'pondok';
   const kum=Object.values(KUMPUL).find(c=>c!==KUMPUL.quran&&c.isi.includes(w.k))||(KUMPUL.quran.isi.includes(w.k)?KUMPUL.quran:null);const sdr=tet.length>1||!kum?[]:(j=>[1,2,3].map(z=>kum.isi[(j+z)%kum.isi.length]))(kum.isi.indexOf(w.k));
   const i=urutId.indexOf(w),p=urutId[i-1],n=urutId[i+1];
   return `<article class="kt"><div class="pentas nada-${t}">${pentas}</div>
-  <div class="badan"><h2>${w.id}</h2><p class="ing">${w.en}<span>${JNS[w.jns]}${w.lain?`, juga: ${w.lain.join(', ')}`:''}</span></p>
+  <div class="badan"><h2>${w.id}</h2><p class="ing">${w.en}<span>${JNS[w.jns]}${w.lain?`, juga: ${w.lain.join(', ')}`:''}</span></p>${w.pk?`<p class="pk">${esc(w.pk).replace(/[\u0600-\u06FF]+/g,x=>ar(x))}</p>`:''}
   ${w.ct?`<div class="klm">${ar(w.ct[0])}<p>${w.ct[1]}</p><p class="redup">${w.ct[2]}</p></div>`:''}
   ${f?`<details><summary>Bentuk lain${I.maju}</summary><div>${f}</div></details>`:''}${qk?`<details><summary>${w.qr&&w.kt?"Di Al-Qur'an dan kitab":w.qr?"Di Al-Qur'an":'Di kitab'}${I.maju}</summary><div>${qk}</div></details>`:''}
+  ${w.bd?`<h3>Bedakan dengan</h3><ul class="kms">${w.bd.map(k=>baris(K[k])).join('')}</ul>`:''}
   ${tet.length>1?`<h3>Di ${U.nama.toLowerCase()} juga ada</h3>${rak(tet,a.t)}`:''}
-  ${sdr.length?`<h3>${kum.nama} lainnya</h3><ul class="kms">${sdr.map(k=>baris(K[k])).join('')}</ul>`:''}
+  ${sdr.length&&!w.bd?`<h3>${kum.nama} lainnya</h3><ul class="kms">${sdr.map(k=>baris(K[k])).join('')}</ul>`:''}
   ${w.cek?'':'<p class="cek">Kata ini belum diperiksa guru bahasa.</p>'}
   <nav class="sblh" aria-label="Kata sebelum dan sesudahnya">${p?`<button data-a="kata" data-k="${p.k}">${I.balik}${p.id}</button>`:'<span></span>'}${n?`<button data-a="kata" data-k="${n.k}">${n.id}${I.maju}</button>`:''}</nav></div></article>`;}
 
@@ -112,7 +113,7 @@ function vUji(){const L=S.L,k=L.isi[L.i];if(!k)return vHabis('Latihan ruang ini 
   <div class="balas ${b?b.j:''}" role="status">${!b?'<p>Cari bendanya di gambar.</p>':b.j==='betul'?`<p><b>Betul.</b> ${ar(w.ar)} artinya ${w.id}.</p><button class="tbl" data-a="lanjut">Lanjut</button>`:`<p><b>Bukan.</b> Yang kamu sentuh ${K[b.k].id}, ${ar(K[b.k].ar)}. ${L.salah>1?'Lihat benda yang ditandai.':'Coba lagi.'}</p>`}</div></div>`;}
 function mulaiPilih(){const s=dibuka.slice(0,5);for(const k of ['jendela','lampu','baca','besar'])if(s.length<5&&!s.includes(k))s.push(k);S.L={isi:s,i:0,sulit:[],balas:null,salah:0};S.v='pilih';}
 function vPilih(){const L=S.L,k=L.isi[L.i];if(!k)return vHabis('Lima kata lagi','latihAkhir');const w=K[k],b=L.balas;
-  const sm=KATA.filter(x=>x.k!==k&&x.jns===w.jns),n0=(KATA.indexOf(w)*3+L.i*5)%sm.length,o=[k,sm[n0].k,sm[(n0+1+(L.i%2))%sm.length].k].sort();
+  const sm=KATA.filter(x=>x.k!==k&&x.jns===w.jns&&x.ar!==w.ar&&x.id!==w.id),n0=(KATA.indexOf(w)*3+L.i*5)%sm.length,o=[k,sm[n0].k,sm[(n0+1+(L.i%2))%sm.length].k].sort();
   return `<div class="uji plh"><div class="tanya"><p>Apa artinya?</p><span class="lb">${ar(w.ar)}<span class="lat">${w.lat}</span></span><p class="hit">${L.i+1} dari ${L.isi.length}</p></div><div class="ops">${o.map(x=>`<button data-a="jawab" data-k="${x}" class="${b&&b.k===x?b.j:''}" ${b&&b.j==='betul'?'disabled':''}>${K[x].id}<small>${K[x].en}</small></button>`).join('')}</div>
   <div class="balas ${b?b.j:''}" role="status">${!b?'<p>Kata ini dari yang terakhir kamu buka.</p>':b.j==='betul'?`<p><b>Betul.</b> ${ar(w.ar)} artinya ${w.id}.</p><button class="tbl" data-a="lanjut">Lanjut</button>`:`<p><b>Bukan.</b> ${K[b.k].id} itu ${ar(K[b.k].ar)}. Coba lagi.</p>`}</div></div>`;}
 const vHabis=(t,a)=>`<div class="habis"><h2>Selesai, ${S.L.isi.length} kata.</h2><p>${S.L.sulit.length?`Yang masih tertukar: <b>${S.L.sulit.map(k=>K[k].id).join(', ')}</b>. Kata itu muncul lebih dulu di latihan berikutnya.`:'Tidak ada yang tertukar.'}</p><ul class="kms">${S.L.isi.map(k=>baris(K[k])).join('')}</ul><button class="tbl" data-a="${a}">${t}</button><button class="tbl garis" data-a="balik">Kembali ke kamus</button></div>`;
