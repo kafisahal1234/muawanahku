@@ -274,7 +274,7 @@ export function AlbumBaru({ awal = [] }) {
 // tampilan album di posting: geser kiri-kanan + penanda titik + "1/5"
 export function AlbumMedia({ fotos, onKetuk }) {
   const [ke, setKe] = useState(0);
-  if (!fotos.length) return html`<div class="al-kosong">Memuat foto…</div>`;
+  if (!fotos.length) return html`<div class="al-kosong" role="status" aria-label="Memuat foto"><span class="kr"><span class="kr-i"><i></i></span></span></div>`;
   return html`<div class="al">
     <div class="al-geser" onScroll=${e => setKe(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))} onClick=${onKetuk}>${fotos.map((f, i) => html`<img key=${i} src=${f} alt=${"Foto " + (i + 1)} loading=${i ? "lazy" : "eager"} />`)}</div>
     ${fotos.length > 1 ? html`<span class="al-hit">${ke + 1}/${fotos.length}</span><span class="al-titik">${fotos.map((_, i) => html`<i class=${i === ke ? "on" : ""}></i>`)}</span>` : null}</div>`;

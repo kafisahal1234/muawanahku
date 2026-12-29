@@ -5,8 +5,17 @@ import { gulirEl } from "./gulir.js";
 import { nav } from "./ui.js";
 
 const BATAS = 70, TAHAN = 58, MAKS = 120;
+// Tarik berlaku di Beranda dan layar yang isinya dibaca (daftar, rekap, kabar). Layar isian sengaja tidak ikut,
+// supaya ketikan atau centang yang belum disimpan tidak terganggu.
+const TAB_BACA = new Set(["home", "kabarTab", "kabar", "jadwal", "riwayat", "hafalan", "ananda"]);
+const LAYAR_BACA = new Set(("tahfidz setorList manzilList tasmiList ujianList progres tahsinList rekapTahsin asramaSaya khidmahRiwayat rekapKhidmah hafalanBulan " +
+  "mapel absenKelasPilih jurnalPilih nilaiPilih rekapKelasPilih rekapKelas silabus papanKelengkapan papanRinci kurikulum kinerjaGuru rekapKehadiran rekapNilai rankingPrestasi rekapIzinGuru " +
+  "kesantrian izinView bapView histori rekapIzin rekapPelanggaran rekapMotd pengelolaan kinerjaTahfidz rekapHalaqah peringkat rekapTasmi bawahKkm hariIni kinerja kinerjaAll alpaBeruntun pantauan " +
+  "yyTahfidz yyKurikulum yyKesantrian yySdm santri raporList rekap waliRekap rekapDetail rekapTahfidz rekapMapel rekapAsrama rekapKesantrian laporan laporanBaca laporanBagian " +
+  "kabar kabarSemua kabarProfil kabarAktivitas kabarPost kabarTamu kotakNotif izinAjuan dokumen artikel jadwalSaya riwayatSaya").split(" "));
+const bolehDiSini = () => (nav.top ? LAYAR_BACA.has(nav.top.screen) : TAB_BACA.has(nav.tab));
 const BUILD = typeof __BUILD__ !== "undefined" ? __BUILD__ : "";
-const DILEWATI = "input,textarea,select,[contenteditable],.foto-lb,.pad-box,.sheet,.modal,[role=dialog],.no-tarik,.bnav,.hscroll,.chips,.tbl-wrap,.sv,.sn,.qr-pager,.ig-ks-bg,.sb-track";
+const DILEWATI = "input,textarea,select,[contenteditable],.foto-lb,.pad-box,.sheet,.modal,[role=dialog],.no-tarik,.bnav,.hscroll,.chips,.tbl-wrap,.scroll-x,.seg,[data-tanpa-tarik],.sv,.sn,.qr-pager,.ig-ks-bg,.sb-track";
 
 let ind, y0 = 0, x0 = 0, tarik = 0, aktif = false, terkunci = false, sibuk = false;
 
@@ -54,7 +63,8 @@ async function segarkan() {
   sibuk = true; indikator().classList.add("putar"); atur(TAHAN, true);
   const mulai = Date.now();
   try {
-    if (navigator.onLine && /^https?:$/.test(location.protocol) && BUILD) {
+    // muat ulang untuk versi baru hanya dari tab; di layar lanjutan orang akan terlempar ke Beranda
+    if (!nav.top && navigator.onLine && /^https?:$/.test(location.protocol) && BUILD) {
       const r = await fetch("./index.html?cek=" + Date.now(), { cache: "no-store" });
       if (r.ok && !(await r.text()).includes(BUILD)) { location.reload(); return; }   // ada versi aplikasi baru (index.html memuat <meta name="mq-build">)
     }
@@ -71,8 +81,8 @@ export function pasangTarik() {
   document.addEventListener("touchstart", e => {
     if (sibuk || e.touches.length !== 1) return;
     const g = gulirEl(), t = e.target;
-    // keputusan pengguna (v5.28): tarik-untuk-segarkan HANYA di Beranda
-    aktif = nav.tab === "home" && !nav.top && !!g && g.scrollTop <= 0 && !document.querySelector(".app.nonav") && !!isi() && !(t.closest && t.closest(DILEWATI));
+    // 29 Des 2026: berlaku juga di layar daftar dan bacaan (menggantikan v5.28 yang hanya Beranda)
+    aktif = bolehDiSini() && !!g && g.scrollTop <= 0 && !document.querySelector(".app.nonav") && !!isi() && !(t.closest && t.closest(DILEWATI));
     if (aktif) { siapkan(); document.addEventListener("touchmove", gerak, { passive: false }); }
     terkunci = false; tarik = 0; y0 = e.touches[0].clientY; x0 = e.touches[0].clientX;
   }, { passive: true });
