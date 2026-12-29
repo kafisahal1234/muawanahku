@@ -2,21 +2,23 @@
 // Uang masuk langsung ke pemilik QRIS dan aplikasi tidak mengetahuinya: pemberi mengirim konfirmasi (nama dan nomor HP boleh kosong), Admin mencocokkannya di infaq_admin.js.
 // Tampil untuk ustadz, wali, dan tamu (permintaan pengguna 25 Des 2026); tidak di aplikasi toko (aturan pembayaran Google Play dan App Store).
 import { useState, useEffect } from "preact/hooks";
-import { html, nav, useApp, Icon, Card, SubHeader, Btn, Section, Empty, Sheet, Field } from "./ui.js";
+import { html, nav, useApp, Icon, Card, SubHeader, Btn, Section, Empty, Sheet, Field, Kerangka, Logo, inisial } from "./ui.js";
 import { S, all, put, toast, uid, segarkanTampilan } from "./store.js";
 import { waNomor } from "./logic.js";
 import { compressImage } from "./common.js";
 import { tulisDoc, uidSaya, dengarTerbaru } from "./cloud.js";
 import { idGol, sudahPilih } from "./kuis_gol.js";
-import { ymdWib } from "./waktu.js";
+import { ymdWib, fmtMasehi } from "./waktu.js";
 import { dariToko, diIos } from "./dalam_android.js";
 
 export const MIN = 10000, PILIHAN = [20000, 50000, 100000, 150000, 200000, 250000];
 const GAMBAR = "tamu/qris-infaq.png", NAMA = "QRIS Infaq MuawanahQu.png", IOS = /iPhone|iPad/.test(navigator.userAgent || "") || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+export const tglBulan = ymd => fmtMasehi(ymd).split(", ")[1]; // 29 Desember 2026
 export const rp = n => "Rp" + Number(n || 0).toLocaleString("id-ID");
 // kotak rupiah: hanya angka, titik ribuan dipasang sendiri
 export const angkaInput = e => { const v = e.target.value.replace(/\D/g, "").slice(0, 8), t = v ? Number(v).toLocaleString("id-ID") : ""; e.target.value = t; return t; };
 export const infaqTampil = () => !dariToko() && !diIos() && !!nav.user;
+const tutupToko = kepala => html`${kepala}<div class="wrap"><${Card}><${Empty} t="Menu infaq tidak tersedia di sini." icon="heart" /></${Card}></div>`;
 const tamu = () => !!nav.user && nav.user.kind === "tamu";
 // tamu tidak memakai antrean akun: langsung ke database, atau gagal dengan pesan
 const simpanDi = async (kol, id, d) => { if (!tamu() || (LOKAL && !S.cloud)) return put(kol, id, d);
@@ -26,7 +28,25 @@ const simpanDi = async (kol, id, d) => { if (!tamu() || (LOKAL && !S.cloud)) ret
 const LS_DRAF = "mq:infaq-draf", simpanDraf = d => { try { d ? localStorage.setItem(LS_DRAF, JSON.stringify(d)) : localStorage.removeItem(LS_DRAF); } catch (e) { } };
 const bacaDraf = () => { try { const d = JSON.parse(localStorage.getItem(LS_DRAF) || "null"); return d && d.f && Date.now() - d.ts < 864e5 ? d : null; } catch (e) { return null; } };
 
+// ---------- halaman pembuka (permintaan pemilik 29 Des 2026): tujuan, dua tombol, dan riwayat; nominal diisi di layar infaqIsi ----------
+// Yang pembayarannya belum selesai (ada draf) langsung ke langkah bayar. Kembali dari layar isian ke sini tetap menampilkan pembuka.
+const dibuka = new WeakSet();
 export function Infaq() {
+  const [bayar] = useState(() => { const t = nav.top; if (t && dibuka.has(t)) return false; if (bacaDraf()) return true; if (t) dibuka.add(t); return false; });
+  return bayar ? html`<${InfaqIsi} />` : html`<${Pembuka} />`;
+}
+function Pembuka() {
+  useApp(); const [n, setN] = useState(20), kepala = html`<${SubHeader} title="Infaq" />`; if (!infaqTampil()) return tutupToko(kepala);
+  const l = S.ready ? pemberi() : [];
+  return html`${kepala}<div class="wrap inf"><${Card}><div class="inf-buka"><div class="inf-nama"><${Logo} s=${56} /><h2>Infaq Pengembangan MuawanahQu</h2></div>
+      <p>Khusus untuk merawat dan mengembangkan aplikasi MuawanahQu: biaya server, perbaikan, dan fitur baru.</p><p><b>Insyaallah jadi amal jariyah:</b> setiap hafalan yang dicatat dan ibadah yang terbantu, semoga pahalanya mengalir untuk Anda.</p>
+      <${Btn} onClick=${() => nav.go("infaqIsi")}>Infaq sekarang</${Btn}><${Btn} kind="outline" icon="koran" onClick=${() => nav.go("infaqKabar")}>Lihat kabar terbaru</${Btn}></div></${Card}>
+    <${Card}><div class="inf-rw-h"><h3>Riwayat Infaq</h3>${l.length ? html`<small>Terbaru</small>` : null}</div>
+      ${!S.ready || (S.cloud && !_siap) ? html`<${Kerangka} n=${3} />` : !l.length ? html`<${Empty} t=${LOKAL || S.cloud ? "Belum ada infaq yang tercatat. Infaq Anda bisa menjadi yang pertama." : "Riwayat belum bisa dimuat. Periksa sinyal, lalu coba lagi."} icon="heart" />`
+        : html`<ul class="inf-rw">${l.slice(0, n).map(x => html`<li key=${x.id}><span class="inf-in" aria-hidden="true">${inisial(x.nama)}</span><span><b data-asli>${x.nama}</b><span>Berinfaq sebesar ${rp(x.jml)}</span><small>${tglBulan(ymdWib(x.ts))}</small></span></li>`)}</ul>`}
+      ${l.length > n ? html`<${Btn} kind="ghost" onClick=${() => setN(n + 30)}>Tampilkan lagi</${Btn}>` : null}</${Card}></div>`;
+}
+export function InfaqIsi() {
   const [draf] = useState(bacaDraf), [teks, setTeks] = useState(draf ? draf.teks : ""), [tahap, setTahap] = useState(draf ? "bayar" : "pilih"), [gagal, setGagal] = useState(false), [bukti, setBukti] = useState(""), [berkas, setBerkas] = useState(null), [f, setF] = useState(draf ? draf.f : { nama: "", sembunyi: false, hp: "", email: "" }), [sibuk, setSibuk] = useState(false);
   const nominal = Number(teks.replace(/\D/g, "")), sah = nominal >= MIN, kepala = html`<${SubHeader} title="Infaq Pengembangan MuawanahQu" />`;
   // berkas disiapkan lebih dulu: lembar bagikan iPhone hanya boleh dibuka langsung dari ketukan
@@ -45,7 +65,7 @@ export function Infaq() {
     if (f.nama.trim().length < 2) return toast("Tulis nama Anda dulu.", "err"); if (f.hp.trim() && !waNomor(f.hp)) return toast("Nomor HP belum benar. Contoh: 0812 3456 7890", "err"); if (f.email.trim() && !/^\S+@\S+\.\S+$/.test(f.email.trim())) return toast("Alamat email belum benar.", "err");
     simpanDraf({ teks, f, ts: Date.now() }); ke("bayar");
   };
-  if (!infaqTampil()) return html`${kepala}<div class="wrap"><${Card}><${Empty} t="Menu infaq tidak tersedia di sini." icon="heart" /></${Card}></div>`;
+  if (!infaqTampil()) return tutupToko(kepala);
   if (tahap === "selesai") return html`${kepala}<div class="wrap inf"><${Card}><div class="inf-hasil"><span class="inf-ic"><${Icon} n="heart" s=${32} /></span><h3>Jazakumullahu khairan</h3><p>Semoga Allah menerimanya dan melapangkan rezeki Anda.</p></div></${Card}><${Btn} onClick=${() => nav.back()}>Selesai</${Btn}></div>`;
   if (tahap === "bayar") return html`${kepala}<div class="wrap inf"><${Card}><div class="inf-hasil"><small>Infaq Anda</small><b class="inf-besar">${rp(nominal)}</b></div>
       <img class="inf-qris" src=${GAMBAR} width="1080" height="1235" alt="Kode QRIS atas nama MuawanahQu" /><div class="mt12"><${Btn} icon="download" onClick=${simpan}>Simpan gambar QRIS</${Btn}></div></${Card}>
@@ -53,8 +73,7 @@ export function Infaq() {
     <${Section} t="Bukti pembayaran" /><${Card}><p class="inf-ket" style="margin:0 0 10px">Unggah buktinya agar lebih cepat diterima. Hanya dilihat Admin.</p>
       ${bukti ? html`<img class="inf-bukti" src=${bukti} alt="Bukti pembayaran" />` : null}<label class="btn outline full pilih-berkas"><${Icon} n="upload" s=${19} />${bukti ? "Ganti gambar" : "Pilih gambar"}<input type="file" accept="image/*" class="sr-only" onChange=${pilihBukti} /></label></${Card}>
     <${Btn} disabled=${sibuk} onClick=${kirim}>${sibuk ? "Mengirim…" : bukti ? "Kirim bukti" : "Saya sudah berinfaq"}</${Btn}>${gagal ? html`<button type="button" class="link inf-ganti" onClick=${selesai}>Tutup tanpa mengirim</button>` : null}<button type="button" class="link inf-ganti" onClick=${() => { simpanDraf(null); ke("pilih"); }}>Ubah isian</button></div>`;
-  return html`${kepala}<div class="wrap inf"><${Card}><div class="inf-guna"><h3><span class="inf-ic"><${Icon} n="heart" s=${22} /></span>Untuk apa infaq ini?</h3><p>Untuk merawat dan mengembangkan MuawanahQu: biaya server, perbaikan, dan fitur baru.</p><p><b>Insyaallah jadi amal jariyah:</b> setiap hafalan yang dicatat dan ibadah yang terbantu, semoga pahalanya mengalir untuk Anda.</p></div></${Card}>
-    <${Section} t="Nominal infaq" /><label class=${"inf-isi" + (teks && !sah ? " kurang" : "")}><span>Rp</span><input inputmode="numeric" autocomplete="off" placeholder="Ketik nominal" aria-label="Nominal infaq" value=${teks} onInput=${e => setTeks(angkaInput(e))} /></label>
+  return html`${kepala}<div class="wrap inf"><${Section} t="Nominal infaq" /><label class=${"inf-isi" + (teks && !sah ? " kurang" : "")}><span>Rp</span><input inputmode="numeric" autocomplete="off" placeholder="Ketik nominal" aria-label="Nominal infaq" value=${teks} onInput=${e => setTeks(angkaInput(e))} /></label>
     <p class="inf-min">Minimal ${rp(MIN)}, atau pilih di bawah ini.</p>
     <div class="inf-pilih" role="group" aria-label="Pilih nominal">${PILIHAN.map(x => html`<button type="button" key=${x} class=${nominal === x ? "on" : ""} aria-pressed=${nominal === x} onClick=${() => setTeks(x.toLocaleString("id-ID"))}>${x.toLocaleString("id-ID")}</button>`)}</div>
     <${Section} t="Atas nama" /><${Card}><${Field} label=${html`Nama <i class="inf-wajib">*</i>`}><input class="in" maxlength="60" autocomplete="name" placeholder="Tulis nama" value=${f.nama} onInput=${isi("nama")} /></${Field}>
@@ -68,18 +87,18 @@ export function Infaq() {
 
 // ---------- supaya mudah ditemukan (permintaan pengguna 25 Des 2026) ----------
 // Beranda (tamu dan akun): banner yang selalu tampil, tanpa tombol tutup (permintaan pemilik 29 Des 2026). Games, Kitab, Tajwid: pop-up saat menunya dibuka, paling banyak 3 kali sehari untuk ketiganya.
-const LOKAL = typeof location !== "undefined" && /^(localhost|127\.0\.0\.1|)$/.test(location.hostname);
+export const LOKAL = typeof location !== "undefined" && /^(localhost|127\.0\.0\.1|)$/.test(location.hostname);
 export function KartuInfaq() {
   if (!infaqTampil()) return null;
   return html`<div class="inf-sek"><button type="button" class="inf-banner" onClick=${() => nav.go("infaq")}><span class="inf-bt"><b>Milik kita bersama, mari jaga bersama</b><small>Yuk, infaq untuk MuawanahQu</small><i>Mulai ${rp(MIN)}</i></span><img src="tamu/banner-infaq.webp" width="450" height="396" alt="" decoding="async" /></button></div>`;
 }
 // ---------- infaq terbaru: mk_infaqTampil/<id> {nama, jml, ts}, ditulis Admin saat uangnya ditandai masuk (infaq_admin.js); untuk ustadz, wali, dan tamu ----------
 export const TANPA_NAMA = "Hamba Allah";
-let _dengar = null, _untuk = "";
+let _dengar = null, _untuk = "", _siap = false; // _siap: riwayatnya sudah dijawab server
 function pemberi() {
   if (!nav.user) return [];
   const k = nav.user.kind + ":" + nav.user.id;
-  if (S.cloud && _untuk !== k) { if (_dengar) _dengar(); _untuk = k; S.data.infaqTampil = {}; _dengar = dengarTerbaru("infaqTampil", "ts", 50, (d, e) => { if (e || !d) return; S.data.infaqTampil = Object.fromEntries(d.map(x => [x.id, x])); segarkanTampilan(); }); }
+  if (S.cloud && _untuk !== k) { if (_dengar) _dengar(); _untuk = k; _siap = false; S.data.infaqTampil = {}; _dengar = dengarTerbaru("infaqTampil", "ts", 50, (d, e) => { _siap = true; if (e || !d) return segarkanTampilan(); S.data.infaqTampil = Object.fromEntries(d.map(x => [x.id, x])); segarkanTampilan(); }); }
   return all("infaqTampil").sort((a, b) => b.ts - a.ts);
 }
 const kapan = ts => { const h = Math.floor((Date.now() + 252e5) / 864e5) - Math.floor((ts + 252e5) / 864e5); return h <= 0 ? "Hari ini" : h === 1 ? "Kemarin" : h <= 30 ? h + " hari lalu" : Math.floor(h / 30) + " bulan lalu"; };

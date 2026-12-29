@@ -700,6 +700,16 @@ await cek("staf tandai dirinya tidak dihapus? ubah status sendiri ditolak", asse
   await cek("wali baca infaq tampil", assertSucceeds(getDocs(collection(wl, "mk_infaqTampil"))));
   await cek("guru biasa baca infaq tampil", assertSucceeds(getDocs(collection(st9, "mk_infaqTampil"))));
   await cek("tamu baca infaq tampil", assertSucceeds(getDocs(collection(env.authenticatedContext("tamuInf").firestore(), "mk_infaqTampil"))));
+  { const pk = { judul: "Pemakaian dana", ket: "", tgl: "2026-12-29", butir: [{ n: "Server", jml: 250000 }], ts: 1 }, tm = env.authenticatedContext("tamuInf").firestore();
+    await cek("Admin tulis pemakaian infaq", assertSucceeds(setDoc(doc(ad, "mk_infaqPakai/p1"), pk)));
+    await cek("pemakaian infaq tanpa rincian ditolak", assertFails(setDoc(doc(ad, "mk_infaqPakai/p2"), { ...pk, butir: [] })));
+    await cek("pemakaian infaq berkolom lain ditolak", assertFails(setDoc(doc(ad, "mk_infaqPakai/p2"), { ...pk, hp: "0812" })));
+    await cek("guru biasa tulis pemakaian infaq ditolak", assertFails(setDoc(doc(st9, "mk_infaqPakai/p1"), pk)));
+    await cek("wali tulis pemakaian infaq ditolak", assertFails(setDoc(doc(wl, "mk_infaqPakai/p1"), pk)));
+    await cek("tamu hapus pemakaian infaq ditolak", assertFails(deleteDoc(doc(tm, "mk_infaqPakai/p1"))));
+    await cek("tamu baca pemakaian infaq", assertSucceeds(getDocs(collection(tm, "mk_infaqPakai"))));
+    await cek("wali baca pemakaian infaq", assertSucceeds(getDocs(collection(wl, "mk_infaqPakai"))));
+    await cek("tamu baca infaq tampil per bulan", assertSucceeds(getDocs(query(collection(tm, "mk_infaqTampil"), where("ts", ">=", 0))))); }
   { const bk = { foto: "data:image/jpeg;base64,AAAA", ts: 1 }, tm = env.authenticatedContext("tamuInf").firestore();
     await cek("wali kirim bukti infaq", assertSucceeds(setDoc(doc(wl, "mk_infaqBukti/i1"), bk)));
     await cek("tamu kirim bukti infaq", assertSucceeds(setDoc(doc(tm, "mk_infaqBukti/i5"), bk)));
