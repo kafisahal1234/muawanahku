@@ -215,12 +215,12 @@ export function KabarTamuSatu({ id }) {
 // ---------------- menu umum (satu daftar untuk Beranda tamu & panel samping laptop) ----------------
 export const MENU = () => [
   ["Ibadah", [["quranI", "Al-Qur'an", "quran"], ["tafsirI", "Tafsir", "tafsir"], ["doaI", "Dzikir & Doa", "dzikir"], ["jamI", "Jadwal Sholat", "sholat"]]],
-  ["Belajar", [["tajwidI", "Tajwid", "tajwid"], ["fiqihI", "Fiqih", "fiqih"], ["maktabahI", "Kitab", "maktabah"], ["obrolan", "Tanya Kitab", "tanyaKitab"]]],
+  ["Belajar", [["tajwidI", "Tajwid", "tajwid"], ["fiqihI", "Fiqih", "fiqih"], ["maktabahI", "Kitab", "maktabah"], ["obrolan", "Tanya Kitab", "tanyaKitab"], ["kamusI", "Kamus Bahasa", "kamusBahasa"]]],
   ["Kajian", [["videoI", "Video", "video"], ["artikelI", "Artikel", "artikel"], ["iqra", "Hadits", "maktabahKitab", { k: "arbain" }], ["bintang", "Games Islami", "kuis"], ...(infaqTampil() ? [["hati", "Infaq", "infaq"]] : [])]],
 ];
-const warnaMenu = ic => (ic === "bintang" ? "gold" : ic === "hati" ? "coral" : "teal");
+const warnaMenu = ic => (ic === "bintang" ? "gold" : ic === "hati" || ic === "kamusI" ? "coral" : "teal");
 // v23.4 (permintaan pengguna 29 Des 2026: "tetep 2 baris"): HP 7 menu + Lainnya seperti akun lain; urutan v9.40 dipakai lagi. Al-Qur'an ada di tab bawah dan juga di menu (permintaan pengguna: "Ya gpp double").
-const URUT_TAMU = ["Al-Qur'an", "Dzikir & Doa", "Tajwid", "Fiqih", "Kitab", "Games Islami", "Infaq", "Jadwal Sholat", "Tafsir", "Tanya Kitab", "Hadits", "Video", "Artikel"], letakTamu = l => { const i = URUT_TAMU.indexOf(l); return i < 0 ? 99 : i; };
+const URUT_TAMU = ["Al-Qur'an", "Dzikir & Doa", "Tajwid", "Fiqih", "Kitab", "Games Islami", "Infaq", "Kamus Bahasa", "Jadwal Sholat", "Tafsir", "Tanya Kitab", "Hadits", "Video", "Artikel"], letakTamu = l => { const i = URUT_TAMU.indexOf(l); return i < 0 ? 99 : i; };
 export const menuTamu = () => MENU().flatMap(x => x[1]).sort((a, b) => letakTamu(a[1]) - letakTamu(b[1])).map(([icon, label, ke, p]) => ({ icon, label, color: warnaMenu(icon), go: () => nav.go(ke, p || {}) }));
 
 // ---------------- kepala Beranda tamu (v8.80): foto/poster bersih → nama pondok → waktu sholat sederhana (v8.81: tanpa gambar, keputusan pengguna) ----------------
@@ -347,7 +347,7 @@ export function SisiTamu() {
 export const TAMU_TABS = { home: TamuBeranda, quran: Quran, kabarTab: KabarTamuTab, info: InfoPondok, akun: PengaturanTamu };
 // layar yang boleh dibuka tamu (selain itu kembali ke Beranda tamu). Tidak termasuk: foto kitab/PDF (bacaPdf, iqra) dan semua menu akun.
 export const LAYAR_TAMU = new Set(["infaq", "infaqIsi", "infaqKabar", "masuk", "semuaMenu", "cariSemua", "kuisTema", "kuisMain", "kuisGame", "kuisSambung", "kuisBalita", "kuisKeluarga", "kuisPraktik", "kuisJalan", "kuisPeta", "kuisLangkah", "kuisCerita", "kuisPilah", "giMain", "giFilm", "giKarya", "kuisRuang", "kuisRak", "kuisPermainan", "kuisMateri", "pasangAplikasi", "ulasan", "kabarTamu", "quran", "quranHalaman", "quranAyat", "quranSimpan", "quranCari", "tafsir", "tafsirAyat", "quranAtur", "quranUnduh", "quranTajwid", "dzikir", "dzikirKoleksi", "dzikirBaca", "tasbih", "sholat", "privasi", "tentang", "artikel", "artikelBaca", "artikelWeb", "video", "videoTonton", "kuis",
-  "tajwid", "tajwidBab", "tajwidMateri", "tajwidUji", "tajwidMain", "tajwidPeta", "bukuTopik", "bukuLatihan", "fiqih", "fiqihBab", "fiqihMasalah", "tanyaKitab", "kitabDaftar", "kitabFasal", "belajarKitab", "belajarKuis", "maktabah", "maktabahKitab", "maktabahBaca", "maktabahPengarang"]);
+  "kamusBahasa", "tajwid", "tajwidBab", "tajwidMateri", "tajwidUji", "tajwidMain", "tajwidPeta", "bukuTopik", "bukuLatihan", "fiqih", "fiqihBab", "fiqihMasalah", "tanyaKitab", "kitabDaftar", "kitabFasal", "belajarKitab", "belajarKuis", "maktabah", "maktabahKitab", "maktabahBaca", "maktabahPengarang"]);
 // tautan yang dibagikan (#buka=…) dibuka tanpa akun: Kabar → posting itu, layar umum → layarnya
 export function bukaTautanTamu(o) {
   if (!o || !o.s) return;
