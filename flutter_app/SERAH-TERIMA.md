@@ -1,6 +1,6 @@
 # Serah terima: aplikasi HP MuawanahQu (Flutter)
 
-Ditulis 27 Des 2026, diperbarui 29 Des 2026. Berkas ini cukup untuk meneruskan tanpa riwayat obrolan. Pemilik: Kafi (bahasa Indonesia, bukan programmer, memakai iPhone, mencoba APK lewat Appetize di PC). Balas dengan bahasa sederhana dan singkat.
+Ditulis 27 Des 2026, diperbarui 30 Des 2026. Berkas ini cukup untuk meneruskan tanpa riwayat obrolan. Pemilik: Kafi (bahasa Indonesia, bukan programmer, memakai iPhone, mencoba APK lewat Appetize di PC). Balas dengan bahasa sederhana dan singkat.
 
 ## Batas (masih berlaku)
 - PR #258 (draf, cabang `claude/android-asli`) **belum disetujui untuk digabung**.
@@ -42,9 +42,18 @@ Susunan menu disamakan dengan web **v21.4**. **Jangan lepas** Histori Santri, Di
 - Akun yang juga Mudir, Wadir, guru, atau wali asrama tetap mendapat menu peran itu. `firestore.rules` dan web belum diubah.
 
 ## Urutan berikutnya
-1. Uji penuh putaran 2. Bila lulus, link tetap berganti sendiri. Kabari Kafi: isi baru, menu Admin yang tersisa dan yang dilepas, ukuran APK, linknya.
-2. Perbaiki yang ditemukan Kafi saat mencoba, lalu kerjakan daftar "Belum ada" di atas.
-3. Menyusul perubahan web sesudah v23.6: `git log <gabungan terakhir>..origin/main`.
+Uji penuh putaran 2 **lulus** 29 Des 2026 (`c4067c0`, 34,5 MB x86_64, 32,9 MB arm64), link tetap sudah berganti. Kafi ditanya 30 Des 2026 mana yang dikerjakan dulu; ikuti jawabannya di obrolan.
+
+1. **Menyamakan tampilan dengan web v23.7.** Gambar web dan gambar uji Android dibandingkan 30 Des 2026. Beranda staf, tab bawah, banner Infaq, halaman Infaq, Tugas hari ini, dan susunan menu tamu sudah sama. Yang masih beda:
+   - Tamu: web memakai warna toska (`.app.tamu --tb-*` di `src/polish.css`) dan kotak sholat tamu berwarna hijau tua. HP masih hijau dan putih seperti akun staf. Kotak sholat **staf dan wali** tidak berubah; untuk tamu tanyakan dulu karena pesan Kafi "tidak berubah".
+   - Tamu, tab Pondok: di web nama pondok di bawah foto, dan Pondok 29, Pondok 21, Target berjajar tiga. Tab Kabar: kepala web putih, HP hijau.
+   - Tamu, Pengaturan: web menampilkan profil tamu dengan "Ubah data", nilai pilihan di kanan baris, dan tombol geser Pengingat waktu sholat. HP belum.
+   - Tahfidz: kartu "Belum setor ziyadah" (4 santri, "Lihat semua") dan kartu "Sabtu, khusus manzil" belum ada di HP (`src/s_tahfidz.js` baris 60, `lib/layar_absen.dart`).
+   - Laporan Berkala: urutan kartu dan letak tab berbeda. Kesantrian: tiga angka di atas belum berkotak.
+   - Belum dibandingkan lewat gambar karena uji Android belum memotretnya: Al-Qur'an, Tajwid, Fiqih & Kitab, Tanya Kitab, Dzikir, Games, Artikel, Video, dan halaman masuk.
+2. **Web v23.7** (Tanya Kitab lebih paham bahasa sehari-hari): hanya data bank dan kata di `src/paham.js`; cukup gabung `origin/main` lalu bangun ulang isi. **Web v23.8** (menu Tajwid "Peta mulut", PR #296) belum dirilis saat dicek; bila masuk `main`, layar Tajwid di HP perlu ditulis ulang.
+3. **Notifikasi saat aplikasi tertutup**, **masuk dengan Google**, **Asisten AI**: semuanya menyentuh pengaturan Firebase, jadi minta izin Kafi dulu. Notifikasi iPhone juga perlu Apple Developer Program.
+4. Perbaiki yang ditemukan Kafi saat mencoba, lalu daftar "Belum ada" yang lain.
 
 ## Cara mengecek
 Flutter biasanya tidak ada di mesin sesi; yang mengompilasi GitHub Actions (`.github/workflows/flutter.yml`).
