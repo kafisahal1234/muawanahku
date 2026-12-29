@@ -141,9 +141,12 @@ export function AjakSimpan() {
   return html`<section class="ps-ajak"><span class="ti-ic">${cara().google ? html`<${LogoGoogle} />` : html`<${Icon} n="shield" s=${26} w=${2} />`}</span><div><b>${JUDUL_SIMPAN()}</b><small>Kemajuan Anda tetap ada saat ganti HP</small></div>
     <button type="button" class="ps-b" onClick=${() => buka({ jenis: "simpan" })}>${cara().google ? "Masuk" : "Simpan"}</button><button type="button" class="ps-x" aria-label="Tutup" onClick=${() => { tulis(KT, Date.now()); segarkanTampilan(); }}><${Icon} n="x" s=${18} /></button></section>`;
 }
-// bagian "Akun Anda" di tab Akun
-export function DataTamu() {
-  useApp(); const d = isi(), a = tersimpan(); if (!d) return bisaSimpan() && !a ? html`<div class="tmp-l"><button type="button" class="tm-baris" onClick=${() => buka({ jenis: cara().google ? "simpan" : "ambil" })}><${Icon} n=${cara().google ? "user" : "download"} s=${18} /><span>${cara().google ? "Masuk dengan Google" : "Ambil data yang pernah disimpan"}</span><${Icon} n="right" s=${16} /></button></div>` : null;
-  return html`<div class="tmp-l"><button type="button" class="tm-baris" onClick=${ubahIdentitas}><${Icon} n="user" s=${18} /><span>${d.nama}</span><${Icon} n="edit" s=${16} /></button>
-    ${a ? html`<p class="ti-sudah"><${Icon} n="check" s=${18} w=${2.4} /><span>Tersimpan permanen di ${a}</span></p>` : bisaSimpan() ? html`<button type="button" class="tm-baris" onClick=${() => buka({ jenis: "simpan" })}><${Icon} n="shield" s=${18} /><span>${JUDUL_SIMPAN()}</span><${Icon} n="right" s=${16} /></button>` : null}</div>`;
+// bagian paling atas tab Pengaturan: nama, akun Google yang tertaut, dan tombolnya
+export function ProfilTamu() {
+  useApp(); const d = isi(), a = tersimpan(), g = !!cara().google, bisa = bisaSimpan() && !a;
+  return html`<section class="tmu-pf"><span class="tmu-pf-av" aria-hidden="true">${d ? d.nama.trim()[0].toUpperCase() : html`<${Icon} n="user" s=${28} />`}</span>
+    <div class="tmu-pf-t"><h2>${d ? d.nama : "Tamu"}</h2><p>${a ? html`<span>${a}</span>` : d ? "Data tersimpan di HP ini saja" : "Nama belum diisi"}</p>
+      <div class="tmu-pf-b"><button type="button" onClick=${() => (d ? ubahIdentitas() : buka({ jenis: "isi" }))}>${d ? "Ubah data" : "Isi nama"}</button>
+        ${bisa ? html`<button type="button" class="tmu-pf-g" onClick=${() => buka({ jenis: g || d ? "simpan" : "ambil" })}>${g ? html`<${LogoGoogle} />` : null}${g || d ? JUDUL_SIMPAN() : "Ambil data"}</button>` : null}</div>
+      ${bisa ? html`<p class="tmu-pf-k">Tidak wajib. Gunanya supaya nama dan kemajuan Anda tetap ada saat ganti HP.</p>` : null}</div></section>`;
 }

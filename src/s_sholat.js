@@ -24,8 +24,8 @@ export function bacaLokasi() {
   try { const d = JSON.parse(localStorage.getItem(SIMPANAN) || "null"); if (d && Number.isFinite(d.lat) && Number.isFinite(d.lng) && [7, 8, 9].includes(d.zona)) return d; } catch (e) { }
   return LOKASI_PONDOK;
 }
-const simpanLokasi = l => { try { localStorage.setItem(SIMPANAN, JSON.stringify(l)); } catch (e) { } };
-const namaPendek = l => l.pendek || l.nama;
+export const simpanLokasi = l => { try { localStorage.setItem(SIMPANAN, JSON.stringify(l)); } catch (e) { } };
+export const namaPendek = l => l.pendek || l.nama;
 
 // jam dinding di zona lokasi (WIB/WITA/WIT) dari jam server
 const dinding = zona => { const d = new Date(L.kini() + zona * 3600e3); return { ymd: d.toISOString().slice(0, 10), menit: d.getUTCHours() * 60 + d.getUTCMinutes(), detik: d.getUTCHours() * 3600 + d.getUTCMinutes() * 60 + d.getUTCSeconds() }; };
@@ -58,7 +58,7 @@ export function SholatHeader() {
 
 // ---------- layar Jadwal Sholat ----------
 const IKON = { Imsak: "moon", Subuh: "moon", Terbit: "sun", Dhuha: "sun", Zuhur: "sun", Ashar: "sun", Maghrib: "moon", Isya: "moon" };
-function LokasiSheet({ open, onClose, lokasi, onPilih }) {
+export function LokasiSheet({ open, onClose, lokasi, onPilih }) {
   const [cari, setCari] = useState(false);
   const gps = () => {
     if (!navigator.geolocation) return toast("HP ini belum mendukung lokasi otomatis. Pilih kota.", "err");

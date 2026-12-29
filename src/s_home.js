@@ -382,10 +382,10 @@ const IBADAH = ["Al-Qur'an", "Terjemah & Tafsir", "Dzikir & Doa", "Jadwal Sholat
 // simpanan folder v6.28 (label folder) → isinya
 const ISI_FOLDER_LAMA = { Rekap: ["Tahfidz", "Kurikulum", "Kesantrian", "Ustadz & Guru"], Ibadah: IBADAH.slice(0, 4), Pondok: PONDOK, "Jadwal & Agenda": ["Kalender"], Pengaturan: [] };
 // v3 = pilihan pengguna di versi ini (dihormati apa adanya); simpanan lama dipindah lalu sisa tempat diisi menu bawaan
-const bacaMenuUtama = () => { try { const v = JSON.parse(localStorage.getItem(kunciMenu()) || "null"); if (v && v.v === 3 && Array.isArray(v.l)) return { l: [...new Set(v.l.map(x => (akunTamu() ? (x === "Kuis Islami" ? "Games Islami" : x) : GANTI_NAMA[x] || x)))], isi: false }; // menu tamu memang bernama "Tajwid" dan "Fiqih"
+const bacaMenuUtama = () => { try { const v = JSON.parse(localStorage.getItem(kunciMenu()) || "null"); if (v && v.v >= 3 && Array.isArray(v.l)) return { l: [...new Set(v.l.map(x => (akunTamu() ? (x === "Kuis Islami" ? "Games Islami" : x) : GANTI_NAMA[x] || x)))], isi: akunTamu() && v.v < 4 }; // menu tamu memang bernama "Tajwid" dan "Fiqih"; pilihan tamu sebelum semua menu tampil (v3, 7 + Lainnya): urutannya dipakai, sisanya diisi
   const l = v && v.v === 2 && Array.isArray(v.l) ? v.l : Array.isArray(v) ? v : null;
   return l ? { l: [...new Set(l.flatMap(x => ISI_FOLDER_LAMA[x] || [GANTI_NAMA[x] || x]))], isi: true } : null; } catch (e) { return null; } };
-const simpanMenuUtama = l => { try { localStorage.setItem(kunciMenu(), JSON.stringify({ v: 3, l })); } catch (e) { } };
+const simpanMenuUtama = l => { try { localStorage.setItem(kunciMenu(), JSON.stringify({ v: akunTamu() ? 4 : 3, l })); } catch (e) { } };
 const TAB_MENU = { "Jadwal Mengajar": "jadwal", Tim: "tim", Kalender: "kalender", "Daftar Akun": "daftarAkun", "Data Master": "dataMaster", "Pantauan Santri": "pantauan" };
 // v9.37: akun wali memakai susunan yang sama (7 menu + Lainnya, bisa diatur); daftarnya PINTAS_WALI
 const menuStaf = st => { const diNav = new Set(tabStaf(st).map(x => x[0])), tabAsli = new Set(tabStaf(L.staffAman(st.id)).map(x => x[0]));

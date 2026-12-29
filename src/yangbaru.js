@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v23.3", tgl: "29 Des 2026", penting: false,
+    staf: ["Ajakan infaq di Beranda berganti menjadi banner yang selalu tampil. Ketuk untuk berinfaq, mulai Rp10.000.", "Tampilan tamu: tab Akun menjadi Pengaturan (tampilan, ukuran huruf, lokasi sholat, pengingat, bagikan aplikasi), dan kotak cari pindah ke bawah Menu."],
+    wali: ["Ajakan infaq di Beranda berganti menjadi banner yang selalu tampil. Ketuk untuk berinfaq, mulai Rp10.000.", "Halaman depan sebelum masuk: tab Akun menjadi Pengaturan, dan kotak cari pindah ke bawah Menu."] },
   { v: "v23.2", tgl: "29 Des 2026", penting: true,
     staf: ["Tanya Kitab bertambah 595 tanya jawab, sekarang 2.611: nahwu dan sharaf, tajwid dengan Tuhfatul Athfal, adab Al-Qur'an dari At-Tibyan, adab belajar, ushul fiqih, dan topik baru Tafsir Juz 30.", "Tanya Kitab bisa ditanya dengan suara: ketuk gambar mikrofon, lalu bicara.", "Jawabannya lebih ringkas, dengan Penjelasan dan Dalil dalam dua tab. Dari jawaban bisa langsung ke topiknya.", "Bila AI aktif, jawabannya lebih singkat dan selesai paling lama sekitar 10 detik.", "Menu Al-Qur'an kembali ada di Beranda tamu."],
     wali: ["Tanya Kitab bertambah 595 tanya jawab, termasuk makna surah-surah pendek (Juz 30) dan adab membaca Al-Qur'an.", "Bertanya bisa dengan suara: ketuk gambar mikrofon, lalu bicara.", "Jawabannya lebih ringkas, dengan Penjelasan dan Dalil dalam dua tab.", "Menu Al-Qur'an kembali ada di halaman depan sebelum masuk."] },

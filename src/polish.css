@@ -8708,13 +8708,10 @@ html[data-tema=gelap] .inf-ic{background:#1E3A2B;color:#7FD6A6}
 html[data-tema=gelap] .inf-isi{background:#1E2320;border-color:#38413B;color:#E8EEEA}html[data-tema=gelap] .inf-pilih button{background:#1E2320;border-color:#38413B;color:#E8EEEA}html[data-tema=gelap] .inf-pilih button.on{background:#1E3A2B;border-color:#4DB783;color:#C9F0DA}
 
 /* v19.1 ajakan infaq: kartu Beranda dan pop-up menu */
-.inf-kartu{position:relative;margin:0 0 12px;border-radius:15px;background:linear-gradient(120deg,#FFD66B,#F2B02E);color:#3B2600;box-shadow:0 6px 16px rgba(176,120,10,.24)}
-.inf-buka{display:flex;align-items:center;gap:10px;width:100%;min-height:54px;padding:7px 42px 7px 10px;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
 .inf-hati{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#fff;color:#D9372B}.inf-kt{flex:1;min-width:0}.inf-kt b{display:block;font-size:14.5px;font-weight:800;line-height:1.25}.inf-kt small{display:block;margin-top:1px;font-size:12.5px;color:#5A3C00}
-.inf-cta{flex:none;padding:7px 14px;border-radius:999px;background:#0B6A45;color:#fff;font-size:13.5px;font-weight:800}
 .inf-x{position:absolute;top:0;bottom:0;right:0;display:grid;place-items:center;width:42px;height:auto;border:0;background:none;color:#5A3C00;cursor:pointer}
 .inf-ajak{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;padding-top:4px}.inf-ajak p{margin:0 0 4px;line-height:1.55}
-html[data-tema=gelap] .inf-kartu{background:linear-gradient(120deg,#F0C04F,#D9971C);color:#2E1D00;box-shadow:none}html[data-tema=gelap] .inf-kt small,html[data-tema=gelap] .inf-x{color:#4A3100}
+html[data-tema=gelap] .inf-kt small,html[data-tema=gelap] .inf-x{color:#4A3100}
 /* data infaq (Admin) */
 .ia-uang{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ia-uang div{min-width:0;padding:12px 14px;border-radius:14px;background:#F0F9F4}.ia-uang small{display:block;color:var(--mut)}.ia-uang b{display:block;margin-top:2px;font-size:19px;color:var(--ink);overflow-wrap:anywhere}
 .ia-ket{margin:10px 0 0;font-size:13px;line-height:1.5;color:var(--mut)}.sheet .ia-ket{margin:0 0 12px}.ia-daftar{margin:-8px 0}.ia-wa{text-decoration:none}.ia .sec h4{text-transform:none}
@@ -9023,10 +9020,6 @@ html[data-tema=gelap] .bb-pin .ht-geser .ht-btn{background:#072C1D}
 .bb-isi .tile-ic{box-shadow:none!important}
 .bb-isi .tile .badge{min-width:22px;height:22px;border-radius:11px;top:-6px;right:-8px;background:var(--bb-merah);border-color:var(--bb-dasar)}
 .bb-isi .atur-menu,.bb-isi .tg-lagi,.bb-isi .tg-hari{color:var(--bb-hijau);font-weight:700}
-.bb-isi .inf-kartu{border-radius:18px;background:#F7C552;color:#3E2703;box-shadow:none}
-.bb-isi .inf-buka{min-height:58px}.bb-isi .inf-hati{width:36px;height:36px;color:#D42E22}
-.bb-isi .inf-cta{padding:9px 16px;background:#0B5D3B}
-html[data-tema=gelap] .bb-isi .inf-kartu{background:#F7C552;color:#3E2703}
 
 /* tugas hari ini: garis waktu */
 .bb-isi .tg-kepala span{color:var(--bb-redup)}
@@ -9125,7 +9118,7 @@ html[data-tema=gelap] .bb-ab-n .s-H{color:#7FD3A6}html[data-tema=gelap] .bb-ab-n
 .bb-isi .home-menu .tiles{gap:14px 2px}.bb-isi .home-menu .tiles+.tiles{margin-top:14px}
 .bb-isi .home-menu .tile{gap:6px;padding:0}
 .bb-isi .home-menu .tile-ic{width:56px;height:56px;border-radius:18px}
-.bb-isi>.inf-kartu{margin:0 12px 14px!important}
+.bb-isi>.inf-banner{width:calc(100% - 24px);margin:0 12px 14px!important}
 .bb-isi>:is(.tg-kartu,.hi,.tm-kj,.bb-grup,.tunda){border-top:8px solid var(--bb-latar)!important}
 .bb-isi>.tg-kartu{padding:16px 16px 4px}
 .bb-isi>.hi{padding:16px 0}
@@ -9310,7 +9303,7 @@ html .app.tamu nav.bnav.tm-nav button em{font-weight:600;letter-spacing:-.01em}
 .tmu-cari{display:flex;align-items:center;gap:11px;width:100%;min-height:50px;padding:0 18px;border:0;border-radius:25px;background:var(--tb-dasar);color:var(--tb-redup);font:inherit;font-size:14.5px;text-align:left;cursor:pointer}
 .tmu-cari svg{flex:none;color:var(--bata-teks)}.tmu-cari span{flex:1;min-width:0;line-height:1.3}
 .app.tamu .tmu:not(.tmu-tab) .tm-isi{padding-top:14px}
-.tmu .tmu-cari+.tm-menu{margin-top:14px}
+.app.tamu .tmu .tm-menu{margin-bottom:14px}.tmu>.tm-isi>.tmu-cari{margin-bottom:16px}
 /* Menu: ikon tanpa kotak */
 html .app.tamu .tmu .tm-ubin{padding:4px 0 0;background:none}
 .tmu .tm-j h2,.tmu-masuk h2{letter-spacing:-.015em;font-weight:700}
@@ -9461,3 +9454,37 @@ html[data-tema=gelap] .sj-tab button[aria-selected=true]{background:#2A4A3B;colo
 html[data-tema=gelap] .jk-langkah .jk-kata li{background:#1F3A2C;color:#8FE0B5}
 @media (prefers-reduced-motion:reduce){.jk-langkah .kini i::after,.jk-langkah p{animation:none}.jk-langkah li:not(:last-child)::after{transition:none}}
 @media (max-width:1023.98px){html .app.tamu .tmu .tm-ubin .tiles.tiles-sisa{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important}html .app.tamu .tmu .tm-ubin .tiles-sisa .tile{width:auto!important;max-width:none!important}}
+
+/* ---- tab Pengaturan tamu (permintaan pemilik 29 Des 2026) ---- */
+html .app.tamu .tmu-tab .tmu-kp{padding-bottom:18px}
+.tmu-at{display:grid;gap:12px;padding-top:14px}
+.tmu-at>section{min-width:0;padding:16px 16px 6px;border-radius:20px;background:var(--tb-dasar)}
+.tmu-at h2{margin:0 0 4px;font-size:17px;line-height:1.3;font-weight:700;letter-spacing:-.015em;color:var(--ink)}
+.tmu-at header{display:flex;align-items:baseline;justify-content:space-between;gap:12px}.tmu-at header small{font-size:13.5px;color:var(--tb-redup)}
+.tmu-br{display:flex;align-items:center;gap:14px;width:100%;min-height:54px;padding:8px 0;border:0;border-top:1px solid var(--tb-garis);background:none;color:var(--ink);font:inherit;font-size:15.5px;text-align:left;text-decoration:none;cursor:pointer}
+.tmu-at h2+.tmu-br,.tmu-at header+.tmu-br{border-top:0}
+.tmu-br>svg{flex:none;color:var(--bata-teks)}.tmu-br>svg:last-child{color:var(--tb-redup);opacity:.7}
+.tmu-br>span{flex:1;min-width:0;line-height:1.35}.tmu-br small{display:block;font-size:13px;color:var(--tb-redup)}
+.tmu-br em{flex:none;max-width:42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-style:normal;font-size:14px;color:var(--tb-redup)}
+.tmu-sk input{appearance:none;-webkit-appearance:none;flex:none;position:relative;width:50px;height:30px;margin:0;border:0;border-radius:15px;background:#8A9A9C;cursor:pointer;transition:background-color .18s}
+.tmu-sk input:after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:12px;background:#fff;transition:transform .18s}
+.tmu-sk input:checked{background:var(--tb-u2)}.tmu-sk input:checked:after{transform:translateX(20px)}
+.tmu-at .tmu-pf{display:flex;gap:14px;padding-bottom:16px}
+.tmu-pf-av{display:grid;place-items:center;flex:none;width:58px;height:58px;border-radius:50%;background:var(--tb-u);color:#fff;font-size:24px;font-weight:700}
+.tmu-pf-t{flex:1;min-width:0}.tmu-pf-t h2{margin:2px 0 0;overflow-wrap:anywhere}.tmu-pf-t p{margin:2px 0 0;font-size:14px;line-height:1.45;color:var(--tb-redup);overflow-wrap:anywhere}
+.tmu-pf-b{display:flex;flex-wrap:wrap;gap:8px;margin-top:11px}.tmu-pf-b button{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 15px;border:1px solid var(--tb-garis);border-radius:13px;background:none;color:var(--ink);font:inherit;font-size:14.5px;font-weight:600;cursor:pointer}.tmu-pf-b svg{width:18px;height:18px;flex:none}
+.tmu-pf-t .tmu-pf-k{margin-top:10px;font-size:13px}
+.tmu-pl button{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:54px;padding:0 4px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-size:16px;text-align:left;cursor:pointer}.tmu-pl button:last-child{border-bottom:0}.tmu-pl button[aria-checked=true]{font-weight:700}.tmu-pl svg{color:var(--bata-teks)}
+.tmu-br:focus-visible,.tmu-pf-b button:focus-visible,.tmu-pl button:focus-visible,.tmu-sk input:focus-visible{outline:2px solid var(--bata-teks);outline-offset:2px;border-radius:10px}
+@media (prefers-reduced-motion:reduce){.tmu-sk input,.tmu-sk input:after{transition:none}}
+@media (min-width:1024px) and (hover:hover) and (pointer:fine){.tmu-at{max-width:760px}.tmu-br:hover>span{color:var(--bata-teks)}}
+/* banner Infaq di Beranda tamu dan akun (permintaan pemilik 29 Des 2026): selalu tampil */
+.inf-banner{position:relative;display:flex;align-items:center;width:100%;min-height:134px;margin:0 0 14px;padding:16px 0 16px 18px;overflow:hidden;border:0;border-radius:20px;background:linear-gradient(105deg,#0F7466,#08483F);color:#fff;font:inherit;text-align:left;cursor:pointer}
+.inf-bt{position:relative;z-index:1;flex:1;min-width:0;padding-right:8px}.inf-bt b{display:block;font-size:18.5px;line-height:1.25;font-weight:700;letter-spacing:-.02em;text-wrap:balance}.inf-bt small{display:block;margin-top:5px;font-size:13.5px;line-height:1.35;color:#E3F1EC}
+.inf-bt i{display:inline-block;margin-top:11px;padding:7px 13px;border-radius:10px;background:#F2BE55;color:#2B2205;font-size:14px;font-weight:700;font-style:normal;line-height:1.3}
+.inf-banner img{flex:none;align-self:flex-end;width:min(152px,40%);height:auto;margin:0 8px -16px 0}
+html[data-tema=gelap] .inf-banner{background:linear-gradient(105deg,#0E6055,#083A33)}
+.inf-banner:focus-visible{outline:3px solid #F2BE55;outline-offset:2px}
+@media (min-width:1024px) and (hover:hover) and (pointer:fine){.inf-banner{padding-left:28px;min-height:158px}.inf-bt b{font-size:23px}.inf-bt small{font-size:15px}.inf-banner img{width:190px;margin-right:36px}}
+/* sakelar di Pengaturan tamu, gelap */
+html[data-tema=gelap] .app.tamu .tmu-sk input{background:#53636F}html[data-tema=gelap] .app.tamu .tmu-sk input:checked{background:#2C9C8A}

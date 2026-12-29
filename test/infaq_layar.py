@@ -31,13 +31,12 @@ async def main():
         async def tertutup(n, kind, uid, ua=None):
             c, g = await buka(390, 844, "terang", kind, uid, ua); await g.evaluate("__nav.setTab('akun')"); await g.wait_for_timeout(500); cek("tersembunyi: " + n, await g.locator("text=Infaq Pengembangan MuawanahQu").count() == 0)
             await g.evaluate("__nav.go('infaq')"); await g.wait_for_timeout(400); cek("layar tertutup: " + n, await g.locator(".inf-pilih").count() == 0); await c.close()
-        # kartu Beranda (ditutup → besok lagi), menu Infaq, dan pop-up tiap membuka Games/Kitab/Tajwid
+        # banner Beranda (selalu tampil), menu Infaq, dan pop-up tiap membuka Games/Kitab/Tajwid
         async def ajakan(nama, w, h, tema, kind, uid):
-            c, g = await buka(w, h, tema, kind, uid); await g.evaluate("window.__ujiInfaq=1"); lb = g.locator(".inf-ajak"); kt = g.locator(".inf-kartu")
+            c, g = await buka(w, h, tema, kind, uid); await g.evaluate("window.__ujiInfaq=1"); lb = g.locator(".inf-ajak"); kt = g.locator(".inf-banner")
             async def foto(f): await g.wait_for_timeout(450); await g.screenshot(path=str(D / f"{nama}_{f}.png")); cek(f"{nama} {f} meluber", await g.evaluate("document.documentElement.scrollWidth-innerWidth") <= 1)
             cek(nama + " kartu di Beranda", await kt.count() == 1); cek(nama + " menu Infaq", await g.locator(".home-menu .tile", has_text="Infaq").count() == 1 or await g.evaluate("[...document.querySelectorAll('.home-menu button')].some(b=>b.innerText.trim()==='Infaq')")); await foto("beranda")
-            await g.click(".inf-x"); await g.wait_for_timeout(200); await g.evaluate("__nav.setTab('akun')"); await foto("akun"); await g.evaluate("__nav.setTab('home')"); await g.wait_for_timeout(500); cek(nama + " kartu tertutup hari ini", await kt.count() == 0)
-            await g.evaluate("localStorage.setItem('mq:infaq-tutup','2020-01-01');__nav.setTab('akun')"); await g.wait_for_timeout(200); await g.evaluate("__nav.setTab('home')"); await g.wait_for_timeout(500); cek(nama + " kartu muncul lagi besok", await kt.count() == 1); cek(nama + " Beranda tanpa pop-up", await lb.count() == 0)
+            await g.evaluate("localStorage.setItem('mq:infaq-tutup',new Date(Date.now()+252e5).toISOString().slice(0,10))"); await g.reload(); await g.wait_for_selector(".inf-banner"); await g.evaluate("window.__ujiInfaq=1"); cek(nama + " banner tetap tampil", await kt.count() == 1 and await kt.locator("[aria-label^=Tutup]").count() == 0); cek(nama + " Beranda tanpa pop-up", await lb.count() == 0)
             for m in ["fiqih", "tajwid", "fiqih"]: # dibuka dua kali = muncul dua kali
                 await g.evaluate(f"__nav.go('{m}')"); await lb.wait_for(timeout=6000); await foto(m); await g.click("text=Nanti saja"); await g.wait_for_timeout(500); cek(f"{nama} {m} pop-up tertutup", await lb.count() == 0)
                 await g.evaluate("__nav.go('tentang')"); await g.wait_for_timeout(300); await g.evaluate("__nav.back()"); await g.wait_for_timeout(1300); cek(f"{nama} {m} kembali dari dalam tidak muncul lagi", await lb.count() == 0); await g.evaluate("__nav.back()"); await g.wait_for_timeout(400)
@@ -56,11 +55,11 @@ async def main():
         async def tamu(nama, w, h, tema):
             c, g = await buka(w, h, tema, "tamu", "tamu"); await g.wait_for_selector(".tmh"); await g.evaluate("window.__ujiInfaq=1"); lb = g.locator(".inf-ajak")
             async def foto(f): await g.wait_for_timeout(450); await g.screenshot(path=str(D / f"tamu_{nama}_{f}.png")); cek(f"tamu {nama} {f} meluber", await g.evaluate("document.documentElement.scrollWidth-innerWidth") <= 1)
-            cek(nama + " tamu: kartu", await g.locator(".inf-kartu").count() == 1); cek(nama + " tamu: menu", await g.locator(".tm-ubin .tile", has_text="Infaq").count() == 1); await g.locator(".inf-kartu").scroll_into_view_if_needed(); await foto("beranda")
+            cek(nama + " tamu: kartu", await g.locator(".inf-banner").count() == 1); cek(nama + " tamu: menu", await g.locator(".tm-ubin .tile", has_text="Infaq").count() == 1); await g.locator(".inf-banner").scroll_into_view_if_needed(); await foto("beranda")
             for m in ["fiqih", "maktabah", "tajwid"]:
                 await g.evaluate(f"__nav.go('{m}')"); await lb.wait_for(timeout=6000); await g.click("text=Nanti saja"); await g.wait_for_timeout(500); await g.evaluate("__nav.back()"); await g.wait_for_timeout(400)
             await g.evaluate("__nav.go('fiqih')"); await g.wait_for_timeout(1500); cek(nama + " tamu: keempat kalinya tidak muncul", await lb.count() == 0); await g.evaluate("__nav.back()"); await g.wait_for_timeout(400)
-            await g.click(".inf-kartu .inf-buka"); await g.fill(".inf-isi input", "25000"); await g.fill(".field:has-text('Nama') .in", "Tamu Baik"); await foto("isi"); await g.click("text=Lanjut Pembayaran"); await g.click("text=Saya sudah berinfaq"); await g.wait_for_selector("text=Jazakumullahu khairan")
+            await g.click(".inf-banner"); await g.fill(".inf-isi input", "25000"); await g.fill(".field:has-text('Nama') .in", "Tamu Baik"); await foto("isi"); await g.click("text=Lanjut Pembayaran"); await g.click("text=Saya sudah berinfaq"); await g.wait_for_selector("text=Jazakumullahu khairan")
             d = await g.evaluate("Object.values(__mqS.data.infaq)"); cek(nama + " tamu: konfirmasi", len(d) == 1 and d[0]["peran"] == "tamu" and d[0]["jml"] == 25000, d)
             await g.evaluate("__nav.home()"); await g.evaluate("__nav.go('infaqAdmin')"); await g.wait_for_timeout(500); cek(nama + " tamu: data infaq tertutup", await g.locator(".ia").count() == 0); await c.close()
         await asyncio.gather(tamu("hp", 390, 844, "terang"), tamu("gelap", 360, 740, "gelap"), tamu("pc", 1366, 860, "terang"))
