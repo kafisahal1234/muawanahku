@@ -20,6 +20,7 @@ import 'package:muawanahqu/layar_silabus.dart';
 import 'package:muawanahqu/layar_tahsin.dart';
 import 'package:muawanahqu/layar_wali.dart';
 import 'package:muawanahqu/main.dart' as app;
+import 'package:muawanahqu/tamu.dart';
 import 'package:muawanahqu/tema.dart';
 
 void main() {
@@ -48,7 +49,7 @@ void main() {
   }
 
   Future<void> isi(WidgetTester t, String u, String s) async {
-    await tunggu(t, find.byWidgetPredicate((w) => w.key == const Key('tab-Pondok') || w.key == const Key('buka') || w.key == const Key('username')));
+    await tunggu(t, find.byWidgetPredicate((w) => w.key == const Key('tab-Pondok') || w.key == const Key('sandi')));
     if (find.byKey(const Key('tab-Pondok')).evaluate().isNotEmpty) {
       // aplikasi terbuka sebagai tamu: layar masuk ada di tab Pondok
       await t.tap(find.byKey(const Key('tab-Pondok')));
@@ -56,10 +57,10 @@ void main() {
       await t.ensureVisible(find.byKey(const Key('tamu-masuk')));
       await t.pump(const Duration(milliseconds: 300));
       await t.tap(find.byKey(const Key('tamu-masuk')));
-      await tunggu(t, find.byKey(const Key('username')));
+      await tunggu(t, find.byKey(const Key('sandi')));
     }
-    if (find.byKey(const Key('buka')).evaluate().isNotEmpty) {
-      await t.tap(find.byKey(const Key('buka')));
+    if (find.byKey(const Key('ganti-akun')).evaluate().isNotEmpty) {
+      await t.tap(find.byKey(const Key('ganti-akun'))); // akun terakhir diingat di HP
     }
     await tunggu(t, find.byKey(const Key('username')));
     await t.enterText(find.byKey(const Key('username')), u);
@@ -601,6 +602,9 @@ void main() {
         expect(await aksiLog(kol, id), {'ubah', 'hapus'}, reason: kol);
       });
     }
+    await bagian('salinan tamu', () async {
+      await db.collection('mk_publik').doc('uji-tamu').set({'id': 'uji-tamu', 'waktu': kini, 'tipe': 'pengumuman', 'label': 'Pengumuman', 'rubrik': 'Informasi Pondok', 'judul': 'Kabar contoh untuk tamu', 'isi': 'Isi contoh.', 'pengumuman': true, 'nSuka': 0});
+    });
     await keluar(t);
 
     // Mudir hanya menerima rekapan: rincian BAP dan kesehatan ditolak database, layarnya tetap terbuka tanpa nama santri.
@@ -685,6 +689,32 @@ void main() {
     await lihat(t, '24c-wali-izin', const LayarIzinWali());
     await lihat(t, '24d-wali-info', const LayarDokumen(), ada: 'Dokumen contoh');
     await keluar(t);
+
+    // Tanpa akun: kabar umum terbaca, suka satu per HP, dan data pondok tetap tertutup.
+    await bagian('hak tamu', () async {
+      await t.tap(find.byKey(const Key('tab-Kabar')));
+      await tunggu(t, find.byKey(const Key('suka-uji-tamu')));
+      Future<Object?> suka() async => (await db.collection('mk_publik').doc('uji-tamu').get(server)).data()!['nTamu'];
+      expect(await KabarTamu.i.gantiSuka('uji-tamu', true), isTrue);
+      expect(await suka(), 1);
+      expect(await ditolak(() => Data.sukaTamu('uji-tamu', true)), isTrue, reason: 'suka kedua dari HP yang sama');
+      expect(await suka(), 1);
+      await gambar(t, '25-tamu-kabar');
+      expect(await KabarTamu.i.gantiSuka('uji-tamu', false), isTrue);
+      expect(await suka(), 0);
+      await Data.tulisTamu({'nama': 'Tamu Contoh', 'gol': 'dewasa', 'ts': kini, 'terakhir': kini});
+      expect((await db.collection('mk_tamu').doc(await Data.sesiTamu()).get(server)).data()!['nama'], 'Tamu Contoh');
+      for (final kol in const ['mk_santriEdit', 'mk_staffEdit', 'mk_setoran', 'mk_profil', 'mk_tamu', 'mk_kabarKomen', 'mk_pengumuman']) {
+        expect(await ditolak(() => db.collection(kol).get(server)), isTrue, reason: kol);
+      }
+      expect(await ditolak(() => db.collection('mk_publik').doc('uji-tamu').update({'judul': 'diubah'})), isTrue);
+      await t.tap(find.byKey(const Key('tab-Pondok')));
+      await tunggu(t, find.byKey(const Key('tamu-masuk')));
+      await gambar(t, '25b-tamu-pondok');
+      await t.tap(find.byKey(const Key('tab-Pengaturan')));
+      await tunggu(t, find.text('Umum'));
+      await gambar(t, '25c-tamu-pengaturan');
+    });
     expect(gagal, isEmpty, reason: gagal.join('\n'));
   });
 }

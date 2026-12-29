@@ -52,6 +52,7 @@ flutter:
     - assets/psb-santri.webp
     - assets/psb-kuas.webp
     - assets/poster/
+    - assets/santri/
   fonts:
     - family: Inter
       fonts:

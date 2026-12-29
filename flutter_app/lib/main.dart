@@ -8,6 +8,7 @@ import 'kunci.dart';
 import 'kinerja.dart' show pasangKinerja;
 import 'layar_kesantrian.dart' show daftarkanLayarUbah;
 import 'layar_sholat.dart';
+import 'layar_masuk.dart';
 import 'layar_tamu.dart';
 import 'layar_video.dart';
 import 'pemutar_video.dart';
@@ -37,7 +38,7 @@ class Aplikasi extends StatefulWidget {
 }
 
 class _AplikasiState extends State<Aplikasi> with WidgetsBindingObserver {
-  bool memuat = true, sibuk = false, diMasuk = false; // diMasuk: layar masuk dibuka dari Beranda tamu
+  bool memuat = true, sibuk = false, berhasil = false, diMasuk = false; // diMasuk: layar masuk dibuka dari Beranda tamu
   Pengguna? pengguna;
   String galat = '';
 
@@ -93,7 +94,11 @@ class _AplikasiState extends State<Aplikasi> with WidgetsBindingObserver {
     try {
       KabarTamu.i.tutup();
       Toko.i.tutup(); // isi yang dibaca sebagai tamu tidak terbawa ke akun
-      pengguna = await Data.masuk(u, s);
+      final p = await Data.masuk(u, s);
+      await AkunTerakhir.ingat(u, s, p);
+      if (mounted) setState(() => berhasil = true);
+      await Future<void>.delayed(const Duration(milliseconds: 750)); // santrinya sempat tertawa
+      pengguna = p;
       diMasuk = false;
       await Hp.tulis(_pernah, '1');
     } on GagalMasuk catch (e) {
@@ -102,7 +107,7 @@ class _AplikasiState extends State<Aplikasi> with WidgetsBindingObserver {
       debugPrint('$e');
       galat = 'Gagal masuk. Coba lagi.';
     }
-    if (mounted) setState(() => sibuk = false);
+    if (mounted) setState(() => sibuk = berhasil = false);
   }
 
   Future<void> _keluar() async {
@@ -135,6 +140,7 @@ class _AplikasiState extends State<Aplikasi> with WidgetsBindingObserver {
               ? diMasuk
                   ? LayarMasuk(
                       sibuk: sibuk,
+                      berhasil: berhasil,
                       galat: galat,
                       masuk: _masuk,
                       kembali: () => setState(() {
