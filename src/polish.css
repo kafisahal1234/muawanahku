@@ -9496,3 +9496,18 @@ html[data-tema=gelap] .app.tamu .tmu-sk input{background:#53636F}html[data-tema=
   .tmu:not(.tmu-tab):not(.tm-pondok)>.tm-isi>:is(.tm-b,.tunda)+:is(.tm-b,.tunda){margin-inline:-16px;padding:18px 16px 0;border-top:8px solid var(--tb-muda)}
 }
 @media (min-width:1024px){.tmu>.tm-isi>.inf-sek{padding-top:18px;border-top:1px solid var(--tb-garis)}}
+
+/* efek seperti aplikasi: geser untuk membuang (notifikasi & jawaban tersimpan), panel bawah Al-Qur'an, rak berhenti pas, kerangka */
+.gbg{position:relative;overflow:hidden;touch-action:pan-y;background:#B3261E}
+.kt-list>.gbg+.gbg{border-top:1px solid #EEF3F0}.kt-list>.gbg .kt-row{border-top:0}
+.tq-l>.gbg+.gbg{border-top:1px solid var(--tk-garis)}.tq-l>.gbg .tq-b{border-top:0}
+.gbg-l{position:absolute;inset:0;display:flex;align-items:center;justify-content:flex-end;gap:7px;padding-right:20px;color:#fff;font-size:14.5px;font-weight:700}
+.gbg-i{position:relative;background:var(--card,#fff)}.tq-l .gbg-i{background:var(--tk-kertas)}
+.gbg button{-webkit-user-select:none;user-select:none}
+html[data-tema=gelap] .kt-list>.gbg+.gbg{border-color:#22352B}
+.qr-dlg.lembar{max-width:none;padding:2px 0 4px;border-radius:0;background:none}html[data-tema=gelap] .qr-dlg.lembar{background:none}
+.qr-tunggu{max-width:640px;margin:0 auto;padding:24px 20px}
+.al-kosong .kr{width:100%;height:100%}.al-kosong .kr-i{height:100%;border-radius:0}.al-kosong .kr-i i{display:block;width:100%;height:100%;border-radius:0}
+.so-baris{scroll-snap-type:x proximity;scroll-padding:0 16px}.so-it{scroll-snap-align:start}
+.mk-lemari{scroll-snap-type:x proximity;scroll-padding:0 14px}.mk-lm-bid{scroll-snap-align:start}
+.kr-rak .rl{scroll-snap-type:x proximity;scroll-padding:0 16px}.kr-rak .rl button{scroll-snap-align:start}

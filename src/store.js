@@ -21,7 +21,8 @@ function emit() { S.ver++; subs.forEach(f => { try { f(S.ver); } catch (e) { con
 let db = null;
 const toastFns = new Set();
 export function onToast(fn) { toastFns.add(fn); return () => toastFns.delete(fn); }
-export function toast(msg, kind = "ok") { toastFns.forEach(f => f(msg, kind)); }
+// batal: fungsi untuk tombol "Urungkan" pada perubahan yang hanya ada di HP ini
+export function toast(msg, kind = "ok", batal = null) { toastFns.forEach(f => f(msg, kind, batal)); }
 
 function loadLocal() {
   try { const raw = localStorage.getItem(LSKEY); if (raw) { const d = JSON.parse(raw); COLS.forEach(c => (S.data[c] = d[c] || {})); S.data.dm = d.dm || {}; } } catch (e) { }
