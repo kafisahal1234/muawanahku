@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:muawanahqu/data.dart';
+import 'package:muawanahqu/layar_cetak.dart';
 import 'package:muawanahqu/layar_hari_ini.dart';
 import 'package:muawanahqu/layar_info.dart';
 import 'package:muawanahqu/layar_kesantrian.dart';
@@ -577,6 +578,34 @@ void main() {
     await lihat(t, '15-cek-kesehatan', const LayarCekSehat());
     await lihat(t, '16-rapor', const LayarRapor());
     await lihat(t, '16b-rapor-santri', const LayarRaporSantri(sid: 't001'), ada: 'Ibrahim Saputra');
+    // Lembar A4 dari kode web: tampil di HP, lalu PDF dan Word-nya benar-benar jadi.
+    LayarCetakUji.tanpaBagikan = true;
+    for (final (nama, judul, cetakan, word) in [
+      ('16c-surat-izin', 'Surat izin', Cetakan.surat('izin', 'uji-i', 't001'), false),
+      ('16d-surat-bap', 'Berita acara', Cetakan.surat('bap', 'uji-b', 't001'), false),
+      ('16e-rapor-a4', 'Rapor akhir semester', Cetakan.rapor('t001', 'smt', null), true),
+      ('16f-laporan-ananda', 'Laporan ananda', Cetakan.ananda(['t001'], '2027-01-12'), false),
+    ]) {
+      await bagian('lembar $judul', () async {
+        t.state<NavigatorState>(find.byType(Navigator).first).push(MaterialPageRoute<void>(builder: (_) => LayarCetak(judul: judul, cetakan: cetakan, word: word)));
+        await tunggu(t, find.byKey(const Key('cetak-siap')));
+        await gambar(t, nama);
+        debugPrint('FOTO_HP hp-$nama');
+        for (final jenis in ['pdf', if (word) 'docx']) {
+          LayarCetakUji.terakhir = null;
+          await t.tap(find.byKey(Key('cetak-$jenis')));
+          for (var i = 0; i < 600 && LayarCetakUji.terakhir == null; i++) {
+            await t.pump(const Duration(milliseconds: 100));
+          }
+          final b = LayarCetakUji.terakhir!;
+          expect(String.fromCharCodes(b.take(4)), jenis == 'pdf' ? '%PDF' : 'PK\u0003\u0004', reason: judul);
+          expect(b.length, greaterThan(20000), reason: judul);
+          debugPrint('LEMBAR $judul $jenis ${b.length ~/ 1024} KB');
+        }
+        t.state<NavigatorState>(find.byType(Navigator).first).pop();
+        await t.pump(const Duration(seconds: 1));
+      });
+    }
     await lihat(t, '17-hari-ini', const LayarHariIni());
     await lihat(t, '18-laporan', const LayarLaporan());
     await lihat(t, '19-kinerja', const LayarKinerja());

@@ -1,5 +1,5 @@
 // Rapor: daftar santri dan isi rapor tengah/akhir semester, tersusun otomatis dari nilai, absen, dan mutaba'ah
-// (src/s_rapor.js, RaporList di src/s_santri.js). Lembar A4 (PDF/Word) masih lewat web.
+// (src/s_rapor.js, RaporList di src/s_santri.js). Lembar A4 (PDF/Word): layar_cetak.dart.
 import 'package:flutter/material.dart';
 
 import 'alat_layar.dart';
@@ -7,6 +7,7 @@ import 'bagian.dart';
 import 'data.dart';
 import 'data_web.dart';
 import 'gaya.dart';
+import 'layar_cetak.dart';
 import 'layar_tahsin.dart' show JalurIqra;
 import 'rencana.dart' show fmtBaris;
 import 'riwayat.dart' show kolInduk;
@@ -205,7 +206,20 @@ class _LayarRaporSantriState extends State<LayarRaporSantri> {
         ] else
           Text(ada(cat?['teks']) ? '${cat!['teks']}' : 'Belum ada catatan.', style: const TextStyle(fontSize: 14.5, height: 1.5)),
       ]),
-      const Catatan('Lembar rapor A4 (PDF dan Word) untuk dicetak masih diunduh lewat web. Rapor tidak tampil di akun wali santri.'),
+      TombolUtama(
+        key: const Key('rapor-cetak'),
+        teks: 'Lihat dan unduh rapor A4',
+        ikon: Icons.description_outlined,
+        ketuk: () async => bukaCetak(
+          context,
+          'Rapor ${mid ? 'tengah semester' : 'akhir semester'}',
+          Cetakan.rapor(id, periode, _ref),
+          sub: '${s['nama']}',
+          word: true,
+          periksa: kurang.isEmpty ? null : (c) => tanya(c, 'Nilai belum lengkap', '${kurang.map((x) => x.nama).join(', ')} masih ada yang kosong dan dihitung 0. Tetap unduh rapor?', 'Tetap unduh'),
+        ),
+      ),
+      const Catatan('PDF untuk dicetak langsung. Word bisa diedit sebelum dicetak. Rapor tidak tampil di akun wali santri.'),
     ];
   }
 }

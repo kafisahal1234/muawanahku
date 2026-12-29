@@ -12,6 +12,7 @@ import 'bagian.dart';
 import 'data.dart';
 import 'data_web.dart';
 import 'gaya.dart';
+import 'layar_cetak.dart';
 import 'hp.dart';
 import 'kesantrian.dart' show bukaWa, waNomor;
 import 'layar_bap.dart' show LayarBap;
@@ -548,6 +549,10 @@ class _LayarRingkasBulanState extends State<LayarRingkasBulan> {
                 final ok = await launchUrl(Uri.parse('https://wa.me/?text=${Uri.encodeComponent(t)}'), mode: LaunchMode.externalApplication).catchError((_) => false);
                 if (!ok && context.mounted) pesan(context, 'WhatsApp belum bisa dibuka di HP ini.');
               }),
+            if (!r.kosong) ...[
+              const SizedBox(height: 10),
+              TombolUtama(key: const Key('ringkas-pdf'), teks: 'Unduh laporan PDF', ikon: Icons.download_rounded, garis: true, ketuk: () async => bukaCetak(context, 'Laporan ananda', Cetakan.ananda(['${s['id']}'], ref), sub: '${s['nama']}, ${rg.label}')),
+            ],
             const Catatan('Ringkasan terbit tiap tanggal 1 untuk bulan sebelumnya. Nilai UTS, UAS, dan rapor dibagikan saat pembagian rapor.'),
           ];
         },

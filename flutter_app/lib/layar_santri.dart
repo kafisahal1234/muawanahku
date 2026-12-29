@@ -142,6 +142,10 @@ class KartuHafalan extends StatelessWidget {
       Batang(c.pct, nada: c.tercapai ? 'green' : 'gold'),
       const SizedBox(height: 8),
       Wrap(spacing: 6, runSpacing: 6, children: [Pil(c.tercapai ? 'Target tercapai' : 'Kurang ${fmtAngka(c.kurang, 2)} juz', nada: c.tercapai ? 'green' : 'gold'), if (h.siapTasmi) Pil("Juz ${h.aktif} selesai · menunggu tasmi'", nada: 'gold')]),
+      if (h.khatam && L.setoranSantri(s['id']).any((r) => r['jenis'] == 'tasmi' && r['lulus'] == true)) ...[
+        const SizedBox(height: 10),
+        TombolUtama(teks: 'Cetak piagam khatam', ikon: Icons.workspace_premium_outlined, garis: true, ketuk: () async => layarPiagam?.call(context, '${s['id']}', null)),
+      ],
     ]);
   }
 }

@@ -63,6 +63,9 @@ Entri entriRiwayat(String col, Dok r) {
 /// Layar tambahan yang bisa mengubah data (diisi modul lain supaya tidak saling mengimpor).
 final layarUbah = <String, Widget Function(Dok)>{};
 
+/// Diisi layar_cetak.dart.
+void Function(BuildContext, String santri, int? juz)? layarPiagam;
+
 Widget? _ubah(String col, Dok r) {
   final id = '${r['id']}', a = Data.aktif!;
   switch (col) {
@@ -117,6 +120,17 @@ Future<bool> lembarKoreksi(BuildContext context, String col, Dok r) async {
           ]),
           Padding(padding: const EdgeInsets.only(top: 8), child: Text('${layar != null ? 'Ubah membuka data ini untuk diperbaiki lalu disimpan ulang. ' : ''}Semua koreksi tercatat di riwayat perubahan.', style: const TextStyle(fontSize: 12.5, color: Warna.redup))),
         ],
+        if (col == 'setoran' && r['jenis'] == 'tasmi' && r['lulus'] == true)
+          Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: OutlinedButton.icon(
+              key: const Key('koreksi-piagam'),
+              style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(50)),
+              onPressed: () => Navigator.pop(c, 'piagam'),
+              icon: const Icon(Icons.workspace_premium_outlined),
+              label: const Text('Cetak piagam'),
+            ),
+          ),
         if (jejak != null)
           FutureBuilder<List<Dok>>(
             future: jejak,
@@ -129,6 +143,10 @@ Future<bool> lembarKoreksi(BuildContext context, String col, Dok r) async {
           ),
       ]);
   if (aksi == null || !context.mounted) return false;
+  if (aksi == 'piagam') {
+    layarPiagam?.call(context, '${r['santri']}', angka(r['juz'])?.toInt());
+    return false;
+  }
   if (aksi == 'ubah') {
     await buka<void>(context, layar!);
     return false;

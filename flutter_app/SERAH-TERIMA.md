@@ -28,9 +28,11 @@ Baca kesimpulan jobnya, jangan hanya daftar kegagalan: cek yang terhenti di GitH
 
 Semua menu web v23.6 sudah ditulis, termasuk Games Islami lengkap, tab Belajar dan lembar kerja, Rapat Evaluasi, Beranda tamu, Silabus baru, Tanya Kitab dengan suara, Infaq dan Kabar Terbaru, tab bawah mengambang, halaman kitab sesuai cetakan, tarik untuk memuat ulang, dan geser untuk menghapus notifikasi.
 
-Berkas yang baru: `lib/tamu.dart`, `layar_tamu.dart`, `poster_tamu.dart` (tamu); `belajar_islami.dart`, `layar_belajar.dart` (Belajar); `terkait.dart` (video dan artikel terkait); `layar_rapat.dart` (Rapat Evaluasi); `infaq_kabar.dart`. Aplikasi terbuka sebagai tamu; layar masuk ada di tab Pondok.
+Berkas yang baru: `lib/tamu.dart`, `layar_tamu.dart`, `poster_tamu.dart` (tamu); `belajar_islami.dart`, `layar_belajar.dart` (Belajar); `terkait.dart` (video dan artikel terkait); `layar_rapat.dart` (Rapat Evaluasi); `infaq_kabar.dart`; `santri_masuk.dart` dan `layar_masuk.dart` (halaman masuk seperti web); `unduh.dart`, `unduh_ziyadah.dart`, `layar_unduh.dart` (tabel PDF dan Excel, dibuat dengan paket `pdf`); `layar_cetak.dart` (surat, rapor, laporan ananda, piagam). Aplikasi terbuka sebagai tamu; layar masuk ada di tab Pondok.
 
-**Belum ada**, sebutkan jujur bila ditanya: unduhan PDF/Excel/Word dan semua lembar cetak, fitur AI, cetak piagam, notifikasi saat aplikasi tertutup, PDF buku unggahan, penambahan poster/video oleh Admin, video di story, bahasa Inggris dan Arab, dan masuk dengan Google (perlu pengaturan di Firebase Console, tunggu izin Kafi).
+**Lembar cetak A4 memakai kode web apa adanya.** `uji/cetak.mjs` menyatukan `src/surat.js`, `s_rapor.js`, `laporan_ananda.js`, `piagam.js`, `pdf.js`, dan `word.js` menjadi `isi-hp/cetak.json.gz` (diunduh HP saat lembar pertama dibuka). `lib/layar_cetak.dart` membukanya di WebView tertutup, mengirim data santri yang dicetak saja, lalu menerima PDF/Word-nya. Bila fungsi web itu berubah nama, `cetak.mjs` berhenti dengan pesan "kode web berubah". Uji emulator membaca isi berat dari hasil bangunan sendiri (`ASAL_HP`), bukan dari prarilis.
+
+**Belum ada**, sebutkan jujur bila ditanya: lembar kerja cetak dan PDF jawaban Tanya Kitab, fitur AI, notifikasi saat aplikasi tertutup, PDF buku unggahan, penambahan poster/video oleh Admin, video di story, bahasa Inggris dan Arab, dan masuk dengan Google (perlu pengaturan di Firebase Console, tunggu izin Kafi).
 
 Susunan menu disamakan dengan web **v21.4**. **Jangan lepas** Histori Santri, Di bawah KKM, Perlu perhatian, Slogan & Penyemangat, Terjemah & Tafsir, atau Jadwal Sholat: itu baru usulan dan Kafi belum memilih.
 

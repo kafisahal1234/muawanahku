@@ -9,6 +9,7 @@ import 'bagian.dart';
 import 'data.dart';
 import 'data_web.dart';
 import 'gaya.dart';
+import 'layar_cetak.dart';
 import 'layar_kurikulum.dart' show MenuPantau, pantau, tingkatKelas;
 import 'layar_santri.dart';
 import 'layar_rekap.dart';
@@ -438,8 +439,8 @@ class _LayarPeringkatState extends State<LayarPeringkat> {
           if (tab == 'tasmi') {
             final l = [for (final r in L.all('setoran')) if (r['jenis'] == 'tasmi') r]..sort((a, b) => (angka(b['ts']) ?? 0).compareTo(angka(a['ts']) ?? 0)), lulus = l.where((r) => r['lulus'] == true).length;
             return [
-              Kartu(judul: '$lulus lulus, ${l.length - lulus} ulang', anak: l.isEmpty ? const [Keadaan("Belum ada tasmi'.", ikon: Icons.mic_none)] : [for (final r in l) BarisDaftar(judul: L.namaSantri(r['santri']), ket: 'Juz ${r['juz']} · ${L.fmtTgl('${r['tanggal']}')} · penguji ${ada(r['penguji']) ? r['penguji'] : '—'}', kanan: Pil('${r['lulus'] == true ? 'Lulus' : 'Ulang'} ${r['nilai']}', nada: r['lulus'] == true ? 'green' : 'red'))]),
-              const Catatan('Piagam tasmi\' masih dicetak lewat web.'),
+              Kartu(judul: '$lulus lulus, ${l.length - lulus} ulang', anak: l.isEmpty ? const [Keadaan("Belum ada tasmi'.", ikon: Icons.mic_none)] : [for (final r in l) BarisDaftar(judul: L.namaSantri(r['santri']), ket: 'Juz ${r['juz']} · ${L.fmtTgl('${r['tanggal']}')} · penguji ${ada(r['penguji']) ? r['penguji'] : '—'}', kanan: Pil('${r['lulus'] == true ? 'Lulus' : 'Ulang'} ${r['nilai']}', nada: r['lulus'] == true ? 'green' : 'red'), ketuk: r['lulus'] == true ? () => bukaCetak(context, 'Piagam tasmi\' Juz ${r['juz']}', Cetakan.piagam('${r['santri']}', juz: angka(r['juz'])?.toInt()), sub: L.namaSantri(r['santri'])) : null)]),
+              if (l.isNotEmpty) const Catatan('Ketuk yang lulus untuk membuka piagamnya.'),
             ];
           }
           final tk = {for (final s in L.daftarSantri) tingkatKelas(s['kelas'])}.where((x) => x.isNotEmpty).toList()..sort((a, b) => int.parse(a) - int.parse(b));

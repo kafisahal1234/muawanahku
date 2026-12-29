@@ -6,6 +6,7 @@ import 'alat_layar.dart';
 import 'bagian.dart';
 import 'data.dart';
 import 'gaya.dart';
+import 'layar_cetak.dart';
 import 'kesantrian.dart';
 import 'layar_bap.dart';
 import 'layar_rekap.dart';
@@ -24,6 +25,7 @@ int _kini() => DateTime.now().millisecondsSinceEpoch;
 /// Dipanggil sekali saat aplikasi mulai: Riwayat & Koreksi bisa membuka formulir izin dan BAP.
 void daftarkanLayarUbah() {
   layarUbah['izin'] = (r) => r['jenis'] == 'Skorsing' && L.get('bap', '${r['bap']}') != null ? LayarFormBap(edit: '${r['bap']}') : LayarSuratIzin(edit: '${r['id']}');
+  layarPiagam = (c, sid, juz) => bukaCetak(c, juz == null ? 'Piagam khatam' : "Piagam tasmi' Juz $juz", Cetakan.piagam(sid, juz: juz), sub: L.namaSantri(sid));
   layarUbah['bap'] = (r) => LayarFormBap(edit: '${r['id']}');
 }
 
@@ -217,12 +219,19 @@ class LayarIzinSantri extends StatelessWidget {
               BarisNilai('Dicatat oleh', L.pendek(i['oleh'])),
               if (!aktif) BarisNilai('Kembali pada', '${L.fmtDT(i['kembaliAktual'])}${i['telat'] == true ? ' · terlambat' : ''}', nada: i['telat'] == true ? 'red' : 'green'),
             ]),
+            TombolUtama(
+              key: const Key('izin-cetak'),
+              teks: sk ? 'Lihat surat skorsing' : 'Lihat dan unduh surat izin',
+              ikon: Icons.description_outlined,
+              garis: true,
+              ketuk: () async => bukaCetak(context, sk ? 'Surat skorsing' : 'Surat izin', sk && ada(i['bap']) ? Cetakan.surat('skorsing', '${i['bap']}', '${s['id']}') : Cetakan.surat('izin', id, '${s['id']}'), sub: '${s['nama']}'),
+            ),
+            const SizedBox(height: 10),
             if (!Data.aktif!.wali) ...[
             TombolUtama(teks: telat ? 'Tanyakan ke wali lewat WhatsApp' : 'Kabari wali lewat WhatsApp', ikon: Icons.chat_outlined, ketuk: () => bukaWa(context, s['hpWali'], !aktif ? pesanKembali(s, i) : telat ? pesanTelat(s, i) : pesanIzin(s, i))),
             const SizedBox(height: 10),
             TombolKoreksi(col: 'izin', rec: i, label: sk ? 'Ubah / hapus skorsing' : 'Ubah / hapus izin ini'),
             ],
-            const Catatan('Lembar surat ukuran A4 untuk dicetak masih dibuka lewat web.'),
           ];
         },
       );
