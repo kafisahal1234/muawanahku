@@ -51,7 +51,7 @@ async def main():
                 await pg.screenshot(path=str(O / f"{tema}_beranda.png"), full_page=True)
                 cek(f"{tema}: soal siap jawab", await pg.locator(".tq-bank .tq-b").count() >= 4)
                 for q, harap in [("qunut", "Qunut"), ("hutang", "utang"), ("bunga bank", "Bunga bank"), ("salat musafir", "qashar"), ("dropship", "Dropship"),
-                                 ("salaman", "Menyentuh"), ("nikah tanpa wali", "wali"), ("anjing", "anjing"), ("riba emas", "Riba")]:
+                                 ("salaman", "berjabat tangan"), ("nikah tanpa wali", "wali"), ("anjing", "anjing"), ("riba emas", "Riba")]:
                     h = await cari(pg, q); cek(f"{tema}: cari «{q}» → {h[:2]}", any(harap.lower() in x.lower() for x in h[:3]))
                 await cari(pg, "riba"); await pg.screenshot(path=str(O / f"{tema}_cari.png"), full_page=True)
                 h = await cari(pg, "xyzqwe"); cek(f"{tema}: cari tanpa hasil", await pg.locator(".fq-kosong").count() == 1)

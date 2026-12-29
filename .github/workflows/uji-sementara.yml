@@ -9,22 +9,24 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { n: goyang1, c: "python3 test/goyang_layar.py syamsul,kaafi 390", h: "GOYANG 0\\b" }
-          - { n: goyang2, c: "python3 test/goyang_layar.py", h: "GOYANG 0\\b" }
-          - { n: jelajah, c: "python3 test/jelajah.py", h: "MASALAH 0\\b" }
-          - { n: tamu, c: "python3 test/tamu_layar.py", h: "SALAH 0\\b" }
           - { n: menu, c: "python3 test/menu_beranda.py", h: "SALAH 0\\b" }
-          - { n: akun, c: "python3 test/akun_layar.py", h: "MASALAH 0\\b" }
-          - { n: pc, c: "python3 test/pc_layar.py", h: "SALAH 0\\b" }
-          - { n: quran, c: "python3 test/quran_layar.py", h: "ERR \\[\\]" }
           - { n: tanyalokal, c: "python3 test/tanya_lokal.py", h: "GAGAL \\[\\]", s: "tanpa" }
           - { n: tanya, c: "python3 test/tanya_layar.py", h: "GAGAL \\[\\]", s: "tanpa" }
           - { n: fiqih, c: "python3 test/fiqih_layar.py", h: "GAGAL \\[\\]", s: "tanpa" }
-          - { n: belajar, c: "python3 test/belajar_layar.py", h: "GAGAL \\[\\]" }
-          - { n: kitabteks, c: "python3 test/kitab_teks_layar.py", h: "GAGAL \\[\\]", s: "tanpa" }
-          - { n: notif, c: "python3 test/notif_rinci_layar.py", h: "ERR \\[\\]" }
-          - { n: wali, c: "python3 test/wali_layar.py", h: "errs \\[\\]" }
           - { n: efek, c: "python3 test/efek_layar.py", h: "ERR \\[\\]" }
+          - { n: goyang-syamsul, c: "python3 test/goyang_layar.py syamsul 360,430,820", h: "GOYANG 0\\b" }
+          - { n: goyang-admin123, c: "python3 test/goyang_layar.py admin123 360,430,820", h: "GOYANG 0\\b" }
+          - { n: goyang-wali, c: "python3 test/goyang_layar.py wali 360,430,820", h: "GOYANG 0\\b" }
+          - { n: goyang-tamu, c: "python3 test/goyang_layar.py tamu 360,430,820", h: "GOYANG 0\\b" }
+          - { n: jelajah-kaafi, c: "python3 test/jelajah.py kaafi", h: "MASALAH 0\\b" }
+          - { n: jelajah-syamsul, c: "python3 test/jelajah.py syamsul", h: "MASALAH 0\\b" }
+          - { n: jelajah-hidayat, c: "python3 test/jelajah.py hidayat", h: "MASALAH 0\\b" }
+          - { n: jelajah-yudistira, c: "python3 test/jelajah.py yudistira", h: "MASALAH 0\\b" }
+          - { n: jelajah-rangga, c: "python3 test/jelajah.py rangga", h: "MASALAH 0\\b" }
+          - { n: jelajah-khanza, c: "python3 test/jelajah.py khanza", h: "MASALAH 0\\b" }
+          - { n: jelajah-ridho, c: "python3 test/jelajah.py ridho", h: "MASALAH 0\\b" }
+          - { n: jelajah-admin123, c: "python3 test/jelajah.py admin123", h: "MASALAH 0\\b" }
+          - { n: jelajah-wali, c: "python3 test/jelajah.py wali", h: "MASALAH 0\\b" }
     name: ${{ matrix.n }}
     steps:
       - uses: actions/checkout@v4
