@@ -1,0 +1,21 @@
+#qadha|Nadzar dan sumpah menurut hadits
+qk1|Apa itu sumpah ghamus?|sumpah ghamus;sumpah palsu mengambil harta;sumpah bohong dosa besar|Sumpah bohong untuk mengambil harta orang. Termasuk dosa besar.||bm95 "Apa itu sumpah ghamus?"
+qk2|Apa ucapan terima kasih yang paling baik?|ucapan terima kasih;jazakallah khairan;membalas kebaikan ucapan|"Jazakallahu khairan", semoga Allah membalasmu dengan kebaikan.||bm95 "Jazakallahu khairan (semoga Allah membalasmu dengan kebaikan)
+qk3|Mengapa nadzar bersyarat kurang disukai?|nadzar kikir;nadzar tidak mendatangkan kebaikan;nazar bersyarat|Karena tidak mendatangkan kebaikan, hanya mengeluarkan harta orang kikir.||bm95 «Sesungguhnya nadzar itu tidak mendatangkan kebaikan
+qk4|"Saya bernadzar" tanpa menyebut apa, bagaimana?|nadzar tanpa menyebut;nazar tidak jelas;nadzar umum|Membayar kafarat sumpah.||bm95 «Siapa yang bernadzar tanpa menyebutkannya, kafaratnya adalah kafarat sumpah
+qk5|Nadzar jalan kaki yang menyusahkan diri, haruskah dipenuhi?|nadzar jalan kaki;nadzar menyiksa diri;nadzar berat|Tidak harus menyusahkan diri. Boleh berkendaraan.||bm95 «Sesungguhnya Allah tidak membutuhkan kesusahan saudara perempuanmu
+qk6|Nadzar sholat di masjid tertentu, bolehkah di masjid lain?|nadzar sholat di masjid;nadzar masjidil aqsha;pindah tempat nadzar|Boleh di tempat yang lebih utama atau sama.||bm95 «Shalatlah di sini.»
+qk7|Bolehkah menyembelih nadzar di tempat yang dulu untuk berhala?|menyembelih di tempat keramat;tempat berhala;nadzar di tempat keramat|Tidak boleh.||bm95 «Apakah di sana pernah ada berhala yang disembah?»
+qk8|Masjid apa saja yang dianjurkan dikunjungi khusus untuk ibadah?|tiga masjid;safar ke masjid;masjidil haram nabawi aqsha|Masjidil Haram, Masjid Nabawi, dan Masjidil Aqsha.||bm95 kecuali ke tiga masjid: Masjidil Haram, Masjidil Aqsha, dan masjidku
+qk9|Nadzar yang dibuat sebelum masuk Islam, apakah ditunaikan?|nadzar sebelum islam;nadzar mualaf;umar nadzar itikaf|Dianjurkan ditunaikan bila berupa ibadah.||bm95 «Tunaikanlah nadzarmu.»
+#qadha|Hakim dan saksi menurut hadits
+qk10|Ada berapa golongan hakim menurut hadits?|tiga hakim;hakim di neraka;dua hakim di neraka|Tiga. Satu di surga, dua di neraka.||bm96 «Hakim itu ada tiga: dua di neraka dan satu di surga
+qk11|Mengapa jabatan hakim disebut disembelih tanpa pisau?|disembelih tanpa pisau;beratnya jadi hakim;tanggung jawab hakim|Karena tanggung jawabnya sangat berat.||bm96 sungguh ia telah disembelih tanpa pisau
+qk12|Berambisi mengejar jabatan, apa peringatannya?|ambisi jabatan;mengejar jabatan;minta jabatan;ingin jadi pemimpin|Bisa menjadi penyesalan pada hari kiamat.||bm96 «Sesungguhnya kalian akan berambisi terhadap kepemimpinan
+qk13|Pemimpin yang sulit ditemui rakyatnya, apa ancamannya?|pemimpin menutup diri;pejabat sulit ditemui;tidak melayani rakyat|Allah menutup diri dari kebutuhannya.||bm96 lalu ia menutup diri dari kebutuhan mereka dan orang fakir mereka
+qk14|Apa cara Ali memutuskan perkara dengan adil?|mendengar dua pihak;nasihat nabi kepada ali;cara mengadili|Mendengar kedua pihak dulu.||bm96 janganlah engkau memutuskan untuk yang pertama sampai engkau mendengar perkataan yang lain
+qk15|Siapa sebaik-baik saksi?|sebaik-baik saksi;saksi sukarela;bersaksi sebelum diminta|Yang memberi kesaksian yang benar sebelum diminta, ketika dibutuhkan.||bm97 «Maukah aku beri tahukan kepada kalian sebaik-baik saksi?
+qk16|Generasi mana yang terbaik?|generasi terbaik;salafus saleh;tiga generasi terbaik|Generasi Nabi ﷺ, lalu sesudahnya, lalu sesudahnya.||bm97 «Sesungguhnya sebaik-baik kalian adalah generasiku
+qk17|Apa dosa bersaksi palsu?|saksi palsu;kesaksian palsu;bersaksi bohong|Termasuk dosa yang paling besar.||bm97 beliau memasukkan persaksian palsu ke dalam dosa-dosa yang paling besar
+qk18|Haruskah saksi melihat sendiri dengan jelas?|saksi harus yakin;saksi dari cerita orang;katanya saksi|Ya, sejelas melihat matahari.||bm97 «Apakah engkau melihat matahari?»
+qk19|Bolehkah menilai orang dari isi hatinya?|menilai hati orang;suudzon niat;menghukumi batin|Tidak. Kita menilai dari amal yang tampak.||bm97 Sekarang kami menghukumi kalian hanya dengan amal kalian yang tampak bagi kami
