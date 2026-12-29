@@ -13,6 +13,7 @@ import 'fiqih.dart';
 import 'beranda.dart' show pondokSantri;
 import 'gaya.dart';
 import 'kajian.dart';
+import 'layar_bahasa.dart' show LayarBahasa;
 import 'layar_absen.dart' show LayarAbsen;
 import 'layar_akun.dart';
 import 'layar_artikel.dart' show bukaArtikel;
@@ -150,6 +151,7 @@ List<_Hal> _halaman() {
     ('Daftar tamu', 'pengunjung nama umur email tanpa akun', 'Data Master', () => const LayarTamu(), admin),
     ('Data awal hafalan', 'hafalan sebelum masuk', 'Data Master', () => const LayarDataAwal(), st(const ['admin', 'wadir_tahfidz'])),
     ('Target hafalan', 'juz semester', 'Data Master', () => const LayarTargetHafalan(), st(const ['admin', 'wadir_tahfidz'])),
+    ('Kamus Bahasa', 'kosakata mufrodat kata arti terjemah bahasa arab inggris indonesia vocabulary', 'Beranda', () => const LayarBahasa(), semua),
     ('Peta hukum tajwid', 'bagan gambar nun mati sukun tanwin mim mad alif lam qalqalah ra idgham izhar ikhfa iqlab', 'Tajwid', () => const LayarPetaTajwid(), semua),
     ('Tasbih digital', 'hitung dzikir', 'Dzikir & Doa', () => const LayarTasbih(), semua),
     ('Games Islami', 'kuis permainan main soal anak balita remaja', 'Beranda', () => const LayarKuis(), semua),

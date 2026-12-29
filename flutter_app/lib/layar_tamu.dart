@@ -19,6 +19,7 @@ import 'kartu_sholat.dart';
 import 'kepala_beranda.dart' show BilahRingkas;
 import 'kuis.dart';
 import 'kunci.dart' show AturHuruf, ukuranHuruf;
+import 'layar_bahasa.dart' show LayarBahasa;
 import 'layar_akun.dart' show LayarUlasan, versiHp;
 import 'layar_artikel.dart';
 import 'layar_atur.dart';
@@ -147,6 +148,8 @@ class _LayarUtamaTamuState extends State<LayarUtamaTamu> {
         pergi(const LayarDzikir());
       case 'Tajwid':
         pergi(const DenganAjakan(wali: false, child: LayarTajwid()));
+      case 'Kamus Bahasa':
+        pergi(const LayarBahasa());
       case 'Fiqih':
         pergi(const LayarFiqih());
       case 'Kitab':

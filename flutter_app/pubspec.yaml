@@ -47,6 +47,7 @@ flutter:
     - assets/logo.png
     - assets/gedung.webp
     - assets/harian.json
+    - assets/bahasa.json
     - assets/qris-infaq.png
     - assets/banner-infaq.webp
     - assets/lambang.webp
@@ -78,6 +79,15 @@ flutter:
         - asset: assets/huruf/naskh.ttf
         - asset: assets/huruf/naskh-700.ttf
           weight: 700
+    # huruf menu Kamus Bahasa, sama dengan web (Baloo 2)
+    - family: Baloo
+      fonts:
+        - asset: assets/huruf/baloo-500.ttf
+          weight: 500
+        - asset: assets/huruf/baloo-700.ttf
+          weight: 700
+        - asset: assets/huruf/baloo-800.ttf
+          weight: 800
     # huruf judul poster penerimaan santri baru, sama dengan web
     - family: Anton
       fonts:

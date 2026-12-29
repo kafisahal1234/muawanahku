@@ -9,6 +9,7 @@ import 'infaq.dart';
 import 'infaq_kabar.dart';
 import 'isi_beranda.dart';
 import 'kartu_beranda.dart';
+import 'layar_bahasa.dart' show LayarBahasa;
 import 'layar_absen.dart';
 import 'kartu_sholat.dart';
 import 'kepala_beranda.dart';
@@ -228,6 +229,8 @@ class _LayarUtamaState extends State<LayarUtama> {
       _pergi(const LayarCariTafsir());
     } else if (menu == 'Dzikir & Doa') {
       _pergi(const LayarDzikir());
+    } else if (menu == 'Kamus Bahasa') {
+      _pergi(const LayarBahasa());
     } else if (menu == 'Fiqih & Kitab') {
       _pergi(DenganAjakan(wali: widget.p.wali, child: const LayarFiqih()));
     } else if (menu == 'Tajwid & Iqra') {

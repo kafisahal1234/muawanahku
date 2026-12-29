@@ -53,6 +53,13 @@ class _KePath extends PathProxy {
   void close() => p.close();
 }
 
+/// Jalur SVG apa pun (perintah besar maupun kecil) menjadi Path.
+Path jalurBebas(String d) {
+  final k = _KePath();
+  writeSvgPathDataToPath(d, k);
+  return k.p;
+}
+
 /// Bentuk ikon garis web pada kotak 24 x 24.
 Path jalurGaris(String n) => _jalur[n] ??= () {
       final k = _KePath();
