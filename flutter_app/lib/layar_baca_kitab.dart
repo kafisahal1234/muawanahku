@@ -10,9 +10,11 @@ import 'daftar_lompat.dart';
 import 'data.dart' show Data, Simpan;
 import 'layar_belajar_kitab.dart';
 import 'layar_dzikir.dart';
+import 'layar_fasal_kitab.dart';
 import 'layar_kitab.dart';
 import 'layar_quran.dart';
 import 'layar_tafsir.dart';
+import 'layar_tajwid.dart' show LayarBabTajwid;
 import 'maktabah.dart';
 import 'quran.dart' show WarnaQuran, angkaArab;
 import 'teks_kitab.dart';
@@ -36,7 +38,10 @@ class LayarBacaKitab extends StatefulWidget {
 }
 
 class _LayarBacaKitabState extends State<LayarBacaKitab> {
-  List<HalamanKitab> hal = const [];
+  /// [hal] halaman yang tampil (mengikuti cetakan bila ada), [asli] satuan fasal atau babnya.
+  List<HalamanKitab> hal = const [], asli = const [];
+  int? _rujuk;
+  int _halRujuk = 0;
   final _lompat = PengaturLompat();
   final _terbuka = <int, bool>{}, _hrk = <int, bool>{};
   final _urung = <(int, int?, Object?)>[];
@@ -73,13 +78,15 @@ class _LayarBacaKitabState extends State<LayarBacaKitab> {
   Kitab? get m => Maktabah.cari(widget.k);
 
   Future<void> _muat() async {
-    hal = await Maktabah.buka(widget.k);
+    asli = await Maktabah.buka(widget.k);
+    hal = await Maktabah.halaman(widget.k);
     if (!siapAwal) {
       siapAwal = true;
-      final i = widget.n == null ? 0 : hal.indexWhere((h) => h.n == widget.n);
-      kini = i < 0 ? 0 : i;
+      final t = Maktabah.letak(hal, asli, widget.n, widget.blok);
+      kini = _halRujuk = widget.n == null ? 0 : t.i;
+      _rujuk = t.blok;
       for (final (j, h) in hal.indexed) {
-        if (widget.terbuka.contains(h.n)) _terbuka[j] = true;
+        if (widget.terbuka.contains(h.n) || h.di.any((u) => widget.terbuka.contains(u.n))) _terbuka[j] = true;
       }
       if (widget.blok != null) _terbuka[kini] = true;
       if (widget.n != null) AturKitab.catatAkhir(widget.k, hal[kini].n, hal[kini].judul);
@@ -169,8 +176,8 @@ class _LayarBacaKitabState extends State<LayarBacaKitab> {
   Widget _halaman(BuildContext context, WarnaQuran w, int i) {
     final h = hal[i], k = widget.k, tr = AturKitab.semuaTerjemah || (_terbuka[i] ?? false), hk = !h.tanpaHarakat && (_hrk[i] ?? AturKitab.harakat);
     final uk = (_cubit ?? AturKitab.ukuran) / 100, coret = alat == 'stabilo' && mode != 'geser', pena = alat == 'pena' && mode != 'geser';
-    final belajar = AturKitab.targetBelajar(k) > 0, dibaca = belajar && AturKitab.sudahDibaca(k, h.n);
-    final bag = dibaca ? BagianKitab.dari(hal).where((b) => b.hal.last.n == h.n && b.hal.every((x) => AturKitab.sudahDibaca(k, x.n))).firstOrNull : null;
+    final belajar = AturKitab.targetBelajar(k) > 0 && h.selesai.isNotEmpty, dibaca = belajar && h.selesai.every((n) => AturKitab.sudahDibaca(k, n));
+    final bag = dibaca ? BagianKitab.dari(asli).where((b) => h.selesai.contains(b.hal.last.n) && b.hal.every((x) => AturKitab.sudahDibaca(k, x.n))).firstOrNull : null;
     final catat = AturKitab.catatan(k, i), garis = AturKitab.pena(k, i), tanda = AturKitab.ditandai(k, i);
     return Container(
       key: Key('hal-$i'),
@@ -207,7 +214,15 @@ class _LayarBacaKitabState extends State<LayarBacaKitab> {
             if (!h.lanjutan) _judul(h, w, tr, hk, uk),
             if (tr)
               for (final t in h.pengantar) Padding(padding: const EdgeInsets.symmetric(vertical: 6), child: Text(t, style: TextStyle(fontSize: 14.5, height: 1.55, color: w.redup))),
-            for (final (j, b) in h.blok.indexed) _blok(b, i, j, w, tr, hk, uk, coret),
+            for (final (j, b) in h.blok.indexed) ...[
+              if (h.kepalaDi(j, asli) case final u?) ...[
+                const SizedBox(height: 12),
+                _judul(u, w, tr, hk, uk),
+                if (tr)
+                  for (final t in u.pengantar) Padding(padding: const EdgeInsets.symmetric(vertical: 6), child: Text(t, style: TextStyle(fontSize: 14.5, height: 1.55, color: w.redup))),
+              ],
+              _blok(b, i, j, w, tr, hk, uk, coret),
+            ],
             if (tr && !h.polos) Padding(padding: const EdgeInsets.only(top: 12), child: Text(labelTerjemahAI, textAlign: TextAlign.center, style: TextStyle(fontSize: 12, height: 1.45, color: w.redup))),
             if (h.sumber.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text(h.sumber, textAlign: TextAlign.center, style: TextStyle(fontSize: 12, height: 1.45, color: w.redup))),
             if (catat.isNotEmpty)
@@ -245,6 +260,10 @@ class _LayarBacaKitabState extends State<LayarBacaKitab> {
               if (bag != null)
                 ListTile(contentPadding: EdgeInsets.zero, title: Text('Kuis ${bag.judul}'), subtitle: const Text('Bagian ini sudah selesai dibaca'), trailing: const Icon(Icons.chevron_right), onTap: () => buka(context, LayarKuisKitab(k: k, id: bag.id))),
               Wrap(alignment: WrapAlignment.center, spacing: 4, children: [
+                for (final u in h.fasal)
+                  if (u.jelas case final x?) TextButton(key: Key('jelas-${x.n}'), onPressed: () => buka(context, LayarFasalKitab(k: x.k, n: x.n)), child: Text(h.fasal.length > 1 ? 'Penjelasan lengkap: ${u.judul}' : 'Penjelasan lengkap', textAlign: TextAlign.center)),
+                for (final u in h.fasal)
+                  if (u.tajwid.isNotEmpty) TextButton(onPressed: () => buka(context, LayarBabTajwid(id: u.tajwid)), child: Text(h.fasal.length > 1 ? 'Pelajaran Tajwid: ${u.judul}' : 'Pelajaran Tajwid', textAlign: TextAlign.center)),
                 if (h.kait case final x?) TextButton(onPressed: () => bukaKitab(context, x.k, n: x.n), child: Text(x.t)),
                 if (h.dzikir case final x?) TextButton(onPressed: () => buka(context, LayarBacaDzikir(k: x.k, s: x.s, i: x.i)), child: const Text('Buka di Dzikir & Doa')),
                 if (h.surah > 0) TextButton(onPressed: () => bukaBacaan(context, h.surah), child: const Text("Baca di Al-Qur'an")),
@@ -280,9 +299,11 @@ class _LayarBacaKitabState extends State<LayarBacaKitab> {
   }
 
   void _selesaiBaca(int i, bool ya) {
-    AturKitab.tandaiDibaca(widget.k, hal[i].n, ya);
+    for (final n in hal[i].selesai) {
+      AturKitab.tandaiDibaca(widget.k, n, ya);
+    }
     if (!ya) return;
-    final r = RingkasBelajar.dari(widget.k, hal);
+    final r = RingkasBelajar.dari(widget.k, asli);
     if (r.tamat || r.hariIni.length == r.target) pesan(context, r.tamat ? 'Alhamdulillah, seluruh kitab sudah dibaca' : 'Target hari ini selesai');
   }
 
@@ -327,7 +348,7 @@ class _LayarBacaKitabState extends State<LayarBacaKitab> {
           harakat: hk,
           stabilo: st,
           rata: rata,
-          rujuk: widget.blok == j && hal[i].n == widget.n ? (0, 1 << 20) : null,
+          rujuk: _rujuk == j && i == _halRujuk ? (0, 1 << 20) : null,
           warnaGeser: _wS,
           geser: coret && mode == 'pakai'
               ? (a, z) {
@@ -488,7 +509,7 @@ class _LayarBacaKitabState extends State<LayarBacaKitab> {
             tooltip: 'Daftar isi',
             onPressed: () async {
               if (hal.isEmpty) return;
-              final i = await buka<int>(context, LayarIsiKitab(k: widget.k, hal: hal, kini: kini));
+              final i = await buka<int>(context, LayarIsiKitab(k: widget.k, hal: hal, asli: asli, kini: kini));
               if (i != null) _ke(i);
             },
             icon: const Icon(Icons.format_list_bulleted),
@@ -506,7 +527,7 @@ class _LayarBacaKitabState extends State<LayarBacaKitab> {
             diam: alat.isNotEmpty && mode != 'geser' || _cubit != null,
             pengatur: _lompat,
             tampak: _tampak,
-            kepala: BagianDepan(m: m!, hal: hal, w: w, ke: _ke),
+            kepala: BagianDepan(m: m!, hal: hal, asli: asli, w: w, ke: _ke),
             kaki: Padding(
               padding: const EdgeInsets.fromLTRB(16, 20, 16, 40),
               child: Column(children: [
@@ -524,14 +545,17 @@ class _LayarBacaKitabState extends State<LayarBacaKitab> {
 
 /// Bagian depan seperti buku cetak: sampul, halaman judul, kata pengantar, daftar isi.
 class BagianDepan extends StatefulWidget {
-  const BagianDepan({super.key, required this.m, required this.hal, required this.w, required this.ke});
+  const BagianDepan({super.key, required this.m, required this.hal, required this.asli, required this.w, required this.ke});
   final Kitab m;
-  final List<HalamanKitab> hal;
+  final List<HalamanKitab> hal, asli;
   final WarnaQuran w;
   final ValueChanged<int> ke;
   @override
   State<BagianDepan> createState() => _BagianDepanState();
 }
+
+/// Nomor yang tertulis di halaman: nomor cetakannya, atau urutannya.
+String nomorHal(List<HalamanKitab> hal, int i) => '${hal[i].di.isNotEmpty ? hal[i].cetak : i + 1}';
 
 /// Bab dan nomor urut halaman yang memulai fasalnya.
 List<({String judul, String ar, List<int> isi})> babKitab(List<HalamanKitab> hal) {
@@ -543,7 +567,11 @@ List<({String judul, String ar, List<int> isi})> babKitab(List<HalamanKitab> hal
 }
 
 class _BagianDepanState extends State<BagianDepan> {
-  late final bab = babKitab(widget.hal);
+  late final bab = babKitab(widget.asli);
+
+  /// Daftar isi per fasal; ketukannya menuju halaman tempat fasal itu dimulai.
+  int _hal(int x) => identical(widget.hal, widget.asli) ? x : Maktabah.letak(widget.hal, widget.asli, widget.asli[x].n, 0).i;
+  void _ke(int x) => widget.ke(_hal(x));
   String terbuka = '';
   bool semua = false;
 
@@ -566,16 +594,17 @@ class _BagianDepanState extends State<BagianDepan> {
         );
     Widget para(String t) => Padding(padding: const EdgeInsets.only(bottom: 10), child: Text(t, style: TextStyle(fontSize: 15, height: 1.6, color: w.tinta)));
     Widget anakIsi(int i) => InkWell(
-          onTap: () => widget.ke(i),
+          onTap: () => _ke(i),
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
-            child: Row(children: [Expanded(child: Text(widget.hal[i].judul, style: TextStyle(fontSize: 14.5, height: 1.35, color: w.tinta))), const SizedBox(width: 10), Text('${i + 1}', style: TextStyle(fontSize: 13, color: w.redup))]),
+            child: Row(children: [Expanded(child: Text(widget.asli[i].judul, style: TextStyle(fontSize: 14.5, height: 1.35, color: w.tinta))), const SizedBox(width: 10), Text(nomorHal(widget.hal, _hal(i)), style: TextStyle(fontSize: 13, color: w.redup))]),
           ),
         );
     final ket = [
       ('Jenis karya', [m.jenis, if (m.mazhab.isNotEmpty) 'mazhab ${m.mazhab}'].where((x) => x.isNotEmpty).join(', ')),
       ('Tentang kitab', m.hubungan),
       ('Pengarang wafat', [p?.wafat ?? '', p?.asal ?? ''].where((x) => x.isNotEmpty).join(', ')),
+      ('Halaman', m.cetakan),
       ('Sumber teks', m.sumber),
     ];
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -623,7 +652,7 @@ class _BagianDepanState extends State<BagianDepan> {
         if (satu) for (final i in semua ? bab[0].isi : bab[0].isi.take(batas)) anakIsi(i),
         for (final b in tampil) ...[
           InkWell(
-            onTap: () => b.isi.length > 1 ? setState(() => terbuka = terbuka == b.judul ? '' : b.judul) : widget.ke(b.isi.first),
+            onTap: () => b.isi.length > 1 ? setState(() => terbuka = terbuka == b.judul ? '' : b.judul) : _ke(b.isi.first),
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 10),
               child: Row(children: [
@@ -634,7 +663,7 @@ class _BagianDepanState extends State<BagianDepan> {
                   ]),
                 ),
                 const SizedBox(width: 8),
-                Text('${b.isi.first + 1}', style: TextStyle(fontSize: 13, color: w.redup)),
+                Text(nomorHal(widget.hal, _hal(b.isi.first)), style: TextStyle(fontSize: 13, color: w.redup)),
                 if (b.isi.length > 1) Icon(terbuka == b.judul ? Icons.expand_less : Icons.expand_more, color: w.redup),
               ]),
             ),
@@ -690,9 +719,9 @@ Future<void> aturBaca(BuildContext context) => lembar<void>(context, 'Pengaturan
 
 /// Daftar isi, tanda, stabilo, catatan, coretan, dan laporan. Mengembalikan nomor urut halaman yang dipilih.
 class LayarIsiKitab extends StatefulWidget {
-  const LayarIsiKitab({super.key, required this.k, required this.hal, required this.kini});
+  const LayarIsiKitab({super.key, required this.k, required this.hal, required this.asli, required this.kini});
   final String k;
-  final List<HalamanKitab> hal;
+  final List<HalamanKitab> hal, asli;
   final int kini;
   @override
   State<LayarIsiKitab> createState() => _LayarIsiKitabState();
@@ -727,15 +756,16 @@ class _LayarIsiKitabState extends State<LayarIsiKitab> {
 
   @override
   Widget build(BuildContext context) {
-    final k = widget.k, hal = widget.hal;
+    final k = widget.k, hal = widget.hal, asli = widget.asli, cetak = !identical(hal, asli);
+    int letak(int x) => cetak ? Maktabah.letak(hal, asli, asli[x].n, 0).i : x;
     return KerangkaKitab(
       judul: Maktabah.cari(k)?.judul ?? 'Daftar isi',
       isi: (context, w) {
-        Widget baris(int i, {String? judul, String sub = '', Color? titik, bool arab = false}) => ListTile(
-              key: Key('isi-$i'),
+        Widget baris(int i, {String? judul, String sub = '', Color? titik, bool arab = false, int? urut}) => ListTile(
+              key: Key('isi-${urut ?? i}'),
               dense: true,
               selected: i == widget.kini,
-              leading: SizedBox(width: 38, child: Text(angkaArab(i + 1), textAlign: TextAlign.center, style: const TextStyle(fontFamily: 'Naskh', fontSize: 16, color: WarnaQuran.emas))),
+              leading: SizedBox(width: 38, child: Text(angkaArab(int.parse(nomorHal(hal, i))), textAlign: TextAlign.center, style: const TextStyle(fontFamily: 'Naskh', fontSize: 16, color: WarnaQuran.emas))),
               title: Text(judul ?? hal[i].judul, textDirection: arab ? TextDirection.rtl : null, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: arab ? 18 : 15, height: arab ? 1.6 : 1.35, fontFamily: arab ? 'Naskh' : null, color: w.tinta)),
               subtitle: sub.isEmpty ? null : Text(sub, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(color: w.redup)),
               trailing: titik != null ? Container(width: 16, height: 16, decoration: BoxDecoration(color: titik, shape: BoxShape.circle)) : AturKitab.ditandai(k, i) ? const Icon(Icons.bookmark, size: 18, color: WarnaQuran.emas) : null,
@@ -748,12 +778,12 @@ class _LayarIsiKitabState extends State<LayarIsiKitab> {
         switch (tab) {
           case 'isi':
             final n = normLatin(q);
-            for (final b in babKitab(hal)) {
-              final l = [for (final i in b.isi) if (n.isEmpty || normLatin(hal[i].judul).contains(n) || normLatin(b.judul).contains(n) || '${i + 1}' == q.trim()) i];
+            for (final b in babKitab(asli)) {
+              final l = [for (final i in b.isi) if (n.isEmpty || normLatin(asli[i].judul).contains(n) || normLatin(b.judul).contains(n) || nomorHal(hal, letak(i)) == q.trim()) i];
               if (l.isEmpty) continue;
               butir.add(() => kepala(b.judul));
               for (final i in l) {
-                butir.add(() => baris(i));
+                butir.add(() => baris(letak(i), judul: asli[i].judul, urut: i));
               }
             }
             if (butir.isEmpty) butir.add(() => kosong('Tidak ditemukan.'));
@@ -792,7 +822,7 @@ class _LayarIsiKitabState extends State<LayarIsiKitab> {
                 Padding(padding: const EdgeInsets.only(right: 8), child: ChoiceChip(key: Key('tab-$v'), showCheckmark: false, label: Text(t), selected: tab == v, onSelected: (_) => setState(() => tab = v))),
             ]),
           ),
-          if (tab == 'isi' && hal.length > 60) Padding(padding: const EdgeInsets.fromLTRB(14, 6, 14, 4), child: KotakCariKitab(contoh: 'Cari judul atau nomor', w: w, ubah: (v) => setState(() => q = v))),
+          if (tab == 'isi' && asli.length > 60) Padding(padding: const EdgeInsets.fromLTRB(14, 6, 14, 4), child: KotakCariKitab(contoh: 'Cari judul atau nomor', w: w, ubah: (v) => setState(() => q = v))),
           if (tab != 'isi') Padding(padding: const EdgeInsets.fromLTRB(16, 8, 16, 0), child: Text(Coretan.keterangan(k), style: TextStyle(fontSize: 12.5, height: 1.4, color: w.redup))),
           Expanded(child: ListView.builder(padding: EdgeInsets.only(bottom: 24 + MediaQuery.paddingOf(context).bottom), itemCount: butir.length, itemBuilder: (_, i) => butir[i]())),
         ]);
@@ -846,7 +876,7 @@ class _LayarCariKitabState extends State<LayarCariKitab> {
                 final r = hasil[x], h = widget.hal[r.i];
                 return ListTile(
                   key: Key('hasil-$x'),
-                  title: Text('${angkaArab(r.i + 1)}  ${h.judul}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: w.sorot)),
+                  title: Text('${angkaArab(int.parse(nomorHal(widget.hal, r.i)))}  ${h.judul}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: w.sorot)),
                   subtitle: r.ar.isNotEmpty
                       ? Text(r.ar, textDirection: TextDirection.rtl, style: TextStyle(fontFamily: 'Naskh', fontSize: 19, height: 1.7, color: w.tinta))
                       : Text(r.tr, style: TextStyle(fontSize: 14, height: 1.45, color: w.tinta)),
@@ -931,7 +961,7 @@ class _LayarLaporKitabState extends State<LayarLaporKitab> {
             FilledButton(key: const Key('lapor-lanjut'), onPressed: pilih.isEmpty ? null : () => setState(() => langkah = 2), child: Text(pilih.isEmpty ? 'Lanjut' : 'Lanjut (${pilih.length})')),
             TextButton(onPressed: () => setState(() => langkah = 2), child: const Text('Tidak tahu lafaz pastinya, langsung tulis laporan', textAlign: TextAlign.center)),
           ] else ...[
-            Text('${widget.m.judul} · hlm ${widget.i + 1}', style: TextStyle(color: w.redup)),
+            Text('${widget.m.judul} · hlm ${widget.h.di.isEmpty ? widget.i + 1 : widget.h.cetak}', style: TextStyle(color: w.redup)),
             if (dipilih.isNotEmpty) Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: Text(dipilih.join(' '), textDirection: TextDirection.rtl, style: TextStyle(fontFamily: 'Naskh', fontSize: 23, height: 1.8, color: w.sorot))),
             const SizedBox(height: 8),
             TextField(key: const Key('isi-lapor'), controller: c, minLines: 4, maxLines: 8, maxLength: 600, decoration: const InputDecoration(hintText: 'Tulis kenapa salah, atau tulis lafaz yang benar (mis. seharusnya: …)', border: OutlineInputBorder())),

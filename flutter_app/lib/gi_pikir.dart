@@ -377,7 +377,7 @@ class _TebakKataState extends State<_TebakKata> {
           ]),
         const SizedBox(height: 10),
         Wrap(alignment: WrapAlignment.center, spacing: 14, children: [
-          for (final (n, x) in const [(2, 'tepat'), (1, 'ada, beda tempat'), (0, 'tidak ada')]) Row(mainAxisSize: MainAxisSize.min, spacing: 5, children: [Container(width: 15, height: 15, decoration: BoxDecoration(color: _nilai[n], borderRadius: BorderRadius.circular(4))), Text(x, style: const TextStyle(fontSize: 14))]),
+          for (final (n, x) in const [(2, 'tepat'), (1, 'ada, beda tempat'), (0, 'tidak ada')]) Row(mainAxisSize: MainAxisSize.min, spacing: 5, children: [Container(width: 15, height: 15, decoration: BoxDecoration(color: _nilai[n], borderRadius: BorderRadius.circular(4))), Flexible(child: Text(x, style: const TextStyle(fontSize: 14)))]),
         ]),
       ],
     ]);

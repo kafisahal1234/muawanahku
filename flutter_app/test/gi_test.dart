@@ -86,7 +86,7 @@ void main() {
         expect(buatBalon(tk, d).every((q) => q.b.where((w) => w == q.w).length == q.n), isTrue, reason: 'balon $a');
       }
     }
-    expect(nilaiKata('BUKUA', 'KUBUS'), [1, 2, 1, 1, 0]);
+    expect(nilaiKata('BUKUA', 'KUBUS'), [1, 2, 1, 2, 0]);
   });
 
   test('setiap permainan yang tampil di menu punya layarnya', () {
@@ -315,11 +315,12 @@ void main() {
         }
         await ketuk(t, k('kuis-periksa'));
       } else {
+        // kiri tetap terpilih sampai pasangannya ketemu
         for (var a = 0; a < 6 && k('kuis-hasil').evaluate().isEmpty; a++) {
+          if (k('kiri-$a').evaluate().isEmpty) break;
+          await ketuk(t, k('kiri-$a'));
           for (var b = 0; b < 6 && k('kuis-hasil').evaluate().isEmpty; b++) {
-            if (k('kiri-$a').evaluate().isEmpty || k('kanan-$b').evaluate().isEmpty) continue;
-            await ketuk(t, k('kiri-$a'));
-            await ketuk(t, k('kanan-$b'));
+            if (k('kanan-$b').evaluate().isNotEmpty) await ketuk(t, k('kanan-$b'));
           }
         }
       }

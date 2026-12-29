@@ -8,6 +8,7 @@ import 'package:muawanahqu/berkas.dart';
 import 'package:muawanahqu/coretan_kitab.dart';
 import 'package:muawanahqu/layar_baca_kitab.dart';
 import 'package:muawanahqu/layar_belajar_kitab.dart';
+import 'package:muawanahqu/layar_fasal_kitab.dart';
 import 'package:muawanahqu/layar_kitab.dart';
 import 'package:muawanahqu/maktabah.dart';
 import 'package:muawanahqu/teks_kitab.dart';
@@ -56,6 +57,29 @@ void main() {
     expect(kurang.take(20).toList(), isEmpty);
   });
 
+  test('halaman mengikuti cetakan: teks utuh, letak fasal dan paragraf ketemu', () async {
+    await Maktabah.muat();
+    final l = [for (final m in Maktabah.kitab) if (m.cetakan.isNotEmpty) m];
+    expect(l.map((m) => m.k), containsAll(['ajurumiyah', 'waraqat', 'jazariyah', 'ayyuhal', 'hidayah', 'abisyuja']));
+    for (final m in l) {
+      final asli = await Maktabah.buka(m.k), hal = await Maktabah.halaman(m.k);
+      expect(hal, hasLength(m.nCetak), reason: m.k);
+      List<String> kata(List<HalamanKitab> x) => [for (final h in x) for (final b in h.blok) ...kataArab(b.arab)];
+      expect(kata(hal).join(' '), kata(asli).join(' '), reason: m.k);
+      expect([for (final h in hal) ...h.selesai]..sort(), [for (final u in asli) u.n]..sort(), reason: m.k);
+      for (final (s, u) in asli.indexed) {
+        for (var j = 0; j < u.blok.length; j++) {
+          final t = Maktabah.letak(hal, asli, u.n, j), a = hal[t.i].asal[t.blok!];
+          expect((a.$1, a.$2), (s, j), reason: '${m.k} ${u.n}');
+        }
+      }
+    }
+    // tanda, catatan, dan stabilo lama pindah ke halaman cetakannya
+    final g = [[1, 'peta', [[0, [[0, 0], [0, 1]]], [0, [[0, 2], [1, 0]]]]]];
+    expect(Coretan.geserKunci(g, 0, {'0-1': 'a', '1-1': 'b', '1': 'c', '5': 'd'}), {'0-1': 'a', '1-0': 'b', '0': 'c', '5': 'd'});
+    expect(Coretan.geserKunci(g, 1, {'1': 'c'}), {'1': 'c'});
+  });
+
   test('coretan dari dua HP disatukan', () {
     IsiCoret isi(Map<String, Object?> x) => {for (final f in Coretan.bidang) f: (x[f] as Map? ?? const {}).cast<String, Object?>()};
     final awal = isi({'stb': {'0-0': {'1': 0}}, 'catat': {'2': 'lama'}, 'tanda': {'1': 5}}), dasar = Coretan.sidikSemua(awal);
@@ -78,7 +102,9 @@ void main() {
         const LayarPengarang(id: 'nawawi'),
         const LayarPilihBelajar(),
         const LayarBelajarKitab(k: 'safinah'),
-        for (final k in const ['safinah', 'jazariyah', 'fathulqarib', 'arbain', 'bulugh', 'kasyifah', 'ihya', 'jalalain']) LayarBacaKitab(k: k),
+        const LayarFasalKitab(k: 'safinah', n: 2),
+        const LayarFasalKitab(k: 'tuhfah', n: 2),
+        for (final k in const ['safinah', 'ajurumiyah', 'jazariyah', 'fathulqarib', 'arbain', 'bulugh', 'kasyifah', 'ihya', 'jalalain']) LayarBacaKitab(k: k),
         for (final k in const ['jazariyah', 'fathulqarib', 'tibyan']) LayarBacaKitab(k: k, n: 3, blok: 0, terbuka: const [2, 3, 4]),
       ]) {
         await tampil(t, w, huruf: h, ukuran: u);

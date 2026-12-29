@@ -526,7 +526,7 @@ class LayarInfoKitab extends StatelessWidget {
           final lain = [for (final x in Maktabah.kitab) if (x.k != k && (x.fan == m.fan || x.pengarang == m.pengarang)) x].take(8).toList();
           final info = [
             ('Judul lengkap', m.lengkapLatin), ('Pengarang', p?.nama ?? ''), ('Wafat', p?.wafat ?? ''), ('Asal', p?.asal ?? ''), ('Bidang ilmu', f.judul), ('Mazhab', m.mazhab), ('Jenis karya', m.jenis), ('Hubungan karya', m.hubungan),
-            ('Isi', m.isi), ('Sumber teks', m.sumber),
+            ('Halaman', m.cetakan), ('Isi', m.isi), ('Sumber teks', m.sumber),
             ('Hak distribusi', m.k == 'tafsirkemenag' ? 'Data resmi Kementerian Agama RI' : 'Karya ulama klasik, bebas hak cipta${m.src == 'teks' && m.status != 'lengkap' ? '' : '. Terjemah & penjelasan disusun dengan bantuan AI.'}'),
           ];
           final kait = [for (final (t, ket) in m.tautan) if (_tuju(context, t) case (final j, final fn)) (j, ket, fn)];
