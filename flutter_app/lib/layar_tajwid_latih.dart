@@ -4,7 +4,6 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:record/record.dart';
@@ -17,6 +16,7 @@ import 'layar_tajwid.dart';
 import 'layar_tajwid_buku.dart' show LayarTemaTajwid;
 import 'layar_tajwid_panduan.dart' show putarContohAyat;
 import 'maktabah.dart' show AturKitab;
+import 'material.dart';
 import 'quran.dart';
 import 'suara_kecil.dart';
 import 'tema.dart' show gerak;

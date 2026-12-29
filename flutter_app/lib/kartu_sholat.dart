@@ -1,9 +1,8 @@
 // Kotak sholat Beranda. Ukuran dan warnanya disalin dari gaya web (.ks.ks3) — jangan diubah tanpa permintaan Kafi.
 import 'dart:async';
 
-import 'package:flutter/material.dart';
-
 import 'data.dart';
+import 'material.dart';
 import 'waktu.dart';
 import 'tema.dart';
 

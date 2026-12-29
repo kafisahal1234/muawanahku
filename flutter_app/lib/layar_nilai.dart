@@ -1,5 +1,4 @@
 // Input nilai mapel: projek, tengah semester, dan akhir semester (NilaiPilih & NilaiMapel di src/s_mapel.js).
-import 'package:flutter/material.dart';
 
 import 'absen.dart';
 import 'alat_layar.dart';
@@ -8,6 +7,7 @@ import 'data.dart';
 import 'data_web.dart';
 import 'gaya.dart';
 import 'jejak.dart';
+import 'material.dart';
 import 'tema.dart';
 
 const kolNilai = ['santriEdit', 'staffEdit', 'kalender', 'jadwal', 'nilaiMapel', 'absenKelas'];

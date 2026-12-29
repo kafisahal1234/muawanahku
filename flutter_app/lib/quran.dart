@@ -1,8 +1,8 @@
 // Data dan pilihan Al-Qur'an. Teks, terjemah, catatan kaki, dan letak baris sama dengan web (Mushaf Kemenag, 604 halaman).
-import 'package:flutter/material.dart';
 
 import 'berkas.dart';
 import 'hp.dart';
+import 'material.dart';
 import 'quran_meta.dart';
 import 'tajwid.dart';
 

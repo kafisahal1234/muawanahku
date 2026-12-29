@@ -1,8 +1,8 @@
 // Warna dan bagian tampilan yang dipakai bersama, ukurannya mengikuti gaya aplikasi web.
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'data_web.dart';
+import 'material.dart';
 import 'tema.dart';
 
 const hijau = Color(0xFF0B6B43);

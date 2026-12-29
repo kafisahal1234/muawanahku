@@ -3,7 +3,6 @@
 import 'dart:async';
 import 'dart:math';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import 'adegan.dart';
@@ -11,6 +10,7 @@ import 'bagian_kuis.dart';
 import 'gi.dart';
 import 'layar_gi.dart';
 import 'layar_permainan.dart' show Goyang;
+import 'material.dart';
 import 'suara_kuis.dart';
 import 'tema.dart';
 

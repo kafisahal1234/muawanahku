@@ -1,7 +1,5 @@
 // Tab Akun: profil, keamanan, tampilan, informasi, dan penyimpanan (src/s_home.js Akun, s_profil.js, s_system.js, penyimpanan.js, ulasan.js).
 
-import 'package:flutter/material.dart';
-
 import 'alat_layar.dart';
 import 'bagian.dart';
 import 'berkas.dart';
@@ -23,6 +21,8 @@ import 'layar_ttd.dart';
 import 'layar_unduh.dart';
 import 'layar_wali.dart' show LayarBiodataAnanda, LayarKontakUstadz, LayarSaran, ananda;
 import 'logika.dart' show sidik;
+import 'lembar_bahasa.dart';
+import 'material.dart';
 import 'murottal.dart';
 import 'riwayat.dart';
 import 'tahfidz.dart' show idBaru;
@@ -155,9 +155,10 @@ class _IsiAkunState extends State<IsiAkun> {
           ]),
         if (KabarData.akunSembunyi.isNotEmpty) Kartu(anak: [b(Icons.visibility_off_outlined, 'Akun yang disembunyikan', '${KabarData.akunSembunyi.length} akun, komentar dan story-nya tidak tampil', () => ke(const LayarAkunSembunyi()))]),
         if (!p.wali && !peran.contains('admin')) Kartu(anak: [b(Icons.assignment_outlined, 'Riwayat perubahan data', 'Siapa mengubah data apa dan kapan', () => ke(const LayarLogPerubahan())), if (bolehUnduhData()) b(Icons.download_outlined, 'Unduh data ke Excel', 'Santri, hafalan, nilai, dan lainnya', () => ke(const LayarUnduhData()), 'akun-unduh')]),
-        Kartu(judul: 'Tampilan', anak: [
+        Kartu(judul: 'Tampilan & bahasa', anak: [
           b(Tema.gelap ? Icons.dark_mode_outlined : Icons.light_mode_outlined, 'Tema', pilihanTema.firstWhere((x) => x.$1 == Tema.pilihan.value, orElse: () => pilihanTema.first).$3, _tema, 'akun-tema'),
           ValueListenableBuilder(valueListenable: AturHuruf.nilai, builder: (_, v, __) => b(Icons.format_size, 'Ukuran huruf', ukuranHuruf.firstWhere((u) => u.$1 == v, orElse: () => ukuranHuruf.first).$2, _ukuran, 'akun-huruf')),
+          b(Icons.language, 'Bahasa', namaBahasa(), () => lembarBahasa(context, 'Akun'), 'akun-bahasa'),
         ]),
         Kartu(judul: 'Informasi', anak: [
           b(Icons.menu_book_outlined, 'Info Pondok', p.wali ? 'Aturan dan informasi untuk santri' : 'Aturan, SOP, dan informasi pondok', () => widget.buka('Info Pondok'), 'akun-dokumen'),

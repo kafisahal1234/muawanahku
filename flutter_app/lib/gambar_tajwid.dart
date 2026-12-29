@@ -1,10 +1,9 @@
 // Gambar tempat keluar huruf: penampang kepala, titik makhraj, dan bentuk bibir. Bentuknya sama dengan web, digambar langsung di layar.
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
-
 import 'belajar_tajwid.dart';
 import 'layar_fiqih.dart' show wadahFiqih;
+import 'material.dart';
 import 'quran.dart' show WarnaQuran;
 import 'tema.dart' show gerak;
 

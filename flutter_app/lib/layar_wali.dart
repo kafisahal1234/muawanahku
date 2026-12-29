@@ -3,7 +3,6 @@
 // Bahasanya sehari-hari untuk orang tua; akun wali hanya membaca catatan milik ananda.
 import 'dart:math';
 
-import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'akun_wali.dart';
@@ -20,6 +19,7 @@ import 'layar_kesantrian.dart' show LayarIzinSantri;
 import 'layar_profil.dart' show FotoAkun, TombolFoto, biodata, hpTampil;
 import 'layar_santri.dart' show KartuLencana;
 import 'layar_tahsin.dart' show KartuTahsin;
+import 'material.dart';
 import 'panel.dart';
 import 'sehat.dart';
 import 'tahfidz.dart';

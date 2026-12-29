@@ -1,6 +1,5 @@
 // Rapor: daftar santri dan isi rapor tengah/akhir semester, tersusun otomatis dari nilai, absen, dan mutaba'ah
 // (src/s_rapor.js, RaporList di src/s_santri.js). Lembar A4 (PDF/Word): layar_cetak.dart.
-import 'package:flutter/material.dart';
 
 import 'alat_layar.dart';
 import 'bagian.dart';
@@ -9,6 +8,7 @@ import 'data_web.dart';
 import 'gaya.dart';
 import 'layar_cetak.dart';
 import 'layar_tahsin.dart' show JalurIqra;
+import 'material.dart';
 import 'rencana.dart' show fmtBaris;
 import 'riwayat.dart' show kolInduk;
 import 'tahfidz.dart' show posLabel;

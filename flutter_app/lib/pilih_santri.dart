@@ -1,9 +1,9 @@
 // Pemilih santri dan pemilih tanggal + jam (WIB) yang dipakai banyak formulir.
-import 'package:flutter/material.dart';
 
 import 'alat_layar.dart';
 import 'bagian.dart';
 import 'data.dart';
+import 'material.dart';
 import 'tema.dart';
 
 /// Lembar cari santri; hasil id santri.

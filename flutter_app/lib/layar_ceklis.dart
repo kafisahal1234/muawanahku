@@ -1,5 +1,4 @@
 // Ceklis Musyrif harian (src/s_khidmah.js): tersimpan otomatis setiap dicentang, rapel paling lambat 3 hari.
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'absen.dart';
@@ -7,6 +6,7 @@ import 'bagian.dart';
 import 'beranda.dart';
 import 'data.dart';
 import 'gaya.dart';
+import 'material.dart';
 import 'mutabaah.dart';
 import 'waktu.dart';
 import 'tema.dart';

@@ -1,9 +1,9 @@
 // Absen cepat dari Beranda: semua Hadir (yang izin terisi Izin), ketuk yang tidak hadir, lalu Simpan.
 // Aturan simpannya sama dengan LayarAbsen: tidak pernah menimpa isian yang sudah ada.
-import 'package:flutter/material.dart';
 
 import 'absen.dart';
 import 'data.dart';
+import 'material.dart';
 import 'tema.dart';
 
 const warnaAbsen = {'H': Color(0xFF0B7A48), 'S': Color(0xFF2A6FDB), 'I': Color(0xFF9A6204), 'A': Color(0xFFC62F22)};

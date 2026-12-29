@@ -1,9 +1,9 @@
 // Teks Arab kitab per kata: matan dalam kurung tebal, judul di dalam paragraf, stabilo per kata, serta lapisan coretan pena.
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 
 import 'maktabah.dart';
+import 'material.dart';
 import 'quran.dart' show WarnaQuran;
 
 const warnaStabilo = [('Kuning', Color(0xFFFFE073)), ('Hijau', Color(0xFFB4E7A8)), ('Merah muda', Color(0xFFF9B5CF)), ('Biru', Color(0xFFA8D7FF)), ('Oranye', Color(0xFFFFC47E))];

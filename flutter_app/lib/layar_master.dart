@@ -2,7 +2,6 @@
 import 'dart:convert';
 import 'dart:math';
 
-import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
 import 'akun_wali.dart';
@@ -20,6 +19,7 @@ import 'layar_situs.dart';
 import 'layar_tahun.dart';
 import 'layar_unduh.dart';
 import 'logika.dart' show sidik;
+import 'material.dart';
 import 'pilih_santri.dart' show IsianPilihan;
 import 'tahfidz.dart' show idBaru;
 import 'tema.dart';

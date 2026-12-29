@@ -1,6 +1,6 @@
 // Daftar panjang yang bisa langsung melompat ke butir tertentu walau tinggi tiap butir berbeda-beda (halaman kitab).
-import 'package:flutter/material.dart';
 
+import 'material.dart';
 import 'tema.dart';
 
 class PengaturLompat {

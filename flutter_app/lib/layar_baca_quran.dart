@@ -1,5 +1,4 @@
 // Membaca Al-Qur'an per halaman (mushaf, geser) atau baris per ayat dengan terjemah dan catatan kaki Kemenag.
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'alat_layar.dart';
@@ -8,6 +7,7 @@ import 'layar_quran.dart';
 import 'layar_suara.dart';
 import 'layar_tafsir.dart';
 import 'layar_tajwid_panduan.dart';
+import 'material.dart';
 import 'mushaf.dart';
 import 'murottal.dart';
 import 'quran.dart';

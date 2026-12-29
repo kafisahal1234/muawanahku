@@ -1,10 +1,10 @@
 // "Atur Menu Beranda": pilih 7 menu dan urutannya, sama dengan SemuaMenu di src/s_home.js. Tersimpan di HP ini saja.
-import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'data_web.dart';
 import 'gaya.dart';
+import 'material.dart';
 import 'menu.dart';
 import 'tema.dart';
 

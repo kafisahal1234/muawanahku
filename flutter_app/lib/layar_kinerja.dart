@@ -1,8 +1,6 @@
 // Kinerja Ustadz: nilai bulanan budaya kerja, untuk diri sendiri dan (pimpinan) semua ustadz (src/kinerja.js).
 import 'dart:math';
 
-import 'package:flutter/material.dart';
-
 import 'alat_layar.dart';
 import 'bagian.dart';
 import 'data.dart';
@@ -10,6 +8,7 @@ import 'evaluasi.dart' show pondokStaf, urutStabil;
 import 'gaya.dart';
 import 'kinerja.dart';
 import 'layar_laporan.dart' show HitungBertahap;
+import 'material.dart';
 import 'tahfidz.dart' show idBaru;
 import 'tema.dart';
 

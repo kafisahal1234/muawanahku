@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 
+import 'bahasa.dart' show Bahasa;
 import 'data.dart';
 import 'gaya.dart';
 import 'hp.dart';
@@ -11,6 +11,7 @@ import 'layar_sholat.dart';
 import 'layar_masuk.dart';
 import 'layar_tamu.dart';
 import 'layar_video.dart';
+import 'material.dart';
 import 'pemutar_video.dart';
 import 'tamu.dart' show KabarTamu;
 import 'tema.dart';
@@ -23,6 +24,7 @@ Future<void> main() async {
   await pasangLokasi();
   await AturHuruf.muat();
   await Tema.muat();
+  await Bahasa.muat();
   runApp(const Aplikasi());
 }
 
@@ -47,6 +49,7 @@ class _AplikasiState extends State<Aplikasi> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     Tema.pilihan.addListener(_tema);
+    Bahasa.kini.addListener(_bahasa);
     Tema.gelap = Tema.hitung(WidgetsBinding.instance.platformDispatcher.platformBrightness);
     _lanjutkan();
   }
@@ -55,6 +58,7 @@ class _AplikasiState extends State<Aplikasi> with WidgetsBindingObserver {
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     Tema.pilihan.removeListener(_tema);
+    Bahasa.kini.removeListener(_bahasa);
     super.dispose();
   }
 
@@ -69,6 +73,10 @@ class _AplikasiState extends State<Aplikasi> with WidgetsBindingObserver {
       Tema.gelap = g;
       _navigasi = GlobalKey();
     });
+  }
+
+  void _bahasa() {
+    if (mounted) setState(() => _navigasi = GlobalKey());
   }
 
   Future<void> _lanjutkan() async {
@@ -122,7 +130,7 @@ class _AplikasiState extends State<Aplikasi> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     final p = pengguna;
     return MaterialApp(
-      key: ValueKey(Tema.gelap),
+      key: ValueKey((Tema.gelap, Bahasa.kini.value)),
       navigatorKey: _navigasi,
       builder: (context, anak) => ValueListenableBuilder(
         valueListenable: AturHuruf.nilai,

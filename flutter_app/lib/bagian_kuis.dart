@@ -1,13 +1,13 @@
 // Bagian tampilan yang dipakai semua layar Games Islami (src/kuis_dasar.js, kuis_rupa.js): panggung berwarna, gambar, soal, dan jawabannya.
 import 'dart:math';
 
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import 'gaya.dart' show atasKepala;
 import 'kebun.dart';
 import 'kuis.dart';
+import 'material.dart';
 import 'suara_kuis.dart';
 import 'tema.dart';
 

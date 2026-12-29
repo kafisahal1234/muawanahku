@@ -1,6 +1,5 @@
 // Silabus per mapel, kelas, dan semester: daftar, peta kelas, susun, ajukan, periksa, dan pilihan materi di Jurnal
 // (src/silabus.js). Tiap perubahan langsung tersimpan.
-import 'package:flutter/material.dart';
 
 import 'absen.dart';
 import 'alat_layar.dart';
@@ -10,6 +9,7 @@ import 'data_web.dart';
 import 'gaya.dart';
 import 'jejak.dart' show samaIsi;
 import 'kesantrian.dart' show bukaWa, waNomor;
+import 'material.dart';
 import 'silabus.dart';
 import 'tahfidz.dart' show idBaru;
 import 'tema.dart';

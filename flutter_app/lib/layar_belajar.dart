@@ -1,7 +1,6 @@
 // Tab Belajar dan layar topiknya di Games Islami (src/arena_belajar.js): materi, video terkait, dan lembar kerja yang dikerjakan di HP.
 import 'dart:math';
 
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'adegan.dart';
@@ -15,6 +14,7 @@ import 'layar_cetak.dart';
 import 'layar_kuis.dart';
 import 'layar_permainan.dart' show gayaAyatMain;
 import 'layar_petualang.dart' show Pemandu, mainkanLangkah, pengingatSingkat;
+import 'material.dart';
 import 'petualang.dart';
 import 'suara_kuis.dart';
 import 'tema.dart';

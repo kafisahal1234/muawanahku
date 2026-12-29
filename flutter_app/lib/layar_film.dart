@@ -2,8 +2,6 @@
 import 'dart:async';
 import 'dart:math';
 
-import 'package:flutter/material.dart';
-
 import 'alat_layar.dart';
 import 'bagian.dart';
 import 'bagian_kuis.dart';
@@ -17,6 +15,7 @@ import 'layar_gi.dart' show ketGi, PilihGi, jajarGi;
 import 'layar_kuis.dart';
 import 'layar_petualang.dart' show mainkanLangkah, pengingatSingkat;
 import 'layar_video.dart';
+import 'material.dart';
 import 'suara_kuis.dart';
 import 'tema.dart';
 

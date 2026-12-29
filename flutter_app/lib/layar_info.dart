@@ -2,7 +2,6 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
@@ -16,6 +15,7 @@ import 'kesantrian.dart' show bukaWa, waNomor;
 import 'layar_bap.dart' show gambarSimpan;
 import 'layar_profil.dart' show KotakCari;
 import 'layar_tahun.dart' show LayarArsip, LayarArsipRinci, bolehBacaArsip;
+import 'material.dart';
 import 'pilih_santri.dart';
 import 'tahfidz.dart' show idBaru;
 import 'tema.dart';

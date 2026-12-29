@@ -1,7 +1,6 @@
 // Data Master bagian tamu & aplikasi: poster tamu, slogan, daftar tamu, ulasan, data infaq, pantauan, riwayat perubahan,
 // dan laporan konten (src/beranda_atur.js, slogan.js, tamu_admin.js, ulasan.js, infaq_admin.js, pantauan_aplikasi.js, s_koreksi.js, lapor_isi.js).
 import 'package:cloud_firestore/cloud_firestore.dart' show FieldValue;
-import 'package:flutter/material.dart';
 
 import 'alat_layar.dart';
 import 'bagian.dart';
@@ -11,6 +10,7 @@ import 'infaq.dart' show rupiah;
 import 'infaq_kabar.dart' show LayarInfaqPakai;
 import 'kesantrian.dart' show bukaWa, waNomor;
 import 'layar_profil.dart';
+import 'material.dart';
 import 'riwayat.dart';
 import 'tahfidz.dart' show idBaru;
 import 'tema.dart';

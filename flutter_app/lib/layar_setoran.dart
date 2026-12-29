@@ -1,11 +1,11 @@
 // Ziyadah, murojaah, manzil, dan tasmi', susunannya mengikuti src/s_tahfidz.js. Koreksi tetap lewat web.
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'absen.dart';
 import 'data.dart';
 import 'gaya.dart';
 import 'layar_koreksi.dart';
+import 'material.dart';
 import 'rencana.dart';
 import 'tahfidz.dart';
 import 'waktu.dart';

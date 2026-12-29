@@ -1,5 +1,4 @@
 // Riwayat & koreksi tiap menu: daftar yang sudah diinput, ubah, hapus, dan jejak perubahannya (src/s_koreksi.js, src/jejak.js).
-import 'package:flutter/material.dart';
 
 import 'absen.dart';
 import 'alat_layar.dart';
@@ -15,6 +14,7 @@ import 'layar_mutabaah.dart';
 import 'layar_nilai.dart';
 import 'layar_setoran.dart';
 import 'layar_tahsin.dart';
+import 'material.dart';
 import 'tema.dart';
 
 typedef Entri = ({String judul, String det, IconData ikon});

@@ -1,5 +1,4 @@
 // Aplikasi dibuka tanpa akun (src/publik.js): Beranda, Al-Qur'an, Kabar, Pondok, dan Pengaturan. Masuk wali atau ustadz lewat tab Pondok.
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -37,6 +36,8 @@ import 'layar_suara.dart' show MurottalKecil;
 import 'layar_tafsir.dart';
 import 'layar_tajwid.dart';
 import 'layar_video.dart';
+import 'lembar_bahasa.dart';
+import 'material.dart';
 import 'menu.dart';
 import 'poster.dart';
 import 'poster_tamu.dart';
@@ -421,6 +422,7 @@ class _LayarUtamaTamuState extends State<LayarUtamaTamu> {
           Kartu(judul: 'Umum', anak: [
             b(Icons.dark_mode_outlined, 'Tampilan', _tema, pilihanTema.firstWhere((x) => x.$1 == Tema.pilihan.value, orElse: () => pilihanTema.first).$3),
             ValueListenableBuilder(valueListenable: AturHuruf.nilai, builder: (_, v, __) => b(Icons.format_size, 'Ukuran huruf', _huruf, ukuranHuruf.firstWhere((u) => u.$1 == v, orElse: () => ukuranHuruf.first).$2)),
+            b(Icons.language, 'Bahasa', () => lembarBahasa(context, 'Pengaturan'), namaBahasa()),
             b(Icons.grid_view_outlined, 'Susunan menu Beranda', _atur),
             b(Icons.bookmark_outline, 'Ayat yang disimpan', () => buka<void>(context, const LayarAyatTersimpan())),
           ]),

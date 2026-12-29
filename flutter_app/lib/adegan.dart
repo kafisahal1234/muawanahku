@@ -3,11 +3,11 @@
 import 'dart:io';
 import 'dart:math';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import 'bagian_kuis.dart' show Gb;
 import 'berkas.dart';
+import 'material.dart';
 import 'tema.dart';
 
 /// Gambar webp dari situs pondok.

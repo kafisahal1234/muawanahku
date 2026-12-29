@@ -3,8 +3,6 @@
 import 'dart:math';
 import 'dart:ui' as ui;
 
-import 'package:flutter/material.dart';
-
 import 'adegan.dart';
 import 'bagian_kuis.dart';
 import 'berkas.dart';
@@ -14,6 +12,7 @@ import 'karya.dart';
 import 'kuis.dart';
 import 'layar_gi.dart';
 import 'lukisan.dart';
+import 'material.dart';
 import 'suara_kuis.dart';
 import 'tema.dart';
 

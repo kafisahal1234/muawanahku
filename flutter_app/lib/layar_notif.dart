@@ -2,8 +2,6 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
-
 import 'alat_layar.dart';
 import 'bagian.dart';
 import 'data.dart';
@@ -25,6 +23,7 @@ import 'layar_santri.dart' show LayarSantri;
 import 'layar_saran.dart';
 import 'layar_situs.dart' show LayarLaporanKonten, LayarPantauanAplikasi;
 import 'layar_wali.dart' show LayarHafalanAnanda, LayarIzinWali, LayarRingkasBulan, LayarSaran, LayarSurveiIsi;
+import 'material.dart';
 import 'tema.dart';
 
 abstract final class Kotak {

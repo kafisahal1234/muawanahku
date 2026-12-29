@@ -3,14 +3,13 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
-
 import 'alat_layar.dart';
 import 'bagian.dart';
 import 'coretan_kitab.dart';
 import 'layar_baca_kitab.dart';
 import 'layar_kitab.dart';
 import 'maktabah.dart';
+import 'material.dart';
 import 'quran.dart' show WarnaQuran;
 
 const pilihanTarget = [1, 2, 3, 5];

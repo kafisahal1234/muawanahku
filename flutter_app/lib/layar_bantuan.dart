@@ -1,5 +1,4 @@
 // Bantuan, panduan, yang baru, kebijakan privasi, dan tentang aplikasi (src/s_system.js, petunjuk.js, panduan.js, yangbaru.js).
-import 'package:flutter/material.dart';
 
 import 'alat_layar.dart';
 import 'berkas.dart';
@@ -9,6 +8,7 @@ import 'gaya.dart';
 import 'kesantrian.dart' show bukaWa, waNomor;
 import 'layar_akun.dart' show versiHp;
 import 'layar_situs.dart' show DaftarSekali;
+import 'material.dart';
 import 'tema.dart';
 
 const _tim = 'Tim IT Pondok', _namaTim = 'Ust. M. Kafi Sahal Muhtar, S.Pd';

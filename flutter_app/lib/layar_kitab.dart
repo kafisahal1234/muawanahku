@@ -1,8 +1,6 @@
 // Perpustakaan kitab pondok: rak per bidang, semua kitab dengan saringan, pengarang, info kitab, dan laporan salah ketik.
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
-
 import 'alat_layar.dart';
 import 'bagian.dart';
 import 'data.dart' show Data, Simpan, Toko, Dok;
@@ -12,6 +10,7 @@ import 'layar_dzikir.dart';
 import 'layar_quran.dart';
 import 'layar_tafsir.dart';
 import 'maktabah.dart';
+import 'material.dart';
 import 'quran.dart' show WarnaQuran;
 import 'tema.dart';
 import 'terkait.dart';

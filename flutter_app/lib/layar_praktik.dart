@@ -2,8 +2,6 @@
 // Langkahnya dari Safinatun Najah: fasal 6, 16, 24, dan 54.
 import 'dart:async';
 
-import 'package:flutter/material.dart';
-
 import 'adegan.dart';
 import 'alat_layar.dart';
 import 'bagian_kuis.dart';
@@ -13,6 +11,7 @@ import 'layar_baca_kitab.dart';
 import 'layar_kuis.dart';
 import 'layar_permainan.dart' show Goyang, bukaPermainan, gayaAyatMain;
 import 'layar_petualang.dart' show Pemandu, pengingatSingkat;
+import 'material.dart';
 import 'permainan.dart';
 import 'petualang.dart';
 import 'suara_kuis.dart';

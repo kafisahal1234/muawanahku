@@ -1,5 +1,4 @@
 // Layar Al-Qur'an: daftar surah, juz, riwayat, ayat tersimpan, pencarian, dan pengaturan (isi sama dengan src/quran.js).
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'alat_layar.dart';
@@ -9,6 +8,7 @@ import 'layar_baca_quran.dart';
 import 'layar_suara.dart';
 import 'layar_tafsir.dart';
 import 'layar_tajwid_panduan.dart';
+import 'material.dart';
 import 'murottal.dart';
 import 'quran.dart';
 import 'quran_meta.dart';

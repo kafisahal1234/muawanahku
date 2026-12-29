@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -55,6 +54,7 @@ import 'layar_tafsir.dart';
 import 'layar_tahsin.dart';
 import 'layar_yayasan.dart';
 import 'lembar_absen.dart';
+import 'material.dart';
 import 'tema.dart';
 import 'menu.dart';
 

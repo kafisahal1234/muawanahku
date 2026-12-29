@@ -1,9 +1,9 @@
 // Gambar Games Islami (src/kebun.js, kuis_papan.js, arena_tangga.js): tiap tema satu tanaman yang disebut dalam Al-Qur'an.
 // Satu level lulus = satu dahan tumbuh, satu bintang = satu buah di dahan itu. Semua gambar buatan sendiri.
-import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import 'kuis.dart';
+import 'material.dart';
 import 'tema.dart';
 
 /// (nama tanaman, surah, ayat, keterangan ayat)

@@ -6,11 +6,11 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import 'karya.dart';
 import 'kuis.dart';
+import 'material.dart';
 
 const sisiLukis = 720.0;
 const _kotak = Rect.fromLTWH(0, 0, sisiLukis, sisiLukis);

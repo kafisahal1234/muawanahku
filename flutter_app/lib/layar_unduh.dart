@@ -1,5 +1,4 @@
 // Unduh data ke Excel untuk Admin, Mudir, dan Wadir (UnduhData di src/excel.js). Tidak pernah memuat kata sandi atau kode masuk wali.
-import 'package:flutter/material.dart';
 
 import 'alat_layar.dart';
 import 'bagian.dart';
@@ -8,6 +7,7 @@ import 'data_web.dart';
 import 'gaya.dart';
 import 'layar_profil.dart' show biodata;
 import 'layar_situs.dart' show bolehLihatJejak, namaBidangJejak;
+import 'material.dart';
 import 'panel.dart';
 import 'riwayat.dart' show bacaBeda, namaPelaku;
 import 'beranda.dart' show pondokSantri;

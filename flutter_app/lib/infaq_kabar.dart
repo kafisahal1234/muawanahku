@@ -1,6 +1,5 @@
 // Halaman pembuka Infaq, Kabar Terbaru (laporan per bulan dan pemakaian dana), dan catatan pemakaian oleh Admin
 // (src/infaq.js dan src/infaq_kabar.js). mk_infaqPakai/<id> {judul, ket, tgl, butir [{n, jml}], ts}.
-import 'package:flutter/material.dart';
 
 import 'alat_layar.dart';
 import 'bagian.dart';
@@ -9,6 +8,7 @@ import 'gaya.dart';
 import 'hp.dart';
 import 'infaq.dart';
 import 'layar_profil.dart' show inisial;
+import 'material.dart';
 import 'tahfidz.dart' show idBaru;
 import 'tema.dart';
 

@@ -1,6 +1,7 @@
 // Bertanya dengan suara: ucapan tampil saat itu juga, diperiksa dulu, baru ditanyakan (src/suara_tanya.js).
-import 'package:flutter/material.dart';
 import 'package:speech_to_text/speech_to_text.dart';
+
+import 'material.dart';
 
 const _papan = 'Anda juga bisa memakai tombol mic di papan ketik HP: ketuk kolom pertanyaan, lalu tekan gambar mic di papan ketik.';
 const _sebab = {

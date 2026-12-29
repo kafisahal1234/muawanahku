@@ -1,7 +1,6 @@
 // Jadwal Sholat lengkap: hitung mundur, jadwal per tanggal, pilihan lokasi, dan pengingat masuk waktu (isi sama dengan web).
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:geolocator/geolocator.dart';
 
@@ -11,6 +10,7 @@ import 'data.dart';
 import 'gaya.dart';
 import 'hp.dart';
 import 'kartu_sholat.dart' show sisaTeks;
+import 'material.dart';
 import 'tema.dart';
 import 'waktu.dart';
 

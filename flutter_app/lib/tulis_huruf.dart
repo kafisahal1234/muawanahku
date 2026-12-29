@@ -3,9 +3,9 @@ import 'dart:math';
 import 'dart:ui' as ui;
 
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
 
 import 'karya.dart' show gambarkan;
+import 'material.dart';
 import 'suara_kuis.dart';
 import 'tema.dart';
 

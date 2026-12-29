@@ -2,8 +2,6 @@
 // ranking prestasi, dan izin guru (src/s_kurikulum.js, src/silabus.js, src/ranking.js, src/pengganti.js).
 import 'dart:math';
 
-import 'package:flutter/material.dart';
-
 import 'alat_layar.dart';
 import 'bagian.dart';
 import 'data.dart';
@@ -16,6 +14,7 @@ import 'layar_laporan.dart';
 import 'layar_nilai.dart';
 import 'layar_rekap.dart';
 import 'layar_silabus.dart';
+import 'material.dart';
 import 'panel.dart';
 import 'pilih_santri.dart';
 import 'riwayat.dart';

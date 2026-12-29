@@ -1,8 +1,6 @@
 // Dua menu Asrama Saya: Biodata Santri (BiodataAsrama di src/s_profil.js) dan Kirim ringkasan ke wali (KirimRingkas di src/ringkas_bulan.js).
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
-
 import 'akun_wali.dart';
 import 'alat_layar.dart';
 import 'bagian.dart';
@@ -13,6 +11,7 @@ import 'hp.dart';
 import 'kesantrian.dart' show bukaWa, panggilan, salamWali, waNomor;
 import 'layar_profil.dart' show FotoAkun, KotakCari;
 import 'layar_wali.dart' show LayarBiodataAnanda, RingkasWali, bulanLalu, isiBiodata, jumlahBiodata, kolAnanda, ringkasWali;
+import 'material.dart';
 import 'tema.dart';
 
 const _tanpaAsrama = [Keadaan('Akun ini belum memegang asrama.')];

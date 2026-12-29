@@ -4,7 +4,6 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import 'bagian_kuis.dart';
@@ -12,6 +11,7 @@ import 'hp.dart';
 import 'kebun.dart';
 import 'kuis.dart';
 import 'layar_kuis.dart';
+import 'material.dart';
 import 'suara_kuis.dart';
 import 'tema.dart';
 

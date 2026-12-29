@@ -1,11 +1,11 @@
 // Menu Tahfidz dan Absen Halaqah, susunannya mengikuti src/s_tahfidz.js.
-import 'package:flutter/material.dart';
 
 import 'absen.dart';
 import 'bagian.dart';
 import 'data.dart';
 import 'gaya.dart';
 import 'layar_setoran.dart';
+import 'material.dart';
 import 'waktu.dart';
 import 'layar_izin_guru.dart';
 import 'layar_rekap.dart';

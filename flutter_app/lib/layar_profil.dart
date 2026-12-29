@@ -1,7 +1,6 @@
 // Daftar akun, Tim, dan profil ustadz/santri (src/s_akun.js). Hanya lihat; mengubah data lewat Data Master.
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
 import 'akun_wali.dart';
@@ -14,6 +13,7 @@ import 'gaya.dart';
 import 'kesantrian.dart' show bukaWa, waNomor;
 import 'layar_kurikulum.dart' show tingkatKelas;
 import 'layar_santri.dart';
+import 'material.dart';
 import 'tema.dart';
 
 const kolInduk2 = ['santriEdit', 'staffEdit', 'halaqahEdit', 'asramaEdit'];

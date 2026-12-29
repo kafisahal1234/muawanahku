@@ -1,6 +1,5 @@
 // Blok evaluasi (dipakai Laporan Berkala dan semua layar Rekap), status tindak lanjut, dan layar Laporan
 // (src/s_laporan.js, src/tindak_lanjut.js).
-import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'alat_layar.dart';
@@ -12,6 +11,7 @@ import 'kesantrian.dart' show aksesBap;
 import 'laporan.dart';
 import 'layar_kesantrian.dart' show LayarHistoriSantri;
 import 'layar_rapat.dart';
+import 'material.dart';
 import 'pilih_santri.dart' show IsianPilihan;
 import 'sehat.dart' show peranSehat;
 import 'tema.dart';

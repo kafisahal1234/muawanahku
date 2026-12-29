@@ -1,11 +1,11 @@
 // Kerangka dan alat bersama untuk layar menu: memuat data hidup, pilihan, isian, angka, dan simpan.
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'bagian.dart';
 import 'data.dart';
 import 'gaya.dart';
+import 'material.dart';
 import 'tema.dart';
 
 /// Layar yang membaca koleksi [kol] lalu mengikuti perubahannya. [isi] dipanggil lagi setiap data berubah.

@@ -2,8 +2,7 @@
 // longgar diratakan dengan memanjangkan sambungan huruf (kasyidah). Aturannya sama dengan src/quran.js; teks ayat tidak diubah.
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
-
+import 'material.dart';
 import 'murottal.dart';
 import 'quran.dart';
 import 'quran_meta.dart';

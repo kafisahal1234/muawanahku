@@ -1,0 +1,1202 @@
+{
+"Tampilan": [
+"Display",
+"العرض"
+],
+"Ukuran huruf": [
+"Text size",
+"حجم الخط"
+],
+"Ukuran bawaan": [
+"Default size",
+"الحجم الافتراضي"
+],
+"Huruf sedikit lebih besar": [
+"Slightly larger text",
+"خط أكبر قليلًا"
+],
+"Paling mudah dibaca": [
+"Easiest to read",
+"الأسهل قراءة"
+],
+"Normal": [
+"Normal",
+"عادي"
+],
+"Besar": [
+"Large",
+"كبير"
+],
+"Sangat besar": [
+"Extra large",
+"كبير جدًا"
+],
+"Tampilan gelap": [
+"Dark display",
+"عرض داكن"
+],
+"Tampilan terang": [
+"Light display",
+"عرض فاتح"
+],
+"Berlaku di HP ini saja.": [
+"Applies to this phone only.",
+"يسري على هذا الهاتف فقط."
+],
+"Lengkapi biodata dan foto profil": [
+"Complete your bio and profile photo",
+"أكمل بياناتك وصورتك"
+],
+"Biodata dan foto profil": [
+"Bio and profile photo",
+"البيانات والصورة الشخصية"
+],
+"Biodata ananda": [
+"Your child's bio",
+"بيانات ابنكم"
+],
+"Username dan kata sandi": [
+"Username and password",
+"اسم المستخدم وكلمة المرور"
+],
+"Dengan wajah atau sidik jari": [
+"With face or fingerprint",
+"بالوجه أو البصمة"
+],
+"Pengingat dan info dari pondok": [
+"Reminders and news from the pondok",
+"تذكيرات وأخبار من المعهد"
+],
+"Pengingat dan info terbaru": [
+"Reminders and latest news",
+"التذكيرات وآخر الأخبار"
+],
+"Dibaca langsung oleh Mudir dan Admin": [
+"Read directly by the Mudir and Admin",
+"يقرؤها المدير والمشرف مباشرة"
+],
+"Absen, setoran, dan catatan yang Anda input": [
+"Attendance, deposits, and notes you entered",
+"الحضور والتسميع والملاحظات التي أدخلتها"
+],
+"Dipakai otomatis di rapor dan surat": [
+"Used automatically in reports and letters",
+"يُستخدم تلقائيًا في الشهادات والخطابات"
+],
+"Sembunyikan dari wali": [
+"Hide from guardians",
+"إخفاء عن أولياء الأمور"
+],
+"Akun yang disembunyikan": [
+"Hidden accounts",
+"الحسابات المخفية"
+],
+"Riwayat perubahan": [
+"Change history",
+"سجل التغييرات"
+],
+"Aturan dan informasi untuk santri": [
+"Rules and information for students",
+"لوائح ومعلومات للطلاب"
+],
+"Aturan, SOP, dan informasi pondok": [
+"Rules, SOPs, and pondok information",
+"اللوائح والإجراءات ومعلومات المعهد"
+],
+"Kontak Tim IT dan pertanyaan umum": [
+"IT team contact and FAQ",
+"التواصل مع فريق التقنية والأسئلة الشائعة"
+],
+"Untuk masuk lagi, Anda perlu kata sandi.": [
+"You will need your password to sign in again.",
+"ستحتاج إلى كلمة المرور للدخول مجددًا."
+],
+"Ganti akun": [
+"Switch account",
+"تبديل الحساب"
+],
+"Lanjut tanpa akun": [
+"Continue without an account",
+"المتابعة دون حساب"
+],
+"Masuk aplikasi": [
+"Sign in",
+"تسجيل الدخول"
+],
+"Lihat kata sandi": [
+"Show password",
+"إظهار كلمة المرور"
+],
+"Sembunyikan kata sandi": [
+"Hide password",
+"إخفاء كلمة المرور"
+],
+"Batal mengubah": [
+"Discard changes",
+"إلغاء التعديل"
+],
+"Buat": [
+"Create",
+"إنشاء"
+],
+"Edit": [
+"Edit",
+"تعديل"
+],
+"Kirim bukti": [
+"Send proof",
+"إرسال الإثبات"
+],
+"Kirim gambar": [
+"Send image",
+"إرسال الصورة"
+],
+"Kirim ke WhatsApp": [
+"Send to WhatsApp",
+"إرسال إلى واتساب"
+],
+"Kirim ke wali": [
+"Send to guardian",
+"إرسال إلى ولي الأمر"
+],
+"Kirim laporan": [
+"Send report",
+"إرسال البلاغ"
+],
+"Kirim penilaian": [
+"Send rating",
+"إرسال التقييم"
+],
+"Kabari lewat WhatsApp": [
+"Notify via WhatsApp",
+"إبلاغ عبر واتساب"
+],
+"Laporkan": [
+"Report",
+"إبلاغ"
+],
+"Bagikan ayat": [
+"Share verse",
+"مشاركة الآية"
+],
+"Bagikan doa": [
+"Share supplication",
+"مشاركة الدعاء"
+],
+"Bagikan kalam": [
+"Share saying",
+"مشاركة الحكمة"
+],
+"Bagikan kabar": [
+"Share post",
+"مشاركة الخبر"
+],
+"Buka lagi": [
+"Reopen",
+"إعادة الفتح"
+],
+"Buka tautan": [
+"Open link",
+"فتح الرابط"
+],
+"Hapus kabar ini?": [
+"Delete this post?",
+"حذف هذا الخبر؟"
+],
+"Hapus komentar ini?": [
+"Delete this comment?",
+"حذف هذا التعليق؟"
+],
+"Hapus materi": [
+"Delete material",
+"حذف المادة"
+],
+"Hapus pencarian": [
+"Clear search",
+"مسح البحث"
+],
+"Hapus riwayat": [
+"Clear history",
+"مسح السجل"
+],
+"Hapus story": [
+"Delete story",
+"حذف القصة"
+],
+"Yakin hapus?": [
+"Delete for sure?",
+"هل تؤكد الحذف؟"
+],
+"Ya, lewati dulu": [
+"Yes, skip for now",
+"نعم، تخطَّ الآن"
+],
+"Pilih foto": [
+"Choose photo",
+"اختر صورة"
+],
+"Pilih tanggal": [
+"Choose date",
+"اختر التاريخ"
+],
+"Periksa": [
+"Check",
+"تحقق"
+],
+"Perbesar": [
+"Zoom in",
+"تكبير"
+],
+"Perkecil": [
+"Zoom out",
+"تصغير"
+],
+"Reset": [
+"Reset",
+"إعادة ضبط"
+],
+"Reset kata sandi?": [
+"Reset the password?",
+"إعادة تعيين كلمة المرور؟"
+],
+"Simpan catatan": [
+"Save note",
+"حفظ الملاحظة"
+],
+"Simpan jawaban": [
+"Save answer",
+"حفظ الجواب"
+],
+"Simpan ke Sorotan": [
+"Save to Highlights",
+"حفظ في المختارات"
+],
+"Disimpan di HP": [
+"Saved on this phone",
+"حُفظ في الهاتف"
+],
+"Hapus dari simpanan": [
+"Remove from saved",
+"إزالة من المحفوظات"
+],
+"Suka": [
+"Like",
+"إعجاب"
+],
+"Batal suka": [
+"Unlike",
+"إلغاء الإعجاب"
+],
+"Komentar": [
+"Comment",
+"تعليق"
+],
+"Tambahkan komentar…": [
+"Add a comment…",
+"أضف تعليقًا…"
+],
+"Chat": [
+"Chat",
+"محادثة"
+],
+"Kabar Pondok": [
+"Pondok News",
+"أخبار المعهد"
+],
+"Kabar pondok": [
+"Pondok news",
+"أخبار المعهد"
+],
+"Kabar lainnya": [
+"More news",
+"أخبار أخرى"
+],
+"Semua kabar": [
+"All news",
+"كل الأخبار"
+],
+"Untuk Anda": [
+"For you",
+"لك"
+],
+"Sorotan": [
+"Highlights",
+"المختارات"
+],
+"Jadikan sorotan": [
+"Make a highlight",
+"إضافة إلى المختارات"
+],
+"Hapus dari sorotan": [
+"Remove from highlights",
+"إزالة من المختارات"
+],
+"Judul sorotan": [
+"Highlight title",
+"عنوان المختارة"
+],
+"Laporkan story": [
+"Report story",
+"الإبلاغ عن القصة"
+],
+"Belum ada yang melihat": [
+"No views yet",
+"لا مشاهدات بعد"
+],
+"Anda sudah melihat semua kabar": [
+"You are all caught up",
+"اطلعت على كل الأخبار"
+],
+"Posting foto atau album": [
+"Post a photo or album",
+"نشر صورة أو ألبوم"
+],
+"Sembunyikan akun ini": [
+"Hide this account",
+"إخفاء هذا الحساب"
+],
+"Akun ini tampil lagi": [
+"This account is visible again",
+"عاد الحساب للظهور"
+],
+"Fiqih & Kitab": [
+"Fiqh & Books",
+"الفقه والكتب"
+],
+"Tajwid & Iqra": [
+"Tajwid & Iqra",
+"التجويد وإقرأ"
+],
+"Tanya Kitab": [
+"Ask the Books",
+"اسأل الكتب"
+],
+"Dzikir": [
+"Dhikr",
+"الأذكار"
+],
+"Tasbih": [
+"Tasbih",
+"التسبيح"
+],
+"Jadwal Sholat": [
+"Prayer Times",
+"مواقيت الصلاة"
+],
+"Kajian": [
+"Studies",
+"الدروس"
+],
+"Kajian Islami": [
+"Islamic Studies",
+"الدروس الإسلامية"
+],
+"Kuis": [
+"Quiz",
+"مسابقة"
+],
+"Film": [
+"Films",
+"أفلام"
+],
+"Pasang Infaq": [
+"Set up Infaq",
+"إعداد الإنفاق"
+],
+"Data Alumni": [
+"Alumni Data",
+"بيانات الخريجين"
+],
+"Data Infaq": [
+"Infaq Data",
+"بيانات الإنفاق"
+],
+"Biodata Santri": [
+"Student Bios",
+"بيانات الطلاب"
+],
+"Aktivitas": [
+"Activity",
+"النشاط"
+],
+"Kesehatan": [
+"Health",
+"الصحة"
+],
+"Prestasi": [
+"Achievements",
+"الإنجازات"
+],
+"Pondok tahfidz modern di Metro, Lampung": [
+"A modern tahfidz boarding school in Metro, Lampung",
+"معهد حديث لتحفيظ القرآن في مترو، لامبونغ"
+],
+"Al-Qur'an dan ibadah": [
+"Qur'an and worship",
+"القرآن والعبادة"
+],
+"Film dan cerita": [
+"Films and stories",
+"أفلام وقصص"
+],
+"Gambar dan tulis": [
+"Draw and write",
+"ارسم واكتب"
+],
+"Lembar kerja": [
+"Worksheets",
+"أوراق عمل"
+],
+"Ayo main": [
+"Let's play",
+"هيا نلعب"
+],
+"Petualangan": [
+"Adventure",
+"مغامرة"
+],
+"Praktik ibadah": [
+"Worship practice",
+"تطبيق العبادة"
+],
+"Pilih permainannya.": [
+"Choose a game.",
+"اختر لعبة."
+],
+"Siap menjawab?": [
+"Ready to answer?",
+"مستعد للإجابة؟"
+],
+"Belajar sambil bermain.": [
+"Learn while playing.",
+"تعلَّم وأنت تلعب."
+],
+"Duduk yang nyaman, lalu pilih.": [
+"Sit comfortably, then choose.",
+"اجلس مرتاحًا ثم اختر."
+],
+"Mau membuat apa hari ini?": [
+"What shall we make today?",
+"ماذا سنصنع اليوم؟"
+],
+"Lihat dulu, lalu simpan jadi PDF.": [
+"Preview it, then save as PDF.",
+"عاينها ثم احفظها PDF."
+],
+"Kuis kilat": [
+"Speed quiz",
+"مسابقة سريعة"
+],
+"Jawab sebanyak mungkin": [
+"Answer as many as you can",
+"أجب بأكبر قدر ممكن"
+],
+"Sambung ayat": [
+"Continue the verse",
+"أكمل الآية"
+],
+"Nama pemain": [
+"Player name",
+"اسم اللاعب"
+],
+"Pilih permainan lain": [
+"Choose another game",
+"اختر لعبة أخرى"
+],
+"MasyaAllah, hebat!": [
+"MasyaAllah, great!",
+"ما شاء الله، رائع!"
+],
+"Lanjutkan menonton": [
+"Continue watching",
+"متابعة المشاهدة"
+],
+"Semua video": [
+"All videos",
+"كل المقاطع"
+],
+"Sudah ditonton": [
+"Watched",
+"تمت المشاهدة"
+],
+"Video berikutnya diputar otomatis": [
+"The next video plays automatically",
+"يُشغَّل المقطع التالي تلقائيًا"
+],
+"Tutup video": [
+"Close video",
+"إغلاق المقطع"
+],
+"Belum ada video.": [
+"No videos yet.",
+"لا توجد مقاطع بعد."
+],
+"Belum ada artikel.": [
+"No articles yet.",
+"لا توجد مقالات بعد."
+],
+"Riwayat membaca": [
+"Reading history",
+"سجل القراءة"
+],
+"Cari Ayat": [
+"Find Verse",
+"بحث عن آية"
+],
+"Cari Terjemah": [
+"Search Translation",
+"بحث في الترجمة"
+],
+"Cari nama surah": [
+"Search surah name",
+"ابحث باسم السورة"
+],
+"Cari juz": [
+"Search juz",
+"ابحث عن الجزء"
+],
+"Cari di Al-Qur'an": [
+"Search the Qur'an",
+"ابحث في القرآن"
+],
+"Ayat Tersimpan": [
+"Saved Verses",
+"الآيات المحفوظة"
+],
+"Ayat tersimpan": [
+"Saved verses",
+"الآيات المحفوظة"
+],
+"Ayat terakhir dibaca": [
+"Last verse read",
+"آخر آية قُرئت"
+],
+"Penanda terakhir dibaca": [
+"Last-read bookmark",
+"علامة آخر قراءة"
+],
+"Per halaman": [
+"By page",
+"حسب الصفحة"
+],
+"Baris per ayat": [
+"Line by verse",
+"سطر لكل آية"
+],
+"Dengarkan": [
+"Listen",
+"استمع"
+],
+"Dengar surah": [
+"Listen to a surah",
+"استمع إلى سورة"
+],
+"Suara murottal": [
+"Recitation audio",
+"تلاوة صوتية"
+],
+"Simpan suara di HP": [
+"Save audio on this phone",
+"حفظ الصوت في الهاتف"
+],
+"Ukuran huruf Arab": [
+"Arabic text size",
+"حجم الخط العربي"
+],
+"Ukuran teks Arab": [
+"Arabic text size",
+"حجم النص العربي"
+],
+"Tampilkan arti": [
+"Show meaning",
+"إظهار المعنى"
+],
+"Tampilkan latin": [
+"Show Latin script",
+"إظهار الحروف اللاتينية"
+],
+"Terjemah Kemenag": [
+"Kemenag translation",
+"ترجمة وزارة الشؤون الدينية"
+],
+"Terjemah & tafsir": [
+"Translation & tafsir",
+"الترجمة والتفسير"
+],
+"Tentang mushaf": [
+"About the mushaf",
+"عن المصحف"
+],
+"Baca kitabnya": [
+"Read the book",
+"اقرأ الكتاب"
+],
+"Teks kitab": [
+"Book text",
+"نص الكتاب"
+],
+"Dasarnya di kitab": [
+"Basis in the books",
+"الأصل في الكتب"
+],
+"Penjelasan di kitab lain": [
+"Explanations in other books",
+"شروح في كتب أخرى"
+],
+"Pendapat 4 mazhab": [
+"Views of the 4 schools",
+"آراء المذاهب الأربعة"
+],
+"Pertanyaan terkait": [
+"Related questions",
+"أسئلة ذات صلة"
+],
+"Pertanyaan saya": [
+"My questions",
+"أسئلتي"
+],
+"Tulis pertanyaan…": [
+"Write a question…",
+"اكتب سؤالًا…"
+],
+"Jawaban": [
+"Answer",
+"الجواب"
+],
+"Jawaban jadi PDF": [
+"Answer as PDF",
+"الجواب PDF"
+],
+"Bukan fatwa, catatannya di bawah.": [
+"Not a fatwa, see the note below.",
+"ليست فتوى، انظر الملاحظة أدناه."
+],
+"Soal tidak ditemukan.": [
+"Question not found.",
+"السؤال غير موجود."
+],
+"Topik": [
+"Topic",
+"الموضوع"
+],
+"Ulama berbeda pendapat": [
+"Scholars differ",
+"اختلف العلماء"
+],
+"Lokasi HP saat ini": [
+"Current phone location",
+"موقع الهاتف الحالي"
+],
+"Pakai lokasi HP": [
+"Use phone location",
+"استخدم موقع الهاتف"
+],
+"Ganti lokasi": [
+"Change location",
+"تغيير الموقع"
+],
+"Lokasi dan pengingat waktu sholat": [
+"Location and prayer reminders",
+"الموقع وتنبيهات الصلاة"
+],
+"Pengingat masuk waktu": [
+"Prayer time reminder",
+"تنبيه دخول الوقت"
+],
+"Tanggal Hijriah": [
+"Hijri date",
+"التاريخ الهجري"
+],
+"Getar": [
+"Vibrate",
+"اهتزاز"
+],
+"Subuh": [
+"Fajr",
+"الفجر"
+],
+"Zuhur": [
+"Dhuhr",
+"الظهر"
+],
+"Hari berikutnya": [
+"Next day",
+"اليوم التالي"
+],
+"Hari sebelumnya": [
+"Previous day",
+"اليوم السابق"
+],
+"Bulan depan": [
+"Next month",
+"الشهر القادم"
+],
+"Waktu": [
+"Time",
+"الوقت"
+],
+"Kota": [
+"City",
+"المدينة"
+],
+"Alamat": [
+"Address",
+"العنوان"
+],
+"Nomor HP": [
+"Phone number",
+"رقم الهاتف"
+],
+"Ayah": [
+"Father",
+"الأب"
+],
+"Bunda": [
+"Mother",
+"الأم"
+],
+"Pekerjaan ayah": [
+"Father's occupation",
+"مهنة الأب"
+],
+"Pekerjaan ibu": [
+"Mother's occupation",
+"مهنة الأم"
+],
+"Asal sekolah": [
+"Previous school",
+"المدرسة السابقة"
+],
+"Anak ke-": [
+"Birth order",
+"ترتيب الولادة"
+],
+"Tahun lulus": [
+"Graduation year",
+"سنة التخرج"
+],
+"Kosong": [
+"Empty",
+"فارغ"
+],
+"Diajukan": [
+"Submitted",
+"مُقدَّم"
+],
+"Revisi": [
+"Revision",
+"مراجعة"
+],
+"Belum dibaca": [
+"Unread",
+"غير مقروء"
+],
+"Dijawab": [
+"Answered",
+"أُجيب"
+],
+"Sudah dijawab": [
+"Answered",
+"أُجيب"
+],
+"Dikirim": [
+"Sent",
+"أُرسل"
+],
+"Dipilih": [
+"Selected",
+"مُختار"
+],
+"Belum dipilih": [
+"Not selected",
+"غير مُختار"
+],
+"Ditutup": [
+"Closed",
+"مغلق"
+],
+"Terbit": [
+"Published",
+"منشور"
+],
+"Kurang": [
+"Poor",
+"ضعيف"
+],
+"Sangat kurang": [
+"Very poor",
+"ضعيف جدًا"
+],
+"Lumayan": [
+"Fair",
+"مقبول"
+],
+"Bagus": [
+"Good",
+"جيد"
+],
+"Formulir": [
+"Form",
+"استمارة"
+],
+"Keperluan": [
+"Purpose",
+"الغرض"
+],
+"Kesalahan 30 hari terakhir": [
+"Mistakes in the last 30 days",
+"أخطاء آخر 30 يومًا"
+],
+"Alpa berturut-turut": [
+"Consecutive absences",
+"غياب متتابع"
+],
+"Absen & jurnal terisi": [
+"Attendance & journal filled",
+"الحضور والدفتر معبأان"
+],
+"Absen halaqah belum diisi": [
+"Halaqah attendance not filled",
+"حضور الحلقة غير معبأ"
+],
+"Halaqah pengganti": [
+"Substitute halaqah",
+"حلقة بديلة"
+],
+"Jadwal kelas hari ini": [
+"Today's class schedule",
+"جدول الفصل اليوم"
+],
+"Koreksi absen": [
+"Correct attendance",
+"تصحيح الحضور"
+],
+"Ubah jurnal": [
+"Edit journal",
+"تعديل الدفتر"
+],
+"Ubah rencana": [
+"Edit plan",
+"تعديل الخطة"
+],
+"Materi disimpan": [
+"Material saved",
+"حُفظت المادة"
+],
+"Materi ditambahkan": [
+"Material added",
+"أُضيفت المادة"
+],
+"Materi dihapus": [
+"Material deleted",
+"حُذفت المادة"
+],
+"Belum ada materi.": [
+"No material yet.",
+"لا توجد مادة بعد."
+],
+"Materi semester ini": [
+"This semester's material",
+"مواد هذا الفصل"
+],
+"Silabus diajukan": [
+"Syllabus submitted",
+"قُدِّم المنهج"
+],
+"Silabus disetujui": [
+"Syllabus approved",
+"اعتُمد المنهج"
+],
+"Nilai akhir": [
+"Final score",
+"الدرجة النهائية"
+],
+"Nilai Akhir per Mapel": [
+"Final Score per Subject",
+"الدرجة النهائية لكل مادة"
+],
+"Nilai belum lengkap": [
+"Scores incomplete",
+"الدرجات غير مكتملة"
+],
+"Nilai tiap butir": [
+"Score per item",
+"درجة كل بند"
+],
+"Tetap unduh": [
+"Download anyway",
+"التنزيل على أي حال"
+],
+"Unduh Word": [
+"Download Word",
+"تنزيل Word"
+],
+"Menyusun": [
+"Preparing",
+"جارٍ الإعداد"
+],
+"Menyusun lembar": [
+"Preparing the sheet",
+"جارٍ إعداد الورقة"
+],
+"Kertas A4, siap dicetak": [
+"A4 paper, ready to print",
+"ورق A4 جاهز للطباعة"
+],
+"Lihat dan unduh rapor A4": [
+"View and download the A4 report",
+"عرض الشهادة وتنزيلها"
+],
+"Lihat dan unduh surat izin": [
+"View and download the permit",
+"عرض تصريح الإذن وتنزيله"
+],
+"Cetak piagam khatam": [
+"Print khatam certificate",
+"طباعة شهادة الختم"
+],
+"Sertakan kunci jawaban": [
+"Include answer key",
+"إرفاق مفتاح الإجابة"
+],
+"Lembar kerja untuk dicetak": [
+"Printable worksheets",
+"أوراق عمل للطباعة"
+],
+"Laporan hasil belajar santri": [
+"Student learning report",
+"تقرير نتائج الطالب"
+],
+"Laporan tengah semester": [
+"Mid-semester report",
+"تقرير منتصف الفصل"
+],
+"Catatan untuk rapor": [
+"Note for the report",
+"ملاحظة للشهادة"
+],
+"D. Catatan wali asrama": [
+"D. Dorm supervisor's note",
+"د. ملاحظة مشرف السكن"
+],
+"B. Mata pelajaran": [
+"B. Subjects",
+"ب. المواد"
+],
+"A. Perkembangan tahfidz Al-Qur'an": [
+"A. Qur'an memorization progress",
+"أ. تقدم حفظ القرآن"
+],
+"C. Mutaba'ah ibadah dan adab": [
+"C. Worship and manners follow-up",
+"ج. متابعة العبادة والأدب"
+],
+"Prestasi semester ini": [
+"Achievements this semester",
+"إنجازات هذا الفصل"
+],
+"Posisi sekarang": [
+"Current position",
+"الموضع الحالي"
+],
+"Target semester ini": [
+"This semester's target",
+"هدف هذا الفصل"
+],
+"Selesai semester ini": [
+"Finished this semester",
+"أُنجز هذا الفصل"
+],
+"Setoran hafalan baru": [
+"New memorization deposit",
+"تسميع حفظ جديد"
+],
+"Hasil ujian tasmi'": [
+"Tasmi' exam results",
+"نتائج اختبار التسميع"
+],
+"Hafalan tengah semester": [
+"Mid-semester memorization",
+"حفظ منتصف الفصل"
+],
+"Ujian tahfidz": [
+"Tahfidz exam",
+"اختبار التحفيظ"
+],
+"Khatam": [
+"Completed",
+"خَتَم"
+],
+"Surat izin": [
+"Permit",
+"تصريح الإذن"
+],
+"Surat skorsing": [
+"Suspension letter",
+"خطاب الإيقاف"
+],
+"Riwayat izin": [
+"Permission history",
+"سجل الاستئذان"
+],
+"Masih izin": [
+"Still on leave",
+"لا يزال مستأذنًا"
+],
+"Belum kembali dari izin": [
+"Not yet back from leave",
+"لم يعد من الإذن"
+],
+"Pulang": [
+"Go home",
+"العودة للبيت"
+],
+"Jenguk": [
+"Visit",
+"زيارة"
+],
+"Tanggal kembali": [
+"Return date",
+"تاريخ العودة"
+],
+"Tanggal pulang atau keluar": [
+"Leave date",
+"تاريخ الخروج"
+],
+"Alasan (boleh kosong)": [
+"Reason (optional)",
+"السبب (اختياري)"
+],
+"Tanyakan ke wali lewat WhatsApp": [
+"Ask the guardian via WhatsApp",
+"اسأل ولي الأمر عبر واتساب"
+],
+"Pelanggaran hari ini": [
+"Violations today",
+"مخالفات اليوم"
+],
+"Semua absen dan jurnal lengkap": [
+"All attendance and journals complete",
+"كل الحضور والدفاتر مكتملة"
+],
+"Semua guru sudah absen": [
+"All teachers have checked in",
+"سجّل جميع المعلمين حضورهم"
+],
+"Semua kegiatan libur": [
+"All activities are off",
+"كل الأنشطة معطلة"
+],
+"Tidak ada pelajaran": [
+"No lessons",
+"لا دروس"
+],
+"Tidak ada halaqah": [
+"No halaqah",
+"لا حلقات"
+],
+"Tidak ada setoran": [
+"No deposits",
+"لا تسميع"
+],
+"Saran wali": [
+"Guardian suggestions",
+"اقتراحات الأولياء"
+],
+"Belum ada saran yang selesai.": [
+"No finished suggestions yet.",
+"لا اقتراحات منجزة بعد."
+],
+"Saran terkirim ke pimpinan pondok": [
+"Suggestion sent to the pondok leaders",
+"أُرسل الاقتراح إلى إدارة المعهد"
+],
+"Survei wali santri": [
+"Guardian survey",
+"استبيان أولياء الأمور"
+],
+"Buat survei": [
+"Create survey",
+"إنشاء استبيان"
+],
+"Tutup survei": [
+"Close survey",
+"إغلاق الاستبيان"
+],
+"Tambah pertanyaan": [
+"Add question",
+"إضافة سؤال"
+],
+"Jazakumullahu khairan": [
+"Jazakumullahu khairan",
+"جزاكم الله خيرًا"
+],
+"Isi judul dokumen.": [
+"Enter the document title.",
+"أدخل عنوان المستند."
+],
+"Dokumen disimpan": [
+"Document saved",
+"حُفظ المستند"
+],
+"Pengumuman dihapus": [
+"Announcement deleted",
+"حُذف الإعلان"
+],
+"Kirim pengumuman?": [
+"Send the announcement?",
+"إرسال الإعلان؟"
+],
+"Data dihapus. Tercatat di riwayat perubahan.": [
+"Data deleted. Recorded in the change history.",
+"حُذفت البيانات وسُجّل ذلك."
+],
+"Koreksi": [
+"Correction",
+"تصحيح"
+],
+"Riwayat data ini": [
+"History of this record",
+"سجل هذه البيانات"
+],
+"Foto profil tersimpan": [
+"Profile photo saved",
+"حُفظت الصورة الشخصية"
+],
+"Kunci MuawanahQu": [
+"MuawanahQu lock",
+"قفل MuawanahQu"
+],
+"MuawanahQu terkunci": [
+"MuawanahQu is locked",
+"MuawanahQu مقفل"
+],
+"Buka MuawanahQu": [
+"Open MuawanahQu",
+"افتح MuawanahQu"
+],
+"Keluar, masuk dengan kata sandi": [
+"Sign out and use your password",
+"الخروج والدخول بكلمة المرور"
+],
+"Tentang MuawanahQu": [
+"About MuawanahQu",
+"عن MuawanahQu"
+],
+"Tautan ini belum bisa dibuka.": [
+"This link cannot be opened yet.",
+"تعذر فتح هذا الرابط."
+],
+"Atur Menu Beranda": [
+"Arrange Home Menu",
+"ترتيب قائمة الرئيسية"
+],
+"Data belum bisa dimuat. Periksa internet lalu coba lagi.": [
+"Data could not be loaded. Check your internet and try again.",
+"تعذر تحميل البيانات. تحقق من الإنترنت وحاول مجددًا."
+],
+"Belum tersambung. Periksa internet lalu tarik lagi.": [
+"Not connected. Check your internet and pull again.",
+"غير متصل. تحقق من الإنترنت واسحب مجددًا."
+]
+}

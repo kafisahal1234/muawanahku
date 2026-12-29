@@ -1,6 +1,5 @@
 // Pantauan Santri untuk Mudir (src/s_pantauan.js): siapa yang di luar pondok, riwayat izin, dan pelanggaran.
 // Mudir hanya menerima rekapan pelanggaran, jadi rincian BAP tampil hanya bagi akun yang berhak membacanya.
-import 'package:flutter/material.dart';
 
 import 'alat_layar.dart';
 import 'bagian.dart';
@@ -8,6 +7,7 @@ import 'data.dart';
 import 'gaya.dart';
 import 'kesantrian.dart';
 import 'layar_kesantrian.dart' show LayarIzinSantri;
+import 'material.dart';
 import 'panel.dart';
 import 'sehat.dart' show bapRentang;
 import 'tema.dart';

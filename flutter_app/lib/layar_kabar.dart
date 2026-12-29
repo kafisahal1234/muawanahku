@@ -2,7 +2,6 @@
 import 'dart:io';
 
 import 'package:flutter/foundation.dart' show consolidateHttpClientResponseBytes;
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
@@ -18,6 +17,7 @@ import 'layar_buat_story.dart';
 import 'layar_profil.dart' show FotoAkun, KotakCari, LayarProfilSantri, LayarProfilStaf;
 import 'layar_situs.dart' show LayarLaporanKonten, waktuRelatif;
 import 'layar_story.dart';
+import 'material.dart';
 import 'poster.dart';
 import 'tema.dart';
 

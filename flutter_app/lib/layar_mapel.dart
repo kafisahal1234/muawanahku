@@ -1,5 +1,4 @@
 // Menu Mapel: absen kelas dan jurnal mengajar (src/s_mapel.js).
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'absen.dart';
@@ -13,6 +12,7 @@ import 'layar_izin_guru.dart';
 import 'layar_nilai.dart';
 import 'layar_rekap.dart';
 import 'layar_silabus.dart';
+import 'material.dart';
 import 'silabus.dart';
 import 'lembar_absen.dart';
 import 'mutabaah.dart';
