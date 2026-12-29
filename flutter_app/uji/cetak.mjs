@@ -28,8 +28,9 @@ export async function cetak() {
   const dasar = { bundle: true, minify: true, format: "iife", charset: "utf8", target: "es2019", write: false, logLevel: "error", absWorkingDir: akar };
   const saring = new RegExp(`[\\\\/]src[\\\\/](${Object.keys(sulih).map(x => x.slice(0, -3)).join("|")})\\.js$`);
   const bundel = async (asal, lain = {}) => (await esbuild.build({ ...dasar, entryPoints: [path.join(akar, asal)], ...lain })).outputFiles[0].text;
+  const adegan = path.join(akar, "aset_adegan"), muka = Object.fromEntries(fs.readdirSync(adegan).filter(n => /^muka_.*\.json$/.test(n)).sort().map(n => [n.slice(5, -5), JSON.parse(fs.readFileSync(path.join(adegan, n), "utf8"))])); // letak wajah, sama dengan build.py
   const layar = asal => bundel(asal, {
-    define: { __PAKET__: JSON.stringify({ dok: "dok.js", poster: "poster.js", kuis: "kuis.js" }), __BUILD__: '"hp"', __ASETV__: '""', __SUARAV__: '""', __ADEGANV__: '""' },
+    define: { __PAKET__: JSON.stringify({ dok: "dok.js", poster: "poster.js", kuis: "kuis.js" }), __BUILD__: '"hp"', __ASETV__: '""', __SUARAV__: '""', __ADEGANV__: '""', __MUKA__: JSON.stringify(muka) },
     plugins: [{ name: "sulih", setup(b) { b.onLoad({ filter: saring }, a => ({ contents: sulih[path.basename(a.path)](fs.readFileSync(a.path, "utf8")), loader: "js" })); } }],
   });
   // tiap paket dibuka ke folder yang sama di HP; "cetak-pdf" dipakai bersama

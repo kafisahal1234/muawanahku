@@ -1,4 +1,5 @@
 // Membaca PDF di aplikasi HP (dokumen Info Pondok, kitab berupa foto): halaman digambar satu per satu saat mendekati layar, seperti HalamanPdf di src/dokumen.js.
+import "./tambal.js";
 import * as pekerja from "../../../vendor/pdf.worker.min.mjs";
 import { getDocument } from "../../../vendor/pdf.min.mjs";
 globalThis.pdfjsWorker = pekerja; // bekerja di halaman ini juga: berkas lokal di HP tidak boleh membuka worker terpisah

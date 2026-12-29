@@ -521,7 +521,9 @@ void main() {
       await tunggu(t, find.text('Belum ada izin.'));
       final daftarIzin = find.descendant(of: find.byKey(const Key('izin-daftar')), matching: find.byType(Scrollable)).first;
       Future<void> simpanIzin(String alasan) async {
-        await t.enterText(find.byKey(const Key('izin-alasan')), alasan);
+        // langsung ke kotaknya: papan ketik HP tiruan kadang mengembalikan tulisan lama
+        t.widget<TextField>(find.byKey(const Key('izin-alasan'))).controller!.text = alasan;
+        await t.pump(const Duration(milliseconds: 200));
         FocusManager.instance.primaryFocus?.unfocus();
         await t.pump(const Duration(milliseconds: 600));
         await t.scrollUntilVisible(find.byKey(const Key('izin-simpan')), 200, scrollable: daftarIzin);
