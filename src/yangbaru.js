@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v23.1", tgl: "29 Des 2026", penting: false,
+    staf: ["Tampilan tamu berganti: tab bawahnya Beranda, Al-Qur'an, Kabar, Pondok, dan Akun. Semua menu umum langsung terlihat di Beranda, dan tombol masuk untuk ustadz dan wali ada di tab Pondok."],
+    wali: ["Halaman depan sebelum masuk berganti tampilan. Untuk masuk ke akun, buka tab Pondok lalu ketuk Masuk Wali / Ustadz."] },
   { v: "v22.10", tgl: "29 Des 2026", penting: true,
     staf: ["Masuk dengan Google tidak diwajibkan. Username dan kata sandi dari pondok tetap bisa dipakai, dan tamu langsung masuk ke Beranda. Google tinggal pilihan bagi yang ingin lebih praktis."],
     wali: ["Masuk dengan Google tidak diwajibkan. Ayah/Bunda tetap bisa memakai username dan kata sandi dari pondok."] },

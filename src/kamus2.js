@@ -8191,4 +8191,9 @@ export const KAMUS2 = {
 "Buka": ["Open", "فتح"],
 "Semua tugas beres": ["All tasks done", "اكتملت كل المهام"],
 "Ketuk hanya santri yang tidak hadir": ["Tap only the students who are absent", "اضغط على الطلاب الغائبين فقط"],
+"Cari surah, doa, kitab, atau pertanyaan": ["Search surahs, prayers, books, or questions", "ابحث عن سورة أو دعاء أو كتاب أو سؤال"],
+"Masuk Wali / Ustadz": ["Parent / teacher sign in", "دخول ولي الأمر / الأستاذ"],
+"Wali santri atau ustadz?": ["Parent or teacher?", "ولي أمر أم أستاذ؟"],
+"Akun Anda": ["Your account", "حسابك"],
+"Pengaturan untuk HP ini": ["Settings for this device", "إعدادات هذا الجهاز"],
 };
