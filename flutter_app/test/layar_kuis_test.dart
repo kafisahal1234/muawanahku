@@ -84,7 +84,7 @@ void main() {
     expect(find.text('Siapa yang mau main hari ini?'), findsOneWidget);
     await ketuk(t, find.byKey(const Key('mode-remaja')));
     expect(MainKuis.mode, 'remaja');
-    expect(find.byKey(const Key('kuis-lanjutkan')), findsOneWidget);
+    expect(find.byKey(const Key('pintu-tangga')), findsOneWidget);
     await ketuk(t, find.byKey(const Key('kuis-tab-tugas')));
     expect(find.text('Penuhi guci madu'), findsOneWidget);
     await ketuk(t, find.byKey(const Key('kuis-tab-juara')));

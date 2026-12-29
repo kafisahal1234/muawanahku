@@ -5,6 +5,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
+import 'karya.dart' show gambarkan;
 import 'suara_kuis.dart';
 import 'tema.dart';
 
@@ -74,11 +75,12 @@ class _Huruf {
 }
 
 class BidangTulis extends StatefulWidget {
-  const BidangTulis({super.key, required this.teks, this.latin = false, this.sudah = false, required this.selesai, this.muncul});
+  const BidangTulis({super.key, required this.teks, this.latin = false, this.sudah = false, required this.selesai, this.muncul, this.jadi});
   final String teks;
   final bool latin, sudah;
   final VoidCallback selesai;
   final Widget? muncul; // gambar yang tampil sesudah selesai
+  final void Function(ui.Image)? jadi; // hasil tulisannya sebagai gambar
 
   @override
   State<BidangTulis> createState() => _BidangTulisState();
@@ -129,6 +131,7 @@ class _BidangTulisState extends State<BidangTulis> {
     if (_isi > .9) {
       setState(() => penuh = true);
       widget.selesai();
+      if (widget.jadi != null) gambarkan(x.lebar.round(), _s.round(), (c) => _LukisTulis(x, const [], tintaTulis[_tinta].$2, true, 0, const Color(0x00FFFFFF)).paint(c, Size(x.lebar, _s))).then(widget.jadi!);
     }
   }
 

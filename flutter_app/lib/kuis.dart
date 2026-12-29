@@ -255,6 +255,9 @@ SoalKuis _soalSurah(Acak r, String sub, List<int>? hanya, {String? kunci, String
 }
 
 // ---------- Kuis bersama: 5 soal, sama untuk semua akun, tiap putaran ----------
+/// Hari ke berapa sejak 1970 menurut tanggal pondok; untuk pilihan yang berganti tiap hari.
+int get hariKeKuis => DateTime.parse('${L.today()}T00:00:00Z').millisecondsSinceEpoch ~/ 86400000;
+
 const jumlahBersama = 5, maksPekan = 15;
 final _bersama = <String, List<SoalKuis>>{};
 List<SoalKuis> soalBersama(String putaran) => _bersama[putaran] ??= () {
