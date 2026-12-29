@@ -2,7 +2,7 @@
 // dari kitab yang dibuka AI), bukan hiasan. Kitab terbuka dibaca dari kanan, lembarnya membalik tiap pindah bagian, stabilo
 // menyapu baris yang dibaca. Tinggi panel tetap agar layar tidak bergeser; hanya transform & opacity agar ringan di HP.
 import { useState, useEffect } from "preact/hooks";
-import { html } from "./ui.js";
+import { html, Icon } from "./ui.js";
 
 export const gerakDiam = () => typeof matchMedia === "undefined" || matchMedia("(prefers-reduced-motion:reduce)").matches;
 const TIAP = 1250; // ms per bagian (v18.2 sedikit lebih cepat): lembarnya membalik 0,82 dtk lalu terbaca sebentar
@@ -22,17 +22,24 @@ function Buku({ l, i }) {
     <i class="jk-punggung"></i><i class="jk-pita"></i>
   </div>`;
 }
+// v23.1 tiga langkah yang benar-benar terjadi: kata yang dipahami → bagian kitab yang ditemukan → jawaban disusun
+function Langkah({ j, l, d, susun }) {
+  const kitab = new Set(j.dapat.map(x => x.sb)).size, kini = susun ? 2 : j.kata.length || l.length ? 1 : 0;
+  const isi = [["Memahami pertanyaan", j.kata.length ? html`<ul class="jk-kata" aria-label="Yang dicari">${j.kata.map(k => html`<li key=${k}>${k}</li>`)}</ul>` : null],
+    [l.length ? `Menemukan ${j.dapat.length} bagian di ${kitab} ${j.dapat.every(x => x.jn === "kitab") ? "kitab" : "sumber"}` : "Mencari di kitab", d ? html`<p key=${d.sb + d.jd}>${d.sb}, ${d.jd}</p>` : null],
+    ["Menyusun jawaban", null]];
+  return html`<ol class="jk-langkah">${isi.map(([t, ket], n) => html`<li class=${n < kini ? "sudah" : n === kini ? "kini" : ""} key=${n}><i aria-hidden="true">${n < kini ? html`<${Icon} n="check" s=${13} w=${3.4} />` : null}</i><div><b>${t}</b>${ket}</div></li>`)}</ol>`;
+}
 // j = {kata: [yang dicari], dapat: [bagian yang ditemukan]}; tahap = keterangan sedang apa; besar = panel samping di PC (hanya bukunya), tanpaBuku = keterangan di kolom jawaban PC
 export function JejakKitab({ j, tahap, besar, tanpaBuku }) {
   const l = j.dapat.filter(d => d.ar), [i, setI] = useState(0);
-  useEffect(() => { if (tanpaBuku) return; const t = setInterval(() => { if (!document.hidden) setI(x => x + 1); }, TIAP); return () => clearInterval(t); }, [tanpaBuku]);
+  useEffect(() => { const t = setInterval(() => { if (!document.hidden) setI(x => x + 1); }, TIAP); return () => clearInterval(t); }, []);
   useEffect(() => { if (l.length) setI(0); }, [!!l.length]);
-  const d = l.length ? l[i % l.length] : null, kitab = [...new Set(j.dapat.map(x => x.sb))].slice(0, 4);
+  const d = l.length ? l[i % l.length] : null, susun = l.length > 0 && i >= Math.min(l.length, 3);
   return html`<div class=${"jk" + (besar ? " besar" : "") + (tanpaBuku ? " ringkas" : "")}>
-    ${besar ? null : html`<small role="status">${tahap || "Mencari di kitab…"}</small>
-      <ul class="jk-kata" aria-label="Yang dicari">${j.kata.map(k => html`<li key=${k}>${k}</li>`)}</ul>`}
-    ${tanpaBuku ? null : html`<${Buku} l=${l} i=${i} /><div class="jk-t" key=${d ? i % l.length : "x"}><b>${d ? d.sb : "Membuka kitab"}</b><span>${d ? d.jd : ""}</span></div>
-      ${kitab.length ? html`<ul class="jk-rak" aria-label="Kitab yang ditemukan">${kitab.map(k => html`<li class=${d && d.sb === k ? "on" : ""} key=${k}>${k}</li>`)}</ul>` : null}`}
+    ${besar ? null : html`<small role="status">${tahap || "Mencari di kitab…"}</small>`}
+    ${tanpaBuku ? null : html`<div class="jk-meja"><${Buku} l=${l} i=${i} /><div class="jk-t" key=${d ? i % l.length : "x"}><b>${d ? d.sb : "Membuka kitab"}</b><span>${d ? d.jd : "Mencari bagian yang membahas pertanyaan ini"}</span></div></div>`}
+    ${besar ? null : html`<${Langkah} j=${j} l=${l} d=${d} susun=${susun} />`}
   </div>`;
 }
 export const catatJejak = (j, o) => {

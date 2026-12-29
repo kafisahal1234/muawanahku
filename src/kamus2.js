@@ -8191,4 +8191,10 @@ export const KAMUS2 = {
 "Buka": ["Open", "فتح"],
 "Semua tugas beres": ["All tasks done", "اكتملت كل المهام"],
 "Ketuk hanya santri yang tidak hadir": ["Tap only the students who are absent", "اضغط على الطلاب الغائبين فقط"],
+"Tanya dengan suara": ["Ask by voice", "اسأل بصوتك"],
+"Soal lainnya": ["More questions", "أسئلة أخرى"],
+"Tanyakan": ["Ask", "اسأل"],
+"Ubah tulisannya": ["Edit the text", "عدّل النص"],
+"Ketik saja": ["Type instead", "اكتب بدلا من ذلك"],
+"Pelajari lebih jauh": ["Learn more", "تعلّم المزيد"],
 };
