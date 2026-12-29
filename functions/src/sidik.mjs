@@ -9,15 +9,15 @@ const TOLERANSI = 10 * 60e3, SIMPAN = 60 * 60e3, MAKS_KUNCI = 10;
 const sha = x => createHash("sha256").update(x).digest(), b64 = s => Buffer.from(String(s || ""), "base64url");
 export const tantangan = (aksi, uid, id, ts) => sha(`mq-sidik|${aksi}|${uid}|${id}|${ts}`).toString("base64url");
 // kunci terikat pada sidik kata sandi saat didaftarkan: kata sandi diganti/direset Admin → harus diaktifkan lagi
-const ikat = (h, kunci) => sha(`${h}|${kunci}`).toString("hex");
-const tolak = kode => Object.assign(new Error(kode), { tolak: kode });
+export const ikat = (h, kunci) => sha(`${h}|${kunci}`).toString("hex");
+export const tolak = kode => Object.assign(new Error(kode), { tolak: kode });
 
 async function akunSah(db, u) {
   const a = u ? (await db.doc("mk_akun/" + u).get()).data() : null;
   return a && a.hash && a.hapus !== true && a.nonaktif !== true ? a : null;
 }
 // siapa yang sedang masuk di HP ini (syarat sama dengan staf()/wali() di firestore.rules)
-async function pemilikSesi(db, uid) {
+export async function pemilikSesi(db, uid) {
   const s = (await db.doc("mk_sesi/" + uid).get()).data(); if (!s) return null;
   if (s.jenis === "staff") {
     const a = await akunSah(db, s.u); if (!a || a.hash !== s.h || !s.sid) return null;
@@ -46,22 +46,23 @@ async function daftar({ db, d, uid, id, asal, now }) {
   bk.set(kol.doc(kunci), { pub: d.pub, hp: String(d.hp || "").slice(0, 80), uid, ts: now, pakai: now, ...(siapa.h ? { ikat: ikat(siapa.h, kunci) } : {}) });
   await bk.commit(); return { ok: true, pemilik: siapa.pemilik, kunci };
 }
+// isi sesi untuk akun `pemilik` (id staf | w_<santri>); h = sidik kata sandi yang berlaku (staf). Dipakai juga oleh google.mjs
+export async function sesiUntuk(db, pemilik) {
+  if (pemilik.startsWith("w_")) {
+    const kode = (await db.collection("mk_kodeWali").where("santri", "==", pemilik.slice(2)).get()).docs.map(x => x.id);
+    if (!kode.length) throw tolak("akun"); // santri sudah dihapus
+    return { sesi: { jenis: "wali", kode: kode.find(x => /^\d+[a-z]/.test(x)) || kode.find(x => /[a-z]\d{9}$/.test(x)) || kode[0] } };
+  }
+  const p = (await db.doc("mk_staffEdit/" + pemilik).get()).data(), a = p && (await akunSah(db, p.username)); if (!a) throw tolak("akun");
+  return { sesi: { jenis: "staff", u: p.username, h: a.hash, sid: pemilik }, h: a.hash, nama: p.nama };
+}
 async function masuk({ db, d, uid, id, asal, now }) {
   const ad = periksa(d, uid, id, asal, "webauthn.get", now);
   if (!/^[\w-]{1,1400}$/.test(d.id || "") || !/^[\w.-]{1,64}$/.test(d.pemilik || "")) throw tolak("rusak");
   const ref = db.doc(`mk_sidik/${d.pemilik}/kunci/${d.id}`), k = (await ref.get()).data(); if (!k) throw tolak("asing");
   let sah = false; try { sah = verify("sha256", Buffer.concat([ad, sha(b64(d.cd))]), createPublicKey({ key: b64(k.pub), format: "der", type: "spki" }), b64(d.sig)); } catch (e) { }
   if (!sah) throw tolak("rusak");
-  let sesi;
-  if (d.pemilik.startsWith("w_")) {
-    const kode = (await db.collection("mk_kodeWali").where("santri", "==", d.pemilik.slice(2)).get()).docs.map(x => x.id);
-    if (!kode.length) throw tolak("akun"); // santri sudah dihapus
-    sesi = { jenis: "wali", kode: kode.find(x => /^\d+[a-z]/.test(x)) || kode.find(x => /[a-z]\d{9}$/.test(x)) || kode[0] };
-  } else {
-    const p = (await db.doc("mk_staffEdit/" + d.pemilik).get()).data(), a = p && (await akunSah(db, p.username)); if (!a) throw tolak("akun");
-    if (k.ikat !== ikat(a.hash, d.id)) throw tolak("sandi");
-    sesi = { jenis: "staff", u: p.username, h: a.hash, sid: d.pemilik };
-  }
+  const { sesi, h } = await sesiUntuk(db, d.pemilik); if (h && k.ikat !== ikat(h, d.id)) throw tolak("sandi");
   await db.doc("mk_sesi/" + uid).set({ ...sesi, ts: now }); await ref.update({ pakai: now });
   return { ok: true, pemilik: d.pemilik, kunci: d.id };
 }

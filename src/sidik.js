@@ -17,8 +17,8 @@ export const diHP = () => baca(LS, []);
 const catatan = p => diHP().find(x => x.pemilik === p) || null;
 const catat = (pemilik, kunci, nama, ikat) => tulis(LS, [{ pemilik, kunci, nama: nama || "", ts: Date.now(), ikat: ikat || "" }, ...diHP().filter(x => x.pemilik !== pemilik)].slice(0, 6));
 const lupakan = p => { tulis(LS, diHP().filter(x => x.pemilik !== p)); const k = baca(LS_KUNCI, {}); delete k[p]; tulis(LS_KUNCI, k); };
-const namaAkun = () => { const u = nav.user; return u.kind === "wali" ? "Wali " + L.santriAman(u.id).nama : L.staffAman(u.id).nama; };
-const tandaSandi = () => String((S.sesi && S.sesi.h) || "").slice(0, 12); // hanya untuk tahu "kata sandi sudah berganti"
+export const namaAkun = () => { const u = nav.user; return u.kind === "wali" ? "Wali " + L.santriAman(u.id).nama : L.staffAman(u.id).nama; };
+export const tandaSandi = () => String((S.sesi && S.sesi.h) || "").slice(0, 12); // hanya untuk tahu "kata sandi sudah berganti"
 
 // ---------- akun terakhir di perangkat ini: layar masuk cukup meminta kata sandi ----------
 // mq:akun-akhir = { u: username | NIS, nama } (nama hanya untuk staf; nama santri bagian kata sandi wali, jadi tidak disimpan). Kata sandi tidak pernah disimpan.
@@ -52,24 +52,24 @@ const PESAN = { sandi: "Kata sandi akun ini sudah diganti. Masuk sekali dengan k
   akun: "Akun ini sudah tidak aktif. Hubungi Admin pondok.", sesi: "Sesi berakhir. Masuk lagi dengan kata sandi, lalu coba lagi.", basi: "Waktunya habis. Coba sekali lagi.", rusak: "Tidak bisa dikenali. Coba sekali lagi, atau masuk dengan kata sandi.", server: "Server sedang bermasalah. Masuk dengan kata sandi dulu." };
 const gagal = (pesan, kode) => Object.assign(new Error(pesan), { kode });
 const idBaru = () => b64(crypto.getRandomValues(new Uint8Array(15)));
-async function siapkan(aksi) {
+export async function siapkan(aksi) {
   if (navigator.onLine === false) throw gagal("Tidak ada internet. Coba lagi saat ada sinyal.", "luring");
   if (!(await siapDb()) || !uidPerangkat()) throw gagal("Belum tersambung ke database pondok. Periksa internet, lalu coba lagi.", "luring");
   const uid = uidPerangkat(), id = idBaru(), ts = Math.round(kini());
   // server menghitung tantangan yang sama: jawaban HP hanya berlaku untuk permintaan ini
   return { uid, id, ts, aksi, tantangan: new Uint8Array(await crypto.subtle.digest("SHA-256", teks(`mq-sidik|${aksi}|${uid}|${id}|${ts}`))) };
 }
-async function kirim(m, isi = {}) {
-  const jalur = `sidikMinta/${m.uid}/m`;
+export async function kirim(m, isi = {}, kol = "sidikMinta", psn = PESAN) {
+  const jalur = `${kol}/${m.uid}/m`;
   try { await tulisDoc(jalur, m.id, { aksi: m.aksi, ts: m.ts, ...isi }); }
   catch (e) { throw /permission/i.test(String(e && e.code)) ? gagal("Fitur ini belum dibuka oleh Admin pondok. Pakai kata sandi dulu.", "aturan") : gagal("Internet lambat. Coba lagi sebentar.", "luring"); }
   return new Promise((ok, tidak) => {
     let lepas = () => { }; const batas = setTimeout(() => { lepas(); tidak(gagal("Server belum menjawab. Coba lagi, atau pakai kata sandi.", "lama")); }, 25000);
-    lepas = dengarDoc(jalur, m.id, d => { if (!d || !d.hasil) return; clearTimeout(batas); setTimeout(() => lepas(), 0); d.hasil.ok ? ok(d.hasil) : tidak(gagal(PESAN[d.hasil.kode] || PESAN.server, d.hasil.kode)); });
+    lepas = dengarDoc(jalur, m.id, d => { if (!d || !d.hasil) return; clearTimeout(batas); setTimeout(() => lepas(), 0); d.hasil.ok ? ok(d.hasil) : tidak(gagal(psn[d.hasil.kode] || PESAN[d.hasil.kode] || PESAN.server, d.hasil.kode)); });
   });
 }
 // server dibangunkan selagi pengguna memindai wajah/jari, supaya jawabannya cepat
-const bangunkan = async () => { try { const uid = uidPerangkat(); if (uid) await tulisDoc(`sidikMinta/${uid}/m`, idBaru(), { aksi: "panas", ts: Math.round(kini()) }); } catch (e) { } };
+export const bangunkan = async (kol = "sidikMinta") => { try { const uid = uidPerangkat(); if (uid) await tulisDoc(`${kol}/${uid}/m`, idBaru(), { aksi: "panas", ts: Math.round(kini()) }); } catch (e) { } };
 // pesan untuk galat dari HP; "" = pengguna membatalkan sendiri
 function pesanHP(e, masuk) {
   if (e && e.kode) return e.message; const n = e && e.name;
@@ -185,18 +185,21 @@ export const LembarSidik = ({ sd, onClose }) => html`<${Sheet} open title=${`Mas
 let _pergi = 0;
 export function tandaiTerbuka() { try { sessionStorage.setItem(SS_BUKA, "1"); } catch (e) { } }
 const wajib = () => { const u = nav.user; if (!u || u.kind === "tamu") return false; const p = pelaku(); return !!(baca(LS_KUNCI, {})[p] && catatan(p)); };
-const tertutup = () => { try { return wajib() && sessionStorage.getItem(SS_BUKA) !== "1"; } catch (e) { return false; } };
+export const tertutup = () => { try { return wajib() && sessionStorage.getItem(SS_BUKA) !== "1"; } catch (e) { return false; } };
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "hidden") { _pergi = Date.now(); return; }
   if (_pergi && Date.now() - _pergi > JEDA_KUNCI && wajib()) { try { sessionStorage.removeItem(SS_BUKA); } catch (e) { } segarkanTampilan(); } _pergi = 0;
 });
 export function KunciAplikasi() { useApp(); return tertutup() ? html`<${Penutup} />` : null; }
+// isi di belakang lembar penuh tidak bisa disentuh atau dibaca pembaca layar
+export function useTutupBelakang(ref) {
+  useEffect(() => { const e = ref.current, p = e.parentNode, atur = v => { for (const x of p.children) if (x !== e && x.inert !== v) x.inert = v; }, m = new MutationObserver(() => atur(true)); // layar bisa digambar ulang selama terkunci
+    atur(true); m.observe(p, { childList: true }); return () => { m.disconnect(); atur(false); }; }, []);
+}
 function Penutup() {
   const [err, setErr] = useState(""), [sibuk, setSibuk] = useState(false), [tanya, setTanya] = useState(false), ref = useRef();
   const buka = async oto => { setErr(""); setSibuk(true); try { await periksaDiHP([catatan(pelaku()).kunci]); tandaiTerbuka(); segarkanTampilan(); } catch (e) { if (!oto) setErr(pesanHP(e).replace("masuk dengan", "keluar lalu masuk dengan")); setSibuk(false); } };
-  useEffect(() => { // isi di belakang tidak bisa disentuh atau dibaca pembaca layar
-    const e = ref.current, p = e.parentNode, atur = v => { for (const x of p.children) if (x !== e && x.inert !== v) x.inert = v; }, m = new MutationObserver(() => atur(true)); // layar bisa digambar ulang selama terkunci
-    atur(true); m.observe(p, { childList: true }); buka(true); return () => { m.disconnect(); atur(false); }; }, []);
+  useTutupBelakang(ref); useEffect(() => { buka(true); }, []);
   return html`<div class="sd-tutup" ref=${ref} role="dialog" aria-modal="true" aria-label="Aplikasi terkunci"><span class="sd-ik"><${Icon} n=${IKON} s=${44} w=${1.6} /></span>
     <h2>MuawanahQu terkunci</h2><p data-asli>${catatan(pelaku()).nama}</p>${err ? html`<p class="sd-err" role="alert">${err}</p>` : null}
     <button type="button" class="sd-buka" disabled=${sibuk} onClick=${() => buka()}>${sibuk ? "Memeriksa…" : `Buka dengan ${CARA}`}</button>
