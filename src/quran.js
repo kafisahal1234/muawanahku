@@ -276,6 +276,7 @@ function putarContoh(s, a) {
   try { if (_contoh) _contoh.pause(); const q = qoriKini(), t = n => String(n).padStart(3, "0");
     _contoh = new Audio(`https://everyayah.com/data/${q.folder}/${t(s)}${t(a)}.mp3`); const p = _contoh.play(); if (p && p.catch) p.catch(() => toast("Suara contoh butuh internet.", "err")); return _contoh; } catch (e) { return null; }
 }
+const hentiContoh = () => { try { if (_contoh) _contoh.pause(); } catch (e) { } };
 function ContohAyat({ c }) {
   const [s, a, x, y] = c, g = kelompok(s, a);
   let isi;
@@ -802,4 +803,4 @@ export function TafsirAyat({ s = 1, a = 1, tab: tab0 }) {
 }
 
 // v6.88 dipakai permainan Tebak Hukum Bacaan (tajwid_app.js)
-export { muatArab as siapkanArab, kelompok as kelompokAyat, putarContoh };
+export { muatArab as siapkanArab, kelompok as kelompokAyat, putarContoh, hentiContoh };
