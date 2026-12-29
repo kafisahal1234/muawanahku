@@ -6,8 +6,8 @@ from playwright.sync_api import sync_playwright
 import sitecustomize as SC
 O = Path(__file__).parent / "out"; O.mkdir(parents=True, exist_ok=True)
 URL = "http://localhost:8765/index.html"
-# kitab: (halaman cetak pertama, terakhir, n fasal yang mulai di tengah/awal halaman, halaman cetaknya, jumlah fasal)
-KITAB = {"ajurumiyah": (5, 23, 2, 6, 29), "waraqat": (7, 31, 5, 13, 22), "jazariyah": (7, 23, 9, 17, 17), "ayyuhal": (257, 267, 7, 259, 32), "hidayah": (25, 70, 8, 38, 43)}
+# kitab: (halaman cetak pertama, terakhir, n fasal yang mulai di tengah/awal halaman, halaman cetaknya, jumlah fasal, halaman tempat fasal terakhir mulai)
+KITAB = {"ajurumiyah": (5, 23, 2, 6, 29, 22), "waraqat": (7, 31, 5, 13, 22, 31), "jazariyah": (7, 23, 9, 17, 17, 23), "ayyuhal": (257, 267, 7, 259, 32, 267), "hidayah": (25, 70, 8, 38, 43, 67)}
 salah, err = [], []
 def cek(n, ok, ket=""):
     if not ok: salah.append(n); print("GAGAL", n, str(ket)[:200])
@@ -19,7 +19,7 @@ with sync_playwright() as p:
         g = c.new_page(); g.on("pageerror", lambda e: err.append(str(e)[:300])); g.goto(URL)
         g.evaluate("t => { localStorage.setItem('mq:kitab.tema', t); localStorage.setItem('mq:adzan', '0'); localStorage.setItem('mk_user', JSON.stringify({kind:'tamu',id:'tamu'})) }", tema)
         g.goto(URL); g.wait_for_function("window.__nav && __nav.user", timeout=20000); g.wait_for_timeout(2500)
-        for k, (awal, akhir, n, hn, fasal) in KITAB.items():
+        for k, (awal, akhir, n, hn, fasal, ht) in KITAB.items():
             t = f"{nama}_{k}"
             g.evaluate(f"__nav.go('maktabahBaca', {{k:'{k}', awal:1}})"); g.wait_for_selector(".mk-hal:not(.mk-kr)", timeout=20000); g.wait_for_timeout(900)
             cek(t + " pil halaman cetak", (g.get_attribute(".mk-pil", "data-hal") or "").endswith(f"/ {akhir}"), g.get_attribute(".mk-pil", "data-hal"))
@@ -39,7 +39,7 @@ with sync_playwright() as p:
                 g.locator("[aria-label='Daftar isi']").first.click(); g.wait_for_timeout(600)
                 baris = g.locator(".mk-isi .mk-isi-r"); cek(t + " daftar isi per fasal", baris.count() >= fasal, baris.count())
                 g.screenshot(path=str(O / f"cetak_{t}_isi.png")); baris.last.click(); g.wait_for_timeout(1200)
-                cek(t + " daftar isi ke halaman terakhir", g.locator(".mk-hal .mk-nohal", has_text=f"- {angka(akhir)} -").count() == 1)
+                cek(t + " daftar isi ke fasal terakhir", g.locator(".mk-hal .mk-nohal", has_text=f"- {angka(ht)} -").count() == 1)
                 g.screenshot(path=str(O / f"cetak_{t}_akhir.png"))
         c.close()
     b.close()
