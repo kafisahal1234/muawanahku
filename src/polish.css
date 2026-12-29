@@ -6773,7 +6773,7 @@ html[data-tema=gelap] .tm{--tm-garis:#26352C;--tm-redup:#A3B8AC;--tm-kartu:#1621
   .tmp-h{border-radius:24px}.tmp-h img{height:320px;object-position:50% 46%}.tmp-h>div{padding:90px 26px 24px}.tmp-h h1{font-size:30px}
   .tmp-isi{display:grid;grid-template-columns:1fr 1fr;gap:6px 28px;align-items:start}.tmp-isi>.tmp-t{grid-column:1/-1}.tmp-t p{max-width:68ch}
   .tm-side-m{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:46px;margin-bottom:14px;border:0;border-radius:14px;background:#F2C55E;color:#2A1E02;font:inherit;font-size:15px;font-weight:800;cursor:pointer}
-  .tm-side .side-menu button.on{background:rgba(255,255,255,.16)}
+  .tm-side .side-menu button.on,.tm-side .side-menu button.on:hover{background:rgba(255,255,255,.16);color:#fff}
 }
 
 .app.tamu .bnav.bnav-wa.tm-nav{grid-template-columns:repeat(4,minmax(0,1fr))!important}
@@ -9460,3 +9460,4 @@ html[data-tema=gelap] .sj-tab button[aria-selected=true]{background:#2A4A3B;colo
 .jk-langkah .jk-kata li::before,.jk-langkah .jk-kata li::after{content:none}
 html[data-tema=gelap] .jk-langkah .jk-kata li{background:#1F3A2C;color:#8FE0B5}
 @media (prefers-reduced-motion:reduce){.jk-langkah .kini i::after,.jk-langkah p{animation:none}.jk-langkah li:not(:last-child)::after{transition:none}}
+@media (max-width:1023.98px){html .app.tamu .tmu .tm-ubin .tiles.tiles-sisa{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important}html .app.tamu .tmu .tm-ubin .tiles-sisa .tile{width:auto!important;max-width:none!important}}

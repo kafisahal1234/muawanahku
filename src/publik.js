@@ -220,9 +220,9 @@ export const MENU = () => [
   ["Kajian", [["videoI", "Video", "video"], ["artikelI", "Artikel", "artikel"], ["iqra", "Hadits", "maktabahKitab", { k: "arbain" }], ["bintang", "Games Islami", "kuis"], ...(infaqTampil() ? [["hati", "Infaq", "infaq"]] : [])]],
 ];
 const warnaMenu = ic => (ic === "bintang" ? "gold" : ic === "hati" ? "coral" : "teal");
-// v23.1 (disetujui pengguna 29 Des 2026): semua menu tampil di Beranda tanpa "Lainnya"; Al-Qur'an punya tab sendiri.
-const URUT_TAMU = ["Dzikir & Doa", "Jadwal Sholat", "Tafsir", "Kitab", "Tanya Kitab", "Fiqih", "Tajwid", "Hadits", "Games Islami", "Video", "Artikel", "Infaq"], letakTamu = l => { const i = URUT_TAMU.indexOf(l); return i < 0 ? 99 : i; };
-export const menuTamu = () => MENU().flatMap(x => x[1]).filter(x => x[2] !== "quran").sort((a, b) => letakTamu(a[1]) - letakTamu(b[1])).map(([icon, label, ke, p]) => ({ icon, label, color: warnaMenu(icon), go: () => nav.go(ke, p || {}) }));
+// v23.1 (disetujui pengguna 29 Des 2026): semua menu tampil di Beranda tanpa "Lainnya". Al-Qur'an ada di tab bawah dan juga di menu (permintaan pengguna: "Ya gpp double").
+const URUT_TAMU = ["Al-Qur'an", "Dzikir & Doa", "Jadwal Sholat", "Tafsir", "Kitab", "Tanya Kitab", "Fiqih", "Tajwid", "Hadits", "Games Islami", "Video", "Artikel", "Infaq"], letakTamu = l => { const i = URUT_TAMU.indexOf(l); return i < 0 ? 99 : i; };
+export const menuTamu = () => MENU().flatMap(x => x[1]).sort((a, b) => letakTamu(a[1]) - letakTamu(b[1])).map(([icon, label, ke, p]) => ({ icon, label, color: warnaMenu(icon), go: () => nav.go(ke, p || {}) }));
 
 // ---------------- kepala Beranda tamu (v8.80): foto/poster bersih → nama pondok → waktu sholat sederhana (v8.81: tanpa gambar, keputusan pengguna) ----------------
 function KepalaTamu() {

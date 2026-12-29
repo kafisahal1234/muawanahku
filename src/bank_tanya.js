@@ -16,7 +16,7 @@ export function dasarBank([kode, n, potongan], halaman) {
   const b = h.blok.findIndex(x => ada(x.tr));
   if (b < 0) return null;
   const x = h.blok[b], p = x.bait ? null : paragraf(x.ar, x.tr, 24).find(q => ada(q.tr)), no = /^(\d+)\. /.exec(x.tr);
-  return { k: KITAB_BANK[kode], n, b, bab: h.bab, judul: h.judul + (no ? `, hadits ${no[1]}` : ""), sumber: h.sumber || "", ...(x.bait ? { ar: x.bait.join(" * "), tr: x.tr } : p || { ar: x.ar, tr: x.tr }) };
+  return { k: KITAB_BANK[kode], n, b, bab: h.bab, judul: h.judul + (no ? (kode === "jl" ? ` ayat ${no[1]}` : `, hadits ${no[1]}`) : ""), sumber: h.sumber || "", ...(x.bait ? { ar: x.bait.join(" * "), tr: x.tr } : p || { ar: x.ar, tr: x.tr }) };
 }
 // semua dasar satu pertanyaan. isi = {kitab: paket kitab, dzikir}; halaman kitab dihitung sekali
 const _hal = new Map();
