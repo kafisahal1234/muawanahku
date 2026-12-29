@@ -4,7 +4,6 @@ import 'dart:async';
 import 'dart:math';
 import 'dart:ui' as ui;
 
-import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import 'adegan.dart';
@@ -16,6 +15,7 @@ import 'karya.dart';
 import 'layar_gi.dart';
 import 'layar_karya.dart';
 import 'lukisan.dart';
+import 'material.dart';
 import 'suara_kuis.dart';
 import 'tema.dart';
 import 'tulis_huruf.dart';

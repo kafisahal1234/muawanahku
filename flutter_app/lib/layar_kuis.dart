@@ -2,7 +2,6 @@
 // Lulus (paling sedikit 4 dari 6 benar) membuka level berikutnya, menumbuhkan satu dahan pohon, dan memberi 1–3 bintang.
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import 'alat_layar.dart';
@@ -27,6 +26,7 @@ import 'layar_ruang.dart';
 import 'layar_sholat.dart';
 import 'layar_tajwid.dart' show LayarBabTajwid;
 import 'layar_tangga.dart';
+import 'material.dart';
 import 'petualang.dart';
 import 'suara_kuis.dart';
 import 'tema.dart';

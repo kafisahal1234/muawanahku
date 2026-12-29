@@ -1,11 +1,10 @@
 // Kepala Beranda: hijau pendek dengan motif emas, logo, salam, lonceng; dan bilah ringkas saat digulir.
 import 'dart:async';
 
-import 'package:flutter/material.dart';
-
 import 'data.dart';
 import 'kartu_sholat.dart';
 import 'layar_notif.dart' show LencanaKotak;
+import 'material.dart';
 import 'tema.dart';
 import 'waktu.dart';
 

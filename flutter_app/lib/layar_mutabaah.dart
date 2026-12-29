@@ -1,5 +1,4 @@
 // Isian mutaba'ah ibadah & adab per santri, isi menyusul, dan hari tidak dinilai (src/s_asrama.js).
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'absen.dart';
@@ -8,6 +7,7 @@ import 'beranda.dart';
 import 'data.dart';
 import 'data_web.dart';
 import 'gaya.dart';
+import 'material.dart';
 import 'mutabaah.dart';
 import 'waktu.dart';
 import 'tema.dart';

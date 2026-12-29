@@ -1,12 +1,12 @@
 // Kalender Akademik: hari aktif, semester, tanggal Hijriah, jam pengingat, libur pondok, dan libur nasional
 // (Kalender, EditLibur, TanggalHijriah, JamPengingat di src/s_rekap.js).
-import 'package:flutter/material.dart';
 
 import 'alat_layar.dart';
 import 'bagian.dart';
 import 'data.dart';
 import 'data_web.dart';
 import 'gaya.dart';
+import 'material.dart';
 import 'tahfidz.dart' show idBaru;
 import 'tema.dart';
 import 'waktu.dart';

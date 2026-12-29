@@ -2,8 +2,6 @@
 import 'dart:async';
 import 'dart:math';
 
-import 'package:flutter/material.dart';
-
 import 'alat_layar.dart';
 import 'bagian_kuis.dart';
 import 'gi.dart';
@@ -18,6 +16,7 @@ import 'layar_kuis.dart';
 import 'layar_permainan.dart';
 import 'layar_petualang.dart';
 import 'layar_praktik.dart';
+import 'material.dart';
 import 'petualang.dart';
 import 'quran.dart' show jumlahAyat;
 import 'suara_kuis.dart';

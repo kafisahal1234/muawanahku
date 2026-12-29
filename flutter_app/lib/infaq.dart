@@ -3,7 +3,6 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:share_plus/share_plus.dart';
@@ -11,6 +10,7 @@ import 'package:share_plus/share_plus.dart';
 import 'data.dart';
 import 'gaya.dart';
 import 'hp.dart';
+import 'material.dart';
 import 'tema.dart';
 
 /// false = tidak ada spanduk maupun layar infaq (mis. versi untuk toko aplikasi).

@@ -1,5 +1,4 @@
 // Terjemah dan tafsir Kemenag (Tahlili dan Wajiz) per ayat, serta pencarian kata di dalamnya.
-import 'package:flutter/material.dart';
 
 import 'alat_layar.dart';
 import 'bagian.dart';
@@ -7,6 +6,7 @@ import 'berkas.dart';
 import 'cari_teks.dart';
 import 'layar_baca_quran.dart';
 import 'layar_quran.dart';
+import 'material.dart';
 import 'mushaf.dart';
 import 'quran.dart';
 

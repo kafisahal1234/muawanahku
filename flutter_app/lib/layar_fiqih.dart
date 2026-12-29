@@ -1,7 +1,6 @@
 // Fiqih & Kitab: kotak tanya, soal harian, topik, kitab, dan jawaban tersimpan (mazhab Syafi'i, dengan perbandingan 4 mazhab).
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -13,6 +12,7 @@ import 'layar_baca_kitab.dart';
 import 'layar_cetak.dart';
 import 'layar_kitab.dart';
 import 'maktabah.dart';
+import 'material.dart';
 import 'quran.dart' show WarnaQuran;
 import 'suara_tanya.dart';
 import 'tanya.dart';

@@ -4,7 +4,6 @@ import 'dart:math';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:path_parsing/path_parsing.dart';
 
@@ -12,6 +11,7 @@ import 'data.dart';
 import 'jpeg.dart';
 import 'kabar.dart';
 import 'layar_bap.dart' show gambarSimpan, isiGambar;
+import 'material.dart';
 
 const _w = 1080.0, _h = 1350.0, _c = _w / 2;
 const _kuning = [Color(0xFFFFF4C2), Color(0xFFEAB84B), Color(0xFFB07A1C)];

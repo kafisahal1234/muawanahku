@@ -1,5 +1,4 @@
 // Hari Ini (pimpinan): keadaan pondok hari ini, yang perlu ditindak paling atas (src/hari_ini.js). Hanya membaca data.
-import 'package:flutter/material.dart';
 
 import 'alat_layar.dart';
 import 'bagian.dart';
@@ -11,6 +10,7 @@ import 'kesantrian.dart' show ajuanIzin, aksesBap, panggilan;
 import 'layar_kesantrian.dart' show LayarPengajuanIzin, LayarRekapIzin;
 import 'layar_sehat.dart' show LayarCekSehat;
 import 'layar_laporan.dart' show kolEvaluasi;
+import 'material.dart';
 import 'sehat.dart';
 import 'tema.dart';
 

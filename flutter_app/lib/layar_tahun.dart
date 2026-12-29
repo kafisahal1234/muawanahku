@@ -2,7 +2,6 @@
 // (src/naik_kelas.js, src/arsip.js). Tidak ada catatan yang dihapus: setoran, absen, dan nilai tetap di tempatnya.
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'akun_wali.dart';
@@ -15,6 +14,7 @@ import 'layar_kalender.dart';
 import 'layar_kurikulum.dart' show kelasSemua, tingkatKelas;
 import 'layar_profil.dart' show KotakCari;
 import 'layar_rapor.dart';
+import 'material.dart';
 import 'pilih_santri.dart' show IsianPilihan;
 import 'tema.dart';
 import 'waktu.dart';

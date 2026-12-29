@@ -1,10 +1,10 @@
 // Aturan Kesantrian: tindakan, saran tindakan, nomor surat, jam tiba, dan pesan WhatsApp untuk wali
 // (src/surat.js, src/s_kesantrian.js, src/s_wa.js, src/izin_aju.js).
-import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'bagian.dart' show pesan;
 import 'data.dart';
+import 'material.dart';
 
 typedef Tindakan = ({String id, String nama, String? surat, int ke});
 const daftarTindakan = <Tindakan>[

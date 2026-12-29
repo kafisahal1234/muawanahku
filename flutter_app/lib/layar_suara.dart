@@ -1,10 +1,10 @@
 // Tampilan murottal: bar pemutar di layar baca, pemutar kecil di luar Al-Qur'an, pilihan qori, dan simpan suara di HP.
-import 'package:flutter/material.dart';
 
 import 'alat_layar.dart';
 import 'bagian.dart';
 import 'layar_baca_quran.dart';
 import 'layar_quran.dart';
+import 'material.dart';
 import 'murottal.dart';
 import 'quran.dart';
 

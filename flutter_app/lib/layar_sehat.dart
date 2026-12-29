@@ -1,10 +1,10 @@
 // Layar cek kesehatan bulanan: daftar, rekap, isian satu santri, dan rekap angka untuk Mudir & Yayasan (src/cek_sehat.js).
-import 'package:flutter/material.dart';
 
 import 'alat_layar.dart';
 import 'bagian.dart';
 import 'data.dart';
 import 'gaya.dart';
+import 'material.dart';
 import 'panel.dart';
 import 'pilih_santri.dart';
 import 'riwayat.dart' show kolInduk;

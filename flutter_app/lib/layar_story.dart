@@ -1,7 +1,6 @@
 // Story Pondok: baris lingkaran di Kabar, penampil layar penuh, siapa yang melihat, dan Sorotan (src/kabar.js).
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:video_player/video_player.dart';
 
@@ -14,6 +13,7 @@ import 'layar_buat_story.dart';
 import 'layar_kabar.dart' show lembarLapor, unduhGambar;
 import 'layar_profil.dart' show FotoAkun;
 import 'layar_situs.dart' show waktuRelatif;
+import 'material.dart';
 import 'tahfidz.dart' show idBaru;
 import 'tema.dart';
 

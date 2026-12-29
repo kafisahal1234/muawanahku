@@ -1,7 +1,6 @@
 // Kartu Beranda di bawah "Tugas hari ini": Hari ini, Kuis, dan Kajian Islami.
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -12,6 +11,7 @@ import 'isi_beranda.dart';
 import 'kajian.dart';
 import 'layar_artikel.dart';
 import 'layar_video.dart';
+import 'material.dart';
 import 'tema.dart';
 
 const _hari = ['Senin', 'Selasa', 'Rabu', 'Kamis', "Jum'at", 'Sabtu', 'Ahad'];

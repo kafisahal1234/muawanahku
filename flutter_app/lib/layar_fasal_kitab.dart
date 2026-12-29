@@ -1,6 +1,5 @@
 // "Penjelasan lengkap" satu fasal (src/kitab_baca.js): Safinatun Najah, Al-Jazariyah, dan Tuhfatul Athfal. Teks kitab, terjemah,
 // pengantar, rincian satu per satu, yang perlu diingat, lalu masalah, video, dan artikel terkait.
-import 'package:flutter/material.dart';
 
 import 'alat_layar.dart';
 import 'berkas.dart';
@@ -15,6 +14,7 @@ import 'layar_tajwid.dart' show LayarBabTajwid;
 import 'layar_baca_kitab.dart' show aturBaca, bukaKitab;
 import 'layar_video.dart' show RakVideo;
 import 'maktabah.dart';
+import 'material.dart';
 import 'quran.dart' show WarnaQuran;
 
 class LayarFasalKitab extends StatefulWidget {

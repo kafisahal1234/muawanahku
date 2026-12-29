@@ -1,10 +1,10 @@
 // Video dan artikel terkait di bawah jawaban, info kitab, dan topik Belajar (src/terkait.js). Tautannya dipilih per soal di web.
-import 'package:flutter/material.dart';
 
 import 'alat_layar.dart';
 import 'berkas.dart';
 import 'kajian.dart';
 import 'layar_video.dart' show SampulVideo, bukaVideo;
+import 'material.dart';
 import 'tema.dart';
 
 const _situs = {"tafsiralquran.id": "Tafsir Al Quran", "bincangmuslimah.com": "Bincang Muslimah", "islampos.com": "Islampos", "islami.co": "Islami.co", "dalamislam.com": "DalamIslam", "ibtimes.id": "IBTimes", "muhammadiyah.or.id": "Muhammadiyah", "muijatim.or.id": "MUI Jawa Timur", "jaringansantri.com": "Jaringan Santri", "zakat.or.id": "Dompet Dhuafa", "dompetdhuafa.org": "Dompet Dhuafa", "sidogiri.net": "Pondok Sidogiri", "fatwatarjih.or.id": "Fatwa Tarjih Muhammadiyah", "nujateng.com": "NU Jawa Tengah", "dsnmui.or.id": "DSN-MUI", "halalmui.org": "LPPOM MUI", "suaramuhammadiyah.id": "Suara Muhammadiyah", "annur2.net": "Pondok An-Nur II", "nurulhayat.org": "Nurul Hayat", "mubadalah.id": "Mubadalah", "hidayatullah.or.id": "Hidayatullah"};

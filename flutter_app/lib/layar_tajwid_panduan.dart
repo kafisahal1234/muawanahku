@@ -1,8 +1,8 @@
 // Panduan warna tajwid dan tanda waqaf, dengan contoh ayat dari mushaf dan suara qori.
-import 'package:flutter/material.dart';
 
 import 'bagian.dart';
 import 'layar_quran.dart';
+import 'material.dart';
 import 'murottal.dart';
 import 'panduan_tajwid.dart';
 import 'quran.dart';

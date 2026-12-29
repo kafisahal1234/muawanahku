@@ -1,8 +1,6 @@
 // Menu akun Yayasan (src/s_yayasan.js): garis besar Pondok 29 dan 21, tanpa nama santri atau ustadz.
 import 'dart:math';
 
-import 'package:flutter/material.dart';
-
 import 'alat_layar.dart';
 import 'data.dart';
 import 'data_web.dart';
@@ -10,6 +8,7 @@ import 'evaluasi.dart';
 import 'gaya.dart';
 import 'laporan.dart';
 import 'layar_laporan.dart';
+import 'material.dart';
 import 'sehat.dart' show bapRentang;
 import 'tema.dart';
 

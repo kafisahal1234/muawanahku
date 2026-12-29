@@ -4,7 +4,6 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
 
 import 'alat_layar.dart';
 import 'bagian_kuis.dart';
@@ -15,6 +14,7 @@ import 'gi_seni.dart';
 import 'kebun.dart' show Kelopak;
 import 'kuis.dart';
 import 'layar_kuis.dart';
+import 'material.dart';
 import 'suara_kuis.dart';
 import 'tema.dart';
 

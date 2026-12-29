@@ -1,9 +1,9 @@
 // Kunci aplikasi dengan wajah atau sidik jari HP, dan ukuran huruf aplikasi. Keduanya hanya berlaku di HP ini.
-import 'package:flutter/material.dart';
 import 'package:local_auth/local_auth.dart';
 
 import 'data.dart';
 import 'hp.dart';
+import 'material.dart';
 import 'tema.dart';
 
 const ukuranHuruf = [('normal', 'Normal', 'Ukuran bawaan', 1.0), ('besar', 'Besar', 'Huruf sedikit lebih besar', 1.1), ('sangat', 'Sangat besar', 'Paling mudah dibaca', 1.2)];

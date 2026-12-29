@@ -2,8 +2,6 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
-
 import 'alat_layar.dart';
 import 'bagian.dart';
 import 'belajar_tajwid.dart';
@@ -20,6 +18,7 @@ import 'layar_tajwid_latih.dart';
 import 'layar_tajwid_panduan.dart';
 import 'layar_video.dart' show RakVideo;
 import 'maktabah.dart';
+import 'material.dart';
 import 'quran.dart';
 import 'suara_kecil.dart';
 import 'tanya.dart';

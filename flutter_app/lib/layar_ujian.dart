@@ -1,11 +1,11 @@
 // Nilai ujian tahfidz tengah dan akhir semester (UjianList dan Ujian di src/s_tahfidz.js).
-import 'package:flutter/material.dart';
 
 import 'alat_layar.dart';
 import 'bagian.dart';
 import 'data.dart';
 import 'data_web.dart';
 import 'gaya.dart';
+import 'material.dart';
 import 'tema.dart';
 
 const _kol = ['santriEdit', 'staffEdit', 'halaqahEdit', 'asramaEdit', 'kalender', 'setoran', 'dataAwal', 'tahsin', 'tahsinAwal', 'nilaiTahfidz'];

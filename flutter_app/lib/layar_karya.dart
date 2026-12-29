@@ -2,14 +2,13 @@
 import 'dart:async';
 import 'dart:typed_data';
 
-import 'package:flutter/material.dart';
-
 import 'alat_layar.dart';
 import 'bagian_kuis.dart';
 import 'hp.dart';
 import 'karya.dart';
 import 'kuis.dart';
 import 'layar_gi.dart' show ketGi;
+import 'material.dart';
 import 'pdf_gambar.dart';
 import 'suara_kuis.dart';
 import 'tema.dart';

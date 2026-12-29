@@ -4,7 +4,6 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import 'alat_layar.dart';
@@ -15,6 +14,7 @@ import 'kuis.dart';
 import 'layar_baca_quran.dart';
 import 'layar_kuis.dart';
 import 'layar_sambung.dart';
+import 'material.dart';
 import 'permainan.dart';
 import 'suara_kuis.dart';
 import 'tema.dart';

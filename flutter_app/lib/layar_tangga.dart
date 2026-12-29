@@ -1,5 +1,4 @@
 // Tangga Juara (30 anak tangga dalam 5 babak) dan tantangan 7 hari (src/arena_tangga.js, petualang.js): isi tab Tantangan Games Islami.
-import 'package:flutter/material.dart';
 
 import 'alat_layar.dart';
 import 'bagian.dart';
@@ -8,6 +7,7 @@ import 'data.dart';
 import 'layar_kuis.dart';
 import 'layar_petualang.dart';
 import 'layar_praktik.dart';
+import 'material.dart';
 import 'petualang.dart';
 import 'suara_kuis.dart';
 import 'tema.dart';

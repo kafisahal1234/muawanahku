@@ -1,6 +1,5 @@
 // Bacaan Tajwid & Iqra: halaman topik (huruf, makhraj, hukum, jilid), daftar isi buku, dan satu halaman bacaan.
 // Isinya disusun dari sumber web; ayat selalu diambil dari mushaf, tidak diketik ulang.
-import 'package:flutter/material.dart';
 
 import 'alat_layar.dart';
 import 'bagian.dart';
@@ -9,6 +8,7 @@ import 'gambar_tajwid.dart';
 import 'layar_fiqih.dart' show labelFiqih, wadahFiqih;
 import 'layar_tajwid.dart';
 import 'maktabah.dart';
+import 'material.dart';
 import 'quran.dart';
 import 'suara_kecil.dart';
 import 'tema.dart' show gerak;

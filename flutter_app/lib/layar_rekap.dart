@@ -1,5 +1,4 @@
 // Rekap per modul: Tahfidz, Mapel, Asrama, dan Kesantrian (src/s_rekapmodul.js).
-import 'package:flutter/material.dart';
 
 import 'absen.dart';
 import 'alat_layar.dart';
@@ -8,6 +7,7 @@ import 'data.dart';
 import 'data_web.dart';
 import 'evaluasi.dart' hide namaHalaqah, namaAsrama;
 import 'layar_laporan.dart' show EvaluasiRekap;
+import 'material.dart';
 import 'panel.dart';
 import 'beranda.dart' show pondokSantri;
 import 'rencana.dart' show fmtBaris;

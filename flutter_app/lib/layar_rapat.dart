@@ -1,6 +1,5 @@
 // Rapat Evaluasi Bulanan per pondok untuk Mudir dan Wadir (src/s_rapat.js): angka tiap bidang dibanding bulan lalu, paling banyak
 // lima hal per bidang, kemajuan silabus, lalu keputusan rapat. mk_rapat/<pondok>_<YYYY-MM> {pondok, bulan, keputusan [{teks, pj, tenggat}], hadir, oleh, ts}.
-import 'package:flutter/material.dart';
 
 import 'alat_layar.dart';
 import 'bagian.dart';
@@ -9,6 +8,7 @@ import 'evaluasi.dart';
 import 'gaya.dart';
 import 'laporan.dart';
 import 'layar_laporan.dart';
+import 'material.dart';
 import 'pilih_santri.dart' show IsianPilihan;
 import 'silabus.dart' show RingkasSilabus;
 import 'tahfidz.dart' show idBaru;

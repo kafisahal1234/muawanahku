@@ -1,11 +1,11 @@
 // Saran & survei wali, sisi pimpinan: Admin dan Mudir (src/saran.js). Hasil survei tidak pernah menampilkan nama.
-import 'package:flutter/material.dart';
 
 import 'alat_layar.dart';
 import 'bagian.dart';
 import 'data.dart';
 import 'gaya.dart';
 import 'layar_wali.dart' show statusSaran, surveiAktif;
+import 'material.dart';
 import 'tahfidz.dart' show idBaru;
 import 'tema.dart';
 import 'unduh.dart';

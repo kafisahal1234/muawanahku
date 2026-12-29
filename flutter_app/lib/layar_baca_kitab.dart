@@ -1,8 +1,6 @@
 // Pembaca kitab: sampul, daftar isi, halaman Arab dengan terjemah, stabilo per kata, pena, tanda, catatan, dan lapor salah ketik.
 import 'dart:async';
 
-import 'package:flutter/material.dart';
-
 import 'alat_layar.dart';
 import 'bagian.dart';
 import 'coretan_kitab.dart';
@@ -16,6 +14,7 @@ import 'layar_quran.dart';
 import 'layar_tafsir.dart';
 import 'layar_tajwid.dart' show LayarBabTajwid;
 import 'maktabah.dart';
+import 'material.dart';
 import 'quran.dart' show WarnaQuran, angkaArab;
 import 'teks_kitab.dart';
 

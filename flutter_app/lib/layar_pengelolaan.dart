@@ -2,8 +2,6 @@
 // (src/s_wadir.js, src/s_halaqah.js, Progres di src/s_tahfidz.js, AwalSheet di src/s_ai.js).
 import 'dart:math';
 
-import 'package:flutter/material.dart';
-
 import 'alat_layar.dart';
 import 'bagian.dart';
 import 'data.dart';
@@ -14,6 +12,7 @@ import 'layar_kurikulum.dart' show MenuPantau, pantau, tingkatKelas;
 import 'layar_santri.dart';
 import 'layar_rekap.dart';
 import 'layar_tahsin.dart';
+import 'material.dart';
 import 'pilih_santri.dart';
 import 'riwayat.dart';
 import 'tahfidz.dart';

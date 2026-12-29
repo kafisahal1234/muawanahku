@@ -1,10 +1,10 @@
 // Bagian kecil yang dipakai layar-layar menu: ubin, keadaan memuat/gagal/kosong, baris centang, tanda berhasil.
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import 'data_web.dart';
 import 'gaya.dart';
+import 'material.dart';
 import 'tema.dart';
 
 /// Ubin menu (ikon berwarna + label), dipakai di menu dalam.

@@ -1,11 +1,11 @@
 // Poster bergeser di Beranda tamu (src/poster_tamu.js, psb_tamu.js): gedung dan motto pondok, penerimaan santri baru,
 // jadwal gelombang, lalu poster buatan Admin dari salinan umum mk_publik/slide-tamu.
-import 'package:flutter/material.dart';
 
 import 'alat_layar.dart';
 import 'data.dart';
 import 'layar_bap.dart' show gambarSimpan;
 import 'layar_situs.dart' show statusPoster;
+import 'material.dart';
 
 /// Tahun depan cukup ganti isi di sini, sama seperti PSB di web.
 abstract final class Psb {

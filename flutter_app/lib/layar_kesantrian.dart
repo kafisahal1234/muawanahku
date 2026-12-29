@@ -1,6 +1,5 @@
 // Kesantrian: menu, surat izin, catat kembali, pengajuan izin wali, histori, rekap izin dan pelanggaran
 // (src/s_kesantrian.js, src/izin_aju.js). Menu Prestasi & Lomba dilepas (keputusan pemilik 28 Des 2026); data lamanya tetap tampil di rapor dan histori.
-import 'package:flutter/material.dart';
 
 import 'alat_layar.dart';
 import 'bagian.dart';
@@ -11,6 +10,7 @@ import 'kesantrian.dart';
 import 'layar_bap.dart';
 import 'layar_rekap.dart';
 import 'layar_sehat.dart';
+import 'material.dart';
 import 'pilih_santri.dart';
 import 'riwayat.dart';
 import 'sehat.dart';

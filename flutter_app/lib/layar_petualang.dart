@@ -3,7 +3,6 @@
 import 'dart:async';
 import 'dart:math';
 
-import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
 
 import 'adegan.dart';
@@ -14,6 +13,7 @@ import 'kuis.dart';
 import 'layar_kuis.dart';
 import 'layar_permainan.dart' show Goyang, gayaAyatMain;
 import 'layar_tajwid_latih.dart' show LatihRekam;
+import 'material.dart';
 import 'petualang.dart';
 import 'quran.dart';
 import 'suara_kuis.dart';

@@ -1,5 +1,4 @@
 // Menu "Asrama Saya" dan "Izin & Catatan" (src/s_asrama.js).
-import 'package:flutter/material.dart';
 
 import 'bagian.dart';
 import 'data.dart';
@@ -9,6 +8,7 @@ import 'layar_ceklis.dart';
 import 'layar_mutabaah.dart';
 import 'layar_rekap.dart';
 import 'layar_sehat.dart';
+import 'material.dart';
 import 'mutabaah.dart';
 import 'waktu.dart';
 import 'tema.dart';

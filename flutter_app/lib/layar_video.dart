@@ -1,5 +1,4 @@
 // Video Islami: daftar per kategori, lanjutkan menonton, pilihan pondok, dan layar tonton dengan video berikutnya.
-import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
 
 import 'alat_layar.dart';
@@ -8,6 +7,7 @@ import 'data.dart';
 import 'gaya.dart';
 import 'kajian.dart';
 import 'layar_fiqih.dart' show LayarSoalFiqih;
+import 'material.dart';
 import 'pemutar_video.dart';
 import 'tema.dart';
 

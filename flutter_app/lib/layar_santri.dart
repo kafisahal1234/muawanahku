@@ -2,8 +2,6 @@
 // (SantriDetail di src/s_santri.js, KontakWali di src/s_wa.js, src/lencana.js, src/simak.js, KartuPantau).
 import 'dart:math';
 
-import 'package:flutter/material.dart';
-
 import 'akun_wali.dart';
 import 'alat_layar.dart';
 import 'bagian.dart';
@@ -15,6 +13,7 @@ import 'layar_bap.dart';
 import 'layar_kesantrian.dart';
 import 'layar_koreksi.dart';
 import 'layar_tahsin.dart';
+import 'material.dart';
 import 'pantau.dart';
 import 'panel.dart';
 import 'riwayat.dart';

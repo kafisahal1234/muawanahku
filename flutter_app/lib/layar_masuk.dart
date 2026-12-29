@@ -2,7 +2,6 @@
 import 'dart:async';
 import 'dart:math';
 
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'alat_layar.dart';
@@ -12,6 +11,7 @@ import 'kepala_beranda.dart' show logoAplikasi;
 import 'layar_bantuan.dart' show LayarPrivasi;
 import 'layar_profil.dart' show inisial;
 import 'logika.dart';
+import 'material.dart';
 import 'santri_masuk.dart';
 import 'tema.dart';
 

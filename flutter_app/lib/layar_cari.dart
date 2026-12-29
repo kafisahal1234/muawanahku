@@ -1,7 +1,6 @@
 // Satu kotak pencarian untuk seluruh aplikasi (src/cari.js). Tiap akun hanya menemukan yang memang boleh dibukanya.
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import 'alat_layar.dart';
@@ -53,6 +52,7 @@ import 'layar_video.dart' show bukaVideo;
 import 'layar_wali.dart';
 import 'infaq_kabar.dart' show LayarInfaq;
 import 'maktabah.dart';
+import 'material.dart';
 import 'menu.dart';
 import 'quran_meta.dart';
 import 'tamu.dart';

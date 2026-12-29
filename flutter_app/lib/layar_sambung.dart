@@ -3,8 +3,6 @@
 import 'dart:async';
 import 'dart:math';
 
-import 'package:flutter/material.dart';
-
 import 'alat_layar.dart';
 import 'bagian.dart';
 import 'bagian_kuis.dart';
@@ -16,6 +14,7 @@ import 'layar_baca_quran.dart';
 import 'layar_kuis.dart' show MuatKuis;
 import 'layar_permainan.dart';
 import 'layar_tafsir.dart';
+import 'material.dart';
 import 'permainan.dart';
 import 'quran.dart' hide namaSurah;
 import 'quran_meta.dart';

@@ -5,7 +5,6 @@ import 'dart:math';
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
 import 'alat_layar.dart';
@@ -13,6 +12,7 @@ import 'bagian.dart';
 import 'data.dart';
 import 'gaya.dart';
 import 'layar_bap.dart' show gambarSimpan;
+import 'material.dart';
 import 'tema.dart';
 import 'ttd.dart';
 

@@ -6,11 +6,11 @@ import 'dart:math';
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
 
 import 'berkas.dart';
 import 'jpeg.dart';
+import 'material.dart';
 
 typedef Karya = ({String id, int t, String j, String jn, int w, int h, Uint8List g});
 

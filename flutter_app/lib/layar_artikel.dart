@@ -5,7 +5,6 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
@@ -15,6 +14,7 @@ import 'alat_layar.dart';
 import 'bagian.dart';
 import 'kajian.dart';
 import 'layar_video.dart' show DeretKategori, FiqihDariJudul, KerangkaKajian, KotakCari;
+import 'material.dart';
 import 'tema.dart';
 
 void bukaArtikel(BuildContext context, Artikel a) => buka(context, LayarArtikelIsi(a: a));

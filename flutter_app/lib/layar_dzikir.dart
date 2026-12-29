@@ -2,7 +2,6 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'alat_layar.dart';
@@ -12,6 +11,7 @@ import 'data_dzikir.dart';
 import 'dzikir.dart';
 import 'layar_baca_kitab.dart';
 import 'layar_quran.dart';
+import 'material.dart';
 import 'quran.dart';
 import 'tema.dart';
 

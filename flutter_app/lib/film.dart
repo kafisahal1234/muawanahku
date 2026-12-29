@@ -3,7 +3,6 @@
 import 'dart:math';
 import 'dart:ui' as ui;
 
-import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart' show PictureInfo;
 
 import 'adegan.dart';
@@ -11,6 +10,7 @@ import 'berkas.dart';
 import 'gi_tulis.dart' show gambarAdegan;
 import 'kuis.dart';
 import 'lukisan.dart';
+import 'material.dart';
 
 /// Satu adegan: gambarnya (nama lukisan, nama tempat, atau adegan bertokoh), kalimat, dan yang mengucapkannya.
 typedef AdeganFilm = ({Object g, String t, String siapa});
