@@ -14,11 +14,9 @@ RIWAYAT = """() => { const t = Date.now(), T = (k, v) => localStorage.setItem(k,
 # layar yang butuh isian: [nama, parameter]
 ISI = [["maktabahKitab", {"k": "safinah"}], ["maktabahBaca", {"k": "safinah", "n": 5}], ["maktabahBaca", {"k": "jazariyah", "n": 1}], ["maktabahBaca", {"k": "bulugh", "n": 0, "tr": 1}], ["maktabahPengarang", {"id": "nawawi"}],
   ["kitabDaftar", {"k": "safinah"}], ["kitabFasal", {"k": "safinah", "n": 5}], ["kitabFasal", {"k": "jazariyah", "n": 1}], ["belajarKitab", {"k": "safinah"}], ["fiqihBab", {"id": "thaharah"}], ["fiqihBab", {"id": "tajwid"}],
-  ["tajwidBab", {"id": "mad"}], ["tajwidUji", {"bab": "mad"}], ["tajwidMateri", {"bab": "nun", "i": 4}], ["tajwidMain", {"g": "kemulut"}], ["tajwidMain", {"g": "cari", "h": "ikhfa"}]]
-ISI += [["tajwid", {"tab": x}] for x in ["semua", "urut", "main", "pilihcari", "maju", "iqra", "buku", "kitab", "video"]]
-ISI += [["bukuLatihan", {"mode": "makhraj"}], ["dzikirKoleksi", {"k": "doa"}], ["tafsirAyat", {"s": 2, "a": 255}], ["quranAyat", {"s": 2}], ["kuisTema", {"t": "fiqih"}]]
+  ["tajwidBab", {"id": "mad"}], ["tajwidUji", {"id": "mad"}], ["bukuLatihan", {"mode": "makhraj"}], ["dzikirKoleksi", {"k": "doa"}], ["tafsirAyat", {"s": 2, "a": 255}], ["quranAyat", {"s": 2}], ["kuisTema", {"t": "fiqih"}]]
 # tab di dalam satu layar: [layar, pemilih tombol tab]
-TAB = [["fiqih", ".tja-nav button"], ["maktabah", ".mk-seg button"], ["tajwid", ".ptm-awal button"], ["dzikir", ".dz-seg button"], ["quran", ".seg button"], ["kuis", "nav button"]]
+TAB = [["fiqih", ".tja-nav button"], ["maktabah", ".mk-seg button"], ["tajwid", ".tja-nav button"], ["dzikir", ".dz-seg button"], ["quran", ".seg button"], ["kuis", "nav button"]]
 UKUR = """() => { const de = document.documentElement, vw = de.clientWidth, lebih = de.scrollWidth - vw, l = [];
   const potong = e => { for (let p = e.parentElement; p && p !== document.body; p = p.parentElement) { if (p.classList.contains('app')) return false; const s = getComputedStyle(p); if (s.overflowX !== 'visible') return true; if (s.position === 'fixed') return true; } return false; };
   for (const e of document.querySelectorAll('.app *')) { const r = e.getBoundingClientRect(); if (r.width < 1 || r.height < 1 || r.right <= vw + .6) continue; const s = getComputedStyle(e);

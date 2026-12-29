@@ -2,7 +2,7 @@
 // contoh pengucapan, animasi"). Isi di sini karya sendiri:
 // • PetaMakhraj — gambar potongan kepala (SVG buatan sendiri, bukan gambar anatomi orang lain) dengan 5 daerah makhraj yang bisa
 //   diketuk; daerah aktif berdenyut dan aliran udara bergerak dari tenggorokan ke tempat keluarnya.
-// • Suara buatan mesin (text-to-speech) dibuang: suara di Tajwid hanya bacaan qari dan rekaman sendiri (permintaan pemilik 29 Des 2026).
+// • Suara contoh — memakai suara bahasa Arab bawaan HP (Text-to-Speech). Bukan suara qari; hanya bantuan mengenal bunyi.
 // • Poin & runtunan belajar — di HP saja (mq:tj-xp).
 import { useState, useEffect } from "preact/hooks";
 import { html, nav, Icon, Sheet, Field, Btn } from "./ui.js";
@@ -12,6 +12,46 @@ import { MAKHRAJ, WARNA_MAKHRAJ } from "./buku_peta.js";
 import { DASAR, ZONA } from "./peta_makhraj.js";
 
 const LS = { baca(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }, tulis(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } } };
+
+// ---------- nama huruf dalam bahasa Arab (untuk suara contoh) ----------
+export const NAMA_AR = {
+  "h-hamzah": "همزة", "h-alif": "ألف", "h-ba": "باء", "h-ta": "تاء", "h-tsa": "ثاء", "h-jim": "جيم", "h-ha": "حاء", "h-kha": "خاء", "h-dal": "دال",
+  "h-dzal": "ذال", "h-ra": "راء", "h-zay": "زاي", "h-sin": "سين", "h-syin": "شين", "h-shad": "صاد", "h-dhad": "ضاد", "h-tha": "طاء", "h-zha": "ظاء",
+  "h-ain": "عين", "h-ghain": "غين", "h-fa": "فاء", "h-qaf": "قاف", "h-kaf": "كاف", "h-lam": "لام", "h-mim": "ميم", "h-nun": "نون", "h-waw": "واو",
+  "h-haa": "هاء", "h-ya": "ياء",
+};
+// bunyi latihan per huruf: berharakat fathah, kasrah, dhammah, lalu sukun didahului hamzah (cara lazim melatih makhraj)
+export function bunyiHuruf(h) {
+  if (h.id === "h-alif") return [["Fathah panjang", "بَا"], ["Kasrah panjang", "بِي"], ["Dhammah panjang", "بُو"]];
+  const b = h.id === "h-hamzah" ? "أ" : h.ar;
+  return [["Fathah", b + "َ"], ["Kasrah", h.id === "h-hamzah" ? "إِ" : b + "ِ"], ["Dhammah", b + "ُ"], ["Sukun", "أَ" + (h.id === "h-hamzah" ? "ءْ" : b + "ْ")]];
+}
+
+// ---------- suara bahasa Arab bawaan HP ----------
+const adaTTS = () => typeof window !== "undefined" && "speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined";
+export function suaraArab() {
+  if (!adaTTS()) return null;
+  try { const v = speechSynthesis.getVoices() || []; return v.find(x => /^ar(-|_|$)/i.test(x.lang) && /SA|EG|AE|JO|KW|QA/i.test(x.lang)) || v.find(x => /^ar/i.test(x.lang)) || null; } catch (e) { return null; }
+}
+export function useSuaraArab() {
+  const [v, setV] = useState(() => suaraArab());
+  useEffect(() => {
+    if (!adaTTS()) return;
+    const f = () => setV(suaraArab());
+    try { speechSynthesis.addEventListener("voiceschanged", f); } catch (e) { }
+    f(); const t = setTimeout(f, 800);
+    return () => { clearTimeout(t); try { speechSynthesis.removeEventListener("voiceschanged", f); } catch (e) { } };
+  }, []);
+  return v;
+}
+export const PESAN_TANPA_SUARA = "Suara bahasa Arab belum ada di HP ini. Pasang lewat Pengaturan HP → Text-to-speech / Konten Lisan → Suara → Arab.";
+export function ucap(teks, cepat = 0.7, diam = false) {
+  const v = suaraArab();
+  if (!v) { if (!diam) toast(PESAN_TANPA_SUARA, "info"); return false; }
+  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(teks); u.voice = v; u.lang = v.lang; u.rate = cepat; u.pitch = 1; speechSynthesis.speak(u); return true; }
+  catch (e) { return false; }
+}
+export const diamkan = () => { try { adaTTS() && speechSynthesis.cancel(); } catch (e) { } };
 
 // ---------- poin & runtunan belajar (di HP saja) ----------
 const KXP = "mq:tj-xp";
@@ -60,6 +100,17 @@ export function PetaMakhraj({ aktif, onPilih, kecil, sub }) {
   </svg>`;
 }
 export const KREDIT_PETA = "Gambar penampang: \"VocalTract withNumbers\", Wikimedia Commons (CC BY 3.0), diwarnai ulang.";
+
+// ---------- kartu "Dengarkan bunyinya" (halaman topik huruf) ----------
+export function KartuBunyi({ h }) {
+  const v = useSuaraArab(), l = bunyiHuruf(h);
+  useEffect(() => () => diamkan(), []);
+  return html`<div class="tjb">
+    <div class="tjb-h"><b>Dengarkan bunyinya</b><small>${v ? "Suara contoh dari HP — tetap talaqqi dengan ustadz." : "Suara Arab belum ada di HP ini."}</small></div>
+    <div class="tjb-l">
+      <button type="button" class="tjb-nama" onClick=${() => ucap(NAMA_AR[h.id] || h.ar, 0.8)}><span dir="rtl">${NAMA_AR[h.id] || h.ar}</span><small>Nama huruf</small></button>
+      ${l.map(([lb, t]) => html`<button type="button" onClick=${() => ucap(t)}><span dir="rtl">${t}</span><small>${lb}</small></button>`)}</div></div>`;
+}
 
 // ---------- video pengajaran per topik (tautan YouTube yang ditambahkan pengelola) ----------
 // Disimpan di kalender/setelan.bukuVideo = {idTopik: [{id, url, judul, oleh, ts}]}. Video baru dimuat saat diketuk (youtube-nocookie).
