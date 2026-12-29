@@ -7,7 +7,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import 'adegan.dart';
-import 'alat_layar.dart';
 import 'bagian_kuis.dart';
 import 'gi.dart';
 import 'layar_gi.dart';

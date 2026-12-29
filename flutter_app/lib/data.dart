@@ -88,6 +88,9 @@ String get alamatEmulator => _emulator;
 
 class Data {
   static bool get uji => _uji;
+
+  /// Data contoh, di emulator maupun di uji otomatis: tanpa ajakan yang muncul sendiri.
+  static bool get contoh => _uji || Toko.i._uji;
   static bool get _uji => kDebugMode && _emulator.isNotEmpty;
 
   static Future<void> mulai() async {
@@ -525,14 +528,16 @@ class Data {
     }));
   }
 
-  /// Infaq yang sudah diterima (hanya nama dan jumlah), terbaru dulu.
-  static Future<List<Dok>> infaqTerbaru() async {
+  /// Infaq yang sudah diterima (hanya nama dan jumlah), terbaru dulu: 50 terakhir, atau semuanya [sejak] waktu itu. null = belum bisa dimuat.
+  static Future<List<Dok>?> infaqTerbaru({int? sejak}) async {
+    if (Toko.i._uji) return [for (final x in L.all('infaqTampil')) if ((x['ts'] as num) >= (sejak ?? 0)) x]..sort((a, b) => (b['ts'] as num).compareTo(a['ts'] as num));
     try {
-      final q = await _db.collection('mk_infaqTampil').orderBy('ts', descending: true).limit(50).get();
+      final k = _db.collection('mk_infaqTampil').orderBy('ts', descending: true);
+      final q = await _tunggu((sejak == null ? k.limit(50) : k.where('ts', isGreaterThanOrEqualTo: sejak)).get());
       return [for (final d in q.docs) d.data()];
     } catch (e) {
       debugPrint('infaq terbaru: $e');
-      return const [];
+      return null;
     }
   }
 

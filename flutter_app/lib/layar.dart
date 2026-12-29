@@ -7,6 +7,7 @@ import 'data.dart';
 import 'data_web.dart';
 import 'gaya.dart';
 import 'infaq.dart';
+import 'infaq_kabar.dart';
 import 'isi_beranda.dart';
 import 'kartu_beranda.dart';
 import 'layar_absen.dart';
@@ -18,7 +19,7 @@ import 'layar_ceklis.dart';
 import 'layar_cari.dart' show LayarCari;
 import 'layar_info.dart';
 import 'kabar.dart';
-import 'kuis.dart' show KuisBersama;
+import 'kuis.dart' show KuisBersama, MainKuis;
 import 'harian.dart' show putaranKuis;
 import 'layar_kuis.dart';
 import 'layar_kabar.dart';
@@ -324,9 +325,9 @@ class _LayarUtamaState extends State<LayarUtama> {
     } else if (menu == 'Dzikir & Doa') {
       _pergi(const LayarDzikir());
     } else if (menu == 'Fiqih & Kitab') {
-      _pergi(const LayarFiqih());
+      _pergi(DenganAjakan(wali: widget.p.wali, child: const LayarFiqih()));
     } else if (menu == 'Tajwid & Iqra') {
-      _pergi(const LayarTajwid());
+      _pergi(DenganAjakan(wali: widget.p.wali, child: const LayarTajwid()));
     } else if (menu == 'Jadwal Sholat') {
       _pergi(const LayarSholat());
     } else if (menu == 'Video Islami' || menu == 'Video') {
@@ -334,7 +335,8 @@ class _LayarUtamaState extends State<LayarUtama> {
     } else if (menu == 'Artikel Islami' || menu == 'Artikel') {
       _pergi(const LayarArtikel());
     } else if (menu == 'Games Islami') {
-      _pergi(const LayarKuis());
+      // Games mode Balita dan Anak-anak: tanpa ajakan infaq
+      _pergi(const {'balita', 'anak'}.contains(MainKuis.mode) ? const LayarKuis() : DenganAjakan(wali: widget.p.wali, child: const LayarKuis()));
     } else {
       _belum(menu);
     }
@@ -462,7 +464,7 @@ class _LayarUtamaState extends State<LayarUtama> {
             )),
         ]),
         bottomNavigationBar: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          if (beranda && !p.wali) PitaPemberi(buka: _infaq),
+          if (beranda) PitaPemberi(buka: _infaq),
           if (beranda && !p.wali && isi != null && isi!.tugas.isNotEmpty) BilahTugas(tugas: isi!.tugas, kini: Data.sekarang(), ketuk: _tugas),
           const MurottalKecil(),
           TabBawah(tab: p.tab, aktif: tab, pilih: _pilihTab, titik: kabarBaru ? 'Kabar' : ''),
@@ -505,6 +507,7 @@ class _LayarUtamaState extends State<LayarUtama> {
         ketuk: (m) => m.label == 'Lainnya' ? setState(() => semua = true) : _buka(m.label),
         atur: _atur,
       ),
+      pemisahBagian,
       SpandukInfaq(buka: _infaq),
       if (p.wali) ...[
         pemisahBagian,

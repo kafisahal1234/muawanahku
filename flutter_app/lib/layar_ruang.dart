@@ -18,7 +18,7 @@ import 'layar_permainan.dart';
 import 'layar_petualang.dart';
 import 'layar_praktik.dart';
 import 'petualang.dart';
-import 'quran.dart' show jumlahAyat, namaSurah;
+import 'quran.dart' show jumlahAyat;
 import 'suara_kuis.dart';
 import 'tema.dart';
 

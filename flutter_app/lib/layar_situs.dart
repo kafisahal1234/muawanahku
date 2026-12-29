@@ -8,6 +8,7 @@ import 'bagian.dart';
 import 'data.dart';
 import 'gaya.dart';
 import 'infaq.dart' show rupiah;
+import 'infaq_kabar.dart' show LayarInfaqPakai;
 import 'kesantrian.dart' show bukaWa, waNomor;
 import 'layar_profil.dart';
 import 'riwayat.dart';
@@ -413,6 +414,8 @@ class _LayarInfaqAdminState extends State<LayarInfaqAdmin> {
               BarisNilai('Bulan ini', rupiah(jumlahInfaq(semua.where((x) => L.tglWib(x['ts']).startsWith(ini))))),
               BarisNilai('Seluruhnya', rupiah(jumlahInfaq(semua))),
               const Text('Yang dihitung hanya yang sudah ditandai masuk. Cocokkan dulu dengan riwayat di aplikasi GoPay Merchant. Sesudah ditandai masuk, namanya muncul sebentar di layar ustadz, wali, dan tamu.', style: TextStyle(fontSize: 12.5, color: Warna.redup, height: 1.4)),
+              const SizedBox(height: 12),
+              TombolUtama(key: const Key('infaq-pakai'), teks: 'Catat pemakaian dana', ikon: Icons.newspaper_outlined, garis: true, ketuk: () => buka<void>(context, const LayarInfaqPakai())),
             ]),
             if (l.isEmpty) Keadaan(tab == 'semua' ? 'Belum ada konfirmasi. Nama pemberi muncul di sini setelah mereka mengirim bukti.' : 'Tidak ada di bagian ini.', ikon: Icons.favorite_border),
             if (antre.isNotEmpty) Kartu(judul: 'Menunggu konfirmasi (${antre.length})', anak: [for (final x in antre) baris(x)]),

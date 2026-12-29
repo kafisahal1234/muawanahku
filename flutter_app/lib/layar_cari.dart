@@ -48,7 +48,7 @@ import 'layar_ttd.dart';
 import 'layar_ujian.dart' show LayarUjianTahfidz;
 import 'layar_video.dart' show bukaVideo;
 import 'layar_wali.dart';
-import 'infaq.dart' show LayarInfaq;
+import 'infaq_kabar.dart' show LayarInfaq;
 import 'maktabah.dart';
 import 'menu.dart';
 import 'quran_meta.dart';
