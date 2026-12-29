@@ -175,6 +175,7 @@ const P = {
   right: "M9 6l6 6-6 6",
   chev: "M9 6l6 6-6 6",
   gift: "M4 11h16v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM3 7h18v4H3zM12 7v14M12 7c-1.5-3-5-3.5-5-1.5S10 7 12 7zM12 7c1.5-3 5-3.5 5-1.5S14 7 12 7z",
+  koran: "M4 5h13v13a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2zM17 9h4v9a2 2 0 0 1-2 2M7.5 9h6M7.5 12.5h6M7.5 16h6",
   bookmark: "M6 3h12v18l-6-4-6 4z",
   external: "M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5",
   dots: "M5 12h.01M12 12h.01M19 12h.01",
@@ -250,7 +251,7 @@ export function Btn({ children, onClick, kind = "primary", disabled, full = true
 export const AbsenPetunjuk = () => html`<p class="absen-pet"><${Icon} n="check" s=${16} /><span>Semua sudah <b>Hadir</b>. Ketuk nama santri yang tidak hadir (atau geser ke kiri), pilih S / I bila sakit atau izin.</span></p>`;
 export const labelSimpanAbsen = (st, awal = "Simpan absen") => { const v = Object.values(st), h = v.filter(x => x === "H").length, t = v.length - h; return `${awal} · ${h} hadir${t ? `, ${t} tidak` : ""}`; };
 // v6.9 absen ramah jempol: ketuk nama = Hadir ⇄ Alpa, geser kanan = Hadir, geser kiri = Alpa, tombol status 44px
-const inisial = n => String(n || "?").trim().split(/\s+/).filter(x => /^\p{L}/u.test(x)).slice(0, 2).map(x => x[0]).join("").toUpperCase() || "?";
+export const inisial = n => String(n || "?").trim().split(/\s+/).filter(x => /^\p{L}/u.test(x)).slice(0, 2).map(x => x[0]).join("").toUpperCase() || "?";
 export function AbsenItem({ s, sub, value, onChange, opts = ["H", "S", "I", "A"] }) {
   const isi = useRef(null), g = useRef(null), [geser, setGeser] = useState(0);
   const tidak = opts.includes("A") ? "A" : opts[opts.length - 1], hadir = opts[0];
