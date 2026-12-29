@@ -373,7 +373,7 @@ function InfoMilad() {
 // v6.40 (keputusan pengguna): bila semua menu muat di 3 baris, "Lainnya" jadi kosong → Beranda cukup 2 baris (7 + Lainnya)
 // v9.40 (keputusan pengguna, semua akun termasuk tamu): selalu 2 baris. HP 4 kolom (7 menu + Lainnya), PC 8 kolom (15 menu + Lainnya);
 // semua menu muat → tampil semua tanpa Lainnya. Pilihan & urutan disimpan terpisah untuk HP dan PC.
-const kotakMenu = () => (layarLebar() ? 16 : 8), maksMenu = n => akunTamu() ? n : (n <= kotakMenu() ? n : kotakMenu() - 1),
+const kotakMenu = () => (layarLebar() ? 16 : 8), maksMenu = n => (n <= kotakMenu() ? n : kotakMenu() - 1),
   akunTamu = () => !nav.user || nav.user.kind === "tamu",
   kunciMenu = () => "mq:menu-utama:" + (akunTamu() ? "tamu" : (nav.user.kind === "wali" ? "w_" : "") + (nav.user.id || "akun")) + (layarLebar() ? ":pc" : "");
 const akunWali = () => !!nav.user && nav.user.kind === "wali";
@@ -382,10 +382,10 @@ const IBADAH = ["Al-Qur'an", "Terjemah & Tafsir", "Dzikir & Doa", "Jadwal Sholat
 // simpanan folder v6.28 (label folder) → isinya
 const ISI_FOLDER_LAMA = { Rekap: ["Tahfidz", "Kurikulum", "Kesantrian", "Ustadz & Guru"], Ibadah: IBADAH.slice(0, 4), Pondok: PONDOK, "Jadwal & Agenda": ["Kalender"], Pengaturan: [] };
 // v3 = pilihan pengguna di versi ini (dihormati apa adanya); simpanan lama dipindah lalu sisa tempat diisi menu bawaan
-const bacaMenuUtama = () => { try { const v = JSON.parse(localStorage.getItem(kunciMenu()) || "null"); if (v && v.v >= 3 && Array.isArray(v.l)) return { l: [...new Set(v.l.map(x => (akunTamu() ? (x === "Kuis Islami" ? "Games Islami" : x) : GANTI_NAMA[x] || x)))], isi: akunTamu() && v.v < 4 }; // menu tamu memang bernama "Tajwid" dan "Fiqih"; pilihan tamu sebelum semua menu tampil (v3, 7 + Lainnya): urutannya dipakai, sisanya diisi
+const bacaMenuUtama = () => { try { const v = JSON.parse(localStorage.getItem(kunciMenu()) || "null"); if (v && v.v >= 3 && Array.isArray(v.l)) return { l: [...new Set(v.l.map(x => (akunTamu() ? (x === "Kuis Islami" ? "Games Islami" : x) : GANTI_NAMA[x] || x)))], isi: false }; // menu tamu memang bernama "Tajwid" dan "Fiqih"; v4 = simpanan tamu dari v23.3
   const l = v && v.v === 2 && Array.isArray(v.l) ? v.l : Array.isArray(v) ? v : null;
   return l ? { l: [...new Set(l.flatMap(x => ISI_FOLDER_LAMA[x] || [GANTI_NAMA[x] || x]))], isi: true } : null; } catch (e) { return null; } };
-const simpanMenuUtama = l => { try { localStorage.setItem(kunciMenu(), JSON.stringify({ v: akunTamu() ? 4 : 3, l })); } catch (e) { } };
+const simpanMenuUtama = l => { try { localStorage.setItem(kunciMenu(), JSON.stringify({ v: 3, l })); } catch (e) { } };
 const TAB_MENU = { "Jadwal Mengajar": "jadwal", Tim: "tim", Kalender: "kalender", "Daftar Akun": "daftarAkun", "Data Master": "dataMaster", "Pantauan Santri": "pantauan" };
 // v9.37: akun wali memakai susunan yang sama (7 menu + Lainnya, bisa diatur); daftarnya PINTAS_WALI
 const menuStaf = st => { const diNav = new Set(tabStaf(st).map(x => x[0])), tabAsli = new Set(tabStaf(L.staffAman(st.id)).map(x => x[0]));
