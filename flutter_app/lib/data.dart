@@ -271,7 +271,7 @@ class Data {
   /// Penilaian aplikasi: satu per HP, idnya uid sesi HP ini.
   static Future<void> tulisUlasan(Dok d) async {
     if (Toko.i._uji) return Toko.i._tulisUji('ulasan', 'uji', d);
-    await _tunggu(_db.collection('mk_ulasan').doc(FirebaseAuth.instance.currentUser!.uid).set({...d, 'ubah': FieldValue.serverTimestamp()}));
+    await _tunggu(_db.collection('mk_ulasan').doc((await _refSesi()).id).set({...d, 'ubah': FieldValue.serverTimestamp()}));
   }
 
   /// Akun yang sedang masuk (untuk hak koreksi dan riwayat perubahan). Wali: id w_<santri>, tanpa peran.
@@ -641,6 +641,37 @@ class Data {
     final video = [for (final v in [...isi(d[2], 'item'), ...isi(d[1], 'item')]) if (!sembunyi.contains(v['i']) && sudah.add(v['i'])) v]..sort((a, b) => waktu(b) - waktu(a));
     final artikel = [...isi(d[3], 'item'), ...isi(d[4], 'item')]..sort((a, b) => waktu(b) - waktu(a));
     return (skor: (d[0]?['skor'] as num?)?.toInt(), video: video, artikel: artikel);
+  }
+
+  // ---------- tanpa akun (tamu): hanya salinan umum mk_publik yang dibaca ----------
+  /// Kabar umum terbaru. Diikuti terus supaya jumlah suka dan kabar baru ikut berubah.
+  static Stream<List<Dok>> publik(int n) => Toko.i._uji
+      ? Stream.value(([for (final x in L.all('publik')) if ((x['waktu'] as num) >= 0) x]..sort((a, b) => (b['waktu'] as num).compareTo(a['waktu'] as num))).take(n).toList())
+      : _db.collection('mk_publik').where('waktu', isGreaterThanOrEqualTo: 0).orderBy('waktu', descending: true).limit(n).snapshots().map((s) => [
+            for (final d in s.docs) {...(Toko._polos(d.data()) as Map).cast<String, dynamic>(), 'id': d.id},
+          ]);
+
+  /// Nomor acak HP ini; sesi tanpa nama dibuat bila belum ada.
+  static Future<String> sesiTamu() async => Toko.i._uji ? 'uji' : (await _refSesi()).id;
+
+  /// Suka dari tamu: satu per HP, ditulis bersama jumlahnya (aturan database menolak bila tidak sepasang).
+  static Future<void> sukaTamu(String kabar, bool ya) async {
+    if (Toko.i._uji) return;
+    final u = (await _refSesi()).id, r = _db.collection('mk_sukaTamu').doc('${kabar}__$u'), b = _db.batch();
+    if (ya) {
+      b.set(r, {'kabar': kabar, 'uid': u, 'ts': DateTime.now().millisecondsSinceEpoch});
+    } else {
+      b.delete(r);
+    }
+    b.update(_db.collection('mk_publik').doc(kabar), {'nTamu': FieldValue.increment(ya ? 1 : -1)});
+    await _tunggu(b.commit());
+  }
+
+  /// Nama tamu (ditanya sekali sebelum Games Islami), hanya dibaca pemiliknya dan Admin.
+  static Future<void> tulisTamu(Dok d) async {
+    if (Toko.i._uji) return;
+    final u = (await _refSesi()).id;
+    await _tunggu(_db.collection('mk_tamu').doc(u).set(d));
   }
 
   static Future<void> keluar() async {

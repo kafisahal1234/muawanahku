@@ -389,7 +389,7 @@ Future<void> lembarProfil(BuildContext context, String o) {
 // ---------- bagikan ----------
 Future<void> bagikanKabar(BuildContext context, Kabar x) => lembar<void>(context, 'Bagikan kabar', (c, _) {
       final tautan = 'https://login.muawanahqu.com/#kabar=${Uri.encodeComponent(x.id)}', teks = "${x.judul}\n\n${x.isi}\n\n— Kabar Pondok · Kampung Qur'an Al Muawanah\n$tautan";
-      void catat() => KabarData.catatAksi(x.id, 'bagi').catchError((Object e) => debugPrint('bagi: $e'));
+      void catat() => (Data.aktif == null ? Future<void>.value() : KabarData.catatAksi(x.id, 'bagi')).catchError((Object e) => debugPrint('bagi: $e'));
       return [
         BarisDaftar(
           key: const Key('bagi-poster'),
@@ -400,7 +400,7 @@ Future<void> bagikanKabar(BuildContext context, Kabar x) => lembar<void>(context
             try {
               Uint8List b;
               if (x.tipe == 'album') {
-                final f = (x.album == null ? x.foto : await KabarData.fotoAlbum(x.album!)).first;
+                final f = (x.album == null ? await fotoRef(x.foto) : await KabarData.fotoAlbum(x.album!)).first;
                 b = isiGambar(f) ?? await unduhGambar(f);
               } else {
                 b = await gambarPoster(x);

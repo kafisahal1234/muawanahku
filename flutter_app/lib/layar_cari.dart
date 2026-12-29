@@ -44,6 +44,7 @@ import 'layar_bap.dart' show LayarFormBap;
 import 'layar_situs.dart';
 import 'layar_suara.dart' show LayarSuaraHp;
 import 'layar_tahun.dart';
+import 'layar_tamu.dart' show bukaGames;
 import 'layar_tajwid.dart' show LayarBabTajwid, LayarPetaTajwid;
 import 'layar_ttd.dart';
 import 'layar_ujian.dart' show LayarUjianTahfidz;
@@ -53,6 +54,7 @@ import 'infaq_kabar.dart' show LayarInfaq;
 import 'maktabah.dart';
 import 'menu.dart';
 import 'quran_meta.dart';
+import 'tamu.dart';
 import 'tanya.dart';
 import 'tema.dart';
 
@@ -82,11 +84,15 @@ class HasilCari {
   final int? nomor;
 }
 
+/// Tanpa akun: hanya menu umum, tanpa data santri dan ustadz.
+final _tamu = Pengguna(wali: true, nama: 'Tamu', keterangan: '', menu: menuTamu, tab: const []);
+const _halTamu = {'Peta hukum tajwid', 'Tasbih digital', 'Games Islami', 'Kuis bertingkat', 'Papan juara', 'Belajar kitab tiap hari', 'Unduh suara murottal', "Pengaturan Al-Qur'an", 'Infaq pengembangan MuawanahQu', 'Penyimpanan HP', 'Beri penilaian', 'Kebijakan privasi'};
+
 typedef _Hal = (String, String, String, Widget Function(), bool Function());
 
 /// Halaman yang ada di dalam menu lain: judul, kata lain, letak, layar, untuk siapa.
 List<_Hal> _halaman() {
-  final p = Data.aktif!, r = p.peran, hq = L.halaqahDari(p.id)?['id'];
+  final p = Data.aktif ?? _tamu, r = p.peran, hq = L.halaqahDari(p.id)?['id'];
   bool wali() => p.wali;
   bool staf() => !p.wali;
   bool semua() => true;
@@ -150,7 +156,7 @@ List<_Hal> _halaman() {
     ('Belajar kitab tiap hari', 'target baca kuis safinah jazariyah maktabah santri', 'Fiqih & Kitab', () => const LayarPilihBelajar(), semua),
     ('Unduh suara murottal', 'qori offline', "Al-Qur'an", () => const LayarSuaraHp(), semua),
     ("Pengaturan Al-Qur'an", 'huruf mushaf tajwid warna', "Al-Qur'an", () => const LayarAturQuran(), semua),
-    ('Infaq pengembangan MuawanahQu', 'donasi sedekah qris gopay bantu', 'Akun', () => LayarInfaq(wali: p.wali), semua),
+    ('Infaq pengembangan MuawanahQu', 'donasi sedekah qris gopay bantu', 'Akun', () => LayarInfaq(wali: p.wali && Data.aktif != null), semua),
     ('Hari Ini', 'keadaan pondok pimpinan perlu ditindak', 'Beranda', () => const LayarHariIni(), wadir),
     ('Penyimpanan HP', 'ruang memori penuh kosongkan hapus gambar suara', 'Akun', () => const LayarPenyimpanan(), semua),
     ('Kunci aplikasi', 'face id sidik jari masuk cepat wajah touch id tanpa kata sandi', 'Akun', () => const LayarKunci(), semua),
@@ -172,14 +178,14 @@ List<KelompokCari> cariSemua(String q, void Function(String) bukaMenu) {
   }
 
   void Function(BuildContext) ke(Widget Function() w) => (c) => buka<void>(c, w());
-  final p = Data.aktif!;
+  final p = Data.aktif ?? _tamu;
   final menu = [for (final m in p.menu) if (punyaKata(m.label, kata)) HasilCari(m.label, 'Menu', (_) => bukaMenu(m.label), menu: m)];
-  final hal = [for (final h in _halaman()) if (punyaKata('${h.$1} ${h.$2}', kata) && h.$5() && !menu.any((m) => rapiCari(m.judul) == rapiCari(h.$1))) h];
+  final hal = [for (final h in _halaman()) if (punyaKata('${h.$1} ${h.$2}', kata) && (Data.aktif == null ? _halTamu.contains(h.$1) : h.$5()) && !menu.any((m) => rapiCari(m.judul) == rapiCari(h.$1))) h];
   add('menu', 'Menu', [
     ...menu,
     for (final utama in const [true, false])
       for (final h in hal)
-        if (punyaKata(h.$1, kata) == utama) HasilCari(h.$1, h.$3, ke(h.$4), ikon: Icons.subdirectory_arrow_right),
+        if (punyaKata(h.$1, kata) == utama) HasilCari(h.$1, h.$3, h.$3 == 'Games Islami' || h.$1 == 'Games Islami' ? (c) => bukaGames(c, h.$4()) : ke(h.$4), ikon: Icons.subdirectory_arrow_right),
   ]);
   if (!p.wali) {
     add('santri', 'Santri', [
@@ -243,7 +249,7 @@ class LayarCari extends StatefulWidget {
 }
 
 class _LayarCariState extends State<LayarCari> {
-  late final _c = TextEditingController(text: switch (LayarCari.terakhir) { (final q, final t, final u) when u == Data.aktif!.id && DateTime.now().difference(t).inMinutes < 10 => q, _ => '' });
+  late final _c = TextEditingController(text: switch (LayarCari.terakhir) { (final q, final t, final u) when u == (Data.aktif?.id ?? idTamu) && DateTime.now().difference(t).inMinutes < 10 => q, _ => '' });
   String pilih = '';
   bool memuat = false;
   Timer? tunda;
@@ -277,7 +283,7 @@ class _LayarCariState extends State<LayarCari> {
   }
 
   void _ketik(String v) {
-    LayarCari.terakhir = (v, DateTime.now(), Data.aktif!.id);
+    LayarCari.terakhir = (v, DateTime.now(), Data.aktif?.id ?? idTamu);
     if (v.trim().length > 1) _muatIsi();
     tunda?.cancel();
     tunda = Timer(const Duration(milliseconds: 140), () => mounted ? setState(() => pilih = '') : null);
@@ -303,11 +309,11 @@ class _LayarCariState extends State<LayarCari> {
   Widget build(BuildContext context) => LayarData(
         judul: 'Cari',
         bantuan: 'cari',
-        sub: () => Data.aktif!.wali ? 'Menu, kabar, doa, kitab, dan lainnya' : 'Menu, santri, ustadz, doa, kitab, dan lainnya',
-        kol: ['santriEdit', 'staffEdit', 'asramaEdit', 'halaqahEdit', 'dokumen', 'pengumuman', 'artikel', 'video', if (!Data.aktif!.wali) ...['alumni', 'dataAwal']],
+        sub: () => (Data.aktif ?? _tamu).wali ? 'Menu, kabar, doa, kitab, dan lainnya' : 'Menu, santri, ustadz, doa, kitab, dan lainnya',
+        kol: Data.aktif == null ? const ['artikel', 'video'] : ['santriEdit', 'staffEdit', 'asramaEdit', 'halaqahEdit', 'dokumen', 'pengumuman', 'artikel', 'video', if (!Data.aktif!.wali) ...['alumni', 'dataAwal']],
         isi: (context) {
           final q = _c.text, kosong = q.trim().isEmpty, g = kosong ? const <KelompokCari>[] : cariSemua(q, widget.bukaMenu), kini = g.where((x) => x.k == pilih).firstOrNull;
-          final contoh = Data.aktif!.wali ? const ['Hafalan', 'Izin', 'Laporan bulanan', 'Doa untuk anak', 'Al-Kahfi'] : const ['Al-Kahfi', 'Doa safar', 'Pembatal wudhu', 'Ikhfa', "Arba'in"];
+          final contoh = Data.aktif?.wali == true ? const ['Hafalan', 'Izin', 'Laporan bulanan', 'Doa untuk anak', 'Al-Kahfi'] : const ['Al-Kahfi', 'Doa safar', 'Pembatal wudhu', 'Ikhfa', "Arba'in"];
           return [
             TextField(
               key: const Key('cari-semua'),

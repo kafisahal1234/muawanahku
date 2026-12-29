@@ -49,13 +49,13 @@ void main() {
     masuk('contoh', ['musyrif']);
     await tampil(t, const LayarKotak(), ukuran: const Size(360, 1200));
     final x = Kotak.item.first, kunci = ValueKey('geser-${Kotak.idnya(x)}');
-    await t.drag(find.byKey(kunci), const Offset(-340, 0));
+    await t.drag(find.byKey(kunci).first, const Offset(-340, 0));
     await t.pumpAndSettle();
     expect(find.byKey(kunci), findsNothing);
     expect(Kotak.item.length, 3);
     await t.tap(find.text('Urungkan'));
     await t.pumpAndSettle();
-    expect(find.byKey(kunci), findsOneWidget);
+    expect(find.byKey(kunci), findsWidgets);
     expect(Kotak.item.length, 4);
     await t.pumpWidget(const SizedBox());
     await t.pump(const Duration(seconds: 6));

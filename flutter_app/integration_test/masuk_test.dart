@@ -48,7 +48,16 @@ void main() {
   }
 
   Future<void> isi(WidgetTester t, String u, String s) async {
-    await tunggu(t, find.byWidgetPredicate((w) => w.key == const Key('buka') || w.key == const Key('username')));
+    await tunggu(t, find.byWidgetPredicate((w) => w.key == const Key('tab-Pondok') || w.key == const Key('buka') || w.key == const Key('username')));
+    if (find.byKey(const Key('tab-Pondok')).evaluate().isNotEmpty) {
+      // aplikasi terbuka sebagai tamu: layar masuk ada di tab Pondok
+      await t.tap(find.byKey(const Key('tab-Pondok')));
+      await tunggu(t, find.byKey(const Key('tamu-masuk')));
+      await t.ensureVisible(find.byKey(const Key('tamu-masuk')));
+      await t.pump(const Duration(milliseconds: 300));
+      await t.tap(find.byKey(const Key('tamu-masuk')));
+      await tunggu(t, find.byKey(const Key('username')));
+    }
     if (find.byKey(const Key('buka')).evaluate().isNotEmpty) {
       await t.tap(find.byKey(const Key('buka')));
     }
@@ -80,7 +89,7 @@ void main() {
     await t.tap(find.byKey(const Key('keluar')));
     await tunggu(t, find.byKey(const Key('ya')));
     await t.tap(find.byKey(const Key('ya')));
-    await tunggu(t, find.byKey(const Key('buka')));
+    await tunggu(t, find.byKey(const Key('tab-Pondok')));
   }
 
   /// Buka satu layar di atas Beranda dengan data dan aturan sungguhan, potret, lalu kembali.
@@ -115,8 +124,11 @@ void main() {
   testWidgets('staf dan wali bisa masuk, sandi salah ditolak', (t) async {
     await app.main();
     await ikat.convertFlutterSurfaceToImage();
-    await tunggu(t, find.byKey(const Key('buka')));
-    await gambar(t, '1-masuk');
+    await tunggu(t, find.byKey(const Key('nama-pondok')));
+    await gambar(t, '1-tamu-beranda');
+    await t.tap(find.byKey(const Key('tab-Kabar')));
+    await tunggu(t, find.textContaining('Kabar', findRichText: true));
+    await gambar(t, '1b-tamu-kabar');
 
     await isi(t, 'ridho', 'salah');
     await tunggu(t, find.text('Username atau kata sandi salah.'));

@@ -352,6 +352,7 @@ class TabBawah extends StatelessWidget {
   static const _ikon = {
     'Beranda': 'home', 'Jadwal': 'calendar', 'Cari': 'search', 'Kabar': 'kabar', 'Riwayat': 'clock', 'Akun': 'user', 'Tim': 'users',
     'Kalender': 'calendar', 'Pantauan': 'eye', 'Data Master': 'grid', 'Daftar Akun': 'users', 'Hafalan': 'bookopen', 'Ananda': 'heart',
+    "Al-Qur'an": 'buka', 'Pondok': 'globe', 'Pengaturan': 'settings',
   };
 
   @override

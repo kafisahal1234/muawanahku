@@ -76,7 +76,7 @@ Future<_Foto> _fotoPoster(String id) {
   return _foto[id] = lama ??
       () async {
         try {
-          final p = await Data.satu('profil', id), badan = isiGambar(p?['fotoBadan']), masker = isiGambar(p?['fotoMasker']), biasa = isiGambar(p?['foto']);
+          final p = id.startsWith('publik:') ? await Data.satu('publikFoto', id.substring(7)) : await Data.satu('profil', id), badan = isiGambar(p?['fotoBadan']), masker = isiGambar(p?['fotoMasker']), biasa = isiGambar(p?['foto']);
           if (badan != null && masker != null) return (foto: await _gambar(badan), masker: await _gambar(masker));
           return (foto: biasa == null ? null : await _gambar(biasa), masker: null);
         } catch (e) {
@@ -506,6 +506,16 @@ class SampulKabar extends StatelessWidget {
   }
 }
 
+/// Foto salinan umum ditulis "ref:kunci" dan disimpan terpisah.
+Future<List<String>> fotoRef(List<String> l) async {
+  final o = <String>[];
+  for (final f in l) {
+    final x = f.startsWith('ref:') ? (await Data.satu('publikFoto', f.substring(4)))?['foto'] : f;
+    if (x is String && x.isNotEmpty) o.add(x);
+  }
+  return o;
+}
+
 /// Foto album dibaca saat dibutuhkan.
 class FotoKabar extends StatefulWidget {
   const FotoKabar({super.key, required this.x, required this.isi});
@@ -518,7 +528,7 @@ class FotoKabar extends StatefulWidget {
 
 class _FotoKabarState extends State<FotoKabar> {
   late Future<List<String>> foto = _ambil();
-  Future<List<String>> _ambil() => widget.x.album == null ? Future.value(widget.x.foto) : KabarData.fotoAlbum(widget.x.album!);
+  Future<List<String>> _ambil() => widget.x.album == null ? fotoRef(widget.x.foto) : KabarData.fotoAlbum(widget.x.album!);
 
   @override
   void didUpdateWidget(FotoKabar lama) {

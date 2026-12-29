@@ -63,7 +63,8 @@ import 'menu.dart';
 const _web = 'https://login.muawanahqu.com/';
 
 class LayarMasuk extends StatefulWidget {
-  const LayarMasuk({super.key, required this.sibuk, required this.galat, required this.masuk});
+  const LayarMasuk({super.key, required this.sibuk, required this.galat, required this.masuk, this.kembali});
+  final VoidCallback? kembali; // ke Beranda tamu
   final bool sibuk;
   final String galat;
   final Future<void> Function(String, String) masuk;
@@ -87,7 +88,7 @@ class _LayarMasukState extends State<LayarMasuk> {
     if (!widget.sibuk) widget.masuk(username.text, sandi.text);
   }
 
-  bool buka = false;
+  late bool buka = widget.kembali != null;
 
   InputDecoration _isian(String petunjuk, IconData ikon, {Widget? akhir}) {
     final tepi = OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Wg(0xFFDCE5DF)));
@@ -117,7 +118,7 @@ class _LayarMasukState extends State<LayarMasuk> {
           Center(child: Container(width: 40, height: 5, decoration: BoxDecoration(color: const Wl(0xFFC9D3CD), borderRadius: BorderRadius.circular(3)))),
           Row(children: [
             const Expanded(child: Text('Masuk', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700))),
-            IconButton(tooltip: 'Tutup', onPressed: () => setState(() => buka = false), icon: const Icon(Icons.close)),
+            IconButton(key: const Key('tutup-masuk'), tooltip: 'Tutup', onPressed: widget.kembali ?? () => setState(() => buka = false), icon: const Icon(Icons.close)),
           ]),
           const SizedBox(height: 4),
           TextField(key: const Key('username'), controller: username, autocorrect: false, enableSuggestions: false,
@@ -140,7 +141,10 @@ class _LayarMasukState extends State<LayarMasuk> {
       );
 
   @override
-  Widget build(BuildContext context) => AnnotatedRegion(
+  Widget build(BuildContext context) => PopScope(
+      canPop: widget.kembali == null,
+      onPopInvokedWithResult: (sudah, _) => sudah ? null : widget.kembali?.call(),
+      child: AnnotatedRegion(
         value: SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent),
         child: Scaffold(
           backgroundColor: Warna.kartu,
@@ -172,7 +176,7 @@ class _LayarMasukState extends State<LayarMasuk> {
               ),
           ]),
         ),
-      );
+      ));
 }
 
 class LayarUtama extends StatefulWidget {
